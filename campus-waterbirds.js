@@ -1163,7 +1163,7 @@
         b.mode==="patrol" && b.hp>0 && !b.recoil)
         .sort((a,b)=>a.position.distanceToSquared(P.pos)-b.position.distanceToSquared(P.pos))[0];
       if(!bird || bird.position.distanceToSquared(P.pos)>144) {
-        K.toast?.(L("거위에게 12m 이내로 다가가세요.","Approach a goose within 12 m."));
+        K.toast?.(L("본관(E14)에서 남동쪽, 오리연못 서쪽 횡단보도에서 거위 12m 안으로 다가가세요.","From the Main Building (E14), head southeast to the crossing on the west side of the Duck Pond. Get within 12 m of a goose."));
         return false;
       }
       human={pos:P.pos.clone(),yaw:P.yaw,cam:{...P.cam}};
