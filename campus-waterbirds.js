@@ -1014,7 +1014,34 @@
       if(Array.isArray(data))for(const key of data)if(validKeys.has(key))captured.add(key);
     } catch(e){}
     function saveCaptures(){try{localStorage.setItem(saveKey,JSON.stringify([...captured]));}catch(e){}}
-    const MAX_FOLLOWERS=5;
+    const MAX_FOLLOWERS=5, FREE_FOLLOWERS=3, MAX_RATIONS=3;
+    // Rations are fictional session supplies, not actual food for wild birds.
+    // Three escorts are free; each additional escort costs one ration.
+    let rations=0;
+    function recruitFollower(bird){
+      if(followers.has(bird)||followers.size>=MAX_FOLLOWERS)return false;
+      if(followers.size>=FREE_FOLLOWERS){
+        if(rations<=0)return false;
+        rations--;
+      }
+      followers.add(bird);bird.mode="escort";bird.trail.length=0;
+      return true;
+    }
+    // Official cafeteria listing: https://www.kaist.ac.kr/kr/html/campus/053001.html
+    const cafeteriaFacts={
+      N11:["[사실] N11에는 카이마루 북측 카페테리아가 있습니다.","[Fact] N11 houses the Kaimaru North Cafeteria."],
+      W2:["[사실] W2에는 서맛골 서측 식당이 있습니다.","[Fact] W2 houses the Seomatgol West Cafeteria."],
+      E5:["[사실] E5에는 동맛골 동측 학생식당이 있습니다.","[Fact] E5 houses the Dongmatgol East Student Cafeteria."]
+    };
+    function refillRations(B){
+      if(B.b.k!=="food"||!captured.has(targetKey(B)))return false;
+      const added=MAX_RATIONS-rations;
+      rations=MAX_RATIONS;
+      const fact=cafeteriaFacts[B.b.d];
+      if(fact && added>0)K.toast?.(L(...fact));
+      K.toast?.(added>0?L("[창작] 군단 보급 +"+added+" (4~5번째 동료 모집에 사용)","[Fiction] Flock rations +"+added+" (used for fourth and fifth escorts)"):L("군단 보급이 가득 찼어요.","Flock rations are full."));
+      return true;
+    }
     const missions={
       food:["학식 연구소","Cafeteria research lab"],
       library:["조용한 꽥꽥 학회","Silent honk symposium"],
@@ -1079,7 +1106,10 @@
       const title=L(...missions[B.b.k]);
       K.rpg?.addXP(40,title);
       K.toast?.(L("점령 완료: ","Captured: ")+title,true);
-      if(after.supplies>before.supplies)K.toast?.(L("[창작] 군단 식량 보급소 확보!","[Fiction] Flock supply station secured!"),true);
+      if(after.supplies>before.supplies){
+        K.toast?.(L("[창작] 군단 식량 보급소 확보!","[Fiction] Flock supply station secured!"),true);
+        refillRations(B);
+      }
       if(after.degree&&!before.degree)K.toast?.(L("[창작] 거위 학위 취득: 꽥꽥 공학사!","[Fiction] Goose degree earned: Bachelor of Honk Engineering!"),true);
     }
     function releaseFollower(bird) {
@@ -1109,6 +1139,7 @@
       const B=targetBuilding();
       if(!B){K.toast?.(L("연구동, 강의동, 식당, 도서관 또는 본관 가까이 가세요.","Approach a lab, lecture hall, cafeteria, library or administration building."));return true;}
       if(captured.has(targetKey(B))){
+        if(refillRations(B))return true;
         if(B.b.d==="E14"&&researchProgress().degree&&!peaceComplete()){
           const p=K.player.pos;
           const nearby=[...followers].filter(b=>b.mode==="escort"&&b.hp>0&&!b.recoil&&b.position.distanceToSquared(p)<=100).length;
@@ -1142,7 +1173,7 @@
     function releaseGoose() {
       if(!possessed)return false;
       const bird=possessed,P=K.player;
-      possessed=null;siege=null;
+      possessed=null;siege=null;rations=0;
       for(const follower of [...followers])releaseFollower(follower);
       bird.trail.length=0;
       if(bird.hp>0 && !bird.recoil){
@@ -1187,17 +1218,18 @@
         b.mode==="patrol" && b.hp>0 && !b.recoil && b.position.distanceToSquared(p)<=144)
         .sort((a,b)=>a.position.distanceToSquared(p)-b.position.distanceToSquared(p));
       for(const b of candidates){
-        if(followers.size>=MAX_FOLLOWERS)break;
-        followers.add(b);b.mode="escort";b.trail.length=0;
+        if(!recruitFollower(b))break;
       }
       K.toast?.(L("꽥! 거위 군단 ","HONK! Flock ")+followers.size+"/"+MAX_FOLLOWERS);
       if(before<2 && followers.size>=2)K.emit("gooseLegion");
+      if(followers.size===FREE_FOLLOWERS && rations===0 && candidates.length>followers.size-before)
+        K.toast?.(L("보급소 식량으로 군단을 5마리까지 늘릴 수 있어요.","Visit a supply station to expand the flock to five."));
       return true;
     }
     K.waterbirds={flock,crossing:crossingState,shouldYield,
       get possessed(){return possessed;},toggleGoose,releaseGoose,honk,beginSiege,
       gooseStatus:()=>({active:!!possessed,followers:followers.size,captured:captured.size,progress:siege?Math.min(1,siege.elapsed/6):null,
-        ...researchProgress(),peace:peaceComplete(),
+        ...researchProgress(),rations, rationCapacity:MAX_RATIONS,peace:peaceComplete(),
         puzzle:siege?.quiz?{kind:siege.B.b.k,question:L(...quizFor(siege.B).question),choice:L(...quizFor(siege.B).choices[siege.choice].label),index:siege.choice+1,total:quizFor(siege.B).choices.length,ready:siegeReady()}:null}),
       humanPosition:()=>human?.pos,
       roomState:()=>[pond.anger,pond.focus,crossingStart,crossed,Number(armed),Number(crossingState.active)],
