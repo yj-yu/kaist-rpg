@@ -57,7 +57,8 @@
     drain: 24,
     joint: 25,
     travelled: 26,
-    rodeoPaving: 27
+    rodeoPaving: 27,
+    grassPaver: 28
   };
   const palette = [
     "#64666b",
@@ -87,7 +88,8 @@
     "#615f60",
     "#484349",
     "#64666b",
-    "#a3a2a0"
+    "#a3a2a0",
+    "#a3a19a"
   ];
   const dot = (p, q) => p[0] * q[0] + p[1] * q[1];
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -254,7 +256,18 @@
         `#include <color_fragment>
         float grit=texture2D(roadGrain,groundXZ/2.15).r-.50;
         float mottling=texture2D(roadGrain,groundXZ/59.).g-.5;
-        if (surface>26.5) {
+        if (Math.abs(surface-28.)<.5) {
+          // OSM grass_paver: original procedural open-cell paving; pattern size is an estimate.
+          vec2 tile=groundXZ/vec2(.28,.40);
+          vec2 aa=max(fwidth(tile),vec2(.001));
+          vec2 cell=abs(fract(tile)-.5);
+          vec2 hole=1.-smoothstep(vec2(.26,.31)-aa*.5,vec2(.26,.31)+aa*.5,cell);
+          float detail=1.-smoothstep(.18,.85,max(aa.x,aa.y));
+          float grass=mix(.3224,hole.x*hole.y,detail);
+          vec3 concrete=diffuseColor.rgb*(1.+grit*.32+mottling*.12);
+          vec3 infill=vec3(.14,.20,.065)*(1.+grit*.50+mottling*.22);
+          diffuseColor.rgb=mix(concrete,infill,grass);
+        } else if (surface>26.5) {
           // Gung-dong Rodeo Street: grey rectangular pavers, narrow cream borders and darker centre.
           vec2 tile=alongRoad/vec2(.22,.44);vec2 fw=max(fwidth(tile),vec2(.001));
           tile.y+=.5*mod(floor(tile.x),2.);
@@ -1319,6 +1332,14 @@
           : insideForecourt(piece)
             ? kind.forecourtAsphalt
             : f.k;
+      // Source: campus-road-data.js (© OpenStreetMap contributors, ODbL 1.0).
+      // https://www.openstreetmap.org/copyright
+      // https://wiki.openstreetmap.org/wiki/Tag:surface=grass_paver
+      // Mapped fact: grass_paver on three parking aisles in campus.json (W5 and E14 vicinity).
+      // Cell dimensions, colours and orientation are illustrative; no photographic texture.
+      // Select the visual material only: f.k, lift, roadAt and collision remain unchanged.
+      const visualSurface = surface === kind.green && f.tag.surface === "grass_paver"
+        ? kind.grassPaver : surface;
       const centre=piece.p[0];
       const rodeo=piece.left && !f.crossing && (
         (f.tag.rodeoEastWest && centre[0]>-1120 && centre[0]<-912) ||
@@ -1327,7 +1348,7 @@
       const laneCount=f.tag.lanes || (f.tag.oneway || f.half<2.65 ? 1 : 2);
       const pavementUV=travelled ? q=>[(piece.uv(q)[0]/(2*f.half)+.5)*laneCount,laneCount] : piece.uv;
       for (const poly of cut(piece.p, blockers))
-        for (const patch of rampPatches(poly, piece.ramps)) drape(patch, f.height, rodeo?kind.rodeoPaving:travelled?kind.travelled:surface, pavementUV);
+        for (const patch of rampPatches(poly, piece.ramps)) drape(patch, f.height, rodeo?kind.rodeoPaving:travelled?kind.travelled:visualSurface, pavementUV);
       if (f.drive) {
         if (f.riverDeck && piece.left) for (const edge of [piece.left,piece.right]) border(piece,edge,[],true);
         if(rodeo){
