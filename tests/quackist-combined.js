@@ -7,7 +7,7 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,unlockSatelliteLore,unlockDesignLore,explorationClue,quizFor,get rations(){return rations},get siege(){return siege}};
+  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,unlockSatelliteLore,unlockDesignLore,explorationClue,quizFor,cancelReview,get rations(){return rations},get siege(){return siege}};
 `);
 const lecture={b:{in:true,d:"E11",k:"lecture"}},food={b:{in:true,d:"W2",k:"food"}},lab={b:{in:true,d:"W10",k:"lab"}};
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
@@ -203,3 +203,19 @@ assert.match(timetable.choices[0].feedback[0],/9시/);
 assert.match(timetable.choices[1].feedback[0],/빈 시간/);
 assert.match(timetable.choices[2].feedback[1],/11:00/);
 console.log("PASS QUACKIST design and guidance: exact site, retries, distance, delayed lore, independent OTL, nearest eligible site and answer explanations");
+
+const cancelStore={getItem:()=>null,setItem(){throw Error("cancel must not write save");}};
+const cancelled=build(DK,cancelStore);
+let oldXP=designXP;
+assert.equal(cancelled.cancelReview(),false);
+for(let i=0;i<2;i++)cancelled.recruitFollower(bird());
+designTarget=n25;designDistance=0;
+cancelled.beginSiege();cancelled.tickSiege(5);
+assert.equal(cancelled.cancelReview(),false,"only a ready review is cancellable");
+cancelled.tickSiege(1);cancelled.siege.choice=2;
+assert.equal(cancelled.cancelReview(),true);
+assert.equal(cancelled.siege,null);assert.equal(cancelled.captured.size,0);assert.equal(designXP,oldXP);
+assert.equal(cancelled.cancelReview(),false,"idempotent cancel");
+cancelled.beginSiege();assert.equal(cancelled.siege.choice,0,"new review starts at first choice");
+assert.equal(cancelled.siege.quiz,false);assert.equal(cancelled.siege.elapsed,0);
+console.log("PASS QUACKIST Escape review cancellation: no writes, no XP, no capture, fresh restart");

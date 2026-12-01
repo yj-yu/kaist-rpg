@@ -1328,6 +1328,13 @@
       K.toast?.(L("공성전 시작! 건물 근처에서 군단과 6초 동안 버티세요.","Siege started! Stay near the building with your flock for six seconds."));
       return true;
     }
+    // #24: Escape cancels a ready review (all quiz kinds) without modifying XP or saves.
+    function cancelReview(){
+      if(!siege?.quiz)return false;
+      siege=null;
+      K.toast?.(L("심사를 취소했어요. 건물 근처에서 다시 시작할 수 있어요.","Review cancelled. Restart near the building."));
+      return true;
+    }
     function tickSiege(dt){
       if(!siege)return;
       const p=K.player.pos;
@@ -1342,6 +1349,10 @@
       completeSiege();
     }
     const L=(ko,en)=>I18N.L(ko,en);
+    K.on("close",()=>{
+      if(document.querySelector("dialog[open]") || !document.getElementById("card").hidden)return;
+      cancelReview();
+    });
     function releaseGoose() {
       if(!possessed)return false;
       const bird=possessed,P=K.player;
@@ -1426,6 +1437,35 @@
       K.combat.registerTarget(bird);
       K.combat.registerTrafficPedestrian(bird);
     }
+    // One outlined chevron per escort. Reuse the markers across flock changes.
+    const escortMarks=[];
+    let escortInk;
+    function updateEscortMarks(){
+      let used=0;
+      for(const bird of followers){
+        if(!bird.district.draw?.rig.parent)continue;
+        if(!escortInk){
+          const canvas=document.createElement("canvas");
+          canvas.width=64;canvas.height=48;
+          const pen=canvas.getContext("2d");
+          pen.lineCap=pen.lineJoin="round";
+          pen.beginPath();pen.moveTo(9,12);pen.lineTo(32,31);pen.lineTo(55,12);
+          pen.strokeStyle="#25303a";pen.lineWidth=14;pen.stroke();
+          pen.strokeStyle="#fff8dd";pen.lineWidth=7;pen.stroke();
+          const map=new T.CanvasTexture(canvas);
+          map.colorSpace=T.SRGBColorSpace;
+          escortInk=new T.SpriteMaterial({map,depthWrite:false});
+        }
+        let mark=escortMarks[used++];
+        if(!mark){
+          mark=new T.Sprite(escortInk);mark.name="goose-escort-chevron";
+          mark.scale.set(.20,.15,1);K.scene.add(mark);escortMarks.push(mark);
+        }
+        mark.visible=true;mark.position.copy(bird.position);
+        mark.position.y+=1.25*bird.scale+bird.hop;
+      }
+      for(let i=used;i<escortMarks.length;i++)escortMarks[i].visible=false;
+    }
     function frame(dt) {
       time+=dt;
       if(possessed && (K.net?.online || K.combat.down || K.combat.recovering ||
@@ -1470,6 +1510,7 @@
         animate(district,district.elapsed,near?district.draw:null,busy || near || remote,replica);
         district.elapsed=0;
       }
+      updateEscortMarks();
     }
     frame(0);K.onFrame(frame);
   });

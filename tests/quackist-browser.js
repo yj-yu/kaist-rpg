@@ -89,6 +89,9 @@ module.exports = async ({ browser, base }) => {
     await press("g");
     await press("f");
     assert.ok((await state()).followers >= 2);
+    const markerCount=()=>page.evaluate(()=>window.__g.scene.children.filter(o=>o.name==="goose-escort-chevron"&&o.visible).length);
+    await advance(1);
+    assert.equal(await markerCount(),(await state()).followers,"one visible marker per escort");
     const departure=await state();
     await press("e");
     await advance(190);
@@ -96,6 +99,14 @@ module.exports = async ({ browser, base }) => {
     assert.equal((await state()).puzzle?.ready,true,"two escorts must stay near the mission");
     await press("e");
     assert.equal((await state()).xp, departure.xp);
+    await press("f");await advance(30);
+    await press("Escape");await advance(1);
+    assert.equal((await state()).puzzle,null,"Escape clears the ready quiz");
+    assert.equal((await state()).progress,null);
+    assert.equal((await state()).xp,departure.xp);
+    assert.equal((await state()).captures.length,0);
+    await press("e");await advance(190);
+    assert.equal((await state()).puzzle.index,1,"fresh review resets the selection");
     await press("f");
     await advance(1);
     assert.match(await hud.innerText(), /Flock Research/);
@@ -127,7 +138,8 @@ module.exports = async ({ browser, base }) => {
     assert.equal(repeat.progress, null);
     assert.equal(repeat.xp, captured.xp);
     // Actual pond geometry and keyboard motion, not a mocked water function.
-    await press("g");
+    await press("g");await advance(1);
+    assert.equal(await markerCount(),0,"escort markers disappear on human return");
     const shore=await page.evaluate(()=>{
       const K=window.__g;
       const dry=(x,z)=>K.waterAt(x,z)==null&&!K.player.blocked(x,z)&&!K.vehicles.occupiedAt(x,z)&&!K.roadAt(x,z);
