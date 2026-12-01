@@ -78,7 +78,7 @@ def main():
     origin_lon, origin_lat = site["origin"]
     lon_scale = 111320.0 * __import__("math").cos(__import__("math").radians(origin_lat))
     buildings = [(b.get("d") or b.get("n") or "건물", b.get("n") or "", b.get("c"), b.get("p") or [])
-                 for b in campus.get("b", []) if b.get("c") and b.get("p")]
+                 for b in campus.get("b", []) if b.get("c") and b.get("p") and (b.get("d") or b.get("n"))]
     roads = [(r.get("n") or r.get("t") or "도로", r.get("t") or "", r.get("p") or [])
              for r in campus.get("r", []) if len(r.get("p") or []) >= 2]
     west, south, east, north = site["bbox"]
