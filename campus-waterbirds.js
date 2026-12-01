@@ -1157,7 +1157,12 @@
       possessed=bird;bird.mode="possessed";bird.trail.length=0;
       P.pos.copy(bird.position);P.yaw=bird.yaw;P.cam.yaw=bird.yaw+Math.PI;P.cam.dist=6;P.speed=0;honkTime=-10;
       P.mesh.visible=false;
-      K.toast?.(L("거위 빙의! G: 복귀, F: 꽥꽥","Goose possessed! G: return, F: honk"));
+      const touchControls = !document.getElementById("stick").hidden;
+      K.toast?.(touchControls
+        ? L("거위 빙의! 왼쪽 막대로 이동, 주먹 버튼으로 꽥꽥, 거위 버튼으로 인간 복귀",
+            "Move with the left stick. Tap Punch to honk, Goose to return to human form.")
+        : L("거위 빙의! WASD로 이동, F로 꽥꽥, G로 인간 복귀",
+            "Move with WASD. Press F to honk and G to return to human form."));
       return true;
     }
     let honkTime=-10;
