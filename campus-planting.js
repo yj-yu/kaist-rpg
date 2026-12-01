@@ -353,6 +353,61 @@
     submit(tufts, reeds, grassMaterial, false);
   }
 
+  // OSM barrier=hedge line geometry; widths/heights are visual estimates, not surveyed.
+  // © OpenStreetMap contributors (ODbL): https://www.openstreetmap.org/copyright
+  // Reuse the mapped centreline, not the separate photo-derived planting rows.
+  function hedgeSections(points, free) {
+    const result = [], width = .76, height = .91;
+    for (let i = 1; i < points.length; i++) {
+      const [ax, az] = points[i-1], [bx, bz] = points[i];
+      const dx = bx-ax, dz = bz-az, length = Math.hypot(dx,dz);
+      if (length < .05) continue;
+      const ux = dx/length, uz = dz/length, nx = -uz, nz = ux;
+      const count = Math.ceil(length / 1.35), span = length/count;
+      for (let j=0; j<count; j++) {
+        const t = (j+.5)*span, x=ax+ux*t, z=az+uz*t;
+        // Probe the footprint as well as its centre; never place foliage across a road.
+        const clear = [-.5,0,.5].every(a => [-.5,0,.5].every(b =>
+          free(x+ux*a*span+nx*b*width, z+uz*a*span+nz*b*width)));
+        if (clear) result.push({x,z,length:span,width,height,angle:-Math.atan2(dz,dx)});
+      }
+    }
+    return result;
+  }
+  function linearHedges(K, data, free) {
+    const T=K.T, sections=data.hedges.filter(h=>!h.area).flatMap(h=>hedgeSections(h.p,free));
+    if (!sections.length) return;
+    // A softly rounded, flat-topped volume replaces individual ball-shaped shrubs.
+    // No additional textures: reuse the existing procedural leaf material.
+    const geo=new T.BoxGeometry(1,1,1,4,4,4), p=geo.attributes.position;
+    const colours=[], v=new T.Vector3(), core=new T.Vector3(), delta=new T.Vector3();
+    for(let i=0;i<p.count;i++){
+      v.fromBufferAttribute(p,i);
+      core.set(Math.max(-.37,Math.min(.37,v.x)),Math.max(-.37,Math.min(.37,v.y)),Math.max(-.37,Math.min(.37,v.z)));
+      delta.copy(v).sub(core).normalize().multiplyScalar(.13);
+      v.copy(core).add(delta);
+      const ripple=.012*Math.sin(v.x*37+v.z*23)*Math.cos(v.y*41);
+      v.addScaledVector(delta,ripple/.13);
+      p.setXYZ(i,v.x,v.y,v.z);
+      const tone=.76+.16*(v.y+.5)+ripple*4;
+      colours.push(tone*.72,tone*.88,tone*.53);
+    }
+    geo.setAttribute("color",new T.Float32BufferAttribute(colours,3));
+    geo.computeVertexNormals(); geo.computeBoundingSphere();
+    const mesh=new T.InstancedMesh(geo,K.trees.leaf.material,sections.length);
+    const pose=new T.Object3D(), tint=new T.Color();
+    sections.forEach((h,i)=>{
+      pose.position.set(h.x,K.hAt(h.x,h.z)+h.height*.5-.035,h.z);
+      pose.rotation.y=h.angle;
+      pose.scale.set(h.length,h.height,h.width);
+      pose.updateMatrix(); mesh.setMatrixAt(i,pose.matrix);
+      mesh.setColorAt(i,tint.setScalar(.94+.06*Math.sin(h.x*2.7+h.z*1.3)));
+    });
+    mesh.name="osm-linear-hedges";
+    mesh.castShadow=mesh.receiveShadow=K.renderer.shadowMap.enabled;
+    mesh.computeBoundingSphere(); K.scene.add(mesh);
+  }
+
   window.KRPG.onBuilt((K) => {
     const T = K.T,
       data = window.KaistRoadData,
@@ -425,6 +480,7 @@
       return yes;
     }
     for (const hedge of data.hedges) {
+      if (!hedge.area) continue; // rendered by linearHedges, not round shrub instances
       walkLine(hedge.p, 0.92, (x, z) => {
         if (free(x, z)) shrubs.push([x, z, 0.91]);
       });
@@ -536,6 +592,7 @@
     }
     batch(trees, true);
     batch(shrubs, false);
+    linearHedges(K, data, free);
     riverPlants(K, inside, free);
   });
 })();
