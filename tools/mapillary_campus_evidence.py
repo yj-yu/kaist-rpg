@@ -183,6 +183,21 @@ def main():
         count = min(12, len(rows_in_tile))
         for index in sorted({round(i*(len(rows_in_tile)-1)/max(1,count-1)) for i in range(count)}):
             selected.append(rows_in_tile[index])
+    # Query machine-detected street objects on the review sample, not on every frame.
+    detection_totals = {}
+    for item in selected:
+        try:
+            query = urlencode({"fields": "id,value,created_at"})
+            result = get_json(API + "/" + item["id"] + "/detections?" + query, token)
+            counts = {}
+            for detection in result.get("data", []):
+                value = detection.get("value") or "unknown"
+                counts[value] = counts.get(value, 0) + 1
+            item["detection_counts"] = counts
+            for value, count in counts.items(): detection_totals[value] = detection_totals.get(value, 0) + count
+        except Exception as error:
+            item["detection_counts"] = {}
+            print("Detection lookup unavailable for image " + item["id"] + ": " + type(error).__name__)
     downloaded = []
     for item in selected:
         thumb = item.get("thumbnail")
@@ -221,6 +236,7 @@ def main():
     except Exception as error:
         print("Contact sheet generation skipped: " + type(error).__name__)
     manifest["preview_samples"] = len(downloaded)
+    manifest["sampled_object_detections"] = detection_totals
     manifest["preview_files"] = [f"contact-sheet-{i:02d}.jpg" for i in range(1, math.ceil(len(downloaded)/12)+1)]
     (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     cards = []
@@ -238,7 +254,8 @@ def main():
 <h1>KAIST 대전 본원 · Mapillary 거리 사진 인덱스</h1><div class="summary">고유 이미지 {len(images)}개 · 캠퍼스 내부 {manifest["inside_campus_images"]}개 · 100m 이내 {manifest["within_100m_of_campus"]}개 · 미리보기 {len(downloaded)}개<br>타일별 조회: {html.escape(json.dumps(tile_counts, ensure_ascii=False))}<br>이미지는 Mapillary 원본 서버에서 불러오며, 각 카드에 촬영자·원본 링크·CC BY-SA 출처를 표시합니다. 이미지 자체는 이 아티팩트에 복제하지 않습니다.</div><div class="grid">{''.join(cards)}</div></html>'''
     (out / "index.html").write_text(page, encoding="utf-8")
     print(f"PASS: collected {len(images)} unique KAIST image references across {len(tile_counts)} tiles.")
-    print(f"PASS: {manifest['images_with_coordinates']} have coordinates; {manifest['panoramas']} are panoramas; {len(creators)} creators.")
+    print(f"PASS: {manifest['images_with_coordinates']} have coordinates; {manifest['inside_campus_images']} fall inside the campus polygon; {manifest['panoramas']} are panoramas; {len(creators)} creators.")
+    print("Top sampled Mapillary object detections: " + json.dumps(sorted(detection_totals.items(), key=lambda x: -x[1])[:20], ensure_ascii=False))
     return 0
 
 if __name__ == "__main__":
