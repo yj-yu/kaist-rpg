@@ -1,0 +1,40 @@
+name: KAIST Gwanak UI and world clock smoke tests
+on:
+  pull_request:
+    paths:
+      - 'campus-clock.js'
+      - 'gwanak-ui-adapter.js'
+      - 'campus-night-lighting.js'
+      - 'gwanak-*.css'
+      - 'index.html'
+      - 'tests/gwanak-ui-clock-smoke.cjs'
+      - '.github/workflows/gwanak-ui-clock-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Parse browser modules
+        run: |
+          node --check campus-clock.js
+          node --check gwanak-ui-adapter.js
+          node --check campus-night-lighting.js
+      - name: Test independent world clock
+        run: node tests/gwanak-ui-clock-smoke.cjs
+      - name: Check script wiring and no wall-clock environment
+        run: |
+          node - <<'NODE'
+          const fs=require('node:fs');
+          const html=fs.readFileSync('index.html','utf8');
+          for(const file of ['gwanak-menus.css','gwanak-hud.css','gwanak-kaist-theme.css']) if(!html.includes('href="'+file+'"')) throw Error('Missing '+file);
+          for(const file of ['campus-clock.js','gwanak-ui-adapter.js','campus-night-lighting.js']) if(!html.includes('src="'+file+'"')) throw Error('Missing '+file);
+          if(html.includes('src="live-environment.js"')) throw Error('Real-time environment module must not load');
+          const night=fs.readFileSync('campus-night-lighting.js','utf8');
+          if(night.includes('liveEnvironment')) throw Error('Night lighting still depends on real-time environment');
+          console.log('UI wiring and simulated-time checks passed.');
+          NODE
