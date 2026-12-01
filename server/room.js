@@ -182,7 +182,10 @@ export class Room {
         if (last.roofOpen!==undefined) row[14]=Number(last.roofOpen);
         if (last.vehicleHp != null) row[4] = last.vehicleHp;
       }
-      row[6] = 0; row[7] = row[4] ? "parked" : "wreck"; row[8] = row[9] = 0;
+      const coasting=row[4]>0 && last?.coasting && Math.abs(last.speed)>.01;
+      row[6] = coasting ? last.speed : 0;
+      row[7] = coasting ? "coasting" : row[4] ? "parked" : "wreck";
+      row[8] = row[9] = 0;
     }
     if (last) this.peers.get(this.host)?.send({ t: "released", id: p.id, vehicleId: id, pose: last });
     p.lastCar = null;
@@ -282,6 +285,7 @@ export class Room {
       if (m.vehicleId === p.claim) {
         const final = record(m.pose) && transform(m.pose);
         if (final) {
+          final.coasting=m.pose.coasting===true;
           final.vehicleHp = vehicleHp(m.pose.vehicleHp) ?? p.lastCar?.vehicleHp ?? null;
           if (p.lastCar?.vehicle==="roadster") final.alt=between(m.pose.alt,0,42) ? m.pose.alt : 0;
           if (p.lastCar?.vehicle==="sl63") final.roofOpen=m.pose.roofOpen===true;

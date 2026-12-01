@@ -95,7 +95,9 @@ test("fleet poses keep model identity, flight and roof state, and a taxi rider l
   rider.pose(90,90,0,{vehicle:"cybercab",rideId:"car-0"}); assert.equal(rider.member.pose.rideId,undefined);
   rider.send({t:"claim",vehicleId:"car-0"});
   rider.pose(2,3,0,{vehicle:"sl63",vehicleId:"car-0",roofOpen:true});
-  rider.leave(); assert.equal(s.room.world.cars[0][14],1);
+  rider.send({t:"release",vehicleId:"car-0",pose:{x:2,y:20,z:3,yaw:0,speed:8,coasting:true,roofOpen:true}});
+  assert.equal(s.room.world.cars[0][14],1);
+  assert.deepEqual(s.room.world.cars[0].slice(6,9),[8,"coasting",0]);
 });
 
 test("shared campus frames survive authority migration; untrusted peers cannot replace them or assign damage", () => {

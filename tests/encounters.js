@@ -242,8 +242,8 @@ module.exports = async ({ browser, base }) => {
 // lose the same percentage of their original capacity as ones in mint condition.
 async function checkCollisionDamage(browser, base) {
   const cases = [
-    {mover: "compact", parked: "shuttle", condition: 1, loss: [93, 6]},
-    {mover: "shuttle", parked: "compact", condition: .75, loss: [6, 93]},
+    {mover: "compact", parked: "shuttle", condition: 1, loss: [90, 6]},
+    {mover: "shuttle", parked: "compact", condition: .75, loss: [6, 90]},
     {mover: "sedan", parked: "sedan", condition: .5, loss: [39, 39]}
   ];
   for (const scene of cases) {

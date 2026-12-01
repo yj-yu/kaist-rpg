@@ -322,7 +322,7 @@
       releaseVehicle(key, car) {
         if (!key || !id || claims[key] !== id) return;
         car ||= K.vehicles.fleet.find(v => K.vehicles.networkId(v) === key);
-        send({t: "release", vehicleId: key, pose: car && carPose(car)});
+        send({t: "release", vehicleId: key, pose: car && {...carPose(car),coasting:car.mode==="coasting"}});
         delete claims[key];
       }
     };

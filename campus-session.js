@@ -104,7 +104,10 @@ window.KRPG.onBuilt(K => {
       V.poseSpecial(v,1);
       if (Number.isFinite(pose.vehicleHp)) V.setSharedCondition(v,pose.vehicleHp);
     }
-    v.driver=false; v.speed=0; v.mode=v.hp?"parked":"wreck";v.occupant.visible=false;
+    v.driver=false; v.occupant.visible=false;
+    v.speed=v.hp && pose?.coasting ? pose.speed : 0;
+    v.mode=v.speed ? "coasting" : v.hp ? "parked" : "wreck";
+    if (v.speed) V.resumeAmbientCar(v,true);
   }
   K.on("netRelease", releaseCar);
   K.on("netCarHit", ({amount,vehicleId})=>{

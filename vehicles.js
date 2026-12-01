@@ -1431,8 +1431,8 @@
       }
       if (hp>v.maxHp*.35 && v.smoke) { v.mesh.remove(v.smoke);v.smoke.dispose();v.smoke=null; }
     }
-    function resumeAmbientCar(v) {
-      if (v===active || v===transition?.vehicle || K.ambient?.remoteDriver(v)) return;
+    function resumeAmbientCar(v,released=false) {
+      if (v===active || v===transition?.vehicle || (!released && K.ambient?.remoteDriver(v))) return;
       v.pass=null; v.backFor=0; v.elevationAt=null; v.contacts.clear();
       if (v.mode==="coasting") coasting.add(v);
       else if (v.mode==="skidding" || v.mode==="rejoining") {
