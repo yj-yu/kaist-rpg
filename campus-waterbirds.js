@@ -1131,8 +1131,21 @@
       ],
       retry:["실제 교류전은 과학경기와 운동경기를 함께 열어요. F로 선택을 바꾸세요.","The real festival combines science and sports. Press F to change your answer."]
     };
+    // Official KAIST symbols: the 13 m antenna was installed in 1997 for satellite/ground communication.
+    // https://www.kaist.ac.kr/kr/html/kaist/01.html
+    const satelliteCenter="E13";
+    const satelliteQuiz={
+      fact:["[사실] 인공위성연구소는 위성과 지상국의 교신을 위해 1997년 13m 안테나를 설치했습니다.","[Fact] KAIST's satellite research institute installed a 13 m antenna in 1997 for satellite-ground communication."],
+      question:["[창작] 거위 지상국: 모의 꽥별 1호의 신호가 오지 않아요. 실험 일지에는?","[Fiction] Goose ground station: no signal from simulated HonkSat-1. What goes in the experiment log?"],
+      choices:[
+        {label:["신호 수신 성공으로 꾸미기","Invent a successful reception"],correct:false},
+        {label:["수신 실패 기록 지우기","Erase the failed reception"],correct:false},
+        {label:["미수신과 실험 조건 기록","Record no reception and the test conditions"],correct:true}
+      ],
+      retry:["모의 위성의 신호가 없었다는 사실도 연구 결과예요. F로 선택을 바꾸세요.","No signal from the simulated satellite is also a result. Press F to change your answer."]
+    };
     const clubSites=new Set([studentCenter,sportsCenter]);
-    const quizFor=B=>B.b.k==="club"?(B.b.d===sportsCenter?scienceWarQuiz:B.b.d===studentCenter?clubQuiz:null):B.b.k==="lecture"?otl:B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?labQuiz:null;
+    const quizFor=B=>B.b.k==="club"?(B.b.d===sportsCenter?scienceWarQuiz:B.b.d===studentCenter?clubQuiz:null):B.b.k==="lecture"?otl:B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?(B.b.d===satelliteCenter?satelliteQuiz:labQuiz):null;
     let progressCache=null;
     function researchProgress(){
       if(progressCache)return progressCache;
@@ -1196,6 +1209,12 @@
       const id="f_quackist_science_war";
       scienceWarLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
     }
+    let satelliteLoreDone=false;
+    function unlockSatelliteLore(){
+      if(satelliteLoreDone||!K.lore||!captured.has(satelliteCenter))return;
+      const id="f_quackist_satellite";
+      satelliteLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
     let siege=null;
     function siegeReady(){
       if(!siege)return false;
@@ -1210,7 +1229,7 @@
       const before=researchProgress();
       captured.add(key);progressCache=null;saveCaptures();
       const after=researchProgress();
-      const title=B.b.k==="club"&&B.b.d===sportsCenter?L("꽥꽥 과학 교류전","Honk Science War"):L(...missions[B.b.k]);
+      const title=B.b.k==="club"&&B.b.d===sportsCenter?L("꽥꽥 과학 교류전","Honk Science War"):B.b.k==="lab"&&B.b.d===satelliteCenter?L("꽥별 지상국 심사","HonkSat ground station review"):L(...missions[B.b.k]);
       K.rpg?.addXP(40,title);
       K.toast?.(L("점령 완료: ","Captured: ")+title,true);
       if(after.supplies>before.supplies){
@@ -1373,6 +1392,7 @@
       unlockLibraryLore();
       unlockClubLore();
       unlockScienceWarLore();
+      unlockSatelliteLore();
       const camera=K.camera.position,replica=K.net?.online && !K.net.isHost;
       if(!replica)advanceCrossing(dt);
       for(const district of districts) {

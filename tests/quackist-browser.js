@@ -170,6 +170,43 @@ module.exports = async ({ browser, base }) => {
     await press("g");
     const back=await state();
     assert.equal(back.active,false);assert.ok(Math.hypot(back.x-shore.x,back.z-shore.z)<.01);
+    // Named sites: use actual building geometry, existing goose models and keyboard controls.
+    for (const [key,pattern,answer,discovery] of [
+      ["N3",/goose exchange festival/i,1,"f_quackist_science_war"],
+      ["E13",/Goose ground station/i,2,"f_quackist_satellite"]
+    ]) {
+      await page.evaluate(key=>{
+        const K=window.__g,B=K.buildings.find(B=>B.b.d===key);
+        if(!B)throw Error("Missing named building "+key);
+        for(const [bx,bz] of B.p)for(const [dx,dz] of [[3,0],[-3,0],[0,3],[0,-3]]){
+          const x=bx+dx,z=bz+dz;
+          if(K.player.blocked(x,z)||K.vehicles.occupiedAt(x,z)||K.roadAt(x,z)||K.distToBuilding(B,x,z)<1)continue;
+          if(K.buildingsNear(x,z,12).some(other=>other!==B&&K.distToBuilding(other,x,z)<=8))continue;
+          const birds=K.waterbirds.flock.filter(b=>["goose","grey"].includes(b.kind)&&b.mode==="patrol"&&b.hp>0&&!b.recoil);
+          if(birds.length<3)throw Error("Missing healthy flock");
+          K.player.pos.set(x,K.walkHeightAt(x,z),z);
+          birds.slice(0,3).forEach(b=>b.position.copy(K.player.pos));
+          return;
+        }
+        throw Error("Missing walkable approach "+key);
+      },key);
+      await press("g");await press("f");await advance(1);
+      assert.ok((await state()).followers>=2);
+      const baseline=await state();
+      await press("e");await advance(190);
+      assert.match(await hud.innerText(),pattern);
+      assert.equal((await state()).puzzle?.ready,true);
+      await press("e");assert.equal((await state()).xp,baseline.xp);
+      for(let i=0;i<answer;i++){await press("f");await advance(30);}
+      await press("e");await advance(1);
+      const done=await state();
+      assert.ok(done.captures.includes(key));
+      assert.equal(await page.evaluate(id=>!!window.__g.lore.state.got[id],discovery),true);
+      // E13 can also unlock the shared lab research-ethics entry (15 XP).
+      assert.equal(done.xp,baseline.xp+(key==="E13"?70:55));
+      await press("e");await advance(1);assert.equal((await state()).xp,done.xp);
+      await press("g");
+    }
     assert.deepEqual(errors,[],"no uncaught browser errors");
   } finally {
     await page.close();

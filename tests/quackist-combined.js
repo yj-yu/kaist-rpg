@@ -7,7 +7,7 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,get rations(){return rations},get siege(){return siege}};
+  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,unlockSatelliteLore,get rations(){return rations},get siege(){return siege}};
 `);
 const lecture={b:{in:true,d:"E11",k:"lecture"}},food={b:{in:true,d:"W2",k:"food"}},lab={b:{in:true,d:"W10",k:"lab"}};
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
@@ -137,3 +137,32 @@ assert.equal(warXP,55);assert.ok(warReload.captured.has("N3"));
 const warEntry=lore.find(x=>x.id==="f_quackist_science_war");
 assert.equal(warEntry.cat,"true");assert.equal(warEntry.d,undefined);assert.equal(warEntry.src,"https://www.kaist.ac.kr/news/html/news/?mng_no=2235&mode=V");
 console.log("PASS QUACKIST Science War: exact N3 site, six seconds, wrong answers, range, independent lore, late unlock, reload");
+
+const e13={b:{in:true,d:"E13",k:"lab"}};
+let satTarget=lab,satDistance=0,satXP=0,satReady=false;
+const satData=new Map(),satGot={},satMessages=[];
+const satStore={getItem:k=>satData.get(k)??null,setItem:(k,v)=>satData.set(k,v)};
+const SK={...K,buildings:[e13,lab],buildingsNear:()=>[satTarget],distToBuilding:()=>satDistance,toast:m=>satMessages.push(m),
+  rpg:{addXP:n=>satXP+=n},lore:{state:{got:satGot},find(id){if(!satReady||satGot[id])return false;satGot[id]=true;satXP+=15;return true;}}};
+const sg=build(SK,satStore);
+for(let i=0;i<2;i++)sg.recruitFollower(bird());
+sg.beginSiege();sg.tickSiege(6);sg.siege.choice=2;sg.beginSiege();
+satReady=true;sg.unlockLabLore();sg.unlockSatelliteLore();
+assert.equal(satXP,55,"generic lab does not unlock E13 fact");
+satTarget=e13;satDistance=9;sg.beginSiege();assert.equal(sg.siege,null);
+satDistance=0;sg.beginSiege();sg.tickSiege(5);assert.equal(sg.siege.quiz,false);
+sg.tickSiege(1);assert.ok(sg.siege.quiz);
+assert.ok(satMessages.some(m=>m.includes("1997년")&&m.includes("[사실]")));
+sg.beginSiege();assert.equal(satXP,55);
+sg.siege.choice=1;sg.beginSiege();assert.equal(satXP,55);
+sg.siege.choice=2;satDistance=11;sg.beginSiege();assert.equal(satXP,55);
+sg.tickSiege(.1);assert.equal(sg.siege,null);
+satDistance=0;sg.beginSiege();sg.tickSiege(6);sg.siege.choice=2;
+satReady=false;sg.beginSiege();assert.equal(satXP,95);assert.ok(sg.captured.has("E13"));
+assert.ok(satMessages.some(m=>m.includes("꽥별 지상국 심사")));
+sg.unlockSatelliteLore();assert.equal(satXP,95);
+satReady=true;sg.unlockSatelliteLore();sg.unlockSatelliteLore();assert.equal(satXP,110);
+sg.beginSiege();assert.equal(satXP,110);
+const satReload=build(SK,satStore);satReload.unlockSatelliteLore();assert.equal(satXP,110);assert.ok(satReload.captured.has("E13"));
+const satEntry=lore.find(x=>x.id==="f_quackist_satellite");assert.equal(satEntry.cat,"true");assert.equal(satEntry.d,undefined);assert.equal(satEntry.src,"https://www.kaist.ac.kr/kr/html/kaist/01.html");
+console.log("PASS QUACKIST satellite: E13-only quiz, timing, failure, delayed lore, independent lab award, reload");
