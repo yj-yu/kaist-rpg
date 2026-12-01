@@ -83,7 +83,7 @@ K.onBuilt(()=>{
  // Only the closest lamps cast real light, with no dynamic shadows.
  const pool=Array.from({length:K.mobile?3:6},()=>{const l=new T.PointLight(0xffd28a,0,19,2);scene.add(l);return l;});
  // A fixed pool of actual forward lights plus terrain-projected beams on moving cars.
- const beams=Array.from({length:K.mobile?4:8},()=>{const l=new T.SpotLight(0xffefd2,0,46,.38,.65,2);scene.add(l,l.target);return l;});
+ const beams=Array.from({length:K.mobile?4:8},()=>{const l=new T.SpotLight(0xffefd2,0,29,.22,.65,2);scene.add(l,l.target);return l;});
  const strips=14, across=8, verts=(strips+1)*(across+1);
  const maxCars=Math.max(128,(K.vehicles?.fleet?.length||0)+64);
  const hp=new Float32Array(maxCars*verts*3), hc=new Float32Array(maxCars*verts*3), hi=[];
@@ -92,7 +92,7 @@ K.onBuilt(()=>{
  headGeo.setAttribute("position",new T.BufferAttribute(hp,3).setUsage(T.DynamicDrawUsage));
  headGeo.setAttribute("color",new T.BufferAttribute(hc,3).setUsage(T.DynamicDrawUsage));
  headGeo.setIndex(hi);headGeo.setDrawRange(0,0);
- const headMat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.65,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ const headMat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.32,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  const headGround=new T.Mesh(headGeo,headMat);headGround.frustumCulled=false;headGround.visible=false;scene.add(headGround);
  function running(v,active){return !v.exploded&&v.hp>0&&(v===active||v.mode!=="parked");}
  function updateHeadGround(cars){
@@ -100,13 +100,13 @@ K.onBuilt(()=>{
    for(const v of cars.slice(0,maxCars)){
      const x=Math.sin(v.yaw),z=Math.cos(v.yaw),p=v.mesh.position,l=v.spec.length/2;
      for(let j=0;j<=strips;j++){
-       const t=j/strips, d=.4+t*37, w=.55+t*7.4;
+       const t=j/strips, d=.4+t*24, w=v.spec.width*.43+t*2.15;
        for(let k=0;k<=across;k++){
          const s=k/across*2-1,wx=p.x+x*(l+d)+z*s*w,wz=p.z+z*(l+d)-x*s*w;
          const y=K.roadAt(wx,wz)?.surfaceY??K.hAt(wx,wz);
          const i=(count*verts+j*(across+1)+k)*3;
          hp[i]=wx;hp[i+1]=y+.12;hp[i+2]=wz;
-         const power=Math.sin(Math.PI*Math.pow(t,.6))*Math.pow(Math.max(0,1-s*s),1.5)*.72;
+         const power=Math.sin(Math.PI*Math.pow(t,.6))*Math.pow(Math.max(0,1-s*s),1.5)*.48;
          const light=K.buildingAt(wx,wz)?0:power;
          hc[i]=light;hc[i+1]=light*.92;hc[i+2]=light*.72;
        }
@@ -118,8 +118,8 @@ K.onBuilt(()=>{
  function aim(l,v,side=0){
    if(!v){l.intensity=0;return;}
    const x=Math.sin(v.yaw),z=Math.cos(v.yaw),p=v.mesh.position,d=v.spec.length/2,dx=z*side,dz=-x*side;
-   l.intensity=side?260:300;l.position.set(p.x+x*d+dx,p.y+.8,p.z+z*d+dz);
-   l.target.position.set(p.x+x*(d+28)+dx,p.y-.65,p.z+z*(d+28)+dz);l.target.updateMatrixWorld();
+   l.intensity=side?90:140;l.position.set(p.x+x*d+dx,p.y+.8,p.z+z*d+dz);
+   l.target.position.set(p.x+x*(d+18)+dx,p.y-.9,p.z+z*(d+18)+dz);l.target.updateMatrixWorld();
  }
  const white=new T.MeshBasicMaterial({color:0xfff2ce,toneMapped:false}),red=new T.MeshBasicMaterial({color:0xff4434,toneMapped:false});
  const box=new T.BoxGeometry(1,1,1),carGroups=new Map();
