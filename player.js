@@ -72,8 +72,42 @@
       const elbow = new T.Group(); elbow.name = "elbow"; elbow.position.y = -.38;
       const cuff = part("cuff", jacket); cuff.position.y = -.14;
       const hand = part("hand", "#f1c9a5"); hand.name = "fist"; hand.position.y = -.36;
+      // Visual-only articulated wrist and five fingers. Keep the palm mesh as
+      // elbow.children[1] ("fist") because combat reach uses its world position.
+      const wrist = new T.Group(); wrist.name = "wrist"; wrist.position.y = -.055;
+      const skin = fabric("#f1c9a5");
+      const wristJoint = new T.Mesh(new T.SphereGeometry(.034,12,8),skin);
+      wristJoint.name = "wrist-joint"; wristJoint.position.y = -.008; wrist.add(wristJoint);
+      const fingers = [];
+      const fingerXs = [-.032,-.011,.011,.032], fingerLengths = [.068,.083,.079,.064];
+      for(let i=0;i<4;i++){
+        const root = new T.Group(); root.name = "finger-" + (i+1);
+        root.position.set(fingerXs[i],-.045,.012); root.rotation.z = (i-1.5)*.075;
+        const length = fingerLengths[i];
+        const proximal = new T.Mesh(new T.CapsuleGeometry(.0105,length*.43,3,7),skin);
+        proximal.name = "proximal-phalanx"; proximal.position.y = -length*.215;
+        const knuckle = new T.Mesh(new T.SphereGeometry(.0105,8,6),skin);
+        knuckle.name = "proximal-knuckle"; knuckle.position.y = -length*.43;
+        const distal = new T.Group(); distal.name = "distal-joint"; distal.position.y = -length*.43;
+        const distalBone = new T.Mesh(new T.CapsuleGeometry(.0085,length*.31,3,7),skin);
+        distalBone.name = "distal-phalanx"; distalBone.position.y = -length*.155;
+        distalBone.rotation.x = -.13;
+        distal.add(distalBone);
+        root.add(proximal,knuckle,distal); wrist.add(root); fingers.push(root);
+      }
+      const thumb = new T.Group(); thumb.name = "thumb-root";
+      thumb.position.set(-.045,-.018,.018); thumb.rotation.z = -.72; thumb.rotation.x = -.12;
+      const thumbBase = new T.Mesh(new T.CapsuleGeometry(.012,.043,3,7),skin);
+      thumbBase.name = "thumb-metacarpal"; thumbBase.position.y = -.022;
+      const thumbJoint = new T.Group(); thumbJoint.name = "thumb-joint"; thumbJoint.position.y = -.043;
+      const thumbTip = new T.Mesh(new T.CapsuleGeometry(.010,.032,3,7),skin);
+      thumbTip.name = "thumb-distal"; thumbTip.position.y = -.016;
+      thumbJoint.add(thumbTip); thumb.add(thumbBase,thumbJoint); wrist.add(thumb);
+      hand.add(wrist);
       elbow.add(cuff, hand); armL.add(sleeve, elbow);
       const armR = armL.clone(); armR.position.x = -armL.position.x;
+      const rightFist = armR.getObjectByName("fist");
+      if(rightFist) rightFist.scale.x = -1;
       // 미터 단위 지도에서 발바닥이 y=0이고 머리카락 끝까지 1.75m인 기본 학생.
       g.scale.setScalar(1.75 / (hair.position.y + .18));
       const torso = new T.Group();
@@ -103,7 +137,10 @@
       const figure = new T.Group(); figure.add(torso, legL, legR); g.add(figure);
       g.userData = { legL, legR, body, bag, armL, armR, torso, figure,
         hips: [hip, legR.getObjectByName("hip")], knees: [knee, legR.getObjectByName("knee")], hipRestY:.39, legLink:.35,
-        elbowL: elbow, elbowR: armR.getObjectByName("elbow") };
+        elbowL: elbow, elbowR: armR.getObjectByName("elbow"),
+        wrists: [wrist, armR.getObjectByName("wrist")],
+        fingerRoots: [fingers, ...fingers.map((_,i)=>armR.getObjectByName("finger-"+(i+1)))],
+        thumbs: [thumb, armR.getObjectByName("thumb-root")] };
       g.traverse(o => { if (o.isMesh) o.castShadow = true; });
       return g;
     }
@@ -121,6 +158,7 @@
       r.armL.rotation.x=s*a*.85;r.armR.rotation.x=-s*a*.85;
       r.elbowL.rotation.x=-(run?.95:.25)*m;r.elbowR.rotation.x=-(run?.95:.25)*m;
       r.armL.rotation.z=.055;r.armR.rotation.z=-.055;
+      r.wrists?.forEach((w,i)=>{w.rotation.x=(i?-s:s)*.09*m;w.rotation.z=(i?-.025:.025)*m;});
       if(air){r.legL.rotation.x=-.55;r.legR.rotation.x=-.28;r.knees[0].rotation.x=.85;r.knees[1].rotation.x=.55;r.torso.rotation.x=.13;r.torso.rotation.y=0;r.torso.position.y=0;r.armL.rotation.x=-.42;r.armR.rotation.x=-.30;r.elbowL.rotation.x=-.65;r.elbowR.rotation.x=-.65;}
     };
     K.setStudentJacket = (mesh, color) => {
