@@ -189,9 +189,8 @@ K.onBuilt(()=>{
  K.nightLights={sites,sky,moon,stars:sg,glows,groundGlow,headGround,beams,get enabled(){return sky.visible;}};
  let headAcc=1;
  K.onFrame(dt=>{
-   const night=K.liveEnvironment?.night===true;
-   const cover=Math.max(0,Math.min(1,(K.liveEnvironment?.weather?.cloud_cover||0)/100));
-   sky.visible=night;glows.visible=night;groundGlow.visible=night;bulbMat.emissiveIntensity=night?1.6:0;sky.position.copy(K.camera.position);sm.opacity=.85*(1-cover*.65);moon.visible=cover<.98;
+   const night=K.clock?.night===true;
+   sky.visible=night;glows.visible=night;groundGlow.visible=night;bulbMat.emissiveIntensity=night?1.6:0;sky.position.copy(K.camera.position);sm.opacity=.85;moon.visible=true;
    const fleet=K.vehicles.fleet,active=K.vehicles.active;
    litCars.length=otherBeams.length=0;
    let count=0;
