@@ -1,0 +1,35 @@
+name: KAIST Mapillary campus evidence
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/mapillary_campus_evidence.py'
+      - 'tools/site.json'
+      - '.github/workflows/mapillary-campus-evidence.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '15 17 * * *'
+permissions:
+  contents: read
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Collect tiled campus imagery metadata
+        env:
+          MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN || secrets.MAPILLARY_ACCESS_TOKEN }}
+        run: |
+          python -m py_compile tools/mapillary_campus_evidence.py
+          python tools/mapillary_campus_evidence.py --site tools/site.json --out mapillary-evidence
+      - name: Upload attributed photo atlas
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaist-mapillary-campus-evidence
+          path: mapillary-evidence/
+          if-no-files-found: error
+          retention-days: 14
