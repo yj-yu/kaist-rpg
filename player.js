@@ -79,7 +79,7 @@
       return !(path?.bridge || path?.waterCrossing);
     };
     const blocked = (x, z) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
-      !!K.buildingAt(x, z, true) || openWater(x, z);
+      !!K.buildingAt(x, z, true) || (!K.waterbirds?.possessed && openWater(x, z));
     P.blocked = blocked;
     function findLanding(x0, z0, obstruction = blocked) {
       if (!obstruction(x0, z0) && !strandedIsland(x0, z0)) return [x0, z0];
@@ -127,7 +127,7 @@
       if (last.x !== input.x || last.z !== input.z || last.run !== input.run) changes.push({ ...input, time });
     }
     const card = document.getElementById("card");
-    function punch() { if (card.hidden) K.combat.punch(); }
+    function punch() { if (card.hidden && !K.waterbirds?.honk()) K.combat.punch(); }
     addEventListener("keydown", e => {
       if (e.target.matches?.("input, textarea, select, [contenteditable=true]")) return;
       if (e.code === "Escape") return K.emit("close");
@@ -136,7 +136,8 @@
       keys[e.code] = true;
       if (e.repeat) return;
       recordInput(e.timeStamp);
-      if (e.code === "KeyE" || e.code === "Enter") K.emit("act");
+      if (e.code === "KeyG" && card.hidden && !document.getElementById("multiplayer").open) K.waterbirds?.toggleGoose();
+      if ((e.code === "KeyE" || e.code === "Enter") && !K.waterbirds?.possessed) K.emit("act");
       if (e.code === "KeyF") punch();
     });
     addEventListener("keyup", e => { keys[e.code] = false; recordInput(e.timeStamp); });
@@ -171,7 +172,11 @@
     });
     strike.addEventListener("lostpointercapture", () => { touchBrake = false; });
     strike.addEventListener("click", punch);
-    document.getElementById("b-act").addEventListener("click", () => K.emit("act"));
+    document.getElementById("b-act").addEventListener("click", () => { if (!K.waterbirds?.possessed) K.emit("act"); });
+    const gooseButton=document.createElement("button");
+    gooseButton.type="button";gooseButton.textContent=I18N.L("거위 (G)","Goose (G)");
+    document.getElementById("menu").appendChild(gooseButton);
+    gooseButton.addEventListener("click",()=>{if(card.hidden && !document.getElementById("multiplayer").open) K.waterbirds?.toggleGoose();});
     stick.addEventListener("pointerdown", e => { if (sid !== null) return; sid = e.pointerId; stick.setPointerCapture(sid); mv(e); });
     stick.addEventListener("pointermove", e => { if (e.pointerId === sid) mv(e); });
     function resetStick() { sid = null; sv = { x: 0, y: 0 }; knob.style.transform = ""; }
@@ -209,7 +214,7 @@
       const dx = (input.x * c + input.z * s) / Math.max(1, length);
       const dz = (-input.x * s + input.z * c) / Math.max(1, length);
       // Walking stays just below a charging duck (7.6 m/s).
-      const speed = (input.run ? 14 : 7.5) * (K.speedMul || 1);
+      const speed = (K.waterbirds?.possessed ? (openWater(P.pos.x,P.pos.z) ? 3.5 : input.run ? 7 : 4) : input.run ? 14 : 7.5) * (K.speedMul || 1);
       const oldX = P.pos.x, oldZ = P.pos.z;
       const nx = oldX + dx * speed * seconds, nz = oldZ + dz * speed * seconds;
       if (!footBlocked(nx, nz)) { P.pos.x = nx; P.pos.z = nz; }
@@ -266,9 +271,9 @@
         if (!P.speed) walkT *= .9;
       }
       if (!entry) {
-        if (!driving) P.pos.y = hAt(P.pos.x, P.pos.z);
+        if (!driving) P.pos.y = K.waterbirds?.possessed && openWater(P.pos.x,P.pos.z) ? K.waterAt(P.pos.x,P.pos.z) : hAt(P.pos.x, P.pos.z);
         const m = P.mesh;
-        m.visible = !K.vehicles.active; m.position.copy(P.pos); m.rotation.y = P.yaw;
+        m.visible = !K.vehicles.active && !K.waterbirds?.possessed; m.position.copy(P.pos); m.rotation.y = P.yaw;
         if (m.userData.legL) { const a = Math.sin(walkT) * (P.speed ? .6 : 0); m.userData.legL.rotation.x = a; m.userData.legR.rotation.x = -a; m.userData.body.position.y = 1.0 + Math.abs(Math.sin(walkT)) * (P.speed ? .05 : 0); }
       }
       // Frame the open doorway and both characters, then ease back to the chase camera.
@@ -285,14 +290,14 @@
       const pitch = cp.pitch + (.24 - cp.pitch) * blend;
       const focusX = P.pos.x + ((subject?.x ?? P.pos.x) - P.pos.x) * .35 * blend;
       const focusZ = P.pos.z + ((subject?.z ?? P.pos.z) - P.pos.z) * .35 * blend;
-      const focusY = P.pos.y + (driving ? vehicle.spec.height * .8 : 1.5) - .48 * blend;
+      const focusY = P.pos.y + (driving ? vehicle.spec.height * .8 : K.waterbirds?.possessed ? .65 : 1.5) - .48 * blend;
       const hd = Math.cos(pitch) * dist;
       const cx = focusX + Math.sin(cp.yaw) * hd, cz = focusZ + Math.cos(cp.yaw) * hd;
       let cyy = focusY + .1 + Math.sin(pitch) * dist;
       cyy = Math.max(cyy, hAt(cx, cz) + 1.2);
       camera.position.set(cx, cyy, cz); camera.lookAt(focusX, focusY, focusZ);
       K.followShadow(P.pos.x, P.pos.z);
-      if (!entry && !K.combat.down && (saveT += dt) > 3) { saveT = 0; try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {} }
+      if (!entry && !K.combat.down && !K.waterbirds?.possessed && (saveT += dt) > 3) { saveT = 0; try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {} }
     });
   });
 
