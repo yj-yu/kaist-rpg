@@ -11,7 +11,7 @@
     const shapes = {
       body: new T.CapsuleGeometry(.235, .43, 4, 12), head: new T.SphereGeometry(.145, 16, 12),
       hair: new T.SphereGeometry(.151, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-      legSegment: new T.CapsuleGeometry(.09, .25, 4, 8), bag: new T.BoxGeometry(.36, .45, .17),
+      legSegment: new T.CapsuleGeometry(.09, .31, 4, 8), bag: new T.BoxGeometry(.36, .45, .17),
       sleeve: new T.CapsuleGeometry(.085, .22, 4, 8), cuff: new T.CapsuleGeometry(.065, .20, 4, 8),
       shoe: new T.BoxGeometry(.17,.105,.29), hand: new T.SphereGeometry(.075, 10, 8)
     };
@@ -29,11 +29,11 @@
       const head = part("head", "#f1c9a5"); head.position.y = 1.65; head.scale.set(.86,1.18,.92);
       const hair = part("hair", "#1d1d22"); hair.position.y = 1.69; hair.scale.set(.88,1.05,.95);
       const legL = new T.Group(); legL.position.set(-.115, .36, 0);
-      const hip = new T.Group(); hip.name = "hip"; hip.position.y = .25;
-      const thigh = part("legSegment", "#2b3240"); thigh.position.y = -.125;
-      const knee = new T.Group(); knee.name = "knee"; knee.position.y = -.25;
+      const hip = new T.Group(); hip.name = "hip"; hip.position.y = .39;
+      const thigh = part("legSegment", "#2b3240"); thigh.position.y = -.175;
+      const knee = new T.Group(); knee.name = "knee"; knee.position.y = -.35;
       const shin=thigh.clone(); shin.scale.set(.86,1,.86); knee.add(shin);
-      const shoe=part("shoe","#26292e");shoe.position.set(0,-.27,.065);knee.add(shoe);
+      const shoe=part("shoe","#26292e");shoe.position.set(0,-.35,.065);knee.add(shoe);
       hip.add(thigh, knee); legL.add(hip);
       const legR = legL.clone(); legR.position.x = .115;
       const bag = part("bag", "#e8e3d5"); bag.position.set(0, 1.08, -.23);
@@ -50,7 +50,7 @@
       const torso = new T.Group(); torso.add(body, head, hair, bag, armL, armR);
       const figure = new T.Group(); figure.add(torso, legL, legR); g.add(figure);
       g.userData = { legL, legR, body, bag, armL, armR, torso, figure,
-        hips: [hip, legR.getObjectByName("hip")], knees: [knee, legR.getObjectByName("knee")],
+        hips: [hip, legR.getObjectByName("hip")], knees: [knee, legR.getObjectByName("knee")], hipRestY:.39, legLink:.35,
         elbowL: elbow, elbowR: armR.getObjectByName("elbow") };
       g.traverse(o => { if (o.isMesh) o.castShadow = true; });
       return g;
