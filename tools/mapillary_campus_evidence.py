@@ -79,6 +79,7 @@ def main():
     lon_scale = 111320.0 * __import__("math").cos(__import__("math").radians(origin_lat))
     buildings = [(b.get("d") or b.get("n") or "건물", b.get("n") or "", b.get("c"), b.get("p") or [])
                  for b in campus.get("b", []) if b.get("c") and b.get("p") and (b.get("d") or b.get("n"))]
+    campus_polygons = campus.get("campus", [])
     roads = [(r.get("n") or r.get("t") or "도로", r.get("t") or "", r.get("p") or [])
              for r in campus.get("r", []) if len(r.get("p") or []) >= 2]
     west, south, east, north = site["bbox"]
@@ -128,6 +129,13 @@ def main():
             lon, lat = item["coordinates"]
             px = (lon-origin_lon) * lon_scale
             pz = (origin_lat-lat) * 111320.0
+            in_campus = any(inside_polygon(px,pz,poly) for poly in campus_polygons)
+            campus_edge = 0.0 if in_campus else min(
+                point_segment_distance(px,pz,*poly[i],*poly[(i+1)%len(poly)])
+                for poly in campus_polygons for i in range(len(poly))
+            ) if campus_polygons else float("inf")
+            item["inside_campus"] = in_campus
+            item["campus_edge_distance_m"] = round(campus_edge,1) if math.isfinite(campus_edge) else None
             nearest_building = (None, float("inf"))
             for code, name, center, polygon in buildings:
                 distance = 0.0 if inside_polygon(px, pz, polygon) else min(
@@ -151,6 +159,9 @@ def main():
         "campus": site["name"], "bbox": site["bbox"], "tiles": tile_counts,
         "total_unique_images": len(images), "creators": len(creators),
         "images_with_coordinates": sum(bool(x["coordinates"]) for x in images),
+        "inside_campus_images": sum(x.get("inside_campus", False) for x in images),
+        "within_50m_of_campus": sum((x.get("campus_edge_distance_m") is not None and x["campus_edge_distance_m"] <= 50) for x in images),
+        "within_100m_of_campus": sum((x.get("campus_edge_distance_m") is not None and x["campus_edge_distance_m"] <= 100) for x in images),
         "panoramas": sum(x["is_pano"] for x in images),
         "building_matches": dict(__import__("collections").Counter(x.get("nearest_building_code") for x in images if x.get("nearest_building_code"))),
         "road_matches": dict(__import__("collections").Counter(x.get("nearest_road_name") for x in images if x.get("nearest_road_name"))),
@@ -163,7 +174,9 @@ def main():
     thumbs_dir = out / "thumbs"; thumbs_dir.mkdir(exist_ok=True)
     selected = []
     by_tile = {}
-    for item in images: by_tile.setdefault(item["tile"].split("a")[0].split("b")[0].split("c")[0].split("d")[0], []).append(item)
+    review_pool = [x for x in images if x.get("campus_edge_distance_m") is not None and x["campus_edge_distance_m"] <= 100]
+    if not review_pool: review_pool = images
+    for item in review_pool: by_tile.setdefault(item["tile"].split("a")[0].split("b")[0].split("c")[0].split("d")[0], []).append(item)
     # Use one dozen views per populated original tile to avoid over-representing dense sequences.
     for tile, rows_in_tile in sorted(by_tile.items()):
         rows_in_tile = sorted(rows_in_tile, key=lambda x: (x.get("captured_at") or "", x["id"]))
@@ -219,10 +232,10 @@ def main():
         pano = " · 360°" if item["is_pano"] else ""
         thumb = item.get("preview_path") or item["thumbnail"]
         preview = f'<img loading="lazy" src="{html.escape(thumb, quote=True)}" alt="Mapillary image {html.escape(item["id"])}">' if thumb else '<div class="noimg">미리보기 없음</div>'
-        cards.append(f'<article>{preview}<div class="meta"><b>{html.escape(item["tile"])}</b> · {captured}<br>{html.escape(item["creator_username"])} · {heading}{pano}<br>{latlon}<br>{("건물: "+html.escape(item.get("nearest_building_code",""))+" · "+html.escape(item.get("nearest_building_name",""))+" ("+str(item.get("building_distance_m"))+"m)") if item.get("nearest_building_code") else "건물 매칭 없음"}<br>{("도로: "+html.escape(item.get("nearest_road_name",""))+" ("+str(item.get("road_distance_m"))+"m)") if item.get("nearest_road_name") else "도로 매칭 없음"}<br><a href="{html.escape(item["url"], quote=True)}" target="_blank" rel="noopener">Mapillary 원본 보기 ↗</a><br><small>Image ID: {html.escape(item["id"])} · CC BY-SA</small></div></article>')
+        cards.append(f'<article>{preview}<div class="meta"><b>{html.escape(item["tile"])}</b> · {captured}<br>{html.escape(item["creator_username"])} · {heading}{pano}<br>{latlon} · {"캠퍼스 내부" if item.get("inside_campus") else str(item.get("campus_edge_distance_m"))+"m 경계 밖"}<br>{("건물: "+html.escape(item.get("nearest_building_code",""))+" · "+html.escape(item.get("nearest_building_name",""))+" ("+str(item.get("building_distance_m"))+"m)") if item.get("nearest_building_code") else "건물 매칭 없음"}<br>{("도로: "+html.escape(item.get("nearest_road_name",""))+" ("+str(item.get("road_distance_m"))+"m)") if item.get("nearest_road_name") else "도로 매칭 없음"}<br><a href="{html.escape(item["url"], quote=True)}" target="_blank" rel="noopener">Mapillary 원본 보기 ↗</a><br><small>Image ID: {html.escape(item["id"])} · CC BY-SA</small></div></article>')
     page = f'''<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>KAIST Mapillary evidence atlas</title>
 <style>body{{font:14px system-ui;margin:24px;background:#111923;color:#e9eef5}}h1{{font-size:24px}}.summary{{padding:14px;background:#1d2a38;border-radius:10px;margin:14px 0}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}}article{{background:#202d3b;border-radius:10px;overflow:hidden}}img{{width:100%;height:190px;object-fit:cover;background:#0c1118}}.meta{{padding:10px;line-height:1.7}}a{{color:#9ecbff}}small{{color:#aeb9c6}}.noimg{{height:190px;display:grid;place-items:center}}</style>
-<h1>KAIST 대전 본원 · Mapillary 거리 사진 인덱스</h1><div class="summary">고유 이미지 {len(images)}개 · 촬영자 {len(creators)}명 · 파노라마 {manifest["panoramas"]}개 · 미리보기 {len(downloaded)}개<br>타일별 조회: {html.escape(json.dumps(tile_counts, ensure_ascii=False))}<br>이미지는 Mapillary 원본 서버에서 불러오며, 각 카드에 촬영자·원본 링크·CC BY-SA 출처를 표시합니다. 이미지 자체는 이 아티팩트에 복제하지 않습니다.</div><div class="grid">{''.join(cards)}</div></html>'''
+<h1>KAIST 대전 본원 · Mapillary 거리 사진 인덱스</h1><div class="summary">고유 이미지 {len(images)}개 · 캠퍼스 내부 {manifest["inside_campus_images"]}개 · 100m 이내 {manifest["within_100m_of_campus"]}개 · 미리보기 {len(downloaded)}개<br>타일별 조회: {html.escape(json.dumps(tile_counts, ensure_ascii=False))}<br>이미지는 Mapillary 원본 서버에서 불러오며, 각 카드에 촬영자·원본 링크·CC BY-SA 출처를 표시합니다. 이미지 자체는 이 아티팩트에 복제하지 않습니다.</div><div class="grid">{''.join(cards)}</div></html>'''
     (out / "index.html").write_text(page, encoding="utf-8")
     print(f"PASS: collected {len(images)} unique KAIST image references across {len(tile_counts)} tiles.")
     print(f"PASS: {manifest['images_with_coordinates']} have coordinates; {manifest['panoramas']} are panoramas; {len(creators)} creators.")
