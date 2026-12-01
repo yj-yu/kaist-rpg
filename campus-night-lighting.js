@@ -1,4 +1,4 @@
-/* Night scenery. Shared meshes and a fixed light pool keep the render budget bounded. */
+/* Night scenery. Static campus-wide streetlamp ground glows and a bounded moving vehicle light pool. */
 (function(){
 "use strict";
 const K=window.KRPG;
@@ -82,8 +82,7 @@ K.onBuilt(()=>{
  groundGeo.setIndex(gi);groundGeo.computeBoundingSphere();
  const groundMat=new T.MeshBasicMaterial({map:glowTex,color:0xffce82,transparent:true,opacity:.17,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  const groundGlow=new T.Mesh(groundGeo,groundMat);groundGlow.name="campus-all-lamp-ground-light";groundGlow.visible=false;scene.add(groundGlow);
- // Only the closest lamps cast real light, with no dynamic shadows.
- const pool=Array.from({length:K.mobile?3:6},()=>{const l=new T.PointLight(0xffd28a,0,13,2);scene.add(l);return l;});
+ // Streetlamps use only the campus-wide static ground mesh: no proximity-dependent point lights.
  // A fixed pool of actual forward lights plus terrain-projected beams on moving cars.
  const beams=Array.from({length:K.mobile?4:8},()=>{const l=new T.SpotLight(0xffefd2,0,20,.11,.68,2);scene.add(l,l.target);return l;});
  const strips=14, across=8, verts=(strips+1)*(across+1);
@@ -139,16 +138,14 @@ K.onBuilt(()=>{
    }
    v.mesh.add(g);carGroups.set(v,g);return g;
  }
- K.nightLights={sites,sky,moon,stars:sg,glows,groundGlow,headGround,beams,pool,get enabled(){return sky.visible;}};
+ K.nightLights={sites,sky,moon,stars:sg,glows,groundGlow,headGround,beams,get enabled(){return sky.visible;}};
  let acc=1,headAcc=1;
  K.onFrame(dt=>{
    const night=K.liveEnvironment?.night===true;
    const cover=Math.max(0,Math.min(1,(K.liveEnvironment?.weather?.cloud_cover||0)/100));
-   sky.visible=night;glows.visible=night;groundGlow.visible=night;sky.position.copy(K.camera.position);sm.opacity=.85*(1-cover*.65);moon.visible=cover<.98;
+   sky.visible=night;glows.visible=night;groundGlow.visible=night;bulbMat.emissiveIntensity=night?1.3:0;sky.position.copy(K.camera.position);sm.opacity=.85*(1-cover*.65);moon.visible=cover<.98;
    const fleet=K.vehicles?.fleet||[],active=K.vehicles?.active;
-   acc+=dt;if(acc>.25){acc=0;bulbMat.emissiveIntensity=night?1.3:0;
-     const nearest=night?sites.map(s=>({s,d:Math.hypot(s.x-P.pos.x,s.z-P.pos.z)})).filter(x=>x.d<65).sort((a,b)=>a.d-b.d):[];
-     pool.forEach((l,i)=>{const p=nearest[i]?.s;l.intensity=p?65:0;if(p)l.position.set(p.x,p.y+5.3,p.z);});
+   acc+=dt;if(acc>.25){acc=0;
      const live=new Set(fleet);
      for(const [v,g] of carGroups){if(!live.has(v)){v.mesh.remove(g);carGroups.delete(v);}}
      for(const v of fleet){let g=carGroups.get(v);if(night&&!g)g=attach(v);if(g)g.visible=night&&running(v,active);
