@@ -269,10 +269,16 @@
         }
       }
     }
-    if (!indices.length) return;
-    const geo = new T.BufferGeometry();
-    geo.setAttribute("position", new T.Float32BufferAttribute(verts, 3));
-    geo.setIndex(indices);
+    // Sports markings use solid faces. Each parking row is one terrain-draped
+    // rectangle; its metre-scale divider pattern shares the same draw call.
+    const uv = new Array(verts.length / 3 * 2).fill(-1);
+    function geometry(){
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.Float32BufferAttribute(verts, 3));
+      geo.setIndex(indices);
+      geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+      return geo;
+    }
     const mat = new T.MeshBasicMaterial({
       color: "#dedbd0",
       side: T.DoubleSide,
@@ -280,9 +286,43 @@
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2
     });
-    const mesh = new T.Mesh(geo, mat);
+    mat.onBeforeCompile=shader=>{
+      shader.vertexShader="varying vec2 stall;\n"+shader.vertexShader.replace("#include <uv_vertex>","#include <uv_vertex>\nstall=uv;");
+      shader.fragmentShader="varying vec2 stall;\n"+shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
+        if(stall.y >= 0.){
+          vec2 aa=max(fwidth(stall),vec2(.0001));
+          vec2 distanceToLine=vec2(abs(fract(stall.x+.5)-.5),stall.y);
+          vec2 coverage=1.-smoothstep(vec2(0.),aa*.65+vec2(.023,.105),distanceToLine);
+          float paint=max(coverage.x*(1.-smoothstep(.12,.5,aa.x)),coverage.y);
+          if(paint<.22)discard;
+          diffuseColor.rgb*=mix(.42,.94,paint);
+        }`);
+    };
+    const mesh = new T.Mesh(geometry(), mat);
     mesh.name = "ground-markings";
     K.scene.add(mesh);
+    return async function parkingMarkings(){
+      const response=await fetch("content/ground/parking-rows.json");
+      if(!response.ok)return;
+      const parkingRows=await response.json();
+      for (const [ax,az,bx,bz,depth,count] of parkingRows) {
+        const dx=bx-ax, dz=bz-az, len=Math.hypot(dx,dz);
+        const nx=-dz/len, nz=dx/len;
+        const rim=[[ax,az],[bx,bz],[bx+nx*depth,bz+nz*depth],[ax+nx*depth,az+nz*depth]];
+        K.drapeGround(depth>0?rim:rim.reverse(),cell=>{
+          const start=verts.length/3;
+          for(const [x,z] of cell){
+            verts.push(x,K.hAt(x,z)+.022,z);
+            const across=(x-ax)*nx+(z-az)*nz;
+            uv.push(((x-ax)*dx+(z-az)*dz)*count/(len*len),Math.abs(depth-across));
+          }
+          for(let i=1;i<cell.length-1;i++)indices.push(start,start+i,start+i+1);
+        });
+      }
+      const previous=mesh.geometry;
+      mesh.geometry=geometry();
+      previous.dispose();
+    };
   }
   // 주차장과 수면처럼 선명한 경계가 있는 넓은 면은 필지 외곽과 내륜을 직접 삼각분할한다.
   const vectorKinds = new Set([
@@ -346,6 +386,7 @@
       const tint = color.set(style[0]),
         vmask = parseInt(style[1].slice(1), 16);
       const block = info.appearance === "e8-parking" || ["paving_stones", "sett"].includes(info.surface);
+      const asphaltLot = a.t === "parking" && !block && (!info.surface || info.surface === "asphalt");
       // 북측 운동장(N13). 항공사진과 겹치는 두 경기면만 교대 잔디 띠와 흙 내야로 표시한다.
       const northField = a.t === "pitch" && a.p.every(([x, z]) => x >= -110 && x < 0 && z >= -305 && z <= -200);
       const northSoccer = northField && info.sport === "soccer",
@@ -362,7 +403,7 @@
               // 특수 경기면에서는 기존 속성의 앞 두 값으로 미터 단위 경기장 좌표를 보낸다.
               if (northSoccer) weights.push(z + 0.017 * x, 0, 0, -1);
               else if (northBaseball) weights.push(x + 89, z + 280.8, 0, -2);
-              else weights.push((vmask >> 16) / 255, ((vmask >> 8) & 255) / 255, (vmask & 255) / 255, block ? 1 : 0);
+              else weights.push((vmask >> 16) / 255, ((vmask >> 8) & 255) / 255, (vmask & 255) / 255, asphaltLot ? 2 : block ? 1 : 0);
             }
             for (let i = 1; i < cell.length - 1; i++) {
               const [o, u, v] = [cell[0], cell[i], cell[i + 1]],
@@ -558,7 +599,8 @@
           shader.vertexShader =
             "attribute vec4 landCover; varying vec4 landWeight;\n" +
             shader.vertexShader.replace("#include <color_vertex>", "#include <color_vertex>\nlandWeight=landCover;");
-          shader.fragmentShader = "varying vec4 landWeight;\n" + shader.fragmentShader;
+          shader.uniforms.lotAggregate=K.ground.userData.asphalt || soilMap;
+          shader.fragmentShader = "uniform sampler2D lotAggregate; varying vec4 landWeight;\n" + shader.fragmentShader;
         }
         shader.fragmentShader =
           "varying vec2 groundXZ; uniform sampler2D lawnMap, soilMap, surfaceCover;\n" + shader.fragmentShader;
@@ -570,9 +612,6 @@
         // 타일 결 방향은 여러 미터에 걸쳐 바꿔 잔디와 낙엽 무늬의 반복을 줄인다.
         vec2 turned=mat2(.8,-.6,.6,.8)*pos;
         float blend=smoothstep(-.68,.68,sin(pos.x*.29+sin(pos.y*.21))*.7+sin(pos.y*.37)*.5);
-        vec3 grass=mix(texture2D(lawnMap,pos/2.51).rgb,texture2D(lawnMap,turned/2.87+.37).rgb,blend);
-        vec3 soil=mix(texture2D(soilMap,pos/2.14).rgb,texture2D(soilMap,turned/2.55).rgb,blend);
-        vec3 grassDetail=grass/vec3(.431,.377,.243), soilDetail=soil/vec3(.631,.501,.343);
         ${
           vector
             ? `if(landWeight.a<-.5){
@@ -598,11 +637,19 @@
         }`
             : ""
         }
+        // Parcels and most terrain pixels contain only one cover class. Sample
+        // the detailed layers after resolving the baseball infield's local mix.
+        vec3 grassDetail=vec3(1.),soilDetail=vec3(1.);
+        if(cov.r>.001)grassDetail=mix(texture2D(lawnMap,pos/2.51).rgb,texture2D(lawnMap,turned/2.87+.37).rgb,blend)/vec3(.431,.377,.243);
+        if(cov.g>.001)soilDetail=mix(texture2D(soilMap,pos/2.14).rgb,texture2D(soilMap,turned/2.55).rgb,blend)/vec3(.631,.501,.343);
         float urban=max(0.,1.-cov.r-cov.g-cov.b);
-        float grain=texture2D(soilMap,turned/.65).g/.501;
+        float grain=urban>.001 ? texture2D(soilMap,turned/.65).g/.501 : 1.;
         ${
           vector
-            ? `if(landWeight.a>.5){
+            ? `if(landWeight.a>1.5){
+          float stone=texture2D(lotAggregate,groundXZ/2.5).r;
+          diffuseColor.rgb*=1.+(stone-.5)*1.35;
+        }else if(landWeight.a>.5){
           vec2 block=mat2(.94,-.342,.342,.94)*pos/vec2(.21,.105);
           vec2 footprint=max(fwidth(block),vec2(.001));block.x+=.5*mod(floor(block.y),2.);
           vec2 joint=abs(fract(block+.5)-.5);
@@ -616,8 +663,8 @@
         float broad=.5*sin(pos.x*.17+sin(pos.y*.13))+.5*sin(dot(pos,vec2(.077,.085)));
         diffuseColor.rgb *= clamp(vec3(1.)+(grassDetail-1.)*cov.r*.88+(soilDetail-1.)*cov.g*.73
           +vec3((grain-1.)*.17*urban+broad*.092*(cov.r+cov.g)),.44,1.8);
-        float ripples=sin(dot(pos,vec2(2.3,7.6))+.9*sin(pos.x*2.15))*sin(pos.y*1.83+pos.x*.53);
-        ripples*=1.-smoothstep(.5,2.9,fwidth(dot(pos,vec2(2.3,7.6))));
+        float rippleScale=1.-smoothstep(.5,2.9,fwidth(dot(pos,vec2(2.3,7.6))));
+        float ripples=cov.b>.001 ? rippleScale*sin(dot(pos,vec2(2.3,7.6))+.9*sin(pos.x*2.15))*sin(pos.y*1.83+pos.x*.53) : 0.;
         diffuseColor.rgb*=1.+cov.b*ripples*.065;`
         );
         shader.fragmentShader = shader.fragmentShader.replace(
@@ -637,7 +684,7 @@
     K.ground = ground;
     window.KaistCampusWater.draw(K,waterBodies);
     hardSurfaces(K, areas, parcels);
-    drawGroundLines(K, D);
+    const parkingMarkings=drawGroundLines(K,D);
 
     // 저해상도 위성 분류는 OSM이 표면을 명시하지 않은 구역에만 남는다.
     const seedCover = async () => {
@@ -686,7 +733,7 @@
     }
     // 세부 재질은 첫 게임 화면을 띄운 뒤 가져온다. 기본 재질은 저속 연결에서도 그려진다.
     ground.userData.ready = new Promise((resolve) => {
-      const load = () => resolve(Promise.allSettled([seedCover(), detail("grass", lawnMap), detail("soil", soilMap)]));
+      const load = () => resolve(Promise.allSettled([seedCover(), detail("grass", lawnMap), detail("soil", soilMap), parkingMarkings()]));
       if (window.requestIdleCallback) requestIdleCallback(load, { timeout: 800 });
       else setTimeout(load, 0);
     });

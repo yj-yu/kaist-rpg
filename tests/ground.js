@@ -28,6 +28,20 @@ module.exports = async ({ browser, base }) => {
         "피복도·잔디·흙 재질 읽기 실패 " + JSON.stringify(textures)
       );
 
+      // The deferred parking layer must share the sports-marking mesh. Spot-check
+      // draping and both UV modes so a missing/offline dataset cannot pass silently.
+      const paint = K.scene.children.filter(mesh => mesh.name === "ground-markings");
+      check(paint.length === 1, "지면 표시 메시 중복 또는 누락");
+      const {position: markingPos, uv: bay} = paint[0].geometry.attributes;
+      check(markingPos.count === bay.count && bay.getY(0) === -1, "기존 운동장 표시 누락");
+      let samples = 0;
+      for (let i = 0; i < bay.count; i += 53) {
+        if (bay.getY(i) < 0) continue;
+        near(markingPos.getY(i), K.hAt(markingPos.getX(i), markingPos.getZ(i)) + .022, .003, "주차선 높이");
+        samples++;
+      }
+      check(samples > 0, "지도에서 만든 주차 구획 누락");
+
       // 면 내부의 GPU 정점 보간과 보행 고도가 같은지 검사한다. 두 삼각형의 대각선도 검증한다.
       const ground = K.ground.geometry,
         position = ground.getAttribute("position");
