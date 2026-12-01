@@ -1,0 +1,38 @@
+name: KAIST human rig browser smoke
+on:
+  pull_request:
+    paths:
+      - 'player.js'
+      - 'combat.js'
+      - 'tests/human-rig-browser.js'
+      - 'tests/run.js'
+      - '.github/workflows/human-rig-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  human-rig:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Parse and test articulated character rig
+        run: |
+          node --check player.js
+          node --check tests/human-rig-browser.js
+          node tests/run.js tests/human-rig-browser.js /tmp/kaist-human-rig
+      - name: Upload real browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaist-human-rig-browser-review
+          path: /tmp/kaist-human-rig/
+          if-no-files-found: ignore
+          retention-days: 7
