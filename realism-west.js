@@ -909,7 +909,12 @@
         const bays=Math.max(3,Math.round(c.width/3.15));
         for(let i=0;i<bays;i++){
           const x=((i+.5)/bays-.5)*c.width;
-          c.box(x,5.85,-.09,1.07,1.09,.18,'#546b72','glass');
+          // The same March 12 Mapillary pair shows narrow dark upper windows,
+          // rather than broad square glazing. The dimensions are visual estimates:
+          // keep the existing bay centres and height, and only refine the surround.
+          c.box(x,5.79,-.065,.86,1.21,.15,'#b9bfbc');
+          c.box(x,5.85,-.145,.70,1.09,.055,'#546b72','glass');
+          c.box(x,5.76,-.155,.90,.045,.22,'#cdd0c9');
         }
         for(const sx of [-.38,.12,.35]) {
           c.box(c.width*sx,2.91,-.08,1.85,.69,.18,'#57696c','glass');
