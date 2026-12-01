@@ -24,6 +24,7 @@ jobs:
         env:
           MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN || secrets.MAPILLARY_ACCESS_TOKEN }}
         run: |
+          python -m pip install --disable-pip-version-check Pillow
           python -m py_compile tools/mapillary_campus_evidence.py
           python tools/mapillary_campus_evidence.py --site tools/site.json --out mapillary-evidence
       - name: Upload attributed photo atlas
