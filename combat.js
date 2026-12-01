@@ -459,7 +459,7 @@
       armL.rotation.y = armR.rotation.y = armL.rotation.z = armR.rotation.z = elbowL.rotation.x = elbowR.rotation.x = 0;
       for (let i = 0; i < hips.length; i++) {
         hips[i].rotation.x = knees[i].rotation.x = hips[i].position.z = 0;
-        hips[i].position.y = .25;
+        hips[i].position.y = mesh.userData.hipRestY ?? .25;
       }
     }
     // Move from the guard to the near side of the target. Solve the two links
@@ -489,7 +489,7 @@
           const shin = (front ? .32 : 1.45) * bend, hip = rig.hips[i];
           hip.rotation.x = thigh;
           rig.knees[i].rotation.x = shin - thigh;
-          hip.position.y = .25 * (Math.cos(thigh) + Math.cos(shin) - 1);
+          hip.position.y = (rig.hipRestY ?? .25) + (rig.legLink ?? .25) * (Math.cos(thigh) + Math.cos(shin) - 2);
           hip.position.z = (front ? .04 : -.24) * bend;
         }
       }
