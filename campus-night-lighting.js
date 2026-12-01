@@ -80,11 +80,11 @@ K.onBuilt(()=>{
  groundGeo.setAttribute("position",new T.Float32BufferAttribute(gp,3));
  groundGeo.setAttribute("uv",new T.Float32BufferAttribute(gu,2));
  groundGeo.setIndex(gi);groundGeo.computeBoundingSphere();
- const groundMat=new T.MeshBasicMaterial({map:glowTex,color:0xffce82,transparent:true,opacity:.17,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ const groundMat=new T.MeshBasicMaterial({map:glowTex,color:0xffce82,transparent:true,opacity:.25,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  const groundGlow=new T.Mesh(groundGeo,groundMat);groundGlow.name="campus-all-lamp-ground-light";groundGlow.visible=false;scene.add(groundGlow);
  // Streetlamps use only the campus-wide static ground mesh: no proximity-dependent point lights.
  // A fixed pool of actual forward lights plus terrain-projected beams on moving cars.
- const beams=Array.from({length:K.mobile?4:8},()=>{const l=new T.SpotLight(0xffefd2,0,20,.11,.68,2);scene.add(l,l.target);return l;});
+ const beams=Array.from({length:K.mobile?4:8},()=>{const l=new T.SpotLight(0xffefd2,0,15,.14,.68,2);scene.add(l,l.target);return l;});
  const strips=14, across=8, verts=(strips+1)*(across+1);
  const maxCars=Math.max(128,(K.vehicles?.fleet?.length||0)+64);
  const hp=new Float32Array(maxCars*verts*3), hc=new Float32Array(maxCars*verts*3), hi=[];
@@ -101,7 +101,7 @@ K.onBuilt(()=>{
    for(const v of cars.slice(0,maxCars)){
      const x=Math.sin(v.yaw),z=Math.cos(v.yaw),p=v.mesh.position,l=v.spec.length/2;
      for(let j=0;j<=strips;j++){
-       const t=j/strips, radius=.4+t*18, spread=.105;
+       const t=j/strips, radius=.4+t*13, spread=.145;
        for(let k=0;k<=across;k++){
          const s=k/across*2-1, angle=s*spread;
          const d=radius*Math.cos(angle), lateral=radius*Math.sin(angle)+s*v.spec.width*.28;
@@ -122,7 +122,7 @@ K.onBuilt(()=>{
    if(!v){l.intensity=0;return;}
    const x=Math.sin(v.yaw),z=Math.cos(v.yaw),p=v.mesh.position,d=v.spec.length/2,dx=z*side,dz=-x*side;
    l.intensity=side?30:45;l.position.set(p.x+x*d+dx,p.y+.8,p.z+z*d+dz);
-   l.target.position.set(p.x+x*(d+12)+dx,p.y-.35,p.z+z*(d+12)+dz);l.target.updateMatrixWorld();
+   l.target.position.set(p.x+x*(d+9)+dx,p.y-.35,p.z+z*(d+9)+dz);l.target.updateMatrixWorld();
  }
  const white=new T.MeshBasicMaterial({color:0xfff2ce,toneMapped:false}),red=new T.MeshBasicMaterial({color:0xff4434,toneMapped:false});
  const box=new T.BoxGeometry(1,1,1),carGroups=new Map();
@@ -143,7 +143,7 @@ K.onBuilt(()=>{
  K.onFrame(dt=>{
    const night=K.liveEnvironment?.night===true;
    const cover=Math.max(0,Math.min(1,(K.liveEnvironment?.weather?.cloud_cover||0)/100));
-   sky.visible=night;glows.visible=night;groundGlow.visible=night;bulbMat.emissiveIntensity=night?1.3:0;sky.position.copy(K.camera.position);sm.opacity=.85*(1-cover*.65);moon.visible=cover<.98;
+   sky.visible=night;glows.visible=night;groundGlow.visible=night;bulbMat.emissiveIntensity=night?1.6:0;sky.position.copy(K.camera.position);sm.opacity=.85*(1-cover*.65);moon.visible=cover<.98;
    const fleet=K.vehicles?.fleet||[],active=K.vehicles?.active;
    acc+=dt;if(acc>.25){acc=0;
      const live=new Set(fleet);
