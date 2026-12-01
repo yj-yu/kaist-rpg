@@ -249,8 +249,9 @@
       if(gs?.active){
         const label=I18N.L("거위 군단 "+gs.followers+"/5 | 점령 "+gs.captured+"\nF 모집 / E 점령 / G 복귀","Flock "+gs.followers+"/5 | Captured "+gs.captured+"\nF recruit / E capture / G return")+(gs.progress===null?"":"\n"+Math.floor(gs.progress*100)+"%");
         const puzzle=gs.puzzle;
-        const display=puzzle?label+"\n"+puzzle.question+"\n"+puzzle.index+"/"+puzzle.total+" "+puzzle.choice+"\n"+(puzzle.ready?I18N.L("F: 과목 변경 / E: 제출","F: change course / E: submit"):I18N.L("군단 두 마리가 도착할 때까지 기다리세요.","Wait for two flock members.")):label;
-        if(gooseStatus.textContent!==display)gooseStatus.textContent=display;
+        const research=I18N.L("\n보급소 "+gs.supplies+" | "+(gs.degree?"꽥꽥 공학사":"학위: 식당+강의동+도서관"),"\nSupplies "+gs.supplies+" | "+(gs.degree?"Bachelor of Honk Engineering":"Degree: food + lecture + library"));
+        const display=puzzle?label+"\n"+puzzle.question+"\n"+puzzle.index+"/"+puzzle.total+" "+puzzle.choice+"\n"+(puzzle.ready?(puzzle.kind==="lecture"?I18N.L("F: 과목 변경 / E: 제출","F: change course / E: submit"):I18N.L("F: 답 변경 / E: 제출","F: change answer / E: submit")):I18N.L("군단 두 마리가 도착할 때까지 기다리세요.","Wait for two flock members.")):label;
+        if(gooseStatus.textContent!==display+research)gooseStatus.textContent=display+research;
       }
       if (checkSpawn) {
         checkSpawn = false;
