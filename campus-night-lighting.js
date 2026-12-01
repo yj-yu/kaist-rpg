@@ -67,20 +67,21 @@ K.onBuilt(()=>{
  ]);
  const armGeo=new T.TubeGeometry(armCurve,10,.043,7,false);
  instances(armGeo,poleMat,0,true);
- const headGeo=new T.BoxGeometry(.64,.13,.34);
- const headMat=new T.MeshStandardMaterial({color:0x4d5962,roughness:.62,metalness:.35});
- const heads=new T.InstancedMesh(headGeo,headMat,sites.length);
+ const lampHeadGeo=new T.BoxGeometry(.64,.13,.34);
+ const lampHeadMat=new T.MeshStandardMaterial({color:0x4d5962,roughness:.62,metalness:.35});
+ const lampHeads=new T.InstancedMesh(lampHeadGeo,lampHeadMat,sites.length);
  const lensGeo=new T.BoxGeometry(.51,.018,.255);
  const bulbMat=new T.MeshStandardMaterial({color:0xf3e7c8,emissive:0xffcf82,emissiveIntensity:0,roughness:.4});
- const lenses=new T.InstancedMesh(lensGeo,bulbMat,sites.length);
+ const lampLenses=new T.InstancedMesh(lensGeo,bulbMat,sites.length);
  sites.forEach((p,i)=>{
-   dummy.position.set(p.x,p.y+6.27,p.z);dummy.rotation.set(0,p.yaw||0,0);dummy.updateMatrix();heads.setMatrixAt(i,dummy.matrix);
-   dummy.position.set(p.x,p.y+6.195,p.z);dummy.rotation.set(0,p.yaw||0,0);dummy.updateMatrix();lenses.setMatrixAt(i,dummy.matrix);
+   const yaw=p.yaw||0,hx=p.x+Math.cos(yaw)*1.2,hz=p.z-Math.sin(yaw)*1.2;
+   dummy.position.set(hx,p.y+6.27,hz);dummy.rotation.set(0,yaw,0);dummy.updateMatrix();lampHeads.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(hx,p.y+6.195,hz);dummy.rotation.set(0,yaw,0);dummy.updateMatrix();lampLenses.setMatrixAt(i,dummy.matrix);
  });
- heads.computeBoundingSphere();lenses.computeBoundingSphere();scene.add(heads,lenses);
+ lampHeads.computeBoundingSphere();lampLenses.computeBoundingSphere();scene.add(lampHeads,lampLenses);
  const canvas=document.createElement("canvas");canvas.width=canvas.height=64;const ctx=canvas.getContext("2d");const grad=ctx.createRadialGradient(32,32,0,32,32,32);grad.addColorStop(0,"rgba(255,230,170,0.95)");grad.addColorStop(.18,"rgba(255,205,115,0.4)");grad.addColorStop(1,"rgba(255,190,80,0)");ctx.fillStyle=grad;ctx.fillRect(0,0,64,64);
  const glowTex=new T.CanvasTexture(canvas),glowMat=new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,toneMapped:false,opacity:.9});
- const glowPositions=new Float32Array(sites.flatMap(p=>[p.x,p.y+6.23,p.z]));const glowGeo=new T.BufferGeometry();glowGeo.setAttribute("position",new T.BufferAttribute(glowPositions,3));glowGeo.computeBoundingSphere();const glows=new T.Points(glowGeo,new T.PointsMaterial({map:glowTex,size:1.7,transparent:true,depthWrite:false,toneMapped:false,opacity:.6}));scene.add(glows);glows.visible=false;
+ const glowPositions=new Float32Array(sites.flatMap(p=>[p.x+Math.cos(p.yaw||0)*1.2,p.y+6.23,p.z-Math.sin(p.yaw||0)*1.2]));const glowGeo=new T.BufferGeometry();glowGeo.setAttribute("position",new T.BufferAttribute(glowPositions,3));glowGeo.computeBoundingSphere();const glows=new T.Points(glowGeo,new T.PointsMaterial({map:glowTex,size:1.7,transparent:true,depthWrite:false,toneMapped:false,opacity:.6}));scene.add(glows);glows.visible=false;
  // Permanent night-time ground light pools for every lamp. One batched mesh,
  // draped over the existing road/terrain surface; never culled by player distance.
  const gp=[],gu=[],gi=[];
