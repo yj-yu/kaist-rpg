@@ -26,8 +26,10 @@
   let cardB = null;
   function openCard(B, res) {
     cardB = B; const b = I18N.lang === "en" && B.b.en ? Object.assign({}, B.b, { n: B.b.en }) : B.b;
-    const name = b.n || (b.d ? b.d : L("이름 없는 건물", "Unnamed building"));
-    const sub = [b.d, L(KIND[b.k]?.[0] || "기타", KIND[b.k]?.[1] || "Other"), L(`${B.floors}층`, `${B.floors} floors`), b.in ? "" : L("캠퍼스 밖", "Off campus")].filter(Boolean).join("   ");
+    const name = b.n || b.d || b.address || L("이름 없는 건물", "Unnamed building");
+    const district=b.district===0?L("어은동","Eoeun-dong"):b.district===1?L("궁동","Gung-dong"):"";
+    const floors=district && b.hs==="default" ? L(`약 ${B.floors}층`,`about ${B.floors} floors`) : L(`${B.floors}층`, `${B.floors} floors`);
+    const sub = [b.d, L(KIND[b.k]?.[0] || "기타", KIND[b.k]?.[1] || "Other"), floors, district || (b.in ? "" : L("캠퍼스 밖", "Off campus")), b.address && b.address!==name ? b.address : "", b.footprintSource==="address-estimate" ? L("주소 기반 추정 외곽","Estimated footprint") : ""].filter(Boolean).join("   ");
     const f = res && res.fact;
     $("card").innerHTML = `<h2>${esc(name)}</h2><div class="sub">${esc(sub)}</div>` +
       (f ? `<div class="fact">${f.gold ? "💡 " : ""}${esc(f.t)}</div>` : "") +
@@ -48,6 +50,7 @@
       [L("운전", "Drive"), L("막대를 앞뒤로 밀어 가속하거나 후진하고 좌우로 조향. 제동 버튼을 길게 눌러 정지", "Use the stick to accelerate, reverse and steer. Hold Brake to stop")]
     ] : [
       [L("이동", "Move"), L("WASD 또는 방향키. Shift를 누르면 달리기", "WASD or arrows. Hold Shift to run")],
+      [L("점프", "Jump"), L("도보 상태에서 스페이스바", "Space while on foot")],
       [L("시점", "Camera"), L("마우스 끌기로 회전, 휠로 확대", "Drag to look around, scroll to zoom")],
       [L("공격", "Punch"), L("상대를 바라보고 F 또는 왼쪽 클릭", "Face a target and press F or left-click")],
       ["E", L("차 옆에서 탈취, 탑승 중 하차. 달리는 차에서 뛰면 속도에 따라 HP가 줄어듭니다. 건물 옆에서는 건물 카드 열기", "Take a vehicle or get out. Jumping at speed costs HP. Open a building card when on foot near a building")],
@@ -213,6 +216,10 @@
     $("b-act").ariaLabel = L("상호작용", "Interact");
     const touch = !$("stick").hidden;
     let driving;
+    const specialControls = $("fleet-controls"), specialKeys = $("fleet-keys");
+    const buttons = [...specialControls.querySelectorAll("button")];
+    const captions = {lift:L("상승","Ascend"),boost:L("부스트","Boost"),roof:L("지붕 개폐","Toggle roof")};
+    for (const button of buttons) button.textContent = captions[button.dataset.fleet];
     const condition = $("condition"), carHP = $("car-hp"), hpText = $("car-hp-value");
     const wanted = $("wanted"), stars = [...$("wanted-stars").children];
     let lastCarHP, lastLevel = 0, lastState = "";
@@ -244,10 +251,17 @@
     }
     K.on("wanted", updateStatus);
     function updateDriveControl() {
-      const active = !!K.vehicles.active;
-      if (active === driving) return;
-      driving = active;
-      $("b-punch").textContent = active ? L("제동", "Brake") : L("주먹", "Punch");
+      const car = K.vehicles.active;
+      if (car === driving) return;
+      driving = car;
+      const passenger = car && car === K.vehicles.passenger;
+      $("b-punch").hidden = !touch || !!passenger;
+      $("b-punch").textContent = car ? L("제동", "Brake") : L("주먹", "Punch");
+      const rocket = car?.modelId === "roadster", roof = car?.modelId === "sl63";
+      specialControls.hidden = !rocket && !roof;
+      specialKeys.hidden = touch;
+      specialKeys.textContent = rocket ? L("Space 상승  /  Ctrl 부스트","Space to ascend  /  Ctrl to boost") : L("R 지붕 개폐","R to toggle roof");
+      for (const button of buttons) button.hidden = !touch || !(button.dataset.fleet === "roof" ? roof : rocket);
     }
     updateDriveControl();
     if (!K.rpg.state.xp) setTimeout(() => { if (!$("multiplayer").open) help(); }, 400);
@@ -282,7 +296,7 @@
         let msg = K.shuttleJob.prompt() || K.vehicles.prompt();
         if (!msg && near) {
           const b = near.b;
-          msg = ((I18N.lang === "en" && b.en) || b.n || b.d || L("건물", "Building")) +
+          msg = ((I18N.lang === "en" && b.en) || b.n || b.d || b.address || L("건물", "Building")) +
             (K.rpg.state.seen[K.rpg.key(near)] ? "" : L("  (처음)", "  (new)"));
         }
         if (msg) {

@@ -471,7 +471,7 @@
       });
     }
     function advanceCrossing(dt) {
-      let v=K.vehicles.active;
+      let v=K.vehicles.passenger ? null : K.vehicles.active;
       if (K.net?.isHost) {
         // Pick the closest driver approaching the crossing, even if the host is elsewhere.
         let closest=v ? Math.hypot(v.x-center.x,v.z-center.z) : Infinity;
@@ -639,6 +639,8 @@
     }
 
     function bodyImpact(bird,v,belly,sweep) {
+      // Keep the bill, head and belly from applying the same contact twice while the bird recoils.
+      if (bird.recoil?.vehicle===v && !sweep) return null;
       // The torso can pass below a bus sill while the raised head meets its
       // bumper. Both probes follow the actual mesh dimensions and orientation.
       const c=Math.cos(bird.pitch),s=Math.sin(bird.pitch);
@@ -654,7 +656,7 @@
       // Either body can take the last step into contact. Attribute a road hit only
       // when the driver's chassis is actually travelling into the struck surface.
       const driver=K.ambient?.remoteDriver(v);
-      if((v===K.vehicles.active || driver) && bird.recoil?.vehicle!==v) {
+      if(((v===K.vehicles.active && v!==K.vehicles.passenger) || driver) && bird.recoil?.vehicle!==v) {
         const dx=outgoing.x-bird.velocity.x,dy=outgoing.y-bird.velocity.y,dz=outgoing.z-bird.velocity.z;
         const vx=v.impact?.vx ?? Math.sin(v.yaw)*v.speed+(v.recoil?.vx || 0);
         const vz=v.impact?.vz ?? Math.cos(v.yaw)*v.speed+(v.recoil?.vz || 0);
@@ -1034,6 +1036,40 @@
         {label:["부리공학 11–12시","Beak Engineering 11–12"],correct:false}
       ]
     };
+    // Fact: the Academic Cultural Complex is a study, culture and collaboration space.
+    // https://www.kaist.ac.kr/kr/html/kaist/01.html
+    // Fiction: the goose symposium and all its rules are invented.
+    const libraryQuiz={
+      fact:["[사실] 학술문화관은 학술연구와 창작, 협업, 휴식 공간입니다.","[Fact] The Academic Cultural Complex supports research, creativity, collaboration and rest."],
+      question:["[창작] 거위 학회: 재현 가능한 실험 보고서에 무엇을 남길까요?","[Fiction] Goose symposium: what belongs in a reproducible experiment report?"],
+      choices:[
+        {label:["성공한 결과만","Only successful results"],correct:false},
+        {label:["실험 조건과 전체 결과","Conditions and all results"],correct:true},
+        {label:["꽥꽥 소리 크기만","Only honk volume"],correct:false}
+      ]
+    };
+    const quizFor=B=>B.b.k==="lecture"?otl:B.b.k==="library"?libraryQuiz:null;
+    let progressCache=null;
+    function researchProgress(){
+      if(progressCache)return progressCache;
+      const kinds=new Set();let supplies=0;
+      for(const B of K.buildings){
+        if(!B.b.in||!captured.has(targetKey(B)))continue;
+        kinds.add(B.b.k);
+        if(B.b.k==="food")supplies++;
+      }
+      return progressCache={supplies,degree:["food","lecture","library"].every(k=>kinds.has(k))};
+    }
+    const peaceKey="kaist.quackist.peace.v1";
+    let peace=false;
+    try{peace=localStorage.getItem(peaceKey)==="1";}catch(e){}
+    const peaceComplete=()=>peace&&researchProgress().degree&&captured.has("E14");
+    let peaceLoreDone=false;
+    function unlockPeaceLore(){
+      if(peaceLoreDone || !peaceComplete() || !K.lore) return;
+      const id="t_quackist_peace";
+      peaceLoreDone=!!K.lore.state?.got?.[id] || K.lore.find(id);
+    }
     let siege=null;
     function siegeReady(){
       if(!siege)return false;
@@ -1045,10 +1081,14 @@
       const B=siege.B; siege=null;
       const key=targetKey(B);
       if(captured.has(key))return;
-      captured.add(key);saveCaptures();
+      const before=researchProgress();
+      captured.add(key);progressCache=null;saveCaptures();
+      const after=researchProgress();
       const title=L(...missions[B.b.k]);
       K.rpg?.addXP(40,title);
       K.toast?.(L("점령 완료: ","Captured: ")+title,true);
+      if(after.supplies>before.supplies)K.toast?.(L("[창작] 군단 식량 보급소 확보!","[Fiction] Flock supply station secured!"),true);
+      if(after.degree&&!before.degree)K.toast?.(L("[창작] 거위 학위 취득: 꽥꽥 공학사!","[Fiction] Goose degree earned: Bachelor of Honk Engineering!"),true);
     }
     function releaseFollower(bird) {
       followers.delete(bird);
@@ -1069,14 +1109,27 @@
       if(!possessed)return false;
       if(siege){
         if(siege.quiz && siegeReady()){
-          if(otl.choices[siege.choice].correct)completeSiege();
-          else K.toast?.(L("시간표가 겹쳐요! F로 다른 과목을 골라 보세요.","Schedule conflict! Press F to choose another course."));
+          if(quizFor(siege.B).choices[siege.choice].correct)completeSiege();
+          else K.toast?.(siege.B.b.k==="lecture"?L("시간표가 겹쳐요! F로 다른 과목을 골라 보세요.","Schedule conflict! Press F to choose another course."):L("실험 조건과 결과를 다시 생각해 보세요. F로 선택을 바꾸세요.","Think about experimental conditions and results. Press F to change your answer."));
         }
         return true;
       }
       const B=targetBuilding();
       if(!B){K.toast?.(L("연구동, 강의동, 식당, 도서관 또는 본관 가까이 가세요.","Approach a lab, lecture hall, cafeteria, library or administration building."));return true;}
-      if(captured.has(targetKey(B))){K.toast?.(L("이미 꽥꽥 인증을 받은 건물입니다.","This building already has honk certification."));return true;}
+      if(captured.has(targetKey(B))){
+        if(B.b.d==="E14"&&researchProgress().degree&&!peaceComplete()){
+          const p=K.player.pos;
+          const nearby=[...followers].filter(b=>b.mode==="escort"&&b.hp>0&&!b.recoil&&b.position.distanceToSquared(p)<=100).length;
+          if(nearby<2){K.toast?.(L("평화 협정에는 동료 두 마리가 필요해요.","Bring two flock members to sign the peace treaty."));return true;}
+          peace=true;try{localStorage.setItem(peaceKey,"1");}catch(e){}
+          K.rpg?.addXP(80,L("석림지 평화 협정","Seongnim Pond peace treaty"));
+          unlockPeaceLore();
+          K.toast?.(L("[사실] 넙죽이는 2014년 개정 UI와 함께 등장한 KAIST 캐릭터입니다.","[Fact] Nubzuki is a KAIST character introduced with the 2014 visual identity update."));
+          K.toast?.(L("[창작] 넙죽이: 꽥꽥 공학사님, 이제 모두의 캠퍼스를 함께 지켜요! 평화 협정 체결.","[Fiction] Nubzuki: Honk graduate, let's care for our shared campus! Peace treaty signed."),true);
+          return true;
+        }
+        K.toast?.(L("이미 꽥꽥 인증을 받은 건물입니다.","This building already has honk certification."));return true;
+      }
       if(followers.size<2){K.toast?.(L("F로 동료 거위 두 마리 이상을 모집하세요.","Honk with F to recruit at least two geese."));return true;}
       siege={B,elapsed:0,quiz:false,choice:0};
       K.toast?.(L("공성전 시작! 건물 근처에서 군단과 6초 동안 버티세요.","Siege started! Stay near the building with your flock for six seconds."));
@@ -1091,9 +1144,8 @@
       if(!siegeReady() || siege.quiz)return;
       siege.elapsed+=dt;
       if(siege.elapsed<6)return;
-      if(siege.B.b.k==="lecture"){
-        siege.quiz=true;K.toast?.(L(...otl.fact));return;
-      }
+      const quiz=quizFor(siege.B);
+      if(quiz){siege.quiz=true;K.toast?.(L(...quiz.fact));return;}
       completeSiege();
     }
     const L=(ko,en)=>I18N.L(ko,en);
@@ -1114,7 +1166,7 @@
     }
     function toggleGoose() {
       if(possessed)return releaseGoose();
-      if(K.net?.online || K.vehicles?.active || K.vehicles?.transition ||
+      if(K.player.jumping || K.net?.online || K.vehicles?.active || K.vehicles?.transition ||
          K.combat.down || K.combat.recovering)return false;
       const P=K.player;
       const bird=flock.filter(b=>(b.kind==="goose"||b.kind==="grey") &&
@@ -1138,8 +1190,9 @@
       if(!possessed)return false;
       if(time-honkTime<.8)return true;
       honkTime=time;
-      if(siege?.quiz){siege.choice=(siege.choice+1)%otl.choices.length;return true;}
+      if(siege?.quiz){siege.choice=(siege.choice+1)%quizFor(siege.B).choices.length;return true;}
       const p=K.player.pos;
+      const before=followers.size;
       const candidates=flock.filter(b=>b!==possessed && (b.kind==="goose"||b.kind==="grey") &&
         b.mode==="patrol" && b.hp>0 && !b.recoil && b.position.distanceToSquared(p)<=144)
         .sort((a,b)=>a.position.distanceToSquared(p)-b.position.distanceToSquared(p));
@@ -1148,12 +1201,14 @@
         followers.add(b);b.mode="escort";b.trail.length=0;
       }
       K.toast?.(L("꽥! 거위 군단 ","HONK! Flock ")+followers.size+"/"+MAX_FOLLOWERS);
+      if(before<2 && followers.size>=2)K.emit("gooseLegion");
       return true;
     }
     K.waterbirds={flock,crossing:crossingState,shouldYield,
       get possessed(){return possessed;},toggleGoose,releaseGoose,honk,beginSiege,
       gooseStatus:()=>({active:!!possessed,followers:followers.size,captured:captured.size,progress:siege?Math.min(1,siege.elapsed/6):null,
-        puzzle:siege?.quiz?{question:L(...otl.question),choice:L(...otl.choices[siege.choice].label),index:siege.choice+1,total:otl.choices.length,ready:siegeReady()}:null}),
+        ...researchProgress(),peace:peaceComplete(),
+        puzzle:siege?.quiz?{kind:siege.B.b.k,question:L(...quizFor(siege.B).question),choice:L(...quizFor(siege.B).choices[siege.choice].label),index:siege.choice+1,total:quizFor(siege.B).choices.length,ready:siegeReady()}:null}),
       humanPosition:()=>human?.pos,
       roomState:()=>[pond.anger,pond.focus,crossingStart,crossed,Number(armed),Number(crossingState.active)],
       applyRoomState(state) {
@@ -1179,6 +1234,7 @@
         followers.delete(b);if(b.mode==="escort")b.mode=b.hp>0?"return":"rest";
       }
       if(possessed)tickSiege(dt);
+      if(peace)unlockPeaceLore();
       const camera=K.camera.position,replica=K.net?.online && !K.net.isHost;
       if(!replica)advanceCrossing(dt);
       for(const district of districts) {

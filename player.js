@@ -7,17 +7,46 @@
     const T = K.T, scene = K.scene, camera = K.camera, hAt = K.walkHeightAt;
     const [X0, Z0, X1, Z1] = K.bounds;
 
-    /* 캐릭터: 과잠(파란 점퍼) 입은 학생. 단순 도형이라 그리기 호출이 적다 */
+    // Original procedural character meshes: elliptical cross sections with sculpted profiles.
+    // All geometry is generated locally, with no downloaded assets.
+    function sculpt(rings, segments=24, colorize=null) {
+      const positions=[],colors=[],indices=[];
+      for(let j=0;j<rings.length;j++){
+        const [y,rx,rz,cz=0]=rings[j];
+        for(let i=0;i<=segments;i++){
+          const a=2*Math.PI*i/segments, x=rx*Math.sin(a),z=cz+rz*Math.cos(a);
+          positions.push(x,y,z);
+          if(colorize){const rgb=colorize(x,y,z,a,j);colors.push(...rgb);}
+        }
+      }
+      for(let j=0;j<rings.length-1;j++)for(let i=0;i<segments;i++){
+        const a=j*(segments+1)+i,b=a+segments+1;
+        indices.push(a,a+1,b,a+1,b+1,b);
+      }
+      const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+      if(colors.length)g.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+      g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();return g;
+    }
+    const cloth=(x,y,z,a,j)=>{const k=.94+.035*Math.sin(a*5+j*1.8)+.025*Math.cos(a*11-j);return [k,k,k];};
     const shapes = {
-      body: new T.CapsuleGeometry(.32, .7, 4, 8), head: new T.SphereGeometry(.24, 12, 10),
-      hair: new T.SphereGeometry(.255, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2),
-      legSegment: new T.CapsuleGeometry(.11, .25, 3, 6), bag: new T.BoxGeometry(.42, .5, .2),
-      sleeve: new T.CapsuleGeometry(.11, .22, 3, 7), cuff: new T.CapsuleGeometry(.088, .20, 3, 7),
-      hand: new T.SphereGeometry(.115, 8, 6)
+      body: sculpt([[-.32,.01,.01],[-.30,.175,.115],[-.22,.18,.125],[-.10,.175,.125],[.03,.19,.135],[.18,.222,.15],[.31,.239,.137],[.39,.20,.11],[.43,.09,.075],[.45,.001,.001]],28,cloth),
+      head: sculpt([[-.17,.001,.001,.025],[-.145,.065,.075,.025],[-.105,.098,.096,.015],[-.045,.119,.116,.004],[.025,.124,.122,-.005],[.095,.119,.112,-.013],[.145,.09,.088,-.014],[.174,.001,.001,-.015]],32),
+      hair: sculpt([[-.075,.108,.105,-.025],[-.035,.126,.125,-.014],[.04,.132,.131,-.009],[.105,.123,.115,-.013],[.153,.087,.085,-.02],[.18,.001,.001,-.022]],32),
+      legSegment: sculpt([[-.24,.001,.001],[-.21,.068,.073],[-.14,.082,.085],[0,.085,.094],[.12,.094,.103],[.20,.089,.09],[.24,.001,.001]],20,cloth),
+      sleeve: sculpt([[-.235,.001,.001],[-.21,.071,.075],[-.12,.076,.082],[.02,.085,.088],[.12,.094,.092],[.19,.079,.079],[.23,.001,.001]],20,cloth),
+      cuff: sculpt([[-.205,.001,.001],[-.18,.053,.055],[-.11,.059,.063],[.015,.07,.07],[.12,.071,.071],[.17,.001,.001]],20,cloth),
+      bag: sculpt([[-.23,.001,.001],[-.215,.145,.075],[-.16,.176,.095],[.12,.176,.10],[.20,.145,.082],[.235,.001,.001]],24,cloth),
+      shoe: sculpt([[-.058,.001,.001,.04],[-.052,.082,.145,.035],[-.015,.084,.15,.035],[.025,.078,.132,.021],[.065,.062,.085,-.01],[.082,.001,.001,-.02]],20),
+      hand: sculpt([[-.085,.001,.001],[-.07,.043,.029,.01],[-.035,.051,.035,.005],[.03,.046,.035],[.07,.037,.032],[.085,.001,.001]],16),
+      detail: new T.SphereGeometry(1,12,8)
     };
+    for(const g of Object.values(shapes)){if(!g.getAttribute("color")){const col=new Float32Array(g.getAttribute("position").count*3).fill(1);g.setAttribute("color",new T.BufferAttribute(col,3));}}
+    const hp=shapes.hair.getAttribute("position");
+    for(let i=0;i<hp.count;i++){const z=hp.getZ(i),y=hp.getY(i);if(z>.025&&y<.045)hp.setY(i,y+(.045-y)*Math.min(1,(z-.025)/.075));}
+    hp.needsUpdate=true;shapes.hair.computeVertexNormals();shapes.hair.computeBoundingSphere();
     const fabrics = new Map();
     function fabric(color) {
-      if (!fabrics.has(color)) fabrics.set(color, new T.MeshStandardMaterial({ color, roughness: .8 }));
+      if (!fabrics.has(color)) fabrics.set(color, new T.MeshStandardMaterial({ color, roughness: .85, vertexColors:true }));
       return fabrics.get(color);
     }
     function part(shape, color) {
@@ -25,18 +54,20 @@
     }
     function makeStudent(jacket = "#1a5fb4") {
       const g = new T.Group();
-      const body = part("body", jacket); body.position.y = 1.0;
-      const head = part("head", "#f1c9a5"); head.position.y = 1.72;
-      const hair = part("hair", "#1d1d22"); hair.position.y = 1.76;
-      const legL = new T.Group(); legL.position.set(-.14, .36, 0);
-      const hip = new T.Group(); hip.name = "hip"; hip.position.y = .25;
-      const thigh = part("legSegment", "#2b3240"); thigh.position.y = -.125;
-      const knee = new T.Group(); knee.name = "knee"; knee.position.y = -.25;
-      knee.add(thigh.clone()); hip.add(thigh, knee); legL.add(hip);
-      const legR = legL.clone(); legR.position.x = .14;
-      const bag = part("bag", "#e8e3d5"); bag.position.set(0, 1.1, -.32);
+      const body = part("body", jacket); body.position.y = 1.0; body.scale.set(1, 1.18, 1);
+      const head = part("head", "#f1c9a5"); head.position.y = 1.65; head.scale.set(1,1,1);
+      const hair = part("hair", "#1d1d22"); hair.position.y = 1.69; hair.scale.set(1,1,1);
+      const legL = new T.Group(); legL.position.set(-.115, .36, 0);
+      const hip = new T.Group(); hip.name = "hip"; hip.position.y = .39;
+      const thigh = part("legSegment", "#2b3240"); thigh.position.y = -.175;
+      const knee = new T.Group(); knee.name = "knee"; knee.position.y = -.35;
+      const shin=thigh.clone(); shin.scale.set(.86,1,.86); knee.add(shin);
+      const shoe=part("shoe","#26292e");shoe.position.set(0,-.35,.035);knee.add(shoe);
+      hip.add(thigh, knee); legL.add(hip);
+      const legR = legL.clone(); legR.position.x = .115;
+      const bag = part("bag", "#e8e3d5"); bag.position.set(0, 1.08, -.23);
       const armL = new T.Group();
-      armL.position.set(-.30, 1.44, 0); armL.rotation.order = "YXZ";
+      armL.position.set(-.245, 1.39, 0); armL.rotation.order = "YXZ";
       const sleeve = part("sleeve", jacket); sleeve.position.y = -.19;
       const elbow = new T.Group(); elbow.name = "elbow"; elbow.position.y = -.38;
       const cuff = part("cuff", jacket); cuff.position.y = -.14;
@@ -44,16 +75,54 @@
       elbow.add(cuff, hand); armL.add(sleeve, elbow);
       const armR = armL.clone(); armR.position.x = -armL.position.x;
       // 미터 단위 지도에서 발바닥이 y=0이고 머리카락 끝까지 1.75m인 기본 학생.
-      g.scale.setScalar(1.75 / (hair.position.y + hair.geometry.parameters.radius));
-      const torso = new T.Group(); torso.add(body, head, hair, bag, armL, armR);
+      g.scale.setScalar(1.75 / (hair.position.y + .18));
+      const torso = new T.Group();
+      const neck = new T.Mesh(new T.CylinderGeometry(.065,.075,.16,8),fabric("#f1c9a5")); neck.position.y=1.50;neck.geometry.setAttribute("color",new T.BufferAttribute(new Float32Array(neck.geometry.getAttribute("position").count*3).fill(1),3));
+      torso.add(body, neck, head, hair, bag, armL, armR);
+      function detail(parent,color,x,y,z,sx,sy,sz){
+        const mesh=part("detail",color);mesh.position.set(x,y,z);mesh.scale.set(sx,sy,sz);parent.add(mesh);return mesh;
+      }
+      // Face: eyes, brows, nose bridge, mouth, ears and jaw silhouette.
+      for(const side of [-1,1]){
+        detail(torso,"#e2b592",side*.12,1.65,-.002,.025,.047,.022);
+        detail(torso,"#eee6db",side*.048,1.666,.108,.026,.011,.009);
+        detail(torso,"#302923",side*.048,1.666,.116,.011,.010,.005);
+        detail(torso,"#292329",side*.048,1.692,.109,.031,.007,.007);
+      }
+      detail(torso,"#e6b895",0,1.63,.124,.023,.035,.025);
+      detail(torso,"#99645c",0,1.586,.105,.033,.007,.006);
+      // Jacket zipper, collar, belt and bag straps remain readable from chase camera.
+      detail(torso,"#c4cbd0",0,1.10,.145,.008,.245,.009);
+      for(const side of [-1,1]){
+        const strap=detail(torso,"#353b40",side*.155,1.13,.116,.026,.265,.018);
+        strap.rotation.z=-side*.07;
+        detail(torso,"#25384d",side*.115,.94,.128,.050,.014,.009);
+      }
+      detail(torso,"#252c34",0,.755,.015,.177,.052,.118);
+      detail(torso,"#d4d8d9",-.10,1.28,.139,.035,.023,.010);
       const figure = new T.Group(); figure.add(torso, legL, legR); g.add(figure);
       g.userData = { legL, legR, body, bag, armL, armR, torso, figure,
-        hips: [hip, legR.getObjectByName("hip")], knees: [knee, legR.getObjectByName("knee")],
+        hips: [hip, legR.getObjectByName("hip")], knees: [knee, legR.getObjectByName("knee")], hipRestY:.39, legLink:.35,
         elbowL: elbow, elbowR: armR.getObjectByName("elbow") };
       g.traverse(o => { if (o.isMesh) o.castShadow = true; });
       return g;
     }
     K.makeStudent = makeStudent;
+    // Visual animation only; preserve collision root and vehicle choreography.
+    K.humanGait = (mesh, phase, run, air, amount) => {
+      const r=mesh.userData;if(!r?.hips||!r?.knees)return;
+      const m=Math.max(0,Math.min(1,amount)),s=Math.sin(phase),c=Math.cos(phase);
+      const a=(run?.78:.48)*m;
+      r.legL.rotation.x=-s*a;r.legR.rotation.x=s*a;
+      for(let i=0;i<2;i++){const wave=i?s:-s;r.knees[i].rotation.x=(.10+Math.max(0,wave)*(.62+(run?.35:0)))*m;}
+      r.torso.rotation.x=(run?.19:.045)*m;
+      r.torso.rotation.y=.075*s*m;
+      r.torso.position.y=(.012+.020*Math.abs(c))*m + (1-m)*.006*Math.sin(performance.now()*.0025);
+      r.armL.rotation.x=s*a*.85;r.armR.rotation.x=-s*a*.85;
+      r.elbowL.rotation.x=-(run?.95:.25)*m;r.elbowR.rotation.x=-(run?.95:.25)*m;
+      r.armL.rotation.z=.055;r.armR.rotation.z=-.055;
+      if(air){r.legL.rotation.x=-.55;r.legR.rotation.x=-.28;r.knees[0].rotation.x=.85;r.knees[1].rotation.x=.55;r.torso.rotation.x=.13;r.torso.rotation.y=0;r.torso.position.y=0;r.armL.rotation.x=-.42;r.armR.rotation.x=-.30;r.elbowL.rotation.x=-.65;r.elbowR.rotation.x=-.65;}
+    };
     K.setStudentJacket = (mesh, color) => {
       const previous = mesh.userData.body?.material;
       if (!previous) return null;
@@ -78,8 +147,8 @@
       const path = K.roadAt(x, z);
       return !(path?.bridge || path?.waterCrossing);
     };
-    const blocked = (x, z) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
-      !!K.buildingAt(x, z, true) || (!K.waterbirds?.possessed && openWater(x, z));
+    const blocked = (x, z, allowWater = false) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
+      !!K.buildingAt(x, z, true) || (!allowWater && openWater(x, z));
     P.blocked = blocked;
     function findLanding(x0, z0, obstruction = blocked) {
       if (!obstruction(x0, z0) && !strandedIsland(x0, z0)) return [x0, z0];
@@ -95,14 +164,21 @@
     }
     const spawn = findLanding(P.pos.x, P.pos.z) || [P.pos.x, P.pos.z];
     let checkSpawn = true;
+    let jumpHeight = 0, jumpVelocity = 0;
+    const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };
+    Object.defineProperty(P, "jumping", { get: () => jumpHeight > 0 || jumpVelocity > 0 });
     P.respawn = () => {
+      K.waterbirds?.releaseGoose();
+      resetJump();
       P.pos.set(spawn[0], hAt(...spawn), spawn[1]);
       P.yaw = Math.PI; P.cam.yaw = 0; P.speed = 0;
       checkSpawn = true;
     };
     P.respawn();
     try {
-      const s = JSON.parse(localStorage.getItem("kaist.pos"));
+      const area=new URLSearchParams(location.search).get("area");
+      const s = (area && Object.hasOwn(K.D.districtStarts||{},area) && K.D.districtStarts[area])
+        || JSON.parse(localStorage.getItem("kaist.pos"));
       if (s && s.x > X0 && s.x < X1 && s.z > Z0 && s.z < Z1) {
         const [x, z] = findLanding(s.x, s.z) || spawn;
         P.pos.set(x, hAt(x, z), z);
@@ -127,20 +203,38 @@
       if (last.x !== input.x || last.z !== input.z || last.run !== input.run) changes.push({ ...input, time });
     }
     const card = document.getElementById("card");
-    function punch() { if (card.hidden && !K.waterbirds?.honk()) K.combat.punch(); }
+    const fleetKeys = {Space:"lift", ControlLeft:"boost", ControlRight:"boost", KeyR:"roof"};
+    function punch() { if (card.hidden && !document.querySelector("dialog[open]") && !K.waterbirds?.honk()) K.combat.punch(); }
+    function interact() {
+      if(P.jumping || document.querySelector("dialog[open]")) return;
+      if(K.waterbirds?.possessed){ if(card.hidden) K.waterbirds.beginSiege(); else K.emit("close"); }
+      else K.emit("act");
+    }
+    function toggleGoose(){ if(card.hidden && !P.jumping && !document.querySelector("dialog[open]")) K.waterbirds?.toggleGoose(); }
     addEventListener("keydown", e => {
-      if (e.target.matches?.("input, textarea, select, [contenteditable=true]")) return;
+      if (e.target.matches?.("input, textarea, select, [contenteditable=true]") || document.querySelector("dialog[open]")) return;
       if (e.code === "Escape") return K.emit("close");
       if (e.code === "Space" && card.hidden && K.vehicles.active) e.preventDefault();
+      else if (e.code === "Space" && card.hidden && !document.querySelector("dialog[open]")) {
+        e.preventDefault();
+        if (!e.repeat && !P.jumping && !K.vehicles.transition && !K.combat.down && !K.combat.recovering && !K.waterbirds?.possessed) jumpVelocity = 5.2;
+        return;
+      }
       else if ((e.code === "Enter" || e.code === "Space") && e.target.closest?.("button, a")) return;
       keys[e.code] = true;
       if (e.repeat) return;
+      if (card.hidden && K.vehicles.active && fleetKeys[e.code]) K.vehicles.setSpecial(fleetKeys[e.code],true);
       recordInput(e.timeStamp);
-      if (e.code === "KeyG" && card.hidden && !document.getElementById("multiplayer").open) K.waterbirds?.toggleGoose();
-      if (e.code === "KeyE" || e.code === "Enter") { if (K.waterbirds?.possessed) { if(card.hidden) K.waterbirds.beginSiege(); } else K.emit("act"); }
+      if (e.code === "KeyG") toggleGoose();
+      if (e.code === "KeyE" || e.code === "Enter") interact();
       if (e.code === "KeyF") punch();
     });
-    addEventListener("keyup", e => { keys[e.code] = false; recordInput(e.timeStamp); });
+    addEventListener("keyup", e => {
+      keys[e.code] = false;
+      const control = fleetKeys[e.code];
+      if (control && !(control === "boost" && (keys.ControlLeft || keys.ControlRight))) K.vehicles.setSpecial(control,false);
+      recordInput(e.timeStamp);
+    });
     const cv = K.renderer.domElement; let drag = null, freeLook = 0;
     cv.addEventListener("pointerdown", e => {
       if (e.pointerType === "touch" || e.button !== 0) return;
@@ -172,11 +266,22 @@
     });
     strike.addEventListener("lostpointercapture", () => { touchBrake = false; });
     strike.addEventListener("click", punch);
-    document.getElementById("b-act").addEventListener("click", () => { if (K.waterbirds?.possessed) { if(card.hidden) K.waterbirds.beginSiege(); } else K.emit("act"); });
+    for (const button of document.querySelectorAll("[data-fleet]")) {
+      const control = button.dataset.fleet;
+      if (control === "roof") {
+        button.addEventListener("click", () => K.vehicles.setSpecial(control,true));
+      } else {
+        button.addEventListener("pointerdown", e => {
+          button.setPointerCapture(e.pointerId); K.vehicles.setSpecial(control,true);
+        });
+        button.addEventListener("lostpointercapture", () => K.vehicles.setSpecial(control,false));
+      }
+    }
+    document.getElementById("b-act").addEventListener("click", interact);
     const gooseButton=document.createElement("button");
     gooseButton.type="button";gooseButton.textContent=I18N.L("거위 (G)","Goose (G)");
     document.getElementById("menu").appendChild(gooseButton);
-    gooseButton.addEventListener("click",()=>{if(card.hidden && !document.getElementById("multiplayer").open) K.waterbirds?.toggleGoose();});
+    gooseButton.addEventListener("click",toggleGoose);
     stick.addEventListener("pointerdown", e => { if (sid !== null) return; sid = e.pointerId; stick.setPointerCapture(sid); mv(e); });
     stick.addEventListener("pointermove", e => { if (e.pointerId === sid) mv(e); });
     function resetStick() { sid = null; sv = { x: 0, y: 0 }; knob.style.transform = ""; }
@@ -198,6 +303,7 @@
     cv.addEventListener("touchcancel", endTouch, { passive: true });
     function clearInput() {
       for (const code of Object.keys(keys)) delete keys[code];
+      K.vehicles?.setSpecial("lift",false); K.vehicles?.setSpecial("boost",false);
       resetStick(); touchBrake = false; tp.clear(); pinch = 0; drag = null;
       changes.length = 0; footInput = readInput();
     }
@@ -205,8 +311,8 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden) clearInput(); });
 
     /* 이동 + 충돌(건물 바닥 다각형 안으로 못 들어감, 축별로 미끄러지기) */
-    let walkT = 0, saveT = 0, doorView = 0, doorDistance = 5;
-    const footBlocked = (x, z) => blocked(x, z) || K.vehicles.occupiedAt(x, z);
+    let walkT = 0, gaitAmount = 0, saveT = 0, doorView = 0, doorDistance = 5;
+    const footBlocked = (x, z) => blocked(x, z, !!K.waterbirds?.possessed) || K.vehicles.occupiedAt(x, z);
     function walk(input, seconds) {
       const length = Math.hypot(input.x, input.z);
       if (length <= .05 || seconds <= 0) return;
@@ -249,8 +355,9 @@
       if(gs?.active){
         const label=I18N.L("거위 군단 "+gs.followers+"/5 | 점령 "+gs.captured+"\nF 모집 / E 점령 / G 복귀","Flock "+gs.followers+"/5 | Captured "+gs.captured+"\nF recruit / E capture / G return")+(gs.progress===null?"":"\n"+Math.floor(gs.progress*100)+"%");
         const puzzle=gs.puzzle;
-        const display=puzzle?label+"\n"+puzzle.question+"\n"+puzzle.index+"/"+puzzle.total+" "+puzzle.choice+"\n"+(puzzle.ready?I18N.L("F: 과목 변경 / E: 제출","F: change course / E: submit"):I18N.L("군단 두 마리가 도착할 때까지 기다리세요.","Wait for two flock members.")):label;
-        if(gooseStatus.textContent!==display)gooseStatus.textContent=display;
+        const research=(gs.peace?I18N.L("\n평화 협정 완료","\nPeace treaty signed"):gs.degree?I18N.L("\n본관(E14)에서 평화 협정","\nPeace treaty at Main Building (E14)"):"")+I18N.L("\n보급소 "+gs.supplies+" | "+(gs.degree?"꽥꽥 공학사":"학위: 식당+강의동+도서관"),"\nSupplies "+gs.supplies+" | "+(gs.degree?"Bachelor of Honk Engineering":"Degree: food + lecture + library"));
+        const display=puzzle?label+"\n"+puzzle.question+"\n"+puzzle.index+"/"+puzzle.total+" "+puzzle.choice+"\n"+(puzzle.ready?(puzzle.kind==="lecture"?I18N.L("F: 과목 변경 / E: 제출","F: change course / E: submit"):I18N.L("F: 답 변경 / E: 제출","F: change answer / E: submit")):I18N.L("군단 두 마리가 도착할 때까지 기다리세요.","Wait for two flock members.")):label;
+        if(gooseStatus.textContent!==display+research)gooseStatus.textContent=display+research;
       }
       if (checkSpawn) {
         checkSpawn = false;
@@ -265,6 +372,7 @@
       const vehicle = K.vehicles.active, driving = !!vehicle;
       freeLook = Math.max(0, freeLook - dt);
       K.vehicles.update(dt);
+      if (entry || driving || K.combat.down || K.combat.recovering || K.waterbirds?.possessed) resetJump();
       if (entry || driving || K.combat.down || K.combat.recovering) {
         changes.length = 0; footInput = input;
       }
@@ -272,7 +380,7 @@
         walkT = 0;
       } else if (driving) {
         const clamp = v => Math.max(-1, Math.min(1, v));
-        K.vehicles.drive(dt, clamp(input.x), clamp(-input.z), keys.Space || touchBrake);
+        K.vehicles.drive(dt, clamp(input.x), clamp(-input.z), (keys.Space && vehicle.modelId !== "roadster") || touchBrake);
         if (!freeLook && !drag && Math.abs(P.speed) > 1) {
           const delta = P.yaw + Math.PI - P.cam.yaw;
           P.cam.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 3);
@@ -280,13 +388,20 @@
       } else {
         P.speed = 0;
         if (!K.combat.down && !K.combat.recovering) walkFrame(dt, end, wallDt);
-        if (!P.speed) walkT *= .9;
+        gaitAmount += ((P.speed>.1?1:0)-gaitAmount)*(1-Math.exp(-dt*12));
       }
       if (!entry) {
-        if (!driving) P.pos.y = K.waterbirds?.possessed && openWater(P.pos.x,P.pos.z) ? K.waterAt(P.pos.x,P.pos.z) : hAt(P.pos.x, P.pos.z);
+        if (!driving) {
+          if (P.jumping) {
+            jumpHeight += jumpVelocity * dt - 0.5 * 12.5 * dt * dt;
+            jumpVelocity -= 12.5 * dt;
+            if (jumpHeight <= 0 && jumpVelocity <= 0) resetJump();
+          }
+          P.pos.y = K.waterbirds?.possessed && openWater(P.pos.x,P.pos.z) ? K.waterAt(P.pos.x,P.pos.z) : hAt(P.pos.x, P.pos.z) + jumpHeight;
+        }
         const m = P.mesh;
         m.visible = !K.vehicles.active && !K.waterbirds?.possessed; m.position.copy(P.pos); m.rotation.y = P.yaw;
-        if (m.userData.legL) { const a = Math.sin(walkT) * (P.speed ? .6 : 0); m.userData.legL.rotation.x = a; m.userData.legR.rotation.x = -a; m.userData.body.position.y = 1.0 + Math.abs(Math.sin(walkT)) * (P.speed ? .05 : 0); }
+        P.gaitPhase=walkT;P.gaitAmount=gaitAmount;
       }
       // Frame the open doorway and both characters, then ease back to the chase camera.
       const cp = P.cam, subject = entry?.vehicle || vehicle;

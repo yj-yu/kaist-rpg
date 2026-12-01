@@ -55,7 +55,10 @@
     forecourtAsphalt: 22,
     cream: 23,
     drain: 24,
-    joint: 25
+    joint: 25,
+    travelled: 26,
+    rodeoPaving: 27,
+    grassPaver: 28
   };
   const palette = [
     "#64666b",
@@ -83,7 +86,10 @@
     "#705f64",
     "#deca96",
     "#615f60",
-    "#484349"
+    "#484349",
+    "#64666b",
+    "#a3a2a0",
+    "#a3a19a"
   ];
   const dot = (p, q) => p[0] * q[0] + p[1] * q[1];
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -174,7 +180,7 @@
     return runs;
   }
 
-  function pavementMaterial(T, renderer) {
+  function pavementMaterial(T, renderer, tier) {
     // Seamless aggregate, with mipmaps for long, shallow views of the road.
     const size = 256,
       bytes = new Uint8Array(size * size * 4);
@@ -213,18 +219,20 @@
     grain.minFilter = T.LinearMipmapLinearFilter;
     grain.magFilter = T.LinearFilter;
     grain.generateMipmaps = true;
-    grain.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    grain.anisotropy = Math.min(tier === "low" ? 1 : 8, renderer.capabilities.getMaxAnisotropy());
     grain.needsUpdate = true;
-    const mat = new T.MeshStandardMaterial({
+    const RoadMaterial = tier === "high" ? T.MeshStandardMaterial : T.MeshLambertMaterial;
+    const mat = new RoadMaterial({
       vertexColors: true,
-      roughness: 0.96,
       side: T.DoubleSide,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -2
     });
+    if (mat.isMeshStandardMaterial) mat.roughness = 0.96;
     // Grayscale aggregate keeps the measured texture while retaining each road's mapped colour.
     const asphalt = { value: grain };
+    mat.userData.asphalt = asphalt;
     mat.userData.asphaltReady = new T.TextureLoader().loadAsync("content/ground/asphalt.jpg").then((texture) => {
       texture.wrapS = texture.wrapT = T.RepeatWrapping;
       texture.anisotropy = grain.anisotropy;
@@ -248,12 +256,42 @@
         `#include <color_fragment>
         float grit=texture2D(roadGrain,groundXZ/2.15).r-.50;
         float mottling=texture2D(roadGrain,groundXZ/59.).g-.5;
-        if (surface<.5 || abs(surface-4.)<.5 || abs(surface-17.)<.5 || (surface>20.5 && surface<22.5)) {
+        if (Math.abs(surface-28.)<.5) {
+          // OSM grass_paver: original procedural open-cell paving; pattern size is an estimate.
+          vec2 tile=groundXZ/vec2(.28,.40);
+          vec2 aa=max(fwidth(tile),vec2(.001));
+          vec2 cell=abs(fract(tile)-.5);
+          vec2 hole=1.-smoothstep(vec2(.26,.31)-aa*.5,vec2(.26,.31)+aa*.5,cell);
+          float detail=1.-smoothstep(.18,.85,max(aa.x,aa.y));
+          float grass=mix(.3224,hole.x*hole.y,detail);
+          vec3 concrete=diffuseColor.rgb*(1.+grit*.32+mottling*.12);
+          vec3 infill=vec3(.14,.20,.065)*(1.+grit*.50+mottling*.22);
+          diffuseColor.rgb=mix(concrete,infill,grass);
+        } else if (surface>26.5) {
+          // Gung-dong Rodeo Street: grey rectangular pavers, narrow cream borders and darker centre.
+          vec2 tile=alongRoad/vec2(.22,.44);vec2 fw=max(fwidth(tile),vec2(.001));
+          tile.y+=.5*mod(floor(tile.x),2.);
+          float tone=texture2D(roadGrain,(mod(floor(tile),251.)+.5)/256.).b-.5;
+          vec2 seam=abs(fract(tile+.5)-.5);
+          vec2 joint=1.-smoothstep(vec2(0.),vec2(.022,.013)+fw*.5,seam);
+          float near=1.-smoothstep(.25,1.,max(fw.x,fw.y));
+          float side=abs(alongRoad.x);
+          diffuseColor.rgb*=1.+grit*.15+near*(tone*.28-max(joint.x,joint.y)*.3);
+          diffuseColor.rgb*=mix(.86,1.13,smoothstep(1.55,1.76,side));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.61,.48,.26),.78*(1.-smoothstep(.07,.10,abs(side-1.68))));
+        } else if (surface>25.5 || surface<.5 || abs(surface-4.)<.5 || abs(surface-17.)<.5 || (surface>20.5 && surface<22.5)) {
           float seal=texture2D(roadGrain,groundXZ/9.8).a;
           vec2 rotated=mat2(.8,-.6,.6,.8)*groundXZ;
           float blend=smoothstep(-.55,.55,sin(groundXZ.x*.17+groundXZ.y*.41));
           float photo=mix(texture2D(asphaltPhoto,groundXZ/2.5).r,texture2D(asphaltPhoto,rotated/2.72).r,blend);
           diffuseColor.rgb *= (1. + (photo-.5)*1.52 + grit*.34 + mottling*.14) * (.70+.30*seal);
+          if(surface>25.5){
+            // One unit crosses one lane. Map granularity breaks up the two worn wheel paths.
+            float wheel=abs(abs(fract(alongRoad.x)-.5)-.245);
+            float tread=1.-smoothstep(.035,.18,wheel+grit*.10);
+            float shoulder=1.-smoothstep(.015,.12,min(alongRoad.x,alongRoad.y-alongRoad.x));
+            diffuseColor.rgb *= 1.-tread*(.09+.07*mottling)-shoulder*.16;
+          }
         } else if(abs(surface-1.)<.5 || abs(surface-2.)<.5 || abs(surface-15.)<.5 || abs(surface-16.)<.5 || abs(surface-7.)<.5 || abs(surface-3.)<.5 || abs(surface-6.)<.5 || abs(surface-12.)<.5 || abs(surface-14.)<.5) {
           bool block=abs(surface-1.)<.5 || surface>14.5;
           vec2 metres=abs(surface-16.)<.5?vec2(.22):block?vec2(.20,.105):(surface<2.5?vec2(.57,.32):(surface<3.5?vec2(1.6,2.1):(surface<6.5?vec2(.14,3.1):(surface<7.5?vec2(12.,.93):vec2(.64,.34)))));
@@ -297,8 +335,9 @@
   window.KaistCampusRoads = function (K, D) {
     const T = K.T,
       map = window.KaistRoadData,
-      material = pavementMaterial(T, K.renderer),
+      material = pavementMaterial(T, K.renderer, K.tier),
       colors = palette.map((c) => new T.Color(c));
+    K.ground.userData.asphalt = material.userData.asphalt;
     K.ground.userData.ready = Promise.all([
       K.ground.userData.ready,
       Promise.allSettled([material.userData.asphaltReady])
@@ -400,6 +439,8 @@
       pieces.push(obj);
     }
     function makeWay(r, tag, synthetic = false) {
+      if(r.n==="궁동로18번길" || r.n==="대학로151번길")
+        tag={...tag,rodeoEastWest:r.n==="궁동로18번길",rodeoNorthSouth:r.n==="대학로151번길"};
       const type = r.t.replace(/_link$/, ""),
         drive = motor.has(type);
       if (r.tu || tag.indoor || typeof width[type] !== "number") return;
@@ -1225,6 +1266,43 @@
         for (let i = 0; i < ring.length; i++) wall(ring[(i + 1) % ring.length], ring[i], low, top, kind.granite);
       }
     }
+    // Only marked OSM approaches have lane arrows. Positive lateral offset is the
+    // driver's right in east/south map coordinates, including on the reversed way.
+    function turnArrows(f, lanes, backward) {
+      if(!lanes)return;
+      const directions=lanes.split("|"), road=backward ? [...f.p].reverse() : f.p;
+      const laneWidth=2*f.half/f.tag.lanes;
+      let endDistance=0;
+      for(let j=road.length-1;j>0;j--){
+        const a=road[j-1], b=road[j], len=length(a,b);
+        const station=Math.max(3,10-endDistance);
+        endDistance+=len;
+        if(len<station+2.5)continue;
+        const ux=(b[0]-a[0])/len, uz=(b[1]-a[1])/len;
+        const at=(d,t)=>[b[0]+ux*(t-station)-uz*d,b[1]+uz*(t-station)+ux*d];
+        const envelope=ccw([at(-f.half,-2.1),at(f.half,-2.1),at(f.half,2.1),at(-f.half,2.1)]);
+        const box=bounds(envelope);
+        const conflicts=[...crossingGrid.near(box),...humps.near(box),...grid.near(box)].some(o=>
+          o.feat!==f && o.feat.layer===f.layer && (o.feat.drive || o.feat.crossing || o.lift) && intersection(envelope,o.p).length>=3);
+        if(conflicts)continue;
+        directions.forEach((turn,i)=>{
+          if(!["left","right","through"].includes(turn))return;
+          const center=f.half-(directions.length-i-.5)*laneWidth;
+          const point=(x,z)=>at(x+center,z), y=q=>f.height(q)+.017;
+          const bend=turn==="left"?-1:1;
+          const tip=turn==="through" ? [[-.47,.61],[0,1.66],[.47,.61]] :
+            [[bend*.31,.01],[bend*1.02,.60],[bend*.31,1.16]];
+          paint(point(0,-1.55),point(0,turn==="through"?.82:.60),.24,kind.white,f.height);
+          if(turn!=="through")paint(point(0,.60),point(bend*.50,.60),.25,kind.white,f.height);
+          drape(tip.map(q=>point(...q)),y,kind.white);
+        });
+        return;
+      }
+    }
+    for(const way of ways){
+      turnArrows(way,way.tag.turnForward || (way.tag.oneway && way.tag.turnLanes),false);
+      turnArrows(way,way.tag.turnBackward,true);
+    }
     for (const piece of pieces) {
       const f = piece.feat,
         near = [...grid.near(piece.box)].filter((o) => o.feat !== f && o.feat.layer === f.layer);
@@ -1254,11 +1332,35 @@
           : insideForecourt(piece)
             ? kind.forecourtAsphalt
             : f.k;
+      // Source: campus-road-data.js (© OpenStreetMap contributors, ODbL 1.0).
+      // https://www.openstreetmap.org/copyright
+      // https://wiki.openstreetmap.org/wiki/Tag:surface=grass_paver
+      // Mapped fact: grass_paver on three parking aisles in campus.json (W5 and E14 vicinity).
+      // Cell dimensions, colours and orientation are illustrative; no photographic texture.
+      // Select the visual material only: f.k, lift, roadAt and collision remain unchanged.
+      const visualSurface = surface === kind.green && f.tag.surface === "grass_paver"
+        ? kind.grassPaver : surface;
+      const centre=piece.p[0];
+      const rodeo=piece.left && !f.crossing && (
+        (f.tag.rodeoEastWest && centre[0]>-1120 && centre[0]<-912) ||
+        (f.tag.rodeoNorthSouth && centre[1]>779 && centre[1]<923));
+      const travelled = !rodeo && surface===kind.asphalt && f.drive && piece.left;
+      const laneCount=f.tag.lanes || (f.tag.oneway || f.half<2.65 ? 1 : 2);
+      const pavementUV=travelled ? q=>[(piece.uv(q)[0]/(2*f.half)+.5)*laneCount,laneCount] : piece.uv;
       for (const poly of cut(piece.p, blockers))
-        for (const patch of rampPatches(poly, piece.ramps)) drape(patch, f.height, surface, piece.uv);
+        for (const patch of rampPatches(poly, piece.ramps)) drape(patch, f.height, rodeo?kind.rodeoPaving:travelled?kind.travelled:visualSurface, pavementUV);
       if (f.drive) {
         if (f.riverDeck && piece.left) for (const edge of [piece.left,piece.right]) border(piece,edge,[],true);
-        laneLines(piece, near);
+        if(rodeo){
+          // Paving continues past the vehicle lane to the narrow shop aprons.
+          const obstructions=near.filter(o=>o.feat!==f && (o.feat.drive || o.feat.crossing));
+          for(const side of [-1,1]){
+            const edge=side<0?piece.left:piece.right, offset=(4.05-f.half)*side;
+            if(offset*side<=0)continue;
+            const apron=[...edge, ...edge.slice().reverse().map(q=>[q[0]-piece.axis[1]*offset,q[1]+piece.axis[0]*offset])];
+            for(const part of cut(ccw(apron),obstructions))drape(part,f.height,kind.rodeoPaving,piece.uv);
+          }
+        }else laneLines(piece, near);
         continue;
       }
       if (!piece.left || f.crossing) continue;

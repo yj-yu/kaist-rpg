@@ -2,8 +2,12 @@
 const assert = require("node:assert/strict");
 
 module.exports = async ({ browser, base }) => {
-  const page = await browser.newPage({ viewport: { width: 800, height: 400 } });
-  page.on("pageerror", error => console.error(error));
+  const page = await browser.newPage({ viewport: { width: 800, height: 400 }, reducedMotion: "reduce" });
+  const errors=[];
+  page.on("pageerror", error => errors.push(error.message));
+  // The contribution invitation is not part of this mission; prevent a delayed modal
+  // from swallowing keyboard actions while advancing the simulation manually.
+  await page.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1", "1"));
   page.on("console", message => { if (message.type() === "error") console.error(message.text()); });
   const press = key => page.keyboard.press(key);
   const hud = page.locator("#overview [role=status]");
@@ -12,6 +16,7 @@ module.exports = async ({ browser, base }) => {
     return {
       ...K.waterbirds.gooseStatus(), xp: K.rpg.state.xp,
       x: K.player.pos.x, z: K.player.pos.z,
+      yaw: K.player.yaw, cam: {...K.player.cam}, humanVisible: K.player.mesh.visible,
       captures: JSON.parse(localStorage.getItem("kaist.quackist.v1") || "[]")
     };
   });
@@ -22,7 +27,8 @@ module.exports = async ({ browser, base }) => {
       window.__g.renderer.setSize(64, 48, false);
       const hooks = window.__g.frameHooks.splice(0);
       window.advance = frames => {
-        for (let i = 0; i < frames; i++) for (const hook of hooks) hook(1 / 30);
+        const start=performance.now();
+        for (let i = 1; i <= frames; i++) for (const hook of hooks) hook(1 / 30, start+i*1000/30, 1/30);
       };
     });
   }
@@ -30,14 +36,16 @@ module.exports = async ({ browser, base }) => {
   try {
     await page.goto(base + "?gfx=low&lang=en", { waitUntil: "commit" });
     await freezeFrames();
-    await page.locator("#c-close").click();
+    await page.evaluate(() => window.__g.closeCard?.());
+    await advance(1);
     const site = await page.evaluate(() => {
       const K = window.__g;
       for (const B of K.buildings.filter(B => B.b.in && B.b.k === "lecture" && B.b.d)) {
         for (const [bx, bz] of B.p) {
           for (const [dx, dz] of [[3,0], [-3,0], [0,3], [0,-3]]) {
             const x = bx + dx, z = bz + dz;
-            if (K.player.blocked(x,z) || K.vehicles.occupiedAt(x,z) || K.distToBuilding(B,x,z) < 1) continue;
+            if (K.player.blocked(x,z) || K.vehicles.occupiedAt(x,z) || K.roadAt(x,z) || K.distToBuilding(B,x,z) < 1) continue;
+            if (K.lore?.list.some(l=>l.c && Math.hypot(x-l.c[0],z-l.c[1])<(l.r||40)+10)) continue;
             if (K.buildingsNear(x,z,12).some(other => other !== B && K.distToBuilding(other,x,z) < 8)) continue;
             return { x, z, key: B.b.d };
           }
@@ -50,9 +58,8 @@ module.exports = async ({ browser, base }) => {
       const K = window.__g;
       const birds = K.waterbirds.flock.filter(b => ["goose","grey"].includes(b.kind) && b.mode === "patrol");
       if (birds.length < 3) throw Error("Missing goose flock");
-      birds.slice(0,3).forEach((bird,i) => bird.position.set(x + i, K.walkHeightAt(x,z), z));
+      birds.slice(0,3).forEach(bird => bird.position.set(x, K.walkHeightAt(x,z), z));
     }, site);
-    const departure = await state();
     await stageBirds();
     // Start with the human on walkable ground a few metres from the nearest goose.
     await page.evaluate(({ x, z }) => {
@@ -66,17 +73,25 @@ module.exports = async ({ browser, base }) => {
     }, site);
     const human = await state();
     await press("g");
-    assert.equal((await state()).active, true);
+    const possessed=await state();
+    assert.equal(possessed.active,true);
+    assert.equal(possessed.humanVisible,false);
+    assert.equal(possessed.cam.dist,6);
     await press("g");
     const returned = await state();
     assert.deepEqual([returned.active, returned.x, returned.z], [false, human.x, human.z]);
+    assert.equal(returned.humanVisible,true);
+    assert.equal(returned.yaw,human.yaw);
+    assert.deepEqual(returned.cam,human.cam,"return restores human camera");
     await stageBirds();
     await press("g");
     await press("f");
     assert.ok((await state()).followers >= 2);
+    const departure=await state();
     await press("e");
     await advance(190);
     assert.match(await hud.innerText(), /Goose timetable/);
+    assert.equal((await state()).puzzle?.ready,true,"two escorts must stay near the mission");
     await press("e");
     assert.equal((await state()).xp, departure.xp);
     await press("f");
@@ -89,6 +104,7 @@ module.exports = async ({ browser, base }) => {
     assert.ok(Math.hypot(captured.x-human.x, captured.z-human.z) > 1);
     await page.reload({ waitUntil: "commit", timeout: 90000 });
     await freezeFrames();
+    await page.evaluate(() => window.__g.closeCard?.());
     const loaded = await state();
     assert.deepEqual([loaded.active, loaded.followers, loaded.progress], [false, 0, null]);
     assert.ok(Math.hypot(loaded.x-human.x, loaded.z-human.z) < .2, "reload restores the human departure");
@@ -103,6 +119,7 @@ module.exports = async ({ browser, base }) => {
     const repeat = await state();
     assert.equal(repeat.progress, null);
     assert.equal(repeat.xp, captured.xp);
+    assert.deepEqual(errors,[],"no uncaught browser errors");
   } finally {
     await page.close();
   }

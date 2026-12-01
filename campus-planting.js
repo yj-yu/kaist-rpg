@@ -435,7 +435,7 @@
         for (let x = Math.min(...xs) + 0.65; x < Math.max(...xs); x += 1.03)
           if (inside(x, z, hedge.p) && free(x, z)) shrubs.push([x, z, 0.92]);
     }
-    function foliage(tree) {
+    function foliage(tree, distant = false) {
       const positions = [],
         normals = [],
         colors = [];
@@ -465,7 +465,7 @@
       }
       function lobe(x, y, z, rx, ry, rz, col) {
         m.compose(new T.Vector3(x, y, z), new T.Quaternion(), new T.Vector3(rx, ry, rz));
-        add(new T.IcosahedronGeometry(1, 1), m, col, true);
+        add(new T.IcosahedronGeometry(1, distant ? 0 : 1), m, col, true);
       }
       if (tree) {
         const branches = [
@@ -474,7 +474,7 @@
           [[0.02, 2.4, 0], [-0.91, 4.2, 0.34], 0.044, 0.092],
           [[0.03, 2.6, -0.02], [0.14, 4.4, -0.97], 0.04, 0.084]
         ];
-        for (const [lo, hi, tip, foot] of branches) {
+        for (const [lo, hi, tip, foot] of distant ? branches.slice(0,1) : branches) {
           const a = new T.Vector3(...lo),
             b = new T.Vector3(...hi),
             dir = b.clone().sub(a);
@@ -488,7 +488,7 @@
         lobe(0.04, 4.92, 0, 1.72, 1.88, 1.55, "#637743");
         lobe(-0.9, 4.05, 0.23, 1.48, 1.51, 1.55, "#647943");
         lobe(0.96, 4.01, 0.47, 1.53, 1.7, 1.41, "#75874a");
-        lobe(0.09, 4.1, -0.94, 1.55, 1.65, 1.44, "#627647");
+        if(!distant)lobe(0.09, 4.1, -0.94, 1.55, 1.65, 1.44, "#627647");
       } else {
         lobe(0, 0.44, 0, 1.05, 0.57, 0.88, "#637743");
         lobe(-0.47, 0.35, 0.02, 0.67, 0.4, 0.71, "#566e40");
@@ -505,20 +505,34 @@
     const material = K.trees.leaf.material;
     function batch(points, tree) {
       if (!points.length) return;
-      const mesh = new T.InstancedMesh(foliage(tree), material, points.length),
-        tint = new T.Color();
-      points.forEach(([x, z, height], i) => {
-        const rand = Math.abs(Math.sin(x * 37.1 + z * 8.2) * 2131.9) % 1,
-          k = (height / (tree ? 6.8 : 1.0)) * (0.91 + 0.16 * rand);
-        spin.setFromAxisAngle(up, rand * Math.PI * 2);
-        scale.set(k, k * (0.96 + 0.1 * rand), k);
-        mesh.setMatrixAt(i, m.compose(v.set(x, K.hAt(x, z) - 0.045, z), spin, scale));
-        mesh.setColorAt(i, tint.setRGB(0.9 + rand * 0.12, 0.93 + rand * 0.07, 1 - rand * 0.14));
-      });
-      mesh.computeBoundingSphere();
-      mesh.name = tree ? "roadside-trees" : "roadside-shrubs";
-      mesh.castShadow = mesh.receiveShadow = K.renderer.shadowMap.enabled;
-      K.scene.add(mesh);
+      const nearGeometry=foliage(tree), farGeometry=foliage(tree,true), tint=new T.Color();
+      const sectors=new Map();
+      for(const p of points){
+        const key=Math.floor(p[0]/180)+","+Math.floor(p[1]/180);
+        if(!sectors.has(key))sectors.set(key,[]);
+        sectors.get(key).push(p);
+      }
+      for(const [key,group] of sectors){
+        const mesh=new T.InstancedMesh(nearGeometry,material,group.length);
+        group.forEach(([x, z, height], i) => {
+          const rand = Math.abs(Math.sin(x * 37.1 + z * 8.2) * 2131.9) % 1,
+            k = (height / (tree ? 6.8 : 1.0)) * (0.91 + 0.16 * rand);
+          spin.setFromAxisAngle(up, rand * Math.PI * 2);
+          scale.set(k, k * (0.96 + 0.1 * rand), k);
+          mesh.setMatrixAt(i, m.compose(v.set(x, K.hAt(x, z) - 0.045, z), spin, scale));
+          mesh.setColorAt(i, tint.setRGB(0.9 + rand * 0.12, 0.93 + rand * 0.07, 1 - rand * 0.14));
+        });
+        mesh.computeBoundingSphere();
+        const lod=new T.LOD(),far=new T.InstancedMesh(farGeometry,material,0);
+        far.count=mesh.count;far.instanceMatrix=mesh.instanceMatrix;far.instanceColor=mesh.instanceColor;
+        far.boundingSphere=mesh.boundingSphere.clone();
+        lod.name=(tree?"roadside-trees-":"roadside-shrubs-")+key;
+        lod.position.copy(mesh.boundingSphere.center);
+        mesh.position.copy(lod.position).negate();far.position.copy(mesh.position);
+        mesh.castShadow=mesh.receiveShadow=far.castShadow=far.receiveShadow=K.renderer.shadowMap.enabled;
+        lod.addLevel(mesh,0);lod.addLevel(far,mesh.boundingSphere.radius+(K.tier==="high"?165:85),.1);
+        K.scene.add(lod);
+      }
     }
     batch(trees, true);
     batch(shrubs, false);

@@ -1,14 +1,19 @@
 import { randomUUID } from "node:crypto";
+import "../fleet-specs.js";
 
 const capacity = 16, resumeWindow = 30_000;
 const carId = s => typeof s === "string" && /^car-(?:0|[1-9]\d?)$/.test(s) && Number(s.slice(4)) < 96;
-const types = new Set(["sedan", "compact", "suv", "shuttle", "patrol"]);
+const types = new Set([...Object.keys(globalThis.FleetSpecs), "shuttle", "sedan", "compact", "suv", "patrol", "taxi"]);
 const between = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
 
+// Campus and district extents plus a little clearance at the edge of the playable mesh.
+function onMap(x,z,margin=0) {
+  return between(x,-2035-margin,1000+margin) && between(z,-1240-margin,1270+margin);
+}
+
 function transform(m) {
-  // campus.json bounds plus a small margin at the map edges. Heights are in local metres.
-  if (!between(m.x, -1000, 1000) || !between(m.z, -900, 1010) || !between(m.y, -200, 1000)
+  if (!onMap(m.x,m.z) || !between(m.y, -200, 1000)
       || !Number.isFinite(m.yaw) || !between(m.speed ?? 0, -100, 100)) return null;
   return { x: m.x, y: m.y, z: m.z, yaw: Math.atan2(Math.sin(m.yaw), Math.cos(m.yaw)), speed: m.speed ?? 0 };
 }
@@ -24,7 +29,7 @@ const birdModes = new Set(["patrol","chase","rest","return"]);
 const carModes = new Set(["parked","traffic","skidding","rejoining","boarding","player","coasting","wreck","patrol"]);
 const flag = v => v === 0 || v === 1;
 function actorValues(group, r) {
-  if (!between(r[0],-1010,1010) || !between(r[1],-200,1000) || !between(r[2],-910,1020)
+  if (!onMap(r[0],r[2],10) || !between(r[1],-200,1000)
       || !between(r[4],0,group === "cars" ? 600 : 100)) return false;
   switch (group) {
   case "people":
@@ -35,7 +40,8 @@ function actorValues(group, r) {
     return birdModes.has(r[6]) && flag(r[7]) && flag(r[8]) && between(r[9],-2,2) && between(r[10],0,2)
       && between(r[11],0,1) && between(r[12],0,1) && between(r[13],-1,30);
   case "cars":
-    return between(r[6],-100,100) && carModes.has(r[7]) && flag(r[8]) && between(r[9],0,1)
+    // Optional model-specific pose: Roadster height in metres or the SL roof switch.
+    return (r.length===14 || between(r[14],0,42)) && between(r[6],-100,100) && carModes.has(r[7]) && flag(r[8]) && between(r[9],0,1)
       && Number.isInteger(r[10]) && between(r[10],0,10) && between(r[11],0,60);
   }
 }
@@ -47,7 +53,7 @@ function worldFrame(frame) {
     const rows = frame[key];
     if (!Array.isArray(rows) || rows.length > cap) return null;
     for (const row of rows) {
-      if (!Array.isArray(row) || row.length !== size || !row.every((v, i) => i === tag ? label(v) : simple(v))
+      if (!Array.isArray(row) || (row.length !== size && !(key==="cars" && row.length===15)) || !row.every((v, i) => i === tag ? label(v) : simple(v))
           || !actorValues(key,row)) return null;
     }
   }
@@ -170,11 +176,16 @@ export class Room {
     const row = this.world?.cars[Number(id.slice(4))];
     if (row && (last || row[7] === "boarding" || row[7] === "player")) {
       if (last) {
-        // World rows use mesh height, while player pose uses the road contact height.
+        // World rows include the small visual offset. Preserve airborne height for host handover.
         row[0] = last.x; row[1] = last.y + .035; row[2] = last.z; row[3] = last.yaw;
+        if (last.alt!==undefined) row[14]=last.alt;
+        if (last.roofOpen!==undefined) row[14]=Number(last.roofOpen);
         if (last.vehicleHp != null) row[4] = last.vehicleHp;
       }
-      row[6] = 0; row[7] = row[4] ? "parked" : "wreck"; row[8] = row[9] = 0;
+      const coasting=row[4]>0 && last?.coasting && Math.abs(last.speed)>.01;
+      row[6] = coasting ? last.speed : 0;
+      row[7] = coasting ? "coasting" : row[4] ? "parked" : "wreck";
+      row[8] = row[9] = 0;
     }
     if (last) this.peers.get(this.host)?.send({ t: "released", id: p.id, vehicleId: id, pose: last });
     p.lastCar = null;
@@ -204,6 +215,23 @@ export class Room {
       const kind = types.has(m.vehicle) ? m.vehicle : null;
       if (kind && m.vehicleId != null && m.vehicleId !== p.claim) return;
       Object.assign(pose, { vehicle: kind, vehicleId: kind ? m.vehicleId ?? null : null, vehicleHp: kind ? vehicleHp(m.vehicleHp) : null });
+      if (kind && between(m.pitch,-Math.PI,Math.PI) && between(m.roll,-Math.PI,Math.PI)) {
+        pose.pitch=m.pitch; pose.roll=m.roll;
+      }
+      if (kind==="roadster") {
+        pose.alt=between(m.alt,0,42) ? m.alt : 0;
+        pose.thrust=between(m.thrust,0,1) ? m.thrust : 0;
+        pose.boost=m.boost===true;
+      }
+      if (kind==="sl63") pose.roofOpen=m.roofOpen===true;
+      if (kind==="cybercab" && !p.claim && carId(m.rideId)) {
+        const cab=this.world?.cars[Number(m.rideId.slice(4))];
+        if (cab && Math.hypot(pose.x-cab[0],pose.z-cab[2])<16) {
+          const others=[...this.peers.values()].filter(peer=>peer!==p && peer.pose?.rideId===m.rideId);
+          if (others.length<2) pose.rideId=m.rideId;
+          else p.send({t:"rideFull",rideId:m.rideId});
+        }
+      }
       p.pose = pose; p.poseTime = now;
       if (pose.vehicleId) p.lastCar = { ...pose };
       break;
@@ -256,7 +284,12 @@ export class Room {
     case "release":
       if (m.vehicleId === p.claim) {
         const final = record(m.pose) && transform(m.pose);
-        if (final) final.vehicleHp = vehicleHp(m.pose.vehicleHp) ?? p.lastCar?.vehicleHp ?? null;
+        if (final) {
+          final.coasting=m.pose.coasting===true;
+          final.vehicleHp = vehicleHp(m.pose.vehicleHp) ?? p.lastCar?.vehicleHp ?? null;
+          if (p.lastCar?.vehicle==="roadster") final.alt=between(m.pose.alt,0,42) ? m.pose.alt : 0;
+          if (p.lastCar?.vehicle==="sl63") final.roofOpen=m.pose.roofOpen===true;
+        }
         this.release(p, final);
       }
       break;
