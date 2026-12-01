@@ -27,7 +27,7 @@ K.onBuilt(()=>{
      for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of cells.get((ix+a)+":"+(iz+b))||[]){if(Math.hypot(px-q.x,pz-q.z)<minGap)close=true;}
      if(close)return;
      const y=K.walkHeightAt(px,pz);if(!Number.isFinite(y))continue;
-     const p={x:px,z:pz,y};sites.push(p);
+     const p={x:px,z:pz,y,yaw:Math.atan2(dx*side,dz*side)};sites.push(p);
      const key=ix+":"+iz;if(!cells.has(key))cells.set(key,[]);cells.get(key).push(p);return;
    }
  }
@@ -49,13 +49,38 @@ K.onBuilt(()=>{
    }
  }
  const dummy=new T.Object3D();
- function instances(g,m,dy){const mesh=new T.InstancedMesh(g,m,sites.length);sites.forEach((p,i)=>{dummy.position.set(p.x,p.y+dy,p.z);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);});mesh.computeBoundingSphere();scene.add(mesh);return mesh;}
- const pole=instances(new T.CylinderGeometry(.10,.15,5.5,8),new T.MeshStandardMaterial({color:0x697580,roughness:.8}),2.75);
- const bulbMat=new T.MeshStandardMaterial({color:0xe5d4b4,emissive:0xffcf82,emissiveIntensity:0});
- instances(new T.SphereGeometry(.30,10,8),bulbMat,5.55);
+ function instances(g,m,dy,oriented=false){
+   const mesh=new T.InstancedMesh(g,m,sites.length);
+   sites.forEach((p,i)=>{
+     dummy.position.set(p.x,p.y+dy,p.z);
+     dummy.rotation.set(0,oriented?(p.yaw||0):0,0);
+     dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
+   });
+   mesh.computeBoundingSphere();scene.add(mesh);return mesh;
+ }
+ // Slim galvanized pole with a short, gently rising outreach arm and flat LED head.
+ const poleMat=new T.MeshStandardMaterial({color:0x697580,roughness:.82,metalness:.42});
+ instances(new T.CylinderGeometry(.065,.105,6.2,10),poleMat,3.1);
+ const armCurve=new T.CatmullRomCurve3([
+   new T.Vector3(0,6.00,0),new T.Vector3(.38,6.04,0),
+   new T.Vector3(.78,6.28,0),new T.Vector3(1.20,6.30,0)
+ ]);
+ const armGeo=new T.TubeGeometry(armCurve,10,.043,7,false);
+ instances(armGeo,poleMat,0,true);
+ const headGeo=new T.BoxGeometry(.64,.13,.34);
+ const headMat=new T.MeshStandardMaterial({color:0x4d5962,roughness:.62,metalness:.35});
+ const heads=new T.InstancedMesh(headGeo,headMat,sites.length);
+ const lensGeo=new T.BoxGeometry(.51,.018,.255);
+ const bulbMat=new T.MeshStandardMaterial({color:0xf3e7c8,emissive:0xffcf82,emissiveIntensity:0,roughness:.4});
+ const lenses=new T.InstancedMesh(lensGeo,bulbMat,sites.length);
+ sites.forEach((p,i)=>{
+   dummy.position.set(p.x,p.y+6.27,p.z);dummy.rotation.set(0,p.yaw||0,0);dummy.updateMatrix();heads.setMatrixAt(i,dummy.matrix);
+   dummy.position.set(p.x,p.y+6.195,p.z);dummy.rotation.set(0,p.yaw||0,0);dummy.updateMatrix();lenses.setMatrixAt(i,dummy.matrix);
+ });
+ heads.computeBoundingSphere();lenses.computeBoundingSphere();scene.add(heads,lenses);
  const canvas=document.createElement("canvas");canvas.width=canvas.height=64;const ctx=canvas.getContext("2d");const grad=ctx.createRadialGradient(32,32,0,32,32,32);grad.addColorStop(0,"rgba(255,230,170,0.95)");grad.addColorStop(.18,"rgba(255,205,115,0.4)");grad.addColorStop(1,"rgba(255,190,80,0)");ctx.fillStyle=grad;ctx.fillRect(0,0,64,64);
  const glowTex=new T.CanvasTexture(canvas),glowMat=new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,toneMapped:false,opacity:.9});
- const glowPositions=new Float32Array(sites.flatMap(p=>[p.x,p.y+5.55,p.z]));const glowGeo=new T.BufferGeometry();glowGeo.setAttribute("position",new T.BufferAttribute(glowPositions,3));glowGeo.computeBoundingSphere();const glows=new T.Points(glowGeo,new T.PointsMaterial({map:glowTex,size:1.7,transparent:true,depthWrite:false,toneMapped:false,opacity:.6}));scene.add(glows);glows.visible=false;
+ const glowPositions=new Float32Array(sites.flatMap(p=>[p.x,p.y+6.23,p.z]));const glowGeo=new T.BufferGeometry();glowGeo.setAttribute("position",new T.BufferAttribute(glowPositions,3));glowGeo.computeBoundingSphere();const glows=new T.Points(glowGeo,new T.PointsMaterial({map:glowTex,size:1.7,transparent:true,depthWrite:false,toneMapped:false,opacity:.6}));scene.add(glows);glows.visible=false;
  // Permanent night-time ground light pools for every lamp. One batched mesh,
  // draped over the existing road/terrain surface; never culled by player distance.
  const gp=[],gu=[],gi=[];
