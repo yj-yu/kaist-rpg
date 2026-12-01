@@ -9,7 +9,7 @@
 
     /* 캐릭터: 과잠(파란 점퍼) 입은 학생. 단순 도형이라 그리기 호출이 적다 */
     const shapes = {
-      body: new T.CapsuleGeometry(.235, .43, 4, 12), head: new T.SphereGeometry(.145, 16, 12),
+      body: new T.CapsuleGeometry(.235, .53, 4, 12), head: new T.SphereGeometry(.145, 16, 12),
       hair: new T.SphereGeometry(.151, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
       legSegment: new T.CapsuleGeometry(.09, .31, 4, 8), bag: new T.BoxGeometry(.36, .45, .17),
       sleeve: new T.CapsuleGeometry(.085, .22, 4, 8), cuff: new T.CapsuleGeometry(.065, .20, 4, 8),
@@ -47,7 +47,9 @@
       const armR = armL.clone(); armR.position.x = -armL.position.x;
       // 미터 단위 지도에서 발바닥이 y=0이고 머리카락 끝까지 1.75m인 기본 학생.
       g.scale.setScalar(1.75 / (hair.position.y + hair.geometry.parameters.radius * hair.scale.y));
-      const torso = new T.Group(); torso.add(body, head, hair, bag, armL, armR);
+      const torso = new T.Group();
+      const neck = new T.Mesh(new T.CylinderGeometry(.065,.075,.16,8),fabric("#f1c9a5")); neck.position.y=1.50;
+      torso.add(body, neck, head, hair, bag, armL, armR);
       const figure = new T.Group(); figure.add(torso, legL, legR); g.add(figure);
       g.userData = { legL, legR, body, bag, armL, armR, torso, figure,
         hips: [hip, legR.getObjectByName("hip")], knees: [knee, legR.getObjectByName("knee")], hipRestY:.39, legLink:.35,
@@ -65,7 +67,7 @@
       for(let i=0;i<2;i++){const wave=i?s:-s;r.knees[i].rotation.x=(.10+Math.max(0,wave)*(.62+(run?.35:0)))*m;}
       r.torso.rotation.x=(run?.19:.045)*m;
       r.torso.rotation.y=.075*s*m;
-      r.torso.position.y=(.012+.020*Math.abs(c))*m;
+      r.torso.position.y=(.012+.020*Math.abs(c))*m + (1-m)*.006*Math.sin(performance.now()*.0025);
       r.armL.rotation.x=s*a*.85;r.armR.rotation.x=-s*a*.85;
       r.elbowL.rotation.x=-(run?.95:.25)*m;r.elbowR.rotation.x=-(run?.95:.25)*m;
       r.armL.rotation.z=.055;r.armR.rotation.z=-.055;
