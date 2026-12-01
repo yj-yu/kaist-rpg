@@ -8,13 +8,14 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,researchProgress,get siege(){return siege;}};
+  return {followers,captured,beginSiege,tickSiege,researchProgress,peaceComplete,get siege(){return siege;}};
 `);
 const B={b:{in:true,d:"E-test",k:"lecture"}},other={b:{in:true,d:"W-test",k:"food"}};
 const library={b:{in:true,d:"E-library",k:"library"}};
+const admin={b:{in:true,d:"E14",k:"admin"}};
 let distance=0,target=B,xp=0;
-const K={buildings:[B,other,library],player:{pos:{x:0,z:0}},buildingsNear:()=>[target],distToBuilding:()=>distance,rpg:{addXP(n){xp+=n;}},toast(){}};
-const store={v:null,getItem(){return this.v;},setItem(k,v){this.v=v;}};
+const K={buildings:[B,other,library,admin],player:{pos:{x:0,z:0}},buildingsNear:()=>[target],distToBuilding:()=>distance,rpg:{addXP(n){xp+=n;}},toast(){}};
+const store={v:null,peace:null,getItem(k){return k==="kaist.quackist.peace.v1"?this.peace:this.v;},setItem(k,v){if(k==="kaist.quackist.peace.v1")this.peace=v;else this.v=v;}};
 function addFollowers(game){
   for(let i=0;i<2;i++)game.followers.add({mode:"escort",hp:84,position:{distanceToSquared:()=>0}});
 }
@@ -40,5 +41,12 @@ loaded.beginSiege();assert.equal(xp,80,"library wrong answer no reward");
 loaded.siege.choice=1;loaded.beginSiege();assert.equal(xp,120);
 assert.equal(loaded.researchProgress().degree,true);
 assert.deepEqual(build(K,store).researchProgress(),{supplies:1,degree:true});
-store.v='["bogus","E-test",3]';assert.deepEqual([...build(K,store).captured],["E-test"]);
+target=admin;loaded.beginSiege();loaded.tickSiege(6);assert.equal(xp,160);
+distance=9;loaded.beginSiege();assert.equal(xp,160,"peace requires close approach");
+distance=0;loaded.followers.clear();loaded.beginSiege();assert.equal(xp,160,"peace requires flock");
+addFollowers(loaded);loaded.beginSiege();assert.equal(xp,240);assert.equal(loaded.peaceComplete(),true);
+loaded.beginSiege();assert.equal(xp,240,"peace reward once");
+const endingReload=build(K,store);assert.equal(endingReload.peaceComplete(),true);
+addFollowers(endingReload);endingReload.beginSiege();assert.equal(xp,240);
+store.v='["bogus","E-test",3]';assert.equal(build(K,store).peaceComplete(),false);assert.deepEqual([...build(K,store).captured],["E-test"]);
 console.log("PASS QUACKIST: prerequisites, timing, wrong/correct answer, range, duplicate prevention, reload, regular mission, invalid save");
