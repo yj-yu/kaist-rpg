@@ -217,7 +217,7 @@
     grain.minFilter = T.LinearMipmapLinearFilter;
     grain.magFilter = T.LinearFilter;
     grain.generateMipmaps = true;
-    grain.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    grain.anisotropy = Math.min(tier === "low" ? 1 : 8, renderer.capabilities.getMaxAnisotropy());
     grain.needsUpdate = true;
     const RoadMaterial = tier === "high" ? T.MeshStandardMaterial : T.MeshLambertMaterial;
     const mat = new RoadMaterial({
@@ -1322,7 +1322,7 @@
       const centre=piece.p[0];
       const rodeo=piece.left && !f.crossing && (
         (f.tag.rodeoEastWest && centre[0]>-1120 && centre[0]<-912) ||
-        (f.tag.rodeoNorthSouth && centre[1]>782 && centre[1]<862));
+        (f.tag.rodeoNorthSouth && centre[1]>779 && centre[1]<923));
       const travelled = !rodeo && surface===kind.asphalt && f.drive && piece.left;
       const laneCount=f.tag.lanes || (f.tag.oneway || f.half<2.65 ? 1 : 2);
       const pavementUV=travelled ? q=>[(piece.uv(q)[0]/(2*f.half)+.5)*laneCount,laneCount] : piece.uv;
@@ -1330,7 +1330,16 @@
         for (const patch of rampPatches(poly, piece.ramps)) drape(patch, f.height, rodeo?kind.rodeoPaving:travelled?kind.travelled:surface, pavementUV);
       if (f.drive) {
         if (f.riverDeck && piece.left) for (const edge of [piece.left,piece.right]) border(piece,edge,[],true);
-        laneLines(piece, near);
+        if(rodeo){
+          // Paving continues past the vehicle lane to the narrow shop aprons.
+          const obstructions=near.filter(o=>o.feat!==f && (o.feat.drive || o.feat.crossing));
+          for(const side of [-1,1]){
+            const edge=side<0?piece.left:piece.right, offset=(4.05-f.half)*side;
+            if(offset*side<=0)continue;
+            const apron=[...edge, ...edge.slice().reverse().map(q=>[q[0]-piece.axis[1]*offset,q[1]+piece.axis[0]*offset])];
+            for(const part of cut(ccw(apron),obstructions))drape(part,f.height,kind.rodeoPaving,piece.uv);
+          }
+        }else laneLines(piece, near);
         continue;
       }
       if (!piece.left || f.crossing) continue;

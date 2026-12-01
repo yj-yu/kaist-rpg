@@ -87,7 +87,14 @@
       if (campusFacades.applies(b)) {
         top = campusFacades.add(b, p, y0, holes);
       } else if (b.district != null) {
-        streetscape.add(b,p,holes,y0,gmax,top);
+        let entryLevel=gmax;
+        if(b.style==="shop" && Number.isInteger(b.front)){
+          const a=p[b.front],c=p[(b.front+1)%p.length];
+          const atDoor=b.door||[(a[0]+c[0])/2,(a[1]+c[1])/2];
+          entryLevel=Math.max(hAt(...atDoor),gmax-(b.h||8)*.45);
+          top=entryLevel+(b.h||8);
+        }
+        streetscape.add(b,p,holes,y0,entryLevel,top);
       } else {
         const r = hash(String(b.osm || idx));
         const pal = PAL[b.k] || PAL.other; col.set(b.col && /^#|^[a-z]+$/.test(b.col) ? b.col : pal[Math.floor(r * pal.length)]);

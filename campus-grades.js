@@ -145,6 +145,15 @@
         feather
       );
     }
+    if(data.districtStarts){
+      // Street-level observations show nearly level thresholds along the Rodeo
+      // block and a single level forecourt at Annyeong. Filter local DEM roof
+      // spikes here before generating either the render mesh or the walk surface.
+      roadSection([-973.5,935],[-972.7,768],25,16);
+      const court=[[-494,799],[-468,787],[-450,825],[-478,839]];
+      const level=medianTerrain([court]);
+      grade([court],(x,z)=>level+.008*(x+472)-.006*(z-812),8,15);
+    }
     // 대강당 동쪽 현관을 향하는 주차장. 북동쪽으로 내려가는 경사는 남기되
     // 차로 한가운데의 DEM 솟음 때문에 현관 하부가 가려지지 않게 한다.
     const hallParking = data.a.find(a => a.t === "parking" &&

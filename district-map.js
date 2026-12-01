@@ -17,9 +17,11 @@ window.KaistDistrictMap = function (D, town) {
       Object.assign(old,b,{osm:id});
     } else if (!old) D.b.push(b);
   }
-  D.r.push(...town.r);D.a.push(...town.a);D.districtStarts={eoeun:{x:-476,z:855,yaw:0},gung:{x:-973,z:812,yaw:0}};
+  D.r.push(...town.r);D.a.push(...town.a);D.districtStarts={eoeun:{x:-463,z:833,yaw:.43},gung:{x:-973,z:791,yaw:2.32},rodeosouth:{x:-973,z:907,yaw:.53},eoeunalley:{x:-604,z:889,yaw:.55}};
   D.districtSigns=town.labels;D.districtFurniture=town.furniture;
   const map=window.KaistRoadData;
+  // Thin deciduous planting seen along the front of the Annyeong Center plaza.
+  map.planting.push({kind:"tree_row",height:3.45,spacing:7.2,p:[[-476.6,830.5],[-454.9,820.4]]});
   function addNodes(list,more){
     const existing=new Set(list.map(n=>n.x+","+n.z));
     for(const item of more)if(!existing.has(item.x+","+item.z))list.push(item);

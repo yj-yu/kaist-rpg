@@ -14,22 +14,33 @@ module.exports=async ({browser,base,out})=>{
     const k=__g;await k.ground.userData.ready;
     const town=k.buildings.filter(o=>o.b.district!=null);
     const probe=(name)=>{const b=town.find(o=>o.b.n===name);return !!b&&k.buildingAt(...b.b.c)?.b.n===name;};
+    const detailSectors=k.scene.children.filter(o=>o.isLOD && o.name.startsWith("district-buildings-"));
+    const farTriangles=detailSectors.reduce((n,o)=>n+o.levels[1].object.geometry.index.count/3,0);
+    const patchTerrain=k.ground.children.reduce((n,m)=>n+m.geometry.index.count,0);
     const draw=k.districtMeshes.reduce((n,m)=>n+m.geometry.index.count/3,0);
-    return {arrival:[k.player.pos.x,k.player.pos.z],bounds:k.bounds,counts:[0,1].map(d=>town.filter(o=>o.b.district===d).length),
+    return {farTriangles,fullTerrain:patchTerrain===k.ground.geometry.index.count,arrival:[k.player.pos.x,k.player.pos.z],bounds:k.bounds,counts:[0,1].map(d=>town.filter(o=>o.b.district===d).length),
       campus:k.buildings.filter(o=>o.b.in).length,landmarks:["유성구청","101","충남대학교 중앙도서관 (N1)"].map(probe),
       roads:[[-1213.4,833.8],[-1116.7,792.8]].map(([x,z])=>[k.roadAt(x,z)?.type,!!k.buildingAt(x,z)]),
+      streetModels:town.filter(o=>o.b.streetModel).map(o=>[o.b.streetModel,o.b.fl]).sort(),
+      clearStarts:Object.values(k.D.districtStarts).every(s=>!k.buildingAt(s.x,s.z)),
       signs:k.D.districtSigns.length,triangles:draw};
   });
-  console.log(JSON.stringify(result));assert.equal(result.campus,171);assert(Math.hypot(result.arrival[0]+973,result.arrival[1]-812)<18);
+  console.log(JSON.stringify(result));assert.equal(result.campus,171);assert(Math.hypot(result.arrival[0]+973,result.arrival[1]-791)<18);
+  assert(result.clearStarts && result.fullTerrain);
+  assert(result.farTriangles>0 && result.farTriangles<result.triangles*.55);
+  assert.deepEqual(result.streetModels,[["annyeong",2],["eoeun-corner",3],["gym-red",7],["rodeo-corner",5]]);
   assert(result.counts.every(n=>n>300));assert(result.landmarks.every(Boolean));
   assert(result.roads.every(([t,blocked])=>t==="residential"&&!blocked));
   assert(result.signs>40 && result.triangles<150000);
   for(const [name,x,z,tx,tz,eye,look] of [
-    ["hanbit",-458,365,-405,335,3,20],["gung",-973,815,-973,790,2.2,2.8],["cnu",-1424,856,-1302,777,5,8]
+    ["hanbit",-458,365,-405,335,3,20],["gung",-973,791,-986,805,2.1,5.3],
+    ["gym",-972.8,906.3,-987,894,2.1,5.0],["annyeong",-463,833,-479,798,2.1,5.5],
+    ["eoeun-alley",-605,889,-612,878,2.1,4.1],["cnu",-1424,856,-1302,777,5,8]
   ]){
     const jpg=await page.evaluate(([x,z,tx,tz,eye,look])=>{
       const k=__g,r=k.renderer,c=k.camera;k.frameHooks.length=0;
       k.scene.background.set("#c6d8e3");k.scene.fog.color.copy(k.scene.background);
+      k.scene.children.find(o=>o.isAmbientLight).intensity=.45;r.toneMappingExposure=1.05;
       k.hemi.intensity=1.2;k.sun.intensity=2.1;k.followShadow(x,z);
       c.position.set(x,k.hAt(x,z)+eye,z);c.lookAt(tx,k.hAt(tx,tz)+look,tz);
       r.render(k.scene,c);return r.domElement.toDataURL("image/jpeg",.84).split(",")[1];
