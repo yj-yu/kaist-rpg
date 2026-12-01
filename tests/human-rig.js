@@ -12,7 +12,7 @@ assert.match(player, /root\.name = "finger-" \+ \(i\+1\)/);
 assert.match(player, /distal\.name = "distal-joint"/);
 assert.match(player, /thumb\.name = "thumb-root"/);
 assert.match(player, /fingerRootsRight:/);
-assert.match(player, /r\.wrists\?\.forEach/);
+assert.doesNotMatch(player, /r\.wrists\?\.forEach/);
 
 // Combat's reach calculation intentionally keeps the palm mesh at elbow child #2
 // (index 1); articulated fingers live below the palm and cannot shift that contract.
