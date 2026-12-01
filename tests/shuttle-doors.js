@@ -2,6 +2,8 @@ const assert = require("node:assert/strict");
 
 module.exports = async ({browser, base}) => {
   const page = await browser.newPage();
+  // The first-visit letter otherwise captures E while the door simulation advances.
+  await page.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1","1"));
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   try {

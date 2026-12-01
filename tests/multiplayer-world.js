@@ -7,6 +7,7 @@ module.exports = async ({browser}) => {
   async function join(name) {
     const p = await browser.newPage({viewport:{width:800,height:500}});
     pages.push(p); p.on("pageerror", e => errors.push(e.message));
+    await p.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1","1"));
     await p.goto(server.base + "/?gfx=low&lang=en");
     await p.locator("#c-close").click({timeout:90000});
     await p.evaluate(() => {
@@ -28,8 +29,8 @@ module.exports = async ({browser}) => {
     const both = [host,guest];
     const wait = (p,fn,arg) => p.waitForFunction(fn,arg,{timeout:6000,polling:50});
     // Each pulse lets incoming WebSocket frames be handled before the next game samples them.
-    const pulse = async (n = 4) => {
-      await Promise.all(both.map(p => p.evaluate(n => tick(n), n)));
+    const pulse = async (n = 4, players = both) => {
+      await Promise.all(players.map(p => p.evaluate(n => tick(n), n)));
       await new Promise(r => setTimeout(r, 125));
     };
     await wait(host, () => __g.net.peers.size === 1);
@@ -43,7 +44,7 @@ module.exports = async ({browser}) => {
     });
     assert.equal(first.birds, 158, "the room relays the pond and campus flocks");
     assert.equal(first.people, 96);
-    assert.equal(first.cars, 39); // 36 moving cars, two shuttles and the parked sedan.
+    assert.equal(first.cars, 41); // Campus traffic, two OLEV shuttles, the spawn car and two taxis.
     assert.ok(first.guest);
     assert.ok(first.gaps.every(n => n < .02), "pedestrian, bird and car positions match the received host frame");
 
@@ -126,7 +127,7 @@ module.exports = async ({browser}) => {
     // Only the owner places each vehicle. Their counterpart must receive it over the wire.
     const otherIndex=await host.evaluate(() => {
       const K=__g,V=K.vehicles;
-      const i=V.fleet.findIndex(v=>v.type==="sedan" && !__g.net.vehicleOwner(V.networkId(v)));
+      const i=V.fleet.findIndex(v=>v.modelId==="avante" && !__g.net.vehicleOwner(V.networkId(v)));
       const parked=V.fleet[i],yaw=Math.atan2(123.7,31.9),ahead=parked.spec.length+.05;
       parked.x=183+Math.sin(yaw)*ahead;parked.z=-665+Math.cos(yaw)*ahead;parked.yaw=yaw;
       parked.mode="parked";parked.speed=0;parked.driver=false;parked.occupant.visible=false;
@@ -258,6 +259,35 @@ module.exports = async ({browser}) => {
     assert.ok(await guest.evaluate(({district,guest})=>__g.waterbirds.flockAlerts().some(
       ([id,seconds,who])=>id===district && seconds>0 && who===guest),target),"the promoted guest inherits its active local flock");
     assert.equal(await guest.evaluate(() => __g.combat.pedestrians[0].hp),victimHP-22,"new host inherits actor damage");
+    const rider=await join("Taxi rider");
+    const cabPulse=n=>pulse(n,[guest,rider]);
+    await cabPulse(5); await cabPulse(5);
+    // A guest boards the moving two-seat taxi as a passenger. Its single world
+    // actor stays under host control and the guest's seat is also visible there.
+    await rider.evaluate(()=>{
+      const K=__g,cab=K.vehicles.fleet.find(v=>v.autonomous);
+      const along=cab.mesh.userData.handleZ, offset=cab.spec.width/2+.52;
+      const x=cab.x+Math.cos(cab.yaw)*offset+Math.sin(cab.yaw)*along;
+      const z=cab.z-Math.sin(cab.yaw)*offset+Math.cos(cab.yaw)*along;
+      K.player.pos.set(x,K.walkHeightAt(x,z),z); tick(1);
+    });
+    await rider.keyboard.press("e");
+    assert.equal(await rider.evaluate(()=>__g.vehicles.passenger?.modelId),"cybercab");
+    await cabPulse(6); await cabPulse(6);
+    await wait(guest,()=>{
+      const V=__g.vehicles,c=V.fleet.find(v=>v.autonomous);
+      return c.remoteRiders===1 && !__g.net.vehicleOwner(V.networkId(c)) &&
+        !c.occupant.visible && c.mesh.getObjectByName("occupant-1")?.visible;
+    });
+    const cabStart=await rider.evaluate(()=>__g.vehicles.passenger.s);
+    for(let i=0;i<6;i++) await cabPulse(16);
+    assert.ok(await rider.evaluate(s=>{
+      const c=__g.vehicles.passenger; return c && !c.driver && Math.abs(c.s-s)>.5 &&
+        Math.hypot(c.x-__g.player.pos.x,c.z-__g.player.pos.z)<1.0;
+    },cabStart),"guest follows the host's autonomous route");
+    await rider.keyboard.press("e"); await cabPulse(6); await cabPulse(6);
+    await wait(guest,()=>__g.vehicles.fleet.find(v=>v.autonomous).remoteRiders===0);
+
     assert.deepEqual(errors,[]);
   } finally {
     await Promise.all(pages.filter(p=>!p.isClosed()).map(p=>p.close()));

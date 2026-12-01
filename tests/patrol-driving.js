@@ -8,6 +8,7 @@ module.exports = async ({browser, base}) => {
     page.on("pageerror", e => errors.push(e.message));
     page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
     try {
+      await page.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1", "1"));
       await page.goto(base + "?gfx=low&lang=en", {waitUntil: "commit"});
       await page.locator("#c-close").click({timeout: 90000});
       await page.evaluate(empty => {
@@ -38,7 +39,7 @@ module.exports = async ({browser, base}) => {
         toDoor();
       }, empty);
       const use = () => empty ? page.locator("#b-act").tap() : page.keyboard.press("e");
-      assert.equal(await page.evaluate(() => __g.vehicles.prompt()), empty ? "Drive Patrol car" : "Take Patrol car");
+      assert.equal(await page.evaluate(() => __g.vehicles.prompt()), empty ? "Drive Hyundai IONIQ 5 patrol car" : "Take Hyundai IONIQ 5 patrol car");
       await use();
       assert.equal(await page.evaluate(() => __g.vehicles.transition?.vehicle === car), true);
       await page.evaluate(() => tick(135));

@@ -304,10 +304,10 @@
     function hitByVehicle(v, fromX, fromZ, signedSpeed = v.speed) {
       const speed = Math.abs(signedSpeed);
       const moveX = v.x - fromX, moveZ = v.z - fromZ, distance = Math.hypot(moveX, moveZ);
-      if (speed < .25 || distance < .0001) return;
+      if (speed < .25 || distance < .0001 || v.alt > 2.4) return;
       const sin = Math.sin(v.yaw), cos = Math.cos(v.yaw);
       const forwardX = moveX / distance, forwardZ = moveZ / distance;
-      const byPlayer = v === K.vehicles.active, kmh = speed * 3.6;
+      const byPlayer = v === K.vehicles.active && v !== K.vehicles.passenger, kmh = speed * 3.6;
       function hit(actor) {
         if (K.ambient?.replica(actor)) return;
         const p = actor.position;

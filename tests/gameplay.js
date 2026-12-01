@@ -10,6 +10,7 @@ module.exports = async ({ browser, base }) => {
     page.on("pageerror", error => errors.push(error.message));
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
     try {
+      await page.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1", "1"));
       await page.goto(base + (mobile ? "?gfx=low&lang=en" : "?gfx=mid"));
       await page.locator("#c-close").waitFor({ timeout: 90000 });
       // Keep the real input handlers and renderer. Advance the normal game callbacks
@@ -74,7 +75,7 @@ module.exports = async ({ browser, base }) => {
       assert.deepEqual(await read(() => [...new Set(__g.vehicles.fleet.filter(v => v.mode === "traffic").map(v => v.type))].sort()),
         ["compact", "sedan", "shuttle", "suv"], "all four vehicle types circulate");
       await step(4);
-      assert.match(await page.locator("#hint").innerText(), /세단|Sedan/);
+      assert.match(await page.locator("#hint").innerText(), /아반떼|Avante/i);
       await use();
       await step(4);
       assert.equal(await read(() => __g.vehicles.transition.vehicle.type), "sedan");
@@ -108,12 +109,7 @@ module.exports = async ({ browser, base }) => {
         await page.keyboard.down("d"); await step(5); await page.keyboard.up("d");
         assert.ok(await read(() => __g.player.yaw) < yaw, "steer right");
         const axleAngles = await read(() => {
-          const wheels = __g.vehicles.active.wheels, wheel = new __g.T.Matrix4();
-          return Array.from({length: wheels.count}, (_, index) => {
-            wheels.getMatrixAt(index, wheel);
-            // The axle is the local X axis, independent of how far the tire has rolled.
-            return Math.atan2(-wheel.elements[2], wheel.elements[0]);
-          });
+          return __g.getFleetWheels(__g.vehicles.active.mesh).map(pivot => pivot.rotation.y);
         });
         assert.equal(axleAngles.length, 4);
         assert.ok(axleAngles.slice(0, 2).every(a => Math.abs(a) < .001), "rear wheels stay straight");
@@ -193,6 +189,9 @@ module.exports = async ({ browser, base }) => {
         const birds = __g.combat.targets.filter(t => !__g.combat.pedestrians.includes(t));
         const duck = birds.find(t => /^(오리|Duck)$/i.test(t.name()) && __g.waterAt(t.position.x, t.position.z) == null);
         if (!duck) throw Error("No adult duck on the bank");
+        // Approaching a duck on the bank can also discover a nearby lore location.
+        window.loreXP=0;
+        __g.on("xp",({n,why})=>{ if (why===I18N.L("로어 발견","Lore found")) window.loreXP+=n; });
         window.duck = duck; window.flock = birds; faceActor(duck);
       });
       await punch(); await step(5);
@@ -221,7 +220,7 @@ module.exports = async ({ browser, base }) => {
       assert.ok(await read(() => __g.combat.hp === __g.combat.maxHp && !__g.combat.down));
       const revived = await read(() => __g.player.pos.toArray());
       assert.ok(Math.hypot(revived[0] - spawn[0], revived[2] - spawn[2]) < 3, "respawn at main building");
-      assert.equal(await read(() => __g.rpg.state.xp), 105, "losing to the flock keeps earned XP");
+      assert.equal(await read(() => __g.rpg.state.xp - loreXP), 105, "losing to the flock keeps earned XP");
       const later = await read(() => __g.vehicles.shuttles.map(bus => [bus.x, bus.z]));
       assert.ok(later.every(([x, z], i) => Math.hypot(x - buses[i][0], z - buses[i][1]) > 5), "each shuttle leaves its starting point");
       await step(360); // Let the flock return to its routes before the next fight.
@@ -240,10 +239,11 @@ module.exports = async ({ browser, base }) => {
         assert.equal(await read(() => duck.hp), Math.max(0, duelHP - (i + 1) * 22));
       }
       assert.equal(await read(() => duck.hp), 0);
-      assert.equal(await read(() => __g.rpg.state.xp), 115, "winning against a duck awards XP");
+      assert.equal(await read(() => __g.rpg.state.xp - loreXP), 115, "winning against a duck awards XP");
+      const savedXP=await read(() => __g.rpg.state.xp);
       await page.reload();
       await page.waitForFunction(() => !!window.__g?.combat);
-      assert.match(await page.locator("#lvl").innerText(), /Lv\.2\s+115 XP/, "earned XP survives reload");
+      assert.match(await page.locator("#lvl").innerText(), new RegExp("Lv\\.2\\s+"+savedXP+" XP"), "earned XP survives reload");
       assert.deepEqual(errors, []);
       console.log(mobile ? "Phone" : "Desktop", "combat, flock, HP, driving, braking, exiting and respawn passed");
     } finally { await page.close(); }

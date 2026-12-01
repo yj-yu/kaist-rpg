@@ -202,6 +202,7 @@
       if (last.x !== input.x || last.z !== input.z || last.run !== input.run) changes.push({ ...input, time });
     }
     const card = document.getElementById("card");
+    const fleetKeys = {Space:"lift", ControlLeft:"boost", ControlRight:"boost", KeyR:"roof"};
     function punch() { if (card.hidden) K.combat.punch(); }
     addEventListener("keydown", e => {
       if (e.target.matches?.("input, textarea, select, [contenteditable=true]") || document.querySelector("dialog[open]")) return;
@@ -215,11 +216,17 @@
       else if ((e.code === "Enter" || e.code === "Space") && e.target.closest?.("button, a")) return;
       keys[e.code] = true;
       if (e.repeat) return;
+      if (card.hidden && K.vehicles.active && fleetKeys[e.code]) K.vehicles.setSpecial(fleetKeys[e.code],true);
       recordInput(e.timeStamp);
       if ((e.code === "KeyE" || e.code === "Enter") && !P.jumping) K.emit("act");
       if (e.code === "KeyF") punch();
     });
-    addEventListener("keyup", e => { keys[e.code] = false; recordInput(e.timeStamp); });
+    addEventListener("keyup", e => {
+      keys[e.code] = false;
+      const control = fleetKeys[e.code];
+      if (control && !(control === "boost" && (keys.ControlLeft || keys.ControlRight))) K.vehicles.setSpecial(control,false);
+      recordInput(e.timeStamp);
+    });
     const cv = K.renderer.domElement; let drag = null, freeLook = 0;
     cv.addEventListener("pointerdown", e => {
       if (e.pointerType === "touch" || e.button !== 0) return;
@@ -251,6 +258,17 @@
     });
     strike.addEventListener("lostpointercapture", () => { touchBrake = false; });
     strike.addEventListener("click", punch);
+    for (const button of document.querySelectorAll("[data-fleet]")) {
+      const control = button.dataset.fleet;
+      if (control === "roof") {
+        button.addEventListener("click", () => K.vehicles.setSpecial(control,true));
+      } else {
+        button.addEventListener("pointerdown", e => {
+          button.setPointerCapture(e.pointerId); K.vehicles.setSpecial(control,true);
+        });
+        button.addEventListener("lostpointercapture", () => K.vehicles.setSpecial(control,false));
+      }
+    }
     document.getElementById("b-act").addEventListener("click", () => { if (!P.jumping) K.emit("act"); });
     stick.addEventListener("pointerdown", e => { if (sid !== null) return; sid = e.pointerId; stick.setPointerCapture(sid); mv(e); });
     stick.addEventListener("pointermove", e => { if (e.pointerId === sid) mv(e); });
@@ -273,6 +291,7 @@
     cv.addEventListener("touchcancel", endTouch, { passive: true });
     function clearInput() {
       for (const code of Object.keys(keys)) delete keys[code];
+      K.vehicles?.setSpecial("lift",false); K.vehicles?.setSpecial("boost",false);
       resetStick(); touchBrake = false; tp.clear(); pinch = 0; drag = null;
       changes.length = 0; footInput = readInput();
     }
@@ -336,7 +355,7 @@
         walkT = 0;
       } else if (driving) {
         const clamp = v => Math.max(-1, Math.min(1, v));
-        K.vehicles.drive(dt, clamp(input.x), clamp(-input.z), keys.Space || touchBrake);
+        K.vehicles.drive(dt, clamp(input.x), clamp(-input.z), (keys.Space && vehicle.modelId !== "roadster") || touchBrake);
         if (!freeLook && !drag && Math.abs(P.speed) > 1) {
           const delta = P.yaw + Math.PI - P.cam.yaw;
           P.cam.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 3);
