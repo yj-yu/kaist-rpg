@@ -7,7 +7,7 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,unlockSatelliteLore,get rations(){return rations},get siege(){return siege}};
+  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,unlockSatelliteLore,unlockDesignLore,explorationClue,quizFor,get rations(){return rations},get siege(){return siege}};
 `);
 const lecture={b:{in:true,d:"E11",k:"lecture"}},food={b:{in:true,d:"W2",k:"food"}},lab={b:{in:true,d:"W10",k:"lab"}};
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
@@ -166,3 +166,40 @@ sg.beginSiege();assert.equal(satXP,110);
 const satReload=build(SK,satStore);satReload.unlockSatelliteLore();assert.equal(satXP,110);assert.ok(satReload.captured.has("E13"));
 const satEntry=lore.find(x=>x.id==="f_quackist_satellite");assert.equal(satEntry.cat,"true");assert.equal(satEntry.d,undefined);assert.equal(satEntry.src,"https://www.kaist.ac.kr/kr/html/kaist/01.html");
 console.log("PASS QUACKIST satellite: E13-only quiz, timing, failure, delayed lore, independent lab award, reload");
+
+const n25={b:{in:true,d:"N25",k:"lecture",n:"산디동",en:"Industrial Design"}};
+const ignored={b:{in:true,d:"X",k:"club",n:"Other club"}};
+let designXP=0,designDistance=0,designTarget=n25,designReady=false;
+const designGot={},designNotices=[],designData=new Map();
+const designStore={getItem:k=>designData.get(k)??null,setItem:(k,v)=>designData.set(k,v)};
+const DK={...K,buildings:[n25,lecture,ignored],buildingsNear:()=>[designTarget],
+  distToBuilding:B=>B===ignored?0:B===lecture?20:designDistance,toast:m=>designNotices.push(m),
+  rpg:{addXP:n=>designXP+=n},lore:{state:{got:designGot},find(id){if(!designReady||designGot[id])return false;designGot[id]=true;designXP+=15;return true;}}};
+const dg=build(DK,designStore);
+assert.match(dg.explorationClue(),/두 마리/);
+for(let i=0;i<2;i++)dg.recruitFollower(bird());
+designDistance=9;dg.beginSiege();assert.equal(dg.siege,null);
+assert.match(designNotices.at(-1),/N25/);assert.match(dg.explorationClue(),/9m/);
+designDistance=0;dg.beginSiege();dg.tickSiege(6);
+assert.equal(dg.siege.quiz,true);assert.match(designNotices.at(-1),/1986년/);
+assert.match(dg.quizFor(n25).question[0],/\[창작\]/);
+dg.siege.choice=1;dg.beginSiege();assert.equal(designXP,0);
+dg.siege.choice=2;dg.beginSiege();assert.equal(designXP,0);
+dg.siege.choice=0;designDistance=11;dg.beginSiege();assert.equal(designXP,0);
+dg.tickSiege(.1);assert.equal(dg.siege,null);
+designDistance=0;dg.beginSiege();dg.tickSiege(6);dg.beginSiege();
+assert.equal(designXP,40);assert.ok(dg.captured.has("N25"));
+dg.unlockDesignLore();assert.equal(designXP,40);
+designReady=true;dg.unlockDesignLore();dg.unlockDesignLore();assert.equal(designXP,55);
+dg.unlockOtlLore();assert.equal(designXP,55,"N25 design is not an OTL quiz");
+assert.match(dg.explorationClue(),/E11/);assert.ok(!dg.explorationClue().includes("Other club"));
+dg.beginSiege();assert.equal(designXP,55);
+const designReload=build(DK,designStore);designReload.unlockDesignLore();assert.equal(designXP,55);
+assert.ok(designReload.captured.has("N25"));
+const designEntry=lore.find(x=>x.id==="f_quackist_design");
+assert.equal(designEntry.cat,"true");assert.equal(designEntry.src,"https://id.kaist.ac.kr/about");assert.equal(designEntry.d,undefined);
+const timetable=dg.quizFor(lecture);
+assert.match(timetable.choices[0].feedback[0],/9시/);
+assert.match(timetable.choices[1].feedback[0],/빈 시간/);
+assert.match(timetable.choices[2].feedback[1],/11:00/);
+console.log("PASS QUACKIST design and guidance: exact site, retries, distance, delayed lore, independent OTL, nearest eligible site and answer explanations");

@@ -42,7 +42,7 @@ module.exports = async ({ browser, base }) => {
     await advance(1);
     const site = await page.evaluate(() => {
       const K = window.__g;
-      for (const B of K.buildings.filter(B => B.b.in && B.b.k === "lecture" && B.b.d)) {
+      for (const B of K.buildings.filter(B => B.b.in && B.b.k === "lecture" && B.b.d && B.b.d !== "N25")) {
         for (const [bx, bz] of B.p) {
           for (const [dx, dz] of [[3,0], [-3,0], [0,3], [0,-3]]) {
             const x = bx + dx, z = bz + dz;
@@ -173,7 +173,8 @@ module.exports = async ({ browser, base }) => {
     // Named sites: use actual building geometry, existing goose models and keyboard controls.
     for (const [key,pattern,answer,discovery] of [
       ["N3",/goose exchange festival/i,1,"f_quackist_science_war"],
-      ["E13",/Goose ground station/i,2,"f_quackist_satellite"]
+      ["E13",/Goose ground station/i,2,"f_quackist_satellite"],
+      ["N25",/Goose design studio/i,0,"f_quackist_design"]
     ]) {
       await page.evaluate(key=>{
         const K=window.__g,B=K.buildings.find(B=>B.b.d===key);
@@ -196,8 +197,9 @@ module.exports = async ({ browser, base }) => {
       await press("e");await advance(190);
       assert.match(await hud.innerText(),pattern);
       assert.equal((await state()).puzzle?.ready,true);
+      if(answer===0){await press("f");await advance(30);}
       await press("e");assert.equal((await state()).xp,baseline.xp);
-      for(let i=0;i<answer;i++){await press("f");await advance(30);}
+      for(let i=0;i<(answer===0?2:answer);i++){await press("f");await advance(30);}
       await press("e");await advance(1);
       const done=await state();
       assert.ok(done.captures.includes(key));

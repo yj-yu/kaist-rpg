@@ -1065,9 +1065,9 @@
       fact:["[사실] OTL은 SPARCS의 과목사전 및 모의시간표 서비스입니다.","[Fact] OTL is SPARCS's course dictionary and mock timetable service."],
       question:["[창작] 거위 수강신청: 꽥역학 09–10시, 연못학 11–12시. 어느 수업을 추가할까요?","[Fiction] Goose timetable: Honk Mechanics 09–10, Pond Studies 11–12. Add which course?"],
       choices:[
-        {label:["날개역학 09–10시","Wing Mechanics 09–10"],correct:false},
-        {label:["군집연구 10–11시","Flock Research 10–11"],correct:true},
-        {label:["부리공학 11–12시","Beak Engineering 11–12"],correct:false}
+        {label:["날개역학 09–10시","Wing Mechanics 09–10"],correct:false,feedback:["날개역학은 꽥역학과 같은 9시 수업이에요. 다른 시간대를 골라 보세요.","Wing Mechanics overlaps Honk Mechanics at 09:00. Try another slot."]},
+        {label:["군집연구 10–11시","Flock Research 10–11"],correct:true,feedback:["10시부터 11시까지는 빈 시간! 꽥역학과 연못학 사이에 군집연구를 넣었어요.","The 10–11 slot is free! Flock Research fits between Honk Mechanics and Pond Studies."]},
+        {label:["부리공학 11–12시","Beak Engineering 11–12"],correct:false,feedback:["부리공학은 연못학과 같은 11시 수업이에요. 다른 시간대를 골라 보세요.","Beak Engineering overlaps Pond Studies at 11:00. Try another slot."]}
       ]
     };
     // Fact: the Academic Cultural Complex is a study, culture and collaboration space.
@@ -1144,8 +1144,21 @@
       ],
       retry:["모의 위성의 신호가 없었다는 사실도 연구 결과예요. F로 선택을 바꾸세요.","No signal from the simulated satellite is also a result. Press F to change your answer."]
     };
+    // N25: official department history and human-centered design education.
+    // https://id.kaist.ac.kr/about
+    const designCenter="N25";
+    const designQuiz={
+      fact:["[사실] 1986년 설립된 KAIST 산업디자인학과는 사람 중심의 디자인 교육과 연구를 추구합니다.","[Fact] Established in 1986, KAIST Industrial Design pursues human-centered design education and research."],
+      question:["[창작] 거위 디자인 스튜디오: 사람과 거위가 함께 쓰는 벤치의 첫 시제품을 어떻게 개선할까요?","[Fiction] Goose design studio: how should the flock improve a prototype bench shared with humans?"],
+      choices:[
+        {label:["사람과 거위의 사용 상황을 관찰하고 개선","Observe both users and iterate the design"],correct:true},
+        {label:["가장 큰 거위의 취향만 반영","Use only the biggest goose's preference"],correct:false},
+        {label:["시험 없이 완성이라고 선언","Declare it finished without testing"],correct:false}
+      ],
+      retry:["사람 중심 디자인은 사용자의 상황을 이해하는 것부터 시작해요.","Human-centered design starts with understanding users and their context."]
+    };
     const clubSites=new Set([studentCenter,sportsCenter]);
-    const quizFor=B=>B.b.k==="club"?(B.b.d===sportsCenter?scienceWarQuiz:B.b.d===studentCenter?clubQuiz:null):B.b.k==="lecture"?otl:B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?(B.b.d===satelliteCenter?satelliteQuiz:labQuiz):null;
+    const quizFor=B=>B.b.k==="club"?(B.b.d===sportsCenter?scienceWarQuiz:B.b.d===studentCenter?clubQuiz:null):B.b.k==="lecture"?(B.b.d===designCenter?designQuiz:otl):B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?(B.b.d===satelliteCenter?satelliteQuiz:labQuiz):null;
     let progressCache=null;
     function researchProgress(){
       if(progressCache)return progressCache;
@@ -1185,7 +1198,7 @@
       if(otlLoreDone||!K.lore)return;
       if(!otlLoreEligible&&otlLoreChecked!==captured.size){
         otlLoreChecked=captured.size;
-        otlLoreEligible=K.buildings.some(B=>B.b.in&&B.b.k==="lecture"&&captured.has(targetKey(B)));
+        otlLoreEligible=K.buildings.some(B=>B.b.in&&B.b.k==="lecture"&&B.b.d!==designCenter&&captured.has(targetKey(B)));
       }
       if(!otlLoreEligible)return;
       const id="f_quackist_otl";
@@ -1215,6 +1228,12 @@
       const id="f_quackist_satellite";
       satelliteLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
     }
+    let designLoreDone=false;
+    function unlockDesignLore(){
+      if(designLoreDone||!K.lore||!captured.has(designCenter))return;
+      const id="f_quackist_design";
+      designLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
     let siege=null;
     function siegeReady(){
       if(!siege)return false;
@@ -1229,7 +1248,7 @@
       const before=researchProgress();
       captured.add(key);progressCache=null;saveCaptures();
       const after=researchProgress();
-      const title=B.b.k==="club"&&B.b.d===sportsCenter?L("꽥꽥 과학 교류전","Honk Science War"):B.b.k==="lab"&&B.b.d===satelliteCenter?L("꽥별 지상국 심사","HonkSat ground station review"):L(...missions[B.b.k]);
+      const title=B.b.k==="lecture"&&B.b.d===designCenter?L("꽥꽥 디자인 스튜디오","Honk design studio"):B.b.k==="club"&&B.b.d===sportsCenter?L("꽥꽥 과학 교류전","Honk Science War"):B.b.k==="lab"&&B.b.d===satelliteCenter?L("꽥별 지상국 심사","HonkSat ground station review"):L(...missions[B.b.k]);
       K.rpg?.addXP(40,title);
       K.toast?.(L("점령 완료: ","Captured: ")+title,true);
       if(after.supplies>before.supplies){
@@ -1244,27 +1263,51 @@
         bird.mode="patrol";bird.trail.length=0;bird.gait=0;patrol(bird,0);
       }
     }
+    const canCapture=B=>B.b.in && missions[B.b.k] && (B.b.k!=="club"||clubSites.has(B.b.d)) && (B.b.d || B.b.osm);
     function targetBuilding(){
       const p=K.player.pos;
       return K.buildingsNear(p.x,p.z,12)
-        .filter(B=>B.b.in && missions[B.b.k] && (B.b.k!=="club"||clubSites.has(B.b.d)) && (B.b.d || B.b.osm))
+        .filter(canCapture)
         .map(B=>({B,d:K.distToBuilding(B,p.x,p.z)}))
         .filter(x=>x.d<=8)
         .sort((a,b)=>a.d-b.d)[0]?.B || null;
     }
     const targetKey=B=>B.b.d || "osm"+B.b.osm;
+    // Reuse the same eligible building predicate as the actual capture action (#23).
+    // Recompute only on input, not each simulation frame.
+    function explorationClue(){
+      if(followers.size<2)return L("주변에서 꽥꽥 울어 동료 두 마리를 모으세요.","Honk near geese to recruit two companions.");
+      const p=K.player.pos;
+      let nearest=null,distance=Infinity;
+      for(const B of K.buildings){
+        if(!canCapture(B)||captured.has(targetKey(B)))continue;
+        const d=K.distToBuilding(B,p.x,p.z);
+        if(d<distance){nearest=B;distance=d;}
+      }
+      if(!nearest)return peaceComplete()
+        ? L("모든 장소를 인증하고 평화 협정을 맺었어요.","All sites certified and the peace treaty signed.")
+        : L("학위 조건을 확인하고 군단과 본관(E14)에서 평화 협정을 맺으세요.","Check the degree requirements and bring your flock to E14 for the treaty.");
+      const name=L(nearest.b.n,nearest.b.en)||nearest.b.n||nearest.b.d||targetKey(nearest);
+      const place=nearest.b.d&&name!==nearest.b.d?nearest.b.d+" "+name:name;
+      const metres=Math.ceil(distance);
+      return L("다음 미인증 장소: "+place+" ("+metres+"m). 군단과 8m 안에서 행동 버튼(E).",
+        "Nearest uncertified site: "+place+" ("+metres+" m). Bring your flock within 8 m and use Interact (E).");
+    }
     function beginSiege(){
       if(!possessed)return false;
       if(siege){
         if(siege.quiz && siegeReady()){
-          if(quizFor(siege.B).choices[siege.choice].correct)completeSiege();
-          else if(quizFor(siege.B).retry)K.toast?.(L(...quizFor(siege.B).retry));
+          const quiz=quizFor(siege.B),answer=quiz.choices[siege.choice];
+          if(answer.feedback)K.toast?.(L(...answer.feedback));
+          if(answer.correct)completeSiege();
+          else if(answer.feedback)return true;
+          else if(quiz.retry)K.toast?.(L(...quiz.retry));
           else K.toast?.(siege.B.b.k==="lecture"?L("시간표가 겹쳐요! F로 다른 과목을 골라 보세요.","Schedule conflict! Press F to choose another course."):L("실험 조건과 결과를 다시 생각해 보세요. F로 선택을 바꾸세요.","Think about experimental conditions and results. Press F to change your answer."));
         }
         return true;
       }
       const B=targetBuilding();
-      if(!B){K.toast?.(L("연구동, 강의동, 식당, 도서관, 신학관, 스포츠 컴플렉스 또는 본관 가까이 가세요.","Approach a lab, lecture hall, cafeteria, library, student activity center, Sports Complex or administration building."));return true;}
+      if(!B){K.toast?.(explorationClue());return true;}
       if(captured.has(targetKey(B))){
         if(refillRations(B))return true;
         if(B.b.d==="E14"&&researchProgress().degree&&!peaceComplete()){
@@ -1323,7 +1366,7 @@
         b.mode==="patrol" && b.hp>0 && !b.recoil)
         .sort((a,b)=>a.position.distanceToSquared(P.pos)-b.position.distanceToSquared(P.pos))[0];
       if(!bird || bird.position.distanceToSquared(P.pos)>144) {
-        K.toast?.(L("거위에게 12m 이내로 다가가세요.","Approach a goose within 12 m."));
+        K.toast?.(L("본관(E14)에서 남동쪽, 오리연못 서쪽 횡단보도에서 거위 12m 안으로 다가가세요.","From the Main Building (E14), head southeast to the crossing on the west side of the Duck Pond. Get within 12 m of a goose."));
         return false;
       }
       human={pos:P.pos.clone(),yaw:P.yaw,cam:{...P.cam}};
@@ -1332,7 +1375,12 @@
       possessed=bird;bird.mode="possessed";bird.trail.length=0;
       P.pos.copy(bird.position);P.yaw=bird.yaw;P.cam.yaw=bird.yaw+Math.PI;P.cam.dist=6;P.speed=0;honkTime=-10;
       P.mesh.visible=false;
-      K.toast?.(L("거위 빙의! G: 복귀, F: 꽥꽥","Goose possessed! G: return, F: honk"));
+      const touchControls = !document.getElementById("stick").hidden;
+      K.toast?.(touchControls
+        ? L("거위 빙의! 왼쪽 막대로 이동, 주먹 버튼으로 꽥꽥, 거위 버튼으로 인간 복귀",
+            "Move with the left stick. Tap Punch to honk, Goose to return to human form.")
+        : L("거위 빙의! WASD로 이동, F로 꽥꽥, G로 인간 복귀",
+            "Move with WASD. Press F to honk and G to return to human form."));
       return true;
     }
     let honkTime=-10;
@@ -1350,6 +1398,7 @@
         if(!recruitFollower(b))break;
       }
       K.toast?.(L("꽥! 거위 군단 ","HONK! Flock ")+followers.size+"/"+MAX_FOLLOWERS);
+      if(!siege && followers.size>=2)K.toast?.(explorationClue());
       if(before<2 && followers.size>=2)K.emit("gooseLegion");
       if(followers.size===FREE_FOLLOWERS && rations===0 && candidates.length>followers.size-before)
         K.toast?.(L("보급소 식량으로 군단을 5마리까지 늘릴 수 있어요.","Visit a supply station to expand the flock to five."));
@@ -1393,6 +1442,7 @@
       unlockClubLore();
       unlockScienceWarLore();
       unlockSatelliteLore();
+      unlockDesignLore();
       const camera=K.camera.position,replica=K.net?.online && !K.net.isHost;
       if(!replica)advanceCrossing(dt);
       for(const district of districts) {

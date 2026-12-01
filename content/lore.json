@@ -112,6 +112,7 @@
   {"id":"t_wind","cat":"tale","d":"W10","where":"풍동실험실",
    "t":"풍동실험실 앞을 지나다 머리가 헝클어지면 다들 실험 탓을 한다. 풍동의 바람은 건물 밖으로 나오지 않는다. 그건 그냥 대전 바람이다.",
    "en":{"where":"Wind Tunnel Lab","t":"When their hair gets messed up outside the Wind Tunnel Lab, people blame the experiment. The tunnel's wind never leaves the building. That was just Daejeon weather."}},
-  {"id":"endless-road","cat":"say","where":"엔들리스 로드","c":[-453.5,150],"r":20,"t":"서측 기숙사 쪽 긴 길은 엔들리스 로드라고도 불린다. 게임에서는 이 길의 끝까지 걸으면 특별한 탐방 업적을 얻는다.","en":{"where":"Endless Road","t":"The long road by the western dormitories is said to be nicknamed Endless Road. In the game, walking to the end unlocks a special achievement."}}
+  {"id":"endless-road","cat":"say","where":"엔들리스 로드","c":[-453.5,150],"r":20,"t":"서측 기숙사 쪽 긴 길은 엔들리스 로드라고도 불린다. 게임에서는 이 길의 끝까지 걸으면 특별한 탐방 업적을 얻는다.","en":{"where":"Endless Road","t":"The long road by the western dormitories is said to be nicknamed Endless Road. In the game, walking to the end unlocks a special achievement."}},
+  {"id":"f_quackist_design","cat":"true","where":"N25 산업디자인학과 — QUACKIST 디자인 스튜디오","src":"https://id.kaist.ac.kr/about","t":"KAIST 산업디자인학과는 1986년에 설립되었다. 사람 중심의 연구와 교육을 추구하며 제품 디자인에서 상호작용·사용자 경험·서비스 디자인 등으로 연구 영역을 넓혀 왔다.","en":{"where":"N25 Industrial Design — QUACKIST design studio","t":"KAIST Industrial Design was established in 1986. Its human-centered research and education have expanded from product design to interaction, user experience and service design."}}
  ]
 }
