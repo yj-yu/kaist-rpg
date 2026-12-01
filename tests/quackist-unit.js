@@ -8,7 +8,7 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,researchProgress,peaceComplete,get siege(){return siege;}};
+  return {followers,captured,beginSiege,tickSiege,researchProgress,peaceComplete,recruitFollower,refillRations,get rations(){return rations;},get siege(){return siege;}};
 `);
 const B={b:{in:true,d:"E-test",k:"lecture"}},other={b:{in:true,d:"W-test",k:"food"}};
 const library={b:{in:true,d:"E-library",k:"library"}};
@@ -50,3 +50,41 @@ const endingReload=build(K,store);assert.equal(endingReload.peaceComplete(),true
 addFollowers(endingReload);endingReload.beginSiege();assert.equal(xp,240);
 store.v='["bogus","E-test",3]';assert.equal(build(K,store).peaceComplete(),false);assert.deepEqual([...build(K,store).captured],["E-test"]);
 console.log("PASS QUACKIST: prerequisites, timing, wrong/correct answer, range, duplicate prevention, reload, regular mission, invalid save");
+
+ // Supply economy: no ration cost for the first three, and no XP farming.
+const cafeteria={b:{in:true,d:"W2",k:"food"}};
+const messages=[];
+const memory=new Map();
+const rationStore={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
+let rationXP=0,rationTarget=cafeteria,rationDistance=0;
+const RK={...K,buildings:[cafeteria,B],buildingsNear:()=>[rationTarget],distToBuilding:()=>rationDistance,
+  rpg:{addXP(n){rationXP+=n;}},toast(s){messages.push(s);}};
+const supplyGame=build(RK,rationStore);
+const bird=()=>({mode:"patrol",hp:84,trail:[],position:{distanceToSquared:()=>0}});
+const squad=Array.from({length:7},bird);
+assert.equal(supplyGame.rations,0);
+assert.equal(supplyGame.refillRations(cafeteria),false,"uncaptured cafeteria cannot refill");
+for(let i=0;i<3;i++)assert.equal(supplyGame.recruitFollower(squad[i]),true);
+assert.equal(supplyGame.recruitFollower(squad[0]),false,"duplicate recruit");
+assert.equal(supplyGame.recruitFollower(squad[3]),false,"fourth requires ration");
+supplyGame.beginSiege();supplyGame.tickSiege(6);
+assert.equal(rationXP,40);
+assert.equal(supplyGame.rations,3);
+assert.ok(messages.some(m=>m.includes("W2")&&m.includes("[사실]")),"documented cafeteria fact");
+assert.equal(supplyGame.recruitFollower(squad[3]),true);
+assert.equal(supplyGame.rations,2);
+assert.equal(supplyGame.recruitFollower(squad[4]),true);
+assert.equal(supplyGame.rations,1);
+assert.equal(supplyGame.recruitFollower(squad[5]),false,"five escort maximum");
+assert.equal(supplyGame.rations,1,"failed recruitment costs nothing");
+rationDistance=9;supplyGame.beginSiege();assert.equal(supplyGame.rations,1,"refill requires proximity");
+rationDistance=0;supplyGame.beginSiege();assert.equal(supplyGame.rations,3);
+supplyGame.beginSiege();assert.equal(supplyGame.rations,3,"stock is capped");
+assert.equal(rationXP,40,"refill gives no additional XP");
+const supplyReload=build(RK,rationStore);
+assert.equal(supplyReload.rations,0,"rations are session-only");
+assert.equal(supplyReload.researchProgress().supplies,1,"station persists");
+supplyReload.beginSiege();
+assert.equal(supplyReload.rations,3,"refill on later visit");
+assert.equal(rationXP,40);
+console.log("PASS QUACKIST rations: free escorts, paid expansion, max cap, proximity, source fact, no repeat XP, reload");
