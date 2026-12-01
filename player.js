@@ -137,7 +137,7 @@
       if (e.repeat) return;
       recordInput(e.timeStamp);
       if (e.code === "KeyG" && card.hidden && !document.getElementById("multiplayer").open) K.waterbirds?.toggleGoose();
-      if ((e.code === "KeyE" || e.code === "Enter") && !K.waterbirds?.possessed) K.emit("act");
+      if (e.code === "KeyE" || e.code === "Enter") { if (K.waterbirds?.possessed) { if(card.hidden) K.waterbirds.beginSiege(); } else K.emit("act"); }
       if (e.code === "KeyF") punch();
     });
     addEventListener("keyup", e => { keys[e.code] = false; recordInput(e.timeStamp); });
@@ -172,7 +172,7 @@
     });
     strike.addEventListener("lostpointercapture", () => { touchBrake = false; });
     strike.addEventListener("click", punch);
-    document.getElementById("b-act").addEventListener("click", () => { if (!K.waterbirds?.possessed) K.emit("act"); });
+    document.getElementById("b-act").addEventListener("click", () => { if (K.waterbirds?.possessed) { if(card.hidden) K.waterbirds.beginSiege(); } else K.emit("act"); });
     const gooseButton=document.createElement("button");
     gooseButton.type="button";gooseButton.textContent=I18N.L("거위 (G)","Goose (G)");
     document.getElementById("menu").appendChild(gooseButton);
@@ -239,7 +239,17 @@
       if (used) changes.splice(0, used);
       walk(footInput, (end - from) * secondsPerMs);
     }
+    const gooseStatus=document.createElement("div");
+    gooseStatus.hidden=true;gooseStatus.setAttribute("role","status");
+    gooseStatus.style.cssText="padding:6px 8px;background:rgba(15,25,35,.84);color:white;border-radius:6px;font-size:12px;white-space:pre-line";
+    document.getElementById("overview").appendChild(gooseStatus);
     K.onFrame((dt, end = performance.now(), wallDt = dt) => {
+      const gs=K.waterbirds?.gooseStatus();
+      gooseStatus.hidden=!gs?.active;
+      if(gs?.active){
+        const label=I18N.L("거위 군단 "+gs.followers+"/5 | 점령 "+gs.captured+"\nF 모집 / E 점령 / G 복귀","Flock "+gs.followers+"/5 | Captured "+gs.captured+"\nF recruit / E capture / G return")+(gs.progress===null?"":"\n"+Math.floor(gs.progress*100)+"%");
+        if(gooseStatus.textContent!==label)gooseStatus.textContent=label;
+      }
       if (checkSpawn) {
         checkSpawn = false;
         if (K.vehicles.occupiedAt(P.pos.x, P.pos.z)) {
