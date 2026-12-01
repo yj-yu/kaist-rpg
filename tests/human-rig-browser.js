@@ -27,7 +27,7 @@ module.exports = async ({ browser, base, out }) => {
       fingers: leftFingers.every(Boolean) && rightFingers.every(Boolean),
       distalJoints: leftFingers.every(x => x.getObjectByName("distal-joint")) && rightFingers.every(x => x.getObjectByName("distal-joint")),
       thumbs: !!leftWrist.getObjectByName("thumb-root") && !!rightWrist.getObjectByName("thumb-root"),
-      wristMotionFinite: u.wrists.every(x => Number.isFinite(x.rotation.x) && Number.isFinite(x.rotation.z)),
+      wristsRemainNeutral: u.wrists.every(x => x.rotation.x === 0 && x.rotation.y === 0 && x.rotation.z === 0),
       playerScale: rig.scale.y,
       handPosition: handPosition.toArray()
     };
@@ -45,7 +45,7 @@ module.exports = async ({ browser, base, out }) => {
   });
   await page.waitForTimeout(500);
   await page.screenshot({ path: out + "/human-rig-hand-closeup.png" });
-  if (!result.leftFistPreserved || !result.rightFistPreserved || !result.wrists || !result.fingers || !result.distalJoints || !result.thumbs || !result.wristMotionFinite) {
+  if (!result.leftFistPreserved || !result.rightFistPreserved || !result.wrists || !result.fingers || !result.distalJoints || !result.thumbs || !result.wristsRemainNeutral) {
     throw new Error("Human rig browser assertion failed: " + JSON.stringify(result));
   }
   if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
