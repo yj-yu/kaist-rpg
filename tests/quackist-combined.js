@@ -7,7 +7,7 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,get rations(){return rations},get siege(){return siege}};
+  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,get rations(){return rations},get siege(){return siege}};
 `);
 const lecture={b:{in:true,d:"E11",k:"lecture"}},food={b:{in:true,d:"W2",k:"food"}},lab={b:{in:true,d:"W10",k:"lab"}};
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
@@ -35,3 +35,32 @@ for(let i=0;i<2;i++)loaded.recruitFollower(bird());
 target=lab;loaded.beginSiege();assert.equal(loaded.siege,null);
 target=food;loaded.beginSiege();assert.equal(loaded.rations,3);assert.equal(xp,165);
 console.log("PASS QUACKIST combined: timetable, rations, lab quiz, late lore and reload");
+
+const e9={b:{in:true,d:"E9",k:"library"}},n10={b:{in:true,d:"N10",k:"library"}},generic={b:{in:true,d:"L-test",k:"library"}};
+const libData=new Map(),libStore={getItem:k=>libData.get(k)??null,setItem:(k,v)=>libData.set(k,v)};
+const libGot={},messages=[];let libXP=0,libReady=false,libTarget=generic;
+const LK={...K,buildings:[e9,n10,generic],buildingsNear:()=>[libTarget],toast:m=>messages.push(m),
+  rpg:{addXP:n=>libXP+=n},lore:{state:{got:libGot},find(id){if(!libReady||libGot[id])return false;libGot[id]=true;libXP+=15;return true;}}};
+const lg=build(LK,libStore);
+for(let i=0;i<2;i++)lg.recruitFollower(bird());
+lg.beginSiege();lg.tickSiege(6);lg.siege.choice=1;lg.beginSiege();
+libReady=true;lg.unlockLibraryLore();assert.equal(libXP,40,"generic library cannot unlock the named campus fact");
+libTarget=e9;lg.beginSiege();lg.tickSiege(6);
+assert.ok(messages.some(m=>m.includes("그룹스터디룸")&&m.includes("[사실]")));
+lg.beginSiege();assert.equal(libXP,40,"incorrect answer does not certify E9");
+assert.ok(messages.some(m=>m.includes("협업 공간")));
+lg.unlockLibraryLore();assert.equal(libXP,40);
+libReady=false;lg.siege.choice=1;lg.beginSiege();assert.equal(libXP,80);
+lg.unlockLibraryLore();assert.equal(libXP,80,"delayed lore does not block capture");
+libReady=true;lg.unlockLibraryLore();lg.unlockLibraryLore();assert.equal(libXP,95);
+assert.deepEqual(Object.keys(libGot),["f_quackist_library_collaboration"]);
+libTarget=n10;lg.beginSiege();lg.tickSiege(6);lg.siege.choice=1;lg.beginSiege();
+lg.unlockLibraryLore();assert.equal(libXP,135,"second real library earns only capture XP");
+const libReload=build(LK,libStore);libReload.unlockLibraryLore();
+assert.equal(libXP,135,"reload cannot farm the library lore");
+assert.equal(libReload.captured.has("E9"),true);assert.equal(libReload.captured.has("N10"),true);
+const lore=JSON.parse(fs.readFileSync(path.join(__dirname,"../content/lore.json"),"utf8")).lore;
+const entry=lore.find(x=>x.id==="f_quackist_library_collaboration");
+assert.equal(entry.cat,"true");assert.ok(entry.src.startsWith("https://library.kaist.ac.kr/"));
+assert.equal(entry.d,undefined,"quest-only lore must not be awarded by ordinary building visit");
+console.log("PASS QUACKIST library: named locations, retry, delayed unlock, one-time XP, reload");

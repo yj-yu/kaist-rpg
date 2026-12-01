@@ -1094,7 +1094,19 @@
         {label:["실제 결과와 실험 조건 기록","Record the actual results and conditions"],correct:true}
       ]
     };
-    const quizFor=B=>B.b.k==="lecture"?otl:B.b.k==="library"?libraryQuiz:B.b.k==="lab"?labQuiz:null;
+    // https://library.kaist.ac.kr/libGuidance/libUse/fcltyGuidance/fcltyGuidanceGroup.do
+    const librarySites=new Set(["E9","N10"]);
+    const collaborationQuiz={
+      fact:["[사실] 학술문화관(E9)과 교양분관(N10)에는 그룹스터디룸이 있습니다.","[Fact] E9 and N10 libraries provide group study rooms."],
+      question:["[창작] 거위 학회: 군단의 발표 연습 장소를 어디로 정할까요?","[Fiction] Goose symposium: where should the flock rehearse its presentation?"],
+      choices:[
+        {label:["조용한 개인 열람석에서 합창","Chant at quiet individual study seats"],correct:false},
+        {label:["그룹스터디룸에서 함께 연습","Rehearse together in a group study room"],correct:true},
+        {label:["출입구를 막고 꽥꽥","Block the entrance and honk"],correct:false}
+      ],
+      retry:["개인 열람과 출입을 방해하지 않는 협업 공간을 골라 보세요. F로 선택을 바꾸세요.","Choose a collaboration space without disrupting quiet study or access. Press F to change your answer."]
+    };
+    const quizFor=B=>B.b.k==="lecture"?otl:B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?labQuiz:null;
     let progressCache=null;
     function researchProgress(){
       if(progressCache)return progressCache;
@@ -1140,6 +1152,12 @@
       const id="f_quackist_otl";
       otlLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
     }
+    let libraryLoreDone=false;
+    function unlockLibraryLore(){
+      if(libraryLoreDone||!K.lore||![...librarySites].some(id=>captured.has(id)))return;
+      const id="f_quackist_library_collaboration";
+      libraryLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
     let siege=null;
     function siegeReady(){
       if(!siege)return false;
@@ -1183,6 +1201,7 @@
       if(siege){
         if(siege.quiz && siegeReady()){
           if(quizFor(siege.B).choices[siege.choice].correct)completeSiege();
+          else if(quizFor(siege.B).retry)K.toast?.(L(...quizFor(siege.B).retry));
           else K.toast?.(siege.B.b.k==="lecture"?L("시간표가 겹쳐요! F로 다른 과목을 골라 보세요.","Schedule conflict! Press F to choose another course."):L("실험 조건과 결과를 다시 생각해 보세요. F로 선택을 바꾸세요.","Think about experimental conditions and results. Press F to change your answer."));
         }
         return true;
@@ -1313,6 +1332,7 @@
       unlockSupplyLore();
       unlockLabLore();
       unlockOtlLore();
+      unlockLibraryLore();
       const camera=K.camera.position,replica=K.net?.online && !K.net.isHost;
       if(!replica)advanceCrossing(dt);
       for(const district of districts) {

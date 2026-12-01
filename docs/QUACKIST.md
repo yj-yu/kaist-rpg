@@ -54,3 +54,9 @@
 - 이전 Actions: #15 Chromium 브라우저 [46702898051](https://github.com/yj-yu/kaist-rpg/actions/runs/46702898051) 성공(빙의·카메라/복귀·강의동 퍼즐·리로드), #30 Node [46702667815](https://github.com/yj-yu/kaist-rpg/actions/runs/46702667815) 성공. 인체 테스트 [46702667668](https://github.com/yj-yu/kaist-rpg/actions/runs/46702667668) 실패는 tests/human-rig-browser.js 누락; 현재 main에도 없음. 인체 코드/테스트는 담당 범위 외이므로 수정하지 않음.
 - 통합 JS 문법 검사 및 기존/연구실/통합 테스트 109 assertions 통과(JS 실행 환경의 Node assert/fs/path 어댑터). 새 GitHub Node와 Chromium 워크플로에는 OTL 도감 보상, 리로드 및 미션 모듈 변경 트리거를 추가했다. 통합 버전의 실제 브라우저/Node CLI 결과는 아직 미확인.
 - main 확인 39c6ee514e4fb74944348f688f30322d05aa93e4: #6은 3커밋 뒤처짐. main의 경관 파일과 index 변경을 이번 콘텐츠 브랜치에서 덮어쓰지 않았다. 다음: #30의 통합 CI 확인, #6의 main 갱신과 검증된 후속 PR 정리, 수영·모바일 추종 검증, 식량/연구실 실제 브라우저 경로 검증. main 병합·배포 금지.
+
+## 2026-12-02: 거위 학회 협업공간 퀴즈
+- 이전 통합 CI [Node 46714088229](https://github.com/yj-yu/kaist-rpg/actions/runs/46714088229) 및 [Chromium 46714088494](https://github.com/yj-yu/kaist-rpg/actions/runs/46714088494) 모두 성공 확인. 최신 main 39c6ee5, 기존 #6 기준 3커밋 뒤처짐(경관 변경); #28 모바일 추종 및 #31 평화 협정 검증과 중복하지 않음.
+- 사실: [KAIST 도서관 소개](https://library.kaist.ac.kr/libGuidance/libInfo/libIntrcn.do), [협업공간 이용안내](https://library.kaist.ac.kr/libGuidance/libUse/fcltyGuidance/fcltyGuidanceGroup.do)에서 E9 학술문화관과 N10 교양분관 그룹스터디룸 확인. campus.json 교내 library 분류와 대조. 가상 거위 학회 발표 연습은 창작, 실제 예약/출입 권한과 무관. 전승 없음.
+- 구현: E9/N10 기존 외곽 트리거에서 협업공간 선택 문제, 오답 재시도 안내, 정답 40 XP 및 첫 인증 후 사실 도감 15 XP 한 번. 일반 도서관 심사 유지. 비동기 도감 로딩과 저장 복원 지원. 기존 위치/에셋 유지.
+- 검증: 실제 미션 테스트 3개를 JS 실행 환경의 Node assert/fs/path 어댑터로 실행(125 assertions 통과), JS/JSON 구문 검사 통과. 신규 Chromium 결과 미확인. 다음: #6 최신 main 동기화, #28 모바일 검증 확인, 직접 수영 및 건물 사이 추종 테스트, 신규 E9/N10 실플레이. main 병합·배포 금지.
