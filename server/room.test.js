@@ -24,6 +24,14 @@ function scene() {
 }
 const frame = () => ({people:[[0,0,0,0,100,0,0,0,0,0,0,0,0,0,0,""]], birds:[], cars:[], pond:[0,"",0,0,0,0]});
 
+test("host snapshots and player poses can cross the old west edge into Gung-dong", () => {
+  const s=scene(), host=s.enter("host"), guest=s.enter("guest");
+  const update=frame();update.people[0][0]=-1730;update.people[0][2]=1090;
+  host.send({t:"world",world:update});
+  assert.equal(s.room.world.people[0][0],-1730);
+  guest.pose(-1730,1090);assert.equal(guest.member.pose.x,-1730);
+});
+
 test("a punch requires a live, nearby defender in front and one swing per impact", () => {
   const s = scene(), a = s.enter("하나"), b = s.enter("둘"), target = b.member.id;
   const swing = () => a.send({t:"swing"}), punch = () => a.send({t:"punch", to:target});

@@ -6,9 +6,13 @@ const types = new Set(["sedan", "compact", "suv", "shuttle", "patrol"]);
 const between = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
 
+// Campus and district extents plus a little clearance at the edge of the playable mesh.
+function onMap(x,z,margin=0) {
+  return between(x,-2035-margin,1000+margin) && between(z,-1240-margin,1270+margin);
+}
+
 function transform(m) {
-  // Campus and district bounds plus a small margin at the map edges. Heights are in local metres.
-  if (!between(m.x, -2035, 1000) || !between(m.z, -1240, 1270) || !between(m.y, -200, 1000)
+  if (!onMap(m.x,m.z) || !between(m.y, -200, 1000)
       || !Number.isFinite(m.yaw) || !between(m.speed ?? 0, -100, 100)) return null;
   return { x: m.x, y: m.y, z: m.z, yaw: Math.atan2(Math.sin(m.yaw), Math.cos(m.yaw)), speed: m.speed ?? 0 };
 }
@@ -24,7 +28,7 @@ const birdModes = new Set(["patrol","chase","rest","return"]);
 const carModes = new Set(["parked","traffic","skidding","rejoining","boarding","player","coasting","wreck","patrol"]);
 const flag = v => v === 0 || v === 1;
 function actorValues(group, r) {
-  if (!between(r[0],-1010,1010) || !between(r[1],-200,1000) || !between(r[2],-910,1020)
+  if (!onMap(r[0],r[2],10) || !between(r[1],-200,1000)
       || !between(r[4],0,group === "cars" ? 600 : 100)) return false;
   switch (group) {
   case "people":
