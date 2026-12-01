@@ -97,8 +97,10 @@
     }
     #include <opaque_fragment>`);
   }
-  function wallMaterial() {
-    const mat = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .86 });
+  function wallMaterial(tier) {
+    const WallMaterial = tier === "high" ? T.MeshStandardMaterial : T.MeshLambertMaterial;
+    const mat = new WallMaterial({ vertexColors: true, side: T.DoubleSide });
+    if (mat.isMeshStandardMaterial) mat.roughness = .86;
     mat.onBeforeCompile = s => {
       s.vertexShader = "attribute float surfaceKind; varying float finish; varying vec2 metres;\n" + s.vertexShader;
       s.vertexShader = s.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\nfinish=surfaceKind; metres=uv;");
@@ -407,7 +409,7 @@
       return ground+height;
     }
     function finish() {
-      const meshes=[], solid=wallMaterial(), sharedWindow=windowGeometry();
+      const meshes=[], solid=wallMaterial(K.tier), sharedWindow=windowGeometry();
       const glassMat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.48,metalness:.1});
       const nightWindow={value:0};
       K.onFrame(()=>{nightWindow.value=K.liveEnvironment?.night?1:0;});

@@ -423,7 +423,9 @@
     const mesh = new T.Mesh(geo, material);
     mesh.receiveShadow = true;
     mesh.name = "ground-parcels";
-    mesh.renderOrder = -1;
+    // Roads and buildings have already written depth. Keep the road on depth ties.
+    material.depthFunc = T.LessDepth;
+    mesh.renderOrder = 1;
     K.scene.add(mesh);
   }
   // 갑천의 자연 초지는 짧게 깎은 캠퍼스 잔디와 달리, 물길 방향으로
@@ -573,21 +575,22 @@
     const lawnMap = fallback([110, 96, 62]),
       soilMap = fallback([161, 128, 87]);
     // 같은 지표의 큰 DEM 삼각형과 더 작은 필지 조각 사이에서 깊이 반올림으로 생기는 깜빡임 방지.
-    const mat = new T.MeshStandardMaterial({
+    // Dry ground is diffuse. Reserve the full specular model for high quality.
+    const GroundMaterial = K.tier === "high" ? T.MeshStandardMaterial : T.MeshLambertMaterial;
+    const mat = new GroundMaterial({
       map,
-      roughness: 0.93,
       polygonOffset: true,
       polygonOffsetFactor: 1,
       polygonOffsetUnits: 4
     });
-    const parcels = new T.MeshStandardMaterial({
+    const parcels = new GroundMaterial({
       vertexColors: true,
-      roughness: 0.93,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -1
     });
     for (const surfaceMaterial of [mat, parcels]) {
+      if (surfaceMaterial.isMeshStandardMaterial) surfaceMaterial.roughness = 0.93;
       const vector = surfaceMaterial === parcels;
       surfaceMaterial.customProgramCacheKey = () => (vector ? "land-parcel" : "land-base");
       surfaceMaterial.onBeforeCompile = (shader) => {
@@ -679,7 +682,9 @@
     const ground = new T.Mesh(geometry, mat);
     ground.name = "ground";
     ground.receiveShadow = true;
-    ground.renderOrder = -2;
+    // Shade the DEM last so parcels, roads and buildings reject covered fragments.
+    mat.depthFunc = T.LessDepth;
+    ground.renderOrder = 2;
     K.scene.add(ground);
     K.ground = ground;
     window.KaistCampusWater.draw(K,waterBodies);

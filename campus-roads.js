@@ -176,7 +176,7 @@
     return runs;
   }
 
-  function pavementMaterial(T, renderer) {
+  function pavementMaterial(T, renderer, tier) {
     // Seamless aggregate, with mipmaps for long, shallow views of the road.
     const size = 256,
       bytes = new Uint8Array(size * size * 4);
@@ -217,14 +217,15 @@
     grain.generateMipmaps = true;
     grain.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     grain.needsUpdate = true;
-    const mat = new T.MeshStandardMaterial({
+    const RoadMaterial = tier === "high" ? T.MeshStandardMaterial : T.MeshLambertMaterial;
+    const mat = new RoadMaterial({
       vertexColors: true,
-      roughness: 0.96,
       side: T.DoubleSide,
       polygonOffset: true,
       polygonOffsetFactor: -1,
       polygonOffsetUnits: -2
     });
+    if (mat.isMeshStandardMaterial) mat.roughness = 0.96;
     // Grayscale aggregate keeps the measured texture while retaining each road's mapped colour.
     const asphalt = { value: grain };
     mat.userData.asphalt = asphalt;
@@ -307,7 +308,7 @@
   window.KaistCampusRoads = function (K, D) {
     const T = K.T,
       map = window.KaistRoadData,
-      material = pavementMaterial(T, K.renderer),
+      material = pavementMaterial(T, K.renderer, K.tier),
       colors = palette.map((c) => new T.Color(c));
     K.ground.userData.asphalt = material.userData.asphalt;
     K.ground.userData.ready = Promise.all([
