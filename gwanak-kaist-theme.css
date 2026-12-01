@@ -1,0 +1,90 @@
+/* KAIST skin for the Gwanak RPG HUD and student-book menu. */
+:root{--ink:#f3ecd9;--muted:#a7b3bd;--line:#3a4b5c;--amber:#f0b33a;--teal:#5ec2b0;--rose:#e9776b;--panel:#1b2733eb;--paper:#1f2c38;--paper2:#243341;--slot:#ffffff0d;--display:"Do Hyeon","IBM Plex Sans KR",system-ui,sans-serif;--body:"IBM Plex Sans KR",system-ui,"Apple SD Gothic Neo",sans-serif;color-scheme:dark}
+.gm-ov[hidden]{display:none!important}
+#hud{color:var(--ink)}
+#hud #overview{pointer-events:auto;max-width:calc(100% - 210px);max-height:48dvh;overflow:auto;touch-action:pan-y}
+#hud #stat,#hud #opponent,#hud #quest,#hud #shuttle-shift{background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink);box-shadow:0 6px 22px #0006}
+#hud #title,#hud #quest span{color:var(--muted)!important}
+#hud #quest b{color:var(--amber)}
+#hud #stat{min-width:205px}
+#hud #mini{position:static!important;display:block!important;width:174px!important;height:174px!important;border:0;border-radius:8px;box-shadow:none;background:#dce7e0;cursor:zoom-in}
+#hud #menu{display:none!important}
+#hud #card{background:#1b2733;color:var(--ink);border:1px solid var(--line);box-shadow:0 16px 46px #0009}
+#hud #card .sub{color:var(--muted)}
+#hud #card .fact{background:#26394b;border-left-color:var(--amber);color:var(--ink)}
+#hud #card button{background:var(--amber);color:#1b2733}
+#hud #card button.ghost{background:#ffffff16;color:var(--ink)}
+#hud #hint{background:#17222cf2;border:1px solid var(--line);box-shadow:0 6px 20px #0008}
+#hud #toasts{top:12px}
+#hud .toast{box-shadow:0 6px 20px #0008}
+#gk-mini-panel{position:fixed;z-index:6;right:max(10px,env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:190px;padding:7px;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:0 8px 24px #0007;color:var(--ink);pointer-events:auto}
+.gk-mini-head{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:1px 2px 6px;font-size:12px}
+.gk-mini-head strong{color:var(--amber);letter-spacing:.05em}
+.gk-mini-head button{font-size:10px;padding:3px 7px}
+.gk-mini-wrap{border-radius:8px;overflow:hidden;background:#dce7e0}
+#gk-time{position:static!important;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:7px 2px 1px;background:none!important;color:var(--ink)!important;border:0!important;font:inherit!important}
+.gk-time-stamp{display:flex;flex-direction:column;gap:1px}
+.gk-date{font-size:10px;color:var(--muted)}
+.gk-clock{font:600 21px/1.1 var(--display);font-variant-numeric:tabular-nums;color:var(--ink)}
+.gk-time-controls{display:flex;gap:3px}
+.gk-time-controls button{min-width:25px;min-height:26px;padding:2px 5px;font-size:11px}
+.gk-time-controls button:nth-child(3){min-width:38px;color:var(--amber);font-weight:700}
+#hx-bar{z-index:9}
+#hx-bar>button{color:var(--ink);font-family:var(--body)}
+#hx-bar>button span:not(.i){font-size:11px}
+#gm-menu .book{background:var(--paper);color:var(--ink)}
+#gm-menu .gm-tabs{background:#141e27}
+#gm-menu .gm-page{background:var(--paper)}
+#gm-menu .gm-head{border-color:var(--line)}
+#gm-menu .gm-body{color:var(--ink);touch-action:pan-y}
+#gm-menu .gm-sec{margin-bottom:12px}
+#gm-menu .gm-sec h3{color:var(--amber)}
+#gm-menu .gm-sec p,#gm-menu .gm-note{color:var(--muted);font-size:12px;line-height:1.5}
+#gm-menu .gm-kv{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:8px 0}
+#gm-menu .gm-kv dt{color:var(--muted)}
+#gm-menu .gm-kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#gm-menu .gm-q{display:flex;flex-direction:column;gap:3px;padding:10px 4px;border-bottom:1px solid #ffffff18}
+#gm-menu .gm-q b{font-weight:650}
+#gm-menu .gm-q small{color:var(--muted)}
+#gm-menu .gm-q .pg{height:5px;border-radius:4px;background:#ffffff16;overflow:hidden}
+#gm-menu .gm-q .pg i{display:block;height:100%;background:var(--amber)}
+#gm-menu .gm-xp{height:8px;border-radius:5px;background:#ffffff16;overflow:hidden;margin:10px 0}
+#gm-menu .gm-xp i{display:block;height:100%;background:var(--amber)}
+#gm-menu .gm-body>button{display:inline-flex;margin:4px 5px 4px 0;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:#ffffff10;color:var(--ink);font:inherit;cursor:pointer}
+#gm-menu .gm-body>button.pri{background:var(--amber);border-color:var(--amber);color:#1b2733;font-weight:700}
+#kaist-map{color:var(--ink);background:var(--paper);border:1px solid var(--line);box-shadow:0 20px 70px #000b}
+#kaist-map::backdrop{background:#0d151dcc}
+#kaist-map .map-head{display:flex;align-items:center;gap:8px;padding-bottom:8px}
+#kaist-map .map-head strong{color:var(--amber);white-space:nowrap}
+#kaist-map .map-head input{min-width:0;padding:7px 9px;border-radius:7px;border:1px solid var(--line);background:#101b24;color:var(--ink)}
+#kaist-map .map-head button,#kaist-map .map-results button{background:#ffffff12;border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:6px 9px}
+#kaist-map .map-results{display:flex;gap:5px;overflow:auto;padding:2px 0 7px}
+#kaist-map canvas{border-radius:8px;touch-action:none}
+#kaist-map .gm-note{font-size:11px;color:var(--muted);margin:5px 2px}
+@media(max-width:760px){
+ #gk-mini-panel{width:124px;padding:4px}
+ #gk-mini-panel #mini{width:112px!important;height:112px!important}
+ .gk-mini-head{font-size:10px;padding-bottom:3px}
+ .gk-mini-head button{font-size:9px;padding:2px 4px}
+ #gk-time{align-items:flex-start;flex-direction:column;padding-top:4px}
+ .gk-clock{font-size:17px}
+ .gk-time-controls{width:100%}
+ .gk-time-controls button{flex:1;min-width:0}
+ #hud #overview{max-width:calc(100% - 140px);max-height:38dvh}
+ #hud #stat{min-width:135px}
+ #hx-bar{max-width:calc(100vw - 10px);gap:1px;padding:3px;overflow-x:auto;touch-action:pan-x}
+ #hx-bar>button{min-width:49px;min-height:46px;padding:2px 4px;font-size:10px}
+ #hx-bar .i{font-size:17px}
+ #hx-bar>button span:not(.i){font-size:9px}
+ #hx-bar kbd{display:none}
+ #hud #stick{bottom:calc(84px + env(safe-area-inset-bottom))}
+ #hud #b-act{bottom:calc(84px + env(safe-area-inset-bottom))}
+ #hud #b-punch{bottom:calc(150px + env(safe-area-inset-bottom))}
+ #hud #fleet-controls{bottom:calc(218px + env(safe-area-inset-bottom))}
+ #hud #card{bottom:calc(220px + env(safe-area-inset-bottom));max-height:calc(100dvh - 235px)}
+ #kaist-map{width:96vw;height:78dvh;padding:9px}
+ #kaist-map .map-head{flex-wrap:wrap}
+ #kaist-map .map-head strong{width:100%}
+ #kaist-map canvas{height:calc(100% - 120px)}
+}
+@media(max-height:560px){#kaist-map{height:90dvh}#hud #card{bottom:80px;max-height:calc(100dvh - 90px)}}
