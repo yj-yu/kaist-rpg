@@ -933,8 +933,14 @@
         oldPosition.copy(bird.position);
         const height=bird.hop+.35*bird.scale-(bird.swimming?bird.waterline:0);
         const priorKick=bird.recoil;
-        if(!replica)advance(bird,dt);
-        if(!replica && dt && (!bird.recoil || bird.recoil===priorKick)) {
+        if(bird===possessed) {
+          const P=K.player;
+          bird.position.copy(P.pos);bird.yaw=P.yaw;
+          const water=K.waterAt(P.pos.x,P.pos.z),road=K.roadAt(P.pos.x,P.pos.z);
+          bird.swimming=water!==null && !(road?.bridge || road?.waterCrossing);
+          bird.hop=0;bird.pitch=0;
+        } else if(!replica)advance(bird,dt);
+        if(bird!==possessed && !replica && dt && (!bird.recoil || bird.recoil===priorKick)) {
           if(!priorKick) {
             bird.velocity.subVectors(bird.position,oldPosition);
             bird.velocity.y+=bird.hop+.35*bird.scale-(bird.swimming?bird.waterline:0)-height;
@@ -991,7 +997,50 @@
     // Actor state exists everywhere. Allocate rendering batches only when a
     // camera first visits, and detach distant rigs so their bones cost no draw or matrix updates.
     for(const bird of flock)patrol(bird,0);
+    // Local-only possession: the original flock rig remains the visible avatar.
+    let possessed=null, human=null;
+    const L=(ko,en)=>I18N.L(ko,en);
+    function releaseGoose() {
+      if(!possessed)return false;
+      const bird=possessed,P=K.player;
+      possessed=null;bird.mode="patrol";bird.trail.length=0;
+      bird.recoil=null;bird.flinch=0;bird.hop=0;bird.pitch=0;
+      patrol(bird,0);
+      P.pos.copy(human.pos);P.yaw=human.yaw;P.cam.dist=human.dist;P.speed=0;
+      P.mesh.visible=true;human=null;
+      K.toast?.(L("인간으로 돌아왔어요.","Returned to human form."));
+      return true;
+    }
+    function toggleGoose() {
+      if(possessed)return releaseGoose();
+      if(K.net?.online || K.vehicles?.active || K.vehicles?.transition ||
+         K.combat.down || K.combat.recovering)return false;
+      const P=K.player;
+      const bird=flock.filter(b=>(b.kind==="goose"||b.kind==="grey") &&
+        b.mode==="patrol" && b.hp>0 && !b.recoil)
+        .sort((a,b)=>a.position.distanceToSquared(P.pos)-b.position.distanceToSquared(P.pos))[0];
+      if(!bird || bird.position.distanceToSquared(P.pos)>144) {
+        K.toast?.(L("거위에게 12m 이내로 다가가세요.","Approach a goose within 12 m."));
+        return false;
+      }
+      human={pos:P.pos.clone(),yaw:P.yaw,dist:P.cam.dist};
+      possessed=bird;bird.mode="possessed";bird.trail.length=0;
+      P.pos.copy(bird.position);P.yaw=bird.yaw;P.cam.dist=6;P.speed=0;
+      P.mesh.visible=false;
+      K.toast?.(L("거위 빙의! G: 복귀, F: 꽥꽥","Goose possessed! G: return, F: honk"));
+      return true;
+    }
+    let honkTime=-10;
+    function honk() {
+      if(!possessed)return false;
+      if(time-honkTime<.8)return true;
+      honkTime=time;
+      K.toast?.(L("꽥! 거위의 연구가 시작됐다.","HONK! Goose research begins."));
+      return true;
+    }
     K.waterbirds={flock,crossing:crossingState,shouldYield,
+      get possessed(){return possessed;},toggleGoose,releaseGoose,honk,
+      humanPosition:()=>human?.pos,
       roomState:()=>[pond.anger,pond.focus,crossingStart,crossed,Number(armed),Number(crossingState.active)],
       applyRoomState(state) {
         [pond.anger,pond.focus,crossingStart,crossed]=state;
@@ -1010,6 +1059,8 @@
     }
     function frame(dt) {
       time+=dt;
+      if(possessed && (K.net?.online || K.combat.down || K.combat.recovering ||
+        !possessed.hp || possessed.recoil || possessed.mode!=="possessed"))releaseGoose();
       const camera=K.camera.position,replica=K.net?.online && !K.net.isHost;
       if(!replica)advanceCrossing(dt);
       for(const district of districts) {
@@ -1021,8 +1072,8 @@
         }
         const radius=district===pond?205:150;
         const distance=Math.hypot(camera.x-district.x,camera.z-district.z);
-        const busy=district.birds.some(b=>b.mode!=="patrol" || b.recoil) || (district===pond && crossingState.active);
-        const near=distance<radius || (busy && district.birds.some(b=>b.position.distanceToSquared(camera)<radius*radius));
+        const busy=possessed?.district===district || district.birds.some(b=>b.mode!=="patrol" || b.recoil) || (district===pond && crossingState.active);
+        const near=possessed?.district===district || distance<radius || (busy && district.birds.some(b=>b.position.distanceToSquared(camera)<radius*radius));
         const remote=K.ambient?.nearPeer(district.x,district.z,radius);
         const justVisible=near && !district.draw?.rig.parent;
         if(near) {
