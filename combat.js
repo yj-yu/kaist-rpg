@@ -304,10 +304,10 @@
     function hitByVehicle(v, fromX, fromZ, signedSpeed = v.speed) {
       const speed = Math.abs(signedSpeed);
       const moveX = v.x - fromX, moveZ = v.z - fromZ, distance = Math.hypot(moveX, moveZ);
-      if (speed < .25 || distance < .0001) return;
+      if (speed < .25 || distance < .0001 || v.alt > 2.4) return;
       const sin = Math.sin(v.yaw), cos = Math.cos(v.yaw);
       const forwardX = moveX / distance, forwardZ = moveZ / distance;
-      const byPlayer = v === K.vehicles.active, kmh = speed * 3.6;
+      const byPlayer = v === K.vehicles.active && v !== K.vehicles.passenger, kmh = speed * 3.6;
       function hit(actor) {
         if (K.ambient?.replica(actor)) return;
         const p = actor.position;
@@ -454,12 +454,12 @@
     function resetPunchPose(mesh) {
       const {figure, torso, armL, armR, elbowL, elbowR, hips, knees} = mesh.userData;
       if (!torso) return;
-      figure.position.z = 0;
-      torso.position.set(0, 0, 0); torso.rotation.x = 0;
-      armL.rotation.y = armR.rotation.y = elbowL.rotation.x = elbowR.rotation.x = 0;
+      figure.position.z = 0; figure.position.y = 0;
+      torso.position.set(0, 0, 0); torso.rotation.set(0,0,0);
+      armL.rotation.y = armR.rotation.y = armL.rotation.z = armR.rotation.z = elbowL.rotation.x = elbowR.rotation.x = 0;
       for (let i = 0; i < hips.length; i++) {
         hips[i].rotation.x = knees[i].rotation.x = hips[i].position.z = 0;
-        hips[i].position.y = .25;
+        hips[i].position.y = mesh.userData.hipRestY ?? .25;
       }
     }
     // Move from the guard to the near side of the target. Solve the two links
@@ -489,7 +489,7 @@
           const shin = (front ? .32 : 1.45) * bend, hip = rig.hips[i];
           hip.rotation.x = thigh;
           rig.knees[i].rotation.x = shin - thigh;
-          hip.position.y = .25 * (Math.cos(thigh) + Math.cos(shin) - 1);
+          hip.position.y = (rig.hipRestY ?? .25) + (rig.legLink ?? .25) * (Math.cos(thigh) + Math.cos(shin) - 2);
           hip.position.z = (front ? .04 : -.24) * bend;
         }
       }
@@ -530,6 +530,7 @@
         stride - jab - sitting - 1.76 * brace - .65 * stagger);
       rig.userData.armL.rotation.z = -.65 * (tumble - brace);
       rig.userData.armR.rotation.z = .85 * (tumble - brace);
+      if (!person.prone && !impact && !sitting && !jab && !person.anger) K.humanGait?.(rig,person.phase,step>.55,false,Math.min(1,step/.44));
       rig.scale.setScalar(baseScale * person.stature);
       rig.userData.bag.scale.setScalar(person.bag ? 1 : 0);
       if (jab > 0) posePunch(rig, false, Math.min(1, jab / 1.65), K.ambient?.followPeer(person.challenger)?.position || P.pos);
@@ -659,8 +660,8 @@
             }
           }
         } else {
-          const stride = mesh.userData.legL?.rotation.x || 0;
-          armPose(mesh, -stride * .65, stride * .65);
+          if (hp > 0 && !K.vehicles?.active && !K.waterbirds?.possessed) K.humanGait?.(mesh,P.gaitPhase || 0,P.run,P.jumping,P.gaitAmount || 0);
+          else { const stride = mesh.userData.legL?.rotation.x || 0; armPose(mesh, -stride * .65, stride * .65); }
         }
         mesh.rotation.z = hp <= 0 ? 1.45 : -.12 * hurtTime / .24;
         if (hp <= 0) mesh.position.y = P.pos.y + .22;

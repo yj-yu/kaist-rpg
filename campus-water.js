@@ -58,14 +58,21 @@
       // extract. Its six islands within this tile are also mapped as grassland.
       const gap = tags.osmRelation === 67488;
       const river = gap || tags.water === "river";
-      const level = river ? 0 : medianTerrain([outer]);
+      const level = river || tags.districtStream ? 0 : medianTerrain([outer]);
+      // Fit a continuous channel slope to the DEM at its upstream and downstream ends.
+      let streamLevel;
+      if(tags.districtStream){
+        const west=outer.reduce((a,b)=>a[0]<b[0]?a:b),east=outer.reduce((a,b)=>a[0]>b[0]?a:b);
+        const start=raw(...west)-.2,drop=raw(...east)-.2-start;
+        streamLevel=x=>start+drop*(x-west[0])/Math.max(1,east[0]-west[0]);
+      }
       const holes = (tags.holes || []).map((r) => clipRing(r, data.bounds)).filter((r) => r.length >= 3);
       lakes.push({
         name: gap ? "갑천" : river ? "유성천" : a.n || "연못",
         outer,
         holes,
         box: bounds(outer),
-        levelAt: gap ? downstream : river ? yuseong : () => level,
+        levelAt: streamLevel || (gap ? downstream : river ? yuseong : () => level),
         depth: river ? 1.35 : 1.05
       });
     }

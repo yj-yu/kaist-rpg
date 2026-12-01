@@ -6,6 +6,8 @@
 
 import json
 import math
+import sys
+import os
 from pathlib import Path
 
 import numpy as np
@@ -20,13 +22,15 @@ TILE = (
     "ESA_WorldCover_10m_2021_v200_N36E126_Map.tif"
 )
 site = json.loads((ROOT / "tools/site.json").read_text())
-x0, z0, x1, z1 = json.loads((ROOT / "campus.json").read_text())["bounds"]
+districts = "--districts" in sys.argv
+x0, z0, x1, z1 = (json.loads((ROOT / "content/districts/map.json").read_text())["grid"]["bounds"]
+                   if districts else json.loads((ROOT / "campus.json").read_text())["bounds"])
 lon, lat = site["origin"]
 mx = 111320 * math.cos(math.radians(lat))
 bbox = (lon + x0 / mx, lat - z1 / 110574, lon + x1 / mx, lat - z0 / 110574)
 # R: 수목 / G: 초지 / B: 시가지. 좁은 길과 수면의 상세 경계는 OSM으로 덮어쓴다.
 with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif"):
-    with rasterio.open(TILE) as src:
+    with rasterio.open(os.environ.get("WORLDCOVER_TIF", TILE)) as src:
         window = from_bounds(*bbox, transform=src.transform)
         cover = src.read(
             1,
@@ -37,4 +41,4 @@ with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWE
 
 channels = np.stack([np.isin(cover, [10, 20]), np.isin(cover, [30, 40, 90, 95, 100]), cover == 50], axis=-1)
 image = Image.fromarray(channels.astype("uint8") * 255).filter(ImageFilter.GaussianBlur(0.85))
-image.quantize(64, dither=Image.Dither.NONE).save(ROOT / "content/ground/cover.png", optimize=True)
+image.quantize(64, dither=Image.Dither.NONE).save(ROOT / ("content/districts/cover.png" if districts else "content/ground/cover.png"), optimize=True)

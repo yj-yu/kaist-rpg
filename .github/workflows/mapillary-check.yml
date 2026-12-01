@@ -1,0 +1,53 @@
+name: Mapillary connection check
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/mapillary-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify token and query campus imagery
+        env:
+          MAPILLARY_ACCESS_TOKEN: ${{ secrets.MAPILLARY_ACCESS_TOKEN }}
+          MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          from pathlib import Path
+          summary = Path(os.environ['GITHUB_STEP_SUMMARY'])
+          def report(message):
+              print(message)
+              with summary.open('a') as f:
+                  f.write(message + '\n')
+          primary = os.environ.get('MAPILLARY_ACCESS_TOKEN', '').strip()
+          fallback = os.environ.get('MAPILLARY_TOKEN', '').strip()
+          token = primary or fallback
+          if not token:
+              report('FAIL: neither MAPILLARY_ACCESS_TOKEN nor MAPILLARY_TOKEN is available.')
+              raise SystemExit(1)
+          report('PASS: secret is present via ' + ('MAPILLARY_ACCESS_TOKEN' if primary else 'MAPILLARY_TOKEN') + ' (value never printed).')
+          bbox = json.loads(Path('tools/site.json').read_text())['bbox']
+          query = urllib.parse.urlencode({'bbox': ','.join(map(str,bbox)), 'fields':'id', 'limit':100})
+          req = urllib.request.Request('https://graph.mapillary.com/images?' + query, headers={'Authorization':'OAuth '+token})
+          try:
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  data = json.load(r)
+          except urllib.error.HTTPError as e:
+              report('FAIL: Mapillary HTTP status ' + str(e.code))
+              raise SystemExit(1)
+          except Exception:
+              report('FAIL: Mapillary request or response parsing failed.')
+              raise SystemExit(1)
+          if not isinstance(data, dict) or not isinstance(data.get('data'), list):
+              report('FAIL: unexpected Mapillary response.')
+              raise SystemExit(1)
+          report('PASS: Mapillary API accepted the request.')
+          report('Campus bbox image records in first page: ' + str(len(data['data'])))
+          report('Additional pages available: ' + str(bool(data.get('paging', {}).get('next'))))
+          PY

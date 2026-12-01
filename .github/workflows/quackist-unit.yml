@@ -1,0 +1,28 @@
+name: QUACKIST mission unit tests
+on:
+  pull_request:
+    paths:
+      - 'campus-waterbirds.js'
+      - 'player.js'
+      - 'content/lore.json'
+      - 'tests/quackist-unit.js'
+      - '.github/workflows/quackist-unit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check syntax and mission rules
+        run: |
+          node --check campus-waterbirds.js
+          node --check player.js
+          node --check tests/quackist-unit.js
+          node tests/quackist-unit.js
+          node -e 'JSON.parse(require("node:fs").readFileSync("content/lore.json","utf8"))'

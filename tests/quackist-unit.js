@@ -8,7 +8,7 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,researchProgress,peaceComplete,recruitFollower,refillRations,get rations(){return rations;},get siege(){return siege;}};
+  return {followers,captured,beginSiege,tickSiege,researchProgress,peaceComplete,unlockPeaceLore,recruitFollower,refillRations,unlockSupplyLore,get rations(){return rations;},get siege(){return siege;}};
 `);
 const B={b:{in:true,d:"E-test",k:"lecture"}},other={b:{in:true,d:"W-test",k:"food"}};
 const library={b:{in:true,d:"E-library",k:"library"}};
@@ -19,6 +19,8 @@ const store={v:null,peace:null,getItem(k){return k==="kaist.quackist.peace.v1"?t
 function addFollowers(game){
   for(let i=0;i<2;i++)game.followers.add({mode:"escort",hp:84,position:{distanceToSquared:()=>0}});
 }
+let loreAwards=0,loreReady=false;
+K.lore={state:{got:{}},find(id){if(!loreReady||this.state.got[id])return false;this.state.got[id]=1;loreAwards++;return true;}};
 const g=build(K,store);
 g.beginSiege();assert.equal(g.siege,null,"requires two escorts");
 addFollowers(g);
@@ -45,8 +47,9 @@ target=admin;loaded.beginSiege();loaded.tickSiege(6);assert.equal(xp,160);
 distance=9;loaded.beginSiege();assert.equal(xp,160,"peace requires close approach");
 distance=0;loaded.followers.clear();loaded.beginSiege();assert.equal(xp,160,"peace requires flock");
 addFollowers(loaded);loaded.beginSiege();assert.equal(xp,240);assert.equal(loaded.peaceComplete(),true);
+assert.equal(loreAwards,0,"late lore load does not block ending");loreReady=true;loaded.unlockPeaceLore();loaded.unlockPeaceLore();assert.equal(loreAwards,1,"peace lore awarded once");
 loaded.beginSiege();assert.equal(xp,240,"peace reward once");
-const endingReload=build(K,store);assert.equal(endingReload.peaceComplete(),true);
+const endingReload=build(K,store);assert.equal(endingReload.peaceComplete(),true);endingReload.unlockPeaceLore();assert.equal(loreAwards,1,"peace lore cannot repeat after reload");
 addFollowers(endingReload);endingReload.beginSiege();assert.equal(xp,240);
 store.v='["bogus","E-test",3]';assert.equal(build(K,store).peaceComplete(),false);assert.deepEqual([...build(K,store).captured],["E-test"]);
 console.log("PASS QUACKIST: prerequisites, timing, wrong/correct answer, range, duplicate prevention, reload, regular mission, invalid save");
@@ -57,7 +60,9 @@ const messages=[];
 const memory=new Map();
 const rationStore={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v)};
 let rationXP=0,rationTarget=cafeteria,rationDistance=0;
-const RK={...K,buildings:[cafeteria,B],buildingsNear:()=>[rationTarget],distToBuilding:()=>rationDistance,
+let supplyLoreAwards=0,supplyLoreReady=false;
+const supplyLore={state:{got:{}},find(id){if(!supplyLoreReady||this.state.got[id])return false;this.state.got[id]=1;supplyLoreAwards++;return true;}};
+const RK={...K,lore:supplyLore,buildings:[cafeteria,B],buildingsNear:()=>[rationTarget],distToBuilding:()=>rationDistance,
   rpg:{addXP(n){rationXP+=n;}},toast(s){messages.push(s);}};
 const supplyGame=build(RK,rationStore);
 const bird=()=>({mode:"patrol",hp:84,trail:[],position:{distanceToSquared:()=>0}});
@@ -70,6 +75,9 @@ assert.equal(supplyGame.recruitFollower(squad[3]),false,"fourth requires ration"
 supplyGame.beginSiege();supplyGame.tickSiege(6);
 assert.equal(rationXP,40);
 assert.equal(supplyGame.rations,3);
+assert.equal(supplyLoreAwards,0,"capture succeeds while lore loads");
+supplyLoreReady=true;supplyGame.unlockSupplyLore();supplyGame.unlockSupplyLore();
+assert.equal(supplyLoreAwards,1,"first documented station unlocks factual lore once");
 assert.ok(messages.some(m=>m.includes("W2")&&m.includes("[사실]")),"documented cafeteria fact");
 assert.equal(supplyGame.recruitFollower(squad[3]),true);
 assert.equal(supplyGame.rations,2);
@@ -84,6 +92,7 @@ assert.equal(rationXP,40,"refill gives no additional XP");
 const supplyReload=build(RK,rationStore);
 assert.equal(supplyReload.rations,0,"rations are session-only");
 assert.equal(supplyReload.researchProgress().supplies,1,"station persists");
+supplyReload.unlockSupplyLore();assert.equal(supplyLoreAwards,1,"lore cannot repeat after reload");
 supplyReload.beginSiege();
 assert.equal(supplyReload.rations,3,"refill on later visit");
 assert.equal(rationXP,40);
