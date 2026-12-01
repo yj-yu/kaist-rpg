@@ -1182,6 +1182,7 @@
       honkTime=time;
       if(siege?.quiz){siege.choice=(siege.choice+1)%quizFor(siege.B).choices.length;return true;}
       const p=K.player.pos;
+      const before=followers.size;
       const candidates=flock.filter(b=>b!==possessed && (b.kind==="goose"||b.kind==="grey") &&
         b.mode==="patrol" && b.hp>0 && !b.recoil && b.position.distanceToSquared(p)<=144)
         .sort((a,b)=>a.position.distanceToSquared(p)-b.position.distanceToSquared(p));
@@ -1190,6 +1191,7 @@
         followers.add(b);b.mode="escort";b.trail.length=0;
       }
       K.toast?.(L("꽥! 거위 군단 ","HONK! Flock ")+followers.size+"/"+MAX_FOLLOWERS);
+      if(before<2 && followers.size>=2)K.emit("gooseLegion");
       return true;
     }
     K.waterbirds={flock,crossing:crossingState,shouldYield,
