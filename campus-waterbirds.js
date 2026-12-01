@@ -1055,7 +1055,8 @@
       library:["조용한 꽥꽥 학회","Silent honk symposium"],
       lab:["거위 군집 알고리즘","Goose swarm algorithm"],
       lecture:["꽥꽥 공개 강의","Public honk lecture"],
-      admin:["거위 학생회","Goose student council"]
+      admin:["거위 학생회","Goose student council"],
+      club:["꽥꽥 동아리 합주 심사","Honk club rehearsal review"]
     };
     // Fact: OTL is a course dictionary and mock timetable service maintained by SPARCS.
     // https://otl.kaist.ac.kr/license
@@ -1105,7 +1106,19 @@
       ],
       retry:["개인 열람과 출입을 방해하지 않는 협업 공간을 골라 보세요. F로 선택을 바꾸세요.","Choose a collaboration space without disrupting quiet study or access. Press F to change your answer."]
     };
-    const quizFor=B=>B.b.k==="lecture"?otl:B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?labQuiz:null;
+    // Only the documented student activity center has this optional certification.
+    const studentCenter="N13-1";
+    const clubQuiz={
+      fact:["[사실] 장영신 학생회관에는 합주실과 세미나실 등 학생 공용공간이 있습니다.","[Fact] Chang Young Shin Student Activity Center has shared rehearsal and seminar rooms."],
+      question:["[창작] 거위 밴드의 첫 공연! 어디에서 꽥꽥 합주를 연습할까요?","[Fiction] The goose band is preparing its debut. Where should it rehearse?"],
+      choices:[
+        {label:["세미나실 발표 중에 난입","Interrupt a seminar"],correct:false},
+        {label:["횡단보도에서 합주","Rehearse on the crossing"],correct:false},
+        {label:["합주실을 다른 이용자와 조율","Coordinate use of the rehearsal room"],correct:true}
+      ],
+      retry:["다른 이용자의 활동을 존중하며 합주할 공간을 골라 보세요.","Choose a rehearsal space while respecting other users."]
+    };
+    const quizFor=B=>B.b.d===studentCenter&&B.b.k==="club"?clubQuiz:B.b.k==="lecture"?otl:B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?labQuiz:null;
     let progressCache=null;
     function researchProgress(){
       if(progressCache)return progressCache;
@@ -1157,6 +1170,12 @@
       const id="f_quackist_library_collaboration";
       libraryLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
     }
+    let clubLoreDone=false;
+    function unlockClubLore(){
+      if(clubLoreDone||!K.lore||!captured.has(studentCenter))return;
+      const id="f_quackist_student_center";
+      clubLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
     let siege=null;
     function siegeReady(){
       if(!siege)return false;
@@ -1189,7 +1208,7 @@
     function targetBuilding(){
       const p=K.player.pos;
       return K.buildingsNear(p.x,p.z,12)
-        .filter(B=>B.b.in && missions[B.b.k] && (B.b.d || B.b.osm))
+        .filter(B=>B.b.in && missions[B.b.k] && (B.b.k!=="club"||B.b.d===studentCenter) && (B.b.d || B.b.osm))
         .map(B=>({B,d:K.distToBuilding(B,p.x,p.z)}))
         .filter(x=>x.d<=8)
         .sort((a,b)=>a.d-b.d)[0]?.B || null;
@@ -1206,7 +1225,7 @@
         return true;
       }
       const B=targetBuilding();
-      if(!B){K.toast?.(L("연구동, 강의동, 식당, 도서관 또는 본관 가까이 가세요.","Approach a lab, lecture hall, cafeteria, library or administration building."));return true;}
+      if(!B){K.toast?.(L("연구동, 강의동, 식당, 도서관, 신학관 또는 본관 가까이 가세요.","Approach a lab, lecture hall, cafeteria, library, student activity center or administration building."));return true;}
       if(captured.has(targetKey(B))){
         if(refillRations(B))return true;
         if(B.b.d==="E14"&&researchProgress().degree&&!peaceComplete()){
@@ -1332,6 +1351,7 @@
       unlockLabLore();
       unlockOtlLore();
       unlockLibraryLore();
+      unlockClubLore();
       const camera=K.camera.position,replica=K.net?.online && !K.net.isHost;
       if(!replica)advanceCrossing(dt);
       for(const district of districts) {

@@ -7,7 +7,7 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,get rations(){return rations},get siege(){return siege}};
+  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,get rations(){return rations},get siege(){return siege}};
 `);
 const lecture={b:{in:true,d:"E11",k:"lecture"}},food={b:{in:true,d:"W2",k:"food"}},lab={b:{in:true,d:"W10",k:"lab"}};
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
@@ -81,3 +81,29 @@ assert.equal(waterRule(0,0,0),0,"ordinary road does not override water");
 surface=null;assert.equal(waterRule(0,0,0),null,"dry ground");
 assert.match(src,/bird\.swimming=P\.gooseWaterAt/,"animation uses the same surface rule");
 console.log("PASS QUACKIST swimming: open water, bridge clearance, low crossings and dry land");
+
+const center={b:{in:true,d:"N13-1",k:"club"}},theater={b:{in:true,d:"W9",k:"club"}};
+let clubTarget=theater,clubDistance=0,clubXP=0,clubReady=false;
+const clubData=new Map(),clubGot={},clubMessages=[];
+const clubStore={getItem:k=>clubData.get(k)??null,setItem:(k,v)=>clubData.set(k,v)};
+const CK={...K,buildings:[center,theater],buildingsNear:()=>[clubTarget],distToBuilding:()=>clubDistance,toast:m=>clubMessages.push(m),
+  rpg:{addXP:n=>clubXP+=n},lore:{state:{got:clubGot},find(id){if(!clubReady||clubGot[id])return false;clubGot[id]=true;clubXP+=15;return true;}}};
+const cg=build(CK,clubStore);
+for(let i=0;i<2;i++)cg.recruitFollower(bird());
+cg.beginSiege();assert.equal(cg.siege,null,"unrelated club venue not added");
+clubTarget=center;clubDistance=9;cg.beginSiege();assert.equal(cg.siege,null);
+clubDistance=0;cg.beginSiege();cg.tickSiege(6);
+assert.ok(cg.siege.quiz);assert.ok(clubMessages.some(m=>m.includes("[사실]")&&m.includes("합주실")));
+cg.beginSiege();assert.equal(clubXP,0);assert.equal(cg.captured.size,0);
+cg.siege.choice=1;cg.beginSiege();assert.equal(clubXP,0);
+cg.siege.choice=2;clubDistance=11;cg.beginSiege();assert.equal(clubXP,0);
+cg.tickSiege(.1);assert.equal(cg.siege,null);
+clubDistance=0;cg.beginSiege();cg.tickSiege(6);cg.siege.choice=2;cg.beginSiege();
+assert.equal(clubXP,40);assert.ok(cg.captured.has("N13-1"));
+cg.unlockClubLore();assert.equal(clubXP,40);
+clubReady=true;cg.unlockClubLore();cg.unlockClubLore();assert.equal(clubXP,55);
+cg.beginSiege();assert.equal(clubXP,55);
+const clubReload=build(CK,clubStore);clubReload.unlockClubLore();assert.equal(clubXP,55);assert.ok(clubReload.captured.has("N13-1"));
+const clubEntry=lore.find(x=>x.id==="f_quackist_student_center");assert.equal(clubEntry.cat,"true");assert.equal(clubEntry.d,undefined);
+assert.ok(clubEntry.src.startsWith("https://www.kaist.ac.kr/"));
+console.log("PASS QUACKIST student center: exact site, range, wrong answers, late lore, reload");
