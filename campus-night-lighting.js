@@ -65,7 +65,8 @@ K.onBuilt(()=>{
    new T.Vector3(0,6.00,0),new T.Vector3(.38,6.04,0),
    new T.Vector3(.78,6.28,0),new T.Vector3(1.20,6.30,0)
  ]);
- const armGeo=new T.TubeGeometry(armCurve,10,.043,7,false);
+ const low=K.tier==="low";
+ const armGeo=new T.TubeGeometry(armCurve,low?5:10,.043,low?4:7,false);
  instances(armGeo,poleMat,0,true);
  const lampHeadGeo=new T.BoxGeometry(.64,.13,.34);
  const lampHeadMat=new T.MeshStandardMaterial({color:0x4d5962,roughness:.62,metalness:.35});
@@ -85,7 +86,8 @@ K.onBuilt(()=>{
  // Permanent night-time ground light pools for every lamp. One batched mesh,
  // draped over the existing road/terrain surface; never culled by player distance.
  const gp=[],gu=[],gi=[];
- const radius=9, rings=8, segments=24;
+ // The radial texture supplies the soft edge. Low quality needs fewer samples to follow the road.
+ const radius=9, rings=low?4:8, segments=low?12:24;
  for(const p of sites){
    const base=gp.length/3;
    for(let j=0;j<=rings;j++){

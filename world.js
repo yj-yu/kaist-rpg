@@ -29,7 +29,8 @@
     const scene = new T.Scene();
     const SKY = new T.Color("#bcd7ee");
     scene.background = SKY; scene.fog = new T.Fog(SKY, 250, MOBILE ? 900 : 1500);
-    const camera = new T.PerspectiveCamera(55, innerWidth / innerHeight, 0.5, 4000);
+    // The low-tier far plane still contains the 1,800 m star sphere and the entire visible fog range.
+    const camera = new T.PerspectiveCamera(55, innerWidth / innerHeight, 0.5, TIER === "low" ? 1900 : 4000);
     K.renderer = renderer; K.scene = scene; K.camera = camera;
     addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
