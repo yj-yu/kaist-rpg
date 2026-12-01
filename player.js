@@ -9,11 +9,11 @@
 
     /* 캐릭터: 과잠(파란 점퍼) 입은 학생. 단순 도형이라 그리기 호출이 적다 */
     const shapes = {
-      body: new T.CapsuleGeometry(.32, .7, 4, 8), head: new T.SphereGeometry(.24, 12, 10),
-      hair: new T.SphereGeometry(.255, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2),
-      legSegment: new T.CapsuleGeometry(.11, .25, 3, 6), bag: new T.BoxGeometry(.42, .5, .2),
-      sleeve: new T.CapsuleGeometry(.11, .22, 3, 7), cuff: new T.CapsuleGeometry(.088, .20, 3, 7),
-      hand: new T.SphereGeometry(.115, 8, 6)
+      body: new T.CapsuleGeometry(.235, .53, 4, 12), head: new T.SphereGeometry(.145, 16, 12),
+      hair: new T.SphereGeometry(.151, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+      legSegment: new T.CapsuleGeometry(.09, .31, 4, 8), bag: new T.BoxGeometry(.36, .45, .17),
+      sleeve: new T.CapsuleGeometry(.085, .22, 4, 8), cuff: new T.CapsuleGeometry(.065, .20, 4, 8),
+      shoe: new T.BoxGeometry(.17,.105,.29), hand: new T.SphereGeometry(.075, 10, 8)
     };
     const fabrics = new Map();
     function fabric(color) {
@@ -25,18 +25,20 @@
     }
     function makeStudent(jacket = "#1a5fb4") {
       const g = new T.Group();
-      const body = part("body", jacket); body.position.y = 1.0;
-      const head = part("head", "#f1c9a5"); head.position.y = 1.72;
-      const hair = part("hair", "#1d1d22"); hair.position.y = 1.76;
-      const legL = new T.Group(); legL.position.set(-.14, .36, 0);
-      const hip = new T.Group(); hip.name = "hip"; hip.position.y = .25;
-      const thigh = part("legSegment", "#2b3240"); thigh.position.y = -.125;
-      const knee = new T.Group(); knee.name = "knee"; knee.position.y = -.25;
-      knee.add(thigh.clone()); hip.add(thigh, knee); legL.add(hip);
-      const legR = legL.clone(); legR.position.x = .14;
-      const bag = part("bag", "#e8e3d5"); bag.position.set(0, 1.1, -.32);
+      const body = part("body", jacket); body.position.y = 1.0; body.scale.set(1.10, 1, .68);
+      const head = part("head", "#f1c9a5"); head.position.y = 1.65; head.scale.set(.86,1.18,.92);
+      const hair = part("hair", "#1d1d22"); hair.position.y = 1.69; hair.scale.set(.88,1.05,.95);
+      const legL = new T.Group(); legL.position.set(-.115, .36, 0);
+      const hip = new T.Group(); hip.name = "hip"; hip.position.y = .39;
+      const thigh = part("legSegment", "#2b3240"); thigh.position.y = -.175;
+      const knee = new T.Group(); knee.name = "knee"; knee.position.y = -.35;
+      const shin=thigh.clone(); shin.scale.set(.86,1,.86); knee.add(shin);
+      const shoe=part("shoe","#26292e");shoe.position.set(0,-.35,.065);knee.add(shoe);
+      hip.add(thigh, knee); legL.add(hip);
+      const legR = legL.clone(); legR.position.x = .115;
+      const bag = part("bag", "#e8e3d5"); bag.position.set(0, 1.08, -.23);
       const armL = new T.Group();
-      armL.position.set(-.30, 1.44, 0); armL.rotation.order = "YXZ";
+      armL.position.set(-.245, 1.39, 0); armL.rotation.order = "YXZ";
       const sleeve = part("sleeve", jacket); sleeve.position.y = -.19;
       const elbow = new T.Group(); elbow.name = "elbow"; elbow.position.y = -.38;
       const cuff = part("cuff", jacket); cuff.position.y = -.14;
@@ -44,16 +46,33 @@
       elbow.add(cuff, hand); armL.add(sleeve, elbow);
       const armR = armL.clone(); armR.position.x = -armL.position.x;
       // 미터 단위 지도에서 발바닥이 y=0이고 머리카락 끝까지 1.75m인 기본 학생.
-      g.scale.setScalar(1.75 / (hair.position.y + hair.geometry.parameters.radius));
-      const torso = new T.Group(); torso.add(body, head, hair, bag, armL, armR);
+      g.scale.setScalar(1.75 / (hair.position.y + hair.geometry.parameters.radius * hair.scale.y));
+      const torso = new T.Group();
+      const neck = new T.Mesh(new T.CylinderGeometry(.065,.075,.16,8),fabric("#f1c9a5")); neck.position.y=1.50;
+      torso.add(body, neck, head, hair, bag, armL, armR);
       const figure = new T.Group(); figure.add(torso, legL, legR); g.add(figure);
       g.userData = { legL, legR, body, bag, armL, armR, torso, figure,
-        hips: [hip, legR.getObjectByName("hip")], knees: [knee, legR.getObjectByName("knee")],
+        hips: [hip, legR.getObjectByName("hip")], knees: [knee, legR.getObjectByName("knee")], hipRestY:.39, legLink:.35,
         elbowL: elbow, elbowR: armR.getObjectByName("elbow") };
       g.traverse(o => { if (o.isMesh) o.castShadow = true; });
       return g;
     }
     K.makeStudent = makeStudent;
+    // Visual animation only; preserve collision root and vehicle choreography.
+    K.humanGait = (mesh, phase, run, air, amount) => {
+      const r=mesh.userData;if(!r?.hips||!r?.knees)return;
+      const m=Math.max(0,Math.min(1,amount)),s=Math.sin(phase),c=Math.cos(phase);
+      const a=(run?.78:.48)*m;
+      r.legL.rotation.x=-s*a;r.legR.rotation.x=s*a;
+      for(let i=0;i<2;i++){const wave=i?s:-s;r.knees[i].rotation.x=(.10+Math.max(0,wave)*(.62+(run?.35:0)))*m;}
+      r.torso.rotation.x=(run?.19:.045)*m;
+      r.torso.rotation.y=.075*s*m;
+      r.torso.position.y=(.012+.020*Math.abs(c))*m + (1-m)*.006*Math.sin(performance.now()*.0025);
+      r.armL.rotation.x=s*a*.85;r.armR.rotation.x=-s*a*.85;
+      r.elbowL.rotation.x=-(run?.95:.25)*m;r.elbowR.rotation.x=-(run?.95:.25)*m;
+      r.armL.rotation.z=.055;r.armR.rotation.z=-.055;
+      if(air){r.legL.rotation.x=-.55;r.legR.rotation.x=-.28;r.knees[0].rotation.x=.85;r.knees[1].rotation.x=.55;r.torso.rotation.x=.13;r.torso.rotation.y=0;r.torso.position.y=0;r.armL.rotation.x=-.42;r.armR.rotation.x=-.30;r.elbowL.rotation.x=-.65;r.elbowR.rotation.x=-.65;}
+    };
     K.setStudentJacket = (mesh, color) => {
       const previous = mesh.userData.body?.material;
       if (!previous) return null;
@@ -209,7 +228,7 @@
     document.addEventListener("visibilitychange", () => { if (document.hidden) clearInput(); });
 
     /* 이동 + 충돌(건물 바닥 다각형 안으로 못 들어감, 축별로 미끄러지기) */
-    let walkT = 0, saveT = 0, doorView = 0, doorDistance = 5;
+    let walkT = 0, gaitAmount = 0, saveT = 0, doorView = 0, doorDistance = 5;
     const footBlocked = (x, z) => blocked(x, z) || K.vehicles.occupiedAt(x, z);
     function walk(input, seconds) {
       const length = Math.hypot(input.x, input.z);
@@ -273,7 +292,7 @@
       } else {
         P.speed = 0;
         if (!K.combat.down && !K.combat.recovering) walkFrame(dt, end, wallDt);
-        if (!P.speed) walkT *= .9;
+        gaitAmount += ((P.speed>.1?1:0)-gaitAmount)*(1-Math.exp(-dt*12));
       }
       if (!entry) {
         if (!driving) {
@@ -286,7 +305,7 @@
         }
         const m = P.mesh;
         m.visible = !K.vehicles.active; m.position.copy(P.pos); m.rotation.y = P.yaw;
-        if (m.userData.legL) { const a = P.jumping ? .32 : Math.sin(walkT) * (P.speed ? .6 : 0); m.userData.legL.rotation.x = a; m.userData.legR.rotation.x = -a; m.userData.body.position.y = 1.0 + Math.abs(Math.sin(walkT)) * (P.speed ? .05 : 0); }
+        P.gaitPhase=walkT;P.gaitAmount=gaitAmount;
       }
       // Frame the open doorway and both characters, then ease back to the chase camera.
       const cp = P.cam, subject = entry?.vehicle || vehicle;
