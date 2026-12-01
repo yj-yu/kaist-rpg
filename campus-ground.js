@@ -169,16 +169,24 @@
           stroke(x + r * Math.cos(t), z + r * Math.sin(t), x + r * Math.cos(q), z + r * Math.sin(q));
         }
       };
-      rect(-w, -l, w, l);
       if (info.sport === "tennis") {
-        const singles = w * 0.75,
-          service = (l * 6.4) / 11.885;
+        // OSM sport=tennis footprint (ODbL, https://www.openstreetmap.org/copyright).
+        // ITF 2026 Rule 1 dimensions, facts only; no source diagram/image copied:
+        // https://www.itftennis.com/media/7221/2026-rules-of-tennis-english.pdf
+        // Regulation layout fitted to the mapped footprint, not surveyed paint positions.
+        const singles = w * (8.23 / 10.97),
+          service = l * (6.4 / 11.885);
+        const paint = (x, z, u, v, width = 0.05) => line(f.point(x, z), f.point(u, v), width);
         for (const side of [-1, 1]) {
-          stroke(side * singles, -l, side * singles, l);
-          stroke(-singles, side * service, singles, side * service);
+          paint(side * w, -l, side * w, l);
+          paint(-w, side * l, w, side * l, 0.095);
+          paint(side * singles, -l, side * singles, l);
+          paint(-singles, side * service, singles, side * service);
+          paint(0, side * (l - 0.10), 0, side * l);
         }
-        stroke(0, -service, 0, service);
+        paint(0, -service, 0, service);
       } else {
+        rect(-w, -l, w, l);
         stroke(-w, 0, w, 0);
         if (info.sport === "soccer") {
           const radius = Math.min(9.15, w * 0.29);
