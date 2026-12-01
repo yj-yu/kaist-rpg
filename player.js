@@ -139,7 +139,8 @@
         hips: [hip, legR.getObjectByName("hip")], knees: [knee, legR.getObjectByName("knee")], hipRestY:.39, legLink:.35,
         elbowL: elbow, elbowR: armR.getObjectByName("elbow"),
         wrists: [wrist, armR.getObjectByName("wrist")],
-        fingerRoots: [fingers, ...fingers.map((_,i)=>armR.getObjectByName("finger-"+(i+1)))],
+        fingerRoots: fingers,
+        fingerRootsRight: fingers.map((_,i)=>armR.getObjectByName("finger-"+(i+1))),
         thumbs: [thumb, armR.getObjectByName("thumb-root")] };
       g.traverse(o => { if (o.isMesh) o.castShadow = true; });
       return g;
