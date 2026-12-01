@@ -157,7 +157,7 @@
       if (e.code === "Space" && card.hidden && K.vehicles.active) e.preventDefault();
       else if (e.code === "Space" && card.hidden && !document.querySelector("dialog[open]")) {
         e.preventDefault();
-        if (!e.repeat && !P.jumping && !K.vehicles.transition && !K.combat.down && !K.combat.recovering && !K.waterbirds?.possessed) jumpVelocity = 3.8;
+        if (!e.repeat && !P.jumping && !K.vehicles.transition && !K.combat.down && !K.combat.recovering && !K.waterbirds?.possessed) jumpVelocity = 5.2;
         return;
       }
       else if ((e.code === "Enter" || e.code === "Space") && e.target.closest?.("button, a")) return;
@@ -237,7 +237,7 @@
       const dx = (input.x * c + input.z * s) / Math.max(1, length);
       const dz = (-input.x * s + input.z * c) / Math.max(1, length);
       // Walking stays just below a charging duck (7.6 m/s).
-      const speed = (input.run ? 14 : 3.0) * (K.speedMul || 1) * (P.jumping ? .55 : 1);
+      const speed = (input.run ? 14 : 7.5) * (K.speedMul || 1);
       const oldX = P.pos.x, oldZ = P.pos.z;
       const nx = oldX + dx * speed * seconds, nz = oldZ + dz * speed * seconds;
       if (!footBlocked(nx, nz)) { P.pos.x = nx; P.pos.z = nz; }
@@ -297,8 +297,8 @@
       if (!entry) {
         if (!driving) {
           if (P.jumping) {
-            jumpHeight += jumpVelocity * dt - 0.5 * 16 * dt * dt;
-            jumpVelocity -= 16 * dt;
+            jumpHeight += jumpVelocity * dt - 0.5 * 12.5 * dt * dt;
+            jumpVelocity -= 12.5 * dt;
             if (jumpHeight <= 0 && jumpVelocity <= 0) resetJump();
           }
           P.pos.y = hAt(P.pos.x, P.pos.z) + jumpHeight;
