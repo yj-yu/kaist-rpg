@@ -1,5 +1,40 @@
 # KAIST RPG
 
+> **게임을 플레이하는 모든 사람이, 그 세계를 만드는 사람이 된다.**  
+> *Everyone who plays can help build the world.*
+
+## 우리가 함께 만드는 세계
+
+누구에게나 자신만의 캠퍼스가 있습니다. 좋아하는 벤치, 밤늦게까지 불이 켜져 있던 연구실, 친구와 걷던 길, 그리고 현실에서는 이루지 못했던 작은 상상들.
+
+KAIST RPG는 그 기억과 상상을 모아 살아 있는 온라인 세계로 만드는 공개 개발 프로젝트입니다. 완성된 게임을 일방적으로 제공하는 대신, 플레이어 모두에게 세계를 함께 만들어 갈 기회를 열어 두고자 합니다.
+
+코드를 몰라도 괜찮습니다. **프롬프트 한 줄, 좋아하는 장소의 사진 한 장, 이런 일이 일어났으면 좋겠다는 작은 소망도 개발의 출발점**이 될 수 있습니다. 오리연못의 거위가 왕이 되었으면 좋겠다는 상상도, 추억이 담긴 공간을 다시 만나고 싶다는 바람도 환영합니다.
+
+AI는 이 세계의 공동 개발자이자 관리자가 됩니다. 제안을 읽고 서로 어울리는 아이디어를 연결하며, 구현할 기능과 Pull Request의 우선순위를 검토하고, 기존 세계와 조화를 이루도록 코드를 만들고 테스트합니다. 변경 이유와 결과는 공개하고, 사람들의 피드백과 관리자의 검토를 통해 세계를 계속 가꾸어 나갑니다.
+
+모든 소망이 그대로 실현되는 것은 아닙니다. 다른 플레이어의 자유, 안전과 개인정보, 저작권, 게임의 균형과 성능을 존중하면서 가능한 형태를 찾아갑니다. 중요한 것은 누가 코드를 쓸 줄 아느냐가 아니라, 누가 이 세계에 어떤 이야기를 더하고 싶어 하느냐입니다.
+
+### 당신의 첫 번째 기여
+
+- [건의함에 소망 남기기](https://github.com/yj-yu/kaist-rpg/issues/new): 장소, 원하는 변화, 관련 사진이나 프롬프트를 자유롭게 남겨 주세요. 현재 게임 속 건의함은 공개 GitHub Issues로 연결됩니다. 사진은 직접 촬영했거나 공유 권한이 있는 것만 사용하고, 얼굴과 개인정보는 가려 주세요.
+- [다른 사람들의 상상 읽기](https://github.com/yj-yu/kaist-rpg/issues): 공감하는 아이디어에 의견을 남기고 함께 발전시켜 주세요.
+- [코드로 기여하기](https://github.com/yj-yu/kaist-rpg/pulls): 버그 수정, 새로운 퀘스트, 그래픽 개선 등 Pull Request를 환영합니다.
+
+**오늘 당신이 남긴 한 문장이 내일 누군가의 모험이 될 수 있습니다.**
+
+## A world built by everyone
+
+KAIST RPG is a publicly developed online world shaped by the people who play it. A favorite place, a photograph you have permission to share, a one-line prompt, or a small wish can become the starting point of a new adventure. No coding experience is required.
+
+Our vision is for AI to act as a co-developer and steward: connecting ideas, prioritizing features and reviewing pull requests, implementing and testing changes, and keeping the shared world coherent. Decisions should be transparent and open to community feedback and maintainer review. Not every suggestion can be implemented; privacy, rights, safety, balance and performance matter.
+
+[Share a wish](https://github.com/yj-yu/kaist-rpg/issues/new), [join the conversation](https://github.com/yj-yu/kaist-rpg/issues), or [contribute code](https://github.com/yj-yu/kaist-rpg/pulls). A sentence you leave today could become someone else's adventure tomorrow.
+
+This is our development vision, not a promise of automatic implementation for every submission. The repository is public; reuse is subject to applicable licenses and third-party asset terms.
+
+## 플레이 안내
+
 KAIST 대전 본원을 걸어 다니는 3D 캠퍼스 RPG입니다. 건물을 하나씩 찾아가며 경험치를 모으고, 탐험 퀘스트를 깨서 칭호를 올려 보세요.
 
 An open-world 3D RPG on KAIST's Daejeon campus. Walk around, discover buildings, clear exploration quests and level up. (English: add `?lang=en`)
