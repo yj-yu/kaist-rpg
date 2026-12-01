@@ -39,4 +39,4 @@ K.clock.save();
 assert.ok(store.has("kaist.worldclock.v1"));
 assert.equal(JSON.parse(store.get("kaist.worldclock.v1")).minute,K.clock.minutes);
 assert.equal(handlers.length,1,"visual clock is registered for world build");
-console.log("KAIST world clock smoke tests passed (15 assertions).");
+console.log("KAIST world clock smoke tests passed (16 assertions).");
