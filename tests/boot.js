@@ -12,8 +12,12 @@ module.exports = async ({ browser, base, out }) => {
     // 가장 가까운 캠퍼스 건물 옆으로 옮겨 카드 열기
     const r = await page.evaluate(() => { const K = window.__g, B = K.buildings.find(B => B.b.d === "E14") || K.buildings.find(B => B.b.in && B.b.n); K.closeCard();
       let best = null; for (let a = 0; a < 64; a++) { const x = B.c[0] + Math.cos(a / 10) * 60, z = B.c[1] + Math.sin(a / 10) * 60; let lo = 0, hi = 1; for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2, px = B.c[0] + (x - B.c[0]) * m, pz = B.c[1] + (z - B.c[1]) * m; if (K.buildingAt(px, pz)) lo = m; else hi = m; } best = [B.c[0] + (x - B.c[0]) * (hi + .03), B.c[1] + (z - B.c[1]) * (hi + .03)]; if (!K.buildingAt(...best)) break; }
-      K.player.pos.x = best[0]; K.player.pos.z = best[1]; return B.b.n; });
-    await page.waitForTimeout(1500);
+      K.player.pos.x = best[0]; K.player.pos.z = best[1]; return I18N.lang === "en" && B.b.en || B.b.n; });
+    // The proximity hint updates every four game frames and may still refer to a vehicle at spawn.
+    await page.waitForFunction(name => {
+      const hint = document.getElementById("hint");
+      return !hint.hidden && hint.textContent.includes(name);
+    }, r, { timeout: 45000 });
     await page.evaluate(() => window.__g.emit("act"));
     await page.waitForTimeout(800);
     const card = await page.evaluate(() => !document.getElementById("card").hidden && document.getElementById("card").innerText);
