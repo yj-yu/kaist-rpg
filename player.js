@@ -133,12 +133,12 @@
     const card = document.getElementById("card");
     function punch() { if (card.hidden) K.combat.punch(); }
     addEventListener("keydown", e => {
-      if (e.target.matches?.("input, textarea, select, [contenteditable=true]")) return;
+      if (e.target.matches?.("input, textarea, select, [contenteditable=true]") || document.querySelector("dialog[open]")) return;
       if (e.code === "Escape") return K.emit("close");
       if (e.code === "Space" && card.hidden && K.vehicles.active) e.preventDefault();
-      else if (e.code === "Space" && card.hidden && !e.target.closest?.("button, a") && !document.querySelector("dialog[open]")) {
+      else if (e.code === "Space" && card.hidden && !document.querySelector("dialog[open]")) {
         e.preventDefault();
-        if (!e.repeat && !P.jumping && !K.vehicles.transition && !K.combat.down && !K.combat.recovering && !K.goose?.active) jumpVelocity = 5.2;
+        if (!e.repeat && !P.jumping && !K.vehicles.transition && !K.combat.down && !K.combat.recovering && !K.waterbirds?.possessed) jumpVelocity = 5.2;
         return;
       }
       else if ((e.code === "Enter" || e.code === "Space") && e.target.closest?.("button, a")) return;
@@ -257,7 +257,7 @@
       const vehicle = K.vehicles.active, driving = !!vehicle;
       freeLook = Math.max(0, freeLook - dt);
       K.vehicles.update(dt);
-      if (entry || driving || K.combat.down || K.combat.recovering || K.goose?.active) resetJump();
+      if (entry || driving || K.combat.down || K.combat.recovering || K.waterbirds?.possessed) resetJump();
       if (entry || driving || K.combat.down || K.combat.recovering) {
         changes.length = 0; footInput = input;
       }
@@ -280,7 +280,7 @@
           if (P.jumping) {
             jumpHeight += jumpVelocity * dt - 0.5 * 12.5 * dt * dt;
             jumpVelocity -= 12.5 * dt;
-            if (jumpHeight <= 0) resetJump();
+            if (jumpHeight <= 0 && jumpVelocity <= 0) resetJump();
           }
           P.pos.y = hAt(P.pos.x, P.pos.z) + jumpHeight;
         }
