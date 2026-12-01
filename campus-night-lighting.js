@@ -53,11 +53,11 @@ K.onBuilt(()=>{
  instances(new T.SphereGeometry(.30,10,8),bulbMat,5.55);
  const canvas=document.createElement("canvas");canvas.width=canvas.height=64;const ctx=canvas.getContext("2d");const grad=ctx.createRadialGradient(32,32,0,32,32,32);grad.addColorStop(0,"rgba(255,230,170,0.95)");grad.addColorStop(.18,"rgba(255,205,115,0.4)");grad.addColorStop(1,"rgba(255,190,80,0)");ctx.fillStyle=grad;ctx.fillRect(0,0,64,64);
  const glowTex=new T.CanvasTexture(canvas),glowMat=new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,toneMapped:false,opacity:.9});
- const glowPositions=new Float32Array(sites.flatMap(p=>[p.x,p.y+5.55,p.z]));const glowGeo=new T.BufferGeometry();glowGeo.setAttribute("position",new T.BufferAttribute(glowPositions,3));glowGeo.computeBoundingSphere();const glows=new T.Points(glowGeo,new T.PointsMaterial({map:glowTex,size:2.4,transparent:true,depthWrite:false,toneMapped:false,opacity:.9}));scene.add(glows);glows.visible=false;
+ const glowPositions=new Float32Array(sites.flatMap(p=>[p.x,p.y+5.55,p.z]));const glowGeo=new T.BufferGeometry();glowGeo.setAttribute("position",new T.BufferAttribute(glowPositions,3));glowGeo.computeBoundingSphere();const glows=new T.Points(glowGeo,new T.PointsMaterial({map:glowTex,size:1.7,transparent:true,depthWrite:false,toneMapped:false,opacity:.6}));scene.add(glows);glows.visible=false;
  // Permanent night-time ground light pools for every lamp. One batched mesh,
  // draped over the existing road/terrain surface; never culled by player distance.
  const gp=[],gu=[],gi=[];
- const radius=12, rings=8, segments=24;
+ const radius=9, rings=8, segments=24;
  for(const p of sites){
    const base=gp.length/3;
    for(let j=0;j<=rings;j++){
@@ -78,10 +78,10 @@ K.onBuilt(()=>{
  groundGeo.setAttribute("position",new T.Float32BufferAttribute(gp,3));
  groundGeo.setAttribute("uv",new T.Float32BufferAttribute(gu,2));
  groundGeo.setIndex(gi);groundGeo.computeBoundingSphere();
- const groundMat=new T.MeshBasicMaterial({map:glowTex,color:0xffce82,transparent:true,opacity:.34,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ const groundMat=new T.MeshBasicMaterial({map:glowTex,color:0xffce82,transparent:true,opacity:.17,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  const groundGlow=new T.Mesh(groundGeo,groundMat);groundGlow.name="campus-all-lamp-ground-light";groundGlow.visible=false;scene.add(groundGlow);
  // Only the closest lamps cast real light, with no dynamic shadows.
- const pool=Array.from({length:K.mobile?3:6},()=>{const l=new T.PointLight(0xffd28a,0,19,2);scene.add(l);return l;});
+ const pool=Array.from({length:K.mobile?3:6},()=>{const l=new T.PointLight(0xffd28a,0,13,2);scene.add(l);return l;});
  // A fixed pool of actual forward lights plus terrain-projected beams on moving cars.
  const beams=Array.from({length:K.mobile?4:8},()=>{const l=new T.SpotLight(0xffefd2,0,20,.075,.55,2);scene.add(l,l.target);return l;});
  const strips=14, across=8, verts=(strips+1)*(across+1);
@@ -142,9 +142,9 @@ K.onBuilt(()=>{
    const cover=Math.max(0,Math.min(1,(K.liveEnvironment?.weather?.cloud_cover||0)/100));
    sky.visible=night;glows.visible=night;groundGlow.visible=night;sky.position.copy(K.camera.position);sm.opacity=.85*(1-cover*.65);moon.visible=cover<.98;
    const fleet=K.vehicles?.fleet||[],active=K.vehicles?.active;
-   acc+=dt;if(acc>.25){acc=0;bulbMat.emissiveIntensity=night?2.5:0;
+   acc+=dt;if(acc>.25){acc=0;bulbMat.emissiveIntensity=night?1.3:0;
      const nearest=night?sites.map(s=>({s,d:Math.hypot(s.x-P.pos.x,s.z-P.pos.z)})).filter(x=>x.d<65).sort((a,b)=>a.d-b.d):[];
-     pool.forEach((l,i)=>{const p=nearest[i]?.s;l.intensity=p?180:0;if(p)l.position.set(p.x,p.y+5.3,p.z);});
+     pool.forEach((l,i)=>{const p=nearest[i]?.s;l.intensity=p?65:0;if(p)l.position.set(p.x,p.y+5.3,p.z);});
      const live=new Set(fleet);
      for(const [v,g] of carGroups){if(!live.has(v)){v.mesh.remove(g);carGroups.delete(v);}}
      for(const v of fleet){let g=carGroups.get(v);if(night&&!g)g=attach(v);if(g)g.visible=night&&running(v,active);
