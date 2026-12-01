@@ -168,7 +168,6 @@
       r.armL.rotation.x=s*a*.85;r.armR.rotation.x=-s*a*.85;
       r.elbowL.rotation.x=-(run?.95:.25)*m;r.elbowR.rotation.x=-(run?.95:.25)*m;
       r.armL.rotation.z=.055;r.armR.rotation.z=-.055;
-      r.wrists?.forEach((w,i)=>{w.rotation.x=(i?-s:s)*.09*m;w.rotation.z=(i?-.025:.025)*m;});
       if(air){r.legL.rotation.x=-.55;r.legR.rotation.x=-.28;r.knees[0].rotation.x=.85;r.knees[1].rotation.x=.55;r.torso.rotation.x=.13;r.torso.rotation.y=0;r.torso.position.y=0;r.armL.rotation.x=-.42;r.armR.rotation.x=-.30;r.elbowL.rotation.x=-.65;r.elbowR.rotation.x=-.65;}
     };
     K.setStudentJacket = (mesh, color) => {
