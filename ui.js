@@ -48,6 +48,7 @@
       [L("운전", "Drive"), L("막대를 앞뒤로 밀어 가속하거나 후진하고 좌우로 조향. 제동 버튼을 길게 눌러 정지", "Use the stick to accelerate, reverse and steer. Hold Brake to stop")]
     ] : [
       [L("이동", "Move"), L("WASD 또는 방향키. Shift를 누르면 달리기", "WASD or arrows. Hold Shift to run")],
+      [L("점프", "Jump"), L("도보 상태에서 스페이스바", "Space while on foot")],
       [L("시점", "Camera"), L("마우스 끌기로 회전, 휠로 확대", "Drag to look around, scroll to zoom")],
       [L("공격", "Punch"), L("상대를 바라보고 F 또는 왼쪽 클릭", "Face a target and press F or left-click")],
       ["E", L("차 옆에서 탈취, 탑승 중 하차. 달리는 차에서 뛰면 속도에 따라 HP가 줄어듭니다. 건물 옆에서는 건물 카드 열기", "Take a vehicle or get out. Jumping at speed costs HP. Open a building card when on foot near a building")],

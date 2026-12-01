@@ -95,7 +95,11 @@
     }
     const spawn = findLanding(P.pos.x, P.pos.z) || [P.pos.x, P.pos.z];
     let checkSpawn = true;
+    let jumpHeight = 0, jumpVelocity = 0;
+    const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };
+    Object.defineProperty(P, "jumping", { get: () => jumpHeight > 0 || jumpVelocity > 0 });
     P.respawn = () => {
+      resetJump();
       P.pos.set(spawn[0], hAt(...spawn), spawn[1]);
       P.yaw = Math.PI; P.cam.yaw = 0; P.speed = 0;
       checkSpawn = true;
@@ -132,11 +136,16 @@
       if (e.target.matches?.("input, textarea, select, [contenteditable=true]")) return;
       if (e.code === "Escape") return K.emit("close");
       if (e.code === "Space" && card.hidden && K.vehicles.active) e.preventDefault();
+      else if (e.code === "Space" && card.hidden && !e.target.closest?.("button, a") && !document.querySelector("dialog[open]")) {
+        e.preventDefault();
+        if (!e.repeat && !P.jumping && !K.vehicles.transition && !K.combat.down && !K.combat.recovering && !K.goose?.active) jumpVelocity = 5.2;
+        return;
+      }
       else if ((e.code === "Enter" || e.code === "Space") && e.target.closest?.("button, a")) return;
       keys[e.code] = true;
       if (e.repeat) return;
       recordInput(e.timeStamp);
-      if (e.code === "KeyE" || e.code === "Enter") K.emit("act");
+      if ((e.code === "KeyE" || e.code === "Enter") && !P.jumping) K.emit("act");
       if (e.code === "KeyF") punch();
     });
     addEventListener("keyup", e => { keys[e.code] = false; recordInput(e.timeStamp); });
@@ -171,7 +180,7 @@
     });
     strike.addEventListener("lostpointercapture", () => { touchBrake = false; });
     strike.addEventListener("click", punch);
-    document.getElementById("b-act").addEventListener("click", () => K.emit("act"));
+    document.getElementById("b-act").addEventListener("click", () => { if (!P.jumping) K.emit("act"); });
     stick.addEventListener("pointerdown", e => { if (sid !== null) return; sid = e.pointerId; stick.setPointerCapture(sid); mv(e); });
     stick.addEventListener("pointermove", e => { if (e.pointerId === sid) mv(e); });
     function resetStick() { sid = null; sv = { x: 0, y: 0 }; knob.style.transform = ""; }
@@ -248,6 +257,7 @@
       const vehicle = K.vehicles.active, driving = !!vehicle;
       freeLook = Math.max(0, freeLook - dt);
       K.vehicles.update(dt);
+      if (entry || driving || K.combat.down || K.combat.recovering || K.goose?.active) resetJump();
       if (entry || driving || K.combat.down || K.combat.recovering) {
         changes.length = 0; footInput = input;
       }
@@ -266,10 +276,17 @@
         if (!P.speed) walkT *= .9;
       }
       if (!entry) {
-        if (!driving) P.pos.y = hAt(P.pos.x, P.pos.z);
+        if (!driving) {
+          if (P.jumping) {
+            jumpHeight += jumpVelocity * dt - 0.5 * 12.5 * dt * dt;
+            jumpVelocity -= 12.5 * dt;
+            if (jumpHeight <= 0) resetJump();
+          }
+          P.pos.y = hAt(P.pos.x, P.pos.z) + jumpHeight;
+        }
         const m = P.mesh;
         m.visible = !K.vehicles.active; m.position.copy(P.pos); m.rotation.y = P.yaw;
-        if (m.userData.legL) { const a = Math.sin(walkT) * (P.speed ? .6 : 0); m.userData.legL.rotation.x = a; m.userData.legR.rotation.x = -a; m.userData.body.position.y = 1.0 + Math.abs(Math.sin(walkT)) * (P.speed ? .05 : 0); }
+        if (m.userData.legL) { const a = P.jumping ? .32 : Math.sin(walkT) * (P.speed ? .6 : 0); m.userData.legL.rotation.x = a; m.userData.legR.rotation.x = -a; m.userData.body.position.y = 1.0 + Math.abs(Math.sin(walkT)) * (P.speed ? .05 : 0); }
       }
       // Frame the open doorway and both characters, then ease back to the chase camera.
       const cp = P.cam, subject = entry?.vehicle || vehicle;
