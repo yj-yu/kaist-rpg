@@ -25,6 +25,59 @@
     }
     for (let i = 1; i < points.length-1; i++) buf.idx.push(start,start+i,start+i+1);
   }
+  // Bake local shelter from the building's own slabs and canopies. This runs once
+  // while building the sector buffer, with no shadow texture or per-frame pass.
+  function shadeBuilding(buf, firstIndex, firstVertex, windows, firstWindow, ground, height) {
+    if(firstIndex===buf.idx.length)return;
+    const {pos,idx,norm,col}=buf;
+    let xmin=Infinity,xmax=-Infinity,zmin=Infinity,zmax=-Infinity;
+    for(let k=firstVertex;k<pos.length;k+=3){
+      xmin=Math.min(xmin,pos[k]);xmax=Math.max(xmax,pos[k]);
+      zmin=Math.min(zmin,pos[k+2]);zmax=Math.max(zmax,pos[k+2]);
+    }
+    const cell=1.15, layer=Math.max(1.25,(height+7)/30);
+    const w=Math.ceil((xmax-xmin)/cell)+1,h=Math.ceil((zmax-zmin)/cell)+1;
+    const cover=new Uint32Array(w*h);
+    for(let j=firstIndex;j<idx.length;j+=3){
+      const a=3*idx[j],b=3*idx[j+1],c=3*idx[j+2];
+      if(Math.abs(norm[a+1])<.88 || pos[a+1]<ground+1.8)continue;
+      const ax=(pos[a]-xmin)/cell,az=(pos[a+2]-zmin)/cell;
+      const bx=(pos[b]-xmin)/cell,bz=(pos[b+2]-zmin)/cell;
+      const cx=(pos[c]-xmin)/cell,cz=(pos[c+2]-zmin)/cell;
+      const det=(bx-ax)*(cz-az)-(bz-az)*(cx-ax);
+      if(Math.abs(det)<.45)continue;
+      const lastX=Math.floor(Math.max(ax,bx,cx)-.5),lastZ=Math.floor(Math.max(az,bz,cz)-.5);
+      for(let z=Math.ceil(Math.min(az,bz,cz)-.5);z<=lastZ;z++)for(let x=Math.ceil(Math.min(ax,bx,cx)-.5);x<=lastX;x++){
+        const dx=x+.5-ax,dz=z+.5-az;
+        const u=(dx*(cz-az)-dz*(cx-ax))/det,v=((bx-ax)*dz-(bz-az)*dx)/det;
+        if(u<0 || v<0 || u+v>1)continue;
+        const y=pos[a+1]+u*(pos[b+1]-pos[a+1])+v*(pos[c+1]-pos[a+1]);
+        cover[z*w+x]|=1<<Math.min(31,Math.floor((y-ground)/layer));
+      }
+    }
+    function ceiling(x,z,level){
+      const i=Math.floor((x-xmin)/cell),j=Math.floor((z-zmin)/cell);
+      if(i<0 || j<0 || i>=w || j>=h || level>31)return 0;
+      const bits=cover[j*w+i]>>>level;
+      return bits&1 ? .21 : bits&2 ? .14 : bits&4 ? .07 : 0;
+    }
+    function light(x,y,z,nx,nz){
+      const level=Math.max(0,Math.ceil((y-ground+.25)/layer));
+      const dx=nx*.94,dz=nz*.94;
+      // Double-sided authored walls have mixed winding; a wall exposed on either
+      // side should not pick up the roof on the inside of its own building.
+      return 1-Math.min(ceiling(x+dx,z+dz,level),ceiling(x-dx,z-dz,level))
+        -.105*Math.max(0,1-Math.max(0,y-ground)/2.4);
+    }
+    for(let k=firstVertex;k<pos.length;k+=3){
+      if(Math.abs(norm[k+1])>.82)continue;
+      const f=light(pos[k],pos[k+1],pos[k+2],norm[k],norm[k+2]);
+      col[k]*=f;col[k+1]*=f;col[k+2]*=f;
+    }
+    for(let i=firstWindow;i<windows.length;i++){
+      const v=windows[i];v[8]*=light(v[0],v[1],v[2],v[3],v[4]);
+    }
+  }
   function geometry(buf) {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(buf.pos,3));
@@ -38,14 +91,16 @@
     shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>", `if (${condition}) {
       vec3 reflected = inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
       float sky = smoothstep(-.14,.44,reflected.y);
-      vec3 env = mix(vec3(.09,.13,.12),vec3(.39,.57,.72),sky);
+      vec3 env = mix(vec3(.060,.092,.073),vec3(.41,.59,.74),sky);
       float grazing = pow(1.-max(dot(normalize(vViewPosition),normal),0.),3.);
       outgoingLight = mix(outgoingLight,env,.23+.24*grazing);
     }
     #include <opaque_fragment>`);
   }
-  function wallMaterial() {
-    const mat = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: .86 });
+  function wallMaterial(tier) {
+    const WallMaterial = tier === "high" ? T.MeshStandardMaterial : T.MeshLambertMaterial;
+    const mat = new WallMaterial({ vertexColors: true, side: T.DoubleSide });
+    if (mat.isMeshStandardMaterial) mat.roughness = .86;
     mat.onBeforeCompile = s => {
       s.vertexShader = "attribute float surfaceKind; varying float finish; varying vec2 metres;\n" + s.vertexShader;
       s.vertexShader = s.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\nfinish=surfaceKind; metres=uv;");
@@ -62,7 +117,13 @@
           vec2 seam = abs(fract(tile+.5)-.5);
           vec2 coverage = 1.-smoothstep(vec2(0.), (brick ? vec2(.037,.075) : vec2(.008,.014)) + aa*.5, seam);
           float amount = max(coverage.x,coverage.y) * (1.-smoothstep(.18,.9,max(aa.x,aa.y)));
-          diffuseColor.rgb *= 1. + amount * (brick ? .40 : -.22);
+          // Mortar stays mineral-grey between fired bricks. Stone and metal
+          // panels have narrower, darker recessed joints in their own colour.
+          if(brick){
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.26,.22),amount*.78);
+          }else{
+            diffuseColor.rgb*=1.-amount*(finish<2.5?.27:.39);
+          }
         } else if (finish > 4.5) {
           float angle=metres.x*81.;
           diffuseColor.rgb *= 1.+.085*cos(angle)*(1.-smoothstep(.3,2.8,fwidth(angle)));
@@ -84,9 +145,6 @@
     ring(-.485,-.475,.485,.475,.004,-.135,"#8d9291");
     // 유리 가장자리는 안쪽 창틀 뒤로 물려서 사선 시점에서도 틈이 보이지 않게 한다.
     quad(-.5,-.5,.5,.5,-.146,"#eff6fc",1);
-    quad(-.008,-.48,.008,.48,-.12,"#879394",2);
-    quad(-.008,-.48,.008,.48,-.12,"#879394",3);
-    quad(-.485,.205,.485,.223,-.105,"#94a0a0",4);
     face(b,[[-.5,-.50,.10],[.5,-.50,.10],[.5,-.47,-.13],[-.5,-.47,-.13]],"#b0b3ae");
     return geometry(b);
   }
@@ -130,6 +188,27 @@
     return { style:"utility", wall:"#bbb9ad", roof:"#93978f", trim:"#abada4", glass:"#748387",
       bay:4.4, plain:b.hs!=="levels" || area<95 };
   }
+  // OSM entrance nodes on solid, previously blank wall spans. Values are map
+  // position, outward normal and the measured clearance in front of the mesh.
+  const sideDoors={
+    49931562: [[341.44,64.91,0.979,0.204,0.52]], // E6-1
+    49931915: [[19.06,-68.6,-0.54,-0.842,0.07]], // E14
+    78058703: [[-29.17,-618.23,0,-1,0.09]], // N27
+    78058710: [[215.94,-605.24,0,-1,0.02]], // N24
+    78058711: [[118.94,-602.78,-1,0.008,0.11]], // N28
+    78058731: [[319.11,-54.75,0.208,-0.978,0.09]], // E6-4
+    78058739: [[184.73,-470.76,-1,0,0.09]], // N5
+    78058743: [[93.94,-454.96,0,1,0.1]], // N9
+    78058751: [[189.27,-257.03,1,0,0.09],[191.11,-247.92,-0.03,-1,0.09],[221.25,-198.5,1,-0.012,0.06],[150.44,-224.79,-1,0,0.1]], // E15
+    78058774: [[-46.28,-485.61,0,-1,0.08]], // N10
+    223633833: [[-145.56,-310.28,1,0,0.08]], // N7-3
+    223633896: [[-308.18,-366.31,0,-1,0.05]], // N7-5
+    476920766: [[346.64,-106.89,0.209,-0.978,0.16],[327.64,-93.61,-0.963,-0.269,0.21]], // E6-6
+    504247907: [[-264.41,-238.09,-1,0,0.05]], // N7-2
+    504247908: [[-146.14,-212.64,1,0,0.06]], // N7-1
+    504247911: [[-272.74,-418.58,1,0.023,0.06]], // 카이라운지
+    687286872: [[289,185.44,0.835,-0.55,0.08]], // E4
+  };
   window.KaistCampusFacades = function (K) {
     const groups=new Map(), signs=[], treads=[];
     const pavingAt=(x,z)=>K.roadAt?.(x,z)?.surfaceY ?? K.hAt(x,z);
@@ -161,12 +240,14 @@
     function add(b,p,base,holes) {
       const shape=compactOutline(p);
       const area=Math.abs(shape.reduce((s,q,i)=>{const r=shape[(i+1)%shape.length];return s+q[0]*r[1]-r[0]*q[1];},0))/2;
-      const spec=profile(b) || anonymous(b,area);
+      const baseSpec=profile(b) || anonymous(b,area);
+      const spec=window.KaistFacadeObservation?.(b,baseSpec) || baseSpec;
       const height=spec.height || (spec.floors && spec.floors!==b.fl ? spec.floors*(spec.style==="dorm"?3.1:3.7)+.7 : b.h) || 8;
       const floors=spec.floors || b.fl || Math.max(1,Math.round(height/3.8));
       const key=Math.floor(b.c[0]/165)+","+Math.floor(b.c[1]/165);
       if(!groups.has(key)) groups.set(key,{shell:buffer(),windows:[]});
       const {shell,windows}=groups.get(key), edges=shape.map((a,i)=>frame(a,shape[(i+1)%shape.length]));
+      const firstIndex=shell.idx.length,firstVertex=shell.pos.length,firstWindow=windows.length;
       const front=chooseFront(edges,spec.front), polygon=shape.map(q=>front.local(...q));
       const inner=holes.map(compactOutline);
       // Some mapped buildings join two solid wings with a single-storey open colonnade.
@@ -222,6 +303,45 @@
           draw([[b,y,l],[b,y,r],[b,t,r],[b,t,l]],c,finish); draw([[a,y,r],[a,y,l],[a,t,l],[a,t,r]],c,finish);
           draw([[a,t,l],[b,t,l],[b,t,r],[a,t,r]],c,finish); draw([[a,y,r],[b,y,r],[b,y,l],[a,y,l]],c,finish);
         },
+        // Surveyed pairs of eave points across each OSM building part. Each bend
+        // shares its section with the next span, including the continuous upper pitch.
+        gambrel(wings,rise,roof,end) {
+          const section=(row,t,dy)=>{
+            const [ax,az,bx,bz]=row;
+            const [x,z]=front.local(ax+(bx-ax)*t,az+(bz-az)*t);
+            return [x,height+dy,z];
+          };
+          const profile=[[0,0],[.145,.69],[.5,1],[.855,.69],[1,0]];
+          for(const wing of wings){
+            for(const row of [wing[0],wing.at(-1)]){
+              const vertices=profile.map(([t,h])=>section(row,t,h*rise));
+              draw(vertices,end,"paint");
+            }
+            for(let i=1;i<wing.length;i++){
+              const a=wing[i-1],b=wing[i];
+              for(let j=1;j<profile.length;j++){
+                const [l,h]=profile[j-1],[r,k]=profile[j];
+                draw([section(a,l,h*rise),section(b,l,h*rise),section(b,r,k*rise),section(a,r,k*rise)],roof,"panel");
+              }
+              for(const edge of [0,1]){
+                const A=section(a,edge,0),B=section(b,edge,0), outer=edge?1.012:-.012,inner=edge?.88:.12;
+                const count=Math.max(1,Math.round(Math.hypot(A[0]-B[0],A[2]-B[2])/3.9));
+                for(let j=0;j<count;j++){
+                  const t=(j+.5)/count,row=a.map((v,k)=>v+(b[k]-v)*t);
+                  const at=(shift,inset,y)=>{
+                    const pt=section(row,inset,y), len=Math.hypot(B[0]-A[0],B[2]-A[2]);
+                    return [pt[0]+shift*(B[0]-A[0])/len,pt[1],pt[2]+shift*(B[2]-A[2])/len];
+                  };
+                  draw([at(-.73,outer,.12),at(.73,outer,.12),at(.73,outer,1.26),at(0,outer,1.80),at(-.73,outer,1.26)],end,"paint");
+                  draw([at(-.53,outer+(edge?.001:-.001),.21),at(.53,outer+(edge?.001:-.001),.21),
+                    at(.53,outer+(edge?.001:-.001),1.13),at(-.53,outer+(edge?.001:-.001),1.13)],"#4e6169","glass");
+                  for(const sign of [-1,1])
+                    draw([at(sign*.79,outer,1.26),at(0,outer,1.80),at(0,inner,2.08),at(sign*.79,inner,1.78)],roof,"paint");
+                }
+              }
+            }
+          }
+        },
         cylinder(x,y,z,r,h,c,sides=16) {
           let a=[x+r,z];
           for(let i=1;i<=sides;i++) { const ang=i*2*Math.PI/sides,b=[x+Math.cos(ang)*r,z+Math.sin(ang)*r];
@@ -273,26 +393,47 @@
         for(const e of edges) face(shell,[e.world(-e.len/2,base,0),e.world(e.len/2,base,0),e.world(e.len/2,ground,0),e.world(-e.len/2,ground,0)],spec.wall||"#999991");
       }
       if(spec.detail) spec.detail(ctx);
+      for(const [x,z,nx,nz,out] of sideDoors[b.osm] || []){
+        const sill=pavingAt(x+1.2*nx,z+1.2*nz);
+        const plate=(l,r,lo,hi,depth,tint,finish)=>{
+          const point=(u,v)=>[x+nz*u+nx*(out+depth),sill+v,z-nx*u+nz*(out+depth)];
+          face(shell,[point(l,lo),point(r,lo),point(r,hi),point(l,hi)],tint,finish);
+        };
+        plate(-.67,.67,.015,2.23,0,"#8c9695",0);
+        plate(-.60,.60,.055,2.16,.012,"#525d5e",0);
+        plate(-.48,.48,1.05,1.99,.020,"#4a666b",4);
+        plate(.46,.51,.88,1.13,.032,"#b8bcaf",0);
+        plate(-.60,.60,.07,.21,.026,"#99a3a0",0);
+      }
+      shadeBuilding(shell,firstIndex,firstVertex,windows,firstWindow,ground,height);
       return ground+height;
     }
     function finish() {
-      const meshes=[], solid=wallMaterial(), sharedWindow=windowGeometry();
+      const meshes=[], solid=wallMaterial(K.tier), sharedWindow=windowGeometry();
       const glassMat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.48,metalness:.1});
+      const nightWindow={value:0};
+      K.onFrame(()=>{nightWindow.value=K.liveEnvironment?.night?1:0;});
       glassMat.onBeforeCompile=s=>{
-        s.vertexShader="attribute float surfaceKind; attribute float sash; varying float pane;\n"+s.vertexShader;
-        s.fragmentShader="varying float pane;\n"+s.fragmentShader;
-        glazing(s,"pane > .5");
-        // 인스턴스별 창짝 분할. 쓰지 않는 창살은 한 점으로 축소한다.
-        s.vertexShader=s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
-          if (surfaceKind == 2.) {
-            if (sash == 2.) transformed=vec3(0.);
-            if (sash == 3.) transformed.x-=1./6.;
-          } else if (surfaceKind == 3.) {
-            if (sash == 3.) transformed.x+=1./6.; else transformed=vec3(0.);
-          } else if (surfaceKind == 4. && sash != 1.) transformed=vec3(0.);
-        `);
+        s.uniforms.kaistNightWindow=nightWindow;
+        s.vertexShader="attribute float surfaceKind; attribute float sash; attribute float roomLit; varying float litRoom; varying float pane; varying vec3 opening;\n"+s.vertexShader;
+        s.fragmentShader="uniform float kaistNightWindow; varying float litRoom; varying float pane; varying vec3 opening;\n"+s.fragmentShader;
+        s.vertexShader=s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nopening=vec3(position.xy,sash);");
+        s.fragmentShader=s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
+          float frameCover=0.;
+          if(pane>.5){
+            vec2 aa=max(fwidth(opening.xy),vec2(.0001));
+            float dx=opening.z>2.5?abs(abs(opening.x)-1./6.):abs(opening.x);
+            if(opening.z!=2.)frameCover=1.-smoothstep(.002,.009+aa.x*.48,dx);
+            if(opening.z==1.)frameCover=max(frameCover,1.-smoothstep(.002,.01+aa.y*.48,abs(opening.y-.214)));
+            frameCover*=1.-smoothstep(.025,.19,max(aa.x,aa.y));
+            diffuseColor.rgb*=.89+.15*(opening.y+.5);
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.245,.285,.29),frameCover);
+          }`);
+        glazing(s,"pane > .5 && frameCover < .5");
+        s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`if(pane>.5) outgoingLight+=vec3(1.0,.63,.28)*litRoom*kaistNightWindow*(1.-frameCover)*.95;
+          #include <opaque_fragment>`);
         s.vertexShader=s.vertexShader.replace("#include <color_vertex>",`#include <color_vertex>
-          pane=float(surfaceKind == 1.);
+          pane=float(surfaceKind == 1.); litRoom=roomLit;
           #ifdef USE_INSTANCING_COLOR
             vColor.xyz = color.xyz * mix(vec3(1.), instanceColor.xyz, pane);
           #endif`);
@@ -303,9 +444,13 @@
         if(!chunk.windows.length) continue;
         const windowFrame=sharedWindow.clone(), sashes=new Uint8Array(chunk.windows.length);
         windowFrame.setAttribute("sash",new T.InstancedBufferAttribute(sashes,1));
+        const litRooms=new Float32Array(chunk.windows.length);
+        windowFrame.setAttribute("roomLit",new T.InstancedBufferAttribute(litRooms,1));
         const panes=new T.InstancedMesh(windowFrame,glassMat,chunk.windows.length), m=new T.Matrix4(), c=new T.Color();
         chunk.windows.forEach(([x,y,z,nx,nz,w,h,glass,shade,sash],i)=>{
           sashes[i]=sash;
+          const n=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;
+          litRooms[i]=(n-Math.floor(n))<.34? .65+.35*(Math.sin(y*.9)*.5+.5):0;
           m.set(nz*w,0,nx,x, 0,h,0,y, -nx*w,0,nz,z, 0,0,0,1); panes.setMatrixAt(i,m);
           panes.setColorAt(i,c.copy(color(glass)).multiplyScalar(shade));
         });

@@ -7,7 +7,7 @@ const build=new Function("K","localStorage","lang",`
   let possessed=true;
   const L=(ko,en)=>lang==="en"?en:ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,quizFor,get siege(){return siege;}};
+  return {followers,captured,beginSiege,tickSiege,quizFor,unlockLabLore,get siege(){return siege;}};
 `);
 const lab={b:{in:true,d:"W10",k:"lab"}},food={b:{in:true,d:"W2",k:"food"}};
 let distance=0,target=lab,xp=0,notices=[];
@@ -15,7 +15,10 @@ const K={buildings:[lab,food],player:{pos:{x:0,z:0}},buildingsNear:()=>[target],
 const saved=new Map();
 const store={getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)};
 const add=g=>{for(let i=0;i<2;i++)g.followers.add({mode:"escort",hp:84,position:{distanceToSquared:()=>0}});};
+let loreReady=false,loreAwards=0;
+K.lore={state:{got:{}},find(id){if(!loreReady||this.state.got[id])return false;this.state.got[id]=1;loreAwards++;return true;}};
 const g=build(K,store,"ko");
+g.unlockLabLore();assert.equal(loreAwards,0);
 g.beginSiege();assert.equal(g.siege,null);
 add(g);g.beginSiege();g.tickSiege(5);assert.equal(g.siege.quiz,false);
 g.tickSiege(1);assert.equal(g.siege.quiz,true);assert.match(notices.at(-1),/\[사실\]/);
@@ -26,9 +29,10 @@ g.siege.choice=2;distance=11;g.beginSiege();assert.equal(xp,0);
 g.tickSiege(.1);assert.equal(g.siege,null);
 distance=0;g.beginSiege();g.tickSiege(6);g.siege.choice=2;g.beginSiege();
 assert.equal(xp,40);assert.equal(g.captured.has("W10"),true);
+g.unlockLabLore();assert.equal(loreAwards,0,"late loading is safe");loreReady=true;g.unlockLabLore();g.unlockLabLore();assert.equal(loreAwards,1,"first successful lab unlocks lore once");
 g.beginSiege();assert.equal(xp,40);
 const reload=build(K,store,"en");add(reload);
-assert.equal(reload.captured.has("W10"),true);
+assert.equal(reload.captured.has("W10"),true);reload.unlockLabLore();assert.equal(loreAwards,1,"reload cannot repeat lore reward");
 reload.beginSiege();assert.equal(xp,40);
 assert.match(reload.quizFor(lab).fact[1],/\[Fact\]/);
 assert.match(reload.quizFor(lab).question[1],/\[Fiction\]/);

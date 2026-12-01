@@ -2,6 +2,11 @@ const assert = require("node:assert/strict");
 
 module.exports = async ({browser, base, out}) => {
   const page = await browser.newPage({hasTouch: true, viewport: {width: 390, height: 844}});
+  // Start with a returning rider's discoveries so only fares affect the XP ledger.
+  await page.addInitScript(ids => {
+    localStorage.setItem("kaist.worldLetter.v1","1");
+    localStorage.setItem("kaist.lore.v1",JSON.stringify({got:Object.fromEntries(ids.map(id => [id,1]))}));
+  }, require("../content/lore.json").lore.map(entry => entry.id));
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   try {

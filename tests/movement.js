@@ -3,6 +3,8 @@ const assert = require("node:assert/strict");
 module.exports = async ({ browser, base }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   try {
+    // Measure a returning player's controls without the first-visit modal intercepting a key.
+    await page.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1", "1"));
     await page.goto(base + "?gfx=low", { waitUntil: "commit" });
     await page.waitForFunction(() => window.__g?.player, null, { timeout: 90000 });
     const result = await page.evaluate(async () => {

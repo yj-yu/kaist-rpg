@@ -78,40 +78,23 @@
 
   K.onBuilt(() => {
     const T = K.T, P = K.player, V = K.vehicles;
-    let network, models, level = 0, unseen = 0, searching = false, reason = "";
-    let pausedForKO = false, clock = 0, sightClock = 0, dispatchClock = 0;
+    let network, makeOfficer, level = 0, unseen = 0, searching = false, reason = "";
+    let pausedForKO = false, sightClock = 0, dispatchClock = 0;
     const lastSeen = { x: 0, z: 0 }, units = [];
     const punchImpact = .28, punchDuration = .64;
     const publish = () => K.emit("wanted", { level, searching, reason });
 
-    // The meshes share materials and geometry across dispatches, including the two light phases.
-    function equipment() {
+    // Uniform geometry and materials are shared by officers across dispatches.
+    function officerFactory() {
       const metal = color => new T.MeshStandardMaterial({ color, roughness: .68 });
       const navy = metal("#183450"), gold = metal("#efc65c");
-      const red = new T.MeshBasicMaterial({ color: 0xff333d }), blue = new T.MeshBasicMaterial({ color: 0x218eff });
       const box = new T.BoxGeometry(1, 1, 1);
       function block(parent, material, x, y, z, sx, sy, sz) {
         const m = new T.Mesh(box, material);
         m.position.set(x, y, z); m.scale.set(sx, sy, sz); parent.add(m);
       }
-      const panel = document.createElement("canvas"); panel.width = 512; panel.height = 96;
-      const g = panel.getContext("2d");
-      g.fillStyle = "#154c85"; g.fillRect(0, 0, 512, 96);
-      g.fillStyle = "#f4ca42"; g.beginPath(); g.moveTo(0, 0); g.lineTo(92, 0); g.lineTo(26, 96); g.lineTo(0, 96); g.fill();
-      g.fillStyle = "#fff"; g.textAlign = "center"; g.textBaseline = "middle"; g.font = "bold 51px sans-serif";
-      g.fillText("경찰   POLICE", 279, 51);
-      const tex = new T.CanvasTexture(panel); tex.colorSpace = T.SRGBColorSpace;
-      const decal = new T.Mesh(new T.PlaneGeometry(2.55, .48), new T.MeshBasicMaterial({ map: tex }));
-      const livery = new T.Group();
-      for (const side of [-1, 1]) {
-        const sign = decal.clone(); sign.position.set(side * .944, .65, -.10);
-        sign.rotation.y = side * Math.PI / 2; livery.add(sign);
-      }
-      block(livery, navy, 0, 1.49, -.28, 1.03, .07, .28);
-      block(livery, red, -.29, 1.60, -.28, .47, .16, .25);
-      block(livery, blue, .29, 1.60, -.28, .47, .16, .25);
       const hat = new T.CylinderGeometry(.244, .264, .15, 12);
-      function uniform() {
+      return function uniform() {
         const officer = K.makeStudent("#24445c");
         officer.userData.bag.visible = false;
         const torso = officer.userData.torso, cap = new T.Mesh(hat, navy);
@@ -121,8 +104,7 @@
         block(torso, gold, .128, 1.22, .291, .085, .108, .022);
         block(torso, navy, 0, .83, 0, .57, .087, .55);
         return officer;
-      }
-      return { red, blue, livery, uniform };
+      };
     }
 
     function report(kind, kmh = 0) {
@@ -146,7 +128,7 @@
       units.length = 0; level = unseen = 0; reason = ""; searching = false; publish();
     }
     function dispatch() {
-      network ||= roadNetwork(); models ||= equipment();
+      network ||= roadNetwork();
       const goal = network.nearest(lastSeen);
       if (!goal) return;
       // Bring the next unit in from another approach. Never materialize on the player or over traffic.
@@ -205,7 +187,8 @@
     }
     function putOfficerOnFoot(u, x, z) {
       const car = u.car;
-      const m = u.officer = models.uniform();
+      makeOfficer ||= officerFactory();
+      const m = u.officer = makeOfficer();
       m.name = "순경"; m.position.set(x, K.walkHeightAt(x, z), z); K.scene.add(m);
       car.driver = false; car.speed = 0; car.ramming = false; car.occupant.visible = false; u.rest = .3; u.punchTime = 0; u.footClock = 0; u.footPath = [];
       const target = { position: m.position, radius: .35, hp: 60, maxHp: 60, name: () => L("순경", "Officer"),
@@ -410,7 +393,7 @@
       u.blocked = Math.hypot(x - car.x, z - car.z) < dt * .24 ? u.blocked + dt : 0;
     }
 
-    K.wanted = { report, units, takePatrol, patrolLivery() { models ||= equipment(); return models.livery.clone(); }, get level() { return level; }, get reason() { return reason; },
+    K.wanted = { report, units, takePatrol, get level() { return level; }, get reason() { return reason; },
       get searching() { return searching; } };
     K.onFrame(dt => {
       if (!level) return;
@@ -420,7 +403,7 @@
         return;
       }
       if (pausedForKO) { pausedForKO = false; clear(); return; }
-      clock += dt; dispatchClock -= dt; sightClock -= dt; unseen += dt;
+      dispatchClock -= dt; sightClock -= dt; unseen += dt;
       if (dispatchClock <= 0 && units.length < Math.ceil(level / 2)) { dispatchClock = 1.8; dispatch(); }
       if (sightClock <= 0) {
         sightClock = .27;
@@ -431,11 +414,6 @@
         if (searching !== (unseen >= 3)) { searching = !searching; publish(); }
       }
       if (unseen >= 14 + level * 2) { clear(); K.toast?.(L("추격을 따돌렸습니다.", "You lost the police.")); return; }
-      if (models) {
-        const flash = Math.floor(clock * 5) % 2;
-        models.red.color.setHex(flash ? 0xff242c : 0x47131a);
-        models.blue.color.setHex(flash ? 0x142749 : 0x248eff);
-      }
       // The driver of a destroyed cruiser is out of the pursuit. An officer
       // already on foot can keep fighting after losing their car.
       for (let i = units.length - 1; i >= 0; i--) {

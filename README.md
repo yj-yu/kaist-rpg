@@ -1,5 +1,40 @@
 # KAIST RPG
 
+> **게임을 플레이하는 모든 사람이, 그 세계를 만드는 사람이 된다.**  
+> *Everyone who plays can help build the world.*
+
+## 우리가 함께 만드는 세계
+
+누구에게나 자신만의 캠퍼스가 있습니다. 좋아하는 벤치, 밤늦게까지 불이 켜져 있던 연구실, 친구와 걷던 길, 그리고 현실에서는 이루지 못했던 작은 상상들.
+
+KAIST RPG는 그 기억과 상상을 모아 살아 있는 온라인 세계로 만드는 공개 개발 프로젝트입니다. 완성된 게임을 일방적으로 제공하는 대신, 플레이어 모두에게 세계를 함께 만들어 갈 기회를 열어 두고자 합니다.
+
+코드를 몰라도 괜찮습니다. **프롬프트 한 줄, 좋아하는 장소의 사진 한 장, 이런 일이 일어났으면 좋겠다는 작은 소망도 개발의 출발점**이 될 수 있습니다. 오리연못의 거위가 왕이 되었으면 좋겠다는 상상도, 추억이 담긴 공간을 다시 만나고 싶다는 바람도 환영합니다.
+
+AI는 이 세계의 공동 개발자이자 관리자가 됩니다. 제안을 읽고 서로 어울리는 아이디어를 연결하며, 구현할 기능과 Pull Request의 우선순위를 검토하고, 기존 세계와 조화를 이루도록 코드를 만들고 테스트합니다. 변경 이유와 결과는 공개하고, 사람들의 피드백과 관리자의 검토를 통해 세계를 계속 가꾸어 나갑니다.
+
+모든 소망이 그대로 실현되는 것은 아닙니다. 다른 플레이어의 자유, 안전과 개인정보, 저작권, 게임의 균형과 성능을 존중하면서 가능한 형태를 찾아갑니다. 중요한 것은 누가 코드를 쓸 줄 아느냐가 아니라, 누가 이 세계에 어떤 이야기를 더하고 싶어 하느냐입니다.
+
+### 당신의 첫 번째 기여
+
+- [건의함에 소망 남기기](https://github.com/yj-yu/kaist-rpg/issues/new): 장소, 원하는 변화, 관련 사진이나 프롬프트를 자유롭게 남겨 주세요. 현재 게임 속 건의함은 공개 GitHub Issues로 연결됩니다. 사진은 직접 촬영했거나 공유 권한이 있는 것만 사용하고, 얼굴과 개인정보는 가려 주세요.
+- [다른 사람들의 상상 읽기](https://github.com/yj-yu/kaist-rpg/issues): 공감하는 아이디어에 의견을 남기고 함께 발전시켜 주세요.
+- [코드로 기여하기](https://github.com/yj-yu/kaist-rpg/pulls): 버그 수정, 새로운 퀘스트, 그래픽 개선 등 Pull Request를 환영합니다.
+
+**오늘 당신이 남긴 한 문장이 내일 누군가의 모험이 될 수 있습니다.**
+
+## A world built by everyone
+
+KAIST RPG is a publicly developed online world shaped by the people who play it. A favorite place, a photograph you have permission to share, a one-line prompt, or a small wish can become the starting point of a new adventure. No coding experience is required.
+
+Our vision is for AI to act as a co-developer and steward: connecting ideas, prioritizing features and reviewing pull requests, implementing and testing changes, and keeping the shared world coherent. Decisions should be transparent and open to community feedback and maintainer review. Not every suggestion can be implemented; privacy, rights, safety, balance and performance matter.
+
+[Share a wish](https://github.com/yj-yu/kaist-rpg/issues/new), [join the conversation](https://github.com/yj-yu/kaist-rpg/issues), or [contribute code](https://github.com/yj-yu/kaist-rpg/pulls). A sentence you leave today could become someone else's adventure tomorrow.
+
+This is our development vision, not a promise of automatic implementation for every submission. The repository is public; reuse is subject to applicable licenses and third-party asset terms.
+
+## 플레이 안내
+
 KAIST 대전 본원을 걸어 다니는 3D 캠퍼스 RPG입니다. 건물을 하나씩 찾아가며 경험치를 모으고, 탐험 퀘스트를 깨서 칭호를 올려 보세요.
 
 An open-world 3D RPG on KAIST's Daejeon campus. Walk around, discover buildings, clear exploration quests and level up. (English: add `?lang=en`)
@@ -8,12 +43,15 @@ An open-world 3D RPG on KAIST's Daejeon campus. Walk around, discover buildings,
 - 친구와 함께하려면 같은 게임 서버에서 **멀티**를 누르고 같은 방 코드로 입장하세요. 미니맵의 보라색 점이 다른 플레이어입니다. 이름표를 보고 다가가 F 또는 주먹 버튼으로 대결할 수 있습니다. 방당 최대 16명입니다.
 - **초대 링크 복사**로 방 코드를 공유할 수 있습니다. 같은 Wi-Fi에서 사용할 게임 서버는 Node.js 20 이상으로 `npm ci --prefix server`, `npm start --prefix server`를 차례로 실행하면 열립니다. 인터넷에서 따로 운영하는 서버가 있다면 멀티 창의 **서버 주소**에 입력하세요. [서버 실행 안내](server/README.md)
 - WASD 또는 방향키로 걷고 Shift로 달립니다. 마우스를 끌어 시점을 바꾸고 건물 옆에서 E로 건물 카드를 엽니다.
+- 건물이나 연못, 정문 같은 자리에는 로어가 숨어 있습니다. 건물 카드를 열거나 그 자리를 지나가면 발견하고 15 XP를 받습니다. 찾은 이야기는 L 키나 건물 카드의 **로어 수첩** 버튼으로 다시 볼 수 있습니다. 출처가 있는 실화, 캠퍼스에 도는 이야기, 지어낸 이야기는 따로 표시됩니다.
 - F 또는 왼쪽 클릭으로 바라보는 방향에 주먹을 휘두릅니다. 보행자는 맞으면 반격하고 오리는 주변 무리를 부릅니다. 주먹으로 상대를 쓰러뜨리면 10 XP를 받습니다. 내 HP가 0이 되면 화면이 회색으로 바뀌고 ‘과로’가 뜹니다. 잠시 뒤 본관 앞에서 체력을 회복합니다.
-- 세단, 경차, SUV, 순환 셔틀 옆에서 E를 눌러 운전석을 차지합니다. W/S로 가속하거나 후진하고 A/D로 조향합니다. 스페이스로 제동하고 E로 내립니다. 미니맵에서 파란 버스는 셔틀, 작은 회색 표시는 운행 중인 승용차입니다.
+- 아반떼, 레이, 봉고 탑차, PCX, 탐사 로봇 등 캠퍼스 차량 옆에서 E를 눌러 탑승합니다. W/S로 가속하거나 후진하고 A/D로 조향합니다. 스페이스로 제동하고 E로 내립니다. 미니맵에서 파란 버스는 셔틀, 작은 회색 표시는 운행 중인 승용차입니다.
+- 로드스터 Rocket은 스페이스를 누르는 동안 상승하고 놓으면 하강합니다. Ctrl을 누르면 부스트가 켜집니다. AMG SL 63은 R로 지붕을 여닫습니다. 휴대폰에서는 해당 차량에 타면 전용 버튼이 나타납니다. 무인 사이버캡은 E로 승객석에 타면 알아서 주행하며 E로 내릴 수 있습니다.
 - 북측 학생식당(카이마루) 정류장 표지에서 E를 눌러 OLEV 셔틀 운전 알바를 시작합니다. 미니맵을 따라 운전하고 각 정류장에 차문을 맞춰 세운 뒤 E로 승하차합니다. 학생 한 명을 목적지에 내려 줄 때마다 10 XP를 받고, 학생식당으로 돌아오면 한 바퀴가 끝납니다. 셔틀 안내창의 **노선도** 버튼에서 전체 경로와 다음 정류장을 볼 수 있습니다.
 - OLEV 정차 순서는 학생식당 → 스포츠컴플렉스 → 창의학습관 → 의과학연구센터 → 클리닉 → 나노종합기술원(NNFC) → 정문 → 신소재공학동 → KISTI → 희망·다솜관 → 외국인교수아파트 → 학생식당입니다. [KAIST 공식 노선도](https://www.kaist.ac.kr/kr/html/kaist/01140203.html)
 - 오리연못 앞 도로를 자유주행하면 횡단보도에서 어미와 새끼 세 마리를 만날 수 있습니다. 셔틀을 세워 마지막 새끼까지 보내 주면 5 XP를 받습니다. 오리를 치면 근처 무리가 달려와 부리로 들이받고 물러났다가 다시 돌진합니다. 빠르게 달리는 차에는 성체가 날아와 내려꽂습니다. 충돌하면 오리가 튕기고 차량도 조금 밀립니다. 같은 충격을 받아도 무거운 셔틀은 경차보다 덜 움직입니다.
 - 도보에서는 Shift로 달리면 지상 돌진(최고 27.4km/h)을 따돌릴 수 있습니다. 운전 중 성체의 비행 추격 속도는 46.8km/h이고, 가까이서 급강하할 때는 잠깐 64.8km/h까지 냅니다. 셔틀도 직선에서 속도를 유지하면 뒤따라오는 무리와 거리가 벌어집니다.
+- 태울관(N13) 옆 택시 승강장에는 지붕에 노란 등을 단 택시 두 대가 서 있습니다. 다른 승용차처럼 E로 타고 몰 수 있습니다.
 - 주행 중 E를 누르면 문을 열고 뛰어내립니다. 빈 차는 관성으로 계속 굴러갑니다. 계기판 기준 12km/h까지는 하차 피해가 없고, 50km/h에서는 19 HP, 100km/h 이상에서는 최대 HP 전부를 잃습니다.
 - 차에 타면 HP 아래에 남은 내구도가 퍼센트로 표시됩니다. 최대 내구도는 경차, 세단, SUV, 순찰차가 300이고 셔틀은 600입니다. 차량끼리 충돌하면 질량과 상대속도에 따라 각자 최대 내구도의 일정 비율을 잃습니다. 주먹과 성체 오리의 공격은 한 번에 5, 새끼 오리의 공격은 2를 깎습니다.
 - 내구도가 35% 이하로 떨어지면 연기가 나고, 0%가 되면 차가 폭발합니다. 폭발할 때 타고 있으면 HP가 0이 됩니다. 미리 뛰어내려도 차와 가까우면 피해를 입습니다.

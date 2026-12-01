@@ -471,7 +471,7 @@
       });
     }
     function advanceCrossing(dt) {
-      let v=K.vehicles.active;
+      let v=K.vehicles.passenger ? null : K.vehicles.active;
       if (K.net?.isHost) {
         // Pick the closest driver approaching the crossing, even if the host is elsewhere.
         let closest=v ? Math.hypot(v.x-center.x,v.z-center.z) : Infinity;
@@ -639,6 +639,8 @@
     }
 
     function bodyImpact(bird,v,belly,sweep) {
+      // Keep the bill, head and belly from applying the same contact twice while the bird recoils.
+      if (bird.recoil?.vehicle===v && !sweep) return null;
       // The torso can pass below a bus sill while the raised head meets its
       // bumper. Both probes follow the actual mesh dimensions and orientation.
       const c=Math.cos(bird.pitch),s=Math.sin(bird.pitch);
@@ -654,7 +656,7 @@
       // Either body can take the last step into contact. Attribute a road hit only
       // when the driver's chassis is actually travelling into the struck surface.
       const driver=K.ambient?.remoteDriver(v);
-      if((v===K.vehicles.active || driver) && bird.recoil?.vehicle!==v) {
+      if(((v===K.vehicles.active && v!==K.vehicles.passenger) || driver) && bird.recoil?.vehicle!==v) {
         const dx=outgoing.x-bird.velocity.x,dy=outgoing.y-bird.velocity.y,dz=outgoing.z-bird.velocity.z;
         const vx=v.impact?.vx ?? Math.sin(v.yaw)*v.speed+(v.recoil?.vx || 0);
         const vz=v.impact?.vz ?? Math.cos(v.yaw)*v.speed+(v.recoil?.vz || 0);
@@ -1074,6 +1076,23 @@
     let peace=false;
     try{peace=localStorage.getItem(peaceKey)==="1";}catch(e){}
     const peaceComplete=()=>peace&&researchProgress().degree&&captured.has("E14");
+    let peaceLoreDone=false;
+    function unlockPeaceLore(){
+      if(peaceLoreDone || !peaceComplete() || !K.lore) return;
+      const id="t_quackist_peace";
+      peaceLoreDone=!!K.lore.state?.got?.[id] || K.lore.find(id);
+    }
+    let labLoreChecked=-1,labLoreEligible=false,labLoreDone=false;
+    function unlockLabLore(){
+      if(labLoreDone || !K.lore) return;
+      if(!labLoreEligible && labLoreChecked!==captured.size){
+        labLoreChecked=captured.size;
+        labLoreEligible=K.buildings.some(B=>B.b.in && B.b.k==="lab" && captured.has(targetKey(B)));
+      }
+      if(!labLoreEligible)return;
+      const id="quackist_research_ethics";
+      labLoreDone=!!K.lore.state?.got?.[id] || K.lore.find(id);
+    }
     let siege=null;
     function siegeReady(){
       if(!siege)return false;
@@ -1127,6 +1146,8 @@
           if(nearby<2){K.toast?.(L("평화 협정에는 동료 두 마리가 필요해요.","Bring two flock members to sign the peace treaty."));return true;}
           peace=true;try{localStorage.setItem(peaceKey,"1");}catch(e){}
           K.rpg?.addXP(80,L("석림지 평화 협정","Seongnim Pond peace treaty"));
+          unlockPeaceLore();
+          K.toast?.(L("[사실] 넙죽이는 2014년 개정 UI와 함께 등장한 KAIST 캐릭터입니다.","[Fact] Nubzuki is a KAIST character introduced with the 2014 visual identity update."));
           K.toast?.(L("[창작] 넙죽이: 꽥꽥 공학사님, 이제 모두의 캠퍼스를 함께 지켜요! 평화 협정 체결.","[Fiction] Nubzuki: Honk graduate, let's care for our shared campus! Peace treaty signed."),true);
           return true;
         }
@@ -1168,7 +1189,7 @@
     }
     function toggleGoose() {
       if(possessed)return releaseGoose();
-      if(K.net?.online || K.vehicles?.active || K.vehicles?.transition ||
+      if(K.player.jumping || K.net?.online || K.vehicles?.active || K.vehicles?.transition ||
          K.combat.down || K.combat.recovering)return false;
       const P=K.player;
       const bird=flock.filter(b=>(b.kind==="goose"||b.kind==="grey") &&
@@ -1236,6 +1257,8 @@
         followers.delete(b);if(b.mode==="escort")b.mode=b.hp>0?"return":"rest";
       }
       if(possessed)tickSiege(dt);
+      if(peace)unlockPeaceLore();
+      unlockLabLore();
       const camera=K.camera.position,replica=K.net?.online && !K.net.isHost;
       if(!replica)advanceCrossing(dt);
       for(const district of districts) {
