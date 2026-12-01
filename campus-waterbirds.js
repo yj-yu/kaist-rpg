@@ -422,7 +422,7 @@
       const focus=source || K.net?.id || "";
       let first=false;
       for(const bird of flock) {
-        if(bird.hp<=0 || bird.mode==="rest" || bird.position.distanceTo(at)>75)continue;
+        if(bird.hp<=0 || bird.mode==="rest" || bird.mode==="possessed" || bird.mode==="escort" || bird.position.distanceTo(at)>75)continue;
         const district=bird.district;
         if(district===pond && crossingState.active)safe=false;
         first ||= !district.anger;
@@ -939,6 +939,12 @@
           const water=K.waterAt(P.pos.x,P.pos.z),road=K.roadAt(P.pos.x,P.pos.z);
           bird.swimming=water!==null && !(road?.bridge || road?.waterCrossing);
           bird.hop=0;bird.pitch=0;
+        } else if(!replica && followers.has(bird) && possessed && bird.mode==="escort" && !bird.recoil){
+          const p=K.player.pos,index=[...followers].indexOf(bird);
+          const row=1+Math.floor(index/2),side=index%2===0?-1:1;
+          const x=p.x-Math.sin(K.player.yaw)*row*1.4+Math.cos(K.player.yaw)*side*row*.8;
+          const z=p.z-Math.cos(K.player.yaw)*row*1.4-Math.sin(K.player.yaw)*side*row*.8;
+          move(bird,x,z,8,dt);
         } else if(!replica)advance(bird,dt);
         if(bird!==possessed && !replica && dt && (!bird.recoil || bird.recoil===priorKick)) {
           if(!priorKick) {
@@ -999,11 +1005,64 @@
     for(const bird of flock)patrol(bird,0);
     // Local-only possession: the original flock rig remains the visible avatar.
     let possessed=null, human=null;
+    const followers=new Set(), captured=new Set();
+    const MAX_FOLLOWERS=5;
+    const missions={
+      food:["학식 연구소","Cafeteria research lab"],
+      library:["조용한 꽥꽥 학회","Silent honk symposium"],
+      lab:["거위 군집 알고리즘","Goose swarm algorithm"],
+      lecture:["꽥꽥 공개 강의","Public honk lecture"],
+      admin:["거위 학생회","Goose student council"]
+    };
+    let siege=null;
+    function releaseFollower(bird) {
+      followers.delete(bird);
+      if(bird.mode==="escort"){
+        bird.mode="patrol";bird.trail.length=0;bird.gait=0;patrol(bird,0);
+      }
+    }
+    function targetBuilding(){
+      const p=K.player.pos;
+      return K.buildingsNear(p.x,p.z,12)
+        .filter(B=>B.b.in && missions[B.b.k] && (B.b.d || B.b.osm))
+        .map(B=>({B,d:K.distToBuilding(B,p.x,p.z)}))
+        .filter(x=>x.d<=8)
+        .sort((a,b)=>a.d-b.d)[0]?.B || null;
+    }
+    const targetKey=B=>B.b.d || "osm"+B.b.osm;
+    function beginSiege(){
+      if(!possessed)return false;
+      if(siege)return true;
+      const B=targetBuilding();
+      if(!B){K.toast?.(L("연구동, 강의동, 식당, 도서관 또는 본관 가까이 가세요.","Approach a lab, lecture hall, cafeteria, library or administration building."));return true;}
+      if(captured.has(targetKey(B))){K.toast?.(L("이미 꽥꽥 인증을 받은 건물입니다.","This building already has honk certification."));return true;}
+      if(followers.size<2){K.toast?.(L("F로 동료 거위 두 마리 이상을 모집하세요.","Honk with F to recruit at least two geese."));return true;}
+      siege={B,elapsed:0};
+      K.toast?.(L("공성전 시작! 건물 근처에서 군단과 6초 동안 버티세요.","Siege started! Stay near the building with your flock for six seconds."));
+      return true;
+    }
+    function tickSiege(dt){
+      if(!siege)return;
+      const p=K.player.pos;
+      const nearby=[...followers].filter(b=>b.mode==="escort" && b.position.distanceToSquared(p)<=100).length;
+      if(K.distToBuilding(siege.B,p.x,p.z)>10 || followers.size<2){
+        siege=null;K.toast?.(L("공성전 중단","Siege cancelled"));return;
+      }
+      if(nearby<2)return;
+      siege.elapsed+=dt;
+      if(siege.elapsed<6)return;
+      const B=siege.B; siege=null;captured.add(targetKey(B));
+      const title=L(...missions[B.b.k]);
+      K.rpg?.addXP(40,title);
+      K.toast?.(L("점령 완료: ","Captured: ")+title,true);
+    }
     const L=(ko,en)=>I18N.L(ko,en);
     function releaseGoose() {
       if(!possessed)return false;
       const bird=possessed,P=K.player;
-      possessed=null;bird.mode="patrol";bird.trail.length=0;
+      possessed=null;siege=null;
+      for(const follower of [...followers])releaseFollower(follower);
+      bird.mode="patrol";bird.trail.length=0;
       bird.recoil=null;bird.flinch=0;bird.hop=0;bird.pitch=0;
       patrol(bird,0);
       P.pos.copy(human.pos);P.yaw=human.yaw;P.cam.dist=human.dist;P.speed=0;
@@ -1035,11 +1094,20 @@
       if(!possessed)return false;
       if(time-honkTime<.8)return true;
       honkTime=time;
-      K.toast?.(L("꽥! 거위의 연구가 시작됐다.","HONK! Goose research begins."));
+      const p=K.player.pos;
+      const candidates=flock.filter(b=>b!==possessed && (b.kind==="goose"||b.kind==="grey") &&
+        b.mode==="patrol" && b.hp>0 && !b.recoil && b.position.distanceToSquared(p)<=144)
+        .sort((a,b)=>a.position.distanceToSquared(p)-b.position.distanceToSquared(p));
+      for(const b of candidates){
+        if(followers.size>=MAX_FOLLOWERS)break;
+        followers.add(b);b.mode="escort";b.trail.length=0;
+      }
+      K.toast?.(L("꽥! 거위 군단 ","HONK! Flock ")+followers.size+"/"+MAX_FOLLOWERS);
       return true;
     }
     K.waterbirds={flock,crossing:crossingState,shouldYield,
-      get possessed(){return possessed;},toggleGoose,releaseGoose,honk,
+      get possessed(){return possessed;},toggleGoose,releaseGoose,honk,beginSiege,
+      gooseStatus:()=>({active:!!possessed,followers:followers.size,captured:captured.size,progress:siege?Math.min(1,siege.elapsed/6):null}),
       humanPosition:()=>human?.pos,
       roomState:()=>[pond.anger,pond.focus,crossingStart,crossed,Number(armed),Number(crossingState.active)],
       applyRoomState(state) {
@@ -1061,6 +1129,10 @@
       time+=dt;
       if(possessed && (K.net?.online || K.combat.down || K.combat.recovering ||
         !possessed.hp || possessed.recoil || possessed.mode!=="possessed"))releaseGoose();
+      for(const b of [...followers])if(!b.hp || b.recoil || b.mode!=="escort"){
+        followers.delete(b);if(b.mode==="escort")b.mode="return";
+      }
+      if(possessed)tickSiege(dt);
       const camera=K.camera.position,replica=K.net?.online && !K.net.isHost;
       if(!replica)advanceCrossing(dt);
       for(const district of districts) {
