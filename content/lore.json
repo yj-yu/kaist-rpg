@@ -2,6 +2,7 @@
  "v": 1,
  "note": "장소에 붙는 로어. cat true 는 공개 자료로 확인한 사실이고 src 에 출처를 단다(정리본은 docs/CONTENT.md). cat say 는 캠퍼스 사람들 사이에 도는 이야기로, 공개 자료로 확인하지 못했으니 \"라고 한다\"로 쓰고 src 없이 둔다. cat tale 은 지어낸 이야기이고 화면에도 그렇게 표시된다. 건물에 붙이면 d(건물 번호), 필요하면 osm 을 쓰고, 길이나 연못처럼 건물이 아닌 곳은 c [x,z] 와 r(미터)을 쓴다. 실존 인물 이름 금지. 각 항목에 en 을 같이 둔다. id 는 저장 파일이 기억하므로 바꾸지 않는다.",
  "lore": [
+  {"id":"strawberry-robot-delivery","cat":"true","y":"2014","d":"E9","where":"학술문화관","t":"2014년 딸기축제에서는 무인자동차와 무인항공기를 연결해 잔디밭의 주문자에게 딸기를 배달하는 기술을 시연했다.","src":"https://news.kaist.ac.kr/site/news/html/news/index.php?GotoPage=140&mng_no=1519&mode=V&skey=keyword&sval=S","en":{"where":"Academic Cultural Complex","t":"At the 2014 strawberry festival, an autonomous car and aircraft demonstrated strawberry deliveries to customers on the lawn."}},
   {"id":"kitsat1","cat":"true","y":"1992","d":"E13","where":"인공위성연구센터",
    "t":"1992년 8월 11일, 이 연구센터가 개발을 맡은 우리별 1호가 남미 기아나의 쿠루 우주센터에서 올라갔다. 무게 48.6kg짜리 작은 위성이었고, 한국은 스물두 번째 위성 보유국이 됐다.",
    "src":"https://www.etnews.com/201209110608",
