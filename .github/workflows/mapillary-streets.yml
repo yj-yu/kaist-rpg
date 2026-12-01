@@ -1,0 +1,51 @@
+name: Mapillary street evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, tools/mapillary-street-evidence]
+    paths:
+      - '.github/workflows/mapillary-streets.yml'
+      - 'tools/review_mapillary_streets.py'
+  schedule:
+    - cron: '20 16 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: kaist-mapillary-streets
+  cancel-in-progress: false
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check collector and road sampling
+        run: |
+          python -m py_compile tools/review_mapillary_streets.py
+          python - <<'PY'
+          import json, sys
+          sys.path.insert(0, 'tools')
+          from review_mapillary_streets import samples, select
+          world=json.load(open('campus.json'))
+          points=samples(world,30)
+          assert len(points)==30 and len(set(points))==30
+          assert select([],world['origin'],24)==[]
+          print('Road sampling passed:',len(points))
+          PY
+      - name: Collect and attribute street photographs
+        env:
+          MAPILLARY_ACCESS_TOKEN: ${{ secrets.MAPILLARY_ACCESS_TOKEN }}
+          MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
+        run: python tools/review_mapillary_streets.py --max-queries 30 --limit 24
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kaist-mapillary-streets
+          path: evidence/mapillary-streets/
+          if-no-files-found: ignore
+          retention-days: 14
