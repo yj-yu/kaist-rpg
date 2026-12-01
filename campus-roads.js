@@ -256,7 +256,7 @@
         `#include <color_fragment>
         float grit=texture2D(roadGrain,groundXZ/2.15).r-.50;
         float mottling=texture2D(roadGrain,groundXZ/59.).g-.5;
-        if (Math.abs(surface-28.)<.5) {
+        if (abs(surface-28.)<.5) {
           // OSM grass_paver: original procedural open-cell paving; pattern size is an estimate.
           vec2 tile=groundXZ/vec2(.28,.40);
           vec2 aa=max(fwidth(tile),vec2(.001));
