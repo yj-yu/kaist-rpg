@@ -27,7 +27,7 @@ K.onBuilt(()=>{
    }catch{}
  }
  refresh();setInterval(refresh,15*60*1000);
- const day=new T.Color("#bcd7ee"),night=new T.Color("#101a35"),cloud=new T.Color("#8998a6"),sky=new T.Color();
+ const day=new T.Color("#bcd7ee"),night=new T.Color("#050a18"),cloud=new T.Color("#8998a6"),sky=new T.Color();
  const ambient=scene.children.find(x=>x.isAmbientLight);
  const baseFog=scene.fog.far, baseNear=scene.fog.near;
  const count=K.mobile?160:420, arr=new Float32Array(count*3);
@@ -45,9 +45,10 @@ K.onBuilt(()=>{
    const light=daylight(), cover=Math.max(0,Math.min(1,(w?.cloud_cover||0)/100));
    sky.copy(day).lerp(cloud,cover*.7).lerp(night,1-light);scene.background.copy(sky);scene.fog.color.copy(sky);
    const fog=[45,48].includes(code);scene.fog.near=fog?35:baseNear;scene.fog.far=fog?180:baseFog*(.65+.35*light);
-   K.sun.intensity=.08+2.12*light*(1-cover*.55);K.hemi.intensity=.28+.82*light;if(ambient)ambient.intensity=.18+.27*light;
+   K.sun.intensity=.015+2.185*light*(1-cover*.55);K.hemi.intensity=.09+1.01*light;if(ambient)ambient.intensity=.035+.415*light;
+   K.renderer.toneMappingExposure=.52+.53*light;
    const condition=!w?L("날씨 미확인","Weather unavailable"):snow?L("눈","Snow"):rain?L("비","Rain"):fog?L("안개","Fog"):cover>.65?L("흐림","Cloudy"):cover>.25?L("구름","Partly cloudy"):L("맑음","Clear");
-   label.textContent=fmt.format(new Date(clock()))+" KST · "+condition+(w?" "+Math.round(w.temperature_2m)+"°C":"")+(synced?"":" · "+L("기기 시간","device clock"));
+   label.textContent=fmt.format(new Date(clock()))+" KST · "+(light<.1?L("밤","Night"):L("낮/황혼","Day/twilight"))+" · "+condition+(w?" "+Math.round(w.temperature_2m)+"°C":"")+(synced?"":" · "+L("기기 시간","device clock"));
  });
 });
 })();
