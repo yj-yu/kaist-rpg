@@ -9,6 +9,9 @@
   const pond = ["#536e6b", "#0000ff"],
     earth = ["#98876a", "#00c000"];
   const surfaces = {
+    residential: ["#a09a8b","#000000"],
+    commercial: ["#a19a8f","#000000"],
+    retail: ["#aca499","#000000"],
     farmland: ["#928d5b", "#c44000"],
     orchard: woodland,
     park: lawn,
@@ -61,7 +64,7 @@
       indices = [],
       [x0, z0, x1, z1] = D.bounds;
     const sx = (D.hm.n - 1) / (x1 - x0),
-      sz = (D.hm.n - 1) / (z1 - z0);
+      sz = ((D.hm.rows || D.hm.n) - 1) / (z1 - z0);
     function line(a, b, width = 0.11) {
       const dx = b[0] - a[0],
         dz = b[1] - a[1],
@@ -694,7 +697,7 @@
     // 저해상도 위성 분류는 OSM이 표면을 명시하지 않은 구역에만 남는다.
     const seedCover = async () => {
       const image = new Image();
-      image.src = "content/ground/cover.png";
+      image.src = D.districtSigns ? "content/districts/cover.png" : "content/ground/cover.png";
       await image.decode();
       const small = () => {
         const c = document.createElement("canvas");

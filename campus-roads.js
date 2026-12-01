@@ -56,7 +56,8 @@
     cream: 23,
     drain: 24,
     joint: 25,
-    travelled: 26
+    travelled: 26,
+    rodeoPaving: 27
   };
   const palette = [
     "#64666b",
@@ -85,7 +86,8 @@
     "#deca96",
     "#615f60",
     "#484349",
-    "#64666b"
+    "#64666b",
+    "#a3a2a0"
   ];
   const dot = (p, q) => p[0] * q[0] + p[1] * q[1];
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -252,7 +254,19 @@
         `#include <color_fragment>
         float grit=texture2D(roadGrain,groundXZ/2.15).r-.50;
         float mottling=texture2D(roadGrain,groundXZ/59.).g-.5;
-        if (surface>25.5 || surface<.5 || abs(surface-4.)<.5 || abs(surface-17.)<.5 || (surface>20.5 && surface<22.5)) {
+        if (surface>26.5) {
+          // Gung-dong Rodeo Street: grey rectangular pavers, narrow cream borders and darker centre.
+          vec2 tile=alongRoad/vec2(.22,.44);vec2 fw=max(fwidth(tile),vec2(.001));
+          tile.y+=.5*mod(floor(tile.x),2.);
+          float tone=texture2D(roadGrain,(mod(floor(tile),251.)+.5)/256.).b-.5;
+          vec2 seam=abs(fract(tile+.5)-.5);
+          vec2 joint=1.-smoothstep(vec2(0.),vec2(.022,.013)+fw*.5,seam);
+          float near=1.-smoothstep(.25,1.,max(fw.x,fw.y));
+          float side=abs(alongRoad.x);
+          diffuseColor.rgb*=1.+grit*.15+near*(tone*.28-max(joint.x,joint.y)*.3);
+          diffuseColor.rgb*=mix(.86,1.13,smoothstep(1.55,1.76,side));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.61,.48,.26),.78*(1.-smoothstep(.07,.10,abs(side-1.68))));
+        } else if (surface>25.5 || surface<.5 || abs(surface-4.)<.5 || abs(surface-17.)<.5 || (surface>20.5 && surface<22.5)) {
           float seal=texture2D(roadGrain,groundXZ/9.8).a;
           vec2 rotated=mat2(.8,-.6,.6,.8)*groundXZ;
           float blend=smoothstep(-.55,.55,sin(groundXZ.x*.17+groundXZ.y*.41));
@@ -412,6 +426,8 @@
       pieces.push(obj);
     }
     function makeWay(r, tag, synthetic = false) {
+      if(r.n==="궁동로18번길" || r.n==="대학로151번길")
+        tag={...tag,rodeoEastWest:r.n==="궁동로18번길",rodeoNorthSouth:r.n==="대학로151번길"};
       const type = r.t.replace(/_link$/, ""),
         drive = motor.has(type);
       if (r.tu || tag.indoor || typeof width[type] !== "number") return;
@@ -1303,11 +1319,15 @@
           : insideForecourt(piece)
             ? kind.forecourtAsphalt
             : f.k;
-      const travelled = surface===kind.asphalt && f.drive && piece.left;
+      const centre=piece.p[0];
+      const rodeo=piece.left && !f.crossing && (
+        (f.tag.rodeoEastWest && centre[0]>-1120 && centre[0]<-912) ||
+        (f.tag.rodeoNorthSouth && centre[1]>782 && centre[1]<862));
+      const travelled = !rodeo && surface===kind.asphalt && f.drive && piece.left;
       const laneCount=f.tag.lanes || (f.tag.oneway || f.half<2.65 ? 1 : 2);
       const pavementUV=travelled ? q=>[(piece.uv(q)[0]/(2*f.half)+.5)*laneCount,laneCount] : piece.uv;
       for (const poly of cut(piece.p, blockers))
-        for (const patch of rampPatches(poly, piece.ramps)) drape(patch, f.height, travelled?kind.travelled:surface, pavementUV);
+        for (const patch of rampPatches(poly, piece.ramps)) drape(patch, f.height, rodeo?kind.rodeoPaving:travelled?kind.travelled:surface, pavementUV);
       if (f.drive) {
         if (f.riverDeck && piece.left) for (const edge of [piece.left,piece.right]) border(piece,edge,[],true);
         laneLines(piece, near);

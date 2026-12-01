@@ -4,7 +4,10 @@
   const $ = id => document.getElementById(id), L = (a, b) => I18N.L(a, b);
   const prog = (v, m) => { $("loadbar").style.width = v + "%"; if (m) $("loadmsg").textContent = m; try { window.KaistLoading?.progress(v,m); } catch (e) { console.warn(e); } };
   prog(10, L("지도 펴는 중", "Unfolding the map"));
-  fetch("campus.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(D => {
+  const json = r => { if (!r.ok) throw Error(r.status); return r.json(); };
+  Promise.all([fetch("campus.json").then(json), fetch("content/districts/map.json"+new URL(document.currentScript.src).search).then(json).catch(e=>{
+    console.warn("District map unavailable", e); return null;
+  })]).then(([base,town])=>window.KaistDistrictMap(base,town)).then(D => {
     prog(55, L("건물 세우는 중", "Raising buildings"));
     return new Promise(r => requestAnimationFrame(() => setTimeout(() => r(D), 0)));
   }).then(D => {

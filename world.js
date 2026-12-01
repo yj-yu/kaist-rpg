@@ -69,11 +69,12 @@
     const PAL = { lecture: ["#d9d2c5", "#cfc6b6", "#e2dccf"], lab: ["#cfd3d6", "#c3c8cc", "#d8dadb"], dorm: ["#e6d9c4", "#d8c3a6", "#eadfcd"], food: ["#e9d4b8", "#dcc7a9"], library: ["#c9b9a0", "#bba98f"], club: ["#d6d9df", "#e0e3e8"], admin: ["#e8e4da", "#dcd6c8"], other: ["#d0ccc4", "#c6c1b8"] };
     const ROOFC = ["#8a8f93", "#7d8a7b", "#9a9488", "#6f7c86"];
     const wp = [], wn = [], wu = [], wc = [], rp = [], rn = [], rc = [];
+    const streetscape = window.KaistDistrictBuildings(K);
     const blds = []; K.buildings = blds;
     const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
     const col = new T.Color();
     D.b.forEach((b, idx) => {
-      const surveyed = campusFacades.footprint(b), holes = (surveyed?.holes || []).map(ring => ring.slice());
+      const surveyed = campusFacades.footprint(b), holes = (surveyed?.holes || b.holes || []).map(ring => ring.slice());
       let p = (surveyed?.outer || b.p).slice(); if (p.length < 3) return;
       let area = 0; for (let i = 0; i < p.length; i++) { const a = p[i], c = p[(i + 1) % p.length]; area += a[0] * c[1] - c[0] * a[1]; }
       if (area < 0) p.reverse(); // 바깥을 보는 벽이 되게 한 방향으로
@@ -85,6 +86,8 @@
       let top = gmax + (b.h || 8);
       if (campusFacades.applies(b)) {
         top = campusFacades.add(b, p, y0, holes);
+      } else if (b.district != null) {
+        streetscape.add(b,p,holes,y0,gmax,top);
       } else {
         const r = hash(String(b.osm || idx));
         const pal = PAL[b.k] || PAL.other; col.set(b.col && /^#|^[a-z]+$/.test(b.col) ? b.col : pal[Math.floor(r * pal.length)]);
@@ -143,6 +146,7 @@
       edgeDistance(B.p); B.holes.forEach(edgeDistance); return m;
     };
 
+    K.districtMeshes = streetscape.finish();
     window.KaistCampusCanopy(K);
 
     /* 그리기 */

@@ -15,3 +15,12 @@
 원본 OSM에서 포장 자료를 추출하려면 `python3 tools/fetch_osm.py`, `python3 tools/build_road_data.py` 순서로 실행한다. Python에 rasterio, Pillow, NumPy를 설치하면 `tools/build_ground_cover.py`로 피복 이미지를, `tools/build_tree_canopy.py`로 수관 위치를 다시 만들 수 있다. 수관 생성에는 Node.js와 생성된 OSM 자료도 사용한다.
 
 건물 외관, 동문, 도로와 식재 형태를 확인한 현장 사진의 출처는 [동측](realism-east.md), [북측](realism-north.md), [서측](realism-west.md), [부속동](realism-annex.md), [도로·지면](realism-ground.md)에 정리했다.
+
+## 어은동·궁동
+
+- 도로, 건물, 출입구 및 시설물은 © OpenStreetMap contributors, ODbL 1.0이다. 교내의 기존 OSM 지물은 원래 식별자를 유지했다. [OpenStreetMap](https://www.openstreetmap.org/copyright)
+- 빠진 건물 외곽은 Overture Maps Foundation의 2026-11-18 buildings에서 가져왔다. 여러 타일에 걸친 같은 식별자의 형상을 합쳤으며 OSM 건물과 겹치면 기존 형상을 우선했다. 이 데이터에는 OpenStreetMap 및 Qian Shi 외 연구진의 동아시아 건물 벡터 자료(CC BY 4.0)가 포함된다. 가공한 지도 데이터는 ODbL 1.0으로 제공한다. [Overture 출처](https://docs.overturemaps.org/attribution/) · [동아시아 건물 벡터 자료](https://doi.org/10.5281/zenodo.8174931)
+- 법정동 범위는 국가공간정보포털 경계를 WGS84로 변환·단순화한 자료를 사용했다. 주소와 상호는 소상공인시장진흥공단의 2025년 6월 대전 상가(상권)정보다. 표지 디자인과 현재 영업 여부는 조사 자료에 포함되지 않는다. [법정동 경계](https://github.com/KnellBalm/kr-admin-geojson) · [상가(상권)정보](https://www.data.go.kr/data/15083033/fileData.do)
+- 한빛아파트, 유성구청, 궁동 로데오거리, 정심화국제문화회관은 지역·학교 사진을 참고해 게임 도형으로 그렸다. [한빛](https://daejeon.go.kr/drh/drhStoryDaejeonView.do?boardId=blog_0001&menuSeq=1628&ntatcSeq=1318264037&pageIndex=1) · [구청](https://www.welfarehello.com/community/hometownNews/30b671ee-cf7c-4816-b555-a8d44612667e) · [로데오거리](https://www.welfarehello.com/community/hometownNews/80fbf66a-fd7b-43f5-8fd0-d0007cd44b7a) · [정심화국제문화회관](https://plus.cnu.ac.kr/_prog/_board/?code=sub01_010802&mode=V&no=2492631&site_dvs_cd=kr)
+
+`python tools/fetch_districts.py`, `python tools/build_districts.py`, `python tools/build_ground_cover.py --districts` 순서로 지도와 피복을 생성한다. 지형은 기존 캠퍼스 격자 간격과 표고를 보존해 확장한다. OSM의 높이·층수 태그를 우선하고, 정보가 없으면 용도와 확인된 영업층을 참고해 높이를 추정한다. 외곽 자료가 없고 사업장 건물 위치가 확인되는 곳은 주변 도로·기존 건물·공공 공간을 비운 작은 추정 외곽을 사용한다. `footprintSource: "address-estimate"`로 구분한다. 창 간격, 여닫이문, 지붕 마감, 간판 배치와 작은 시설물 치수는 게임 재현값이다.

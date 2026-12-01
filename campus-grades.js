@@ -4,11 +4,11 @@
   const clip = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 
   // THREE.PlaneGeometry는 북동점과 남서점을 이은 대각선에서 한 칸을 나눈다.
-  function sample(values, side, u, v) {
+  function sample(values, side, u, v, rows = side) {
     const x = clip(u, 0, side - 1),
-      z = clip(v, 0, side - 1);
+      z = clip(v, 0, rows - 1);
     const col = Math.min(side - 2, Math.floor(x)),
-      row = Math.min(side - 2, Math.floor(z));
+      row = Math.min(rows - 2, Math.floor(z));
     const fx = x - col,
       fz = z - row,
       i = row * side + col;
@@ -36,15 +36,15 @@
 
   window.KaistTerrainGrades = function (data) {
     const [x0, z0, x1, z1] = data.bounds,
-      side = data.hm.n;
+      side = data.hm.n, rows = data.hm.rows || side;
     const dx = (x1 - x0) / (side - 1),
-      dz = (z1 - z0) / (side - 1);
+      dz = (z1 - z0) / (rows - 1);
     let base = Infinity;
     for (const h of data.hm.v) base = Math.min(base, h);
-    base = Math.floor(base);
+    base = data.hm.base ?? Math.floor(base);
     const source = Float32Array.from(data.hm.v, (h) => h - base),
       heights = source.slice();
-    const read = (values, x, z) => sample(values, side, (x - x0) / dx, (z - z0) / dz);
+    const read = (values, x, z) => sample(values, side, (x - x0) / dx, (z - z0) / dz, rows);
     const raw = (x, z) => read(source, x, z),
       hAt = (x, z) => read(heights, x, z);
     const cell = Math.hypot(dx, dz);
@@ -59,7 +59,7 @@
       const left = Math.max(0, Math.floor((minX - x0) / dx)),
         right = Math.min(side - 1, Math.ceil((maxX - x0) / dx));
       const top = Math.max(0, Math.floor((minZ - z0) / dz)),
-        bottom = Math.min(side - 1, Math.ceil((maxZ - z0) / dz));
+        bottom = Math.min(rows - 1, Math.ceil((maxZ - z0) / dz));
       for (let r = top; r <= bottom; r++)
         for (let c = left; c <= right; c++) {
           const x = x0 + c * dx,
@@ -345,11 +345,11 @@
         const subdivisions = body.name === "오리연못" ? 8 : 4,
           margin = cell / subdivisions;
         const columns = ring.map((p) => (p[0] - x0) / dx),
-          rows = ring.map((p) => (p[1] - z0) / dz);
+          ringRows = ring.map((p) => (p[1] - z0) / dz);
         const left = clip(Math.floor(Math.min(...columns)), 0, side - 2),
           right = clip(Math.floor(Math.max(...columns)), 0, side - 2);
-        const top = clip(Math.floor(Math.min(...rows)), 0, side - 2),
-          bottom = clip(Math.floor(Math.max(...rows)), 0, side - 2);
+        const top = clip(Math.floor(Math.min(...ringRows)), 0, rows - 2),
+          bottom = clip(Math.floor(Math.max(...ringRows)), 0, rows - 2);
         for (let row = top; row <= bottom; row++)
           for (let col = left; col <= right; col++) {
             const key = row * side + col;
@@ -376,9 +376,9 @@
       }
     const islandHeight = (x, z) => {
       const u = clip((x - x0) / dx, 0, side - 1),
-        v = clip((z - z0) / dz, 0, side - 1),
+        v = clip((z - z0) / dz, 0, rows - 1),
         col = Math.min(side - 2, Math.floor(u)),
-        row = Math.min(side - 2, Math.floor(v));
+        row = Math.min(rows - 2, Math.floor(v));
       const tile = tiles.get(row * side + col);
       return tile
         ? sample(tile.y, tile.subdivisions + 1, (u - col) * tile.subdivisions, (v - row) * tile.subdivisions)
@@ -386,10 +386,10 @@
     };
 
     function geometry(T) {
-      const g = new T.PlaneGeometry(x1 - x0, z1 - z0, side - 1, side - 1);
+      const g = new T.PlaneGeometry(x1 - x0, z1 - z0, side - 1, rows - 1);
       g.rotateX(-Math.PI / 2);
       const position = g.attributes.position;
-      for (let row = 0; row < side; row++)
+      for (let row = 0; row < rows; row++)
         for (let col = 0; col < side; col++) {
           const i = row * side + col;
           position.setXYZ(i, x0 + col * dx, heights[i], z0 + row * dz);
@@ -397,7 +397,7 @@
       const pos = Array.from(position.array),
         uv = Array.from(g.attributes.uv.array),
         indices = [];
-      for (let row = 0; row < side - 1; row++)
+      for (let row = 0; row < rows - 1; row++)
         for (let col = 0; col < side - 1; col++) {
           if (tiles.has(row * side + col)) continue;
           const first = 6 * (row * (side - 1) + col);
@@ -412,7 +412,7 @@
             const cx = tile.col + i / subdivisions,
               cz = tile.row + j / subdivisions;
             pos.push(x0 + cx * dx, tile.y[j * stride + i], z0 + cz * dz);
-            uv.push(cx / (side - 1), 1 - cz / (side - 1));
+            uv.push(cx / (side - 1), 1 - cz / (rows - 1));
           }
         for (let j = 0; j < subdivisions; j++)
           for (let i = 0; i < subdivisions; i++) {

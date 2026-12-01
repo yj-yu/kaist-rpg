@@ -1,0 +1,29 @@
+/* Extend the existing world in its original metre coordinates and keep saved building indices stable. */
+window.KaistDistrictMap = function (D, town) {
+  if (!town) return D;
+  const {cols,rows,left,top,bounds,dm}=town.grid;
+  const original=D.hm.n, v=new Float32Array(cols*rows);
+  let i=0;
+  for (let z=0;z<rows;z++) for (let x=0;x<cols;x++) {
+    v[z*cols+x]=x>=left && x<left+original && z>=top && z<top+original
+      ? D.hm.v[(z-top)*original+x-left] : dm[i++]*.1;
+  }
+  D.hm={n:cols,rows,v,base:Math.floor(Math.min(...D.hm.v))}; D.bounds=bounds;
+  const buildings=new Map(D.b.filter(b=>b.osm).map(b=>[b.osm,b]));
+  for (const b of town.b) {
+    const old=b.legacyIndex!=null ? D.b[b.legacyIndex] : buildings.get(b.osm);
+    if (old && !old.in) {
+      const id=old.osm;
+      Object.assign(old,b,{osm:id});
+    } else if (!old) D.b.push(b);
+  }
+  D.r.push(...town.r);D.a.push(...town.a);D.districtStarts={eoeun:{x:-476,z:855,yaw:0},gung:{x:-973,z:812,yaw:0}};
+  D.districtSigns=town.labels;D.districtFurniture=town.furniture;
+  const map=window.KaistRoadData;
+  function addNodes(list,more){
+    const existing=new Set(list.map(n=>n.x+","+n.z));
+    for(const item of more)if(!existing.has(item.x+","+item.z))list.push(item);
+  }
+  addNodes(map.crossings,town.crossings);addNodes(map.humps,town.humps);
+  return D;
+};

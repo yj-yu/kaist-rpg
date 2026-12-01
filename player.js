@@ -175,7 +175,9 @@
     };
     P.respawn();
     try {
-      const s = JSON.parse(localStorage.getItem("kaist.pos"));
+      const area=new URLSearchParams(location.search).get("area");
+      const s = (area && Object.hasOwn(K.D.districtStarts||{},area) && K.D.districtStarts[area])
+        || JSON.parse(localStorage.getItem("kaist.pos"));
       if (s && s.x > X0 && s.x < X1 && s.z > Z0 && s.z < Z1) {
         const [x, z] = findLanding(s.x, s.z) || spawn;
         P.pos.set(x, hAt(x, z), z);

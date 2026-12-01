@@ -26,8 +26,10 @@
   let cardB = null;
   function openCard(B, res) {
     cardB = B; const b = I18N.lang === "en" && B.b.en ? Object.assign({}, B.b, { n: B.b.en }) : B.b;
-    const name = b.n || (b.d ? b.d : L("이름 없는 건물", "Unnamed building"));
-    const sub = [b.d, L(KIND[b.k]?.[0] || "기타", KIND[b.k]?.[1] || "Other"), L(`${B.floors}층`, `${B.floors} floors`), b.in ? "" : L("캠퍼스 밖", "Off campus")].filter(Boolean).join("   ");
+    const name = b.n || b.d || b.address || L("이름 없는 건물", "Unnamed building");
+    const district=b.district===0?L("어은동","Eoeun-dong"):b.district===1?L("궁동","Gung-dong"):"";
+    const floors=district && b.hs==="default" ? L(`약 ${B.floors}층`,`about ${B.floors} floors`) : L(`${B.floors}층`, `${B.floors} floors`);
+    const sub = [b.d, L(KIND[b.k]?.[0] || "기타", KIND[b.k]?.[1] || "Other"), floors, district || (b.in ? "" : L("캠퍼스 밖", "Off campus")), b.address && b.address!==name ? b.address : "", b.footprintSource==="address-estimate" ? L("주소 기반 추정 외곽","Estimated footprint") : ""].filter(Boolean).join("   ");
     const f = res && res.fact;
     $("card").innerHTML = `<h2>${esc(name)}</h2><div class="sub">${esc(sub)}</div>` +
       (f ? `<div class="fact">${f.gold ? "💡 " : ""}${esc(f.t)}</div>` : "") +
@@ -283,7 +285,7 @@
         let msg = K.shuttleJob.prompt() || K.vehicles.prompt();
         if (!msg && near) {
           const b = near.b;
-          msg = ((I18N.lang === "en" && b.en) || b.n || b.d || L("건물", "Building")) +
+          msg = ((I18N.lang === "en" && b.en) || b.n || b.d || b.address || L("건물", "Building")) +
             (K.rpg.state.seen[K.rpg.key(near)] ? "" : L("  (처음)", "  (new)"));
         }
         if (msg) {

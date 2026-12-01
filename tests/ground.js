@@ -136,7 +136,7 @@ module.exports = async ({ browser, base }) => {
         near(crossing.surfaceY,K.hAt(x,z),.20,"거위 건널목 지표 단차");
       }
       const fords = K.D.r.filter(r => window.KaistRoadData.forRoad(r).ford === "stepping_stones");
-      check(fords.length === 5, "유성천·갑천·탄동천의 징검다리 경로");
+      check(fords.filter(r=>!r.tags).length === 5, "유성천·갑천·탄동천의 징검다리 경로");
       for (const ford of fords) {
         let visibleStone = false;
         for (let i = 1; i < ford.p.length; i++) {

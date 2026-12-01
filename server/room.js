@@ -7,8 +7,8 @@ const between = (v, a, b) => Number.isFinite(v) && v >= a && v <= b;
 const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
 
 function transform(m) {
-  // campus.json bounds plus a small margin at the map edges. Heights are in local metres.
-  if (!between(m.x, -1000, 1000) || !between(m.z, -900, 1010) || !between(m.y, -200, 1000)
+  // Campus and district bounds plus a small margin at the map edges. Heights are in local metres.
+  if (!between(m.x, -2035, 1000) || !between(m.z, -1240, 1270) || !between(m.y, -200, 1000)
       || !Number.isFinite(m.yaw) || !between(m.speed ?? 0, -100, 100)) return null;
   return { x: m.x, y: m.y, z: m.z, yaw: Math.atan2(Math.sin(m.yaw), Math.cos(m.yaw)), speed: m.speed ?? 0 };
 }
