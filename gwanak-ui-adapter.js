@@ -97,6 +97,8 @@ K.onBuilt(()=>{
  function toggleMap(){if(map.open)map.close();else openMap();}
  addEventListener("keydown",e=>{
   if(e.repeat||e.target.matches?.("input,textarea,select,[contenteditable=true]"))return;
+  const activeDialog=document.querySelector("dialog[open]");if(activeDialog&&activeDialog!==map)return;
+  if(e.code==="Tab"&&!menu.hidden)return;
   if(e.code==="Tab"){e.preventDefault();if(menu.hidden)openMenu("char");else closeMenu();}
   else if(e.code==="KeyM"){if(map.open)map.close();else openMap();}
   else if(e.code==="KeyQ"){openMenu("quests");}
