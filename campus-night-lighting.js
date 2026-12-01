@@ -13,15 +13,15 @@ K.onBuilt(()=>{
  const sg=new T.BufferGeometry();sg.setAttribute("position",new T.BufferAttribute(stars,3));
  const sm=new T.PointsMaterial({color:0xe5edff,size:2.4,sizeAttenuation:false,fog:false,toneMapped:false,transparent:true,opacity:.8,depthWrite:false});
  sky.add(new T.Points(sg,sm));
- const sites=[],cells=new Map(),minGap=8;
+ const sites=[],cells=new Map(),minGap=15;
  const types=["primary","primary_link","secondary","secondary_link","tertiary","tertiary_link","residential","unclassified","living_street","service","pedestrian","footway","cycleway","path"];
  function campusContains(x,z){return K.D.campus.some(poly=>{let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside;}return inside;});}
  function placeLamp(x,z,side,dx,dz,verge){
-   for(const extra of [0,1.3,2.6]){
+   for(const extra of [0,.8,1.6,2.4]){
      const px=x-dz*side*(verge+extra),pz=z+dx*side*(verge+extra);
      if(!campusContains(px,pz)||K.buildingAt(px,pz)||K.waterAt(px,pz)!=null)continue;
-     const road=K.roadAt(px,pz);
-     if(road&&types.slice(0,10).includes(road.type))continue;
+     // Keep the whole pole footprint clear of every mapped paved road or path, including junctions.
+     if([[0,0],[.6,0],[-.6,0],[0,.6],[0,-.6],[.42,.42],[-.42,.42],[.42,-.42],[-.42,-.42]].some(([ox,oz])=>K.roadAt(px+ox,pz+oz)))continue;
      const ix=Math.floor(px/minGap),iz=Math.floor(pz/minGap);
      let close=false;
      for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of cells.get((ix+a)+":"+(iz+b))||[]){if(Math.hypot(px-q.x,pz-q.z)<minGap)close=true;}
@@ -33,9 +33,11 @@ K.onBuilt(()=>{
  }
  // Main roads first, then smaller paths; both verges.
  for(const r of K.D.r.slice().sort((a,b)=>types.indexOf(a.t)-types.indexOf(b.t))){
-   if(!types.includes(r.t)||r.tu||r.p.length<2)continue;
+   if(!types.includes(r.t)||r.tu||r.p.length<2||["cycleway","path"].includes(r.t))continue;
+   const length=r.p.reduce((sum,p,i)=>i?sum+Math.hypot(p[0]-r.p[i-1][0],p[1]-r.p[i-1][1]):sum,0);
+   if(length<18)continue;
    const pedestrian=["footway","pedestrian","cycleway","path"].includes(r.t);
-   const gap=pedestrian?30:r.t==="service"?26:22,verge=pedestrian?1.7:r.t==="service"?3.2:r.t.startsWith("primary")?7:5.5;
+   const gap=pedestrian?64:r.t==="service"?56:44,verge=pedestrian?2.1:r.t==="service"?3.8:r.t.startsWith("primary")?8:6;
    for(const side of [-1,1]){
      let carry=side===1?gap*.5:0;
      for(let i=1;i<r.p.length;i++){
