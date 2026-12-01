@@ -1139,6 +1139,11 @@
       completeSiege();
     }
     const L=(ko,en)=>I18N.L(ko,en);
+    K.on("close",()=>{
+      if(!siege?.quiz || siege.B.b.k!=="lecture" || document.querySelector("dialog[open]") || !document.getElementById("card").hidden)return;
+      siege=null;
+      K.toast?.(L("시간표 심사를 취소했어요.","Timetable review cancelled."));
+    });
     function releaseGoose() {
       if(!possessed)return false;
       const bird=possessed,P=K.player;
