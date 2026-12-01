@@ -938,8 +938,7 @@
         if(bird===possessed) {
           const P=K.player;
           bird.position.copy(P.pos);bird.yaw=P.yaw;
-          const water=K.waterAt(P.pos.x,P.pos.z),road=K.roadAt(P.pos.x,P.pos.z);
-          bird.swimming=water!==null && !(road?.bridge || road?.waterCrossing);
+          bird.swimming=P.gooseWaterAt(P.pos.x,P.pos.z,P.pos.y)!==null;
           bird.hop=0;bird.pitch=0;
         } else if(!replica && followers.has(bird) && possessed && bird.mode==="escort" && !bird.recoil){
           const p=K.player.pos,index=[...followers].indexOf(bird);

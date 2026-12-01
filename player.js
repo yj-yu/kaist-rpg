@@ -141,6 +141,16 @@
       const path = K.roadAt(x, z);
       return !(path?.bridge || path?.waterCrossing);
     }
+    // A possessed goose uses the same deck-height rule as the roaming flock.
+    // A high bridge overhead is not a walkable surface for a swimmer below it.
+    function gooseWaterAt(x,z,y) {
+      const water=K.waterAt(x,z);
+      if(water==null)return null;
+      const path=K.roadAt(x,z);
+      const onDeck=(path?.bridge || path?.waterCrossing) && Math.abs(path.surfaceY-y)<=1.25;
+      return onDeck?null:water;
+    }
+    P.gooseWaterAt=gooseWaterAt;
     const strandedIsland = (x, z) => {
       const island = K.waterIslandAt(x, z);
       if (!island || K.accessibleWaterIslands.has(island)) return false;
@@ -320,12 +330,13 @@
       const dx = (input.x * c + input.z * s) / Math.max(1, length);
       const dz = (-input.x * s + input.z * c) / Math.max(1, length);
       // Walking stays just below a charging duck (7.6 m/s).
-      const speed = (K.waterbirds?.possessed ? (openWater(P.pos.x,P.pos.z) ? 3.5 : input.run ? 7 : 4) : input.run ? 14 : 7.5) * (K.speedMul || 1);
+      const speed = (K.waterbirds?.possessed ? (gooseWaterAt(P.pos.x,P.pos.z,P.pos.y)!==null ? 3.5 : input.run ? 7 : 4) : input.run ? 14 : 7.5) * (K.speedMul || 1);
       const oldX = P.pos.x, oldZ = P.pos.z;
       const nx = oldX + dx * speed * seconds, nz = oldZ + dz * speed * seconds;
       if (!footBlocked(nx, nz)) { P.pos.x = nx; P.pos.z = nz; }
       else if (nx !== oldX && !footBlocked(nx, oldZ)) P.pos.x = nx;
       else if (nz !== oldZ && !footBlocked(oldX, nz)) P.pos.z = nz;
+      if(K.waterbirds?.possessed)P.pos.y=gooseWaterAt(P.pos.x,P.pos.z,P.pos.y)??hAt(P.pos.x,P.pos.z);
       const angle = Math.atan2(dx, dz) - P.yaw;
       P.yaw += Math.atan2(Math.sin(angle), Math.cos(angle)) * Math.min(1, seconds * 12);
       const distance = Math.hypot(P.pos.x - oldX, P.pos.z - oldZ);
@@ -398,7 +409,9 @@
             jumpVelocity -= 12.5 * dt;
             if (jumpHeight <= 0 && jumpVelocity <= 0) resetJump();
           }
-          P.pos.y = K.waterbirds?.possessed && openWater(P.pos.x,P.pos.z) ? K.waterAt(P.pos.x,P.pos.z) : hAt(P.pos.x, P.pos.z) + jumpHeight;
+          P.pos.y = K.waterbirds?.possessed
+            ? (gooseWaterAt(P.pos.x,P.pos.z,P.pos.y)??hAt(P.pos.x,P.pos.z))
+            : hAt(P.pos.x,P.pos.z)+jumpHeight;
         }
         const m = P.mesh;
         m.visible = !K.vehicles.active && !K.waterbirds?.possessed; m.position.copy(P.pos); m.rotation.y = P.yaw;

@@ -126,6 +126,50 @@ module.exports = async ({ browser, base }) => {
     const repeat = await state();
     assert.equal(repeat.progress, null);
     assert.equal(repeat.xp, captured.xp);
+    // Actual pond geometry and keyboard motion, not a mocked water function.
+    await press("g");
+    const shore=await page.evaluate(()=>{
+      const K=window.__g;
+      const dry=(x,z)=>K.waterAt(x,z)==null&&!K.player.blocked(x,z)&&!K.vehicles.occupiedAt(x,z)&&!K.roadAt(x,z);
+      const wet=(x,z)=>K.waterAt(x,z)!=null&&!K.roadAt(x,z)&&!K.buildingAt(x,z,true)&&!K.vehicles.occupiedAt(x,z);
+      for(let x=70;x<=210;x+=2)for(let z=150;z<=285;z+=2){
+        if(!dry(x,z))continue;
+        for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+          const gx=x+dx*3,gz=z+dz*3;
+          if(![0,1,2,3,4,5].every(i=>wet(gx+dx*i,gz+dz*i)))continue;
+          return {x,z,gx,gz,dx,dz};
+        }
+      }
+      throw Error("Missing actual pond shoreline fixture");
+    });
+    await page.evaluate(({x,z,gx,gz})=>{
+      const K=window.__g;
+      const goose=K.waterbirds.flock.find(b=>["goose","grey"].includes(b.kind)&&b.mode==="patrol"&&b.hp>0&&!b.recoil);
+      if(!goose)throw Error("Missing healthy goose");
+      // Select the intended fixture rather than a different nearby patroller.
+      K.waterbirds.flock.filter(b=>b!==goose&&["goose","grey"].includes(b.kind)&&b.mode==="patrol"&&Math.hypot(b.position.x-x,b.position.z-z)<12).forEach(b=>{b.position.x+=20;});
+      goose.position.set(gx,K.waterAt(gx,gz),gz);
+      K.player.pos.set(x,K.walkHeightAt(x,z),z);
+      window.pondFixture=goose;
+    },shore);
+    await press("g");
+    assert.equal(await page.evaluate(()=>window.__g.waterbirds.possessed===window.pondFixture),true,"possess the staged pond goose");
+    await page.evaluate(({dx,dz})=>{window.__g.player.cam.yaw=Math.atan2(-dx,-dz)},shore);
+    await advance(1);
+    const swimState=()=>page.evaluate(()=>{
+      const K=window.__g,p=K.player.pos;
+      return {x:p.x,z:p.z,y:p.y,water:K.waterAt(p.x,p.z),swimming:K.waterbirds.possessed?.swimming};
+    });
+    const startSwim=await swimState();
+    assert.equal(startSwim.swimming,true);
+    assert.equal(startSwim.y,startSwim.water);
+    await page.keyboard.down("w");await advance(30);await page.keyboard.up("w");
+    const endSwim=await swimState();
+    assert.ok(Math.hypot(endSwim.x-startSwim.x,endSwim.z-startSwim.z)>1,"keyboard moves goose through water");
+    assert.equal(endSwim.swimming,true);assert.equal(endSwim.y,endSwim.water);
+    await press("g");
+    const back=await state();
+    assert.equal(back.active,false);assert.ok(Math.hypot(back.x-shore.x,back.z-shore.z)<.01);
     assert.deepEqual(errors,[],"no uncaught browser errors");
   } finally {
     await page.close();
