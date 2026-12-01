@@ -47,3 +47,10 @@
 - 이전 브라우저 CI 46689726132 실패 원인: tests/human-rig-browser.js 파일 없음. 실제 거위 브라우저 실행 결과 아님. #15 등 별도 브라우저 테스트 PR 유지. 본 PR은 Node 회귀 테스트 검증을 추가하며 main 병합/배포 금지.
 - 이번 검증: 실제 tests/quackist-unit.js 전체를 JS 실행 환경에서 Node assert/fs/path 어댑터로 수행, 61개 assertion 통과. JS 3개 구문 및 JSON 파싱 통과. 브라우저/Node CLI 미실행.
 - 다음 시작점: #30 Node CI 확인, #36과 통합 시 보급/연구실 로어가 동시에 보존되는지 확인, #15/#28 실제 브라우저 검증 우선. 최신 main의 그래픽 변경은 #6에서 별도 통합.
+
+## 2026-12-02: 보급·연구실·OTL 도감 통합 검토
+- 기존 #30 식량 시스템과 #36 연구윤리 퀴즈 및 #15 브라우저 검증의 커밋 이력을 통합했다. 연구실·식당·시간표 도감 해금 상태는 서로 독립적이며 기존 인증 저장 스키마를 유지한다. 과거 인증도 도감 근거로 인정한다. 강의동 최초 인증 시 OTL 사실 도감(15 XP, 한 번만)을 얻고 로어 데이터가 늦게 로드되어도 재시도한다.
+- 사실: [SPARCS OTL 프로젝트](https://sparcs.org/projects/otl/) (2009년 처음 개발, 모의시간표) 및 [OTL 이용약관](https://otl.kaist.ac.kr/license) 확인, [KAIST 연구윤리 안내](https://humanrights.kaist.ac.kr/pages/sub/sub0603) 재확인. 가상 과목과 군단 보급·실험은 창작, 새로운 전승 없음. 실제 수강신청 API/개인정보 미사용. 관악 RPG enterBuilding의 실외 위치 보존 방식 참고, 기존 건물 좌표 및 에셋 그대로.
+- 이전 Actions: #15 Chromium 브라우저 [46702898051](https://github.com/yj-yu/kaist-rpg/actions/runs/46702898051) 성공(빙의·카메라/복귀·강의동 퍼즐·리로드), #30 Node [46702667815](https://github.com/yj-yu/kaist-rpg/actions/runs/46702667815) 성공. 인체 테스트 [46702667668](https://github.com/yj-yu/kaist-rpg/actions/runs/46702667668) 실패는 tests/human-rig-browser.js 누락; 현재 main에도 없음. 인체 코드/테스트는 담당 범위 외이므로 수정하지 않음.
+- 통합 JS 문법 검사 및 기존/연구실/통합 테스트 109 assertions 통과(JS 실행 환경의 Node assert/fs/path 어댑터). 새 GitHub Node와 Chromium 워크플로에는 OTL 도감 보상, 리로드 및 미션 모듈 변경 트리거를 추가했다. 통합 버전의 실제 브라우저/Node CLI 결과는 아직 미확인.
+- main 확인 39c6ee514e4fb74944348f688f30322d05aa93e4: #6은 3커밋 뒤처짐. main의 경관 파일과 index 변경을 이번 콘텐츠 브랜치에서 덮어쓰지 않았다. 다음: #30의 통합 CI 확인, #6의 main 갱신과 검증된 후속 PR 정리, 수영·모바일 추종 검증, 식량/연구실 실제 브라우저 경로 검증. main 병합·배포 금지.

@@ -6,6 +6,8 @@ on:
       - 'player.js'
       - 'content/lore.json'
       - 'tests/quackist-unit.js'
+      - 'tests/quackist-lab-integrity.js'
+      - 'tests/quackist-combined.js'
       - '.github/workflows/quackist-unit.yml'
   workflow_dispatch:
 permissions:
@@ -25,4 +27,6 @@ jobs:
           node --check player.js
           node --check tests/quackist-unit.js
           node tests/quackist-unit.js
+          node tests/quackist-lab-integrity.js
+          node tests/quackist-combined.js
           node -e 'JSON.parse(require("node:fs").readFileSync("content/lore.json","utf8"))'

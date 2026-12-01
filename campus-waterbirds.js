@@ -1082,7 +1082,19 @@
         {label:["꽥꽥 소리 크기만","Only honk volume"],correct:false}
       ]
     };
-    const quizFor=B=>B.b.k==="lecture"?otl:B.b.k==="library"?libraryQuiz:null;
+    // Fact: KAIST identifies honesty and responsibility as core research ethics values.
+    // https://humanrights.kaist.ac.kr/pages/sub/sub0603
+    // Fiction: the simulated flock experiment and its review are QUACKIST content.
+    const labQuiz={
+      fact:["[사실] KAIST 연구윤리는 정직성과 책임성을 강조합니다.","[Fact] KAIST research ethics emphasizes honesty and responsibility."],
+      question:["[창작] 거위 연구실 심사: 군집 실험이 가설과 다르게 끝났다. 보고서는?","[Fiction] Goose lab review: the flock experiment contradicts the hypothesis. What goes in the report?"],
+      choices:[
+        {label:["가설에 맞게 수치 수정","Change numbers to fit the hypothesis"],correct:false},
+        {label:["성공한 실험인 척 발표","Present it as a successful experiment"],correct:false},
+        {label:["실제 결과와 실험 조건 기록","Record the actual results and conditions"],correct:true}
+      ]
+    };
+    const quizFor=B=>B.b.k==="lecture"?otl:B.b.k==="library"?libraryQuiz:B.b.k==="lab"?labQuiz:null;
     let progressCache=null;
     function researchProgress(){
       if(progressCache)return progressCache;
@@ -1103,6 +1115,30 @@
       if(peaceLoreDone || !peaceComplete() || !K.lore) return;
       const id="t_quackist_peace";
       peaceLoreDone=!!K.lore.state?.got?.[id] || K.lore.find(id);
+    }
+    let labLoreChecked=-1,labLoreEligible=false,labLoreDone=false;
+    function unlockLabLore(){
+      if(labLoreDone || !K.lore) return;
+      if(!labLoreEligible && labLoreChecked!==captured.size){
+        labLoreChecked=captured.size;
+        labLoreEligible=K.buildings.some(B=>B.b.in && B.b.k==="lab" && captured.has(targetKey(B)));
+      }
+      if(!labLoreEligible)return;
+      const id="quackist_research_ethics";
+      labLoreDone=!!K.lore.state?.got?.[id] || K.lore.find(id);
+    }
+    // First certified lecture hall unlocks the actual OTL history in the lore book.
+    // https://sparcs.org/projects/otl/ and https://otl.kaist.ac.kr/license
+    let otlLoreChecked=-1,otlLoreEligible=false,otlLoreDone=false;
+    function unlockOtlLore(){
+      if(otlLoreDone||!K.lore)return;
+      if(!otlLoreEligible&&otlLoreChecked!==captured.size){
+        otlLoreChecked=captured.size;
+        otlLoreEligible=K.buildings.some(B=>B.b.in&&B.b.k==="lecture"&&captured.has(targetKey(B)));
+      }
+      if(!otlLoreEligible)return;
+      const id="f_quackist_otl";
+      otlLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
     }
     let siege=null;
     function siegeReady(){
@@ -1275,6 +1311,8 @@
       if(possessed)tickSiege(dt);
       if(peace)unlockPeaceLore();
       unlockSupplyLore();
+      unlockLabLore();
+      unlockOtlLore();
       const camera=K.camera.position,replica=K.net?.online && !K.net.isHost;
       if(!replica)advanceCrossing(dt);
       for(const district of districts) {

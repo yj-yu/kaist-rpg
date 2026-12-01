@@ -1,0 +1,30 @@
+name: QUACKIST browser reload smoke
+on:
+  pull_request:
+    paths:
+      - 'tests/quackist-browser.js'
+      - 'campus-waterbirds.js'
+      - 'player.js'
+      - 'content/lore.json'
+      - 'lore.js'
+      - '.github/workflows/quackist-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run existing QUACKIST keyboard and reload test
+        run: |
+          node --check tests/quackist-browser.js
+          node tests/run.js tests/quackist-browser.js /tmp/kaist-quackist
