@@ -58,8 +58,8 @@ K.onBuilt(()=>{
    body.append(button(L("개발자 편지","A letter from the developers"),()=>{closeMenu();const b=[...document.querySelectorAll("#menu button")].find(x=>x.textContent.includes(L("편지","Letter")));b?.click();}));
   }
  }
- function pauseOverlay(){if(overlayPaused)return;resumeSpeed=K.clock?.speed||1;K.clock?.pause();overlayPaused=true;}
- function resumeOverlay(){if(!overlayPaused)return;K.clock?.setSpeed(resumeSpeed>0?resumeSpeed:1);overlayPaused=false;}
+ function pauseOverlay(){if(overlayPaused)return;const current=K.clock?.speed;resumeSpeed=Number.isFinite(current)?current:1;K.clock?.pause();overlayPaused=true;}
+ function resumeOverlay(){if(!overlayPaused)return;K.clock?.setSpeed(resumeSpeed);overlayPaused=false;}
  function openMenu(tab="char"){pauseOverlay();menu.hidden=false;showTab(tab);document.body.classList.add("gk-menu-open");$("gk-menu-close").focus();}
  function closeMenu(){menu.hidden=true;document.body.classList.remove("gk-menu-open");if(!map.open)resumeOverlay();}
  $("gk-menu-close").addEventListener("click",closeMenu);menu.addEventListener("click",e=>{if(e.target===menu)closeMenu();});
