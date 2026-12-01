@@ -161,7 +161,8 @@
     function add(b,p,base,holes) {
       const shape=compactOutline(p);
       const area=Math.abs(shape.reduce((s,q,i)=>{const r=shape[(i+1)%shape.length];return s+q[0]*r[1]-r[0]*q[1];},0))/2;
-      const spec=profile(b) || anonymous(b,area);
+      const baseSpec=profile(b) || anonymous(b,area);
+      const spec=window.KaistFacadeObservation?.(b,baseSpec) || baseSpec;
       const height=spec.height || (spec.floors && spec.floors!==b.fl ? spec.floors*(spec.style==="dorm"?3.1:3.7)+.7 : b.h) || 8;
       const floors=spec.floors || b.fl || Math.max(1,Math.round(height/3.8));
       const key=Math.floor(b.c[0]/165)+","+Math.floor(b.c[1]/165);
