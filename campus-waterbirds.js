@@ -471,7 +471,7 @@
       });
     }
     function advanceCrossing(dt) {
-      let v=K.vehicles.active;
+      let v=K.vehicles.passenger ? null : K.vehicles.active;
       if (K.net?.isHost) {
         // Pick the closest driver approaching the crossing, even if the host is elsewhere.
         let closest=v ? Math.hypot(v.x-center.x,v.z-center.z) : Infinity;
@@ -639,6 +639,8 @@
     }
 
     function bodyImpact(bird,v,belly,sweep) {
+      // Keep the bill, head and belly from applying the same contact twice while the bird recoils.
+      if (bird.recoil?.vehicle===v && !sweep) return null;
       // The torso can pass below a bus sill while the raised head meets its
       // bumper. Both probes follow the actual mesh dimensions and orientation.
       const c=Math.cos(bird.pitch),s=Math.sin(bird.pitch);
@@ -654,7 +656,7 @@
       // Either body can take the last step into contact. Attribute a road hit only
       // when the driver's chassis is actually travelling into the struck surface.
       const driver=K.ambient?.remoteDriver(v);
-      if((v===K.vehicles.active || driver) && bird.recoil?.vehicle!==v) {
+      if(((v===K.vehicles.active && v!==K.vehicles.passenger) || driver) && bird.recoil?.vehicle!==v) {
         const dx=outgoing.x-bird.velocity.x,dy=outgoing.y-bird.velocity.y,dz=outgoing.z-bird.velocity.z;
         const vx=v.impact?.vx ?? Math.sin(v.yaw)*v.speed+(v.recoil?.vx || 0);
         const vz=v.impact?.vz ?? Math.cos(v.yaw)*v.speed+(v.recoil?.vz || 0);

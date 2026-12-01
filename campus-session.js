@@ -23,7 +23,7 @@ window.KRPG.onBuilt(K => {
       birds: birds.map(b => [round(b.position.x),round(b.position.y),round(b.position.z),round(b.yaw),b.hp,
         round(b.station),b.mode,bool(b.swimming),bool(b.flying),round(b.pitch),round(b.hop),round(b.stride),round(b.gait),round(b.rest)]),
       cars: cars.map(v => [round(v.x),round(v.mesh.position.y),round(v.z),round(v.yaw),v.hp,round(v.s),round(v.speed),
-        v.mode,bool(v.driver),round(v.doorOpen),v.nextStop || 0,round(v.wait),round(v.mesh.rotation.x),round(v.mesh.rotation.z)]),
+        v.mode,bool(v.driver),round(v.doorOpen),v.nextStop || 0,round(v.wait),round(v.mesh.rotation.x),round(v.mesh.rotation.z),v.modelId==="roadster" ? round(v.alt) : bool(v.roofOpen)]),
       pond: W.roomState(), birdAlerts: W.flockAlerts()
     };
   }
@@ -50,22 +50,28 @@ window.KRPG.onBuilt(K => {
   }
   let previous = null, current = null, elapsed = 0;
   const period = .125;
-  function apply(world, from, t) {
+  function apply(world, from, t, dt = 1) {
     W.applyRoomState(world.pond);
     W.applyFlockAlerts(world.birdAlerts || []);
     for (const [group,list] of Object.entries(groups)) {
       const rows = world[group];
       for (let i=0;i<list.length && i<rows.length;i++) {
         const a=list[i], b=rows[i], old=from?.[group]?.[i] || b;
-        if (group==="cars" && (owner(a) || a===V.active || a===V.transition?.vehicle)) continue;
+        if (group==="cars" && (owner(a) || (a===V.active && a!==V.passenger) || a===V.transition?.vehicle)) continue;
         const s=Math.hypot(b[0]-old[0],b[2]-old[2])>12 ? 1 : t;
         const x=lerp(old[0],b[0],s), y=lerp(old[1],b[1],s), z=lerp(old[2],b[2],s), yaw=turn(old[3],b[3],s);
         if (group==="cars") {
           const lastX=a.x,lastZ=a.z;
           a.x=x; a.z=z; a.yaw=yaw; a.mesh.position.set(x,y,z); a.mesh.rotation.set(b[12],yaw,b[13],"YXZ");
           a.impact=null; a.recoil=null;
-          a.s=b[5]; a.speed=b[6]; a.mode=b[7]; a.driver=!!b[8]; a.occupant.visible=a.driver;
+          a.s=b[5]; a.speed=b[6]; a.mode=b[7]; a.driver=!!b[8];
+          if (!a.autonomous) a.occupant.visible=a.driver;
           a.nextStop=b[10]; a.wait=b[11]; V.setDoorOpen(a,b[9]); V.setSharedCondition(a,b[4]);
+          if (a.modelId==="roadster") {
+            a.alt=lerp(old[14] || 0,b[14] || 0,s); a.thrust=a.alt>0 ? .33 : 0; a.boost=false;
+            V.poseSpecial(a,dt);
+          }
+          if (a.modelId==="sl63") { a.roofOpen=!!b[14]; V.poseSpecial(a,dt); }
           a.mesh.visible=Math.hypot(K.player.pos.x-x,K.player.pos.z-z)<(K.mobile || K.tier==="low" ? 340 : 530);
           if (from && !net.isHost && a.mesh.visible && a.speed && Math.hypot(x-lastX,z-lastZ)<5) {
             C.hitByVehicle(a,lastX,lastZ,a.speed);
@@ -93,6 +99,9 @@ window.KRPG.onBuilt(K => {
     if (!v || v===V.active || v===V.transition?.vehicle || (owner(v) && owner(v)!==id)) return;
     if (pose) {
       v.x=pose.x; v.z=pose.z; v.yaw=pose.yaw; v.mesh.position.set(v.x,pose.y+.035,v.z);v.mesh.rotation.y=v.yaw;
+      if (v.modelId==="sl63") v.roofOpen=!!pose.roofOpen;
+      if (v.modelId==="roadster") { v.alt=pose.alt||0; v.thrust=v.alt>0 ? .33 : 0; v.boost=false; }
+      V.poseSpecial(v,1);
       if (Number.isFinite(pose.vehicleHp)) V.setSharedCondition(v,pose.vehicleHp);
     }
     v.driver=false; v.speed=0; v.mode=v.hp?"parked":"wreck";v.occupant.visible=false;
@@ -113,13 +122,16 @@ window.KRPG.onBuilt(K => {
     if (!net.online || net.isHost || owner(v)!==net.id || !V.networkId(other)) return false;
     return net.sendAction({kind:"crash",i:actors.get(v).i,other:actors.get(other).i,speed});
   }
-  function drivePeers() {
+  function drivePeers(dt) {
     for (const peer of net.peers.values()) {
       const v=carKeys.get(peer.pose.vehicleId);
       if (!v || owner(v)!==peer.id) continue;
       const p=peer.position, oldX=v.x, oldZ=v.z;
       v.x=p.x; v.z=p.z; v.yaw=peer.pose.yaw; v.speed=peer.pose.speed; v.mode="player";v.driver=false;
-      v.mesh.visible=true;v.mesh.position.set(v.x,p.y+.035,v.z);v.mesh.rotation.set(0,v.yaw,0,"YXZ");v.occupant.visible=true;
+      v.mesh.visible=true;v.mesh.position.set(v.x,p.y+.035,v.z);v.mesh.rotation.set(peer.pose.pitch||0,v.yaw,peer.pose.roll||0,"YXZ");v.occupant.visible=true;
+      if (v.modelId==="roadster") { v.alt=peer.pose.alt||0; v.thrust=peer.pose.thrust||0; v.boost=!!peer.pose.boost; }
+      if (v.modelId==="sl63") v.roofOpen=!!peer.pose.roofOpen;
+      V.poseSpecial(v,dt);
       if (Number.isFinite(peer.pose.vehicleHp)) V.setSharedCondition(v,peer.pose.vehicleHp);
       if (Math.hypot(v.x-oldX,v.z-oldZ)<6 && Math.abs(v.speed)>.3) C.hitByVehicle(v,oldX,oldZ,v.speed);
     }
@@ -198,11 +210,11 @@ window.KRPG.onBuilt(K => {
   let untilSend=0;
   K.onFrame(dt=>{
     if (!net.online) return;
-    drivePeers();
+    drivePeers(dt);
     if (net.isHost && pendingCarHits.length) confirmDriverHits();
     if (!net.isHost) {
       elapsed+=dt;
-      if (current) apply(current,previous,Math.min(1,elapsed/period));
+      if (current) apply(current,previous,Math.min(1,elapsed/period),dt);
     } else if ((untilSend-=dt)<=0) {
       untilSend=period;net.sendWorld(census());
     }

@@ -216,6 +216,10 @@
     $("b-act").ariaLabel = L("상호작용", "Interact");
     const touch = !$("stick").hidden;
     let driving;
+    const specialControls = $("fleet-controls"), specialKeys = $("fleet-keys");
+    const buttons = [...specialControls.querySelectorAll("button")];
+    const captions = {lift:L("상승","Ascend"),boost:L("부스트","Boost"),roof:L("지붕 개폐","Toggle roof")};
+    for (const button of buttons) button.textContent = captions[button.dataset.fleet];
     const condition = $("condition"), carHP = $("car-hp"), hpText = $("car-hp-value");
     const wanted = $("wanted"), stars = [...$("wanted-stars").children];
     let lastCarHP, lastLevel = 0, lastState = "";
@@ -247,10 +251,17 @@
     }
     K.on("wanted", updateStatus);
     function updateDriveControl() {
-      const active = !!K.vehicles.active;
-      if (active === driving) return;
-      driving = active;
-      $("b-punch").textContent = active ? L("제동", "Brake") : L("주먹", "Punch");
+      const car = K.vehicles.active;
+      if (car === driving) return;
+      driving = car;
+      const passenger = car && car === K.vehicles.passenger;
+      $("b-punch").hidden = !touch || !!passenger;
+      $("b-punch").textContent = car ? L("제동", "Brake") : L("주먹", "Punch");
+      const rocket = car?.modelId === "roadster", roof = car?.modelId === "sl63";
+      specialControls.hidden = !rocket && !roof;
+      specialKeys.hidden = touch;
+      specialKeys.textContent = rocket ? L("Space 상승  /  Ctrl 부스트","Space to ascend  /  Ctrl to boost") : L("R 지붕 개폐","R to toggle roof");
+      for (const button of buttons) button.hidden = !touch || !(button.dataset.fleet === "roof" ? roof : rocket);
     }
     updateDriveControl();
     if (!K.rpg.state.xp) setTimeout(() => { if (!$("multiplayer").open) help(); }, 400);

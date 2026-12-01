@@ -73,6 +73,31 @@ test("a vehicle has one driver during boarding, release carries the last pose ev
   a.send(claim); assert.ok(a.latest("claim").ok);
 });
 
+test("fleet poses keep model identity, flight and roof state, and a taxi rider leaves traffic authority with the host", () => {
+  const s=scene(), host=s.enter("host"), guest=s.enter("guest");
+  const row=[2,20,3,0,300,0,0,"traffic",0,0,0,0,0,0,0];
+  host.send({t:"world",world:{...frame(),cars:[row]}});
+  for (const id of [...Object.keys(globalThis.FleetSpecs),"shuttle"]) {
+    guest.pose(2,3,0,{vehicle:id}); assert.equal(guest.member.pose.vehicle,id);
+  }
+  guest.send({t:"claim",vehicleId:"car-0"});
+  guest.pose(2,3,0,{vehicle:"roadster",vehicleId:"car-0",vehicleHp:270,alt:12,thrust:.8,boost:true,pitch:.2,roll:.1});
+  assert.equal(guest.member.pose.alt,12); assert.equal(guest.member.pose.boost,true);
+  guest.leave();
+  assert.equal(s.room.world.cars[0][1],20.035); assert.equal(s.room.world.cars[0][14],12);
+  const rider=s.enter("passenger");
+  rider.pose(2,3,0,{vehicle:"cybercab",rideId:"car-0"});
+  assert.equal(rider.member.pose.rideId,"car-0"); assert.equal(s.room.claims.size,0);
+  const second=s.enter("second"), third=s.enter("third");
+  second.pose(2,3,0,{vehicle:"cybercab",rideId:"car-0"});
+  third.pose(2,3,0,{vehicle:"cybercab",rideId:"car-0"});
+  assert.equal(second.member.pose.rideId,"car-0"); assert.equal(third.latest("rideFull").rideId,"car-0");
+  rider.pose(90,90,0,{vehicle:"cybercab",rideId:"car-0"}); assert.equal(rider.member.pose.rideId,undefined);
+  rider.send({t:"claim",vehicleId:"car-0"});
+  rider.pose(2,3,0,{vehicle:"sl63",vehicleId:"car-0",roofOpen:true});
+  rider.leave(); assert.equal(s.room.world.cars[0][14],1);
+});
+
 test("shared campus frames survive authority migration; untrusted peers cannot replace them or assign damage", () => {
   const s = scene(), a = s.enter("host"), b = s.enter("peer");
   a.pose(0,0); b.pose(0,1);
@@ -169,7 +194,7 @@ test("the HTTP game and WebSocket share a port; separate rooms cannot see each o
   const [line] = await once(node.stdout,"data");
   const port = Number(/port (\d+)/.exec(String(line))[1]);
   const base = `http://127.0.0.1:${port}`;
-  for (const path of ["/","/three.min.js","/config.js","/content/ground/grass.jpg","/campus.json"]) {
+  for (const path of ["/","/three.min.js","/config.js","/content/ground/grass.jpg","/content/vehicles/distance.json","/fleet-models.js","/campus.json"]) {
     const res=await fetch(base+path,{method:"HEAD"}); assert.equal(res.status,200,path);
   }
   assert.equal((await fetch(base+"/server/index.js")).status,404);

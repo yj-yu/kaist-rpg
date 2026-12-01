@@ -11,6 +11,7 @@ module.exports = async ({ browser, base }) => {
     page.on("pageerror", error => errors.push(error.message));
     page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
     try {
+      await page.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1", "1"));
       await page.goto(base + (mobile ? "?gfx=low&lang=en" : "?gfx=mid&lang=ko"));
       await page.locator("#c-close").click({ timeout: 90000 });
       await page.evaluate(() => {
@@ -130,7 +131,7 @@ module.exports = async ({ browser, base }) => {
             v.mesh.rotation.y = heading;
           };
           place(car, 0, yaw, 8);
-          place(cop, car.spec.length + .05, overtaking ? yaw : yaw + Math.PI, overtaking ? 5 : 10);
+          place(cop, (car.spec.length + cop.spec.length) / 2 + .05, overtaking ? yaw : yaw + Math.PI, overtaking ? 5 : 10);
           cop.ramming = true;
           if (scene === "oncoming-patrol-step") V.movePatrol(cop, 1 / 60);
           else V.drive(1 / 60, 0, 0, false);
@@ -142,8 +143,9 @@ module.exports = async ({ browser, base }) => {
           assert.equal(hit.lift, 0, "a low closing speed shoves the overtaken patrol along the ground");
           assert.equal(hit.reported, true, "the driver who rear-ends a patrol can be reported");
         } else {
-          assert.ok(Math.abs(hit.lift - 3.12) < .03, "both update orders give the player's sedan the same upward kick");
-          assert.equal(hit.hp, 162); assert.equal(hit.copHP, 267);
+          // The 2.02 t IONIQ pushes the 1.31 t Avante with about 14.96 m/s of velocity change.
+          assert.ok(Math.abs(hit.lift - 4.30) < .03, "both update orders give the player's sedan the same upward kick");
+          assert.equal(hit.hp, 162); assert.equal(hit.copHP, 279);
           assert.equal(hit.reported, false, "being rammed is not a new offense");
         }
         assert.equal(hit.bounced, false);
