@@ -18,6 +18,8 @@ module.exports = async ({ browser, base }) => {
   async function freezeFrames() {
     await page.waitForFunction(() => window.__g?.waterbirds, null, { timeout: 90000 });
     await page.evaluate(() => {
+      // The test reads the DOM HUD and game state. Keep software rendering cheap.
+      window.__g.renderer.setSize(64, 48, false);
       const hooks = window.__g.frameHooks.splice(0);
       window.advance = frames => {
         for (let i = 0; i < frames; i++) for (const hook of hooks) hook(1 / 30);
