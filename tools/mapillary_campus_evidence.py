@@ -46,9 +46,26 @@ def query_box(box, token, depth=0, tile_name=""):
         out.extend(query_box(sub, token, depth + 1, tile_name + suffix))
     return out
 
+def point_segment_distance(px, pz, ax, az, bx, bz):
+    dx, dz = bx-ax, bz-az
+    denom = dx*dx + dz*dz
+    t = max(0.0, min(1.0, ((px-ax)*dx + (pz-az)*dz) / denom)) if denom else 0.0
+    return ((px-(ax+t*dx))**2 + (pz-(az+t*dz))**2) ** .5
+
+def inside_polygon(px, pz, polygon):
+    inside = False
+    j = len(polygon)-1
+    for i in range(len(polygon)):
+        ax, az = polygon[i]; bx, bz = polygon[j]
+        if (az > pz) != (bz > pz) and px < (bx-ax)*(pz-az)/(bz-az) + ax:
+            inside = not inside
+        j = i
+    return inside
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--site", default="tools/site.json")
+    ap.add_argument("--campus", default="campus.json")
     ap.add_argument("--out", default="mapillary-evidence")
     args = ap.parse_args()
     token = os.environ.get("MAPILLARY_TOKEN", "").strip()
@@ -56,6 +73,13 @@ def main():
         print("FAIL: Mapillary token secret is unavailable (value not printed).", file=sys.stderr)
         return 2
     site = json.loads(pathlib.Path(args.site).read_text(encoding="utf-8"))
+    campus = json.loads(pathlib.Path(args.campus).read_text(encoding="utf-8"))
+    origin_lon, origin_lat = site["origin"]
+    lon_scale = 111320.0 * __import__("math").cos(__import__("math").radians(origin_lat))
+    buildings = [(b.get("d") or b.get("n") or "건물", b.get("n") or "", b.get("c"), b.get("p") or [])
+                 for b in campus.get("b", []) if b.get("c") and b.get("p")]
+    roads = [(r.get("n") or r.get("t") or "도로", r.get("t") or "", r.get("p") or [])
+             for r in campus.get("r", []) if len(r.get("p") or []) >= 2]
     west, south, east, north = site["bbox"]
     cols, rows = site.get("tiles", [3, 3])
     unique = {}
@@ -99,6 +123,27 @@ def main():
         item["creator_username"] = usernames.get(item["creator_id"], "Mapillary contributor")
         ms = item["captured_at_ms"]
         item["captured_at"] = dt.datetime.fromtimestamp(ms/1000, dt.timezone.utc).isoformat() if isinstance(ms, (int,float)) else None
+        if item["coordinates"]:
+            lon, lat = item["coordinates"]
+            px = (lon-origin_lon) * lon_scale
+            pz = (origin_lat-lat) * 111320.0
+            nearest_building = (None, float("inf"))
+            for code, name, center, polygon in buildings:
+                distance = 0.0 if inside_polygon(px, pz, polygon) else min(
+                    point_segment_distance(px,pz,*polygon[i],*polygon[(i+1)%len(polygon)])
+                    for i in range(len(polygon))
+                )
+                if distance < nearest_building[1]: nearest_building = ((code, name), distance)
+            if nearest_building[0] and nearest_building[1] <= 100:
+                item["nearest_building_code"], item["nearest_building_name"] = nearest_building[0]
+                item["building_distance_m"] = round(nearest_building[1], 1)
+            nearest_road = (None, float("inf"))
+            for name, kind, points in roads:
+                distance = min(point_segment_distance(px,pz,*points[i],*points[i+1]) for i in range(len(points)-1))
+                if distance < nearest_road[1]: nearest_road = ((name,kind),distance)
+            if nearest_road[0] and nearest_road[1] <= 30:
+                item["nearest_road_name"], item["nearest_road_type"] = nearest_road[0]
+                item["road_distance_m"] = round(nearest_road[1], 1)
     images.sort(key=lambda x: (x["tile"], x["captured_at"] or "", x["id"]))
     out = pathlib.Path(args.out); out.mkdir(parents=True, exist_ok=True)
     manifest = {
@@ -106,6 +151,8 @@ def main():
         "total_unique_images": len(images), "creators": len(creators),
         "images_with_coordinates": sum(bool(x["coordinates"]) for x in images),
         "panoramas": sum(x["is_pano"] for x in images),
+        "building_matches": dict(__import__("collections").Counter(x.get("nearest_building_code") for x in images if x.get("nearest_building_code"))),
+        "road_matches": dict(__import__("collections").Counter(x.get("nearest_road_name") for x in images if x.get("nearest_road_name"))),
         "license": "Mapillary imagery: CC BY-SA (see Mapillary license page)",
         "attribution_policy": "Each preview links to its original Mapillary image and names its contributor where available.",
         "sources": ["https://www.mapillary.com/app/", "https://help.mapillary.com/hc/en-us/articles/115001770409-CC-BY-SA-license-for-open-data"],
@@ -121,7 +168,7 @@ def main():
         pano = " · 360°" if item["is_pano"] else ""
         thumb = item["thumbnail"]
         preview = f'<img loading="lazy" src="{html.escape(thumb, quote=True)}" alt="Mapillary image {html.escape(item["id"])}">' if thumb else '<div class="noimg">미리보기 없음</div>'
-        cards.append(f'<article>{preview}<div class="meta"><b>{html.escape(item["tile"])}</b> · {captured}<br>{html.escape(item["creator_username"])} · {heading}{pano}<br>{latlon}<br><a href="{html.escape(item["url"], quote=True)}" target="_blank" rel="noopener">Mapillary 원본 보기 ↗</a><br><small>Image ID: {html.escape(item["id"])} · CC BY-SA</small></div></article>')
+        cards.append(f'<article>{preview}<div class="meta"><b>{html.escape(item["tile"])}</b> · {captured}<br>{html.escape(item["creator_username"])} · {heading}{pano}<br>{latlon}<br>{("건물: "+html.escape(item.get("nearest_building_code",""))+" · "+html.escape(item.get("nearest_building_name",""))+" ("+str(item.get("building_distance_m"))+"m)") if item.get("nearest_building_code") else "건물 매칭 없음"}<br>{("도로: "+html.escape(item.get("nearest_road_name",""))+" ("+str(item.get("road_distance_m"))+"m)") if item.get("nearest_road_name") else "도로 매칭 없음"}<br><a href="{html.escape(item["url"], quote=True)}" target="_blank" rel="noopener">Mapillary 원본 보기 ↗</a><br><small>Image ID: {html.escape(item["id"])} · CC BY-SA</small></div></article>')
     page = f'''<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>KAIST Mapillary evidence atlas</title>
 <style>body{{font:14px system-ui;margin:24px;background:#111923;color:#e9eef5}}h1{{font-size:24px}}.summary{{padding:14px;background:#1d2a38;border-radius:10px;margin:14px 0}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}}article{{background:#202d3b;border-radius:10px;overflow:hidden}}img{{width:100%;height:190px;object-fit:cover;background:#0c1118}}.meta{{padding:10px;line-height:1.7}}a{{color:#9ecbff}}small{{color:#aeb9c6}}.noimg{{height:190px;display:grid;place-items:center}}</style>
 <h1>KAIST 대전 본원 · Mapillary 거리 사진 인덱스</h1><div class="summary">고유 이미지 {len(images)}개 · 촬영자 {len(creators)}명 · 파노라마 {manifest["panoramas"]}개<br>타일별 조회: {html.escape(json.dumps(tile_counts, ensure_ascii=False))}<br>이미지는 Mapillary 원본 서버에서 불러오며, 각 카드에 촬영자·원본 링크·CC BY-SA 출처를 표시합니다. 이미지 자체는 이 아티팩트에 복제하지 않습니다.</div><div class="grid">{''.join(cards)}</div></html>'''
