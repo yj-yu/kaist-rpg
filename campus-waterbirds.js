@@ -1058,6 +1058,10 @@
       }
       return progressCache={supplies,degree:["food","lecture","library"].every(k=>kinds.has(k))};
     }
+    const peaceKey="kaist.quackist.peace.v1";
+    let peace=false;
+    try{peace=localStorage.getItem(peaceKey)==="1";}catch(e){}
+    const peaceComplete=()=>peace&&researchProgress().degree&&captured.has("E14");
     let siege=null;
     function siegeReady(){
       if(!siege)return false;
@@ -1104,7 +1108,18 @@
       }
       const B=targetBuilding();
       if(!B){K.toast?.(L("연구동, 강의동, 식당, 도서관 또는 본관 가까이 가세요.","Approach a lab, lecture hall, cafeteria, library or administration building."));return true;}
-      if(captured.has(targetKey(B))){K.toast?.(L("이미 꽥꽥 인증을 받은 건물입니다.","This building already has honk certification."));return true;}
+      if(captured.has(targetKey(B))){
+        if(B.b.d==="E14"&&researchProgress().degree&&!peaceComplete()){
+          const p=K.player.pos;
+          const nearby=[...followers].filter(b=>b.mode==="escort"&&b.hp>0&&!b.recoil&&b.position.distanceToSquared(p)<=100).length;
+          if(nearby<2){K.toast?.(L("평화 협정에는 동료 두 마리가 필요해요.","Bring two flock members to sign the peace treaty."));return true;}
+          peace=true;try{localStorage.setItem(peaceKey,"1");}catch(e){}
+          K.rpg?.addXP(80,L("석림지 평화 협정","Seongnim Pond peace treaty"));
+          K.toast?.(L("[창작] 넙죽이: 꽥꽥 공학사님, 이제 모두의 캠퍼스를 함께 지켜요! 평화 협정 체결.","[Fiction] Nubzuki: Honk graduate, let's care for our shared campus! Peace treaty signed."),true);
+          return true;
+        }
+        K.toast?.(L("이미 꽥꽥 인증을 받은 건물입니다.","This building already has honk certification."));return true;
+      }
       if(followers.size<2){K.toast?.(L("F로 동료 거위 두 마리 이상을 모집하세요.","Honk with F to recruit at least two geese."));return true;}
       siege={B,elapsed:0,quiz:false,choice:0};
       K.toast?.(L("공성전 시작! 건물 근처에서 군단과 6초 동안 버티세요.","Siege started! Stay near the building with your flock for six seconds."));
@@ -1180,7 +1195,7 @@
     K.waterbirds={flock,crossing:crossingState,shouldYield,
       get possessed(){return possessed;},toggleGoose,releaseGoose,honk,beginSiege,
       gooseStatus:()=>({active:!!possessed,followers:followers.size,captured:captured.size,progress:siege?Math.min(1,siege.elapsed/6):null,
-        ...researchProgress(),
+        ...researchProgress(),peace:peaceComplete(),
         puzzle:siege?.quiz?{kind:siege.B.b.k,question:L(...quizFor(siege.B).question),choice:L(...quizFor(siege.B).choices[siege.choice].label),index:siege.choice+1,total:quizFor(siege.B).choices.length,ready:siegeReady()}:null}),
       humanPosition:()=>human?.pos,
       roomState:()=>[pond.anger,pond.focus,crossingStart,crossed,Number(armed),Number(crossingState.active)],
