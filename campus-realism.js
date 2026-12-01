@@ -409,9 +409,12 @@
     function finish() {
       const meshes=[], solid=wallMaterial(), sharedWindow=windowGeometry();
       const glassMat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.48,metalness:.1});
+      const nightWindow={value:0};
+      K.onFrame(()=>{nightWindow.value=K.liveEnvironment?.night?1:0;});
       glassMat.onBeforeCompile=s=>{
-        s.vertexShader="attribute float surfaceKind; attribute float sash; varying float pane; varying vec3 opening;\n"+s.vertexShader;
-        s.fragmentShader="varying float pane; varying vec3 opening;\n"+s.fragmentShader;
+        s.uniforms.kaistNightWindow=nightWindow;
+        s.vertexShader="attribute float surfaceKind; attribute float sash; attribute float roomLit; varying float litRoom; varying float pane; varying vec3 opening;\n"+s.vertexShader;
+        s.fragmentShader="uniform float kaistNightWindow; varying float litRoom; varying float pane; varying vec3 opening;\n"+s.fragmentShader;
         s.vertexShader=s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nopening=vec3(position.xy,sash);");
         s.fragmentShader=s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
           float frameCover=0.;
@@ -425,8 +428,10 @@
             diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.245,.285,.29),frameCover);
           }`);
         glazing(s,"pane > .5 && frameCover < .5");
+        s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`if(pane>.5) outgoingLight+=vec3(1.0,.63,.28)*litRoom*kaistNightWindow*(1.-frameCover)*.95;
+          #include <opaque_fragment>`);
         s.vertexShader=s.vertexShader.replace("#include <color_vertex>",`#include <color_vertex>
-          pane=float(surfaceKind == 1.);
+          pane=float(surfaceKind == 1.); litRoom=roomLit;
           #ifdef USE_INSTANCING_COLOR
             vColor.xyz = color.xyz * mix(vec3(1.), instanceColor.xyz, pane);
           #endif`);
@@ -437,9 +442,13 @@
         if(!chunk.windows.length) continue;
         const windowFrame=sharedWindow.clone(), sashes=new Uint8Array(chunk.windows.length);
         windowFrame.setAttribute("sash",new T.InstancedBufferAttribute(sashes,1));
+        const litRooms=new Float32Array(chunk.windows.length);
+        windowFrame.setAttribute("roomLit",new T.InstancedBufferAttribute(litRooms,1));
         const panes=new T.InstancedMesh(windowFrame,glassMat,chunk.windows.length), m=new T.Matrix4(), c=new T.Color();
         chunk.windows.forEach(([x,y,z,nx,nz,w,h,glass,shade,sash],i)=>{
           sashes[i]=sash;
+          const n=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;
+          litRooms[i]=(n-Math.floor(n))<.34? .65+.35*(Math.sin(y*.9)*.5+.5):0;
           m.set(nz*w,0,nx,x, 0,h,0,y, -nx*w,0,nz,z, 0,0,0,1); panes.setMatrixAt(i,m);
           panes.setColorAt(i,c.copy(color(glass)).multiplyScalar(shade));
         });
