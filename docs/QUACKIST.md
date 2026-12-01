@@ -73,3 +73,9 @@
 - JS 구문 검사 및 실제 미션 추출 테스트 152 assertions 통과(JS 실행 환경의 Node 모의 어댑터). 새 Chromium과 Node CLI 결과 미확인. 다음: #30 신규 CI 확인, main의 3개 경관 변경 통합 및 #28/#31 브라우저 테스트 충돌 검토. main 병합·배포 금지.
 
 - 동기화: main 39c6ee514e4fb74944348f688f30322d05aa93e4의 3개 경관 커밋을 #6 (036f749410f614c87ae5790d9baab814f976d5cc)과 #30에 보존 통합. 중복 변경 파일은 index.html뿐이며 street-elevations.js와 goose-cinema.js의 로드 순서를 모두 유지했다. 새로운 통합 CI 및 모바일/평화 협정 실플레이 확인 전 main 병합 금지.
+
+## 2026-12-02: N3 꽥꽥 과학 교류전
+- 이전 통합 Node [46737743799](https://github.com/yj-yu/kaist-rpg/actions/runs/46737743799), Chromium [46737743701](https://github.com/yj-yu/kaist-rpg/actions/runs/46737743701) 성공 확인. main 39c6ee5 대비 #30 뒤처짐 0. #28 모바일 추종 및 #31 평화 협정은 테스트 전용 열린 PR로 확인했으며 최신 #6 대비 mergeable=false. 기존 테스트는 복제하거나 덮어쓰지 않음. #31의 80 XP 기대치는 로어 통합 후 95 XP 및 기존 인증 로어 보상과 구분해 갱신 필요.
+- 사실: [KAIST 2017년 학생대제전 공식 안내](https://www.kaist.ac.kr/news/html/news/?mng_no=2235&mode=V) (2017-09-19)는 2002년 교류전 시작, 류근철 스포츠 컴플렉스 등 개최 장소, 과학퀴즈·농구 등을 소개한다. [KAIST 2023년 공식 안내](https://www.kaist.ac.kr/site/news/html/news/?GotoPage=1&mng_no=31610&mode=V&skey=keyword&sval=POSTECH)도 교류 목적을 확인한다. campus.json의 N3 기존 club 분류 사용. 창작: 거위 교류전 및 가상 종목, 인증 보상. 전승 없음. 실제 대학 대회 참여나 시설 이용 권한과 무관.
+- 구현: N3에만 기존 군단 두 마리/외곽 8m/6초 인증 규칙을 적용하는 별도 과학 교류전 퀴즈, 40 XP + 사실 도감 15 XP 최초 1회. 신학관/학위/평화 협정 요건과 기타 club 장소는 유지. 모델, 좌표 변경 없음.
+- 검증: 실제 미션 테스트 3개 JS 실행 환경의 Node assert/fs/path 어댑터 174 assertions 통과, JS 및 로어 JSON 구문 검사. GitHub DNS 및 Playwright 미설치로 로컬 Chromium 미실행. 새 CI 결과 확인 필요. 다음: #28/#31 테스트를 최신 통합 브랜치 기준으로 검토(실제 모바일 버튼, 로어 XP와 저장 복원), 거위 군단 추종 및 E14 평화 협정 전체 흐름. main 병합/배포 금지.

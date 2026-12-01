@@ -7,7 +7,7 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,get rations(){return rations},get siege(){return siege}};
+  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,get rations(){return rations},get siege(){return siege}};
 `);
 const lecture={b:{in:true,d:"E11",k:"lecture"}},food={b:{in:true,d:"W2",k:"food"}},lab={b:{in:true,d:"W10",k:"lab"}};
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
@@ -107,3 +107,33 @@ const clubReload=build(CK,clubStore);clubReload.unlockClubLore();assert.equal(cl
 const clubEntry=lore.find(x=>x.id==="f_quackist_student_center");assert.equal(clubEntry.cat,"true");assert.equal(clubEntry.d,undefined);
 assert.ok(clubEntry.src.startsWith("https://www.kaist.ac.kr/"));
 console.log("PASS QUACKIST student center: exact site, range, wrong answers, late lore, reload");
+
+const n3={b:{in:true,d:"N3",k:"club"}};
+let warTarget=theater,warDistance=0,warXP=0,warReady=false;
+const warData=new Map(),warGot={},warMessages=[];
+const warStore={getItem:k=>warData.get(k)??null,setItem:(k,v)=>warData.set(k,v)};
+const WK={...K,buildings:[n3,center,theater],buildingsNear:()=>[warTarget],distToBuilding:()=>warDistance,toast:m=>warMessages.push(m),
+  rpg:{addXP:n=>warXP+=n},lore:{state:{got:warGot},find(id){if(!warReady||warGot[id])return false;warGot[id]=true;warXP+=15;return true;}}};
+const wg=build(WK,warStore);
+wg.beginSiege();assert.equal(wg.siege,null);
+for(let i=0;i<2;i++)wg.recruitFollower(bird());
+warTarget=n3;warDistance=9;wg.beginSiege();assert.equal(wg.siege,null);
+warDistance=0;wg.beginSiege();wg.tickSiege(5);assert.equal(wg.siege.quiz,false);
+wg.tickSiege(1);assert.equal(wg.siege.quiz,true);
+assert.ok(warMessages.some(m=>m.includes("2002년")&&m.includes("[사실]")));
+wg.beginSiege();assert.equal(warXP,0);
+assert.ok(warMessages.some(m=>m.includes("과학경기")&&m.includes("운동경기")));
+wg.siege.choice=2;wg.beginSiege();assert.equal(warXP,0);
+wg.siege.choice=1;warDistance=11;wg.beginSiege();assert.equal(warXP,0);
+wg.tickSiege(.1);assert.equal(wg.siege,null);
+warDistance=0;wg.beginSiege();wg.tickSiege(6);wg.siege.choice=1;wg.beginSiege();
+assert.equal(warXP,40);assert.ok(wg.captured.has("N3"));assert.ok(warMessages.some(m=>m.includes("꽥꽥 과학 교류전")));
+wg.unlockScienceWarLore();assert.equal(warXP,40);
+warReady=true;wg.unlockScienceWarLore();wg.unlockScienceWarLore();assert.equal(warXP,55);
+wg.unlockClubLore();assert.equal(warXP,55,"sports and student center lore are independent");
+wg.beginSiege();assert.equal(warXP,55);
+const warReload=build(WK,warStore);warReload.unlockScienceWarLore();
+assert.equal(warXP,55);assert.ok(warReload.captured.has("N3"));
+const warEntry=lore.find(x=>x.id==="f_quackist_science_war");
+assert.equal(warEntry.cat,"true");assert.equal(warEntry.d,undefined);assert.equal(warEntry.src,"https://www.kaist.ac.kr/news/html/news/?mng_no=2235&mode=V");
+console.log("PASS QUACKIST Science War: exact N3 site, six seconds, wrong answers, range, independent lore, late unlock, reload");

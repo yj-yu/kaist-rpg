@@ -1118,7 +1118,21 @@
       ],
       retry:["다른 이용자의 활동을 존중하며 합주할 공간을 골라 보세요.","Choose a rehearsal space while respecting other users."]
     };
-    const quizFor=B=>B.b.d===studentCenter&&B.b.k==="club"?clubQuiz:B.b.k==="lecture"?otl:B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?labQuiz:null;
+    // N3 is the existing Sports Complex, listed as a 2017 Science War venue.
+    // https://www.kaist.ac.kr/news/html/news/?mng_no=2235&mode=V
+    const sportsCenter="N3";
+    const scienceWarQuiz={
+      fact:["[사실] 2002년 시작된 KAIST·POSTECH 학생대제전은 과학과 스포츠 경기로 교류하는 축제입니다.","[Fact] The KAIST–POSTECH student festival began in 2002 and brings students together through science and sports."],
+      question:["[창작] 거위 교류전의 종목을 정해요. 실제 2017년 학생대제전에도 있었던 조합은?","[Fiction] Plan the goose exchange festival. Which pair also appeared in the real 2017 student festival?"],
+      choices:[
+        {label:["연못 잠수와 깃털 수집","Pond diving and feather collecting"],correct:false},
+        {label:["과학퀴즈와 농구","Science quiz and basketball"],correct:true},
+        {label:["빵 빨리 먹기와 꽥꽥 합창","Bread speed eating and honk choir"],correct:false}
+      ],
+      retry:["실제 교류전은 과학경기와 운동경기를 함께 열어요. F로 선택을 바꾸세요.","The real festival combines science and sports. Press F to change your answer."]
+    };
+    const clubSites=new Set([studentCenter,sportsCenter]);
+    const quizFor=B=>B.b.k==="club"?(B.b.d===sportsCenter?scienceWarQuiz:B.b.d===studentCenter?clubQuiz:null):B.b.k==="lecture"?otl:B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?labQuiz:null;
     let progressCache=null;
     function researchProgress(){
       if(progressCache)return progressCache;
@@ -1176,6 +1190,12 @@
       const id="f_quackist_student_center";
       clubLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
     }
+    let scienceWarLoreDone=false;
+    function unlockScienceWarLore(){
+      if(scienceWarLoreDone||!K.lore||!captured.has(sportsCenter))return;
+      const id="f_quackist_science_war";
+      scienceWarLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
     let siege=null;
     function siegeReady(){
       if(!siege)return false;
@@ -1190,7 +1210,7 @@
       const before=researchProgress();
       captured.add(key);progressCache=null;saveCaptures();
       const after=researchProgress();
-      const title=L(...missions[B.b.k]);
+      const title=B.b.k==="club"&&B.b.d===sportsCenter?L("꽥꽥 과학 교류전","Honk Science War"):L(...missions[B.b.k]);
       K.rpg?.addXP(40,title);
       K.toast?.(L("점령 완료: ","Captured: ")+title,true);
       if(after.supplies>before.supplies){
@@ -1208,7 +1228,7 @@
     function targetBuilding(){
       const p=K.player.pos;
       return K.buildingsNear(p.x,p.z,12)
-        .filter(B=>B.b.in && missions[B.b.k] && (B.b.k!=="club"||B.b.d===studentCenter) && (B.b.d || B.b.osm))
+        .filter(B=>B.b.in && missions[B.b.k] && (B.b.k!=="club"||clubSites.has(B.b.d)) && (B.b.d || B.b.osm))
         .map(B=>({B,d:K.distToBuilding(B,p.x,p.z)}))
         .filter(x=>x.d<=8)
         .sort((a,b)=>a.d-b.d)[0]?.B || null;
@@ -1225,7 +1245,7 @@
         return true;
       }
       const B=targetBuilding();
-      if(!B){K.toast?.(L("연구동, 강의동, 식당, 도서관, 신학관 또는 본관 가까이 가세요.","Approach a lab, lecture hall, cafeteria, library, student activity center or administration building."));return true;}
+      if(!B){K.toast?.(L("연구동, 강의동, 식당, 도서관, 신학관, 스포츠 컴플렉스 또는 본관 가까이 가세요.","Approach a lab, lecture hall, cafeteria, library, student activity center, Sports Complex or administration building."));return true;}
       if(captured.has(targetKey(B))){
         if(refillRations(B))return true;
         if(B.b.d==="E14"&&researchProgress().degree&&!peaceComplete()){
@@ -1352,6 +1372,7 @@
       unlockOtlLore();
       unlockLibraryLore();
       unlockClubLore();
+      unlockScienceWarLore();
       const camera=K.camera.position,replica=K.net?.online && !K.net.isHost;
       if(!replica)advanceCrossing(dt);
       for(const district of districts) {
