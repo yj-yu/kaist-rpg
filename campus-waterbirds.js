@@ -208,10 +208,12 @@
         "#include <map_fragment>\nif(!gl_FrontFacing) diffuseColor.rgb=vec3(.27,.28,.28);");
     };
     const metal=new T.MeshStandardMaterial({color:"#747977",roughness:.71,metalness:.32});
-    const post=new T.Mesh(new T.CylinderGeometry(.029,.036,2.36,8),metal);
+    // The KAIST crossing photo shows a broad, flat support below the sign.
+    const post=new T.Mesh(new T.BoxGeometry(.18,2.36,.08),metal);
     // West verge, looking across the marked footway from the November 2026 panorama.
     const x=83.6,z=211.8,ground=K.hAt(x,z),cx=crossing.p[1][0],cz=crossing.p[1][1];
     post.position.set(x,ground+1.18,z);sign.rotation.y=Math.atan2(cx-x,cz-z);
+    post.rotation.y=sign.rotation.y;
     sign.position.set(x+Math.sin(sign.rotation.y)*.041,ground+1.94,z+Math.cos(sign.rotation.y)*.041);
     sign.name="pond-geese-crossing-sign";post.name="pond-geese-crossing-post";
     sign.castShadow=post.castShadow=true;K.scene.add(sign,post);
