@@ -5,6 +5,7 @@ module.exports = async ({ browser, base, out }) => {
     page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
     await page.goto(base + "index.html" + q, { waitUntil: "commit" });
     await page.waitForFunction(() => window.__g && window.__g.player, null, { timeout: 90000 });
+    await page.locator('#character-choice [data-gender="male"]').click();
     await page.waitForTimeout(2500);
     const info = await page.evaluate(() => { const K = window.__g; return { b: K.buildings.length, pos: K.player.pos.toArray().map(v => +v.toFixed(1)), calls: K.renderer.info.render.calls, tris: K.renderer.info.render.triangles }; });
     console.log(name, JSON.stringify(info));

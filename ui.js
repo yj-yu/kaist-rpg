@@ -58,8 +58,9 @@
     $("card").innerHTML = `<h2>${esc(L("조작법", "Controls"))}</h2><div class="sub">KAIST RPG</div>` +
       `<dl class="controls">${controls.map(([key, action]) => `<dt>${esc(key)}</dt><dd>${esc(action)}</dd>`).join("")}</dl>` +
       `<div class="fact">${esc(L("건물을 처음 찾거나 퀘스트를 완료하거나 주먹 대결에서 이기면 XP를 받습니다. 레벨이 오르면 새 칭호를 얻을 수 있습니다.", "Earn XP by discovering buildings, completing quests, or winning fistfights. Higher levels unlock new titles."))}</div>` +
-      `<div class="row"><button id="c-close">${esc(L("시작하기", "Let's go"))}</button></div>`;
+      `<div class="row"><button class="ghost" id="c-character">${esc(L("캐릭터 선택", "Choose character"))}</button><button id="c-close">${esc(L("시작하기", "Let's go"))}</button></div>`;
     $("card").hidden = false; $("c-close").onclick = closeCard;
+    $("c-character").onclick = () => K.dormRespawn.open();
   }
 
   /* 미니맵: 건물 윤곽은 한 번만 그려 두고, 매 프레임 내 위치만 */

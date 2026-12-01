@@ -1,4 +1,10 @@
 :root{--kaist:#004191;--kaist2:#1a73e8;--ink:#14213d;--paper:#ffffffee;--muted:#5b6475}
+#character-choice{width:min(420px,calc(100vw - 32px));border:0;border-radius:16px;padding:24px;color:var(--ink);box-shadow:0 12px 48px #0005}
+#character-choice::backdrop{background:#14213d99}
+#character-choice h2{margin:0 0 12px;font-size:22px}
+#character-choice p{line-height:1.6;margin:0 0 20px}
+#character-choice .row{display:flex;gap:12px}
+#character-choice button{flex:1;border:0;border-radius:8px;padding:12px;background:var(--kaist);color:white;font:inherit;font-weight:700;cursor:pointer}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#cfe3f5;font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:none}
 #view{position:fixed;inset:0;width:100%;height:100%;display:block}
