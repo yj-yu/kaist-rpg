@@ -1034,6 +1034,30 @@
         {label:["부리공학 11–12시","Beak Engineering 11–12"],correct:false}
       ]
     };
+    // Fact: the Academic Cultural Complex is a study, culture and collaboration space.
+    // https://www.kaist.ac.kr/kr/html/kaist/01.html
+    // Fiction: the goose symposium and all its rules are invented.
+    const libraryQuiz={
+      fact:["[사실] 학술문화관은 학술연구와 창작, 협업, 휴식 공간입니다.","[Fact] The Academic Cultural Complex supports research, creativity, collaboration and rest."],
+      question:["[창작] 거위 학회: 재현 가능한 실험 보고서에 무엇을 남길까요?","[Fiction] Goose symposium: what belongs in a reproducible experiment report?"],
+      choices:[
+        {label:["성공한 결과만","Only successful results"],correct:false},
+        {label:["실험 조건과 전체 결과","Conditions and all results"],correct:true},
+        {label:["꽥꽥 소리 크기만","Only honk volume"],correct:false}
+      ]
+    };
+    const quizFor=B=>B.b.k==="lecture"?otl:B.b.k==="library"?libraryQuiz:null;
+    let progressCache=null;
+    function researchProgress(){
+      if(progressCache)return progressCache;
+      const kinds=new Set();let supplies=0;
+      for(const B of K.buildings){
+        if(!B.b.in||!captured.has(targetKey(B)))continue;
+        kinds.add(B.b.k);
+        if(B.b.k==="food")supplies++;
+      }
+      return progressCache={supplies,degree:["food","lecture","library"].every(k=>kinds.has(k))};
+    }
     let siege=null;
     function siegeReady(){
       if(!siege)return false;
@@ -1045,10 +1069,14 @@
       const B=siege.B; siege=null;
       const key=targetKey(B);
       if(captured.has(key))return;
-      captured.add(key);saveCaptures();
+      const before=researchProgress();
+      captured.add(key);progressCache=null;saveCaptures();
+      const after=researchProgress();
       const title=L(...missions[B.b.k]);
       K.rpg?.addXP(40,title);
       K.toast?.(L("점령 완료: ","Captured: ")+title,true);
+      if(after.supplies>before.supplies)K.toast?.(L("[창작] 군단 식량 보급소 확보!","[Fiction] Flock supply station secured!"),true);
+      if(after.degree&&!before.degree)K.toast?.(L("[창작] 거위 학위 취득: 꽥꽥 공학사!","[Fiction] Goose degree earned: Bachelor of Honk Engineering!"),true);
     }
     function releaseFollower(bird) {
       followers.delete(bird);
@@ -1069,8 +1097,8 @@
       if(!possessed)return false;
       if(siege){
         if(siege.quiz && siegeReady()){
-          if(otl.choices[siege.choice].correct)completeSiege();
-          else K.toast?.(L("시간표가 겹쳐요! F로 다른 과목을 골라 보세요.","Schedule conflict! Press F to choose another course."));
+          if(quizFor(siege.B).choices[siege.choice].correct)completeSiege();
+          else K.toast?.(siege.B.b.k==="lecture"?L("시간표가 겹쳐요! F로 다른 과목을 골라 보세요.","Schedule conflict! Press F to choose another course."):L("실험 조건과 결과를 다시 생각해 보세요. F로 선택을 바꾸세요.","Think about experimental conditions and results. Press F to change your answer."));
         }
         return true;
       }
@@ -1091,9 +1119,8 @@
       if(!siegeReady() || siege.quiz)return;
       siege.elapsed+=dt;
       if(siege.elapsed<6)return;
-      if(siege.B.b.k==="lecture"){
-        siege.quiz=true;K.toast?.(L(...otl.fact));return;
-      }
+      const quiz=quizFor(siege.B);
+      if(quiz){siege.quiz=true;K.toast?.(L(...quiz.fact));return;}
       completeSiege();
     }
     const L=(ko,en)=>I18N.L(ko,en);
@@ -1138,7 +1165,7 @@
       if(!possessed)return false;
       if(time-honkTime<.8)return true;
       honkTime=time;
-      if(siege?.quiz){siege.choice=(siege.choice+1)%otl.choices.length;return true;}
+      if(siege?.quiz){siege.choice=(siege.choice+1)%quizFor(siege.B).choices.length;return true;}
       const p=K.player.pos;
       const candidates=flock.filter(b=>b!==possessed && (b.kind==="goose"||b.kind==="grey") &&
         b.mode==="patrol" && b.hp>0 && !b.recoil && b.position.distanceToSquared(p)<=144)
@@ -1153,7 +1180,8 @@
     K.waterbirds={flock,crossing:crossingState,shouldYield,
       get possessed(){return possessed;},toggleGoose,releaseGoose,honk,beginSiege,
       gooseStatus:()=>({active:!!possessed,followers:followers.size,captured:captured.size,progress:siege?Math.min(1,siege.elapsed/6):null,
-        puzzle:siege?.quiz?{question:L(...otl.question),choice:L(...otl.choices[siege.choice].label),index:siege.choice+1,total:otl.choices.length,ready:siegeReady()}:null}),
+        ...researchProgress(),
+        puzzle:siege?.quiz?{kind:siege.B.b.k,question:L(...quizFor(siege.B).question),choice:L(...quizFor(siege.B).choices[siege.choice].label),index:siege.choice+1,total:quizFor(siege.B).choices.length,ready:siegeReady()}:null}),
       humanPosition:()=>human?.pos,
       roomState:()=>[pond.anger,pond.focus,crossingStart,crossed,Number(armed),Number(crossingState.active)],
       applyRoomState(state) {
