@@ -139,6 +139,7 @@
       else if (e.code === "Space" && card.hidden && !e.target.closest?.("button, a") && !document.querySelector("dialog[open]")) {
         e.preventDefault();
         if (!e.repeat && !P.jumping && !K.vehicles.transition && !K.combat.down && !K.combat.recovering && !K.goose?.active) jumpVelocity = 5.2;
+        return;
       }
       else if ((e.code === "Enter" || e.code === "Space") && e.target.closest?.("button, a")) return;
       keys[e.code] = true;
@@ -179,7 +180,7 @@
     });
     strike.addEventListener("lostpointercapture", () => { touchBrake = false; });
     strike.addEventListener("click", punch);
-    document.getElementById("b-act").addEventListener("click", () => K.emit("act"));
+    document.getElementById("b-act").addEventListener("click", () => { if (!P.jumping) K.emit("act"); });
     stick.addEventListener("pointerdown", e => { if (sid !== null) return; sid = e.pointerId; stick.setPointerCapture(sid); mv(e); });
     stick.addEventListener("pointermove", e => { if (e.pointerId === sid) mv(e); });
     function resetStick() { sid = null; sv = { x: 0, y: 0 }; knob.style.transform = ""; }
