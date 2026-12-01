@@ -71,3 +71,5 @@
 - 사실: [KAIST 학생자치기구](https://www.kaist.ac.kr/kr/html/campus/053401.html), [카이위키 학생문화공간위원회](https://student.kaist.ac.kr/wiki/학생문화공간위원회)에서 N13-1 학생 공용공간과 위원회 관리 확인. 기존 campus.json N13-1 club 분류와 대조. 창작: 거위 밴드 합주 심사, 보상은 실제 공간 예약이나 이용 권한과 무관하다. 전승 없음.
 - 기존 외곽 거리/군단 조건으로 N13-1에만 6초 합주 심사 추가(40 XP, 첫 사실 도감 15 XP). 다른 club 건물과 기존 학위 요건은 그대로 유지. 관악 RPG enterBuilding의 기존 건물 식별 및 실외 위치 보존 방식 참고. 기존 에셋 및 좌표 미변경.
 - JS 구문 검사 및 실제 미션 추출 테스트 152 assertions 통과(JS 실행 환경의 Node 모의 어댑터). 새 Chromium과 Node CLI 결과 미확인. 다음: #30 신규 CI 확인, main의 3개 경관 변경 통합 및 #28/#31 브라우저 테스트 충돌 검토. main 병합·배포 금지.
+
+- 동기화: main 39c6ee514e4fb74944348f688f30322d05aa93e4의 3개 경관 커밋을 #6 (036f749410f614c87ae5790d9baab814f976d5cc)과 #30에 보존 통합. 중복 변경 파일은 index.html뿐이며 street-elevations.js와 goose-cinema.js의 로드 순서를 모두 유지했다. 새로운 통합 CI 및 모바일/평화 협정 실플레이 확인 전 main 병합 금지.

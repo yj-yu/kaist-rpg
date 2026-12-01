@@ -18,7 +18,8 @@ assert.ok(palette, "road palette not found");
 const colors = [...palette[1].matchAll(/"#[0-9a-f]{6}"/gi)].map(x => x[0]);
 assert.equal(colors.length, 29, "palette must include slots 0 through 28");
 assert.equal(colors[28], '"#a3a19a"');
-assert.match(roads, /Math\.abs\(surface-28\.\)<\.5/);
+// The branch is GLSL, so the built-in abs must be unqualified.
+assert.match(roads, /if\s*\(abs\(surface-28\.\)<\.5\)/);
 assert.match(roads, /surface === kind\.green && f\.tag\.surface === "grass_paver"/);
 assert.match(roads, /drape\(patch, f\.height, rodeo\?kind\.rodeoPaving:travelled\?kind\.travelled:visualSurface, pavementUV\)/);
 assert.match(roads, /f\.k, lift, roadAt and collision remain unchanged/);
