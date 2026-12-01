@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Build a private-review Mapillary evidence atlas for KAIST campus.
+No access token or raw image bytes are written to the repository/artifact.
+The HTML embeds Mapillary-hosted thumbnails with creator attribution and links.
+"""
+import argparse, datetime as dt, html, json, os, pathlib, sys, time
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError, URLError
+
+API = "https://graph.mapillary.com"
+FIELDS = "id,geometry,computed_geometry,thumb_256_url,captured_at,compass_angle,is_pano,sequence,creator"
+LIMIT = 2000
+
+def get_json(url, token):
+    req = Request(url, headers={"Authorization": "OAuth " + token, "User-Agent": "KAIST-RPG-Mapillary-Evidence/1.0"})
+    with urlopen(req, timeout=35) as response:
+        return json.load(response)
+
+def creator_id(value):
+    if isinstance(value, dict): return str(value.get("id", "") or "")
+    return str(value or "")
+
+def coords(image):
+    for key in ("computed_geometry", "geometry"):
+        value = image.get(key)
+        if isinstance(value, dict):
+            xy = value.get("coordinates")
+            if isinstance(xy, list) and len(xy) >= 2: return [float(xy[0]), float(xy[1])]
+    return None
+
+def query_box(box, token, depth=0, tile_name=""):
+    params = urlencode({"bbox": ",".join(f"{v:.8f}" for v in box), "fields": FIELDS, "limit": LIMIT})
+    data = get_json(API + "/images?" + params, token)
+    images = data.get("data", [])
+    if len(images) < LIMIT or depth >= 3:
+        return [(x, tile_name) for x in images]
+    # Bounding-box queries have a per-request cap; subdivide capped cells to avoid silently truncating dense roads.
+    west, south, east, north = box
+    mx, my = (west + east) / 2, (south + north) / 2
+    out = []
+    for suffix, sub in [
+        ("a", [west, south, mx, my]), ("b", [mx, south, east, my]),
+        ("c", [west, my, mx, north]), ("d", [mx, my, east, north])
+    ]:
+        out.extend(query_box(sub, token, depth + 1, tile_name + suffix))
+    return out
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--site", default="tools/site.json")
+    ap.add_argument("--out", default="mapillary-evidence")
+    args = ap.parse_args()
+    token = os.environ.get("MAPILLARY_TOKEN", "").strip()
+    if not token:
+        print("FAIL: Mapillary token secret is unavailable (value not printed).", file=sys.stderr)
+        return 2
+    site = json.loads(pathlib.Path(args.site).read_text(encoding="utf-8"))
+    west, south, east, north = site["bbox"]
+    cols, rows = site.get("tiles", [3, 3])
+    unique = {}
+    tile_counts = {}
+    for row in range(rows):
+        for col in range(cols):
+            box = [west + (east-west)*col/cols, south + (north-south)*row/rows,
+                   west + (east-west)*(col+1)/cols, south + (north-south)*(row+1)/rows]
+            label = f"tile-{row+1}-{col+1}"
+            records = query_box(box, token, tile_name=label)
+            tile_counts[label] = len(records)
+            for item, leaf in records:
+                key = str(item.get("id", ""))
+                if key and key not in unique: unique[key] = (item, leaf or label)
+            print(f"{label}: {len(records)} image references")
+    images = []
+    for item, tile in unique.values():
+        point = coords(item)
+        images.append({
+            "id": str(item.get("id")),
+            "url": "https://www.mapillary.com/app/?pKey=" + str(item.get("id")),
+            "thumbnail": item.get("thumb_256_url"),
+            "coordinates": point,
+            "captured_at_ms": item.get("captured_at"),
+            "compass_angle": item.get("compass_angle"),
+            "is_pano": bool(item.get("is_pano")),
+            "sequence_id": (item.get("sequence") or {}).get("id") if isinstance(item.get("sequence"), dict) else item.get("sequence"),
+            "creator_id": creator_id(item.get("creator")),
+            "tile": tile,
+        })
+    # Resolve creator usernames once per unique contributor for correct CC BY-SA attribution.
+    creators = sorted({x["creator_id"] for x in images if x["creator_id"]})
+    usernames = {}
+    for cid in creators:
+        try:
+            obj = get_json(API + "/" + cid + "?" + urlencode({"fields": "username"}), token)
+            usernames[cid] = obj.get("username") or "Mapillary contributor"
+        except Exception:
+            usernames[cid] = "Mapillary contributor"
+    for item in images:
+        item["creator_username"] = usernames.get(item["creator_id"], "Mapillary contributor")
+        ms = item["captured_at_ms"]
+        item["captured_at"] = dt.datetime.fromtimestamp(ms/1000, dt.timezone.utc).isoformat() if isinstance(ms, (int,float)) else None
+    images.sort(key=lambda x: (x["tile"], x["captured_at"] or "", x["id"]))
+    out = pathlib.Path(args.out); out.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "campus": site["name"], "bbox": site["bbox"], "tiles": tile_counts,
+        "total_unique_images": len(images), "creators": len(creators),
+        "images_with_coordinates": sum(bool(x["coordinates"]) for x in images),
+        "panoramas": sum(x["is_pano"] for x in images),
+        "license": "Mapillary imagery: CC BY-SA (see Mapillary license page)",
+        "attribution_policy": "Each preview links to its original Mapillary image and names its contributor where available.",
+        "sources": ["https://www.mapillary.com/app/", "https://help.mapillary.com/hc/en-us/articles/115001770409-CC-BY-SA-license-for-open-data"],
+        "images": images,
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+    cards = []
+    for item in images:
+        point = item["coordinates"] or [None, None]
+        latlon = f'{point[1]:.6f}, {point[0]:.6f}' if point[0] is not None else "위치 정보 없음"
+        captured = (item["captured_at"] or "촬영일 정보 없음")[:10]
+        heading = f'{item["compass_angle"]:.0f}°' if isinstance(item["compass_angle"], (int,float)) else "방향 미상"
+        pano = " · 360°" if item["is_pano"] else ""
+        thumb = item["thumbnail"]
+        preview = f'<img loading="lazy" src="{html.escape(thumb, quote=True)}" alt="Mapillary image {html.escape(item["id"])}">' if thumb else '<div class="noimg">미리보기 없음</div>'
+        cards.append(f'<article>{preview}<div class="meta"><b>{html.escape(item["tile"])}</b> · {captured}<br>{html.escape(item["creator_username"])} · {heading}{pano}<br>{latlon}<br><a href="{html.escape(item["url"], quote=True)}" target="_blank" rel="noopener">Mapillary 원본 보기 ↗</a><br><small>Image ID: {html.escape(item["id"])} · CC BY-SA</small></div></article>')
+    page = f'''<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>KAIST Mapillary evidence atlas</title>
+<style>body{{font:14px system-ui;margin:24px;background:#111923;color:#e9eef5}}h1{{font-size:24px}}.summary{{padding:14px;background:#1d2a38;border-radius:10px;margin:14px 0}}.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}}article{{background:#202d3b;border-radius:10px;overflow:hidden}}img{{width:100%;height:190px;object-fit:cover;background:#0c1118}}.meta{{padding:10px;line-height:1.7}}a{{color:#9ecbff}}small{{color:#aeb9c6}}.noimg{{height:190px;display:grid;place-items:center}}</style>
+<h1>KAIST 대전 본원 · Mapillary 거리 사진 인덱스</h1><div class="summary">고유 이미지 {len(images)}개 · 촬영자 {len(creators)}명 · 파노라마 {manifest["panoramas"]}개<br>타일별 조회: {html.escape(json.dumps(tile_counts, ensure_ascii=False))}<br>이미지는 Mapillary 원본 서버에서 불러오며, 각 카드에 촬영자·원본 링크·CC BY-SA 출처를 표시합니다. 이미지 자체는 이 아티팩트에 복제하지 않습니다.</div><div class="grid">{''.join(cards)}</div></html>'''
+    (out / "index.html").write_text(page, encoding="utf-8")
+    print(f"PASS: collected {len(images)} unique KAIST image references across {len(tile_counts)} tiles.")
+    print(f"PASS: {manifest['images_with_coordinates']} have coordinates; {manifest['panoramas']} are panoramas; {len(creators)} creators.")
+    return 0
+
+if __name__ == "__main__":
+    raise SystemExit(main())
