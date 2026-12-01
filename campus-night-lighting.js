@@ -40,6 +40,32 @@ K.onBuilt(()=>{
  const canvas=document.createElement("canvas");canvas.width=canvas.height=64;const ctx=canvas.getContext("2d");const grad=ctx.createRadialGradient(32,32,0,32,32,32);grad.addColorStop(0,"rgba(255,230,170,0.95)");grad.addColorStop(.18,"rgba(255,205,115,0.4)");grad.addColorStop(1,"rgba(255,190,80,0)");ctx.fillStyle=grad;ctx.fillRect(0,0,64,64);
  const glowTex=new T.CanvasTexture(canvas),glowMat=new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,toneMapped:false,opacity:.9});
  const glows=new T.Group();scene.add(glows);for(const p of sites){const s=new T.Sprite(glowMat);s.position.set(p.x,p.y+5.55,p.z);s.scale.set(2.4,2.4,1);glows.add(s);}glows.visible=false;
+ // Permanent night-time ground light pools for every lamp. One batched mesh,
+ // draped over the existing road/terrain surface; never culled by player distance.
+ const gp=[],gu=[],gi=[];
+ const radius=12, rings=8, segments=24;
+ for(const p of sites){
+   const base=gp.length/3;
+   for(let j=0;j<=rings;j++){
+     const r=radius*j/rings;
+     for(let k=0;k<=segments;k++){
+       const a=k*2*Math.PI/segments,dx=Math.cos(a)*r,dz=Math.sin(a)*r;
+       const x=p.x+dx,z=p.z+dz;
+       const y=Math.max(K.hAt(x,z),K.roadAt(x,z)?.surfaceY??-Infinity)+.09;
+       gp.push(x,y,z);gu.push(.5+dx/(radius*2),.5+dz/(radius*2));
+     }
+   }
+   for(let j=0;j<rings;j++)for(let k=0;k<segments;k++){
+     const a=base+j*(segments+1)+k,b=a+segments+1;
+     gi.push(a,b,a+1,a+1,b,b+1);
+   }
+ }
+ const groundGeo=new T.BufferGeometry();
+ groundGeo.setAttribute("position",new T.Float32BufferAttribute(gp,3));
+ groundGeo.setAttribute("uv",new T.Float32BufferAttribute(gu,2));
+ groundGeo.setIndex(gi);groundGeo.computeBoundingSphere();
+ const groundMat=new T.MeshBasicMaterial({map:glowTex,color:0xffce82,transparent:true,opacity:.34,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ const groundGlow=new T.Mesh(groundGeo,groundMat);groundGlow.name="campus-all-lamp-ground-light";groundGlow.visible=false;scene.add(groundGlow);
  // Only the closest lamps cast real light, with no dynamic shadows.
  const pool=Array.from({length:K.mobile?3:6},()=>{const l=new T.PointLight(0xffd28a,0,19,2);scene.add(l);return l;});
  const beam=new T.SpotLight(0xffefd2,0,34,.48,.55,2);scene.add(beam,beam.target);
@@ -57,12 +83,12 @@ K.onBuilt(()=>{
    }
    v.mesh.add(g);carGroups.set(v,g);return g;
  }
- K.nightLights={sites,sky,moon,stars:sg,glows,pool,get enabled(){return sky.visible;}};
+ K.nightLights={sites,sky,moon,stars:sg,glows,groundGlow,pool,get enabled(){return sky.visible;}};
  let acc=1;
  K.onFrame(dt=>{
    const night=K.liveEnvironment?.night===true;
    const cover=Math.max(0,Math.min(1,(K.liveEnvironment?.weather?.cloud_cover||0)/100));
-   sky.visible=night;glows.visible=night;sky.position.copy(K.camera.position);sm.opacity=.85*(1-cover*.65);moon.visible=cover<.98;
+   sky.visible=night;glows.visible=night;groundGlow.visible=night;sky.position.copy(K.camera.position);sm.opacity=.85*(1-cover*.65);moon.visible=cover<.98;
    const fleet=K.vehicles?.fleet||[],active=K.vehicles?.active;
    acc+=dt;if(acc>.25){acc=0;bulbMat.emissiveIntensity=night?2.5:0;
      const nearest=night?sites.map(s=>({s,d:Math.hypot(s.x-P.pos.x,s.z-P.pos.z)})).filter(x=>x.d<65).sort((a,b)=>a.d-b.d):[];
