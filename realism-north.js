@@ -265,10 +265,31 @@
       pane(c,0,y+.08,-.36,w-.37,floor*.85,open?4:5,open?1:2,open?'#54656d':'#607880','#aeb6b2');
       if (open && f>1) {
         c.box(0,y-.17,-1.20,w,.25,2.4,'#a29f91');
-        c.box(0,y+.08,-2.28,w,.97,.26,color);
-        for (const side of [-1,1]) c.box(side*(w/2-.13),y+.08,-1.20,.26,.97,2.18,color);
+        // N17 and N18 have deep coloured balcony fronts with rounded returns.
+        if(label==='성실관' || label==='진리관'){
+          const half=w/2,r=.62, outline=[[-half,-.30],[-half,-1.82]];
+          for(let i=0;i<=4;i++){
+            const a=i*Math.PI/8;
+            outline.push([-half+r-r*Math.cos(a),-1.82-r*Math.sin(a)]);
+          }
+          for(let i=4;i>=0;i--){
+            const a=i*Math.PI/8;
+            outline.push([half-r+r*Math.cos(a),-1.82-r*Math.sin(a)]);
+          }
+          outline.push([half,-.30]);
+          for(let i=1;i<outline.length;i++){
+            const [a,b]=[outline[i-1],outline[i]];
+            const at=(q,h)=>[q[0],y+h,q[1]];
+            c.face([at(a,.08),at(b,.08),at(b,1.05),at(a,1.05)],color,'panel');
+            c.face([at(a,1.05),at(b,1.05),at(b,1.11),at(a,1.11)],'#999b8e','paint');
+          }
+        }else{
+          c.box(0,y+.08,-2.28,w,.97,.26,color);
+          for (const side of [-1,1]) c.box(side*(w/2-.13),y+.08,-1.20,.26,.97,2.18,color);
+        }
       } else if(!open) {
-        c.box(0,y-.12,-.69,w,floor*.41,.70,'#b6c1b1');
+        c.box(0,y-.12,-.69,w,floor*.41,.70,label==='지혜관'?'#9cb5a9':'#b5c1af','panel');
+        c.box(0,y+floor*.37,-1.05,w,.105,.06,'#525d61','paint');
       }
     }
     const frame=open?'#a69983':'#b5a18c';
@@ -355,7 +376,8 @@
   }
   function dorm(code,label,front,color,open,frac,anchor){
     const bay=open?3.72:3.92, width=open?.62:.67, head=.81;
-    north[code]={anchor,style:'dorm',wall:'#88685c',roof:'#8c887b',glass:'#62737b',trim:'#b2a28f',bay,floors:5,height:16.9,front,
+    const masonry={N17:'#8d7b71',N18:'#857870',N20:'#998278',N21:'#977869'};
+    north[code]={anchor,style:'dorm',wall:masonry[code] || '#88685c',roof:'#8c887b',glass:'#62737b',trim:'#b2a28f',bay,floors:5,height:16.9,front,
       openings:{width,head,sill:.30},
       detail(c){eaves(c,'#a39984',.55);roomLintels(c,bay,width,head,open?'#ae9985':'#9f8276');atFront(c,frac,d=>dormHall(d,label,color,open));}};
   }
