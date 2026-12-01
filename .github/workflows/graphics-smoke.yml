@@ -7,6 +7,14 @@ on:
       - 'campus-road-data.js'
       - 'campus-night-lighting.js'
       - 'tests/grass-paver.js'
+      - 'player.js'
+      - 'tests/human-rig.js'
+      - '.github/workflows/graphics-smoke.yml'
+  pull_request:
+    paths:
+      - 'player.js'
+      - 'tests/human-rig.js'
+      - 'combat.js'
       - '.github/workflows/graphics-smoke.yml'
   workflow_dispatch:
 permissions:
@@ -21,5 +29,7 @@ jobs:
           node --check campus-roads.js
           node --check campus-night-lighting.js
           node --check tests/grass-paver.js
+          node --check player.js
+          node tests/human-rig.js
       - name: Verify surveyed grass-paver surfaces
         run: node tests/grass-paver.js
