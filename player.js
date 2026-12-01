@@ -251,7 +251,8 @@
         const puzzle=gs.puzzle;
         const research=(gs.peace?I18N.L("\n평화 협정 완료","\nPeace treaty signed"):gs.degree?I18N.L("\n본관(E14)에서 평화 협정","\nPeace treaty at Main Building (E14)"):"")+I18N.L("\n보급소 "+gs.supplies+" | "+(gs.degree?"꽥꽥 공학사":"학위: 식당+강의동+도서관"),"\nSupplies "+gs.supplies+" | "+(gs.degree?"Bachelor of Honk Engineering":"Degree: food + lecture + library"));
         const display=puzzle?label+"\n"+puzzle.question+"\n"+puzzle.index+"/"+puzzle.total+" "+puzzle.choice+"\n"+(puzzle.ready?(puzzle.kind==="lecture"?I18N.L("F: 과목 변경 / E: 제출","F: change course / E: submit"):I18N.L("F: 답 변경 / E: 제출","F: change answer / E: submit")):I18N.L("군단 두 마리가 도착할 때까지 기다리세요.","Wait for two flock members.")):label;
-        if(gooseStatus.textContent!==display+research)gooseStatus.textContent=display+research;
+        const rationText=I18N.L("\n보급식량 "+gs.rations+"/"+gs.rationCapacity+" (기본 동료 3마리)","\nRations "+gs.rations+"/"+gs.rationCapacity+" (3 free escorts)");
+        if(gooseStatus.textContent!==display+research+rationText)gooseStatus.textContent=display+research+rationText;
       }
       if (checkSpawn) {
         checkSpawn = false;
