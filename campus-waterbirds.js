@@ -1088,15 +1088,35 @@
         bird.mode="patrol";bird.trail.length=0;bird.gait=0;patrol(bird,0);
       }
     }
+    const canCapture=B=>B.b.in && missions[B.b.k] && (B.b.d || B.b.osm);
     function targetBuilding(){
       const p=K.player.pos;
       return K.buildingsNear(p.x,p.z,12)
-        .filter(B=>B.b.in && missions[B.b.k] && (B.b.d || B.b.osm))
+        .filter(canCapture)
         .map(B=>({B,d:K.distToBuilding(B,p.x,p.z)}))
         .filter(x=>x.d<=8)
         .sort((a,b)=>a.d-b.d)[0]?.B || null;
     }
     const targetKey=B=>B.b.d || "osm"+B.b.osm;
+    // Recalculate only when the player asks by honking or attempting a capture.
+    function explorationClue(){
+      if(followers.size<2)return L("주변에서 꽥꽥 울어 동료 두 마리를 모으세요.","Honk near geese to recruit two companions.");
+      const p=K.player.pos;
+      let nearest=null,distance=Infinity;
+      for(const B of K.buildings){
+        if(!canCapture(B)||captured.has(targetKey(B)))continue;
+        const d=K.distToBuilding(B,p.x,p.z);
+        if(d<distance){nearest=B;distance=d;}
+      }
+      if(!nearest)return peaceComplete()
+        ? L("모든 장소를 점령하고 평화 협정을 맺었어요.","All sites captured and the peace treaty signed.")
+        : L("모든 장소를 점령했어요. 군단과 본관(E14)에서 평화 협정을 맺으세요.","All sites captured. Bring your flock to E14 to sign the treaty.");
+      const b=nearest.b, name=L(b.n,b.en)||b.n||b.d||targetKey(nearest);
+      const place=(b.d && name!==b.d ? b.d+" " : "")+name;
+      const metres=Math.ceil(distance);
+      return L("다음 점령 후보: "+place+" ("+metres+"m). 군단과 8m 안에서 E.",
+               "Nearest uncaptured site: "+place+" ("+metres+" m). Bring your flock within 8 m and press E.");
+    }
     function beginSiege(){
       if(!possessed)return false;
       if(siege){
@@ -1107,7 +1127,7 @@
         return true;
       }
       const B=targetBuilding();
-      if(!B){K.toast?.(L("연구동, 강의동, 식당, 도서관 또는 본관 가까이 가세요.","Approach a lab, lecture hall, cafeteria, library or administration building."));return true;}
+      if(!B){K.toast?.(explorationClue());return true;}
       if(captured.has(targetKey(B))){
         if(B.b.d==="E14"&&researchProgress().degree&&!peaceComplete()){
           const p=K.player.pos;
@@ -1191,6 +1211,7 @@
         followers.add(b);b.mode="escort";b.trail.length=0;
       }
       K.toast?.(L("꽥! 거위 군단 ","HONK! Flock ")+followers.size+"/"+MAX_FOLLOWERS);
+      if(!siege && followers.size>=2)K.toast?.(explorationClue());
       if(before<2 && followers.size>=2)K.emit("gooseLegion");
       return true;
     }
