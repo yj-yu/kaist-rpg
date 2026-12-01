@@ -1029,9 +1029,9 @@
       fact:["[사실] OTL은 SPARCS의 과목사전 및 모의시간표 서비스입니다.","[Fact] OTL is SPARCS's course dictionary and mock timetable service."],
       question:["[창작] 거위 수강신청: 꽥역학 09–10시, 연못학 11–12시. 어느 수업을 추가할까요?","[Fiction] Goose timetable: Honk Mechanics 09–10, Pond Studies 11–12. Add which course?"],
       choices:[
-        {label:["날개역학 09–10시","Wing Mechanics 09–10"],correct:false},
-        {label:["군집연구 10–11시","Flock Research 10–11"],correct:true},
-        {label:["부리공학 11–12시","Beak Engineering 11–12"],correct:false}
+        {label:["날개역학 09–10시","Wing Mechanics 09–10"],correct:false,feedback:["날개역학은 꽥역학과 같은 9시 수업이에요. 다른 시간대를 골라 보세요.","Wing Mechanics overlaps Honk Mechanics at 09:00. Try another slot."]},
+        {label:["군집연구 10–11시","Flock Research 10–11"],correct:true,feedback:["10시부터 11시까지는 빈 시간! 꽥역학과 연못학 사이에 군집연구를 넣었어요.","The 10–11 slot is free! Flock Research fits between Honk Mechanics and Pond Studies."]},
+        {label:["부리공학 11–12시","Beak Engineering 11–12"],correct:false,feedback:["부리공학은 연못학과 같은 11시 수업이에요. 다른 시간대를 골라 보세요.","Beak Engineering overlaps Pond Studies at 11:00. Try another slot."]}
       ]
     };
     // Fact: the Academic Cultural Complex is a study, culture and collaboration space.
@@ -1101,8 +1101,10 @@
       if(!possessed)return false;
       if(siege){
         if(siege.quiz && siegeReady()){
-          if(quizFor(siege.B).choices[siege.choice].correct)completeSiege();
-          else K.toast?.(siege.B.b.k==="lecture"?L("시간표가 겹쳐요! F로 다른 과목을 골라 보세요.","Schedule conflict! Press F to choose another course."):L("실험 조건과 결과를 다시 생각해 보세요. F로 선택을 바꾸세요.","Think about experimental conditions and results. Press F to change your answer."));
+          const answer=quizFor(siege.B).choices[siege.choice];
+          if(answer.feedback)K.toast?.(L(...answer.feedback));
+          if(answer.correct)completeSiege();
+          else if(!answer.feedback)K.toast?.(L("실험 조건과 결과를 다시 생각해 보세요. F로 선택을 바꾸세요.","Think about experimental conditions and results. Press F to change your answer."));
         }
         return true;
       }
