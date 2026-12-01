@@ -107,7 +107,16 @@
       elbow.add(cuff, hand); armL.add(sleeve, elbow);
       const armR = armL.clone(); armR.position.x = -armL.position.x;
       const rightFist = armR.getObjectByName("fist");
-      if(rightFist) rightFist.scale.x = -1;
+      // Mirror the hand's joint coordinates, not its scale: campus pedestrians
+      // copy these world matrices into THREE.InstancedMesh, which cannot render
+      // negatively scaled matrices reliably. Palm and digit meshes are symmetric
+      // across local X, so reflecting offsets and Y/Z angles preserves the silhouette.
+      if (rightFist) rightFist.traverse(node => {
+        if (node === rightFist) return;
+        node.position.x = -node.position.x;
+        node.rotation.y = -node.rotation.y;
+        node.rotation.z = -node.rotation.z;
+      });
       // 미터 단위 지도에서 발바닥이 y=0이고 머리카락 끝까지 1.75m인 기본 학생.
       g.scale.setScalar(1.75 / (hair.position.y + .18));
       const torso = new T.Group();

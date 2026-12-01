@@ -12,7 +12,23 @@ module.exports = async ({ browser, base, out }) => {
     const rightWrist = rightFist.getObjectByName("wrist");
     const leftFingers = [1,2,3,4].map(i => leftWrist.getObjectByName("finger-" + i));
     const rightFingers = [1,2,3,4].map(i => rightWrist.getObjectByName("finger-" + i));
-    K.humanGait(rig, 1.2, true, false, 1);
+    // Exercise the exact matrices copied by combat.js into pedestrian instance
+    // batches. A negative determinant is unsupported by THREE.InstancedMesh.
+    const poses = [[0,false,false,0],[.8,false,false,1],[1.2,true,false,1],[2,true,true,1],[0,false,false,0]];
+    const validMatrices = poses.every(args => {
+      K.humanGait(rig, ...args);
+      rig.updateMatrixWorld(true);
+      let valid = true;
+      rig.traverse(node => {
+        if (node.isMesh && (!node.matrixWorld.elements.every(Number.isFinite) || node.matrixWorld.determinant() <= 0)) valid = false;
+      });
+      return valid;
+    });
+    const mirrored = leftFingers.every((finger,i) =>
+      Math.abs(finger.position.x + rightFingers[i].position.x) < 1e-6 &&
+      Math.abs(finger.rotation.z + rightFingers[i].rotation.z) < 1e-6);
+    const thumbsMirrored = Math.abs(leftWrist.getObjectByName("thumb-root").position.x +
+      rightWrist.getObjectByName("thumb-root").position.x) < 1e-6;
     return {
       leftFistPreserved: leftFist.name === "fist" && leftFist.isMesh,
       rightFistPreserved: rightFist.name === "fist" && rightFist.isMesh,
@@ -21,12 +37,13 @@ module.exports = async ({ browser, base, out }) => {
       distalJoints: leftFingers.every(x => x.getObjectByName("distal-joint")) && rightFingers.every(x => x.getObjectByName("distal-joint")),
       thumbs: !!leftWrist.getObjectByName("thumb-root") && !!rightWrist.getObjectByName("thumb-root"),
       wristMotionFinite: u.wrists.every(x => Number.isFinite(x.rotation.x) && Number.isFinite(x.rotation.z)),
+      validMatrices, mirrored, thumbsMirrored,
       playerScale: K.player.mesh.scale.y
     };
   });
   console.log("human rig browser", JSON.stringify(result));
   await page.screenshot({ path: out + "/human-rig-browser.png" });
-  if (!result.leftFistPreserved || !result.rightFistPreserved || !result.wrists || !result.fingers || !result.distalJoints || !result.thumbs || !result.wristMotionFinite) {
+  if (!result.leftFistPreserved || !result.rightFistPreserved || !result.wrists || !result.fingers || !result.distalJoints || !result.thumbs || !result.wristMotionFinite || !result.validMatrices || !result.mirrored || !result.thumbsMirrored) {
     throw new Error("Human rig browser assertion failed: " + JSON.stringify(result));
   }
   if (errors.length) throw new Error("Browser errors: " + errors.join(" | "));
