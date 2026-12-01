@@ -5,7 +5,7 @@ const K=window.KRPG,L=(a,b)=>I18N.L(a,b);
 K.onBuilt(()=>{
  const T=K.T,P=K.player;
  // Existing mapped road: university road 291-beonga-gil. Endpoint is provisional.
- const start=[-309.3,420.6],finish=[-507.2,-162.3],middle=[-453.5,150];
+ const start=[-507.2,-162.3],finish=[-309.3,420.6],middle=[-453.5,150];
  const dist=(p,q)=>Math.hypot(p.x-q[0],p.z-q[1]);
  const SAVE="kaist.endless.v1";let state={walked:false,helped:false};
  try{const s=JSON.parse(localStorage.getItem(SAVE)||"{}");state.walked=s.walked===true;state.helped=s.helped===true;}catch{}
@@ -17,7 +17,7 @@ K.onBuilt(()=>{
    const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
    const s=new T.Sprite(new T.SpriteMaterial({map:texture,depthWrite:false}));s.scale.set(5,1.25,1);s.position.set(point[0],K.walkHeightAt(...point)+3.1,point[1]);K.scene.add(s);return s;
  }
- marker(start,"ENDLESS ROAD");marker(finish,L("엔들리스 로드 · 끝","ENDLESS ROAD · END"));
+ marker(start,L("엔들리스 로드 · 시작","ENDLESS ROAD · START"));marker(finish,L("엔들리스 로드 · 끝","ENDLESS ROAD · END"));
  const npc=K.makeStudent("#866641");npc.visible=false;K.scene.add(npc);
  // Stand on the mapped pedestrian path next to the road, not on the carriageway.
  const spot=[-512.5,-95.8];
