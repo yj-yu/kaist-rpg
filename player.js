@@ -95,8 +95,10 @@
     }
     const spawn = findLanding(P.pos.x, P.pos.z) || [P.pos.x, P.pos.z];
     let checkSpawn = true;
-    P.respawn = () => {
-      P.pos.set(spawn[0], hAt(...spawn), spawn[1]);
+    P.respawn = (destination = spawn) => {
+      const obstruction = (x, z) => blocked(x, z) || !!K.vehicles?.occupiedAt(x, z, .5);
+      const point = findLanding(...destination, obstruction) || spawn;
+      P.pos.set(point[0], hAt(...point), point[1]);
       P.yaw = Math.PI; P.cam.yaw = 0; P.speed = 0;
       checkSpawn = true;
     };
@@ -196,6 +198,7 @@
       resetStick(); touchBrake = false; tp.clear(); pinch = 0; drag = null;
       changes.length = 0; footInput = readInput();
     }
+    P.clearInput = clearInput;
     addEventListener("blur", clearInput);
     document.addEventListener("visibilitychange", () => { if (document.hidden) clearInput(); });
 

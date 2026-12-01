@@ -12,6 +12,7 @@ module.exports = async ({ browser, base }) => {
     try {
       await page.goto(base + (mobile ? "?gfx=low&lang=en" : "?gfx=mid"));
       await page.locator("#c-close").waitFor({ timeout: 90000 });
+      await page.locator(`#character-choice [data-gender="${mobile ? "female" : "male"}"]`).click();
       // Keep the real input handlers and renderer. Advance the normal game callbacks
       // at a fixed step so frame rate cannot change an attack or a traffic fixture.
       await page.evaluate(() => {
@@ -66,7 +67,6 @@ module.exports = async ({ browser, base }) => {
       // The first win will cross the existing level 2 threshold (100 XP).
       await read(() => __g.rpg.addXP(95, "Level threshold fixture"));
       const initialPeople = await read(() => __g.combat.pedestrians.length);
-      const spawn = await read(() => __g.player.pos.toArray());
       assert.deepEqual(await read(() => [...new Set(__g.vehicles.fleet.map(v => v.type))].sort()),
         ["compact", "sedan", "shuttle", "suv"]);
       const buses = await read(() => __g.vehicles.shuttles.map(bus => [bus.x, bus.z]));
@@ -220,7 +220,11 @@ module.exports = async ({ browser, base }) => {
       assert.ok(await page.locator("#hud").evaluate(el => !el.inert));
       assert.ok(await read(() => __g.combat.hp === __g.combat.maxHp && !__g.combat.down));
       const revived = await read(() => __g.player.pos.toArray());
-      assert.ok(Math.hypot(revived[0] - spawn[0], revived[2] - spawn[2]) < 3, "respawn at main building");
+      assert.ok(await read(() => {
+        const K = __g, codes = K.dormRespawn.gender === "female" ? ["N19"] : ["N16", "N14"];
+        return !K.player.blocked(K.player.pos.x, K.player.pos.z) &&
+          K.buildings.some(B => codes.includes(B.b.d) && K.distToBuilding(B, K.player.pos.x, K.player.pos.z) < 12);
+      }), "respawn outside the selected character's dormitory");
       assert.equal(await read(() => __g.rpg.state.xp), 105, "losing to the flock keeps earned XP");
       const later = await read(() => __g.vehicles.shuttles.map(bus => [bus.x, bus.z]));
       assert.ok(later.every(([x, z], i) => Math.hypot(x - buses[i][0], z - buses[i][1]) > 5), "each shuttle leaves its starting point");

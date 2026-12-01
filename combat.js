@@ -36,7 +36,7 @@
         pedestrians.forEach(person => { person.anger = 0; person.windup = 0; });
       } else if (before === 0) {
         downTime = 0;
-        P.respawn();
+        P.respawn(K.dormRespawn?.point());
       }
       sendHealth();
     }

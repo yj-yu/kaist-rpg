@@ -13,6 +13,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `index.html` | 껍데기. 스크립트 순서: three, config, i18n, world, player, rpg, ui, main |
 | `world.js` | `KRPG.buildWorld(D)`: 렌더러, 지형, 바닥 캔버스, 건물(벽 메시 1 + 지붕 메시 1), 나무, 빛, 건물 찾기 격자 |
 | `player.js` | 캐릭터, 입력(키보드, 마우스, 터치), 충돌, 카메라, 위치 저장 `kaist.pos`, 이벤트 버스 `KRPG.on/emit` |
+| `dorm-respawn.js` | 첫 실행 성별 선택과 저장 `kaist.character.v1`, 사망 후 남자 소망관/사랑관, 여자 아름관 부활 위치. 도움말에서 변경. `player.respawn([x,z])`로 이동하며 최초 접속과 저장 위치 복원은 기존 방식 유지 |
 | `rpg.js` | XP, 레벨 곡선, 칭호, 퀘스트(건물 자료에서 자동 생성), 방문 처리. 저장 `kaist.rpg.v1` |
 | `ui.js` | HUD, 퀘스트 칸, 미니맵, 알림, 건물 카드, 도움말 |
 | `main.js` | 부팅 순서. 끝나면 `window.__g = KRPG` |
