@@ -1,0 +1,109 @@
+/* Gwanak-style HUD dock, student-book menu and campus map adapted to KAIST APIs. */
+(function(){
+"use strict";
+const K=window.KRPG,L=(a,b)=>I18N.L(a,b),$=id=>document.getElementById(id);
+K.onBuilt(()=>{
+ const hud=$("hud"),overview=$("overview"),mini=$("mini"),oldMenu=$("menu");
+ if(!hud||!overview||!mini)return;
+ // Right-side minimap, in-game clock and speed controls.
+ const miniPanel=document.createElement("section");miniPanel.id="gk-mini-panel";miniPanel.className="gk-panel";
+ const head=document.createElement("div");head.className="gk-mini-head";
+ const mapTitle=document.createElement("strong");mapTitle.textContent=L("캠퍼스","Campus");
+ const expand=document.createElement("button");expand.type="button";expand.textContent=L("지도 크게","Map");expand.setAttribute("aria-label",L("큰 지도 열기","Open large map"));
+ head.append(mapTitle,expand);
+ const mapWrap=document.createElement("div");mapWrap.className="gk-mini-wrap";mapWrap.append(mini);
+ miniPanel.append(head,mapWrap);
+ const time=$("gk-time");if(time)miniPanel.append(time);
+ hud.append(miniPanel);
+ if(oldMenu)oldMenu.hidden=true;
+ // Book-style menu with only features that exist in KAIST RPG.
+ const menu=document.createElement("div");menu.id="gm-menu";menu.className="gm-ov";menu.hidden=true;menu.setAttribute("role","dialog");menu.setAttribute("aria-modal","true");menu.setAttribute("aria-label",L("게임 메뉴","Game menu"));
+ const tabs=[["char","🎓",L("캐릭터","Character")],["quests","📜",L("퀘스트","Quests")],["campus","🗺️",L("캠퍼스","Campus")],["online","🌐",L("함께하기","Online")],["settings","⚙️",L("설정","Settings")]];
+ menu.innerHTML='<div class="book"><nav class="gm-tabs" role="tablist" aria-label="'+L("게임 메뉴","Game menu")+'"></nav><section class="gm-page" role="tabpanel"><header class="gm-head"><h2 id="gk-menu-title"></h2><span class="sub" id="gk-menu-sub"></span><span class="sp"></span><button type="button" class="gm-x" id="gk-menu-close" aria-label="'+L("닫기","Close")+'">✕</button></header><div class="gm-body" id="gk-menu-body"></div></section></div>';
+ const tabHost=menu.querySelector(".gm-tabs");for(const [id,icon,label] of tabs){const b=document.createElement("button");b.type="button";b.role="tab";b.dataset.tab=id;b.id="gk-tab-"+id;b.innerHTML='<span aria-hidden="true">'+icon+'</span><span>'+label+'</span>';b.addEventListener("click",()=>showTab(id));tabHost.append(b);}
+ document.body.append(menu);
+ let currentTab="char";
+ const body=$("gk-menu-body");
+ function button(label,fn,primary=false){const b=document.createElement("button");b.type="button";b.textContent=label;if(primary)b.classList.add("pri");b.addEventListener("click",fn);return b;}
+ function section(title,detail){const box=document.createElement("section");box.className="gm-sec";const h=document.createElement("h3");h.textContent=title;box.append(h);if(detail){const p=document.createElement("p");p.textContent=detail;box.append(p);}body.append(box);return box;}
+ function showTab(id){
+  currentTab=tabs.some(t=>t[0]===id)?id:"char";body.replaceChildren();
+  tabHost.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===currentTab)));
+  $("gk-menu-title").textContent=tabs.find(t=>t[0]===currentTab)[2];$("gk-menu-sub").textContent="";
+  const R=K.rpg,S=R.state,lv=R.level(),quests=R.quests||[];
+  if(currentTab==="char"){
+   const card=section(L("캠퍼스 탐험가","Campus explorer"),R.titleOf(lv));
+   const stats=document.createElement("dl");stats.className="gm-kv";
+   for(const [a,b] of [[L("레벨","Level"),"Lv. "+lv],[L("경험치","Experience"),S.xp+" XP"],[L("발견한 건물","Buildings found"),Object.keys(S.seen).length+"/"+(R.total||K.buildings.length)],[L("게임 날짜","Game date"),K.clock?.date||""],[L("게임 시각","Game time"),K.clock?.label||""]]){const dt=document.createElement("dt"),dd=document.createElement("dd");dt.textContent=a;dd.textContent=b;stats.append(dt,dd);}
+   card.append(stats);
+   const progress=document.createElement("div");progress.className="gm-xp";const fill=document.createElement("i");const lo=R.need(lv),hi=R.need(lv+1);fill.style.width=Math.round((S.xp-lo)/(hi-lo)*100)+"%";progress.append(fill);card.append(progress);
+   body.append(button(L("캠퍼스 지도 열기","Open campus map"),openMap,true));
+  }else if(currentTab==="quests"){
+   const list=section(L("탐험 퀘스트","Exploration quests"),L("건물과 캠퍼스를 돌아다니며 경험치를 모아 보세요.","Explore buildings and collect experience."));
+   for(const q of quests){const n=R.progress(q),done=!!S.done[q.id],row=document.createElement("article");row.className="gm-q"+(done?" done":"");const title=document.createElement("b"),desc=document.createElement("small"),bar=document.createElement("div"),fill=document.createElement("i");title.textContent=(done?"✓ ":"")+q.t;desc.textContent=n+"/"+q.goal+"  ·  "+q.xp+" XP";bar.className="pg";fill.style.width=Math.min(100,n/q.goal*100)+"%";bar.append(fill);row.append(title,desc,bar);list.append(row);}
+  }else if(currentTab==="campus"){
+   const count=Object.keys(S.seen).length;
+   section(L("KAIST 캠퍼스","KAIST campus"),L("실제 캠퍼스 건물과 학생 문화를 바탕으로 만든 오픈월드입니다.","An open world inspired by the real campus and student culture."));
+   body.append(button(L("큰 캠퍼스 지도","Open campus map"),openMap,true));
+   body.append(button(L("로어 수첩 열기 (L)","Open lore journal (L)"),()=>{closeMenu();dispatchEvent(new KeyboardEvent("keydown",{code:"KeyL",key:"l",bubbles:true}));}));
+   const p=document.createElement("p");p.className="gm-note";p.textContent=L("발견한 건물 "+count+"곳. 새로운 장소를 방문하면 경험치를 얻습니다.","Buildings discovered: "+count+". Visit new places to earn XP.");body.append(p);
+  }else if(currentTab==="online"){
+   section(L("친구와 같은 캠퍼스에서","Meet friends on campus"),L("같은 방 코드로 입장하면 서로의 캐릭터를 볼 수 있습니다.","Join with the same room code to see each other's characters."));
+   body.append(button(L("멀티플레이 로비 열기","Open multiplayer lobby"),()=>{closeMenu();$("b-multi")?.click();},true));
+   const status=document.createElement("p");status.className="gm-note";status.textContent=K.net?.online?L("온라인 연결됨","Connected"):L("현재 오프라인 플레이 중","Currently playing offline");body.append(status);
+  }else{
+   section(L("게임 설정","Game settings"),L("게임 시계는 현실 시계와 독립적으로 흐릅니다.","The game clock runs independently of real-world time."));
+   body.append(button(L("언어 전환","Switch language"),()=>{$("b-lang")?.click();}));
+   body.append(button(L("조작 도움말","Controls and help"),()=>{$("b-help")?.click();}));
+   body.append(button(L("개발자 편지","A letter from the developers"),()=>{closeMenu();const b=[...document.querySelectorAll("#menu button")].find(x=>x.textContent.includes(L("편지","Letter")));b?.click();}));
+  }
+ }
+ function openMenu(tab="char"){menu.hidden=false;showTab(tab);document.body.classList.add("gk-menu-open");$("gk-menu-close").focus();}
+ function closeMenu(){menu.hidden=true;document.body.classList.remove("gk-menu-open");}
+ $("gk-menu-close").addEventListener("click",closeMenu);menu.addEventListener("click",e=>{if(e.target===menu)closeMenu();});
+ // Large map based on the same public campus.json geometry used by the 3D world.
+ const map=document.createElement("dialog");map.id="kaist-map";map.setAttribute("aria-label",L("KAIST 캠퍼스 지도","KAIST campus map"));
+ map.innerHTML='<div class="map-head"><strong>'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물 이름 또는 번호 검색","Search building name or number")+'"><button type="button" id="gk-map-close">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("지도를 드래그해 이동하고 휠 또는 두 손가락으로 확대하세요.","Drag to pan, scroll or pinch to zoom.")+'</p>';
+ document.body.append(map);const cv=$("gk-map-canvas"),ctx=cv.getContext("2d"),results=$("gk-map-results"),search=$("gk-map-search");
+ let view=null,drag=null,selected=null;
+ function initView(){const b=K.bounds;view={x:(b[0]+b[2])/2,z:(b[1]+b[3])/2,s:Math.min(cv.clientWidth/(b[2]-b[0]),cv.clientHeight/(b[3]-b[1]))*.92};}
+ function drawMap(){
+  if(!map.open)return;const rect=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,rect.width),h=Math.max(1,rect.height);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle="#e3e7da";ctx.fillRect(0,0,w,h);if(!view)initView();
+  const X=x=>(x-view.x)*view.s+w/2,Z=z=>(z-view.z)*view.s+h/2;
+  const path=pts=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Z(p[1])):ctx.moveTo(X(p[0]),Z(p[1])));};
+  const area={water:"#a9cde0",pond:"#a9cde0",grass:"#cfe0b6",park:"#c9dbb0",forest:"#bccca6",wood:"#bccca6",garden:"#cfe0b6",parking:"#d6d3cc"};
+  for(const a of K.D.a||[]){if(!area[a.t]||!a.p?.length)continue;ctx.fillStyle=area[a.t];path(a.p);ctx.closePath();ctx.fill();}
+  const widths={primary:10,secondary:8,tertiary:6,residential:5,service:4,footway:2.2,pedestrian:3,cycleway:2,path:2};
+  for(const r of K.D.r||[]){if(!r.p?.length||r.tu)continue;ctx.strokeStyle=["footway","pedestrian","path","cycleway"].includes(r.t)?"#f7f3e9":"#c8c3b7";ctx.lineWidth=Math.max(.8,(widths[r.t]||2)*view.s);ctx.lineCap="round";path(r.p);ctx.stroke();}
+  for(const b of K.D.b||[]){if(!b.p?.length)continue;ctx.fillStyle="#c9bfae";ctx.strokeStyle="#918778";ctx.lineWidth=.65;path(b.p);ctx.closePath();ctx.fill();ctx.stroke();}
+  const p=K.player.pos;ctx.fillStyle="#df655f";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(p.x),Z(p.z),6,0,Math.PI*2);ctx.fill();ctx.stroke();
+  if(selected){ctx.strokeStyle="#f0b33a";ctx.lineWidth=3;path(selected.p);ctx.closePath();ctx.stroke();}
+ }
+ function openMap(){closeMenu();if(!map.open){map.showModal();view=null;search.value="";results.replaceChildren();}requestAnimationFrame(drawMap);}
+ $("gk-map-close").addEventListener("click",()=>map.close());map.addEventListener("close",()=>{selected=null;});
+ expand.addEventListener("click",openMap);mini.addEventListener("click",openMap);
+ cv.addEventListener("pointerdown",e=>{drag={id:e.pointerId,x:e.clientX,z:e.clientY,cx:view.x,cz:view.z};cv.setPointerCapture(e.pointerId);});
+ cv.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const r=cv.getBoundingClientRect();view.x=drag.cx-(e.clientX-drag.x)/view.s;view.z=drag.cz-(e.clientY-drag.z)/view.s;drawMap();});
+ cv.addEventListener("pointerup",()=>{drag=null;});cv.addEventListener("pointercancel",()=>{drag=null;});
+ cv.addEventListener("wheel",e=>{e.preventDefault();const f=e.deltaY>0?.86:1.16;view.s=Math.max(.04,Math.min(8,view.s*f));drawMap();},{passive:false});
+ search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();results.replaceChildren();if(!q)return;for(const b of K.buildings.filter(B=>(B.b.n||"").toLowerCase().includes(q)||(B.b.d||"").toLowerCase().includes(q)).slice(0,12)){const btn=document.createElement("button");btn.type="button";btn.textContent=(b.b.d?b.b.d+" ":"")+b.b.n;btn.addEventListener("click",()=>{selected=b;view.x=b.c[0];view.z=b.c[1];$("gk-map-status").textContent=btn.textContent;drawMap();});results.append(btn);}});
+ // Action dock, keeping legacy buttons in DOM for other modules.
+ const dock=document.createElement("nav");dock.id="hx-bar";dock.setAttribute("aria-label",L("게임 행동 메뉴","Game actions"));
+ const items=[["menu","☰",L("메뉴","Menu"),()=>openMenu("char")],["map","🗺️",L("지도","Map"),openMap],["quest","📜",L("퀘스트","Quests"),()=>openMenu("quests")],["online","🌐",L("함께","Online"),()=>{$("b-multi")?.click();}],["more","⋯",L("더보기","More"),()=>openMenu("settings")]];
+ for(const [id,icon,label,fn] of items){const b=document.createElement("button");b.type="button";b.id="hx-"+id;b.innerHTML='<span class="i" aria-hidden="true">'+icon+'</span><span>'+label+'</span>';b.addEventListener("click",fn);dock.append(b);}
+ document.body.append(dock);
+ // Legacy controls remain available through the Gwanak-style "more" page.
+ function toggleMap(){if(map.open)map.close();else openMap();}
+ addEventListener("keydown",e=>{
+  if(e.repeat||e.target.matches?.("input,textarea,select,[contenteditable=true]"))return;
+  if(e.code==="Tab"){e.preventDefault();if(menu.hidden)openMenu("char");else closeMenu();}
+  else if(e.code==="KeyM"){if(map.open)map.close();else openMap();}
+  else if(e.code==="KeyQ"){openMenu("quests");}
+  else if(e.code==="Escape"){if(!menu.hidden)closeMenu();else if(map.open)map.close();}
+ },true);
+ K.gwanakUI={openMenu,closeMenu,openMap,closeMap:()=>map.close(),refresh:()=>showTab(currentTab)};
+ K.on("xp",()=>{if(!menu.hidden&&currentTab==="char")showTab("char");});
+ K.on("quest",()=>{if(!menu.hidden&&currentTab==="quests")showTab("quests");});
+});
+})();
