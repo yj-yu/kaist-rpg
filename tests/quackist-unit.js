@@ -8,7 +8,7 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,researchProgress,peaceComplete,unlockPeaceLore,recruitFollower,refillRations,unlockSupplyLore,get rations(){return rations;},get siege(){return siege;}};
+  return {followers,captured,beginSiege,tickSiege,researchProgress,peaceComplete,unlockPeaceLore,recruitFollower,refillRations,unlockSupplyLore,supplyClue,get rations(){return rations;},get siege(){return siege;}};
 `);
 const B={b:{in:true,d:"E-test",k:"lecture"}},other={b:{in:true,d:"W-test",k:"food"}};
 const library={b:{in:true,d:"E-library",k:"library"}};
@@ -97,3 +97,24 @@ supplyReload.beginSiege();
 assert.equal(supplyReload.rations,3,"refill on later visit");
 assert.equal(rationXP,40);
 console.log("PASS QUACKIST rations: free escorts, paid expansion, max cap, proximity, source fact, no repeat XP, reload");
+
+
+// Supply guidance uses the same eligible map buildings and never changes rewards.
+const north={b:{in:true,d:"N11",k:"food",n:"학생식당"}};
+const east={b:{in:true,d:"E5",k:"food",n:"교직원회관"}};
+const nearOutside={b:{in:false,d:"outside",k:"food"}};
+const distances=new Map([[cafeteria,15],[north,40],[east,20],[nearOutside,1],[B,1]]);
+const hintK={...RK,buildings:[cafeteria,north,east,nearOutside,B],distToBuilding:b=>distances.get(b)};
+const hint=build(hintK,{getItem:()=>null});
+assert.match(hint.supplyClue(),/W2 서맛골 \(15m\)/);
+assert.match(hint.supplyClue(),/인증하면/);
+hint.captured.add("W2");
+assert.match(hint.supplyClue(),/재보급/);
+assert.match(hint.supplyClue(),/행동\(E\)/);
+distances.set(east,10);
+assert.match(hint.supplyClue(),/E5 동맛골 \(10m\)/);
+hintK.buildings=[nearOutside,B];
+assert.match(hint.supplyClue(),/5마리/);
+assert.equal(hint.rations,0);
+assert.equal(rationXP,40);
+console.log("PASS QUACKIST supply directions: closest eligible site, certification, refill, fallback, no reward mutation");
