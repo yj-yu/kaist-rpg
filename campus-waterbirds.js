@@ -1226,18 +1226,40 @@
       K.toast?.(L("인간으로 돌아왔어요.","Returned to human form."));
       return true;
     }
+    function gooseDistanceSquared(b,p){return (b.position.x-p.x)**2+(b.position.z-p.z)**2;}
+    function isGoose(b){return b.kind==="goose"||b.kind==="grey";}
+    function canPossess(b){return isGoose(b)&&b.hp>0&&!b.recoil&&["patrol","return"].includes(b.mode);}
+    function possessionStatus(){
+      const P=K.player;
+      if(possessed)return {ready:true,reason:"active",distance:0};
+      if(["online","connecting","retrying"].includes(K.net?.status()?.state))return {ready:false,reason:"online"};
+      if(K.vehicles?.active||K.vehicles?.transition)return {ready:false,reason:"vehicle"};
+      if(K.combat.down||K.combat.recovering)return {ready:false,reason:"recovering"};
+      if(P.jumping)return {ready:false,reason:"jumping"};
+      let bird=null,distance=Infinity,anyDistance=Infinity;
+      for(const b of flock){
+        if(!isGoose(b))continue;
+        const d=gooseDistanceSquared(b,P.pos);
+        if(!Number.isFinite(d))continue;
+        anyDistance=Math.min(anyDistance,d);
+        if(canPossess(b)&&d<distance){distance=d;bird=b;}
+      }
+      if(bird&&distance<=144)return {ready:true,reason:"ready",bird,distance:Math.sqrt(distance)};
+      return {ready:false,reason:anyDistance<=144?"busy":"far",distance:Math.sqrt(anyDistance)};
+    }
+    function possessionMessage(s){
+      if(s.reason==="online")return L("거위 빙의는 혼자 하기에서 가능합니다. 멀티플레이 방을 먼저 나가세요.","Goose possession is solo-only. Leave the multiplayer room first.");
+      if(s.reason==="vehicle")return L("차량에서 내린 뒤 거위에게 다가가세요.","Exit your vehicle before possessing a goose.");
+      if(s.reason==="recovering")return L("체력이 회복된 뒤 다시 시도하세요.","Try again after recovering.");
+      if(s.reason==="jumping")return L("착지한 뒤 다시 시도하세요.","Land before trying again.");
+      if(s.reason==="busy")return L("가까운 거위가 전투 또는 회복 중이에요. 잠시 기다려 주세요.","The nearby goose is fighting or recovering. Try again when it is calm.");
+      return L("거위에게 12m 이내로 다가가세요. 오리연못 서쪽 횡단보도 주변을 찾아보세요.","Approach a goose within 12 m. Look near the west-side pond crossing.")+(Number.isFinite(s.distance)?" ("+Math.ceil(s.distance)+"m)":"");
+    }
     function toggleGoose() {
       if(possessed)return releaseGoose();
-      if(K.player.jumping || ["online","connecting","retrying"].includes(K.net?.status()?.state) || K.vehicles?.active || K.vehicles?.transition ||
-         K.combat.down || K.combat.recovering)return false;
-      const P=K.player;
-      const bird=flock.filter(b=>(b.kind==="goose"||b.kind==="grey") &&
-        b.mode==="patrol" && b.hp>0 && !b.recoil)
-        .sort((a,b)=>a.position.distanceToSquared(P.pos)-b.position.distanceToSquared(P.pos))[0];
-      if(!bird || bird.position.distanceToSquared(P.pos)>144) {
-        K.toast?.(L("거위에게 12m 이내로 다가가세요.","Approach a goose within 12 m."));
-        return false;
-      }
+      const status=possessionStatus();
+      if(!status.ready){K.toast?.(possessionMessage(status));return false;}
+      const P=K.player,bird=status.bird;
       human={pos:P.pos.clone(),yaw:P.yaw,cam:{...P.cam}};
       // A reload during possession must restore the actual departure point.
       try{localStorage.setItem("kaist.pos",JSON.stringify({x:P.pos.x,z:P.pos.z,yaw:P.yaw}));}catch(e){}
@@ -1273,6 +1295,7 @@
     }
     K.waterbirds={flock,crossing:crossingState,shouldYield,
       get possessed(){return possessed;},toggleGoose,releaseGoose,honk,beginSiege,
+      possessionStatus,
       gooseStatus:()=>({active:!!possessed,followers:followers.size,captured:captured.size,progress:siege?Math.min(1,siege.elapsed/6):null,
         ...researchProgress(),rations,peace:peaceComplete(),
         puzzle:siege?.quiz?{kind:siege.B.b.k,question:L(...quizFor(siege.B).question),choice:L(...quizFor(siege.B).choices[siege.choice].label),index:siege.choice+1,total:quizFor(siege.B).choices.length,ready:siegeReady()}:null}),
