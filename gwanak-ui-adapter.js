@@ -39,6 +39,8 @@ K.onBuilt(()=>{
    const progress=document.createElement("div");progress.className="gm-xp";const fill=document.createElement("i");const lo=R.need(lv),hi=R.need(lv+1);fill.style.width=Math.round((S.xp-lo)/(hi-lo)*100)+"%";progress.append(fill);card.append(progress);
    body.append(button(L("캠퍼스 지도 열기","Open campus map"),openMap,true));
   }else if(currentTab==="quests"){
+   const gs=K.waterbirds?.gooseStatus?.();
+   if(gs){const sec=section(L("🪿 QUACKIST (창작)","🪿 QUACKIST (fictional)"),L("오리연못 주변 거위 12m 안에서 G로 빙의하세요. 두 동료를 모아 캠퍼스 연구에 도전하세요.","Press G within 12 m of a goose near the pond. Recruit two companions to tackle campus research."));const p=document.createElement("p");p.textContent=L("점령 ","Captured ")+gs.captured+" / "+L("보급소 ","Supply stations ")+gs.supplies+" / "+(gs.peace?L("평화 협정 완료","Peace treaty signed"):gs.degree?L("꽥꽥 공학사","Honk Engineering degree"):L("식당, 강의동, 도서관 학위","Degree: food, lecture, library"));sec.append(p);}
    const event=K.campusEvents?.current();
    if(event){
     const ev=section(L("캠퍼스 이벤트 (창작)","Campus event (fictional)"),event.title+" / "+event.hours);
@@ -133,7 +135,7 @@ K.onBuilt(()=>{
  search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();results.replaceChildren();if(!q)return;for(const b of K.buildings.filter(B=>[B.b.n,B.b.en,B.b.d].some(v=>String(v||"").toLowerCase().includes(q))).slice(0,12)){const btn=document.createElement("button");btn.type="button";btn.textContent=(b.b.d?b.b.d+" ":"")+((I18N.lang==="en"&&b.b.en)||b.b.n||b.b.en||"");btn.addEventListener("click",()=>{selected=b;selectedPoint=null;if(!view)initView();view.x=b.c[0];view.z=b.c[1];$("gk-map-status").textContent=btn.textContent;drawMap();});results.append(btn);}});
  // Action dock, keeping legacy buttons in DOM for other modules.
  const dock=document.createElement("nav");dock.id="hx-bar";dock.setAttribute("aria-label",L("게임 행동 메뉴","Game actions"));
- const items=[["menu","☰",L("메뉴","Menu"),()=>openMenu("char")],["map","🗺️",L("지도","Map"),openMap],["quest","📜",L("퀘스트","Quests"),()=>openMenu("quests")],["nupzuki","🟦",L("넙죽이","Neopjuki"),()=>K.nupzuki?.open()],["online","🌐",L("함께","Online"),()=>{$("b-multi")?.click();}],["more","⋯",L("더보기","More"),()=>openMenu("settings")]];
+ const items=[["menu","☰",L("메뉴","Menu"),()=>openMenu("char")],["map","🗺️",L("지도","Map"),openMap],["quest","📜",L("퀘스트","Quests"),()=>openMenu("quests")],["nupzuki","🟦",L("넙죽이","Neopjuki"),()=>K.nupzuki?.open()],["goose","🪿",L("거위 (G)","Goose (G)"),()=>{if(!document.querySelector("dialog[open]")&&$("card").hidden)K.waterbirds?.toggleGoose?.();}],["online","🌐",L("함께","Online"),()=>{$("b-multi")?.click();}],["more","⋯",L("더보기","More"),()=>openMenu("settings")]];
  for(const [id,icon,label,fn] of items){const b=document.createElement("button");b.type="button";b.id="hx-"+id;b.innerHTML='<span class="i" aria-hidden="true">'+icon+'</span><span>'+label+'</span>';b.addEventListener("click",fn);dock.append(b);}
  hud.append(dock);
  // Gwanak panel module is shared; only KAIST-specific handles and quest data are adapted.

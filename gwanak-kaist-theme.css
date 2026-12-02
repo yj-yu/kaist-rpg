@@ -150,3 +150,8 @@
  #hud #qn-tracker:not(.pn-moved):not(.pn-min){max-height:max(36px,calc(100dvh - var(--gk-map-bottom,200px) - 170px));overscroll-behavior:contain}
  #hud #overview #stat:not(.pn-moved):not(.pn-min){max-height:calc(100dvh - 170px);overflow:auto;overscroll-behavior:contain}
 }
+
+/* QUACKIST reuses the existing interaction hint, not a floating status panel. */
+#hud #hint.gk-goose-hint{white-space:pre-line;width:max-content;max-width:min(460px,calc(100vw - 32px));max-height:30dvh;overflow:auto;border-radius:12px;font-size:12px;pointer-events:auto}
+@media(max-width:760px){#hud #hint.gk-goose-hint{max-width:calc(100vw - 32px);font-size:11px}}
+@media(max-height:560px) and (pointer:coarse){#hud #hint.gk-goose-hint{max-width:calc(100vw - 280px);max-height:35dvh}}

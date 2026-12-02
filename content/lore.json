@@ -54,6 +54,7 @@
   {"id":"s_pondname","cat":"say","c":[139.5,218.3],"r":55,"where":"오리연못",
    "t":"오리연못이라는 이름은 오리가 살아서가 아니라 연못 모양이 오리를 닮아서 붙었다고 한다. 위에서 내려다봐야 보인다니, 미니맵으로 확인해 보자.",
    "en":{"where":"Duck Pond","t":"They say the Duck Pond got its name not from the ducks living here but because the pond itself is shaped like a duck. You can only tell from above, so check the minimap."}},
+  {"id":"t_quackist_peace","cat":"tale","where":"본관 — QUACKIST 평화 협정","t":"[창작] 넙죽이와 거위 군단은 꽥꽥 공학사 학위를 인정하고 모두가 함께 쓰는 캠퍼스를 지키기로 했다. 이 기록은 가상 평화 협정의 보상이며 실제 학교 정책이나 학위가 아니다.","en":{"where":"Main Building — QUACKIST peace treaty","t":"[Fiction] Nubzuki and the goose flock agreed to honor the Honk Engineering degree and care for their shared campus. This is a fictional quest reward, not a real university policy or degree."}},
   {"id":"s_gorani","cat":"say","c":[-181,85],"r":110,"where":"어은동산",
    "t":"어은동산에는 고라니가 산다고 한다. 밤에 숲 쪽에서 비명 같은 소리가 들리면 대개 고라니다. 가끔은 마감을 앞둔 누군가일 때도 있다.",
    "en":{"where":"Eoeun Hill","t":"Water deer are said to live on Eoeun Hill. If you hear something like a scream from the woods at night, it is usually a water deer. Now and then it is someone with a deadline."}},
