@@ -138,7 +138,8 @@ K.onBuilt(()=>{
  if(window.Panels)Panels.make(dock,{id:"bar",title:L("행동 버튼","Actions"),icon:"⌨️",handle:grip,min:false,close:false});
  const syncTracker=()=>{
   const r=miniPanel.getBoundingClientRect();
-  const defaultTop=miniPanel.classList.contains("pn-moved")?10:Math.max(10,Math.round(r.bottom)+8);
+  const column=Math.min(innerWidth-24,innerWidth<=760?170:262);
+  const defaultTop=r.right>innerWidth-column-18&&r.width>0?Math.max(10,Math.round(r.bottom)+8):10;
   document.documentElement.style.setProperty("--gk-map-bottom",defaultTop+"px");
  };
  addEventListener("resize",syncTracker);
