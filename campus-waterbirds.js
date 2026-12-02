@@ -1313,6 +1313,26 @@
     const targetKey=B=>B.b.d || "osm"+B.b.osm;
     // Reuse the same eligible building predicate as the actual capture action (#23).
     // Recompute only on input, not each simulation frame.
+    // Prefer the closest usable cafeteria, whether certified or not.
+    function supplyClue(){
+      const p=K.player.pos;
+      let nearest=null,distance=Infinity;
+      for(const B of K.buildings){
+        if(!canCapture(B)||B.b.k!=="food")continue;
+        const d=K.distToBuilding(B,p.x,p.z);
+        if(d<distance){nearest=B;distance=d;}
+      }
+      if(!nearest)return L("보급소 식량으로 군단을 5마리까지 늘릴 수 있어요.","Visit a supply station to expand the flock to five.");
+      const names={N11:["카이마루","Kaimaru"],W2:["서맛골","Seomatgol"],E5:["동맛골","Dongmatgol"]};
+      const name=names[nearest.b.d]?L(...names[nearest.b.d]):(L(nearest.b.n,nearest.b.en)||nearest.b.n||targetKey(nearest));
+      const place=nearest.b.d&&name!==nearest.b.d?nearest.b.d+" "+name:name;
+      const metres=Math.ceil(distance);
+      return captured.has(targetKey(nearest))
+        ? L("[창작] 군단 재보급: "+place+" ("+metres+"m). 8m 안에서 행동(E)으로 식량을 채우세요.",
+            "[Fiction] Resupply at "+place+" ("+metres+" m). Use Interact (E) within 8 m.")
+        : L("[창작] 군단 보급소: "+place+" ("+metres+"m). 군단과 인증하면 식량을 얻어요.",
+            "[Fiction] Supply station: "+place+" ("+metres+" m). Certify it with your flock to earn rations.");
+    }
     function explorationClue(){
       if(followers.size<2)return L("주변에서 꽥꽥 울어 동료 두 마리를 모으세요.","Honk near geese to recruit two companions.");
       const p=K.player.pos;
@@ -1450,7 +1470,7 @@
       if(!siege && followers.size>=2)K.toast?.(explorationClue());
       if(before<2 && followers.size>=2)K.emit("gooseLegion");
       if(followers.size===FREE_FOLLOWERS && rations===0 && candidates.length>followers.size-before)
-        K.toast?.(L("보급소 식량으로 군단을 5마리까지 늘릴 수 있어요.","Visit a supply station to expand the flock to five."));
+        K.toast?.(supplyClue());
       return true;
     }
     K.waterbirds={flock,crossing:crossingState,shouldYield,
