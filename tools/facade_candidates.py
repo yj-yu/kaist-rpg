@@ -40,15 +40,48 @@ def candidates(campus, paths):
 def discover(bbox, token):
     # Metadata only: no downloading or publishing images, and no secret in output.
     params = urllib.parse.urlencode({"bbox":",".join(map(str,bbox)),
-        "fields":"id,computed_geometry,captured_at,compass_angle","limit":100})
+        "fields":"id,computed_geometry,captured_at,creator","limit":100})
     req = urllib.request.Request("https://graph.mapillary.com/images?"+params,
         headers={"Authorization":"OAuth "+token})
     with urllib.request.urlopen(req, timeout=30) as response:
         data = json.load(response)
-    return [{"id":str(i["id"]),"geometry":i.get("computed_geometry"),
-             "captured_at":i.get("captured_at"),"compass_angle":i.get("compass_angle"),
-             "review_url":"https://www.mapillary.com/app/?pKey="+str(i["id"])}
-            for i in data.get("data",[])]
+    rows = []
+    for image in data.get("data", []):
+        ident = public_id(image.get("id"))
+        if ident is None:
+            continue
+        geometry = image.get("computed_geometry")
+        point = None
+        if isinstance(geometry, dict) and geometry.get("type") == "Point":
+            coords = geometry.get("coordinates")
+            if (isinstance(coords, list) and len(coords) >= 2
+                    and all(type(n) in (int, float) for n in coords[:2])
+                    and -180 <= coords[0] <= 180 and -90 <= coords[1] <= 90):
+                point = {"type": "Point", "coordinates": coords[:2]}
+        time = image.get("captured_at")
+        row = {"id": ident, "geometry": point, "captured_at": time if type(time) is int else None,
+               "review_url": "https://www.mapillary.com/app/?pKey=" + ident}
+        creator = image.get("creator")
+        if isinstance(creator, dict):
+            credit = {}
+            author_id = public_id(creator.get("id"))
+            if author_id is not None:
+                credit["id"] = author_id
+            name = creator.get("username")
+            if (isinstance(name, str) and name.strip() and name.isprintable()
+                    and not any(c in name for c in ":/?&#=%\\") and not (token and token in name)):
+                credit["username"] = name
+            if credit:
+                row["creator"] = credit
+        rows.append(row)
+    return rows
+
+
+def public_id(value):
+    if isinstance(value, (int, str)) and re.fullmatch(r"[0-9]+", str(value)):
+        return str(value)
+    return None
+
 
 def main():
     p = argparse.ArgumentParser()
