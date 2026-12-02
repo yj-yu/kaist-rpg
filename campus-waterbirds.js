@@ -1050,7 +1050,17 @@
         {label:["꽥꽥 소리 크기만","Only honk volume"],correct:false}
       ]
     };
-    const quizFor=B=>B.b.k==="lecture"?otl:B.b.k==="library"?libraryQuiz:null;
+    // Fictional experiment; this does not describe an actual KAIST research project.
+    const labQuiz={
+      fact:["[창작] 거위 연구실: 같은 조건에서 여러 번 실험하고 모든 결과를 기록해요.","[Fiction] Goose lab: repeat the experiment under the same conditions and record every result."],
+      question:["[창작] 군집 실험 5회 중 3회만 성공했어요. 보고서에 무엇을 쓸까요?","[Fiction] Three of five flock trials succeeded. What should the report say?"],
+      choices:[
+        {label:["성공한 3회만 기록","Report only the three successes"],correct:false,feedback:["실패한 2회도 기록해야 해요. F로 다시 선택하세요.","Record the two failed trials too. Press F to choose again."]},
+        {label:["5회 모두와 조건 기록","Report all five trials and conditions"],correct:true,feedback:["좋아요! 다음 군단도 실험을 재현할 수 있어요.","Good! Another flock can reproduce the experiment."]},
+        {label:["성공률 100%라고 발표","Claim 100% success"],correct:false,feedback:["실제 성공률은 60%예요. F로 다시 선택하세요.","The observed success rate is 60%. Press F to choose again."]}
+      ]
+    };
+    const quizFor=B=>B.b.k==="lecture"?otl:B.b.k==="library"?libraryQuiz:B.b.k==="lab"?labQuiz:null;
     let progressCache=null;
     function researchProgress(){
       if(progressCache)return progressCache;

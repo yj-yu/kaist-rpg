@@ -13,8 +13,9 @@ const build=new Function("K","localStorage",`
 const B={b:{in:true,d:"E-test",k:"lecture"}},other={b:{in:true,d:"W-test",k:"food"}};
 const library={b:{in:true,d:"E-library",k:"library"}};
 const admin={b:{in:true,d:"E14",k:"admin"}};
+const lab={b:{in:true,d:"E-lab",k:"lab"}};
 let distance=0,target=B,xp=0,messages=[];
-const K={buildings:[B,other,library,admin],player:{pos:{x:0,z:0}},buildingsNear:()=>[target],distToBuilding:()=>distance,rpg:{addXP(n){xp+=n;}},toast(m){messages.push(m);}};
+const K={buildings:[B,other,library,admin,lab],player:{pos:{x:0,z:0}},buildingsNear:()=>[target],distToBuilding:()=>distance,rpg:{addXP(n){xp+=n;}},toast(m){messages.push(m);}};
 const store={v:null,peace:null,getItem(k){return k==="kaist.quackist.peace.v1"?this.peace:this.v;},setItem(k,v){if(k==="kaist.quackist.peace.v1")this.peace=v;else this.v=v;}};
 function addFollowers(game){
   for(let i=0;i<2;i++)game.followers.add({mode:"escort",hp:84,position:{distanceToSquared:()=>0}});
@@ -55,5 +56,12 @@ assert.equal(loreAwards,0,"late lore load does not block ending");loreReady=true
 loaded.beginSiege();assert.equal(xp,240,"peace reward once");
 const endingReload=build(K,store);assert.equal(endingReload.peaceComplete(),true);endingReload.unlockPeaceLore();assert.equal(loreAwards,1,"peace lore cannot repeat after reload");
 addFollowers(endingReload);endingReload.beginSiege();assert.equal(xp,240);
+target=lab;endingReload.beginSiege();endingReload.tickSiege(6);
+assert.equal(endingReload.siege.quiz,true);
+endingReload.beginSiege();assert.equal(xp,240);assert.match(messages.at(-1),/실패한 2회/);
+endingReload.siege.choice=2;endingReload.beginSiege();assert.equal(xp,240);assert.match(messages.at(-1),/60%/);
+endingReload.siege.choice=1;endingReload.beginSiege();assert.equal(xp,280);
+assert.equal(build(K,store).captured.has("E-lab"),true);
+endingReload.beginSiege();assert.equal(xp,280);
 store.v='["bogus","E-test",3]';assert.equal(build(K,store).peaceComplete(),false);assert.deepEqual([...build(K,store).captured],["E-test"]);
 console.log("PASS QUACKIST: prerequisites, timing, wrong/correct answer, range, duplicate prevention, reload, regular mission, invalid save");

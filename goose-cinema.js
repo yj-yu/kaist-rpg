@@ -6,7 +6,7 @@ K.onBuilt(()=>{
  const T=K.T,P=K.player,cam=K.camera;
  const overlay=document.createElement("div");
  overlay.hidden=true;
- overlay.style.cssText="position:fixed;inset:0;z-index:19;pointer-events:none;color:white;font-family:system-ui,sans-serif";
+ overlay.style.cssText="position:fixed;inset:0;z-index:19;pointer-events:auto;color:white;font-family:system-ui,sans-serif";
  const top=document.createElement("div"),bottom=document.createElement("div");
  top.style.cssText="position:absolute;inset:0 0 auto;height:12%;background:linear-gradient(#000,#000d)";
  bottom.style.cssText="position:absolute;inset:auto 0 0;height:25%;background:linear-gradient(transparent,#000 72%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:3vh;box-sizing:border-box;text-align:center";
@@ -19,18 +19,26 @@ K.onBuilt(()=>{
  const target=new T.Vector3(),desired=new T.Vector3();
  function finish(){
   if(!shot)return;
+  if(document.activeElement===skip)skip.blur();
   shot=null;overlay.hidden=true;document.body.classList.remove("gk-goose-cinema");K.gooseCinema.active=false;P.clearInput?.();
  }
  function start(){
   if(played||shot||!K.waterbirds?.possessed)return;
   played=true;
   P.clearInput?.();shot={t:0,bird:K.waterbirds.possessed};
-  K.gooseCinema.active=true;overlay.hidden=false;document.body.classList.add("gk-goose-cinema");
+  K.gooseCinema.active=true;overlay.hidden=false;document.body.classList.add("gk-goose-cinema");skip.focus({preventScroll:true});
   chapter.textContent="QUACKIST";
   line.textContent=L("석림지, 평화롭던 어느 날...","At the pond, on a peaceful day...");
  }
  skip.addEventListener("click",finish);
- addEventListener("keydown",e=>{if(shot&&e.code==="Escape"){e.preventDefault();e.stopImmediatePropagation();finish();}},true);
+ addEventListener("keydown",e=>{
+  if(!shot)return;
+  if(e.code==="Escape"){e.preventDefault();e.stopImmediatePropagation();finish();return;}
+  if(e.code==="Tab" || (e.target===skip&&(e.code==="Enter"||e.code==="Space"))){e.stopImmediatePropagation();return;}
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  e.preventDefault();e.stopImmediatePropagation();
+ },true);
+ overlay.addEventListener("pointerdown",e=>{if(shot)e.stopPropagation();});
  K.gooseCinema={active:false,start,finish};
  K.on("gooseLegion",start);
  K.onFrame(dt=>{
