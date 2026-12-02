@@ -1,0 +1,33 @@
+// node tests/run.js tests/district-roads.js
+const assert = require("node:assert/strict");
+
+module.exports = async ({ browser, base }) => {
+  const page = await browser.newPage({viewport:{width:740,height:460}});
+  try {
+    await page.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1","1"));
+    await page.goto(base+"?gfx=low&area=eoeunroad",{waitUntil:"commit"});
+    await page.waitForFunction(() => window.__g?.districtMeshes,null,{timeout:120000});
+    const result = await page.evaluate(async () => {
+      const k=__g, s=window.KaistDistrictRoadSurvey, rows=Object.values(s.streets).flat();
+      const ready=await k.ground.userData.ready;
+      const meshes=k.scene.children.filter(o=>o.name.startsWith("road-surface-"));
+      const ray=new k.T.Raycaster(), down=new k.T.Vector3(0,-1,0);
+      const probe=(x,z)=>{
+        ray.set(new k.T.Vector3(x,200,z),down);
+        const hit=ray.intersectObjects(meshes,false)[0];
+        return hit?.object.geometry.attributes.pavement.getX(hit.face.a);
+      };
+      const samples=[[-1162,796],[-1122,796],[-973,796],[-468,834],[-583,881],[-331,695],[-847.44,943.85]];
+      const sources=new Set(rows.map(r=>r[4]));
+      return {ready:ready.every(r=>r.status==="fulfilled"),surfaces:samples.map(p=>probe(...p)),
+        open:samples.every(p=>k.roadAt(...p) && !k.buildingAt(...p)),
+        sources:rows.every(([x,z,h,style,id,date])=>Number.isFinite(x+z+h) && h>=0 && h<=180 &&
+          !!style && id.length===22 && /^\d{4}-\d\d-\d\d$/.test(date)) &&
+          [...s.marks,...s.junctions].every(r=>sources.has(r.at(-1))),
+        start:[k.player.pos.x,k.player.pos.z]};
+    });
+    assert(result.ready && result.sources && result.open, JSON.stringify(result));
+    assert.deepEqual(result.surfaces,[29,29,37,33,33,35,38]);
+    assert(Math.hypot(result.start[0]+468,result.start[1]-834)<8);
+  } finally { await page.close(); }
+};

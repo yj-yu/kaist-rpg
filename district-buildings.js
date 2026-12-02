@@ -434,8 +434,18 @@ window.KaistDistrictBuildings = function(K) {
         if(survey.apronDepths){
           const offsets=[.035,.25,.50,.75,.965];
           const groundPoint=(s,d,lift)=>{const v=at(s,0,d);v[1]=K.hAt(v[0],v[2])+lift;return v;};
+          // Stop each shop apron at the observed carriageway, including its shifted centreline.
+          const depths=offsets.map((offset,i)=>{
+            const end=survey.apronDepths[i];
+            if(!end || !K.surveyedCarriageway)return end;
+            for(let d=0;d<=end+.45;d+=.45){
+              const v=at(offset*len,0,Math.min(d,end));
+              if(K.surveyedCarriageway(v[0],v[2]))return Math.max(0,d-.45);
+            }
+            return end;
+          });
           for(let j=1;j<offsets.length;j++){
-            const l=offsets[j-1]*len,r=offsets[j]*len,dl=survey.apronDepths[j-1],dr=survey.apronDepths[j];
+            const l=offsets[j-1]*len,r=offsets[j]*len,dl=depths[j-1],dr=depths[j];
             if(dl<=0 || dr<=0)continue;
             const a=groundPoint(l,.04,.11),b=groundPoint(r,.04,.11),c=groundPoint(r,dr,.065),d=groundPoint(l,dl,.065);
             quad(bucket,a,b,c,d,faces.apronSlabs,"#c9c5ba",(r-l)/2,(dl+dr)/4,l/2);

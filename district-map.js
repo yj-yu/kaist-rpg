@@ -22,7 +22,7 @@ window.KaistDistrictMap = function (D, town) {
       Object.assign(old,b,{osm:id});
     } else if (!old) D.b.push(b);
   }
-  D.r.push(...town.r);D.a.push(...town.a);D.districtStarts={eoeun:{x:-463,z:833,yaw:.43},gung:{x:-973,z:791,yaw:2.32},rodeosouth:{x:-973,z:907,yaw:.53},eoeunalley:{x:-604,z:889,yaw:.55},gung18:{x:-1161.93,z:795.98,yaw:-.098},eoeun58:{x:-330.63,z:694.85,yaw:-2.14}};
+  D.r.push(...town.r);D.a.push(...town.a);D.districtStarts={gungroad:{x:-1162,z:796,yaw:-1.57},eoeunroad:{x:-468,z:834,yaw:-1.14},eoeun:{x:-463,z:833,yaw:.43},gung:{x:-973,z:791,yaw:2.32},rodeosouth:{x:-973,z:907,yaw:.53},eoeunalley:{x:-604,z:889,yaw:.55},gung18:{x:-1161.93,z:795.98,yaw:-.098},eoeun58:{x:-330.63,z:694.85,yaw:-2.14}};
   D.districtSigns=town.labels;D.districtFurniture=town.furniture;
   const map=window.KaistRoadData;
   // Thin deciduous planting seen along the front of the Annyeong Center plaza.
