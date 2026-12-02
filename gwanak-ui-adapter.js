@@ -54,6 +54,7 @@ K.onBuilt(()=>{
    const status=document.createElement("p");status.className="gm-note";status.textContent=K.net?.online?L("온라인 연결됨","Connected"):L("현재 오프라인 플레이 중","Currently playing offline");body.append(status);
   }else{
    section(L("게임 설정","Game settings"),L("게임 시계는 현실 시계와 독립적으로 흐릅니다.","The game clock runs independently of real-world time."));
+   if(window.Panels){body.append(button(L("UI 배치 편집 (F2)","Edit UI layout (F2)"),()=>{closeMenu();Panels.edit(true);}),button(L("UI 배치 초기화","Reset UI layout"),()=>Panels.resetAll()),button(L("목표 패널 열기","Show goals"),()=>{Panels.get("tracker")?.open();closeMenu();}));}
    body.append(button(L("언어 전환","Switch language"),()=>{$("b-lang")?.click();}));
    body.append(button(L("조작 도움말","Controls and help"),()=>{closeMenu();$("b-help")?.click();}));
    for(const b of oldMenu.querySelectorAll("button:not(#b-multi):not(#b-help):not(#b-lang)"))body.append(button(b.getAttribute("aria-label")||b.title||b.textContent,()=>{closeMenu();b.click();}));
@@ -97,6 +98,32 @@ K.onBuilt(()=>{
  const items=[["menu","☰",L("메뉴","Menu"),()=>openMenu("char")],["map","🗺️",L("지도","Map"),openMap],["quest","📜",L("퀘스트","Quests"),()=>openMenu("quests")],["nupzuki","🟦",L("넙죽이","Neopjuki"),()=>K.nupzuki?.open()],["online","🌐",L("함께","Online"),()=>{$("b-multi")?.click();}],["more","⋯",L("더보기","More"),()=>openMenu("settings")]];
  for(const [id,icon,label,fn] of items){const b=document.createElement("button");b.type="button";b.id="hx-"+id;b.innerHTML='<span class="i" aria-hidden="true">'+icon+'</span><span>'+label+'</span>';b.addEventListener("click",fn);dock.append(b);}
  hud.append(dock);
+ // Gwanak panel module is shared; only KAIST-specific handles and quest data are adapted.
+ const panelHead=document.createElement("div");panelHead.className="gk-status-head";panelHead.textContent="KAIST Online";$("stat").prepend(panelHead);
+ const tracker=document.createElement("section");tracker.id="qn-tracker";tracker.className="panel";const qhead=document.createElement("div");qhead.className="qh";const qtitle=document.createElement("b");qtitle.textContent=L("🎯 목표","🎯 Goals");qhead.append(qtitle);tracker.append(qhead);const list=document.createElement("div");tracker.append(list);hud.append(tracker);
+ function refreshGoals(){
+  list.replaceChildren();const R=K.rpg,qs=(R.quests||[]).filter(q=>!R.state.done[q.id]).slice(0,3);
+  for(const [i,q] of qs.entries()){
+   const row=document.createElement("div");row.className="qr"+(i===0?" on":"");
+   const ic=document.createElement("span");ic.className="ic";ic.textContent="📖";
+   const tx=document.createElement("div");tx.className="tx";const t=document.createElement("div");t.className="t";t.textContent=q.t;
+   const m=document.createElement("div");m.className="m";m.textContent=R.progress(q)+"/"+q.goal+" / "+q.xp+" XP";tx.append(t,m);
+   const go=button("▶",()=>openMenu("quests"));go.className="go";go.title=L("퀘스트 열기","Open quests");row.append(ic,tx,go);list.append(row);
+  }
+  if(!qs.length){const p=document.createElement("div");p.className="qempty";p.textContent=L("탐험 목표 완료","Exploration goals complete");list.append(p);}
+ }
+ refreshGoals();K.on("xp",refreshGoals);K.on("quest",refreshGoals);
+ const original=$("quest");if(original)original.hidden=true;
+ if(window.Panels){
+  Panels.make($("stat"),{id:"status",title:L("상태판","Status"),icon:"📊",handle:panelHead,min:true,close:false});
+  Panels.make(miniPanel,{id:"mini",title:L("미니맵","Minimap"),icon:"🗺️",handle:head,min:true,close:false});
+  Panels.make(tracker,{id:"tracker",title:L("목표","Goals"),icon:"🎯",handle:qhead,min:true,close:true,defMin:{desk:false,phone:true}});
+ }
+ const grip=document.createElement("span");grip.className="pn-grip";grip.textContent="⠿";dock.prepend(grip);
+ if(window.Panels)Panels.make(dock,{id:"bar",title:L("행동 버튼","Actions"),icon:"⌨️",handle:grip,min:false,close:false});
+ const syncTracker=()=>{document.documentElement.style.setProperty("--gk-map-bottom",Math.round(miniPanel.getBoundingClientRect().bottom)+8+"px");};
+ if(window.ResizeObserver)new ResizeObserver(syncTracker).observe(miniPanel);window.Panels?.on("change",syncTracker);syncTracker();
+
  // Legacy controls remain available through the Gwanak-style "more" page.
  function toggleMap(){if(map.open)map.close();else openMap();}
  addEventListener("keydown",e=>{
