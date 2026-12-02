@@ -1,10 +1,17 @@
 // node tests/run.js tests/quackist-browser.js
 const assert = require("node:assert/strict");
+const ambientLore = Object.fromEntries(require("../content/lore.json").lore.filter(x => x.c).map(x => [x.id, 1]));
 
 module.exports = async ({ browser, base }) => {
-  const page = await browser.newPage({ viewport: { width: 800, height: 400 }, reducedMotion: "reduce" });
+  const page = await browser.newPage({ viewport: { width: 800, height: 400 }, reducedMotion: "reduce",
+    storageState: { cookies: [], origins: [{ origin: new URL(base).origin, localStorage: [
+      { name: "kaist.lore.v1", value: JSON.stringify({ got: ambientLore }) }
+    ] }] }
+  });
   const errors=[];
   page.on("pageerror", error => errors.push(error.message));
+  // Ambient location lore is pre-discovered (only c entries) so exact quest XP is isolated.
+  // Do not use addInitScript for lore: reload must preserve newly earned entries.
   // The contribution invitation is not part of this mission; prevent a delayed modal
   // from swallowing keyboard actions while advancing the simulation manually.
   await page.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1", "1"));
