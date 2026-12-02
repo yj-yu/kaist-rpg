@@ -141,6 +141,16 @@
       const path = K.roadAt(x, z);
       return !(path?.bridge || path?.waterCrossing);
     }
+    // A possessed goose uses the same deck-height rule as the roaming flock.
+    // A high bridge overhead is not a walkable surface for a swimmer below it.
+    function gooseWaterAt(x,z,y) {
+      const water=K.waterAt(x,z);
+      if(water==null)return null;
+      const path=K.roadAt(x,z);
+      const onDeck=(path?.bridge || path?.waterCrossing) && Math.abs(path.surfaceY-y)<=1.25;
+      return onDeck?null:water;
+    }
+    P.gooseWaterAt=gooseWaterAt;
     const strandedIsland = (x, z) => {
       const island = K.waterIslandAt(x, z);
       if (!island || K.accessibleWaterIslands.has(island)) return false;
@@ -320,12 +330,13 @@
       const dx = (input.x * c + input.z * s) / Math.max(1, length);
       const dz = (-input.x * s + input.z * c) / Math.max(1, length);
       // Walking stays just below a charging duck (7.6 m/s).
-      const speed = (K.waterbirds?.possessed ? (openWater(P.pos.x,P.pos.z) ? 3.5 : input.run ? 7 : 4) : input.run ? 14 : 7.5) * (K.speedMul || 1);
+      const speed = (K.waterbirds?.possessed ? (gooseWaterAt(P.pos.x,P.pos.z,P.pos.y)!==null ? 3.5 : input.run ? 7 : 4) : input.run ? 14 : 7.5) * (K.speedMul || 1);
       const oldX = P.pos.x, oldZ = P.pos.z;
       const nx = oldX + dx * speed * seconds, nz = oldZ + dz * speed * seconds;
       if (!footBlocked(nx, nz)) { P.pos.x = nx; P.pos.z = nz; }
       else if (nx !== oldX && !footBlocked(nx, oldZ)) P.pos.x = nx;
       else if (nz !== oldZ && !footBlocked(oldX, nz)) P.pos.z = nz;
+      if(K.waterbirds?.possessed)P.pos.y=gooseWaterAt(P.pos.x,P.pos.z,P.pos.y)??hAt(P.pos.x,P.pos.z);
       const angle = Math.atan2(dx, dz) - P.yaw;
       P.yaw += Math.atan2(Math.sin(angle), Math.cos(angle)) * Math.min(1, seconds * 12);
       const distance = Math.hypot(P.pos.x - oldX, P.pos.z - oldZ);
@@ -355,9 +366,13 @@
       if(gs?.active){
         const label=I18N.L("거위 군단 "+gs.followers+"/5 | 점령 "+gs.captured+"\nF 모집 / E 점령 / G 복귀","Flock "+gs.followers+"/5 | Captured "+gs.captured+"\nF recruit / E capture / G return")+(gs.progress===null?"":"\n"+Math.floor(gs.progress*100)+"%");
         const puzzle=gs.puzzle;
-        const research=(gs.peace?I18N.L("\n평화 협정 완료","\nPeace treaty signed"):gs.degree?I18N.L("\n본관(E14)에서 평화 협정","\nPeace treaty at Main Building (E14)"):"")+I18N.L("\n보급소 "+gs.supplies+" | "+(gs.degree?"꽥꽥 공학사":"학위: 식당+강의동+도서관"),"\nSupplies "+gs.supplies+" | "+(gs.degree?"Bachelor of Honk Engineering":"Degree: food + lecture + library"));
+        const missing=gs.degreeMissing;
+        const degreeLabels={food:["식당","Food"],lecture:["강의동","Lecture"],library:["도서관","Library"]};
+        const checklist=Object.entries(degreeLabels).map(([kind,names])=>(missing.includes(kind)?"○ ":"✓ ")+I18N.L(...names)).join("  ");
+        const research=(gs.peace?I18N.L("\n평화 협정 완료","\nPeace treaty signed"):gs.degree?I18N.L("\n본관(E14)에서 평화 협정","\nPeace treaty at Main Building (E14)"):"")+I18N.L("\n보급소 "+gs.supplies+" | "+(gs.degree?"꽥꽥 공학사":"학위 "+(3-missing.length)+"/3"),"\nSupplies "+gs.supplies+" | "+(gs.degree?"Bachelor of Honk Engineering":"Degree "+(3-missing.length)+"/3"))+"\n"+checklist;
         const display=puzzle?label+"\n"+puzzle.question+"\n"+puzzle.index+"/"+puzzle.total+" "+puzzle.choice+"\n"+(puzzle.ready?(puzzle.kind==="lecture"?I18N.L("F: 과목 변경 / E: 제출","F: change course / E: submit"):I18N.L("F: 답 변경 / E: 제출","F: change answer / E: submit")):I18N.L("군단 두 마리가 도착할 때까지 기다리세요.","Wait for two flock members.")):label;
-        if(gooseStatus.textContent!==display+research)gooseStatus.textContent=display+research;
+        const rationText=I18N.L("\n보급식량 "+gs.rations+"/"+gs.rationCapacity+" (기본 동료 3마리)","\nRations "+gs.rations+"/"+gs.rationCapacity+" (3 free escorts)");
+        if(gooseStatus.textContent!==display+research+rationText)gooseStatus.textContent=display+research+rationText;
       }
       if (checkSpawn) {
         checkSpawn = false;
@@ -397,7 +412,9 @@
             jumpVelocity -= 12.5 * dt;
             if (jumpHeight <= 0 && jumpVelocity <= 0) resetJump();
           }
-          P.pos.y = K.waterbirds?.possessed && openWater(P.pos.x,P.pos.z) ? K.waterAt(P.pos.x,P.pos.z) : hAt(P.pos.x, P.pos.z) + jumpHeight;
+          P.pos.y = K.waterbirds?.possessed
+            ? (gooseWaterAt(P.pos.x,P.pos.z,P.pos.y)??hAt(P.pos.x,P.pos.z))
+            : hAt(P.pos.x,P.pos.z)+jumpHeight;
         }
         const m = P.mesh;
         m.visible = !K.vehicles.active && !K.waterbirds?.possessed; m.position.copy(P.pos); m.rotation.y = P.yaw;

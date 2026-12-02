@@ -938,8 +938,7 @@
         if(bird===possessed) {
           const P=K.player;
           bird.position.copy(P.pos);bird.yaw=P.yaw;
-          const water=K.waterAt(P.pos.x,P.pos.z),road=K.roadAt(P.pos.x,P.pos.z);
-          bird.swimming=water!==null && !(road?.bridge || road?.waterCrossing);
+          bird.swimming=P.gooseWaterAt(P.pos.x,P.pos.z,P.pos.y)!==null;
           bird.hop=0;bird.pitch=0;
         } else if(!replica && followers.has(bird) && possessed && bird.mode==="escort" && !bird.recoil){
           const p=K.player.pos,index=[...followers].indexOf(bird);
@@ -1016,13 +1015,48 @@
       if(Array.isArray(data))for(const key of data)if(validKeys.has(key))captured.add(key);
     } catch(e){}
     function saveCaptures(){try{localStorage.setItem(saveKey,JSON.stringify([...captured]));}catch(e){}}
-    const MAX_FOLLOWERS=5;
+    const MAX_FOLLOWERS=5, FREE_FOLLOWERS=3, MAX_RATIONS=3;
+    // Rations are fictional session supplies, not actual food for wild birds.
+    // Three escorts are free; each additional escort costs one ration.
+    let rations=0;
+    function recruitFollower(bird){
+      if(followers.has(bird)||followers.size>=MAX_FOLLOWERS)return false;
+      if(followers.size>=FREE_FOLLOWERS){
+        if(rations<=0)return false;
+        rations--;
+      }
+      followers.add(bird);bird.mode="escort";bird.trail.length=0;
+      return true;
+    }
+    // Official cafeteria listing: https://www.kaist.ac.kr/kr/html/campus/053001.html
+    const cafeteriaFacts={
+      N11:["[사실] N11에는 카이마루 북측 카페테리아가 있습니다.","[Fact] N11 houses the Kaimaru North Cafeteria."],
+      W2:["[사실] W2에는 서맛골 서측 식당이 있습니다.","[Fact] W2 houses the Seomatgol West Cafeteria."],
+      E5:["[사실] E5에는 동맛골 동측 학생식당이 있습니다.","[Fact] E5 houses the Dongmatgol East Student Cafeteria."]
+    };
+    const supplyLoreId="f_quackist_cafeterias";
+    let supplyLoreDone=false;
+    function unlockSupplyLore(){
+      if(supplyLoreDone||!K.lore||!Object.keys(cafeteriaFacts).some(id=>captured.has(id)))return;
+      supplyLoreDone=!!K.lore.state?.got?.[supplyLoreId]||K.lore.find(supplyLoreId);
+    }
+    function refillRations(B){
+      if(B.b.k!=="food"||!captured.has(targetKey(B)))return false;
+      const added=MAX_RATIONS-rations;
+      rations=MAX_RATIONS;
+      unlockSupplyLore();
+      const fact=cafeteriaFacts[B.b.d];
+      if(fact && added>0)K.toast?.(L(...fact));
+      K.toast?.(added>0?L("[창작] 군단 보급 +"+added+" (4~5번째 동료 모집에 사용)","[Fiction] Flock rations +"+added+" (used for fourth and fifth escorts)"):L("군단 보급이 가득 찼어요.","Flock rations are full."));
+      return true;
+    }
     const missions={
       food:["학식 연구소","Cafeteria research lab"],
       library:["조용한 꽥꽥 학회","Silent honk symposium"],
       lab:["거위 군집 알고리즘","Goose swarm algorithm"],
       lecture:["꽥꽥 공개 강의","Public honk lecture"],
-      admin:["거위 학생회","Goose student council"]
+      admin:["거위 학생회","Goose student council"],
+      club:["꽥꽥 동아리 합주 심사","Honk club rehearsal review"]
     };
     // Fact: OTL is a course dictionary and mock timetable service maintained by SPARCS.
     // https://otl.kaist.ac.kr/license
@@ -1031,9 +1065,9 @@
       fact:["[사실] OTL은 SPARCS의 과목사전 및 모의시간표 서비스입니다.","[Fact] OTL is SPARCS's course dictionary and mock timetable service."],
       question:["[창작] 거위 수강신청: 꽥역학 09–10시, 연못학 11–12시. 어느 수업을 추가할까요?","[Fiction] Goose timetable: Honk Mechanics 09–10, Pond Studies 11–12. Add which course?"],
       choices:[
-        {label:["날개역학 09–10시","Wing Mechanics 09–10"],correct:false},
-        {label:["군집연구 10–11시","Flock Research 10–11"],correct:true},
-        {label:["부리공학 11–12시","Beak Engineering 11–12"],correct:false}
+        {label:["날개역학 09–10시","Wing Mechanics 09–10"],correct:false,feedback:["날개역학은 꽥역학과 같은 9시 수업이에요. 다른 시간대를 골라 보세요.","Wing Mechanics overlaps Honk Mechanics at 09:00. Try another slot."]},
+        {label:["군집연구 10–11시","Flock Research 10–11"],correct:true,feedback:["10시부터 11시까지는 빈 시간! 꽥역학과 연못학 사이에 군집연구를 넣었어요.","The 10–11 slot is free! Flock Research fits between Honk Mechanics and Pond Studies."]},
+        {label:["부리공학 11–12시","Beak Engineering 11–12"],correct:false,feedback:["부리공학은 연못학과 같은 11시 수업이에요. 다른 시간대를 골라 보세요.","Beak Engineering overlaps Pond Studies at 11:00. Try another slot."]}
       ]
     };
     // Fact: the Academic Cultural Complex is a study, culture and collaboration space.
@@ -1048,7 +1082,122 @@
         {label:["꽥꽥 소리 크기만","Only honk volume"],correct:false}
       ]
     };
-    const quizFor=B=>B.b.k==="lecture"?otl:B.b.k==="library"?libraryQuiz:null;
+    // Fact: KAIST identifies honesty and responsibility as core research ethics values.
+    // https://humanrights.kaist.ac.kr/pages/sub/sub0603
+    // Fiction: the simulated flock experiment and its review are QUACKIST content.
+    const labQuiz={
+      fact:["[사실] KAIST 연구윤리는 정직성과 책임성을 강조합니다.","[Fact] KAIST research ethics emphasizes honesty and responsibility."],
+      question:["[창작] 거위 연구실 심사: 군집 실험이 가설과 다르게 끝났다. 보고서는?","[Fiction] Goose lab review: the flock experiment contradicts the hypothesis. What goes in the report?"],
+      choices:[
+        {label:["가설에 맞게 수치 수정","Change numbers to fit the hypothesis"],correct:false},
+        {label:["성공한 실험인 척 발표","Present it as a successful experiment"],correct:false},
+        {label:["실제 결과와 실험 조건 기록","Record the actual results and conditions"],correct:true}
+      ]
+    };
+    // https://library.kaist.ac.kr/libGuidance/libUse/fcltyGuidance/fcltyGuidanceGroup.do
+    const librarySites=new Set(["E9","N10"]);
+    const collaborationQuiz={
+      fact:["[사실] 학술문화관(E9)과 교양분관(N10)에는 그룹스터디룸이 있고, 도서관은 ERP 또는 앱을 통한 예약을 안내합니다.","[Fact] E9 and N10 provide group study rooms; KAIST Library lists ERP and its app as reservation channels."],
+      question:["[창작] 거위 학회: 군단의 발표 연습 장소를 어디로 정할까요?","[Fiction] Goose symposium: where should the flock rehearse its presentation?"],
+      choices:[
+        {label:["조용한 개인 열람석에서 합창","Chant at quiet individual study seats"],correct:false},
+        {label:["예약 규칙을 확인하고 그룹스터디룸에서 연습","Check reservation rules and rehearse in a group study room"],correct:true},
+        {label:["출입구를 막고 꽥꽥","Block the entrance and honk"],correct:false}
+      ],
+      retry:["개인 열람과 출입을 방해하지 않는 협업 공간을 골라 보세요. F로 선택을 바꾸세요.","Choose a collaboration space without disrupting quiet study or access. Press F to change your answer."]
+    };
+    // Only the documented student activity center has this optional certification.
+    const studentCenter="N13-1";
+    const clubQuiz={
+      fact:["[사실] 장영신 학생회관에는 합주실과 세미나실 등 학생 공용공간이 있습니다.","[Fact] Chang Young Shin Student Activity Center has shared rehearsal and seminar rooms."],
+      question:["[창작] 거위 밴드의 첫 공연! 어디에서 꽥꽥 합주를 연습할까요?","[Fiction] The goose band is preparing its debut. Where should it rehearse?"],
+      choices:[
+        {label:["세미나실 발표 중에 난입","Interrupt a seminar"],correct:false},
+        {label:["횡단보도에서 합주","Rehearse on the crossing"],correct:false},
+        {label:["합주실을 다른 이용자와 조율","Coordinate use of the rehearsal room"],correct:true}
+      ],
+      retry:["다른 이용자의 활동을 존중하며 합주할 공간을 골라 보세요.","Choose a rehearsal space while respecting other users."]
+    };
+    // N3 is the existing Sports Complex, listed as a 2017 Science War venue.
+    // https://www.kaist.ac.kr/news/html/news/?mng_no=2235&mode=V
+    const sportsCenter="N3";
+    const scienceWarQuiz={
+      fact:["[사실] 2002년 시작된 KAIST·POSTECH 학생대제전은 과학과 스포츠 경기로 교류하는 축제입니다.","[Fact] The KAIST–POSTECH student festival began in 2002 and brings students together through science and sports."],
+      question:["[창작] 거위 교류전의 종목을 정해요. 실제 2017년 학생대제전에도 있었던 조합은?","[Fiction] Plan the goose exchange festival. Which pair also appeared in the real 2017 student festival?"],
+      choices:[
+        {label:["연못 잠수와 깃털 수집","Pond diving and feather collecting"],correct:false},
+        {label:["과학퀴즈와 농구","Science quiz and basketball"],correct:true},
+        {label:["빵 빨리 먹기와 꽥꽥 합창","Bread speed eating and honk choir"],correct:false}
+      ],
+      retry:["실제 교류전은 과학경기와 운동경기를 함께 열어요. F로 선택을 바꾸세요.","The real festival combines science and sports. Press F to change your answer."]
+    };
+    // Official KAIST symbols: the 13 m antenna was installed in 1997 for satellite/ground communication.
+    // https://www.kaist.ac.kr/kr/html/kaist/01.html
+    const satelliteCenter="E13";
+    const satelliteQuiz={
+      fact:["[사실] 인공위성연구소는 위성과 지상국의 교신을 위해 1997년 13m 안테나를 설치했습니다.","[Fact] KAIST's satellite research institute installed a 13 m antenna in 1997 for satellite-ground communication."],
+      question:["[창작] 거위 지상국: 모의 꽥별 1호의 신호가 오지 않아요. 실험 일지에는?","[Fiction] Goose ground station: no signal from simulated HonkSat-1. What goes in the experiment log?"],
+      choices:[
+        {label:["신호 수신 성공으로 꾸미기","Invent a successful reception"],correct:false},
+        {label:["수신 실패 기록 지우기","Erase the failed reception"],correct:false},
+        {label:["미수신과 실험 조건 기록","Record no reception and the test conditions"],correct:true}
+      ],
+      retry:["모의 위성의 신호가 없었다는 사실도 연구 결과예요. F로 선택을 바꾸세요.","No signal from the simulated satellite is also a result. Press F to change your answer."]
+    };
+    // N25: official department history and human-centered design education.
+    // https://id.kaist.ac.kr/about
+    const designCenter="N25";
+    const designQuiz={
+      fact:["[사실] 1986년 설립된 KAIST 산업디자인학과는 사람 중심의 디자인 교육과 연구를 추구합니다.","[Fact] Established in 1986, KAIST Industrial Design pursues human-centered design education and research."],
+      question:["[창작] 거위 디자인 스튜디오: 사람과 거위가 함께 쓰는 벤치의 첫 시제품을 어떻게 개선할까요?","[Fiction] Goose design studio: how should the flock improve a prototype bench shared with humans?"],
+      choices:[
+        {label:["사람과 거위의 사용 상황을 관찰하고 개선","Observe both users and iterate the design"],correct:true},
+        {label:["가장 큰 거위의 취향만 반영","Use only the biggest goose's preference"],correct:false},
+        {label:["시험 없이 완성이라고 선언","Declare it finished without testing"],correct:false}
+      ],
+      retry:["사람 중심 디자인은 사용자의 상황을 이해하는 것부터 시작해요.","Human-centered design starts with understanding users and their context."]
+    };
+    // 2023 orientation report: https://kaistvision.kaist.ac.kr/article/11/7
+    // Existing E15 Auditorium; the goose orientation is entirely fictional.
+    const auditorium="E15";
+    const orientationQuiz={
+      fact:["[사실] 2023년 새내기 새로배움터는 대강당 개회식, 반별 만남과 동아리 공연을 진행했습니다.","[Fact] The 2023 freshman orientation included an auditorium opening ceremony, class-group meetings and club performances."],
+      question:["[창작] 거위 새터: 갓 입학한 새내기 거위들이 서로 친해질 첫 프로그램은?","[Fiction] Goose orientation: which activity helps new goslings meet their classmates?"],
+      choices:[
+        {label:["혼자 연못에서 학위 논문 심사","Defend a thesis alone at the pond"],correct:false},
+        {label:["반별로 인사하고 동아리 공연 함께 보기","Meet classmates and enjoy club performances together"],correct:true},
+        {label:["선배 거위만 모아서 입장 제한","Admit only senior geese"],correct:false}
+      ],
+      retry:["새터는 새내기가 서로 만나고 캠퍼스 문화를 접하는 기회예요.","Orientation helps newcomers meet one another and discover campus culture."]
+    };
+    // W10: department Safety Day (2025-04-08) covered laboratory procedures and incident reporting.
+    // https://ae.kaist.ac.kr/boards/view/board_news/13662/18/
+    const windTunnel="W10";
+    const windQuiz={
+      fact:["[사실] 2025년 항공우주공학과 안전교육은 풍동실험실 출입 희망자도 대상으로 진행되었어요.","[Fact] The 2025 Aerospace Engineering Safety Day included prospective wind tunnel users."],
+      question:["[창작] 거위 풍동실험: 깃털 모형 시험 중 이상 징후가 나타났어요. 무엇을 할까요?","[Fiction] Goose wind tunnel: an anomaly appears during a feather model test. What should the flock do?"],
+      choices:[
+        {label:["시험 결과만 빨리 제출","Submit the results without addressing it"],correct:false},
+        {label:["아무 일도 없었다고 발표","Pretend nothing happened"],correct:false},
+        {label:["시험을 중단하고 안전 담당자에게 알리기","Stop the test and notify the safety lead"],correct:true}
+      ],
+      retry:["안전이 우선이에요. 이상 징후를 숨기지 말고 알리세요.","Safety comes first. Report an anomaly rather than hiding it."]
+    };
+    // E19: public KAIST shared equipment directory lists the NNFC teaching fab.
+    // https://semireserv.kaist.ac.kr/ ; E19 location: https://ee.kaist.ac.kr/research-centers/
+    const nanoFab="E19";
+    const nanoQuiz={
+      fact:["[사실] KAIST 반도체공학대학원의 공동장비 안내에는 나노종합기술원 교육용팹이 있습니다.","[Fact] KAIST's shared semiconductor equipment directory lists the NNFC teaching fab."],
+      question:["[창작] 거위 나노팹: 군단이 가상의 깃털 센서 시제품을 연구해요. 공용 장비를 쓰기 전에 무엇을 할까요?","[Fiction] Goose nanofab: the flock is researching an imaginary feather sensor. What should they do before using shared equipment?"],
+      choices:[
+        {label:["이용 자격과 교육·예약 절차 확인","Check eligibility, training and booking procedures"],correct:true},
+        {label:["다른 팀의 예약을 몰래 지우기","Secretly erase another team's booking"],correct:false},
+        {label:["허가 없이 장비부터 사용하기","Use equipment without authorization"],correct:false}
+      ],
+      retry:["공용 장비는 이용 규칙과 다른 연구팀의 시간을 존중해야 해요.","Respect shared equipment rules and other teams' time."]
+    };
+    const clubSites=new Set([studentCenter,sportsCenter,auditorium]);
+    const quizFor=B=>B.b.k==="club"?(B.b.d===sportsCenter?scienceWarQuiz:B.b.d===studentCenter?clubQuiz:B.b.d===auditorium?orientationQuiz:null):B.b.k==="lecture"?(B.b.d===designCenter?designQuiz:otl):B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?(B.b.d===satelliteCenter?satelliteQuiz:B.b.d===windTunnel?windQuiz:B.b.d===nanoFab?nanoQuiz:labQuiz):null;
     let progressCache=null;
     function researchProgress(){
       if(progressCache)return progressCache;
@@ -1058,7 +1207,8 @@
         kinds.add(B.b.k);
         if(B.b.k==="food")supplies++;
       }
-      return progressCache={supplies,degree:["food","lecture","library"].every(k=>kinds.has(k))};
+      const degreeMissing=["food","lecture","library"].filter(k=>!kinds.has(k));
+      return progressCache={supplies,degree:degreeMissing.length===0,degreeMissing};
     }
     const peaceKey="kaist.quackist.peace.v1";
     let peace=false;
@@ -1069,6 +1219,78 @@
       if(peaceLoreDone || !peaceComplete() || !K.lore) return;
       const id="t_quackist_peace";
       peaceLoreDone=!!K.lore.state?.got?.[id] || K.lore.find(id);
+    }
+    let labLoreChecked=-1,labLoreEligible=false,labLoreDone=false;
+    function unlockLabLore(){
+      if(labLoreDone || !K.lore) return;
+      if(!labLoreEligible && labLoreChecked!==captured.size){
+        labLoreChecked=captured.size;
+        labLoreEligible=K.buildings.some(B=>B.b.in && B.b.k==="lab" && captured.has(targetKey(B)));
+      }
+      if(!labLoreEligible)return;
+      const id="quackist_research_ethics";
+      labLoreDone=!!K.lore.state?.got?.[id] || K.lore.find(id);
+    }
+    // First certified lecture hall unlocks the actual OTL history in the lore book.
+    // https://sparcs.org/projects/otl/ and https://otl.kaist.ac.kr/license
+    let otlLoreChecked=-1,otlLoreEligible=false,otlLoreDone=false;
+    function unlockOtlLore(){
+      if(otlLoreDone||!K.lore)return;
+      if(!otlLoreEligible&&otlLoreChecked!==captured.size){
+        otlLoreChecked=captured.size;
+        otlLoreEligible=K.buildings.some(B=>B.b.in&&B.b.k==="lecture"&&B.b.d!==designCenter&&captured.has(targetKey(B)));
+      }
+      if(!otlLoreEligible)return;
+      const id="f_quackist_otl";
+      otlLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
+    let libraryLoreDone=false;
+    function unlockLibraryLore(){
+      if(libraryLoreDone||!K.lore||![...librarySites].some(id=>captured.has(id)))return;
+      const id="f_quackist_library_collaboration";
+      libraryLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
+    let clubLoreDone=false;
+    function unlockClubLore(){
+      if(clubLoreDone||!K.lore||!captured.has(studentCenter))return;
+      const id="f_quackist_student_center";
+      clubLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
+    let scienceWarLoreDone=false;
+    function unlockScienceWarLore(){
+      if(scienceWarLoreDone||!K.lore||!captured.has(sportsCenter))return;
+      const id="f_quackist_science_war";
+      scienceWarLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
+    let satelliteLoreDone=false;
+    function unlockSatelliteLore(){
+      if(satelliteLoreDone||!K.lore||!captured.has(satelliteCenter))return;
+      const id="f_quackist_satellite";
+      satelliteLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
+    let designLoreDone=false;
+    function unlockDesignLore(){
+      if(designLoreDone||!K.lore||!captured.has(designCenter))return;
+      const id="f_quackist_design";
+      designLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
+    let orientationLoreDone=false;
+    function unlockOrientationLore(){
+      if(orientationLoreDone||!K.lore||!captured.has(auditorium))return;
+      const id="f_quackist_orientation";
+      orientationLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
+    let windLoreDone=false;
+    function unlockWindLore(){
+      if(windLoreDone||!K.lore||!captured.has(windTunnel))return;
+      const id="f_quackist_wind_safety";
+      windLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
+    let nanoLoreDone=false;
+    function unlockNanoLore(){
+      if(nanoLoreDone||!K.lore||!captured.has(nanoFab))return;
+      const id="f_quackist_nanofab";
+      nanoLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
     }
     let siege=null;
     function siegeReady(){
@@ -1084,11 +1306,14 @@
       const before=researchProgress();
       captured.add(key);progressCache=null;saveCaptures();
       const after=researchProgress();
-      const title=L(...missions[B.b.k]);
+      const title=B.b.k==="lecture"&&B.b.d===designCenter?L("꽥꽥 디자인 스튜디오","Honk design studio"):B.b.k==="club"&&B.b.d===sportsCenter?L("꽥꽥 과학 교류전","Honk Science War"):B.b.k==="club"&&B.b.d===auditorium?L("꽥꽥 새터","Honk freshman orientation"):B.b.k==="lab"&&B.b.d===satelliteCenter?L("꽥별 지상국 심사","HonkSat ground station review"):B.b.k==="lab"&&B.b.d===windTunnel?L("꽥꽥 풍동 안전 심사","Honk wind tunnel safety review"):B.b.k==="lab"&&B.b.d===nanoFab?L("꽥꽥 나노팹 공동장비 심사","Honk nanofab shared equipment review"):L(...missions[B.b.k]);
       K.rpg?.addXP(40,title);
       K.toast?.(L("점령 완료: ","Captured: ")+title,true);
-      if(after.supplies>before.supplies)K.toast?.(L("[창작] 군단 식량 보급소 확보!","[Fiction] Flock supply station secured!"),true);
-      if(after.degree&&!before.degree)K.toast?.(L("[창작] 거위 학위 취득: 꽥꽥 공학사!","[Fiction] Goose degree earned: Bachelor of Honk Engineering!"),true);
+      if(after.supplies>before.supplies){
+        K.toast?.(L("[창작] 군단 식량 보급소 확보!","[Fiction] Flock supply station secured!"),true);
+        refillRations(B);
+      }
+      if(after.degree&&!before.degree)K.toast?.(L("[창작] 거위 학위 취득: 꽥꽥 공학사! 본관(E14)에서 넙죽이를 만나세요.","[Fiction] Goose degree earned: Bachelor of Honk Engineering! Meet Nubzuki at the Main Building (E14)."),true);
     }
     function releaseFollower(bird) {
       followers.delete(bird);
@@ -1096,27 +1321,112 @@
         bird.mode="patrol";bird.trail.length=0;bird.gait=0;patrol(bird,0);
       }
     }
+    const canCapture=B=>B.b.in && missions[B.b.k] && (B.b.k!=="club"||clubSites.has(B.b.d)) && (B.b.d || B.b.osm);
+    function missingDegreeKinds(){
+      return new Set(researchProgress().degreeMissing);
+    }
+    const needsTreaty=()=>researchProgress().degree&&!peaceComplete();
     function targetBuilding(){
       const p=K.player.pos;
       return K.buildingsNear(p.x,p.z,12)
-        .filter(B=>B.b.in && missions[B.b.k] && (B.b.d || B.b.osm))
+        .filter(canCapture)
         .map(B=>({B,d:K.distToBuilding(B,p.x,p.z)}))
         .filter(x=>x.d<=8)
-        .sort((a,b)=>a.d-b.d)[0]?.B || null;
+        .sort((a,b)=>{
+          // When eligible for graduation, a nearby main building takes precedence over an overlapping site.
+          if(needsTreaty()){
+            const priority=Number(b.B.b.d==="E14")-Number(a.B.b.d==="E14");
+            if(priority)return priority;
+          }
+          return a.d-b.d;
+        })[0]?.B || null;
     }
     const targetKey=B=>B.b.d || "osm"+B.b.osm;
+    // Reuse the same eligible building predicate as the actual capture action (#23).
+    // Recompute only on input, not each simulation frame.
+    // Prefer the closest usable cafeteria, whether certified or not.
+    function supplyClue(){
+      const p=K.player.pos;
+      let nearest=null,distance=Infinity;
+      for(const B of K.buildings){
+        if(!canCapture(B)||B.b.k!=="food")continue;
+        const d=K.distToBuilding(B,p.x,p.z);
+        if(d<distance){nearest=B;distance=d;}
+      }
+      if(!nearest)return L("보급소 식량으로 군단을 5마리까지 늘릴 수 있어요.","Visit a supply station to expand the flock to five.");
+      const names={N11:["카이마루","Kaimaru"],W2:["서맛골","Seomatgol"],E5:["동맛골","Dongmatgol"]};
+      const name=names[nearest.b.d]?L(...names[nearest.b.d]):(L(nearest.b.n,nearest.b.en)||nearest.b.n||targetKey(nearest));
+      const place=nearest.b.d&&name!==nearest.b.d?nearest.b.d+" "+name:name;
+      const metres=Math.ceil(distance);
+      return captured.has(targetKey(nearest))
+        ? L("[창작] 군단 재보급: "+place+" ("+metres+"m). 8m 안에서 행동(E)으로 식량을 채우세요.",
+            "[Fiction] Resupply at "+place+" ("+metres+" m). Use Interact (E) within 8 m.")
+        : L("[창작] 군단 보급소: "+place+" ("+metres+"m). 군단과 인증하면 식량을 얻어요.",
+            "[Fiction] Supply station: "+place+" ("+metres+" m). Certify it with your flock to earn rations.");
+    }
+    function explorationClue(){
+      if(followers.size<2)return L("주변에서 꽥꽥 울어 동료 두 마리를 모으세요.","Honk near geese to recruit two companions.");
+      const p=K.player.pos;
+      const nearestSite=predicate=>{
+        let B=null,distance=Infinity;
+        for(const site of K.buildings){
+          if(!canCapture(site)||!predicate(site))continue;
+          const d=K.distToBuilding(site,p.x,p.z);
+          if(d<distance){B=site;distance=d;}
+        }
+        return B?{B,distance}:null;
+      };
+      const place=({B,distance})=>{
+        const name=L(B.b.n,B.b.en)||B.b.n||B.b.d||targetKey(B);
+        const label=B.b.d&&name!==B.b.d?B.b.d+" "+name:name;
+        const metres=Math.ceil(distance);
+        return L(label+" ("+metres+"m)",label+" ("+metres+" m)");
+      };
+      if(needsTreaty()){
+        const main=nearestSite(B=>B.b.d==="E14");
+        if(main){
+          const location=place(main);
+          return captured.has("E14")
+            ? L("[창작] 꽥꽥 공학사! "+location+"에서 동료 두 마리와 행동(E)으로 넙죽이와 평화 협정.",
+                "[Fiction] Honk graduate! Bring two companions to "+location+" and Interact (E) to sign Nubzuki's peace treaty.")
+            : L("[창작] 꽥꽥 공학사! "+location+"에서 먼저 본관 인증(6초), 다시 행동(E)으로 평화 협정.",
+                "[Fiction] Honk graduate! Certify "+location+" (6 seconds), then Interact (E) again for the peace treaty.");
+        }
+      }
+      const missing=missingDegreeKinds();
+      const required=nearestSite(B=>missing.has(B.b.k)&&!captured.has(targetKey(B)));
+      if(required){
+        const names={food:["식당","cafeteria"],lecture:["강의동","lecture hall"],library:["도서관","library"]};
+        const remaining=[...missing].map(k=>L(...names[k])).join(", ");
+        const location=place(required);
+        return L("[창작] 학위까지 "+remaining+" 인증이 필요해요. 다음: "+location+". 군단과 8m 안에서 행동(E).",
+          "[Fiction] Degree requires: "+remaining+". Next: "+location+". Bring your flock within 8 m and Interact (E).");
+      }
+      const nearest=nearestSite(B=>!captured.has(targetKey(B)));
+      if(!nearest)return peaceComplete()
+        ? L("모든 장소를 인증하고 평화 협정을 맺었어요.","All sites certified and the peace treaty signed.")
+        : L("학위 조건을 확인하고 군단과 본관(E14)에서 평화 협정을 맺으세요.","Check the degree requirements and bring your flock to E14 for the treaty.");
+      const location=place(nearest);
+      return L("다음 미인증 장소: "+location+". 군단과 8m 안에서 행동 버튼(E).",
+        "Nearest uncertified site: "+location+". Bring your flock within 8 m and use Interact (E).");
+    }
     function beginSiege(){
       if(!possessed)return false;
       if(siege){
         if(siege.quiz && siegeReady()){
-          if(quizFor(siege.B).choices[siege.choice].correct)completeSiege();
+          const quiz=quizFor(siege.B),answer=quiz.choices[siege.choice];
+          if(answer.feedback)K.toast?.(L(...answer.feedback));
+          if(answer.correct)completeSiege();
+          else if(answer.feedback)return true;
+          else if(quiz.retry)K.toast?.(L(...quiz.retry));
           else K.toast?.(siege.B.b.k==="lecture"?L("시간표가 겹쳐요! F로 다른 과목을 골라 보세요.","Schedule conflict! Press F to choose another course."):L("실험 조건과 결과를 다시 생각해 보세요. F로 선택을 바꾸세요.","Think about experimental conditions and results. Press F to change your answer."));
         }
         return true;
       }
       const B=targetBuilding();
-      if(!B){K.toast?.(L("연구동, 강의동, 식당, 도서관 또는 본관 가까이 가세요.","Approach a lab, lecture hall, cafeteria, library or administration building."));return true;}
+      if(!B){K.toast?.(explorationClue());return true;}
       if(captured.has(targetKey(B))){
+        if(refillRations(B))return true;
         if(B.b.d==="E14"&&researchProgress().degree&&!peaceComplete()){
           const p=K.player.pos;
           const nearby=[...followers].filter(b=>b.mode==="escort"&&b.hp>0&&!b.recoil&&b.position.distanceToSquared(p)<=100).length;
@@ -1124,15 +1434,23 @@
           peace=true;try{localStorage.setItem(peaceKey,"1");}catch(e){}
           K.rpg?.addXP(80,L("석림지 평화 협정","Seongnim Pond peace treaty"));
           unlockPeaceLore();
-          K.toast?.(L("[사실] 넙죽이는 2014년 개정 UI와 함께 등장한 KAIST 캐릭터입니다.","[Fact] Nubzuki is a KAIST character introduced with the 2014 visual identity update."));
+          K.toast?.(L("[사실] 넙죽이는 2014년 개정 UI와 함께 등장했고, 공개된 기본형에서 다양한 2차 창작이 탄생했습니다.","[Fact] Nubzuki appeared with the 2014 visual identity update, and the released base character inspired many fan creations."));
           K.toast?.(L("[창작] 넙죽이: 꽥꽥 공학사님, 이제 모두의 캠퍼스를 함께 지켜요! 평화 협정 체결.","[Fiction] Nubzuki: Honk graduate, let's care for our shared campus! Peace treaty signed."),true);
           return true;
         }
+        if(B.b.d==="E14"&&!researchProgress().degree){K.toast?.(explorationClue());return true;}
         K.toast?.(L("이미 꽥꽥 인증을 받은 건물입니다.","This building already has honk certification."));return true;
       }
       if(followers.size<2){K.toast?.(L("F로 동료 거위 두 마리 이상을 모집하세요.","Honk with F to recruit at least two geese."));return true;}
       siege={B,elapsed:0,quiz:false,choice:0};
       K.toast?.(L("공성전 시작! 건물 근처에서 군단과 6초 동안 버티세요.","Siege started! Stay near the building with your flock for six seconds."));
+      return true;
+    }
+    // #24: Escape cancels a ready review (all quiz kinds) without modifying XP or saves.
+    function cancelReview(){
+      if(!siege?.quiz)return false;
+      siege=null;
+      K.toast?.(L("심사를 취소했어요. 건물 근처에서 다시 시작할 수 있어요.","Review cancelled. Restart near the building."));
       return true;
     }
     function tickSiege(dt){
@@ -1149,10 +1467,14 @@
       completeSiege();
     }
     const L=(ko,en)=>I18N.L(ko,en);
+    K.on("close",()=>{
+      if(document.querySelector("dialog[open]") || !document.getElementById("card").hidden)return;
+      cancelReview();
+    });
     function releaseGoose() {
       if(!possessed)return false;
       const bird=possessed,P=K.player;
-      possessed=null;siege=null;
+      possessed=null;siege=null;rations=0;
       for(const follower of [...followers])releaseFollower(follower);
       bird.trail.length=0;
       if(bird.hp>0 && !bird.recoil){
@@ -1173,7 +1495,7 @@
         b.mode==="patrol" && b.hp>0 && !b.recoil)
         .sort((a,b)=>a.position.distanceToSquared(P.pos)-b.position.distanceToSquared(P.pos))[0];
       if(!bird || bird.position.distanceToSquared(P.pos)>144) {
-        K.toast?.(L("거위에게 12m 이내로 다가가세요.","Approach a goose within 12 m."));
+        K.toast?.(L("본관(E14)에서 남동쪽, 오리연못 서쪽 횡단보도에서 거위 12m 안으로 다가가세요.","From the Main Building (E14), head southeast to the crossing on the west side of the Duck Pond. Get within 12 m of a goose."));
         return false;
       }
       human={pos:P.pos.clone(),yaw:P.yaw,cam:{...P.cam}};
@@ -1182,7 +1504,12 @@
       possessed=bird;bird.mode="possessed";bird.trail.length=0;
       P.pos.copy(bird.position);P.yaw=bird.yaw;P.cam.yaw=bird.yaw+Math.PI;P.cam.dist=6;P.speed=0;honkTime=-10;
       P.mesh.visible=false;
-      K.toast?.(L("거위 빙의! G: 복귀, F: 꽥꽥","Goose possessed! G: return, F: honk"));
+      const touchControls = !document.getElementById("stick").hidden;
+      K.toast?.(touchControls
+        ? L("거위 빙의! 왼쪽 막대로 이동, 주먹 버튼으로 꽥꽥, 거위 버튼으로 인간 복귀",
+            "Move with the left stick. Tap Punch to honk, Goose to return to human form.")
+        : L("거위 빙의! WASD로 이동, F로 꽥꽥, G로 인간 복귀",
+            "Move with WASD. Press F to honk and G to return to human form."));
       return true;
     }
     let honkTime=-10;
@@ -1197,17 +1524,19 @@
         b.mode==="patrol" && b.hp>0 && !b.recoil && b.position.distanceToSquared(p)<=144)
         .sort((a,b)=>a.position.distanceToSquared(p)-b.position.distanceToSquared(p));
       for(const b of candidates){
-        if(followers.size>=MAX_FOLLOWERS)break;
-        followers.add(b);b.mode="escort";b.trail.length=0;
+        if(!recruitFollower(b))break;
       }
       K.toast?.(L("꽥! 거위 군단 ","HONK! Flock ")+followers.size+"/"+MAX_FOLLOWERS);
+      if(!siege && followers.size>=2)K.toast?.(explorationClue());
       if(before<2 && followers.size>=2)K.emit("gooseLegion");
+      if(followers.size===FREE_FOLLOWERS && rations===0 && candidates.length>followers.size-before)
+        K.toast?.(supplyClue());
       return true;
     }
     K.waterbirds={flock,crossing:crossingState,shouldYield,
       get possessed(){return possessed;},toggleGoose,releaseGoose,honk,beginSiege,
       gooseStatus:()=>({active:!!possessed,followers:followers.size,captured:captured.size,progress:siege?Math.min(1,siege.elapsed/6):null,
-        ...researchProgress(),peace:peaceComplete(),
+        ...researchProgress(),rations, rationCapacity:MAX_RATIONS,peace:peaceComplete(),
         puzzle:siege?.quiz?{kind:siege.B.b.k,question:L(...quizFor(siege.B).question),choice:L(...quizFor(siege.B).choices[siege.choice].label),index:siege.choice+1,total:quizFor(siege.B).choices.length,ready:siegeReady()}:null}),
       humanPosition:()=>human?.pos,
       roomState:()=>[pond.anger,pond.focus,crossingStart,crossed,Number(armed),Number(crossingState.active)],
@@ -1226,6 +1555,35 @@
       K.combat.registerTarget(bird);
       K.combat.registerTrafficPedestrian(bird);
     }
+    // One outlined chevron per escort. Reuse the markers across flock changes.
+    const escortMarks=[];
+    let escortInk;
+    function updateEscortMarks(){
+      let used=0;
+      for(const bird of followers){
+        if(!bird.district.draw?.rig.parent)continue;
+        if(!escortInk){
+          const canvas=document.createElement("canvas");
+          canvas.width=64;canvas.height=48;
+          const pen=canvas.getContext("2d");
+          pen.lineCap=pen.lineJoin="round";
+          pen.beginPath();pen.moveTo(9,12);pen.lineTo(32,31);pen.lineTo(55,12);
+          pen.strokeStyle="#25303a";pen.lineWidth=14;pen.stroke();
+          pen.strokeStyle="#fff8dd";pen.lineWidth=7;pen.stroke();
+          const map=new T.CanvasTexture(canvas);
+          map.colorSpace=T.SRGBColorSpace;
+          escortInk=new T.SpriteMaterial({map,depthWrite:false});
+        }
+        let mark=escortMarks[used++];
+        if(!mark){
+          mark=new T.Sprite(escortInk);mark.name="goose-escort-chevron";
+          mark.scale.set(.20,.15,1);K.scene.add(mark);escortMarks.push(mark);
+        }
+        mark.visible=true;mark.position.copy(bird.position);
+        mark.position.y+=1.25*bird.scale+bird.hop;
+      }
+      for(let i=used;i<escortMarks.length;i++)escortMarks[i].visible=false;
+    }
     function frame(dt) {
       time+=dt;
       if(possessed && (K.net?.online || K.combat.down || K.combat.recovering ||
@@ -1235,6 +1593,17 @@
       }
       if(possessed)tickSiege(dt);
       if(peace)unlockPeaceLore();
+      unlockSupplyLore();
+      unlockLabLore();
+      unlockOtlLore();
+      unlockLibraryLore();
+      unlockClubLore();
+      unlockScienceWarLore();
+      unlockSatelliteLore();
+      unlockDesignLore();
+      unlockOrientationLore();
+      unlockWindLore();
+      unlockNanoLore();
       const camera=K.camera.position,replica=K.net?.online && !K.net.isHost;
       if(!replica)advanceCrossing(dt);
       for(const district of districts) {
@@ -1262,6 +1631,7 @@
         animate(district,district.elapsed,near?district.draw:null,busy || near || remote,replica);
         district.elapsed=0;
       }
+      updateEscortMarks();
     }
     frame(0);K.onFrame(frame);
   });

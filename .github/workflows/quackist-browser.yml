@@ -1,0 +1,56 @@
+name: QUACKIST browser reload smoke
+on:
+  pull_request:
+    paths:
+      - 'tests/quackist-browser.js'
+      - 'tests/goose-mobile-follow.js'
+      - 'tests/goose-cinema-controls.js'
+      - 'goose-cinema.js'
+      - 'goose-legion-fx.js'
+      - 'index.html'
+      - 'tests/goose-peace-treaty.js'
+      - 'campus-waterbirds.js'
+      - 'player.js'
+      - 'content/lore.json'
+      - 'lore.js'
+      - '.github/workflows/quackist-browser.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run existing QUACKIST keyboard and reload test
+        run: |
+          node --check tests/quackist-browser.js
+          node tests/run.js tests/quackist-browser.js /tmp/kaist-quackist
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        test: [goose-mobile-follow, goose-peace-treaty, goose-cinema-controls]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run integrated mobile goose test
+        run: |
+          node --check tests/${{ matrix.test }}.js
+          node tests/run.js tests/${{ matrix.test }}.js /tmp/kaist-${{ matrix.test }}
