@@ -144,3 +144,9 @@
 #strawberry-contest::backdrop{background:#101820b8}
 #strawberry-contest progress{display:block;width:100%;height:20px;accent-color:#d83d62}
 #strawberry-contest button{margin:4px;min-height:44px;background:#8d2845;color:white;border:1px solid #6e1f36;border-radius:8px;padding:8px 12px}
+
+/* Small landscape touch screens keep the tracker in its own scrollable region. */
+@media(max-height:560px) and (pointer:coarse){
+ #hud #qn-tracker:not(.pn-moved):not(.pn-min){max-height:max(36px,calc(100dvh - var(--gk-map-bottom,200px) - 170px));overscroll-behavior:contain}
+ #hud #overview #stat:not(.pn-moved):not(.pn-min){max-height:calc(100dvh - 170px);overflow:auto;overscroll-behavior:contain}
+}

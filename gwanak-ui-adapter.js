@@ -130,7 +130,7 @@ K.onBuilt(()=>{
  cv.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const r=cv.getBoundingClientRect();view.x=drag.cx-(e.clientX-drag.x)/view.s;view.z=drag.cz-(e.clientY-drag.z)/view.s;drawMap();});
  cv.addEventListener("pointerup",()=>{drag=null;});cv.addEventListener("pointercancel",()=>{drag=null;});
  cv.addEventListener("wheel",e=>{e.preventDefault();const f=e.deltaY>0?.86:1.16;view.s=Math.max(.04,Math.min(8,view.s*f));drawMap();},{passive:false});
- search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();results.replaceChildren();if(!q)return;for(const b of K.buildings.filter(B=>(B.b.n||"").toLowerCase().includes(q)||(B.b.d||"").toLowerCase().includes(q)).slice(0,12)){const btn=document.createElement("button");btn.type="button";btn.textContent=(b.b.d?b.b.d+" ":"")+b.b.n;btn.addEventListener("click",()=>{selected=b;selectedPoint=null;if(!view)initView();view.x=b.c[0];view.z=b.c[1];$("gk-map-status").textContent=btn.textContent;drawMap();});results.append(btn);}});
+ search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();results.replaceChildren();if(!q)return;for(const b of K.buildings.filter(B=>[B.b.n,B.b.en,B.b.d].some(v=>String(v||"").toLowerCase().includes(q))).slice(0,12)){const btn=document.createElement("button");btn.type="button";btn.textContent=(b.b.d?b.b.d+" ":"")+((I18N.lang==="en"&&b.b.en)||b.b.n||b.b.en||"");btn.addEventListener("click",()=>{selected=b;selectedPoint=null;if(!view)initView();view.x=b.c[0];view.z=b.c[1];$("gk-map-status").textContent=btn.textContent;drawMap();});results.append(btn);}});
  // Action dock, keeping legacy buttons in DOM for other modules.
  const dock=document.createElement("nav");dock.id="hx-bar";dock.setAttribute("aria-label",L("게임 행동 메뉴","Game actions"));
  const items=[["menu","☰",L("메뉴","Menu"),()=>openMenu("char")],["map","🗺️",L("지도","Map"),openMap],["quest","📜",L("퀘스트","Quests"),()=>openMenu("quests")],["nupzuki","🟦",L("넙죽이","Neopjuki"),()=>K.nupzuki?.open()],["online","🌐",L("함께","Online"),()=>{$("b-multi")?.click();}],["more","⋯",L("더보기","More"),()=>openMenu("settings")]];
@@ -169,7 +169,7 @@ K.onBuilt(()=>{
    const m=document.createElement("div");m.className="m";m.textContent=R.progress(q)+"/"+q.goal+" / "+q.xp+" XP";tx.append(t,m);
    const go=button("▶",()=>openMenu("quests"));go.className="go";go.title=L("퀘스트 열기","Open quests");row.append(ic,tx,go);list.append(row);
   }
-  if(!(R.quests||[]).some(q=>!R.state.done[q.id])){const p=document.createElement("div");p.className="qempty";p.textContent=L("탐험 목표 완료","Exploration goals complete");list.append(p);}
+  if(!list.childElementCount){const p=document.createElement("div");p.className="qempty";p.textContent=L("탐험 목표 완료","Exploration goals complete");list.append(p);}
  }
  refreshGoals();K.on("xp",refreshGoals);K.on("quest",refreshGoals);K.on("campusevent",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
  K.on("strawberry",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
@@ -184,6 +184,7 @@ K.onBuilt(()=>{
  if(window.Panels)Panels.make(dock,{id:"bar",title:L("행동 버튼","Actions"),icon:"⌨️",handle:grip,min:false,close:false});
  const syncTracker=()=>{
   const r=miniPanel.getBoundingClientRect();
+  if(hud.hidden)return;
   const column=Math.min(innerWidth-24,innerWidth<=760?170:262);
   const defaultTop=r.right>innerWidth-column-18&&r.width>0?Math.max(10,Math.round(r.bottom)+8):10;
   document.documentElement.style.setProperty("--gk-map-bottom",defaultTop+"px");
