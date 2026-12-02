@@ -60,6 +60,21 @@ K.onBuilt(()=>{
      }else{const p=document.createElement("p");p.textContent=L("건물 옆에서 E로 방문하세요.","Visit the building with E.");sec.append(p);}
     }
    }
+   const research=K.nupzukiResearch?.status();
+   if(research){
+    const sec=section(L("🧪 넙죽이 공동연구 (창작)","🧪 Nupzuki research (fictional)"),research.claimed?L("오늘 보고서 제출 완료","Today's report submitted"):research.active?research.partner+" / "+research.step+"/2":L("동료 넙죽이와 두 연구 장소의 관측 기록을 모아 보세요.","Collect observations at two sites with a Nupzuki companion."));
+    if(!research.claimed&&!research.active){
+     const start=button(L("공동연구 시작","Start research"),()=>K.nupzukiResearch.start(),true);start.disabled=!research.hasPartner;sec.append(start);
+     if(!research.hasPartner)sec.append(button(L("넙죽이 동료 고르기","Choose companion"),()=>{closeMenu();K.nupzuki?.open();}));
+    }else if(research.active){
+     const p=document.createElement("p");p.textContent=research.location+(research.partnerReady?"":L(" / 처음 동료와 다시 동행하세요."," / Reinvite your original companion."));sec.append(p);
+     sec.append(button(L("목적지 지도","Destination map"),()=>focusDestination(research.building,research.point,research.location)));
+     if(research.step===2){
+      const question=document.createElement("p");question.textContent=L("재현 가능한 연구를 위해 어떤 기록을 남겨야 할까요?","What should you keep to make research reproducible?");sec.append(question);
+      research.choices.forEach((label,i)=>{const b=button(label,()=>K.nupzukiResearch.answer(i));b.disabled=!research.canReport;sec.append(b);});
+     }else{const p=document.createElement("p");p.textContent=L("건물 옆에서 E로 방문해 관측을 기록하세요.","Visit with E to record your observation.");sec.append(p);}
+    }
+   }
    const list=section(L("탐험 퀘스트","Exploration quests"),L("건물과 캠퍼스를 돌아다니며 경험치를 모아 보세요.","Explore buildings and collect experience."));
    for(const q of quests){const n=R.progress(q),done=!!S.done[q.id],row=document.createElement("article");row.className="gm-q"+(done?" done":"");const title=document.createElement("b"),desc=document.createElement("small"),bar=document.createElement("div"),fill=document.createElement("i");title.textContent=(done?"✓ ":"")+q.t;desc.textContent=n+"/"+q.goal+"  /  "+q.xp+" XP";bar.className="pg";fill.style.width=Math.min(100,n/q.goal*100)+"%";bar.append(fill);row.append(title,desc,bar);list.append(row);}
   }else if(currentTab==="campus"){
@@ -125,7 +140,7 @@ K.onBuilt(()=>{
  const panelHead=document.createElement("div");panelHead.className="gk-status-head";panelHead.textContent="KAIST Online";$("stat").prepend(panelHead);
  const tracker=document.createElement("section");tracker.id="qn-tracker";tracker.className="panel";const qhead=document.createElement("div");qhead.className="qh";const qtitle=document.createElement("b");qtitle.textContent=L("🎯 목표","🎯 Goals");qhead.append(qtitle);tracker.append(qhead);const list=document.createElement("div");tracker.append(list);hud.append(tracker);
  function refreshGoals(){
-  list.replaceChildren();const R=K.rpg,event=K.campusEvents?.current(),berry=K.strawberryParty?.status(),qs=(R.quests||[]).filter(q=>!R.state.done[q.id]).slice(0,3-(event?1:0)-(berry?.active?1:0));
+  list.replaceChildren();const R=K.rpg,event=K.campusEvents?.current(),berry=K.strawberryParty?.status(),research=K.nupzukiResearch?.status(),qs=(R.quests||[]).filter(q=>!R.state.done[q.id]).slice(0,Math.max(0,3-(event?1:0)-(berry?.active?1:0)-(research?.active?1:0)));
   if(event){
    const row=document.createElement("div");row.className="qr on";row.style.setProperty("--qc","var(--teal)");
    const ic=document.createElement("span");ic.className="ic";ic.textContent="🎉";
@@ -140,6 +155,13 @@ K.onBuilt(()=>{
    const tx=document.createElement("div");tx.className="tx";const t=document.createElement("div");t.className="t";t.textContent=L("딸기파티","Strawberry Party")+" "+(berry.step+1)+"/4";
    const m=document.createElement("div");m.className="m";m.textContent=berry.title;tx.append(t,m);const go=button("▶",()=>openMenu("quests"));go.className="go";go.title=L("딸기파티 보기","View strawberry party");row.append(ic,tx,go);list.append(row);
   }
+  if(research?.active){
+   const row=document.createElement("div");row.className="qr on";row.style.setProperty("--qc","#89bdf2");
+   const ic=document.createElement("span");ic.className="ic";ic.textContent="🧪";
+   const tx=document.createElement("div");tx.className="tx";const t=document.createElement("div");t.className="t";t.textContent=L("넙죽이 공동연구","Nupzuki research")+" "+research.step+"/2";
+   const m=document.createElement("div");m.className="m";m.textContent=research.step===2?L("보고서 제출","Submit report"):research.location;tx.append(t,m);
+   const go=button("▶",()=>openMenu("quests"));go.className="go";go.title=L("공동연구 보기","View research");row.append(ic,tx,go);list.append(row);
+  }
   for(const [i,q] of qs.entries()){
    const row=document.createElement("div");row.className="qr"+(i===0?" on":"");
    const ic=document.createElement("span");ic.className="ic";ic.textContent="📖";
@@ -151,6 +173,7 @@ K.onBuilt(()=>{
  }
  refreshGoals();K.on("xp",refreshGoals);K.on("quest",refreshGoals);K.on("campusevent",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
  K.on("strawberry",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
+ K.on("nupzukiResearch",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
  const original=$("quest");if(original)original.hidden=true;
  if(window.Panels){
   Panels.make($("stat"),{id:"status",title:L("상태판","Status"),icon:"📊",handle:panelHead,min:true,close:false});

@@ -30,6 +30,7 @@ K.onBuilt(()=>{
   chosen=id;
   if(a&&id){companion=a.model.clone(true);companion.scale.setScalar(.85);companion.visible=false;K.scene.add(companion);}
   try{if(id)localStorage.setItem(companionKey,id);else localStorage.removeItem(companionKey);}catch(_){}
+  K.emit("nupzukiCompanion",id);
   return true;
  }
  const blue=new T.MeshStandardMaterial({color:0x16a7db,roughness:.72});

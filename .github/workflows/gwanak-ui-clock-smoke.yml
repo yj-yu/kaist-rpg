@@ -6,6 +6,9 @@ on:
       - 'campus-clock.js'
       - 'campus-events.js'
       - 'strawberry-party.js'
+      - 'nupzuki-research.js'
+      - 'nupzuki-collection.js'
+      - 'tests/nupzuki-research.test.cjs'
       - 'tests/strawberry-party.test.cjs'
       - 'gwanak-*.js'
       - 'gwanak-*.css'
@@ -18,6 +21,9 @@ on:
       - 'campus-clock.js'
       - 'campus-events.js'
       - 'strawberry-party.js'
+      - 'nupzuki-research.js'
+      - 'nupzuki-collection.js'
+      - 'tests/nupzuki-research.test.cjs'
       - 'tests/strawberry-party.test.cjs'
       - 'gwanak-panels.js'
       - 'tests/campus-events.test.cjs'
@@ -42,6 +48,8 @@ jobs:
           node --check campus-clock.js
           node --check campus-events.js
           node --check strawberry-party.js
+          node --check nupzuki-research.js
+          node --check nupzuki-collection.js
           node --check gwanak-panels.js
           node --check gwanak-ui-adapter.js
           node --check campus-night-lighting.js
@@ -50,13 +58,14 @@ jobs:
           node tests/gwanak-ui-clock-smoke.cjs
           node tests/campus-events.test.cjs
           node tests/strawberry-party.test.cjs
+          node tests/nupzuki-research.test.cjs
       - name: Check script wiring and no wall-clock environment
         run: |
           node - <<'NODE'
           const fs=require('node:fs');
           const html=fs.readFileSync('index.html','utf8');
           for(const file of ['gwanak-menus.css','gwanak-hud.css','gwanak-kaist-theme.css','gwanak-quest-tracker.css']) if(!html.includes('href="'+file+'"')) throw Error('Missing '+file);
-          for(const file of ['campus-clock.js','gwanak-panels.js','campus-events.js','gwanak-ui-adapter.js','campus-night-lighting.js']) if(!html.includes('src="'+file+'"')) throw Error('Missing '+file);
+          for(const file of ['campus-clock.js','gwanak-panels.js','campus-events.js','strawberry-party.js','nupzuki-research.js','gwanak-ui-adapter.js','campus-night-lighting.js']) if(!html.includes('src="'+file+'"')) throw Error('Missing '+file);
           if(html.includes('src="live-environment.js"')) throw Error('Real-time environment module must not load');
           // Current graphics uses the compatibility facade defined by campus-clock.js.
           // The event test checks this facade against the independent clock.
