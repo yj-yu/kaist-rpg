@@ -206,10 +206,10 @@ window.KaistDistrictBuildings = function(K) {
   material.onBeforeRender=()=>{shopNight.value=1-Math.min(1,K.sun.intensity/.78);};
   material.onBeforeCompile=s=>{
     s.uniforms.streetAtlas={value:texture};s.uniforms.detailSheet={value:detailTexture};s.uniforms.detailLoaded=detailLoaded;s.uniforms.shopNight=shopNight;
-    const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float glassEdge;\n";
-    s.vertexShader="attribute float tileId;uniform float detailLoaded;"+varyings+s.vertexShader;
+    const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float glassEdge;varying float streetLight;\n";
+    s.vertexShader="attribute float lampSpill;attribute float tileId;uniform float detailLoaded;"+varyings+s.vertexShader;
     s.vertexShader=s.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
-      streetUv=uv;glassEdge=0.;streetMode=0.;
+      streetUv=uv;glassEdge=0.;streetMode=0.;streetLight=lampSpill;
       vec2 grid=vec2(8.,4.);
       float tile=tileId;
       if(tile>=32. && detailLoaded>.5){
@@ -238,6 +238,7 @@ window.KaistDistrictBuildings = function(K) {
       if(streetMode>1.5 && streetMode<3.5)ink=mix(ink,vec3(.38,.48,.53),glassEdge);
       diffuseColor.rgb*=ink;`);
     s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`
+      outgoingLight+=diffuseColor.rgb*streetLight*shopNight*vec3(.74,.64,.47);
       if(streetMode>2.5)outgoingLight+=diffuseColor.rgb*shopNight*vec3(.79,.71,.60);
       #include <opaque_fragment>`);
   };
@@ -254,11 +255,40 @@ window.KaistDistrictBuildings = function(K) {
     for(const [vertex,uv] of [[a,[u,v]],[b,[u+w,v]],[c,[u+w,v+h]],[d,[u,v+h]]])point(buf,vertex,uv,tint,tile);
     buf.index.push(i,i+2,i+1,i,i+3,i+2);
   }
+  // Bake nearby fixtures into one byte per facade vertex. No per-building light sources or frame queries.
+  const lightCells=new Map(),lightCellSize=16;
+  for(const [x,z,yaw,height,kind] of window.KaistDistrictLamps||[]){
+    const angle=yaw*Math.PI/180,arm=kind==="avenue"?2.25:kind==="utility"?1.35:kind==="plaza"?.36:.9;
+    const head={x:x+arm*Math.cos(angle),z:z-arm*Math.sin(angle),y:K.hAt(x,z)+height};
+    for(let i=Math.floor((head.x-14)/lightCellSize);i<=Math.floor((head.x+14)/lightCellSize);i++)
+      for(let j=Math.floor((head.z-14)/lightCellSize);j<=Math.floor((head.z+14)/lightCellSize);j++){
+        const key=i+","+j;
+        if(!lightCells.has(key))lightCells.set(key,[]);
+        lightCells.get(key).push(head);
+      }
+  }
+  function bakeLampSpill(g){
+    const p=g.attributes.position,n=g.attributes.normal,spill=new Uint8Array(p.count);
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+      const heads=lightCells.get(Math.floor(x/lightCellSize)+","+Math.floor(z/lightCellSize));
+      if(!heads)continue;
+      let light=0;
+      for(const head of heads){
+        const dx=head.x-x,dy=head.y-y,dz=head.z-z,d2=dx*dx+dy*dy+dz*dz;
+        if(d2>=196||dy < -2)continue;
+        const incidence=(dx*n.getX(i)+dy*n.getY(i)+dz*n.getZ(i))/Math.sqrt(Math.max(.01,d2));
+        light+=Math.max(0,incidence)*(1-d2/196)**2;
+      }
+      spill[i]=Math.round(Math.min(1,light)*255);
+    }
+    g.setAttribute("lampSpill",new T.Uint8BufferAttribute(spill,1,true));
+  }
   function geom(b){
     const g=new T.BufferGeometry();
     for(const [name,arr,n] of [["position",b.pos,3],["uv",b.uv,2],["color",b.rgb,3],["tileId",b.tile,1]])
       g.setAttribute(name,new T.Float32BufferAttribute(arr,n));
-    g.setIndex(b.index);g.computeVertexNormals();g.computeBoundingSphere();return g;
+    g.setIndex(b.index);g.computeVertexNormals();bakeLampSpill(g);g.computeBoundingSphere();return g;
   }
   function mappedColor(value,fallback){
     if(!value)return fallback;
