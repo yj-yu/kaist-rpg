@@ -144,9 +144,10 @@
     };
     ring(-.485,-.475,.485,.475,.004,-.135,"#8d9291");
     // 유리 가장자리는 안쪽 창틀 뒤로 물려서 사선 시점에서도 틈이 보이지 않게 한다.
+    const glassStart=b.idx.length;
     quad(-.5,-.5,.5,.5,-.146,"#eff6fc",1);
     face(b,[[-.5,-.50,.10],[.5,-.50,.10],[.5,-.47,-.13],[-.5,-.47,-.13]],"#b0b3ae");
-    return geometry(b);
+    const g=geometry(b);g.userData.glassStart=glassStart;return g;
   }
   function frame(a,b) {
     const dx=b[0]-a[0], dz=b[1]-a[1], len=Math.hypot(dx,dz);
@@ -454,6 +455,14 @@
           m.set(nz*w,0,nx,x, 0,h,0,y, -nx*w,0,nz,z, 0,0,0,1); panes.setMatrixAt(i,m);
           panes.setColorAt(i,c.copy(color(glass)).multiplyScalar(shade));
         });
+        // The 17 cm recess is subpixel at this distance. Keep the same glass and lit rooms.
+        panes.computeBoundingBox();
+        panes.onBeforeRender=(renderer,scene,camera)=>{
+          const distance=Math.max(100,renderer.domElement.height*camera.projectionMatrix.elements[5]*.12);
+          if(panes.boundingBox.distanceToPoint(camera.position)>distance)
+            windowFrame.setDrawRange(windowFrame.userData.glassStart,6);
+        };
+        panes.onAfterRender=()=>windowFrame.setDrawRange(0,Infinity);
         panes.name="campus-windows-"+key;panes.receiveShadow=true;panes.computeBoundingSphere();meshes.push(panes);
       }
       drawSigns(meshes,signs);K.scene.add(...meshes);groups.clear();signs.length=0;

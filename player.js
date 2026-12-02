@@ -168,7 +168,7 @@
     const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };
     Object.defineProperty(P, "jumping", { get: () => jumpHeight > 0 || jumpVelocity > 0 });
     P.respawn = () => {
-      K.waterbirds?.releaseGoose();
+      K.waterbirds?.releaseGoose?.();
       resetJump();
       P.pos.set(spawn[0], hAt(...spawn), spawn[1]);
       P.yaw = Math.PI; P.cam.yaw = 0; P.speed = 0;
@@ -204,9 +204,9 @@
     }
     const card = document.getElementById("card");
     const fleetKeys = {Space:"lift", ControlLeft:"boost", ControlRight:"boost", KeyR:"roof"};
-    function punch() { if (card.hidden && !document.querySelector("dialog[open]") && !K.waterbirds?.honk()) K.combat.punch(); }
+    function punch() { if (!K.gooseCinema?.active && card.hidden && !document.querySelector("dialog[open]") && !K.waterbirds?.honk()) K.combat.punch(); }
     function interact() {
-      if(P.jumping || document.querySelector("dialog[open]")) return;
+      if(P.jumping || K.gooseCinema?.active || document.querySelector("dialog[open]")) return;
       if(K.waterbirds?.possessed){ if(card.hidden) K.waterbirds.beginSiege(); else K.emit("close"); }
       else K.emit("act");
     }
@@ -278,10 +278,6 @@
       }
     }
     document.getElementById("b-act").addEventListener("click", interact);
-    const gooseButton=document.createElement("button");
-    gooseButton.type="button";gooseButton.textContent=I18N.L("거위 (G)","Goose (G)");
-    document.getElementById("menu").appendChild(gooseButton);
-    gooseButton.addEventListener("click",toggleGoose);
     stick.addEventListener("pointerdown", e => { if (sid !== null) return; sid = e.pointerId; stick.setPointerCapture(sid); mv(e); });
     stick.addEventListener("pointermove", e => { if (e.pointerId === sid) mv(e); });
     function resetStick() { sid = null; sv = { x: 0, y: 0 }; knob.style.transform = ""; }
@@ -307,6 +303,7 @@
       resetStick(); touchBrake = false; tp.clear(); pinch = 0; drag = null;
       changes.length = 0; footInput = readInput();
     }
+    P.clearInput=clearInput;
     addEventListener("blur", clearInput);
     document.addEventListener("visibilitychange", () => { if (document.hidden) clearInput(); });
 
@@ -345,20 +342,7 @@
       if (used) changes.splice(0, used);
       walk(footInput, (end - from) * secondsPerMs);
     }
-    const gooseStatus=document.createElement("div");
-    gooseStatus.hidden=true;gooseStatus.setAttribute("role","status");
-    gooseStatus.style.cssText="padding:6px 8px;background:rgba(15,25,35,.84);color:white;border-radius:6px;font-size:12px;white-space:pre-line;max-width:min(300px,55vw);overflow-wrap:anywhere";
-    document.getElementById("overview").appendChild(gooseStatus);
     K.onFrame((dt, end = performance.now(), wallDt = dt) => {
-      const gs=K.waterbirds?.gooseStatus();
-      gooseStatus.hidden=!gs?.active;
-      if(gs?.active){
-        const label=I18N.L("거위 군단 "+gs.followers+"/5 | 점령 "+gs.captured+"\nF 모집 / E 점령 / G 복귀","Flock "+gs.followers+"/5 | Captured "+gs.captured+"\nF recruit / E capture / G return")+(gs.progress===null?"":"\n"+Math.floor(gs.progress*100)+"%");
-        const puzzle=gs.puzzle;
-        const research=(gs.peace?I18N.L("\n평화 협정 완료","\nPeace treaty signed"):gs.degree?I18N.L("\n본관(E14)에서 평화 협정","\nPeace treaty at Main Building (E14)"):"")+I18N.L("\n보급소 "+gs.supplies+" | "+(gs.degree?"꽥꽥 공학사":"학위: 식당+강의동+도서관"),"\nSupplies "+gs.supplies+" | "+(gs.degree?"Bachelor of Honk Engineering":"Degree: food + lecture + library"));
-        const display=puzzle?label+"\n"+puzzle.question+"\n"+puzzle.index+"/"+puzzle.total+" "+puzzle.choice+"\n"+(puzzle.ready?(puzzle.kind==="lecture"?I18N.L("F: 과목 변경 / E: 제출","F: change course / E: submit"):I18N.L("F: 답 변경 / E: 제출","F: change answer / E: submit")):I18N.L("군단 두 마리가 도착할 때까지 기다리세요.","Wait for two flock members.")):label;
-        if(gooseStatus.textContent!==display+research)gooseStatus.textContent=display+research;
-      }
       if (checkSpawn) {
         checkSpawn = false;
         if (K.vehicles.occupiedAt(P.pos.x, P.pos.z)) {
@@ -387,7 +371,7 @@
         }
       } else {
         P.speed = 0;
-        if (!K.combat.down && !K.combat.recovering) walkFrame(dt, end, wallDt);
+        if (K.gooseCinema?.active) { changes.length=0;footInput=input; } else if (!K.combat.down && !K.combat.recovering) walkFrame(dt, end, wallDt);
         gaitAmount += ((P.speed>.1?1:0)-gaitAmount)*(1-Math.exp(-dt*12));
       }
       if (!entry) {

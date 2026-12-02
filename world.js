@@ -21,7 +21,8 @@
 
     /* 렌더러, 장면, 카메라 */
     const renderer = new T.WebGLRenderer({ canvas, antialias: TIER !== "low", powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TIER === "high" ? 2 : TIER === "mid" ? 1.5 : 1));
+    const fullRatio=Math.min(devicePixelRatio || 1, TIER === "high" ? 2 : TIER === "mid" ? 1.5 : 1);
+    renderer.setPixelRatio(fullRatio);
     renderer.setSize(innerWidth, innerHeight, false);
     renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -159,6 +160,22 @@
 
     /* 그리기 */
     K.fps = 60;
+    // Only the 3D buffer changes size. HUD, input coordinates and simulation keep CSS pixel units.
+    const targetInterval = MOBILE ? 1/30 : 1/60;
+    let resolutionStep=0, sampleTime=0, samples=0, fastWindows=0;
+    function adaptResolution(elapsed) {
+      // Ignore tab suspension and loading stalls. Hysteresis avoids resize churn in mixed scenes.
+      if(elapsed>=1)return;
+      sampleTime+=elapsed;samples++;
+      if(sampleTime<1.5 || samples<5)return;
+      const average=sampleTime/samples;
+      sampleTime=0;samples=0;
+      fastWindows=average<targetInterval*1.12?fastWindows+1:0;
+      let next=resolutionStep;
+      if(average>targetInterval*1.45) next=Math.min(3,next+1);
+      else if(fastWindows>=4){next=Math.max(0,next-1);fastWindows=0;}
+      if(next!==resolutionStep){resolutionStep=next;renderer.setPixelRatio(fullRatio*(1-.1*next));}
+    }
     let lastFrame;
     function frame(now) {
       requestAnimationFrame(frame);
@@ -167,6 +184,7 @@
       lastFrame = now;
       // Keep up through 10 FPS, with the same maximum time per physics update.
       if (elapsed > 0) {
+        adaptResolution(elapsed);
         K.fps = K.fps * .95 + (1 / elapsed) * .05;
         const duration = Math.min(.1, elapsed);
         const steps = Math.ceil(duration / .05), dt = duration / steps, wallDt = elapsed / steps;
@@ -177,7 +195,7 @@
       }
       renderer.render(scene, camera);
     }
-    document.addEventListener("visibilitychange", () => { lastFrame = null; });
+    document.addEventListener("visibilitychange", () => { lastFrame=null;sampleTime=0;samples=0;fastWindows=0; });
     K.start = () => { lastFrame = performance.now(); requestAnimationFrame(frame); };
     for (const fn of K.buildHooks) { try { fn(K); } catch (e) { console.error(e); } }
     return K;

@@ -1,4 +1,4 @@
-/* Night scenery. Static campus-wide streetlamp ground glows and a bounded moving vehicle light pool. */
+/* Night sky, surveyed district lamps, campus paths and local vehicle headlights. */
 (function(){
 "use strict";
 const K=window.KRPG;
@@ -48,75 +48,17 @@ K.onBuilt(()=>{
      }
    }
  }
- const dummy=new T.Object3D();
- function instances(g,m,dy,oriented=false){
-   const mesh=new T.InstancedMesh(g,m,sites.length);
-   sites.forEach((p,i)=>{
-     dummy.position.set(p.x,p.y+dy,p.z);
-     dummy.rotation.set(0,oriented?(p.yaw||0):0,0);
-     dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);
-   });
-   mesh.computeBoundingSphere();scene.add(mesh);return mesh;
- }
- // Slim galvanized pole with a short, gently rising outreach arm and flat LED head.
- const poleMat=new T.MeshStandardMaterial({color:0x697580,roughness:.82,metalness:.42});
- instances(new T.CylinderGeometry(.065,.105,6.2,10),poleMat,3.1);
- const armCurve=new T.CatmullRomCurve3([
-   new T.Vector3(0,6.00,0),new T.Vector3(.38,6.04,0),
-   new T.Vector3(.78,6.28,0),new T.Vector3(1.20,6.30,0)
- ]);
- const low=K.tier==="low";
- const armGeo=new T.TubeGeometry(armCurve,low?5:10,.043,low?4:7,false);
- instances(armGeo,poleMat,0,true);
- const lampHeadGeo=new T.BoxGeometry(.64,.13,.34);
- const lampHeadMat=new T.MeshStandardMaterial({color:0x4d5962,roughness:.62,metalness:.35});
- const lampHeads=new T.InstancedMesh(lampHeadGeo,lampHeadMat,sites.length);
- const lensGeo=new T.BoxGeometry(.51,.018,.255);
- const bulbMat=new T.MeshStandardMaterial({color:0xf3e7c8,emissive:0xffcf82,emissiveIntensity:0,roughness:.4});
- const lampLenses=new T.InstancedMesh(lensGeo,bulbMat,sites.length);
- sites.forEach((p,i)=>{
-   const yaw=p.yaw||0,hx=p.x+Math.cos(yaw)*1.2,hz=p.z-Math.sin(yaw)*1.2;
-   dummy.position.set(hx,p.y+6.27,hz);dummy.rotation.set(0,yaw,0);dummy.updateMatrix();lampHeads.setMatrixAt(i,dummy.matrix);
-   dummy.position.set(hx,p.y+6.195,hz);dummy.rotation.set(0,yaw,0);dummy.updateMatrix();lampLenses.setMatrixAt(i,dummy.matrix);
- });
- lampHeads.computeBoundingSphere();lampLenses.computeBoundingSphere();scene.add(lampHeads,lampLenses);
- const canvas=document.createElement("canvas");canvas.width=canvas.height=64;const ctx=canvas.getContext("2d");const grad=ctx.createRadialGradient(32,32,0,32,32,32);grad.addColorStop(0,"rgba(255,230,170,0.95)");grad.addColorStop(.18,"rgba(255,205,115,0.4)");grad.addColorStop(1,"rgba(255,190,80,0)");ctx.fillStyle=grad;ctx.fillRect(0,0,64,64);
- const glowTex=new T.CanvasTexture(canvas),glowMat=new T.SpriteMaterial({map:glowTex,transparent:true,depthWrite:false,toneMapped:false,opacity:.9});
- const glowPositions=new Float32Array(sites.flatMap(p=>[p.x+Math.cos(p.yaw||0)*1.2,p.y+6.23,p.z-Math.sin(p.yaw||0)*1.2]));const glowGeo=new T.BufferGeometry();glowGeo.setAttribute("position",new T.BufferAttribute(glowPositions,3));glowGeo.computeBoundingSphere();const glows=new T.Points(glowGeo,new T.PointsMaterial({map:glowTex,size:1.7,transparent:true,depthWrite:false,toneMapped:false,opacity:.6}));scene.add(glows);glows.visible=false;
- // Permanent night-time ground light pools for every lamp. One batched mesh,
- // draped over the existing road/terrain surface; never culled by player distance.
- const gp=[],gu=[],gi=[];
- // The radial texture supplies the soft edge. Low quality needs fewer samples to follow the road.
- const radius=9, rings=low?4:8, segments=low?12:24;
- for(const p of sites){
-   const base=gp.length/3;
-   for(let j=0;j<=rings;j++){
-     const r=radius*j/rings;
-     for(let k=0;k<=segments;k++){
-       const a=k*2*Math.PI/segments,dx=Math.cos(a)*r,dz=Math.sin(a)*r;
-       const x=p.x+dx,z=p.z+dz;
-       const y=Math.max(K.hAt(x,z),K.roadAt(x,z)?.surfaceY??-Infinity)+.09;
-       gp.push(x,y,z);gu.push(.5+dx/(radius*2),.5+dz/(radius*2));
-     }
-   }
-   for(let j=0;j<rings;j++)for(let k=0;k<segments;k++){
-     const a=base+j*(segments+1)+k,b=a+segments+1;
-     gi.push(a,b,a+1,a+1,b,b+1);
-   }
- }
- const groundGeo=new T.BufferGeometry();
- groundGeo.setAttribute("position",new T.Float32BufferAttribute(gp,3));
- groundGeo.setAttribute("uv",new T.Float32BufferAttribute(gu,2));
- groundGeo.setIndex(gi);groundGeo.computeBoundingSphere();
- const groundMat=new T.MeshBasicMaterial({map:glowTex,color:0xffce82,transparent:true,opacity:.25,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
- const groundGlow=new T.Mesh(groundGeo,groundMat);groundGlow.name="campus-all-lamp-ground-light";groundGlow.visible=false;scene.add(groundGlow);
- // Streetlamps use only the campus-wide static ground mesh: no proximity-dependent point lights.
- // A fixed pool of actual forward lights plus terrain-projected beams on moving cars.
- const beams=Array.from({length:K.mobile?4:8},()=>{const l=new T.SpotLight(0xffefd2,0,15,.14,.68,2);scene.add(l,l.target);return l;});
- const strips=14, across=8, verts=(strips+1)*(across+1);
+ const districtSites=(window.KaistDistrictLamps||[]).map(([x,z,heading,height,kind])=>({
+   x,z,y:K.hAt(x,z),yaw:heading*Math.PI/180,height,kind
+ }));
+ const lamps=window.KaistStreetLamps(K,sites,districtSites),low=K.tier==="low";
+ const beamBudget=low?2:K.tier==="high"?6:4;
+ const beams=Array.from({length:beamBudget},()=>{const l=new T.SpotLight(0xffefd2,0,15,.14,.68,2);l.visible=false;scene.add(l,l.target);return l;});
+ const strips=low?6:10,across=low?4:6,verts=(strips+1)*(across+1);
+ const carBudget=low?3:6;
  const maxCars=Math.max(128,(K.vehicles?.fleet?.length||0)+64);
- const hp=new Float32Array(maxCars*verts*3), hc=new Float32Array(maxCars*verts*3), hi=[];
- for(let n=0;n<maxCars;n++)for(let j=0;j<strips;j++)for(let k=0;k<across;k++){const a=n*verts+j*(across+1)+k,b=a+across+1;hi.push(a,b,a+1,a+1,b,b+1);}
+ const hp=new Float32Array(carBudget*verts*3), hc=new Float32Array(carBudget*verts*3), hi=[];
+ for(let n=0;n<carBudget;n++)for(let j=0;j<strips;j++)for(let k=0;k<across;k++){const a=n*verts+j*(across+1)+k,b=a+across+1;hi.push(a,b,a+1,a+1,b,b+1);}
  const headGeo=new T.BufferGeometry();
  headGeo.setAttribute("position",new T.BufferAttribute(hp,3).setUsage(T.DynamicDrawUsage));
  headGeo.setAttribute("color",new T.BufferAttribute(hc,3).setUsage(T.DynamicDrawUsage));
@@ -124,24 +66,25 @@ K.onBuilt(()=>{
  const headMat=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.23,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
  const headGround=new T.Mesh(headGeo,headMat);headGround.frustumCulled=false;headGround.visible=false;scene.add(headGround);
  function running(v,active){return !v.exploded&&v.hp>0&&(v===active||v.mode!=="parked");}
+ // Forward offsets and beam intensity are identical for every car at this quality.
+ const beamSamples=[];
+ for(let j=0;j<=strips;j++)for(let k=0;k<=across;k++){
+   const t=j/strips,s=k/across*2-1,r=.4+t*13;
+   beamSamples.push({forward:r*Math.cos(s*.145),lateral:r*Math.sin(s*.145),width:s*.28,
+     power:Math.sin(Math.PI*t**.6)*Math.max(0,1-s*s)**1.8*.48});
+ }
  function updateHeadGround(cars){
    let count=0;
    for(const v of cars){
-     if(count===maxCars)break;
+     if(count===carBudget)break;
      const x=Math.sin(v.yaw),z=Math.cos(v.yaw),p=v.mesh.position,l=v.spec.length/2;
-     for(let j=0;j<=strips;j++){
-       const t=j/strips, radius=.4+t*13, spread=.145;
-       for(let k=0;k<=across;k++){
-         const s=k/across*2-1, angle=s*spread;
-         const d=radius*Math.cos(angle), lateral=radius*Math.sin(angle)+s*v.spec.width*.28;
-         const wx=p.x+x*(l+d)+z*lateral,wz=p.z+z*(l+d)-x*lateral;
-         const y=K.roadAt(wx,wz)?.surfaceY??K.hAt(wx,wz);
-         const i=(count*verts+j*(across+1)+k)*3;
-         hp[i]=wx;hp[i+1]=y+.12;hp[i+2]=wz;
-         const power=Math.sin(Math.PI*Math.pow(t,.6))*Math.pow(Math.max(0,1-s*s),1.8)*.48;
-         const light=K.buildingAt(wx,wz)?0:power;
-         hc[i]=light;hc[i+1]=light*.92;hc[i+2]=light*.72;
-       }
+     let i=count*verts*3;
+     for(const sample of beamSamples){
+       const lateral=sample.lateral+sample.width*v.spec.width;
+       const wx=p.x+x*(l+sample.forward)+z*lateral,wz=p.z+z*(l+sample.forward)-x*lateral;
+       hp[i]=wx;hp[i+1]=(K.roadAt(wx,wz)?.surfaceY??K.hAt(wx,wz))+.12;hp[i+2]=wz;
+       const light=sample.power && !K.buildingAt(wx,wz)?sample.power:0;
+       hc[i]=light;hc[i+1]=light*.92;hc[i+2]=light*.72;i+=3;
      }
      count++;
    }
@@ -212,24 +155,21 @@ K.onBuilt(()=>{
    state.brake=braking ? 1 : Math.max(0,state.brake-dt*3);
    return state.brake;
  }
- const litCars=[],otherBeams=[];
+ const litCars=[];
  const distanceSq=v=>(v.x-P.pos.x)**2+(v.z-P.pos.z)**2;
- K.nightLights={sites,sky,moon,stars:sg,glows,groundGlow,headGround,beams,get enabled(){return sky.visible;}};
+ K.nightLights={sites,districtSites,sky,moon,stars:sg,glows:lamps.glows,groundGlow:lamps.groundGlow,headGround,beams,get enabled(){return sky.visible;}};
  let headAcc=1;
- K.onFrame(dt=>{
+ K.onFrame(function updateNightLighting(dt){
    const night=K.liveEnvironment?.night===true;
    const cover=Math.max(0,Math.min(1,(K.liveEnvironment?.weather?.cloud_cover||0)/100));
-   sky.visible=night;glows.visible=night;groundGlow.visible=night;bulbMat.emissiveIntensity=night?1.6:0;sky.position.copy(K.camera.position);sm.opacity=.85*(1-cover*.65);moon.visible=cover<.98;
+   sky.visible=night;lamps.update(night,K.camera.position);sky.position.copy(K.camera.position);sm.opacity=.85*(1-cover*.65);moon.visible=cover<.98;
    const fleet=K.vehicles.fleet,active=K.vehicles.active;
-   litCars.length=otherBeams.length=0;
+   litCars.length=0;
    let count=0;
    for (const v of fleet) {
      const brake=updateBrake(v,dt,v===active && !K.vehicles.passenger && v.driverBraking);
      if (!running(v,active)) continue;
-     if (night) {
-       litCars.push(v);
-       if (v!==active && distanceSq(v)<10000) otherBeams.push(v);
-     }
+     if (night && v!==active && v.mesh.visible && distanceSq(v)<10000) litCars.push(v);
      if ((!night && !brake) || !v.mesh.visible || count+4>maxCars*4) continue;
      const fixtures=layout(v);
      v.mesh.updateWorldMatrix(true,false);
@@ -245,15 +185,18 @@ K.onBuilt(()=>{
      lampMesh.instanceMatrix.needsUpdate=true;
      lampMesh.instanceColor.needsUpdate=true;
    }
-   headGround.visible=night&&litCars.length>0;
-   // Project all running fleet headlights, regardless of player distance.
-   headAcc+=dt;if(headGround.visible&&headAcc>=.05){headAcc=0;updateHeadGround(litCars);}
+   litCars.sort((a,b)=>distanceSq(a)-distanceSq(b));
    let index=0;
    if(night&&active&&running(active,active)){
      aim(beams[index++],active,-active.spec.width*.28);aim(beams[index++],active,active.spec.width*.28);
    }
-   otherBeams.sort((a,b)=>distanceSq(a)-distanceSq(b));
-   for(let i=index;i<beams.length;i++)aim(beams[i],otherBeams[i-index]);
+   for(let i=index;i<beams.length;i++)aim(beams[i],litCars[i-index]);
+   for(const beam of beams)beam.visible=night;
+   if(index)litCars.unshift(active);
+   headGround.visible=night&&litCars.length>0;
+   headAcc+=dt;
+   if(headGround.visible&&headAcc>=.05){headAcc=0;updateHeadGround(litCars);}
+   if(!headGround.visible)headAcc=1;
  });
 });
 })();

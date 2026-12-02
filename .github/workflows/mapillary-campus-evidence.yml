@@ -1,14 +1,6 @@
 name: KAIST Mapillary campus evidence
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'tools/mapillary_campus_evidence.py'
-      - 'tools/site.json'
-      - '.github/workflows/mapillary-campus-evidence.yml'
   workflow_dispatch:
-  schedule:
-    - cron: '15 17 * * *'
 permissions:
   contents: read
 jobs:

@@ -1,0 +1,31 @@
+/* Independent clock and fictional campus events, executable without WebGL. */
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const source=fs.readFileSync("campus-events.js","utf8"),clockSource=fs.readFileSync("campus-clock.js","utf8");
+const make=(store=new Map())=>{
+ const callbacks=new Map(),built=[],frames=[],awards=[];
+ const buildings=[{b:{in:true,k:"food",n:"Cafe A",d:"E1"}},{b:{in:true,k:"food",n:"Cafe B",d:"E2"}},{b:{in:true,k:"lab",n:"Lab",d:"N1"}},{b:{in:true,k:"library",n:"Library",d:"W1"}}];
+ const K={buildings,rpg:{key:B=>B.b.d,addXP:n=>awards.push(n)},onBuilt:fn=>built.push(fn),on:(e,fn)=>{if(!callbacks.has(e))callbacks.set(e,[]);callbacks.get(e).push(fn)},emit:(e,v)=>{for(const fn of callbacks.get(e)||[])fn(v)},onFrame:fn=>frames.push(fn)};
+ const sandbox={window:{KRPG:K},I18N:{L:(_,en)=>en,lang:"en"},localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)}};
+ vm.runInNewContext(clockSource,sandbox);built.length=0;
+ vm.runInNewContext(source,sandbox);built.forEach(fn=>fn());
+ return {K,awards,store,buildings,visit:i=>K.emit("visit",{B:buildings[i]})};
+};
+const a=make();
+assert.equal(a.K.campusEvents.current().id,"coffee");
+assert.equal(a.K.campusEvents.current().location,"E1 Cafe A");
+a.visit(1);assert.equal(a.awards.length,0);
+a.visit(0);a.visit(0);assert.deepEqual(a.awards,[35]);
+assert.ok(a.K.campusEvents.current().claimed);
+a.K.clock.setTime(12);assert.equal(a.K.campusEvents.current().id,"lab");a.visit(2);
+a.K.clock.setTime(18);assert.equal(a.K.campusEvents.current().id,"library");a.visit(3);
+assert.deepEqual(a.awards,[35,50,45]);
+a.K.clock.setTime(2);assert.equal(a.K.campusEvents.current().active,false);a.visit(0);
+assert.equal(a.awards.length,3);
+a.K.clock.advance(1440);a.K.clock.setTime(9);assert.equal(a.K.campusEvents.current().location,"E2 Cafe B");a.visit(1);assert.deepEqual(a.awards,[35,50,45,35]);
+a.K.clock.save();
+const b=make(a.store);assert.ok(b.K.campusEvents.current().claimed);b.visit(1);assert.equal(b.awards.length,0);
+assert.equal(JSON.parse(a.store.get("kaist.campus-events.v1")).day,1);
+assert.equal(b.K.liveEnvironment.night,b.K.clock.night);
+b.K.clock.setTime(23);assert.equal(b.K.liveEnvironment.night,true);assert.equal(b.K.liveEnvironment.weather,null);
+console.log("Campus event slot, destination, duplicate, midnight, reload and clock compatibility checks passed.");

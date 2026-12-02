@@ -7,7 +7,8 @@ K.onBuilt(()=>{
  const fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Seoul",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
  let offset=0, synced=false, weather=null, received=0, sunrise=6.5,sunset=18.5;
  const clock=()=>Date.now()+offset;
- const hour=()=>{const [h,m]=fmt.format(new Date(clock())).split(":").map(Number);return h+m/60;};
+ // Seoul observes UTC+09:00 year-round. Avoid locale formatting on each frame.
+ const hour=()=>((Math.floor(clock()/60000)+540)%1440)/60;
  const daylight=()=>Math.max(0,Math.min(1,(hour()-sunrise+.35)/.7,(sunset+.35-hour())/.7));
  K.liveEnvironment={clock,hour,get night(){return hour()>=sunset||hour()<sunrise;},get synced(){return synced;},get weather(){return weather;}};
  const panel=document.createElement("div");panel.style.cssText="position:fixed;left:12px;bottom:38px;z-index:4;color:white;background:#13243ccc;padding:5px 9px;border-radius:8px;font:12px system-ui;pointer-events:auto";
@@ -45,7 +46,10 @@ K.onBuilt(()=>{
    const light=daylight(), cover=Math.max(0,Math.min(1,(w?.cloud_cover||0)/100));
    sky.copy(day).lerp(cloud,cover*.7).lerp(night,1-light);scene.background.copy(sky);scene.fog.color.copy(sky);
    const fog=[45,48].includes(code);scene.fog.near=fog?35:baseNear;scene.fog.far=fog?180:baseFog*(.65+.35*light);
-   K.sun.intensity=.045+2.155*light*(1-cover*.55);K.hemi.intensity=.24+.86*light;if(ambient)ambient.intensity=.12+.33*light;
+   K.sun.intensity=.045+2.155*light*(1-cover*.55);const districtEdge=Math.min(P.pos.x+1570,-100-P.pos.x,P.pos.z-485,1130-P.pos.z);
+   const streetFill=(1-light)*Math.max(0,Math.min(1,districtEdge/65));
+   K.hemi.intensity=.24+.86*light+.52*streetFill;
+   if(ambient)ambient.intensity=.12+.33*light+.23*streetFill;
    K.renderer.toneMappingExposure=.88+.17*light;
    const condition=!w?L("날씨 미확인","Weather unavailable"):snow?L("눈","Snow"):rain?L("비","Rain"):fog?L("안개","Fog"):cover>.65?L("흐림","Cloudy"):cover>.25?L("구름","Partly cloudy"):L("맑음","Clear");
    label.textContent=fmt.format(new Date(clock()))+" KST · "+(light<.1?L("밤","Night"):L("낮/황혼","Day/twilight"))+" · "+condition+(w?" "+Math.round(w.temperature_2m)+"°C":"")+(synced?"":" · "+L("기기 시간","device clock"));

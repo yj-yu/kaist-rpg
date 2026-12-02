@@ -19,13 +19,13 @@ K.onBuilt(()=>{
  const target=new T.Vector3(),desired=new T.Vector3();
  function finish(){
   if(!shot)return;
-  shot=null;overlay.hidden=true;K.gooseCinema.active=false;
+  shot=null;overlay.hidden=true;K.gooseCinema.active=false;P.clearInput?.();
  }
  function start(){
   if(played||shot||!K.waterbirds?.possessed)return;
   played=true;
   if(reduced){K.toast?.(L("나는 군단이다!","I am the legion!"),true);return;}
-  shot={t:0,bird:K.waterbirds.possessed};
+  P.clearInput?.();shot={t:0,bird:K.waterbirds.possessed};
   K.gooseCinema.active=true;overlay.hidden=false;
   chapter.textContent="QUACKIST";
   line.textContent=L("석림지, 평화롭던 어느 날...","At the pond, on a peaceful day...");
@@ -36,7 +36,7 @@ K.onBuilt(()=>{
  K.on("gooseLegion",start);
  K.onFrame(dt=>{
   if(!shot)return;
-  if(K.waterbirds?.possessed!==shot.bird||K.combat.down||document.hidden||document.getElementById("multiplayer")?.open){finish();return;}
+  if(K.waterbirds?.possessed!==shot.bird||K.combat.down||document.hidden||document.querySelector("dialog[open]")){finish();return;}
   shot.t+=dt;
   if(shot.t>=5.5){finish();return;}
   const p=shot.bird.position,yaw=P.yaw;

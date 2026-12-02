@@ -208,10 +208,12 @@
         "#include <map_fragment>\nif(!gl_FrontFacing) diffuseColor.rgb=vec3(.27,.28,.28);");
     };
     const metal=new T.MeshStandardMaterial({color:"#747977",roughness:.71,metalness:.32});
-    const post=new T.Mesh(new T.CylinderGeometry(.029,.036,2.36,8),metal);
+    // The KAIST crossing photo shows a broad, flat support below the sign.
+    const post=new T.Mesh(new T.BoxGeometry(.18,2.36,.08),metal);
     // West verge, looking across the marked footway from the November 2026 panorama.
     const x=83.6,z=211.8,ground=K.hAt(x,z),cx=crossing.p[1][0],cz=crossing.p[1][1];
     post.position.set(x,ground+1.18,z);sign.rotation.y=Math.atan2(cx-x,cz-z);
+    post.rotation.y=sign.rotation.y;
     sign.position.set(x+Math.sin(sign.rotation.y)*.041,ground+1.94,z+Math.cos(sign.rotation.y)*.041);
     sign.name="pond-geese-crossing-sign";post.name="pond-geese-crossing-post";
     sign.castShadow=post.castShadow=true;K.scene.add(sign,post);
@@ -1160,13 +1162,13 @@
       }else if(bird.hp<=0){bird.mode="rest";bird.rest=Math.max(bird.rest,9);}
       else bird.mode="return";
       P.pos.copy(human.pos);P.yaw=human.yaw;Object.assign(P.cam,human.cam);P.speed=0;
-      P.mesh.visible=true;human=null;
+      P.mesh.visible=true;human=null;P.clearInput?.();K.gooseCinema?.finish();
       K.toast?.(L("인간으로 돌아왔어요.","Returned to human form."));
       return true;
     }
     function toggleGoose() {
       if(possessed)return releaseGoose();
-      if(K.player.jumping || K.net?.online || K.vehicles?.active || K.vehicles?.transition ||
+      if(K.player.jumping || ["online","connecting","retrying"].includes(K.net?.status()?.state) || K.vehicles?.active || K.vehicles?.transition ||
          K.combat.down || K.combat.recovering)return false;
       const P=K.player;
       const bird=flock.filter(b=>(b.kind==="goose"||b.kind==="grey") &&
@@ -1181,8 +1183,8 @@
       try{localStorage.setItem("kaist.pos",JSON.stringify({x:P.pos.x,z:P.pos.z,yaw:P.yaw}));}catch(e){}
       possessed=bird;bird.mode="possessed";bird.trail.length=0;
       P.pos.copy(bird.position);P.yaw=bird.yaw;P.cam.yaw=bird.yaw+Math.PI;P.cam.dist=6;P.speed=0;honkTime=-10;
-      P.mesh.visible=false;
-      K.toast?.(L("거위 빙의! G: 복귀, F: 꽥꽥","Goose possessed! G: return, F: honk"));
+      P.mesh.visible=false;P.clearInput?.();
+      K.toast?.(L("거위 빙의! G 또는 도크로 복귀, F 또는 주먹 버튼으로 꽥꽥","Goose possessed! G or dock to return, F or punch button to honk"));
       return true;
     }
     let honkTime=-10;
@@ -1228,7 +1230,7 @@
     }
     function frame(dt) {
       time+=dt;
-      if(possessed && (K.net?.online || K.combat.down || K.combat.recovering ||
+      if(possessed && (["online","connecting","retrying"].includes(K.net?.status()?.state) || K.combat.down || K.combat.recovering ||
         !possessed.hp || possessed.recoil || possessed.mode!=="possessed"))releaseGoose();
       for(const b of [...followers])if(!b.hp || b.recoil || b.mode!=="escort"){
         followers.delete(b);if(b.mode==="escort")b.mode=b.hp>0?"return":"rest";
@@ -1263,6 +1265,7 @@
         district.elapsed=0;
       }
     }
+    K.on("netStatus",s=>{if(possessed&&["online","connecting","retrying"].includes(s.state))releaseGoose();});
     frame(0);K.onFrame(frame);
   });
 })();

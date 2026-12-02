@@ -252,11 +252,15 @@
     K.on("wanted", updateStatus);
     function updateDriveControl() {
       const car = K.vehicles.active;
-      if (car === driving) return;
+      const goose=!!K.waterbirds?.possessed;
+      if (car === driving && goose === (updateDriveControl.goose||false)) return;
+      updateDriveControl.goose=goose;
       driving = car;
       const passenger = car && car === K.vehicles.passenger;
       $("b-punch").hidden = !touch || !!passenger;
-      $("b-punch").textContent = car ? L("제동", "Brake") : L("주먹", "Punch");
+      $("b-punch").textContent = goose ? L("꽥꽥","Honk") : car ? L("제동", "Brake") : L("주먹", "Punch");
+      $("b-act").textContent=goose?L("점령","Claim"):"E";
+      $("b-act").ariaLabel=goose?L("거위 임무","Goose mission"):L("상호작용","Interact");
       const rocket = car?.modelId === "roadster", roof = car?.modelId === "sl63";
       specialControls.hidden = !rocket && !roof;
       specialKeys.hidden = touch;
@@ -299,7 +303,15 @@
           msg = ((I18N.lang === "en" && b.en) || b.n || b.d || b.address || L("건물", "Building")) +
             (K.rpg.state.seen[K.rpg.key(near)] ? "" : L("  (처음)", "  (new)"));
         }
-        if (msg) {
+        const gs=K.waterbirds?.gooseStatus?.();
+        h.classList.toggle("gk-goose-hint",!!gs?.active);
+        if(gs?.active){
+          msg=L("군단 ","Flock ")+gs.followers+"/5 | "+L("점령 ","Captured ")+gs.captured+"\n"+L("F 모집 / E 임무 / G 복귀","F recruit / E mission / G return");
+          if(gs.progress!==null)msg+=" | "+Math.floor(gs.progress*100)+"%";
+          if(gs.puzzle)msg+="\n"+gs.puzzle.question+"\n"+gs.puzzle.index+"/"+gs.puzzle.total+" "+gs.puzzle.choice+"\n"+(gs.puzzle.ready?L("F 변경 / E 제출","F change / E submit"):L("동료를 기다리세요","Wait for escorts"));
+          else if(gs.degree)msg+="\n"+(gs.peace?L("평화 협정 완료","Peace treaty signed"):L("본관 E14에서 평화 협정","Peace treaty at E14"));
+          if(h.textContent!==msg)h.textContent=msg;
+        }else if (msg) {
           if (!K.shuttleJob.servicing) msg = (touch ? "Ⓔ  " : "E  ") + msg;
           if (driving) msg += "  |  " + Math.round(Math.abs(P.speed) * 3.6) + " km/h";
           if (h.textContent !== msg) h.textContent = msg;

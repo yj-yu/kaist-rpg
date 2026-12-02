@@ -894,11 +894,27 @@
           c.box(x,.04,-.08,w+.29,top+.18,.16,'#727c7c');
           c.box(x,.06,-.18,w,top,.08,'#adb4b3','corrugated');
           for(let k=.32;k<top;k+=.32)c.box(x,k,-.24,w,.027,.048,'#929c9b');
+          // W10 tall shutter: the road-facing photo shows a light surround
+          // with a dark shadow immediately beneath the lintel. Source: roadroid,
+          // 2025-03-12, CC BY-SA, https://www.mapillary.com/app/?pKey=671213042079806
+          // Corroborating nearby image: https://www.mapillary.com/app/?pKey=1127508072463960
+          // The 0.13/0.20 m trim widths and shallow projection are model estimates;
+          // the obscured right side is symmetric by assumption, not measured.
+          if(top>4) {
+            for(const side of [-1,1]) c.box(x+side*(w/2+.065),.04,-.24,.13,top+.13,.16,'#dce0d9');
+            c.box(x,top+.06,-.24,w+.26,.20,.16,'#dce0d9');
+            c.box(x,top-.025,-.255,w,.085,.045,'#4e5759');
+          }
         }
         const bays=Math.max(3,Math.round(c.width/3.15));
         for(let i=0;i<bays;i++){
           const x=((i+.5)/bays-.5)*c.width;
-          c.box(x,5.85,-.09,1.07,1.09,.18,'#546b72','glass');
+          // The same March 12 Mapillary pair shows narrow dark upper windows,
+          // rather than broad square glazing. The dimensions are visual estimates:
+          // keep the existing bay centres and height, and only refine the surround.
+          c.box(x,5.79,-.065,.86,1.21,.15,'#b9bfbc');
+          c.box(x,5.85,-.145,.70,1.09,.055,'#546b72','glass');
+          c.box(x,5.76,-.155,.90,.045,.22,'#cdd0c9');
         }
         for(const sx of [-.38,.12,.35]) {
           c.box(c.width*sx,2.91,-.08,1.85,.69,.18,'#57696c','glass');
