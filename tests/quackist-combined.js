@@ -7,7 +7,7 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,unlockSatelliteLore,unlockDesignLore,unlockOrientationLore,unlockWindLore,unlockNanoLore,explorationClue,quizFor,cancelReview,get rations(){return rations},get siege(){return siege}};
+  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,unlockSatelliteLore,unlockDesignLore,unlockOrientationLore,unlockWindLore,unlockNanoLore,explorationClue,targetBuilding,quizFor,cancelReview,get rations(){return rations},get siege(){return siege}};
 `);
 const lecture={b:{in:true,d:"E11",k:"lecture"}},food={b:{in:true,d:"W2",k:"food"}},lab={b:{in:true,d:"Lab-test",k:"lab"}};
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
@@ -318,3 +318,36 @@ const nanoEntry=lore.find(x=>x.id==="f_quackist_nanofab");
 assert.equal(nanoEntry.cat,"true");assert.equal(nanoEntry.d,undefined);
 assert.equal(nanoEntry.src,"https://semireserv.kaist.ac.kr/");
 console.log("PASS QUACKIST E19 shared equipment: exact site, timing, wrong answers, range, delayed lore, independent lab award and reload");
+
+ 
+// Degree guidance prefers missing requirements, then the existing E14 even if it was certified early.
+const routeFood={b:{in:true,d:"W2",k:"food",n:"서맛골"}},routeLecture={b:{in:true,d:"E11",k:"lecture"}},routeLibrary={b:{in:true,d:"E9",k:"library"}},routeAdmin={b:{in:true,d:"E14",k:"admin"}},routeOptional={b:{in:true,d:"E13",k:"lab"}};
+const routeSites=[routeOptional,routeFood,routeLecture,routeLibrary,routeAdmin];
+const routeDistances=new Map([[routeOptional,1],[routeFood,20],[routeLecture,30],[routeLibrary,40],[routeAdmin,50]]);
+const routeData=new Map(),routeStore={getItem:k=>routeData.get(k)??null,setItem:(k,v)=>routeData.set(k,v)};
+const routeK={...K,buildings:routeSites,buildingsNear:()=>routeSites,distToBuilding:B=>routeDistances.get(B)};
+const route=()=>{const g=build(routeK,routeStore);g.recruitFollower(bird());g.recruitFollower(bird());return g;};
+const loadRoute=(keys,peace=false)=>{routeData.set("kaist.quackist.v1",JSON.stringify(keys));routeData.set("kaist.quackist.peace.v1",peace?"1":"0");return route();};
+let guide=loadRoute([]);
+assert.match(guide.explorationClue(),/식당, 강의동, 도서관/);
+assert.match(guide.explorationClue(),/W2.*20m/);
+guide=loadRoute(["W2","E14"]);
+assert.match(guide.explorationClue(),/강의동, 도서관/);
+assert.match(guide.explorationClue(),/E11.*30m/);
+guide=loadRoute(["W2","E11","E14"]);
+assert.match(guide.explorationClue(),/E9.*40m/);
+guide=loadRoute(["W2","E11","E9"]);
+assert.match(guide.explorationClue(),/E14.*50m.*6초/);
+assert.equal(guide.targetBuilding(),routeOptional,"remote E14 cannot override local interaction");
+routeDistances.set(routeAdmin,8);
+assert.equal(guide.targetBuilding(),routeAdmin,"eligible nearby E14 wins over overlapping optional site");
+guide=loadRoute(["W2","E11","E9","E14"]);
+assert.match(guide.explorationClue(),/E14.*8m.*평화 협정/);
+assert.doesNotMatch(guide.explorationClue(),/6초/);
+guide=loadRoute(["W2","E11","E9","E14"],true);
+assert.match(guide.explorationClue(),/다음 미인증 장소: E13/);
+assert.equal(guide.targetBuilding(),routeOptional,"after the treaty normal exploration resumes");
+routeDistances.set(routeAdmin,9);
+guide=loadRoute(["W2","E11","E9","E14"]);
+assert.equal(guide.targetBuilding(),routeOptional,"treaty still requires the original 8 m range");
+console.log("PASS QUACKIST degree route: missing categories, early E14 capture, overlapping buildings, treaty and post-ending exploration");
