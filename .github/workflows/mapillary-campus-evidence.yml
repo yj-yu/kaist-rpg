@@ -7,8 +7,6 @@ on:
       - 'tools/site.json'
       - '.github/workflows/mapillary-campus-evidence.yml'
   workflow_dispatch:
-  schedule:
-    - cron: '15 17 * * *'
 permissions:
   contents: read
 jobs:
