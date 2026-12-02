@@ -138,3 +138,9 @@
  #hud #wanted{bottom:calc(72px + env(safe-area-inset-bottom));right:100px}
  #hud #fleet-controls{bottom:calc(76px + env(safe-area-inset-bottom));right:94px}
 }
+
+/* Strawberry contest is modal, not a permanent HUD panel. */
+#strawberry-contest{width:min(360px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;box-sizing:border-box;border:1px solid #bd5970;border-radius:14px;background:#fff4f5;color:#672438;padding:16px}
+#strawberry-contest::backdrop{background:#101820b8}
+#strawberry-contest progress{display:block;width:100%;height:20px;accent-color:#d83d62}
+#strawberry-contest button{margin:4px;min-height:44px;background:#8d2845;color:white;border:1px solid #6e1f36;border-radius:8px;padding:8px 12px}

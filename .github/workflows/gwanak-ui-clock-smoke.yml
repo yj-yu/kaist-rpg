@@ -5,6 +5,8 @@ on:
     paths:
       - 'campus-clock.js'
       - 'campus-events.js'
+      - 'strawberry-party.js'
+      - 'tests/strawberry-party.test.cjs'
       - 'gwanak-*.js'
       - 'gwanak-*.css'
       - 'index.html'
@@ -15,6 +17,8 @@ on:
     paths:
       - 'campus-clock.js'
       - 'campus-events.js'
+      - 'strawberry-party.js'
+      - 'tests/strawberry-party.test.cjs'
       - 'gwanak-panels.js'
       - 'tests/campus-events.test.cjs'
       - 'gwanak-ui-adapter.js'
@@ -37,6 +41,7 @@ jobs:
         run: |
           node --check campus-clock.js
           node --check campus-events.js
+          node --check strawberry-party.js
           node --check gwanak-panels.js
           node --check gwanak-ui-adapter.js
           node --check campus-night-lighting.js
@@ -44,6 +49,7 @@ jobs:
         run: |
           node tests/gwanak-ui-clock-smoke.cjs
           node tests/campus-events.test.cjs
+          node tests/strawberry-party.test.cjs
       - name: Check script wiring and no wall-clock environment
         run: |
           node - <<'NODE'
