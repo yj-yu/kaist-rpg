@@ -130,3 +130,10 @@
 - 이전 a443a49의 Node CI [46802273979](https://github.com/yj-yu/kaist-rpg/actions/runs/46802273979) 성공, Chromium [46802274052](https://github.com/yj-yu/kaist-rpg/actions/runs/46802274052) 4개 job 모두 성공. W2 식량 보급, 무료 3→유료 5 동료, 재보급 및 리로드 검증 포함. 별도 human rig CI 실패는 범위 외. 최신 main 39c6ee5, #6 036f749, #30 시작 a443a49; main 대비 뒤처짐 0.
 - 사실: [KAIST 공동장비 안내](https://semireserv.kaist.ac.kr/)에 나노종합기술원 교육용팹이 포함된다. [KAIST 전기및전자공학부 연구센터 안내](https://ee.kaist.ac.kr/research-centers/)에서 E19 위치를 확인하고 기존 campus.json lab 분류와 대조. 창작: 깃털 센서, 공동장비 이용 규칙 퀴즈와 인증. 실제 시설 접근·예약 권한과 무관하며 새로운 전승 없음. 기존 외곽/모델 사용.
 - E19 전용 6초 심사, 두 동료 및 거리 조건, 40 XP 및 독립 사실 도감 15 XP(최초 연구동이면 기존 연구윤리 15 XP도 가능). 기존 일반 연구동 퀴즈·학위 유지. 실제 코드 추출 회귀 및 E19 현장 키보드 검증 경로 추가. 신규 CI 결과 확인 전 Draft 유지. 다음: E19 CI 결과 확인, 실패 시 실제 외곽 fixture 검토. main 병합·배포 금지.
+
+ 
+## 2026-12-02: 학위 및 평화 협정 동선 안내
+- 이전 Node [46809646405](https://github.com/yj-yu/kaist-rpg/actions/runs/46809646405) 성공, Chromium [46809646396](https://github.com/yj-yu/kaist-rpg/actions/runs/46809646396) 4개 job 성공. main 39c6ee5, #30 시작 d9f681c, main 대비 뒤처짐 0.
+- 사실: [KAIST 공식 상징물](https://www.kaist.ac.kr/kr/html/kaist/01.html)은 2014년 개정 UI와 넙죽이, 공개 기본형에서 만들어진 2차 창작물을 설명한다. 기존 본관 협정 사실 대사에 반영. 창작: 식당·강의동·도서관 인증 및 본관의 넙죽이 평화 협정과 가상 학위; 기존 창작 도감 보완, 새로운 전승 없음.
+- 플레이 개선: 미충족 학위 분야 중 가장 가까운 인증 장소 및 남은 분야를 안내. 학위 뒤에는 미인증/이미 인증된 E14를 각각 안내하며 8m 내 중첩 건물에서 협정에 필요한 E14를 우선 선택. 협정 후 일반 탐험 복귀. 기존 40/80/15 XP, 저장, 군단 및 거리 조건 보존.
+- 실제 미션 추출 테스트 3개 317 assertions 통과(JS 실행 환경의 Node 모의 어댑터), 수정 JS 구문/JSON 파싱 통과. 신규 GitHub CI 및 브라우저 결과 미확인. 다음: 신규 CI 확인, 실제 E14 인접/학위 안내 및 협정 동선 브라우저 회귀 확인. main 병합·배포 금지.
