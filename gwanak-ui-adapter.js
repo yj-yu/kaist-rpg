@@ -197,7 +197,7 @@ K.onBuilt(()=>{
  // Legacy controls remain available through the Gwanak-style "more" page.
  function toggleMap(){if(map.open)map.close();else openMap();}
  addEventListener("keydown",e=>{
-  if(e.repeat||e.target.matches?.("input,textarea,select,[contenteditable=true]"))return;
+  if(K.gooseCinema?.active||e.repeat||e.target.matches?.("input,textarea,select,[contenteditable=true]"))return;
   const activeDialog=document.querySelector("dialog[open]");if(activeDialog)return;
   if(hud.hidden||!$("card").hidden)return;
   

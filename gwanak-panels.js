@@ -164,13 +164,13 @@ function edit(on){if(on===undefined)on=!document.body.classList.contains("pn-edi
   else if(bar)bar.hidden=true;emit();}
 function lock(on){if(on===undefined)on=!data.lock;data.lock=!!on;save();document.body.classList.toggle("pn-lock",!!on);emit();}
 function resetAll(){data[device()]={};save();for(const p of P.values()){clearPos(p.el);p.el.classList.remove("pn-closed");applyOne(p);}snd("open");emit();}
-addEventListener("keydown",e=>{const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;
+addEventListener("keydown",e=>{if(window.KRPG?.gooseCinema?.active)return;const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;
   if(e.key==="F2"){e.preventDefault();edit();}else if(e.key==="Escape"&&document.body.classList.contains("pn-edit")){edit(false);e.stopImmediatePropagation();}},true);
 const onReady=()=>{document.body.classList.toggle("pn-lock",!!data.lock);};
 if(document.body)onReady();else addEventListener("DOMContentLoaded",onReady);
 // 진행 저장에도(다른 기기에서 불러오면 같은 배치)
 
-setTimeout(()=>clearInterval(reg),60000);
+// KAIST uses localStorage for panel layouts; the upstream RPGSave polling timer is not installed.
 
 /* ───────── 모든 팝업·대화창 드래그 이동 + 확실한 닫기(✕ / 바깥 클릭 / Esc) ───────── */
 const OV_SEL=".ui-ov,.gm-ov,.cl-ov,#wl-dex,#net-lobby,#dr-ov,#br-ov,#fh-ov,#cmp-ov,#acOv,#mgOv,#pkOv,#snpcRx,#sg-ov";

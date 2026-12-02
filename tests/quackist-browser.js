@@ -92,7 +92,10 @@ module.exports = async ({ browser, base }) => {
     await press("e");
     assert.equal((await state()).progress,null,"cinematic blocks mission input");
     await press("q");
+    await press("F2");
+    await press("Tab");
     assert.equal(await page.locator("dialog[open]").count(),0,"cinematic blocks gameplay menus");
+    assert.equal(await page.evaluate(()=>window.Panels.editing),false,"cinematic blocks layout editing");
     await press("Escape");
     assert.equal(await page.evaluate(()=>window.__g.gooseCinema.active),false,"Escape skips cinematic");
     await press("e");

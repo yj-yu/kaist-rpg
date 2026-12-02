@@ -6,10 +6,10 @@ module.exports = async ({ browser, base }) => {
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true
   });
   try {
+    await page.addInitScript(()=>localStorage.setItem("kaist.worldLetter.v1","1"));
     await page.goto(base + "?gfx=low&lang=ko", { waitUntil: "domcontentloaded" });
     await page.waitForFunction(()=>window.__g?.waterbirds, null,{timeout:90000});
     await page.evaluate(()=>window.__g.closeCard?.());
-    await page.addInitScript(()=>localStorage.setItem("kaist.worldLetter.v1","1"));
     const button = page.getByRole("button", { name: "거위 (G)", exact: true });
     const hud = page.locator("#hint.gk-goose-hint");
     // Start on walkable ground near a real patrolling goose.

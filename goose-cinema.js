@@ -34,7 +34,8 @@ K.onBuilt(()=>{
  addEventListener("keydown",e=>{
   if(!shot)return;
   if(e.code==="Escape"){e.preventDefault();e.stopImmediatePropagation();finish();return;}
-  if(e.code==="Tab" || (e.target===skip&&(e.code==="Enter"||e.code==="Space"))){e.stopImmediatePropagation();return;}
+  if(e.code==="Tab"){e.preventDefault();e.stopImmediatePropagation();skip.focus({preventScroll:true});return;}
+  if(e.target===skip&&(e.code==="Enter"||e.code==="Space")){e.stopImmediatePropagation();return;}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   e.preventDefault();e.stopImmediatePropagation();
  },true);
