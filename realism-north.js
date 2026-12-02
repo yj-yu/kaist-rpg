@@ -726,6 +726,13 @@
   }};
   north.N25={style:'brick',wall:'#a16856',roof:'#8f6255',glass:'#6c8582',trim:'#b0a897',bay:5.2,openings:{width:.91,sill:.32,head:.81,sash:'triple'},floors:4,front:'S',detail(c){
     pitchedRoof(c,'#906051',.92,1.34);
+    // Raised brick strips between paired windows on the south entrance facade.
+    const bay=c.width/Math.max(1,Math.round(c.width/5.2));
+    const [left,right]=limits(c,0), entryX=left+(right-left)*.28;
+    const first=Math.floor((entryX+c.width/2)/(2*bay))*2*bay-c.width/2;
+    for(const x of [first,first+2*bay]){
+      if(Math.abs(x)<c.width/2-.3)c.box(x,0,-.12,.54,c.height-.10,.30,'#a16856','brick');
+    }
     atFront(c,.50,d=>d.sign('N25',0,c.height*.80,-.17,3.20,1.07,redLetters));atFront(c,.28,d=>{entryGlazing(d,0,.06,-.25,Math.min(15,d.width*.35),3.18,'#617d80',4);});
   }};
   // Deep brick screen around tall arched openings. The glazing is set back behind the perforations.
