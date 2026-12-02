@@ -4,10 +4,11 @@ const campus = require("../campus.json");
 const lore = require("../content/lore.json").lore;
 
 module.exports = async ({ browser, base }) => {
-  const kinds = new Set(["food", "library", "lecture", "lab", "admin"]);
-  const clubSites = new Set(["N3", "N13-1", "E15"]);
-  const captures = [...new Set(campus.b.filter(b => b.in && (kinds.has(b.k) || (b.k === "club" && clubSites.has(b.d))) && (b.d || b.osm))
-    .map(b => b.d || "osm" + b.osm))];
+  // Only the three degree requirements plus an already-certified E14 are needed.
+  // Leave other campus sites uncertified: the treaty must not require map completion.
+  const captures = ["W2", "E11", "E9", "E14"];
+  for (const [i, kind] of ["food", "lecture", "library", "admin"].entries())
+    assert.ok(campus.b.some(b => b.in && b.d === captures[i] && b.k === kind), "missing real degree fixture");
   // Isolate treaty XP from prior certification lore and ambient place discoveries.
   // The final treaty lore itself must remain unearned and be unlocked through the UI.
   const previousLore = Object.fromEntries(lore.filter(x => x.id !== "t_quackist_peace").map(x => [x.id,1]));
@@ -24,6 +25,7 @@ module.exports = async ({ browser, base }) => {
   try {
     const page = await context.newPage();
     const status = () => page.evaluate(() => ({
+      degree: window.__g.waterbirds.gooseStatus().degree,
       signed: window.__g.waterbirds.gooseStatus().peace,
       flag: localStorage.getItem("kaist.quackist.peace.v1"),
       treatyLore: !!window.__g.lore.state.got.t_quackist_peace,
@@ -66,10 +68,10 @@ module.exports = async ({ browser, base }) => {
 
     await page.goto(base + "?gfx=low&lang=ko", { waitUntil: "commit" });
     await assembleAtMainBuilding();
-    assert.deepEqual(await status(), { signed: false, flag: null, treatyLore: false, xp: 3000, captures });
+    assert.deepEqual(await status(), { degree: true, signed: false, flag: null, treatyLore: false, xp: 3000, captures });
     await page.locator("#b-act").tap();
     await hud.filter({ hasText: "평화 협정 완료" }).waitFor();
-    const completed = { signed: true, flag: "1", treatyLore: true, xp: 3095, captures };
+    const completed = { degree: true, signed: true, flag: "1", treatyLore: true, xp: 3095, captures };
     await page.waitForFunction(() => !!window.__g.lore.state.got.t_quackist_peace);
     assert.deepEqual(await status(), completed);
 
