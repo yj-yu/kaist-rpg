@@ -12,6 +12,34 @@ module.exports = async ({ browser, base }) => {
     await page.waitForFunction(() => window.__g?.waterbirds, null, { timeout: 120000 });
     await page.evaluate(() => { window.__g.closeCard?.(); window.__g.renderer.setSize(64,48,false); });
     const toggle = page.getByRole("button", { name: "거위 (G)", exact: true });
+    // Reuse #16's walkable human departure and two real button taps before assembling.
+    const hud = page.locator("#overview [role=status]");
+    const departure = await page.evaluate(() => {
+      const K = window.__g, P = K.player;
+      for (const bird of K.waterbirds.flock) {
+        if (!["goose", "grey"].includes(bird.kind) || bird.mode !== "patrol" || !bird.hp || bird.recoil) continue;
+        for (const [dx, dz] of [[5,0], [-5,0], [0,5], [0,-5]]) {
+          const x = bird.position.x + dx, z = bird.position.z + dz;
+          if (P.blocked(x,z) || K.vehicles.occupiedAt(x,z)) continue;
+          P.pos.set(x,K.walkHeightAt(x,z),z);
+          return { x,z };
+        }
+      }
+      throw Error("No walkable departure near a goose");
+    });
+    const read = () => page.evaluate(() => {
+      const K=window.__g,P=K.player;
+      return { active:!!K.waterbirds.possessed, visible:P.mesh.visible,x:P.pos.x,z:P.pos.z };
+    });
+    await toggle.tap();
+    await hud.waitFor({state:"visible"});
+    const firstGoose=await read();
+    assert.ok(firstGoose.active&&!firstGoose.visible,"touch possession hides human");
+    await toggle.tap();
+    await hud.waitFor({state:"hidden"});
+    const returned=await read();
+    assert.ok(!returned.active&&returned.visible,"touch return restores human");
+    assert.ok(Math.hypot(returned.x-departure.x,returned.z-departure.z)<.1,"touch return within 10 cm");
     // Approach an existing group; the birds and the game loop keep running normally.
     await page.evaluate(() => {
       const K = window.__g;
@@ -20,12 +48,20 @@ module.exports = async ({ browser, base }) => {
       if (!leader) throw Error("No group of three patrolling geese");
       K.player.pos.copy(leader.position);
     });
+    const groupDeparture=await read();
     await toggle.tap();
+    await hud.filter({hasText:"거위 군단 0/5"}).waitFor();
     await page.getByRole("button", { name: "주먹", exact: true }).tap();
+    // #19: cross-check the actual toast and HUD with the recruited actor IDs.
+    const feedback=page.locator("#toasts .toast").filter({hasText:/^꽥! 거위 군단/});
+    await feedback.waitFor({state:"visible"});
+    const message=await feedback.innerText();
     await page.getByRole("button", { name: "건너뛰기", exact: true }).tap();
     const ids = await page.evaluate(() => window.__g.waterbirds.flock
       .flatMap((bird, i) => bird.mode === "escort" ? [i] : []));
     assert.ok(ids.length >= 2 && ids.length <= 3, "two or three free escorts; no supplies yet");
+    assert.equal(message,"꽥! 거위 군단 "+ids.length+"/5");
+    await hud.filter({hasText:"거위 군단 "+ids.length+"/5"}).waitFor();
     // Let recruitment settle so initial convergence cannot count as following the drag.
     await page.waitForFunction(ids => {
       const K = window.__g;
@@ -67,6 +103,11 @@ module.exports = async ({ browser, base }) => {
       return [!!birds.possessed, birds.gooseStatus().followers, ...ids.map(i => birds.flock[i].mode)];
     }, ids);
     assert.deepEqual(released, [false, 0, ...ids.map(() => "patrol")]);
+    await hud.waitFor({state:"hidden"});
+    const afterDrag=await read();
+    assert.ok(afterDrag.visible && !afterDrag.active);
+    assert.ok(Math.hypot(afterDrag.x-groupDeparture.x,afterDrag.z-groupDeparture.z)<.1,"return restores pre-drag departure");
+    console.log(message,"→ HUD, escorts, touch movement and departure restoration verified");
   } finally {
     await page.close();
   }
