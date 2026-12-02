@@ -39,6 +39,13 @@ K.onBuilt(()=>{
    const progress=document.createElement("div");progress.className="gm-xp";const fill=document.createElement("i");const lo=R.need(lv),hi=R.need(lv+1);fill.style.width=Math.round((S.xp-lo)/(hi-lo)*100)+"%";progress.append(fill);card.append(progress);
    body.append(button(L("캠퍼스 지도 열기","Open campus map"),openMap,true));
   }else if(currentTab==="quests"){
+   const event=K.campusEvents?.current();
+   if(event){
+    const ev=section(L("캠퍼스 이벤트 (창작)","Campus event (fictional)"),event.title+" / "+event.hours);
+    const p=document.createElement("p");p.textContent=event.location+" — "+event.hint+" / "+event.xp+" XP";ev.append(p);
+    const status=document.createElement("p");status.textContent=event.claimed?L("오늘 보상 수령 완료","Reward collected today"):event.active?L("건물 옆에서 E로 방문하면 완료","Visit the building with E to complete"):L("시작 예정","Upcoming");ev.append(status);
+    ev.append(button(L("목적지 지도","Destination map"),()=>{openMap();if(map.open){selected=event.building;initView();view.x=selected.c[0];view.z=selected.c[1];$("gk-map-status").textContent=event.location;drawMap();}}));
+   }
    const list=section(L("탐험 퀘스트","Exploration quests"),L("건물과 캠퍼스를 돌아다니며 경험치를 모아 보세요.","Explore buildings and collect experience."));
    for(const q of quests){const n=R.progress(q),done=!!S.done[q.id],row=document.createElement("article");row.className="gm-q"+(done?" done":"");const title=document.createElement("b"),desc=document.createElement("small"),bar=document.createElement("div"),fill=document.createElement("i");title.textContent=(done?"✓ ":"")+q.t;desc.textContent=n+"/"+q.goal+"  /  "+q.xp+" XP";bar.className="pg";fill.style.width=Math.min(100,n/q.goal*100)+"%";bar.append(fill);row.append(title,desc,bar);list.append(row);}
   }else if(currentTab==="campus"){
@@ -62,7 +69,7 @@ K.onBuilt(()=>{
  }
  function pauseOverlay(){if(overlayPaused)return;const current=K.clock?.speed;resumeSpeed=Number.isFinite(current)?current:1;K.clock?.pause();overlayPaused=true;}
  function resumeOverlay(){if(!overlayPaused)return;K.clock?.setSpeed(resumeSpeed);overlayPaused=false;}
- function openMenu(tab="char"){if(!menu.open&&document.querySelector("dialog[open]"))return;pauseOverlay();if(!menu.open)menu.showModal();showTab(tab);document.body.classList.add("gk-menu-open");$("gk-menu-close").focus();}
+ function openMenu(tab="char"){if(!menu.open&&document.querySelector("dialog[open]"))return;K.player?.clearInput?.();K.closeCard?.();pauseOverlay();if(!menu.open)menu.showModal();showTab(tab);document.body.classList.add("gk-menu-open");$("gk-menu-close").focus();}
  function closeMenu(){if(menu.open)menu.close();document.body.classList.remove("gk-menu-open");if(!map.open)resumeOverlay();}
  menu.addEventListener("close",()=>{if(!menu.open&&!map.open){document.body.classList.remove("gk-menu-open");resumeOverlay();}});
  $("gk-menu-close").addEventListener("click",closeMenu);menu.addEventListener("click",e=>{if(e.target===menu)closeMenu();});
@@ -85,7 +92,7 @@ K.onBuilt(()=>{
   const p=K.player.pos;ctx.fillStyle="#df655f";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(p.x),Z(p.z),6,0,Math.PI*2);ctx.fill();ctx.stroke();
   if(selected?.p?.length){ctx.strokeStyle="#f0b33a";ctx.lineWidth=3;path(selected.p);ctx.closePath();ctx.stroke();}
  }
- function openMap(){if(!map.open){if(document.querySelector("dialog[open]:not(#gm-menu)"))return;closeMenu();pauseOverlay();map.showModal();view=null;search.value="";results.replaceChildren();}requestAnimationFrame(drawMap);}
+ function openMap(){if(!map.open){if(document.querySelector("dialog[open]:not(#gm-menu)"))return;K.player?.clearInput?.();K.closeCard?.();closeMenu();pauseOverlay();map.showModal();view=null;search.value="";results.replaceChildren();}requestAnimationFrame(drawMap);}
  $("gk-map-close").addEventListener("click",()=>map.close());map.addEventListener("close",()=>{selected=null;if(!menu.open)resumeOverlay();});
  expand.addEventListener("click",openMap);mini.addEventListener("click",openMap);
  cv.addEventListener("pointerdown",e=>{if(!view)return;drag={id:e.pointerId,x:e.clientX,z:e.clientY,cx:view.x,cz:view.z};cv.setPointerCapture(e.pointerId);});
@@ -102,7 +109,15 @@ K.onBuilt(()=>{
  const panelHead=document.createElement("div");panelHead.className="gk-status-head";panelHead.textContent="KAIST Online";$("stat").prepend(panelHead);
  const tracker=document.createElement("section");tracker.id="qn-tracker";tracker.className="panel";const qhead=document.createElement("div");qhead.className="qh";const qtitle=document.createElement("b");qtitle.textContent=L("🎯 목표","🎯 Goals");qhead.append(qtitle);tracker.append(qhead);const list=document.createElement("div");tracker.append(list);hud.append(tracker);
  function refreshGoals(){
-  list.replaceChildren();const R=K.rpg,qs=(R.quests||[]).filter(q=>!R.state.done[q.id]).slice(0,3);
+  list.replaceChildren();const R=K.rpg,event=K.campusEvents?.current(),qs=(R.quests||[]).filter(q=>!R.state.done[q.id]).slice(0,event?2:3);
+  if(event){
+   const row=document.createElement("div");row.className="qr on";row.style.setProperty("--qc","var(--teal)");
+   const ic=document.createElement("span");ic.className="ic";ic.textContent="🎉";
+   const tx=document.createElement("div");tx.className="tx";
+   const t=document.createElement("div");t.className="t";t.textContent=event.title;
+   const m=document.createElement("div");m.className="m";m.textContent=event.claimed?L("✓ 완료","✓ Complete"):event.location+" / "+event.hours;
+   tx.append(t,m);const go=button("▶",()=>openMenu("quests"));go.className="go";go.title=L("이벤트 보기","View event");row.append(ic,tx,go);list.append(row);
+  }
   for(const [i,q] of qs.entries()){
    const row=document.createElement("div");row.className="qr"+(i===0?" on":"");
    const ic=document.createElement("span");ic.className="ic";ic.textContent="📖";
@@ -112,7 +127,7 @@ K.onBuilt(()=>{
   }
   if(!qs.length){const p=document.createElement("div");p.className="qempty";p.textContent=L("탐험 목표 완료","Exploration goals complete");list.append(p);}
  }
- refreshGoals();K.on("xp",refreshGoals);K.on("quest",refreshGoals);
+ refreshGoals();K.on("xp",refreshGoals);K.on("quest",refreshGoals);K.on("campusevent",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
  const original=$("quest");if(original)original.hidden=true;
  if(window.Panels){
   Panels.make($("stat"),{id:"status",title:L("상태판","Status"),icon:"📊",handle:panelHead,min:true,close:false});
@@ -121,7 +136,12 @@ K.onBuilt(()=>{
  }
  const grip=document.createElement("span");grip.className="pn-grip";grip.textContent="⠿";dock.prepend(grip);
  if(window.Panels)Panels.make(dock,{id:"bar",title:L("행동 버튼","Actions"),icon:"⌨️",handle:grip,min:false,close:false});
- const syncTracker=()=>{document.documentElement.style.setProperty("--gk-map-bottom",Math.round(miniPanel.getBoundingClientRect().bottom)+8+"px");};
+ const syncTracker=()=>{
+  const r=miniPanel.getBoundingClientRect();
+  const defaultTop=miniPanel.classList.contains("pn-moved")?10:Math.max(10,Math.round(r.bottom)+8);
+  document.documentElement.style.setProperty("--gk-map-bottom",defaultTop+"px");
+ };
+ addEventListener("resize",syncTracker);
  if(window.ResizeObserver)new ResizeObserver(syncTracker).observe(miniPanel);window.Panels?.on("change",syncTracker);syncTracker();
 
  // Legacy controls remain available through the Gwanak-style "more" page.

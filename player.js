@@ -295,6 +295,7 @@
       resetStick(); touchBrake = false; tp.clear(); pinch = 0; drag = null;
       changes.length = 0; footInput = readInput();
     }
+    P.clearInput=clearInput;
     addEventListener("blur", clearInput);
     document.addEventListener("visibilitychange", () => { if (document.hidden) clearInput(); });
 

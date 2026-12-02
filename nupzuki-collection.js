@@ -84,7 +84,7 @@ K.onBuilt(()=>{
  close.type="button";close.textContent=L("닫기","Close");close.onclick=()=>panel.close();panel.append(title,details,close);
  function open(){
   if(panel.open||document.querySelector("dialog[open]"))return;
-  K.closeCard?.();details.replaceChildren();
+  K.player?.clearInput?.();K.closeCard?.();details.replaceChildren();
   title.textContent=L("넙죽이 도감","Nupzuki collection")+" "+actors.filter(a=>seen()[a.data[0]]).length+"/"+actors.length;
   for(const {data} of actors){
    const p=document.createElement("p");p.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px";
@@ -96,7 +96,7 @@ K.onBuilt(()=>{
   panel.showModal();
  }
  btn.onclick=open;
- const hint=document.createElement("button");hint.type="button";hint.hidden=true;hint.style.cssText="position:absolute;left:50%;bottom:22%;transform:translateX(-50%);pointer-events:auto;background:#d9f4ff;color:#123b5b;border:1px solid #5eb6d8;border-radius:10px;padding:9px 14px;z-index:8";
+ const hint=document.createElement("button");hint.id="gk-nupzuki-hint";hint.type="button";hint.hidden=true;hint.style.cssText="position:absolute;left:50%;bottom:22%;transform:translateX(-50%);pointer-events:auto;background:#d9f4ff;color:#123b5b;border:1px solid #5eb6d8;border-radius:10px;padding:9px 14px;z-index:8";
  document.getElementById("hud").appendChild(hint);
  let nearest=null;
  function eligible(){return !K.vehicles?.active&&!K.vehicles?.transition&&!K.combat?.down&&!K.combat?.recovering&&!K.waterbirds?.possessed&&!document.querySelector("dialog[open]")&&document.getElementById("card").hidden;}

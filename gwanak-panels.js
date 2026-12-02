@@ -33,7 +33,7 @@ const P=new Map();const subs=[];const emit=()=>{for(const f of subs)try{f();}cat
 const snd=n=>{try{window.__audio&&__audio.play(n);}catch(_){}};
 const M=8,SNAP=14;
 /* 끄는 동안(그리고 배치 편집 중) 게임 입력 막기: 눌린 이동 키를 풀고, 키 입력은 F2/Esc 말고 게임에 안 넘긴다. keyup은 통과(키가 눌린 채 남지 않게) */
-const releaseKeys=()=>{try{const k=window.__g&&__g.keys;if(k)for(const n in k)k[n]=false;}catch(_){}};
+const releaseKeys=()=>{try{window.KRPG?.player?.clearInput?.();}catch(_){}};
 addEventListener("keydown",e=>{const b=document.body;if(!b||!(b.classList.contains("pn-drag-any")||b.classList.contains("pn-edit")))return;if(e.key==="F2"||e.key==="Escape")return;const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;e.stopImmediatePropagation();e.preventDefault();},true);
 /* 기본 접힘: o.defMin = true | {desk:bool, phone:bool}. 사용자가 접거나 편 적이 없을 때만 쓴다 */
 const defOf=(v)=>v&&typeof v==="object"?!!v[device()]:!!v;
@@ -98,19 +98,19 @@ function wire(p,target,isHandle){
     if(!edit&&(!isHandle||data.lock))return;
     if(!edit&&e.target.closest&&e.target.closest(".pn-ctl,input,select,textarea,a")&&!p.o.dragButtons)return;
     if(!edit&&e.target.closest&&e.target.closest("button")&&e.target.closest("button")!==target&&!p.o.dragButtons)return;
-    const el=p.el;const sx=e.clientX,sy=e.clientY;let dragging=false,lp=0,dx=0,dy=0,r0=null,raf=0;const touch=e.pointerType!=="mouse";
-    const begin=()=>{if(dragging)return;dragging=true;r0=el.getBoundingClientRect();el.classList.add("pn-dragging");document.body.classList.add("pn-drag-any");releaseKeys();try{target.setPointerCapture(e.pointerId);}catch(_){}
+    const el=p.el;const sx=e.clientX,sy=e.clientY;let dragging=false,lp=0,dx=0,dy=0,r0=null,raf=0,baseTransform="";const touch=e.pointerType!=="mouse";
+    const begin=()=>{if(dragging)return;dragging=true;r0=el.getBoundingClientRect();baseTransform=getComputedStyle(el).transform;el.classList.add("pn-dragging");document.body.classList.add("pn-drag-any");releaseKeys();try{target.setPointerCapture(e.pointerId);}catch(_){}
       if(touch&&navigator.vibrate)try{navigator.vibrate(12);}catch(_){}};
     if(touch&&!edit)lp=setTimeout(begin,420);
     if(edit){e.preventDefault();}
-    const z0=zf(el);const paint=()=>{raf=0;el.style.setProperty("transform",`translate(${dx/z0}px,${dy/z0}px)`+(p.baseT||""),"important");};
+    const z0=zf(el);const paint=()=>{raf=0;el.style.setProperty("transform",`translate(${dx/z0}px,${dy/z0}px)`+(baseTransform==="none"?"":" "+baseTransform),"important");};
     const move=ev=>{if(ev.pointerId!==e.pointerId)return;const mx=ev.clientX-sx,my=ev.clientY-sy;
       if(!dragging){if(Math.abs(mx)+Math.abs(my)>(touch?10:5)){if(touch&&!edit){clearTimeout(lp);end(ev,true);return;}begin();}else return;}
       ev.preventDefault();ev.stopPropagation();// 게임(카메라 돌리기 등)에 안 넘김, 화면 밖으로 못 나가게
       dx=clamp(mx,-r0.left,vw()-r0.right);dy=clamp(my,-r0.top,vh()-r0.bottom);if(!raf)raf=requestAnimationFrame(paint);};
     const end=(ev,cancel)=>{clearTimeout(lp);removeEventListener("pointermove",move,true);removeEventListener("pointerup",up,true);removeEventListener("pointercancel",cc,true);
       if(raf)cancelAnimationFrame(raf);if(!dragging)return;el.classList.remove("pn-dragging");document.body.classList.remove("pn-drag-any");
-      el.style.removeProperty("transform");if(cancel)return;
+      el.style.removeProperty("transform");if(cancel){applyOne(p);return;}
       // 클릭으로 이어지지 않게(끌고 놓은 자리의 버튼이 눌리지 않게)
       const kill=k=>{k.stopPropagation();k.preventDefault();};el.addEventListener("click",kill,{capture:true,once:true});setTimeout(()=>el.removeEventListener("click",kill,true),60);
       const w=r0.width,h=r0.height;let [x,y]=snapXY(p,r0.left+dx,r0.top+dy,w,h);setPos(p,x,y);

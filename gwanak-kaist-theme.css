@@ -105,3 +105,36 @@
 #hud #card .fact{color:#14213d;background:#eef3f9}
 #hud #card button.ghost{color:#14213d;background:#e7ecf3}
 @media(max-width:760px){#hud #hint{bottom:calc(225px + env(safe-area-inset-bottom));max-width:85vw;white-space:normal;text-align:center}#hud #hx-bar{max-width:calc(100vw - 12px)}}
+
+/* Default zones: tracker starts below minimap, never on top of it. Moved panels keep saved coordinates. */
+#hud #qn-tracker{top:var(--gk-map-bottom,300px);width:min(262px,calc(100vw - 24px));max-height:max(36px,calc(100dvh - var(--gk-map-bottom,300px) - 90px));pointer-events:auto;z-index:6;box-sizing:border-box;touch-action:pan-y}
+#hud #qn-tracker.pn-moved{max-height:calc(100dvh - 90px)}
+#hud #stat.pn-moved{position:fixed;pointer-events:auto;z-index:7;max-width:calc(100vw - 16px)}
+#hud #overview{overflow:visible;pointer-events:none}
+#hud #overview>*{pointer-events:auto}
+#hud #quest[hidden]{display:none!important}
+.gk-status-head{display:flex;align-items:center;gap:4px;color:var(--amber);font-weight:700;margin-bottom:4px}
+.gk-mini-head{flex-wrap:wrap}
+#hud #gk-nupzuki-hint{bottom:calc(140px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 30px)}
+#hud:has(#card:not([hidden])) #card{z-index:20;bottom:50%;transform:translate(-50%,50%);max-height:calc(100dvh - 24px);width:min(420px,calc(100vw - 32px))}
+#hud:has(#card:not([hidden])) #card:has(#olev-map){width:min(680px,calc(100vw - 24px))}
+#hud:has(#card:not([hidden])) :is(#hx-bar,#overview,#qn-tracker,#gk-mini-panel,#stick,#b-act,#b-punch,#fleet-controls,#wanted,#gk-nupzuki-hint,#hint){visibility:hidden}
+@media(max-width:760px){
+ #hud #qn-tracker:not(.pn-moved){width: min(170px,calc(100vw - 24px))}
+ #hud #qn-tracker .qh{flex-wrap:wrap}
+ #hud #qn-tracker .qr{padding:3px}
+ #hud #qn-tracker .qr .t{font-size:11px}
+ #hud #qn-tracker .qr .m{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-size:10px}
+ #hud #stat{max-width:calc(100vw - 158px)}
+ #hud #gk-nupzuki-hint{bottom:calc(282px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 32px)}
+ #hud #wanted{bottom:calc(290px + env(safe-area-inset-bottom));max-width:calc(100vw - 24px)}
+}
+@media(max-height:560px) and (pointer:coarse){
+ #hud #gk-mini-panel:not(.pn-moved){width:100px}
+ #hud #gk-mini-panel #mini{max-height:80px;width:auto!important;margin:auto}
+ #hud #qn-tracker:not(.pn-moved){max-height:calc(100dvh - var(--gk-map-bottom,200px) - 75px)}
+ #hud #hint{bottom:calc(72px + env(safe-area-inset-bottom));max-width:calc(100vw - 280px)}
+ #hud #gk-nupzuki-hint{bottom:calc(120px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 280px)}
+ #hud #wanted{bottom:calc(72px + env(safe-area-inset-bottom));right:100px}
+ #hud #fleet-controls{bottom:calc(76px + env(safe-area-inset-bottom));right:94px}
+}
