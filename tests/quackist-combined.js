@@ -7,7 +7,7 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,unlockSatelliteLore,unlockDesignLore,explorationClue,quizFor,cancelReview,get rations(){return rations},get siege(){return siege}};
+  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,unlockSatelliteLore,unlockDesignLore,unlockOrientationLore,explorationClue,quizFor,cancelReview,get rations(){return rations},get siege(){return siege}};
 `);
 const lecture={b:{in:true,d:"E11",k:"lecture"}},food={b:{in:true,d:"W2",k:"food"}},lab={b:{in:true,d:"W10",k:"lab"}};
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
@@ -219,3 +219,36 @@ assert.equal(cancelled.cancelReview(),false,"idempotent cancel");
 cancelled.beginSiege();assert.equal(cancelled.siege.choice,0,"new review starts at first choice");
 assert.equal(cancelled.siege.quiz,false);assert.equal(cancelled.siege.elapsed,0);
 console.log("PASS QUACKIST Escape review cancellation: no writes, no XP, no capture, fresh restart");
+
+const e15={b:{in:true,d:"E15",k:"club",n:"대강당",en:"Auditorium"}};
+let orientationTarget=theater,orientationXP=0,orientationDistance=0,orientationReady=false;
+const orientationGot={},orientationData=new Map(),orientationMessages=[];
+const orientationStore={getItem:k=>orientationData.get(k)??null,setItem:(k,v)=>orientationData.set(k,v)};
+const OK={...K,buildings:[e15,theater,n3,center],buildingsNear:()=>[orientationTarget],distToBuilding:()=>orientationDistance,
+  toast:m=>orientationMessages.push(m),rpg:{addXP:n=>orientationXP+=n},lore:{state:{got:orientationGot},find(id){if(!orientationReady||orientationGot[id])return false;orientationGot[id]=true;orientationXP+=15;return true;}}};
+const og=build(OK,orientationStore);
+orientationTarget=e15;og.beginSiege();assert.equal(og.siege,null,"orientation requires a flock");
+for(let i=0;i<2;i++)og.recruitFollower(bird());
+orientationTarget=theater;og.beginSiege();assert.equal(og.siege,null,"other club buildings remain ineligible");
+orientationTarget=e15;orientationDistance=9;og.beginSiege();assert.equal(og.siege,null);
+orientationDistance=0;og.beginSiege();og.tickSiege(5);assert.equal(og.siege.quiz,false);
+og.tickSiege(1);assert.equal(og.siege.quiz,true);
+assert.ok(orientationMessages.some(m=>m.includes("[사실]")&&m.includes("2023년")));
+assert.match(og.quizFor(e15).question[0],/\[창작\]/);
+og.beginSiege();assert.equal(orientationXP,0);
+og.siege.choice=2;og.beginSiege();assert.equal(orientationXP,0);
+og.siege.choice=1;orientationDistance=11;og.beginSiege();assert.equal(orientationXP,0);
+og.tickSiege(.1);assert.equal(og.siege,null);
+orientationDistance=0;og.beginSiege();og.tickSiege(6);og.siege.choice=1;og.beginSiege();
+assert.equal(orientationXP,40);assert.ok(og.captured.has("E15"));
+assert.ok(orientationMessages.some(m=>m.includes("꽥꽥 새터")));
+og.unlockOrientationLore();assert.equal(orientationXP,40);
+orientationReady=true;og.unlockOrientationLore();og.unlockOrientationLore();assert.equal(orientationXP,55);
+og.unlockClubLore();og.unlockScienceWarLore();assert.equal(orientationXP,55,"orientation lore is independent");
+og.beginSiege();assert.equal(orientationXP,55);
+const orientationReload=build(OK,orientationStore);orientationReload.unlockOrientationLore();
+assert.equal(orientationXP,55);assert.ok(orientationReload.captured.has("E15"));
+const orientationEntry=lore.find(x=>x.id==="f_quackist_orientation");
+assert.equal(orientationEntry.cat,"true");assert.equal(orientationEntry.d,undefined);
+assert.equal(orientationEntry.src,"https://kaistvision.kaist.ac.kr/article/11/7");
+console.log("PASS QUACKIST orientation: exact E15 site, range, flock, timing, wrong answers, independent delayed lore and reload");

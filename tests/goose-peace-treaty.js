@@ -5,7 +5,7 @@ const lore = require("../content/lore.json").lore;
 
 module.exports = async ({ browser, base }) => {
   const kinds = new Set(["food", "library", "lecture", "lab", "admin"]);
-  const clubSites = new Set(["N3", "N13-1"]);
+  const clubSites = new Set(["N3", "N13-1", "E15"]);
   const captures = [...new Set(campus.b.filter(b => b.in && (kinds.has(b.k) || (b.k === "club" && clubSites.has(b.d))) && (b.d || b.osm))
     .map(b => b.d || "osm" + b.osm))];
   // Isolate treaty XP from prior certification lore and ambient place discoveries.

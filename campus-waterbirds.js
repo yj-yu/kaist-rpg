@@ -1157,8 +1157,21 @@
       ],
       retry:["사람 중심 디자인은 사용자의 상황을 이해하는 것부터 시작해요.","Human-centered design starts with understanding users and their context."]
     };
-    const clubSites=new Set([studentCenter,sportsCenter]);
-    const quizFor=B=>B.b.k==="club"?(B.b.d===sportsCenter?scienceWarQuiz:B.b.d===studentCenter?clubQuiz:null):B.b.k==="lecture"?(B.b.d===designCenter?designQuiz:otl):B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?(B.b.d===satelliteCenter?satelliteQuiz:labQuiz):null;
+    // 2023 orientation report: https://kaistvision.kaist.ac.kr/article/11/7
+    // Existing E15 Auditorium; the goose orientation is entirely fictional.
+    const auditorium="E15";
+    const orientationQuiz={
+      fact:["[사실] 2023년 새내기 새로배움터는 대강당 개회식, 반별 만남과 동아리 공연을 진행했습니다.","[Fact] The 2023 freshman orientation included an auditorium opening ceremony, class-group meetings and club performances."],
+      question:["[창작] 거위 새터: 갓 입학한 새내기 거위들이 서로 친해질 첫 프로그램은?","[Fiction] Goose orientation: which activity helps new goslings meet their classmates?"],
+      choices:[
+        {label:["혼자 연못에서 학위 논문 심사","Defend a thesis alone at the pond"],correct:false},
+        {label:["반별로 인사하고 동아리 공연 함께 보기","Meet classmates and enjoy club performances together"],correct:true},
+        {label:["선배 거위만 모아서 입장 제한","Admit only senior geese"],correct:false}
+      ],
+      retry:["새터는 새내기가 서로 만나고 캠퍼스 문화를 접하는 기회예요.","Orientation helps newcomers meet one another and discover campus culture."]
+    };
+    const clubSites=new Set([studentCenter,sportsCenter,auditorium]);
+    const quizFor=B=>B.b.k==="club"?(B.b.d===sportsCenter?scienceWarQuiz:B.b.d===studentCenter?clubQuiz:B.b.d===auditorium?orientationQuiz:null):B.b.k==="lecture"?(B.b.d===designCenter?designQuiz:otl):B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?(B.b.d===satelliteCenter?satelliteQuiz:labQuiz):null;
     let progressCache=null;
     function researchProgress(){
       if(progressCache)return progressCache;
@@ -1234,6 +1247,12 @@
       const id="f_quackist_design";
       designLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
     }
+    let orientationLoreDone=false;
+    function unlockOrientationLore(){
+      if(orientationLoreDone||!K.lore||!captured.has(auditorium))return;
+      const id="f_quackist_orientation";
+      orientationLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
     let siege=null;
     function siegeReady(){
       if(!siege)return false;
@@ -1248,7 +1267,7 @@
       const before=researchProgress();
       captured.add(key);progressCache=null;saveCaptures();
       const after=researchProgress();
-      const title=B.b.k==="lecture"&&B.b.d===designCenter?L("꽥꽥 디자인 스튜디오","Honk design studio"):B.b.k==="club"&&B.b.d===sportsCenter?L("꽥꽥 과학 교류전","Honk Science War"):B.b.k==="lab"&&B.b.d===satelliteCenter?L("꽥별 지상국 심사","HonkSat ground station review"):L(...missions[B.b.k]);
+      const title=B.b.k==="lecture"&&B.b.d===designCenter?L("꽥꽥 디자인 스튜디오","Honk design studio"):B.b.k==="club"&&B.b.d===sportsCenter?L("꽥꽥 과학 교류전","Honk Science War"):B.b.k==="club"&&B.b.d===auditorium?L("꽥꽥 새터","Honk freshman orientation"):B.b.k==="lab"&&B.b.d===satelliteCenter?L("꽥별 지상국 심사","HonkSat ground station review"):L(...missions[B.b.k]);
       K.rpg?.addXP(40,title);
       K.toast?.(L("점령 완료: ","Captured: ")+title,true);
       if(after.supplies>before.supplies){
@@ -1483,6 +1502,7 @@
       unlockScienceWarLore();
       unlockSatelliteLore();
       unlockDesignLore();
+      unlockOrientationLore();
       const camera=K.camera.position,replica=K.net?.online && !K.net.isHost;
       if(!replica)advanceCrossing(dt);
       for(const district of districts) {

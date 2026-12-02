@@ -195,7 +195,8 @@ module.exports = async ({ browser, base }) => {
     for (const [key,pattern,answer,discovery] of [
       ["N3",/goose exchange festival/i,1,"f_quackist_science_war"],
       ["E13",/Goose ground station/i,2,"f_quackist_satellite"],
-      ["N25",/Goose design studio/i,0,"f_quackist_design"]
+      ["N25",/Goose design studio/i,0,"f_quackist_design"],
+      ["E15",/Goose orientation/i,1,"f_quackist_orientation"]
     ]) {
       await page.evaluate(key=>{
         const K=window.__g,B=K.buildings.find(B=>B.b.d===key);
