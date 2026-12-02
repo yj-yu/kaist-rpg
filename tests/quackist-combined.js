@@ -7,9 +7,9 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,unlockSatelliteLore,unlockDesignLore,unlockOrientationLore,explorationClue,quizFor,cancelReview,get rations(){return rations},get siege(){return siege}};
+  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,unlockSatelliteLore,unlockDesignLore,unlockOrientationLore,unlockWindLore,explorationClue,quizFor,cancelReview,get rations(){return rations},get siege(){return siege}};
 `);
-const lecture={b:{in:true,d:"E11",k:"lecture"}},food={b:{in:true,d:"W2",k:"food"}},lab={b:{in:true,d:"W10",k:"lab"}};
+const lecture={b:{in:true,d:"E11",k:"lecture"}},food={b:{in:true,d:"W2",k:"food"}},lab={b:{in:true,d:"Lab-test",k:"lab"}};
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
 let xp=0,target=lecture,ready=false;
 const got={},K={buildings:[lecture,food,lab],player:{pos:{x:0,z:0}},buildingsNear:()=>[target],distToBuilding:()=>0,toast(){},rpg:{addXP(n){xp+=n}},lore:{state:{got},find(id){if(!ready||got[id])return false;got[id]=true;xp+=15;return true;}}};
@@ -252,3 +252,36 @@ const orientationEntry=lore.find(x=>x.id==="f_quackist_orientation");
 assert.equal(orientationEntry.cat,"true");assert.equal(orientationEntry.d,undefined);
 assert.equal(orientationEntry.src,"https://kaistvision.kaist.ac.kr/article/11/7");
 console.log("PASS QUACKIST orientation: exact E15 site, range, flock, timing, wrong answers, independent delayed lore and reload");
+
+const w10={b:{in:true,d:"W10",k:"lab",n:"풍동실험실",en:"Wind Tunnel Lab"}};
+let windTarget=lab,windDistance=0,windXP=0,windReady=false;
+const windGot={},windData=new Map(),windMessages=[];
+const windStore={getItem:k=>windData.get(k)??null,setItem:(k,v)=>windData.set(k,v)};
+const WindK={...K,buildings:[w10,lab],buildingsNear:()=>[windTarget],distToBuilding:()=>windDistance,
+  toast:m=>windMessages.push(m),rpg:{addXP:n=>windXP+=n},lore:{state:{got:windGot},find(id){if(!windReady||windGot[id])return false;windGot[id]=true;windXP+=15;return true;}}};
+const wind=build(WindK,windStore);
+for(let i=0;i<2;i++)wind.recruitFollower(bird());
+wind.beginSiege();wind.tickSiege(6);wind.siege.choice=2;wind.beginSiege();
+windReady=true;wind.unlockLabLore();wind.unlockWindLore();
+assert.equal(windXP,55,"generic lab does not unlock W10 lore");
+windTarget=w10;windDistance=9;wind.beginSiege();assert.equal(wind.siege,null);
+windDistance=0;wind.beginSiege();wind.tickSiege(5);assert.equal(wind.siege.quiz,false);
+wind.tickSiege(1);assert.equal(wind.siege.quiz,true);
+assert.ok(windMessages.some(m=>m.includes("[사실]")&&m.includes("2025년")));
+assert.match(wind.quizFor(w10).question[1],/\[Fiction\]/);
+wind.beginSiege();assert.equal(windXP,55);
+wind.siege.choice=1;wind.beginSiege();assert.equal(windXP,55);
+wind.siege.choice=2;windDistance=11;wind.beginSiege();assert.equal(windXP,55);
+wind.tickSiege(.1);assert.equal(wind.siege,null);
+windDistance=0;wind.beginSiege();wind.tickSiege(6);wind.siege.choice=2;
+windReady=false;wind.beginSiege();assert.equal(windXP,95);assert.ok(wind.captured.has("W10"));
+assert.ok(windMessages.some(m=>m.includes("꽥꽥 풍동 안전 심사")));
+wind.unlockWindLore();assert.equal(windXP,95);
+windReady=true;wind.unlockWindLore();wind.unlockWindLore();assert.equal(windXP,110);
+wind.beginSiege();assert.equal(windXP,110);
+const windReload=build(WindK,windStore);windReload.unlockWindLore();assert.equal(windXP,110);
+assert.ok(windReload.captured.has("W10"));
+const windEntry=lore.find(x=>x.id==="f_quackist_wind_safety");
+assert.equal(windEntry.cat,"true");assert.equal(windEntry.d,undefined);
+assert.equal(windEntry.src,"https://ae.kaist.ac.kr/boards/view/board_news/13662/18/");
+console.log("PASS QUACKIST W10 safety: exact site, timing, wrong answers, range, delayed lore, independent lab award and reload");

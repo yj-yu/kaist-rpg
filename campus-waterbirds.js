@@ -1170,8 +1170,21 @@
       ],
       retry:["새터는 새내기가 서로 만나고 캠퍼스 문화를 접하는 기회예요.","Orientation helps newcomers meet one another and discover campus culture."]
     };
+    // W10: department Safety Day (2025-04-08) covered laboratory procedures and incident reporting.
+    // https://ae.kaist.ac.kr/boards/view/board_news/13662/18/
+    const windTunnel="W10";
+    const windQuiz={
+      fact:["[사실] 2025년 항공우주공학과 안전교육은 풍동실험실 출입 희망자도 대상으로 진행되었어요.","[Fact] The 2025 Aerospace Engineering Safety Day included prospective wind tunnel users."],
+      question:["[창작] 거위 풍동실험: 깃털 모형 시험 중 이상 징후가 나타났어요. 무엇을 할까요?","[Fiction] Goose wind tunnel: an anomaly appears during a feather model test. What should the flock do?"],
+      choices:[
+        {label:["시험 결과만 빨리 제출","Submit the results without addressing it"],correct:false},
+        {label:["아무 일도 없었다고 발표","Pretend nothing happened"],correct:false},
+        {label:["시험을 중단하고 안전 담당자에게 알리기","Stop the test and notify the safety lead"],correct:true}
+      ],
+      retry:["안전이 우선이에요. 이상 징후를 숨기지 말고 알리세요.","Safety comes first. Report an anomaly rather than hiding it."]
+    };
     const clubSites=new Set([studentCenter,sportsCenter,auditorium]);
-    const quizFor=B=>B.b.k==="club"?(B.b.d===sportsCenter?scienceWarQuiz:B.b.d===studentCenter?clubQuiz:B.b.d===auditorium?orientationQuiz:null):B.b.k==="lecture"?(B.b.d===designCenter?designQuiz:otl):B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?(B.b.d===satelliteCenter?satelliteQuiz:labQuiz):null;
+    const quizFor=B=>B.b.k==="club"?(B.b.d===sportsCenter?scienceWarQuiz:B.b.d===studentCenter?clubQuiz:B.b.d===auditorium?orientationQuiz:null):B.b.k==="lecture"?(B.b.d===designCenter?designQuiz:otl):B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?(B.b.d===satelliteCenter?satelliteQuiz:B.b.d===windTunnel?windQuiz:labQuiz):null;
     let progressCache=null;
     function researchProgress(){
       if(progressCache)return progressCache;
@@ -1253,6 +1266,12 @@
       const id="f_quackist_orientation";
       orientationLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
     }
+    let windLoreDone=false;
+    function unlockWindLore(){
+      if(windLoreDone||!K.lore||!captured.has(windTunnel))return;
+      const id="f_quackist_wind_safety";
+      windLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
     let siege=null;
     function siegeReady(){
       if(!siege)return false;
@@ -1267,7 +1286,7 @@
       const before=researchProgress();
       captured.add(key);progressCache=null;saveCaptures();
       const after=researchProgress();
-      const title=B.b.k==="lecture"&&B.b.d===designCenter?L("꽥꽥 디자인 스튜디오","Honk design studio"):B.b.k==="club"&&B.b.d===sportsCenter?L("꽥꽥 과학 교류전","Honk Science War"):B.b.k==="club"&&B.b.d===auditorium?L("꽥꽥 새터","Honk freshman orientation"):B.b.k==="lab"&&B.b.d===satelliteCenter?L("꽥별 지상국 심사","HonkSat ground station review"):L(...missions[B.b.k]);
+      const title=B.b.k==="lecture"&&B.b.d===designCenter?L("꽥꽥 디자인 스튜디오","Honk design studio"):B.b.k==="club"&&B.b.d===sportsCenter?L("꽥꽥 과학 교류전","Honk Science War"):B.b.k==="club"&&B.b.d===auditorium?L("꽥꽥 새터","Honk freshman orientation"):B.b.k==="lab"&&B.b.d===satelliteCenter?L("꽥별 지상국 심사","HonkSat ground station review"):B.b.k==="lab"&&B.b.d===windTunnel?L("꽥꽥 풍동 안전 심사","Honk wind tunnel safety review"):L(...missions[B.b.k]);
       K.rpg?.addXP(40,title);
       K.toast?.(L("점령 완료: ","Captured: ")+title,true);
       if(after.supplies>before.supplies){
@@ -1503,6 +1522,7 @@
       unlockSatelliteLore();
       unlockDesignLore();
       unlockOrientationLore();
+      unlockWindLore();
       const camera=K.camera.position,replica=K.net?.online && !K.net.isHost;
       if(!replica)advanceCrossing(dt);
       for(const district of districts) {

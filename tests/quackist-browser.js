@@ -196,7 +196,8 @@ module.exports = async ({ browser, base }) => {
       ["N3",/goose exchange festival/i,1,"f_quackist_science_war"],
       ["E13",/Goose ground station/i,2,"f_quackist_satellite"],
       ["N25",/Goose design studio/i,0,"f_quackist_design"],
-      ["E15",/Goose orientation/i,1,"f_quackist_orientation"]
+      ["E15",/Goose orientation/i,1,"f_quackist_orientation"],
+      ["W10",/Goose wind tunnel/i,2,"f_quackist_wind_safety"]
     ]) {
       await page.evaluate(key=>{
         const K=window.__g,B=K.buildings.find(B=>B.b.d===key);
