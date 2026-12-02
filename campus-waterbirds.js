@@ -1312,7 +1312,7 @@
         K.toast?.(L("[창작] 군단 식량 보급소 확보!","[Fiction] Flock supply station secured!"),true);
         refillRations(B);
       }
-      if(after.degree&&!before.degree)K.toast?.(L("[창작] 거위 학위 취득: 꽥꽥 공학사!","[Fiction] Goose degree earned: Bachelor of Honk Engineering!"),true);
+      if(after.degree&&!before.degree)K.toast?.(L("[창작] 거위 학위 취득: 꽥꽥 공학사! 본관(E14)에서 넙죽이를 만나세요.","[Fiction] Goose degree earned: Bachelor of Honk Engineering! Meet Nubzuki at the Main Building (E14)."),true);
     }
     function releaseFollower(bird) {
       followers.delete(bird);
@@ -1321,13 +1321,27 @@
       }
     }
     const canCapture=B=>B.b.in && missions[B.b.k] && (B.b.k!=="club"||clubSites.has(B.b.d)) && (B.b.d || B.b.osm);
+    const degreeKinds=["food","lecture","library"];
+    function missingDegreeKinds(){
+      const kinds=new Set(degreeKinds);
+      for(const B of K.buildings)if(B.b.in&&captured.has(targetKey(B)))kinds.delete(B.b.k);
+      return kinds;
+    }
+    const needsTreaty=()=>researchProgress().degree&&!peaceComplete();
     function targetBuilding(){
       const p=K.player.pos;
       return K.buildingsNear(p.x,p.z,12)
         .filter(canCapture)
         .map(B=>({B,d:K.distToBuilding(B,p.x,p.z)}))
         .filter(x=>x.d<=8)
-        .sort((a,b)=>a.d-b.d)[0]?.B || null;
+        .sort((a,b)=>{
+          // When eligible for graduation, a nearby main building takes precedence over an overlapping site.
+          if(needsTreaty()){
+            const priority=Number(b.B.b.d==="E14")-Number(a.B.b.d==="E14");
+            if(priority)return priority;
+          }
+          return a.d-b.d;
+        })[0]?.B || null;
     }
     const targetKey=B=>B.b.d || "osm"+B.b.osm;
     // Reuse the same eligible building predicate as the actual capture action (#23).
@@ -1355,20 +1369,48 @@
     function explorationClue(){
       if(followers.size<2)return L("주변에서 꽥꽥 울어 동료 두 마리를 모으세요.","Honk near geese to recruit two companions.");
       const p=K.player.pos;
-      let nearest=null,distance=Infinity;
-      for(const B of K.buildings){
-        if(!canCapture(B)||captured.has(targetKey(B)))continue;
-        const d=K.distToBuilding(B,p.x,p.z);
-        if(d<distance){nearest=B;distance=d;}
+      const nearestSite=predicate=>{
+        let B=null,distance=Infinity;
+        for(const site of K.buildings){
+          if(!canCapture(site)||!predicate(site))continue;
+          const d=K.distToBuilding(site,p.x,p.z);
+          if(d<distance){B=site;distance=d;}
+        }
+        return B?{B,distance}:null;
+      };
+      const place=({B,distance})=>{
+        const name=L(B.b.n,B.b.en)||B.b.n||B.b.d||targetKey(B);
+        const label=B.b.d&&name!==B.b.d?B.b.d+" "+name:name;
+        const metres=Math.ceil(distance);
+        return L(label+" ("+metres+"m)",label+" ("+metres+" m)");
+      };
+      if(needsTreaty()){
+        const main=nearestSite(B=>B.b.d==="E14");
+        if(main){
+          const location=place(main);
+          return captured.has("E14")
+            ? L("[창작] 꽥꽥 공학사! "+location+"에서 동료 두 마리와 행동(E)으로 넙죽이와 평화 협정.",
+                "[Fiction] Honk graduate! Bring two companions to "+location+" and Interact (E) to sign Nubzuki's peace treaty.")
+            : L("[창작] 꽥꽥 공학사! "+location+"에서 먼저 본관 인증(6초), 다시 행동(E)으로 평화 협정.",
+                "[Fiction] Honk graduate! Certify "+location+" (6 seconds), then Interact (E) again for the peace treaty.");
+        }
       }
+      const missing=missingDegreeKinds();
+      const required=nearestSite(B=>missing.has(B.b.k)&&!captured.has(targetKey(B)));
+      if(required){
+        const names={food:["식당","cafeteria"],lecture:["강의동","lecture hall"],library:["도서관","library"]};
+        const remaining=[...missing].map(k=>L(...names[k])).join(", ");
+        const location=place(required);
+        return L("[창작] 학위까지 "+remaining+" 인증이 필요해요. 다음: "+location+". 군단과 8m 안에서 행동(E).",
+          "[Fiction] Degree requires: "+remaining+". Next: "+location+". Bring your flock within 8 m and Interact (E).");
+      }
+      const nearest=nearestSite(B=>!captured.has(targetKey(B)));
       if(!nearest)return peaceComplete()
         ? L("모든 장소를 인증하고 평화 협정을 맺었어요.","All sites certified and the peace treaty signed.")
         : L("학위 조건을 확인하고 군단과 본관(E14)에서 평화 협정을 맺으세요.","Check the degree requirements and bring your flock to E14 for the treaty.");
-      const name=L(nearest.b.n,nearest.b.en)||nearest.b.n||nearest.b.d||targetKey(nearest);
-      const place=nearest.b.d&&name!==nearest.b.d?nearest.b.d+" "+name:name;
-      const metres=Math.ceil(distance);
-      return L("다음 미인증 장소: "+place+" ("+metres+"m). 군단과 8m 안에서 행동 버튼(E).",
-        "Nearest uncertified site: "+place+" ("+metres+" m). Bring your flock within 8 m and use Interact (E).");
+      const location=place(nearest);
+      return L("다음 미인증 장소: "+location+". 군단과 8m 안에서 행동 버튼(E).",
+        "Nearest uncertified site: "+location+". Bring your flock within 8 m and use Interact (E).");
     }
     function beginSiege(){
       if(!possessed)return false;
@@ -1394,10 +1436,11 @@
           peace=true;try{localStorage.setItem(peaceKey,"1");}catch(e){}
           K.rpg?.addXP(80,L("석림지 평화 협정","Seongnim Pond peace treaty"));
           unlockPeaceLore();
-          K.toast?.(L("[사실] 넙죽이는 2014년 개정 UI와 함께 등장한 KAIST 캐릭터입니다.","[Fact] Nubzuki is a KAIST character introduced with the 2014 visual identity update."));
+          K.toast?.(L("[사실] 넙죽이는 2014년 개정 UI와 함께 등장했고, 공개된 기본형에서 다양한 2차 창작이 탄생했습니다.","[Fact] Nubzuki appeared with the 2014 visual identity update, and the released base character inspired many fan creations."));
           K.toast?.(L("[창작] 넙죽이: 꽥꽥 공학사님, 이제 모두의 캠퍼스를 함께 지켜요! 평화 협정 체결.","[Fiction] Nubzuki: Honk graduate, let's care for our shared campus! Peace treaty signed."),true);
           return true;
         }
+        if(B.b.d==="E14"&&!researchProgress().degree){K.toast?.(explorationClue());return true;}
         K.toast?.(L("이미 꽥꽥 인증을 받은 건물입니다.","This building already has honk certification."));return true;
       }
       if(followers.size<2){K.toast?.(L("F로 동료 거위 두 마리 이상을 모집하세요.","Honk with F to recruit at least two geese."));return true;}
