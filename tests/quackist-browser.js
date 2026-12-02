@@ -232,6 +232,71 @@ module.exports = async ({ browser, base }) => {
       await press("e");await advance(1);assert.equal((await state()).xp,done.xp);
       await press("g");
     }
+    // Actual W2 cafeteria exterior: six adult geese, real controls, no synthetic rewards.
+    const foodSite=await page.evaluate(()=>{
+      const K=window.__g,B=K.buildings.find(B=>B.b.d==="W2"&&B.b.k==="food");
+      if(!B)throw Error("Missing W2 cafeteria");
+      for(const [bx,bz] of B.p)for(const [dx,dz] of [[3,0],[-3,0],[0,3],[0,-3]]){
+        const x=bx+dx,z=bz+dz;
+        if(K.player.blocked(x,z)||K.vehicles.occupiedAt(x,z)||K.roadAt(x,z)||K.distToBuilding(B,x,z)<1)continue;
+        if(K.buildingsNear(x,z,12).some(other=>other!==B&&K.distToBuilding(other,x,z)<=8))continue;
+        return {x,z};
+      }
+      throw Error("Missing walkable W2 approach");
+    });
+    const stageSupplyFlock=()=>page.evaluate(({x,z})=>{
+      const K=window.__g;
+      const birds=K.waterbirds.flock.filter(b=>["goose","grey"].includes(b.kind)&&b.mode==="patrol"&&b.hp>0&&!b.recoil);
+      if(birds.length<7)throw Error("Missing seven healthy geese for ration fixture");
+      K.player.pos.set(x,K.walkHeightAt(x,z),z);
+      birds.slice(0,7).forEach(b=>b.position.copy(K.player.pos));
+    },foodSite);
+    await stageSupplyFlock();
+    await press("g");await press("f");await advance(1);
+    const free=await state();
+    assert.equal(free.followers,3,"no rations: only three free escorts despite extra candidates");
+    assert.equal(free.rations,0);
+    await press("e");await advance(190);
+    const stocked=await state();
+    assert.ok(stocked.captures.includes("W2"));
+    assert.equal(stocked.rations,3,"certification fills the session stock");
+    assert.equal(stocked.xp,free.xp+55,"W2 certification and factual cafeteria lore only");
+    assert.equal(await page.evaluate(()=>!!window.__g.lore.state.got.f_quackist_cafeterias),true);
+    // Spare patrollers may have walked away during certification. Move only those
+    // actors back into honk range; the actual recruit action and cost remain unmodified.
+    await page.evaluate(()=>{
+      const K=window.__g;
+      const spare=K.waterbirds.flock.filter(b=>["goose","grey"].includes(b.kind)&&b.mode==="patrol"&&b.hp>0&&!b.recoil);
+      if(spare.length<3)throw Error("Missing spare geese");
+      spare.slice(0,3).forEach(b=>b.position.copy(K.player.pos));
+    });
+    await press("f");await advance(1);
+    const expanded=await state();
+    assert.equal(expanded.followers,5);
+    assert.equal(expanded.rations,1,"fourth and fifth escorts cost one ration each");
+    assert.equal(await markerCount(),5);
+    await advance(30);await press("f");await advance(1);
+    assert.equal((await state()).followers,5);
+    assert.equal((await state()).rations,1,"honk at cap spends nothing");
+    await press("e");await advance(1);
+    const refilled=await state();
+    assert.equal(refilled.rations,3);
+    assert.equal(refilled.xp,stocked.xp,"repeat supply gives no XP");
+    await press("g");await advance(1);
+    const releasedFlock=await state();
+    assert.equal(releasedFlock.followers,0);
+    assert.equal(releasedFlock.rations,0);
+    assert.equal(await markerCount(),0);
+    await page.reload({waitUntil:"commit",timeout:90000});
+    await freezeFrames();
+    await page.waitForFunction(()=>window.__g.lore?.list.some(x=>x.id==="f_quackist_cafeterias"));
+    await advance(1);
+    const foodReload=await state();
+    assert.ok(foodReload.captures.includes("W2"));
+    assert.equal(foodReload.rations,0);
+    assert.equal(foodReload.followers,0);
+    assert.equal(foodReload.xp,stocked.xp);
+    assert.equal(await page.evaluate(()=>!!window.__g.lore.state.got.f_quackist_cafeterias),true);
     assert.deepEqual(errors,[],"no uncaught browser errors");
   } finally {
     await page.close();
