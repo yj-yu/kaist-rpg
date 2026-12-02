@@ -1183,8 +1183,21 @@
       ],
       retry:["안전이 우선이에요. 이상 징후를 숨기지 말고 알리세요.","Safety comes first. Report an anomaly rather than hiding it."]
     };
+    // E19: public KAIST shared equipment directory lists the NNFC teaching fab.
+    // https://semireserv.kaist.ac.kr/ ; E19 location: https://ee.kaist.ac.kr/research-centers/
+    const nanoFab="E19";
+    const nanoQuiz={
+      fact:["[사실] KAIST 반도체공학대학원의 공동장비 안내에는 나노종합기술원 교육용팹이 있습니다.","[Fact] KAIST's shared semiconductor equipment directory lists the NNFC teaching fab."],
+      question:["[창작] 거위 나노팹: 군단이 가상의 깃털 센서 시제품을 연구해요. 공용 장비를 쓰기 전에 무엇을 할까요?","[Fiction] Goose nanofab: the flock is researching an imaginary feather sensor. What should they do before using shared equipment?"],
+      choices:[
+        {label:["이용 자격과 교육·예약 절차 확인","Check eligibility, training and booking procedures"],correct:true},
+        {label:["다른 팀의 예약을 몰래 지우기","Secretly erase another team's booking"],correct:false},
+        {label:["허가 없이 장비부터 사용하기","Use equipment without authorization"],correct:false}
+      ],
+      retry:["공용 장비는 이용 규칙과 다른 연구팀의 시간을 존중해야 해요.","Respect shared equipment rules and other teams' time."]
+    };
     const clubSites=new Set([studentCenter,sportsCenter,auditorium]);
-    const quizFor=B=>B.b.k==="club"?(B.b.d===sportsCenter?scienceWarQuiz:B.b.d===studentCenter?clubQuiz:B.b.d===auditorium?orientationQuiz:null):B.b.k==="lecture"?(B.b.d===designCenter?designQuiz:otl):B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?(B.b.d===satelliteCenter?satelliteQuiz:B.b.d===windTunnel?windQuiz:labQuiz):null;
+    const quizFor=B=>B.b.k==="club"?(B.b.d===sportsCenter?scienceWarQuiz:B.b.d===studentCenter?clubQuiz:B.b.d===auditorium?orientationQuiz:null):B.b.k==="lecture"?(B.b.d===designCenter?designQuiz:otl):B.b.k==="library"?(librarySites.has(B.b.d)?collaborationQuiz:libraryQuiz):B.b.k==="lab"?(B.b.d===satelliteCenter?satelliteQuiz:B.b.d===windTunnel?windQuiz:B.b.d===nanoFab?nanoQuiz:labQuiz):null;
     let progressCache=null;
     function researchProgress(){
       if(progressCache)return progressCache;
@@ -1272,6 +1285,12 @@
       const id="f_quackist_wind_safety";
       windLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
     }
+    let nanoLoreDone=false;
+    function unlockNanoLore(){
+      if(nanoLoreDone||!K.lore||!captured.has(nanoFab))return;
+      const id="f_quackist_nanofab";
+      nanoLoreDone=!!K.lore.state?.got?.[id]||K.lore.find(id);
+    }
     let siege=null;
     function siegeReady(){
       if(!siege)return false;
@@ -1286,7 +1305,7 @@
       const before=researchProgress();
       captured.add(key);progressCache=null;saveCaptures();
       const after=researchProgress();
-      const title=B.b.k==="lecture"&&B.b.d===designCenter?L("꽥꽥 디자인 스튜디오","Honk design studio"):B.b.k==="club"&&B.b.d===sportsCenter?L("꽥꽥 과학 교류전","Honk Science War"):B.b.k==="club"&&B.b.d===auditorium?L("꽥꽥 새터","Honk freshman orientation"):B.b.k==="lab"&&B.b.d===satelliteCenter?L("꽥별 지상국 심사","HonkSat ground station review"):B.b.k==="lab"&&B.b.d===windTunnel?L("꽥꽥 풍동 안전 심사","Honk wind tunnel safety review"):L(...missions[B.b.k]);
+      const title=B.b.k==="lecture"&&B.b.d===designCenter?L("꽥꽥 디자인 스튜디오","Honk design studio"):B.b.k==="club"&&B.b.d===sportsCenter?L("꽥꽥 과학 교류전","Honk Science War"):B.b.k==="club"&&B.b.d===auditorium?L("꽥꽥 새터","Honk freshman orientation"):B.b.k==="lab"&&B.b.d===satelliteCenter?L("꽥별 지상국 심사","HonkSat ground station review"):B.b.k==="lab"&&B.b.d===windTunnel?L("꽥꽥 풍동 안전 심사","Honk wind tunnel safety review"):B.b.k==="lab"&&B.b.d===nanoFab?L("꽥꽥 나노팹 공동장비 심사","Honk nanofab shared equipment review"):L(...missions[B.b.k]);
       K.rpg?.addXP(40,title);
       K.toast?.(L("점령 완료: ","Captured: ")+title,true);
       if(after.supplies>before.supplies){
@@ -1543,6 +1562,7 @@
       unlockDesignLore();
       unlockOrientationLore();
       unlockWindLore();
+      unlockNanoLore();
       const camera=K.camera.position,replica=K.net?.online && !K.net.isHost;
       if(!replica)advanceCrossing(dt);
       for(const district of districts) {

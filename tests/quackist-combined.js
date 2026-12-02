@@ -7,7 +7,7 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,unlockSatelliteLore,unlockDesignLore,unlockOrientationLore,unlockWindLore,explorationClue,quizFor,cancelReview,get rations(){return rations},get siege(){return siege}};
+  return {followers,captured,beginSiege,tickSiege,recruitFollower,unlockSupplyLore,unlockLabLore,unlockOtlLore,unlockLibraryLore,unlockClubLore,unlockScienceWarLore,unlockSatelliteLore,unlockDesignLore,unlockOrientationLore,unlockWindLore,unlockNanoLore,explorationClue,quizFor,cancelReview,get rations(){return rations},get siege(){return siege}};
 `);
 const lecture={b:{in:true,d:"E11",k:"lecture"}},food={b:{in:true,d:"W2",k:"food"}},lab={b:{in:true,d:"Lab-test",k:"lab"}};
 const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
@@ -285,3 +285,36 @@ const windEntry=lore.find(x=>x.id==="f_quackist_wind_safety");
 assert.equal(windEntry.cat,"true");assert.equal(windEntry.d,undefined);
 assert.equal(windEntry.src,"https://ae.kaist.ac.kr/boards/view/board_news/13662/18/");
 console.log("PASS QUACKIST W10 safety: exact site, timing, wrong answers, range, delayed lore, independent lab award and reload");
+
+const nano={b:{in:true,d:"E19",k:"lab",n:"나노종합기술원",en:"NNFC"}};
+let nanoTarget=lab,nanoDistance=0,nanoXP=0,nanoReady=false;
+const nanoGot={},nanoData=new Map(),nanoMessages=[];
+const nanoStore={getItem:k=>nanoData.get(k)??null,setItem:(k,v)=>nanoData.set(k,v)};
+const NK={...K,buildings:[nano,lab],buildingsNear:()=>[nanoTarget],distToBuilding:()=>nanoDistance,
+  toast:m=>nanoMessages.push(m),rpg:{addXP:n=>nanoXP+=n},lore:{state:{got:nanoGot},find(id){if(!nanoReady||nanoGot[id])return false;nanoGot[id]=true;nanoXP+=15;return true;}}};
+const ng=build(NK,nanoStore);
+for(let i=0;i<2;i++)ng.recruitFollower(bird());
+ng.beginSiege();ng.tickSiege(6);ng.siege.choice=2;ng.beginSiege();
+nanoReady=true;ng.unlockLabLore();ng.unlockNanoLore();
+assert.equal(nanoXP,55,"generic lab does not unlock E19 lore");
+nanoTarget=nano;nanoDistance=9;ng.beginSiege();assert.equal(ng.siege,null);
+nanoDistance=0;ng.beginSiege();ng.tickSiege(5);assert.equal(ng.siege.quiz,false);
+ng.tickSiege(1);assert.equal(ng.siege.quiz,true);
+assert.ok(nanoMessages.some(m=>m.includes("[사실]")&&m.includes("교육용팹")));
+assert.match(ng.quizFor(nano).question[1],/\[Fiction\]/);
+ng.siege.choice=1;ng.beginSiege();assert.equal(nanoXP,55);
+ng.siege.choice=2;ng.beginSiege();assert.equal(nanoXP,55);
+ng.siege.choice=0;nanoDistance=11;ng.beginSiege();assert.equal(nanoXP,55);
+ng.tickSiege(.1);assert.equal(ng.siege,null);
+nanoDistance=0;ng.beginSiege();ng.tickSiege(6);
+nanoReady=false;ng.beginSiege();assert.equal(nanoXP,95);assert.ok(ng.captured.has("E19"));
+assert.ok(nanoMessages.some(m=>m.includes("꽥꽥 나노팹 공동장비 심사")));
+ng.unlockNanoLore();assert.equal(nanoXP,95);
+nanoReady=true;ng.unlockNanoLore();ng.unlockNanoLore();assert.equal(nanoXP,110);
+ng.beginSiege();assert.equal(nanoXP,110);
+const nanoReload=build(NK,nanoStore);nanoReload.unlockNanoLore();assert.equal(nanoXP,110);
+assert.ok(nanoReload.captured.has("E19"));
+const nanoEntry=lore.find(x=>x.id==="f_quackist_nanofab");
+assert.equal(nanoEntry.cat,"true");assert.equal(nanoEntry.d,undefined);
+assert.equal(nanoEntry.src,"https://semireserv.kaist.ac.kr/");
+console.log("PASS QUACKIST E19 shared equipment: exact site, timing, wrong answers, range, delayed lore, independent lab award and reload");

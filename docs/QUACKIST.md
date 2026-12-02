@@ -125,3 +125,8 @@
 - 사실: [2025 항공우주공학과 Safety Day](https://ae.kaist.ac.kr/boards/view/board_news/13662/18/)에서 2025-04-08 안전교육 대상 및 교육 주제 확인, [학과 W10 공지](https://ae.kaist.ac.kr/boards/view/board_notice/11614/280/)와 campus.json의 W10 lab 대조. 창작: 깃털 모형 시험, 안전 심사, 인증 보상. 전승 없음, 실제 시설 이용과 무관. 기존 외곽 트리거/에셋 유지.
 - 구현: W10만 별도 안전 퀴즈/성공 대사 및 사실 도감 해금. 40 XP + 독립 도감 15 XP, 최초 연구윤리 도감 미획득 시 기존 15 XP도 가능. 거리/군단/6초 요건, 기존 저장과 학위 유지. 신규 키보드 브라우저 경로 추가.
 - 검증: 실제 미션 코드 추출 3개 및 지도 fixture 276 assertions 통과(JS 실행 환경 Node 모의 어댑터), 수정 JS 구문과 JSON 파싱 통과. 신규 실제 Chromium/Node CI 미확인. 다음: W10 현장 키보드 CI 확인, 이전 human-rig 실패 원인 확인만 수행(범위 외 수정 금지), 실제 보급·5마리 모집 브라우저 경로 검토. main 병합/배포 금지.
+
+## 2026-12-02: 식량 브라우저 검증 및 E19 꽥꽥 나노팹
+- 이전 a443a49의 Node CI [46802273979](https://github.com/yj-yu/kaist-rpg/actions/runs/46802273979) 성공, Chromium [46802274052](https://github.com/yj-yu/kaist-rpg/actions/runs/46802274052) 4개 job 모두 성공. W2 식량 보급, 무료 3→유료 5 동료, 재보급 및 리로드 검증 포함. 별도 human rig CI 실패는 범위 외. 최신 main 39c6ee5, #6 036f749, #30 시작 a443a49; main 대비 뒤처짐 0.
+- 사실: [KAIST 공동장비 안내](https://semireserv.kaist.ac.kr/)에 나노종합기술원 교육용팹이 포함된다. [KAIST 전기및전자공학부 연구센터 안내](https://ee.kaist.ac.kr/research-centers/)에서 E19 위치를 확인하고 기존 campus.json lab 분류와 대조. 창작: 깃털 센서, 공동장비 이용 규칙 퀴즈와 인증. 실제 시설 접근·예약 권한과 무관하며 새로운 전승 없음. 기존 외곽/모델 사용.
+- E19 전용 6초 심사, 두 동료 및 거리 조건, 40 XP 및 독립 사실 도감 15 XP(최초 연구동이면 기존 연구윤리 15 XP도 가능). 기존 일반 연구동 퀴즈·학위 유지. 실제 코드 추출 회귀 및 E19 현장 키보드 검증 경로 추가. 신규 CI 결과 확인 전 Draft 유지. 다음: E19 CI 결과 확인, 실패 시 실제 외곽 fixture 검토. main 병합·배포 금지.
