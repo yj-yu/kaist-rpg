@@ -11,11 +11,11 @@ K.onBuilt(()=>{
  top.style.cssText="position:absolute;inset:0 0 auto;height:12%;background:linear-gradient(#000,#000d)";
  bottom.style.cssText="position:absolute;inset:auto 0 0;height:25%;background:linear-gradient(transparent,#000 72%);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:3vh;box-sizing:border-box;text-align:center";
  const chapter=document.createElement("small");chapter.style.cssText="color:#eac778;letter-spacing:.25em;font-size:12px";
- const line=document.createElement("strong");line.style.cssText="font-size:clamp(22px,5vw,48px);text-shadow:0 2px 8px #000;margin:8px 12px";
+ const line=document.createElement("strong");line.setAttribute("aria-live","polite");line.setAttribute("aria-atomic","true");line.style.cssText="font-size:clamp(22px,5vw,48px);text-shadow:0 2px 8px #000;margin:8px 12px";
  const skip=document.createElement("button");skip.type="button";skip.textContent=L("건너뛰기","Skip");skip.style.cssText="pointer-events:auto;background:#222;color:#fff;border:1px solid #aaa;border-radius:6px;padding:6px 14px";
  bottom.append(chapter,line,skip);overlay.append(top,bottom);document.body.appendChild(overlay);
  let shot=null,played=false;
- const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ const reduced=matchMedia("(prefers-reduced-motion: reduce)");
  const target=new T.Vector3(),desired=new T.Vector3();
  function finish(){
   if(!shot)return;
@@ -24,11 +24,10 @@ K.onBuilt(()=>{
  function start(){
   if(played||shot||!K.waterbirds?.possessed)return;
   played=true;
-  if(reduced){K.toast?.(L("나는 군단이다!","I am the legion!"),true);return;}
   shot={t:0,bird:K.waterbirds.possessed};
   K.gooseCinema.active=true;overlay.hidden=false;
   chapter.textContent="QUACKIST";
-  line.textContent=L("석림지, 평화롭던 어느 날...","At the pond, on a peaceful day...");
+  line.textContent=L("실제 KAIST: 오리연못 곁 거위들의 횡단보도","Real KAIST: a goose crossing by the pond");
  }
  skip.addEventListener("click",finish);
  addEventListener("keydown",e=>{if(shot&&e.code==="Escape"){e.preventDefault();e.stopImmediatePropagation();finish();}},true);
@@ -41,8 +40,9 @@ K.onBuilt(()=>{
   if(shot.t>=5.5){finish();return;}
   const p=shot.bird.position,yaw=P.yaw;
   const t=shot.t,phase=t<1.8?0:t<3.5?1:2;
-  const captions=[L("석림지, 평화롭던 어느 날...","At the pond, on a peaceful day..."),L("한 마리의 거위가 고개를 들었다.","One goose raised its head."),L("나는 군단이다!","I AM THE LEGION!")];
+  const captions=[L("실제 KAIST: 오리연못 곁 거위들의 횡단보도","Real KAIST: a goose crossing by the pond"),L("한 마리의 거위가 고개를 들었다.","One goose raised its head."),L("나는 군단이다!","I AM THE LEGION!")];
   if(line.textContent!==captions[phase])line.textContent=captions[phase];
+  if(reduced.matches)return;
   const angle=yaw+(.95-t*.30),dist=phase===0?7:phase===1?3.4:9;
   target.set(p.x,p.y+.65,p.z);
   desired.set(p.x+Math.sin(angle)*dist,p.y+(phase===0?3.2:phase===1?1.1:3.8),p.z+Math.cos(angle)*dist);

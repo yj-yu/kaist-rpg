@@ -43,6 +43,7 @@ module.exports = async ({ browser, base }) => {
       });
       await page.getByRole("button", { name: "거위 (G)", exact: true }).tap();
       await page.getByRole("button", { name: "주먹", exact: true }).tap();
+      await page.getByRole("button", { name: "건너뛰기", exact: true }).tap();
       // Stage the recruited group outside E14; only the on-screen action can sign.
       await page.evaluate(() => {
         const K = window.__g, birds = K.waterbirds;

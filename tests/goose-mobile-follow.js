@@ -22,6 +22,7 @@ module.exports = async ({ browser, base }) => {
     });
     await toggle.tap();
     await page.getByRole("button", { name: "주먹", exact: true }).tap();
+    await page.getByRole("button", { name: "건너뛰기", exact: true }).tap();
     const ids = await page.evaluate(() => window.__g.waterbirds.flock
       .flatMap((bird, i) => bird.mode === "escort" ? [i] : []));
     assert.ok(ids.length >= 2 && ids.length <= 3, "two or three free escorts; no supplies yet");

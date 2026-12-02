@@ -4,6 +4,10 @@ on:
     paths:
       - 'tests/quackist-browser.js'
       - 'tests/goose-mobile-follow.js'
+      - 'tests/goose-cinema-controls.js'
+      - 'goose-cinema.js'
+      - 'goose-legion-fx.js'
+      - 'index.html'
       - 'tests/goose-peace-treaty.js'
       - 'campus-waterbirds.js'
       - 'player.js'
@@ -36,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [goose-mobile-follow, goose-peace-treaty]
+        test: [goose-mobile-follow, goose-peace-treaty, goose-cinema-controls]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

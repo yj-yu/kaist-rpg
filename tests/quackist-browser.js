@@ -95,6 +95,7 @@ module.exports = async ({ browser, base }) => {
     await stageBirds();
     await press("g");
     await press("f");
+    await press("Escape"); // skip first-assembly captions; dedicated cinema test covers them
     assert.ok((await state()).followers >= 2);
     const markerCount=()=>page.evaluate(()=>window.__g.scene.children.filter(o=>o.name==="goose-escort-chevron"&&o.visible).length);
     await advance(1);
@@ -139,6 +140,7 @@ module.exports = async ({ browser, base }) => {
     await stageBirds();
     await press("g");
     await press("f");
+    await press("Escape"); // a new page plays the first-assembly scene again
     assert.ok((await state()).followers >= 2);
     await press("e");
     const repeat = await state();
