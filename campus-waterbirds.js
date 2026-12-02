@@ -1018,7 +1018,27 @@
       if(Array.isArray(data))for(const key of data)if(validKeys.has(key))captured.add(key);
     } catch(e){}
     function saveCaptures(){try{localStorage.setItem(saveKey,JSON.stringify([...captured]));}catch(e){}}
-    const MAX_FOLLOWERS=5;
+    const MAX_FOLLOWERS=5, FREE_FOLLOWERS=3, MAX_RATIONS=3;
+    // Fictional session supplies, not real food for wild birds.
+    let rations=0;
+    function recruitFollower(bird){
+      if(!possessed||followers.has(bird)||followers.size>=MAX_FOLLOWERS||bird.mode!=="patrol"||!bird.hp||bird.recoil)return false;
+      if(followers.size>=FREE_FOLLOWERS){
+        if(rations<=0)return false;
+        rations--;
+      }
+      followers.add(bird);bird.mode="escort";bird.trail.length=0;
+      return true;
+    }
+    function refillRations(B){
+      if(!possessed||B.b.k!=="food"||!captured.has(targetKey(B)))return false;
+      const p=K.player.pos;
+      if(K.distToBuilding(B,p.x,p.z)>8)return false;
+      const added=MAX_RATIONS-rations;
+      rations=MAX_RATIONS;
+      K.toast?.(added>0?L("[창작] 군단 보급 +"+added+" (4~5번째 동료 모집)","[Fiction] Flock supplies +"+added+" (recruit fourth and fifth escorts)"):L("군단 보급이 가득 찼어요.","Flock supplies are full."));
+      return true;
+    }
     const missions={
       food:["학식 연구소","Cafeteria research lab"],
       library:["조용한 꽥꽥 학회","Silent honk symposium"],
@@ -1099,7 +1119,7 @@
       const title=L(...missions[B.b.k]);
       K.rpg?.addXP(40,title);
       K.toast?.(L("점령 완료: ","Captured: ")+title,true);
-      if(after.supplies>before.supplies)K.toast?.(L("[창작] 군단 식량 보급소 확보!","[Fiction] Flock supply station secured!"),true);
+      if(after.supplies>before.supplies){K.toast?.(L("[창작] 군단 식량 보급소 확보!","[Fiction] Flock supply station secured!"),true);refillRations(B);}
       if(after.degree&&!before.degree)K.toast?.(L("[창작] 거위 학위 취득: 꽥꽥 공학사!","[Fiction] Goose degree earned: Bachelor of Honk Engineering!"),true);
     }
     function releaseFollower(bird) {
@@ -1157,6 +1177,7 @@
       const B=targetBuilding();
       if(!B){K.toast?.(explorationClue());return true;}
       if(captured.has(targetKey(B))){
+        if(refillRations(B))return true;
         if(B.b.d==="E14"&&researchProgress().degree&&!peaceComplete()){
           const p=K.player.pos;
           const nearby=[...followers].filter(b=>b.mode==="escort"&&b.hp>0&&!b.recoil&&b.position.distanceToSquared(p)<=100).length;
@@ -1193,7 +1214,7 @@
     function releaseGoose() {
       if(!possessed)return false;
       const bird=possessed,P=K.player;
-      possessed=null;siege=null;
+      possessed=null;siege=null;rations=0;
       for(const follower of [...followers])releaseFollower(follower);
       bird.trail.length=0;
       if(bird.hp>0 && !bird.recoil){
@@ -1241,16 +1262,19 @@
         .sort((a,b)=>a.position.distanceToSquared(p)-b.position.distanceToSquared(p));
       for(const b of candidates){
         if(followers.size>=MAX_FOLLOWERS)break;
-        followers.add(b);b.mode="escort";b.trail.length=0;
+        if(!recruitFollower(b))break;
       }
       K.toast?.(L("꽥! 거위 군단 ","HONK! Flock ")+followers.size+"/"+MAX_FOLLOWERS);
+      if(followers.size>=FREE_FOLLOWERS&&followers.size<MAX_FOLLOWERS&&rations===0&&candidates.some(b=>b.mode==="patrol")){
+        K.toast?.(L("식당을 인증하고 E로 보급하면 동료를 다섯 마리까지 모집할 수 있어요.","Certify a cafeteria and use E to resupply for up to five escorts."));
+      }
       if(!siege && before<2 && followers.size>=2){K.toast?.(explorationClue());K.emit("gooseLegion");}
       return true;
     }
     K.waterbirds={flock,crossing:crossingState,shouldYield,
       get possessed(){return possessed;},toggleGoose,releaseGoose,honk,beginSiege,
       gooseStatus:()=>({active:!!possessed,followers:followers.size,captured:captured.size,progress:siege?Math.min(1,siege.elapsed/6):null,
-        ...researchProgress(),peace:peaceComplete(),
+        ...researchProgress(),rations,peace:peaceComplete(),
         puzzle:siege?.quiz?{kind:siege.B.b.k,question:L(...quizFor(siege.B).question),choice:L(...quizFor(siege.B).choices[siege.choice].label),index:siege.choice+1,total:quizFor(siege.B).choices.length,ready:siegeReady()}:null}),
       humanPosition:()=>human?.pos,
       roomState:()=>[pond.anger,pond.focus,crossingStart,crossed,Number(armed),Number(crossingState.active)],

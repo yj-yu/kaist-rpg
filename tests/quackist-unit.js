@@ -8,7 +8,7 @@ const build=new Function("K","localStorage",`
   let possessed=true;
   const L=(ko,en)=>ko;
   ${src.slice(start,end)}
-  return {followers,captured,beginSiege,tickSiege,researchProgress,peaceComplete,unlockPeaceLore,cancelSiege,explorationClue,get siege(){return siege;}};
+  return {followers,captured,beginSiege,tickSiege,researchProgress,peaceComplete,unlockPeaceLore,cancelSiege,explorationClue,recruitFollower,refillRations,get rations(){return rations;},get siege(){return siege;}};
 `);
 const B={b:{in:true,d:"E-test",k:"lecture"}},other={b:{in:true,d:"W-test",k:"food"}};
 const library={b:{in:true,d:"E-library",k:"library"}};
@@ -65,3 +65,30 @@ assert.equal(build(K,store).captured.has("E-lab"),true);
 endingReload.beginSiege();assert.equal(xp,280);
 store.v='["bogus","E-test",3]';assert.equal(build(K,store).peaceComplete(),false);assert.deepEqual([...build(K,store).captured],["E-test"]);
 console.log("PASS QUACKIST: prerequisites, timing, wrong/correct answer, range, duplicate prevention, reload, regular mission, invalid save");
+
+ // PR #30: supplies are session-only; certified cafeterias refill without XP.
+const rationStore={v:null,getItem(){return this.v;},setItem(k,v){this.v=v;}};
+let rationXP=0;target=other;distance=0;
+const supplyGame=build({...K,rpg:{addXP(n){rationXP+=n;}}},rationStore);
+const bird=()=>({mode:"patrol",hp:84,trail:[],position:{distanceToSquared:()=>0}});
+const squad=Array.from({length:7},bird);
+assert.equal(supplyGame.rations,0);
+assert.equal(supplyGame.refillRations(other),false);
+for(let i=0;i<3;i++)assert.equal(supplyGame.recruitFollower(squad[i]),true);
+assert.equal(supplyGame.recruitFollower(squad[0]),false);
+assert.equal(supplyGame.recruitFollower(squad[3]),false);
+supplyGame.beginSiege();supplyGame.tickSiege(6);
+assert.equal(rationXP,40);assert.equal(supplyGame.rations,3);
+assert.equal(supplyGame.recruitFollower(squad[3]),true);
+assert.equal(supplyGame.recruitFollower(squad[4]),true);
+assert.equal(supplyGame.rations,1);
+assert.equal(supplyGame.recruitFollower(squad[5]),false);
+assert.equal(supplyGame.rations,1);
+distance=9;assert.equal(supplyGame.refillRations(other),false);
+supplyGame.beginSiege();assert.equal(supplyGame.rations,1);
+distance=0;supplyGame.beginSiege();assert.equal(supplyGame.rations,3);
+supplyGame.beginSiege();assert.equal(rationXP,40);
+const rationReload=build({...K,rpg:{addXP(n){rationXP+=n;}}},rationStore);
+assert.equal(rationReload.rations,0);assert.equal(rationReload.captured.has("W-test"),true);
+rationReload.beginSiege();assert.equal(rationReload.rations,3);assert.equal(rationXP,40);
+console.log("PASS QUACKIST supplies");

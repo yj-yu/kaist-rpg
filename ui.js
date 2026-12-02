@@ -308,6 +308,7 @@
         if(gs?.active){
           msg=L("군단 ","Flock ")+gs.followers+"/5 | "+L("점령 ","Captured ")+gs.captured+"\n"+L("F 모집 / E 임무 / G 복귀","F recruit / E mission / G return");
           if(gs.progress!==null)msg+=" | "+Math.floor(gs.progress*100)+"%";
+          msg+=" | "+L("보급 ","Supplies ")+gs.rations+"/3";
           if(gs.puzzle)msg+="\n"+gs.puzzle.question+"\n"+gs.puzzle.index+"/"+gs.puzzle.total+" "+gs.puzzle.choice+"\n"+(gs.puzzle.ready?L("F 변경 / E 제출","F change / E submit"):L("동료를 기다리세요","Wait for escorts"));
           else if(gs.degree)msg+="\n"+(gs.peace?L("평화 협정 완료","Peace treaty signed"):L("본관 E14에서 평화 협정","Peace treaty at E14"));
           if(h.textContent!==msg)h.textContent=msg;
