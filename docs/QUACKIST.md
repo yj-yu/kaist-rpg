@@ -147,3 +147,5 @@
 - 사실: [KAIST 도서관 협업공간 이용안내](https://library.kaist.ac.kr/libGuidance/libUse/fcltyGuidance/fcltyGuidanceGroup.do)의 ERP/도서관 앱 예약 방법을 E9/N10 퀴즈와 사실 도감에 반영. 창작: 거위 발표 연습 및 가상 인증, 실제 예약/출입과 무관. 전승 없음.
 - 기존 키보드 브라우저 경로에서 실제 획득한 W2/강의동 인증 상태로 E9 퀴즈, E14 인증, 협정, 중복 XP 방지, 인간 복귀/재접속을 검사하도록 확장. 실제 외곽에 테스트용으로 위치를 배치하며 인증은 실제 키 입력만 사용(장거리 보행 검증은 아님). 기존 모바일 최소 인증 fixture 유지.
 - 실제 미션 추출 테스트 319 assertions 통과(JS 실행 환경 Node 모의 어댑터), JS 구문/로어 JSON 파싱 통과. 신규 실제 Chromium/Node CLI 결과 미확인. 다음: 새 CI에서 E9/E14 및 HUD 확인, 실패 시 외곽 fixture 및 입력 순서 수정. main 병합/배포 금지.
+
+- 실행 중 main이 9b393c2로 갱신되어 기존 실패하던 human-rig 워크플로 삭제만 반영되었음을 확인했다. 해당 main 변경을 이 통합 브랜치에 보존 병합하고 기존 거위 Node/Chromium 워크플로와 게임 코드를 유지했다. #6의 base 갱신은 별도 검토. main 자체 변경 및 배포 없음.
