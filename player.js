@@ -366,7 +366,10 @@
       if(gs?.active){
         const label=I18N.L("거위 군단 "+gs.followers+"/5 | 점령 "+gs.captured+"\nF 모집 / E 점령 / G 복귀","Flock "+gs.followers+"/5 | Captured "+gs.captured+"\nF recruit / E capture / G return")+(gs.progress===null?"":"\n"+Math.floor(gs.progress*100)+"%");
         const puzzle=gs.puzzle;
-        const research=(gs.peace?I18N.L("\n평화 협정 완료","\nPeace treaty signed"):gs.degree?I18N.L("\n본관(E14)에서 평화 협정","\nPeace treaty at Main Building (E14)"):"")+I18N.L("\n보급소 "+gs.supplies+" | "+(gs.degree?"꽥꽥 공학사":"학위: 식당+강의동+도서관"),"\nSupplies "+gs.supplies+" | "+(gs.degree?"Bachelor of Honk Engineering":"Degree: food + lecture + library"));
+        const missing=gs.degreeMissing;
+        const degreeLabels={food:["식당","Food"],lecture:["강의동","Lecture"],library:["도서관","Library"]};
+        const checklist=Object.entries(degreeLabels).map(([kind,names])=>(missing.includes(kind)?"○ ":"✓ ")+I18N.L(...names)).join("  ");
+        const research=(gs.peace?I18N.L("\n평화 협정 완료","\nPeace treaty signed"):gs.degree?I18N.L("\n본관(E14)에서 평화 협정","\nPeace treaty at Main Building (E14)"):"")+I18N.L("\n보급소 "+gs.supplies+" | "+(gs.degree?"꽥꽥 공학사":"학위 "+(3-missing.length)+"/3"),"\nSupplies "+gs.supplies+" | "+(gs.degree?"Bachelor of Honk Engineering":"Degree "+(3-missing.length)+"/3"))+"\n"+checklist;
         const display=puzzle?label+"\n"+puzzle.question+"\n"+puzzle.index+"/"+puzzle.total+" "+puzzle.choice+"\n"+(puzzle.ready?(puzzle.kind==="lecture"?I18N.L("F: 과목 변경 / E: 제출","F: change course / E: submit"):I18N.L("F: 답 변경 / E: 제출","F: change answer / E: submit")):I18N.L("군단 두 마리가 도착할 때까지 기다리세요.","Wait for two flock members.")):label;
         const rationText=I18N.L("\n보급식량 "+gs.rations+"/"+gs.rationCapacity+" (기본 동료 3마리)","\nRations "+gs.rations+"/"+gs.rationCapacity+" (3 free escorts)");
         if(gooseStatus.textContent!==display+research+rationText)gooseStatus.textContent=display+research+rationText;

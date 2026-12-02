@@ -22,6 +22,7 @@ function addFollowers(game){
 let loreAwards=0,loreReady=false;
 K.lore={state:{got:{}},find(id){if(!loreReady||this.state.got[id])return false;this.state.got[id]=1;loreAwards++;return true;}};
 const g=build(K,store);
+assert.deepEqual(g.researchProgress().degreeMissing,["food","lecture","library"]);
 g.beginSiege();assert.equal(g.siege,null,"requires two escorts");
 addFollowers(g);
 g.beginSiege();g.tickSiege(5);assert.equal(g.siege.quiz,false);
@@ -37,12 +38,13 @@ addFollowers(loaded);loaded.beginSiege();assert.equal(loaded.siege,null,"reload 
 target=other;loaded.beginSiege();loaded.tickSiege(6);assert.equal(xp,80,"non-lecture mission unchanged");
 assert.equal(loaded.researchProgress().supplies,1);
 assert.equal(loaded.researchProgress().degree,false);
+assert.deepEqual(loaded.researchProgress().degreeMissing,["library"]);
 target=library;loaded.beginSiege();loaded.tickSiege(6);
 assert.equal(loaded.siege.quiz,true);
 loaded.beginSiege();assert.equal(xp,80,"library wrong answer no reward");
 loaded.siege.choice=1;loaded.beginSiege();assert.equal(xp,120);
 assert.equal(loaded.researchProgress().degree,true);
-assert.deepEqual(build(K,store).researchProgress(),{supplies:1,degree:true});
+assert.deepEqual(build(K,store).researchProgress(),{supplies:1,degree:true,degreeMissing:[]});
 target=admin;loaded.beginSiege();loaded.tickSiege(6);assert.equal(xp,160);
 distance=9;loaded.beginSiege();assert.equal(xp,160,"peace requires close approach");
 distance=0;loaded.followers.clear();loaded.beginSiege();assert.equal(xp,160,"peace requires flock");

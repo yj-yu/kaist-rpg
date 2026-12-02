@@ -283,6 +283,50 @@ module.exports = async ({ browser, base }) => {
     const refilled=await state();
     assert.equal(refilled.rations,3);
     assert.equal(refilled.xp,stocked.xp,"repeat supply gives no XP");
+    // Continue with the earned lecture and W2 certifications, not seeded progress.
+    assert.equal(refilled.degree,false);
+    assert.deepEqual(refilled.degreeMissing,["library"]);
+    assert.match(await hud.innerText(), /Degree 2\/3/);
+    assert.match(await hud.innerText(), /○ Library/);
+    const stageDelegation=key=>page.evaluate(key=>{
+      const K=window.__g,B=K.buildings.find(B=>B.b.d===key);
+      if(!B)throw Error("Missing degree site "+key);
+      for(const [bx,bz] of B.p)for(const [dx,dz] of [[3,0],[-3,0],[0,3],[0,-3]]){
+        const x=bx+dx,z=bz+dz;
+        if(K.player.blocked(x,z)||K.vehicles.occupiedAt(x,z)||K.roadAt(x,z)||K.distToBuilding(B,x,z)<1)continue;
+        if(K.buildingsNear(x,z,12).some(other=>other!==B&&K.distToBuilding(other,x,z)<=8))continue;
+        K.player.pos.set(x,K.walkHeightAt(x,z),z);
+        for(const bird of K.waterbirds.flock)if(bird.mode==="escort"||bird===K.waterbirds.possessed)bird.position.copy(K.player.pos);
+        return;
+      }
+      throw Error("Missing walkable degree approach "+key);
+    },key);
+    await stageDelegation("E9");
+    await press("e");await advance(190);
+    assert.match(await hud.innerText(), /Goose symposium/);
+    assert.equal((await state()).puzzle?.ready,true);
+    await press("e");assert.equal((await state()).xp,refilled.xp);
+    await press("f");await advance(30);await press("e");await advance(1);
+    const graduate=await state();
+    assert.equal(graduate.degree,true);
+    assert.deepEqual(graduate.degreeMissing,[]);
+    assert.ok(graduate.captures.includes("E9"));
+    assert.equal(graduate.xp,refilled.xp+55);
+    assert.match(await hud.innerText(), /Bachelor of Honk Engineering/);
+    assert.match(await hud.innerText(), /✓ Library/);
+    await stageDelegation("E14");
+    await press("e");await advance(190);
+    const hall=await state();
+    assert.ok(hall.captures.includes("E14"));
+    assert.equal(hall.peace,false);
+    assert.equal(hall.xp,graduate.xp+40);
+    await press("e");await advance(1);
+    const ending=await state();
+    assert.equal(ending.peace,true);
+    assert.equal(ending.xp,hall.xp+95);
+    assert.match(await hud.innerText(), /Peace treaty signed/);
+    await press("e");await advance(1);
+    assert.equal((await state()).xp,ending.xp,"no second treaty reward");
     await press("g");await advance(1);
     const releasedFlock=await state();
     assert.equal(releasedFlock.followers,0);
@@ -296,7 +340,12 @@ module.exports = async ({ browser, base }) => {
     assert.ok(foodReload.captures.includes("W2"));
     assert.equal(foodReload.rations,0);
     assert.equal(foodReload.followers,0);
-    assert.equal(foodReload.xp,stocked.xp);
+    assert.equal(foodReload.xp,ending.xp);
+    assert.equal(foodReload.degree,true);
+    assert.deepEqual(foodReload.degreeMissing,[]);
+    assert.equal(foodReload.peace,true);
+    assert.deepEqual(foodReload.captures,ending.captures);
+    assert.equal(await page.evaluate(()=>!!window.__g.lore.state.got.t_quackist_peace),true);
     assert.equal(await page.evaluate(()=>!!window.__g.lore.state.got.f_quackist_cafeterias),true);
     assert.deepEqual(errors,[],"no uncaught browser errors");
   } finally {

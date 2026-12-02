@@ -1097,11 +1097,11 @@
     // https://library.kaist.ac.kr/libGuidance/libUse/fcltyGuidance/fcltyGuidanceGroup.do
     const librarySites=new Set(["E9","N10"]);
     const collaborationQuiz={
-      fact:["[사실] 학술문화관(E9)과 교양분관(N10)에는 그룹스터디룸이 있습니다.","[Fact] E9 and N10 libraries provide group study rooms."],
+      fact:["[사실] 학술문화관(E9)과 교양분관(N10)에는 그룹스터디룸이 있고, 도서관은 ERP 또는 앱을 통한 예약을 안내합니다.","[Fact] E9 and N10 provide group study rooms; KAIST Library lists ERP and its app as reservation channels."],
       question:["[창작] 거위 학회: 군단의 발표 연습 장소를 어디로 정할까요?","[Fiction] Goose symposium: where should the flock rehearse its presentation?"],
       choices:[
         {label:["조용한 개인 열람석에서 합창","Chant at quiet individual study seats"],correct:false},
-        {label:["그룹스터디룸에서 함께 연습","Rehearse together in a group study room"],correct:true},
+        {label:["예약 규칙을 확인하고 그룹스터디룸에서 연습","Check reservation rules and rehearse in a group study room"],correct:true},
         {label:["출입구를 막고 꽥꽥","Block the entrance and honk"],correct:false}
       ],
       retry:["개인 열람과 출입을 방해하지 않는 협업 공간을 골라 보세요. F로 선택을 바꾸세요.","Choose a collaboration space without disrupting quiet study or access. Press F to change your answer."]
@@ -1207,7 +1207,8 @@
         kinds.add(B.b.k);
         if(B.b.k==="food")supplies++;
       }
-      return progressCache={supplies,degree:["food","lecture","library"].every(k=>kinds.has(k))};
+      const degreeMissing=["food","lecture","library"].filter(k=>!kinds.has(k));
+      return progressCache={supplies,degree:degreeMissing.length===0,degreeMissing};
     }
     const peaceKey="kaist.quackist.peace.v1";
     let peace=false;
@@ -1321,11 +1322,8 @@
       }
     }
     const canCapture=B=>B.b.in && missions[B.b.k] && (B.b.k!=="club"||clubSites.has(B.b.d)) && (B.b.d || B.b.osm);
-    const degreeKinds=["food","lecture","library"];
     function missingDegreeKinds(){
-      const kinds=new Set(degreeKinds);
-      for(const B of K.buildings)if(B.b.in&&captured.has(targetKey(B)))kinds.delete(B.b.k);
-      return kinds;
+      return new Set(researchProgress().degreeMissing);
     }
     const needsTreaty=()=>researchProgress().degree&&!peaceComplete();
     function targetBuilding(){

@@ -139,3 +139,11 @@
 - 실제 미션 추출 테스트 3개 317 assertions 통과(JS 실행 환경의 Node 모의 어댑터), 수정 JS 구문/JSON 파싱 통과. 신규 GitHub CI 및 브라우저 결과 미확인. 다음: 신규 CI 확인, 실제 E14 인접/학위 안내 및 협정 동선 브라우저 회귀 확인. main 병합·배포 금지.
 
 - 모바일 협정 브라우저 fixture를 전체 인증에서 실제 지도 W2/E11/E9/E14 네 곳만 인증한 상태로 변경했다. 학위 상태와 미인증 선택 장소가 남아 있어도 협정/리로드/중복 보상 차단을 검증하도록 구성. 지도 fixture 검사 및 JS 구문 통과, 실제 Chromium 결과는 아직 미확인.
+
+
+## 2026-12-02: 학위 HUD 체크리스트와 실제 인증 연속 검증
+- 이전 head 62f85d3의 Node [46816801174](https://github.com/yj-yu/kaist-rpg/actions/runs/46816801174) 성공, Chromium [46816801038](https://github.com/yj-yu/kaist-rpg/actions/runs/46816801038) 4/4 성공(네 건물 최소 인증 fixture 포함). 별도 human-rig CI 실패는 범위 외. main 39c6ee5 대비 뒤처짐 0.
+- 실제 인증에 따른 학위 0~3/3 및 분야별 체크리스트를 한영 HUD에 추가. 기존 progressCache의 미충족 분야를 안내와 공유하고 저장/보상/모델은 그대로 유지.
+- 사실: [KAIST 도서관 협업공간 이용안내](https://library.kaist.ac.kr/libGuidance/libUse/fcltyGuidance/fcltyGuidanceGroup.do)의 ERP/도서관 앱 예약 방법을 E9/N10 퀴즈와 사실 도감에 반영. 창작: 거위 발표 연습 및 가상 인증, 실제 예약/출입과 무관. 전승 없음.
+- 기존 키보드 브라우저 경로에서 실제 획득한 W2/강의동 인증 상태로 E9 퀴즈, E14 인증, 협정, 중복 XP 방지, 인간 복귀/재접속을 검사하도록 확장. 실제 외곽에 테스트용으로 위치를 배치하며 인증은 실제 키 입력만 사용(장거리 보행 검증은 아님). 기존 모바일 최소 인증 fixture 유지.
+- 실제 미션 추출 테스트 319 assertions 통과(JS 실행 환경 Node 모의 어댑터), JS 구문/로어 JSON 파싱 통과. 신규 실제 Chromium/Node CLI 결과 미확인. 다음: 새 CI에서 E9/E14 및 HUD 확인, 실패 시 외곽 fixture 및 입력 순서 수정. main 병합/배포 금지.
