@@ -20,6 +20,18 @@ K.onBuilt(()=>{
  const T=K.T,P=K.player,R=K.rpg;
  const actors=[],key="nupzuki-collection-v1",seen=()=>R.state.done[key]||{};
  if(!R.state.done[key]||typeof R.state.done[key]!=="object"||Array.isArray(R.state.done[key]))R.state.done[key]={};
+ const companionKey="nupzuki-companion-v1";
+ let companion=null,chosen=null;
+ try{chosen=localStorage.getItem(companionKey);}catch(_){}
+ function choose(id){
+  const a=actors.find(a=>a.data[0]===id);
+  if(id!==null&&(!a||!seen()[id]))return false;
+  if(companion){K.scene.remove(companion);companion=null;}
+  chosen=id;
+  if(a&&id){companion=a.model.clone(true);companion.scale.setScalar(.85);companion.visible=false;K.scene.add(companion);}
+  try{if(id)localStorage.setItem(companionKey,id);else localStorage.removeItem(companionKey);}catch(_){}
+  return true;
+ }
  const blue=new T.MeshStandardMaterial({color:0x16a7db,roughness:.72});
  const white=new T.MeshStandardMaterial({color:0xf9fcff,roughness:.87});
  const black=new T.MeshStandardMaterial({color:0x11263a,roughness:.4});
@@ -64,6 +76,7 @@ K.onBuilt(()=>{
   if(data[0]==="shop")model.scale.setScalar(1.6);
   model.visible=false;K.scene.add(model);actors.push({data,model});
  }
+ if(chosen&&!choose(chosen))choose(null);
  const menu=document.getElementById("menu"),btn=document.createElement("button");btn.id="b-nupzuki";btn.type="button";btn.textContent="🟦";btn.title=L("넙죽이 도감","Neopjuki collection");btn.setAttribute("aria-label",btn.title);menu.appendChild(btn);
  const panel=document.createElement("dialog");panel.id="nupzuki-book";panel.style.cssText="width:min(420px,88vw);max-height:80dvh;overflow:auto;border:1px solid #92cee8;border-radius:14px;background:#f4fbff;color:#183a55;padding:18px;font:14px/1.5 system-ui";
  document.body.appendChild(panel);
@@ -74,7 +87,10 @@ K.onBuilt(()=>{
   K.closeCard?.();details.replaceChildren();
   title.textContent=L("넙죽이 도감","Nupzuki collection")+" "+actors.filter(a=>seen()[a.data[0]]).length+"/"+actors.length;
   for(const {data} of actors){
-   const p=document.createElement("p");p.textContent=(seen()[data[0]]?"✓ ":"○ ")+L(data[2],data[3])+" ("+data[1]+")";details.appendChild(p);
+   const p=document.createElement("p");p.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px";
+   const name=document.createElement("span");name.textContent=(seen()[data[0]]?"✓ ":"○ ")+L(data[2],data[3])+" ("+data[1]+")";p.append(name);
+   if(seen()[data[0]]){const b=document.createElement("button");b.type="button";b.textContent=chosen===data[0]?L("돌려보내기","Dismiss"):L("동행","Invite");b.onclick=()=>{choose(chosen===data[0]?null:data[0]);panel.close();open();};p.append(b);}
+   details.appendChild(p);
   }
   const note=document.createElement("p");note.textContent=L("학과별 의상과 대사는 비공식 게임용 창작입니다.","Department outfits and dialogue are unofficial fan-game creations.");details.appendChild(note);
   panel.showModal();
@@ -92,8 +108,26 @@ K.onBuilt(()=>{
  }
  hint.onclick=meet;
  addEventListener("keydown",e=>{if(e.code==="KeyJ"&&!e.repeat&&!e.target.matches?.("input,textarea,select,[contenteditable=true]")&&!document.querySelector("dialog[open]"))open();});
+ function safe(x,z){return !P.blocked(x,z)&&K.waterAt(x,z)==null&&Number.isFinite(K.walkHeightAt(x,z));}
+ function updateCompanion(dt){
+  if(!companion)return;
+  if(K.vehicles?.active||K.vehicles?.transition||K.combat?.down||K.combat?.recovering||K.waterbirds?.possessed){companion.visible=false;return;}
+  const p=companion.position;let target=null;
+  for(const angle of [0,.7,-.7,1.4,-1.4,2.1,-2.1,Math.PI]){
+   const a=P.yaw+angle,x=P.pos.x-Math.sin(a)*2.2,z=P.pos.z-Math.cos(a)*2.2;
+   if(safe(x,z)){target=[x,z];break;}
+  }
+  if(!target){companion.visible=false;return;}
+  const [x,z]=target,d=Math.hypot(x-p.x,z-p.z);
+  if(!companion.visible||d>18){p.set(x,K.walkHeightAt(x,z),z);companion.visible=true;return;}
+  if(d>.16){const step=Math.min(d,Math.min(dt,.1)*Math.max(3,Number(P.speed)||0)*1.25),nx=p.x+(x-p.x)*step/d,nz=p.z+(z-p.z)*step/d;
+   if(safe(nx,nz)){companion.rotation.y=Math.atan2(nx-p.x,nz-p.z);p.set(nx,K.walkHeightAt(nx,nz),nz);}
+   else{companion.visible=false;}
+  }
+ }
  let elapsed=0;
  K.onFrame(dt=>{
+  updateCompanion(dt);
   elapsed+=dt;if(elapsed<.15)return;elapsed=0;
   nearest=null;let best=5;
   for(const a of actors){
@@ -105,6 +139,6 @@ K.onBuilt(()=>{
   hint.hidden=!nearest||!eligible();
   if(!hint.hidden)hint.textContent=L("넙죽이에게 인사","Greet Nupzuki")+" ("+L(nearest.data[2],nearest.data[3])+")";
  });
- K.nupzuki={actors,open,meet,status:()=>({total:actors.length,collected:actors.filter(a=>seen()[a.data[0]]).length})};
+ K.nupzuki={actors,open,meet,choose,get companion(){return companion;},status:()=>({total:actors.length,collected:actors.filter(a=>seen()[a.data[0]]).length,companion:chosen})};
 });
 })();
