@@ -1,5 +1,8 @@
 name: QUACKIST integration browser checks
 on:
+  push:
+    branches: [main]
+    paths: ['campus-waterbirds.js','player.js','ui.js','goose-cinema.js','gwanak-*.js','gwanak-*.css','tests/quackist-*.js','tests/goose-mobile-return.js','index.html','.github/workflows/quackist-browser.yml']
   pull_request:
     branches: [main]
     paths: ['campus-waterbirds.js','player.js','ui.js','goose-cinema.js','gwanak-*.js','gwanak-*.css','tests/quackist-*.js','tests/goose-mobile-return.js','index.html','.github/workflows/quackist-browser.yml']

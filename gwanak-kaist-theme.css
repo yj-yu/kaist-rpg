@@ -155,3 +155,7 @@
 #hud #hint.gk-goose-hint{white-space:pre-line;width:max-content;max-width:min(460px,calc(100vw - 32px));max-height:30dvh;overflow:auto;border-radius:12px;font-size:12px;pointer-events:auto}
 @media(max-width:760px){#hud #hint.gk-goose-hint{max-width:calc(100vw - 32px);font-size:11px}}
 @media(max-height:560px) and (pointer:coarse){#hud #hint.gk-goose-hint{max-width:calc(100vw - 280px);max-height:35dvh}}
+
+/* The skippable cinematic owns the screen until it finishes; no HUD input behind it. */
+body.gk-goose-cinema #hud{visibility:hidden;pointer-events:none}
+body.gk-goose-cinema #hud *{pointer-events:none!important}

@@ -1033,9 +1033,9 @@
       fact:["[사실] OTL은 SPARCS의 과목사전 및 모의시간표 서비스입니다.","[Fact] OTL is SPARCS's course dictionary and mock timetable service."],
       question:["[창작] 거위 수강신청: 꽥역학 09–10시, 연못학 11–12시. 어느 수업을 추가할까요?","[Fiction] Goose timetable: Honk Mechanics 09–10, Pond Studies 11–12. Add which course?"],
       choices:[
-        {label:["날개역학 09–10시","Wing Mechanics 09–10"],correct:false},
-        {label:["군집연구 10–11시","Flock Research 10–11"],correct:true},
-        {label:["부리공학 11–12시","Beak Engineering 11–12"],correct:false}
+        {label:["날개역학 09–10시","Wing Mechanics 09–10"],correct:false,feedback:["9시 꽥역학과 시간이 겹쳐요. F로 다른 과목을 선택하세요.","This overlaps Honk Mechanics at 09:00. Press F to choose another course."]},
+        {label:["군집연구 10–11시","Flock Research 10–11"],correct:true,feedback:["10시부터 11시까지 빈 시간에 군집연구를 넣었어요!","Flock Research fits in the free 10–11 slot!"]},
+        {label:["부리공학 11–12시","Beak Engineering 11–12"],correct:false,feedback:["11시 연못학과 시간이 겹쳐요. F로 다른 과목을 선택하세요.","This overlaps Pond Studies at 11:00. Press F to choose another course."]}
       ]
     };
     // Fact: the Academic Cultural Complex is a study, culture and collaboration space.
@@ -1098,26 +1098,54 @@
         bird.mode="patrol";bird.trail.length=0;bird.gait=0;patrol(bird,0);
       }
     }
+    const canCapture=B=>B.b.in && missions[B.b.k] && (B.b.d || B.b.osm);
     function targetBuilding(){
       const p=K.player.pos;
       return K.buildingsNear(p.x,p.z,12)
-        .filter(B=>B.b.in && missions[B.b.k] && (B.b.d || B.b.osm))
+        .filter(canCapture)
         .map(B=>({B,d:K.distToBuilding(B,p.x,p.z)}))
         .filter(x=>x.d<=8)
         .sort((a,b)=>a.d-b.d)[0]?.B || null;
     }
     const targetKey=B=>B.b.d || "osm"+B.b.osm;
+    // Only scan the map on a player action, not every frame.
+    function explorationClue(){
+      if(followers.size<2)return L("F 또는 꽥꽥 버튼으로 동료 두 마리를 모으세요.","Recruit two companions with F or the Honk button.");
+      const p=K.player.pos,degree=researchProgress().degree;
+      const owned=new Set(K.buildings.filter(B=>captured.has(targetKey(B))).map(B=>B.b.k));
+      const missing=["food","lecture","library"].filter(k=>!owned.has(k));
+      let nearest=null,distance=Infinity;
+      for(const B of K.buildings){
+        if(!canCapture(B)||captured.has(targetKey(B)))continue;
+        if(!degree&&!missing.includes(B.b.k))continue;
+        const d=K.distToBuilding(B,p.x,p.z);
+        if(Number.isFinite(d)&&d<distance){nearest=B;distance=d;}
+      }
+      if(degree&&!peaceComplete()){
+        const B=K.buildings.find(b=>b.b.d==="E14");
+        if(B){nearest=B;distance=K.distToBuilding(B,p.x,p.z);}
+      }
+      if(!nearest)return peaceComplete()?L("평화 협정 완료! 군단과 캠퍼스를 자유롭게 탐험하세요.","Peace treaty signed! Explore the campus with your flock."):L("지도에서 다음 연구 장소를 찾아보세요.","Find the next research site on the map.");
+      const b=nearest.b,name=L(b.n||b.d||targetKey(nearest),b.en||b.n||b.d||targetKey(nearest));
+      return L("다음 목표: ","Next goal: ")+(b.d&&name!==b.d?b.d+" ":"")+name+" ("+Math.ceil(distance)+" m). "+L("군단과 8m 안에서 E 또는 임무 버튼.","Bring the flock within 8 m and press E or the mission button.");
+    }
+    function cancelSiege(){
+      if(!possessed||!siege)return false;
+      siege=null;K.toast?.(L("거위 임무를 취소했어요.","Goose mission cancelled."));return true;
+    }
     function beginSiege(){
       if(!possessed)return false;
       if(siege){
         if(siege.quiz && siegeReady()){
-          if(quizFor(siege.B).choices[siege.choice].correct)completeSiege();
-          else K.toast?.(siege.B.b.k==="lecture"?L("시간표가 겹쳐요! F로 다른 과목을 골라 보세요.","Schedule conflict! Press F to choose another course."):L("실험 조건과 결과를 다시 생각해 보세요. F로 선택을 바꾸세요.","Think about experimental conditions and results. Press F to change your answer."));
+          const answer=quizFor(siege.B).choices[siege.choice];
+          if(answer.feedback)K.toast?.(L(...answer.feedback));
+          if(answer.correct)completeSiege();
+          else if(!answer.feedback)K.toast?.(L("실험 조건과 결과를 다시 생각해 보세요. F로 선택을 바꾸세요.","Think about experimental conditions and results. Press F to change your answer."));
         }
         return true;
       }
       const B=targetBuilding();
-      if(!B){K.toast?.(L("연구동, 강의동, 식당, 도서관 또는 본관 가까이 가세요.","Approach a lab, lecture hall, cafeteria, library or administration building."));return true;}
+      if(!B){K.toast?.(explorationClue());return true;}
       if(captured.has(targetKey(B))){
         if(B.b.d==="E14"&&researchProgress().degree&&!peaceComplete()){
           const p=K.player.pos;
@@ -1151,6 +1179,7 @@
       completeSiege();
     }
     const L=(ko,en)=>I18N.L(ko,en);
+    K.on("close",()=>{if(!document.querySelector("dialog[open]")&&document.getElementById("card")?.hidden)cancelSiege();});
     function releaseGoose() {
       if(!possessed)return false;
       const bird=possessed,P=K.player;
@@ -1184,7 +1213,9 @@
       possessed=bird;bird.mode="possessed";bird.trail.length=0;
       P.pos.copy(bird.position);P.yaw=bird.yaw;P.cam.yaw=bird.yaw+Math.PI;P.cam.dist=6;P.speed=0;honkTime=-10;
       P.mesh.visible=false;P.clearInput?.();
-      K.toast?.(L("거위 빙의! G 또는 도크로 복귀, F 또는 주먹 버튼으로 꽥꽥","Goose possessed! G or dock to return, F or punch button to honk"));
+      K.toast?.(!document.getElementById("stick")?.hidden
+        ?L("왼쪽 막대로 이동, 꽥꽥 버튼으로 모집, 거위 버튼으로 인간 복귀","Move with the left stick, tap Honk to recruit, Goose to return.")
+        :L("WASD로 이동, F로 모집, G로 인간 복귀","Move with WASD, F to recruit, G to return."));
       return true;
     }
     let honkTime=-10;
@@ -1203,7 +1234,7 @@
         followers.add(b);b.mode="escort";b.trail.length=0;
       }
       K.toast?.(L("꽥! 거위 군단 ","HONK! Flock ")+followers.size+"/"+MAX_FOLLOWERS);
-      if(before<2 && followers.size>=2)K.emit("gooseLegion");
+      if(!siege && before<2 && followers.size>=2){K.toast?.(explorationClue());K.emit("gooseLegion");}
       return true;
     }
     K.waterbirds={flock,crossing:crossingState,shouldYield,
