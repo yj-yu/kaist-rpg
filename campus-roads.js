@@ -1636,20 +1636,52 @@
         );
       }
     }
+    // OSM tactile_paving=yes on lowered kerb nodes (campus-road-data.js).
+    // © OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright
+    // https://wiki.openstreetmap.org/wiki/Key:tactile_paving
+    // The 1.7 x 0.52 m yellow warning strip is an illustrative size and colour,
+    // not a measured campus detail. Clip it to the existing raised pavement.
+    // No changes to ramp height, roadAt, collision or walk-height calculations.
+    function tactileFootprint(node, near) {
+      const pt = [node.x, node.z];
+      const candidates = near.filter(o => o.left && o.ramps?.includes(node) &&
+        !o.feat.drive && !o.feat.bridge && !o.feat.crossing &&
+        o.feat.type !== "steps" && o.feat.lift > 0.07);
+      // A segment's bounding box can be near the kerb without its actual
+      // pavement being near it. Rank only strips with a real polygon overlap.
+      const options = [];
+      for (const o of candidates) {
+        const a = [pt[0] - o.axis[0] * 0.85, pt[1] - o.axis[1] * 0.85],
+          b = [pt[0] + o.axis[0] * 0.85, pt[1] + o.axis[1] * 0.85];
+        const strip = ccw(band(a, b, -0.26, 0.26));
+        const overlap = intersection(strip, o.p);
+        if (overlap.length < 3 || !overlap.some((p, i) =>
+          i > 1 && Math.abs(cross(overlap[0], overlap[i - 1], p)) > 1e-7)) continue;
+        options.push({ o, strip, score: (contains(o.p, ...pt) ? 0 : 10) + Math.abs(o.uv(pt)[0]) });
+      }
+      options.sort((a, b) => a.score - b.score);
+      if (!options.length) return [];
+      const { o, strip } = options[0], f = o.feat;
+      const blockers = near.filter(q => q.feat !== f && q.feat.layer === f.layer &&
+        (q.feat.drive || (f.synthetic && !q.feat.synthetic && !q.feat.drive) ||
+         (!f.island && q.feat.tag.area && !f.tag.area)));
+      const patches = [];
+      // A warning strip can cross a bend or a mesh seam. Use the same feature's
+      // adjacent pieces, but subtract previous patches to avoid double paint.
+      for (const host of candidates.filter(q => q.feat === f)) {
+        const part = intersection(strip, host.p);
+        if (part.length < 3) continue;
+        for (const p of cut(ccw(part), blockers.concat(patches.map(q => ({ p: q.poly }))))) {
+          if (!p.some((v, i) => i > 1 && Math.abs(cross(p[0], p[i - 1], v)) > 1e-7)) continue;
+          patches.push({ poly: ccw(p), host, uv: o.uv });
+        }
+      }
+      return patches;
+    }
     for (const node of tactiles) {
-      const pt = [node.x, node.z],
-        near = [...grid.near(node.box)];
-      const o = near
-        .filter((o) => o.left && !o.feat.drive && o.feat.lift > 0.07)
-        .sort((a, b) => Math.abs(a.uv(pt)[0]) - Math.abs(b.uv(pt)[0]))[0];
-      if (!o) continue;
-      const a = [pt[0] - o.axis[0] * 0.85, pt[1] - o.axis[1] * 0.85],
-        b = [pt[0] + o.axis[0] * 0.85, pt[1] + o.axis[1] * 0.85];
-      for (const q of cut(
-        band(a, b, -0.26, 0.26),
-        near.filter((q) => q.feat.drive)
-      ))
-        drape(q, (p) => o.feat.height(p) + 0.014, kind.tactile, o.uv);
+      for (const { poly, host, uv } of tactileFootprint(node, [...grid.near(node.box)]))
+        for (const patch of rampPatches(poly, host.ramps))
+          drape(patch, (p) => host.feat.height(p) + 0.014, kind.tactile, uv);
     }
     // The west access road continues around the woods. Only the surveyed straight has this cross section.
     for (const road of ways) {
