@@ -3,6 +3,7 @@
 (function(){
 "use strict";
 const K=window.KRPG,L=(a,b)=>I18N.L(a,b),P=a=>L(a[0],a[1]);
+const VERSION=document.currentScript?.src ? new URL(document.currentScript.src).search : "";
 const PREFIX="campus-story:",CATS={life:["대학생활","Campus life"],class:["전공 수업","Classes"],research:["연구","Research"],club:["동아리","Clubs"],festival:["축제","Festivals"],history:["학교 역사","History"]};
 K.onBuilt(()=>{
  const R=K.rpg, S=R.state;
@@ -45,8 +46,8 @@ K.onBuilt(()=>{
   const end=s.ending?P(s.ending):L("다음 장소에서 이야기가 이어집니다.","The story continues at the next location.");
   state.step++;
   if(state.step===q.steps.length){
-   state={active:null,step:0};save();
    S.done[PREFIX+q.id]=1;R.addXP(reward(q),P(q.title));
+   state={active:null,step:0};save();
    K.toast?.(L("스토리 완료: ","Story complete: ")+P(q.title)+" +"+reward(q)+" XP",true);
   }else{save();K.toast?.(L("다음 목표: ","Next objective: ")+location(buildings.get(q.steps[state.step].site)),true);}
   changed();return {ending:end,done:done(q)};
@@ -71,12 +72,12 @@ K.onBuilt(()=>{
   const card=document.getElementById("card"),row=card?.querySelector(".row");
   if(!row||card.hidden||!available()||!near(B)||!ready)return;
   card.querySelector("#campus-story-card")?.remove();
-  const box=document.createElement("div");box.id="campus-story-card";box.className="fact";
+  const box=document.createElement("div");box.id="campus-story-card";box.className="fact";box.style.display="grid";box.style.gap="8px";
   const el=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n;};
   const btn=(label,fn)=>{const b=el("button",label);b.type="button";b.addEventListener("click",fn);return b;};
   const q=active(),step=state.step,s=q?.steps[step];
   if(q&&buildings.get(s.site)===B){
-   box.append(el("strong","📜 "+P(q.title)+" ("+(step+1)+"/"+q.steps.length+")"),el("p",P(q.npc)+": "+P(s.text)));
+   box.append(el("strong","📜 "+P(q.title)+" ("+(step+1)+"/"+q.steps.length+") "+L("[창작]","[fictional]")),el("p",P(q.npc)+": "+P(s.text)));
    choices(q,step).forEach((label,i)=>box.append(btn(label,()=>{const result=answer(q.id,step,i,B);if(!result)return;box.replaceChildren(el("p",result.ending));if(!result.done)box.append(el("p",L("퀘스트 메뉴에서 다음 목적지를 확인하세요.","Check the next destination in Quests.")));})));
   }else{
    const candidates=(bySite.get(B)||[]).filter(q=>!done(q)&&unlocked(q));
@@ -90,7 +91,7 @@ K.onBuilt(()=>{
   row.before(box);
  }
  K.on("visit",({B})=>{Promise.resolve().then(()=>attach(B));});
- K.campusStories={status,list,start,cancel,answer,choices:(id,step)=>choices(byId.get(id),step),categories:CATS,load};
- fetch("content/campus-stories.json").then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(load).catch(e=>console.warn("campus stories",e));
+ K.campusStories={status,list,start,cancel,answer,choices:(id,step)=>{const q=byId.get(id);return q?.steps[step]?choices(q,step):[];},categories:CATS,load};
+ fetch("content/campus-stories.json"+VERSION).then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(load).catch(e=>console.warn("campus stories",e));
 });
 })();
