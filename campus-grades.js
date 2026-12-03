@@ -183,6 +183,23 @@
     const apronLevel = raw(-154.1,-23.81);
     grade([stairApron], (x,z) => apronLevel - .017 * (.574*(x+154.1) + .819*(z+23.81)), 7, 3);
 
+    // 석재 포털과 서쪽 날개 사이의 통행로는 같은 높이에서 두 출입구를 잇는다.
+    if (data.b.some(b => b.osm === 78058760)) {
+      const aisle = [[-235,-340],[-227,-340],[-201,-337],[-200,-328],[-233,-325]];
+      const portalLevel = hAt(-203.42,-332.35);
+      grade([aisle], (x,z) => portalLevel - .018*(x+203.42) - .005*(z+332.35), 3.5, 7);
+    }
+
+    // 화물 반입동 차량 마당. 남쪽 하역대와 동쪽 위아래 셔터는 같은 포장면을 공유한다.
+    const loadingApron = data.b.some(b => b.osm === 1524906895) ? [
+      [275.4,-151.3],[292.8,-161.4],[289.6,-166.9],[293.7,-172.2],
+      [288.6,-180.9],[295.0,-184.6],[300.6,-174.6],[302.0,-160.8],[277.6,-147.5]
+    ] : null;
+    if (loadingApron) {
+      const streetLevel = hAt(286.21,-154.8);
+      grade([loadingApron], (x,z) => streetLevel - .010*(z+154.8), 4.5, 8);
+    }
+
     // 과학로 창고의 북쪽 셔터는 도로 옆 하역 마당으로 열린다.
     // 산비탈의 DEM이 창고 내부까지 연장되어 출입구를 막던 부분을 마당 높이에 맞춘다.
     const loadingYard = data.b.find(b => b.osm === 1527474566);
@@ -448,6 +465,6 @@
       g.computeVertexNormals();
       return g;
     }
-    return { base, hAt: islandHeight, geometry, waterBodies };
+    return { base, hAt: islandHeight, geometry, waterBodies, loadingApron };
   };
 })();

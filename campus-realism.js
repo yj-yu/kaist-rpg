@@ -319,7 +319,8 @@
       const inner=holes.map(compactOutline);
       // Some mapped buildings join two solid wings with a single-storey open colonnade.
       const sections=spec.wallSections?.(shape);
-      if(spec.openPassage || sections)passages.set(b,{local:front.local,piers:[],sections});
+      // Some upper wings step back over an enclosed, still solid ground-floor lobby.
+      if(spec.openPassage || (sections && !spec.solidFootprint))passages.set(b,{local:front.local,piers:[],sections});
       // DEM에는 지붕과 수목 높이가 일부 섞인다. 입면 둘레와 보행로 쪽 지표에 1층을 맞춘다.
       const grades=[];
       for(const e of edges) {

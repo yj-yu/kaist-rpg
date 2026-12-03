@@ -56,6 +56,10 @@ module.exports = async ({browser,base}) => {
     }
     if (K.buildingAt(-422.35,-488,true)?.b.osm !== 1527474566)
       throw Error("과학로 창고 서측 외벽 충돌 누락");
+    for (const [x,z] of [[-364.7,194],[-335,202]]) {
+      if (K.buildingAt(x,z,true)?.b.d !== "W4-3") throw Error("다솜관의 단층 로비 또는 생활동 충돌 누락");
+    }
+    if (K.buildingAt(-376,202,true)?.b.d === "W4-3") throw Error("다솜관 밖 보행로가 외관에 막힘");
     const foreign = K.buildings.find(B => !B.b.in && B.b.d === "E9");
     if (foreign.floors !== foreign.b.fl) throw Error("캠퍼스 밖 중복 번호에 KAIST 외관 적용");
     const facades = K.scene.children.filter(mesh => mesh.name.startsWith("campus-"));
