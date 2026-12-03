@@ -8,12 +8,24 @@
     return [Math.min(...values), Math.max(...values)];
   };
   function pane(c, x, y, z, width, height, cols, rows, glass = blue, frame = silver) {
-    c.box(x, y, z, width, height, .21, glass);
-    for (let i = 0; i <= cols; i++) {
-      c.box(x + width * (i / cols - .5), y, z - .13, .105, height, .11, frame);
+    // The frame has a visible return; its narrow gasket nests behind the aluminium face.
+    const rim=Math.min(.062,width*.075,height*.075), plane=z-.105;
+    const rect=(l,r,b,t,d,tint,finish)=>c.face([[l,b,d],[r,b,d],[r,t,d],[l,t,d]],tint,finish);
+    const left=x-width/2, right=x+width/2, top=y+height;
+    // Four extrusion sections keep the pane recessed even in an oblique view.
+    for (const xx of [left+rim/2,right-rim/2]) c.box(xx,y,z,rim,height,.21,frame,'paint');
+    for (const yy of [y,top-rim]) c.box(x,yy,z,width-2*rim,rim,.21,frame,'paint');
+    rect(left+rim,right-rim,y+rim,top-rim,plane+.045,'#303a3c','paint');
+    rect(left+rim+.02,right-rim-.02,y+rim+.02,top-rim-.02,plane+.032,glass,'glass');
+    for (let i=1;i<cols;i++) {
+      const center=left+width*i/cols;
+      rect(center-.050,center+.050,y+rim,top-rim,plane+.023,'#3e494a','paint');
+      c.box(center,y+rim,plane+.006,.060,height-2*rim,.042,frame,'paint');
     }
-    for (let i = 0; i <= rows; i++) {
-      c.box(x, y + height * i / rows, z - .13, width, .105, .11, frame);
+    for (let i=1;i<rows;i++) {
+      const h=y+height*i/rows;
+      rect(left+rim,right-rim,h-.05,h+.05,plane-.019,'#3e494a','paint');
+      c.box(x,h-.030,plane-.033,width-2*rim,.060,.044,frame,'paint');
     }
   }
   // Fit the operable leaves inside the lobby glazing, with separate side lights and a fanlight.
@@ -635,6 +647,15 @@
   dorm('N14','사랑관','S','#d6d9c8',true,.49,[-238.8,-406.3]);
   north.N15={anchor:[-102.4,-532.4],style:'brick',wall:'#8c6358',roof:'#9d9390',glass:'#65777e',bay:4.0,openings:{width:.71,sill:.26,head:.86},floors:2,height:6.7,front:'S',detail(c){
     pitchedRoof(c,'#cccac0',.43);atFront(c,.54,copperRoofEntrance);
+    // The two street-facing windows next to the door have grilles on the ground floor.
+    const bays=Math.max(1,Math.round(c.width/4)), bay=c.width/bays, story=(c.height-.35)/2;
+    const centerBay=Math.floor(bays/2);
+    for(const j of [centerBay-1,centerBay+1]){
+      const x=(j+.5)*bay-c.width/2, width=bay*.71-.12;
+      const bottom=story*.26+.045, top=story*.86-.045;
+      for(let i=1;i<10;i++) c.box(x+(i/10-.5)*width,bottom,-.02,.036,top-bottom,.045,'#a8aba4','paint');
+      c.box(x,bottom+.25,-.032,width,.042,.045,'#9b9f99','paint');
+    }
     atFront(c,.84,d=>d.sign('N15',0,c.height*.57,-.21,2.35,.91,redLetters));
   }};
   function copperRoofEntrance(c) {
@@ -724,9 +745,26 @@
       d.sign('N24',0,c.height*.93,-.28,w*.76,1.05,redLetters);
     });
   }};
-  north.N25={style:'brick',wall:'#a16856',roof:'#8f6255',glass:'#6c8582',trim:'#b0a897',bay:5.2,openings:{width:.91,sill:.32,head:.81,sash:'triple'},floors:4,front:'S',detail(c){
+  north.N25={style:'brick',wall:'#a16856',roof:'#8f6255',glass:'#6c8582',trim:'#b0a897',bay:5.2,openings:{width:.91,sill:.32,head:.81,sash:'triple'},elevations:{front:{bay:3.7,width:.85,sill:.39,head:.79,sash:'pair'}},floors:4,front:'S',detail(c){
     pitchedRoof(c,'#906051',.92,1.34);
-    atFront(c,.50,d=>d.sign('N25',0,c.height*.80,-.17,3.20,1.07,redLetters));atFront(c,.28,d=>{entryGlazing(d,0,.06,-.25,Math.min(15,d.width*.35),3.18,'#617d80',4);});
+    // The parking-court elevation has pairs of shallow upper windows separated by
+    // full-height brick piers, with broad display windows down to the ground.
+    const count=Math.max(2,Math.round(c.width/3.7)), bay=c.width/count;
+    const [doorX,doorZ]=c.localPoint(99.5,-403.1);
+    // Cover the first row of classroom openings behind this continuous shopfront.
+    c.box(0,0,-.041,c.width,c.height/4,.072,'#a16856','brick');
+    for(let i=0;i<count;i+=2){
+      const left=bay*i-c.width/2, span=Math.min(2,count-i)*bay;
+      c.box(left+.13,0,-.12,.28,c.height-.34,.38,'#965f4f','brick');
+      const display=(l,r)=>{
+        if(r-l>.55) pane(c,(l+r)/2,.15,-.24,r-l,2.70,Math.ceil((r-l)/1.85),1,'#536762','#a9aca4');
+      };
+      const l=left+.32,r=left+span-.18;
+      display(l,Math.min(r,doorX-2.20));
+      display(Math.max(l,doorX+2.20),r);
+    }
+    entryGlazing(c,doorX,.06,doorZ-.22,4.4,2.76,'#536762',4);
+    c.sign('N25',c.width*.27,c.height*.80,-.23,3.20,1.07,redLetters);
   }};
   // Deep brick screen around tall arched openings. The glazing is set back behind the perforations.
   function designCentre(c) {

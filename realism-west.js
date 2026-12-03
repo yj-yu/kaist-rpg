@@ -26,17 +26,17 @@
       if (len < 0.2) return;
       const u = dx / len, v = dz / len, sign = Math.sign(area);
       const point = (s, y, outward = 0) => [a[0] + u * s + sign * v * outward, y, a[1] + v * s - sign * u * outward];
-      const quad = (s, t, low, high, out, material) => {
-        c.face([point(s, low, out), point(t, low, out), point(t, high, out), point(s, high, out)], material);
+      const quad = (s, t, low, high, out, tint, finish) => {
+        c.face([point(s, low, out), point(t, low, out), point(t, high, out), point(s, high, out)], tint, finish);
       };
       draw({ len, point, quad, u, v });
     });
   }
 
   // All four exposed faces and top of a projecting bay. The back lies inside the shell.
-  function bay(c, e, a, b, low, high, projection, faceColor, revealColor) {
+  function bay(c, e, a, b, low, high, projection, faceColor, revealColor, faceFinish) {
     const p = e.point;
-    e.quad(a, b, low, high, projection, faceColor);
+    e.quad(a, b, low, high, projection, faceColor, faceFinish);
     for (const s of [a,b]) c.face([p(s,low,.02),p(s,high,.02),p(s,high,projection),p(s,low,projection)],revealColor);
     for (const y of [low,high]) c.face([p(a,y,.02),p(b,y,.02),p(b,y,projection),p(a,y,projection)],revealColor);
   }
@@ -79,8 +79,8 @@
   // Widths are metres. A wide glazed vestibule has fixed sidelights and a transom above the two door leaves.
   function glazedEntry(edge, centre, sill, out, width=2.05, height=2.43) {
     const half=width/2, leaf=.93, head=2.12, metal='#aab8b8';
-    const panel=(l,r,b,t,depth,tint)=>edge.quad(centre+l,centre+r,sill+b,sill+t,out+depth,tint);
-    panel(-half,half,0,height,0,'#4b6570');
+    const panel=(l,r,b,t,depth,tint,finish='paint')=>edge.quad(centre+l,centre+r,sill+b,sill+t,out+depth,tint,finish);
+    panel(-half,half,0,height,0,'#4b6570','glass');
     for(const x of [...new Set([-half+.035,-leaf,0,leaf,half-.035])])
       panel(x-.032,x+.032,.025,Math.abs(x)<.01?head:height,.026,metal);
     for(const h of [.025,head,height-.045]) panel(-half,half,h,h+.045,.03,metal);
@@ -88,7 +88,7 @@
   }
 
   function frontGlazing(c,x,z,y,width,height){
-    const edge={quad:(a,b,low,high,out,tint)=>c.face([[a,low,z-out],[b,low,z-out],[b,high,z-out],[a,high,z-out]],tint)};
+    const edge={quad:(a,b,low,high,out,tint,finish)=>c.face([[a,low,z-out],[b,low,z-out],[b,high,z-out],[a,high,z-out]],tint,finish)};
     glazedEntry(edge,x,y,0,width,height);
   }
 
@@ -138,8 +138,8 @@
         edges(c, e => {
           if (e.len > 11) {
             const end = Math.min(2.5, e.len * .09);
-            e.quad(0, end, .15, c.height + .12, .28, '#a8a7a1');
-            e.quad(e.len-end, e.len, .15, c.height + .12, .28, '#a8a7a1');
+            bay(c,e,0,end,.15,c.height+.12,.28,'#a8a7a1','#949591','panel');
+            bay(c,e,e.len-end,e.len,.15,c.height+.12,.28,'#a8a7a1','#949591','panel');
           }
           if(e.len>17){
             const storey=c.height/c.floors;
@@ -180,8 +180,10 @@
         const bays=Math.max(1,Math.round(e.len/1.66));
         for(let j=0;j<bays;j++) {
           const a=j*e.len/bays,b=(j+1)*e.len/bays;
-          e.quad(a+.045,b-.045,.20,baseHeight-.18,.02,j%5===0?accent:'#53676b');
-          e.quad(a,b,1.89,1.96,.035,'#92978f');
+          e.quad(a+.045,b-.045,.20,baseHeight-.18,.02,'#53676b','glass');
+          const mullion=j%5===0?accent:'#92978f';
+          e.quad(a,a+.065,.16,baseHeight-.14,.038,mullion,'paint');
+          e.quad(a,b,1.89,1.96,.041,'#92978f','paint');
         }
       });
       mappedEntries(c,entrances,groundFloor,.09);
@@ -202,11 +204,16 @@
             c.face([p(left,y),p(a,y),p(a+shift,y+floorHeight),p(left+s0,y+floorHeight)],faceTint);
             c.face([p(a,y),p(a+shift,y+floorHeight),p(a+shift,y+floorHeight,-.24),p(a,y,-.24)],'#959b91');
             c.face([p(b,y),p(b+shift,y+floorHeight),p(b+shift,y+floorHeight,-.24),p(b,y,-.24)],accent);
-            c.face([p(a,y,-.24),p(b,y,-.24),p(b+shift,y+floorHeight,-.24),p(a+shift,y+floorHeight,-.24)],glass);
+            c.face([p(a,y,-.24),p(b,y,-.24),p(b+shift,y+floorHeight,-.24),p(a+shift,y+floorHeight,-.24)],glass,'glass');
             const lip=Math.min(.095,pitch*.052);
             c.face([p(b-lip,y,.018),p(b,y,.018),p(b+shift,y+floorHeight,.018),p(b-lip+shift,y+floorHeight,.018)],accent);
-            e.quad(a+.035,b-.025,y+.025,y+floorHeight*.25,-.19,'#a9b4b2');
-            for(const f of [.25,.72])e.quad(a+.03,b-.035,y+floorHeight*f,y+floorHeight*f+.085,-.18,'#394a50');
+            // Cut the spandrel and rails to the same leaning jambs as the glazing.
+            const band=(bottom,top,depth,tint)=>{
+              const corner=(s,f)=>p(s+shift*f,y+floorHeight*f,depth);
+              c.face([corner(a,bottom),corner(b,bottom),corner(b,top),corner(a,top)],tint,'paint');
+            };
+            band(0,.25,-.21,'#a9b4b2');
+            for(const f of [.25,.72])band(f,f+.065/floorHeight,-.18,'#394a50');
             left=b;
           }
           c.face([p(left,y),p(e.len,y),p(e.len,y+floorHeight),p(left+shift,y+floorHeight)],faceTint);
@@ -230,7 +237,7 @@
       for (let k=1;k<c.floors;k++) {
         const y = k*floor;
         bay(c, e, .55, w-.2, y, y+.20, .58, limestone, '#aaa99f');
-        e.quad(.8,w-.45,y+.68,y+floor*.78,.2,glazing);
+        e.quad(.8,w-.45,y+.68,y+floor*.78,.2,glazing,'glass');
         e.quad(.7,w-.3,y+.35,y+.79,.59,panel);
         for(let j=0;j<3;j++) {
           const x=.78+(w-1.3)*j/2; e.quad(x,x+.07,y+.65,y+floor*.80,.23,'#cdd0c9');
@@ -240,7 +247,7 @@
       for (let k=c.floors-3;k<c.floors;k++) {
         const y = k*floor + floor*.33;
         const a=e.len-5.2,b=e.len-3;
-        bay(c,e,a,b,y,y+floor*.54,.50,'#566675',canopyColor);
+        bay(c,e,a,b,y,y+floor*.54,.50,'#566675',canopyColor,'glass');
         e.quad(a,a+.14,y,y+floor*.54,.53,canopyColor);
         e.quad(b-.14,b,y,y+floor*.54,.53,canopyColor);
         e.quad(a,b,y+floor*.54-.15,y+floor*.54,.53,canopyColor);
@@ -298,7 +305,7 @@
               bay(c,e,a,b,y,y+.22,.93,wall,'#c7c6b7');
               if(enclosed) {
                 bay(c,e,a,b,y+.22,y+.79,.79,'#d5d2c5','#bcbcb2');
-                bay(c,e,a,b,y+.79,y+2.53,.77,'#869fa5','#929f9e');
+                bay(c,e,a,b,y+.79,y+2.53,.77,'#869fa5','#929f9e','glass');
                 for (const j of [-1,0,1]) e.quad(mid+j*w*.27-.036,mid+j*w*.27+.036,y+.79,y+2.53,.79,'#dfe1d7');
                 e.quad(a,b,y+2.42,y+2.52,.80,'#c5cbc3');
               } else {
@@ -356,7 +363,7 @@
   }
 
   function glassBay(c,x,width,bottom,top,levels,depth=1.15) {
-    c.box(x,bottom,-depth*.47,width,top-bottom,depth,'#47788b');
+    c.box(x,bottom,-depth*.47,width,top-bottom,depth,'#47788b','glass');
     const n=Math.max(2,Math.round(width/1.7));
     for(let i=0;i<=n;i++) c.box(x-width*.5+i*width/n,bottom,-depth,.095,top-bottom,.14,'#aebac0');
     for(let i=0;i<=levels;i++) c.box(x,bottom+(top-bottom)*i/levels,-depth,width,.14,.17,'#c0c7c5');
@@ -378,7 +385,7 @@
           const cols=Math.max(2,Math.round(w/2.8));
           for(let f=0;f<rows;f++) for(let j=0;j<cols;j++) {
             const x=start+w*(j+.5)/cols, y=bottom+f*floor;
-            e.quad(x-.59,x+.59,y+.75,y+2.43,.15,'#627884');
+            e.quad(x-.59,x+.59,y+.75,y+2.43,.15,'#627884','glass');
             e.quad(x-.025,x+.025,y+.75,y+2.43,.18,'#afb9b6');
           }
         });
@@ -386,7 +393,7 @@
         c.box(0,.12,-.47,w,c.height+1.5,1.0,'#e4e4e0');
         for(let f=1;f<c.floors;f++){
           const y=f*floor+.35;
-          c.box(-w*.23,y,-1,w*.30,1.7,.11,'#71868d');
+          c.box(-w*.23,y,-1,w*.30,1.7,.11,'#71868d','glass');
           c.box(-w*.23,y+.22,-1.08,w*.32,.12,.19,'#adb4af');
         }
         const b=bounds(c.polygon);
@@ -551,15 +558,15 @@
       const outward=n[2]-o[2], side=n[0]-o[0], wavy=outward<-.32 || side>.62;
       for(let k=0;k<c.floors;k++) {
         const y=k*f;
-        e.quad(0,e.len,y,y+f,0,k===0?'#455457':'#497387');
+        e.quad(0,e.len,y,y+f,0,'#475661','paint');
         for(let j=0;j<bays;j++) {
           const start=j*pitch,end=(j+1)*pitch;
           const cladding=k===0 && outward<.3 && j%6<4;
-          const silverPier=k>1 && k<6 && j%4<2;
-          const tint=cladding?'#837b66':silverPier?'#b3c1c5':['#467b9a','#728f9e','#326887','#5d8aa3'][(j+Math.floor(k/2))%4];
-          e.quad(start+.035,end-.035,y+.18,y+f-.22,.025,tint);
+          const silverPier=k>1 && j%3===1;
+          const tint=cladding?'#837b66':silverPier?'#b3c1c5':'#487994';
+          e.quad(start+.035,end-.035,y+.18,y+f-.22,.025,tint,cladding || silverPier?'panel':'glass');
           if(k<3 && !cladding) e.quad(start+.035,end-.035,y+f*.49,y+f*.49+.065,.04,'#99aeb2');
-          if(e.len>3) e.quad(start,start+.055,y+.12,y+f-.22,.055,'#a2afb1');
+          if(e.len>3) e.quad(start,start+.055,y+.12,y+f-.22,.055,'#a2afb1','paint');
         }
         const edge=k===c.floors-1?1.63:k===0?.63:k<3?.76:1.05;
         if ((k===2 || (k===3 && outward<-.32)) && wavy && e.len>15) {
@@ -582,10 +589,7 @@
     c.box(b.x,c.height+.02,b.near+depth*.54,width*.44,.83,depth*.17,'#c4c8c1');
     c.box(b.x,c.height+.86,b.near+depth*.54,width*.41,.14,depth*.15,'#637b7e');
     c.box(b.x+width*.30,c.height+.04,b.near+depth*.60,width*.095,.83,depth*.13,'#b9bcb5');
-    for(let i=0;i<outline.length;i++){
-      const a=outline[i],d=outline[(i+1)%outline.length];
-      c.face([[b.x,c.height,b.z],[a[0],c.height,a[1]],[d[0],c.height,d[1]]],'#b6bab8');
-    }
+    horizontalCap(c,outline,c.height,'#b6bab8');
   }
 
   function slopedArray(c,x,z,w,run,rise,y,panelWidth=1.4) {
@@ -617,7 +621,7 @@
       const bays=Math.max(1,Math.round(e.len/3.6)), pitch=e.len/bays, h=c.height/c.floors;
       for(let k=0;k<c.floors;k++) for(let j=0;j<bays;j++){
         const mid=(j+.5)*pitch,w=pitch*.56,y=k*h;
-        e.quad(mid-w/2,mid+w/2,y+h*.25,y+h*.80,.035,'#68818c');
+        e.quad(mid-w/2,mid+w/2,y+h*.25,y+h*.80,.035,'#68818c','glass');
         e.quad(mid-.043,mid+.043,y+h*.25,y+h*.80,.05,'#c7c8be');
         bay(c,e,mid-w*.52,mid+w*.52,y+h*.24-.08,y+h*.24,.13,'#a9aca3','#b4b3a9');
       }
@@ -692,7 +696,7 @@
           [-109.8,300.3],[-104.8,307.3],[-100.9,304.6],[-57,275.9],[-60.7,269.5],[-66.4,261]]);
         function windows(e,left,right,sill,head,pitch,glass,frame,transom){
           const count=Math.max(1,Math.round((right-left)/pitch)),depth=-.17;
-          e.quad(left,right,sill,head,depth,glass);
+          e.quad(left,right,sill,head,depth,glass,'glass');
           for(let i=0;i<=count;i++){
             const x=left+(right-left)*i/count;
             e.quad(Math.max(left,x-.055),Math.min(right,x+.055),sill,head,-.06,frame);
@@ -844,10 +848,24 @@
         mappedEntries(c,[[-125,-58.9]],c.polygon,.40);
         const w=c.width*.43, x=-c.width*.275, z=-1.90;
         glassBay(c,x,w,2.92,c.height+.22,3,1.90);
-        c.box(x,2.77,-.97,w+.23,.18,2.04,'#385b70');
+        // The blue bay wraps around the corner. Dark spandrels and thinner vision
+        // rails continue across the front as well as the projected return.
+        const level=(c.height+.22-2.92)/3;
+        for(let k=0;k<3;k++){
+          const y=2.92+k*level;
+          c.face([[x-w/2,y+.16,z-.023],[x+w/2,y+.16,z-.023],
+            [x+w/2,y+level*.44,z-.023],[x-w/2,y+level*.44,z-.023]],'#385969','glass');
+          c.box(x,y+level*.47,z-.09,w,.067,.10,'#708c99','paint');
+        }
+        c.box(x,2.77,-.97,w+.23,.18,2.04,'#385b70','panel');
         for(const side of [-1,1]) {
           c.box(x+side*w*.36,0,z*.60,.37,2.79,.47,'#d7dcd4');
-          for(let k=0;k<3;k++)c.box(x+side*w*.495,2.94+k*(c.height-2.94)/3,z*.5,.16,(c.height-2.94)/3-.08,1.90,'#507a8d','glass');
+          for(let k=0;k<3;k++){
+            const step=(c.height-2.94)/3, y=2.94+k*step, sideX=x+side*w*.50;
+            c.box(sideX,y,z*.5,.12,step-.08,1.90,'#507a8d','glass');
+            c.box(sideX+side*.077,y+step*.47,z*.5,.04,.067,1.90,'#708c99','paint');
+            c.box(sideX+side*.077,y,z*.52,.04,step-.08,.058,'#879ba4','paint');
+          }
         }
         c.box(x,c.height,3.65,w*.97,2.38,5.3,'#e4e4dc');
         for(let j=0;j<3;j++)c.box(x+(j-1)*w*.23,c.height+.39,.98,w*.115,1.13,.07,'#708086');
@@ -925,7 +943,7 @@
             bay(c,e,x-w/2,x+w/2,.16,c.height+.9,.38,'#737d85','#8a969b');
             for(let f=1;f<c.floors;f++) {
               const bottom=f*c.height/c.floors+.44;
-              e.quad(x-w*.36,x+w*.36,bottom,(f+1)*c.height/c.floors-.48,.41,'#97aab4');
+              e.quad(x-w*.36,x+w*.36,bottom,(f+1)*c.height/c.floors-.48,.41,'#97aab4','glass');
               e.quad(x-w*.36,x+w*.36,bottom+.67,bottom+.76,.44,'#c0c9c7');
             }
           }
@@ -1064,7 +1082,7 @@
           if((west[0]-o[0])*(n[0]-a[0])+(west[1]-o[1])*(n[2]-a[2])>.65){
             const bays=Math.max(2,Math.round(e.len/2.15));
             const outer=e.len*.64;
-            bay(c,e,.01,outer,step*3,c.height-.42,.40,'#497582','#a7b6b1');
+            bay(c,e,.01,outer,step*3,c.height-.42,.40,'#497582','#a7b6b1','glass');
             bay(c,e,outer,e.len,step*3,c.height-1.05,.09,'#425759','#596665');
             for(let k=0;k<bays;k++){
               const s=(k+.5)*e.len/bays;

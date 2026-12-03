@@ -2,32 +2,73 @@
 (() => {
   const annex = (window.KAIST_REALISM ||= {}).annex = {};
   function add(ids, spec) { for (const id of ids) annex["osm:"+id]=spec; }
-  function outline(c, bottom, top, wall, roof) {
+  function outline(c, bottom, top, wall, roof, wallFinish) {
     const p=c.polygon;
     for(let i=0;i<p.length;i++) {
       const a=p[i],b=p[(i+1)%p.length];
-      c.face([[a[0],bottom,a[1]],[b[0],bottom,b[1]],[b[0],top,b[1]],[a[0],top,a[1]]],wall);
+      c.face([[a[0],bottom,a[1]],[b[0],bottom,b[1]],[b[0],top,b[1]],[a[0],top,a[1]]],wall,wallFinish);
     }
     for(const tri of THREE.ShapeUtils.triangulateShape(p.map(q=>new THREE.Vector2(...q)),[])) {
       c.face(tri.map(i=>[p[i][0],top,p[i][1]]),roof);
       if(bottom>0) c.face(tri.map(i=>[p[i][0],bottom,p[i][1]]),wall);
     }
   }
-  function supports(c,h) {
-    const cx=c.polygon.reduce((v,p)=>v+p[0]/c.polygon.length,0);
-    const cz=c.polygon.reduce((v,p)=>v+p[1]/c.polygon.length,0);
-    for(const [x,z] of c.polygon) {
-      const px=cx+.87*(x-cx),pz=cz+.87*(z-cz),foot=c.groundAt(px,pz)-.16;
-      c.box(px,foot,pz,.15,h-foot,.15,"#6c6d63");
+  // An inclined or level beam follows its two seats, including the returns of the L-shaped carport.
+  function beam(c,a,b,width,depth,tint) {
+    const dx=b[0]-a[0],dz=b[2]-a[2],span=Math.hypot(dx,dz);
+    if(span<.01)return;
+    const nx=-dz/span*width/2,nz=dx/span*width/2;
+    const end=([x,y,z])=>[[x+nx,y,z+nz],[x-nx,y,z-nz],[x-nx,y+depth,z-nz],[x+nx,y+depth,z+nz]];
+    const start=end(a),stop=end(b);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4;
+      c.face([start[i],start[j],stop[j],stop[i]],tint,"paint");
     }
+    c.face(start,tint,"paint");c.face(stop,tint,"paint");
+  }
+
+  function supports(c,h,spacing=Infinity) {
+    const p=c.polygon;
+    // Offset each edge by a fixed distance, including at the carport's inside corner.
+    const sign=Math.sign(THREE.ShapeUtils.area(p.map(q=>new THREE.Vector2(...q))));
+    const inward=(a,b)=>{
+      const dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
+      return [-sign*dz/len,sign*dx/len];
+    };
+    const seats=p.map((v,i)=>{
+      const u=inward(p[(i+p.length-1)%p.length],v),w=inward(v,p[(i+1)%p.length]);
+      const scale=.14/Math.max(.4,1+u[0]*w[0]+u[1]*w[1]);
+      return [v[0]+(u[0]+w[0])*scale,h-.18,v[1]+(u[1]+w[1])*scale];
+    });
+    seats.forEach((a,i)=>{
+      const b=seats[(i+1)%seats.length],count=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[2]-a[2])/spacing));
+      beam(c,a,b,.16,.18,"#747c77");
+      for(let j=0;j<count;j++){
+        const x=a[0]+(b[0]-a[0])*j/count,z=a[2]+(b[2]-a[2])*j/count,ground=c.groundAt(x,z);
+        c.box(x,ground-.06,z,.13,h-.12-ground,.13,"#818780","paint");
+        c.box(x,ground-.014,z,.24,.05,.24,"#72776e","paint");
+      }
+    });
   }
   function windowBay(c,x,y,z,w,h,columns=2) {
-    const frame="#aab3b5";
-    c.box(x,y,z,w,h,.09,frame,"paint");
-    const inset=.055, step=(w-inset)/columns;
-    for(let i=0;i<columns;i++) {
-      c.box(x-w/2+inset+(i+.5)*step,y+inset,z-.054,step-inset,h-2*inset,.035,"#45626d","glass");
+    // A sill projects from the shell. Glass sits behind the aluminium frame.
+    const frame="#aab3b5", rim=.055, left=x-w/2, right=x+w/2;
+    const innerLeft=left+rim, innerRight=right-rim, sill=y+rim, head=y+h-rim;
+    const edgeZ=z-.062, paneZ=z-.015;
+    const outer=[[left,y,edgeZ],[right,y,edgeZ],[right,y+h,edgeZ],[left,y+h,edgeZ]];
+    const inner=[[innerLeft,sill,paneZ],[innerRight,sill,paneZ],[innerRight,head,paneZ],[innerLeft,head,paneZ]];
+    c.face(inner,"#45626d","glass");
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4;
+      c.face([outer[i],outer[j],inner[j],inner[i]],frame,"paint");
+      const back=p=>[p[0],p[1],z+.065];
+      c.face([outer[j],outer[i],back(outer[i]),back(outer[j])],"#889392","paint");
     }
+    for(let i=1;i<columns;i++){
+      const centre=innerLeft+(innerRight-innerLeft)*i/columns;
+      c.box(centre,sill,z-.038,.048,head-sill,.045,frame,"paint");
+    }
+    c.box(x,y-.038,z-.022,w+.075,.042,.16,"#9ca7a6","paint");
   }
   function entranceStairs(c,x,width,landingDepth,count,run,rise) {
     const toe=-landingDepth-count*run;
@@ -114,7 +155,8 @@
         c.box(px,y,pz,.34,.29,.34,"#a19a8b","stone");
       }else c.box(px,y,pz,.18,edge-y,.18,"#665143");
     }
-    if(paved)c.tread(cx,cz,r-l+.48,b-a+.48,c.walkAt(cx,cz)+.075,"#aca99e","stone");
+    const floor=paved?c.walkAt(cx,cz)+.075:c.groundAt(cx,cz);
+    if(paved)c.tread(cx,cz,r-l+.48,b-a+.48,floor,"#aca99e","stone");
     const e=[[l-.23,a-.23],[r+.23,a-.23],[r+.23,b+.23],[l-.23,b+.23]];
     for(let i=0;i<4;i++){
       const p=e[i],q=e[(i+1)%4];
@@ -122,16 +164,21 @@
       c.face([[p[0],edge-.12,p[1]],[q[0],edge-.12,q[1]],[q[0],edge,q[1]],[p[0],edge,p[1]]],"#51473f");
     }
     const w=(r-l)*.65;
-    c.box(cx,.76,cz,w,.09,.68,"#896e54");
-    for(const side of [-1,1]){
-      c.box(cx,.40,cz+side*.68,w,.10,.32,"#80634b");
-      for(const x of [cx-.35*w,cx+.35*w])c.box(x,0,cz+side*.46,.105,.75,.14,"#635448");
+    c.box(cx,floor+.76,cz,w,.09,.68,"#896e54");
+    for(const side of [-1,1])c.box(cx,floor+.40,cz+side*.68,w,.10,.32,"#80634b");
+    for(const x of [cx-.35*w,cx+.35*w]){
+      c.box(x,floor+.31,cz,.10,.09,1.56,"#635448");
+      for(const side of [-1,1]){
+        const z=cz+side*.23, base=paved?floor:c.groundAt(x,z)-.04;
+        c.box(x,base,z,.105,floor+.76-base,.14,"#635448");
+      }
     }
   }
   function latticeShelter(c) {
     const {l,r,a,b}=dimensions(c), wood="#795f46", height=2.13;
     const panel=(x,z,dx,dz)=>{
-      const len=Math.hypot(dx,dz),point=(t,y)=>[x+dx*t/len,y,z+dz*t/len];
+      const len=Math.hypot(dx,dz);
+      const point=(t,y,depth=0)=>[x+(dx*t-dz*depth)/len,y,z+(dz*t+dx*depth)/len];
       c.face([point(0,.08),point(len,.08),point(len,.24),point(0,.24)],wood);
       c.face([point(0,height-.18),point(len,height-.18),point(len,height),point(0,height)],wood);
       // 두 방향 살을 각각 끝점에서 잘라 실제로 투과되는 마름모 격자를 만든다.
@@ -141,7 +188,9 @@
         const right=Math.min(len,Math.max(origin+low*dir,origin+high*dir));
         if(right<left+.03)continue;
         const y0=(left-origin)*dir,y1=(right-origin)*dir;
-        c.face([point(left,y0),point(right,y1),point(right,y1+.044),point(left,y0+.044)],wood,"paint");
+        const depth=dir*.013;
+        c.face([point(left,y0,depth),point(right,y1,depth),point(right,y1+.044,depth),point(left,y0+.044,depth)],
+          dir>0?wood:"#706048","paint");
       }
     };
     panel(l,a,r-l,0);panel(l,b,0,a-b);panel(r,a,0,b-a);
@@ -151,7 +200,12 @@
     outline(c,2.07,2.17,"#6e5b49","#938878");
     for(const x of [l,r])c.box(x,2.54,(a+b)/2,.15,.12,b-a+.13,wood);
     c.box((l+r)/2,2.54,a,r-l+.13,.12,.14,wood);
-    c.box((l+r)/2,.41,a+.38,(r-l)*.72,.1,.37,"#876751");
+    const seatX=(l+r)/2,seatZ=a+.38,seatY=c.groundAt(seatX,seatZ)+.41;
+    c.box(seatX,seatY,seatZ,(r-l)*.72,.1,.37,"#876751");
+    for(const side of [-1,1]){
+      const x=seatX+side*(r-l)*.26,base=c.groundAt(x,seatZ)-.04;
+      c.box(x,base,seatZ,.105,seatY-base,.29,"#685441");
+    }
   }
   add([1526854067,1530017732],shelter);
   add([1524704605],{custom:true,skirt:false,height:3.05,floors:1,detail:picnic});
@@ -179,9 +233,20 @@
       c.face([point(l-.12,t,2.21),point(r+.12,t,2.21),point(r+.12,u,2.21),point(l-.12,u,2.21)],"#b6b6ae","corrugated");
       for(const x of [l-.12,r+.12])c.face([point(x,t,2.15),point(x,t,2.22),point(x,u,2.22),point(x,u,2.15)],"#888f90","paint");
     }
-    for(const x of [l+.15,r-.15])for(const z of [a+.15,b-.15]){
-      const y=c.groundAt(x,z)-.06,head=c.groundAt(x,cy)+2.27;
-      c.box(x,y,z,.09,head-y,.11,"#899193","paint");
+    const ribs=[l+.15,(l+r)/2,r-.15];
+    for(const x of ribs){
+      for(let i=1;i<stations.length;i++){
+        const t=stations[i-1],u=stations[i];
+        beam(c,point(x,t,2.13),point(x,u,2.13),.07,.08,"#899396");
+      }
+    }
+    for(const z of [a+.15,b-.15]){
+      const t=(z-cy)/half;
+      beam(c,point(ribs[0],t,2.06),point(ribs[2],t,2.06),.10,.085,"#808c8e");
+      for(const x of [ribs[0],ribs[2]]){
+        const y=c.groundAt(x,z)-.06,head=point(x,t,2.06)[1];
+        c.box(x,y,z,.09,head-y,.11,"#899193","paint");
+      }
     }
     bikeRacks(c);
   }});
@@ -207,22 +272,27 @@
       c.face([[x-span,y,z-.28],[x-.27,y+.11,z-.59],[x+span,y+.07,z-.23],[x+.32,y-.02,z+.50],[x-.40,y-.03,z+.45]],j%3?"#67734d":"#536448","paint");
     }
     for(const x of [l+.43,r-.43]){
-      c.box(x,.44,(a+b)/2,.49,.09,(b-a)*.67,"#846c52");
-      for(const t of [.22,.78])c.box(x,0,a+(b-a)*t,.29,.44,.13,"#514c43");
+      const seat=c.groundAt(x,(a+b)/2)+.44;
+      for(const offset of [-.16,0,.16])c.box(x+offset,seat,(a+b)/2,.143,.08,(b-a)*.67,"#846c52");
+      for(const t of [.22,.78]){
+        const z=a+(b-a)*t,base=c.groundAt(x,z)-.04;
+        c.box(x,base,z,.29,seat-base,.13,"#514c43");
+      }
+    }
+    for(const x of [l+.14,r-.14])for(const direction of [-1,1]){
+      const z=direction===1?a+.16:b-.16;
+      beam(c,[x,top-.52,z],[x,top-.18,z+direction*.45],.13,.095,"#705946");
     }
   }});
   add([1527188982],{custom:true,skirt:false,height:3.05,floors:1,detail:picnic});
   add([1527194899],{custom:true,skirt:false,openPassage:true,height:3.05,floors:1,detail(c){picnic(c,true);}});
   add([1526678771,1527429164,1528041913],{custom:true,skirt:false,height:2.66,floors:1,detail:latticeShelter});
   add([1528380344],{custom:true,skirt:false,floors:1,height:3.15,detail(c){
-    supports(c,3);outline(c,2.98,3.15,"#aaa9a3","#9c5649");
-    for(let i=0;i<c.polygon.length;i++){
-      const a=c.polygon[i],b=c.polygon[(i+1)%c.polygon.length],n=Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1])/5.2);
-      for(let j=1;j<n;j++){
-        const x=a[0]+(b[0]-a[0])*j/n,z=a[1]+(b[1]-a[1])*j/n,foot=c.groundAt(x,z)-.1;
-        c.box(x,foot,z,.12,3-foot,.12,"#858884");
-      }
-    }
+    supports(c,2.98,5.2);outline(c,2.98,3.15,"#aaa9a3","#9c5649");
+    c.polygon.forEach((p,i)=>{
+      const q=c.polygon[(i+1)%c.polygon.length];
+      beam(c,[p[0],3.12,p[1]],[q[0],3.12,q[1]],.083,.055,"#965345");
+    });
   }});
   add([503665280],{openPassage:true,custom:true,skirt:false,floors:2,height:15.8,front:"W",detail(c){
     const {l,r,a,b}=dimensions(c);
@@ -231,7 +301,10 @@
       outline(c,y,y+.29,"#a18e7c","#a59a89");
       for(const z of [a+.14,b-.14]){
         c.box((l+r)/2,y+.29,z,r-l,1.10,.28,"#985c49","brick");
-        c.box((l+r)/2,y+1.38,z,r-l,.07,.32,"#977767");
+        // The coping sheds water to both sides and overhangs the brick parapet.
+        c.box((l+r)/2,y+1.38,z,r-l+.10,.085,.39,"#b3a292","stone");
+        for(const edge of [-1,1])c.box((l+r)/2,y+1.35,z+edge*.18,r-l+.10,.043,.029,"#8e7a6a","paint");
+        c.box((l+r)/2,y-.13,z,r-l,.13,.30,"#8e8179","paint");
       }
     }
     for(const x of [l+.18,r-.18])for(const z of [a+.15,b-.15])
@@ -545,7 +618,7 @@
     front:11,custom:true,skirt:false,height:6.97,detail(c){
     const p=c.polygon;
     outline(c,3.72,3.90,"#c1c6c8","#bfc4c3");
-    outline(c,3.90,6.77,"#477778","#a0aba6");
+    outline(c,3.90,6.77,"#477778","#a0aba6","glass");
     outline(c,6.77,6.97,"#c4cacc","#aeb5b1");
     const mid=p.reduce((v,q)=>[v[0]+q[0]/p.length,v[1]+q[1]/p.length],[0,0]);
     for(let i=0;i<p.length;i++){
@@ -556,8 +629,9 @@
         const x=a[0]+t*(b[0]-a[0]),z=a[1]+t*(b[1]-a[1]);
         return [x+(x-mid[0])*.008,y,z+(z-mid[1])*.008];
       };
-      for(const [lo,hi,col] of [[3.90,4.34,"#79a8a1"],[6.27,6.77,"#78a69f"],[4.32,4.38,"#53666a"],[5.32,5.37,"#53666a"],[6.24,6.30,"#53666a"]])
-        c.face([edge(0,lo),edge(1,lo),edge(1,hi),edge(0,hi)],col,"paint");
+      for(const [lo,hi,col,finish] of [[3.90,4.34,"#79a8a1","glass"],[6.27,6.77,"#78a69f","glass"],
+        [4.32,4.38,"#53666a","paint"],[5.32,5.37,"#53666a","paint"],[6.24,6.30,"#53666a","paint"]])
+        c.face([edge(0,lo),edge(1,lo),edge(1,hi),edge(0,hi)],col,finish);
       for(let n=0,bays=Math.max(1,Math.round(length/1.06));n<bays;n++) {
         const [x,,z]=edge(n/bays,0);
         c.box(x,3.90,z,.053,2.87,.053,"#4d676a","paint");
@@ -811,8 +885,12 @@
       for(let j=0;j<panels;j++){
         const q=[a[0]+dx*j/panels,a[1]+dz*j/panels],v=[a[0]+dx*(j+1)/panels,a[1]+dz*(j+1)/panels];
         const lo=c.groundAt(...q)-.09,hi=c.groundAt(...v)-.09;
-        c.face([[q[0],lo,q[1]],[v[0],hi,v[1]],[v[0],hi+2.5,v[1]],[q[0],lo+2.5,q[1]]],"#bbc3c3","corrugated");
-        c.box(q[0],lo,q[1],.063,2.52,.063,"#989d98");
+        // Keep each sheet upright on the slope, with its own folded upper edge.
+        const top=Math.max(lo,hi)+2.5;
+        c.face([[q[0],lo,q[1]],[v[0],hi,v[1]],[v[0],top,v[1]],[q[0],top,q[1]]],"#bbc3c3","corrugated");
+        beam(c,[q[0],top-.045,q[1]],[v[0],top-.045,v[1]],.11,.06,"#929d9e");
+        beam(c,[q[0],lo+.13,q[1]],[v[0],hi+.13,v[1]],.065,.085,"#9aa5a5");
+        c.box(q[0],lo,q[1],.079,top-lo+.035,.079,"#899592","paint");
       }
     }
   }});

@@ -19,9 +19,17 @@
     const start = buf.pos.length / 3, rgb = color(tint);
     const horizontal = Math.abs(ny) > length * .8;
     const wallLength = Math.hypot(nx,nz) || 1;
+    // Custom glazing is often authored as one quad behind real mullions.
+    // Measure its head and jamb in metres to shade the recess at those edges.
+    const pane = kind === 4 && points.length === 4 && Math.abs(ny) < .02 * length;
+    const jamb = pane ? Math.min(...points.map(([x,,z])=>(x*nz-z*nx)/wallLength)) : 0;
+    const head = pane ? Math.max(...points.map(v=>v[1])) : 0;
     for (const [x,y,z] of points) {
       buf.pos.push(x,y,z); buf.norm.push(nx/length,ny/length,nz/length); buf.col.push(rgb.r,rgb.g,rgb.b);
-      buf.uv.push(horizontal ? x : (x*nz-z*nx)/wallLength, horizontal ? z : y); buf.kind.push(kind);
+      const u = horizontal ? x : (x*nz-z*nx)/wallLength;
+      if (kind === 4) buf.uv.push(pane ? u-jamb : 1, pane ? head-y : 1);
+      else buf.uv.push(u,horizontal ? z : y);
+      buf.kind.push(kind);
     }
     for (let i = 1; i < points.length-1; i++) buf.idx.push(start,start+i,start+i+1);
   }
@@ -87,25 +95,56 @@
     g.setAttribute("surfaceKind", new T.Float32BufferAttribute(buf.kind,1));
     g.setIndex(buf.idx); g.computeBoundingSphere(); return g;
   }
-  function glazing(shader, condition) {
-    shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>", `if (${condition}) {
-      vec3 reflected = inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
-      float sky = smoothstep(-.14,.44,reflected.y);
-      vec3 env = mix(vec3(.060,.092,.073),vec3(.41,.59,.74),sky);
-      float grazing = pow(1.-max(dot(normalize(vViewPosition),normal),0.),3.);
-      outgoingLight = mix(outgoingLight,env,.23+.24*grazing);
-    }
-    #include <opaque_fragment>`);
+  function glazing(shader, sky, coverage) {
+    shader.uniforms.campusSky = {value:sky};
+    shader.fragmentShader = "uniform vec3 campusSky;\n" + shader.fragmentShader;
+    shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `float glassCoverage = ${coverage};
+      if (glassCoverage > 0.) {
+        vec3 viewRay = normalize(vViewPosition);
+        vec3 reflected = inverseTransformDirection(reflect(-viewRay,normal),viewMatrix);
+        // An uneven distant tree line breaks up the sky at pedestrian eye level.
+        // Using the scene sky keeps both glass paths in step with weather and dusk.
+        float horizon = .055 + .037*sin(13.*reflected.x + 5.*reflected.z)
+                              + .019*sin(27.*reflected.z - 11.*reflected.x);
+        float openSky = smoothstep(horizon-.055,horizon+.085,reflected.y);
+        vec3 environment = campusSky * mix(vec3(.085,.14,.095),vec3(.88,.94,1.),openSky);
+        float grazing = 1. - clamp(dot(viewRay,normal),0.,1.);
+        float reflectance = .22 + .58*grazing*grazing*grazing;
+        outgoingLight = mix(outgoingLight,environment,glassCoverage*reflectance);
+      }
+      #include <opaque_fragment>`);
   }
-  function wallMaterial(tier) {
+  function wallMaterial(tier, sky) {
     const WallMaterial = tier === "high" ? T.MeshStandardMaterial : T.MeshLambertMaterial;
     const mat = new WallMaterial({ vertexColors: true, side: T.DoubleSide });
     if (mat.isMeshStandardMaterial) mat.roughness = .86;
     mat.onBeforeCompile = s => {
       s.vertexShader = "attribute float surfaceKind; varying float finish; varying vec2 metres;\n" + s.vertexShader;
       s.vertexShader = s.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\nfinish=surfaceKind; metres=uv;");
-      s.fragmentShader = "varying float finish; varying vec2 metres;\n" + s.fragmentShader;
+      s.fragmentShader = `varying float finish; varying vec2 metres;
+        float mineralGrain(vec2 uv) {
+          vec2 cell = floor(uv), f = fract(uv);
+          f = f*f*(3.-2.*f);
+          // Four neighbouring grain values, blended in wall metres so the
+          // mottling stays on the surface as the camera moves.
+          vec4 n = fract(dot(cell,vec2(.1031,.1137)) + vec4(0.,.1031,.1137,.2168));
+          n = fract(n*(n+19.19)*(n+7.13));
+          return mix(mix(n.x,n.y,f.x),mix(n.z,n.w,f.x),f.y)-.5;
+        }
+      \n` + s.fragmentShader;
+      if (mat.isMeshStandardMaterial) {
+        s.fragmentShader = s.fragmentShader.replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+          if (finish > 3.5 && finish < 4.5) roughnessFactor = .31;
+          else if (finish > 2.5) roughnessFactor = .57;`);
+      }
       s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+        vec2 pixelMetres = max(fwidth(metres),vec2(.0001));
+        if (finish < 2.5) {
+          float pixelWidth = max(pixelMetres.x,pixelMetres.y);
+          float grain = mineralGrain(metres*.9) * .062 * (1.-smoothstep(.3,1.1,pixelWidth));
+          grain += mineralGrain(metres*19.) * .13 * (1.-smoothstep(.012,.055,pixelWidth));
+          diffuseColor.rgb *= 1. + grain;
+        }
         if (finish > 0.5 && finish < 3.5) {
           bool brick = finish < 1.5;
           vec2 tile = metres / (brick ? vec2(.255,.09) : (finish < 2.5 ? vec2(1.15,.66) : vec2(2.4,1.2)));
@@ -122,13 +161,24 @@
           if(brick){
             diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.26,.22),amount*.78);
           }else{
-            diffuseColor.rgb*=1.-amount*(finish<2.5?.27:.39);
+            // A narrow bevel catches light at the lip of each recessed joint.
+            vec2 bevel = smoothstep(vec2(.006),vec2(.017)+aa*.5,fract(tile));
+            bevel *= 1.-smoothstep(vec2(.017),vec2(.033)+aa*.5,fract(tile));
+            diffuseColor.rgb*=1.-amount*(finish<2.5?.32:.43)
+              +max(bevel.x,bevel.y)*.10*(1.-smoothstep(.035,.25,max(aa.x,aa.y)));
           }
         } else if (finish > 4.5) {
           float angle=metres.x*81.;
           diffuseColor.rgb *= 1.+.085*cos(angle)*(1.-smoothstep(.3,2.8,fwidth(angle)));
         }`);
-      glazing(s,"finish > 3.5 && finish < 4.5");
+      s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+        if (finish > 3.5 && finish < 4.5) {
+          vec2 aa = max(fwidth(metres),vec2(.001));
+          vec2 inset = 1. - smoothstep(vec2(0.),vec2(.11,.18)+aa*.5,metres);
+          vec2 visible = clamp(vec2(.11,.18)/aa,0.,1.);
+          diffuseColor.rgb *= 1. - .36*max(inset.x*visible.x,inset.y*visible.y);
+        }`);
+      glazing(s,sky,"float(finish > 3.5 && finish < 4.5)");
     };
     return mat;
   }
@@ -353,6 +403,7 @@
         const format=formats[spec.style] || formats.stone;
         const kind=finishes[spec.finish] ?? format[3];
         const wall=spec.wall||"#c7c4b8",trim=spec.trim||wall,roof=spec.roof||"#838b87", glass=spec.glass||"#60838b";
+        const hasBlinds=["dorm","lab","lecture","admin","library"].includes(b.k);
         const cap=Math.min(.35,height*.035), story=(height-cap)/floors;
         const courtyardEdges=inner.flatMap(h=>h.map((a,i)=>frame(a,h[(i+1)%h.length])));
         const outerEdges=sections?sections.flatMap(ring=>ring.map((a,i)=>frame(a,ring[(i+1)%ring.length]))):edges;
@@ -375,7 +426,7 @@
                 const x=left+bay*(j+.5),w=bay*widthRatio;
                 rect(last,x-w/2,sill,lintel,wall,kind); last=x+w/2;
                 const [wx,wy,wz]=e.world(x,(sill+lintel)/2,0);
-                windows.push([wx,wy,wz,e.nx,e.nz,w,lintel-sill,glass,1-.10*((j+f*7)%5)/4,sash]);
+                windows.push([wx,wy,wz,e.nx,e.nz,w,lintel-sill,glass,1-.10*((j+f*7)%5)/4,sash,hasBlinds]);
               }
               rect(last,right,sill,lintel,wall,kind);
             }
@@ -409,31 +460,58 @@
       return ground+height;
     }
     function finish() {
-      const meshes=[], solid=wallMaterial(K.tier), sharedWindow=windowGeometry();
+      const meshes=[], solid=wallMaterial(K.tier,K.scene.background), sharedWindow=windowGeometry();
       const glassMat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.48,metalness:.1});
       const nightWindow={value:0};
       K.onFrame(()=>{nightWindow.value=K.liveEnvironment?.night?1:0;});
       glassMat.onBeforeCompile=s=>{
         s.uniforms.kaistNightWindow=nightWindow;
-        s.vertexShader="attribute float surfaceKind; attribute float sash; attribute float roomLit; varying float litRoom; varying float pane; varying vec3 opening;\n"+s.vertexShader;
-        s.fragmentShader="uniform float kaistNightWindow; varying float litRoom; varying float pane; varying vec3 opening;\n"+s.fragmentShader;
-        s.vertexShader=s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nopening=vec3(position.xy,sash);");
+        const interfaces = `varying vec4 opening; varying vec2 paneSize; varying vec2 room;
+          varying float pane; varying vec2 insideOffset;\n`;
+        s.vertexShader = "attribute float surfaceKind; attribute float sash; attribute vec2 roomState;\n" + interfaces + s.vertexShader;
+        s.fragmentShader = "uniform float kaistNightWindow;\n" + interfaces + s.fragmentShader;
+        s.vertexShader=s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+          paneSize = vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));
+          opening = vec4(position.xy * paneSize, sash, position.y + .5);
+          room = roomState;
+          // Project the line of sight another 18 cm into the room, to the blind.
+          vec3 cameraRay = cameraPosition - (instanceMatrix * vec4(position,1.)).xyz;
+          vec2 tangent = vec2(dot(cameraRay,instanceMatrix[0].xyz)/paneSize.x,cameraRay.y);
+          insideOffset = -.18 * clamp(tangent/max(.1,dot(cameraRay,instanceMatrix[2].xyz)),vec2(-4.),vec2(4.));`);
         s.fragmentShader=s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
-          float frameCover=0.;
+          float frameCover = 0.;
+          float shadeCover = 0.;
           if(pane>.5){
-            vec2 aa=max(fwidth(opening.xy),vec2(.0001));
-            float dx=opening.z>2.5?abs(abs(opening.x)-1./6.):abs(opening.x);
-            if(opening.z!=2.)frameCover=1.-smoothstep(.002,.009+aa.x*.48,dx);
-            if(opening.z==1.)frameCover=max(frameCover,1.-smoothstep(.002,.01+aa.y*.48,abs(opening.y-.214)));
-            frameCover*=1.-smoothstep(.025,.19,max(aa.x,aa.y));
-            diffuseColor.rgb*=.89+.15*(opening.y+.5);
-            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.245,.285,.29),frameCover);
+            // Work in metres so a wide ribbon window has the same gasket and
+            // aluminium section as a narrow dormitory window. Integrate subpixel bars.
+            vec2 aa = max(fwidth(opening.xy),vec2(.0005));
+            vec2 edge = .5*paneSize - abs(opening.xy);
+            bool single = opening.z > 1.5 && opening.z < 2.5;
+            float barX = opening.z > 2.5 ? abs(abs(opening.x)-paneSize.x/6.) : abs(opening.x);
+            float jointX = single ? edge.x : min(edge.x,barX);
+            float jointY = opening.z > .5 && opening.z < 1.5
+              ? min(edge.y,abs(opening.y-.214*paneSize.y)) : edge.y;
+            vec2 dist = vec2(jointX,jointY);
+            vec2 gasket = clamp((.040-dist)/aa+.5,0.,1.) * min(vec2(1.),.080/aa);
+            vec2 metal = clamp((.026-dist)/aa+.5,0.,1.) * min(vec2(1.),.052/aa);
+            frameCover = max(gasket.x,gasket.y);
+            // Roller blinds remain fixed to their room when walking past.
+            float shadeBottom = (.5-room.y)*paneSize.y;
+            float behindY = opening.y+insideOffset.y;
+            if(room.y > 0. && room.y < 1.){
+              shadeCover = smoothstep(shadeBottom-aa.y*.5,shadeBottom+aa.y*.5,behindY)
+                * smoothstep(-aa.x,aa.x,paneSize.x*.5-abs(opening.x+insideOffset.x));
+            }
+            diffuseColor.rgb *= .65 + .28*opening.w;
+            diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.39,.39,.33),.69*shadeCover);
+            diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.042,.052,.054),frameCover);
+            diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.27,.30,.30),max(metal.x,metal.y));
           }`);
-        glazing(s,"pane > .5 && frameCover < .5");
-        s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`if(pane>.5) outgoingLight+=vec3(1.0,.63,.28)*litRoom*kaistNightWindow*(1.-frameCover)*.95;
+        glazing(s,K.scene.background,"pane * (1.-frameCover)");
+        s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`if(pane>.5) outgoingLight+=vec3(1.0,.63,.28)*room.x*kaistNightWindow*(1.-frameCover)*(1.-.65*shadeCover)*.95;
           #include <opaque_fragment>`);
         s.vertexShader=s.vertexShader.replace("#include <color_vertex>",`#include <color_vertex>
-          pane=float(surfaceKind == 1.); litRoom=roomLit;
+          pane=float(surfaceKind == 1.);
           #ifdef USE_INSTANCING_COLOR
             vColor.xyz = color.xyz * mix(vec3(1.), instanceColor.xyz, pane);
           #endif`);
@@ -444,13 +522,16 @@
         if(!chunk.windows.length) continue;
         const windowFrame=sharedWindow.clone(), sashes=new Uint8Array(chunk.windows.length);
         windowFrame.setAttribute("sash",new T.InstancedBufferAttribute(sashes,1));
-        const litRooms=new Float32Array(chunk.windows.length);
-        windowFrame.setAttribute("roomLit",new T.InstancedBufferAttribute(litRooms,1));
+        const rooms=new Float32Array(chunk.windows.length*2);
+        windowFrame.setAttribute("roomState",new T.InstancedBufferAttribute(rooms,2));
         const panes=new T.InstancedMesh(windowFrame,glassMat,chunk.windows.length), m=new T.Matrix4(), c=new T.Color();
-        chunk.windows.forEach(([x,y,z,nx,nz,w,h,glass,shade,sash],i)=>{
+        chunk.windows.forEach(([x,y,z,nx,nz,w,h,glass,shade,sash,hasBlinds],i)=>{
           sashes[i]=sash;
           const n=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;
-          litRooms[i]=(n-Math.floor(n))<.34? .65+.35*(Math.sin(y*.9)*.5+.5):0;
+          const seed=n-Math.floor(n);
+          rooms[2*i]=seed<.34? .65+.35*(Math.sin(y*.9)*.5+.5):0;
+          const blind=(seed*17.31)%1;
+          rooms[2*i+1]=hasBlinds && blind>.64 ? .18+.68*(blind-.64)/.36 : 0;
           m.set(nz*w,0,nx,x, 0,h,0,y, -nx*w,0,nz,z, 0,0,0,1); panes.setMatrixAt(i,m);
           panes.setColorAt(i,c.copy(color(glass)).multiplyScalar(shade));
         });

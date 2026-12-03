@@ -32,21 +32,28 @@
   // Walls follow each return of the mapped footprint. Replace its own face with
   // the constituent pieces so glazing and spandrels never share a depth plane.
   function shell(c,points,lo,hi,wall,roof,glass,rows=0,pitch=3,vertical=.12,spandrel=.2) {
-    for (let i=0;i<points.length;i++) {
-      const a=points[i], b=points[(i+1)%points.length];
-      if (!rows || Math.hypot(b[0]-a[0],b[1]-a[1])<1.2) {side(c,a,b,lo,hi,wall);continue;}
-      const count=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/pitch));
-      const floor=(hi-lo)/rows;
+    edges(c,points,e=>{
+      if (!rows || e.length<1.2) { e.rect(0,e.length,lo,hi,0,wall); return; }
+      const count=Math.max(1,Math.round(e.length/pitch)), bay=e.length/count;
+      const floor=(hi-lo)/rows, post=bay*vertical;
+      // The continuous pane sits just behind the projecting mullions or stone piers.
+      // Its shadowed head and sill are visible when walking along a curtain wall.
+      const reveal=Math.min(.17,post*.46);
       for (let row=0;row<rows;row++) {
         const y=lo+row*floor, glassTop=y+floor*(1-spandrel);
-        side(c,a,b,glassTop,y+floor,wall);
+        e.rect(0,e.length,y,glassTop,-reveal,glass,'glass');
+        e.rect(0,e.length,glassTop,y+floor,0,wall);
+        for (const h of [y,glassTop])
+          c.face([e.point(0,h),e.point(e.length,h),e.point(e.length,h,-reveal),e.point(0,h,-reveal)],wall);
         for (let n=0;n<count;n++) {
-          const start=tween(a,b,n/count), mid=tween(a,b,(n+1-vertical)/count), end=tween(a,b,(n+1)/count);
-          side(c,start,mid,y,glassTop,glass);
-          side(c,mid,end,y,glassTop,wall);
+          const end=(n+1)*bay, start=end-post;
+          e.rect(start,end,y,glassTop,0,wall);
+          for (const u of [start,end])
+            c.face([e.point(u,y),e.point(u,glassTop),e.point(u,glassTop,-reveal),e.point(u,y,-reveal)],wall);
         }
+        c.face([e.point(0,y),e.point(0,glassTop),e.point(0,glassTop,-reveal),e.point(0,y,-reveal)],wall);
       }
-    }
+    });
     cap(c,points,hi,roof);
   }
   function beam(c,a,b,r,color){
@@ -58,7 +65,7 @@
     for(let i=0;i<4;i++)c.face([corner(start,i),corner(start,(i+1)%4),corner(end,(i+1)%4),corner(end,i)],color);
   }
   function panel(c,x,z,w,y,h,color,barColor,bays,rows) {
-    c.box(x,y,z,w,h,.18,color);
+    c.box(x,y,z,w,h,.18,color,'glass');
     for(let i=1;i<bays;i++) c.box(x+w*(i/bays-.5),y,z-.15,.12,h,.16,barColor);
     for(let i=1;i<rows;i++) c.box(x,y+h*i/rows,z-.15,w,.12,.16,barColor);
   }
@@ -92,7 +99,9 @@
   function windowRun(c,e,l,r,bottom,top,glass,pitch=1.55,depth=.15,transom=true) {
     // Face returns bound a real hole in the masonry. The sash sits in front of the glazing.
     const n=Math.max(1,Math.round((r-l)/pitch)),back=-depth;
-    e.rect(l,r,bottom,top,back,glass,'glass');
+    const rim=Math.min(.044,(r-l)*.06,(top-bottom)*.06);
+    e.rect(l,r,bottom,top,back,'#56605e','paint');
+    e.rect(l+rim,r-rim,bottom+rim,top-rim,back+.012,glass,'glass');
     for(const u of [l,r])
       c.face([e.point(u,bottom),e.point(u,top),e.point(u,top,back),e.point(u,bottom,back)],'#818a86');
     for(const y of [bottom,top])
@@ -758,11 +767,13 @@
     glazingRows(c,low,0,9.7,{rows:2,bay:4.5,opening:.78,sill:.19,head:.83,wall:'#a59b91',glass:'#6c8e90'});
     cap(c,low,9.7,'#9b9c94');
     shell(c,tower,0,7.5,'#8d8883','#a69f95','#667f82',2,3.5,.38,.36);
-    glazingRows(c,tower,7.5,29.9,{rows:6,bay:3.4,opening:.65,sill:.23,head:.76,wall:'#d0ccc0',glass:'#809da2'});
+    glazingRows(c,tower,7.5,26.4,{rows:5,bay:3.4,opening:.65,sill:.23,head:.76,wall:'#d7d8d3',glass:'#809da2'});
+    // Above the five punched rows the top storey is a recessed, darker ribbon under the roof.
+    shell(c,scale(tower,.978),26.4,29.9,'#7b8484','#919b97','#465d64',1,2.1,.075,.13);
     shell(c,scale(tower,1.035),29.9,30.6,'#77716b','#a6aaa3');
     edges(c,tower,(e,i)=>{
       if(i!==0) return;
-      e.rect(0,e.length*.21,7.5,29.9,.1,'#d3cfc5');
+      e.rect(0,e.length*.21,7.5,29.9,.1,'#d3cfc5','stone');
       e.rect(e.length*.21,e.length*.27,7.5,29.9,.12,'#577385');
       for(let k=1;k<6;k++)e.rect(e.length*.21,e.length*.27,7.5+k*3.73,7.69+k*3.73,.15,'#879398');
     });
@@ -1313,7 +1324,22 @@
       }
     });
     cap(c,p,c.height,'#b0b2a8');
-    doorLeaves(c,114.1,-117,3.35,.13,2.86);
+    // The department entrance has a blue steel grid supporting a shallow glazed canopy.
+    const {e,u}=entranceWall(c,114.1,-117), half=3.65, projection=2.35;
+    const canopyHeight=d=>3.44+.13*d/projection;
+    for(let j=0;j<5;j++){
+      const l=u-half+2*half*j/5, r=l+2*half/5;
+      c.face([e.point(l,canopyHeight(0),0),e.point(r,canopyHeight(0),0),
+        e.point(r,canopyHeight(projection),projection),e.point(l,canopyHeight(projection),projection)],'#72aeb1','glass');
+    }
+    for(let j=0;j<=5;j++){
+      const pos=u+half*(2*j/5-1);
+      beam(c,e.point(pos,canopyHeight(0)-.08,0),e.point(pos,canopyHeight(projection)-.08,projection),.074,'#344e79');
+    }
+    for(const d of [0,projection*.5,projection]){
+      beam(c,e.point(u-half,canopyHeight(d)-.17,d),e.point(u+half,canopyHeight(d)-.17,d),.065,'#3e5986');
+    }
+    doorLeaves(c,114.1,-117,4.75,.13,2.86);
   });
   profiles['E16-1'].anchor=[113.52,-116.18];
   profiles.E18=custom(4,17.0,266,c=>{
