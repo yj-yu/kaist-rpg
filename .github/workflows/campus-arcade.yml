@@ -1,0 +1,39 @@
+name: Campus adventure and indoor arcade tests
+on:
+  push:
+    branches: [main]
+    paths: ['campus-arcade*.js','campus-arcade.css','campus-stories.js','content/campus-stories.json','campus-interiors.js','ui.js','gwanak-ui-adapter.js','index.html','tests/campus-arcade*.js','tests/campus-arcade*.cjs','tests/campus-stories.test.cjs','.github/workflows/campus-arcade.yml']
+  pull_request:
+    branches: [main]
+    paths: ['campus-arcade*.js','campus-arcade.css','campus-stories.js','content/campus-stories.json','campus-interiors.js','ui.js','gwanak-ui-adapter.js','index.html','tests/campus-arcade*.js','tests/campus-arcade*.cjs','tests/campus-stories.test.cjs','.github/workflows/campus-arcade.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check campus-arcade-rules.js
+          node --check campus-arcade.js
+          node --check campus-stories.js
+          node --check ui.js
+          node --check gwanak-ui-adapter.js
+          node tests/campus-arcade.test.cjs
+          node tests/campus-stories.test.cjs
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - run: node tests/run.js tests/campus-arcade-browser.js /tmp/kaist-arcade
