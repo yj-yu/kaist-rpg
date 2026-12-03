@@ -236,3 +236,7 @@ dialog.travel button.ghost{background:#1d2a3e;padding:9px 10px}
 #hud #campus-dash{position:fixed;left:50%;top:142px;transform:translateX(-50%);z-index:9;padding:7px 14px;border-radius:999px;background:rgba(150,30,20,.92);color:#fff;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;max-width:calc(100vw - 24px);overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 #hud #campus-dash[hidden]{display:none}
 #campus-chat .cc-sys{color:#9fd8b4;font-size:12px;font-style:italic}
+#cf-invite{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:60;background:rgba(20,28,40,.94);color:#fff;border:1px solid #6fb3ff;border-radius:10px;padding:10px 12px;max-width:min(92vw,360px);box-shadow:0 4px 16px rgba(0,0,0,.4);font-size:14px}
+#cf-invite p{margin:0 0 8px}
+#cf-invite button{margin-right:6px;padding:5px 12px;border-radius:6px;border:0;background:#2d7fe0;color:#fff;font:inherit;cursor:pointer}
+#cf-invite button+button{background:#4a5566}
