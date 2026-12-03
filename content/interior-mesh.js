@@ -2,13 +2,15 @@ export default function makeRoom(T,e,decorate) {
   const view=new T.Group(), unit=new T.BoxGeometry(),pos=[],norm=[],colors=[],idx=[];
   const shared=new T.MeshLambertMaterial({vertexColors:true});
   view.name=e.id+"-lobby";
-  function box(x,y,depth,w,h,t,col,angle=0) {
+  function box(x,y,depth,w,h,t,col,angle=0,roll=0) {
     const tint=new T.Color(col),c=Math.cos(angle),s=Math.sin(angle);
+    const cr=Math.cos(roll),sr=Math.sin(roll);
     const off=pos.length/3, v=unit.attributes.position,n=unit.attributes.normal;
     for(let i=0;i<v.count;i++) {
-      const vx=v.getX(i)*w,vz=v.getZ(i)*t;
-      pos.push(x+c*vx+s*vz,y+h*v.getY(i),-depth-s*vx+c*vz);
-      norm.push(c*n.getX(i)+s*n.getZ(i),n.getY(i),-s*n.getX(i)+c*n.getZ(i));
+      const vx=v.getX(i)*w,vy=v.getY(i)*h,vz=v.getZ(i)*t;
+      const lx=cr*vx-sr*vy,nx=cr*n.getX(i)-sr*n.getY(i);
+      pos.push(x+c*lx+s*vz,y+sr*vx+cr*vy,-depth-s*lx+c*vz);
+      norm.push(c*nx+s*n.getZ(i),sr*n.getX(i)+cr*n.getY(i),-s*nx+c*n.getZ(i));
       colors.push(tint.r,tint.g,tint.b);
     }
     for(const k of unit.index.array)idx.push(off+k);
@@ -41,12 +43,26 @@ export default function makeRoom(T,e,decorate) {
     const label=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}));
     label.position.set(x,y,-d);label.rotation.y=angle;view.add(label);
   }
-  const [left,right,depth]=e.room,mid=(left+right)/2,height=e.ceiling,w=right-left;
+  const [left,right,depth]=e.room,height=e.ceiling;
   const wall=e.colors?.wall||"#cfcac0",floor=e.colors?.floor||"#a0988c",ceil=e.colors?.ceiling||"#e6e2d6";
-  box(mid,-.065,depth*.5,w,.13,depth+.04,floor);
-  box(mid,height+.06,depth*.5,w+.2,.12,depth+.1,ceil);
-  for(const edge of [left-.065,right+.065])box(edge,height*.5,depth*.5,.13,height,depth,wall);
-  box(mid,height*.5,depth+.065,w+.23,height,.13,wall);
+  let startDepth=0;
+  for(const [i,[l,r,end]] of e.bands.entries()){
+    const span=r-l,length=end-startDepth,center=(startDepth+end)/2;
+    box((l+r)/2,-.065,center,span,.13,length,floor);
+    box((l+r)/2,height+.06,center,span+.2,.12,length,ceil);
+    for(const edge of [l-.065,r+.065])box(edge,height*.5,center,.13,height,length,wall);
+    if(i){
+      const [oldLeft,oldRight]=e.bands[i-1];
+      // Only the shoulders of a setback get end walls. The overlapping bay
+      // is an open passage, with the same floor height on both sides.
+      for(const [a,b] of [[oldLeft,l],[oldRight,r]]){
+        if(a!==b)box((a+b)/2,height/2,startDepth,Math.abs(b-a),height,.13,wall);
+      }
+    }
+    startDepth=end;
+  }
+  const [backLeft,backRight]=e.bands.at(-1);
+  box((backLeft+backRight)/2,height*.5,depth+.065,backRight-backLeft+.23,height,.13,wall);
   if(e.frontWall!==false){
     let start=left;
     for(const {x,width} of e.openings){
@@ -74,7 +90,10 @@ export default function makeRoom(T,e,decorate) {
     ).join("\n");
     shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
       vec3 q=roomPoint*vec3(1.,1.,-1.);
-      float edge=max(0.,min(min(q.x-bounds.x,bounds.y-q.x),bounds.z-q.z));
+      vec2 sideWalls=bounds.xy;
+      ${e.bands.slice(1).map(([l,r],i)=>
+        `if(q.z>${e.bands[i][2].toFixed(3)})sideWalls=vec2(${l.toFixed(3)},${r.toFixed(3)});`).join("\n")}
+      float edge=max(0.,min(min(q.x-sideWalls.x,sideWalls.y-q.x),bounds.z-q.z));
       float contact=edge;
       ${obstacles}
       float skirt=(1.-smoothstep(.025,.62,contact))*(1.-smoothstep(.04,.65,q.y));

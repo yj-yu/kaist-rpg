@@ -1,7 +1,7 @@
 // E9 street vestibule, based on Gansam's ground-level photographs: grey stone,
 // full-height framed glass, communal oak tables and a white, timber-topped counter.
 export default function library({box,glass,sign}) {
-  const half=5.4,back=8.15,height=3.46,door=1.14,head=2.24;
+  const half=5.4,back=22.4,height=3.46,door=1.14,head=2.24;
   const metal='#a6aca7',shadow='#737975',oak='#b28b60',leaf='#e0ddd1';
   for(const side of [-1,1]){
     const bay=(half-door)/3;
@@ -32,8 +32,8 @@ export default function library({box,glass,sign}) {
     box(deskX+.33,1.16,d,.065,.21,.055,'#535955');
     box(deskX+.33,1.32,d,.44,.26,.053,'#474b47');
   }
-  sign('통합정보서비스센터',deskX,2.04,back-.036,2.31,.29,{ink:'#354d4e'});
-  sign('Information Service',deskX,1.78,back-.036,1.96,.17,{ink:'#59625c'});
+  sign('통합정보서비스센터',deskX,2.04,8.068,2.31,.29,{ink:'#354d4e'});
+  sign('Information Service',deskX,1.78,8.068,1.96,.17,{ink:'#59625c'});
   const table=-3.96,tDepth=4.47;
   box(table,.734,tDepth,.98,.088,2.7,oak);
   for(const dx of [-.38,.38])for(const dd of [-1.21,1.21])
@@ -48,15 +48,70 @@ export default function library({box,glass,sign}) {
     box(table,.793,tDepth+offset,.255,.029,.32,leaf,angle);
     box(table,.809,tDepth+offset,.262,.008,.328,offset<0?'#41616e':'#a07e56',angle);
   }
-  // Pale upper wall, black-framed interior windows and the timber edge facing the lobby.
-  box(-1.29,2.45,back-.064,6.95,.95,.116,'#646e69');
-  for(let k=0;k<6;k++){
-    const x=-4.19+1.15*k;
-    box(x,2.46,back-.13,1.10,.86,.034,k%3===0?'#74908c':'#809593');
-    box(x,2.39,back-.153,1.09,.032,.018,'#4e5753');
+  // The entrance vestibule opens into the reading room between two glazed
+  // partitions. Continuous shelving along the rear wall leaves a full-width aisle.
+  for(const side of [-1,1]){
+    const x=side*3.475;
+    box(x,.53,8.17,3.85,1.06,.14,'#dad9ce');
+    for(let j=0;j<3;j++){
+      const g=side*(1.55+(j+.5)*3.85/3);
+      glass(g,2.24,8.17,3.85/3-.05,2.25);
+      box(side*(1.55+j*3.85/3),2.24,8.17,.05,2.25,.074,metal);
+    }
+    box(x,1.08,8.17,3.85,.055,.15,metal);
   }
-  sign('학술문화관  ·  도서관',-.84,1.60,back-.032,3.24,.35,{ink:'#4d5450'});
-  for(const x of [-3.6,0,3.6])for(const d of [1.6,4.35,7.2]){
+  // The low information counter keeps its identifier on an opaque transom.
+  box(deskX,1.91,8.122,2.59,.64,.095,'#ece9df');
+  sign('열람 공간',-3.31,1.94,8.08,1.86,.33,{ink:'#e6e8de',paper:'#556866'});
+
+  for(const side of [-1,1]){
+    const x=side*3.10,d=14;
+    box(x,.742,d,1.12,.084,3.8,oak);
+    for(const a of [-.47,.47])for(const b of [-1.76,1.76])
+      box(x+a,.35,d+b,.052,.70,.052,'#4d5854');
+    box(x,.92,d,.045,.28,3.49,'#b1b5a9');
+    for(const a of [-1,1])for(const b of [-1.22,0,1.22]){
+      const chair=x+a*.78,station=d+b;
+      box(chair,.454,station,.40,.07,.429,'#ab8968');
+      box(chair+a*.195,.654,station,.060,.39,.425,'#ba9a73');
+      for(const leg of [-.155,.155])for(const foot of [-.157,.157])
+        box(chair+leg,.213,station+foot,.031,.426,.031,'#535a53');
+      box(x+a*.27,.793,station,.34,.017,.23,(b===0)?'#c8c8af':'#e0d7be',a*.07);
+    }
+  }
+  // Face-out periodicals sit on a shallow wall-mounted display across from
+  // the carrels. Its lip and covers stay inside the solid wall clearance.
+  box(half-.025,1.49,14.12,.05,1.43,5.5,'#978267');
+  box(half-.065,1.49,14.12,.037,1.34,5.41,'#d0c3a7');
+  for(const [i,subject] of ['건축','과학','디자인','수학','환경','공학'].entries()){
+    const d=12.17+i*.78,y=1.43+(i%2)*.045;
+    const cover=['#456a70','#957457','#61705d'][i%3];
+    box(half-.112,y,d,.068,.66,.48,cover);
+    box(half-.149,y+.07,d,.01,.035,.39,'#d5c6aa');
+    sign(subject,half-.154,y+.20,d,.405,.14,{ink:'#f1eddd'},-Math.PI/2);
+  }
+  box(half-.09,1.044,14.12,.17,.062,5.14,oak);
+  sign('정기간행물',half-.100,2.03,14.12,1.49,.23,{ink:'#444b44'},-Math.PI/2);
+  const spine=['#647b74','#a47957','#8b8b68','#527079','#a38e72','#786e71'];
+  for(let bay=0;bay<6;bay++){
+    const x=(bay-2.5)*1.65,d=22.15;
+    box(x,1.02,d+.168,1.63,1.98,.08,'#9a7958');
+    for(const edge of [-.8,.8])box(x+edge,1.03,d,.055,2.02,.47,oak);
+    for(let row=0;row<5;row++){
+      const shelf=.22+row*.355;
+      box(x,shelf,d,1.61,.044,.47,oak);
+      let cursor=x-.73;
+      const count=7+(bay+row)%4;
+      for(let i=0;i<count;i++){
+        const seed=11*bay+7*row+i,w=.061+(seed%4)*.012,h=.19+(seed%5)*.023;
+        box(cursor+w/2,shelf+.022+h/2,d-.04,w,h,.25,spine[seed%spine.length]);
+        if(seed%3===0)box(cursor+w/2,shelf+.091,d-.168,w*.8,.017,.007,'#c4b99c');
+        cursor+=w+.006;
+      }
+    }
+  }
+  sign('학술문화관  ·  도서관',0,2.72,back-.025,3.4,.39,{ink:'#4a5450'});
+  for(const x of [-3.6,0,3.6])for(const d of [1.6,4.35,7.2,10.5,14,18,21]){
     box(x,height-.036,d,.17,.048,.57,'#8a8d86');
     box(x,height-.065,d,.13,.018,.51,'#fff2d8');
   }

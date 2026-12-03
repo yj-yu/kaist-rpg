@@ -127,9 +127,11 @@
     const nx=out[0]-centre[0],nz=out[2]-centre[2];
     // The facade frame is mirrored by localPoint. Its world-right axis is (-nz,nx).
     const floorSamples=[c.walkAt(centre[0],centre[2])];
-    for(let u=spec.room[0];u<=spec.room[1]+.99;u+=1)
-      for(let d=0;d<spec.room[2]+.99;d+=1){
-        const x=Math.min(u,spec.room[1]),depth=Math.min(d,spec.room[2]);
+    // The original entrance bay sets the sidewalk elevation. Deeper rooms stay on that same floor.
+    const [leftEdge,rightEdge,bayDepth]=spec.bands?.[0]||spec.room;
+    for(let u=leftEdge;u<=rightEdge+.99;u+=1)
+      for(let d=0;d<bayDepth+.99;d+=1){
+        const x=Math.min(u,rightEdge),depth=Math.min(d,bayDepth);
         floorSamples.push(c.groundAt(centre[0]-nz*x-nx*depth,centre[2]+nx*x-nz*depth));
       }
     const floor=Math.max(...floorSamples)+.065;
@@ -167,9 +169,12 @@
     for(const [e,stations] of entryStations(c,c.polygon,[diningDoor])){
       if(!stations.length)continue;
       const s=stations[0],left=s-westEntryHalfBay,right=s+westEntryHalfBay;
-      const floor=publicEntry(c,e,s,{id:'student-center',venue:['서맛골','West Cafeteria'],room:[-1.66,7.60,7.80],ceiling:3.35,rampLength:2.8,
+      const floor=publicEntry(c,e,s,{id:'student-center',venue:['서맛골','West Cafeteria'],room:[-1.66,7.60,18.2],
+        bands:[[-1.66,7.60,7.80],[-1.66,11.8,18.2]],ceiling:3.35,rampLength:2.8,
         colors:{floor:'#b7b3a6',wall:'#e7e5dd',ceiling:'#ebeae3'},
-        obstacles:[[3.52,6.52,1.50,3.12],[3.52,6.52,4.35,5.97],[-1.46,1.48,5.58,7.20]]});
+        obstacles:[[3.52,6.52,1.50,3.12],[3.52,6.52,4.35,5.97],[-1.46,1.48,5.58,7.20],
+          ...[9.7,12.6,15.5].flatMap(d=>[.05,5.05].map(x=>[x-1.24,x+1.24,d-.82,d+.82])),
+          [9.35,10.85,10.06,16.66]]});
       // Continue the original three bands across this wall. Clip the first band at the new door.
       const cap=Math.min(.35,c.height*.035),story=(c.height-cap)/c.floors;
       const count=Math.max(1,Math.round(e.len/3.4)),pitch=e.len/count;
@@ -562,8 +567,10 @@
       id:'dasom', center, outside:[outward[0]-center[0],outward[2]-center[2]],
       width:stiles[3]-stiles[1],height:1.99-center[1],ceiling:head-center[1],
       openings:[[1,3],[4,6]].map(([a,b])=>({x:(stiles[a]+stiles[b])/2-door,width:stiles[b]-stiles[a]})),
-      room:[roomLeft,roomRight,6.55],frontWall:false,
-      obstacles:[[-4.17,-3.45,1.9,4.0],[2.39,3.43,5.79,6.55],[5.96,6.78,2.23,4.29]],
+      room:[roomLeft,roomRight,15.6],bands:[[roomLeft,roomRight,6.55],[-4.05,3.38,15.6]],
+      frontWall:false,cutTerrain:true,
+      obstacles:[[-4.17,-3.45,1.9,4.0],[5.64,6.66,5.79,6.55],[5.96,6.78,2.23,4.29],
+        [-3.80,-2.66,8.8,12.5],[.32,2.74,11.56,13.27],[2.70,3.3,8.55,10.9]],
       colors:{floor:'#c9c2b3',wall:'#e1dace',ceiling:'#e2e0d8',trim:'#817c72'}
     });
     const pt=point(door,4.72,.217),n=point(door,4.72,1.217);
@@ -1333,9 +1340,12 @@
             if(i===1){
               // This mapped entrance falls at the bend. Seat the entire frame on its western tangent.
               const s=e.len-westEntryHalfBay-.06,left=s-westEntryHalfBay,right=s+westEntryHalfBay;
-              const floor=publicEntry(c,e,s,{id:'international-center',room:[-5.75,1.53,4.73],ceiling:3.12,rampLength:7.6,
+              const floor=publicEntry(c,e,s,{id:'international-center',room:[-5.75,1.53,12.7],
+                bands:[[-5.75,1.53,4.73],[-6.10,3.60,12.7]],cutTerrain:true,ceiling:3.12,rampLength:7.6,
                 colors:{floor:'#b5ada1',wall:'#e5e0d5',ceiling:'#e6e2d7'},
-                obstacles:[[-5.60,-3.42,2.92,4.64],[-5.35,-3.1,.90,1.76],[.84,1.45,2.81,3.54]]});
+                obstacles:[[-5.60,-3.42,2.92,4.64],[-5.35,-3.1,.90,1.76],[.84,1.45,2.81,3.54],
+                  [-5.75,-.90,4.65,4.81],[-5.89,-5.12,6.65,9.23],[-4.68,-3.89,7.08,8.73],
+                  [-5.49,-3.06,10.12,10.95],[.92,2.84,7.16,10.14]]});
               entrance={left,right,head:floor+westEntryTop};
               e.quad(left,right,Math.min(-.20,floor-.20),floor,0,'#a7a89f');
               if(entrance.head<3.18)e.quad(left,right,entrance.head,3.18,0,'#929b98');

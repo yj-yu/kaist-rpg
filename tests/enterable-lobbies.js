@@ -12,6 +12,7 @@ module.exports = async ({browser,base}) => {
   const requests=[],pending=[],errors=[];
   let hold=true;
   page.on("pageerror",e=>errors.push(e.message));
+  page.on("console",message=>{if(/shader error|validate_status|GL_INVALID/i.test(message.text()))errors.push(message.text());});
   await page.route("**/content/interiors/**",async route=>{
     requests.push(new URL(route.request().url()).pathname);
     if(hold)await new Promise(resolve=>pending.push(resolve));
@@ -20,7 +21,7 @@ module.exports = async ({browser,base}) => {
   try{
     await page.addInitScript(()=>{
       localStorage.setItem("kaist.worldLetter.v1","1");
-      localStorage.setItem("kaist.pos",JSON.stringify({x:-385,z:320,yaw:0}));
+      if(!localStorage.getItem("kaist.pos"))localStorage.setItem("kaist.pos",JSON.stringify({x:-385,z:320,yaw:0}));
     });
     await page.goto(base+"?gfx=low");
     await page.waitForFunction(()=>window.__g?.player && !document.getElementById("hud").hidden);
@@ -92,7 +93,11 @@ module.exports = async ({browser,base}) => {
           }
           return frames;
         },
-        position
+        position,
+        inside(){
+          return {room:K.interiors.roomAt(P.pos.x,P.pos.z)?.id,eye:K.interiors.eyeWeight(P.pos.x,P.pos.z),
+            feet:P.pos.y, floor:entry.group.position.y,visible:entry.view.visible};
+        }
       };
     });
     const step=n=>page.evaluate(n=>walkLobby.step(n),n);
@@ -102,6 +107,27 @@ module.exports = async ({browser,base}) => {
       try{return await step(frames);}
       finally{await page.keyboard.up(key);await step(1);}
     };
+    // Cross the old back wall and visit a specific destination with the same
+    // player movement used above. Some halls turn behind the entrance lobby.
+    const destinations={
+      admin:[[0,16.2]],library:[[0,20.6]],museum:[[0,17.8]],
+      dasom:[[-.91,14.3],[1.8,14.3]],
+      "student-center":[[2.4,3.7],[2.4,17.1],[8.5,17.1]],
+      "international-center":[[0,11.6],[-2.6,11.6]],
+      sports:[[0,5.0],[3.9,5.0],[3.9,11.5],[3.9,15.95],[-10.8,15.95],[-10.8,24.8]],
+      kaimaru:[[-.96,10.7],[8.43,10.7],[8.43,29.7]]
+    };
+    async function waypoint(id,u,d){
+      // Move along one axis at a time; each waypoint describes a clear aisle.
+      for(const [axis,target,positive,negative] of [["u",u,"d","a"],["depth",d,"w","s"]]){
+        let pos=await page.evaluate(()=>walkLobby.position());
+        for(let i=0;i<6 && Math.abs(target-pos[axis])>.18;i++){
+          const diff=target-pos[axis],key=diff>0?positive:negative;
+          pos=(await walk(key,Math.max(1,Math.round(Math.abs(diff)*8)))).at(-1);
+        }
+        assert.ok(Math.abs(target-pos[axis])<.3,id+" blocked on the way to "+[u,d]+" at "+[pos.u,pos.depth]);
+      }
+    }
     const shut=frames=>frames.every(f=>f.angles.every(angle=>Math.abs(angle)<.0001));
     assert.equal(requests.length,0,"starting across campus must not fetch interiors");
 
@@ -146,7 +172,33 @@ module.exports = async ({browser,base}) => {
       await place(solidX,-1.1);
       const beside=await walk("w",55);
       assert.ok(beside.at(-1).depth<=.06 && shut(beside),id+" fixed glazing or wall must block pedestrians");
+      await page.evaluate(id=>walkLobby.select(id),id);
+      await place(cx,-1.7);
+      const path=[[cx,3.7],...destinations[id]];
+      for(const [u,d] of path)await waypoint(id,u,d);
+      const rear=await page.evaluate(()=>walkLobby.inside());
+      assert.equal(rear.room,id);
+      assert.equal(rear.eye,1,id+" must keep the indoor camera at its far end");
+      assert.equal(rear.visible,true);
+      assert.ok(Math.abs(rear.feet-rear.floor)<.035,id+" feet must stay on the finished floor");
+      for(const [u,d] of path.slice(0,-1).reverse())await waypoint(id,u,d);
+      await waypoint(id,cx,-1.8);
       assert.equal(requests.length,startingCount+1,id+" should load its room module once");
+    }
+    // Cold reload at the far side of the court, then from a formerly clear
+    // point in the International Center now occupied by the reception desk.
+    for(const [id,u,d,reach] of [["sports",-10.8,24.8,.1],["international-center",-4.4,3.85,2.1]]){
+      const saved=await page.evaluate(([id,u,d])=>{
+        const e=__g.interiors.entries.find(v=>v.id===id),x=e.x+e.nz*u-e.nx*d,z=e.z-e.nx*u-e.nz*d;
+        localStorage.setItem("kaist.pos",JSON.stringify({x,z,yaw:0}));
+        return {x,z};
+      },[id,u,d]);
+      await page.reload();
+      await page.waitForFunction(({id,saved,reach})=>{
+        const K=window.__g, p=K?.player?.pos;
+        return p && K.interiors.roomAt(p.x,p.z)?.id===id && !K.player.blocked(p.x,p.z) &&
+          Math.hypot(p.x-saved.x,p.z-saved.z)<reach && K.interiors.eyeWeight(p.x,p.z)===1;
+      },{id,saved,reach});
     }
     assert.deepEqual(errors,[]);
   } finally {

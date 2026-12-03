@@ -1,7 +1,7 @@
 /* Doorways stay in campus coordinates. Public lobbies load their furnishings on approach. */
 (function () {
   "use strict";
-  const skin=.18;
+  const skin=.18, doorRange=2.6;
   const assetVersion=new URL(document.currentScript.src).searchParams.get("v");
   function assetUrl(path,attempt=0) {
     const url=new URL(path,document.baseURI);
@@ -17,21 +17,61 @@
   }
   const passage=(e,x)=>e.openings.find(o=>Math.abs(x-o.x)<=o.width/2-skin);
   const within=(x,a,b)=>x>=a && x<=b;
+  // Each band gives the side walls and the depth of its far end. At a change
+  // in width the pedestrian's shoulders must fit on both sides of the join.
+  function inPlan(e,u,d,clearance=0) {
+    if(d<0 || d>e.room[2]-clearance)return false;
+    let start=0;
+    for(const [left,right,end] of e.bands){
+      if(d+clearance<start)break;
+      if(d-clearance<=end && !within(u,left+clearance,right-clearance))return false;
+      start=end;
+    }
+    return true;
+  }
+  const inBounds=(e,x,z,pad=0)=>within(x,e.bounds[0]-pad,e.bounds[1]+pad) && within(z,e.bounds[2]-pad,e.bounds[3]+pad);
   const furniture=(e,u,d)=>(e.obstacles||[]).some(([a,b,c,f])=>within(u,a-skin,b+skin)&&within(d,c-skin,f+skin));
 
   window.KaistCampusInteriors=function(K) {
     const T=K.T, entries=[], owners=new WeakMap();
+    const cuts=[];
+    // Only loaded, visible floors cut the terrain. Ground and paved parcels use
+    // the same mask, while the surveyed outdoor height mesh stays intact.
+    let activeCuts;
+    function groundCut(shader) {
+      if(!cuts.length)return;
+      activeCuts??=Float32Array.from(cuts,e=>e.view?.visible?1:0);
+      shader.uniforms.floorCuts={value:activeCuts};
+      const decimal=n=>n.toFixed(5);
+      const blocks=cuts.map((e,i)=>{
+        const bands=e.bands.map(([l,r,end],j)=>{
+          const start=j?e.bands[j-1][2]:0;
+          return `(p.x>=${decimal(l)} && p.x<=${decimal(r)} && p.y>=${decimal(start)} && p.y<=${decimal(end)})`;
+        });
+        return `if(floorCuts[${i}]>.5){
+          vec2 delta=groundXZ-vec2(${decimal(e.x)},${decimal(e.z)});
+          vec2 p=vec2(dot(delta,vec2(${decimal(e.nz)},${decimal(-e.nx)})),
+                      dot(delta,vec2(${decimal(-e.nx)},${decimal(-e.nz)})));
+          if(${bands.join(" || ")}) discard;
+        }`;
+      });
+      shader.fragmentShader=`uniform float floorCuts[${cuts.length}];\n`+shader.fragmentShader
+        .replace("#include <clipping_planes_fragment>","#include <clipping_planes_fragment>\n"+blocks.join("\n"));
+    }
     function add(building,spec,origin,outside) {
       const [x,y,z]=origin, nx=outside[0]-x,nz=outside[2]-z,len=Math.hypot(nx,nz);
       const group=new T.Group();group.name=spec.id+"-entry";group.position.set(x,y,z);
       group.rotation.y=Math.atan2(nx,nz);K.scene.add(group);
       const e={...spec,building,x,z,nx:nx/len,nz:nz/len,group,status:"cold",attempt:0,retryAt:0};
       const [lo,hi,deep]=e.room;
-      const reach=Math.max(e.rampLength||0,e.approach||0,1);
-      const corners=[lo-.3,hi+.3].flatMap(u=>[-reach-.3,deep+.3].map(d=>[x+e.nz*u-e.nx*d,z-e.nx*u-e.nz*d]));
+      e.bands=spec.bands||[e.room];
+      if(spec.cutTerrain){e.cutIndex=cuts.length;cuts.push(e);}
+      const reach=Math.max(e.rampLength||0,e.approach||0,doorRange);
+      const leftBound=Math.min(lo-1,...e.bands.map(b=>b[0])),rightBound=Math.max(hi+1,...e.bands.map(b=>b[1]));
+      const corners=[leftBound-.3,rightBound+.3].flatMap(u=>[-reach-.3,deep+.3].map(d=>[x+e.nz*u-e.nx*d,z-e.nx*u-e.nz*d]));
       e.bounds=[Math.min(...corners.map(c=>c[0])),Math.max(...corners.map(c=>c[0])),
         Math.min(...corners.map(c=>c[1])),Math.max(...corners.map(c=>c[1]))];
-      e.frontRadius=Math.hypot(Math.max(-lo,hi)+skin,2.6);
+      e.frontRadius=Math.hypot(Math.max(-lo,hi)+skin,doorRange);
       e.openings=(spec.openings||[{x:0,width:spec.width}]).map(o=>{
         const door=window.KaistPushDoors.create(T,group,{width:o.width,height:spec.height});
         door.group.position.x=o.x;return {...o,door};
@@ -53,6 +93,7 @@
         import(assetUrl("./content/interiors/"+e.id+".js",attempt))
       ]).then(([mesh,room])=>{
         e.view=mesh.default(T,e,room.default);e.group.add(e.view);e.backdrop.visible=false;e.status="ready";
+        if(e.cutIndex!=null && activeCuts)activeCuts[e.cutIndex]=1;
         return true;
       }).catch(error=>{
         console.warn("Unable to load campus lobby",e.id,error);
@@ -62,38 +103,39 @@
     }
     function blocksFootprint(b,x,z) {
       const e=owners.get(b);if(!e)return null;
-      const p=local(e,x,z), d=-p.z,[left,right,depth]=e.room;
+      const p=local(e,x,z), d=-p.z;
       if(p.z>0 && p.z<(e.approach||.35) && passage(e,p.x))return false;
-      if(!within(p.x,left,right)||!within(d,0,depth))return null;
-      if(e.status!=="ready" || p.x<left+skin || p.x>right-skin || d>depth-skin ||
+      if(!inPlan(e,p.x,d))return null;
+      if(e.status!=="ready" || !inPlan(e,p.x,d,skin) ||
           (d<skin && !passage(e,p.x)) || furniture(e,p.x,d))return true;
       return false;
     }
-    function roomAt(x,z) {
+    function roomAt(x,z,includeFurniture=false) {
       for(const e of entries){
-        const [x0,x1,z0,z1]=e.bounds;
-        if(x<x0 || x>x1 || z<z0 || z>z1)continue;
-        const p=local(e,x,z),[l,r,d]=e.room;
-        if(within(p.x,l+skin,r-skin)&&within(-p.z,skin,d-skin)&&!furniture(e,p.x,-p.z))return e;
+        if(!inBounds(e,x,z))continue;
+        const p=local(e,x,z);
+        if(-p.z>=skin && inPlan(e,p.x,-p.z,skin) && (includeFurniture || !furniture(e,p.x,-p.z)))return e;
       }
       return null;
     }
     function floorAt(x,z,terrain) {
       for(const e of entries){
-        const [x0,x1,z0,z1]=e.bounds;
-        if(x<x0 || x>x1 || z<z0 || z>z1)continue;
-        const p=local(e,x,z),[l,r,d]=e.room;
-        if(within(p.x,l-.08,r+.08)&&within(-p.z,0,d+.1))return e.group.position.y;
+        if(!inBounds(e,x,z))continue;
+        const p=local(e,x,z);
+        if(inPlan(e,p.x,-p.z))return e.group.position.y;
         if(e.rampLength && within(p.z,0,e.rampLength) && e.openings.some(o=>Math.abs(p.x-o.x)<o.width/2+.25))
           return terrain+(e.group.position.y-terrain)*(1-p.z/e.rampLength);
       }
       return terrain;
     }
+    // Include a full running step outside the shell so a low frame rate cannot
+    // carry a player from the pavement through the back of a narrow room.
+    const nearRoom=(x,z)=>entries.find(e=>inBounds(e,x,z,1.6));
     function nearDoor(x,z) {
       return entries.find(e=>{
         if(Math.abs(x-e.x)>e.frontRadius || Math.abs(z-e.z)>e.frontRadius)return false;
         const p=local(e,x,z);
-        return Math.abs(p.z)<2.6 && within(p.x,e.room[0]-skin,e.room[1]+skin);
+        return Math.abs(p.z)<doorRange && within(p.x,e.room[0]-skin,e.room[1]+skin);
       });
     }
     function doorAt(x,z,radius) {
@@ -106,15 +148,18 @@
     // also works for a front door recessed behind its surveyed building footprint.
     function blockedMove(e,x,z,nx,nz) {
       const a=local(e,x,z),b=local(e,nx,nz);
+      if(a.z<=0 && b.z<=0 && inPlan(e,a.x,-a.z)!==inPlan(e,b.x,-b.z))return true;
       if(a.z*b.z<=0 && a.z!==b.z){
         const crossing=a.x+(b.x-a.x)*a.z/(a.z-b.z);
         if(within(crossing,e.room[0],e.room[1]) && (!passage(e,crossing) || e.status!=="ready"))return true;
       }
-      return e.openings.some(o=>o.door.blocksMove(a.x-o.x,a.z,b.x-o.x,b.z));
+      return Math.min(Math.abs(a.z),Math.abs(b.z))<doorRange &&
+        e.openings.some(o=>o.door.blocksMove(a.x-o.x,a.z,b.x-o.x,b.z));
     }
     let clock=0, lastTouch;
     function push(e,x,z,nx,nz,dt) {
       const a=local(e,x,z),b=local(e,nx,nz);
+      if(Math.abs(a.z)>doorRange && Math.abs(b.z)>doorRange)return;
       if(e.status!=="ready"){
         if(!e.notified && e.startedAt!=null && performance.now()-e.startedAt>500 &&
            a.z>0 && a.z<.48 && b.z<a.z && passage(e,a.x)) {
@@ -161,13 +206,13 @@
     }
     function eyeWeight(x,z) {
       for(const e of entries){
-        if(e.status!=="ready" || Math.abs(x-e.x)>20 || Math.abs(z-e.z)>20)continue;
-        const p=local(e,x,z),[l,r,d]=e.room;
-        if(within(p.x,l,r)&&within(-p.z,0,d))return 1;
+        if(e.status!=="ready" || !inBounds(e,x,z))continue;
+        const p=local(e,x,z);
+        if(inPlan(e,p.x,-p.z))return 1;
         // Shorten the chase arm on the walk under the lintel; restore it on the way out.
         if(p.z>0 && p.z<2.5) {
           const w=Math.max(...e.openings.map(o=>clamp(1-Math.max(0,Math.abs(p.x-o.x)-o.width*.5)/.8,0,1)));
-          return w*smooth(1-p.z/2.5);
+          if(w>0)return w*smooth(1-p.z/2.5);
         }
       }
       return 0;
@@ -179,8 +224,9 @@
         const x=player.pos.x,z=player.pos.z,dist2=(x-e.x)**2+(z-e.z)**2;
         if(dist2<18**2 && e.status==="cold")load(e);
         if(e.status==="ready"){
-          const show=dist2<58**2;
+          const show=dist2<58**2 || inBounds(e,x,z);
           e.view.visible=show;e.backdrop.visible=!show;
+          if(e.cutIndex!=null && activeCuts)activeCuts[e.cutIndex]=show?1:0;
         }
         const nearby=dist2<60**2;
         if(!nearby && !e.openings.some(o=>o.remote || o.door.leaves.some(l=>l.angle || l.omega)))continue;
@@ -205,6 +251,6 @@
       }
     }
     K.onFrame(update);
-    return {entries,add,load,blocksFootprint,roomAt,floorAt,nearDoor,doorAt,blockedMove,push,eyeWeight,doorPose,receiveDoor,replayStep};
+    return {entries,add,load,groundCut,nearRoom,blocksFootprint,roomAt,floorAt,nearDoor,doorAt,blockedMove,push,eyeWeight,doorPose,receiveDoor,replayStep};
   };
 })();

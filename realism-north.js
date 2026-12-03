@@ -260,12 +260,16 @@
     // Enter below the field-side overhang, at the recessed lower concourse wall.
     // KAIST's 1F facility plan identifies the main arena on this level.
     const entryX=cx+(xmax-xmin)*.165,entryZ=cz*.25;
-    const half=4.95,depth=9.1,width=2.32,doorHeight=2.26,ceiling=3.00;
-    const floor=publicFloor(c,entryX,entryZ,half,depth);
+    const half=4.95,depth=31.8,width=2.32,doorHeight=2.26,ceiling=3.00;
+    // Retain the established porch elevation as the court extends into the hillside.
+    const floor=publicFloor(c,entryX,entryZ,half,9.1);
     c.portal?.({id:'sports',center:[entryX,floor,entryZ],outside:[0,-1],width,height:doorHeight,
-      room:[-half,half,depth],ceiling,approach:entryZ+2,frontWall:false,
+      room:[-half,half,depth],bands:[[-half,half,4.30],[-29,7.3,depth]],ceiling:9.2,
+      approach:entryZ+2,frontWall:false,cutTerrain:true,
       colors:{floor:'#adb3ae',wall:'#ced3ce',ceiling:'#929b98',trim:'#8d9691'},
-      obstacles:[[-4.87,-3.98,2.3,4.76],[-half,half,6.16,depth]]});
+      obstacles:[[-4.87,-3.98,2.3,4.76],[-25.1,2.25,6.17,6.31],
+        [-25.26,-6.04,4.3,4.88],[-27.15,-26.43,15.42,16.48],
+        [4.84,5.56,15.42,16.48],[-26.3,4.2,26.45,31.8]]});
     publicStairs(c,entryX,entryZ,5.0,floor,1.8,c.localPoint(16.2,-253.7));
     entryFrames(c,entryX,entryZ,floor,half,width,doorHeight,ceiling);
     c.sign('류근철 스포츠컴플렉스',entryX,floor+ceiling+.21,entryZ-.05,4.7,.33,{paper:'#65716e',ink:'#edece5'});
@@ -833,12 +837,16 @@
     detail(c){
       eaves(c,'#986c55');
       const half=c.width/2,wide=3.36,z=.04,ceiling=3.03,height=2.14;
-      const depth=6.7,left=-5.55,right=5.55,floor=publicFloor(c,0,z,right,depth);
+      const depth=32.6,left=-5.55,right=5.55,floor=publicFloor(c,0,z,right,6.7);
+      const seats=[];
+      for(const x of [-3.35,3.35])for(const d of [2.75,6.15])seats.push([x-.90,x+.90,d-.79,d+.79]);
+      for(const x of [3.40,6.24,10.61,13.45])for(const d of [15.9,19.3,22.7,26.1])seats.push([x-.90,x+.90,d-.79,d+.79]);
       const width=1.84,openings=[{x:-.96,width},{x:.96,width}];
       c.portal?.({id:'kaimaru',venue:['카이마루','Kaimaru'],center:[0,floor,z],outside:[0,-1],width,height,openings,
-        room:[left,right,depth],ceiling,frontWall:false,approach:1.2,
+        room:[left,right,depth],bands:[[left,right,8.65],[left,15.25,13.25],[1.6,15.25,depth]],
+        ceiling,frontWall:false,approach:1.2,cutTerrain:true,
         colors:{floor:'#b7b0a1',wall:'#dfd6c3',ceiling:'#c5c5b9',trim:'#8d8271'},
-        obstacles:[[-5.45,-1.75,1.54,4.84],[1.75,5.45,1.54,4.84],[-5.55,5.55,5.38,6.7]]});
+        obstacles:[...seats,[-5.45,-4.44,9.3,12.2],[2.1,14.76,30.2,depth]]});
       const brick='#9d705b',frame='#a6ada4';
       for(const side of [-1,1]){
         const span=half-wide,mid=side*(half-span/2);

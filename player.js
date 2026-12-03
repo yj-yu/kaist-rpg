@@ -203,15 +203,17 @@
       const s = (area && Object.hasOwn(K.D.districtStarts||{},area) && K.D.districtStarts[area])
         || JSON.parse(localStorage.getItem("kaist.pos"));
       if (s && s.x > X0 && s.x < X1 && s.z > Z0 && s.z < Z1) {
-        const room=K.interiors.roomAt(s.x,s.z);
+        const room=K.interiors.roomAt(s.x,s.z,true);
         const mouth=room?.openings[0];
         const entryX=room ? room.x+mouth.x*room.nz+.8*room.nx : s.x;
         const entryZ=room ? room.z-mouth.x*room.nx+.8*room.nz : s.z;
         const [x,z]=findLanding(entryX,entryZ) || spawn;
         // A saved indoor position is restored once the room exists. Walking away cancels the restore.
         if(room)K.interiors.load(room).then(ready=>{
-          if(ready && Math.hypot(P.pos.x-x,P.pos.z-z)<.08 && !blocked(s.x,s.z))
-            P.pos.set(s.x,hAt(s.x,s.z),s.z);
+          if(!ready || Math.hypot(P.pos.x-x,P.pos.z-z)>=.08)return;
+          // A furnishing may now occupy a spot saved in an older floor plan.
+          const landing=findLanding(s.x,s.z,(px,pz)=>K.interiors.roomAt(px,pz)!==room || blocked(px,pz));
+          if(landing)P.pos.set(landing[0],hAt(...landing),landing[1]);
         });
         P.pos.set(x, hAt(x, z), z);
         P.yaw = P.cam.yaw = Number.isFinite(s.yaw) ? s.yaw : 0;
@@ -359,7 +361,7 @@
       // Walking stays just below a charging duck (7.6 m/s).
       const speed = (K.waterbirds?.possessed ? (openWater(P.pos.x,P.pos.z) ? 3.5 : input.run ? 7 : 4) : input.run ? 14 : 7.5) * (K.speedMul || 1);
       const oldX = P.pos.x, oldZ = P.pos.z;
-      const entry=K.interiors.nearDoor(oldX,oldZ);
+      const entry=K.interiors.nearRoom(oldX,oldZ);
       const steps=entry ? Math.max(1,Math.ceil(speed*seconds/.13)) : 1;
       const travel=speed*seconds/steps;
       for(let i=0;i<steps;i++) {

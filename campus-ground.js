@@ -715,6 +715,7 @@
         outgoingLight=mix(outgoingLight,vec3(.32,.46,.53),cov.b*(.08+.37*grazing+.035*ripples));
         #include <opaque_fragment>`
         );
+        K.interiors?.groundCut(shader);
       };
     }
     const ground = new T.Mesh(geometry, mat);

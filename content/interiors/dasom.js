@@ -1,7 +1,7 @@
 // W4-3 shared public lobby. KAIST lists the W4 shop and ATM. Furnishings and finishes are approximations.
 export default function furnishDasom(room) {
   const {box,glass,sign,picture}=room;
-  const left=-4.20,right=6.80,back=6.55;
+  const left=-4.20,right=6.80,lobby=6.55,back=15.60;
   const metal='#a8aaa3', skirting='#837f72', oak='#ad845d', walnut='#856444';
   const ink='#343c39', cream='#ded9ca';
 
@@ -14,17 +14,20 @@ export default function furnishDasom(room) {
   glass(0,3.14,.085,4.92,1.72);
 
   // Large-format tile beyond the walk-off mat, edged with a narrow skirting.
-  for(let x=-3.82;x<right;x+=.90)box(x,.003,back/2,.009,.006,back,'#aaa697');
-  for(let d=.25;d<back;d+=.90)box((left+right)/2,.003,d,right-left,.006,.009,'#aaa697');
+  for(const [l,r,near,far] of [[left,right,0,lobby],[-4.05,3.38,lobby,back]]){
+    for(let x=-3.82;x<r;x+=.90)box(x,.003,(near+far)/2,.009,.006,far-near,'#aaa697');
+    for(let d=.25;d<far;d+=.90)if(d>=near)box((l+r)/2,.003,d,r-l,.006,.009,'#aaa697');
+    for(const x of [l+.024,r-.024])box(x,.078,(near+far)/2,.045,.156,far-near,skirting);
+  }
   box(.16,.012,1.04,4.66,.023,1.93,'#726f66');
   box(.16,.026,1.04,4.60,.012,1.87,'#4c4e49');
   for(let d=.16;d<1.94;d+=.065)box(.16,.034,d,4.54,.006,.014,'#5b5c54');
-  for(const x of [left+.024,right-.024])box(x,.078,back/2,.045,.156,back,skirting);
-  box((left+right)/2,.078,back-.027,right-left,.156,.05,skirting);
+  box(-.335,.078,back-.027,7.43,.156,.05,skirting);
 
   // Indirect ceiling light and diffuser centres remain visible looking back through the entrance.
   for(const x of [-2.54,.12,2.78,5.44]){
-    for(const d of [1.45,4.85]){
+    for(const d of [1.45,4.85,8.25,11.65,14.65]){
+      if(d>lobby && x>3.38)continue;
       box(x,3.934,d,.32,.052,1.29,'#9b998e');
       box(x,3.899,d,.264,.025,1.22,'#fff1cf');
     }
@@ -32,11 +35,11 @@ export default function furnishDasom(room) {
 
   for(const edge of [left+.026,right-.026]){
     // Scuff rail and its metal return above the waiting benches.
-    box(edge,.99,back/2,.052,.166,back-.08,'#bdb1a0');
-    box(edge,1.082,back/2,.058,.018,back-.08,'#a9a396');
+    box(edge,.99,lobby/2,.052,.166,lobby-.08,'#bdb1a0');
+    box(edge,1.082,lobby/2,.058,.018,lobby-.08,'#a9a396');
   }
 
-  // Opposite the entrance, a timber notice wall separates the communal lobby from the residences.
+  // The shared study/lounge area ends at the timber notice wall.
   box(-.81,1.59,back-.07,6.52,3.18,.13,'#b89870');
   for(let x=-4.02;x<2.42;x+=.20)box(x,1.58,back-.143,.018,3.14,.012,walnut);
   box(-1.79,1.65,back-.168,2.75,1.23,.07,'#776d5b');
@@ -69,7 +72,7 @@ export default function furnishDasom(room) {
 
   // The public area ends at the resident access door. Its opaque lower panel,
   // wired glazing and reader belong to the fixed back wall.
-  const access=5.07,wall=back-.045;
+  const access=4.66,wall=lobby-.045;
   box(access,1.11,wall-.029,1.61,2.22,.105,'#858a82');
   box(access,1.07,wall-.093,1.48,2.11,.066,'#9ca9a2');
   for(const t of [-.39,.39]){
@@ -98,7 +101,7 @@ export default function furnishDasom(room) {
   }
 
   // A recessed screen, keypad, cash slot and lower cabinet read separately at arm's length.
-  const ax=2.91,ad=6.18,body='#babbb1',dark='#444a47';
+  const ax=6.15,ad=6.18,body='#babbb1',dark='#444a47';
   box(ax,.069,ad,1.01,.138,.72,'#646860');
   box(ax,.648,ad,.93,1.04,.67,body);
   box(ax,.69,ad-.347,.80,.75,.03,'#a2a59d');
@@ -114,4 +117,54 @@ export default function furnishDasom(room) {
   box(ax,.782,ad-.378,.42,.081,.027,dark);
   box(ax,.747,ad-.39,.44,.029,.047,metal);
   sign('ATM',ax,1.83,ad-.244,.75,.15,{ink:'#eeeeea',paper:'#536e67'});
+
+  // The adjacent housing facade returns above this wall. Box out its upper reveal
+  // as a continuous soffit so the outside green panel cannot poke into the study area.
+  box(-3.66,3.62,(lobby+back)/2,.82,.82,back-lobby,'#d4cabc');
+  box(-3.26,3.225,(lobby+back)/2,.040,.070,back-lobby,'#b8ac98');
+  for(const d of [8.8,11.7,14.5])box(-3.67,3.198,d,.28,.018,.56,'#ecddc4');
+
+  // Quiet study counter along the left wall, with three cushioned stools and wall reading lamps.
+  box(-3.47,.755,10.65,.81,.071,3.64,'#b79b76');
+  for(const d of [8.91,12.39])box(-3.47,.37,d,.62,.73,.07,oak);
+  for(const d of [9.48,10.65,11.82]){
+    box(-2.85,.444,d,.36,.095,.39,'#718a81');
+    for(const x of [-2.99,-2.71])for(const dz of [-.15,.15])box(x,.212,d+dz,.035,.407,.036,'#6c746b');
+    box(-4.02,1.58,d,.063,.26,.22,'#837c6c');
+    box(-3.89,1.68,d,.28,.041,.045,metal);
+    box(-3.76,1.64,d,.16,.10,.21,'#e0d0ad');
+    box(-3.98,.99,d,.095,.141,.22,'#d1c8b4');
+  }
+  // Closed notebooks and power channels sit within reach of each individual task light.
+  for(const [d,c] of [[9.42,'#9a775e'],[11.81,'#6c828c']]){
+    box(-3.43,.800,d,.24,.024,.31,'#dfd8c7');
+    box(-3.43,.815,d,.243,.007,.315,c);
+    box(-3.51,.821,d,.018,.005,.31,'#515951');
+  }
+  box(-3.83,.808,10.65,.083,.029,3.34,'#8f8878');
+  // Communal low table and opposite benches, with a clear route through the middle of the room.
+  const tx=1.53,td=12.41;
+  box(tx,.662,td,2.22,.061,.69,'#b09979');
+  for(const dx of [-.93,.93])for(const dz of [-.25,.25])
+    box(tx+dx,.326,td+dz,.059,.64,.059,'#59645d');
+  for(const side of [-1,1]){
+    const d=td+side*.631;
+    box(tx,.444,d,2.18,.099,.43,'#81958a');
+    for(const dx of [-.86,.86])box(tx+dx,.211,d,.10,.39,.31,'#626b60');
+  }
+  // Low periodical shelves with open sides rather than a solid cabinet behind the seats.
+  const sx=3.05,sd=9.72;
+  for(const d of [sd-1.12,sd+1.12])box(sx,.59,d,.47,1.14,.047,walnut);
+  for(const h of [.09,.56,1.13])box(sx,h,sd,.48,.055,2.26,oak);
+  for(const h of [.28,.76])for(let i=0;i<12;i++){
+    const color=['#7d8e7b','#a0846c','#8398a7','#b8ac8c'][i%4];
+    const z=sd-.95+i*.145;
+    box(sx,h,z,.29,.29+(i%3)*.034,.114,color);
+    box(sx-.149,h+.032,z,.008,.016,.078,'#d8d1b7');
+  }
+  for(const x of [-.70,.70])box(x,3.39,lobby,.020,1.12,.020,metal);
+  box(0,2.77,lobby,1.90,.30,.058,'#746e5e');
+  sign('학생 공용공간',0,2.77,lobby-.035,1.80,.245,{ink:'#f1ecda',paper:null});
+  sign('공동 현관',0,2.77,lobby+.035,1.80,.245,{ink:'#f1ecda',paper:null},Math.PI);
+
 }
