@@ -1,6 +1,6 @@
 // W4-3 shared public lobby. KAIST lists the W4 shop and ATM. Furnishings and finishes are approximations.
 export default function furnishDasom(room) {
-  const {box,glass,sign,picture}=room;
+  const {box,glass,sign,picture,solid}=room;
   const left=-4.20,right=6.80,lobby=6.55,back=15.60;
   const metal='#a8aaa3', skirting='#837f72', oak='#ad845d', walnut='#856444';
   const ink='#343c39', cream='#ded9ca';
@@ -166,5 +166,84 @@ export default function furnishDasom(room) {
   box(0,2.77,lobby,1.90,.30,.058,'#746e5e');
   sign('학생 공용공간',0,2.77,lobby-.035,1.80,.245,{ink:'#f1ecda',paper:null});
   sign('공동 현관',0,2.77,lobby+.035,1.80,.245,{ink:'#f1ecda',paper:null},Math.PI);
+
+
+  // Retain the resident access lobby and the notice board as partitions. The broad
+  // opening beyond the ATM now leads into the long shared ground-floor wing.
+  box(5.09,1.92,lobby+.054,3.40,3.84,.10,'#d6cfbf');solid(3.37,6.81,lobby,lobby+.12);
+  box(-.81,1.72,back+.073,6.62,3.44,.14,'#c1ae91');solid(-4.15,2.53,back,back+.16);
+  box(-3.96,1.60,10.66,.14,3.20,3.84,'#daced0');solid(-4.04,-3.88,8.73,12.59);
+
+  // The W4-3 shop has refrigerated cases and two-sided low gondolas separated by an aisle.
+  const shopX=23.52,caseD=24.87,caseColor='#96a8a1';
+  box(shopX,.014,19.42,15.46,.023,13.61,'#b8b3a1');
+  for(let x=shopX-7.30;x<shopX+7.70;x+=.79)box(x,.031,19.42,.012,.008,13.58,'#989889');
+  for(let d=12.98;d<26.21;d+=.79)box(shopX,.031,d,15.44,.008,.012,'#989889');
+  box(shopX,1.55,26.06,13.46,3.10,.18,'#ccc4af');solid(16.73,30.31,25.95,26.17);
+  box(shopX,2.62,25.91,7.36,.57,.10,'#667b62');
+  sign('다솜관 매점',shopX,2.62,25.841,7.03,.46,{ink:'#fbf7e7',paper:null});
+  const products=['#bcc899','#c19d69','#809eae','#bb8071','#e0ca98','#a5b1a0'];
+  for(const x of [18.60,20.03,21.46,22.89]){
+    box(x,1.08,caseD,1.40,2.16,.68,caseColor);solid(x-.71,x+.71,caseD-.36,caseD+.36);
+    box(x,1.11,caseD-.353,1.21,1.72,.034,'#4e625d');
+    for(let j=0;j<3;j++){
+      const h=.43+.45*j;
+      for(let n=0;n<5;n++){
+        box(x-.45+n*.223,h+.119,caseD-.39,.140,.221,.028,products[(n+2*j)%products.length]);
+        box(x-.45+n*.223,h+.214,caseD-.406,.118,.019,.010,'#dfd7b8');
+      }
+      box(x,h-.041,caseD-.39,1.18,.047,.047,'#9da9a0');
+    }
+    glass(x,1.13,caseD-.42,1.16,1.65);
+    box(x+.53,1.08,caseD-.47,.028,.43,.044,'#b9c1b5');
+  }
+  for(const [x,d] of [[17.98,16.62],[17.98,20.36],[24.52,16.62],[24.52,20.36]]){
+    box(x,.58,d,3.78,1.16,.11,'#8c9285');solid(x-1.98,x+1.98,d-.47,d+.47);
+    for(const h of [.13,.59,1.05]){
+      box(x,h,d,3.93,.062,.88,'#b8b7a4');
+      for(let n=0;n<9;n++)for(const side of [-1,1]){
+        const cx=x-1.64+n*.41,hh=.19+.037*((n+Math.round(h*10))%3);
+        box(cx,h+.04+hh/2,d+side*.22,.238,hh,.215,products[(n+Math.round(h*8))%products.length]);
+        box(cx,h+.115,d+side*.333,.198,.044,.009,'#e7dec7');
+      }
+    }
+  }
+  box(28.83,.48,17.54,3.35,.96,1.08,oak);box(28.83,1.00,17.54,3.49,.08,1.18,'#c9c5af');
+  solid(27.05,30.61,16.93,18.15);box(29.25,1.29,17.62,.48,.36,.071,'#556362');
+
+  // Residents can collect deliveries near the shop, or follow the public corridor beyond it.
+  const lockerX=11.65,lockerD=4.68;
+  box(lockerX,1.12,lockerD,4.82,2.24,.62,'#b1b0a2');solid(9.21,14.09,lockerD-.33,lockerD+.33);
+  for(let j=0;j<4;j++)for(let i=0;i<7;i++){
+    const x=lockerX-2.04+i*.68,y=.33+j*.52;
+    box(x,y,lockerD+.326,.642,.485,.025,j===3?'#899e8d':'#c3c2af');
+    box(x+.237,y+.024,lockerD+.346,.060,.029,.014,'#778074');
+  }
+  sign('택배 보관',lockerX,2.47,lockerD+.35,2.16,.30,{ink:'#536752',paper:'#e8e3cd'},Math.PI);
+
+  function commonTable(x,d,col){
+    box(x,.746,d,2.35,.075,1.02,oak);
+    for(const dx of [-.94,.94])for(const dd of [-.39,.39])box(x+dx,.354,d+dd,.064,.69,.064,'#6d7367');
+    for(const side of [-1,1])for(const dx of [-.60,.60]){
+      const z=d+side*.70;box(x+dx,.438,z,.45,.083,.42,col);
+      box(x+dx,.631,z+side*.199,.445,.33,.050,col);
+      for(const a of [-.165,.165])for(const b of [-.16,.16])box(x+dx+a,.21,z+b,.032,.385,.032,'#717a70');
+    }
+    solid(x-1.19,x+1.19,d-.94,d+.94);
+  }
+  for(const [x,d] of [[11.90,22.09],[29.58,11.76],[34.85,20.78],[39.36,25.33],[38.44,30.92],[33.36,34.35],[20.35,30.92],[23.37,39.29]])
+    commonTable(x,d,'#7f9585');
+
+  // At the far end, low book stacks frame the shared reading tables and an accessible aisle.
+  for(const [x,d] of [[24.35,34.61],[29.59,34.61],[19.68,38.91]]){
+    for(const a of [-1.65,1.65])box(x+a,.689,d,.055,1.35,.62,walnut);
+    for(const y of [.10,.65,1.32])box(x,y,d,3.35,.065,.64,oak);
+    for(const y of [.31,.87])for(let i=0;i<16;i++)
+      box(x-1.47+i*.188,y,d,.113,.32+.027*(i%4),.38,products[(i*5)%products.length]);
+    solid(x-1.69,x+1.69,d-.33,d+.33);
+  }
+  for(const [x,d] of [[9.1,9.9],[13.0,14.3],[16.6,18.6],[22,13.3],[23.1,22.8],[29.5,23.2],[34.8,19.6],[37.4,25.6],[42,28.5],[31.45,30.0],[24.6,30.3],[20,34.3],[23.4,39.0],[23.8,43.0]]){
+    box(x,3.91,d,1.39,.082,.26,'#a8a89b');box(x,3.85,d,1.28,.028,.21,'#f6edd6');
+  }
 
 }

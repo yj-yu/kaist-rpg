@@ -264,8 +264,12 @@
     // Retain the established porch elevation as the court extends into the hillside.
     const floor=publicFloor(c,entryX,entryZ,half,9.1);
     c.portal?.({id:'sports',center:[entryX,floor,entryZ],outside:[0,-1],width,height:doorHeight,
-      room:[-half,half,depth],bands:[[-half,half,4.30],[-29,7.3,depth]],ceiling:9.2,
-      approach:entryZ+2,frontWall:false,cutTerrain:true,
+      // The cladding overhangs an outdoor concourse. Follow the recessed .75-scale
+      // lower wall, whose straight west edge runs through the doorway.
+      floorRings:[window.KaistCampusInteriors.insetRing(p.map(q=>{
+        const [x,,z]=point(q,0,.75);return [x-entryX,Math.abs(z-entryZ)<.06?0:z-entryZ];
+      }))],room:[-half,half,depth],bands:[[-half,half,4.30],[-29,7.3,depth]],ceiling:9.2,
+      approach:entryZ+2,frontWall:false,
       colors:{floor:'#adb3ae',wall:'#ced3ce',ceiling:'#929b98',trim:'#8d9691'},
       obstacles:[[-4.87,-3.98,2.3,4.76],[-25.1,2.25,6.17,6.31],
         [-25.26,-6.04,4.3,4.88],[-27.15,-26.43,15.42,16.48],
@@ -843,8 +847,9 @@
       for(const x of [3.40,6.24,10.61,13.45])for(const d of [15.9,19.3,22.7,26.1])seats.push([x-.90,x+.90,d-.79,d+.79]);
       const width=1.84,openings=[{x:-.96,width},{x:.96,width}];
       c.portal?.({id:'kaimaru',venue:['카이마루','Kaimaru'],center:[0,floor,z],outside:[0,-1],width,height,openings,
+        floorRings:[window.KaistCampusInteriors.insetRing(c.polygon.map(([u,v])=>[u,Math.abs(v-z)<.06?0:v-z]))],
         room:[left,right,depth],bands:[[left,right,8.65],[left,15.25,13.25],[1.6,15.25,depth]],
-        ceiling,frontWall:false,approach:1.2,cutTerrain:true,
+        ceiling,frontWall:false,approach:1.2,
         colors:{floor:'#b7b0a1',wall:'#dfd6c3',ceiling:'#c5c5b9',trim:'#8d8271'},
         obstacles:[...seats,[-5.45,-4.44,9.3,12.2],[2.1,14.76,30.2,depth]]});
       const brick='#9d705b',frame='#a6ada4';

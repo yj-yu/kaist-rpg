@@ -1,6 +1,6 @@
 // Public reception at E14. The blue canopy and glazing follow the campus map
 // photograph. Counter, seating and finishes approximate an administration lobby.
-export default function administration({box,glass,sign}) {
+export default function administration({box,glass,sign,solid}) {
   const half=4.5,back=17.8,height=3.37,head=2.24,door=1.17;
   const metal='#b3bab3',walnut='#8a6e53',blue='#324c75',silver='#b2b1a5';
   for(const s of [-1,1]){
@@ -105,4 +105,65 @@ export default function administration({box,glass,sign}) {
   box(.28,1.77,back-.194,3.46,1.32,.058,blue);
   sign('방문객 대기 공간',.28,1.96,back-.232,3.11,.35,{ink:'#f4f1e7'});
   sign('Visitor Lounge',.28,1.57,back-.232,2.48,.23,{ink:'#d9e2e2'});
+
+  // Visitors can pass behind the former lounge display into either office wing.
+  // The two long sides are divided into consultation bays off a transverse hall.
+  solid(-2.42,3.0,back-.18,back+.04);
+  for(const side of [-1,1])solid(side===1?4.39:-4.50,side===1?4.50:-4.39,9.87,14.37);
+  const front=1.12,far=19.7;
+  for(const [l,r] of [[-40.92,-4.51],[4.51,37.09]]){
+    for(let x=l+.6;x<r;x+=1.20)box(x,.003,(far+front)/2,.009,.006,far-front,'#a9a79d');
+    for(let d=front+.6;d<far;d+=1.2)box((r+l)/2,.003,d,r-l,.006,.009,'#a9a79d');
+    box((l+r)/2,.012,10.11,r-l,.017,2.52,'#bab7aa');
+    for(const d of [8.84,11.38])box((l+r)/2,.022,d,r-l,.010,.036,'#918d80');
+  }
+  for(const x of [-28,-16,15,27]){
+    for(const [start,end] of [[2.06,8.04],[12.17,18.70]]){
+      const mid=(start+end)/2,len=end-start;
+      box(x,.585,mid,.15,1.17,len,'#c6beab');
+      glass(x,1.89,mid,len-.06,1.4,Math.PI/2);
+      for(const z of [start,mid,end])box(x,1.83,z,.086,1.49,.062,metal);
+      box(x,2.62,mid,.103,.071,len,metal);
+      solid(x-.10,x+.10,start-.03,end+.03);
+    }
+  }
+  function conferenceTable(x,d,w=4.55){
+    box(x,.758,d,w,.088,1.29,walnut);
+    for(const off of [-w*.34,w*.34])box(x+off,.367,d,.104,.734,1.00,'#7b786d');
+    for(const side of [-1,1])for(const seat of [-.30,0,.30]){
+      const cx=x+w*seat,cd=d+side*1.00;
+      box(cx,.438,cd,.49,.095,.47,'#798883');
+      box(cx,.688,cd+side*.20,.49,.43,.073,'#6c7d78');
+      box(cx,.226,cd,.08,.37,.08,'#676c64');
+      box(cx,.060,cd,.40,.05,.37,'#676c64');
+    }
+    for(const u of [-.22,.28])box(x+w*u,.813,d,.34,.016,.29,'#e2dcc9',u*.28);
+    solid(x-w/2,x+w/2,d-1.24,d+1.24);
+  }
+  function consultationDesk(x,d){
+    box(x,.12,d,3.44,.23,1.27,'#888377');
+    box(x,.565,d,3.52,.69,1.32,'#c4bcaa');
+    box(x,.952,d,3.68,.088,1.43,'#e3ddca');
+    for(const u of [-1.32,-.79,-.26,.27,.80,1.33])
+      box(x+u,.555,d-.669,.012,.64,.012,'#928c7e');
+    for(const u of [-.76,.76]){
+      box(x+u,1.023,d,.27,.040,.17,'#58615b');
+      box(x+u,1.15,d,.058,.22,.059,'#505a53');
+      box(x+u,1.30,d,.47,.27,.045,'#424a46');
+    }
+    solid(x-1.84,x+1.84,d-.72,d+.72);
+  }
+  for(const x of [-35.3,-22.0,-10.9]){consultationDesk(x,5.30);conferenceTable(x,15.6,3.75);}
+  for(const x of [9.5,20.9,32.0]){conferenceTable(x,5.45);conferenceTable(x,15.55,5.6);}
+  for(const [x,label] of [[-35.3,'방문 상담'],[-22.0,'부서 안내'],[20.9,'회의 공간']]){
+    for(const u of [-.78,.78])box(x+u,3.10,8.12,.025,.50,.025,metal);
+    box(x,2.69,8.12,2.48,.43,.067,blue);
+    sign(label,x,2.69,8.077,2.28,.33,{ink:'#eeeee5'});
+    sign(label,x,2.69,8.163,2.28,.33,{ink:'#eeeee5'},Math.PI);
+  }
+  // Suspended linear fittings mark the office bays; the wider aisle stays free.
+  for(const x of [-35,-22,-10,9,21,32])for(const d of [4.8,10,15.8]){
+    box(x,height-.033,d,2.35,.052,.27,silver);
+    box(x,height-.071,d,2.22,.023,.21,'#fff1d8');
+  }
 }

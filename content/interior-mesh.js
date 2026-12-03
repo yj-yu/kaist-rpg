@@ -15,16 +15,8 @@ export default function makeRoom(T,e,decorate) {
     }
     for(const k of unit.index.array)idx.push(off+k);
   }
-  let glassMaterial;
-  function glass(x,y,d,w,h,angle=0) {
-    if(!glassMaterial) {
-      glassMaterial=new T.MeshPhongMaterial({color:0x778f90,transparent:true,opacity:.35,
-        shininess:80,side:T.DoubleSide,depthWrite:false});
-      e.glaze?.(glassMaterial);
-    }
-    const pane=new T.Mesh(new T.PlaneGeometry(w,h),glassMaterial);
-    pane.position.set(x,y,-d);pane.rotation.y=angle;view.add(pane);
-  }
+  const panes=[];
+  function glass(x,y,d,w,h,angle=0) {panes.push([x,y,d,w,h,angle]);}
   function sign(text,x,y,d,w,h,style={},angle=0) {
     const canvas=document.createElement("canvas"),p=canvas.getContext("2d");
     const density=Math.min(145,768/w,300/h);
@@ -43,72 +35,95 @@ export default function makeRoom(T,e,decorate) {
     const label=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}));
     label.position.set(x,y,-d);label.rotation.y=angle;view.add(label);
   }
-  const [left,right,depth]=e.room,height=e.ceiling;
+  const height=e.ceiling;
   const wall=e.colors?.wall||"#cfcac0",floor=e.colors?.floor||"#a0988c",ceil=e.colors?.ceiling||"#e6e2d6";
-  let startDepth=0;
-  for(const [i,[l,r,end]] of e.bands.entries()){
-    const span=r-l,length=end-startDepth,center=(startDepth+end)/2;
-    box((l+r)/2,-.065,center,span,.13,length,floor);
-    box((l+r)/2,height+.06,center,span+.2,.12,length,ceil);
-    for(const edge of [l-.065,r+.065])box(edge,height*.5,center,.13,height,length,wall);
-    if(i){
-      const [oldLeft,oldRight]=e.bands[i-1];
-      // Only the shoulders of a setback get end walls. The overlapping bay
-      // is an open passage, with the same floor height on both sides.
-      for(const [a,b] of [[oldLeft,l],[oldRight,r]]){
-        if(a!==b)box((a+b)/2,height/2,startDepth,Math.abs(b-a),height,.13,wall);
-      }
+  const rings=e.floorRings.map(ring=>ring.map(([u,d])=>new T.Vector2(u,d)));
+  const triangles=T.ShapeUtils.triangulateShape(rings[0],rings.slice(1)),vertices=rings.flat();
+  // A single floor and ceiling span concave wings, leaving courtyards open.
+  for(const [y,direction,color] of [[0,1,floor],[height,-1,ceil]]){
+    const offset=pos.length/3,tint=new T.Color(color);
+    for(const v of vertices){pos.push(v.x,y,-v.y);norm.push(0,direction,0);colors.push(tint.r,tint.g,tint.b);}
+    for(const [a,b,c] of triangles){
+      const p=vertices[a],q=vertices[b],r=vertices[c];
+      const winding=(q.x-p.x)*(r.y-p.y)-(r.x-p.x)*(q.y-p.y);
+      idx.push(offset+a,offset+(winding*direction>0?b:c),offset+(winding*direction>0?c:b));
     }
-    startDepth=end;
   }
-  const [backLeft,backRight]=e.bands.at(-1);
-  box((backLeft+backRight)/2,height*.5,depth+.065,backRight-backLeft+.23,height,.13,wall);
-  if(e.frontWall!==false){
-    let start=left;
-    for(const {x,width} of e.openings){
-      const a=x-width*.5,b=x+width*.5;
-      if(a>start)box((start+a)/2,height/2,.02,a-start,height,.07,wall);
-      box(x,(height+e.height)/2,.02,width,height-e.height,.07,wall);
-      start=b;
+  for(const edge of e.edges){
+    if(edge.glazed)continue; // The exterior model supplies the fixed glass and transom in this bay.
+    const u=(edge.a+edge.c)/2,d=(edge.b+edge.f)/2;
+    const window=edge.opening?null:e.wallWindow?.(u,d);
+    if(window)glass(u,(window[0]+window[1])/2,d,Math.sqrt(edge.len2),window[1]-window[0],Math.atan2(edge.dy,edge.dx));
+    const panels=window?[[0,window[0]],[window[1],height]]:[[edge.opening?e.height:0,height]];
+    for(const [base,top] of panels){
+      if(top<=base)continue;
+      box(u,(top+base)/2,d,Math.sqrt(edge.len2),top-base,.07,wall,Math.atan2(edge.dy,edge.dx));
     }
-    if(right>start)box((start+right)/2,height/2,.02,right-start,height,.07,wall);
   }
-  decorate({box,glass,sign,picture});
+  const obstacles=[...(e.obstacles||[])];
+  function solid(left,right,near,far){obstacles.push([left,right,near,far]);}
+  decorate({box,glass,sign,picture,solid});
+  if(panes.length){
+    const material=new T.MeshPhongMaterial({color:0x778f90,transparent:true,opacity:.35,
+      shininess:80,side:T.DoubleSide,depthWrite:false});
+    e.glaze?.(material);
+    const windows=new T.InstancedMesh(new T.PlaneGeometry(),material,panes.length),pose=new T.Object3D();
+    panes.forEach(([x,y,d,w,h,angle],i)=>{
+      pose.position.set(x,y,-d);pose.rotation.y=angle;pose.scale.set(w,h,1);pose.updateMatrix();
+      windows.setMatrixAt(i,pose.matrix);
+    });
+    windows.computeBoundingSphere();view.add(windows);
+  }
   unit.dispose();
   const g=new T.BufferGeometry();
   g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("normal",new T.Float32BufferAttribute(norm,3));
   g.setAttribute("color",new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeBoundingSphere();
-  // Soft contact at the skirting and furniture feet ties the furnishings to the floor.
-  // Shade in room metres, independent of the camera and the outdoor shadow tier.
+  // Bake contact shading in floor coordinates once when the furnishings load.
+  // The shader cost stays the same for a small foyer and a floor of reading tables.
+  const [left,right,near,far]=e.extent,shade=document.createElement("canvas");
+  const scale=Math.min(6,768/Math.max(right-left+2,far-near+2));
+  shade.width=Math.ceil((right-left+2)*scale);shade.height=Math.ceil((far-near+2)*scale);
+  const g2=shade.getContext("2d");
+  g2.fillStyle="#000";g2.fillRect(0,0,shade.width,shade.height);
+  g2.setTransform(scale,0,0,scale,(1-left)*scale,(1-near)*scale);
+  const boundary=new Path2D(),fixtures=new Path2D();
+  for(const v of e.edges)if(!v.opening){boundary.moveTo(v.a,v.b);boundary.lineTo(v.c,v.f);}
+  for(const [a,b,c,f] of obstacles)fixtures.rect(a,c,b-a,f-c);
+  g2.globalCompositeOperation="lighter";g2.lineJoin="round";
+  for(const [width,amount] of [[.94,44],[.57,62],[.27,88],[.12,61]]){
+    g2.lineWidth=width;
+    g2.strokeStyle=`rgb(${amount},${amount},0)`;g2.stroke(boundary);
+    g2.strokeStyle=`rgb(${amount},0,0)`;g2.stroke(fixtures);
+  }
+  const contact=new T.CanvasTexture(shade);contact.flipY=false;
+  const inside={value:0};
   shared.onBeforeCompile=shader=>{
-    shader.uniforms.bounds={value:new T.Vector4(left,right,depth,height)};
+    shader.uniforms.insideFloor=inside;
+    shader.uniforms.floorContact={value:contact};
+    shader.uniforms.contactUV={value:new T.Vector4(1-left,1-near,scale/shade.width,scale/shade.height)};
     shader.uniforms.entryPlane={value:new T.Vector4(e.x,e.z,e.nx,e.nz)};
     shader.vertexShader="varying vec3 roomPoint;\n"+shader.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nroomPoint=position;");
-    shader.fragmentShader="varying vec3 roomPoint; uniform vec4 bounds,entryPlane;\n"+shader.fragmentShader;
-    const obstacles=(e.obstacles||[]).map(([a,b,c,f])=>
-      `contact=min(contact,length(max(max(vec2(${a.toFixed(3)},${c.toFixed(3)})-q.xz,q.xz-vec2(${b.toFixed(3)},${f.toFixed(3)})),0.)));`
-    ).join("\n");
+    shader.fragmentShader="varying vec3 roomPoint; uniform vec4 contactUV,entryPlane; uniform float insideFloor; uniform sampler2D floorContact;\n"+shader.fragmentShader;
     shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
       vec3 q=roomPoint*vec3(1.,1.,-1.);
-      vec2 sideWalls=bounds.xy;
-      ${e.bands.slice(1).map(([l,r],i)=>
-        `if(q.z>${e.bands[i][2].toFixed(3)})sideWalls=vec2(${l.toFixed(3)},${r.toFixed(3)});`).join("\n")}
-      float edge=max(0.,min(min(q.x-sideWalls.x,sideWalls.y-q.x),bounds.z-q.z));
-      float contact=edge;
-      ${obstacles}
-      float skirt=(1.-smoothstep(.025,.62,contact))*(1.-smoothstep(.04,.65,q.y));
-      float corner=(1.-smoothstep(.04,.48,edge))*(1.-smoothstep(.02,.46,bounds.w-q.y));
+      vec2 shade=texture2D(floorContact,(q.xz+contactUV.xy)*contactUV.zw).rg;
+      float skirt=shade.r*(1.-smoothstep(.04,.65,q.y));
+      float corner=shade.g*smoothstep(${(height-.46).toFixed(3)},${height.toFixed(3)},q.y);
       float grain=fract(sin(dot(floor(q.xz*185.),vec2(11.73,37.13)))*437.54)-.5;
       float detail=1.-smoothstep(.003,.012,max(fwidth(q.x),fwidth(q.z)));
       diffuseColor.rgb*=1.-.28*skirt-.12*corner+.06*grain*detail*(1.-smoothstep(.04,.12,q.y));`);
     shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",
       `// The shaded lobby appears darker to an observer standing in daylight outside.
        float exterior=dot(cameraPosition.xz-entryPlane.xy,entryPlane.zw);
-       outgoingLight=(outgoingLight+diffuseColor.rgb*.16)*mix(1.,.56,smoothstep(-1.5,2.,exterior));
+       outgoingLight=(outgoingLight+diffuseColor.rgb*.16)*mix(1.,.56,(1.-insideFloor)*smoothstep(-1.5,2.,exterior));
        #include <opaque_fragment>`);
   };
-  // Each room bakes different obstacle footprints into its material.
+  // Each floor has its own ceiling height in the material.
   shared.customProgramCacheKey=()=>"lobby-"+e.id;
   const walls=new T.Mesh(g,shared);walls.castShadow=walls.receiveShadow=true;view.add(walls);
+  walls.onBeforeRender=(renderer,scene,camera)=>{
+    inside.value=e.containsFloor(camera.position.x,camera.position.z)?1:0;
+  };
+  e.obstacles=obstacles;
   return view;
 }

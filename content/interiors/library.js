@@ -1,6 +1,6 @@
 // E9 street vestibule, based on Gansam's ground-level photographs: grey stone,
 // full-height framed glass, communal oak tables and a white, timber-topped counter.
-export default function library({box,glass,sign}) {
+export default function library({box,glass,sign,solid}) {
   const half=5.4,back=22.4,height=3.46,door=1.14,head=2.24;
   const metal='#a6aca7',shadow='#737975',oak='#b28b60',leaf='#e0ddd1';
   for(const side of [-1,1]){
@@ -110,9 +110,127 @@ export default function library({box,glass,sign}) {
       }
     }
   }
-  sign('학술문화관  ·  도서관',0,2.72,back-.025,3.4,.39,{ink:'#4a5450'});
+  sign('학술문화관  ·  도서관',0,2.72,back-.070,3.4,.39,{ink:'#4a5450'});
   for(const x of [-3.6,0,3.6])for(const d of [1.6,4.35,7.2,10.5,14,18,21]){
     box(x,height-.036,d,.17,.048,.57,'#8a8d86');
     box(x,height-.065,d,.13,.018,.51,'#fff2d8');
+  }
+
+  // Keep the periodical rack and circulation sign self-supporting now that
+  // adjoining aisles open on both sides of the original entrance hall.
+  box(half+.04,1.15,14.12,.13,2.30,5.55,'#d7d7ce');
+  solid(half-.18,half+.11,11.35,16.9);
+  box(0,2.60,back-.01,5.25,1.17,.09,'#d9d9ce');
+  for(const x of [-2.57,2.57])box(x,1.52,back-.01,.08,3.05,.09,metal);
+  solid(-2.64,2.64,back-.07,back+.06);
+
+  function readingTable(x,d,computers=false){
+    const length=4.25;
+    box(x,.76,d,length,.105,1.28,oak);
+    for(const u of [-1.91,1.91])for(const v of [-.49,.49])
+      box(x+u,.355,d+v,.065,.71,.065,'#59605a');
+    for(const seat of [-1.38,0,1.38])for(const side of [-1,1]){
+      const chair=d+side*.91;
+      box(x+seat,.435,chair,.47,.085,.43,'#bf9d78');
+      box(x+seat,.66,chair+side*.19,.47,.38,.06,'#ae8d68');
+      box(x+seat,.214,chair,.10,.36,.10,'#59615c');
+      box(x+seat,.054,chair,.37,.045,.32,'#59615c');
+    }
+    if(computers){
+      for(const seat of [-1.38,0,1.38]){
+        box(x+seat,.85,d,.30,.075,.24,'#575f58');
+        box(x+seat,1.02,d,.07,.30,.07,'#5e665e');
+        box(x+seat,1.21,d,.59,.36,.06,'#3c4742');
+        box(x+seat,1.21,d-.036,.55,.31,.012,'#799591');
+        box(x+seat,.829,d-.36,.48,.024,.17,'#656b63');
+      }
+    }else{
+      box(x,.968,d,length-.35,.305,.052,'#b4baad');
+      for(const u of [-1.38,0,1.38])box(x+u,.831,d-.33,.31,.025,.23,'#d5c8a9',u*.04);
+    }
+    solid(x-length/2,x+length/2,d-1.15,d+1.15);
+  }
+  // Reading islands run parallel to the long street wing. The cross aisle
+  // leads from the information desk all the way to the pond-side seats.
+  for(const x of [15,27,39,51,63,75,85]){
+    for(const d of [9.6,15]){
+      box(x,.014,d,8.6,.022,4.5,'#9d9c8e');
+      readingTable(x,d);
+    }
+  }
+  for(const d of [12,21,28])readingTable(-13.35,d,true);
+  for(const x of [4.8,13.8])readingTable(x,37.65);
+  readingTable(42,40.0);
+  for(const d of [24,30])for(const x of [73.5,84])readingTable(x,d);
+  readingTable(80.8,1.0);
+
+  // The circular piers and broad white lintels repeat the framing visible
+  // in the architect's atrium photographs. The main aisle runs between them.
+  const columns=[12,30,48,66,87.4];
+  for(const d of [17.7,22.6]){
+    box(49.5,height-.18,d,80.1,.36,.56,'#deded5');
+    for(const x of columns){
+      for(const a of [0,Math.PI/4,Math.PI/2,3*Math.PI/4])
+        box(x,height*.50,d,.48,height,.20,'#d6d3c4',a);
+      solid(x-.25,x+.25,d-.25,d+.25);
+    }
+    box(49.5,.011,d,80.1,.022,.071,'#777d73');
+  }
+  // Differentiate the gallery floor from the study islands. A narrow trim
+  // bounds each stone course and follows the direction of travel.
+  for(let x=9.55;x<89.6;x+=1.42)box(x,.004,20.15,.016,.008,4.79,'#71766e');
+  for(const d of [18.9,20.15,21.4])box(49.5,.004,d,80.1,.008,.015,'#71766e');
+  // Clear study-room screens retain the long view past the desks. Visitors
+  // reach the new room through the central opening as well as the side aisles.
+  for(const [l,r] of [[67.7,77.9],[83.5,88.4]]){
+    const d=22.6,w=r-l,m=(r+l)/2,n=Math.ceil(w/1.82),bay=w/n;
+    box(m,.15,d,w,.30,.147,'#a7aba0');
+    box(m,2.87,d,w,.068,.135,metal);
+    for(let i=0;i<n;i++){
+      const u=l+(i+.5)*bay;
+      glass(u,1.56,d,bay-.045,2.52);
+      for(const level of [.89,.94])
+        box(u,level,d-.023,bay-.055,.022,.009,'#abb9ae');
+    }
+    for(let i=0;i<=n;i++)box(l+bay*i,1.55,d,.045,2.65,.078,metal);
+    solid(l-.04,r+.04,d-.08,d+.08);
+  }
+  box(75.0,2.50,22.545,2.61,.48,.08,'#596d65');
+  sign('그룹 열람석',75.0,2.50,22.496,2.40,.35,{ink:'#f2eeda'});
+  // Double-sided stacks have deep shelves, distinct book blocks and a tall
+  // end panel. They leave a continuous aisle on either side of every range.
+  for(let range=0;range<9;range++){
+    const x=5.8+range*7.6,d=28.45,len=6.1;
+    const end='#8d785e';
+    box(x,.11,d,.90,.22,len,'#766e60');
+    box(x,.99,d,.046,1.70,len,oak);
+    for(const edge of [-len/2,len/2])box(x,1.00,d+edge,.98,2.00,.075,end);
+    for(let row=0;row<4;row++){
+      const level=.23+row*.416;
+      box(x,level,d,.94,.05,len,oak);
+      for(let block=0;block<15;block++){
+        const sd=d-len/2+.26+block*.38,seed=range*3+row*7+block*5;
+        const h=.23+(seed%5)*.02;
+        box(x,level+.026+h/2,sd,.69,h,.21+(seed%3)*.047,spine[seed%spine.length]);
+      }
+    }
+    solid(x-.49,x+.49,d-len/2-.05,d+len/2+.05);
+  }
+  for(const [x,d,label] of [[-13.1,8.5,'자료 검색'],[28,20.8,'열람석'],[54.7,24.2,'자료 서가'],[78,20.7,'열람석']]){
+    const y=2.72;
+    for(const off of [-.78,.78])box(x+off,(height+y+.25)/2,d,.028,height-y-.25,.028,metal);
+    box(x,y,d,2.36,.45,.077,'#576762');
+    sign(label,x,y,d-.045,2.12,.35,{ink:'#f1ebd9'});
+    sign(label,x,y,d+.045,2.12,.35,{ink:'#f1ebd9'},Math.PI);
+  }
+  for(const x of [-13,8,20,32,44,56,68,80,88]){
+    for(const d of [8.4,17.8,23.5,31.2]){
+      box(x,height-.035,d,2.56,.058,.18,'#90958b');
+      box(x,height-.073,d,2.42,.021,.13,'#fff2d6');
+    }
+  }
+  for(const [x,d] of [[4,38],[17,38],[42,41],[81,1]]){
+    box(x,height-.045,d,2.55,.060,.18,'#91968b');
+    box(x,height-.083,d,2.41,.019,.13,'#fff0cf');
   }
 }

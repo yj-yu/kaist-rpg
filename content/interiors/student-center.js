@@ -1,6 +1,6 @@
 // W2 서맛골. KAIST's dining guide shows white four-seat tables, red and green chairs,
 // light stone aisles, dark perimeter tile and staggered luminous ceiling coffers.
-export default function furnishWestCafeteria({box,glass,sign,picture}) {
+export default function furnishWestCafeteria({box,glass,sign,picture,solid}) {
   const left=-1.66,right=7.60,transition=7.80,hallRight=11.8,back=18.2,ceiling=3.35;
   const steel='#99a1a0',stone='#c5c0b4',white='#e2e2d7';
   for(const x of [-1.235,1.235])glass(x,1.08,.018,.55,2.16);
@@ -120,4 +120,86 @@ export default function furnishWestCafeteria({box,glass,sign,picture}) {
   box(.40,2.04,back-.038,2.38,.91,.072,'#a99f88');
   sign('서맛골',.40,2.17,back-.083,2.20,.41,{ink:'#f6f3df',paper:'#657c6a'});
   sign('서측 학생식당',.40,1.80,back-.081,2.20,.25,{ink:'#435047',paper:'#e2ddc9'});
+
+  // Keep the framed prints and tray-return hatch on partitions as the dining floor opens
+  // into the long east wing. The broad gaps between the panels are ordinary walkways.
+  for(const [x,d0,d1] of [[right, .63,7.27],[left,9.10,16.58],[hallRight,10.34,16.13]]){
+    box(x,1.35,(d0+d1)/2,.13,2.70,d1-d0,'#d9d7cc');solid(x-.074,x+.074,d0,d1);
+  }
+  box(1.66,1.37,back+.065,5.58,2.74,.13,'#d8d6cc');solid(-1.13,4.45,back,back+.14);
+  solid(-7.43,-1.59,-3.48,2.30); // White exterior stair drum in the southwest entrance bay.
+
+  // Additional tables follow the KAIST dining photograph, with two long cross aisles.
+  for(const x of [16.7,22.05,27.4,32.75,38.1,43.45,48.8,54.15,59.5]){
+    for(const [row,d] of [2.71,10.28,15.48].entries()){
+      table(x,d,row===1?'#557e4f':'#ad4a41');solid(x-1.25,x+1.25,d-.84,d+.84);
+    }
+    for(const d of [4.6,12.24,17.50]){
+      box(x,ceiling-.096,d,1.80,.18,1.53,stone);
+      box(x,ceiling-.208,d,1.53,.049,1.28,white);
+      box(x,ceiling-.238,d,1.00,.022,.27,'#fff6de');
+    }
+  }
+  // Paired risers and the queue rails mark the east pickup line without closing the aisle.
+  box(46.62,.44,22.32,14.23,.88,1.14,'#a6aaa1');
+  box(46.62,.911,22.31,14.42,.07,1.24,steel);solid(39.39,53.85,21.67,22.96);
+  for(const x of [39.67,46.62,53.57])box(x,1.278,22.03,.059,.73,.052,steel);
+  box(46.62,1.68,22.32,14.15,.13,.86,'#9eaaa5');
+  for(let x=40.10;x<53.52;x+=1.14){
+    box(x,.961,22.30,.69,.033,.56,'#64716a');
+    box(x,.984,22.30,.58,.017,.46,'#89978b');
+  }
+  box(46.62,1.40,23.92,15.08,2.8,.14,'#bebfb0');solid(39.06,54.18,23.83,24.02);
+  for(const [x,title] of [[42.31,'일반식'],[47.12,'일품'],[51.20,'트레이']])
+    sign(title,x,2.23,23.82,2.31,.43,{ink:'#e6e8da',paper:'#547666'});
+  for(const x of [38.3,45.8,53.3,59.5])box(x,ceiling-.07,21.48,1.48,.13,.30,'#f7edda');
+
+  // Woori Bank is on this building's ground floor. Along the public counter the blue
+  // fascia, teller glazing, customer writing ledges and cash machines distinguish its use.
+  const bankX=-35.25,bankD=14.85,navy='#356b8c',lightBlue='#81a9b6';
+  box(bankX,.016,12.46,17.08,.03,10.76,'#b4b8ad');
+  for(let x=bankX-8.16;x<bankX+8.5;x+=.82)box(x,.034,12.46,.011,.006,10.75,'#939b8f');
+  for(let d=7.46;d<17.8;d+=.82)box(bankX,.034,d,17.07,.006,.011,'#939b8f');
+  box(bankX,1.37,17.42,16.23,2.74,.17,'#d9dede');solid(-43.42,-27.07,17.32,17.53);
+  box(bankX,2.18,17.321,8.75,.55,.078,navy);
+  sign('우리은행',bankX,2.18,17.273,8.13,.48,{ink:'#fffef3',paper:null});
+  for(const x of [-40.12,-37.14,-34.16]){
+    box(x,.48,bankD,2.43,.96,.87,'#c8d1cc');
+    box(x,.993,bankD,2.56,.08,.99,lightBlue);solid(x-1.29,x+1.29,bankD-.50,bankD+.50);
+    for(const x0 of [x-1.12,x+1.12])box(x0,1.486,bankD+.18,.042,.90,.05,steel);
+    glass(x,1.61,bankD+.18,2.21,.70);
+    box(x+.52,1.209,bankD+.03,.45,.32,.09,'#697876');
+  }
+  for(const x of [-31.12,-29.90,-28.68]){
+    box(x,.74,bankD+.82,.92,1.48,.72,'#adbab7');solid(x-.48,x+.48,bankD+.41,bankD+1.2);
+    box(x,1.43,bankD+.59,.92,.56,.39,lightBlue);
+    box(x,1.31,bankD+.378,.61,.34,.045,'#4a6871');
+    box(x,.981,bankD+.397,.79,.073,.42,'#8e9d99');
+    box(x,.706,bankD+.449,.40,.062,.043,'#536362');
+    sign('ATM',x,1.61,bankD+.381,.64,.15,{ink:'#f6faf0',paper:navy});
+  }
+  for(const x of [-41.42,-36.52,-31.62]){
+    box(x,.464,10.46,2.44,.119,.54,'#7a9da6');box(x,.719,10.69,2.44,.42,.075,'#6c8f9b');
+    for(const dx of [-.94,.94])box(x+dx,.205,10.46,.085,.39,.38,'#72807c');
+    solid(x-1.23,x+1.23,10.16,10.76);
+    for(const d of [8.16,13.82,17.93])box(x,ceiling-.066,d,1.63,.12,.34,'#efe9d8');
+  }
+
+  // An adjacent co-op notice and travel-information counter serve the west concourse.
+  const travel=-13.72;
+  box(travel,1.43,25.92,8.28,2.86,.17,'#c4ac8c');solid(travel-4.18,travel+4.18,25.82,26.02);
+  sign('여행사',travel,2.16,25.812,3.16,.43,{ink:'#414f4c',paper:'#e6dec9'});
+  box(travel,.456,22.43,5.31,.91,.93,'#bdab8e');box(travel,.943,22.43,5.46,.074,1.04,'#d3d1bd');
+  solid(travel-2.74,travel+2.74,21.9,22.96);
+  for(const [i,color] of ['#8ea491','#c0a477','#7c9eaa','#bd947e'].entries()){
+    const x=travel-2.05+1.32*i;
+    box(x+.05,1.62,25.814,.82,.69,.034,color);
+    box(x+.05,1.43,25.787,.59,.029,.017,'#e7dfc9');
+    box(x,1.11,22.25,.24,.24,.04,color);
+  }
+  for(const [x,d] of [[-15.8,18.73],[-20.9,14.42],[-14.91,4.75],[-26.24,2.95],[-38.92,3.45]]){
+    table(x,d,'#828e76');solid(x-1.25,x+1.25,d-.84,d+.84);
+    box(x,ceiling-.078,d,1.60,.15,.35,'#f7edda');
+  }
+
 }

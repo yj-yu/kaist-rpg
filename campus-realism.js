@@ -332,6 +332,8 @@
           }`);
       }
       s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+        // The furnished floor supplies transparent panes on the inside of these windows.
+        if (!gl_FrontFacing && abs(finish-4.125)<.03) discard;
         if (finish > 3.5 && finish < 4.5) {
           vec2 aa = max(fwidth(metres),vec2(.001));
           vec2 inset = 1. - smoothstep(vec2(0.),vec2(.11,.18)+aa*.5,metres);
@@ -339,7 +341,7 @@
           diffuseColor.rgb *= 1. - .36*max(inset.x*visible.x,inset.y*visible.y);
         }`);
       // Beneath a deep canopy less of the sky is visible in the glazing.
-      glazing(s,sky,"float(finish > 3.5 && finish < 4.5) * (finish > 4.125 ? .36 : 1.)",roofs);
+      glazing(s,sky,"float(finish > 3.5 && finish < 4.5) * (finish > 4.19 ? .36 : 1.)",roofs);
     };
     return mat;
   }
@@ -407,7 +409,7 @@
     brick:[.57,.24,.82,1], stone:[.62,.22,.82,2], panel:[.66,.21,.82,3],
     ribbon:[.94,.24,.79,3], glass:[.965,.075,.96,0], dorm:[.54,.25,.79,1],
     hall:[.50,.39,.84,2], utility:[.42,.50,.78,3] };
-  const finishes = { paint:0, brick:1, stone:2, panel:3, glass:4, shelteredGlass:4.25, corrugated:5 };
+  const finishes = { paint:0, brick:1, stone:2, panel:3, glass:4, exteriorGlass:4.125, shelteredGlass:4.25, corrugated:5 };
   const survey = window.KAIST_REALISM || {};
   const profiles = Object.assign({},survey.annex,survey.east,survey.north,survey.west);
   function profile(b) { return profiles["osm:"+b.osm] || (b.in && (profiles[b.n] || profiles[b.d])); }

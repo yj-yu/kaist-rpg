@@ -119,8 +119,31 @@
     }
   }
 
-  // A surveyed opening replaces one strip of the existing facade, down to the threshold.
-  // In these two rooms the short return walls follow the retained footprint on either side.
+  // Preserve both the exterior cladding and the full fixed-glass bay at the entrance.
+  function groundFloorRing(c,centre,nx,nz,bayLeft,bayRight,adjust) {
+    const points=c.polygon.map(([x,z])=>{
+      const u=-nz*(x-centre[0])+nx*(z-centre[2]),d=-nx*(x-centre[0])-nz*(z-centre[2]);
+      return adjust?adjust(u,d):[u,d];
+    });
+    // The portico may retain a digitized point between two door pairs. A single sill
+    // across the entire bay prevents a return wall from cutting across the second pair.
+    const perimeter=points.filter((v,i)=>{
+      const before=points[(i+points.length-1)%points.length],after=points[(i+1)%points.length];
+      return Math.abs(v[1])>.001 || Math.abs(before[1])>.001 || Math.abs(after[1])>.001;
+    });
+    const ring=insetRing(perimeter,.36);
+    // Preserve the jamb line while keeping the rest of the lining inside the outer cladding.
+    const i=ring.findIndex((a,i)=>{
+      const b=ring[(i+1)%ring.length];
+      return a[0]*b[0]<=0 && Math.abs(a[1])<.60 && Math.abs(b[1])<.60;
+    });
+    if(i<0)throw Error('West ground floor missing its surveyed doorway');
+    const a=ring[i],b=ring[(i+1)%ring.length],dir=Math.sign(b[0]-a[0]);
+    const [u0,u1]=dir>0?[bayLeft,bayRight]:[bayRight,bayLeft];
+    ring.splice(i+1,0,[u0,0],[u1,0]);
+    return ring;
+  }
+
   const westEntryWidth=1.92, westEntryHalfBay=1.51, westEntryHead=2.16, westEntryTop=2.83;
   function publicEntry(c,e,s,spec) {
     const plane=-.26, centre=e.point(s,0,plane),out=e.point(s,0,plane+1);
@@ -136,7 +159,18 @@
       }
     const floor=Math.max(...floorSamples)+.065;
     const ramp=spec.rampLength;
-    c.portal?.({...spec,center:[centre[0],floor,centre[2]],outside:[nx,nz],
+    const {windowFaces,...portal}=spec;
+    const wallWindow=windowFaces && ((u,d)=>{
+      // Look up the retained physical window run from a point on the offset interior lining.
+      const x=centre[0]-nz*u-nx*d,z=centre[2]+nx*u-nz*d;
+      for(const [[ax,az],[bx,bz]] of windowFaces){
+        const dx=bx-ax,dz=bz-az,t=((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz);
+        if(t>=0 && t<=1 && Math.hypot(x-ax-t*dx,z-az-t*dz)<.65)
+          return [.08,3.18-floor];
+      }
+    });
+    c.portal?.({...portal,floorRings:[groundFloorRing(c,centre,nx,nz,-westEntryHalfBay,westEntryHalfBay)],wallWindow,
+      center:[centre[0],floor,centre[2]],outside:[nx,nz],
       width:westEntryWidth,height:westEntryHead,frontWall:false,approach:.56});
     const left=s-westEntryHalfBay,right=s+westEntryHalfBay,frame='#a8aeaa';
     for(const u of [left,right])
@@ -468,6 +502,7 @@
     return {start,end,len,at,contains};
   }
   const dasomPorch=dasomAxis([-373.9,193.4],[-365.8,205.6]);
+  const dasomJoin=dasomAxis([-365.8,205.6],[-353.2,190.2]);
   const dasomTower=dasomAxis([-371.5,209.2],[-367.2,216.1]);
   const lobbyDepth=1.85, alcoveDepth=2.50;
 
@@ -515,7 +550,24 @@
     const street=c.localPoint(-.83,.55),origin=c.localPoint(0,0);
     edges({...c,polygon:lobby},e=>{
       const p=e.point(0,0),q=e.point(0,0,1);
-      if((street[0]-origin[0])*(q[0]-p[0])+(street[1]-origin[1])*(q[2]-p[2])<.90)
+      const m=e.point(e.len/2,0);
+      if(Math.hypot(m[0]-join[0],m[2]-join[1])<.20){
+        // The two wings share this wall. Keep its above-roof facade, with an open ground floor below.
+        const level=(c.height-.35)/c.floors,n=Math.max(1,Math.round(e.len/3.05)),bay=e.len/n;
+        for(let k=1;k<c.floors;k++){
+          const sill=k*level+.21*level,head=k*level+.81*level;
+          const lo=Math.max(roofY-.04,k*level);
+          if(sill>lo)e.quad(0,e.len,lo,sill,0,'#e2dfd5','panel');
+          if(head>lo)for(let j=0;j<n;j++){
+            const a=bay*j,b=bay*(j+1),l=a+bay*.245,r=b-bay*.245,h=Math.max(lo,sill);
+            e.quad(a,l,h,head,0,'#e2dfd5','panel');e.quad(r,b,h,head,0,'#e2dfd5','panel');
+            e.quad(l,r,h,head,-.12,'#606f74','glass');
+            for(const fraction of [1/3,2/3]){const at=l+(r-l)*fraction;e.quad(at-.025,at+.025,h,head,-.037,'#d8d7cb','paint');}
+          }
+          e.quad(0,e.len,Math.max(lo,head),(k+1)*level,0,'#e2dfd5','panel');
+        }
+        e.quad(0,e.len,c.height-.35,c.height,0,'#d8d7cb','paint');
+      }else if((street[0]-origin[0])*(q[0]-p[0])+(street[1]-origin[1])*(q[2]-p[2])<.90)
         e.quad(0,e.len,-.65,roofY,0,stone,'stone');
     });
     const w=dasomPorch.len,{solid,quad,point}=dasomStreetWall(c,dasomPorch);
@@ -565,10 +617,16 @@
     center[1]=c.walkAt(center[0],center[2])+.065;
     c.portal?.({
       id:'dasom', center, outside:[outward[0]-center[0],outward[2]-center[2]],
+      floorRings:[groundFloorRing(c,center,outward[0]-center[0],outward[2]-center[2],roomLeft,roomRight,(u,d)=>{
+        // The low street porch, its stone piers and the recessed bicycle parking stay outdoors.
+        if(Math.abs(d+lobbyDepth)<.21 && u<9.75)return [u,0];
+        if(d< -8 && u>8 && u<18)return [u,d+alcoveDepth+.18];
+        return [u,d];
+      })],
       width:stiles[3]-stiles[1],height:1.99-center[1],ceiling:head-center[1],
       openings:[[1,3],[4,6]].map(([a,b])=>({x:(stiles[a]+stiles[b])/2-door,width:stiles[b]-stiles[a]})),
       room:[roomLeft,roomRight,15.6],bands:[[roomLeft,roomRight,6.55],[-4.05,3.38,15.6]],
-      frontWall:false,cutTerrain:true,
+      frontWall:false,
       obstacles:[[-4.17,-3.45,1.9,4.0],[5.64,6.66,5.79,6.55],[5.96,6.78,2.23,4.29],
         [-3.80,-2.66,8.8,12.5],[.32,2.74,11.56,13.27],[2.70,3.3,8.55,10.9]],
       colors:{floor:'#c9c2b3',wall:'#e1dace',ceiling:'#e2e0d8',trim:'#817c72'}
@@ -1303,12 +1361,23 @@
         const west=plan([[-70.1,263.5],[-78.9,250.6],[-91,259],[-87.8,263.6],[-97.2,269.9],
           [-96.2,271.4],[-101,274.8],[-100,276.1],[-104.4,279.3],[-99.5,285.8],[-103.1,288.4],
           [-109.8,300.3],[-104.8,307.3],[-100.9,304.6],[-57,275.9],[-60.7,269.5],[-66.4,261]]);
-        function windows(e,left,right,sill,head,pitch,glass,frame,transom){
+        // The documented curtain wall wraps both sides of the eastern wing.
+        const daylit=new Set([2,3,4,5,6,7,10,11,12,13]);
+        const windowFaces=[...daylit].map(i=>[hall[i],hall[(i+1)%hall.length]]);
+        function windows(e,left,right,sill,head,pitch,glass,frame,transom,daylight=false){
           const count=Math.max(1,Math.round((right-left)/pitch)),depth=-.17;
-          e.quad(left,right,sill,head,depth,glass,'glass');
+          e.quad(left,right,sill,head,depth,glass,daylight?'exteriorGlass':'glass');
+          if(daylight){
+            // The exterior pane retains its street reflection. Inside the lining, a second
+            // clear pane, a deep stone sill and the backs of the real glazing bars reveal the street.
+            const shelf=interiorFloor+.08;
+            c.face([e.point(left,shelf,-.15),e.point(right,shelf,-.15),e.point(right,shelf,-.43),e.point(left,shelf,-.43)],'#a9afa7','stone');
+            e.quad(left,right,shelf-.047,shelf,-.43,'#8b958d','paint');
+          }
           for(let i=0;i<=count;i++){
             const x=left+(right-left)*i/count;
             e.quad(Math.max(left,x-.055),Math.min(right,x+.055),sill,head,-.06,frame);
+            if(daylight)e.quad(Math.max(left,x-.031),Math.min(right,x+.031),interiorFloor+.08,head,-.386,'#879790','paint');
           }
           if(transom)e.quad(left,right,head-.57,head-.51,-.055,frame);
           for(const h of [sill,head])
@@ -1323,9 +1392,15 @@
         }
         // The southeast hall has its own ochre curved roof, a grey spandrel and a copper end panel.
         horizontalCap(c,hall,c.height,'#bc906b');
-        let n=0;
+        let n=0,interiorFloor=0;
         edges({...c,polygon:hall},e=>{
           const i=n++;
+          if(i===hall.length-1){
+            // Shared with the flat western wing. Its first-floor circulation continues through here.
+            e.quad(0,e.len,3.65,4.65,0,'#a2a5a0');
+            windows(e,0,e.len,4.65,7.48,2.15,'#45636c','#a4aca5',true);
+            bay(c,e,0,e.len,7.48,c.height,.13,metal,'#655044');return;
+          }
           if(i!==1)footing(e);
           if(i===0){
             bay(c,e,0,e.len,.04,c.height+.20,.14,metal,seam);
@@ -1340,12 +1415,13 @@
             if(i===1){
               // This mapped entrance falls at the bend. Seat the entire frame on its western tangent.
               const s=e.len-westEntryHalfBay-.06,left=s-westEntryHalfBay,right=s+westEntryHalfBay;
-              const floor=publicEntry(c,e,s,{id:'international-center',room:[-5.75,1.53,12.7],
-                bands:[[-5.75,1.53,4.73],[-6.10,3.60,12.7]],cutTerrain:true,ceiling:3.12,rampLength:7.6,
+              const floor=publicEntry(c,e,s,{id:'international-center',windowFaces,room:[-5.75,1.53,12.7],
+                bands:[[-5.75,1.53,4.73],[-6.10,3.60,12.7]],ceiling:2.86,rampLength:7.6,
                 colors:{floor:'#b5ada1',wall:'#e5e0d5',ceiling:'#e6e2d7'},
                 obstacles:[[-5.60,-3.42,2.92,4.64],[-5.35,-3.1,.90,1.76],[.84,1.45,2.81,3.54],
                   [-5.75,-.90,4.65,4.81],[-5.89,-5.12,6.65,9.23],[-4.68,-3.89,7.08,8.73],
                   [-5.49,-3.06,10.12,10.95],[.92,2.84,7.16,10.14]]});
+              interiorFloor=floor;
               entrance={left,right,head:floor+westEntryTop};
               e.quad(left,right,Math.min(-.20,floor-.20),floor,0,'#a7a89f');
               if(entrance.head<3.18)e.quad(left,right,entrance.head,3.18,0,'#929b98');
@@ -1353,7 +1429,7 @@
             for(const [a,b] of entrance?[[0,entrance.left],[entrance.right,e.len]]:[[0,e.len]]){
               const at=e.point((a+b)/2,0);
               e.quad(a,b,entrance?Math.min(-.12,c.groundAt(at[0],at[2])-.13):.16,.48,0,'#929b98');
-              windows(e,a,b,.48,3.18,2.10,'#4b6a6f','#9ba5a0',false);
+              windows(e,a,b,.48,3.18,2.10,'#4b6a6f','#9ba5a0',false,!!c.portal && daylit.has(i));
             }
             if(entrance && entrance.head>3.18){
               for(const [a,b] of [[0,entrance.left],[entrance.right,e.len]])e.quad(a,b,3.18,4.65,0,'#a2a5a0');
@@ -1371,7 +1447,10 @@
         });
         // The west end has a flat terrace, pale facades and a separate, set-back rectangular upper storey.
         horizontalCap(c,west,3.65,'#b6b9ae');
+        const shared=c.localPoint((-57-60.7)/2,(275.9+269.5)/2);
         edges({...c,polygon:west},e=>{
+          const m=e.point(e.len/2,0);
+          if(Math.hypot(m[0]-shared[0],m[2]-shared[1])<.10)return;
           footing(e);
           const count=Math.max(1,Math.round(e.len/5)),w=e.len/count;
           e.quad(0,e.len,.16,.67,0,stone);e.quad(0,e.len,2.83,3.67,0,stone);
@@ -1417,7 +1496,7 @@
     'W4-2': {custom:true,skirt:false,style:'panel',wall:'#e7e9e3',roof:'#b0b5af',trim:'#e0e4df',front:'W',floors:8,height:25.7,blank:allSides,anchor:[-335.7,331.6],detail:galleryFins('#5b95aa',[[-335.7,331.6],[-319,327]])},
     'W4-3': {style:'panel',openings:{width:.51,sill:.21,head:.81,sash:'triple'},wall:'#e2dfd5',roof:'#b4b7ac',glass:'#606f74',trim:'#d8d7cb',front:'S',bay:3.05,
       floors:8,height:25.4,anchor:[-370.4,198.5],walkSections:dasomWalk,
-      authoredWall:e=>dasomTower.contains(e.midX,e.midZ),
+      authoredWall:e=>dasomTower.contains(e.midX,e.midZ)||dasomJoin.contains(e.midX,e.midZ),
       wallSections:p=>[dasomWings(p,[-365.8,205.6],[-353.2,190.2])[0]],detail:dasom},
     'W4-4': {style:'panel',openings:{width:.52,sill:.23,head:.81,sash:'triple'},wall:'#deded2',roof:'#b7bab0',glass:'#63717a',trim:'#d3d5ca',front:'W',bay:3.15,
       floors:15,height:46.9,anchor:[-387,159.5],detail(c){balconyTowers('#a1b486','#c2a68b')(c);mappedEntries(c,[[-387,159.5]],c.polygon,.66);}},

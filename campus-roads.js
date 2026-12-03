@@ -184,7 +184,8 @@
     return runs;
   }
 
-  function pavementMaterial(T, renderer, tier) {
+  function pavementMaterial(K) {
+    const {T,renderer,tier}=K;
     // Seamless aggregate, with mipmaps for long, shallow views of the road.
     const size = 256,
       bytes = new Uint8Array(size * size * 4);
@@ -384,6 +385,7 @@
         #endif
       `
       );
+      K.interiors?.groundCut(s);
     };
     return mat;
   }
@@ -391,7 +393,7 @@
   window.KaistCampusRoads = function (K, D) {
     const T = K.T,
       map = window.KaistRoadData,
-      material = pavementMaterial(T, K.renderer, K.tier),
+      material = pavementMaterial(K),
       colors = palette.map((c) => new T.Color(c));
     const districtMaterial = new material.constructor({
       vertexColors:true, side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2

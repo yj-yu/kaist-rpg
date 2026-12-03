@@ -31,7 +31,7 @@ function printStudy(blue) {
   return canvas;
 }
 
-export default function museum({box,glass,sign,picture}) {
+export default function museum({box,glass,sign,picture,solid}) {
   const right=4.6,back=19.4,metal='#899693',rail='#4c514e';
   // Clear sidelights reveal the actual arcade outside as one moves along the lobby.
   for(const u of [-2.905,2.905])glass(u,1.16,.013,3.38,2.32);
@@ -128,4 +128,70 @@ export default function museum({box,glass,sign,picture}) {
   sign('겹과 결',.15,.62,back-.122,1.24,.16,{ink:'#545850'});
   for(const x of [2.15,3.74])box(x,.227,15.32,.096,.39,.43,'#61645d');
   for(const d of [-.17,0,.17])box(2.95,.461,15.32+d,1.76,.083,.15,'#a78a69');
+
+  // The old end display becomes a freestanding divider, with passages to the
+  // print and sculpture galleries on both sides.
+  box(.15,1.52,back+.03,6.24,3.03,.122,'#e5e2d7');
+  solid(-2.98,3.28,back-.30,back+.10);
+  function printWall(x,d,w,series){
+    box(x,1.44,d,w,2.87,.18,'#e9e6dd');
+    solid(x-w/2,x+w/2,d-.23,d+.12);
+    for(let i=0;i<3;i++){
+      const px=x+(i-1)*w*.29,y=1.58,frameW=w*.23;
+      box(px,y,d-.13,frameW,1.16,.065,'#7c7769');
+      box(px,y,d-.173,frameW-.05,1.11,.022,'#e0d7c4');
+      const paper=document.createElement('canvas');paper.width=320;paper.height=280;
+      const g=paper.getContext('2d'),ink=['#526969','#aa7e61','#847b6a'];
+      g.fillStyle='#ede4cc';g.fillRect(0,0,320,280);
+      g.fillStyle=ink[(i+series)%3];
+      g.beginPath();g.arc(100+42*i,109+13*series,46+13*i,0,Math.PI*2);g.fill();
+      g.strokeStyle=ink[(i+series+1)%3];g.lineWidth=3;
+      for(let line=0;line<14;line++){
+        g.beginPath();g.moveTo(11,202+3*line);
+        g.bezierCurveTo(84,116+line,180,139+line*2,306,181+4*line);g.stroke();
+      }
+      picture(paper,px,y,d-.190,frameW-.15,1.006);
+    }
+  }
+  printWall(-10.24,6.75,6.34,0);
+  printWall(-.50,48.45,8.12,1);
+  // Temporary screens alternate with clear cross aisles. Neither reaches the
+  // outer wall, so a visitor can loop around the exhibits and return either way.
+  printWall(-3.92,35.80,5.15,2);
+  function plinth(x,d,w,h,l){
+    box(x,.046,d,w-.08,.092,l-.08,'#73756e');
+    box(x,h/2+.077,d,w,h,l,'#dfddd0');
+    solid(x-w/2,x+w/2,d-l/2,d+l/2);
+  }
+  plinth(-3.77,27.9,2.36,.42,1.90);
+  const patina=['#576b67','#6f7b6d','#867859','#a28669'];
+  for(let i=0;i<11;i++){
+    const phase=i*.36,lift=.40+.12*i;
+    box(-3.77+.59*Math.cos(phase),.497+lift/2,27.9+.46*Math.sin(phase),
+      .145,lift,.185,patina[Math.floor(i/3)%4],phase);
+  }
+  plinth(-12.42,49.5,2.51,.39,1.82);
+  for(const [i,tint] of ['#a3846f','#716f6c','#bda385'].entries()){
+    const u=-13.03+i*.55,v=49.22+i*.19;
+    box(u,.89,v,.31,.88,.17,tint,-.35+i*.25);
+    box(u+.11,1.32,v,.54,.07,.18,tint,-.35+i*.25);
+  }
+  plinth(3.06,38.20,1.66,.58,1.47);
+  for(let i=0;i<7;i++)
+    box(3.06,.685+i*.091,38.2,.87-i*.071,.073,.69,patina[i%4],i*.135);
+  for(const x of [-3.3,2.15]){
+    box(x,3.014,35.05,.062,.056,30.38,rail);
+    for(const d of [21.5,25.8,29.7,33.9,38.1,42.2,46.5,49.3]){
+      box(x,2.945,d,.045,.1,.05,'#696d66');
+      box(x,2.858,d,.14,.085,.23,'#777a71');
+      box(x,2.810,d,.108,.012,.181,'#fff0cb');
+    }
+  }
+  for(const [x,d,len] of [[-11,6.4,10.4],[-12.4,48.8,3.0]]){
+    box(x,3.008,d,.061,.055,len,rail);
+    for(const end of [-.36,.08,.36]){
+      box(x,2.906,d+len*end,.13,.14,.20,'#75786f');
+      box(x,2.829,d+len*end,.105,.012,.16,'#fff0cb');
+    }
+  }
 }

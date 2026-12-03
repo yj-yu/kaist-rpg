@@ -17,45 +17,89 @@
   }
   const passage=(e,x)=>e.openings.find(o=>Math.abs(x-o.x)<=o.width/2-skin);
   const within=(x,a,b)=>x>=a && x<=b;
-  // Each band gives the side walls and the depth of its far end. At a change
-  // in width the pedestrian's shoulders must fit on both sides of the join.
-  function inPlan(e,u,d,clearance=0) {
-    if(d<0 || d>e.room[2]-clearance)return false;
-    let start=0;
-    for(const [left,right,end] of e.bands){
-      if(d+clearance<start)break;
-      if(d-clearance<=end && !within(u,left+clearance,right-clearance))return false;
-      start=end;
+  // The threshold is the shared origin for the façade, the fitted floor and the hinges.
+  function insetRing(points,margin=.32) {
+    const ring=points.filter((p,i)=>Math.hypot(p[0]-points[(i+1)%points.length][0],p[1]-points[(i+1)%points.length][1])>.001);
+    const next=i=>ring[(i+1)%ring.length];
+    const sign=Math.sign(ring.reduce((area,[x,y],i)=>area+x*next(i)[1]-y*next(i)[0],0));
+    const sides=ring.map(([x,y],i)=>{
+      const [u,d]=next(i),len=Math.hypot(u-x,d-y);
+      return {x:sign*(y-d)/len,y:sign*(u-x)/len,m:Math.abs(y)<.001&&Math.abs(d)<.001?0:margin};
+    });
+    return ring.map(([x,y],i)=>{
+      const a=sides[(i+sides.length-1)%sides.length],b=sides[i],det=a.x*b.y-b.x*a.y;
+      if(Math.abs(det)<.0001)return [x+b.x*b.m,y+b.y*b.m];
+      return [x+(a.m*b.y-b.m*a.y)/det,y+(a.x*b.m-b.x*a.m)/det];
+    });
+  }
+  // Split the perimeter at the door jambs once. Collision and the visible shell
+  // then agree even when a wing extends to the street side of the entrance.
+  function perimeter(e) {
+    const edges=[];
+    for(const ring of e.floorRings)for(let i=0;i<ring.length;i++){
+      const [x,y]=ring[i],[u,d]=ring[(i+1)%ring.length];
+      const sill=Math.abs(y)<.002 && Math.abs(d)<.002;
+      const cuts=sill ? [e.room[0],e.room[1],...e.openings.flatMap(o=>[o.x-o.width/2,o.x+o.width/2])]
+        .filter(v=>v>Math.min(x,u)&&v<Math.max(x,u)).sort((a,b)=>(a-b)*Math.sign(u-x)) : [];
+      const waypoints=[[x,y],...cuts.map(v=>[v,0]),[u,d]];
+      for(let j=1;j<waypoints.length;j++){
+        const [a,b]=waypoints[j-1],[c,f]=waypoints[j],dx=c-a,dy=f-b,len2=dx*dx+dy*dy;
+        if(len2<1e-8)continue;
+        const mid=(a+c)/2;
+        const opening=sill && e.openings.some(o=>Math.abs(mid-o.x)<o.width/2);
+        edges.push({a,b,c,f,dx,dy,len2,opening,glazed:sill && e.frontWall===false && within(mid,e.room[0],e.room[1])});
+      }
     }
-    return true;
+    return edges;
+  }
+  function inPlan(e,u,d,clearance=0) {
+    const [left,right,near,far]=e.extent;
+    if(!within(u,left,right)||!within(d,near-.0001,far+.0001))return false;
+    let inside=false;
+    for(const edge of e.edges){
+      const {a,b,c,f,dx,dy,len2}=edge;
+      if((b>d)!==(f>d) && u<a+(d-b)*dx/dy)inside=!inside;
+      if(clearance && !edge.opening){
+        const t=clamp(((u-a)*dx+(d-b)*dy)/len2,0,1);
+        if((a+t*dx-u)**2+(b+t*dy-d)**2<clearance**2)return false;
+      }
+    }
+    return inside;
   }
   const inBounds=(e,x,z,pad=0)=>within(x,e.bounds[0]-pad,e.bounds[1]+pad) && within(z,e.bounds[2]-pad,e.bounds[3]+pad);
   const furniture=(e,u,d)=>(e.obstacles||[]).some(([a,b,c,f])=>within(u,a-skin,b+skin)&&within(d,c-skin,f+skin));
 
   window.KaistCampusInteriors=function(K) {
     const T=K.T, entries=[], owners=new WeakMap();
-    const cuts=[];
     // Only loaded, visible floors cut the terrain. Ground and paved parcels use
     // the same mask, while the surveyed outdoor height mesh stays intact.
     let activeCuts;
     function groundCut(shader) {
-      if(!cuts.length)return;
-      activeCuts??=Float32Array.from(cuts,e=>e.view?.visible?1:0);
+      if(!entries.length)return;
+      activeCuts??=Float32Array.from(entries,e=>e.view?.visible?1:0);
       shader.uniforms.floorCuts={value:activeCuts};
       const decimal=n=>n.toFixed(5);
-      const blocks=cuts.map((e,i)=>{
-        const bands=e.bands.map(([l,r,end],j)=>{
-          const start=j?e.bands[j-1][2]:0;
-          return `(p.x>=${decimal(l)} && p.x<=${decimal(r)} && p.y>=${decimal(start)} && p.y<=${decimal(end)})`;
-        });
-        return `if(floorCuts[${i}]>.5){
+      const blocks=entries.map((e,i)=>{
+        const crossings=[];
+        for(const ring of e.floorRings)for(let j=0;j<ring.length;j++){
+          let a=ring[j],b=ring[(j+1)%ring.length];
+          if(a[1]>b[1])[a,b]=[b,a];
+          const dy=b[1]-a[1];
+          if(dy<.00001)continue;
+          crossings.push(`if(p.y>=${decimal(a[1])} && p.y<${decimal(b[1])} &&
+            (p.x - ${decimal(a[0])})*${decimal(dy)}<(p.y - ${decimal(a[1])})*${decimal(b[0]-a[0])}) insideFloor=!insideFloor;`);
+        }
+        const [x0,x1,z0,z1]=e.bounds.map(decimal);
+        return `if(floorCuts[${i}]>.5 && groundXZ.x>=${x0} && groundXZ.x<=${x1} && groundXZ.y>=${z0} && groundXZ.y<=${z1}){
           vec2 delta=groundXZ-vec2(${decimal(e.x)},${decimal(e.z)});
           vec2 p=vec2(dot(delta,vec2(${decimal(e.nz)},${decimal(-e.nx)})),
                       dot(delta,vec2(${decimal(-e.nx)},${decimal(-e.nz)})));
-          if(${bands.join(" || ")}) discard;
+          bool insideFloor=false;
+          ${crossings.join("\n")}
+          if(insideFloor)discard;
         }`;
       });
-      shader.fragmentShader=`uniform float floorCuts[${cuts.length}];\n`+shader.fragmentShader
+      shader.fragmentShader=`uniform float floorCuts[${entries.length}];\n`+shader.fragmentShader
         .replace("#include <clipping_planes_fragment>","#include <clipping_planes_fragment>\n"+blocks.join("\n"));
     }
     function add(building,spec,origin,outside) {
@@ -63,19 +107,31 @@
       const group=new T.Group();group.name=spec.id+"-entry";group.position.set(x,y,z);
       group.rotation.y=Math.atan2(nx,nz);K.scene.add(group);
       const e={...spec,building,x,z,nx:nx/len,nz:nz/len,group,status:"cold",attempt:0,retryAt:0};
-      const [lo,hi,deep]=e.room;
-      e.bands=spec.bands||[e.room];
-      if(spec.cutTerrain){e.cutIndex=cuts.length;cuts.push(e);}
-      const reach=Math.max(e.rampLength||0,e.approach||0,doorRange);
-      const leftBound=Math.min(lo-1,...e.bands.map(b=>b[0])),rightBound=Math.max(hi+1,...e.bands.map(b=>b[1]));
-      const corners=[leftBound-.3,rightBound+.3].flatMap(u=>[-reach-.3,deep+.3].map(d=>[x+e.nz*u-e.nx*d,z-e.nx*u-e.nz*d]));
-      e.bounds=[Math.min(...corners.map(c=>c[0])),Math.max(...corners.map(c=>c[0])),
-        Math.min(...corners.map(c=>c[1])),Math.max(...corners.map(c=>c[1]))];
-      e.frontRadius=Math.hypot(Math.max(-lo,hi)+skin,doorRange);
+      const [lo,hi]=e.room;
       e.openings=(spec.openings||[{x:0,width:spec.width}]).map(o=>{
         const door=window.KaistPushDoors.create(T,group,{width:o.width,height:spec.height});
         door.group.position.x=o.x;return {...o,door};
       }).sort((a,b)=>a.x-b.x);
+      if(!e.floorRings){
+        const bands=spec.bands||[e.room],left=[],right=[];
+        let near=0;
+        for(const [a,b,far] of bands){
+          left.push([a,near],[a,far]);right.push([b,near],[b,far]);near=far;
+        }
+        e.floorRings=[[...left,...right.reverse()]];
+      }
+      e.edges=perimeter(e);
+      const vertices=e.floorRings.flat(),us=vertices.map(p=>p[0]),ds=vertices.map(p=>p[1]);
+      e.extent=[Math.min(...us),Math.max(...us),Math.min(...ds),Math.max(...ds)];
+      const reach=Math.max(e.rampLength||0,e.approach||0,doorRange);
+      const corners=[...vertices,[lo,-reach],[hi,-reach]].map(([u,d])=>[x+e.nz*u-e.nx*d,z-e.nx*u-e.nz*d]);
+      e.bounds=[Math.min(...corners.map(c=>c[0]))-.3,Math.max(...corners.map(c=>c[0]))+.3,
+        Math.min(...corners.map(c=>c[1]))-.3,Math.max(...corners.map(c=>c[1]))+.3];
+      e.containsFloor=(wx,wz)=>{
+        const p=local(e,wx,wz);return inPlan(e,p.x,-p.z);
+      };
+      e.cutIndex=entries.length;
+      e.frontRadius=Math.hypot(Math.max(-lo,hi)+skin,doorRange);
       // A dark back panel behind the closed entry stands in for the unrequested room at a distance.
       const [left,right,depth]=e.room;
       e.backdrop=new T.Mesh(new T.PlaneGeometry(right-left,e.ceiling),new T.MeshBasicMaterial({color:0x353a38,side:T.DoubleSide}));
@@ -93,7 +149,7 @@
         import(assetUrl("./content/interiors/"+e.id+".js",attempt))
       ]).then(([mesh,room])=>{
         e.view=mesh.default(T,e,room.default);e.group.add(e.view);e.backdrop.visible=false;e.status="ready";
-        if(e.cutIndex!=null && activeCuts)activeCuts[e.cutIndex]=1;
+        if(activeCuts)activeCuts[e.cutIndex]=1;
         return true;
       }).catch(error=>{
         console.warn("Unable to load campus lobby",e.id,error);
@@ -106,15 +162,14 @@
       const p=local(e,x,z), d=-p.z;
       if(p.z>0 && p.z<(e.approach||.35) && passage(e,p.x))return false;
       if(!inPlan(e,p.x,d))return null;
-      if(e.status!=="ready" || !inPlan(e,p.x,d,skin) ||
-          (d<skin && !passage(e,p.x)) || furniture(e,p.x,d))return true;
+      if(e.status!=="ready" || !inPlan(e,p.x,d,skin) || furniture(e,p.x,d))return true;
       return false;
     }
     function roomAt(x,z,includeFurniture=false) {
       for(const e of entries){
         if(!inBounds(e,x,z))continue;
         const p=local(e,x,z);
-        if(-p.z>=skin && inPlan(e,p.x,-p.z,skin) && (includeFurniture || !furniture(e,p.x,-p.z)))return e;
+        if(inPlan(e,p.x,-p.z,skin) && (includeFurniture || !furniture(e,p.x,-p.z)))return e;
       }
       return null;
     }
@@ -130,7 +185,18 @@
     }
     // Include a full running step outside the shell so a low frame rate cannot
     // carry a player from the pavement through the back of a narrow room.
-    const nearRoom=(x,z)=>entries.find(e=>inBounds(e,x,z,1.6));
+    function nearRoom(x,z) {
+      let first;
+      for(const e of entries){
+        if(!inBounds(e,x,z,1.6))continue;
+        if(first){
+          const p=local(e,x,z);
+          if(inPlan(e,p.x,-p.z))return e;
+          const door=nearDoor(x,z);if(door)return door;
+        }else first=e;
+      }
+      return first;
+    }
     function nearDoor(x,z) {
       return entries.find(e=>{
         if(Math.abs(x-e.x)>e.frontRadius || Math.abs(z-e.z)>e.frontRadius)return false;
@@ -148,11 +214,13 @@
     // also works for a front door recessed behind its surveyed building footprint.
     function blockedMove(e,x,z,nx,nz) {
       const a=local(e,x,z),b=local(e,nx,nz);
-      if(a.z<=0 && b.z<=0 && inPlan(e,a.x,-a.z)!==inPlan(e,b.x,-b.z))return true;
-      if(a.z*b.z<=0 && a.z!==b.z){
+      const wasInside=inPlan(e,a.x,-a.z),inside=inPlan(e,b.x,-b.z);
+      if(wasInside!==inside){
+        if(a.z*b.z>0 || a.z===b.z)return true;
         const crossing=a.x+(b.x-a.x)*a.z/(a.z-b.z);
-        if(within(crossing,e.room[0],e.room[1]) && (!passage(e,crossing) || e.status!=="ready"))return true;
+        if(!passage(e,crossing) || e.status!=="ready")return true;
       }
+      if(inside && (e.status!=="ready" || !inPlan(e,b.x,-b.z,skin) || furniture(e,b.x,-b.z)))return true;
       return Math.min(Math.abs(a.z),Math.abs(b.z))<doorRange &&
         e.openings.some(o=>o.door.blocksMove(a.x-o.x,a.z,b.x-o.x,b.z));
     }
@@ -226,7 +294,7 @@
         if(e.status==="ready"){
           const show=dist2<58**2 || inBounds(e,x,z);
           e.view.visible=show;e.backdrop.visible=!show;
-          if(e.cutIndex!=null && activeCuts)activeCuts[e.cutIndex]=show?1:0;
+          if(activeCuts)activeCuts[e.cutIndex]=show?1:0;
         }
         const nearby=dist2<60**2;
         if(!nearby && !e.openings.some(o=>o.remote || o.door.leaves.some(l=>l.angle || l.omega)))continue;
@@ -253,4 +321,5 @@
     K.onFrame(update);
     return {entries,add,load,groundCut,nearRoom,blocksFootprint,roomAt,floorAt,nearDoor,doorAt,blockedMove,push,eyeWeight,doorPose,receiveDoor,replayStep};
   };
+  window.KaistCampusInteriors.insetRing=insetRing;
 })();

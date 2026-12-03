@@ -31,8 +31,9 @@
   }
   // Walls follow each return of the mapped footprint. Replace its own face with
   // the constituent pieces so glazing and spandrels never share a depth plane.
-  function shell(c,points,lo,hi,wall,roof,glass,rows=0,pitch=3,vertical=.12,spandrel=.2) {
+  function shell(c,points,lo,hi,wall,roof,glass,rows=0,pitch=3,vertical=.12,spandrel=.2,openEdge,overlook) {
     edges(c,points,e=>{
+      if(e.a===openEdge)return;
       if (!rows || e.length<1.2) { e.rect(0,e.length,lo,hi,0,wall); return; }
       const count=Math.max(1,Math.round(e.length/pitch)), bay=e.length/count;
       const floor=(hi-lo)/rows, post=bay*vertical;
@@ -41,7 +42,12 @@
       const reveal=Math.min(.17,post*.46);
       for (let row=0;row<rows;row++) {
         const y=lo+row*floor, glassTop=y+floor*(1-spandrel);
-        e.rect(0,e.length,y,glassTop,-reveal,glass,'glass');
+        if(overlook?.has(e.a)){
+          // World map rings are counter-clockwise. Reverse the usual double-
+          // sided pane to keep just its outward reflection from the promenade.
+          c.face([e.point(e.length,y,-reveal),e.point(0,y,-reveal),
+            e.point(0,glassTop,-reveal),e.point(e.length,glassTop,-reveal)],glass,'exteriorGlass');
+        }else e.rect(0,e.length,y,glassTop,-reveal,glass,'glass');
         e.rect(0,e.length,glassTop,y+floor,0,wall);
         for (const h of [y,glassTop])
           c.face([e.point(0,h),e.point(e.length,h),e.point(e.length,h,-reveal),e.point(0,h,-reveal)],wall);
@@ -153,15 +159,37 @@
   }
   // Use the walking surface at both ends of the threshold. The sampled floor
   // keeps the retained terrain from poking through the furnished public room.
-  function publicEntrance(c,e,mid,out,spec,entryDepth=spec.room[2]) {
+  function entranceFloorRing(plan,centre,normal,half) {
+    // The facade frame has a reflected Z axis. Positive u points to the
+    // pedestrian's right when they face into the building from this doorway.
+    const local=plan.map(([x,z])=>[x-centre[0],z-centre[2]]).map(([x,z])=>
+      [-x*normal[1]+z*normal[0],-x*normal[0]-z*normal[1]]);
+    const ring=window.KaistCampusInteriors.insetRing(local,.32);
+    // Extend just the existing glazed vestibule to its real threshold. The
+    // adjacent floor edge follows the recessed facade, even on the pond slope.
+    let best=-1,depth=Infinity;
+    ring.forEach((a,i)=>{
+      const b=ring[(i+1)%ring.length];
+      if(Math.min(a[0],b[0])> -half || Math.max(a[0],b[0])<half)return;
+      const d=a[1]-(b[1]-a[1])*a[0]/(b[0]-a[0]);
+      if(Math.abs(d)<depth){best=i;depth=Math.abs(d);}
+    });
+    const a=ring[best],b=ring[(best+1)%ring.length],side=Math.sign(b[0]-a[0])*half;
+    if(Math.abs(a[1])<.06&&Math.abs(b[1])<.06){a[1]=.32;b[1]=.32;}
+    const at=u=>[u,a[1]+(b[1]-a[1])*(u-a[0])/(b[0]-a[0])];
+    ring.splice(best+1,0,at(-side),[-side,0],[side,0],at(side));
+    return ring;
+  }
+  function publicEntrance(c,e,mid,out,spec,entryDepth,plan=c.polygon) {
     const centre=e.point(mid,0,out),normal=e.point(mid,0,out+1);
     const depths=[0,entryDepth/2,entryDepth],floorSamples=[];
     for(const u of [spec.room[0],0,spec.room[1]])for(const d of depths){
       const [x,,z]=e.point(mid+u,0,out-d);floorSamples.push(c.groundAt(x,z));
     }
     const floor=Math.max(c.walkAt(centre[0],centre[2]),...floorSamples)+.045;
-    c.portal?.({...spec,center:[centre[0],floor,centre[2]],
-      outside:[normal[0]-centre[0],normal[2]-centre[2]],frontWall:false});
+    const outside=[normal[0]-centre[0],normal[2]-centre[2]];
+    c.portal?.({...spec,center:[centre[0],floor,centre[2]],outside,frontWall:false,
+      floorRings:[entranceFloorRing(plan,centre,outside,spec.room[1])]});
     const near=[],far=[];
     for(const u of [mid-spec.width/2-.24,mid+spec.width/2+.24]){
       const a=e.point(u,floor,out),b=e.point(u,0,out+spec.rampLength);
@@ -1019,29 +1047,47 @@
     // the broad window in the perforated screen. Its return walls extend from
     // the recessed ground storey and leave the vestibule clear throughout.
     const entryMap=[115.7,51.1],{e:entry,u:mid}=entranceWall(c,...entryMap);
+    // Convex bays shrink inwards, but the re-entrant returns of a homothetic
+    // plan can otherwise enter the museum or cross the street screen. Slide
+    // those three returns behind their own cladding along the frontage.
+    const direction=entry.point(mid,0,1),origin=entry.point(mid,0);
+    const unitX=origin[2]-direction[2],unitZ=direction[0]-origin[0];
+    const vertex=(x,z)=>{const q=c.localPoint(x,z);return p.findIndex(a=>Math.hypot(a[0]-q[0],a[1]-q[1])<.12);};
+    for(const [x,z,shift] of [[164.8,40.8,-3.9],[155.8,46.7,-3.9],[163.6,58.5,2.45],[163.8,55.4,2.45],
+      [153,135.6,3.5],[156.2,112.5,3.5]]){
+      const corner=mezzanine[vertex(x,z)];
+      if(corner){corner[0]+=shift*unitX;corner[1]+=shift*unitZ;}
+    }
+    const pondGlazing=new Set([[181.1,84.8],[203.8,118],[173.9,138.4]]
+      .map(([x,z])=>mezzanine[vertex(x,z)]));
     const half=5.4,back=22.4,width=2.28,doorHeight=2.24;
     const entryFloor=publicEntrance(c,entry,mid,.16,{
       id:'library',venue:['도서관','Library'],width,height:doorHeight,room:[-half,half,back],ceiling:3.46,
+      wallWindow:(u,d)=>(u>60&&u<90&&d>33.2&&d<35.2 || u>90&&d>5&&d<34 || u>84&&d> -6&&d<4)
+        ?[1.15,2.99]:null,
       approach:.4,rampLength:2.2,colors:{floor:'#88877f',wall:'#eceae4',ceiling:'#f0eee8'},
-      cutTerrain:true,
       obstacles:[[-4.91,-3.01,3.12,5.82],[2.85,5.12,4.34,7.87],
         [-5.4,-1.55,8.10,8.24],[1.55,5.4,8.10,8.24],[-4.13,-2.07,12.1,15.9],[2.07,4.13,12.1,15.9],
-        [-4.97,4.97,21.90,22.4]]},8.15);
-    // Street grade is a full storey above the pond. Cut the street vestibule
-    // out of both the stone terrace slab and the glass mezzanine behind it.
-    function withVestibule(plan) {
-      const ring=plan.slice(),{e,u}=entranceWall(c,...entryMap,ring);
-      const outer=entry.point(mid,0,.16),q=e.point(u,0),n=entry.point(mid,0,1),origin=entry.point(mid,0);
-      const inset=(outer[0]-q[0])*(n[0]-origin[0])+(outer[2]-q[2])*(n[2]-origin[2]);
-      const point=(offset,depth)=>{const a=e.point(u+offset,0,depth);return [a[0],a[2]];};
-      const side=half+.22,end=inset-back-.22;
-      ring.splice(ring.indexOf(e.a)+1,0,point(-side,0),point(-side,end),point(side,end),point(side,0));
-      return ring;
-    }
+        [-4.97,4.97,21.90,22.4]]},8.15,mezzanine);
+    // The street door is on the pond-side mezzanine. Retain its glass perimeter
+    // except at the entrance, and the terrace slab only between the two skins.
+    const innerDoor=entranceWall(c,...entryMap,mezzanine),insetRing=mezzanine.slice();
+    const station=(e,u)=>{const q=e.point(u,0);return [q[0],q[2]];};
+    const jamb=half+.17,innerA=station(innerDoor.e,innerDoor.u-jamb),innerB=station(innerDoor.e,innerDoor.u+jamb);
+    insetRing.splice(insetRing.indexOf(innerDoor.e.a)+1,0,innerA,innerB);
     shell(c,ground,0,3.85,'#a8aaa3','#abaaa0','#46595e',1,2.2,.055,.06);
-    shell(c,withVestibule(p),3.85,4.68,'#e0ded3','#bfbfb7');
+    const terrace=(a,b,ia,ib)=>{
+      side(c,a,b,3.85,4.68,'#e0ded3');
+      c.face([a,b,ib,ia].map(([x,z])=>[x,4.68,z]),'#bfbfb7');
+    };
+    edges(c,p,(e,i)=>{
+      const a=mezzanine[i],b=mezzanine[(i+1)%p.length];
+      if(e.a!==entry.a){terrace(e.a,e.b,a,b);return;}
+      terrace(e.a,station(e,mid-jamb),a,innerA);
+      terrace(station(e,mid+jamb),e.b,innerB,b);
+    });
     cap(c,p,3.85,'#837e74');
-    shell(c,withVestibule(mezzanine),4.68,8.1,'#b8bab1','#b2afa4','#435457',1,3.3,.075,.09);
+    shell(c,insetRing,4.68,8.1,'#b8bab1','#b2afa4','#435457',1,3.3,.075,.09,innerA,pondGlazing);
     const pond=c.localPoint(155,150);
     const street=worldPlan(c,[[98.6,25.4],[156.2,112.5]]), line=street[0],end=street[1];
     const dx=end[0]-line[0],dz=end[1]-line[1],span=Math.hypot(dx,dz);
@@ -1942,19 +1988,32 @@
   // The southeast approach footway ends at (176.3,45.7). The museum's ground-floor
   // entrance is under the short return of the upper floor, beside the parking arcade.
   const museumDoor=[176.3,45.7], museumOuter=[.52427,.85155];
-  function museumGroundPlan(points,door,normal) {
-    const ground=scale(points,.76);
-    return points.map((point,i)=>{
+  function museumGroundPlan(c,door,normal) {
+    const points=c.polygon,ground=scale(points,.76);
+    const ring=points.map((point,i)=>{
       const distance=(point[0]-door[0])*normal[0]+(point[1]-door[1])*normal[1];
       if(Math.abs(distance)>.18)return ground[i];
       const q=ground[i], inset=(door[0]-q[0])*normal[0]+(door[1]-q[1])*normal[1]-1.1;
       return [q[0]+inset*normal[0],q[1]+inset*normal[1]];
     });
+    // The three party-wall edges are shared with E9. A concentric setback of a
+    // concave outline moves its inside corners through the adjacent building.
+    // Keep both returns on the mapped boundary and recess the other elevations.
+    const shared=worldPlan(c,[[155.8,46.7],[164.8,40.8],[144.1,9.5],[134,16.2]]);
+    shared.forEach((corner,i)=>{
+      const k=points.findIndex(q=>Math.hypot(q[0]-corner[0],q[1]-corner[1])<.15);
+      if(k<0)return;
+      if(i===1||i===2){ring[k]=corner;return;}
+      const other=shared[i===0?1:2],dx=other[0]-corner[0],dz=other[1]-corner[1];
+      const t=((ring[k][0]-corner[0])*dx+(ring[k][1]-corner[1])*dz)/(dx*dx+dz*dz);
+      ring[k]=[corner[0]+t*dx,corner[1]+t*dz];
+    });
+    return ring;
   }
   function museumEntrance(c) {
     const door=c.localPoint(...museumDoor),out=c.localPoint(museumDoor[0]+museumOuter[0],museumDoor[1]+museumOuter[1]);
     const normal=[out[0]-door[0],out[1]-door[1]];
-    const ground=museumGroundPlan(c.polygon,door,normal);
+    const ground=museumGroundPlan(c,door,normal);
     const {e:entry,u:mid}=entranceWall(c,...museumDoor,ground);
     const threshold=entry.point(mid,0),floorProbes=[[-4.6,.2],[4.6,.2],[-4.6,8.4],[4.6,8.4],[0,4.2]];
     // The coarse terrain rises slightly below the gallery. Keep it below the
@@ -1964,7 +2023,7 @@
     }))+.06;
     const width=2.42,doorHeight=2.35,ceiling=3.05;
     c.portal?.({id:'museum',code:'E9-1',center:[threshold[0],floor,threshold[2]],outside:normal,width,height:doorHeight,
-      room:[-4.6,4.6,19.4],cutTerrain:true,ceiling,approach:1.65,rampLength:3.7,frontWall:false,
+      room:[-4.6,4.6,19.4],floorRings:[entranceFloorRing(ground,threshold,normal,4.6)],ceiling,approach:1.65,rampLength:3.7,frontWall:false,
       colors:{floor:'#b6b1a5',wall:'#ebe8df',ceiling:'#585b59',trim:'#716f69'},
       obstacles:[[-3.15,-1.5,4.1,5.25],[1.88,3.88,5.75,6.38],
         [-4.6,-1.40,8.22,8.49],[1.40,4.6,8.22,8.49],[-3.49,-1.71,12.33,13.97],
