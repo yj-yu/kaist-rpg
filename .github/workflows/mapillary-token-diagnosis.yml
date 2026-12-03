@@ -1,0 +1,37 @@
+name: Mapillary token location diagnosis
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/mapillary-token-diagnosis.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  repository-scope:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report presence only
+        env:
+          TOKEN_SECRET_PRESENT: ${{ secrets.MAPILLARY_TOKEN != '' }}
+          ACCESS_SECRET_PRESENT: ${{ secrets.MAPILLARY_ACCESS_TOKEN != '' }}
+          TOKEN_VARIABLE_PRESENT: ${{ vars.MAPILLARY_TOKEN != '' }}
+          ACCESS_VARIABLE_PRESENT: ${{ vars.MAPILLARY_ACCESS_TOKEN != '' }}
+        run: |
+          printf 'Repository-accessible MAPILLARY_TOKEN secret present: %s\n' "$TOKEN_SECRET_PRESENT"
+          printf 'Repository-accessible MAPILLARY_ACCESS_TOKEN secret present: %s\n' "$ACCESS_SECRET_PRESENT"
+          printf 'Repository-accessible MAPILLARY_TOKEN variable present: %s\n' "$TOKEN_VARIABLE_PRESENT"
+          printf 'Repository-accessible MAPILLARY_ACCESS_TOKEN variable present: %s\n' "$ACCESS_VARIABLE_PRESENT"
+  pages-environment:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - name: Report presence only (no deployment or API request)
+        env:
+          TOKEN_SECRET_PRESENT: ${{ secrets.MAPILLARY_TOKEN != '' }}
+          ACCESS_SECRET_PRESENT: ${{ secrets.MAPILLARY_ACCESS_TOKEN != '' }}
+          TOKEN_VARIABLE_PRESENT: ${{ vars.MAPILLARY_TOKEN != '' }}
+          ACCESS_VARIABLE_PRESENT: ${{ vars.MAPILLARY_ACCESS_TOKEN != '' }}
+        run: |
+          printf 'github-pages accessible MAPILLARY_TOKEN secret present: %s\n' "$TOKEN_SECRET_PRESENT"
+          printf 'github-pages accessible MAPILLARY_ACCESS_TOKEN secret present: %s\n' "$ACCESS_SECRET_PRESENT"
+          printf 'github-pages accessible MAPILLARY_TOKEN variable present: %s\n' "$TOKEN_VARIABLE_PRESENT"
+          printf 'github-pages accessible MAPILLARY_ACCESS_TOKEN variable present: %s\n' "$ACCESS_VARIABLE_PRESENT"

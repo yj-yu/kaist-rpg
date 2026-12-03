@@ -21,7 +21,8 @@
 
     /* 렌더러, 장면, 카메라 */
     const renderer = new T.WebGLRenderer({ canvas, antialias: TIER !== "low", powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, TIER === "high" ? 2 : TIER === "mid" ? 1.5 : 1));
+    const fullRatio=Math.min(devicePixelRatio || 1, TIER === "high" ? 2 : TIER === "mid" ? 1.5 : 1);
+    renderer.setPixelRatio(fullRatio);
     renderer.setSize(innerWidth, innerHeight, false);
     renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -29,7 +30,8 @@
     const scene = new T.Scene();
     const SKY = new T.Color("#bcd7ee");
     scene.background = SKY; scene.fog = new T.Fog(SKY, 250, MOBILE ? 900 : 1500);
-    const camera = new T.PerspectiveCamera(55, innerWidth / innerHeight, 0.5, 4000);
+    // The low-tier far plane still contains the 1,800 m star sphere and the entire visible fog range.
+    const camera = new T.PerspectiveCamera(55, innerWidth / innerHeight, 0.5, TIER === "low" ? 1900 : 4000);
     K.renderer = renderer; K.scene = scene; K.camera = camera;
     addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
@@ -87,7 +89,14 @@
       if (campusFacades.applies(b)) {
         top = campusFacades.add(b, p, y0, holes);
       } else if (b.district != null) {
-        streetscape.add(b,p,holes,y0,gmax,top);
+        let entryLevel=gmax;
+        if(b.style==="shop" && Number.isInteger(b.front)){
+          const a=p[b.front],c=p[(b.front+1)%p.length];
+          const atDoor=b.door||[(a[0]+c[0])/2,(a[1]+c[1])/2];
+          entryLevel=Math.max(hAt(...atDoor),gmax-(b.h||8)*.45);
+          top=entryLevel+(b.h||8);
+        }
+        streetscape.add(b,p,holes,y0,entryLevel,top);
       } else {
         const r = hash(String(b.osm || idx));
         const pal = PAL[b.k] || PAL.other; col.set(b.col && /^#|^[a-z]+$/.test(b.col) ? b.col : pal[Math.floor(r * pal.length)]);
@@ -151,6 +160,22 @@
 
     /* 그리기 */
     K.fps = 60;
+    // Only the 3D buffer changes size. HUD, input coordinates and simulation keep CSS pixel units.
+    const targetInterval = MOBILE ? 1/30 : 1/60;
+    let resolutionStep=0, sampleTime=0, samples=0, fastWindows=0;
+    function adaptResolution(elapsed) {
+      // Ignore tab suspension and loading stalls. Hysteresis avoids resize churn in mixed scenes.
+      if(elapsed>=1)return;
+      sampleTime+=elapsed;samples++;
+      if(sampleTime<1.5 || samples<5)return;
+      const average=sampleTime/samples;
+      sampleTime=0;samples=0;
+      fastWindows=average<targetInterval*1.12?fastWindows+1:0;
+      let next=resolutionStep;
+      if(average>targetInterval*1.45) next=Math.min(3,next+1);
+      else if(fastWindows>=4){next=Math.max(0,next-1);fastWindows=0;}
+      if(next!==resolutionStep){resolutionStep=next;renderer.setPixelRatio(fullRatio*(1-.1*next));}
+    }
     let lastFrame;
     function frame(now) {
       requestAnimationFrame(frame);
@@ -159,6 +184,7 @@
       lastFrame = now;
       // Keep up through 10 FPS, with the same maximum time per physics update.
       if (elapsed > 0) {
+        adaptResolution(elapsed);
         K.fps = K.fps * .95 + (1 / elapsed) * .05;
         const duration = Math.min(.1, elapsed);
         const steps = Math.ceil(duration / .05), dt = duration / steps, wallDt = elapsed / steps;
@@ -169,7 +195,7 @@
       }
       renderer.render(scene, camera);
     }
-    document.addEventListener("visibilitychange", () => { lastFrame = null; });
+    document.addEventListener("visibilitychange", () => { lastFrame=null;sampleTime=0;samples=0;fastWindows=0; });
     K.start = () => { lastFrame = performance.now(); requestAnimationFrame(frame); };
     for (const fn of K.buildHooks) { try { fn(K); } catch (e) { console.error(e); } }
     return K;

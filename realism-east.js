@@ -239,20 +239,22 @@
     // These paired portals stand beside the two carriageways, well south of the booth.
     for(const [cx,cz] of [[240.55,467.6],[260.0,455.1]]) {
       const base=c.groundOffset(cx,cz);
+      // Scale the visible stonework to the 10.7 m height in the KAIST gate guide.
+      const elevation=h=>base+h*(10.7/12.66);
       const rect=(s,t,halfWidth)=>worldPlan(c,[[s,-halfWidth],[t,-halfWidth],[t,halfWidth],[s,halfWidth]].map(
         ([along,across])=>[cx+.54*along+.842*across,cz+.842*along-.54*across]));
       for(const [s,t] of [[-2.8,-1.45],[1.45,2.8]]) {
-        shell(c,rect(s-.15,t+.15,.98),base-.22,base+1.65,'#b6b2a8','#ccc8bd');
+        shell(c,rect(s-.15,t+.15,.98),base-.22,elevation(1.65),'#b6b2a8','#ccc8bd');
         const stone=rect(s,t,.84);
         for(let i=0;i<9;i++){
-          const y=base+1.65+i*1.13;
-          shell(c,stone,y,y+1.10,'#d2cec3','#ccc9c0');
-          shell(c,stone,y+1.10,y+1.13,'#aba99f','#b4b1a7');
+          const y=1.65+i*1.13;
+          shell(c,stone,elevation(y),elevation(y+1.10),'#d2cec3','#ccc9c0');
+          shell(c,stone,elevation(y+1.10),elevation(y+1.13),'#aba99f','#b4b1a7');
         }
       }
-      shell(c,rect(-2.79,2.79,.84),base+8.02,base+9.08,'#c8c5b8','#ccc9bf');
-      shell(c,rect(-2.8,2.8,.84),base+11.81,base+12.55,'#cccac0','#c4c5bb');
-      shell(c,rect(-2.83,2.83,.87),base+12.55,base+12.66,'#666862','#6a6a62');
+      shell(c,rect(-2.79,2.79,.84),elevation(8.02),elevation(9.08),'#c8c5b8','#ccc9bf');
+      shell(c,rect(-2.8,2.8,.84),elevation(11.81),elevation(12.55),'#cccac0','#c4c5bb');
+      shell(c,rect(-2.83,2.83,.87),elevation(12.55),elevation(12.66),'#666862','#6a6a62');
     }
     const [x,z]=c.localPoint(250.5,461.8), y=c.groundOffset(250.5,461.8);
     // Photo of the south entrance: a planted median runs out from the name stone.

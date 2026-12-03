@@ -15,6 +15,7 @@ jobs:
       - name: Verify token and query campus imagery
         env:
           MAPILLARY_ACCESS_TOKEN: ${{ secrets.MAPILLARY_ACCESS_TOKEN }}
+          MAPILLARY_TOKEN: ${{ secrets.MAPILLARY_TOKEN }}
         run: |
           python3 - <<'PY'
           import os, json, urllib.request, urllib.parse, urllib.error
@@ -24,11 +25,13 @@ jobs:
               print(message)
               with summary.open('a') as f:
                   f.write(message + '\n')
-          token = os.environ.get('MAPILLARY_ACCESS_TOKEN', '').strip()
+          primary = os.environ.get('MAPILLARY_ACCESS_TOKEN', '').strip()
+          fallback = os.environ.get('MAPILLARY_TOKEN', '').strip()
+          token = primary or fallback
           if not token:
-              report('FAIL: MAPILLARY_ACCESS_TOKEN is missing or empty.')
+              report('FAIL: neither MAPILLARY_ACCESS_TOKEN nor MAPILLARY_TOKEN is available.')
               raise SystemExit(1)
-          report('PASS: secret is present (value never printed).')
+          report('PASS: secret is present via ' + ('MAPILLARY_ACCESS_TOKEN' if primary else 'MAPILLARY_TOKEN') + ' (value never printed).')
           bbox = json.loads(Path('tools/site.json').read_text())['bbox']
           query = urllib.parse.urlencode({'bbox': ','.join(map(str,bbox)), 'fields':'id', 'limit':100})
           req = urllib.request.Request('https://graph.mapillary.com/images?' + query, headers={'Authorization':'OAuth '+token})

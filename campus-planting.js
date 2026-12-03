@@ -353,6 +353,61 @@
     submit(tufts, reeds, grassMaterial, false);
   }
 
+  // OSM barrier=hedge line geometry; widths/heights are visual estimates, not surveyed.
+  // © OpenStreetMap contributors (ODbL): https://www.openstreetmap.org/copyright
+  // Reuse the mapped centreline, not the separate photo-derived planting rows.
+  function hedgeSections(points, free) {
+    const result = [], width = .76, height = .91;
+    for (let i = 1; i < points.length; i++) {
+      const [ax, az] = points[i-1], [bx, bz] = points[i];
+      const dx = bx-ax, dz = bz-az, length = Math.hypot(dx,dz);
+      if (length < .05) continue;
+      const ux = dx/length, uz = dz/length, nx = -uz, nz = ux;
+      const count = Math.ceil(length / 1.35), span = length/count;
+      for (let j=0; j<count; j++) {
+        const t = (j+.5)*span, x=ax+ux*t, z=az+uz*t;
+        // Probe the footprint as well as its centre; never place foliage across a road.
+        const clear = [-.5,0,.5].every(a => [-.5,0,.5].every(b =>
+          free(x+ux*a*span+nx*b*width, z+uz*a*span+nz*b*width)));
+        if (clear) result.push({x,z,length:span,width,height,angle:-Math.atan2(dz,dx)});
+      }
+    }
+    return result;
+  }
+  function linearHedges(K, data, free) {
+    const T=K.T, sections=data.hedges.filter(h=>!h.area).flatMap(h=>hedgeSections(h.p,free));
+    if (!sections.length) return;
+    // A softly rounded, flat-topped volume replaces individual ball-shaped shrubs.
+    // No additional textures: reuse the existing procedural leaf material.
+    const geo=new T.BoxGeometry(1,1,1,4,4,4), p=geo.attributes.position;
+    const colours=[], v=new T.Vector3(), core=new T.Vector3(), delta=new T.Vector3();
+    for(let i=0;i<p.count;i++){
+      v.fromBufferAttribute(p,i);
+      core.set(Math.max(-.37,Math.min(.37,v.x)),Math.max(-.37,Math.min(.37,v.y)),Math.max(-.37,Math.min(.37,v.z)));
+      delta.copy(v).sub(core).normalize().multiplyScalar(.13);
+      v.copy(core).add(delta);
+      const ripple=.012*Math.sin(v.x*37+v.z*23)*Math.cos(v.y*41);
+      v.addScaledVector(delta,ripple/.13);
+      p.setXYZ(i,v.x,v.y,v.z);
+      const tone=.76+.16*(v.y+.5)+ripple*4;
+      colours.push(tone*.72,tone*.88,tone*.53);
+    }
+    geo.setAttribute("color",new T.Float32BufferAttribute(colours,3));
+    geo.computeVertexNormals(); geo.computeBoundingSphere();
+    const mesh=new T.InstancedMesh(geo,K.trees.leaf.material,sections.length);
+    const pose=new T.Object3D(), tint=new T.Color();
+    sections.forEach((h,i)=>{
+      pose.position.set(h.x,K.hAt(h.x,h.z)+h.height*.5-.035,h.z);
+      pose.rotation.y=h.angle;
+      pose.scale.set(h.length,h.height,h.width);
+      pose.updateMatrix(); mesh.setMatrixAt(i,pose.matrix);
+      mesh.setColorAt(i,tint.setScalar(.94+.06*Math.sin(h.x*2.7+h.z*1.3)));
+    });
+    mesh.name="osm-linear-hedges";
+    mesh.castShadow=mesh.receiveShadow=K.renderer.shadowMap.enabled;
+    mesh.computeBoundingSphere(); K.scene.add(mesh);
+  }
+
   window.KRPG.onBuilt((K) => {
     const T = K.T,
       data = window.KaistRoadData,
@@ -425,6 +480,7 @@
       return yes;
     }
     for (const hedge of data.hedges) {
+      if (!hedge.area) continue; // rendered by linearHedges, not round shrub instances
       walkLine(hedge.p, 0.92, (x, z) => {
         if (free(x, z)) shrubs.push([x, z, 0.91]);
       });
@@ -435,7 +491,7 @@
         for (let x = Math.min(...xs) + 0.65; x < Math.max(...xs); x += 1.03)
           if (inside(x, z, hedge.p) && free(x, z)) shrubs.push([x, z, 0.92]);
     }
-    function foliage(tree) {
+    function foliage(tree, distant = false) {
       const positions = [],
         normals = [],
         colors = [];
@@ -465,7 +521,7 @@
       }
       function lobe(x, y, z, rx, ry, rz, col) {
         m.compose(new T.Vector3(x, y, z), new T.Quaternion(), new T.Vector3(rx, ry, rz));
-        add(new T.IcosahedronGeometry(1, 1), m, col, true);
+        add(new T.IcosahedronGeometry(1, distant ? 0 : 1), m, col, true);
       }
       if (tree) {
         const branches = [
@@ -474,7 +530,7 @@
           [[0.02, 2.4, 0], [-0.91, 4.2, 0.34], 0.044, 0.092],
           [[0.03, 2.6, -0.02], [0.14, 4.4, -0.97], 0.04, 0.084]
         ];
-        for (const [lo, hi, tip, foot] of branches) {
+        for (const [lo, hi, tip, foot] of distant ? branches.slice(0,1) : branches) {
           const a = new T.Vector3(...lo),
             b = new T.Vector3(...hi),
             dir = b.clone().sub(a);
@@ -488,7 +544,7 @@
         lobe(0.04, 4.92, 0, 1.72, 1.88, 1.55, "#637743");
         lobe(-0.9, 4.05, 0.23, 1.48, 1.51, 1.55, "#647943");
         lobe(0.96, 4.01, 0.47, 1.53, 1.7, 1.41, "#75874a");
-        lobe(0.09, 4.1, -0.94, 1.55, 1.65, 1.44, "#627647");
+        if(!distant)lobe(0.09, 4.1, -0.94, 1.55, 1.65, 1.44, "#627647");
       } else {
         lobe(0, 0.44, 0, 1.05, 0.57, 0.88, "#637743");
         lobe(-0.47, 0.35, 0.02, 0.67, 0.4, 0.71, "#566e40");
@@ -505,23 +561,38 @@
     const material = K.trees.leaf.material;
     function batch(points, tree) {
       if (!points.length) return;
-      const mesh = new T.InstancedMesh(foliage(tree), material, points.length),
-        tint = new T.Color();
-      points.forEach(([x, z, height], i) => {
-        const rand = Math.abs(Math.sin(x * 37.1 + z * 8.2) * 2131.9) % 1,
-          k = (height / (tree ? 6.8 : 1.0)) * (0.91 + 0.16 * rand);
-        spin.setFromAxisAngle(up, rand * Math.PI * 2);
-        scale.set(k, k * (0.96 + 0.1 * rand), k);
-        mesh.setMatrixAt(i, m.compose(v.set(x, K.hAt(x, z) - 0.045, z), spin, scale));
-        mesh.setColorAt(i, tint.setRGB(0.9 + rand * 0.12, 0.93 + rand * 0.07, 1 - rand * 0.14));
-      });
-      mesh.computeBoundingSphere();
-      mesh.name = tree ? "roadside-trees" : "roadside-shrubs";
-      mesh.castShadow = mesh.receiveShadow = K.renderer.shadowMap.enabled;
-      K.scene.add(mesh);
+      const nearGeometry=foliage(tree), farGeometry=foliage(tree,true), tint=new T.Color();
+      const sectors=new Map();
+      for(const p of points){
+        const key=Math.floor(p[0]/180)+","+Math.floor(p[1]/180);
+        if(!sectors.has(key))sectors.set(key,[]);
+        sectors.get(key).push(p);
+      }
+      for(const [key,group] of sectors){
+        const mesh=new T.InstancedMesh(nearGeometry,material,group.length);
+        group.forEach(([x, z, height], i) => {
+          const rand = Math.abs(Math.sin(x * 37.1 + z * 8.2) * 2131.9) % 1,
+            k = (height / (tree ? 6.8 : 1.0)) * (0.91 + 0.16 * rand);
+          spin.setFromAxisAngle(up, rand * Math.PI * 2);
+          scale.set(k, k * (0.96 + 0.1 * rand), k);
+          mesh.setMatrixAt(i, m.compose(v.set(x, K.hAt(x, z) - 0.045, z), spin, scale));
+          mesh.setColorAt(i, tint.setRGB(0.9 + rand * 0.12, 0.93 + rand * 0.07, 1 - rand * 0.14));
+        });
+        mesh.computeBoundingSphere();
+        const lod=new T.LOD(),far=new T.InstancedMesh(farGeometry,material,0);
+        far.count=mesh.count;far.instanceMatrix=mesh.instanceMatrix;far.instanceColor=mesh.instanceColor;
+        far.boundingSphere=mesh.boundingSphere.clone();
+        lod.name=(tree?"roadside-trees-":"roadside-shrubs-")+key;
+        lod.position.copy(mesh.boundingSphere.center);
+        mesh.position.copy(lod.position).negate();far.position.copy(mesh.position);
+        mesh.castShadow=mesh.receiveShadow=far.castShadow=far.receiveShadow=K.renderer.shadowMap.enabled;
+        lod.addLevel(mesh,0);lod.addLevel(far,mesh.boundingSphere.radius+(K.tier==="high"?165:85),.1);
+        K.scene.add(lod);
+      }
     }
     batch(trees, true);
     batch(shrubs, false);
+    linearHedges(K, data, free);
     riverPlants(K, inside, free);
   });
 })();

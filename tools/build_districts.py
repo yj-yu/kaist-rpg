@@ -221,6 +221,42 @@ for j,(code,pt) in enumerate(addresses.items()):
         poly=Polygon([(round(pt.x+x*cs-z*sn,1),round(pt.y+x*sn+z*cs,1)) for x,z in [(-w,-h),(w,-h),(w,h),(-w,h)]])
         if not len(blockers.query(poly,predicate="intersects")):
             records.append(("addr-"+code,{},poly,"address"));break
+
+# Two observed corner buildings use chamfered frontages. The original address
+# envelope at no. 45 missed the intersection; no. 25 was absent altogether.
+redbutton = "addr-3020012200104100001011070"
+gymred = "addr-3020012200104100013011006"
+corners = {
+    redbutton: [(-992.4,797.5),(-979.4,797.5),(-977.2,799.7),(-977.3,820.2),(-992.4,820.2)],
+    gymred: [(-1004.0,897.5),(-977.5,897.5),(-977.5,904.0),(-979.0,905.4),(-1004.0,905.3)]
+}
+records = [(uid,t,Polygon(corners[uid]) if uid in corners else poly,source)
+           for uid,t,poly,source in records]
+if not any(uid == gymred for uid,_,_,_ in records):
+    records.append((gymred,{},Polygon(corners[gymred]),"address"))
+
+# Grow only estimated envelopes, one wall at a time. A circumscribed
+# circle undersized narrow lots even when the whole frontage was clear.
+estimates = {i: poly for i,(uid,_,poly,src) in enumerate(records) if src=="address"}
+possible = STRtree([p.buffer(15).envelope for p in estimates.values()])
+keys = list(estimates)
+for step in range(12):
+    for i,poly in estimates.items():
+        if records[i][0] in corners:continue
+        for edge in range(4):
+            pts=list(estimates[i].exterior.coords)[:-1]
+            a,c=pts[edge],pts[(edge+1)%4]
+            dx,dz=c[0]-a[0],c[1]-a[1];length=math.hypot(dx,dz)
+            for k in (edge,(edge+1)%4):
+                x,z=pts[k];pts[k]=(round(x+.6*dz/length,1),round(z-.6*dx/length,1))
+            candidate=Polygon(pts)
+            if len(blockers.query(candidate,predicate="intersects")):continue
+            if any(keys[j]!=i and candidate.distance(estimates[keys[j]])<.65 for j in possible.query(candidate)):continue
+            estimates[i]=candidate
+for i,poly in estimates.items():
+    uid,t,_,src=records[i]
+    records[i]=(uid,t,poly,src)
+
 def number(t,k):
     try:return float(str(t[k]).removesuffix(" m"))
     except (KeyError,ValueError):return None
@@ -236,7 +272,7 @@ def orient(poly):
         scores.append(max(0,alignment)*min(16,l)/(3+distance))
     return int(np.argmax(scores))
 
-for uid,t,poly,source in sorted(records,key=lambda r:str(r[0])):
+for uid,t,poly,source in sorted(records,key=lambda r:(r[0]==gymred,str(r[0]))):
     poly=winding(poly,sign=1)
     marker=poly.representative_point()
     district=0 if districts[0].covers(Point(LON+marker.x/KX,LAT-marker.y/110574)) else 1
@@ -279,6 +315,16 @@ for uid,t,poly,source in sorted(records,key=lambda r:str(r[0])):
         b["door"]=list(point.coords[0])
         if style!="shop":b["front"]=min(range(len(edges)),key=lambda i:LineString(edges[i]).distance(point))
     if poly.interiors:b["holes"]=[list(map(list,list(h.coords)[:-1])) for h in poly.interiors]
+    if uid==redbutton or uid==gymred:
+        # Orient the principal shop windows towards Daehak-ro 151beon-gil.
+        b.update(style="shop", fl=5 if uid==redbutton else 7,
+                 h=21.8 if uid==redbutton else 25.1, hs="height" if uid==redbutton else "levels",
+                 streetModel="rodeo-corner" if uid==redbutton else "gym-red",
+                 front=max(range(len(b["p"])),key=lambda i:(b["p"][i][0]+b["p"][(i+1)%len(b["p"])][0])/2))
+    elif b.get("address")=="어은로57번길 17" and name=="안녕센터":
+        b.update(style="civic",fl=2,h=8.5,hs="levels",front=2,streetModel="annyeong")
+    elif b.get("address")=="어은로51번길 50":
+        b.update(style="shop",front=2,streetModel="eoeun-corner")
     town["b"].append(b)
 
 # One road name per physical sign location, on the verge at an actual named street junction.

@@ -288,6 +288,33 @@
     });
   }
 
+  // Follow the existing pond shoreline (© OpenStreetMap contributors, ODbL 1.0).
+  // https://www.openstreetmap.org/relation/20786142
+  // https://www.openstreetmap.org/copyright
+  // The promenade extent and dimensions are existing artistic approximations,
+  // not surveyed balustrade measurements. Sample the game terrain at post
+  // positions so rails and coping join continuously on slopes.
+  function promenadeSpans(a, b, groundAt) {
+    const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+    if (len < 0.12) return [];
+    const count = Math.max(1, Math.ceil(len / 1.9)), step = len / count;
+    const yaw = Math.atan2(-dz, dx), spans = [];
+    let x0 = a[0], z0 = a[1], y0 = groundAt(x0, z0);
+    for (let j = 1; j <= count; j++) {
+      const t = j / count;
+      const x1 = j === count ? b[0] : a[0] + dx * t;
+      const z1 = j === count ? b[1] : a[1] + dz * t;
+      const y1 = groundAt(x1, z1);
+      spans.push({
+        x0, z0, y0, x1, z1, y1,
+        x: (x0 + x1) / 2, z: (z0 + z1) / 2, ground: (y0 + y1) / 2,
+        yaw, pitch: Math.atan2(y1 - y0, step), length: Math.hypot(step, y1 - y0)
+      });
+      x0 = x1; z0 = z1; y0 = y1;
+    }
+    return spans;
+  }
+
   function pondEdges(K, body) {
     const T = K.T,
       level = body.levelAt(),
@@ -298,9 +325,10 @@
       color = new T.Color();
     let seed = 983;
     const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-    function instance(list, x, y, z, w, h, d, rotation, tint) {
+    function instance(list, x, y, z, w, h, d, rotation, tint, pitch = 0) {
       temp.position.set(x, y, z);
-      temp.rotation.set(0, rotation, 0);
+      // Apply the slope around the local rail axis before the world yaw.
+      temp.rotation.set(0, rotation, pitch, "YXZ");
       temp.scale.set(w, h, d);
       temp.updateMatrix();
       list.push([temp.matrix.clone(), tint]);
@@ -316,31 +344,28 @@
           dz = b[1] - a[1],
           len = Math.hypot(dx, dz);
         if (len < 0.12) continue;
-        const angle = Math.atan2(-dz, dx),
-          midX = (a[0] + b[0]) / 2,
-          midZ = (a[1] + b[1]) / 2;
+        const angle = Math.atan2(-dz, dx);
         const terrace = ring === body.outer && i >= 50 && i < 68;
         if (terrace) {
-          const ground = Math.max(level + 0.19, K.hAt(midX, midZ) + 0.035);
-          instance(
-            blocks,
-            midX,
-            (ground + level - 0.32) / 2,
-            midZ,
-            len + 0.13,
-            ground - level + 0.32,
-            0.38,
-            angle,
-            "#9a9b91"
-          );
-          instance(blocks, midX, ground + 0.046, midZ, len + 0.09, 0.093, 0.47, angle, "#c2beb0");
-          for (const y of [0.32, 0.59])
-            instance(blocks, midX, ground + y, midZ, len + 0.06, 0.072, 0.11, angle, "#b9b6aa");
-          const count = Math.max(1, Math.round(len / 1.9));
-          for (let j = 0; j < count; j++) {
-            const t = j / count;
-            instance(poles, a[0] + dx * t, ground + 0.38, a[1] + dz * t, 0.19, 0.76, 0.19, angle, "#bdbab1");
+          const groundAt = (x, z) => Math.max(level + 0.19, K.hAt(x, z) + 0.035);
+          for (const span of promenadeSpans(a, b, groundAt)) {
+            const { x, z, ground, yaw, pitch, length, x0, z0, y0 } = span;
+            // Keep the upper face of each retaining block flush with the
+            // coping. Its bottom overlaps the submerged shore as before.
+            const cos = Math.cos(pitch), sin = Math.sin(pitch);
+            const nx = -Math.cos(yaw) * sin, nz = Math.sin(yaw) * sin;
+            const half = (ground - level + 0.32) / (2 * cos);
+            instance(blocks, x - nx * half, ground - cos * half, z - nz * half,
+              length + 0.13, half * 2, 0.38, yaw, "#9a9b91", pitch);
+            instance(blocks, x + nx * 0.0465, ground + cos * 0.0465, z + nz * 0.0465,
+              length + 0.09, 0.093, 0.47, yaw, "#c2beb0", pitch);
+            for (const y of [0.32, 0.59])
+              instance(blocks, x, ground + y, z, length + 0.06, 0.072, 0.11, yaw, "#b9b6aa", pitch);
+            instance(poles, x0, y0 + 0.38, z0, 0.19, 0.76, 0.19, yaw, "#bdbab1");
           }
+          // The final point of the last terrace edge needs its own end post.
+          if (i === 67)
+            instance(poles, b[0], groundAt(...b) + 0.38, b[1], 0.19, 0.76, 0.19, angle, "#bdbab1");
           carry = 0;
         } else {
           while (carry < len) {

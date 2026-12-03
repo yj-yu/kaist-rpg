@@ -169,16 +169,24 @@
           stroke(x + r * Math.cos(t), z + r * Math.sin(t), x + r * Math.cos(q), z + r * Math.sin(q));
         }
       };
-      rect(-w, -l, w, l);
       if (info.sport === "tennis") {
-        const singles = w * 0.75,
-          service = (l * 6.4) / 11.885;
+        // OSM sport=tennis footprint (ODbL, https://www.openstreetmap.org/copyright).
+        // ITF 2026 Rule 1 dimensions, facts only; no source diagram/image copied:
+        // https://www.itftennis.com/media/7221/2026-rules-of-tennis-english.pdf
+        // Regulation layout fitted to the mapped footprint, not surveyed paint positions.
+        const singles = w * (8.23 / 10.97),
+          service = l * (6.4 / 11.885);
+        const paint = (x, z, u, v, width = 0.05) => line(f.point(x, z), f.point(u, v), width);
         for (const side of [-1, 1]) {
-          stroke(side * singles, -l, side * singles, l);
-          stroke(-singles, side * service, singles, side * service);
+          paint(side * w, -l, side * w, l);
+          paint(-w, side * l, w, side * l, 0.095);
+          paint(side * singles, -l, side * singles, l);
+          paint(-singles, side * service, singles, side * service);
+          paint(0, side * (l - 0.10), 0, side * l);
         }
-        stroke(0, -service, 0, service);
+        paint(0, -service, 0, service);
       } else {
+        rect(-w, -l, w, l);
         stroke(-w, 0, w, 0);
         if (info.sport === "soccer") {
           const radius = Math.min(9.15, w * 0.29);
@@ -465,6 +473,32 @@
     pattern.setTransform(new DOMMatrix().scale(sx, sz));
     return pattern;
   }
+  // Keep the survey mesh for height queries. Submit only visible portions of the
+  // expanded DEM, sharing its position, UV and normal buffers between sectors.
+  function partitionTerrain(T, mesh) {
+    const source=mesh.geometry, positions=source.getAttribute("position"), sectors=new Map();
+    const index=source.index.array, v=new T.Vector3();
+    for(let i=0;i<index.length;i+=3){
+      const first=index[i];
+      const key=Math.floor(positions.getX(first)/640)+","+Math.floor(positions.getZ(first)/640);
+      if(!sectors.has(key))sectors.set(key,{indices:[],bounds:new T.Box3()});
+      const sector=sectors.get(key);
+      for(let j=i;j<i+3;j++){
+        sector.indices.push(index[j]);sector.bounds.expandByPoint(v.fromBufferAttribute(positions,index[j]));
+      }
+    }
+    mesh.layers.disableAll();
+    for(const [key,sector] of sectors){
+      const g=new T.BufferGeometry();
+      for(const [name,attr] of Object.entries(source.attributes))g.setAttribute(name,attr);
+      g.setIndex(sector.indices);g.boundingBox=sector.bounds;
+      g.boundingSphere=sector.bounds.getBoundingSphere(new T.Sphere());
+      const part=new T.Mesh(g,mesh.material);
+      part.name=mesh.name+"-"+key;part.receiveShadow=mesh.receiveShadow;part.renderOrder=mesh.renderOrder;
+      mesh.add(part);
+    }
+  }
+
   window.KaistCampusGround = function (K, D, geometry, waterBodies) {
     const T = K.T,
       [x0, z0, x1, z1] = D.bounds,
@@ -564,7 +598,7 @@
     paint();
     const map = new T.CanvasTexture(overview),
       coverage = new T.CanvasTexture(mask);
-    const anisotropy = Math.min(8, K.renderer.capabilities.getMaxAnisotropy());
+    const anisotropy = Math.min(K.tier === "low" ? 1 : 8, K.renderer.capabilities.getMaxAnisotropy());
     map.colorSpace = T.SRGBColorSpace;
     map.anisotropy = coverage.anisotropy = anisotropy;
     K.groundCanvas = overview;
@@ -688,6 +722,7 @@
     // Shade the DEM last so parcels, roads and buildings reject covered fragments.
     mat.depthFunc = T.LessDepth;
     ground.renderOrder = 2;
+    if(D.districtStarts)partitionTerrain(T,ground);
     K.scene.add(ground);
     K.ground = ground;
     window.KaistCampusWater.draw(K,waterBodies);

@@ -126,6 +126,9 @@ module.exports = async ({browser, base}) => {
     } finally { await page.close(); }
   }
   const [compact, shuttle, duckling] = results;
-  assert.ok(compact.hit.carChange > 4 * shuttle.hit.carChange, "a heavier shuttle yields less to the same adult");
-  assert.ok(compact.hit.carChange > duckling.hit.carChange, "an adult imparts more momentum than a duckling");
+  // The Ray's bonnet and the bus flank meet the bird at different angles. Compare
+  // reactions per unit of measured bird velocity change, so the impulse is comparable.
+  const response = ({hit}) => hit.carChange / hit.birdChange;
+  assert.ok(response(compact) > 6 * response(shuttle), "a heavier shuttle yields less to the same adult impulse");
+  assert.ok(response(compact) > 5 * response(duckling), "an adult imparts more momentum per unit of velocity change");
 };

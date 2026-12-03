@@ -11,15 +11,22 @@ window.KaistDistrictMap = function (D, town) {
   D.hm={n:cols,rows,v,base:Math.floor(Math.min(...D.hm.v))}; D.bounds=bounds;
   const buildings=new Map(D.b.filter(b=>b.osm).map(b=>[b.osm,b]));
   for (const b of town.b) {
+    const elevation=window.KaistStreetElevations?.[b.osm];
+    if(elevation){
+      b.elevation=elevation;
+      if(elevation.levels){b.fl=elevation.levels;b.h=elevation.height;b.hs="streetview-estimate";}
+    }
     const old=b.legacyIndex!=null ? D.b[b.legacyIndex] : buildings.get(b.osm);
     if (old && !old.in) {
       const id=old.osm;
       Object.assign(old,b,{osm:id});
     } else if (!old) D.b.push(b);
   }
-  D.r.push(...town.r);D.a.push(...town.a);D.districtStarts={eoeun:{x:-476,z:855,yaw:0},gung:{x:-973,z:812,yaw:0}};
+  D.r.push(...town.r);D.a.push(...town.a);D.districtStarts={gungroad:{x:-1162,z:796,yaw:-1.57},eoeunroad:{x:-468,z:834,yaw:-1.14},eoeun:{x:-463,z:833,yaw:.43},gung:{x:-973,z:791,yaw:2.32},rodeosouth:{x:-973,z:907,yaw:.53},eoeunalley:{x:-604,z:889,yaw:.55},gung18:{x:-1161.93,z:795.98,yaw:-.098},eoeun58:{x:-330.63,z:694.85,yaw:-2.14}};
   D.districtSigns=town.labels;D.districtFurniture=town.furniture;
   const map=window.KaistRoadData;
+  // Thin deciduous planting seen along the front of the Annyeong Center plaza.
+  map.planting.push({kind:"tree_row",height:3.45,spacing:7.2,p:[[-476.6,830.5],[-454.9,820.4]]});
   function addNodes(list,more){
     const existing=new Set(list.map(n=>n.x+","+n.z));
     for(const item of more)if(!existing.has(item.x+","+item.z))list.push(item);

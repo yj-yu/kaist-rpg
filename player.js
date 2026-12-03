@@ -147,8 +147,8 @@
       const path = K.roadAt(x, z);
       return !(path?.bridge || path?.waterCrossing);
     };
-    const blocked = (x, z) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
-      !!K.buildingAt(x, z, true) || openWater(x, z);
+    const blocked = (x, z, allowWater = false) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
+      !!K.buildingAt(x, z, true) || (!allowWater && openWater(x, z));
     P.blocked = blocked;
     function findLanding(x0, z0, obstruction = blocked) {
       if (!obstruction(x0, z0) && !strandedIsland(x0, z0)) return [x0, z0];
@@ -168,6 +168,7 @@
     const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };
     Object.defineProperty(P, "jumping", { get: () => jumpHeight > 0 || jumpVelocity > 0 });
     P.respawn = () => {
+      K.waterbirds?.releaseGoose?.();
       resetJump();
       P.pos.set(spawn[0], hAt(...spawn), spawn[1]);
       P.yaw = Math.PI; P.cam.yaw = 0; P.speed = 0;
@@ -202,7 +203,14 @@
       if (last.x !== input.x || last.z !== input.z || last.run !== input.run) changes.push({ ...input, time });
     }
     const card = document.getElementById("card");
-    function punch() { if (card.hidden) K.combat.punch(); }
+    const fleetKeys = {Space:"lift", ControlLeft:"boost", ControlRight:"boost", KeyR:"roof"};
+    function punch() { if (!K.gooseCinema?.active && card.hidden && !document.querySelector("dialog[open]") && !K.waterbirds?.honk()) K.combat.punch(); }
+    function interact() {
+      if(P.jumping || K.gooseCinema?.active || document.querySelector("dialog[open]")) return;
+      if(K.waterbirds?.possessed){ if(card.hidden) K.waterbirds.beginSiege(); else K.emit("close"); }
+      else K.emit("act");
+    }
+    function toggleGoose(){ if(card.hidden && !document.querySelector("dialog[open]")) K.waterbirds?.toggleGoose(); }
     addEventListener("keydown", e => {
       if (e.target.matches?.("input, textarea, select, [contenteditable=true]") || document.querySelector("dialog[open]")) return;
       if (e.code === "Escape") return K.emit("close");
@@ -215,11 +223,18 @@
       else if ((e.code === "Enter" || e.code === "Space") && e.target.closest?.("button, a")) return;
       keys[e.code] = true;
       if (e.repeat) return;
+      if (card.hidden && K.vehicles.active && fleetKeys[e.code]) K.vehicles.setSpecial(fleetKeys[e.code],true);
       recordInput(e.timeStamp);
-      if ((e.code === "KeyE" || e.code === "Enter") && !P.jumping) K.emit("act");
+      if (e.code === "KeyG") toggleGoose();
+      if (e.code === "KeyE" || e.code === "Enter") interact();
       if (e.code === "KeyF") punch();
     });
-    addEventListener("keyup", e => { keys[e.code] = false; recordInput(e.timeStamp); });
+    addEventListener("keyup", e => {
+      keys[e.code] = false;
+      const control = fleetKeys[e.code];
+      if (control && !(control === "boost" && (keys.ControlLeft || keys.ControlRight))) K.vehicles.setSpecial(control,false);
+      recordInput(e.timeStamp);
+    });
     const cv = K.renderer.domElement; let drag = null, freeLook = 0;
     cv.addEventListener("pointerdown", e => {
       if (e.pointerType === "touch" || e.button !== 0) return;
@@ -251,7 +266,18 @@
     });
     strike.addEventListener("lostpointercapture", () => { touchBrake = false; });
     strike.addEventListener("click", punch);
-    document.getElementById("b-act").addEventListener("click", () => { if (!P.jumping) K.emit("act"); });
+    for (const button of document.querySelectorAll("[data-fleet]")) {
+      const control = button.dataset.fleet;
+      if (control === "roof") {
+        button.addEventListener("click", () => K.vehicles.setSpecial(control,true));
+      } else {
+        button.addEventListener("pointerdown", e => {
+          button.setPointerCapture(e.pointerId); K.vehicles.setSpecial(control,true);
+        });
+        button.addEventListener("lostpointercapture", () => K.vehicles.setSpecial(control,false));
+      }
+    }
+    document.getElementById("b-act").addEventListener("click", interact);
     stick.addEventListener("pointerdown", e => { if (sid !== null) return; sid = e.pointerId; stick.setPointerCapture(sid); mv(e); });
     stick.addEventListener("pointermove", e => { if (e.pointerId === sid) mv(e); });
     function resetStick() { sid = null; sv = { x: 0, y: 0 }; knob.style.transform = ""; }
@@ -273,15 +299,17 @@
     cv.addEventListener("touchcancel", endTouch, { passive: true });
     function clearInput() {
       for (const code of Object.keys(keys)) delete keys[code];
+      K.vehicles?.setSpecial("lift",false); K.vehicles?.setSpecial("boost",false);
       resetStick(); touchBrake = false; tp.clear(); pinch = 0; drag = null;
       changes.length = 0; footInput = readInput();
     }
+    P.clearInput=clearInput;
     addEventListener("blur", clearInput);
     document.addEventListener("visibilitychange", () => { if (document.hidden) clearInput(); });
 
     /* 이동 + 충돌(건물 바닥 다각형 안으로 못 들어감, 축별로 미끄러지기) */
     let walkT = 0, gaitAmount = 0, saveT = 0, doorView = 0, doorDistance = 5;
-    const footBlocked = (x, z) => blocked(x, z) || K.vehicles.occupiedAt(x, z);
+    const footBlocked = (x, z) => blocked(x, z, !!K.waterbirds?.possessed) || K.vehicles.occupiedAt(x, z);
     function walk(input, seconds) {
       const length = Math.hypot(input.x, input.z);
       if (length <= .05 || seconds <= 0) return;
@@ -289,7 +317,7 @@
       const dx = (input.x * c + input.z * s) / Math.max(1, length);
       const dz = (-input.x * s + input.z * c) / Math.max(1, length);
       // Walking stays just below a charging duck (7.6 m/s).
-      const speed = (input.run ? 14 : 7.5) * (K.speedMul || 1);
+      const speed = (K.waterbirds?.possessed ? (openWater(P.pos.x,P.pos.z) ? 3.5 : input.run ? 7 : 4) : input.run ? 14 : 7.5) * (K.speedMul || 1);
       const oldX = P.pos.x, oldZ = P.pos.z;
       const nx = oldX + dx * speed * seconds, nz = oldZ + dz * speed * seconds;
       if (!footBlocked(nx, nz)) { P.pos.x = nx; P.pos.z = nz; }
@@ -336,14 +364,14 @@
         walkT = 0;
       } else if (driving) {
         const clamp = v => Math.max(-1, Math.min(1, v));
-        K.vehicles.drive(dt, clamp(input.x), clamp(-input.z), keys.Space || touchBrake);
+        K.vehicles.drive(dt, clamp(input.x), clamp(-input.z), (keys.Space && vehicle.modelId !== "roadster") || touchBrake);
         if (!freeLook && !drag && Math.abs(P.speed) > 1) {
           const delta = P.yaw + Math.PI - P.cam.yaw;
           P.cam.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 3);
         }
       } else {
         P.speed = 0;
-        if (!K.combat.down && !K.combat.recovering) walkFrame(dt, end, wallDt);
+        if (K.gooseCinema?.active) { changes.length=0;footInput=input; } else if (!K.combat.down && !K.combat.recovering) walkFrame(dt, end, wallDt);
         gaitAmount += ((P.speed>.1?1:0)-gaitAmount)*(1-Math.exp(-dt*12));
       }
       if (!entry) {
@@ -353,10 +381,10 @@
             jumpVelocity -= 12.5 * dt;
             if (jumpHeight <= 0 && jumpVelocity <= 0) resetJump();
           }
-          P.pos.y = hAt(P.pos.x, P.pos.z) + jumpHeight;
+          P.pos.y = K.waterbirds?.possessed && openWater(P.pos.x,P.pos.z) ? K.waterAt(P.pos.x,P.pos.z) : hAt(P.pos.x, P.pos.z) + jumpHeight;
         }
         const m = P.mesh;
-        m.visible = !K.vehicles.active; m.position.copy(P.pos); m.rotation.y = P.yaw;
+        m.visible = !K.vehicles.active && !K.waterbirds?.possessed; m.position.copy(P.pos); m.rotation.y = P.yaw;
         P.gaitPhase=walkT;P.gaitAmount=gaitAmount;
       }
       // Frame the open doorway and both characters, then ease back to the chase camera.
@@ -373,14 +401,14 @@
       const pitch = cp.pitch + (.24 - cp.pitch) * blend;
       const focusX = P.pos.x + ((subject?.x ?? P.pos.x) - P.pos.x) * .35 * blend;
       const focusZ = P.pos.z + ((subject?.z ?? P.pos.z) - P.pos.z) * .35 * blend;
-      const focusY = P.pos.y + (driving ? vehicle.spec.height * .8 : 1.5) - .48 * blend;
+      const focusY = P.pos.y + (driving ? vehicle.spec.height * .8 : K.waterbirds?.possessed ? .65 : 1.5) - .48 * blend;
       const hd = Math.cos(pitch) * dist;
       const cx = focusX + Math.sin(cp.yaw) * hd, cz = focusZ + Math.cos(cp.yaw) * hd;
       let cyy = focusY + .1 + Math.sin(pitch) * dist;
       cyy = Math.max(cyy, hAt(cx, cz) + 1.2);
       camera.position.set(cx, cyy, cz); camera.lookAt(focusX, focusY, focusZ);
       K.followShadow(P.pos.x, P.pos.z);
-      if (!entry && !K.combat.down && (saveT += dt) > 3) { saveT = 0; try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {} }
+      if (!entry && !K.combat.down && !K.waterbirds?.possessed && (saveT += dt) > 3) { saveT = 0; try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {} }
     });
   });
 

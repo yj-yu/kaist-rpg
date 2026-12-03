@@ -18,6 +18,8 @@
 
 ## 어은동·궁동
 
+[2026년 11월 거리뷰 네 지점과 게임 화면 대조](realism/neighborhoods/README.md)
+
 - 도로, 건물, 출입구 및 시설물은 © OpenStreetMap contributors, ODbL 1.0이다. 교내의 기존 OSM 지물은 원래 식별자를 유지했다. [OpenStreetMap](https://www.openstreetmap.org/copyright)
 - 빠진 건물 외곽은 Overture Maps Foundation의 2026-11-18 buildings에서 가져왔다. 여러 타일에 걸친 같은 식별자의 형상을 합쳤으며 OSM 건물과 겹치면 기존 형상을 우선했다. 이 데이터에는 OpenStreetMap 및 Qian Shi 외 연구진의 동아시아 건물 벡터 자료(CC BY 4.0)가 포함된다. 가공한 지도 데이터는 ODbL 1.0으로 제공한다. [Overture 출처](https://docs.overturemaps.org/attribution/) · [동아시아 건물 벡터 자료](https://doi.org/10.5281/zenodo.8174931)
 - 법정동 범위는 국가공간정보포털 경계를 WGS84로 변환·단순화한 자료를 사용했다. 주소와 상호는 소상공인시장진흥공단의 2025년 6월 대전 상가(상권)정보다. 표지 디자인과 현재 영업 여부는 조사 자료에 포함되지 않는다. [법정동 경계](https://github.com/KnellBalm/kr-admin-geojson) · [상가(상권)정보](https://www.data.go.kr/data/15083033/fileData.do)

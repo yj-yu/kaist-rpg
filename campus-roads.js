@@ -57,7 +57,10 @@
     drain: 24,
     joint: 25,
     travelled: 26,
-    rodeoPaving: 27
+    rodeoPaving: 27,
+    grassPaver: 28,
+    promenade: 29, setts: 30, rose: 31, pale: 32, redWalk: 33, blueWalk: 34,
+    localRoad: 35, schoolRoad: 36, plaza: 37, stencil: 38, rings: 39
   };
   const palette = [
     "#64666b",
@@ -87,7 +90,10 @@
     "#615f60",
     "#484349",
     "#64666b",
-    "#a3a2a0"
+    "#a3a2a0",
+    "#a3a19a",
+    "#787783", "#99959a", "#af8578", "#aaa3a1", "#9f6661", "#958e95",
+    "#78777c", "#b27370", "#b49c95", "#ffffff", "#aaa3a1"
   ];
   const dot = (p, q) => p[0] * q[0] + p[1] * q[1];
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -217,7 +223,7 @@
     grain.minFilter = T.LinearMipmapLinearFilter;
     grain.magFilter = T.LinearFilter;
     grain.generateMipmaps = true;
-    grain.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    grain.anisotropy = Math.min(tier === "low" ? 1 : 8, renderer.capabilities.getMaxAnisotropy());
     grain.needsUpdate = true;
     const RoadMaterial = tier === "high" ? T.MeshStandardMaterial : T.MeshLambertMaterial;
     const mat = new RoadMaterial({
@@ -236,7 +242,13 @@
       texture.anisotropy = grain.anisotropy;
       asphalt.value = texture;
     });
+    const stencils = { value: grain };
+    mat.userData.stencilsReady = new T.TextureLoader().loadAsync("content/districts/road-stencils.png").then(texture => {
+      texture.anisotropy = grain.anisotropy;
+      stencils.value = texture;
+    });
     mat.onBeforeCompile = (s) => {
+      s.uniforms.roadStencils = stencils;
       s.uniforms.roadGrain = { value: grain };
       s.uniforms.asphaltPhoto = asphalt;
       s.vertexShader =
@@ -247,14 +259,70 @@
         "#include <begin_vertex>\n alongRoad=course; groundXZ=position.xz; surface=pavement;"
       );
       s.fragmentShader =
-        "uniform sampler2D roadGrain, asphaltPhoto; varying vec2 alongRoad; varying vec2 groundXZ; varying float surface;\n" +
+        "uniform sampler2D roadGrain, asphaltPhoto, roadStencils; varying vec2 alongRoad; varying vec2 groundXZ; varying float surface;\n" +
         s.fragmentShader;
       s.fragmentShader = s.fragmentShader.replace(
         "#include <color_fragment>",
         `#include <color_fragment>
         float grit=texture2D(roadGrain,groundXZ/2.15).r-.50;
         float mottling=texture2D(roadGrain,groundXZ/59.).g-.5;
-        if (surface>26.5) {
+        #ifdef DISTRICT_ROAD
+        if (abs(surface-38.)<.5) {
+          vec4 paint=texture2D(roadStencils,alongRoad);
+          if(paint.a<.49) discard;
+          diffuseColor.rgb=pow(paint.rgb,vec3(2.2))*(.96+grit*.35);
+        } else if(surface>36.5) {
+          float r=length(alongRoad);
+          vec2 weave=mat2(.707,-.707,.707,.707)*alongRoad/vec2(.20,.33);
+          weave.y+=.5*mod(floor(weave.x),2.);
+          vec2 cell=floor(weave);
+          float check=mix(mod(cell.x+floor(cell.y*.5),2.),.5,smoothstep(.28,1.,fwidth(weave.y)));
+          float band=1.-smoothstep(.04,.12,abs(r-3.24));
+          diffuseColor.rgb=mix(diffuseColor.rgb*(.84+.24*check),vec3(.37,.355,.36),1.-smoothstep(3.13,3.24,r));
+          if(surface>38.5) {
+            float courses=fract(r/.65);
+            diffuseColor.rgb=mix(vec3(.45,.415,.41),vec3(.34,.29,.28),1.-smoothstep(.09,.19,abs(courses-.5)));
+          }
+          diffuseColor.rgb*=1.-band*.42;
+          diffuseColor.rgb*=1.+grit*.27;
+        } else if(surface>34.5) {
+          float asphalt=texture2D(asphaltPhoto,groundXZ/2.55).r-.5;
+          diffuseColor.rgb*=1.+asphalt*.72+grit*.32+mottling*.23;
+          float edgeDistance=alongRoad.y-abs(alongRoad.x);
+          float channel=1.-smoothstep(.14,.19,edgeDistance);
+          float joint=1.-smoothstep(.013,.027,abs(edgeDistance-.17));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.325,.31)*(1.+grit*.26),channel);
+          diffuseColor.rgb*=1.-joint*.41;
+        } else if(surface>28.5) {
+          // Bearings and widths are in metres. Derivatives suppress sub-pixel joints in distant streets.
+          float u=abs(alongRoad.x),v=alongRoad.y;
+          bool red=abs(surface-33.)<.5, blue=surface>33.5, promenade=surface<29.5;
+          float halfLane=red?1.86:(blue?1.62:1.55);
+          bool shoulder=u>halfLane && (red||blue||promenade);
+          vec2 size=red&&!shoulder?vec2(.205,.10):surface<29.5||blue||shoulder?vec2(.19,.30):vec2(.19,.17);
+          vec2 t=alongRoad/size, aa=max(fwidth(t),vec2(.0001));
+          t.x+=.5*mod(floor(t.y),2.);
+          vec2 joint=1.-smoothstep(vec2(.0),vec2(.006)/size+aa*.50,abs(fract(t+.5)-.5));
+          float fade=1.-smoothstep(.25,1.,max(aa.x,aa.y));
+          float tone=texture2D(roadGrain,(mod(floor(t),251.)+.5)/256.).b-.5;
+          if(shoulder) diffuseColor.rgb=blue?vec3(.13,.36,.51):vec3(.345,.34,.337);
+          float edge=1.-smoothstep(.055,.095,abs(u-halfLane));
+          if(red||blue||promenade) diffuseColor.rgb=mix(diffuseColor.rgb,red?vec3(.59,.56,.52):vec3(.61,.435,.12),edge*.82);
+          diffuseColor.rgb*=1.+grit*.18+mottling*.14+fade*(tone*.33-max(joint.x,joint.y)*.31);
+        }
+        #else
+        if (abs(surface-28.)<.5) {
+          // OSM grass_paver: original procedural open-cell paving; pattern size is an estimate.
+          vec2 tile=groundXZ/vec2(.28,.40);
+          vec2 aa=max(fwidth(tile),vec2(.001));
+          vec2 cell=abs(fract(tile)-.5);
+          vec2 hole=1.-smoothstep(vec2(.26,.31)-aa*.5,vec2(.26,.31)+aa*.5,cell);
+          float detail=1.-smoothstep(.18,.85,max(aa.x,aa.y));
+          float grass=mix(.3224,hole.x*hole.y,detail);
+          vec3 concrete=diffuseColor.rgb*(1.+grit*.32+mottling*.12);
+          vec3 infill=vec3(.14,.20,.065)*(1.+grit*.50+mottling*.22);
+          diffuseColor.rgb=mix(concrete,infill,grass);
+        } else if (surface>26.5) {
           // Gung-dong Rodeo Street: grey rectangular pavers, narrow cream borders and darker centre.
           vec2 tile=alongRoad/vec2(.22,.44);vec2 fw=max(fwidth(tile),vec2(.001));
           tile.y+=.5*mod(floor(tile.x),2.);
@@ -313,6 +381,7 @@
         } else if(surface>7.5 && surface<9.5){
           diffuseColor.rgb*=1.+grit*.42+mottling*.10;
         } else diffuseColor.rgb*=1.+grit*.64+mottling*.12;
+        #endif
       `
       );
     };
@@ -324,10 +393,16 @@
       map = window.KaistRoadData,
       material = pavementMaterial(T, K.renderer, K.tier),
       colors = palette.map((c) => new T.Color(c));
+    const districtMaterial = new material.constructor({
+      vertexColors:true, side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2
+    });
+    if (districtMaterial.isMeshStandardMaterial) districtMaterial.roughness = material.roughness;
+    districtMaterial.defines = { DISTRICT_ROAD: 1 };
+    districtMaterial.onBeforeCompile = material.onBeforeCompile;
     K.ground.userData.asphalt = material.userData.asphalt;
     K.ground.userData.ready = Promise.all([
       K.ground.userData.ready,
-      Promise.allSettled([material.userData.asphaltReady])
+      Promise.allSettled([material.userData.asphaltReady, material.userData.stencilsReady])
     ]).then((parts) => parts.flat());
     const grid = spatial(24),
       crossingGrid = spatial(20),
@@ -337,8 +412,8 @@
     const flat = (p) => K.hAt(p[0], p[1]);
     const uvWorld = (p) => p;
     const pad = 0.032;
-    function bucket(p) {
-      const key = Math.floor(p[0] / 360) + "," + Math.floor(p[1] / 360);
+    function bucket(p, k) {
+      const key = (k >= kind.promenade ? "district-" : "") + Math.floor(p[0] / 360) + "," + Math.floor(p[1] / 360);
       if (!chunks.has(key))
         chunks.set(key, { position: [], normal: [], color: [], pavement: [], course: [], index: [] });
       return chunks.get(key);
@@ -349,7 +424,7 @@
       const p = poly.filter((v, i) => length(v, poly[(i + poly.length - 1) % poly.length]) > 1e-5);
       if (p.length < 3) return;
       const heights = p.map(yAt),
-        dest = bucket(p[0]);
+        dest = bucket(p[0], k);
       let n;
       for (let i = 1; i < p.length - 1; i++) {
         const a = p[0],
@@ -401,7 +476,7 @@
           u = upper(q),
           v = upper(r);
         if (Math.max(u - lo, v - hi) < 0.012 || !overlaps(bounds([q, r]), D.bounds)) continue;
-        const dest = bucket(q),
+        const dest = bucket(q, k),
           start = dest.pavement.length,
           col = colors[k];
         for (const [pt, y] of [
@@ -419,8 +494,35 @@
         dest.index.push(start, start + 1, start + 2, start, start + 2, start + 3);
       }
     }
-    function register(feat, p, axis, uv, left, right) {
-      const obj = { feat, p: ccw(p), axis, uv, left, right, box: bounds(p) };
+    const survey = window.KaistDistrictRoadSurvey;
+    const roadSkins = {
+      promenade: kind.promenade, setts: kind.setts, rose: kind.rose, pale: kind.pale,
+      redWalk: kind.redWalk, blueWalk: kind.blueWalk, redZone: kind.schoolRoad
+    };
+    const apronHalf = {promenade: 4.05, redWalk: 3.3, blueWalk: 3.1};
+    function observedProfile(rows, pt, axis) {
+      let result = null, best = Infinity;
+      for (const sample of rows) {
+        const [x,z] = sample, dx = x-pt[0], dz = z-pt[1];
+        const distance = dx*dx + dz*dz;
+        if (distance > 29*29 || distance >= best || Math.abs(dx*axis[1]-dz*axis[0]) > 7) continue;
+        if (Math.abs(dot(sample.axis,axis)) < .79) continue;
+        result = sample[3];
+        best = distance;
+      }
+      return result;
+    }
+    const observationRows = new Map();
+    for (const [name, rows] of Object.entries(survey?.streets || {})) {
+      observationRows.set(name, rows.map(row => {
+        const sample = row.slice(0,4), angle = sample[2]*Math.PI/180;
+        sample.axis = [Math.sin(angle),-Math.cos(angle)];
+        return sample;
+      }));
+    }
+    let nextWayId = 0;
+    function register(feat, p, axis, uv, left, right, profile = null) {
+      const obj = { feat, p: ccw(p), axis, uv, left, right, profile, rank:(left ? 4 : 0) + (profile ? 2 : 0), box: bounds(p) };
       if (!overlaps(obj.box, D.bounds)) return;
       (feat.crossing ? crossingGrid : grid).add(obj);
       pieces.push(obj);
@@ -431,7 +533,11 @@
       const type = r.t.replace(/_link$/, ""),
         drive = motor.has(type);
       if (r.tu || tag.indoor || typeof width[type] !== "number") return;
-      const p = r.p.filter((q, i, a) => !i || length(q, a[i - 1]) > 0.04);
+      const rows = drive && !tag.bridge && !tag.area && observationRows.get(r.n);
+      const p = r.p.filter((q, i, a) => !i || length(q, a[i - 1]) > 0.04).map(q => {
+        const shift = !synthetic && survey?.adjustments[q];
+        return shift ? [q[0]+shift[0],q[1]+shift[1]] : q;
+      });
       if (p.length < 2) return;
       const crossWay = tag.footway === "crossing" || tag.cycleway === "crossing";
       const geeseCrossing = crossWay && r.n === "거위들의 횡단보도";
@@ -481,6 +587,7 @@
         drive,
         crossing: crossWay,
         geeseCrossing,
+        wayId: nextWayId++,
         bridge: !!tag.bridge,
         layer: tag.layer || 0,
         half: w / 2,
@@ -548,7 +655,24 @@
         for (let j = 0; j < parts; j++) {
           const ls = [mix(...left, j / parts), mix(...left, (j + 1) / parts)],
             rs = [mix(...right, j / parts), mix(...right, (j + 1) / parts)];
-          register(f, [ls[0], ls[1], rs[1], rs[0]], axis, uv, ls, rs);
+          if (!rows) {
+            register(f, [ls[0], ls[1], rs[1], rs[0]], axis, uv, ls, rs);
+            continue;
+          }
+          // Find material boundaries at three-metre intervals, then coalesce identical runs.
+          const probes = Math.max(1,Math.ceil(len / parts / 3));
+          let first = 0, previous = null;
+          for (let n = 0; n <= probes; n++) {
+            const at = (n+.5)/probes;
+            const profile = n === probes ? null : observedProfile(rows,mix(mix(...ls,at),mix(...rs,at),.5),axis);
+            if (n && (profile !== previous || n === probes)) {
+              const l = [mix(...ls,first/probes),mix(...ls,n/probes)];
+              const r = [mix(...rs,first/probes),mix(...rs,n/probes)];
+              register(f,[l[0],l[1],r[1],r[0]],axis,uv,l,r,previous);
+              first = n;
+            }
+            previous = profile;
+          }
         }
         station += len;
       }
@@ -560,7 +684,10 @@
             const angle = (i * Math.PI) / 6;
             cap.push([v[0] + Math.cos(angle) * f.half, v[1] + Math.sin(angle) * f.half]);
           }
-          register(f, cap, [0, 0], uvWorld);
+          const axis = v === first ? axes[0] : axes[axes.length-1];
+          const profile = rows && observedProfile(rows,v,axis);
+          const capUV = q => [(q[1]-v[1])*axis[0]-(q[0]-v[0])*axis[1],dot([q[0]-v[0],q[1]-v[1]],axis)];
+          register(f, cap, axis, capUV, null, null, profile);
         }
       f.edge = edge;
       f.length = station;
@@ -958,7 +1085,12 @@
     }
     const humps = spatial(18),
       humpList = [];
-    for (const node of map.humps) {
+    const observedHumps = (survey?.marks || []).filter(([type]) => type === "hump");
+    const allHumps = [...map.humps];
+    for (const [,x,z] of observedHumps) {
+      if (!allHumps.some(n => Math.hypot(n.x-x,n.z-z)<4)) allHumps.push({x,z,kind:"hump"});
+    }
+    for (const node of allHumps) {
       const { x, z } = node,
         pt = [x, z],
         near = grid.near([x - 0.25, z - 0.25, x + 0.25, z + 0.25]);
@@ -986,11 +1118,19 @@
         [-321.3, 398.2],
         [151.5, 317.7],
         [156.1, 315.2]
-      ].some((q) => length(q, pt) < 1.5);
+      ].some((q) => length(q, pt) < 1.5) || observedHumps.some(([,x,z]) => length([x,z],pt)<4);
       const h = { p: ccw(p), box: bounds(p), c, corner, w, half, uv, lift, painted, feat: o.feat };
       humps.add(h);
       humpList.push(h);
     }
+    K.surveyedCarriageway = (x,z) => {
+      for (const o of grid.near([x,z,x,z])) {
+        if (!o.profile || !contains(o.p,x,z)) continue;
+        const clearance = o.profile === "redWalk" ? 2.05 : apronHalf[o.profile] ? 1.8 : o.feat.half;
+        if (!o.left || Math.abs(o.uv([x,z])[0]) <= clearance) return true;
+      }
+      return false;
+    };
     K.roadAt = (x, z) => {
       let owner = null,
         high = -Infinity,
@@ -1133,13 +1273,13 @@
       const f = piece.feat;
       if (
         !piece.left ||
-        (!f.tag.appearance?.edge && (f.tag.laneMarkings === "no" || f.type === "service" || f.type === "living_street"))
+        (!piece.profile && !f.tag.appearance?.edge && (f.tag.laneMarkings === "no" || f.type === "service" || f.type === "living_street"))
       )
         return;
       const major = ["primary", "secondary", "tertiary", "trunk", "motorway"].includes(f.type);
       const appearance = f.tag.appearance || {};
       const count = f.tag.lanes || (appearance.center || (major && !f.tag.oneway) ? 2 : 0);
-      if (count < 2 && !appearance.edge) return;
+      if (count < 2 && !appearance.edge && !piece.profile) return;
       const sameLayer = [...crossingGrid.near(piece.box)].filter((o) => o.feat.layer === f.layer);
       const conflict = near.filter(
         (o) =>
@@ -1165,7 +1305,7 @@
             end = piece.uv(b)[1],
             span = end - start;
           if (span < 0.02) continue;
-          const [period, length] = dash === "short" ? [2.25, 1.16] : [7.5, 3.3];
+          const [period, length] = dash === "alley" ? [5.2,3.7] : dash === "short" ? [2.25, 1.16] : [7.5, 3.3];
           for (let y = Math.floor((start + lo * span) / period) * period; y < start + hi * span; y += period) {
             const s = Math.max(lo, (y - start) / span),
               e = Math.min(hi, (y + length - start) / span);
@@ -1173,6 +1313,19 @@
           }
         }
       };
+      if (piece.profile) {
+        const profile = piece.profile;
+        const broken = profile === "whiteBroken";
+        const white = broken || profile === "white", main = profile === "main" || profile === "redZone";
+        if (white || main || ["yellow","gold","rose","pale"].includes(profile)) {
+          const margin = .22/(2*f.half);
+          const color = white ? kind.white : kind.yellow;
+          line(margin,color,broken ? "alley" : false,.095);
+          line(1-margin,color,broken ? "alley" : false,.095);
+          if (main || profile === "pale") line(.5,kind.yellow,false,.105);
+        }
+        return;
+      }
       if (appearance.edge === "cream") {
         const apron = insideForecourt(piece);
         const inset = 0.17 / (f.half * 2);
@@ -1319,18 +1472,59 @@
           : insideForecourt(piece)
             ? kind.forecourtAsphalt
             : f.k;
+      // Source: campus-road-data.js (© OpenStreetMap contributors, ODbL 1.0).
+      // https://www.openstreetmap.org/copyright
+      // https://wiki.openstreetmap.org/wiki/Tag:surface=grass_paver
+      // Mapped fact: grass_paver on three parking aisles in campus.json (W5 and E14 vicinity).
+      // Cell dimensions, colours and orientation are illustrative; no photographic texture.
+      // Select the visual material only: f.k, lift, roadAt and collision remain unchanged.
+      const visualSurface = surface === kind.green && f.tag.surface === "grass_paver"
+        ? kind.grassPaver : surface;
       const centre=piece.p[0];
-      const rodeo=piece.left && !f.crossing && (
+      const rodeo=!piece.profile && piece.left && !f.crossing && (
         (f.tag.rodeoEastWest && centre[0]>-1120 && centre[0]<-912) ||
-        (f.tag.rodeoNorthSouth && centre[1]>782 && centre[1]<862));
+        (f.tag.rodeoNorthSouth && centre[1]>779 && centre[1]<923));
       const travelled = !rodeo && surface===kind.asphalt && f.drive && piece.left;
       const laneCount=f.tag.lanes || (f.tag.oneway || f.half<2.65 ? 1 : 2);
       const pavementUV=travelled ? q=>[(piece.uv(q)[0]/(2*f.half)+.5)*laneCount,laneCount] : piece.uv;
-      for (const poly of cut(piece.p, blockers))
-        for (const patch of rampPatches(poly, piece.ramps)) drape(patch, f.height, rodeo?kind.rodeoPaving:travelled?kind.travelled:surface, pavementUV);
+      // Hide the endpoint fan under its adjoining strips so junctions have one continuous finish.
+      if (f.drive) {
+        for (const other of near) {
+          if (!other.feat.drive || (!piece.profile && !other.profile) ||
+              pavementPriority(other.feat) !== pavementPriority(f)) continue;
+          // Resolve coplanar overlaps at a side street before triangulation. The surveyed through
+          // surface wins over endpoint fans and over side streets lacking a photograph here.
+          if (other.rank>piece.rank || (other.rank===piece.rank && other.feat.wayId>f.wayId)) blockers.push(other);
+        }
+      }
+      if (piece.profile && !piece.left) {
+        for (const strip of grid.near(piece.box)) {
+          if (strip.left && strip.feat.drive && strip.feat.layer === f.layer) blockers.push(strip);
+        }
+      }
+      const finish = roadSkins[piece.profile] ?? kind.localRoad;
+      const gutterUV = finish === kind.localRoad || finish === kind.schoolRoad ? q => {
+        return [piece.uv(q)[0],f.half];
+      } : piece.uv;
+      for (const poly of cut(piece.p, blockers)) {
+        for (const patch of rampPatches(poly, piece.ramps)) {
+          if (piece.profile) drape(patch, f.height, finish, gutterUV);
+          else drape(patch, f.height, rodeo?kind.rodeoPaving:travelled?kind.travelled:visualSurface, pavementUV);
+        }
+      }
       if (f.drive) {
         if (f.riverDeck && piece.left) for (const edge of [piece.left,piece.right]) border(piece,edge,[],true);
-        laneLines(piece, near);
+        const extraWidth = apronHalf[piece.profile] || (rodeo ? 4.05 : 0);
+        if(piece.left && extraWidth>f.half){
+          // Paving continues past the vehicle lane to the narrow shop aprons.
+          const obstructions=near.filter(o=>o.feat!==f && (o.feat.drive || o.feat.crossing));
+          for(const side of [-1,1]){
+            const edge=side<0?piece.left:piece.right, offset=(extraWidth-f.half)*side;
+            if(offset*side<=0)continue;
+            const apron=[...edge, ...edge.slice().reverse().map(q=>[q[0]-piece.axis[1]*offset,q[1]+piece.axis[0]*offset])];
+            for(const part of cut(ccw(apron),obstructions))drape(part,f.height,piece.profile ? finish : kind.rodeoPaving,piece.uv);
+          }
+        }else laneLines(piece, near);
         continue;
       }
       if (!piece.left || f.crossing) continue;
@@ -1386,6 +1580,49 @@
         for (let j = 0; j < 4; j++) paint(lozenge[j], lozenge[(j + 1) % 4], 0.13, kind.white, pondBridge.height);
       }
     }
+    // Original stencil atlas, shared by every road sector. Source positions and bearings are
+    // estimated on the ground plane of each panorama; only the surveyed spots receive decals.
+    for (const [surface, outline] of survey?.corners || []) {
+      const finish = surface === "asphalt" ? kind.localRoad : kind.setts;
+      const uv = surface === "asphalt" ? () => [0,3] : uvWorld;
+      drape(outline,q=>flat(q)+pad+.011,finish,uv);
+    }
+    const stencils = {
+      "30": [0,1.45,2.7], outline30: [1,1.55,2.8], elder: [2,2.12,4.0],
+      child: [3,2.12,4.0], hatch: [4,3.05,2.8], lid: [5,.69,.69], arrow: [6,.85,2.5]
+    };
+    for (const [type,x,z,bearing] of survey?.marks || []) {
+      if (type === "hump") continue;
+      const angle=bearing*Math.PI/180, forward=[Math.sin(angle),-Math.cos(angle)], right=[-forward[1],forward[0]];
+      const at=(u,v)=>[x+right[0]*u+forward[0]*v,z+right[1]*u+forward[1]*v];
+      const rect=(w,l)=>[at(-w/2,-l/2),at(w/2,-l/2),at(w/2,l/2),at(-w/2,l/2)];
+      const top=q=>flat(q)+pad+.023;
+      if (type === "stone") {
+        const shape=rect(.43,1.34), stoneTop=q=>top(q)+.34;
+        drape(shape,stoneTop,kind.steel);
+        shape.forEach((q,i)=>wall(q,shape[(i+1)%4],top,stoneTop,kind.steel));
+      } else if (type === "bay") {
+        // The ends of the transverse parking dividers meet the painted edge of the alley.
+        paint(at(-1.04,0),at(1.5,0),.095,kind.white,top);
+      } else if (type === "grate") {
+        drape(rect(.36,.58),top,kind.drain,q=>[0,(q[0]-x)*forward[0]+(q[1]-z)*forward[1]]);
+      } else {
+        const [tile,w,l]=stencils[type];
+        drape(rect(w,l),top,kind.stencil,q=>{
+          const d=[q[0]-x,q[1]-z];
+          return [(tile%4+.5+dot(d,right)/w)/4,
+            1-(Math.floor(tile/4)*256+128-dot(d,forward)/l*192)/512];
+        });
+      }
+    }
+    for (const [pattern,x,z,r] of survey?.junctions || []) {
+      const brick = pattern === "brick";
+      const outline = brick ? [[x-r,z-r],[x+r,z-r],[x+r,z+r],[x-r,z+r]] :
+        Array.from({length:32},(_,i)=>{
+          const angle=i*Math.PI/16;return [x+r*Math.cos(angle),z+r*Math.sin(angle)];
+        });
+      drape(outline,q=>flat(q)+pad+.019,brick ? kind.rose : pattern === "rings" ? kind.rings : kind.plaza,q=>[q[0]-x,q[1]-z]);
+    }
     for (const h of humpList) {
       const { half, w, corner } = h;
       for (let i = 0; i < 8; i++) {
@@ -1399,20 +1636,52 @@
         );
       }
     }
+    // OSM tactile_paving=yes on lowered kerb nodes (campus-road-data.js).
+    // © OpenStreetMap contributors, ODbL 1.0: https://www.openstreetmap.org/copyright
+    // https://wiki.openstreetmap.org/wiki/Key:tactile_paving
+    // The 1.7 x 0.52 m yellow warning strip is an illustrative size and colour,
+    // not a measured campus detail. Clip it to the existing raised pavement.
+    // No changes to ramp height, roadAt, collision or walk-height calculations.
+    function tactileFootprint(node, near) {
+      const pt = [node.x, node.z];
+      const candidates = near.filter(o => o.left && o.ramps?.includes(node) &&
+        !o.feat.drive && !o.feat.bridge && !o.feat.crossing &&
+        o.feat.type !== "steps" && o.feat.lift > 0.07);
+      // A segment's bounding box can be near the kerb without its actual
+      // pavement being near it. Rank only strips with a real polygon overlap.
+      const options = [];
+      for (const o of candidates) {
+        const a = [pt[0] - o.axis[0] * 0.85, pt[1] - o.axis[1] * 0.85],
+          b = [pt[0] + o.axis[0] * 0.85, pt[1] + o.axis[1] * 0.85];
+        const strip = ccw(band(a, b, -0.26, 0.26));
+        const overlap = intersection(strip, o.p);
+        if (overlap.length < 3 || !overlap.some((p, i) =>
+          i > 1 && Math.abs(cross(overlap[0], overlap[i - 1], p)) > 1e-7)) continue;
+        options.push({ o, strip, score: (contains(o.p, ...pt) ? 0 : 10) + Math.abs(o.uv(pt)[0]) });
+      }
+      options.sort((a, b) => a.score - b.score);
+      if (!options.length) return [];
+      const { o, strip } = options[0], f = o.feat;
+      const blockers = near.filter(q => q.feat !== f && q.feat.layer === f.layer &&
+        (q.feat.drive || (f.synthetic && !q.feat.synthetic && !q.feat.drive) ||
+         (!f.island && q.feat.tag.area && !f.tag.area)));
+      const patches = [];
+      // A warning strip can cross a bend or a mesh seam. Use the same feature's
+      // adjacent pieces, but subtract previous patches to avoid double paint.
+      for (const host of candidates.filter(q => q.feat === f)) {
+        const part = intersection(strip, host.p);
+        if (part.length < 3) continue;
+        for (const p of cut(ccw(part), blockers.concat(patches.map(q => ({ p: q.poly }))))) {
+          if (!p.some((v, i) => i > 1 && Math.abs(cross(p[0], p[i - 1], v)) > 1e-7)) continue;
+          patches.push({ poly: ccw(p), host, uv: o.uv });
+        }
+      }
+      return patches;
+    }
     for (const node of tactiles) {
-      const pt = [node.x, node.z],
-        near = [...grid.near(node.box)];
-      const o = near
-        .filter((o) => o.left && !o.feat.drive && o.feat.lift > 0.07)
-        .sort((a, b) => Math.abs(a.uv(pt)[0]) - Math.abs(b.uv(pt)[0]))[0];
-      if (!o) continue;
-      const a = [pt[0] - o.axis[0] * 0.85, pt[1] - o.axis[1] * 0.85],
-        b = [pt[0] + o.axis[0] * 0.85, pt[1] + o.axis[1] * 0.85];
-      for (const q of cut(
-        band(a, b, -0.26, 0.26),
-        near.filter((q) => q.feat.drive)
-      ))
-        drape(q, (p) => o.feat.height(p) + 0.014, kind.tactile, o.uv);
+      for (const { poly, host, uv } of tactileFootprint(node, [...grid.near(node.box)]))
+        for (const patch of rampPatches(poly, host.ramps))
+          drape(patch, (p) => host.feat.height(p) + 0.014, kind.tactile, uv);
     }
     // The west access road continues around the woods. Only the surveyed straight has this cross section.
     for (const road of ways) {
@@ -1532,6 +1801,8 @@
           wall(top[i], top[(i + 1) % top.length], (p) => flat(p) + 0.14, y, kind.hedge);
       }
     }
+    const finePaint = new Set([kind.curb, kind.white, kind.yellow, kind.cream, kind.tactile,
+      kind.drain, kind.joint, kind.steel, kind.stencil]);
     for (const [sector, b] of chunks) {
       if (!b.index.length) continue;
       const g = new T.BufferGeometry();
@@ -1554,9 +1825,29 @@
           true
         )
       );
-      g.setIndex(b.index);
+      let coarseCount = b.index.length;
+      if (K.tier === "low") {
+        // Keep broad road surfaces first in the same index buffer. Subpixel paint and kerb
+        // details can then be skipped on distant sectors without a second mesh or draw.
+        const base = [], fine = [];
+        for (let i=0;i<b.index.length;i+=3) {
+          const dst = finePaint.has(b.pavement[b.index[i]]) ? fine : base;
+          dst.push(b.index[i],b.index[i+1],b.index[i+2]);
+        }
+        coarseCount = base.length;
+        g.setIndex(base.concat(fine));
+      } else g.setIndex(b.index);
+      g.computeBoundingBox();
       g.computeBoundingSphere();
-      const mesh = new T.Mesh(g, material);
+      const mesh = new T.Mesh(g, sector.startsWith("district-") ? districtMaterial : material);
+      if (coarseCount < b.index.length) {
+        mesh.onBeforeRender = (renderer,scene,camera) => {
+          const limit = Math.max(140,renderer.domElement.height*camera.projectionMatrix.elements[5]*.13);
+          if (g.boundingBox.distanceToPoint(camera.position)>limit) g.setDrawRange(0,coarseCount);
+        };
+        // Spatial queries outside the render pass still see the entire mapped surface.
+        mesh.onAfterRender = () => g.setDrawRange(0,Infinity);
+      }
       mesh.name = "road-surface-" + sector;
       mesh.receiveShadow = true;
       K.scene.add(mesh);

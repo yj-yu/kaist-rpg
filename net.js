@@ -68,6 +68,15 @@
       peer.label.material.map.dispose(); peer.label.material.dispose();
       peers.delete(peer.id);
     }
+    function updateCabSeats() {
+      for (const cab of K.vehicles.fleet) {
+        if (!cab.autonomous) continue;
+        const key=K.vehicles.networkId?.(cab);
+        let count=0;
+        if (key) for (const peer of peers.values()) if (peer.pose.rideId===key) count++;
+        if (count!==(cab.remoteRiders || 0)) K.vehicles.setCabRiders(cab,count);
+      }
+    }
     function updatePeers(rows) {
       const prior = peers.size, present = new Set();
       for (const p of rows) {
@@ -80,6 +89,7 @@
         peer.pose = p; peer.hp = p.hp;
       }
       for (const peer of peers.values()) if (!present.has(peer.id)) removePeer(peer);
+      updateCabSeats();
       if (prior !== peers.size && state === "online") K.emit("netStatus", status());
     }
     function separateSpawn() {
@@ -104,14 +114,16 @@
       v.x += (p.x - v.x) * mix; v.y += (p.y - v.y) * mix; v.z += (p.z - v.z) * mix;
       const angle = p.yaw - peer.yaw;
       peer.yaw += Math.atan2(Math.sin(angle), Math.cos(angle)) * mix;
-      const kind = p.vehicle, mesh = peer.mesh, proxyKind = kind && p.vehicleId == null ? kind : "";
+      const kind = p.vehicle, mesh = peer.mesh, proxyKind = kind && p.vehicleId == null && kind!=="cybercab" ? kind : "";
       peer.group.visible = Math.hypot(P.pos.x - v.x, P.pos.z - v.z) < 190;
       if (peer.proxyKind !== proxyKind) {
         clearProxy(peer);
         if (proxyKind) {
           const source = K.vehicles.fleet.find(car => car.model === kind && car.hp && !car.exploded);
-          if (kind === "patrol" || source) {
-            peer.proxy = kind === "patrol" ? K.vehicles.clonePatrol() : source.mesh.clone(); peer.proxy.name = "online-vehicle";
+          peer.proxy = kind === "patrol" ? K.vehicles.clonePatrol() :
+            (Object.hasOwn(FleetSpecs,kind) || kind==="shuttle" ? K.vehicles.cloneModel(kind) : source?.mesh.clone());
+          if (peer.proxy) {
+            peer.proxy.name = "online-vehicle";
             peer.proxy.position.set(0, .035, 0); peer.proxy.visible = true;
             const driver = peer.proxy.getObjectByName("driver"); if (driver) driver.visible = true;
             peer.group.add(peer.proxy); peer.proxyKind = proxyKind;
@@ -120,7 +132,7 @@
       }
       if (peer.proxy) {
         peer.proxy.position.set(v.x, v.y + .035, v.z);
-        peer.proxy.rotation.set(0, peer.yaw, 0, "YXZ");
+        peer.proxy.rotation.set(p.pitch || 0, peer.yaw, p.roll || 0, "YXZ");
       }
       const labelHeight = kind ? (kind === "shuttle" ? 3.75 : 2.3) : (peer.hp > 0 ? 2.12 : .90);
       peer.label.position.set(v.x, v.y + labelHeight, v.z);
@@ -146,8 +158,12 @@
     }
 
     function carPose(car) {
+      const riding = K.vehicles.passenger===car, key = K.vehicles.networkId?.(car) ?? null;
       return {x: car.x, y: car.mesh.position.y - .035, z: car.z, yaw: car.yaw, speed: car.speed,
-        vehicle: car.model, vehicleId: K.vehicles.networkId?.(car) ?? null, vehicleHp: car.hp};
+        pitch:car.mesh.rotation.x, roll:car.mesh.rotation.z, vehicle: car.modelId || car.model,
+        vehicleId:riding ? null : key, rideId:riding ? key : undefined, vehicleHp:car.hp,
+        ...(car.modelId==="roadster" ? {alt:car.alt,thrust:car.thrust,boost:car.boost} : {}),
+        ...(car.modelId==="sl63" ? {roofOpen:car.roofOpen} : {})};
     }
     function publishPose(force = false) {
       if (state !== "online") return;
@@ -176,6 +192,7 @@
       setHost(null);
       for (const key of pendingClaims.keys()) finishClaim(key, false);
       for (const peer of peers.values()) removePeer(peer);
+      updateCabSeats();
     }
     function leave() {
       drop(); room = null; token = ""; retry = 0; setState("offline");
@@ -209,6 +226,9 @@
         claims = message.claims || {}; updatePeers(message.players); setHost(message.host);
       } else if (t === "world") K.emit("netWorld", message.world);
       else if (t === "action") K.emit("netAction", {from: message.from, action: message.action});
+      else if (t === "rideFull" && K.vehicles.passenger && K.vehicles.networkId(K.vehicles.passenger)===message.rideId) {
+        K.vehicles.exitCab(true); K.toast?.(I18N.L("택시 만석","Taxi full"));
+      }
       else if (t === "released") K.emit("netRelease", message);
       else if (t === "carHit") K.emit("netCarHit", message);
       else if (t === "contact") K.emit("netContact", message);
@@ -302,7 +322,7 @@
       releaseVehicle(key, car) {
         if (!key || !id || claims[key] !== id) return;
         car ||= K.vehicles.fleet.find(v => K.vehicles.networkId(v) === key);
-        send({t: "release", vehicleId: key, pose: car && carPose(car)});
+        send({t: "release", vehicleId: key, pose: car && {...carPose(car),coasting:car.mode==="coasting"}});
         delete claims[key];
       }
     };
