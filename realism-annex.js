@@ -120,10 +120,16 @@
     panel(half*.69,half*.69+.035,foot+.88,foot+1.19,.084,"#b3b9b8","paint");
   }
   function portal(c,x,w,h,z=0) {
-    glazedEntrance(c,x,.035,z-.11,w-.38,h-.25);
-    c.box(x-w/2,.02,z-.29,.22,h,.56,"#80888a");
-    c.box(x+w/2,.02,z-.29,.22,h,.56,"#80888a");
-    c.box(x,h-.25,z-.31,w+.23,.27,.65,"#969d9c");
+    const side=w/2, depth=.65;
+    glazedEntrance(c,x,.035,z-.12,w-.38,h-.39);
+    // The steel portal and the blue lower panels stand in front of the shopfront.
+    for(const sign of [-1,1]){
+      c.box(x+sign*side,.025,z-depth/2,.23,h,depth,"#505b64","paint");
+      c.box(x+sign*(side-.38),.03,z-.40,.70,.63,.41,"#31589b","paint");
+      c.box(x+sign*(side-.38),.65,z-.40,.73,.035,.43,"#62758b","paint");
+    }
+    c.box(x,h-.26,z-depth/2,w+.23,.26,depth,"#58626b","paint");
+    c.box(x,h-.44,z-.24,w-.21,.18,.30,"#909a9c","paint");
   }
   function shutter(c,x,w,h,tint="#bac0be") {
     c.box(x,.03,-.09,w+.14,h+.1,.22,"#898f8d");
@@ -284,7 +290,16 @@
       beam(c,[x,top-.52,z],[x,top-.18,z+direction*.45],.13,.095,"#705946");
     }
   }});
-  add([1527188982],{custom:true,skirt:false,height:3.05,floors:1,detail:picnic});
+  add([1527188982],{custom:true,skirt:false,height:3.05,floors:1,detail(c){
+    picnic(c);
+    const {l,r,a,b}=dimensions(c);
+    for(const x of [l+(r-l)*.075,r-(r-l)*.075])for(const z of [a+(b-a)*.075,b-(b-a)*.075]){
+      const y=c.groundAt(x,z);
+      c.box(x,y-.04,z,.38,.30,.38,"#aba89c","stone");
+      const bottom=y+.25;
+      c.box(x,bottom,z,.27,2.18-bottom,.27,"#795e4c","paint");
+    }
+  }});
   add([1527194899],{custom:true,skirt:false,openPassage:true,height:3.05,floors:1,detail(c){picnic(c,true);}});
   add([1526678771,1527429164,1528041913],{custom:true,skirt:false,height:2.66,floors:1,detail:latticeShelter});
   add([1528380344],{custom:true,skirt:false,floors:1,height:3.15,detail(c){
@@ -324,11 +339,18 @@
     for(let i=0;i<4;i++){
       const x=(i/3-.5)*cover,foot=c.groundAt(x,8.2)-.12;
       c.box(x,foot,8.2,.72,7.55-foot,.85,"#bbbdba");
-      c.face([[x-.36,7.55,7.78],[x-.36,7.55,8.62],[x-.36,8.1,8.25]],"#c2c4c0","paint");
+      const ridge=xx=>[[xx,7.55,7.78],[xx,7.55,8.62],[xx,8.1,8.25]];
+      const ends=[ridge(x-.36),ridge(x+.36)];
+      for(const end of ends)c.face(end,"#c2c4c0","paint");
+      for(const e of [1,2]){
+        const f=(e+1)%3;
+        c.face([ends[0][e],ends[0][f],ends[1][f],ends[1][e]],"#bbc1bb","paint");
+      }
       c.face([[x-.10,5.18,7],[x+.10,5.18,7],[x+.10,6.04,2],[x-.10,6.04,2]],"#929b9a");
     }
     for(const y of [3.75,5.32,6.55])c.box(0,y,8.22,cover+.42,.38,.47,"#b7bab6");
     c.box(0,6.64,4.9,cover+1.15,.52,7.8,"#c0c5c0");
+    c.sign("E17",-cover*.36,7.02,8.84,Math.min(2.2,cover*.16),.68,{paper:null,ink:"#a36036"},[0,1]);
   }});
   add([1524527051],{custom:true,front:327,anchor:[572.1,123.6],floors:3,height:9.4,detail(c){
     const concrete="#a6a8a3", steel="#67767b";
@@ -349,9 +371,11 @@
         if(j%10===0 && (Math.abs(z)>.3 || Math.abs(x-gateX)>gateWidth/2+.4))
           c.box(x,0,z,.32,9.1,.36,concrete);
         const low=Math.abs(z)<.35 && Math.abs(x-gateX)<gateWidth*.55?3.9:2.65;
-        const shade=["#9eacc8","#6a91b6","#b3bac3","#b6b48e","#7a8fa9"][j%5];
-        c.face([perimeter(t,low,-.22),perimeter(t,low,.22),perimeter(t,9.86,.22),perimeter(t,9.86,-.22)],shade,"paint");
-        c.face([perimeter(t,low,.22),perimeter(t+.085/len,low,.22),perimeter(t+.085/len,9.86,.22),perimeter(t,9.86,.22)],shade,"paint");
+        const shade=["#728bba","#4f83ad","#a9b6c3","#aeac86","#667f9d"][j%5];
+        // The leading lip is visible from the gate as well as across the parking aisle.
+        const tip=t+.12/len;
+        c.face([perimeter(t,low,-.22),perimeter(tip,low,.22),perimeter(tip,9.86,.22),perimeter(t,9.86,-.22)],shade,"paint");
+        c.face([perimeter(tip,low,.22),perimeter(tip+.085/len,low,.22),perimeter(tip+.085/len,9.86,.22),perimeter(tip,9.86,.22)],"#c2ccd4","paint");
       }
     }
     const green="#376358";
@@ -415,6 +439,13 @@
   add([1529364868],{anchor:[219.85,-622.17],style:"utility",finish:"corrugated",wall:"#d0d2ce",roof:"#a6aca8",front:"W",plain:true,floors:1,height:4.1,
     detail(c){
       const w=Math.min(3.4,c.width*.66);
+      // Horizontal overlaps in the pale front panels terminate at the service doors.
+      const half=c.width/2, jamb=w/2+.09;
+      c.face([[-half,0,-.016],[half,0,-.016],[half,c.height,-.016],[-half,c.height,-.016]],"#d4d6d3","paint");
+      for(let y=.34;y<c.height;y+=.34){
+        const spans=y<2.53?[[-half,-jamb],[jamb,half]]:[[-half,half]];
+        for(const [l,r] of spans)c.face([[l,y,-.024],[r,y,-.024],[r,y+.021,-.024],[l,y+.021,-.024]],"#aab1ae","paint");
+      }
       c.box(0,.015,-.58,w+.45,.06,1.18,"#a5a6a1","stone");
       c.box(0,.06,-.06,w+.16,2.47,.13,"#959b98");
       for(const side of [-1,1]){
@@ -482,8 +513,14 @@
       const w=3.95, cx=-c.width*.34;
       const landing=entranceStairs(c,cx,w+.74,1.54,3,.35,.15);
       glazedEntrance(c,cx,landing,-.10,w-.22,2.72);
-      for(const side of [-1,1])c.box(cx+side*(w/2+.38),landing,-.75,.67,2.90,1.5,"#a3a29c");
-      c.box(cx,landing+2.90,-.88,w+1.65,.6,1.85,"#c2c1bd");
+      for(const side of [-1,1]){
+        const x=cx+side*(w/2+.38);
+        c.box(x,landing,-.75,.67,2.90,1.5,"#aaa6a1","stone");
+        c.box(x,landing+.012,-.76,.71,.17,1.54,"#868788","stone");
+      }
+      c.box(cx,landing+2.90,-.88,w+1.65,.6,1.85,"#ada9a7","stone");
+      c.box(cx,landing+2.905,-1.79,w+1.66,.061,.075,"#777977","paint");
+      for(const dx of [-1.45,0,1.45])c.box(cx+dx,landing+2.883,-1.32,.11,.018,.11,"#d9d8ce","paint");
     }});
   // The north retaining wall has a person-sized opening onto the sheltered paving.
   add([468197980],{custom:true,openPassage:true,skirt:false,front:"N",floors:1,height:3.45,detail(c){
@@ -575,6 +612,11 @@
       const posts=Math.ceil(len/2.55);
       for(let j=0;j<posts;j++){const [x,,z]=p(j/posts,0);c.box(x,top+.48,z,.06,1.04,.06,"#787e7d");}
     }
+    // On the long road-facing wall, a single short framed window sits back from the vehicle opening.
+    const road=edgeFace(c,[756.6,35.4],[737.4,5.7],237);
+    road(.202,.264,1.19,2.06,.022,"#c5c2b4","paint");
+    road(.205,.261,1.25,1.99,.033,"#495a59","glass");
+    road(.232,.234,1.25,1.99,.045,"#c1c4bb","paint");
     c.box(0,0,c.depth*.68,Math.min(5,c.width*.77),top,.25,"#74797a");
   }});
   // The portico and the school share a threshold. Open bays lead all the way
@@ -703,7 +745,7 @@
     }});
   add([1525253289],{floors:2,
     front:29,height:7.2,custom:true,detail(c){
-    outline(c,0,3.4,"#b9bab9","#9a9c97");
+    outline(c,0,3.4,"#b9bab9","#9a9c97","stone");
     const n=Math.max(2,Math.floor(c.width/4));
     for(let i=0;i<n;i++)windowBay(c,c.width*((i+.5)/n-.5),.32,-.055,c.width/n*.76,1.92,3);
     for(let i=0;i<=n*2;i++){
@@ -722,30 +764,88 @@
     for(const x of [-.34,0,.34])c.box(c.width*x,6.34,c.depth*.43,.44,.39,c.depth*.84,"#44484e");
     c.box(0,6.36,-.06,c.width+.44,.63,.66,"#43484e");
     c.box(0,6.36,c.depth*.86,c.width+.3,.63,.48,"#53565a");
-    c.box(c.width*.31,.15,-.12,.095,3.06,.12,"#777c7c");
+    // The service screen occupies just the right end of the upper terrace.
+    const screenWidth=Math.min(3.1,c.width*.22), screenX=c.width/2-screenWidth*.55;
+    for(let j=0;j<14;j++){
+      const y=3.46+j*.165, z=.65+j*.036;
+      c.face([[screenX-screenWidth/2,y,z],[screenX+screenWidth/2,y,z],
+        [screenX+screenWidth/2,y+.095,z+.085],[screenX-screenWidth/2,y+.095,z+.085]],"#888e89","paint");
+    }
+    for(const edge of [-1,1]){
+      const x=screenX+edge*(screenWidth/2-.055);
+      beam(c,[x,3.4,.68],[x,5.71,1.18],.065,.07,"#69706e");
+    }
+    const conduitX=-c.width*.39;
+    c.box(conduitX,.12,-.095,.068,2.08,.075,"#8b9290");
+    c.box(conduitX,2.2,-.11,.21,.24,.12,"#a4a9a5");
   }});
   add([1526087617],{anchor:[95.52,496.2],roof:"#9aa791",bay:3.5,
     front:188,floors:4,height:16.5,style:"glass",wall:"#dadbd7",glass:"#719db1",trim:"#d4d9d5",
     openings:{width:.97,sill:.085,head:.85,bay:2.5,sash:"single"},
     detail(c){
-      const n=Math.max(3,Math.round(c.width/4.2));
-      for(let j=0;j<n;j++){
-        const x=c.width*((j+.5)/n-.5);
-        c.box(x,3.59,-.10,.36,c.height-3.76,.19,"#a45d55");
+      const n=Math.max(3,Math.round(c.width/4.2)), story=(c.height-.22)/c.floors;
+      // White slab edges run across the red vertical panels on every upper floor.
+      for(let level=1;level<c.floors;level++){
+        const y=level*story;
+        c.box(0,y-.18,-.12,c.width,.32,.27,"#dfdcd0","stone");
+        for(let j=0;j<n;j++){
+          const x=c.width*((j+.5)/n-.5);
+          c.box(x,y+.14,-.091,.44,story-.32,.19,"#a65d57","panel");
+        }
       }
       const x=c.localPoint(95.52,496.2)[0],w=c.width*.43;
       glazedEntrance(c,x,.04,-.15,w,2.83);c.box(x,2.91,-.83,w+.6,.27,1.73,"#9e494a");
     }});
   add([1527188981],{anchor:[-140.56,44.73],style:"utility",roof:"#8ba8b6",glass:"#638088",trim:"#c9c9c2",bay:3.5,floors:1,
-    front:165,finish:"corrugated",wall:"#c9cbc6",height:4.15,openings:{width:.36,sill:.29,head:.65,bay:3.9},
+    front:165,finish:"corrugated",wall:"#dadbd5",height:4.15,openings:{width:.36,sill:.29,head:.65,bay:3.9},
     elevations:{front:{blank:true}},detail(c){
-      gable(c,1.49,"#96a8b1","#c9cbc6");shutter(c,0,c.width*.26,3.15);
+      gable(c,1.49,"#adb7b7","#dadbd5");
+      // The broad centre doors meet at a vertical seam below a straight metal track.
+      const w=c.width*.29;
+      c.box(0,.03,-.095,w+.17,3.24,.11,"#7f8988","paint");
+      for(const side of [-1,1]){
+        c.box(side*w*.25,.055,-.16,w*.5-.025,3.14,.085,"#d0d3ce","paint");
+        c.box(side*.092,1.00,-.233,.025,.24,.073,"#798181","paint");
+      }
+      c.box(0,3.24,-.24,w+.49,.125,.48,"#85908f","paint");
       for(const side of [-1,1])windowBay(c,c.width*.30*side,1.04,-.08,1.13,1.17);
     }});
   add([1527194901],{anchor:[-22.73,42.26],style:"panel",roof:"#79847e",trim:"#cbccc4",bay:3.5,floors:1,
     front:327,wall:"#d3d4cc",glass:"#75918a",height:4.18,
     openings:{sill:.33,head:.71,width:.55},elevations:{front:{blank:true}},
-    detail(c){mappedDoor(c,-22.73,42.26,1.75);windowBay(c,-c.width*.07,.50,-.13,c.width*.69,1.78,4);c.box(0,2.92,-.49,c.width*.91,.24,.95,"#a6aca5");}});
+    detail(c){
+      const w=c.width,h=c.height;
+      // The northwest wall leans outward above a single large glazed bay.
+      // Its opaque end has two narrow openings cut through the siding.
+      const point=(u,y)=>[u*w,y,-.10-.42*y/h];
+      const panel=(u,v,lo,hi,tint,finish)=>c.face([point(u,lo),point(v,lo),point(v,hi),point(u,hi)],tint,finish);
+      const sill=1.35,head=2.74;
+      for(const [u,v] of [[-.5,-.42],[.08,.16],[.25,.34],[.43,.50]])panel(u,v,0,h,"#cccec8","paint");
+      for(const [u,v] of [[.16,.25],[.34,.43]]){
+        panel(u,v,0,sill,"#cccec8","paint");panel(u,v,head,h,"#cccec8","paint");
+        c.face([point(u,sill),point(v,sill),[v*w,sill,-.046],[u*w,sill,-.046]],"#8c9690","paint");
+        for(const edge of [u,v])c.face([point(edge,sill),point(edge,head),[edge*w,head,-.046],[edge*w,sill,-.046]],"#929c96","paint");
+        c.face([point(v,head),point(u,head),[u*w,head,-.046],[v*w,head,-.046]],"#909890","paint");
+        c.face([[u*w,sill,-.05],[v*w,sill,-.05],[v*w,head,-.05],[u*w,head,-.05]],"#405350","glass");
+      }
+      panel(-.42,.08,0,.18,"#a8aaa1","paint");
+      panel(-.42,.08,2.62,h,"#cccec8","paint");
+      for(let y=.34;y<h;y+=.34){
+        const spans=y<sill || y>head?[[.08,.50]]:[[.08,.16],[.25,.34],[.43,.50]];
+        if(y>2.62)spans.push([-.5,.08]);
+        else spans.push([-.5,-.42]);
+        for(const [l,r] of spans){
+          const seam=(u,v)=>{const q=point(u,v);q[2]-=.008;return q;};
+          c.face([seam(l,y),seam(r,y),seam(r,y+.022),seam(l,y+.022)],"#aeb6b2","paint");
+        }
+      }
+      windowBay(c,-.17*w,.18,-.13,.50*w,2.44,2);
+      c.box(-.17*w,2.62,-.48,w*.54,.16,.83,"#a6ada8","paint");
+      for(const u of [-.5,.5])c.face([point(u,0),point(u,h),[u*w,h,.04],[u*w,0,.04]],"#c6c9c3","paint");
+      c.face([point(-.5,h),point(.5,h),[w*.5,h,.04],[-w*.5,h,.04]],"#aab1aa","paint");
+      mappedDoor(c,-22.73,42.26,1.75);
+    }});
+
   add([1527207787],{front:146,custom:true,floors:1,height:1.46,detail(c){
     const {l,r,a,b}=dimensions(c),cx=(l+r)/2,cz=(a+b)/2;
     outline(c,0,.31,"#b4b2ae","#a6a5a3");
@@ -909,8 +1009,13 @@
         }
       }
     }
-    const w=2.55;
-    glazedEntrance(c,0,.035,-.12,w,2.08);
+    // The pale paired leaves sit in shadow below the blue hood.
+    const w=2.55,doorWidth=1.80;
+    c.box(0,.02,-.08,doorWidth+.14,2.16,.18,"#859399","paint");
+    for(const side of [-1,1]){
+      c.box(side*doorWidth*.25,.06,-.19,doorWidth*.49,2.07,.065,"#b9c4c3","paint");
+      c.box(side*.085,.92,-.24,.026,.22,.04,"#819195","paint");
+    }
     for(const side of [-1,1])windowBay(c,side*c.width*.39,1.02,-.07,1.1,.69,2);
     for(let j=0;j<10;j++){
       const arch=n=>{const t=n*Math.PI/10;return [-w*.56*Math.cos(t),2.15+.88*Math.sin(t)];};

@@ -124,7 +124,7 @@
 | 대상 | 이번에 맞춘 부분 |
 | --- | --- |
 | W1 응용공학동과 세 학과동 | 적갈색 벽 끝에서 앞으로 나오는 회색 패널에 두께를 주고 옆면과 상부를 닫았다. [응용공학동 전경](https://www.kaist.ac.kr/site/map/index.html?mng_no=30) |
-| W4-1 여울관, W4-2 나들관 | 흰 핀 사이의 유리, 하단 패널, 얇은 가로 창틀의 끝을 같은 기울기로 잘랐다. 옆에서 볼 때 가로 창틀이 금색이나 청색 가장자리 안으로 튀어나오던 부분을 고쳤다. 필로티 뒤의 유리벽에서는 색이 들어간 세로틀을 좁혔다. [여울관](https://www.kaist.ac.kr/site/map/index.html?mng_no=161) [나들관](https://www.kaist.ac.kr/site/map/index.html?mng_no=162) |
+| W4-1 여울관, W4-2 나들관 | 흰 핀 사이의 유리, 하단 패널, 얇은 가로 창틀의 끝을 같은 기울기로 잘랐다. 옆에서 볼 때 가로 창틀이 금색이나 청색 가장자리 안으로 튀어나오던 부분을 고쳤다. 필로티 유리창의 세로틀 폭을 조정했다. 여울관 주차장 쪽은 넓은 황색 패널과 가운데의 이음이 확인되어, 그 구간에는 불투명 패널 두 장을 배치했다. [주차장 쪽 여울관 1층](https://map.naver.com/p?p=gguQfr6GqR7eKGxodyvvfQ,61.3,-1.3,25.0,Float) [여울관](https://www.kaist.ac.kr/site/map/index.html?mng_no=161) [나들관](https://www.kaist.ac.kr/site/map/index.html?mng_no=162) |
 | W8-1 중앙분석센터 | 흰 기둥 위 세 층의 청색 유리에서 층 경계와 중간 가로 창틀을 나눴다. 돌출된 유리동의 짧은 옆면에도 같은 높이의 창틀이 돌아간다. [중앙분석센터 전경](https://www.kaist.ac.kr/site/map/index.html?mng_no=181) |
 | W13 메타융합관 | 층마다 다른 파란색을 칠하던 창을 연속된 청색 유리로 바꾸고, 그 사이의 은색 수직 패널과 저층 외장에는 각각 패널 재질을 지정했다. 모서리를 돌아가는 유리의 밝기는 보는 방향과 하늘빛에 따라 달라진다. [학교 전경](https://www.kaist.ac.kr/site/map/index.html?mng_no=561) [준공 사진](https://www.kaist.ac.kr/news/html/news/?mng_no=38290&mode=V) |
 

@@ -167,6 +167,14 @@
     roadSection([-285.8, 465.7], [-372.1, 301.5], 3.4);
     roadSection([623, -88.6], [720.1, -12.5], 3.05);
 
+    // W4-1: the parking-side glazing and its yellow infill reach the same
+    // forecourt as the entrance. The ridge in the coarse DEM hid 1.3 m of wall.
+    if (data.b.some((b) => b.in && b.d === "W4-1")) {
+      const entranceLevel = hAt(-287.5,378);
+      const parkingApron = [[-337,338],[-321,330],[-298,373],[-313,381]];
+      grade([parkingApron], () => entranceLevel, 4, 11);
+    }
+
     // 마당 남쪽 차량 진입로의 DEM 종단을 먼저 연결해, 계단 보정의 끝에 골이 생기지 않게 한다.
     roadSection([-153.4, -22.8], [-149.34, -9.40], 2.8, 5);
     // 교육지원동 서쪽 부속동의 도로에서 네 단짜리 현관까지는 폭 7m의 한 마당이다.

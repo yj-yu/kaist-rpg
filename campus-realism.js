@@ -182,7 +182,7 @@
     };
     return mat;
   }
-  // 창 한 칸의 단면. z=0인 벽에서 유리는 17cm 들어가고 창턱은 앞으로 돌출된다.
+  // 벽에서 약 15cm 들어간 유리면과 벽 앞으로 10cm 돌출한 창턱.
   const sashIndex = { pair: 0, transom: 1, single: 2, triple: 3 };
   function windowGeometry() {
     const b = buffer();
@@ -192,12 +192,28 @@
       const inner=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
       for(let i=0;i<4;i++) {const j=(i+1)%4;face(b,[[...outer[i],z0],[...outer[j],z0],[...inner[j],z1],[...inner[i],z1]],tint);}
     };
-    ring(-.485,-.475,.485,.475,.004,-.135,"#8d9291");
-    // 유리 가장자리는 안쪽 창틀 뒤로 물려서 사선 시점에서도 틈이 보이지 않게 한다.
+    // Close profiles use lateral coordinates in metres. In the vertex shader only
+    // their span stretches with the opening, preserving a 46 mm face on a wide bay.
+    function mullion(kind) {
+      const back=-.143, lip=-.087;
+      const surface=(left,right,z0,z1,tint)=>face(b,[
+        [left,-.5,z0],[right,-.5,z1],[right,.5,z1],[left,.5,z0]
+      ],tint,kind);
+      surface(-.023,-.023,back,lip,"#697476");
+      surface(-.023,.023,lip,lip,"#b4bcbc");
+      surface(.023,.023,lip,back,"#647074");
+    }
+    mullion(2); // Centred upright, or the first upright of a three-light sash.
+    mullion(3); // The second section is either another upright or a horizontal rail.
+    const revealStart=b.idx.length;
+    ring(-.498,-.498,.498,.498,.004,-.142,"#90958e");
+    face(b,[[-.5,-.50,.10],[.5,-.50,.10],[.5,-.47,-.13],[-.5,-.47,-.13]],"#b2b7b0");
+    face(b,[[-.5,-.032,.10],[.5,-.032,.10],[.5,0,.10],[-.5,0,.10]],"#89918c",5);
     const glassStart=b.idx.length;
     quad(-.5,-.5,.5,.5,-.146,"#eff6fc",1);
-    face(b,[[-.5,-.50,.10],[.5,-.50,.10],[.5,-.47,-.13],[-.5,-.47,-.13]],"#b0b3ae");
-    const g=geometry(b);g.userData.glassStart=glassStart;return g;
+    const g=geometry(b);
+    g.userData.revealStart=revealStart; g.userData.glassStart=glassStart;
+    return g;
   }
   function frame(a,b) {
     const dx=b[0]-a[0], dz=b[1]-a[1], len=Math.hypot(dx,dz);
@@ -471,8 +487,22 @@
           varying float pane; varying vec2 insideOffset;\n`;
         s.vertexShader = "attribute float surfaceKind; attribute float sash; attribute vec2 roomState;\n" + interfaces + s.vertexShader;
         s.fragmentShader = "uniform float kaistNightWindow;\n" + interfaces + s.fragmentShader;
+        s.vertexShader=s.vertexShader.replace("#include <beginnormal_vertex>",`#include <beginnormal_vertex>
+          if (surfaceKind == 3. && sash == 1.) objectNormal.xy = vec2(-normal.y,normal.x);`);
         s.vertexShader=s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
           paneSize = vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));
+          if (surfaceKind == 3. && sash == 1.) {
+            transformed.xy = vec2(-position.y, .214 + position.x/paneSize.y);
+            transformed.z += .004; // The toplight rail laps the vertical section.
+          } else if (surfaceKind == 2. || surfaceKind == 3.) {
+            bool triple = sash == 3.;
+            bool visible = surfaceKind == 2. ? sash != 2. : triple;
+            float centre = triple ? (surfaceKind == 2. ? -1./6. : 1./6.) : 0.;
+            transformed.x = centre + position.x/paneSize.x;
+            if (!visible) transformed=vec3(0.,0.,-.146);
+          } else if (surfaceKind == 5.) {
+            transformed.y = -.5 + position.y/paneSize.y;
+          }
           opening = vec4(position.xy * paneSize, sash, position.y + .5);
           room = roomState;
           // Project the line of sight another 18 cm into the room, to the blind.
@@ -503,7 +533,12 @@
               shadeCover = smoothstep(shadeBottom-aa.y*.5,shadeBottom+aa.y*.5,behindY)
                 * smoothstep(-aa.x,aa.x,paneSize.x*.5-abs(opening.x+insideOffset.x));
             }
-            diffuseColor.rgb *= .65 + .28*opening.w;
+            // The wall return and lintel shade the edge of the room through
+            // the glazing. Their projected edge changes as the observer walks.
+            vec2 roomEdge = .5*paneSize - abs(opening.xy+insideOffset);
+            float headShadow = smoothstep(-aa.y,.14+aa.y,.5*paneSize.y-behindY);
+            float jambShadow = smoothstep(-aa.x,.09+aa.x,roomEdge.x);
+            diffuseColor.rgb *= (.61 + .29*opening.w) * (.72+.28*headShadow*jambShadow);
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.39,.39,.33),.69*shadeCover);
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.042,.052,.054),frameCover);
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.27,.30,.30),max(metal.x,metal.y));
@@ -536,12 +571,16 @@
           m.set(nz*w,0,nx,x, 0,h,0,y, -nx*w,0,nz,z, 0,0,0,1); panes.setMatrixAt(i,m);
           panes.setColorAt(i,c.copy(color(glass)).multiplyScalar(shade));
         });
-        // The 17 cm recess is subpixel at this distance. Keep the same glass and lit rooms.
+        // Keep the projected sash in the glass shader at every distance. The
+        // separate aluminium sections matter only within a few dozen metres.
+        // A sector shares one draw call for all three levels of detail.
         panes.computeBoundingBox();
         panes.onBeforeRender=(renderer,scene,camera)=>{
-          const distance=Math.max(100,renderer.domElement.height*camera.projectionMatrix.elements[5]*.12);
-          if(panes.boundingBox.distanceToPoint(camera.position)>distance)
-            windowFrame.setDrawRange(windowFrame.userData.glassStart,6);
+          const focalPixels=renderer.domElement.height*camera.projectionMatrix.elements[5]*.5;
+          const range=panes.boundingBox.distanceToPoint(camera.position);
+          const start=range>Math.max(100,.24*focalPixels) ? windowFrame.userData.glassStart
+            : range>Math.max(22,.050*focalPixels) ? windowFrame.userData.revealStart : 0;
+          windowFrame.setDrawRange(start,windowFrame.index.count-start);
         };
         panes.onAfterRender=()=>windowFrame.setDrawRange(0,Infinity);
         panes.name="campus-windows-"+key;panes.receiveShadow=true;panes.computeBoundingSphere();meshes.push(panes);
