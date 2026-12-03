@@ -22,6 +22,7 @@ K.onBuilt(()=>{
  menu.innerHTML='<div class="book"><nav class="gm-tabs" role="tablist" aria-label="'+L("게임 메뉴","Game menu")+'"></nav><section class="gm-page" role="tabpanel"><header class="gm-head"><h2 id="gk-menu-title"></h2><span class="sub" id="gk-menu-sub"></span><span class="sp"></span><button type="button" class="gm-x" id="gk-menu-close" aria-label="'+L("닫기","Close")+'">✕</button></header><div class="gm-body" id="gk-menu-body"></div></section></div>';
  const tabHost=menu.querySelector(".gm-tabs");for(const [id,icon,label] of tabs){const b=document.createElement("button");b.type="button";b.role="tab";b.dataset.tab=id;b.id="gk-tab-"+id;b.innerHTML='<span aria-hidden="true">'+icon+'</span><span>'+label+'</span>';b.addEventListener("click",()=>showTab(id));tabHost.append(b);}
  document.body.append(menu);
+ let storyCategory="life",storyFilter="available",storyPage=0;
  let currentTab="char",resumeSpeed=K.clock?.speed||1,overlayPaused=false;
  const body=$("gk-menu-body");
  function button(label,fn,primary=false){const b=document.createElement("button");b.type="button";b.textContent=label;if(primary)b.classList.add("pri");b.addEventListener("click",fn);return b;}
@@ -39,6 +40,38 @@ K.onBuilt(()=>{
    const progress=document.createElement("div");progress.className="gm-xp";const fill=document.createElement("i");const lo=R.need(lv),hi=R.need(lv+1);fill.style.width=Math.round((S.xp-lo)/(hi-lo)*100)+"%";progress.append(fill);card.append(progress);
    body.append(button(L("캠퍼스 지도 열기","Open campus map"),openMap,true));
   }else if(currentTab==="quests"){
+   const stories=K.campusStories,st=stories?.status();
+   if(st){
+    const sec=section(L("📚 KAIST 캠퍼스 스토리 (창작)","📚 KAIST campus stories (fictional)"),st.ready?L("완료 ","Completed ")+st.completed+"/"+st.total:L("이야기를 불러오는 중","Loading stories"));
+    if(st.active){
+     const a=st.active,p=document.createElement("p");p.textContent=a.title+" ("+(a.step+1)+"/"+a.total+") / "+a.location;sec.append(p);
+     const d=document.createElement("p");d.textContent=a.npc+": "+a.text;sec.append(d);
+     sec.append(button(L("목적지 지도","Destination map"),()=>focusDestination(a.building,a.building.c,a.location),true));
+     const hint=document.createElement("p");hint.textContent=L("목적지 건물 옆에서 E를 눌러 NPC와 대화하세요.","Press E beside the destination building to talk.");sec.append(hint);
+     sec.append(button(L("포기 (진행 초기화)","Abandon (reset progress)"),()=>{if(confirm(L("이 이야기의 진행을 초기화할까요?","Reset progress in this story?")))stories.cancel();}));
+    }
+    if(st.ready){
+     const cat=document.createElement("select");cat.setAttribute("aria-label",L("스토리 유형","Story category"));
+     for(const [id,label] of Object.entries(stories.categories)){const o=document.createElement("option");o.value=id;o.textContent=L(...label);cat.append(o);}
+     cat.value=storyCategory;cat.onchange=()=>{storyCategory=cat.value;storyPage=0;showTab("quests");};
+     const filter=document.createElement("select");filter.setAttribute("aria-label",L("퀘스트 상태","Quest status"));
+     for(const [id,label] of [["available",L("진행 가능","Available")],["all",L("모든 이야기","All stories")],["done",L("완료한 이야기","Completed")]]){const o=document.createElement("option");o.value=id;o.textContent=label;filter.append(o);}
+     filter.value=storyFilter;filter.onchange=()=>{storyFilter=filter.value;storyPage=0;showTab("quests");};sec.append(cat,filter);
+     const all=stories.list(storyCategory).filter(q=>storyFilter==="all"||(storyFilter==="done"?q.done:q.unlocked&&!q.done));
+     const pageSize=6;storyPage=Math.min(storyPage,Math.max(0,Math.ceil(all.length/pageSize)-1));
+     for(const q of all.slice(storyPage*pageSize,(storyPage+1)*pageSize)){
+      const row=document.createElement("article");row.className="gm-q"+(q.done?" done":"");
+      const title=document.createElement("b");title.textContent=(q.done?"✓ ":q.unlocked?"":"🔒 ")+q.title;
+      const intro=document.createElement("p");intro.textContent=q.intro;
+      const meta=document.createElement("small");meta.textContent=q.location+" / "+q.total+L(" 단계"," stages")+" / "+q.xp+" XP";row.append(title,intro,meta);
+      if(!q.unlocked){const prereq=document.createElement("small");prereq.textContent=L("선행: ","Requires: ")+q.requires.join(", ");row.append(prereq);}
+      else if(!q.done&&!q.active){const start=button(L("퀘스트 수락","Accept quest"),()=>stories.start(q.id),true);start.disabled=!!st.active;row.append(start,button(L("시작 장소 지도","Start location map"),()=>focusDestination(q.building,q.building.c,q.location)));}
+      sec.append(row);
+     }
+     if(!all.length){const empty=document.createElement("p");empty.textContent=L("이 조건의 이야기가 없어요. 다른 유형이나 상태를 선택해 보세요.","No matching stories. Try another category or status.");sec.append(empty);}
+     if(all.length>pageSize){const prev=button(L("이전","Previous"),()=>{storyPage--;showTab("quests");}),next=button(L("다음","Next"),()=>{storyPage++;showTab("quests");});prev.disabled=storyPage===0;next.disabled=(storyPage+1)*pageSize>=all.length;const page=document.createElement("small");page.textContent=(storyPage+1)+"/"+Math.ceil(all.length/pageSize);sec.append(prev,page,next);}
+    }
+   }
    const gs=K.waterbirds?.gooseStatus?.();
    if(gs){const sec=section(L("🪿 QUACKIST (창작)","🪿 QUACKIST (fictional)"),L("오리연못 주변 거위 12m 안에서 G로 빙의하세요. 두 동료를 모아 캠퍼스 연구에 도전하세요.","Press G within 12 m of a goose near the pond. Recruit two companions to tackle campus research."));const p=document.createElement("p");p.textContent=L("점령 ","Captured ")+gs.captured+" / "+L("보급소 ","Supply stations ")+gs.supplies+" / "+(gs.peace?L("평화 협정 완료","Peace treaty signed"):gs.degree?L("꽥꽥 공학사","Honk Engineering degree"):L("식당, 강의동, 도서관 학위","Degree: food, lecture, library"));sec.append(p);sec.append(button(L("가까운 거위 지도","Nearest goose map"),()=>{const c=K.waterbirds.nearestGoosePoint?.();if(c)focusDestination(null,c,L("가까운 거위 (현재 위치, 이동할 수 있음)","Nearest goose (current position, may move)"));else K.toast?.(L("빙의 가능한 거위가 없어요.","No available goose."));}));}
    const event=K.campusEvents?.current();
@@ -178,7 +211,14 @@ K.onBuilt(()=>{
  const panelHead=document.createElement("div");panelHead.className="gk-status-head";panelHead.textContent="KAIST Online";$("stat").prepend(panelHead);
  const tracker=document.createElement("section");tracker.id="qn-tracker";tracker.className="panel";const qhead=document.createElement("div");qhead.className="qh";const qtitle=document.createElement("b");qtitle.textContent=L("🎯 목표","🎯 Goals");qhead.append(qtitle);tracker.append(qhead);const list=document.createElement("div");tracker.append(list);hud.append(tracker);
  function refreshGoals(){
-  list.replaceChildren();const R=K.rpg,event=K.campusEvents?.current(),berry=K.strawberryParty?.status(),research=K.nupzukiResearch?.status(),qs=(R.quests||[]).filter(q=>!R.state.done[q.id]).slice(0,Math.max(0,3-(event?1:0)-(berry?.active?1:0)-(research?.active?1:0)));
+  list.replaceChildren();const R=K.rpg,event=K.campusEvents?.current(),berry=K.strawberryParty?.status(),research=K.nupzukiResearch?.status(),story=K.campusStories?.status().active,qs=(R.quests||[]).filter(q=>!R.state.done[q.id]).slice(0,Math.max(0,3-(event?1:0)-(berry?.active?1:0)-(research?.active?1:0)-(story?1:0)));
+  if(story){
+   const row=document.createElement("div");row.className="qr on";
+   const ic=document.createElement("span");ic.className="ic";ic.textContent="📚";
+   const tx=document.createElement("div");tx.className="tx";const t=document.createElement("div");t.className="t";t.textContent=story.title+" "+(story.step+1)+"/"+story.total;
+   const m=document.createElement("div");m.className="m";m.textContent=story.location;tx.append(t,m);
+   const go=button("▶",()=>focusDestination(story.building,story.building.c,story.location));go.className="go";go.title=L("목적지 지도","Destination map");row.append(ic,tx,go);list.append(row);
+  }
   if(event){
    const row=document.createElement("div");row.className="qr on";row.style.setProperty("--qc","var(--teal)");
    const ic=document.createElement("span");ic.className="ic";ic.textContent="🎉";
@@ -212,6 +252,7 @@ K.onBuilt(()=>{
  refreshGoals();K.on("xp",refreshGoals);K.on("quest",refreshGoals);K.on("campusevent",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
  K.on("strawberry",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
  K.on("nupzukiResearch",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
+ K.on("campusStory",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
  const original=$("quest");if(original)original.hidden=true;
  if(window.Panels){
   Panels.make($("stat"),{id:"status",title:L("상태판","Status"),icon:"📊",handle:panelHead,min:true,close:false});

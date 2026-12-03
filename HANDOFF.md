@@ -84,3 +84,8 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 
 ## 에타버스 공개 사진
 - P 또는 카메라 버튼으로 현재 렌더링 화면을 촬영하고 확인 창의 올리기 버튼으로 공용 갤러리 `/photos`에 school=kaist로 전송한다. 닉네임과 설명은 선택, 삭제 토큰은 `univ.myphotos`에 보관한다. 기존 KAIST 서버와 별개이며 자동 업로드하지 않는다. `node tests/etaverse-photo.test.cjs`는 공용 규격 검사다.
+
+## 캠퍼스 스토리 확장 (2026-12-04)
+- `campus-stories.js`와 `content/campus-stories.json`: 90개 연계 퀘스트, 190단계, 지도상 번호 있는 교내 건물 95채 전부 연결. 기존 건물 E 카드와 목표/퀘스트 메뉴, 목적지 지도 사용. 한 번에 한 퀘스트 추적. 한/영, 선행조건, 선택지, 거리 확인, 저장 복구, XP 중복 방지. 렌더링과 프레임 루프 변경 없음.
+- `kaist.campus-stories.v1`에 활성 ID와 단계 저장, 완료 표시는 기존 RPG done의 campus-story: 접두사로 XP와 같은 저장에 기록. 지도 W6 중복 번호는 OSM ID로 구별.
+- `tests/campus-stories.test.cjs`: 실제 데이터의 모든 단계 1,623개 모의 검사 통과. 실제 브라우저 UI 시험은 별도 필요.
