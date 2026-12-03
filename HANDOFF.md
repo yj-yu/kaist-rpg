@@ -44,6 +44,7 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 - 템플릿의 `campus-travel.js`(🧭 캠퍼스 여행, 여권), `campus-chat.js`(💬 모든 캠퍼스 채팅, ❤️, 숨기기, 신고), `campus-social.js`(🙌 감정표현, 여기로 모여, 찾아가기, 하이파이브, 손님 맞이, 다 같이 인사), `campus-friends.js`(친구 코드, 쪽지)를 **그대로 복사**해 쓴다. 고칠 때는 템플릿에서 고치고 이 저장소로 다시 복사한다.
 - `kaist-campus-link.js`가 그 모듈들이 기대하는 `window.SCHOOL`(id kaist), `window.UNIV_SERVER`(=KAIST_SERVER), `K.addButton`, `K.audio.blip`만 채운다. KAIST에는 꾸미기(`K.style`), 사진첩(`K.photo`)이 없어 소품 보이기와 단체 사진은 저절로 꺼진다.
 - `net.js`에 `social`, `look` 보내기와 `netSocial` 받기를 더했다(템플릿 net.js와 같은 줄).
+- `campus-notes.js`(📝 캠퍼스 쪽지), `campus-tag.js`(🏃 술래잡기)도 템플릿 그대로. 시험 `node tests/notestest.js`, `node tests/tagtest.js`.
 - 시험: `node tests/socialtest.js`. KAIST `server/`는 옛 방 서버라 채팅이 없어서, 옆 폴더 `../univ-rpg-template/server/index.js`를 `STATIC_ROOT`로 이 폴더를 서빙하게 띄운다(`UNIV_SERVER_JS`로 바꿀 수 있음).
 
 ## campus.json 스키마 (관악 RPG와 같음)
