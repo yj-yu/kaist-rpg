@@ -277,6 +277,7 @@
     K.on("act", () => {
       if (!$("card").hidden) return closeCard();
       if (K.combat.down || K.combat.recovering || K.shuttleJob.interact() || K.vehicles.interact()) return;
+      if (K.arcade?.interact()) return;
       if (near) openCard(near, K.rpg.visit(near));
     });
     K.on("close", closeCard);
@@ -298,7 +299,7 @@
           if (shift.querySelector("strong").textContent!==status[0]) shift.querySelector("strong").textContent=status[0];
           if (shift.lastElementChild.textContent!==status[1]) shift.lastElementChild.textContent=status[1];
         }
-        let msg = K.shuttleJob.prompt() || K.vehicles.prompt();
+        let msg = K.shuttleJob.prompt() || K.vehicles.prompt() || K.arcade?.prompt();
         if (!msg && near) {
           const b = near.b;
           msg = ((I18N.lang === "en" && b.en) || b.n || b.d || b.address || L("건물", "Building")) +
