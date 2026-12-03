@@ -274,7 +274,7 @@
     function connect() {
       clearTimeout(retryTimer);
       const url = new URL(room.endpoint);
-      url.searchParams.set("room", room.key); url.searchParams.set("name", room.name);
+      url.searchParams.set("room", "kaist-" + room.key); /* 여러 학교가 쓰는 서버라 학교 이름을 앞에 붙인다 */ url.searchParams.set("name", room.name);
       if (token) url.searchParams.set("resume", token);
       try { socket = new WebSocket(url); } catch (_) { setState("error", "connection"); return; }
       socket.onmessage = event => {

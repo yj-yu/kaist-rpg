@@ -35,6 +35,11 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 
 `net.js`는 원격 플레이어, 방 접속과 재접속, 주먹 타격과 체력을 처리합니다. `campus-session.js`는 보행자, 주변 차량, 오리의 상태를 방에 전달합니다. 방을 맡은 브라우저가 주변 AI를 진행하고 운전 중인 차량은 운전자가 조작합니다. 경험치, 퀘스트, 수배와 알바 진행은 각 플레이어의 게임에서 관리합니다.
 
+### 누르면 바로 들어가기 (2026-12-03)
+- 공개 서버: `config.js`의 `KAIST_SERVER`를 모든 캠퍼스 RPG가 같이 쓰는 월드 서버 univ-world(저장소 yj-yu/univ-rpg-template의 `server/`, Cloudflare 자동 배포)로 둔다. 여러 학교가 쓰므로 `net.js`가 방 코드 앞에 `kaist-`를 붙인다. 이 서버는 현관 문 표본(`door`)을 넘기지 않아 문은 각자 화면에서 다시 그린다(net.js 옛 서버 대비 코드).
+- `campus-play.js`(템플릿과 같은 파일): 불러오기가 끝나면 "👥 함께하기 / 🚶 혼자 하기". 함께하기는 광장(plaza) 방에 바로. 세션마다 한 번, 고른 것은 `univ.online`에 기억. webdriver, ?room, ?server=off, ?play=off면 안 묻고 시험은 ?play=ask.
+- `multiplayer-menu.js`(템플릿과 같은 파일, UNIV_SERVER→KAIST_SERVER): 광장 들어가기, 친구끼리 새 방(f-xxxxx, 초대 링크 복사), 접은 방 코드. 🌐(#hx-online)에 방과 사람 수. 시험 `node tests/playtest.js`(server에서 `npm ci` 먼저).
+
 ## campus.json 스키마 (관악 RPG와 같음)
 `origin [lon,lat]`, `bounds [x0,z0,x1,z1]`, `hm {n, v}`(북서에서 동쪽으로, 줄은 남쪽으로), `b` 건물 `{n,en,d,fl,h,hs,p,c,k,in,mat,col,rcol,osm}`, `r` 길 `{t,n,p,tu}`, `a` 면 `{t,n,p}`, `poi {t,n,en,c}`, `campus` 경계 다각형, `attr`.
 저장 파일은 건물 번호(`d`)나 `osm` id로 건물을 가리킨다(배열 순서에 기대지 않기).
