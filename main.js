@@ -13,7 +13,7 @@
   }).then(D => {
     const K = KRPG.buildWorld(D, $("view"));
     prog(100);
-    const enter = () => { $("loading")?.remove(); $("hud").hidden = false; K.start(); window.__g = K; };
+    const enter = () => { $("loading")?.remove(); $("hud").hidden = false; K.start(); window.__g = K; window.EtaversePhoto?.install({school:"kaist",world:()=>K,ready:()=>window.__g===K&&!$("hud").hidden,place:"KAIST 캠퍼스"}); };
     try { if(window.KaistLoading) window.KaistLoading.finish(enter); else enter(); } catch(e) { console.warn(e); enter(); }
   }).catch(e => { console.error(e); $("loadmsg").textContent = L("지도를 불러오지 못했어요: ", "Could not load the map: ") + e.message; window.KaistLoading?.fail(); });
 })();
