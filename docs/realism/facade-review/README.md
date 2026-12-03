@@ -2,17 +2,26 @@
 
 게임에서 교내 건물과 부속 시설 171곳을 동서남북과 위에서 보고 보행자 높이까지 접근했다. KAIST 건물 사진, 학과 자료, 현장 거리뷰에서 확인한 면을 기준으로 전경 방향을 골랐다. 같은 카메라와 조명으로 `main`의 `cdaf06f`와 수정본을 촬영했다. [비교표 카메라 위치](cameras.json)
 
-## 실제 사진과 같은 면에서 본 다섯 곳
+## 건물별 수정 전·수정 후·실제 사진
 
-각 행은 두 버전에서 카메라와 조명을 같게 두었다. 다솜관은 실제 게임에서 주변 건물과 도로를 포함해 촬영했고, 다른 네 곳은 건물을 단독으로 촬영했다. 오른쪽 열에서 학교 원본 사진이나 같은 방향의 거리뷰를 열 수 있다.
+[171곳 사진 비교 전체 보기](three-way/README.md)
+
+최근 수정한 38곳은 건물별로 한 장씩, 그 밖의 133곳은 구역별로 묶었다. 각 줄의 왼쪽과 가운데는 같은 카메라로 촬영한 게임 화면이며 오른쪽은 출처를 확인할 수 있는 실제 사진이다. W3 주변의 부속동 두 곳은 항공사진에서 지붕 윤곽을 비교했다.
+
+![학술문화관 도로 쪽 큰 창 세 개와 주황색 동 번호의 전후·실제 비교](three-way/east-466.webp)
+
+![다솜관의 서쪽 단층 로비와 두 생활동의 전후·실제 비교](three-way/west-44.webp)
+
+<details>
+<summary>미술관·약국·E7 공식 사진 확대 비교</summary>
 
 | 건물 | main 기준 | PR 브랜치 | 실제 사진 |
 |---|---|---|---|
 | **KAIST 미술관**<br>주차장 쪽에서 보이는 큰 창의 위치, 오른쪽의 작은 창 두 개와 1층 기둥열 | <a href="samples/513-main.webp"><img src="samples/513-main.webp" width="280" alt="KAIST 미술관 수정 전"></a> | <a href="samples/513-branch.webp"><img src="samples/513-branch.webp" width="280" alt="KAIST 미술관 수정 후"></a> | <a href="https://www.kaist.ac.kr/news/html/news/?mng_no=42510&amp;mode=V"><img src="https://www.kaist.ac.kr/_prog/download/?editor_image=/images/000087/photo1_4.jpg" width="280" alt="KAIST 미술관 KAIST 공식 사진"></a> |
 | **카이스트약국**<br>약사발 표지, 처마 안으로 물린 출입문, 흰 기둥과 하부 환기창 | <a href="samples/500-main.webp"><img src="samples/500-main.webp" width="280" alt="카이스트약국 수정 전"></a> | <a href="samples/500-branch.webp"><img src="samples/500-branch.webp" width="280" alt="카이스트약국 수정 후"></a> | <a href="https://www.kaist.ac.kr/site/map/index.html?mng_no=240"><img src="https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&amp;func_gbn_cd=locate&amp;atch=atch_img&amp;mng_no=240" width="280" alt="카이스트약국 KAIST 공식 사진"></a> |
 | **E7 의과학연구센터**<br>왼쪽 파란 계단띠와 건물 번호, 다섯 줄의 쌍창과 들여놓은 최상층 | <a href="samples/55-main.webp"><img src="samples/55-main.webp" width="280" alt="E7 의과학연구센터 수정 전"></a> | <a href="samples/55-branch.webp"><img src="samples/55-branch.webp" width="280" alt="E7 의과학연구센터 수정 후"></a> | <a href="https://www.kaist.ac.kr/site/map/index.html?mng_no=64"><img src="https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&amp;func_gbn_cd=locate&amp;atch=atch_img&amp;mng_no=64" width="280" alt="E7 의과학연구센터 KAIST 공식 사진"></a> |
-| **E9 학술문화관 도로면** | <a href="samples/466-main.webp"><img src="samples/466-main.webp" width="280" alt="E9 학술문화관 도로면 main"></a> | <a href="samples/466-branch.webp"><img src="samples/466-branch.webp" width="280" alt="E9 학술문화관 도로면 수정 후"></a> | <a href="https://www.kaist.ac.kr/site/map/index.html?mng_no=65"><img src="https://www.kaist.ac.kr/_prog/download/?site_dvs_cd=kr&amp;func_gbn_cd=locate&amp;atch=atch_img&amp;mng_no=65" width="280" alt="KAIST 공식 사진에서 보이는 학술문화관 타공벽과 큰 창 세 개"></a> |
-| **W4-3 다솜관 서쪽 도로** | <a href="samples/w4-3-road-main.webp"><img src="samples/w4-3-road-main.webp" width="280" alt="W4-3 다솜관 서쪽 도로 main"></a> | <a href="samples/w4-3-road-branch.webp"><img src="samples/w4-3-road-branch.webp" width="280" alt="W4-3 다솜관 서쪽 도로 수정 후"></a> | [서쪽에서 바라본 실제 로비와 생활동 · 2026년 11월](https://map.naver.com/p?p=l_uguTq2UTwU4emDD3UhvQ,69.9,12,70,Float) |
+
+</details>
 
 ## 다른 방향에서 다시 대조한 결과
 
