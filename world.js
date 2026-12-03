@@ -51,7 +51,7 @@
     /* 지형 메시 */
     const surface = terrain.geometry(T);
     K.drapeGround = window.KaistSurfaceMesh.terrain(D.bounds,surface);
-    window.KaistCampusGround(K,D,surface,terrain.waterBodies);
+    window.KaistCampusGround(K,D,surface,terrain.waterBodies,terrain.loadingApron);
     window.KaistCampusRoads(K,D);
     const campusFacades = window.KaistCampusFacades(K);
     K.walkHeightAt = campusFacades.walkHeightAt;

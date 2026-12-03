@@ -167,6 +167,32 @@
     roadSection([-285.8, 465.7], [-372.1, 301.5], 3.4);
     roadSection([623, -88.6], [720.1, -12.5], 3.05);
 
+    // W1-1 동측 주차장과 연속창 앞 잔디마당은 북동쪽 차량 출구까지 완만하게 이어진다.
+    const materialsParking=data.a.find(a=>a.t==="parking" &&
+      a.p.some(([x,z])=>Math.abs(x-55.6)<.2 && Math.abs(z-526.5)<.2));
+    if(materialsParking && data.b.some(b=>b.in && b.d==="W1-1")){
+      const eastCourt=[[33.7,493.7],[66.0,499.6],[91.4,508.1],[87.6,518.2],
+        [57.2,541.5],[47.6,533.1],[27.0,529.1]];
+      const exitLevel=hAt(104.5,503.9);
+      grade([materialsParking.p,eastCourt],(x,z)=>exitLevel+.014*(104.5-x)+.006*(503.9-z),4,17);
+    }
+
+    // W4-1: the parking-side glazing and its yellow infill reach the same
+    // forecourt as the entrance. The ridge in the coarse DEM hid 1.3 m of wall.
+    if (data.b.some((b) => b.in && b.d === "W4-1")) {
+      const entranceLevel = hAt(-287.5,378);
+      const parkingApron = [[-337,338],[-321,330],[-298,373],[-313,381]];
+      grade([parkingApron], () => entranceLevel, 4, 11);
+    }
+
+    // 다솜관 서쪽 도로에서 단층 로비와 계단실 아래 자전거 보관 공간까지 한 마당이 이어진다.
+    if (data.b.some(b => b.in && b.d === "W4-3")) {
+      const westApron=[[-385.8,201.4],[-371.5,191.1],[-361.4,205.5],[-365.1,208.6],
+        [-363.9,215.6],[-377.8,224.5],[-388.1,208.9]];
+      const streetLevel=hAt(-386,211);
+      grade([westApron],(x,z)=>streetLevel+.020*(x+386)-.010*(z-211),cell*.8,8);
+    }
+
     // 마당 남쪽 차량 진입로의 DEM 종단을 먼저 연결해, 계단 보정의 끝에 골이 생기지 않게 한다.
     roadSection([-153.4, -22.8], [-149.34, -9.40], 2.8, 5);
     // 교육지원동 서쪽 부속동의 도로에서 네 단짜리 현관까지는 폭 7m의 한 마당이다.
@@ -174,6 +200,23 @@
     const stairApron = [[-159.4,-24.9],[-156.8,-21.2],[-150.7,-25.4],[-153.3,-29.2]];
     const apronLevel = raw(-154.1,-23.81);
     grade([stairApron], (x,z) => apronLevel - .017 * (.574*(x+154.1) + .819*(z+23.81)), 7, 3);
+
+    // 석재 포털과 서쪽 날개 사이의 통행로는 같은 높이에서 두 출입구를 잇는다.
+    if (data.b.some(b => b.osm === 78058760)) {
+      const aisle = [[-235,-340],[-227,-340],[-201,-337],[-200,-328],[-233,-325]];
+      const portalLevel = hAt(-203.42,-332.35);
+      grade([aisle], (x,z) => portalLevel - .018*(x+203.42) - .005*(z+332.35), 3.5, 7);
+    }
+
+    // 화물 반입동 차량 마당. 남쪽 하역대와 동쪽 위아래 셔터는 같은 포장면을 공유한다.
+    const loadingApron = data.b.some(b => b.osm === 1524906895) ? [
+      [275.4,-151.3],[292.8,-161.4],[289.6,-166.9],[293.7,-172.2],
+      [288.6,-180.9],[295.0,-184.6],[300.6,-174.6],[302.0,-160.8],[277.6,-147.5]
+    ] : null;
+    if (loadingApron) {
+      const streetLevel = hAt(286.21,-154.8);
+      grade([loadingApron], (x,z) => streetLevel - .010*(z+154.8), 4.5, 8);
+    }
 
     // 과학로 창고의 북쪽 셔터는 도로 옆 하역 마당으로 열린다.
     // 산비탈의 DEM이 창고 내부까지 연장되어 출입구를 막던 부분을 마당 높이에 맞춘다.
@@ -440,6 +483,6 @@
       g.computeVertexNormals();
       return g;
     }
-    return { base, hAt: islandHeight, geometry, waterBodies };
+    return { base, hAt: islandHeight, geometry, waterBodies, loadingApron };
   };
 })();

@@ -1,4 +1,4 @@
-/* player.js: 내 캐릭터, 걷기/달리기, 건물 충돌, 3인칭 카메라, 키보드/마우스/터치 입력.
+/* player.js: 내 캐릭터, 걷기/달리기, 건물 충돌, 추적, 보행 눈높이 카메라, 키보드/마우스/터치 입력.
    API: KRPG.player {pos, yaw, speed, setLook(obj3d)} . 캐릭터 모양은 KRPG.player.setLook 으로 바꿀 수 있다. */
 (function () {
   "use strict";
@@ -134,6 +134,27 @@
     // 시작 위치: 본관(E14) 앞, 없으면 캠퍼스 중심
     const start = K.buildings.find(B => B.b.d === "E14") || K.buildings.find(B => B.b.in) || { c: [0, 0] };
     const P = K.player = { pos: new T.Vector3(start.c[0], 0, start.c[1] + 40), yaw: Math.PI, speed: 0, run: false, mesh: null, cam: { yaw: 0, pitch: .32, dist: 14 } };
+    const minChaseDistance = 4, chaseNear = camera.near;
+    let eyeLevel = false, eyePitch = 0;
+    function canUseEyeLevel() {
+      return !(K.vehicles?.active || K.vehicles?.transition || K.waterbirds?.possessed ||
+        K.gooseCinema?.active || K.combat?.down || K.combat?.recovering || K.combat?.reacting);
+    }
+    function zoom(factor) {
+      if (eyeLevel) {
+        if (factor > 1) eyeLevel = false;
+        return;
+      }
+      if (P.cam.dist === minChaseDistance && factor < 1 && canUseEyeLevel()) {
+        eyeLevel = true; eyePitch = 0;
+        return;
+      }
+      P.cam.dist = Math.max(minChaseDistance, Math.min(120, P.cam.dist * factor));
+    }
+    function tilt(dy) {
+      if (eyeLevel) eyePitch = Math.max(-1.25, Math.min(1.48, eyePitch - dy * .004));
+      else P.cam.pitch = Math.max(.05, Math.min(1.35, P.cam.pitch + dy * .004));
+    }
     P.setLook = obj => { if (P.mesh) scene.remove(P.mesh); P.mesh = obj; scene.add(obj); };
     P.setLook(makeStudent());
     function openWater(x, z) {
@@ -169,6 +190,7 @@
     Object.defineProperty(P, "jumping", { get: () => jumpHeight > 0 || jumpVelocity > 0 });
     P.respawn = () => {
       K.waterbirds?.releaseGoose?.();
+      eyeLevel = false;
       resetJump();
       P.pos.set(spawn[0], hAt(...spawn), spawn[1]);
       P.yaw = Math.PI; P.cam.yaw = 0; P.speed = 0;
@@ -245,7 +267,7 @@
       if (drag?.id !== e.pointerId) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag.distance += Math.hypot(dx, dy); drag.x = e.clientX; drag.y = e.clientY;
-      P.cam.yaw -= dx * .005; P.cam.pitch = Math.max(.05, Math.min(1.35, P.cam.pitch + dy * .004));
+      P.cam.yaw -= dx * .005; tilt(dy);
       if (drag.distance > 5) freeLook = 2;
     });
     cv.addEventListener("pointerup", e => {
@@ -254,7 +276,7 @@
       drag = null;
     });
     cv.addEventListener("lostpointercapture", () => { drag = null; });
-    cv.addEventListener("wheel", e => { P.cam.dist = Math.max(4, Math.min(120, P.cam.dist * (e.deltaY > 0 ? 1.1 : .9))); }, { passive: true });
+    cv.addEventListener("wheel", e => { if (e.deltaY) zoom(e.deltaY > 0 ? 1.1 : .9); }, { passive: true });
     // 터치: 왼쪽 막대로 걷기, 화면 오른쪽 끌기로 시점, 두 손가락 벌리기로 확대
     const stick = document.getElementById("stick"), knob = stick.firstElementChild; let sv = { x: 0, y: 0 }, sid = null;
     const touchy = matchMedia("(pointer:coarse)").matches || K.mobile;
@@ -290,9 +312,17 @@
     const tp = new Map(); let pinch = 0;
     cv.addEventListener("touchstart", e => { for (const t of e.changedTouches) tp.set(t.identifier, { x: t.clientX, y: t.clientY }); if (tp.size === 2) { const [a, b] = [...tp.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } }, { passive: true });
     cv.addEventListener("touchmove", e => {
-      if (tp.size === 2) { for (const t of e.changedTouches) tp.set(t.identifier, { x: t.clientX, y: t.clientY }); const [a, b] = [...tp.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) P.cam.dist = Math.max(4, Math.min(120, P.cam.dist * pinch / d)); pinch = d; return; }
+      if (tp.size === 2) {
+        for (const t of e.changedTouches) tp.set(t.identifier, { x: t.clientX, y: t.clientY });
+        const [a,b] = [...tp.values()], distance = Math.hypot(a.x-b.x, a.y-b.y);
+        if (distance > 0 && (!pinch || Math.abs(distance-pinch) >= 2)) {
+          if (pinch) zoom(pinch/distance);
+          pinch = distance;
+        }
+        return;
+      }
       freeLook = 2;
-      for (const t of e.changedTouches) { const o = tp.get(t.identifier); if (!o) continue; P.cam.yaw -= (t.clientX - o.x) * .006; P.cam.pitch = Math.max(.05, Math.min(1.35, P.cam.pitch + (t.clientY - o.y) * .004)); tp.set(t.identifier, { x: t.clientX, y: t.clientY }); }
+      for (const t of e.changedTouches) { const o = tp.get(t.identifier); if (!o) continue; P.cam.yaw -= (t.clientX - o.x) * .006; tilt(t.clientY - o.y); tp.set(t.identifier, { x: t.clientX, y: t.clientY }); }
     }, { passive: true });
     function endTouch(e) { for (const t of e.changedTouches) tp.delete(t.identifier); pinch = 0; }
     cv.addEventListener("touchend", endTouch, { passive: true });
@@ -342,6 +372,29 @@
       if (used) changes.splice(0, used);
       walk(footInput, (end - from) * secondsPerMs);
     }
+    // Movement tests the player's centre. Give the eye and its near plane clearance even when
+    // the player stops directly against a door or in a concave corner of a pedestrian footprint.
+    const eyeRadius = .32;
+    const eyeProbes = Array.from({length:8}, (_,i) => [Math.cos(i*Math.PI/4), Math.sin(i*Math.PI/4)]);
+    function placeEye() {
+      const {x,y,z} = P.pos;
+      let shiftX = 0, shiftZ = 0;
+      for (const [dx,dz] of eyeProbes) {
+        if (!K.buildingAt(x + dx*eyeRadius, z + dz*eyeRadius, true)) continue;
+        let clear = 0, solid = eyeRadius;
+        for (let i=0; i<3; i++) {
+          const mid = (clear+solid)/2;
+          if (K.buildingAt(x + dx*mid, z + dz*mid, true)) solid = mid;
+          else clear = mid;
+        }
+        shiftX -= dx*(eyeRadius-solid); shiftZ -= dz*(eyeRadius-solid);
+      }
+      const scale = Math.min(1, eyeRadius/(Math.hypot(shiftX,shiftZ) || 1));
+      const cx = x+shiftX*scale, cz = z+shiftZ*scale;
+      camera.position.set(x,y+1.62,z);
+      if ((shiftX || shiftZ) && !K.buildingAt(cx,cz,true)) { camera.position.x = cx; camera.position.z = cz; }
+      camera.rotation.set(eyePitch,P.cam.yaw,0,"YXZ");
+    }
     K.onFrame((dt, end = performance.now(), wallDt = dt) => {
       if (checkSpawn) {
         checkSpawn = false;
@@ -356,6 +409,7 @@
       const vehicle = K.vehicles.active, driving = !!vehicle;
       freeLook = Math.max(0, freeLook - dt);
       K.vehicles.update(dt);
+      if (eyeLevel && !canUseEyeLevel()) eyeLevel = false;
       if (entry || driving || K.combat.down || K.combat.recovering || K.waterbirds?.possessed) resetJump();
       if (entry || driving || K.combat.down || K.combat.recovering) {
         changes.length = 0; footInput = input;
@@ -384,7 +438,7 @@
           P.pos.y = K.waterbirds?.possessed && openWater(P.pos.x,P.pos.z) ? K.waterAt(P.pos.x,P.pos.z) : hAt(P.pos.x, P.pos.z) + jumpHeight;
         }
         const m = P.mesh;
-        m.visible = !K.vehicles.active && !K.waterbirds?.possessed; m.position.copy(P.pos); m.rotation.y = P.yaw;
+        m.visible = !eyeLevel && !K.vehicles.active && !K.waterbirds?.possessed; m.position.copy(P.pos); m.rotation.y = P.yaw;
         P.gaitPhase=walkT;P.gaitAmount=gaitAmount;
       }
       // Frame the open doorway and both characters, then ease back to the chase camera.
@@ -395,18 +449,24 @@
         cp.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 5);
       }
       const blend = doorView;
-      const wide = driving ? Math.max(cp.dist, vehicle.spec.length + 4) : cp.dist;
-      if (entry) doorDistance = subject.spec.width + (entry.exiting ? 6.8 : 3.2);
-      const dist = wide + (doorDistance - wide) * blend;
-      const pitch = cp.pitch + (.24 - cp.pitch) * blend;
-      const focusX = P.pos.x + ((subject?.x ?? P.pos.x) - P.pos.x) * .35 * blend;
-      const focusZ = P.pos.z + ((subject?.z ?? P.pos.z) - P.pos.z) * .35 * blend;
-      const focusY = P.pos.y + (driving ? vehicle.spec.height * .8 : K.waterbirds?.possessed ? .65 : 1.5) - .48 * blend;
-      const hd = Math.cos(pitch) * dist;
-      const cx = focusX + Math.sin(cp.yaw) * hd, cz = focusZ + Math.cos(cp.yaw) * hd;
-      let cyy = focusY + .1 + Math.sin(pitch) * dist;
-      cyy = Math.max(cyy, hAt(cx, cz) + 1.2);
-      camera.position.set(cx, cyy, cz); camera.lookAt(focusX, focusY, focusZ);
+      const near = eyeLevel ? .04 : chaseNear;
+      if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
+      if (eyeLevel) {
+        placeEye();
+      } else {
+        const wide = driving ? Math.max(cp.dist, vehicle.spec.length + 4) : cp.dist;
+        if (entry) doorDistance = subject.spec.width + (entry.exiting ? 6.8 : 3.2);
+        const dist = wide + (doorDistance - wide) * blend;
+        const pitch = cp.pitch + (.24 - cp.pitch) * blend;
+        const focusX = P.pos.x + ((subject?.x ?? P.pos.x) - P.pos.x) * .35 * blend;
+        const focusZ = P.pos.z + ((subject?.z ?? P.pos.z) - P.pos.z) * .35 * blend;
+        const focusY = P.pos.y + (driving ? vehicle.spec.height * .8 : K.waterbirds?.possessed ? .65 : 1.5) - .48 * blend;
+        const hd = Math.cos(pitch) * dist;
+        const cx = focusX + Math.sin(cp.yaw) * hd, cz = focusZ + Math.cos(cp.yaw) * hd;
+        let cyy = focusY + .1 + Math.sin(pitch) * dist;
+        cyy = Math.max(cyy, hAt(cx, cz) + 1.2);
+        camera.position.set(cx, cyy, cz); camera.lookAt(focusX, focusY, focusZ);
+      }
       K.followShadow(P.pos.x, P.pos.z);
       if (!entry && !K.combat.down && !K.waterbirds?.possessed && (saveT += dt) > 3) { saveT = 0; try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {} }
     });

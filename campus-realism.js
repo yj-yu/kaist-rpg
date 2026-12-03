@@ -19,9 +19,18 @@
     const start = buf.pos.length / 3, rgb = color(tint);
     const horizontal = Math.abs(ny) > length * .8;
     const wallLength = Math.hypot(nx,nz) || 1;
+    // Custom glazing is often authored as one quad behind real mullions.
+    // Measure its head and jamb in metres to shade the recess at those edges.
+    const glazing = kind >= 4 && kind < 4.5;
+    const pane = glazing && points.length === 4 && Math.abs(ny) < .02 * length;
+    const jamb = pane ? Math.min(...points.map(([x,,z])=>(x*nz-z*nx)/wallLength)) : 0;
+    const head = pane ? Math.max(...points.map(v=>v[1])) : 0;
     for (const [x,y,z] of points) {
       buf.pos.push(x,y,z); buf.norm.push(nx/length,ny/length,nz/length); buf.col.push(rgb.r,rgb.g,rgb.b);
-      buf.uv.push(horizontal ? x : (x*nz-z*nx)/wallLength, horizontal ? z : y); buf.kind.push(kind);
+      const u = horizontal ? x : (x*nz-z*nx)/wallLength;
+      if (glazing) buf.uv.push(pane ? u-jamb : 1, pane ? head-y : 1);
+      else buf.uv.push(u,horizontal ? z : y);
+      buf.kind.push(kind);
     }
     for (let i = 1; i < points.length-1; i++) buf.idx.push(start,start+i,start+i+1);
   }
@@ -87,25 +96,191 @@
     g.setAttribute("surfaceKind", new T.Float32BufferAttribute(buf.kind,1));
     g.setIndex(buf.idx); g.computeBoundingSphere(); return g;
   }
-  function glazing(shader, condition) {
-    shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>", `if (${condition}) {
-      vec3 reflected = inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
-      float sky = smoothstep(-.14,.44,reflected.y);
-      vec3 env = mix(vec3(.060,.092,.073),vec3(.41,.59,.74),sky);
-      float grazing = pow(1.-max(dot(normalize(vViewPosition),normal),0.),3.);
-      outgoingLight = mix(outgoingLight,env,.23+.24*grazing);
+  // A plan of the actual modeled roof surfaces gives nearby glass its own skyline.
+  // One static texel holds the highest surface in a 2 m square and its linear colour.
+  function reflectionRoofMap(K, groups) {
+    const sites=K.buildings?.filter(site=>site.b.in);
+    if(!sites?.length)return null;
+    const cell=2;
+    const left=Math.floor(Math.min(...sites.map(b=>b.box[0]))/cell)*cell-cell;
+    const back=Math.floor(Math.min(...sites.map(b=>b.box[1]))/cell)*cell-cell;
+    const width=Math.ceil((Math.max(...sites.map(b=>b.box[2]))-left)/cell)+1;
+    const height=Math.ceil((Math.max(...sites.map(b=>b.box[3]))-back)/cell)+1;
+    const bottom=Math.floor(Math.min(...sites.map(b=>b.y0)))-1;
+    const span=Math.max(1,Math.ceil(Math.max(...sites.map(b=>b.top)))+24-bottom);
+    const layer=width*height*4,pixels=new Uint8Array(layer*2);
+    for(const {shell:{pos,norm,col,idx}} of groups.values()){
+      for(let i=0;i<idx.length;i+=3){
+        const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;
+        if(Math.abs(norm[a+1])<.4)continue;
+        const ax=(pos[a]-left)/cell,az=(pos[a+2]-back)/cell;
+        const bx=(pos[b]-left)/cell,bz=(pos[b+2]-back)/cell;
+        const cx=(pos[c]-left)/cell,cz=(pos[c+2]-back)/cell;
+        const det=(bx-ax)*(cz-az)-(bz-az)*(cx-ax);
+        if(Math.abs(det)<.15)continue;
+        const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx)-.5)),x1=Math.min(width-1,Math.floor(Math.max(ax,bx,cx)-.5));
+        const z0=Math.max(0,Math.ceil(Math.min(az,bz,cz)-.5)),z1=Math.min(height-1,Math.floor(Math.max(az,bz,cz)-.5));
+        for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){
+          const dx=x+.5-ax,dz=z+.5-az;
+          const u=(dx*(cz-az)-dz*(cx-ax))/det, v=((bx-ax)*dz-(bz-az)*dx)/det;
+          if(u<0||v<0||u+v>1)continue;
+          const y=pos[a+1]+u*(pos[b+1]-pos[a+1])+v*(pos[c+1]-pos[a+1]);
+          const roof=Math.max(1,Math.min(255,Math.round((y-bottom)/span*254)+1)),k=4*(z*width+x);
+          if(roof<=pixels[k+3])continue;
+          for(let j=0;j<3;j++)pixels[k+j]=Math.round(255*Math.min(1,col[a+j]));
+          pixels[k+3]=roof;
+        }
+      }
     }
-    #include <opaque_fragment>`);
+    // The lower half records where the opposite façade actually has windows.
+    // Its four bytes mark one-metre height intervals below the roof in that cell.
+    for(const {windows} of groups.values())for(const [x,y,z,nx,nz,w,h] of windows){
+      const n=Math.ceil(w/cell*2);
+      for(let j=0;j<n;j++)for(const inset of [.6,1.8,3.0]){
+        const u=((j+.5)/n-.5)*w;
+        const col=Math.floor((x+nz*u-nx*inset-left)/cell),row=Math.floor((z-nx*u-nz*inset-back)/cell);
+        if(col<0||col>=width||row<0||row>=height)continue;
+        const k=4*(row*width+col);
+        if(!pixels[k+3])continue;
+        const roofY=bottom+(pixels[k+3]-1)*span/254;
+        const first=Math.max(0,Math.ceil(roofY-y-h*.5-.5)), last=Math.min(31,Math.floor(roofY-y+h*.5-.5));
+        for(let bit=first;bit<=last;bit++)pixels[layer+k+(bit>>3)]|=1<<(bit&7);
+      }
+    }
+    // Bake a small angular view only after the camera has moved several metres.
+    // Filtering this view keeps a slightly rough pane from showing the grid cells.
+    const columns=256,rows=128,data=new Uint8Array(columns*rows*4);
+    const texture=new T.DataTexture(data,columns,rows,T.RGBAFormat);
+    texture.name="campus-local-reflection";
+    texture.wrapS=T.RepeatWrapping;texture.magFilter=texture.minFilter=T.LinearFilter;
+    const origin=new T.Vector3(Infinity,0,0);
+    const slope=Array.from({length:rows},(_,i)=>Math.tan(((i+.5)/rows-.5)*Math.PI));
+    const elevationRow=(dy,dist)=>Math.floor((Math.atan2(dy,dist)/Math.PI+.5)*rows-.5);
+    function update(camera){
+      const eye=camera.position;
+      if(origin.distanceToSquared(eye)<16)return;
+      origin.copy(eye);data.fill(0);
+      const eyeCol=Math.floor((eye.x-left)/cell),eyeRow=Math.floor((eye.z-back)/cell);
+      const atEye=eyeCol>=0 && eyeCol<width && eyeRow>=0 && eyeRow<height
+        ? pixels[4*(eyeRow*width+eyeCol)+3] : 0;
+      for(let i=0;i<columns;i++){
+        const heading=(i+.5)/columns*2*Math.PI;
+        const dx=Math.sin(heading),dz=Math.cos(heading);
+        // If the camera straddles a roof cell, begin after it clears the façade.
+        let inside=atEye>0 && bottom+(atEye-1)*span/254>=eye.y,occluded=0;
+        for(let dist=1.5;dist<=92;dist+=1.5){
+          const wx=eye.x+dist*dx,wz=eye.z+dist*dz;
+          const col=Math.floor((wx-left)/cell),row=Math.floor((wz-back)/cell);
+          if(col<0||col>=width||row<0||row>=height)break;
+          occluded=Math.max(occluded,elevationRow(K.hAt(wx,wz)-eye.y,dist)+1);
+          const k=4*(row*width+col),e=pixels[k+3];
+          const top=bottom+(e-1)*span/254;
+          if(!e||top<eye.y)inside=false;
+          if(!e||inside)continue;
+          const last=elevationRow(top-eye.y,dist);
+          const opacity=(215-55*dist/92)/255;
+          for(let j=occluded;j<=last;j++){
+            const dst=4*(j*columns+i),bit=Math.floor(top-eye.y-dist*slope[j]);
+            const glass=bit>=0 && bit<32 && (pixels[layer+k+(bit>>3)] & (1<<(bit&7)));
+            const shade=glass ? .63 : 1;
+            // Premultiply before filtering so clear sky does not leave a black rim.
+            for(let c=0;c<3;c++)data[dst+c]=Math.round((59+pixels[k+c]*.58)*shade*opacity);
+            data[dst+3]=Math.round(255*opacity);
+          }
+          occluded=Math.max(occluded,last+1);
+        }
+      }
+      texture.needsUpdate=true;
+    }
+    return {texture,origin,update};
   }
-  function wallMaterial(tier) {
+  function glazing(shader, sky, coverage, roofs) {
+    if(roofs){
+      shader.uniforms.campusReflection={value:roofs.texture};
+      shader.uniforms.campusProbe={value:roofs.origin};
+      shader.fragmentShader="uniform sampler2D campusReflection; uniform vec3 campusProbe;\n"+shader.fragmentShader;
+    }
+    shader.uniforms.campusSky = {value:sky};
+    shader.fragmentShader = "uniform vec3 campusSky;\n" + shader.fragmentShader;
+    shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `float glassCoverage = ${coverage};
+      if (glassCoverage > 0.) {
+        vec3 viewRay = normalize(vViewPosition);
+        vec3 reflected = inverseTransformDirection(reflect(-viewRay,normal),viewMatrix);
+        // An uneven distant tree line breaks up the sky at pedestrian eye level.
+        // Using the scene sky keeps both glass paths in step with weather and dusk.
+        float horizon = .055 + .037*sin(13.*reflected.x + 5.*reflected.z)
+                              + .019*sin(27.*reflected.z - 11.*reflected.x);
+        float openSky = smoothstep(horizon-.055,horizon+.085,reflected.y);
+        vec3 environment = campusSky * mix(vec3(.085,.14,.095),vec3(.88,.94,1.),openSky);
+        ${roofs ? `float cameraDistance=length(vViewPosition);
+        if(cameraDistance<50. && abs(reflected.y)<.92){
+          vec3 origin=cameraPosition-cameraDistance*inverseTransformDirection(viewRay,viewMatrix);
+          // Reproject the local panorama from the pane, not from the observer's head.
+          vec3 dir=normalize(origin-campusProbe+reflected*38.);
+          vec2 uv=vec2(atan(dir.x,dir.z)*.15915494,asin(clamp(dir.y,-1.,1.))*.31830989+.5);
+          vec4 local=texture2D(campusReflection,uv);
+          environment=mix(environment,campusSky*local.rgb/max(local.a,.004),local.a*(1.-smoothstep(20.,50.,cameraDistance)));
+        }` : ""}
+        float grazing = 1. - clamp(dot(viewRay,normal),0.,1.);
+        float reflectance = .22 + .58*grazing*grazing*grazing;
+        outgoingLight = mix(outgoingLight,environment,glassCoverage*reflectance);
+      }
+      #include <opaque_fragment>`);
+  }
+  // Shared scan channels are brick luminance, mortar coverage and granite grain.
+  // Keep the procedural finish while the optional close-up map is in flight.
+  const masonryScan = {value:null}, masonryReady = {value:0};
+  let masonryRequested=false;
+  function loadMasonry(renderer) {
+    if(masonryRequested || !/^https?:/.test(document.baseURI))return;
+    masonryRequested=true;
+    const load=()=>new T.TextureLoader().load("content/facades/masonry.jpg",texture=>{
+      texture.wrapS=texture.wrapT=T.RepeatWrapping;
+      texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+      masonryScan.value=texture;
+      masonryReady.value=1;
+    });
+    if(window.requestIdleCallback)window.requestIdleCallback(load,{timeout:1200});
+    else setTimeout(load,0);
+  }
+  function wallMaterial(tier, sky, roofs) {
     const WallMaterial = tier === "high" ? T.MeshStandardMaterial : T.MeshLambertMaterial;
     const mat = new WallMaterial({ vertexColors: true, side: T.DoubleSide });
     if (mat.isMeshStandardMaterial) mat.roughness = .86;
+    mat.onBeforeRender=loadMasonry;
     mat.onBeforeCompile = s => {
+      s.uniforms.masonryScan=masonryScan;
+      s.uniforms.masonryReady=masonryReady;
       s.vertexShader = "attribute float surfaceKind; varying float finish; varying vec2 metres;\n" + s.vertexShader;
       s.vertexShader = s.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\nfinish=surfaceKind; metres=uv;");
-      s.fragmentShader = "varying float finish; varying vec2 metres;\n" + s.fragmentShader;
+      s.fragmentShader = `uniform sampler2D masonryScan;
+        uniform float masonryReady;
+        varying float finish; varying vec2 metres;
+        float mineralGrain(vec2 uv) {
+          vec2 cell = floor(uv), f = fract(uv);
+          f = f*f*(3.-2.*f);
+          // Four neighbouring grain values, blended in wall metres so the
+          // mottling stays on the surface as the camera moves.
+          vec4 n = fract(dot(cell,vec2(.1031,.1137)) + vec4(0.,.1031,.1137,.2168));
+          n = fract(n*(n+19.19)*(n+7.13));
+          return mix(mix(n.x,n.y,f.x),mix(n.z,n.w,f.x),f.y)-.5;
+        }
+      \n` + s.fragmentShader;
+      if (mat.isMeshStandardMaterial) {
+        s.fragmentShader = s.fragmentShader.replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+          if (finish > 3.5 && finish < 4.5) roughnessFactor = .31;
+          else if (finish > 2.5) roughnessFactor = .57;`);
+      }
       s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+        float wallRelief=0.;
+        vec3 authoredTint=diffuseColor.rgb;
+        vec2 pixelMetres = max(fwidth(metres),vec2(.0001));
+        if (finish < 2.5) {
+          float pixelWidth = max(pixelMetres.x,pixelMetres.y);
+          float grain = mineralGrain(metres*.9) * .062 * (1.-smoothstep(.3,1.1,pixelWidth));
+          grain += mineralGrain(metres*19.) * .13 * (1.-smoothstep(.012,.055,pixelWidth));
+          diffuseColor.rgb *= 1. + grain;
+        }
         if (finish > 0.5 && finish < 3.5) {
           bool brick = finish < 1.5;
           vec2 tile = metres / (brick ? vec2(.255,.09) : (finish < 2.5 ? vec2(1.15,.66) : vec2(2.4,1.2)));
@@ -117,22 +292,58 @@
           vec2 seam = abs(fract(tile+.5)-.5);
           vec2 coverage = 1.-smoothstep(vec2(0.), (brick ? vec2(.037,.075) : vec2(.008,.014)) + aa*.5, seam);
           float amount = max(coverage.x,coverage.y) * (1.-smoothstep(.18,.9,max(aa.x,aa.y)));
+          float scanWeight=masonryReady*(1.-smoothstep(.012,.048,max(pixelMetres.x,pixelMetres.y)));
           // Mortar stays mineral-grey between fired bricks. Stone and metal
           // panels have narrower, darker recessed joints in their own colour.
           if(brick){
             diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.29,.26,.22),amount*.78);
+            if(scanWeight>0.) {
+              vec2 sampleRG=texture2D(masonryScan,metres/2.01).rg;
+              vec3 clay=authoredTint*(.54+.92*sampleRG.r);
+              vec3 mortar=mix(authoredTint,vec3(.34,.30,.26),.74);
+              diffuseColor.rgb=mix(diffuseColor.rgb,mix(clay,mortar,sampleRG.g),scanWeight);
+              wallRelief=scanWeight*(.0011*sampleRG.r-.0042*sampleRG.g);
+            }
           }else{
-            diffuseColor.rgb*=1.-amount*(finish<2.5?.27:.39);
+            if(finish<2.5 && scanWeight>0.) {
+              float grains=texture2D(masonryScan,metres/.90).b-.5;
+              diffuseColor.rgb*=1.+.90*grains*scanWeight;
+              wallRelief=scanWeight*(.0008*grains-.0020*amount);
+            }
+            // A narrow bevel catches light at the lip of each recessed joint.
+            vec2 bevel = smoothstep(vec2(.006),vec2(.017)+aa*.5,fract(tile));
+            bevel *= 1.-smoothstep(vec2(.017),vec2(.033)+aa*.5,fract(tile));
+            diffuseColor.rgb*=1.-amount*(finish<2.5?.32:.43)
+              +max(bevel.x,bevel.y)*.10*(1.-smoothstep(.035,.25,max(aa.x,aa.y)));
           }
         } else if (finish > 4.5) {
           float angle=metres.x*81.;
           diffuseColor.rgb *= 1.+.085*cos(angle)*(1.-smoothstep(.3,2.8,fwidth(angle)));
         }`);
-      glazing(s,"finish > 3.5 && finish < 4.5");
+      if(tier!=="low") {
+        // Convert the millimetre relief into a lighting normal in view space.
+        s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+          if(finish>.5 && finish<2.5 && masonryReady>.5 && max(pixelMetres.x,pixelMetres.y)<.048) {
+            vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition);
+            vec3 axisX=cross(dy,normal),axisY=cross(normal,dx);
+            float det=dot(dx,axisX);
+            vec3 slope=(axisX*dFdx(wallRelief)+axisY*dFdy(wallRelief))*sign(det)/max(abs(det),1e-8);
+            normal=normalize(normal-slope);
+          }`);
+      }
+      s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+        if (finish > 3.5 && finish < 4.5) {
+          vec2 aa = max(fwidth(metres),vec2(.001));
+          vec2 inset = 1. - smoothstep(vec2(0.),vec2(.11,.18)+aa*.5,metres);
+          vec2 visible = clamp(vec2(.11,.18)/aa,0.,1.);
+          diffuseColor.rgb *= 1. - .36*max(inset.x*visible.x,inset.y*visible.y);
+        }`);
+      // Beneath a deep canopy less of the sky is visible in the glazing.
+      glazing(s,sky,"float(finish > 3.5 && finish < 4.5) * (finish > 4.125 ? .36 : 1.)",roofs);
     };
     return mat;
   }
-  // 창 한 칸의 단면. z=0인 벽에서 유리는 17cm 들어가고 창턱은 앞으로 돌출된다.
+  // 벽에서 약 15cm 들어간 유리면과 벽 앞으로 10cm 돌출한 창턱.
   const sashIndex = { pair: 0, transom: 1, single: 2, triple: 3 };
   function windowGeometry() {
     const b = buffer();
@@ -142,12 +353,28 @@
       const inner=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
       for(let i=0;i<4;i++) {const j=(i+1)%4;face(b,[[...outer[i],z0],[...outer[j],z0],[...inner[j],z1],[...inner[i],z1]],tint);}
     };
-    ring(-.485,-.475,.485,.475,.004,-.135,"#8d9291");
-    // 유리 가장자리는 안쪽 창틀 뒤로 물려서 사선 시점에서도 틈이 보이지 않게 한다.
+    // Close profiles use lateral coordinates in metres. In the vertex shader only
+    // their span stretches with the opening, preserving a 46 mm face on a wide bay.
+    function mullion(kind) {
+      const back=-.143, lip=-.087;
+      const surface=(left,right,z0,z1,tint)=>face(b,[
+        [left,-.5,z0],[right,-.5,z1],[right,.5,z1],[left,.5,z0]
+      ],tint,kind);
+      surface(-.023,-.023,back,lip,"#697476");
+      surface(-.023,.023,lip,lip,"#b4bcbc");
+      surface(.023,.023,lip,back,"#647074");
+    }
+    mullion(2); // Centred upright, or the first upright of a three-light sash.
+    mullion(3); // The second section is either another upright or a horizontal rail.
+    const revealStart=b.idx.length;
+    ring(-.498,-.498,.498,.498,.004,-.142,"#90958e");
+    face(b,[[-.5,-.50,.10],[.5,-.50,.10],[.5,-.47,-.13],[-.5,-.47,-.13]],"#b2b7b0");
+    face(b,[[-.5,-.032,.10],[.5,-.032,.10],[.5,0,.10],[-.5,0,.10]],"#89918c",5);
     const glassStart=b.idx.length;
     quad(-.5,-.5,.5,.5,-.146,"#eff6fc",1);
-    face(b,[[-.5,-.50,.10],[.5,-.50,.10],[.5,-.47,-.13],[-.5,-.47,-.13]],"#b0b3ae");
-    const g=geometry(b);g.userData.glassStart=glassStart;return g;
+    const g=geometry(b);
+    g.userData.revealStart=revealStart; g.userData.glassStart=glassStart;
+    return g;
   }
   function frame(a,b) {
     const dx=b[0]-a[0], dz=b[1]-a[1], len=Math.hypot(dx,dz);
@@ -180,7 +407,7 @@
     brick:[.57,.24,.82,1], stone:[.62,.22,.82,2], panel:[.66,.21,.82,3],
     ribbon:[.94,.24,.79,3], glass:[.965,.075,.96,0], dorm:[.54,.25,.79,1],
     hall:[.50,.39,.84,2], utility:[.42,.50,.78,3] };
-  const finishes = { paint:0, brick:1, stone:2, panel:3, glass:4, corrugated:5 };
+  const finishes = { paint:0, brick:1, stone:2, panel:3, glass:4, shelteredGlass:4.25, corrugated:5 };
   const survey = window.KAIST_REALISM || {};
   const profiles = Object.assign({},survey.annex,survey.east,survey.north,survey.west);
   function profile(b) { return profiles["osm:"+b.osm] || (b.in && (profiles[b.n] || profiles[b.d])); }
@@ -253,7 +480,10 @@
       const inner=holes.map(compactOutline);
       // Some mapped buildings join two solid wings with a single-storey open colonnade.
       const sections=spec.wallSections?.(shape);
-      if(spec.openPassage || sections)passages.set(b,{local:front.local,piers:[],sections});
+      // Some upper wings step back over an enclosed, still solid ground-floor lobby.
+      const walkSections=spec.walkSections?.(shape) || sections;
+      if(spec.openPassage || (walkSections && !spec.solidFootprint))
+        passages.set(b,{local:front.local,piers:[],sections:walkSections});
       // DEM에는 지붕과 수목 높이가 일부 섞인다. 입면 둘레와 보행로 쪽 지표에 1층을 맞춘다.
       const grades=[];
       for(const e of edges) {
@@ -354,13 +584,17 @@
         const format=formats[spec.style] || formats.stone;
         const kind=finishes[spec.finish] ?? format[3];
         const wall=spec.wall||"#c7c4b8",trim=spec.trim||wall,roof=spec.roof||"#838b87", glass=spec.glass||"#60838b";
+        const hasBlinds=["dorm","lab","lecture","admin","library"].includes(b.k);
         const cap=Math.min(.35,height*.035), story=(height-cap)/floors;
         const courtyardEdges=inner.flatMap(h=>h.map((a,i)=>frame(a,h[(i+1)%h.length])));
         const outerEdges=sections?sections.flatMap(ring=>ring.map((a,i)=>frame(a,ring[(i+1)%ring.length]))):edges;
         for(const e of outerEdges.concat(courtyardEdges)) {
+          if(spec.authoredWall?.(e))continue;
           const {len}=e, left=-len/2,right=len/2;
           const rect=(a,b,y,t,c,k=0,z=0)=>{ if(b>a+.002 && t>y+.002) face(shell,[e.world(a,y,z),e.world(b,y,z),e.world(b,t,z),e.world(a,t,z)],c,k); };
-          rect(left,right,base,ground,trim);
+          // Some brick facades carry the same bond down to the sloping lawn.
+          if(spec.continuousCladding)rect(left,right,base,ground,wall,kind);
+          else rect(left,right,base,ground,trim);
           const dir=Math.abs(e.nx)>Math.abs(e.nz)?(e.nx>0?"E":"W"):(e.nz>0?"S":"N");
           const opening=Object.assign({},spec.openings,spec.elevations?.[dir],e===front && spec.elevations?.front);
           if (spec.plain || opening.blank || len<1.55 || (spec.blank||[]).includes(dir)) rect(left,right,ground,ground+height-cap,wall,kind);
@@ -376,7 +610,7 @@
                 const x=left+bay*(j+.5),w=bay*widthRatio;
                 rect(last,x-w/2,sill,lintel,wall,kind); last=x+w/2;
                 const [wx,wy,wz]=e.world(x,(sill+lintel)/2,0);
-                windows.push([wx,wy,wz,e.nx,e.nz,w,lintel-sill,glass,1-.10*((j+f*7)%5)/4,sash]);
+                windows.push([wx,wy,wz,e.nx,e.nz,w,lintel-sill,glass,1-.10*((j+f*7)%5)/4,sash,hasBlinds]);
               }
               rect(last,right,sill,lintel,wall,kind);
             }
@@ -410,57 +644,135 @@
       return ground+height;
     }
     function finish() {
-      const meshes=[], solid=wallMaterial(K.tier), sharedWindow=windowGeometry();
+      const roofs=reflectionRoofMap(K,groups);
+      const meshes=[], solid=wallMaterial(K.tier,K.scene.background,roofs), sharedWindow=windowGeometry();
       const glassMat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.48,metalness:.1});
       const nightWindow={value:0};
       K.onFrame(()=>{nightWindow.value=K.liveEnvironment?.night?1:0;});
       glassMat.onBeforeCompile=s=>{
         s.uniforms.kaistNightWindow=nightWindow;
-        s.vertexShader="attribute float surfaceKind; attribute float sash; attribute float roomLit; varying float litRoom; varying float pane; varying vec3 opening;\n"+s.vertexShader;
-        s.fragmentShader="uniform float kaistNightWindow; varying float litRoom; varying float pane; varying vec3 opening;\n"+s.fragmentShader;
-        s.vertexShader=s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nopening=vec3(position.xy,sash);");
+        const interfaces = `varying vec4 opening; varying vec2 paneSize; varying vec3 room;
+          varying float pane; varying vec2 insideOffset;\n`;
+        s.vertexShader = "attribute float surfaceKind; attribute float sash; attribute vec3 roomState;\n" + interfaces + s.vertexShader;
+        s.fragmentShader = "uniform float kaistNightWindow;\n" + interfaces + s.fragmentShader;
+        s.vertexShader=s.vertexShader.replace("#include <beginnormal_vertex>",`#include <beginnormal_vertex>
+          if (surfaceKind == 3. && sash == 1.) objectNormal.xy = vec2(-normal.y,normal.x);`);
+        s.vertexShader=s.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+          paneSize = vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));
+          if (surfaceKind == 3. && sash == 1.) {
+            transformed.xy = vec2(-position.y, .214 + position.x/paneSize.y);
+            transformed.z += .004; // The toplight rail laps the vertical section.
+          } else if (surfaceKind == 2. || surfaceKind == 3.) {
+            bool triple = sash == 3.;
+            bool visible = surfaceKind == 2. ? sash != 2. : triple;
+            float centre = triple ? (surfaceKind == 2. ? -1./6. : 1./6.) : 0.;
+            transformed.x = centre + position.x/paneSize.x;
+            if (!visible) transformed=vec3(0.,0.,-.146);
+          } else if (surfaceKind == 5.) {
+            transformed.y = -.5 + position.y/paneSize.y;
+          }
+          opening = vec4(position.xy * paneSize, sash, position.y + .5);
+          room = roomState;
+          // Project the line of sight another 18 cm into the room, to the blind.
+          vec3 cameraRay = cameraPosition - (instanceMatrix * vec4(position,1.)).xyz;
+          vec2 tangent = vec2(dot(cameraRay,instanceMatrix[0].xyz)/paneSize.x,cameraRay.y);
+          insideOffset = -.18 * clamp(tangent/max(.1,dot(cameraRay,instanceMatrix[2].xyz)),vec2(-4.),vec2(4.));`);
         s.fragmentShader=s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
-          float frameCover=0.;
+          float frameCover = 0.;
+          float shadeCover = 0.;
           if(pane>.5){
-            vec2 aa=max(fwidth(opening.xy),vec2(.0001));
-            float dx=opening.z>2.5?abs(abs(opening.x)-1./6.):abs(opening.x);
-            if(opening.z!=2.)frameCover=1.-smoothstep(.002,.009+aa.x*.48,dx);
-            if(opening.z==1.)frameCover=max(frameCover,1.-smoothstep(.002,.01+aa.y*.48,abs(opening.y-.214)));
-            frameCover*=1.-smoothstep(.025,.19,max(aa.x,aa.y));
-            diffuseColor.rgb*=.89+.15*(opening.y+.5);
-            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.245,.285,.29),frameCover);
+            // Work in metres so a wide ribbon window has the same gasket and
+            // aluminium section as a narrow dormitory window. Integrate subpixel bars.
+            vec2 aa = max(fwidth(opening.xy),vec2(.0005));
+            vec2 edge = .5*paneSize - abs(opening.xy);
+            bool single = opening.z > 1.5 && opening.z < 2.5;
+            float barX = opening.z > 2.5 ? abs(abs(opening.x)-paneSize.x/6.) : abs(opening.x);
+            float jointX = single ? edge.x : min(edge.x,barX);
+            float jointY = opening.z > .5 && opening.z < 1.5
+              ? min(edge.y,abs(opening.y-.214*paneSize.y)) : edge.y;
+            vec2 dist = vec2(jointX,jointY);
+            vec2 gasket = clamp((.040-dist)/aa+.5,0.,1.) * min(vec2(1.),.080/aa);
+            vec2 metal = clamp((.026-dist)/aa+.5,0.,1.) * min(vec2(1.),.052/aa);
+            frameCover = max(gasket.x,gasket.y);
+            // Roller blinds remain fixed to their room when walking past.
+            float shadeBottom = (.5-room.y)*paneSize.y;
+            float behindY = opening.y+insideOffset.y;
+            if(room.y > 0. && room.y < 1.){
+              shadeCover = smoothstep(shadeBottom-aa.y*.5,shadeBottom+aa.y*.5,behindY)
+                * smoothstep(-aa.x,aa.x,paneSize.x*.5-abs(opening.x+insideOffset.x));
+            }
+            // The wall return and lintel shade the edge of the room through
+            // the glazing. Their projected edge changes as the observer walks.
+            vec2 roomEdge = .5*paneSize - abs(opening.xy+insideOffset);
+            float headShadow = smoothstep(-aa.y,.14+aa.y,.5*paneSize.y-behindY);
+            float jambShadow = smoothstep(-aa.x,.09+aa.x,roomEdge.x);
+            diffuseColor.rgb *= (.61 + .29*opening.w) * (.72+.28*headShadow*jambShadow);
+            // Intersect the sightline with a shallow room behind occupied windows.
+            // Floor, back wall and ceiling share a fixed enclosure as the camera moves.
+            if(room.z>0. && length(vViewPosition)<35.) {
+              vec2 slope=insideOffset/.18;
+              vec2 lo=vec2(-paneSize.x*.5-.48,-paneSize.y*.5-.78);
+              vec2 hi=vec2(paneSize.x*.5+.48,paneSize.y*.5+.34);
+              vec2 walls=mix(lo,hi,step(vec2(0.),slope));
+              vec2 travel=abs(walls-opening.xy)/max(abs(slope),vec2(.0001));
+              float depth=1.65+1.3*room.z;
+              float along=min(depth,min(travel.x,travel.y));
+              vec2 hit=opening.xy+slope*along;
+              float ontoBack=smoothstep(depth-.08,depth,along);
+              float floorLevel=(hit.y-lo.y)/(hi.y-lo.y);
+              float side=step(travel.x,travel.y);
+              vec3 roomTint=mix(vec3(.08,.083,.081),vec3(.25,.25,.23),step(0.,slope.y));
+              roomTint=mix(roomTint,vec3(.18,.17,.15),side);
+              roomTint=mix(roomTint,vec3(.13,.145,.154)*(.75+.35*room.z),ontoBack);
+              float lightFalloff=mix(1.,.70,along/depth)*mix(.79,1.05,floorLevel);
+              roomTint*=lightFalloff*(.70+.30*smoothstep(0.,.07,floorLevel));
+              diffuseColor.rgb=mix(diffuseColor.rgb,roomTint,.72*(1.-smoothstep(18.,35.,length(vViewPosition))));
+            }
+            diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.39,.39,.33),.69*shadeCover);
+            diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.042,.052,.054),frameCover);
+            diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.27,.30,.30),max(metal.x,metal.y));
           }`);
-        glazing(s,"pane > .5 && frameCover < .5");
-        s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`if(pane>.5) outgoingLight+=vec3(1.0,.63,.28)*litRoom*kaistNightWindow*(1.-frameCover)*.95;
+        glazing(s,K.scene.background,"pane * (1.-frameCover)",roofs);
+        s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`if(pane>.5) outgoingLight+=vec3(1.0,.63,.28)*room.x*kaistNightWindow*(1.-frameCover)*(1.-.65*shadeCover)*.95;
           #include <opaque_fragment>`);
         s.vertexShader=s.vertexShader.replace("#include <color_vertex>",`#include <color_vertex>
-          pane=float(surfaceKind == 1.); litRoom=roomLit;
+          pane=float(surfaceKind == 1.);
           #ifdef USE_INSTANCING_COLOR
             vColor.xyz = color.xyz * mix(vec3(1.), instanceColor.xyz, pane);
           #endif`);
       };
       for(const [key,chunk] of groups) {
         const mesh=new T.Mesh(geometry(chunk.shell),solid);
+        if(roofs)mesh.onBeforeRender=(renderer,scene,camera)=>roofs.update(camera);
         mesh.name="campus-walls-"+key;mesh.receiveShadow=true;mesh.castShadow=K.renderer.shadowMap.enabled;meshes.push(mesh);
         if(!chunk.windows.length) continue;
         const windowFrame=sharedWindow.clone(), sashes=new Uint8Array(chunk.windows.length);
         windowFrame.setAttribute("sash",new T.InstancedBufferAttribute(sashes,1));
-        const litRooms=new Float32Array(chunk.windows.length);
-        windowFrame.setAttribute("roomLit",new T.InstancedBufferAttribute(litRooms,1));
+        const rooms=new Float32Array(chunk.windows.length*3);
+        windowFrame.setAttribute("roomState",new T.InstancedBufferAttribute(rooms,3));
         const panes=new T.InstancedMesh(windowFrame,glassMat,chunk.windows.length), m=new T.Matrix4(), c=new T.Color();
-        chunk.windows.forEach(([x,y,z,nx,nz,w,h,glass,shade,sash],i)=>{
+        chunk.windows.forEach(([x,y,z,nx,nz,w,h,glass,shade,sash,hasBlinds],i)=>{
           sashes[i]=sash;
           const n=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;
-          litRooms[i]=(n-Math.floor(n))<.34? .65+.35*(Math.sin(y*.9)*.5+.5):0;
+          const seed=n-Math.floor(n);
+          rooms[3*i]=seed<.34? .65+.35*(Math.sin(y*.9)*.5+.5):0;
+          const blind=(seed*17.31)%1;
+          rooms[3*i+1]=hasBlinds && blind>.64 ? .18+.68*(blind-.64)/.36 : 0;
+          rooms[3*i+2]=hasBlinds ? .1+.9*seed : 0;
           m.set(nz*w,0,nx,x, 0,h,0,y, -nx*w,0,nz,z, 0,0,0,1); panes.setMatrixAt(i,m);
           panes.setColorAt(i,c.copy(color(glass)).multiplyScalar(shade));
         });
-        // The 17 cm recess is subpixel at this distance. Keep the same glass and lit rooms.
+        // Keep the projected sash in the glass shader at every distance. The
+        // separate aluminium sections matter only within a few dozen metres.
+        // A sector shares one draw call for all three levels of detail.
         panes.computeBoundingBox();
         panes.onBeforeRender=(renderer,scene,camera)=>{
-          const distance=Math.max(100,renderer.domElement.height*camera.projectionMatrix.elements[5]*.12);
-          if(panes.boundingBox.distanceToPoint(camera.position)>distance)
-            windowFrame.setDrawRange(windowFrame.userData.glassStart,6);
+          if(roofs)roofs.update(camera);
+          const focalPixels=renderer.domElement.height*camera.projectionMatrix.elements[5]*.5;
+          const range=panes.boundingBox.distanceToPoint(camera.position);
+          const start=range>Math.max(100,.24*focalPixels) ? windowFrame.userData.glassStart
+            : range>Math.max(22,.050*focalPixels) ? windowFrame.userData.revealStart : 0;
+          windowFrame.setDrawRange(start,windowFrame.index.count-start);
         };
         panes.onAfterRender=()=>windowFrame.setDrawRange(0,Infinity);
         panes.name="campus-windows-"+key;panes.receiveShadow=true;panes.computeBoundingSphere();meshes.push(panes);

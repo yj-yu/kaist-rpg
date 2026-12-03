@@ -116,3 +116,16 @@
 | W9 노천극장 객석 | 부분 | 도로에서는 나무가 객석을 가린다. KAIST 영문 핸드북의 높은 시점 사진에서는 방사형 통로와 녹지가 섞인 단이 보인다. 객석의 잔디·돌 앞단을 나누고 끝부분이 지형을 따라 내려가도록 수정했다. 정확한 단 수는 실측 자료가 없다. | [2026 · 190°](https://map.naver.com/p?p=TCXk4vgbFnHN0c6MF6Q8eA,190.2,-0.7,68.6,Float) · [2026 · 205°](https://map.naver.com/p?p=TOscdqeT5iAl9kRmzOMkUA,204.8,-0.7,66.6,Float) · [KAIST 핸드북 57쪽](https://indico.cern.ch/event/801577/attachments/1801881/3076941/KAISTHandbook.pdf#page=57) |
 | W12 서측기계실 | 외관 | 남쪽·남서쪽 두 거리뷰의 모서리 방위를 교차해 작은 건물의 위치를 보정했다. 남면의 파란 반원통 차양, 문 양옆의 좁은 통로와 분리된 두 창, 암적색 박공지붕을 반영했다. | [2026 · 356°](https://map.naver.com/p?p=N1i9ntMVKR_eY6ih9ZqkPQ,356.3,6.3,65.3,Float) · [2026 · 26°](https://map.naver.com/p?p=wUU7ds4TZrakVB4GeNPEIg,26.2,17.9,100.0,Float) · [2026 · 133°](https://map.naver.com/p?p=VNMUnDAaVvFjRpX4FW2IKg,132.7,10.9,100.0,Float) |
 | 서측 물탱크 | 부분 | 지상에서는 수목에 가리지만, 2008년 헬기 다섯 지점에서 좁은 흰 축과 위로 벌어지는 탱크, 어두운 원형 윗면과 밝은 테두리를 식별했다. Esri 수직 항공사진에서도 같은 윗면이 보인다. 게임 높이 25.5m는 촬영각·지도 고도로 추정했으며 현재 측벽과 하부 출입부는 확인되지 않았다. | [2008 헬기 160°](https://map.naver.com/p?p=Q5o5RsLo6COlGUHw8V6tfA,160.30,-19.39,12,Float) · [2008 헬기 54°](https://map.naver.com/p?p=e6AZsHXLIT0LdXv2k-RXIA,54.02,-40.71,18,Float) · [2008 헬기 79°](https://map.naver.com/p?p=uSGQQhaOsdXC9_ka51NyPQ,78.65,-46.84,18,Float) · [2008 헬기 102°](https://map.naver.com/p?p=Qx1ivRar15juArsBjsMJVg,101.74,-46.93,18,Float) |
+
+## 창을 가까이에서 볼 때
+
+서측 외관 설정 34개가 각각 대응하는 지도 외곽선과 연결되는지 검사했다. 맞춤형 창을 그리는 건물은 학교 전경에서 보이는 창틀과 불투명 외장재의 경계를 기준으로 고쳤다.
+
+| 대상 | 이번에 맞춘 부분 |
+| --- | --- |
+| W1 응용공학동과 세 학과동 | 적갈색 벽 끝에서 앞으로 나오는 회색 패널에 두께를 주고 옆면과 상부를 닫았다. [응용공학동 전경](https://www.kaist.ac.kr/site/map/index.html?mng_no=30) |
+| W4-1 여울관, W4-2 나들관 | 흰 핀 사이의 유리, 하단 패널, 얇은 가로 창틀의 끝을 같은 기울기로 잘랐다. 옆에서 볼 때 가로 창틀이 금색이나 청색 가장자리 안으로 튀어나오던 부분을 고쳤다. 필로티 유리창의 세로틀 폭을 조정했다. 여울관 주차장 쪽은 넓은 황색 패널과 가운데의 이음이 확인되어, 그 구간에는 불투명 패널 두 장을 배치했다. [주차장 쪽 여울관 1층](https://map.naver.com/p?p=gguQfr6GqR7eKGxodyvvfQ,61.3,-1.3,25.0,Float) [여울관](https://www.kaist.ac.kr/site/map/index.html?mng_no=161) [나들관](https://www.kaist.ac.kr/site/map/index.html?mng_no=162) |
+| W8-1 중앙분석센터 | 흰 기둥 위 세 층의 청색 유리에서 층 경계와 중간 가로 창틀을 나눴다. 돌출된 유리동의 짧은 옆면에도 같은 높이의 창틀이 돌아간다. [중앙분석센터 전경](https://www.kaist.ac.kr/site/map/index.html?mng_no=181) |
+| W13 메타융합관 | 층마다 다른 파란색을 칠하던 창을 연속된 청색 유리로 바꾸고, 그 사이의 은색 수직 패널과 저층 외장에는 각각 패널 재질을 지정했다. 모서리를 돌아가는 유리의 밝기는 보는 방향과 하늘빛에 따라 달라진다. [학교 전경](https://www.kaist.ac.kr/site/map/index.html?mng_no=561) [준공 사진](https://www.kaist.ac.kr/news/html/news/?mng_no=38290&mode=V) |
+
+창틀 폭, 돌출 깊이, 은색 패널의 반복 간격은 사진에서 비례를 읽어 모델에 옮긴 값이다.

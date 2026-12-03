@@ -621,6 +621,7 @@
 
     K.combat = { punch, posePunch, resetPunchPose, takeDamage, exitDamage, landFromVehicle, hitByVehicle, registerTrafficPedestrian,
       registerTarget, ejectDriver, pedestrians, maxHp, applyHealth, showTargetHealth, contactFeedback,
+      get reacting() { return swing > 0 || hurtTime > 0; },
       get hp() { return hp; }, get down() { return hp === 0; }, get recovering() { return hp > 0 && !!landing; }, get targets() { return Array.from(targets); } };
     K.onFrame(dt => {
       cooldown = Math.max(0, cooldown - dt);

@@ -499,7 +499,7 @@
     }
   }
 
-  window.KaistCampusGround = function (K, D, geometry, waterBodies) {
+  window.KaistCampusGround = function (K, D, geometry, waterBodies, loadingApron) {
     const T = K.T,
       [x0, z0, x1, z1] = D.bounds,
       w = K.mobile ? 1024 : 2048,
@@ -522,7 +522,8 @@
     const floodParks = new Set(D.a.filter(a => a.t === "recreation_ground" &&
       a.p.some(p => riverbankNodes.has(p.join(",")))));
     const order = Object.keys(surfaces);
-    const areas = D.a
+    const surveyedAreas = loadingApron ? [{t:"parking", p:loadingApron, tags:{surface:"asphalt"}}] : [];
+    const areas = D.a.concat(surveyedAreas)
       .filter((a) => surfaces[a.t] || northAthletics(a))
       .sort((a, b) => order.indexOf(a.t) - order.indexOf(b.t));
     function path(rings) {
