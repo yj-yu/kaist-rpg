@@ -18,7 +18,7 @@ K.onBuilt(()=>{
  function makePanel(){
   if(panel)return panel;
   panel=el("dialog",null,"ka-arcade");panel.id="ka-arcade";panel.setAttribute("aria-label",L("캠퍼스 미니게임","Campus arcade"));document.body.append(panel);
-  panel.addEventListener("close",cleanup);panel.addEventListener("cancel",()=>{session?.abort();cleanup();});
+  panel.addEventListener("close",()=>{if(!panel.open)cleanup();});panel.addEventListener("cancel",()=>{session?.abort();cleanup();});
   panel.addEventListener("keydown",e=>{
    if(session?.state.status!=="playing"||e.repeat)return;
    const s=session.state;
