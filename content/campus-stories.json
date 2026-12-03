@@ -40,6 +40,25 @@
             "첫 강의에 늦지 않을 방법을 배웠다. 이제 나만의 캠퍼스 생활을 시작할 수 있다.",
             "You know how to find your first class. Campus life begins."
           ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "창의학습관에서 길을 배웠으니 신학관 앞의 가상 새내기 모임에 도착했다. 선배가 첫날의 계획을 묻는다.",
+            "Having found your class, you arrive at a mock freshman meetup outside N13-1. A mentor asks about your first day."
+          ],
+          "correct": [
+            "강의와 식사, 캠퍼스 탐색에 시간을 나눈다",
+            "Plan time for classes, meals and exploration"
+          ],
+          "wrong": [
+            "첫날 모든 건물을 다 방문하려 한다",
+            "Try to visit every building on day one"
+          ],
+          "ending": [
+            "첫날의 이야기가 수첩에 남았다.",
+            "Your first day is recorded in the journal."
+          ]
         }
       ]
     },
@@ -125,6 +144,25 @@
           "ending": [
             "로봇이 목적지에 도착했다. 오류 메시지를 읽는 것도 프로그래밍의 일부였다.",
             "The robot reaches its goal. Reading error messages is part of coding."
+          ]
+        },
+        {
+          "site": "N10",
+          "text": [
+            "이제 교분 앞에서 실습을 다시 확인한다. 입력값을 바꿔도 프로그램이 맞게 도는지 어떻게 볼까?",
+            "At the branch library, revisit the lab. How can you check that the program works for different inputs?"
+          ],
+          "correct": [
+            "정상 입력과 경계값을 테스트한다",
+            "Test normal inputs and boundary cases"
+          ],
+          "wrong": [
+            "처음 성공한 입력만 사용한다",
+            "Use only the first successful input"
+          ],
+          "ending": [
+            "첫 코드에 테스트까지 붙였다.",
+            "Your first program now has tests."
           ]
         }
       ]
@@ -794,6 +832,25 @@
             "양력은 받음각에 무한히 비례하지 않는다는 걸 배웠다.",
             "You learn that lift does not grow indefinitely with angle of attack."
           ]
+        },
+        {
+          "site": "N7-2",
+          "text": [
+            "풍동에서 얻은 모형 결과를 학과에 가져왔다. 다른 유속의 결과와 비교하려면 무엇을 기록해야 할까?",
+            "Return to Aerospace with the model results. What should be recorded to compare tests at different speeds?"
+          ],
+          "correct": [
+            "유속, 받음각, 형상과 실험 조건",
+            "Speed, angle of attack, geometry and test conditions"
+          ],
+          "wrong": [
+            "양력 그래프 색깔만",
+            "Only the lift plot color"
+          ],
+          "ending": [
+            "바람의 성적표에 실험 조건도 적혔다.",
+            "The wind report now includes experimental conditions."
+          ]
         }
       ]
     },
@@ -918,6 +975,25 @@
           "ending": [
             "의자 도면에 새 관찰이 반영되었다. 예쁜 것과 쓰기 좋은 것은 다를 수 있다.",
             "The design incorporates new observations. Beautiful and usable are not always the same."
+          ]
+        },
+        {
+          "site": "N25",
+          "text": [
+            "설계안을 산디동으로 가져왔다. 관찰한 문제를 고쳤는지 어떻게 확인할까?",
+            "Return the design to N25. How can you verify the observed issue was fixed?"
+          ],
+          "correct": [
+            "수정한 모형으로 사용성 검사를 다시 한다",
+            "Retest usability with the revised model"
+          ],
+          "wrong": [
+            "수정했다는 말만 적는다",
+            "Simply say it was fixed"
+          ],
+          "ending": [
+            "첫 번째 디자인 반복을 마쳤다.",
+            "Your first design iteration is complete."
           ]
         }
       ]
@@ -1087,6 +1163,25 @@
             "실패를 숨기지 않는 데모가 완성되었다. 다음 연구 질문도 생겼다.",
             "The demo openly documents failure and suggests a new question."
           ]
+        },
+        {
+          "site": "E4",
+          "text": [
+            "KI 빌딩 앞에서 실패 기록을 보고 수정안을 발표한다. 성공률 외에 무엇을 봐야 할까?",
+            "Back at KI, present a fix based on failure logs. What else matters besides success rate?"
+          ],
+          "correct": [
+            "안전한 실패 처리와 정상 조건 성능 보존",
+            "Safe failure handling and preservation of normal performance"
+          ],
+          "wrong": [
+            "가장 운 좋은 한 번의 영상",
+            "The single luckiest video"
+          ],
+          "ending": [
+            "가상 로봇 팀의 평가 항목이 더 튼튼해졌다.",
+            "The mock robotics team's evaluation is stronger."
+          ]
         }
       ]
     },
@@ -1129,6 +1224,25 @@
           "ending": [
             "위성의 궤도 메모가 완성됐다. 작은 모형도 실제 원리를 따라야 한다.",
             "The orbit note is complete. Even a small model must follow real principles."
+          ]
+        },
+        {
+          "site": "E13",
+          "text": [
+            "가상 위성의 궤도 계산을 들고 돌아왔다. 이 계산이 실제 발사를 보장할까?",
+            "Return with the virtual orbital calculation. Does it guarantee a successful launch?"
+          ],
+          "correct": [
+            "아니다. 모델 가정과 환경을 추가 검증해야 한다",
+            "No. Model assumptions and environment need further validation"
+          ],
+          "wrong": [
+            "계산 하나로 모든 검증이 끝난다",
+            "One calculation completes all verification"
+          ],
+          "ending": [
+            "연표와 모형 계산을 함께 기록한 위성 이야기가 끝났다.",
+            "Your satellite story combines history and model calculations."
           ]
         }
       ]
@@ -2015,6 +2129,25 @@
             "첫 연구 제안서를 완성했다. 실제 지원과 별개의 게임 기록이다.",
             "Your first proposal is complete, separate from any real application."
           ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "제안서를 학술문화관 앞에서 검토한다. 비슷한 선행연구를 발견하면?",
+            "Review the proposal at E9. What if you find similar prior work?"
+          ],
+          "correct": [
+            "차이점과 인용을 명확히 하고 질문을 좁힌다",
+            "Clarify differences, cite the work and refine the question"
+          ],
+          "wrong": [
+            "선행연구를 모른 척한다",
+            "Pretend the prior work does not exist"
+          ],
+          "ending": [
+            "작은 연구 질문 하나가 제대로 자리를 잡았다.",
+            "A focused research question takes shape."
+          ]
         }
       ]
     },
@@ -2228,6 +2361,25 @@
             "무대가 정시에 시작될 준비가 되었다.",
             "The stage is ready to start on time."
           ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "신학관 앞에 돌아와 가상 축제 당일 안내표를 붙인다. 우천 시에는 무엇을 안내할까?",
+            "Return to N13-1 to post mock festival instructions. What matters if it rains?"
+          ],
+          "correct": [
+            "대체 장소와 안전한 이동, 변경 안내",
+            "Alternative venues, safe access and update notices"
+          ],
+          "wrong": [
+            "아무 안내 없이 그대로 강행",
+            "Proceed without any notice"
+          ],
+          "ending": [
+            "동아리 부스부터 공연까지 축제 준비가 끝났다.",
+            "The festival is ready, from club booths to performances."
+          ]
         }
       ]
     },
@@ -2311,6 +2463,25 @@
           "ending": [
             "경쟁하면서도 함께 배울 수 있는 규칙이 완성됐다.",
             "The rules support both competition and learning."
+          ]
+        },
+        {
+          "site": "N3",
+          "text": [
+            "스컴 앞 모의 팀 회의로 복귀했다. 상대 팀과 경기 뒤 어떤 태도를 보일까?",
+            "Return to the mock team meeting at Sports Complex. How should teams act after the contest?"
+          ],
+          "correct": [
+            "경기 결과를 존중하고 서로의 아이디어를 공유",
+            "Respect results and share ideas"
+          ],
+          "wrong": [
+            "상대의 성과를 무조건 깎아내린다",
+            "Dismiss every opponent's achievement"
+          ],
+          "ending": [
+            "승패와 함께 서로 배운 것이 남았다.",
+            "Both teams have learned, whatever the result."
           ]
         }
       ]
@@ -3302,6 +3473,25 @@
             "연구의 끝은 다음 질문의 시작이었다. 졸업 연구 기록을 받았다.",
             "The end of research is the start of another question. You earn a graduation research record."
           ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "발표를 끝내고 학술문화관 앞에서 가상 연구 기록을 보관한다. 다음 연구생에게 무엇을 남길까?",
+            "After presenting, archive your mock research at E9. What should the next student receive?"
+          ],
+          "correct": [
+            "실험 설정, 데이터 출처, 코드와 한계",
+            "Experimental setup, data sources, code and limitations"
+          ],
+          "wrong": [
+            "발표 슬라이드의 제목만",
+            "Only the slide title"
+          ],
+          "ending": [
+            "다음 연구자가 출발할 수 있는 기록을 남겼다.",
+            "You leave a record that lets the next researcher begin."
+          ]
         }
       ]
     },
@@ -3346,6 +3536,477 @@
           "ending": [
             "정문이 처음보다 익숙해졌다. 캠퍼스는 떠나도 이야기는 남는다.",
             "The gate feels familiar now. You may leave campus, but its stories remain."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saeneul",
+      "category": "research",
+      "requires": [
+        "circuits"
+      ],
+      "title": [
+        "새늘동의 신호 한 조각",
+        "Saeneul: One piece of signal"
+      ],
+      "npc": [
+        "신호처리 스터디원",
+        "Signal-processing study partner"
+      ],
+      "steps": [
+        {
+          "site": "E3-4",
+          "text": [
+            "가상 센서 기록이 일정한 간격으로만 저장된다. 정보전자공학동 앞에서 샘플링 개념을 점검하자.",
+            "A virtual sensor is logged at fixed intervals. Review sampling at the Information and Electronics building."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "최대 주파수 100 Hz의 대역 제한 신호를 이상적으로 복원하려면 샘플링 주파수는?",
+            "For ideal recovery of a band-limited signal with maximum frequency 100 Hz, sampling frequency should be?"
+          ],
+          "correct": [
+            "200 Hz보다 높게",
+            "Greater than 200 Hz"
+          ],
+          "wrong": [
+            "50 Hz 이하로",
+            "50 Hz or less"
+          ],
+          "ending": [
+            "신호 기록을 다시 설계했다. 샘플링 주파수의 의미가 선명해졌다.",
+            "The recording plan is redesigned and sampling makes sense."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "category": "history",
+      "requires": [],
+      "title": [
+        "홍릉에서 대덕까지",
+        "From Hongneung to Daedeok"
+      ],
+      "npc": [
+        "가상 역사 전시 해설자",
+        "Fictional history guide"
+      ],
+      "steps": [
+        {
+          "site": "E14",
+          "text": [
+            "학교 역사관에서 KAIST 초기의 이야기를 읽고 가상 전시 연표를 만든다. 학술문화관 앞에서 첫 항목을 확인하자.",
+            "After reading about KAIST's early history, assemble a mock timeline. Check the first entry at E9."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "한국과학원이 처음 출범한 해는?",
+            "In which year was the Korea Advanced Institute of Science founded?"
+          ],
+          "correct": [
+            "1971년",
+            "1971"
+          ],
+          "wrong": [
+            "2002년",
+            "2002"
+          ],
+          "ending": [
+            "연표에 첫 날짜가 들어갔다. 지금 캠퍼스까지 이어지는 역사를 더 찾아보자.",
+            "The first date is placed on the timeline. Explore the history that leads to today's campus."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "historymove",
+      "category": "history",
+      "requires": [
+        "history"
+      ],
+      "title": [
+        "대덕의 첫 학사",
+        "Daedeok's first bachelor's degrees"
+      ],
+      "npc": [
+        "가상 기록 담당 학생",
+        "Fictional student archivist"
+      ],
+      "steps": [
+        {
+          "site": "E9",
+          "text": [
+            "홍릉 시절 다음 장을 읽었다. 창의학습관 앞에서 대덕 시절 연표를 이어 붙이자.",
+            "You have read about the early Hongneung years. Continue the Daedeok timeline at E11."
+          ]
+        },
+        {
+          "site": "E11",
+          "text": [
+            "공식 연표에서 대덕캠퍼스 첫 학사학위 수여는?",
+            "According to the official timeline, when were the first bachelor's degrees awarded at Daedeok?"
+          ],
+          "correct": [
+            "1990년",
+            "1990"
+          ],
+          "wrong": [
+            "1973년",
+            "1973"
+          ],
+          "ending": [
+            "역사 전시의 두 번째 장이 완성되었다.",
+            "The second chapter of the history exhibit is ready."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pond",
+      "category": "history",
+      "requires": [
+        "history"
+      ],
+      "title": [
+        "오리연못의 캠퍼스 시민",
+        "Residents of the duck pond"
+      ],
+      "npc": [
+        "가상 캠퍼스 생태 안내자",
+        "Fictional campus ecology guide"
+      ],
+      "steps": [
+        {
+          "site": "E9",
+          "text": [
+            "학교 안내에 등장하는 오리연못의 거위 가족을 소재로 가상 안내판을 만든다. 본관 앞에서 문구를 확인하자.",
+            "A fictional sign draws on the campus guide's geese near the duck pond. Review it at the administration building."
+          ]
+        },
+        {
+          "site": "E14",
+          "text": [
+            "야생 조류를 가까이에서 만났을 때는?",
+            "When encountering wild birds nearby, what is appropriate?"
+          ],
+          "correct": [
+            "거리를 두고 길을 양보하며 관찰",
+            "Observe from a distance and yield space"
+          ],
+          "wrong": [
+            "쫓아가거나 만지기",
+            "Chase or touch them"
+          ],
+          "ending": [
+            "거위도 사람도 편안한 안내 문구를 남겼다. 거위의 서열은 농담일 뿐이다.",
+            "The sign respects birds and people. Goose supremacy is only a joke."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "olev",
+      "category": "history",
+      "requires": [
+        "history"
+      ],
+      "title": [
+        "달리는 길 위의 전기",
+        "Electricity beneath the road"
+      ],
+      "npc": [
+        "가상 OLEV 전시 안내자",
+        "Fictional OLEV exhibit guide"
+      ],
+      "steps": [
+        {
+          "site": "E4",
+          "text": [
+            "KAIST의 온라인 전기자동차 연구를 소개하는 모의 전시를 만든다. 자동차기술대학원 실험동 앞에서 핵심 원리를 확인하자.",
+            "Create a mock exhibit about KAIST's online electric vehicle research. Review its basic principle at the automobile laboratory exterior."
+          ]
+        },
+        {
+          "site": "N7-5",
+          "text": [
+            "OLEV의 핵심 아이디어는?",
+            "What is a core idea of OLEV?"
+          ],
+          "correct": [
+            "도로 쪽 설비에서 차량으로 무선 전력 전달",
+            "Wireless power transfer from road-side infrastructure to a vehicle"
+          ],
+          "wrong": [
+            "차량의 색깔로 충전",
+            "Charging by vehicle color"
+          ],
+          "ending": [
+            "미래 교통 전시에 무선 전력 전달 설명이 들어갔다.",
+            "The future mobility exhibit now explains wireless power transfer."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "roboticsclub",
+      "category": "class",
+      "requires": [
+        "robot"
+      ],
+      "title": [
+        "로봇 설계: 멈춰야 할 때",
+        "Robot design: Knowing when to stop"
+      ],
+      "npc": [
+        "로봇 설계 스터디원",
+        "Robot design study partner"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "지능 로봇 설계 및 프로그래밍 과목에서 영감을 받은 가상 이동 로봇이다. 기계공학동 앞의 모의 안전 평가를 준비하자.",
+            "A virtual mobile robot draws inspiration from the intelligent robot design course. Prepare a mock safety review at Mechanical Engineering."
+          ]
+        },
+        {
+          "site": "N7",
+          "text": [
+            "센서가 장애물 여부를 확실히 판단하지 못하면?",
+            "If sensors cannot confidently determine whether an obstacle is present?"
+          ],
+          "correct": [
+            "안전한 정지 또는 감속 후 재확인",
+            "Safely stop or slow down and reassess"
+          ],
+          "wrong": [
+            "속도를 올려 상황을 무시",
+            "Accelerate and ignore the uncertainty"
+          ],
+          "ending": [
+            "안전 정지 조건이 추가되었다. 이제 데모를 무리하게 강행하지 않는다.",
+            "A safe-stop condition is added. The demo no longer forces risky motion."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "database",
+      "category": "class",
+      "requires": [
+        "datastruct"
+      ],
+      "title": [
+        "데이터베이스: 두 번 등록된 동아리",
+        "Database: The duplicate club"
+      ],
+      "npc": [
+        "데이터베이스 스터디원",
+        "Database study partner"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 동아리 등록 DB에서 같은 ID가 두 번 들어갔다. 창의학습관 앞에서 테이블 설계를 검토하자.",
+            "A mock club registration database has a duplicate ID. Review its table design at E11."
+          ]
+        },
+        {
+          "site": "E11",
+          "text": [
+            "각 행을 고유하게 식별하는 제약은?",
+            "What constraint uniquely identifies each row?"
+          ],
+          "correct": [
+            "기본 키",
+            "Primary key"
+          ],
+          "wrong": [
+            "글자 크기",
+            "Font size"
+          ],
+          "ending": [
+            "중복 등록이 방지되었다. 동아리 명부가 정돈되었다.",
+            "Duplicates are prevented and the roster is tidy."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "datathon",
+      "category": "research",
+      "requires": [
+        "industrial"
+      ],
+      "title": [
+        "데이터사이언스: 시험 데이터의 비밀",
+        "Data science: The test-set secret"
+      ],
+      "npc": [
+        "가상 데이터 분석 팀원",
+        "Fictional data-analysis teammate"
+      ],
+      "steps": [
+        {
+          "site": "E2",
+          "text": [
+            "모의 예측 경진대회의 모델이 테스트 답을 보고 파라미터를 수정했다. IT융합 빌딩 앞에서 평가 절차를 고치자.",
+            "A mock contest model tunes parameters after looking at test answers. Fix its evaluation at N1."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "최종 일반화 성능을 정직하게 평가하려면?",
+            "How do you evaluate final generalization honestly?"
+          ],
+          "correct": [
+            "검증과 테스트를 분리하고 테스트는 최종 평가에만",
+            "Separate validation and test; reserve test for final evaluation"
+          ],
+          "wrong": [
+            "테스트 결과를 계속 보고 학습을 바꾼다",
+            "Repeatedly tune training based on test results"
+          ],
+          "ending": [
+            "모의 경진대회 평가가 공정해졌다.",
+            "The mock competition's evaluation becomes fair."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exam",
+      "category": "life",
+      "requires": [
+        "math"
+      ],
+      "title": [
+        "중간고사 끝나고 첫 끼",
+        "First meal after midterms"
+      ],
+      "npc": [
+        "시험 동료",
+        "Exam friend"
+      ],
+      "steps": [
+        {
+          "site": "N10",
+          "text": [
+            "교분에서 가상 중간고사 마지막 문제를 풀었다. 학생식당 앞에서 친구와 오늘의 계획을 정하자.",
+            "You solve the last mock midterm problem at N10. Make plans with a friend at N11."
+          ]
+        },
+        {
+          "site": "N11",
+          "text": [
+            "시험 후 지친 팀원과 무엇을 할까?",
+            "What is a good plan with an exhausted friend after exams?"
+          ],
+          "correct": [
+            "밥 먹고 쉬며 다음 일정을 정리",
+            "Eat, rest and plan what comes next"
+          ],
+          "wrong": [
+            "지금 즉시 다음 시험을 밤새 준비",
+            "Immediately study all night for the next exam"
+          ],
+          "ending": [
+            "오늘은 쉬는 것도 계획이다. 다음 학기 이야기는 다시 이어진다.",
+            "Rest is part of the plan today. The semester story continues later."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "studentvoice",
+      "category": "life",
+      "requires": [
+        "clubsfair"
+      ],
+      "title": [
+        "학생자치: 불편을 제안으로",
+        "Student voice: Turn concerns into proposals"
+      ],
+      "npc": [
+        "가상 학생자치 안내자",
+        "Fictional student-governance guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "여러 가상 학생이 보행로 안내 개선을 요청했다. 본관 앞의 모의 의견 접수소에 제안을 가져가자.",
+            "Fictional students request better pedestrian wayfinding. Bring a proposal to a mock feedback desk outside E14."
+          ]
+        },
+        {
+          "site": "E14",
+          "text": [
+            "설득력 있는 제안에는?",
+            "What makes a convincing proposal?"
+          ],
+          "correct": [
+            "구체적인 문제, 관찰 근거, 실행 가능한 대안",
+            "A specific issue, evidence and practical alternatives"
+          ],
+          "wrong": [
+            "근거 없이 한 문장으로 불만만 전달",
+            "Only an unsupported complaint"
+          ],
+          "ending": [
+            "학생의 경험이 개선 제안서로 바뀌었다.",
+            "Student experience becomes an actionable proposal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mentor",
+      "category": "life",
+      "requires": [
+        "arrival"
+      ],
+      "title": [
+        "선배에게 묻는 첫 학기",
+        "Asking a mentor about the first semester"
+      ],
+      "npc": [
+        "가상 새내기 멘토",
+        "Fictional freshman mentor"
+      ],
+      "steps": [
+        {
+          "site": "E11",
+          "text": [
+            "전공을 아직 정하지 못한 가상 새내기가 고민한다. 신학관 앞에서 여러 전공을 알아보는 계획을 세우자.",
+            "A fictional freshman is unsure of a major. Plan how to explore options outside N13-1."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "전공 선택에 도움이 되는 방법은?",
+            "What helps with choosing a major?"
+          ],
+          "correct": [
+            "관심 수업, 학과 정보, 선배와의 대화를 비교",
+            "Compare courses, department information and mentor advice"
+          ],
+          "wrong": [
+            "친구가 정한 전공을 이유 없이 따라간다",
+            "Follow a friend's major without reflection"
+          ],
+          "ending": [
+            "전공 탐색 기록을 남겼다. 선택할 시간이 있다는 걸 기억한다.",
+            "You record an exploration plan and remember there is time to choose."
           ]
         }
       ]
