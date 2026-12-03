@@ -3,6 +3,7 @@
 | 게임 자료 | 제작자와 원본 | 게임에서 사용한 내용 |
 | --- | --- | --- |
 | 건물·길·보행로·경기장·수면 외곽 | © OpenStreetMap contributors, [ODbL 1.0](https://www.openstreetmap.org/copyright) | 게임 좌표로 변환한 중심선, 다각형, 교통·포장·식재 태그 |
+| 근접 외벽의 벽돌과 석재 | Poly Haven, [Brick Wall 09](https://polyhaven.com/a/brick_wall_09) (Matterfield, Rob Tuytel) · [Granite Tile 03](https://polyhaven.com/a/granite_tile_03) (Charlotte Baglioni), [CC0](https://polyhaven.com/license) | 벽돌의 명도와 모르타르 분포, 화강석의 입자를 한 장의 512px 재질에 담았다. 건물별 외장색은 게임 모델에서 지정한다. |
 | 기본 표고 | [Mapzen Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) | 게임 범위의 표고 격자. 수면과 운동장을 수평으로 잡고 진입로 단면을 보정 |
 | 토지 피복 | Zanaga et al. (2022), [ESA WorldCover 10 m 2021 v200](https://doi.org/10.5281/zenodo.7254221), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | N36E126 타일에서 지도 범위를 잘라 수목·초지·시가지를 재분류하고 경계를 완화한 `cover.png` |
 | 수관 높이 | Meta and World Resources Institute (2026), [Version 2 High Resolution Canopy Height Maps](https://registry.opendata.aws/dataforgood-fb-forestsv2/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source imagery for CHM © 2016 Vantor. 2026-12-01 열람 | 게임 범위의 높이 분포에서 수관 꼭대기와 폭을 추정한 `canopy.js`. 게임 건물·차도와 겹치는 위치는 걸러낸다 |

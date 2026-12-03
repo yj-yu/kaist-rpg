@@ -167,12 +167,30 @@
     roadSection([-285.8, 465.7], [-372.1, 301.5], 3.4);
     roadSection([623, -88.6], [720.1, -12.5], 3.05);
 
+    // W1-1 동측 주차장과 연속창 앞 잔디마당은 북동쪽 차량 출구까지 완만하게 이어진다.
+    const materialsParking=data.a.find(a=>a.t==="parking" &&
+      a.p.some(([x,z])=>Math.abs(x-55.6)<.2 && Math.abs(z-526.5)<.2));
+    if(materialsParking && data.b.some(b=>b.in && b.d==="W1-1")){
+      const eastCourt=[[33.7,493.7],[66.0,499.6],[91.4,508.1],[87.6,518.2],
+        [57.2,541.5],[47.6,533.1],[27.0,529.1]];
+      const exitLevel=hAt(104.5,503.9);
+      grade([materialsParking.p,eastCourt],(x,z)=>exitLevel+.014*(104.5-x)+.006*(503.9-z),4,17);
+    }
+
     // W4-1: the parking-side glazing and its yellow infill reach the same
     // forecourt as the entrance. The ridge in the coarse DEM hid 1.3 m of wall.
     if (data.b.some((b) => b.in && b.d === "W4-1")) {
       const entranceLevel = hAt(-287.5,378);
       const parkingApron = [[-337,338],[-321,330],[-298,373],[-313,381]];
       grade([parkingApron], () => entranceLevel, 4, 11);
+    }
+
+    // 다솜관 서쪽 도로에서 단층 로비와 계단실 아래 자전거 보관 공간까지 한 마당이 이어진다.
+    if (data.b.some(b => b.in && b.d === "W4-3")) {
+      const westApron=[[-385.8,201.4],[-371.5,191.1],[-361.4,205.5],[-365.1,208.6],
+        [-363.9,215.6],[-377.8,224.5],[-388.1,208.9]];
+      const streetLevel=hAt(-386,211);
+      grade([westApron],(x,z)=>streetLevel+.020*(x+386)-.010*(z-211),cell*.8,8);
     }
 
     // 마당 남쪽 차량 진입로의 DEM 종단을 먼저 연결해, 계단 보정의 끝에 골이 생기지 않게 한다.

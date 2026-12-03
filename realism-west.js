@@ -129,17 +129,186 @@
     c.sign(name,x,y+4.0,z-.55,Math.min(c.width*.82,8),.68);
   }
 
+  // Four re-entrant corners in the mapped W1-1 footprint mark the ends of the lower link.
+  function materialsClassrooms(ring, local=(x,z)=>[x,z]) {
+    const nearest=(x,z)=>{
+      const [px,pz]=local(x,z);
+      return ring.reduce((best,v,i)=>Math.hypot(v[0]-px,v[1]-pz)<
+        Math.hypot(ring[best][0]-px,ring[best][1]-pz)?i:best,0);
+    };
+    // Follow the perimeter through the far end of the wing in either winding.
+    function wing(start,end,far) {
+      const count=ring.length,step=(far-start+count)%count<(end-start+count)%count ? 1 : -1;
+      const result=[];
+      for(let i=start;i!==end;i=(i+step+count)%count)result.push(ring[i]);
+      result.push(ring[end]);
+      // Keep the original winding. The renderer uses it for the side of each window reveal.
+      return step===1?result:result.reverse();
+    }
+    return [wing(nearest(11.8,493.3),nearest(19.4,492.6),nearest(-15.3,467)),
+      wing(nearest(5.1,522.8),nearest(28.6,528.3),nearest(46.2,553.2))];
+  }
+
+  function materialsCladding(c,e,wall) {
+    const panel=(a,b,lo,hi)=>{
+      // These near-square sheets are smaller than the 2.4 m standard metal finish.
+      e.quad(a,b,lo,hi,0,wall,'paint');
+      const count=Math.ceil(e.len/1.08);
+      for(let i=1;i<count;i++){
+        const s=i*e.len/count;
+        if(s>a+.025 && s<b-.025)e.quad(s-.011,s+.011,lo,hi,.009,'#747478','paint');
+      }
+      for(let y=Math.ceil((lo+.02)/1.05)*1.05; y<hi-.02; y+=1.05){
+        e.quad(a,b,y-.011,y+.011,.010,'#7b7b7e','paint');
+      }
+    };
+    const depth=-.19,trim='#626a6c';
+    const reveal=(a,b,y0,y1)=>{
+      for(const u of [a,b]) c.face([e.point(u,y0),e.point(u,y0,depth),e.point(u,y1,depth),e.point(u,y1)],trim,'paint');
+      for(const y of [y0,y1]) c.face([e.point(a,y),e.point(b,y),e.point(b,y,depth),e.point(a,y,depth)],y===y0?'#b2b5b4':'#64666a','paint');
+    };
+    const ribbon=(a,b,lo,hi)=>{
+      reveal(a,b,lo,hi);
+      const count=Math.max(1,Math.round((b-a)/1.83)), pitch=(b-a)/count;
+      e.quad(a,b,lo,hi,depth-.016,'#485660','glass');
+      for(let j=0;j<count;j++){
+        const u=a+j*pitch;
+        if(j%4===1 || j%7===0)e.quad(u+.035,u+pitch-.035,lo+.04,hi-.04,depth,'#6c7881','glass');
+        if(j%5===2)e.quad(u+.04,u+pitch-.04,hi-.46,hi-.04,depth,'#828787','paint');
+        e.quad(u,u+.056,lo,hi,depth+.026,'#444d53','paint');
+      }
+      for(const y of [lo,hi-.49,hi-.06])e.quad(a,b,y,y+.052,depth+.032,'#4b5255','paint');
+      // A continuous folded metal sill projects in front of the recessed glazing.
+      bay(c,e,a-.04,b+.04,lo-.07,lo,.085,'#8b9294','#626a6c','paint');
+    };
+    return {panel,ribbon};
+  }
+
+  function materialsWestEnd(c,e) {
+    // Across the small western car park, the service shutter interrupts the lower ribbon.
+    const [px,pz]=c.localPoint(-34.2,522.8),floor=c.walkAt(px,pz),top=c.height;
+    const p=e.point(0,0),south=c.localPoint(-35.7,531.8);
+    const flipped=Math.hypot(p[0]-south[0],p[2]-south[1])<1;
+    const pos=t=>e.len*(flipped?1-t:t);
+    const intervals=(a,b)=>[Math.min(pos(a),pos(b)),Math.max(pos(a),pos(b))];
+    const {panel,ribbon}=materialsCladding(c,e,'#96979b');
+    const [rollA,rollB]=intervals(.43,.57);
+    const base=Math.min(floor-.6,c.groundAt(p[0],p[2])-.35);
+    for(const [lo,hi] of [[0,rollA],[rollB,e.len]]){
+      panel(lo,hi,base,floor+1.30);
+      const a=lo+.16,b=hi-.16;
+      ribbon(a,b,floor+1.30,floor+2.59);
+      panel(lo,a,floor+1.3,floor+2.59);panel(b,hi,floor+1.3,floor+2.59);
+      panel(lo,hi,floor+2.59,floor+3.65);
+    }
+    e.quad(rollA,rollB,base,floor+3.65,-.10,'#91999a','paint');
+    for(let y=floor+.15;y<floor+3.6;y+=.135)e.quad(rollA,rollB,y,y+.018,-.083,'#727b7c','paint');
+    bay(c,e,rollA-.64,rollB+.64,floor+3.62,floor+3.78,.88,'#c4c5c2','#787e7f','paint');
+    panel(0,e.len,floor+3.65,floor+6.05);
+    const [sa,sb]=intervals(.045,.96);
+    ribbon(sa,sb,floor+6.05,floor+7.48);
+    panel(0,sa,floor+6.05,floor+7.48);panel(sb,e.len,floor+6.05,floor+7.48);
+    panel(0,e.len,floor+7.48,top);
+    const [va,vb]=intervals(.72,.80);
+    e.quad(va,vb,floor+4.0,floor+4.98,.013,'#42484a','paint');
+    for(let y=floor+4.05;y<floor+4.95;y+=.12)e.quad(va,vb,y,y+.037,.041,'#667074','paint');
+    // Narrow landings read vertically near the raised metal-clad end.
+    for(const u of [.64,.715]){
+      const [l,r]=intervals(u,u+.044);
+      for(const y of [top-5.8,top-3.86,top-1.93]){
+        e.quad(l,r,y,y+.64,.027,'#425664','glass');
+        e.quad(l,r,y+.62,y+.70,.057,'#727c7d','paint');
+      }
+    }
+    const s=pos(.88),at=e.point(s,top-.91,.115),n=e.point(s,top-.91,1.115);
+    c.sign('W1-1',...at,2.75,.68,{ink:'#719858',paper:null},[n[0]-at[0],n[2]-at[2]]);
+  }
+
+  function materialsLink(c) {
+    // The November east-court views show three continuous dark window bands between two brick wings.
+    const ring=[[5.1,522.8],[28.6,528.3],[35.7,496.2],[19.4,492.6],[11.8,493.3]]
+      .map(v=>c.localPoint(...v));
+    const [cx,cz]=c.localPoint(36,512);
+    const floor=c.walkAt(cx,cz), top=floor+13.05,wall='#aaa9ae',trim='#6a6b6c';
+    const atEast=c.localPoint(32.1,512.2), atWest=c.localPoint(8.5,508.0);
+    edges({...c,polygon:ring},e=>{
+      const mid=e.point(e.len/2,0);
+      const dist=(pt)=>Math.hypot(mid[0]-pt[0],mid[2]-pt[1]);
+      const east=dist(atEast)<2,west=dist(atWest)<2;
+      if(!east&&!west){
+        e.quad(0,e.len,Math.min(floor,c.groundAt(mid[0],mid[2]))-.45,top,0,wall,'panel');
+        return;
+      }
+      const {panel,ribbon}=materialsCladding(c,e,wall),sillEnd=.52,last=e.len-sillEnd;
+      const podium=Math.min(floor-.35,...[.5,e.len/2,e.len-.5].map(s=>{const [x,,z]=e.point(s,0,.4);return c.groundAt(x,z)-.20;}));
+      // The east entrance near the taller end core recesses behind the soffit.
+      let bottom=podium;
+      for(const [j,[sill,head]] of [[.75,2.9],[5.48,7.48],[9.52,11.48]].entries()){
+        const lo=floor+sill, hi=floor+head;
+        if(east&&j===0){
+          const north=c.localPoint(35.7,496.2),first=e.point(0,0);
+          const nearStart=Math.hypot(first[0]-north[0],first[2]-north[1])<1;
+          const a=nearStart?sillEnd:last-5.9,b=a+5.9;
+          const strips=[[0,a],[b,e.len]];
+          for(const [l,r] of strips)panel(l,r,bottom,lo);
+          if(a>sillEnd+.1)ribbon(sillEnd,a,lo,hi);
+          if(b<last-.1)ribbon(b,last,lo,hi);
+          for(const u of [a,b]) c.face([e.point(u,floor-.04),e.point(u,floor-.04,-.75),e.point(u,hi,-.75),e.point(u,hi)],'#6e726f','panel');
+          c.face([e.point(a,hi),e.point(a,hi,-.75),e.point(b,hi,-.75),e.point(b,hi)],'#626763','paint');
+          c.face([e.point(a,floor-.04,.02),e.point(b,floor-.04,.02),e.point(b,floor-.04,-.76),e.point(a,floor-.04,-.76)],'#979c94','stone');
+          e.quad(a,b,floor-.08,hi,-.77,'#465c4c','paint');
+          glazedEntry(e,(a+b)/2,floor,-.744,3.84,2.58);
+        }else{
+          panel(0,e.len,bottom,lo);
+          ribbon(sillEnd,last,lo,hi);
+        }
+        panel(0,sillEnd,lo,hi);panel(last,e.len,lo,hi);
+        bottom=hi;
+      }
+      panel(0,e.len,bottom,top);
+      bay(c,e,0,e.len,top-.095,top,.07,'#82868a',trim,'paint');
+    });
+    horizontalCap(c,ring,top,'#949698');
+    // The small silver rooftop core is near the north end in all three east-court views.
+    const [x,z]=c.localPoint(30.8,497.8);
+    c.box(x,top,z,4.9,2.26,5.2,'#a6a6a5','panel');
+    c.box(x,top+2.26,z,5.02,.12,5.32,'#929597','paint');
+  }
+
   // The remodel keeps punched openings in terra-cotta wings between pale end cores.
   function appliedEngineering(name, front, floors, rhythm, screened, roofHousings, entrance, civilWing=false) {
     const windowRatio=screened?.86:floors===6?.70:.93;
     return { style: 'brick', wall: '#b46c4e', roof: '#aeb2b1', glass: '#414e57', trim: '#c2b4a8',
+      wallSections:screened?ring=>materialsClassrooms(ring):undefined,solidFootprint:screened,
+      authoredWall:screened?e=>Math.hypot(e.midX+33.2,e.midZ-520.7)<1:undefined,
       front, anchor:entrance, floors, height: floors * 3.75 + .65, bay: rhythm,
       elevations: civilWing ? {S:{bay:5.85,width:.85,sill:.25,head:.73,sash:'triple'}} : undefined,
       openings: {width: windowRatio, sill:.25, head:.79, sash:'pair'},
       detail(c) {
         const roofY=c.height+(civilWing?1.45:0);
         if(civilWing)horizontalCap(c,c.polygon,roofY,'#acafac');
-        edges(c, e => {
+        const wings=screened?materialsClassrooms(c.polygon,c.localPoint):[c.polygon];
+        const westEnd=screened&&c.localPoint(-33.2,520.7);
+        const courtPiers=screened&&c.localPoint(39.2,530.65);
+        for(const polygon of wings) edges({...c,polygon}, e => {
+          const centre=e.point(e.len/2,0);
+          if(westEnd&&Math.hypot(centre[0]-westEnd[0],centre[2]-westEnd[1])<1){
+            materialsWestEnd(c,e);
+            return;
+          }
+          if(courtPiers&&Math.hypot(centre[0]-courtPiers[0],centre[2]-courtPiers[1])<1){
+            // The brick wing along the south edge of the east court sits on pale piers.
+            const pitch=e.len/5,head=.12;
+            for(let i=0;i<5;i++){
+              const a=i*pitch,b=a+pitch,mid=e.point((a+b)/2,0,.15);
+              const sill=c.walkAt(mid[0],mid[2])+.14;
+              if(sill+.2>=head)continue;
+              e.quad(a,b,sill,head,.026,'#46575d','glass');
+              e.quad((a+b)/2-.03,(a+b)/2+.03,sill,head,.047,'#585d5b','paint');
+              bay(c,e,a,a+.52,sill-.24,head,.38,'#b9b8b0','#888b87','stone');
+              if(i===4)bay(c,e,b-.52,b,sill-.24,head,.38,'#b9b8b0','#888b87','stone');
+            }
+          }
           if (e.len > 11) {
             const end = Math.min(2.5, e.len * .09);
             bay(c,e,0,end,.15,c.height+.12,.28,'#a8a7a1','#949591','panel');
@@ -179,6 +348,7 @@
             }
           }
         });
+        if(screened)materialsLink(c);
         for(const [wx,wz,w,d] of roofHousings) {
           const [x,z]=c.localPoint(wx,wz);
           c.box(x,roofY,z,w,1.13,d,'#a9aaa3','panel');
@@ -201,38 +371,190 @@
     return one.length>two.length ? [one,two] : [two,one];
   }
 
+  // The western portico and the end of the stair tower face the same road at slightly different angles.
+  function dasomAxis(start,end) {
+    const dx=end[0]-start[0],dz=end[1]-start[1],len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len;
+    const at=(station,out)=>[start[0]+ux*station-uz*out,start[1]+uz*station+ux*out];
+    const contains=(x,z)=>{
+      const along=(x-start[0])*ux+(z-start[1])*uz, depth=-(x-start[0])*uz+(z-start[1])*ux;
+      return along>-.05 && along<len+.05 && Math.abs(depth)<.19;
+    };
+    return {start,end,len,at,contains};
+  }
+  const dasomPorch=dasomAxis([-373.9,193.4],[-365.8,205.6]);
+  const dasomTower=dasomAxis([-371.5,209.2],[-367.2,216.1]);
+  const lobbyDepth=1.85, alcoveDepth=2.50;
+
+  function dasomStreetWall(c,axis) {
+    const point=(s,y,d=0)=>{
+      const [x,z]=c.localPoint(...axis.at(s,d));
+      return [x,y,z];
+    };
+    const quad=(a,b,y,h,d,col,finish)=>c.face([point(a,y,d),point(b,y,d),point(b,h,d),point(a,h,d)],col,finish);
+    // Jambs and soffits are visible from the player's oblique approach under the canopy.
+    const solid=(a,b,y,h,back,front,col,finish='paint')=>{
+      quad(a,b,y,h,front,col,finish);quad(a,b,y,h,back,col,finish);
+      for(const s of [a,b])c.face([point(s,y,back),point(s,y,front),point(s,h,front),point(s,h,back)],col,finish);
+      for(const t of [y,h])c.face([point(a,t,back),point(b,t,back),point(b,t,front),point(a,t,front)],col,finish);
+    };
+    return {point,quad,solid};
+  }
+
+  function dasomWalk(ring) {
+    const [high,lobby]=dasomWings(ring,[-365.8,205.6],[-353.2,190.2]);
+    function cut(ring,axis,lo,hi,depth) {
+      const rest=dasomWings(ring,axis.start,axis.end)[0];
+      if(Math.hypot(rest[0][0]-axis.end[0],rest[0][1]-axis.end[1])>.6)rest.reverse();
+      return [...rest,axis.at(lo,0),axis.at(lo,-depth),axis.at(hi,-depth),axis.at(hi,0)];
+    }
+    const mid=dasomPorch.len*.575;
+    return [
+      cut(lobby,dasomPorch,.28,dasomPorch.len-.28,lobbyDepth),
+      cut(high,dasomTower,dasomTower.len*.225,dasomTower.len*.82,alcoveDepth),
+      Array.from({length:14},(_,i)=>dasomPorch.at(mid+.285*Math.cos(i*2*Math.PI/14),-.22+.285*Math.sin(i*2*Math.PI/14)))
+    ];
+  }
+
   function dasom(c) {
     const [high,lobby]=dasomWings(c.polygon,c.localPoint(-365.8,205.6),c.localPoint(-353.2,190.2));
-    balconyTowers('#a1b284','#c0a080')({...c,polygon:high});
+    const join=c.localPoint((-365.8-353.2)/2,(205.6+190.2)/2);
+    balconyTowers('#a1b284','#c0a080',e=>{
+      const [x,,z]=e.point(e.len/2,0);
+      return Math.hypot(x-join[0],z-join[1])>.20;
+    })({...c,polygon:high});
     mappedEntries(c,[[-355.3,186.8]],high,.66);
-    const roofY=5.35,lightStone='#cac3b8';
-    horizontalCap(c,lobby,roofY,lightStone);
-    const centerPoint=c.localPoint(0,0),street=c.localPoint(-.83,.55);
-    const dx=street[0]-centerPoint[0], dz=street[1]-centerPoint[1];
-    for(const [e,doors] of entryStations(c,lobby,[[-370.4,198.5]])) {
-      const base=e.point(0,0),outside=e.point(0,0,1);
-      if((outside[0]-base[0])*dx+(outside[2]-base[2])*dz<.90){e.quad(0,e.len,-.15,roofY,0,lightStone,'stone');continue;}
-      const center=e.len/2, left=.28,right=e.len-.28,head=4.32;
-      e.quad(0,left,-.15,head,0,lightStone,'stone');e.quad(right,e.len,-.15,head,0,lightStone,'stone');
-      bay(c,e,0,e.len,head,roofY,.68,lightStone,'#a69e95','stone');
-      e.quad(left,right,-.06,head,-.46,'#3b5155','glass');
-      for(const st of [left,center,right])bay(c,e,st-.11,st+.11,.03,head,.10,'#c5bdb1','#a89f93','stone');
-      const panes=Math.max(2,Math.round((right-left)/1.30));
-      for(let j=1;j<panes;j++){
-        const x=left+(right-left)*j/panes;
-        e.quad(x-.031,x+.031,.04,head,-.42,'#b6c1c2');
+    const head=4.06,roofY=5.10,stone='#c5bab1',shade='#8a837b';
+    horizontalCap(c,lobby,roofY,stone);
+    // Close the sides of the connector up to the street-facing portal.
+    const street=c.localPoint(-.83,.55),origin=c.localPoint(0,0);
+    edges({...c,polygon:lobby},e=>{
+      const p=e.point(0,0),q=e.point(0,0,1);
+      if((street[0]-origin[0])*(q[0]-p[0])+(street[1]-origin[1])*(q[2]-p[2])<.90)
+        e.quad(0,e.len,-.65,roofY,0,stone,'stone');
+    });
+    const w=dasomPorch.len,{solid,quad,point}=dasomStreetWall(c,dasomPorch);
+    const mid=w*.575, door=w*.345, doorW=4.92, rear=-lobbyDepth;
+    const light='#bfc5c3', mullion='#757a78', glass='#384848';
+    solid(0,w,head,roofY,rear,.19,stone,'stone');
+    c.face([point(0,head-.01,.19),point(w,head-.01,.19),point(w,head-.01,rear),point(0,head-.01,rear)],shade,'paint');
+    const soffit=(x0,x1,d0,d1,dy,tint)=>c.face([point(x0,head-dy,d0),point(x1,head-dy,d0),
+      point(x1,head-dy,d1),point(x0,head-dy,d1)],tint);
+    for(const s of [w*.225,w*.415]){
+      soffit(s-.39,s+.39,-.99,-.68,.021,'#8d8980');
+      soffit(s-.36,s+.36,-.96,-.71,.026,'#dad4c5');
+    }
+    for(let s=.9;s<w;s+=1.38) quad(s-.012,s+.012,head,roofY,.202,'#ab9e95');
+    quad(0,w,roofY-.39,roofY-.372,.202,'#b0a39b');
+    for(const [x0,x1] of [[0,.28],[w-.28,w]])solid(x0,x1,-.4,head,rear,.04,stone,'stone');
+    const [cx,,cz]=point(mid,0,-.22);
+    c.cylinder(cx,-.40,cz,.285,head+.40,stone,14);
+
+    // Four clear door leaves, fixed sidelights and transom in front of the second glazed screen.
+    const lo=door-doorW/2,hi=door+doorW/2, inner=rear-1.36;
+    quad(.28,lo,-.3,head,rear-.10,glass,'shelteredGlass');
+    quad(hi,w-.28,-.3,head,rear-.10,glass,'shelteredGlass');
+    quad(lo,hi,2.36,head,rear-.10,glass,'shelteredGlass');
+    for(const s of [.33,1.28,lo,door,hi,mid,w*.681,w*.802,w*.915,w-.33])
+      solid(s-.025,s+.025,s===door?2.36:.10,head,rear-.10,rear+.02,mullion);
+    solid(.28,lo,.09,.15,rear-.11,rear+.02,light);
+    solid(hi,w-.28,.09,.15,rear-.11,rear+.02,light);
+    solid(.28,w-.28,2.34,2.39,rear-.10,rear+.02,mullion);
+    solid(lo,hi,2.18,2.36,rear-.12,rear+.13,light);
+    // The street photograph shows darker glass behind the outer door stiles.
+    // Recess it again between the inner jambs so the two rows separate when passing.
+    const innerGlazing=inner-.85;
+    quad(lo,hi,-.25,2.34,innerGlazing,'#4c5351','shelteredGlass');
+    for(const y of [.16,1.99])quad(lo,hi,y,y+.046,innerGlazing+.016,'#64706c','paint');
+    for(const x of [lo,hi])c.face([point(x,-.22,inner),point(x,-.22,innerGlazing),point(x,2.34,innerGlazing),point(x,2.34,inner)],'#756f67');
+    c.face([point(lo,2.33,inner),point(hi,2.33,inner),point(hi,2.33,innerGlazing),point(lo,2.33,innerGlazing)],'#928b7e');
+    c.face([point(lo,-.18,inner),point(hi,-.18,inner),point(hi,-.18,innerGlazing),point(lo,-.18,innerGlazing)],'#6d6960','stone');
+    for(const f of [.15,.34,.53,.72,.90]) {
+      const x=lo+doorW*f; solid(x-.026,x+.026,.06,2.34,inner,inner+.05,'#78847e');
+    }
+    for(const x of [lo,hi])c.face([point(x,-.22,rear),point(x,-.22,inner),point(x,2.34,inner),point(x,2.34,rear)],'#887f75');
+    c.face([point(lo,2.33,rear),point(hi,2.33,rear),point(hi,2.33,inner),point(lo,2.33,inner)],'#91887b');
+    const stiles=[0,.13,.315,.50,.60,.76,.92,1].map(f=>lo+doorW*f);
+    for(const [i,x] of stiles.entries()){
+      const half=(i===0||i===7)?.069:.038;
+      solid(x-half,x+half,-.14,2.19,rear-.08,rear+.12,light);
+    }
+    for(const [a,b] of [[1,3],[4,6]]){
+      quad(stiles[a],stiles[b],2.035,2.17,rear+.019,'#505b58','shelteredGlass');
+      solid(stiles[a],stiles[b],1.99,2.055,rear-.04,rear+.13,light);
+    }
+    for(const i of [0,3,6])quad(stiles[i],stiles[i+1],-.14,2.18,rear-.035,'#454f50','shelteredGlass');
+    for(const i of [1,2,4,5]){
+      const a=stiles[i],b=stiles[i+1],handle=(i===1||i===4)?b-.10:a+.10;
+      solid(a,b,.04,.13,rear-.08,rear+.10,light);
+      for(const y of [.88,1.20])solid(handle-.018,handle+.018,y,y+.03,rear-.03,rear+.195,'#899390');
+      solid(handle-.018,handle+.018,.88,1.23,rear+.17,rear+.21,'#cdd2cc');
+    }
+    const pt=point(door,4.72,.217),n=point(door,4.72,1.217);
+    const normal=[n[0]-pt[0],n[2]-pt[2]];
+    c.sign('희망관  다솜관',...pt,4.10,.45,{ink:'#554c46',paper:null},normal);
+    c.sign('Hee Mang Gwan     Da Som Gwan',...point(door,4.37,.217),4.1,.19,{ink:'#615951',paper:null},normal);
+
+    // Portico pavement follows the approach, including beneath the transparent outer vestibule doors.
+    for(const [start,end,d0,d1,tint,dy] of [[.28,w-.28,rear,.34,'#b7afa5',.034],
+      [lo,hi,inner,rear+.45,'#827f77',.052]]) {
+      c.face([[start,d0],[end,d0],[end,d1],[start,d1]].map(([s,d])=>{
+        const [x,,z]=point(s,0,d); return [x,c.walkAt(x,z)+dy,z];
+      }),tint,'stone');
+    }
+
+    // Pink stair-core end: one narrow landing window at each level, above a bicycle alcove.
+    const tower=dasomStreetWall(c,dasomTower),span=dasomTower.len,left=span*.225,right=span*.82;
+    const pink='#dec7bb',low=-.65,opening=2.68,level=c.height/c.floors;
+    tower.solid(0,left,low,opening,-alcoveDepth,.01,pink,'paint');
+    tower.solid(right,span,low,opening,-alcoveDepth,.01,pink,'paint');
+    tower.quad(left,right,low,opening,-alcoveDepth,'#c6bfb1','paint');
+    c.face([tower.point(left,opening,-alcoveDepth),tower.point(right,opening,-alcoveDepth),
+      tower.point(right,opening,.01),tower.point(left,opening,.01)],'#857c70');
+    // A small blue-edged directory and the camera at the opposite jamb mark the cycle bay.
+    const board=span*.105,boardWidth=.47;
+    const [dx,,dz]=tower.point(board,0,.14),base=c.walkAt(dx,dz);
+    tower.solid(board-boardWidth/2,board+boardWidth/2,base+.04,base+1.43,.065,.15,'#647c94');
+    tower.quad(board-.213,board+.213,base+.18,base+1.22,.159,'#e3e6df');
+    tower.quad(board-.211,board+.211,base+1.27,base+1.40,.159,'#d8dfdf');
+    for(const off of [-.105,0,.105])tower.quad(board+off-.012,board+off+.012,base+.29,base+1.08,.162,'#b3bbb9');
+    const mount=right-.11;
+    tower.solid(mount-.06,mount+.06,opening+.16,opening+.33,.035,.085,'#7a7770');
+    strut(c,tower.point(mount,opening+.23,.08),tower.point(mount-.11,opening+.40,.32),.034,'#686860');
+    strut(c,tower.point(mount-.10,opening+.40,.28),tower.point(mount-.22,opening+.34,.46),.090,'#4a4b46');
+    const x0=span*.093,x1=span*.193;
+    for(let floor=1;floor<c.floors;floor++){
+      const bottom=floor===1?opening:floor*level,top=(floor+1)*level;
+      const sill=floor*level+.57,lintel=floor*level+2.43;
+      tower.solid(0,span,bottom,sill,-.21,.01,pink,'paint');
+      tower.solid(0,x0,sill,lintel,-.21,.01,pink,'paint');
+      tower.solid(x1,span,sill,lintel,-.21,.01,pink,'paint');
+      tower.solid(0,span,lintel,top,-.21,.01,pink,'paint');
+      tower.quad(x0,x1,sill,lintel,-.212,'#a29f95','paint');
+      tower.quad(x0+.048,x1-.048,sill+.054,lintel-.054,-.21,'#4c5a59','glass');
+      tower.solid(x0-.048,x1+.048,sill-.04,sill+.012,-.23,.065,'#c2b6ab');
+      for(const fraction of [.31,.34,.65,.675,.70,.725,.75,.775,.80,.825,.85,.875]){
+        const at=fraction*span;
+        tower.quad(at-.012,at+.012,bottom+.22,top-.22,.019,'#b6a196');
       }
-      e.quad(left,right,2.52,2.60,-.40,'#b5bfc0');
-      if(doors.length){
-        const w=Math.min(right-left,3.85),doorMid=Math.max(left+w/2,Math.min(right-w/2,doors[0]));
-        const doorL=doorMid-w/2,doorR=doorMid+w/2;
-        glazedEntry(e,doorMid,.03,-.19,w,2.52);
-        for(const x of [doorL,doorMid-.92,doorMid,doorMid+.92,doorR]){
-          e.quad(x-.048,x+.048,.035,2.54,-.09,'#d6dddc','paint');
-        }
-        for(const y of [.04,2.16,2.51])e.quad(doorL-.05,doorR+.05,y,y+.075,-.08,'#d6dddc','paint');
+      tower.quad(0,span,top-.08,top-.048,.018,'#bca99e');
+    }
+    // The parked bicycle is visible through the cycle bay from the pavement.
+    const s0=span*.44,back=-alcoveDepth+.30,[bx,,bz]=tower.point(s0,0,back),grade=c.walkAt(bx,bz)+.06;
+    const bike=(x,y,d=0)=>tower.point(s0+x,grade+y,back+d);
+    for(const center of [0,1.03]) {
+      const wheel=(r,a)=>bike(center+r*Math.cos(a),.313+r*Math.sin(a));
+      for(let i=0;i<14;i++) {
+        const a=i*2*Math.PI/14,b=(i+1)*2*Math.PI/14;
+        c.face([wheel(.313,a),wheel(.313,b),wheel(.276,b),wheel(.276,a)],'#363a38');
+        if(i%2===0)strut(c,bike(center,.313),wheel(.279,a),.009,'#777c77');
       }
     }
+    for(const [a,b] of [[[0,.313],[.36,.69]],[[0,.313],[.53,.275]],[[.36,.69],[.53,.275]],
+      [[.36,.69],[.84,.71]],[[.53,.275],[.84,.71]],[[.84,.71],[1.03,.313]],[[.84,.71],[.80,.89]],
+      [[.36,.69],[.32,.78]]])strut(c,bike(...a),bike(...b),.033,'#424b45');
+    strut(c,bike(.21,.78),bike(.41,.78),.057,'#353936');
+    strut(c,bike(.77,.91,-.17),bike(.82,.89,.16),.027,'#646661');
+
   }
 
   function galleryFins(accent,entrances,panelPosition) {
@@ -314,9 +636,9 @@
     };
   }
 
-  function balconyTowers(panel, canopyColor) {
+  function balconyTowers(panel, canopyColor, includeEdge) {
     return c => edges(c, e => {
-      if (e.len < 12) return;
+      if (e.len < 12 || (includeEdge && !includeEdge(e))) return;
       const w = Math.min(e.len * .23, 7.5), floor = c.height / c.floors;
       const roofed=e.len>22;
       const depth=roofed ? 1.02 : .67;
@@ -990,7 +1312,8 @@
     'W4-1': {custom:true,skirt:false,style:'panel',wall:'#ebe9df',roof:'#b5b8aa',trim:'#e6e6dd',front:'W',floors:8,height:25.7,blank:allSides,anchor:[-287.5,378],detail:galleryFins('#bd9a34',[[-287.5,378],[-324.8,334.7],[-309.6,331.7]],[-318.6,342.0])},
     'W4-2': {custom:true,skirt:false,style:'panel',wall:'#e7e9e3',roof:'#b0b5af',trim:'#e0e4df',front:'W',floors:8,height:25.7,blank:allSides,anchor:[-335.7,331.6],detail:galleryFins('#5b95aa',[[-335.7,331.6],[-319,327]])},
     'W4-3': {style:'panel',openings:{width:.51,sill:.21,head:.81,sash:'triple'},wall:'#e2dfd5',roof:'#b4b7ac',glass:'#606f74',trim:'#d8d7cb',front:'S',bay:3.05,
-      floors:8,height:25.4,anchor:[-370.4,198.5],solidFootprint:true,
+      floors:8,height:25.4,anchor:[-370.4,198.5],walkSections:dasomWalk,
+      authoredWall:e=>dasomTower.contains(e.midX,e.midZ),
       wallSections:p=>[dasomWings(p,[-365.8,205.6],[-353.2,190.2])[0]],detail:dasom},
     'W4-4': {style:'panel',openings:{width:.52,sill:.23,head:.81,sash:'triple'},wall:'#deded2',roof:'#b7bab0',glass:'#63717a',trim:'#d3d5ca',front:'W',bay:3.15,
       floors:15,height:46.9,anchor:[-387,159.5],detail(c){balconyTowers('#a1b486','#c2a68b')(c);mappedEntries(c,[[-387,159.5]],c.polygon,.66);}},

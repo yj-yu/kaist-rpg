@@ -44,14 +44,14 @@
     cardB = null;
     const touch = !$("stick").hidden;
     const controls = touch ? [
-      [L("이동", "Move"), L("왼쪽 막대. 시점은 화면을 끌어 조절", "Use the left stick. Drag the view to look around")],
+      [L("이동", "Move"), L("왼쪽 막대로 걷고 화면을 끌어 둘러보기. 두 손가락으로 끝까지 벌리면 학생 눈높이", "Walk with the left stick and drag to look around. Pinch outward all the way for an eye-level view")],
       [L("공격", "Punch"), L("상대를 바라보고 주먹 버튼", "Face a target and tap Punch")],
       [L("상호작용", "Interact"), L("차 옆에서 E로 탈취, 타고 있을 때 E로 하차. 주행 중에는 뛰어내리며 속도에 따라 HP가 줄어듭니다. 건물 옆에서는 건물 카드 열기", "Tap E to take a vehicle or get out. Jumping from a moving vehicle costs HP based on speed. Tap E by a building to open its card")],
       [L("운전", "Drive"), L("막대를 앞뒤로 밀어 가속하거나 후진하고 좌우로 조향. 제동 버튼을 길게 눌러 정지", "Use the stick to accelerate, reverse and steer. Hold Brake to stop")]
     ] : [
       [L("이동", "Move"), L("WASD 또는 방향키. Shift를 누르면 달리기", "WASD or arrows. Hold Shift to run")],
       [L("점프", "Jump"), L("도보 상태에서 스페이스바", "Space while on foot")],
-      [L("시점", "Camera"), L("마우스 끌기로 회전, 휠로 확대", "Drag to look around, scroll to zoom")],
+      [L("시점", "Camera"), L("마우스로 끌어 둘러보기. 걸을 때 휠을 끝까지 올리면 학생 눈높이, 한 칸 내리면 복귀", "Drag to look around. On foot, scroll all the way in for an eye-level view. Scroll out once to return")],
       [L("공격", "Punch"), L("상대를 바라보고 F 또는 왼쪽 클릭", "Face a target and press F or left-click")],
       ["E", L("차 옆에서 탈취, 탑승 중 하차. 달리는 차에서 뛰면 속도에 따라 HP가 줄어듭니다. 건물 옆에서는 건물 카드 열기", "Take a vehicle or get out. Jumping at speed costs HP. Open a building card when on foot near a building")],
       [L("운전", "Drive"), L("W/S로 가속과 후진, A/D로 조향. 스페이스로 제동", "W/S to accelerate or reverse, A/D to steer. Space to brake")]

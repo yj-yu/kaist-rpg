@@ -840,7 +840,7 @@
     });
   }};
   dorm('N14','사랑관','S','#d6d9c8',true,.49,[-238.8,-406.3]);
-  north.N15={anchor:[-102.4,-532.4],style:'brick',wall:'#8c6358',roof:'#9d9390',glass:'#65777e',bay:4.0,openings:{width:.71,sill:.26,head:.86},elevations:{W:{blank:true}},floors:2,height:6.7,front:'S',detail(c){
+  north.N15={anchor:[-102.4,-532.4],continuousCladding:true,style:'brick',wall:'#8c6358',roof:'#9d9390',glass:'#65777e',bay:4.0,openings:{width:.71,sill:.26,head:.86},elevations:{W:{blank:true}},floors:2,height:6.7,front:'S',detail(c){
     const end=sideFrame(c,-117.91,-540.60,-1,-.014);
     pane(end,0,2.48,-.039,1.08,.59,2,1,'#4f5d61','#a79e8c');
     pane(end,0,5.62,-.039,1.01,.86,2,1,'#4f5d61','#a79e8c');
