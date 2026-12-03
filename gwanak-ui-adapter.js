@@ -18,11 +18,11 @@ K.onBuilt(()=>{
  if(oldMenu)oldMenu.hidden=true;
  // Book-style menu with only features that exist in KAIST RPG.
  const menu=document.createElement("dialog");menu.id="gm-menu";menu.className="gm-ov";menu.setAttribute("role","dialog");menu.setAttribute("aria-modal","true");menu.setAttribute("aria-label",L("게임 메뉴","Game menu"));
- const tabs=[["char","🎓",L("캐릭터","Character")],["quests","📜",L("퀘스트","Quests")],["campus","🗺️",L("캠퍼스","Campus")],["online","🌐",L("함께하기","Online")],["settings","⚙️",L("설정","Settings")]];
+ const tabs=[["char","🎓",L("캐릭터","Character")],["quests","📜",L("퀘스트","Quests")],["campus","🗺️",L("캠퍼스","Campus")],["arcade","🎮",L("미니게임","Arcade")],["online","🌐",L("함께하기","Online")],["settings","⚙️",L("설정","Settings")]];
  menu.innerHTML='<div class="book"><nav class="gm-tabs" role="tablist" aria-label="'+L("게임 메뉴","Game menu")+'"></nav><section class="gm-page" role="tabpanel"><header class="gm-head"><h2 id="gk-menu-title"></h2><span class="sub" id="gk-menu-sub"></span><span class="sp"></span><button type="button" class="gm-x" id="gk-menu-close" aria-label="'+L("닫기","Close")+'">✕</button></header><div class="gm-body" id="gk-menu-body"></div></section></div>';
  const tabHost=menu.querySelector(".gm-tabs");for(const [id,icon,label] of tabs){const b=document.createElement("button");b.type="button";b.role="tab";b.dataset.tab=id;b.id="gk-tab-"+id;b.innerHTML='<span aria-hidden="true">'+icon+'</span><span>'+label+'</span>';b.addEventListener("click",()=>showTab(id));tabHost.append(b);}
  document.body.append(menu);
- let storyCategory="life",storyFilter="available",storyPage=0;
+ let storyCategory="mystery",storyFilter="available",storyPage=0;
  let currentTab="char",resumeSpeed=K.clock?.speed||1,overlayPaused=false;
  const body=$("gk-menu-body");
  function button(label,fn,primary=false){const b=document.createElement("button");b.type="button";b.textContent=label;if(primary)b.classList.add("pri");b.addEventListener("click",fn);return b;}
@@ -46,8 +46,9 @@ K.onBuilt(()=>{
     if(st.active){
      const a=st.active,p=document.createElement("p");p.textContent=a.title+" ("+(a.step+1)+"/"+a.total+") / "+a.location;sec.append(p);
      const d=document.createElement("p");d.textContent=a.npc+": "+a.text;sec.append(d);
-     sec.append(button(L("목적지 지도","Destination map"),()=>focusDestination(a.building,a.building.c,a.location),true));
-     const hint=document.createElement("p");hint.textContent=L("목적지 건물 옆에서 E를 눌러 NPC와 대화하세요.","Press E beside the destination building to talk.");sec.append(hint);
+     const game=a.game?K.arcade?.game(a.game):null;
+     sec.append(button(L("목적지 지도","Destination map"),()=>game?.point?focusDestination(null,game.point,game.location):focusDestination(a.building,a.building.c,a.location),true));
+     const hint=document.createElement("p");hint.textContent=game?L("실내 미니게임에서 성공해야 다음 이야기로 진행됩니다. 입구로 들어가 E를 눌러 주세요.","Win the indoor mini-game to continue. Enter the building and press E."):L("목적지 건물 옆에서 E를 눌러 NPC와 대화하세요.","Press E beside the destination building to talk.");sec.append(hint);
      sec.append(button(L("포기 (진행 초기화)","Abandon (reset progress)"),()=>{if(confirm(L("이 이야기의 진행을 초기화할까요?","Reset progress in this story?")))stories.cancel();}));
     }
     if(st.ready){
@@ -64,6 +65,7 @@ K.onBuilt(()=>{
       const title=document.createElement("b");title.textContent=(q.done?"✓ ":q.unlocked?"":"🔒 ")+q.title;
       const intro=document.createElement("p");intro.textContent=q.intro;
       const meta=document.createElement("small");meta.textContent=q.location+" / "+q.total+L(" 단계"," stages")+" / "+q.xp+" XP";row.append(title,intro,meta);
+      if(q.decision){const choice=document.createElement("small");choice.textContent=q.decision;row.append(choice);}
       if(!q.unlocked){const prereq=document.createElement("small");prereq.textContent=L("선행: ","Requires: ")+q.requires.join(", ");row.append(prereq);}
       else if(!q.done&&!q.active){const start=button(L("퀘스트 수락","Accept quest"),()=>stories.start(q.id),true);start.disabled=!!st.active;row.append(start,button(L("시작 장소 지도","Start location map"),()=>focusDestination(q.building,q.building.c,q.location)));}
       sec.append(row);
@@ -112,6 +114,18 @@ K.onBuilt(()=>{
    }
    const list=section(L("탐험 퀘스트","Exploration quests"),L("건물과 캠퍼스를 돌아다니며 경험치를 모아 보세요.","Explore buildings and collect experience."));
    for(const q of quests){const n=R.progress(q),done=!!S.done[q.id],row=document.createElement("article");row.className="gm-q"+(done?" done":"");const title=document.createElement("b"),desc=document.createElement("small"),bar=document.createElement("div"),fill=document.createElement("i");title.textContent=(done?"✓ ":"")+q.t;desc.textContent=n+"/"+q.goal+"  /  "+q.xp+" XP";bar.className="pg";fill.style.width=Math.min(100,n/q.goal*100)+"%";bar.append(fill);row.append(title,desc,bar);list.append(row);}
+  }else if(currentTab==="arcade"){
+   const games=K.arcade?.list()||[];
+   const intro=section(L("🎮 캠퍼스 실내 미니게임","🎮 Indoor campus arcade"),L("실제 입장 가능한 로비에 설치된 창작 게임입니다. 위치 지도를 보고 실내로 들어가 E로 오락실을 여세요. 첫 성공 12~18 XP, 반복 성공 3~5 XP(게임당 하루 2회, 하루 총 반복 30 XP 제한).","Fictional games in enterable campus interiors. Find the entrance and press E inside. First win 12–18 XP; repeat wins 3–5 XP (two per game per game day, 30 repeat XP per day total)."));
+   for(const g of games){
+    if(!g.exists)continue;
+    const row=document.createElement("article");row.className="gm-q";
+    const title=document.createElement("b");title.textContent=g.icon+" "+g.title;
+    const desc=document.createElement("p");desc.textContent=g.hint;
+    const meta=document.createElement("small");meta.textContent=g.location+" / "+L("완료 ","Clears ")+g.clears+" / "+g.first+" XP";
+    row.append(title,desc,meta,button(L("입구 지도","Entrance map"),()=>focusDestination(null,g.point,g.location)));
+    const play=button(L("플레이","Play"),()=>{closeMenu();K.arcade.openGame(g.id);},true);play.disabled=!g.near;row.append(play);intro.append(row);
+   }
   }else if(currentTab==="campus"){
    const count=Object.keys(S.seen).length;
    section(L("KAIST 캠퍼스","KAIST campus"),L("실제 캠퍼스 건물과 학생 문화를 바탕으로 만든 오픈월드입니다.","An open world inspired by the real campus and student culture."));
@@ -204,7 +218,7 @@ K.onBuilt(()=>{
  });
  // Action dock, keeping legacy buttons in DOM for other modules.
  const dock=document.createElement("nav");dock.id="hx-bar";dock.setAttribute("aria-label",L("게임 행동 메뉴","Game actions"));
- const items=[["menu","☰",L("메뉴","Menu"),()=>openMenu("char")],["map","🗺️",L("지도","Map"),openMap],["quest","📜",L("퀘스트","Quests"),()=>openMenu("quests")],["nupzuki","🟦",L("넙죽이","Neopjuki"),()=>K.nupzuki?.open()],["goose","🪿",L("거위 (G)","Goose (G)"),()=>{if(!document.querySelector("dialog[open]")&&$("card").hidden)K.waterbirds?.toggleGoose?.();}],["online","🌐",L("함께","Online"),()=>{$("b-multi")?.click();}],["more","⋯",L("더보기","More"),()=>openMenu("settings")]];
+ const items=[["menu","☰",L("메뉴","Menu"),()=>openMenu("char")],["map","🗺️",L("지도","Map"),openMap],["quest","📜",L("퀘스트","Quests"),()=>openMenu("quests")],["arcade","🎮",L("미니게임","Arcade"),()=>openMenu("arcade")],["nupzuki","🟦",L("넙죽이","Neopjuki"),()=>K.nupzuki?.open()],["goose","🪿",L("거위 (G)","Goose (G)"),()=>{if(!document.querySelector("dialog[open]")&&$("card").hidden)K.waterbirds?.toggleGoose?.();}],["online","🌐",L("함께","Online"),()=>{$("b-multi")?.click();}],["more","⋯",L("더보기","More"),()=>openMenu("settings")]];
  for(const [id,icon,label,fn] of items){const b=document.createElement("button");b.type="button";b.id="hx-"+id;b.innerHTML='<span class="i" aria-hidden="true">'+icon+'</span><span>'+label+'</span>';b.addEventListener("click",fn);dock.append(b);}
  hud.append(dock);
  // Gwanak panel module is shared; only KAIST-specific handles and quest data are adapted.
@@ -217,7 +231,7 @@ K.onBuilt(()=>{
    const ic=document.createElement("span");ic.className="ic";ic.textContent="📚";
    const tx=document.createElement("div");tx.className="tx";const t=document.createElement("div");t.className="t";t.textContent=story.title+" "+(story.step+1)+"/"+story.total;
    const m=document.createElement("div");m.className="m";m.textContent=story.location;tx.append(t,m);
-   const go=button("▶",()=>focusDestination(story.building,story.building.c,story.location));go.className="go";go.title=L("목적지 지도","Destination map");row.append(ic,tx,go);list.append(row);
+   const go=button("▶",()=>{const g=story.game&&K.arcade?.game(story.game);if(g?.point)focusDestination(null,g.point,g.location);else focusDestination(story.building,story.building.c,story.location);});go.className="go";go.title=L("목적지 지도","Destination map");row.append(ic,tx,go);list.append(row);
   }
   if(event){
    const row=document.createElement("div");row.className="qr on";row.style.setProperty("--qc","var(--teal)");
