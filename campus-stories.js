@@ -4,7 +4,7 @@
 "use strict";
 const K=window.KRPG,L=(a,b)=>I18N.L(a,b),P=a=>L(a[0],a[1]);
 const VERSION=document.currentScript?.src ? new URL(document.currentScript.src).search : "";
-const PREFIX="campus-story:",CATS={life:["대학생활","Campus life"],class:["전공 수업","Classes"],research:["연구","Research"],club:["동아리","Clubs"],festival:["축제","Festivals"],history:["학교 역사","History"]};
+const PREFIX="campus-story:",CATS={life:["대학생활","Campus life"],class:["전공 수업","Classes"],research:["연구","Research"],club:["동아리","Clubs"],festival:["축제","Festivals"],history:["학교 역사","History"],mystery:["캠퍼스 괴담과 추리","Campus mysteries"],adventure:["모험과 소동","Adventures"],arcade:["미니게임 연계","Arcade adventures"]};
 K.onBuilt(()=>{
  const R=K.rpg, S=R.state;
  const buildings=new Map();
@@ -14,8 +14,8 @@ K.onBuilt(()=>{
  }
  let quests=[],byId=new Map(),bySite=new Map(),ready=false;
  const saveKey="kaist.campus-stories.v1";
- let state={active:null,step:0};
- try{const a=JSON.parse(localStorage.getItem(saveKey)||"null");if(a&&typeof a.active==="string"&&Number.isSafeInteger(a.step)&&a.step>=0)state={active:a.active,step:a.step};}catch(_){}
+ let state={active:null,step:0,decision:null};
+ try{const a=JSON.parse(localStorage.getItem(saveKey)||"null");if(a&&typeof a.active==="string"&&Number.isSafeInteger(a.step)&&a.step>=0)state={active:a.active,step:a.step,decision:Array.isArray(a.decision)&&a.decision.length===2&&a.decision.every(x=>typeof x==="string")?a.decision:null};}catch(_){}
  const save=()=>{try{localStorage.setItem(saveKey,JSON.stringify(state));}catch(_){}};
  const done=q=>!!S.done[PREFIX+q.id];
  const unlocked=q=>q.requires.every(id=>byId.has(id)&&done(byId.get(id)));
@@ -27,26 +27,32 @@ K.onBuilt(()=>{
  const changed=()=>K.emit("campusStory",status());
  function status(){
   const q=active(),s=q?.steps[state.step],B=s&&buildings.get(s.site);
-  return {ready,total:quests.length,completed:quests.filter(done).length,active:q?{id:q.id,title:P(q.title),npc:P(q.npc),step:state.step,total:q.steps.length,building:B,location:location(B),text:P(s.text),xp:reward(q)}:null};
+  return {ready,total:quests.length,completed:quests.filter(done).length,active:q?{id:q.id,title:P(q.title),npc:P(q.npc),step:state.step,total:q.steps.length,building:B,location:location(B),text:P(s.text),game:s.game||null,decision:state.decision?P(state.decision):null,xp:reward(q)}:null};
  }
- function list(category){return quests.filter(q=>!category||q.category===category).map(q=>({id:q.id,category:q.category,title:P(q.title),npc:P(q.npc),intro:P(q.steps[0].text),done:done(q),unlocked:unlocked(q),active:state.active===q.id,requires:q.requires.map(id=>P(byId.get(id).title)),building:buildings.get(q.steps[0].site),location:location(buildings.get(q.steps[0].site)),total:q.steps.length,xp:reward(q)}));}
+ function list(category){return quests.filter(q=>!category||q.category===category).map(q=>({id:q.id,category:q.category,title:P(q.title),npc:P(q.npc),intro:P(q.steps[0].text),done:done(q),unlocked:unlocked(q),active:state.active===q.id,requires:q.requires.map(id=>P(byId.get(id).title)),building:buildings.get(q.steps[0].site),location:location(buildings.get(q.steps[0].site)),total:q.steps.length,xp:reward(q),decision:Array.isArray(S.done[PREFIX+"decision:"+q.id])?P(S.done[PREFIX+"decision:"+q.id]):null}));}
  function start(id){
   const q=byId.get(id);if(!q||done(q)||!unlocked(q)||state.active||!available())return false;
-  state={active:id,step:0};save();changed();return true;
+  state={active:id,step:0,decision:null};save();changed();return true;
  }
- function cancel(){if(!active())return false;state={active:null,step:0};save();changed();return true;}
+ function cancel(){if(!active())return false;state={active:null,step:0,decision:null};save();changed();return true;}
  // Deterministically alternate correct answer positions by quest and step.
- function choices(q,step){const s=q.steps[step];if(!s.correct)return [P(["이야기 듣고 출발","Listen and continue"])];
+ function choices(q,step){const s=q.steps[step];if(s.game)return [];if(!s.correct)return [s.ending?L("이야기 마무리","Finish the story"):L("이야기 듣고 출발","Listen and continue")];
   const a=[P(s.correct),P(s.wrong)],flip=(q.id.split("").reduce((n,c)=>n+c.charCodeAt(0),0)+step)%2;return flip?a.reverse():a;}
  function answer(id,step,index,B){
   const q=active();if(!q||q.id!==id||state.step!==step||done(q)||!available())return false;
   const s=q.steps[step],target=buildings.get(s.site);if(B!==target||!near(target)||!Number.isInteger(index))return false;
   const opts=choices(q,step);if(index<0||index>=opts.length)return false;
-  if(s.correct&&opts[index]!==P(s.correct)){K.toast?.(L("조금 더 생각해 보자. 다른 선택지도 확인해 봐.","Think it through and try another answer."));return false;}
-  const end=s.ending?P(s.ending):L("다음 장소에서 이야기가 이어집니다.","The story continues at the next location.");
+  if(s.game)return false;
+  const alternate=!!s.correct&&opts[index]!==P(s.correct);
+  if(alternate&&!s.altEnding){K.toast?.(L("단서가 맞지 않아요. 다른 가능성을 생각해 보세요.","The clue does not fit. Try another possibility."));return false;}
+  if(s.altEnding)state.decision=alternate?s.altEnding:s.ending;
+  return advance(q,s,alternate?s.altEnding:s.ending);
+ }
+ function advance(q,s,outcome){
+  const end=outcome?P(outcome):L("다음 장소에서 이야기가 이어집니다.","The story continues at the next location.");
   state.step++;
   if(state.step===q.steps.length){
-   state={active:null,step:0};S.done[PREFIX+q.id]=1;R.addXP(reward(q),P(q.title));save();
+   if(state.decision)S.done[PREFIX+"decision:"+q.id]=state.decision;state={active:null,step:0,decision:null};S.done[PREFIX+q.id]=1;R.addXP(reward(q),P(q.title));save();
    K.toast?.(L("스토리 완료: ","Story complete: ")+P(q.title)+" +"+reward(q)+" XP",true);
   }else{save();K.toast?.(L("다음 목표: ","Next objective: ")+location(buildings.get(q.steps[state.step].site)),true);}
   changed();return {ending:end,done:done(q)};
@@ -56,7 +62,7 @@ K.onBuilt(()=>{
   const pair=x=>Array.isArray(x)&&x.length===2&&x.every(t=>typeof t==="string"&&t.trim());
   const seen=new Set();
   for(const q of data.quests){
-   if(typeof q.id!=="string"||!q.id||seen.has(q.id)||!Object.hasOwn(CATS,q.category)||!pair(q.title)||!pair(q.npc)||!Array.isArray(q.requires)||!Array.isArray(q.steps)||q.steps.length<2||q.steps.some((s,i)=>!buildings.has(s.site)||!pair(s.text)||(i>0&&(!pair(s.correct)||!pair(s.wrong)||!pair(s.ending)||s.correct.some((a,k)=>a===s.wrong[k])))))throw Error("Invalid quest "+q.id);
+   if(typeof q.id!=="string"||!q.id||seen.has(q.id)||!Object.hasOwn(CATS,q.category)||!pair(q.title)||!pair(q.npc)||!Array.isArray(q.requires)||!Array.isArray(q.steps)||q.steps.length<2||q.steps.some((s,i)=>!buildings.has(s.site)||!pair(s.text)||(s.game?(!window.KaistArcadeRules?.byId.has(s.game)||window.KaistArcadeRules.byId.get(s.game).site!==s.site||!pair(s.ending)||!!s.correct||!!s.wrong):s.correct||s.wrong?(!pair(s.correct)||!pair(s.wrong)||!pair(s.ending)||s.correct.some((a,k)=>a===s.wrong[k])||(s.altEnding&&!pair(s.altEnding))):(i>0&&!pair(s.ending)))))throw Error("Invalid quest "+q.id);
    seen.add(q.id);
   }
   const visited=new Set(),visiting=new Set(),lookup=new Map(data.quests.map(q=>[q.id,q]));
@@ -64,7 +70,7 @@ K.onBuilt(()=>{
   data.quests.forEach(visit);
   quests=data.quests;byId=lookup;bySite=new Map();
   for(const q of quests){const B=buildings.get(q.steps[0].site);if(!bySite.has(B))bySite.set(B,[]);bySite.get(B).push(q);}
-  if(!active()||done(active())||!unlocked(active())||state.step>=active().steps.length){state={active:null,step:0};save();}
+  if(!active()||done(active())||!unlocked(active())||state.step>=active().steps.length){state={active:null,step:0,decision:null};save();}
   ready=true;changed();
  }
  function attach(B){
@@ -77,6 +83,8 @@ K.onBuilt(()=>{
   const q=active(),step=state.step,s=q?.steps[step];
   if(q&&buildings.get(s.site)===B){
    box.append(el("strong","📜 "+P(q.title)+" ("+(step+1)+"/"+q.steps.length+") "+L("[창작]","[fictional]")),el("p",P(q.npc)+": "+P(s.text)));
+   if(state.decision)box.append(el("p",P(state.decision)));
+   if(s.game)box.append(el("p",L("건물 내부로 들어가 E로 미니게임을 열고 성공하세요. 목표 패널의 지도에서 입구를 확인할 수 있습니다.","Enter the interior, press E to open the arcade, and win. The goal map shows the entrance.")));
    choices(q,step).forEach((label,i)=>box.append(btn(label,()=>{const result=answer(q.id,step,i,B);if(!result)return;box.replaceChildren(el("p",result.ending));if(!result.done)box.append(el("p",L("퀘스트 메뉴에서 다음 목적지를 확인하세요.","Check the next destination in Quests.")));})));
   }else{
    const candidates=(bySite.get(B)||[]).filter(q=>!done(q)&&unlocked(q));
@@ -90,6 +98,7 @@ K.onBuilt(()=>{
   row.before(box);
  }
  K.on("visit",({B})=>{Promise.resolve().then(()=>attach(B));});
+ K.on("arcadeWin",({id,site,room})=>{const q=active(),s=q?.steps[state.step],g=window.KaistArcadeRules?.byId.get(id);if(!q||done(q)||s?.game!==id||s.site!==site||g?.room!==room||!available()||K.arcade?.room()?.id!==room)return;advance(q,s,s.ending);});
  K.campusStories={status,list,start,cancel,answer,choices:(id,step)=>{const q=byId.get(id);return q?.steps[step]?choices(q,step):[];},categories:CATS,load};
  fetch("content/campus-stories.json"+VERSION).then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(load).catch(e=>console.warn("campus stories",e));
 });
