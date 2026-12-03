@@ -1,0 +1,35 @@
+/* kaist-campus-link.js: 공용 엔진(yj-yu/univ-rpg-template)의 소셜 모듈(campus-travel, campus-chat, campus-social,
+   campus-friends)을 KAIST 판에 그대로 쓰기 위한 연결. 그 모듈들은 window.SCHOOL, window.UNIV_SERVER, K.addButton을 기대한다.
+   KAIST 게임 코드와 그래픽은 건드리지 않고, 없는 것만 채운다. */
+(function () {
+  "use strict";
+  window.SCHOOL = window.SCHOOL || { id: "kaist", short: ["KAIST", "KAIST"], full: ["한국과학기술원", "KAIST"], campus: ["대전 본원", "Daejeon main campus"] };
+  if (!window.UNIV_SERVER && window.KAIST_SERVER) window.UNIV_SERVER = window.KAIST_SERVER;
+  const K = window.KRPG;
+  if (!K.addButton) K.addButton = (id, icon, label, fn) => {
+    const m = document.getElementById("menu"), b = document.createElement("button");
+    b.type = "button"; b.id = "b-" + id; b.textContent = icon; b.title = label; b.setAttribute("aria-label", label);
+    b.onclick = () => { b.blur(); fn(); }; m && m.prepend(b);
+    const place = () => {
+      const bar = document.getElementById("hx-bar"); if (!bar || document.getElementById("hx-" + id)) return;
+      const d = document.createElement("button"); d.type = "button"; d.id = "hx-" + id; d.title = label;
+      const i = document.createElement("span"); i.className = "i"; i.setAttribute("aria-hidden", "true"); i.textContent = icon;
+      const t = document.createElement("span"); t.textContent = label.replace(/\s*\(.*\)$/, ""); d.append(i, t);
+      d.onclick = () => { d.blur(); fn(); }; bar.insertBefore(d, document.getElementById("hx-more"));
+    };
+    place(); setTimeout(place, 0); setTimeout(place, 1500);
+    return b;
+  };
+  // 짧은 효과음(공용 엔진 K.audio.blip과 같은 꼴). 첫 입력 뒤에만 소리를 낸다.
+  if (!K.audio) {
+    let ctx = null;
+    const start = () => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} };
+    addEventListener("pointerdown", start, { once: true }); addEventListener("keydown", start, { once: true });
+    K.audio = { blip(freq, dur, type, vol, slide) {
+      if (!ctx) return; const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(freq, t); if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+      g.gain.setValueAtTime((vol || .15) * .6, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + dur + .02);
+    } };
+  }
+})();

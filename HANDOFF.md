@@ -40,6 +40,12 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 - `campus-play.js`(템플릿과 같은 파일): 불러오기가 끝나면 "👥 함께하기 / 🚶 혼자 하기". 함께하기는 광장(plaza) 방에 바로. 세션마다 한 번, 고른 것은 `univ.online`에 기억. webdriver, ?room, ?server=off, ?play=off면 안 묻고 시험은 ?play=ask.
 - `multiplayer-menu.js`(템플릿과 같은 파일, UNIV_SERVER→KAIST_SERVER): 광장 들어가기, 친구끼리 새 방(f-xxxxx, 초대 링크 복사), 접은 방 코드. 🌐(#hx-online)에 방과 사람 수. 시험 `node tests/playtest.js`(server에서 `npm ci` 먼저).
 
+### 공용 소셜 모듈 (2026-12-04)
+- 템플릿의 `campus-travel.js`(🧭 캠퍼스 여행, 여권), `campus-chat.js`(💬 모든 캠퍼스 채팅, ❤️, 숨기기, 신고), `campus-social.js`(🙌 감정표현, 여기로 모여, 찾아가기, 하이파이브, 손님 맞이, 다 같이 인사), `campus-friends.js`(친구 코드, 쪽지)를 **그대로 복사**해 쓴다. 고칠 때는 템플릿에서 고치고 이 저장소로 다시 복사한다.
+- `kaist-campus-link.js`가 그 모듈들이 기대하는 `window.SCHOOL`(id kaist), `window.UNIV_SERVER`(=KAIST_SERVER), `K.addButton`, `K.audio.blip`만 채운다. KAIST에는 꾸미기(`K.style`), 사진첩(`K.photo`)이 없어 소품 보이기와 단체 사진은 저절로 꺼진다.
+- `net.js`에 `social`, `look` 보내기와 `netSocial` 받기를 더했다(템플릿 net.js와 같은 줄).
+- 시험: `node tests/socialtest.js`. KAIST `server/`는 옛 방 서버라 채팅이 없어서, 옆 폴더 `../univ-rpg-template/server/index.js`를 `STATIC_ROOT`로 이 폴더를 서빙하게 띄운다(`UNIV_SERVER_JS`로 바꿀 수 있음).
+
 ## campus.json 스키마 (관악 RPG와 같음)
 `origin [lon,lat]`, `bounds [x0,z0,x1,z1]`, `hm {n, v}`(북서에서 동쪽으로, 줄은 남쪽으로), `b` 건물 `{n,en,d,fl,h,hs,p,c,k,in,mat,col,rcol,osm}`, `r` 길 `{t,n,p,tu}`, `a` 면 `{t,n,p}`, `poi {t,n,en,c}`, `campus` 경계 다각형, `attr`.
 저장 파일은 건물 번호(`d`)나 `osm` id로 건물을 가리킨다(배열 순서에 기대지 않기).
