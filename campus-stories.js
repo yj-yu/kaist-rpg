@@ -46,8 +46,7 @@ K.onBuilt(()=>{
   const end=s.ending?P(s.ending):L("다음 장소에서 이야기가 이어집니다.","The story continues at the next location.");
   state.step++;
   if(state.step===q.steps.length){
-   S.done[PREFIX+q.id]=1;R.addXP(reward(q),P(q.title));
-   state={active:null,step:0};save();
+   state={active:null,step:0};S.done[PREFIX+q.id]=1;R.addXP(reward(q),P(q.title));save();
    K.toast?.(L("스토리 완료: ","Story complete: ")+P(q.title)+" +"+reward(q)+" XP",true);
   }else{save();K.toast?.(L("다음 목표: ","Next objective: ")+location(buildings.get(q.steps[state.step].site)),true);}
   changed();return {ending:end,done:done(q)};
