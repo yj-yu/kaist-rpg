@@ -58,6 +58,8 @@
 #kaist-map .map-head strong{color:var(--amber);white-space:nowrap}
 #kaist-map .map-head input{min-width:0;padding:7px 9px;border-radius:7px;border:1px solid var(--line);background:#101b24;color:var(--ink)}
 #kaist-map .map-head button,#kaist-map .map-results button{background:#ffffff12;border:1px solid var(--line);color:var(--ink);border-radius:7px;padding:6px 9px}
+#kaist-map #gk-map-interiors[aria-pressed="true"]{background:var(--amber);color:#1b2733}
+#kaist-map .map-results button{white-space:nowrap}
 #kaist-map .map-results{display:flex;gap:5px;overflow:auto;padding:2px 0 7px}
 #kaist-map canvas{border-radius:8px;touch-action:none}
 #kaist-map .gm-note{font-size:11px;color:var(--muted);margin:5px 2px}

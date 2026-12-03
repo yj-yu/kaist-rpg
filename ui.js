@@ -32,6 +32,7 @@
     const sub = [b.d, L(KIND[b.k]?.[0] || "기타", KIND[b.k]?.[1] || "Other"), floors, district || (b.in ? "" : L("캠퍼스 밖", "Off campus")), b.address && b.address!==name ? b.address : "", b.footprintSource==="address-estimate" ? L("주소 기반 추정 외곽","Estimated footprint") : ""].filter(Boolean).join("   ");
     const f = res && res.fact;
     $("card").innerHTML = `<h2>${esc(name)}</h2><div class="sub">${esc(sub)}</div>` +
+      (K.interiors.entries.some(e=>e.building===B.b) ? `<div class="sub">${esc(L("유리문을 밀고 들어갈 수 있습니다.", "Walk against the glass doors to push them open."))}</div>` : "") +
       (f ? `<div class="fact">${f.gold ? "💡 " : ""}${esc(f.t)}</div>` : "") +
       (res && res.first ? `<div style="color:#1a73e8;font-weight:700">+${b.in ? 20 : 5} XP  ${esc(L("처음 와 봤다", "First visit"))}</div>` : "") +
       `<div class="row"><button class="ghost" id="c-close">${esc(L("닫기", "Close"))}</button></div>`;

@@ -191,6 +191,10 @@
         [-363.9,215.6],[-377.8,224.5],[-388.1,208.9]];
       const streetLevel=hAt(-386,211);
       grade([westApron],(x,z)=>streetLevel+.020*(x+386)-.010*(z-211),cell*.8,8);
+      // Keep the first-floor slab above the DEM all the way to the lobby's rear wall.
+      const lobby=[[-371.89,193.09],[-365.80,202.25],[-360.35,198.63],[-366.43,189.46]];
+      const threshold=hAt(-369.56,196.59);
+      grade([lobby],(x,z)=>Math.min(threshold,hAt(x,z)),cell,4);
     }
 
     // 마당 남쪽 차량 진입로의 DEM 종단을 먼저 연결해, 계단 보정의 끝에 골이 생기지 않게 한다.

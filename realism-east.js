@@ -151,6 +151,27 @@
     });
     return nearest;
   }
+  // Use the walking surface at both ends of the threshold. The sampled floor
+  // keeps the retained terrain from poking through the furnished public room.
+  function publicEntrance(c,e,mid,out,spec,entryDepth=spec.room[2]) {
+    const centre=e.point(mid,0,out),normal=e.point(mid,0,out+1);
+    const depths=[0,entryDepth/2,entryDepth],floorSamples=[];
+    for(const u of [spec.room[0],0,spec.room[1]])for(const d of depths){
+      const [x,,z]=e.point(mid+u,0,out-d);floorSamples.push(c.groundAt(x,z));
+    }
+    const floor=Math.max(c.walkAt(centre[0],centre[2]),...floorSamples)+.045;
+    c.portal?.({...spec,center:[centre[0],floor,centre[2]],
+      outside:[normal[0]-centre[0],normal[2]-centre[2]],frontWall:false});
+    const near=[],far=[];
+    for(const u of [mid-spec.width/2-.24,mid+spec.width/2+.24]){
+      const a=e.point(u,floor,out),b=e.point(u,0,out+spec.rampLength);
+      b[1]=c.walkAt(b[0],b[2])+.025;
+      near.push(a);far.push(b);
+      c.face([a,b,[b[0],b[1]-.10,b[2]],[a[0],c.groundAt(a[0],a[2])-.10,a[2]]],'#a5a498','stone');
+    }
+    c.face([near[0],near[1],far[1],far[0]],'#c1bfb3','stone');
+    return floor;
+  }
   function doorLeaves(c,worldX,worldZ,width=3.2,out=.14,top=2.85,service=false,plan=c.polygon) {
     const {e,u}=entranceWall(c,worldX,worldZ,plan),left=u-width/2,right=u+width/2;
     const at=(l,r,b,t,d,color,finish)=>e.rect(u+l,u+r,b,t,d,color,finish);
@@ -994,10 +1015,33 @@
   profiles.E8.openings={width:.56,bay:3.65,sill:.24,head:.81,sash:'transom'};
   profiles.E9 = custom(5,24.2,148,c => {
     const p=c.polygon, ground=scale(p,.86),mezzanine=scale(p,.82);
+    // The paved west footway terminates at the glazed street vestibule under
+    // the broad window in the perforated screen. Its return walls extend from
+    // the recessed ground storey and leave the vestibule clear throughout.
+    const entryMap=[115.7,51.1],{e:entry,u:mid}=entranceWall(c,...entryMap);
+    const half=5.4,back=22.4,width=2.28,doorHeight=2.24;
+    const entryFloor=publicEntrance(c,entry,mid,.16,{
+      id:'library',venue:['도서관','Library'],width,height:doorHeight,room:[-half,half,back],ceiling:3.46,
+      approach:.4,rampLength:2.2,colors:{floor:'#88877f',wall:'#eceae4',ceiling:'#f0eee8'},
+      cutTerrain:true,
+      obstacles:[[-4.91,-3.01,3.12,5.82],[2.85,5.12,4.34,7.87],
+        [-5.4,-1.55,8.10,8.24],[1.55,5.4,8.10,8.24],[-4.13,-2.07,12.1,15.9],[2.07,4.13,12.1,15.9],
+        [-4.97,4.97,21.90,22.4]]},8.15);
+    // Street grade is a full storey above the pond. Cut the street vestibule
+    // out of both the stone terrace slab and the glass mezzanine behind it.
+    function withVestibule(plan) {
+      const ring=plan.slice(),{e,u}=entranceWall(c,...entryMap,ring);
+      const outer=entry.point(mid,0,.16),q=e.point(u,0),n=entry.point(mid,0,1),origin=entry.point(mid,0);
+      const inset=(outer[0]-q[0])*(n[0]-origin[0])+(outer[2]-q[2])*(n[2]-origin[2]);
+      const point=(offset,depth)=>{const a=e.point(u+offset,0,depth);return [a[0],a[2]];};
+      const side=half+.22,end=inset-back-.22;
+      ring.splice(ring.indexOf(e.a)+1,0,point(-side,0),point(-side,end),point(side,end),point(side,0));
+      return ring;
+    }
     shell(c,ground,0,3.85,'#a8aaa3','#abaaa0','#46595e',1,2.2,.055,.06);
-    shell(c,p,3.85,4.68,'#e0ded3','#bfbfb7');
+    shell(c,withVestibule(p),3.85,4.68,'#e0ded3','#bfbfb7');
     cap(c,p,3.85,'#837e74');
-    shell(c,mezzanine,4.68,8.1,'#b8bab1','#b2afa4','#435457',1,3.3,.075,.09);
+    shell(c,withVestibule(mezzanine),4.68,8.1,'#b8bab1','#b2afa4','#435457',1,3.3,.075,.09);
     const pond=c.localPoint(155,150);
     const street=worldPlan(c,[[98.6,25.4],[156.2,112.5]]), line=street[0],end=street[1];
     const dx=end[0]-line[0],dz=end[1]-line[1],span=Math.hypot(dx,dz);
@@ -1018,7 +1062,15 @@
       // and undersides, without duplicating a mesh or a pane for each opening.
       const lo=pondSide?8.10:1.02,hi=17.35,rowCount=pondSide?11:19;
       const cols=Math.max(1,Math.round(e.length/1.05)),step=e.length/cols,depth=.39;
-      e.rect(0,e.length,lo,hi,-depth,'#384e54','glass');
+      const glazedEntry=e.a===entry.a;
+      const entryTop=entryFloor+3.50,screenStart=mid-half-.16,screenEnd=mid+half+.16;
+      if(glazedEntry) {
+        e.rect(0,screenStart,lo,hi,-depth,'#384e54','glass');
+        e.rect(screenEnd,e.length,lo,hi,-depth,'#384e54','glass');
+        e.rect(screenStart,screenEnd,entryTop,hi,-depth,'#384e54','glass');
+        ledge(c,e,screenStart-.15,screenEnd+.15,entryTop,.18,.65,'#d2d7ce');
+        if(!c.portal)windowRun(c,e,screenStart,screenEnd,entryFloor,entryTop,'#668181',1.68,.02,.68);
+      }else e.rect(0,e.length,lo,hi,-depth,'#384e54','glass');
       // Three windows cut through the white screen on the street elevation. Use
       // street stations so their spacing survives intermediate OSM vertices.
       const windows=[];
@@ -1033,7 +1085,14 @@
       }
       const rowH=(hi-lo)/rowCount, sill=lo+11*rowH,head=lo+15*rowH;
       function screen(l,r,bottom,top){
-        if(r-l<.01)return;
+        if(glazedEntry && l<screenEnd && r>screenStart && bottom<entryTop){
+          drawScreen(l,Math.min(r,screenStart),bottom,top);
+          drawScreen(Math.max(l,screenStart),Math.min(r,screenEnd),entryTop,top);
+          drawScreen(Math.max(l,screenEnd),r,bottom,top);
+        }else drawScreen(l,r,bottom,top);
+      }
+      function drawScreen(l,r,bottom,top){
+        if(r-l<.01 || top<=bottom)return;
         for(let k=Math.max(0,Math.ceil(l/step-.2));k<=Math.min(cols,Math.floor(r/step+.2));k++){
           const x0=Math.max(l,(k-.20)*step),x1=Math.min(r,(k+.20)*step);
           e.rect(x0,x1,bottom,top,.012,'#deded4','stone');
@@ -1329,10 +1388,22 @@
     const [cx,z]=c.localPoint(30.9,-52.7);
     // The lobby has a pale glazed upper storey over a shaded entrance.
     const lobby=(l,r,b,t,d,color,finish)=>c.face([[cx+l,b,z-d],[cx+r,b,z-d],[cx+r,t,z-d],[cx+l,t,z-d]],color,finish);
-    lobby(-w/2,w/2,0,3.6,.39,'#273639','glass');
+    const {e:entry,u:mid}=entranceWall(c,30.9,-52.7),half=4.5,width=2.34;
+    const floor=publicEntrance(c,entry,mid,.51,{
+      id:'admin',width,height:2.24,room:[-half,half,17.8],ceiling:3.37,approach:.55,rampLength:2.8,
+      colors:{floor:'#c6c1b2',wall:'#dbd9cd',ceiling:'#e4e3da'},
+      obstacles:[[-4.28,-2.33,4.46,6.92],[3.65,4.26,2.48,4.6],
+        [-4.5,-1.45,7.06,7.40],[1.45,4.5,7.06,7.40],[-4.36,-3.55,10.36,13.94],
+        [3.55,4.36,10.36,13.94],[-4.24,-2.35,15.72,17.06]]},7.32);
+    for(const [a,b] of [[-w/2,-half],[half,w/2]])lobby(a,b,0,3.6,.39,'#354647','glass');
+    lobby(-half,half,floor+3.37,3.6,.39,'#586968','panel');
+    if(!c.portal){
+      lobby(-half,half,0,3.6,.39,'#354647','glass');
+      doorLeaves(c,30.9,-52.7,4.45,.63,2.89);
+    }
     lobby(-w/2,w/2,3.6,h,.39,'#91afa9','glass');
     for(let i=0;i<=6;i++){
-      const x=w*(i/6-.5);lobby(x-.045,x+.045,.08,h,.44,'#aebbb5','paint');
+      const x=w*(i/6-.5);lobby(x-.045,x+.045,Math.abs(x)<half?3.57:.08,h,.44,'#aebbb5','paint');
     }
     lobby(-w/2,w/2,3.55,3.73,.46,'#c3c6bc','paint');
     for(const side of [-1,1]) c.box(cx+side*(w/2+.32),0,z-.49,.72,h+.58,1.03,'#2f4d88');
@@ -1349,7 +1420,27 @@
     for(const u of [-.42,-.2,.2,.42]) {
       beam(c,[cx+cw*u,h,z-.53],[cx+cw*u,3.98,z-projection+.19],.065,'#c4c6bf');
     }
-    doorLeaves(c,30.9,-52.7,4.45,.63,2.89);
+    // This elevation includes a genuine cut behind the blue entrance surround.
+    // Keep the same bay pitch and floor levels as the other three elevations.
+    const facadeStory=(c.height-.35)/c.floors,count=Math.round(entry.length/7.25),bay=entry.length/count;
+    for(let f=0;f<c.floors;f++){
+      const y=f*facadeStory,sill=y+.28*facadeStory,head=y+.75*facadeStory,roof=y+facadeStory;
+      const strip=(a,b,lo,hi,glazed=false)=>{
+        for(const [l,r,bottom] of [[0,mid-w/2,lo],[mid-w/2,mid+w/2,Math.max(lo,h)],[mid+w/2,entry.length,lo]]){
+          const left=Math.max(l,a),right=Math.min(r,b);
+          if(right-left<.03 || hi<=bottom)continue;
+          if(glazed)windowRun(c,entry,left,right,bottom,hi,'#383f40',(right-left)/3,.14,false);
+          else entry.rect(left,right,bottom,hi,0,'#dfdcd3','stone');
+        }
+      };
+      strip(0,entry.length,y,sill);strip(0,entry.length,head,roof);
+      for(let i=0;i<count;i++){
+        strip(i*bay,(i+.055)*bay,sill,head);strip((i+.055)*bay,(i+.945)*bay,sill,head,true);
+        strip((i+.945)*bay,(i+1)*bay,sill,head);
+      }
+    }
+    entry.rect(0,entry.length,c.height-.35,c.height,0,'#d4d3ca');
+    for(const [l,r] of [[0,mid-half],[mid+half,entry.length]])entry.rect(l,r,-2,0,0,'#b0b1a8','stone');
     // The administration windows have dark lower transoms and individually lowered blinds.
     const story=(c.height-.35)/c.floors;
     edges(c,c.polygon,e=>{
@@ -1357,6 +1448,7 @@
       for(let i=0;i<count;i++)for(let floor=0;floor<c.floors;floor++){
         const l=bay*(i+.055),r=bay*(i+.945);
         const sill=(floor+.28)*story,head=(floor+.75)*story;
+        if(e.a===entry.a && sill<h && l<mid+w/2 && r>mid-w/2)continue;
         e.rect(l,r,sill+.34,sill+.40,-.10,'#242d31','paint');
         const shade=(i+3*floor)%5;
         if(shade!==0)e.rect(l+.055,l+(r-l)/3-.05,head-.12*shade,head-.03,-.13,'#70695f','paint');
@@ -1366,6 +1458,7 @@
     shell(c,roof,c.height,c.height+.67,'#bec3ba','#a8afa7');
     c.sign('E14',-c.width*.46,c.height-.62,-.08,2.05,.78,{ink:'#c68a39',paper:null});
   });
+  profiles.E14.authoredWall=e=>Math.hypot(e.midX-29.35,e.midZ+51.8)<1;
   profiles.E14.anchor=[31.52,-51.8];
   profiles.E14.wall='#dfdcd3';
   profiles.E14.glass='#30383b';
@@ -1846,9 +1939,71 @@
   });
   profiles['캘리포니아 베이커리&카페'].anchor=[237.4,-19.9];
   profiles['캘리포니아 베이커리&카페'].height=4.05;
+  // The southeast approach footway ends at (176.3,45.7). The museum's ground-floor
+  // entrance is under the short return of the upper floor, beside the parking arcade.
+  const museumDoor=[176.3,45.7], museumOuter=[.52427,.85155];
+  function museumGroundPlan(points,door,normal) {
+    const ground=scale(points,.76);
+    return points.map((point,i)=>{
+      const distance=(point[0]-door[0])*normal[0]+(point[1]-door[1])*normal[1];
+      if(Math.abs(distance)>.18)return ground[i];
+      const q=ground[i], inset=(door[0]-q[0])*normal[0]+(door[1]-q[1])*normal[1]-1.1;
+      return [q[0]+inset*normal[0],q[1]+inset*normal[1]];
+    });
+  }
+  function museumEntrance(c) {
+    const door=c.localPoint(...museumDoor),out=c.localPoint(museumDoor[0]+museumOuter[0],museumDoor[1]+museumOuter[1]);
+    const normal=[out[0]-door[0],out[1]-door[1]];
+    const ground=museumGroundPlan(c.polygon,door,normal);
+    const {e:entry,u:mid}=entranceWall(c,...museumDoor,ground);
+    const threshold=entry.point(mid,0),floorProbes=[[-4.6,.2],[4.6,.2],[-4.6,8.4],[4.6,8.4],[0,4.2]];
+    // The coarse terrain rises slightly below the gallery. Keep it below the
+    // finished floor and bridge the small difference to the surveyed approach.
+    const floor=Math.max(...floorProbes.map(([u,d])=>{
+      const [x,,z]=entry.point(mid+u,0,-d);return c.groundAt(x,z);
+    }))+.06;
+    const width=2.42,doorHeight=2.35,ceiling=3.05;
+    c.portal?.({id:'museum',code:'E9-1',center:[threshold[0],floor,threshold[2]],outside:normal,width,height:doorHeight,
+      room:[-4.6,4.6,19.4],cutTerrain:true,ceiling,approach:1.65,rampLength:3.7,frontWall:false,
+      colors:{floor:'#b6b1a5',wall:'#ebe8df',ceiling:'#585b59',trim:'#716f69'},
+      obstacles:[[-3.15,-1.5,4.1,5.25],[1.88,3.88,5.75,6.38],
+        [-4.6,-1.40,8.22,8.49],[1.40,4.6,8.22,8.49],[-3.49,-1.71,12.33,13.97],
+        [2.07,3.83,15.04,15.60]]});
+    edges(c,ground,e=>{
+      const isEntry=Math.hypot(e.a[0]-entry.a[0],e.a[1]-entry.a[1])<.05;
+      const glassRun=(a,b)=>{
+        if(b-a<.12)return;
+        windowRun(c,e,a,b,.03,3.51,'#516966',2.5,.1,.72,'#8e9690');
+      };
+      if(!isEntry){glassRun(0,e.length);e.rect(0,e.length,3.51,3.8,0,'#a7aaa2');return;}
+      glassRun(0,mid-4.6);glassRun(mid+4.6,e.length);
+      e.rect(0,e.length,3.51,3.8,0,'#989d97');
+      e.rect(mid-4.6,mid+4.6,-.15,floor-.02,0,'#b9b8ac','stone');
+      const top=floor+doorHeight;
+      const metal='#97a29c';
+      for(const u of [-4.6,-2.92,-width/2,width/2,2.92,4.6])
+        e.rect(mid+u-.032,mid+u+.032,floor,3.51,.013,metal,'paint');
+      e.rect(mid-4.6,mid+4.6,top,top+.068,.015,metal,'paint');
+      for(const [a,b] of [[-4.6,-width/2],[width/2,4.6]])
+        e.rect(mid+a,mid+b,floor,floor+.082,.012,metal,'paint');
+      if(!c.portal)windowRun(c,e,mid-4.6,mid+4.6,floor,3.51,'#4f6665',1.64,.03,false);
+      const n=e.point(mid,top+.27,.09),n1=e.point(mid,top+.27,1.09);
+      c.sign('KAIST ART MUSEUM',...n,3.18,.19,{ink:'#eeeae1',paper:null},[n1[0]-n[0],n1[2]-n[2]]);
+      // The apron tapers into the path. Its top mirrors the runtime's walking ramp.
+      const apronWidth=width+.5, near=[],far=[];
+      for(const s of [-apronWidth/2,apronWidth/2]){
+        const a=e.point(mid+s,floor,0),b=e.point(mid+s,0,3.7);
+        b[1]=c.walkAt(b[0],b[2])+.025;
+        near.push(a);far.push(b);
+        c.face([a,b,[b[0],b[1]-.10,b[2]],[a[0],c.groundAt(a[0],a[2])-.14,a[2]]],'#a6a397','stone');
+      }
+      c.face([near[0],near[1],far[1],far[0]],'#c6c2b7','stone');
+    });
+    cap(c,ground,3.8,'#bdbaae');
+  }
   profiles['KAIST 미술관']=custom(3,13.6,56,c=>{
     const p=c.polygon;
-    shell(c,scale(p,.76),0,3.8,'#a7aaa2','#bdbaae','#526666',1,3.1,.12,.07);
+    museumEntrance(c);
     const east=entranceWall(c,171.15,13.95,p).e;
     const left=c.localPoint(188.1,38.5);
     edges(c,p,e=>{

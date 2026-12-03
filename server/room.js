@@ -18,6 +18,17 @@ function transform(m) {
   return { x: m.x, y: m.y, z: m.z, yaw: Math.atan2(Math.sin(m.yaw), Math.cos(m.yaw)), speed: m.speed ?? 0 };
 }
 
+// Optional near-field pedestrian hinge sample. Legacy clients send just the normal pose.
+const doorPairs = new Map([
+  ["dasom", 2], ["museum", 1], ["admin", 1], ["library", 1], ["sports", 1],
+  ["kaimaru", 2], ["student-center", 1], ["international-center", 1]
+]);
+function doorPose(v) {
+  return Array.isArray(v) && v.length===6 && doorPairs.has(v[0]) &&
+    Number.isInteger(v[1]) && v[1]>=0 && v[1]<doorPairs.get(v[0]) &&
+    v.slice(2).every((n,i)=>Number.isInteger(n)&&Math.abs(n)<=(i%2?52:154));
+}
+
 function vehicleHp(n) {
   return Number.isInteger(n) && n >= 0 && n <= 600 ? n : null;
 }
@@ -214,6 +225,7 @@ export class Room {
       if (!pose) return;
       const kind = types.has(m.vehicle) ? m.vehicle : null;
       if (kind && m.vehicleId != null && m.vehicleId !== p.claim) return;
+      if(!kind && p.hp>0 && doorPose(m.door))pose.door=m.door;
       Object.assign(pose, { vehicle: kind, vehicleId: kind ? m.vehicleId ?? null : null, vehicleHp: kind ? vehicleHp(m.vehicleHp) : null });
       if (kind && between(m.pitch,-Math.PI,Math.PI) && between(m.roll,-Math.PI,Math.PI)) {
         pose.pitch=m.pitch; pose.roll=m.roll;

@@ -86,6 +86,9 @@
         if (peer.hp === 0 && p.hp > 0 || Math.hypot(p.x - peer.position.x, p.z - peer.position.z) > 12) {
           peer.position.set(p.x, p.y, p.z); peer.yaw = p.yaw;
         }
+        const sample=p.door,stamp=Array.isArray(sample)?sample.join(","):"";
+        if(stamp && stamp!==peer.doorStamp && !p.vehicle && p.hp>0)K.interiors?.receiveDoor(p,sample);
+        peer.doorStamp=stamp;
         peer.pose = p; peer.hp = p.hp;
       }
       for (const peer of peers.values()) if (!present.has(peer.id)) removePeer(peer);
@@ -111,11 +114,14 @@
     }
     function renderPeer(peer, dt) {
       const p = peer.pose, v = peer.position, mix = 1 - Math.exp(-18 * dt);
+      const oldX=v.x,oldZ=v.z;
       v.x += (p.x - v.x) * mix; v.y += (p.y - v.y) * mix; v.z += (p.z - v.z) * mix;
       const angle = p.yaw - peer.yaw;
       peer.yaw += Math.atan2(Math.sin(angle), Math.cos(angle)) * mix;
       const kind = p.vehicle, mesh = peer.mesh, proxyKind = kind && p.vehicleId == null && kind!=="cybercab" ? kind : "";
       peer.group.visible = Math.hypot(P.pos.x - v.x, P.pos.z - v.z) < 190;
+      // Older relays forward only the avatar path. Replay its contact with the same hinge locally.
+      if(peer.group.visible && !p.door && !kind && peer.hp>0)K.interiors?.replayStep(peer,oldX,oldZ,v.x,v.z,dt);
       if (peer.proxyKind !== proxyKind) {
         clearProxy(peer);
         if (proxyKind) {
@@ -169,7 +175,7 @@
       if (state !== "online") return;
       const car = K.vehicles.active;
       const pose = car ? carPose(car) : {x: P.pos.x, y: P.pos.y, z: P.pos.z, yaw: P.yaw, speed: P.speed,
-        vehicle: null, vehicleId: null};
+        vehicle: null, vehicleId: null,door:K.interiors?.doorPose()};
       const message = JSON.stringify({t: "pose", ...pose});
       if ((force || message !== lastPose) && socket?.readyState === WebSocket.OPEN) {
         socket.send(message); lastPose = message;

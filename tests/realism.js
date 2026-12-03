@@ -57,10 +57,12 @@ module.exports = async ({browser,base}) => {
     if (K.buildingAt(-422.35,-488,true)?.b.osm !== 1527474566)
       throw Error("과학로 창고 서측 외벽 충돌 누락");
     // 서쪽 도로에서 현관 처마와 자전거 보관소 아래로 걸을 수 있고, 기둥과 뒤쪽 벽은 막힌다.
-    for (const [x,z] of [[-376,202],[-371.939,198.162],[-370.272,197.056],[-369.774,212.914],[-368.501,212.121]]) {
+    const dormLobby=K.interiors.entries.find(e=>e.id==="dasom");
+    if(!await K.interiors.load(dormLobby))throw Error("다솜관 로비를 불러오지 못함");
+    for (const [x,z] of [[-364.7,194],[-369.106,196.282],[-376,202],[-371.939,198.162],[-370.272,197.056],[-369.774,212.914],[-368.501,212.121]]) {
       if (K.buildingAt(x,z,true)) throw Error("다솜관 서쪽 보행로가 막힘 " + [x,z]);
     }
-    for (const [x,z] of [[-364.7,194],[-335,202],[-369.106,196.282],[-369.059,200.293],
+    for (const [x,z] of [[-335,202],[-369.059,200.293],
                           [-367.016,211.196],[-370.221,209.361]]) {
       if (K.buildingAt(x,z,true)?.b.d !== "W4-3") throw Error("다솜관 현관, 기둥, 생활동 충돌 누락 " + [x,z]);
     }

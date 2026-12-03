@@ -201,6 +201,53 @@
     c.sign('N1',endX,h-.84,front-.29,2.30,.85,{paper:null,ink:'#af202c'});
   }
 
+  // The finished public floor clears the sampled hillside at the back and both sides.
+  function publicFloor(c,x,z,half,depth) {
+    let high=c.walkAt(x,z);
+    for(const u of [-half,0,half])for(const d of [0,depth/2,depth])
+      high=Math.max(high,c.groundAt(x+u,z+d));
+    return high+.08;
+  }
+
+  // The tread mesh and walking surface share the same elevation along the whole entry.
+  function publicStairs(c,x,z,width,floor,landing,pathEnd) {
+    c.tread(x,z-landing/2,width,landing+.02,floor-.008,'#a9a69b');
+    let drop=floor-c.walkAt(x,z-landing);
+    for(let i=0;i<5;i++)drop=Math.max(.15,floor-c.walkAt(x,z-landing-drop*1.85));
+    const count=Math.ceil(drop/.17),rise=drop/count,run=1.85*rise;
+    for(let i=0;i<count;i++)c.tread(x,z-landing-(i+.5)*run,width,run+.008,
+      floor-(i+1)*rise,'#ada99e');
+    // Join the foot of the staircase to the mapped pedestrian route across the lawn.
+    const toe=z-landing-count*run, length=Math.hypot(pathEnd[0]-x,pathEnd[1]-toe);
+    const spans=Math.max(1,Math.ceil(length/1.4));
+    const paved=(u,v)=>[u,c.walkAt(u,v)+.055,v];
+    // The rising side of the crossfall meets the stair a few treads earlier.
+    // Continue the paving underneath those treads so no raw terrain cuts across the apron.
+    for(let i=0;i<count;i++)for(const side of [-1,0]){
+      const u=x+side*width/2,v=toe+i*run;
+      c.face([paved(u,v),paved(u+width/2,v),paved(u+width/2,v+run),paved(u,v+run)],'#aaa69a','stone');
+    }
+    const point=(t,side)=>paved(x+(pathEnd[0]-x)*t+side*(width/2+(1.5-width/2)*t),
+      toe+(pathEnd[1]-toe)*t);
+    for(let i=0;i<spans;i++)for(const side of [-1,0]){
+      const t=i/spans,next=(i+1)/spans;
+      c.face([point(t,side),point(t,side+1),point(next,side+1),point(next,side)],'#aaa69a','stone');
+    }
+  }
+
+  function entryFrames(c,x,z,floor,half,opening,height,ceiling) {
+    const metal='#9ea8a4';
+    for(const u of [-half,-opening/2,opening/2,half])
+      c.box(x+u,floor,z,.07,ceiling,.11,metal);
+    c.box(x,floor+height,z,2*half,.07,.12,metal);
+    c.box(x,floor+ceiling-.08,z,2*half,.08,.13,metal);
+    for(const side of [-1,1]){
+      const w=half-opening/2;
+      c.box(x+side*(half-w/2),floor,z,w,.07,.11,metal);
+      c.box(x+side*(half-w/2),floor+.94,z,w,.039,.10,metal);
+    }
+  }
+
   // The arena has a broad straight west wall and a curved east wall. Split the surveyed
   // sides into glazing bays, then sweep the shoulder and diagonal spandrel around that outline.
   function arena(c) {
@@ -210,6 +257,22 @@
     const shellScale=y=>.94+.06*Math.max(0,y/h-.34)/.66;
     const onWall=(p,y,scale)=>point(p,y,scale<.8?scale:scale*shellScale(y));
     const band=(a,b,y1,y2,y3,y4,scale,color,finish)=>c.face([onWall(a,y1,scale),onWall(b,y2,scale),onWall(b,y3,scale),onWall(a,y4,scale)],color,finish);
+    // Enter below the field-side overhang, at the recessed lower concourse wall.
+    // KAIST's 1F facility plan identifies the main arena on this level.
+    const entryX=cx+(xmax-xmin)*.165,entryZ=cz*.25;
+    const half=4.95,depth=31.8,width=2.32,doorHeight=2.26,ceiling=3.00;
+    // Retain the established porch elevation as the court extends into the hillside.
+    const floor=publicFloor(c,entryX,entryZ,half,9.1);
+    c.portal?.({id:'sports',center:[entryX,floor,entryZ],outside:[0,-1],width,height:doorHeight,
+      room:[-half,half,depth],bands:[[-half,half,4.30],[-29,7.3,depth]],ceiling:9.2,
+      approach:entryZ+2,frontWall:false,cutTerrain:true,
+      colors:{floor:'#adb3ae',wall:'#ced3ce',ceiling:'#929b98',trim:'#8d9691'},
+      obstacles:[[-4.87,-3.98,2.3,4.76],[-25.1,2.25,6.17,6.31],
+        [-25.26,-6.04,4.3,4.88],[-27.15,-26.43,15.42,16.48],
+        [4.84,5.56,15.42,16.48],[-26.3,4.2,26.45,31.8]]});
+    publicStairs(c,entryX,entryZ,5.0,floor,1.8,c.localPoint(16.2,-253.7));
+    entryFrames(c,entryX,entryZ,floor,half,width,doorHeight,ceiling);
+    c.sign('류근철 스포츠컴플렉스',entryX,floor+ceiling+.21,entryZ-.05,4.7,.33,{paper:'#65716e',ink:'#edece5'});
     // The reference roof is a shallow metal vault. The bearings follow the existing plan.
     for (let i=0;i<p.length;i++) {
       const a=p[i], b=p[(i+1)%p.length], len=Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -217,7 +280,14 @@
       const divisions=Math.max(1,Math.ceil(len/1.05));
       c.face([point(a,h),point(b,h),[cx,h+1.05,cz]],'#a3a9a7');
       c.face([onWall(a,h*.34,1),onWall(b,h*.34,1),point(b,h*.34,.75),point(a,h*.34,.75)],'#8e918a');
-      band(a,b,0,0,h*.35,h*.35,.75,'#34484a');
+      if(Math.abs(a[1])<.04 && Math.abs(b[1])<.04){
+        const limits=[onWall(a,0,.75)[0],onWall(b,0,.75)[0]].sort((l,r)=>l-r);
+        const fill=(l,r,y,top)=>{if(r>l && top>y)c.face([[l,y,entryZ],[r,y,entryZ],
+          [r,top,entryZ],[l,top,entryZ]],'#34484a');};
+        fill(limits[0],entryX-half,0,h*.35);fill(entryX+half,limits[1],0,h*.35);
+        fill(entryX-half,entryX+half,0,floor-.02);
+        fill(entryX-half,entryX+half,floor+ceiling,h*.35);
+      }else band(a,b,0,0,h*.35,h*.35,.75,'#34484a');
       if((a[0]+b[0])/2>cx+(xmax-xmin)*.24){
         // The south concourse is visible under the bowl; the raised balcony turns the corner.
         band(a,b,h*.145,h*.145,h*.173,h*.173,.80,'#a7a394');
@@ -761,19 +831,38 @@
     c.box((l+r)/2,c.height+1.26,(f+b)/2,(r-l)*.39,.16,(b-f)*.42,'#6d927d');
     c.box((l+r)/2,c.height+1.45,(f+b)/2,(r-l)*.20,.11,(b-f)*.22,'#79989e');
   }};
-  north.N11={style:'brick',wall:'#9d705b',roof:'#966753',glass:'#617b7e',trim:'#ad9e8a',bay:5.3,openings:{width:.83,sill:.17,head:.88,sash:'transom'},floors:2,front:'E',detail(c){
-    eaves(c,'#986c55');atFront(c,.57,d=>{
-      entryGlazing(d,0,.06,-.38,6.72,3.03,'#496873',4);
-      d.box(0,3.10,-1.03,8.65,.78,2.14,'#9b6e56','brick');
+  north.N11={style:'brick',wall:'#9d705b',roof:'#966753',glass:'#617b7e',trim:'#ad9e8a',bay:5.3,openings:{width:.83,sill:.17,head:.88,sash:'transom'},floors:2,front:'E',
+    // The short street-facing edge encloses the cafeteria vestibule.
+    authoredWall:e=>Math.hypot(e.midX+96.45,e.midZ+424)<.75,
+    detail(c){
+      eaves(c,'#986c55');
+      const half=c.width/2,wide=3.36,z=.04,ceiling=3.03,height=2.14;
+      const depth=32.6,left=-5.55,right=5.55,floor=publicFloor(c,0,z,right,6.7);
+      const seats=[];
+      for(const x of [-3.35,3.35])for(const d of [2.75,6.15])seats.push([x-.90,x+.90,d-.79,d+.79]);
+      for(const x of [3.40,6.24,10.61,13.45])for(const d of [15.9,19.3,22.7,26.1])seats.push([x-.90,x+.90,d-.79,d+.79]);
+      const width=1.84,openings=[{x:-.96,width},{x:.96,width}];
+      c.portal?.({id:'kaimaru',venue:['카이마루','Kaimaru'],center:[0,floor,z],outside:[0,-1],width,height,openings,
+        room:[left,right,depth],bands:[[left,right,8.65],[left,15.25,13.25],[1.6,15.25,depth]],
+        ceiling,frontWall:false,approach:1.2,cutTerrain:true,
+        colors:{floor:'#b7b0a1',wall:'#dfd6c3',ceiling:'#c5c5b9',trim:'#8d8271'},
+        obstacles:[...seats,[-5.45,-4.44,9.3,12.2],[2.1,14.76,30.2,depth]]});
+      const brick='#9d705b',frame='#a6ada4';
       for(const side of [-1,1]){
-        d.box(side*3.99,0,-.99,.64,3.10,2.04,'#a1765d','brick');
-        d.box(side*3.53,.06,-.49,.19,2.97,.24,'#b39160','paint');
+        const span=half-wide,mid=side*(half-span/2);
+        c.box(mid,floor-.56,0,span,ceiling+.56,.16,brick,'brick');
+        pane(c,side*(half+4.27)/2,floor+.22,-.16,half-4.49,2.60,2,2,'#597b83');
+        c.box(side*4.0,floor,-.99,.64,ceiling,2.04,'#a1765d','brick');
+        c.box(side*3.53,floor,-.46,.19,ceiling,.24,'#b39160','paint');
       }
-      d.sign('카이마루',0,3.48,-2.13,2.19,.44,{paper:null,ink:'#e8e2c5'});
-      for(const side of [-1,1])pane(d,side*6.4,.28,-.15,3.75,2.76,2,2,'#597b83');
-      entranceSteps(d,8.45,2.45);
-    });
-  }};
+      c.box(0,floor+ceiling,0,c.width,c.height-floor-ceiling,.18,brick,'brick');
+      for(const x of [-4.5,0,4.5])pane(c,x,c.height*.63,-.15,3.85,c.height*.23,3,1,'#677d7c');
+      c.box(0,floor+ceiling,-1.03,8.65,.78,2.14,'#9b6e56','brick');
+      c.sign('카이마루',0,floor+ceiling+.39,-2.13,2.19,.44,{paper:null,ink:'#e8e2c5'});
+      entryFrames(c,0,z,floor,wide,3.76,height,ceiling);
+      c.box(0,floor,z,.08,height,.12,frame);
+      publicStairs(c,0,z,8.45,floor,2.1,c.localPoint(-81.3,-420.4));
+    }};
   north.N12={style:'brick',wall:'#995f50',roof:'#84594c',glass:'#657b81',trim:'#b4a998',bay:4.4,openings:{width:.70,sill:.35,head:.80,sash:'transom'},floors:3,front:'N',detail(c){
     pitchedRoof(c,'#85594c');
     atFront(c,.71,d=>{
