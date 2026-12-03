@@ -92,3 +92,21 @@ const rationReload=build({...K,rpg:{addXP(n){rationXP+=n;}}},rationStore);
 assert.equal(rationReload.rations,0);assert.equal(rationReload.captured.has("W-test"),true);
 rationReload.beginSiege();assert.equal(rationReload.rations,3);assert.equal(rationXP,40);
 console.log("PASS QUACKIST supplies");
+
+// Possession uses horizontal distance and returns a distinct reason for blocked states.
+{
+ const a=src.indexOf("    function gooseDistanceSquared"),b=src.indexOf("    function possessionMessage",a);
+ assert(a>=0&&b>a);
+ const P={pos:{x:0,y:0,z:0}},bird={kind:"goose",hp:10,mode:"patrol",position:{x:12,y:100,z:0}};
+ const K={player:P,combat:{},vehicles:{},net:{status:()=>({state:"offline"})}};
+ const status=new Function("K","flock","possessed",src.slice(a,b)+";return possessionStatus;")(K,[bird],null);
+ assert.equal(status().ready,true);assert.equal(status().distance,12);
+ bird.position.x=12.01;assert.equal(status().reason,"far");assert.equal(status().bird,bird);
+ bird.position.x=4;bird.mode="return";assert.equal(status().ready,true);
+ bird.mode="rest";assert.equal(status().reason,"busy");bird.mode="patrol";
+ K.net.status=()=>({state:"online"});assert.equal(status().reason,"online");K.net.status=()=>({state:"offline"});
+ K.vehicles.active={};assert.equal(status().reason,"vehicle");K.vehicles.active=null;
+ P.jumping=true;assert.equal(status().reason,"jumping");P.jumping=false;
+ K.combat.down=true;assert.equal(status().reason,"recovering");K.combat.down=false;
+ bird.kind="duck";assert.equal(status().ready,false);bird.kind="grey";assert.equal(status().ready,true);
+}

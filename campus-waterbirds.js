@@ -1245,7 +1245,7 @@
         if(canPossess(b)&&d<distance){distance=d;bird=b;}
       }
       if(bird&&distance<=144)return {ready:true,reason:"ready",bird,distance:Math.sqrt(distance)};
-      return {ready:false,reason:anyDistance<=144?"busy":"far",distance:Math.sqrt(anyDistance)};
+      return {ready:false,reason:anyDistance<=144?"busy":"far",distance:Math.sqrt(anyDistance),bird};
     }
     function possessionMessage(s){
       if(s.reason==="online")return L("거위 빙의는 혼자 하기에서 가능합니다. 멀티플레이 방을 먼저 나가세요.","Goose possession is solo-only. Leave the multiplayer room first.");
@@ -1296,6 +1296,11 @@
     K.waterbirds={flock,crossing:crossingState,shouldYield,
       get possessed(){return possessed;},toggleGoose,releaseGoose,honk,beginSiege,
       possessionStatus,
+      nearestGoosePoint:()=>{
+        const p=K.player.pos;let bird=null,best=Infinity;
+        for(const b of flock){if(!canPossess(b))continue;const d=gooseDistanceSquared(b,p);if(Number.isFinite(d)&&d<best){best=d;bird=b;}}
+        return bird?[bird.position.x,bird.position.z]:null;
+      },
       gooseStatus:()=>({active:!!possessed,followers:followers.size,captured:captured.size,progress:siege?Math.min(1,siege.elapsed/6):null,
         ...researchProgress(),rations,peace:peaceComplete(),
         puzzle:siege?.quiz?{kind:siege.B.b.k,question:L(...quizFor(siege.B).question),choice:L(...quizFor(siege.B).choices[siege.choice].label),index:siege.choice+1,total:quizFor(siege.B).choices.length,ready:siegeReady()}:null}),

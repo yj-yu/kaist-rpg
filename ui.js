@@ -317,6 +317,11 @@
           if (driving) msg += "  |  " + Math.round(Math.abs(P.speed) * 3.6) + " km/h";
           if (h.textContent !== msg) h.textContent = msg;
         }
+        if(!gs?.active && K.waterbirds?.possessionStatus?.().reason==="ready"){
+          const prompt=touch?L("🪿 거위 버튼: 빙의 가능","🪿 Goose button: ready"):L("🪿 G: 거위 빙의 가능","🪿 G: possess goose");
+          msg=msg?msg+"\n"+prompt:prompt;
+          if(h.textContent!==msg)h.textContent=msg;
+        }
         h.hidden = !msg || !!K.vehicles.transition || K.combat.down || K.combat.recovering || !$("card").hidden;
       }
       drawMini();

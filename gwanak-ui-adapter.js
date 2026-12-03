@@ -40,7 +40,7 @@ K.onBuilt(()=>{
    body.append(button(L("캠퍼스 지도 열기","Open campus map"),openMap,true));
   }else if(currentTab==="quests"){
    const gs=K.waterbirds?.gooseStatus?.();
-   if(gs){const sec=section(L("🪿 QUACKIST (창작)","🪿 QUACKIST (fictional)"),L("오리연못 주변 거위 12m 안에서 G로 빙의하세요. 두 동료를 모아 캠퍼스 연구에 도전하세요.","Press G within 12 m of a goose near the pond. Recruit two companions to tackle campus research."));const p=document.createElement("p");p.textContent=L("점령 ","Captured ")+gs.captured+" / "+L("보급소 ","Supply stations ")+gs.supplies+" / "+(gs.peace?L("평화 협정 완료","Peace treaty signed"):gs.degree?L("꽥꽥 공학사","Honk Engineering degree"):L("식당, 강의동, 도서관 학위","Degree: food, lecture, library"));sec.append(p);}
+   if(gs){const sec=section(L("🪿 QUACKIST (창작)","🪿 QUACKIST (fictional)"),L("오리연못 주변 거위 12m 안에서 G로 빙의하세요. 두 동료를 모아 캠퍼스 연구에 도전하세요.","Press G within 12 m of a goose near the pond. Recruit two companions to tackle campus research."));const p=document.createElement("p");p.textContent=L("점령 ","Captured ")+gs.captured+" / "+L("보급소 ","Supply stations ")+gs.supplies+" / "+(gs.peace?L("평화 협정 완료","Peace treaty signed"):gs.degree?L("꽥꽥 공학사","Honk Engineering degree"):L("식당, 강의동, 도서관 학위","Degree: food, lecture, library"));sec.append(p);sec.append(button(L("가까운 거위 지도","Nearest goose map"),()=>{const c=K.waterbirds.nearestGoosePoint?.();if(c)focusDestination(null,c,L("가까운 거위 (현재 위치, 이동할 수 있음)","Nearest goose (current position, may move)"));else K.toast?.(L("빙의 가능한 거위가 없어요.","No available goose."));}));}
    const event=K.campusEvents?.current();
    if(event){
     const ev=section(L("캠퍼스 이벤트 (창작)","Campus event (fictional)"),event.title+" / "+event.hours);

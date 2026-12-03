@@ -210,7 +210,7 @@
       if(K.waterbirds?.possessed){ if(card.hidden) K.waterbirds.beginSiege(); else K.emit("close"); }
       else K.emit("act");
     }
-    function toggleGoose(){ if(card.hidden && !P.jumping && !document.querySelector("dialog[open]")) K.waterbirds?.toggleGoose(); }
+    function toggleGoose(){ if(card.hidden && !document.querySelector("dialog[open]")) K.waterbirds?.toggleGoose(); }
     addEventListener("keydown", e => {
       if (e.target.matches?.("input, textarea, select, [contenteditable=true]") || document.querySelector("dialog[open]")) return;
       if (e.code === "Escape") return K.emit("close");
