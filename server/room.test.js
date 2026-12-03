@@ -32,6 +32,19 @@ test("host snapshots and player poses can cross the old west edge into Gung-dong
   guest.pose(-1730,1090);assert.equal(guest.member.pose.x,-1730);
 });
 
+test("pedestrian hinge samples are optional, bounded and cleared by the next ordinary pose",()=>{
+  const s=scene(),a=s.enter("visitor"),observer=s.enter("observer");
+  const door=["dasom",1,-83,-32,70,18];
+  a.pose(-369,198,0,{door});s.tick(100);
+  assert.deepEqual(observer.latest("state").players.find(p=>p.id===a.member.id).door,door);
+  a.pose(-369,198);assert.equal(a.member.pose.door,undefined);
+  for(const invalid of [["other",0,0,1,0,1],["museum",1,0,1,0,1],["museum",0,170,1,0,1],
+    ["museum",0,2,80,0,1],["museum",0,2,1,0],["museum",0,2.7,1,0,1]]){
+    a.pose(-369,198,0,{door:invalid});assert.equal(a.member.pose.door,undefined);
+  }
+  a.pose(-369,198,0,{door,vehicle:"sedan"});assert.equal(a.member.pose.door,undefined);
+});
+
 test("a punch requires a live, nearby defender in front and one swing per impact", () => {
   const s = scene(), a = s.enter("하나"), b = s.enter("둘"), target = b.member.id;
   const swing = () => a.send({t:"swing"}), punch = () => a.send({t:"punch", to:target});

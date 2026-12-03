@@ -18,6 +18,13 @@ function transform(m) {
   return { x: m.x, y: m.y, z: m.z, yaw: Math.atan2(Math.sin(m.yaw), Math.cos(m.yaw)), speed: m.speed ?? 0 };
 }
 
+// Optional near-field pedestrian hinge sample. Legacy clients send just the normal pose.
+function doorPose(v) {
+  return Array.isArray(v) && v.length===6 && (v[0]==="dasom"||v[0]==="museum") &&
+    Number.isInteger(v[1])&&between(v[1],0,v[0]==="dasom"?1:0) &&
+    v.slice(2).every((n,i)=>Number.isInteger(n)&&Math.abs(n)<=(i%2?52:154));
+}
+
 function vehicleHp(n) {
   return Number.isInteger(n) && n >= 0 && n <= 600 ? n : null;
 }
@@ -214,6 +221,7 @@ export class Room {
       if (!pose) return;
       const kind = types.has(m.vehicle) ? m.vehicle : null;
       if (kind && m.vehicleId != null && m.vehicleId !== p.claim) return;
+      if(!kind && p.hp>0 && doorPose(m.door))pose.door=m.door;
       Object.assign(pose, { vehicle: kind, vehicleId: kind ? m.vehicleId ?? null : null, vehicleHp: kind ? vehicleHp(m.vehicleHp) : null });
       if (kind && between(m.pitch,-Math.PI,Math.PI) && between(m.roll,-Math.PI,Math.PI)) {
         pose.pitch=m.pitch; pose.roll=m.roll;

@@ -1846,9 +1846,69 @@
   });
   profiles['캘리포니아 베이커리&카페'].anchor=[237.4,-19.9];
   profiles['캘리포니아 베이커리&카페'].height=4.05;
+  // The southeast approach footway ends at (176.3,45.7). The museum's ground-floor
+  // entrance is under the short return of the upper floor, beside the parking arcade.
+  const museumDoor=[176.3,45.7], museumOuter=[.52427,.85155];
+  function museumGroundPlan(points,door,normal) {
+    const ground=scale(points,.76);
+    return points.map((point,i)=>{
+      const distance=(point[0]-door[0])*normal[0]+(point[1]-door[1])*normal[1];
+      if(Math.abs(distance)>.18)return ground[i];
+      const q=ground[i], inset=(door[0]-q[0])*normal[0]+(door[1]-q[1])*normal[1]-1.1;
+      return [q[0]+inset*normal[0],q[1]+inset*normal[1]];
+    });
+  }
+  function museumEntrance(c) {
+    const door=c.localPoint(...museumDoor),out=c.localPoint(museumDoor[0]+museumOuter[0],museumDoor[1]+museumOuter[1]);
+    const normal=[out[0]-door[0],out[1]-door[1]];
+    const ground=museumGroundPlan(c.polygon,door,normal);
+    const {e:entry,u:mid}=entranceWall(c,...museumDoor,ground);
+    const threshold=entry.point(mid,0),floorProbes=[[-4.6,.2],[4.6,.2],[-4.6,8.4],[4.6,8.4],[0,4.2]];
+    // The coarse terrain rises slightly below the gallery. Keep it below the
+    // finished floor and bridge the small difference to the surveyed approach.
+    const floor=Math.max(...floorProbes.map(([u,d])=>{
+      const [x,,z]=entry.point(mid+u,0,-d);return c.groundAt(x,z);
+    }))+.06;
+    const width=2.42,doorHeight=2.35,ceiling=3.05;
+    c.portal?.({id:'museum',center:[threshold[0],floor,threshold[2]],outside:normal,width,height:doorHeight,
+      room:[-4.6,4.6,8.4],ceiling,approach:1.65,rampLength:3.7,frontWall:false,
+      colors:{floor:'#b6b1a5',wall:'#ebe8df',ceiling:'#585b59',trim:'#716f69'},
+      obstacles:[[-3.15,-1.5,4.1,5.25],[1.88,3.88,5.75,6.38]]});
+    edges(c,ground,e=>{
+      const isEntry=Math.hypot(e.a[0]-entry.a[0],e.a[1]-entry.a[1])<.05;
+      const glassRun=(a,b)=>{
+        if(b-a<.12)return;
+        windowRun(c,e,a,b,.03,3.51,'#516966',2.5,.1,.72,'#8e9690');
+      };
+      if(!isEntry){glassRun(0,e.length);e.rect(0,e.length,3.51,3.8,0,'#a7aaa2');return;}
+      glassRun(0,mid-4.6);glassRun(mid+4.6,e.length);
+      e.rect(0,e.length,3.51,3.8,0,'#989d97');
+      e.rect(mid-4.6,mid+4.6,-.15,floor-.02,0,'#b9b8ac','stone');
+      const top=floor+doorHeight;
+      const metal='#97a29c';
+      for(const u of [-4.6,-2.92,-width/2,width/2,2.92,4.6])
+        e.rect(mid+u-.032,mid+u+.032,floor,3.51,.013,metal,'paint');
+      e.rect(mid-4.6,mid+4.6,top,top+.068,.015,metal,'paint');
+      for(const [a,b] of [[-4.6,-width/2],[width/2,4.6]])
+        e.rect(mid+a,mid+b,floor,floor+.082,.012,metal,'paint');
+      if(!c.portal)windowRun(c,e,mid-4.6,mid+4.6,floor,3.51,'#4f6665',1.64,.03,false);
+      const n=e.point(mid,top+.27,.09),n1=e.point(mid,top+.27,1.09);
+      c.sign('KAIST ART MUSEUM',...n,3.18,.19,{ink:'#eeeae1',paper:null},[n1[0]-n[0],n1[2]-n[2]]);
+      // The apron tapers into the path. Its top mirrors the runtime's walking ramp.
+      const apronWidth=width+.5, near=[],far=[];
+      for(const s of [-apronWidth/2,apronWidth/2]){
+        const a=e.point(mid+s,floor,0),b=e.point(mid+s,0,3.7);
+        b[1]=c.walkAt(b[0],b[2])+.025;
+        near.push(a);far.push(b);
+        c.face([a,b,[b[0],b[1]-.10,b[2]],[a[0],c.groundAt(a[0],a[2])-.14,a[2]]],'#a6a397','stone');
+      }
+      c.face([near[0],near[1],far[1],far[0]],'#c6c2b7','stone');
+    });
+    cap(c,ground,3.8,'#bdbaae');
+  }
   profiles['KAIST 미술관']=custom(3,13.6,56,c=>{
     const p=c.polygon;
-    shell(c,scale(p,.76),0,3.8,'#a7aaa2','#bdbaae','#526666',1,3.1,.12,.07);
+    museumEntrance(c);
     const east=entranceWall(c,171.15,13.95,p).e;
     const left=c.localPoint(188.1,38.5);
     edges(c,p,e=>{

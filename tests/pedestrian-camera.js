@@ -19,8 +19,8 @@ module.exports = async ({browser,base}) => {
           for (const hook of hooks) hook(1/60,time,1/60);
         }
       };
-      P.pos.set(-370.272,0,197.056); // Under the Dasom portico, facing the real outer doors.
-      P.cam.yaw=-Math.atan2(12.2,8.1);
+      P.pos.set(-369.774,0,212.914); // Face the fixed rear wall in Dasom’s bicycle alcove.
+      P.cam.yaw=-Math.atan2(6.9,4.3);
       stepCamera();
     });
     const state = () => page.evaluate(() => {
@@ -75,7 +75,7 @@ module.exports = async ({browser,base}) => {
     await page.keyboard.down("w"); await page.evaluate(()=>stepCamera(90)); await page.keyboard.up("w");
     const door=await state();
     assert.ok(!door.blocked && Math.hypot(door.eye[0]-door.player[0],door.eye[1]-door.player[1])>.15,
-      "near plane is held clear when walking into the shut door");
+      "near plane is held clear when walking into the alcove wall");
     assert.ok(await page.evaluate(() => {
       const p=__g.camera.position,dir=__g.camera.getWorldDirection(new THREE.Vector3());
       return !__g.buildingAt(p.x+dir.x*.10,p.z+dir.z*.10,true);

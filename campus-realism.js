@@ -447,11 +447,13 @@
         if (Math.abs(dx*step.nz-dz*step.nx)<=step.halfWidth+1e-6 &&
             Math.abs(dx*step.nx+dz*step.nz)<=step.halfDepth+1e-6) y=Math.max(y,step.top);
       }
-      return y;
+      return K.interiors ? K.interiors.floorAt(x,z,y) : y;
     }
     // Open porticos occupy a map footprint, but only the piers block pedestrians.
     const passages=new WeakMap();
     function blocksWalk(b,x,z) {
+      const interior=K.interiors?.blocksFootprint(b,x,z);
+      if(interior!=null)return interior;
       const passage=passages.get(b);
       if(!passage)return true;
       if(passage.sections?.some(ring=>{
@@ -508,6 +510,10 @@
         face(shell,pts.map(v=>world(...v)),c,kind);
       };
       const ctx={ width:front.len, depth:Math.max(...polygon.map(q=>q[1])), height,floors,polygon,holes:inner.map(h=>h.map(q=>front.local(...q))),localPoint:front.local,
+        portal: K.interiors && (spec=>{
+          const [x,y,z]=spec.center,[dx,dz]=spec.outside;
+          K.interiors.add(b,spec,world(x,y,z),world(x+dx,y,z+dz));
+        }),
         groundAt(x,z) { const [wx,,wz]=world(x,0,z); return K.hAt(wx,wz)-ground; },
         groundOffset(x,z) { return K.hAt(x,z)-ground; },
         walkAt(x,z) { const [wx,,wz]=world(x,0,z); return pavingAt(wx,wz)-ground; },
@@ -645,6 +651,17 @@
     }
     function finish() {
       const roofs=reflectionRoofMap(K,groups);
+      // Keep the same campus skyline on the operable glass while letting the lobby show through.
+      for(const e of K.interiors?.entries || []) {
+        e.glaze=material=>{
+          material.onBeforeCompile=shader=>{
+            glazing(shader,K.scene.background,"1.",roofs);
+            shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",
+              "diffuseColor.a+=.43*pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);\n#include <opaque_fragment>");
+          };
+        };
+        for(const {door} of e.openings)door.group.traverse(o=>{if(o.name==="door-glass")e.glaze(o.material);});
+      }
       const meshes=[], solid=wallMaterial(K.tier,K.scene.background,roofs), sharedWindow=windowGeometry();
       const glassMat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.48,metalness:.1});
       const nightWindow={value:0};

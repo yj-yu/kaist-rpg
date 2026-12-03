@@ -8,6 +8,8 @@ module.exports = async ({browser}) => {
     async function client(name) {
       const ctx = await browser.newContext(), page = await ctx.newPage();
       contexts.push(ctx);
+      // The first-visit campus letter must not intercept F during the reconnect scenario.
+      await page.addInitScript(()=>localStorage.setItem("kaist.worldLetter.v1","1"));
       page.on("pageerror", error => errors.push(error.message));
       await page.goto(relay.base + "/?gfx=low&lang=en");
       await page.locator("#c-close").click({timeout: 90000});

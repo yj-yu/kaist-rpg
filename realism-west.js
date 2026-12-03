@@ -450,57 +450,49 @@
     c.cylinder(cx,-.40,cz,.285,head+.40,stone,14);
 
     // Four clear door leaves, fixed sidelights and transom in front of the second glazed screen.
-    const lo=door-doorW/2,hi=door+doorW/2, inner=rear-1.36;
-    quad(.28,lo,-.3,head,rear-.10,glass,'shelteredGlass');
-    quad(hi,w-.28,-.3,head,rear-.10,glass,'shelteredGlass');
-    quad(lo,hi,2.36,head,rear-.10,glass,'shelteredGlass');
+    const lo=door-doorW/2,hi=door+doorW/2,roomLeft=-4.20,roomRight=6.80;
+    // Keep the glazed wall outside the lobby baked into the facade. Its indoor
+    // portion is two-sided clear glass, supplied with the room at close range.
+    quad(.28,door+roomLeft,-.3,head,rear-.10,glass,'shelteredGlass');
+    quad(door+roomRight,w-.28,-.3,head,rear-.10,glass,'shelteredGlass');
     for(const s of [.33,1.28,lo,door,hi,mid,w*.681,w*.802,w*.915,w-.33])
       solid(s-.025,s+.025,s===door?2.36:.10,head,rear-.10,rear+.02,mullion);
     solid(.28,lo,.09,.15,rear-.11,rear+.02,light);
     solid(hi,w-.28,.09,.15,rear-.11,rear+.02,light);
     solid(.28,w-.28,2.34,2.39,rear-.10,rear+.02,mullion);
     solid(lo,hi,2.18,2.36,rear-.12,rear+.13,light);
-    // The street photograph shows darker glass behind the outer door stiles.
-    // Recess it again between the inner jambs so the two rows separate when passing.
-    const innerGlazing=inner-.85;
-    quad(lo,hi,-.25,2.34,innerGlazing,'#4c5351','shelteredGlass');
-    for(const y of [.16,1.99])quad(lo,hi,y,y+.046,innerGlazing+.016,'#64706c','paint');
-    for(const x of [lo,hi])c.face([point(x,-.22,inner),point(x,-.22,innerGlazing),point(x,2.34,innerGlazing),point(x,2.34,inner)],'#756f67');
-    c.face([point(lo,2.33,inner),point(hi,2.33,inner),point(hi,2.33,innerGlazing),point(lo,2.33,innerGlazing)],'#928b7e');
-    c.face([point(lo,-.18,inner),point(hi,-.18,inner),point(hi,-.18,innerGlazing),point(lo,-.18,innerGlazing)],'#6d6960','stone');
-    for(const f of [.15,.34,.53,.72,.90]) {
-      const x=lo+doorW*f; solid(x-.026,x+.026,.06,2.34,inner,inner+.05,'#78847e');
-    }
-    for(const x of [lo,hi])c.face([point(x,-.22,rear),point(x,-.22,inner),point(x,2.34,inner),point(x,2.34,rear)],'#887f75');
-    c.face([point(lo,2.33,rear),point(hi,2.33,rear),point(hi,2.33,inner),point(lo,2.33,inner)],'#91887b');
     const stiles=[0,.13,.315,.50,.60,.76,.92,1].map(f=>lo+doorW*f);
-    for(const [i,x] of stiles.entries()){
-      const half=(i===0||i===7)?.069:.038;
+    for(const i of [0,1,3,4,6,7]){
+      const x=stiles[i],half=(i===0||i===7)?.069:.038;
       solid(x-half,x+half,-.14,2.19,rear-.08,rear+.12,light);
     }
     for(const [a,b] of [[1,3],[4,6]]){
       quad(stiles[a],stiles[b],2.035,2.17,rear+.019,'#505b58','shelteredGlass');
       solid(stiles[a],stiles[b],1.99,2.055,rear-.04,rear+.13,light);
     }
-    for(const i of [0,3,6])quad(stiles[i],stiles[i+1],-.14,2.18,rear-.035,'#454f50','shelteredGlass');
-    for(const i of [1,2,4,5]){
-      const a=stiles[i],b=stiles[i+1],handle=(i===1||i===4)?b-.10:a+.10;
-      solid(a,b,.04,.13,rear-.08,rear+.10,light);
-      for(const y of [.88,1.20])solid(handle-.018,handle+.018,y,y+.03,rear-.03,rear+.195,'#899390');
-      solid(handle-.018,handle+.018,.88,1.23,rear+.17,rear+.21,'#cdd2cc');
+    if(!c.portal) {
+      // Standalone facade previews only have the static campus mesh.
+      quad(.28,w-.28,-.12,head,rear-.11,glass,'shelteredGlass');
+      for(const i of [2,5])solid(stiles[i]-.032,stiles[i]+.032,.06,1.99,rear-.08,rear+.10,light);
     }
+    const center=point(door,0,rear), outward=point(door,0,rear+1);
+    center[1]=c.walkAt(center[0],center[2])+.065;
+    c.portal?.({
+      id:'dasom', center, outside:[outward[0]-center[0],outward[2]-center[2]],
+      width:stiles[3]-stiles[1],height:1.99-center[1],ceiling:head-center[1],
+      openings:[[1,3],[4,6]].map(([a,b])=>({x:(stiles[a]+stiles[b])/2-door,width:stiles[b]-stiles[a]})),
+      room:[roomLeft,roomRight,6.55],frontWall:false,
+      obstacles:[[-4.17,-3.45,1.9,4.0],[2.39,3.43,5.79,6.55],[5.96,6.78,2.23,4.29]],
+      colors:{floor:'#c9c2b3',wall:'#e1dace',ceiling:'#e2e0d8',trim:'#817c72'}
+    });
     const pt=point(door,4.72,.217),n=point(door,4.72,1.217);
     const normal=[n[0]-pt[0],n[2]-pt[2]];
     c.sign('희망관  다솜관',...pt,4.10,.45,{ink:'#554c46',paper:null},normal);
     c.sign('Hee Mang Gwan     Da Som Gwan',...point(door,4.37,.217),4.1,.19,{ink:'#615951',paper:null},normal);
 
-    // Portico pavement follows the approach, including beneath the transparent outer vestibule doors.
-    for(const [start,end,d0,d1,tint,dy] of [[.28,w-.28,rear,.34,'#b7afa5',.034],
-      [lo,hi,inner,rear+.45,'#827f77',.052]]) {
-      c.face([[start,d0],[end,d0],[end,d1],[start,d1]].map(([s,d])=>{
-        const [x,,z]=point(s,0,d); return [x,c.walkAt(x,z)+dy,z];
-      }),tint,'stone');
-    }
+    c.face([[.28,rear],[w-.28,rear],[w-.28,.34],[.28,.34]].map(([s,d])=>{
+      const [x,,z]=point(s,0,d);return [x,c.walkAt(x,z)+.034,z];
+    }),'#b7afa5','stone');
 
     // Pink stair-core end: one narrow landing window at each level, above a bicycle alcove.
     const tower=dasomStreetWall(c,dasomTower),span=dasomTower.len,left=span*.225,right=span*.82;

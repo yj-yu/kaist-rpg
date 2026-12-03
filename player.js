@@ -135,7 +135,8 @@
     const start = K.buildings.find(B => B.b.d === "E14") || K.buildings.find(B => B.b.in) || { c: [0, 0] };
     const P = K.player = { pos: new T.Vector3(start.c[0], 0, start.c[1] + 40), yaw: Math.PI, speed: 0, run: false, mesh: null, cam: { yaw: 0, pitch: .32, dist: 14 } };
     const minChaseDistance = 4, chaseNear = camera.near;
-    let eyeLevel = false, eyePitch = 0;
+    let eyeLevel = false, eyePitch = 0, lobbyEye = 0;
+    const chasePosition=new T.Vector3(),chaseRotation=new T.Quaternion();
     function canUseEyeLevel() {
       return !(K.vehicles?.active || K.vehicles?.transition || K.waterbirds?.possessed ||
         K.gooseCinema?.active || K.combat?.down || K.combat?.recovering || K.combat?.reacting);
@@ -152,7 +153,7 @@
       P.cam.dist = Math.max(minChaseDistance, Math.min(120, P.cam.dist * factor));
     }
     function tilt(dy) {
-      if (eyeLevel) eyePitch = Math.max(-1.25, Math.min(1.48, eyePitch - dy * .004));
+      if (eyeLevel || lobbyEye>.5) eyePitch = Math.max(-1.25, Math.min(1.48, eyePitch - dy * .004));
       else P.cam.pitch = Math.max(.05, Math.min(1.35, P.cam.pitch + dy * .004));
     }
     P.setLook = obj => { if (P.mesh) scene.remove(P.mesh); P.mesh = obj; scene.add(obj); };
@@ -169,7 +170,7 @@
       return !(path?.bridge || path?.waterCrossing);
     };
     const blocked = (x, z, allowWater = false) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
-      !!K.buildingAt(x, z, true) || (!allowWater && openWater(x, z));
+      !!K.buildingAt(x, z, true) || K.interiors.doorAt(x,z) || (!allowWater && openWater(x, z));
     P.blocked = blocked;
     function findLanding(x0, z0, obstruction = blocked) {
       if (!obstruction(x0, z0) && !strandedIsland(x0, z0)) return [x0, z0];
@@ -202,7 +203,16 @@
       const s = (area && Object.hasOwn(K.D.districtStarts||{},area) && K.D.districtStarts[area])
         || JSON.parse(localStorage.getItem("kaist.pos"));
       if (s && s.x > X0 && s.x < X1 && s.z > Z0 && s.z < Z1) {
-        const [x, z] = findLanding(s.x, s.z) || spawn;
+        const room=K.interiors.roomAt(s.x,s.z);
+        const mouth=room?.openings[0];
+        const entryX=room ? room.x+mouth.x*room.nz+.8*room.nx : s.x;
+        const entryZ=room ? room.z-mouth.x*room.nx+.8*room.nz : s.z;
+        const [x,z]=findLanding(entryX,entryZ) || spawn;
+        // A saved indoor position is restored once the room exists. Walking away cancels the restore.
+        if(room)K.interiors.load(room).then(ready=>{
+          if(ready && Math.hypot(P.pos.x-x,P.pos.z-z)<.08 && !blocked(s.x,s.z))
+            P.pos.set(s.x,hAt(s.x,s.z),s.z);
+        });
         P.pos.set(x, hAt(x, z), z);
         P.yaw = P.cam.yaw = Number.isFinite(s.yaw) ? s.yaw : 0;
       }
@@ -349,10 +359,17 @@
       // Walking stays just below a charging duck (7.6 m/s).
       const speed = (K.waterbirds?.possessed ? (openWater(P.pos.x,P.pos.z) ? 3.5 : input.run ? 7 : 4) : input.run ? 14 : 7.5) * (K.speedMul || 1);
       const oldX = P.pos.x, oldZ = P.pos.z;
-      const nx = oldX + dx * speed * seconds, nz = oldZ + dz * speed * seconds;
-      if (!footBlocked(nx, nz)) { P.pos.x = nx; P.pos.z = nz; }
-      else if (nx !== oldX && !footBlocked(nx, oldZ)) P.pos.x = nx;
-      else if (nz !== oldZ && !footBlocked(oldX, nz)) P.pos.z = nz;
+      const entry=K.interiors.nearDoor(oldX,oldZ);
+      const steps=entry ? Math.max(1,Math.ceil(speed*seconds/.13)) : 1;
+      const travel=speed*seconds/steps;
+      for(let i=0;i<steps;i++) {
+        const x=P.pos.x,z=P.pos.z,nx=x+dx*travel,nz=z+dz*travel;
+        if(entry && !K.waterbirds?.possessed)K.interiors.push(entry,x,z,nx,nz,seconds/steps);
+        const free=(a,b)=>!footBlocked(a,b) && (!entry || !K.interiors.blockedMove(entry,x,z,a,b));
+        if(free(nx,nz)){P.pos.x=nx;P.pos.z=nz;}
+        else if(nx!==x && free(nx,z))P.pos.x=nx;
+        else if(nz!==z && free(x,nz))P.pos.z=nz;
+      }
       const angle = Math.atan2(dx, dz) - P.yaw;
       P.yaw += Math.atan2(Math.sin(angle), Math.cos(angle)) * Math.min(1, seconds * 12);
       const distance = Math.hypot(P.pos.x - oldX, P.pos.z - oldZ);
@@ -376,15 +393,16 @@
     // the player stops directly against a door or in a concave corner of a pedestrian footprint.
     const eyeRadius = .32;
     const eyeProbes = Array.from({length:8}, (_,i) => [Math.cos(i*Math.PI/4), Math.sin(i*Math.PI/4)]);
+    const eyeObstructed=(x,z)=>K.buildingAt(x,z,true) || K.interiors.doorAt(x,z,0);
     function placeEye() {
       const {x,y,z} = P.pos;
       let shiftX = 0, shiftZ = 0;
       for (const [dx,dz] of eyeProbes) {
-        if (!K.buildingAt(x + dx*eyeRadius, z + dz*eyeRadius, true)) continue;
+        if (!eyeObstructed(x+dx*eyeRadius,z+dz*eyeRadius)) continue;
         let clear = 0, solid = eyeRadius;
         for (let i=0; i<3; i++) {
           const mid = (clear+solid)/2;
-          if (K.buildingAt(x + dx*mid, z + dz*mid, true)) solid = mid;
+          if (eyeObstructed(x+dx*mid,z+dz*mid)) solid = mid;
           else clear = mid;
         }
         shiftX -= dx*(eyeRadius-solid); shiftZ -= dz*(eyeRadius-solid);
@@ -392,7 +410,7 @@
       const scale = Math.min(1, eyeRadius/(Math.hypot(shiftX,shiftZ) || 1));
       const cx = x+shiftX*scale, cz = z+shiftZ*scale;
       camera.position.set(x,y+1.62,z);
-      if ((shiftX || shiftZ) && !K.buildingAt(cx,cz,true)) { camera.position.x = cx; camera.position.z = cz; }
+      if ((shiftX || shiftZ) && !eyeObstructed(cx,cz)) { camera.position.x = cx; camera.position.z = cz; }
       camera.rotation.set(eyePitch,P.cam.yaw,0,"YXZ");
     }
     K.onFrame((dt, end = performance.now(), wallDt = dt) => {
@@ -449,9 +467,11 @@
         cp.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 5);
       }
       const blend = doorView;
-      const near = eyeLevel ? .04 : chaseNear;
+      lobbyEye=driving || entry || K.waterbirds?.possessed ? 0 : K.interiors.eyeWeight(P.pos.x,P.pos.z);
+      if(lobbyEye>0 && cp.dist*(1-lobbyEye)<1.55)P.mesh.visible=false;
+      const near = eyeLevel || lobbyEye>0 ? .04 : chaseNear;
       if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
-      if (eyeLevel) {
+      if (eyeLevel || lobbyEye===1) {
         placeEye();
       } else {
         const wide = driving ? Math.max(cp.dist, vehicle.spec.length + 4) : cp.dist;
@@ -466,6 +486,12 @@
         let cyy = focusY + .1 + Math.sin(pitch) * dist;
         cyy = Math.max(cyy, hAt(cx, cz) + 1.2);
         camera.position.set(cx, cyy, cz); camera.lookAt(focusX, focusY, focusZ);
+        if(lobbyEye>0) {
+          chasePosition.copy(camera.position);chaseRotation.copy(camera.quaternion);
+          placeEye();
+          camera.position.lerp(chasePosition,1-lobbyEye);
+          camera.quaternion.slerp(chaseRotation,1-lobbyEye);
+        }
       }
       K.followShadow(P.pos.x, P.pos.z);
       if (!entry && !K.combat.down && !K.waterbirds?.possessed && (saveT += dt) > 3) { saveT = 0; try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {} }
