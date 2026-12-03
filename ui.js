@@ -311,17 +311,15 @@
           msg+=" | "+L("보급 ","Supplies ")+gs.rations+"/3";
           if(gs.puzzle)msg+="\n"+gs.puzzle.question+"\n"+gs.puzzle.index+"/"+gs.puzzle.total+" "+gs.puzzle.choice+"\n"+(gs.puzzle.ready?L("F 변경 / E 제출","F change / E submit"):L("동료를 기다리세요","Wait for escorts"));
           else if(gs.degree)msg+="\n"+(gs.peace?L("평화 협정 완료","Peace treaty signed"):L("본관 E14에서 평화 협정","Peace treaty at E14"));
-          if(h.textContent!==msg)h.textContent=msg;
         }else if (msg) {
           if (!K.shuttleJob.servicing) msg = (touch ? "Ⓔ  " : "E  ") + msg;
           if (driving) msg += "  |  " + Math.round(Math.abs(P.speed) * 3.6) + " km/h";
-          if (h.textContent !== msg) h.textContent = msg;
         }
         if(!gs?.active && K.waterbirds?.possessionStatus?.().reason==="ready"){
           const prompt=touch?L("🪿 거위 버튼: 빙의 가능","🪿 Goose button: ready"):L("🪿 G: 거위 빙의 가능","🪿 G: possess goose");
-          msg=msg?msg+"\n"+prompt:prompt;
-          if(h.textContent!==msg)h.textContent=msg;
+          msg=msg?msg+" | "+prompt:prompt;
         }
+        if(msg && h.textContent!==msg)h.textContent=msg;
         h.hidden = !msg || !!K.vehicles.transition || K.combat.down || K.combat.recovering || !$("card").hidden;
       }
       drawMini();
