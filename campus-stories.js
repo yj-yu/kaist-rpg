@@ -1,0 +1,96 @@
+/* Campus story quests: fictional NPC dialogue at mapped building exteriors.
+   No per-frame work, no meshes, no network state. Progress uses the existing RPG save. */
+(function(){
+"use strict";
+const K=window.KRPG,L=(a,b)=>I18N.L(a,b),P=a=>L(a[0],a[1]);
+const PREFIX="campus-story:",CATS={life:["대학생활","Campus life"],class:["전공 수업","Classes"],research:["연구","Research"],club:["동아리","Clubs"],festival:["축제","Festivals"],history:["학교 역사","History"]};
+K.onBuilt(()=>{
+ const R=K.rpg, S=R.state;
+ const buildings=new Map();
+ for(const B of K.buildings) if(B.b.in&&B.b.d){
+  if(!buildings.has(B.b.d))buildings.set(B.b.d,B);
+  if(B.b.osm)buildings.set(B.b.d+"@"+B.b.osm,B);
+ }
+ let quests=[],byId=new Map(),bySite=new Map(),ready=false;
+ const saveKey="kaist.campus-stories.v1";
+ let state={active:null,step:0};
+ try{const a=JSON.parse(localStorage.getItem(saveKey)||"null");if(a&&typeof a.active==="string"&&Number.isSafeInteger(a.step)&&a.step>=0)state={active:a.active,step:a.step};}catch(_){}
+ const save=()=>{try{localStorage.setItem(saveKey,JSON.stringify(state));}catch(_){}};
+ const done=q=>!!S.done[PREFIX+q.id];
+ const unlocked=q=>q.requires.every(id=>byId.has(id)&&done(byId.get(id)));
+ const active=()=>byId.get(state.active)||null;
+ const reward=q=>40+q.steps.length*20;
+ const available=()=>!K.vehicles?.active&&!K.vehicles?.transition&&!K.combat?.down&&!K.combat?.recovering&&!K.waterbirds?.possessed&&!K.waterbirds?.gooseStatus?.()?.active;
+ const near=B=>!!B&&!!K.player?.pos&&K.distToBuilding(B,K.player.pos.x,K.player.pos.z)<=8;
+ const location=B=>[B.b.d,(I18N.lang==="en"&&B.b.en)||B.b.n||B.b.d].join(" ");
+ const changed=()=>K.emit("campusStory",status());
+ function status(){
+  const q=active(),s=q?.steps[state.step],B=s&&buildings.get(s.site);
+  return {ready,total:quests.length,completed:quests.filter(done).length,active:q?{id:q.id,title:P(q.title),npc:P(q.npc),step:state.step,total:q.steps.length,building:B,location:location(B),text:P(s.text),xp:reward(q)}:null};
+ }
+ function list(category){return quests.filter(q=>!category||q.category===category).map(q=>({id:q.id,category:q.category,title:P(q.title),npc:P(q.npc),intro:P(q.steps[0].text),done:done(q),unlocked:unlocked(q),active:state.active===q.id,requires:q.requires.map(id=>P(byId.get(id).title)),building:buildings.get(q.steps[0].site),location:location(buildings.get(q.steps[0].site)),total:q.steps.length,xp:reward(q)}));}
+ function start(id){
+  const q=byId.get(id);if(!q||done(q)||!unlocked(q)||state.active||!available())return false;
+  state={active:id,step:0};save();changed();return true;
+ }
+ function cancel(){if(!active())return false;state={active:null,step:0};save();changed();return true;}
+ // Deterministically alternate correct answer positions by quest and step.
+ function choices(q,step){const s=q.steps[step];if(!s.correct)return [P(["이야기 듣고 출발","Listen and continue"])];
+  const a=[P(s.correct),P(s.wrong)],flip=(q.id.split("").reduce((n,c)=>n+c.charCodeAt(0),0)+step)%2;return flip?a.reverse():a;}
+ function answer(id,step,index,B){
+  const q=active();if(!q||q.id!==id||state.step!==step||done(q)||!available())return false;
+  const s=q.steps[step],target=buildings.get(s.site);if(B!==target||!near(target)||!Number.isInteger(index))return false;
+  const opts=choices(q,step);if(index<0||index>=opts.length)return false;
+  if(s.correct&&opts[index]!==P(s.correct)){K.toast?.(L("조금 더 생각해 보자. 다른 선택지도 확인해 봐.","Think it through and try another answer."));return false;}
+  const end=s.ending?P(s.ending):L("다음 장소에서 이야기가 이어집니다.","The story continues at the next location.");
+  state.step++;
+  if(state.step===q.steps.length){
+   state={active:null,step:0};save();
+   S.done[PREFIX+q.id]=1;R.addXP(reward(q),P(q.title));
+   K.toast?.(L("스토리 완료: ","Story complete: ")+P(q.title)+" +"+reward(q)+" XP",true);
+  }else{save();K.toast?.(L("다음 목표: ","Next objective: ")+location(buildings.get(q.steps[state.step].site)),true);}
+  changed();return {ending:end,done:done(q)};
+ }
+ function load(data){
+  if(!data||data.v!==1||!Array.isArray(data.quests))throw Error("Invalid story data");
+  const pair=x=>Array.isArray(x)&&x.length===2&&x.every(t=>typeof t==="string"&&t.trim());
+  const seen=new Set();
+  for(const q of data.quests){
+   if(typeof q.id!=="string"||!q.id||seen.has(q.id)||!Object.hasOwn(CATS,q.category)||!pair(q.title)||!pair(q.npc)||!Array.isArray(q.requires)||!Array.isArray(q.steps)||q.steps.length<2||q.steps.some((s,i)=>!buildings.has(s.site)||!pair(s.text)||(i>0&&(!pair(s.correct)||!pair(s.wrong)||!pair(s.ending)||s.correct.some((a,k)=>a===s.wrong[k])))))throw Error("Invalid quest "+q.id);
+   seen.add(q.id);
+  }
+  const visited=new Set(),visiting=new Set(),lookup=new Map(data.quests.map(q=>[q.id,q]));
+  function visit(q){if(visited.has(q.id))return;if(visiting.has(q.id))throw Error("Cyclic story prerequisites");visiting.add(q.id);for(const id of q.requires){if(!lookup.has(id))throw Error("Unknown story prerequisite "+id);visit(lookup.get(id));}visiting.delete(q.id);visited.add(q.id);}
+  data.quests.forEach(visit);
+  quests=data.quests;byId=lookup;bySite=new Map();
+  for(const q of quests){const B=buildings.get(q.steps[0].site);if(!bySite.has(B))bySite.set(B,[]);bySite.get(B).push(q);}
+  if(!active()||done(active())||!unlocked(active())||state.step>=active().steps.length){state={active:null,step:0};save();}
+  ready=true;changed();
+ }
+ function attach(B){
+  const card=document.getElementById("card"),row=card?.querySelector(".row");
+  if(!row||card.hidden||!available()||!near(B)||!ready)return;
+  card.querySelector("#campus-story-card")?.remove();
+  const box=document.createElement("div");box.id="campus-story-card";box.className="fact";
+  const el=(tag,value)=>{const n=document.createElement(tag);n.textContent=value;return n;};
+  const btn=(label,fn)=>{const b=el("button",label);b.type="button";b.addEventListener("click",fn);return b;};
+  const q=active(),step=state.step,s=q?.steps[step];
+  if(q&&buildings.get(s.site)===B){
+   box.append(el("strong","📜 "+P(q.title)+" ("+(step+1)+"/"+q.steps.length+")"),el("p",P(q.npc)+": "+P(s.text)));
+   choices(q,step).forEach((label,i)=>box.append(btn(label,()=>{const result=answer(q.id,step,i,B);if(!result)return;box.replaceChildren(el("p",result.ending));if(!result.done)box.append(el("p",L("퀘스트 메뉴에서 다음 목적지를 확인하세요.","Check the next destination in Quests.")));})));
+  }else{
+   const candidates=(bySite.get(B)||[]).filter(q=>!done(q)&&unlocked(q));
+   if(!candidates.length||q)return;
+   box.append(el("strong",L("📜 이곳의 이야기 (창작)","📜 Stories here (fictional)")));
+   const select=document.createElement("select");select.setAttribute("aria-label",L("이야기 선택","Choose a story"));
+   for(const q of candidates){const o=el("option",P(q.title));o.value=q.id;select.append(o);}
+   const preview=el("p","");const update=()=>{const s=byId.get(select.value);preview.textContent=P(s.npc)+": "+P(s.steps[0].text);};select.addEventListener("change",update);update();
+   box.append(select,preview,btn(L("퀘스트 수락","Accept quest"),()=>{if(start(select.value))attach(B);}));
+  }
+  row.before(box);
+ }
+ K.on("visit",({B})=>{Promise.resolve().then(()=>attach(B));});
+ K.campusStories={status,list,start,cancel,answer,choices:(id,step)=>choices(byId.get(id),step),categories:CATS,load};
+ fetch("content/campus-stories.json").then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(load).catch(e=>console.warn("campus stories",e));
+});
+})();
