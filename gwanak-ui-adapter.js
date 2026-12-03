@@ -106,8 +106,11 @@ K.onBuilt(()=>{
  $("gk-menu-close").addEventListener("click",closeMenu);menu.addEventListener("click",e=>{if(e.target===menu)closeMenu();});
  // Large map based on the same public campus.json geometry used by the 3D world.
  const map=document.createElement("dialog");map.id="kaist-map";map.setAttribute("aria-label",L("KAIST 캠퍼스 지도","KAIST campus map"));
- map.innerHTML='<div class="map-head"><strong>'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물 이름 또는 번호 검색","Search building name or number")+'"><button type="button" id="gk-map-close">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("지도를 드래그해 이동하고 휠로 확대하세요.","Drag to pan, scroll to zoom.")+'</p>';
+ map.innerHTML='<div class="map-head"><strong>'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물 이름 또는 번호 검색","Search building name or number")+'"><button type="button" id="gk-map-interiors" aria-pressed="false">'+L("실내 입장","Enterable")+'</button><button type="button" id="gk-map-close">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("지도를 드래그해 이동하고 휠로 확대하세요.","Drag to pan, scroll to zoom.")+'</p>';
  document.body.append(map);const cv=$("gk-map-canvas"),ctx=cv.getContext("2d"),results=$("gk-map-results"),search=$("gk-map-search");
+ const interiorsButton=$("gk-map-interiors");
+ const entrances=new Map(K.interiors.entries.map(e=>[e.building,e]));
+ const mapInstructions=$("gk-map-status").textContent;
  let view=null,drag=null,selected=null,selectedPoint=null;
  function initView(){const b=K.bounds;view={x:(b[0]+b[2])/2,z:(b[1]+b[3])/2,s:Math.min(cv.clientWidth/(b[2]-b[0]),cv.clientHeight/(b[3]-b[1]))*.92};}
  function drawMap(){
@@ -124,7 +127,7 @@ K.onBuilt(()=>{
   if(selected?.p?.length){ctx.strokeStyle="#f0b33a";ctx.lineWidth=3;path(selected.p);ctx.closePath();ctx.stroke();}
   if(selectedPoint){ctx.fillStyle="#f34d75";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(selectedPoint[0]),Z(selectedPoint[1]),8,0,Math.PI*2);ctx.fill();ctx.stroke();}
  }
- function openMap(){if(!map.open){if(document.querySelector("dialog[open]:not(#gm-menu)"))return;K.player?.clearInput?.();K.closeCard?.();closeMenu();pauseOverlay();map.showModal();view=null;search.value="";results.replaceChildren();}requestAnimationFrame(drawMap);}
+ function openMap(){if(!map.open){if(document.querySelector("dialog[open]:not(#gm-menu)"))return;K.player?.clearInput?.();K.closeCard?.();closeMenu();pauseOverlay();map.showModal();view=null;search.value="";interiorsButton.setAttribute("aria-pressed","false");results.replaceChildren();$("gk-map-status").textContent=mapInstructions;}requestAnimationFrame(drawMap);}
  function focusDestination(B,c,label){openMap();if(!map.open||!c)return;selected=B||null;selectedPoint=B?null:c;initView();view.x=c[0];view.z=c[1];$("gk-map-status").textContent=label;drawMap();}
  $("gk-map-close").addEventListener("click",()=>map.close());map.addEventListener("close",()=>{if(map.open)return;selected=null;selectedPoint=null;drag=null;if(!menu.open)resumeOverlay();});
  expand.addEventListener("click",openMap);mini.addEventListener("click",openMap);
@@ -132,7 +135,39 @@ K.onBuilt(()=>{
  cv.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const r=cv.getBoundingClientRect();view.x=drag.cx-(e.clientX-drag.x)/view.s;view.z=drag.cz-(e.clientY-drag.z)/view.s;drawMap();});
  cv.addEventListener("pointerup",()=>{drag=null;});cv.addEventListener("pointercancel",()=>{drag=null;});
  cv.addEventListener("wheel",e=>{e.preventDefault();const f=e.deltaY>0?.86:1.16;view.s=Math.max(.04,Math.min(8,view.s*f));drawMap();},{passive:false});
- search.addEventListener("input",()=>{const q=search.value.trim().toLowerCase();results.replaceChildren();if(!q)return;for(const b of K.buildings.filter(B=>[B.b.n,B.b.en,B.b.d].some(v=>String(v||"").toLowerCase().includes(q))).slice(0,12)){const btn=document.createElement("button");btn.type="button";btn.textContent=(b.b.d?b.b.d+" ":"")+((I18N.lang==="en"&&b.b.en)||b.b.n||b.b.en||"");btn.addEventListener("click",()=>{selected=b;selectedPoint=null;if(!view)initView();view.x=b.c[0];view.z=b.c[1];$("gk-map-status").textContent=btn.textContent;drawMap();});results.append(btn);}});
+ const matchesSearch=(b,q,venue=[])=>[b.n,b.en,b.d,...venue].some(v=>String(v||"").toLowerCase().replace(/\s/g,"").includes(q));
+ function showMapResults(){
+  const q=search.value.toLowerCase().replace(/\s/g,""),indoors=interiorsButton.getAttribute("aria-pressed")==="true";
+  results.replaceChildren();
+  if(!q && !indoors)return;
+  for(const B of K.buildings){
+   const entry=entrances.get(B.b);
+   if(indoors && !entry)continue;
+   if(q && !matchesSearch(B.b,q,[entry?.code,...(entry?.venue||[])]))continue;
+   const label=[B.b.d||entry?.code,(I18N.lang==="en"&&B.b.en)||B.b.n||B.b.en].filter(Boolean).join(" ");
+   const name=entry?.venue ? label+" ("+L(...entry.venue)+")" : label;
+   const item=button(name,()=>{
+    selected=B;selectedPoint=null;
+    if(entry){
+     const door=entry.openings[0];
+     selectedPoint=[entry.x+entry.nz*door.x,entry.z-entry.nx*door.x];
+    }
+    const center=selectedPoint||B.c;
+    if(!view)initView();
+    if(entry)view.s=Math.max(view.s,1.45);
+    view.x=center[0];view.z=center[1];
+    $("gk-map-status").textContent=entry?name+L(" · 현관"," · Entrance"):name;
+    drawMap();
+   });
+   results.append(item);
+   if(results.childElementCount>=12 && !indoors)break;
+  }
+ }
+ search.addEventListener("input",showMapResults);
+ interiorsButton.addEventListener("click",()=>{
+  interiorsButton.setAttribute("aria-pressed",String(interiorsButton.getAttribute("aria-pressed")!=="true"));
+  showMapResults();
+ });
  // Action dock, keeping legacy buttons in DOM for other modules.
  const dock=document.createElement("nav");dock.id="hx-bar";dock.setAttribute("aria-label",L("게임 행동 메뉴","Game actions"));
  const items=[["menu","☰",L("메뉴","Menu"),()=>openMenu("char")],["map","🗺️",L("지도","Map"),openMap],["quest","📜",L("퀘스트","Quests"),()=>openMenu("quests")],["nupzuki","🟦",L("넙죽이","Neopjuki"),()=>K.nupzuki?.open()],["goose","🪿",L("거위 (G)","Goose (G)"),()=>{if(!document.querySelector("dialog[open]")&&$("card").hidden)K.waterbirds?.toggleGoose?.();}],["online","🌐",L("함께","Online"),()=>{$("b-multi")?.click();}],["more","⋯",L("더보기","More"),()=>openMenu("settings")]];

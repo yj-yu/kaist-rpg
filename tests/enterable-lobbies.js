@@ -2,6 +2,11 @@
 // node tests/run.js tests/enterable-lobbies.js
 const assert = require("node:assert/strict");
 
+const fs = require("node:fs");
+const path = require("node:path");
+const expected = fs.readdirSync(path.join(__dirname,"../content/interiors"))
+  .filter(file=>file.endsWith(".js")).map(file=>file.slice(0,-3)).sort();
+
 module.exports = async ({browser,base}) => {
   const page=await browser.newPage({viewport:{width:760,height:480}});
   const requests=[],pending=[],errors=[];
@@ -13,9 +18,47 @@ module.exports = async ({browser,base}) => {
     await route.continue();
   });
   try{
-    await page.addInitScript(()=>localStorage.setItem("kaist.worldLetter.v1","1"));
+    await page.addInitScript(()=>{
+      localStorage.setItem("kaist.worldLetter.v1","1");
+      localStorage.setItem("kaist.pos",JSON.stringify({x:-385,z:320,yaw:0}));
+    });
     await page.goto(base+"?gfx=low");
-    await page.waitForFunction(()=>window.__g?.interiors?.entries?.length>=2);
+    await page.waitForFunction(()=>window.__g?.player && !document.getElementById("hud").hidden);
+    const sites=await page.evaluate(()=>__g.interiors.entries.map(e=>e.id).sort());
+    assert.deepEqual(sites,expected,"every room module must have exactly one entrance in the campus");
+    // The collision footprint and visible façade are separate meshes. A walkable
+    // entrance must also have a real opening through the former exterior wall.
+    const occlusions=await page.evaluate(()=>{
+      const K=__g,hits=[];
+      const exterior=K.buildingMeshes.campus.filter(m=>/^campus-(walls|windows)-/.test(m.name));
+      K.scene.updateMatrixWorld(true);
+      for(const e of K.interiors.entries)for(const o of e.openings){
+        const forward=new THREE.Vector3(-e.nx,0,-e.nz);
+        for(const shoulder of [-.26,.26])for(const h of [.60,1.55]){
+          const u=o.x+shoulder,start=new THREE.Vector3(
+            e.x+e.nz*u+.75*e.nx,e.group.position.y+h,e.z-e.nx*u+.75*e.nz);
+          const ray=new THREE.Raycaster(start,forward,0,.75+Math.min(e.room[2]-.8,5.1));
+          const hit=ray.intersectObjects(exterior,false)[0];
+          if(hit)hits.push([e.id,o.x,hit.object.name,hit.distance]);
+        }
+      }
+      return hits;
+    });
+    assert.deepEqual(occlusions,[],"static façade crossing a pedestrian sight line");
+    await page.evaluate(()=>__g.closeCard());
+    await page.locator("#hx-map").click();
+    await page.locator("#gk-map-interiors").click();
+    const mapResults=page.locator("#gk-map-results button");
+    assert.equal(await mapResults.count(),sites.length);
+    await page.locator("#gk-map-search").fill("E9-1");
+    assert.match(await mapResults.innerText(),/미술관|museum/i);
+    for(const term of ["N11","Kaimaru","카이마루"]){
+      await page.locator("#gk-map-search").fill(term);
+      assert.equal(await mapResults.count(),1);
+    }
+    await mapResults.click();
+    assert.match(await page.locator("#gk-map-status").innerText(),/현관|entrance/i);
+    await page.locator("#gk-map-close").click();
     await page.evaluate(async()=>{
       const K=__g, P=K.player;
       await K.ground.userData.ready;
@@ -31,9 +74,9 @@ module.exports = async ({browser,base}) => {
           angles:opening.door.leaves.map(l=>l.angle),status:entry.status,floor:P.pos.y};
       }
       window.walkLobby={
-        select(id){
-          entry=K.interiors.entries.find(e=>e.id===id);opening=entry.openings[0];
-          return {room:entry.room,cx:opening.x,width:opening.width,status:entry.status};
+        select(id,index=0){
+          entry=K.interiors.entries.find(e=>e.id===id);opening=entry.openings[index];
+          return {room:entry.room,cx:opening.x,width:opening.width,pairs:entry.openings.length,status:entry.status};
         },
         place(u,depth){
           P.pos.x=entry.x+u*entry.nz-depth*entry.nx;P.pos.z=entry.z-u*entry.nx-depth*entry.nz;
@@ -62,9 +105,9 @@ module.exports = async ({browser,base}) => {
     const shut=frames=>frames.every(f=>f.angles.every(angle=>Math.abs(angle)<.0001));
     assert.equal(requests.length,0,"starting across campus must not fetch interiors");
 
-    for(const id of ["dasom","museum"]){
+    for(const id of sites){
       hold=true;
-      const {room,cx,width,status}=await page.evaluate(id=>walkLobby.select(id),id);
+      const {room,cx,width,pairs,status}=await page.evaluate(id=>walkLobby.select(id),id);
       assert.equal(status,"cold",id+" must start unloaded");
       const startingCount=requests.length;
       const waiting=page.waitForRequest(r=>r.url().includes("/content/interiors/"),{timeout:10000});
@@ -87,6 +130,16 @@ module.exports = async ({browser,base}) => {
       assert.ok(outward.some(f=>f.angles[0]*sign<-.04),id+" return trip must push the same leaf the other way");
       assert.ok(shut((await step(300)).slice(-1)),id+" must settle shut after exit");
 
+      for(let i=1;i<pairs;i++){
+        const extra=await page.evaluate(([id,i])=>walkLobby.select(id,i),[id,i]);
+        await place(extra.cx,-1.2);
+        const enter=await walk("w",48);
+        assert.ok(enter.at(-1).depth>1.6 && !shut(enter),id+" second doorway must admit a pedestrian");
+        await step(300);
+        const exit=await walk("s",100);
+        assert.ok(exit.at(-1).depth<-.8 && !shut(exit),id+" second doorway must open on exit");
+        await step(300);
+      }
       // Walk toward a fixed panel beside the doorway, well clear of all moving leaves.
       const solidX=room[0]+.34;
       assert.ok(solidX<cx-width*.5-.22,id+" fixture needs a solid panel at its left");

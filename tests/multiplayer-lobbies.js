@@ -20,7 +20,7 @@ module.exports=async({browser})=>{
       });
       await p.goto(relay.base+"/?gfx=low");await p.locator("#c-close").click({timeout:60000});
       await p.evaluate(async name=>{
-        const K=__g,P=K.player,e=K.interiors.entries.find(e=>e.id==="museum"),o=e.openings[0];
+        const K=__g,P=K.player,e=K.interiors.entries.find(e=>e.id==="library"),o=e.openings[0];
         await K.ground.userData.ready;
         let clock=performance.now();const hooks=K.frameHooks.splice(0);
         const depth=v=>v?-(v.x-e.x)*e.nx-(v.z-e.z)*e.nz:null;
@@ -46,6 +46,7 @@ module.exports=async({browser})=>{
             crossing,peerSample:!!peer?.pose.door,status:e.status};
         };
         window.placeAtLobby=(u,d)=>{
+          u+=o.x;
           P.pos.set(e.x+e.nz*u-e.nx*d,0,e.z-e.nx*u-e.nz*d);
           P.pos.y=K.walkHeightAt(P.pos.x,P.pos.z);P.cam.yaw=Math.atan2(e.nx,e.nz);
         };

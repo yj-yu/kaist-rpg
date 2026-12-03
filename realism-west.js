@@ -119,6 +119,87 @@
     }
   }
 
+  // A surveyed opening replaces one strip of the existing facade, down to the threshold.
+  // In these two rooms the short return walls follow the retained footprint on either side.
+  const westEntryWidth=1.92, westEntryHalfBay=1.51, westEntryHead=2.16, westEntryTop=2.83;
+  function publicEntry(c,e,s,spec) {
+    const plane=-.26, centre=e.point(s,0,plane),out=e.point(s,0,plane+1);
+    const nx=out[0]-centre[0],nz=out[2]-centre[2];
+    // The facade frame is mirrored by localPoint. Its world-right axis is (-nz,nx).
+    const floorSamples=[c.walkAt(centre[0],centre[2])];
+    for(let u=spec.room[0];u<=spec.room[1]+.99;u+=1)
+      for(let d=0;d<spec.room[2]+.99;d+=1){
+        const x=Math.min(u,spec.room[1]),depth=Math.min(d,spec.room[2]);
+        floorSamples.push(c.groundAt(centre[0]-nz*x-nx*depth,centre[2]+nx*x-nz*depth));
+      }
+    const floor=Math.max(...floorSamples)+.065;
+    const ramp=spec.rampLength;
+    c.portal?.({...spec,center:[centre[0],floor,centre[2]],outside:[nx,nz],
+      width:westEntryWidth,height:westEntryHead,frontWall:false,approach:.56});
+    const left=s-westEntryHalfBay,right=s+westEntryHalfBay,frame='#a8aeaa';
+    for(const u of [left,right])
+      c.face([e.point(u,floor,.005),e.point(u,floor,plane),e.point(u,floor+westEntryTop,plane),e.point(u,floor+westEntryTop,.005)],'#8a9591','paint');
+    c.face([e.point(left,floor+westEntryTop,.005),e.point(right,floor+westEntryTop,.005),
+      e.point(right,floor+westEntryTop,plane),e.point(left,floor+westEntryTop,plane)],'#939b96','paint');
+    for(const u of [left,s-westEntryWidth/2,s+westEntryWidth/2,right]){
+      e.quad(u-.034,u+.034,floor,floor+westEntryTop,plane+.025,frame,'paint');
+    }
+    for(const h of [westEntryHead,westEntryTop])
+      e.quad(left,right,floor+h-.025,floor+h+.025,plane+.028,frame,'paint');
+    e.quad(left,s-westEntryWidth/2,floor,floor+.07,plane+.023,frame,'paint');
+    e.quad(s+westEntryWidth/2,right,floor,floor+.07,plane+.023,frame,'paint');
+    if(!c.portal)glazedEntry(e,s,floor,plane,westEntryHalfBay*2,westEntryTop);
+    const edge=[s-westEntryWidth/2-.25,s+westEntryWidth/2+.25];
+    const rampNear=edge.map(u=>e.point(u,floor,plane));
+    const rampFar=edge.map(u=>{
+      const a=e.point(u,0,ramp+plane);a[1]=c.walkAt(a[0],a[2])+.025;return a;
+    });
+    c.face([rampNear[0],rampNear[1],rampFar[1],rampFar[0]],'#bdbdb5','stone');
+    for(let i=0;i<2;i++){
+      const a=rampNear[i],b=rampFar[i],base=Math.min(c.groundAt(a[0],a[2]),a[1],b[1])-.09;
+      c.face([a,b,[b[0],base,b[2]],[a[0],base,a[2]]],'#9ea195','stone');
+    }
+    return floor;
+  }
+
+  const diningDoor=[-25.4,333.6];
+  function diningEntryWall(c) {
+    for(const [e,stations] of entryStations(c,c.polygon,[diningDoor])){
+      if(!stations.length)continue;
+      const s=stations[0],left=s-westEntryHalfBay,right=s+westEntryHalfBay;
+      const floor=publicEntry(c,e,s,{id:'student-center',venue:['서맛골','West Cafeteria'],room:[-1.66,7.60,7.80],ceiling:3.35,rampLength:2.8,
+        colors:{floor:'#b7b3a6',wall:'#e7e5dd',ceiling:'#ebeae3'},
+        obstacles:[[3.52,6.52,1.50,3.12],[3.52,6.52,4.35,5.97],[-1.46,1.48,5.58,7.20]]});
+      // Continue the original three bands across this wall. Clip the first band at the new door.
+      const cap=Math.min(.35,c.height*.035),story=(c.height-cap)/c.floors;
+      const count=Math.max(1,Math.round(e.len/3.4)),pitch=e.len/count;
+      const first=e.point(0,0),last=e.point(e.len,0);
+      const bottom=Math.min(-.18,c.groundAt(first[0],first[2])-.14,c.groundAt(last[0],last[2])-.14);
+      function strip(a,b,y,t,out,col,finish,cut){
+        if(t<=y||b<=a)return;
+        if(!cut || b<=left || a>=right){e.quad(a,b,y,t,out,col,finish);return;}
+        if(a<left)e.quad(a,left,y,t,out,col,finish);
+        if(b>right)e.quad(right,b,y,t,out,col,finish);
+      }
+      strip(0,e.len,bottom,0,0,'#c4c9c3','paint',true);
+      for(let f=0;f<c.floors;f++){
+        const base=story*f,sill=base+story*.17,head=base+story*.72,cut=f===0;
+        strip(0,e.len,base,sill,0,'#d9ddd7','panel',cut);
+        strip(0,e.len,head,base+story,0,'#d9ddd7','panel',cut);
+        for(let j=0;j<count;j++){
+          const a=j*pitch,b=a+pitch;
+          strip(a,b,sill,head,-.08,'#628888','glass',cut);
+          strip(a,a+.10,sill,head,.01,'#c4c9c3','paint',cut);
+          strip(a,b,sill,sill+.052,.015,'#adb7b3','paint',cut);
+          strip(a,b,head-.048,head,.015,'#c4c9c3','paint',cut);
+        }
+      }
+      e.quad(0,e.len,c.height-cap,c.height,0,'#c4c9c3','paint');
+      if(floor>bottom)e.quad(left,right,bottom,floor,0,'#b4b7b0','stone');
+      if(floor+westEntryTop<story)e.quad(left,right,floor+westEntryTop,story,0,'#d9ddd7','panel');
+    }
+  }
+
   function frontPortal(c, name, location) {
     const [x,z]=location?c.localPoint(...location):[0,0];
     const w=Math.min(c.width*.82,7), y=c.groundAt(x,z-.61)+.025;
@@ -1173,8 +1254,10 @@
     'W1-2': appliedEngineering('건설및환경공학과',190,4,3.25,false,[[57,467,7.8,5.2]],undefined,true),
     'W1-3': appliedEngineering('생명화학공학과',326,6,3.75,false,[[40,410,5.2,4.1]],[8.2,417.1]),
     'W2': {style:'ribbon',openings:{width:.96,sill:.17,head:.72,sash:'single'},wall:'#d9ddd7',roof:'#7f9b8e',glass:'#628888',trim:'#c4c9c3',front:147,bay:3.4,floors:3,anchor:[-12.5,325.4],
+      authoredWall(e){const [u,d]=e.local(...diningDoor);return Math.abs(d)<.18 && Math.abs(u)<e.len/2;},
       detail(c) {
-        mappedEntries(c,[[-12.5,325.4],[-25.4,333.6],[-75.4,347.6],[-39.2,315],[-15.6,302.8],[21.1,280.4]]);
+        diningEntryWall(c);
+        mappedEntries(c,[[-12.5,325.4],[-75.4,347.6],[-39.2,315],[-15.6,302.8],[21.1,280.4]]);
         // The PV canopy occupies the rounded eastern wing on the lawn side.
         const [x,z]=c.localPoint(7.6,296);
         slopedArray(c,x,z-5.8,30,10.9,6.05,c.height+.24,2.1);
@@ -1235,7 +1318,8 @@
         horizontalCap(c,hall,c.height,'#bc906b');
         let n=0;
         edges({...c,polygon:hall},e=>{
-          const i=n++;footing(e);
+          const i=n++;
+          if(i!==1)footing(e);
           if(i===0){
             bay(c,e,0,e.len,.04,c.height+.20,.14,metal,seam);
             for(let x=.20;x<e.len;x+=.51)e.quad(x,x+.045,.08,c.height+.18,.18,seam);
@@ -1245,15 +1329,33 @@
             e.quad(-.97,1.30,1.65,2.60,.52,'#d6d2bf');
             for(const y of [2.17,2.32])e.quad(-.68,.98,y,y+.045,.53,'#78817b');
           }else{
-            e.quad(0,e.len,.16,.48,0,'#929b98');
-            windows(e,0,e.len,.48,3.18,2.10,'#4b6a6f','#9ba5a0',false);
-            e.quad(0,e.len,3.18,4.65,0,'#a2a5a0');
+            let entrance;
+            if(i===1){
+              // This mapped entrance falls at the bend. Seat the entire frame on its western tangent.
+              const s=e.len-westEntryHalfBay-.06,left=s-westEntryHalfBay,right=s+westEntryHalfBay;
+              const floor=publicEntry(c,e,s,{id:'international-center',room:[-5.75,1.53,4.73],ceiling:3.12,rampLength:7.6,
+                colors:{floor:'#b5ada1',wall:'#e5e0d5',ceiling:'#e6e2d7'},
+                obstacles:[[-5.60,-3.42,2.92,4.64],[-5.35,-3.1,.90,1.76],[.84,1.45,2.81,3.54]]});
+              entrance={left,right,head:floor+westEntryTop};
+              e.quad(left,right,Math.min(-.20,floor-.20),floor,0,'#a7a89f');
+              if(entrance.head<3.18)e.quad(left,right,entrance.head,3.18,0,'#929b98');
+            }
+            for(const [a,b] of entrance?[[0,entrance.left],[entrance.right,e.len]]:[[0,e.len]]){
+              const at=e.point((a+b)/2,0);
+              e.quad(a,b,entrance?Math.min(-.12,c.groundAt(at[0],at[2])-.13):.16,.48,0,'#929b98');
+              windows(e,a,b,.48,3.18,2.10,'#4b6a6f','#9ba5a0',false);
+            }
+            if(entrance && entrance.head>3.18){
+              for(const [a,b] of [[0,entrance.left],[entrance.right,e.len]])e.quad(a,b,3.18,4.65,0,'#a2a5a0');
+              e.quad(entrance.left,entrance.right,entrance.head,4.65,0,'#a2a5a0');
+            }else e.quad(0,e.len,3.18,4.65,0,'#a2a5a0');
             windows(e,0,e.len,4.65,7.48,2.15,'#45636c','#a4aca5',true);
             bay(c,e,0,e.len,7.48,c.height,.13,metal,'#655044');
             const count=Math.max(1,Math.round(e.len/5.5));
             for(let k=0;k<count;k++){
               const x=(k+.5)*e.len/count;
-              bay(c,e,x-.085,x+.085,.16,7.48,.10,'#967a64','#7a6a5a');
+              const base=entrance && x>=entrance.left && x<=entrance.right ? entrance.head:.16;
+              bay(c,e,x-.085,x+.085,base,7.48,.10,'#967a64','#7a6a5a');
             }
           }
         });
@@ -1298,7 +1400,7 @@
           c.box(x+step*1.62,c.height+1.4,z+side*2.08,.10,1.65,.10,'#adb7b0');
           c.box(x+side*2.10,c.height+1.4,z+step*1.62,.10,1.65,.10,'#adb7b0');
         }
-        mappedEntries(c,[[-44.1,276.6],[12,267.6]]);
+        mappedEntries(c,[[12,267.6]]);
       }},
     'W3': {style:'dorm',openings:{width:.64,sill:.19,head:.77,sash:'pair'},wall:'#ded9c4',roof:'#57564e',glass:'#576566',trim:'#bab9a9',front:145,bay:3.25,floors:3,height:9.75,anchor:[-222.9,323],detail(c){galileiRoof(c);mappedEntries(c,[[-222.9,323],[-286.7,232.5]],c.polygon,.37);}},
     'W4-1': {custom:true,skirt:false,style:'panel',wall:'#ebe9df',roof:'#b5b8aa',trim:'#e6e6dd',front:'W',floors:8,height:25.7,blank:allSides,anchor:[-287.5,378],detail:galleryFins('#bd9a34',[[-287.5,378],[-324.8,334.7],[-309.6,331.7]],[-318.6,342.0])},

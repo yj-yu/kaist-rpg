@@ -1,4 +1,4 @@
-/* Doorways stay in campus coordinates. Only the two public lobbies load their furnishings. */
+/* Doorways stay in campus coordinates. Public lobbies load their furnishings on approach. */
 (function () {
   "use strict";
   const skin=.18;
@@ -31,6 +31,7 @@
       const corners=[lo-.3,hi+.3].flatMap(u=>[-reach-.3,deep+.3].map(d=>[x+e.nz*u-e.nx*d,z-e.nx*u-e.nz*d]));
       e.bounds=[Math.min(...corners.map(c=>c[0])),Math.max(...corners.map(c=>c[0])),
         Math.min(...corners.map(c=>c[1])),Math.max(...corners.map(c=>c[1]))];
+      e.frontRadius=Math.hypot(Math.max(-lo,hi)+skin,2.6);
       e.openings=(spec.openings||[{x:0,width:spec.width}]).map(o=>{
         const door=window.KaistPushDoors.create(T,group,{width:o.width,height:spec.height});
         door.group.position.x=o.x;return {...o,door};
@@ -70,6 +71,8 @@
     }
     function roomAt(x,z) {
       for(const e of entries){
+        const [x0,x1,z0,z1]=e.bounds;
+        if(x<x0 || x>x1 || z<z0 || z>z1)continue;
         const p=local(e,x,z),[l,r,d]=e.room;
         if(within(p.x,l+skin,r-skin)&&within(-p.z,skin,d-skin)&&!furniture(e,p.x,-p.z))return e;
       }
@@ -88,21 +91,25 @@
     }
     function nearDoor(x,z) {
       return entries.find(e=>{
-        if(Math.abs(x-e.x)>5 || Math.abs(z-e.z)>5)return false;
+        if(Math.abs(x-e.x)>e.frontRadius || Math.abs(z-e.z)>e.frontRadius)return false;
         const p=local(e,x,z);
-        return Math.abs(p.z)<2.6 && e.openings.some(o=>Math.abs(o.x-p.x)<o.width/2+1.1);
+        return Math.abs(p.z)<2.6 && within(p.x,e.room[0]-skin,e.room[1]+skin);
       });
     }
     function doorAt(x,z,radius) {
       const e=nearDoor(x,z);if(!e)return false;
       const p=local(e,x,z);
+      if(Math.abs(p.z)<(radius??skin)+.025 && within(p.x,e.room[0],e.room[1]) && !passage(e,p.x))return true;
       return e.openings.some(o=>o.door.blocks(p.x-o.x,p.z,radius));
     }
     // Test jambs and the closed space between pairs as well as the moving leaves. This
     // also works for a front door recessed behind its surveyed building footprint.
     function blockedMove(e,x,z,nx,nz) {
       const a=local(e,x,z),b=local(e,nx,nz);
-      if(a.z*b.z<=0 && a.z!==b.z && (!passage(e,a.x+(b.x-a.x)*a.z/(a.z-b.z)) || e.status!=="ready"))return true;
+      if(a.z*b.z<=0 && a.z!==b.z){
+        const crossing=a.x+(b.x-a.x)*a.z/(a.z-b.z);
+        if(within(crossing,e.room[0],e.room[1]) && (!passage(e,crossing) || e.status!=="ready"))return true;
+      }
       return e.openings.some(o=>o.door.blocksMove(a.x-o.x,a.z,b.x-o.x,b.z));
     }
     let clock=0, lastTouch;
@@ -175,10 +182,12 @@
           const show=dist2<58**2;
           e.view.visible=show;e.backdrop.visible=!show;
         }
+        const nearby=dist2<60**2;
+        if(!nearby && !e.openings.some(o=>o.remote || o.door.leaves.some(l=>l.angle || l.omega)))continue;
         const p=local(e,x,z);
         for(const o of e.openings){
           let bodies;
-          if(K.net?.peers.size && dist2<60**2){
+          if(nearby && K.net?.peers.size){
             for(const peer of K.net.peers.values()){
               const v=peer.position;
               if(peer.pose.vehicle||peer.hp<=0||Math.abs(v.y-e.group.position.y)>2.3||Math.abs(v.x-e.x)>4||Math.abs(v.z-e.z)>4)continue;

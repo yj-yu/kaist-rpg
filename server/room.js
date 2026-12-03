@@ -19,9 +19,13 @@ function transform(m) {
 }
 
 // Optional near-field pedestrian hinge sample. Legacy clients send just the normal pose.
+const doorPairs = new Map([
+  ["dasom", 2], ["museum", 1], ["admin", 1], ["library", 1], ["sports", 1],
+  ["kaimaru", 2], ["student-center", 1], ["international-center", 1]
+]);
 function doorPose(v) {
-  return Array.isArray(v) && v.length===6 && (v[0]==="dasom"||v[0]==="museum") &&
-    Number.isInteger(v[1])&&between(v[1],0,v[0]==="dasom"?1:0) &&
+  return Array.isArray(v) && v.length===6 && doorPairs.has(v[0]) &&
+    Number.isInteger(v[1]) && v[1]>=0 && v[1]<doorPairs.get(v[0]) &&
     v.slice(2).every((n,i)=>Number.isInteger(n)&&Math.abs(n)<=(i%2?52:154));
 }
 

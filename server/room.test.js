@@ -38,6 +38,11 @@ test("pedestrian hinge samples are optional, bounded and cleared by the next ord
   a.pose(-369,198,0,{door});s.tick(100);
   assert.deepEqual(observer.latest("state").players.find(p=>p.id===a.member.id).door,door);
   a.pose(-369,198);assert.equal(a.member.pose.door,undefined);
+  for(const [id,lastPair] of [["admin",0],["library",0],["sports",0],["kaimaru",1],["student-center",0],["international-center",0]]){
+    const sample=[id,lastPair,-31,17,24,-10];
+    a.pose(-369,198,0,{door:sample});assert.deepEqual(a.member.pose.door,sample);
+    a.pose(-369,198,0,{door:[id,lastPair+1,...sample.slice(2)]});assert.equal(a.member.pose.door,undefined);
+  }
   for(const invalid of [["other",0,0,1,0,1],["museum",1,0,1,0,1],["museum",0,170,1,0,1],
     ["museum",0,2,80,0,1],["museum",0,2,1,0],["museum",0,2.7,1,0,1]]){
     a.pose(-369,198,0,{door:invalid});assert.equal(a.member.pose.door,undefined);

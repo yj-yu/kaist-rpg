@@ -1,5 +1,28 @@
 # 밀어서 들어가는 캠퍼스 로비
 
+지도에서 **실내 입장**을 누르고 건물을 고르면 실제로 열리는 현관에 핀이 찍힌다. 문까지 걸어가 그대로 밀면 들어갈 수 있다. 여덟 곳 중 다솜관과 카이마루에는 양개문이 두 쌍씩 있다.
+
+## 동쪽·북쪽·서쪽에 추가한 로비
+
+| 건물 | 현관에서 들어서면 보이는 공간 | 참고 자료 |
+| --- | --- | --- |
+| E14 본관 | 파란 테두리와 흰 차양 아래의 현관, 방문객 안내대, 대기 의자와 부서 안내판 | [공식 현관 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=13) |
+| E9 학술문화관 | 타공 외벽 아래 유리 현관, 책이 놓인 공동 열람 테이블과 정보서비스 안내대 | [설계사 사진](https://www.gansam.com/works/work.php?idx=2499&ptype=view) · [도서관 시설 안내](https://library.kaist.ac.kr/libGuidance/libUse/fcltyGuidance.do) |
+| N3 류근철스포츠컴플렉스 | 기둥 아래 현관에서 관람 난간까지 걸으면 목재 코트와 색이 나뉜 좌석이 보인다 | [체육시설 안내](https://sports.kaist.ac.kr/pages/sub/sub_0201) · [설계사 실내 사진](https://gansam.com/admin/data/bbs/works/2105111051038_6.jpg) |
+| N11 카이마루 | 낮은 계단 끝의 두 쌍문, 메뉴판과 배식대, 색깔 의자를 둔 식사 공간 | [공식 현관 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=26) · [공식 실내 사진](https://www.kaist.ac.kr/kr/img/content/sub05/sub0503_img09.jpg) |
+| W2 학생회관 | 서맛골의 흰 식탁, 빨강·초록 의자와 천장 격자 | [공식 건물 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=31) · [서맛골 실내 사진](https://www.kaist.ac.kr/kr/img/content/sub05/sub0503_img02.jpg) |
+| W2-1 인터내셔널센터 | 국제협력팀과 국제교원및학생지원팀을 표시한 영문·한글 안내판과 방문객 대기 공간 | [공식 건물 사진](https://www.kaist.ac.kr/site/map/index.html?mng_no=250) · [국제처 사무실 안내](https://io.kaist.ac.kr/about/contact.do) |
+
+![새로 들어갈 수 있는 여섯 곳의 게임 실내](campus-rooms.webp)
+
+두 비교표의 왼쪽과 가운데는 직전 로비 버전 `f4026d5`와 이번 버전을 같은 위치에서 찍은 게임 화면이다. 가운데는 문을 직접 밀었을 때의 모습이다. 오른쪽은 KAIST 캠퍼스맵의 실제 외관 사진으로 촬영 거리와 방향은 제각각이다. 실내는 공개 사진과 시설 안내를 참고했고, 확인하기 어려운 가구 위치와 보행 공간의 치수는 게임에 맞췄다.
+
+![본관·학술문화관·스포츠컴플렉스의 수정 전, 수정 후, 실제 사진](campus-entrances-1.webp)
+
+![카이마루·학생회관·인터내셔널센터의 수정 전, 수정 후, 실제 사진](campus-entrances-2.webp)
+
+## 다솜관과 미술관 현관
+
 다솜관은 서쪽 공동 현관의 유리문 두 쌍, KAIST 미술관은 남동쪽 보행로 끝의 유리문 한 쌍으로 들어간다. 도보로 문에 다가가 계속 걸으면 몸이 닿은 쪽으로 문짝이 돌아간다. 물러나면 문이 닫히고, 문 사이에 서 있는 동안은 몸에 닿아 멈춘다.
 
 ![다솜관 현관과 미술관 현관의 변경 전후 게임 화면과 실제 사진](entrances.webp)
