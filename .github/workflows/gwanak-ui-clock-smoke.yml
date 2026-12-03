@@ -3,6 +3,10 @@ on:
   push:
     branches: [main]
     paths:
+      - 'campus-stories.js'
+      - 'content/campus-stories.json'
+      - 'campus.json'
+      - 'tests/campus-stories.test.cjs'
       - 'campus-clock.js'
       - 'campus-events.js'
       - 'strawberry-party.js'
@@ -19,6 +23,10 @@ on:
       - '.github/workflows/gwanak-ui-clock-smoke.yml'
   pull_request:
     paths:
+      - 'campus-stories.js'
+      - 'content/campus-stories.json'
+      - 'campus.json'
+      - 'tests/campus-stories.test.cjs'
       - 'campus-clock.js'
       - 'campus-events.js'
       - 'strawberry-party.js'
@@ -47,6 +55,7 @@ jobs:
           node-version: '22'
       - name: Parse browser modules
         run: |
+          node --check campus-stories.js
           node --check campus-clock.js
           node --check campus-events.js
           node --check strawberry-party.js
@@ -57,6 +66,7 @@ jobs:
           node --check campus-night-lighting.js
       - name: Test independent world clock
         run: |
+          node tests/campus-stories.test.cjs
           node tests/gwanak-ui-clock-smoke.cjs
           node tests/campus-events.test.cjs
           node tests/strawberry-party.test.cjs
