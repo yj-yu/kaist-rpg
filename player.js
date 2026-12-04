@@ -256,8 +256,9 @@
         if (!e.repeat && !P.jumping && !K.vehicles.transition && !K.combat.down && !K.combat.recovering && !K.waterbirds?.possessed) jumpVelocity = 5.2;
         return;
       }
-      keys[e.code] = true;
+      // A held key must not restart movement after focus or visibility cleared input.
       if (e.repeat) return;
+      keys[e.code] = true;
       if (card.hidden && K.vehicles.active && fleetKeys[e.code]) K.vehicles.setSpecial(fleetKeys[e.code],true);
       recordInput(e.timeStamp);
       if (e.code === "KeyG") toggleGoose();
@@ -347,6 +348,10 @@
       changes.length = 0; footInput = readInput();
     }
     P.clearInput=clearInput;
+    // Chat and other non-modal editors also take ownership of gameplay input.
+    document.addEventListener("focusin", e => {
+      if (e.target.closest?.("input, textarea, select, [contenteditable=true], dialog[open]")) clearInput();
+    }, true);
     addEventListener("blur", clearInput);
     document.addEventListener("visibilitychange", () => { if (document.hidden) clearInput(); });
 

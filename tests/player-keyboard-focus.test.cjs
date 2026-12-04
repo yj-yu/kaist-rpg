@@ -52,3 +52,60 @@ function run(source, assert) {
   return n;
 }
 console.log(run(source,assert)+" player keyboard focus checks passed");
+
+
+function checkFocusTransitions(source, assert) {
+  const start = source.indexOf("    const keys = {};");
+  const end = source.indexOf("    /* 이동 + 충돌", start);
+  assert(start >= 0 && end > start, "player input section must exist");
+  const register = new Function("document", "addEventListener", "K", "P", "matchMedia", "tilt", "zoom", "jumpVelocity",
+    source.slice(start, end) + "\nreturn {keys, changes, readInput, foot:()=>footInput, brake:()=>touchBrake};");
+  const element = () => ({events:{}, hidden:true, firstElementChild:{style:{}},
+    addEventListener(type, fn){(this.events[type] ||= []).push(fn);},
+    fire(type, e){for(const fn of this.events[type] || []) fn(e);},
+    setPointerCapture(){}, getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}});
+  const windowEvents = element(), doc = element(), canvas = element();
+  const elements = Object.fromEntries(["card","stick","b-punch","b-act"].map(id=>[id,element()]));
+  const specials = {};
+  doc.getElementById=id=>elements[id];
+  doc.querySelector=()=>null; doc.querySelectorAll=()=>[];
+  const K = {renderer:{domElement:canvas}, mobile:true,
+    vehicles:{active:true,setSpecial:(control,on)=>{specials[control]=on;}},
+    combat:{}, waterbirds:{}, emit(){}};
+  const P = {cam:{yaw:0}};
+  const state = register(doc, windowEvents.addEventListener.bind(windowEvents), K, P, ()=>({matches:true}), ()=>{}, ()=>{}, 0);
+  const game = {matches:()=>false,closest:()=>null};
+  const editor = {matches:()=>true,closest:()=>({})};
+  const key = (code, repeat=false, target=game)=>windowEvents.fire("keydown",{code,repeat,target,timeStamp:1,preventDefault(){}});
+  const focus = target=>doc.fire("focusin",{target});
+  const zero = ()=>{const i=state.readInput(); return !i.x && !i.z && !i.run;};
+  let n=0;
+  const check=(ok,msg)=>{assert(ok,msg);n++;};
+  key("KeyW"); key("ShiftLeft"); key("ControlLeft");
+  elements.stick.fire("pointerdown",{pointerId:1,clientX:100,clientY:50,timeStamp:2});
+  elements["b-punch"].fire("pointerdown",{pointerId:2});
+  check(!zero() && state.brake() && specials.boost && state.changes.length>0,"held keyboard and touch controls established");
+  focus(editor);
+  check(zero(),"focusing non-modal chat must stop movement and sprint");
+  check(!state.brake() && specials.boost===false && specials.lift===false,"focusing editor releases vehicle controls");
+  check(!state.changes.length && !state.foot().x && !state.foot().z,"focus clears buffered movement");
+  check(elements.stick.firstElementChild.style.transform==="","focus resets joystick display");
+  elements.stick.fire("pointermove",{pointerId:1,clientX:0,clientY:50,timeStamp:3});
+  check(zero(),"old joystick pointer cannot revive cleared input");
+  key("KeyW",true,editor);
+  check(zero(),"typing in editor cannot revive movement");
+  key("KeyW",true);
+  check(zero() && !state.keys.KeyW && !state.changes.length,"held-key repeat after focus must not restart driving");
+  key("KeyW");
+  check(state.readInput().z===-1 && state.changes.length===1,"fresh movement press works after closing editor");
+  focus(game);
+  check(state.readInput().z===-1,"ordinary non-editor focus does not reset movement");
+  windowEvents.fire("keyup",{code:"KeyW",timeStamp:4});
+  check(zero(),"normal release stops movement");
+  elements.stick.fire("pointerdown",{pointerId:3,clientX:100,clientY:50,timeStamp:5});
+  check(state.readInput().x===1,"fresh touch works after closing editor");
+  elements.stick.fire("pointercancel",{pointerId:3,timeStamp:6});
+  check(zero(),"cancel still stops joystick");
+  return n;
+}
+console.log(checkFocusTransitions(source,assert)+" player input transition checks passed");
