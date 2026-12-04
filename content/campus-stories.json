@@ -6045,6 +6045,2064 @@
           ]
         }
       ]
+    },
+    {
+      "id": "curling-cup",
+      "category": "arcade",
+      "requires": [
+        "basket-legend"
+      ],
+      "title": [
+        "넙죽배 얼음 없는 컬링",
+        "Neopjuki's ice-free curling cup"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "축제 운동부가 얼음 없이 즐기는 가상 컬링 종목을 열었다. 바람 때문에 스톤이 자꾸 옆으로 밀린다.",
+            "The festival sports crew hosts a virtual curling event without ice. Crosswinds send stones sideways."
+          ]
+        },
+        {
+          "site": "N3",
+          "game": "curling",
+          "text": [
+            "스컴에서 컬링의 방향과 힘을 조정해 세 번 표적에 도달하자.",
+            "Adjust direction and power at Sports Complex and hit the target three times."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "W9",
+          "text": [
+            "노천극장에서 열린 가상 시상식에서 넙죽이 트로피를 받았다.",
+            "Receive a fictional Neopjuki trophy at the outdoor theater."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pixel-library",
+      "category": "arcade",
+      "requires": [
+        "library-code"
+      ],
+      "title": [
+        "책 속에서 발견한 픽셀 편지",
+        "The pixel letter inside a book"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "N10",
+          "text": [
+            "교분의 가상 책갈피에 5×5 숫자가 적혀 있다. 평범한 책갈피가 아닌 모양이다.",
+            "A fictional bookmark bears a 5×5 set of clues. It is no ordinary bookmark."
+          ]
+        },
+        {
+          "site": "E9",
+          "game": "nonogram",
+          "text": [
+            "학술문화관 도서관에서 숫자 단서로 숨은 그림을 복원하자.",
+            "Restore the hidden picture from clues inside the library."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "N25",
+          "text": [
+            "산디동에서 그림을 모형 전시의 작은 로고로 바꾸었다.",
+            "The picture becomes a tiny exhibit logo at Design."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lunch-combo",
+      "category": "arcade",
+      "requires": [],
+      "title": [
+        "학식 메뉴 대통합 작전",
+        "Operation lunch menu unification"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "N12",
+          "text": [
+            "가상 학식 연구회가 서로 다른 메뉴를 한 식판에 모으는 대회를 개최한다.",
+            "A fictional dining group hosts a contest uniting different foods on one tray."
+          ]
+        },
+        {
+          "site": "N11",
+          "game": "matchfood",
+          "text": [
+            "카이마루에서 음식 타일을 바꿔 15개를 제거하자.",
+            "Swap food tiles in Kaimaru and clear fifteen."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "W2",
+          "text": [
+            "서맛골 앞에서 두 식당의 가상 대표가 상호 존중 선언을 한다.",
+            "Mock representatives of the two cafeterias declare mutual respect."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recipe-secret",
+      "category": "arcade",
+      "requires": [
+        "coffee-beat"
+      ],
+      "title": [
+        "전설의 서맛골 레시피",
+        "The legendary west cafeteria recipe"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 바리스타가 레시피를 암호화했다. 남은 단서는 여러 개의 추와 목표 질량이다.",
+            "A fictional barista encodes a recipe using weights and target masses."
+          ]
+        },
+        {
+          "site": "W2",
+          "game": "scale",
+          "text": [
+            "서측 학생회관에서 무게를 네 번 정확히 맞춰 레시피를 완성하자.",
+            "Match the target weight four times in the west student center."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "N25",
+          "text": [
+            "산디동의 가상 카페 메뉴판에 황금 레시피가 기록됐다.",
+            "The golden recipe appears on a fictional Design café menu."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "room-war",
+      "category": "arcade",
+      "requires": [],
+      "title": [
+        "회의실 전쟁, 세 팀의 화해",
+        "Meeting-room wars: Three teams reconcile"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "N2",
+          "text": [
+            "세 가상 동아리가 같은 시간에 회의실을 요청해 운영팀이 난감하다.",
+            "Three fictional clubs request the same meeting room."
+          ]
+        },
+        {
+          "site": "E14",
+          "game": "schedule",
+          "text": [
+            "본관에서 겹치지 않는 세 일정을 선택해 문제를 해결하자.",
+            "Select three non-overlapping bookings inside administration."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "신학관의 세 팀이 회의실을 차례로 사용한다. 서로 다른 일정도 퍼즐이 된다.",
+            "The clubs share the room in turn. Their schedules become a puzzle."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "laundry-grid",
+      "category": "arcade",
+      "requires": [
+        "dorm-socks"
+      ],
+      "title": [
+        "세탁실의 수상한 4×4 예약표",
+        "The suspicious 4×4 laundry roster"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "W4-4",
+          "text": [
+            "가상의 다솜관 세탁 예약표에서 숫자가 지워졌다. 다른 사람의 시간과 겹치면 안 된다.",
+            "Numbers disappear from a fictional dorm laundry roster. Bookings must not overlap."
+          ]
+        },
+        {
+          "site": "W4-3",
+          "game": "sudoku",
+          "text": [
+            "다솜관 로비에서 4×4 스도쿠를 완성하자.",
+            "Complete the 4×4 sudoku in Dasom lobby."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "W7",
+          "text": [
+            "나눔관 친구에게 복원된 가상 예약표를 전달했다.",
+            "Deliver the restored mock roster to a Nanum friend."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tower-archive",
+      "category": "arcade",
+      "requires": [],
+      "title": [
+        "수학자의 탑과 네 장의 원판",
+        "A mathematician's four-disc tower"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "E6-1",
+          "text": [
+            "수리과학 스터디에서 네 장의 원판을 최소 이동으로 옮기는 모의 퍼즐을 발견했다.",
+            "A math group discovers a virtual four-disc puzzle."
+          ]
+        },
+        {
+          "site": "E9",
+          "game": "hanoi",
+          "text": [
+            "박물관에서 하노이 연구탑을 완성하자.",
+            "Complete the Hanoi tower inside the museum."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "E11",
+          "text": [
+            "창의학습관에서 재귀라는 아이디어로 해법을 설명한다.",
+            "Explain the solution using recursion at Creative Learning."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "optics-festival",
+      "category": "arcade",
+      "requires": [],
+      "title": [
+        "빛으로 만드는 축제 포스터",
+        "A festival poster made of light"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "E6-2",
+          "text": [
+            "물리학과 가상 전시팀의 빛이 검출기에 닿지 않는다. 무대가 어두워졌다.",
+            "A fictional physics exhibit fails to send light to its detector, leaving the stage dark."
+          ]
+        },
+        {
+          "site": "E9",
+          "game": "laser",
+          "text": [
+            "박물관에서 거울을 돌려 광로를 완성하자.",
+            "Rotate mirrors and complete the optical path inside the museum."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "W9",
+          "text": [
+            "노천극장 가상 무대의 조명이 켜졌다.",
+            "Lights return to the fictional outdoor stage."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cargo-rescue",
+      "category": "arcade",
+      "requires": [
+        "research-bug"
+      ],
+      "title": [
+        "휴보 물류센터의 두 상자",
+        "Two crates in the HUBO warehouse"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 로봇이 좁은 창고에 상자를 밀어 넣고 멈췄다. 당장 데모가 시작된다.",
+            "A virtual robot stalls with crates in a narrow warehouse just before a demo."
+          ]
+        },
+        {
+          "site": "E4",
+          "game": "robotpush",
+          "text": [
+            "KI빌딩 앞에서 로봇을 조작해 두 상자를 목표 칸에 놓자.",
+            "Operate the robot outside KI and push both crates onto the targets."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "N7",
+          "text": [
+            "기계공학동에서 작업 성공 기록을 받은 로봇이 모의 데모에 복귀한다.",
+            "The robot returns to its mock demo after the successful cargo run."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "satellite-docking",
+      "category": "arcade",
+      "requires": [
+        "satellite-signal"
+      ],
+      "title": [
+        "우리별: 마지막 1미터",
+        "KITSAT: The final meter"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "N7-2",
+          "text": [
+            "가상의 위성이 정거장에 가까워지지만 속도를 줄이지 못한다. 모의 관제팀이 도움을 요청한다.",
+            "A virtual satellite approaches a station but cannot slow down. Mock mission control asks for help."
+          ]
+        },
+        {
+          "site": "E13",
+          "game": "dock",
+          "text": [
+            "인공위성연구센터 앞에서 추력을 조절해 정지 상태 도킹을 성공하자.",
+            "Control thrust outside the satellite center and dock at zero velocity."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "학술문화관 가상 우주 전시에서 도킹 성공 영상을 상영한다.",
+            "A fictional space exhibit screens the docking success."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wind-gates",
+      "category": "arcade",
+      "requires": [
+        "aero"
+      ],
+      "title": [
+        "풍동을 탈출한 종이비행기",
+        "The paper plane that escaped the wind tunnel"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "N7",
+          "text": [
+            "기계공학팀의 가상 종이비행기가 횡풍을 만나 관문을 놓친다.",
+            "A virtual paper plane misses gates because of crosswinds."
+          ]
+        },
+        {
+          "site": "N7-2",
+          "game": "glider",
+          "text": [
+            "항공우주공학과 앞에서 바람을 읽고 여덟 관문 중 여섯을 통과하자.",
+            "Read the wind outside Aerospace and clear six of eight gates."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "W10",
+          "text": [
+            "풍동실험실 앞에서 가상 비행 데이터로 팀의 비행기를 개선한다.",
+            "Use virtual flight data to improve the plane near the wind tunnel."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bot-compiler",
+      "category": "arcade",
+      "requires": [
+        "firstcode"
+      ],
+      "title": [
+        "코드 한 줄 때문에 길을 잃었다",
+        "Lost because of one line of code"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "E11",
+          "text": [
+            "CS101 가상 실습에서 로봇에게 잘못된 경로를 전달했다. 재실행 전에 명령 큐를 고치자.",
+            "A mock CS101 lab sends the robot a bad route. Fix the command queue before rerunning."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "codebot",
+          "text": [
+            "정보전자공학동 앞에서 방향 명령을 입력해 벽을 피해 목표까지 도달하자.",
+            "Queue directions outside E3 to reach the goal without hitting walls."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "E3-5",
+          "text": [
+            "크래프톤SoC빌딩 앞에서 로봇의 첫 자동 경로 계획을 축하한다.",
+            "Celebrate the robot's first automatic route outside KRAFTON."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "packet-escape",
+      "category": "arcade",
+      "requires": [
+        "datastruct"
+      ],
+      "title": [
+        "서버실에서 탈출한 패킷",
+        "The packet that escaped the server room"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상의 게임 서버가 네트워크 링크를 잃어 메시지가 갈 곳을 찾지 못한다.",
+            "A mock game server loses a link and messages cannot find their destination."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "network",
+          "text": [
+            "IT융합 빌딩 앞에서 비용 예산 내로 패킷을 서버까지 보내자.",
+            "Route a packet within its budget outside N1."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "E3-5",
+          "text": [
+            "크래프톤 건물 앞의 가상 게임 서버가 다시 채팅을 전달한다.",
+            "The mock game server delivers chat again."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rhythm-headliner",
+      "category": "arcade",
+      "requires": [
+        "infinite"
+      ],
+      "title": [
+        "태울석림제 헤드라이너 오디션",
+        "Taeul festival headliner audition"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "W9",
+          "text": [
+            "가상 밴드의 드러머가 사라졌다. 마지막 리허설을 도와야 한다.",
+            "A fictional band's drummer disappears before the final rehearsal."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "rhythm",
+          "text": [
+            "신학관 앞에서 네 레인 리듬 배틀의 여덟 노트를 성공하자.",
+            "Hit eight notes in the four-lane rhythm challenge outside the student hall."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "E15",
+          "text": [
+            "대강당 앞의 가상 공연 포스터에 당신의 별명이 추가됐다.",
+            "Your nickname joins the fictional concert poster."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wafer-mystery",
+      "category": "arcade",
+      "requires": [
+        "chip"
+      ],
+      "title": [
+        "웨이퍼 위에 숨은 다섯 결함",
+        "Five hidden wafer defects"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "E3-3",
+          "text": [
+            "가상의 반도체 웨이퍼에 눈에 보이지 않는 다섯 결함이 있다. 검사 결과만 보고 안전한 영역을 찾아야 한다.",
+            "Five hidden defects remain on a virtual wafer. Inspect the clues to identify safe cells."
+          ]
+        },
+        {
+          "site": "E19",
+          "game": "wafer",
+          "text": [
+            "나노종합기술원 앞에서 안전한 칸을 18개 찾아내자.",
+            "Reveal eighteen safe cells outside the Nano Fab center."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "N26",
+          "text": [
+            "N26 가상 칩 팀의 품질 보고서에 검사 결과를 기록한다.",
+            "Log the result in a fictional chip-quality report."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "design-exhibition",
+      "category": "arcade",
+      "requires": [
+        "chair-swap"
+      ],
+      "title": [
+        "산디동의 빈 전시판",
+        "Design's empty exhibition board"
+      ],
+      "npc": [
+        "가상 캠퍼스 챌린지 진행자",
+        "Fictional campus challenge host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 전시판에 서로 다른 다섯 조각을 놓아야 하는데 공간이 부족하다.",
+            "Five different exhibit pieces must fit in one virtual display board."
+          ]
+        },
+        {
+          "site": "N25",
+          "game": "designfit",
+          "text": [
+            "산디동 앞에서 조각을 회전하고 빈틈없이 배치하자.",
+            "Rotate and place all pieces outside Design."
+          ],
+          "ending": [
+            "도전 성공! 마지막 이야기를 만나러 가자.",
+            "Challenge cleared! Head to the final scene."
+          ]
+        },
+        {
+          "site": "N25-1",
+          "text": [
+            "디자인센터 앞의 가상 전시에서 완성된 타일이 작품으로 소개된다.",
+            "The finished tiles become a fictional exhibit at the design center."
+          ],
+          "ending": [
+            "캠퍼스 챌린지 기록을 남겼다.",
+            "Your campus challenge is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duck-tax",
+      "category": "mystery",
+      "requires": [],
+      "title": [
+        "거위 왕국의 세금 고지서",
+        "Goose kingdom tax notice"
+      ],
+      "npc": [
+        "가상 캠퍼스 탐정",
+        "Fictional campus detective"
+      ],
+      "steps": [
+        {
+          "site": "E9",
+          "text": [
+            "오리연못의 가상 우편함에 세금 고지서가 들어 있다. 세금 단위는 '꽥'.",
+            "A mock pond mailbox contains a tax bill measured in honks."
+          ]
+        },
+        {
+          "site": "E14",
+          "text": [
+            "본관의 모의 양식에는 거위 발자국뿐이다. 진짜 학교 고지서일까?",
+            "The mock form has only goose footprints. Is it an actual official notice?"
+          ],
+          "correct": [
+            "가상 축제 장난으로 분류",
+            "Classify it as a fictional festival prank"
+          ],
+          "wrong": [
+            "실제 학교 고지서라고 단정",
+            "Declare it an official notice"
+          ],
+          "ending": [
+            "단서 확보! 마지막 장소로 가자.",
+            "Clue secured! Head to the last location."
+          ]
+        },
+        {
+          "site": "N13",
+          "text": [
+            "태울관의 가상 축제 부스에서 거위 세금은 웃음 한 번이라는 사실이 밝혀진다.",
+            "At a mock booth, the tax turns out to be one laugh."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empty-seat",
+      "category": "mystery",
+      "requires": [],
+      "title": [
+        "예약하지 않은 도서관 좌석",
+        "The unreserved library seat"
+      ],
+      "npc": [
+        "가상 캠퍼스 탐정",
+        "Fictional campus detective"
+      ],
+      "steps": [
+        {
+          "site": "N10",
+          "text": [
+            "가상 열람실 예약 목록에 '아직 태어나지 않은 후배'라는 이름이 있다.",
+            "A mock study-seat roster includes a future freshman not yet born."
+          ]
+        },
+        {
+          "site": "E11",
+          "text": [
+            "창의학습관의 시범 프로그램에서 미래 예약용 테스트 값을 확인했다. 무엇을 할까?",
+            "A demo at E11 contains a future-reservation test value. What now?"
+          ],
+          "correct": [
+            "테스트 데이터와 실제 기록 분리",
+            "Separate test data from real records"
+          ],
+          "wrong": [
+            "실제 학생의 기록으로 공개",
+            "Publish it as a real student record"
+          ],
+          "ending": [
+            "단서 확보! 마지막 장소로 가자.",
+            "Clue secured! Head to the last location."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "학술문화관의 가상 기록을 정리하자 미래 후배에게 보내는 응원 한 줄만 남았다.",
+            "One line of encouragement for a future freshman remains."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snow-forecast",
+      "category": "mystery",
+      "requires": [],
+      "title": [
+        "여름에 내려온 가상 눈",
+        "Virtual snow in summer"
+      ],
+      "npc": [
+        "가상 캠퍼스 탐정",
+        "Fictional campus detective"
+      ],
+      "steps": [
+        {
+          "site": "N28",
+          "text": [
+            "에너지환경연구센터의 모의 날씨 화면에서 한여름에 눈송이가 보인다.",
+            "A mock climate display shows snow in midsummer."
+          ]
+        },
+        {
+          "site": "N7-2",
+          "text": [
+            "항공우주팀에서 가상 데이터의 섭씨와 켈빈 변환을 확인한다. 무엇부터 검토할까?",
+            "Aerospace checks Celsius and Kelvin conversion. What comes first?"
+          ],
+          "correct": [
+            "입력 단위와 센서 기록",
+            "Input units and sensor logs"
+          ],
+          "wrong": [
+            "계절이 바뀌었다고 선언",
+            "Declare a season reversal"
+          ],
+          "ending": [
+            "단서 확보! 마지막 장소로 가자.",
+            "Clue secured! Head to the last location."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "학술문화관 전시의 데이터가 바로잡혔다. 눈은 가상 화면에서만 내렸다.",
+            "The exhibit is corrected; snow existed only on screen."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "robot-poetry",
+      "category": "adventure",
+      "requires": [],
+      "title": [
+        "로봇이 쓴 첫 번째 시",
+        "A robot's first poem"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "E4",
+          "text": [
+            "가상 로봇이 논문 대신 캠퍼스에 대한 시를 출력했다. 연구팀은 난감하고 시는 의외로 좋다.",
+            "A virtual robot writes a campus poem instead of a paper. Surprisingly, it is good."
+          ]
+        },
+        {
+          "site": "N4",
+          "text": [
+            "인문사회과학부 앞에서 시를 어떻게 소개할지 정한다.",
+            "Choose how to present the poem outside Humanities."
+          ],
+          "correct": [
+            "AI와 학생이 함께 편집한 시",
+            "A poem edited by AI and students"
+          ],
+          "wrong": [
+            "로봇의 창작 실험 기록",
+            "An archive of the creative experiment"
+          ],
+          "ending": [
+            "선택한 계획: AI와 학생이 함께 편집한 시.",
+            "Chosen plan: A poem edited by AI and students."
+          ],
+          "altEnding": [
+            "선택한 계획: 로봇의 창작 실험 기록.",
+            "Chosen plan: An archive of the creative experiment."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "신학관의 가상 문학제에서 로봇의 시가 낭독된다.",
+            "The poem is read at a fictional literature festival."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dorm-planet",
+      "category": "mystery",
+      "requires": [],
+      "title": [
+        "기숙사 창가에 떨어진 행성",
+        "A planet at the dorm window"
+      ],
+      "npc": [
+        "가상 캠퍼스 탐정",
+        "Fictional campus detective"
+      ],
+      "steps": [
+        {
+          "site": "N16",
+          "text": [
+            "가상 기숙사 창가에서 별 모양 그림자가 매일 조금씩 움직인다.",
+            "A fictional dorm window shows a slowly moving star-shaped shadow."
+          ]
+        },
+        {
+          "site": "N19",
+          "text": [
+            "아름관에서 같은 가상 장식품의 사진을 발견했다. 무엇이 가장 그럴듯할까?",
+            "A matching decoration appears in a photo near Areum. What is plausible?"
+          ],
+          "correct": [
+            "조명과 장식품의 그림자",
+            "A decoration's shadow under changing light"
+          ],
+          "wrong": [
+            "실제 미확인 행성 착륙",
+            "An actual unknown planet landed"
+          ],
+          "ending": [
+            "단서 확보! 마지막 장소로 가자.",
+            "Clue secured! Head to the last location."
+          ]
+        },
+        {
+          "site": "E13",
+          "text": [
+            "위성연구센터의 가상 천체 전시에서 그림자와 실제 천체의 차이를 설명한다.",
+            "A fictional space exhibit explains shadows versus celestial objects."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "midnight-lecture",
+      "category": "mystery",
+      "requires": [],
+      "title": [
+        "새벽 세 시의 강의 녹음",
+        "The 3 a.m. lecture recording"
+      ],
+      "npc": [
+        "가상 캠퍼스 탐정",
+        "Fictional campus detective"
+      ],
+      "steps": [
+        {
+          "site": "E6",
+          "text": [
+            "빈 강의실에서 가상 음성 기록이 발견됐다. '실험 결과를 읽어 보자'만 반복된다.",
+            "A mock audio record from an empty classroom repeats Read the results."
+          ]
+        },
+        {
+          "site": "E6-2",
+          "text": [
+            "물리학과 앞에서 기록에 일정한 반복 간격이 있다는 단서를 얻었다.",
+            "A clue reveals the recording repeats at fixed intervals."
+          ],
+          "correct": [
+            "예약 재생 로그를 찾는다",
+            "Look for playback scheduler logs"
+          ],
+          "wrong": [
+            "유령의 정체를 확정한다",
+            "Declare the ghost real"
+          ],
+          "ending": [
+            "단서 확보! 마지막 장소로 가자.",
+            "Clue secured! Head to the last location."
+          ]
+        },
+        {
+          "site": "E11",
+          "text": [
+            "창의학습관의 모의 발표 녹음 테스트를 발견한다. 빈 강의실은 다시 조용해졌다.",
+            "A mock recording test is found; the classroom is quiet again."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "campus-comet",
+      "category": "adventure",
+      "requires": [],
+      "title": [
+        "넙죽혜성 관측회",
+        "The Neopjuki comet watch"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "E13",
+          "text": [
+            "가상의 별바라기 관측회에 넙죽이 모양 혜성이라는 소문이 돈다.",
+            "A fictional stargazing event hears rumors of a mascot-shaped comet."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "신학관의 가상 동아리에서 관측 조건을 정한다.",
+            "Choose the fictional club's observing plan."
+          ],
+          "correct": [
+            "구름과 관측 방향을 기록한다",
+            "Log clouds and viewing direction"
+          ],
+          "wrong": [
+            "게임 속 별 지도부터 만든다",
+            "Make a game-only star map first"
+          ],
+          "ending": [
+            "선택한 계획: 구름과 관측 방향을 기록한다.",
+            "Chosen plan: Log clouds and viewing direction."
+          ],
+          "altEnding": [
+            "선택한 계획: 게임 속 별 지도부터 만든다.",
+            "Chosen plan: Make a game-only star map first."
+          ]
+        },
+        {
+          "site": "W9",
+          "text": [
+            "노천극장 앞의 가상 상영회에서 아름다운 별 지도를 나눈다.",
+            "A fictional screening shares a beautiful star map."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rainy-umbrella",
+      "category": "adventure",
+      "requires": [],
+      "title": [
+        "비 오는 날 우산의 행방",
+        "Where the umbrella went"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "W4-4",
+          "text": [
+            "가상의 공유 우산에 익명의 감사 쪽지가 붙어 돌아왔다.",
+            "A virtual shared umbrella returns with an anonymous thank-you note."
+          ]
+        },
+        {
+          "site": "N10",
+          "text": [
+            "교분에서 우산의 새로운 주인이 비를 피할 장소가 필요하다고 말한다.",
+            "At the branch library, a fictional borrower needs shelter."
+          ],
+          "correct": [
+            "공개 실내 공간을 안내한다",
+            "Guide them to a public indoor space"
+          ],
+          "wrong": [
+            "가상의 우산 공유 거점을 제안한다",
+            "Propose a fictional umbrella station"
+          ],
+          "ending": [
+            "선택한 계획: 공개 실내 공간을 안내한다.",
+            "Chosen plan: Guide them to a public indoor space."
+          ],
+          "altEnding": [
+            "선택한 계획: 가상의 우산 공유 거점을 제안한다.",
+            "Chosen plan: Propose a fictional umbrella station."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "신학관 앞에서 작은 친절을 다음 학생에게 이어 준다.",
+            "Pass a small kindness to the next student outside the hall."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "campus-cookoff",
+      "category": "adventure",
+      "requires": [],
+      "title": [
+        "서맛골 월드 쿠킹 대회",
+        "West cafeteria world cook-off"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "W2",
+          "text": [
+            "가상 국제 음식 대회에 참가할 두 팀의 메뉴가 겹쳤다.",
+            "Two teams in a mock food contest choose similar dishes."
+          ]
+        },
+        {
+          "site": "W2-1",
+          "text": [
+            "인터내셔널센터에서 맛과 문화 소개를 어떻게 구성할지 결정한다.",
+            "At the International Center, choose how to present food and culture."
+          ],
+          "correct": [
+            "두 팀이 함께 새 메뉴 소개",
+            "Present a joint menu"
+          ],
+          "wrong": [
+            "같은 재료로 서로 다른 요리 전시",
+            "Exhibit different dishes from the same ingredients"
+          ],
+          "ending": [
+            "선택한 계획: 두 팀이 함께 새 메뉴 소개.",
+            "Chosen plan: Present a joint menu."
+          ],
+          "altEnding": [
+            "선택한 계획: 같은 재료로 서로 다른 요리 전시.",
+            "Chosen plan: Exhibit different dishes from the same ingredients."
+          ]
+        },
+        {
+          "site": "N11",
+          "text": [
+            "카이마루의 가상 시식회에서 두 나라의 이야기가 이어진다.",
+            "A mock tasting at Kaimaru connects two cultures."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "first-snow",
+      "category": "adventure",
+      "requires": [],
+      "title": [
+        "첫눈이 오는 캠퍼스의 약속",
+        "A promise on the campus's first snow"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "N19",
+          "text": [
+            "가상 첫눈이 내리는 날 친구들이 졸업 뒤에도 다시 만나기로 한다.",
+            "Friends promise to return on a fictional first-snow day after graduation."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "학술문화관에서 타임캡슐에 넣을 기록을 고른다.",
+            "Choose a record for the imaginary time capsule at E9."
+          ],
+          "correct": [
+            "오늘의 사진 한 장과 이야기",
+            "One photo and today's story"
+          ],
+          "wrong": [
+            "서로에게 쓴 짧은 편지",
+            "Short letters to one another"
+          ],
+          "ending": [
+            "선택한 계획: 오늘의 사진 한 장과 이야기.",
+            "Chosen plan: One photo and today's story."
+          ],
+          "altEnding": [
+            "선택한 계획: 서로에게 쓴 짧은 편지.",
+            "Chosen plan: Short letters to one another."
+          ]
+        },
+        {
+          "site": "E1",
+          "text": [
+            "정문에서 다음 겨울에 다시 오자는 약속이 남는다.",
+            "The friends leave a promise to return next winter at the gate."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bike-quest",
+      "category": "adventure",
+      "requires": [],
+      "title": [
+        "캠퍼스 자전거 탐험단",
+        "Campus bicycle expedition"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "N25",
+          "text": [
+            "가상의 자전거 탐험단이 안전한 캠퍼스 코스를 설계한다.",
+            "A fictional cycling group designs a safe campus route."
+          ]
+        },
+        {
+          "site": "N3",
+          "text": [
+            "스컴에서 두 코스를 비교한다. 어떤 코스를 선택할까?",
+            "Compare two routes at Sports Complex."
+          ],
+          "correct": [
+            "공개 보행 구역을 피해 완만한 경로",
+            "A gentle route respecting pedestrian areas"
+          ],
+          "wrong": [
+            "쉬는 지점이 많은 짧은 경로",
+            "A shorter route with rest stops"
+          ],
+          "ending": [
+            "선택한 계획: 공개 보행 구역을 피해 완만한 경로.",
+            "Chosen plan: A gentle route respecting pedestrian areas."
+          ],
+          "altEnding": [
+            "선택한 계획: 쉬는 지점이 많은 짧은 경로.",
+            "Chosen plan: A shorter route with rest stops."
+          ]
+        },
+        {
+          "site": "W2",
+          "text": [
+            "서측 식당 앞의 가상 스탬프가 마지막 기록이 된다.",
+            "A mock stamp at the west cafeteria completes the ride."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "robot-chess",
+      "category": "mystery",
+      "requires": [],
+      "title": [
+        "로봇 체스 대회의 무승부",
+        "The robot chess draw"
+      ],
+      "npc": [
+        "가상 캠퍼스 탐정",
+        "Fictional campus detective"
+      ],
+      "steps": [
+        {
+          "site": "E3-5",
+          "text": [
+            "가상 AI 체스 경기에서 양쪽 로봇이 같은 위치를 계속 반복한다.",
+            "Both robots in a mock chess game repeat the same position."
+          ]
+        },
+        {
+          "site": "E6-1",
+          "text": [
+            "수리과학 스터디가 반복되는 상태라는 단서를 설명한다. 어떻게 할까?",
+            "A math group explains the repeated state. What do you do?"
+          ],
+          "correct": [
+            "반복 규칙과 경기 기록 확인",
+            "Check repetition rules and match logs"
+          ],
+          "wrong": [
+            "승자를 임의 지정",
+            "Choose a winner arbitrarily"
+          ],
+          "ending": [
+            "단서 확보! 마지막 장소로 가자.",
+            "Clue secured! Head to the last location."
+          ]
+        },
+        {
+          "site": "E4",
+          "text": [
+            "KI빌딩의 가상 로봇 대회에서 무승부가 정식 기록된다.",
+            "The fictional robotics contest records a draw."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-timecapsule",
+      "category": "adventure",
+      "requires": [],
+      "title": [
+        "미래 연구실에 보내는 타임캡슐",
+        "A time capsule for the future lab"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "N5",
+          "text": [
+            "가상 연구실을 정리하던 중 실패한 실험 노트가 한 권 나온다.",
+            "A fictional lab cleanup reveals a notebook of failed experiments."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "학술문화관 앞에서 미래 연구자에게 남길 기록을 고른다.",
+            "Choose a record for future researchers at E9."
+          ],
+          "correct": [
+            "실패 원인과 다음 가설",
+            "Failure causes and next hypotheses"
+          ],
+          "wrong": [
+            "실험 환경과 재현 명령",
+            "Experimental setup and reproducibility commands"
+          ],
+          "ending": [
+            "선택한 계획: 실패 원인과 다음 가설.",
+            "Chosen plan: Failure causes and next hypotheses."
+          ],
+          "altEnding": [
+            "선택한 계획: 실험 환경과 재현 명령.",
+            "Chosen plan: Experimental setup and reproducibility commands."
+          ]
+        },
+        {
+          "site": "E15",
+          "text": [
+            "대강당의 가상 전시에서 실패 노트가 가장 인기 있는 전시물이 된다.",
+            "The failure notebook becomes the most popular fictional exhibit."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "deadline-orchestra",
+      "category": "adventure",
+      "requires": [],
+      "title": [
+        "마감 오케스트라",
+        "Deadline orchestra"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 음악 동아리 합주 중 모든 악기가 다른 박자로 시작했다.",
+            "Every instrument enters at a different beat in a mock rehearsal."
+          ]
+        },
+        {
+          "site": "E15",
+          "text": [
+            "대강당에서 새로운 연습 방식을 고른다.",
+            "Choose a rehearsal method at the auditorium."
+          ],
+          "correct": [
+            "공통 카운트로 처음부터 맞춘다",
+            "Start together with a shared count"
+          ],
+          "wrong": [
+            "짧은 파트별 리허설부터 한다",
+            "Start with sectional rehearsals"
+          ],
+          "ending": [
+            "선택한 계획: 공통 카운트로 처음부터 맞춘다.",
+            "Chosen plan: Start together with a shared count."
+          ],
+          "altEnding": [
+            "선택한 계획: 짧은 파트별 리허설부터 한다.",
+            "Chosen plan: Start with sectional rehearsals."
+          ]
+        },
+        {
+          "site": "W9",
+          "text": [
+            "노천극장의 가상 공연에서 각 악기의 소리가 하나로 모인다.",
+            "The fictional outdoor performance brings every instrument together."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-museum",
+      "category": "adventure",
+      "requires": [],
+      "title": [
+        "잊힌 동아리의 박물관",
+        "Museum of forgotten clubs"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 동아리 역사 전시에서 오래된 포스터들의 제목이 사라졌다.",
+            "Old posters lose their titles in a fictional club-history exhibit."
+          ]
+        },
+        {
+          "site": "N25",
+          "text": [
+            "산디동에서 전시의 표현 방식을 고른다.",
+            "At Design, choose an exhibit format."
+          ],
+          "correct": [
+            "연도별 포스터와 이야기",
+            "Posters and stories by year"
+          ],
+          "wrong": [
+            "활동 분야별 작은 전시",
+            "Small exhibits by activity"
+          ],
+          "ending": [
+            "선택한 계획: 연도별 포스터와 이야기.",
+            "Chosen plan: Posters and stories by year."
+          ],
+          "altEnding": [
+            "선택한 계획: 활동 분야별 작은 전시.",
+            "Chosen plan: Small exhibits by activity."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "학술문화관 가상 전시에 다양한 동아리의 기억이 나란히 놓인다.",
+            "The mock E9 exhibit preserves many club memories."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "noisy-fft",
+      "category": "mystery",
+      "requires": [],
+      "title": [
+        "기계공학동의 이상한 콧노래",
+        "A strange hum at Mechanical Engineering"
+      ],
+      "npc": [
+        "가상 캠퍼스 탐정",
+        "Fictional campus detective"
+      ],
+      "steps": [
+        {
+          "site": "N7-3",
+          "text": [
+            "가상 실험에서 주기적인 소음이 녹음된다. 장비는 아무것도 말해주지 않는다.",
+            "A mock experiment records a periodic hum."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "정보전자공학동에서 주파수 분석 결과를 비교한다. 어느 단서가 중요할까?",
+            "Compare frequency analysis at E3. Which clue matters?"
+          ],
+          "correct": [
+            "반복 주파수와 회전수의 관계",
+            "Relation between frequency and rotation speed"
+          ],
+          "wrong": [
+            "녹음 파일의 이름",
+            "The recording filename"
+          ],
+          "ending": [
+            "단서 확보! 마지막 장소로 가자.",
+            "Clue secured! Head to the last location."
+          ]
+        },
+        {
+          "site": "N10",
+          "text": [
+            "교분에서 가상 모터의 진동 원인을 정리한 노트를 완성한다.",
+            "Complete a notebook on the virtual motor vibration at N10."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "secret-course",
+      "category": "adventure",
+      "requires": [],
+      "title": [
+        "세상에 없는 교양과목",
+        "A course that does not exist"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "E11",
+          "text": [
+            "가상 시간표에 '캠퍼스 산책학'이라는 강의가 나타났다.",
+            "A fictional timetable includes Campus Walking Studies."
+          ]
+        },
+        {
+          "site": "N4",
+          "text": [
+            "디지털인문사회과학부 앞에서 모의 강의의 과제를 정한다.",
+            "Choose an assignment for the imaginary class."
+          ],
+          "correct": [
+            "친구의 캠퍼스 이야기를 듣기",
+            "Listen to a friend's campus story"
+          ],
+          "wrong": [
+            "좋아하는 공개 장소를 지도에 기록",
+            "Record a favorite public place"
+          ],
+          "ending": [
+            "선택한 계획: 친구의 캠퍼스 이야기를 듣기.",
+            "Chosen plan: Listen to a friend's campus story."
+          ],
+          "altEnding": [
+            "선택한 계획: 좋아하는 공개 장소를 지도에 기록.",
+            "Chosen plan: Record a favorite public place."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "신학관에서 이 과목은 실제 수업이 아니라 모두가 만드는 가상 프로젝트가 되었다.",
+            "At the student hall, it becomes a collaborative fictional project rather than a real course."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "paper-bridge",
+      "category": "adventure",
+      "requires": [],
+      "title": [
+        "종이로 만드는 가장 작은 다리",
+        "The smallest paper bridge"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "W1-2",
+          "text": [
+            "가상의 팀플에서 종이 다리 모형이 하중을 버티지 못했다.",
+            "A mock paper-bridge project collapses under load."
+          ]
+        },
+        {
+          "site": "N25",
+          "text": [
+            "산디동에서 보강 방식을 고른다.",
+            "Choose a reinforcement at Design."
+          ],
+          "correct": [
+            "삼각형 형태의 보강",
+            "Triangular reinforcement"
+          ],
+          "wrong": [
+            "단면 형상을 바꿔 비교",
+            "Compare a revised cross section"
+          ],
+          "ending": [
+            "선택한 계획: 삼각형 형태의 보강.",
+            "Chosen plan: Triangular reinforcement."
+          ],
+          "altEnding": [
+            "선택한 계획: 단면 형상을 바꿔 비교.",
+            "Chosen plan: Compare a revised cross section."
+          ]
+        },
+        {
+          "site": "N7",
+          "text": [
+            "기계공학동 가상 실험대에서 개선안을 비교하는 보고서를 만든다.",
+            "Create a comparative report at a fictional engineering bench."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "map-artist",
+      "category": "adventure",
+      "requires": [],
+      "title": [
+        "지도에 없는 캠퍼스의 색",
+        "Colors missing from the campus map"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "N25",
+          "text": [
+            "가상 캠퍼스 지도에는 건물 번호만 있고 학생들의 추억이 없다.",
+            "A fictional campus map has codes but no memories."
+          ]
+        },
+        {
+          "site": "N10",
+          "text": [
+            "교분에서 지도의 새 레이어를 정한다.",
+            "Choose a new layer for the map at N10."
+          ],
+          "correct": [
+            "공개 휴식 공간과 사진",
+            "Public rest spaces and photos"
+          ],
+          "wrong": [
+            "학생이 만든 짧은 이야기",
+            "Short student-created stories"
+          ],
+          "ending": [
+            "선택한 계획: 공개 휴식 공간과 사진.",
+            "Chosen plan: Public rest spaces and photos."
+          ],
+          "altEnding": [
+            "선택한 계획: 학생이 만든 짧은 이야기.",
+            "Chosen plan: Short student-created stories."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "학술문화관의 가상 지도 전시에 캠퍼스의 두 번째 모습이 나타난다.",
+            "A fictional map exhibit reveals another side of campus."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coffee-quantum",
+      "category": "mystery",
+      "requires": [],
+      "title": [
+        "슈뢰딩거의 커피",
+        "Schrödinger's coffee"
+      ],
+      "npc": [
+        "가상 캠퍼스 탐정",
+        "Fictional campus detective"
+      ],
+      "steps": [
+        {
+          "site": "E6-2",
+          "text": [
+            "가상의 닫힌 컵에 커피가 있는지 차가 있는지 아무도 모른다.",
+            "Nobody knows whether a fictional closed cup contains coffee or tea."
+          ]
+        },
+        {
+          "site": "W2",
+          "text": [
+            "서측 식당에서 실제 양자 실험과 일상적 불확실성의 차이를 묻는다.",
+            "A west cafeteria group asks how quantum experiments differ from ordinary uncertainty."
+          ],
+          "correct": [
+            "컵의 사례는 고전적 불확실성이라고 구분",
+            "Identify the cup as ordinary uncertainty"
+          ],
+          "wrong": [
+            "컵이 실제 양자 중첩이라고 단정",
+            "Declare the cup a quantum superposition"
+          ],
+          "ending": [
+            "단서 확보! 마지막 장소로 가자.",
+            "Clue secured! Head to the last location."
+          ]
+        },
+        {
+          "site": "N10",
+          "text": [
+            "교분에서 물리학 개념을 웃음 섞인 만화로 남긴다.",
+            "The concept becomes a humorous comic at N10."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "campus-moonlight",
+      "category": "adventure",
+      "requires": [],
+      "title": [
+        "달빛 아래 마지막 앙코르",
+        "One last encore under moonlight"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "E9",
+          "text": [
+            "가상 졸업 전야제에서 모두가 함께 부를 마지막 곡 대신 이야기를 요청한다.",
+            "A fictional graduation-eve festival asks for stories instead of a final song."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "신학관에서 무대의 마지막 연출을 선택한다.",
+            "Choose the closing stage arrangement at N13-1."
+          ],
+          "correct": [
+            "각자의 한 문장을 읽는다",
+            "Read one line from each person"
+          ],
+          "wrong": [
+            "캠퍼스 소리로 만든 창작 리듬을 연주",
+            "Perform an original rhythm inspired by campus sounds"
+          ],
+          "ending": [
+            "선택한 계획: 각자의 한 문장을 읽는다.",
+            "Chosen plan: Read one line from each person."
+          ],
+          "altEnding": [
+            "선택한 계획: 캠퍼스 소리로 만든 창작 리듬을 연주.",
+            "Chosen plan: Perform an original rhythm inspired by campus sounds."
+          ]
+        },
+        {
+          "site": "W9",
+          "text": [
+            "노천극장에서 박수와 함께 학기의 마지막 장면을 기록한다.",
+            "Applause closes the fictional semester at the outdoor theater."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "goose-engineer",
+      "category": "adventure",
+      "requires": [
+        "goose-diplomat"
+      ],
+      "title": [
+        "거위 왕국 공학부의 첫 프로젝트",
+        "Goose kingdom's first engineering project"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "E9",
+          "text": [
+            "가상 거위 왕국이 인간 공학부의 모형 다리를 배우겠다고 한다.",
+            "The fictional goose kingdom wants to learn from a human engineering model."
+          ]
+        },
+        {
+          "site": "N7",
+          "text": [
+            "기계공학동 앞에서 거위용 가상 보행 모형을 어떻게 설계할까?",
+            "Design a fictional goose path model outside Mechanical Engineering."
+          ],
+          "correct": [
+            "충분한 공간과 완만한 경사",
+            "Enough space and a gentle slope"
+          ],
+          "wrong": [
+            "두 경로를 가상 모형으로 비교",
+            "Compare two mock routes"
+          ],
+          "ending": [
+            "선택한 계획: 충분한 공간과 완만한 경사.",
+            "Chosen plan: Enough space and a gentle slope."
+          ],
+          "altEnding": [
+            "선택한 계획: 두 경로를 가상 모형으로 비교.",
+            "Chosen plan: Compare two mock routes."
+          ]
+        },
+        {
+          "site": "E4",
+          "text": [
+            "KI빌딩에서 가상의 거위와 인간 공학부가 공동 설계 기록을 나눈다.",
+            "The fictional goose and human engineering groups share design notes."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "satellite-mail",
+      "category": "mystery",
+      "requires": [
+        "satellite-docking"
+      ],
+      "title": [
+        "우리별의 마지막 가상 우편",
+        "KITSAT's last fictional mail"
+      ],
+      "npc": [
+        "가상 캠퍼스 탐정",
+        "Fictional campus detective"
+      ],
+      "steps": [
+        {
+          "site": "E13",
+          "text": [
+            "도킹 임무 이후 가상 위성이 한 통의 짧은 메시지를 보냈다. 글자는 'START'.",
+            "After docking, the virtual satellite sends a short message: START."
+          ]
+        },
+        {
+          "site": "E11",
+          "text": [
+            "창의학습관의 가상 관제 기록에서 START는 무엇을 뜻할까?",
+            "In the mock mission log, what does START mean?"
+          ],
+          "correct": [
+            "다음 모의 임무의 시작 신호",
+            "Start signal for the next mock mission"
+          ],
+          "wrong": [
+            "실제 우주 구조 요청",
+            "An actual space rescue request"
+          ],
+          "ending": [
+            "단서 확보! 마지막 장소로 가자.",
+            "Clue secured! Head to the last location."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "학술문화관의 가상 전시가 다음 세대의 작은 연구 질문으로 끝난다.",
+            "The exhibit ends with a new question for the next generation."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new-game-finale",
+      "category": "adventure",
+      "requires": [
+        "rhythm-headliner"
+      ],
+      "title": [
+        "캠퍼스 챌린지의 엔딩 크레딧",
+        "Campus challenge end credits"
+      ],
+      "npc": [
+        "가상 캠퍼스 모험 친구",
+        "Fictional campus adventure friend"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 게임 동아리가 캠퍼스 모험을 마친 사람들의 이야기를 모은다.",
+            "A fictional game club gathers stories from campus adventurers."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "학술문화관에서 다음 버전의 방향을 정한다.",
+            "Choose a direction for the next imaginary version."
+          ],
+          "correct": [
+            "더 많은 탐험과 공동 제작",
+            "More exploration and co-creation"
+          ],
+          "wrong": [
+            "더 재미있는 퍼즐과 기록",
+            "More puzzles and records"
+          ],
+          "ending": [
+            "선택한 계획: 더 많은 탐험과 공동 제작.",
+            "Chosen plan: More exploration and co-creation."
+          ],
+          "altEnding": [
+            "선택한 계획: 더 재미있는 퍼즐과 기록.",
+            "Chosen plan: More puzzles and records."
+          ]
+        },
+        {
+          "site": "E1",
+          "text": [
+            "정문에서 새로운 새내기에게 캠퍼스 모험 초대장을 남긴다.",
+            "Leave a campus-adventure invitation for the next freshman at the gate."
+          ],
+          "ending": [
+            "이야기를 캠퍼스 수첩에 기록했다.",
+            "The story enters your campus journal."
+          ]
+        }
+      ]
     }
   ]
 }
