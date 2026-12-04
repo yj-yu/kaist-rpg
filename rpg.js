@@ -5,13 +5,34 @@
   "use strict";
   const K = window.KRPG, L = (a, b) => I18N.L(a, b);
   const SAVE = "kaist.rpg.v1";
+  const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const safeXP = v => Number.isFinite(v) && v >= 0 ? Math.min(v, Number.MAX_SAFE_INTEGER) : 0;
   let S = { xp: 0, seen: {}, done: {}, facts: [] };
-  try { Object.assign(S, JSON.parse(localStorage.getItem(SAVE) || "{}")); } catch (e) {}
+  try {
+    const saved = JSON.parse(localStorage.getItem(SAVE) || "{}");
+    if (record(saved)) {
+      // Recover only invalid fields; keep quest reward ledgers and unknown extension data.
+      S = { ...saved, xp: safeXP(saved.xp),
+        seen: record(saved.seen) ? saved.seen : {},
+        done: record(saved.done) ? saved.done : {},
+        facts: Array.isArray(saved.facts) ? saved.facts.filter(n => Number.isSafeInteger(n) && n >= 0) : [] };
+    }
+  } catch (e) {}
   const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) {} };
 
   // 레벨 n 까지 필요한 누적 XP: 완만한 곡선(초반은 빨리 오른다)
   const need = n => Math.round(40 * (n - 1) * (n - 1) + 60 * (n - 1));
-  const levelOf = xp => { let n = 1; while (xp >= need(n + 1)) n++; return n; };
+  const levelOf = xp => {
+    xp = safeXP(xp);
+    // Find the same level with bounded work even for unusually large saved XP.
+    let lo = 1, hi = 2;
+    while (need(hi) <= xp) hi *= 2;
+    while (hi - lo > 1) {
+      const mid = Math.floor((lo + hi) / 2);
+      if (need(mid) <= xp) lo = mid; else hi = mid;
+    }
+    return lo;
+  };
   const TITLES = [
     [1, "새내기", "Freshman"], [3, "무학과 탐험가", "Undeclared Explorer"], [5, "캠퍼스 지도 장인", "Campus Cartographer"],
     [8, "전공 선택 완료", "Major Declared"], [12, "연구실 인턴", "Lab Intern"], [16, "밤샘 프로", "All-Nighter Pro"],

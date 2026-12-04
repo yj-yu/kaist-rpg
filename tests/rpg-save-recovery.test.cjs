@@ -1,0 +1,56 @@
+/* Regression: recover malformed local saves without discarding healthy quest ledgers. */
+"use strict";
+async function run(source, assert) {
+  let n=0;
+  const check=(v,m)=>{assert(v,m);n++;};
+  const SAVE="kaist.rpg.v1";
+  const B={b:{d:"E9",in:true,k:"library"},i:0};
+  async function boot(raw, blocked=false) {
+    let written=null; const hooks=[], events=[];
+    const K={buildings:[B],onBuilt(fn){hooks.push(fn);},emit(type,v){events.push([type,v]);}};
+    const storage={getItem(){if(blocked)throw Error("blocked");return raw;},setItem(key,val){if(blocked)throw Error("blocked");if(key===SAVE)written=JSON.parse(val);}};
+    const facts={facts:[{t:"first"}],kind:{library:[{t:"library"}],other:[{t:"other"}]}};
+    new Function("window","I18N","localStorage","fetch",source)({KRPG:K},{L:a=>a,data:a=>a},storage,()=>Promise.resolve({json:()=>Promise.resolve(facts)}));
+    for(const hook of hooks)hook();
+    for(let i=0;i<6;i++)await Promise.resolve();
+    return {R:K.rpg,events,written:()=>written};
+  }
+  let a=await boot('{"xp":100,"seen":null,"done":{"campus-arcade:v1":{"day":2},"first":1},"facts":null,"future":{"keep":true}}');
+  check(a.R.level()===2,"valid XP preserved");
+  check(a.R.current().id==="lib","completed quest and valid ledger preserved");
+  check(a.R.visit(B).first,"invalid seen/facts must not break building visit");
+  check(a.R.state.done["campus-arcade:v1"].day===2,"nested reward ledger preserved");
+  check(a.written().future.keep && a.written().done.first===1,"extension and quest persisted");
+  const saved=a.written();
+  a=await boot(JSON.stringify(saved));
+  check(!a.R.visit(B).first && a.R.state.xp===saved.xp,"restored visit does not duplicate XP");
+  a=await boot('{"xp":"100","seen":{"E9":1},"done":[],"facts":[0,null,"1",-1,2.5,2]}');
+  check(a.R.state.xp===0 && a.R.level()===1,"non-numeric XP recovered");
+  check(!a.R.visit(B).first,"healthy seen data preserved");
+  check(a.R.state.facts.join(",")==="0,2","invalid fact indices removed");
+  check(!Array.isArray(a.R.state.done) && a.R.current().id==="first","invalid done map recovered");
+  for(const raw of [null,"null","[]","{broken",'"abc"','{"xp":-10}','{"xp":1e309}']) {
+    a=await boot(raw);
+    check(a.R.state.xp===0 && a.R.level()===1,"unusable XP or root recovered");
+    check(a.R.visit(B).first,"fresh quest playable after bad save");
+  }
+  a=await boot(null,true);
+  check(a.R.visit(B).first && a.R.level()>=1,"blocked storage still permits play");
+  a=await boot('{"xp":123,"seen":{"E9":1},"done":{"first":1},"facts":[0]}');
+  check(a.R.state.xp===123 && a.R.state.done.first===1 && a.R.state.facts[0]===0,"valid old save unchanged");
+  const R=a.R;
+  for(let lv=2;lv<=1000;lv++){
+    check(R.levelOf(R.need(lv))===lv,"exact level threshold "+lv);
+    check(R.levelOf(R.need(lv)-1)===lv-1,"below level threshold "+lv);
+  }
+  const huge=Number.MAX_SAFE_INTEGER, lv=R.levelOf(huge);
+  check(R.need(lv)<=huge && R.need(lv+1)>huge,"huge finite XP uses correct level");
+  a=await boot('{"xp":1e100}');
+  check(a.R.state.xp===huge && a.R.level()===lv,"out-of-range finite XP bounded");
+  check(R.levelOf(Infinity)===1 && R.levelOf(NaN)===1,"invalid level inputs never stall");
+  return n;
+}
+if(typeof require==="function"){
+  const fs=require("node:fs"),assert=require("node:assert/strict");
+  run(fs.readFileSync(require("node:path").join(__dirname,"..","rpg.js"),"utf8"),assert).then(n=>console.log(n+" RPG save recovery checks passed"),e=>{console.error(e);process.exitCode=1;});
+}
