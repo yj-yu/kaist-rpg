@@ -7,12 +7,12 @@ module.exports=async({browser,base,out})=>{
   await page.addInitScript(()=>localStorage.setItem("kaist.worldLetter.v1","1"));
   try{
    await page.goto(base+"?gfx=low&play=off&lang="+lang,{waitUntil:"commit"});
-   await page.waitForFunction(()=>window.__g?.arcade?.list().length===29&&window.__g.campusStories?.status().ready,null,{timeout:90000});
+   await page.waitForFunction(()=>window.__g?.arcade?.list().length===93&&window.__g.campusStories?.status().ready,null,{timeout:90000});
    const fixtures=await page.evaluate(async()=>{
     const K=window.__g;K.renderer.setSize(80,64,false);K.closeCard();
-    const games=K.arcade.list();return {games:games.map(g=>({id:g.id,room:g.room,exists:g.exists,point:g.point})),entries:K.interiors.entries.map(e=>e.id)};
+    const games=K.arcade.list();return {games:games.map(g=>({id:g.id,room:g.room,club:g.club||null,exists:g.exists,point:g.point})),clubs:K.arcade.clubs().map(c=>({id:c.id,site:c.site,precision:c.precision,roomLabel:c.roomLabel,games:c.games.map(g=>g.id)})),entries:K.interiors.entries.map(e=>e.id)};
    });
-   assert.equal(fixtures.games.length,29);assert.ok(fixtures.games.every(g=>g.exists&&g.point?.every(Number.isFinite)));
+   assert.equal(fixtures.games.length,93);assert.equal(fixtures.clubs.length,32);assert.equal(fixtures.clubs.filter(c=>c.precision==="fair").length,20);assert.ok(fixtures.games.every(g=>g.exists&&g.point?.every(Number.isFinite)));
    const place=async id=>page.evaluate(async id=>{
     const K=window.__g,e=K.interiors.entries.find(e=>e.id===id);if(!e||!(await K.interiors.load(e)))throw Error("Room unavailable: "+id);
     K.closeCard();K.player.clearInput();
@@ -57,7 +57,7 @@ module.exports=async({browser,base,out})=>{
    assert.equal(await page.locator("#gk-menu-body .gm-q").count(),29);
    await page.evaluate(()=>window.__g.gwanakUI.closeMenu());
    // Walkable exterior fixture: no teleport into the building footprint.
-   for(const g of fixtures.games.filter(g=>g.room.startsWith("outdoor:"))){
+   for(const g of fixtures.games.filter(g=>!g.club&&g.room.startsWith("outdoor:"))){
     await page.evaluate(id=>{
      const K=window.__g,g=K.arcade.game(id),B=g.building;K.closeCard();K.player.clearInput();
      for(const [bx,bz] of B.p){for(const [dx,dz] of [[2,0],[-2,0],[0,2],[0,-2],[3,3],[-3,-3]]){
@@ -67,7 +67,41 @@ module.exports=async({browser,base,out})=>{
     },g.id);
     assert.equal(await page.evaluate(id=>window.__g.arcade.at(id),g.id),true);
     await page.evaluate(id=>{const K=window.__g,B=K.arcade.game(id).building;K.openCard(B,K.rpg.visit(B));},g.id);
-    await page.locator("#ka-outdoor-card button").first().click();
+    await page.locator("#ka-outdoor-card button[data-game-id=\""+g.id+"\"]").click();
+    await panel.waitFor({state:"visible"});await panel.locator("#ka-game-board").waitFor({state:"visible"});
+    assert.ok(await panel.locator("#ka-game-board button").count());
+    await panel.locator("button").last().click();await panel.waitFor({state:"hidden"});
+   }
+   // Club directory: published room references and unverified fair entries must be distinguishable.
+   await page.evaluate(()=>window.__g.gwanakUI.openClub("haje"));
+   await page.locator("#ka-menu-club").waitFor({state:"visible"});
+   assert.equal(await page.locator("#ka-menu-club option").count(),32);
+   assert.match(await page.locator("#gk-menu-body").innerText(),/2106/);
+   assert.equal(await page.locator(".ka-club-game").count(),2);
+   await page.locator("#ka-club-filter").selectOption("fair");
+   assert.equal(await page.locator("#ka-menu-club option").count(),20);
+   await page.locator("#ka-club-filter").selectOption("published");
+   assert.equal(await page.locator("#ka-menu-club option").count(),12);
+   await page.evaluate(()=>window.__g.gwanakUI.closeMenu());
+   // One group at each building plus all ten new mechanic types.
+   const selected=new Set(),types=new Set(),sites=new Set();
+   for(const c of fixtures.clubs){const g=c.games[0];if(!sites.has(c.site)){sites.add(c.site);selected.add(g);}}
+   const mechanicGames=await page.evaluate(()=>window.__g.arcade.list().filter(g=>g.club&&g.type.startsWith("club-")).map(g=>({id:g.id,type:g.type})));
+   for(const g of mechanicGames){if(!types.has(g.type)){types.add(g.type);selected.add(g.id);}}
+   assert.equal(types.size,10);
+   for(const id of selected){
+    const g=fixtures.games.find(g=>g.id===id);
+    await page.evaluate(id=>{
+     const K=window.__g,g=K.arcade.game(id),B=g.building;K.closeCard();K.player.clearInput();
+     for(const [bx,bz] of B.p){for(const [dx,dz] of [[2,0],[-2,0],[0,2],[0,-2],[3,3],[-3,-3]]){
+      const x=bx+dx,z=bz+dz;if(K.player.blocked(x,z)||K.interiors.roomAt(x,z)||K.distToBuilding(B,x,z)>6)continue;
+      K.player.pos.set(x,K.walkHeightAt(x,z),z);if(K.arcade.at(id))return;
+     }}throw Error("No walkable club exterior at "+id);
+    },id);
+    assert.equal(await page.evaluate(id=>window.__g.arcade.at(id),id),true);
+    await page.evaluate(id=>{const K=window.__g,B=K.arcade.game(id).building;K.openCard(B,K.rpg.visit(B));},id);
+    await page.locator("#ka-club-select").selectOption(g.club);
+    await page.locator("#ka-club-card button[data-game-id=\""+id+"\"]").click();
     await panel.waitFor({state:"visible"});await panel.locator("#ka-game-board").waitFor({state:"visible"});
     assert.ok(await panel.locator("#ka-game-board button").count());
     await panel.locator("button").last().click();await panel.waitFor({state:"hidden"});

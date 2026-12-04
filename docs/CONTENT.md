@@ -85,3 +85,24 @@
 ## 2차 캠퍼스 챌린지
 
 로봇 물류, 위성 도킹, 풍동, 웨이퍼 검사, 동아리 리듬 게임 등을 소재로 한 창작 40개 이야기와 16종 미니게임을 추가했다. 실제 강의 과제나 시설 활동의 기록이 아니라 게임용 가상 콘텐츠이며 위치는 기존 지도 데이터를 사용한다. 실내는 기존 공개 로비의 위치를 사용하고 야외는 건물 카드에서 시작하는 모달 게임이다. 실제 장비를 조작하거나 제한 구역에 입장하는 기능은 아니다.
+
+## 동아리 체험 위치 자료
+
+2026-12-04 공개 페이지 확인. 개별 동아리·학생단체의 사이트나 KAIST 공식 부서에 실린 주소만 공개 호실/층/건물로 기록한다. 최신 현장 배정 여부는 별개이며, 학생 위키는 별도 등급이다. 개인정보 및 연락처는 게임에 수집하지 않는다. 실제 동아리방 내부를 확인한 것이 아니므로 3D 체험은 건물 외부 가상 부스에서 시작한다.
+
+| 단체 | 자료에 기록된 위치 | 정밀도 | 출처 |
+|---|---|---|---|
+| 하제 | N12 2106호 (북측 매점 건물) | 공개 호실 | [자료](https://haje.org/about/) |
+| MR 미스터 | N13 3102호 | 공개 호실 | [자료](https://mr.kaist.ac.kr/contact) |
+| KAIST Puple | N11 2105호 | 공개 호실 | [자료](https://kaistpuple.com/main/) |
+| 네비게이토 | N13 3118호 | 공개 호실 | [자료](https://navi.kaist.ac.kr/) |
+| 행복회로 | N26 지하 1층 B4호 | 공개 호실 | [자료](https://ee.kaist.ac.kr/club/%EC%A0%84%EC%9E%90%EA%B3%BC%EB%B0%B4%EB%93%9C-%ED%96%89%EB%B3%B5%ED%9A%8C%EB%A1%9C/) |
+| EE NEWSLETTER | E3-4 1421호 | 공개 호실 | [자료](https://ee.kaist.ac.kr/club/ee-newsletter/) |
+| SPARCS | N10 1층 단체실 (호수 미공개) | 공개 층 | [자료](https://sparcs.org/contact/) |
+| G-inK | N13-1 203호 | 공개 호실 | [자료](https://www.kaist.ac.kr/kr/html/campus/053401.html) |
+| KISA | W2 204호 | 공개 호실 | [자료](https://io.kaist.ac.kr/menu/io.do?mguid=94CD2D0A-21E5-E511-940C-2C44FD7DF8B9) |
+| ISO | N13 3104호 | 공개 호실 | [자료](https://io.kaist.ac.kr/menu/io.do?mguid=94CD2D0A-21E5-E511-940C-2C44FD7DF8B9) |
+| ICISTS | N13-1 202호 (학생 위키 기록) | 학생 위키 기록 | [자료](https://student.kaist.ac.kr/wiki/%EC%9E%A5%EC%98%81%EC%8B%A0%ED%95%99%EC%83%9D%ED%9A%8C%EA%B4%80) |
+| 전자깡패 | E3-4 동아리방 건물만 공개 | 공개 건물 | [자료](https://ee.kaist.ac.kr/undergraduate-life-04/) |
+
+동방 미확인 20개 단체(RUN, GoN, Include, NUPS, Vlab, 보르덤, 판놀음, 카이뮤직, 칼디, 카이시엘, 궁극의 맛, Lunatic, 인피니트, 동틀무렵, PIAST, 별바라기, 빛따라, MindFreak, 이박터, LP)는 [KAIST 학부동아리 공식 소개](https://www.kaist.ac.kr/kr/html/campus/053402.html)의 활동 분야를 참고했다. 실제 동아리방이라고 주장하지 않고 같은 페이지에 공개된 동연 사무실 N13-1 303호를 안내 거점으로 표시한 가상 박람회 부스에 연결했다. 방 재배치는 [동아리연합회칙](https://student.kaist.ac.kr/wiki/%ED%95%99%EB%B6%80%EC%B4%9D%ED%95%99%EC%83%9D%ED%9A%8C%3A%EB%8F%99%EC%95%84%EB%A6%AC%EC%97%B0%ED%95%A9%ED%9A%8C%EC%B9%99)에 따라 변경될 수 있다. 게임의 모든 이야기와 도전은 창작이며 실제 동아리의 운영, 가입 또는 공간 사용 권한과 무관하다.

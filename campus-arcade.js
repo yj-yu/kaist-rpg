@@ -12,7 +12,9 @@ K.onBuilt(()=>{
  const at=g=>{if(!available())return false;const e=room();if(!outdoor(g))return e?.id===g.room&&e.status==="ready";const B=buildings.get(g.site),p=K.player?.pos;return !!B&&!!p&&!e&&K.distToBuilding(B,p.x,p.z)<=8;};
  const ledger=()=>R.state.done[LEDGER]||{};
  const list=()=>A.games.map(g=>{const e=entries.get(g.room),B=buildings.get(g.site),o=e?.openings?.[0];const point=e&&o?[e.x+e.nz*o.x+e.nx*.8,e.z-e.nx*o.x+e.nz*.8]:B?.c;
-  return {...g,title:P(g.title),hint:P(g.hint),building:B,point,exists:outdoor(g)?!!B:!!e,outdoor:outdoor(g),near:at(g),clears:Number(ledger().clears?.[g.id])||0,location:[g.site,(I18N.lang==="en"&&e?.venue?.[1])||e?.venue?.[0]||(I18N.lang==="en"&&B?.b.en)||B?.b.n].filter(Boolean).join(" ")+(g.room==="museum"?L(" / 박물관 E9-1"," / Museum E9-1"):"")};});
+  const club=g.club?A.clubById.get(g.club):null;
+  return {...g,clubInfo:club,title:P(g.title),hint:P(g.hint),building:B,point,exists:outdoor(g)?!!B:!!e,outdoor:outdoor(g),near:at(g),clears:Number(ledger().clears?.[g.id])||0,location:[g.site,(I18N.lang==="en"&&e?.venue?.[1])||e?.venue?.[0]||(I18N.lang==="en"&&B?.b.en)||B?.b.n].filter(Boolean).join(" ")+(g.room==="museum"?L(" / 박물관 E9-1"," / Museum E9-1"):"")+(club?" / "+P(club.name)+" / "+P(club.room):"")};});
+ const clubList=()=>{const games=new Map(list().map(g=>[g.id,g]));return A.clubs.map(c=>({...c,name:P(c.name),activity:P(c.activity),roomLabel:P(c.room),building:buildings.get(c.site),point:buildings.get(c.site)?.c,near:at(A.byId.get(c.games[0].id)),games:c.games.map(g=>games.get(g.id))}));};
  const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
  const btn=(label,fn,cls)=>{const n=el("button",label,cls);n.type="button";n.addEventListener("click",fn);return n;};
  let panel=null,session=null,timer=null,last=0,seen=-1,phase="",credited=false;
@@ -23,7 +25,7 @@ K.onBuilt(()=>{
   panel.addEventListener("keydown",e=>{
    if(session?.state.status!=="playing"||e.repeat)return;
    const s=session.state;
-   if(["maze","sokoban"].includes(s.type)){const i=["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].indexOf(e.key);if(i>=0){e.preventDefault();input(i);}}
+   if(["maze","sokoban","club-snake"].includes(s.type)){const i=["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].indexOf(e.key);if(i>=0){e.preventDefault();input(i);}}
    else if(s.type==="timing"&&e.code==="Space"&&e.target.tagName!=="BUTTON"){e.preventDefault();input(0);}
    else if(["reaction","catch","rhythm"].includes(s.type)&&["1","2","3","4"].includes(e.key)){e.preventDefault();input(Number(e.key)-1);}
   });
@@ -44,7 +46,7 @@ K.onBuilt(()=>{
  function begin(id){
   const g=A.byId.get(id);if(!panel?.open||!g||!at(g))return false;
   if(timer!==null)clearInterval(timer);session=A.create(id);credited=false;seen=-1;phase="";last=performance.now();
-  panel.replaceChildren(el("h2",g.icon+" "+P(g.title)),el("p",P(g.hint)));
+  panel.replaceChildren(el("h2",g.icon+" "+P(g.title)),el("p",P(g.hint)));if(g.club){const c=A.clubById.get(g.club);panel.append(el("small",P(c.name)+" · "+c.site+" "+P(c.room)+" / "+L("가상 동아리 체험","Fictional club activity")));}
   const head=el("div",null,"ka-head");head.id="ka-game-head";const score=el("strong");score.id="ka-score";const time=el("span");time.id="ka-time";head.append(score,time);
   const board=el("div",null,"ka-board");board.id="ka-game-board";const msg=el("p",null,"ka-result");msg.id="ka-result";msg.setAttribute("aria-live","polite");
   panel.append(head,board,msg,btn(L("나가기","Exit"),close));
@@ -70,7 +72,7 @@ K.onBuilt(()=>{
    if(timer!==null){clearInterval(timer);timer=null;}
    if(phase==="finished")return;phase="finished";const won=s.status==="won",xp=won?pay():0;
    msg.textContent=won?(xp?L("성공! +","Cleared! +")+xp+" XP":L("성공! 오늘의 반복 XP 한도에 도달했어요.","Cleared! Daily repeat XP limit reached.")):L("이번 도전은 끝났어요. 다시 도전해 보세요.","Round over. Try again.");
-   board.replaceChildren(el("div",won?"🏆":"↻","ka-celebrate"),btn(L("다시 도전","Play again"),()=>begin(g.id),"ka-primary"),btn(L("다른 게임","Other games"),()=>{close();if(outdoor(g))K.gwanakUI?.openMenu("arcade");else openRoom();}));return;
+   board.replaceChildren(el("div",won?"🏆":"↻","ka-celebrate"),btn(L("다시 도전","Play again"),()=>begin(g.id),"ka-primary"),btn(L("다른 게임","Other games"),()=>{close();if(g.club)K.gwanakUI?.openMenu("clubs");else if(outdoor(g))K.gwanakUI?.openMenu("arcade");else openRoom();}));return;
   }
   const reveal=s.revealUntil!=null&&s.time<s.revealUntil;
   const mode=s.type==="sequence"||s.type==="order"?(reveal?"reveal":"input"):s.type;
@@ -113,6 +115,48 @@ K.onBuilt(()=>{
   if(s.type==="rhythm"){const label=el("div","","ka-memory");label.id="ka-rhythm-label";const m=el("progress");m.id="ka-rhythm-meter";m.max=1;board.append(label,m);buttons(["← 1","↓ 2","↑ 3","→ 4"].map((x,i)=>[x,i]),4);return;}
   if(s.type==="mines"){buttons(s.counts.map((n,i)=>[s.open.includes(i)?String(n):"?",i,s.open.includes(i)]),5);note(L("0은 주변에 결함 없음. 숫자는 인접 결함 수. 한 번의 결함 클릭으로 실패.","0 means no adjacent defects. Numbers count neighbors. A defect ends the round."));return;}
   if(s.type==="fit"){buttons(s.cells.map((x,i)=>[x?["","A","B","C","D","E"][x]:"·",i,!!x]),4);buttons(s.pieces.map((p,i)=>[["A","B","C","D","E"][i],20+i,s.used.includes(i),s.piece===i]),5);const shape=session.helpers.rotate(s.pieces[s.piece],s.rotation);boardCells(Array.from({length:9},(_,i)=>shape.some(([x,y])=>x===i%3&&y===Math.floor(i/3))?"■":"·"),3);buttons([[L("회전","Rotate"),16],[L("최근 조각 취소","Undo last"),17]],2);return;}
+  if(s.type==="club-snake"){
+   boardCells(Array.from({length:36},(_,i)=>i===s.snake[0]?"🟦":s.snake.includes(i)?"◆":i===s.food?"✦":"·"),6);arrows();note(L("방향키 또는 버튼으로 이동. 몸과 벽에 닿지 마세요.","Use arrows or buttons. Avoid your body and walls."));return;
+  }
+  if(s.type==="club-balance"){
+   const labels=Array.from({length:7},(_,i)=>i===s.value+3?"●":Math.abs(i-3)<=1?"◎":"·");boardCells(labels,7);note(L("현재 편차 ","Current error ")+s.value+" / "+L("다음 교란 ","Next disturbance ")+(s.drift>0?"+":"")+s.drift);
+   buttons([[L("왼쪽 −1","Left −1"),0],[L("유지 0","Hold 0"),1],[L("오른쪽 +1","Right +1"),2]],3);note(L("중앙 세 칸에 8회 들어오면 성공.","Stay within the three center cells eight times."));return;
+  }
+  if(s.type==="club-cipher"){
+   note(L("서로 다른 세 숫자 (0~5)","Three distinct digits (0–5)"));board.append(el("div",Array.from({length:3},(_,i)=>s.guess[i]??"□").join("  "),"ka-memory"));
+   buttons([0,1,2,3,4,5].map(v=>[v,v,s.guess.includes(v)||s.guess.length>=3]),3);
+   buttons([[L("삭제","Delete"),6,!s.guess.length],[L("추측 제출","Submit guess"),7,s.guess.length!==3]],2);
+   for(const h of s.history){const p=el("p",h.digits.join(" ")+" → "+L("정확한 자리 ","Exact position ")+h.exact+" / "+L("다른 자리 ","Wrong position ")+h.present,"ka-note");board.append(p);}
+   note(L("8회 중 ","Attempts ")+s.attempts+"/8");return;
+  }
+  if(s.type==="club-goal"){
+   boardCells([0,1,2].map(i=>i===s.keeper?"🧤":"🥅"),3);
+   note(L("골키퍼의 다음 움직임 ","Keeper next move ")+(s.shift>0?"→":"←")+L(" (끝에서는 반대 방향으로 이동)"," (bounces at edges)"));
+   buttons([[L("왼쪽 슛","Left shot"),0],[L("가운데 슛","Center shot"),1],[L("오른쪽 슛","Right shot"),2]],3);
+   if(s.lastShot!=null)note(s.lastShot===s.lastKeeper?L("선방!","Saved!"):L("골!","Goal!"));return;
+  }
+  if(s.type==="club-mix"){
+   const names=g.club==="kaldi"?[L("물","Water"),L("원두","Beans"),L("시간","Time"),L("온도","Temperature")]:[L("보컬","Vocals"),L("기타","Guitar"),L("베이스","Bass"),L("드럼","Drums")];
+   s.levels.forEach((v,i)=>{const row=el("div",null,"ka-mix-row");row.append(el("strong",names[i]),el("span",v+" / "+s.target[i]),btn("−",()=>input(i*2)),btn("+",()=>input(i*2+1)));row.children[2].disabled=v===0;row.children[3].disabled=v===5;board.append(row);});return;
+  }
+  if(s.type==="club-editor"){
+   note(L("작업 흐름에 맞는 카드를 순서대로 누르세요.","Tap workflow cards in the correct order."));buttons(s.order.map(i=>[P(s.cards[i]),i,s.chosen.includes(i)]),1);
+   note(s.chosen.map(i=>P(s.cards[i])).join(" → "));note(L("남은 실수 기회 ","Mistakes left ")+(3-s.errors));return;
+  }
+  if(s.type==="club-spot"){
+   const icons=["◆","●","▲","◇","★","☀"];note(L("기준 그림","Reference"));boardCells(s.base.map(i=>icons[i]),4);
+   note(L("달라진 칸을 고르세요.","Select the changed tiles."));buttons(s.candidate.map((v,i)=>[icons[v],i,s.found.includes(i),s.found.includes(i)]),4);return;
+  }
+  if(s.type==="club-debug"){
+   note(L("목표 상태","Target state"));boardCells(s.target.map(v=>v?"1":"0"),7);note(L("현재 상태 — 스위치를 누르면 양옆도 반전","Current state — each switch toggles its neighbors"));
+   buttons(s.bits.map((v,i)=>[v,i,false,v===s.target[i]]),7);return;
+  }
+  if(s.type==="club-sorteco"){
+   board.append(el("div",P(s.items[s.attempts][0]),"ka-memory"));buttons([[L("종이","Paper"),0],[L("플라스틱","Plastic"),1],[L("일반 쓰레기","General waste"),2]],3);note(L("가상 분류 규칙입니다. 실제 배출은 현지 안내를 따르세요.","Fictional sorting rules. Follow local instructions for real waste."));return;
+  }
+  if(s.type==="club-tictac"){
+   note(L("당신은 X, 상대는 O","You are X, opponent is O")+" · "+L("라운드 ","Round ")+s.round+"/3");if(s.lastRound)note(s.lastRound===1?L("이전 판: 승리","Previous round: win"):s.lastRound===2?L("이전 판: 패배","Previous round: loss"):L("이전 판: 무승부","Previous round: draw"));buttons(s.board.map((v,i)=>[v===1?"X":v===2?"O":"·",i,!!v]),3);return;
+  }
   if(s.type==="timing"){
    const meter=el("div",null,"ka-meter"),zone=el("i",null,"ka-zone"),fill=el("i",null,"ka-meter-cursor");fill.id="ka-meter-fill";zone.style.left=s.low*100+"%";zone.style.width=(s.high-s.low)*100+"%";meter.append(zone,fill);board.append(meter,btn(g.id==="hoops"?L("슛!","Shoot!"):L("추출 정지","Stop extraction"),()=>input(0),"ka-primary"));note(L("7번의 기회 중 4번 성공","4 hits out of 7 attempts"));return;
   }
@@ -123,21 +167,38 @@ K.onBuilt(()=>{
    note(s.type==="catch"?L("식판 위치: ","Tray lane: ")+(s.lane+1)+L(" / 1~3으로 이동"," / move with 1–3"):L("셔틀콕 칸을 누르세요 (1~3)","Tap the shuttle lane (1–3)"));return;
   }
   if(s.type==="sequence"||s.type==="order"){
-   const icons=s.type==="order"?A.foods:g.id==="flags"?["🌙","☀","🌸","🌿","✦","☁"]:A.symbols;
+   const icons=s.type==="order"?A.foods:g.id==="flags"?["🌙","☀","🌸","🌿","✦","☁"]:g.club==="piast"?["도 C","레 D","미 E","파 F","솔 G","라 A"]:g.club==="lunatic"?["←","→","↑","↓","↗","↙"]:g.club==="kaimusic"?["♫","♩","♪","♬","◆","★"]:A.symbols;
    if(reveal){note(L("기억하세요!","Memorize!"));board.append(el("div",(s.type==="sequence"?s.sequence:s.order).map(i=>icons[i]).join("  "),"ka-memory"));}
    else{note(s.type==="sequence"?L("순서를 입력하세요 ","Repeat the sequence ")+(s.index+1)+"/"+s.sequence.length:L("주문에 들어간 재료를 선택하세요","Select the ordered ingredients"));group(icons,3,i=>s.type==="order"&&s.selected.includes(i));}
    note(L("실수 ","Mistakes ")+s.errors+"/3");return;
   }
   if(s.type==="sort"){note(L("오래된 연도부터 누르세요.","Tap the oldest year first."));group(s.books.map(String),3,i=>s.sorted.includes(i));note(s.sorted.map(i=>s.books[i]).join(" → "));return;}
   if(s.type==="classify"){board.append(el("div",P(A.docs[s.docs[s.attempts]][0]),"ka-memory"));group([L("행사","Events"),L("학업","Academics"),L("생활","Life")],3);return;}
-  if(s.type==="pairs"){const icons=["🧦","🌙","🌸","🍓","⚙","🪿"];group(s.cards.map((x,i)=>s.matched.includes(i)||s.flipped.includes(i)?icons[x]:"?"),4,i=>s.matched.includes(i)||s.flipped.includes(i)||s.flipped.length===2);note(L("두 장씩 뒤집으세요.","Flip two cards at a time."));return;}
-  if(s.type==="maze"){const grid=el("div",null,"ka-maze");grid.style.setProperty("--cols","7");s.grid.forEach((v,i)=>{const x=el("span",i===s.pos?"🍕":i===s.exit?"🚪":v?"":"·",v?"wall":"path");grid.append(x);});board.append(grid);group(["↑","→","↓","←"],4);return;}
+  if(s.type==="pairs"){const icons=g.club==="mindfreak"?["♠","♥","♦","♣","★","☾"]:["🧦","🌙","🌸","🍓","⚙","🪿"];group(s.cards.map((x,i)=>s.matched.includes(i)||s.flipped.includes(i)?icons[x]:"?"),4,i=>s.matched.includes(i)||s.flipped.includes(i)||s.flipped.length===2);note(L("두 장씩 뒤집으세요.","Flip two cards at a time."));return;}
+  if(s.type==="maze"){const grid=el("div",null,"ka-maze");grid.style.setProperty("--cols","7");s.grid.forEach((v,i)=>{const x=el("span",i===s.pos?(g.club==="boardom"?"🧙":"🍕"):i===s.exit?"🚪":v?"":"·",v?"wall":"path");grid.append(x);});board.append(grid);group(["↑","→","↓","←"],4);return;}
   if(s.type==="lights"){const grid=group(s.tiles.map(x=>x?"★":"·"),3);for(let i=0;i<9;i++)if(s.tiles[i])grid.children[i].classList.add("ka-lit");note(L("모든 별을 끄세요.","Turn off every star."));return;}
   if(s.type==="slide"){const blank=s.tiles.indexOf(0);group(s.tiles.map(x=>x?String(x):" "),3,i=>!A.adj(i,blank));note(L("빈 칸 옆 조각을 옮기세요.","Move a tile beside the blank."));}
  }
  function interact(){return openRoom();}
  function prompt(){const e=room();return e?.status==="ready"&&available()&&A.games.some(g=>g.room===e.id)?L("🎮 실내 미니게임","🎮 Indoor arcade"):null;}
- K.on("visit",({B})=>{const games=A.games.filter(g=>outdoor(g)&&buildings.get(g.site)===B);if(!games.length)return;Promise.resolve().then(()=>{const card=$("card"),row=card?.querySelector(".row");if(!row||card.hidden)return;card.querySelector("#ka-outdoor-card")?.remove();const box=el("div",null,"fact");box.id="ka-outdoor-card";box.append(el("strong",L("🎮 야외 챌린지","🎮 Outdoor challenges")));for(const g of games)box.append(btn(P(g.title),()=>openGame(g.id)));row.before(box);});});
- K.arcade={list,openRoom,openGame,interact,prompt,game:id=>list().find(g=>g.id===id),room,at:id=>{const g=A.byId.get(id);return !!g&&at(g);}};
+ K.on("visit",({B})=>{const games=A.games.filter(g=>!g.club&&outdoor(g)&&buildings.get(g.site)===B);if(!games.length)return;Promise.resolve().then(()=>{const card=$("card"),row=card?.querySelector(".row");if(!row||card.hidden)return;card.querySelector("#ka-outdoor-card")?.remove();const box=el("div",null,"fact");box.id="ka-outdoor-card";box.append(el("strong",L("🎮 야외 챌린지","🎮 Outdoor challenges")));for(const g of games){const b=btn(P(g.title),()=>openGame(g.id));b.dataset.gameId=g.id;box.append(b);}row.before(box);});});
+ K.on("visit",({B})=>{
+  const clubs=A.clubs.filter(c=>buildings.get(c.site)===B);if(!clubs.length)return;
+  Promise.resolve().then(()=>{
+   const card=$("card"),row=card?.querySelector(".row");if(!row||card.hidden)return;card.querySelector("#ka-club-card")?.remove();
+   const box=el("section",null,"fact");box.id="ka-club-card";box.style.display="grid";box.style.gap="8px";
+   box.append(el("strong",L("🏠 동아리 체험 안내","🏠 Club activity directory")));
+   box.append(el("small",L("공개 방 번호는 안내 정보입니다. 실제 실내 복도·동아리방 3D 모델 없이 이 건물 앞에서 가상 체험을 시작합니다.","Published room labels are reference information. Activities start here at the building exterior, not in a modeled real club room.")));
+   const select=el("select");select.setAttribute("aria-label",L("동아리 선택","Select club"));select.id="ka-club-select";
+   for(const c of clubs){const o=el("option",P(c.name));o.value=c.id;select.append(o);}
+   const details=el("div",null,"ka-club-detail");const refresh=()=>{const c=A.clubById.get(select.value);details.replaceChildren(el("b",P(c.name)+" / "+P(c.room)),el("p",P(c.activity)));
+    const source=el("a",L("위치·활동 출처","Location/activity source"));source.href=c.source;source.target="_blank";source.rel="noopener noreferrer";details.append(source);
+    if(c.precision==="fair"||c.precision==="reported")details.append(el("small",L("실제 동방 최신 위치는 미확인입니다.","Current dedicated room is not verified.")));
+    for(const g of c.games){const b=btn(g.icon+" "+P(g.title),()=>openGame(g.id));b.dataset.gameId=g.id;b.disabled=!at(A.byId.get(g.id));details.append(b);}
+    details.append(btn(L("동아리 스토리 보기","View club stories"),()=>K.gwanakUI?.openClub?.(c.id)));
+   };select.onchange=refresh;box.append(select,details);refresh();row.before(box);
+  });
+ });
+ K.arcade={list,clubs:clubList,openRoom,openGame,interact,prompt,game:id=>list().find(g=>g.id===id),room,at:id=>{const g=A.byId.get(id);return !!g&&at(g);}};
 });
 })();

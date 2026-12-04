@@ -32,6 +32,1612 @@ const G=[
  ["wafer","outdoor:E19","E19","🔬","나노 웨이퍼 결함 탐지","Nano wafer defect hunt","숫자 단서를 이용해 5×5 웨이퍼의 안전한 칸 18개 열기.","Use number clues to open 18 safe cells on a 5×5 wafer.","mines",18,5],
  ["designfit","outdoor:N25","N25","🪑","산디동 전시 타일","Design exhibition tiles","서로 다른 모양 조각을 회전해 4×4 전시판을 빈틈없이 채우기.","Rotate and fit pieces to fill the 4×4 exhibit board.","fit",18,5]
 ].map(([id,room,site,icon,ko,en,hko,hen,type,first,repeat])=>({id,room,site,icon,title:[ko,en],hint:[hko,hen],type,first,repeat}));
+// Source-checked club directory. Fair entries are explicitly fictional booth locations, never claimed rooms.
+const CLUBS=[
+ {
+  "id": "haje",
+  "name": [
+   "하제",
+   "HAJE"
+  ],
+  "site": "N12",
+  "room": [
+   "2106호 (북측 매점 건물)",
+   "Room 2106 (north shop building)"
+  ],
+  "precision": "room",
+  "source": "https://haje.org/about/",
+  "activity": [
+   "게임 제작·게임잼",
+   "Game development and game jams"
+  ],
+  "games": [
+   {
+    "id": "club-haje-1",
+    "type": "code",
+    "title": [
+     "48시간 게임잼: 길 잃은 캐릭터",
+     "48-hour game jam: Lost character"
+    ],
+    "hint": [
+     "방향 명령을 큐에 넣고 실행해 벽을 피해 목표에 도착.",
+     "Queue moves and run them to reach the goal without walls."
+    ],
+    "icon": "⌨️",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-haje-2",
+    "type": "club-snake",
+    "title": [
+     "넙죽이 게임잼: 픽셀 먹기",
+     "Neopjuki game jam: Pixel eater"
+    ],
+    "hint": [
+     "방향키로 움직여 픽셀 6개를 수집. 벽과 몸을 피하기.",
+     "Steer with arrows to collect six pixels; avoid walls and your body."
+    ],
+    "icon": "🎮",
+    "first": 18,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "mr",
+  "name": [
+   "MR 미스터",
+   "MR Microrobot Research"
+  ],
+  "site": "N13",
+  "room": [
+   "3102호",
+   "Room 3102"
+  ],
+  "precision": "room",
+  "source": "https://mr.kaist.ac.kr/contact",
+  "activity": [
+   "로봇 제작·교육·전시",
+   "Robot building, education and exhibits"
+  ],
+  "games": [
+   {
+    "id": "club-mr-1",
+    "type": "sokoban",
+    "title": [
+     "거위봇의 창고 탈출",
+     "Goosebot warehouse rescue"
+    ],
+    "hint": [
+     "로봇으로 두 상자를 목표 칸에 밀기.",
+     "Push both crates onto their target cells."
+    ],
+    "icon": "🤖",
+    "first": 18,
+    "repeat": 4
+   },
+   {
+    "id": "club-mr-2",
+    "type": "club-balance",
+    "title": [
+     "PID 탁상 로봇",
+     "PID tabletop robot"
+    ],
+    "hint": [
+     "교란을 보고 왼쪽·오른쪽 보정. 중심 구간을 8회 유지.",
+     "Counter drift with left/right corrections; keep the value centered for eight rounds."
+    ],
+    "icon": "🎚️",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "puple",
+  "name": [
+   "KAIST Puple",
+   "KAIST Puple"
+  ],
+  "site": "N11",
+  "room": [
+   "2105호",
+   "Room 2105"
+  ],
+  "precision": "room",
+  "source": "https://kaistpuple.com/main/",
+  "activity": [
+   "미궁·방탈출·논리 퍼즐",
+   "Escape rooms and logic puzzles"
+  ],
+  "games": [
+   {
+    "id": "club-puple-1",
+    "type": "club-cipher",
+    "title": [
+     "사라진 넙죽이 금고",
+     "The missing mascot safe"
+    ],
+    "hint": [
+     "서로 다른 숫자 3개를 입력. 정확한 자리와 포함 숫자 수를 단서로 8회 내 해독.",
+     "Guess three distinct digits. Use exact-position and present-digit clues to decode within eight attempts."
+    ],
+    "icon": "🔐",
+    "first": 18,
+    "repeat": 4
+   },
+   {
+    "id": "club-puple-2",
+    "type": "nonogram",
+    "title": [
+     "퍼플의 픽셀 미궁",
+     "Puple pixel labyrinth"
+    ],
+    "hint": [
+     "행과 열 단서로 5×5 그림 복원.",
+     "Restore a 5×5 picture from row and column clues."
+    ],
+    "icon": "🎨",
+    "first": 18,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "navigators",
+  "name": [
+   "네비게이토",
+   "Navigators"
+  ],
+  "site": "N13",
+  "room": [
+   "3118호",
+   "Room 3118"
+  ],
+  "precision": "room",
+  "source": "https://navi.kaist.ac.kr/",
+  "activity": [
+   "신앙 멘토링·공부·스포츠 교제",
+   "Faith mentoring, study and sports fellowship"
+  ],
+  "games": [
+   {
+    "id": "club-navigators-1",
+    "type": "club-goal",
+    "title": [
+     "친선 축구의 마지막 슛",
+     "Fellowship football final shot"
+    ],
+    "hint": [
+     "골키퍼가 이동할 레인을 예측해 7번 중 4골 성공.",
+     "Predict the keeper lane and score four of seven shots."
+    ],
+    "icon": "⚽",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-navigators-2",
+    "type": "schedule",
+    "title": [
+     "스터디와 교제의 하루",
+     "A day of study and fellowship"
+    ],
+    "hint": [
+     "겹치지 않는 세 일정을 고르기.",
+     "Pick three non-overlapping bookings."
+    ],
+    "icon": "📅",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "happy-circuit",
+  "name": [
+   "행복회로",
+   "Happy Circuit"
+  ],
+  "site": "N26",
+  "room": [
+   "지하 1층 B4호",
+   "Basement B1, room B4"
+  ],
+  "precision": "room",
+  "source": "https://ee.kaist.ac.kr/club/%EC%A0%84%EC%9E%90%EA%B3%BC%EB%B0%B4%EB%93%9C-%ED%96%89%EB%B3%B5%ED%9A%8C%EB%A1%9C/",
+  "activity": [
+   "전기전자공학부 밴드",
+   "Electrical engineering band"
+  ],
+  "games": [
+   {
+    "id": "club-happy-circuit-1",
+    "type": "rhythm",
+    "title": [
+     "회로가 울리는 첫 공연",
+     "The circuit band's first show"
+    ],
+    "hint": [
+     "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+     "Hit 8 of 12 notes in time on four lanes."
+    ],
+    "icon": "🎸",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-happy-circuit-2",
+    "type": "club-mix",
+    "title": [
+     "사운드체크: 잡음 없는 앙코르",
+     "Soundcheck: Clean encore"
+    ],
+    "hint": [
+     "네 채널을 ± 버튼으로 조절해 목표 값과 일치시키기.",
+     "Adjust four channels with plus/minus controls to match target levels."
+    ],
+    "icon": "🎛️",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "ee-news",
+  "name": [
+   "EE NEWSLETTER",
+   "EE NEWSLETTER"
+  ],
+  "site": "E3-4",
+  "room": [
+   "1421호",
+   "Room 1421"
+  ],
+  "precision": "room",
+  "source": "https://ee.kaist.ac.kr/club/ee-newsletter/",
+  "activity": [
+   "전자과 소식지·인터뷰·취재",
+   "EE newsletter, interviews and reporting"
+  ],
+  "games": [
+   {
+    "id": "club-ee-news-1",
+    "type": "club-editor",
+    "title": [
+     "사라진 뉴스레터 마감 원고",
+     "The missing newsletter draft"
+    ],
+    "hint": [
+     "단서를 읽고 서로 다른 다섯 제작 단계를 올바른 순서로 선택.",
+     "Read workflow clues and select five stages in the correct order."
+    ],
+    "icon": "📝",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-ee-news-2",
+    "type": "club-spot",
+    "title": [
+     "사진 한 장의 팩트체크",
+     "Fact-check one photo"
+    ],
+    "hint": [
+     "왼쪽 기준 그림과 오른쪽 그림을 비교해 달라진 4칸 찾기.",
+     "Compare reference and candidate images and find four changed tiles."
+    ],
+    "icon": "🔍",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "sparcs",
+  "name": [
+   "SPARCS",
+   "SPARCS"
+  ],
+  "site": "N10",
+  "room": [
+   "1층 단체실 (호수 미공개)",
+   "1F group room (number unpublished)"
+  ],
+  "precision": "floor",
+  "source": "https://sparcs.org/contact/",
+  "activity": [
+   "학내 서비스·개발·운영",
+   "Campus software services and operations"
+  ],
+  "games": [
+   {
+    "id": "club-sparcs-1",
+    "type": "network",
+    "title": [
+     "OTL 가상 서버 복구",
+     "OTL mock server recovery"
+    ],
+    "hint": [
+     "링크 비용을 읽고 8 이하의 비용으로 목적지 도달.",
+     "Reach the destination with link cost at most 8."
+    ],
+    "icon": "🌐",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-sparcs-2",
+    "type": "club-debug",
+    "title": [
+     "ARA 가상 배포 회로",
+     "ARA mock deployment switches"
+    ],
+    "hint": [
+     "스위치 하나가 자기 자신과 양옆에 영향을 준다. 목표 이진 패턴 맞추기.",
+     "Each switch toggles itself and neighbors. Match the target bit pattern."
+    ],
+    "icon": "🔧",
+    "first": 18,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "gink",
+  "name": [
+   "G-inK",
+   "G-inK"
+  ],
+  "site": "N13-1",
+  "room": [
+   "203호",
+   "Room 203"
+  ],
+  "precision": "room",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053401.html",
+  "activity": [
+   "환경자치·가드닝·분리수거",
+   "Environmental initiatives, gardening and recycling"
+  ],
+  "games": [
+   {
+    "id": "club-gink-1",
+    "type": "club-sorteco",
+    "title": [
+     "에코 페스티벌 분리배출",
+     "Eco festival recycling"
+    ],
+    "hint": [
+     "가상 물품을 종이, 플라스틱, 일반 쓰레기로 분류해 8개 이상 성공.",
+     "Sort virtual items into paper, plastic and general waste; get eight right."
+    ],
+    "icon": "♻️",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-gink-2",
+    "type": "club-balance",
+    "title": [
+     "캠퍼스 가상 정원 물 관리",
+     "Campus garden water balance"
+    ],
+    "hint": [
+     "교란을 보고 왼쪽·오른쪽 보정. 중심 구간을 8회 유지.",
+     "Counter drift with left/right corrections; keep the value centered for eight rounds."
+    ],
+    "icon": "🎚️",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "kisa",
+  "name": [
+   "KISA",
+   "KISA"
+  ],
+  "site": "W2",
+  "room": [
+   "204호",
+   "Room 204"
+  ],
+  "precision": "room",
+  "source": "https://io.kaist.ac.kr/menu/io.do?mguid=94CD2D0A-21E5-E511-940C-2C44FD7DF8B9",
+  "activity": [
+   "국제학생 지원·문화행사",
+   "International student support and cultural events"
+  ],
+  "games": [
+   {
+    "id": "club-kisa-1",
+    "type": "order",
+    "title": [
+     "세계 음식 축제의 식판",
+     "International food festival trays"
+    ],
+    "hint": [
+     "잠깐 나타난 재료 3개를 기억해 주문 4건 완성.",
+     "Remember three ingredients and complete four orders."
+    ],
+    "icon": "🍱",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-kisa-2",
+    "type": "schedule",
+    "title": [
+     "국제 학생 오리엔테이션",
+     "International student orientation"
+    ],
+    "hint": [
+     "겹치지 않는 세 일정을 고르기.",
+     "Pick three non-overlapping bookings."
+    ],
+    "icon": "📅",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "iso",
+  "name": [
+   "ISO",
+   "ISO"
+  ],
+  "site": "N13",
+  "room": [
+   "3104호",
+   "Room 3104"
+  ],
+  "precision": "room",
+  "source": "https://io.kaist.ac.kr/menu/io.do?mguid=94CD2D0A-21E5-E511-940C-2C44FD7DF8B9",
+  "activity": [
+   "국제학생 교류·여행",
+   "International exchange and trips"
+  ],
+  "games": [
+   {
+    "id": "club-iso-1",
+    "type": "network",
+    "title": [
+     "국제 교류 여행 루트",
+     "International exchange trip route"
+    ],
+    "hint": [
+     "링크 비용을 읽고 8 이하의 비용으로 목적지 도달.",
+     "Reach the destination with link cost at most 8."
+    ],
+    "icon": "🌐",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-iso-2",
+    "type": "club-spot",
+    "title": [
+     "여행 사진의 엽서 차이",
+     "Travel postcard differences"
+    ],
+    "hint": [
+     "왼쪽 기준 그림과 오른쪽 그림을 비교해 달라진 4칸 찾기.",
+     "Compare reference and candidate images and find four changed tiles."
+    ],
+    "icon": "🔍",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "icists",
+  "name": [
+   "ICISTS",
+   "ICISTS"
+  ],
+  "site": "N13-1",
+  "room": [
+   "202호 (학생 위키 기록)",
+   "Room 202 (student wiki record)"
+  ],
+  "precision": "reported",
+  "source": "https://student.kaist.ac.kr/wiki/%EC%9E%A5%EC%98%81%EC%8B%A0%ED%95%99%EC%83%9D%ED%9A%8C%EA%B4%80",
+  "activity": [
+   "학술행사 기획",
+   "Academic event planning"
+  ],
+  "games": [
+   {
+    "id": "club-icists-1",
+    "type": "schedule",
+    "title": [
+     "국제 학술행사의 세 세션",
+     "Three conference sessions"
+    ],
+    "hint": [
+     "겹치지 않는 세 일정을 고르기.",
+     "Pick three non-overlapping bookings."
+    ],
+    "icon": "📅",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-icists-2",
+    "type": "club-editor",
+    "title": [
+     "학술행사 D-day 체크리스트",
+     "Conference D-day checklist"
+    ],
+    "hint": [
+     "단서를 읽고 서로 다른 다섯 제작 단계를 올바른 순서로 선택.",
+     "Read workflow clues and select five stages in the correct order."
+    ],
+    "icon": "📝",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "ee-futsal",
+  "name": [
+   "전자깡패",
+   "EE futsal club"
+  ],
+  "site": "E3-4",
+  "room": [
+   "동아리방 건물만 공개",
+   "Building only published"
+  ],
+  "precision": "building",
+  "source": "https://ee.kaist.ac.kr/undergraduate-life-04/",
+  "activity": [
+   "풋살·팀워크",
+   "Futsal and teamwork"
+  ],
+  "games": [
+   {
+    "id": "club-ee-futsal-1",
+    "type": "club-goal",
+    "title": [
+     "전자과 풋살 챔피언십",
+     "EE futsal championship"
+    ],
+    "hint": [
+     "골키퍼가 이동할 레인을 예측해 7번 중 4골 성공.",
+     "Predict the keeper lane and score four of seven shots."
+    ],
+    "icon": "⚽",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-ee-futsal-2",
+    "type": "club-balance",
+    "title": [
+     "드리블 중심 잡기",
+     "Dribble balance"
+    ],
+    "hint": [
+     "교란을 보고 왼쪽·오른쪽 보정. 중심 구간을 8회 유지.",
+     "Counter drift with left/right corrections; keep the value centered for eight rounds."
+    ],
+    "icon": "🎚️",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "run",
+  "name": [
+   "RUN",
+   "RUN"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "알고리즘 문제해결",
+   "Algorithmic problem solving"
+  ],
+  "games": [
+   {
+    "id": "club-run-1",
+    "type": "network",
+    "title": [
+     "최단경로 결승",
+     "Shortest-path final"
+    ],
+    "hint": [
+     "링크 비용을 읽고 8 이하의 비용으로 목적지 도달.",
+     "Reach the destination with link cost at most 8."
+    ],
+    "icon": "🌐",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-run-2",
+    "type": "club-cipher",
+    "title": [
+     "반례 생성기",
+     "Counterexample generator"
+    ],
+    "hint": [
+     "서로 다른 숫자 3개를 입력. 정확한 자리와 포함 숫자 수를 단서로 8회 내 해독.",
+     "Guess three distinct digits. Use exact-position and present-digit clues to decode within eight attempts."
+    ],
+    "icon": "🔐",
+    "first": 18,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "gon",
+  "name": [
+   "GoN",
+   "GoN"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "정보보안·해킹",
+   "Information security and hacking"
+  ],
+  "games": [
+   {
+    "id": "club-gon-1",
+    "type": "club-debug",
+    "title": [
+     "가상 테스트 서버 복구",
+     "Mock test-server recovery"
+    ],
+    "hint": [
+     "스위치 하나가 자기 자신과 양옆에 영향을 준다. 목표 이진 패턴 맞추기.",
+     "Each switch toggles itself and neighbors. Match the target bit pattern."
+    ],
+    "icon": "🔧",
+    "first": 18,
+    "repeat": 4
+   },
+   {
+    "id": "club-gon-2",
+    "type": "club-cipher",
+    "title": [
+     "CTF 장난감 금고",
+     "CTF toy safe"
+    ],
+    "hint": [
+     "서로 다른 숫자 3개를 입력. 정확한 자리와 포함 숫자 수를 단서로 8회 내 해독.",
+     "Guess three distinct digits. Use exact-position and present-digit clues to decode within eight attempts."
+    ],
+    "icon": "🔐",
+    "first": 18,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "include",
+  "name": [
+   "Include",
+   "Include"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "인공지능 학술",
+   "AI studies"
+  ],
+  "games": [
+   {
+    "id": "club-include-1",
+    "type": "club-spot",
+    "title": [
+     "가상 데이터셋 오류 탐지",
+     "Mock dataset anomaly hunt"
+    ],
+    "hint": [
+     "왼쪽 기준 그림과 오른쪽 그림을 비교해 달라진 4칸 찾기.",
+     "Compare reference and candidate images and find four changed tiles."
+    ],
+    "icon": "🔍",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-include-2",
+    "type": "club-debug",
+    "title": [
+     "분류기 상태판",
+     "Classifier state board"
+    ],
+    "hint": [
+     "스위치 하나가 자기 자신과 양옆에 영향을 준다. 목표 이진 패턴 맞추기.",
+     "Each switch toggles itself and neighbors. Match the target bit pattern."
+    ],
+    "icon": "🔧",
+    "first": 18,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "nups",
+  "name": [
+   "NUPS",
+   "NUPS"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "천문·물리·화학·생명·공학",
+   "Natural science and engineering"
+  ],
+  "games": [
+   {
+    "id": "club-nups-1",
+    "type": "laser",
+    "title": [
+     "광학 실험의 경로",
+     "Optics experiment path"
+    ],
+    "hint": [
+     "거울을 돌려 검출기에 빛을 보내기.",
+     "Rotate mirrors to guide light to the detector."
+    ],
+    "icon": "🔦",
+    "first": 18,
+    "repeat": 4
+   },
+   {
+    "id": "club-nups-2",
+    "type": "scale",
+    "title": [
+     "질량 보존 실험",
+     "Mass conservation experiment"
+    ],
+    "hint": [
+     "추를 조합해 목표 질량 4회 달성.",
+     "Combine weights to hit four target masses."
+    ],
+    "icon": "⚖️",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "vlab",
+  "name": [
+   "Vlab",
+   "Vlab"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "인공지능·과학퀴즈",
+   "AI and science quizzes"
+  ],
+  "games": [
+   {
+    "id": "club-vlab-1",
+    "type": "club-debug",
+    "title": [
+     "사이언스 워 상태 추론",
+     "Science War state inference"
+    ],
+    "hint": [
+     "스위치 하나가 자기 자신과 양옆에 영향을 준다. 목표 이진 패턴 맞추기.",
+     "Each switch toggles itself and neighbors. Match the target bit pattern."
+    ],
+    "icon": "🔧",
+    "first": 18,
+    "repeat": 4
+   },
+   {
+    "id": "club-vlab-2",
+    "type": "nonogram",
+    "title": [
+     "과학퀴즈 픽셀 단서",
+     "Science quiz pixel clues"
+    ],
+    "hint": [
+     "행과 열 단서로 5×5 그림 복원.",
+     "Restore a 5×5 picture from row and column clues."
+    ],
+    "icon": "🎨",
+    "first": 18,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "boardom",
+  "name": [
+   "보르덤",
+   "Boardom"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "TRPG·롤플레잉",
+   "Tabletop role-playing"
+  ],
+  "games": [
+   {
+    "id": "club-boardom-1",
+    "type": "maze",
+    "title": [
+     "거위 왕국 던전",
+     "Goose kingdom dungeon"
+    ],
+    "hint": [
+     "화살표로 7×7 미로 탈출.",
+     "Use arrows to escape the 7×7 maze."
+    ],
+    "icon": "🗺️",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-boardom-2",
+    "type": "club-cipher",
+    "title": [
+     "용의 세 숫자 수수께끼",
+     "The dragon's three-digit riddle"
+    ],
+    "hint": [
+     "서로 다른 숫자 3개를 입력. 정확한 자리와 포함 숫자 수를 단서로 8회 내 해독.",
+     "Guess three distinct digits. Use exact-position and present-digit clues to decode within eight attempts."
+    ],
+    "icon": "🔐",
+    "first": 18,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "pannoleum",
+  "name": [
+   "판놀음",
+   "Pannoleum"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "보드게임",
+   "Board games"
+  ],
+  "games": [
+   {
+    "id": "club-pannoleum-1",
+    "type": "club-tictac",
+    "title": [
+     "넙죽이 삼목 대전",
+     "Neopjuki tic-tac-toe"
+    ],
+    "hint": [
+     "가상 상대와 3판 삼목 대결, 2판 이상 승리 또는 무승부.",
+     "Play three tic-tac-toe rounds; win or draw at least twice."
+    ],
+    "icon": "⭕",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-pannoleum-2",
+    "type": "hanoi",
+    "title": [
+     "원판 전략 챌린지",
+     "Disc strategy challenge"
+    ],
+    "hint": [
+     "네 원판을 오른쪽 기둥에 옮기기.",
+     "Move four discs to the right peg."
+    ],
+    "icon": "🗼",
+    "first": 18,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "kaimusic",
+  "name": [
+   "카이뮤직",
+   "KaiMusic"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "리듬게임",
+   "Rhythm games"
+  ],
+  "games": [
+   {
+    "id": "club-kaimusic-1",
+    "type": "rhythm",
+    "title": [
+     "4레인 아케이드 오디션",
+     "Four-lane arcade audition"
+    ],
+    "hint": [
+     "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+     "Hit 8 of 12 notes in time on four lanes."
+    ],
+    "icon": "🎸",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-kaimusic-2",
+    "type": "sequence",
+    "title": [
+     "비트 패턴 기억",
+     "Beat pattern memory"
+    ],
+    "hint": [
+     "기호 순서를 기억해 3단계 재현.",
+     "Repeat symbol sequences for three rounds."
+    ],
+    "icon": "🎼",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "kaldi",
+  "name": [
+   "칼디",
+   "Kaldi"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "커피·바리스타",
+   "Coffee and barista culture"
+  ],
+  "games": [
+   {
+    "id": "club-kaldi-1",
+    "type": "scale",
+    "title": [
+     "원두 계량 대회",
+     "Bean weighing contest"
+    ],
+    "hint": [
+     "추를 조합해 목표 질량 4회 달성.",
+     "Combine weights to hit four target masses."
+    ],
+    "icon": "⚖️",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-kaldi-2",
+    "type": "club-mix",
+    "title": [
+     "카페 레시피 믹서",
+     "Café recipe mixer"
+    ],
+    "hint": [
+     "네 채널을 ± 버튼으로 조절해 목표 값과 일치시키기.",
+     "Adjust four channels with plus/minus controls to match target levels."
+    ],
+    "icon": "🎛️",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "kaiciel",
+  "name": [
+   "카이시엘",
+   "Kaiciel"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "제과제빵",
+   "Baking"
+  ],
+  "games": [
+   {
+    "id": "club-kaiciel-1",
+    "type": "scale",
+    "title": [
+     "쿠키 반죽의 황금 비율",
+     "Golden cookie dough ratio"
+    ],
+    "hint": [
+     "추를 조합해 목표 질량 4회 달성.",
+     "Combine weights to hit four target masses."
+    ],
+    "icon": "⚖️",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-kaiciel-2",
+    "type": "order",
+    "title": [
+     "마카롱 주문 폭주",
+     "Macaron order rush"
+    ],
+    "hint": [
+     "잠깐 나타난 재료 3개를 기억해 주문 4건 완성.",
+     "Remember three ingredients and complete four orders."
+    ],
+    "icon": "🍱",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "cooking",
+  "name": [
+   "궁극의 맛",
+   "Ultimate Taste"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "요리",
+   "Cooking"
+  ],
+  "games": [
+   {
+    "id": "club-cooking-1",
+    "type": "order",
+    "title": [
+     "동아리 셰프의 주문 러시",
+     "Club chef order rush"
+    ],
+    "hint": [
+     "잠깐 나타난 재료 3개를 기억해 주문 4건 완성.",
+     "Remember three ingredients and complete four orders."
+    ],
+    "icon": "🍱",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-cooking-2",
+    "type": "match3",
+    "title": [
+     "요리 재료 콤보",
+     "Ingredient combo"
+    ],
+    "hint": [
+     "인접한 두 타일을 교환해 15개 제거.",
+     "Swap adjacent tiles and clear fifteen."
+    ],
+    "icon": "🍜",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "lunatic",
+  "name": [
+   "Lunatic",
+   "Lunatic"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "스트릿댄스",
+   "Street dance"
+  ],
+  "games": [
+   {
+    "id": "club-lunatic-1",
+    "type": "rhythm",
+    "title": [
+     "스트릿댄스 카운트 배틀",
+     "Street-dance count battle"
+    ],
+    "hint": [
+     "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+     "Hit 8 of 12 notes in time on four lanes."
+    ],
+    "icon": "🎸",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-lunatic-2",
+    "type": "sequence",
+    "title": [
+     "안무 복원 챌린지",
+     "Choreography reconstruction"
+    ],
+    "hint": [
+     "기호 순서를 기억해 3단계 재현.",
+     "Repeat symbol sequences for three rounds."
+    ],
+    "icon": "🎼",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "infinite",
+  "name": [
+   "인피니트",
+   "Infinite"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "메탈·얼터너티브 메탈",
+   "Metal and alternative metal"
+  ],
+  "games": [
+   {
+    "id": "club-infinite-1",
+    "type": "rhythm",
+    "title": [
+     "메탈 리프 챌린지",
+     "Metal riff challenge"
+    ],
+    "hint": [
+     "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+     "Hit 8 of 12 notes in time on four lanes."
+    ],
+    "icon": "🎸",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-infinite-2",
+    "type": "club-mix",
+    "title": [
+     "기타와 베이스 밸런스",
+     "Guitar and bass balance"
+    ],
+    "hint": [
+     "네 채널을 ± 버튼으로 조절해 목표 값과 일치시키기.",
+     "Adjust four channels with plus/minus controls to match target levels."
+    ],
+    "icon": "🎛️",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "twilight",
+  "name": [
+   "동틀무렵",
+   "Twilight"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "모던록 밴드",
+   "Modern rock band"
+  ],
+  "games": [
+   {
+    "id": "club-twilight-1",
+    "type": "rhythm",
+    "title": [
+     "새벽 모던록 앙코르",
+     "Dawn rock encore"
+    ],
+    "hint": [
+     "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+     "Hit 8 of 12 notes in time on four lanes."
+    ],
+    "icon": "🎸",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-twilight-2",
+    "type": "club-mix",
+    "title": [
+     "리허설 믹싱 데스크",
+     "Rehearsal mixing desk"
+    ],
+    "hint": [
+     "네 채널을 ± 버튼으로 조절해 목표 값과 일치시키기.",
+     "Adjust four channels with plus/minus controls to match target levels."
+    ],
+    "icon": "🎛️",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "piast",
+  "name": [
+   "PIAST",
+   "PIAST"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "피아노 연주",
+   "Piano performance"
+  ],
+  "games": [
+   {
+    "id": "club-piast-1",
+    "type": "sequence",
+    "title": [
+     "기억 속 건반",
+     "Keys from memory"
+    ],
+    "hint": [
+     "기호 순서를 기억해 3단계 재현.",
+     "Repeat symbol sequences for three rounds."
+    ],
+    "icon": "🎼",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-piast-2",
+    "type": "rhythm",
+    "title": [
+     "넙죽이 피아노 리듬",
+     "Neopjuki piano rhythm"
+    ],
+    "hint": [
+     "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+     "Hit 8 of 12 notes in time on four lanes."
+    ],
+    "icon": "🎸",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "stars",
+  "name": [
+   "별바라기",
+   "Stargazing club"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "천체 관측",
+   "Astronomical observing"
+  ],
+  "games": [
+   {
+    "id": "club-stars-1",
+    "type": "nonogram",
+    "title": [
+     "별자리 픽셀 지도",
+     "Constellation pixel map"
+    ],
+    "hint": [
+     "행과 열 단서로 5×5 그림 복원.",
+     "Restore a 5×5 picture from row and column clues."
+    ],
+    "icon": "🎨",
+    "first": 18,
+    "repeat": 4
+   },
+   {
+    "id": "club-stars-2",
+    "type": "dock",
+    "title": [
+     "별빛 정거장 접근",
+     "Starlight station approach"
+    ],
+    "hint": [
+     "추력 조절로 정지 상태 도킹.",
+     "Control thrust to dock at zero velocity."
+    ],
+    "icon": "🛰️",
+    "first": 18,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "photo",
+  "name": [
+   "빛따라",
+   "Bittara"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "사진",
+   "Photography"
+  ],
+  "games": [
+   {
+    "id": "club-photo-1",
+    "type": "club-spot",
+    "title": [
+     "두 장의 캠퍼스 사진",
+     "Two campus pictures"
+    ],
+    "hint": [
+     "왼쪽 기준 그림과 오른쪽 그림을 비교해 달라진 4칸 찾기.",
+     "Compare reference and candidate images and find four changed tiles."
+    ],
+    "icon": "🔍",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-photo-2",
+    "type": "nonogram",
+    "title": [
+     "흑백 사진 복원",
+     "Monochrome photo restoration"
+    ],
+    "hint": [
+     "행과 열 단서로 5×5 그림 복원.",
+     "Restore a 5×5 picture from row and column clues."
+    ],
+    "icon": "🎨",
+    "first": 18,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "mindfreak",
+  "name": [
+   "MindFreak",
+   "MindFreak"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "마술·타로",
+   "Magic and tarot"
+  ],
+  "games": [
+   {
+    "id": "club-mindfreak-1",
+    "type": "pairs",
+    "title": [
+     "사라진 마술 카드",
+     "The missing magic cards"
+    ],
+    "hint": [
+     "12장 카드에서 여섯 짝 찾기.",
+     "Find six pairs among twelve cards."
+    ],
+    "icon": "🃏",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-mindfreak-2",
+    "type": "club-cipher",
+    "title": [
+     "마술사의 숫자 상자",
+     "The magician's number box"
+    ],
+    "hint": [
+     "서로 다른 숫자 3개를 입력. 정확한 자리와 포함 숫자 수를 단서로 8회 내 해독.",
+     "Guess three distinct digits. Use exact-position and present-digit clues to decode within eight attempts."
+    ],
+    "icon": "🔐",
+    "first": 18,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "theater",
+  "name": [
+   "이박터",
+   "Ibak-teo"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "연극",
+   "Theater"
+  ],
+  "games": [
+   {
+    "id": "club-theater-1",
+    "type": "club-editor",
+    "title": [
+     "뒤섞인 연극 큐시트",
+     "Scrambled theater cues"
+    ],
+    "hint": [
+     "단서를 읽고 서로 다른 다섯 제작 단계를 올바른 순서로 선택.",
+     "Read workflow clues and select five stages in the correct order."
+    ],
+    "icon": "📝",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-theater-2",
+    "type": "sequence",
+    "title": [
+     "무대 암전 신호",
+     "Blackout stage signals"
+    ],
+    "hint": [
+     "기호 순서를 기억해 3단계 재현.",
+     "Repeat symbol sequences for three rounds."
+    ],
+    "icon": "🎼",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "lp",
+  "name": [
+   "LP",
+   "LP"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "작곡",
+   "Composition"
+  ],
+  "games": [
+   {
+    "id": "club-lp-1",
+    "type": "club-mix",
+    "title": [
+     "가상 데모 트랙 믹싱",
+     "Demo track mixing"
+    ],
+    "hint": [
+     "네 채널을 ± 버튼으로 조절해 목표 값과 일치시키기.",
+     "Adjust four channels with plus/minus controls to match target levels."
+    ],
+    "icon": "🎛️",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-lp-2",
+    "type": "rhythm",
+    "title": [
+     "새로운 리듬 스케치",
+     "New rhythm sketch"
+    ],
+    "hint": [
+     "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+     "Hit 8 of 12 notes in time on four lanes."
+    ],
+    "icon": "🎸",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ }
+];
+for(const c of CLUBS)for(const g of c.games)G.push({...g,club:c.id,room:"outdoor:"+c.site,site:c.site});
+for(const c of CLUBS)c.checked="2026-12-04";
+const CLUB_BY=new Map(CLUBS.map(c=>[c.id,c]));
 const BY=new Map(G.map(g=>[g.id,g]));
 const shuffled=(xs,rng)=>{const a=xs.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const nums=n=>Array.from({length:n},(_,i)=>i);
@@ -110,8 +1716,66 @@ function createExtra(g,rng=Math.random){
  return {game:g,state:s,tick,action,abort:()=>finish(false),helpers:{matchMove,trace,rotate,fitCells}};
 }
 
+// Club-specific game mechanics; the shared reward ledger remains unchanged.
+function createClub(g,rng=Math.random){
+ const s={id:g.id,type:g.type,time:0,limit:65,status:"playing",score:0,goal:1,attempts:0,errors:0,revision:0,moves:0};
+ const rand=n=>Math.floor(rng()*n),arr=nums,shuffle=a=>shuffled(a,rng),rev=()=>s.revision++;
+ const finish=win=>{if(s.status==="playing"){s.status=win?"won":"lost";rev();}};
+ const step=(pos,d,n=6)=>{const dirs=[[0,-1],[1,0],[0,1],[-1,0]],v=dirs[d];if(!v)return -1;const x=pos%n+v[0],y=Math.floor(pos/n)+v[1];return x<0||x>=n||y<0||y>=n?-1:y*n+x;};
+ const snakeFood=()=>{const blocked=new Set(s.snake.slice(1)),todo=[s.snake[0]],seen=new Set(todo);for(let i=0;i<todo.length;i++)for(let d=0;d<4;d++){const p=step(todo[i],d);if(p>=0&&!blocked.has(p)&&!seen.has(p)){seen.add(p);todo.push(p);}}const free=todo.filter(i=>!s.snake.includes(i));if(!free.length){finish(false);return;}s.food=free[rand(free.length)];};
+ const keeperLane=()=>{const p=s.keeper+s.shift;return p<0||p>2?s.keeper-s.shift:p;};
+ const goalRound=()=>{s.keeper=rand(3);s.shift=rand(2)?1:-1;};
+ const toggle=(bits,i)=>{for(let j=Math.max(0,i-1);j<=Math.min(bits.length-1,i+1);j++)bits[j]^=1;};
+ const same=(a,b)=>a.every((v,i)=>v===b[i]);
+ const workflows={
+  "ee-news":[["취재 주제 결정","Choose a story"],["자료와 인터뷰 수집","Gather sources and interviews"],["사실·인용 확인","Verify facts and quotes"],["원고 편집·교정","Edit and proofread"],["발행","Publish"]],
+  "icists":[["발표자·주제 확정","Confirm speakers and topics"],["장소·일정 배정","Assign venue and schedule"],["장비 리허설","Rehearse equipment"],["발표 진행","Run the sessions"],["피드백 정리","Collect feedback"]],
+  "theater":[["대본 읽기","Read the script"],["동선·배역 연습","Rehearse blocking and roles"],["조명·음향 리허설","Rehearse lighting and sound"],["공연","Perform"],["무대 정리","Clear the stage"]]
+ };
+ const waste=[
+  [["깨끗한 신문","Clean newspaper"],0],[["깨끗한 종이 상자","Clean cardboard"],0],[["깨끗한 복사용지","Clean copy paper"],0],[["깨끗한 종이 봉투","Clean paper bag"],0],[["깨끗한 PET 물병","Clean PET bottle"],1],[["깨끗한 플라스틱 용기","Clean plastic container"],1],[["깨끗한 플라스틱 뚜껑","Clean plastic lid"],1],[["깨끗한 플라스틱 트레이","Clean plastic tray"],1],[["사용한 휴지","Used tissue"],2],[["오염된 물티슈","Used wet wipe"],2],[["사용한 마스크","Used face mask"],2],[["깨진 도자기 조각","Broken ceramic piece"],2]
+ ];
+ const winlines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ const winner=b=>{for(const [a,c,d] of winlines)if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];return b.every(Boolean)?3:0;};
+ const ticRound=()=>{s.board=Array(9).fill(0);s.round=s.attempts+1;};
+ const ticFinish=w=>{s.lastRound=w;s.attempts++;if(w===1||w===3)s.score++;if(s.score>=s.goal)finish(true);else if(s.attempts>=3||s.score+3-s.attempts<s.goal)finish(false);else ticRound();};
+ const opponent=()=>{const free=arr(9).filter(i=>!s.board[i]);for(const mark of [2,1])for(const i of free){const b=s.board.slice();b[i]=mark;if(winner(b)===mark)return i;}return free.includes(4)?4:free[rand(free.length)];};
+ switch(s.type){
+  case "club-snake":s.snake=[14,13,12];s.goal=6;s.limit=85;snakeFood();break;
+  case "club-balance":s.goal=8;s.value=0;s.drift=rand(3)-1;s.limit=55;break;
+  case "club-cipher":s.secret=shuffle(arr(6)).slice(0,3);s.guess=[];s.history=[];s.limit=100;break;
+  case "club-goal":s.goal=4;s.limit=40;goalRound();break;
+  case "club-mix":s.goal=4;s.levels=arr(4).map(()=>rand(6));s.target=arr(4).map(()=>1+rand(5));if(same(s.levels,s.target))s.levels[0]=(s.levels[0]+1)%6;s.score=s.levels.filter((x,i)=>x===s.target[i]).length;s.limit=60;break;
+  case "club-editor":s.cards=workflows[g.club]||workflows["ee-news"];s.order=shuffle(arr(5));s.chosen=[];s.goal=5;s.limit=55;break;
+  case "club-spot":s.base=arr(16).map(()=>rand(6));s.candidate=s.base.slice();s.differences=shuffle(arr(16)).slice(0,4);for(const i of s.differences)s.candidate[i]=(s.candidate[i]+1+rand(5))%6;s.found=[];s.goal=4;s.limit=45;break;
+  case "club-debug":s.bits=arr(7).map(()=>rand(2));s.target=s.bits.slice();s.scramble=shuffle(arr(7)).slice(0,3+rand(3));s.scramble.forEach(i=>toggle(s.target,i));if(same(s.bits,s.target)){toggle(s.target,0);s.scramble.push(0);}s.limit=55;break;
+  case "club-sorteco":s.items=shuffle(waste).slice(0,10);s.goal=8;s.limit=45;break;
+  case "club-tictac":s.goal=2;s.limit=90;ticRound();break;
+  default:throw Error("Unknown club game type "+s.type);
+ }
+ function tick(dt){if(s.status!=="playing"||!Number.isFinite(dt)||dt<=0)return;s.time+=dt;if(s.time>=s.limit)finish(false);}
+ function action(v){
+  if(s.status!=="playing"||!Number.isInteger(v)||v<0)return false;
+  switch(s.type){
+   case "club-snake":{if(v>3)return false;const p=step(s.snake[0],v),grow=p===s.food,body=grow?s.snake:s.snake.slice(0,-1);if(p<0||body.includes(p)){finish(false);break;}s.snake.unshift(p);if(grow){s.score++;if(s.score===s.goal)finish(true);else snakeFood();}else s.snake.pop();s.moves++;break;}
+   case "club-balance":if(v>2)return false;s.value+=s.drift+v-1;s.attempts++;if(Math.abs(s.value)<=1)s.score++;if(Math.abs(s.value)>3||s.attempts>=12&&s.score<s.goal)finish(false);else if(s.score>=s.goal)finish(true);else s.drift=rand(3)-1;break;
+   case "club-cipher":if(v===6){if(!s.guess.length)return false;s.guess.pop();break;}if(v===7){if(s.guess.length!==3)return false;const exact=s.guess.filter((x,i)=>x===s.secret[i]).length,present=s.guess.filter(x=>s.secret.includes(x)).length;s.history.push({digits:s.guess.slice(),exact,present:present-exact});s.attempts++;s.guess=[];if(exact===3){s.score=1;finish(true);}else if(s.attempts>=8)finish(false);break;}if(v>=6||s.guess.length>=3||s.guess.includes(v))return false;s.guess.push(v);break;
+   case "club-goal":if(v>2)return false;s.attempts++;s.lastKeeper=keeperLane();s.lastShot=v;if(v!==s.lastKeeper)s.score++;if(s.score>=s.goal)finish(true);else if(s.attempts>=7||s.score+7-s.attempts<s.goal)finish(false);else goalRound();break;
+   case "club-mix":{if(v>7)return false;const ch=Math.floor(v/2),val=s.levels[ch]+(v%2?1:-1);if(val<0||val>5)return false;s.levels[ch]=val;s.moves++;s.score=s.levels.filter((x,i)=>x===s.target[i]).length;if(s.score===4)finish(true);break;}
+   case "club-editor":if(v>4||s.chosen.includes(v))return false;if(v!==s.chosen.length){s.errors++;if(s.errors>=3)finish(false);break;}s.chosen.push(v);s.score=s.chosen.length;if(s.score===5)finish(true);break;
+   case "club-spot":if(v>=16||s.found.includes(v))return false;if(!s.differences.includes(v)){if(++s.errors>=3)finish(false);break;}s.found.push(v);s.score=s.found.length;if(s.score===4)finish(true);break;
+   case "club-debug":if(v>=7)return false;toggle(s.bits,v);s.moves++;if(same(s.bits,s.target)){s.score=1;finish(true);}else if(s.moves>=18)finish(false);break;
+   case "club-sorteco":if(v>=3)return false;if(v===s.items[s.attempts][1])s.score++;s.attempts++;if(s.score>=s.goal)finish(true);else if(s.attempts>=10||s.score+10-s.attempts<s.goal)finish(false);break;
+   case "club-tictac":{if(v>=9||s.board[v])return false;s.board[v]=1;let w=winner(s.board);if(w){ticFinish(w);break;}s.board[opponent()]=2;w=winner(s.board);if(w)ticFinish(w);break;}
+  }
+  rev();return true;
+ }
+ return {game:g,state:s,tick,action,abort:()=>finish(false),helpers:{step,keeperLane,winner}};
+}
+
 function create(id,rng=Math.random){
  const g=BY.get(id);if(!g)throw Error("Unknown arcade game "+id);
+ if(g.type.startsWith("club-"))return createClub(g,rng);
  if(!["timing","reaction","catch","sequence","order","sort","classify","pairs","maze","lights","slide"].includes(g.type))return createExtra(g,rng);
  const s={id,type:g.type,time:0,limit:45,status:"playing",score:0,goal:1,attempts:0,errors:0,revision:0,last:-100};
  const finish=win=>{if(s.status!=="playing")return;s.status=win?"won":"lost";s.revision++;};
@@ -178,5 +1842,5 @@ function reward(ledger,id,day){
  else if((l.repeats[id]||0)<2&&l.repeatXP+g.repeat<=30){xp=g.repeat;l.repeats[id]=(l.repeats[id]||0)+1;l.repeatXP+=xp;}
  return {xp,ledger:l,first};
 }
-root.KaistArcadeRules={games:G,byId:BY,create,reward,symbols,foods,docs,adj};
+root.KaistArcadeRules={games:G,byId:BY,clubs:CLUBS,clubById:CLUB_BY,create,reward,symbols,foods,docs,adj};
 })(typeof window==="undefined"?globalThis:window);
