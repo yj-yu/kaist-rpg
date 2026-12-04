@@ -7,7 +7,7 @@
     const jackets = ["#a55630", "#39785a", "#85609a", "#3769a9", "#977329", "#a84862"];
     let socket = null, room = null, id = null, token = "", host = null, claims = {};
     let state = "offline", reason = "", retry = 0, retryTimer, welcomeTimer, lastPose = "", poseClock = 0;
-    let previousJacket = null, waitingForNetwork = false;
+    let previousJacket = null, waitingForNetwork = false, interruptedSocket = null;
     function status() {
       return {state, reason, room: room?.key || "", name: room?.name || "", endpoint: room?.endpoint || "",
         count: state === "online" ? peers.size + 1 : 0};
@@ -192,7 +192,7 @@
     }
     function drop() {
       clearTimeout(welcomeTimer); clearTimeout(retryTimer);
-      waitingForNetwork = false;
+      waitingForNetwork = false; interruptedSocket = null;
       const old = socket;
       if (old) {
         old.onclose = old.onopen = old.onmessage = old.onerror = null;
@@ -227,8 +227,17 @@
       retry++;
       connect();
     }
+    function noticeOffline() {
+      // Preserve the close event (including permanent server errors) while offline.
+      if (socket && navigator.onLine === false) interruptedSocket = socket;
+    }
     function recoverNetwork() {
-      if (!room || socket || state !== "retrying" || navigator.onLine === false) return;
+      if (navigator.onLine === false) return;
+      // A half-open socket may still look connected after switching networks.
+      // Replace only the socket that actually saw an offline interval.
+      if (socket && interruptedSocket === socket && socket.readyState < WebSocket.CLOSING)
+        lost(1006);
+      if (!room || socket || state !== "retrying") return;
       clearTimeout(retryTimer);
       retry = 0;
       retryConnection();
@@ -374,14 +383,15 @@
       }
     };
     document.addEventListener("visibilitychange", () => {
-      send({t: "visible", value: !document.hidden});
       if (!document.hidden) {
-        // A suspended tab may miss the online event. Resume only a retry
-        // that actually paused offline, not ordinary server backoff.
-        if (waitingForNetwork) recoverNetwork();
-        publishPose(true);
+        // A suspended tab may miss the network recovery event.
+        noticeOffline();
+        if (waitingForNetwork || interruptedSocket) recoverNetwork();
       }
+      send({t: "visible", value: !document.hidden});
+      if (!document.hidden) publishPose(true);
     });
+    addEventListener("offline", noticeOffline);
     addEventListener("online", recoverNetwork);
     addEventListener("pagehide", () => { if (room) leave(); });
     K.onFrame(dt => {

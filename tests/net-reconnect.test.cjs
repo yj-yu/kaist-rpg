@@ -155,4 +155,76 @@ for(const code of [4003,4004]){
   eq(s.sockets.length,1,"foreground cannot retry permanent failure");
   eq(s.K.net.status().state,"error","permanent failure stays terminal");
 }
+// A half-open socket may never emit close during a network switch.
+{
+  const s=setup();s.join();s.last().welcome();
+  const stale=s.last(), lateClose=stale.onclose, lateMessage=stale.onmessage;
+  s.network(false);s.advance(120000);
+  eq(s.sockets.length,1,"offline event does not waste connection attempts");
+  s.network(true);
+  eq(s.sockets.length,2,"recovery replaces the interrupted socket without waiting for close");
+  eq(stale.readyState,3,"interrupted socket is closed");
+  eq(s.last().url.searchParams.get("resume"),"test-resume","replacement preserves resume");
+  eq(s.last().url.searchParams.get("name"),"한글","replacement preserves nickname");
+  eq(s.last().url.searchParams.get("room"),"kaist-plaza","replacement preserves room");
+  lateClose({code:1006});
+  lateMessage({data:JSON.stringify({t:"welcome",id:"stale",token:"stale",players:[],hp:100})});
+  eq(s.K.net.status().state,"retrying","late old socket events are ignored");
+  s.last().welcome();eq(s.K.net.id,"p1","replacement welcome owns session");
+  s.advance(120000);eq(s.sockets.length,2,"no stale timeout opens another socket");
+}
+{
+  const s=setup();s.join();s.network(false);s.network(true);
+  eq(s.sockets.length,2,"network switch replaces an interrupted pending connection");
+  eq(s.last().url.searchParams.get("resume"),null,"no invented resume token");
+  s.last().welcome();s.advance(9000);
+  eq(s.K.net.status().state,"online","old welcome timer cannot interrupt replacement");
+}
+{
+  const s=setup();s.join();s.last().welcome();s.visible(false);
+  s.network(false);s.navigator.onLine=true;s.visible(true);
+  eq(s.sockets.length,2,"foreground replaces interrupted socket without online event");
+  eq(s.last().url.searchParams.get("resume"),"test-resume","foreground preserves resume");
+}
+{
+  const s=setup();s.join();s.last().welcome();
+  s.navigator.onLine=false;s.visible(true);
+  eq(s.sockets.length,1,"foreground while offline waits");
+  s.navigator.onLine=true;s.visible(true);
+  eq(s.sockets.length,2,"foreground can observe missed offline event");
+}
+for(const code of [4003,4004]){
+  const s=setup();s.join();s.last().welcome();s.network(false);s.last().lose(code);
+  s.network(true);s.advance(120000);
+  eq(s.sockets.length,1,"permanent online close is honored during offline interval");
+  eq(s.K.net.status().state,"error","permanent online close remains terminal");
+}
+{
+  const s=setup();s.join();s.last().welcome();s.network(true);s.visible(false);s.visible(true);
+  s.advance(120000);eq(s.sockets.length,1,"healthy quiet room is not disconnected");
+  eq(s.K.net.status().state,"online","healthy room stays online");
+}
+{
+  const s=setup();s.join();s.last().welcome();s.network(false);s.K.net.leave();s.network(true);
+  eq(s.sockets.length,1,"cancelled interrupted socket is not reopened");
+  eq(s.K.net.status().state,"offline","cancel remains offline");
+}
+{
+  const s=setup();s.join();s.last().welcome();s.network(false);s.navigator.onLine=true;
+  s.join("other");s.network(true);s.visible(true);
+  eq(s.sockets.length,2,"room switch clears old interrupted socket");
+  eq(s.last().url.searchParams.get("room"),"kaist-other","new room stays selected");
+}
+{
+  const s=setup();s.join();s.last().welcome();s.network(false);s.network(false);
+  s.network(true);s.network(true);s.visible(true);
+  eq(s.sockets.length,2,"duplicate events do not create duplicate sockets");
+}
+{
+  const s=setup();s.join();s.last().welcome();s.network(false);
+  s.last().readyState=2;s.network(true);
+  eq(s.sockets.length,1,"closing socket can deliver terminal close");
+  s.last().lose(4003);s.advance(120000);
+  eq(s.K.net.status().state,"error","terminal close is not converted to retry");
+}
 console.log(checks+" network reconnect checks passed");
