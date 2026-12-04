@@ -113,9 +113,9 @@ module.exports=async({browser,base,out})=>{
    assert.equal(await page.locator("#ka-lab-dept option").count(),20);
    assert.match(await page.locator("#gk-menu-body").innerText(),/2312/);
    await page.locator("#ka-lab-filter").selectOption("published");
-   assert.equal(await page.locator("#ka-menu-lab option").count(),97);
+   assert.equal(await page.locator("#ka-menu-lab option").count(),100);
    await page.locator("#ka-lab-filter").selectOption("hub");
-   assert.equal(await page.locator("#ka-menu-lab option").count(),51);
+   assert.equal(await page.locator("#ka-menu-lab option").count(),48);
    await page.locator("#ka-lab-filter").selectOption("all");
    await page.locator("#ka-lab-search").fill("ae-fdcl");
    assert.equal(await page.locator("#ka-menu-lab option").count(),1);
