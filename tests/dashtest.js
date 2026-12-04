@@ -4,7 +4,7 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 (async () => {
   const port = 8900 + Math.floor(Math.random() * 90);
-  const srv = spawn(process.execPath, [process.env.UNIV_SERVER_JS || path.join(__dirname, "..", "..", "univ-rpg-template", "server", "index.js") /* KAIST server/는 옛 방 서버라 공용 월드 서버로 이 폴더를 서빙 */], { env: { ...process.env, PORT: port, HOST: "127.0.0.1", STATIC_ROOT: path.join(__dirname, "..") }, stdio: "inherit" });
+  const srv = spawn(process.execPath, [process.env.UNIV_SERVER_JS || path.join(__dirname, "..", "..", "univ-rpg-template", "server", "index.js")], { env: { ...process.env, PORT: port, HOST: "127.0.0.1", STATIC_ROOT: path.join(__dirname, "..") }, stdio: "inherit" });
   await new Promise(r => setTimeout(r, 1500));
   const ws = `ws://127.0.0.1:${port}/ws`, base = `http://127.0.0.1:${port}/?gfx=low&server=${encodeURIComponent(ws)}`;
   const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader"] });
@@ -22,7 +22,10 @@ const { chromium } = require("playwright");
     const t = await b.page.evaluate(() => window.__g.dash.target);
     console.log("flag:", JSON.stringify(t));
     await b.page.evaluate(t => { const P = window.__g.player.pos; P.x = t.x + 2; P.z = t.z; }, t); // b가 깃발 옆으로
+    if (!/^[⬆↗➡↘⬇↙⬅↖]/.test(await b.page.evaluate(() => document.getElementById("campus-dash").textContent))) throw Error("화살표 없음");
     await until(b.page, () => window.__g.dash.rank === 1);
+    const tm = await b.page.evaluate(t => [window.__g.dash.times[0], window.__g.dash.best[t.label]], t); console.log("time/best", tm);
+    if (!(tm[0] > 0 && tm[1] > 0)) throw Error("기록 없음");
     await until(a.page, () => document.getElementById("toasts").innerText.includes("1등"));
     await b.page.evaluate(() => { document.getElementById("c-close")?.click(); }); await new Promise(r => setTimeout(r, 800));
     await b.page.screenshot({ path: (process.argv[2] || "/tmp") + "/dash.png" });
