@@ -248,6 +248,27 @@
     }
     const card = document.getElementById("card");
     const fleetKeys = {Space:"lift", ControlLeft:"boost", ControlRight:"boost", KeyR:"roof"};
+    const fleetKeyVehicles = {}, fleetTouch = new Map();
+    const heldFleetCodes = {lift:["Space"], boost:["ControlLeft", "ControlRight"]};
+    function fleetKeyHeld(control, vehicle) {
+      return !!vehicle && (control === "lift" ? fleetKeyVehicles.Space === vehicle :
+        control === "boost" && (fleetKeyVehicles.ControlLeft === vehicle || fleetKeyVehicles.ControlRight === vehicle));
+    }
+    function syncFleetSpecials(vehicle, transition) {
+      for (const control in heldFleetCodes) {
+        let changed = false;
+        const owner = fleetTouch.get(control);
+        if (owner && (transition || !vehicle || owner.vehicle !== vehicle)) {
+          fleetTouch.delete(control); changed = true;
+        }
+        for (const code of heldFleetCodes[control]) {
+          if (fleetKeyVehicles[code] && (transition || fleetKeyVehicles[code] !== vehicle)) {
+            delete fleetKeyVehicles[code]; changed = true;
+          }
+        }
+        if (changed && !fleetTouch.has(control) && !fleetKeyHeld(control, vehicle)) K.vehicles.setSpecial(control,false);
+      }
+    }
     function punch() { if (!K.gooseCinema?.active && card.hidden && !document.querySelector("dialog[open]") && !K.waterbirds?.honk()) K.combat.punch(); }
     function interact() {
       if(P.jumping || K.gooseCinema?.active || document.querySelector("dialog[open]")) return;
@@ -269,7 +290,11 @@
       // A held key must not restart movement after focus or visibility cleared input.
       if (e.repeat) return;
       keys[e.code] = true;
-      if (card.hidden && K.vehicles.active && fleetKeys[e.code]) K.vehicles.setSpecial(fleetKeys[e.code],true);
+      if (card.hidden && K.vehicles.active && !K.vehicles.transition && fleetKeys[e.code]) {
+        const control = fleetKeys[e.code];
+        if (control !== "roof") fleetKeyVehicles[e.code] = K.vehicles.active;
+        K.vehicles.setSpecial(control,true);
+      }
       recordInput(e.timeStamp);
       if (e.code === "KeyG") toggleGoose();
       if (e.code === "KeyE" || e.code === "Enter") interact();
@@ -278,7 +303,8 @@
     addEventListener("keyup", e => {
       keys[e.code] = false;
       const control = fleetKeys[e.code];
-      if (control && !(control === "boost" && (keys.ControlLeft || keys.ControlRight))) K.vehicles.setSpecial(control,false);
+      delete fleetKeyVehicles[e.code];
+      if (control && !fleetTouch.has(control) && !fleetKeyHeld(control, K.vehicles.active)) K.vehicles.setSpecial(control,false);
       recordInput(e.timeStamp);
     });
     const cv = K.renderer.domElement; let drag = null, freeLook = 0;
@@ -327,9 +353,20 @@
         button.addEventListener("click", () => K.vehicles.setSpecial(control,true));
       } else {
         button.addEventListener("pointerdown", e => {
-          button.setPointerCapture(e.pointerId); K.vehicles.setSpecial(control,true);
+          const vehicle = K.vehicles.active, transition = K.vehicles.transition;
+          syncFleetSpecials(vehicle, transition);
+          if (!vehicle || transition || fleetTouch.has(control)) return;
+          button.setPointerCapture(e.pointerId);
+          fleetTouch.set(control, {id:e.pointerId, vehicle});
+          K.vehicles.setSpecial(control,true);
         });
-        button.addEventListener("lostpointercapture", () => K.vehicles.setSpecial(control,false));
+        function releaseSpecial(e) {
+          const owner = fleetTouch.get(control);
+          if (!owner || owner.id !== e.pointerId) return;
+          fleetTouch.delete(control);
+          if (!fleetKeyHeld(control, K.vehicles.active)) K.vehicles.setSpecial(control,false);
+        }
+        for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) button.addEventListener(event, releaseSpecial);
       }
     }
     document.getElementById("b-act").addEventListener("click", interact);
@@ -362,6 +399,8 @@
     cv.addEventListener("touchcancel", endTouch, { passive: true });
     function clearInput() {
       for (const code of Object.keys(keys)) delete keys[code];
+      fleetTouch.clear();
+      for (const code of Object.keys(fleetKeyVehicles)) delete fleetKeyVehicles[code];
       K.vehicles?.setSpecial("lift",false); K.vehicles?.setSpecial("boost",false);
       resetStick(); resetBrake(); tp.clear(); pinch = 0; drag = null;
       changes.length = 0; footInput = readInput();
@@ -461,6 +500,7 @@
       const entry = K.vehicles.transition;
       const vehicle = K.vehicles.active, driving = !!vehicle;
       syncTouchBrake(vehicle, entry);
+      syncFleetSpecials(vehicle, entry);
       freeLook = Math.max(0, freeLook - dt);
       K.vehicles.update(dt);
       if (eyeLevel && !canUseEyeLevel()) eyeLevel = false;

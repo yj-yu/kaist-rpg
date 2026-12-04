@@ -8,7 +8,7 @@ function run(source, assert) {
   assert(start >= 0 && end > start, "player input handler must exist");
   const register = new Function("addEventListener", "document", "card", "K", "P", "keys",
     "fleetKeys", "recordInput", "toggleGoose", "interact", "punch",
-    "let jumpVelocity = 0;\n" + source.slice(start, end) + "\nreturn () => jumpVelocity;");
+    "let jumpVelocity = 0; const fleetKeyVehicles = {};\n" + source.slice(start, end) + "\nreturn () => jumpVelocity;");
   function press(code, {focused=false, vehicle=false, modal=false, cardHidden=true, repeat=false, input=false, goose=false} = {}) {
     let handler, prevented=false, recorded=0, acted=0, emitted=[], specials=[], keys={};
     const K = {vehicles:{active:vehicle, transition:false, setSpecial:(...a)=>specials.push(a)},
@@ -59,7 +59,7 @@ function checkFocusTransitions(source, assert, modernOrientation = true) {
   const end = source.indexOf("    /* 이동 + 충돌", start);
   assert(start >= 0 && end > start, "player input section must exist");
   const register = new Function("document", "addEventListener", "K", "P", "matchMedia", "tilt", "zoom", "jumpVelocity", "screen",
-    source.slice(start, end) + "\nreturn {keys, changes, readInput, foot:()=>footInput, brake:()=>touchBrake, syncBrake:()=>syncTouchBrake(K.vehicles.active,K.vehicles.transition)};");
+    source.slice(start, end) + "\nreturn {keys, changes, readInput, foot:()=>footInput, brake:()=>touchBrake, syncBrake:()=>syncTouchBrake(K.vehicles.active,K.vehicles.transition), syncSpecials:()=>{if(typeof syncFleetSpecials===\"function\")syncFleetSpecials(K.vehicles.active,K.vehicles.transition);}};");
   const element = () => ({events:{}, hidden:true, firstElementChild:{style:{}},
     addEventListener(type, fn){(this.events[type] ||= []).push(fn);},
     fire(type, e){for(const fn of this.events[type] || []) fn(e);},
@@ -68,7 +68,10 @@ function checkFocusTransitions(source, assert, modernOrientation = true) {
   const elements = Object.fromEntries(["card","stick","b-punch","b-act"].map(id=>[id,element()]));
   const specials = {};
   doc.getElementById=id=>elements[id];
-  doc.querySelector=()=>null; doc.querySelectorAll=()=>[];
+  doc.querySelector=()=>null;
+  const boost=element(), lift=element(), roof=element();
+  boost.dataset={fleet:"boost"}; lift.dataset={fleet:"lift"}; roof.dataset={fleet:"roof"};
+  doc.querySelectorAll=()=>[boost,lift,roof];
   const K = {renderer:{domElement:canvas}, mobile:true,
     vehicles:{active:true,setSpecial:(control,on)=>{specials[control]=on;}},
     combat:{}, waterbirds:{}, emit(){}};
@@ -165,6 +168,60 @@ function checkFocusTransitions(source, assert, modernOrientation = true) {
   K.vehicles.active=null; state.syncBrake();
   brake.fire("pointerdown",{pointerId:20});
   check(!state.brake(),"on-foot punch cannot acquire a vehicle brake");
+  const roadster={modelId:"roadster"};
+  K.vehicles.active=roadster; K.vehicles.transition=null;
+  for (const [button,control,code] of [[boost,"boost","ControlLeft"],[lift,"lift","Space"]]) {
+    button.fire("pointerdown",{pointerId:21});
+    check(specials[control]===true,control+" owner engages");
+    button.fire("pointerdown",{pointerId:22});
+    button.fire("lostpointercapture",{pointerId:22});
+    check(specials[control]===true,control+" second finger cannot release owner");
+    button.fire("pointerup",{pointerId:21});
+    check(specials[control]===false,control+" owner pointerup releases");
+    button.fire("pointerdown",{pointerId:23});
+    button.fire("pointercancel",{pointerId:23});
+    check(specials[control]===false,control+" cancel releases");
+    button.fire("pointerdown",{pointerId:24});
+    button.fire("lostpointercapture",{pointerId:23});
+    check(specials[control]===true,control+" stale capture loss ignored");
+    key(code);
+    button.fire("pointerup",{pointerId:24});
+    check(specials[control]===true,control+" keyboard retains control after touch release");
+    button.fire("pointerdown",{pointerId:25});
+    windowEvents.fire("keyup",{code,timeStamp:30});
+    check(specials[control]===true,control+" touch retains control after keyboard release");
+    button.fire("lostpointercapture",{pointerId:25});
+    check(specials[control]===false,control+" last owner releases");
+    button.fire("pointerdown",{pointerId:26});
+    focus(editor);
+    check(specials[control]===false,control+" editor clears owner");
+    button.fire("pointerdown",{pointerId:27});
+    button.fire("lostpointercapture",{pointerId:26});
+    check(specials[control]===true,control+" stale editor pointer ignored");
+    K.vehicles.active=null; K.vehicles.transition={vehicle:roadster,exiting:true}; state.syncSpecials();
+    check(specials[control]===false,control+" exit clears owner");
+    button.fire("pointerdown",{pointerId:28});
+    check(specials[control]===false,control+" transition blocks new touch");
+    K.vehicles.active=roadster; K.vehicles.transition=null; state.syncSpecials();
+    button.fire("pointerdown",{pointerId:29});
+    button.fire("lostpointercapture",{pointerId:27});
+    check(specials[control]===true,control+" reentry requires fresh owner");
+    K.vehicles.active={modelId:"roadster"}; state.syncSpecials();
+    check(specials[control]===false,control+" vehicle switch clears owner");
+    K.vehicles.active=roadster;
+  }
+  key("ControlLeft"); key("ControlRight");
+  windowEvents.fire("keyup",{code:"ControlLeft",timeStamp:31});
+  check(specials.boost===true,"other Control key retains boost");
+  windowEvents.fire("keyup",{code:"ControlRight",timeStamp:32});
+  check(specials.boost===false,"last Control key releases boost");
+  key("ControlLeft");
+  K.vehicles.active=null; state.syncSpecials();
+  K.vehicles.active=roadster; state.syncSpecials();
+  boost.fire("pointerdown",{pointerId:31});
+  boost.fire("pointerup",{pointerId:31});
+  check(specials.boost===false,"keyboard held from previous vehicle cannot keep touch boost on");
+  windowEvents.fire("keyup",{code:"ControlLeft",timeStamp:33});
   return n;
 }
 console.log(checkFocusTransitions(source,assert)+" player input transition checks passed (Screen Orientation API)");
