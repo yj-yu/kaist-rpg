@@ -144,7 +144,7 @@ K.onBuilt(()=>{
    note(s.chosen.map(i=>P(s.cards[i])).join(" → "));note(L("남은 실수 기회 ","Mistakes left ")+(3-s.errors));return;
   }
   if(s.type==="club-spot"){
-   const icons=["◆","●","▲","■","★","☀"];note(L("기준 그림","Reference"));boardCells(s.base.map(i=>icons[i]),4);
+   const icons=["◆","●","▲","◇","★","☀"];note(L("기준 그림","Reference"));boardCells(s.base.map(i=>icons[i]),4);
    note(L("달라진 칸을 고르세요.","Select the changed tiles."));buttons(s.candidate.map((v,i)=>[icons[v],i,s.found.includes(i),s.found.includes(i)]),4);return;
   }
   if(s.type==="club-debug"){
@@ -155,7 +155,7 @@ K.onBuilt(()=>{
    board.append(el("div",P(s.items[s.attempts][0]),"ka-memory"));buttons([[L("종이","Paper"),0],[L("플라스틱","Plastic"),1],[L("일반 쓰레기","General waste"),2]],3);note(L("가상 분류 규칙입니다. 실제 배출은 현지 안내를 따르세요.","Fictional sorting rules. Follow local instructions for real waste."));return;
   }
   if(s.type==="club-tictac"){
-   note(L("당신은 X, 상대는 O","You are X, opponent is O")+" · "+L("라운드 ","Round ")+s.round+"/3");buttons(s.board.map((v,i)=>[v===1?"X":v===2?"O":"·",i,!!v]),3);return;
+   note(L("당신은 X, 상대는 O","You are X, opponent is O")+" · "+L("라운드 ","Round ")+s.round+"/3");if(s.lastRound)note(s.lastRound===1?L("이전 판: 승리","Previous round: win"):s.lastRound===2?L("이전 판: 패배","Previous round: loss"):L("이전 판: 무승부","Previous round: draw"));buttons(s.board.map((v,i)=>[v===1?"X":v===2?"O":"·",i,!!v]),3);return;
   }
   if(s.type==="timing"){
    const meter=el("div",null,"ka-meter"),zone=el("i",null,"ka-zone"),fill=el("i",null,"ka-meter-cursor");fill.id="ka-meter-fill";zone.style.left=s.low*100+"%";zone.style.width=(s.high-s.low)*100+"%";meter.append(zone,fill);board.append(meter,btn(g.id==="hoops"?L("슛!","Shoot!"):L("추출 정지","Stop extraction"),()=>input(0),"ka-primary"));note(L("7번의 기회 중 4번 성공","4 hits out of 7 attempts"));return;
@@ -167,15 +167,15 @@ K.onBuilt(()=>{
    note(s.type==="catch"?L("식판 위치: ","Tray lane: ")+(s.lane+1)+L(" / 1~3으로 이동"," / move with 1–3"):L("셔틀콕 칸을 누르세요 (1~3)","Tap the shuttle lane (1–3)"));return;
   }
   if(s.type==="sequence"||s.type==="order"){
-   const icons=s.type==="order"?A.foods:g.id==="flags"?["🌙","☀","🌸","🌿","✦","☁"]:A.symbols;
+   const icons=s.type==="order"?A.foods:g.id==="flags"?["🌙","☀","🌸","🌿","✦","☁"]:g.club==="piast"?["도 C","레 D","미 E","파 F","솔 G","라 A"]:g.club==="lunatic"?["←","→","↑","↓","↗","↙"]:g.club==="kaimusic"?["♫","♩","♪","♬","◆","★"]:A.symbols;
    if(reveal){note(L("기억하세요!","Memorize!"));board.append(el("div",(s.type==="sequence"?s.sequence:s.order).map(i=>icons[i]).join("  "),"ka-memory"));}
    else{note(s.type==="sequence"?L("순서를 입력하세요 ","Repeat the sequence ")+(s.index+1)+"/"+s.sequence.length:L("주문에 들어간 재료를 선택하세요","Select the ordered ingredients"));group(icons,3,i=>s.type==="order"&&s.selected.includes(i));}
    note(L("실수 ","Mistakes ")+s.errors+"/3");return;
   }
   if(s.type==="sort"){note(L("오래된 연도부터 누르세요.","Tap the oldest year first."));group(s.books.map(String),3,i=>s.sorted.includes(i));note(s.sorted.map(i=>s.books[i]).join(" → "));return;}
   if(s.type==="classify"){board.append(el("div",P(A.docs[s.docs[s.attempts]][0]),"ka-memory"));group([L("행사","Events"),L("학업","Academics"),L("생활","Life")],3);return;}
-  if(s.type==="pairs"){const icons=["🧦","🌙","🌸","🍓","⚙","🪿"];group(s.cards.map((x,i)=>s.matched.includes(i)||s.flipped.includes(i)?icons[x]:"?"),4,i=>s.matched.includes(i)||s.flipped.includes(i)||s.flipped.length===2);note(L("두 장씩 뒤집으세요.","Flip two cards at a time."));return;}
-  if(s.type==="maze"){const grid=el("div",null,"ka-maze");grid.style.setProperty("--cols","7");s.grid.forEach((v,i)=>{const x=el("span",i===s.pos?"🍕":i===s.exit?"🚪":v?"":"·",v?"wall":"path");grid.append(x);});board.append(grid);group(["↑","→","↓","←"],4);return;}
+  if(s.type==="pairs"){const icons=g.club==="mindfreak"?["♠","♥","♦","♣","★","☾"]:["🧦","🌙","🌸","🍓","⚙","🪿"];group(s.cards.map((x,i)=>s.matched.includes(i)||s.flipped.includes(i)?icons[x]:"?"),4,i=>s.matched.includes(i)||s.flipped.includes(i)||s.flipped.length===2);note(L("두 장씩 뒤집으세요.","Flip two cards at a time."));return;}
+  if(s.type==="maze"){const grid=el("div",null,"ka-maze");grid.style.setProperty("--cols","7");s.grid.forEach((v,i)=>{const x=el("span",i===s.pos?(g.club==="boardom"?"🧙":"🍕"):i===s.exit?"🚪":v?"":"·",v?"wall":"path");grid.append(x);});board.append(grid);group(["↑","→","↓","←"],4);return;}
   if(s.type==="lights"){const grid=group(s.tiles.map(x=>x?"★":"·"),3);for(let i=0;i<9;i++)if(s.tiles[i])grid.children[i].classList.add("ka-lit");note(L("모든 별을 끄세요.","Turn off every star."));return;}
   if(s.type==="slide"){const blank=s.tiles.indexOf(0);group(s.tiles.map(x=>x?String(x):" "),3,i=>!A.adj(i,blank));note(L("빈 칸 옆 조각을 옮기세요.","Move a tile beside the blank."));}
  }
