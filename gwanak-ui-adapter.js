@@ -256,10 +256,12 @@ K.onBuilt(()=>{
  function focusDestination(B,c,label){openMap();if(!map.open||!c)return;selected=B||null;selectedPoint=B?null:c;initView();view.x=c[0];view.z=c[1];$("gk-map-status").textContent=label;drawMap();}
  $("gk-map-close").addEventListener("click",()=>map.close());map.addEventListener("close",()=>{if(map.open)return;selected=null;selectedPoint=null;drag=null;if(!menu.open)resumeOverlay();});
  expand.addEventListener("click",openMap);mini.addEventListener("click",openMap);
- cv.addEventListener("pointerdown",e=>{if(!view)return;drag={id:e.pointerId,x:e.clientX,z:e.clientY,cx:view.x,cz:view.z};cv.setPointerCapture(e.pointerId);});
- cv.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;const r=cv.getBoundingClientRect();view.x=drag.cx-(e.clientX-drag.x)/view.s;view.z=drag.cz-(e.clientY-drag.z)/view.s;drawMap();});
- cv.addEventListener("pointerup",()=>{drag=null;});cv.addEventListener("pointercancel",()=>{drag=null;});
- cv.addEventListener("wheel",e=>{e.preventDefault();const f=e.deltaY>0?.86:1.16;view.s=Math.max(.04,Math.min(8,view.s*f));drawMap();},{passive:false});
+ cv.addEventListener("pointerdown",e=>{if(!map.open||drag||e.button!==0)return;if(!view)initView();drag={id:e.pointerId,x:e.clientX,z:e.clientY,cx:view.x,cz:view.z};cv.setPointerCapture(e.pointerId);});
+ cv.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;view.x=drag.cx-(e.clientX-drag.x)/view.s;view.z=drag.cz-(e.clientY-drag.z)/view.s;drawMap();});
+ const endMapDrag=e=>{if(drag?.id===e.pointerId)drag=null;};
+ cv.addEventListener("pointerup",endMapDrag);cv.addEventListener("pointercancel",endMapDrag);cv.addEventListener("lostpointercapture",endMapDrag);
+ cv.addEventListener("wheel",e=>{if(!map.open)return;e.preventDefault();if(!view)initView();const f=e.deltaY>0?.86:1.16;view.s=Math.max(.04,Math.min(8,view.s*f));drawMap();},{passive:false});
+ addEventListener("resize",()=>{if(map.open){drag=null;requestAnimationFrame(drawMap);}});
  const matchesSearch=(b,q,venue=[])=>[b.n,b.en,b.d,...venue].some(v=>String(v||"").toLowerCase().replace(/\s/g,"").includes(q));
  function showMapResults(){
   const q=search.value.toLowerCase().replace(/\s/g,""),indoors=interiorsButton.getAttribute("aria-pressed")==="true";
