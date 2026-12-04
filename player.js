@@ -248,13 +248,14 @@
     addEventListener("keydown", e => {
       if (e.target.matches?.("input, textarea, select, [contenteditable=true]") || document.querySelector("dialog[open]")) return;
       if (e.code === "Escape") return K.emit("close");
+      // Focused controls must receive their native keyboard activation before game actions.
+      if ((e.code === "Enter" || e.code === "Space") && e.target.closest?.("button, a")) return;
       if (e.code === "Space" && card.hidden && K.vehicles.active) e.preventDefault();
       else if (e.code === "Space" && card.hidden && !document.querySelector("dialog[open]")) {
         e.preventDefault();
         if (!e.repeat && !P.jumping && !K.vehicles.transition && !K.combat.down && !K.combat.recovering && !K.waterbirds?.possessed) jumpVelocity = 5.2;
         return;
       }
-      else if ((e.code === "Enter" || e.code === "Space") && e.target.closest?.("button, a")) return;
       keys[e.code] = true;
       if (e.repeat) return;
       if (card.hidden && K.vehicles.active && fleetKeys[e.code]) K.vehicles.setSpecial(fleetKeys[e.code],true);
