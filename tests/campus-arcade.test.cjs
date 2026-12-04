@@ -33,6 +33,15 @@ function verifyArcade(A){
    case "mines":for(let i=0;i<25&&s.status==="playing";i++)if(!s.mines.includes(i)&&!s.open.includes(i))act(i);break;
    case "fit":{const h=round.helpers;const search=(cells,p)=>{if(p===5)return [];for(let rot=0;rot<4;rot++)for(let i=0;i<16;i++){const c=h.fitCells(i,h.rotate(s.pieces[p],rot));if(!c||c.some(j=>cells[j]))continue;const n=cells.slice();c.forEach(j=>n[j]=1);const a=search(n,p+1);if(a)return [[p,rot,i],...a];}return null;};const sol=search(Array(16).fill(0),0);ok(sol,"tile fit solvable");for(const [p,rot,i] of sol){act(20+p);for(let j=0;j<rot;j++)act(16);act(i);}}break;
 
+   case "lab-heat":while(s.status==="playing")act(s.choices.indexOf((s.grid[1]+s.grid[3]+s.grid[5]+s.grid[7])/4));break;
+   case "lab-signal":while(s.status==="playing"){const diffs=s.traces.map(row=>row.reduce((v,x,i)=>v+Math.abs(x-s.reference[i]),0));act(diffs.indexOf(Math.min(...diffs)));}break;
+   case "lab-fusion":while(s.status==="playing")act(s.targets.findIndex(([x,y])=>x===s.shape&&y===s.thermal));break;
+   case "lab-classify":while(s.status==="playing")act(s.features[0]+2*s.features[1]>=s.threshold?1:0);break;
+   case "lab-seq":while(s.status==="playing"){const pattern=[2,3].find(p=>s.symbols.every((x,i)=>x<0||s.symbols.every((y,j)=>j%p!==i%p||y<0||x===y)));ok(pattern,"deducible sequence");act(s.symbols.find((x,i)=>x>=0&&i%pattern===s.hole%pattern));}break;
+   case "lab-parity":while(s.status==="playing")act(s.checks.reduce((v,x,i)=>v+x*(1<<i),0)-1);break;
+   case "lab-assign":{const pp=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]],c=p=>p.reduce((v,j,i)=>v+s.cost[i][j],0);pp.sort((a,b)=>c(a)-c(b));pp[0].forEach(act);act(3);}break;
+   case "lab-route":{const queue=[[s.pos,[]]],seen=new Set([s.pos]);let path;while(queue.length){const [p,a]=queue.shift();if(p===s.exit){path=a;break;}for(let i=0;i<4;i++){const j=round.helpers.step(p,i);if(j>=0&&!s.grid[j]&&!seen.has(j)){seen.add(j);queue.push([j,[...a,i]]);}}}ok(path&&path.length<=s.budget,"reachable research route");path.forEach(act);}break;
+   case "lab-cache":while(s.status==="playing"){const hit=s.slots.indexOf(s.requests[s.index]),empty=s.slots.indexOf(null);if(hit>=0)act(hit);else if(empty>=0)act(empty);else{const rest=s.requests.slice(s.index+1),next=s.slots.map(p=>{const i=rest.indexOf(p);return i<0?Infinity:i;});act(next[0]>=next[1]?0:1);}}break;
    case "club-snake":{while(s.status==="playing"){const blocked=new Set(s.snake.slice(1)),queue=[[s.snake[0],[]]],seen=new Set([s.snake[0]]);let route;while(queue.length){const [p,a]=queue.shift();if(p===s.food){route=a;break;}for(let d=0;d<4;d++){const j=round.helpers.step(p,d);if(j>=0&&!blocked.has(j)&&!seen.has(j)){seen.add(j);queue.push([j,[...a,d]]);}}}ok(route&&route.length,"snake food reachable");route.forEach(act);}break;}
    case "club-balance":while(s.status==="playing")act(Math.max(0,Math.min(2,1-s.value-s.drift)));break;
    case "club-cipher":{const all=[];for(let a=0;a<6;a++)for(let b=0;b<6;b++)for(let c=0;c<6;c++)if(a!==b&&a!==c&&b!==c)all.push([a,b,c]);let pool=all.slice();const clue=(x,y)=>{const exact=x.filter((v,i)=>v===y[i]).length;return exact+":"+ (x.filter(v=>y.includes(v)).length-exact);};while(s.status==="playing"){ok(pool.length>0,"cipher candidate pool");let best=pool[0],min=Infinity;for(const guess of pool){const buckets=new Map();for(const candidate of pool){const k=clue(guess,candidate);buckets.set(k,(buckets.get(k)||0)+1);}const worst=Math.max(...buckets.values());if(worst<min){min=worst;best=guess;}}best.forEach(act);act(7);const h=s.history[s.history.length-1];pool=pool.filter(candidate=>clue(best,candidate)===h.exact+":"+h.present);}break;}
@@ -46,8 +55,9 @@ function verifyArcade(A){
   }
   ok(s.status==="won","win "+g.id);ok(!round.action(0),"no post-win action");round.abort();ok(s.status==="won","cannot overwrite win");
  };
- ok(A.games.length===93,"93 games");ok(new Set(A.games.filter(g=>!g.room.startsWith("outdoor:")).map(g=>g.room)).size===8,"8 indoor rooms");ok(A.games.filter(g=>!g.club&&g.room.startsWith("outdoor:")).length===8,"8 outdoor stations");
+ ok(A.games.length===241,"241 games");ok(new Set(A.games.filter(g=>!g.room.startsWith("outdoor:")).map(g=>g.room)).size===8,"8 indoor rooms");ok(A.games.filter(g=>!g.club&&!g.lab&&g.room.startsWith("outdoor:")).length===8,"8 outdoor stations");
  ok(A.clubs.length===32,"32 clubs");ok(A.clubs.every(c=>c.games.length===2&&c.games.every(g=>A.byId.get(g.id)?.club===c.id)),"two games per club");ok(A.clubs.filter(c=>c.precision==="fair").length===20,"unverified fair entries");
+ ok(A.labs.length===148,"148 research lab records");ok(new Set(A.labs.map(l=>l.department[0])).size===19,"19 departments");ok(A.labs.filter(l=>l.precision==="hub").length===51,"51 department hubs");ok(A.labs.every(l=>A.byId.get(l.game.id)?.lab===l.id&&A.byId.get(l.game.id)?.site===l.site&&l.source.startsWith("https://")&&l.name.length===2),"lab game and source mapping");
  for(const game of A.games){
   ok(game.first>=12&&game.first<=18&&game.repeat>=3&&game.repeat<=5,"low XP "+game.id);
   for(let seed=1;seed<=24;seed++){const round=A.create(game.id,rng(seed));ok(!round.action(-99),"invalid input");solve(round);}
