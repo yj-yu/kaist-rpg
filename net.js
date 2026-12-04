@@ -209,11 +209,19 @@
     }
     function lost(code) {
       drop();
-      if (code === 4004 || code === 4003 || retry >= 6) {
+      if (code === 4004 || code === 4003 || (retry >= 6 && navigator.onLine !== false)) {
         setState("error", code === 4004 ? "full" : "connection"); return;
       }
       setState("retrying", "connection");
-      retryTimer = setTimeout(connect, Math.min(12, .7 * 2 ** retry++) * 1000);
+      // A phone may stay offline much longer than our normal retry window.
+      // Do not spend attempts while the browser reports no network.
+      if (navigator.onLine !== false)
+        retryTimer = setTimeout(retryConnection, Math.min(12, .7 * 2 ** retry) * 1000);
+    }
+    function retryConnection() {
+      if (!room || socket || state !== "retrying" || navigator.onLine === false) return;
+      retry++;
+      connect();
     }
     function receive(message) {
       const {t} = message;
@@ -278,6 +286,7 @@
     }
     function connect() {
       clearTimeout(retryTimer);
+      if (!room || socket || !["connecting", "retrying"].includes(state)) return;
       const url = new URL(room.endpoint);
       url.searchParams.set("room", "kaist-" + room.key); /* 여러 학교가 쓰는 서버라 학교 이름을 앞에 붙인다 */ url.searchParams.set("name", room.name);
       if (token) url.searchParams.set("resume", token);
@@ -357,6 +366,12 @@
     document.addEventListener("visibilitychange", () => {
       send({t: "visible", value: !document.hidden});
       if (!document.hidden) publishPose(true);
+    });
+    addEventListener("online", () => {
+      if (!room || socket || state !== "retrying" || navigator.onLine === false) return;
+      clearTimeout(retryTimer);
+      retry = 0;
+      retryConnection();
     });
     addEventListener("pagehide", () => { if (room) leave(); });
     K.onFrame(dt => {
