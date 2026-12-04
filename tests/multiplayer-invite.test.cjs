@@ -42,6 +42,28 @@ function run(source, assert) {
   check(s.copies.join()==="f-abcde","retry same room copies once");
   s=setup();quick(s)[1].click();s.emit("error","f-abcde");s.emit("online","plaza");flush(s);
   check(!s.copies.length,"failed connection does not copy later room");
+  // Model the browser's implicit form submission after the keydown handler.
+  const enter=(s, flags={}, finish=false)=>{
+    let prevented=false;
+    const input=s.$("mp-name");
+    input.handlers.keydown({key:"Enter",preventDefault(){prevented=true;},...flags});
+    if(finish)input.handlers.compositionend();
+    if(!prevented)s.form.requestSubmit();
+    return prevented;
+  };
+  s=setup();s.$("mp-name").value="거위";
+  check(enter(s,{isComposing:true}),"IME Enter must cancel implicit submission even without compositionstart");
+  check(s.$("mp-status").textContent.includes("광장에"),"IME Enter must not join");
+  s=setup();s.$("mp-name").handlers.compositionstart();
+  check(enter(s,{},true),"compositionend before default submit must not join");
+  check(s.$("mp-status").textContent.includes("광장에"),"composition confirmation stays offline");
+  s=setup();check(enter(s,{keyCode:229}),"legacy IME Enter must not join");
+  s=setup();s.$("mp-name").handlers.compositionstart();s.$("mp-name").handlers.blur();
+  check(!enter(s),"blur releases stale composition guard");
+  check(s.$("mp-status").textContent.includes("접속 중"),"normal Enter after blur joins");
+  s=setup();s.$("mp-name").handlers.compositionstart();s.$("multiplayer").handlers.close();
+  check(!enter(s),"dialog close releases stale composition guard");
+  check(s.$("mp-status").textContent.includes("접속 중"),"normal Enter after reopen joins");
   return n;
 }
 console.log(run(source,assert)+" multiplayer invite checks passed");

@@ -30,8 +30,11 @@ window.KRPG.onBuilt(K => {
   let composing = false;
   name.addEventListener("compositionstart",()=>{composing=true;});
   name.addEventListener("compositionend",()=>{composing=false;});
+  name.addEventListener("blur",()=>{composing=false;});
+  dialog.addEventListener("close",()=>{composing=false;});
   name.addEventListener("keydown",e=>{
-    if (e.key === "Enter" && (composing || e.isComposing || e.keyCode === 229)) return;
+    // An IME Enter can otherwise trigger the form default action after compositionend.
+    if (e.key === "Enter" && (composing || e.isComposing || e.keyCode === 229)) { e.preventDefault(); return; }
     if (e.key === "Enter" && K.net.online) { e.preventDefault(); rename.click(); }
   });
   rename.onclick = () => {
