@@ -2426,7 +2426,7 @@ const LABS=[
   "site": "N1",
   "room": "414",
   "precision": "listed",
-  "source": "https://ee.kaist.ac.kr/research-division-01/",
+  "source": "https://ee.kaist.ac.kr/research-division-06/",
   "field": [
    "멀티모달 학습·시각 및 언어",
    "Multimodal learning, vision and language"
@@ -5248,7 +5248,7 @@ const LABS=[
   "site": "E6-3",
   "room": "",
   "precision": "hub",
-  "source": "https://www.kaist.ac.kr/news/html/news/?skey=keyword&sval=%EC%A0%95%EC%9A%B0%EC%B2%A0",
+  "source": "https://www.kaist.ac.kr/news/html/news/?mng_no=26671&mode=V",
   "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
   "field": [
    "시스템 생물학",
@@ -6171,10 +6171,9 @@ const LABS=[
   ],
   "officialSite": "N25",
   "site": "N25",
-  "room": "",
-  "precision": "hub",
-  "source": "https://id.kaist.ac.kr/research/sangminbae",
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "room": "211",
+  "precision": "lab",
+  "source": "https://www.idim.kaist.ac.kr/",
   "field": [
    "제품·산업디자인",
    "Product and industrial design"
@@ -6207,10 +6206,9 @@ const LABS=[
   ],
   "officialSite": "N25",
   "site": "N25",
-  "room": "",
-  "precision": "hub",
-  "source": "https://id.kaist.ac.kr/research/tekjinnam",
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "room": "324",
+  "precision": "lab",
+  "source": "https://cidr.kaist.ac.kr/",
   "field": [
    "인터랙션·증강 디자인",
    "Interaction and augmented design"
@@ -6243,10 +6241,9 @@ const LABS=[
   ],
   "officialSite": "N25",
   "site": "N25",
-  "room": "",
-  "precision": "hub",
-  "source": "https://id.kaist.ac.kr/research/yoonkyunglim",
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "room": "219",
+  "precision": "lab",
+  "source": "https://cixd.kaist.ac.kr/",
   "field": [
    "경험 중심·인간 중심 AI 디자인",
    "Experience-centered and human-centered AI design"
