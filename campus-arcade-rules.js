@@ -1638,6 +1638,5249 @@ const CLUBS=[
 for(const c of CLUBS)for(const g of c.games)G.push({...g,club:c.id,room:"outdoor:"+c.site,site:c.site});
 for(const c of CLUBS)c.checked="2026-12-04";
 const CLUB_BY=new Map(CLUBS.map(c=>[c.id,c]));
+// Public lab directory; no personal names or contact details. Hub records are NOT lab addresses.
+const LABS=[
+ {
+  "id": "ae-fdcl",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "비행 역학 및 제어 연구실",
+   "Flight Dynamics and Control Lab"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "2312",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/88",
+  "field": [
+   "비행체 유도·제어",
+   "Flight guidance and control"
+  ],
+  "game": {
+   "id": "lab-ae-fdcl",
+   "type": "dock",
+   "title": [
+    "달 착륙선의 마지막 정지",
+    "The lander's final stop"
+   ],
+   "hint": [
+    "추력으로 위치와 속도를 조정해 목표에서 정지.",
+    "Adjust thrust to reach the target at zero velocity."
+   ],
+   "icon": "🛰️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-spl",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "우주선원형개발연구실",
+   "Spacecraft Prototyping Laboratory"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "4309",
+  "precision": "listed",
+  "source": "https://spacecraft.kaist.ac.kr/contact",
+  "field": [
+   "우주선 프로토타이핑",
+   "Spacecraft prototyping"
+  ],
+  "game": {
+   "id": "lab-ae-spl",
+   "type": "fit",
+   "title": [
+    "초소형 위성의 마지막 빈칸",
+    "The nanosatellite's last empty slot"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-smcl",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "우주비행 임무 및 제어 연구실",
+   "Spaceflight Mission and Control Lab"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "4306",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/13329",
+  "field": [
+   "궤도 임무·랑데부",
+   "Orbital missions and rendezvous"
+  ],
+  "game": {
+   "id": "lab-ae-smcl",
+   "type": "dock",
+   "title": [
+    "달 궤도에서 잃어버린 탐사선",
+    "Lost probe in lunar orbit"
+   ],
+   "hint": [
+    "추력으로 위치와 속도를 조정해 목표에서 정지.",
+    "Adjust thrust to reach the target at zero velocity."
+   ],
+   "icon": "🛰️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-cmodel",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "연소 모델링 연구실",
+   "Combustion Modeling Lab"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "4304",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/12439",
+  "field": [
+   "연소 수치해석·열유동",
+   "Combustion modeling and thermal flow"
+  ],
+  "game": {
+   "id": "lab-ae-cmodel",
+   "type": "lab-heat",
+   "title": [
+    "가상 열해석의 사라진 온도장",
+    "Missing thermal field"
+   ],
+   "hint": [
+    "경계값과 각 칸의 평균 조건을 이용해 3개 빈칸의 값을 맞추기.",
+    "Use boundary values and neighbor averages to restore three missing cells."
+   ],
+   "icon": "🌡️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-hypersonic",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "극초음속 연구실",
+   "Hypersonics Lab"
+  ],
+  "officialSite": "N7-5",
+  "site": "N7-5",
+  "room": "304",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/76",
+  "field": [
+   "고속 공기열역학",
+   "High-speed aerothermodynamics"
+  ],
+  "game": {
+   "id": "lab-ae-hypersonic",
+   "type": "lab-signal",
+   "title": [
+    "재진입 가상 센서의 잡음",
+    "Noisy reentry sensor"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-rocket",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "로켓 연구실",
+   "Rocket Lab"
+  ],
+  "officialSite": "W10",
+  "site": "W10",
+  "room": "",
+  "precision": "building",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/13964",
+  "field": [
+   "우주 추진·임무 분석",
+   "Space propulsion and mission analysis"
+  ],
+  "game": {
+   "id": "lab-ae-rocket",
+   "type": "dock",
+   "title": [
+    "우주 정거장에 소포 보내기",
+    "Deliver a parcel to a space station"
+   ],
+   "hint": [
+    "추력으로 위치와 속도를 조정해 목표에서 정지.",
+    "Adjust thrust to reach the target at zero velocity."
+   ],
+   "icon": "🛰️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-kngpdl",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "비평형 기체 플라즈마 연구실",
+   "Non-equilibrium Gas and Plasma Dynamics Lab"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "",
+  "precision": "building",
+  "source": "https://kngpdl.kaist.ac.kr/contact",
+  "field": [
+   "비평형 기체·플라즈마 물리",
+   "Non-equilibrium gas and plasma physics"
+  ],
+  "game": {
+   "id": "lab-ae-kngpdl",
+   "type": "lab-signal",
+   "title": [
+    "흔들리는 가상 플라즈마 센서",
+    "Oscillating mock plasma sensor"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-cddl",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "연소 불안정 및 레이저진단 연구실",
+   "Combustion Dynamics and Diagnostics"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "2304",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/84",
+  "field": [
+   "연소 진단·광학 계측",
+   "Combustion diagnostics and optics"
+  ],
+  "game": {
+   "id": "lab-ae-cddl",
+   "type": "laser",
+   "title": [
+    "가상 광학 진단 경로",
+    "Virtual optical diagnostic path"
+   ],
+   "hint": [
+    "거울을 회전해 검출기에 빛을 전달.",
+    "Rotate mirrors to guide light to a detector."
+   ],
+   "icon": "🔦",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-sepl",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "우주 전기추진 및 이온빔 응용 연구실",
+   "Space Electric Propulsion and Ion beam Application Lab"
+  ],
+  "officialSite": "W10",
+  "site": "W10",
+  "room": "",
+  "precision": "building",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/13608",
+  "field": [
+   "우주 전기추진·플라즈마 물리",
+   "Space electric propulsion and plasma physics"
+  ],
+  "game": {
+   "id": "lab-ae-sepl",
+   "type": "dock",
+   "title": [
+    "가상 저추력 궤도 택시",
+    "Virtual low-thrust orbital taxi"
+   ],
+   "hint": [
+    "추력으로 위치와 속도를 조정해 목표에서 정지.",
+    "Adjust thrust to reach the target at zero velocity."
+   ],
+   "icon": "🛰️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-sai",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "전략적 항공우주문제 연구실",
+   "Strategic Aerospace Initiative"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "3306",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/90",
+  "field": [
+   "항공우주 시스템 최적화",
+   "Aerospace system optimization"
+  ],
+  "game": {
+   "id": "lab-ae-sai",
+   "type": "lab-assign",
+   "title": [
+    "위성 관측 임무 배정",
+    "Satellite observation assignment"
+   ],
+   "hint": [
+    "비용표를 보고 서로 다른 자원을 세 작업에 최저 총비용으로 배정.",
+    "Assign distinct resources to three jobs at minimum total cost."
+   ],
+   "icon": "📊",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-cadol",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "전산공기역학 및 최적설계 연구실",
+   "Computational Aerodynamics and Design Optimization"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "3308",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/75",
+  "field": [
+   "전산유체역학·최적설계",
+   "Computational fluid dynamics and design optimization"
+  ],
+  "game": {
+   "id": "lab-ae-cadol",
+   "type": "glider",
+   "title": [
+    "날개 설계의 횡풍 챌린지",
+    "Crosswind wing-design challenge"
+   ],
+   "hint": [
+    "횡풍을 고려해 8개 관문 중 6개 통과.",
+    "Use crosswind information to clear six of eight gates."
+   ],
+   "icon": "🛩️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-lics",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "정보 및 시스템 제어 연구실",
+   "Laboratory for Information and Control Systems"
+  ],
+  "officialSite": "N7-5",
+  "site": "N7-5",
+  "room": "302",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/89",
+  "field": [
+   "다중 에이전트 제어·임무 계획",
+   "Multi-agent control and mission planning"
+  ],
+  "game": {
+   "id": "lab-ae-lics",
+   "type": "lab-assign",
+   "title": [
+    "거위 드론 세 대의 배송 작전",
+    "Three-goose-drone delivery"
+   ],
+   "hint": [
+    "비용표를 보고 서로 다른 자원을 세 작업에 최저 총비용으로 배정.",
+    "Assign distinct resources to three jobs at minimum total cost."
+   ],
+   "icon": "📊",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-aim",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "차세대 항공모빌리티 연구실",
+   "Aerial Innovation Mobility Lab"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "3307",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/77",
+  "field": [
+   "항공 모빌리티·유동",
+   "Aerial mobility and flows"
+  ],
+  "game": {
+   "id": "lab-ae-aim",
+   "type": "glider",
+   "title": [
+    "하늘 셔틀의 바람 지도",
+    "Sky shuttle wind map"
+   ],
+   "hint": [
+    "횡풍을 고려해 8개 관문 중 6개 통과.",
+    "Use crosswind information to clear six of eight gates."
+   ],
+   "icon": "🛩️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-apel",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "첨단 추진 및 에너지 연구실",
+   "Advanced Propulsion and Energy Lab"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "3309",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/13963",
+  "field": [
+   "추진·에너지 시스템 해석",
+   "Propulsion and energy system analysis"
+  ],
+  "game": {
+   "id": "lab-ae-apel",
+   "type": "lab-heat",
+   "title": [
+    "열해석 데이터 복구",
+    "Thermal-analysis data recovery"
+   ],
+   "hint": [
+    "경계값과 각 칸의 평균 조건을 이용해 3개 빈칸의 값을 맞추기.",
+    "Use boundary values and neighbor averages to restore three missing cells."
+   ],
+   "icon": "🌡️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-lamp",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "첨단소재 및 공정 연구실",
+   "Laboratory for Advanced Materials and Processes"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "3302",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/13379",
+  "field": [
+   "복합재료·제조공정",
+   "Composites and manufacturing processes"
+  ],
+  "game": {
+   "id": "lab-ae-lamp",
+   "type": "fit",
+   "title": [
+    "복합재 패널 전시 퍼즐",
+    "Composite panel exhibit puzzle"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-mai",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "측정 로봇 및 진단 AI 연구실",
+   "Measurement Robotics and Diagnostic AI Lab"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "3334",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/81",
+  "field": [
+   "로봇 계측·구조 진단",
+   "Robotic measurement and structural diagnosis"
+  ],
+  "game": {
+   "id": "lab-ae-mai",
+   "type": "club-spot",
+   "title": [
+    "우주 구조물 검사 기록",
+    "Space structure inspection"
+   ],
+   "hint": [
+    "두 그림에서 달라진 4칸 찾기.",
+    "Find four changed tiles between two images."
+   ],
+   "icon": "🔍",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-arml",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "항공우주 로보틱스 및 메커니즘 연구실",
+   "Aerospace Robotics and Mechanisms Laboratory"
+  ],
+  "officialSite": "N7-5",
+  "site": "N7-5",
+  "room": "102",
+  "precision": "lab",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/12230",
+  "field": [
+   "가변형 메커니즘·소프트 로봇",
+   "Morphing mechanisms and soft robotics"
+  ],
+  "game": {
+   "id": "lab-ae-arml",
+   "type": "fit",
+   "title": [
+    "접혀 있던 우주 구조 펼치기",
+    "Unfold a virtual space structure"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-ascl",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "항공우주시스템 및 제어 연구실",
+   "Aerospace Systems and Control Lab"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "3303",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/86",
+  "field": [
+   "무인 비행·위성 항법 제어",
+   "Flight and satellite control"
+  ],
+  "game": {
+   "id": "lab-ae-ascl",
+   "type": "club-balance",
+   "title": [
+    "위성 자세 안정화",
+    "Satellite attitude stabilization"
+   ],
+   "hint": [
+    "외란을 고려해 중심 영역을 8회 유지.",
+    "Counter disturbances and stay centered eight times."
+   ],
+   "icon": "🎚️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-acai",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "항공우주통신 및 응용지능 연구실",
+   "Aerospace Communications and Applied Intelligence Lab"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "4308",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/92",
+  "field": [
+   "위성통신·영상 지능",
+   "Satellite communications and visual intelligence"
+  ],
+  "game": {
+   "id": "lab-ae-acai",
+   "type": "network",
+   "title": [
+    "끊어진 위성 인터넷",
+    "Broken satellite internet"
+   ],
+   "hint": [
+    "비용 예산 내에서 패킷을 목표까지 전송.",
+    "Route a packet to the goal within the cost budget."
+   ],
+   "icon": "🌐",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-star",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "우주테스트 및 탑재체 센서 연구실",
+   "Space Testing And payload sensoR Lab"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "1307-2",
+  "precision": "office",
+  "source": "https://ae.kaist.ac.kr/boards/view/board_lab/13625",
+  "field": [
+   "우주 센서·광학 관측",
+   "Space sensors and optical observation"
+  ],
+  "game": {
+   "id": "lab-ae-star",
+   "type": "lab-signal",
+   "title": [
+    "별빛을 숨긴 센서 오류",
+    "Sensor error hiding starlight"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-gnss",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "위성항법시스템 연구실",
+   "Global Navigation Satellite Systems"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "",
+  "precision": "hub",
+  "source": "https://ae.kaist.ac.kr/boards/lists/board_lab",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "위성 항법",
+   "Satellite navigation"
+  ],
+  "game": {
+   "id": "lab-ae-gnss",
+   "type": "lab-route",
+   "title": [
+    "길 잃은 캠퍼스 지도",
+    "Lost campus map"
+   ],
+   "hint": [
+    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
+    "Navigate around grid obstacles to reach the goal within a move budget."
+   ],
+   "icon": "🤖",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ae-sshw",
+  "department": [
+   "항공우주공학과",
+   "Aerospace Engineering"
+  ],
+  "name": [
+   "우주 구조 및 하드웨어 시스템 연구실",
+   "Space Structures and H/W Systems Lab"
+  ],
+  "officialSite": "N7-2",
+  "site": "N7-2",
+  "room": "",
+  "precision": "hub",
+  "source": "https://ae.kaist.ac.kr/boards/lists/board_lab",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "우주 구조물·하드웨어",
+   "Space structures and hardware"
+  ],
+  "game": {
+   "id": "lab-ae-sshw",
+   "type": "fit",
+   "title": [
+    "가상 태양전지판 조립",
+    "Mock solar panel assembly"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-ivl",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "IVY Lab & IVL Lab",
+   "IVY Lab & IVL Lab"
+  ],
+  "officialSite": "N1",
+  "site": "N1",
+  "room": "414",
+  "precision": "listed",
+  "source": "https://ee.kaist.ac.kr/research-division-01/",
+  "field": [
+   "멀티모달 학습·시각 및 언어",
+   "Multimodal learning, vision and language"
+  ],
+  "game": {
+   "id": "lab-ee-ivl",
+   "type": "lab-fusion",
+   "title": [
+    "안개 속 넙죽이 탐지",
+    "Detect Neopjuki in fog"
+   ],
+   "hint": [
+    "두 관측의 일치 단서를 결합해 6번 중 5번 목표 찾기.",
+    "Combine two observations to locate the target in five of six rounds."
+   ],
+   "icon": "👁️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-urban",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "미래도시 로봇연구실",
+   "Urban Robotics Lab"
+  ],
+  "officialSite": "E3-2",
+  "site": "E3",
+  "room": "3236",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "자율 로봇·SLAM",
+   "Autonomous robots and SLAM"
+  ],
+  "game": {
+   "id": "lab-ee-urban",
+   "type": "lab-route",
+   "title": [
+    "오리연못 지도 재작성",
+    "Remap the duck pond"
+   ],
+   "hint": [
+    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
+    "Navigate around grid obstacles to reach the goal within a move budget."
+   ],
+   "icon": "🤖",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-control",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "제어연구실",
+   "Control Lab"
+  ],
+  "officialSite": "E3-2",
+  "site": "E3",
+  "room": "서 6206",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "제어·로보틱스·학습",
+   "Control, robotics and learning"
+  ],
+  "game": {
+   "id": "lab-ee-control",
+   "type": "club-balance",
+   "title": [
+    "흔들리는 넙죽 플랫폼",
+    "Wobbly mascot platform"
+   ],
+   "hint": [
+    "외란을 고려해 중심 영역을 8회 유지.",
+    "Counter disturbances and stay centered eight times."
+   ],
+   "icon": "🎚️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-robotics",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "지능형 로봇시스템 연구실",
+   "Intelligent Robot Systems Lab"
+  ],
+  "officialSite": "E3-2",
+  "site": "E3",
+  "room": "3234",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "협동 로봇·물리 상호작용",
+   "Collaborative robots and physical interaction"
+  ],
+  "game": {
+   "id": "lab-ee-robotics",
+   "type": "sokoban",
+   "title": [
+    "협동 로봇의 전시품 운반",
+    "Collaborative robot exhibit delivery"
+   ],
+   "hint": [
+    "상자 두 개를 목표 칸에 배치.",
+    "Push two crates onto their targets."
+   ],
+   "icon": "📦",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-aiml",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "인공지능 및 머신러닝 연구실",
+   "Artificial Intelligence and Machine Learning Lab"
+  ],
+  "officialSite": "N24",
+  "site": "N24",
+  "room": "2109",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "딥러닝·영상·음성",
+   "Deep learning, vision and speech"
+  ],
+  "game": {
+   "id": "lab-ee-aiml",
+   "type": "lab-classify",
+   "title": [
+    "노이즈 속의 데이터 분류",
+    "Classification under noise"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-sound",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "Smart Sound Systems Lab",
+   "Smart Sound Systems Lab"
+  ],
+  "officialSite": "N24",
+  "site": "N24",
+  "room": "2102",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "음향·진동 제어",
+   "Acoustics and vibration control"
+  ],
+  "game": {
+   "id": "lab-ee-sound",
+   "type": "lab-signal",
+   "title": [
+    "사라진 음향 파형",
+    "Lost sound waveform"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-speech",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "통계적 음성 및 음향 계산 연구실",
+   "Statistical Speech and Sound Computing Lab"
+  ],
+  "officialSite": "N24",
+  "site": "N24",
+  "room": "2111",
+  "precision": "listed",
+  "source": "https://ee.kaist.ac.kr/research-division-06/",
+  "field": [
+   "음성인식·음향 검색",
+   "Speech recognition and audio retrieval"
+  ],
+  "game": {
+   "id": "lab-ee-speech",
+   "type": "lab-signal",
+   "title": [
+    "캠퍼스 방송의 잡음",
+    "Noise in a campus broadcast"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-info",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "정보 시스템 연구실",
+   "Information Systems Lab"
+  ],
+  "officialSite": "N1",
+  "site": "N1",
+  "room": "912",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "정보이론·네트워크",
+   "Information theory and networks"
+  ],
+  "game": {
+   "id": "lab-ee-info",
+   "type": "lab-parity",
+   "title": [
+    "오류 난 정보 비트",
+    "Corrupted information bits"
+   ],
+   "hint": [
+    "짝수 패리티를 만족하도록 잘못된 비트를 복원.",
+    "Recover the erroneous bit using even parity clues."
+   ],
+   "icon": "🔢",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-cocoa",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "부호 및 통신 연구실",
+   "Coding and Communications Lab"
+  ],
+  "officialSite": "N1",
+  "site": "N1",
+  "room": "612",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "오류정정부호·통신",
+   "Error-correcting codes and communications"
+  ],
+  "game": {
+   "id": "lab-ee-cocoa",
+   "type": "lab-parity",
+   "title": [
+    "통신 채널의 한 비트",
+    "One bit in the channel"
+   ],
+   "hint": [
+    "짝수 패리티를 만족하도록 잘못된 비트를 복원.",
+    "Recover the erroneous bit using even parity clues."
+   ],
+   "icon": "🔢",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-ainl",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "AI-Native Networking Lab",
+   "AI-Native Networking Lab"
+  ],
+  "officialSite": "N1",
+  "site": "N1",
+  "room": "616",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "AI 기반 네트워크",
+   "AI-native networking"
+  ],
+  "game": {
+   "id": "lab-ee-ainl",
+   "type": "network",
+   "title": [
+    "연구망 혼잡 우회",
+    "Research network detour"
+   ],
+   "hint": [
+    "비용 예산 내에서 패킷을 목표까지 전송.",
+    "Route a packet to the goal within the cost budget."
+   ],
+   "icon": "🌐",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-smartmobile",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "Smart and Mobile Systems Lab",
+   "Smart and Mobile Systems Lab"
+  ],
+  "officialSite": "N1",
+  "site": "N1",
+  "room": "913",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "모바일 컴퓨팅·IoT",
+   "Mobile computing and IoT"
+  ],
+  "game": {
+   "id": "lab-ee-smartmobile",
+   "type": "network",
+   "title": [
+    "스마트 캠퍼스 센서망",
+    "Smart campus sensor network"
+   ],
+   "hint": [
+    "비용 예산 내에서 패킷을 목표까지 전송.",
+    "Route a packet to the goal within the cost budget."
+   ],
+   "icon": "🌐",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-camel",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "CAMEL 컴퓨터 아키텍처 및 메모리 시스템 연구실",
+   "Computer Architecture and Memory Systems Lab"
+  ],
+  "officialSite": "N1",
+  "site": "N1",
+  "room": "411",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "스토리지·메모리 시스템",
+   "Storage and memory systems"
+  ],
+  "game": {
+   "id": "lab-ee-camel",
+   "type": "lab-cache",
+   "title": [
+    "캐시가 부족한 가상 서버",
+    "Virtual server cache shortage"
+   ],
+   "hint": [
+    "두 캐시 슬롯을 관리해 10회 접근 중 4회 이상 적중.",
+    "Manage two cache slots for at least four hits in ten accesses."
+   ],
+   "icon": "💾",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-di",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "데이터 지능 연구실",
+   "Data Intelligence Lab"
+  ],
+  "officialSite": "N1",
+  "site": "N1",
+  "room": "516",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "데이터 중심 AI·책임 있는 AI",
+   "Data-centric and responsible AI"
+  ],
+  "game": {
+   "id": "lab-ee-di",
+   "type": "lab-classify",
+   "title": [
+    "잘못 붙은 학습 라벨",
+    "Mislabeled training samples"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-iids",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "데이터과학을 위한 추론 및 정보 연구실",
+   "Inference and Information for Data Science Lab"
+  ],
+  "officialSite": "N1",
+  "site": "N1",
+  "room": "206",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "통계적 추론·정보이론",
+   "Statistical inference and information theory"
+  ],
+  "game": {
+   "id": "lab-ee-iids",
+   "type": "lab-classify",
+   "title": [
+    "확률 경계선 복원",
+    "Recover the decision boundary"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-acss",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "AUTONOMOUS CONTROL FOR STOCHASTIC SYSTEMS LAB",
+   "Autonomous Control for Stochastic Systems Lab"
+  ],
+  "officialSite": "E3-2",
+  "site": "E3",
+  "room": "2225",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "확률 시스템·자율 제어",
+   "Stochastic systems and autonomous control"
+  ],
+  "game": {
+   "id": "lab-ee-acss",
+   "type": "club-balance",
+   "title": [
+    "불확실한 조종 입력",
+    "Uncertain control input"
+   ],
+   "hint": [
+    "외란을 고려해 중심 영역을 8회 유지.",
+    "Counter disturbances and stay centered eight times."
+   ],
+   "icon": "🎚️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-image",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "Intelligent Imaging Systems Lab",
+   "Intelligent Imaging Systems Lab"
+  ],
+  "officialSite": "N24",
+  "site": "N24",
+  "room": "3113",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "계산 영상·물리 기반 학습",
+   "Computational imaging and physics-guided learning"
+  ],
+  "game": {
+   "id": "lab-ee-image",
+   "type": "nonogram",
+   "title": [
+    "센서 이미지 복원",
+    "Sensor image reconstruction"
+   ],
+   "hint": [
+    "행과 열의 숫자 단서로 5×5 그림 복원.",
+    "Recover a 5×5 image using row and column clues."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-visualsignal",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "시각정보처리 연구실",
+   "Visual Information Processing Lab"
+  ],
+  "officialSite": "N1",
+  "site": "N1",
+  "room": "413",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "영상 이해·로봇 비전",
+   "Image understanding and robot vision"
+  ],
+  "game": {
+   "id": "lab-ee-visualsignal",
+   "type": "lab-fusion",
+   "title": [
+    "가상 로봇의 두 눈",
+    "Two eyes of a toy robot"
+   ],
+   "hint": [
+    "두 관측의 일치 단서를 결합해 6번 중 5번 목표 찾기.",
+    "Combine two observations to locate the target in five of six rounds."
+   ],
+   "icon": "👁️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-power",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "카이스트 전력 전자 연구실",
+   "KAIST Power Electronics Lab"
+  ],
+  "officialSite": "N24",
+  "site": "N24",
+  "room": "4101",
+  "precision": "listed",
+  "source": "https://ee.kaist.ac.kr/research-division-06/",
+  "field": [
+   "전력 변환·에너지",
+   "Power conversion and energy"
+  ],
+  "game": {
+   "id": "lab-ee-power",
+   "type": "lab-assign",
+   "title": [
+    "가상 캠퍼스 전력 배분",
+    "Mock campus power allocation"
+   ],
+   "hint": [
+    "비용표를 보고 서로 다른 자원을 세 작업에 최저 총비용으로 배정.",
+    "Assign distinct resources to three jobs at minimum total cost."
+   ],
+   "icon": "📊",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-nano3d",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "3차원 집적 광, 전자소자 연구실",
+   "3D Integrated Optoelectronics Laboratory"
+  ],
+  "officialSite": "E3-2",
+  "site": "E3",
+  "room": "1225",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "3차원 집적 광전자 소자",
+   "3D integrated optoelectronics"
+  ],
+  "game": {
+   "id": "lab-ee-nano3d",
+   "type": "fit",
+   "title": [
+    "칩렛 적층 전시판",
+    "Chiplet stack exhibit"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-dsil",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "디바이스-시스템 집적 연구실",
+   "Device-to-System Integration Laboratory"
+  ],
+  "officialSite": "E3-3",
+  "site": "E3-3",
+  "room": "2304",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "3D 집적·칩렛",
+   "3D integration and chiplets"
+  ],
+  "game": {
+   "id": "lab-ee-dsil",
+   "type": "fit",
+   "title": [
+    "칩렛의 빈자리",
+    "Missing chiplet slot"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-adnc",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "Advanced Display and Nano Convergence Lab",
+   "Advanced Display and Nano Convergence Lab"
+  ],
+  "officialSite": "E3-3",
+  "site": "E3-3",
+  "room": "2308",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "유연 디스플레이·나노융합",
+   "Flexible displays and nano convergence"
+  ],
+  "game": {
+   "id": "lab-ee-adnc",
+   "type": "nonogram",
+   "title": [
+    "접히는 가상 디스플레이",
+    "Foldable mock display"
+   ],
+   "hint": [
+    "행과 열의 숫자 단서로 5×5 그림 복원.",
+    "Recover a 5×5 image using row and column clues."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-mems",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "3차원 마이크로-나노 구조체 연구실",
+   "3D Micro-Nano Structures Laboratory"
+  ],
+  "officialSite": "E19",
+  "site": "E19",
+  "room": "513",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "MEMS·마이크로 구조체",
+   "MEMS and microstructures"
+  ],
+  "game": {
+   "id": "lab-ee-mems",
+   "type": "fit",
+   "title": [
+    "마이크로 구조 모듈",
+    "Microstructure modules"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-neuromorph",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "나노 전자 및 신경망 모사 소자 연구실",
+   "Nano Electronics and Neuromorphic Devices Lab"
+  ],
+  "officialSite": "E19",
+  "site": "E19",
+  "room": "515",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "나노전자·뉴로모픽 소자",
+   "Nanoelectronics and neuromorphic devices"
+  ],
+  "game": {
+   "id": "lab-ee-neuromorph",
+   "type": "club-debug",
+   "title": [
+    "뉴로모픽 스위치 보드",
+    "Neuromorphic switch board"
+   ],
+   "hint": [
+    "스위치를 눌러 이웃과 현재 칸을 반전해 목표 패턴 복원.",
+    "Toggle switches and their neighbors to match a target pattern."
+   ],
+   "icon": "🔧",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-bioelect",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "바이오 일렉트로닉스 연구실",
+   "Bioelectronics Lab"
+  ],
+  "officialSite": "E19",
+  "site": "E19",
+  "room": "516",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "유연 바이오전자·MEMS",
+   "Flexible bioelectronics and MEMS"
+  ],
+  "game": {
+   "id": "lab-ee-bioelect",
+   "type": "lab-signal",
+   "title": [
+    "가상 웨어러블 센서 검사",
+    "Wearable sensor inspection"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-antonis",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "안토니스 연구실",
+   "Antonis Lab"
+  ],
+  "officialSite": "E19",
+  "site": "E19",
+  "room": "S-217",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "나노전자·메모리 소자",
+   "Nanoelectronics and memory devices"
+  ],
+  "game": {
+   "id": "lab-ee-antonis",
+   "type": "lab-cache",
+   "title": [
+    "가상 메모리의 두 슬롯",
+    "Two-slot memory"
+   ],
+   "hint": [
+    "두 캐시 슬롯을 관리해 10회 접근 중 4회 이상 적중.",
+    "Manage two cache slots for at least four hits in ten accesses."
+   ],
+   "icon": "💾",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-qdev",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "양자소자연구실",
+   "Quantum Materials and Devices Lab"
+  ],
+  "officialSite": "E4",
+  "site": "E4",
+  "room": "C413",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "2차원 재료·전자소자",
+   "2D materials and electronic devices"
+  ],
+  "game": {
+   "id": "lab-ee-qdev",
+   "type": "club-debug",
+   "title": [
+    "가상 이진 소자 상태",
+    "Toy binary device state"
+   ],
+   "hint": [
+    "스위치를 눌러 이웃과 현재 칸을 반전해 목표 패턴 복원.",
+    "Toggle switches and their neighbors to match a target pattern."
+   ],
+   "icon": "🔧",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-ade",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "차세대 에너지변환소자 연구실",
+   "Advanced Device and Energy Conversion Lab"
+  ],
+  "officialSite": "E3-2",
+  "site": "E3",
+  "room": "6208",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "태양전지·광전자소자",
+   "Solar cells and optoelectronics"
+  ],
+  "game": {
+   "id": "lab-ee-ade",
+   "type": "lab-assign",
+   "title": [
+    "햇빛을 나누는 가상 발전판",
+    "Mock solar allocation"
+   ],
+   "hint": [
+    "비용표를 보고 서로 다른 자원을 세 작업에 최저 총비용으로 배정.",
+    "Assign distinct resources to three jobs at minimum total cost."
+   ],
+   "icon": "📊",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-tera",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "테라바이트 인터커넥션 및 패키지 연구실",
+   "Terabyte Interconnection and Package Lab"
+  ],
+  "officialSite": "E19",
+  "site": "E19",
+  "room": "112",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "신호 무결성·패키징",
+   "Signal integrity and packaging"
+  ],
+  "game": {
+   "id": "lab-ee-tera",
+   "type": "lab-parity",
+   "title": [
+    "칩 사이 데이터 오류",
+    "Chip-to-chip data error"
+   ],
+   "hint": [
+    "짝수 패리티를 만족하도록 잘못된 비트를 복원.",
+    "Recover the erroneous bit using even parity clues."
+   ],
+   "icon": "🔢",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-casys",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "Computer Architecture and Systems Laboratory",
+   "Computer Architecture and Systems Laboratory"
+  ],
+  "officialSite": "E3-1",
+  "site": "E3",
+  "room": "4403",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "컴퓨터 구조·AI 시스템",
+   "Computer architecture and AI systems"
+  ],
+  "game": {
+   "id": "lab-cs-casys",
+   "type": "lab-cache",
+   "title": [
+    "AI 서버의 메모리 병목",
+    "AI server memory bottleneck"
+   ],
+   "hint": [
+    "두 캐시 슬롯을 관리해 10회 접근 중 4회 이상 적중.",
+    "Manage two cache slots for at least four hits in ten accesses."
+   ],
+   "icon": "💾",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-visualai",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "KAIST Visual AI Group",
+   "KAIST Visual AI Group"
+  ],
+  "officialSite": "E3-5",
+  "site": "E3-5",
+  "room": "507",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "비주얼 컴퓨팅·AI",
+   "Visual computing and AI"
+  ],
+  "game": {
+   "id": "lab-cs-visualai",
+   "type": "lab-fusion",
+   "title": [
+    "가상 장면의 숨은 객체",
+    "Hidden object in a virtual scene"
+   ],
+   "hint": [
+    "두 관측의 일치 단서를 결합해 6번 중 5번 목표 찾기.",
+    "Combine two observations to locate the target in five of six rounds."
+   ],
+   "icon": "👁️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-nmail",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "뉴로-기계 증강지능 연구실",
+   "Neuro-Machine Augmented Intelligence Lab"
+  ],
+  "officialSite": "E3-1",
+  "site": "E3",
+  "room": "2433",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "인공지능·인터랙티브 컴퓨팅",
+   "AI and interactive computing"
+  ],
+  "game": {
+   "id": "lab-cs-nmail",
+   "type": "club-balance",
+   "title": [
+    "인간-기계 피드백",
+    "Human-machine feedback"
+   ],
+   "hint": [
+    "외란을 고려해 중심 영역을 8회 유지.",
+    "Counter disturbances and stay centered eight times."
+   ],
+   "icon": "🎚️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-bdi",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "빅데이터 지능 연구실",
+   "Big Data Intelligence Lab"
+  ],
+  "officialSite": "N1",
+  "site": "N1",
+  "room": "905",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "데이터 지능·소셜 컴퓨팅",
+   "Data intelligence and social computing"
+  ],
+  "game": {
+   "id": "lab-cs-bdi",
+   "type": "lab-classify",
+   "title": [
+    "가상 데이터 스트림",
+    "Virtual data stream"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-keai",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "지식공학 및 인공지능 연구실",
+   "Knowledge Engineering and AI Lab"
+  ],
+  "officialSite": "N1",
+  "site": "N1",
+  "room": "707",
+  "precision": "office",
+  "source": "https://cs.kaist.ac.kr/research/labView?menu=68&sn=54",
+  "field": [
+   "지식공학·자연어 이해",
+   "Knowledge engineering and language understanding"
+  ],
+  "game": {
+   "id": "lab-cs-keai",
+   "type": "lab-fusion",
+   "title": [
+    "의도를 찾는 가상 비서",
+    "Virtual assistant intent search"
+   ],
+   "hint": [
+    "두 관측의 일치 단서를 결합해 6번 중 5번 목표 찾기.",
+    "Combine two observations to locate the target in five of six rounds."
+   ],
+   "icon": "👁️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-geometry",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "기하 컴퓨팅 연구실",
+   "Geometric Computing Lab"
+  ],
+  "officialSite": "E3-1",
+  "site": "E3",
+  "room": "3404",
+  "precision": "office",
+  "source": "https://cs.kaist.ac.kr/research/labView?menu=65&sn=56",
+  "field": [
+   "계산기하·3D 모델링",
+   "Computational geometry and 3D modeling"
+  ],
+  "game": {
+   "id": "lab-cs-geometry",
+   "type": "fit",
+   "title": [
+    "사라진 메시의 조각",
+    "Fragments of a missing mesh"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-nsp",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "네트워크 보안 및 프라이버시 연구실",
+   "Network Security and Privacy Lab"
+  ],
+  "officialSite": "N5",
+  "site": "N5",
+  "room": "2322",
+  "precision": "office",
+  "source": "https://cs.kaist.ac.kr/people/faculty",
+  "nameSource": "https://cs.kaist.ac.kr/research/labs",
+  "field": [
+   "네트워크 보안·프라이버시",
+   "Network security and privacy"
+  ],
+  "game": {
+   "id": "lab-cs-nsp",
+   "type": "lab-parity",
+   "title": [
+    "가상 무결성 검사",
+    "Mock integrity check"
+   ],
+   "hint": [
+    "짝수 패리티를 만족하도록 잘못된 비트를 복원.",
+    "Recover the erroneous bit using even parity clues."
+   ],
+   "icon": "🔢",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-css",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "사이버 보안 시스템 연구실",
+   "Cyber Security Systems Lab"
+  ],
+  "officialSite": "N5",
+  "site": "N5",
+  "room": "2315",
+  "precision": "office",
+  "source": "https://cs.kaist.ac.kr/people/faculty",
+  "nameSource": "https://cs.kaist.ac.kr/research/labs",
+  "field": [
+   "시스템 보안",
+   "Systems security"
+  ],
+  "game": {
+   "id": "lab-cs-css",
+   "type": "club-debug",
+   "title": [
+    "가상 방어 상태판",
+    "Toy defensive state board"
+   ],
+   "hint": [
+    "스위치를 눌러 이웃과 현재 칸을 반전해 목표 패턴 복원.",
+    "Toggle switches and their neighbors to match a target pattern."
+   ],
+   "icon": "🔧",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-webeng",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "웹 공학 및 서비스 컴퓨팅 연구실",
+   "Web Engineering and Service Computing Lab"
+  ],
+  "officialSite": "N1",
+  "site": "N1",
+  "room": "505",
+  "precision": "office",
+  "source": "https://cs.kaist.ac.kr/people/faculty",
+  "nameSource": "https://cs.kaist.ac.kr/research/labs",
+  "field": [
+   "웹·서비스 컴퓨팅",
+   "Web and service computing"
+  ],
+  "game": {
+   "id": "lab-cs-webeng",
+   "type": "lab-assign",
+   "title": [
+    "가상 서비스 배치",
+    "Virtual service allocation"
+   ],
+   "hint": [
+    "비용표를 보고 서로 다른 자원을 세 작업에 최저 총비용으로 배정.",
+    "Assign distinct resources to three jobs at minimum total cost."
+   ],
+   "icon": "📊",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-dai",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "Lab of Data & AI-Intensive Systems",
+   "Lab of Data and AI-Intensive Systems"
+  ],
+  "officialSite": "E3-1",
+  "site": "E3",
+  "room": "4405",
+  "precision": "office",
+  "source": "https://cs.kaist.ac.kr/people/faculty",
+  "nameSource": "https://cs.kaist.ac.kr/research/labs",
+  "field": [
+   "데이터베이스·AI 시스템",
+   "Databases and AI systems"
+  ],
+  "game": {
+   "id": "lab-cs-dai",
+   "type": "lab-cache",
+   "title": [
+    "데이터베이스 캐시",
+    "Database cache"
+   ],
+   "hint": [
+    "두 캐시 슬롯을 관리해 10회 접근 중 4회 이상 적중.",
+    "Manage two cache slots for at least four hits in ten accesses."
+   ],
+   "icon": "💾",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-softtest",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "소프트웨어 테스팅 및 검증 연구실",
+   "Software Testing and Verification Lab"
+  ],
+  "officialSite": "E3-1",
+  "site": "E3",
+  "room": "2434",
+  "precision": "office",
+  "source": "https://cs.kaist.ac.kr/people/faculty",
+  "nameSource": "https://cs.kaist.ac.kr/research/labs",
+  "field": [
+   "테스팅·검증",
+   "Software testing and verification"
+  ],
+  "game": {
+   "id": "lab-cs-softtest",
+   "type": "lab-route",
+   "title": [
+    "경계조건 로봇 테스트",
+    "Robot boundary-condition test"
+   ],
+   "hint": [
+    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
+    "Navigate around grid obstacles to reach the goal within a move budget."
+   ],
+   "icon": "🤖",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-infolab",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "인포랩",
+   "InfoLab"
+  ],
+  "officialSite": "E3-1",
+  "site": "E3",
+  "room": "2427",
+  "precision": "office",
+  "source": "https://cs.kaist.ac.kr/people/faculty",
+  "nameSource": "https://cs.kaist.ac.kr/research/labs",
+  "field": [
+   "데이터베이스·데이터마이닝",
+   "Databases and data mining"
+  ],
+  "game": {
+   "id": "lab-cs-infolab",
+   "type": "lab-classify",
+   "title": [
+    "표본 속 이상 데이터",
+    "Anomalous sample"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-visualcompute",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "비주얼 컴퓨팅 연구실",
+   "Visual Computing Lab"
+  ],
+  "officialSite": "E3-1",
+  "site": "E3",
+  "room": "2403",
+  "precision": "office",
+  "source": "https://cs.kaist.ac.kr/people/faculty",
+  "nameSource": "https://cs.kaist.ac.kr/research/labs",
+  "field": [
+   "컴퓨터그래픽스·비전",
+   "Computer graphics and vision"
+  ],
+  "game": {
+   "id": "lab-cs-visualcompute",
+   "type": "nonogram",
+   "title": [
+    "픽셀 스캔 복구",
+    "Pixel scan recovery"
+   ],
+   "hint": [
+    "행과 열의 숫자 단서로 5×5 그림 복원.",
+    "Recover a 5×5 image using row and column clues."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-cvml",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "컴퓨터 비전 및 머신 러닝 랩",
+   "Computer Vision and Machine Learning Lab"
+  ],
+  "officialSite": "E3-5",
+  "site": "E3-5",
+  "room": "202",
+  "precision": "office",
+  "source": "https://cs.kaist.ac.kr/people/facultyVisualComputing",
+  "field": [
+   "비전·기계학습",
+   "Vision and machine learning"
+  ],
+  "game": {
+   "id": "lab-cs-cvml",
+   "type": "lab-classify",
+   "title": [
+    "두 특징으로 객체 분류",
+    "Object classification by two features"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-mlvision",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "기계학습 및 비전 연구실",
+   "Machine Learning and Vision Lab"
+  ],
+  "officialSite": "E3-5",
+  "site": "E3-5",
+  "room": "205",
+  "precision": "office",
+  "source": "https://cs.kaist.ac.kr/people/facultyVisualComputing",
+  "field": [
+   "인공지능·컴퓨터 비전",
+   "AI and computer vision"
+  ],
+  "game": {
+   "id": "lab-cs-mlvision",
+   "type": "lab-fusion",
+   "title": [
+    "두 카메라의 단서",
+    "Two-camera clues"
+   ],
+   "hint": [
+    "두 관측의 일치 단서를 결합해 6번 중 5번 목표 찾기.",
+    "Combine two observations to locate the target in five of six rounds."
+   ],
+   "icon": "👁️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-graphics",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "컴퓨터 그래픽스 및 가시화 연구실",
+   "Computer Graphics and Visualization Lab"
+  ],
+  "officialSite": "E3-1",
+  "site": "E3",
+  "room": "2404",
+  "precision": "office",
+  "source": "https://cs.kaist.ac.kr/people/facultyVisualComputing",
+  "field": [
+   "그래픽스·의료영상·가시화",
+   "Graphics, medical imaging and visualization"
+  ],
+  "game": {
+   "id": "lab-cs-graphics",
+   "type": "nonogram",
+   "title": [
+    "단층 영상 전시 복구",
+    "Tomographic image exhibit repair"
+   ],
+   "hint": [
+    "행과 열의 숫자 단서로 5×5 그림 복원.",
+    "Recover a 5×5 image using row and column clues."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-robustrobot",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "강인 지능 및 로보틱스 연구실",
+   "Robust Intelligence and Robotics Lab"
+  ],
+  "officialSite": "E3",
+  "site": "E3",
+  "room": "",
+  "precision": "hub",
+  "source": "https://cs.kaist.ac.kr/research/labs",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "로봇 학습·강인 지능",
+   "Robot learning and robust intelligence"
+  ],
+  "game": {
+   "id": "lab-cs-robustrobot",
+   "type": "lab-route",
+   "title": [
+    "실패한 로봇의 재계획",
+    "Replan a failed robot"
+   ],
+   "hint": [
+    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
+    "Navigate around grid obstacles to reach the goal within a move budget."
+   ],
+   "icon": "🤖",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-hci",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "인터랙션 연구실",
+   "Interaction Lab"
+  ],
+  "officialSite": "E3",
+  "site": "E3",
+  "room": "",
+  "precision": "hub",
+  "source": "https://cs.kaist.ac.kr/research/labs",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "인터랙티브 컴퓨팅·AI",
+   "Interactive computing and AI"
+  ],
+  "game": {
+   "id": "lab-cs-hci",
+   "type": "club-spot",
+   "title": [
+    "사용자 화면의 미세 오류",
+    "Interface mismatch hunt"
+   ],
+   "hint": [
+    "두 그림에서 달라진 4칸 찾기.",
+    "Find four changed tiles between two images."
+   ],
+   "icon": "🔍",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cs-nlp",
+  "department": [
+   "전산학부",
+   "School of Computing"
+  ],
+  "name": [
+   "자연언어처리 및 계산언어학 연구실",
+   "Natural Language Processing and Computational Linguistics Lab"
+  ],
+  "officialSite": "E3",
+  "site": "E3",
+  "room": "",
+  "precision": "hub",
+  "source": "https://cs.kaist.ac.kr/research/labs",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "자연어처리·계산언어학",
+   "Natural language processing and computational linguistics"
+  ],
+  "game": {
+   "id": "lab-cs-nlp",
+   "type": "lab-seq",
+   "title": [
+    "사라진 문장 토큰",
+    "Missing sentence tokens"
+   ],
+   "hint": [
+    "반복 규칙을 찾아 누락된 기호를 6번 중 5번 맞히기.",
+    "Infer repeated patterns and fill missing symbols in five of six rounds."
+   ],
+   "icon": "🧬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "me-sms",
+  "department": [
+   "기계공학과",
+   "Mechanical Engineering"
+  ],
+  "name": [
+   "Smart Manufacturing Systems Laboratory",
+   "Smart Manufacturing Systems Laboratory"
+  ],
+  "officialSite": "N7-3",
+  "site": "N7-3",
+  "room": "4205",
+  "precision": "office",
+  "source": "https://smslab.kaist.ac.kr/contact",
+  "field": [
+   "Physical AI·디지털트윈",
+   "Physical AI and digital twins"
+  ],
+  "game": {
+   "id": "lab-me-sms",
+   "type": "lab-assign",
+   "title": [
+    "스마트 공장 데모 복구",
+    "Smart factory demo recovery"
+   ],
+   "hint": [
+    "비용표를 보고 서로 다른 자원을 세 작업에 최저 총비용으로 배정.",
+    "Assign distinct resources to three jobs at minimum total cost."
+   ],
+   "icon": "📊",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "me-amse",
+  "department": [
+   "기계공학과",
+   "Mechanical Engineering"
+  ],
+  "name": [
+   "AMSE Lab",
+   "AMSE Lab"
+  ],
+  "officialSite": "N7-3",
+  "site": "N7-3",
+  "room": "4209",
+  "precision": "lab",
+  "source": "https://amselab.kaist.ac.kr/contact-us",
+  "field": [
+   "정밀가공·기능성 표면·3D 프린팅",
+   "Precision manufacturing and functional surfaces"
+  ],
+  "game": {
+   "id": "lab-me-amse",
+   "type": "fit",
+   "title": [
+    "가상 적층제조 전시",
+    "Virtual additive-manufacturing exhibit"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "me-atel",
+  "department": [
+   "기계공학과",
+   "Mechanical Engineering"
+  ],
+  "name": [
+   "Advanced Thermal and Energy Transport Laboratory",
+   "Advanced Thermal and Energy Transport Laboratory"
+  ],
+  "officialSite": "N7",
+  "site": "N7",
+  "room": "5113",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "열수송·에너지",
+   "Heat transport and energy"
+  ],
+  "game": {
+   "id": "lab-me-atel",
+   "type": "lab-heat",
+   "title": [
+    "열전도 해석 격자",
+    "Thermal conduction grid"
+   ],
+   "hint": [
+    "경계값과 각 칸의 평균 조건을 이용해 3개 빈칸의 값을 맞추기.",
+    "Use boundary values and neighbor averages to restore three missing cells."
+   ],
+   "icon": "🌡️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "me-aptf",
+  "department": [
+   "기계공학과",
+   "Mechanical Engineering"
+  ],
+  "name": [
+   "차세대 패키징 및 박막 연구실",
+   "Advanced Packaging and Thin Films Lab"
+  ],
+  "officialSite": "N7",
+  "site": "N7",
+  "room": "7103",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "박막·패키징 역학",
+   "Thin-film and packaging mechanics"
+  ],
+  "game": {
+   "id": "lab-me-aptf",
+   "type": "fit",
+   "title": [
+    "패키지 층간 모듈",
+    "Package layer modules"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "me-hril",
+  "department": [
+   "기계공학과",
+   "Mechanical Engineering"
+  ],
+  "name": [
+   "휴먼-로봇 인터랙션 연구실",
+   "Human-Robot Interaction Lab"
+  ],
+  "officialSite": "N7",
+  "site": "N7",
+  "room": "",
+  "precision": "hub",
+  "source": "https://me.kaist.ac.kr/research/research_010100.html",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "소프트 로봇·햅틱",
+   "Soft robotics and haptics"
+  ],
+  "game": {
+   "id": "lab-me-hril",
+   "type": "club-balance",
+   "title": [
+    "햅틱 인터페이스 균형",
+    "Haptic interface balance"
+   ],
+   "hint": [
+    "외란을 고려해 중심 영역을 8회 유지.",
+    "Counter disturbances and stay centered eight times."
+   ],
+   "icon": "🎚️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "me-exo",
+  "department": [
+   "기계공학과",
+   "Mechanical Engineering"
+  ],
+  "name": [
+   "웨어러블로봇연구실",
+   "Exo-LAB"
+  ],
+  "officialSite": "N7",
+  "site": "N7",
+  "room": "",
+  "precision": "hub",
+  "source": "https://me.kaist.ac.kr/research/research_010100.html",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "보행보조·웨어러블 로봇",
+   "Wearable robotics and gait assistance"
+  ],
+  "game": {
+   "id": "lab-me-exo",
+   "type": "club-balance",
+   "title": [
+    "가상 보행 안정성",
+    "Simulated gait balance"
+   ],
+   "hint": [
+    "외란을 고려해 중심 영역을 8회 유지.",
+    "Counter disturbances and stay centered eight times."
+   ],
+   "icon": "🎚️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "me-drl",
+  "department": [
+   "기계공학과",
+   "Mechanical Engineering"
+  ],
+  "name": [
+   "로봇 제어 & 설계 연구실",
+   "Dynamic Robot Control and Design Lab"
+  ],
+  "officialSite": "N7",
+  "site": "N7",
+  "room": "",
+  "precision": "hub",
+  "source": "https://me.kaist.ac.kr/research/research_010100.html",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "동적 로봇·보행 제어",
+   "Dynamic robotics and locomotion control"
+  ],
+  "game": {
+   "id": "lab-me-drl",
+   "type": "lab-route",
+   "title": [
+    "동적 로봇 실내 경로",
+    "Dynamic robot route"
+   ],
+   "hint": [
+    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
+    "Navigate around grid obstacles to reach the goal within a move budget."
+   ],
+   "icon": "🤖",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "me-fair",
+  "department": [
+   "기계공학과",
+   "Mechanical Engineering"
+  ],
+  "name": [
+   "필드 인공지능 및 로보틱스 연구실",
+   "Field AI and Robotics Lab"
+  ],
+  "officialSite": "N7",
+  "site": "N7",
+  "room": "",
+  "precision": "hub",
+  "source": "https://me.kaist.ac.kr/research/research_010100.html",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "임무계획·로봇 인지",
+   "Mission planning and robot perception"
+  ],
+  "game": {
+   "id": "lab-me-fair",
+   "type": "lab-assign",
+   "title": [
+    "재난훈련 가상 로봇팀",
+    "Fictional rescue-drill robot team"
+   ],
+   "hint": [
+    "비용표를 보고 서로 다른 자원을 세 작업에 최저 총비용으로 배정.",
+    "Assign distinct resources to three jobs at minimum total cost."
+   ],
+   "icon": "📊",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "me-vi",
+  "department": [
+   "기계공학과",
+   "Mechanical Engineering"
+  ],
+  "name": [
+   "시각 지능 연구실",
+   "Visual Intelligence Lab"
+  ],
+  "officialSite": "N7",
+  "site": "N7",
+  "room": "",
+  "precision": "hub",
+  "source": "https://me.kaist.ac.kr/research/research_010100.html",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "3D 인지·자율주행",
+   "3D perception and autonomous driving"
+  ],
+  "game": {
+   "id": "lab-me-vi",
+   "type": "lab-fusion",
+   "title": [
+    "교차로의 두 센서",
+    "Two sensors at a crossing"
+   ],
+   "hint": [
+    "두 관측의 일치 단서를 결합해 6번 중 5번 목표 찾기.",
+    "Combine two observations to locate the target in five of six rounds."
+   ],
+   "icon": "👁️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "me-iai",
+  "department": [
+   "기계공학과",
+   "Mechanical Engineering"
+  ],
+  "name": [
+   "산업 인공지능 연구실",
+   "Industrial AI Lab"
+  ],
+  "officialSite": "N7",
+  "site": "N7",
+  "room": "",
+  "precision": "hub",
+  "source": "https://me.kaist.ac.kr/research/research_010100.html",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "산업 AI·물리 기반 AI",
+   "Industrial and physics-informed AI"
+  ],
+  "game": {
+   "id": "lab-me-iai",
+   "type": "lab-classify",
+   "title": [
+    "가상 설비 이상 분류",
+    "Virtual equipment anomaly classification"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "mse-nano2d",
+  "department": [
+   "신소재공학과",
+   "Materials Science and Engineering"
+  ],
+  "name": [
+   "Nano and 2D Materials Lab",
+   "Nano and 2D Materials Lab"
+  ],
+  "officialSite": "W1-1",
+  "site": "W1-1",
+  "room": "2305",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "2D 반도체 소재",
+   "2D semiconductor materials"
+  ],
+  "game": {
+   "id": "lab-mse-nano2d",
+   "type": "mines",
+   "title": [
+    "가상 박막 결함 지도",
+    "Virtual thin-film defect map"
+   ],
+   "hint": [
+    "단서를 이용해 안전한 칸 18개 열기.",
+    "Use number clues to reveal eighteen safe tiles."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "mse-fust",
+  "department": [
+   "신소재공학과",
+   "Materials Science and Engineering"
+  ],
+  "name": [
+   "Future Semiconductor Technology Laboratory",
+   "Future Semiconductor Technology Laboratory"
+  ],
+  "officialSite": "W1-1",
+  "site": "W1-1",
+  "room": "2403",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "반도체 소자·산화물 박막",
+   "Semiconductor devices and oxide thin films"
+  ],
+  "game": {
+   "id": "lab-mse-fust",
+   "type": "club-debug",
+   "title": [
+    "박막 소자 상태 전시",
+    "Thin-film device state exhibit"
+   ],
+   "hint": [
+    "스위치를 눌러 이웃과 현재 칸을 반전해 목표 패턴 복원.",
+    "Toggle switches and their neighbors to match a target pattern."
+   ],
+   "icon": "🔧",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "mse-flex",
+  "department": [
+   "신소재공학과",
+   "Materials Science and Engineering"
+  ],
+  "name": [
+   "유연 지능형 소재 소자 연구실",
+   "Flexible Intelligent Materials and Devices Lab"
+  ],
+  "officialSite": "W1-1",
+  "site": "W1-1",
+  "room": "4404",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "산화물 TFT·유연 전자",
+   "Oxide TFTs and flexible electronics"
+  ],
+  "game": {
+   "id": "lab-mse-flex",
+   "type": "nonogram",
+   "title": [
+    "유연 디스플레이 픽셀 검사",
+    "Flexible display pixel inspection"
+   ],
+   "hint": [
+    "행과 열의 숫자 단서로 5×5 그림 복원.",
+    "Recover a 5×5 image using row and column clues."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "mse-hand",
+  "department": [
+   "신소재공학과",
+   "Materials Science and Engineering"
+  ],
+  "name": [
+   "Human Augmentation Nano Device Lab",
+   "Human Augmentation Nano Device Lab"
+  ],
+  "officialSite": "W1-1",
+  "site": "W1-1",
+  "room": "4306",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "인체 증강 센서·전자소자",
+   "Human augmentation sensors and electronics"
+  ],
+  "game": {
+   "id": "lab-mse-hand",
+   "type": "lab-signal",
+   "title": [
+    "가상 증강 센서의 신호",
+    "Augmentation sensor signal"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "mse-nanoemit",
+  "department": [
+   "신소재공학과",
+   "Materials Science and Engineering"
+  ],
+  "name": [
+   "차세대 광전나노재료 연구실",
+   "Next-Generation Optoelectronic Nanomaterials Lab"
+  ],
+  "officialSite": "W1-1",
+  "site": "W1-1",
+  "room": "1304",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "발광 나노재료·광패터닝",
+   "Light-emitting nanomaterials and optical patterning"
+  ],
+  "game": {
+   "id": "lab-mse-nanoemit",
+   "type": "nonogram",
+   "title": [
+    "발광 픽셀 전시",
+    "Light-emitting pixel exhibit"
+   ],
+   "hint": [
+    "행과 열의 숫자 단서로 5×5 그림 복원.",
+    "Recover a 5×5 image using row and column clues."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "mse-emerging",
+  "department": [
+   "신소재공학과",
+   "Materials Science and Engineering"
+  ],
+  "name": [
+   "Laboratory of Emerging Electronics",
+   "Laboratory of Emerging Electronics"
+  ],
+  "officialSite": "W1-1",
+  "site": "W1-1",
+  "room": "5403",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "차세대 전자소재·3D 집적",
+   "Emerging electronics and 3D integration"
+  ],
+  "game": {
+   "id": "lab-mse-emerging",
+   "type": "fit",
+   "title": [
+    "차세대 적층 모듈",
+    "Next-generation stack modules"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "mse-bim",
+  "department": [
+   "신소재공학과",
+   "Materials Science and Engineering"
+  ],
+  "name": [
+   "Bio-Inspired Extreme Materials Lab",
+   "Bio-Inspired Extreme Materials Lab"
+  ],
+  "officialSite": "W1-1",
+  "site": "W1-1",
+  "room": "",
+  "precision": "hub",
+  "source": "https://mse.kaist.ac.kr/lab2026/lab01.html",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "생체모사 소재·메타소재",
+   "Bio-inspired materials and metamaterials"
+  ],
+  "game": {
+   "id": "lab-mse-bim",
+   "type": "fit",
+   "title": [
+    "자연이 만든 구조 퍼즐",
+    "Nature-inspired structure puzzle"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "mse-caim",
+  "department": [
+   "신소재공학과",
+   "Materials Science and Engineering"
+  ],
+  "name": [
+   "Computation and AI for Materials Lab",
+   "Computation and AI for Materials Lab"
+  ],
+  "officialSite": "W1-1",
+  "site": "W1-1",
+  "room": "",
+  "precision": "hub",
+  "source": "https://mse.kaist.ac.kr/lab2026/lab01.html",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "소재 계산·AI",
+   "Materials computation and AI"
+  ],
+  "game": {
+   "id": "lab-mse-caim",
+   "type": "lab-classify",
+   "title": [
+    "가상 신소재 후보 탐색",
+    "Virtual material candidate search"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cbe-polymer",
+  "department": [
+   "생명화학공학과",
+   "Chemical and Biomolecular Engineering"
+  ],
+  "name": [
+   "고분자 나노전자 연구실",
+   "Polymer Nanoelectronics Lab"
+  ],
+  "officialSite": "W1-3",
+  "site": "W1-3",
+  "room": "6101",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "유기반도체·고분자 전자소자",
+   "Organic semiconductors and polymer electronics"
+  ],
+  "game": {
+   "id": "lab-cbe-polymer",
+   "type": "lab-seq",
+   "title": [
+    "가상 고분자 패턴",
+    "Virtual polymer pattern"
+   ],
+   "hint": [
+    "반복 규칙을 찾아 누락된 기호를 6번 중 5번 맞히기.",
+    "Infer repeated patterns and fill missing symbols in five of six rounds."
+   ],
+   "icon": "🧬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cbe-nano",
+  "department": [
+   "생명화학공학과",
+   "Chemical and Biomolecular Engineering"
+  ],
+  "name": [
+   "나노재료 및 소자 연구실",
+   "Nanomaterials and Devices Lab"
+  ],
+  "officialSite": "W1-3",
+  "site": "W1-3",
+  "room": "6105",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "양자점·광촉매",
+   "Quantum dots and photocatalysis"
+  ],
+  "game": {
+   "id": "lab-cbe-nano",
+   "type": "lab-signal",
+   "title": [
+    "발광 신호 비교",
+    "Luminescence signal comparison"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cbe-ftf",
+  "department": [
+   "생명화학공학과",
+   "Chemical and Biomolecular Engineering"
+  ],
+  "name": [
+   "기능성 박막 연구실",
+   "Functional Thin Film Lab"
+  ],
+  "officialSite": "W1-3",
+  "site": "W1-3",
+  "room": "6104",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "기능성 고분자 박막",
+   "Functional polymer thin films"
+  ],
+  "game": {
+   "id": "lab-cbe-ftf",
+   "type": "mines",
+   "title": [
+    "박막 균일도 지도",
+    "Thin-film uniformity map"
+   ],
+   "hint": [
+    "단서를 이용해 안전한 칸 18개 열기.",
+    "Use number clues to reveal eighteen safe tiles."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cbe-semnano",
+  "department": [
+   "생명화학공학과",
+   "Chemical and Biomolecular Engineering"
+  ],
+  "name": [
+   "반도체 나노기술 연구실",
+   "Semiconductor Nanotechnology Lab"
+  ],
+  "officialSite": "W1-3",
+  "site": "W1-3",
+  "room": "3101",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "2D 나노전자·박막 공정",
+   "2D nanoelectronics and thin-film processes"
+  ],
+  "game": {
+   "id": "lab-cbe-semnano",
+   "type": "lab-parity",
+   "title": [
+    "메모리 셀의 한 비트",
+    "A bit in a memory cell"
+   ],
+   "hint": [
+    "짝수 패리티를 만족하도록 잘못된 비트를 복원.",
+    "Recover the erroneous bit using even parity clues."
+   ],
+   "icon": "🔢",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "cbe-rna",
+  "department": [
+   "생명화학공학과",
+   "Chemical and Biomolecular Engineering"
+  ],
+  "name": [
+   "RNA 엔지니어링 연구실",
+   "RNA Engineering Lab"
+  ],
+  "officialSite": "W1-3",
+  "site": "W1-3",
+  "room": "",
+  "precision": "hub",
+  "source": "https://starlibrary.org/research/laboratoryList?insttType=kaist&searchType=everything&searchName=&page=1&listType=simple",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "RNA·시스템생물학",
+   "RNA and systems biology"
+  ],
+  "game": {
+   "id": "lab-cbe-rna",
+   "type": "lab-seq",
+   "title": [
+    "가상 기호 서열 복원",
+    "Toy symbol sequence recovery"
+   ],
+   "hint": [
+    "반복 규칙을 찾아 누락된 기호를 6번 중 5번 맞히기.",
+    "Infer repeated patterns and fill missing symbols in five of six rounds."
+   ],
+   "icon": "🧬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "physics-qmat",
+  "department": [
+   "물리학과",
+   "Physics"
+  ],
+  "name": [
+   "양자물성이론 연구실",
+   "Quantum Materials Theory Lab"
+  ],
+  "officialSite": "E6-6",
+  "site": "E6-6",
+  "room": "205",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "전자구조·양자물성",
+   "Electronic structure and quantum materials"
+  ],
+  "game": {
+   "id": "lab-physics-qmat",
+   "type": "lab-signal",
+   "title": [
+    "가상 스펙트럼의 기준선",
+    "Virtual spectral reference"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "physics-mda",
+  "department": [
+   "물리학과",
+   "Physics"
+  ],
+  "name": [
+   "다차원 원자 구조 연구실",
+   "Multidimensional Atomic Imaging Lab"
+  ],
+  "officialSite": "E6-2",
+  "site": "E6-2",
+  "room": "3302",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "원자 구조·전자 토모그래피",
+   "Atomic structure and electron tomography"
+  ],
+  "game": {
+   "id": "lab-physics-mda",
+   "type": "nonogram",
+   "title": [
+    "원자 영상의 숨은 모양",
+    "Hidden shape in an atomic image"
+   ],
+   "hint": [
+    "행과 열의 숫자 단서로 5×5 그림 복원.",
+    "Recover a 5×5 image using row and column clues."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "physics-qenergy",
+  "department": [
+   "물리학과",
+   "Physics"
+  ],
+  "name": [
+   "양자 에너지 소자 연구실",
+   "Quantum Energy Device Lab"
+  ],
+  "officialSite": "E6-2",
+  "site": "E6-2",
+  "room": "5308",
+  "precision": "listed",
+  "source": "https://semicon.kaist.ac.kr/sub02",
+  "field": [
+   "양자 에너지 소자 물리",
+   "Quantum energy device physics"
+  ],
+  "game": {
+   "id": "lab-physics-qenergy",
+   "type": "lab-signal",
+   "title": [
+    "에너지 신호 패턴",
+    "Energy signal patterns"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "physics-spin",
+  "department": [
+   "물리학과",
+   "Physics"
+  ],
+  "name": [
+   "Spintronics Lab",
+   "Spintronics Lab"
+  ],
+  "officialSite": "E6-2",
+  "site": "E6-2",
+  "room": "3306",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "field": [
+   "스핀트로닉스",
+   "Spintronics"
+  ],
+  "game": {
+   "id": "lab-physics-spin",
+   "type": "club-debug",
+   "title": [
+    "스핀 상태 모의 퍼즐",
+    "Spin state toy puzzle"
+   ],
+   "hint": [
+    "스위치를 눌러 이웃과 현재 칸을 반전해 목표 패턴 복원.",
+    "Toggle switches and their neighbors to match a target pattern."
+   ],
+   "icon": "🔧",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "chem-spec",
+  "department": [
+   "화학과",
+   "Chemistry"
+  ],
+  "name": [
+   "SPEC Lab",
+   "SPEC Lab"
+  ],
+  "officialSite": "E6-4",
+  "site": "E6-4",
+  "room": "1114, 1115",
+  "precision": "office",
+  "source": "https://spec.kaist.ac.kr/contact",
+  "field": [
+   "광촉매·분광학",
+   "Photocatalysis and spectroscopy"
+  ],
+  "game": {
+   "id": "lab-chem-spec",
+   "type": "lab-signal",
+   "title": [
+    "빛으로 읽는 가상 반응",
+    "Read a toy reaction with light"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "chem-nrl",
+  "department": [
+   "화학과",
+   "Chemistry"
+  ],
+  "name": [
+   "나노촉매연구실 (NRL)",
+   "Nanocatalysis Research Laboratory"
+  ],
+  "officialSite": "E6-4",
+  "site": "E6-4",
+  "room": "2107-8, 2118",
+  "precision": "lab",
+  "source": "https://small.kaist.ac.kr/contact",
+  "field": [
+   "나노촉매",
+   "Nanocatalysis"
+  ],
+  "game": {
+   "id": "lab-chem-nrl",
+   "type": "lab-classify",
+   "title": [
+    "나노소재의 특징 비교",
+    "Nanomaterial feature comparison"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bio-nabi",
+  "department": [
+   "생명과학과",
+   "Biological Sciences"
+  ],
+  "name": [
+   "NABI Lab",
+   "NABI Lab"
+  ],
+  "officialSite": "E6-3",
+  "site": "E6-3",
+  "room": "1216",
+  "precision": "office",
+  "source": "https://nabi.kaist.ac.kr/",
+  "field": [
+   "생체막 분자 모델링",
+   "Biological membrane molecular modeling"
+  ],
+  "game": {
+   "id": "lab-bio-nabi",
+   "type": "fit",
+   "title": [
+    "생체막 모형 조립",
+    "Membrane model assembly"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bio-rna",
+  "department": [
+   "생명과학과",
+   "Biological Sciences"
+  ],
+  "name": [
+   "RNA Genomics Laboratory",
+   "RNA Genomics Laboratory"
+  ],
+  "officialSite": "E6-3",
+  "site": "E6-3",
+  "room": "",
+  "precision": "hub",
+  "source": "https://bio.kaist.ac.kr/doc/ko/selectDoc.do?bbsSeq=120&docSeq=9777&menuSeq=3344",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "RNA 안정성·번역 조절",
+   "RNA stability and translation regulation"
+  ],
+  "game": {
+   "id": "lab-bio-rna",
+   "type": "lab-seq",
+   "title": [
+    "서열 기록의 빈칸",
+    "Missing symbol in a sequence"
+   ],
+   "hint": [
+    "반복 규칙을 찾아 누락된 기호를 6번 중 5번 맞히기.",
+    "Infer repeated patterns and fill missing symbols in five of six rounds."
+   ],
+   "icon": "🧬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bio-epi",
+  "department": [
+   "생명과학과",
+   "Biological Sciences"
+  ],
+  "name": [
+   "에피제네틱스 구조생물학 연구실",
+   "Epigenetics Structural Biology Lab"
+  ],
+  "officialSite": "E6-3",
+  "site": "E6-3",
+  "room": "",
+  "precision": "hub",
+  "source": "https://bio.kaist.ac.kr/doc/ko/selectDocList.do?bbsSeq=125&menuSeq=3365",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "후성유전·구조생물학",
+   "Epigenetics and structural biology"
+  ],
+  "game": {
+   "id": "lab-bio-epi",
+   "type": "fit",
+   "title": [
+    "구조 모형의 조각",
+    "Structural model pieces"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bio-memory",
+  "department": [
+   "생명과학과",
+   "Biological Sciences"
+  ],
+  "name": [
+   "기억생물학 연구실",
+   "Memory Biology Lab"
+  ],
+  "officialSite": "E6-3",
+  "site": "E6-3",
+  "room": "",
+  "precision": "hub",
+  "source": "https://bio.kaist.ac.kr/doc/ko/selectDocList.do?bbsSeq=125&menuSeq=3365",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "기억의 신경회로",
+   "Neural circuits of memory"
+  ],
+  "game": {
+   "id": "lab-bio-memory",
+   "type": "sequence",
+   "title": [
+    "기억 회로의 별자리",
+    "Memory circuit constellation"
+   ],
+   "hint": [
+    "기호열 순서를 기억하여 3라운드 성공.",
+    "Repeat symbol sequences over three rounds."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bio-synbio",
+  "department": [
+   "생명과학과",
+   "Biological Sciences"
+  ],
+  "name": [
+   "시스템 및 합성생물학 연구실",
+   "Systems and Synthetic Biology Lab"
+  ],
+  "officialSite": "E6-3",
+  "site": "E6-3",
+  "room": "",
+  "precision": "hub",
+  "source": "https://www.kaist.ac.kr/news/html/news/?skey=keyword&sval=%EC%A0%95%EC%9A%B0%EC%B2%A0",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "시스템 생물학",
+   "Systems biology"
+  ],
+  "game": {
+   "id": "lab-bio-synbio",
+   "type": "club-debug",
+   "title": [
+    "생물학 상태 그래프",
+    "Biology state graph"
+   ],
+   "hint": [
+    "스위치를 눌러 이웃과 현재 칸을 반전해 목표 패턴 복원.",
+    "Toggle switches and their neighbors to match a target pattern."
+   ],
+   "icon": "🔧",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bbe-ibrain",
+  "department": [
+   "바이오및뇌공학과",
+   "Bio and Brain Engineering"
+  ],
+  "name": [
+   "인지신경영상 연구실",
+   "Laboratory for Cognitive Neuroscience and Neuroimaging"
+  ],
+  "officialSite": "E16-1",
+  "site": "E16-1",
+  "room": "302",
+  "precision": "listed",
+  "source": "https://ibrain.kaist.ac.kr/contact/",
+  "field": [
+   "인지신경과학·뇌영상",
+   "Cognitive neuroscience and neuroimaging"
+  ],
+  "game": {
+   "id": "lab-bbe-ibrain",
+   "type": "nonogram",
+   "title": [
+    "가상 뇌영상 복원",
+    "Toy neuroimage recovery"
+   ],
+   "hint": [
+    "행과 열의 숫자 단서로 5×5 그림 복원.",
+    "Recover a 5×5 image using row and column clues."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bbe-systems",
+  "department": [
+   "바이오및뇌공학과",
+   "Bio and Brain Engineering"
+  ],
+  "name": [
+   "시스템생물학 및 바이오영감공학 연구실",
+   "Systems Biology and Bio-Inspired Engineering Lab"
+  ],
+  "officialSite": "E16",
+  "site": "E16",
+  "room": "",
+  "precision": "hub",
+  "source": "https://bioeng.kaist.ac.kr/index.php?mid=bio_02_02",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "시스템생물학·바이오영감공학",
+   "Systems biology and bio-inspired engineering"
+  ],
+  "game": {
+   "id": "lab-bbe-systems",
+   "type": "club-debug",
+   "title": [
+    "가상 세포 상태 보드",
+    "Toy cellular state board"
+   ],
+   "hint": [
+    "스위치를 눌러 이웃과 현재 칸을 반전해 목표 패턴 복원.",
+    "Toggle switches and their neighbors to match a target pattern."
+   ],
+   "icon": "🔧",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bbe-omics",
+  "department": [
+   "바이오및뇌공학과",
+   "Bio and Brain Engineering"
+  ],
+  "name": [
+   "오믹스 연구실",
+   "OMICS Lab"
+  ],
+  "officialSite": "E16",
+  "site": "E16",
+  "room": "",
+  "precision": "hub",
+  "source": "https://bioeng.kaist.ac.kr/index.php?mid=bio_02_02",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "오믹스·계산생물학",
+   "Omics and computational biology"
+  ],
+  "game": {
+   "id": "lab-bbe-omics",
+   "type": "lab-classify",
+   "title": [
+    "가상 오믹스 데이터 분류",
+    "Toy omics classification"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bbe-bioinfo",
+  "department": [
+   "바이오및뇌공학과",
+   "Bio and Brain Engineering"
+  ],
+  "name": [
+   "바이오정보시스템 연구실",
+   "Bio-Information System Laboratory"
+  ],
+  "officialSite": "E16",
+  "site": "E16",
+  "room": "",
+  "precision": "hub",
+  "source": "https://bioeng.kaist.ac.kr/index.php?mid=bio_02_02",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "바이오정보학",
+   "Bioinformatics"
+  ],
+  "game": {
+   "id": "lab-bbe-bioinfo",
+   "type": "lab-seq",
+   "title": [
+    "가상 생명정보 기호열",
+    "Toy bioinformation sequence"
+   ],
+   "hint": [
+    "반복 규칙을 찾아 누락된 기호를 6번 중 5번 맞히기.",
+    "Infer repeated patterns and fill missing symbols in five of six rounds."
+   ],
+   "icon": "🧬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bbe-neurophys",
+  "department": [
+   "바이오및뇌공학과",
+   "Bio and Brain Engineering"
+  ],
+  "name": [
+   "계산 신경 생리학 연구실",
+   "Computational Neurophysiology Laboratory"
+  ],
+  "officialSite": "E16",
+  "site": "E16",
+  "room": "",
+  "precision": "hub",
+  "source": "https://bioeng.kaist.ac.kr/index.php?mid=bio_02_02",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "계산 신경생리학",
+   "Computational neurophysiology"
+  ],
+  "game": {
+   "id": "lab-bbe-neurophys",
+   "type": "lab-signal",
+   "title": [
+    "가상 뉴런 신호",
+    "Toy neuron signal"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bbe-mapping",
+  "department": [
+   "바이오및뇌공학과",
+   "Bio and Brain Engineering"
+  ],
+  "name": [
+   "신경기술 및 뇌매핑 연구실",
+   "Neurotechnology and Brain Mapping Lab"
+  ],
+  "officialSite": "E16",
+  "site": "E16",
+  "room": "",
+  "precision": "hub",
+  "source": "https://bioeng.kaist.ac.kr/index.php?mid=bio_02_02",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "뇌매핑·신경기술",
+   "Brain mapping and neurotechnology"
+  ],
+  "game": {
+   "id": "lab-bbe-mapping",
+   "type": "nonogram",
+   "title": [
+    "가상 활성 영역 지도",
+    "Toy activation map"
+   ],
+   "hint": [
+    "행과 열의 숫자 단서로 5×5 그림 복원.",
+    "Recover a 5×5 image using row and column clues."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bbe-mri",
+  "department": [
+   "바이오및뇌공학과",
+   "Bio and Brain Engineering"
+  ],
+  "name": [
+   "자기공명영상 연구실",
+   "Magnetic Resonance Imaging Lab"
+  ],
+  "officialSite": "E16",
+  "site": "E16",
+  "room": "",
+  "precision": "hub",
+  "source": "https://bioeng.kaist.ac.kr/index.php?mid=bio_02_02",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "자기공명영상",
+   "MRI"
+  ],
+  "game": {
+   "id": "lab-bbe-mri",
+   "type": "nonogram",
+   "title": [
+    "사라진 가상 MR 영상",
+    "Missing virtual MR image"
+   ],
+   "hint": [
+    "행과 열의 숫자 단서로 5×5 그림 복원.",
+    "Recover a 5×5 image using row and column clues."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bbe-optimage",
+  "department": [
+   "바이오및뇌공학과",
+   "Bio and Brain Engineering"
+  ],
+  "name": [
+   "광학 이미징 연구실",
+   "Optical Imaging Lab"
+  ],
+  "officialSite": "E16",
+  "site": "E16",
+  "room": "",
+  "precision": "hub",
+  "source": "https://bioeng.kaist.ac.kr/index.php?mid=bio_02_02",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "광학 영상",
+   "Optical imaging"
+  ],
+  "game": {
+   "id": "lab-bbe-optimage",
+   "type": "laser",
+   "title": [
+    "가상 광학 영상의 경로",
+    "Toy optical imaging path"
+   ],
+   "hint": [
+    "거울을 회전해 검출기에 빛을 전달.",
+    "Rotate mirrors to guide light to a detector."
+   ],
+   "icon": "🔦",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "med-singlecell",
+  "department": [
+   "의과학대학원",
+   "Medical Science and Engineering"
+  ],
+  "name": [
+   "단일 세포 유전체 의학 연구실",
+   "Single Cell Genomic Medicine Lab"
+  ],
+  "officialSite": "E7",
+  "site": "E7",
+  "room": "",
+  "precision": "hub",
+  "source": "https://gsmse.kaist.ac.kr/",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "단일세포 유전체·생명정보학",
+   "Single-cell genomics and bioinformatics"
+  ],
+  "game": {
+   "id": "lab-med-singlecell",
+   "type": "lab-classify",
+   "title": [
+    "가상 단일세포 표본",
+    "Toy single-cell samples"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "med-microimage",
+  "department": [
+   "의과학대학원",
+   "Medical Science and Engineering"
+  ],
+  "name": [
+   "생체내 미세영상화 연구실",
+   "Intravital Microscopy Lab"
+  ],
+  "officialSite": "E7",
+  "site": "E7",
+  "room": "",
+  "precision": "hub",
+  "source": "https://gsmse.kaist.ac.kr/",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "생체 영상화",
+   "Bio-imaging"
+  ],
+  "game": {
+   "id": "lab-med-microimage",
+   "type": "club-spot",
+   "title": [
+    "가상 현미경 프레임 비교",
+    "Toy microscopy frame comparison"
+   ],
+   "hint": [
+    "두 그림에서 달라진 4칸 찾기.",
+    "Find four changed tiles between two images."
+   ],
+   "icon": "🔍",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "med-diseasegen",
+  "department": [
+   "의과학대학원",
+   "Medical Science and Engineering"
+  ],
+  "name": [
+   "질병기능유전체학 연구실",
+   "Disease Functional Genomics Lab"
+  ],
+  "officialSite": "E7",
+  "site": "E7",
+  "room": "",
+  "precision": "hub",
+  "source": "https://gsmse.kaist.ac.kr/",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "기능유전체·세포생물학",
+   "Functional genomics and cell biology"
+  ],
+  "game": {
+   "id": "lab-med-diseasegen",
+   "type": "lab-seq",
+   "title": [
+    "가상 유전체 데이터 결측",
+    "Missing toy genome data"
+   ],
+   "hint": [
+    "반복 규칙을 찾아 누락된 기호를 6번 중 5번 맞히기.",
+    "Infer repeated patterns and fill missing symbols in five of six rounds."
+   ],
+   "icon": "🧬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "med-neurogen",
+  "department": [
+   "의과학대학원",
+   "Medical Science and Engineering"
+  ],
+  "name": [
+   "신경유전체의학연구실",
+   "Neurogenomic Medicine Lab"
+  ],
+  "officialSite": "E7",
+  "site": "E7",
+  "room": "",
+  "precision": "hub",
+  "source": "https://gsmse.kaist.ac.kr/",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "신경과학·유전체 의학",
+   "Neuroscience and genomics"
+  ],
+  "game": {
+   "id": "lab-med-neurogen",
+   "type": "lab-classify",
+   "title": [
+    "모의 연구 표본 특징",
+    "Toy research sample features"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "med-spaceprot",
+  "department": [
+   "의과학대학원",
+   "Medical Science and Engineering"
+  ],
+  "name": [
+   "단일세포 공간단백체학 연구실",
+   "Single Cell Spatial Proteomics Lab"
+  ],
+  "officialSite": "E7",
+  "site": "E7",
+  "room": "",
+  "precision": "hub",
+  "source": "https://gsmse.kaist.ac.kr/",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "공간 단백체학",
+   "Spatial proteomics"
+  ],
+  "game": {
+   "id": "lab-med-spaceprot",
+   "type": "nonogram",
+   "title": [
+    "공간 특징 지도",
+    "Spatial feature map"
+   ],
+   "hint": [
+    "행과 열의 숫자 단서로 5×5 그림 복원.",
+    "Recover a 5×5 image using row and column clues."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ise-aai",
+  "department": [
+   "산업및시스템공학과",
+   "Industrial and Systems Engineering"
+  ],
+  "name": [
+   "Applied Artificial Intelligence Lab",
+   "Applied Artificial Intelligence Lab"
+  ],
+  "officialSite": "E2-2",
+  "site": "E2-2",
+  "room": "4102",
+  "precision": "listed",
+  "source": "https://ise.kaist.ac.kr/laboratories",
+  "field": [
+   "복잡 시스템 모델링·AI",
+   "Complex system modeling and AI"
+  ],
+  "game": {
+   "id": "lab-ise-aai",
+   "type": "lab-assign",
+   "title": [
+    "가상 도시 자원 배정",
+    "Virtual city resource assignment"
+   ],
+   "hint": [
+    "비용표를 보고 서로 다른 자원을 세 작업에 최저 총비용으로 배정.",
+    "Assign distinct resources to three jobs at minimum total cost."
+   ],
+   "icon": "📊",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ise-fe",
+  "department": [
+   "산업및시스템공학과",
+   "Industrial and Systems Engineering"
+  ],
+  "name": [
+   "Financial Engineering Lab",
+   "Financial Engineering Lab"
+  ],
+  "officialSite": "E2-2",
+  "site": "E2-2",
+  "room": "3117",
+  "precision": "listed",
+  "source": "https://ise.kaist.ac.kr/laboratories",
+  "field": [
+   "금융 최적화",
+   "Financial optimization"
+  ],
+  "game": {
+   "id": "lab-ise-fe",
+   "type": "lab-assign",
+   "title": [
+    "가상 포트폴리오 제약 퍼즐",
+    "Toy portfolio constraint puzzle"
+   ],
+   "hint": [
+    "비용표를 보고 서로 다른 자원을 세 작업에 최저 총비용으로 배정.",
+    "Assign distinct resources to three jobs at minimum total cost."
+   ],
+   "icon": "📊",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ise-hfel",
+  "department": [
+   "산업및시스템공학과",
+   "Industrial and Systems Engineering"
+  ],
+  "name": [
+   "Human Factors and Ergonomics Lab",
+   "Human Factors and Ergonomics Lab"
+  ],
+  "officialSite": "E2-1",
+  "site": "E2-1",
+  "room": "4220",
+  "precision": "listed",
+  "source": "https://ise.kaist.ac.kr/laboratories",
+  "field": [
+   "인간공학·HMI",
+   "Human factors and HMI"
+  ],
+  "game": {
+   "id": "lab-ise-hfel",
+   "type": "club-spot",
+   "title": [
+    "작업 화면의 사용성 검사",
+    "Work-screen usability test"
+   ],
+   "hint": [
+    "두 그림에서 달라진 4칸 찾기.",
+    "Find four changed tiles between two images."
+   ],
+   "icon": "🔍",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ise-eds",
+  "department": [
+   "산업및시스템공학과",
+   "Industrial and Systems Engineering"
+  ],
+  "name": [
+   "Engineering Data Science Lab",
+   "Engineering Data Science Lab"
+  ],
+  "officialSite": "E2-2",
+  "site": "E2-2",
+  "room": "3115",
+  "precision": "listed",
+  "source": "https://ise.kaist.ac.kr/laboratories",
+  "field": [
+   "통계·품질공학",
+   "Statistics and quality engineering"
+  ],
+  "game": {
+   "id": "lab-ise-eds",
+   "type": "lab-classify",
+   "title": [
+    "생산 데이터 품질 검사",
+    "Production data quality check"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ise-mss",
+  "department": [
+   "산업및시스템공학과",
+   "Industrial and Systems Engineering"
+  ],
+  "name": [
+   "Manufacturing & Service Systems Lab",
+   "Manufacturing and Service Systems Lab"
+  ],
+  "officialSite": "E2-1",
+  "site": "E2-1",
+  "room": "4207",
+  "precision": "listed",
+  "source": "https://ise.kaist.ac.kr/laboratories",
+  "field": [
+   "스케줄링·스마트팩토리",
+   "Scheduling and smart factories"
+  ],
+  "game": {
+   "id": "lab-ise-mss",
+   "type": "lab-assign",
+   "title": [
+    "창고 로봇 스케줄",
+    "Warehouse robot schedule"
+   ],
+   "hint": [
+    "비용표를 보고 서로 다른 자원을 세 작업에 최저 총비용으로 배정.",
+    "Assign distinct resources to three jobs at minimum total cost."
+   ],
+   "icon": "📊",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ise-dsail",
+  "department": [
+   "산업및시스템공학과",
+   "Industrial and Systems Engineering"
+  ],
+  "name": [
+   "Data Science & Artificial Intelligence Lab",
+   "Data Science and Artificial Intelligence Lab"
+  ],
+  "officialSite": "E2-2",
+  "site": "E2-2",
+  "room": "4104",
+  "precision": "listed",
+  "source": "https://ise.kaist.ac.kr/laboratories",
+  "field": [
+   "데이터마이닝·멀티모달 AI",
+   "Data mining and multimodal AI"
+  ],
+  "game": {
+   "id": "lab-ise-dsail",
+   "type": "lab-fusion",
+   "title": [
+    "멀티모달 데이터 매칭",
+    "Multimodal data matching"
+   ],
+   "hint": [
+    "두 관측의 일치 단서를 결합해 6번 중 5번 목표 찾기.",
+    "Combine two observations to locate the target in five of six rounds."
+   ],
+   "icon": "👁️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ise-statds",
+  "department": [
+   "산업및시스템공학과",
+   "Industrial and Systems Engineering"
+  ],
+  "name": [
+   "Statistical Data Science Lab",
+   "Statistical Data Science Lab"
+  ],
+  "officialSite": "E2-2",
+  "site": "E2-2",
+  "room": "2118",
+  "precision": "listed",
+  "source": "https://ise.kaist.ac.kr/laboratories",
+  "field": [
+   "통계적 기계학습",
+   "Statistical machine learning"
+  ],
+  "game": {
+   "id": "lab-ise-statds",
+   "type": "lab-classify",
+   "title": [
+    "가상 검증 표본 챌린지",
+    "Toy validation sample challenge"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ise-comet",
+  "department": [
+   "산업및시스템공학과",
+   "Industrial and Systems Engineering"
+  ],
+  "name": [
+   "Computational Optimization Methods Lab",
+   "Computational Optimization Methods Lab"
+  ],
+  "officialSite": "E2-2",
+  "site": "E2-2",
+  "room": "",
+  "precision": "hub",
+  "source": "https://ise.kaist.ac.kr/laboratories",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "대규모 최적화·물류",
+   "Large-scale optimization and logistics"
+  ],
+  "game": {
+   "id": "lab-ise-comet",
+   "type": "lab-assign",
+   "title": [
+    "물류 배정의 최소 비용",
+    "Minimum-cost logistics assignment"
+   ],
+   "hint": [
+    "비용표를 보고 서로 다른 자원을 세 작업에 최저 총비용으로 배정.",
+    "Assign distinct resources to three jobs at minimum total cost."
+   ],
+   "icon": "📊",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "civil-sd",
+  "department": [
+   "건설및환경공학과",
+   "Civil and Environmental Engineering"
+  ],
+  "name": [
+   "구조설계 연구실",
+   "Structural Design Laboratory"
+  ],
+  "officialSite": "W1-2",
+  "site": "W1-2",
+  "room": "3223",
+  "precision": "listed",
+  "source": "https://sdlab.kaist.ac.kr/",
+  "field": [
+   "구조 해석·설계",
+   "Structural analysis and design"
+  ],
+  "game": {
+   "id": "lab-civil-sd",
+   "type": "fit",
+   "title": [
+    "가상 교량 모듈 조립",
+    "Virtual bridge module assembly"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "civil-scais",
+  "department": [
+   "건설및환경공학과",
+   "Civil and Environmental Engineering"
+  ],
+  "name": [
+   "Structural Control and Intelligent Systems Lab",
+   "Structural Control and Intelligent Systems Lab"
+  ],
+  "officialSite": "W1-2",
+  "site": "W1-2",
+  "room": "2214",
+  "precision": "listed",
+  "source": "https://scaislab.kaist.ac.kr/about.html",
+  "field": [
+   "스마트 구조·진동 제어",
+   "Smart structures and vibration control"
+  ],
+  "game": {
+   "id": "lab-civil-scais",
+   "type": "club-balance",
+   "title": [
+    "흔들리는 교량 모형",
+    "Swaying bridge model"
+   ],
+   "hint": [
+    "외란을 고려해 중심 영역을 8회 유지.",
+    "Counter disturbances and stay centered eight times."
+   ],
+   "icon": "🎚️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "civil-material",
+  "department": [
+   "건설및환경공학과",
+   "Civil and Environmental Engineering"
+  ],
+  "name": [
+   "건설재료 및 구조해석 연구실",
+   "Construction Materials and Structural Analysis Lab"
+  ],
+  "officialSite": "W1-2",
+  "site": "W1-2",
+  "room": "",
+  "precision": "hub",
+  "source": "https://starlibrary.org/research/laboratoryList?insttType=kaist&searchType=everything&searchName=&page=1&listType=simple",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "건설재료·구조해석",
+   "Construction materials and structural analysis"
+  ],
+  "game": {
+   "id": "lab-civil-material",
+   "type": "lab-classify",
+   "title": [
+    "가상 재료 표본 비교",
+    "Virtual material comparison"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "id-visual",
+  "department": [
+   "산업디자인학과",
+   "Industrial Design"
+  ],
+  "name": [
+   "시각도구연구실",
+   "Visual Instruments Lab"
+  ],
+  "officialSite": "N25",
+  "site": "N25",
+  "room": "222",
+  "precision": "listed",
+  "source": "https://visual-instruments.kaist.ac.kr/",
+  "field": [
+   "시각문화·생성형 디자인 도구",
+   "Visual culture and generative design tools"
+  ],
+  "game": {
+   "id": "lab-id-visual",
+   "type": "nonogram",
+   "title": [
+    "알고리즘이 그린 포스터",
+    "Algorithm-drawn poster"
+   ],
+   "hint": [
+    "행과 열의 숫자 단서로 5×5 그림 복원.",
+    "Recover a 5×5 image using row and column clues."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "id-idim",
+  "department": [
+   "산업디자인학과",
+   "Industrial Design"
+  ],
+  "name": [
+   "ID+IM Design Lab",
+   "ID+IM Design Lab"
+  ],
+  "officialSite": "N25",
+  "site": "N25",
+  "room": "",
+  "precision": "hub",
+  "source": "https://id.kaist.ac.kr/research/sangminbae",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "제품·산업디자인",
+   "Product and industrial design"
+  ],
+  "game": {
+   "id": "lab-id-idim",
+   "type": "fit",
+   "title": [
+    "사용자를 위한 작은 전시",
+    "Small exhibit for users"
+   ],
+   "hint": [
+    "모든 조각을 회전·배치해 전시판을 완성.",
+    "Rotate and place all pieces to fill the board."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "id-cidr",
+  "department": [
+   "산업디자인학과",
+   "Industrial Design"
+  ],
+  "name": [
+   "Co.design:Inter.action Design Research Lab",
+   "Co.design:Inter.action Design Research Lab"
+  ],
+  "officialSite": "N25",
+  "site": "N25",
+  "room": "",
+  "precision": "hub",
+  "source": "https://id.kaist.ac.kr/research/tekjinnam",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "인터랙션·증강 디자인",
+   "Interaction and augmented design"
+  ],
+  "game": {
+   "id": "lab-id-cidr",
+   "type": "club-spot",
+   "title": [
+    "인터랙션 프로토타입 검토",
+    "Interaction prototype review"
+   ],
+   "hint": [
+    "두 그림에서 달라진 4칸 찾기.",
+    "Find four changed tiles between two images."
+   ],
+   "icon": "🔍",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "id-cixd",
+  "department": [
+   "산업디자인학과",
+   "Industrial Design"
+  ],
+  "name": [
+   "Creative Interaction Design Lab",
+   "Creative Interaction Design Lab"
+  ],
+  "officialSite": "N25",
+  "site": "N25",
+  "room": "",
+  "precision": "hub",
+  "source": "https://id.kaist.ac.kr/research/yoonkyunglim",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "경험 중심·인간 중심 AI 디자인",
+   "Experience-centered and human-centered AI design"
+  ],
+  "game": {
+   "id": "lab-id-cixd",
+   "type": "lab-fusion",
+   "title": [
+    "사용자 의도 찾기",
+    "Discover user intent"
+   ],
+   "hint": [
+    "두 관측의 일치 단서를 결합해 6번 중 5번 목표 찾기.",
+    "Combine two observations to locate the target in five of six rounds."
+   ],
+   "icon": "👁️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ct-mac",
+  "department": [
+   "문화기술대학원",
+   "Culture Technology"
+  ],
+  "name": [
+   "Music and Audio Computing Lab",
+   "Music and Audio Computing Lab"
+  ],
+  "officialSite": "N25",
+  "site": "N25",
+  "room": "",
+  "precision": "hub",
+  "source": "https://ct.kaist.ac.kr/boards/lists/lab_board_en",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "음악 AI·오디오 계산",
+   "Music AI and audio computing"
+  ],
+  "game": {
+   "id": "lab-ct-mac",
+   "type": "rhythm",
+   "title": [
+    "가상 리듬 생성 실험",
+    "Virtual rhythm generation"
+   ],
+   "hint": [
+    "12개 중 8개 노트의 타이밍 맞추기.",
+    "Hit eight of twelve notes in time."
+   ],
+   "icon": "🎵",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ct-heritage",
+  "department": [
+   "문화기술대학원",
+   "Culture Technology"
+  ],
+  "name": [
+   "Digital Heritage Lab",
+   "Digital Heritage Lab"
+  ],
+  "officialSite": "N25",
+  "site": "N25",
+  "room": "",
+  "precision": "hub",
+  "source": "https://ct.kaist.ac.kr/boards/lists/lab_board_en",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "문화유산 디지털화",
+   "Digital cultural heritage"
+  ],
+  "game": {
+   "id": "lab-ct-heritage",
+   "type": "nonogram",
+   "title": [
+    "잊힌 문화유산 픽셀",
+    "Lost heritage pixels"
+   ],
+   "hint": [
+    "행과 열의 숫자 단서로 5×5 그림 복원.",
+    "Recover a 5×5 image using row and column clues."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ct-avatar",
+  "department": [
+   "문화기술대학원",
+   "Culture Technology"
+  ],
+  "name": [
+   "Lifelike Avatar and Agent Lab",
+   "Lifelike Avatar and Agent Lab"
+  ],
+  "officialSite": "N25",
+  "site": "N25",
+  "room": "",
+  "precision": "hub",
+  "source": "https://ct.kaist.ac.kr/boards/lists/lab_board_en",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "가상 캐릭터·에이전트",
+   "Virtual characters and agents"
+  ],
+  "game": {
+   "id": "lab-ct-avatar",
+   "type": "lab-route",
+   "title": [
+    "아바타의 길 찾기",
+    "Avatar navigation"
+   ],
+   "hint": [
+    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
+    "Navigate around grid obstacles to reach the goal within a move budget."
+   ],
+   "icon": "🤖",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ct-visualmedia",
+  "department": [
+   "문화기술대학원",
+   "Culture Technology"
+  ],
+  "name": [
+   "Visual Media Lab",
+   "Visual Media Lab"
+  ],
+  "officialSite": "N25",
+  "site": "N25",
+  "room": "",
+  "precision": "hub",
+  "source": "https://ct.kaist.ac.kr/boards/lists/lab_board_en",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "시각 미디어",
+   "Visual media"
+  ],
+  "game": {
+   "id": "lab-ct-visualmedia",
+   "type": "club-spot",
+   "title": [
+    "영상 프레임의 네 가지 오류",
+    "Four visual frame errors"
+   ],
+   "hint": [
+    "두 그림에서 달라진 4칸 찾기.",
+    "Find four changed tiles between two images."
+   ],
+   "icon": "🔍",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ct-games",
+  "department": [
+   "문화기술대학원",
+   "Culture Technology"
+  ],
+  "name": [
+   "Games and Life Lab",
+   "Games and Life Lab"
+  ],
+  "officialSite": "N25",
+  "site": "N25",
+  "room": "",
+  "precision": "hub",
+  "source": "https://ct.kaist.ac.kr/boards/lists/lab_board_en",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "게임과 일상",
+   "Games and everyday life"
+  ],
+  "game": {
+   "id": "lab-ct-games",
+   "type": "club-tictac",
+   "title": [
+    "게임 UX 테스트",
+    "Game UX test"
+   ],
+   "hint": [
+    "삼목 세 판에서 두 번 승리 또는 무승부.",
+    "Win or draw at least twice in three tic-tac-toe rounds."
+   ],
+   "icon": "⭕",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ct-vr",
+  "department": [
+   "문화기술대학원",
+   "Culture Technology"
+  ],
+  "name": [
+   "Ubiquitous Virtual Reality Lab",
+   "Ubiquitous Virtual Reality Lab"
+  ],
+  "officialSite": "N25",
+  "site": "N25",
+  "room": "",
+  "precision": "hub",
+  "source": "https://ct.kaist.ac.kr/boards/lists/lab_board_en",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "가상현실",
+   "Virtual reality"
+  ],
+  "game": {
+   "id": "lab-ct-vr",
+   "type": "lab-route",
+   "title": [
+    "가상 공간 내비게이션",
+    "Virtual space navigation"
+   ],
+   "hint": [
+    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
+    "Navigate around grid obstacles to reach the goal within a move budget."
+   ],
+   "icon": "🤖",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ct-story",
+  "department": [
+   "문화기술대학원",
+   "Culture Technology"
+  ],
+  "name": [
+   "Digital Humanities and Story Design Lab",
+   "Digital Humanities and Story Design Lab"
+  ],
+  "officialSite": "N25",
+  "site": "N25",
+  "room": "",
+  "precision": "hub",
+  "source": "https://ct.kaist.ac.kr/boards/lists/lab_board_en",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "디지털인문학·스토리 디자인",
+   "Digital humanities and story design"
+  ],
+  "game": {
+   "id": "lab-ct-story",
+   "type": "lab-seq",
+   "title": [
+    "가상 기록의 패턴",
+    "Pattern in a fictional archive"
+   ],
+   "hint": [
+    "반복 규칙을 찾아 누락된 기호를 6번 중 5번 맞히기.",
+    "Infer repeated patterns and fill missing symbols in five of six rounds."
+   ],
+   "icon": "🧬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "nqe-nica",
+  "department": [
+   "원자력및양자공학과",
+   "Nuclear and Quantum Engineering"
+  ],
+  "name": [
+   "원자력 계측제어 및 자율운전 연구실",
+   "Nuclear Instrumentation Control and Autonomous Operation Lab"
+  ],
+  "officialSite": "N7-1",
+  "site": "N7-1",
+  "room": "",
+  "precision": "hub",
+  "source": "https://nuclear.kaist.ac.kr/research/the_lap.php",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "계측·제어",
+   "Instrumentation and control"
+  ],
+  "game": {
+   "id": "lab-nqe-nica",
+   "type": "lab-signal",
+   "title": [
+    "가상 센서 상태 확인",
+    "Toy sensor state check"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "nqe-mighty",
+  "department": [
+   "원자력및양자공학과",
+   "Nuclear and Quantum Engineering"
+  ],
+  "name": [
+   "다물리통합 원자력 열수력 연구실",
+   "Multiphysics Integrated Nuclear Thermal-Hydraulics Lab"
+  ],
+  "officialSite": "N7-1",
+  "site": "N7-1",
+  "room": "",
+  "precision": "hub",
+  "source": "https://nuclear.kaist.ac.kr/research/the_lap.php",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "열수력·다물리 해석",
+   "Thermal hydraulics and multiphysics"
+  ],
+  "game": {
+   "id": "lab-nqe-mighty",
+   "type": "lab-heat",
+   "title": [
+    "교실 열전도 격자",
+    "Classroom heat conduction grid"
+   ],
+   "hint": [
+    "경계값과 각 칸의 평균 조건을 이용해 3개 빈칸의 값을 맞추기.",
+    "Use boundary values and neighbor averages to restore three missing cells."
+   ],
+   "icon": "🌡️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "nqe-plasma",
+  "department": [
+   "원자력및양자공학과",
+   "Nuclear and Quantum Engineering"
+  ],
+  "name": [
+   "저온 플라즈마 공학 연구실",
+   "Low Temperature Plasma Engineering Lab"
+  ],
+  "officialSite": "N7-1",
+  "site": "N7-1",
+  "room": "",
+  "precision": "hub",
+  "source": "https://nuclear.kaist.ac.kr/research/the_lap.php?category=003",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "저온 플라즈마 물리",
+   "Low-temperature plasma physics"
+  ],
+  "game": {
+   "id": "lab-nqe-plasma",
+   "type": "lab-signal",
+   "title": [
+    "가상 플라즈마 관측 패턴",
+    "Toy plasma observations"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "nqe-medimage",
+  "department": [
+   "원자력및양자공학과",
+   "Nuclear and Quantum Engineering"
+  ],
+  "name": [
+   "의료영상 및 의학물리 연구실",
+   "Medical Imaging and Medical Physics Lab"
+  ],
+  "officialSite": "N7-1",
+  "site": "N7-1",
+  "room": "",
+  "precision": "hub",
+  "source": "https://nuclear.kaist.ac.kr/research/the_lap.php?category=004",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "의료영상·의학물리",
+   "Medical imaging and medical physics"
+  ],
+  "game": {
+   "id": "lab-nqe-medimage",
+   "type": "nonogram",
+   "title": [
+    "가상 투영 영상 재구성",
+    "Toy projection image reconstruction"
+   ],
+   "hint": [
+    "행과 열의 숫자 단서로 5×5 그림 복원.",
+    "Recover a 5×5 image using row and column clues."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "nqe-neutron",
+  "department": [
+   "원자력및양자공학과",
+   "Nuclear and Quantum Engineering"
+  ],
+  "name": [
+   "중성자산란 및 나노스케일 물질 연구실",
+   "Neutron Scattering and Nanoscale Materials Lab"
+  ],
+  "officialSite": "N7-1",
+  "site": "N7-1",
+  "room": "",
+  "precision": "hub",
+  "source": "https://nuclear.kaist.ac.kr/research/the_lap.php?category=004",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "산란·나노 물성",
+   "Scattering and nanoscale materials"
+  ],
+  "game": {
+   "id": "lab-nqe-neutron",
+   "type": "lab-signal",
+   "title": [
+    "가상 산란 패턴",
+    "Toy scattering pattern"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "math-pde",
+  "department": [
+   "수리과학과",
+   "Mathematical Sciences"
+  ],
+  "name": [
+   "편미분방정식 통합 연구실",
+   "Integrated Partial Differential Equations Laboratory"
+  ],
+  "officialSite": "E6-1",
+  "site": "E6-1",
+  "room": "",
+  "precision": "hub",
+  "source": "https://mathsci.kaist.ac.kr/home/2024/02/%EC%B4%88%EC%84%B8%EB%8C%80-%ED%98%91%EC%97%85%EC%97%B0%EA%B5%AC%EC%8B%A4-%ED%8E%B8%EB%AF%B8%EB%B6%84%EB%B0%A9%EC%A0%95%EC%8B%9D-%ED%86%B5%ED%95%A9-%EC%97%B0%EA%B5%AC%EC%8B%A4-%EA%B0%9C%EC%86%8C/",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "편미분방정식·수치해석",
+   "Partial differential equations and numerical analysis"
+  ],
+  "game": {
+   "id": "lab-math-pde",
+   "type": "lab-heat",
+   "title": [
+    "라플라스 격자의 빈칸",
+    "Missing Laplace grid values"
+   ],
+   "hint": [
+    "경계값과 각 칸의 평균 조건을 이용해 3개 빈칸의 값을 맞추기.",
+    "Use boundary values and neighbor averages to restore three missing cells."
+   ],
+   "icon": "🌡️",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bcs-bmi",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "뇌기계지능 연구실",
+   "Brain and Machine Intelligence Lab"
+  ],
+  "officialSite": "E16-1",
+  "site": "E16-1",
+  "room": "404",
+  "precision": "lab",
+  "source": "https://starlibrary.org/research/laboratoryDetail?mngNo=108",
+  "field": [
+   "계산신경과학·강화학습",
+   "Computational neuroscience and reinforcement learning"
+  ],
+  "game": {
+   "id": "lab-bcs-bmi",
+   "type": "lab-route",
+   "title": [
+    "가상 에이전트의 보상 경로",
+    "Toy agent reward route"
+   ],
+   "hint": [
+    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
+    "Navigate around grid obstacles to reach the goal within a move budget."
+   ],
+   "icon": "🤖",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "stp-rd",
+  "department": [
+   "과학기술정책대학원",
+   "Science and Technology Policy"
+  ],
+  "name": [
+   "R&D 정책 연구실",
+   "R&D Policy Lab"
+  ],
+  "officialSite": "N4",
+  "site": "N4",
+  "room": "",
+  "precision": "hub",
+  "source": "https://stp.kaist.ac.kr/korean/research_groups",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "연구개발 정책·공적 자원",
+   "R&D policy and public resources"
+  ],
+  "game": {
+   "id": "lab-stp-rd",
+   "type": "lab-assign",
+   "title": [
+    "가상 연구지원 배정",
+    "Mock research support allocation"
+   ],
+   "hint": [
+    "비용표를 보고 서로 다른 자원을 세 작업에 최저 총비용으로 배정.",
+    "Assign distinct resources to three jobs at minimum total cost."
+   ],
+   "icon": "📊",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "stp-osi",
+  "department": [
+   "과학기술정책대학원",
+   "Science and Technology Policy"
+  ],
+  "name": [
+   "OSI-Lab (과학과 혁신의 조직 연구실)",
+   "Organization of Science and Innovation Lab"
+  ],
+  "officialSite": "N4",
+  "site": "N4",
+  "room": "",
+  "precision": "hub",
+  "source": "https://stp.kaist.ac.kr/korean/research_groups",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "과학조직·지식생산",
+   "Science organization and knowledge production"
+  ],
+  "game": {
+   "id": "lab-stp-osi",
+   "type": "lab-classify",
+   "title": [
+    "연구 협력 데이터의 패턴",
+    "Research collaboration data pattern"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "stp-aging",
+  "department": [
+   "과학기술정책대학원",
+   "Science and Technology Policy"
+  ],
+  "name": [
+   "고령사회 기술복지 정책실험실",
+   "Technology and Welfare Policy Lab"
+  ],
+  "officialSite": "N4",
+  "site": "N4",
+  "room": "",
+  "precision": "hub",
+  "source": "https://stp.kaist.ac.kr/korean/research_groups",
+  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "field": [
+   "기술복지·고령사회",
+   "Technology welfare and aging society"
+  ],
+  "game": {
+   "id": "lab-stp-aging",
+   "type": "lab-assign",
+   "title": [
+    "접근 가능한 가상 이동 지원",
+    "Accessible virtual mobility allocation"
+   ],
+   "hint": [
+    "비용표를 보고 서로 다른 자원을 세 작업에 최저 총비용으로 배정.",
+    "Assign distinct resources to three jobs at minimum total cost."
+   ],
+   "icon": "📊",
+   "first": 18,
+   "repeat": 4
+  }
+ }
+];
+const LAB_BY=new Map(LABS.map(l=>[l.id,l]));
+for(const l of LABS)G.push({...l.game,lab:l.id,site:l.site,room:"outdoor:"+l.site});
 const BY=new Map(G.map(g=>[g.id,g]));
 const shuffled=(xs,rng)=>{const a=xs.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 const nums=n=>Array.from({length:n},(_,i)=>i);
@@ -1842,5 +7085,5 @@ function reward(ledger,id,day){
  else if((l.repeats[id]||0)<2&&l.repeatXP+g.repeat<=30){xp=g.repeat;l.repeats[id]=(l.repeats[id]||0)+1;l.repeatXP+=xp;}
  return {xp,ledger:l,first};
 }
-root.KaistArcadeRules={games:G,byId:BY,clubs:CLUBS,clubById:CLUB_BY,create,reward,symbols,foods,docs,adj};
+root.KaistArcadeRules={games:G,byId:BY,clubs:CLUBS,clubById:CLUB_BY,labs:LABS,labById:LAB_BY,create,reward,symbols,foods,docs,adj};
 })(typeof window==="undefined"?globalThis:window);
