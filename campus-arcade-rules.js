@@ -1636,6 +1636,7 @@ const CLUBS=[
  }
 ];
 for(const c of CLUBS)for(const g of c.games)G.push({...g,club:c.id,room:"outdoor:"+c.site,site:c.site});
+for(const c of CLUBS)c.checked="2026-12-04";
 const CLUB_BY=new Map(CLUBS.map(c=>[c.id,c]));
 const BY=new Map(G.map(g=>[g.id,g]));
 const shuffled=(xs,rng)=>{const a=xs.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -1737,7 +1738,7 @@ function createClub(g,rng=Math.random){
  const winlines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
  const winner=b=>{for(const [a,c,d] of winlines)if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];return b.every(Boolean)?3:0;};
  const ticRound=()=>{s.board=Array(9).fill(0);s.round=s.attempts+1;};
- const ticFinish=w=>{s.attempts++;if(w===1||w===3)s.score++;if(s.score>=s.goal)finish(true);else if(s.attempts>=3||s.score+3-s.attempts<s.goal)finish(false);else ticRound();};
+ const ticFinish=w=>{s.lastRound=w;s.attempts++;if(w===1||w===3)s.score++;if(s.score>=s.goal)finish(true);else if(s.attempts>=3||s.score+3-s.attempts<s.goal)finish(false);else ticRound();};
  const opponent=()=>{const free=arr(9).filter(i=>!s.board[i]);for(const mark of [2,1])for(const i of free){const b=s.board.slice();b[i]=mark;if(winner(b)===mark)return i;}return free.includes(4)?4:free[rand(free.length)];};
  switch(s.type){
   case "club-snake":s.snake=[14,13,12];s.goal=6;s.limit=85;snakeFood();break;
