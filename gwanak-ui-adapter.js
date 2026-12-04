@@ -183,6 +183,7 @@ K.onBuilt(()=>{
     const field=document.createElement("p");field.textContent=L("연구 분야: ","Research area: ")+l.field;
     const loc=document.createElement("p");loc.textContent=l.location;
     details.append(name,field,loc,sourceLink(l.source,L("공개 연구실·위치 자료","Public lab/location source")));
+    if(l.homepage){const hs=l.homepageStatus==="read"?L("홈페이지 내용 확인","Homepage content reviewed"):l.homepageStatus==="partial"?L("홈페이지 일부만 확인 · 학과 자료 보완","Homepage partly readable; department source supplemented"):L("홈페이지 열람 불가 · 학과 공개 자료 사용","Homepage unavailable; department source used");const note=document.createElement("small");note.textContent=hs;details.append(note,sourceLink(l.homepage,L("연구실 자체 홈페이지","Lab homepage")));}
     if(l.locationSource)details.append(sourceLink(l.locationSource,L("학과 안내 자료","Department reference")));
     if(l.nameSource)details.append(sourceLink(l.nameSource,L("연구실 이름 자료","Lab name reference")));
     const mapBtn=button(L("건물 지도","Building map"),()=>focusDestination(l.building,l.point,l.name+" / "+l.location));mapBtn.disabled=!l.building;details.append(mapBtn);
