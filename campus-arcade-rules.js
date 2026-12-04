@@ -7016,8 +7016,55 @@ function createClub(g,rng=Math.random){
  return {game:g,state:s,tick,action,abort:()=>finish(false),helpers:{step,keeperLane,winner}};
 }
 
+function createResearch(g,rng=Math.random){
+ const s={id:g.id,type:g.type,time:0,limit:75,status:"playing",score:0,goal:1,attempts:0,errors:0,revision:0,moves:0};
+ const rand=n=>Math.floor(rng()*n),sh=a=>shuffled(a,rng),rev=()=>s.revision++;
+ const finish=win=>{if(s.status==="playing"){s.status=win?"won":"lost";rev();}};
+ const step=(pos,d,n=6)=>{const v=[[0,-1],[1,0],[0,1],[-1,0]][d];if(!v)return -1;const x=pos%n+v[0],y=Math.floor(pos/n)+v[1];return x<0||x>=n||y<0||y>=n?-1:y*n+x;};
+ const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+ const sets=[[0,2,4,6],[1,2,5,6],[3,4,5,6]];
+ const parity=a=>sets.reduce((n,set,i)=>n+(set.reduce((sum,j)=>sum+a[j],0)%2)*(1<<i),0);
+ const options=(answer)=>sh([answer,answer-2,answer+2,answer+4]);
+ const heat=()=>{const t=20+rand(21),a=rand(7)-3,b=rand(7)-3;s.grid=[t+a+b,t+b,t-a+b,t+a,null,t-a,t+a-b,t-b,t-a-b];s.answer=t;s.choices=options(t);};
+ const signal=()=>{s.reference=nums(6).map(()=>3+rand(5));const near=s.reference.slice();near[rand(6)]+=rand(2)?1:-1;const far=k=>{const a=s.reference.slice(),j=rand(6);a[j]+=k;a[(j+2)%6]-=2;return a;};const rows=sh([{v:near,ok:true},{v:far(3),ok:false},{v:far(5),ok:false}]);s.traces=rows.map(x=>x.v);s.answer=rows.findIndex(x=>x.ok);};
+ const fusion=()=>{s.targets=sh([["△","H"],["△","L"],["○","H"],["○","L"]]);s.answer=rand(4);s.shape=s.targets[s.answer][0];s.thermal=s.targets[s.answer][1];};
+ const classify=()=>{s.threshold=9+rand(5);s.features=[rand(9),rand(7)];s.answer=s.features[0]+2*s.features[1]>=s.threshold?1:0;};
+ const seq=()=>{const period=2+rand(2),pattern=sh(nums(5)).slice(0,period);s.symbols=nums(9).map(i=>pattern[i%period]);s.hole=3+rand(4);s.answer=s.symbols[s.hole];s.symbols[s.hole]=-1;};
+ const parityRound=()=>{const a=nums(7).map(()=>0);for(const j of [2,4,5,6])a[j]=rand(2);for(let i=0;i<3;i++)a[(1<<i)-1]=sets[i].reduce((sum,j)=>sum+a[j],0)%2;s.answer=rand(7);a[s.answer]^=1;s.bits=a;s.checks=sets.map(set=>set.reduce((sum,j)=>sum+a[j],0)%2);};
+ const rounds={"lab-heat":heat,"lab-signal":signal,"lab-fusion":fusion,"lab-classify":classify,"lab-seq":seq,"lab-parity":parityRound};
+ const config={"lab-heat":[3,5],"lab-signal":[5,6],"lab-fusion":[5,6],"lab-classify":[8,10],"lab-seq":[5,6],"lab-parity":[3,5]};
+ if(rounds[s.type]){[s.goal,s.maxAttempts]=config[s.type];rounds[s.type]();}
+ else if(s.type==="lab-assign"){s.cost=nums(3).map(()=>nums(3).map(()=>1+rand(9)));s.best=Math.min(...perms.map(p=>p.reduce((sum,j,i)=>sum+s.cost[i][j],0)));s.chosen=[];}
+ else if(s.type==="lab-route"){s.pos=30;s.exit=5;s.budget=16;const keep=new Set([30]),path=sh([...Array(5).fill(0),...Array(5).fill(1)]);let p=30;for(const d of path){p=step(p,d);keep.add(p);}s.grid=nums(36).map(i=>keep.has(i)?0:rand(100)<32?1:0);}
+ else if(s.type==="lab-cache"){const [a,b,c]=sh(nums(4));s.requests=[a,b,a,c,a,c,b,c,b,c];s.slots=[null,null];s.index=0;s.goal=4;}
+ else throw Error("Unknown research game "+s.type);
+ function tick(dt){if(s.status!=="playing"||!Number.isFinite(dt)||dt<=0)return;s.time+=dt;if(s.time>=s.limit)finish(false);}
+ function action(v){
+  if(s.status!=="playing"||!Number.isInteger(v)||v<0)return false;
+  if(rounds[s.type]){
+   const count=s.type==="lab-heat"?4:s.type==="lab-signal"?3:s.type==="lab-fusion"?4:s.type==="lab-classify"?2:s.type==="lab-seq"?5:7;
+   if(v>=count)return false;const answer=s.answer;
+   s.attempts++;if((s.type==="lab-heat"?s.choices[v]===answer:v===answer))s.score++;else s.errors++;
+   if(s.score>=s.goal)finish(true);else if(s.attempts>=s.maxAttempts||s.score+s.maxAttempts-s.attempts<s.goal)finish(false);else rounds[s.type]();rev();return true;
+  }
+  if(s.type==="lab-assign"){
+   if(v===3){if(s.chosen.length!==3)return false;s.attempts++;const c=s.chosen.reduce((sum,j,i)=>sum+s.cost[i][j],0);if(c===s.best){s.score=1;finish(true);}else{s.errors++;s.chosen=[];if(s.attempts>=3)finish(false);}rev();return true;}
+   if(v===4){if(!s.chosen.length)return false;s.chosen.pop();rev();return true;}
+   if(v>=3||s.chosen.length>=3||s.chosen.includes(v))return false;s.chosen.push(v);rev();return true;
+  }
+  if(s.type==="lab-route"){if(v>=4)return false;const p=step(s.pos,v);if(p<0||s.grid[p])return false;s.pos=p;s.moves++;if(p===s.exit){s.score=1;finish(true);}else if(s.moves>=s.budget)finish(false);rev();return true;}
+  if(s.type==="lab-cache"){
+   if(v>=2)return false;const p=s.requests[s.index],hit=s.slots.indexOf(p);if(hit>=0){if(v!==hit)return false;s.score++;}else{s.slots[v]=p;}
+   s.index++;s.attempts++;if(s.index>=s.requests.length)finish(s.score>=s.goal);rev();return true;
+  }
+  return false;
+ }
+ return {game:g,state:s,tick,action,abort:()=>finish(false),helpers:{step,parity}};
+}
+
 function create(id,rng=Math.random){
  const g=BY.get(id);if(!g)throw Error("Unknown arcade game "+id);
+ if(g.type.startsWith("lab-"))return createResearch(g,rng);
  if(g.type.startsWith("club-"))return createClub(g,rng);
  if(!["timing","reaction","catch","sequence","order","sort","classify","pairs","maze","lights","slide"].includes(g.type))return createExtra(g,rng);
  const s={id,type:g.type,time:0,limit:45,status:"playing",score:0,goal:1,attempts:0,errors:0,revision:0,last:-100};
