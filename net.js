@@ -83,6 +83,10 @@
         if (p.id === id || !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z)) continue;
         present.add(p.id);
         const peer = peers.get(p.id) || addPeer(p);
+        if (typeof p.name === "string" && p.name && p.name !== peer.name) {
+          peer.group.remove(peer.label); peer.label.material.map.dispose(); peer.label.material.dispose();
+          peer.name = p.name; peer.label = nameplate(p.name); peer.group.add(peer.label);
+        }
         if (peer.hp === 0 && p.hp > 0 || Math.hypot(p.x - peer.position.x, p.z - peer.position.z) > 12) {
           peer.position.set(p.x, p.y, p.z); peer.yaw = p.yaw;
         }
@@ -277,36 +281,51 @@
       const url = new URL(room.endpoint);
       url.searchParams.set("room", "kaist-" + room.key); /* 여러 학교가 쓰는 서버라 학교 이름을 앞에 붙인다 */ url.searchParams.set("name", room.name);
       if (token) url.searchParams.set("resume", token);
-      try { socket = new WebSocket(url); } catch (_) { setState("error", "connection"); return; }
-      socket.onmessage = event => {
+      let ws;
+      try { ws = socket = new WebSocket(url); } catch (_) { setState("error", "connection"); return; }
+      ws.onmessage = event => {
+        if (socket !== ws) return;
         let message;
         try { message = JSON.parse(event.data); } catch (_) { return; }
         receive(message);
       };
-      socket.onclose = event => lost(event.code);
-      welcomeTimer = setTimeout(() => lost(1006), 9000);
+      ws.onclose = event => { if (socket === ws) lost(event.code); };
+      welcomeTimer = setTimeout(() => { if (socket === ws && state !== "online") lost(1006); }, 9000);
+    }
+    const cleanName = value => [...String(value ?? "").replace(/[\p{C}<>]/gu,"").trim()].slice(0,12).join("") || I18N.L("학생","Student");
+    function rename(value) {
+      if (state !== "online" || !room) return false;
+      const next = cleanName(value);
+      if (next === room.name) return true;
+      if (K.vehicles.active || K.vehicles.passenger || K.vehicles.transition || K.combat.down || K.combat.recovering) return false;
+      // Resume the same session instead of creating a new player.
+      drop(); room.name = next; retry = 0; setState("connecting"); connect(); return true;
     }
     function join({room: key = "campus", name = "", endpoint = ""} = {}) {
       let url;
       try {
-        url = new URL(endpoint.trim() || window.KAIST_SERVER || "/ws", location.href);
+        const raw = String(endpoint || "").trim() || window.KAIST_SERVER || "/ws";
+        if (raw === "off") throw Error();
+        url = new URL(raw, location.href);
         if (url.protocol === "http:") url.protocol = "ws:";
         if (url.protocol === "https:") url.protocol = "wss:";
-        if (!["ws:", "wss:"].includes(url.protocol) || url.username || url.password) throw Error();
+        if (!["ws:", "wss:"].includes(url.protocol) || url.username || url.password || (location.protocol === "https:" && url.protocol !== "wss:")) throw Error();
         if (url.pathname === "/") url.pathname = "/ws";
         url.hash = "";
         for (const param of ["room", "resume", "name"]) url.searchParams.delete(param);
-        key = key.trim().toLowerCase();
+        key = String(key).trim().toLowerCase();
         if (!/^[a-z0-9_-]{1,40}$/.test(key)) throw Error();
       } catch (_) {
         if (state !== "online") { leave(); setState("error", "invalid"); }
         return false;
       }
+      const nextName = cleanName(name);
+      if (room && room.key === key && room.endpoint === url.href && room.name === nextName && ["connecting","retrying","online"].includes(state)) return true;
       leave();
-      room = {key, name: [...name.trim()].slice(0, 20).join("") || I18N.L("학생", "Student"), endpoint: url.href};
+      room = {key, name: nextName, endpoint: url.href};
       setState("connecting"); connect(); return true;
     }
-    K.net = {join, leave, status, peers, get id() { return id; }, get online() { return state === "online"; },
+    K.net = {join, leave, rename, cleanName, status, peers, get id() { return id; }, get online() { return state === "online"; },
       get isHost() { return !!id && host === id; },
       sendWorld: world => !!id && host === id && socket.bufferedAmount < 256 * 1024 && send({t: "world", world}),
       sendAction: action => send({t: "action", action}),

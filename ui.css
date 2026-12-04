@@ -276,3 +276,10 @@ dialog.travel button.ghost{background:#1d2a3e;padding:9px 10px}
 #campus-rps .rps-row{display:flex;flex-wrap:wrap;gap:6px}
 #campus-rps button{padding:7px 12px;border-radius:8px;border:0;background:#e9a52c;color:#1b1b1b;font:inherit;font-weight:700;cursor:pointer}
 #campus-rps button.rps-no{background:#4a5566;color:#fff;font-weight:400}
+
+/* Multiplayer form remains usable on narrow touch screens and with IME. */
+#multiplayer{box-sizing:border-box;width:min(420px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+#room-form input,#campus-play .cp-name input{box-sizing:border-box;min-width:0;font-size:16px;touch-action:auto;user-select:text;-webkit-user-select:text;pointer-events:auto}
+#room-form #mp-rename{justify-self:start;background:#f3c04f;color:#1a1a1a;white-space:nowrap}
+#room-form #mp-rename[hidden]{display:none}
+#room-form input:focus-visible,#room-form button:focus-visible,#campus-play .cp-name input:focus-visible{outline:2px solid #f3c04f;outline-offset:2px}

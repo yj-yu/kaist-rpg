@@ -121,7 +121,7 @@
       });
     }
     if (query.get("autojoin") === "1" && query.get("room") && K.net) {
-      setTimeout(() => { try { K.net.join({ room: query.get("room"), name: (n && n.value) || PP().get().name || "", endpoint: window.UNIV_SERVER || "" }); } catch (e) {} }, 1500);
+      setTimeout(() => { try { if (K.net.status().state !== "offline" || query.get("server") === "off" || document.activeElement === n) return; K.net.join({ room: query.get("room"), name: (n && n.value) || PP().get().name || "", endpoint: query.get("server") || window.UNIV_SERVER || "" }); } catch (e) {} }, 1500);
     }
   });
   let t = 0;

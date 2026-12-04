@@ -20,10 +20,9 @@ window.KRPG.onBuilt(K => {
   function joinPlaza(room) {
     if (!K.net || serverOff()) { K.toast(L("지금은 멀티 서버에 붙을 수 없어요", "The multiplayer server isn't available right now")); return false; }
     const st = K.net.status(), want = room || "plaza";
-    if ((st.state === "online" || st.state === "connecting") && st.room === want) return true;
+    if (["online","connecting","retrying"].includes(st.state) && st.room === want) return true;
     if (st.state !== "offline" && st.state !== "error") K.net.leave();
-    K.net.join({ room: want, name: myName(), endpoint: SERVER() });
-    return true;
+    return K.net.join({ room: want, name: myName(), endpoint: SERVER() });
   }
   // 친구끼리 방: 읽기 쉬운 짧은 코드(헷갈리는 0, o, 1, l 빼고)
   function newRoom() {
@@ -52,7 +51,7 @@ window.KRPG.onBuilt(K => {
   const nameRow = document.createElement("label"); nameRow.className = "cp-name";
   const nameIn = document.createElement("input"); nameIn.maxLength = 12; nameIn.autocomplete = "off"; nameIn.placeholder = L("이름 (비워도 돼요)", "Name (optional)");
   nameIn.value = myName(); nameRow.append(document.createTextNode(L("이름", "Name")), nameIn);
-  nameIn.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); pick(last); } });
+  nameIn.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); pick(last); } });
   const btn = (mode, icon, title, note) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "cp-btn" + (mode === last ? " on" : ""); b.dataset.mode = mode;
     const i = document.createElement("span"); i.className = "cp-i"; i.textContent = icon;
@@ -75,7 +74,7 @@ window.KRPG.onBuilt(K => {
     if (!api.asking) return;
     if (!loadingGone() && (waited += 200) < 30000) { setTimeout(show, 200); return; }
     if (helpOpen()) { setTimeout(show, 300); return; }
-    document.body.append(box); setTimeout(() => (last === "multi" ? multi : solo).focus(), 50);
+    K.player?.clearInput?.(); document.body.append(box); nameIn.focus();
   };
   show();
   box.addEventListener("keydown", e => {

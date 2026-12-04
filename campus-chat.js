@@ -14,7 +14,7 @@
   let muted = new Set(); try { muted = new Set(JSON.parse(localStorage.getItem("univ.chat.muted") || "[]")); } catch (e) {}
   const saveMuted = () => { try { localStorage.setItem("univ.chat.muted", JSON.stringify([...muted].slice(-200))); } catch (e) {} };
   const passport = () => (K.travel ? K.travel.passport() : {}) || {};
-  const myName = () => ($("mp-name") && $("mp-name").value.trim()) || passport().name || L("학생", "Student");
+  const myName = () => (K.net?.online && K.net.status().name) || ($("mp-name") && $("mp-name").value.trim()) || passport().name || L("학생", "Student");
   const myRoom = () => (K.net && K.net.online && K.net.status().room) || "";
   const sname = id => id === S.id ? L(S.short[0], S.short[1]) : names[id] || id;
 
@@ -107,7 +107,7 @@
   }
   function autoJoin() {
     if (!auto() || (K.play && K.play.asking) || navigator.webdriver || !K.net || K.net.online || query.get("autojoin") || !endpoint()) return;
-    const st = K.net.status(); if (st.state === "connecting" || st.state === "online") return;
+    const st = K.net.status(); if (st.state !== "offline" || query.has("room") || document.querySelector("dialog[open]") || document.getElementById("campus-play")) return;
     K.net.join({ room: "plaza", name: myName(), endpoint: endpoint().href });
   }
   let sysN = 0;

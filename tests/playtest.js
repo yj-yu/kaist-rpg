@@ -23,9 +23,18 @@ const { chromium } = require("playwright");
     await new Promise(r => setTimeout(r, 800));
     await page.screenshot({ path: out + "/play-desktop.png" });
     await page.fill("#campus-play input", "다온");
+    await page.locator("#campus-play input").dispatchEvent("keydown", {key:"Enter",code:"Enter",isComposing:true,keyCode:229});
+    if (!await page.locator("#campus-play").count()) throw Error("IME submitted chooser");
     await page.click('#campus-play [data-mode="multi"]');
     await until(page, () => window.__g.net.online && window.__g.net.status().room === "plaza");
     if (await page.evaluate(() => !!document.getElementById("campus-play"))) throw Error("chooser still open");
+    const beforeId = await page.evaluate(() => window.__g.net.id);
+    await page.evaluate(() => document.getElementById("b-multi").click());
+    await page.locator("#mp-name").fill("새로운닉네임");
+    await page.locator("#mp-rename").click();
+    await until(page, () => window.__g.net.online && window.__g.net.status().name === "새로운닉네임");
+    if (await page.evaluate(() => window.__g.net.id) !== beforeId) throw Error("rename lost session");
+    await page.locator("#mp-close").click();
     const label = await page.evaluate(() => (document.getElementById("hx-online") || document.getElementById("b-multi")).textContent);
     if (!/광장|Plaza/.test(label)) throw Error("button label " + label);
     // 멀티 창: 나가고 친구끼리 방 만들기

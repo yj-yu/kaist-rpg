@@ -15,11 +15,33 @@ window.KRPG.onBuilt(K => {
   $("mp-close").ariaLabel = L("닫기", "Close");
   server.ariaLabel = $("mp-server-label").textContent;
   $("mp-invite").ariaLabel = L("방 초대 링크", "Room invitation link");
-  room.title = L("영문, 숫자, 밑줄, 붙임표 1~24자", "1 to 24 letters, numbers, hyphens or underscores");
+  room.title = L("영문, 숫자, 밑줄, 붙임표 1~40자", "1 to 40 letters, numbers, hyphens or underscores");
   try { name.value = localStorage.getItem(window.SCHOOL.id + ".net.name") || ""; } catch {}
-  name.placeholder = L("학생", "Student");
+  name.placeholder = L("닉네임 (선택)", "Nickname (optional)");
+  name.maxLength = 12; name.autocapitalize = "none"; name.spellcheck = false;
+  const nameHelp = document.createElement("small"); nameHelp.id = "mp-name-help"; nameHelp.textContent = L("최대 12자. 실명 대신 닉네임을 사용하세요.", "Up to 12 characters. Use a nickname rather than your real name.");
+  name.after(nameHelp); name.setAttribute("aria-describedby","mp-name-help");
+  const rename = document.createElement("button"); rename.type = "button"; rename.id = "mp-rename"; rename.hidden = true; rename.textContent = L("이름 변경 적용", "Apply name change");
+  nameHelp.after(rename);
+  function saveName(n) {
+    try { localStorage.setItem(window.SCHOOL.id + ".net.name", n); } catch {}
+    try { window.Passport?.set?.({name:n}); } catch {}
+  }
+  let composing = false;
+  name.addEventListener("compositionstart",()=>{composing=true;});
+  name.addEventListener("compositionend",()=>{composing=false;});
+  name.addEventListener("keydown",e=>{
+    if (e.key === "Enter" && (composing || e.isComposing || e.keyCode === 229)) return;
+    if (e.key === "Enter" && K.net.online) { e.preventDefault(); rename.click(); }
+  });
+  rename.onclick = () => {
+    if (composing) return;
+    const n = K.net.cleanName(name.value);
+    if (!K.net.rename(n)) { $("mp-status").textContent = L("차량에서 내리고 안전한 상태에서 이름을 바꿔 주세요.", "Exit your vehicle and wait until it is safe to change your name."); return; }
+    name.value = n; saveName(n);
+  };
   if (query.get("room")) room.value = query.get("room");
-  server.value = query.get("server") || window.KAIST_SERVER || "";
+  server.value = (query.get("server") !== "off" && query.get("server")) || window.KAIST_SERVER || "";
   const needsServer = location.hostname.endsWith(".github.io") && !server.value;
   if (needsServer) $("mp-network").open = true;
   // 단추 하나로 들어가기: 광장, 친구끼리 새 방. 방 코드와 서버 주소는 "방 코드로 들어가기" 안에 접어 둔다.
@@ -43,10 +65,13 @@ window.KRPG.onBuilt(K => {
     const hx = $("hx-online"); // 아래 행동 막대의 🌐 단추에도 지금 방과 사람 수
     if (hx && hx.children.length >= 2) { hx.children[0].textContent = online ? "🟢" : busy ? "⏳" : "🌐"; hx.children[1].textContent = online ? L(`${rl} ${status.count}명`, `${rl} ${status.count}`) : L("함께", "Online"); hx.classList.toggle("on", online); }
     button.ariaLabel = $("mp-title").textContent;
-    room.disabled = name.disabled = server.disabled = busy;
+    room.disabled = server.disabled = busy;
+    name.disabled = busy && !online;
+    rename.hidden = !online;
     $("mp-join").hidden = busy;
     $("mp-share").hidden = !online;
     $("mp-leave").hidden = !busy;
+    $("mp-leave").textContent = online ? L("나가기","Leave") : L("접속 취소","Cancel connection");
     if (!online) $("mp-invite").hidden = true;
     const errors = {full:L("방이 가득 찼습니다. 다른 방 코드를 입력하세요.","Room is full. Try another room code."),
       invalid:L("방 코드나 서버 주소를 확인하세요.","Check the room code and server address.")};
@@ -55,24 +80,27 @@ window.KRPG.onBuilt(K => {
       error: errors[status.reason] || L("방에 접속하지 못했습니다. 방 코드와 서버 주소를 확인하세요.", "Could not join. Check the room code and server address.")};
     $("mp-status").textContent = online ? L(`${rl} 방에 ${status.count}명 접속 중`, `${status.count} online in ${rl}`) : messages[status.state];
   }
-  button.onclick = () => { K.closeCard?.(); refresh(K.net.status()); dialog.showModal(); };
+  button.onclick = () => { if (dialog.open || document.querySelector("dialog[open]")) return; K.player?.clearInput?.(); K.closeCard?.(); const s = K.net.status(); if (s.name && s.state === "online") name.value = s.name; refresh(s); dialog.showModal(); if (!name.disabled) name.focus(); };
   $("mp-close").onclick = () => dialog.close();
   dialog.addEventListener("keydown", e => e.stopPropagation());
+  dialog.addEventListener("focusin",()=>K.player?.clearInput?.());
   form.onsubmit = event => {
     event.preventDefault();
+    if (composing || ["connecting","retrying","online"].includes(K.net.status().state)) return;
     if (location.hostname.endsWith(".github.io") && !server.value.trim()) {
       $("mp-network").open = true;
       $("mp-status").textContent = L("접속할 멀티플레이 서버 주소를 입력하세요.", "Enter the multiplayer server address.");
       server.focus(); return;
     }
     try {
-      K.net.join({room: room.value.trim(), name: name.value.trim(), endpoint: server.value.trim()});
-      try { localStorage.setItem(window.SCHOOL.id + ".net.name", name.value.trim()); } catch {}
+      const n = K.net.cleanName(name.value);
+      if (!K.net.join({room: room.value.trim(), name: n, endpoint: server.value.trim()})) { wantShare = false; return; }
+      name.value = n; saveName(n);
     } catch {
       $("mp-status").textContent = L("방 코드나 서버 주소를 확인하세요.", "Check the room code and server address.");
     }
   };
-  $("mp-leave").onclick = () => K.net.leave();
+  $("mp-leave").onclick = () => { wantShare = false; try { localStorage.setItem("univ.online","off"); } catch {} K.net.leave(); name.focus(); };
   let lanHost = null;
   K.on("netStatus", s=>{
     if (s.state!=="online" || lanHost || !["localhost","127.0.0.1","[::1]"].includes(location.hostname)) return;
@@ -82,6 +110,7 @@ window.KRPG.onBuilt(K => {
   });
   $("mp-share").onclick = async () => {
     const url = new URL(location.href), s = K.net.status();
+    if (s.state !== "online") return;
     url.searchParams.set("room", s.room);
     if (server.value && server.value !== window.KAIST_SERVER) url.searchParams.set("server",server.value);
     else url.searchParams.delete("server");
@@ -91,5 +120,5 @@ window.KRPG.onBuilt(K => {
     catch { const field=$("mp-invite"); field.hidden=false; field.value=url.href; field.select(); }
   };
   K.on("netStatus", refresh); refresh(K.net.status());
-  if (query.has("room")) dialog.showModal();
+  if (query.has("room") && !dialog.open) { K.player?.clearInput?.(); dialog.showModal(); if (!name.disabled) name.focus(); }
 });

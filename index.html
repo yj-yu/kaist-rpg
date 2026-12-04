@@ -50,7 +50,7 @@
   <form id="room-form">
     <header><h2 id="mp-title"></h2><button id="mp-close" type="button">×</button></header>
     <label><span id="mp-room-label"></span><input id="mp-room" required maxlength="40" pattern="[a-zA-Z0-9_\-]{1,40}" autocomplete="off" autocapitalize="none" value="plaza"></label>
-    <label><span id="mp-name-label"></span><input id="mp-name" maxlength="20" autocomplete="off"></label>
+    <label><span id="mp-name-label"></span><input id="mp-name" maxlength="12" autocomplete="off" inputmode="text" autocapitalize="none" spellcheck="false"></label>
     <details id="mp-network"><summary id="mp-server-label"></summary><input id="mp-server" type="url" autocapitalize="none" autocomplete="off" placeholder="wss://…/ws"><small id="mp-server-help"></small></details>
     <p id="mp-status" role="status"></p>
     <div class="actions"><button id="mp-share" type="button" hidden></button><button id="mp-leave" type="button" hidden></button><button id="mp-join" type="submit"></button></div>
