@@ -48,7 +48,7 @@ K.onBuilt(()=>{
      const d=document.createElement("p");d.textContent=a.npc+": "+a.text;sec.append(d);
      const game=a.game?K.arcade?.game(a.game):null;
      sec.append(button(L("목적지 지도","Destination map"),()=>game?.point?focusDestination(null,game.point,game.location):focusDestination(a.building,a.building.c,a.location),true));
-     const hint=document.createElement("p");hint.textContent=game?L("실내 미니게임에서 성공해야 다음 이야기로 진행됩니다. 입구로 들어가 E를 눌러 주세요.","Win the indoor mini-game to continue. Enter the building and press E."):L("목적지 건물 옆에서 E를 눌러 NPC와 대화하세요.","Press E beside the destination building to talk.");sec.append(hint);
+     const hint=document.createElement("p");hint.textContent=game?(game.outdoor?L("목적지 건물 옆 E 카드 또는 미니게임 메뉴에서 챌린지를 시작하세요.","Start the challenge beside the destination through E or the arcade menu."):L("실내 미니게임에서 성공해야 다음 이야기로 진행됩니다. 입구로 들어가 E를 눌러 주세요.","Win the indoor mini-game to continue. Enter the building and press E.")):L("목적지 건물 옆에서 E를 눌러 NPC와 대화하세요.","Press E beside the destination building to talk.");sec.append(hint);
      sec.append(button(L("포기 (진행 초기화)","Abandon (reset progress)"),()=>{if(confirm(L("이 이야기의 진행을 초기화할까요?","Reset progress in this story?")))stories.cancel();}));
     }
     if(st.ready){
@@ -116,14 +116,14 @@ K.onBuilt(()=>{
    for(const q of quests){const n=R.progress(q),done=!!S.done[q.id],row=document.createElement("article");row.className="gm-q"+(done?" done":"");const title=document.createElement("b"),desc=document.createElement("small"),bar=document.createElement("div"),fill=document.createElement("i");title.textContent=(done?"✓ ":"")+q.t;desc.textContent=n+"/"+q.goal+"  /  "+q.xp+" XP";bar.className="pg";fill.style.width=Math.min(100,n/q.goal*100)+"%";bar.append(fill);row.append(title,desc,bar);list.append(row);}
   }else if(currentTab==="arcade"){
    const games=K.arcade?.list()||[];
-   const intro=section(L("🎮 캠퍼스 실내 미니게임","🎮 Indoor campus arcade"),L("실제 입장 가능한 로비에 설치된 창작 게임입니다. 위치 지도를 보고 실내로 들어가 E로 오락실을 여세요. 첫 성공 12~18 XP, 반복 성공 3~5 XP(게임당 하루 2회, 하루 총 반복 30 XP 제한).","Fictional games in enterable campus interiors. Find the entrance and press E inside. First win 12–18 XP; repeat wins 3–5 XP (two per game per game day, 30 repeat XP per day total)."));
+   const intro=section(L("🎮 캠퍼스 실내·야외 미니게임","🎮 Indoor and outdoor campus arcade"),L("실내는 입장 후 E, 야외는 해당 건물 옆 E 카드에서 실행합니다. 첫 성공 12~18 XP, 반복 성공 3~5 XP(게임당 하루 2회, 하루 총 반복 30 XP 제한).","Press E inside for indoor games, or use the building card beside outdoor stations. First win 12–18 XP; repeat wins 3–5 XP (two per game day, 30 repeat XP per day total)."));
    for(const g of games){
     if(!g.exists)continue;
     const row=document.createElement("article");row.className="gm-q";
     const title=document.createElement("b");title.textContent=g.icon+" "+g.title;
     const desc=document.createElement("p");desc.textContent=g.hint;
-    const meta=document.createElement("small");meta.textContent=g.location+" / "+L("완료 ","Clears ")+g.clears+" / "+g.first+" XP";
-    row.append(title,desc,meta,button(L("입구 지도","Entrance map"),()=>focusDestination(null,g.point,g.location)));
+    const meta=document.createElement("small");meta.textContent=(g.outdoor?L("야외 · ","Outdoor · "):L("실내 · ","Indoor · "))+g.location+" / "+L("완료 ","Clears ")+g.clears+" / "+g.first+" XP";
+    row.append(title,desc,meta,button(g.outdoor?L("건물 지도","Building map"):L("입구 지도","Entrance map"),()=>g.outdoor?focusDestination(g.building,g.point,g.location):focusDestination(null,g.point,g.location)));
     const play=button(L("플레이","Play"),()=>{closeMenu();K.arcade.openGame(g.id);},true);play.disabled=!g.near;row.append(play);intro.append(row);
    }
   }else if(currentTab==="campus"){
