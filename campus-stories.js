@@ -4,7 +4,7 @@
 "use strict";
 const K=window.KRPG,L=(a,b)=>I18N.L(a,b),P=a=>L(a[0],a[1]);
 const VERSION=document.currentScript?.src ? new URL(document.currentScript.src).search : "";
-const PREFIX="campus-story:",CATS={life:["대학생활","Campus life"],class:["전공 수업","Classes"],research:["연구","Research"],club:["동아리","Clubs"],festival:["축제","Festivals"],history:["학교 역사","History"],mystery:["캠퍼스 괴담과 추리","Campus mysteries"],adventure:["모험과 소동","Adventures"],arcade:["미니게임 연계","Arcade adventures"]};
+const PREFIX="campus-story:",CATS={life:["대학생활","Campus life"],class:["전공 수업","Classes"],research:["연구","Research"],club:["동아리","Clubs"],clubroom:["동아리방 체험","Club room activities"],festival:["축제","Festivals"],history:["학교 역사","History"],mystery:["캠퍼스 괴담과 추리","Campus mysteries"],adventure:["모험과 소동","Adventures"],arcade:["미니게임 연계","Arcade adventures"]};
 K.onBuilt(()=>{
  const R=K.rpg, S=R.state;
  const buildings=new Map();
@@ -24,12 +24,13 @@ K.onBuilt(()=>{
  const available=()=>!K.vehicles?.active&&!K.vehicles?.transition&&!K.combat?.down&&!K.combat?.recovering&&!K.waterbirds?.possessed&&!K.waterbirds?.gooseStatus?.()?.active;
  const near=B=>!!B&&!!K.player?.pos&&K.distToBuilding(B,K.player.pos.x,K.player.pos.z)<=8;
  const location=B=>[B.b.d,(I18N.lang==="en"&&B.b.en)||B.b.n||B.b.d].join(" ");
+ const clubLocation=(q,B)=>{const c=q?.club&&window.KaistArcadeRules?.clubById.get(q.club);return location(B)+(c&&B.b.d===c.site?" / "+P(c.name)+" / "+P(c.room):"");};
  const changed=()=>K.emit("campusStory",status());
  function status(){
   const q=active(),s=q?.steps[state.step],B=s&&buildings.get(s.site);
-  return {ready,total:quests.length,completed:quests.filter(done).length,active:q?{id:q.id,title:P(q.title),npc:P(q.npc),step:state.step,total:q.steps.length,building:B,location:location(B),text:P(s.text),game:s.game||null,decision:state.decision?P(state.decision):null,xp:reward(q)}:null};
+  return {ready,total:quests.length,completed:quests.filter(done).length,active:q?{id:q.id,title:P(q.title),npc:P(q.npc),step:state.step,total:q.steps.length,building:B,location:clubLocation(q,B),club:q.club||null,text:P(s.text),game:s.game||null,decision:state.decision?P(state.decision):null,xp:reward(q)}:null};
  }
- function list(category){return quests.filter(q=>!category||q.category===category).map(q=>({id:q.id,category:q.category,title:P(q.title),npc:P(q.npc),intro:P(q.steps[0].text),done:done(q),unlocked:unlocked(q),active:state.active===q.id,requires:q.requires.map(id=>P(byId.get(id).title)),building:buildings.get(q.steps[0].site),location:location(buildings.get(q.steps[0].site)),total:q.steps.length,xp:reward(q),decision:Array.isArray(S.done[PREFIX+"decision:"+q.id])?P(S.done[PREFIX+"decision:"+q.id]):null}));}
+ function list(category){return quests.filter(q=>!category||q.category===category).map(q=>({id:q.id,category:q.category,club:q.club||null,title:P(q.title),npc:P(q.npc),intro:P(q.steps[0].text),done:done(q),unlocked:unlocked(q),active:state.active===q.id,requires:q.requires.map(id=>P(byId.get(id).title)),building:buildings.get(q.steps[0].site),location:clubLocation(q,buildings.get(q.steps[0].site)),total:q.steps.length,xp:reward(q),decision:Array.isArray(S.done[PREFIX+"decision:"+q.id])?P(S.done[PREFIX+"decision:"+q.id]):null}));}
  function start(id){
   const q=byId.get(id);if(!q||done(q)||!unlocked(q)||state.active||!available())return false;
   state={active:id,step:0,decision:null};save();changed();return true;
@@ -54,7 +55,7 @@ K.onBuilt(()=>{
   if(state.step===q.steps.length){
    if(state.decision)S.done[PREFIX+"decision:"+q.id]=state.decision;state={active:null,step:0,decision:null};S.done[PREFIX+q.id]=1;R.addXP(reward(q),P(q.title));save();
    K.toast?.(L("스토리 완료: ","Story complete: ")+P(q.title)+" +"+reward(q)+" XP",true);
-  }else{save();K.toast?.(L("다음 목표: ","Next objective: ")+location(buildings.get(q.steps[state.step].site)),true);}
+  }else{save();K.toast?.(L("다음 목표: ","Next objective: ")+clubLocation(q,buildings.get(q.steps[state.step].site)),true);}
   changed();return {ending:end,done:done(q)};
  }
  function load(data){
@@ -62,7 +63,7 @@ K.onBuilt(()=>{
   const pair=x=>Array.isArray(x)&&x.length===2&&x.every(t=>typeof t==="string"&&t.trim());
   const seen=new Set();
   for(const q of data.quests){
-   if(typeof q.id!=="string"||!q.id||seen.has(q.id)||!Object.hasOwn(CATS,q.category)||!pair(q.title)||!pair(q.npc)||!Array.isArray(q.requires)||!Array.isArray(q.steps)||q.steps.length<2||q.steps.some((s,i)=>!buildings.has(s.site)||!pair(s.text)||(s.game?(!window.KaistArcadeRules?.byId.has(s.game)||window.KaistArcadeRules.byId.get(s.game).site!==s.site||!pair(s.ending)||!!s.correct||!!s.wrong):s.correct||s.wrong?(!pair(s.correct)||!pair(s.wrong)||!pair(s.ending)||s.correct.some((a,k)=>a===s.wrong[k])||(s.altEnding&&!pair(s.altEnding))):(i>0&&!pair(s.ending)))))throw Error("Invalid quest "+q.id);
+   if(typeof q.id!=="string"||!q.id||seen.has(q.id)||!Object.hasOwn(CATS,q.category)||(q.club&&(!window.KaistArcadeRules?.clubById.has(q.club)||q.category!=="clubroom"))||!pair(q.title)||!pair(q.npc)||!Array.isArray(q.requires)||!Array.isArray(q.steps)||q.steps.length<2||q.steps.some((s,i)=>!buildings.has(s.site)||!pair(s.text)||(s.game?(!window.KaistArcadeRules?.byId.has(s.game)||window.KaistArcadeRules.byId.get(s.game).site!==s.site||!pair(s.ending)||!!s.correct||!!s.wrong):s.correct||s.wrong?(!pair(s.correct)||!pair(s.wrong)||!pair(s.ending)||s.correct.some((a,k)=>a===s.wrong[k])||(s.altEnding&&!pair(s.altEnding))):(i>0&&!pair(s.ending)))))throw Error("Invalid quest "+q.id);
    seen.add(q.id);
   }
   const visited=new Set(),visiting=new Set(),lookup=new Map(data.quests.map(q=>[q.id,q]));
