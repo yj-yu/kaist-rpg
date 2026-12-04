@@ -17919,6 +17919,4008 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lab-me-jdl",
+      "category": "lab",
+      "lab": "me-jdl",
+      "requires": [],
+      "title": [
+        "JDL 적층제조 및 반도체 융합 공정 연구실: 뒤틀린 프린팅 모형",
+        "Just Do it Lab (JDL): Warped printed prototype"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N7",
+          "text": [
+            "가상 적층제조 전시품이 운송 중 분해됐다. 조각의 방향과 위치를 조정해 원래 모형을 완성하자.",
+            "A fictional printed exhibit fell apart during transport. Reassemble its pieces."
+          ]
+        },
+        {
+          "site": "N7",
+          "game": "lab-me-jdl",
+          "text": [
+            "제시된 조각을 이동·회전해 보드의 빈칸을 채우세요.",
+            "Move and rotate the pieces to fill the board."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N7",
+          "text": [
+            "층별 조립 결과를 저장했다. 다음 전시에는 조립 순서도 함께 남기자.",
+            "The assembly is saved; include the layer order in the next exhibit."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-kim",
+      "category": "lab",
+      "lab": "ee-kim",
+      "requires": [],
+      "title": [
+        "KAIST Integrated Metaphotonics 그룹: 빛의 미로 회로",
+        "KAIST Integrated Metaphotonics (KIM) Group: Photonic maze circuit"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상의 광회로에서 빛이 검출기 대신 막다른 경로로 들어갔다. 거울을 조절해 신호를 수신하자.",
+            "Light in a toy photonic circuit is trapped. Route it to the detector."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-kim",
+          "text": [
+            "거울의 방향을 바꾸어 빛을 검출기로 연결하세요.",
+            "Turn mirrors to guide light to the detector."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "광 경로의 성공 조건을 기록해 가상 포토닉스 전시를 복구했다.",
+            "Record the optical path and restore the fictional exhibit."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-lesl",
+      "category": "lab",
+      "lab": "ee-lesl",
+      "requires": [],
+      "title": [
+        "저차원 전자계 연구실: 전자수송 신호 추적",
+        "Low-dimensional Electron Systems Lab: Electron transport trace"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3-3",
+          "text": [
+            "가상 저차원 물질에서 세 전류 기록이 도착했다. 기준 신호와 일치하는 기록을 찾아 실험 노트에 남기자.",
+            "Three toy current traces arrive; identify the one closest to the reference."
+          ]
+        },
+        {
+          "site": "E3-3",
+          "game": "lab-ee-lesl",
+          "text": [
+            "기준과 절대 오차 합이 가장 작은 신호를 6번 중 5번 선택하세요.",
+            "Choose the trace with the smallest absolute error in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3-3",
+          "text": [
+            "가상 수송 기록의 비교 조건을 정리했다.",
+            "The transport comparison conditions are documented."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-psrl",
+      "category": "lab",
+      "lab": "ee-psrl",
+      "requires": [],
+      "title": [
+        "광자 시스템 연구실: 흔들리는 광신호",
+        "Photonics Systems Research Lab: Wobbly optical signal"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 광통신 링크에 주기성 잡음이 들어왔다. 위상을 선택해 수신 신호의 간섭을 최소화하자.",
+            "A toy optical link has periodic interference. Choose a phase shift to minimize it."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-psrl",
+          "text": [
+            "네 위상 후보 중 합성 신호의 절대값 합이 최소인 후보를 6번 중 5번 고르세요.",
+            "Choose the phase minimizing the summed absolute residual in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "가상 수신 기록의 잔류 오차를 확인했다.",
+            "The residual error of the toy receiver is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-qdeng",
+      "category": "lab",
+      "lab": "ee-qdeng",
+      "requires": [],
+      "title": [
+        "양자 소자 공학 연구실: 한 줄기 빛의 목적지",
+        "Quantum Device Lab: A photon's destination"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3-3",
+          "text": [
+            "가상 집적광학 모형에서 광로를 잃어버렸다. 반사 경로를 조합해 검출기에 도달하자.",
+            "Recover the path in a toy integrated optics model and reach the detector."
+          ]
+        },
+        {
+          "site": "E3-3",
+          "game": "lab-ee-qdeng",
+          "text": [
+            "거울의 방향을 바꾸어 빛을 검출기로 연결하세요.",
+            "Turn mirrors to guide light to the detector."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3-3",
+          "text": [
+            "가상 광로 설계의 결과가 연구 노트에 들어갔다.",
+            "The toy optical route is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-qit",
+      "category": "lab",
+      "lab": "ee-qit",
+      "requires": [],
+      "title": [
+        "양자정보이론 연구실: 손상된 정보 카드",
+        "Quantum Information Theory Lab: Damaged information card"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "양자정보 연구에서 착안한 고전적인 오류 정정 모형이다. 패리티 검사로 뒤집힌 비트 하나를 찾아내자.",
+            "In a classical toy inspired by information theory, use parity checks to locate a flipped bit."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-qit",
+          "text": [
+            "세 검사 결과로 오류 비트 위치를 찾아 5번 중 3번 성공하세요.",
+            "Use the three parity checks to locate the flipped bit in 3 of 5 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "고전 오류 정정 모형의 한계와 성공 여부를 기록했다.",
+            "Log the result and limitations of the classical toy."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-nanocore",
+      "category": "lab",
+      "lab": "ee-nanocore",
+      "requires": [],
+      "title": [
+        "원자 규모 소자 시뮬레이션 연구실: 원자 격자의 빈자리",
+        "Atomic-Scale Device Simulation Lab: Vacancies in an atomic grid"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 결정의 숫자 지도에 결함 위치가 숨어 있다. 이웃 단서를 이용해 안전한 격자부터 복원하자.",
+            "A toy crystal map hides defects; use neighboring counts to restore safe cells."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-nanocore",
+          "text": [
+            "이웃 숫자를 이용하여 결함을 피하고 안전 칸을 찾으세요.",
+            "Use neighboring counts to reveal safe cells."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "가상 결함 지도를 저장했다. 실제 물성 계산과는 구분한다.",
+            "The toy defect map is saved, distinct from real material calculations."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-ioel",
+      "category": "lab",
+      "lab": "ee-ioel",
+      "requires": [],
+      "title": [
+        "집적유기전자소자 연구실: 꺼져 버린 유기 픽셀",
+        "Integrated Organic Electronics Lab: Dark organic pixels"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 유기 디스플레이의 픽셀 상태가 초기화됐다. 행과 열의 숫자 힌트로 그림을 복구하자.",
+            "A toy organic display lost its pixel states; recover the image from row and column clues."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-ioel",
+          "text": [
+            "행과 열 숫자 단서에 맞게 픽셀을 켜세요.",
+            "Fill pixels to match the row and column clues."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "픽셀 전시가 다시 켜졌다.",
+            "The fictional display is restored."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-hsnl",
+      "category": "lab",
+      "lab": "ee-hsnl",
+      "requires": [],
+      "title": [
+        "초고속 나노소자 연구실: 고주파 간섭 정리",
+        "High-Speed Nanodevice Laboratory: High-frequency interference"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상의 고주파 파형을 수신했다. 네 위상 후보 중 잔류 진폭이 가장 낮은 후보를 찾아보자.",
+            "Select the phase with the smallest residual amplitude in a toy high-frequency signal."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-hsnl",
+          "text": [
+            "네 위상 후보 중 합성 신호의 절대값 합이 최소인 후보를 6번 중 5번 고르세요.",
+            "Choose the phase minimizing the summed absolute residual in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "가상 간섭 비교 결과를 기록했다.",
+            "The fictional interference comparison is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-cast",
+      "category": "lab",
+      "lab": "ee-cast",
+      "requires": [],
+      "title": [
+        "CAST Hardware Innovation Lab: FPGA 논리 회로 복구",
+        "CAST Hardware Innovation Lab: FPGA logic recovery"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 FPGA 테스트 벤치에서 두 출력 조건을 만족하는 입력 비트 조합을 찾아라.",
+            "Find input bits satisfying both output constraints in a toy FPGA test bench."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-cast",
+          "text": [
+            "두 논리식의 목표 출력에 맞는 A, B, C 입력 조합을 선택하세요. 6번 중 5번 성공.",
+            "Choose A, B and C inputs satisfying both logic outputs. Solve 5 of 6."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "회로 검증 벡터를 기록했다.",
+            "The verification vectors are recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-epic",
+      "category": "lab",
+      "lab": "ee-epic",
+      "requires": [],
+      "title": [
+        "EPIC Lab: 연산기의 마지막 테스트",
+        "KAIST EPIC Lab: Last ALU test"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 신호처리 칩의 논리 연산 테스트가 하나 남았다. 출력 조건을 만족하도록 입력을 선택하자.",
+            "A toy signal processor needs its final logic test. Choose inputs that satisfy both outputs."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-epic",
+          "text": [
+            "두 논리식의 목표 출력에 맞는 A, B, C 입력 조합을 선택하세요. 6번 중 5번 성공.",
+            "Choose A, B and C inputs satisfying both logic outputs. Solve 5 of 6."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "검증을 통과한 가상 연산기의 입력 기록을 남겼다.",
+            "The tested input combinations are logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-seed",
+      "category": "lab",
+      "lab": "ee-seed",
+      "requires": [],
+      "title": [
+        "스마트 에너지 효율 설계 연구실: 센서의 마지막 배터리",
+        "Smart Energy-Efficient Design Lab: The sensor's last battery"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 IoT 센서가 제한된 전력 예산 안에서 가장 많은 작업을 해야 한다. 작업 조합을 선택하자.",
+            "A toy IoT sensor must maximize useful work within its power budget."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-seed",
+          "text": [
+            "에너지 한도 안에서 작업을 선택해 보상 합을 최대로 만들고 제출하세요.",
+            "Choose tasks maximizing total value within the energy budget and submit."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "전력 예산과 처리량의 균형을 기록했다.",
+            "The power and throughput trade-off is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-dtlab",
+      "category": "lab",
+      "lab": "ee-dtlab",
+      "requires": [],
+      "title": [
+        "마이크로 컴퓨팅 연구실: 합성된 회로의 진리표",
+        "Design Technology Lab: Synthesized circuit truth table"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E19",
+          "text": [
+            "가상 논리 합성 도구가 목표 출력을 보냈다. 두 게이트의 조건을 동시에 만족시키자.",
+            "A toy synthesis tool sends target outputs. Satisfy two gate constraints."
+          ]
+        },
+        {
+          "site": "E19",
+          "game": "lab-ee-dtlab",
+          "text": [
+            "두 논리식의 목표 출력에 맞는 A, B, C 입력 조합을 선택하세요. 6번 중 5번 성공.",
+            "Choose A, B and C inputs satisfying both logic outputs. Solve 5 of 6."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E19",
+          "text": [
+            "논리 검증 결과가 연구 수첩에 저장됐다.",
+            "Logic verification results are saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-bbe-beee",
+      "category": "lab",
+      "lab": "bbe-beee",
+      "requires": [],
+      "title": [
+        "바이오 전자시스템 연구실: 웨어러블 센서의 가상 기록",
+        "Biomedical Energy-Efficient Electronics Lab: Wearable sensor toy traces"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E16-1",
+          "text": [
+            "인공 센서 테스트 데이터 세 개 중 기준 파형과 가장 비슷한 신호를 고르자. 실제 환자 데이터는 사용하지 않는다.",
+            "Choose a matching synthetic sensor trace; no real patient data are used."
+          ]
+        },
+        {
+          "site": "E16-1",
+          "game": "lab-bbe-beee",
+          "text": [
+            "기준과 절대 오차 합이 가장 작은 신호를 6번 중 5번 선택하세요.",
+            "Choose the trace with the smallest absolute error in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E16-1",
+          "text": [
+            "합성 센서 테스트의 결과를 기록했다.",
+            "The synthetic sensor test is documented."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-icsl",
+      "category": "lab",
+      "lab": "ee-icsl",
+      "requires": [],
+      "title": [
+        "집적 컴퓨터 시스템 연구실: 칩 테스트 벡터",
+        "Integrated Computer Systems Lab: Chip test vectors"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E19",
+          "text": [
+            "가상 디지털 시스템의 회로 출력을 확인하는 입력 벡터를 찾아라.",
+            "Find input vectors that verify outputs of a toy digital circuit."
+          ]
+        },
+        {
+          "site": "E19",
+          "game": "lab-ee-icsl",
+          "text": [
+            "두 논리식의 목표 출력에 맞는 A, B, C 입력 조합을 선택하세요. 6번 중 5번 성공.",
+            "Choose A, B and C inputs satisfying both logic outputs. Solve 5 of 6."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E19",
+          "text": [
+            "가상 칩의 검증 기록을 완성했다.",
+            "The toy chip verification is complete."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-impact",
+      "category": "lab",
+      "lab": "ee-impact",
+      "requires": [],
+      "title": [
+        "집적 회로 및 마이크로 시스템 연구실: 작은 칩의 큰 임무",
+        "Integrated Circuits and Microsystems Lab: Big mission for a tiny chip"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E19",
+          "text": [
+            "가상 센서 칩의 작업 우선순위와 소비 전력을 비교해 가장 가치 있는 작업 묶음을 실행하자.",
+            "Compare toy sensor-chip tasks and select the highest-value feasible set."
+          ]
+        },
+        {
+          "site": "E19",
+          "game": "lab-ee-impact",
+          "text": [
+            "에너지 한도 안에서 작업을 선택해 보상 합을 최대로 만들고 제출하세요.",
+            "Choose tasks maximizing total value within the energy budget and submit."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E19",
+          "text": [
+            "가상 센서의 에너지 운용표가 완성됐다.",
+            "The toy sensor energy schedule is complete."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-msicl",
+      "category": "lab",
+      "lab": "ee-msicl",
+      "requires": [],
+      "title": [
+        "혼성신호 집적회로 연구실: 아날로그 신호를 숫자로",
+        "Mixed-Signal Integrated Circuit Lab: From analog signal to numbers"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 ADC가 입력 전압을 이산 코드로 변환해야 한다. 양자화 구간에 맞는 코드를 선택하자.",
+            "Choose the correct quantization code for a toy ADC input."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-msicl",
+          "text": [
+            "0~7 코드 중 입력 전압을 가장 가까운 단계로 반올림한 코드를 8번 중 6번 고르세요.",
+            "Round the input voltage to the nearest code from 0 to 7 in 6 of 8 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "가상 변환기의 오차와 코드 기록을 남겼다.",
+            "The toy converter codes are logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-icdesign",
+      "category": "lab",
+      "lab": "ee-icdesign",
+      "requires": [],
+      "title": [
+        "회로설계 연구실: 디스플레이 전압 선택",
+        "IC Design Lab: Display voltage selection"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 디스플레이의 목표 신호를 계단형 전압 코드로 근사하자.",
+            "Approximate a toy display signal using stepped voltage codes."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-icdesign",
+          "text": [
+            "0~7 코드 중 입력 전압을 가장 가까운 단계로 반올림한 코드를 8번 중 6번 고르세요.",
+            "Round the input voltage to the nearest code from 0 to 7 in 6 of 8 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "변환 정확도를 연구 노트에 적었다.",
+            "The conversion accuracy is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-hacking",
+      "category": "lab",
+      "lab": "ee-hacking",
+      "requires": [],
+      "title": [
+        "Hacking Lab: 가상 프로그램 검증",
+        "Hacking Lab: Toy program verification"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N1",
+          "text": [
+            "가상의 스위치 보드가 목표 상태와 다르다. 안전한 퍼즐 규칙에 따라 상태를 복구하자.",
+            "Restore the toy switch board using its harmless puzzle rules."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "lab-ee-hacking",
+          "text": [
+            "스위치를 눌러 현재 및 인접 상태를 바꾸어 목표 패턴을 만드세요.",
+            "Toggle switches and their neighbors to match the target."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "가상 상태 검증을 마쳤다.",
+            "The toy state verification is complete."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-integratedpower",
+      "category": "lab",
+      "lab": "ee-integratedpower",
+      "requires": [],
+      "title": [
+        "Integrated Power Lab: 작은 전력망의 배분",
+        "Integrated Power Lab: Tiny power-grid allocation"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상의 전력 모듈이 정해진 예산으로 여러 작업을 공급해야 한다. 최적 작업 조합을 찾아라.",
+            "Select the best set of tasks within a fictional power budget."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-integratedpower",
+          "text": [
+            "에너지 한도 안에서 작업을 선택해 보상 합을 최대로 만들고 제출하세요.",
+            "Choose tasks maximizing total value within the energy budget and submit."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "가상 공급 계획의 소비량을 기록했다.",
+            "The toy supply plan is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-wit",
+      "category": "lab",
+      "lab": "ee-wit",
+      "requires": [],
+      "title": [
+        "웨어러블 및 인터랙티브 기술 연구실: 어긋난 AR 마커",
+        "Wearable and Interactive Technology Lab: Misaligned AR marker"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N1",
+          "text": [
+            "가상 AR 전시에서 마커가 화면의 기준점과 어긋났다. 이동 버튼으로 두 패턴을 정렬하자.",
+            "Align a shifted marker with its reference in a toy AR exhibit."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "lab-ee-wit",
+          "text": [
+            "화살표로 이동한 5×5 점 패턴을 기준 패턴과 정렬하세요. 12회 이내에 성공하세요.",
+            "Use arrows to align a shifted 5×5 dot pattern to the reference within 12 moves."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "정렬 오차가 사라지고 전시 화면이 복구됐다.",
+            "The registration error is removed."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-neurocomp",
+      "category": "lab",
+      "lab": "ee-neurocomp",
+      "requires": [],
+      "title": [
+        "뇌 계측 및 컴퓨팅 연구실: 겹쳐진 가상 센서 신호",
+        "Neural Instrumentation and Computing Lab: Overlapping toy sensor traces"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N24",
+          "text": [
+            "가상의 계측 신호에 겹쳐진 주기성 성분을 위상 조절로 줄여보자.",
+            "Reduce periodic interference in a synthetic measurement by choosing a phase."
+          ]
+        },
+        {
+          "site": "N24",
+          "game": "lab-ee-neurocomp",
+          "text": [
+            "네 위상 후보 중 합성 신호의 절대값 합이 최소인 후보를 6번 중 5번 고르세요.",
+            "Choose the phase minimizing the summed absolute residual in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N24",
+          "text": [
+            "가상 신호의 잔류 성분을 확인했다.",
+            "The remaining toy signal is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-infocom",
+      "category": "lab",
+      "lab": "ee-infocom",
+      "requires": [],
+      "title": [
+        "정보 및 통신 연구실: 깨진 무선 패킷",
+        "Information and Communications Lab: Corrupted wireless packet"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N1",
+          "text": [
+            "가상 무선 패킷 하나에 비트 오류가 발생했다. 세 패리티 검사로 오류를 찾아라.",
+            "Use three parity checks to identify the flipped bit in a toy packet."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "lab-ee-infocom",
+          "text": [
+            "세 검사 결과로 오류 비트 위치를 찾아 5번 중 3번 성공하세요.",
+            "Use the three parity checks to locate the flipped bit in 3 of 5 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "오류 정정 과정을 기록했다.",
+            "The toy correction process is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-ina",
+      "category": "lab",
+      "lab": "ee-ina",
+      "requires": [],
+      "title": [
+        "지능형 네트워크 아키텍처 및 분산 시스템 연구실: 혼잡한 분산망 우회",
+        "Intelligent Network Architecture and Distributed Systems Lab: Distributed network detour"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N1",
+          "text": [
+            "가상 분산 네트워크의 혼잡 구간을 피해 패킷을 목적지까지 전달하자.",
+            "Route a toy packet around congested paths."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "lab-ee-ina",
+          "text": [
+            "제한된 비용 안에서 패킷이 목적지에 도달하도록 경로를 선택하세요.",
+            "Route the packet to the goal within the budget."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "성공한 가상 전송 경로를 저장했다.",
+            "The successful toy route is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-icl",
+      "category": "lab",
+      "lab": "ee-icl",
+      "requires": [],
+      "title": [
+        "지능형 통신 연구실: 끊긴 차량 통신",
+        "Intelligent Communications Lab: Interrupted vehicle link"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N1",
+          "text": [
+            "가상의 차량 링크에 간섭이 생겼다. 신호 위상 후보를 비교해 간섭을 낮추자.",
+            "Compare phase candidates to reduce interference in a toy vehicle link."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "lab-ee-icl",
+          "text": [
+            "네 위상 후보 중 합성 신호의 절대값 합이 최소인 후보를 6번 중 5번 고르세요.",
+            "Choose the phase minimizing the summed absolute residual in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "가상 통신 신호의 비교 결과를 기록했다.",
+            "The toy communications comparison is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-csnl",
+      "category": "lab",
+      "lab": "ee-csnl",
+      "requires": [],
+      "title": [
+        "컴퓨터 시스템 및 네트워크 연구실: 네트워크 서버의 작은 캐시",
+        "Computer System and Network Lab: Tiny network-server cache"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N1",
+          "text": [
+            "가상 서버의 캐시 공간이 두 슬롯뿐이다. 다음 요청을 보고 교체할 페이지를 결정하자.",
+            "Choose page replacements for a toy server with only two slots."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "lab-ee-csnl",
+          "text": [
+            "두 슬롯으로 요청을 처리해 캐시 적중을 4회 이상 달성하세요.",
+            "Serve the requests with two slots and achieve at least four hits."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "가상 서버의 적중률을 기록했다.",
+            "The toy server hit rate is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-via",
+      "category": "lab",
+      "lab": "ee-via",
+      "requires": [],
+      "title": [
+        "VIA 연구 그룹: 비전 가속기의 작업 배분",
+        "VIA Research Group: Vision accelerator workload"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N1",
+          "text": [
+            "가상 비전 가속기가 제한된 에너지로 최대 처리량을 달성하도록 작업을 골라라.",
+            "Select a high-value feasible workload for a toy vision accelerator."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "lab-ee-via",
+          "text": [
+            "에너지 한도 안에서 작업을 선택해 보상 합을 최대로 만들고 제출하세요.",
+            "Choose tasks maximizing total value within the energy budget and submit."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "가상 가속기의 효율 점수를 남겼다.",
+            "The toy accelerator efficiency score is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-ai2",
+      "category": "lab",
+      "lab": "cs-ai2",
+      "requires": [],
+      "title": [
+        "AI² Lab: 스마트 공간의 단서",
+        "AI² Lab: Smart-space clues"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N1",
+          "text": [
+            "가상 스마트 공간의 두 센서가 서로 다른 단서를 보낸다. 두 조건을 모두 만족하는 대상을 찾아라.",
+            "Fuse two toy smart-space sensor clues to identify a matching target."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "lab-cs-ai2",
+          "text": [
+            "두 관측 조건을 모두 만족하는 대상을 6번 중 5번 선택하세요.",
+            "Choose the target satisfying both observations in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "가상 센서 융합 기록을 완성했다.",
+            "The toy sensor fusion record is complete."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-plrg",
+      "category": "lab",
+      "lab": "cs-plrg",
+      "requires": [],
+      "title": [
+        "프로그래밍 언어 연구실: 명령어로 완성하는 가상 프로그램",
+        "Programming Languages Research Group: Build a toy program"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 명령어 로봇이 목적지에 가도록 순서를 구성하자. 실제 시스템 접근은 필요 없다.",
+            "Arrange instructions for a toy robot to reach its destination."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-cs-plrg",
+          "text": [
+            "이동 명령을 올바른 순서로 구성해 목표에 도달하세요.",
+            "Arrange movement commands to reach the target."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "실행 순서와 결과를 테스트 노트에 남겼다.",
+            "The instruction sequence and result are documented."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-anlab",
+      "category": "lab",
+      "lab": "cs-anlab",
+      "requires": [],
+      "title": [
+        "고급 네트워크 연구실: 패킷의 고속도로",
+        "Advanced Networking Lab: Packet highway"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N1",
+          "text": [
+            "가상 고속 네트워크의 경로 제한 안에서 패킷을 전달하자.",
+            "Deliver a toy packet within the network path budget."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "lab-cs-anlab",
+          "text": [
+            "제한된 비용 안에서 패킷이 목적지에 도달하도록 경로를 선택하세요.",
+            "Route the packet to the goal within the budget."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "패킷의 도착 기록을 확인했다.",
+            "The packet arrival is confirmed."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-bigdyl",
+      "category": "lab",
+      "lab": "cs-bigdyl",
+      "requires": [],
+      "title": [
+        "BigDyL: 사라진 물리 데이터",
+        "BigDyL: Missing physical data"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 온도 격자의 중앙 측정치가 지워졌다. 주변 관측을 이용해 값을 추정하자.",
+            "Infer a missing value in a toy temperature grid from its neighbors."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-cs-bigdyl",
+          "text": [
+            "중앙 칸의 값은 상하좌우 평균입니다. 5번 중 3번 성공하세요.",
+            "The center equals the mean of its four neighbors. Solve 3 of 5 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "가상 물리 제약 기반 추정 기록을 저장했다.",
+            "The toy physics-constrained estimate is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-spiral",
+      "category": "lab",
+      "lab": "cs-spiral",
+      "requires": [],
+      "title": [
+        "SPIRAL 연구실: 출시 전 상태 점검",
+        "SPIRAL Lab: Pre-release state check"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N1",
+          "text": [
+            "가상 서비스의 테스트 상태가 목표와 다르다. 퍼즐 규칙에 맞게 스위치를 조절하자.",
+            "Use the toy switch rules to match the release target state."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "lab-cs-spiral",
+          "text": [
+            "스위치를 눌러 현재 및 인접 상태를 바꾸어 목표 패턴을 만드세요.",
+            "Toggle switches and their neighbors to match the target."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "가상 테스트가 통과했다.",
+            "The fictional test passed."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-wsp",
+      "category": "lab",
+      "lab": "cs-wsp",
+      "requires": [],
+      "title": [
+        "웹 보안 및 프라이버시 연구실: 가상 검증 코드의 오류",
+        "Web Security and Privacy Lab: Toy verification-code error"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "공개된 가상 검증 비트의 오류 위치를 추론하자. 실제 서비스나 사용자 정보는 사용하지 않는다.",
+            "Locate a bit error in toy verification data; no real services or users are involved."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-cs-wsp",
+          "text": [
+            "세 검사 결과로 오류 비트 위치를 찾아 5번 중 3번 성공하세요.",
+            "Use the three parity checks to locate the flipped bit in 3 of 5 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "가상 무결성 검증을 마쳤다.",
+            "The toy integrity check is complete."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-cps",
+      "category": "lab",
+      "lab": "cs-cps",
+      "requires": [],
+      "title": [
+        "사이버물리시스템 연구실: 센서 작업의 실시간 배정",
+        "Cyber-Physical Systems Lab: Real-time sensor task assignment"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 센서의 세 작업을 세 처리기에 배치하여 총비용을 최소화하자.",
+            "Assign three toy sensor tasks to three processors at minimum cost."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-cs-cps",
+          "text": [
+            "세 작업을 서로 다른 자원에 배정해 총비용을 최소화하세요.",
+            "Assign three jobs to distinct resources at minimum total cost."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "가상 스케줄의 비용을 기록했다.",
+            "The fictional schedule cost is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-mlml",
+      "category": "lab",
+      "lab": "cs-mlml",
+      "requires": [],
+      "title": [
+        "기계학습 및 마음 연구실: 보상을 향한 에이전트",
+        "Machine Learning and Mind Lab: Agent seeking a reward"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 환경의 장애물과 제한된 이동 횟수 안에서 목표 보상까지 도달하자.",
+            "Reach a goal reward within a toy environment's movement budget."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-cs-mlml",
+          "text": [
+            "장애물을 피하면서 16회 이내에 목표 위치로 이동하세요.",
+            "Navigate around obstacles to the goal within 16 moves."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "에이전트의 경로와 이동 횟수를 기록했다.",
+            "The agent path and steps are recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-uilab",
+      "category": "lab",
+      "lab": "cs-uilab",
+      "requires": [],
+      "title": [
+        "사용자 및 정보 연구실: 가상 사용자 패턴 분류",
+        "Users and Information Lab: Synthetic user-pattern classification"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "개인정보가 없는 두 특징으로 모의 패턴을 분류하자.",
+            "Classify synthetic patterns from two nonpersonal features."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-cs-uilab",
+          "text": [
+            "주어진 결정 경계로 데이터를 분류해 10번 중 8번 성공하세요.",
+            "Classify using the decision boundary, succeeding in 8 of 10 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "가상 분류의 정확도를 적었다.",
+            "Toy classification accuracy is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-coinse",
+      "category": "lab",
+      "lab": "cs-coinse",
+      "requires": [],
+      "title": [
+        "COINSE 연구실: 실패하는 테스트의 원인",
+        "COINSE Lab: Why the test failed"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3-5",
+          "text": [
+            "가상 테스트의 목표 상태를 보고 스위치의 상호작용으로 오류를 복구하자.",
+            "Repair a toy test state using interacting switches."
+          ]
+        },
+        {
+          "site": "E3-5",
+          "game": "lab-cs-coinse",
+          "text": [
+            "스위치를 눌러 현재 및 인접 상태를 바꾸어 목표 패턴을 만드세요.",
+            "Toggle switches and their neighbors to match the target."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3-5",
+          "text": [
+            "가상 테스트 결과와 재현 조건을 남겼다.",
+            "The toy test results and reproduction conditions are saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-sgvr",
+      "category": "lab",
+      "lab": "cs-sgvr",
+      "requires": [],
+      "title": [
+        "확장형 그래픽스 및 가상현실 연구실: 어긋난 가상 오브젝트",
+        "Scalable Graphics and Virtual Reality Lab: Misplaced virtual object"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 장면의 두 패턴이 어긋났다. 위치를 맞춰 렌더링 전시를 복구하자.",
+            "Align two shifted patterns in a toy virtual scene."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-cs-sgvr",
+          "text": [
+            "화살표로 이동한 5×5 점 패턴을 기준 패턴과 정렬하세요. 12회 이내에 성공하세요.",
+            "Use arrows to align a shifted 5×5 dot pattern to the reference within 12 moves."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "가상 오브젝트의 정렬 결과를 남겼다.",
+            "The toy object registration is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-kaist-hci",
+      "category": "lab",
+      "lab": "cs-kaist-hci",
+      "requires": [],
+      "title": [
+        "인간 컴퓨터 상호작용 연구실: 다른 인터페이스 찾기",
+        "KAIST HCI Lab: Find the changed interface"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N1",
+          "text": [
+            "가상 인터페이스 시안 두 개를 비교해 달라진 요소를 찾아라.",
+            "Compare two toy interface designs and identify the changed elements."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "lab-cs-kaist-hci",
+          "text": [
+            "두 패턴에서 달라진 요소를 찾아 선택하세요.",
+            "Find and select the differences between the patterns."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "가상 사용성 관찰을 정리했다.",
+            "The toy usability observation is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-interactive",
+      "category": "lab",
+      "lab": "cs-interactive",
+      "requires": [],
+      "title": [
+        "인터랙티브 컴퓨팅 연구실: 사용자의 의도를 맞춰라",
+        "Interactive Computing Lab: Infer a fictional user's intent"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N1",
+          "text": [
+            "가상의 사용자 입력과 화면 단서를 함께 읽고 맞는 목표를 선택하자.",
+            "Fuse toy input and interface clues to identify the intended target."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "lab-cs-interactive",
+          "text": [
+            "두 관측 조건을 모두 만족하는 대상을 6번 중 5번 선택하세요.",
+            "Choose the target satisfying both observations in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "가상 의도 추론 결과를 저장했다.",
+            "The toy intent inference is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-dmlab",
+      "category": "lab",
+      "lab": "cs-dmlab",
+      "requires": [],
+      "title": [
+        "데이터 마이닝 연구실: 이상한 데이터 흐름",
+        "Data Mining Lab: An unusual data stream"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 시계열 스트림의 기준 패턴과 가장 가까운 기록을 골라보자.",
+            "Identify the closest pattern in a toy time-series stream."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-cs-dmlab",
+          "text": [
+            "기준과 절대 오차 합이 가장 작은 신호를 6번 중 5번 선택하세요.",
+            "Choose the trace with the smallest absolute error in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "데이터 비교 결과를 기록했다.",
+            "The toy data comparison is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-softsec",
+      "category": "lab",
+      "lab": "cs-softsec",
+      "requires": [],
+      "title": [
+        "SoftSec 연구실: 가상 검증 보드 복원",
+        "SoftSec Lab: Restore the toy verification board"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N5",
+          "text": [
+            "가상의 프로그램 상태를 목표 패턴으로 복원하자. 실제 보안 공격은 포함하지 않는다.",
+            "Restore the toy state board without real-world attack techniques."
+          ]
+        },
+        {
+          "site": "N5",
+          "game": "lab-cs-softsec",
+          "text": [
+            "스위치를 눌러 현재 및 인접 상태를 바꾸어 목표 패턴을 만드세요.",
+            "Toggle switches and their neighbors to match the target."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N5",
+          "text": [
+            "가상 검증 성공 여부를 기록했다.",
+            "The toy verification result is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-cyphy",
+      "category": "lab",
+      "lab": "cs-cyphy",
+      "requires": [],
+      "title": [
+        "CyPhy 연구실: 센서 오류 탐지",
+        "CyPhy Lab: Detect a synthetic sensor error"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N1",
+          "text": [
+            "가상 센서의 정상 기준과 가장 비슷한 기록을 찾아 검증하자.",
+            "Check synthetic sensor recordings against a reference."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "lab-cs-cyphy",
+          "text": [
+            "기준과 절대 오차 합이 가장 작은 신호를 6번 중 5번 선택하세요.",
+            "Choose the trace with the smallest absolute error in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "가상 센서 검증 결과가 저장됐다.",
+            "The synthetic sensor verification is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-prosys",
+      "category": "lab",
+      "lab": "cs-prosys",
+      "requires": [],
+      "title": [
+        "프로그래밍 시스템 연구실: 조건식의 두 목표",
+        "Programming Systems Lab: Two goals for a condition"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N4",
+          "text": [
+            "가상 프로그램의 두 논리 조건이 원하는 결과를 내도록 입력을 구성하자.",
+            "Choose inputs that satisfy two toy program conditions."
+          ]
+        },
+        {
+          "site": "N4",
+          "game": "lab-cs-prosys",
+          "text": [
+            "두 논리식의 목표 출력에 맞는 A, B, C 입력 조합을 선택하세요. 6번 중 5번 성공.",
+            "Choose A, B and C inputs satisfying both logic outputs. Solve 5 of 6."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N4",
+          "text": [
+            "조건식 테스트 결과를 기록했다.",
+            "The toy condition-test result is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cs-vllab",
+      "category": "lab",
+      "lab": "cs-vllab",
+      "requires": [],
+      "title": [
+        "비전 및 학습 연구실: 이동한 이미지 특징점",
+        "Vision and Learning Lab: Shifted image features"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 이미지의 특징점 패턴이 이동했다. 기준 이미지와 정렬시켜 보자.",
+            "Align a shifted pattern of toy image features with its reference."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-cs-vllab",
+          "text": [
+            "화살표로 이동한 5×5 점 패턴을 기준 패턴과 정렬하세요. 12회 이내에 성공하세요.",
+            "Use arrows to align a shifted 5×5 dot pattern to the reference within 12 moves."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "가상 영상 정합의 결과를 남겼다.",
+            "The toy registration result is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-mibs",
+      "category": "lab",
+      "lab": "mse-mibs",
+      "requires": [],
+      "title": [
+        "분자 영상 및 뇌모사 반도체 연구실: 어긋난 현미경 격자",
+        "Molecular Imaging and Brain-Inspired Semiconductor Lab: Shifted microscope grid"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 현미경의 영상 특징점이 이동했다. 기준 격자에 맞춰 영상 정합을 수행하자.",
+            "Register shifted features from a toy microscope."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "game": "lab-mse-mibs",
+          "text": [
+            "화살표로 이동한 5×5 점 패턴을 기준 패턴과 정렬하세요. 12회 이내에 성공하세요.",
+            "Use arrows to align a shifted 5×5 dot pattern to the reference within 12 moves."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "text": [
+            "정렬한 모의 영상의 결과를 기록했다.",
+            "The toy image registration is documented."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-ecsm",
+      "category": "lab",
+      "lab": "mse-ecsm",
+      "requires": [],
+      "title": [
+        "에너지 변환 및 저장 소재 연구실: 에너지 저장 모듈 배분",
+        "Energy Conversion and Storage Materials Lab: Energy storage module allocation"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 배터리의 제한된 에너지로 최고 점수의 작업 조합을 선택하자.",
+            "Select the highest-scoring feasible workload for a toy battery."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "game": "lab-mse-ecsm",
+          "text": [
+            "에너지 한도 안에서 작업을 선택해 보상 합을 최대로 만들고 제출하세요.",
+            "Choose tasks maximizing total value within the energy budget and submit."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 에너지 예산 기록을 완성했다.",
+            "The toy energy budget is documented."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-asdr",
+      "category": "lab",
+      "lab": "mse-asdr",
+      "requires": [],
+      "title": [
+        "원자 규모 결함 연구실: 결함이 숨은 결정",
+        "Atomic-Scale Defects Research Lab: Crystal with hidden defects"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E4",
+          "text": [
+            "가상 결정 격자의 이웃 단서를 보고 결함이 없는 칸을 찾아라.",
+            "Use neighboring counts to reveal safe cells of a toy crystal."
+          ]
+        },
+        {
+          "site": "E4",
+          "game": "lab-mse-asdr",
+          "text": [
+            "이웃 숫자를 이용하여 결함을 피하고 안전 칸을 찾으세요.",
+            "Use neighboring counts to reveal safe cells."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E4",
+          "text": [
+            "가상 결정의 결함 지도를 기록했다.",
+            "The toy crystal defect map is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-mii",
+      "category": "lab",
+      "lab": "mse-mii",
+      "requires": [],
+      "title": [
+        "소재 영상 및 집적 연구실: 흔들린 표면 이미지",
+        "Materials Imaging and Integration Lab: Drifting surface image"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-1",
+          "text": [
+            "가상의 표면 측정 이미지가 기준점과 어긋났다. 패턴을 정렬하자.",
+            "Register the shifted pattern of a toy surface image."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "game": "lab-mse-mii",
+          "text": [
+            "화살표로 이동한 5×5 점 패턴을 기준 패턴과 정렬하세요. 12회 이내에 성공하세요.",
+            "Use arrows to align a shifted 5×5 dot pattern to the reference within 12 moves."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 표면 정합 결과를 저장했다.",
+            "The toy surface registration is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-funnano",
+      "category": "lab",
+      "lab": "mse-funnano",
+      "requires": [],
+      "title": [
+        "Funnano 연구실: 자기조립 나노 패턴",
+        "Funnano Lab: Self-assembly nanopattern"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 나노 패턴의 행과 열 단서를 읽고 전시 이미지를 복구하자.",
+            "Restore a toy nanopattern from row and column clues."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "game": "lab-mse-funnano",
+          "text": [
+            "행과 열 숫자 단서에 맞게 픽셀을 켜세요.",
+            "Fill pixels to match the row and column clues."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 패턴의 복원 결과를 남겼다.",
+            "The toy pattern is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-nmsf",
+      "category": "lab",
+      "lab": "mse-nmsf",
+      "requires": [],
+      "title": [
+        "나노 소재 시뮬레이션 및 제작 연구실: 결정 격자의 계산 기록",
+        "Nano Materials Simulation and Fabrication Lab: Crystal-grid calculation"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E4",
+          "text": [
+            "가상 소재의 경계값으로 누락된 중앙 값을 추정하자.",
+            "Estimate a missing value in a toy materials grid from its boundaries."
+          ]
+        },
+        {
+          "site": "E4",
+          "game": "lab-mse-nmsf",
+          "text": [
+            "중앙 칸의 값은 상하좌우 평균입니다. 5번 중 3번 성공하세요.",
+            "The center equals the mean of its four neighbors. Solve 3 of 5 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E4",
+          "text": [
+            "가상 계산 모델의 가정을 기록했다.",
+            "The toy model assumptions are logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-atfe",
+      "category": "lab",
+      "lab": "mse-atfe",
+      "requires": [],
+      "title": [
+        "ATFE 연구실: 박막 소자의 출력 코드",
+        "Advanced Thin Film Electronics Lab: Thin-film device output code"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 박막 전자소자의 측정 신호를 이산 코드로 분류하자.",
+            "Map toy thin-film device measurements to discrete codes."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "game": "lab-mse-atfe",
+          "text": [
+            "0~7 코드 중 입력 전압을 가장 가까운 단계로 반올림한 코드를 8번 중 6번 고르세요.",
+            "Round the input voltage to the nearest code from 0 to 7 in 6 of 8 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 소자 측정 코드가 저장됐다.",
+            "Toy device measurement codes are saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-snml",
+      "category": "lab",
+      "lab": "mse-snml",
+      "requires": [],
+      "title": [
+        "연성나노소재 연구실: 스스로 모이는 나노 픽셀",
+        "Soft Nanomaterials Lab: Self-assembling nanopixels"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 자기조립 패턴을 행과 열의 단서로 완성하자.",
+            "Recover a toy self-assembly pattern from row and column clues."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "game": "lab-mse-snml",
+          "text": [
+            "행과 열 숫자 단서에 맞게 픽셀을 켜세요.",
+            "Fill pixels to match the row and column clues."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "text": [
+            "나노 패턴 전시용 가상 그림이 완성됐다.",
+            "The fictional nanopattern exhibit is complete."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-les",
+      "category": "lab",
+      "lab": "mse-les",
+      "requires": [],
+      "title": [
+        "에너지 및 지속가능성 연구실: 지속가능한 가상 에너지 예산",
+        "Laboratory for Energy and Sustainability: Sustainable toy energy budget"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W8",
+          "text": [
+            "가상의 에너지 프로젝트가 제한된 자원으로 가장 높은 효과를 내도록 조합을 선택하자.",
+            "Choose the highest-value toy project set within its resource budget."
+          ]
+        },
+        {
+          "site": "W8",
+          "game": "lab-mse-les",
+          "text": [
+            "에너지 한도 안에서 작업을 선택해 보상 합을 최대로 만들고 제출하세요.",
+            "Choose tasks maximizing total value within the energy budget and submit."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W8",
+          "text": [
+            "가상 자원 배분의 결과를 기록했다.",
+            "The fictional allocation is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-prism",
+      "category": "lab",
+      "lab": "mse-prism",
+      "requires": [],
+      "title": [
+        "PRISM Lab: 빛에 반응하는 소재 기록",
+        "PRISM Lab: Light-responsive material traces"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 광반응 곡선을 기준 파형과 비교하자.",
+            "Compare toy photoresponse traces with a reference."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "game": "lab-mse-prism",
+          "text": [
+            "기준과 절대 오차 합이 가장 작은 신호를 6번 중 5번 선택하세요.",
+            "Choose the trace with the smallest absolute error in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 광반응 데이터의 비교 결과를 정리했다.",
+            "The toy comparison is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-one",
+      "category": "lab",
+      "lab": "mse-one",
+      "requires": [],
+      "title": [
+        "유기 및 나노전자 연구실: 유기 센서의 디지털 출력",
+        "Organic and Nano Electronics Lab: Organic sensor digital output"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 센서 전압을 일정 간격의 디지털 코드로 바꾸자.",
+            "Quantize fictional sensor voltages into discrete codes."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "game": "lab-mse-one",
+          "text": [
+            "0~7 코드 중 입력 전압을 가장 가까운 단계로 반올림한 코드를 8번 중 6번 고르세요.",
+            "Round the input voltage to the nearest code from 0 to 7 in 6 of 8 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 변환 결과를 기록했다.",
+            "Toy conversion results are documented."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-cmdd",
+      "category": "lab",
+      "lab": "mse-cmdd",
+      "requires": [],
+      "title": [
+        "계산 소재 설계 및 발견 연구실: 신소재 후보 스크리닝",
+        "Computational Materials Design and Discovery Lab: Materials candidate screening"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1",
+          "text": [
+            "가상의 두 특징과 분류 기준으로 소재 후보를 나누자. 실제 물질의 성능 예측은 아니다.",
+            "Classify fictional material candidates using two features, not real predictions."
+          ]
+        },
+        {
+          "site": "W1",
+          "game": "lab-mse-cmdd",
+          "text": [
+            "주어진 결정 경계로 데이터를 분류해 10번 중 8번 성공하세요.",
+            "Classify using the decision boundary, succeeding in 8 of 10 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1",
+          "text": [
+            "가상 소재 분류 결과를 남겼다.",
+            "The toy material classification is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-eml",
+      "category": "lab",
+      "lab": "mse-eml",
+      "requires": [],
+      "title": [
+        "에너지 소재 연구실: 햇빛 발전의 가상 배분",
+        "Energy Materials Lab: Toy solar-energy allocation"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-1",
+          "text": [
+            "가상의 태양광 발전 예산 안에서 점수가 가장 높은 작업 조합을 찾아라.",
+            "Maximize the toy workload value within a solar-energy budget."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "game": "lab-mse-eml",
+          "text": [
+            "에너지 한도 안에서 작업을 선택해 보상 합을 최대로 만들고 제출하세요.",
+            "Choose tasks maximizing total value within the energy budget and submit."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 발전과 소비의 균형을 기록했다.",
+            "The toy energy balance is documented."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-apmd",
+      "category": "lab",
+      "lab": "mse-apmd",
+      "requires": [],
+      "title": [
+        "고등 광재료 및 소자 연구실: 메타표면 파동 퍼즐",
+        "Advanced Photonic Materials and Devices Lab: Metasurface wave puzzle"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-1",
+          "text": [
+            "가상의 광파 두 개가 합쳐진다. 위상 후보를 비교해 잔류 파동이 최소인 조합을 선택하자.",
+            "Choose the phase producing the smallest toy residual wave."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "game": "lab-mse-apmd",
+          "text": [
+            "네 위상 후보 중 합성 신호의 절대값 합이 최소인 후보를 6번 중 5번 고르세요.",
+            "Choose the phase minimizing the summed absolute residual in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 파동 간섭 결과를 기록했다.",
+            "The toy interference result is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-plus",
+      "category": "lab",
+      "lab": "mse-plus",
+      "requires": [],
+      "title": [
+        "PLUS Lab: 거울 대칭 나노구조",
+        "Novel Nanomaterials for New Platforms Lab: Mirror-shaped nanostructure"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 나노구조 모형을 회전시키고 맞춰 전시판을 완성하자.",
+            "Rotate and fit pieces to restore a toy nanostructure exhibit."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "game": "lab-mse-plus",
+          "text": [
+            "제시된 조각을 이동·회전해 보드의 빈칸을 채우세요.",
+            "Move and rotate the pieces to fill the board."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 구조의 조립 결과를 남겼다.",
+            "The toy assembly is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-sid",
+      "category": "lab",
+      "lab": "mse-sid",
+      "requires": [],
+      "title": [
+        "고체 이온 동역학 연구실: 이온의 가상 이동 경로",
+        "Solid-state Ion Dynamics Laboratory: Toy ion transport route"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 고체 격자에서 장애물을 피해 이온 모형을 목표 위치까지 움직이자.",
+            "Move a toy ion through a grid avoiding obstacles."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "game": "lab-mse-sid",
+          "text": [
+            "장애물을 피하면서 16회 이내에 목표 위치로 이동하세요.",
+            "Navigate around obstacles to the goal within 16 moves."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 이동 경로와 횟수를 기록했다.",
+            "The toy transport route and moves are logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-mse-emem",
+      "category": "lab",
+      "lab": "mse-emem",
+      "requires": [],
+      "title": [
+        "에너지 소재 및 전자현미경 연구실: 전후 현미경 프레임 비교",
+        "Energy Materials and Electron Microscopy Lab: Before-and-after microscope frames"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 전자현미경 프레임의 위치가 어긋났다. 먼저 정렬하고 비교를 준비하자.",
+            "Register shifted toy electron-microscope frames before comparison."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "game": "lab-mse-emem",
+          "text": [
+            "화살표로 이동한 5×5 점 패턴을 기준 패턴과 정렬하세요. 12회 이내에 성공하세요.",
+            "Use arrows to align a shifted 5×5 dot pattern to the reference within 12 moves."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-1",
+          "text": [
+            "가상 영상 비교 준비를 마쳤다.",
+            "The toy image comparison is prepared."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-me-msc",
+      "category": "lab",
+      "lab": "me-msc",
+      "requires": [],
+      "title": [
+        "메카트로닉스 시스템 및 제어 연구실: 균형을 잃은 제어 플랫폼",
+        "Mechatronics Systems and Control Lab: Unbalanced control platform"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N25",
+          "text": [
+            "가상 제어 플랫폼의 중심을 유지하도록 외란을 보상하자.",
+            "Counter disturbances to keep a toy platform balanced."
+          ]
+        },
+        {
+          "site": "N25",
+          "game": "lab-me-msc",
+          "text": [
+            "외란을 보상하며 중앙 영역에서 균형을 유지하세요.",
+            "Counter disturbances and keep the platform centered."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N25",
+          "text": [
+            "가상 제어 성능의 기록을 저장했다.",
+            "The toy controller performance is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-me-acl",
+      "category": "lab",
+      "lab": "me-acl",
+      "requires": [],
+      "title": [
+        "자동차 제어 연구실: 주차장의 우회 경로",
+        "Automotive Control Lab: Parking-lot detour"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N7-5",
+          "text": [
+            "가상의 자동차가 장애물로 막힌 주차장을 제한된 이동 횟수 안에 통과하도록 하자.",
+            "Navigate a toy vehicle through a blocked parking grid within its move budget."
+          ]
+        },
+        {
+          "site": "N7-5",
+          "game": "lab-me-acl",
+          "text": [
+            "장애물을 피하면서 16회 이내에 목표 위치로 이동하세요.",
+            "Navigate around obstacles to the goal within 16 moves."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N7-5",
+          "text": [
+            "가상 차량의 성공 경로를 저장했다.",
+            "The toy vehicle path is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-me-srim",
+      "category": "lab",
+      "lab": "me-srim",
+      "requires": [],
+      "title": [
+        "소프트 로보틱스 및 지능형 소재 연구실: 변형된 소프트 로봇",
+        "Soft Robotics and Intelligent Materials Lab: Deformed soft robot"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N27",
+          "text": [
+            "가상 소프트 로봇의 유연 모듈을 조립해 목표 외형을 만들자.",
+            "Reassemble toy compliant modules into a target shape."
+          ]
+        },
+        {
+          "site": "N27",
+          "game": "lab-me-srim",
+          "text": [
+            "제시된 조각을 이동·회전해 보드의 빈칸을 채우세요.",
+            "Move and rotate the pieces to fill the board."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N27",
+          "text": [
+            "가상 로봇 모형의 조립 결과를 저장했다.",
+            "The toy robot assembly is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-me-pml",
+      "category": "lab",
+      "lab": "me-pml",
+      "requires": [],
+      "title": [
+        "정밀 메카트로닉스 연구실: 정밀 스테이지 정렬",
+        "Precision Mechatronics Lab: Precision stage alignment"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N7",
+          "text": [
+            "가상 위치결정 스테이지의 패턴을 기준 좌표로 맞추자.",
+            "Align a toy positioning stage with its reference."
+          ]
+        },
+        {
+          "site": "N7",
+          "game": "lab-me-pml",
+          "text": [
+            "화살표로 이동한 5×5 점 패턴을 기준 패턴과 정렬하세요. 12회 이내에 성공하세요.",
+            "Use arrows to align a shifted 5×5 dot pattern to the reference within 12 moves."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N7",
+          "text": [
+            "가상 정렬 오차를 기록했다.",
+            "The toy alignment error is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-me-cuvic",
+      "category": "lab",
+      "lab": "me-cuvic",
+      "requires": [],
+      "title": [
+        "CUVIC 연구실: 협력 차량의 임무 배정",
+        "CUVIC Lab: Cooperative vehicle assignment"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N7",
+          "text": [
+            "세 가상 차량에 세 작업을 배정하여 총 이동 비용을 최소화하자.",
+            "Assign three toy vehicles to jobs at minimum cost."
+          ]
+        },
+        {
+          "site": "N7",
+          "game": "lab-me-cuvic",
+          "text": [
+            "세 작업을 서로 다른 자원에 배정해 총비용을 최소화하세요.",
+            "Assign three jobs to distinct resources at minimum total cost."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N7",
+          "text": [
+            "가상 협력 계획을 기록했다.",
+            "The toy cooperative plan is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-me-wave",
+      "category": "lab",
+      "lab": "me-wave",
+      "requires": [],
+      "title": [
+        "파동에너지제어 연구실: 소음 상쇄 챌린지",
+        "Wave Energy Control Lab: Noise cancellation challenge"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N7",
+          "text": [
+            "가상 소음과 보상 신호의 위상 후보를 비교해 최소 잔류 파형을 찾자.",
+            "Choose the toy compensation phase with the smallest residual waveform."
+          ]
+        },
+        {
+          "site": "N7",
+          "game": "lab-me-wave",
+          "text": [
+            "네 위상 후보 중 합성 신호의 절대값 합이 최소인 후보를 6번 중 5번 고르세요.",
+            "Choose the phase minimizing the summed absolute residual in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N7",
+          "text": [
+            "가상 소음 상쇄 결과를 기록했다.",
+            "The toy cancellation result is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-chem-fimcl",
+      "category": "lab",
+      "lab": "chem-fimcl",
+      "requires": [],
+      "title": [
+        "기능성 무기 소재 화학 연구실: 다공성 구조 전시 모형",
+        "Functional Inorganic Materials Chemistry Lab: Porous structure exhibit"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E6-4",
+          "text": [
+            "가상의 다공성 소재 구조 조각을 제한된 전시판에 배치하자.",
+            "Fit abstract pieces of a toy porous structure on the display board."
+          ]
+        },
+        {
+          "site": "E6-4",
+          "game": "lab-chem-fimcl",
+          "text": [
+            "제시된 조각을 이동·회전해 보드의 빈칸을 채우세요.",
+            "Move and rotate the pieces to fill the board."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E6-4",
+          "text": [
+            "가상 구조 모형의 조립 기록을 남겼다.",
+            "The toy structure assembly is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-chem-intelligent",
+      "category": "lab",
+      "lab": "chem-intelligent",
+      "requires": [],
+      "title": [
+        "지능형 화학 연구실: 가상 화학 데이터 분류",
+        "Intelligent Chemistry Lab: Toy chemistry data classification"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E6-4",
+          "text": [
+            "가상의 두 특징과 경계 기준으로 합성 데이터를 나누자. 실제 화학 반응 조건은 사용하지 않는다.",
+            "Classify toy data using two features, without real reaction conditions."
+          ]
+        },
+        {
+          "site": "E6-4",
+          "game": "lab-chem-intelligent",
+          "text": [
+            "주어진 결정 경계로 데이터를 분류해 10번 중 8번 성공하세요.",
+            "Classify using the decision boundary, succeeding in 8 of 10 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E6-4",
+          "text": [
+            "가상 데이터 분류 결과를 정리했다.",
+            "The toy classification result is documented."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-chem-cdnl",
+      "category": "lab",
+      "lab": "chem-cdnl",
+      "requires": [],
+      "title": [
+        "화학 동역학 및 나노소재 연구실: 분광 기록의 잃어버린 표본",
+        "Chemical Dynamics and Nanomaterials Lab: Missing spectrum sample"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E6-4",
+          "text": [
+            "가상 분광 기록 중 기준 파형과 가장 가까운 표본을 찾아보자.",
+            "Find the toy spectrum closest to the reference."
+          ]
+        },
+        {
+          "site": "E6-4",
+          "game": "lab-chem-cdnl",
+          "text": [
+            "기준과 절대 오차 합이 가장 작은 신호를 6번 중 5번 선택하세요.",
+            "Choose the trace with the smallest absolute error in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E6-4",
+          "text": [
+            "가상 분광 비교 기록이 완성됐다.",
+            "The toy spectrum comparison is complete."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-chem-mlg",
+      "category": "lab",
+      "lab": "chem-mlg",
+      "requires": [],
+      "title": [
+        "분자 논리 게이트 연구실: 분자 스위치의 논리 조건",
+        "Molecular Logic Gate Laboratory: Molecular-switch logic"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E6-4",
+          "text": [
+            "분자 논리에서 착안한 추상적인 게이트 모형에서 출력 두 개를 맞추자.",
+            "Satisfy two outputs in an abstract toy logic model."
+          ]
+        },
+        {
+          "site": "E6-4",
+          "game": "lab-chem-mlg",
+          "text": [
+            "두 논리식의 목표 출력에 맞는 A, B, C 입력 조합을 선택하세요. 6번 중 5번 성공.",
+            "Choose A, B and C inputs satisfying both logic outputs. Solve 5 of 6."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E6-4",
+          "text": [
+            "가상 논리 실험의 입력 결과를 기록했다.",
+            "The toy logic experiment is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-chem-bol",
+      "category": "lab",
+      "lab": "chem-bol",
+      "requires": [],
+      "title": [
+        "생체모사 유기화학 연구실: 초분자 조립 전시",
+        "Biomimetic Organic Laboratory: Supramolecular assembly exhibit"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E6-4",
+          "text": [
+            "가상의 기하학적 조립 모형을 전시판에 맞춰 보자.",
+            "Fit abstract geometric modules on a toy display board."
+          ]
+        },
+        {
+          "site": "E6-4",
+          "game": "lab-chem-bol",
+          "text": [
+            "제시된 조각을 이동·회전해 보드의 빈칸을 채우세요.",
+            "Move and rotate the pieces to fill the board."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E6-4",
+          "text": [
+            "가상 조립 모형의 결과를 저장했다.",
+            "The toy assembly is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-chem-ddos",
+      "category": "lab",
+      "lab": "chem-ddos",
+      "requires": [],
+      "title": [
+        "신약 발견 및 유기합성 연구실: 가상 분자 도형 분류",
+        "Drug Discovery and Organic Synthesis Lab: Toy molecular-shape classification"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E22",
+          "text": [
+            "실제 화합물과 관계없는 가상 도형을 두 특징으로 분류하자.",
+            "Classify fictional shapes unrelated to real compounds using two features."
+          ]
+        },
+        {
+          "site": "E22",
+          "game": "lab-chem-ddos",
+          "text": [
+            "주어진 결정 경계로 데이터를 분류해 10번 중 8번 성공하세요.",
+            "Classify using the decision boundary, succeeding in 8 of 10 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E22",
+          "text": [
+            "가상 도형 분류만 기록했다.",
+            "Only the toy shape classification is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cbe-mcfl",
+      "category": "lab",
+      "lab": "cbe-mcfl",
+      "requires": [],
+      "title": [
+        "다상 복합유체 연구실: 유체 수송 격자의 빈칸",
+        "Multiphase Complex Fluids Lab: Missing transport-grid value"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-3",
+          "text": [
+            "가상의 수송 격자에서 이웃 값으로 중심 측정치를 추정하자.",
+            "Estimate the central value of a toy transport grid."
+          ]
+        },
+        {
+          "site": "W1-3",
+          "game": "lab-cbe-mcfl",
+          "text": [
+            "중앙 칸의 값은 상하좌우 평균입니다. 5번 중 3번 성공하세요.",
+            "The center equals the mean of its four neighbors. Solve 3 of 5 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-3",
+          "text": [
+            "가상 수송 모형의 결과를 기록했다.",
+            "The toy transport-model result is documented."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-cbe-isml",
+      "category": "lab",
+      "lab": "cbe-isml",
+      "requires": [],
+      "title": [
+        "지능형 연성 소재 연구실: 구부러진 연성 모형",
+        "Intelligent Soft Materials Lab: Bent soft-material model"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-3",
+          "text": [
+            "가상의 연성 구조 조각을 배치해 목표 형상을 완성하자.",
+            "Fit toy compliant modules into the target shape."
+          ]
+        },
+        {
+          "site": "W1-3",
+          "game": "lab-cbe-isml",
+          "text": [
+            "제시된 조각을 이동·회전해 보드의 빈칸을 채우세요.",
+            "Move and rotate the pieces to fill the board."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-3",
+          "text": [
+            "가상 구조의 조립 결과를 남겼다.",
+            "The toy structure assembly is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-civil-aeml",
+      "category": "lab",
+      "lab": "civil-aeml",
+      "requires": [],
+      "title": [
+        "첨단 환경 소재 연구실: 가상 물 처리 자원 배분",
+        "Advanced Environmental Materials Laboratory: Toy water-system resource allocation"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-2",
+          "text": [
+            "가상의 물 처리 시설이 정해진 에너지로 최대 가치의 모의 작업을 실행하도록 하자.",
+            "Choose the best toy workload for a fictional water system with a limited budget."
+          ]
+        },
+        {
+          "site": "W1-2",
+          "game": "lab-civil-aeml",
+          "text": [
+            "에너지 한도 안에서 작업을 선택해 보상 합을 최대로 만들고 제출하세요.",
+            "Choose tasks maximizing total value within the energy budget and submit."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-2",
+          "text": [
+            "가상 자원 배분의 결과를 정리했다.",
+            "The toy allocation is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-civil-with",
+      "category": "lab",
+      "lab": "civil-with",
+      "requires": [],
+      "title": [
+        "WITH Lab: 재활용 센터 작업 배정",
+        "Waste-Innovating Technologies for Humanity Laboratory: Recycling center task assignment"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "W1-2",
+          "text": [
+            "가상 재활용 시설의 세 처리 작업을 세 자원에 배정해 비용을 최소화하자.",
+            "Assign three toy recycling tasks to three resources at minimum cost."
+          ]
+        },
+        {
+          "site": "W1-2",
+          "game": "lab-civil-with",
+          "text": [
+            "세 작업을 서로 다른 자원에 배정해 총비용을 최소화하세요.",
+            "Assign three jobs to distinct resources at minimum total cost."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "W1-2",
+          "text": [
+            "가상 순환 자원 계획을 기록했다.",
+            "The toy circular-resource plan is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-physics-charm",
+      "category": "lab",
+      "lab": "physics-charm",
+      "requires": [],
+      "title": [
+        "복합 이종구조 및 다강체 연구실: 복합 격자의 숨은 결함",
+        "CHARM Laboratory: Hidden defects in a heterostructure"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E6-2",
+          "text": [
+            "가상 이종구조의 결함이 숨어 있는 격자를 숫자 힌트로 풀어보자.",
+            "Use neighboring counts to reveal safe cells in a toy heterostructure grid."
+          ]
+        },
+        {
+          "site": "E6-2",
+          "game": "lab-physics-charm",
+          "text": [
+            "이웃 숫자를 이용하여 결함을 피하고 안전 칸을 찾으세요.",
+            "Use neighboring counts to reveal safe cells."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E6-2",
+          "text": [
+            "가상 격자 결함 지도를 기록했다.",
+            "The toy lattice-defect map is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-id-wonder",
+      "category": "lab",
+      "lab": "id-wonder",
+      "requires": [],
+      "title": [
+        "Wonder Lab: 창의적인 인터랙션 전시",
+        "Wonder Lab: Creative interaction exhibit"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N25",
+          "text": [
+            "가상 체험 장치 두 시안의 달라진 요소를 발견하고 전시를 복구하자.",
+            "Find changed elements between two toy interactive exhibits."
+          ]
+        },
+        {
+          "site": "N25",
+          "game": "lab-id-wonder",
+          "text": [
+            "두 패턴에서 달라진 요소를 찾아 선택하세요.",
+            "Find and select the differences between the patterns."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N25",
+          "text": [
+            "가상 사용자 체험 관찰을 기록했다.",
+            "The toy user experience observation is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-id-designize",
+      "category": "lab",
+      "lab": "id-designize",
+      "requires": [],
+      "title": [
+        "Designize Lab: 캠퍼스 전시 기획표",
+        "Design Strategy and Management Lab: Campus exhibit planning sheet"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N25",
+          "text": [
+            "세 가상 프로젝트에 세 자원을 배정해 전체 기획 비용을 최소화하자.",
+            "Allocate three toy resources to three exhibit projects at minimum cost."
+          ]
+        },
+        {
+          "site": "N25",
+          "game": "lab-id-designize",
+          "text": [
+            "세 작업을 서로 다른 자원에 배정해 총비용을 최소화하세요.",
+            "Assign three jobs to distinct resources at minimum total cost."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N25",
+          "text": [
+            "가상 전시 기획 결과를 저장했다.",
+            "The toy exhibit plan is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-neuromorphicdevices",
+      "category": "lab",
+      "lab": "ee-neuromorphicdevices",
+      "requires": [],
+      "title": [
+        "신경망 모사 소자 및 회로 개발 연구실: 뉴런 모사 스위치",
+        "Neuromorphic Device and Circuit Lab: Neural-inspired switch"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 뉴런 모사 회로의 두 목표 출력을 만족하는 입력을 고르자. 실제 소자 동작을 모사한 것은 아니다.",
+            "Choose inputs for two abstract logic constraints in a neural-inspired toy circuit."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-neuromorphicdevices",
+          "text": [
+            "두 논리식의 목표 출력에 맞는 A, B, C 입력 조합을 선택하세요. 6번 중 5번 성공.",
+            "Choose A, B and C inputs satisfying both logic outputs. Solve 5 of 6."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "가상 회로의 검증 결과를 저장했다.",
+            "The toy circuit result is saved."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-integratednano",
+      "category": "lab",
+      "lab": "ee-integratednano",
+      "requires": [],
+      "title": [
+        "집적 나노포토닉스 연구실: 재구성 가능한 광경로",
+        "Integrated Nanophotonics Lab: Reconfigurable optical path"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3-3",
+          "text": [
+            "가상 광학 회로의 거울을 바꾸어 검출기에 빛을 전달하자.",
+            "Route light to the detector in a toy programmable circuit."
+          ]
+        },
+        {
+          "site": "E3-3",
+          "game": "lab-ee-integratednano",
+          "text": [
+            "거울을 회전해 검출기에 빛을 전달.",
+            "Rotate mirrors to guide light to a detector."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3-3",
+          "text": [
+            "가상 광경로의 성공 상태를 기록했다.",
+            "The successful toy optical route is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-foel",
+      "category": "lab",
+      "lab": "ee-foel",
+      "requires": [],
+      "title": [
+        "플렉서블 광전자연구실: 유연 광센서의 신호 정리",
+        "Flexible Optoelectronics Laboratory: Flexible optical sensor signal"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상의 유연 광센서의 간섭을 위상 선택으로 낮춰보자.",
+            "Reduce interference in a toy flexible optical sensor by choosing a phase."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-foel",
+          "text": [
+            "네 위상 후보 중 합성 신호의 절대값 합이 최소인 후보를 6번 중 5번 고르세요.",
+            "Choose the phase minimizing the summed absolute residual in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "가상 신호의 잔류 오차를 기록했다.",
+            "The residual toy error is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-vlsi",
+      "category": "lab",
+      "lab": "ee-vlsi",
+      "requires": [],
+      "title": [
+        "VLSI Research Lab: AI 가속기의 메모리 미스",
+        "VLSI Research Lab: AI accelerator cache miss"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E3",
+          "text": [
+            "가상 AI 가속기가 두 캐시 슬롯만 사용한다. 요청을 보며 교체 결정을 내려 적중률을 높이자.",
+            "Increase toy accelerator cache hits with only two slots."
+          ]
+        },
+        {
+          "site": "E3",
+          "game": "lab-ee-vlsi",
+          "text": [
+            "두 캐시 슬롯을 관리해 10회 접근 중 4회 이상 적중.",
+            "Manage two cache slots for at least four hits in ten accesses."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "가상 메모리 적중률을 저장했다.",
+            "The toy memory hit rate is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-ee-adaptive-ml",
+      "category": "lab",
+      "lab": "ee-adaptive-ml",
+      "requires": [],
+      "title": [
+        "가변적 기계학습 알고리즘 연구실: 작아진 가상 모델의 숫자",
+        "Adaptive Machine Learning Algorithms Lab: Smaller toy model numbers"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "N1",
+          "text": [
+            "가상 모델의 값을 낮은 정밀도의 코드로 근사하자. 가장 가까운 값을 선택해 오차를 줄여보자.",
+            "Approximate toy model values with discrete codes using nearest rounding."
+          ]
+        },
+        {
+          "site": "N1",
+          "game": "lab-ee-adaptive-ml",
+          "text": [
+            "0~7 코드 중 입력 전압을 가장 가까운 단계로 반올림한 코드를 8번 중 6번 고르세요.",
+            "Round the input voltage to the nearest code from 0 to 7 in 6 of 8 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "N1",
+          "text": [
+            "가상 양자화 결과를 기록했다.",
+            "The toy quantization result is logged."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-bio-conncs",
+      "category": "lab",
+      "lab": "bio-conncs",
+      "requires": [],
+      "title": [
+        "Connectomics and Neural Circuit Structure Lab: 어긋난 가상 뇌지도 프레임",
+        "CONNCS Lab: Shifted toy brain-map frames"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E6-3",
+          "text": [
+            "가상 신경회로 지도 두 장의 위치를 맞춰보자. 실제 뇌 영상이나 의료 데이터는 사용하지 않는다.",
+            "Align two synthetic neural-map frames without real biological or medical data."
+          ]
+        },
+        {
+          "site": "E6-3",
+          "game": "lab-bio-conncs",
+          "text": [
+            "화살표로 이동한 5×5 점 패턴을 기준 패턴과 정렬하세요. 12회 이내에 성공하세요.",
+            "Use arrows to align a shifted 5×5 dot pattern to the reference within 12 moves."
+          ],
+          "ending": [
+            "가상 실험 성공! 연구 기록을 확인하자.",
+            "Virtual experiment cleared! Review the research record."
+          ]
+        },
+        {
+          "site": "E6-3",
+          "text": [
+            "합성 지도 정합 결과를 남겼다.",
+            "The synthetic map registration is recorded."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
     }
   ]
 }

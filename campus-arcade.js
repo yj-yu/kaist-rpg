@@ -102,6 +102,33 @@ K.onBuilt(()=>{
   const submit=(label,v)=>board.append(btn(label,()=>input(v),"ka-primary"));
   const arrows=()=>buttons(["↑","→","↓","←"].map((x,i)=>[x,i]),4);
   const boardCells=(labels,n)=>{const grid=el("div",null,"ka-maze");grid.style.setProperty("--cols",String(n));labels.forEach(x=>grid.append(el("span",x,x==="■"?"wall":"path")));board.append(grid);return grid;};
+  if(s.type==="lab-logic"){
+   note(L("두 목표 출력에 맞는 입력 조합을 선택하세요. AND=둘 다 1, OR=하나 이상 1, XOR=서로 다름.","Select inputs for both target outputs. AND=both 1, OR=at least one 1, XOR=different."));
+   board.append(el("div","A "+s.ops[0]+" B = "+s.targets[0]+"  /  B "+s.ops[1]+" C = "+s.targets[1],"ka-memory"));
+   buttons(Array.from({length:8},(_,i)=>["A="+((i>>2)&1)+" B="+((i>>1)&1)+" C="+(i&1),i]),2);return;
+  }
+  if(s.type==="lab-wave"){
+   note(L("기준 파형과 후보를 더했을 때 절대값 합이 가장 작은 후보를 선택하세요.","Choose the phase whose sum with the reference has the smallest absolute residual."));
+   board.append(el("div",L("기준 파형: ","Reference wave: ")+s.reference.join("  "),"ka-memory"));
+   buttons(s.traces.map((row,i)=>[i*90+"° · "+row.join("  "),i]),1);return;
+  }
+  if(s.type==="lab-quantize"){
+   note(L("입력 전압을 가장 가까운 정수 단계 0~7로 반올림하세요. 정확히 절반이면 위 단계입니다.","Round the input to its nearest integer code 0–7. At a half-step, round up."));
+   board.append(el("div",L("가상 입력: ","Toy input: ")+s.voltage.toFixed(1)+" V","ka-memory"));
+   group(Array.from({length:8},(_,i)=>String(i)),4);return;
+  }
+  if(s.type==="lab-energy"){
+   const chosen=s.tasks.filter((_,i)=>(s.mask>>i)&1),cost=chosen.reduce((n,t)=>n+t.energy,0),value=chosen.reduce((n,t)=>n+t.value,0);
+   note(L("에너지 한도: ","Energy budget: ")+cost+"/"+s.budget+" · "+L("현재 가치: ","Current value: ")+value);
+   note(L("작업을 선택해 에너지 한도 내에서 가치 합을 최대화하세요.","Select tasks to maximize total value without exceeding the energy budget."));
+   buttons(s.tasks.map((t,i)=>[t.label+" · "+L("에너지 ","Energy ")+t.energy+" / "+L("가치 ","Value ")+t.value,i,false,!!((s.mask>>i)&1)]),2);
+   submit(L("배분 평가","Evaluate allocation"),6);note(L("남은 제출: ","Submissions left: ")+(3-s.attempts));return;
+  }
+  if(s.type==="lab-register"){
+   note(L("기준 점 패턴","Reference dot pattern"));boardCells(Array.from({length:25},(_,i)=>s.pattern.includes(i)?"●":"·"),5);
+   note(L("이동한 점 패턴 · 남은 이동 ","Shifted dot pattern · Moves left ")+(s.budget-s.moves));boardCells(Array.from({length:25},(_,i)=>s.shifted.includes(i)?"●":"·"),5);
+   arrows();return;
+  }
   if(s.type==="lab-heat"){
    note(L("네 방향 이웃의 평균으로 중앙 온도를 복원하세요.","Recover the central temperature from its four neighbors."));boardCells(s.grid.map(v=>v===null?"?":String(v)),3);group(s.choices.map(v=>v+"°"),4);return;
   }
@@ -254,6 +281,7 @@ K.onBuilt(()=>{
    for(const l of labs){const o=el("option",P(l.department)+" / "+P(l.name));o.value=l.id;select.append(o);}
    const details=el("div",null,"ka-club-detail"),refresh=()=>{const l=A.labById.get(select.value),g=A.byId.get(l.game.id);details.replaceChildren(el("b",P(l.name)),el("p",P(l.field)),el("small",labLabel(l)));
     const a=el("a",L("연구실·위치 공개 자료","Public lab/location source"));a.href=l.source;a.target="_blank";a.rel="noopener noreferrer";details.append(a);
+    if(l.homepage){const hs=l.homepageStatus==="read"?L("홈페이지 내용 확인","Homepage content reviewed"):l.homepageStatus==="partial"?L("홈페이지 일부만 확인 · 학과 자료 보완","Homepage partly readable; department source supplemented"):L("홈페이지 열람 불가 · 학과 공개 자료 사용","Homepage unavailable; department source used");const h=el("a",L("연구실 자체 홈페이지","Lab homepage"));h.href=l.homepage;h.target="_blank";h.rel="noopener noreferrer";details.append(el("small",hs),h);}
     const play=btn(g.icon+" "+P(g.title),()=>openGame(g.id));play.dataset.gameId=g.id;play.disabled=!at(g);details.append(play,btn(L("연구 스토리 및 상세 정보","Research story and details"),()=>K.gwanakUI?.openLab?.(l.id)));
    };select.onchange=refresh;box.append(select,details);refresh();row.before(box);
   });
