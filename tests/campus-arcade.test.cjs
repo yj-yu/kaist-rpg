@@ -33,10 +33,21 @@ function verifyArcade(A){
    case "mines":for(let i=0;i<25&&s.status==="playing";i++)if(!s.mines.includes(i)&&!s.open.includes(i))act(i);break;
    case "fit":{const h=round.helpers;const search=(cells,p)=>{if(p===5)return [];for(let rot=0;rot<4;rot++)for(let i=0;i<16;i++){const c=h.fitCells(i,h.rotate(s.pieces[p],rot));if(!c||c.some(j=>cells[j]))continue;const n=cells.slice();c.forEach(j=>n[j]=1);const a=search(n,p+1);if(a)return [[p,rot,i],...a];}return null;};const sol=search(Array(16).fill(0),0);ok(sol,"tile fit solvable");for(const [p,rot,i] of sol){act(20+p);for(let j=0;j<rot;j++)act(16);act(i);}}break;
 
+   case "club-snake":{while(s.status==="playing"){const blocked=new Set(s.snake.slice(1)),queue=[[s.snake[0],[]]],seen=new Set([s.snake[0]]);let route;while(queue.length){const [p,a]=queue.shift();if(p===s.food){route=a;break;}for(let d=0;d<4;d++){const j=round.helpers.step(p,d);if(j>=0&&!blocked.has(j)&&!seen.has(j)){seen.add(j);queue.push([j,[...a,d]]);}}}ok(route&&route.length,"snake food reachable");route.forEach(act);}break;}
+   case "club-balance":while(s.status==="playing")act(Math.max(0,Math.min(2,1-s.value-s.drift)));break;
+   case "club-cipher":{const all=[];for(let a=0;a<6;a++)for(let b=0;b<6;b++)for(let c=0;c<6;c++)if(a!==b&&a!==c&&b!==c)all.push([a,b,c]);let pool=all.slice();const clue=(x,y)=>{const exact=x.filter((v,i)=>v===y[i]).length;return exact+":"+ (x.filter(v=>y.includes(v)).length-exact);};while(s.status==="playing"){ok(pool.length>0,"cipher candidate pool");let best=pool[0],min=Infinity;for(const guess of pool){const buckets=new Map();for(const candidate of pool){const k=clue(guess,candidate);buckets.set(k,(buckets.get(k)||0)+1);}const worst=Math.max(...buckets.values());if(worst<min){min=worst;best=guess;}}best.forEach(act);act(7);const h=s.history[s.history.length-1];pool=pool.filter(candidate=>clue(best,candidate)===h.exact+":"+h.present);}break;}
+   case "club-goal":while(s.status==="playing")act((round.helpers.keeperLane()+1)%3);break;
+   case "club-mix":for(let i=0;i<4;i++)while(s.status==="playing"&&s.levels[i]!==s.target[i])act(i*2+(s.levels[i]<s.target[i]?1:0));break;
+   case "club-editor":for(let i=0;i<5;i++)act(i);break;
+   case "club-spot":s.differences.forEach(act);break;
+   case "club-debug":for(const i of s.scramble.slice())if(s.status==="playing")act(i);break;
+   case "club-sorteco":while(s.status==="playing")act(s.items[s.attempts][1]);break;
+   case "club-tictac":{const winner=round.helpers.winner;function minimax(board,turn){const w=winner(board);if(w)return w===1?1:w===2?-1:0;const vals=[];for(let i=0;i<9;i++)if(!board[i]){const b=board.slice();b[i]=turn;vals.push(minimax(b,3-turn));}return turn===1?Math.max(...vals):Math.min(...vals);}while(s.status==="playing"){let best=-1,score=-Infinity;for(let i=0;i<9;i++)if(!s.board[i]){const b=s.board.slice();b[i]=1;const x=minimax(b,2);if(x>score){best=i;score=x;}}ok(best>=0,"tictactoe playable");act(best);}break;}
   }
   ok(s.status==="won","win "+g.id);ok(!round.action(0),"no post-win action");round.abort();ok(s.status==="won","cannot overwrite win");
  };
- ok(A.games.length===29,"29 games");ok(new Set(A.games.filter(g=>!g.room.startsWith("outdoor:")).map(g=>g.room)).size===8,"8 indoor rooms");ok(A.games.filter(g=>g.room.startsWith("outdoor:")).length===8,"8 outdoor stations");
+ ok(A.games.length===93,"93 games");ok(new Set(A.games.filter(g=>!g.room.startsWith("outdoor:")).map(g=>g.room)).size===8,"8 indoor rooms");ok(A.games.filter(g=>!g.club&&g.room.startsWith("outdoor:")).length===8,"8 outdoor stations");
+ ok(A.clubs.length===32,"32 clubs");ok(A.clubs.every(c=>c.games.length===2&&c.games.every(g=>A.byId.get(g.id)?.club===c.id)),"two games per club");ok(A.clubs.filter(c=>c.precision==="fair").length===20,"unverified fair entries");
  for(const game of A.games){
   ok(game.first>=12&&game.first<=18&&game.repeat>=3&&game.repeat<=5,"low XP "+game.id);
   for(let seed=1;seed<=24;seed++){const round=A.create(game.id,rng(seed));ok(!round.action(-99),"invalid input");solve(round);}
