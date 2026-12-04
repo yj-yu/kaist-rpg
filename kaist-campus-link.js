@@ -6,6 +6,8 @@
   window.SCHOOL = window.SCHOOL || { id: "kaist", short: ["KAIST", "KAIST"], full: ["한국과학기술원", "KAIST"], campus: ["대전 본원", "Daejeon main campus"] };
   // 학교 색과 상징물(공용 갈래 줄 campus-dock.js가 상태판, 줄 테두리에 쓴다)
   window.SCHOOL.colors = window.SCHOOL.colors || { main: "#004191", accent: "#7fc8ff" };
+  // KAIST 대표 기능 거위는 갈래 판에 넣지 않고 줄에 바로 둔다
+  window.SCHOOL.ui = Object.assign({ pin: ["goose"] }, window.SCHOOL.ui || {});
   window.SCHOOL.mascot = window.SCHOOL.mascot || { emoji: "🟦", name: ["넙죽이", "Neopjuki"] };
   if (!window.UNIV_SERVER && window.KAIST_SERVER) window.UNIV_SERVER = window.KAIST_SERVER;
   const K = window.KRPG;
