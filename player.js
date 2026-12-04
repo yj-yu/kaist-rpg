@@ -305,12 +305,21 @@
     const stick = document.getElementById("stick"), knob = stick.firstElementChild; let sv = { x: 0, y: 0 }, sid = null;
     const touchy = matchMedia("(pointer:coarse)").matches || K.mobile;
     const strike = document.getElementById("b-punch");
-    let touchBrake = false;
+    let touchBrake = false, brakePointer = null, brakeVehicle = null;
+    function resetBrake() { touchBrake = false; brakePointer = null; brakeVehicle = null; }
+    function syncTouchBrake(vehicle, transition) {
+      if (transition || !vehicle || brakeVehicle !== vehicle) resetBrake();
+    }
     if (touchy) { stick.hidden = false; document.getElementById("b-act").hidden = false; strike.hidden = false; }
     strike.addEventListener("pointerdown", e => {
-      if (K.vehicles.active) { touchBrake = true; strike.setPointerCapture(e.pointerId); }
+      const vehicle = K.vehicles.active, transition = K.vehicles.transition;
+      syncTouchBrake(vehicle, transition);
+      if (!vehicle || transition || brakePointer !== null) return;
+      strike.setPointerCapture(e.pointerId);
+      touchBrake = true; brakePointer = e.pointerId; brakeVehicle = vehicle;
     });
-    strike.addEventListener("lostpointercapture", () => { touchBrake = false; });
+    function releaseBrake(e) { if (e.pointerId === brakePointer) resetBrake(); }
+    for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) strike.addEventListener(event, releaseBrake);
     strike.addEventListener("click", punch);
     for (const button of document.querySelectorAll("[data-fleet]")) {
       const control = button.dataset.fleet;
@@ -354,7 +363,7 @@
     function clearInput() {
       for (const code of Object.keys(keys)) delete keys[code];
       K.vehicles?.setSpecial("lift",false); K.vehicles?.setSpecial("boost",false);
-      resetStick(); touchBrake = false; tp.clear(); pinch = 0; drag = null;
+      resetStick(); resetBrake(); tp.clear(); pinch = 0; drag = null;
       changes.length = 0; footInput = readInput();
     }
     P.clearInput=clearInput;
@@ -451,6 +460,7 @@
       P.run = input.run;
       const entry = K.vehicles.transition;
       const vehicle = K.vehicles.active, driving = !!vehicle;
+      syncTouchBrake(vehicle, entry);
       freeLook = Math.max(0, freeLook - dt);
       K.vehicles.update(dt);
       if (eyeLevel && !canUseEyeLevel()) eyeLevel = false;

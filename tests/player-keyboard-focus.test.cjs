@@ -59,7 +59,7 @@ function checkFocusTransitions(source, assert, modernOrientation = true) {
   const end = source.indexOf("    /* 이동 + 충돌", start);
   assert(start >= 0 && end > start, "player input section must exist");
   const register = new Function("document", "addEventListener", "K", "P", "matchMedia", "tilt", "zoom", "jumpVelocity", "screen",
-    source.slice(start, end) + "\nreturn {keys, changes, readInput, foot:()=>footInput, brake:()=>touchBrake};");
+    source.slice(start, end) + "\nreturn {keys, changes, readInput, foot:()=>footInput, brake:()=>touchBrake, syncBrake:()=>syncTouchBrake(K.vehicles.active,K.vehicles.transition)};");
   const element = () => ({events:{}, hidden:true, firstElementChild:{style:{}},
     addEventListener(type, fn){(this.events[type] ||= []).push(fn);},
     fire(type, e){for(const fn of this.events[type] || []) fn(e);},
@@ -125,6 +125,46 @@ function checkFocusTransitions(source, assert, modernOrientation = true) {
   elements.stick.fire("pointerup",{pointerId:6,timeStamp:10});
   key("KeyW");
   check(state.readInput().z===-1,"fresh keyboard press works after rotation");
+  const brake=elements["b-punch"], vehicle={modelId:"ioniq5"};
+  K.vehicles.active=vehicle;
+  brake.fire("pointerdown",{pointerId:11});
+  check(state.brake(),"first brake pointer engages");
+  brake.fire("pointerdown",{pointerId:12});
+  brake.fire("pointerup",{pointerId:12});
+  brake.fire("lostpointercapture",{pointerId:12});
+  check(state.brake(),"second finger must not release the first finger's brake");
+  brake.fire("pointercancel",{pointerId:11});
+  check(!state.brake(),"owner cancellation releases brake immediately");
+  brake.fire("pointerdown",{pointerId:13});
+  brake.fire("lostpointercapture",{pointerId:11});
+  check(state.brake(),"late capture loss cannot release the next brake press");
+  brake.fire("pointerup",{pointerId:13});
+  check(!state.brake(),"owner pointerup releases brake immediately");
+  brake.fire("pointerdown",{pointerId:14});
+  brake.fire("lostpointercapture",{pointerId:14});
+  check(!state.brake(),"owner capture loss releases brake");
+  brake.fire("pointerdown",{pointerId:15});
+  K.vehicles.active=null; K.vehicles.transition={vehicle,exiting:true}; state.syncBrake();
+  check(!state.brake(),"leaving a vehicle clears held touch brake");
+  brake.fire("pointerdown",{pointerId:16});
+  check(!state.brake(),"no brake is acquired during exit");
+  K.vehicles.transition=null; K.vehicles.active=vehicle; state.syncBrake();
+  check(!state.brake(),"reentering the same vehicle requires a new brake press");
+  brake.fire("pointerdown",{pointerId:17});
+  brake.fire("lostpointercapture",{pointerId:15});
+  check(state.brake(),"old vehicle pointer cannot release a fresh press");
+  K.vehicles.active={modelId:"sl63"}; state.syncBrake();
+  check(!state.brake(),"switching vehicles clears the previous brake");
+  brake.fire("pointerdown",{pointerId:18});
+  focus(editor);
+  check(!state.brake(),"editor clears brake ownership");
+  brake.fire("pointerdown",{pointerId:19});
+  brake.fire("lostpointercapture",{pointerId:18});
+  check(state.brake(),"old editor-cleared pointer cannot release new brake");
+  brake.fire("pointerup",{pointerId:19});
+  K.vehicles.active=null; state.syncBrake();
+  brake.fire("pointerdown",{pointerId:20});
+  check(!state.brake(),"on-foot punch cannot acquire a vehicle brake");
   return n;
 }
 console.log(checkFocusTransitions(source,assert)+" player input transition checks passed (Screen Orientation API)");
