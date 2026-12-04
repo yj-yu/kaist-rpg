@@ -291,7 +291,9 @@
         const P = K.player; let best = null, bd = 6;
         for (const B of K.buildingsNear(P.pos.x, P.pos.z, 8)) { const d = K.distToBuilding(B, P.pos.x, P.pos.z); if (d < bd) { bd = d; best = B; } }
         near = best;
-        if (cardB && cardB !== near) closeCard();
+        // Keep the opened card while its own building is still within interaction range.
+        // The nearest building can change in a narrow passage without leaving that range.
+        if (cardB && cardB !== near && K.distToBuilding(cardB, P.pos.x, P.pos.z) > 6) closeCard();
         updateDriveControl();
         updateStatus();
         const h = $("hint");
