@@ -1715,8 +1715,66 @@ function createExtra(g,rng=Math.random){
  return {game:g,state:s,tick,action,abort:()=>finish(false),helpers:{matchMove,trace,rotate,fitCells}};
 }
 
+// Club-specific game mechanics; the shared reward ledger remains unchanged.
+function createClub(g,rng=Math.random){
+ const s={id:g.id,type:g.type,time:0,limit:65,status:"playing",score:0,goal:1,attempts:0,errors:0,revision:0,moves:0};
+ const rand=n=>Math.floor(rng()*n),arr=nums,shuffle=a=>shuffled(a,rng),rev=()=>s.revision++;
+ const finish=win=>{if(s.status==="playing"){s.status=win?"won":"lost";rev();}};
+ const step=(pos,d,n=6)=>{const dirs=[[0,-1],[1,0],[0,1],[-1,0]],v=dirs[d];if(!v)return -1;const x=pos%n+v[0],y=Math.floor(pos/n)+v[1];return x<0||x>=n||y<0||y>=n?-1:y*n+x;};
+ const snakeFood=()=>{const blocked=new Set(s.snake.slice(1)),todo=[s.snake[0]],seen=new Set(todo);for(let i=0;i<todo.length;i++)for(let d=0;d<4;d++){const p=step(todo[i],d);if(p>=0&&!blocked.has(p)&&!seen.has(p)){seen.add(p);todo.push(p);}}const free=todo.filter(i=>!s.snake.includes(i));if(!free.length){finish(false);return;}s.food=free[rand(free.length)];};
+ const keeperLane=()=>{const p=s.keeper+s.shift;return p<0||p>2?s.keeper-s.shift:p;};
+ const goalRound=()=>{s.keeper=rand(3);s.shift=rand(2)?1:-1;};
+ const toggle=(bits,i)=>{for(let j=Math.max(0,i-1);j<=Math.min(bits.length-1,i+1);j++)bits[j]^=1;};
+ const same=(a,b)=>a.every((v,i)=>v===b[i]);
+ const workflows={
+  "ee-news":[["취재 주제 결정","Choose a story"],["자료와 인터뷰 수집","Gather sources and interviews"],["사실·인용 확인","Verify facts and quotes"],["원고 편집·교정","Edit and proofread"],["발행","Publish"]],
+  "icists":[["발표자·주제 확정","Confirm speakers and topics"],["장소·일정 배정","Assign venue and schedule"],["장비 리허설","Rehearse equipment"],["발표 진행","Run the sessions"],["피드백 정리","Collect feedback"]],
+  "theater":[["대본 읽기","Read the script"],["동선·배역 연습","Rehearse blocking and roles"],["조명·음향 리허설","Rehearse lighting and sound"],["공연","Perform"],["무대 정리","Clear the stage"]]
+ };
+ const waste=[
+  [["깨끗한 신문","Clean newspaper"],0],[["깨끗한 종이 상자","Clean cardboard"],0],[["깨끗한 복사용지","Clean copy paper"],0],[["깨끗한 종이 봉투","Clean paper bag"],0],[["깨끗한 PET 물병","Clean PET bottle"],1],[["깨끗한 플라스틱 용기","Clean plastic container"],1],[["깨끗한 플라스틱 뚜껑","Clean plastic lid"],1],[["깨끗한 플라스틱 트레이","Clean plastic tray"],1],[["사용한 휴지","Used tissue"],2],[["오염된 물티슈","Used wet wipe"],2],[["사용한 마스크","Used face mask"],2],[["깨진 도자기 조각","Broken ceramic piece"],2]
+ ];
+ const winlines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ const winner=b=>{for(const [a,c,d] of winlines)if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];return b.every(Boolean)?3:0;};
+ const ticRound=()=>{s.board=Array(9).fill(0);s.round=s.attempts+1;};
+ const ticFinish=w=>{s.attempts++;if(w===1||w===3)s.score++;if(s.score>=s.goal)finish(true);else if(s.attempts>=3||s.score+3-s.attempts<s.goal)finish(false);else ticRound();};
+ const opponent=()=>{const free=arr(9).filter(i=>!s.board[i]);for(const mark of [2,1])for(const i of free){const b=s.board.slice();b[i]=mark;if(winner(b)===mark)return i;}return free.includes(4)?4:free[rand(free.length)];};
+ switch(s.type){
+  case "club-snake":s.snake=[14,13,12];s.goal=6;s.limit=85;snakeFood();break;
+  case "club-balance":s.goal=8;s.value=0;s.drift=rand(3)-1;s.limit=55;break;
+  case "club-cipher":s.secret=shuffle(arr(6)).slice(0,3);s.guess=[];s.history=[];s.limit=100;break;
+  case "club-goal":s.goal=4;s.limit=40;goalRound();break;
+  case "club-mix":s.goal=4;s.levels=arr(4).map(()=>rand(6));s.target=arr(4).map(()=>1+rand(5));if(same(s.levels,s.target))s.levels[0]=(s.levels[0]+1)%6;s.score=s.levels.filter((x,i)=>x===s.target[i]).length;s.limit=60;break;
+  case "club-editor":s.cards=workflows[g.club]||workflows["ee-news"];s.order=shuffle(arr(5));s.chosen=[];s.goal=5;s.limit=55;break;
+  case "club-spot":s.base=arr(16).map(()=>rand(6));s.candidate=s.base.slice();s.differences=shuffle(arr(16)).slice(0,4);for(const i of s.differences)s.candidate[i]=(s.candidate[i]+1+rand(5))%6;s.found=[];s.goal=4;s.limit=45;break;
+  case "club-debug":s.bits=arr(7).map(()=>rand(2));s.target=s.bits.slice();s.scramble=shuffle(arr(7)).slice(0,3+rand(3));s.scramble.forEach(i=>toggle(s.target,i));if(same(s.bits,s.target)){toggle(s.target,0);s.scramble.push(0);}s.limit=55;break;
+  case "club-sorteco":s.items=shuffle(waste).slice(0,10);s.goal=8;s.limit=45;break;
+  case "club-tictac":s.goal=2;s.limit=90;ticRound();break;
+  default:throw Error("Unknown club game type "+s.type);
+ }
+ function tick(dt){if(s.status!=="playing"||!Number.isFinite(dt)||dt<=0)return;s.time+=dt;if(s.time>=s.limit)finish(false);}
+ function action(v){
+  if(s.status!=="playing"||!Number.isInteger(v)||v<0)return false;
+  switch(s.type){
+   case "club-snake":{if(v>3)return false;const p=step(s.snake[0],v),grow=p===s.food,body=grow?s.snake:s.snake.slice(0,-1);if(p<0||body.includes(p)){finish(false);break;}s.snake.unshift(p);if(grow){s.score++;if(s.score===s.goal)finish(true);else snakeFood();}else s.snake.pop();s.moves++;break;}
+   case "club-balance":if(v>2)return false;s.value+=s.drift+v-1;s.attempts++;if(Math.abs(s.value)<=1)s.score++;if(Math.abs(s.value)>3||s.attempts>=12&&s.score<s.goal)finish(false);else if(s.score>=s.goal)finish(true);else s.drift=rand(3)-1;break;
+   case "club-cipher":if(v===6){if(!s.guess.length)return false;s.guess.pop();break;}if(v===7){if(s.guess.length!==3)return false;const exact=s.guess.filter((x,i)=>x===s.secret[i]).length,present=s.guess.filter(x=>s.secret.includes(x)).length;s.history.push({digits:s.guess.slice(),exact,present:present-exact});s.attempts++;s.guess=[];if(exact===3){s.score=1;finish(true);}else if(s.attempts>=8)finish(false);break;}if(v>=6||s.guess.length>=3||s.guess.includes(v))return false;s.guess.push(v);break;
+   case "club-goal":if(v>2)return false;s.attempts++;s.lastKeeper=keeperLane();s.lastShot=v;if(v!==s.lastKeeper)s.score++;if(s.score>=s.goal)finish(true);else if(s.attempts>=7||s.score+7-s.attempts<s.goal)finish(false);else goalRound();break;
+   case "club-mix":{if(v>7)return false;const ch=Math.floor(v/2),val=s.levels[ch]+(v%2?1:-1);if(val<0||val>5)return false;s.levels[ch]=val;s.moves++;s.score=s.levels.filter((x,i)=>x===s.target[i]).length;if(s.score===4)finish(true);break;}
+   case "club-editor":if(v>4||s.chosen.includes(v))return false;if(v!==s.chosen.length){s.errors++;if(s.errors>=3)finish(false);break;}s.chosen.push(v);s.score=s.chosen.length;if(s.score===5)finish(true);break;
+   case "club-spot":if(v>=16||s.found.includes(v))return false;if(!s.differences.includes(v)){if(++s.errors>=3)finish(false);break;}s.found.push(v);s.score=s.found.length;if(s.score===4)finish(true);break;
+   case "club-debug":if(v>=7)return false;toggle(s.bits,v);s.moves++;if(same(s.bits,s.target)){s.score=1;finish(true);}else if(s.moves>=18)finish(false);break;
+   case "club-sorteco":if(v>=3)return false;if(v===s.items[s.attempts][1])s.score++;s.attempts++;if(s.score>=s.goal)finish(true);else if(s.attempts>=10||s.score+10-s.attempts<s.goal)finish(false);break;
+   case "club-tictac":{if(v>=9||s.board[v])return false;s.board[v]=1;let w=winner(s.board);if(w){ticFinish(w);break;}s.board[opponent()]=2;w=winner(s.board);if(w)ticFinish(w);break;}
+  }
+  rev();return true;
+ }
+ return {game:g,state:s,tick,action,abort:()=>finish(false),helpers:{step,keeperLane,winner}};
+}
+
 function create(id,rng=Math.random){
  const g=BY.get(id);if(!g)throw Error("Unknown arcade game "+id);
+ if(g.type.startsWith("club-"))return createClub(g,rng);
  if(!["timing","reaction","catch","sequence","order","sort","classify","pairs","maze","lights","slide"].includes(g.type))return createExtra(g,rng);
  const s={id,type:g.type,time:0,limit:45,status:"playing",score:0,goal:1,attempts:0,errors:0,revision:0,last:-100};
  const finish=win=>{if(s.status!=="playing")return;s.status=win?"won":"lost";s.revision++;};
