@@ -4,3 +4,5 @@
 @media(max-height:480px){.ka-arcade{max-height:93dvh;padding:12px}.ka-grid button{min-height:40px}.ka-board{gap:6px}}
 
 .ka-nonogram{display:grid;grid-template-columns:48px repeat(5,minmax(0,1fr));gap:3px;align-items:center;text-align:center;font-size:.8rem}.ka-nonogram button{min-height:40px;padding:3px}.ka-nonogram .ka-filled{background:#205a9d;color:white}.ka-grid .ka-peg{min-height:135px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:5px}.ka-disc{display:block;background:#b6cfee;color:#19385d;border-radius:4px;text-align:center;min-height:20px;font-size:.75rem}.ka-peg small{margin-top:4px}.ka-grid button{overflow-wrap:anywhere}
+
+.ka-mix-row{display:grid;grid-template-columns:1fr auto 42px 42px;align-items:center;gap:5px}.ka-mix-row button{padding:4px}.ka-club-detail{display:grid;gap:8px}.ka-club-detail a{font-size:.78rem}.ka-club-detail button{width:100%;white-space:normal;text-align:left}.ka-club-detail small{color:#666}.ka-club-card-list{display:grid;gap:7px}
