@@ -54,17 +54,17 @@ function run(source, assert) {
 console.log(run(source,assert)+" player keyboard focus checks passed");
 
 
-function checkFocusTransitions(source, assert) {
+function checkFocusTransitions(source, assert, modernOrientation = true) {
   const start = source.indexOf("    const keys = {};");
   const end = source.indexOf("    /* 이동 + 충돌", start);
   assert(start >= 0 && end > start, "player input section must exist");
-  const register = new Function("document", "addEventListener", "K", "P", "matchMedia", "tilt", "zoom", "jumpVelocity",
+  const register = new Function("document", "addEventListener", "K", "P", "matchMedia", "tilt", "zoom", "jumpVelocity", "screen",
     source.slice(start, end) + "\nreturn {keys, changes, readInput, foot:()=>footInput, brake:()=>touchBrake};");
   const element = () => ({events:{}, hidden:true, firstElementChild:{style:{}},
     addEventListener(type, fn){(this.events[type] ||= []).push(fn);},
     fire(type, e){for(const fn of this.events[type] || []) fn(e);},
     setPointerCapture(){}, getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}});
-  const windowEvents = element(), doc = element(), canvas = element();
+  const windowEvents = element(), doc = element(), canvas = element(), orientation = element();
   const elements = Object.fromEntries(["card","stick","b-punch","b-act"].map(id=>[id,element()]));
   const specials = {};
   doc.getElementById=id=>elements[id];
@@ -73,7 +73,8 @@ function checkFocusTransitions(source, assert) {
     vehicles:{active:true,setSpecial:(control,on)=>{specials[control]=on;}},
     combat:{}, waterbirds:{}, emit(){}};
   const P = {cam:{yaw:0}};
-  const state = register(doc, windowEvents.addEventListener.bind(windowEvents), K, P, ()=>({matches:true}), ()=>{}, ()=>{}, 0);
+  const state = register(doc, windowEvents.addEventListener.bind(windowEvents), K, P, ()=>({matches:true}), ()=>{}, ()=>{}, 0,
+    modernOrientation ? {orientation} : undefined);
   const game = {matches:()=>false,closest:()=>null};
   const editor = {matches:()=>true,closest:()=>({})};
   const key = (code, repeat=false, target=game)=>windowEvents.fire("keydown",{code,repeat,target,timeStamp:1,preventDefault(){}});
@@ -106,6 +107,25 @@ function checkFocusTransitions(source, assert) {
   check(state.readInput().x===1,"fresh touch works after closing editor");
   elements.stick.fire("pointercancel",{pointerId:3,timeStamp:6});
   check(zero(),"cancel still stops joystick");
+  key("KeyW"); key("ControlLeft");
+  elements.stick.fire("pointerdown",{pointerId:4,clientX:100,clientY:50,timeStamp:7});
+  elements["b-punch"].fire("pointerdown",{pointerId:5});
+  check(!zero() && state.brake() && specials.boost,"rotation starts with held movement and vehicle controls");
+  windowEvents.fire("resize",{});
+  check(!zero() && state.brake(),"ordinary viewport resize must not reset input");
+  if (modernOrientation) orientation.fire("change",{});
+  else windowEvents.fire("orientationchange",{});
+  check(zero() && !state.brake() && specials.boost===false && specials.lift===false,"rotation must release movement and vehicle controls");
+  check(!state.changes.length && !state.foot().x && !state.foot().z && elements.stick.firstElementChild.style.transform==="","rotation clears queued movement and joystick display");
+  elements.stick.fire("pointermove",{pointerId:4,clientX:0,clientY:50,timeStamp:8});
+  key("KeyW",true);
+  check(zero(),"old touch and held key cannot restart movement after rotation");
+  elements.stick.fire("pointerdown",{pointerId:6,clientX:100,clientY:50,timeStamp:9});
+  check(state.readInput().x===1,"fresh touch works after rotation");
+  elements.stick.fire("pointerup",{pointerId:6,timeStamp:10});
+  key("KeyW");
+  check(state.readInput().z===-1,"fresh keyboard press works after rotation");
   return n;
 }
-console.log(checkFocusTransitions(source,assert)+" player input transition checks passed");
+console.log(checkFocusTransitions(source,assert)+" player input transition checks passed (Screen Orientation API)");
+console.log(checkFocusTransitions(source,assert,false)+" player input transition checks passed (legacy orientationchange)");

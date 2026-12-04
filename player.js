@@ -363,6 +363,13 @@
       if (e.target.closest?.("input, textarea, select, [contenteditable=true], dialog[open]")) clearInput();
     }, true);
     addEventListener("blur", clearInput);
+    // Rotation can move the touch controls without blurring the page or ending a pointer.
+    // Use physical screen orientation, not viewport resize (the mobile keyboard resizes it).
+    if (typeof screen !== "undefined" && screen.orientation?.addEventListener) {
+      screen.orientation.addEventListener("change", clearInput);
+    } else {
+      addEventListener("orientationchange", clearInput);
+    }
     document.addEventListener("visibilitychange", () => { if (document.hidden) clearInput(); });
 
     /* 이동 + 충돌(건물 바닥 다각형 안으로 못 들어감, 축별로 미끄러지기) */
