@@ -57,7 +57,7 @@ window.KRPG.onBuilt(K => {
   const roomLabelEl = room.closest("label"), nameLabelEl = name.closest("label");
   form.insertBefore(quick, roomLabelEl); form.insertBefore(byCode, roomLabelEl); byCode.append(roomLabelEl, $("mp-network"), $("mp-join"));
   form.insertBefore(nameLabelEl, quick);
-  let wantShare = false, shareRoom = null;
+  let wantShare = false, shareRoom = null, inviteRequest = 0;
   form.addEventListener("invalid", () => { wantShare = false; }, true);
   if (query.get("room") && query.get("room") !== "plaza") byCode.open = true;
   function refresh(status) {
@@ -75,7 +75,7 @@ window.KRPG.onBuilt(K => {
     $("mp-share").hidden = !online;
     $("mp-leave").hidden = !busy;
     $("mp-leave").textContent = online ? L("나가기","Leave") : L("접속 취소","Cancel connection");
-    if (!online) $("mp-invite").hidden = true;
+    if (!online) { inviteRequest++; $("mp-invite").hidden = true; }
     const errors = {full:L("방이 가득 찼습니다. 다른 방 코드를 입력하세요.","Room is full. Try another room code."),
       invalid:L("방 코드나 서버 주소를 확인하세요.","Check the room code and server address.")};
     const messages = {offline: L("광장에 들어가면 이 캠퍼스에 온 사람들을 만나요.", "Join the plaza to meet everyone on this campus."),
@@ -116,13 +116,20 @@ window.KRPG.onBuilt(K => {
   $("mp-share").onclick = async () => {
     const url = new URL(location.href), s = K.net.status();
     if (s.state !== "online") return;
+    const request = ++inviteRequest;
+    const current = () => {
+      const now = K.net.status();
+      return request === inviteRequest && now.state === "online" && now.room === s.room && now.endpoint === s.endpoint;
+    };
+    $("mp-invite").hidden = true;
     url.searchParams.set("room", s.room);
     if (server.value && server.value !== window.KAIST_SERVER) url.searchParams.set("server",server.value);
     else url.searchParams.delete("server");
     if (lanHost && !server.value) url.hostname=lanHost;
     url.hash = "";
-    try { await navigator.clipboard.writeText(url.href); $("mp-status").textContent=L("초대 링크를 복사했습니다.", "Invite copied."); }
-    catch { const field=$("mp-invite"); field.hidden=false; field.value=url.href; field.select(); }
+    // Clipboard permission may resolve after leaving, reconnecting, or copying another invite.
+    try { await navigator.clipboard.writeText(url.href); if (current()) $("mp-status").textContent=L("초대 링크를 복사했습니다.", "Invite copied."); }
+    catch { if (!current()) return; const field=$("mp-invite"); field.hidden=false; field.value=url.href; field.select(); }
   };
   K.on("netStatus", refresh);
   K.on("netStatus", s => {

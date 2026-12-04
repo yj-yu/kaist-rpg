@@ -1,18 +1,20 @@
 // node tests/multiplayer-invite.test.cjs
 const fs = require("node:fs"), assert = require("node:assert/strict");
 const source = fs.readFileSync(require("node:path").join(__dirname,"..","multiplayer-menu.js"),"utf8");
-function run(source, assert) {
-  const setup = () => {
+async function run(source, assert) {
+  const setup = (realShare = false) => {
     const nodes = new Map(), listeners = [], timers = [];
     class El {
       constructor() { this.children=[]; this.handlers={}; this.value=""; this.classList={toggle(){}}; }
       append(...els){this.children.push(...els);}
       after(){} setAttribute(){} insertBefore(el){if(el.className==="mp-quick")this.quick=el;} closest(){return new El();}
       addEventListener(k,fn){this.handlers[k]=fn;}
-      focus(){} click(){this.onclick?.();}
+      focus(){} select(){this.selected=true;} click(){return this.onclick?.();}
     }
     const $ = id => { if(!nodes.has(id)) nodes.set(id,new El()); return nodes.get(id); };
     let status={state:"offline",room:"",count:0}, copies=[], invalid=false;
+    const clipboard=[];
+    const navigator={clipboard:{writeText:url=>new Promise((resolve,reject)=>clipboard.push({url,resolve,reject}))}};
     const emit=(state,room="")=>{status={state,room,count:1};for(const fn of listeners)fn(status);};
     const K={on:(event,fn)=>listeners.push(fn),play:{newRoom:()=>"f-abcde",roomLabel:r=>r},
       net:{status:()=>status,cleanName:n=>n||"학생",join:({room})=>{emit("offline");emit("connecting",room);return true;},leave:()=>emit("offline")}};
@@ -20,9 +22,9 @@ function run(source, assert) {
     const win={KRPG:{onBuilt:fn=>fn(K)},SCHOOL:{id:"kaist"},KAIST_SERVER:"wss://example.test/ws"};
     $("room-form").requestSubmit=()=>{if(invalid){$("room-form").handlers.invalid?.();return;} $("room-form").onsubmit({preventDefault(){}});};
     const query=class {get(){return null;}has(){return false;}};
-    new Function("window","document","I18N","location","localStorage","URLSearchParams","setTimeout",source)(win,doc,{L:a=>a},{hostname:"example.github.io",search:""},{getItem:()=>"",setItem(){}},query,fn=>timers.push(fn));
-    $("mp-share").onclick=()=>copies.push(status.room);
-    return {$,emit,copies,timers,invalid:v=>{invalid=v;},form:$("room-form")};
+    new Function("window","document","I18N","location","localStorage","URLSearchParams","setTimeout","navigator","URL",source)(win,doc,{L:a=>a},{hostname:"example.github.io",search:"",href:"https://example.github.io/kaist-rpg/"},{getItem:()=>"",setItem(){}},query,fn=>timers.push(fn),navigator,URL);
+    if(!realShare) $("mp-share").onclick=()=>copies.push(status.room);
+    return {$,emit,copies,timers,clipboard,invalid:v=>{invalid=v;},form:$("room-form")};
   };
   let n=0; const check=(condition,msg)=>{assert(condition,msg);n++;};
   const quick=s=>s.form.quick.children;
@@ -64,6 +66,23 @@ function run(source, assert) {
   s=setup();s.$("mp-name").handlers.compositionstart();s.$("multiplayer").handlers.close();
   check(!enter(s),"dialog close releases stale composition guard");
   check(s.$("mp-status").textContent.includes("접속 중"),"normal Enter after reopen joins");
+  // Clipboard completion is asynchronous, including permission prompts on mobile.
+  const copy=s=>s.$("mp-share").onclick();
+  const denied=c=>c.reject(new Error("Permission denied"));
+  s=setup(true);s.emit("online","old");let pending=copy(s);s.$("mp-leave").click();s.clipboard[0].resolve();await pending;
+  check(s.$("mp-status").textContent.includes("광장에"),"late copy success must not overwrite offline status");
+  s=setup(true);s.emit("online","old");pending=copy(s);s.$("mp-leave").click();denied(s.clipboard[0]);await pending;
+  check(s.$("mp-invite").hidden && !s.$("mp-invite").selected,"late denial must not expose an offline room invite");
+  s=setup(true);s.emit("online","old");pending=copy(s);s.emit("retrying","old");s.emit("online","old");denied(s.clipboard[0]);await pending;
+  check(s.$("mp-invite").hidden,"same room reconnect invalidates previous copy");
+  s=setup(true);s.emit("online","old");pending=copy(s);s.$("mp-leave").click();s.emit("online","new");s.clipboard[0].resolve();await pending;
+  check(s.$("mp-status").textContent.includes("new"),"old copy success must not overwrite new room status");
+  s=setup(true);s.emit("online","old");pending=copy(s);const newer=copy(s);s.clipboard[1].resolve();await newer;denied(s.clipboard[0]);await pending;
+  check(s.$("mp-invite").hidden && s.$("mp-status").textContent.includes("복사했습니다"),"earlier denial must not override later successful request");
+  s=setup(true);s.emit("online","plaza");pending=copy(s);s.emit("online","plaza");s.clipboard[0].resolve();await pending;
+  check(s.$("mp-status").textContent.includes("복사했습니다"),"peer updates must not invalidate a current copy");
+  s=setup(true);s.emit("online","plaza");pending=copy(s);denied(s.clipboard[0]);await pending;
+  check(!s.$("mp-invite").hidden && s.$("mp-invite").selected && s.$("mp-invite").value.includes("room=plaza"),"current denied copy still offers selectable room invite");
   return n;
 }
-console.log(run(source,assert)+" multiplayer invite checks passed");
+run(source,assert).then(n=>console.log(n+" multiplayer invite checks passed")).catch(error=>{console.error(error);process.exitCode=1;});
