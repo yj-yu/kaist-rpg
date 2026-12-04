@@ -18,12 +18,12 @@ K.onBuilt(()=>{
  if(oldMenu)oldMenu.hidden=true;
  // Book-style menu with only features that exist in KAIST RPG.
  const menu=document.createElement("dialog");menu.id="gm-menu";menu.className="gm-ov";menu.setAttribute("role","dialog");menu.setAttribute("aria-modal","true");menu.setAttribute("aria-label",L("게임 메뉴","Game menu"));
- const tabs=[["char","🎓",L("캐릭터","Character")],["quests","📜",L("퀘스트","Quests")],["campus","🗺️",L("캠퍼스","Campus")],["arcade","🎮",L("미니게임","Arcade")],["clubs","🏠",L("동아리","Clubs")],["online","🌐",L("함께하기","Online")],["settings","⚙️",L("설정","Settings")]];
+ const tabs=[["char","🎓",L("캐릭터","Character")],["quests","📜",L("퀘스트","Quests")],["campus","🗺️",L("캠퍼스","Campus")],["arcade","🎮",L("미니게임","Arcade")],["clubs","🏠",L("동아리","Clubs")],["labs","🧪",L("연구실","Research labs")],["online","🌐",L("함께하기","Online")],["settings","⚙️",L("설정","Settings")]];
  menu.innerHTML='<div class="book"><nav class="gm-tabs" role="tablist" aria-label="'+L("게임 메뉴","Game menu")+'"></nav><section class="gm-page" role="tabpanel"><header class="gm-head"><h2 id="gk-menu-title"></h2><span class="sub" id="gk-menu-sub"></span><span class="sp"></span><button type="button" class="gm-x" id="gk-menu-close" aria-label="'+L("닫기","Close")+'">✕</button></header><div class="gm-body" id="gk-menu-body"></div></section></div>';
  const tabHost=menu.querySelector(".gm-tabs");for(const [id,icon,label] of tabs){const b=document.createElement("button");b.type="button";b.role="tab";b.dataset.tab=id;b.id="gk-tab-"+id;b.innerHTML='<span aria-hidden="true">'+icon+'</span><span>'+label+'</span>';b.addEventListener("click",()=>showTab(id));tabHost.append(b);}
  document.body.append(menu);
  let storyCategory="mystery",storyFilter="available",storyPage=0;
- let selectedClub="",clubFilter="all";
+ let selectedClub="",clubFilter="all",selectedLab="",labFilter="all",labDept="all",labSearch="";
  let currentTab="char",resumeSpeed=K.clock?.speed||1,overlayPaused=false;
  const body=$("gk-menu-body");
  function button(label,fn,primary=false){const b=document.createElement("button");b.type="button";b.textContent=label;if(primary)b.classList.add("pri");b.addEventListener("click",fn);return b;}
@@ -116,9 +116,9 @@ K.onBuilt(()=>{
    const list=section(L("탐험 퀘스트","Exploration quests"),L("건물과 캠퍼스를 돌아다니며 경험치를 모아 보세요.","Explore buildings and collect experience."));
    for(const q of quests){const n=R.progress(q),done=!!S.done[q.id],row=document.createElement("article");row.className="gm-q"+(done?" done":"");const title=document.createElement("b"),desc=document.createElement("small"),bar=document.createElement("div"),fill=document.createElement("i");title.textContent=(done?"✓ ":"")+q.t;desc.textContent=n+"/"+q.goal+"  /  "+q.xp+" XP";bar.className="pg";fill.style.width=Math.min(100,n/q.goal*100)+"%";bar.append(fill);row.append(title,desc,bar);list.append(row);}
   }else if(currentTab==="arcade"){
-   const games=(K.arcade?.list()||[]).filter(g=>!g.club);
+   const games=(K.arcade?.list()||[]).filter(g=>!g.club&&!g.lab);
    const intro=section(L("🎮 캠퍼스 실내·야외 미니게임","🎮 Indoor and outdoor campus arcade"),L("실내는 입장 후 E, 야외는 해당 건물 옆 E 카드에서 실행합니다. 첫 성공 12~18 XP, 반복 성공 3~5 XP(게임당 하루 2회, 하루 총 반복 30 XP 제한).","Press E inside for indoor games, or use the building card beside outdoor stations. First win 12–18 XP; repeat wins 3–5 XP (two per game day, 30 repeat XP per day total)."));
-   intro.append(button(L("동아리 전용 미니게임 64종 →","64 club challenges →"),()=>showTab("clubs"),true));
+   intro.append(button(L("동아리 전용 미니게임 64종 →","64 club challenges →"),()=>showTab("clubs"),true),button(L("연구실 전용 미니게임 ","Research lab challenges ")+(K.arcade?.labs?.().length||0)+" →",()=>showTab("labs"),true));
    for(const g of games){
     if(!g.exists)continue;
     const row=document.createElement("article");row.className="gm-q";
@@ -163,10 +163,49 @@ K.onBuilt(()=>{
     if(pool.length)render();else{details.replaceChildren();const p=document.createElement("p");p.textContent=L("해당 조건의 동아리가 없습니다.","No clubs match this filter.");details.append(p);}
    };
    filters.onchange=()=>{clubFilter=filters.value;populate();};select.onchange=render;intro.append(filters,select,details);populate();
+  }else if(currentTab==="labs"){
+   const labs=K.arcade?.labs?.()||[],stories=K.campusStories?.list("lab")||[],active=K.campusStories?.status().active;
+   const lookup=new Map(stories.map(q=>[q.id,q]));
+   const intro=section(L("🧪 KAIST 연구실 탐험 도감","🧪 KAIST research lab atlas"),L("연구실 이름·공개 연구 분야·위치 자료를 기반으로 한 가상 체험입니다. 공개 사무실은 실험실 호실과 구분하며, 개별 위치 미확인 연구실은 학과 안내 거점에 연결됩니다. 모든 게임은 건물 밖에서 진행합니다.","Fictional activities based on published lab names, research areas and locations. Published offices are distinguished from lab rooms; unverified lab locations use department hubs. Activities run outside buildings."));
+   const stats=document.createElement("p");stats.textContent=L("연구실 ","Labs ")+labs.length+" / "+L("연구 스토리 완료 ","Research stories cleared ")+stories.filter(q=>q.done).length+"/"+stories.length;intro.append(stats);
+   const depts=document.createElement("select");depts.id="ka-lab-dept";depts.setAttribute("aria-label",L("학과 선택","Choose department"));
+   const opt=(select,value,label)=>{const o=document.createElement("option");o.value=value;o.textContent=label;select.append(o);};
+   opt(depts,"all",L("전체 학과","All departments"));for(const d of [...new Set(labs.map(l=>l.department))].sort((a,b)=>a.localeCompare(b)))opt(depts,d,d);depts.value=labDept;if(!depts.value)depts.value=labDept="all";
+   const filters=document.createElement("select");filters.id="ka-lab-filter";filters.setAttribute("aria-label",L("위치 확인 상태","Location evidence"));
+   for(const [v,t] of [["all",L("모든 연구실","All labs")],["published",L("개별 위치 공개","Individual location published")],["hub",L("학과 안내 거점","Department hub only")],["near",L("현재 위치 주변","Near me")]])opt(filters,v,t);filters.value=labFilter;
+   const search=document.createElement("input");search.type="search";search.id="ka-lab-search";search.placeholder=L("연구실·분야·건물 검색","Search lab, field, building");search.setAttribute("aria-label",search.placeholder);search.value=labSearch;
+   const select=document.createElement("select");select.id="ka-menu-lab";select.setAttribute("aria-label",L("연구실 선택","Choose research lab"));
+   const details=document.createElement("div");details.className="ka-club-card-list";
+   const sourceLink=(url,label)=>{const a=document.createElement("a");a.href=url;a.textContent=label;a.target="_blank";a.rel="noopener noreferrer";return a;};
+   const render=()=>{
+    details.replaceChildren();const l=labs.find(x=>x.id===select.value);if(!l)return;selectedLab=l.id;
+    const name=document.createElement("h3");name.textContent=l.name+" · "+l.department;
+    const field=document.createElement("p");field.textContent=L("연구 분야: ","Research area: ")+l.field;
+    const loc=document.createElement("p");loc.textContent=l.location;
+    details.append(name,field,loc,sourceLink(l.source,L("공개 연구실·위치 자료","Public lab/location source")));
+    if(l.locationSource)details.append(sourceLink(l.locationSource,L("학과 안내 자료","Department reference")));
+    if(l.nameSource)details.append(sourceLink(l.nameSource,L("연구실 이름 자료","Lab name reference")));
+    const mapBtn=button(L("건물 지도","Building map"),()=>focusDestination(l.building,l.point,l.name+" / "+l.location));mapBtn.disabled=!l.building;details.append(mapBtn);
+    const g=l.game,q=lookup.get(g.id),row=document.createElement("article");row.className="gm-q ka-lab-game";row.dataset.gameId=g.id;
+    const title=document.createElement("b");title.textContent=g.icon+" "+g.title;
+    const hint=document.createElement("p");hint.textContent=g.hint;
+    const meta=document.createElement("small");meta.textContent=L("성공 횟수 ","Clears ")+g.clears+" / "+g.first+" XP / "+L("반복 ","Repeat ")+g.repeat+" XP";
+    const play=button(L("연구 미니게임 시작","Play research game"),()=>{closeMenu();K.arcade.openGame(g.id);},true);play.disabled=!g.near;row.append(title,hint,meta,play);
+    if(q){const p=document.createElement("p");p.textContent=q.intro;row.append(p);if(q.done){const d=document.createElement("small");d.textContent=L("✓ 연구 스토리 완료","✓ Research story completed");row.append(d);}else if(q.active)row.append(button(L("진행 중인 연구","Active research"),()=>showTab("quests")));else{const start=button(L("연구 퀘스트 수락","Accept research quest"),()=>{if(K.campusStories.start(q.id)){storyCategory="lab";storyPage=0;showTab("quests");}},true);start.disabled=!q.unlocked||!!active;row.append(start);}}
+    details.append(row);
+   };
+   const populate=()=>{const term=labSearch.trim().toLowerCase(),pool=labs.filter(l=>(labDept==="all"||l.department===labDept)&&(labFilter==="all"||(labFilter==="published"&&l.precision!=="hub")||(labFilter==="hub"&&l.precision==="hub")||(labFilter==="near"&&l.near))&&(!term||[l.name,l.department,l.field,l.location,l.id].join(" ").toLowerCase().includes(term)));
+    select.replaceChildren();for(const l of pool)opt(select,l.id,l.name+" / "+l.location);
+    if(pool.some(l=>l.id===selectedLab))select.value=selectedLab;else if(pool.length)select.value=pool[0].id;
+    if(pool.length)render();else{details.replaceChildren();const p=document.createElement("p");p.textContent=L("해당 조건의 연구실이 없습니다.","No matching labs.");details.append(p);}
+   };
+   depts.onchange=()=>{labDept=depts.value;populate();};filters.onchange=()=>{labFilter=filters.value;populate();};search.oninput=()=>{labSearch=search.value;populate();};select.onchange=render;intro.append(depts,filters,search,select,details);populate();
+   const legacy=section(L("기존 연구 콘텐츠","Existing research activities"),L("기존 넙죽이 공동연구와 캠퍼스 연구 스토리도 계속 플레이할 수 있습니다.","The existing Neopjuki research and campus research stories remain playable."));
+   legacy.append(button(L("공동연구·기존 연구 퀘스트","Joint research and existing research quests"),()=>{storyCategory="research";storyPage=0;showTab("quests");}));
   }else if(currentTab==="campus"){
    const count=Object.keys(S.seen).length;
    section(L("KAIST 캠퍼스","KAIST campus"),L("실제 캠퍼스 건물과 학생 문화를 바탕으로 만든 오픈월드입니다.","An open world inspired by the real campus and student culture."));
-   body.append(button(L("큰 캠퍼스 지도","Open campus map"),openMap,true));
+   body.append(button(L("큰 캠퍼스 지도","Open campus map"),openMap,true),button(L("연구실 탐험 도감","Research lab atlas"),()=>showTab("labs")));
    if(K.nupzuki){const st=K.nupzuki.status();body.append(button(L("넙죽이 도감","Neopjuki collection")+" "+st.collected+"/"+st.total,()=>{closeMenu();K.nupzuki.open();}));}
    body.append(button(L("로어 수첩 열기 (L)","Open lore journal (L)"),()=>{closeMenu();dispatchEvent(new KeyboardEvent("keydown",{code:"KeyL",key:"l",bubbles:true}));}));
    const p=document.createElement("p");p.className="gm-note";p.textContent=L("발견한 건물 "+count+"곳. 새로운 장소를 방문하면 경험치를 얻습니다.","Buildings discovered: "+count+". Visit new places to earn XP.");body.append(p);
@@ -303,7 +342,7 @@ K.onBuilt(()=>{
  refreshGoals();K.on("xp",refreshGoals);K.on("quest",refreshGoals);K.on("campusevent",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
  K.on("strawberry",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
  K.on("nupzukiResearch",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
- K.on("campusStory",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
+ K.on("campusStory",()=>{refreshGoals();if(menu.open&&["quests","labs"].includes(currentTab))showTab(currentTab);});
  const original=$("quest");if(original)original.hidden=true;
  if(window.Panels){
   Panels.make($("stat"),{id:"status",title:L("상태판","Status"),icon:"📊",handle:panelHead,min:true,close:false});
@@ -334,7 +373,7 @@ K.onBuilt(()=>{
   else if(e.code==="KeyQ"){e.preventDefault();e.stopImmediatePropagation();openMenu("quests");}
   else if(e.code==="Escape"){if(menu.open)closeMenu();else if(map.open)map.close();}
  },true);
- K.gwanakUI={openMenu,openClub:id=>{selectedClub=id;clubFilter="all";openMenu("clubs");},closeMenu,openMap,closeMap:()=>map.close(),refresh:()=>showTab(currentTab)};
+ K.gwanakUI={openMenu,openClub:id=>{selectedClub=id;clubFilter="all";openMenu("clubs");},openLab:id=>{selectedLab=id;labFilter="all";labDept="all";labSearch="";openMenu("labs");},closeMenu,openMap,closeMap:()=>map.close(),refresh:()=>showTab(currentTab)};
  K.on("xp",()=>{if(menu.open&&currentTab==="char")showTab("char");});
  K.on("quest",()=>{if(menu.open&&currentTab==="quests")showTab("quests");});
 });
