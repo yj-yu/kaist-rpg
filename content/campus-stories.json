@@ -8103,6 +8103,3014 @@
           ]
         }
       ]
+    },
+    {
+      "id": "club-haje-1",
+      "category": "clubroom",
+      "club": "haje",
+      "requires": [],
+      "title": [
+        "하제: 48시간 게임잼: 길 잃은 캐릭터",
+        "HAJE: 48-hour game jam: Lost character"
+      ],
+      "npc": [
+        "하제 가상 체험 진행자",
+        "HAJE fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N12",
+          "text": [
+            "게임잼 마감 직전 캐릭터의 경로가 꼬였다. 하제의 가상 QA 부스에서 명령 큐를 고쳐 데모를 복구하자.",
+            "The game-jam character gets lost right before the deadline. Repair its command queue at a fictional QA booth."
+          ]
+        },
+        {
+          "site": "N12",
+          "game": "club-haje-1",
+          "text": [
+            "방향 명령을 큐에 넣고 실행해 벽을 피해 목표에 도착.",
+            "Queue moves and run them to reach the goal without walls."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E11",
+          "text": [
+            "창의학습관의 가상 전시에서 플레이 가능한 빌드를 공개했다.",
+            "The fictional exhibit at E11 receives a playable build."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-haje-2",
+      "category": "clubroom",
+      "club": "haje",
+      "requires": [
+        "club-haje-1"
+      ],
+      "title": [
+        "하제: 넙죽이 게임잼: 픽셀 먹기",
+        "HAJE: Neopjuki game jam: Pixel eater"
+      ],
+      "npc": [
+        "하제 가상 체험 진행자",
+        "HAJE fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N12",
+          "text": [
+            "새 프로토타입은 자라는 넙죽이가 픽셀을 수집하는 게임이다. 충돌 없이 목표를 달성해 밸런스를 확인하자.",
+            "The prototype is a growing mascot collecting pixels. Test its balance without crashing."
+          ]
+        },
+        {
+          "site": "N12",
+          "game": "club-haje-2",
+          "text": [
+            "방향키로 움직여 픽셀 6개를 수집. 벽과 몸을 피하기.",
+            "Steer with arrows to collect six pixels; avoid walls and your body."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E11",
+          "text": [
+            "테스터들이 재도전 기록을 남겼고 다음 게임잼의 아이디어가 생겼다.",
+            "Testers leave retry notes and inspire the next game jam."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-mr-1",
+      "category": "clubroom",
+      "club": "mr",
+      "requires": [],
+      "title": [
+        "MR 미스터: 거위봇의 창고 탈출",
+        "MR Microrobot Research: Goosebot warehouse rescue"
+      ],
+      "npc": [
+        "MR 미스터 가상 체험 진행자",
+        "MR Microrobot Research fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13",
+          "text": [
+            "가상 거위봇의 물류 데모가 상자 두 개에 막혔다. 직접 조종해 실험을 살리자.",
+            "A virtual Goosebot demo is blocked by two crates. Control the robot and rescue the demonstration."
+          ]
+        },
+        {
+          "site": "N13",
+          "game": "club-mr-1",
+          "text": [
+            "로봇으로 두 상자를 목표 칸에 밀기.",
+            "Push both crates onto their target cells."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E4",
+          "text": [
+            "KI빌딩에서 복구한 가상 로봇의 데모 기록을 제출했다.",
+            "Submit the repaired virtual robot demo at KI."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-mr-2",
+      "category": "clubroom",
+      "club": "mr",
+      "requires": [
+        "club-mr-1"
+      ],
+      "title": [
+        "MR 미스터: PID 탁상 로봇",
+        "MR Microrobot Research: PID tabletop robot"
+      ],
+      "npc": [
+        "MR 미스터 가상 체험 진행자",
+        "MR Microrobot Research fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13",
+          "text": [
+            "가상 로봇팔 끝의 공이 흔들린다. 좌우 제어 입력을 조절해 중심에 머무르게 하자.",
+            "A ball on the virtual robot arm oscillates. Stabilize it around the center."
+          ]
+        },
+        {
+          "site": "N13",
+          "game": "club-mr-2",
+          "text": [
+            "교란을 보고 왼쪽·오른쪽 보정. 중심 구간을 8회 유지.",
+            "Counter drift with left/right corrections; keep the value centered for eight rounds."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E4",
+          "text": [
+            "팀이 제어 기록을 확인하고 다음 가상 전시를 준비한다.",
+            "The team reviews control logs and prepares the next exhibit."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-puple-1",
+      "category": "clubroom",
+      "club": "puple",
+      "requires": [],
+      "title": [
+        "KAIST Puple: 사라진 넙죽이 금고",
+        "KAIST Puple: The missing mascot safe"
+      ],
+      "npc": [
+        "KAIST Puple 가상 체험 진행자",
+        "KAIST Puple fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N11",
+          "text": [
+            "가상의 방탈출 금고가 세 숫자로 잠겨 있다. 각 시도에서 받은 자리·숫자 단서를 읽자.",
+            "A fictional escape-room safe has a three-digit code. Read position and digit feedback after each guess."
+          ]
+        },
+        {
+          "site": "N11",
+          "game": "club-puple-1",
+          "text": [
+            "서로 다른 숫자 3개를 입력. 정확한 자리와 포함 숫자 수를 단서로 8회 내 해독.",
+            "Guess three distinct digits. Use exact-position and present-digit clues to decode within eight attempts."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "학술문화관 가상 전시에 암호의 해답을 봉인했다.",
+            "Seal the cipher solution in a fictional library exhibit."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-puple-2",
+      "category": "clubroom",
+      "club": "puple",
+      "requires": [
+        "club-puple-1"
+      ],
+      "title": [
+        "KAIST Puple: 퍼플의 픽셀 미궁",
+        "KAIST Puple: Puple pixel labyrinth"
+      ],
+      "npc": [
+        "KAIST Puple 가상 체험 진행자",
+        "KAIST Puple fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N11",
+          "text": [
+            "미궁의 마지막 벽에 행·열 숫자가 적혀 있다. 그림을 복원해 숨은 출구를 확인하자.",
+            "The final wall has row and column clues. Restore the picture to reveal a fictional exit."
+          ]
+        },
+        {
+          "site": "N11",
+          "game": "club-puple-2",
+          "text": [
+            "행과 열 단서로 5×5 그림 복원.",
+            "Restore a 5×5 picture from row and column clues."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "새로운 미궁의 모의 테스트를 마쳤다.",
+            "Finish the mock playtest of a new labyrinth."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-navigators-1",
+      "category": "clubroom",
+      "club": "navigators",
+      "requires": [],
+      "title": [
+        "네비게이토: 친선 축구의 마지막 슛",
+        "Navigators: Fellowship football final shot"
+      ],
+      "npc": [
+        "네비게이토 가상 체험 진행자",
+        "Navigators fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13",
+          "text": [
+            "가상의 친선 경기에서 마지막 슛을 맡았다. 골키퍼의 이동 단서를 보고 방향을 정하자.",
+            "Take the final shot in a fictional friendly match. Read the keeper movement and aim."
+          ]
+        },
+        {
+          "site": "N13",
+          "game": "club-navigators-1",
+          "text": [
+            "골키퍼가 이동할 레인을 예측해 7번 중 4골 성공.",
+            "Predict the keeper lane and score four of seven shots."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "N3",
+          "text": [
+            "스컴 앞에서 승패와 관계없이 서로를 응원했다.",
+            "Support one another regardless of the score at Sports Complex."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-navigators-2",
+      "category": "clubroom",
+      "club": "navigators",
+      "requires": [
+        "club-navigators-1"
+      ],
+      "title": [
+        "네비게이토: 스터디와 교제의 하루",
+        "Navigators: A day of study and fellowship"
+      ],
+      "npc": [
+        "네비게이토 가상 체험 진행자",
+        "Navigators fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13",
+          "text": [
+            "가상의 스터디와 운동 모임 시간을 정리한다. 모두 참여할 수 있도록 일정을 맞추자.",
+            "Arrange fictional study and sports meetings without overlaps."
+          ]
+        },
+        {
+          "site": "N13",
+          "game": "club-navigators-2",
+          "text": [
+            "겹치지 않는 세 일정을 고르기.",
+            "Pick three non-overlapping bookings."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "N3",
+          "text": [
+            "서로의 시간을 배려하는 모임 계획을 완성했다.",
+            "Finish a considerate meetup plan."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-happy-circuit-1",
+      "category": "clubroom",
+      "club": "happy-circuit",
+      "requires": [],
+      "title": [
+        "행복회로: 회로가 울리는 첫 공연",
+        "Happy Circuit: The circuit band's first show"
+      ],
+      "npc": [
+        "행복회로 가상 체험 진행자",
+        "Happy Circuit fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N26",
+          "text": [
+            "가상 합주에서 드럼과 기타의 박자가 엇갈렸다. 네 레인의 리듬을 맞춰 무대를 준비하자.",
+            "Drums and guitar drift apart during a fictional rehearsal. Hit the four rhythm lanes."
+          ]
+        },
+        {
+          "site": "N26",
+          "game": "club-happy-circuit-1",
+          "text": [
+            "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+            "Hit 8 of 12 notes in time on four lanes."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E15",
+          "text": [
+            "대강당 가상 공연의 마지막 박자가 맞아떨어졌다.",
+            "The fictional auditorium concert lands its final beat."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-happy-circuit-2",
+      "category": "clubroom",
+      "club": "happy-circuit",
+      "requires": [
+        "club-happy-circuit-1"
+      ],
+      "title": [
+        "행복회로: 사운드체크: 잡음 없는 앙코르",
+        "Happy Circuit: Soundcheck: Clean encore"
+      ],
+      "npc": [
+        "행복회로 가상 체험 진행자",
+        "Happy Circuit fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N26",
+          "text": [
+            "가상 믹서에서 보컬과 악기의 레벨이 맞지 않는다. 목표 레벨에 맞춰 조율하자.",
+            "A mock mixer has unbalanced vocals and instruments. Set levels to their targets."
+          ]
+        },
+        {
+          "site": "N26",
+          "game": "club-happy-circuit-2",
+          "text": [
+            "네 채널을 ± 버튼으로 조절해 목표 값과 일치시키기.",
+            "Adjust four channels with plus/minus controls to match target levels."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E15",
+          "text": [
+            "가상 밴드의 사운드체크가 끝나 앙코르가 시작된다.",
+            "The band's mock soundcheck ends and the encore begins."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-ee-news-1",
+      "category": "clubroom",
+      "club": "ee-news",
+      "requires": [],
+      "title": [
+        "EE NEWSLETTER: 사라진 뉴스레터 마감 원고",
+        "EE NEWSLETTER: The missing newsletter draft"
+      ],
+      "npc": [
+        "EE NEWSLETTER 가상 체험 진행자",
+        "EE NEWSLETTER fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "E3-4",
+          "text": [
+            "가상 소식지에 취재·확인·편집 단계가 뒤섞였다. 편집 회의에서 올바른 제작 순서를 복구하자.",
+            "Reporting, verification and editing steps are scrambled. Restore the production workflow."
+          ]
+        },
+        {
+          "site": "E3-4",
+          "game": "club-ee-news-1",
+          "text": [
+            "단서를 읽고 서로 다른 다섯 제작 단계를 올바른 순서로 선택.",
+            "Read workflow clues and select five stages in the correct order."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "학술문화관의 가상 아카이브에 검증된 소식지를 남겼다.",
+            "Archive the verified fictional newsletter at E9."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-ee-news-2",
+      "category": "clubroom",
+      "club": "ee-news",
+      "requires": [
+        "club-ee-news-1"
+      ],
+      "title": [
+        "EE NEWSLETTER: 사진 한 장의 팩트체크",
+        "EE NEWSLETTER: Fact-check one photo"
+      ],
+      "npc": [
+        "EE NEWSLETTER 가상 체험 진행자",
+        "EE NEWSLETTER fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "E3-4",
+          "text": [
+            "가상 기사 사진 두 장의 정보가 다르다. 바뀐 기호를 찾아 오류를 정정하자.",
+            "Two mock news photos differ. Find altered symbols and correct the record."
+          ]
+        },
+        {
+          "site": "E3-4",
+          "game": "club-ee-news-2",
+          "text": [
+            "왼쪽 기준 그림과 오른쪽 그림을 비교해 달라진 4칸 찾기.",
+            "Compare reference and candidate images and find four changed tiles."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "정정 표시와 함께 가상 소식지가 발행됐다.",
+            "Publish the mock newsletter with a correction note."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-sparcs-1",
+      "category": "clubroom",
+      "club": "sparcs",
+      "requires": [],
+      "title": [
+        "SPARCS: OTL 가상 서버 복구",
+        "SPARCS: OTL mock server recovery"
+      ],
+      "npc": [
+        "SPARCS 가상 체험 진행자",
+        "SPARCS fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N10",
+          "text": [
+            "가상 시간표 서버에 메시지가 쌓였다. 비용 예산을 지키면서 패킷을 목적지까지 전달하자.",
+            "A mock timetable server has a queue. Route packets within the cost budget."
+          ]
+        },
+        {
+          "site": "N10",
+          "game": "club-sparcs-1",
+          "text": [
+            "링크 비용을 읽고 8 이하의 비용으로 목적지 도달.",
+            "Reach the destination with link cost at most 8."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "정보전자공학동의 모의 테스트에서 서비스 복구를 확인했다.",
+            "Verify service recovery in a mock test outside E3."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-sparcs-2",
+      "category": "clubroom",
+      "club": "sparcs",
+      "requires": [
+        "club-sparcs-1"
+      ],
+      "title": [
+        "SPARCS: ARA 가상 배포 회로",
+        "SPARCS: ARA mock deployment switches"
+      ],
+      "npc": [
+        "SPARCS 가상 체험 진행자",
+        "SPARCS fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N10",
+          "text": [
+            "가상 배포 점검판의 상태가 서로 다르다. 스위치를 바꿔 목표 패턴을 복원하자.",
+            "A mock deployment board has inconsistent states. Restore the target switch pattern."
+          ]
+        },
+        {
+          "site": "N10",
+          "game": "club-sparcs-2",
+          "text": [
+            "스위치 하나가 자기 자신과 양옆에 영향을 준다. 목표 이진 패턴 맞추기.",
+            "Each switch toggles itself and neighbors. Match the target bit pattern."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "테스트 환경의 배포 체크리스트를 완성했다.",
+            "Complete the deployment checklist in the test environment."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-gink-1",
+      "category": "clubroom",
+      "club": "gink",
+      "requires": [],
+      "title": [
+        "G-inK: 에코 페스티벌 분리배출",
+        "G-inK: Eco festival recycling"
+      ],
+      "npc": [
+        "G-inK 가상 체험 진행자",
+        "G-inK fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 에코 축제가 끝난 뒤 쓰레기 아이콘이 남았다. 재료별로 올바른 통을 선택하자.",
+            "A fictional eco festival leaves waste icons. Sort them into material bins."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-gink-1",
+          "text": [
+            "가상 물품을 종이, 플라스틱, 일반 쓰레기로 분류해 8개 이상 성공.",
+            "Sort virtual items into paper, plastic and general waste; get eight right."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "학술문화관 앞의 가상 에코 축제 보고서를 남겼다.",
+            "Record the mock eco festival report at E9."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-gink-2",
+      "category": "clubroom",
+      "club": "gink",
+      "requires": [
+        "club-gink-1"
+      ],
+      "title": [
+        "G-inK: 캠퍼스 가상 정원 물 관리",
+        "G-inK: Campus garden water balance"
+      ],
+      "npc": [
+        "G-inK 가상 체험 진행자",
+        "G-inK fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 화단의 물 공급이 들쑥날쑥하다. 공급을 조절해 적정 범위를 유지하자.",
+            "A virtual garden has fluctuating water supply. Keep the level in range."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-gink-2",
+          "text": [
+            "교란을 보고 왼쪽·오른쪽 보정. 중심 구간을 8회 유지.",
+            "Counter drift with left/right corrections; keep the value centered for eight rounds."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "다음 팀이 사용할 가상의 정원 관리 기록을 남겼다.",
+            "Leave a fictional garden-care log for the next team."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-kisa-1",
+      "category": "clubroom",
+      "club": "kisa",
+      "requires": [],
+      "title": [
+        "KISA: 세계 음식 축제의 식판",
+        "KISA: International food festival trays"
+      ],
+      "npc": [
+        "KISA 가상 체험 진행자",
+        "KISA fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "W2",
+          "text": [
+            "가상 국제 음식 축제 주문이 몰렸다. 손님이 선택한 재료를 기억해 제공하자.",
+            "A mock international food festival receives many orders. Remember each guest's ingredients."
+          ]
+        },
+        {
+          "site": "W2",
+          "game": "club-kisa-1",
+          "text": [
+            "잠깐 나타난 재료 3개를 기억해 주문 4건 완성.",
+            "Remember three ingredients and complete four orders."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "W2-1",
+          "text": [
+            "인터내셔널센터에서 서로의 음식을 소개하는 가상 전시가 열렸다.",
+            "A fictional food exhibit opens at the International Center."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-kisa-2",
+      "category": "clubroom",
+      "club": "kisa",
+      "requires": [
+        "club-kisa-1"
+      ],
+      "title": [
+        "KISA: 국제 학생 오리엔테이션",
+        "KISA: International student orientation"
+      ],
+      "npc": [
+        "KISA 가상 체험 진행자",
+        "KISA fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "W2",
+          "text": [
+            "가상의 오리엔테이션에 여러 팀이 참여한다. 충돌 없는 일정 세 개를 고르자.",
+            "Several teams join a mock orientation. Pick three non-overlapping time slots."
+          ]
+        },
+        {
+          "site": "W2",
+          "game": "club-kisa-2",
+          "text": [
+            "겹치지 않는 세 일정을 고르기.",
+            "Pick three non-overlapping bookings."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "W2-1",
+          "text": [
+            "새로운 친구들이 가상 캠퍼스 투어를 시작했다.",
+            "New friends start their fictional campus tour."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-iso-1",
+      "category": "clubroom",
+      "club": "iso",
+      "requires": [],
+      "title": [
+        "ISO: 국제 교류 여행 루트",
+        "ISO: International exchange trip route"
+      ],
+      "npc": [
+        "ISO 가상 체험 진행자",
+        "ISO fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13",
+          "text": [
+            "가상의 교류 여행팀이 정해진 비용 안에서 여러 목적지를 연결해야 한다.",
+            "A mock exchange trip must connect destinations within its budget."
+          ]
+        },
+        {
+          "site": "N13",
+          "game": "club-iso-1",
+          "text": [
+            "링크 비용을 읽고 8 이하의 비용으로 목적지 도달.",
+            "Reach the destination with link cost at most 8."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E1",
+          "text": [
+            "정문에서 가상 여행팀의 출발을 응원했다.",
+            "Cheer the fictional travel team's departure at the gate."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-iso-2",
+      "category": "clubroom",
+      "club": "iso",
+      "requires": [
+        "club-iso-1"
+      ],
+      "title": [
+        "ISO: 여행 사진의 엽서 차이",
+        "ISO: Travel postcard differences"
+      ],
+      "npc": [
+        "ISO 가상 체험 진행자",
+        "ISO fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13",
+          "text": [
+            "가상 여행에서 돌아온 두 팀의 엽서 그림이 미묘하게 다르다. 차이를 찾자.",
+            "Postcards from two fictional travel teams have subtle differences. Find them."
+          ]
+        },
+        {
+          "site": "N13",
+          "game": "club-iso-2",
+          "text": [
+            "왼쪽 기준 그림과 오른쪽 그림을 비교해 달라진 4칸 찾기.",
+            "Compare reference and candidate images and find four changed tiles."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E1",
+          "text": [
+            "여행에서 남은 가상의 추억을 모았다.",
+            "Collect the fictional travel memories."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-icists-1",
+      "category": "clubroom",
+      "club": "icists",
+      "requires": [],
+      "title": [
+        "ICISTS: 국제 학술행사의 세 세션",
+        "ICISTS: Three conference sessions"
+      ],
+      "npc": [
+        "ICISTS 가상 체험 진행자",
+        "ICISTS fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 학술행사 발표자와 관객이 같은 시간에 모인다. 겹치지 않는 세션을 편성하자.",
+            "Speakers and visitors arrive for a fictional conference. Schedule three sessions without overlap."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-icists-1",
+          "text": [
+            "겹치지 않는 세 일정을 고르기.",
+            "Pick three non-overlapping bookings."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E15",
+          "text": [
+            "대강당 가상 행사에 세션 안내판을 붙였다.",
+            "Post the mock session guide at the auditorium."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-icists-2",
+      "category": "clubroom",
+      "club": "icists",
+      "requires": [
+        "club-icists-1"
+      ],
+      "title": [
+        "ICISTS: 학술행사 D-day 체크리스트",
+        "ICISTS: Conference D-day checklist"
+      ],
+      "npc": [
+        "ICISTS 가상 체험 진행자",
+        "ICISTS fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 학술행사의 장소 점검, 리허설, 발표, 피드백이 뒤섞였다. 순서를 정리하자.",
+            "Venue checks, rehearsal, talks and feedback are scrambled. Restore the order."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-icists-2",
+          "text": [
+            "단서를 읽고 서로 다른 다섯 제작 단계를 올바른 순서로 선택.",
+            "Read workflow clues and select five stages in the correct order."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E15",
+          "text": [
+            "가상 행사 운영 기록을 다음 팀에게 남겼다.",
+            "Leave the fictional event log for the next team."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-ee-futsal-1",
+      "category": "clubroom",
+      "club": "ee-futsal",
+      "requires": [],
+      "title": [
+        "전자깡패: 전자과 풋살 챔피언십",
+        "EE futsal club: EE futsal championship"
+      ],
+      "npc": [
+        "전자깡패 가상 체험 진행자",
+        "EE futsal club fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "E3-4",
+          "text": [
+            "가상의 친선 결승 마지막 슛에서 골키퍼의 위치를 읽자.",
+            "Read the keeper in the final shot of a fictional friendly."
+          ]
+        },
+        {
+          "site": "E3-4",
+          "game": "club-ee-futsal-1",
+          "text": [
+            "골키퍼가 이동할 레인을 예측해 7번 중 4골 성공.",
+            "Predict the keeper lane and score four of seven shots."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "N3",
+          "text": [
+            "스컴에서 팀원들과 가상 경기의 승패를 기록했다.",
+            "Record the mock match with teammates."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-ee-futsal-2",
+      "category": "clubroom",
+      "club": "ee-futsal",
+      "requires": [
+        "club-ee-futsal-1"
+      ],
+      "title": [
+        "전자깡패: 드리블 중심 잡기",
+        "EE futsal club: Dribble balance"
+      ],
+      "npc": [
+        "전자깡패 가상 체험 진행자",
+        "EE futsal club fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "E3-4",
+          "text": [
+            "가상의 공이 좌우로 흔들린다. 제어 입력으로 공을 중앙에 유지하자.",
+            "A virtual ball drifts left and right. Stabilize it in the middle."
+          ]
+        },
+        {
+          "site": "E3-4",
+          "game": "club-ee-futsal-2",
+          "text": [
+            "교란을 보고 왼쪽·오른쪽 보정. 중심 구간을 8회 유지.",
+            "Counter drift with left/right corrections; keep the value centered for eight rounds."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "N3",
+          "text": [
+            "모의 드리블 훈련 기록을 남겼다.",
+            "Save the mock dribble practice record."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-run-1",
+      "category": "clubroom",
+      "club": "run",
+      "requires": [],
+      "title": [
+        "RUN: 최단경로 결승",
+        "RUN: Shortest-path final"
+      ],
+      "npc": [
+        "RUN 가상 체험 진행자",
+        "RUN fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 프로그래밍 경시대회 결승에서 제한 비용 이하의 경로를 찾아야 한다.",
+            "A mock coding final asks for a path within the cost budget."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-run-1",
+          "text": [
+            "링크 비용을 읽고 8 이하의 비용으로 목적지 도달.",
+            "Reach the destination with link cost at most 8."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "모의 채점기가 정답을 인정했다.",
+            "The mock judge accepts the solution."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-run-2",
+      "category": "clubroom",
+      "club": "run",
+      "requires": [
+        "club-run-1"
+      ],
+      "title": [
+        "RUN: 반례 생성기",
+        "RUN: Counterexample generator"
+      ],
+      "npc": [
+        "RUN 가상 체험 진행자",
+        "RUN fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "숫자 패턴을 추론하는 가상 문제다. 제한된 시도로 암호를 찾자.",
+            "Infer a numeric pattern in a mock challenge and find the code."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-run-2",
+          "text": [
+            "서로 다른 숫자 3개를 입력. 정확한 자리와 포함 숫자 수를 단서로 8회 내 해독.",
+            "Guess three distinct digits. Use exact-position and present-digit clues to decode within eight attempts."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E3",
+          "text": [
+            "다음 스터디에 풀이 기록을 전달했다.",
+            "Share the solution log at the next study session."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-gon-1",
+      "category": "clubroom",
+      "club": "gon",
+      "requires": [],
+      "title": [
+        "GoN: 가상 테스트 서버 복구",
+        "GoN: Mock test-server recovery"
+      ],
+      "npc": [
+        "GoN 가상 체험 진행자",
+        "GoN fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "실제 서비스와 무관한 가상 상태판의 불일치를 복구하자.",
+            "Repair an inconsistent fictional test board unrelated to real services."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-gon-1",
+          "text": [
+            "스위치 하나가 자기 자신과 양옆에 영향을 준다. 목표 이진 패턴 맞추기.",
+            "Each switch toggles itself and neighbors. Match the target bit pattern."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E3-5",
+          "text": [
+            "모의 보안 훈련의 복구 기록이 완성됐다.",
+            "Complete the mock defensive exercise log."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-gon-2",
+      "category": "clubroom",
+      "club": "gon",
+      "requires": [
+        "club-gon-1"
+      ],
+      "title": [
+        "GoN: CTF 장난감 금고",
+        "GoN: CTF toy safe"
+      ],
+      "npc": [
+        "GoN 가상 체험 진행자",
+        "GoN fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 숫자 금고의 단서로 정답을 찾는 퍼즐이다.",
+            "Solve a toy numeric safe using its feedback clues."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-gon-2",
+          "text": [
+            "서로 다른 숫자 3개를 입력. 정확한 자리와 포함 숫자 수를 단서로 8회 내 해독.",
+            "Guess three distinct digits. Use exact-position and present-digit clues to decode within eight attempts."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E3-5",
+          "text": [
+            "가상 퍼즐 대회 점수를 기록했다.",
+            "Record the fictional puzzle contest score."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-include-1",
+      "category": "clubroom",
+      "club": "include",
+      "requires": [],
+      "title": [
+        "Include: 가상 데이터셋 오류 탐지",
+        "Include: Mock dataset anomaly hunt"
+      ],
+      "npc": [
+        "Include 가상 체험 진행자",
+        "Include fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 학습용 기호 이미지의 변경점을 찾아 라벨 오류를 줄이자.",
+            "Find changes in mock training images and reduce label errors."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-include-1",
+          "text": [
+            "왼쪽 기준 그림과 오른쪽 그림을 비교해 달라진 4칸 찾기.",
+            "Compare reference and candidate images and find four changed tiles."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E3-5",
+          "text": [
+            "가상 검증 데이터를 정리했다.",
+            "Organize the mock validation data."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-include-2",
+      "category": "clubroom",
+      "club": "include",
+      "requires": [
+        "club-include-1"
+      ],
+      "title": [
+        "Include: 분류기 상태판",
+        "Include: Classifier state board"
+      ],
+      "npc": [
+        "Include 가상 체험 진행자",
+        "Include fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 모델의 이진 상태를 목표 조건으로 맞춰 검증을 완료하자.",
+            "Match the target binary state of a fictional classifier."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-include-2",
+          "text": [
+            "스위치 하나가 자기 자신과 양옆에 영향을 준다. 목표 이진 패턴 맞추기.",
+            "Each switch toggles itself and neighbors. Match the target bit pattern."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E3-5",
+          "text": [
+            "다음 가상 학술 스터디의 기록을 남겼다.",
+            "Leave a record for the next mock study."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-nups-1",
+      "category": "clubroom",
+      "club": "nups",
+      "requires": [],
+      "title": [
+        "NUPS: 광학 실험의 경로",
+        "NUPS: Optics experiment path"
+      ],
+      "npc": [
+        "NUPS 가상 체험 진행자",
+        "NUPS fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 과학 실험에서 빛이 검출기에 도달하지 않는다. 거울을 회전하자.",
+            "Light misses a detector in a fictional science experiment. Rotate the mirrors."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-nups-1",
+          "text": [
+            "거울을 돌려 검출기에 빛을 보내기.",
+            "Rotate mirrors to guide light to the detector."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E6",
+          "text": [
+            "가상 연구 노트에 광로를 기록했다.",
+            "Record the light path in a fictional research notebook."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-nups-2",
+      "category": "clubroom",
+      "club": "nups",
+      "requires": [
+        "club-nups-1"
+      ],
+      "title": [
+        "NUPS: 질량 보존 실험",
+        "NUPS: Mass conservation experiment"
+      ],
+      "npc": [
+        "NUPS 가상 체험 진행자",
+        "NUPS fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 실험용 추로 목표 질량을 맞춰 관측 기록을 만들자.",
+            "Use virtual weights to reproduce target masses."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-nups-2",
+          "text": [
+            "추를 조합해 목표 질량 4회 달성.",
+            "Combine weights to hit four target masses."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E6",
+          "text": [
+            "모의 실험 결과를 과학 스터디에서 공유했다.",
+            "Share the mock results with the study group."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-vlab-1",
+      "category": "clubroom",
+      "club": "vlab",
+      "requires": [],
+      "title": [
+        "Vlab: 사이언스 워 상태 추론",
+        "Vlab: Science War state inference"
+      ],
+      "npc": [
+        "Vlab 가상 체험 진행자",
+        "Vlab fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 AI 경진대회에서 목표 이진 상태를 복원하자.",
+            "Restore a target binary state in a fictional AI contest."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-vlab-1",
+          "text": [
+            "스위치 하나가 자기 자신과 양옆에 영향을 준다. 목표 이진 패턴 맞추기.",
+            "Each switch toggles itself and neighbors. Match the target bit pattern."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E3-5",
+          "text": [
+            "모의 경기의 실험 결과를 제출했다.",
+            "Submit mock contest results."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-vlab-2",
+      "category": "clubroom",
+      "club": "vlab",
+      "requires": [
+        "club-vlab-1"
+      ],
+      "title": [
+        "Vlab: 과학퀴즈 픽셀 단서",
+        "Vlab: Science quiz pixel clues"
+      ],
+      "npc": [
+        "Vlab 가상 체험 진행자",
+        "Vlab fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "숫자 단서에서 숨은 과학 그림을 복원하자.",
+            "Reconstruct a hidden science picture from numeric clues."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-vlab-2",
+          "text": [
+            "행과 열 단서로 5×5 그림 복원.",
+            "Restore a 5×5 picture from row and column clues."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E3-5",
+          "text": [
+            "가상 과학퀴즈 전시가 열렸다.",
+            "A fictional science quiz exhibit opens."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-boardom-1",
+      "category": "clubroom",
+      "club": "boardom",
+      "requires": [],
+      "title": [
+        "보르덤: 거위 왕국 던전",
+        "Boardom: Goose kingdom dungeon"
+      ],
+      "npc": [
+        "보르덤 가상 체험 진행자",
+        "Boardom fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "TRPG 가상 던전의 통로를 지나 출구에 도착하자.",
+            "Navigate a fictional tabletop dungeon to its exit."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-boardom-1",
+          "text": [
+            "화살표로 7×7 미로 탈출.",
+            "Use arrows to escape the 7×7 maze."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "W9",
+          "text": [
+            "다음 가상 캠페인의 탐험 기록을 남겼다.",
+            "Record the fictional campaign's exploration."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-boardom-2",
+      "category": "clubroom",
+      "club": "boardom",
+      "requires": [
+        "club-boardom-1"
+      ],
+      "title": [
+        "보르덤: 용의 세 숫자 수수께끼",
+        "Boardom: The dragon's three-digit riddle"
+      ],
+      "npc": [
+        "보르덤 가상 체험 진행자",
+        "Boardom fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 드래곤이 금고 암호의 단서를 준다. 논리적으로 추론하자.",
+            "A fictional dragon gives feedback clues for a safe code."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-boardom-2",
+          "text": [
+            "서로 다른 숫자 3개를 입력. 정확한 자리와 포함 숫자 수를 단서로 8회 내 해독.",
+            "Guess three distinct digits. Use exact-position and present-digit clues to decode within eight attempts."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "W9",
+          "text": [
+            "모험단이 가상의 보물 기록을 완성했다.",
+            "The party completes its fictional treasure record."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-pannoleum-1",
+      "category": "clubroom",
+      "club": "pannoleum",
+      "requires": [],
+      "title": [
+        "판놀음: 넙죽이 삼목 대전",
+        "Pannoleum: Neopjuki tic-tac-toe"
+      ],
+      "npc": [
+        "판놀음 가상 체험 진행자",
+        "Pannoleum fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 상대와 삼목을 두어 두 판 이상 무승부 또는 승리하자.",
+            "Play tic-tac-toe against a fictional opponent; win or draw two rounds."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-pannoleum-1",
+          "text": [
+            "가상 상대와 3판 삼목 대결, 2판 이상 승리 또는 무승부.",
+            "Play three tic-tac-toe rounds; win or draw at least twice."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "N12",
+          "text": [
+            "모의 보드게임 대전이 끝났다.",
+            "The mock board-game match ends."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-pannoleum-2",
+      "category": "clubroom",
+      "club": "pannoleum",
+      "requires": [
+        "club-pannoleum-1"
+      ],
+      "title": [
+        "판놀음: 원판 전략 챌린지",
+        "Pannoleum: Disc strategy challenge"
+      ],
+      "npc": [
+        "판놀음 가상 체험 진행자",
+        "Pannoleum fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "네 원판을 옮기는 가상 전략 퍼즐에 도전하자.",
+            "Try a virtual strategy puzzle with four discs."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-pannoleum-2",
+          "text": [
+            "네 원판을 오른쪽 기둥에 옮기기.",
+            "Move four discs to the right peg."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "N12",
+          "text": [
+            "가상 보드게임 모임에 해법을 소개했다.",
+            "Share the solution at a fictional board-game meetup."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-kaimusic-1",
+      "category": "clubroom",
+      "club": "kaimusic",
+      "requires": [],
+      "title": [
+        "카이뮤직: 4레인 아케이드 오디션",
+        "KaiMusic: Four-lane arcade audition"
+      ],
+      "npc": [
+        "카이뮤직 가상 체험 진행자",
+        "KaiMusic fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 오락실의 네 레인 노트를 정확한 박자에 맞춰 누르자.",
+            "Hit four-lane notes in time at the fictional arcade."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-kaimusic-1",
+          "text": [
+            "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+            "Hit 8 of 12 notes in time on four lanes."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 리듬게임 기록판에 점수가 남았다.",
+            "Your score enters the fictional rhythm-game board."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-kaimusic-2",
+      "category": "clubroom",
+      "club": "kaimusic",
+      "requires": [
+        "club-kaimusic-1"
+      ],
+      "title": [
+        "카이뮤직: 비트 패턴 기억",
+        "KaiMusic: Beat pattern memory"
+      ],
+      "npc": [
+        "카이뮤직 가상 체험 진행자",
+        "KaiMusic fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 리듬 패턴의 기호 순서를 기억해 세 라운드를 성공하자.",
+            "Remember the virtual beat symbols for three rounds."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-kaimusic-2",
+          "text": [
+            "기호 순서를 기억해 3단계 재현.",
+            "Repeat symbol sequences for three rounds."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 패턴 연습을 완료했다.",
+            "Complete fictional pattern practice."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-kaldi-1",
+      "category": "clubroom",
+      "club": "kaldi",
+      "requires": [],
+      "title": [
+        "칼디: 원두 계량 대회",
+        "Kaldi: Bean weighing contest"
+      ],
+      "npc": [
+        "칼디 가상 체험 진행자",
+        "Kaldi fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 원두 추를 조합해 목표 질량을 맞추자.",
+            "Combine virtual bean weights to reach target masses."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-kaldi-1",
+          "text": [
+            "추를 조합해 목표 질량 4회 달성.",
+            "Combine weights to hit four target masses."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "W2",
+          "text": [
+            "가상 카페의 레시피 기록이 완성됐다.",
+            "Complete the fictional café recipe."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-kaldi-2",
+      "category": "clubroom",
+      "club": "kaldi",
+      "requires": [
+        "club-kaldi-1"
+      ],
+      "title": [
+        "칼디: 카페 레시피 믹서",
+        "Kaldi: Café recipe mixer"
+      ],
+      "npc": [
+        "칼디 가상 체험 진행자",
+        "Kaldi fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 추출 레시피에서 물·원두·시간 값을 목표에 맞추자.",
+            "Adjust virtual recipe channels to their target settings."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-kaldi-2",
+          "text": [
+            "네 채널을 ± 버튼으로 조절해 목표 값과 일치시키기.",
+            "Adjust four channels with plus/minus controls to match target levels."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "W2",
+          "text": [
+            "다음 가상 시음회에 레시피를 전달했다.",
+            "Share the recipe at the mock tasting."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-kaiciel-1",
+      "category": "clubroom",
+      "club": "kaiciel",
+      "requires": [],
+      "title": [
+        "카이시엘: 쿠키 반죽의 황금 비율",
+        "Kaiciel: Golden cookie dough ratio"
+      ],
+      "npc": [
+        "카이시엘 가상 체험 진행자",
+        "Kaiciel fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 반죽 재료를 목표 질량에 맞춰 계량하자.",
+            "Weigh virtual dough ingredients to target masses."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-kaiciel-1",
+          "text": [
+            "추를 조합해 목표 질량 4회 달성.",
+            "Combine weights to hit four target masses."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "N11",
+          "text": [
+            "가상 쿠키 시식회를 준비했다.",
+            "Prepare a mock cookie tasting."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-kaiciel-2",
+      "category": "clubroom",
+      "club": "kaiciel",
+      "requires": [
+        "club-kaiciel-1"
+      ],
+      "title": [
+        "카이시엘: 마카롱 주문 폭주",
+        "Kaiciel: Macaron order rush"
+      ],
+      "npc": [
+        "카이시엘 가상 체험 진행자",
+        "Kaiciel fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 디저트 주문에 들어갈 재료 아이콘을 기억해 선택하자.",
+            "Remember ingredient icons in mock dessert orders."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-kaiciel-2",
+          "text": [
+            "잠깐 나타난 재료 3개를 기억해 주문 4건 완성.",
+            "Remember three ingredients and complete four orders."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "N11",
+          "text": [
+            "가상 디저트 부스 주문이 모두 완료됐다.",
+            "The mock dessert booth completes its orders."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-cooking-1",
+      "category": "clubroom",
+      "club": "cooking",
+      "requires": [],
+      "title": [
+        "궁극의 맛: 동아리 셰프의 주문 러시",
+        "Ultimate Taste: Club chef order rush"
+      ],
+      "npc": [
+        "궁극의 맛 가상 체험 진행자",
+        "Ultimate Taste fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 요리대에서 세 가지 재료 주문을 기억해 완성하자.",
+            "Remember three-ingredient orders at the mock cooking station."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-cooking-1",
+          "text": [
+            "잠깐 나타난 재료 3개를 기억해 주문 4건 완성.",
+            "Remember three ingredients and complete four orders."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "N11",
+          "text": [
+            "가상의 손님들에게 요리 그림을 전달했다.",
+            "Serve food icons to fictional guests."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-cooking-2",
+      "category": "clubroom",
+      "club": "cooking",
+      "requires": [
+        "club-cooking-1"
+      ],
+      "title": [
+        "궁극의 맛: 요리 재료 콤보",
+        "Ultimate Taste: Ingredient combo"
+      ],
+      "npc": [
+        "궁극의 맛 가상 체험 진행자",
+        "Ultimate Taste fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 식판에서 같은 재료를 세 개씩 맞추자.",
+            "Match three identical ingredients on a virtual tray."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-cooking-2",
+          "text": [
+            "인접한 두 타일을 교환해 15개 제거.",
+            "Swap adjacent tiles and clear fifteen."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "N11",
+          "text": [
+            "가상 요리 대회 콤보 기록을 남겼다.",
+            "Record your fictional cooking combo."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-lunatic-1",
+      "category": "clubroom",
+      "club": "lunatic",
+      "requires": [],
+      "title": [
+        "Lunatic: 스트릿댄스 카운트 배틀",
+        "Lunatic: Street-dance count battle"
+      ],
+      "npc": [
+        "Lunatic 가상 체험 진행자",
+        "Lunatic fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 댄스 무대의 네 방향 카운트를 타이밍에 맞춰 입력하자.",
+            "Hit four directional counts in time on a fictional dance stage."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-lunatic-1",
+          "text": [
+            "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+            "Hit 8 of 12 notes in time on four lanes."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "N3",
+          "text": [
+            "가상 무대의 안무 리허설을 마쳤다.",
+            "Finish the mock choreography rehearsal."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-lunatic-2",
+      "category": "clubroom",
+      "club": "lunatic",
+      "requires": [
+        "club-lunatic-1"
+      ],
+      "title": [
+        "Lunatic: 안무 복원 챌린지",
+        "Lunatic: Choreography reconstruction"
+      ],
+      "npc": [
+        "Lunatic 가상 체험 진행자",
+        "Lunatic fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 안무의 기호 순서를 기억해 세 라운드를 성공하자.",
+            "Memorize the virtual choreography across three rounds."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-lunatic-2",
+          "text": [
+            "기호 순서를 기억해 3단계 재현.",
+            "Repeat symbol sequences for three rounds."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "N3",
+          "text": [
+            "팀의 가상 연습 노트를 완성했다.",
+            "Complete the team's fictional practice notes."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-infinite-1",
+      "category": "clubroom",
+      "club": "infinite",
+      "requires": [],
+      "title": [
+        "인피니트: 메탈 리프 챌린지",
+        "Infinite: Metal riff challenge"
+      ],
+      "npc": [
+        "인피니트 가상 체험 진행자",
+        "Infinite fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 메탈 합주에서 박자 입력을 정확히 맞추자.",
+            "Hit the correct rhythm in a virtual metal rehearsal."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-infinite-1",
+          "text": [
+            "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+            "Hit 8 of 12 notes in time on four lanes."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "W9",
+          "text": [
+            "노천극장의 가상 합주를 마쳤다.",
+            "Finish the fictional outdoor rehearsal."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-infinite-2",
+      "category": "clubroom",
+      "club": "infinite",
+      "requires": [
+        "club-infinite-1"
+      ],
+      "title": [
+        "인피니트: 기타와 베이스 밸런스",
+        "Infinite: Guitar and bass balance"
+      ],
+      "npc": [
+        "인피니트 가상 체험 진행자",
+        "Infinite fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 믹서에서 악기 네 채널의 목표 레벨을 맞추자.",
+            "Set four instrument channels to target levels on a mock mixer."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-infinite-2",
+          "text": [
+            "네 채널을 ± 버튼으로 조절해 목표 값과 일치시키기.",
+            "Adjust four channels with plus/minus controls to match target levels."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "W9",
+          "text": [
+            "가상 사운드체크 기록을 저장했다.",
+            "Save the fictional soundcheck."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-twilight-1",
+      "category": "clubroom",
+      "club": "twilight",
+      "requires": [],
+      "title": [
+        "동틀무렵: 새벽 모던록 앙코르",
+        "Twilight: Dawn rock encore"
+      ],
+      "npc": [
+        "동틀무렵 가상 체험 진행자",
+        "Twilight fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 앙코르 공연에서 네 레인 리듬을 연주하자.",
+            "Play a four-lane rhythm at a fictional encore."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-twilight-1",
+          "text": [
+            "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+            "Hit 8 of 12 notes in time on four lanes."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E15",
+          "text": [
+            "가상 공연의 마지막 장면을 기록했다.",
+            "Record the final fictional stage scene."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-twilight-2",
+      "category": "clubroom",
+      "club": "twilight",
+      "requires": [
+        "club-twilight-1"
+      ],
+      "title": [
+        "동틀무렵: 리허설 믹싱 데스크",
+        "Twilight: Rehearsal mixing desk"
+      ],
+      "npc": [
+        "동틀무렵 가상 체험 진행자",
+        "Twilight fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 공연 믹서에서 보컬·기타·베이스·드럼을 조율하자.",
+            "Balance vocals, guitar, bass and drums on a virtual mixer."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-twilight-2",
+          "text": [
+            "네 채널을 ± 버튼으로 조절해 목표 값과 일치시키기.",
+            "Adjust four channels with plus/minus controls to match target levels."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E15",
+          "text": [
+            "대강당 앞에서 가상 공연의 준비를 끝냈다.",
+            "Complete mock concert preparations at the auditorium."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-piast-1",
+      "category": "clubroom",
+      "club": "piast",
+      "requires": [],
+      "title": [
+        "PIAST: 기억 속 건반",
+        "PIAST: Keys from memory"
+      ],
+      "npc": [
+        "PIAST 가상 체험 진행자",
+        "PIAST fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 건반 기호의 순서를 기억해 세 단계 연주하자.",
+            "Remember the symbolic key order for three rounds."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-piast-1",
+          "text": [
+            "기호 순서를 기억해 3단계 재현.",
+            "Repeat symbol sequences for three rounds."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E15",
+          "text": [
+            "가상 연주회 리허설 기록을 남겼다.",
+            "Record the fictional recital rehearsal."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-piast-2",
+      "category": "clubroom",
+      "club": "piast",
+      "requires": [
+        "club-piast-1"
+      ],
+      "title": [
+        "PIAST: 넙죽이 피아노 리듬",
+        "PIAST: Neopjuki piano rhythm"
+      ],
+      "npc": [
+        "PIAST 가상 체험 진행자",
+        "PIAST fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 피아노 연습에서 화면의 네 레인 타이밍을 맞추자.",
+            "Hit visual rhythm cues in a fictional piano practice."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-piast-2",
+          "text": [
+            "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+            "Hit 8 of 12 notes in time on four lanes."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E15",
+          "text": [
+            "가상 연습의 마지막 마디를 완성했다.",
+            "Complete the last measure of mock practice."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-stars-1",
+      "category": "clubroom",
+      "club": "stars",
+      "requires": [],
+      "title": [
+        "별바라기: 별자리 픽셀 지도",
+        "Stargazing club: Constellation pixel map"
+      ],
+      "npc": [
+        "별바라기 가상 체험 진행자",
+        "Stargazing club fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 관측 기록의 숫자 단서로 별자리 그림을 복원하자.",
+            "Reconstruct a constellation from virtual observation clues."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-stars-1",
+          "text": [
+            "행과 열 단서로 5×5 그림 복원.",
+            "Restore a 5×5 picture from row and column clues."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E13",
+          "text": [
+            "위성연구센터 앞 가상 전시에 별 지도를 남겼다.",
+            "Leave the star map in a mock exhibit near the satellite center."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-stars-2",
+      "category": "clubroom",
+      "club": "stars",
+      "requires": [
+        "club-stars-1"
+      ],
+      "title": [
+        "별바라기: 별빛 정거장 접근",
+        "Stargazing club: Starlight station approach"
+      ],
+      "npc": [
+        "별바라기 가상 체험 진행자",
+        "Stargazing club fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 우주 관측 장치를 정거장에 도킹시키자.",
+            "Dock a virtual observatory with its station."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-stars-2",
+          "text": [
+            "추력 조절로 정지 상태 도킹.",
+            "Control thrust to dock at zero velocity."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E13",
+          "text": [
+            "가상 우주 관측 기록을 마쳤다.",
+            "Complete the fictional space observation."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-photo-1",
+      "category": "clubroom",
+      "club": "photo",
+      "requires": [],
+      "title": [
+        "빛따라: 두 장의 캠퍼스 사진",
+        "Bittara: Two campus pictures"
+      ],
+      "npc": [
+        "빛따라 가상 체험 진행자",
+        "Bittara fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 캠퍼스 사진 두 장에서 달라진 기호를 찾아보자.",
+            "Find altered symbols in two virtual campus photos."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-photo-1",
+          "text": [
+            "왼쪽 기준 그림과 오른쪽 그림을 비교해 달라진 4칸 찾기.",
+            "Compare reference and candidate images and find four changed tiles."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "가상 사진전의 비교 작품을 정리했다.",
+            "Prepare the comparison for a mock photo exhibition."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-photo-2",
+      "category": "clubroom",
+      "club": "photo",
+      "requires": [
+        "club-photo-1"
+      ],
+      "title": [
+        "빛따라: 흑백 사진 복원",
+        "Bittara: Monochrome photo restoration"
+      ],
+      "npc": [
+        "빛따라 가상 체험 진행자",
+        "Bittara fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "숫자 단서로 가상의 흑백 픽셀 사진을 복원하자.",
+            "Restore a virtual monochrome pixel photo from clues."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-photo-2",
+          "text": [
+            "행과 열 단서로 5×5 그림 복원.",
+            "Restore a 5×5 picture from row and column clues."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E9",
+          "text": [
+            "학술문화관 앞 가상 사진전이 완성됐다.",
+            "The fictional photo exhibit at E9 is complete."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-mindfreak-1",
+      "category": "clubroom",
+      "club": "mindfreak",
+      "requires": [],
+      "title": [
+        "MindFreak: 사라진 마술 카드",
+        "MindFreak: The missing magic cards"
+      ],
+      "npc": [
+        "MindFreak 가상 체험 진행자",
+        "MindFreak fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 뒤집힌 카드를 짝지어 마술 도구를 정리하자.",
+            "Match pairs of virtual face-down cards."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-mindfreak-1",
+          "text": [
+            "12장 카드에서 여섯 짝 찾기.",
+            "Find six pairs among twelve cards."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "W9",
+          "text": [
+            "가상 마술 리허설의 카드가 정리됐다.",
+            "Organize the cards for a fictional magic rehearsal."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-mindfreak-2",
+      "category": "clubroom",
+      "club": "mindfreak",
+      "requires": [
+        "club-mindfreak-1"
+      ],
+      "title": [
+        "MindFreak: 마술사의 숫자 상자",
+        "MindFreak: The magician's number box"
+      ],
+      "npc": [
+        "MindFreak 가상 체험 진행자",
+        "MindFreak fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 숫자 상자가 정답에 대한 피드백을 준다. 단서만으로 풀어보자.",
+            "A fictional number box gives feedback. Solve it using clues."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-mindfreak-2",
+          "text": [
+            "서로 다른 숫자 3개를 입력. 정확한 자리와 포함 숫자 수를 단서로 8회 내 해독.",
+            "Guess three distinct digits. Use exact-position and present-digit clues to decode within eight attempts."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "W9",
+          "text": [
+            "노천극장 가상 마술 부스의 퍼즐이 완성됐다.",
+            "Complete the fictional magic-booth puzzle."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-theater-1",
+      "category": "clubroom",
+      "club": "theater",
+      "requires": [],
+      "title": [
+        "이박터: 뒤섞인 연극 큐시트",
+        "Ibak-teo: Scrambled theater cues"
+      ],
+      "npc": [
+        "이박터 가상 체험 진행자",
+        "Ibak-teo fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 연극의 준비·리허설·공연·정리 순서가 섞였다. 흐름을 복구하자.",
+            "The fictional play's production steps are scrambled. Restore the sequence."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-theater-1",
+          "text": [
+            "단서를 읽고 서로 다른 다섯 제작 단계를 올바른 순서로 선택.",
+            "Read workflow clues and select five stages in the correct order."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "W9",
+          "text": [
+            "가상 공연의 진행표가 완성됐다.",
+            "Complete the mock show cue sheet."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-theater-2",
+      "category": "clubroom",
+      "club": "theater",
+      "requires": [
+        "club-theater-1"
+      ],
+      "title": [
+        "이박터: 무대 암전 신호",
+        "Ibak-teo: Blackout stage signals"
+      ],
+      "npc": [
+        "이박터 가상 체험 진행자",
+        "Ibak-teo fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상의 무대 큐 기호를 기억해 정확한 순서로 입력하자.",
+            "Repeat virtual stage cue symbols in the correct order."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-theater-2",
+          "text": [
+            "기호 순서를 기억해 3단계 재현.",
+            "Repeat symbol sequences for three rounds."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "W9",
+          "text": [
+            "가상 무대 전환이 정확해졌다.",
+            "The fictional stage transitions are aligned."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-lp-1",
+      "category": "clubroom",
+      "club": "lp",
+      "requires": [],
+      "title": [
+        "LP: 가상 데모 트랙 믹싱",
+        "LP: Demo track mixing"
+      ],
+      "npc": [
+        "LP 가상 체험 진행자",
+        "LP fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 작곡 프로젝트의 네 채널 레벨을 목표와 일치시키자.",
+            "Match four virtual composition-track levels to their targets."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-lp-1",
+          "text": [
+            "네 채널을 ± 버튼으로 조절해 목표 값과 일치시키기.",
+            "Adjust four channels with plus/minus controls to match target levels."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E15",
+          "text": [
+            "가상 프로젝트 앨범의 데모를 완성했다.",
+            "Finish the fictional project album demo."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-lp-2",
+      "category": "clubroom",
+      "club": "lp",
+      "requires": [
+        "club-lp-1"
+      ],
+      "title": [
+        "LP: 새로운 리듬 스케치",
+        "LP: New rhythm sketch"
+      ],
+      "npc": [
+        "LP 가상 체험 진행자",
+        "LP fictional activity host"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 창작 리듬의 네 레인 타이밍을 맞춰보자.",
+            "Hit visual timing cues in a virtual original rhythm sketch."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-lp-2",
+          "text": [
+            "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+            "Hit 8 of 12 notes in time on four lanes."
+          ],
+          "ending": [
+            "도전 성공! 다음 장소로 이동하자.",
+            "Challenge cleared! Head to the next location."
+          ]
+        },
+        {
+          "site": "E15",
+          "text": [
+            "가상 창작곡의 리듬 스케치가 완성됐다.",
+            "Complete the fictional original rhythm sketch."
+          ],
+          "ending": [
+            "동아리 체험 기록을 남겼다.",
+            "Your club activity is recorded."
+          ]
+        }
+      ]
     }
   ]
 }
