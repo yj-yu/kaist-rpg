@@ -51,7 +51,10 @@ window.KRPG.onBuilt(K => {
   const nameRow = document.createElement("label"); nameRow.className = "cp-name";
   const nameIn = document.createElement("input"); nameIn.maxLength = 12; nameIn.autocomplete = "off"; nameIn.placeholder = L("이름 (비워도 돼요)", "Name (optional)");
   nameIn.value = myName(); nameRow.append(document.createTextNode(L("이름", "Name")), nameIn);
-  nameIn.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); pick(last); } });
+  let composing = false;
+  nameIn.addEventListener("compositionstart", () => { composing = true; });
+  nameIn.addEventListener("compositionend", () => { composing = false; });
+  nameIn.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter" && !composing && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); pick(last); } });
   const btn = (mode, icon, title, note) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "cp-btn" + (mode === last ? " on" : ""); b.dataset.mode = mode;
     const i = document.createElement("span"); i.className = "cp-i"; i.textContent = icon;

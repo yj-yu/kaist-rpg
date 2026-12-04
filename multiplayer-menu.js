@@ -120,5 +120,5 @@ window.KRPG.onBuilt(K => {
     catch { const field=$("mp-invite"); field.hidden=false; field.value=url.href; field.select(); }
   };
   K.on("netStatus", refresh); refresh(K.net.status());
-  if (query.has("room") && !dialog.open) { K.player?.clearInput?.(); dialog.showModal(); if (!name.disabled) name.focus(); }
+  if (query.has("room") && query.get("autojoin") !== "1" && !dialog.open) { K.player?.clearInput?.(); dialog.showModal(); if (!name.disabled) name.focus(); }
 });
