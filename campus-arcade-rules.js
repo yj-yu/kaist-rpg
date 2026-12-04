@@ -10040,20 +10040,30 @@ function createResearch(g,rng=Math.random){
  const classify=()=>{s.threshold=9+rand(5);s.features=[rand(9),rand(7)];s.answer=s.features[0]+2*s.features[1]>=s.threshold?1:0;};
  const seq=()=>{const period=2+rand(2),pattern=sh(nums(5)).slice(0,period);s.symbols=nums(9).map(i=>pattern[i%period]);s.hole=3+rand(4);s.answer=s.symbols[s.hole];s.symbols[s.hole]=-1;};
  const parityRound=()=>{const a=nums(7).map(()=>0);for(const j of [2,4,5,6])a[j]=rand(2);for(let i=0;i<3;i++)a[(1<<i)-1]=sets[i].reduce((sum,j)=>sum+a[j],0)%2;s.answer=rand(7);a[s.answer]^=1;s.bits=a;s.checks=sets.map(set=>set.reduce((sum,j)=>sum+a[j],0)%2);};
- const rounds={"lab-heat":heat,"lab-signal":signal,"lab-fusion":fusion,"lab-classify":classify,"lab-seq":seq,"lab-parity":parityRound};
- const config={"lab-heat":[3,5],"lab-signal":[5,6],"lab-fusion":[5,6],"lab-classify":[8,10],"lab-seq":[5,6],"lab-parity":[3,5]};
+ // Independent toy research mechanics; all goals are achievable from visible clues.
+ const logicEval=(i,ops)=>{const a=(i>>2)&1,b=(i>>1)&1,c=i&1,op=(x,y,k)=>k==="AND"?x&y:k==="OR"?x|y:x^y;return [op(a,b,ops[0]),op(b,c,ops[1])];};
+ const logic=()=>{s.ops=nums(2).map(()=>["AND","OR","XOR"][rand(3)]);s.targets=logicEval(rand(8),s.ops);};
+ const wave=()=>{const base=sh([1,2,-1,-2]);const offset=rand(4);s.reference=base.map((_,i)=>base[(i+offset)%4]);s.comp=base.map(x=>-x);s.traces=nums(4).map(k=>s.comp.map((_,i)=>s.comp[(i+k)%4]));s.errorsByPhase=s.traces.map(row=>row.reduce((sum,x,i)=>sum+Math.abs(x+s.reference[i]),0));s.answer=s.errorsByPhase.indexOf(Math.min(...s.errorsByPhase));};
+ const quantize=()=>{const tenths=rand(71);s.voltage=tenths/10;s.answer=Math.round(s.voltage);};
+ const energyCost=(mask)=>s.tasks.reduce((v,t,i)=>v+((mask>>i)&1?t.energy:0),0);
+ const energyValue=(mask)=>s.tasks.reduce((v,t,i)=>v+((mask>>i)&1?t.value:0),0);
+ const rounds={"lab-heat":heat,"lab-signal":signal,"lab-fusion":fusion,"lab-classify":classify,"lab-seq":seq,"lab-parity":parityRound,"lab-logic":logic,"lab-wave":wave,"lab-quantize":quantize};
+ const config={"lab-heat":[3,5],"lab-signal":[5,6],"lab-fusion":[5,6],"lab-classify":[8,10],"lab-seq":[5,6],"lab-parity":[3,5],"lab-logic":[5,6],"lab-wave":[5,6],"lab-quantize":[6,8]};
  if(rounds[s.type]){[s.goal,s.maxAttempts]=config[s.type];rounds[s.type]();}
  else if(s.type==="lab-assign"){s.cost=nums(3).map(()=>nums(3).map(()=>1+rand(9)));s.best=Math.min(...perms.map(p=>p.reduce((sum,j,i)=>sum+s.cost[i][j],0)));s.chosen=[];}
  else if(s.type==="lab-route"){s.pos=30;s.exit=5;s.budget=16;const keep=new Set([30]),path=sh([...Array(5).fill(0),...Array(5).fill(1)]);let p=30;for(const d of path){p=step(p,d);keep.add(p);}s.grid=nums(36).map(i=>keep.has(i)?0:rand(100)<32?1:0);}
  else if(s.type==="lab-cache"){const [a,b,c]=sh(nums(4));s.requests=[a,b,a,c,a,c,b,c,b,c];s.slots=[null,null];s.index=0;s.goal=4;}
+ else if(s.type==="lab-energy"){s.tasks=nums(6).map((i)=>({label:String.fromCharCode(65+i),energy:2+rand(6),value:3+rand(12)}));s.budget=9+rand(7);s.mask=0;s.best=Math.max(...nums(64).filter(m=>energyCost(m)<=s.budget).map(energyValue));}
+ else if(s.type==="lab-register"){s.pattern=sh([6,7,8,11,12,13,16,17,18]).slice(0,4);s.dx=rand(3)-1;s.dy=rand(3)-1;if(!s.dx&&!s.dy)s.dx=1;s.budget=12;s.shifted=s.pattern.map(i=>i+5*s.dy+s.dx);}
  else throw Error("Unknown research game "+s.type);
  function tick(dt){if(s.status!=="playing"||!Number.isFinite(dt)||dt<=0)return;s.time+=dt;if(s.time>=s.limit)finish(false);}
  function action(v){
   if(s.status!=="playing"||!Number.isInteger(v)||v<0)return false;
   if(rounds[s.type]){
-   const count=s.type==="lab-heat"?4:s.type==="lab-signal"?3:s.type==="lab-fusion"?4:s.type==="lab-classify"?2:s.type==="lab-seq"?5:7;
+   const count=s.type==="lab-heat"?4:s.type==="lab-signal"?3:s.type==="lab-fusion"?4:s.type==="lab-classify"?2:s.type==="lab-seq"?5:s.type==="lab-logic"||s.type==="lab-quantize"?8:s.type==="lab-wave"?4:7;
    if(v>=count)return false;const answer=s.answer;
-   s.attempts++;if((s.type==="lab-heat"?s.choices[v]===answer:v===answer))s.score++;else s.errors++;
+   const correct=s.type==="lab-logic"?logicEval(v,s.ops).every((x,i)=>x===s.targets[i]):s.type==="lab-heat"?s.choices[v]===answer:v===answer;
+   s.attempts++;if(correct)s.score++;else s.errors++;
    if(s.score>=s.goal)finish(true);else if(s.attempts>=s.maxAttempts||s.score+s.maxAttempts-s.attempts<s.goal)finish(false);else rounds[s.type]();rev();return true;
   }
   if(s.type==="lab-assign"){
@@ -10065,6 +10075,14 @@ function createResearch(g,rng=Math.random){
   if(s.type==="lab-cache"){
    if(v>=2)return false;const p=s.requests[s.index],hit=s.slots.indexOf(p);if(hit>=0){if(v!==hit)return false;s.score++;}else{s.slots[v]=p;}
    s.index++;s.attempts++;if(s.index>=s.requests.length)finish(s.score>=s.goal);rev();return true;
+  }
+  if(s.type==="lab-energy"){
+   if(v<6){s.mask^=1<<v;rev();return true;}
+   if(v!==6)return false;s.attempts++;if(energyCost(s.mask)<=s.budget&&energyValue(s.mask)===s.best){s.score=1;finish(true);}else{s.errors++;if(s.attempts>=3)finish(false);}rev();return true;
+  }
+  if(s.type==="lab-register"){
+   if(v>=4)return false;const next=s.shifted.map(i=>step(i,v,5));if(next.some(i=>i<0))return false;
+   s.shifted=next;s.moves++;if(s.shifted.every((p,i)=>p===s.pattern[i])){s.score=1;finish(true);}else if(s.moves>=s.budget)finish(false);rev();return true;
   }
   return false;
  }
