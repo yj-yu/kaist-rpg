@@ -135,7 +135,7 @@ module.exports=async({browser,base,out})=>{
     assert.equal(await page.evaluate(id=>window.__g.arcade.at(id),g.id),true);
     await page.evaluate(id=>{const K=window.__g,B=K.arcade.game(id).building;K.openCard(B,K.rpg.visit(B));},g.id);
     await page.locator("#ka-lab-select").selectOption(g.lab);
-    await page.locator("#ka-lab-card button[data-game-id=\\\""+g.id+"\\\"]").click();
+    await page.locator("#ka-lab-card button[data-game-id=\u0027"+g.id+"\u0027]").click();
     await panel.waitFor({state:"visible"});await panel.locator("#ka-game-board").waitFor({state:"visible"});
     assert.ok(await panel.locator("#ka-game-board button").count());
     await panel.locator("button").last().click();await panel.waitFor({state:"hidden"});
