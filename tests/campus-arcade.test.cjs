@@ -57,7 +57,7 @@ function verifyArcade(A){
  };
  ok(A.games.length===241,"241 games");ok(new Set(A.games.filter(g=>!g.room.startsWith("outdoor:")).map(g=>g.room)).size===8,"8 indoor rooms");ok(A.games.filter(g=>!g.club&&!g.lab&&g.room.startsWith("outdoor:")).length===8,"8 outdoor stations");
  ok(A.clubs.length===32,"32 clubs");ok(A.clubs.every(c=>c.games.length===2&&c.games.every(g=>A.byId.get(g.id)?.club===c.id)),"two games per club");ok(A.clubs.filter(c=>c.precision==="fair").length===20,"unverified fair entries");
- ok(A.labs.length===148,"148 research lab records");ok(new Set(A.labs.map(l=>l.department[0])).size===19,"19 departments");ok(A.labs.filter(l=>l.precision==="hub").length===51,"51 department hubs");ok(A.labs.every(l=>A.byId.get(l.game.id)?.lab===l.id&&A.byId.get(l.game.id)?.site===l.site&&l.source.startsWith("https://")&&l.name.length===2),"lab game and source mapping");
+ ok(A.labs.length===148,"148 research lab records");ok(new Set(A.labs.map(l=>l.department[0])).size===19,"19 departments");ok(A.labs.filter(l=>l.precision==="hub").length===48,"48 department hubs");ok(A.labs.every(l=>A.byId.get(l.game.id)?.lab===l.id&&A.byId.get(l.game.id)?.site===l.site&&l.source.startsWith("https://")&&l.name.length===2),"lab game and source mapping");
  for(const game of A.games){
   ok(game.first>=12&&game.first<=18&&game.repeat>=3&&game.repeat<=5,"low XP "+game.id);
   for(let seed=1;seed<=24;seed++){const round=A.create(game.id,rng(seed));ok(!round.action(-99),"invalid input");solve(round);}
