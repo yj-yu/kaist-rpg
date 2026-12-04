@@ -45,7 +45,10 @@ module.exports=async({browser,base,out})=>{
      const buttons=panel.locator(".ka-grid button:not(:disabled)");
      const labels=await buttons.allTextContents();
      const idx=labels.indexOf(String(Math.min(...labels.map(Number))));
-     assert.ok(idx>=0);await buttons.nth(idx).click();
+     assert.ok(idx>=0);
+     if(!mobile&&n===0&&i===0)await buttons.nth(idx).focus();
+     await buttons.nth(idx).click();
+     if(!mobile&&n===0&&i===0)assert.equal(await panel.locator("#ka-game-board").evaluate(b=>b.contains(document.activeElement)&&!document.activeElement.disabled),true,"keyboard focus remains on the game board after redraw");
     }
    }
    assert.match(await panel.locator("#ka-result").innerText(),/14 XP/);
@@ -69,6 +72,9 @@ module.exports=async({browser,base,out})=>{
     await page.evaluate(id=>{const K=window.__g,B=K.arcade.game(id).building;K.openCard(B,K.rpg.visit(B));},g.id);
     await page.locator("#ka-outdoor-card button[data-game-id=\""+g.id+"\"]").click();
     await panel.waitFor({state:"visible"});await panel.locator("#ka-game-board").waitFor({state:"visible"});
+    // Memory/order rounds intentionally show only the prompt before input opens.
+    await panel.locator("#ka-game-board button:enabled").first().waitFor({state:"visible",timeout:10000});
+    assert.equal(await panel.locator("#ka-result").innerText(),"","round must still be active: "+g.id);
     assert.ok(await panel.locator("#ka-game-board button").count());
     await panel.locator("button").last().click();await panel.waitFor({state:"hidden"});
    }
@@ -103,6 +109,9 @@ module.exports=async({browser,base,out})=>{
     await page.locator("#ka-club-select").selectOption(g.club);
     await page.locator("#ka-club-card button[data-game-id=\""+id+"\"]").click();
     await panel.waitFor({state:"visible"});await panel.locator("#ka-game-board").waitFor({state:"visible"});
+    // Memory/order rounds intentionally show only the prompt before input opens.
+    await panel.locator("#ka-game-board button:enabled").first().waitFor({state:"visible",timeout:10000});
+    assert.equal(await panel.locator("#ka-result").innerText(),"","round must still be active: "+g.id);
     assert.ok(await panel.locator("#ka-game-board button").count());
     await panel.locator("button").last().click();await panel.waitFor({state:"hidden"});
    }
@@ -137,6 +146,9 @@ module.exports=async({browser,base,out})=>{
     await page.locator("#ka-lab-select").selectOption(g.lab);
     await page.locator("#ka-lab-card button[data-game-id=\u0027"+g.id+"\u0027]").click();
     await panel.waitFor({state:"visible"});await panel.locator("#ka-game-board").waitFor({state:"visible"});
+    // Memory/order rounds intentionally show only the prompt before input opens.
+    await panel.locator("#ka-game-board button:enabled").first().waitFor({state:"visible",timeout:10000});
+    assert.equal(await panel.locator("#ka-result").innerText(),"","round must still be active: "+g.id);
     assert.ok(await panel.locator("#ka-game-board button").count());
     await panel.locator("button").last().click();await panel.waitFor({state:"hidden"});
    }

@@ -75,3 +75,35 @@ function verifyArcade(A){
  return {checks,games:A.games.length,rooms:new Set(A.games.map(g=>g.room)).size,totalFirst,repeatCap:ledger.repeatXP,seeds:24};
 }
 console.log("Indoor arcade regression:",verifyArcade(root.KaistArcadeRules));
+
+{
+
+ // Execute the actual redraw path with a DOM fixture: removing a focused node
+ // returns focus to the document, as it does in a browser.
+ const source=read("campus-arcade.js");
+ const start=source.indexOf(" function redrawBoard("),end=source.indexOf(" function draw(",start);
+ const actual=new Function("document","draw",source.slice(start,end)+";return redrawBoard;");
+ function verifyBoardFocus(make){
+  const assert=require("node:assert/strict");
+  const document={activeElement:null},outside={id:"outside"};
+  const run=(active,disabled,expected)=>{
+   const before=[{},{},{}],after=disabled.map((d,i)=>({disabled:d,focus(options){assert.equal(options.preventScroll,true);document.activeElement=this;},i}));
+   document.activeElement=active===-1?outside:before[active];
+   let current=before,draws=0;
+   const board={querySelectorAll(selector){assert.equal(selector,"button");return current;},replaceChildren(){if(current.includes(document.activeElement))document.activeElement=null;current=[];}};
+   const draw=()=>{draws++;current=after;};
+   make(document,draw)(board,{}, {},false);
+   assert.equal(draws,1);
+   assert.equal(document.activeElement,expected===-1?outside:expected===null?null:after[expected]);
+  };
+  run(1,[false,false,false],1);
+  run(1,[false,true,false],2);
+  run(2,[false,true,true],0);
+  run(-1,[false,false,false],-1);
+  run(1,[true,true,true],null);
+  run(1,[],null);
+  return 6;
+ }
+ console.log("Arcade keyboard focus:",verifyBoardFocus(actual),"scenarios passed");
+
+}

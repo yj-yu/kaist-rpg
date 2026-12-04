@@ -81,10 +81,19 @@ K.onBuilt(()=>{
   const reveal=s.revealUntil!=null&&s.time<s.revealUntil;
   const mode=s.type==="sequence"||s.type==="order"?(reveal?"reveal":"input"):s.type;
   const changed=seen!==s.revision||phase!==mode;
-  if(changed){seen=s.revision;phase=mode;board.replaceChildren();draw(board,s,g,reveal);}
+  if(changed){seen=s.revision;phase=mode;redrawBoard(board,s,g,reveal);}
   if(s.type==="rhythm"){const n=s.notes.find(n=>!n.hit&&!n.miss),m=$("ka-rhythm-meter"),l=$("ka-rhythm-label");if(m)m.value=n?Math.max(0,Math.min(1,1-(n.at-s.time)/.85)):0;if(l)l.textContent=n?["←","↓","↑","→"][n.lane]+"  "+(n.at-s.time>.25?L("준비","Ready"):L("지금!","NOW!")):L("완료","Done");}
   if(s.type==="timing"){const fill=$("ka-meter-fill");if(fill)fill.style.left=((s.time/s.period)%1*100)+"%";}
   if(s.type==="reaction"||s.type==="catch"){const p=$("ka-round-meter");if(p)p.value=Math.min(1,(s.time-s.roundStart)/s.duration);}
+ }
+ function redrawBoard(board,s,g,reveal){
+  // Keep keyboard navigation inside the live board when its controls are rebuilt.
+  const index=Array.from(board.querySelectorAll("button")).indexOf(document.activeElement);
+  board.replaceChildren();draw(board,s,g,reveal);
+  if(index<0)return;
+  const controls=Array.from(board.querySelectorAll("button"));
+  const next=controls.slice(index).find(b=>!b.disabled)||controls.slice(0,index).find(b=>!b.disabled);
+  next?.focus({preventScroll:true});
  }
  function draw(board,s,g,reveal){
   const note=t=>board.append(el("p",t,"ka-note"));
