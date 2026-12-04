@@ -7,7 +7,7 @@
     const jackets = ["#a55630", "#39785a", "#85609a", "#3769a9", "#977329", "#a84862"];
     let socket = null, room = null, id = null, token = "", host = null, claims = {};
     let state = "offline", reason = "", retry = 0, retryTimer, welcomeTimer, lastPose = "", poseClock = 0;
-    let previousJacket = null;
+    let previousJacket = null, waitingForNetwork = false;
     function status() {
       return {state, reason, room: room?.key || "", name: room?.name || "", endpoint: room?.endpoint || "",
         count: state === "online" ? peers.size + 1 : 0};
@@ -192,6 +192,7 @@
     }
     function drop() {
       clearTimeout(welcomeTimer); clearTimeout(retryTimer);
+      waitingForNetwork = false;
       const old = socket;
       if (old) {
         old.onclose = old.onopen = old.onmessage = old.onerror = null;
@@ -215,13 +216,22 @@
       setState("retrying", "connection");
       // A phone may stay offline much longer than our normal retry window.
       // Do not spend attempts while the browser reports no network.
-      if (navigator.onLine !== false)
+      waitingForNetwork = navigator.onLine === false;
+      if (!waitingForNetwork)
         retryTimer = setTimeout(retryConnection, Math.min(12, .7 * 2 ** retry) * 1000);
     }
     function retryConnection() {
-      if (!room || socket || state !== "retrying" || navigator.onLine === false) return;
+      if (!room || socket || state !== "retrying") return;
+      if (navigator.onLine === false) { waitingForNetwork = true; return; }
+      waitingForNetwork = false;
       retry++;
       connect();
+    }
+    function recoverNetwork() {
+      if (!room || socket || state !== "retrying" || navigator.onLine === false) return;
+      clearTimeout(retryTimer);
+      retry = 0;
+      retryConnection();
     }
     function receive(message) {
       const {t} = message;
@@ -365,14 +375,14 @@
     };
     document.addEventListener("visibilitychange", () => {
       send({t: "visible", value: !document.hidden});
-      if (!document.hidden) publishPose(true);
+      if (!document.hidden) {
+        // A suspended tab may miss the online event. Resume only a retry
+        // that actually paused offline, not ordinary server backoff.
+        if (waitingForNetwork) recoverNetwork();
+        publishPose(true);
+      }
     });
-    addEventListener("online", () => {
-      if (!room || socket || state !== "retrying" || navigator.onLine === false) return;
-      clearTimeout(retryTimer);
-      retry = 0;
-      retryConnection();
-    });
+    addEventListener("online", recoverNetwork);
     addEventListener("pagehide", () => { if (room) leave(); });
     K.onFrame(dt => {
       if (state !== "online") return;

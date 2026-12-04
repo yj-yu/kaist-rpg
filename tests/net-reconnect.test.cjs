@@ -9,6 +9,7 @@ function setup() {
   const timers = new Map(), listeners = new Map(), sockets = [], statuses = [];
   let now = 0, serial = 0;
   const navigator = { onLine: true };
+  const document = {hidden:false,addEventListener(name,fn){listeners.set(name,fn);}};
   const K = {
     onBuilt(fn) { fn(); }, onFrame() {},
     emit(name, value) { if (name === "netStatus") statuses.push(value); },
@@ -29,7 +30,7 @@ function setup() {
   }
   const context = {
     window:{KRPG:K}, navigator, URL, WebSocket:WS, location:{href:"https://example.test/",protocol:"https:"},
-    I18N:{L:(ko,en)=>en}, document:{hidden:false,addEventListener(){}},
+    I18N:{L:(ko,en)=>en}, document,
     addEventListener(name,fn){listeners.set(name,fn);},
     setTimeout(fn,ms){const id=++serial;timers.set(id,{fn,at:now+ms});return id;},
     clearTimeout(id){timers.delete(id);}
@@ -46,7 +47,8 @@ function setup() {
   }
   const network = online => {navigator.onLine=online;listeners.get(online?"online":"offline")?.();};
   const join = (room="plaza")=>K.net.join({room,name:"한글",endpoint:"wss://example.test/ws"});
-  return {K,sockets,statuses,navigator,advance,network,join,last:()=>sockets[sockets.length-1]};
+  const visible = value => {document.hidden=!value;listeners.get("visibilitychange")?.();};
+  return {K,sockets,statuses,navigator,advance,network,join,visible,last:()=>sockets[sockets.length-1]};
 }
 
 let checks=0;
@@ -105,5 +107,52 @@ for(const code of [4003,4004]){
   eq(s.sockets.length,3,"network restoration bypasses pending backoff");
   s.last().welcome();s.advance(120000);
   eq(s.sockets.length,3,"pending retry cancelled after recovery");
+}
+// Mobile browser can resume with navigator.onLine=true but no online event.
+{
+  const s=setup();s.join();s.last().welcome();s.visible(false);
+  s.network(false);s.last().lose();s.advance(120000);
+  s.navigator.onLine=true;s.visible(true);
+  eq(s.sockets.length,2,"foreground resumes an offline-paused retry without online event");
+  eq(s.last().url.searchParams.get("resume"),"test-resume","foreground preserves resume token");
+  eq(s.last().url.searchParams.get("room"),"kaist-plaza","foreground preserves room");
+  eq(s.last().url.searchParams.get("name"),"한글","foreground preserves nickname");
+  s.visible(false);s.visible(true);s.network(true);
+  eq(s.sockets.length,2,"foreground and online do not duplicate sockets");
+  s.last().welcome();s.advance(120000);
+  eq(s.K.net.status().state,"online","foreground retry reaches online");
+}
+{
+  const s=setup();s.join();s.last().lose();s.visible(false);
+  s.navigator.onLine=false;s.advance(700);
+  s.visible(true);eq(s.sockets.length,1,"foreground while offline does not connect");
+  s.visible(false);s.navigator.onLine=true;s.visible(false);
+  eq(s.sockets.length,1,"hidden visibility event does not connect");
+  s.visible(true);eq(s.sockets.length,2,"foreground resumes timer that expired offline");
+}
+{
+  const s=setup();s.join();s.last().lose();s.advance(300);
+  s.visible(false);s.visible(true);
+  eq(s.sockets.length,1,"ordinary server backoff not bypassed by foreground");
+  s.advance(400);eq(s.sockets.length,2,"ordinary backoff still fires");
+}
+{
+  const s=setup();s.join();s.network(false);s.last().lose();s.K.net.leave();
+  s.navigator.onLine=true;s.visible(true);s.advance(120000);
+  eq(s.sockets.length,1,"foreground does not reopen a cancelled room");
+  eq(s.K.net.status().state,"offline","cancel stays offline on foreground");
+}
+{
+  const s=setup();s.join();s.network(false);s.last().lose();s.navigator.onLine=true;
+  s.join("other");s.visible(true);
+  eq(s.sockets.length,2,"foreground does not revive the old room");
+  eq(s.last().url.searchParams.get("room"),"kaist-other","new room stays selected");
+  s.last().welcome();s.advance(120000);eq(s.sockets.length,2,"no old timer after switching rooms");
+}
+for(const code of [4003,4004]){
+  const s=setup();s.join();s.network(false);s.last().lose(code);
+  s.navigator.onLine=true;s.visible(true);
+  eq(s.sockets.length,1,"foreground cannot retry permanent failure");
+  eq(s.K.net.status().state,"error","permanent failure stays terminal");
 }
 console.log(checks+" network reconnect checks passed");
