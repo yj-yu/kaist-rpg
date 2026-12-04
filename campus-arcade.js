@@ -11,9 +11,12 @@ K.onBuilt(()=>{
  const outdoor=g=>g.room.startsWith("outdoor:");
  const at=g=>{if(!available())return false;const e=room();if(!outdoor(g))return e?.id===g.room&&e.status==="ready";const B=buildings.get(g.site),p=K.player?.pos;return !!B&&!!p&&!e&&K.distToBuilding(B,p.x,p.z)<=8;};
  const ledger=()=>R.state.done[LEDGER]||{};
- const list=()=>A.games.map(g=>{const e=entries.get(g.room),B=buildings.get(g.site),o=e?.openings?.[0];const point=e&&o?[e.x+e.nz*o.x+e.nx*.8,e.z-e.nx*o.x+e.nz*.8]:B?.c;
-  const club=g.club?A.clubById.get(g.club):null;
-  return {...g,clubInfo:club,title:P(g.title),hint:P(g.hint),building:B,point,exists:outdoor(g)?!!B:!!e,outdoor:outdoor(g),near:at(g),clears:Number(ledger().clears?.[g.id])||0,location:[g.site,(I18N.lang==="en"&&e?.venue?.[1])||e?.venue?.[0]||(I18N.lang==="en"&&B?.b.en)||B?.b.n].filter(Boolean).join(" ")+(g.room==="museum"?L(" / 박물관 E9-1"," / Museum E9-1"):"")+(club?" / "+P(club.name)+" / "+P(club.room):"")};});
+ const labLabel=l=>l.precision==="hub"?l.site+" · "+L("학과 안내 거점 (개별 연구실 위치 미확인)","Department hub (lab location unverified)"):l.officialSite+(l.room?" "+l.room+L("호",""):"")+(l.precision==="office"?L(" · 공개 사무실 위치 (실험실 미확인)"," · published office (lab room unverified)"):l.precision==="listed"?L(" · 공개 연구 위치"," · published research location"):l.precision==="building"?L(" · 건물만 공개"," · building only"):L(" · 공개 연구실 위치"," · published lab location"))+(l.officialSite!==l.site?L(" / 게임 지도 "+l.site," / game map "+l.site):"");
+ const describeGame=g=>{if(!g)return undefined;const e=entries.get(g.room),B=buildings.get(g.site),o=e?.openings?.[0];const point=e&&o?[e.x+e.nz*o.x+e.nx*.8,e.z-e.nx*o.x+e.nz*.8]:B?.c;
+  const club=g.club?A.clubById.get(g.club):null,lab=g.lab?A.labById.get(g.lab):null;
+  return {...g,clubInfo:club,labInfo:lab,title:P(g.title),hint:P(g.hint),building:B,point,exists:outdoor(g)?!!B:!!e,outdoor:outdoor(g),near:at(g),clears:Number(ledger().clears?.[g.id])||0,location:[g.site,(I18N.lang==="en"&&e?.venue?.[1])||e?.venue?.[0]||(I18N.lang==="en"&&B?.b.en)||B?.b.n].filter(Boolean).join(" ")+(g.room==="museum"?L(" / 박물관 E9-1"," / Museum E9-1"):"")+(club?" / "+P(club.name)+" / "+P(club.room):"")+(lab?" / "+P(lab.name)+" / "+labLabel(lab):"")};};
+ const list=()=>A.games.map(describeGame);
+ const labList=()=>A.labs.map(l=>({...l,name:P(l.name),department:P(l.department),field:P(l.field),location:labLabel(l),building:buildings.get(l.site),point:buildings.get(l.site)?.c,near:at(A.byId.get(l.game.id)),game:describeGame(A.byId.get(l.game.id))}));
  const clubList=()=>{const games=new Map(list().map(g=>[g.id,g]));return A.clubs.map(c=>({...c,name:P(c.name),activity:P(c.activity),roomLabel:P(c.room),building:buildings.get(c.site),point:buildings.get(c.site)?.c,near:at(A.byId.get(c.games[0].id)),games:c.games.map(g=>games.get(g.id))}));};
  const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
  const btn=(label,fn,cls)=>{const n=el("button",label,cls);n.type="button";n.addEventListener("click",fn);return n;};
@@ -25,7 +28,7 @@ K.onBuilt(()=>{
   panel.addEventListener("keydown",e=>{
    if(session?.state.status!=="playing"||e.repeat)return;
    const s=session.state;
-   if(["maze","sokoban","club-snake"].includes(s.type)){const i=["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].indexOf(e.key);if(i>=0){e.preventDefault();input(i);}}
+   if(["maze","sokoban","club-snake","lab-route"].includes(s.type)){const i=["ArrowUp","ArrowRight","ArrowDown","ArrowLeft"].indexOf(e.key);if(i>=0){e.preventDefault();input(i);}}
    else if(s.type==="timing"&&e.code==="Space"&&e.target.tagName!=="BUTTON"){e.preventDefault();input(0);}
    else if(["reaction","catch","rhythm"].includes(s.type)&&["1","2","3","4"].includes(e.key)){e.preventDefault();input(Number(e.key)-1);}
   });
@@ -47,6 +50,7 @@ K.onBuilt(()=>{
   const g=A.byId.get(id);if(!panel?.open||!g||!at(g))return false;
   if(timer!==null)clearInterval(timer);session=A.create(id);credited=false;seen=-1;phase="";last=performance.now();
   panel.replaceChildren(el("h2",g.icon+" "+P(g.title)),el("p",P(g.hint)));if(g.club){const c=A.clubById.get(g.club);panel.append(el("small",P(c.name)+" · "+c.site+" "+P(c.room)+" / "+L("가상 동아리 체험","Fictional club activity")));}
+  if(g.lab){const l=A.labById.get(g.lab);panel.append(el("small",P(l.name)+" · "+P(l.field)+" / "+labLabel(l)+" / "+L("가상 연구 체험","Fictional research activity")));}
   const head=el("div",null,"ka-head");head.id="ka-game-head";const score=el("strong");score.id="ka-score";const time=el("span");time.id="ka-time";head.append(score,time);
   const board=el("div",null,"ka-board");board.id="ka-game-board";const msg=el("p",null,"ka-result");msg.id="ka-result";msg.setAttribute("aria-live","polite");
   panel.append(head,board,msg,btn(L("나가기","Exit"),close));
@@ -72,7 +76,7 @@ K.onBuilt(()=>{
    if(timer!==null){clearInterval(timer);timer=null;}
    if(phase==="finished")return;phase="finished";const won=s.status==="won",xp=won?pay():0;
    msg.textContent=won?(xp?L("성공! +","Cleared! +")+xp+" XP":L("성공! 오늘의 반복 XP 한도에 도달했어요.","Cleared! Daily repeat XP limit reached.")):L("이번 도전은 끝났어요. 다시 도전해 보세요.","Round over. Try again.");
-   board.replaceChildren(el("div",won?"🏆":"↻","ka-celebrate"),btn(L("다시 도전","Play again"),()=>begin(g.id),"ka-primary"),btn(L("다른 게임","Other games"),()=>{close();if(g.club)K.gwanakUI?.openMenu("clubs");else if(outdoor(g))K.gwanakUI?.openMenu("arcade");else openRoom();}));return;
+   board.replaceChildren(el("div",won?"🏆":"↻","ka-celebrate"),btn(L("다시 도전","Play again"),()=>begin(g.id),"ka-primary"),btn(L("다른 게임","Other games"),()=>{close();if(g.lab)K.gwanakUI?.openLab?.(g.lab);else if(g.club)K.gwanakUI?.openMenu("clubs");else if(outdoor(g))K.gwanakUI?.openMenu("arcade");else openRoom();}));return;
   }
   const reveal=s.revealUntil!=null&&s.time<s.revealUntil;
   const mode=s.type==="sequence"||s.type==="order"?(reveal?"reveal":"input"):s.type;
@@ -89,6 +93,38 @@ K.onBuilt(()=>{
   const submit=(label,v)=>board.append(btn(label,()=>input(v),"ka-primary"));
   const arrows=()=>buttons(["↑","→","↓","←"].map((x,i)=>[x,i]),4);
   const boardCells=(labels,n)=>{const grid=el("div",null,"ka-maze");grid.style.setProperty("--cols",String(n));labels.forEach(x=>grid.append(el("span",x,x==="■"?"wall":"path")));board.append(grid);return grid;};
+  if(s.type==="lab-heat"){
+   note(L("네 방향 이웃의 평균으로 중앙 온도를 복원하세요.","Recover the central temperature from its four neighbors."));boardCells(s.grid.map(v=>v===null?"?":String(v)),3);group(s.choices.map(v=>v+"°"),4);return;
+  }
+  if(s.type==="lab-signal"){
+   note(L("기준 신호와 절대 편차의 합이 가장 작은 관측을 고르세요.","Choose the observation with the smallest total absolute deviation."));boardCells(s.reference.map(String),6);buttons(s.traces.map((row,i)=>[String.fromCharCode(65+i)+" · "+row.join("  "),i]),1);return;
+  }
+  if(s.type==="lab-assign"){
+   note(L("자원 1–3을 작업 A–C에 하나씩 배정하세요. 비용의 합을 최소화하세요.","Assign resources 1–3 to jobs A–C, minimizing total cost."));
+   boardCells(["","1","2","3",...s.cost.flatMap((row,i)=>[String.fromCharCode(65+i),...row.map(String)])],4);
+   note(L("배정 ","Assignment ")+(s.chosen.map((j,i)=>String.fromCharCode(65+i)+"→"+(j+1)).join(" / ")||"—"));
+   buttons([0,1,2].map(i=>[L("자원 ","Resource ")+(i+1),i,s.chosen.includes(i)||s.chosen.length===3]),3);buttons([[L("되돌리기","Undo"),4,!s.chosen.length],[L("평가","Evaluate"),3,s.chosen.length!==3]],2);return;
+  }
+  if(s.type==="lab-route"){
+   note(L("장애물을 피해 목표까지 이동하세요. 남은 이동 ","Avoid obstacles and reach the goal. Moves left ")+(s.budget-s.moves));boardCells(s.grid.map((v,i)=>i===s.pos?"🤖":i===s.exit?"🎯":v?"■":"·"),6);arrows();return;
+  }
+  if(s.type==="lab-fusion"){
+   note(L("시각 센서: ","Visual sensor: ")+s.shape+" / "+L("열 센서: ","Thermal sensor: ")+(s.thermal==="H"?L("높음","High"):L("낮음","Low")));note(L("두 관측을 동시에 만족하는 대상을 선택하세요.","Select the target satisfying both observations."));buttons(s.targets.map(([shape,t],i)=>[shape+" · "+(t==="H"?L("높음","High"):L("낮음","Low")),i]),2);return;
+  }
+  if(s.type==="lab-classify"){
+   note(L("분류 경계: x + 2y ≥ ","Decision boundary: x + 2y ≥ ")+s.threshold+L("이면 B, 아니면 A"," → B; otherwise A"));board.append(el("div","x = "+s.features[0]+"   y = "+s.features[1],"ka-memory"));group(["A","B"],2);return;
+  }
+  if(s.type==="lab-parity"){
+   note(L("각 검사 그룹의 합이 짝수여야 합니다. 실패한 그룹을 비교해 뒤집힌 비트를 고르세요.","Each check group must have even parity. Compare failed groups and choose the flipped bit."));
+   note(["1,3,5,7","2,3,6,7","4,5,6,7"].map((x,i)=>"["+x+"] "+(s.checks[i]?L("홀수","Odd"):L("짝수","Even"))).join(" / "));
+   buttons(s.bits.map((v,i)=>[(i+1)+": "+v,i]),7);return;
+  }
+  if(s.type==="lab-cache"){
+   const label=p=>p===null?"—":String.fromCharCode(65+p),req=s.requests[s.index];note(L("요청 ","Request ")+(s.index+1)+"/"+s.requests.length+" · "+label(req));note(L("다음 요청 ","Next requests ")+s.requests.slice(s.index+1,s.index+3).map(label).join(" → "));note(L("적중이면 해당 슬롯, 미스면 교체할 슬롯을 선택하세요.","On a hit choose its slot; on a miss choose a replacement slot."));buttons(s.slots.map((p,i)=>[L("슬롯 ","Slot ")+(i+1)+": "+label(p),i,s.slots.includes(req)&&p!==req]),2);return;
+  }
+  if(s.type==="lab-seq"){
+   const symbols=["◆","●","▲","◇","★"];note(L("반복 패턴을 찾아 빈칸의 기호를 선택하세요.","Infer the repeating pattern and fill the missing symbol."));boardCells(s.symbols.map(v=>v<0?"?":symbols[v]),5);group(symbols,5);return;
+  }
   if(s.type==="curling"){
    note(L("횡풍 ","Crosswind ")+s.wind+" / "+L("표적 방향 ","Target lane ")+s.targetX+" / "+L("표적 거리 ","Target distance ")+s.targetP);
    note(L("방향 선택 (왼쪽 ↔ 오른쪽)","Choose direction (left ↔ right)"));
@@ -181,7 +217,7 @@ K.onBuilt(()=>{
  }
  function interact(){return openRoom();}
  function prompt(){const e=room();return e?.status==="ready"&&available()&&A.games.some(g=>g.room===e.id)?L("🎮 실내 미니게임","🎮 Indoor arcade"):null;}
- K.on("visit",({B})=>{const games=A.games.filter(g=>!g.club&&outdoor(g)&&buildings.get(g.site)===B);if(!games.length)return;Promise.resolve().then(()=>{const card=$("card"),row=card?.querySelector(".row");if(!row||card.hidden)return;card.querySelector("#ka-outdoor-card")?.remove();const box=el("div",null,"fact");box.id="ka-outdoor-card";box.append(el("strong",L("🎮 야외 챌린지","🎮 Outdoor challenges")));for(const g of games){const b=btn(P(g.title),()=>openGame(g.id));b.dataset.gameId=g.id;box.append(b);}row.before(box);});});
+ K.on("visit",({B})=>{const games=A.games.filter(g=>!g.club&&!g.lab&&outdoor(g)&&buildings.get(g.site)===B);if(!games.length)return;Promise.resolve().then(()=>{const card=$("card"),row=card?.querySelector(".row");if(!row||card.hidden)return;card.querySelector("#ka-outdoor-card")?.remove();const box=el("div",null,"fact");box.id="ka-outdoor-card";box.append(el("strong",L("🎮 야외 챌린지","🎮 Outdoor challenges")));for(const g of games){const b=btn(P(g.title),()=>openGame(g.id));b.dataset.gameId=g.id;box.append(b);}row.before(box);});});
  K.on("visit",({B})=>{
   const clubs=A.clubs.filter(c=>buildings.get(c.site)===B);if(!clubs.length)return;
   Promise.resolve().then(()=>{
@@ -199,6 +235,20 @@ K.onBuilt(()=>{
    };select.onchange=refresh;box.append(select,details);refresh();row.before(box);
   });
  });
- K.arcade={list,clubs:clubList,openRoom,openGame,interact,prompt,game:id=>list().find(g=>g.id===id),room,at:id=>{const g=A.byId.get(id);return !!g&&at(g);}};
+ K.on("visit",({B})=>{
+  const labs=A.labs.filter(l=>buildings.get(l.site)===B);if(!labs.length)return;
+  Promise.resolve().then(()=>{
+   const card=$("card"),row=card?.querySelector(".row");if(!row||card.hidden)return;card.querySelector("#ka-lab-card")?.remove();
+   const box=el("section",null,"fact");box.id="ka-lab-card";box.style.display="grid";box.style.gap="8px";
+   box.append(el("strong",L("🧪 연구실 도감 · 가상 연구 체험","🧪 Research lab atlas · fictional activities")),el("small",L("공개 위치 자료를 안내합니다. 실제 실험실 내부가 아닌 해당 건물 앞 체험입니다.","Published locations are reference information; activities take place at the building exterior, not inside a real lab.")));
+   const select=el("select");select.id="ka-lab-select";select.setAttribute("aria-label",L("연구실 선택","Choose research lab"));
+   for(const l of labs){const o=el("option",P(l.department)+" / "+P(l.name));o.value=l.id;select.append(o);}
+   const details=el("div",null,"ka-club-detail"),refresh=()=>{const l=A.labById.get(select.value),g=A.byId.get(l.game.id);details.replaceChildren(el("b",P(l.name)),el("p",P(l.field)),el("small",labLabel(l)));
+    const a=el("a",L("연구실·위치 공개 자료","Public lab/location source"));a.href=l.source;a.target="_blank";a.rel="noopener noreferrer";details.append(a);
+    const play=btn(g.icon+" "+P(g.title),()=>openGame(g.id));play.dataset.gameId=g.id;play.disabled=!at(g);details.append(play,btn(L("연구 스토리 및 상세 정보","Research story and details"),()=>K.gwanakUI?.openLab?.(l.id)));
+   };select.onchange=refresh;box.append(select,details);refresh();row.before(box);
+  });
+ });
+ K.arcade={list,clubs:clubList,labs:labList,labLabel,openRoom,openGame,interact,prompt,game:id=>describeGame(A.byId.get(id)),room,at:id=>{const g=A.byId.get(id);return !!g&&at(g);}};
 });
 })();
