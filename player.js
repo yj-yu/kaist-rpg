@@ -186,10 +186,15 @@
     }
     const spawn = findLanding(P.pos.x, P.pos.z) || [P.pos.x, P.pos.z];
     let checkSpawn = true;
+    let pendingIndoorRestore = null;
+    const canRestoreIndoor = ({x,z}) => Math.hypot(P.pos.x-x,P.pos.z-z)<.08 &&
+      !P.jumping && !K.vehicles?.active && !K.vehicles?.transition &&
+      !K.combat?.down && !K.combat?.recovering && !K.waterbirds?.possessed;
     let jumpHeight = 0, jumpVelocity = 0;
     const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };
     Object.defineProperty(P, "jumping", { get: () => jumpHeight > 0 || jumpVelocity > 0 });
     P.respawn = () => {
+      pendingIndoorRestore = null;
       K.waterbirds?.releaseGoose?.();
       eyeLevel = false;
       resetJump();
@@ -208,13 +213,18 @@
         const entryX=room ? room.x+mouth.x*room.nz+.8*room.nx : s.x;
         const entryZ=room ? room.z-mouth.x*room.nx+.8*room.nz : s.z;
         const [x,z]=findLanding(entryX,entryZ) || spawn;
-        // A saved indoor position is restored once the room exists. Walking away cancels the restore.
-        if(room)K.interiors.load(room).then(ready=>{
-          if(!ready || Math.hypot(P.pos.x-x,P.pos.z-z)>=.08)return;
-          // A furnishing may now occupy a spot saved in an older floor plan.
-          const landing=findLanding(s.x,s.z,(px,pz)=>K.interiors.roomAt(px,pz)!==room || blocked(px,pz));
-          if(landing)P.pos.set(landing[0],hAt(...landing),landing[1]);
-        });
+        // Keep the indoor save until loading finishes or the player leaves the fallback.
+        if(room){
+          const restore = pendingIndoorRestore = {x,z};
+          K.interiors.load(room).then(ready=>{
+            if(pendingIndoorRestore!==restore)return;
+            pendingIndoorRestore=null;
+            if(!ready || !canRestoreIndoor(restore))return;
+            // A furnishing may now occupy a spot saved in an older floor plan.
+            const landing=findLanding(s.x,s.z,(px,pz)=>K.interiors.roomAt(px,pz)!==room || blocked(px,pz));
+            if(landing)P.pos.set(landing[0],hAt(...landing),landing[1]);
+          },()=>{if(pendingIndoorRestore===restore)pendingIndoorRestore=null;});
+        }
         P.pos.set(x, hAt(x, z), z);
         P.yaw = P.cam.yaw = Number.isFinite(s.yaw) ? s.yaw : 0;
       }
@@ -381,6 +391,7 @@
       const angle = Math.atan2(dx, dz) - P.yaw;
       P.yaw += Math.atan2(Math.sin(angle), Math.cos(angle)) * Math.min(1, seconds * 12);
       const distance = Math.hypot(P.pos.x - oldX, P.pos.z - oldZ);
+      if(distance>1e-6)pendingIndoorRestore=null;
       P.speed = distance / seconds; walkT += distance * 1.6;
     }
     function walkFrame(dt, end, wallDt) {
@@ -502,7 +513,8 @@
         }
       }
       K.followShadow(P.pos.x, P.pos.z);
-      if (!entry && !K.combat.down && !K.waterbirds?.possessed && (saveT += dt) > 3) { saveT = 0; try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {} }
+      if(pendingIndoorRestore && !canRestoreIndoor(pendingIndoorRestore))pendingIndoorRestore=null;
+      if (!pendingIndoorRestore && !entry && !K.combat.down && !K.waterbirds?.possessed && (saveT += dt) > 3) { saveT = 0; try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {} }
     });
   });
 
