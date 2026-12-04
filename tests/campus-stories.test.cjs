@@ -13,7 +13,7 @@ function runStoryTests(src,data,campus,ui,html,rules){
   new Function("window","I18N","localStorage","fetch","document",src)({KRPG:K,KaistArcadeRules:rules},{lang,L:(a,b)=>lang==="en"?b:a},store,()=>new Promise(()=>{}),{currentScript:null});
   hooks.forEach(f=>f());K.campusStories.load(data);return {K,Q:K.campusStories,move:b=>{K.player.pos={x:b.c[0],z:b.c[1]}},snapshot:()=>({xp,done:K.rpg.state.done}),get xp(){return xp;}};
  }
- let t=boot(),Q=t.Q;ok(Q.status().total===130,"quest count");ok(Q.status().completed===0,"initial state");ok(Q.list().length===130,"list");
+ let t=boot(),Q=t.Q;ok(Q.status().total===170,"quest count");ok(Q.status().completed===0,"initial state");ok(Q.list().length===170,"list");
  const covered=new Set(data.quests.flatMap(q=>q.steps.map(s=>bySite.get(s.site))));ok(B.every(b=>covered.has(b)),"every numbered building");
  ok(!Q.start("farewell"),"locked quest");ok(Q.start("arrival"),"start");ok(!Q.start("history"),"single tracked quest");ok(!Q.answer("arrival",0,0,bySite.get("E11")),"wrong building");
  let a=Q.status().active;t.move(a.building);ok(Q.answer(a.id,a.step,0,a.building),"step 1");ok(Q.status().active.step===1,"progress");
@@ -46,10 +46,10 @@ function runStoryTests(src,data,campus,ui,html,rules){
   }
   xp+=q.xp;ok(t.xp===xp,"XP once");ok(!Q.start(q.id),"no replay XP");pending.delete(q.id);
  }
- ok(steps===310,"stage count");ok(Q.status().completed===130&&!Q.status().active,"all complete");ok(Q.list().filter(q=>q.decision).length===7,"saved branching choices");t=boot("ko",t.snapshot());ok(t.Q.status().completed===130&&t.xp===xp,"save persistence");
+ ok(steps===430,"stage count");ok(Q.status().completed===170&&!Q.status().active,"all complete");ok(Q.list().filter(q=>q.decision).length===22,"saved branching choices");t=boot("ko",t.snapshot());ok(t.Q.status().completed===170&&t.xp===xp,"save persistence");
  ok(html.indexOf('src="campus-stories.js"')>=0&&html.indexOf('src="campus-stories.js"')<html.indexOf('src="gwanak-ui-adapter.js"'),"script order");
  for(const marker of ['stories?.status()','stories.start(q.id)','focusDestination(a.building,a.building.c,a.location)','K.on("campusStory"','story.title'])ok(ui.includes(marker),"UI hook "+marker);
- return {checks:count,quests:130,steps,xp,covered:covered.size};
+ return {checks:count,quests:170,steps,xp,covered:covered.size};
 }
 
 console.log("Campus story regression:",runStoryTests(read("campus-stories.js"),JSON.parse(read("content/campus-stories.json")),JSON.parse(read("campus.json")),read("gwanak-ui-adapter.js"),read("index.html"),root.KaistArcadeRules));
