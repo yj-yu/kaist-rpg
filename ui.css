@@ -270,3 +270,9 @@ dialog.travel button.ghost{background:#1d2a3e;padding:9px 10px}
 #hud #campus-ox .ox-O{color:#8cc0ff;opacity:1}
 #hud #campus-ox .ox-X{color:#ff9a90;opacity:1}
 @media (max-width:700px){#hud #campus-ox{left:8px;transform:none;top:240px;width:calc(100vw - 150px);font-size:12px;padding:6px 10px}#hud #campus-ox .ox-q{font-size:13px}}
+/* campus-rps.js 가위바위보 카드 */
+#campus-rps{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:61;background:rgba(20,28,40,.95);color:#fff;border:1px solid #ffc65a;border-radius:10px;padding:10px 12px;max-width:min(92vw,380px);box-shadow:0 4px 16px rgba(0,0,0,.4);font-size:14px}
+#campus-rps p{margin:0 0 8px}
+#campus-rps .rps-row{display:flex;flex-wrap:wrap;gap:6px}
+#campus-rps button{padding:7px 12px;border-radius:8px;border:0;background:#e9a52c;color:#1b1b1b;font:inherit;font-weight:700;cursor:pointer}
+#campus-rps button.rps-no{background:#4a5566;color:#fff;font-weight:400}
