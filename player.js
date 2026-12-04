@@ -382,8 +382,11 @@
     const tp = new Map(); let pinch = 0;
     cv.addEventListener("touchstart", e => { for (const t of e.changedTouches) tp.set(t.identifier, { x: t.clientX, y: t.clientY }); if (tp.size === 2) { const [a, b] = [...tp.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } }, { passive: true });
     cv.addEventListener("touchmove", e => {
+      // A touch held across clearInput (e.g. goose possession) no longer owns the camera.
+      const moved = Array.from(e.changedTouches).filter(t => tp.has(t.identifier));
+      if (!moved.length) return;
       if (tp.size === 2) {
-        for (const t of e.changedTouches) tp.set(t.identifier, { x: t.clientX, y: t.clientY });
+        for (const t of moved) tp.set(t.identifier, { x: t.clientX, y: t.clientY });
         const [a,b] = [...tp.values()], distance = Math.hypot(a.x-b.x, a.y-b.y);
         if (distance > 0 && (!pinch || Math.abs(distance-pinch) >= 2)) {
           if (pinch) zoom(pinch/distance);
@@ -392,9 +395,13 @@
         return;
       }
       freeLook = 2;
-      for (const t of e.changedTouches) { const o = tp.get(t.identifier); if (!o) continue; P.cam.yaw -= (t.clientX - o.x) * .006; tilt(t.clientY - o.y); tp.set(t.identifier, { x: t.clientX, y: t.clientY }); }
+      for (const t of moved) { const o = tp.get(t.identifier); P.cam.yaw -= (t.clientX - o.x) * .006; tilt(t.clientY - o.y); tp.set(t.identifier, { x: t.clientX, y: t.clientY }); }
     }, { passive: true });
-    function endTouch(e) { for (const t of e.changedTouches) tp.delete(t.identifier); pinch = 0; }
+    function endTouch(e) {
+      let ended = false;
+      for (const t of e.changedTouches) if (tp.delete(t.identifier)) ended = true;
+      if (ended) pinch = 0;
+    }
     cv.addEventListener("touchend", endTouch, { passive: true });
     cv.addEventListener("touchcancel", endTouch, { passive: true });
     function clearInput() {

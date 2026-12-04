@@ -76,7 +76,8 @@ function checkFocusTransitions(source, assert, modernOrientation = true) {
     vehicles:{active:true,setSpecial:(control,on)=>{specials[control]=on;}},
     combat:{}, waterbirds:{}, emit(){}};
   const P = {cam:{yaw:0}};
-  const state = register(doc, windowEvents.addEventListener.bind(windowEvents), K, P, ()=>({matches:true}), ()=>{}, ()=>{}, 0,
+  const zooms = [];
+  const state = register(doc, windowEvents.addEventListener.bind(windowEvents), K, P, ()=>({matches:true}), ()=>{}, v=>zooms.push(v), 0,
     modernOrientation ? {orientation} : undefined);
   const game = {matches:()=>false,closest:()=>null};
   const editor = {matches:()=>true,closest:()=>({})};
@@ -222,6 +223,39 @@ function checkFocusTransitions(source, assert, modernOrientation = true) {
   boost.fire("pointerup",{pointerId:31});
   check(specials.boost===false,"keyboard held from previous vehicle cannot keep touch boost on");
   windowEvents.fire("keyup",{code:"ControlLeft",timeStamp:33});
+  // Both entering and leaving goose form call the real P.clearInput().
+  const finger=(identifier,clientX,clientY=0)=>({identifier,clientX,clientY});
+  const touch=(type,...changedTouches)=>canvas.fire(type,{changedTouches});
+  const near=(a,b)=>Math.abs(a-b)<1e-9;
+  K.vehicles.active=null; P.clearInput();
+  touch("touchstart",finger(101,10));
+  K.waterbirds.possessed={}; P.clearInput();
+  touch("touchstart",finger(102,0),finger(103,100));
+  const yaw=P.cam.yaw, before=zooms.length;
+  touch("touchmove",finger(101,30));
+  check(zooms.length===before && P.cam.yaw===yaw,"discarded human finger cannot move the goose camera");
+  touch("touchmove",finger(103,120));
+  check(zooms.length===before+1 && near(zooms.at(-1),100/120) && P.cam.yaw===yaw,"discarded human finger must not become a third pinch contact");
+  touch("touchend",finger(101,30));
+  touch("touchmove",finger(103,140));
+  check(zooms.length===before+2 && near(zooms.at(-1),120/140),"discarded human touchend must not reset the active pinch");
+  K.waterbirds.possessed=null; P.clearInput();
+  touch("touchstart",finger(104,0),finger(105,100));
+  touch("touchmove",finger(102,50),finger(105,125));
+  check(zooms.length===before+3 && near(zooms.at(-1),100/125) && P.cam.yaw===yaw,"mixed stale goose and fresh human touches preserve two-finger zoom");
+  touch("touchcancel",finger(103,140));
+  touch("touchmove",finger(105,150));
+  check(zooms.length===before+4 && near(zooms.at(-1),125/150),"discarded goose touchcancel must not reset the human pinch");
+  touch("touchend",finger(104,0));
+  touch("touchmove",finger(105,160));
+  check(near(P.cam.yaw,yaw-.06) && zooms.length===before+4,"remaining tracked finger resumes normal camera pan");
+  touch("touchcancel",finger(105,160));
+  const stopped=P.cam.yaw;
+  touch("touchmove",finger(105,180),finger(102,80));
+  check(P.cam.yaw===stopped && zooms.length===before+4,"cancelled fingers cannot pan or zoom");
+  touch("touchstart",finger(106,0),finger(107,100));
+  touch("touchmove",finger(107,110));
+  check(zooms.length===before+5 && near(zooms.at(-1),100/110),"fresh pinch after cancellation works");
   return n;
 }
 console.log(checkFocusTransitions(source,assert)+" player input transition checks passed (Screen Orientation API)");
