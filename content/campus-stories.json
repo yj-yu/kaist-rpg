@@ -20373,14 +20373,14 @@
    ],
    "steps": [
     {
-     "site": "W1-1",
+     "site": "W8",
      "text": [
       "가상의 에너지 프로젝트가 제한된 자원으로 가장 높은 효과를 내도록 조합을 선택하자.",
       "Choose the highest-value toy project set within its resource budget."
      ]
     },
     {
-     "site": "W1-1",
+     "site": "W8",
      "game": "lab-mse-les",
      "text": [
       "에너지 한도 안에서 작업을 선택해 보상 합을 최대로 만들고 제출하세요.",
@@ -20392,7 +20392,7 @@
      ]
     },
     {
-     "site": "W1-1",
+     "site": "W8",
      "text": [
       "가상 자원 배분의 결과를 기록했다.",
       "The fictional allocation is recorded."
@@ -20511,14 +20511,14 @@
    ],
    "steps": [
     {
-     "site": "W1-1",
+     "site": "W1",
      "text": [
       "가상의 두 특징과 분류 기준으로 소재 후보를 나누자. 실제 물질의 성능 예측은 아니다.",
       "Classify fictional material candidates using two features, not real predictions."
      ]
     },
     {
-     "site": "W1-1",
+     "site": "W1",
      "game": "lab-mse-cmdd",
      "text": [
       "주어진 결정 경계로 데이터를 분류해 10번 중 8번 성공하세요.",
@@ -20530,7 +20530,7 @@
      ]
     },
     {
-     "site": "W1-1",
+     "site": "W1",
      "text": [
       "가상 소재 분류 결과를 남겼다.",
       "The toy material classification is saved."
@@ -21638,6 +21638,282 @@
      "text": [
       "가상 전시 기획 결과를 저장했다.",
       "The toy exhibit plan is saved."
+     ],
+     "ending": [
+      "연구실 체험 완료!",
+      "Research lab activity complete!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lab-ee-neuromorphicdevices",
+   "category": "lab",
+   "lab": "ee-neuromorphicdevices",
+   "requires": [],
+   "title": [
+    "신경망 모사 소자 및 회로 개발 연구실: 뉴런 모사 스위치",
+    "Neuromorphic Device and Circuit Lab: Neural-inspired switch"
+   ],
+   "npc": [
+    "가상 연구실 안내자",
+    "Fictional research guide"
+   ],
+   "steps": [
+    {
+     "site": "E3",
+     "text": [
+      "가상 뉴런 모사 회로의 두 목표 출력을 만족하는 입력을 고르자. 실제 소자 동작을 모사한 것은 아니다.",
+      "Choose inputs for two abstract logic constraints in a neural-inspired toy circuit."
+     ]
+    },
+    {
+     "site": "E3",
+     "game": "lab-ee-neuromorphicdevices",
+     "text": [
+      "두 논리식의 목표 출력에 맞는 A, B, C 입력 조합을 선택하세요. 6번 중 5번 성공.",
+      "Choose A, B and C inputs satisfying both logic outputs. Solve 5 of 6."
+     ],
+     "ending": [
+      "가상 실험 성공! 연구 기록을 확인하자.",
+      "Virtual experiment cleared! Review the research record."
+     ]
+    },
+    {
+     "site": "E3",
+     "text": [
+      "가상 회로의 검증 결과를 저장했다.",
+      "The toy circuit result is saved."
+     ],
+     "ending": [
+      "연구실 체험 완료!",
+      "Research lab activity complete!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lab-ee-integratednano",
+   "category": "lab",
+   "lab": "ee-integratednano",
+   "requires": [],
+   "title": [
+    "집적 나노포토닉스 연구실: 재구성 가능한 광경로",
+    "Integrated Nanophotonics Lab: Reconfigurable optical path"
+   ],
+   "npc": [
+    "가상 연구실 안내자",
+    "Fictional research guide"
+   ],
+   "steps": [
+    {
+     "site": "E3-3",
+     "text": [
+      "가상 광학 회로의 거울을 바꾸어 검출기에 빛을 전달하자.",
+      "Route light to the detector in a toy programmable circuit."
+     ]
+    },
+    {
+     "site": "E3-3",
+     "game": "lab-ee-integratednano",
+     "text": [
+      "거울을 회전해 검출기에 빛을 전달.",
+      "Rotate mirrors to guide light to a detector."
+     ],
+     "ending": [
+      "가상 실험 성공! 연구 기록을 확인하자.",
+      "Virtual experiment cleared! Review the research record."
+     ]
+    },
+    {
+     "site": "E3-3",
+     "text": [
+      "가상 광경로의 성공 상태를 기록했다.",
+      "The successful toy optical route is recorded."
+     ],
+     "ending": [
+      "연구실 체험 완료!",
+      "Research lab activity complete!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lab-ee-foel",
+   "category": "lab",
+   "lab": "ee-foel",
+   "requires": [],
+   "title": [
+    "플렉서블 광전자연구실: 유연 광센서의 신호 정리",
+    "Flexible Optoelectronics Laboratory: Flexible optical sensor signal"
+   ],
+   "npc": [
+    "가상 연구실 안내자",
+    "Fictional research guide"
+   ],
+   "steps": [
+    {
+     "site": "E3",
+     "text": [
+      "가상의 유연 광센서의 간섭을 위상 선택으로 낮춰보자.",
+      "Reduce interference in a toy flexible optical sensor by choosing a phase."
+     ]
+    },
+    {
+     "site": "E3",
+     "game": "lab-ee-foel",
+     "text": [
+      "네 위상 후보 중 합성 신호의 절대값 합이 최소인 후보를 6번 중 5번 고르세요.",
+      "Choose the phase minimizing the summed absolute residual in 5 of 6 rounds."
+     ],
+     "ending": [
+      "가상 실험 성공! 연구 기록을 확인하자.",
+      "Virtual experiment cleared! Review the research record."
+     ]
+    },
+    {
+     "site": "E3",
+     "text": [
+      "가상 신호의 잔류 오차를 기록했다.",
+      "The residual toy error is logged."
+     ],
+     "ending": [
+      "연구실 체험 완료!",
+      "Research lab activity complete!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lab-ee-vlsi",
+   "category": "lab",
+   "lab": "ee-vlsi",
+   "requires": [],
+   "title": [
+    "VLSI Research Lab: AI 가속기의 메모리 미스",
+    "VLSI Research Lab: AI accelerator cache miss"
+   ],
+   "npc": [
+    "가상 연구실 안내자",
+    "Fictional research guide"
+   ],
+   "steps": [
+    {
+     "site": "E3",
+     "text": [
+      "가상 AI 가속기가 두 캐시 슬롯만 사용한다. 요청을 보며 교체 결정을 내려 적중률을 높이자.",
+      "Increase toy accelerator cache hits with only two slots."
+     ]
+    },
+    {
+     "site": "E3",
+     "game": "lab-ee-vlsi",
+     "text": [
+      "두 캐시 슬롯을 관리해 10회 접근 중 4회 이상 적중.",
+      "Manage two cache slots for at least four hits in ten accesses."
+     ],
+     "ending": [
+      "가상 실험 성공! 연구 기록을 확인하자.",
+      "Virtual experiment cleared! Review the research record."
+     ]
+    },
+    {
+     "site": "E3",
+     "text": [
+      "가상 메모리 적중률을 저장했다.",
+      "The toy memory hit rate is recorded."
+     ],
+     "ending": [
+      "연구실 체험 완료!",
+      "Research lab activity complete!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lab-ee-adaptive-ml",
+   "category": "lab",
+   "lab": "ee-adaptive-ml",
+   "requires": [],
+   "title": [
+    "가변적 기계학습 알고리즘 연구실: 작아진 가상 모델의 숫자",
+    "Adaptive Machine Learning Algorithms Lab: Smaller toy model numbers"
+   ],
+   "npc": [
+    "가상 연구실 안내자",
+    "Fictional research guide"
+   ],
+   "steps": [
+    {
+     "site": "N1",
+     "text": [
+      "가상 모델의 값을 낮은 정밀도의 코드로 근사하자. 가장 가까운 값을 선택해 오차를 줄여보자.",
+      "Approximate toy model values with discrete codes using nearest rounding."
+     ]
+    },
+    {
+     "site": "N1",
+     "game": "lab-ee-adaptive-ml",
+     "text": [
+      "0~7 코드 중 입력 전압을 가장 가까운 단계로 반올림한 코드를 8번 중 6번 고르세요.",
+      "Round the input voltage to the nearest code from 0 to 7 in 6 of 8 rounds."
+     ],
+     "ending": [
+      "가상 실험 성공! 연구 기록을 확인하자.",
+      "Virtual experiment cleared! Review the research record."
+     ]
+    },
+    {
+     "site": "N1",
+     "text": [
+      "가상 양자화 결과를 기록했다.",
+      "The toy quantization result is logged."
+     ],
+     "ending": [
+      "연구실 체험 완료!",
+      "Research lab activity complete!"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lab-bio-conncs",
+   "category": "lab",
+   "lab": "bio-conncs",
+   "requires": [],
+   "title": [
+    "Connectomics and Neural Circuit Structure Lab: 어긋난 가상 뇌지도 프레임",
+    "CONNCS Lab: Shifted toy brain-map frames"
+   ],
+   "npc": [
+    "가상 연구실 안내자",
+    "Fictional research guide"
+   ],
+   "steps": [
+    {
+     "site": "E6-3",
+     "text": [
+      "가상 신경회로 지도 두 장의 위치를 맞춰보자. 실제 뇌 영상이나 의료 데이터는 사용하지 않는다.",
+      "Align two synthetic neural-map frames without real biological or medical data."
+     ]
+    },
+    {
+     "site": "E6-3",
+     "game": "lab-bio-conncs",
+     "text": [
+      "화살표로 이동한 5×5 점 패턴을 기준 패턴과 정렬하세요. 12회 이내에 성공하세요.",
+      "Use arrows to align a shifted 5×5 dot pattern to the reference within 12 moves."
+     ],
+     "ending": [
+      "가상 실험 성공! 연구 기록을 확인하자.",
+      "Virtual experiment cleared! Review the research record."
+     ]
+    },
+    {
+     "site": "E6-3",
+     "text": [
+      "합성 지도 정합 결과를 남겼다.",
+      "The synthetic map registration is recorded."
      ],
      "ending": [
       "연구실 체험 완료!",
