@@ -66,7 +66,7 @@ function checkFocusTransitions(source, assert, modernOrientation = true) {
     setPointerCapture(){}, getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}});
   const windowEvents = element(), doc = element(), canvas = element(), orientation = element();
   const elements = Object.fromEntries(["card","stick","b-punch","b-act"].map(id=>[id,element()]));
-  const specials = {};
+  const specials = {}; let punches=0, honks=0, sieges=0, acts=0;
   doc.getElementById=id=>elements[id];
   doc.querySelector=()=>null;
   const boost=element(), lift=element(), roof=element();
@@ -74,7 +74,7 @@ function checkFocusTransitions(source, assert, modernOrientation = true) {
   doc.querySelectorAll=()=>[boost,lift,roof];
   const K = {renderer:{domElement:canvas}, mobile:true,
     vehicles:{active:true,setSpecial:(control,on)=>{specials[control]=on;}},
-    combat:{}, waterbirds:{}, emit(){}};
+    combat:{punch(){punches++;}}, waterbirds:{honk(){if(this.possessed){honks++;return true;}return false;}, beginSiege(){sieges++;}}, emit(type){if(type==="act")acts++;}};
   const P = {cam:{yaw:0}};
   const zooms = [];
   const state = register(doc, windowEvents.addEventListener.bind(windowEvents), K, P, ()=>({matches:true}), ()=>{}, v=>zooms.push(v), 0,
@@ -256,6 +256,45 @@ function checkFocusTransitions(source, assert, modernOrientation = true) {
   touch("touchstart",finger(106,0),finger(107,100));
   touch("touchmove",finger(107,110));
   check(zooms.length===before+5 && near(zooms.at(-1),100/110),"fresh pinch after cancellation works");
+  // Native click follows pointerup and can arrive after P.clearInput().
+  const act=elements["b-act"];
+  const pressAction=(button,id)=>button.fire("pointerdown",{pointerId:id,button:0});
+  const releaseAction=(button,id)=>button.fire("pointerup",{pointerId:id});
+  const clickAction=(button,id)=>button.fire("click",{pointerId:id,detail:1});
+  K.waterbirds.possessed=null; P.clearInput();
+  pressAction(brake,201);
+  K.waterbirds.possessed={}; P.clearInput();
+  releaseAction(brake,201); clickAction(brake,201);
+  check(honks===0 && punches===0,"human attack press must not honk after possession");
+  pressAction(brake,202); releaseAction(brake,202);
+  brake.fire("lostpointercapture",{pointerId:202}); clickAction(brake,202);
+  check(honks===1,"fresh goose action survives normal implicit capture release");
+  pressAction(act,203); releaseAction(act,203);
+  K.waterbirds.possessed=null; P.clearInput();
+  clickAction(act,203);
+  check(acts===0 && sieges===0,"completed goose press must not interact after human return");
+  pressAction(act,204); releaseAction(act,204); clickAction(act,204);
+  check(acts===1,"fresh human interaction works");
+  clickAction(act,204);
+  check(acts===1,"duplicate click must not repeat action");
+  pressAction(brake,205); brake.fire("pointercancel",{pointerId:205}); clickAction(brake,205);
+  check(punches===0,"cancelled physical press must not attack");
+  pressAction(brake,206); brake.fire("lostpointercapture",{pointerId:206}); releaseAction(brake,206); clickAction(brake,206);
+  check(punches===0,"capture loss before release invalidates the attack");
+  pressAction(brake,207); pressAction(brake,208); releaseAction(brake,208); clickAction(brake,208);
+  check(punches===0,"second pointer cannot trigger first pointer action");
+  releaseAction(brake,207); clickAction(brake,207);
+  check(punches===1,"first pointer retains action ownership");
+  pressAction(act,209); P.clearInput(); pressAction(act,210); releaseAction(act,210); clickAction(act,209);
+  check(acts===1,"stale pointer click cannot consume a new completed action");
+  clickAction(act,210);
+  check(acts===2,"new action remains usable after stale pointer click");
+  pressAction(act,211); releaseAction(act,211); act.fire("click",{detail:1});
+  check(acts===3,"legacy MouseEvent click without pointerId works");
+  act.fire("click",{detail:0}); brake.fire("click",{detail:0});
+  check(acts===4 && punches===2,"native keyboard and assistive clicks remain available");
+  pressAction(act,212); releaseAction(act,212); focus(editor); clickAction(act,212);
+  check(acts===4,"chat focus invalidates delayed interaction");
   return n;
 }
 console.log(checkFocusTransitions(source,assert)+" player input transition checks passed (Screen Orientation API)");

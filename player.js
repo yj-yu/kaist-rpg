@@ -346,7 +346,37 @@
     });
     function releaseBrake(e) { if (e.pointerId === brakePointer) resetBrake(); }
     for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) strike.addEventListener(event, releaseBrake);
-    strike.addEventListener("click", punch);
+    // A pointer click may arrive after a mode change has cleared gameplay input.
+    // Keep native keyboard/assistive activation (detail 0), but require a fresh
+    // completed pointer press for a physical click.
+    const actionPresses = new Map();
+    function bindAction(button, action) {
+      button.addEventListener("pointerdown", e => {
+        if (e.button != null && e.button !== 0) return;
+        const owner = actionPresses.get(button);
+        if (!owner || owner.released) actionPresses.set(button, {id:e.pointerId, released:false});
+      });
+      button.addEventListener("pointerup", e => {
+        const owner = actionPresses.get(button);
+        if (owner?.id === e.pointerId) owner.released = true;
+      });
+      button.addEventListener("pointercancel", e => {
+        if (actionPresses.get(button)?.id === e.pointerId) actionPresses.delete(button);
+      });
+      button.addEventListener("lostpointercapture", e => {
+        const owner = actionPresses.get(button);
+        // Implicit capture normally ends between pointerup and click.
+        if (owner?.id === e.pointerId && !owner.released) actionPresses.delete(button);
+      });
+      button.addEventListener("click", e => {
+        if (e.detail === 0) { action(); return; }
+        const owner = actionPresses.get(button);
+        if (!owner?.released || (e.pointerId > 0 && owner.id !== e.pointerId)) return;
+        actionPresses.delete(button);
+        action();
+      });
+    }
+    bindAction(strike, punch);
     for (const button of document.querySelectorAll("[data-fleet]")) {
       const control = button.dataset.fleet;
       if (control === "roof") {
@@ -369,7 +399,7 @@
         for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) button.addEventListener(event, releaseSpecial);
       }
     }
-    document.getElementById("b-act").addEventListener("click", interact);
+    bindAction(document.getElementById("b-act"), interact);
     stick.addEventListener("pointerdown", e => { if (sid !== null) return; sid = e.pointerId; stick.setPointerCapture(sid); mv(e); });
     stick.addEventListener("pointermove", e => { if (e.pointerId === sid) mv(e); });
     function resetStick() { sid = null; sv = { x: 0, y: 0 }; knob.style.transform = ""; }
@@ -409,7 +439,7 @@
       fleetTouch.clear();
       for (const code of Object.keys(fleetKeyVehicles)) delete fleetKeyVehicles[code];
       K.vehicles?.setSpecial("lift",false); K.vehicles?.setSpecial("boost",false);
-      resetStick(); resetBrake(); tp.clear(); pinch = 0; drag = null;
+      resetStick(); resetBrake(); actionPresses.clear(); tp.clear(); pinch = 0; drag = null;
       changes.length = 0; footInput = readInput();
     }
     P.clearInput=clearInput;
