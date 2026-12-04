@@ -3969,12 +3969,11 @@ const LABS=[
    "강인 지능 및 로보틱스 연구실",
    "Robust Intelligence and Robotics Lab"
   ],
-  "officialSite": "E3",
+  "officialSite": "E3-1",
   "site": "E3",
-  "room": "",
-  "precision": "hub",
-  "source": "https://cs.kaist.ac.kr/research/labs",
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "room": "2429",
+  "precision": "lab",
+  "source": "https://rirolab.kaist.ac.kr/",
   "field": [
    "로봇 학습·강인 지능",
    "Robot learning and robust intelligence"
@@ -3993,7 +3992,9 @@ const LABS=[
    "icon": "🤖",
    "first": 18,
    "repeat": 4
-  }
+  },
+  "homepage": "https://rirolab.kaist.ac.kr/",
+  "homepageStatus": "read"
  },
  {
   "id": "cs-hci",
@@ -4041,12 +4042,11 @@ const LABS=[
    "자연언어처리 및 계산언어학 연구실",
    "Natural Language Processing and Computational Linguistics Lab"
   ],
-  "officialSite": "E3",
+  "officialSite": "E3-1",
   "site": "E3",
-  "room": "",
-  "precision": "hub",
-  "source": "https://cs.kaist.ac.kr/research/labs",
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "room": "2415",
+  "precision": "office",
+  "source": "https://cs.kaist.ac.kr/research/labView?menu=65&sn=81",
   "field": [
    "자연어처리·계산언어학",
    "Natural language processing and computational linguistics"
@@ -4065,7 +4065,9 @@ const LABS=[
    "icon": "🧬",
    "first": 18,
    "repeat": 4
-  }
+  },
+  "homepage": "https://nlpcl.kaist.ac.kr/",
+  "homepageStatus": "partial"
  },
  {
   "id": "me-sms",
@@ -4219,10 +4221,9 @@ const LABS=[
   ],
   "officialSite": "N7",
   "site": "N7",
-  "room": "",
-  "precision": "hub",
-  "source": "https://me.kaist.ac.kr/research/research_010100.html",
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "room": "7120",
+  "precision": "lab",
+  "source": "https://irobot.kaist.ac.kr/contact.php",
   "field": [
    "소프트 로봇·햅틱",
    "Soft robotics and haptics"
@@ -4241,7 +4242,9 @@ const LABS=[
    "icon": "🎚️",
    "first": 18,
    "repeat": 4
-  }
+  },
+  "homepage": "https://irobot.kaist.ac.kr/contact.php",
+  "homepageStatus": "read"
  },
  {
   "id": "me-exo",
@@ -6276,10 +6279,9 @@ const LABS=[
   ],
   "officialSite": "N25",
   "site": "N25",
-  "room": "",
-  "precision": "hub",
-  "source": "https://ct.kaist.ac.kr/boards/lists/lab_board_en",
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "room": "3236",
+  "precision": "listed",
+  "source": "https://mac.kaist.ac.kr/",
   "field": [
    "음악 AI·오디오 계산",
    "Music AI and audio computing"
@@ -6298,7 +6300,9 @@ const LABS=[
    "icon": "🎵",
    "first": 18,
    "repeat": 4
-  }
+  },
+  "homepage": "https://mac.kaist.ac.kr/",
+  "homepageStatus": "read"
  },
  {
   "id": "ct-heritage",
@@ -6874,10 +6878,7 @@ const LABS=[
    "first": 18,
    "repeat": 4
   }
- }
-];
-// Faculty-directory and lab-homepage expansion; preserve existing IDs and saves.
-LABS.push(...[
+ },
  {
   "id": "me-jdl",
   "department": [
@@ -8076,7 +8077,7 @@ LABS.push(...[
   "site": "E3",
   "room": "4434",
   "precision": "office",
-  "source": "https://cs.kaist.ac.kr/",
+  "source": "https://cs.kaist.ac.kr/people/view?idx=553&kind=faculty&menu=160",
   "homepage": "https://wsp-lab.github.io/",
   "homepageStatus": "read",
   "field": [
@@ -8852,11 +8853,11 @@ LABS.push(...[
    "에너지 및 지속가능성 연구실",
    "Laboratory for Energy and Sustainability"
   ],
-  "officialSite": "W1-1",
-  "site": "W1-1",
-  "room": "",
-  "precision": "hub",
-  "source": "https://mse.kaist.ac.kr/index.php?mid=mse_pro_abc",
+  "officialSite": "W8",
+  "site": "W8",
+  "room": "1112",
+  "precision": "lab",
+  "source": "https://les.kaist.ac.kr/sub5_1.php",
   "homepage": "https://les.kaist.ac.kr/",
   "homepageStatus": "read",
   "field": [
@@ -8877,8 +8878,7 @@ LABS.push(...[
    "icon": "🔋",
    "first": 18,
    "repeat": 4
-  },
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02"
+  }
  },
  {
   "id": "mse-prism",
@@ -8965,11 +8965,11 @@ LABS.push(...[
    "계산 소재 설계 및 발견 연구실",
    "Computational Materials Design and Discovery Lab"
   ],
-  "officialSite": "W1-1",
-  "site": "W1-1",
-  "room": "",
-  "precision": "hub",
-  "source": "https://mse.kaist.ac.kr/index.php?mid=mse_pro_abc",
+  "officialSite": "W1",
+  "site": "W1",
+  "room": "2412",
+  "precision": "office",
+  "source": "https://cmdd.kaist.ac.kr/contact/",
   "homepage": "https://sites.google.com/view/seo-research-group",
   "homepageStatus": "read",
   "field": [
@@ -8990,8 +8990,7 @@ LABS.push(...[
    "icon": "🧠",
    "first": 18,
    "repeat": 4
-  },
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02"
+  }
  },
  {
   "id": "mse-eml",
@@ -9158,7 +9157,7 @@ LABS.push(...[
   "site": "W1-1",
   "room": "2303",
   "precision": "listed",
-  "source": "https://starlibrary.org/",
+  "source": "https://starlibrary.org/research/laboratoryDetail?mngNo=387",
   "homepage": "https://yuklab.kaist.ac.kr/",
   "homepageStatus": "read",
   "field": [
@@ -9304,9 +9303,9 @@ LABS.push(...[
   ],
   "officialSite": "N7",
   "site": "N7",
-  "room": "",
-  "precision": "hub",
-  "source": "https://me.kaist.ac.kr/",
+  "room": "2212",
+  "precision": "lab",
+  "source": "https://pml.kaist.ac.kr/contact",
   "homepage": "https://pml.kaist.ac.kr/",
   "homepageStatus": "read",
   "field": [
@@ -9327,8 +9326,7 @@ LABS.push(...[
    "icon": "🎯",
    "first": 18,
    "repeat": 4
-  },
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02"
+  }
  },
  {
   "id": "me-cuvic",
@@ -9342,9 +9340,9 @@ LABS.push(...[
   ],
   "officialSite": "N7",
   "site": "N7",
-  "room": "",
-  "precision": "hub",
-  "source": "https://me.kaist.ac.kr/",
+  "room": "6113",
+  "precision": "office",
+  "source": "https://me.kaist.ac.kr/eng/pop/team.html?LANGUAGE_TYPE=eng&uid=150",
   "homepage": "https://cuvic.kaist.ac.kr/",
   "homepageStatus": "read",
   "field": [
@@ -9365,8 +9363,7 @@ LABS.push(...[
    "icon": "📊",
    "first": 18,
    "repeat": 4
-  },
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02"
+  }
  },
  {
   "id": "me-wave",
@@ -9678,7 +9675,7 @@ LABS.push(...[
   "officialSite": "W1-3",
   "site": "W1-3",
   "room": "1111",
-  "precision": "listed",
+  "precision": "lab",
   "source": "https://isml.kaist.ac.kr/",
   "homepage": "https://isml.kaist.ac.kr/",
   "homepageStatus": "read",
@@ -9827,7 +9824,7 @@ LABS.push(...[
   "site": "N25",
   "room": "225",
   "precision": "lab",
-  "source": "https://wonderlab.kaist.ac.kr/",
+  "source": "https://wonderlab.kaist.ac.kr/contact",
   "homepage": "https://wonderlab.kaist.ac.kr/",
   "homepageStatus": "read",
   "field": [
@@ -9886,8 +9883,230 @@ LABS.push(...[
    "first": 18,
    "repeat": 4
   }
+ },
+ {
+  "id": "ee-neuromorphicdevices",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "신경망 모사 소자 및 회로 개발 연구실",
+   "Neuromorphic Device and Circuit Lab"
+  ],
+  "officialSite": "E3-2",
+  "site": "E3",
+  "room": "5224",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "homepage": "https://www.shinhyunlab.kaist.ac.kr/",
+  "homepageStatus": "unavailable",
+  "field": [
+   "뉴로모픽 소자·신경망 모사 회로",
+   "Neuromorphic devices and neural-inspired circuits"
+  ],
+  "game": {
+   "id": "lab-ee-neuromorphicdevices",
+   "type": "lab-logic",
+   "title": [
+    "뉴런 모사 스위치",
+    "Neural-inspired switch"
+   ],
+   "hint": [
+    "두 논리식의 목표 출력에 맞는 A, B, C 입력 조합을 선택하세요. 6번 중 5번 성공.",
+    "Choose A, B and C inputs satisfying both logic outputs. Solve 5 of 6."
+   ],
+   "icon": "🔌",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-integratednano",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "집적 나노포토닉스 연구실",
+   "Integrated Nanophotonics Lab"
+  ],
+  "officialSite": "E3-3",
+  "site": "E3-3",
+  "room": "2307",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "homepage": "https://kaist-yu.notion.site/",
+  "homepageStatus": "read",
+  "field": [
+   "실리콘 포토닉스·광학 MEMS·프로그램 가능 광회로",
+   "Silicon photonics, optical MEMS and programmable optics"
+  ],
+  "game": {
+   "id": "lab-ee-integratednano",
+   "type": "laser",
+   "title": [
+    "재구성 가능한 광경로",
+    "Reconfigurable optical path"
+   ],
+   "hint": [
+    "거울을 회전해 검출기에 빛을 전달.",
+    "Rotate mirrors to guide light to a detector."
+   ],
+   "icon": "🔦",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-foel",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "플렉서블 광전자연구실",
+   "Flexible Optoelectronics Laboratory"
+  ],
+  "officialSite": "E3-2",
+  "site": "E3",
+  "room": "3207",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "homepage": "https://www.ymsong.net/",
+  "homepageStatus": "read",
+  "field": [
+   "유연 광전자·생체모사 광학·광 뉴로모픽 소자",
+   "Flexible optoelectronics, bioinspired optics and optical neuromorphic devices"
+  ],
+  "game": {
+   "id": "lab-ee-foel",
+   "type": "lab-wave",
+   "title": [
+    "유연 광센서의 신호 정리",
+    "Flexible optical sensor signal"
+   ],
+   "hint": [
+    "네 위상 후보 중 합성 신호의 절대값 합이 최소인 후보를 6번 중 5번 고르세요.",
+    "Choose the phase minimizing the summed absolute residual in 5 of 6 rounds."
+   ],
+   "icon": "〰",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-vlsi",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "VLSI Research Lab",
+   "VLSI Research Lab"
+  ],
+  "officialSite": "E3-2",
+  "site": "E3",
+  "room": "5228",
+  "precision": "listed",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "homepage": "https://sites.google.com/view/mslab",
+  "homepageStatus": "read",
+  "field": [
+   "VLSI 칩 설계·메모리 중심 AI 가속기",
+   "VLSI chip design and memory-centric AI accelerators"
+  ],
+  "game": {
+   "id": "lab-ee-vlsi",
+   "type": "lab-cache",
+   "title": [
+    "AI 가속기의 메모리 미스",
+    "AI accelerator cache miss"
+   ],
+   "hint": [
+    "두 캐시 슬롯을 관리해 10회 접근 중 4회 이상 적중.",
+    "Manage two cache slots for at least four hits in ten accesses."
+   ],
+   "icon": "💾",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ee-adaptive-ml",
+  "department": [
+   "전기및전자공학부",
+   "Electrical Engineering"
+  ],
+  "name": [
+   "가변적 기계학습 알고리즘 연구실",
+   "Adaptive Machine Learning Algorithms Lab"
+  ],
+  "officialSite": "N1",
+  "site": "N1",
+  "room": "914",
+  "precision": "office",
+  "source": "https://sse.kaist.ac.kr/research-laboratory/",
+  "homepage": "https://insuhan.github.io/",
+  "homepageStatus": "read",
+  "field": [
+   "대규모 기계학습 근사 알고리즘·효율적 모델 추론·양자화",
+   "Approximate large-scale ML algorithms, efficient inference and quantization"
+  ],
+  "game": {
+   "id": "lab-ee-adaptive-ml",
+   "type": "lab-quantize",
+   "title": [
+    "작아진 가상 모델의 숫자",
+    "Smaller toy model numbers"
+   ],
+   "hint": [
+    "0~7 코드 중 입력 전압을 가장 가까운 단계로 반올림한 코드를 8번 중 6번 고르세요.",
+    "Round the input voltage to the nearest code from 0 to 7 in 6 of 8 rounds."
+   ],
+   "icon": "📶",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bio-conncs",
+  "department": [
+   "생명과학과",
+   "Biological Sciences"
+  ],
+  "name": [
+   "Connectomics and Neural Circuit Structure Lab",
+   "CONNCS Lab"
+  ],
+  "officialSite": "E6-3",
+  "site": "E6-3",
+  "room": "1210",
+  "precision": "listed",
+  "source": "https://jalexbaelab.com/",
+  "homepage": "https://jalexbaelab.com/",
+  "homepageStatus": "partial",
+  "field": [
+   "커넥토믹스·AI 기반 뇌지도·신경회로 구조",
+   "Connectomics, AI-based brain mapping and neural circuit structure"
+  ],
+  "game": {
+   "id": "lab-bio-conncs",
+   "type": "lab-register",
+   "title": [
+    "어긋난 가상 뇌지도 프레임",
+    "Shifted toy brain-map frames"
+   ],
+   "hint": [
+    "화살표로 이동한 5×5 점 패턴을 기준 패턴과 정렬하세요. 12회 이내에 성공하세요.",
+    "Use arrows to align a shifted 5×5 dot pattern to the reference within 12 moves."
+   ],
+   "icon": "🎯",
+   "first": 18,
+   "repeat": 4
+  }
  }
-]);
+];
 const LAB_BY=new Map(LABS.map(l=>[l.id,l]));
 for(const l of LABS)G.push({...l.game,lab:l.id,site:l.site,room:"outdoor:"+l.site});
 const BY=new Map(G.map(g=>[g.id,g]));
