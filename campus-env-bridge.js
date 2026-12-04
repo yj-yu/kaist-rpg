@@ -2,6 +2,7 @@
    - KRPG.clock.month: 게임 달력(campus-clock.js의 날짜)의 달 1~12. 실제 날짜가 아니라 게임 속 날짜를 따른다.
    - KRPG.nature.ponds: KRPG.waterBodies 가운데 강과 내(갑천, 유성천처럼 이름이 천으로 끝나는 물줄기)를 뺀 연못들 [{p: 테두리, lv: 물높이}]
    - KRPG.nature.month: 위와 같은 게임 달(물안개 같은 철 모듈이 읽는다)
+   - KRPG.trees.list: KRPG.trees.points를 {x, z, s, sp} 꼴로(청설모 등)
    - KRPG.nature.inPond(x, z): 연못 안이면 물 높이, 아니면 null
    - KRPG.nature.landAt(x, z): 0 빈 땅, 1 잔디, 2 숲, 3 막힘(건물, 물)
    - KRPG.wind {strength, dx, dz}: 게임 날짜와 시각으로 천천히 바뀌는 바람(실제 날씨 아님)
@@ -23,6 +24,8 @@
       });
       return ponds || [];
     } });
+    // 나무 목록(청설모 등): KRPG.trees.points [x, z, 크기, r]를 공용 엔진 꼴 {x, z, s, sp}로
+    if (K.trees && !K.trees.list && Array.isArray(K.trees.points)) K.trees.list = K.trees.points.map(([x, z, s, r]) => ({ x, z, s: Math.max(.6, Math.min(1.6, s || 1)), r, sp: (r || 0) < .3 ? "pine" : "oak" }));
     // 연못 안인지(물수제비 등): 연못이면 물 높이, 아니면 null(강과 내는 뺀다)
     if (!K.nature.inPond) { const pip2 = (x, z, p) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
       K.nature.inPond = (x, z) => { for (const d of K.nature.ponds) if (pip2(x, z, d.p)) return d.lv; return null; }; }
