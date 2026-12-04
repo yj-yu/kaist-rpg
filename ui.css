@@ -299,3 +299,5 @@ dialog.travel button.ghost{background:#1d2a3e;padding:9px 10px}
 #hud #campus-poll button{text-align:left;padding:7px 10px;border-radius:8px;border:1px solid #3b4a60;background:#223047;color:#fff;font:inherit;cursor:pointer}
 #hud #campus-poll button.pl-on{background:#2d7fe0;border-color:#8cc0ff}
 @media (max-width:700px){#hud #campus-poll{left:8px;transform:none;top:240px;width:calc(100vw - 150px);font-size:12px}}
+#hud #campus-ox .ox-go{pointer-events:auto;align-self:flex-start;padding:5px 12px;border-radius:8px;border:0;background:#2d7fe0;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#hud #campus-ox .ox-go[hidden]{display:none}
