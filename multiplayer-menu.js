@@ -47,15 +47,15 @@ window.KRPG.onBuilt(K => {
   // 단추 하나로 들어가기: 광장, 친구끼리 새 방. 방 코드와 서버 주소는 "방 코드로 들어가기" 안에 접어 둔다.
   const quick = document.createElement("div"); quick.className = "mp-quick";
   const qb = (icon, title, note, fn) => { const b = document.createElement("button"); b.type = "button"; const t = document.createElement("b"); t.textContent = icon + " " + title; const n = document.createElement("small"); n.textContent = note; b.append(t, n); b.onclick = fn; quick.append(b); return b; };
-  const goPlaza = qb("👥", L("광장에 들어가기", "Join the plaza"), L("이 캠퍼스에 온 사람들이 다 모이는 방", "The room everyone on this campus shares"), () => { room.value = "plaza"; form.requestSubmit(); });
+  const goPlaza = qb("👥", L("광장에 들어가기", "Join the plaza"), L("이 캠퍼스에 온 사람들이 다 모이는 방", "The room everyone on this campus shares"), () => { wantShare = false; room.value = "plaza"; form.requestSubmit(); });
   const goNew = qb("🔒", L("친구끼리 방 만들기", "Make a room for friends"), L("새 방에 들어가 초대 링크를 복사해요", "Opens a new room and copies an invite link"), () => { room.value = K.play ? K.play.newRoom() : "f-" + Math.random().toString(36).slice(2, 7); wantShare = true; form.requestSubmit(); });
   const byCode = document.createElement("details"); byCode.className = "mp-code";
   const sum = document.createElement("summary"); sum.textContent = L("방 코드로 들어가기", "Join with a room code"); byCode.append(sum);
   const roomLabelEl = room.closest("label"), nameLabelEl = name.closest("label");
   form.insertBefore(quick, roomLabelEl); form.insertBefore(byCode, roomLabelEl); byCode.append(roomLabelEl, $("mp-network"), $("mp-join"));
   form.insertBefore(nameLabelEl, quick);
-  let wantShare = false;
-  K.on("netStatus", s => { if (wantShare && s.state === "online") { wantShare = false; setTimeout(() => $("mp-share").click(), 200); } if (s.state === "error") wantShare = false; });
+  let wantShare = false, shareRoom = null;
+  form.addEventListener("invalid", () => { wantShare = false; }, true);
   if (query.get("room") && query.get("room") !== "plaza") byCode.open = true;
   function refresh(status) {
     const online = status.state === "online", busy = online || ["connecting","retrying"].includes(status.state);
@@ -86,6 +86,7 @@ window.KRPG.onBuilt(K => {
   dialog.addEventListener("focusin",()=>K.player?.clearInput?.());
   form.onsubmit = event => {
     event.preventDefault();
+    const share = wantShare; wantShare = false;
     if (composing || ["connecting","retrying","online"].includes(K.net.status().state)) return;
     if (location.hostname.endsWith(".github.io") && !server.value.trim()) {
       $("mp-network").open = true;
@@ -94,13 +95,14 @@ window.KRPG.onBuilt(K => {
     }
     try {
       const n = K.net.cleanName(name.value);
-      if (!K.net.join({room: room.value.trim(), name: n, endpoint: server.value.trim()})) { wantShare = false; return; }
+      if (!K.net.join({room: room.value.trim(), name: n, endpoint: server.value.trim()})) return;
+      if (share && ["connecting","retrying"].includes(K.net.status().state)) shareRoom = K.net.status().room;
       name.value = n; saveName(n);
     } catch {
       $("mp-status").textContent = L("방 코드나 서버 주소를 확인하세요.", "Check the room code and server address.");
     }
   };
-  $("mp-leave").onclick = () => { wantShare = false; try { localStorage.setItem("univ.online","off"); } catch {} K.net.leave(); name.focus(); };
+  $("mp-leave").onclick = () => { wantShare = false; shareRoom = null; try { localStorage.setItem("univ.online","off"); } catch {} K.net.leave(); name.focus(); };
   let lanHost = null;
   K.on("netStatus", s=>{
     if (s.state!=="online" || lanHost || !["localhost","127.0.0.1","[::1]"].includes(location.hostname)) return;
@@ -119,6 +121,13 @@ window.KRPG.onBuilt(K => {
     try { await navigator.clipboard.writeText(url.href); $("mp-status").textContent=L("초대 링크를 복사했습니다.", "Invite copied."); }
     catch { const field=$("mp-invite"); field.hidden=false; field.value=url.href; field.select(); }
   };
-  K.on("netStatus", refresh); refresh(K.net.status());
+  K.on("netStatus", refresh);
+  K.on("netStatus", s => {
+    if (s.state === "offline" || s.state === "error") shareRoom = null;
+    if (s.state !== "online" || !shareRoom) return;
+    const matches = s.room === shareRoom; shareRoom = null;
+    if (matches) $("mp-share").click();
+  });
+  refresh(K.net.status());
   if (query.has("room") && query.get("autojoin") !== "1" && !dialog.open) { K.player?.clearInput?.(); dialog.showModal(); if (!name.disabled) name.focus(); }
 });
