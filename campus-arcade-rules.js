@@ -14,7 +14,23 @@ const G=[
  ["pairs","dasom","W4-3","🧦","양말 짝맞추기","Sock matching","12장 카드에서 6쌍을 찾기. 14회 안에 완료.","Find 6 pairs among 12 cards within 14 attempts.", "pairs",16,4],
  ["flags","international-center","W2-1","🌏","세계축제 문양 기억","World festival symbols","서로 다른 문양 순서를 3단계 기억.","Remember the symbol order across 3 rounds.", "sequence",16,4],
  ["lights","museum","E9","✨","별빛 회로","Starlight circuit","한 칸을 누르면 그 칸과 상하좌우가 반전. 모든 별을 끄기.","Tap a tile to toggle it and its neighbors. Turn all stars off.", "lights",18,5],
- ["slide","museum","E9","🧩","과학 모자이크","Science mosaic","빈 칸 옆 조각을 옮겨 1~8을 순서대로 정렬.","Slide adjacent tiles into the gap to arrange 1 through 8.", "slide",18,5]
+ ["slide","museum","E9","🧩","과학 모자이크","Science mosaic","빈 칸 옆 조각을 옮겨 1~8을 순서대로 정렬.","Slide adjacent tiles into the gap to arrange 1 through 8.", "slide",18,5],
+ ["curling","sports","N3","🥌","넙죽 컬링","Neopjuki curling","방향과 힘을 맞춰 바람 속 표적에 5번 중 3번 착지.","Aim and choose power; land on the target 3 of 5 times.","curling",16,4],
+ ["nonogram","library","E9","🎨","사라진 도서관 픽셀","Library pixel mystery","행과 열의 숫자 단서를 읽어 5×5 그림을 복원.","Restore a 5×5 picture using row and column clues.","nonogram",18,5],
+ ["matchfood","kaimaru","N11","🍜","학식 3매치","Lunch match-three","인접한 음식 둘을 교환해 3개 이상 맞추고 15개 제거.","Swap adjacent food to match three or more and remove 15.","match3",16,4],
+ ["scale","student-center","W2","⚖️","서맛골 황금 레시피","West cafeteria golden recipe","추를 조합해 목표 무게를 4번 맞추기.","Combine weights to hit 4 target masses.","scale",14,3],
+ ["schedule","admin","E14","📅","시간표 테트리스","Timetable challenge","겹치지 않는 3개 일정을 골라 회의실 예약을 완료.","Pick three non-overlapping bookings.","schedule",14,3],
+ ["sudoku","dasom","W4-3","🧺","세탁실 4×4 스도쿠","Laundry sudoku","각 행·열·2×2 칸에 1~4가 한 번씩 등장하도록 채우기.","Fill each row, column and 2×2 box with 1–4.","sudoku",18,5],
+ ["hanoi","museum","E9","🗼","하노이 연구탑","Hanoi research tower","작은 원판 위에 큰 원판을 올리지 않고 네 원판을 오른쪽으로.","Move four discs to the right without placing larger on smaller.","hanoi",18,5],
+ ["laser","museum","E9","🔦","광학실 레이저 미로","Optics laser maze","거울을 회전시켜 빛을 검출기에 도달시키기.","Rotate mirrors to guide light to the detector.","laser",18,5],
+ ["robotpush","outdoor:E4","E4","🤖","KI 로봇 물류 챌린지","KI robot cargo challenge","로봇으로 상자를 밀어 두 목표 칸에 놓기.","Push two crates onto target cells.","sokoban",18,5],
+ ["dock","outdoor:E13","E13","🛰️","우리별 궤도 도킹","KITSAT orbital docking","추력으로 속도와 위치를 조절해 정거장에 정지 상태로 도착.","Use thrust to reach the station at zero velocity.","dock",18,5],
+ ["glider","outdoor:N7-2","N7-2","🛩️","항공우주 바람 터널","Aerospace wind tunnel","횡풍을 읽고 조종해 8개 관문 중 6개 통과.","Read crosswinds and steer through 6 of 8 gates.","glider",16,4],
+ ["codebot","outdoor:E3","E3","⌨️","CS101 코드 로봇","CS101 code robot","방향 명령을 큐에 넣고 실행해 벽을 피해 목표에 도달.","Queue moves and run them to reach the goal without walls.","code",18,5],
+ ["network","outdoor:N1","N1","🌐","IT융합 패킷 레이스","IT convergence packet race","링크 비용을 읽고 예산 내에서 서버까지 패킷 전송.","Route a packet to the server within the cost budget.","network",16,4],
+ ["rhythm","outdoor:N13-1","N13-1","🎸","신학관 동아리 리듬 배틀","Student hall rhythm battle","다가오는 4개 레인 노트를 타이밍에 맞춰 12개 중 8개 연주.","Hit 8 of 12 notes in time across four lanes.","rhythm",18,5],
+ ["wafer","outdoor:E19","E19","🔬","나노 웨이퍼 결함 탐지","Nano wafer defect hunt","숫자 단서를 이용해 5×5 웨이퍼의 안전한 칸 18개 열기.","Use number clues to open 18 safe cells on a 5×5 wafer.","mines",18,5],
+ ["designfit","outdoor:N25","N25","🪑","산디동 전시 타일","Design exhibition tiles","서로 다른 모양 조각을 회전해 4×4 전시판을 빈틈없이 채우기.","Rotate and fit pieces to fill the 4×4 exhibit board.","fit",18,5]
 ].map(([id,room,site,icon,ko,en,hko,hen,type,first,repeat])=>({id,room,site,icon,title:[ko,en],hint:[hko,hen],type,first,repeat}));
 const BY=new Map(G.map(g=>[g.id,g]));
 const shuffled=(xs,rng)=>{const a=xs.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -25,8 +41,78 @@ const foods=["🍚","🥚","🥦","🍅","🍗","🍙"];
 const docs=[
  [["축제 부스 신청","Festival booth form"],0],[["공연 참가 신청","Performance entry"],0],[["동아리 박람회 안내","Club fair notice"],0],[["수강 계획표","Course plan"],1],[["강의 노트","Lecture notes"],1],[["연구 제안서","Research proposal"],1],[["기숙사 입주 안내","Dorm move-in guide"],2],[["분실물 접수","Lost property form"],2],[["생활관 세탁 안내","Laundry guide"],2],[["체육대회 신청","Sports day entry"],0],[["시험 일정표","Exam timetable"],1],[["식당 이용 안내","Cafeteria guide"],2]
 ];
+// Additional campus challenges: deterministic puzzles and real-time skill rounds.
+function createExtra(g,rng=Math.random){
+ const s={id:g.id,type:g.type,time:0,limit:60,status:"playing",score:0,goal:1,attempts:0,errors:0,revision:0,moves:0};
+ const rev=()=>s.revision++,finish=win=>{if(s.status==="playing"){s.status=win?"won":"lost";rev();}};
+ const random=n=>Math.floor(rng()*n),shuffle=a=>shuffled(a,rng),range=nums;
+ const step=(pos,d,n)=>{const x=pos%n,y=Math.floor(pos/n),v=[[0,-1],[1,0],[0,1],[-1,0]][d];if(!v)return -1;const a=x+v[0],b=y+v[1];return a<0||a>=n||b<0||b>=n?-1:b*n+a;};
+ const groups=a=>{const out=[];let run=0;for(const x of [...a,0]){if(x)run++;else if(run){out.push(run);run=0;}}return out.length?out:[0];};
+ const clue=(a,n)=>({rows:range(n).map(y=>groups(a.slice(y*n,(y+1)*n))),cols:range(n).map(x=>groups(range(n).map(y=>a[y*n+x])))});
+ const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ const matched=a=>{const hit=new Set();for(let i=0;i<25;i++){if(i%5<3&&a[i]===a[i+1]&&a[i]===a[i+2]){hit.add(i);hit.add(i+1);hit.add(i+2);}if(i<15&&a[i]===a[i+5]&&a[i]===a[i+10]){hit.add(i);hit.add(i+5);hit.add(i+10);}}return [...hit];};
+ const swap=(a,i,j)=>{const b=a.slice();[b[i],b[j]]=[b[j],b[i]];return b;};
+ const matchMove=a=>{for(let i=0;i<25;i++)for(let j=i+1;j<25;j++)if(adj(i,j,5)&&matched(swap(a,i,j)).length)return [i,j];return null;};
+ const newMatch=()=>{for(let tries=0;tries<300;tries++){const a=range(25).map(()=>random(5));if(!matched(a).length&&matchMove(a))return a;}return [0,1,0,2,3,2,0,3,1,4,1,2,4,3,0,3,4,1,0,2,4,3,2,1,4];};
+ const curlRound=()=>{s.wind=random(3)-1;s.targetX=Math.max(-2,Math.min(2,random(5)-2+s.wind));s.targetX=Math.max(-2+s.wind,Math.min(2+s.wind,s.targetX));s.targetP=3+random(3);s.aim=0;s.power=3;};
+ const scaleRound=()=>{s.weights=shuffle([1,2,3,5,7,11]);s.selected=[];s.target=s.weights[0]+s.weights[1]+(random(2)?s.weights[2]:0);};
+ const glideRound=()=>{s.wind=random(3)-1;const possible=range(5).filter(x=>Math.abs(x-s.pos-s.wind)<=1);s.gate=possible[random(possible.length)];};
+ const trace=()=>{let pos=10,d=1;const seen=new Set(),path=[];for(let i=0;i<50;i++){const j=step(pos,d,5);if(j<0)return {path,win:pos===s.exit&&d===s.exitDir};const key=j+":"+d;if(seen.has(key))return {path,win:false};seen.add(key);path.push(j);pos=j;const m=s.mirrors.indexOf(j);if(m>=0)d=(s.tiles[m]?[3,2,1,0]:[1,0,3,2])[d];}return {path,win:false};};
+ const setupRobot=()=>{s.n=6;s.walls=[0,1,2,3,4,5,6,11,12,17,18,23,24,29,30,31,32,33,34,35];s.pos=25;s.boxes=[14,20];s.targets=[15,21];s.solution=[0,1,3,0,1];};
+ const setupCode=()=>{s.n=6;s.walls=[2,8,14,20,22,26,27,28];s.pos=30;s.start=30;s.exit=5;s.queue=[];s.solution=[1,1,1,1,1,0,0,0,0,0];};
+ const minesNeighbors=i=>range(25).filter(j=>j!==i&&Math.abs(i%5-j%5)<=1&&Math.abs(Math.floor(i/5)-Math.floor(j/5))<=1);
+ const revealMine=i=>{if(s.open.includes(i))return;if(s.mines.includes(i)){s.errors++;finish(false);return;}s.open.push(i);if(!minesNeighbors(i).some(j=>s.mines.includes(j)))minesNeighbors(i).forEach(j=>{if(!s.mines.includes(j))revealMine(j);});s.score=s.open.length;};
+ const shapes=[[[0,0],[1,0],[0,1]],[[0,0],[1,0],[1,1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0]],[[0,0],[1,0],[2,0]]];
+ const rotate=(shape,n)=>{let a=shape.map(p=>p.slice());for(let i=0;i<n;i++)a=a.map(([x,y])=>[-y,x]);const minX=Math.min(...a.map(p=>p[0])),minY=Math.min(...a.map(p=>p[1]));return a.map(([x,y])=>[x-minX,y-minY]);};
+ const fitCells=(pos,shape)=>{const x=pos%4,y=Math.floor(pos/4);const c=shape.map(([dx,dy])=>[x+dx,y+dy]);return c.some(([a,b])=>a>=4||b>=4)?null:c.map(([a,b])=>b*4+a);};
+ switch(s.type){
+  case "curling":s.goal=3;s.max=5;s.limit=45;curlRound();break;
+  case "nonogram":{const patterns=["0111010001100011000101110","0010001110111110111000100","1010101110111110111010101","1000101010001000101010001","1111100100001000010000100"];s.answer=patterns[random(patterns.length)].split("").map(Number);s.cells=Array(25).fill(0);s.clues=clue(s.answer,5);s.limit=85;break;}
+  case "match3":s.goal=15;s.cells=newMatch();s.selected=-1;s.limit=65;break;
+  case "scale":s.goal=4;s.limit=55;scaleRound();break;
+  case "schedule":s.goal=3;s.limit=55;s.intervals=shuffle([[9,10],[10,11],[11,12],[9,11],[10,12],[9,12]]);s.selected=[];break;
+  case "sudoku":{const perm=shuffle([1,2,3,4]);s.solution=[0,1,2,3,2,3,0,1,1,0,3,2,3,2,1,0].map(i=>perm[i]);s.given=[0,3,5,6,9,10,12,15];s.cells=s.solution.map((n,i)=>s.given.includes(i)?n:0);s.selected=-1;s.limit=85;break;}
+  case "hanoi":s.pegs=[[4,3,2,1],[],[]];s.selected=-1;s.goal=4;s.limit=80;break;
+  case "laser":s.mirrors=[12,2];s.tiles=[random(2),random(2)];s.exit=4;s.exitDir=1;s.limit=45;s.beam=trace().path;break;
+  case "sokoban":setupRobot();s.goal=2;s.limit=65;break;
+  case "dock":s.pos=0;s.velocity=0;s.target=6+random(3);s.limit=50;s.max=16;break;
+  case "glider":s.pos=2;s.goal=6;s.max=8;s.limit=45;glideRound();break;
+  case "code":setupCode();s.limit=65;break;
+  case "network":{s.nodes=["A","B","C","D","E","F"];s.edges=[[0,1,2],[0,2,4],[1,2,1],[1,3,4],[2,3,1],[2,4,4],[3,4,2],[3,5,4],[4,5,1]].map(([a,b,w])=>[a,b,w]);s.node=0;s.path=[0];s.cost=0;s.budget=8;s.limit=55;break;}
+  case "rhythm":s.notes=range(12).map(i=>({lane:random(4),at:1.4+i*.85,hit:false,miss:false}));s.goal=8;s.limit=13;break;
+  case "mines":{s.mines=shuffle(range(25).filter(i=>![0,1,5,6].includes(i))).slice(0,5);s.open=[];s.goal=18;s.limit=85;revealMine(0);s.counts=range(25).map(i=>minesNeighbors(i).filter(j=>s.mines.includes(j)).length);break;}
+  case "fit":{s.cells=Array(16).fill(0);s.pieces=shapes.map(a=>a.map(p=>p.slice()));s.used=[];s.piece=0;s.rotation=0;s.placements=[];s.goal=5;s.limit=85;break;}
+ }
+ function tick(dt){if(s.status!=="playing"||!Number.isFinite(dt)||dt<=0)return;s.time+=dt;if(s.type==="rhythm"){for(const note of s.notes)if(!note.hit&&!note.miss&&s.time>note.at+.25){note.miss=true;rev();}if(s.notes.every(n=>n.hit||n.miss)){finish(s.score>=s.goal);return;}}if(s.time>=s.limit)finish(false);}
+ function action(v){
+  if(s.status!=="playing"||!Number.isInteger(v)||v<0)return false;
+  switch(s.type){
+   case "curling":
+    if(v<5){s.aim=v-2;break;}if(v>=10&&v<=16){s.power=v-10;break;}if(v!==20)return false;s.attempts++;if(s.aim+s.wind===s.targetX&&Math.abs(s.power-s.targetP)<=0)s.score++;if(s.score>=s.goal)finish(true);else if(s.attempts===s.max)finish(false);else curlRound();break;
+   case "nonogram":if(v===25){if(equal(clue(s.cells,5),s.clues)){s.score=1;finish(true);}else{s.errors++;if(s.errors>=3)finish(false);}break;}if(v>=25)return false;s.cells[v]=1-s.cells[v];break;
+   case "match3":if(v>=25)return false;if(s.selected===-1){s.selected=v;break;}if(s.selected===v){s.selected=-1;break;}if(!adj(s.selected,v,5)){s.selected=v;break;}{const b=swap(s.cells,s.selected,v),hits=matched(b);s.selected=-1;if(!hits.length){s.errors++;if(s.errors>=6)finish(false);break;}s.score+=hits.length;s.moves++;s.cells=newMatch();if(s.score>=s.goal)finish(true);}break;
+   case "scale":if(v===6){if(s.selected.reduce((n,i)=>n+s.weights[i],0)===s.target){s.score++;if(s.score===s.goal)finish(true);else scaleRound();}else if(++s.errors>=3)finish(false);break;}if(v>=6)return false;s.selected=s.selected.includes(v)?s.selected.filter(i=>i!==v):[...s.selected,v];break;
+   case "schedule":if(v===6){const a=s.selected.map(i=>s.intervals[i]).sort((a,b)=>a[0]-b[0]);if(a.length===3&&a.every((x,i)=>!i||a[i-1][1]<=x[0])){s.score=3;finish(true);}else if(++s.errors>=3)finish(false);break;}if(v>=6)return false;s.selected=s.selected.includes(v)?s.selected.filter(i=>i!==v):[...s.selected,v];break;
+   case "sudoku":if(v<16){if(s.given.includes(v))return false;s.selected=v;break;}if(v<17||v>20||s.selected<0)return false;s.cells[s.selected]=v-16;{const good=a=>new Set(a).size===4&&a.every(x=>x>=1&&x<=4);if(range(4).every(i=>good(s.cells.slice(4*i,4*i+4))&&good(range(4).map(j=>s.cells[j*4+i]))&&good(range(4).map(j=>s.cells[(Math.floor(i/2)*2+Math.floor(j/2))*4+(i%2)*2+j%2])))){s.score=1;finish(true);}}break;
+   case "hanoi":if(v>2)return false;if(s.selected<0){if(!s.pegs[v].length)return false;s.selected=v;break;}if(s.selected===v){s.selected=-1;break;}const src=s.pegs[s.selected],dst=s.pegs[v];if(dst.length&&dst[dst.length-1]<src[src.length-1]){s.errors++;s.selected=-1;break;}dst.push(src.pop());s.selected=-1;s.moves++;s.score=s.pegs[2].length;if(s.score===4)finish(true);break;
+   case "laser":if(v===2){const t=trace();s.beam=t.path;if(t.win){s.score=1;finish(true);}else if(++s.errors>=4)finish(false);break;}if(v>=2)return false;s.tiles[v]=1-s.tiles[v];s.beam=trace().path;break;
+   case "sokoban":{if(v>3)return false;const j=step(s.pos,v,6);if(j<0||s.walls.includes(j))return false;const bi=s.boxes.indexOf(j);if(bi>=0){const k=step(j,v,6);if(k<0||s.walls.includes(k)||s.boxes.includes(k))return false;s.boxes[bi]=k;}s.pos=j;s.moves++;s.score=s.targets.filter(x=>s.boxes.includes(x)).length;if(s.score===2)finish(true);else if(s.moves>=50)finish(false);break;}
+   case "dock":if(v>2)return false;s.velocity+=v-1;s.pos+=s.velocity;s.moves++;if(Math.abs(s.velocity)>3||s.pos<0||s.pos>s.target+2||s.moves>=s.max)finish(false);else if(s.pos===s.target&&s.velocity===0){s.score=1;finish(true);}break;
+   case "glider":if(v>2)return false;s.pos=Math.max(0,Math.min(4,s.pos+v-1+s.wind));s.attempts++;if(s.pos===s.gate)s.score++;if(s.score>=s.goal)finish(true);else if(s.attempts>=s.max)finish(false);else glideRound();break;
+   case "code":if(v<4){if(s.queue.length>=18)return false;s.queue.push(v);break;}if(v===4){s.queue.pop();break;}if(v!==5)return false;{let pos=s.start,ok=true;for(const d of s.queue){const j=step(pos,d,6);if(j<0||s.walls.includes(j)){ok=false;break;}pos=j;}s.pos=pos;s.attempts++;if(ok&&pos===s.exit){s.score=1;finish(true);}else if(s.attempts>=4)finish(false);else{s.queue=[];s.pos=s.start;s.errors++;}}break;
+   case "network":if(v>=6)return false;{const e=s.edges.find(([a,b])=>a===s.node&&b===v);if(!e)return false;s.cost+=e[2];s.node=v;s.path.push(v);if(s.cost>s.budget)finish(false);else if(v===5){s.score=1;finish(true);}}break;
+   case "rhythm":if(v>=4)return false;{const note=s.notes.find(n=>!n.hit&&!n.miss&&Math.abs(n.at-s.time)<=.25);if(!note||note.lane!==v)return false;note.hit=true;s.score++;if(s.score>=s.goal)finish(true);}break;
+   case "mines":if(v>=25||s.open.includes(v))return false;revealMine(v);if(s.status==="playing"&&s.score>=s.goal)finish(true);break;
+   case "fit":if(v>=20&&v<=24){if(s.used.includes(v-20))return false;s.piece=v-20;s.rotation=0;break;}if(v===16){s.rotation=(s.rotation+1)%4;break;}if(v===17){const p=s.placements.pop();if(!p)return false;p.cells.forEach(i=>s.cells[i]=0);s.used=s.used.filter(i=>i!==p.piece);s.piece=p.piece;s.rotation=p.rotation;s.score=s.used.length;break;}if(v>=16||s.used.includes(s.piece))return false;{const c=fitCells(v,rotate(s.pieces[s.piece],s.rotation));if(!c||c.some(i=>s.cells[i]))return false;c.forEach(i=>s.cells[i]=s.piece+1);s.placements.push({cells:c,piece:s.piece,rotation:s.rotation});s.used.push(s.piece);s.score=s.used.length;if(s.score===s.goal&&s.cells.every(Boolean))finish(true);else{s.piece=range(5).find(i=>!s.used.includes(i))??0;s.rotation=0;}}break;
+  }
+  rev();return true;
+ }
+ return {game:g,state:s,tick,action,abort:()=>finish(false),helpers:{matchMove,trace,rotate,fitCells}};
+}
+
 function create(id,rng=Math.random){
  const g=BY.get(id);if(!g)throw Error("Unknown arcade game "+id);
+ if(!["timing","reaction","catch","sequence","order","sort","classify","pairs","maze","lights","slide"].includes(g.type))return createExtra(g,rng);
  const s={id,type:g.type,time:0,limit:45,status:"playing",score:0,goal:1,attempts:0,errors:0,revision:0,last:-100};
  const finish=win=>{if(s.status!=="playing")return;s.status=win?"won":"lost";s.revision++;};
  const rev=()=>s.revision++;

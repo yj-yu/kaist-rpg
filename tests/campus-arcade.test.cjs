@@ -16,13 +16,30 @@ function verifyArcade(A){
    case "maze":{const q=[[s.pos,[]]],visited=new Set([s.pos]);let route;while(q.length){const [pos,actions]=q.shift();if(pos===s.exit){route=actions;break;}const x=pos%7,y=Math.floor(pos/7);for(const [i,[dx,dy]] of [[0,-1],[1,0],[0,1],[-1,0]].entries()){const a=x+dx,b=y+dy,j=b*7+a;if(a<0||a>=7||b<0||b>=7||s.grid[j]||visited.has(j))continue;visited.add(j);q.push([j,[...actions,i]]);}}ok(route,"solvable maze");route.forEach(act);break;}
    case "lights":for(const i of s.scramble.slice().reverse()){if(s.status==="playing")act(i);}break;
    case "slide":for(const i of s.scramble.slice().reverse()){if(s.status==="playing")act(i);}break;
+   case "curling":while(s.status==="playing"){act(s.targetX-s.wind+2);act(10+s.targetP);act(20);}break;
+   case "nonogram":s.answer.forEach((v,i)=>{if(v)act(i);});act(25);break;
+   case "match3":while(s.status==="playing"){const m=round.helpers.matchMove(s.cells);ok(m,"valid match available");m.forEach(act);}break;
+   case "scale":while(s.status==="playing"){let mask=0;for(let k=1;k<64;k++)if(s.weights.reduce((sum,w,i)=>sum+((k>>i&1)?w:0),0)===s.target){mask=k;break;}ok(mask,"scale solvable");s.weights.forEach((w,i)=>{if(mask>>i&1)act(i);});act(6);}break;
+   case "schedule":for(let i=0;i<6;i++)if(s.intervals[i][1]-s.intervals[i][0]===1)act(i);act(6);break;
+   case "sudoku":s.solution.forEach((v,i)=>{if(!s.given.includes(i)){act(i);act(v+16);}});break;
+   case "hanoi":{function go(n,a,b,c){if(!n)return;go(n-1,a,c,b);act(a);act(b);go(n-1,c,b,a);}go(4,0,2,1);}break;
+   case "laser":s.tiles.forEach((v,i)=>{if(v)act(i);});act(2);break;
+   case "sokoban":s.solution.forEach(act);break;
+   case "dock":{const queue=[[0,0,[]]],seen=new Set(["0,0"]);let path;while(queue.length){const [p,v,a]=queue.shift();if(p===s.target&&v===0){path=a;break;}for(let i=0;i<3;i++){const nv=v+i-1,np=p+nv,k=np+","+nv;if(np<0||np>s.target+2||Math.abs(nv)>3||seen.has(k))continue;seen.add(k);queue.push([np,nv,[...a,i]]);}}ok(path,"dock solvable");path.forEach(act);}break;
+   case "glider":while(s.status==="playing")act([0,1,2].find(i=>Math.max(0,Math.min(4,s.pos+i-1+s.wind))===s.gate));break;
+   case "code":s.solution.forEach(act);act(5);break;
+   case "network":[1,2,3,4,5].forEach(act);break;
+   case "rhythm":for(const n of s.notes){if(s.status!=="playing")break;round.tick(n.at-s.time);act(n.lane);}break;
+   case "mines":for(let i=0;i<25&&s.status==="playing";i++)if(!s.mines.includes(i)&&!s.open.includes(i))act(i);break;
+   case "fit":{const h=round.helpers;const search=(cells,p)=>{if(p===5)return [];for(let rot=0;rot<4;rot++)for(let i=0;i<16;i++){const c=h.fitCells(i,h.rotate(s.pieces[p],rot));if(!c||c.some(j=>cells[j]))continue;const n=cells.slice();c.forEach(j=>n[j]=1);const a=search(n,p+1);if(a)return [[p,rot,i],...a];}return null;};const sol=search(Array(16).fill(0),0);ok(sol,"tile fit solvable");for(const [p,rot,i] of sol){act(20+p);for(let j=0;j<rot;j++)act(16);act(i);}}break;
+
   }
   ok(s.status==="won","win "+g.id);ok(!round.action(0),"no post-win action");round.abort();ok(s.status==="won","cannot overwrite win");
  };
- ok(A.games.length===13,"13 games");ok(new Set(A.games.map(g=>g.room)).size===8,"8 indoor rooms");
+ ok(A.games.length===29,"29 games");ok(new Set(A.games.filter(g=>!g.room.startsWith("outdoor:")).map(g=>g.room)).size===8,"8 indoor rooms");ok(A.games.filter(g=>g.room.startsWith("outdoor:")).length===8,"8 outdoor stations");
  for(const game of A.games){
   ok(game.first>=12&&game.first<=18&&game.repeat>=3&&game.repeat<=5,"low XP "+game.id);
-  for(let seed=1;seed<=12;seed++){const round=A.create(game.id,rng(seed));ok(!round.action(-99),"invalid input");solve(round);}
+  for(let seed=1;seed<=24;seed++){const round=A.create(game.id,rng(seed));ok(!round.action(-99),"invalid input");solve(round);}
   const timed=A.create(game.id,rng(17));timed.tick(timed.state.limit+1);ok(timed.state.status==="lost","timeout "+game.id);ok(!timed.action(0),"cannot revive timeout");
   const cancelled=A.create(game.id,rng(18));cancelled.abort();ok(cancelled.state.status==="lost","abort");
  }
@@ -34,6 +51,6 @@ function verifyArcade(A){
  const next=A.reward(ledger,firstGame.id,1);ok(next.xp===firstGame.repeat&&next.ledger.repeatXP===firstGame.repeat,"new game day");
  const rolled=A.reward(next.ledger,firstGame.id,0);ok(rolled.ledger.day===1&&rolled.ledger.repeatXP===firstGame.repeat*2,"no rollback reset");
  const none=A.reward(rolled.ledger,"invalid",1);ok(none.xp===0&&none.ledger===rolled.ledger,"unknown game no reward");
- return {checks,games:A.games.length,rooms:new Set(A.games.map(g=>g.room)).size,totalFirst,repeatCap:ledger.repeatXP,seeds:12};
+ return {checks,games:A.games.length,rooms:new Set(A.games.map(g=>g.room)).size,totalFirst,repeatCap:ledger.repeatXP,seeds:24};
 }
 console.log("Indoor arcade regression:",verifyArcade(root.KaistArcadeRules));

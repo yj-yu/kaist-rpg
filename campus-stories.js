@@ -84,7 +84,7 @@ K.onBuilt(()=>{
   if(q&&buildings.get(s.site)===B){
    box.append(el("strong","📜 "+P(q.title)+" ("+(step+1)+"/"+q.steps.length+") "+L("[창작]","[fictional]")),el("p",P(q.npc)+": "+P(s.text)));
    if(state.decision)box.append(el("p",P(state.decision)));
-   if(s.game)box.append(el("p",L("건물 내부로 들어가 E로 미니게임을 열고 성공하세요. 목표 패널의 지도에서 입구를 확인할 수 있습니다.","Enter the interior, press E to open the arcade, and win. The goal map shows the entrance.")));
+   if(s.game){const g=K.arcade?.game(s.game);box.append(el("p",g?.outdoor?L("건물 옆에서 아래 챌린지를 시작해 성공하세요.","Start the outdoor challenge beside this building and win."):L("건물 내부로 들어가 E로 미니게임을 열고 성공하세요. 목표 패널의 지도에서 입구를 확인할 수 있습니다.","Enter the interior, press E to open the arcade, and win. The goal map shows the entrance.")));if(g?.outdoor&&g.near)box.append(btn(L("챌린지 시작","Start challenge"),()=>K.arcade.openGame(g.id)));}
    choices(q,step).forEach((label,i)=>box.append(btn(label,()=>{const result=answer(q.id,step,i,B);if(!result)return;box.replaceChildren(el("p",result.ending));if(!result.done)box.append(el("p",L("퀘스트 메뉴에서 다음 목적지를 확인하세요.","Check the next destination in Quests.")));})));
   }else{
    const candidates=(bySite.get(B)||[]).filter(q=>!done(q)&&unlocked(q));
@@ -98,7 +98,7 @@ K.onBuilt(()=>{
   row.before(box);
  }
  K.on("visit",({B})=>{Promise.resolve().then(()=>attach(B));});
- K.on("arcadeWin",({id,site,room})=>{const q=active(),s=q?.steps[state.step],g=window.KaistArcadeRules?.byId.get(id);if(!q||done(q)||s?.game!==id||s.site!==site||g?.room!==room||!available()||K.arcade?.room()?.id!==room)return;advance(q,s,s.ending);});
+ K.on("arcadeWin",({id,site,room})=>{const q=active(),s=q?.steps[state.step],g=window.KaistArcadeRules?.byId.get(id);if(!q||done(q)||s?.game!==id||s.site!==site||g?.room!==room||!available()||!(K.arcade?.at?K.arcade.at(id):K.arcade?.room()?.id===room))return;advance(q,s,s.ending);});
  K.campusStories={status,list,start,cancel,answer,choices:(id,step)=>{const q=byId.get(id);return q?.steps[step]?choices(q,step):[];},categories:CATS,load};
  fetch("content/campus-stories.json"+VERSION).then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(load).catch(e=>console.warn("campus stories",e));
 });
