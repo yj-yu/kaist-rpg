@@ -20,6 +20,13 @@
     place(); setTimeout(place, 0); setTimeout(place, 1500);
     return b;
   };
+  // 채팅 소켓이 연결되는 동안 방 입장/이름 변경/퇴장을 하면 hello가 전송되지 않는다.
+  // 채팅 연결 완료 시 확정된 멀티플레이 상태를 다시 보내 공용 모듈은 그대로 유지한다.
+  K.on("chatOpen", () => {
+    const s = K.net?.status();
+    if (!s) return;
+    K.chat?.send({ t: "hello", ...(s.state === "online" ? { name: s.name, room: s.room } : { room: "" }) });
+  });
   // 짧은 효과음(공용 엔진 K.audio.blip과 같은 꼴). 첫 입력 뒤에만 소리를 낸다.
   if (!K.audio) {
     let ctx = null;
