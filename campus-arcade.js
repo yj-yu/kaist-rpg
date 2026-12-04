@@ -17,7 +17,7 @@ K.onBuilt(()=>{
   return {...g,clubInfo:club,labInfo:lab,title:P(g.title),hint:P(g.hint),building:B,point,exists:outdoor(g)?!!B:!!e,outdoor:outdoor(g),near:at(g),clears:Number(ledger().clears?.[g.id])||0,location:[g.site,(I18N.lang==="en"&&e?.venue?.[1])||e?.venue?.[0]||(I18N.lang==="en"&&B?.b.en)||B?.b.n].filter(Boolean).join(" ")+(g.room==="museum"?L(" / 박물관 E9-1"," / Museum E9-1"):"")+(club?" / "+P(club.name)+" / "+P(club.room):"")+(lab?" / "+P(lab.name)+" / "+labLabel(lab):"")};};
  const list=()=>A.games.map(describeGame);
  const labList=()=>A.labs.map(l=>({...l,name:P(l.name),department:P(l.department),field:P(l.field),location:labLabel(l),building:buildings.get(l.site),point:buildings.get(l.site)?.c,near:at(A.byId.get(l.game.id)),game:describeGame(A.byId.get(l.game.id))}));
- const clubList=()=>{const games=new Map(list().map(g=>[g.id,g]));return A.clubs.map(c=>({...c,name:P(c.name),activity:P(c.activity),roomLabel:P(c.room),building:buildings.get(c.site),point:buildings.get(c.site)?.c,near:at(A.byId.get(c.games[0].id)),games:c.games.map(g=>games.get(g.id))}));};
+ const clubList=()=>{return A.clubs.map(c=>({...c,name:P(c.name),activity:P(c.activity),roomLabel:P(c.room),building:buildings.get(c.site),point:buildings.get(c.site)?.c,near:at(A.byId.get(c.games[0].id)),games:c.games.map(g=>describeGame(A.byId.get(g.id)))}));};
  const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
  const btn=(label,fn,cls)=>{const n=el("button",label,cls);n.type="button";n.addEventListener("click",fn);return n;};
  let panel=null,session=null,timer=null,last=0,seen=-1,phase="",credited=false;
@@ -123,6 +123,11 @@ K.onBuilt(()=>{
    note(L("작업을 선택해 에너지 한도 내에서 가치 합을 최대화하세요.","Select tasks to maximize total value without exceeding the energy budget."));
    buttons(s.tasks.map((t,i)=>[t.label+" · "+L("에너지 ","Energy ")+t.energy+" / "+L("가치 ","Value ")+t.value,i,false,!!((s.mask>>i)&1)]),2);
    submit(L("배분 평가","Evaluate allocation"),6);note(L("남은 제출: ","Submissions left: ")+(3-s.attempts));return;
+  }
+  if(s.type==="lab-track"){
+   const t=s.targets[s.index],d=s.disturbances[s.index];boardCells(Array.from({length:9},(_,i)=>i===s.position&&i===t?"◎":i===s.position?"●":i===t?"★":"·"),9);
+   note(L("단계 ","Step ")+(s.index+1)+"/8 / "+L("현재 위치 ","Position ")+s.position+" / "+L("다음 목표 ","Target ")+t+" / "+L("다음 외란 ","Disturbance ")+(d>0?"+":"")+d);
+   buttons([-2,-1,0,1,2].map((v,i)=>[(v>0?"+":"")+v,i]),5);return;
   }
   if(s.type==="lab-register"){
    note(L("기준 점 패턴","Reference dot pattern"));boardCells(Array.from({length:25},(_,i)=>s.pattern.includes(i)?"●":"·"),5);

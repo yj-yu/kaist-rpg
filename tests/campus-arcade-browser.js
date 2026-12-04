@@ -7,12 +7,12 @@ module.exports=async({browser,base,out})=>{
   await page.addInitScript(()=>localStorage.setItem("kaist.worldLetter.v1","1"));
   try{
    await page.goto(base+"?gfx=low&play=off&lang="+lang,{waitUntil:"commit"});
-   await page.waitForFunction(()=>window.__g?.arcade?.list().length===328&&window.__g.campusStories?.status().ready,null,{timeout:90000});
+   await page.waitForFunction(()=>window.__g?.arcade?.list().length===367&&window.__g.campusStories?.status().ready,null,{timeout:90000});
    const fixtures=await page.evaluate(async()=>{
     const K=window.__g;K.renderer.setSize(80,64,false);K.closeCard();
     const games=K.arcade.list();return {games:games.map(g=>({id:g.id,room:g.room,club:g.club||null,lab:g.lab||null,type:g.type,exists:g.exists,point:g.point})),clubs:K.arcade.clubs().map(c=>({id:c.id,site:c.site,precision:c.precision,roomLabel:c.roomLabel,games:c.games.map(g=>g.id)})),entries:K.interiors.entries.map(e=>e.id)};
    });
-   assert.equal(fixtures.games.length,328);assert.equal(fixtures.clubs.length,32);assert.equal(fixtures.clubs.filter(c=>c.precision==="fair").length,20);assert.ok(fixtures.games.every(g=>g.exists&&g.point?.every(Number.isFinite)));
+   assert.equal(fixtures.games.length,367);assert.equal(fixtures.clubs.length,46);assert.equal(fixtures.clubs.filter(c=>c.precision==="fair").length,28);assert.ok(fixtures.games.every(g=>g.exists&&g.point?.every(Number.isFinite)));
    const place=async id=>page.evaluate(async id=>{
     const K=window.__g,e=K.interiors.entries.find(e=>e.id===id);if(!e||!(await K.interiors.load(e)))throw Error("Room unavailable: "+id);
     K.closeCard();K.player.clearInput();
@@ -81,13 +81,13 @@ module.exports=async({browser,base,out})=>{
    // Club directory: published room references and unverified fair entries must be distinguishable.
    await page.evaluate(()=>window.__g.gwanakUI.openClub("haje"));
    await page.locator("#ka-menu-club").waitFor({state:"visible"});
-   assert.equal(await page.locator("#ka-menu-club option").count(),32);
+   assert.equal(await page.locator("#ka-menu-club option").count(),46);
    assert.match(await page.locator("#gk-menu-body").innerText(),/2106/);
    assert.equal(await page.locator(".ka-club-game").count(),2);
    await page.locator("#ka-club-filter").selectOption("fair");
-   assert.equal(await page.locator("#ka-menu-club option").count(),20);
+   assert.equal(await page.locator("#ka-menu-club option").count(),28);
    await page.locator("#ka-club-filter").selectOption("published");
-   assert.equal(await page.locator("#ka-menu-club option").count(),12);
+   assert.equal(await page.locator("#ka-menu-club option").count(),18);
    await page.evaluate(()=>window.__g.gwanakUI.closeMenu());
    // One group at each building plus all ten new mechanic types.
    const selected=new Set(),types=new Set(),sites=new Set();
@@ -118,11 +118,11 @@ module.exports=async({browser,base,out})=>{
    // Research atlas: all location evidence categories, department search, and each new mechanic.
    await page.evaluate(()=>window.__g.gwanakUI.openLab("ae-fdcl"));
    await page.locator("#ka-menu-lab").waitFor({state:"visible"});
-   assert.equal(await page.locator("#ka-menu-lab option").count(),235);
+   assert.equal(await page.locator("#ka-menu-lab option").count(),246);
    assert.equal(await page.locator("#ka-lab-dept option").count(),20);
    assert.match(await page.locator("#gk-menu-body").innerText(),/2312/);
    await page.locator("#ka-lab-filter").selectOption("published");
-   assert.equal(await page.locator("#ka-menu-lab option").count(),183);
+   assert.equal(await page.locator("#ka-menu-lab option").count(),194);
    await page.locator("#ka-lab-filter").selectOption("hub");
    assert.equal(await page.locator("#ka-menu-lab option").count(),52);
    await page.locator("#ka-lab-filter").selectOption("all");
@@ -132,7 +132,7 @@ module.exports=async({browser,base,out})=>{
    await page.evaluate(()=>window.__g.gwanakUI.closeMenu());
    const labGames=fixtures.games.filter(g=>g.lab),newTypes=new Map();
    for(const g of labGames)if(g.type.startsWith("lab-")&&!newTypes.has(g.type))newTypes.set(g.type,g);
-   assert.equal(labGames.length,235);assert.equal(newTypes.size,14);
+   assert.equal(labGames.length,246);assert.equal(newTypes.size,15);
    for(const g of newTypes.values()){
     await page.evaluate(id=>{
      const K=window.__g,g=K.arcade.game(id),B=g.building;K.closeCard();K.player.clearInput();

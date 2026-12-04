@@ -1633,6 +1633,706 @@ const CLUBS=[
     "repeat": 4
    }
   ]
+ },
+ {
+  "id": "elka",
+  "name": [
+   "ELKA 응원단",
+   "ELKA Cheerleading Team"
+  ],
+  "site": "N13",
+  "room": [
+   "3122호 (공개 위치)",
+   "Room 3122 (published location)"
+  ],
+  "precision": "room",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053401.html",
+  "activity": [
+   "응원·공연",
+   "Cheerleading and performance"
+  ],
+  "games": [
+   {
+    "id": "club-elka-1",
+    "type": "rhythm",
+    "title": [
+     "응원 박자 맞추기",
+     "Cheer rhythm"
+    ],
+    "hint": [
+     "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+     "Hit 8 of 12 notes in time on four lanes."
+    ],
+    "icon": "🥁",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-elka-2",
+    "type": "sequence",
+    "title": [
+     "응원 동작 순서",
+     "Cheer choreography sequence"
+    ],
+    "hint": [
+     "기호 순서를 기억해 3단계 재현.",
+     "Repeat symbol sequences for three rounds."
+    ],
+    "icon": "📣",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "orchestra",
+  "name": [
+   "KAIST 오케스트라",
+   "KAIST Orchestra"
+  ],
+  "site": "W2",
+  "room": [
+   "2층 (공개 층)",
+   "Second floor (published floor)"
+  ],
+  "precision": "floor",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053401.html",
+  "activity": [
+   "관현악 합주",
+   "Orchestral ensemble"
+  ],
+  "games": [
+   {
+    "id": "club-orchestra-1",
+    "type": "club-mix",
+    "title": [
+     "합주 음량 균형",
+     "Ensemble sound balance"
+    ],
+    "hint": [
+     "네 채널을 ± 버튼으로 조절해 목표 값과 일치시키기.",
+     "Adjust four channels with plus/minus controls to match target levels."
+    ],
+    "icon": "🎻",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-orchestra-2",
+    "type": "rhythm",
+    "title": [
+     "합주 박자 맞추기",
+     "Ensemble timing"
+    ],
+    "hint": [
+     "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+     "Hit 8 of 12 notes in time on four lanes."
+    ],
+    "icon": "🎼",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "student-council",
+  "name": [
+   "학부 총학생회",
+   "Undergraduate Student Council"
+  ],
+  "site": "N13-1",
+  "room": [
+   "301호 (공개 위치)",
+   "Room 301 (published location)"
+  ],
+  "precision": "room",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053401.html",
+  "activity": [
+   "학생 자치·학생 의견",
+   "Student governance and representation"
+  ],
+  "games": [
+   {
+    "id": "club-student-council-1",
+    "type": "schedule",
+    "title": [
+     "회의 일정 정리",
+     "Meeting schedule"
+    ],
+    "hint": [
+     "겹치지 않는 세 일정을 고르기.",
+     "Pick three non-overlapping bookings."
+    ],
+    "icon": "🗓",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-student-council-2",
+    "type": "club-editor",
+    "title": [
+     "가상 학생회 공지 교정",
+     "Student council bulletin editing"
+    ],
+    "hint": [
+     "단서를 읽고 서로 다른 다섯 제작 단계를 올바른 순서로 선택.",
+     "Read workflow clues and select five stages in the correct order."
+    ],
+    "icon": "📝",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "sangsang",
+  "name": [
+   "행사준비위원회 상상효과",
+   "Sangsang Effect Event Committee"
+  ],
+  "site": "N12",
+  "room": [
+   "2층 (공개 층)",
+   "Second floor (published floor)"
+  ],
+  "precision": "floor",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053401.html",
+  "activity": [
+   "학교 행사 기획",
+   "Campus event planning"
+  ],
+  "games": [
+   {
+    "id": "club-sangsang-1",
+    "type": "schedule",
+    "title": [
+     "공연 행사 시간표",
+     "Festival timetable"
+    ],
+    "hint": [
+     "겹치지 않는 세 일정을 고르기.",
+     "Pick three non-overlapping bookings."
+    ],
+    "icon": "🎪",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-sangsang-2",
+    "type": "sokoban",
+    "title": [
+     "행사 장비 배치",
+     "Event equipment placement"
+    ],
+    "hint": [
+     "로봇으로 두 상자를 목표 칸에 밀기.",
+     "Push both crates onto their target cells."
+    ],
+    "icon": "📦",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "student-welfare",
+  "name": [
+   "학생복지위원회",
+   "Student Welfare Committee"
+  ],
+  "site": "N12",
+  "room": [
+   "2층 (공개 층)",
+   "Second floor (published floor)"
+  ],
+  "precision": "floor",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053401.html",
+  "activity": [
+   "학생 복지·지원",
+   "Student welfare and support"
+  ],
+  "games": [
+   {
+    "id": "club-student-welfare-1",
+    "type": "order",
+    "title": [
+     "가상 복지 물품 주문",
+     "Welfare supply orders"
+    ],
+    "hint": [
+     "잠깐 나타난 재료 3개를 기억해 주문 4건 완성.",
+     "Remember three ingredients and complete four orders."
+    ],
+    "icon": "📋",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-student-welfare-2",
+    "type": "scale",
+    "title": [
+     "지원 물품 무게 맞추기",
+     "Support supplies weighing"
+    ],
+    "hint": [
+     "추를 조합해 목표 질량 4회 달성.",
+     "Combine weights to hit four target masses."
+    ],
+    "icon": "⚖",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "student-culture-space",
+  "name": [
+   "학생문화공간위원회",
+   "Student Cultural Space Committee"
+  ],
+  "site": "N13-1",
+  "room": [
+   "309호 (공개 위치)",
+   "Room 309 (published location)"
+  ],
+  "precision": "room",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053401.html",
+  "activity": [
+   "학생 문화공간 관리",
+   "Student cultural space management"
+  ],
+  "games": [
+   {
+    "id": "club-student-culture-space-1",
+    "type": "schedule",
+    "title": [
+     "공간 예약 조정",
+     "Space booking coordination"
+    ],
+    "hint": [
+     "겹치지 않는 세 일정을 고르기.",
+     "Pick three non-overlapping bookings."
+    ],
+    "icon": "🏠",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-student-culture-space-2",
+    "type": "club-spot",
+    "title": [
+     "공간 점검 기록",
+     "Space inspection record"
+    ],
+    "hint": [
+     "왼쪽 기준 그림과 오른쪽 그림을 비교해 달라진 4칸 찾기.",
+     "Compare reference and candidate images and find four changed tiles."
+    ],
+    "icon": "🔍",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "math-circle",
+  "name": [
+   "수학문제연구회",
+   "Mathematical Problem Solving Club"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "수학 문제 풀이",
+   "Mathematical problem solving"
+  ],
+  "games": [
+   {
+    "id": "club-math-circle-1",
+    "type": "hanoi",
+    "title": [
+     "최소 이동 탑",
+     "Minimum-move tower"
+    ],
+    "hint": [
+     "네 원판을 오른쪽 기둥에 옮기기.",
+     "Move four discs to the right peg."
+    ],
+    "icon": "🔢",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-math-circle-2",
+    "type": "nonogram",
+    "title": [
+     "논리 격자 복원",
+     "Logic grid reconstruction"
+    ],
+    "hint": [
+     "행과 열 단서로 5×5 그림 복원.",
+     "Restore a 5×5 picture from row and column clues."
+    ],
+    "icon": "🧩",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "khartes",
+  "name": [
+   "Khartes",
+   "Khartes"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "트레이딩 카드 게임",
+   "Trading card games"
+  ],
+  "games": [
+   {
+    "id": "club-khartes-1",
+    "type": "pairs",
+    "title": [
+     "카드 기억 대결",
+     "Card memory match"
+    ],
+    "hint": [
+     "12장 카드에서 여섯 짝 찾기.",
+     "Find six pairs among twelve cards."
+    ],
+    "icon": "🃏",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-khartes-2",
+    "type": "club-tictac",
+    "title": [
+     "가상 카드 전술 격자",
+     "Toy card tactics grid"
+    ],
+    "hint": [
+     "가상 상대와 3판 삼목 대결, 2판 이상 승리 또는 무승부.",
+     "Play three tic-tac-toe rounds; win or draw at least twice."
+    ],
+    "icon": "♟",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "ewb",
+  "name": [
+   "EWB-KAIST",
+   "EWB-KAIST"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "적정기술·공학 봉사",
+   "Appropriate technology and engineering service"
+  ],
+  "games": [
+   {
+    "id": "club-ewb-1",
+    "type": "network",
+    "title": [
+     "가상 지역 연결망",
+     "Toy community network"
+    ],
+    "hint": [
+     "링크 비용을 읽고 8 이하의 비용으로 목적지 도달.",
+     "Reach the destination with link cost at most 8."
+    ],
+    "icon": "🌐",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-ewb-2",
+    "type": "scale",
+    "title": [
+     "가상 보급품 배분",
+     "Supply allocation"
+    ],
+    "hint": [
+     "추를 조합해 목표 질량 4회 달성.",
+     "Combine weights to hit four target masses."
+    ],
+    "icon": "⚖",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "eunmak",
+  "name": [
+   "은막",
+   "Eunmak"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "영화 제작·감상",
+   "Film production and appreciation"
+  ],
+  "games": [
+   {
+    "id": "club-eunmak-1",
+    "type": "club-editor",
+    "title": [
+     "가상 영화 자막 편집",
+     "Film caption editing"
+    ],
+    "hint": [
+     "단서를 읽고 서로 다른 다섯 제작 단계를 올바른 순서로 선택.",
+     "Read workflow clues and select five stages in the correct order."
+    ],
+    "icon": "🎬",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-eunmak-2",
+    "type": "club-mix",
+    "title": [
+     "장면 음향 믹싱",
+     "Scene sound mixing"
+    ],
+    "hint": [
+     "네 채널을 ± 버튼으로 조절해 목표 값과 일치시키기.",
+     "Adjust four channels with plus/minus controls to match target levels."
+    ],
+    "icon": "🎚",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "comfort-bike",
+  "name": [
+   "위로자전거",
+   "Wiro Bicycle"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "자전거 수리·재사용",
+   "Bicycle repair and reuse"
+  ],
+  "games": [
+   {
+    "id": "club-comfort-bike-1",
+    "type": "club-sorteco",
+    "title": [
+     "재사용 부품 분류",
+     "Reusable parts sorting"
+    ],
+    "hint": [
+     "가상 물품을 종이, 플라스틱, 일반 쓰레기로 분류해 8개 이상 성공.",
+     "Sort virtual items into paper, plastic and general waste; get eight right."
+    ],
+    "icon": "♻",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-comfort-bike-2",
+    "type": "club-balance",
+    "title": [
+     "가상 자전거 균형",
+     "Toy bicycle balance"
+    ],
+    "hint": [
+     "교란을 보고 왼쪽·오른쪽 보정. 중심 구간을 8회 유지.",
+     "Counter drift with left/right corrections; keep the value centered for eight rounds."
+    ],
+    "icon": "🚲",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "jilju",
+  "name": [
+   "질주",
+   "Jilju"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "모터스포츠",
+   "Motorsports"
+  ],
+  "games": [
+   {
+    "id": "club-jilju-1",
+    "type": "dock",
+    "title": [
+     "가상 차량 정밀 정차",
+     "Toy vehicle precision stop"
+    ],
+    "hint": [
+     "추력 조절로 정지 상태 도킹.",
+     "Control thrust to dock at zero velocity."
+    ],
+    "icon": "🏁",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-jilju-2",
+    "type": "maze",
+    "title": [
+     "주행 경로 탐색",
+     "Driving route navigation"
+    ],
+    "hint": [
+     "화살표로 7×7 미로 탈출.",
+     "Use arrows to escape the 7×7 maze."
+    ],
+    "icon": "🛞",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "chorus",
+  "name": [
+   "KAIST CHORUS",
+   "KAIST CHORUS"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "합창",
+   "Choral singing"
+  ],
+  "games": [
+   {
+    "id": "club-chorus-1",
+    "type": "rhythm",
+    "title": [
+     "합창 박자 리허설",
+     "Choral timing rehearsal"
+    ],
+    "hint": [
+     "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+     "Hit 8 of 12 notes in time on four lanes."
+    ],
+    "icon": "🎵",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-chorus-2",
+    "type": "sequence",
+    "title": [
+     "합창 음형 기억",
+     "Choral motif memory"
+    ],
+    "hint": [
+     "기호 순서를 기억해 3단계 재현.",
+     "Repeat symbol sequences for three rounds."
+    ],
+    "icon": "🎶",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
+ },
+ {
+  "id": "number",
+  "name": [
+   "Number",
+   "Number"
+  ],
+  "site": "N13-1",
+  "room": [
+   "동연 303호 안내 거점 (실제 동방 미확인)",
+   "Clubs Union room 303 information hub (club room unverified)"
+  ],
+  "precision": "fair",
+  "source": "https://www.kaist.ac.kr/kr/html/campus/053402.html",
+  "activity": [
+   "뮤지컬",
+   "Musical theater"
+  ],
+  "games": [
+   {
+    "id": "club-number-1",
+    "type": "club-editor",
+    "title": [
+     "무대 대본 순서 확인",
+     "Stage script editing"
+    ],
+    "hint": [
+     "단서를 읽고 서로 다른 다섯 제작 단계를 올바른 순서로 선택.",
+     "Read workflow clues and select five stages in the correct order."
+    ],
+    "icon": "🎭",
+    "first": 16,
+    "repeat": 4
+   },
+   {
+    "id": "club-number-2",
+    "type": "rhythm",
+    "title": [
+     "뮤지컬 박자 연습",
+     "Musical rhythm rehearsal"
+    ],
+    "hint": [
+     "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+     "Hit 8 of 12 notes in time on four lanes."
+    ],
+    "icon": "🎤",
+    "first": 16,
+    "repeat": 4
+   }
+  ]
  }
 ];
 for(const c of CLUBS)for(const g of c.games)G.push({...g,club:c.id,room:"outdoor:"+c.site,site:c.site});
@@ -10105,6 +10805,409 @@ const LABS=[
    "first": 18,
    "repeat": 4
   }
+ },
+ {
+  "id": "bcs-cogi",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "인지 지능 연구실",
+   "Cognitive Intelligence Laboratory"
+  ],
+  "officialSite": "E22",
+  "site": "E22",
+  "room": "",
+  "precision": "building",
+  "source": "https://cogi.kaist.ac.kr/position/",
+  "field": [
+   "인지 지능·신경망·뇌와 인공지능",
+   "Cognitive intelligence, neural networks and brain-inspired AI"
+  ],
+  "game": {
+   "id": "lab-bcs-cogi",
+   "type": "lab-route",
+   "title": [
+    "인지 에이전트의 탐색",
+    "Cognitive agent exploration"
+   ],
+   "hint": [
+    "장애물을 피하면서 16회 이내에 목표 위치로 이동하세요.",
+    "Navigate around obstacles to the goal within 16 moves."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  },
+  "homepage": "https://cogi.kaist.ac.kr/",
+  "homepageStatus": "read"
+ },
+ {
+  "id": "bcs-sociality",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "사회성 및 정서 연구실",
+   "Laboratory of Emotions and Sociality"
+  ],
+  "officialSite": "E7",
+  "site": "E7",
+  "room": "5109",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "정서·사회적 행동의 신경 기반",
+   "Neural basis of emotion and social behavior"
+  ],
+  "game": {
+   "id": "lab-bcs-sociality",
+   "type": "lab-assign",
+   "title": [
+    "가상 사회적 신호 연결",
+    "Toy social signal matching"
+   ],
+   "hint": [
+    "세 작업을 서로 다른 자원에 배정해 총비용을 최소화하세요.",
+    "Assign three jobs to distinct resources at minimum total cost."
+   ],
+   "icon": "🧩",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bcs-brain",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "뇌-신경질환 연구실",
+   "BRaIN Lab"
+  ],
+  "officialSite": "E7",
+  "site": "E7",
+  "room": "",
+  "precision": "building",
+  "source": "https://sites.google.com/view/kamlab",
+  "field": [
+   "뇌·신경퇴행성 질환",
+   "Brain and neurodegenerative diseases"
+  ],
+  "game": {
+   "id": "lab-bcs-brain",
+   "type": "lab-signal",
+   "title": [
+    "합성 신호의 기준선 찾기",
+    "Synthetic signal reference"
+   ],
+   "hint": [
+    "기준과 절대 오차 합이 가장 작은 신호를 6번 중 5번 선택하세요.",
+    "Choose the trace with the smallest absolute error in 5 of 6 rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  },
+  "homepage": "https://sites.google.com/view/kamlab",
+  "homepageStatus": "read"
+ },
+ {
+  "id": "bcs-visual",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "시각 신경과학 연구실",
+   "Visual Neurodynamics Lab"
+  ],
+  "officialSite": "E7",
+  "site": "E7",
+  "room": "5108",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "시각 처리·신경동역학",
+   "Visual processing and neurodynamics"
+  ],
+  "game": {
+   "id": "lab-bcs-visual",
+   "type": "lab-track",
+   "title": [
+    "움직이는 시각 표적 추적",
+    "Moving visual target tracking"
+   ],
+   "hint": [
+    "현재 위치, 목표와 외란을 확인하고 −2~+2 제어 입력으로 8회 중 7회 이상 정확히 추적하세요.",
+    "Observe position, target and disturbance. Use control inputs −2 to +2 to hit at least 7 of 8 targets exactly."
+   ],
+   "icon": "👁",
+   "first": 18,
+   "repeat": 4
+  },
+  "homepage": "https://soohyunparklab.org/",
+  "homepageStatus": "partial"
+ },
+ {
+  "id": "bcs-skim",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "수면유전학 연구실",
+   "Sleep Genetics Lab (SKIM Lab)"
+  ],
+  "officialSite": "E7",
+  "site": "E7",
+  "room": "5107",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "수면·생체 리듬의 유전학",
+   "Genetics of sleep and biological rhythms"
+  ],
+  "game": {
+   "id": "lab-bcs-skim",
+   "type": "lab-seq",
+   "title": [
+    "사라진 리듬 신호",
+    "Missing rhythm signal"
+   ],
+   "hint": [
+    "반복 규칙을 찾아 누락된 기호를 6번 중 5번 맞히기.",
+    "Infer repeated patterns and fill missing symbols in five of six rounds."
+   ],
+   "icon": "🌙",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bcs-aging",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "노화 리프로그래밍 연구실",
+   "Reprogramming Aging Lab"
+  ],
+  "officialSite": "E7",
+  "site": "E7",
+  "room": "3103",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "노화·세포 리프로그래밍",
+   "Aging and cellular reprogramming"
+  ],
+  "game": {
+   "id": "lab-bcs-aging",
+   "type": "lab-register",
+   "title": [
+    "합성 세포 영상 정합",
+    "Synthetic cell image alignment"
+   ],
+   "hint": [
+    "화살표로 이동한 5×5 점 패턴을 기준 패턴과 정렬하세요. 12회 이내에 성공하세요.",
+    "Use arrows to align a shifted 5×5 dot pattern to the reference within 12 moves."
+   ],
+   "icon": "🔬",
+   "first": 18,
+   "repeat": 4
+  },
+  "homepage": "https://www.yanglab.net/",
+  "homepageStatus": "partial"
+ },
+ {
+  "id": "phys-oqt",
+  "department": [
+   "물리학과",
+   "Physics"
+  ],
+  "name": [
+   "OQT 연구실",
+   "Opto-Quantumics Lab"
+  ],
+  "officialSite": "E6-6",
+  "site": "E6-6",
+  "room": "109",
+  "precision": "lab",
+  "source": "https://oqt.kaist.ac.kr/home",
+  "field": [
+   "원자·빛·양자정보",
+   "Atoms, light and quantum information"
+  ],
+  "game": {
+   "id": "lab-phys-oqt",
+   "type": "lab-track",
+   "title": [
+    "광학 피드백 잠금",
+    "Toy optical feedback lock"
+   ],
+   "hint": [
+    "현재 위치, 목표와 외란을 확인하고 −2~+2 제어 입력으로 8회 중 7회 이상 정확히 추적하세요.",
+    "Observe position, target and disturbance. Use control inputs −2 to +2 to hit at least 7 of 8 targets exactly."
+   ],
+   "icon": "🔭",
+   "first": 18,
+   "repeat": 4
+  },
+  "homepage": "https://oqt.kaist.ac.kr/home",
+  "homepageStatus": "read"
+ },
+ {
+  "id": "phys-msmol",
+  "department": [
+   "물리학과",
+   "Physics"
+  ],
+  "name": [
+   "마이크로/서브마이크로 광학 연구실",
+   "Micro/Submicro Optics Laboratory"
+  ],
+  "officialSite": "E6-6",
+  "site": "E6-6",
+  "room": "319",
+  "precision": "lab",
+  "source": "https://optics.kaist.ac.kr/contact",
+  "field": [
+   "비선형 광학·양자광학",
+   "Nonlinear and quantum optics"
+  ],
+  "game": {
+   "id": "lab-phys-msmol",
+   "type": "laser",
+   "title": [
+    "가상 광경로 정렬",
+    "Virtual optical path alignment"
+   ],
+   "hint": [
+    "거울을 회전해 검출기에 빛을 전달.",
+    "Rotate mirrors to guide light to a detector."
+   ],
+   "icon": "🔦",
+   "first": 18,
+   "repeat": 4
+  },
+  "homepage": "https://optics.kaist.ac.kr/",
+  "homepageStatus": "read"
+ },
+ {
+  "id": "phys-sqnl",
+  "department": [
+   "물리학과",
+   "Physics"
+  ],
+  "name": [
+   "초전도 양자나노전자 연구실",
+   "Superconducting Quantum Nanoelectronics Lab"
+  ],
+  "officialSite": "E6-2",
+  "site": "E6-2",
+  "room": "",
+  "precision": "building",
+  "source": "https://physics.kaist.ac.kr/p_people1/318",
+  "field": [
+   "초전도 양자소자·저온 나노전자",
+   "Superconducting quantum devices and low-temperature nanoelectronics"
+  ],
+  "game": {
+   "id": "lab-phys-sqnl",
+   "type": "lab-track",
+   "title": [
+    "가상 안정화 제어",
+    "Toy stabilization control"
+   ],
+   "hint": [
+    "현재 위치, 목표와 외란을 확인하고 −2~+2 제어 입력으로 8회 중 7회 이상 정확히 추적하세요.",
+    "Observe position, target and disturbance. Use control inputs −2 to +2 to hit at least 7 of 8 targets exactly."
+   ],
+   "icon": "🧊",
+   "first": 18,
+   "repeat": 4
+  },
+  "homepage": "https://sqnl.kaist.ac.kr/",
+  "homepageStatus": "read"
+ },
+ {
+  "id": "phys-erl",
+  "department": [
+   "물리학과",
+   "Physics"
+  ],
+  "name": [
+   "전자구조 연구실",
+   "Electronic Structure Research Laboratory"
+  ],
+  "officialSite": "E6-2",
+  "site": "E6-2",
+  "room": "5314",
+  "precision": "lab",
+  "source": "https://erlab.kaist.ac.kr/",
+  "field": [
+   "전자구조·각분해 광전자분광",
+   "Electronic structure and angle-resolved photoemission"
+  ],
+  "game": {
+   "id": "lab-phys-erl",
+   "type": "lab-signal",
+   "title": [
+    "합성 전자 스펙트럼 비교",
+    "Synthetic electron spectrum comparison"
+   ],
+   "hint": [
+    "기준과 절대 오차 합이 가장 작은 신호를 6번 중 5번 선택하세요.",
+    "Choose the trace with the smallest absolute error in 5 of 6 rounds."
+   ],
+   "icon": "📊",
+   "first": 18,
+   "repeat": 4
+  },
+  "homepage": "https://erlab.kaist.ac.kr/",
+  "homepageStatus": "read"
+ },
+ {
+  "id": "phys-ptg",
+  "department": [
+   "물리학과",
+   "Physics"
+  ],
+  "name": [
+   "입자이론 연구그룹",
+   "Particle Theory Group"
+  ],
+  "officialSite": "E6-2",
+  "site": "E6-2",
+  "room": "4320",
+  "precision": "lab",
+  "source": "https://force.kaist.ac.kr/",
+  "field": [
+   "이론 입자물리학",
+   "Theoretical particle physics"
+  ],
+  "game": {
+   "id": "lab-phys-ptg",
+   "type": "lab-classify",
+   "title": [
+    "가상 사건 분류기",
+    "Toy event classifier"
+   ],
+   "hint": [
+    "주어진 결정 경계로 데이터를 분류해 10번 중 8번 성공하세요.",
+    "Classify using the decision boundary, succeeding in 8 of 10 rounds."
+   ],
+   "icon": "⚛",
+   "first": 18,
+   "repeat": 4
+  },
+  "homepage": "https://force.kaist.ac.kr/",
+  "homepageStatus": "read"
  }
 ];
 const LAB_BY=new Map(LABS.map(l=>[l.id,l]));
@@ -10269,6 +11372,7 @@ function createResearch(g,rng=Math.random){
  const rounds={"lab-heat":heat,"lab-signal":signal,"lab-fusion":fusion,"lab-classify":classify,"lab-seq":seq,"lab-parity":parityRound,"lab-logic":logic,"lab-wave":wave,"lab-quantize":quantize};
  const config={"lab-heat":[3,5],"lab-signal":[5,6],"lab-fusion":[5,6],"lab-classify":[8,10],"lab-seq":[5,6],"lab-parity":[3,5],"lab-logic":[5,6],"lab-wave":[5,6],"lab-quantize":[6,8]};
  if(rounds[s.type]){[s.goal,s.maxAttempts]=config[s.type];rounds[s.type]();}
+ else if(s.type==="lab-track"){s.goal=7;s.index=0;s.position=4;s.targets=[];s.disturbances=nums(8).map(()=>rand(3)-1);let t=4;for(let i=0;i<8;i++){t=Math.max(0,Math.min(8,t+rand(3)-1));s.targets.push(t);}}
  else if(s.type==="lab-assign"){s.cost=nums(3).map(()=>nums(3).map(()=>1+rand(9)));s.best=Math.min(...perms.map(p=>p.reduce((sum,j,i)=>sum+s.cost[i][j],0)));s.chosen=[];}
  else if(s.type==="lab-route"){s.pos=30;s.exit=5;s.budget=16;const keep=new Set([30]),path=sh([...Array(5).fill(0),...Array(5).fill(1)]);let p=30;for(const d of path){p=step(p,d);keep.add(p);}s.grid=nums(36).map(i=>keep.has(i)?0:rand(100)<32?1:0);}
  else if(s.type==="lab-cache"){const [a,b,c]=sh(nums(4));s.requests=[a,b,a,c,a,c,b,c,b,c];s.slots=[null,null];s.index=0;s.goal=4;}
@@ -10285,6 +11389,7 @@ function createResearch(g,rng=Math.random){
    s.attempts++;if(correct)s.score++;else s.errors++;
    if(s.score>=s.goal)finish(true);else if(s.attempts>=s.maxAttempts||s.score+s.maxAttempts-s.attempts<s.goal)finish(false);else rounds[s.type]();rev();return true;
   }
+  if(s.type==="lab-track"){if(v>4)return false;const target=s.targets[s.index];s.position=Math.max(0,Math.min(8,s.position+v-2+s.disturbances[s.index]));s.index++;s.attempts++;s.moves++;if(s.position===target)s.score++;else s.errors++;if(s.index===s.targets.length)finish(s.score>=s.goal);rev();return true;}
   if(s.type==="lab-assign"){
    if(v===3){if(s.chosen.length!==3)return false;s.attempts++;const c=s.chosen.reduce((sum,j,i)=>sum+s.cost[i][j],0);if(c===s.best){s.score=1;finish(true);}else{s.errors++;s.chosen=[];if(s.attempts>=3)finish(false);}rev();return true;}
    if(v===4){if(!s.chosen.length)return false;s.chosen.pop();rev();return true;}

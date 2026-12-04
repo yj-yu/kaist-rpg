@@ -37,6 +37,7 @@ function verifyArcade(A){
    case "lab-wave":while(s.status==="playing"){const e=s.traces.map(row=>row.reduce((sum,x,i)=>sum+Math.abs(x+s.reference[i]),0));act(e.indexOf(Math.min(...e)));}break;
    case "lab-quantize":while(s.status==="playing")act(Math.floor(s.voltage+.5));break;
    case "lab-energy":{const sums=m=>s.tasks.reduce((a,t,i)=>[(m>>i)&1?a[0]+t.energy:a[0],(m>>i)&1?a[1]+t.value:a[1]],[0,0]);const best=Array.from({length:64},(_,i)=>i).filter(i=>sums(i)[0]<=s.budget).sort((a,b)=>sums(b)[1]-sums(a)[1])[0];for(let i=0;i<6;i++)if((best>>i)&1)act(i);act(6);}break;
+   case "lab-track":while(s.status==="playing"){const v=Math.max(0,Math.min(4,2+s.targets[s.index]-s.position-s.disturbances[s.index]));act(v);}break;
    case "lab-register":{const x=s.shifted[0]%5-s.pattern[0]%5,y=Math.floor(s.shifted[0]/5)-Math.floor(s.pattern[0]/5);for(let i=0;i<Math.abs(x);i++)act(x>0?3:1);for(let i=0;i<Math.abs(y);i++)act(y>0?0:2);}break;
    case "lab-heat":while(s.status==="playing")act(s.choices.indexOf((s.grid[1]+s.grid[3]+s.grid[5]+s.grid[7])/4));break;
    case "lab-signal":while(s.status==="playing"){const diffs=s.traces.map(row=>row.reduce((v,x,i)=>v+Math.abs(x-s.reference[i]),0));act(diffs.indexOf(Math.min(...diffs)));}break;
@@ -60,10 +61,10 @@ function verifyArcade(A){
   }
   ok(s.status==="won","win "+g.id);ok(!round.action(0),"no post-win action");round.abort();ok(s.status==="won","cannot overwrite win");
  };
- ok(A.games.length===328,"328 games");ok(new Set(A.games.filter(g=>!g.room.startsWith("outdoor:")).map(g=>g.room)).size===8,"8 indoor rooms");ok(A.games.filter(g=>!g.club&&!g.lab&&g.room.startsWith("outdoor:")).length===8,"8 outdoor stations");
- ok(A.clubs.length===32,"32 clubs");ok(A.clubs.every(c=>c.games.length===2&&c.games.every(g=>A.byId.get(g.id)?.club===c.id)),"two games per club");ok(A.clubs.filter(c=>c.precision==="fair").length===20,"unverified fair entries");
- ok(A.labs.length===235,"235 research lab records");ok(new Set(A.labs.map(l=>l.department[0])).size===19,"19 departments");ok(A.labs.filter(l=>l.precision==="hub").length===52,"52 department hubs");ok(A.labs.every(l=>A.byId.get(l.game.id)?.lab===l.id&&A.byId.get(l.game.id)?.site===l.site&&l.source.startsWith("https://")&&l.name.length===2),"lab game and source mapping");
- ok(new Set(A.labs.map(l=>l.id)).size===A.labs.length,"unique lab IDs");ok(new Set(A.games.map(g=>g.id)).size===A.games.length,"unique game IDs");ok(A.labs.slice(148).every(l=>l.homepage?.startsWith("https://")&&["read","partial","unavailable"].includes(l.homepageStatus)),"new homepage evidence");
+ ok(A.games.length===367,"367 games");ok(new Set(A.games.filter(g=>!g.room.startsWith("outdoor:")).map(g=>g.room)).size===8,"8 indoor rooms");ok(A.games.filter(g=>!g.club&&!g.lab&&g.room.startsWith("outdoor:")).length===8,"8 outdoor stations");
+ ok(A.clubs.length===46,"46 clubs");ok(A.clubs.every(c=>c.games.length===2&&c.games.every(g=>A.byId.get(g.id)?.club===c.id)),"two games per club");ok(A.clubs.filter(c=>c.precision==="fair").length===28,"unverified fair entries");
+ ok(A.labs.length===246,"246 research lab records");ok(new Set(A.labs.map(l=>l.department[0])).size===19,"19 departments");ok(A.labs.filter(l=>l.precision==="hub").length===52,"52 department hubs");ok(A.labs.every(l=>A.byId.get(l.game.id)?.lab===l.id&&A.byId.get(l.game.id)?.site===l.site&&l.source.startsWith("https://")&&l.name.length===2),"lab game and source mapping");
+ ok(new Set(A.clubs.map(c=>c.id)).size===A.clubs.length,"unique club IDs");ok(A.labs.slice(235).every(l=>l.source.startsWith("https://")&&(!l.homepage||["read","partial","unavailable"].includes(l.homepageStatus))),"additional lab evidence");ok(new Set(A.labs.map(l=>l.id)).size===A.labs.length,"unique lab IDs");ok(new Set(A.games.map(g=>g.id)).size===A.games.length,"unique game IDs");ok(A.labs.slice(148,235).every(l=>l.homepage?.startsWith("https://")&&["read","partial","unavailable"].includes(l.homepageStatus)),"new homepage evidence");
  for(const game of A.games){
   ok(game.first>=12&&game.first<=18&&game.repeat>=3&&game.repeat<=5,"low XP "+game.id);
   for(let seed=1;seed<=24;seed++){const round=A.create(game.id,rng(seed));ok(!round.action(-99),"invalid input");solve(round);}

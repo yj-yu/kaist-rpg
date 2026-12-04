@@ -21921,6 +21921,1834 @@
           ]
         }
       ]
+    },
+    {
+      "id": "lab-bcs-cogi",
+      "category": "lab",
+      "lab": "bcs-cogi",
+      "requires": [
+        "lab-bcs-bmi"
+      ],
+      "title": [
+        "인지 지능 연구실: 인지 에이전트의 탐색",
+        "Cognitive Intelligence Laboratory: Cognitive agent exploration"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E22",
+          "text": [
+            "가상 인지 에이전트가 장애물을 피하고 목표까지 탐색하도록 경로를 조작하자.",
+            "Guide a virtual cognitive agent around obstacles toward its goal."
+          ]
+        },
+        {
+          "site": "E22",
+          "game": "lab-bcs-cogi",
+          "text": [
+            "장애물을 피하면서 16회 이내에 목표 위치로 이동하세요.",
+            "Navigate around obstacles to the goal within 16 moves."
+          ],
+          "ending": [
+            "가상 실험 성공! 체험 기록을 확인하자.",
+            "Virtual experiment cleared! Review your activity record."
+          ]
+        },
+        {
+          "site": "E22",
+          "text": [
+            "인지 에이전트의 탐색 결과를 기록했다. 공개 연구 분야에서 착안한 가상 모형이다.",
+            "Cognitive agent exploration result recorded. A fictional model inspired by the published research area."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-bcs-sociality",
+      "category": "lab",
+      "lab": "bcs-sociality",
+      "requires": [],
+      "title": [
+        "사회성 및 정서 연구실: 가상 사회적 신호 연결",
+        "Laboratory of Emotions and Sociality: Toy social signal matching"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E7",
+          "text": [
+            "합성 사회적 신호 세 묶음을 비용이 최소가 되도록 연결하자. 실제 심리 평가가 아니다.",
+            "Match three synthetic social signal groups at minimum cost; not a psychological assessment."
+          ]
+        },
+        {
+          "site": "E7",
+          "game": "lab-bcs-sociality",
+          "text": [
+            "세 작업을 서로 다른 자원에 배정해 총비용을 최소화하세요.",
+            "Assign three jobs to distinct resources at minimum total cost."
+          ],
+          "ending": [
+            "가상 실험 성공! 체험 기록을 확인하자.",
+            "Virtual experiment cleared! Review your activity record."
+          ]
+        },
+        {
+          "site": "E7",
+          "text": [
+            "가상 사회적 신호 연결 결과를 기록했다. 공개 연구 분야에서 착안한 가상 모형이다.",
+            "Toy social signal matching result recorded. A fictional model inspired by the published research area."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-bcs-brain",
+      "category": "lab",
+      "lab": "bcs-brain",
+      "requires": [],
+      "title": [
+        "뇌-신경질환 연구실: 합성 신호의 기준선 찾기",
+        "BRaIN Lab: Synthetic signal reference"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E7",
+          "text": [
+            "가상 신경 신호에서 기준과 가장 가까운 파형을 찾자. 실제 환자 자료는 사용하지 않는다.",
+            "Find the closest reference in fictional neural signals; no patient data are used."
+          ]
+        },
+        {
+          "site": "E7",
+          "game": "lab-bcs-brain",
+          "text": [
+            "기준과 절대 오차 합이 가장 작은 신호를 6번 중 5번 선택하세요.",
+            "Choose the trace with the smallest absolute error in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 체험 기록을 확인하자.",
+            "Virtual experiment cleared! Review your activity record."
+          ]
+        },
+        {
+          "site": "E7",
+          "text": [
+            "합성 신호의 기준선 찾기 결과를 기록했다. 공개 연구 분야에서 착안한 가상 모형이다.",
+            "Synthetic signal reference result recorded. A fictional model inspired by the published research area."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-bcs-visual",
+      "category": "lab",
+      "lab": "bcs-visual",
+      "requires": [
+        "lab-bcs-cogi"
+      ],
+      "title": [
+        "시각 신경과학 연구실: 움직이는 시각 표적 추적",
+        "Visual Neurodynamics Lab: Moving visual target tracking"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E7",
+          "text": [
+            "움직이는 가상 시각 표적에 맞추어 추적기의 위치를 반복 조절하자. 실제 신경계 모델은 아니다.",
+            "Adjust a toy tracker repeatedly to follow a moving visual target; not a quantitative neural model."
+          ]
+        },
+        {
+          "site": "E7",
+          "game": "lab-bcs-visual",
+          "text": [
+            "현재 위치, 목표와 외란을 확인하고 −2~+2 제어 입력으로 8회 중 7회 이상 정확히 추적하세요.",
+            "Observe position, target and disturbance. Use control inputs −2 to +2 to hit at least 7 of 8 targets exactly."
+          ],
+          "ending": [
+            "가상 실험 성공! 체험 기록을 확인하자.",
+            "Virtual experiment cleared! Review your activity record."
+          ]
+        },
+        {
+          "site": "E7",
+          "text": [
+            "움직이는 시각 표적 추적 결과를 기록했다. 공개 연구 분야에서 착안한 가상 모형이다.",
+            "Moving visual target tracking result recorded. A fictional model inspired by the published research area."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-bcs-skim",
+      "category": "lab",
+      "lab": "bcs-skim",
+      "requires": [],
+      "title": [
+        "수면유전학 연구실: 사라진 리듬 신호",
+        "Sleep Genetics Lab (SKIM Lab): Missing rhythm signal"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E7",
+          "text": [
+            "반복되는 합성 생체 리듬에서 누락된 기호를 복원하자. 수면 진단과 관계없는 모형이다.",
+            "Restore missing symbols in synthetic rhythms; not sleep diagnosis."
+          ]
+        },
+        {
+          "site": "E7",
+          "game": "lab-bcs-skim",
+          "text": [
+            "반복 규칙을 찾아 누락된 기호를 6번 중 5번 맞히기.",
+            "Infer repeated patterns and fill missing symbols in five of six rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 체험 기록을 확인하자.",
+            "Virtual experiment cleared! Review your activity record."
+          ]
+        },
+        {
+          "site": "E7",
+          "text": [
+            "사라진 리듬 신호 결과를 기록했다. 공개 연구 분야에서 착안한 가상 모형이다.",
+            "Missing rhythm signal result recorded. A fictional model inspired by the published research area."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-bcs-aging",
+      "category": "lab",
+      "lab": "bcs-aging",
+      "requires": [],
+      "title": [
+        "노화 리프로그래밍 연구실: 합성 세포 영상 정합",
+        "Reprogramming Aging Lab: Synthetic cell image alignment"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E7",
+          "text": [
+            "두 합성 세포 이미지의 위치를 맞추어 가상의 시간 변화 기록을 준비하자.",
+            "Align two synthetic cell images for a fictional time-series record."
+          ]
+        },
+        {
+          "site": "E7",
+          "game": "lab-bcs-aging",
+          "text": [
+            "화살표로 이동한 5×5 점 패턴을 기준 패턴과 정렬하세요. 12회 이내에 성공하세요.",
+            "Use arrows to align a shifted 5×5 dot pattern to the reference within 12 moves."
+          ],
+          "ending": [
+            "가상 실험 성공! 체험 기록을 확인하자.",
+            "Virtual experiment cleared! Review your activity record."
+          ]
+        },
+        {
+          "site": "E7",
+          "text": [
+            "합성 세포 영상 정합 결과를 기록했다. 공개 연구 분야에서 착안한 가상 모형이다.",
+            "Synthetic cell image alignment result recorded. A fictional model inspired by the published research area."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-phys-oqt",
+      "category": "lab",
+      "lab": "phys-oqt",
+      "requires": [],
+      "title": [
+        "OQT 연구실: 광학 피드백 잠금",
+        "Opto-Quantumics Lab: Toy optical feedback lock"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E6-6",
+          "text": [
+            "가상 광학 센서의 표적을 외란 속에서 추적하자. 실제 양자 실험의 장비 제어값은 아니다.",
+            "Track a virtual optical sensor target under disturbance; not real quantum experiment controls."
+          ]
+        },
+        {
+          "site": "E6-6",
+          "game": "lab-phys-oqt",
+          "text": [
+            "현재 위치, 목표와 외란을 확인하고 −2~+2 제어 입력으로 8회 중 7회 이상 정확히 추적하세요.",
+            "Observe position, target and disturbance. Use control inputs −2 to +2 to hit at least 7 of 8 targets exactly."
+          ],
+          "ending": [
+            "가상 실험 성공! 체험 기록을 확인하자.",
+            "Virtual experiment cleared! Review your activity record."
+          ]
+        },
+        {
+          "site": "E6-6",
+          "text": [
+            "광학 피드백 잠금 결과를 기록했다. 공개 연구 분야에서 착안한 가상 모형이다.",
+            "Toy optical feedback lock result recorded. A fictional model inspired by the published research area."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-phys-msmol",
+      "category": "lab",
+      "lab": "phys-msmol",
+      "requires": [
+        "lab-phys-oqt"
+      ],
+      "title": [
+        "마이크로/서브마이크로 광학 연구실: 가상 광경로 정렬",
+        "Micro/Submicro Optics Laboratory: Virtual optical path alignment"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E6-6",
+          "text": [
+            "거울을 조작해 가상의 광선을 목표 센서에 도달시키자.",
+            "Adjust mirrors to direct a virtual light ray to its target sensor."
+          ]
+        },
+        {
+          "site": "E6-6",
+          "game": "lab-phys-msmol",
+          "text": [
+            "거울을 회전해 검출기에 빛을 전달.",
+            "Rotate mirrors to guide light to a detector."
+          ],
+          "ending": [
+            "가상 실험 성공! 체험 기록을 확인하자.",
+            "Virtual experiment cleared! Review your activity record."
+          ]
+        },
+        {
+          "site": "E6-6",
+          "text": [
+            "가상 광경로 정렬 결과를 기록했다. 공개 연구 분야에서 착안한 가상 모형이다.",
+            "Virtual optical path alignment result recorded. A fictional model inspired by the published research area."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-phys-sqnl",
+      "category": "lab",
+      "lab": "phys-sqnl",
+      "requires": [],
+      "title": [
+        "초전도 양자나노전자 연구실: 가상 안정화 제어",
+        "Superconducting Quantum Nanoelectronics Lab: Toy stabilization control"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E6-2",
+          "text": [
+            "가상의 센서 상태를 변화하는 목표에 안정화하자. 숫자는 실제 온도나 장비 설정값이 아니다.",
+            "Stabilize a fictional sensor state near a changing target; not real temperatures or equipment settings."
+          ]
+        },
+        {
+          "site": "E6-2",
+          "game": "lab-phys-sqnl",
+          "text": [
+            "현재 위치, 목표와 외란을 확인하고 −2~+2 제어 입력으로 8회 중 7회 이상 정확히 추적하세요.",
+            "Observe position, target and disturbance. Use control inputs −2 to +2 to hit at least 7 of 8 targets exactly."
+          ],
+          "ending": [
+            "가상 실험 성공! 체험 기록을 확인하자.",
+            "Virtual experiment cleared! Review your activity record."
+          ]
+        },
+        {
+          "site": "E6-2",
+          "text": [
+            "가상 안정화 제어 결과를 기록했다. 공개 연구 분야에서 착안한 가상 모형이다.",
+            "Toy stabilization control result recorded. A fictional model inspired by the published research area."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-phys-erl",
+      "category": "lab",
+      "lab": "phys-erl",
+      "requires": [],
+      "title": [
+        "전자구조 연구실: 합성 전자 스펙트럼 비교",
+        "Electronic Structure Research Laboratory: Synthetic electron spectrum comparison"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E6-2",
+          "text": [
+            "기준 특징열과 가까운 합성 스펙트럼을 찾아 가상의 전자구조 관측을 기록하자.",
+            "Match synthetic spectra to a reference for a fictional electronic structure observation."
+          ]
+        },
+        {
+          "site": "E6-2",
+          "game": "lab-phys-erl",
+          "text": [
+            "기준과 절대 오차 합이 가장 작은 신호를 6번 중 5번 선택하세요.",
+            "Choose the trace with the smallest absolute error in 5 of 6 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 체험 기록을 확인하자.",
+            "Virtual experiment cleared! Review your activity record."
+          ]
+        },
+        {
+          "site": "E6-2",
+          "text": [
+            "합성 전자 스펙트럼 비교 결과를 기록했다. 공개 연구 분야에서 착안한 가상 모형이다.",
+            "Synthetic electron spectrum comparison result recorded. A fictional model inspired by the published research area."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lab-phys-ptg",
+      "category": "lab",
+      "lab": "phys-ptg",
+      "requires": [],
+      "title": [
+        "입자이론 연구그룹: 가상 사건 분류기",
+        "Particle Theory Group: Toy event classifier"
+      ],
+      "npc": [
+        "가상 연구실 안내자",
+        "Fictional research guide"
+      ],
+      "steps": [
+        {
+          "site": "E6-2",
+          "text": [
+            "두 합성 특징과 가상 판정 경계로 사건을 분류하자. 실제 입자물리 시뮬레이션은 아니다.",
+            "Classify toy events by synthetic features and a boundary; not a particle physics simulation."
+          ]
+        },
+        {
+          "site": "E6-2",
+          "game": "lab-phys-ptg",
+          "text": [
+            "주어진 결정 경계로 데이터를 분류해 10번 중 8번 성공하세요.",
+            "Classify using the decision boundary, succeeding in 8 of 10 rounds."
+          ],
+          "ending": [
+            "가상 실험 성공! 체험 기록을 확인하자.",
+            "Virtual experiment cleared! Review your activity record."
+          ]
+        },
+        {
+          "site": "E6-2",
+          "text": [
+            "가상 사건 분류기 결과를 기록했다. 공개 연구 분야에서 착안한 가상 모형이다.",
+            "Toy event classifier result recorded. A fictional model inspired by the published research area."
+          ],
+          "ending": [
+            "연구실 체험 완료!",
+            "Research lab activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-elka-1",
+      "category": "clubroom",
+      "club": "elka",
+      "requires": [],
+      "title": [
+        "ELKA 응원단: 응원 박자 맞추기",
+        "ELKA Cheerleading Team: Cheer rhythm"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13",
+          "text": [
+            "응원·공연에 착안한 응원 박자 맞추기 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Cheer rhythm activity inspired by Cheerleading and performance. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13",
+          "game": "club-elka-1",
+          "text": [
+            "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+            "Hit 8 of 12 notes in time on four lanes."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13",
+          "text": [
+            "응원 박자 맞추기 체험 기록을 남겼다.",
+            "Cheer rhythm activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-elka-2",
+      "category": "clubroom",
+      "club": "elka",
+      "requires": [
+        "club-elka-1"
+      ],
+      "title": [
+        "ELKA 응원단: 응원 동작 순서",
+        "ELKA Cheerleading Team: Cheer choreography sequence"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13",
+          "text": [
+            "응원·공연에 착안한 응원 동작 순서 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Cheer choreography sequence activity inspired by Cheerleading and performance. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13",
+          "game": "club-elka-2",
+          "text": [
+            "기호 순서를 기억해 3단계 재현.",
+            "Repeat symbol sequences for three rounds."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13",
+          "text": [
+            "응원 동작 순서 체험 기록을 남겼다.",
+            "Cheer choreography sequence activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-orchestra-1",
+      "category": "clubroom",
+      "club": "orchestra",
+      "requires": [],
+      "title": [
+        "KAIST 오케스트라: 합주 음량 균형",
+        "KAIST Orchestra: Ensemble sound balance"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "W2",
+          "text": [
+            "관현악 합주에 착안한 합주 음량 균형 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Ensemble sound balance activity inspired by Orchestral ensemble. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "W2",
+          "game": "club-orchestra-1",
+          "text": [
+            "네 채널을 ± 버튼으로 조절해 목표 값과 일치시키기.",
+            "Adjust four channels with plus/minus controls to match target levels."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "W2",
+          "text": [
+            "합주 음량 균형 체험 기록을 남겼다.",
+            "Ensemble sound balance activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-orchestra-2",
+      "category": "clubroom",
+      "club": "orchestra",
+      "requires": [
+        "club-orchestra-1"
+      ],
+      "title": [
+        "KAIST 오케스트라: 합주 박자 맞추기",
+        "KAIST Orchestra: Ensemble timing"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "W2",
+          "text": [
+            "관현악 합주에 착안한 합주 박자 맞추기 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Ensemble timing activity inspired by Orchestral ensemble. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "W2",
+          "game": "club-orchestra-2",
+          "text": [
+            "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+            "Hit 8 of 12 notes in time on four lanes."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "W2",
+          "text": [
+            "합주 박자 맞추기 체험 기록을 남겼다.",
+            "Ensemble timing activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-student-council-1",
+      "category": "clubroom",
+      "club": "student-council",
+      "requires": [],
+      "title": [
+        "학부 총학생회: 회의 일정 정리",
+        "Undergraduate Student Council: Meeting schedule"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "학생 자치·학생 의견에 착안한 회의 일정 정리 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Meeting schedule activity inspired by Student governance and representation. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-student-council-1",
+          "text": [
+            "겹치지 않는 세 일정을 고르기.",
+            "Pick three non-overlapping bookings."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "회의 일정 정리 체험 기록을 남겼다.",
+            "Meeting schedule activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-student-council-2",
+      "category": "clubroom",
+      "club": "student-council",
+      "requires": [
+        "club-student-council-1"
+      ],
+      "title": [
+        "학부 총학생회: 가상 학생회 공지 교정",
+        "Undergraduate Student Council: Student council bulletin editing"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "학생 자치·학생 의견에 착안한 가상 학생회 공지 교정 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Student council bulletin editing activity inspired by Student governance and representation. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-student-council-2",
+          "text": [
+            "단서를 읽고 서로 다른 다섯 제작 단계를 올바른 순서로 선택.",
+            "Read workflow clues and select five stages in the correct order."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 학생회 공지 교정 체험 기록을 남겼다.",
+            "Student council bulletin editing activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-sangsang-1",
+      "category": "clubroom",
+      "club": "sangsang",
+      "requires": [],
+      "title": [
+        "행사준비위원회 상상효과: 공연 행사 시간표",
+        "Sangsang Effect Event Committee: Festival timetable"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N12",
+          "text": [
+            "학교 행사 기획에 착안한 공연 행사 시간표 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Festival timetable activity inspired by Campus event planning. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N12",
+          "game": "club-sangsang-1",
+          "text": [
+            "겹치지 않는 세 일정을 고르기.",
+            "Pick three non-overlapping bookings."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N12",
+          "text": [
+            "공연 행사 시간표 체험 기록을 남겼다.",
+            "Festival timetable activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-sangsang-2",
+      "category": "clubroom",
+      "club": "sangsang",
+      "requires": [
+        "club-sangsang-1"
+      ],
+      "title": [
+        "행사준비위원회 상상효과: 행사 장비 배치",
+        "Sangsang Effect Event Committee: Event equipment placement"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N12",
+          "text": [
+            "학교 행사 기획에 착안한 행사 장비 배치 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Event equipment placement activity inspired by Campus event planning. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N12",
+          "game": "club-sangsang-2",
+          "text": [
+            "로봇으로 두 상자를 목표 칸에 밀기.",
+            "Push both crates onto their target cells."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N12",
+          "text": [
+            "행사 장비 배치 체험 기록을 남겼다.",
+            "Event equipment placement activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-student-welfare-1",
+      "category": "clubroom",
+      "club": "student-welfare",
+      "requires": [],
+      "title": [
+        "학생복지위원회: 가상 복지 물품 주문",
+        "Student Welfare Committee: Welfare supply orders"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N12",
+          "text": [
+            "학생 복지·지원에 착안한 가상 복지 물품 주문 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Welfare supply orders activity inspired by Student welfare and support. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N12",
+          "game": "club-student-welfare-1",
+          "text": [
+            "잠깐 나타난 재료 3개를 기억해 주문 4건 완성.",
+            "Remember three ingredients and complete four orders."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N12",
+          "text": [
+            "가상 복지 물품 주문 체험 기록을 남겼다.",
+            "Welfare supply orders activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-student-welfare-2",
+      "category": "clubroom",
+      "club": "student-welfare",
+      "requires": [
+        "club-student-welfare-1"
+      ],
+      "title": [
+        "학생복지위원회: 지원 물품 무게 맞추기",
+        "Student Welfare Committee: Support supplies weighing"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N12",
+          "text": [
+            "학생 복지·지원에 착안한 지원 물품 무게 맞추기 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Support supplies weighing activity inspired by Student welfare and support. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N12",
+          "game": "club-student-welfare-2",
+          "text": [
+            "추를 조합해 목표 질량 4회 달성.",
+            "Combine weights to hit four target masses."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N12",
+          "text": [
+            "지원 물품 무게 맞추기 체험 기록을 남겼다.",
+            "Support supplies weighing activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-student-culture-space-1",
+      "category": "clubroom",
+      "club": "student-culture-space",
+      "requires": [],
+      "title": [
+        "학생문화공간위원회: 공간 예약 조정",
+        "Student Cultural Space Committee: Space booking coordination"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "학생 문화공간 관리에 착안한 공간 예약 조정 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Space booking coordination activity inspired by Student cultural space management. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-student-culture-space-1",
+          "text": [
+            "겹치지 않는 세 일정을 고르기.",
+            "Pick three non-overlapping bookings."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "공간 예약 조정 체험 기록을 남겼다.",
+            "Space booking coordination activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-student-culture-space-2",
+      "category": "clubroom",
+      "club": "student-culture-space",
+      "requires": [
+        "club-student-culture-space-1"
+      ],
+      "title": [
+        "학생문화공간위원회: 공간 점검 기록",
+        "Student Cultural Space Committee: Space inspection record"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "학생 문화공간 관리에 착안한 공간 점검 기록 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Space inspection record activity inspired by Student cultural space management. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-student-culture-space-2",
+          "text": [
+            "왼쪽 기준 그림과 오른쪽 그림을 비교해 달라진 4칸 찾기.",
+            "Compare reference and candidate images and find four changed tiles."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "공간 점검 기록 체험 기록을 남겼다.",
+            "Space inspection record activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-math-circle-1",
+      "category": "clubroom",
+      "club": "math-circle",
+      "requires": [],
+      "title": [
+        "수학문제연구회: 최소 이동 탑",
+        "Mathematical Problem Solving Club: Minimum-move tower"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "수학 문제 풀이에 착안한 최소 이동 탑 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Minimum-move tower activity inspired by Mathematical problem solving. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-math-circle-1",
+          "text": [
+            "네 원판을 오른쪽 기둥에 옮기기.",
+            "Move four discs to the right peg."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "최소 이동 탑 체험 기록을 남겼다.",
+            "Minimum-move tower activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-math-circle-2",
+      "category": "clubroom",
+      "club": "math-circle",
+      "requires": [
+        "club-math-circle-1"
+      ],
+      "title": [
+        "수학문제연구회: 논리 격자 복원",
+        "Mathematical Problem Solving Club: Logic grid reconstruction"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "수학 문제 풀이에 착안한 논리 격자 복원 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Logic grid reconstruction activity inspired by Mathematical problem solving. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-math-circle-2",
+          "text": [
+            "행과 열 단서로 5×5 그림 복원.",
+            "Restore a 5×5 picture from row and column clues."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "논리 격자 복원 체험 기록을 남겼다.",
+            "Logic grid reconstruction activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-khartes-1",
+      "category": "clubroom",
+      "club": "khartes",
+      "requires": [],
+      "title": [
+        "Khartes: 카드 기억 대결",
+        "Khartes: Card memory match"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "트레이딩 카드 게임에 착안한 카드 기억 대결 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Card memory match activity inspired by Trading card games. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-khartes-1",
+          "text": [
+            "12장 카드에서 여섯 짝 찾기.",
+            "Find six pairs among twelve cards."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "카드 기억 대결 체험 기록을 남겼다.",
+            "Card memory match activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-khartes-2",
+      "category": "clubroom",
+      "club": "khartes",
+      "requires": [
+        "club-khartes-1"
+      ],
+      "title": [
+        "Khartes: 가상 카드 전술 격자",
+        "Khartes: Toy card tactics grid"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "트레이딩 카드 게임에 착안한 가상 카드 전술 격자 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Toy card tactics grid activity inspired by Trading card games. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-khartes-2",
+          "text": [
+            "가상 상대와 3판 삼목 대결, 2판 이상 승리 또는 무승부.",
+            "Play three tic-tac-toe rounds; win or draw at least twice."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 카드 전술 격자 체험 기록을 남겼다.",
+            "Toy card tactics grid activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-ewb-1",
+      "category": "clubroom",
+      "club": "ewb",
+      "requires": [],
+      "title": [
+        "EWB-KAIST: 가상 지역 연결망",
+        "EWB-KAIST: Toy community network"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "적정기술·공학 봉사에 착안한 가상 지역 연결망 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Toy community network activity inspired by Appropriate technology and engineering service. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-ewb-1",
+          "text": [
+            "링크 비용을 읽고 8 이하의 비용으로 목적지 도달.",
+            "Reach the destination with link cost at most 8."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 지역 연결망 체험 기록을 남겼다.",
+            "Toy community network activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-ewb-2",
+      "category": "clubroom",
+      "club": "ewb",
+      "requires": [
+        "club-ewb-1"
+      ],
+      "title": [
+        "EWB-KAIST: 가상 보급품 배분",
+        "EWB-KAIST: Supply allocation"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "적정기술·공학 봉사에 착안한 가상 보급품 배분 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Supply allocation activity inspired by Appropriate technology and engineering service. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-ewb-2",
+          "text": [
+            "추를 조합해 목표 질량 4회 달성.",
+            "Combine weights to hit four target masses."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 보급품 배분 체험 기록을 남겼다.",
+            "Supply allocation activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-eunmak-1",
+      "category": "clubroom",
+      "club": "eunmak",
+      "requires": [],
+      "title": [
+        "은막: 가상 영화 자막 편집",
+        "Eunmak: Film caption editing"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "영화 제작·감상에 착안한 가상 영화 자막 편집 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Film caption editing activity inspired by Film production and appreciation. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-eunmak-1",
+          "text": [
+            "단서를 읽고 서로 다른 다섯 제작 단계를 올바른 순서로 선택.",
+            "Read workflow clues and select five stages in the correct order."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 영화 자막 편집 체험 기록을 남겼다.",
+            "Film caption editing activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-eunmak-2",
+      "category": "clubroom",
+      "club": "eunmak",
+      "requires": [
+        "club-eunmak-1"
+      ],
+      "title": [
+        "은막: 장면 음향 믹싱",
+        "Eunmak: Scene sound mixing"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "영화 제작·감상에 착안한 장면 음향 믹싱 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Scene sound mixing activity inspired by Film production and appreciation. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-eunmak-2",
+          "text": [
+            "네 채널을 ± 버튼으로 조절해 목표 값과 일치시키기.",
+            "Adjust four channels with plus/minus controls to match target levels."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "장면 음향 믹싱 체험 기록을 남겼다.",
+            "Scene sound mixing activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-comfort-bike-1",
+      "category": "clubroom",
+      "club": "comfort-bike",
+      "requires": [],
+      "title": [
+        "위로자전거: 재사용 부품 분류",
+        "Wiro Bicycle: Reusable parts sorting"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "자전거 수리·재사용에 착안한 재사용 부품 분류 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Reusable parts sorting activity inspired by Bicycle repair and reuse. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-comfort-bike-1",
+          "text": [
+            "가상 물품을 종이, 플라스틱, 일반 쓰레기로 분류해 8개 이상 성공.",
+            "Sort virtual items into paper, plastic and general waste; get eight right."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "재사용 부품 분류 체험 기록을 남겼다.",
+            "Reusable parts sorting activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-comfort-bike-2",
+      "category": "clubroom",
+      "club": "comfort-bike",
+      "requires": [
+        "club-comfort-bike-1"
+      ],
+      "title": [
+        "위로자전거: 가상 자전거 균형",
+        "Wiro Bicycle: Toy bicycle balance"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "자전거 수리·재사용에 착안한 가상 자전거 균형 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Toy bicycle balance activity inspired by Bicycle repair and reuse. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-comfort-bike-2",
+          "text": [
+            "교란을 보고 왼쪽·오른쪽 보정. 중심 구간을 8회 유지.",
+            "Counter drift with left/right corrections; keep the value centered for eight rounds."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 자전거 균형 체험 기록을 남겼다.",
+            "Toy bicycle balance activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-jilju-1",
+      "category": "clubroom",
+      "club": "jilju",
+      "requires": [],
+      "title": [
+        "질주: 가상 차량 정밀 정차",
+        "Jilju: Toy vehicle precision stop"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "모터스포츠에 착안한 가상 차량 정밀 정차 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Toy vehicle precision stop activity inspired by Motorsports. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-jilju-1",
+          "text": [
+            "추력 조절로 정지 상태 도킹.",
+            "Control thrust to dock at zero velocity."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "가상 차량 정밀 정차 체험 기록을 남겼다.",
+            "Toy vehicle precision stop activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-jilju-2",
+      "category": "clubroom",
+      "club": "jilju",
+      "requires": [
+        "club-jilju-1"
+      ],
+      "title": [
+        "질주: 주행 경로 탐색",
+        "Jilju: Driving route navigation"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "모터스포츠에 착안한 주행 경로 탐색 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Driving route navigation activity inspired by Motorsports. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-jilju-2",
+          "text": [
+            "화살표로 7×7 미로 탈출.",
+            "Use arrows to escape the 7×7 maze."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "주행 경로 탐색 체험 기록을 남겼다.",
+            "Driving route navigation activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-chorus-1",
+      "category": "clubroom",
+      "club": "chorus",
+      "requires": [],
+      "title": [
+        "KAIST CHORUS: 합창 박자 리허설",
+        "KAIST CHORUS: Choral timing rehearsal"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "합창에 착안한 합창 박자 리허설 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Choral timing rehearsal activity inspired by Choral singing. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-chorus-1",
+          "text": [
+            "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+            "Hit 8 of 12 notes in time on four lanes."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "합창 박자 리허설 체험 기록을 남겼다.",
+            "Choral timing rehearsal activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-chorus-2",
+      "category": "clubroom",
+      "club": "chorus",
+      "requires": [
+        "club-chorus-1"
+      ],
+      "title": [
+        "KAIST CHORUS: 합창 음형 기억",
+        "KAIST CHORUS: Choral motif memory"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "합창에 착안한 합창 음형 기억 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Choral motif memory activity inspired by Choral singing. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-chorus-2",
+          "text": [
+            "기호 순서를 기억해 3단계 재현.",
+            "Repeat symbol sequences for three rounds."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "합창 음형 기억 체험 기록을 남겼다.",
+            "Choral motif memory activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-number-1",
+      "category": "clubroom",
+      "club": "number",
+      "requires": [],
+      "title": [
+        "Number: 무대 대본 순서 확인",
+        "Number: Stage script editing"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "뮤지컬에 착안한 무대 대본 순서 확인 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Stage script editing activity inspired by Musical theater. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-number-1",
+          "text": [
+            "단서를 읽고 서로 다른 다섯 제작 단계를 올바른 순서로 선택.",
+            "Read workflow clues and select five stages in the correct order."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "무대 대본 순서 확인 체험 기록을 남겼다.",
+            "Stage script editing activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "club-number-2",
+      "category": "clubroom",
+      "club": "number",
+      "requires": [
+        "club-number-1"
+      ],
+      "title": [
+        "Number: 뮤지컬 박자 연습",
+        "Number: Musical rhythm rehearsal"
+      ],
+      "npc": [
+        "가상 동아리 안내자",
+        "Fictional club guide"
+      ],
+      "steps": [
+        {
+          "site": "N13-1",
+          "text": [
+            "뮤지컬에 착안한 뮤지컬 박자 연습 가상 체험을 시작하자. 실제 단체의 공식 행사나 가입 절차가 아니다.",
+            "Start a fictional Musical rhythm rehearsal activity inspired by Musical theater. Not an official event or membership process."
+          ]
+        },
+        {
+          "site": "N13-1",
+          "game": "club-number-2",
+          "text": [
+            "4레인 노트 12개 중 8개를 타이밍에 맞춰 입력.",
+            "Hit 8 of 12 notes in time on four lanes."
+          ],
+          "ending": [
+            "가상 체험 성공!",
+            "Virtual activity cleared!"
+          ]
+        },
+        {
+          "site": "N13-1",
+          "text": [
+            "뮤지컬 박자 연습 체험 기록을 남겼다.",
+            "Musical rhythm rehearsal activity recorded."
+          ],
+          "ending": [
+            "동아리 체험 완료!",
+            "Club activity complete!"
+          ]
+        }
+      ]
     }
   ]
 }
