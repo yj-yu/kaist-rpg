@@ -12,6 +12,17 @@ function checkAvatarRelease(source){
  assert.equal(pool.get("hair").length,4);assert.equal(disposed,2);assert.equal(uncached,1);
  for(let i=0;i<5;i++)release(make("plain",false));
  assert.equal(pool.get("plain").length,4);assert.equal(disposed,4);assert.equal(uncached,2);
+ // A long walk or repeated outfit changes create many distinct keys.
+ // Four per key alone did not cap retained skeletons and mixers.
+ for(let i=0;i<80;i++)release(make("outfit-"+i,true));
+ assert.equal([...pool.values()].reduce((n,l)=>n+l.length,0),24,"total idle rig budget");
+ assert.equal(pool.size,18,"only accepted outfit keys should be retained");
+ assert.equal(disposed,132);assert.equal(uncached,66);
+ // Empty buckets left by a pool hit must not grow without bound.
+ pool.get("hair").splice(0);release(make("new-look",true));
+ assert(!pool.has("hair"));assert.equal(pool.get("new-look").length,1);
+ assert.equal([...pool.values()].reduce((n,l)=>n+l.length,0),21);
+
 }
 
 checkAvatarRelease(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8"));
