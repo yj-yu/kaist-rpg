@@ -25,6 +25,18 @@ module.exports=async({browser,base,out})=>{
    }
    await page.evaluate(()=>{__g.player.clearInput();__g.avatar.open();});
    await page.locator("#avatar-wardrobe").waitFor({state:"visible"});
+   // Closing immediately after confirming must not persist an abandoned draft.
+   // Force the close/promise ordering in one browser task, rather than relying on timing.
+   if(!mobile){
+    const initial=await page.evaluate(()=>({profile:__g.avatar.profile,stored:localStorage.getItem("etaverse.avatar.v1")}));
+    await page.locator("#avatar-wardrobe").getByRole("button",{name:"#2f7d5b"}).first().click();
+    await page.waitForFunction(()=>__g.avatar.status==="ready"&&__g.avatar.profile.colors.top==="#2f7d5b");
+    await page.evaluate(()=>{const d=document.getElementById("avatar-wardrobe");d.querySelector(".aw-ok").click();d.close("cancel");});
+    await page.waitForFunction(p=>!document.getElementById("avatar-wardrobe").open&&__g.avatar.status==="ready"&&JSON.stringify(__g.avatar.profile)===JSON.stringify(p),initial.profile);
+    assert.equal(await page.evaluate(()=>localStorage.getItem("etaverse.avatar.v1")),initial.stored,"cancelled confirmation must not overwrite the saved look");
+    await page.evaluate(()=>__g.avatar.open());
+    await page.locator("#avatar-wardrobe").waitFor({state:"visible"});
+   }
    // Paired bottoms/shoes must agree in the UI, preview and live profile.
    const wardrobe=page.locator("#avatar-wardrobe");
    const feetNext=wardrobe.getByRole("button",{name:"신발 다음",exact:true});
