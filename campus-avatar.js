@@ -548,9 +548,11 @@
    c.onpointermove=e=>{if(stage.drag==null)return;stage.spin+=(e.clientX-stage.drag)*.012;stage.drag=e.clientX;};
    c.onpointerup=c.onpointercancel=()=>{stage.drag=null;};
    stage.last=performance.now();
+   // Compare CSS dimensions, not rounded backing pixels (fractional DPR and height-only resize).
+   let lastW=0,lastH=0;
    const loop=now=>{stage.raf=requestAnimationFrame(loop);const dt=Math.min(.1,(now-stage.last)/1000);stage.last=now;
     const w=c.clientWidth|0,h=c.clientHeight|0;if(!w||!h)return;
-    if(c.width!==Math.round(w*stage.renderer.getPixelRatio())){stage.renderer.setSize(w,h,false);stage.camera.aspect=w/h;stage.camera.updateProjectionMatrix();}
+    if(w!==lastW||h!==lastH){stage.renderer.setSize(w,h,false);lastW=w;lastH=h;stage.camera.aspect=w/h;stage.camera.updateProjectionMatrix();}
     if(stage.drag==null&&qs.get("avatarspin")!=="0")stage.spin+=dt*.5;
     if(stage.inst){stage.inst.wrapper.rotation.y=stage.spin;tick(stage.inst,dt);}
     stage.renderer.render(stage.scene,stage.camera);};
