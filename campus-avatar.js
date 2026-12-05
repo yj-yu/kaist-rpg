@@ -63,6 +63,12 @@
   for(const k of COLORS){const x=raw.colors?.[k];if(typeof x==="string"&&/^#[0-9a-f]{6}$/i.test(x))out.colors[k]=x.toLowerCase();}
   return out;
  }
+ function wardrobeParts(draft,slot){
+  const list=listFor(draft.body,slot).filter(p=>!locked(p)||p.id===draft[slot]);
+  const lo=parts.get(draft.legs)?.outfit;
+  // A paired lower leg/shoe includes exposed skin geometry. Do not offer incompatible shoes.
+  return slot==="feet"&&LOCK_LEGS.has(draft.body+"-"+lo)?list.filter(p=>p.id===draft.feet):list;
+ }
  const sameParts=(a,b)=>a&&b&&a.body===b.body&&PARTS.every(s=>a[s]===b[s])&&(hairSwap(a)||null)===(hairSwap(b)||null);
  // 멀티 상대에게 보내는 짧은 값(서버 look 칸: [a-z0-9]{2,16}, 셋까지, 꾸미기 소품과 같이 쓴다):
  // 주 값 = a + 성별 + 부품 번호 넷(36진 두 자리) + 상의 색 + 머리 색(각 16진 세 자리, 없음 zzz) = 16자
@@ -614,6 +620,7 @@
 #avatar-wardrobe #avatar-preview{display:block;width:100%;height:240px;margin:6px 0 2px;border-radius:12px;background:radial-gradient(circle at 50% 35%,#ffffff2e,#00000026);touch-action:none;cursor:grab}
 #avatar-wardrobe .aw-hint{font-size:12px;text-align:center;margin:0 0 6px}
 #avatar-wardrobe .aw-row{display:flex;align-items:center;gap:6px;margin:6px 0}#avatar-wardrobe .aw-row>b{flex:0 0 62px;font-weight:600}
+#avatar-wardrobe .aw-step:disabled{opacity:.45;cursor:default}
 #avatar-wardrobe .aw-step{flex:0 0 40px;height:40px;border:1px solid #8793a5;border-radius:8px;background:#e1e7ef;color:#202a39;font:inherit;font-size:16px}
 #avatar-wardrobe .aw-name{flex:1;text-align:center;padding:9px 4px;border-radius:8px;background:#ffffff14;color:inherit;border:1px solid #8793a5;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #avatar-wardrobe .aw-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
@@ -680,7 +687,7 @@
    if(stage.renderer){stage.renderer.dispose();stage.renderer.forceContextLoss?.();stage.renderer=null;}
    stage.canvas?.remove();stage.canvas=null; // 잃은 문맥은 되살릴 수 없으니 다음에 새 캔버스
   }
-  function preview(){apply(draft);render();}
+  function preview(){draft=normalize(draft);apply(draft);render();}
   function render(){
    dialog.replaceChildren();
    const heading=el("h2",L("내 캐릭터 꾸미기","Make your character"),dialog);heading.id="avatar-wardrobe-title";
@@ -698,11 +705,15 @@
    // 부품 넷
    for(const slot of PARTS){
     const row=el("div",null,dialog);row.className="aw-row";el("b",L(...names[slot]),row);
-    const all=listFor(draft.body,slot),list=all.filter(p=>!locked(p)||p.id===draft[slot]),i=Math.max(0,list.findIndex(p=>p.id===draft[slot]));
+    const list=wardrobeParts(draft,slot),i=Math.max(0,list.findIndex(p=>p.id===draft[slot]));
     const step=d=>{draft={...draft,preset:null,[slot]:list[(i+d+list.length)%list.length].id};preview();};
     const prev=el("button","◀",row);prev.type="button";prev.className="aw-step";prev.setAttribute("aria-label",L(names[slot][0]+" 이전",`Previous ${names[slot][1].toLowerCase()}`));prev.onclick=()=>step(-1);
     const nm=el("span",`${L(...(list[i]?.label||["",""]))} ${i+1}/${list.length}`,row);nm.className="aw-name";
     const next=el("button","▶",row);next.type="button";next.className="aw-step";next.setAttribute("aria-label",L(names[slot][0]+" 다음",`Next ${names[slot][1].toLowerCase()}`));next.onclick=()=>step(1);
+    prev.disabled=next.disabled=list.length<2;
+    if(slot==="feet"&&list.length===1&&LOCK_LEGS.has(draft.body+"-"+parts.get(draft.legs)?.outfit)){
+     nm.title=L("이 하의는 전용 신발과 함께 착용합니다.","These bottoms use matching shoes.");
+    }
    }
    if(HAIR_TARGETS.has(draft.head)){ // 머리 모양: 원래 머리 + 다른 옷 머리 열 가지(남녀 섞어)
     const opts=[null,...HAIR_STYLES.filter(h=>parts.has(h[0])&&h[0]!==draft.head).map(h=>h[0])],i=Math.max(0,opts.indexOf(draft.hair||null));
