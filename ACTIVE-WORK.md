@@ -6,3 +6,5 @@
 - Next: check Pages browser gate and artifacts, correct any failures, inspect motion/wardrobe captures. Promote exact verified adapter to university template, then compatibility review for each game family. Keep independent saves and local identity.
 
 - CI 47483988363 failed before browser start: Playwright 1.51.1 unsupported on ubuntu26.04-x64. Pin existing verified Ubuntu 24.04 runner; keep actual avatar browser gate. No avatar visual result yet.
+
+- 2026-12-05 캐릭터 묶음 v3: 부품식(성별 2, 옷 19벌 76부품), 처음 시작 때 꾸미기, 멀티 상대/보행자/경찰/셔틀 승객도 새 캐릭터(거리, 개수 예산), 레벨로 여는 특별한 옷. docs/AVATAR.md. 다음: 공용 템플릿 이식 후 학교 30곳 sync.

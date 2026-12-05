@@ -6,7 +6,7 @@ module.exports=async({browser,base,out})=>{
   const page=await browser.newPage(mobile?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}:{viewport:{width:1280,height:800}});
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
   try{
-   await page.addInitScript(()=>{localStorage.setItem("kaist.worldLetter.v1","1");localStorage.removeItem("etaverse.avatar.v1");});
+   await page.addInitScript(()=>{localStorage.setItem("kaist.worldLetter.v1","1");if(!sessionStorage.getItem("avq")){sessionStorage.setItem("avq","1");localStorage.removeItem("etaverse.avatar.v1");}});
    await page.goto(base+"?gfx=low&server=off&weather=off", {waitUntil:"commit"});
    await page.waitForFunction(()=>window.__g?.avatar?.status==="ready"&&!document.getElementById("hud").hidden,null,{timeout:150000});
    const info=await page.evaluate(()=>{const k=__g,a=k.avatar,p=k.player;return {skinCount:a.skinCount,clip:a.clip,hidden:!p.mesh.userData.figure.visible,attached:a.model.parent.parent===p.mesh,profile:a.profile};});
@@ -25,14 +25,28 @@ module.exports=async({browser,base,out})=>{
    }
    await page.evaluate(()=>{__g.player.clearInput();__g.avatar.open();});
    await page.locator("#avatar-wardrobe").waitFor({state:"visible"});
-   await page.locator("#avatar-outfit").selectOption("casual-f");
-   await page.locator("#avatar-top").fill("#26965a");
-   await page.locator("#avatar-wardrobe").getByRole("button",{name:"적용",exact:true}).click();
-   await page.waitForFunction(()=>__g.avatar.status==="ready"&&__g.avatar.profile.outfit==="casual-f",null,{timeout:90000});
-   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("etaverse.avatar.v1")));assert.equal(saved.outfit,"casual-f");assert.equal(saved.colors.top,"#26965a");
+   await page.screenshot({path:out+"/avatar-"+name+"-wardrobe.png"});
+   // 여성 선택, 헤어 두 번 넘기기, 상의 색 고르기 후 저장
+   await page.locator("#avatar-wardrobe").getByRole("button",{name:"여성",exact:true}).click();
+   await page.waitForFunction(()=>__g.avatar.status==="ready"&&__g.avatar.profile?.body==="f",null,{timeout:90000});
+   for(let i=0;i<2;i++){await page.locator("#avatar-wardrobe").getByRole("button",{name:"헤어 다음"}).click();await page.waitForFunction(()=>__g.avatar.status==="ready",null,{timeout:90000});}
+   await page.locator("#avatar-wardrobe").getByRole("button",{name:"#2f7d5b"}).first().click();
+   await page.waitForFunction(()=>__g.avatar.status==="ready",null,{timeout:90000});
+   await page.waitForTimeout(500);
+   await page.screenshot({path:out+"/avatar-"+name+"-preview.png"});
+   await page.locator("#avatar-wardrobe").getByRole("button",{name:"이 모습으로",exact:true}).click();
+   await page.waitForFunction(()=>!document.getElementById("avatar-wardrobe").open,null,{timeout:90000});
+   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem("etaverse.avatar.v1")));assert.equal(saved.body,"f");assert.equal(saved.colors.top,"#2f7d5b");assert(saved.head&&saved.head!=="f-casual-head",saved.head);
+   // 다시 불러와도 그대로
+   const codes=await page.evaluate(()=>__g.avatar.encode(__g.avatar.profile));const back=await page.evaluate(c=>__g.avatar.decode(c),codes);
+   assert.equal(back.head,saved.head);assert.equal(back.colors.top.length,7);
+   const crowd=await page.evaluate(()=>__g.avatar.dressed);console.log(name,"dressed others",JSON.stringify(crowd));
+   assert(crowd.length>0,"nearby people use the new characters");
    await page.screenshot({path:out+"/avatar-"+name+"-custom.png"});
    assert.deepEqual(errors,[]);
    console.log(name,JSON.stringify(info),"wardrobe persisted");
+   await page.reload({waitUntil:"commit"});await page.waitForFunction(()=>window.__g?.avatar?.status==="ready",null,{timeout:150000});
+   const again=await page.evaluate(()=>__g.avatar.profile);assert.equal(again.body,"f");assert.equal(again.colors.top,"#2f7d5b");
   }catch(e){await page.screenshot({path:out+"/avatar-"+name+"-failure.png"}).catch(()=>{});throw e;}finally{await page.close();}
  }
 };

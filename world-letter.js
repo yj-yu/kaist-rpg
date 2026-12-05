@@ -32,7 +32,7 @@
     let first=true;
     try{first=!localStorage.getItem("kaist.worldLetter.v1");}catch(e){}
     let waited=0;
-    K.onFrame(dt=>{if(!first)return;if(document.getElementById("loading")||document.getElementById("hud")?.hidden)return;waited+=dt;if(waited<2||document.getElementById("multiplayer")?.open||document.getElementById("campus-play")||!document.getElementById("card")?.hidden)return;
+    K.onFrame(dt=>{if(!first)return;if(document.getElementById("loading")||document.getElementById("hud")?.hidden)return;waited+=dt;if(waited<2||document.getElementById("multiplayer")?.open||document.getElementById("campus-play")||document.getElementById("avatar-wardrobe")?.open||!document.getElementById("card")?.hidden)return;
       first=false;if(!dialog.open)dialog.showModal();try{localStorage.setItem("kaist.worldLetter.v1","1");}catch(e){}
     });
   });
