@@ -4,3 +4,5 @@
 - Three complete casual presets, five color fields, versioned shared local appearance profile. Authored Idle/Walk/Run blended; source clip Body translation is in-place, jump/vehicle/combat use approximations (no original sit/jump clip); actual gameplay speed unchanged, foot sliding remains possible at accelerated travel speeds.
 - Local player's render shell only. Original logical rig remains for interactions; classic fallback on load error, ?avatar=classic. NPC/remote avatars, separate modular hair/head/clothing combinations and period-specific presets are not implemented. Test actual visual snapshots, mobile performance and vehicle/gameplay behavior before rollout.
 - Next: check Pages browser gate and artifacts, correct any failures, inspect motion/wardrobe captures. Promote exact verified adapter to university template, then compatibility review for each game family. Keep independent saves and local identity.
+
+- CI 47483988363 failed before browser start: Playwright 1.51.1 unsupported on ubuntu26.04-x64. Pin existing verified Ubuntu 24.04 runner; keep actual avatar browser gate. No avatar visual result yet.

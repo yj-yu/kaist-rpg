@@ -183,3 +183,5 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 
 ## RIG-005 shared authored avatar pilot
 Imported exact CC0 GLB blobs and WORLD loader in 353bad9c316494646bb8f7594320b3bd8a17849f. Local visual shell, three full outfit presets, five colors, local appearance persistence and Idle/Walk/Run crossfades attached to existing KRPG player. Existing player.js/vehicle/network logic untouched. Source syntax checked; actual browser gate added to existing Pages workflow, result pending. No broad rollout or independent live verification claimed.
+
+RIG-005 CI 47483988363: runner failed installing Chromium (ubuntu26.04 unsupported by pinned Playwright). Pin build runner to ubuntu-24.04 as in existing WORLD/UNIV browser checks; no gameplay test bypass.
