@@ -124,6 +124,26 @@ K.onBuilt(()=>{
    buttons(s.tasks.map((t,i)=>[t.label+" · "+L("에너지 ","Energy ")+t.energy+" / "+L("가치 ","Value ")+t.value,i,false,!!((s.mask>>i)&1)]),2);
    submit(L("배분 평가","Evaluate allocation"),6);note(L("남은 제출: ","Submissions left: ")+(3-s.attempts));return;
   }
+  if(s.type==="lab-neuron"||s.type==="lab-filter"){
+   const neural=s.type==="lab-neuron",names=neural?["w1","w2","b"]:["h0","h1","h2"],lo=neural?-2:0,hi=neural?2:4;
+   if(neural){note(L("각 칸: 목표 → 예측 (x,y는 -1,0,1). w1*x + w2*y + b ≥ 0이면 1.","Each cell: target → prediction (x,y = -1,0,1). Output 1 when w1*x + w2*y + b ≥ 0."));boardCells(s.samples.map((p,i)=>p.label+"→"+s.predictions[i]),3);note(L("오분류: ","Misclassified: ")+s.loss+"/9");}
+   else{note(L("입력 신호","Input signal"));boardCells(s.signal.map(String),5);note(L("목표 출력 / 현재 출력","Target / current output"));boardCells(s.target.map((v,i)=>(v/4)+" / "+(s.output[i]/4)),4);note(L("계수 합: ","Coefficient sum: ")+s.weights.reduce((n,v)=>n+v,0)+"/4 / "+L("제곱 오차(4배 출력): ","Squared error (scaled output): ")+s.loss);}
+   for(let i=0;i<3;i++){note(names[i]+" = "+s.weights[i]);buttons([[names[i]+" −",2*i,s.weights[i]<=lo],[names[i]+" +",2*i+1,s.weights[i]>=hi]],2);}
+   buttons([[L("모형 검증","Validate model"),6]],1);return;
+  }
+  if(s.type==="lab-spread"){
+   const label=i=>String.fromCharCode(65+i);note(L("두 시작 노드와 직접 연결된 이웃이 활성화됩니다. 괄호는 노드 가중치입니다.","Two seeds activate themselves and direct neighbors. Parentheses show node weights."));
+   for(let i=0;i<8;i++)note(label(i)+" ("+s.weights[i]+") → "+s.edges[i].map(label).join(", ")+(s.active.includes(i)?" ✓":""));
+   note(L("시작 노드 ","Seeds ")+s.seeds.length+"/2 / "+L("활성 가중치 ","Activated weight ")+s.value+" / "+L("목표 ","Target ")+s.optimal);
+   buttons(s.weights.map((w,i)=>[label(i)+" ("+w+")",i,s.seeds.length===2&&!s.seeds.includes(i),s.seeds.includes(i)]),4);buttons([[L("확산 검증","Validate diffusion"),8,s.seeds.length!==2]],1);return;
+  }
+  if(s.type==="lab-kinematics"){
+   const d=["→","↑","←","↓"],p=s.pose,t=s.target,at=(x,y,q)=>q[0]===x&&q[1]===y;
+   note(L("링크 길이: 2, 1. 두 번째 관절각은 첫 링크에 상대적입니다.","Link lengths: 2 and 1. The second joint angle is relative to the first link."));
+   boardCells(Array.from({length:49},(_,i)=>{const x=i%7,y=Math.floor(i/7);if(at(x,y,p.end)&&at(x,y,t.end))return "◎";if(at(x,y,p.end))return d[p.dir];if(at(x,y,t.end))return "★";if(at(x,y,p.elbow))return "●";if(x===3&&y===3)return "■";if(at(x,y,[(3+p.elbow[0])/2,(3+p.elbow[1])/2]))return "○";return "·";}),7);
+   note(L("관절각 ","Joint angles ")+s.joints.map(a=>a*90+"°").join(", ")+" / "+L("현재 ","Current ")+p.end.join(",")+d[p.dir]+" / "+L("목표 ","Target ")+t.end.join(",")+d[t.dir]);
+   buttons([["J1 −90°",0],["J1 +90°",1],["J2 −90°",2],["J2 +90°",3]],2);buttons([[L("자세 검증","Validate pose"),4]],1);return;
+  }
   if(s.type==="lab-track"){
    const t=s.targets[s.index],d=s.disturbances[s.index];boardCells(Array.from({length:9},(_,i)=>i===s.position&&i===t?"◎":i===s.position?"●":i===t?"★":"·"),9);
    note(L("단계 ","Step ")+(s.index+1)+"/8 / "+L("현재 위치 ","Position ")+s.position+" / "+L("다음 목표 ","Target ")+t+" / "+L("다음 외란 ","Disturbance ")+(d>0?"+":"")+d);

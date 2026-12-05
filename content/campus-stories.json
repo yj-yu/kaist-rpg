@@ -14522,8 +14522,8 @@
    "lab": "me-exo",
    "requires": [],
    "title": [
-    "웨어러블로봇연구실: 가상 보행 안정성",
-    "Exo-LAB: Simulated gait balance"
+    "웨어러블로봇연구실: 보행 보조기의 관절 자세",
+    "Exo-LAB: Assistive joint positioning"
    ],
    "npc": [
     "가상 연구실 안내자",
@@ -14533,16 +14533,16 @@
     {
      "site": "N7-3",
      "text": [
-      "모의 보행 장치의 편차를 읽고 보정 입력을 선택하자.",
-      "Read simulated gait error and select a corrective input."
+      "보행보조·웨어러블 로봇에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Wearable robotics and gait assistance. No actual research data or equipment is used."
      ]
     },
     {
      "site": "N7-3",
      "game": "lab-me-exo",
      "text": [
-      "외란을 고려해 중심 영역을 8회 유지.",
-      "Counter disturbances and stay centered eight times."
+      "두 관절을 각각 90도씩 회전해 말단의 목표 위치와 방향을 맞추고 검증하세요.",
+      "Rotate both joints in 90-degree steps to match the target end-effector position and direction, then validate."
      ],
      "ending": [
       "가상 실험 성공! 연구 기록을 확인하자.",
@@ -14568,8 +14568,8 @@
    "lab": "me-drl",
    "requires": [],
    "title": [
-    "로봇 제어 & 설계 연구실: 동적 로봇 실내 경로",
-    "Dynamic Robot Control and Design Lab: Dynamic robot route"
+    "로봇 제어 & 설계 연구실: 가상 로봇의 관절 운동학",
+    "Dynamic Robot Control and Design Lab: Virtual robot joint kinematics"
    ],
    "npc": [
     "가상 연구실 안내자",
@@ -14579,16 +14579,16 @@
     {
      "site": "N9",
      "text": [
-      "가상 실내 격자에서 로봇을 목표까지 이동시켜 보자.",
-      "Move a virtual robot to its goal through a grid."
+      "동적 로봇·보행 제어에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Dynamic robotics and locomotion control. No actual research data or equipment is used."
      ]
     },
     {
      "site": "N9",
      "game": "lab-me-drl",
      "text": [
-      "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
-      "Navigate around grid obstacles to reach the goal within a move budget."
+      "두 관절을 각각 90도씩 회전해 말단의 목표 위치와 방향을 맞추고 검증하세요.",
+      "Rotate both joints in 90-degree steps to match the target end-effector position and direction, then validate."
      ],
      "ending": [
       "가상 실험 성공! 연구 기록을 확인하자.",
@@ -14660,8 +14660,8 @@
    "lab": "me-vi",
    "requires": [],
    "title": [
-    "시각 지능 연구실: 교차로의 두 센서",
-    "Visual Intelligence Lab: Two sensors at a crossing"
+    "시각 지능 연구실: 시각 센서 신호 보정",
+    "Visual Intelligence Lab: Visual sensor filtering"
    ],
    "npc": [
     "가상 연구실 안내자",
@@ -14671,16 +14671,16 @@
     {
      "site": "N7-4",
      "text": [
-      "가상 자율차가 두 센서 단서로 동일한 객체를 찾도록 돕자.",
-      "Help a virtual vehicle identify objects with two sensor clues."
+      "3D 인지·자율주행에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by 3D perception and autonomous driving. No actual research data or equipment is used."
      ]
     },
     {
      "site": "N7-4",
      "game": "lab-me-vi",
      "text": [
-      "두 관측의 일치 단서를 결합해 6번 중 5번 목표 찾기.",
-      "Combine two observations to locate the target in five of six rounds."
+      "세 계수를 0~4로 조절해 합을 4로 만들고 목표 출력과 일치시킨 뒤 검증하세요.",
+      "Adjust three coefficients from 0 to 4, summing to 4, to match the target output, then validate."
      ],
      "ending": [
       "가상 실험 성공! 연구 기록을 확인하자.",
@@ -17236,8 +17236,8 @@
    "lab": "ct-avatar",
    "requires": [],
    "title": [
-    "Lifelike Avatar and Agent Lab: 아바타의 길 찾기",
-    "Lifelike Avatar and Agent Lab: Avatar navigation"
+    "Lifelike Avatar and Agent Lab: 아바타의 말단 자세 조정",
+    "Lifelike Avatar and Agent Lab: Avatar end-effector posing"
    ],
    "npc": [
     "가상 연구실 안내자",
@@ -17247,16 +17247,16 @@
     {
      "site": "N5",
      "text": [
-      "가상 캐릭터의 이동 경로를 장애물 없이 만들어 보자.",
-      "Plan a route for a toy virtual character."
+      "가상 캐릭터·에이전트에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Virtual characters and agents. No actual research data or equipment is used."
      ]
     },
     {
      "site": "N5",
      "game": "lab-ct-avatar",
      "text": [
-      "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
-      "Navigate around grid obstacles to reach the goal within a move budget."
+      "두 관절을 각각 90도씩 회전해 말단의 목표 위치와 방향을 맞추고 검증하세요.",
+      "Rotate both joints in 90-degree steps to match the target end-effector position and direction, then validate."
      ],
      "ending": [
       "가상 실험 성공! 연구 기록을 확인하자.",
@@ -21930,8 +21930,8 @@
     "lab-bcs-bmi"
    ],
    "title": [
-    "인지 지능 연구실: 인지 에이전트의 탐색",
-    "Cognitive Intelligence Laboratory: Cognitive agent exploration"
+    "인지 지능 연구실: 인지 분류기의 가중치 학습",
+    "Cognitive Intelligence Laboratory: Cognitive classifier training"
    ],
    "npc": [
     "가상 연구실 안내자",
@@ -21941,16 +21941,16 @@
     {
      "site": "E22",
      "text": [
-      "가상 인지 에이전트가 장애물을 피하고 목표까지 탐색하도록 경로를 조작하자.",
-      "Guide a virtual cognitive agent around obstacles toward its goal."
+      "인지 지능·신경망·뇌와 인공지능에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Cognitive intelligence, neural networks and brain-inspired AI. No actual research data or equipment is used."
      ]
     },
     {
      "site": "E22",
      "game": "lab-bcs-cogi",
      "text": [
-      "장애물을 피하면서 16회 이내에 목표 위치로 이동하세요.",
-      "Navigate around obstacles to the goal within 16 moves."
+      "가중치 w1, w2와 편향 b를 조작해 모든 가상 표본을 분류한 뒤 검증하세요.",
+      "Adjust w1, w2 and bias b to classify all synthetic samples, then validate."
      ],
      "ending": [
       "가상 실험 성공! 체험 기록을 확인하자.",
@@ -23800,16 +23800,16 @@
     {
      "site": "W13",
      "text": [
-      "의사결정, 뇌 동역학에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Decision-making and brain dynamics. No real equipment or data is used."
+      "의사결정, 뇌 동역학에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Decision-making and brain dynamics. No actual research data or equipment is used."
      ]
     },
     {
      "site": "W13",
      "game": "lab-bcs-decision",
      "text": [
-      "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
-      "Apply the shown two-feature rule to classify eight of ten samples."
+      "가중치 w1, w2와 편향 b를 조작해 모든 가상 표본을 분류한 뒤 검증하세요.",
+      "Adjust w1, w2 and bias b to classify all synthetic samples, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",
@@ -23846,16 +23846,16 @@
     {
      "site": "W13",
      "text": [
-      "행동 지능, 신경계에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Behavioral intelligence and neural systems. No real equipment or data is used."
+      "행동 지능, 신경계에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Behavioral intelligence and neural systems. No actual research data or equipment is used."
      ]
     },
     {
      "site": "W13",
      "game": "lab-bcs-behavior",
      "text": [
-      "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
-      "Apply the shown two-feature rule to classify eight of ten samples."
+      "가중치 w1, w2와 편향 b를 조작해 모든 가상 표본을 분류한 뒤 검증하세요.",
+      "Adjust w1, w2 and bias b to classify all synthetic samples, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",
@@ -23892,16 +23892,16 @@
     {
      "site": "W13",
      "text": [
-      "뇌 인터페이스, 신경보철에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Brain interfaces and neural prosthetics. No real equipment or data is used."
+      "뇌 인터페이스, 신경보철에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Brain interfaces and neural prosthetics. No actual research data or equipment is used."
      ]
     },
     {
      "site": "W13",
      "game": "lab-bcs-interfaces",
      "text": [
-      "현재 위치, 목표와 외란을 확인하고 −2~+2 제어 입력으로 8회 중 7회 이상 정확히 추적하세요.",
-      "Observe position, target and disturbance. Use control inputs −2 to +2 to hit at least 7 of 8 targets exactly."
+      "두 관절을 각각 90도씩 회전해 말단의 목표 위치와 방향을 맞추고 검증하세요.",
+      "Rotate both joints in 90-degree steps to match the target end-effector position and direction, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",
@@ -23927,7 +23927,7 @@
    "lab": "bcs-repair",
    "requires": [],
    "title": [
-    "뇌 복구 및 오가노이드 지능 연구실: 가상 연결망의 활성 경로",
+    "뇌 복구 및 오가노이드 지능 연구실: 가상 연결망의 활성 확산",
     "Brain Repair & Organoid Intelligence Laboratory: Synthetic network activation"
    ],
    "npc": [
@@ -23938,16 +23938,16 @@
     {
      "site": "W13",
      "text": [
-      "뇌 복구, 오가노이드 지능에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Brain repair and organoid intelligence. No real equipment or data is used."
+      "뇌 복구, 오가노이드 지능에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Brain repair and organoid intelligence. No actual research data or equipment is used."
      ]
     },
     {
      "site": "W13",
      "game": "lab-bcs-repair",
      "text": [
-      "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
-      "Navigate around grid obstacles to reach the goal within a move budget."
+      "두 시작 노드를 선택해 활성화되는 노드의 가중치 합을 최대화한 뒤 검증하세요.",
+      "Select two seeds to maximize total activated weight, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",
@@ -23973,8 +23973,8 @@
    "lab": "bcs-body",
    "requires": [],
    "title": [
-    "뇌-신체 상호작용 및 의식 연구실: 가상 신체 신호 비교",
-    "Brain-Body Interactions and Consciousness Lab: Toy body-signal comparison"
+    "뇌-신체 상호작용 및 의식 연구실: 가상 신체 신호의 시간 필터",
+    "Brain-Body Interactions and Consciousness Lab: Toy body-signal temporal filter"
    ],
    "npc": [
     "가상 연구실 안내자",
@@ -23984,16 +23984,16 @@
     {
      "site": "W13",
      "text": [
-      "뇌-신체 상호작용, 의식에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Brain-body interactions and consciousness. No real equipment or data is used."
+      "뇌-신체 상호작용, 의식에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Brain-body interactions and consciousness. No actual research data or equipment is used."
      ]
     },
     {
      "site": "W13",
      "game": "lab-bcs-body",
      "text": [
-      "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
-      "Choose the closest observed feature sequence in five of six rounds."
+      "세 계수를 0~4로 조절해 합을 4로 만들고 목표 출력과 일치시킨 뒤 검증하세요.",
+      "Adjust three coefficients from 0 to 4, summing to 4, to match the target output, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",
@@ -24030,16 +24030,16 @@
     {
      "site": "W13",
      "text": [
-      "유연 신경전자에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Soft neuroelectronics. No real equipment or data is used."
+      "유연 신경전자에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Soft neuroelectronics. No actual research data or equipment is used."
      ]
     },
     {
      "site": "W13",
      "game": "lab-bcs-softneuro",
      "text": [
-      "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
-      "Choose the closest observed feature sequence in five of six rounds."
+      "세 계수를 0~4로 조절해 합을 4로 만들고 목표 출력과 일치시킨 뒤 검증하세요.",
+      "Adjust three coefficients from 0 to 4, summing to 4, to match the target output, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",
@@ -24076,16 +24076,16 @@
     {
      "site": "W13",
      "text": [
-      "이론, 계산 신경과학에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Theoretical and computational neuroscience. No real equipment or data is used."
+      "이론, 계산 신경과학에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Theoretical and computational neuroscience. No actual research data or equipment is used."
      ]
     },
     {
      "site": "W13",
      "game": "lab-bcs-theory",
      "text": [
-      "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
-      "Apply the shown two-feature rule to classify eight of ten samples."
+      "가중치 w1, w2와 편향 b를 조작해 모든 가상 표본을 분류한 뒤 검증하세요.",
+      "Adjust w1, w2 and bias b to classify all synthetic samples, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",
@@ -24122,16 +24122,16 @@
     {
      "site": "W13",
      "text": [
-      "신경전자, 보철에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Neuroelectronics and prosthetics. No real equipment or data is used."
+      "신경전자, 보철에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Neuroelectronics and prosthetics. No actual research data or equipment is used."
      ]
     },
     {
      "site": "W13",
      "game": "lab-bcs-nep",
      "text": [
-      "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
-      "Choose the closest observed feature sequence in five of six rounds."
+      "세 계수를 0~4로 조절해 합을 4로 만들고 목표 출력과 일치시킨 뒤 검증하세요.",
+      "Adjust three coefficients from 0 to 4, summing to 4, to match the target output, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",
@@ -24157,8 +24157,8 @@
    "lab": "bcs-network",
    "requires": [],
    "title": [
-    "계산 및 네트워크 신경과학 연구실: 뇌 연결망 모형 경로",
-    "Computational and Network Neuroscience Laboratory: Toy brain-network route"
+    "계산 및 네트워크 신경과학 연구실: 뇌 연결망 모형의 확산",
+    "Computational and Network Neuroscience Laboratory: Toy brain-network diffusion"
    ],
    "npc": [
     "가상 연구실 안내자",
@@ -24168,16 +24168,16 @@
     {
      "site": "W13",
      "text": [
-      "계산 및 네트워크 신경과학에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Computational and network neuroscience. No real equipment or data is used."
+      "계산 및 네트워크 신경과학에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Computational and network neuroscience. No actual research data or equipment is used."
      ]
     },
     {
      "site": "W13",
      "game": "lab-bcs-network",
      "text": [
-      "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
-      "Navigate around grid obstacles to reach the goal within a move budget."
+      "두 시작 노드를 선택해 활성화되는 노드의 가중치 합을 최대화한 뒤 검증하세요.",
+      "Select two seeds to maximize total activated weight, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",
@@ -24214,16 +24214,16 @@
     {
      "site": "W13",
      "text": [
-      "사회적 인지, 뇌에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Social cognition and brain. No real equipment or data is used."
+      "사회적 인지, 뇌에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Social cognition and brain. No actual research data or equipment is used."
      ]
     },
     {
      "site": "W13",
      "game": "lab-bcs-socialmind",
      "text": [
-      "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
-      "Navigate around grid obstacles to reach the goal within a move budget."
+      "두 시작 노드를 선택해 활성화되는 노드의 가중치 합을 최대화한 뒤 검증하세요.",
+      "Select two seeds to maximize total activated weight, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",
@@ -24260,16 +24260,16 @@
     {
      "site": "W13",
      "text": [
-      "기억, 인지에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Memory and cognition. No real equipment or data is used."
+      "기억, 인지에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Memory and cognition. No actual research data or equipment is used."
      ]
     },
     {
      "site": "W13",
      "game": "lab-bcs-memory",
      "text": [
-      "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
-      "Apply the shown two-feature rule to classify eight of ten samples."
+      "가중치 w1, w2와 편향 b를 조작해 모든 가상 표본을 분류한 뒤 검증하세요.",
+      "Adjust w1, w2 and bias b to classify all synthetic samples, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",
@@ -24295,8 +24295,8 @@
    "lab": "bcs-hardware",
    "requires": [],
    "title": [
-    "하드웨어 인공지능 연구실: 작은 논리 회로",
-    "Hardware Artificial Intelligence Lab: Tiny logic circuit"
+    "하드웨어 인공지능 연구실: 작은 정수 신경망 회로",
+    "Hardware Artificial Intelligence Lab: Tiny integer neural network circuit"
    ],
    "npc": [
     "가상 연구실 안내자",
@@ -24306,16 +24306,16 @@
     {
      "site": "W13",
      "text": [
-      "인공지능 하드웨어에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Hardware artificial intelligence. No real equipment or data is used."
+      "인공지능 하드웨어에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Hardware artificial intelligence. No actual research data or equipment is used."
      ]
     },
     {
      "site": "W13",
      "game": "lab-bcs-hardware",
      "text": [
-      "두 논리식의 목표 출력에 맞는 A, B, C 입력 조합을 선택하세요. 6번 중 5번 성공.",
-      "Choose A, B and C inputs satisfying both logic outputs. Solve 5 of 6."
+      "가중치 w1, w2와 편향 b를 조작해 모든 가상 표본을 분류한 뒤 검증하세요.",
+      "Adjust w1, w2 and bias b to classify all synthetic samples, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",
@@ -24352,16 +24352,16 @@
     {
      "site": "W13",
      "text": [
-      "신경회로, 계산에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Neural circuits and computation. No real equipment or data is used."
+      "신경회로, 계산에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Neural circuits and computation. No actual research data or equipment is used."
      ]
     },
     {
      "site": "W13",
      "game": "lab-bcs-circuits",
      "text": [
-      "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
-      "Navigate around grid obstacles to reach the goal within a move budget."
+      "두 시작 노드를 선택해 활성화되는 노드의 가중치 합을 최대화한 뒤 검증하세요.",
+      "Select two seeds to maximize total activated weight, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",
@@ -24398,16 +24398,16 @@
     {
      "site": "N5",
      "text": [
-      "시각 인지, 시각 지각에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Visual cognition and perception. No real equipment or data is used."
+      "시각 인지, 시각 지각에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Visual cognition and perception. No actual research data or equipment is used."
      ]
     },
     {
      "site": "N5",
      "game": "lab-ct-visual-cognition",
      "text": [
-      "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
-      "Apply the shown two-feature rule to classify eight of ten samples."
+      "가중치 w1, w2와 편향 b를 조작해 모든 가상 표본을 분류한 뒤 검증하세요.",
+      "Adjust w1, w2 and bias b to classify all synthetic samples, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",
@@ -24444,16 +24444,16 @@
     {
      "site": "N5",
      "text": [
-      "인간-컴퓨터 상호작용, 인터랙션 기술에 착안한 가상 모형을 체험하자. 실제 장비나 연구 데이터를 사용하지 않는다.",
-      "Explore a fictional model inspired by Human-computer interaction and interaction technology. No real equipment or data is used."
+      "인간-컴퓨터 상호작용, 인터랙션 기술에 착안한 가상 모형의 변수를 직접 조작하자. 실제 연구 데이터나 장비는 사용하지 않는다.",
+      "Adjust parameters of a fictional model inspired by Human-computer interaction and interaction technology. No actual research data or equipment is used."
      ]
     },
     {
      "site": "N5",
      "game": "lab-ct-hci-tech",
      "text": [
-      "현재 위치, 목표와 외란을 확인하고 −2~+2 제어 입력으로 8회 중 7회 이상 정확히 추적하세요.",
-      "Observe position, target and disturbance. Use control inputs −2 to +2 to hit at least 7 of 8 targets exactly."
+      "두 관절을 각각 90도씩 회전해 말단의 목표 위치와 방향을 맞추고 검증하세요.",
+      "Rotate both joints in 90-degree steps to match the target end-effector position and direction, then validate."
      ],
      "ending": [
       "가상 모형 검증 성공!",

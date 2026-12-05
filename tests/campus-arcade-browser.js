@@ -130,9 +130,11 @@ module.exports=async({browser,base,out})=>{
    assert.equal(await page.locator("#ka-menu-lab option").count(),1);
    assert.equal(await page.locator(".ka-lab-game").count(),1);
    await page.evaluate(()=>window.__g.gwanakUI.closeMenu());
+   assert.equal(await page.evaluate(()=>window.__g.arcade.game("lab-bcs-bmi").building.b.d),"W13");
+   assert.ok(await page.evaluate(()=>window.__g.buildings.some(B=>B.b.d==="N29")));
    const labGames=fixtures.games.filter(g=>g.lab),newTypes=new Map();
    for(const g of labGames)if(g.type.startsWith("lab-")&&!newTypes.has(g.type))newTypes.set(g.type,g);
-   assert.equal(labGames.length,261);assert.equal(newTypes.size,15);
+   assert.equal(labGames.length,261);assert.equal(newTypes.size,19);
    for(const g of newTypes.values()){
     await page.evaluate(id=>{
      const K=window.__g,g=K.arcade.game(id),B=g.building;K.closeCard();K.player.clearInput();

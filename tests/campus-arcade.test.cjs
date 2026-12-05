@@ -37,6 +37,18 @@ function verifyArcade(A){
    case "lab-wave":while(s.status==="playing"){const e=s.traces.map(row=>row.reduce((sum,x,i)=>sum+Math.abs(x+s.reference[i]),0));act(e.indexOf(Math.min(...e)));}break;
    case "lab-quantize":while(s.status==="playing")act(Math.floor(s.voltage+.5));break;
    case "lab-energy":{const sums=m=>s.tasks.reduce((a,t,i)=>[(m>>i)&1?a[0]+t.energy:a[0],(m>>i)&1?a[1]+t.value:a[1]],[0,0]);const best=Array.from({length:64},(_,i)=>i).filter(i=>sums(i)[0]<=s.budget).sort((a,b)=>sums(b)[1]-sums(a)[1])[0];for(let i=0;i<6;i++)if((best>>i)&1)act(i);act(6);}break;
+   case "lab-neuron":{
+    let target=null;for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++)if(s.samples.every(p=>Number(a*p.x+b*p.y+c>=0)===p.label))target=[a,b,c];
+    ok(!!target,"neuron solvable");for(let i=0;i<3;i++){const delta=target[i]-s.weights[i];for(let j=0;j<Math.abs(delta);j++)act(2*i+Number(delta>0));}ok(s.loss===0,"classification error zero");act(6);break;}
+   case "lab-spread":{
+    let best=-1,pair=null;for(let a=0;a<8;a++)for(let b=a+1;b<8;b++){const active=new Set([a,b,...s.edges[a],...s.edges[b]]),value=[...active].reduce((n,i)=>n+s.weights[i],0);if(value>best){best=value;pair=[a,b];}}
+    ok(best===s.optimal,"diffusion optimum");act(pair[0]);act(pair[1]);ok(s.value===best,"diffusion coverage");act(8);break;}
+   case "lab-kinematics":{
+    const dirs=[[1,0],[0,-1],[-1,0],[0,1]];let pair=null;for(let a=0;a<4;a++)for(let b=0;b<4;b++){const dir=(a+b)%4,end=dirs[a].map((v,i)=>3+2*v+dirs[dir][i]);if(dir===s.target.dir&&end.every((v,i)=>v===s.target.end[i]))pair=[a,b];}
+    ok(!!pair,"reachable pose");for(let i=0;i<2;i++){const delta=(pair[i]-s.joints[i]+4)%4;for(let j=0;j<delta;j++)act(2*i+1);}ok(s.aligned,"pose aligned");act(4);break;}
+   case "lab-filter":{
+    let target=null;for(let a=0;a<=4;a++)for(let b=0;b<=4-a;b++){const c=4-a-b;if(s.target.every((v,i)=>v===a*s.signal[i]+b*s.signal[i+1]+c*s.signal[i+2]))target=[a,b,c];}
+    ok(!!target,"filter solvable");for(let i=0;i<3;i++)for(let j=0;j<target[i];j++)act(2*i+1);ok(s.loss===0,"filter matched");act(6);break;}
    case "lab-track":while(s.status==="playing"){const v=Math.max(0,Math.min(4,2+s.targets[s.index]-s.position-s.disturbances[s.index]));act(v);}break;
    case "lab-register":{const x=s.shifted[0]%5-s.pattern[0]%5,y=Math.floor(s.shifted[0]/5)-Math.floor(s.pattern[0]/5);for(let i=0;i<Math.abs(x);i++)act(x>0?3:1);for(let i=0;i<Math.abs(y);i++)act(y>0?0:2);}break;
    case "lab-heat":while(s.status==="playing")act(s.choices.indexOf((s.grid[1]+s.grid[3]+s.grid[5]+s.grid[7])/4));break;

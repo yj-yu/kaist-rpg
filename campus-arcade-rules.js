@@ -4970,16 +4970,16 @@ const LABS=[
   ],
   "game": {
    "id": "lab-me-exo",
-   "type": "club-balance",
+   "type": "lab-kinematics",
    "title": [
-    "가상 보행 안정성",
-    "Simulated gait balance"
+    "보행 보조기의 관절 자세",
+    "Assistive joint positioning"
    ],
    "hint": [
-    "외란을 고려해 중심 영역을 8회 유지.",
-    "Counter disturbances and stay centered eight times."
+    "두 관절을 각각 90도씩 회전해 말단의 목표 위치와 방향을 맞추고 검증하세요.",
+    "Rotate both joints in 90-degree steps to match the target end-effector position and direction, then validate."
    ],
-   "icon": "🎚️",
+   "icon": "🦾",
    "first": 18,
    "repeat": 4
   },
@@ -5007,16 +5007,16 @@ const LABS=[
   ],
   "game": {
    "id": "lab-me-drl",
-   "type": "lab-route",
+   "type": "lab-kinematics",
    "title": [
-    "동적 로봇 실내 경로",
-    "Dynamic robot route"
+    "가상 로봇의 관절 운동학",
+    "Virtual robot joint kinematics"
    ],
    "hint": [
-    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
-    "Navigate around grid obstacles to reach the goal within a move budget."
+    "두 관절을 각각 90도씩 회전해 말단의 목표 위치와 방향을 맞추고 검증하세요.",
+    "Rotate both joints in 90-degree steps to match the target end-effector position and direction, then validate."
    ],
-   "icon": "🤖",
+   "icon": "🦾",
    "first": 18,
    "repeat": 4
   },
@@ -5080,16 +5080,16 @@ const LABS=[
   ],
   "game": {
    "id": "lab-me-vi",
-   "type": "lab-fusion",
+   "type": "lab-filter",
    "title": [
-    "교차로의 두 센서",
-    "Two sensors at a crossing"
+    "시각 센서 신호 보정",
+    "Visual sensor filtering"
    ],
    "hint": [
-    "두 관측의 일치 단서를 결합해 6번 중 5번 목표 찾기.",
-    "Combine two observations to locate the target in five of six rounds."
+    "세 계수를 0~4로 조절해 합을 4로 만들고 목표 출력과 일치시킨 뒤 검증하세요.",
+    "Adjust three coefficients from 0 to 4, summing to 4, to match the target output, then validate."
    ],
-   "icon": "👁️",
+   "icon": "📈",
    "first": 18,
    "repeat": 4
   },
@@ -7067,16 +7067,16 @@ const LABS=[
   ],
   "game": {
    "id": "lab-ct-avatar",
-   "type": "lab-route",
+   "type": "lab-kinematics",
    "title": [
-    "아바타의 길 찾기",
-    "Avatar navigation"
+    "아바타의 말단 자세 조정",
+    "Avatar end-effector posing"
    ],
    "hint": [
-    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
-    "Navigate around grid obstacles to reach the goal within a move budget."
+    "두 관절을 각각 90도씩 회전해 말단의 목표 위치와 방향을 맞추고 검증하세요.",
+    "Rotate both joints in 90-degree steps to match the target end-effector position and direction, then validate."
    ],
-   "icon": "🤖",
+   "icon": "🦾",
    "first": 18,
    "repeat": 4
   },
@@ -10838,14 +10838,14 @@ const LABS=[
   ],
   "game": {
    "id": "lab-bcs-cogi",
-   "type": "lab-route",
+   "type": "lab-neuron",
    "title": [
-    "인지 에이전트의 탐색",
-    "Cognitive agent exploration"
+    "인지 분류기의 가중치 학습",
+    "Cognitive classifier training"
    ],
    "hint": [
-    "장애물을 피하면서 16회 이내에 목표 위치로 이동하세요.",
-    "Navigate around obstacles to the goal within 16 moves."
+    "가중치 w1, w2와 편향 b를 조작해 모든 가상 표본을 분류한 뒤 검증하세요.",
+    "Adjust w1, w2 and bias b to classify all synthetic samples, then validate."
    ],
    "icon": "🧠",
    "first": 18,
@@ -11241,14 +11241,14 @@ const LABS=[
   ],
   "game": {
    "id": "lab-bcs-decision",
-   "type": "lab-classify",
+   "type": "lab-neuron",
    "title": [
     "가상 의사결정 경계",
     "Toy decision boundary"
    ],
    "hint": [
-    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
-    "Apply the shown two-feature rule to classify eight of ten samples."
+    "가중치 w1, w2와 편향 b를 조작해 모든 가상 표본을 분류한 뒤 검증하세요.",
+    "Adjust w1, w2 and bias b to classify all synthetic samples, then validate."
    ],
    "icon": "🧠",
    "first": 18,
@@ -11278,14 +11278,14 @@ const LABS=[
   ],
   "game": {
    "id": "lab-bcs-behavior",
-   "type": "lab-classify",
+   "type": "lab-neuron",
    "title": [
     "행동 선택 모형 학습",
     "Behavior choice model"
    ],
    "hint": [
-    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
-    "Apply the shown two-feature rule to classify eight of ten samples."
+    "가중치 w1, w2와 편향 b를 조작해 모든 가상 표본을 분류한 뒤 검증하세요.",
+    "Adjust w1, w2 and bias b to classify all synthetic samples, then validate."
    ],
    "icon": "🧠",
    "first": 18,
@@ -11313,16 +11313,16 @@ const LABS=[
   ],
   "game": {
    "id": "lab-bcs-interfaces",
-   "type": "lab-track",
+   "type": "lab-kinematics",
    "title": [
     "가상 보철 로봇의 자세",
     "Virtual prosthetic robot pose"
    ],
    "hint": [
-    "현재 위치, 목표와 외란을 확인하고 −2~+2 제어 입력으로 8회 중 7회 이상 정확히 추적하세요.",
-    "Observe position, target and disturbance. Use control inputs −2 to +2 to hit at least 7 of 8 targets exactly."
+    "두 관절을 각각 90도씩 회전해 말단의 목표 위치와 방향을 맞추고 검증하세요.",
+    "Rotate both joints in 90-degree steps to match the target end-effector position and direction, then validate."
    ],
-   "icon": "👁",
+   "icon": "🦾",
    "first": 18,
    "repeat": 4
   }
@@ -11348,16 +11348,16 @@ const LABS=[
   ],
   "game": {
    "id": "lab-bcs-repair",
-   "type": "lab-route",
+   "type": "lab-spread",
    "title": [
-    "가상 연결망의 활성 경로",
+    "가상 연결망의 활성 확산",
     "Synthetic network activation"
    ],
    "hint": [
-    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
-    "Navigate around grid obstacles to reach the goal within a move budget."
+    "두 시작 노드를 선택해 활성화되는 노드의 가중치 합을 최대화한 뒤 검증하세요.",
+    "Select two seeds to maximize total activated weight, then validate."
    ],
-   "icon": "🤖",
+   "icon": "🕸️",
    "first": 18,
    "repeat": 4
   }
@@ -11383,14 +11383,14 @@ const LABS=[
   ],
   "game": {
    "id": "lab-bcs-body",
-   "type": "lab-signal",
+   "type": "lab-filter",
    "title": [
-    "가상 신체 신호 비교",
-    "Toy body-signal comparison"
+    "가상 신체 신호의 시간 필터",
+    "Toy body-signal temporal filter"
    ],
    "hint": [
-    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
-    "Choose the closest observed feature sequence in five of six rounds."
+    "세 계수를 0~4로 조절해 합을 4로 만들고 목표 출력과 일치시킨 뒤 검증하세요.",
+    "Adjust three coefficients from 0 to 4, summing to 4, to match the target output, then validate."
    ],
    "icon": "📈",
    "first": 18,
@@ -11418,14 +11418,14 @@ const LABS=[
   ],
   "game": {
    "id": "lab-bcs-softneuro",
-   "type": "lab-signal",
+   "type": "lab-filter",
    "title": [
     "유연 센서의 가상 신호 처리",
     "Virtual flexible sensor processing"
    ],
    "hint": [
-    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
-    "Choose the closest observed feature sequence in five of six rounds."
+    "세 계수를 0~4로 조절해 합을 4로 만들고 목표 출력과 일치시킨 뒤 검증하세요.",
+    "Adjust three coefficients from 0 to 4, summing to 4, to match the target output, then validate."
    ],
    "icon": "📈",
    "first": 18,
@@ -11453,14 +11453,14 @@ const LABS=[
   ],
   "game": {
    "id": "lab-bcs-theory",
-   "type": "lab-classify",
+   "type": "lab-neuron",
    "title": [
     "계산 신경 모형 분류",
     "Computational neural classification"
    ],
    "hint": [
-    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
-    "Apply the shown two-feature rule to classify eight of ten samples."
+    "가중치 w1, w2와 편향 b를 조작해 모든 가상 표본을 분류한 뒤 검증하세요.",
+    "Adjust w1, w2 and bias b to classify all synthetic samples, then validate."
    ],
    "icon": "🧠",
    "first": 18,
@@ -11488,14 +11488,14 @@ const LABS=[
   ],
   "game": {
    "id": "lab-bcs-nep",
-   "type": "lab-signal",
+   "type": "lab-filter",
    "title": [
     "신경전자 가상 신호 추정",
     "Toy neuroelectronic signal estimation"
    ],
    "hint": [
-    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
-    "Choose the closest observed feature sequence in five of six rounds."
+    "세 계수를 0~4로 조절해 합을 4로 만들고 목표 출력과 일치시킨 뒤 검증하세요.",
+    "Adjust three coefficients from 0 to 4, summing to 4, to match the target output, then validate."
    ],
    "icon": "📈",
    "first": 18,
@@ -11523,16 +11523,16 @@ const LABS=[
   ],
   "game": {
    "id": "lab-bcs-network",
-   "type": "lab-route",
+   "type": "lab-spread",
    "title": [
-    "뇌 연결망 모형 경로",
-    "Toy brain-network route"
+    "뇌 연결망 모형의 확산",
+    "Toy brain-network diffusion"
    ],
    "hint": [
-    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
-    "Navigate around grid obstacles to reach the goal within a move budget."
+    "두 시작 노드를 선택해 활성화되는 노드의 가중치 합을 최대화한 뒤 검증하세요.",
+    "Select two seeds to maximize total activated weight, then validate."
    ],
-   "icon": "🤖",
+   "icon": "🕸️",
    "first": 18,
    "repeat": 4
   }
@@ -11558,16 +11558,16 @@ const LABS=[
   ],
   "game": {
    "id": "lab-bcs-socialmind",
-   "type": "lab-route",
+   "type": "lab-spread",
    "title": [
     "가상 사회 연결망 정보 전달",
     "Fictional social network information"
    ],
    "hint": [
-    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
-    "Navigate around grid obstacles to reach the goal within a move budget."
+    "두 시작 노드를 선택해 활성화되는 노드의 가중치 합을 최대화한 뒤 검증하세요.",
+    "Select two seeds to maximize total activated weight, then validate."
    ],
-   "icon": "🤖",
+   "icon": "🕸️",
    "first": 18,
    "repeat": 4
   }
@@ -11593,14 +11593,14 @@ const LABS=[
   ],
   "game": {
    "id": "lab-bcs-memory",
-   "type": "lab-classify",
+   "type": "lab-neuron",
    "title": [
     "가상 기억 표본 분류",
     "Toy memory sample classification"
    ],
    "hint": [
-    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
-    "Apply the shown two-feature rule to classify eight of ten samples."
+    "가중치 w1, w2와 편향 b를 조작해 모든 가상 표본을 분류한 뒤 검증하세요.",
+    "Adjust w1, w2 and bias b to classify all synthetic samples, then validate."
    ],
    "icon": "🧠",
    "first": 18,
@@ -11628,16 +11628,16 @@ const LABS=[
   ],
   "game": {
    "id": "lab-bcs-hardware",
-   "type": "lab-logic",
+   "type": "lab-neuron",
    "title": [
-    "작은 논리 회로",
-    "Tiny logic circuit"
+    "작은 정수 신경망 회로",
+    "Tiny integer neural network circuit"
    ],
    "hint": [
-    "두 논리식의 목표 출력에 맞는 A, B, C 입력 조합을 선택하세요. 6번 중 5번 성공.",
-    "Choose A, B and C inputs satisfying both logic outputs. Solve 5 of 6."
+    "가중치 w1, w2와 편향 b를 조작해 모든 가상 표본을 분류한 뒤 검증하세요.",
+    "Adjust w1, w2 and bias b to classify all synthetic samples, then validate."
    ],
-   "icon": "🔌",
+   "icon": "🧠",
    "first": 18,
    "repeat": 4
   }
@@ -11663,16 +11663,16 @@ const LABS=[
   ],
   "game": {
    "id": "lab-bcs-circuits",
-   "type": "lab-route",
+   "type": "lab-spread",
    "title": [
     "합성 신경회로 활성 경로",
     "Synthetic neural circuit activation"
    ],
    "hint": [
-    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
-    "Navigate around grid obstacles to reach the goal within a move budget."
+    "두 시작 노드를 선택해 활성화되는 노드의 가중치 합을 최대화한 뒤 검증하세요.",
+    "Select two seeds to maximize total activated weight, then validate."
    ],
-   "icon": "🤖",
+   "icon": "🕸️",
    "first": 18,
    "repeat": 4
   }
@@ -11698,14 +11698,14 @@ const LABS=[
   ],
   "game": {
    "id": "lab-ct-visual-cognition",
-   "type": "lab-classify",
+   "type": "lab-neuron",
    "title": [
     "가상 시각 자극 분류",
     "Synthetic visual stimulus classification"
    ],
    "hint": [
-    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
-    "Apply the shown two-feature rule to classify eight of ten samples."
+    "가중치 w1, w2와 편향 b를 조작해 모든 가상 표본을 분류한 뒤 검증하세요.",
+    "Adjust w1, w2 and bias b to classify all synthetic samples, then validate."
    ],
    "icon": "🧠",
    "first": 18,
@@ -11735,16 +11735,16 @@ const LABS=[
   ],
   "game": {
    "id": "lab-ct-hci-tech",
-   "type": "lab-track",
+   "type": "lab-kinematics",
    "title": [
     "가상 인터랙션 장치 조작",
     "Virtual interaction device positioning"
    ],
    "hint": [
-    "현재 위치, 목표와 외란을 확인하고 −2~+2 제어 입력으로 8회 중 7회 이상 정확히 추적하세요.",
-    "Observe position, target and disturbance. Use control inputs −2 to +2 to hit at least 7 of 8 targets exactly."
+    "두 관절을 각각 90도씩 회전해 말단의 목표 위치와 방향을 맞추고 검증하세요.",
+    "Rotate both joints in 90-degree steps to match the target end-effector position and direction, then validate."
    ],
-   "icon": "👁",
+   "icon": "🦾",
    "first": 18,
    "repeat": 4
   },
@@ -11889,7 +11889,53 @@ function createClub(g,rng=Math.random){
  return {game:g,state:s,tick,action,abort:()=>finish(false),helpers:{step,keeperLane,winner}};
 }
 
+// Educational models using synthetic data only.
+function createLabSimulation(g,rng){
+ const s={id:g.id,type:g.type,time:0,limit:75,status:"playing",score:0,goal:1,attempts:0,errors:0,revision:0,moves:0};
+ const rand=n=>Math.floor(rng()*n),range=n=>Array.from({length:n},(_,i)=>i),dirs=[[1,0],[0,-1],[-1,0],[0,1]];
+ const pose=(a,b)=>{const [x,y]=dirs[a],dir=(a+b)%4,[dx,dy]=dirs[dir];return {elbow:[3+2*x,3+2*y],end:[3+2*x+dx,3+2*y+dy],dir};};
+ const predict=(w,x,y)=>Number(w[0]*x+w[1]*y+w[2]>=0);
+ const coverage=seeds=>[...new Set(seeds.flatMap(i=>[i,...s.edges[i]]))].sort((a,b)=>a-b);
+ const mass=nodes=>nodes.reduce((n,i)=>n+s.weights[i],0);
+ const filtered=w=>s.signal.slice(2).map((v,i)=>w[0]*s.signal[i]+w[1]*s.signal[i+1]+w[2]*v);
+ if(s.type==="lab-neuron"){
+  const teachers=[[1,1,0],[2,-1,-1],[-1,2,0],[-2,-1,1],[1,-2,0],[-1,-1,-1]],teacher=teachers[rand(teachers.length)];
+  s.weights=[0,0,0];s.samples=range(9).map(i=>{const x=i%3-1,y=Math.floor(i/3)-1;return {x,y,label:predict(teacher,x,y)};});
+ }else if(s.type==="lab-spread"){
+  s.edges=range(8).map(i=>[(i+7)%8,(i+1)%8]);s.weights=range(8).map(()=>1+rand(5));s.seeds=[];
+  for(let i=0;i<3;i++){const a=rand(8),b=rand(8);if(a!==b&&!s.edges[a].includes(b)){s.edges[a].push(b);s.edges[b].push(a);}}
+  s.edges.forEach(r=>r.sort((a,b)=>a-b));s.optimal=Math.max(...range(8).flatMap(a=>range(8).filter(b=>b>a).map(b=>mass(coverage([a,b])))));
+ }else if(s.type==="lab-kinematics"){
+  s.joints=[0,0];const v=1+rand(15);s.target=pose(Math.floor(v/4),v%4);
+ }else if(s.type==="lab-filter"){
+  s.signal=range(10).map(()=>rand(9)-4);s.weights=[0,0,0];const a=rand(5),b=rand(5-a);s.target=filtered([a,b,4-a-b]);
+ }
+ function update(){
+  if(s.type==="lab-neuron"){s.predictions=s.samples.map(p=>predict(s.weights,p.x,p.y));s.loss=s.samples.reduce((n,p,i)=>n+Number(p.label!==s.predictions[i]),0);}
+  if(s.type==="lab-spread"){s.active=coverage(s.seeds);s.value=mass(s.active);}
+  if(s.type==="lab-kinematics"){s.pose=pose(...s.joints);s.aligned=s.pose.dir===s.target.dir&&s.pose.end.every((v,i)=>v===s.target.end[i]);}
+  if(s.type==="lab-filter"){s.output=filtered(s.weights);s.loss=s.output.reduce((n,v,i)=>n+(v-s.target[i])**2,0);}
+ }
+ update();
+ function finish(win){if(s.status==="playing"){s.status=win?"won":"lost";s.score=win?1:0;s.revision++;}}
+ function action(v){
+  if(s.status!=="playing"||!Number.isInteger(v)||v<0)return false;
+  const confirm=s.type==="lab-spread"?8:s.type==="lab-kinematics"?4:6;
+  if(v===confirm){
+   s.attempts++;const pass=s.type==="lab-neuron"?s.loss===0:s.type==="lab-spread"?s.seeds.length===2&&s.value===s.optimal:s.type==="lab-kinematics"?s.aligned:s.loss===0&&s.weights.reduce((n,w)=>n+w,0)===4;
+   if(pass)finish(true);else if(++s.errors>=3)finish(false);else s.revision++;return true;
+  }
+  if(v>=confirm)return false;
+  if(s.type==="lab-spread"){if(s.seeds.includes(v))s.seeds=s.seeds.filter(i=>i!==v);else if(s.seeds.length===2)return false;else s.seeds.push(v);}
+  else if(s.type==="lab-kinematics"){const i=Math.floor(v/2);s.joints[i]=(s.joints[i]+(v%2?1:3))%4;}
+  else{const i=Math.floor(v/2),lo=s.type==="lab-filter"?0:-2,hi=s.type==="lab-filter"?4:2,next=s.weights[i]+(v%2?1:-1);if(next<lo||next>hi)return false;s.weights[i]=next;}
+  s.moves++;update();s.revision++;return true;
+ }
+ function tick(dt){if(s.status!=="playing"||!Number.isFinite(dt)||dt<=0)return;s.time+=dt;if(s.time>=s.limit)finish(false);}
+ return {game:g,state:s,tick,action,abort:()=>finish(false)};
+}
 function createResearch(g,rng=Math.random){
+ if(["lab-neuron","lab-spread","lab-kinematics","lab-filter"].includes(g.type))return createLabSimulation(g,rng);
  const s={id:g.id,type:g.type,time:0,limit:75,status:"playing",score:0,goal:1,attempts:0,errors:0,revision:0,moves:0};
  const rand=n=>Math.floor(rng()*n),sh=a=>shuffled(a,rng),rev=()=>s.revision++;
  const finish=win=>{if(s.status==="playing"){s.status=win?"won":"lost";rev();}};
