@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "source": "LuanDucate/Ducz.CharacterCreator",
+  "revision": "fcd215b58eec5c9ed97d0ba5f696d0e7dc085e08",
+  "license": "CC0-1.0",
+  "originalSources": [
+    "https://quaternius.com/packs/ultimatemodularcharacters.html",
+    "https://quaternius.com/packs/ultimatemodularwomen.html"
+  ],
+  "models": [
+    {
+      "path": "avatar-assets/hoodie.glb",
+      "sourcePath": "public/models/Male/Casual_Hoodie.glb",
+      "sha": "bdae92bff1aef0bf58b6bee99a3ea22a53cfd1c1"
+    },
+    {
+      "path": "avatar-assets/casual.glb",
+      "sourcePath": "public/models/Male/Casual_2.glb",
+      "sha": "dde65b2952f58b05392a139c1bad297e401d9f1d"
+    },
+    {
+      "path": "avatar-assets/casual-f.glb",
+      "sourcePath": "public/models/Female/Casual.glb",
+      "sha": "a67f4495d64d9d6f5e08d85ba024815d88a5b195"
+    }
+  ],
+  "loader": {
+    "source": "yj-yu/world-rpg-template/city/gltf-loader.js",
+    "revision": "aa55e74b949d68c09add39962c621676c8e868bb",
+    "sha": "6070ecb5ed063093a599ddbaa9397dba2ff3afa6",
+    "license": "MIT"
+  }
+}
