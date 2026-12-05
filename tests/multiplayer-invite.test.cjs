@@ -15,7 +15,7 @@ async function run(source, assert) {
     let status={state:"offline",room:"",count:0}, copies=[], invalid=false;
     const clipboard=[];
     const navigator={clipboard:{writeText:url=>new Promise((resolve,reject)=>clipboard.push({url,resolve,reject}))}};
-    const emit=(state,room="")=>{status={state,room,count:1};for(const fn of listeners)fn(status);};
+    const emit=(state,room="",endpoint="wss://example.test/ws")=>{status={state,room,endpoint,count:1};for(const fn of listeners)fn(status);};
     const K={on:(event,fn)=>listeners.push(fn),play:{newRoom:()=>"f-abcde",roomLabel:r=>r},
       net:{status:()=>status,cleanName:n=>n||"학생",join:({room})=>{emit("offline");emit("connecting",room);return true;},leave:()=>emit("offline")}};
     const doc={getElementById:$,createElement:()=>new El(),querySelector:()=>null};
@@ -83,6 +83,17 @@ async function run(source, assert) {
   check(s.$("mp-status").textContent.includes("복사했습니다"),"peer updates must not invalidate a current copy");
   s=setup(true);s.emit("online","plaza");pending=copy(s);denied(s.clipboard[0]);await pending;
   check(!s.$("mp-invite").hidden && s.$("mp-invite").selected && s.$("mp-invite").value.includes("room=plaza"),"current denied copy still offers selectable room invite");
+  // The form field is not the source of truth for a connection made elsewhere.
+  s=setup(true);s.$("mp-server").value="wss://old.test/ws";s.emit("online","friends","wss://other.test/ws");pending=copy(s);
+  let link=new URL(s.clipboard[0].url);
+  check(link.searchParams.get("server")==="wss://other.test/ws","invite must use the connected endpoint, not a stale form value");
+  check(link.searchParams.get("room")==="friends","invite uses the connected room");s.clipboard[0].resolve();await pending;
+  s=setup(true);s.$("mp-server").value="wss://old.test/ws";s.emit("online","plaza");pending=copy(s);
+  link=new URL(s.clipboard[0].url);
+  check(!link.searchParams.has("server"),"default endpoint invite must not keep a stale override");s.clipboard[0].resolve();await pending;
+  s=setup(true);s.emit("online","plaza","wss://other.test/ws");pending=copy(s);denied(s.clipboard[0]);await pending;
+  link=new URL(s.$("mp-invite").value);
+  check(link.searchParams.get("server")==="wss://other.test/ws","clipboard fallback also uses the connected endpoint");
   return n;
 }
 run(source,assert).then(n=>console.log(n+" multiplayer invite checks passed")).catch(error=>{console.error(error);process.exitCode=1;});

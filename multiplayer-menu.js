@@ -123,9 +123,21 @@ window.KRPG.onBuilt(K => {
     };
     $("mp-invite").hidden = true;
     url.searchParams.set("room", s.room);
-    if (server.value && server.value !== window.KAIST_SERVER) url.searchParams.set("server",server.value);
+    // The connected endpoint is authoritative; the disabled form field can be stale
+    // after a direct room join (e.g. a friend invite or a different connection flow).
+    let defaultEndpoint = "";
+    try {
+      const d = new URL(String(window.KAIST_SERVER || "/ws").trim() || "/ws", location.href);
+      if (d.protocol === "http:") d.protocol = "ws:";
+      if (d.protocol === "https:") d.protocol = "wss:";
+      if (d.pathname === "/") d.pathname = "/ws";
+      d.hash = "";
+      for (const param of ["room", "resume", "name"]) d.searchParams.delete(param);
+      defaultEndpoint = d.href;
+    } catch {}
+    if (s.endpoint && s.endpoint !== defaultEndpoint) url.searchParams.set("server", s.endpoint);
     else url.searchParams.delete("server");
-    if (lanHost && !server.value) url.hostname=lanHost;
+    if (lanHost && !window.KAIST_SERVER && s.endpoint === defaultEndpoint) url.hostname=lanHost;
     url.hash = "";
     // Clipboard permission may resolve after leaving, reconnecting, or copying another invite.
     try { await navigator.clipboard.writeText(url.href); if (current()) $("mp-status").textContent=L("초대 링크를 복사했습니다.", "Invite copied."); }
