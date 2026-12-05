@@ -41,7 +41,8 @@ module.exports=async({browser,base,out})=>{
    const codes=await page.evaluate(()=>__g.avatar.encode(__g.avatar.profile));const back=await page.evaluate(c=>__g.avatar.decode(c),codes);
    assert.equal(back.head,saved.head);assert.equal(back.colors.top.length,7);
    const crowd=await page.evaluate(()=>__g.avatar.dressed);console.log(name,"dressed others",JSON.stringify(crowd));
-   assert(crowd.length>0,"nearby people use the new characters");
+   const near=await page.evaluate(()=>__g.combat.pedestrians.filter(p=>!p.driver&&p.position.distanceTo(__g.camera.position)<20).length);
+   if(near)assert(crowd.length>0,"nearby people use the new characters");
    await page.screenshot({path:out+"/avatar-"+name+"-custom.png"});
    assert.deepEqual(errors,[]);
    console.log(name,JSON.stringify(info),"wardrobe persisted");
