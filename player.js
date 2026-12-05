@@ -459,6 +459,16 @@
 
     /* 이동 + 충돌(건물 바닥 다각형 안으로 못 들어감, 축별로 미끄러지기) */
     let walkT = 0, gaitAmount = 0, saveT = 0, doorView = 0, doorDistance = 5;
+    function savePosition() {
+      // Do not replace an indoor save with its temporary entrance or save a transient spawn/mode.
+      if (saveT <= 0 || checkSpawn || pendingIndoorRestore || K.vehicles.transition ||
+          K.combat.down || K.waterbirds?.possessed) return;
+      saveT = 0;
+      try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {}
+    }
+    // A mobile background transition may stop animation frames immediately.
+    addEventListener("pagehide", savePosition);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) savePosition(); });
     const footBlocked = (x, z) => blocked(x, z, !!K.waterbirds?.possessed) || K.vehicles.occupiedAt(x, z);
     function walk(input, seconds) {
       const length = Math.hypot(input.x, input.z);
@@ -608,7 +618,7 @@
       }
       K.followShadow(P.pos.x, P.pos.z);
       if(pendingIndoorRestore && !canRestoreIndoor(pendingIndoorRestore))pendingIndoorRestore=null;
-      if (!pendingIndoorRestore && !entry && !K.combat.down && !K.waterbirds?.possessed && (saveT += dt) > 3) { saveT = 0; try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {} }
+      if (!pendingIndoorRestore && !entry && !K.combat.down && !K.waterbirds?.possessed && (saveT += dt) > 3) savePosition();
     });
   });
 
