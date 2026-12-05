@@ -12,19 +12,19 @@ async function run(source, assert) {
       focus(){this.focused=true;} select(){this.selected=true;} click(){return this.onclick?.();}
     }
     const $ = id => { if(!nodes.has(id)) nodes.set(id,new El()); return nodes.get(id); };
-    let status={state:"offline",room:"",count:0}, copies=[], invalid=false;
+    let status={state:"offline",room:"",count:0}, copies=[], invalid=false, rejectJoin=false;
     const clipboard=[];
     const navigator={clipboard:{writeText:url=>new Promise((resolve,reject)=>clipboard.push({url,resolve,reject}))}};
-    const emit=(state,room="",endpoint="wss://example.test/ws")=>{status={state,room,endpoint,count:1};for(const fn of listeners)fn(status);};
+    const emit=(state,room="",endpoint="wss://example.test/ws",reason="")=>{status={state,room,endpoint,count:1,reason};for(const fn of listeners)fn(status);};
     const K={on:(event,fn)=>listeners.push(fn),play:{newRoom:()=>"f-abcde",roomLabel:r=>r},
-      net:{status:()=>status,cleanName:n=>n||"학생",join:({room})=>{emit("offline");emit("connecting",room);return true;},leave:()=>emit("offline")}};
+      net:{status:()=>status,cleanName:n=>n||"학생",join:({room})=>{emit("offline");if(rejectJoin){emit("error","","","invalid");return false;}emit("connecting",room);return true;},leave:()=>emit("offline")}};
     const doc={getElementById:$,createElement:()=>new El(),querySelector:()=>null};
     const win={KRPG:{onBuilt:fn=>fn(K)},SCHOOL:{id:"kaist"},KAIST_SERVER:defaultServer};
     $("room-form").requestSubmit=()=>{if(invalid){$("room-form").handlers.invalid?.({target:$("mp-room")});return;} $("room-form").onsubmit({preventDefault(){}});};
     const query=class {get(){return null;}has(){return false;}};
     new Function("window","document","I18N","location","localStorage","URLSearchParams","setTimeout","navigator","URL",source)(win,doc,{L:a=>a},{hostname:"example.github.io",search:"",href:"https://example.github.io/kaist-rpg/"},{getItem:()=>"",setItem(){}},query,fn=>timers.push(fn),navigator,URL);
     if(!realShare) $("mp-share").onclick=()=>copies.push(status.room);
-    return {$,emit,copies,timers,clipboard,invalid:v=>{invalid=v;},form:$("room-form")};
+    return {$,emit,copies,timers,clipboard,invalid:v=>{invalid=v;},rejectJoin:v=>{rejectJoin=v;},form:$("room-form")};
   };
   let n=0; const check=(condition,msg)=>{assert(condition,msg);n++;};
   const quick=s=>s.form.quick.children;
@@ -105,6 +105,18 @@ async function run(source, assert) {
   check(s.form.code.open,"invalid room expands its ancestor");
   s=setup();s.form.code.open=false;s.form.handlers.invalid({target:s.$("mp-name")});
   check(!s.form.code.open,"unrelated validation does not expand advanced settings");
+  // Native URL validation accepts ws:// on HTTPS, but the network layer rejects it.
+  s=setup();s.$("mp-server").value="ws://example.test/ws";s.rejectJoin(true);quick(s)[0].click();
+  check(s.form.code.open && s.$("mp-network").open,"network-layer invalid endpoint reveals recovery controls");
+  check(!s.$("mp-server").disabled && !s.$("mp-room").disabled,"rejected join restores editable fields");
+  s=setup();quick(s)[0].click();s.emit("error","plaza","wss://example.test/ws","full");
+  check(s.form.code.open && !s.form.code.hidden && !s.$("mp-room").disabled,"full plaza reveals editable room code");
+  check(!s.$("mp-network").open,"full room need not expand server configuration");
+  s=setup();quick(s)[0].click();s.emit("error","plaza","wss://example.test/ws","connection");
+  check(s.form.code.open && s.$("mp-network").open,"failed connection reveals editable network settings");
+  check(!s.$("mp-server").focused && !s.$("mp-room").focused,"async errors must not steal input focus");
+  s=setup();quick(s)[0].click();s.emit("online","plaza");
+  check(!s.form.code.open && s.form.code.hidden,"successful connection keeps the settings collapsed");
   return n;
 }
 run(source,assert).then(n=>console.log(n+" multiplayer invite checks passed")).catch(error=>{console.error(error);process.exitCode=1;});

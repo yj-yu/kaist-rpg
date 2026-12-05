@@ -86,6 +86,13 @@ window.KRPG.onBuilt(K => {
     const messages = {offline: L("광장에 들어가면 이 캠퍼스에 온 사람들을 만나요.", "Join the plaza to meet everyone on this campus."),
       connecting: L("방에 접속 중…", "Joining room…"), retrying: L("연결이 끊겨 다시 접속 중…", "Reconnecting…"),
       error: errors[status.reason] || L("방에 접속하지 못했습니다. 방 코드와 서버 주소를 확인하세요.", "Could not join. Check the room code and server address.")};
+    // A syntactically valid URL can still be rejected by net.join; a full or
+    // unreachable room can also fail after the quick form was hidden.
+    // Reveal the recovery controls, without stealing focus on async errors.
+    if (status.state === "error") {
+      byCode.open = true;
+      if (status.reason !== "full") $("mp-network").open = true;
+    }
     $("mp-status").textContent = online ? L(`${rl} 방에 ${status.count}명 접속 중`, `${status.count} online in ${rl}`) : messages[status.state];
   }
   button.onclick = () => { if (dialog.open || document.querySelector("dialog[open]")) return; K.player?.clearInput?.(); K.closeCard?.(); const s = K.net.status(); if (s.name && s.state === "online") name.value = s.name; refresh(s); dialog.showModal(); if (!name.disabled) name.focus(); };
