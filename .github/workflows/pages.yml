@@ -17,6 +17,20 @@ jobs:
       artifact: ${{ steps.archive.outputs.name }}
     steps:
       - uses: actions/checkout@v4
+      - name: Avatar syntax and actual browser smoke
+        run: |
+          node --check campus-avatar.js
+          node --check avatar-gltf-loader.js
+          npm install --prefix "$RUNNER_TEMP/avatar-qa" playwright@1.51.1
+          "$RUNNER_TEMP/avatar-qa/node_modules/.bin/playwright" install --with-deps chromium
+          NODE_PATH="$RUNNER_TEMP/avatar-qa/node_modules" node tests/run.js tests/avatar-browser.js "$RUNNER_TEMP/avatar-captures"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: avatar-qa
+          path: ${{ runner.temp }}/avatar-captures/
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Leave dev files out of the site
         run: rm -rf .github server tests tools docs data HANDOFF.md CLAUDE.md
       - name: Configure multiplayer endpoint
