@@ -559,7 +559,7 @@
   async function wear(p){
    const id=++loads;status="loading";error="";
    try{
-    const inst=sameParts(player,p)?player:await make(p);
+    const inst=sameParts(player?.parts,p)?player:await make(p);
     if(id!==loads){if(inst!==player)release(inst);return false;}
     paint(inst,p);
     if(inst!==player){play(inst,"idle");inst.mixer.update(0);const old=player;player=inst;playerHost=null;attachPlayer();if(old)release(old);}
