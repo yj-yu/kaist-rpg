@@ -58,8 +58,13 @@ window.KRPG.onBuilt(K => {
   form.insertBefore(quick, roomLabelEl); form.insertBefore(byCode, roomLabelEl); byCode.append(roomLabelEl, $("mp-network"), $("mp-join"));
   form.insertBefore(nameLabelEl, quick);
   let wantShare = false, shareRoom = null, inviteRequest = 0;
-  form.addEventListener("invalid", () => { wantShare = false; }, true);
-  if (query.get("room") && query.get("room") !== "plaza") byCode.open = true;
+  form.addEventListener("invalid", event => {
+    wantShare = false;
+    // Native validation cannot focus a control inside closed details.
+    if (event.target === room || event.target === server) byCode.open = true;
+    if (event.target === server) $("mp-network").open = true;
+  }, true);
+  if (needsServer || (query.get("room") && query.get("room") !== "plaza")) byCode.open = true;
   function refresh(status) {
     const online = status.state === "online", busy = online || ["connecting","retrying"].includes(status.state);
     const rl = K.play ? K.play.roomLabel(status.room) : status.room;
@@ -92,6 +97,7 @@ window.KRPG.onBuilt(K => {
     const share = wantShare; wantShare = false;
     if (composing || ["connecting","retrying","online"].includes(K.net.status().state)) return;
     if (location.hostname.endsWith(".github.io") && !server.value.trim()) {
+      byCode.open = true;
       $("mp-network").open = true;
       $("mp-status").textContent = L("접속할 멀티플레이 서버 주소를 입력하세요.", "Enter the multiplayer server address.");
       server.focus(); return;

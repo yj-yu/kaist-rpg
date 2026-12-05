@@ -2,14 +2,14 @@
 const fs = require("node:fs"), assert = require("node:assert/strict");
 const source = fs.readFileSync(require("node:path").join(__dirname,"..","multiplayer-menu.js"),"utf8");
 async function run(source, assert) {
-  const setup = (realShare = false) => {
+  const setup = (realShare = false, defaultServer = "wss://example.test/ws") => {
     const nodes = new Map(), listeners = [], timers = [];
     class El {
       constructor() { this.children=[]; this.handlers={}; this.value=""; this.classList={toggle(){}}; }
       append(...els){this.children.push(...els);}
-      after(){} setAttribute(){} insertBefore(el){if(el.className==="mp-quick")this.quick=el;} closest(){return new El();}
+      after(){} setAttribute(){} insertBefore(el){if(el.className==="mp-quick")this.quick=el;if(el.className==="mp-code")this.code=el;} closest(){return new El();}
       addEventListener(k,fn){this.handlers[k]=fn;}
-      focus(){} select(){this.selected=true;} click(){return this.onclick?.();}
+      focus(){this.focused=true;} select(){this.selected=true;} click(){return this.onclick?.();}
     }
     const $ = id => { if(!nodes.has(id)) nodes.set(id,new El()); return nodes.get(id); };
     let status={state:"offline",room:"",count:0}, copies=[], invalid=false;
@@ -19,8 +19,8 @@ async function run(source, assert) {
     const K={on:(event,fn)=>listeners.push(fn),play:{newRoom:()=>"f-abcde",roomLabel:r=>r},
       net:{status:()=>status,cleanName:n=>n||"학생",join:({room})=>{emit("offline");emit("connecting",room);return true;},leave:()=>emit("offline")}};
     const doc={getElementById:$,createElement:()=>new El(),querySelector:()=>null};
-    const win={KRPG:{onBuilt:fn=>fn(K)},SCHOOL:{id:"kaist"},KAIST_SERVER:"wss://example.test/ws"};
-    $("room-form").requestSubmit=()=>{if(invalid){$("room-form").handlers.invalid?.();return;} $("room-form").onsubmit({preventDefault(){}});};
+    const win={KRPG:{onBuilt:fn=>fn(K)},SCHOOL:{id:"kaist"},KAIST_SERVER:defaultServer};
+    $("room-form").requestSubmit=()=>{if(invalid){$("room-form").handlers.invalid?.({target:$("mp-room")});return;} $("room-form").onsubmit({preventDefault(){}});};
     const query=class {get(){return null;}has(){return false;}};
     new Function("window","document","I18N","location","localStorage","URLSearchParams","setTimeout","navigator","URL",source)(win,doc,{L:a=>a},{hostname:"example.github.io",search:"",href:"https://example.github.io/kaist-rpg/"},{getItem:()=>"",setItem(){}},query,fn=>timers.push(fn),navigator,URL);
     if(!realShare) $("mp-share").onclick=()=>copies.push(status.room);
@@ -94,6 +94,17 @@ async function run(source, assert) {
   s=setup(true);s.emit("online","plaza","wss://other.test/ws");pending=copy(s);denied(s.clipboard[0]);await pending;
   link=new URL(s.$("mp-invite").value);
   check(link.searchParams.get("server")==="wss://other.test/ws","clipboard fallback also uses the connected endpoint");
+  // Both details ancestors must be open before native validation or focus.
+  s=setup(false,"");
+  check(s.form.code.open && s.$("mp-network").open,"missing default server is visible on first open");
+  s.form.code.open=false;s.$("mp-network").open=false;quick(s)[0].click();
+  check(s.form.code.open && s.$("mp-network").open && s.$("mp-server").focused,"quick plaza join reveals and focuses missing server");
+  s=setup();s.form.code.open=false;s.$("mp-network").open=false;s.form.handlers.invalid({target:s.$("mp-server")});
+  check(s.form.code.open && s.$("mp-network").open,"invalid server expands both ancestors");
+  s=setup();s.form.code.open=false;s.form.handlers.invalid({target:s.$("mp-room")});
+  check(s.form.code.open,"invalid room expands its ancestor");
+  s=setup();s.form.code.open=false;s.form.handlers.invalid({target:s.$("mp-name")});
+  check(!s.form.code.open,"unrelated validation does not expand advanced settings");
   return n;
 }
 run(source,assert).then(n=>console.log(n+" multiplayer invite checks passed")).catch(error=>{console.error(error);process.exitCode=1;});
