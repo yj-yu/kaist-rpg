@@ -52,7 +52,33 @@ function checkOwnedAppearance(source){
  const rejected={...spare,key:"same",tieObj:tieGroup(),badge:varsityBadge()};
  release(rejected);assert.equal(tieDisposed,129);assert.equal(badgeDisposed,43);assert.equal(rejected.tieObj,null);assert.equal(rejected.badge,null);assert.equal(sharedDisposed,0);
 }
+function checkWardrobeClose(source){
+ const closeStart=source.indexOf('  dialog.addEventListener("close",()=>{'),closeEnd=source.indexOf("\n  function el(",closeStart);
+ const openStart=source.indexOf("  function open(first){"),openEnd=source.indexOf("\n  if(K.dock?.section)",openStart);
+ if(closeStart<0||closeEnd<0||openStart<0||openEnd<0)throw Error("wardrobe handlers not found");
+ // Execute the real handlers with the browser's deferred close event modeled explicitly.
+ const run=new Function("assert","clone",
+ `const K={},P={cam:{yaw:1,dist:8},yaw:2,pos:{x:0,z:0},clearInput(){}},SSL=[],parts=new Map([["x",{}]]),classic=false;
+ let draft=null,before=null,camBefore=null,styleBefore=null,profile={color:"old"},closeHandler,stage=false,clears=0,restores=0;
+ const document={querySelector(){return null;}};
+ const dialog={open:false,returnValue:"",addEventListener(_,f){closeHandler=f;},showModal(){this.open=true;},close(v){this.open=false;this.returnValue=v;}};
+ const structuredClone=clone,normalize=clone,stageOpen=()=>{stage=true;},stageClose=()=>{stage=false;clears++;},render=()=>{},setStyle=()=>{},apply=p=>{profile=clone(p);restores++;};
+ `+source.slice(closeStart,closeEnd)+source.slice(openStart,openEnd)+`
+ open();assert.equal(dialog.open,true);assert.equal(P.cam.yaw,2);assert.equal(P.cam.dist,6);
+ profile={color:"draft"};dialog.close("cancel");open();
+ assert.equal(dialog.open,false,"reopen must wait for previous close event");
+ closeHandler();assert.equal(P.cam.yaw,1);assert.equal(P.cam.dist,8);assert.equal(profile.color,"old");assert.equal(stage,false);assert.equal(clears,1);
+ open();assert.equal(dialog.open,true);assert.equal(stage,true);profile={color:"new"};dialog.close("ok");closeHandler();
+ assert.equal(profile.color,"new");assert.equal(restores,1);assert.equal(P.cam.yaw,1);assert.equal(P.cam.dist,8);assert.equal(clears,2);
+ closeHandler();assert.equal(clears,2,"duplicate close must not clean up again");
+ open();assert.equal(dialog.open,true);closeHandler();assert.equal(stage,true);assert.equal(dialog.open,true);
+ dialog.close("cancel");closeHandler();assert.equal(stage,false);assert.equal(restores,2);assert.equal(P.cam.yaw,1);assert.equal(P.cam.dist,8);
+ `);
+ run(assert,p=>JSON.parse(JSON.stringify(p)));
+}
+
 const avatarSource=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8");
+checkWardrobeClose(avatarSource);
 checkAvatarRelease(avatarSource);
 checkOwnedAppearance(avatarSource);
 async function checkPooledShadows(source){
@@ -114,6 +140,14 @@ module.exports=async({browser,base,out})=>{
     assert(await page.evaluate(()=>{const same=__g.avatar.model===window.__avatarRecolorModel&&__g.avatar.mixer===window.__avatarRecolorMixer;delete window.__avatarRecolorModel;delete window.__avatarRecolorMixer;return same;}),"color-only cancel must retain the live skeleton and mixer");
     await page.evaluate(()=>__g.avatar.open());
     await page.locator("#avatar-wardrobe").waitFor({state:"visible"});
+    // Native dialog.close() queues its close event. A same-task reopen must not overwrite rollback state.
+    const closeRace=await page.evaluate(async()=>{
+     const d=document.getElementById("avatar-wardrobe");
+     const closed=new Promise(resolve=>d.addEventListener("close",resolve,{once:true}));
+     d.close("cancel");__g.avatar.open();const premature=d.open;
+     await closed;__g.avatar.open();return {premature,opened:d.open};
+    });
+    assert.deepEqual(closeRace,{premature:false,opened:true},"wardrobe must wait for previous close cleanup before reopening");
    }
    // Paired bottoms/shoes must agree in the UI, preview and live profile.
    const wardrobe=page.locator("#avatar-wardrobe");

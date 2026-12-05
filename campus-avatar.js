@@ -735,7 +735,8 @@
   // 소품 칸을 정해진 값으로(K.style.wear는 누를 때마다 쓰고 벗는다)
   function setStyle(slot,id){const st=K.style?.state;if(!st||(st[slot]||"")===id)return;if(id)K.style.wear(id);else if(st[slot])K.style.wear(st[slot]);stageShow(draft);}
   dialog.addEventListener("close",()=>{
-   if(!dialog.open)stageClose(); // 닫고 곧바로 다시 열었으면 무대는 그대로
+   if(dialog.open||!camBefore)return;
+   stageClose();
    P.clearInput?.();
    if(camBefore){P.cam.yaw=camBefore.yaw;P.cam.dist=camBefore.dist;camBefore=null;}
    if(dialog.returnValue!=="ok"){if(before)apply(before);if(styleBefore)for(const sl of SSL)setStyle(sl,styleBefore[sl]||"");} // 취소하면 원래대로
@@ -887,7 +888,8 @@
     if(done){persist();wavePending=1.6;dialog.close("ok");}else msg.textContent=L("불러오지 못했습니다. 다른 부품을 골라 보세요.","Could not load. Try another part.");},"aw-ok");
   }
   function open(first){
-   if(dialog.open||!parts.size||classic)return;
+   // Native close is delivered asynchronously. Finish the previous camera/appearance rollback first.
+   if(dialog.open||camBefore||!parts.size||classic)return;
    if(document.querySelector("dialog[open]"))return;
    P.clearInput?.();K.dock?.close?.();K.closeCard?.();
    before=profile?structuredClone(profile):null;draft=normalize(profile||{});styleBefore=K.style?.state?Object.fromEntries(SSL.map(sl=>[sl,K.style.state[sl]||""])):null;
