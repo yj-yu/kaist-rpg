@@ -66,9 +66,17 @@
  const c3=h=>h?h.slice(1).match(/../g).map(x=>(parseInt(x,16)>>4).toString(16)).join(""):"zzz";
  const c6=s=>s==="zzz"?undefined:"#"+[...s].map(c=>c+c).join("");
  const idx=id=>order.indexOf(id).toString(36).padStart(2,"0");
- const MAIN=/^a[a-z][0-9a-z]{8}(?:[0-9a-f]{3}|zzz){2}$/,EXTRA=/^aw[0-9a-z](?:[0-9a-f]{3}|zzz){3}$/,isCode=x=>MAIN.test(x)||EXTRA.test(x);
- function encode(p){if(!p||PARTS.some(s=>order.indexOf(p[s])<0))return [];const c=p.colors;
-  return ["a"+p.body+PARTS.map(s=>idx(p[s])).join("")+c3(c.top)+c3(c.hair),"aw"+((p.face|0)+(p.varsity?16:0)).toString(36)+c3(c.bottom)+c3(c.skin)+c3(c.shoes)];}
+ const MAIN=/^a[a-z][0-9a-z]{8}(?:[0-9a-f]{3}|zzz){2}$/,EXTRA=/^aw[0-9a-z](?:[0-9a-f]{3}|zzz){3}[0-9a-z]{0,4}$/,isCode=x=>MAIN.test(x)||EXTRA.test(x);
+ // 꾸미기 소품(campus-style.js)도 덧 값 끝 네 자리에 싣는다: 모자, 얼굴, 목, 등 칸마다 K.style.items 번호+1(36진 한 자리, 0 없음)
+ const SSL=["hat","face","neck","back"],sItems=()=>K.style?.items||[];
+ const styleCode=ids=>K.style?.items?SSL.map(sl=>{const i=sItems().findIndex(it=>it.slot===sl&&ids.includes(it.id));return i<0||i>34?"0":(i+1).toString(36);}).join(""):"";
+ function styleOf(list){
+  list=Array.isArray(list)?list:[];const b=list.find(x=>EXTRA.test(x));
+  if(b&&b.length>12)return [...b.slice(12)].map(c=>sItems()[parseInt(c,36)-1]?.id).filter(Boolean);
+  return list.filter(id=>sItems().some(i=>i.id===id)); // 예전 판: 소품 id 그대로
+ }
+ function encode(p,ids=[]){if(!p||PARTS.some(s=>order.indexOf(p[s])<0))return [];const c=p.colors;
+  return ["a"+p.body+PARTS.map(s=>idx(p[s])).join("")+c3(c.top)+c3(c.hair),"aw"+((p.face|0)+(p.varsity?16:0)).toString(36)+c3(c.bottom)+c3(c.skin)+c3(c.shoes)+styleCode(ids)];}
  function decode(list){
   const a=(list||[]).find(x=>MAIN.test(x)),b=(list||[]).find(x=>EXTRA.test(x));
   if(!a)return null;const raw={body:a[1],colors:{top:c6(a.slice(10,13)),hair:c6(a.slice(13,16))}};
@@ -76,12 +84,17 @@
   if(b){const f=parseInt(b[2],36);raw.face=f%16;raw.varsity=f>=16;["bottom","skin","shoes"].forEach((k,i)=>{raw.colors[k]=c6(b.slice(3+i*3,6+i*3));});}
   return normalize(raw);
  }
+ // 걷는 사람들도 몇몇은 귀여운 소품을 쓴다(씨앗 값으로 고정)
+ const CROWD_HATS=["cap","beanie","bucket","bear","bunny","beret","ribbon","flower","phones","sprout","straw"],CROWD_BACK=["backpack","tote","backpack"];
+ function crowdStyle(h){const out=[],r=k=>((h>>>k)^(h>>>(k+11)))&255;
+  if(r(2)<110)out.push(CROWD_HATS[r(5)%CROWD_HATS.length]);if(r(7)<120)out.push(CROWD_BACK[r(9)%CROWD_BACK.length]);if(r(13)<40)out.push("glasses");
+  return out.filter(id=>sItems().some(i=>i.id===id));}
  // 저장된 것 없는 사람(보행자, 경찰, 아직 꾸미지 않은 상대): 씨앗 값으로 평상복 조합과 색을 고른다
  function seeded(seed,top){
   const h=hash(seed),bl=[...bodies.keys()],body=bl[h%bl.length],raw={body,colors:{top:top||undefined}};
   PARTS.forEach((s,i)=>{let l=listFor(body,s);const e=l.filter(p=>!everyday||everyday.includes(p.outfit));if(e.length)l=e;raw[s]=l[(h>>>(3+i*5))%l.length]?.id;});
   raw.face=1+(h>>>19)%(FACES.length-1);raw.colors.hair=SWATCH.hair[(h>>>23)%5];raw.colors.skin=SWATCH.skin[1+(h>>>26)%5];
-  return normalize(raw);
+  return {...normalize(raw),style:crowdStyle(h)};
  }
 
  /* ---------- 불러오기, 조립 ---------- */
@@ -149,9 +162,9 @@
   let headFrame=null;const headBone=byName.get("Head");
   if(spot&&headBone){headFrame=new T.Group();headFrame.name="avatar-head-frame";const k=spot.d/.096,mid=spot.l.clone().add(spot.r).multiplyScalar(.5);
    const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(spot.right,spot.up,spot.fwd));
-   headFrame.quaternion.copy(q);headFrame.scale.setScalar(k);headFrame.position.copy(mid).sub(new T.Vector3(0,1.666,.125).multiplyScalar(k).applyQuaternion(q));headBone.add(headFrame);}
+   headFrame.quaternion.copy(q);headFrame.scale.setScalar(k);headFrame.position.copy(mid).sub(new T.Vector3(0,1.666,.125).multiplyScalar(k).applyQuaternion(q)).addScaledVector(spot.fwd,.12*spot.d);headBone.add(headFrame);} // 눈 재질은 살짝 들어가 있어 안경이 묻히지 않게 조금 앞으로
   // 과잠 가슴 로고 자리: 상의 정점을 가슴 뼈 좌표로 옮겨 가장 앞쪽 면
-  let chestSpot=null;const chest=byName.get("Chest");const topSrc=pieces.find(x=>x.slot==="top")?.mesh;
+  let chestSpot=null;const chest=byName.get("Chest");const topSrc=pieces.filter(x=>x.slot==="top"&&!x.src.every(m=>isSkin(m.name))).sort((a,b)=>b.mesh.geometry.attributes.position.count-a.mesh.geometry.attributes.position.count)[0]?.mesh; // 재질별로 나뉜 메시 중 옷 본체
   if(chest&&topSrc&&spot){try{const sk=topSrc.skeleton,ci=sk.bones.findIndex(b=>b.name==="Chest");
    if(ci>=0){const m=new T.Matrix4().multiplyMatrices(sk.boneInverses[ci],topSrc.bindMatrix),pos=topSrc.geometry.attributes.position,v=new T.Vector3();
     // 머리 뼈 기준 방향을 가슴 뼈 기준으로(둘 다 바인드 자세)
@@ -159,18 +172,26 @@
     const fwd=spot.fwd.clone().transformDirection(rel),up=spot.up.clone().transformDirection(rel),right=spot.right.clone().transformDirection(rel);
     let best=null,bd=-1e9;for(let i=0;i<pos.count;i+=3){v.fromBufferAttribute(pos,i).applyMatrix4(m);const h=v.dot(up);if(Math.abs(h)>spot.d*.9)continue;const f=v.dot(fwd)-Math.abs(v.dot(right))*.6;if(f>bd){bd=f;best=v.clone();}}
     if(best)chestSpot={p:best,fwd,up,right,d:spot.d};}}catch(_){chestSpot=null;}}
+  // 몸 소품(목도리, 백팩) 자리: 옛 리그 좌표(발 y 0, 키 1.75, 앞 +z)를 가슴 뼈 아래 틀로 옮긴다(숨쉬기, 걷기를 따라감)
+  let bodyFrame=null;
+  if(chest){model.updateMatrixWorld(true);const s=height/1.75,M=new T.Matrix4().compose(new T.Vector3(0,minY,0),new T.Quaternion(),new T.Vector3(s,s,s));
+   bodyFrame=new T.Group();bodyFrame.name="avatar-body-frame";M.multiply(new T.Matrix4().makeScale(1.2,1,1.45)).multiply(new T.Matrix4().makeTranslation(0,-.07,0)); // 새 몸은 옛 리그보다 두툼해서 목, 등 소품을 바깥으로
+   new T.Matrix4().copy(chest.matrixWorld).invert().multiply(M).decompose(bodyFrame.position,bodyFrame.quaternion,bodyFrame.scale);chest.add(bodyFrame);}
   // three.js는 뼈 이름의 점을 지운다(UpperLeg.L -> UpperLegL)
   const legBones={};for(const n of ["UpperLegL","UpperLegR","LowerLegL","LowerLegR"])legBones[n]=byName.get(n);
-  return {key,headId,spot,headFrame,chestSpot,chestBone:chest,faceKey:null,faceObj:null,badge:null,shape,body:profile.body,wrapper,model,mixer,actions,pieces,height,minY,skin,clip:null,look:"",bones:legBones};
+  return {key,headId,spot,headFrame,bodyFrame,props:null,propKey:"",chestSpot,chestBone:chest,faceKey:null,faceObj:null,badge:null,shape,body:profile.body,wrapper,model,mixer,actions,pieces,height,minY,skin,clip:null,look:"",bones:legBones};
  }
  /* 얼굴: 원본 눈은 작고 모두 같아서, 머리 부품의 눈 자리를 찾아 우리가 만든 눈을 머리 뼈에 붙인다.
     눈 자리는 머리 메시의 눈 재질 정점에서 바로 구한다(머리 부품이 바뀌어도 맞음). 눈 메시는 공유 도형, 공유 재질. */
- const FACES=[["원래 눈","Original"],["큰 눈","Big eyes"],["반짝 눈","Sparkly eyes"],["일자눈","Line eyes"],["웃는 눈","Smiling eyes"],["점 눈","Dot eyes"],["윙크","Wink"],["졸린 눈","Sleepy eyes"]];
- // 눈은 얼굴 면보다 늘 앞에 그려지게(깊이 당김): 멀리서나 비스듬히 봐도 얼굴에 묻히지 않는다
+ const FACES=[["원래 눈","Original"],["또렷한 눈","Bright eyes"],["반짝 눈","Sparkly eyes"],["일자눈","Line eyes"],["웃는 눈","Smiling eyes"],["점 눈","Dot eyes"],["윙크","Wink"],["졸린 눈","Sleepy eyes"],
+  ["고양이 눈","Cat eyes"],["강아지 눈","Puppy eyes"],["속눈썹","Lashes"],["까만 눈동자","Dark eyes"],["파란 눈동자","Blue eyes"],["초록 눈동자","Green eyes"],["놀란 눈","Surprised"]]; // 열여섯 개까지(멀리 보내는 값 한 자리)
+ // 눈은 얼굴 면보다 늘 앞에 그려지게(깊이 당김): 멀리서나 비스듬히 봐도 얼굴에 묻히지 않는다. 층마다 조금씩 더 당긴다.
  const front=(m,n)=>Object.assign(m,{polygonOffset:true,polygonOffsetFactor:-n,polygonOffsetUnits:-n*4});
- const eyeInk=front(new T.MeshStandardMaterial({color:0x1b1a1f,roughness:.35}),4),eyeShine=front(new T.MeshBasicMaterial({color:0xffffff}),6),hideMat=new T.MeshBasicMaterial({visible:false});
- const blush=front(new T.MeshBasicMaterial({color:0xff8a8a,transparent:true,opacity:.45,depthWrite:false}),3);
- const G={ball:new T.SphereGeometry(1,16,12),half:new T.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),box:new T.BoxGeometry(1,1,1),arc:new T.TorusGeometry(1,.22,6,14,Math.PI),disc:new T.CircleGeometry(1,16)};
+ const flat=(c,n)=>front(new T.MeshBasicMaterial({color:c}),n);
+ const eyeInk=flat(0x231d1c,4),eyeWhite=flat(0xfbfaf6,4),pupil=flat(0x141214,6),eyeShine=flat(0xffffff,7),lashInk=flat(0x1f1a1a,7),hideMat=new T.MeshBasicMaterial({visible:false});
+ const IRIS={brown:flat(0x6b4128,5),dark:flat(0x2b2220,5),blue:flat(0x3f7fc4,5),green:flat(0x3f8f62,5)};
+ const blush=front(new T.MeshBasicMaterial({color:0xff8a8a,transparent:true,opacity:.42,depthWrite:false}),3);
+ const G={ball:new T.SphereGeometry(1,16,12),half:new T.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),box:new T.BoxGeometry(1,1,1),arc:new T.TorusGeometry(1,.22,6,14,Math.PI),lash:new T.TorusGeometry(1,.13,5,16,Math.PI),disc:new T.CircleGeometry(1,20)};
  const isEyeMat=n=>/^(eye|eyes|brown)$/i.test(n||"");
  const eyeSpots=new Map(); // 머리 부품 id -> {l,r,fwd,right,up,d} (머리 뼈 기준)
  function findEyes(partId,src){
@@ -196,6 +217,13 @@
   }catch(_){out=null;}
   if(out)eyeSpots.set(partId,out);return out;
  }
+ /* 눈 한 쪽: 흰자, 눈동자, 동공, 반짝임 둘(큰 것 위, 작은 것 아래), 윗속눈썹 선. 모두 납작한 원판을 얼굴 앞에 겹친다.
+    크기는 두 눈 사이 거리 d의 비율이라 머리 부품이 달라도 맞는다. */
+ const EYE={
+  1:{w:.19,h:.225,iris:"brown",r:.145},2:{w:.21,h:.26,iris:"brown",r:.175,blush:1,shine:1.2},
+  8:{w:.21,h:.17,iris:"brown",r:.135,tilt:.28,lash:1},9:{w:.2,h:.235,iris:"brown",r:.16,tilt:-.22},
+  10:{w:.19,h:.225,iris:"brown",r:.145,lash:1,lower:1},11:{w:.19,h:.225,iris:"dark",r:.155},12:{w:.19,h:.225,iris:"blue",r:.145},
+  13:{w:.19,h:.225,iris:"green",r:.145},14:{w:.22,h:.27,iris:"brown",r:.09,shine:.7}};
  function faceGroup(spot,face){
   const grp=new T.Group();grp.name="avatar-face";if(!spot||!face)return grp;
   const {d}=spot,basis=new T.Matrix4().makeBasis(spot.right,spot.up,spot.fwd),q=new T.Quaternion().setFromRotationMatrix(basis);
@@ -203,14 +231,23 @@
    o.position.copy(c).addScaledVector(spot.right,ox*d).addScaledVector(spot.up,oy*d).addScaledVector(spot.fwd,(oz+.1)*d);o.renderOrder=2;
    o.quaternion.copy(q);if(rz)o.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),rz));grp.add(o);return o;};
   for(const [side,c] of [[-1,spot.l],[1,spot.r]]){
-   const wink=face===6&&side>0;
-   if(face===1||face===2){put(G.ball,eyeInk,c,.26,.34,.07);put(G.ball,eyeShine,c,.09,.09,.03,.07,.11,.06);if(face===2)put(G.ball,eyeShine,c,.035,.035,.02,-.07,-.08,.06);}
-   else if(face===3)put(G.box,eyeInk,c,.34,.05,.04);
-   else if(face===4||wink)put(G.arc,eyeInk,c,.15,.15,.08,0,-.04,0);
-   else if(face===5)put(G.ball,eyeInk,c,.09,.11,.05);
-   else if(face===6)put(G.ball,eyeInk,c,.22,.3,.07);
+   const wink=face===6&&side>0,e=EYE[face]||(face===6&&!wink?EYE[1]:null);
+   if(e){
+    const t=(e.tilt||0)*-side,sh=e.shine||1; // 바깥 끝이 올라가면 고양이, 내려가면 강아지
+    put(G.disc,eyeWhite,c,e.w,e.h,1,0,0,0,t);
+    put(G.disc,IRIS[e.iris],c,e.r,e.r*1.12,1,0,-.012,.006);
+    put(G.disc,pupil,c,e.r*.48,e.r*.54,1,0,-.012,.012);
+    put(G.disc,eyeShine,c,e.r*.36*sh,e.r*.36*sh,1,e.r*.35,e.r*.38,.018);
+    put(G.disc,eyeShine,c,e.r*.17*sh,e.r*.17*sh,1,-e.r*.35,-e.r*.42,.018);
+    put(G.lash,lashInk,c,e.w*1.04,e.h*1.02,.4,0,0,.014,t);
+    if(e.lash){put(G.box,lashInk,c,.08,.022,.01,side*e.w*.98,e.h*.62,.016,side*.55);put(G.box,lashInk,c,.06,.018,.01,side*e.w*.8,e.h*.88,.016,side*.9);}
+    if(e.lower)put(G.box,lashInk,c,e.w*.9,.012,.01,0,-e.h*.98,.014);
+    if(e.blush)put(G.disc,blush,c,.15,.08,1,side*.1,-.44,.02);
+   }
+   else if(face===3)put(G.box,eyeInk,c,.32,.045,.04);
+   else if(face===4||wink){put(G.arc,eyeInk,c,.15,.15,.08,0,-.04,0);if(face===4)put(G.disc,blush,c,.15,.08,1,side*.1,-.42,.02);}
+   else if(face===5){put(G.disc,eyeInk,c,.08,.095,1);put(G.disc,eyeShine,c,.028,.028,1,.025,.03,.008);}
    else if(face===7){put(G.half,eyeInk,c,.19,.13,.06,0,-.02,0,Math.PI);put(G.box,eyeInk,c,.42,.04,.04,0,-.02,.01);}
-   if(face===2||face===4)put(G.disc,blush,c,.14,.08,1,side*.12,-.42,.02);
   }
   return grp;
  }
@@ -218,9 +255,9 @@
  let badgeTex=null;
  function badgeTexture(){
   if(badgeTex)return badgeTex;const c=document.createElement("canvas");c.width=c.height=128;const x=c.getContext("2d");
-  const name=(window.SCHOOL?.short?.[1]||window.SCHOOL?.id||"U").toString().replace(/[^A-Za-z]/g,"").slice(0,4).toUpperCase()||"U";
+  const name=(window.SCHOOL?.short?.[1]||window.SCHOOL?.id||"U").toString().replace(/[^A-Za-z]/g,"").slice(0,5).toUpperCase()||"U";
   x.fillStyle="#f4f1e8";x.beginPath();x.arc(64,64,60,0,7);x.fill();x.lineWidth=8;x.strokeStyle=window.SCHOOL?.colors?.accent||"#c8a24a";x.stroke();
-  x.fillStyle=schoolColor();x.font=`900 ${name.length>2?40:64}px system-ui,sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(name,64,68);
+  x.fillStyle=schoolColor();x.font=`900 ${name.length>4?30:name.length>2?40:64}px system-ui,sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(name,64,68);
   badgeTex=new T.CanvasTexture(c);badgeTex.colorSpace=T.SRGBColorSpace;return badgeTex;
  }
  function varsityBadge(cs){
@@ -247,8 +284,15 @@
    pc.mesh.material=m.length>1?m:m[0];
   }
  }
+ // 캐릭터 하나에 소품 달기(보행자, 미리보기). 내 캐릭터는 campus-style.js가, 멀티 친구는 campus-social.js가 단다.
+ function wearProps(inst,ids,shadow){
+  ids=(ids||[]).filter(id=>K.style?.item?.(id));const key=ids.join();if(inst.propKey===key)return;
+  for(const g of inst.props||[])g.removeFromParent();inst.props=[];inst.propKey=key;
+  for(const id of ids){const it=K.style.item(id),at=it.slot==="neck"||it.slot==="back"?inst.bodyFrame:inst.headFrame;if(!at)continue;
+   const g=K.style.make(id);if(!shadow)g.traverse(o=>{o.castShadow=false;});at.add(g);inst.props.push(g);}
+ }
  function release(inst){
-  inst.mixer.stopAllAction();inst.clip=null;inst.wrapper.removeFromParent();
+  wearProps(inst,[]);inst.mixer.stopAllAction();inst.clip=null;inst.wrapper.removeFromParent();
   const list=pool.get(inst.key)||[];if(list.length<4){list.push(inst);pool.set(inst.key,list);}
   else{inst.mixer.uncacheRoot(inst.model);for(const p of inst.pieces)p.mesh.skeleton.dispose();}
  }
@@ -279,12 +323,12 @@
  function track(rig){if(rig?.userData?.figure&&rig.userData.legL)rigs.add(rig);return rig;}
  // 꾸미기 소품(campus-style.js: 모자, 안경, 목도리)은 userData.propAnchor || torso에 붙는다.
  // 새 캐릭터를 입으면 propAnchor를 그 머리 뼈의 "옛 몸통 좌표 틀"로 바꿔 소품이 새 머리에 맞게 따라간다.
- function setAnchor(rig,inst){if(!rig?.userData)return;rig.userData.propAnchor=inst?.headFrame||null;}
+ function setAnchor(rig,inst){if(!rig?.userData)return;rig.userData.propAnchor=inst?.headFrame||null;rig.userData.bodyAnchor=inst?.bodyFrame||null;}
 
  K.onBuilt(()=>{
   const P=K.player,cam=K.camera,low=K.tier==="low";
   // 보행자는 꽤 멀리까지 새 캐릭터로(가까이서 갑자기 바뀌지 않게). 먼 사람만 예전 인스턴스 군중.
-  const budget={peer:low?5:10,other:low?3:6,crowd:low?7:16},range={peer:120,other:70,crowd:low?45:75};
+  const budget={peer:low?6:12,other:low?4:8,crowd:low?10:22},range={peer:140,other:90,crowd:low?60:100};
   let profile=null,status=classic?"classic":"loading",error="",pending=null,player=null,playerHost=null;
   const make0=K.makeStudent;if(typeof make0==="function")K.makeStudent=(...a)=>track(make0(...a));
   K.scene.traverse(o=>{if(o!==P.mesh)track(o);});
@@ -318,9 +362,9 @@
   let wrapped=null,lastSent="";
   function wrapNet(){
    const n=K.net;if(!n?.look||wrapped===n)return;wrapped=n;const orig=n.look.bind(n);
-   n.look=(list,home)=>{const [main,extra]=profile&&!classic?encode(profile):[],rest=(Array.isArray(list)?list:[]).filter(x=>!isCode(x));return orig([main,...rest,extra].filter(Boolean).slice(0,3),home);};
+   n.look=(list,home)=>{const rest=(Array.isArray(list)?list:[]).filter(x=>!isCode(x));if(!profile||classic)return orig(rest.slice(0,3),home);const [main,extra]=encode(profile,K.style?.worn?.()||rest);return orig([main,extra],home);};
   }
-  function sendLook(){wrapNet();const n=K.net;if(!n?.online||!profile)return;const code=encode(profile).join();if(code===lastSent)return;lastSent=code;n.look(K.style?.worn?.()||[],K.travel?.home?.());}
+  function sendLook(){wrapNet();const n=K.net;if(!n?.online||!profile)return;const code=encode(profile,K.style?.worn?.()||[]).join();if(code===lastSent)return;lastSent=code;n.look(K.style?.worn?.()||[],K.travel?.home?.());}
   K.on?.("netStatus",()=>{lastSent="";sendLook();});
   K.on?.("levelup",e=>{const opened=Object.entries(unlocks).filter(([,lv])=>lv===e?.level).map(([o])=>o);
    if(opened.length&&!classic)K.toast?.(L("새 옷이 열렸어요! 내 생활 → 꾸미기에서 입어 보세요.","New outfits unlocked! Try them in My life → Wardrobe."));});
@@ -351,7 +395,7 @@
    make(look).then(inst=>{
     loading.delete(c.key);
     if(!wanted.has(c.key)){release(inst);return;}
-    paint(inst,look);play(inst,"idle");
+    paint(inst,look);play(inst,"idle");if(c.kind!=="peer")wearProps(inst,look.style,false);
     const rec={inst,kind:c.kind,obj:c.obj,host:c.host,last:new T.Vector3(),speed:0,first:true,lookKey:JSON.stringify(look)};
     if(c.host){c.host.add(inst.wrapper);fit(inst,1.75);c.host.userData.figure.visible=false;setAnchor(c.host,inst);}
     else{K.scene.add(inst.wrapper);c.obj.avatarDressed=true;}
@@ -405,7 +449,7 @@
    get parts(){return order.map(id=>{const p=parts.get(id);return {id,body:p.body,slot:p.slot,label:p.label};})},
    get presets(){return [...presets.values()].map(p=>({id:p.id,body:p.body,label:p.label}))},
    get dressed(){return [...dressed.values()].map(r=>({kind:r.kind,parts:r.inst.key,clip:r.inst.clip}))},
-   register,encode,decode,normalize,
+   register,encode,decode,normalize,styleOf,
    apply:async raw=>{const ok=await apply(raw);if(ok)persist();return ok;},open:(first)=>open(first)
   };
 
@@ -447,6 +491,7 @@
 #avatar-wardrobe .aw-name{flex:1;text-align:center;padding:9px 4px;border-radius:8px;background:#ffffff14;color:inherit;border:1px solid #8793a5;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #avatar-wardrobe .aw-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 #avatar-wardrobe .aw-chip{min-height:36px;padding:6px 10px;border:1px solid #8793a5;border-radius:18px;background:#fff;color:#202a39;font:inherit}
+#avatar-wardrobe .aw-props .aw-chip{min-width:40px;padding:4px 6px;font-size:18px}#avatar-wardrobe .aw-chip:disabled{opacity:.5}
 #avatar-wardrobe .aw-chip[aria-pressed=true]{background:#1a5fb4;color:#fff;border-color:#1a5fb4}
 #avatar-wardrobe .aw-sw{display:flex;flex-wrap:wrap;gap:4px;align-items:center;flex:1}
 #avatar-wardrobe .aw-sw button{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #8793a5;padding:0}
@@ -459,12 +504,15 @@
   document.head.append(css);
   const dialog=document.createElement("dialog");dialog.id="avatar-wardrobe";dialog.setAttribute("aria-labelledby","avatar-wardrobe-title");
   document.body.append(dialog);
-  let draft=null,before=null,camBefore=null;
+  let draft=null,before=null,camBefore=null,styleBefore=null;
+  // 소품 칸을 정해진 값으로(K.style.wear는 누를 때마다 쓰고 벗는다)
+  function setStyle(slot,id){const st=K.style?.state;if(!st||(st[slot]||"")===id)return;if(id)K.style.wear(id);else if(st[slot])K.style.wear(st[slot]);stageShow(draft);}
   dialog.addEventListener("close",()=>{
    if(!dialog.open)stageClose(); // 닫고 곧바로 다시 열었으면 무대는 그대로
    P.clearInput?.();
    if(camBefore){P.cam.yaw=camBefore.yaw;P.cam.dist=camBefore.dist;camBefore=null;}
-   if(dialog.returnValue!=="ok"&&before)apply(before); // 취소하면 원래대로
+   if(dialog.returnValue!=="ok"){if(before)apply(before);if(styleBefore)for(const sl of SSL)setStyle(sl,styleBefore[sl]||"");} // 취소하면 원래대로
+   styleBefore=null;
   });
   function el(tag,txt,parent){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;parent?.append(e);return e;}
   /* 미리보기: 창 안의 작은 3D 무대. 고를 때마다 바로 바뀌고 천천히 돈다(끌어서 돌리기) */
@@ -493,8 +541,8 @@
    if(!stage.renderer)return;const id=++stage.token;
    const swap=inst=>{if(id!==stage.token){release(inst);return;}paint(inst,p);
     if(stage.inst&&stage.inst!==inst){stage.inst.wrapper.removeFromParent();release(stage.inst);}
-    stage.inst=inst;fit(inst,1.75);inst.wrapper.position.y=-inst.minY*inst.wrapper.scale.y;stage.scene.add(inst.wrapper);if(inst.clip!=="idle"){inst.clip=null;play(inst,"idle");}};
-   if(stage.inst&&sameParts({body:stage.inst.body,...Object.fromEntries(stage.inst.key.split(":")[1].split(",").map((x,i)=>[PARTS[i],x]))},p)){paint(stage.inst,p);return;}
+    stage.inst=inst;wearProps(inst,K.style?.worn?.()||[],true);fit(inst,1.75);inst.wrapper.position.y=-inst.minY*inst.wrapper.scale.y;stage.scene.add(inst.wrapper);if(inst.clip!=="idle"){inst.clip=null;play(inst,"idle");}};
+   if(stage.inst&&sameParts({body:stage.inst.body,...Object.fromEntries(stage.inst.key.split(":")[1].split(",").map((x,i)=>[PARTS[i],x]))},p)){paint(stage.inst,p);wearProps(stage.inst,K.style?.worn?.()||[],true);return;}
    make(p).then(swap).catch(e=>console.warn("Avatar preview:",e.message||e));
   }
   function stageClose(){
@@ -534,6 +582,26 @@
     el("span",`${L(...FACES[i])} ${i+1}/${FACES.length}`,row).className="aw-name";
     const next=el("button","▶",row);next.type="button";next.className="aw-step";next.setAttribute("aria-label",L("얼굴 다음","Next face"));next.onclick=()=>step(1);
    }
+   { // 과잠: 학교 색 상의 + 가슴 학교 이름 동그라미
+    const row=el("div",null,dialog);row.className="aw-row";el("b",L("과잠","Varsity"),row);const ch=el("div",null,row);ch.className="aw-chips";ch.style.margin="0";
+    for(const [on,ko,en] of [[false,"안 입기","Off"],[true,"학교 과잠","School jacket"]]){const b=el("button",L(ko,en),ch);b.type="button";b.className="aw-chip";b.setAttribute("aria-pressed",String(!!draft.varsity===on));
+     b.onclick=()=>{draft={...draft,varsity:on};preview();};}
+   }
+   // 소품(campus-style.js): 칸마다 하나. 잠긴 것은 여는 법을 보여 준다
+   if(K.style?.items){
+    el("b",L("소품","Accessories"),dialog).style.cssText="display:block;margin:10px 0 2px";
+    const SN={hat:["머리","Head"],face:["얼굴","Face"],neck:["목","Neck"],back:["등","Back"]};
+    for(const sl of SSL){
+     const list=sItems().filter(i=>i.slot===sl);if(!list.length)continue;
+     const row=el("div",null,dialog);row.className="aw-row";row.style.alignItems="flex-start";el("b",L(...SN[sl]),row).style.paddingTop="6px";
+     const ch=el("div",null,row);ch.className="aw-chips aw-props";ch.style.margin="0";
+     const cur=K.style.state?.[sl]||"";
+     const none=el("button","✖",ch);none.type="button";none.className="aw-chip";none.setAttribute("aria-label",L(SN[sl][0]+" 소품 빼기",`No ${SN[sl][1].toLowerCase()} accessory`));none.setAttribute("aria-pressed",String(!cur));none.onclick=()=>{setStyle(sl,"");render();};
+     for(const it of list){let ok=false;try{ok=!!it.need();}catch(_){}
+      const b=el("button",ok?it.icon:"🔒",ch);b.type="button";b.className="aw-chip";b.disabled=!ok;b.title=ok?L(...it.t):L(...it.t)+" ("+L(...it.hint)+")";
+      b.setAttribute("aria-label",L(...it.t));b.setAttribute("aria-pressed",String(cur===it.id));b.onclick=()=>{setStyle(sl,cur===it.id?"":it.id);render();};}
+    }
+   }
    // 아직 잠긴 옷 안내
    const shut=[...new Set(order.map(id=>parts.get(id)).filter(p=>p.body===draft.body&&locked(p)).map(p=>p.outfit))];
    if(shut.length){const need=Math.min(...shut.map(o=>unlocks[o]));el("p",L(`🔒 특별한 옷 ${shut.length}벌은 레벨을 올리면 열려요(다음: 레벨 ${need}).`,`🔒 ${shut.length} special outfits unlock as you level up (next: level ${need}).`),dialog).style.margin="4px 0 8px";}
@@ -561,7 +629,7 @@
    if(dialog.open||!parts.size||classic)return;
    if(document.querySelector("dialog[open]"))return;
    P.clearInput?.();K.dock?.close?.();K.closeCard?.();
-   before=profile?structuredClone(profile):null;draft=normalize(profile||{});
+   before=profile?structuredClone(profile):null;draft=normalize(profile||{});styleBefore=K.style?.state?Object.fromEntries(SSL.map(sl=>[sl,K.style.state[sl]||""])):null;
    // 캐릭터 얼굴이 보이게 카메라를 앞으로 돌린다(닫으면 원래대로)
    camBefore={yaw:P.cam.yaw,dist:P.cam.dist};
    // 앞이 벽이면 돌리지 않는다(카메라가 건물 안에 들어가 캐릭터가 가려짐)
