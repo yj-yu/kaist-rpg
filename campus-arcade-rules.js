@@ -3086,12 +3086,11 @@ const LABS=[
    "우주 구조 및 하드웨어 시스템 연구실",
    "Space Structures and H/W Systems Lab"
   ],
-  "officialSite": "N7-2",
-  "site": "N7-2",
+  "officialSite": "W13",
+  "site": "W13",
   "room": "",
-  "precision": "hub",
-  "source": "https://ae.kaist.ac.kr/boards/lists/board_lab",
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "precision": "lab",
+  "source": "https://sshs.kaist.ac.kr/sub/contact.html",
   "field": [
    "우주 구조물·하드웨어",
    "Space structures and hardware"
@@ -3110,7 +3109,10 @@ const LABS=[
    "icon": "🧩",
    "first": 18,
    "repeat": 4
-  }
+  },
+  "homepage": "https://sshs.kaist.ac.kr/",
+  "homepageStatus": "read",
+  "floor": 7
  },
  {
   "id": "ee-ivl",
@@ -4706,12 +4708,11 @@ const LABS=[
    "인터랙션 연구실",
    "Interaction Lab"
   ],
-  "officialSite": "E3",
-  "site": "E3",
-  "room": "",
-  "precision": "hub",
-  "source": "https://cs.kaist.ac.kr/research/labs",
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "officialSite": "N1",
+  "site": "N1",
+  "room": "624",
+  "precision": "lab",
+  "source": "https://www.kixlab.org/",
   "field": [
    "인터랙티브 컴퓨팅·AI",
    "Interactive computing and AI"
@@ -4730,7 +4731,9 @@ const LABS=[
    "icon": "🔍",
    "first": 18,
    "repeat": 4
-  }
+  },
+  "homepage": "https://www.kixlab.org/",
+  "homepageStatus": "read"
  },
  {
   "id": "cs-nlp",
@@ -4956,12 +4959,11 @@ const LABS=[
    "웨어러블로봇연구실",
    "Exo-LAB"
   ],
-  "officialSite": "N7",
-  "site": "N7",
-  "room": "",
-  "precision": "hub",
-  "source": "https://me.kaist.ac.kr/research/research_010100.html",
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "officialSite": "N7-3",
+  "site": "N7-3",
+  "room": "3206",
+  "precision": "office",
+  "source": "https://robotics.kaist.ac.kr/bbs/board.php?bo_table=sub5_5&page=1&sca=&sfl=&sod=asc&sop=and&sst=wr_datetime&stx=",
   "field": [
    "보행보조·웨어러블 로봇",
    "Wearable robotics and gait assistance"
@@ -4980,7 +4982,9 @@ const LABS=[
    "icon": "🎚️",
    "first": 18,
    "repeat": 4
-  }
+  },
+  "homepage": "https://robotics.kaist.ac.kr/",
+  "homepageStatus": "read"
  },
  {
   "id": "me-drl",
@@ -4992,12 +4996,11 @@ const LABS=[
    "로봇 제어 & 설계 연구실",
    "Dynamic Robot Control and Design Lab"
   ],
-  "officialSite": "N7",
-  "site": "N7",
-  "room": "",
-  "precision": "hub",
-  "source": "https://me.kaist.ac.kr/research/research_010100.html",
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "officialSite": "N9",
+  "site": "N9",
+  "room": "4150",
+  "precision": "lab",
+  "source": "https://www.dynamicrobot.kaist.ac.kr/contact-1",
   "field": [
    "동적 로봇·보행 제어",
    "Dynamic robotics and locomotion control"
@@ -5016,7 +5019,9 @@ const LABS=[
    "icon": "🤖",
    "first": 18,
    "repeat": 4
-  }
+  },
+  "homepage": "https://www.dynamicrobot.kaist.ac.kr/",
+  "homepageStatus": "read"
  },
  {
   "id": "me-fair",
@@ -5064,12 +5069,11 @@ const LABS=[
    "시각 지능 연구실",
    "Visual Intelligence Lab"
   ],
-  "officialSite": "N7",
-  "site": "N7",
-  "room": "",
-  "precision": "hub",
-  "source": "https://me.kaist.ac.kr/research/research_010100.html",
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "officialSite": "N7-4",
+  "site": "N7-4",
+  "room": "5123",
+  "precision": "lab",
+  "source": "https://vi.kaist.ac.kr/pages/contact/",
   "field": [
    "3D 인지·자율주행",
    "3D perception and autonomous driving"
@@ -5088,7 +5092,9 @@ const LABS=[
    "icon": "👁️",
    "first": 18,
    "repeat": 4
-  }
+  },
+  "homepage": "https://vi.kaist.ac.kr/",
+  "homepageStatus": "read"
  },
  {
   "id": "me-iai",
@@ -7050,12 +7056,11 @@ const LABS=[
    "Lifelike Avatar and Agent Lab",
    "Lifelike Avatar and Agent Lab"
   ],
-  "officialSite": "N25",
-  "site": "N25",
-  "room": "",
-  "precision": "hub",
-  "source": "https://ct.kaist.ac.kr/boards/lists/lab_board_en",
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "officialSite": "N5",
+  "site": "N5",
+  "room": "2333",
+  "precision": "office",
+  "source": "https://lava.kaist.ac.kr/?page_id=90",
   "field": [
    "가상 캐릭터·에이전트",
    "Virtual characters and agents"
@@ -7074,7 +7079,9 @@ const LABS=[
    "icon": "🤖",
    "first": 18,
    "repeat": 4
-  }
+  },
+  "homepage": "https://lava.kaist.ac.kr/",
+  "homepageStatus": "partial"
  },
  {
   "id": "ct-visualmedia",
@@ -7124,10 +7131,9 @@ const LABS=[
   ],
   "officialSite": "N25",
   "site": "N25",
-  "room": "",
-  "precision": "hub",
-  "source": "https://ct.kaist.ac.kr/boards/lists/lab_board_en",
-  "locationSource": "https://admission.kaist.ac.kr/graduate/about/sub02",
+  "room": "3222",
+  "precision": "lab",
+  "source": "https://www.gamesandlifelab.com/",
   "field": [
    "게임과 일상",
    "Games and everyday life"
@@ -7146,7 +7152,9 @@ const LABS=[
    "icon": "⭕",
    "first": 18,
    "repeat": 4
-  }
+  },
+  "homepage": "https://www.gamesandlifelab.com/",
+  "homepageStatus": "read"
  },
  {
   "id": "ct-vr",
@@ -7446,11 +7454,11 @@ const LABS=[
    "뇌기계지능 연구실",
    "Brain and Machine Intelligence Lab"
   ],
-  "officialSite": "E16-1",
-  "site": "E16-1",
-  "room": "404",
+  "officialSite": "W13",
+  "site": "W13",
+  "room": "",
   "precision": "lab",
-  "source": "https://starlibrary.org/research/laboratoryDetail?mngNo=108",
+  "source": "https://aibrain.kaist.ac.kr/contact",
   "field": [
    "계산신경과학·강화학습",
    "Computational neuroscience and reinforcement learning"
@@ -7469,7 +7477,10 @@ const LABS=[
    "icon": "🤖",
    "first": 18,
    "repeat": 4
-  }
+  },
+  "homepage": "https://aibrain.kaist.ac.kr/",
+  "homepageStatus": "read",
+  "floor": 4
  },
  {
   "id": "stp-rd",
@@ -11207,6 +11218,537 @@ const LABS=[
    "repeat": 4
   },
   "homepage": "https://force.kaist.ac.kr/",
+  "homepageStatus": "read"
+ },
+ {
+  "id": "bcs-decision",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "의사결정 뇌동역학 연구실",
+   "Decision Brain Dynamics Laboratory"
+  ],
+  "officialSite": "W13",
+  "site": "W13",
+  "room": "402",
+  "precision": "lab",
+  "source": "https://raphe.kaist.ac.kr/contactus",
+  "field": [
+   "의사결정, 뇌 동역학",
+   "Decision-making and brain dynamics"
+  ],
+  "game": {
+   "id": "lab-bcs-decision",
+   "type": "lab-classify",
+   "title": [
+    "가상 의사결정 경계",
+    "Toy decision boundary"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  },
+  "homepage": "https://raphe.kaist.ac.kr/",
+  "homepageStatus": "read"
+ },
+ {
+  "id": "bcs-behavior",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "행동 지능 연구실",
+   "Behavioral Intelligence Lab"
+  ],
+  "officialSite": "W13",
+  "site": "W13",
+  "room": "502-7",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "행동 지능, 신경계",
+   "Behavioral intelligence and neural systems"
+  ],
+  "game": {
+   "id": "lab-bcs-behavior",
+   "type": "lab-classify",
+   "title": [
+    "행동 선택 모형 학습",
+    "Behavior choice model"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bcs-interfaces",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "뇌 인터페이스 및 신경보철 연구실",
+   "Brain Interfaces and Neural Prosthetics Laboratory"
+  ],
+  "officialSite": "W13",
+  "site": "W13",
+  "room": "502-9",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "뇌 인터페이스, 신경보철",
+   "Brain interfaces and neural prosthetics"
+  ],
+  "game": {
+   "id": "lab-bcs-interfaces",
+   "type": "lab-track",
+   "title": [
+    "가상 보철 로봇의 자세",
+    "Virtual prosthetic robot pose"
+   ],
+   "hint": [
+    "현재 위치, 목표와 외란을 확인하고 −2~+2 제어 입력으로 8회 중 7회 이상 정확히 추적하세요.",
+    "Observe position, target and disturbance. Use control inputs −2 to +2 to hit at least 7 of 8 targets exactly."
+   ],
+   "icon": "👁",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bcs-repair",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "뇌 복구 및 오가노이드 지능 연구실",
+   "Brain Repair & Organoid Intelligence Laboratory"
+  ],
+  "officialSite": "W13",
+  "site": "W13",
+  "room": "502-5",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "뇌 복구, 오가노이드 지능",
+   "Brain repair and organoid intelligence"
+  ],
+  "game": {
+   "id": "lab-bcs-repair",
+   "type": "lab-route",
+   "title": [
+    "가상 연결망의 활성 경로",
+    "Synthetic network activation"
+   ],
+   "hint": [
+    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
+    "Navigate around grid obstacles to reach the goal within a move budget."
+   ],
+   "icon": "🤖",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bcs-body",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "뇌-신체 상호작용 및 의식 연구실",
+   "Brain-Body Interactions and Consciousness Lab"
+  ],
+  "officialSite": "W13",
+  "site": "W13",
+  "room": "402-8",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "뇌-신체 상호작용, 의식",
+   "Brain-body interactions and consciousness"
+  ],
+  "game": {
+   "id": "lab-bcs-body",
+   "type": "lab-signal",
+   "title": [
+    "가상 신체 신호 비교",
+    "Toy body-signal comparison"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bcs-softneuro",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "유연 신경전자 연구실",
+   "Soft NeuroElectronics Lab"
+  ],
+  "officialSite": "W13",
+  "site": "W13",
+  "room": "502-11",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "유연 신경전자",
+   "Soft neuroelectronics"
+  ],
+  "game": {
+   "id": "lab-bcs-softneuro",
+   "type": "lab-signal",
+   "title": [
+    "유연 센서의 가상 신호 처리",
+    "Virtual flexible sensor processing"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bcs-theory",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "이론 및 계산 신경과학 연구실",
+   "Theoretical and Computational Neuroscience Laboratory"
+  ],
+  "officialSite": "W13",
+  "site": "W13",
+  "room": "402-7",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "이론, 계산 신경과학",
+   "Theoretical and computational neuroscience"
+  ],
+  "game": {
+   "id": "lab-bcs-theory",
+   "type": "lab-classify",
+   "title": [
+    "계산 신경 모형 분류",
+    "Computational neural classification"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bcs-nep",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "신경전자 보철 연구실",
+   "Neuro-Electronics Prosthetics Lab"
+  ],
+  "officialSite": "W13",
+  "site": "W13",
+  "room": "402-9",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "신경전자, 보철",
+   "Neuroelectronics and prosthetics"
+  ],
+  "game": {
+   "id": "lab-bcs-nep",
+   "type": "lab-signal",
+   "title": [
+    "신경전자 가상 신호 추정",
+    "Toy neuroelectronic signal estimation"
+   ],
+   "hint": [
+    "기준 특징열과 가장 가까운 관측을 6번 중 5번 선택.",
+    "Choose the closest observed feature sequence in five of six rounds."
+   ],
+   "icon": "📈",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bcs-network",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "계산 및 네트워크 신경과학 연구실",
+   "Computational and Network Neuroscience Laboratory"
+  ],
+  "officialSite": "W13",
+  "site": "W13",
+  "room": "",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "계산 및 네트워크 신경과학",
+   "Computational and network neuroscience"
+  ],
+  "game": {
+   "id": "lab-bcs-network",
+   "type": "lab-route",
+   "title": [
+    "뇌 연결망 모형 경로",
+    "Toy brain-network route"
+   ],
+   "hint": [
+    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
+    "Navigate around grid obstacles to reach the goal within a move budget."
+   ],
+   "icon": "🤖",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bcs-socialmind",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "사회적 마음과 뇌 연구실",
+   "Social Mind & Brain Lab"
+  ],
+  "officialSite": "W13",
+  "site": "W13",
+  "room": "402-11",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "사회적 인지, 뇌",
+   "Social cognition and brain"
+  ],
+  "game": {
+   "id": "lab-bcs-socialmind",
+   "type": "lab-route",
+   "title": [
+    "가상 사회 연결망 정보 전달",
+    "Fictional social network information"
+   ],
+   "hint": [
+    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
+    "Navigate around grid obstacles to reach the goal within a move budget."
+   ],
+   "icon": "🤖",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bcs-memory",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "기억과 인지 연구실",
+   "Memory and Cognition Lab"
+  ],
+  "officialSite": "W13",
+  "site": "W13",
+  "room": "502-6",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "기억, 인지",
+   "Memory and cognition"
+  ],
+  "game": {
+   "id": "lab-bcs-memory",
+   "type": "lab-classify",
+   "title": [
+    "가상 기억 표본 분류",
+    "Toy memory sample classification"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bcs-hardware",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "하드웨어 인공지능 연구실",
+   "Hardware Artificial Intelligence Lab"
+  ],
+  "officialSite": "W13",
+  "site": "W13",
+  "room": "502-4",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "인공지능 하드웨어",
+   "Hardware artificial intelligence"
+  ],
+  "game": {
+   "id": "lab-bcs-hardware",
+   "type": "lab-logic",
+   "title": [
+    "작은 논리 회로",
+    "Tiny logic circuit"
+   ],
+   "hint": [
+    "두 논리식의 목표 출력에 맞는 A, B, C 입력 조합을 선택하세요. 6번 중 5번 성공.",
+    "Choose A, B and C inputs satisfying both logic outputs. Solve 5 of 6."
+   ],
+   "icon": "🔌",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "bcs-circuits",
+  "department": [
+   "뇌인지과학과",
+   "Brain and Cognitive Sciences"
+  ],
+  "name": [
+   "신경회로 및 계산 연구실",
+   "Laboratory of Neural Circuits & Computation"
+  ],
+  "officialSite": "W13",
+  "site": "W13",
+  "room": "502-5",
+  "precision": "office",
+  "source": "https://bcs.kaist.ac.kr/sub020101",
+  "field": [
+   "신경회로, 계산",
+   "Neural circuits and computation"
+  ],
+  "game": {
+   "id": "lab-bcs-circuits",
+   "type": "lab-route",
+   "title": [
+    "합성 신경회로 활성 경로",
+    "Synthetic neural circuit activation"
+   ],
+   "hint": [
+    "격자 장애물을 피하고 이동 예산 안에 목표에 도달.",
+    "Navigate around grid obstacles to reach the goal within a move budget."
+   ],
+   "icon": "🤖",
+   "first": 18,
+   "repeat": 4
+  }
+ },
+ {
+  "id": "ct-visual-cognition",
+  "department": [
+   "문화기술대학원",
+   "Culture Technology"
+  ],
+  "name": [
+   "Visual Cognition Lab",
+   "Visual Cognition Lab"
+  ],
+  "officialSite": "N5",
+  "site": "N5",
+  "room": "2342",
+  "precision": "lab",
+  "source": "https://vcl.kaist.ac.kr/contact",
+  "field": [
+   "시각 인지, 시각 지각",
+   "Visual cognition and perception"
+  ],
+  "game": {
+   "id": "lab-ct-visual-cognition",
+   "type": "lab-classify",
+   "title": [
+    "가상 시각 자극 분류",
+    "Synthetic visual stimulus classification"
+   ],
+   "hint": [
+    "공개된 두 특징의 분류 규칙으로 10개 중 8개 분류.",
+    "Apply the shown two-feature rule to classify eight of ten samples."
+   ],
+   "icon": "🧠",
+   "first": 18,
+   "repeat": 4
+  },
+  "homepage": "https://vcl.kaist.ac.kr/",
+  "homepageStatus": "read"
+ },
+ {
+  "id": "ct-hci-tech",
+  "department": [
+   "문화기술대학원",
+   "Culture Technology"
+  ],
+  "name": [
+   "HCI Tech Lab",
+   "HCI Tech Lab"
+  ],
+  "officialSite": "N5",
+  "site": "N5",
+  "room": "",
+  "precision": "building",
+  "source": "https://hcitech.org/contact",
+  "field": [
+   "인간-컴퓨터 상호작용, 인터랙션 기술",
+   "Human-computer interaction and interaction technology"
+  ],
+  "game": {
+   "id": "lab-ct-hci-tech",
+   "type": "lab-track",
+   "title": [
+    "가상 인터랙션 장치 조작",
+    "Virtual interaction device positioning"
+   ],
+   "hint": [
+    "현재 위치, 목표와 외란을 확인하고 −2~+2 제어 입력으로 8회 중 7회 이상 정확히 추적하세요.",
+    "Observe position, target and disturbance. Use control inputs −2 to +2 to hit at least 7 of 8 targets exactly."
+   ],
+   "icon": "👁",
+   "first": 18,
+   "repeat": 4
+  },
+  "homepage": "https://hcitech.org/",
   "homepageStatus": "read"
  }
 ];
