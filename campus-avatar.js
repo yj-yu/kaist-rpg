@@ -47,7 +47,7 @@
   let body=bodies.has(raw.body)?raw.body:base?.body||firstPreset()?.body||[...bodies.keys()][0];
   if(!base||base.body!==body)base=firstPreset(body)||{};
   const out={version:2,body,preset:presets.has(raw.preset)?raw.preset:base.id||null,colors:{}};
-  for(const s of PARTS){const want=parts.get(raw[s]);out[s]=want&&want.body===body?want.id:(parts.get(base[s])?.body===body?base[s]:listFor(body,s)[0]?.id);}
+  for(const s of PARTS){const want=parts.get(raw[s]),fallback=parts.get(base[s]);out[s]=want?.body===body&&want.slot===s?want.id:(fallback?.body===body&&fallback.slot===s?fallback.id:listFor(body,s)[0]?.id);}
   out.varsity=raw.varsity===true;
   out.face=Number.isInteger(raw.face)&&raw.face>=0&&raw.face<FACES.length?raw.face:0;
   for(const k of COLORS){const x=raw.colors?.[k];if(typeof x==="string"&&/^#[0-9a-f]{6}$/i.test(x))out.colors[k]=x.toLowerCase();}

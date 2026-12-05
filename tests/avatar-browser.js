@@ -40,6 +40,22 @@ module.exports=async({browser,base,out})=>{
    // 다시 불러와도 그대로
    const codes=await page.evaluate(()=>__g.avatar.encode(__g.avatar.profile));const back=await page.evaluate(c=>__g.avatar.decode(c),codes);
    assert.equal(back.head,saved.head);assert.equal(back.colors.top.length,7);
+   // A corrupt saved/remote look may contain valid IDs in the wrong slots.
+   const mismatch=await page.evaluate(async()=>{
+    const avatar=__g.avatar,p=avatar.profile;
+    const manifest=await fetch("avatar-assets/manifest.json").then(r=>r.json());
+    const base=manifest.presets.find(x=>x.body===p.body);
+    const bad={...p,head:p.top,top:p.head};
+    const repaired=avatar.decode(avatar.encode(bad));
+    return {repaired,base,p};
+   });
+   assert.equal(mismatch.repaired.head,mismatch.base.head,"wrong-slot head must recover");
+   assert.equal(mismatch.repaired.top,mismatch.base.top,"wrong-slot top must recover");
+   assert.equal(mismatch.repaired.legs,mismatch.p.legs);
+   assert.equal(mismatch.repaired.feet,mismatch.p.feet);
+   assert.equal(mismatch.repaired.body,mismatch.p.body);
+   assert.equal(mismatch.repaired.face,mismatch.p.face);
+   assert.equal(mismatch.repaired.colors.top,back.colors.top);
    const crowd=await page.evaluate(()=>__g.avatar.dressed);console.log(name,"dressed others",JSON.stringify(crowd));
    const near=await page.evaluate(()=>__g.combat.pedestrians.filter(p=>!p.driver&&p.position.distanceTo(__g.camera.position)<20).length);
    if(near)assert(crowd.length>0,"nearby people use the new characters");
@@ -48,6 +64,17 @@ module.exports=async({browser,base,out})=>{
    console.log(name,JSON.stringify(info),"wardrobe persisted");
    await page.reload({waitUntil:"commit"});await page.waitForFunction(()=>window.__g?.avatar?.status==="ready",null,{timeout:150000});
    const again=await page.evaluate(()=>__g.avatar.profile);assert.equal(again.body,"f");assert.equal(again.colors.top,"#2f7d5b");
+   assert.equal(again.head,saved.head);
+   if(!mobile){
+    await page.evaluate(p=>localStorage.setItem("etaverse.avatar.v1",JSON.stringify({...p,head:p.top,top:p.head})),saved);
+    await page.reload({waitUntil:"commit"});await page.waitForFunction(()=>window.__g?.avatar?.status==="ready",null,{timeout:150000});
+    const recovered=await page.evaluate(()=>__g.avatar.profile);
+    assert.equal(recovered.head,mismatch.base.head);
+    assert.equal(recovered.top,mismatch.base.top);
+    assert.equal(recovered.legs,saved.legs);
+    assert.equal(recovered.feet,saved.feet);
+    assert.equal(recovered.colors.top,saved.colors.top);
+   }
   }catch(e){await page.screenshot({path:out+"/avatar-"+name+"-failure.png"}).catch(()=>{});throw e;}finally{await page.close();}
  }
 };
