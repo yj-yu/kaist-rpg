@@ -24,11 +24,18 @@ if(window.Panels)return;
 const KEY="kaist.panels.v1";
 const mq=matchMedia("(max-width:760px),(max-height:500px) and (pointer:coarse)");
 const device=()=>mq.matches?"phone":"desk";
+const record=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
 let data={lock:false,desk:{},phone:{}};
-try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o&&typeof o==="object")data=Object.assign(data,o);}catch(_){}
-if(!data.desk)data.desk={};if(!data.phone)data.phone={};
-let saveT=0;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(data));}catch(_){}},200);};
-const st=id=>{const d=data[device()];return d[id]||(d[id]={});};
+try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(record(o))data={...data,...o};}catch(_){}
+if(!record(data.desk))data.desk={};if(!record(data.phone))data.phone={};
+// Keep the debounce while editing, but finish pending writes before leaving the page.
+let saveT=null;
+const flushSave=()=>{if(saveT===null)return;clearTimeout(saveT);saveT=null;try{localStorage.setItem(KEY,JSON.stringify(data));}catch(_){}};
+const save=()=>{if(saveT!==null)clearTimeout(saveT);saveT=setTimeout(flushSave,200);};
+addEventListener("pagehide",flushSave);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)flushSave();});
+const st=id=>{const d=data[device()];if(!Object.hasOwn(d,id)||!record(d[id]))d[id]={};
+  const s=d[id];if(!Number.isFinite(s.fx)||!Number.isFinite(s.fy)){delete s.fx;delete s.fy;}return s;};
 const P=new Map();const subs=[];const emit=()=>{for(const f of subs)try{f();}catch(_){}};
 const snd=n=>{try{window.__audio&&__audio.play(n);}catch(_){}};
 const M=8,SNAP=14;
