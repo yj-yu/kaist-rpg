@@ -92,6 +92,9 @@ module.exports=async({browser,base,out})=>{
    const codes=await page.evaluate(()=>__g.avatar.encode(__g.avatar.profile));const back=await page.evaluate(c=>__g.avatar.decode(c),codes);
    assert.equal(back.head,saved.head);if(canHair){assert(saved.hair,"hairstyle saved");assert.equal(back.hair,saved.hair,"hairstyle survives multiplayer code");}
    for(const c of codes)assert(/^[a-z0-9]{2,16}$/.test(c),"look code fits the server: "+c);assert.equal(back.colors.top.length,7);
+   // 눈썹, 입, 볼, 머리 묶음도 멀티 값으로 오간다(외투 없이도 자리 유지)
+   const face2=await page.evaluate(()=>{const A=__g.avatar,p={...A.profile,brow:4,mouth:7,cheek:2,tie:5},c=A.encode(p,[]),b=A.decode(c);return {c,b:[b.brow,b.mouth,b.cheek,b.tie]};});
+   assert.deepEqual(face2.b,[4,7,2,5],"face extras survive: "+face2.c);for(const c of face2.c)assert(/^[a-z0-9]{2,16}$/.test(c),c);
    // A corrupt saved/remote look may contain valid IDs in the wrong slots.
    const mismatch=await page.evaluate(async()=>{
     const avatar=__g.avatar,p=avatar.profile;
