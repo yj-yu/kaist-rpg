@@ -1051,6 +1051,102 @@
         "Witch"
       ],
       "source": "public/models/Female/Witch.glb"
+    },
+    {
+      "id": "m-swat-top",
+      "body": "m",
+      "slot": "top",
+      "outfit": "swat",
+      "file": "parts/m-swat-top.glb",
+      "label": [
+        "특공복",
+        "Tactical"
+      ],
+      "source": "public/models/Male/Swat.glb"
+    },
+    {
+      "id": "m-swat-feet",
+      "body": "m",
+      "slot": "feet",
+      "outfit": "swat",
+      "file": "parts/m-swat-feet.glb",
+      "label": [
+        "특공복",
+        "Tactical"
+      ],
+      "source": "public/models/Male/Swat.glb"
+    },
+    {
+      "id": "m-swat-head",
+      "body": "m",
+      "slot": "head",
+      "outfit": "swat",
+      "file": "parts/m-swat-head.glb",
+      "label": [
+        "특공복",
+        "Tactical"
+      ],
+      "source": "public/models/Male/Swat.glb"
+    },
+    {
+      "id": "m-swat-legs",
+      "body": "m",
+      "slot": "legs",
+      "outfit": "swat",
+      "file": "parts/m-swat-legs.glb",
+      "label": [
+        "특공복",
+        "Tactical"
+      ],
+      "source": "public/models/Male/Swat.glb"
+    },
+    {
+      "id": "f-soldier-top",
+      "body": "f",
+      "slot": "top",
+      "outfit": "soldier",
+      "file": "parts/f-soldier-top.glb",
+      "label": [
+        "군복",
+        "Fatigues"
+      ],
+      "source": "public/models/Female/Soldier.glb"
+    },
+    {
+      "id": "f-soldier-feet",
+      "body": "f",
+      "slot": "feet",
+      "outfit": "soldier",
+      "file": "parts/f-soldier-feet.glb",
+      "label": [
+        "군복",
+        "Fatigues"
+      ],
+      "source": "public/models/Female/Soldier.glb"
+    },
+    {
+      "id": "f-soldier-head",
+      "body": "f",
+      "slot": "head",
+      "outfit": "soldier",
+      "file": "parts/f-soldier-head.glb",
+      "label": [
+        "군복",
+        "Fatigues"
+      ],
+      "source": "public/models/Female/Soldier.glb"
+    },
+    {
+      "id": "f-soldier-legs",
+      "body": "f",
+      "slot": "legs",
+      "outfit": "soldier",
+      "file": "parts/f-soldier-legs.glb",
+      "label": [
+        "군복",
+        "Fatigues"
+      ],
+      "source": "public/models/Female/Soldier.glb"
     }
   ],
   "everyday": [
@@ -1070,6 +1166,8 @@
     "scifi": 3,
     "medieval": 5,
     "witch": 5,
-    "king": 8
+    "king": 8,
+    "swat": 6,
+    "soldier": 6
   }
 }

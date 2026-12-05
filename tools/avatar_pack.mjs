@@ -21,10 +21,10 @@ const OUTFITS = [ // [체형, 원본 이름, 한국어, 영어]
   ["m", "Casual_Hoodie", "후드티", "Hoodie"], ["m", "Casual_2", "캐주얼", "Casual"], ["m", "Suit", "정장", "Suit"],
   ["m", "Worker", "작업복", "Workwear"], ["m", "Beach", "해변", "Beach"], ["m", "Punk", "펑크", "Punk"],
   ["m", "Adventurer", "탐험가", "Adventurer"], ["m", "Farmer", "농부", "Farmer"], ["m", "Spacesuit", "우주복", "Spacesuit"],
-  ["m", "King", "왕", "King"],
+  ["m", "King", "왕", "King"], ["m", "Swat", "특공복", "Tactical"],
   ["f", "Casual", "캐주얼", "Casual"], ["f", "Formal", "원피스", "Formal"], ["f", "Suit", "정장", "Suit"],
   ["f", "Worker", "작업복", "Workwear"], ["f", "Punk", "펑크", "Punk"], ["f", "Adventurer", "탐험가", "Adventurer"],
-  ["f", "SciFi", "SF", "Sci-fi"], ["f", "Medieval", "중세", "Medieval"], ["f", "Witch", "마녀", "Witch"],
+  ["f", "SciFi", "SF", "Sci-fi"], ["f", "Medieval", "중세", "Medieval"], ["f", "Witch", "마녀", "Witch"], ["f", "Soldier", "군복", "Fatigues"],
 ];
 const SLOT = { Head: "head", Body: "top", Legs: "legs", Pants: "legs", Feet: "feet" };
 const KEEP = ["Idle", "Walk", "Run", "Interact", "Death", "Punch_Left", "Punch_Right", "HitRecieve", "Wave"];
