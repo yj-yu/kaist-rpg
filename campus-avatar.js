@@ -150,8 +150,12 @@
   for(let i=0;i<pos.count;i++){const a=sum.get(keys[i]),l=Math.hypot(a[0],a[1],a[2])||1;out[i*3]=a[0]/l;out[i*3+1]=a[1]/l;out[i*3+2]=a[2]/l;}
   g.setAttribute("normal",new T.BufferAttribute(out,3));
  }
+ function setAvatarShadows(inst,enabled){
+  for(const pc of inst.pieces)pc.mesh.castShadow=enabled;
+  for(const shell of inst.shells||[])shell.castShadow=enabled;
+ }
  async function make(profile){
-  const key=partsKey(profile),spare=pool.get(key)?.pop();if(spare)return spare;
+  const key=partsKey(profile),spare=pool.get(key)?.pop();if(spare){setAvatarShadows(spare,K.tier!=="low");return spare;}
   const body=bodies.get(profile.body);
   const hairId=hairSwap(profile);
   const [base,hairGltf,...pg]=await Promise.all([fetchGltf(body.url),hairId?fetchGltf(parts.get(hairId).url):null,...PARTS.map(s=>fetchGltf(parts.get(profile[s]).url))]);
@@ -612,7 +616,7 @@
     if(c.host){c.host.add(inst.wrapper);fit(inst,1.75);c.host.userData.figure.visible=false;setAnchor(c.host,inst);}
     else{K.scene.add(inst.wrapper);c.obj.avatarDressed=true;}
     // 그림자는 내 캐릭터와 멀티 친구만(보행자까지 그리면 그림자 그리기 호출이 배로 는다)
-    for(const pc of inst.pieces)pc.mesh.castShadow=!low&&c.kind==="peer";
+    setAvatarShadows(inst,!low&&c.kind==="peer");
     dressed.set(c.key,rec);
    }).catch(e=>{loading.delete(c.key);console.warn("Avatar crowd fallback:",e.message||e);});
   }
