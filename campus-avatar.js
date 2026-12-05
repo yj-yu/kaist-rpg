@@ -101,7 +101,7 @@
   return normalize(raw);
  }
  // 걷는 사람들도 몇몇은 귀여운 소품을 쓴다(씨앗 값으로 고정)
- const CROWD_HATS=["cap","beanie","bucket","bear","bunny","beret","ribbon","flower","phones","sprout","straw"],CROWD_BACK=["backpack","tote","backpack"],CROWD_OUTER=["padding","padding","padding","coat","fleece","whitepad","cardigan"];
+ const CROWD_HATS=["cap","beanie","bucket","bear","bunny","beret","ribbon","flower","phones","sprout","straw","earmuffs"],CROWD_BACK=["backpack","tote","backpack"],CROWD_OUTER=["padding","padding","padding","coat","fleece","whitepad","cardigan","labcoat","pinkpad"];
  function crowdStyle(h){const out=[],r=k=>((h>>>k)^(h>>>(k+11)))&255;
   if(r(2)<110)out.push(CROWD_HATS[r(5)%CROWD_HATS.length]);if(r(7)<120)out.push(CROWD_BACK[r(9)%CROWD_BACK.length]);if(r(13)<40)out.push("glasses");if(r(17)<90)out.push(CROWD_OUTER[r(19)%CROWD_OUTER.length]);
   return out.filter(id=>sItems().some(i=>i.id===id));}
@@ -211,13 +211,14 @@
    hatFit=fitHat(profile.head+"|"+(hairId||""),list,headFrame);hatFrame=new T.Group();hatFrame.name="avatar-hat-frame";
    hatFrame.matrix.copy(headFrame.matrix).multiply(new T.Matrix4().makeTranslation(0,HAT_Y,0)).multiply(new T.Matrix4().makeScale(hatFit.s,hatFit.s,hatFit.s)).multiply(new T.Matrix4().makeTranslation(0,-HAT_Y,0));
    hatFrame.matrix.decompose(hatFrame.position,hatFrame.quaternion,hatFrame.scale);headBone.add(hatFrame);}
-  let bodyFrame=null;
+  let bodyFrame=null,backFrame=null;
   if(chest){model.updateMatrixWorld(true);const s=height/1.75,M=new T.Matrix4().compose(new T.Vector3(0,minY,0),new T.Quaternion(),new T.Vector3(s,s,s));
    bodyFrame=new T.Group();bodyFrame.name="avatar-body-frame";M.multiply(new T.Matrix4().makeScale(1.2,1,1.45)).multiply(new T.Matrix4().makeTranslation(0,-.07,0)); // 새 몸은 옛 리그보다 두툼해서 목, 등 소품을 바깥으로
-   new T.Matrix4().copy(chest.matrixWorld).invert().multiply(M).decompose(bodyFrame.position,bodyFrame.quaternion,bodyFrame.scale);chest.add(bodyFrame);}
+   new T.Matrix4().copy(chest.matrixWorld).invert().multiply(M).decompose(bodyFrame.position,bodyFrame.quaternion,bodyFrame.scale);chest.add(bodyFrame);
+   backFrame=new T.Group();backFrame.name="avatar-back-frame";backFrame.position.z=backGap(pieces,M,profile.body+"|"+profile.top);bodyFrame.add(backFrame);}
   // three.js는 뼈 이름의 점을 지운다(UpperLeg.L -> UpperLegL)
   const legBones={};for(const n of ["UpperLegL","UpperLegR","LowerLegL","LowerLegR"])legBones[n]=byName.get(n);
-  return {key,parts:{body:profile.body,head:profile.head,top:profile.top,legs:profile.legs,feet:profile.feet,hair:hairId},headId,spot,headFrame,hatFrame,hatFit,hatKey:"",bodyFrame,props:null,propKey:"",chestSpot,chestBone:chest,faceKey:null,faceObj:null,badge:null,shape,body:profile.body,wrapper,model,mixer,actions,pieces,height,minY,skin,clip:null,look:"",bones:legBones};
+  return {key,parts:{body:profile.body,head:profile.head,top:profile.top,legs:profile.legs,feet:profile.feet,hair:hairId},headId,spot,headFrame,hatFrame,hatFit,hatKey:"",bodyFrame,backFrame,props:null,propKey:"",chestSpot,chestBone:chest,faceKey:null,faceObj:null,badge:null,shape,body:profile.body,wrapper,model,mixer,actions,pieces,height,minY,skin,clip:null,look:"",bones:legBones};
  }
  /* 얼굴: 원본 눈은 작고 모두 같아서, 머리 부품의 눈 자리를 찾아 우리가 만든 눈을 머리 뼈에 붙인다.
     눈 자리는 머리 메시의 눈 재질 정점에서 바로 구한다(머리 부품이 바뀌어도 맞음). 눈 메시는 공유 도형, 공유 재질. */
@@ -261,8 +262,16 @@
   }
   hairCache.set(key,out);return out;
  }
+ // 등 소품 자리: 옛 리그의 가방 앞면(z -.115)을 실제 상의 등판에 맞춘다(상의마다 한 번). 안 그러면 두툼한 틀 때문에 가방이 등에서 떠 보인다.
+ const backGaps=new Map();
+ function backGap(pieces,M,key){
+  if(backGaps.has(key))return backGaps.get(key);const inv=M.clone().invert(),v=new T.Vector3();let back=9;
+  for(const pc of pieces){const o=pc.mesh;if(pc.slot!=="top"||!o.isSkinnedMesh||!o.applyBoneTransform)continue;const p=o.geometry.attributes.position;
+   for(let i=0;i<p.count;i+=2){v.fromBufferAttribute(p,i);o.applyBoneTransform(i,v);v.applyMatrix4(o.matrixWorld).applyMatrix4(inv);if(v.y>1.15&&v.y<1.42&&Math.abs(v.x)<.12)back=Math.min(back,v.z);}}
+  const dz=back<9?Math.max(0,Math.min(.14,back+.115-.01)):0;backGaps.set(key,dz);return dz;
+ }
  // 모자 맞추기(머리 부품마다 한 번). 좌표는 옛 리그 머리 틀(머리 가운데 y 1.65, 모자 띠 y 약 1.74, 반지름 .13).
- const HAT_Y=1.735,hatFits=new Map(),COVER_HATS=new Set(["cap","beanie","bucket","grad","santa","helmet","beret","frog","straw"]);
+ const HAT_Y=1.735,hatFits=new Map(),COVER_HATS=new Set(["cap","beanie","bucket","grad","santa","helmet","beret","frog","straw","dino"]);
  // 원래 모자가 달린 머리: 덮는 모자를 쓰면 원래 모자를 감춘다(겹치지 않게). 모자 맞추기 계산에서도 뺀다.
  const BUILTIN_HAT={"m-worker-head":/^worker_yellow$/i,"m-farmer-head":/^(beige|red)$/i,"m-king-head":/^gold$/i,"f-worker-head":/^worker_yellow$/i,"f-witch-head":/^(purple|gold)$/i};
  function fitHat(key,list,frame){
@@ -419,7 +428,7 @@
  function wearProps(inst,ids,shadow){
   ids=(ids||[]).filter(id=>K.style?.item?.(id));const key=ids.join();if(inst.propKey===key)return;
   for(const g of inst.props||[])g.removeFromParent();inst.props=[];inst.propKey=key;
-  for(const id of ids){const it=K.style.item(id),at=it.slot==="neck"||it.slot==="back"||it.slot==="outer"?inst.bodyFrame:it.slot==="hat"?inst.hatFrame||inst.headFrame:inst.headFrame;if(!at)continue;
+  for(const id of ids){const it=K.style.item(id),at=it.slot==="back"?inst.backFrame||inst.bodyFrame:it.slot==="neck"||it.slot==="outer"?inst.bodyFrame:it.slot==="hat"?inst.hatFrame||inst.headFrame:inst.headFrame;if(!at)continue;
    const g=K.style.make(id);if(!shadow)g.traverse(o=>{o.castShadow=false;});at.add(g);inst.props.push(g);}
  }
  function release(inst){
@@ -456,7 +465,7 @@
  function track(rig){if(rig?.userData?.figure&&rig.userData.legL)rigs.add(rig);return rig;}
  // 꾸미기 소품(campus-style.js: 모자, 안경, 목도리)은 userData.propAnchor || torso에 붙는다.
  // 새 캐릭터를 입으면 propAnchor를 그 머리 뼈의 "옛 몸통 좌표 틀"로 바꿔 소품이 새 머리에 맞게 따라간다.
- function setAnchor(rig,inst){if(!rig?.userData)return;rig.userData.propAnchor=inst?.headFrame||null;rig.userData.hatAnchor=inst?.hatFrame||null;rig.userData.bodyAnchor=inst?.bodyFrame||null;}
+ function setAnchor(rig,inst){if(!rig?.userData)return;rig.userData.propAnchor=inst?.headFrame||null;rig.userData.hatAnchor=inst?.hatFrame||null;rig.userData.bodyAnchor=inst?.bodyFrame||null;rig.userData.backAnchor=inst?.backFrame||null;}
 
  K.onBuilt(()=>{
   const P=K.player,cam=K.camera,low=K.tier==="low";

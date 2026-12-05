@@ -29,7 +29,7 @@ module.exports=async({browser,base,out})=>{
    const wardrobe=page.locator("#avatar-wardrobe");
    const feetNext=wardrobe.getByRole("button",{name:"신발 다음",exact:true});
    const feetPrev=wardrobe.getByRole("button",{name:"신발 이전",exact:true});
-   const feetLabel=wardrobe.locator(".aw-row").filter({has:feetNext}).locator(".aw-name");
+   const feetLabel=wardrobe.locator(".aw-row").filter({has:page.getByRole("button",{name:"신발 다음",exact:true})}).locator(".aw-name"); // has는 바깥 줄 안에서 찾으므로 page에서 만든 로케이터를 넘긴다
    assert(await feetNext.isDisabled()&&await feetPrev.isDisabled(),"hoodie requires matching shoes");
    assert.equal(await feetLabel.textContent(),"후드티 1/1");
    await wardrobe.getByRole("button",{name:"캐주얼 A",exact:true}).click();
