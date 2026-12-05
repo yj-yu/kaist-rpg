@@ -227,4 +227,60 @@ for(const code of [4003,4004]){
   s.last().lose(4003);s.advance(120000);
   eq(s.K.net.status().state,"error","terminal close is not converted to retry");
 }
+// Vehicle claim acknowledgement deadline.
+{
+  const s=setup();s.join();s.last().welcome();
+  const old=s.last(), late=old.onmessage, results=[];
+  s.K.net.claimVehicle("car-1",ok=>results.push(ok));
+  s.advance(8999);eq(results.length,0,"claim waits for normal acknowledgement");
+  s.advance(1);eq(results.length,1,"unanswered claim releases interaction");
+  eq(results[0],false,"no acknowledgement is not a grant");
+  eq(s.K.net.status().state,"retrying","claim timeout starts recovery");
+  eq(old.readyState,3,"ambiguous old socket is closed");
+  s.advance(700);eq(s.sockets.length,2,"replacement connection starts");
+  eq(s.last().url.searchParams.get("resume"),"test-resume","resume preserved");
+  eq(s.last().url.searchParams.get("room"),"kaist-plaza","room preserved");
+  s.last().welcome();s.K.net.claimVehicle("car-1",ok=>results.push(ok));
+  late({data:JSON.stringify({t:"claim",vehicleId:"car-1",ok:true,owner:"p1"})});
+  eq(results.length,1,"stale grant cannot satisfy new request");
+  s.last().onmessage({data:JSON.stringify({t:"claim",vehicleId:"car-1",ok:true,owner:"p1"})});
+  eq(results.length,2,"new grant delivered once");eq(results[1],true,"valid grant accepted");
+  s.advance(20000);eq(s.sockets.length,2,"acknowledgement cancels deadline");
+}
+for(const ok of [true,false]){
+  const s=setup();s.join();s.last().welcome();const results=[];
+  s.K.net.claimVehicle("car-2",v=>results.push(v));s.advance(500);
+  s.last().onmessage({data:JSON.stringify({t:"claim",vehicleId:"car-2",ok,owner:ok?"p1":"p2"})});
+  s.advance(20000);eq(results.length,1,"normal response delivered once");
+  eq(results[0],ok,"normal grant or denial preserved");
+  eq(s.sockets.length,1,"normal response cancels deadline");
+  eq(s.K.net.status().state,"online","normal response keeps connection");
+}
+for(const action of ["leave","switch","close"]){
+  const s=setup();s.join();s.last().welcome();const results=[];
+  s.K.net.claimVehicle("car-3",ok=>results.push(ok));s.advance(100);
+  if(action==="leave")s.K.net.leave();
+  if(action==="switch"){s.join("other");s.last().welcome();}
+  if(action==="close"){s.last().lose();s.advance(700);s.last().welcome();}
+  eq(results.length,1,"session change settles claim once");
+  eq(results[0],false,"session change cancels claim");s.advance(20000);
+  eq(s.sockets.length,action==="leave"?1:2,"old deadline cannot affect current session");
+  eq(s.K.net.status().state,action==="leave"?"offline":"online","current state intact");
+}
+{
+  const s=setup();s.join();s.last().welcome();const results=[];
+  s.K.net.claimVehicle("car-4",ok=>results.push(ok));
+  s.network(false);s.advance(120000);
+  eq(results.length,1,"offline deadline releases interaction");
+  eq(results[0],false,"offline timeout does not grant");
+  eq(s.sockets.length,1,"offline deadline spends no attempts");
+  s.network(true);eq(s.sockets.length,2,"network recovery resumes");
+  s.last().welcome();s.advance(20000);eq(s.K.net.status().state,"online","recovery stays online");
+}
+{
+  const s=setup();s.join();s.last().welcome();const results=[];
+  s.last().readyState=2;s.K.net.claimVehicle("car-5",ok=>results.push(ok));
+  eq(results.length,1,"unsent claim settles immediately");eq(results[0],false,"unsent claim denied");
+  s.last().lose(4003);s.advance(20000);eq(s.sockets.length,1,"unsent deadline preserves terminal close");
+}
 console.log(checks+" network reconnect checks passed");

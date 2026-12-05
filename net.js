@@ -188,7 +188,7 @@
     function finishClaim(key, ok) {
       const claim = pendingClaims.get(key);
       if (!claim) return;
-      pendingClaims.delete(key); claim(ok);
+      pendingClaims.delete(key); clearTimeout(claim.timer); claim.callback(ok);
     }
     function drop() {
       clearTimeout(welcomeTimer); clearTimeout(retryTimer);
@@ -372,7 +372,14 @@
       claimVehicle(key, callback) {
         if (!key || state !== "online" || claims[key] === id) { callback(true); return; }
         if (claims[key] || pendingClaims.has(key)) { callback(false); return; }
-        pendingClaims.set(key, callback);
+        const ws = socket;
+        const claim = {callback, timer: null};
+        pendingClaims.set(key, claim);
+        // An unanswered claim otherwise blocks vehicle interaction indefinitely.
+        // Replace the socket: late grants have no request ID to distinguish them.
+        claim.timer = setTimeout(() => {
+          if (socket === ws && pendingClaims.get(key) === claim) lost(1006);
+        }, 9000);
         if (!send({t: "claim", vehicleId: key})) finishClaim(key, false);
       },
       releaseVehicle(key, car) {
