@@ -8,8 +8,8 @@ async function checkPeerRigLifecycle(source,netSource){
  const run=new Function("assert",`return (async()=>{
   const rigs=new Set(),dressed=new Map(),loading=new Set(),peers=new Map(),wanted=new Set(),handlers={},releases=[];
   let resolveMake;
-  const make=()=>new Promise(resolve=>{resolveMake=resolve;}),paint=()=>{},play=()=>{},wearProps=()=>{},fit=()=>{},setAnchor=()=>{},setAvatarShadows=()=>{};
-  const release=inst=>releases.push(inst),lookOf=()=>({style:[]}),low=false;
+  const make=()=>new Promise(resolve=>{resolveMake=resolve;}),paint=(inst,look)=>{inst.painted=look;},play=()=>{},wearProps=()=>{},fit=()=>{},setAnchor=()=>{},setAvatarShadows=()=>{};
+  const release=inst=>releases.push(inst),lookOf=c=>c.obj.pose.look||{style:[]},sameParts=(a,b)=>a.head===b.head,low=false;
   const T={Vector3:class{distanceTo(){return 1;}}},scratch=new T.Vector3(),cam={position:{}},P={mesh:{}};
   const scene={visible:true,remove(g){g.parent=null;}},K={scene,net:{peers},on(n,f){handlers[n]=f;},emit(n,x){handlers[n]?.(x);}};
   const shown=o=>{for(let p=o;p;p=p.parent){if(!p.visible)return false;if(p===scene)return true;}return false;};
@@ -32,7 +32,21 @@ async function checkPeerRigLifecycle(source,netSource){
   const live=add("live"),l=candidates()[0];wanted.add(l.key);dress(l);const inst={wrapper:{}};resolveMake(inst);await Promise.resolve();await Promise.resolve();
   assert.equal(dressed.has(l.key),true);assert.equal(l.host.userData.figure.visible,false);removePeer(live);
   assert.equal(dressed.has(l.key),false);assert.equal(l.host.userData.figure.visible,true);assert.equal(releases.includes(inst),true);assert.equal(wanted.size,0);
-  assert.equal(rigs.size,0);assert.equal(peers.size,0);
+  // A peer may enter a vehicle or change clothes before the next 400 ms candidate scan.
+  const rider=add("rider"),rc=candidates()[0];wanted.add(rc.key);dress(rc);
+  rider.pose.vehicle="sedan";const riding={wrapper:{}};resolveMake(riding);await Promise.resolve();await Promise.resolve();
+  assert.equal(dressed.has(rc.key),false,"a completed load must not dress a seated peer");
+  assert.equal(releases.includes(riding),true);assert.equal(loading.has(rc.key),false);removePeer(rider);
+  const change=add("change");change.pose.look={head:"old",color:"blue"};
+  const cc=candidates()[0];wanted.add(cc.key);dress(cc);change.pose.look={head:"new",color:"red"};
+  const stale={wrapper:{}};resolveMake(stale);await Promise.resolve();await Promise.resolve();
+  assert.equal(dressed.has(cc.key),false,"a superseded outfit must not flash on screen");
+  assert.equal(releases.includes(stale),true);assert.equal(cc.host.userData.figure.visible,true);assert.equal(loading.has(cc.key),false);
+  dress(cc);change.pose.look={head:"new",color:"green"};const current={wrapper:{}};resolveMake(current);await Promise.resolve();await Promise.resolve();
+  assert.equal(dressed.has(cc.key),true,"same parts should reuse the completed skeleton");
+  assert.equal(current.painted.color,"green","latest colors must be applied");
+  assert.equal(dressed.get(cc.key).lookKey,JSON.stringify(change.pose.look));removePeer(change);
+  assert.equal(rigs.size,0);assert.equal(peers.size,0);assert.equal(loading.size,0);
  })();`);
  await run(assert);
 }

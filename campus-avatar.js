@@ -623,10 +623,17 @@
   }
   function dress(c){
    if(dressed.has(c.key)||loading.has(c.key))return;
-   const look=lookOf(c);loading.add(c.key);
+   let look=lookOf(c);loading.add(c.key);
    make(look).then(inst=>{
     loading.delete(c.key);
     if(!wanted.has(c.key)){release(inst);return;}
+    // Loading can finish between candidate scans, after a peer changes outfit or enters a vehicle.
+    if(c.kind==="peer"){
+     if(K.net?.peers?.get(c.obj.id)!==c.obj||c.obj.pose?.vehicle||!shown(c.host)){release(inst);return;}
+     const latest=lookOf(c);
+     if(!sameParts(look,latest)){release(inst);return;}
+     look=latest; // Colors and facial details can use the skeleton that just finished loading.
+    }
     paint(inst,look);play(inst,"idle");if(c.kind!=="peer")wearProps(inst,look.style,false);
     const rec={inst,kind:c.kind,obj:c.obj,host:c.host,last:new T.Vector3(),speed:0,first:true,lookKey:JSON.stringify(look)};
     if(c.host){c.host.add(inst.wrapper);fit(inst,1.75);c.host.userData.figure.visible=false;setAnchor(c.host,inst);}
