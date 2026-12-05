@@ -1,9 +1,153 @@
 {
  "name": "KAIST 대전 본원",
  "name_en": "KAIST Daejeon main campus",
- "origin": [127.3610, 36.3700],
- "bbox": [127.3500, 36.3610, 127.3720, 36.3780],
- "tiles": [3, 3],
+ "origin": [
+  127.361,
+  36.37
+ ],
+ "bbox": [
+  127.35,
+  36.361,
+  127.372,
+  36.378
+ ],
+ "tiles": [
+  3,
+  3
+ ],
  "campus_relation": null,
- "campus_way": 73679850
+ "campus_way": 73679850,
+ "overrides_osm": {
+  "1524891713": {
+   "n": "세종관",
+   "en": "Sejong Hall",
+   "k": "dorm"
+  },
+  "1525077034": {
+   "n": "응용실험동물연구동",
+   "en": "Laboratory Animal Research Building",
+   "k": "lab"
+  },
+  "1527207788": {
+   "n": "중앙분석센터",
+   "en": "KAIST Analysis Center",
+   "k": "lab"
+  },
+  "1527786067": {
+   "n": "노천극장",
+   "en": "Open-air Theater",
+   "k": "club",
+   "fl": 1
+  },
+  "504247912": {
+   "n": "학생기숙사",
+   "en": "Student Dormitory",
+   "k": "dorm"
+  },
+  "78058776": {
+   "n": "KAIST 어린이집",
+   "en": "KAIST Daycare Center",
+   "k": "admin"
+  },
+  "1257679880": {
+   "n": "메타융합관1",
+   "en": "Meta-Convergence Hall 1 (W13)",
+   "k": "lecture"
+  },
+  "1501660296": {
+   "n": "메타융합관2",
+   "en": "Meta-Convergence Hall 2 (N29)",
+   "k": "lecture"
+  },
+  "49931908": {
+   "n": "PP동",
+   "en": "PP Building",
+   "k": "lab"
+  },
+  "1526087617": {
+   "n": "스마트도시센터",
+   "en": "Smart City Center",
+   "k": "lab"
+  },
+  "1525253289": {
+   "n": "지오센트리퓨지 실험센터",
+   "en": "Geo-centrifuge Experiment Center",
+   "k": "lab"
+  },
+  "1524527051": {
+   "n": "주차빌딩",
+   "en": "Parking Garage",
+   "k": "admin"
+  },
+  "540132003": {
+   "n": "운동장 관람석",
+   "en": "Field Grandstand",
+   "k": "club",
+   "fl": 1
+  },
+  "1527188981": {
+   "n": "창고",
+   "en": "Warehouse",
+   "k": "admin"
+  },
+  "543304601": {
+   "n": "정보전자공학동",
+   "en": "Information & Electronics Building (E3)",
+   "k": "lecture"
+  },
+  "543304602": {
+   "n": "정보전자공학동",
+   "en": "Information & Electronics Building (E3)",
+   "k": "lecture"
+  },
+  "543304603": {
+   "n": "정보전자공학동",
+   "en": "Information & Electronics Building (E3)",
+   "k": "lecture"
+  },
+  "543304604": {
+   "n": "정보전자공학동",
+   "en": "Information & Electronics Building (E3)",
+   "k": "lecture"
+  },
+  "543304606": {
+   "n": "정보전자공학동",
+   "en": "Information & Electronics Building (E3)",
+   "k": "lecture"
+  },
+  "1524577604": {
+   "n": "정보전자공학동",
+   "en": "Information & Electronics Building (E3)",
+   "k": "lecture"
+  }
+ },
+ "_overrides_osm_note": "2026-12-05 카카오맵 건물 표기와 OSM 태그(주차빌딩, 관람석, 창고)로 확인한 이름. 정보전자공학동 날개들은 카카오 주소 표기 E3-2 기준.",
+ "add_buildings": [
+  {
+   "id": "ka-kobic",
+   "n": "국가생명연구자원정보센터",
+   "en": "Korean Bioinformation Center",
+   "fl": 4,
+   "k": "lab",
+   "ll": [
+    [
+     36.3762,
+     127.359851
+    ],
+    [
+     36.376198,
+     127.360493
+    ],
+    [
+     36.375979,
+     127.360492
+    ],
+    [
+     36.375981,
+     127.35985
+    ]
+   ]
+  }
+ ],
+ "_add_buildings_note": "OSM에 윤곽이 없는 건물. 카카오맵과 위성사진을 보고 잡은 대략의 윤곽, 층수는 추정."
 }
