@@ -166,8 +166,10 @@
  /* 얼굴: 원본 눈은 작고 모두 같아서, 머리 부품의 눈 자리를 찾아 우리가 만든 눈을 머리 뼈에 붙인다.
     눈 자리는 머리 메시의 눈 재질 정점에서 바로 구한다(머리 부품이 바뀌어도 맞음). 눈 메시는 공유 도형, 공유 재질. */
  const FACES=[["원래 눈","Original"],["큰 눈","Big eyes"],["반짝 눈","Sparkly eyes"],["일자눈","Line eyes"],["웃는 눈","Smiling eyes"],["점 눈","Dot eyes"],["윙크","Wink"],["졸린 눈","Sleepy eyes"]];
- const eyeInk=new T.MeshStandardMaterial({color:0x1b1a1f,roughness:.35}),eyeShine=new T.MeshBasicMaterial({color:0xffffff}),hideMat=new T.MeshBasicMaterial({visible:false});
- const blush=new T.MeshBasicMaterial({color:0xff8a8a,transparent:true,opacity:.45,depthWrite:false});
+ // 눈은 얼굴 면보다 늘 앞에 그려지게(깊이 당김): 멀리서나 비스듬히 봐도 얼굴에 묻히지 않는다
+ const front=(m,n)=>Object.assign(m,{polygonOffset:true,polygonOffsetFactor:-n,polygonOffsetUnits:-n*4});
+ const eyeInk=front(new T.MeshStandardMaterial({color:0x1b1a1f,roughness:.35}),4),eyeShine=front(new T.MeshBasicMaterial({color:0xffffff}),6),hideMat=new T.MeshBasicMaterial({visible:false});
+ const blush=front(new T.MeshBasicMaterial({color:0xff8a8a,transparent:true,opacity:.45,depthWrite:false}),3);
  const G={ball:new T.SphereGeometry(1,16,12),half:new T.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),box:new T.BoxGeometry(1,1,1),arc:new T.TorusGeometry(1,.22,6,14,Math.PI),disc:new T.CircleGeometry(1,16)};
  const isEyeMat=n=>/^(eye|eyes|brown)$/i.test(n||"");
  const eyeSpots=new Map(); // 머리 부품 id -> {l,r,fwd,right,up,d} (머리 뼈 기준)
@@ -198,7 +200,7 @@
   const grp=new T.Group();grp.name="avatar-face";if(!spot||!face)return grp;
   const {d}=spot,basis=new T.Matrix4().makeBasis(spot.right,spot.up,spot.fwd),q=new T.Quaternion().setFromRotationMatrix(basis);
   const put=(geo,mat,c,sx,sy,sz,ox=0,oy=0,oz=0,rz=0)=>{const o=new T.Mesh(geo,mat);o.scale.set(sx*d,sy*d,sz*d);
-   o.position.copy(c).addScaledVector(spot.right,ox*d).addScaledVector(spot.up,oy*d).addScaledVector(spot.fwd,(oz+.04)*d);
+   o.position.copy(c).addScaledVector(spot.right,ox*d).addScaledVector(spot.up,oy*d).addScaledVector(spot.fwd,(oz+.1)*d);o.renderOrder=2;
    o.quaternion.copy(q);if(rz)o.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,0,1),rz));grp.add(o);return o;};
   for(const [side,c] of [[-1,spot.l],[1,spot.r]]){
    const wink=face===6&&side>0;
