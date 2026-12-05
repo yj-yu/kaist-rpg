@@ -738,9 +738,19 @@
    const sc=stage.scene=new T.Scene();sc.add(new T.HemisphereLight(0xffffff,0x667788,2.2));const sun=new T.DirectionalLight(0xffffff,2.2);sun.position.set(2,4,3);sc.add(sun);
    const floor=new T.Mesh(new T.CircleGeometry(.7,32),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.18}));floor.rotation.x=-Math.PI/2;sc.add(floor);
    stage.camera=new T.PerspectiveCamera(28,1,.1,20);stage.camera.position.set(0,1.1,4.9);stage.camera.lookAt(0,.9,0);
-   c.onpointerdown=e=>{stage.drag=e.clientX;c.setPointerCapture?.(e.pointerId);};
-   c.onpointermove=e=>{if(stage.drag==null)return;stage.spin+=(e.clientX-stage.drag)*.012;stage.drag=e.clientX;};
-   c.onpointerup=c.onpointercancel=()=>{stage.drag=null;};
+   // One pointer owns rotation until it ends or loses capture; other fingers cannot steal it.
+   c.onpointerdown=e=>{
+    if(stage.canvas!==c||stage.drag!==null||e.button!==0)return;
+    stage.drag={id:e.pointerId,x:e.clientX};
+    try{c.setPointerCapture?.(e.pointerId);}catch(_){stage.drag=null;}
+   };
+   c.onpointermove=e=>{
+    if(stage.canvas!==c||stage.drag?.id!==e.pointerId)return;
+    stage.spin+=(e.clientX-stage.drag.x)*.012;stage.drag.x=e.clientX;
+   };
+   c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{
+    if(stage.canvas===c&&stage.drag?.id===e.pointerId)stage.drag=null;
+   };
    stage.last=performance.now();
    // Compare CSS dimensions, not rounded backing pixels (fractional DPR and height-only resize).
    let lastW=0,lastH=0;
@@ -761,7 +771,7 @@
    make(p).then(swap).catch(e=>console.warn("Avatar preview:",e.message||e));
   }
   function stageClose(){
-   cancelAnimationFrame(stage.raf);stage.token++;
+   cancelAnimationFrame(stage.raf);stage.token++;stage.drag=null;
    if(stage.inst){stage.inst.wrapper.removeFromParent();release(stage.inst);stage.inst=null;}
    if(stage.renderer){stage.renderer.dispose();stage.renderer.forceContextLoss?.();stage.renderer=null;}
    stage.canvas?.remove();stage.canvas=null; // 잃은 문맥은 되살릴 수 없으니 다음에 새 캔버스

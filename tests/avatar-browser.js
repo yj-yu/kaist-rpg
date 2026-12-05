@@ -52,6 +52,21 @@ module.exports=async({browser,base,out})=>{
    assert.equal(await page.evaluate(()=>__g.avatar.profile.feet),"m-casualhoodie-feet");
    assert.equal(await feetLabel.textContent(),"후드티 1/1","preview labels must reflect automatically repaired shoes");
    assert(await feetNext.isDisabled()&&await feetPrev.isDisabled());
+   // Real wardrobe canvas: an extra finger must not take ownership or release the first drag.
+   const captureOrder=await wardrobe.locator("#avatar-preview").evaluate(c=>{
+    const captured=[],original=c.setPointerCapture;
+    c.setPointerCapture=id=>captured.push(id);
+    const send=(type,id,x)=>c.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:"touch",clientX:x,button:0,bubbles:true}));
+    try{
+     send("pointerdown",11,10);send("pointerdown",22,100);
+     send("pointermove",22,200);send("pointercancel",22,200);
+     send("pointerdown",33,300); // first finger still owns the preview
+     send("lostpointercapture",11,10);
+     send("pointerdown",44,40);send("pointerup",44,40);
+     return captured;
+    }finally{c.setPointerCapture=original;}
+   });
+   assert.deepEqual(captureOrder,[11,44],"wardrobe rotation belongs to one pointer until capture ends");
    // The renderer must not reset its backing buffer every frame at fractional DPR.
    // A CSS height-only change must update both buffer and projection.
    if(!mobile){
