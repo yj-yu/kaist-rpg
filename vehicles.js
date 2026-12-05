@@ -1074,7 +1074,7 @@
         }
       }
     }
-    let claimedCar=null, pendingClaim=false;
+    let claimedCar=null, pendingClaim=false, entryEpoch=0;
     K.on("netStatus", ({state})=>{
       // A background tab may reconnect without a single animation frame in between.
       if (state!=="online") { claimedCar=null; pendingClaim=false; return; }
@@ -1124,11 +1124,19 @@
       }
       const key=K.net?.online && K.vehicles.networkId(v);
       if (key) {
+        const epoch=entryEpoch;
         pendingClaim=true;
         K.net.claimVehicle(key, granted=>{
           pendingClaim=false;
+          // A forced release (including death before boarding) cancels the intent,
+          // even if the player has already recovered when the server replies.
+          if (epoch!==entryEpoch) {
+            if (granted) K.net.releaseVehicle(key,v);
+            return;
+          }
           if (!granted) { K.toast?.(L("이미 다른 플레이어가 타고 있습니다.","Another player has this vehicle.")); return; }
-          if (!active && !transition && !K.combat.down && nearest()===v) beginEntry(v);
+          if (!active && !passenger && !transition && !K.combat.down && !K.combat.recovering &&
+              !K.waterbirds?.possessed && nearest()===v) beginEntry(v);
           if (transition?.vehicle===v) claimedCar=v;
           else K.net.releaseVehicle(key,v);
         });
@@ -1400,6 +1408,7 @@
       return null;
     }
     function releasePlayer() {
+      entryEpoch++;
       special.lift=special.boost=false;
       if (passenger) {
         const cab=passenger; passenger=null; setCabRiders(cab,cab.remoteRiders||0);
