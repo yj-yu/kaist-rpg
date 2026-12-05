@@ -1,11 +1,11 @@
 # 연구실 탐험 도감 — 공개 자료 및 위치
 
-2026-12-05 기준, 19개 학과·대학원에 걸쳐 246개 연구실 체험을 수록한다. 이전 235개에 물리학과와 뇌인지과학과의 공개 연구실·위치 자료를 확인한 11개를 추가했다. 연구실 명칭·연구 분야·공개 장소만 게임에 표시하며, 교수·연구원 이름이나 개인 연락처는 표시하지 않는다. 이 목록은 전체 KAIST 연구실 명부가 아니다. 모든 이야기는 연구 주제에 착안한 가상 체험이다.
+2026-12-05 기준, 19개 학과·대학원에 걸쳐 261개 연구실 체험을 수록한다. 이전 246개에 뇌인지과학과 13개와 문화기술대학원 2개를 추가하고 기존 8개 연구실의 공개 위치를 갱신했다. 연구실 명칭·연구 분야·공개 장소만 게임에 표시하며, 교수·연구원 이름이나 개인 연락처는 표시하지 않는다. 이 목록은 전체 KAIST 연구실 명부가 아니다. 모든 이야기는 연구 주제에 착안한 가상 체험이다.
 
 ## 이번 확대의 조사 기준
 
 - 신규 87개 중 연구실/연구자 홈페이지에서 내용 확인 75개, 일부만 확인 7개, 직접 열람 불가 5개. 일부·열람 불가 항목은 학과 공식 목록/프로필 등 읽을 수 있는 공개 자료로 보완했다. 링크 열람 성공이 실제 연구실 방문이나 최신 배정 확인을 의미하지는 않는다.
-- 기존 연구실을 포함하여 공개된 개별 장소 194개, 학과 안내 거점 52개. 공개 사무실 57개, 공개 연구실/그룹 주소 39개, 공개 목록 위치 92개, 건물만 공개 6개. 사무실 주소는 실험실 주소와 다르므로 별도 표시한다.
+- 기존 연구실을 포함하여 공개된 개별 장소 216개, 학과 안내 거점 45개. 공개 사무실 71개, 공개 연구실/그룹 주소 46개, 공개 목록 위치 92개, 건물만 공개 7개. 사무실 주소는 실험실 주소와 다르므로 별도 표시한다.
 - 실제 연구실 건물이 공개되어 있으면 그 건물을 사용한다. W8 연구실처럼 학과동과 다른 경우에도 해당 위치로 이동한다. E3-1/2는 현재 지도 E3로 연결하며 공개 표기는 유지한다. 개별 위치 미확인 항목은 학과 거점에서 가상 체험만 제공하고 호실을 추정하지 않는다.
 - 연구실 자체 홈페이지/위치 근거 링크는 게임의 도감과 건물 카드에 제공한다. 원문 웹사이트에 구성원 정보가 있을 수 있지만 게임에는 가져오지 않는다. 모든 미니게임은 기존 지도 건물 외곽 8m 이내에서 진행하며 실제 실험실 출입·장비 조작을 제공하지 않는다.
 - 출처 중 자체 홈페이지의 본문만으로 주소가 확인되지 않는 경우에는 별도 공식 목록·프로필의 주소를 사용한다. 연구자 개인 페이지의 주소는 공개 사무실로 표시한다.
@@ -14,10 +14,10 @@
 
 | 학과 | 수록 | 개별 위치 공개 | 학과 거점 |
 |---|---:|---:|---:|
-| 항공우주공학과 | 22 | 20 | 2 |
+| 항공우주공학과 | 22 | 21 | 1 |
 | 전기및전자공학부 | 58 | 58 | 0 |
-| 전산학부 | 37 | 36 | 1 |
-| 기계공학과 | 17 | 11 | 6 |
+| 전산학부 | 37 | 37 | 0 |
+| 기계공학과 | 17 | 14 | 3 |
 | 신소재공학과 | 25 | 16 | 9 |
 | 생명화학공학과 | 7 | 6 | 1 |
 | 물리학과 | 10 | 10 | 0 |
@@ -28,10 +28,10 @@
 | 산업및시스템공학과 | 8 | 7 | 1 |
 | 건설및환경공학과 | 5 | 4 | 1 |
 | 산업디자인학과 | 6 | 6 | 0 |
-| 문화기술대학원 | 7 | 1 | 6 |
+| 문화기술대학원 | 9 | 5 | 4 |
 | 원자력및양자공학과 | 5 | 0 | 5 |
 | 수리과학과 | 1 | 0 | 1 |
-| 뇌인지과학과 | 7 | 7 | 0 |
+| 뇌인지과학과 | 20 | 20 | 0 |
 | 과학기술정책대학원 | 3 | 0 | 3 |
 
 ## 항공우주공학과
@@ -59,7 +59,7 @@
 | 항공우주통신 및 응용지능 연구실 | 위성통신·영상 지능 | N7-2 4308호 | 공개 사무실 (실험실 호실 미확인) | 끊어진 위성 인터넷 | [연구실/위치](https://ae.kaist.ac.kr/boards/view/board_lab/92) |
 | 우주테스트 및 탑재체 센서 연구실 | 우주 센서·광학 관측 | N7-2 1307-2호 | 공개 사무실 (실험실 호실 미확인) | 별빛을 숨긴 센서 오류 | [연구실/위치](https://ae.kaist.ac.kr/boards/view/board_lab/13625) |
 | 위성항법시스템 연구실 | 위성 항법 | N7-2 | 학과 안내 거점 (개별 위치 미확인) | 길 잃은 캠퍼스 지도 | [연구실/위치](https://ae.kaist.ac.kr/boards/lists/board_lab) · [학과 안내](https://admission.kaist.ac.kr/graduate/about/sub02) |
-| 우주 구조 및 하드웨어 시스템 연구실 | 우주 구조물·하드웨어 | N7-2 | 학과 안내 거점 (개별 위치 미확인) | 가상 태양전지판 조립 | [연구실/위치](https://ae.kaist.ac.kr/boards/lists/board_lab) · [학과 안내](https://admission.kaist.ac.kr/graduate/about/sub02) |
+| 우주 구조 및 하드웨어 시스템 연구실 | 우주 구조물·하드웨어 | W13 7층 | 공개 연구실/그룹 주소 | 가상 태양전지판 조립 | [연구실/위치](https://sshs.kaist.ac.kr/sub/contact.html) · [홈페이지](https://sshs.kaist.ac.kr/) |
 
 ## 전기및전자공학부
 
@@ -145,7 +145,7 @@
 | 기계학습 및 비전 연구실 | 인공지능·컴퓨터 비전 | E3-5 205호 | 공개 사무실 (실험실 호실 미확인) | 두 카메라의 단서 | [연구실/위치](https://cs.kaist.ac.kr/people/facultyVisualComputing) |
 | 컴퓨터 그래픽스 및 가시화 연구실 | 그래픽스·의료영상·가시화 | E3-1 2404호 → E3 | 공개 사무실 (실험실 호실 미확인) | 단층 영상 전시 복구 | [연구실/위치](https://cs.kaist.ac.kr/people/facultyVisualComputing) |
 | 강인 지능 및 로보틱스 연구실 | 로봇 학습·강인 지능 | E3-1 2429호 → E3 | 공개 연구실/그룹 주소 | 실패한 로봇의 재계획 | [연구실/위치](https://rirolab.kaist.ac.kr/) · [홈페이지](https://rirolab.kaist.ac.kr/) (내용 확인) |
-| 인터랙션 연구실 | 인터랙티브 컴퓨팅·AI | E3 | 학과 안내 거점 (개별 위치 미확인) | 사용자 화면의 미세 오류 | [연구실/위치](https://cs.kaist.ac.kr/research/labs) · [학과 안내](https://admission.kaist.ac.kr/graduate/about/sub02) |
+| 인터랙션 연구실 | 인터랙티브 컴퓨팅·AI | N1 624호 | 공개 연구실/그룹 주소 | 사용자 화면의 미세 오류 | [연구실/위치](https://www.kixlab.org/) · [홈페이지](https://www.kixlab.org/) |
 | 자연언어처리 및 계산언어학 연구실 | 자연어처리·계산언어학 | E3-1 2415호 → E3 | 공개 사무실 (실험실 호실 미확인) | 사라진 문장 토큰 | [연구실/위치](https://cs.kaist.ac.kr/research/labView?menu=65&sn=81) · [홈페이지](https://nlpcl.kaist.ac.kr/) (일부만 확인) |
 | AI² Lab | IoT·기계학습·지능형 시스템 | N1 924호 | 공개 연구실/그룹 주소 | 스마트 공간의 단서 | [연구실/위치](https://www.ai2lab.kaist.ac.kr/) · [홈페이지](https://www.ai2lab.kaist.ac.kr/) (내용 확인) |
 | 프로그래밍 언어 연구실 | 프로그래밍 언어·컴파일러·프로그램 분석 | E3-1 4409, 4410호 → E3 | 공개 연구실/그룹 주소 | 명령어로 완성하는 가상 프로그램 | [연구실/위치](https://plrg.kaist.ac.kr/) · [홈페이지](https://plrg.kaist.ac.kr/) (내용 확인) |
@@ -175,10 +175,10 @@
 | Advanced Thermal and Energy Transport Laboratory | 열수송·에너지 | N7 5113호 | 공개 목록 위치 | 열전도 해석 격자 | [연구실/위치](https://semicon.kaist.ac.kr/sub02) |
 | 차세대 패키징 및 박막 연구실 | 박막·패키징 역학 | N7 7103호 | 공개 목록 위치 | 패키지 층간 모듈 | [연구실/위치](https://semicon.kaist.ac.kr/sub02) |
 | 휴먼-로봇 인터랙션 연구실 | 소프트 로봇·햅틱 | N7 7120호 | 공개 연구실/그룹 주소 | 햅틱 인터페이스 균형 | [연구실/위치](https://irobot.kaist.ac.kr/contact.php) · [홈페이지](https://irobot.kaist.ac.kr/contact.php) (내용 확인) |
-| 웨어러블로봇연구실 | 보행보조·웨어러블 로봇 | N7 | 학과 안내 거점 (개별 위치 미확인) | 가상 보행 안정성 | [연구실/위치](https://me.kaist.ac.kr/research/research_010100.html) · [학과 안내](https://admission.kaist.ac.kr/graduate/about/sub02) |
-| 로봇 제어 & 설계 연구실 | 동적 로봇·보행 제어 | N7 | 학과 안내 거점 (개별 위치 미확인) | 동적 로봇 실내 경로 | [연구실/위치](https://me.kaist.ac.kr/research/research_010100.html) · [학과 안내](https://admission.kaist.ac.kr/graduate/about/sub02) |
+| 웨어러블로봇연구실 | 보행보조·웨어러블 로봇 | N7-3 3206호 | 공개 사무실 (실험실 호실 미확인) | 보행 보조기의 관절 자세 | [연구실/위치](https://robotics.kaist.ac.kr/bbs/board.php?bo_table=sub5_5&page=1&sca=&sfl=&sod=asc&sop=and&sst=wr_datetime&stx=) · [홈페이지](https://robotics.kaist.ac.kr/) |
+| 로봇 제어 & 설계 연구실 | 동적 로봇·보행 제어 | N9 4150호 | 공개 연구실/그룹 주소 | 가상 로봇의 관절 운동학 | [연구실/위치](https://www.dynamicrobot.kaist.ac.kr/contact-1) · [홈페이지](https://www.dynamicrobot.kaist.ac.kr/) |
 | 필드 인공지능 및 로보틱스 연구실 | 임무계획·로봇 인지 | N7 | 학과 안내 거점 (개별 위치 미확인) | 재난훈련 가상 로봇팀 | [연구실/위치](https://me.kaist.ac.kr/research/research_010100.html) · [학과 안내](https://admission.kaist.ac.kr/graduate/about/sub02) |
-| 시각 지능 연구실 | 3D 인지·자율주행 | N7 | 학과 안내 거점 (개별 위치 미확인) | 교차로의 두 센서 | [연구실/위치](https://me.kaist.ac.kr/research/research_010100.html) · [학과 안내](https://admission.kaist.ac.kr/graduate/about/sub02) |
+| 시각 지능 연구실 | 3D 인지·자율주행 | N7-4 5123호 | 공개 연구실/그룹 주소 | 시각 센서 신호 보정 | [연구실/위치](https://vi.kaist.ac.kr/pages/contact/) · [홈페이지](https://vi.kaist.ac.kr/) |
 | 산업 인공지능 연구실 | 산업 AI·물리 기반 AI | N7 | 학과 안내 거점 (개별 위치 미확인) | 가상 설비 이상 분류 | [연구실/위치](https://me.kaist.ac.kr/research/research_010100.html) · [학과 안내](https://admission.kaist.ac.kr/graduate/about/sub02) |
 | JDL 적층제조 및 반도체 융합 공정 연구실 | 적층제조·3D/4D 프린팅·반도체 융합 공정 | N7 7115호 | 공개 연구실/그룹 주소 | 뒤틀린 프린팅 모형 | [연구실/위치](https://sse.kaist.ac.kr/research-laboratory/) · [홈페이지](https://jdl.kaist.ac.kr/) (내용 확인) |
 | 메카트로닉스 시스템 및 제어 연구실 | 메카트로닉스·모터 제어·배터리 관리 | N25 3439–3445호 | 공개 연구실/그룹 주소 | 균형을 잃은 제어 플랫폼 | [연구실/위치](https://msc.kaist.ac.kr/) · [홈페이지](https://msc.kaist.ac.kr/) (내용 확인) |
@@ -334,11 +334,14 @@
 |---|---|---|---|---|---|
 | Music and Audio Computing Lab | 음악 AI·오디오 계산 | N25 3236호 | 공개 목록 위치 | 가상 리듬 생성 실험 | [연구실/위치](https://mac.kaist.ac.kr/) · [홈페이지](https://mac.kaist.ac.kr/) (내용 확인) |
 | Digital Heritage Lab | 문화유산 디지털화 | N25 | 학과 안내 거점 (개별 위치 미확인) | 잊힌 문화유산 픽셀 | [연구실/위치](https://ct.kaist.ac.kr/boards/lists/lab_board_en) · [학과 안내](https://admission.kaist.ac.kr/graduate/about/sub02) |
-| Lifelike Avatar and Agent Lab | 가상 캐릭터·에이전트 | N25 | 학과 안내 거점 (개별 위치 미확인) | 아바타의 길 찾기 | [연구실/위치](https://ct.kaist.ac.kr/boards/lists/lab_board_en) · [학과 안내](https://admission.kaist.ac.kr/graduate/about/sub02) |
+| Lifelike Avatar and Agent Lab | 가상 캐릭터·에이전트 | N5 2333호 | 공개 사무실 (실험실 호실 미확인) | 아바타의 말단 자세 조정 | [연구실/위치](https://lava.kaist.ac.kr/?page_id=90) · [홈페이지](https://lava.kaist.ac.kr/) |
 | Visual Media Lab | 시각 미디어 | N25 | 학과 안내 거점 (개별 위치 미확인) | 영상 프레임의 네 가지 오류 | [연구실/위치](https://ct.kaist.ac.kr/boards/lists/lab_board_en) · [학과 안내](https://admission.kaist.ac.kr/graduate/about/sub02) |
-| Games and Life Lab | 게임과 일상 | N25 | 학과 안내 거점 (개별 위치 미확인) | 게임 UX 테스트 | [연구실/위치](https://ct.kaist.ac.kr/boards/lists/lab_board_en) · [학과 안내](https://admission.kaist.ac.kr/graduate/about/sub02) |
+| Games and Life Lab | 게임과 일상 | N25 3222호 | 공개 연구실/그룹 주소 | 게임 UX 테스트 | [연구실/위치](https://www.gamesandlifelab.com/) · [홈페이지](https://www.gamesandlifelab.com/) |
 | Ubiquitous Virtual Reality Lab | 가상현실 | N25 | 학과 안내 거점 (개별 위치 미확인) | 가상 공간 내비게이션 | [연구실/위치](https://ct.kaist.ac.kr/boards/lists/lab_board_en) · [학과 안내](https://admission.kaist.ac.kr/graduate/about/sub02) |
 | Digital Humanities and Story Design Lab | 디지털인문학·스토리 디자인 | N25 | 학과 안내 거점 (개별 위치 미확인) | 가상 기록의 패턴 | [연구실/위치](https://ct.kaist.ac.kr/boards/lists/lab_board_en) · [학과 안내](https://admission.kaist.ac.kr/graduate/about/sub02) |
+
+| Visual Cognition Lab | 시각 인지, 시각 지각 | N5 2342호 | 공개 연구실/그룹 주소 | 가상 시각 자극 분류 | [연구실/위치](https://vcl.kaist.ac.kr/contact) · [홈페이지](https://vcl.kaist.ac.kr/) |
+| HCI Tech Lab | 인간-컴퓨터 상호작용, 인터랙션 기술 | N5 | 공개 건물 | 가상 인터랙션 장치 조작 | [연구실/위치](https://hcitech.org/contact) · [홈페이지](https://hcitech.org/) |
 
 ## 원자력및양자공학과
 
@@ -360,14 +363,28 @@
 
 | 연구실 | 공개 연구 분야 | 자료상 위치 → 게임 건물 | 정밀도 | 미니게임 | 출처 |
 |---|---|---|---|---|---|
-| 뇌기계지능 연구실 | 계산신경과학·강화학습 | E16-1 404호 | 공개 연구실/그룹 주소 | 가상 에이전트의 보상 경로 | [연구실/위치](https://starlibrary.org/research/laboratoryDetail?mngNo=108) |
+| 뇌기계지능 연구실 | 계산신경과학·강화학습 | W13 4층 | 공개 연구실/그룹 주소 | 가상 에이전트의 보상 경로 | [연구실/위치](https://aibrain.kaist.ac.kr/contact) · [홈페이지](https://aibrain.kaist.ac.kr/) |
 
-| 인지 지능 연구실 | 인지 지능·신경망·뇌와 인공지능 | E22 | 건물만 확인 | 인지 에이전트의 탐색 | [위치](https://cogi.kaist.ac.kr/position/) · [홈페이지](https://cogi.kaist.ac.kr/) |
+| 인지 지능 연구실 | 인지 지능·신경망·뇌와 인공지능 | E22 | 공개 건물 | 인지 분류기의 가중치 학습 | [연구실/위치](https://cogi.kaist.ac.kr/position/) · [홈페이지](https://cogi.kaist.ac.kr/) |
 | 사회성 및 정서 연구실 | 정서·사회적 행동의 신경 기반 | E7 5109호 | 공개 사무실 (실험실 호실 미확인) | 가상 사회적 신호 연결 | [위치](https://bcs.kaist.ac.kr/sub020101) |
 | 뇌-신경질환 연구실 | 뇌·신경퇴행성 질환 | E7 | 건물만 확인 | 합성 신호의 기준선 찾기 | [위치](https://sites.google.com/view/kamlab) · [홈페이지](https://sites.google.com/view/kamlab) |
 | 시각 신경과학 연구실 | 시각 처리·신경동역학 | E7 5108호 | 공개 사무실 (실험실 호실 미확인) | 움직이는 시각 표적 추적 | [위치](https://bcs.kaist.ac.kr/sub020101) · [홈페이지](https://soohyunparklab.org/) |
 | 수면유전학 연구실 | 수면·생체 리듬의 유전학 | E7 5107호 | 공개 사무실 (실험실 호실 미확인) | 사라진 리듬 신호 | [위치](https://bcs.kaist.ac.kr/sub020101) |
 | 노화 리프로그래밍 연구실 | 노화·세포 리프로그래밍 | E7 3103호 | 공개 사무실 (실험실 호실 미확인) | 합성 세포 영상 정합 | [위치](https://bcs.kaist.ac.kr/sub020101) · [홈페이지](https://www.yanglab.net/) |
+
+| 의사결정 뇌동역학 연구실 | 의사결정, 뇌 동역학 | W13 402호 | 공개 연구실/그룹 주소 | 가상 의사결정 경계 | [연구실/위치](https://raphe.kaist.ac.kr/contactus) · [홈페이지](https://raphe.kaist.ac.kr/) |
+| 행동 지능 연구실 | 행동 지능, 신경계 | W13 502-7호 | 공개 사무실 (실험실 호실 미확인) | 행동 선택 모형 학습 | [연구실/위치](https://bcs.kaist.ac.kr/sub020101) |
+| 뇌 인터페이스 및 신경보철 연구실 | 뇌 인터페이스, 신경보철 | W13 502-9호 | 공개 사무실 (실험실 호실 미확인) | 가상 보철 로봇의 자세 | [연구실/위치](https://bcs.kaist.ac.kr/sub020101) |
+| 뇌 복구 및 오가노이드 지능 연구실 | 뇌 복구, 오가노이드 지능 | W13 502-5호 | 공개 사무실 (실험실 호실 미확인) | 가상 연결망의 활성 확산 | [연구실/위치](https://bcs.kaist.ac.kr/sub020101) |
+| 뇌-신체 상호작용 및 의식 연구실 | 뇌-신체 상호작용, 의식 | W13 402-8호 | 공개 사무실 (실험실 호실 미확인) | 가상 신체 신호의 시간 필터 | [연구실/위치](https://bcs.kaist.ac.kr/sub020101) |
+| 유연 신경전자 연구실 | 유연 신경전자 | W13 502-11호 | 공개 사무실 (실험실 호실 미확인) | 유연 센서의 가상 신호 처리 | [연구실/위치](https://bcs.kaist.ac.kr/sub020101) |
+| 이론 및 계산 신경과학 연구실 | 이론, 계산 신경과학 | W13 402-7호 | 공개 사무실 (실험실 호실 미확인) | 계산 신경 모형 분류 | [연구실/위치](https://bcs.kaist.ac.kr/sub020101) |
+| 신경전자 보철 연구실 | 신경전자, 보철 | W13 402-9호 | 공개 사무실 (실험실 호실 미확인) | 신경전자 가상 신호 추정 | [연구실/위치](https://bcs.kaist.ac.kr/sub020101) |
+| 계산 및 네트워크 신경과학 연구실 | 계산 및 네트워크 신경과학 | W13 | 공개 사무실 (실험실 호실 미확인) | 뇌 연결망 모형의 확산 | [연구실/위치](https://bcs.kaist.ac.kr/sub020101) |
+| 사회적 마음과 뇌 연구실 | 사회적 인지, 뇌 | W13 402-11호 | 공개 사무실 (실험실 호실 미확인) | 가상 사회 연결망 정보 전달 | [연구실/위치](https://bcs.kaist.ac.kr/sub020101) |
+| 기억과 인지 연구실 | 기억, 인지 | W13 502-6호 | 공개 사무실 (실험실 호실 미확인) | 가상 기억 표본 분류 | [연구실/위치](https://bcs.kaist.ac.kr/sub020101) |
+| 하드웨어 인공지능 연구실 | 인공지능 하드웨어 | W13 502-4호 | 공개 사무실 (실험실 호실 미확인) | 작은 정수 신경망 회로 | [연구실/위치](https://bcs.kaist.ac.kr/sub020101) |
+| 신경회로 및 계산 연구실 | 신경회로, 계산 | W13 502-5호 | 공개 사무실 (실험실 호실 미확인) | 합성 신경회로 활성 경로 | [연구실/위치](https://bcs.kaist.ac.kr/sub020101) |
 
 ## 과학기술정책대학원
 
@@ -381,5 +398,12 @@
 
 - [뇌인지과학과 연구실 목록](https://bcs.kaist.ac.kr/korean/sub0401), [교수진 공개 위치](https://bcs.kaist.ac.kr/sub020101)를 참고했다. 실제 공간 사용과 공개 주소는 다를 수 있다.
 - 인지 지능 연구실: E22 확인, 홈페이지 간 호실 A202-1/A202-2 차이 때문에 건물 단위 표시. BRaIN Lab: E7 3층 안내를 참고하되 호실 단정하지 않음. SQNL: 공개 페이지 간 호실 차이 때문에 E6-2 건물 단위 표시.
-- 게임 지도에는 W13 메타융합관 코드가 없다. W13에 공개 사무실이 있는 Decision Brain Dynamics, Behavioral Intelligence, Brain Interfaces & Neural Prosthetics, Brain Repair & Organoid Intelligence, Brain-Body Interactions and Consciousness, Soft NeuroElectronics, Theoretical & Computational Neuroscience, Neuro-Electronics Prosthetics, Computational and Network Neuroscience, Social Mind & Brain, Memory & Cognition, Hardware AI, Neural Circuits & Computation 연구 그룹은 후보 목록으로만 남긴다. 기존 뇌기계지능 연구실은 이전 공개 연구실 주소 E16-1과 최신 공개 사무실 주소가 다르므로 이전 여부 확인 전 기존 위치를 유지한다.
+- W13, N29의 기존 건물 윤곽에 공식 번호를 연결했다. W13의 13개 후보를 등록하고 뇌기계지능 연구실의 W13 4층 공개 주소를 반영했다. 사무실은 실험실 호실로 해석하지 않는다.
 - 전체 KAIST 연구실 전수 조사가 끝났다는 뜻은 아니다. 학과별 명부와 지도 미등록 건물은 추가 확인이 필요하다.
+
+## 추가 위치 검증 기록
+
+- [뇌인지과학과 공식 연구실 목록](https://bcs.kaist.ac.kr/korean/sub0401), [공개 사무실 목록](https://bcs.kaist.ac.kr/sub020101), [문화기술대학원 연구실 목록](https://ct.kaist.ac.kr/boards/lists/lab_board_en), [학과 위치 안내](https://ct.kaist.ac.kr/pages/sub/sub0103)를 참고했다.
+- HCI Tech Lab은 공개 페이지의 호실 불일치로 N5만 표시했다. 웨어러블로봇연구실과 LAVA Lab은 공개 사무실 주소이며 현재 실험실 배정은 독립 확인하지 않았다.
+- W13 7층 공개 주소와 기존 지도의 4층 높이 근사치가 불일치한다. 번호와 위치만 정정했으며 외관 및 내부 층수는 미검증이다.
+- [위치 감사 및 미확인 목록](RESEARCH_LOCATION_AUDIT.md)을 유지한다. 신규 모형 실험은 실제 연구 장비, 데이터, 프로토콜을 사용하지 않는다.
