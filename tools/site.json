@@ -18,77 +18,26 @@
  "campus_relation": null,
  "campus_way": 73679850,
  "overrides_osm": {
-  "1524891713": {
-   "n": "세종관",
-   "en": "Sejong Hall",
-   "k": "dorm"
-  },
-  "1525077034": {
-   "n": "응용실험동물연구동",
-   "en": "Laboratory Animal Research Building",
+  "49931908": {
+   "n": "PP동",
+   "en": "PP Building",
    "k": "lab"
-  },
-  "1527207788": {
-   "n": "중앙분석센터",
-   "en": "KAIST Analysis Center",
-   "k": "lab"
-  },
-  "1527786067": {
-   "n": "노천극장",
-   "en": "Open-air Theater",
-   "k": "club",
-   "fl": 1
-  },
-  "504247912": {
-   "n": "학생기숙사",
-   "en": "Student Dormitory",
-   "k": "dorm"
   },
   "78058776": {
    "n": "KAIST 어린이집",
    "en": "KAIST Daycare Center",
    "k": "admin"
   },
-  "1257679880": {
-   "n": "메타융합관1",
-   "en": "Meta-Convergence Hall 1 (W13)",
-   "k": "lecture"
-  },
-  "1501660296": {
-   "n": "메타융합관2",
-   "en": "Meta-Convergence Hall 2 (N29)",
-   "k": "lecture"
-  },
-  "49931908": {
-   "n": "PP동",
-   "en": "PP Building",
-   "k": "lab"
-  },
-  "1526087617": {
-   "n": "스마트도시센터",
-   "en": "Smart City Center",
-   "k": "lab"
-  },
-  "1525253289": {
-   "n": "지오센트리퓨지 실험센터",
-   "en": "Geo-centrifuge Experiment Center",
-   "k": "lab"
-  },
-  "1524527051": {
-   "n": "주차빌딩",
-   "en": "Parking Garage",
-   "k": "admin"
+  "504247912": {
+   "n": "학생기숙사",
+   "en": "Student Dormitory",
+   "k": "dorm"
   },
   "540132003": {
    "n": "운동장 관람석",
    "en": "Field Grandstand",
    "k": "club",
    "fl": 1
-  },
-  "1527188981": {
-   "n": "창고",
-   "en": "Warehouse",
-   "k": "admin"
   },
   "543304601": {
    "n": "정보전자공학동",
@@ -115,10 +64,63 @@
    "en": "Information & Electronics Building (E3)",
    "k": "lecture"
   },
+  "1257679880": {
+   "n": "메타융합관1",
+   "en": "Meta-Convergence Hall 1 (W13)",
+   "k": "lecture",
+   "d": "W13"
+  },
+  "1501660296": {
+   "n": "메타융합관2",
+   "en": "Meta-Convergence Hall 2 (N29)",
+   "k": "lecture",
+   "d": "N29"
+  },
+  "1524527051": {
+   "n": "주차빌딩",
+   "en": "Parking Garage",
+   "k": "admin"
+  },
   "1524577604": {
    "n": "정보전자공학동",
    "en": "Information & Electronics Building (E3)",
    "k": "lecture"
+  },
+  "1524891713": {
+   "n": "세종관",
+   "en": "Sejong Hall",
+   "k": "dorm"
+  },
+  "1525077034": {
+   "n": "응용실험동물연구동",
+   "en": "Laboratory Animal Research Building",
+   "k": "lab"
+  },
+  "1525253289": {
+   "n": "지오센트리퓨지 실험센터",
+   "en": "Geo-centrifuge Experiment Center",
+   "k": "lab"
+  },
+  "1526087617": {
+   "n": "스마트도시센터",
+   "en": "Smart City Center",
+   "k": "lab"
+  },
+  "1527188981": {
+   "n": "창고",
+   "en": "Warehouse",
+   "k": "admin"
+  },
+  "1527207788": {
+   "n": "중앙분석센터",
+   "en": "KAIST Analysis Center",
+   "k": "lab"
+  },
+  "1527786067": {
+   "n": "노천극장",
+   "en": "Open-air Theater",
+   "k": "club",
+   "fl": 1
   }
  },
  "_overrides_osm_note": "2026-12-05 카카오맵 건물 표기와 OSM 태그(주차빌딩, 관람석, 창고)로 확인한 이름. 정보전자공학동 날개들은 카카오 주소 표기 E3-2 기준.",

@@ -59,6 +59,15 @@
   /* 퀘스트: 건물 데이터에서 바로 만든다(학교가 바뀌어도 그대로 돈다) */
   K.onBuilt(function () {
     const inside = K.buildings.filter(B => B.b.in && (B.b.n || B.b.d));
+    // Preserve visits when these existing OSM footprints receive official numbers.
+    let migrated = false;
+    for (const [osm, code] of [[1257679880, "W13"], [1501660296, "N29"]]) {
+      const previous = "osm" + osm;
+      if (!inside.some(B => B.b.osm === osm && B.b.d === code) || !Object.hasOwn(S.seen, previous)) continue;
+      if (!S.seen[code]) S.seen[code] = S.seen[previous];
+      delete S.seen[previous]; migrated = true;
+    }
+    if (migrated) save();
     const zone = z => inside.filter(B => (B.b.d || "")[0] === z);
     const kind = k => inside.filter(B => B.b.k === k);
     const Q = R.quests = [

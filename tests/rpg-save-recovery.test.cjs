@@ -5,9 +5,9 @@ async function run(source, assert) {
   const check=(v,m)=>{assert(v,m);n++;};
   const SAVE="kaist.rpg.v1";
   const B={b:{d:"E9",in:true,k:"library"},i:0};
-  async function boot(raw, blocked=false) {
+  async function boot(raw, blocked=false, buildings=[B]) {
     let written=null; const hooks=[], events=[], writes=[], eventWrites=[];
-    const K={buildings:[B],onBuilt(fn){hooks.push(fn);},emit(type,v){events.push([type,v]);eventWrites.push({type,v,save:written});}};
+    const K={buildings,onBuilt(fn){hooks.push(fn);},emit(type,v){events.push([type,v]);eventWrites.push({type,v,save:written});}};
     const storage={getItem(){if(blocked)throw Error("blocked");return raw;},setItem(key,val){if(blocked)throw Error("blocked");if(key===SAVE){written=JSON.parse(val);writes.push(written);}}};
     const facts={facts:[{t:"first"}],kind:{library:[{t:"library"}],other:[{t:"other"}]}};
     new Function("window","I18N","localStorage","fetch",source)({KRPG:K},{L:a=>a,data:a=>a},storage,()=>Promise.resolve({json:()=>Promise.resolve(facts)}));
@@ -73,6 +73,13 @@ async function run(source, assert) {
   check(!a.R.visit(B).first && a.R.state.xp===173,"legacy completed quest not awarded again; eligible unfinished quest recovered");
   check(a.written().done["campus-arcade:v1"].day===2 && a.written().future.keep,"extension ledgers preserved during recovery");
   check(!a.R.visit(B).first && a.R.state.xp===173,"legacy recovery idempotent");
+  const w={b:{d:"W13",osm:1257679880,in:true,k:"lecture"},i:1},n29={b:{d:"N29",osm:1501660296,in:true,k:"lecture"},i:2};
+  a=await boot('{"xp":120,"seen":{"osm1257679880":17,"osm1501660296":19,"N29":21},"done":{"first":1},"facts":[]}',false,[B,w,n29]);
+  check(a.R.state.seen.W13===17&&a.R.state.seen.N29===21,"migrate official building keys");
+  check(Object.keys(a.R.state.seen).length===2&&!a.R.state.seen.osm1257679880&&!a.R.state.seen.osm1501660296,"no duplicate visits");
+  check(a.R.state.xp===120&&a.writes.length===1,"migration preserves XP");
+  check(!a.R.visit(w).first&&!a.R.visit(n29).first&&a.R.state.xp===120,"no duplicate discovery XP");
+  a=await boot(JSON.stringify(a.R.state),false,[B,w,n29]);check(a.writes.length===0&&a.R.state.seen.W13===17,"idempotent migration");
   return n;
 }
 if(typeof require==="function"){
