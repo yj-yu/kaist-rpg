@@ -217,6 +217,23 @@ test("the HTTP game and WebSocket share a port; separate rooms cannot see each o
   for (const path of ["/","/three.min.js","/config.js","/content/ground/grass.jpg","/content/vehicles/distance.json","/fleet-models.js","/campus.json"]) {
     const res=await fetch(base+path,{method:"HEAD"}); assert.equal(res.status,200,path);
   }
+  // The bundled HTTP server must serve the same skeletal assets as Pages.
+  const manifestResponse=await fetch(base+"/avatar-assets/manifest.json");
+  assert.equal(manifestResponse.status,200);
+  assert.match(manifestResponse.headers.get("content-type"),/^application\/json/);
+  const manifest=await manifestResponse.json();
+  const assets=[...Object.values(manifest.bodies).map(b=>b.anims),...manifest.parts.map(p=>p.file)];
+  for (const asset of assets) {
+    const res=await fetch(base+"/avatar-assets/"+asset,{method:"HEAD"});
+    assert.equal(res.status,200,asset);
+    assert.equal(res.headers.get("content-type"),"model/gltf-binary",asset);
+    assert.ok(Number(res.headers.get("content-length"))>12,asset);
+  }
+  const glb=await fetch(base+"/avatar-assets/"+assets[0]);
+  assert.equal(glb.status,200);
+  assert.equal(Buffer.from(await glb.arrayBuffer()).subarray(0,4).toString(),"glTF");
+  for(const denied of ["/avatar-assets/manifest.json.bak","/avatar-assets/parts/missing.glb","/avatar-assets/parts/%2e%2e%2f%2e%2e%2fserver/index.js","/avatar-assets/parts/private.js","/server/index.js"])
+    assert.equal((await fetch(base+denied)).status,404,denied);
   assert.equal((await fetch(base+"/server/index.js")).status,404);
   assert.ok(Object.hasOwn(await (await fetch(base+"/lan-address")).json(), "host"));
   const open = async room => {
