@@ -459,6 +459,43 @@ function checkPeerLocomotion(source){
 }
 
 
+function checkPeerMotionReset(source,netSource){
+ const a=source.indexOf("  function animateRig("),b=source.indexOf("  function animateCrowd(",a);
+ const n=netSource.indexOf("    function updatePeers("),m=netSource.indexOf("    function separateSpawn(",n);
+ const p=netSource.indexOf("    function renderPeer("),q=netSource.indexOf("    function carPose(",p);
+ if([a,b,n,m,p,q].some(i=>i<0))throw Error("peer motion reset functions not found");
+ const run=new Function("assert",`
+ const vec=(x=0,y=0,z=0)=>({x,y,z,set(a,b,c){this.x=a;this.y=b;this.z=c;},copy(v){this.set(v.x,v.y,v.z);}});
+ const rot=()=>({x:0,set(){}});
+ const mesh={position:vec(),rotation:rot(),userData:{figure:{visible:true},legL:{rotation:rot()},legR:{rotation:rot()},armL:{rotation:rot()},armR:{rotation:rot()}},getWorldPosition(v){v.copy(this.position);}};
+ const P={pos:vec()},K={vehicles:{fleet:[]},combat:{resetPunchPose(){}},emit(){}},peers=new Map();
+ const peer={id:"peer",name:"Peer",group:{visible:true},mesh,label:{position:vec()},position:vec(),hp:100,yaw:0,gait:0,swingTime:0,proxy:null,proxyKind:"",pose:{x:0,y:0,z:0,yaw:0,speed:0,hp:100}};
+ peers.set(peer.id,peer);
+ const id="local",state="online",updateCabSeats=()=>{},status=()=>({}),scratch=vec(),seatAmount=()=>0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{};
+ let played;
+ const play=(inst,clip,rate)=>{played={clip,rate};};
+ `+netSource.slice(n,m)+netSource.slice(p,q)+source.slice(a,b)+`
+ const rec={host:mesh,kind:"peer",obj:peer,inst:{},last:vec(),speed:0,first:true,lookKey:"{}"};
+ const pose=(x,speed,hp=100)=>({id:"peer",name:"Peer",x,y:0,z:0,yaw:0,speed,hp});
+ const frame=()=>{renderPeer(peer,.05);animateRig(rec,.05);return played.clip;};
+ updatePeers([pose(0,0)]);assert.equal(frame(),"idle");
+ updatePeers([pose(.5,14)]);assert.equal(frame(),"run");
+ const before=rec.speed;
+ updatePeers([pose(30,0)]);
+ // If the avatar callback runs first, it must not consume the correction before the mesh has moved.
+ animateRig(rec,.05);assert.equal(mesh.position.x<1,true);assert.equal(rec.motionReset,undefined);
+ assert.equal(frame(),"idle","a server position snap must not become a walk animation");
+ assert.equal(rec.speed,0);assert.equal(rec.last.x,30);assert.equal(peer.motionReset,1);
+ updatePeers([pose(30.5,14)]);assert.equal(frame(),"run","motion resumes immediately after a correction");
+ assert.equal(peer.motionReset,1,"normal updates must not reset the gait");
+ updatePeers([pose(31,0,0)]);assert.equal(frame(),"death");
+ updatePeers([pose(31.5,0,100)]);assert.equal(frame(),"idle","even a short respawn correction must clear the old gait");
+ assert.equal(rec.speed,0);assert.equal(peer.motionReset,2);
+ updatePeers([pose(32,7.5)]);assert.equal(frame(),"walk");
+ `);
+ run(assert);
+}
+
 async function checkPlayerRigSwap(source){
  const start=source.indexOf("  function attachPlayer(){"),end=source.indexOf("  function apply(raw)",start);
  const anchorStart=source.indexOf(" function setAnchor("),anchorEnd=source.indexOf("\n",anchorStart);
@@ -518,6 +555,7 @@ checkChatComposition(require("node:fs").readFileSync(require("node:path").join(_
 const avatarSource=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8");
 checkWardrobeWave(avatarSource);
 checkPeerLocomotion(avatarSource);
+checkPeerMotionReset(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
 checkAvatarIntro(avatarSource);
 checkVehicleControlCapture(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkPlayerControlInput(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));

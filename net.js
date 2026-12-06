@@ -90,6 +90,7 @@
         }
         if (peer.hp === 0 && p.hp > 0 || Math.hypot(p.x - peer.position.x, p.z - peer.position.z) > 12) {
           peer.position.set(p.x, p.y, p.z); peer.yaw = p.yaw;
+          peer.motionReset = (peer.motionReset || 0) + 1;
         }
         const sample=p.door,stamp=Array.isArray(sample)?sample.join(","):"";
         if(stamp && stamp!==peer.doorStamp && !p.vehicle && p.hp>0)K.interiors?.receiveDoor(p,sample);
@@ -151,6 +152,7 @@
       if (!mesh.visible || !peer.group.visible) return;
       // The shared punch solver expects the student and its target in scene coordinates.
       mesh.position.copy(v);
+      mesh.userData.avatarMotionReset = peer.motionReset;
       mesh.rotation.set(0, peer.yaw, peer.hp > 0 ? 0 : 1.45, "YXZ");
       if (peer.hp <= 0) mesh.position.y += .22;
       peer.gait += Math.abs(p.speed) * dt * 1.6;

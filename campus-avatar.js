@@ -670,7 +670,11 @@
   K.on?.("netPeerRemoved",mesh=>{rigs.delete(mesh);wanted.delete(mesh);undress(mesh);});
   function animateRig(r,dt){
    const host=r.host;host.getWorldPosition(scratch);
-   if(r.first){r.last.copy(scratch);r.first=false;}
+   // Network position corrections are not locomotion. Reset only after the mesh has rendered the correction.
+   const reset=host.userData.avatarMotionReset;
+   if(r.first||(r.kind==="peer"&&r.motionReset!==reset)){
+    r.last.copy(scratch);r.speed=0;r.first=false;r.motionReset=reset;
+   }
    const v=Math.hypot(scratch.x-r.last.x,scratch.z-r.last.z)/Math.max(dt,1e-3);r.last.copy(scratch);
    r.speed+=(Math.min(v,20)-r.speed)*Math.min(1,dt*6);
    const seat=seatAmount(host);host.userData.figure.visible=false;
