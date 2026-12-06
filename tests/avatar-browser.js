@@ -228,6 +228,38 @@ function checkTouchCameraGestures(source){
  `);run(assert);
 }
 
+function checkVehicleControlCapture(source){
+ const a=source.indexOf('    const fleetKeys ='),b=source.indexOf('    function punch()',a);
+ const c=source.indexOf('    const strike ='),d=source.indexOf('    const tp =',c);
+ if([a,b,c,d].some(x=>x<0))throw Error("vehicle control handlers not found");
+ const check=new Function("assert",`const vehicle={modelId:"roadster"},special={lift:false,boost:false};
+ const K={vehicles:{active:vehicle,transition:null,setSpecial(c,on){special[c]=on;}}};
+ const make=(fleet)=>({dataset:{fleet},events:{},style:{},fail:false,captures:[],addEventListener(n,f){(this.events[n]??=[]).push(f);},setPointerCapture(id){if(this.fail)throw Error("inactive pointer");this.captures.push(id);},fire(n,id,button=0){for(const f of this.events[n]||[])f({pointerId:id,button,clientX:50,clientY:10,timeStamp:0});},getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}});
+ const strikeEl=make(),lift=make("lift"),boost=make("boost"),act=make(),stick=make(),knob={style:{}};
+ let sid=null,sv={x:0,y:0};const touchy=true,document={getElementById(id){return id==="b-punch"?strikeEl:act;},querySelectorAll(){return [lift,boost];}};
+ const punch=()=>{},interact=()=>{},recordInput=()=>{};
+ `+source.slice(a,b)+source.slice(c,d)+`
+ // A failed capture must not throw from the DOM event handler, acquire control, or stop retry.
+ strikeEl.fail=true;strikeEl.fire("pointerdown",10);assert.equal(touchBrake,false);assert.equal(brakePointer,null);
+ strikeEl.fail=false;strikeEl.fire("pointerdown",11,2);assert.equal(touchBrake,false);assert.equal(strikeEl.captures.length,0);
+ strikeEl.fire("pointerdown",12);assert.equal(touchBrake,true);assert.equal(brakePointer,12);
+ strikeEl.fire("pointercancel",13);assert.equal(touchBrake,true);strikeEl.fire("lostpointercapture",12);assert.equal(touchBrake,false);assert.equal(brakePointer,null);
+ for(const [name,el] of [["lift",lift],["boost",boost]]){
+  el.fail=true;el.fire("pointerdown",20);assert.equal(special[name],false);assert.equal(fleetTouch.has(name),false);
+  el.fail=false;el.fire("pointerdown",21,2);assert.equal(special[name],false);assert.equal(el.captures.length,0);
+  el.fire("pointerdown",22);assert.equal(special[name],true);assert.equal(fleetTouch.get(name).id,22);
+  el.fire("pointerup",23);assert.equal(special[name],true);el.fire("lostpointercapture",22);assert.equal(special[name],false);assert.equal(fleetTouch.has(name),false);
+  el.fire("pointerdown",24);assert.equal(special[name],true);
+  K.vehicles.transition={};syncFleetSpecials(vehicle,K.vehicles.transition);assert.equal(special[name],false);assert.equal(fleetTouch.has(name),false);K.vehicles.transition=null;
+ }
+ stick.fire("pointerdown",30,2);assert.equal(sid,null);assert.equal(stick.captures.length,0);
+ stick.fail=true;stick.fire("pointerdown",31);assert.equal(sid,null);
+ stick.fail=false;stick.fire("pointerdown",32);assert.equal(sid,32);assert.equal(sv.y,-.8);
+ stick.fire("pointercancel",32);assert.equal(sid,null);assert.equal(sv.y,0);
+ `);
+ check(assert);
+}
+
 function checkPlayerControlInput(source){
  const start=source.indexOf('    Object.defineProperty(P, "hasControlInput"'),end=source.indexOf("\n    // Chat and other",start);
  if(start<0||end<0)throw Error("player control input getter not found");
@@ -431,6 +463,7 @@ const avatarSource=require("node:fs").readFileSync(require("node:path").join(__d
 checkWardrobeWave(avatarSource);
 checkPeerLocomotion(avatarSource);
 checkAvatarIntro(avatarSource);
+checkVehicleControlCapture(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkPlayerControlInput(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkCameraPointerOwnership(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkStickCaptureFailure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));

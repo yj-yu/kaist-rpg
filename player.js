@@ -342,8 +342,8 @@
     strike.addEventListener("pointerdown", e => {
       const vehicle = K.vehicles.active, transition = K.vehicles.transition;
       syncTouchBrake(vehicle, transition);
-      if (!vehicle || transition || brakePointer !== null) return;
-      strike.setPointerCapture(e.pointerId);
+      if (!vehicle || transition || brakePointer !== null || e.button !== 0) return;
+      try { strike.setPointerCapture(e.pointerId); } catch (_) { return; }
       touchBrake = true; brakePointer = e.pointerId; brakeVehicle = vehicle;
     });
     function releaseBrake(e) { if (e.pointerId === brakePointer) resetBrake(); }
@@ -387,8 +387,8 @@
         button.addEventListener("pointerdown", e => {
           const vehicle = K.vehicles.active, transition = K.vehicles.transition;
           syncFleetSpecials(vehicle, transition);
-          if (!vehicle || transition || fleetTouch.has(control)) return;
-          button.setPointerCapture(e.pointerId);
+          if (!vehicle || transition || fleetTouch.has(control) || e.button !== 0) return;
+          try { button.setPointerCapture(e.pointerId); } catch (_) { return; }
           fleetTouch.set(control, {id:e.pointerId, vehicle});
           K.vehicles.setSpecial(control,true);
         });
@@ -403,7 +403,7 @@
     }
     bindAction(document.getElementById("b-act"), interact);
     stick.addEventListener("pointerdown", e => {
-      if (sid !== null) return;
+      if (sid !== null || e.button !== 0) return;
       // Do not claim the joystick until capture succeeds. An inactive pointer
       // can throw here and otherwise leave a permanent owner without a release.
       try { stick.setPointerCapture(e.pointerId); } catch (_) { return; }
