@@ -234,9 +234,9 @@ function checkVehicleControlCapture(source){
  if([a,b,c,d].some(x=>x<0))throw Error("vehicle control handlers not found");
  const check=new Function("assert",`const vehicle={modelId:"roadster"},special={lift:false,boost:false};let roofToggles=0;
  const K={vehicles:{active:vehicle,transition:null,setSpecial(c,on){special[c]=on;if(c==="roof"&&on)roofToggles++;}}};
- const make=(fleet)=>({dataset:{fleet},events:{},style:{},fail:false,captures:[],addEventListener(n,f){(this.events[n]??=[]).push(f);},setPointerCapture(id){if(this.fail)throw Error("inactive pointer");this.captures.push(id);},fire(n,id,button=0,detail=1){for(const f of this.events[n]||[])f({pointerId:id,button,detail,clientX:50,clientY:10,timeStamp:0});},getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}});
+ const make=(fleet)=>({dataset:{fleet},events:{},style:{},fail:false,captures:[],contains(target){return target===this;},addEventListener(n,f){(this.events[n]??=[]).push(f);},setPointerCapture(id){if(this.fail)throw Error("inactive pointer");this.captures.push(id);},fire(n,id,button=0,detail=1){for(const f of this.events[n]||[])f({pointerId:id,button,detail,clientX:50,clientY:10,timeStamp:0});},getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}});
  const strikeEl=make(),lift=make("lift"),boost=make("boost"),roof=make("roof"),act=make(),stick=make(),knob={style:{}};
- let sid=null,sv={x:0,y:0};const touchy=true,document={getElementById(id){return id==="b-punch"?strikeEl:act;},querySelectorAll(){return [lift,boost,roof];}};
+ let sid=null,sv={x:0,y:0};const touchy=true,docEvents={},document={getElementById(id){return id==="b-punch"?strikeEl:act;},querySelectorAll(){return [lift,boost,roof];},addEventListener(n,f){docEvents[n]=f;}};
  const punch=()=>{},interact=()=>{},recordInput=()=>{};
  `+source.slice(a,b)+source.slice(c,d)+`
  // A failed capture must not throw from the DOM event handler, acquire control, or stop retry.
@@ -271,6 +271,21 @@ function checkVehicleControlCapture(source){
  roof.fire("click",0,0,0);assert.equal(roofToggles,2,"native keyboard activation still toggles");
  K.vehicles.active=vehicle;roof.fire("click",0,0,0);assert.equal(roofToggles,2,"other model cannot toggle");
  K.vehicles.active=null;roof.fire("click",0,0,0);assert.equal(roofToggles,2,"no vehicle cannot toggle");
+ K.vehicles.active=car;
+ // A mouse release over a different element never reaches the pressed button.
+ roof.fire("pointerdown",51);
+ docEvents.pointerup?.({type:"pointerup",pointerId:51,target:act});
+ roof.fire("pointerdown",52);roof.fire("pointerup",52);roof.fire("click",52);
+ assert.equal(roofToggles,3,"release outside must not lock the next physical press");
+ roof.fire("pointerdown",53);
+ docEvents.pointercancel?.({type:"pointercancel",pointerId:53,target:act});
+ roof.fire("pointerdown",54);roof.fire("pointerup",54);roof.fire("click",54);
+ assert.equal(roofToggles,4,"cancel outside must unlock the next press");
+ roof.fire("pointerdown",55);
+ docEvents.pointerup?.({type:"pointerup",pointerId:99,target:act});
+ docEvents.pointerup?.({type:"pointerup",pointerId:55,target:roof});
+ roof.fire("pointerup",55);roof.fire("click",55);
+ assert.equal(roofToggles,5,"inside release and unrelated pointer must preserve a normal click");
  K.vehicles.active=vehicle;
  stick.fire("pointerdown",30,2);assert.equal(sid,null);assert.equal(stick.captures.length,0);
  stick.fail=true;stick.fire("pointerdown",31);assert.equal(sid,null);

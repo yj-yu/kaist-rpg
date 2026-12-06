@@ -352,6 +352,16 @@
     // Keep native keyboard/assistive activation (detail 0), but require a fresh
     // completed pointer press for a physical click.
     const actionPresses = new Map();
+    // Mouse/pen presses do not always capture the pointer. Releasing outside
+    // the button must cancel its pending action instead of locking its owner.
+    function cancelOutsideAction(e) {
+      for (const [button, owner] of actionPresses) {
+        if (owner.id === e.pointerId &&
+            (e.type === "pointercancel" || !button.contains(e.target))) actionPresses.delete(button);
+      }
+    }
+    document.addEventListener("pointerup", cancelOutsideAction, true);
+    document.addEventListener("pointercancel", cancelOutsideAction, true);
     function bindAction(button, action, context = () => true) {
       button.addEventListener("pointerdown", e => {
         if (e.button != null && e.button !== 0) return;
