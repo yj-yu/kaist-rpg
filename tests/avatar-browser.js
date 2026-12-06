@@ -463,18 +463,21 @@ function checkPeerMotionReset(source,netSource){
  const a=source.indexOf("  function animateRig("),b=source.indexOf("  function animateCrowd(",a);
  const n=netSource.indexOf("    function updatePeers("),m=netSource.indexOf("    function separateSpawn(",n);
  const p=netSource.indexOf("    function renderPeer("),q=netSource.indexOf("    function carPose(",p);
- if([a,b,n,m,p,q].some(i=>i<0))throw Error("peer motion reset functions not found");
+ const h=netSource.indexOf("    function receive("),j=netSource.indexOf("    function connect(",h);
+ if([a,b,n,m,p,q,h,j].some(i=>i<0))throw Error("peer motion reset functions not found");
  const run=new Function("assert",`
  const vec=(x=0,y=0,z=0)=>({x,y,z,set(a,b,c){this.x=a;this.y=b;this.z=c;},copy(v){this.set(v.x,v.y,v.z);}});
  const rot=()=>({x:0,set(){}});
  const mesh={position:vec(),rotation:rot(),userData:{figure:{visible:true},legL:{rotation:rot()},legR:{rotation:rot()},armL:{rotation:rot()},armR:{rotation:rot()}},getWorldPosition(v){v.copy(this.position);}};
- const P={pos:vec()},K={vehicles:{fleet:[]},combat:{resetPunchPose(){}},walkHeightAt:()=>0,emit(){}},peers=new Map();
+ let punches=0;
+ const T={Vector3:class{constructor(x,y,z){Object.assign(this,{x,y,z});}}};
+ const P={pos:vec()},K={vehicles:{fleet:[]},combat:{resetPunchPose(){mesh.userData.armL.rotation.x=mesh.userData.armR.rotation.x=0;},posePunch(m,left,k){punches++;if(k>0)m.userData.armR.rotation.x=2;}},walkHeightAt:()=>0,emit(){}},peers=new Map();
  const peer={id:"peer",name:"Peer",group:{visible:true},mesh,label:{position:vec()},position:vec(),hp:100,yaw:0,gait:0,swingTime:0,proxy:null,proxyKind:"",pose:{x:0,y:0,z:0,yaw:0,speed:0,hp:100}};
  peers.set(peer.id,peer);
  const id="local",state="online",updateCabSeats=()=>{},status=()=>({}),scratch=vec(),seatAmount=()=>0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{};
  let played;
  const play=(inst,clip,rate)=>{played={clip,rate};};
- `+netSource.slice(n,m)+netSource.slice(p,q)+source.slice(a,b)+`
+ `+netSource.slice(n,m)+netSource.slice(p,q)+netSource.slice(h,j)+source.slice(a,b)+`
  const rec={host:mesh,kind:"peer",obj:peer,inst:{},last:vec(),speed:0,first:true,lookKey:"{}"};
  const pose=(x,speed,hp=100)=>({id:"peer",name:"Peer",x,y:0,z:0,yaw:0,speed,hp});
  const frame=()=>{renderPeer(peer,.05);animateRig(rec,.05);return played.clip;};
@@ -512,6 +515,28 @@ function checkPeerMotionReset(source,netSource){
  updatePeers([{...pose(71.5,7.5),y:-.30}]);assert.equal(frame(),"run","downhill jump remains airborne");
  assert.equal(played.rate,.75);assert.equal(mesh.userData.avatarAirborne,true);
  updatePeers([{...pose(71.5,0),y:-.75}]);frame();assert.equal(mesh.userData.avatarAirborne,false,"downhill landing clears air-state");
+ // A health event may kill and revive a peer between rendered frames.
+ K.walkHeightAt=()=>0;updatePeers([pose(0,0)]);frame();
+ receive({t:"swing",id:"peer"});assert.equal(peer.swingTime,.36);
+ assert.equal(frame(),"punchR","normal visible punches still animate");
+ receive({t:"health",id:"peer",hp:0});assert.equal(peer.swingTime,0,"death must cancel an unfinished swing");
+ receive({t:"swing",id:"peer"});assert.equal(peer.swingTime,0,"a dead peer cannot start a swing");
+ receive({t:"health",id:"peer",hp:100});updatePeers([pose(0,0)]);
+ const count=punches;assert.equal(frame(),"idle","revived peer must not replay the old punch");assert.equal(punches,count);
+ // State snapshots can convey the same transitions without a separate health message.
+ receive({t:"swing",id:"peer"});updatePeers([pose(0,0,0)]);assert.equal(peer.swingTime,0);
+ updatePeers([pose(0,0)]);assert.equal(frame(),"idle");
+ // Boarding and leaving a vehicle before the next render must also discard an old swing.
+ receive({t:"swing",id:"peer"});updatePeers([{...pose(0,0),vehicle:"sedan",vehicleId:1}]);
+ assert.equal(peer.swingTime,0,"boarding cancels the punch before rendering");
+ updatePeers([pose(0,0)]);assert.equal(frame(),"idle");
+ // A peer outside the render radius still advances the punch clock.
+ receive({t:"swing",id:"peer"});P.pos.x=200;
+ renderPeer(peer,.1);assert.equal(peer.group.visible,false);assert(Math.abs(peer.swingTime-.26)<1e-9);
+ renderPeer(peer,.1);renderPeer(peer,.1);renderPeer(peer,.1);assert.equal(peer.swingTime,0,"hidden punches expire");
+ P.pos.x=0;assert.equal(frame(),"idle","returning to view cannot replay the expired swing");
+ receive({t:"swing",id:"peer"});assert.equal(frame(),"punchR","fresh swing after returning to view");
+
 
  `);
  run(assert);

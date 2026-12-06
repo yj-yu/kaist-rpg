@@ -95,6 +95,8 @@
         const sample=p.door,stamp=Array.isArray(sample)?sample.join(","):"";
         if(stamp && stamp!==peer.doorStamp && !p.vehicle && p.hp>0)K.interiors?.receiveDoor(p,sample);
         peer.doorStamp=stamp;
+        // Do not resume an unfinished punch after a death, respawn or vehicle entry.
+        if (p.hp <= 0 || peer.hp <= 0 || p.vehicle) peer.swingTime = 0;
         peer.pose = p; peer.hp = p.hp;
       }
       for (const peer of peers.values()) if (!present.has(peer.id)) removePeer(peer);
@@ -149,7 +151,12 @@
       const labelHeight = kind ? (kind === "shuttle" ? 3.75 : 2.3) : (peer.hp > 0 ? 2.12 : .90);
       peer.label.position.set(v.x, v.y + labelHeight, v.z);
       mesh.visible = !kind;
-      if (!mesh.visible || !peer.group.visible) return;
+      if (kind || peer.hp <= 0) peer.swingTime = 0;
+      if (!mesh.visible || !peer.group.visible) {
+        // The punch clock is simulation state, not a visibility-dependent animation.
+        peer.swingTime = Math.max(0, peer.swingTime - dt);
+        return;
+      }
       // The shared punch solver expects the student and its target in scene coordinates.
       mesh.position.copy(v);
       mesh.userData.avatarMotionReset = peer.motionReset;
@@ -291,7 +298,7 @@
         }
       } else if (t === "swing") {
         const peer = peers.get(message.id);
-        if (peer) { peer.swingTime = .36; peer.left = !peer.left; }
+        if (peer && peer.hp > 0) { peer.swingTime = .36; peer.left = !peer.left; }
       } else if (t === "hit" || t === "health") {
         const who = t === "hit" ? message.to : message.id;
         if (who === id) {
@@ -301,6 +308,7 @@
         }
         const peer = peers.get(who);
         if (peer) {
+          if (message.hp <= 0 || peer.hp <= 0) peer.swingTime = 0;
           peer.hp = message.hp;
           if (t === "hit" && message.from === id) {
             K.combat.showTargetHealth(peer.name, peer.hp, 100);
