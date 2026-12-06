@@ -555,7 +555,7 @@
   const P=K.player,cam=K.camera,low=K.tier==="low";
   // 보행자는 꽤 멀리까지 새 캐릭터로(가까이서 갑자기 바뀌지 않게). 먼 사람만 예전 인스턴스 군중.
   const budget={peer:low?6:12,other:low?4:8,crowd:low?10:22},range={peer:140,other:90,crowd:low?60:100};
-  let profile=null,status=classic?"classic":"loading",error="",pending=null,player=null,playerHost=null;
+  let profile=null,initialProfile=null,status=classic?"classic":"loading",error="",pending=null,player=null,playerHost=null;
   const make0=K.makeStudent;if(typeof make0==="function")K.makeStudent=(...a)=>track(make0(...a));
   K.scene.traverse(o=>{if(o!==P.mesh)track(o);});
 
@@ -921,7 +921,9 @@
    if(dialog.open||camBefore||!parts.size||classic)return;
    if(document.querySelector("dialog[open]"))return;
    P.clearInput?.();K.dock?.close?.();K.closeCard?.();
-   before=profile?structuredClone(profile):null;draft=normalize(profile||{});styleBefore=K.style?.state?Object.fromEntries(SSL.map(sl=>[sl,K.style.state[sl]||""])):null;
+   // A manual wardrobe can open while the saved GLB is still loading.
+   const baseline=profile||initialProfile;
+   before=baseline?structuredClone(baseline):null;draft=normalize(baseline||{});styleBefore=K.style?.state?Object.fromEntries(SSL.map(sl=>[sl,K.style.state[sl]||""])):null;
    // 캐릭터 얼굴이 보이게 카메라를 앞으로 돌린다(닫으면 원래대로)
    camBefore={yaw:P.cam.yaw,dist:P.cam.dist};
    // 앞이 벽이면 돌리지 않는다(카메라가 건물 안에 들어가 캐릭터가 가려짐)
@@ -957,7 +959,7 @@
    if(!parts.size||!bodies.size)throw Error("no character parts");
    let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY));}catch(_){}
    const first=normalize(saved);if(!saved)first.colors.hair=BLACK_HAIR;
-   return wear(first);
+   initialProfile=first;return wear(first);
   }).catch(e=>{status="failed";error=String(e.message||e);console.warn("Avatar fallback:",error);return false;});
  });
 })();

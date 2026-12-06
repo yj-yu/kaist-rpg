@@ -162,7 +162,7 @@ function checkAvatarIntro(source){
  if([a,b,c,d].some(x=>x<0))throw Error("avatar intro handlers not found");
  const run=new Function("assert",`const K={vehicles:{},waterbirds:{},gooseCinema:{},combat:{}},P={cam:{yaw:1,dist:8},yaw:2,pos:{x:0,z:0},speed:0,clearInput(){}};
  const SSL=[],parts=new Map([["x",{}]]),classic=false,INTRO="intro",L=(a,b)=>a;
- let draft=null,before=null,camBefore=null,styleBefore=null,profile={head:"old"},status="ready",firstRun=true,waited=0,marks=0,opens=0;
+ let draft=null,before=null,camBefore=null,styleBefore=null,profile={head:"old"},initialProfile=null,status="ready",firstRun=true,waited=0,marks=0,opens=0;
  const localStorage={setItem(k,v){assert.equal(k,INTRO);assert.equal(v,"1");marks++;}};
  const document={querySelector(){return dialog.open?dialog:null;},getElementById(id){return id==="loading"?null:{hidden:id==="card"};}};
  const dialog={open:false,returnValue:"",querySelector(){return {};},showModal(){this.open=true;opens++;}};
@@ -188,7 +188,7 @@ function checkWardrobeClose(source){
  // Execute the real handlers with the browser's deferred close event modeled explicitly.
  const run=new Function("assert","clone",
  `const K={},P={cam:{yaw:1,dist:8},yaw:2,pos:{x:0,z:0},clearInput(){}},SSL=[],parts=new Map([["x",{}]]),classic=false;
- let firstRun=false,draft=null,before=null,camBefore=null,styleBefore=null,profile={color:"old"},closeHandler,stage=false,clears=0,restores=0;
+ let firstRun=false,draft=null,before=null,camBefore=null,styleBefore=null,profile={color:"old"},initialProfile=null,closeHandler,stage=false,clears=0,restores=0;
  const document={querySelector(){return null;}};
  const dialog={open:false,returnValue:"",addEventListener(_,f){closeHandler=f;},showModal(){this.open=true;},close(v){this.open=false;this.returnValue=v;}};
  const structuredClone=clone,normalize=clone,stageOpen=()=>{stage=true;},stageClose=()=>{stage=false;clears++;},render=()=>{},setStyle=()=>{},apply=p=>{profile=clone(p);restores++;};
@@ -202,6 +202,14 @@ function checkWardrobeClose(source){
  closeHandler();assert.equal(clears,2,"duplicate close must not clean up again");
  open();assert.equal(dialog.open,true);closeHandler();assert.equal(stage,true);assert.equal(dialog.open,true);
  dialog.close("cancel");closeHandler();assert.equal(stage,false);assert.equal(restores,2);assert.equal(P.cam.yaw,1);assert.equal(P.cam.dist,8);
+ // A manual open while the initial saved character GLB is pending must keep the saved baseline.
+ initialProfile={color:"saved"};profile=null;open();
+ assert.equal(draft.color,"saved","show the saved outfit even before its GLB resolves");
+ profile={color:"preview"};dialog.close("cancel");closeHandler();
+ assert.equal(profile.color,"saved","cancel must restore the initial saved outfit");assert.equal(restores,3);
+ // Once a live profile exists, it takes precedence over the startup snapshot.
+ profile={color:"confirmed"};open();assert.equal(draft.color,"confirmed");
+ profile={color:"another"};dialog.close("cancel");closeHandler();assert.equal(profile.color,"confirmed");assert.equal(restores,4);
  `);
  run(assert,p=>JSON.parse(JSON.stringify(p)));
 }
