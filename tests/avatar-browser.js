@@ -468,7 +468,7 @@ function checkPeerMotionReset(source,netSource){
  const vec=(x=0,y=0,z=0)=>({x,y,z,set(a,b,c){this.x=a;this.y=b;this.z=c;},copy(v){this.set(v.x,v.y,v.z);}});
  const rot=()=>({x:0,set(){}});
  const mesh={position:vec(),rotation:rot(),userData:{figure:{visible:true},legL:{rotation:rot()},legR:{rotation:rot()},armL:{rotation:rot()},armR:{rotation:rot()}},getWorldPosition(v){v.copy(this.position);}};
- const P={pos:vec()},K={vehicles:{fleet:[]},combat:{resetPunchPose(){}},emit(){}},peers=new Map();
+ const P={pos:vec()},K={vehicles:{fleet:[]},combat:{resetPunchPose(){}},walkHeightAt:()=>0,emit(){}},peers=new Map();
  const peer={id:"peer",name:"Peer",group:{visible:true},mesh,label:{position:vec()},position:vec(),hp:100,yaw:0,gait:0,swingTime:0,proxy:null,proxyKind:"",pose:{x:0,y:0,z:0,yaw:0,speed:0,hp:100}};
  peers.set(peer.id,peer);
  const id="local",state="online",updateCabSeats=()=>{},status=()=>({}),scratch=vec(),seatAmount=()=>0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{};
@@ -492,6 +492,14 @@ function checkPeerMotionReset(source,netSource){
  updatePeers([pose(31.5,0,100)]);assert.equal(frame(),"idle","even a short respawn correction must clear the old gait");
  assert.equal(rec.speed,0);assert.equal(peer.motionReset,2);
  updatePeers([pose(32,7.5)]);assert.equal(frame(),"walk");
+ // A stationary jump must not show the idle clip on the authored remote model.
+ updatePeers([pose(50,0)]);assert.equal(frame(),"idle");
+ updatePeers([{...pose(50,0),y:1}]);assert.equal(frame(),"run","stationary remote jump uses local airborne fallback");
+ assert.equal(played.rate,.75);assert.equal(mesh.userData.avatarAirborne,true);
+ updatePeers([pose(50,0)]);assert.equal(frame(),"idle","landing restores idle");assert.equal(mesh.userData.avatarAirborne,false);
+ K.walkHeightAt=()=>5;updatePeers([{...pose(50,0),y:5}]);assert.equal(frame(),"idle","standing on raised ground is not airborne");
+ updatePeers([{...pose(50,7.5),y:6}]);assert.equal(frame(),"run");assert.equal(played.rate,.75);
+ updatePeers([{...pose(50,0,0),y:6}]);assert.equal(frame(),"death","death overrides airborne fallback");assert.equal(mesh.userData.avatarAirborne,false);
  `);
  run(assert);
 }

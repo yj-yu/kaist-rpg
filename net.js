@@ -158,10 +158,12 @@
       peer.gait += Math.abs(p.speed) * dt * 1.6;
       const stride = p.speed && peer.hp > 0 ? .6 * Math.sin(peer.gait) : 0;
       const rig = mesh.userData;
+      // Share the rendered peer air-state with the authored avatar, without changing the wire pose.
+      rig.avatarAirborne = peer.hp > 0 && p.y - K.walkHeightAt(v.x,v.z) > .22;
       K.combat.resetPunchPose(mesh);
       rig.legL.rotation.x = stride; rig.legR.rotation.x = -stride;
       rig.armL.rotation.x = -stride * .65; rig.armR.rotation.x = stride * .65;
-      if (peer.hp>0 && peer.swingTime<=0) K.humanGait?.(mesh,peer.gait,Math.abs(p.speed)>9,p.y-K.walkHeightAt(v.x,v.z)>.22,Math.min(1,Math.abs(p.speed)/2));
+      if (peer.hp>0 && peer.swingTime<=0) K.humanGait?.(mesh,peer.gait,Math.abs(p.speed)>9,rig.avatarAirborne,Math.min(1,Math.abs(p.speed)/2));
       if (peer.swingTime > 0 && peer.hp > 0) {
         peer.swingTime = Math.max(0, peer.swingTime - dt);
         const k = Math.min(1, (.36 - peer.swingTime) / .14, peer.swingTime / .175);
