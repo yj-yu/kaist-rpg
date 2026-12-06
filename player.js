@@ -412,15 +412,28 @@
     for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) stick.addEventListener(event, releaseStick);
     function mv(e) { const r = stick.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } sv = { x, y }; recordInput(e.timeStamp); knob.style.transform = `translate(${x * 40}px,${y * 40}px)`; }
     const tp = new Map(); let pinch = 0;
-    cv.addEventListener("touchstart", e => { for (const t of e.changedTouches) tp.set(t.identifier, { x: t.clientX, y: t.clientY }); if (tp.size === 2) { const [a, b] = [...tp.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); } }, { passive: true });
+    function resetPinch() {
+      pinch = 0;
+      if (tp.size === 2) {
+        const [a,b] = [...tp.values()];
+        pinch = Math.hypot(a.x-b.x, a.y-b.y);
+      }
+    }
+    cv.addEventListener("touchstart", e => {
+      for (const t of e.changedTouches) tp.set(t.identifier, { x: t.clientX, y: t.clientY });
+      resetPinch();
+    }, { passive: true });
     cv.addEventListener("touchmove", e => {
       // A touch held across clearInput (e.g. goose possession) no longer owns the camera.
       const moved = Array.from(e.changedTouches).filter(t => tp.has(t.identifier));
       if (!moved.length) return;
-      if (tp.size === 2) {
+      // Suspend gestures with extra fingers; keep positions current for a smooth return to two or one.
+      if (tp.size >= 2) {
         for (const t of moved) tp.set(t.identifier, { x: t.clientX, y: t.clientY });
+        if (tp.size !== 2) return;
         const [a,b] = [...tp.values()], distance = Math.hypot(a.x-b.x, a.y-b.y);
-        if (distance > 0 && (!pinch || Math.abs(distance-pinch) >= 2)) {
+        if (distance === 0) { pinch = 0; return; }
+        if (!pinch || Math.abs(distance-pinch) >= 2) {
           if (pinch) zoom(pinch/distance);
           pinch = distance;
         }
@@ -432,7 +445,7 @@
     function endTouch(e) {
       let ended = false;
       for (const t of e.changedTouches) if (tp.delete(t.identifier)) ended = true;
-      if (ended) pinch = 0;
+      if (ended) resetPinch();
     }
     cv.addEventListener("touchend", endTouch, { passive: true });
     cv.addEventListener("touchcancel", endTouch, { passive: true });

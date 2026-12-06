@@ -180,6 +180,34 @@ function checkCameraPointerOwnership(source){
  `);run(assert);
 }
 
+function checkTouchCameraGestures(source){
+ const a=source.indexOf("    const tp = new Map(); let pinch = 0;"),b=source.indexOf("    function clearInput()",a);
+ if(a<0||b<0)throw Error("touch camera handlers not found");
+ const run=new Function("assert",`const handlers={},P={cam:{yaw:0}},zooms=[],tilts=[];let freeLook=0;
+ const cv={addEventListener(n,f){handlers[n]=f;}},zoom=f=>zooms.push(f),tilt=y=>tilts.push(y);
+ `+source.slice(a,b)+`
+ const t=(identifier,clientX,clientY=0)=>({identifier,clientX,clientY});
+ const send=(type,...changedTouches)=>handlers[type]({changedTouches});
+ const near=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-9,actual+" != "+expected);
+ send("touchstart",t(1,0));send("touchmove",t(1,10));near(P.cam.yaw,-.06);assert.equal(tilts.length,1);
+ send("touchstart",t(2,110));send("touchmove",t(2,130));near(zooms[0],100/120);
+ send("touchstart",t(3,200));send("touchmove",t(1,20),t(2,140),t(3,220,10));
+ near(P.cam.yaw,-.06);assert.equal(tilts.length,1,"extra fingers must not rotate the camera");assert.equal(zooms.length,1);
+ assert.equal(tp.get(1).x,20);assert.equal(tp.get(2).x,140);
+ send("touchend",t(3,220));near(pinch,120);
+ send("touchmove",t(2,160));assert.equal(zooms.length,2);near(zooms[1],120/140);
+ send("touchcancel",t(2,160));assert.equal(pinch,0);
+ send("touchmove",t(1,30));near(P.cam.yaw,-.12);assert.equal(tilts.length,2);
+ send("touchstart",t(4,30));assert.equal(pinch,0);send("touchmove",t(4,40));assert.equal(zooms.length,2);near(pinch,10);
+ send("touchmove",t(4,50));near(zooms[2],.5);
+ send("touchmove",t(4,30));assert.equal(pinch,0);
+ send("touchmove",t(4,10));assert.equal(zooms.length,3,"crossing fingers resets the zoom baseline");near(pinch,20);
+ send("touchend",t(99,0));near(pinch,20);
+ tp.clear();pinch=0;send("touchmove",t(1,500),t(4,500));near(P.cam.yaw,-.12);assert.equal(zooms.length,3);assert.equal(tp.size,0);
+ send("touchstart",t(5,0));send("touchmove",t(5,10));near(P.cam.yaw,-.18);send("touchend",t(5,10));assert.equal(tp.size,0);
+ `);run(assert);
+}
+
 function checkPlayerControlInput(source){
  const start=source.indexOf('    Object.defineProperty(P, "hasControlInput"'),end=source.indexOf("\n    // Chat and other",start);
  if(start<0||end<0)throw Error("player control input getter not found");
@@ -385,6 +413,7 @@ checkPeerLocomotion(avatarSource);
 checkAvatarIntro(avatarSource);
 checkPlayerControlInput(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkCameraPointerOwnership(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
+checkTouchCameraGestures(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkWardrobeClose(avatarSource);
 checkAvatarRelease(avatarSource);
 checkOwnedAppearance(avatarSource);
