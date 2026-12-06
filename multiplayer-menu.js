@@ -73,6 +73,13 @@ window.KRPG.onBuilt(K => {
     const hx = $("hx-online"); // 아래 행동 막대의 🌐 단추에도 지금 방과 사람 수
     if (hx && hx.children.length >= 2) { hx.children[0].textContent = online ? "🟢" : busy ? "⏳" : "🌐"; hx.children[1].textContent = online ? L(`${rl} ${status.count}명`, `${rl} ${status.count}`) : L("함께", "Online"); hx.classList.toggle("on", online); }
     button.ariaLabel = $("mp-title").textContent;
+    // Other entry points (quick play, friends, travel) can call net.join directly.
+    // Keep the disabled form in sync with the attempted connection so recovery
+    // exposes the actual room and server, not an earlier draft.
+    if (status.state === "connecting") {
+      if (status.room) room.value = status.room;
+      if (status.endpoint) server.value = status.endpoint;
+    }
     room.disabled = server.disabled = busy;
     name.disabled = busy && !online;
     rename.hidden = !online;

@@ -117,6 +117,19 @@ async function run(source, assert) {
   check(!s.$("mp-server").focused && !s.$("mp-room").focused,"async errors must not steal input focus");
   s=setup();quick(s)[0].click();s.emit("online","plaza");
   check(!s.form.code.open && s.form.code.hidden,"successful connection keeps the settings collapsed");
+  // A direct join (e.g. a friend invitation) bypasses the menu form.
+  s=setup();s.$("mp-room").value="old";s.$("mp-server").value="wss://old.test/ws";
+  s.emit("connecting","friend-room","wss://friend.test/ws");
+  s.emit("error","friend-room","wss://friend.test/ws","connection");
+  check(s.$("mp-room").value==="friend-room","recovery displays the actual attempted room");
+  check(s.$("mp-server").value==="wss://friend.test/ws","recovery displays the actual attempted server");
+  check(s.form.code.open && s.$("mp-network").open,"direct join failure exposes the attempted settings");
+  s.$("mp-room").value="edited";s.$("mp-server").value="wss://edited.test/ws";
+  s.emit("error","friend-room","wss://friend.test/ws","connection");
+  check(s.$("mp-room").value==="edited" && s.$("mp-server").value==="wss://edited.test/ws","error refresh preserves recovery edits");
+  s=setup();s.$("mp-room").value="invalid draft";s.$("mp-server").value="ws://invalid.test/ws";
+  s.emit("error","","","invalid");
+  check(s.$("mp-room").value==="invalid draft" && s.$("mp-server").value==="ws://invalid.test/ws","invalid join preserves the draft for correction");
   return n;
 }
 run(source,assert).then(n=>console.log(n+" multiplayer invite checks passed")).catch(error=>{console.error(error);process.exitCode=1;});
