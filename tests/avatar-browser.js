@@ -313,6 +313,42 @@ function checkPeerLocomotion(source){
  run(assert);
 }
 
+
+async function checkPlayerRigSwap(source){
+ const start=source.indexOf("  function attachPlayer(){"),end=source.indexOf("  function apply(raw)",start);
+ const anchorStart=source.indexOf(" function setAnchor("),anchorEnd=source.indexOf("\n",anchorStart);
+ if(start<0||end<0||anchorStart<0||anchorEnd<0)throw Error("player rig swap functions not found");
+ const run=new Function("assert",`return (async()=>{
+  const host=()=>({scale:{y:1},userData:{figure:{visible:true},legL:{}},add(w){w.parent=this;}});
+  const inst=name=>({parts:{name},wrapper:{parent:null,removeFromParent(){this.parent=null;}},mixer:{update(){}},headFrame:{name},hatFrame:{name},bodyFrame:{name},backFrame:{name}});
+  const a=host(),b=host(),P={mesh:a},released=[];
+  let player=inst("old"),playerHost=null,profile=null,status="",error="",resolveMake;
+  const fit=()=>{},paint=()=>{},play=()=>{},sendLook=()=>{},sameParts=(a,b)=>a?.name===b?.name;
+  const make=()=>new Promise(resolve=>{resolveMake=resolve;});
+  const release=x=>{x.wrapper.removeFromParent();released.push(x);};
+  `+source.slice(anchorStart,anchorEnd)+"\n"+source.slice(start,end)+`
+  attachPlayer();const first=player;
+  assert.equal(a.userData.figure.visible,false);assert.equal(a.userData.propAnchor,first.headFrame);
+  // An outfit loads while the game switches the underlying collision/appearance host.
+  const changing=wear({name:"new"});P.mesh=b;const second=inst("new");resolveMake(second);
+  assert.equal(await changing,true);
+  assert.equal(a.userData.figure.visible,true,"old host must regain its fallback figure");
+  for(const key of ["propAnchor","hatAnchor","bodyAnchor","backAnchor"])assert.equal(a.userData[key],null,"old host must not retain an anchor to a pooled rig");
+  assert.equal(b.userData.figure.visible,false);assert.equal(b.userData.propAnchor,second.headFrame);
+  assert.equal(second.wrapper.parent,b);assert.equal(first.wrapper.parent,null);assert.equal(released[0],first);
+  // Same host replacement must still attach the new rig, not return early.
+  const again=wear({name:"third"});const third=inst("third");resolveMake(third);
+  assert.equal(await again,true);assert.equal(third.wrapper.parent,b);assert.equal(b.userData.propAnchor,third.headFrame);
+  assert.equal(b.userData.figure.visible,false);assert.equal(released[1],second);
+  // An incompatible temporary host must not keep the previous human proxy hidden.
+  const last=wear({name:"fourth"});P.mesh={userData:{}};const fourth=inst("fourth");resolveMake(fourth);
+  assert.equal(await last,true);assert.equal(b.userData.figure.visible,true);assert.equal(b.userData.propAnchor,null);
+  assert.equal(fourth.wrapper.parent,null);assert.equal(released[2],third);
+  P.mesh=a;attachPlayer();assert.equal(a.userData.figure.visible,false);assert.equal(a.userData.propAnchor,fourth.headFrame);assert.equal(fourth.wrapper.parent,a);
+ })();`);
+ await run(assert);
+}
+
 const avatarSource=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8");
 checkWardrobeWave(avatarSource);
 checkPeerLocomotion(avatarSource);
@@ -344,6 +380,7 @@ async function checkPooledShadows(source){
 module.exports=async({browser,base,out})=>{
  await checkPeerRigLifecycle(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
  await checkWardrobeSave(avatarSource);
+ await checkPlayerRigSwap(avatarSource);
  await checkPooledShadows(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8"));
  for(const mobile of [false,true]){
   const name=mobile?"mobile":"desktop";

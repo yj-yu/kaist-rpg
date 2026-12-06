@@ -576,7 +576,7 @@
     const inst=sameParts(player?.parts,p)?player:await make(p);
     if(id!==loads){if(inst!==player)release(inst);return false;}
     paint(inst,p);
-    if(inst!==player){play(inst,"idle");inst.mixer.update(0);const old=player;player=inst;playerHost=null;attachPlayer();if(old)release(old);}
+    if(inst!==player){play(inst,"idle");inst.mixer.update(0);const old=player;player=inst;attachPlayer();if(old)release(old);}
     profile=p;status="ready";sendLook();return true;
    }catch(e){if(id===loads){status=player?"ready":"failed";error=String(e.message||e);console.warn("Avatar fallback:",error);}return false;}
   }
