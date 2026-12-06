@@ -156,6 +156,24 @@ function checkOwnedAppearance(source){
  const rejected={...spare,key:"same",tieObj:tieGroup(),badge:varsityBadge()};
  release(rejected);assert.equal(tieDisposed,129);assert.equal(badgeDisposed,43);assert.equal(rejected.tieObj,null);assert.equal(rejected.badge,null);assert.equal(sharedDisposed,0);
 }
+function checkPlayerControlInput(source){
+ const start=source.indexOf('    Object.defineProperty(P, "hasControlInput"'),end=source.indexOf("\n    // Chat and other",start);
+ if(start<0||end<0)throw Error("player control input getter not found");
+ const check=new Function("assert",`const P={},keys={},tp=new Map();let sid=null,drag=null;
+ `+source.slice(start,end)+`
+ assert.equal(P.hasControlInput,false);
+ for(const key of ["KeyW","KeyA","KeyS","KeyD","ArrowUp","ArrowLeft","ArrowDown","ArrowRight"]){
+  keys[key]=true;assert.equal(P.hasControlInput,true,key);keys[key]=false;assert.equal(P.hasControlInput,false);
+ }
+ keys.KeyW=keys.KeyS=true;assert.equal(P.hasControlInput,true,"opposing directions remain held");keys.KeyW=keys.KeyS=false;
+ sid=0;assert.equal(P.hasControlInput,true,"stationary joystick contact");sid=null;
+ drag={id:1};assert.equal(P.hasControlInput,true,"mouse camera contact");drag=null;
+ tp.set(0,{});assert.equal(P.hasControlInput,true,"touch camera contact");tp.clear();
+ assert.equal(P.hasControlInput,false);keys.KeyL=true;assert.equal(P.hasControlInput,false,"unrelated keys do not defer intro");
+ `);
+ check(assert);
+}
+
 function checkAvatarIntro(source){
  const a=source.indexOf("  function open(first){"),b=source.indexOf("\n  if(K.dock?.section)",a);
  const c=source.indexOf("  function firstRunTick(dt){"),d=source.indexOf("\n\n  if(classic)return;",c);
@@ -169,7 +187,7 @@ function checkAvatarIntro(source){
  const dialog={open:false,returnValue:"",querySelector(){return {};},showModal(){this.open=true;opens++;}};
  const structuredClone=p=>({...p}),normalize=structuredClone,stageOpen=()=>{},render=()=>{};
  `+source.slice(a,b)+source.slice(c,d)+`
- const cases=[[P,"speed",7.5],[P,"jumping",true],[K.vehicles,"active",{}],[K.vehicles,"transition",{}],[K.waterbirds,"possessed",{}],[K.gooseCinema,"active",true],[K.combat,"down",true],[K.combat,"recovering",true]];
+ const cases=[[P,"hasControlInput",true],[P,"speed",7.5],[P,"jumping",true],[K.vehicles,"active",{}],[K.vehicles,"transition",{}],[K.waterbirds,"possessed",{}],[K.gooseCinema,"active",true],[K.combat,"down",true],[K.combat,"recovering",true]];
  for(const [obj,key,val] of cases){obj[key]=val;firstRunTick(1);assert.equal(dialog.open,false,"intro must not interrupt "+key);assert.equal(firstRun,true);assert.equal(waited,0);delete obj[key];}
  // Chat is non-modal; on mobile its panel can be open without input focus.
  firstRunTick(.7);chatVisible=true;firstRunTick(.2);
@@ -181,6 +199,9 @@ function checkAvatarIntro(source){
   firstRunTick(1);assert.equal(dialog.open,false,"intro must not interrupt "+selector);assert.equal(waited,0);assert.equal(firstRun,true);
  }
  document.activeElement=null;
+ firstRunTick(.7);P.hasControlInput=true;firstRunTick(.2);
+ assert.equal(dialog.open,false,"a held control against a wall must defer the wardrobe");assert.equal(waited,0);
+ P.hasControlInput=false;
  firstRunTick(.5);assert.equal(dialog.open,false);P.speed=7.5;firstRunTick(.5);P.speed=0;
  firstRunTick(.5);assert.equal(dialog.open,false,"require a fresh idle interval");firstRunTick(.4);
  assert.equal(dialog.open,true);assert.equal(firstRun,false);assert.equal(marks,1);assert.equal(opens,1);
@@ -227,6 +248,7 @@ function checkWardrobeClose(source){
 
 const avatarSource=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8");
 checkAvatarIntro(avatarSource);
+checkPlayerControlInput(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkWardrobeClose(avatarSource);
 checkAvatarRelease(avatarSource);
 checkOwnedAppearance(avatarSource);
@@ -271,11 +293,12 @@ module.exports=async({browser,base,out})=>{
     const b=await page.locator("#stick").boundingBox();assert(b,"mobile joystick");
     const cdp=await page.context().newCDPSession(page);
     await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height*.17),id:1}]});
-    try{await page.waitForFunction(()=>["Walk","Run"].includes(__g.avatar.clip),null,{timeout:30000});await page.screenshot({path:out+"/avatar-"+name+"-move.png"});}
+    try{await page.waitForFunction(()=>__g.player.hasControlInput,null,{timeout:10000});await page.waitForFunction(()=>["Walk","Run"].includes(__g.avatar.clip),null,{timeout:30000});await page.screenshot({path:out+"/avatar-"+name+"-move.png"});}
     finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await cdp.detach();}
    }else{
-    await page.keyboard.down("w");try{await page.waitForFunction(()=>__g.avatar.clip==="Walk",null,{timeout:30000});await page.screenshot({path:out+"/avatar-walk.png"});await page.keyboard.down("Shift");try{await page.waitForFunction(()=>__g.avatar.clip==="Run",null,{timeout:30000});await page.screenshot({path:out+"/avatar-run.png"});}finally{await page.keyboard.up("Shift");}}finally{await page.keyboard.up("w");}
+    await page.keyboard.down("w");try{await page.waitForFunction(()=>__g.player.hasControlInput,null,{timeout:10000});await page.waitForFunction(()=>__g.avatar.clip==="Walk",null,{timeout:30000});await page.screenshot({path:out+"/avatar-walk.png"});await page.keyboard.down("Shift");try{await page.waitForFunction(()=>__g.avatar.clip==="Run",null,{timeout:30000});await page.screenshot({path:out+"/avatar-run.png"});}finally{await page.keyboard.up("Shift");}}finally{await page.keyboard.up("w");}
    }
+   await page.waitForFunction(()=>!__g.player.hasControlInput,null,{timeout:10000});
    await page.evaluate(()=>{__g.player.clearInput();__g.avatar.open();});
    await page.locator("#avatar-wardrobe").waitFor({state:"visible"});
    // Closing immediately after confirming must not persist an abandoned draft.

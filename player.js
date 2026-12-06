@@ -443,6 +443,11 @@
       changes.length = 0; footInput = readInput();
     }
     P.clearInput=clearInput;
+    // Held movement or camera controls are active even when collision prevents displacement.
+    Object.defineProperty(P, "hasControlInput", { get: () =>
+      !!(keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.ArrowUp || keys.ArrowLeft ||
+         keys.ArrowDown || keys.ArrowRight || sid !== null || drag !== null || tp.size)
+    });
     // Chat and other non-modal editors also take ownership of gameplay input.
     document.addEventListener("focusin", e => {
       if (e.target.closest?.("input, textarea, select, [contenteditable=true], dialog[open]")) clearInput();
