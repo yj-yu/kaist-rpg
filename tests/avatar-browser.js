@@ -7,8 +7,9 @@ async function checkPeerRigLifecycle(source,netSource){
  if(a<0||b<0||n<0||m<0)throw Error("peer lifecycle functions not found");
  const run=new Function("assert",`return (async()=>{
   const rigs=new Set(),dressed=new Map(),loading=new Set(),peers=new Map(),wanted=new Set(),handlers={},releases=[];
-  let resolveMake;
-  const make=()=>new Promise(resolve=>{resolveMake=resolve;}),paint=(inst,look)=>{inst.painted=look;},play=()=>{},wearProps=()=>{},fit=()=>{},setAnchor=()=>{},setAvatarShadows=()=>{};
+  let resolveMake,rejectMake,now=0,attempts=0;
+  const performance={now:()=>now};
+  const make=()=>new Promise((resolve,reject)=>{attempts++;resolveMake=resolve;rejectMake=reject;}),paint=(inst,look)=>{inst.painted=look;},play=()=>{},wearProps=()=>{},fit=()=>{},setAnchor=()=>{},setAvatarShadows=()=>{};
   const release=inst=>releases.push(inst),lookOf=c=>c.obj.pose.look||{style:[]},sameParts=(a,b)=>a.head===b.head,low=false;
   const T={Vector3:class{distanceTo(){return 1;}}},scratch=new T.Vector3(),cam={position:{}},P={mesh:{}};
   const scene={visible:true,remove(g){g.parent=null;}},K={scene,net:{peers},on(n,f){handlers[n]=f;},emit(n,x){handlers[n]?.(x);}};
@@ -47,6 +48,21 @@ async function checkPeerRigLifecycle(source,netSource){
   assert.equal(current.painted.color,"green","latest colors must be applied");
   assert.equal(dressed.get(cc.key).lookKey,JSON.stringify(change.pose.look));removePeer(change);
   assert.equal(rigs.size,0);assert.equal(peers.size,0);assert.equal(loading.size,0);
+  // A failed GLB must leave the classic rig visible and allow a later retry,
+  // not request the same broken outfit on every 400 ms candidate scan.
+  const failed=add("failed"),fc=candidates()[0];wanted.add(fc.key);
+  const before=attempts;dress(fc);rejectMake(Error("fixture unavailable"));
+  await Promise.resolve();await Promise.resolve();await Promise.resolve();
+  assert.equal(loading.has(fc.key),false);assert.equal(dressed.has(fc.key),false);
+  assert.equal(fc.host.userData.figure.visible,true);
+  for(let i=0;i<24;i++){now+=400;dress(fc);}
+  assert.equal(attempts,before+1,"failed outfit must back off across candidate scans");
+  now=10000;dress(fc);assert.equal(attempts,before+2,"retry after cooldown");
+  const recovered={wrapper:{}};resolveMake(recovered);await Promise.resolve();await Promise.resolve();
+  assert.equal(dressed.has(fc.key),true);assert.equal(fc.host.userData.figure.visible,false);
+  removePeer(failed);assert.equal(releases.includes(recovered),true);
+  assert.equal(loading.size,0);assert.equal(dressed.size,0);assert.equal(peers.size,0);
+
  })();`);
  await run(assert);
 }
