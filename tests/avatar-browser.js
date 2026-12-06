@@ -188,7 +188,7 @@ function checkStickCaptureFailure(source){
  const stick={addEventListener(n,f){handlers[n]=f;},setPointerCapture(id){if(fail)throw Error("inactive pointer");captures.push(id);},getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}};
  const recordInput=()=>inputs++;
  `+source.slice(a,b)+`
- const send=(type,id,x=50,y=0)=>handlers[type]({pointerId:id,clientX:x,clientY:y,timeStamp:0});
+ const send=(type,id,x=50,y=0)=>handlers[type]({pointerId:id,button:0,clientX:x,clientY:y,timeStamp:0});
  assert.doesNotThrow(()=>send("pointerdown",1),"failed capture must not throw");
  assert.equal(sid,null,"failed capture must not own the joystick");assert.equal(inputs,0);assert.equal(knob.style.transform,"");
  assert.equal(sv.x,0);assert.equal(sv.y,0);
