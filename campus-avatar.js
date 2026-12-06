@@ -930,6 +930,8 @@
    dialog.returnValue="";stageOpen();render();
    if(first)dialog.querySelector("h2").textContent=L("어서 오세요! 먼저 내 캐릭터를 만들어요","Welcome! First, make your character");
    dialog.showModal();
+   // A successful manual opening also satisfies the first-visit prompt.
+   if(firstRun){firstRun=false;try{localStorage.setItem(INTRO,"1");}catch(_){}}
   }
   if(K.dock?.section)K.dock.section("me",L("캐릭터","Character"),(grid,mk)=>grid.append(mk("dk-avatar","👕",L("꾸미기","Wardrobe"),()=>open())));
   else {const b=document.createElement("button");b.id="dk-avatar";b.type="button";b.textContent=L("꾸미기","Wardrobe");b.onclick=()=>open();document.getElementById("menu")?.append(b);}
@@ -938,10 +940,13 @@
   let firstRun=false,waited=0;
   try{firstRun=!localStorage.getItem(INTRO)&&!localStorage.getItem(KEY)&&(!navigator.webdriver||qs.get("avatarintro")==="1");}catch(_){}
   function firstRunTick(dt){
-   if(status!=="ready"||document.getElementById("loading")||document.getElementById("hud")?.hidden)return;
-   if(!document.getElementById("card")?.hidden||document.querySelector("dialog[open]"))return;
+   // Do not take control of a moving player, a vehicle or an active game mode.
+   if(status!=="ready"||document.getElementById("loading")||document.getElementById("hud")?.hidden||
+    !document.getElementById("card")?.hidden||document.querySelector("dialog[open]")||camBefore||
+    P.speed>.15||P.jumping||K.vehicles?.active||K.vehicles?.transition||K.waterbirds?.possessed||
+    K.gooseCinema?.active||K.combat?.down||K.combat?.recovering){waited=0;return;}
    if((waited+=dt)<.8)return;
-   firstRun=false;try{localStorage.setItem(INTRO,"1");}catch(_){}open(true);
+   open(true);
   }
 
   if(classic)return;

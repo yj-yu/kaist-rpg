@@ -156,6 +156,31 @@ function checkOwnedAppearance(source){
  const rejected={...spare,key:"same",tieObj:tieGroup(),badge:varsityBadge()};
  release(rejected);assert.equal(tieDisposed,129);assert.equal(badgeDisposed,43);assert.equal(rejected.tieObj,null);assert.equal(rejected.badge,null);assert.equal(sharedDisposed,0);
 }
+function checkAvatarIntro(source){
+ const a=source.indexOf("  function open(first){"),b=source.indexOf("\n  if(K.dock?.section)",a);
+ const c=source.indexOf("  function firstRunTick(dt){"),d=source.indexOf("\n\n  if(classic)return;",c);
+ if([a,b,c,d].some(x=>x<0))throw Error("avatar intro handlers not found");
+ const run=new Function("assert",`const K={vehicles:{},waterbirds:{},gooseCinema:{},combat:{}},P={cam:{yaw:1,dist:8},yaw:2,pos:{x:0,z:0},speed:0,clearInput(){}};
+ const SSL=[],parts=new Map([["x",{}]]),classic=false,INTRO="intro",L=(a,b)=>a;
+ let draft=null,before=null,camBefore=null,styleBefore=null,profile={head:"old"},status="ready",firstRun=true,waited=0,marks=0,opens=0;
+ const localStorage={setItem(k,v){assert.equal(k,INTRO);assert.equal(v,"1");marks++;}};
+ const document={querySelector(){return dialog.open?dialog:null;},getElementById(id){return id==="loading"?null:{hidden:id==="card"};}};
+ const dialog={open:false,returnValue:"",querySelector(){return {};},showModal(){this.open=true;opens++;}};
+ const structuredClone=p=>({...p}),normalize=structuredClone,stageOpen=()=>{},render=()=>{};
+ `+source.slice(a,b)+source.slice(c,d)+`
+ const cases=[[P,"speed",7.5],[P,"jumping",true],[K.vehicles,"active",{}],[K.vehicles,"transition",{}],[K.waterbirds,"possessed",{}],[K.gooseCinema,"active",true],[K.combat,"down",true],[K.combat,"recovering",true]];
+ for(const [obj,key,val] of cases){obj[key]=val;firstRunTick(1);assert.equal(dialog.open,false,"intro must not interrupt "+key);assert.equal(firstRun,true);assert.equal(waited,0);delete obj[key];}
+ firstRunTick(.5);assert.equal(dialog.open,false);P.speed=7.5;firstRunTick(.5);P.speed=0;
+ firstRunTick(.5);assert.equal(dialog.open,false,"require a fresh idle interval");firstRunTick(.4);
+ assert.equal(dialog.open,true);assert.equal(firstRun,false);assert.equal(marks,1);assert.equal(opens,1);
+ // Manual opening before the delayed prompt must not trigger a second modal on close.
+ dialog.open=false;camBefore=null;firstRun=true;waited=.7;open(false);
+ assert.equal(dialog.open,true);assert.equal(firstRun,false);assert.equal(marks,2);
+ dialog.open=false;camBefore=null;if(firstRun)firstRunTick(1);assert.equal(opens,2);
+ `);
+ run(assert);
+}
+
 function checkWardrobeClose(source){
  const closeStart=source.indexOf('  dialog.addEventListener("close",()=>{'),closeEnd=source.indexOf("\n  function el(",closeStart);
  const openStart=source.indexOf("  function open(first){"),openEnd=source.indexOf("\n  if(K.dock?.section)",openStart);
@@ -163,7 +188,7 @@ function checkWardrobeClose(source){
  // Execute the real handlers with the browser's deferred close event modeled explicitly.
  const run=new Function("assert","clone",
  `const K={},P={cam:{yaw:1,dist:8},yaw:2,pos:{x:0,z:0},clearInput(){}},SSL=[],parts=new Map([["x",{}]]),classic=false;
- let draft=null,before=null,camBefore=null,styleBefore=null,profile={color:"old"},closeHandler,stage=false,clears=0,restores=0;
+ let firstRun=false,draft=null,before=null,camBefore=null,styleBefore=null,profile={color:"old"},closeHandler,stage=false,clears=0,restores=0;
  const document={querySelector(){return null;}};
  const dialog={open:false,returnValue:"",addEventListener(_,f){closeHandler=f;},showModal(){this.open=true;},close(v){this.open=false;this.returnValue=v;}};
  const structuredClone=clone,normalize=clone,stageOpen=()=>{stage=true;},stageClose=()=>{stage=false;clears++;},render=()=>{},setStyle=()=>{},apply=p=>{profile=clone(p);restores++;};
@@ -182,6 +207,7 @@ function checkWardrobeClose(source){
 }
 
 const avatarSource=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8");
+checkAvatarIntro(avatarSource);
 checkWardrobeClose(avatarSource);
 checkAvatarRelease(avatarSource);
 checkOwnedAppearance(avatarSource);
