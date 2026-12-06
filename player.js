@@ -352,11 +352,12 @@
     // Keep native keyboard/assistive activation (detail 0), but require a fresh
     // completed pointer press for a physical click.
     const actionPresses = new Map();
-    function bindAction(button, action) {
+    function bindAction(button, action, context = () => true) {
       button.addEventListener("pointerdown", e => {
         if (e.button != null && e.button !== 0) return;
         const owner = actionPresses.get(button);
-        if (!owner || owner.released) actionPresses.set(button, {id:e.pointerId, released:false});
+        const current = context();
+        if (current && (!owner || owner.released)) actionPresses.set(button, {id:e.pointerId, released:false, context:current});
       });
       button.addEventListener("pointerup", e => {
         const owner = actionPresses.get(button);
@@ -371,18 +372,22 @@
         if (owner?.id === e.pointerId && !owner.released) actionPresses.delete(button);
       });
       button.addEventListener("click", e => {
-        if (e.detail === 0) { action(); return; }
+        if (e.detail === 0) { if (context()) action(); return; }
         const owner = actionPresses.get(button);
         if (!owner?.released || (e.pointerId > 0 && owner.id !== e.pointerId)) return;
         actionPresses.delete(button);
-        action();
+        if (owner.context === context()) action();
       });
     }
     bindAction(strike, punch);
     for (const button of document.querySelectorAll("[data-fleet]")) {
       const control = button.dataset.fleet;
       if (control === "roof") {
-        button.addEventListener("click", () => K.vehicles.setSpecial(control,true));
+        // A late click must not toggle a different car after input was cleared.
+        bindAction(button, () => K.vehicles.setSpecial(control,true), () => {
+          const vehicle = K.vehicles.active;
+          return !K.vehicles.transition && vehicle?.modelId === "sl63" ? vehicle : null;
+        });
       } else {
         button.addEventListener("pointerdown", e => {
           const vehicle = K.vehicles.active, transition = K.vehicles.transition;

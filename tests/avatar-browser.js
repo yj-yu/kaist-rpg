@@ -232,11 +232,11 @@ function checkVehicleControlCapture(source){
  const a=source.indexOf('    const fleetKeys ='),b=source.indexOf('    function punch()',a);
  const c=source.indexOf('    const strike ='),d=source.indexOf('    const tp =',c);
  if([a,b,c,d].some(x=>x<0))throw Error("vehicle control handlers not found");
- const check=new Function("assert",`const vehicle={modelId:"roadster"},special={lift:false,boost:false};
- const K={vehicles:{active:vehicle,transition:null,setSpecial(c,on){special[c]=on;}}};
- const make=(fleet)=>({dataset:{fleet},events:{},style:{},fail:false,captures:[],addEventListener(n,f){(this.events[n]??=[]).push(f);},setPointerCapture(id){if(this.fail)throw Error("inactive pointer");this.captures.push(id);},fire(n,id,button=0){for(const f of this.events[n]||[])f({pointerId:id,button,clientX:50,clientY:10,timeStamp:0});},getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}});
- const strikeEl=make(),lift=make("lift"),boost=make("boost"),act=make(),stick=make(),knob={style:{}};
- let sid=null,sv={x:0,y:0};const touchy=true,document={getElementById(id){return id==="b-punch"?strikeEl:act;},querySelectorAll(){return [lift,boost];}};
+ const check=new Function("assert",`const vehicle={modelId:"roadster"},special={lift:false,boost:false};let roofToggles=0;
+ const K={vehicles:{active:vehicle,transition:null,setSpecial(c,on){special[c]=on;if(c==="roof"&&on)roofToggles++;}}};
+ const make=(fleet)=>({dataset:{fleet},events:{},style:{},fail:false,captures:[],addEventListener(n,f){(this.events[n]??=[]).push(f);},setPointerCapture(id){if(this.fail)throw Error("inactive pointer");this.captures.push(id);},fire(n,id,button=0,detail=1){for(const f of this.events[n]||[])f({pointerId:id,button,detail,clientX:50,clientY:10,timeStamp:0});},getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}});
+ const strikeEl=make(),lift=make("lift"),boost=make("boost"),roof=make("roof"),act=make(),stick=make(),knob={style:{}};
+ let sid=null,sv={x:0,y:0};const touchy=true,document={getElementById(id){return id==="b-punch"?strikeEl:act;},querySelectorAll(){return [lift,boost,roof];}};
  const punch=()=>{},interact=()=>{},recordInput=()=>{};
  `+source.slice(a,b)+source.slice(c,d)+`
  // A failed capture must not throw from the DOM event handler, acquire control, or stop retry.
@@ -252,6 +252,26 @@ function checkVehicleControlCapture(source){
   el.fire("pointerdown",24);assert.equal(special[name],true);
   K.vehicles.transition={};syncFleetSpecials(vehicle,K.vehicles.transition);assert.equal(special[name],false);assert.equal(fleetTouch.has(name),false);K.vehicles.transition=null;
  }
+ // The roof toggle is a discrete action, unlike the held lift/boost controls.
+ const car={modelId:"sl63"},other={modelId:"sl63"};
+ K.vehicles.active=car;
+ roof.fire("pointerdown",40);roof.fire("pointerup",40);actionPresses.clear();roof.fire("click",40);
+ assert.equal(roofToggles,0,"late roof click after input clear must be ignored");
+ roof.fire("pointerdown",41);roof.fire("pointerup",41);K.vehicles.active=other;roof.fire("click",41);
+ assert.equal(roofToggles,0,"a click from the previous car must not toggle the current one");
+ K.vehicles.active=car;roof.fire("pointerdown",42);roof.fire("pointerup",42);K.vehicles.transition={};roof.fire("click",42);
+ assert.equal(roofToggles,0,"roof must not change during transition");
+ roof.fire("click",0,0,0);assert.equal(roofToggles,0,"keyboard activation during transition is blocked");
+ K.vehicles.transition=null;roof.fire("pointerdown",43);roof.fire("pointercancel",43);roof.fire("click",43);
+ assert.equal(roofToggles,0,"cancelled pointer cannot toggle roof");
+ roof.fire("pointerdown",44,2);roof.fire("pointerup",44,2);roof.fire("click",44,2);
+ assert.equal(roofToggles,0,"secondary button cannot toggle roof");
+ roof.fire("pointerdown",45);roof.fire("pointerup",45);roof.fire("lostpointercapture",45);roof.fire("click",45);
+ assert.equal(roofToggles,1,"normal physical click toggles once");roof.fire("click",45);assert.equal(roofToggles,1,"duplicate click ignored");
+ roof.fire("click",0,0,0);assert.equal(roofToggles,2,"native keyboard activation still toggles");
+ K.vehicles.active=vehicle;roof.fire("click",0,0,0);assert.equal(roofToggles,2,"other model cannot toggle");
+ K.vehicles.active=null;roof.fire("click",0,0,0);assert.equal(roofToggles,2,"no vehicle cannot toggle");
+ K.vehicles.active=vehicle;
  stick.fire("pointerdown",30,2);assert.equal(sid,null);assert.equal(stick.captures.length,0);
  stick.fail=true;stick.fire("pointerdown",31);assert.equal(sid,null);
  stick.fail=false;stick.fire("pointerdown",32);assert.equal(sid,32);assert.equal(sv.y,-.8);
