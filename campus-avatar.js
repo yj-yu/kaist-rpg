@@ -621,6 +621,12 @@
    // 이미 입은 사람은 조금 더 멀어질 때까지 둔다(경계에서 깜빡이지 않게)
    return ["peer","other","crowd"].flatMap(k=>out.filter(o=>o.kind===k&&o.d<range[k]*(dressed.has(o.key)?1.15:1)).sort((a,b)=>(a.d*(dressed.has(a.key)?.85:1))-(b.d*(dressed.has(b.key)?.85:1))).slice(0,budget[k]));
   }
+  // A candidate may disappear or enter a vehicle between scans, including during a GLB load.
+  function validCandidate(c){
+   if(c.kind==="crowd")return !c.obj.driver&&!!K.combat?.pedestrians?.includes(c.obj);
+   if(c.kind==="peer")return K.net?.peers?.get(c.obj.id)===c.obj&&!c.obj.pose?.vehicle&&shown(c.host);
+   return shown(c.host);
+  }
   // A missing or temporarily unavailable GLB must not restart a crowd load every scan (400 ms).
   const dressRetry=new WeakMap();
   function dress(c){
@@ -628,10 +634,9 @@
    let look=lookOf(c);loading.add(c.key);
    make(look).then(inst=>{
     loading.delete(c.key);dressRetry.delete(c.key);
-    if(!wanted.has(c.key)){release(inst);return;}
+    if(!wanted.has(c.key)||!validCandidate(c)){release(inst);return;}
     // Loading can finish between candidate scans, after a peer changes outfit or enters a vehicle.
     if(c.kind==="peer"){
-     if(K.net?.peers?.get(c.obj.id)!==c.obj||c.obj.pose?.vehicle||!shown(c.host)){release(inst);return;}
      const latest=lookOf(c);
      if(!sameParts(look,latest)){release(inst);return;}
      look=latest; // Colors and facial details can use the skeleton that just finished loading.
@@ -716,8 +721,9 @@
     for(const c of pick)dress(c);
    }
    for(const [key,r] of dressed){
-    if(r.kind==="crowd"){if(!K.combat?.pedestrians?.includes(r.obj)){undress(key);continue;}animateCrowd(r,dt);}
-    else{if(!shown(r.host)){undress(key);continue;}animateRig(r,dt);}
+    if(!validCandidate(r)){undress(key);continue;}
+    if(r.kind==="crowd")animateCrowd(r,dt);
+    else animateRig(r,dt);
    }
    if(firstRun)firstRunTick(dt);
   });

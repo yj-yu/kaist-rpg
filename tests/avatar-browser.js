@@ -10,9 +10,9 @@ async function checkPeerRigLifecycle(source,netSource){
   let resolveMake,rejectMake,now=0,attempts=0;
   const performance={now:()=>now};
   const make=()=>new Promise((resolve,reject)=>{attempts++;resolveMake=resolve;rejectMake=reject;}),paint=(inst,look)=>{inst.painted=look;},play=()=>{},wearProps=()=>{},fit=()=>{},setAnchor=()=>{},setAvatarShadows=()=>{};
-  const release=inst=>releases.push(inst),lookOf=c=>c.obj.pose.look||{style:[]},sameParts=(a,b)=>a.head===b.head,low=false;
+  const release=inst=>releases.push(inst),lookOf=c=>c.obj.pose?.look||{style:[]},sameParts=(a,b)=>a.head===b.head,low=false;
   const T={Vector3:class{distanceTo(){return 1;}}},scratch=new T.Vector3(),cam={position:{}},P={mesh:{}};
-  const scene={visible:true,remove(g){g.parent=null;}},K={scene,net:{peers},on(n,f){handlers[n]=f;},emit(n,x){handlers[n]?.(x);}};
+  const scene={visible:true,remove(g){g.parent=null;},add(){}},K={scene,net:{peers},combat:{pedestrians:[]},on(n,f){handlers[n]=f;},emit(n,x){handlers[n]?.(x);}};
   const shown=o=>{for(let p=o;p;p=p.parent){if(!p.visible)return false;if(p===scene)return true;}return false;};
   const budget={peer:6,other:4,crowd:10},range={peer:140,other:90,crowd:60},clearProxy=()=>{};
   const add=id=>{const group={parent:scene,visible:true},mesh={parent:group,visible:true,userData:{figure:{visible:true}},getWorldPosition(){},add(){}};
@@ -62,6 +62,26 @@ async function checkPeerRigLifecycle(source,netSource){
   assert.equal(dressed.has(fc.key),true);assert.equal(fc.host.userData.figure.visible,false);
   removePeer(failed);assert.equal(releases.includes(recovered),true);
   assert.equal(loading.size,0);assert.equal(dressed.size,0);assert.equal(peers.size,0);
+  // A pedestrian entering a car or disappearing during loading must not briefly render twice.
+  const person={position:{distanceTo(){return 1;}},driver:false};
+  K.combat.pedestrians.push(person);const pc=candidates()[0];wanted.add(pc.key);dress(pc);
+  person.driver=true;const driverRig={wrapper:{}};resolveMake(driverRig);await Promise.resolve();await Promise.resolve();
+  assert.equal(dressed.has(person),false,"do not attach a pedestrian after it starts driving");
+  assert.equal(!!person.avatarDressed,false);assert.equal(releases.includes(driverRig),true);assert.equal(loading.has(person),false);
+  person.driver=false;dress(pc);K.combat.pedestrians.splice(0);const goneRig={wrapper:{}};resolveMake(goneRig);await Promise.resolve();await Promise.resolve();
+  assert.equal(dressed.has(person),false,"do not attach a removed pedestrian");assert.equal(releases.includes(goneRig),true);
+  K.combat.pedestrians.push(person);dress(pc);const activeRig={wrapper:{}};resolveMake(activeRig);await Promise.resolve();await Promise.resolve();
+  assert.equal(dressed.has(person),true);assert.equal(person.avatarDressed,true);
+  assert.equal(validCandidate(dressed.get(person)),true);person.driver=true;
+  assert.equal(validCandidate(dressed.get(person)),false,"active driver must be undressed before animation");
+  undress(person);assert.equal(person.avatarDressed,false);assert.equal(releases.includes(activeRig),true);wanted.delete(person);K.combat.pedestrians.splice(0);
+  // A visible remote proxy should not keep a dressed on-foot rig after vehicle entry.
+  const seated=add("seated"),sc=candidates()[0];wanted.add(sc.key);dress(sc);const seatedRig={wrapper:{}};resolveMake(seatedRig);await Promise.resolve();await Promise.resolve();
+  assert.equal(validCandidate(dressed.get(sc.key)),true);seated.pose.vehicle="sedan";assert.equal(validCandidate(dressed.get(sc.key)),false);
+  undress(sc.key);assert.equal(sc.host.userData.figure.visible,true);assert.equal(releases.includes(seatedRig),true);removePeer(seated);
+  const hidden=add("hidden"),hc=candidates()[0];rigs.add(hidden.mesh);peers.delete(hidden.id);hc.kind="other";hc.obj=hidden.mesh;
+  wanted.add(hc.key);dress(hc);hidden.mesh.visible=false;const hiddenRig={wrapper:{}};resolveMake(hiddenRig);await Promise.resolve();await Promise.resolve();
+  assert.equal(dressed.has(hc.key),false,"do not attach a hidden local NPC");assert.equal(releases.includes(hiddenRig),true);assert.equal(loading.has(hc.key),false);
 
  })();`);
  await run(assert);
