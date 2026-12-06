@@ -246,7 +246,41 @@ function checkWardrobeClose(source){
  run(assert,p=>JSON.parse(JSON.stringify(p)));
 }
 
+function checkWardrobeWave(source){
+ const a=source.indexOf("  const playerClip="),b=source.indexOf("  /* 멀티:",a);
+ const c=source.indexOf("  K.onFrame(dt=>{",b),d=source.indexOf("   if((choose-=dt)<=0)",c);
+ if(a<0||b<0||c<0||d<0)throw Error("avatar frame functions not found");
+ // Actual frame callback, with only movement and mode state mocked.
+ const run=new Function("assert",`const player={},playerHost={visible:true,userData:{figure:{visible:true}}};
+ const P={mesh:playerHost,speed:0,run:false,jumping:false,hasControlInput:false};
+ let wavePending=0,frame,played=null;
+ const K={combat:{},vehicles:{},waterbirds:{},gooseCinema:{},onFrame(f){frame=f;}};
+ const classic=false,parts=new Map([["part",{}]]),wrapNet=()=>{},attachPlayer=()=>{},tick=()=>{},sit=()=>{},seatAmount=()=>0;
+ const play=(_,name)=>{played=name;};
+ `+source.slice(a,b)+source.slice(c,d)+`});
+ const reset=()=>{Object.assign(P,{speed:0,run:false,jumping:false,hasControlInput:false});K.combat={};K.vehicles={};K.waterbirds={};K.gooseCinema={};playerHost.visible=true;wavePending=1.6;played=null;};
+ const step=()=>{played=null;frame(.05);return played;};
+ reset();assert.equal(step(),"wave","idle confirmation retains the greeting");
+ assert.equal(wavePending>0,true);
+ for(const [setup,expected] of [
+  [()=>{P.speed=4;},"walk"],[()=>{P.speed=9;P.run=true;},"run"],
+  [()=>{P.jumping=true;},"run"],[()=>{K.vehicles.transition=true;},"interact"],
+  [()=>{K.combat.down=true;},"death"],[()=>{K.combat.reacting=true;},"interact"],
+  [()=>{P.hasControlInput=true;},"idle"],[()=>{K.vehicles.active=true;},"idle"],
+  [()=>{K.waterbirds.possessed=true;},"idle"],[()=>{K.gooseCinema.active=true;},"idle"],
+  [()=>{K.combat.recovering=true;},"idle"],[()=>{playerHost.visible=false;},null]
+ ]){
+  reset();setup();assert.equal(step(),expected,"greeting must not override gameplay");
+  assert.equal(wavePending,0,"interruption cancels rather than pauses the greeting");
+  reset();wavePending=0;assert.equal(step(),"idle");
+ }
+ reset();for(let i=0;i<33;i++)step();assert.equal(step(),"idle","uninterrupted greeting expires");
+ `);
+ run(assert);
+}
+
 const avatarSource=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8");
+checkWardrobeWave(avatarSource);
 checkAvatarIntro(avatarSource);
 checkPlayerControlInput(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkWardrobeClose(avatarSource);
