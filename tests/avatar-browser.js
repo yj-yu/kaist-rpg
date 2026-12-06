@@ -156,6 +156,30 @@ function checkOwnedAppearance(source){
  const rejected={...spare,key:"same",tieObj:tieGroup(),badge:varsityBadge()};
  release(rejected);assert.equal(tieDisposed,129);assert.equal(badgeDisposed,43);assert.equal(rejected.tieObj,null);assert.equal(rejected.badge,null);assert.equal(sharedDisposed,0);
 }
+function checkCameraPointerOwnership(source){
+ const a=source.indexOf('    const cv = K.renderer.domElement; let drag'),b=source.indexOf('    cv.addEventListener("wheel"',a);
+ if(a<0||b<0)throw Error("camera pointer handlers not found");
+ const run=new Function("assert",`const handlers={},captures=[],P={cam:{yaw:0}};let punches=0,tilts=0,fail=false;
+ const cv0={addEventListener(n,f){handlers[n]=f;},setPointerCapture(id){if(fail)throw Error("inactive pointer");captures.push(id);}};
+ const K={renderer:{domElement:cv0}},tilt=()=>tilts++,punch=()=>punches++;
+ `+source.slice(a,b)+`
+ const send=(type,id,x=0,opts={})=>handlers[type]?.({pointerId:id,pointerType:"mouse",button:0,clientX:x,clientY:0,...opts});
+ send("pointerdown",1);send("pointerdown",2,100,{pointerType:"pen"});
+ assert.equal(captures.join(","),"1","another pointer cannot steal camera ownership");
+ send("lostpointercapture",2);assert.equal(drag?.id,1,"unrelated capture loss cannot cancel a drag");
+ send("pointermove",2,300);assert.equal(P.cam.yaw,0);
+ send("pointermove",1,20);assert.equal(P.cam.yaw,-.1);assert.equal(tilts,1);
+ send("pointerup",2);assert.equal(drag?.id,1);assert.equal(punches,0);
+ send("pointerup",1,20);assert.equal(drag,null);assert.equal(punches,0,"drag is not a punch");
+ send("pointerdown",3);send("pointercancel",3);assert.equal(drag,null);send("pointerup",3);assert.equal(punches,0,"cancelled press is not a punch");
+ send("pointerdown",4);send("lostpointercapture",4);assert.equal(drag,null);send("pointerup",4);assert.equal(punches,0);
+ fail=true;send("pointerdown",5);assert.equal(drag,null,"capture failure must not latch the camera");fail=false;
+ send("pointerdown",6);send("pointerup",6);assert.equal(punches,1,"fresh click still punches");assert.equal(drag,null);
+ send("pointerdown",7,0,{pointerType:"touch"});send("pointerdown",8,0,{button:2});assert.equal(drag,null);
+ assert.equal(captures.join(","),"1,3,4,6");
+ `);run(assert);
+}
+
 function checkPlayerControlInput(source){
  const start=source.indexOf('    Object.defineProperty(P, "hasControlInput"'),end=source.indexOf("\n    // Chat and other",start);
  if(start<0||end<0)throw Error("player control input getter not found");
@@ -360,6 +384,7 @@ checkWardrobeWave(avatarSource);
 checkPeerLocomotion(avatarSource);
 checkAvatarIntro(avatarSource);
 checkPlayerControlInput(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
+checkCameraPointerOwnership(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkWardrobeClose(avatarSource);
 checkAvatarRelease(avatarSource);
 checkOwnedAppearance(avatarSource);
