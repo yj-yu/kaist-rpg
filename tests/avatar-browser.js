@@ -189,6 +189,12 @@ function checkAvatarIntro(source){
  `+source.slice(a,b)+source.slice(c,d)+`
  const cases=[[P,"hasControlInput",true],[P,"speed",7.5],[P,"jumping",true],[K.vehicles,"active",{}],[K.vehicles,"transition",{}],[K.waterbirds,"possessed",{}],[K.gooseCinema,"active",true],[K.combat,"down",true],[K.combat,"recovering",true]];
  for(const [obj,key,val] of cases){obj[key]=val;firstRunTick(1);assert.equal(dialog.open,false,"intro must not interrupt "+key);assert.equal(firstRun,true);assert.equal(waited,0);delete obj[key];}
+ // A stationary punch or hit reaction can start just before the idle deadline.
+ firstRunTick(.79);K.combat.reacting=true;firstRunTick(.02);
+ assert.equal(dialog.open,false,"intro must not cancel an ongoing punch or hit reaction");assert.equal(waited,0);assert.equal(firstRun,true);assert.equal(marks,0);
+ firstRunTick(.5);assert.equal(dialog.open,false,"remain deferred throughout combat reaction");assert.equal(waited,0);
+ K.combat.reacting=false;firstRunTick(.7);assert.equal(dialog.open,false,"require a fresh idle interval after combat");
+ K.combat.reacting=true;firstRunTick(.01);K.combat.reacting=false;assert.equal(waited,0);
  // Chat is non-modal; on mobile its panel can be open without input focus.
  firstRunTick(.7);chatVisible=true;firstRunTick(.2);
  assert.equal(dialog.open,false,"intro must not steal chat focus");assert.equal(waited,0);assert.equal(firstRun,true);

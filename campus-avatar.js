@@ -963,7 +963,7 @@
     !document.getElementById("card")?.hidden||document.querySelector("dialog[open]")||camBefore||
     document.querySelector("#campus-chat:not([hidden])")||document.activeElement?.closest?.("input, textarea, select, [contenteditable=true]")||
     P.hasControlInput||P.speed>.15||P.jumping||K.vehicles?.active||K.vehicles?.transition||K.waterbirds?.possessed||
-    K.gooseCinema?.active||K.combat?.down||K.combat?.recovering){waited=0;return;}
+    K.gooseCinema?.active||K.combat?.down||K.combat?.recovering||K.combat?.reacting){waited=0;return;}
    if((waited+=dt)<.8)return;
    open(true);
   }
