@@ -158,8 +158,9 @@
       peer.gait += Math.abs(p.speed) * dt * 1.6;
       const stride = p.speed && peer.hp > 0 ? .6 * Math.sin(peer.gait) : 0;
       const rig = mesh.userData;
-      // Share the rendered peer air-state with the authored avatar, without changing the wire pose.
-      rig.avatarAirborne = peer.hp > 0 && p.y - K.walkHeightAt(v.x,v.z) > .22;
+      // Share the peer air-state with the authored avatar, without changing the wire pose.
+      // Compare one network sample's height and horizontal position; interpolated x/z lag on slopes.
+      rig.avatarAirborne = peer.hp > 0 && p.y - K.walkHeightAt(p.x,p.z) > .22;
       K.combat.resetPunchPose(mesh);
       rig.legL.rotation.x = stride; rig.legR.rotation.x = -stride;
       rig.armL.rotation.x = -stride * .65; rig.armR.rotation.x = stride * .65;

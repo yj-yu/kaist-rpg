@@ -500,6 +500,19 @@ function checkPeerMotionReset(source,netSource){
  K.walkHeightAt=()=>5;updatePeers([{...pose(50,0),y:5}]);assert.equal(frame(),"idle","standing on raised ground is not airborne");
  updatePeers([{...pose(50,7.5),y:6}]);assert.equal(frame(),"run");assert.equal(played.rate,.75);
  updatePeers([{...pose(50,0,0),y:6}]);assert.equal(frame(),"death","death overrides airborne fallback");assert.equal(mesh.userData.avatarAirborne,false);
+ // Network interpolation lags the sampled x/z. Grounded uphill travel is not a jump.
+ K.walkHeightAt=x=>.5*(x-50);
+ updatePeers([pose(50,0)]);assert.equal(frame(),"idle");
+ updatePeers([{...pose(51.5,7.5),y:.75}]);assert.equal(frame(),"walk","grounded uphill peer must walk, not jump");
+ assert.equal(mesh.userData.avatarAirborne,false);
+ assert.equal(mesh.position.x<51.5,true,"exercise interpolation lag");
+ // Conversely, on a downhill slope the lag must not conceal a real jump.
+ K.walkHeightAt=x=>-.5*(x-70);
+ updatePeers([pose(70,0)]);assert.equal(frame(),"idle");
+ updatePeers([{...pose(71.5,7.5),y:-.30}]);assert.equal(frame(),"run","downhill jump remains airborne");
+ assert.equal(played.rate,.75);assert.equal(mesh.userData.avatarAirborne,true);
+ updatePeers([{...pose(71.5,0),y:-.75}]);frame();assert.equal(mesh.userData.avatarAirborne,false,"downhill landing clears air-state");
+
  `);
  run(assert);
 }
