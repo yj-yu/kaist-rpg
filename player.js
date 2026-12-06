@@ -402,7 +402,13 @@
       }
     }
     bindAction(document.getElementById("b-act"), interact);
-    stick.addEventListener("pointerdown", e => { if (sid !== null) return; sid = e.pointerId; stick.setPointerCapture(sid); mv(e); });
+    stick.addEventListener("pointerdown", e => {
+      if (sid !== null) return;
+      // Do not claim the joystick until capture succeeds. An inactive pointer
+      // can throw here and otherwise leave a permanent owner without a release.
+      try { stick.setPointerCapture(e.pointerId); } catch (_) { return; }
+      sid = e.pointerId; mv(e);
+    });
     stick.addEventListener("pointermove", e => { if (e.pointerId === sid) mv(e); });
     function resetStick() { sid = null; sv = { x: 0, y: 0 }; knob.style.transform = ""; }
     function releaseStick(e) {

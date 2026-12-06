@@ -180,6 +180,26 @@ function checkCameraPointerOwnership(source){
  `);run(assert);
 }
 
+function checkStickCaptureFailure(source){
+ const a=source.indexOf('    stick.addEventListener("pointerdown"'),b=source.indexOf("    const tp = new Map()",a);
+ if(a<0||b<0)throw Error("joystick handlers not found");
+ const run=new Function("assert",`const handlers={},captures=[],knob={style:{transform:""}};
+ let sid=null,sv={x:0,y:0},fail=true,inputs=0;
+ const stick={addEventListener(n,f){handlers[n]=f;},setPointerCapture(id){if(fail)throw Error("inactive pointer");captures.push(id);},getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}};
+ const recordInput=()=>inputs++;
+ `+source.slice(a,b)+`
+ const send=(type,id,x=50,y=0)=>handlers[type]({pointerId:id,clientX:x,clientY:y,timeStamp:0});
+ assert.doesNotThrow(()=>send("pointerdown",1),"failed capture must not throw");
+ assert.equal(sid,null,"failed capture must not own the joystick");assert.equal(inputs,0);assert.equal(knob.style.transform,"");
+ assert.equal(sv.x,0);assert.equal(sv.y,0);
+ fail=false;send("pointerdown",2);assert.equal(sid,2);assert.equal(sv.y,-1);assert.equal(inputs,1);
+ send("pointerdown",3);send("pointermove",3,100,50);send("pointercancel",3);assert.equal(sid,2);assert.equal(sv.y,-1);
+ send("pointermove",2,100,50);assert.equal(sv.x,1);assert.equal(sv.y,0);
+ send("lostpointercapture",2);assert.equal(sid,null);assert.equal(sv.x,0);assert.equal(sv.y,0);assert.equal(knob.style.transform,"");
+ send("pointerdown",4);send("pointerup",4);assert.equal(sid,null);assert.equal(captures.join(","),"2,4");
+ `);run(assert);
+}
+
 function checkTouchCameraGestures(source){
  const a=source.indexOf("    const tp = new Map(); let pinch = 0;"),b=source.indexOf("    function clearInput()",a);
  if(a<0||b<0)throw Error("touch camera handlers not found");
@@ -413,6 +433,7 @@ checkPeerLocomotion(avatarSource);
 checkAvatarIntro(avatarSource);
 checkPlayerControlInput(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkCameraPointerOwnership(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
+checkStickCaptureFailure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkTouchCameraGestures(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkWardrobeClose(avatarSource);
 checkAvatarRelease(avatarSource);
@@ -456,6 +477,12 @@ module.exports=async({browser,base,out})=>{
    await page.waitForTimeout(700);
    await page.evaluate(()=>{__g.closeCard?.();document.activeElement?.blur();});
    if(mobile){
+    // An inactive pointer has no capture. A later real touch must still move.
+    const latched=await page.locator("#stick").evaluate(el=>{
+     el.dispatchEvent(new PointerEvent("pointerdown",{pointerId:777777,pointerType:"touch",button:0,bubbles:true}));
+     return __g.player.hasControlInput;
+    });
+    assert.equal(latched,false,"inactive pointer must not latch joystick ownership");
     const b=await page.locator("#stick").boundingBox();assert(b,"mobile joystick");
     const cdp=await page.context().newCDPSession(page);
     await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height*.17),id:1}]});
