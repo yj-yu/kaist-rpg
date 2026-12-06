@@ -15,7 +15,7 @@ async function run(source, assert) {
     let status={state:"offline",room:"",count:0}, copies=[], invalid=false, rejectJoin=false;
     const clipboard=[];
     const navigator={clipboard:{writeText:url=>new Promise((resolve,reject)=>clipboard.push({url,resolve,reject}))}};
-    const emit=(state,room="",endpoint="wss://example.test/ws",reason="")=>{status={state,room,endpoint,count:1,reason};for(const fn of listeners)fn(status);};
+    const emit=(state,room="",endpoint="wss://example.test/ws",reason="",name="")=>{status={state,room,endpoint,count:1,reason,name};for(const fn of listeners)fn(status);};
     const K={on:(event,fn)=>listeners.push(fn),play:{newRoom:()=>"f-abcde",roomLabel:r=>r},
       net:{status:()=>status,cleanName:n=>n||"학생",join:({room})=>{emit("offline");if(rejectJoin){emit("error","","","invalid");return false;}emit("connecting",room);return true;},leave:()=>emit("offline")}};
     const doc={getElementById:$,createElement:()=>new El(),querySelector:()=>null};
@@ -130,6 +130,18 @@ async function run(source, assert) {
   s=setup();s.$("mp-room").value="invalid draft";s.$("mp-server").value="ws://invalid.test/ws";
   s.emit("error","","","invalid");
   check(s.$("mp-room").value==="invalid draft" && s.$("mp-server").value==="ws://invalid.test/ws","invalid join preserves the draft for correction");
+  // A join from friends or quick play can bypass the nickname form. The
+  // field is disabled during connection and must reflect the accepted name.
+  s=setup();s.$("mp-name").value="이전 이름";
+  s.emit("connecting","friend-room","wss://friend.test/ws","","새 닉네임");
+  check(s.$("mp-name").value==="새 닉네임" && s.$("mp-name").disabled,"direct join shows the actual pending nickname");
+  s.emit("online","friend-room","wss://friend.test/ws","","새 닉네임");
+  check(s.$("mp-name").value==="새 닉네임" && !s.$("mp-name").disabled,"connected nickname matches the name editor");
+  s.$("mp-name").value="편집 중";
+  s.emit("online","friend-room","wss://friend.test/ws","","새 닉네임");
+  check(s.$("mp-name").value==="편집 중","online peer updates preserve an unfinished nickname edit");
+  s.emit("error","","","invalid");
+  check(s.$("mp-name").value==="편집 중","invalid join does not replace a draft nickname");
   return n;
 }
 run(source,assert).then(n=>console.log(n+" multiplayer invite checks passed")).catch(error=>{console.error(error);process.exitCode=1;});

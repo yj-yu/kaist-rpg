@@ -78,6 +78,7 @@ window.KRPG.onBuilt(K => {
     // exposes the actual room and server, not an earlier draft.
     if (status.state === "connecting") {
       if (status.room) room.value = status.room;
+      if (status.name) name.value = status.name;
       if (status.endpoint) server.value = status.endpoint;
     }
     room.disabled = server.disabled = busy;
