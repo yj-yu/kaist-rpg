@@ -164,12 +164,23 @@ function checkAvatarIntro(source){
  const SSL=[],parts=new Map([["x",{}]]),classic=false,INTRO="intro",L=(a,b)=>a;
  let draft=null,before=null,camBefore=null,styleBefore=null,profile={head:"old"},initialProfile=null,status="ready",firstRun=true,waited=0,marks=0,opens=0;
  const localStorage={setItem(k,v){assert.equal(k,INTRO);assert.equal(v,"1");marks++;}};
- const document={querySelector(){return dialog.open?dialog:null;},getElementById(id){return id==="loading"?null:{hidden:id==="card"};}};
+ let chatVisible=false;
+ const document={activeElement:null,querySelector(selector){return selector==="#campus-chat:not([hidden])"?(chatVisible?{}:null):(dialog.open?dialog:null);},getElementById(id){return id==="loading"?null:{hidden:id==="card"};}};
  const dialog={open:false,returnValue:"",querySelector(){return {};},showModal(){this.open=true;opens++;}};
  const structuredClone=p=>({...p}),normalize=structuredClone,stageOpen=()=>{},render=()=>{};
  `+source.slice(a,b)+source.slice(c,d)+`
  const cases=[[P,"speed",7.5],[P,"jumping",true],[K.vehicles,"active",{}],[K.vehicles,"transition",{}],[K.waterbirds,"possessed",{}],[K.gooseCinema,"active",true],[K.combat,"down",true],[K.combat,"recovering",true]];
  for(const [obj,key,val] of cases){obj[key]=val;firstRunTick(1);assert.equal(dialog.open,false,"intro must not interrupt "+key);assert.equal(firstRun,true);assert.equal(waited,0);delete obj[key];}
+ // Chat is non-modal; on mobile its panel can be open without input focus.
+ firstRunTick(.7);chatVisible=true;firstRunTick(.2);
+ assert.equal(dialog.open,false,"intro must not steal chat focus");assert.equal(waited,0);assert.equal(firstRun,true);
+ firstRunTick(1);assert.equal(dialog.open,false,"intro must not cover open mobile chat");
+ chatVisible=false;
+ for(const selector of ["input","textarea","select","[contenteditable=true]"]){
+  document.activeElement={closest(s){return s.includes(selector)?this:null;}};
+  firstRunTick(1);assert.equal(dialog.open,false,"intro must not interrupt "+selector);assert.equal(waited,0);assert.equal(firstRun,true);
+ }
+ document.activeElement=null;
  firstRunTick(.5);assert.equal(dialog.open,false);P.speed=7.5;firstRunTick(.5);P.speed=0;
  firstRunTick(.5);assert.equal(dialog.open,false,"require a fresh idle interval");firstRunTick(.4);
  assert.equal(dialog.open,true);assert.equal(firstRun,false);assert.equal(marks,1);assert.equal(opens,1);
