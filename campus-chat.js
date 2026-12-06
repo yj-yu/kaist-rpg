@@ -123,9 +123,22 @@
     status = document.createElement("div"); status.className = "cc-status"; status.hidden = true;
     const form = document.createElement("form"); form.className = "cc-form";
     input = document.createElement("input"); input.maxLength = 200; input.placeholder = L("모든 캠퍼스에 말하기 (Enter)", "Talk to every campus (Enter)"); input.setAttribute("aria-label", L("채팅 입력", "Chat message"));
-    input.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Escape") { input.blur(); toggle(false); } });
+    // IME confirmation is not a chat send, and IME cancellation must not close the panel.
+    // Some keyboards report keyCode 229 or end composition before the form's default action.
+    let composing = false;
+    input.addEventListener("compositionstart", () => { composing = true; });
+    input.addEventListener("compositionend", () => { composing = false; });
+    input.addEventListener("blur", () => { composing = false; });
+    input.addEventListener("keydown", e => {
+      e.stopPropagation();
+      if (composing || e.isComposing || e.keyCode === 229) {
+        if (e.key === "Enter") e.preventDefault();
+        return;
+      }
+      if (e.key === "Escape") { input.blur(); toggle(false); }
+    });
     const go = document.createElement("button"); go.type = "submit"; go.textContent = L("보내기", "Send");
-    form.append(input, go); form.onsubmit = e => { e.preventDefault(); say(); };
+    form.append(input, go); form.onsubmit = e => { e.preventDefault(); if (!composing) say(); };
     const opt = document.createElement("label"); opt.className = "cc-opt";
     const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = auto();
     cb.onchange = () => { try { localStorage.setItem(PREF, cb.checked ? "auto" : "off"); } catch (e) {} if (cb.checked) autoJoin(); };

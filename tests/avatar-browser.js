@@ -494,6 +494,27 @@ async function checkPlayerRigSwap(source){
  await run(assert);
 }
 
+function checkChatComposition(source){
+ const a=source.indexOf('    // IME confirmation is not a chat send'),fallback=source.indexOf('    input.addEventListener("keydown"'),b=source.indexOf('    const opt = document.createElement("label")',fallback);
+ if(fallback<0||b<0)throw Error("chat input handlers not found");
+ const check=new Function("assert",`const handlers={},form={append(){}},input={value:"한글",addEventListener(n,f){handlers[n]=f;},blur(){blurs++;handlers.blur?.();}};
+ let sends=0,closes=0,blurs=0;const say=()=>sends++,toggle=open=>{if(!open)closes++;},document={createElement(){return {};}},L=(a,b)=>a;
+ `+source.slice(a<0?fallback:a,b)+`
+ const key=(name,opts={})=>{const e={key:name,stopped:false,prevented:false,stopPropagation(){this.stopped=true;},preventDefault(){this.prevented=true;},...opts};handlers.keydown(e);assert.equal(e.stopped,true);return e;};
+ const submit=()=>{let prevented=false;form.onsubmit({preventDefault(){prevented=true;}});assert.equal(prevented,true);};
+ const type=n=>handlers[n]?.();
+ type("compositionstart");assert.equal(key("Enter").prevented,true,"IME Enter must not submit");
+ submit();assert.equal(sends,0,"a submit during composition must not send");
+ assert.equal(key("Escape").prevented,false,"native IME cancellation remains available");assert.equal(closes,0);assert.equal(blurs,0);
+ type("compositionend");assert.equal(key("Enter").prevented,false);submit();assert.equal(sends,1);
+ assert.equal(key("Enter",{isComposing:true}).prevented,true);assert.equal(key("Enter",{keyCode:229}).prevented,true);
+ key("Escape",{isComposing:true});key("Escape",{keyCode:229});assert.equal(closes,0);
+ type("compositionstart");type("blur");assert.equal(key("Enter").prevented,false);submit();assert.equal(sends,2,"blur resets a cancelled composition");
+ key("Escape");assert.equal(closes,1);assert.equal(blurs,1);
+ `);check(assert);
+}
+
+checkChatComposition(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
 const avatarSource=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8");
 checkWardrobeWave(avatarSource);
 checkPeerLocomotion(avatarSource);
@@ -544,6 +565,20 @@ module.exports=async({browser,base,out})=>{
    await page.evaluate(()=>{__g.closeCard?.();for(const d of document.querySelectorAll("dialog[open]"))d.close();document.activeElement?.blur();__g.player.cam.dist=5;});
    await page.waitForTimeout(700);
    await page.evaluate(()=>{__g.closeCard?.();document.activeElement?.blur();});
+   // Actual chat DOM with the network disabled: exercise IME event flags and form guarding.
+   const ime=await page.evaluate(()=>{
+    const panel=document.getElementById("campus-chat"),input=panel.querySelector(".cc-form input"),form=input.form,status=panel.querySelector(".cc-status");
+    const key=(name,opts={})=>{const e=new KeyboardEvent("keydown",{key:name,bubbles:true,cancelable:true,...opts});input.dispatchEvent(e);return e.defaultPrevented;};
+    panel.hidden=false;input.focus();input.value="한글";status.hidden=true;
+    input.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
+    const enter=key("Enter");form.requestSubmit();const blocked=status.hidden;
+    key("Escape");const kept=!panel.hidden&&input.value==="한글";
+    input.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));
+    const normal=!key("Enter");form.requestSubmit();const submitted=!status.hidden;
+    key("Escape");const closed=panel.hidden;input.value="";status.hidden=true;
+    return {enter,blocked,kept,normal,submitted,closed};
+   });
+   assert.deepEqual(ime,{enter:true,blocked:true,kept:true,normal:true,submitted:true,closed:true},"chat composition must not send or close prematurely");
    if(mobile){
     // An inactive pointer has no capture. A later real touch must still move.
     const latched=await page.locator("#stick").evaluate(el=>{
