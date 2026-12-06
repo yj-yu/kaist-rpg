@@ -679,6 +679,13 @@
    else if(seat>.2)clip="idle";
    else if(Math.abs(host.userData.armR?.rotation.x||0)>1.2)clip="punchR";
    else if(Math.abs(host.userData.armL?.rotation.x||0)>1.2)clip="punchL";
+   // KAIST walking is 7.5 m/s; use the same remote run threshold as net.js.
+   // Interpolated displacement still gates motion so a blocked/settled peer does not run in place.
+   else if(r.kind==="peer"&&r.speed>.35){
+    const reported=r.obj.pose?.speed,pace=Number.isFinite(reported)?Math.abs(reported):r.speed;
+    clip=pace>9?"run":"walk";
+    rate=clip==="run"?Math.min(1.5,Math.max(.9,r.speed/9)):Math.min(1.5,Math.max(.85,r.speed/5));
+   }
    else if(r.speed>4.2){clip="run";rate=Math.min(1.5,Math.max(.85,r.speed/9));}
    else if(r.speed>.35){clip="walk";rate=Math.min(1.5,Math.max(.7,r.speed/4));}
    if(r.kind==="peer"){const look=lookOf(r),k=JSON.stringify(look);if(k!==r.lookKey){

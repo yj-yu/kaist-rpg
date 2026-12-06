@@ -279,8 +279,43 @@ function checkWardrobeWave(source){
  run(assert);
 }
 
+function checkPeerLocomotion(source){
+ const a=source.indexOf("  function animateRig("),b=source.indexOf("  function animateCrowd(",a);
+ if(a<0||b<0)throw Error("peer locomotion function not found");
+ const run=new Function("assert",`
+ const scratch={x:0,z:0},seatAmount=h=>h.seat||0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{};
+ let played;
+ const play=(inst,clip,rate)=>{played={clip,rate};};
+ `+source.slice(a,b)+`
+ const step=(kind,reported,rendered,{hp=100,seat=0,armR=0,armL=0}={})=>{
+  const host={seat,userData:{figure:{visible:true},armR:{rotation:{x:armR}},armL:{rotation:{x:armL}}},getWorldPosition(v){v.x=rendered*.05;v.z=0;}};
+  const rec={host,kind,obj:{hp,pose:{speed:reported}},inst:{},last:{x:0,z:0,copy(v){this.x=v.x;this.z=v.z;}},speed:rendered,first:false,lookKey:"{}"};
+  animateRig(rec,.05);assert.equal(host.userData.figure.visible,false);return played;
+ };
+ assert.equal(step("peer",7.5,7.5).clip,"walk","normal KAIST walking must not appear as running to peers");
+ assert.equal(step("peer",7.5,11).clip,"walk","interpolation spikes must not turn walking into running");
+ assert.equal(step("peer",14,6).clip,"run","interpolation lag must not turn a sprint into walking");
+ assert.equal(step("peer",-14,6).clip,"run");
+ assert.equal(step("peer",0,0).clip,"idle");
+ assert.equal(step("peer",14,0).clip,"idle","no displacement means no gait");
+ assert.equal(step("peer",undefined,7.5).clip,"walk","older pose fallback");
+ assert.equal(step("peer",NaN,14).clip,"run");
+ assert.equal(step("peer",9,7).clip,"walk");
+ assert.equal(step("peer",14,14,{hp:0}).clip,"death");
+ assert.equal(step("peer",14,14,{seat:1}).clip,"idle");
+ assert.equal(step("peer",14,14,{armR:2}).clip,"punchR");
+ assert.equal(step("peer",14,14,{armL:2}).clip,"punchL");
+ assert.equal(step("other",7.5,7.5).clip,"run","local NPC behavior must remain unchanged");
+ assert.equal(step("other",0,3).clip,"walk");
+ assert.equal(step("peer",7.5,7.5).rate,1.5);
+ assert.equal(step("peer",14,14).rate,1.5);
+ `);
+ run(assert);
+}
+
 const avatarSource=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8");
 checkWardrobeWave(avatarSource);
+checkPeerLocomotion(avatarSource);
 checkAvatarIntro(avatarSource);
 checkPlayerControlInput(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkWardrobeClose(avatarSource);
