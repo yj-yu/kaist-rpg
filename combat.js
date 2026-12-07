@@ -626,6 +626,11 @@
     K.combat = { punch, posePunch, resetPunchPose, takeDamage, exitDamage, landFromVehicle, hitByVehicle, registerTrafficPedestrian,
       registerTarget, ejectDriver, pedestrians, maxHp, applyHealth, showTargetHealth, contactFeedback,
       get reacting() { return swing > 0 || hurtTime > 0; },
+      // The authored avatar uses the same reaction and hand as the gameplay solver.
+      get avatarReaction() {
+        if (unavailable() || landing) return null;
+        return swing > 0 ? (leftHand ? "punchL" : "punchR") : hurtTime > 0 ? "hit" : null;
+      },
       get hp() { return hp; }, get down() { return hp === 0; }, get recovering() { return hp > 0 && !!landing; }, get targets() { return Array.from(targets); } };
     K.onFrame(dt => {
       cooldown = Math.max(0, cooldown - dt);

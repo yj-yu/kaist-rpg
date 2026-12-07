@@ -587,7 +587,7 @@
    try{localStorage.setItem(INTRO,"1");}catch(_){}
    return true;
   }
-  const playerClip=()=>K.combat?.down?"death":P.jumping?"run":K.vehicles?.transition?"interact":K.combat?.reacting?"interact":P.speed>.15&&!K.vehicles?.active?(P.run?"run":"walk"):"idle";
+  const playerClip=()=>K.combat?.down?"death":P.jumping?"run":K.vehicles?.transition?"interact":K.combat?.reacting?(K.combat.avatarReaction||"interact"):P.speed>.15&&!K.vehicles?.active?(P.run?"run":"walk"):"idle";
 
   // A wardrobe confirmation wave is cosmetic; locomotion and active gameplay take priority.
   function playerFrameClip(dt,visible){

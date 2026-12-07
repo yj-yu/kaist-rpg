@@ -391,6 +391,39 @@ function checkWardrobeClose(source){
  run(assert,p=>JSON.parse(JSON.stringify(p)));
 }
 
+function checkLocalReaction(source,combatSource){
+ const a=source.indexOf("  const playerClip="),b=source.indexOf("\n",a);
+ const g=combatSource.indexOf("      get avatarReaction()"),h=combatSource.indexOf("\n      get hp()",g);
+ const u=combatSource.indexOf("    const unavailable ="),v=combatSource.indexOf("\n",u);
+ if([a,b,u,v].some(i=>i<0))throw Error("local reaction functions not found");
+ const getter=g<0?"":combatSource.slice(g,h);
+ const run=new Function("assert",`
+ const P={speed:0,run:false,jumping:false};
+ const K={vehicles:{active:null,transition:null}};
+ let hp=100,swing=0,leftHand=false,hurtTime=0,landing=null;
+ `+combatSource.slice(u,v)+`
+ K.combat={get down(){return hp<=0;},get reacting(){return swing>0||hurtTime>0;},
+ `+getter+`};
+ `+source.slice(a,b)+`
+ assert.equal(playerClip(),"idle");
+ swing=.36;leftHand=true;assert.equal(playerClip(),"punchL","local left punch must not use the generic interact clip");
+ leftHand=false;assert.equal(playerClip(),"punchR","local right punch must match the solver");
+ hurtTime=.24;assert.equal(playerClip(),"punchR","an active punch takes priority over a simultaneous hit");
+ swing=0;assert.equal(playerClip(),"hit","damage has its own authored clip");
+ hurtTime=0;assert.equal(playerClip(),"idle");
+ P.speed=4;assert.equal(playerClip(),"walk");
+ P.speed=12;P.run=true;assert.equal(playerClip(),"run");
+ swing=.36;assert.equal(playerClip(),"punchR");
+ P.jumping=true;assert.equal(playerClip(),"run","keep the existing jump priority");
+ P.jumping=false;K.vehicles.transition={};assert.equal(playerClip(),"interact");
+ K.vehicles.transition=null;K.vehicles.active={};assert.equal(K.combat.avatarReaction,null);
+ K.vehicles.active=null;landing={};assert.equal(K.combat.avatarReaction,null);
+ landing=null;hp=0;assert.equal(playerClip(),"death");assert.equal(K.combat.avatarReaction,null);
+ hp=100;swing=0;P.speed=0;assert.equal(playerClip(),"idle");
+ `);
+ run(assert);
+}
+
 function checkWardrobeWave(source){
  const a=source.indexOf("  const playerClip="),b=source.indexOf("  /* 멀티:",a);
  const c=source.indexOf("  K.onFrame(dt=>{",b),d=source.indexOf("   if((choose-=dt)<=0)",c);
@@ -677,6 +710,7 @@ function checkChatComposition(source){
 checkChatComposition(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
 const avatarSource=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8");
 checkWardrobeWave(avatarSource);
+checkLocalReaction(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../combat.js"),"utf8"));
 checkPeerLocomotion(avatarSource);
 checkPeerMotionReset(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
 checkVehicleReleasePose(require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
@@ -919,6 +953,26 @@ module.exports=async({browser,base,out})=>{
     assert.equal(recovered.feet,saved.feet);
     assert.equal(recovered.colors.top,saved.colors.top);
    }
+   await page.waitForFunction(()=>window.__g?.avatar?.status==="ready"&&!document.getElementById("hud").hidden,null,{timeout:150000});
+   const localPunch=await page.evaluate(async()=>{
+    const k=window.__g;
+    k.closeCard?.();for(const d of document.querySelectorAll("dialog[open]"))d.close();
+    k.player.clearInput();
+    if(!k.combat.punch())return {started:false};
+    const reaction=k.combat.avatarReaction;
+    const expected=reaction==="punchL"?"Punch_Left":reaction==="punchR"?"Punch_Right":null;
+    return await new Promise(resolve=>{
+     const deadline=performance.now()+15000;
+     function sample(){
+      if(expected&&k.avatar.clip===expected)return resolve({started:true,reaction,clip:k.avatar.clip});
+      if(performance.now()>deadline||!k.combat.avatarReaction)return resolve({started:true,reaction,clip:k.avatar.clip});
+      requestAnimationFrame(sample);
+     }
+     requestAnimationFrame(sample);
+    });
+   });
+   assert(localPunch.started&&["punchL","punchR"].includes(localPunch.reaction)&&localPunch.clip===(localPunch.reaction==="punchL"?"Punch_Left":"Punch_Right"),"local authored punch: "+JSON.stringify(localPunch));
+   console.log(name,"local authored punch",JSON.stringify(localPunch));
   }catch(e){await page.screenshot({path:out+"/avatar-"+name+"-failure.png"}).catch(()=>{});throw e;}finally{await page.close();}
  }
 };
