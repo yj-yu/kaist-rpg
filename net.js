@@ -88,7 +88,8 @@
           peer.group.remove(peer.label); peer.label.material.map.dispose(); peer.label.material.dispose();
           peer.name = p.name; peer.label = nameplate(p.name); peer.group.add(peer.label);
         }
-        if (peer.hp === 0 && p.hp > 0 || Math.hypot(p.x - peer.position.x, p.z - peer.position.z) > 12) {
+        // A health message may announce respawn before the replacement pose arrives.
+        if ((peer.hp <= 0 || peer.respawnPending) && p.hp > 0 || Math.hypot(p.x - peer.position.x, p.z - peer.position.z) > 12) {
           peer.position.set(p.x, p.y, p.z); peer.yaw = p.yaw;
           peer.motionReset = (peer.motionReset || 0) + 1;
         }
@@ -97,6 +98,7 @@
         peer.doorStamp=stamp;
         // Do not resume an unfinished punch after a death, respawn or vehicle entry.
         if (p.hp <= 0 || peer.hp <= 0 || p.vehicle) peer.swingTime = 0;
+        if (p.hp > 0) peer.respawnPending = false;
         peer.pose = p; peer.hp = p.hp;
       }
       for (const peer of peers.values()) if (!present.has(peer.id)) removePeer(peer);
@@ -309,6 +311,7 @@
         const peer = peers.get(who);
         if (peer) {
           if (message.hp <= 0 || peer.hp <= 0) peer.swingTime = 0;
+          if (peer.hp <= 0 && message.hp > 0) peer.respawnPending = true;
           peer.hp = message.hp;
           if (t === "hit" && message.from === id) {
             K.combat.showTargetHealth(peer.name, peer.hp, 100);

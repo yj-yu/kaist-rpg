@@ -530,6 +530,28 @@ function checkPeerMotionReset(source,netSource){
  receive({t:"swing",id:"peer"});updatePeers([{...pose(0,0),vehicle:"sedan",vehicleId:1}]);
  assert.equal(peer.swingTime,0,"boarding cancels the punch before rendering");
  updatePeers([pose(0,0)]);assert.equal(frame(),"idle");
+ // The server can send health before the first new pose after respawn.
+ updatePeers([pose(0,0)]);frame();
+ receive({t:"health",id:"peer",hp:0});frame();
+ const previousReset=peer.motionReset;
+ receive({t:"health",id:"peer",hp:100});frame();
+ updatePeers([pose(1.2,0)]);
+ assert.equal(frame(),"idle","health-before-pose short respawn must not look like walking");
+ assert.equal(peer.motionReset,previousReset+1,"next live pose consumes pending respawn reset");
+ assert.equal(rec.speed,0);
+ assert.equal(rec.last.x,1.2);
+ updatePeers([pose(1.2,0)]);assert.equal(frame(),"idle");assert.equal(peer.motionReset,previousReset+1);
+ updatePeers([pose(1.6,7.5)]);assert.equal(frame(),"walk","actual movement after respawn resumes normally");
+ // Also handle death and recovery in the same render interval, with no dead pose.
+ receive({t:"health",id:"peer",hp:0});
+ receive({t:"health",id:"peer",hp:100});
+ updatePeers([pose(2.5,0)]);assert.equal(frame(),"idle");assert.equal(peer.motionReset,previousReset+2);
+ // Nonfatal health changes must not snap a moving peer.
+ receive({t:"health",id:"peer",hp:80});
+ updatePeers([pose(3,7.5,80)]);assert.equal(frame(),"walk");assert.equal(peer.motionReset,previousReset+2);
+ // Restore a stationary peer for the visibility cases below.
+ updatePeers([pose(50,0)]);frame();
+ updatePeers([pose(0,0)]);frame();
  // A peer outside the render radius still advances the punch clock.
  receive({t:"swing",id:"peer"});P.pos.x=200;
  renderPeer(peer,.1);assert.equal(peer.group.visible,false);assert(Math.abs(peer.swingTime-.26)<1e-9);
