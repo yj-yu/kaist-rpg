@@ -552,6 +552,22 @@ function checkPeerMotionReset(source,netSource){
  // Restore a stationary peer for the visibility cases below.
  updatePeers([pose(50,0)]);frame();
  updatePeers([pose(0,0)]);frame();
+ // A vehicle-to-foot pose is a change of origin, not a walking displacement.
+ const dismountReset=peer.motionReset;
+ updatePeers([{...pose(6,8),vehicle:"sedan",vehicleId:1}]);
+ renderPeer(peer,.05);assert.equal(mesh.visible,false);
+ updatePeers([{...pose(8,8),vehicle:"sedan",vehicleId:1}]);
+ renderPeer(peer,.05);assert.equal(peer.motionReset,dismountReset,"normal driving remains interpolated");
+ updatePeers([pose(9.5,0)]);
+ assert.equal(frame(),"idle","a stationary driver must not walk through the vehicle on exit");
+ assert.equal(peer.position.x,9.5);assert.equal(mesh.position.x,9.5);
+ assert.equal(rec.last.x,9.5);assert.equal(rec.speed,0);assert.equal(peer.motionReset,dismountReset+1);
+ updatePeers([pose(9.9,7.5)]);assert.equal(frame(),"walk","walking after exit resumes normally");
+ // Taxi riders use the same vehicle-to-foot transition, even between two render frames.
+ updatePeers([{...pose(10,0),vehicle:"cybercab",vehicleId:null,rideId:"car-1"}]);
+ updatePeers([pose(11.2,0)]);
+ assert.equal(frame(),"idle");assert.equal(rec.last.x,11.2);assert.equal(peer.motionReset,dismountReset+2);
+ updatePeers([pose(50,0)]);frame();updatePeers([pose(0,0)]);frame();
  // A peer outside the render radius still advances the punch clock.
  receive({t:"swing",id:"peer"});P.pos.x=200;
  renderPeer(peer,.1);assert.equal(peer.group.visible,false);assert(Math.abs(peer.swingTime-.26)<1e-9);

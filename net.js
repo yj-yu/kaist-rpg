@@ -89,7 +89,10 @@
           peer.name = p.name; peer.label = nameplate(p.name); peer.group.add(peer.label);
         }
         // A health message may announce respawn before the replacement pose arrives.
-        if ((peer.hp <= 0 || peer.respawnPending) && p.hp > 0 || Math.hypot(p.x - peer.position.x, p.z - peer.position.z) > 12) {
+        // A dismount pose changes from the car origin to the pedestrian exit point.
+        // Do not interpolate the pedestrian through the car or count that jump as walking.
+        const dismounted = !!peer.pose.vehicle && !p.vehicle;
+        if (dismounted || ((peer.hp <= 0 || peer.respawnPending) && p.hp > 0) || Math.hypot(p.x - peer.position.x, p.z - peer.position.z) > 12) {
           peer.position.set(p.x, p.y, p.z); peer.yaw = p.yaw;
           peer.motionReset = (peer.motionReset || 0) + 1;
         }
