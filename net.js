@@ -156,6 +156,8 @@
       const labelHeight = kind ? (kind === "shuttle" ? 3.75 : 2.3) : (peer.hp > 0 ? 2.12 : .90);
       peer.label.position.set(v.x, v.y + labelHeight, v.z);
       mesh.visible = !kind;
+      // Publish the rendered swing side explicitly; IK shoulder angles do not identify a punch.
+      mesh.userData.avatarPunch = null;
       if (kind || peer.hp <= 0) peer.swingTime = 0;
       if (!mesh.visible || !peer.group.visible) {
         // The punch clock is simulation state, not a visibility-dependent animation.
@@ -179,6 +181,7 @@
       if (peer.hp>0 && peer.swingTime<=0) K.humanGait?.(mesh,peer.gait,Math.abs(p.speed)>9,rig.avatarAirborne,Math.min(1,Math.abs(p.speed)/2));
       if (peer.swingTime > 0 && peer.hp > 0) {
         peer.swingTime = Math.max(0, peer.swingTime - dt);
+        if (peer.swingTime > 0) rig.avatarPunch = peer.left ? "punchL" : "punchR";
         const k = Math.min(1, (.36 - peer.swingTime) / .14, peer.swingTime / .175);
         const ahead = new T.Vector3(v.x + Math.sin(peer.yaw) * .95, v.y, v.z + Math.cos(peer.yaw) * .95);
         K.combat.posePunch(mesh, peer.left, k, ahead);

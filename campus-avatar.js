@@ -681,8 +681,9 @@
    let clip="idle",rate=1;
    if(r.kind==="peer"&&r.obj.hp<=0)clip="death";
    else if(seat>.2)clip="idle";
-   else if(Math.abs(host.userData.armR?.rotation.x||0)>1.2)clip="punchR";
-   else if(Math.abs(host.userData.armL?.rotation.x||0)>1.2)clip="punchL";
+   else if(r.kind==="peer"&&host.userData.avatarPunch)clip=host.userData.avatarPunch;
+   else if(r.kind!=="peer"&&Math.abs(host.userData.armR?.rotation.x||0)>1.2)clip="punchR";
+   else if(r.kind!=="peer"&&Math.abs(host.userData.armL?.rotation.x||0)>1.2)clip="punchL";
    // Match the local airborne fallback, even for a jump with zero horizontal speed.
    else if(r.kind==="peer"&&host.userData.avatarAirborne){clip="run";rate=.75;}
    // KAIST walking is 7.5 m/s; use the same remote run threshold as net.js.

@@ -432,8 +432,8 @@ function checkPeerLocomotion(source){
  let played;
  const play=(inst,clip,rate)=>{played={clip,rate};};
  `+source.slice(a,b)+`
- const step=(kind,reported,rendered,{hp=100,seat=0,armR=0,armL=0}={})=>{
-  const host={seat,userData:{figure:{visible:true},armR:{rotation:{x:armR}},armL:{rotation:{x:armL}}},getWorldPosition(v){v.x=rendered*.05;v.z=0;}};
+ const step=(kind,reported,rendered,{hp=100,seat=0,armR=0,armL=0,punch=null}={})=>{
+  const host={seat,userData:{figure:{visible:true},avatarPunch:punch,armR:{rotation:{x:armR}},armL:{rotation:{x:armL}}},getWorldPosition(v){v.x=rendered*.05;v.z=0;}};
   const rec={host,kind,obj:{hp,pose:{speed:reported}},inst:{},last:{x:0,z:0,copy(v){this.x=v.x;this.z=v.z;}},speed:rendered,first:false,lookKey:"{}"};
   animateRig(rec,.05);assert.equal(host.userData.figure.visible,false);return played;
  };
@@ -448,8 +448,13 @@ function checkPeerLocomotion(source){
  assert.equal(step("peer",9,7).clip,"walk");
  assert.equal(step("peer",14,14,{hp:0}).clip,"death");
  assert.equal(step("peer",14,14,{seat:1}).clip,"idle");
- assert.equal(step("peer",14,14,{armR:2}).clip,"punchR");
- assert.equal(step("peer",14,14,{armL:2}).clip,"punchL");
+ assert.equal(step("peer",14,14,{armR:-.8,punch:"punchR"}).clip,"punchR","IK angle alone cannot identify a swing");
+ assert.equal(step("peer",14,14,{armL:-.8,punch:"punchL"}).clip,"punchL");
+ assert.equal(step("peer",14,14,{armR:2}).clip,"run","a stale arm angle must not impersonate a network swing");
+ assert.equal(step("peer",14,14,{hp:0,punch:"punchL"}).clip,"death");
+ assert.equal(step("peer",14,14,{seat:1,punch:"punchR"}).clip,"idle");
+ assert.equal(step("other",14,14,{armR:2}).clip,"punchR");
+ assert.equal(step("other",14,14,{armL:2}).clip,"punchL");
  assert.equal(step("other",7.5,7.5).clip,"run","local NPC behavior must remain unchanged");
  assert.equal(step("other",0,3).clip,"walk");
  assert.equal(step("peer",7.5,7.5).rate,1.5);
@@ -501,7 +506,7 @@ function checkPeerMotionReset(source,netSource){
  const mesh={position:vec(),rotation:rot(),userData:{figure:{visible:true},legL:{rotation:rot()},legR:{rotation:rot()},armL:{rotation:rot()},armR:{rotation:rot()}},getWorldPosition(v){v.copy(this.position);}};
  let punches=0;
  const T={Vector3:class{constructor(x,y,z){Object.assign(this,{x,y,z});}}};
- const P={pos:vec()},K={vehicles:{fleet:[]},combat:{resetPunchPose(){mesh.userData.armL.rotation.x=mesh.userData.armR.rotation.x=0;},posePunch(m,left,k){punches++;if(k>0)m.userData.armR.rotation.x=2;}},walkHeightAt:()=>0,emit(){}},peers=new Map();
+ const P={pos:vec()},K={vehicles:{fleet:[]},combat:{resetPunchPose(){mesh.userData.armL.rotation.x=mesh.userData.armR.rotation.x=0;},posePunch(m,left,k){punches++;if(k>0)m.userData[left?"armL":"armR"].rotation.x=-.8*k;}},walkHeightAt:()=>0,emit(){}},peers=new Map();
  const peer={id:"peer",name:"Peer",group:{visible:true},mesh,label:{position:vec()},position:vec(),hp:100,yaw:0,gait:0,swingTime:0,proxy:null,proxyKind:"",pose:{x:0,y:0,z:0,yaw:0,speed:0,hp:100}};
  peers.set(peer.id,peer);
  const id="local",state="online",updateCabSeats=()=>{},status=()=>({}),scratch=vec(),seatAmount=()=>0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{};
@@ -548,7 +553,8 @@ function checkPeerMotionReset(source,netSource){
  // A health event may kill and revive a peer between rendered frames.
  K.walkHeightAt=()=>0;updatePeers([pose(0,0)]);frame();
  receive({t:"swing",id:"peer"});assert.equal(peer.swingTime,.36);
- assert.equal(frame(),"punchR","normal visible punches still animate");
+ assert.equal(frame(),peer.left?"punchL":"punchR","normal visible punches still animate with IK shoulder angles below the old threshold");
+ assert.equal(mesh.userData.avatarPunch,peer.left?"punchL":"punchR");
  receive({t:"health",id:"peer",hp:0});assert.equal(peer.swingTime,0,"death must cancel an unfinished swing");
  receive({t:"swing",id:"peer"});assert.equal(peer.swingTime,0,"a dead peer cannot start a swing");
  receive({t:"health",id:"peer",hp:100});updatePeers([pose(0,0)]);
@@ -603,7 +609,10 @@ function checkPeerMotionReset(source,netSource){
  renderPeer(peer,.1);assert.equal(peer.group.visible,false);assert(Math.abs(peer.swingTime-.26)<1e-9);
  renderPeer(peer,.1);renderPeer(peer,.1);renderPeer(peer,.1);assert.equal(peer.swingTime,0,"hidden punches expire");
  P.pos.x=0;assert.equal(frame(),"idle","returning to view cannot replay the expired swing");
- receive({t:"swing",id:"peer"});assert.equal(frame(),"punchR","fresh swing after returning to view");
+ receive({t:"swing",id:"peer"});assert.equal(frame(),peer.left?"punchL":"punchR","fresh swing after returning to view");
+ const firstSide=peer.left;for(let i=0;i<9;i++)frame();assert.equal(mesh.userData.avatarPunch,null,"expired swing clears the authored clip");assert.equal(played.clip,"idle");
+ receive({t:"swing",id:"peer"});assert.equal(peer.left,!firstSide);assert.equal(frame(),peer.left?"punchL":"punchR","opposite swing uses the correct authored clip");
+ receive({t:"health",id:"peer",hp:0});assert.equal(frame(),"death");assert.equal(mesh.userData.avatarPunch,null);
 
 
  `);
