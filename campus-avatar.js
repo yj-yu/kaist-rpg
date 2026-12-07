@@ -707,7 +707,7 @@
    if(r.first){r.first=false;r.speed=0;}else r.speed+=(Math.min(sp,20)-r.speed)*Math.min(1,dt*6);
    r.last.copy(p.position);
    let clip="idle",rate=1;
-   if(p.prone>0)clip="death";else if(p.impact)clip="hit";
+   if(p.prone>0)clip="death";else if(p.impact||(p.flinch>0&&!K.ambient?.replica(p)))clip="hit";
    else if(p.jabbing||p.windup>0)clip="punchR";
    else if(r.speed>3.6){clip="run";rate=Math.min(1.4,Math.max(.85,r.speed/8));}
    else if(r.speed>.25){clip="walk";rate=Math.min(1.5,Math.max(.7,r.speed/2.4));}

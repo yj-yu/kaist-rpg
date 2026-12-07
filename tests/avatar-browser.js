@@ -457,6 +457,39 @@ function checkWardrobeWave(source){
  run(assert);
 }
 
+function checkCrowdReaction(source,combatSource){
+ const a=source.indexOf("  function animateCrowd("),b=source.indexOf("  K.avatarCrowd=",a);
+ const c=combatSource.indexOf("        onHit(amount) {"),d=combatSource.indexOf("\n      };",c);
+ const e=combatSource.indexOf("    function knockDown("),f=combatSource.indexOf("\n    // Test the whole distance",e);
+ if([a,b,c,d,e,f].some(i=>i<0))throw Error("crowd reaction functions not found");
+ const run=new Function("assert",`
+ let replica=false,played;
+ const K={ambient:{replica:()=>replica}},play=(inst,clip,rate)=>{played={clip,rate};},tick=()=>{};
+ const vec=(x=0,y=0,z=0)=>({x,y,z,copy(v){this.x=v.x;this.y=v.y;this.z=v.z;}});
+ const person={position:vec(),stature:1,yaw:0,hp:60,maxHp:60,flinch:0,prone:0,anger:0,windup:0,rest:0};
+ const actor={`+combatSource.slice(c,d)+`};
+ `+combatSource.slice(e,f)+source.slice(a,b)+`
+ const r={obj:person,inst:{height:1.75,minY:0,wrapper:{scale:{setScalar(){}},position:vec(),rotation:{set(){}}}},last:vec(),speed:0,first:true};
+ const frame=()=>{animateCrowd(r,.05);return played.clip;};
+ assert.equal(frame(),"idle");
+ actor.onHit(10);assert.equal(person.hp,50);assert.equal(person.flinch,.23);
+ assert.equal(frame(),"hit","a nonfatal pedestrian hit must animate on the authored avatar");
+ person.windup=.15;person.jabbing=true;
+ assert.equal(frame(),"hit","the short flinch is visible even during an NPC punch");
+ person.flinch=0;assert.equal(frame(),"punchR","NPC punch resumes after flinch");
+ person.windup=0;person.jabbing=false;
+ person.position.x=.15;assert.equal(frame(),"walk");
+ actor.onHit(10);person.position.x=.30;assert.equal(frame(),"hit","moving pedestrians still react to damage");
+ person.flinch=0;person.position.x=.45;assert.equal(frame(),"walk");
+ person.impact={};assert.equal(frame(),"hit","vehicle impact retains its reaction");
+ person.impact=null;actor.onHit(60);assert.equal(person.hp,0);assert.equal(person.flinch,0);assert.equal(frame(),"death","knockdown retains priority");
+ person.prone=0;person.hp=60;person.flinch=.23;replica=true;
+ r.speed=0;r.last.copy(person.position);assert.equal(frame(),"idle","a stale host-local flinch cannot persist on a replica");
+ replica=false;person.flinch=0;assert.equal(frame(),"idle");
+ `);
+ run(assert);
+}
+
 function checkPeerLocomotion(source){
  const a=source.indexOf("  function animateRig("),b=source.indexOf("  function animateCrowd(",a);
  if(a<0||b<0)throw Error("peer locomotion function not found");
@@ -749,6 +782,7 @@ checkChatComposition(require("node:fs").readFileSync(require("node:path").join(_
 const avatarSource=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8");
 checkWardrobeWave(avatarSource);
 checkLocalReaction(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../combat.js"),"utf8"));
+checkCrowdReaction(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../combat.js"),"utf8"));
 checkPeerLocomotion(avatarSource);
 checkPeerMotionReset(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
 checkVehicleReleasePose(require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
