@@ -652,6 +652,22 @@ function checkPeerMotionReset(source,netSource){
  const firstSide=peer.left;for(let i=0;i<9;i++)frame();assert.equal(mesh.userData.avatarPunch,null,"expired swing clears the authored clip");assert.equal(played.clip,"idle");
  receive({t:"swing",id:"peer"});assert.equal(peer.left,!firstSide);assert.equal(frame(),peer.left?"punchL":"punchR","opposite swing uses the correct authored clip");
  receive({t:"health",id:"peer",hp:0});assert.equal(frame(),"death");assert.equal(mesh.userData.avatarPunch,null);
+ // A late swing while driving/riding must not survive a dismount before the next render.
+ updatePeers([pose(0,0)]);assert.equal(frame(),"idle");
+ for(const vehicle of [{vehicle:"sedan",vehicleId:1},{vehicle:"cybercab",vehicleId:null,rideId:"car-1"}]){
+  updatePeers([{...pose(0,0),...vehicle}]);
+  const side=peer.left;
+  receive({t:"swing",id:"peer"});
+  assert.equal(peer.swingTime,0,"a seated peer cannot start a pedestrian swing");
+  assert.equal(peer.left,side,"ignored swing must not change the next punch side");
+  // No render between the late packet and the dismount pose.
+  updatePeers([pose(0,0)]);assert.equal(frame(),"idle","dismount must not replay a seated swing");
+  receive({t:"swing",id:"peer"});assert.equal(peer.left,!side);assert.equal(frame(),peer.left?"punchL":"punchR","a fresh on-foot swing still plays");
+  for(let i=0;i<9;i++)frame();
+ }
+ // Defensive cleanup if a pending swing exists in the previous seated pose.
+ updatePeers([{...pose(0,0),vehicle:"sedan",vehicleId:1}]);peer.swingTime=.2;
+ updatePeers([pose(0,0)]);assert.equal(peer.swingTime,0);assert.equal(frame(),"idle");
  // A remote hit can arrive as a health event or as a pose-only change.
  updatePeers([pose(0,0)]);assert.equal(frame(),"idle");
  receive({t:"hit",to:"peer",from:"other",hp:90});assert.equal(frame(),"hit");

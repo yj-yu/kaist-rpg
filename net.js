@@ -100,7 +100,7 @@
         if(stamp && stamp!==peer.doorStamp && !p.vehicle && p.hp>0)K.interiors?.receiveDoor(p,sample);
         peer.doorStamp=stamp;
         // Do not resume an unfinished punch after a death, respawn or vehicle entry.
-        if (p.hp <= 0 || peer.hp <= 0 || p.vehicle) peer.swingTime = 0;
+        if (p.hp <= 0 || peer.hp <= 0 || p.vehicle || peer.pose.vehicle) peer.swingTime = 0;
         // Health snapshots and hit events can report the same damage. Only a new loss starts a reaction.
         if (p.hp <= 0 || peer.hp <= 0 || p.vehicle || peer.pose.vehicle) peer.hurtTime = 0;
         else if (Number.isFinite(p.hp) && p.hp < peer.hp) peer.hurtTime = .24;
@@ -312,7 +312,7 @@
         }
       } else if (t === "swing") {
         const peer = peers.get(message.id);
-        if (peer && peer.hp > 0) { peer.swingTime = .36; peer.left = !peer.left; }
+        if (peer && peer.hp > 0 && !peer.pose.vehicle) { peer.swingTime = .36; peer.left = !peer.left; }
       } else if (t === "hit" || t === "health") {
         const who = t === "hit" ? message.to : message.id;
         if (who === id) {
