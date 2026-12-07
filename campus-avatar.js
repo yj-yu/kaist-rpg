@@ -686,6 +686,7 @@
    else if(r.kind!=="peer"&&Math.abs(host.userData.armL?.rotation.x||0)>1.2)clip="punchL";
    // Match the local airborne fallback, even for a jump with zero horizontal speed.
    else if(r.kind==="peer"&&host.userData.avatarAirborne){clip="run";rate=.75;}
+   else if(r.kind==="peer"&&host.userData.avatarHit)clip="hit";
    // KAIST walking is 7.5 m/s; use the same remote run threshold as net.js.
    // Interpolated displacement still gates motion so a blocked/settled peer does not run in place.
    else if(r.kind==="peer"&&r.speed>.35){

@@ -617,7 +617,13 @@ function checkPeerMotionReset(source,netSource){
  updatePeers([pose(2.5,0)]);assert.equal(frame(),"idle");assert.equal(peer.motionReset,previousReset+2);
  // Nonfatal health changes must not snap a moving peer.
  receive({t:"health",id:"peer",hp:80});
- updatePeers([pose(3,7.5,80)]);assert.equal(frame(),"walk");assert.equal(peer.motionReset,previousReset+2);
+ updatePeers([pose(3,7.5,80)]);assert.equal(frame(),"hit","remote nonfatal damage must show the authored hit clip");assert.equal(peer.motionReset,previousReset+2);
+ const remaining=peer.hurtTime;
+ receive({t:"health",id:"peer",hp:80});
+ updatePeers([pose(3,7.5,80)]);
+ assert.equal(peer.hurtTime,remaining,"duplicate health and pose must not restart the reaction");
+ for(let i=0;i<6;i++){updatePeers([pose(3.4+i*.4,7.5,80)]);frame();}
+ assert.equal(played.clip,"walk","normal locomotion resumes after the hit");
  // Restore a stationary peer for the visibility cases below.
  updatePeers([pose(50,0)]);frame();
  updatePeers([pose(0,0)]);frame();
@@ -646,6 +652,22 @@ function checkPeerMotionReset(source,netSource){
  const firstSide=peer.left;for(let i=0;i<9;i++)frame();assert.equal(mesh.userData.avatarPunch,null,"expired swing clears the authored clip");assert.equal(played.clip,"idle");
  receive({t:"swing",id:"peer"});assert.equal(peer.left,!firstSide);assert.equal(frame(),peer.left?"punchL":"punchR","opposite swing uses the correct authored clip");
  receive({t:"health",id:"peer",hp:0});assert.equal(frame(),"death");assert.equal(mesh.userData.avatarPunch,null);
+ // A remote hit can arrive as a health event or as a pose-only change.
+ updatePeers([pose(0,0)]);assert.equal(frame(),"idle");
+ receive({t:"hit",to:"peer",from:"other",hp:90});assert.equal(frame(),"hit");
+ assert.equal(mesh.userData.avatarHit,true);
+ receive({t:"swing",id:"peer"});assert.equal(frame(),peer.left?"punchL":"punchR","active punches retain priority");
+ for(let i=0;i<8;i++)frame();
+ updatePeers([pose(0,0,80)]);assert.equal(frame(),"hit","pose-only damage also animates");
+ P.pos.x=200;for(let i=0;i<3;i++)renderPeer(peer,.1);
+ assert.equal(peer.hurtTime,0);P.pos.x=0;assert.equal(frame(),"idle","hidden hit cannot replay");
+ receive({t:"health",id:"peer",hp:70});assert.equal(frame(),"hit");
+ updatePeers([{...pose(0,0,70),vehicle:"sedan",vehicleId:1}]);assert.equal(peer.hurtTime,0);
+ receive({t:"health",id:"peer",hp:60});assert.equal(peer.hurtTime,0,"vehicle damage is not a pedestrian hit");
+ updatePeers([pose(0,0,60)]);assert.equal(frame(),"idle");
+ receive({t:"health",id:"peer",hp:50});assert.equal(frame(),"hit");
+ receive({t:"health",id:"peer",hp:0});assert.equal(peer.hurtTime,0);assert.equal(frame(),"death");
+ receive({t:"health",id:"peer",hp:100});updatePeers([pose(0,0)]);assert.equal(frame(),"idle","respawn clears damage reaction");
 
 
  `);

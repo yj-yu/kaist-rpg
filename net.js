@@ -50,7 +50,7 @@
       const mesh = K.makeStudent(jacket(p.id)), label = nameplate(name);
       group.name = "online-player-" + p.id; group.add(mesh, label); K.scene.add(group);
       const peer = {id: p.id, peerId: p.id, name, group, mesh, label, pose: p, hp: p.hp, maxHp: 100,
-        position: new T.Vector3(p.x, p.y, p.z), radius: .30, gait: 0, swingTime: 0, left: false, yaw: p.yaw,
+        position: new T.Vector3(p.x, p.y, p.z), radius: .30, gait: 0, swingTime: 0, hurtTime: 0, left: false, yaw: p.yaw,
         proxy: null, proxyKind: "", get prone() { return this.hp <= 0 || !!this.pose.vehicle; }};
       peer.unregister = K.combat.registerTarget(peer);
       peers.set(p.id, peer);
@@ -101,6 +101,9 @@
         peer.doorStamp=stamp;
         // Do not resume an unfinished punch after a death, respawn or vehicle entry.
         if (p.hp <= 0 || peer.hp <= 0 || p.vehicle) peer.swingTime = 0;
+        // Health snapshots and hit events can report the same damage. Only a new loss starts a reaction.
+        if (p.hp <= 0 || peer.hp <= 0 || p.vehicle || peer.pose.vehicle) peer.hurtTime = 0;
+        else if (Number.isFinite(p.hp) && p.hp < peer.hp) peer.hurtTime = .24;
         if (p.hp > 0) peer.respawnPending = false;
         peer.pose = p; peer.hp = p.hp;
       }
@@ -158,7 +161,10 @@
       mesh.visible = !kind;
       // Publish the rendered swing side explicitly; IK shoulder angles do not identify a punch.
       mesh.userData.avatarPunch = null;
-      if (kind || peer.hp <= 0) peer.swingTime = 0;
+      if (kind || peer.hp <= 0) { peer.swingTime = 0; peer.hurtTime = 0; }
+      // Expire hit reactions even when the peer is outside the render radius.
+      peer.hurtTime = Math.max(0, (peer.hurtTime || 0) - dt);
+      mesh.userData.avatarHit = peer.hurtTime > 0;
       if (!mesh.visible || !peer.group.visible) {
         // The punch clock is simulation state, not a visibility-dependent animation.
         peer.swingTime = Math.max(0, peer.swingTime - dt);
@@ -317,6 +323,8 @@
         const peer = peers.get(who);
         if (peer) {
           if (message.hp <= 0 || peer.hp <= 0) peer.swingTime = 0;
+          if (message.hp <= 0 || peer.hp <= 0 || peer.pose.vehicle) peer.hurtTime = 0;
+          else if (Number.isFinite(message.hp) && message.hp < peer.hp) peer.hurtTime = .24;
           if (peer.hp <= 0 && message.hp > 0) peer.respawnPending = true;
           peer.hp = message.hp;
           if (t === "hit" && message.from === id) {
