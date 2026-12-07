@@ -459,6 +459,36 @@ function checkPeerLocomotion(source){
 }
 
 
+function checkVehicleReleasePose(source){
+ const a=source.indexOf("    function carPose("),b=source.indexOf("    function finishClaim(",a);
+ const c=source.indexOf("      releaseVehicle(key, car) {"),d=source.indexOf("\n    };",c);
+ if([a,b,c,d].some(i=>i<0))throw Error("vehicle release pose functions not found");
+ const run=new Function("assert",`
+ const sent=[],P={pos:{x:12,y:2,z:8},yaw:1,speed:0};
+ const car={x:10,z:8,yaw:.5,speed:8,hp:90,modelId:"roadster",alt:0,mesh:{position:{y:2.035},rotation:{x:0,z:0}}};
+ const K={vehicles:{fleet:[car],active:null,transition:null,passenger:null,networkId:()=>"car-1"}};
+ const id="local",claims={"car-1":id},state="online",WebSocket={OPEN:1};
+ const socket={readyState:1,send:data=>sent.push(JSON.parse(data))};
+ let lastPose="";
+ const send=m=>{socket.send(JSON.stringify(m));return true;};
+ `+source.slice(a,b)+"\nconst net={"+source.slice(c,d)+"};"+`
+ net.releaseVehicle("car-1",car);
+ assert.deepEqual(sent.map(m=>m.t),["pose","release"],"send the foot pose before clearing the server's vehicle flag");
+ assert.equal(sent[0].vehicle,null);assert.equal(sent[0].x,12);assert.equal(sent[0].y,2);
+ assert.equal(sent[0].z,8);assert.equal(sent[0].speed,0);
+ assert.equal(sent[1].pose.x,10);assert.equal(sent[1].pose.speed,8);
+ assert.equal(sent[1].pose.vehicle,"roadster");assert.equal(sent[1].vehicleId,"car-1");
+ assert.equal(claims["car-1"],undefined);
+ // A late or unrelated claim release must not publish a false foot pose.
+ sent.length=0;claims["car-1"]=id;K.vehicles.active=car;net.releaseVehicle("car-1",car);
+ assert.deepEqual(sent.map(m=>m.t),["release"]);
+ sent.length=0;claims["car-1"]=id;K.vehicles.active=null;K.vehicles.transition={vehicle:car};net.releaseVehicle("car-1",car);
+ assert.deepEqual(sent.map(m=>m.t),["release"]);
+ sent.length=0;net.releaseVehicle("car-1",car);assert.equal(sent.length,0,"non-owned claims are ignored");
+ `);
+ run(assert);
+}
+
 function checkPeerMotionReset(source,netSource){
  const a=source.indexOf("  function animateRig("),b=source.indexOf("  function animateCrowd(",a);
  const n=netSource.indexOf("    function updatePeers("),m=netSource.indexOf("    function separateSpawn(",n);
@@ -640,6 +670,7 @@ const avatarSource=require("node:fs").readFileSync(require("node:path").join(__d
 checkWardrobeWave(avatarSource);
 checkPeerLocomotion(avatarSource);
 checkPeerMotionReset(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
+checkVehicleReleasePose(require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
 checkAvatarIntro(avatarSource);
 checkVehicleControlCapture(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkPlayerControlInput(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));

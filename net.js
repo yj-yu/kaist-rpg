@@ -405,6 +405,10 @@
       releaseVehicle(key, car) {
         if (!key || !id || claims[key] !== id) return;
         car ||= K.vehicles.fleet.find(v => K.vehicles.networkId(v) === key);
+        // The relay clears the vehicle flag on its last pose when handling release.
+        // Send the actual foot position first, so an intervening snapshot cannot
+        // present the pedestrian at the car's old driving position.
+        if (!K.vehicles.active && !K.vehicles.transition) publishPose(true);
         send({t: "release", vehicleId: key, pose: car && {...carPose(car),coasting:car.mode==="coasting"}});
         delete claims[key];
       }
