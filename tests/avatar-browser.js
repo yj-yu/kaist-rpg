@@ -461,14 +461,17 @@ function checkCrowdReaction(source,combatSource){
  const a=source.indexOf("  function animateCrowd("),b=source.indexOf("  K.avatarCrowd=",a);
  const c=combatSource.indexOf("        onHit(amount) {"),d=combatSource.indexOf("\n      };",c);
  const e=combatSource.indexOf("    function knockDown("),f=combatSource.indexOf("\n    // Test the whole distance",e);
- if([a,b,c,d,e,f].some(i=>i<0))throw Error("crowd reaction functions not found");
+ const g=combatSource.indexOf("    function renderPerson("),h=combatSource.indexOf("    const obstructed =",g);
+ const j=combatSource.indexOf("    function updatePerson("),k=combatSource.indexOf("    K.combat =",j);
+ if([a,b,c,d,e,f,g,h,j,k].some(i=>i<0))throw Error("crowd reaction functions not found");
  const run=new Function("assert",`
  let replica=false,played;
  const K={ambient:{replica:()=>replica}},play=(inst,clip,rate)=>{played={clip,rate};},tick=()=>{};
  const vec=(x=0,y=0,z=0)=>({x,y,z,copy(v){this.x=v.x;this.y=v.y;this.z=v.z;}});
  const person={position:vec(),stature:1,yaw:0,hp:60,maxHp:60,flinch:0,prone:0,anger:0,windup:0,rest:0};
  const actor={`+combatSource.slice(c,d)+`};
- `+combatSource.slice(e,f)+source.slice(a,b)+`
+ const P={pos:vec()},batches=[];K.avatarCrowd=()=>true;
+ `+combatSource.slice(e,f)+combatSource.slice(g,h)+combatSource.slice(j,k)+source.slice(a,b)+`
  const r={obj:person,inst:{height:1.75,minY:0,wrapper:{scale:{setScalar(){}},position:vec(),rotation:{set(){}}}},last:vec(),speed:0,first:true};
  const frame=()=>{animateCrowd(r,.05);return played.clip;};
  assert.equal(frame(),"idle");
@@ -486,6 +489,15 @@ function checkCrowdReaction(source,combatSource){
  person.prone=0;person.hp=60;person.flinch=.23;replica=true;
  r.speed=0;r.last.copy(person.position);assert.equal(frame(),"idle","a stale host-local flinch cannot persist on a replica");
  replica=false;person.flinch=0;assert.equal(frame(),"idle");
+ // Authority can change halfway through a local NPC attack. The replica update
+ // intentionally does not advance its old windup timer; only netJab drives the visual attack.
+ person.windup=.15;person.netJab=0;replica=true;
+ assert.equal(updatePerson(person,0,.05),true);assert.equal(person.windup,.15);assert.equal(person.jabbing,false);
+ assert.equal(frame(),"idle","a frozen host-local windup must not animate a replica");
+ person.netJab=1;updatePerson(person,0,.05);assert.equal(frame(),"punchR","synchronized NPC jab remains visible");
+ person.netJab=0;updatePerson(person,0,.05);assert.equal(frame(),"idle","replica stops attacking when netJab ends");
+ person.position.x+=.15;updatePerson(person,0,.05);assert.equal(frame(),"walk","replica resumes locomotion");
+ replica=false;assert.equal(frame(),"punchR","local windup remains supported");
  `);
  run(assert);
 }
