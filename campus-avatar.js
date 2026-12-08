@@ -845,6 +845,7 @@
    // Rebuilding the wardrobe must not interrupt repeated keyboard activation of a step button.
    const active=document.activeElement,stepFocus=dialog.open&&dialog.contains(active)&&active.matches("button.aw-step")?active.getAttribute("aria-label"):null;
    const colorFocus=dialog.open&&dialog.contains(active)?active.dataset.awColorFocus:null;
+   const chipFocus=dialog.open&&dialog.contains(active)?active.dataset.awChipFocus:null;
    dialog.replaceChildren();
    const heading=el("h2",L("내 캐릭터 꾸미기","Make your character"),dialog);heading.id="avatar-wardrobe-title";
    el("p",L("헤어, 옷, 신발과 색을 골라 보세요. 고른 모습은 이 기기에 저장되고 멀티 친구들에게도 보입니다.","Pick hair, clothes, shoes and colors. Your look is saved on this device and shown to friends in multiplayer."),dialog);
@@ -852,11 +853,11 @@
    el("p",L("미리보기를 끌어서 돌려 볼 수 있어요.","Drag the preview to turn it."),dialog).className="aw-hint";
    // 추천 조합
    const chips=el("div",null,dialog);chips.className="aw-chips";
-   for(const pr of presets.values()){const shutP=PARTS.some(s=>locked(parts.get(pr[s])));const b=el("button",(shutP?"🔒 ":"")+L(...pr.label),chips);b.type="button";b.className="aw-chip";b.disabled=shutP;if(shutP)b.title=L(`레벨 ${Math.max(...PARTS.map(s=>needOf(parts.get(pr[s]))))}에 열려요`,`Unlocks at level ${Math.max(...PARTS.map(s=>needOf(parts.get(pr[s]))))}`);b.setAttribute("aria-pressed",String(draft.preset===pr.id&&PARTS.every(s=>draft[s]===pr[s])));
+   for(const pr of presets.values()){const shutP=PARTS.some(s=>locked(parts.get(pr[s])));const b=el("button",(shutP?"🔒 ":"")+L(...pr.label),chips);b.type="button";b.className="aw-chip";b.dataset.awChipFocus="preset:"+pr.id;b.disabled=shutP;if(shutP)b.title=L(`레벨 ${Math.max(...PARTS.map(s=>needOf(parts.get(pr[s]))))}에 열려요`,`Unlocks at level ${Math.max(...PARTS.map(s=>needOf(parts.get(pr[s]))))}`);b.setAttribute("aria-pressed",String(draft.preset===pr.id&&PARTS.every(s=>draft[s]===pr[s])));
     b.onclick=()=>{draft=normalize({...pr,preset:pr.id,face:draft.face,brow:draft.brow,mouth:draft.mouth,cheek:draft.cheek,tie:draft.tie,colors:{hair:draft.colors.hair||BLACK_HAIR}});preview();};}
    // 체형
    const brow=el("div",null,dialog);brow.className="aw-row";el("b",L("성별","Gender"),brow);const bchips=el("div",null,brow);bchips.className="aw-chips";bchips.style.margin="0";
-   for(const [id,b] of bodies){const x=el("button",L(...(b.label||[id,id])),bchips);x.type="button";x.className="aw-chip";x.setAttribute("aria-pressed",String(draft.body===id));
+   for(const [id,b] of bodies){const x=el("button",L(...(b.label||[id,id])),bchips);x.type="button";x.className="aw-chip";x.dataset.awChipFocus="body:"+id;x.setAttribute("aria-pressed",String(draft.body===id));
     x.onclick=()=>{if(draft.body===id)return;draft=normalize({body:id,face:draft.face,colors:draft.colors});preview();};}
    // 부품 넷
    for(const slot of PARTS){
@@ -895,7 +896,7 @@
    cycle("brow",BROWS,"눈썹","Eyebrows");cycle("mouth",MOUTHS,"입","Mouth");cycle("cheek",CHEEKS,"볼","Cheeks");
    { // 과잠: 학교 색 상의 + 가슴 학교 이름 동그라미
     const row=el("div",null,dialog);row.className="aw-row";el("b",L("과잠","Varsity"),row);const ch=el("div",null,row);ch.className="aw-chips";ch.style.margin="0";
-    for(const [on,ko,en] of [[false,"안 입기","Off"],[true,"학교 과잠","School jacket"]]){const b=el("button",L(ko,en),ch);b.type="button";b.className="aw-chip";b.setAttribute("aria-pressed",String(!!draft.varsity===on));
+    for(const [on,ko,en] of [[false,"안 입기","Off"],[true,"학교 과잠","School jacket"]]){const b=el("button",L(ko,en),ch);b.type="button";b.className="aw-chip";b.dataset.awChipFocus="varsity:"+on;b.setAttribute("aria-pressed",String(!!draft.varsity===on));
      b.onclick=()=>{draft={...draft,varsity:on};preview();};}
    }
    // 소품(campus-style.js): 칸마다 하나. 잠긴 것은 여는 법을 보여 준다
@@ -907,9 +908,9 @@
      const row=el("div",null,dialog);row.className="aw-row";row.style.alignItems="flex-start";el("b",L(...SN[sl]),row).style.paddingTop="6px";
      const ch=el("div",null,row);ch.className="aw-chips aw-props";ch.style.margin="0";
      const cur=K.style.state?.[sl]||"";
-     const none=el("button","✖",ch);none.type="button";none.className="aw-chip";none.setAttribute("aria-label",L(SN[sl][0]+" 소품 빼기",`No ${SN[sl][1].toLowerCase()} accessory`));none.setAttribute("aria-pressed",String(!cur));none.onclick=()=>{setStyle(sl,"");render();};
+     const none=el("button","✖",ch);none.type="button";none.className="aw-chip";none.dataset.awChipFocus="accessory:"+sl+":none";none.setAttribute("aria-label",L(SN[sl][0]+" 소품 빼기",`No ${SN[sl][1].toLowerCase()} accessory`));none.setAttribute("aria-pressed",String(!cur));none.onclick=()=>{setStyle(sl,"");render();};
      for(const it of list){let ok=false;try{ok=!!it.need();}catch(_){}
-      const b=el("button",ok?it.icon:"🔒",ch);b.type="button";b.className="aw-chip";b.disabled=!ok;b.title=ok?L(...it.t):L(...it.t)+" ("+L(...it.hint)+")";
+      const b=el("button",ok?it.icon:"🔒",ch);b.type="button";b.className="aw-chip";b.dataset.awChipFocus="accessory:"+sl+":item:"+it.id;b.disabled=!ok;b.title=ok?L(...it.t):L(...it.t)+" ("+L(...it.hint)+")";
       b.setAttribute("aria-label",L(...it.t));b.setAttribute("aria-pressed",String(cur===it.id));b.onclick=()=>{setStyle(sl,cur===it.id?"":it.id);render();};}
     }
    }
@@ -932,6 +933,7 @@
    const bar=el("div",null,dialog);bar.className="aw-bar";
    const btn=(text,fn,cls)=>{const b=el("button",text,bar);b.type="button";if(cls)b.className=cls;b.onclick=fn;return b;};
    btn(L("무작위","Random"),()=>{const bl=[...bodies.keys()],body=bl[Math.floor(Math.random()*bl.length)],raw={body,colors:{}};for(const s of PARTS){const l=listFor(body,s).filter(p=>!locked(p));raw[s]=l[Math.floor(Math.random()*l.length)]?.id;}raw.face=Math.floor(Math.random()*FACES.length);draft=normalize(raw);for(const k of COLORS)if(Math.random()<.6)draft.colors[k]=SWATCH[k][Math.floor(Math.random()*SWATCH[k].length)];draft.colors.hair=krHair(Math.random()*1e6);if(HAIR_TARGETS.has(draft.head)&&Math.random()<.7)draft.hair=HAIR_STYLES[Math.floor(Math.random()*HAIR_STYLES.length)][0];const rnd=n=>Math.floor(Math.random()*n);draft.brow=Math.random()<.5?0:rnd(BROWS.length);draft.mouth=rnd(MOUTHS.length);draft.cheek=Math.random()<.5?0:rnd(CHEEKS.length);draft.tie=Math.random()<.6?0:rnd(TIES.length);draft.preset=null;preview();});
+   bar.firstElementChild.dataset.awChipFocus="random";
    btn(L("취소","Cancel"),()=>dialog.close("cancel"));
    const ok=btn(L("이 모습으로","Use this look"),async()=>{ok.disabled=true;const done=await apply(draft);
     // close is dispatched later than the promise continuation; never save a cancelled or replaced wardrobe.
@@ -940,6 +942,7 @@
     if(!done){msg.textContent=L("불러오지 못했습니다. 다른 부품을 골라 보세요.","Could not load. Try another part.");return;}
      if(!persist()){msg.textContent=L("외형을 저장하지 못했습니다. 저장 공간이나 브라우저 설정을 확인한 뒤 다시 시도하세요.","Could not save your look. Check browser storage or settings and try again.");return;}
      wavePending=1.6;dialog.close("ok");},"aw-ok");
+   if(chipFocus){const next=[...dialog.querySelectorAll("[data-aw-chip-focus]:not(:disabled)")].find(e=>e.dataset.awChipFocus===chipFocus);next?.focus({preventScroll:true});}
    if(colorFocus){const next=[...dialog.querySelectorAll("[data-aw-color-focus]")].find(e=>e.dataset.awColorFocus===colorFocus);next?.focus({preventScroll:true});}
    if(stepFocus){const next=[...dialog.querySelectorAll("button.aw-step:not(:disabled)")].find(b=>b.getAttribute("aria-label")===stepFocus);next?.focus({preventScroll:true});}
   }

@@ -1141,6 +1141,17 @@ module.exports=async({browser,base,out})=>{
    assert(guarded,"mode choice must block manual wardrobe opening");
    await page.evaluate(()=>{__g.player.clearInput();__g.avatar.open();});
    await page.locator("#avatar-wardrobe").waitFor({state:"visible"});
+   // Rebuilding chips must preserve focus on the same control, including toggles.
+   const varsity=page.locator('#avatar-wardrobe [data-aw-chip-focus="varsity:true"]');
+   const noVarsity=page.locator('#avatar-wardrobe [data-aw-chip-focus="varsity:false"]');
+   const hadVarsity=await page.evaluate(()=>!!__g.avatar.profile.varsity);
+   await varsity.focus();await page.keyboard.press("Enter");
+   assert(await varsity.evaluate(el=>el===document.activeElement),"varsity chip must retain focus");
+   await page.waitForFunction(()=>__g.avatar.status==="ready"&&!!__g.avatar.profile.varsity);
+   await noVarsity.focus();await page.keyboard.press("Space");
+   assert(await noVarsity.evaluate(el=>el===document.activeElement),"off chip must retain focus");
+   await page.waitForFunction(()=>__g.avatar.status==="ready"&&!__g.avatar.profile.varsity);
+   if(hadVarsity){await varsity.click();await page.waitForFunction(()=>__g.avatar.status==="ready"&&!!__g.avatar.profile.varsity);}
    // A swatch rebuild must preserve keyboard focus in the correct color group.
    // Several groups share the same hex and the same original/custom labels.
    const shoeSwatches=page.locator("#avatar-wardrobe .aw-sw").nth(3);
@@ -1256,7 +1267,9 @@ module.exports=async({browser,base,out})=>{
    }
    await page.screenshot({path:out+"/avatar-"+name+"-wardrobe.png"});
    // 여성 선택, 헤어 두 번 넘기기, 상의 색 고르기 후 저장
-   await page.locator("#avatar-wardrobe").getByRole("button",{name:"여성",exact:true}).click();
+   const femaleChip=page.locator("#avatar-wardrobe").getByRole("button",{name:"여성",exact:true});
+   await femaleChip.focus();await page.keyboard.press("Enter");
+   assert(await femaleChip.evaluate(el=>el===document.activeElement),"body chip must retain focus");
    await page.waitForFunction(()=>__g.avatar.status==="ready"&&__g.avatar.profile?.body==="f",null,{timeout:90000});
    for(let i=0;i<2;i++){await page.locator("#avatar-wardrobe").getByRole("button",{name:"얼굴 다음"}).click();await page.waitForFunction(()=>__g.avatar.status==="ready",null,{timeout:90000});}
    // 헤어 스타일(다른 옷 머리 모양)도 한 번 넘겨 본다: 이 얼굴이 머리를 바꿀 수 있을 때만 줄이 있다
