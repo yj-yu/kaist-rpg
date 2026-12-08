@@ -916,6 +916,33 @@ async function checkStartupFocus(browser){
    await page.locator("#behind").focus();
    for(const key of ["Tab","q","m"])await page.keyboard.press(key);
    assert.deepEqual(await page.evaluate(()=>window.shortcuts),["char","quests","map"],"game shortcuts must resume after choosing a mode");
+   // Reopen the real startup component with a fresh session choice. Escape from
+   // its focused nickname must match the buttons, but IME cancellation must not.
+   await page.evaluate(()=>{
+    try{sessionStorage.removeItem("univ.play.asked");}catch(e){}
+    window.escapeModes=[];window.escapeJoins=0;
+    K.emit=(event,mode)=>{if(event==="playMode")window.escapeModes.push(mode);};
+    K.net.join=()=>{window.escapeJoins++;return true;};
+   });
+   await page.addScriptTag({content:source});
+   assert.equal(await focused(),"name");
+   await name.fill("한글별명");
+   await name.evaluate(n=>{
+    n.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
+    n.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true,isComposing:true}));
+   });
+   assert.equal(await name.count(),1,"IME Escape must not select solo");
+   await name.evaluate(n=>{
+    n.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true}));
+    n.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true,keyCode:229}));
+   });
+   assert.equal(await name.count(),1,"IME keyCode 229 Escape must not select solo");
+   assert.deepEqual(await page.evaluate(()=>window.escapeModes),[]);
+   await page.keyboard.press("Escape");
+   assert.equal(await name.count(),0,"Escape from the focused nickname must select solo");
+   assert.deepEqual(await page.evaluate(()=>window.escapeModes),["solo"]);
+   assert.equal(await page.evaluate(()=>window.escapeJoins),0,"Escape must not join a multiplayer room");
+   assert.equal(await page.locator("#mp-name").inputValue(),"한글별명");
   }finally{await page.close();}
  }
 }

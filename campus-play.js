@@ -55,7 +55,11 @@ window.KRPG.onBuilt(K => {
   nameIn.addEventListener("compositionstart", () => { composing = true; });
   nameIn.addEventListener("compositionend", () => { composing = false; });
   nameIn.addEventListener("blur", () => { composing = false; });
-  nameIn.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter" && !composing && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); pick(last); } });
+  nameIn.addEventListener("keydown", e => {
+    e.stopPropagation();
+    if (composing || e.isComposing || e.keyCode === 229) return;
+    if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); pick(e.key === "Escape" ? "solo" : last); }
+  });
   const btn = (mode, icon, title, note) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "cp-btn" + (mode === last ? " on" : ""); b.dataset.mode = mode;
     const i = document.createElement("span"); i.className = "cp-i"; i.textContent = icon;
