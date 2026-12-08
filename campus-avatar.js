@@ -844,6 +844,7 @@
   function render(){
    // Rebuilding the wardrobe must not interrupt repeated keyboard activation of a step button.
    const active=document.activeElement,stepFocus=dialog.open&&dialog.contains(active)&&active.matches("button.aw-step")?active.getAttribute("aria-label"):null;
+   const colorFocus=dialog.open&&dialog.contains(active)?active.dataset.awColorFocus:null;
    dialog.replaceChildren();
    const heading=el("h2",L("내 캐릭터 꾸미기","Make your character"),dialog);heading.id="avatar-wardrobe-title";
    el("p",L("헤어, 옷, 신발과 색을 골라 보세요. 고른 모습은 이 기기에 저장되고 멀티 친구들에게도 보입니다.","Pick hair, clothes, shoes and colors. Your look is saved on this device and shown to friends in multiplayer."),dialog);
@@ -919,11 +920,11 @@
    for(const k of COLORS){
     const row=el("div",null,dialog);row.className="aw-row";el("b",L(...(k==="top"?names.topc:names[k])),row);
     const sw=el("div",null,row);sw.className="aw-sw";
-    const orig=el("button","",sw);orig.type="button";orig.title=L("원래 색","Original color");orig.setAttribute("aria-label",orig.title);orig.style.background="conic-gradient(#e33,#ec3,#3c6,#38e,#a3e,#e33)";orig.setAttribute("aria-pressed",String(!draft.colors[k]));
+    const orig=el("button","",sw);orig.type="button";orig.dataset.awColorFocus=k+":original";orig.title=L("원래 색","Original color");orig.setAttribute("aria-label",orig.title);orig.style.background="conic-gradient(#e33,#ec3,#3c6,#38e,#a3e,#e33)";orig.setAttribute("aria-pressed",String(!draft.colors[k]));
     orig.onclick=()=>{const c={...draft.colors};delete c[k];draft={...draft,colors:c};preview();};
-    for(const hex of SWATCH[k]){const b=el("button","",sw);b.type="button";b.style.background=hex;b.setAttribute("aria-label",hex);b.setAttribute("aria-pressed",String(draft.colors[k]===hex));
+    for(const hex of SWATCH[k]){const b=el("button","",sw);b.type="button";b.dataset.awColorFocus=k+":"+hex;b.style.background=hex;b.setAttribute("aria-label",hex);b.setAttribute("aria-pressed",String(draft.colors[k]===hex));
      b.onclick=()=>{draft={...draft,colors:{...draft.colors,[k]:hex}};preview();};}
-    const pick=el("input",null,sw);pick.type="color";pick.value=draft.colors[k]||"#888888";pick.setAttribute("aria-label",L("직접 고르기","Custom color"));
+    const pick=el("input",null,sw);pick.type="color";pick.dataset.awColorFocus=k+":custom";pick.value=draft.colors[k]||"#888888";pick.setAttribute("aria-label",L("직접 고르기","Custom color"));
     pick.onchange=()=>{draft={...draft,colors:{...draft.colors,[k]:pick.value.toLowerCase()}};preview();};
    }
    const msg=el("p",status==="loading"?L("캐릭터 불러오는 중…","Loading character…"):status==="failed"?L("불러오지 못했습니다. 다른 부품을 골라 보세요.","Could not load. Try another part."):"",dialog);msg.setAttribute("role","status");msg.style.minHeight="1.2em";msg.style.margin="6px 0 0";
@@ -939,6 +940,7 @@
     if(!done){msg.textContent=L("불러오지 못했습니다. 다른 부품을 골라 보세요.","Could not load. Try another part.");return;}
      if(!persist()){msg.textContent=L("외형을 저장하지 못했습니다. 저장 공간이나 브라우저 설정을 확인한 뒤 다시 시도하세요.","Could not save your look. Check browser storage or settings and try again.");return;}
      wavePending=1.6;dialog.close("ok");},"aw-ok");
+   if(colorFocus){const next=[...dialog.querySelectorAll("[data-aw-color-focus]")].find(e=>e.dataset.awColorFocus===colorFocus);next?.focus({preventScroll:true});}
    if(stepFocus){const next=[...dialog.querySelectorAll("button.aw-step:not(:disabled)")].find(b=>b.getAttribute("aria-label")===stepFocus);next?.focus({preventScroll:true});}
   }
   function open(first){

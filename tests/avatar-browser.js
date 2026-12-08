@@ -1141,6 +1141,30 @@ module.exports=async({browser,base,out})=>{
    assert(guarded,"mode choice must block manual wardrobe opening");
    await page.evaluate(()=>{__g.player.clearInput();__g.avatar.open();});
    await page.locator("#avatar-wardrobe").waitFor({state:"visible"});
+   // A swatch rebuild must preserve keyboard focus in the correct color group.
+   // Several groups share the same hex and the same original/custom labels.
+   const shoeSwatches=page.locator("#avatar-wardrobe .aw-sw").nth(3);
+   const originalShoes=await page.evaluate(()=>__g.avatar.profile.colors.shoes??null);
+   const colorFocus=()=>page.evaluate(()=>({
+    group:[...document.querySelectorAll("#avatar-wardrobe .aw-sw")].indexOf(document.activeElement.closest(".aw-sw")),
+    label:document.activeElement.getAttribute("aria-label"),type:document.activeElement.type
+   }));
+   await shoeSwatches.getByRole("button",{name:"#f2f2f2",exact:true}).focus();
+   await page.keyboard.press("Enter");
+   assert.deepEqual(await colorFocus(),{group:3,label:"#f2f2f2",type:"button"});
+   await page.waitForFunction(()=>__g.avatar.status==="ready"&&__g.avatar.profile.colors.shoes==="#f2f2f2");
+   await shoeSwatches.getByRole("button",{name:"원래 색",exact:true}).focus();
+   await page.keyboard.press("Space");
+   assert.deepEqual(await colorFocus(),{group:3,label:"원래 색",type:"button"});
+   await page.waitForFunction(()=>__g.avatar.status==="ready"&&!__g.avatar.profile.colors.shoes);
+   const shoePicker=shoeSwatches.locator('input[type="color"]');
+   await shoePicker.focus();
+   await shoePicker.evaluate(e=>{e.value="#123456";e.dispatchEvent(new Event("change",{bubbles:true}));});
+   assert.deepEqual(await colorFocus(),{group:3,label:"직접 고르기",type:"color"});
+   await page.waitForFunction(()=>__g.avatar.status==="ready"&&__g.avatar.profile.colors.shoes==="#123456");
+   if(originalShoes)await shoePicker.evaluate((e,hex)=>{e.value=hex;e.dispatchEvent(new Event("change",{bubbles:true}));},originalShoes);
+   else await shoeSwatches.getByRole("button",{name:"원래 색",exact:true}).click();
+   await page.waitForFunction(hex=>__g.avatar.status==="ready"&&(__g.avatar.profile.colors.shoes??null)===hex,originalShoes);
    // Closing immediately after confirming must not persist an abandoned draft.
    // Force the close/promise ordering in one browser task, rather than relying on timing.
    if(!mobile){
