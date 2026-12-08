@@ -1020,7 +1020,37 @@ function checkChatIdentity(source){
  assert.deepEqual(view.shown,["old","new","other"]);
 }
 
+async function checkChatScroll(browser){
+ const fs=require("node:fs"),path=require("node:path");
+ const source=fs.readFileSync(path.join(__dirname,"../campus-chat.js"),"utf8"),css=fs.readFileSync(path.join(__dirname,"../ui.css"),"utf8");
+ for(const mobile of [false,true]){
+  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:800},hasTouch:mobile});
+  try{
+   await page.setContent('<div id="hud"></div>');
+   await page.addStyleTag({content:css});
+   await page.evaluate(()=>{window.I18N={L:(a,b)=>a};window.SCHOOL={id:"kaist",short:["KAIST","KAIST"]};window.KRPG={mobileUI:{touch:()=>true},onBuilt:f=>f(),on:()=>{},emit:()=>{},addButton:()=>null};});
+   await page.addScriptTag({content:source});
+   const result=await page.evaluate(()=>{
+    const c=KRPG.chat,msg=i=>({id:i,school:"kaist",room:"plaza",name:"tester",text:"Message "+i+" "+"test ".repeat(12)});
+    c.toggle(true);c.receive({t:"history",list:Array.from({length:60},(_,i)=>msg(i+1))});
+    const box=document.querySelector(".cc-list"),bottom=()=>box.scrollHeight-box.clientHeight-box.scrollTop;
+    const anchor=()=>Array.from(box.querySelectorAll(".cc-m")).find(r=>r.getBoundingClientRect().bottom>box.getBoundingClientRect().top);
+    box.scrollTop=350;
+    const before=anchor().textContent,offset=anchor().getBoundingClientRect().top-box.getBoundingClientRect().top;
+    c.receive({t:"chat",...msg(61)});
+    const preserved=before===anchor().textContent&&Math.abs(anchor().getBoundingClientRect().top-box.getBoundingClientRect().top-offset)<=2;
+    box.scrollTop=box.scrollHeight;c.receive({t:"chat",...msg(62)});const follows=bottom()<=1;
+    box.scrollTop=100;c.setTab("school");const tab=bottom()<=1;
+    box.scrollTop=100;c.toggle(false);c.toggle(true);const reopen=bottom()<=1;
+    return {preserved,follows,tab,reopen};
+   });
+   assert.deepEqual(result,{preserved:true,follows:true,tab:true,reopen:true},"chat scrolling "+(mobile?"mobile":"desktop"));
+  }finally{await page.close();}
+ }
+}
+
 module.exports=async({browser,base,out})=>{
+ await checkChatScroll(browser);
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  await checkStartupFocus(browser);
  await checkPeerRigLifecycle(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));

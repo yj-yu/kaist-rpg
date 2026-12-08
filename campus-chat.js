@@ -69,14 +69,19 @@
     tabs.room.textContent = myRoom() ? L(`방 ${myRoom()}`, `Room ${myRoom()}`) : L("방", "Room");
     for (const k in tabs) tabs[k].classList.toggle("on", k === tab);
   }
-  function render() {
+  function render(follow = false) {
     if (!box) return;
     const shown = list.filter(visible).slice(-60), atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+    // Keep the first visible message in place when new messages arrive or old ones roll off.
+    const top = box.scrollTop, edge = box.getBoundingClientRect().top;
+    const anchor = !follow && !atEnd && Array.from(box.children).find(row => row.dataset.chatId !== undefined && row.getBoundingClientRect().bottom > edge);
+    const offset = anchor ? anchor.getBoundingClientRect().top - edge : 0;
     box.replaceChildren();
     if (!shown.length) { const p = document.createElement("div"); p.className = "cc-empty"; p.textContent = tab === "room" && !myRoom() ? L("멀티 방에 들어가면 방 사람들 말만 따로 볼 수 있어요.", "Join a room to see just your room's messages.") : L("아직 조용해요. 먼저 인사해 보세요!", "Quiet so far. Say hi!"); box.append(p); }
     for (const m of shown) {
-      if (m.sys) { const r = document.createElement("div"); r.className = "cc-m cc-sys"; r.textContent = m.text; box.append(r); continue; } // 이 화면에만 남는 방 놀이 소식
+      if (m.sys) { const r = document.createElement("div"); r.className = "cc-m cc-sys"; if (m.id != null) r.dataset.chatId = String(m.id); r.textContent = m.text; box.append(r); continue; } // 이 화면에만 남는 방 놀이 소식
       const row = document.createElement("div"); row.className = "cc-m" + (m.school === S.id ? " mine" : "") + (callsMe(m) ? " cc-at" : "");
+      if (m.id != null) row.dataset.chatId = String(m.id);
       const tag = document.createElement("span"); tag.className = "cc-s"; tag.textContent = sname(m.school) + (m.room && m.school === S.id ? " #" + m.room : "");
       const nm = document.createElement("b"); nm.textContent = m.name; nm.style.color = /^#[0-9a-f]{6}$/i.test(m.color || "") ? m.color : "";
       const tx = document.createElement("span"); tx.textContent = " " + m.text;
@@ -96,11 +101,15 @@
         act.append(re, hide, rep); box.append(act);
       }
     }
-    if (atEnd || !panel.hidden) box.scrollTop = box.scrollHeight;
+    if (follow || atEnd) box.scrollTop = box.scrollHeight;
+    else {
+      const next = anchor && Array.from(box.children).find(row => row.dataset.chatId === anchor.dataset.chatId);
+      box.scrollTop = next ? box.scrollTop + next.getBoundingClientRect().top - edge - offset : top;
+    }
   }
   function toggle(open) {
     panel.hidden = open === undefined ? !panel.hidden : !open;
-    if (!panel.hidden) { unread = 0; showBadge(); render(); if (!(K.mobileUI && K.mobileUI.touch())) setTimeout(() => input.focus(), 30); /* 휴대폰은 글자판이 글을 가리니 입력칸을 누를 때만 */ if (!ws) connect(); }
+    if (!panel.hidden) { unread = 0; showBadge(); render(true); if (!(K.mobileUI && K.mobileUI.touch())) setTimeout(() => input.focus(), 30); /* 휴대폰은 글자판이 글을 가리니 입력칸을 누를 때만 */ if (!ws) connect(); }
   }
   function say() {
     const t = input.value.trim(); if (!t) return;
@@ -115,12 +124,12 @@
   }
   let sysN = 0;
   const sys = text => { list.push({ sys: true, id: "s" + (++sysN), at: Date.now(), school: S.id, room: myRoom(), text: String(text).slice(0, 200) }); if (list.length > 120) list.shift(); render(); };
-  K.chat = { toggle, connect, send, sys, unmuteAll: () => { muted.clear(); saveMuted(); render(); }, get open() { return !!ws && ws.readyState === 1; }, say: t => { input.value = t; say(); }, get list() { return list; }, get who() { return who; }, receive, setTab: t => { tab = t; renderTabs(); render(); } };
+  K.chat = { toggle, connect, send, sys, unmuteAll: () => { muted.clear(); saveMuted(); render(); }, get open() { return !!ws && ws.readyState === 1; }, say: t => { input.value = t; say(); }, get list() { return list; }, get who() { return who; }, receive, setTab: t => { tab = t; renderTabs(); render(true); } };
 
   K.onBuilt(() => {
     panel = document.createElement("section"); panel.id = "campus-chat"; panel.hidden = true;
     const head = document.createElement("div"); head.className = "cc-head";
-    for (const k of ["all", "school", "room"]) { const b = document.createElement("button"); b.type = "button"; b.onclick = () => { tab = k; renderTabs(); render(); }; tabs[k] = b; head.append(b); }
+    for (const k of ["all", "school", "room"]) { const b = document.createElement("button"); b.type = "button"; b.onclick = () => { tab = k; renderTabs(); render(true); }; tabs[k] = b; head.append(b); }
     const x = document.createElement("button"); x.type = "button"; x.className = "cc-x"; x.textContent = "✕"; x.title = L("닫기", "Close"); x.onclick = () => toggle(false); head.append(x);
     box = document.createElement("div"); box.className = "cc-list";
     status = document.createElement("div"); status.className = "cc-status"; status.hidden = true;
@@ -175,7 +184,7 @@
   K.on("netStatus", s => { renderTabs();
     // Room-only history must follow the current room even if nobody sends another message.
     const room = myRoom();
-    if (room !== lastRoom) { lastRoom = room; if (tab === "room") render(); }
+    if (room !== lastRoom) { lastRoom = room; if (tab === "room") render(true); }
     if (s && s.state === "online") syncIdentity(); else send({ t: "hello", room: "" });
   });
   // Choosing solo still commits the startup nickname for cross-campus chat.
