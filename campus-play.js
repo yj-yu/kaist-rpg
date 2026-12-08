@@ -54,6 +54,7 @@ window.KRPG.onBuilt(K => {
   let composing = false;
   nameIn.addEventListener("compositionstart", () => { composing = true; });
   nameIn.addEventListener("compositionend", () => { composing = false; });
+  nameIn.addEventListener("blur", () => { composing = false; });
   nameIn.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter" && !composing && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); pick(last); } });
   const btn = (mode, icon, title, note) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "cp-btn" + (mode === last ? " on" : ""); b.dataset.mode = mode;
@@ -80,6 +81,14 @@ window.KRPG.onBuilt(K => {
     K.player?.clearInput?.(); document.body.append(box); nameIn.focus();
   };
   show();
+  // Keep Tab inside this non-native modal, including when the nickname input stops bubbling.
+  box.addEventListener("keydown", e => {
+    if (e.key !== "Tab" || !api.asking) return;
+    const controls = [multi, solo, nameIn];
+    const i = controls.indexOf(document.activeElement);
+    e.preventDefault(); e.stopPropagation();
+    controls[i < 0 ? (e.shiftKey ? controls.length - 1 : 0) : (i + (e.shiftKey ? -1 : 1) + controls.length) % controls.length].focus();
+  }, true);
   box.addEventListener("keydown", e => {
     if (e.target === nameIn) return;
     e.stopPropagation();

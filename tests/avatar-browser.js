@@ -837,7 +837,46 @@ async function checkPooledShadows(source){
  for(const enabled of [false,true,false]){setShadows(inst,enabled);assert.equal(inst.pieces[0].mesh.castShadow,enabled);assert.equal(inst.shells[0].castShadow,enabled);checks+=2;}
  return checks;
 }
+// Real Chromium keyboard navigation of the production startup component, isolated
+// from the network and world so the test does not join a public room.
+async function checkStartupFocus(browser){
+ const source=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-play.js"),"utf8");
+ for(const mobile of [false,true]){
+  const page=await browser.newPage(mobile?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}:{viewport:{width:1280,height:800}});
+  try{
+   await page.setContent('<button id="behind">Game action</button><input id="mp-name">');
+   await page.evaluate(()=>{
+    window.I18N={L:(a,b)=>a};window.KAIST_SERVER="wss://example.invalid/ws";
+    window.SCHOOL={id:"kaist",short:["KAIST","KAIST"]};
+    window.fetch=()=>Promise.resolve({ok:false});
+    window.KRPG={onBuilt:f=>f(window.K)};
+    window.K={player:{clearInput(){}},toast(){},emit(){},net:{status:()=>({state:"offline"}),join(){return true;}},travel:{passport:()=>({name:""})}};
+    Object.defineProperty(navigator,"webdriver",{value:false});
+   });
+   await page.addScriptTag({content:source});
+   const name=page.locator("#campus-play input"),multi=page.locator('#campus-play [data-mode="multi"]');
+   const focused=()=>page.evaluate(()=>document.activeElement.dataset.mode||(document.activeElement.closest("#campus-play")?"name":"outside"));
+   assert.equal(await focused(),"name");
+   await multi.focus();await page.keyboard.press("Shift+Tab");assert.equal(await focused(),"name","reverse Tab escaped the startup dialog");
+   await name.focus();
+   for(const [key,want] of [["Tab","multi"],["Tab","solo"],["Tab","name"],["Shift+Tab","solo"],["Shift+Tab","multi"],["Shift+Tab","name"]]){
+    await page.keyboard.press(key);assert.equal(await focused(),want,"startup keyboard focus");
+   }
+   await name.fill("한글닉");
+   await name.evaluate(n=>{
+    n.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
+    n.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true,isComposing:true}));
+   });
+   assert.equal(await page.locator("#campus-play").count(),1,"IME Enter must not choose a mode");
+   // Some IMEs cancel on blur without a compositionend event reaching this input.
+   await multi.focus();await name.focus();await page.keyboard.press("Enter");
+   assert.equal(await page.locator("#campus-play").count(),0,"cancelled composition must not block normal Enter");
+   assert.equal(await page.locator("#mp-name").inputValue(),"한글닉");
+  }finally{await page.close();}
+ }
+}
 module.exports=async({browser,base,out})=>{
+ await checkStartupFocus(browser);
  await checkPeerRigLifecycle(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
  await checkWardrobeSave(avatarSource);
  await checkPlayerRigSwap(avatarSource);
