@@ -374,7 +374,8 @@ K.onBuilt(()=>{
  // Legacy controls remain available through the Gwanak-style "more" page.
  function toggleMap(){if(map.open)map.close();else openMap();}
  addEventListener("keydown",e=>{
-  if(K.gooseCinema?.active||e.repeat||e.target.matches?.("input,textarea,select,[contenteditable=true]"))return;
+  // The startup choice is a non-native modal; window capture runs before its Tab trap.
+  if(K.play?.asking||K.gooseCinema?.active||e.repeat||e.target.matches?.("input,textarea,select,[contenteditable=true]"))return;
   const activeDialog=document.querySelector("dialog[open]");if(activeDialog)return;
   if(hud.hidden||!$("card").hidden)return;
   

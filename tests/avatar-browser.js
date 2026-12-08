@@ -870,10 +870,16 @@ async function checkPooledShadows(source){
 // from the network and world so the test does not join a public room.
 async function checkStartupFocus(browser){
  const source=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-play.js"),"utf8");
+ // Include the real window-capture listener, which runs before the startup dialog's own capture handler.
+ const adapter=require("node:fs").readFileSync(require("node:path").join(__dirname,"../gwanak-ui-adapter.js"),"utf8");
+ const marker=adapter.indexOf("// Legacy controls remain available");
+ const start=adapter.indexOf(' addEventListener("keydown",e=>{',marker),end=adapter.indexOf(" },true);",start);
+ assert(marker>=0&&start>marker&&end>start,"production HUD keyboard listener not found");
+ const hudKeys=adapter.slice(start,end+" },true);".length);
  for(const mobile of [false,true]){
   const page=await browser.newPage(mobile?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}:{viewport:{width:1280,height:800}});
   try{
-   await page.setContent('<button id="behind">Game action</button><input id="mp-name">');
+   await page.setContent('<div id="hud"><button id="behind">Game action</button><div id="card" hidden></div></div><input id="mp-name">');
    await page.evaluate(()=>{
     window.I18N={L:(a,b)=>a};window.KAIST_SERVER="wss://example.invalid/ws";
     window.SCHOOL={id:"kaist",short:["KAIST","KAIST"]};
@@ -883,6 +889,9 @@ async function checkStartupFocus(browser){
     Object.defineProperty(navigator,"webdriver",{value:false});
    });
    await page.addScriptTag({content:source});
+   await page.addScriptTag({content:`(()=>{const K=window.K,$=id=>document.getElementById(id),hud=$("hud"),menu={open:false},map={open:false,close(){window.shortcuts.push("closeMap");this.open=false;}};window.shortcuts=[];
+    function openMenu(tab){window.shortcuts.push(tab);menu.open=true;}function closeMenu(){window.shortcuts.push("closeMenu");menu.open=false;}function openMap(){window.shortcuts.push("map");map.open=true;}
+    ${hudKeys}})();`});
    const name=page.locator("#campus-play input"),multi=page.locator('#campus-play [data-mode="multi"]');
    const focused=()=>page.evaluate(()=>document.activeElement.dataset.mode||(document.activeElement.closest("#campus-play")?"name":"outside"));
    assert.equal(await focused(),"name");
@@ -891,6 +900,9 @@ async function checkStartupFocus(browser){
    for(const [key,want] of [["Tab","multi"],["Tab","solo"],["Tab","name"],["Shift+Tab","solo"],["Shift+Tab","multi"],["Shift+Tab","name"]]){
     await page.keyboard.press(key);assert.equal(await focused(),want,"startup keyboard focus");
    }
+   assert.deepEqual(await page.evaluate(()=>window.shortcuts),[],"HUD shortcuts must not interrupt startup Tab navigation");
+   await multi.focus();
+   for(const key of ["m","q"]){await page.keyboard.press(key);assert.deepEqual(await page.evaluate(()=>window.shortcuts),[],"startup choice must block game shortcuts");}
    await name.fill("한글닉");
    await name.evaluate(n=>{
     n.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));
@@ -901,6 +913,9 @@ async function checkStartupFocus(browser){
    await multi.focus();await name.focus();await page.keyboard.press("Enter");
    assert.equal(await page.locator("#campus-play").count(),0,"cancelled composition must not block normal Enter");
    assert.equal(await page.locator("#mp-name").inputValue(),"한글닉");
+   await page.locator("#behind").focus();
+   for(const key of ["Tab","q","m"])await page.keyboard.press(key);
+   assert.deepEqual(await page.evaluate(()=>window.shortcuts),["char","quests","map"],"game shortcuts must resume after choosing a mode");
   }finally{await page.close();}
  }
 }
