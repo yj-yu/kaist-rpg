@@ -971,15 +971,21 @@ function checkChatIdentity(source){
  const connectStart=source.indexOf("  function connect()"),connectEnd=source.indexOf("  // 내 이름이 불린 말",connectStart);
  const eventsStart=source.indexOf('  K.on("netStatus", s => { renderTabs();'),eventsEnd=source.lastIndexOf("})();");
  assert(identityStart>=0&&identityEnd>identityStart&&connectStart>=0&&connectEnd>connectStart&&eventsStart>=0&&eventsEnd>eventsStart,"production chat functions not found");
+ const visibleStart=source.indexOf("  const visible ="),visibleEnd=source.indexOf("  function setStatus",visibleStart);
+ assert(visibleStart>=0&&visibleEnd>visibleStart,"production chat filter not found");
  const create=new Function(`
-  let ws=null,retry=0,retryTimer=0,state="offline",name="이전닉",room="",socket;
+  let ws=null,retry=0,retryTimer=0,state="offline",name="이전닉",room="",socket,tab="all";
+  const muted=new Set(),history=[{school:"kaist",room:"plaza",text:"old"},{school:"kaist",room:"f-23456",text:"new"},{school:"other",room:"plaza",text:"other"}];
+  let shown=[],renders=0;
+  const render=()=>{shown=history.filter(visible).map(m=>m.text);renders++;};
   const handlers={},messages=[],opened=[];
   const K={net:{get online(){return state==="online";},status:()=>({state,name,room})},on:(n,f)=>handlers[n]=f,emit:n=>{if(n==="chatOpen")opened.push(messages.length);}};
   const L=(a,b)=>a,S={id:"kaist"},$=id=>id==="mp-name"?{value:name}:null,passport=()=>({}),localStorage={getItem:()=>null};
   const endpoint=()=>({searchParams:{set(){}}}),clearTimeout=()=>{},setTimeout=()=>{},setStatus=()=>{},renderTabs=()=>{},receive=()=>{};
   class WebSocket{constructor(){socket=this;this.readyState=0;}send(raw){messages.push(JSON.parse(raw));}}
- `+source.slice(identityStart,identityEnd)+source.slice(connectStart,connectEnd)+source.slice(eventsStart,eventsEnd)+`
+ `+source.slice(identityStart,identityEnd)+source.slice(connectStart,connectEnd)+source.slice(visibleStart,visibleEnd)+source.slice(eventsStart,eventsEnd)+`
   return {messages,opened,connect,open(){socket.readyState=1;socket.onopen();},
+   view(t){tab=t;render();},get shown(){return shown;},get renders(){return renders;},
    online(n,r){name=n;room=r;state="online";handlers.netStatus({state});},
    solo(n){name=n;state="offline";room="";handlers.playMode?.("solo");},
    offline(){state="offline";room="";handlers.netStatus({state});}};
@@ -1003,6 +1009,15 @@ function checkChatIdentity(source){
  assert.deepEqual(last(soloEarly),hello("혼자닉",""));
  const soloLate=create();soloLate.connect();soloLate.open();soloLate.solo("혼자닉");
  assert.deepEqual(last(soloLate),hello("혼자닉",""));
+ // Room-only messages already on screen must refresh without waiting for another chat packet.
+ const view=create();view.connect();view.open();view.online("다온","plaza");view.view("room");
+ assert.deepEqual(view.shown,["old"]);const before=view.renders;
+ view.online("다온","plaza");assert.equal(view.renders,before,"peer count updates must not redraw unchanged room history");
+ view.online("다온","f-23456");assert.deepEqual(view.shown,["new"],"room switch must immediately remove old room messages");
+ view.offline();assert.deepEqual(view.shown,[],"leaving must immediately clear the room view");
+ view.online("다온","plaza");assert.deepEqual(view.shown,["old"],"rejoining refreshes room history");
+ view.view("all");const allBefore=view.renders;view.offline();assert.equal(view.renders,allBefore,"all-campus history is independent of room changes");
+ assert.deepEqual(view.shown,["old","new","other"]);
 }
 
 module.exports=async({browser,base,out})=>{

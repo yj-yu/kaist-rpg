@@ -16,6 +16,7 @@
   const passport = () => (K.travel ? K.travel.passport() : {}) || {};
   const myName = () => (K.net?.online && K.net.status().name) || ($("mp-name") && $("mp-name").value.trim()) || passport().name || L("학생", "Student");
   const myRoom = () => (K.net && K.net.online && K.net.status().room) || "";
+  let lastRoom = myRoom();
   const sname = id => id === S.id ? L(S.short[0], S.short[1]) : names[id] || id;
 
   function endpoint() {
@@ -171,7 +172,12 @@
     if (e.code !== "KeyT" || e.repeat || e.target.matches?.("input, textarea, select, [contenteditable=true]") || document.querySelector("dialog[open]")) return;
     e.preventDefault(); toggle(true);
   });
-  K.on("netStatus", s => { renderTabs(); if (s && s.state === "online") syncIdentity(); else send({ t: "hello", room: "" }); });
+  K.on("netStatus", s => { renderTabs();
+    // Room-only history must follow the current room even if nobody sends another message.
+    const room = myRoom();
+    if (room !== lastRoom) { lastRoom = room; if (tab === "room") render(); }
+    if (s && s.state === "online") syncIdentity(); else send({ t: "hello", room: "" });
+  });
   // Choosing solo still commits the startup nickname for cross-campus chat.
   K.on("playMode", syncIdentity);
 })();
