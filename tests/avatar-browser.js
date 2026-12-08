@@ -869,6 +869,7 @@ async function checkPooledShadows(source){
 // Real Chromium keyboard navigation of the production startup component, isolated
 // from the network and world so the test does not join a public room.
 async function checkStartupFocus(browser){
+ const startupCSS=require("node:fs").readFileSync(require("node:path").join(__dirname,"../ui.css"),"utf8");
  const source=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-play.js"),"utf8");
  // Include the real window-capture listener, which runs before the startup dialog's own capture handler.
  const adapter=require("node:fs").readFileSync(require("node:path").join(__dirname,"../gwanak-ui-adapter.js"),"utf8");
@@ -879,7 +880,8 @@ async function checkStartupFocus(browser){
  for(const mobile of [false,true]){
   const page=await browser.newPage(mobile?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}:{viewport:{width:1280,height:800}});
   try{
-   await page.setContent('<div id="hud"><button id="behind">Game action</button><div id="card" hidden></div></div><input id="mp-name">');
+   await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><div id="hud"><button id="behind">Game action</button><div id="card" hidden></div></div><input id="mp-name">');
+   await page.addStyleTag({content:startupCSS});
    await page.evaluate(()=>{
     window.I18N={L:(a,b)=>a};window.KAIST_SERVER="wss://example.invalid/ws";
     window.SCHOOL={id:"kaist",short:["KAIST","KAIST"]};
@@ -895,6 +897,23 @@ async function checkStartupFocus(browser){
    const name=page.locator("#campus-play input"),multi=page.locator('#campus-play [data-mode="multi"]');
    const focused=()=>page.evaluate(()=>document.activeElement.dataset.mode||(document.activeElement.closest("#campus-play")?"name":"outside"));
    assert.equal(await focused(),"name");
+   if(mobile){
+    const card=page.locator("#campus-play .cp-card");
+    for(const viewport of [{width:844,height:320},{width:320,height:240}]){
+     await page.setViewportSize(viewport);
+     const bounds=await card.boundingBox();
+     assert(bounds.y>=0&&bounds.y+bounds.height<=viewport.height+1,"startup card must fit a short viewport");
+     const scroll=await card.evaluate(c=>({range:c.scrollHeight-c.clientHeight,touch:getComputedStyle(c).touchAction}));
+     assert(scroll.range>0&&scroll.touch==="pan-y","short startup card must allow vertical touch scrolling");
+     for(const control of [multi,page.locator('#campus-play [data-mode="solo"]'),name]){
+      await control.scrollIntoViewIfNeeded();
+      const rect=await control.boundingBox();
+      assert(rect.y>=bounds.y-1&&rect.y+rect.height<=bounds.y+bounds.height+1,"startup control must be reachable inside scrolling card");
+     }
+    }
+    await page.setViewportSize({width:390,height:844});
+    await name.focus();
+   }
    await multi.focus();await page.keyboard.press("Shift+Tab");assert.equal(await focused(),"name","reverse Tab escaped the startup dialog");
    await name.focus();
    for(const [key,want] of [["Tab","multi"],["Tab","solo"],["Tab","name"],["Shift+Tab","solo"],["Shift+Tab","multi"],["Shift+Tab","name"]]){
