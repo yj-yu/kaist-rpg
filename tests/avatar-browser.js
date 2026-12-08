@@ -237,7 +237,8 @@ function checkVehicleControlCapture(source){
  const make=(fleet)=>({dataset:{fleet},events:{},style:{},fail:false,captures:[],contains(target){return target===this;},addEventListener(n,f){(this.events[n]??=[]).push(f);},setPointerCapture(id){if(this.fail)throw Error("inactive pointer");this.captures.push(id);},fire(n,id,button=0,detail=1){for(const f of this.events[n]||[])f({pointerId:id,button,detail,clientX:50,clientY:10,timeStamp:0});},getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}});
  const strikeEl=make(),lift=make("lift"),boost=make("boost"),roof=make("roof"),act=make(),stick=make(),knob={style:{}};
  let sid=null,sv={x:0,y:0};const touchy=true,docEvents={},document={getElementById(id){return id==="b-punch"?strikeEl:act;},querySelectorAll(){return [lift,boost,roof];},addEventListener(n,f){docEvents[n]=f;}};
- const punch=()=>{},interact=()=>{},recordInput=()=>{};
+ let punches=0,interactions=0;
+ const punch=()=>{punches++;},interact=()=>{interactions++;},recordInput=()=>{};
  `+source.slice(a,b)+source.slice(c,d)+`
  // A failed capture must not throw from the DOM event handler, acquire control, or stop retry.
  strikeEl.fail=true;strikeEl.fire("pointerdown",10);assert.equal(touchBrake,false);assert.equal(brakePointer,null);
@@ -286,6 +287,34 @@ function checkVehicleControlCapture(source){
  docEvents.pointerup?.({type:"pointerup",pointerId:55,target:roof});
  roof.fire("pointerup",55);roof.fire("click",55);
  assert.equal(roofToggles,5,"inside release and unrelated pointer must preserve a normal click");
+ // The same mobile button changes from brake to punch after exiting.
+ K.vehicles.active=vehicle;strikeEl.fire("pointerdown",60);
+ K.vehicles.active=null;syncTouchBrake(null,null);
+ strikeEl.fire("pointerup",60);strikeEl.fire("click",60);
+ assert.equal(punches,0,"a brake press must not punch after exit");
+ strikeEl.fire("pointerdown",61);strikeEl.fire("pointerup",61);strikeEl.fire("click",61);
+ assert.equal(punches,1,"fresh foot punch still works");
+ K.vehicles.active=vehicle;strikeEl.fire("click",0,0,0);
+ assert.equal(punches,1,"native brake activation must not punch");
+ K.vehicles.active=null;strikeEl.fire("click",0,0,0);
+ assert.equal(punches,2,"native foot activation still works");
+ // The interaction button must not turn an old boarding intent into an exit.
+ act.fire("pointerdown",62);K.vehicles.active=vehicle;act.fire("pointerup",62);act.fire("click",62);
+ assert.equal(interactions,0,"foot press cannot exit a newly boarded vehicle");
+ act.fire("pointerdown",63);K.vehicles.active=other;act.fire("pointerup",63);act.fire("click",63);
+ assert.equal(interactions,0,"old vehicle press cannot exit another vehicle");
+ act.fire("pointerdown",64);act.fire("pointerup",64);act.fire("click",64);
+ assert.equal(interactions,1,"fresh exit action still works");
+ K.vehicles.transition={};act.fire("click",0,0,0);
+ assert.equal(interactions,1,"transition blocks native interaction");
+ K.vehicles.transition=null;K.vehicles.active=null;K.waterbirds={possessed:false};
+ strikeEl.fire("pointerdown",65);K.waterbirds.possessed=true;strikeEl.fire("pointerup",65);strikeEl.fire("click",65);
+ assert.equal(punches,2,"foot press cannot honk in goose mode");
+ strikeEl.fire("pointerdown",66);strikeEl.fire("pointerup",66);strikeEl.fire("click",66);
+ assert.equal(punches,3,"fresh goose action still works");
+ act.fire("pointerdown",67);K.waterbirds.possessed=false;act.fire("pointerup",67);act.fire("click",67);
+ assert.equal(interactions,1,"goose mission press cannot become foot interaction");
+ act.fire("click",0,0,0);assert.equal(interactions,2,"native foot interaction still works");
  K.vehicles.active=vehicle;
  stick.fire("pointerdown",30,2);assert.equal(sid,null);assert.equal(stick.captures.length,0);
  stick.fail=true;stick.fire("pointerdown",31);assert.equal(sid,null);

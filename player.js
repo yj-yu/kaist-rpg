@@ -389,7 +389,9 @@
         if (owner.context === context()) action();
       });
     }
-    bindAction(strike, punch);
+    // The brake and punch share a button. A press in one mode must not fire in another.
+    const footActionContext = () => K.waterbirds?.possessed ? "goose" : "foot";
+    bindAction(strike, punch, () => K.vehicles.active || K.vehicles.transition ? null : footActionContext());
     for (const button of document.querySelectorAll("[data-fleet]")) {
       const control = button.dataset.fleet;
       if (control === "roof") {
@@ -416,7 +418,8 @@
         for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) button.addEventListener(event, releaseSpecial);
       }
     }
-    bindAction(document.getElementById("b-act"), interact);
+    bindAction(document.getElementById("b-act"), interact, () =>
+      K.vehicles.transition ? null : K.vehicles.active || footActionContext());
     stick.addEventListener("pointerdown", e => {
       if (sid !== null || e.button !== 0) return;
       // Do not claim the joystick until capture succeeds. An inactive pointer
