@@ -355,6 +355,12 @@ K.onBuilt(()=>{
  }
  const grip=document.createElement("span");grip.className="pn-grip";grip.textContent="⠿";dock.prepend(grip);
  if(window.Panels)Panels.make(dock,{id:"bar",title:L("행동 버튼","Actions"),icon:"⌨️",handle:grip,min:false,close:false});
+ // Reserve the real wrapped attribution height, including font and viewport changes.
+ const credits=document.getElementById("attr");
+ const syncCredits=()=>{if(credits)document.documentElement.style.setProperty("--gk-credits-h",Math.ceil(credits.getBoundingClientRect().height)+"px");};
+ addEventListener("resize",syncCredits);
+ if(credits&&window.ResizeObserver)new ResizeObserver(syncCredits).observe(credits);
+ syncCredits();
  const syncTracker=()=>{
   const r=miniPanel.getBoundingClientRect();
   if(hud.hidden)return;

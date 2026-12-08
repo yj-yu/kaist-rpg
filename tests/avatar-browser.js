@@ -845,6 +845,13 @@ module.exports=async({browser,base,out})=>{
    await page.evaluate(()=>{__g.closeCard?.();for(const d of document.querySelectorAll("dialog[open]"))d.close();document.activeElement?.blur();__g.player.cam.dist=5;});
    await page.waitForTimeout(700);
    await page.evaluate(()=>{__g.closeCard?.();document.activeElement?.blur();});
+   // Credits and the default action dock must remain separately visible and clickable.
+   await page.waitForFunction(()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--gk-credits-h"))>0);
+   const creditsLayout=await page.evaluate(()=>{
+    const c=document.getElementById("attr"),dock=document.getElementById("hx-bar"),a=c.getBoundingClientRect(),d=dock.getBoundingClientRect();
+    return {links:c.querySelectorAll("a[href]").length,inside:a.left>=0&&a.right<=innerWidth+1&&a.bottom<=innerHeight+1,gap:a.top-d.bottom,dockWidth:d.width,moved:dock.classList.contains("pn-moved")};
+   });
+   assert(creditsLayout.links>=5&&creditsLayout.inside&&creditsLayout.dockWidth>0&&!creditsLayout.moved&&creditsLayout.gap>=3,"attribution and dock overlap: "+JSON.stringify(creditsLayout));
    // Actual chat DOM with the network disabled: exercise IME event flags and form guarding.
    const ime=await page.evaluate(()=>{
     const panel=document.getElementById("campus-chat"),input=panel.querySelector(".cc-form input"),form=input.form,status=panel.querySelector(".cc-status");

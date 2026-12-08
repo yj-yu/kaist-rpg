@@ -166,3 +166,7 @@ body.gk-goose-cinema #hud *{pointer-events:none!important}
 @media (min-width:540px) and (max-height:440px) and (orientation:landscape) and (pointer:coarse){
  #hud:has(#gk-mini-panel:not(.pn-moved)) #qn-tracker:not(.pn-moved){top:calc(10px + env(safe-area-inset-top,0px));right:calc(max(10px,env(safe-area-inset-right,0px)) + 108px);width:min(170px,calc(100vw - 350px));max-height:max(36px,calc(100dvh - 235px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)));}
 }
+
+/* Keep source credits readable without covering the default action dock. */
+#attr{right:calc(6px + env(safe-area-inset-right,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 12px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));box-sizing:border-box;line-height:1.2;overflow-wrap:anywhere}
+#hud #hx-bar:not(.pn-moved),#dk-panel,#hud :is(#hint,#wanted,#stick,#b-act,#b-punch,#fleet-controls,#gk-nupzuki-hint){margin-bottom:var(--gk-credits-h,0px)}
