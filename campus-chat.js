@@ -30,12 +30,14 @@
     u.searchParams.set("room", myRoom()); const c = passport().color; if (c) u.searchParams.set("color", c); if (passport().id) u.searchParams.set("pid", passport().id); try { if (localStorage.getItem("univ.friends.hide") === "1") u.searchParams.set("hide", "1"); } catch (e) {}
     try { ws = new WebSocket(u); } catch (e) { return later(); }
     setStatus(L("채팅 연결 중...", "Connecting chat..."));
-    ws.onopen = () => { retry = 0; setStatus(""); K.emit("chatOpen"); };
+    ws.onopen = () => { retry = 0; setStatus(""); syncIdentity(); K.emit("chatOpen"); };
     ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (x) { return; } receive(m); };
     ws.onclose = () => { ws = null; later(); };
   }
   function later() { retry = Math.min(retry + 1, 6); setStatus(L("채팅 다시 연결하는 중...", "Reconnecting chat...")); retryTimer = setTimeout(connect, 1000 * 2 ** retry); }
   const send = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+  // Room or nickname may change while the chat socket is still connecting.
+  function syncIdentity() { send({ t: "hello", name: myName(), room: myRoom() }); }
   // 내 이름이 불린 말: 줄을 강조하고, 창이 닫혀 있으면 알림(10초에 한 번)
   let lastAt = 0;
   const callsMe = m => { const me = myName(); if (!m || !m.text || [...me].length < 2 || m.name === me) return false; return String(m.text).toLowerCase().includes(me.toLowerCase()); };
@@ -169,5 +171,7 @@
     if (e.code !== "KeyT" || e.repeat || e.target.matches?.("input, textarea, select, [contenteditable=true]") || document.querySelector("dialog[open]")) return;
     e.preventDefault(); toggle(true);
   });
-  K.on("netStatus", s => { renderTabs(); if (s && s.state === "online") { send({ t: "hello", name: myName(), room: myRoom() }); } else send({ t: "hello", room: "" }); });
+  K.on("netStatus", s => { renderTabs(); if (s && s.state === "online") syncIdentity(); else send({ t: "hello", room: "" }); });
+  // Choosing solo still commits the startup nickname for cross-campus chat.
+  K.on("playMode", syncIdentity);
 })();

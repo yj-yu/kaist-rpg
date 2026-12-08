@@ -965,7 +965,48 @@ async function checkStartupFocus(browser){
   }finally{await page.close();}
  }
 }
+
+function checkChatIdentity(source){
+ const identityStart=source.indexOf("  const myName ="),identityEnd=source.indexOf("  const sname =",identityStart);
+ const connectStart=source.indexOf("  function connect()"),connectEnd=source.indexOf("  // 내 이름이 불린 말",connectStart);
+ const eventsStart=source.indexOf('  K.on("netStatus", s => { renderTabs();'),eventsEnd=source.lastIndexOf("})();");
+ assert(identityStart>=0&&identityEnd>identityStart&&connectStart>=0&&connectEnd>connectStart&&eventsStart>=0&&eventsEnd>eventsStart,"production chat functions not found");
+ const create=new Function(`
+  let ws=null,retry=0,retryTimer=0,state="offline",name="이전닉",room="",socket;
+  const handlers={},messages=[],opened=[];
+  const K={net:{get online(){return state==="online";},status:()=>({state,name,room})},on:(n,f)=>handlers[n]=f,emit:n=>{if(n==="chatOpen")opened.push(messages.length);}};
+  const L=(a,b)=>a,S={id:"kaist"},$=id=>id==="mp-name"?{value:name}:null,passport=()=>({}),localStorage={getItem:()=>null};
+  const endpoint=()=>({searchParams:{set(){}}}),clearTimeout=()=>{},setTimeout=()=>{},setStatus=()=>{},renderTabs=()=>{},receive=()=>{};
+  class WebSocket{constructor(){socket=this;this.readyState=0;}send(raw){messages.push(JSON.parse(raw));}}
+ `+source.slice(identityStart,identityEnd)+source.slice(connectStart,connectEnd)+source.slice(eventsStart,eventsEnd)+`
+  return {messages,opened,connect,open(){socket.readyState=1;socket.onopen();},
+   online(n,r){name=n;room=r;state="online";handlers.netStatus({state});},
+   solo(n){name=n;state="offline";room="";handlers.playMode?.("solo");},
+   offline(){state="offline";room="";handlers.netStatus({state});}};
+ `);
+ const last=x=>x.messages[x.messages.length-1];
+ const hello=(name,room)=>({t:"hello",name,room});
+ // A room welcome can arrive before the separate chat connection opens.
+ const early=create();early.connect();early.online("새닉","f-12345");
+ assert.deepEqual(early.messages,[],"no send while the chat socket is connecting");
+ early.open();assert.deepEqual(last(early),hello("새닉","f-12345"),"chat must publish current room and name when its socket opens");
+ assert.deepEqual(early.opened,[1],"identity must be current before chatOpen listeners send");
+ // The normal order, room changes, rename and leaving still use the existing protocol.
+ const late=create();late.connect();late.open();
+ assert.deepEqual(last(late),hello("이전닉",""));
+ late.online("다온","plaza");assert.deepEqual(last(late),hello("다온","plaza"));
+ late.online("다온","f-23456");assert.deepEqual(last(late),hello("다온","f-23456"));
+ late.online("새이름","f-23456");assert.deepEqual(last(late),hello("새이름","f-23456"));
+ late.offline();assert.deepEqual(last(late),{t:"hello",room:""});
+ // Solo choice has no room welcome, and can occur on either side of chat open.
+ const soloEarly=create();soloEarly.connect();soloEarly.solo("혼자닉");soloEarly.open();
+ assert.deepEqual(last(soloEarly),hello("혼자닉",""));
+ const soloLate=create();soloLate.connect();soloLate.open();soloLate.solo("혼자닉");
+ assert.deepEqual(last(soloLate),hello("혼자닉",""));
+}
+
 module.exports=async({browser,base,out})=>{
+ checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  await checkStartupFocus(browser);
  await checkPeerRigLifecycle(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
  await checkWardrobeSave(avatarSource);
