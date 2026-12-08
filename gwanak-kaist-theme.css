@@ -170,3 +170,9 @@ body.gk-goose-cinema #hud *{pointer-events:none!important}
 /* Keep source credits readable without covering the default action dock. */
 #attr{right:calc(6px + env(safe-area-inset-right,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 12px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));box-sizing:border-box;line-height:1.2;overflow-wrap:anywhere}
 #hud #hx-bar:not(.pn-moved),#dk-panel,#hud :is(#hint,#wanted,#stick,#b-act,#b-punch,#fleet-controls,#gk-nupzuki-hint){margin-bottom:var(--gk-credits-h,0px)}
+
+/* Portrait phones have no clear lane between the top status and map panels. */
+@media (max-width:560px) and (orientation:portrait){
+ #hud #toasts{left:max(12px,env(safe-area-inset-left,0px));top:max(calc(12px + env(safe-area-inset-top,0px)),var(--gk-toast-top,140px));transform:none;width:min(220px,calc(100vw - 198px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));align-items:stretch}
+ #hud #toasts .toast{max-width:100%;padding:6px 8px;font-size:12px;overflow-wrap:anywhere}
+}

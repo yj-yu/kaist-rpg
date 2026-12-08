@@ -1049,7 +1049,32 @@ async function checkChatScroll(browser){
  }
 }
 
+
+async function checkPortraitToasts(browser){
+ const fs=require("node:fs"),path=require("node:path"),read=n=>fs.readFileSync(path.join(__dirname,"..",n),"utf8");
+ const css=["ui.css","gwanak-menus.css","campus-dock.css","gwanak-hud.css","gwanak-quest-tracker.css","gwanak-kaist-theme.css"].map(read).join("\n");
+ const source=read("gwanak-ui-adapter.js"),a=source.indexOf(" const syncToasts=()=>{"),b=source.indexOf(" const syncTracker=()=>{",a);
+ assert(a>=0&&b>a,"toast layout observer found");
+ const html='<meta name="viewport" content="width=device-width,initial-scale=1"><div id="hud"><div id="overview"><div id="stat"><div class="gk-status-head">KAIST Online</div><div id="lvl">Lv.1 0 XP</div><div class="xp"></div><div id="title">새내기 발견 0</div><div class="vitals">HP <progress value="100" max="100"></progress> 100/100</div></div><div id="shuttle-shift"><strong>OLEV 셔틀 운전 알바</strong><div>학생식당 402 m</div></div></div><section id="gk-mini-panel"><div class="gk-mini-head">캠퍼스 <button>지도 크게</button></div><canvas id="mini" width="180" height="180"></canvas><div id="gk-time"><div class="gk-clock">08:20</div><div class="gk-time-controls"><button>Ⅱ</button><button>−</button><button>×1</button><button>+</button></div></div></section><section id="qn-tracker" class="panel" style="top:280px;right:12px;position:fixed"><div class="qh"><b>🎯 목표</b></div></section><div id="toasts"><div class="toast gold">👕 새 소품이 열렸다: 롱 패딩 (👕 꾸미기)</div></div></div>';
+ for(const [width,height] of [[390,844],[320,568],[560,900],[1280,800],[844,390]]){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:width<900});
+  try{
+   await page.setContent("<style>"+css+"\n.toast{animation:none}</style>"+html);
+   await page.addScriptTag({content:'{const hud=document.getElementById("hud"),overview=document.getElementById("overview");'+source.slice(a,b)+'}'});
+   const measure=()=>page.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect(),t=r(".toast"),o=r("#overview"),m=r("#gk-mini-panel"),q=r("#qn-tracker"),overlap=(x,y)=>x.left<y.right&&x.right>y.left&&x.top<y.bottom&&x.bottom>y.top;return {top:t.top,ob:o.bottom,right:t.right,ow:overlap(t,o),mw:overlap(t,m),qw:overlap(t,q),center:(t.left+t.right)/2};});
+   if(width<=560&&height>width){
+    const check=async()=>{const v=await measure();assert(v.top>=v.ob+7&&!v.ow&&!v.mw&&!v.qw&&v.right<=width,"portrait toast overlaps HUD: "+JSON.stringify(v));};
+    await check();
+    await page.evaluate(()=>document.getElementById("shuttle-shift").style.height="120px");
+    await page.waitForFunction(()=>document.querySelector(".toast").getBoundingClientRect().top>=document.getElementById("overview").getBoundingClientRect().bottom+7);
+    await check();
+   }else{const v=await measure();assert(Math.abs(v.center-width/2)<1&&v.top===12,"desktop/landscape toast unchanged");}
+  }finally{await page.close();}
+ }
+}
+
 module.exports=async({browser,base,out})=>{
+ await checkPortraitToasts(browser);
  await checkChatScroll(browser);
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  await checkStartupFocus(browser);

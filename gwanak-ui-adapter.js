@@ -361,6 +361,11 @@ K.onBuilt(()=>{
  addEventListener("resize",syncCredits);
  if(credits&&window.ResizeObserver)new ResizeObserver(syncCredits).observe(credits);
  syncCredits();
+ // Keep portrait notifications below the real status/job stack, including changes in its height.
+ const syncToasts=()=>{hud.style.setProperty("--gk-toast-top",Math.ceil(overview.getBoundingClientRect().bottom)+8+"px");};
+ addEventListener("resize",syncToasts);
+ if(window.ResizeObserver)new ResizeObserver(syncToasts).observe(overview);
+ window.Panels?.on("change",syncToasts);syncToasts();
  const syncTracker=()=>{
   const r=miniPanel.getBoundingClientRect();
   if(hud.hidden)return;
