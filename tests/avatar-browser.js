@@ -328,6 +328,16 @@ function checkAvatarIntro(source){
  `+source.slice(a,b)+source.slice(c,d)+`
  const cases=[[P,"hasControlInput",true],[P,"speed",7.5],[P,"jumping",true],[K.vehicles,"active",{}],[K.vehicles,"transition",{}],[K.waterbirds,"possessed",{}],[K.gooseCinema,"active",true],[K.combat,"down",true],[K.combat,"recovering",true]];
  for(const [obj,key,val] of cases){obj[key]=val;firstRunTick(1);assert.equal(dialog.open,false,"intro must not interrupt "+key);assert.equal(firstRun,true);assert.equal(waited,0);delete obj[key];}
+ // The non-native play-mode dialog can own the UI even when its input is not focused.
+ firstRunTick(.79);K.play={asking:true};firstRunTick(.02);
+ assert.equal(dialog.open,false,"startup mode choice must not be covered by wardrobe");
+ assert.equal(waited,0);assert.equal(firstRun,true);assert.equal(marks,0);
+ firstRunTick(1);open(false);
+ assert.equal(dialog.open,false,"manual wardrobe must also defer while startup choice is pending");
+ assert.equal(waited,0);assert.equal(firstRun,true);assert.equal(marks,0);
+ K.play.asking=false;firstRunTick(.7);
+ assert.equal(dialog.open,false,"require a fresh idle interval after mode choice");
+ K.play.asking=true;firstRunTick(.01);K.play.asking=false;assert.equal(waited,0);
  // A stationary punch or hit reaction can start just before the idle deadline.
  firstRunTick(.79);K.combat.reacting=true;firstRunTick(.02);
  assert.equal(dialog.open,false,"intro must not cancel an ongoing punch or hit reaction");assert.equal(waited,0);assert.equal(firstRun,true);assert.equal(marks,0);
@@ -882,6 +892,13 @@ module.exports=async({browser,base,out})=>{
     await page.keyboard.down("w");try{await page.waitForFunction(()=>__g.player.hasControlInput,null,{timeout:10000});await page.waitForFunction(()=>__g.avatar.clip==="Walk",null,{timeout:30000});await page.screenshot({path:out+"/avatar-walk.png"});await page.keyboard.down("Shift");try{await page.waitForFunction(()=>__g.avatar.clip==="Run",null,{timeout:30000});await page.screenshot({path:out+"/avatar-run.png"});}finally{await page.keyboard.up("Shift");}}finally{await page.keyboard.up("w");}
    }
    await page.waitForFunction(()=>!__g.player.hasControlInput,null,{timeout:10000});
+   // The same real wardrobe must not open while the startup play-mode choice owns the UI.
+   const guarded=await page.evaluate(()=>{
+    const play=__g.play,was=play.asking;
+    try{play.asking=true;__g.avatar.open();return !document.getElementById("avatar-wardrobe").open;}
+    finally{play.asking=was;}
+   });
+   assert(guarded,"mode choice must block manual wardrobe opening");
    await page.evaluate(()=>{__g.player.clearInput();__g.avatar.open();});
    await page.locator("#avatar-wardrobe").waitFor({state:"visible"});
    // Closing immediately after confirming must not persist an abandoned draft.

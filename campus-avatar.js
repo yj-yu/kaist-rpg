@@ -943,7 +943,7 @@
   }
   function open(first){
    // Native close is delivered asynchronously. Finish the previous camera/appearance rollback first.
-   if(dialog.open||camBefore||!parts.size||classic)return;
+   if(dialog.open||camBefore||!parts.size||classic||K.play?.asking)return;
    if(document.querySelector("dialog[open]"))return;
    P.clearInput?.();K.dock?.close?.();K.closeCard?.();
    // A manual wardrobe can open while the saved GLB is still loading.
@@ -968,7 +968,7 @@
   try{firstRun=!localStorage.getItem(INTRO)&&!localStorage.getItem(KEY)&&(!navigator.webdriver||qs.get("avatarintro")==="1");}catch(_){}
   function firstRunTick(dt){
    // Do not take control of a moving player, a vehicle or an active game mode.
-   if(status!=="ready"||document.getElementById("loading")||document.getElementById("hud")?.hidden||
+   if(status!=="ready"||K.play?.asking||document.getElementById("loading")||document.getElementById("hud")?.hidden||
     !document.getElementById("card")?.hidden||document.querySelector("dialog[open]")||camBefore||
     document.querySelector("#campus-chat:not([hidden])")||document.activeElement?.closest?.("input, textarea, select, [contenteditable=true]")||
     P.hasControlInput||P.speed>.15||P.jumping||K.vehicles?.active||K.vehicles?.transition||K.waterbirds?.possessed||
