@@ -997,6 +997,45 @@ function checkVolatilePassport(source) {
  }
 }
 
+async function checkCampusListRetry(source) {
+ const start=source.indexOf("  function fetchGames()"),end=source.indexOf("  let lastXP",start);
+ assert(start>=0&&end>start,"production campus list loader not found");
+ const create=new Function("replies",`
+  let games=null,me=null,gamesRequest=null,calls=0;
+  const S={id:"kaist"},HUB="https://example.invalid/";
+  const fetch=()=>{calls++;return replies.shift()();};
+ `+source.slice(start,end)+`
+  return {fetchGames,get calls(){return calls;},get me(){return me;}};
+ `);
+ const list=[{id:"kaist",lat:36.37,lon:127.36},{id:"snu",lat:37.46,lon:126.95}];
+ const success=()=>Promise.resolve({ok:true,json:()=>Promise.resolve({games:list})});
+ const failures=[
+  ()=>Promise.reject(Error("offline")),
+  ()=>Promise.resolve({ok:false,status:503}),
+  ()=>Promise.resolve({ok:true,json:()=>Promise.reject(Error("bad JSON"))}),
+  ()=>Promise.resolve({ok:true,json:()=>Promise.resolve({games:{}})}),
+  ()=>Promise.resolve({ok:true,json:()=>Promise.resolve({games:[null]})})
+ ];
+ for(const failure of failures){
+  const x=create([failure,success]);
+  assert.deepEqual(await x.fetchGames(),[],"failed hub fetch should return a safe fallback");
+  assert.equal(x.me,null);
+  assert.deepEqual(await x.fetchGames(),list,"reopening travel should retry after a temporary hub failure");
+  assert.equal(x.calls,2);
+  assert.equal(x.me,list[0]);
+  assert.deepEqual(await x.fetchGames(),list);
+  assert.equal(x.calls,2,"successful list should be cached");
+ }
+ let resolve;
+ const y=create([()=>new Promise(r=>{resolve=r;})]);
+ const first=y.fetchGames(),second=y.fetchGames();
+ assert.equal(y.calls,1,"prefetch and opening travel must share a request");
+ assert.equal(first,second);
+ resolve({ok:true,json:()=>Promise.resolve({games:list})});
+ assert.deepEqual(await first,list);assert.deepEqual(await second,list);
+ assert.equal(y.me,list[0]);assert.equal(y.calls,1);
+}
+
 function checkDirectPassportName(source){
  const start=source.indexOf("  function commitPassportName("),end=source.indexOf("  function open()",start);
  assert(start>=0&&end>start,"production passport name commit not found");
@@ -1440,6 +1479,7 @@ module.exports=async({browser,base,out})=>{
  checkPassportNameCommit(...["campus-travel.js","campus-play.js","multiplayer-menu.js"].map(file=>require("node:fs").readFileSync(require("node:path").join(__dirname,"..",file),"utf8")));
  checkVolatilePassport(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-travel.js"),"utf8"));
  checkDirectPassportName(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-travel.js"),"utf8"));
+ await checkCampusListRetry(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-travel.js"),"utf8"));
  await checkStartupFocus(browser);
  await checkPeerRigLifecycle(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
  await checkWardrobeSave(avatarSource);

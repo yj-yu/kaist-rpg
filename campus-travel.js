@@ -59,9 +59,21 @@
     const s = document.createElement("script"); s.src = HUB + "passport.js"; s.async = true;
     s.onload = () => { PP().stamp && syncXP(true); }; document.head.append(s);
   }
+  let gamesRequest = null;
   function fetchGames() {
     if (games) return Promise.resolve(games);
-    return fetch(HUB + "games.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(j => { games = (j && j.games) || []; me = games.find(g => g.id === S.id) || null; return games; }).catch(() => (games = []));
+    if (gamesRequest) return gamesRequest;
+    // A temporary network or JSON failure must not poison the list for the whole play session.
+    gamesRequest = fetch(HUB + "games.json", { cache: "no-cache" })
+      .then(r => { if (!r.ok) throw Error("Campus list " + r.status); return r.json(); })
+      .then(j => {
+        if (!Array.isArray(j?.games) || !j.games.every(g => g && typeof g.id === "string")) throw Error("Invalid campus list");
+        games = j.games; me = games.find(g => g.id === S.id) || null;
+        return games;
+      })
+      .catch(() => [])
+      .finally(() => { gamesRequest = null; });
+    return gamesRequest;
   }
   let lastXP = -1;
   function syncXP(force) { const x = K.rpg ? K.rpg.state.xp : 0; if (force || x !== lastXP) { lastXP = x; PP().xp(S.id, x); } }
