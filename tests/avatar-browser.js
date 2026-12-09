@@ -932,9 +932,14 @@ async function checkStartupFocus(browser){
     window.SCHOOL={id:"kaist",short:["KAIST","KAIST"]};
     window.fetch=()=>Promise.resolve({ok:false});
     window.KRPG={onBuilt:f=>f(window.K)};
-    window.K={player:{clearInput(){}},toast(){},emit(){},net:{status:()=>({state:"offline"}),join(){return true;}},travel:{passport:()=>({name:""})}};
+    window.K={player:{clearInput(){}},toast(){},emit(){},net:{status:()=>({state:"offline"}),join(o){window.startupJoined=o.name;return true;}},travel:{passport:()=>({name:"이전닉"})}};
+    document.getElementById("mp-name").value="이전닉";
     Object.defineProperty(navigator,"webdriver",{value:false});
    });
+   const netSource=require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8");
+   const cleanName=netSource.split("\n").find(l=>l.includes("const cleanName = "));
+   assert(cleanName,"production nickname sanitizer not found");
+   await page.addScriptTag({content:`(()=>{${cleanName}\nK.net.cleanName=cleanName;})()`});
    await page.addScriptTag({content:source});
    await page.addScriptTag({content:`(()=>{const K=window.K,$=id=>document.getElementById(id),hud=$("hud"),menu={open:false},map={open:false,close(){window.shortcuts.push("closeMap");this.open=false;}};window.shortcuts=[];
     function openMenu(tab){window.shortcuts.push(tab);menu.open=true;}function closeMenu(){window.shortcuts.push("closeMenu");menu.open=false;}function openMap(){window.shortcuts.push("map");map.open=true;}
@@ -974,9 +979,14 @@ async function checkStartupFocus(browser){
    });
    assert.equal(await page.locator("#campus-play").count(),1,"IME Enter must not choose a mode");
    // Some IMEs cancel on blur without a compositionend event reaching this input.
-   await multi.focus();await name.focus();await page.keyboard.press("Enter");
+   await multi.focus();await name.focus();
+   // Empty input must replace a previous nickname; format controls must be removed just as in net.join.
+   await name.fill(mobile?"":"한\u200b글닉");
+   await page.keyboard.press("Enter");
    assert.equal(await page.locator("#campus-play").count(),0,"cancelled composition must not block normal Enter");
-   assert.equal(await page.locator("#mp-name").inputValue(),"한글닉");
+   const expectedName=mobile?"학생":"한글닉";
+   assert.equal(await page.locator("#mp-name").inputValue(),expectedName);
+   assert.equal(await page.evaluate(()=>window.startupJoined),expectedName,"startup join must use the canonical nickname");
    await page.locator("#behind").focus();
    for(const key of ["Tab","q","m"])await page.keyboard.press(key);
    assert.deepEqual(await page.evaluate(()=>window.shortcuts),["char","quests","map"],"game shortcuts must resume after choosing a mode");
