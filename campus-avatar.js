@@ -680,10 +680,16 @@
   // A missing or temporarily unavailable GLB must not restart a crowd load every scan (400 ms).
   const dressRetry=new WeakMap();
   function dress(c){
-   if(dressed.has(c.key)||loading.has(c.key)||(dressRetry.get(c.key)||0)>performance.now())return;
-   let look=lookOf(c);loading.add(c.key);
+   if(dressed.has(c.key)||loading.has(c.key))return;
+   let look=lookOf(c);
+   // Back off the failed parts, not the person. A peer can change to a valid
+   // outfit immediately; recoloring or cycling failed outfits cannot bypass the cooldown.
+   const now=performance.now(),retries=(dressRetry.get(c.key)||[]).filter(r=>r.until>now);
+   if(retries.length)dressRetry.set(c.key,retries);else dressRetry.delete(c.key);
+   if(retries.some(r=>sameParts(r.look,look)))return;
+   loading.add(c.key);
    make(look).then(inst=>{
-    loading.delete(c.key);dressRetry.delete(c.key);
+    loading.delete(c.key);
     if(!wanted.has(c.key)||!validCandidate(c)){release(inst);return;}
     // Loading can finish between candidate scans, after a peer changes outfit or enters a vehicle.
     if(c.kind==="peer"){
@@ -699,7 +705,12 @@
     // 그림자는 내 캐릭터와 멀티 친구만(보행자까지 그리면 그림자 그리기 호출이 배로 는다)
     setAvatarShadows(inst,!low&&c.kind==="peer");
     dressed.set(c.key,rec);
-   }).catch(e=>{loading.delete(c.key);dressRetry.set(c.key,performance.now()+10000);console.warn("Avatar crowd fallback:",e.message||e);});
+   }).catch(e=>{
+    loading.delete(c.key);
+    const now=performance.now(),retries=(dressRetry.get(c.key)||[]).filter(r=>r.until>now&&!sameParts(r.look,look));
+    retries.push({look,until:now+10000});dressRetry.set(c.key,retries);
+    console.warn("Avatar crowd fallback:",e.message||e);
+   });
   }
   function undress(key){
    const r=dressed.get(key);if(!r)return;dressed.delete(key);

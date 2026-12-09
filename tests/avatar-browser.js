@@ -62,6 +62,27 @@ async function checkPeerRigLifecycle(source,netSource){
   assert.equal(dressed.has(fc.key),true);assert.equal(fc.host.userData.figure.visible,false);
   removePeer(failed);assert.equal(releases.includes(recovered),true);
   assert.equal(loading.size,0);assert.equal(dressed.size,0);assert.equal(peers.size,0);
+  // A peer changing away from a failed outfit should recover immediately,
+  // without recoloring or alternating failed outfits defeating the cooldown.
+  const swap=add("retry-swap"),sw=candidates()[0];wanted.add(sw.key);
+  swap.pose.look={head:"bad-a",color:"red"};const start=now,prior=attempts;
+  dress(sw);rejectMake(Error("fixture A unavailable"));await Promise.resolve();await Promise.resolve();await Promise.resolve();
+  swap.pose.look={head:"bad-a",color:"blue"};now+=400;dress(sw);
+  assert.equal(attempts,prior+1,"recoloring failed parts must still back off");
+  swap.pose.look={head:"bad-b",color:"blue"};dress(sw);
+  assert.equal(attempts,prior+2,"changing failed parts must allow immediate recovery");
+  rejectMake(Error("fixture B unavailable"));await Promise.resolve();await Promise.resolve();await Promise.resolve();
+  swap.pose.look={head:"bad-a",color:"green"};now+=400;dress(sw);
+  assert.equal(attempts,prior+2,"alternating failed parts must preserve the first cooldown");
+  swap.pose.look={head:"good",color:"green"};dress(sw);assert.equal(attempts,prior+3);
+  const good={wrapper:{}};resolveMake(good);await Promise.resolve();await Promise.resolve();
+  assert.equal(dressed.get(sw.key).inst,good);assert.equal(sw.host.userData.figure.visible,false);
+  undress(sw.key);swap.pose.look={head:"bad-b"};dress(sw);
+  assert.equal(attempts,prior+3,"a successful different outfit must not erase failed-part cooldown");
+  now=start+10000;swap.pose.look={head:"bad-a"};dress(sw);
+  assert.equal(attempts,prior+4,"expired failure may retry");const goodAgain={wrapper:{}};resolveMake(goodAgain);
+  await Promise.resolve();await Promise.resolve();assert.equal(dressed.get(sw.key).inst,goodAgain);
+  removePeer(swap);assert.equal(loading.size,0);assert.equal(dressed.size,0);
   // A pedestrian entering a car or disappearing during loading must not briefly render twice.
   const person={position:{distanceTo(){return 1;}},driver:false};
   K.combat.pedestrians.push(person);const pc=candidates()[0];wanted.add(pc.key);dress(pc);
