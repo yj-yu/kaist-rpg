@@ -9,8 +9,16 @@
   const KEY = "univ.passport.v1", COLORS = ["#c8432b", "#1f6f8b", "#3d7a3a", "#7a4fa3", "#c48a12", "#2b2f3a", "#d0607a", "#0f8a7a"];
   // 허브 passport.js와 같은 형식의 대체판(허브 판이 오면 그것으로 바꾼다)
   const local = (() => {
+    // Keep a page-local snapshot when browser privacy settings or quota block storage.
+    let memory = null, storageFailed = false;
     const load = () => {
-      let p = null; try { p = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+      let p = null;
+      if (!storageFailed) {
+        let raw = null;
+        try { raw = localStorage.getItem(KEY); } catch (e) { storageFailed = true; }
+        try { p = JSON.parse(raw || "null"); } catch (e) {}
+      }
+      if (storageFailed && memory) p = JSON.parse(memory);
       if (!p || typeof p !== "object") p = {};
       if (!p.id) p.id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
       if (typeof p.name !== "string") p.name = "";
@@ -19,10 +27,17 @@
       if (!p.xp || typeof p.xp !== "object") p.xp = {};
       if (!p.since) p.since = Date.now();
       p.total = Object.values(p.xp).reduce((a, b) => a + (+b || 0), 0); p.level = 1 + Math.floor(Math.sqrt(p.total / 50));
+      memory = JSON.stringify(p);
       return p;
     };
-    const save = p => { const o = Object.assign({}, p); delete o.total; delete o.level; try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} return load(); };
+    const save = p => {
+      const o = Object.assign({}, p); delete o.total; delete o.level;
+      memory = JSON.stringify(o);
+      try { localStorage.setItem(KEY, memory); storageFailed = false; } catch (e) { storageFailed = true; }
+      return load();
+    };
     return {
+      get volatile() { return storageFailed; },
       get: load,
       set(o) { const p = load(); if (o && typeof o.name === "string") p.name = o.name.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 12); if (o && /^#[0-9a-f]{6}$/i.test(o.color || "")) p.color = o.color; return save(p); },
       stamp(id) { if (!/^[a-z0-9-]{2,24}$/.test(id || "")) return load(); const p = load(), s = p.stamps[id] || { first: Date.now(), n: 0 }; s.n++; s.last = Date.now(); p.stamps[id] = s; p.at = id; return save(p); },
@@ -31,7 +46,7 @@
       levelOf: xp => 1 + Math.floor(Math.sqrt((xp || 0) / 50))
     };
   })();
-  const PP = () => (window.Passport && window.Passport.xp ? window.Passport : local);
+  const PP = () => (!local.volatile && window.Passport && window.Passport.xp ? window.Passport : local);
   const query = new URLSearchParams(location.search), from = query.get("from");
   let games = null, me = null, dialog = null;
   const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

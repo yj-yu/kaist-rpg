@@ -943,6 +943,39 @@ function checkPassportNameCommit(travel,play,menu){
  run(assert);
 }
 
+function checkVolatilePassport(source) {
+ const create = new Function("mode", "initial", `
+  let blockedRead=mode==="blocked", blockedWrite=mode!=="normal";
+  const KEY="univ.passport.v1", map=new Map(initial?[[KEY,JSON.stringify(initial)]]:[]);
+  const localStorage={getItem:k=>{if(blockedRead)throw Error("denied");return map.get(k)||null;},setItem:(k,v)=>{if(blockedWrite)throw Error("quota");map.set(k,v);}};
+  const built=[], K={onBuilt:f=>built.push(f),onFrame(){},on(){},net:{cleanName:v=>String(v||"").trim()||"학생"},rpg:{state:{xp:64}}};
+  const window={KRPG:K,SCHOOL:{id:"kaist",short:["KAIST","KAIST"]}}, I18N={L:a=>a}, location={hostname:"localhost",search:"",href:"http://localhost/"}, navigator={webdriver:true}, document={getElementById:()=>null};
+  const URLSearchParams=class{get(){return null;}},addEventListener=()=>{};
+  `+source+`
+  built.forEach(f=>f());
+  return {travel:K.travel,allowWrites(){blockedWrite=false;blockedRead=false;},stored:()=>JSON.parse(map.get(KEY)||"null"),installHub(){window.Passport={xp(){throw Error("unusable hub");},get(){throw Error("unusable hub");},set(){throw Error("unusable hub");}};}};
+ `);
+ const initial={id:"keep-id",name:"이전닉",color:"#123456",stamps:{kaist:{first:1,n:3}},xp:{kaist:42},since:1};
+ for(const mode of ["blocked","readonly"]){
+  const x=create(mode,mode==="readonly"?initial:null), p=x.travel.passport();
+  assert.equal(x.travel.passport().id,p.id,"storage denial must not generate a new friend identity on each read");
+  assert.equal(x.travel.passport().color,p.color);
+  assert.equal(p.stamps.kaist.n,mode==="readonly"?4:1);
+  assert.equal(p.xp.kaist,64);
+  x.travel.setName("새닉");assert.equal(x.travel.passport().name,"새닉","explicit name must remain for this page even if persistence fails");
+  assert.equal(x.travel.passport().id,p.id);
+  assert.deepEqual(x.travel.passport().stamps,p.stamps);
+  assert.deepEqual(x.travel.passport().xp,p.xp);
+  const detached=x.travel.passport();detached.name="draft";assert.equal(x.travel.passport().name,"새닉","read result must not mutate the stored session");
+  if(mode==="readonly"){assert.equal(p.id,initial.id);assert.equal(p.color,initial.color);assert.deepEqual(x.stored(),initial);}
+  x.installHub();assert.equal(x.travel.local,true,"late hub must not replace a working in-memory passport with broken storage");
+  assert.equal(x.travel.passport().name,"새닉");
+  x.allowWrites();x.travel.setName("복구닉");assert.equal(x.stored().name,"복구닉");assert.equal(x.stored().id,p.id);assert.deepEqual(x.stored().stamps,p.stamps);assert.deepEqual(x.stored().xp,p.xp);
+ }
+ const normal=create("normal",initial);
+ normal.travel.setName("저장닉");assert.equal(normal.travel.passport().name,"저장닉");assert.equal(normal.stored().id,initial.id);assert.equal(normal.stored().stamps.kaist.n,4);assert.equal(normal.stored().xp.kaist,64);
+}
+
 function checkDirectPassportName(source){
  const start=source.indexOf("  function commitPassportName("),end=source.indexOf("  function open()",start);
  assert(start>=0&&end>start,"production passport name commit not found");
@@ -1384,6 +1417,7 @@ module.exports=async({browser,base,out})=>{
  await checkChatScroll(browser);
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  checkPassportNameCommit(...["campus-travel.js","campus-play.js","multiplayer-menu.js"].map(file=>require("node:fs").readFileSync(require("node:path").join(__dirname,"..",file),"utf8")));
+ checkVolatilePassport(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-travel.js"),"utf8"));
  checkDirectPassportName(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-travel.js"),"utf8"));
  await checkStartupFocus(browser);
  await checkPeerRigLifecycle(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
