@@ -1502,33 +1502,48 @@ async function checkPeerHeight(source){
  }
 }
 
-async function checkInitialManifestRetry(source){
+async function checkInitialManifestRetry(source,manifest=require("node:fs").readFileSync(require("node:path").join(__dirname,"../avatar-assets/manifest.json"),"utf8")){
+ if(typeof manifest==="string")manifest=JSON.parse(manifest);
  const a=source.indexOf("  function open(first){"),b=source.indexOf("\n  if(K.dock?.section)",a);
  const c=source.indexOf("  if(classic)return;\n  function loadInitialAvatar(){",b),d=source.lastIndexOf("\n });");
- // The old boot code is also executable so this regression fails for the original behavior.
- const start=c<0?source.indexOf("  if(classic)return;\n  const school=",b):c;
- if([a,b,start,d].some(i=>i<0))throw Error("initial avatar handlers missing");
- const run=new Function("assert",`return (async()=>{
- const parts=new Map(),bodies=new Map(),K={toast(){toasts++;}},L=(a,b)=>b,classic=false,KEY="look",BLACK_HAIR="#1d1b1a";
+ const reg=source.indexOf(" function register(def={}){"),regEnd=source.indexOf("\n function firstPreset(",reg);
+ if([a,b,c,d,reg,regEnd].some(i=>i<0))throw Error("initial avatar handlers missing");
+ const badUrl={...manifest,parts:[{...manifest.parts[0],id:"qa-invalid-order"}, {...manifest.parts[1],file:"http://["}]};
+ const incomplete={...manifest,parts:manifest.parts.filter(p=>p.slot==="head")};
+ // Network failure, partial registration and missing slots must all recover.
+ for(const [label,bad] of [["503",null],["partial registration",badUrl],["missing slots",incomplete]]){
+ const run=new Function("assert","manifest","bad","label",`return (async()=>{
+ const parts=new Map(),bodies=new Map(),presets=new Map(),PARTS=["head","top","legs","feet"];
+ let order=[];
+ const K={toast(){toasts++;}},L=(a,b)=>b,classic=false,KEY="look",BLACK_HAIR="#1d1b1a";
  const dialog={open:false},document={querySelector(){return null;}},window={},console={warn(){}};
  let camBefore=null,status="loading",error="",pending=null,initialProfile=null,clipNames={},everyday=null,unlocks={},calls=0,toasts=0,wears=0,unblock;
- const url=x=>x,localStorage={getItem(){return '{"body":"f","colors":{"hair":"#123456"}}';}};
- const normalize=p=>p,register=m=>{parts.set("head",{});bodies.set("f",{});};
+ // Model the production URL resolver throwing for a malformed asset URL.
+ const url=x=>{if(x==="http://[")throw TypeError("Invalid URL");return x;};
+ const localStorage={getItem(){return '{"body":"f","colors":{"hair":"#123456"}}';}};
+ const normalize=p=>p;
  const wear=async p=>{wears++;assert.equal(p.body,"f");assert.equal(p.colors.hair,"#123456");status="ready";return true;};
- const fetch=()=>{calls++;if(calls===1)return Promise.resolve({ok:false,status:503});
-   return new Promise(resolve=>{unblock=()=>resolve({ok:true,json:async()=>({})});});};
- `+source.slice(a,b)+source.slice(start,d)+`
- assert.equal(await pending,false);
- assert.equal(status,"failed");assert.equal(parts.size,0);assert.equal(calls,1);
+ const fetch=()=>{calls++;if(calls===1)return Promise.resolve(bad?{ok:true,json:async()=>bad}:{ok:false,status:503});
+   return new Promise(resolve=>{unblock=()=>resolve({ok:true,json:async()=>manifest});});};
+ `+source.slice(reg,regEnd)+source.slice(a,b)+source.slice(c,d)+`
+ assert.equal(await pending,false,label);
+ assert.equal(status,"failed");assert.equal(parts.size,0,label+" must not leave partial parts");
+ assert.equal(bodies.size,0);assert.equal(presets.size,0);assert.deepEqual(order,[]);
+ assert.deepEqual(clipNames,{});assert.deepEqual(unlocks,{});assert.equal(everyday,null);
+ assert.equal(wears,0);assert.equal(calls,1);
  open(true);assert.equal(calls,1,"automatic prompt must not retry");
  open(false);assert.equal(calls,2,"manual Wardrobe must retry the failed manifest");
  assert.equal(status,"loading");assert.equal(error,"");const attempt=pending;
  open(false);assert.equal(calls,2,"duplicate clicks must share the same attempt");assert.equal(pending,attempt);
  assert.equal(toasts,2);assert.equal(dialog.open,false);
  unblock();assert.equal(await attempt,true);assert.equal(status,"ready");assert.equal(wears,1);
- assert.equal(initialProfile.body,"f");assert.equal(parts.size,1);assert.equal(dialog.open,false);
+ assert.equal(initialProfile.body,"f");assert.equal(parts.size,manifest.parts.length);assert.equal(dialog.open,false);
+ assert.deepEqual(order,manifest.parts.map(p=>p.id),"retry must preserve network part indices");
+ assert.deepEqual([...bodies.keys()],Object.keys(manifest.bodies));
+ assert.equal(presets.size,manifest.presets.length);
  })();`);
- await run(assert);
+ await run(assert,manifest,bad,label);
+ }
 }
 
 module.exports=async({browser,base,out})=>{

@@ -1037,11 +1037,23 @@
    status="loading";error="";
    const school=window.SCHOOL?.avatar;
    pending=fetch(url("manifest.json")).then(r=>{if(!r.ok)throw Error("manifest "+r.status);return r.json();}).then(m=>{
-   clipNames={...clipNames,...m.clips};everyday=m.everyday||null;unlocks={...(m.unlocks||{}),...(school?.unlocks||{})};
-   register(m);if(school)register(school);
-   if(!parts.size||!bodies.size)throw Error("no character parts");
-   let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY));}catch(_){}
-   const first=normalize(saved);if(!saved)first.colors.hair=BLACK_HAIR;
+   // Roll back a failed registration before Wardrobe or the frame loop sees partial data.
+   // Keep the original part indices used by multiplayer look codes.
+   const previous={bodies:new Map(bodies),parts:new Map(parts),presets:new Map(presets),order:[...order],clipNames,everyday,unlocks};
+   let first;
+   try{
+    clipNames={...clipNames,...m.clips};everyday=m.everyday||null;unlocks={...(m.unlocks||{}),...(school?.unlocks||{})};
+    register(m);if(school)register(school);
+    if(!parts.size||!bodies.size||[...bodies.keys()].some(body=>PARTS.some(slot=>!listFor(body,slot).length)))throw Error("incomplete character parts");
+    let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY));}catch(_){}
+    first=normalize(saved);if(!saved)first.colors.hair=BLACK_HAIR;
+   }catch(e){
+    for(const [map,backup] of [[bodies,previous.bodies],[parts,previous.parts],[presets,previous.presets]]){
+     map.clear();for(const [key,value] of backup)map.set(key,value);
+    }
+    order=previous.order;clipNames=previous.clipNames;everyday=previous.everyday;unlocks=previous.unlocks;
+    throw e;
+   }
    initialProfile=first;return wear(first);
    }).catch(e=>{status="failed";error=String(e.message||e);console.warn("Avatar fallback:",error);return false;});
    return pending;
