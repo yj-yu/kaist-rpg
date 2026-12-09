@@ -1129,6 +1129,11 @@ async function checkChatScroll(browser){
    await page.setContent('<div id="hud"></div>');
    await page.addStyleTag({content:css});
    await page.evaluate(()=>{window.I18N={L:(a,b)=>a};window.SCHOOL={id:"kaist",short:["KAIST","KAIST"]};window.KRPG={mobileUI:{touch:()=>true},onBuilt:f=>f(),on:()=>{},emit:()=>{},addButton:()=>null};});
+   const netSource=fs.readFileSync(path.join(__dirname,"../net.js"),"utf8");
+   const cleanName=netSource.split("\n").find(l=>l.includes("const cleanName = "));
+   assert(cleanName,"production nickname sanitizer not found");
+   // The standalone chat DOM omits net.js boot; use its real sanitizer, not a permissive stub.
+   await page.addScriptTag({content:`(()=>{${cleanName}\nKRPG.net={cleanName,online:false};})()`});
    await page.addScriptTag({content:source});
    const result=await page.evaluate(()=>{
     const c=KRPG.chat,msg=i=>({id:i,school:"kaist",room:"plaza",name:"tester",text:"Message "+i+" "+"test ".repeat(12)});
