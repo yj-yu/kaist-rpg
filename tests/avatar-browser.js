@@ -108,7 +108,8 @@ function checkAvatarRelease(source){
  const start=source.indexOf(" function release(inst){"),end=source.indexOf("\n function play(",start);
  if(start<0||end<0)throw Error("avatar release not found");
  const helper=source.slice(source.indexOf(" function dropOwnedAppearance("),source.indexOf(" function paint("));
- const pool=new Map(),release=new Function("pool","wearProps",helper+source.slice(start,end)+"\nreturn release;")(pool,()=>{});
+ const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("));
+ const pool=new Map(),release=new Function("pool","wearProps",helper+restore+source.slice(start,end)+"\nreturn release;")(pool,()=>{});
  let disposed=0,uncached=0;
  const make=(key,withHair)=>({key,clip:"walk",model:{},mixer:{stopAllAction(){},uncacheRoot(){uncached++;}},wrapper:{removeFromParent(){},rotation:{set(){}},position:{set(){}}},pieces:[{mesh:{skeleton:{dispose(){disposed++;}}}},...(withHair?[{mesh:{isMesh:true}}]:[]),{mesh:{skeleton:{dispose(){disposed++;}}}}]});
  for(let i=0;i<4;i++)release(make("hair",true));
@@ -150,7 +151,8 @@ function checkOwnedAppearance(source){
  assert.equal(tieDisposed,126);assert.equal(badgeDisposed,42);assert.equal(sharedDisposed,0);
  const releaseStart=source.indexOf(" function release(inst){"),releaseEnd=source.indexOf("\n function play(",releaseStart);
  const pool=new Map([["same",[{}, {}, {}, {}]]]);
- const release=new Function("pool","wearProps",source.slice(helperStart,paintStart)+source.slice(releaseStart,releaseEnd)+"\nreturn release;")(pool,()=>{});
+ const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("));
+ const release=new Function("pool","wearProps",source.slice(helperStart,paintStart)+restore+source.slice(releaseStart,releaseEnd)+"\nreturn release;")(pool,()=>{});
  const spare={...inst,key:"spare",tieObj:tieGroup(),badge:varsityBadge(),mixer:{stopAllAction(){},uncacheRoot(){}},wrapper:{removeFromParent(){},rotation:{set(){}},position:{set(){}}}};
  release(spare);assert.equal(tieDisposed,126,"pooled attachment remains owned by pooled rig");assert.equal(badgeDisposed,42);
  const rejected={...spare,key:"same",tieObj:tieGroup(),badge:varsityBadge()};
@@ -1108,7 +1110,48 @@ async function checkPortraitToasts(browser){
  }
 }
 
+// Exercise the actual shipped male/female GLB clips with Three's real mixer.
+// Interact contains repeated quaternion samples, which must not accumulate seating bends.
+async function checkSeatAnimation(source){
+ const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,".."),T=require(path.join(root,"three.min.js"));
+ const priorWindow=global.window,priorProgress=global.ProgressEvent;
+ global.window={THREE:T};global.ProgressEvent??=class{constructor(type,options){this.type=type;Object.assign(this,options);}};
+ try{
+  require(path.join(root,"avatar-gltf-loader.js"));
+  const start=source.indexOf(" const qa=new T.Quaternion()"),end=source.indexOf(" // 앉음 정도.",start),tickLine=source.split("\n").find(line=>line.includes(" const tick=(inst,dt)=>"));
+  assert(start>=0&&end>start&&tickLine,"seating and tick functions");
+  const {sit,tick,bend}=new Function("T","reshape","hatHair","outerShell",source.slice(start,end)+"\n"+tickLine+"\nreturn {sit,tick,bend};")(T,()=>{},()=>{},()=>{});
+  const names=["UpperLegL","LowerLegL","UpperLegR","LowerLegR"];let checks=0;
+  for(const body of ["m","f"]){
+   const bytes=fs.readFileSync(path.join(root,"avatar-assets","anims-"+body+".glb"));
+   const base=await new Promise((resolve,reject)=>new T.GLTFLoader().parse(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),"",resolve,reject));
+   for(const clip of ["Interact","Idle"]){
+    const make=()=>{const model=base.scene.clone(true),wrapper=new T.Group(),bones={};wrapper.add(model);model.traverse(o=>bones[o.name]=o);const mixer=new T.AnimationMixer(model);mixer.clipAction(base.animations.find(c=>c.name===clip)).play();return {wrapper,bones,mixer};};
+    const inst=make(),ref=make();
+    const compare=label=>{for(const name of names){
+     const q=inst.bones[name].quaternion.toArray(),r=ref.bones[name].quaternion.toArray();
+     const d=Math.min(q.reduce((s,v,i)=>s+(v-r[i])**2,0),q.reduce((s,v,i)=>s+(v+r[i])**2,0));
+     assert(d<1e-10,body+"/"+clip+" "+label+" "+name+" quaternion drift "+d);checks++;
+    }};
+    for(let i=0;i<150;i++){
+     const dt=i%17===0?0:1/60,amount=i<120?1:i<135?.4:0;
+     tick(inst,dt);ref.mixer.update(dt);compare("base "+i);
+     sit(inst,amount);const saved=names.map(name=>ref.bones[name].quaternion.clone());
+     if(amount>.01){ref.wrapper.updateMatrixWorld(true);for(const side of ["L","R"]){bend(ref.bones["UpperLeg"+side],-1.5*amount,ref);bend(ref.bones["LowerLeg"+side],1.55*amount,ref);}}
+     compare("seat "+i);sit(inst,amount);compare("repeat "+i);
+     names.forEach((name,j)=>ref.bones[name].quaternion.copy(saved[j]));
+    }
+   }
+  }
+  console.log("Actual GLB seating regression:",checks,"checks");
+ }finally{
+  if(priorWindow===undefined)delete global.window;else global.window=priorWindow;
+  if(priorProgress===undefined)delete global.ProgressEvent;else global.ProgressEvent=priorProgress;
+ }
+}
+
 module.exports=async({browser,base,out})=>{
+ await checkSeatAnimation(avatarSource);
  await checkPortraitToasts(browser);
  await checkChatScroll(browser);
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
