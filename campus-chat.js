@@ -14,7 +14,14 @@
   let muted = new Set(); try { muted = new Set(JSON.parse(localStorage.getItem("univ.chat.muted") || "[]")); } catch (e) {}
   const saveMuted = () => { try { localStorage.setItem("univ.chat.muted", JSON.stringify([...muted].slice(-200))); } catch (e) {} };
   const passport = () => (K.travel ? K.travel.passport() : {}) || {};
-  const myName = () => (K.net?.online && K.net.status().name) || ($("mp-name") && $("mp-name").value.trim()) || passport().name || L("학생", "Student");
+  // The multiplayer input is a draft, even after its dialog is dismissed.
+  const myName = () => {
+    const onlineName = K.net?.online && K.net.status().name;
+    if (onlineName) return onlineName;
+    let saved = passport().name;
+    if (!saved) { try { saved = localStorage.getItem(S.id + ".net.name"); } catch (e) {} }
+    return K.net.cleanName(saved);
+  };
   const myRoom = () => (K.net && K.net.online && K.net.status().room) || "";
   let lastRoom = myRoom();
   const sname = id => id === S.id ? L(S.short[0], S.short[1]) : names[id] || id;

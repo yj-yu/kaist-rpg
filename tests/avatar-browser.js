@@ -1059,20 +1059,23 @@ function checkChatIdentity(source){
  const visibleStart=source.indexOf("  const visible ="),visibleEnd=source.indexOf("  function setStatus",visibleStart);
  assert(visibleStart>=0&&visibleEnd>visibleStart,"production chat filter not found");
  const create=new Function(`
-  let ws=null,retry=0,retryTimer=0,state="offline",name="이전닉",room="",socket,tab="all";
+  let ws=null,retry=0,retryTimer=0,state="offline",name="이전닉",draft="이전닉",committed="이전닉",stored=null,storageDenied=false,room="",socket,tab="all";
   const muted=new Set(),history=[{school:"kaist",room:"plaza",text:"old"},{school:"kaist",room:"f-23456",text:"new"},{school:"other",room:"plaza",text:"other"}];
   let shown=[],renders=0;
   const render=()=>{shown=history.filter(visible).map(m=>m.text);renders++;};
   const handlers={},messages=[],opened=[];
-  const K={net:{get online(){return state==="online";},status:()=>({state,name,room})},on:(n,f)=>handlers[n]=f,emit:n=>{if(n==="chatOpen")opened.push(messages.length);}};
-  const L=(a,b)=>a,S={id:"kaist"},$=id=>id==="mp-name"?{value:name}:null,passport=()=>({}),localStorage={getItem:()=>null};
+  const I18N={L:(a,b)=>a};
+    const cleanName = value => [...String(value ?? "").replace(/[\\p{C}<>]/gu,"").trim()].slice(0,12).join("") || I18N.L("학생","Student");
+  const K={net:{cleanName,get online(){return state==="online";},status:()=>({state,name,room})},on:(n,f)=>handlers[n]=f,emit:n=>{if(n==="chatOpen")opened.push(messages.length);}};
+  const L=(a,b)=>a,S={id:"kaist"},$=id=>id==="mp-name"?{value:draft}:null,passport=()=>({name:committed}),localStorage={getItem:key=>{if(storageDenied)throw Error("blocked");return key==="kaist.net.name"?stored:null;}};
   const endpoint=()=>({searchParams:{set(){}}}),clearTimeout=()=>{},setTimeout=()=>{},setStatus=()=>{},renderTabs=()=>{},receive=()=>{};
   class WebSocket{constructor(){socket=this;this.readyState=0;}send(raw){messages.push(JSON.parse(raw));}}
  `+source.slice(identityStart,identityEnd)+source.slice(connectStart,connectEnd)+source.slice(visibleStart,visibleEnd)+source.slice(eventsStart,eventsEnd)+`
   return {messages,opened,connect,open(){socket.readyState=1;socket.onopen();},
    view(t){tab=t;render();},get shown(){return shown;},get renders(){return renders;},
-   online(n,r){name=n;room=r;state="online";handlers.netStatus({state});},
-   solo(n){name=n;state="offline";room="";handlers.playMode?.("solo");},
+   online(n,r){name=n;draft=n;room=r;state="online";handlers.netStatus({state});},
+   solo(n){name=n;draft=n;committed=n;state="offline";room="";handlers.playMode?.("solo");},
+   edit(n){draft=n;},saved(n,p,denied=false){stored=n;committed=p;storageDenied=denied;},get identity(){return myName();},
    offline(){state="offline";room="";handlers.netStatus({state});}};
  `);
  const last=x=>x.messages[x.messages.length-1];
@@ -1094,6 +1097,18 @@ function checkChatIdentity(source){
  assert.deepEqual(last(soloEarly),hello("혼자닉",""));
  const soloLate=create();soloLate.connect();soloLate.open();soloLate.solo("혼자닉");
  assert.deepEqual(last(soloLate),hello("혼자닉",""));
+ // Uncommitted input must not leak into a new chat socket or its hello.
+ const cancelled=create();cancelled.edit("취소닉");cancelled.connect();cancelled.open();
+ assert.deepEqual(last(cancelled),hello("이전닉",""),"offline cancelled edit must not become chat identity");
+ cancelled.edit("미확정닉");cancelled.connect();cancelled.open();
+ assert.deepEqual(last(cancelled),hello("이전닉",""),"reconnect ignores pending multiplayer input");
+ cancelled.solo("승인닉");assert.deepEqual(last(cancelled),hello("승인닉",""));
+ cancelled.edit("다른입력");assert.equal(cancelled.identity,"승인닉");
+ cancelled.online("서버닉","plaza");cancelled.edit("거절닉");assert.equal(cancelled.identity,"서버닉");
+ const legacy=create();legacy.saved("저장닉","");legacy.edit("미확정");assert.equal(legacy.identity,"저장닉");
+ legacy.saved("학교닉","여권닉");assert.equal(legacy.identity,"여권닉");
+ legacy.saved(null,"",true);assert.equal(legacy.identity,"학생","unavailable storage must not promote a draft");
+ legacy.saved(null," <한글닉> ");assert.equal(legacy.identity,"한글닉","offline name uses canonical sanitizer");
  // Room-only messages already on screen must refresh without waiting for another chat packet.
  const view=create();view.connect();view.open();view.online("다온","plaza");view.view("room");
  assert.deepEqual(view.shown,["old"]);const before=view.renders;
