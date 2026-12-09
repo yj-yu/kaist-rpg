@@ -514,19 +514,30 @@
    const g=K.style.make(id);if(!shadow)g.traverse(o=>{o.castShadow=false;});at.add(g);inst.props.push(g);}
  }
  function release(inst){
-  restoreSeat(inst);wearProps(inst,[]);inst.mixer.stopAllAction();inst.clip=null;inst.wrapper.removeFromParent();inst.wrapper.rotation.set(0,0,0);inst.wrapper.position.set(0,0,0); // 미리보기에서 돌린 각도가 남으면 다음에 입는 사람이 거꾸로 걷는다
+  restoreSeat(inst);inst.hostDeathAligned=false;wearProps(inst,[]);inst.mixer.stopAllAction();inst.clip=null;inst.wrapper.removeFromParent();inst.wrapper.rotation.set(0,0,0);inst.wrapper.position.set(0,0,0); // 미리보기에서 돌린 각도가 남으면 다음에 입는 사람이 거꾸로 걷는다
   // Cap the entire idle pool, not just each outfit. Random crowd combinations can otherwise retain hundreds of rigs.
   let idleCount=0;for(const [key,entries] of pool){if(entries.length)idleCount+=entries.length;else pool.delete(key);}
   const list=pool.get(inst.key)||[];if(list.length<4&&idleCount<24){list.push(inst);pool.set(inst.key,list);}
   else{dropOwnedAppearance(inst,"tieObj");dropOwnedAppearance(inst,"badge");inst.mixer.uncacheRoot(inst.model);for(const p of inst.pieces)p.mesh.skeleton?.dispose();}
  }
- function play(inst,name,rate=1){
+ function play(inst,name,rate=1,host=null,lift=0){
   if(!inst.actions[name])name="idle";
+  if(host)alignDeathHost(inst,host,name==="death",lift);
   const next=inst.actions[name];next.setEffectiveTimeScale(rate);
   if(inst.clip===name)return;
   const old=inst.actions[inst.clip];next.reset().setEffectiveWeight(1).play();
   if(old&&old!==next)old.crossFadeTo(next,.16,false);
   inst.clip=name;
+ }
+ // The authored Death clip already falls to the ground. The invisible gameplay
+ // rig also rolls and lifts its classic body; cancel only that visual offset.
+ function alignDeathHost(inst,host,dead,lift){
+  if(!dead&&!inst.hostDeathAligned)return;
+  const w=inst.wrapper,roll=dead?host.rotation.z:0;
+  const y=-inst.minY*w.scale.y-(dead?lift/Math.max(.001,host.scale.y):0);
+  w.rotation.z=-roll;
+  w.position.set(Math.sin(roll)*y,Math.cos(roll)*y,0);
+  inst.hostDeathAligned=dead;
  }
  // 앉은 자세(차, 셔틀 좌석): 원본 묶음에 앉기 동작이 없어 허벅지와 무릎만 캐릭터 옆축으로 접는다
  const qa=new T.Quaternion(),qp=new T.Quaternion(),ax=new T.Vector3();
@@ -709,7 +720,7 @@
    else if(r.speed>.35){clip="walk";rate=Math.min(1.5,Math.max(.7,r.speed/4));}
    if(r.kind==="peer"){const look=lookOf(r),k=JSON.stringify(look);if(k!==r.lookKey){
     if(sameParts(look,r.inst.parts)){paint(r.inst,look);r.lookKey=k;}else{undress(host);return;}}}
-   play(r.inst,clip,rate);tick(r.inst,dt);sit(r.inst,seat);
+   play(r.inst,clip,rate,host,clip==="death"?.22:0);tick(r.inst,dt);sit(r.inst,clip==="death"?0:seat);
   }
   function animateCrowd(r,dt){
    const p=r.obj,w=r.inst.wrapper;
@@ -748,7 +759,7 @@
     if(playerHost&&playerHost.visible){
      playerHost.userData.figure.visible=false;
      const speed=name==="run"?Math.min(1.5,Math.max(.9,Math.abs(P.speed)/9)):name==="walk"?Math.min(1.5,Math.max(.85,Math.abs(P.speed)/5)):1;
-     play(player,name,P.jumping?.75:speed);tick(player,dt);sit(player,seatAmount(playerHost));
+     play(player,name,P.jumping?.75:speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,name==="death"?0:seatAmount(playerHost));
     }
    }
    if((choose-=dt)<=0){choose=.4;

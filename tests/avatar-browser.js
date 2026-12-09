@@ -504,8 +504,8 @@ function checkWardrobeWave(source){
  const c=source.indexOf("  K.onFrame(dt=>{",b),d=source.indexOf("   if((choose-=dt)<=0)",c);
  if(a<0||b<0||c<0||d<0)throw Error("avatar frame functions not found");
  // Actual frame callback, with only movement and mode state mocked.
- const run=new Function("assert",`const player={},playerHost={visible:true,userData:{figure:{visible:true}}};
- const P={mesh:playerHost,speed:0,run:false,jumping:false,hasControlInput:false};
+ const run=new Function("assert",`const player={},playerHost={visible:true,position:{y:0},userData:{figure:{visible:true}}};
+ const P={mesh:playerHost,pos:{y:0},speed:0,run:false,jumping:false,hasControlInput:false};
  let wavePending=0,frame,played=null;
  const K={combat:{},vehicles:{},waterbirds:{},gooseCinema:{},onFrame(f){frame=f;}};
  const classic=false,parts=new Map([["part",{}]]),wrapNet=()=>{},attachPlayer=()=>{},tick=()=>{},sit=()=>{},seatAmount=()=>0;
@@ -1150,8 +1150,48 @@ async function checkSeatAnimation(source){
  }
 }
 
+async function checkAuthoredDeathHost(source){
+ const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,".."),T=require(path.join(root,"three.min.js"));
+ const priorWindow=global.window,priorProgress=global.ProgressEvent;
+ global.window={THREE:T};global.ProgressEvent??=class{constructor(type,options){this.type=type;Object.assign(this,options);}};
+ try{
+  require(path.join(root,"avatar-gltf-loader.js"));
+  const a=source.indexOf(" function alignDeathHost("),b=source.indexOf(" // 앉은 자세",a);
+  assert(a>=0&&b>a,"death host alignment helper");
+  const align=new Function(source.slice(a,b)+"\nreturn alignDeathHost;")();
+  let checks=0;
+  for(const body of ["m","f"]){
+   const bytes=fs.readFileSync(path.join(root,"avatar-assets","anims-"+body+".glb"));
+   const g=await new Promise((r,j)=>new T.GLTFLoader().parse(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),"",r,j));
+   const make=()=>{const model=g.scene.clone(true),host=new T.Group(),wrapper=new T.Group();host.add(wrapper);wrapper.add(model);
+    const mixer=new T.AnimationMixer(model),death=mixer.clipAction(g.animations.find(c=>c.name==="Death"));
+    death.setLoop(T.LoopOnce,1);death.clampWhenFinished=true;death.play();mixer.update(1.06);
+    wrapper.scale.setScalar(.9);wrapper.position.y=.027;
+    return {host,wrapper,model,minY:-.03};};
+   const ref=make(),inst=make(),bones=["Head","Hips","UpperLegL","LowerLegR","FootL"];
+   for(const yaw of [0,1.2,-2.3])for(const scale of [1,.8,1.4])for(const roll of [0,.4,1.45]){
+    ref.host.rotation.set(0,yaw,0,"YXZ");ref.host.scale.setScalar(scale);ref.host.updateMatrixWorld(true);
+    inst.host.rotation.set(0,yaw,roll,"YXZ");inst.host.scale.setScalar(scale);
+    const lift=.22*roll/1.45;inst.host.position.y=lift;
+    align(inst,inst.host,true,lift);inst.host.updateMatrixWorld(true);
+    for(const n of bones){
+     const p=inst.model.getObjectByName(n).getWorldPosition(new T.Vector3()),q=ref.model.getObjectByName(n).getWorldPosition(new T.Vector3());
+     assert(p.distanceTo(q)<1e-6,body+" authored death double-tilt: "+n);checks++;
+    }
+    align(inst,inst.host,false,0);
+    assert(Math.abs(inst.wrapper.position.y-.027)<1e-9&&inst.wrapper.position.x===0&&inst.wrapper.rotation.z===0,"standing offset restored");checks++;
+   }
+  }
+  console.log("Actual GLB death host regression:",checks,"checks");
+ }finally{
+  if(priorWindow===undefined)delete global.window;else global.window=priorWindow;
+  if(priorProgress===undefined)delete global.ProgressEvent;else global.ProgressEvent=priorProgress;
+ }
+}
+
 module.exports=async({browser,base,out})=>{
  await checkSeatAnimation(avatarSource);
+ await checkAuthoredDeathHost(avatarSource);
  await checkPortraitToasts(browser);
  await checkChatScroll(browser);
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
