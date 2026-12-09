@@ -603,7 +603,8 @@
         walkT = 0;
       } else if (driving) {
         const clamp = v => Math.max(-1, Math.min(1, v));
-        K.vehicles.drive(dt, clamp(input.x), clamp(-input.z), (keys.Space && vehicle.modelId !== "roadster") || touchBrake);
+        // Space belongs to the vehicle that received its fresh keydown, not the next vehicle.
+        K.vehicles.drive(dt, clamp(input.x), clamp(-input.z), (fleetKeyVehicles.Space === vehicle && vehicle.modelId !== "roadster") || touchBrake);
         if (!freeLook && !drag && Math.abs(P.speed) > 1) {
           const delta = P.yaw + Math.PI - P.cam.yaw;
           P.cam.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 3);

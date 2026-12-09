@@ -324,6 +324,40 @@ function checkVehicleControlCapture(source){
  check(assert);
 }
 
+
+function checkKeyboardBrakeOwnership(source){
+ const a=source.indexOf('    const fleetKeys ='),b=source.indexOf('    function punch()',a);
+ const c=source.indexOf('    addEventListener("keydown", e => {',b),d=source.indexOf('    const cv =',c);
+ const brake=source.match(/K\.vehicles\.drive\(dt, clamp\(input\.x\), clamp\(-input\.z\), (.*)\);/);
+ if([a,b,c,d].some(i=>i<0)||!brake)throw Error("keyboard brake handlers not found");
+ const run=new Function("assert",`
+ const car={modelId:"sl63"},other={modelId:"sedan"},roadster={modelId:"roadster"};
+ const special={};const K={vehicles:{active:car,transition:null,setSpecial(k,v){special[k]=v;}},combat:{},emit(){}};
+ const P={jumping:false},card={hidden:true},document={querySelector(){return null;}};
+ const keys={},handlers={};let jumpVelocity=0,touchBrake=false;
+ const addEventListener=(name,fn)=>{handlers[name]=fn;};
+ const recordInput=()=>{},interact=()=>{},toggleGoose=()=>{},punch=()=>{};
+ `+source.slice(a,b)+source.slice(c,d)+`
+ const press=(repeat=false)=>handlers.keydown({code:"Space",repeat,target:{matches:()=>false,closest:()=>null},preventDefault(){},timeStamp:0});
+ const release=()=>handlers.keyup({code:"Space",timeStamp:0});
+ const braking=vehicle=>!!(`+brake[1]+`);
+ press();assert.equal(braking(car),true,"fresh Space brakes the current car");
+ K.vehicles.active=null;K.vehicles.transition={};syncFleetSpecials(null,K.vehicles.transition);
+ assert.equal(keys.Space,true,"physical key remains held");
+ K.vehicles.transition=null;K.vehicles.active=other;syncFleetSpecials(other,null);
+ assert.equal(braking(other),false,"held Space from previous car must not brake a newly boarded car");
+ press(true);assert.equal(braking(other),false,"autorepeat must not acquire a new car");
+ release();press();assert.equal(braking(other),true,"fresh press brakes the new car");
+ release();assert.equal(braking(other),false);
+ K.vehicles.active=roadster;press();assert.equal(braking(roadster),false,"roadster Space is lift, not brake");assert.equal(special.lift,true);
+ release();assert.equal(special.lift,false);
+ K.vehicles.active=null;press();assert.equal(jumpVelocity,5.2,"foot Space still jumps");
+ K.vehicles.active=car;syncFleetSpecials(car,null);assert.equal(braking(car),false,"foot Space must not brake");
+ touchBrake=true;assert.equal(braking(car),true,"touch brake unchanged");
+ `);
+ run(assert);
+}
+
 function checkPlayerControlInput(source){
  const start=source.indexOf('    Object.defineProperty(P, "hasControlInput"'),end=source.indexOf("\n    // Chat and other",start);
  if(start<0||end<0)throw Error("player control input getter not found");
@@ -840,6 +874,7 @@ checkVehicleReleasePose(require("node:fs").readFileSync(require("node:path").joi
 checkAvatarIntro(avatarSource);
 checkVehicleControlCapture(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkPlayerControlInput(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
+ checkKeyboardBrakeOwnership(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkCameraPointerOwnership(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkStickCaptureFailure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkTouchCameraGestures(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
