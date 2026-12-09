@@ -11,6 +11,7 @@
   const local = (() => {
     // Keep a page-local snapshot when browser privacy settings or quota block storage.
     let memory = null, storageFailed = false;
+    const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
     const load = () => {
       let p = null;
       if (!storageFailed) {
@@ -19,12 +20,12 @@
         try { p = JSON.parse(raw || "null"); } catch (e) {}
       }
       if (storageFailed && memory) p = JSON.parse(memory);
-      if (!p || typeof p !== "object") p = {};
+      if (!record(p)) p = {};
       if (!p.id) p.id = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
       if (typeof p.name !== "string") p.name = "";
       if (!p.color) p.color = COLORS[Math.floor(Math.random() * COLORS.length)];
-      if (!p.stamps || typeof p.stamps !== "object") p.stamps = {};
-      if (!p.xp || typeof p.xp !== "object") p.xp = {};
+      if (!record(p.stamps)) p.stamps = {};
+      if (!record(p.xp)) p.xp = {};
       if (!p.since) p.since = Date.now();
       p.total = Object.values(p.xp).reduce((a, b) => a + (+b || 0), 0); p.level = 1 + Math.floor(Math.sqrt(p.total / 50));
       memory = JSON.stringify(p);
@@ -40,7 +41,7 @@
       get volatile() { return storageFailed; },
       get: load,
       set(o) { const p = load(); if (o && typeof o.name === "string") p.name = o.name.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 12); if (o && /^#[0-9a-f]{6}$/i.test(o.color || "")) p.color = o.color; return save(p); },
-      stamp(id) { if (!/^[a-z0-9-]{2,24}$/.test(id || "")) return load(); const p = load(), s = p.stamps[id] || { first: Date.now(), n: 0 }; s.n++; s.last = Date.now(); p.stamps[id] = s; p.at = id; return save(p); },
+      stamp(id) { if (!/^[a-z0-9-]{2,24}$/.test(id || "")) return load(); const p = load(), prior = p.stamps[id], s = record(prior) ? prior : { first: Date.now(), n: 0 }; if (!Number.isFinite(s.first) || s.first <= 0) s.first = Date.now(); if (!Number.isSafeInteger(s.n) || s.n < 0) s.n = 0; s.n++; s.last = Date.now(); p.stamps[id] = s; p.at = id; return save(p); },
       xp(id, n) { const p = load(); if (Number.isFinite(n) && (n > (p.xp[id] || 0) || !(id in p.xp))) { p.xp[id] = Math.floor(n); return save(p); } return p; },
       travel(id, url) { const p = load(), from = p.at || "hub"; const u = new URL(url, location.href); u.searchParams.set("from", from); location.href = u.toString(); },
       levelOf: xp => 1 + Math.floor(Math.sqrt((xp || 0) / 50))

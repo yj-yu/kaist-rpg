@@ -974,6 +974,27 @@ function checkVolatilePassport(source) {
  }
  const normal=create("normal",initial);
  normal.travel.setName("저장닉");assert.equal(normal.travel.passport().name,"저장닉");assert.equal(normal.stored().id,initial.id);assert.equal(normal.stored().stamps.kaist.n,4);assert.equal(normal.stored().xp.kaist,64);
+ const damaged=[
+  {data:[],visits:1},
+  {data:{...initial,stamps:[],xp:[]},visits:1,keep:true},
+  {data:{...initial,stamps:{kaist:"broken",snu:{first:2,n:5}},xp:{kaist:42,snu:100}},visits:1,keep:true,other:true},
+  {data:{...initial,stamps:{kaist:{first:1,n:"broken"},snu:{first:2,n:5}},xp:{kaist:42,snu:100}},visits:1,keep:true,other:true}
+ ];
+ for(const c of damaged)for(const mode of ["normal","readonly"]){
+  const x=create(mode,c.data),p=x.travel.passport();
+  assert.equal(Array.isArray(p),false);
+  assert.equal(Array.isArray(p.stamps),false);
+  assert.equal(Array.isArray(p.xp),false);
+  assert.equal(p.stamps.kaist.n,c.visits,"damaged stamp must not abort boot or disappear during JSON roundtrip");
+  assert(Number.isFinite(p.stamps.kaist.first)&&p.stamps.kaist.first>0);
+  assert.equal(p.xp.kaist,64);
+  assert.equal(p.level,2);
+  if(c.keep){assert.equal(p.id,initial.id);assert.equal(p.name,initial.name);assert.equal(p.color,initial.color);}
+  if(c.other){assert.deepEqual(p.stamps.snu,c.data.stamps.snu);assert.equal(p.xp.snu,100);}
+  x.travel.setName("복구닉");assert.equal(x.travel.passport().name,"복구닉");assert.equal(x.travel.passport().id,p.id);
+  x.allowWrites();x.travel.setName("저장닉");assert.equal(x.stored().name,"저장닉");assert.equal(x.stored().id,p.id);
+  assert.equal(x.stored().stamps.kaist.n,1);assert.equal(x.stored().xp.kaist,64);
+ }
 }
 
 function checkDirectPassportName(source){
