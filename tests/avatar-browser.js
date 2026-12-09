@@ -1036,6 +1036,40 @@ async function checkCampusListRetry(source) {
  assert.equal(y.me,list[0]);assert.equal(y.calls,1);
 }
 
+async function checkTravelArrivalRecovery(source) {
+ const start=source.indexOf('    if (from && from !== S.id) {'),end=source.indexOf('    if (query.get("autojoin")',start);
+ assert(start>=0&&end>start,"production arrival handler not found");
+ const run=new Function("raw","from","readonly",`
+  const S={id:"kaist",short:["KAIST","KAIST"]}, L=a=>a;
+  let stored=raw, xp=0, notices=0, writes=0;
+  const localStorage={getItem:()=>stored,setItem:(k,v)=>{if(readonly)throw Error("quota");stored=v;writes++;}};
+  const fetchGames=()=>Promise.resolve([{id:"snu"}]),gname=g=>g.id;
+  const K={toast(){notices++;},rpg:{addXP(n){xp+=n;}}};
+  `+source.slice(start,end)+`
+  return Promise.resolve().then(()=>({stored,xp,notices,writes}));
+ `);
+ for(const raw of ["null","[]","[1]","42","false",JSON.stringify("bad"),"{broken"]){
+  const first=await run(raw,"snu",false);
+  assert.equal(first.xp,30,"damaged arrival data must not suppress first visit");
+  assert.equal(first.notices,1);
+  assert.equal(first.writes,1);
+  assert(Number.isFinite(JSON.parse(first.stored).snu));
+  const again=await run(first.stored,"snu",false);
+  assert.equal(again.xp,0,"a repaired arrival map must prevent repeat rewards");
+  assert.equal(again.writes,0);
+ }
+ const prior=JSON.stringify({uw:123});
+ const valid=await run(prior,"snu",false);
+ assert.equal(valid.xp,30);assert.equal(JSON.parse(valid.stored).uw,123);
+ assert.equal((await run(valid.stored,"snu",false)).xp,0);
+ const hub=await run("null","hub",false);
+ assert.equal(hub.xp,0);assert.equal(hub.writes,0);assert.equal(hub.notices,1);
+ const same=await run("null","kaist",false);
+ assert.equal(same.xp,0);assert.equal(same.notices,0);
+ const denied=await run("null","snu",true);
+ assert.equal(denied.xp,30);assert.equal(denied.notices,1);assert.equal(denied.writes,0);
+}
+
 function checkDirectPassportName(source){
  const start=source.indexOf("  function commitPassportName("),end=source.indexOf("  function open()",start);
  assert(start>=0&&end>start,"production passport name commit not found");
@@ -1478,6 +1512,7 @@ module.exports=async({browser,base,out})=>{
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  checkPassportNameCommit(...["campus-travel.js","campus-play.js","multiplayer-menu.js"].map(file=>require("node:fs").readFileSync(require("node:path").join(__dirname,"..",file),"utf8")));
  checkVolatilePassport(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-travel.js"),"utf8"));
+ await checkTravelArrivalRecovery(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-travel.js"),"utf8"));
  checkDirectPassportName(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-travel.js"),"utf8"));
  await checkCampusListRetry(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-travel.js"),"utf8"));
  await checkStartupFocus(browser);

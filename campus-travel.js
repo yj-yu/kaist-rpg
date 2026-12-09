@@ -157,7 +157,11 @@
     }
     if (from && from !== S.id) {
       const seenKey = S.id + ".travel.from";
-      let seen = {}; try { seen = JSON.parse(localStorage.getItem(seenKey) || "{}"); } catch (e) {}
+      let seen = {};
+      try {
+        const saved = JSON.parse(localStorage.getItem(seenKey) || "{}");
+        if (saved && typeof saved === "object" && !Array.isArray(saved)) seen = saved;
+      } catch (e) {}
       fetchGames().then(gs => {
         const g = gs.find(x => x.id === from), name = g ? gname(g) : from === "hub" ? L("허브", "the hub") : from;
         K.toast(L(`🧭 ${name}에서 오셨군요! ${S.short[0]}에 온 걸 환영해요.`, `🧭 Welcome to ${S.short[1]}, traveler from ${name}!`), true);
