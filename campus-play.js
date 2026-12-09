@@ -105,7 +105,7 @@ window.KRPG.onBuilt(K => {
     const n = K.net.cleanName(nameIn.value);
     if ($("mp-name")) $("mp-name").value = n;
     try { localStorage.setItem(S.id + ".net.name", n); } catch (e) {}
-    if (K.travel && window.Passport && window.Passport.set) try { window.Passport.set({ name: n }); } catch (e) {}
+    try { if (K.travel?.setName) K.travel.setName(n); else window.Passport?.set?.({ name: n }); } catch (e) {}
     choose(mode === "multi" ? "multi" : "solo");
   }
   // 지금 이 캠퍼스에 몇 명 있는지(한 번만 읽는다)

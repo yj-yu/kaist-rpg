@@ -913,6 +913,32 @@ async function checkPooledShadows(source){
 }
 // Real Chromium keyboard navigation of the production startup component, isolated
 // from the network and world so the test does not join a public room.
+// Both startup and multiplayer name commits must use the active passport implementation.
+function checkPassportNameCommit(travel,play,menu){
+ const pick=play.slice(play.indexOf("  function pick(mode)"),play.indexOf("  // 지금 이 캠퍼스에 몇 명"));
+ const save=menu.slice(menu.indexOf("  function saveName(n)"),menu.indexOf("  let composing"));
+ assert(pick.includes("function pick(mode)")&&save.includes("function saveName(n)"));
+ const run=new Function("assert",`
+ const initial={id:"kept-id",name:"이전닉",color:"#123456",stamps:{kaist:{first:1,n:3}},xp:{kaist:42},since:1};
+ for(const hub of [false,true]){
+  const map=new Map([["univ.passport.v1",JSON.stringify(initial)]]);
+  const localStorage={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)};
+  const S={id:"kaist",short:["KAIST","KAIST"]},K={onBuilt(){},onFrame(){},on(){},net:{cleanName:v=>String(v||"").trim()||"학생"}};
+  const window={KRPG:K,SCHOOL:S},I18N={L:a=>a},location={hostname:"localhost",search:"",href:"http://localhost/"},addEventListener=()=>{};
+  const URLSearchParams=class{get(){return null;}};
+  if(hub)window.Passport={xp(){},get:()=>JSON.parse(map.get("univ.passport.v1")),set(o){const p={...this.get(),...o};map.set("univ.passport.v1",JSON.stringify(p));return p;}};
+  `+travel+`
+  const field={value:"이전닉"},nameIn={value:"새닉"},$=()=>field;let mode;const choose=v=>{mode=v;};
+  `+pick+save+`
+  pick("solo");assert.equal(mode,"solo");assert.equal(field.value,"새닉");assert.equal(K.travel.passport().name,"새닉");assert.equal(map.get("kaist.net.name"),"새닉");
+  nameIn.value="";pick("multi");assert.equal(mode,"multi");assert.equal(K.travel.passport().name,"학생");
+  saveName("다른닉");assert.equal(K.travel.passport().name,"다른닉");assert.equal(map.get("kaist.net.name"),"다른닉");
+  const p=K.travel.passport();for(const k of ["id","color","stamps","xp","since"])assert.deepEqual(p[k],initial[k]);
+ }
+ `);
+ run(assert);
+}
+
 async function checkStartupFocus(browser){
  const startupCSS=require("node:fs").readFileSync(require("node:path").join(__dirname,"../ui.css"),"utf8");
  const source=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-play.js"),"utf8");
@@ -1304,6 +1330,7 @@ module.exports=async({browser,base,out})=>{
  await checkPortraitToasts(browser);
  await checkChatScroll(browser);
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
+ checkPassportNameCommit(...["campus-travel.js","campus-play.js","multiplayer-menu.js"].map(file=>require("node:fs").readFileSync(require("node:path").join(__dirname,"..",file),"utf8")));
  await checkStartupFocus(browser);
  await checkPeerRigLifecycle(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
  await checkWardrobeSave(avatarSource);

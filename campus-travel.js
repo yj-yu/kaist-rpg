@@ -97,7 +97,7 @@
   const home = () => { const st = (PP().get() || {}).stamps || {}; let best = "", t = Infinity; for (const [id, s] of Object.entries(st)) if (id !== "hub" && s && (s.first || 0) < t) { t = s.first || 0; best = id; } return best || S.id; };
   const schoolName = id => { const g = (games || []).find(x => x.id === id); return g ? gname(g) : id; };
   if (/github\.io$/.test(location.hostname)) setTimeout(fetchGames, 4000); /* 손님 학교 이름용, 첫 화면 뒤에 받는다(배포된 곳에서만) */
-  K.travel = { open, home, schoolName, sync: () => syncXP(true), passport: () => PP().get(), travelTo, get local() { return PP() === local; } };
+  K.travel = { open, home, schoolName, sync: () => syncXP(true), passport: () => PP().get(), setName: name => PP().set({ name }), travelTo, get local() { return PP() === local; } };
 
   K.onBuilt(() => {
     loadHub();

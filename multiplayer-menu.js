@@ -25,7 +25,7 @@ window.KRPG.onBuilt(K => {
   nameHelp.after(rename);
   function saveName(n) {
     try { localStorage.setItem(window.SCHOOL.id + ".net.name", n); } catch {}
-    try { window.Passport?.set?.({name:n}); } catch {}
+    try { if (K.travel?.setName) K.travel.setName(n); else window.Passport?.set?.({name:n}); } catch {}
   }
   let composing = false;
   name.addEventListener("compositionstart",()=>{composing=true;});
