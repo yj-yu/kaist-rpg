@@ -477,6 +477,18 @@ async function checkWardrobeClose(source){
  queue[1].finish(true);await Promise.resolve();assert.equal(profile.color,"confirmed");
  dialog.close("ok");closeHandler();delayed=false;profile={color:"fresh"};open();
  assert.equal(draft.color,"fresh","completed rollback must not override a newer live profile");
+ // Failed rollback must not make an unconfirmed appearance the next baseline.
+ delayed=true;profile={color:"cancelled"};dialog.close("cancel");closeHandler();
+ assert.equal(queue[2].p.color,"fresh");queue[2].finish(false);await Promise.resolve();
+ open();assert.equal(draft.color,"fresh","failed restoration must retain the confirmed baseline");
+ profile={color:"another-cancelled"};dialog.close("cancel");closeHandler();
+ assert.equal(queue[3].p.color,"fresh","cancel again must retry the original confirmed look");
+ queue[3].finish(false);await Promise.resolve();
+ open();assert.equal(draft.color,"fresh");
+ // An explicit successful confirmation replaces even a failed rollback target.
+ profile={color:"accepted"};dialog.close("ok");closeHandler();
+ open();assert.equal(draft.color,"accepted","successful confirmation supersedes failed rollback");
+
  })();`);
  await run(assert,p=>JSON.parse(JSON.stringify(p)));
 }

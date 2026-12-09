@@ -835,10 +835,10 @@
      // Reopening while the cancelled outfit is still loading must use the
      // restoration target, not the last successfully rendered draft.
      const restore=rollbackProfile=before;
-     apply(restore).then(()=>{if(rollbackProfile===restore)rollbackProfile=null;});
+     apply(restore).then(done=>{if(done&&rollbackProfile===restore)rollbackProfile=null;});
     }
     if(styleBefore)for(const sl of SSL)setStyle(sl,styleBefore[sl]||"");
-   }
+   }else rollbackProfile=null;
    styleBefore=null;
   });
   function el(tag,txt,parent){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;parent?.append(e);return e;}
