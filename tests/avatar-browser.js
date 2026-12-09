@@ -943,6 +943,27 @@ function checkPassportNameCommit(travel,play,menu){
  run(assert);
 }
 
+function checkDirectPassportName(source){
+ const start=source.indexOf("  function commitPassportName("),end=source.indexOf("  function open()",start);
+ assert(start>=0&&end>start,"production passport name commit not found");
+ const create=new Function(`
+  let state="offline",allowed=true,name="이전닉",stored="이전닉",renames=[],events=[],field={value:name,disabled:false};
+  const S={id:"kaist"},PP=()=>({set:o=>{name=o.name;}}),localStorage={setItem:(k,v)=>{if(k!=="kaist.net.name")throw Error(k);stored=v;}},$name=()=>field;
+  const K={net:{status:()=>({state}),cleanName:v=>String(v).replace(/[<>]/g,"").trim()||"학생",rename:n=>{renames.push(n);if(!allowed)return false;state="connecting";return true;}},emit:(...args)=>events.push(args)};
+ `+source.slice(start,end)+`
+  return {commitPassportName,renames,events,field,status:(s,a=true)=>{state=s;allowed=a;},get saved(){return [name,stored];}};
+ `);
+ const p=create();
+ assert.equal(p.commitPassportName(" <새닉> "),true);
+ assert.deepEqual(p.saved,["새닉","새닉"]);assert.equal(p.field.value,"새닉");assert.deepEqual(p.events,[["passportName","새닉"]]);assert.deepEqual(p.renames,[]);
+ for(const state of ["connecting","retrying","online"]){
+  p.status(state,false);assert.equal(p.commitPassportName("거절닉"),false);assert.deepEqual(p.saved,["새닉","새닉"]);assert.equal(p.field.value,"새닉");assert.equal(p.events.length,1);
+ }
+ assert.deepEqual(p.renames,["거절닉"]);
+ p.status("online");p.field.disabled=true;assert.equal(p.commitPassportName("승인닉"),true);assert.deepEqual(p.saved,["승인닉","승인닉"]);assert.deepEqual(p.renames,["거절닉","승인닉"]);assert.deepEqual(p.events[1],["passportName","승인닉"]);assert.equal(p.field.value,"새닉");
+ p.status("offline");p.field.disabled=false;assert.equal(p.commitPassportName(""),true);assert.deepEqual(p.saved,["학생","학생"]);assert.equal(p.field.value,"학생");
+}
+
 async function checkStartupFocus(browser){
  const startupCSS=require("node:fs").readFileSync(require("node:path").join(__dirname,"../ui.css"),"utf8");
  const source=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-play.js"),"utf8");
@@ -1076,6 +1097,7 @@ function checkChatIdentity(source){
    online(n,r){name=n;draft=n;room=r;state="online";handlers.netStatus({state});},
    solo(n){name=n;draft=n;committed=n;state="offline";room="";handlers.playMode?.("solo");},
    edit(n){draft=n;},saved(n,p,denied=false){stored=n;committed=p;storageDenied=denied;},get identity(){return myName();},
+   passportName(n){committed=n;handlers.passportName?.(n);},connecting(){state="connecting";},retrying(){state="retrying";},
    offline(){state="offline";room="";handlers.netStatus({state});}};
  `);
  const last=x=>x.messages[x.messages.length-1];
@@ -1109,6 +1131,13 @@ function checkChatIdentity(source){
  legacy.saved("학교닉","여권닉");assert.equal(legacy.identity,"여권닉");
  legacy.saved(null,"",true);assert.equal(legacy.identity,"학생","unavailable storage must not promote a draft");
  legacy.saved(null," <한글닉> ");assert.equal(legacy.identity,"한글닉","offline name uses canonical sanitizer");
+ // An explicit passport save updates an already connected chat without a room join.
+ const changed=create();changed.connect();changed.open();changed.passportName("여권새닉");
+ assert.deepEqual(last(changed),hello("여권새닉",""));
+ changed.connecting();const pending=changed.messages.length;changed.passportName("접속닉");
+ assert.equal(changed.messages.length,pending,"do not publish a pending room rename");
+ changed.retrying();changed.passportName("재접속닉");assert.equal(changed.messages.length,pending);
+ changed.online("서버확정","plaza");assert.deepEqual(last(changed),hello("서버확정","plaza"));
  // Room-only messages already on screen must refresh without waiting for another chat packet.
  const view=create();view.connect();view.open();view.online("다온","plaza");view.view("room");
  assert.deepEqual(view.shown,["old"]);const before=view.renders;
@@ -1355,6 +1384,7 @@ module.exports=async({browser,base,out})=>{
  await checkChatScroll(browser);
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  checkPassportNameCommit(...["campus-travel.js","campus-play.js","multiplayer-menu.js"].map(file=>require("node:fs").readFileSync(require("node:path").join(__dirname,"..",file),"utf8")));
+ checkDirectPassportName(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-travel.js"),"utf8"));
  await checkStartupFocus(browser);
  await checkPeerRigLifecycle(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
  await checkWardrobeSave(avatarSource);

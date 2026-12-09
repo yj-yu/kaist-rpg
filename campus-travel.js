@@ -56,6 +56,16 @@
     syncXP(true);
     if (PP() === local) local.travel(g.id, u.toString()); else window.Passport.travel(g.id, u.toString());
   }
+  // A passport edit is explicit, unlike the multiplayer form's draft.
+  function commitPassportName(value) {
+    const state = K.net.status().state, name = K.net.cleanName(value);
+    if (state === "connecting" || state === "retrying" || (state === "online" && !K.net.rename(name))) return false;
+    PP().set({ name });
+    try { localStorage.setItem(S.id + ".net.name", name); } catch (e) {}
+    const n = $name(); if (n && !n.disabled) n.value = name;
+    K.emit("passportName", name);
+    return true;
+  }
   function open() {
     if (!dialog) { dialog = document.createElement("dialog"); dialog.id = "travel"; dialog.className = "album travel"; document.body.append(dialog); }
     const p = PP().get(), stamps = Object.keys(p.stamps || {});
@@ -67,7 +77,13 @@
     const nameRow = document.createElement("div"); nameRow.className = "row";
     const inp = document.createElement("input"); inp.maxLength = 12; inp.value = p.name || ""; inp.placeholder = L("여권 이름 (12자)", "Passport name (12 chars)"); inp.style.flex = "1";
     const save = document.createElement("button"); save.type = "button"; save.className = "ghost"; save.textContent = L("이름 저장", "Save name");
-    save.onclick = () => { PP().set({ name: inp.value }); const n = $name(); if (n && !n.disabled) n.value = PP().get().name; open(); };
+    save.onclick = () => {
+      if (!commitPassportName(inp.value)) {
+        K.toast(L("접속이 끝나고 차량에서 내린 뒤 안전한 상태에서 이름을 바꿔 주세요.", "Wait for the connection, exit your vehicle and change your name when safe."));
+        return;
+      }
+      open();
+    };
     nameRow.append(inp, save); dialog.append(nameRow);
     const list = document.createElement("div"); list.style.cssText = "display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:48vh;overflow:auto;margin-top:8px";
     list.textContent = L("캠퍼스 목록을 불러오는 중...", "Loading campuses...");

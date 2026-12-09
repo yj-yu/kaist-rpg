@@ -196,4 +196,8 @@
   });
   // Choosing solo still commits the startup nickname for cross-campus chat.
   K.on("playMode", syncIdentity);
+  K.on("passportName", () => {
+    const state = K.net.status().state;
+    if (state !== "connecting" && state !== "retrying") syncIdentity();
+  });
 })();
