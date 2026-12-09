@@ -585,8 +585,8 @@ function checkPeerLocomotion(source){
  let played;
  const play=(inst,clip,rate)=>{played={clip,rate};};
  `+source.slice(a,b)+`
- const step=(kind,reported,rendered,{hp=100,seat=0,armR=0,armL=0,punch=null}={})=>{
-  const host={seat,userData:{figure:{visible:true},avatarPunch:punch,armR:{rotation:{x:armR}},armL:{rotation:{x:armL}}},getWorldPosition(v){v.x=rendered*.05;v.z=0;}};
+ const step=(kind,reported,rendered,{hp=100,seat=0,armR=0,armL=0,punch=null,airborne=false}={})=>{
+  const host={seat,userData:{figure:{visible:true},avatarPunch:punch,avatarAirborne:airborne,armR:{rotation:{x:armR}},armL:{rotation:{x:armL}}},getWorldPosition(v){v.x=rendered*.05;v.z=0;}};
   const rec={host,kind,obj:{hp,pose:{speed:reported}},inst:{},last:{x:0,z:0,copy(v){this.x=v.x;this.z=v.z;}},speed:rendered,first:false,lookKey:"{}"};
   animateRig(rec,.05);assert.equal(host.userData.figure.visible,false);return played;
  };
@@ -606,6 +606,14 @@ function checkPeerLocomotion(source){
  assert.equal(step("peer",14,14,{armR:2}).clip,"run","a stale arm angle must not impersonate a network swing");
  assert.equal(step("peer",14,14,{hp:0,punch:"punchL"}).clip,"death");
  assert.equal(step("peer",14,14,{seat:1,punch:"punchR"}).clip,"idle");
+ for(const punch of ["punchL","punchR"]){
+  const airborne=step("peer",0,0,{airborne:true,punch});
+  assert.equal(airborne.clip,"run","airborne peer uses the same clip priority as local player");
+  assert.equal(airborne.rate,.75);
+  assert.equal(step("peer",0,0,{punch}).clip,punch,"a grounded swing still animates");
+ }
+ assert.equal(step("peer",0,0,{hp:0,airborne:true,punch:"punchL"}).clip,"death");
+ assert.equal(step("peer",0,0,{seat:1,airborne:true,punch:"punchR"}).clip,"idle");
  assert.equal(step("other",14,14,{armR:2}).clip,"punchR");
  assert.equal(step("other",14,14,{armL:2}).clip,"punchL");
  assert.equal(step("other",7.5,7.5).clip,"run","local NPC behavior must remain unchanged");

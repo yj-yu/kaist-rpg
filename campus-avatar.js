@@ -703,11 +703,11 @@
    let clip="idle",rate=1;
    if(r.kind==="peer"&&r.obj.hp<=0)clip="death";
    else if(seat>.2)clip="idle";
+   // Match local playerClip: airborne locomotion has priority over a concurrent punch.
+   else if(r.kind==="peer"&&host.userData.avatarAirborne){clip="run";rate=.75;}
    else if(r.kind==="peer"&&host.userData.avatarPunch)clip=host.userData.avatarPunch;
    else if(r.kind!=="peer"&&Math.abs(host.userData.armR?.rotation.x||0)>1.2)clip="punchR";
    else if(r.kind!=="peer"&&Math.abs(host.userData.armL?.rotation.x||0)>1.2)clip="punchL";
-   // Match the local airborne fallback, even for a jump with zero horizontal speed.
-   else if(r.kind==="peer"&&host.userData.avatarAirborne){clip="run";rate=.75;}
    else if(r.kind==="peer"&&host.userData.avatarHit)clip="hit";
    // KAIST walking is 7.5 m/s; use the same remote run threshold as net.js.
    // Interpolated displacement still gates motion so a blocked/settled peer does not run in place.
