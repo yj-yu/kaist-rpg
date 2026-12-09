@@ -109,7 +109,7 @@
     if (n) {
       if (!n.value && p.name) n.value = p.name;
       else if (n.value && !p.name) PP().set({ name: n.value });
-      n.addEventListener("change", () => { if (n.value.trim()) PP().set({ name: n.value }); });
+      // Nickname edits are drafts until an explicit join or rename succeeds.
     }
     if (from && from !== S.id) {
       const seenKey = S.id + ".travel.from";

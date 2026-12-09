@@ -923,17 +923,21 @@ function checkPassportNameCommit(travel,play,menu){
  for(const hub of [false,true]){
   const map=new Map([["univ.passport.v1",JSON.stringify(initial)]]);
   const localStorage={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)};
-  const S={id:"kaist",short:["KAIST","KAIST"]},K={onBuilt(){},onFrame(){},on(){},net:{cleanName:v=>String(v||"").trim()||"학생"}};
+  const built=[],listeners={};const S={id:"kaist",short:["KAIST","KAIST"]},K={onBuilt:f=>built.push(f),onFrame(){},on(){},net:{cleanName:v=>String(v||"").trim()||"학생"}};
   const window={KRPG:K,SCHOOL:S},I18N={L:a=>a},location={hostname:"localhost",search:"",href:"http://localhost/"},addEventListener=()=>{};
-  const URLSearchParams=class{get(){return null;}};
-  if(hub)window.Passport={xp(){},get:()=>JSON.parse(map.get("univ.passport.v1")),set(o){const p={...this.get(),...o};map.set("univ.passport.v1",JSON.stringify(p));return p;}};
+  const URLSearchParams=class{get(){return null;}},navigator={webdriver:true},document={getElementById:()=>field};
+  if(hub)window.Passport={xp(){},stamp(){return this.get();},get:()=>JSON.parse(map.get("univ.passport.v1")),set(o){const p={...this.get(),...o};map.set("univ.passport.v1",JSON.stringify(p));return p;}};
   `+travel+`
-  const field={value:"이전닉"},nameIn={value:"새닉"},$=()=>field;let mode;const choose=v=>{mode=v;};
+  const field={value:"이전닉",addEventListener:(n,f)=>listeners[n]=f},nameIn={value:"새닉"},$=()=>field;let mode;const choose=v=>{mode=v;};
   `+pick+save+`
   pick("solo");assert.equal(mode,"solo");assert.equal(field.value,"새닉");assert.equal(K.travel.passport().name,"새닉");assert.equal(map.get("kaist.net.name"),"새닉");
   nameIn.value="";pick("multi");assert.equal(mode,"multi");assert.equal(K.travel.passport().name,"학생");
   saveName("다른닉");assert.equal(K.travel.passport().name,"다른닉");assert.equal(map.get("kaist.net.name"),"다른닉");
   const p=K.travel.passport();for(const k of ["id","color","stamps","xp","since"])assert.deepEqual(p[k],initial[k]);
+  field.value="다른닉";built.forEach(f=>f());
+  // Blurring an uncommitted draft (including a rejected rename or closing the dialog) must not save it.
+  field.value="취소닉";listeners.change?.();assert.equal(K.travel.passport().name,"다른닉");assert.equal(map.get("kaist.net.name"),"다른닉");
+  saveName("승인닉");assert.equal(K.travel.passport().name,"승인닉");assert.equal(map.get("kaist.net.name"),"승인닉");
  }
  `);
  run(assert);
