@@ -384,7 +384,7 @@ function checkAvatarIntro(source){
  if([a,b,c,d].some(x=>x<0))throw Error("avatar intro handlers not found");
  const run=new Function("assert",`const K={vehicles:{},waterbirds:{},gooseCinema:{},combat:{}},P={cam:{yaw:1,dist:8},yaw:2,pos:{x:0,z:0},speed:0,clearInput(){}};
  const SSL=[],parts=new Map([["x",{}]]),classic=false,INTRO="intro",L=(a,b)=>a;
- let draft=null,before=null,camBefore=null,styleBefore=null,profile={head:"old"},initialProfile=null,status="ready",firstRun=true,waited=0,marks=0,opens=0;
+ let draft=null,before=null,camBefore=null,styleBefore=null,rollbackProfile=null,profile={head:"old"},initialProfile=null,status="ready",firstRun=true,waited=0,marks=0,opens=0;
  const localStorage={setItem(k,v){assert.equal(k,INTRO);assert.equal(v,"1");marks++;}};
  let chatVisible=false;
  const document={activeElement:null,querySelector(selector){return selector==="#campus-chat:not([hidden])"?(chatVisible?{}:null):(dialog.open?dialog:null);},getElementById(id){return id==="loading"?null:{hidden:id==="card"};}};
@@ -433,37 +433,52 @@ function checkAvatarIntro(source){
  run(assert);
 }
 
-function checkWardrobeClose(source){
+async function checkWardrobeClose(source){
  const closeStart=source.indexOf('  dialog.addEventListener("close",()=>{'),closeEnd=source.indexOf("\n  function el(",closeStart);
  const openStart=source.indexOf("  function open(first){"),openEnd=source.indexOf("\n  if(K.dock?.section)",openStart);
  if(closeStart<0||closeEnd<0||openStart<0||openEnd<0)throw Error("wardrobe handlers not found");
  // Execute the real handlers with the browser's deferred close event modeled explicitly.
  const run=new Function("assert","clone",
- `const K={},P={cam:{yaw:1,dist:8},yaw:2,pos:{x:0,z:0},clearInput(){}},SSL=[],parts=new Map([["x",{}]]),classic=false;
- let firstRun=false,draft=null,before=null,camBefore=null,styleBefore=null,profile={color:"old"},initialProfile=null,status="loading",closeHandler,stage=false,clears=0,restores=0;
+ `return (async()=>{const K={},P={cam:{yaw:1,dist:8},yaw:2,pos:{x:0,z:0},clearInput(){}},SSL=[],parts=new Map([["x",{}]]),classic=false;
+ let firstRun=false,draft=null,before=null,camBefore=null,styleBefore=null,rollbackProfile=null,profile={color:"old"},initialProfile=null,status="loading",closeHandler,stage=false,clears=0,restores=0;
  const document={querySelector(){return null;}};
  const dialog={open:false,returnValue:"",addEventListener(_,f){closeHandler=f;},showModal(){this.open=true;},close(v){this.open=false;this.returnValue=v;}};
- const structuredClone=clone,normalize=clone,stageOpen=()=>{stage=true;},stageClose=()=>{stage=false;clears++;},render=()=>{},setStyle=()=>{},apply=p=>{profile=clone(p);restores++;};
+ const structuredClone=clone,normalize=clone,stageOpen=()=>{stage=true;},stageClose=()=>{stage=false;clears++;},render=()=>{},setStyle=()=>{};
+ let delayed=false;const queue=[];
+ const apply=p=>{restores++;if(!delayed){profile=clone(p);return Promise.resolve(true);}
+  return new Promise(resolve=>queue.push({p:clone(p),finish(ok){if(ok)profile=clone(p);resolve(ok);}}));};
  `+source.slice(closeStart,closeEnd)+source.slice(openStart,openEnd)+`
  open();assert.equal(dialog.open,true);assert.equal(P.cam.yaw,2);assert.equal(P.cam.dist,6);
  profile={color:"draft"};dialog.close("cancel");open();
  assert.equal(dialog.open,false,"reopen must wait for previous close event");
- closeHandler();assert.equal(P.cam.yaw,1);assert.equal(P.cam.dist,8);assert.equal(profile.color,"old");assert.equal(stage,false);assert.equal(clears,1);
+ closeHandler();await Promise.resolve();assert.equal(P.cam.yaw,1);assert.equal(P.cam.dist,8);assert.equal(profile.color,"old");assert.equal(stage,false);assert.equal(clears,1);
  open();assert.equal(dialog.open,true);assert.equal(stage,true);profile={color:"new"};dialog.close("ok");closeHandler();
  assert.equal(profile.color,"new");assert.equal(restores,1);assert.equal(P.cam.yaw,1);assert.equal(P.cam.dist,8);assert.equal(clears,2);
  closeHandler();assert.equal(clears,2,"duplicate close must not clean up again");
  open();assert.equal(dialog.open,true);closeHandler();assert.equal(stage,true);assert.equal(dialog.open,true);
- dialog.close("cancel");closeHandler();assert.equal(stage,false);assert.equal(restores,2);assert.equal(P.cam.yaw,1);assert.equal(P.cam.dist,8);
+ dialog.close("cancel");closeHandler();await Promise.resolve();assert.equal(stage,false);assert.equal(restores,2);assert.equal(P.cam.yaw,1);assert.equal(P.cam.dist,8);
  // A manual open while the initial saved character GLB is pending must keep the saved baseline.
  initialProfile={color:"saved"};profile=null;open();
  assert.equal(draft.color,"saved","show the saved outfit even before its GLB resolves");
- profile={color:"preview"};dialog.close("cancel");closeHandler();
+ profile={color:"preview"};dialog.close("cancel");closeHandler();await Promise.resolve();
  assert.equal(profile.color,"saved","cancel must restore the initial saved outfit");assert.equal(restores,3);
  // Once a live profile exists, it takes precedence over the startup snapshot.
  profile={color:"confirmed"};open();assert.equal(draft.color,"confirmed");
- profile={color:"another"};dialog.close("cancel");closeHandler();assert.equal(profile.color,"confirmed");assert.equal(restores,4);
- `);
- run(assert,p=>JSON.parse(JSON.stringify(p)));
+ profile={color:"another"};dialog.close("cancel");closeHandler();await Promise.resolve();assert.equal(profile.color,"confirmed");assert.equal(restores,4);
+ // A slow GLB rollback can outlast the native close event. Reopen before
+ // the model returns, then cancel again without accepting either draft.
+ delayed=true;open();profile={color:"draft-one"};dialog.close("cancel");closeHandler();
+ assert.equal(queue.length,1);assert.equal(queue[0].p.color,"confirmed");assert.equal(profile.color,"draft-one");
+ open();assert.equal(dialog.open,true);assert.equal(draft.color,"confirmed","reopening during rollback must not promote a cancelled draft");
+ assert.equal(before.color,"confirmed");profile={color:"draft-two"};dialog.close("cancel");closeHandler();
+ assert.equal(queue.length,2);assert.equal(queue[1].p.color,"confirmed");
+ queue[0].finish(false);await Promise.resolve();
+ open();assert.equal(draft.color,"confirmed","stale rollback completion must not clear a newer target");
+ queue[1].finish(true);await Promise.resolve();assert.equal(profile.color,"confirmed");
+ dialog.close("ok");closeHandler();delayed=false;profile={color:"fresh"};open();
+ assert.equal(draft.color,"fresh","completed rollback must not override a newer live profile");
+ })();`);
+ await run(assert,p=>JSON.parse(JSON.stringify(p)));
 }
 
 function checkLocalReaction(source,combatSource){
@@ -888,7 +903,6 @@ checkPlayerControlInput(require("node:fs").readFileSync(require("node:path").joi
 checkCameraPointerOwnership(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkStickCaptureFailure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkTouchCameraGestures(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
-checkWardrobeClose(avatarSource);
 checkAvatarRelease(avatarSource);
 checkOwnedAppearance(avatarSource);
 async function checkPooledShadows(source){
@@ -1555,7 +1569,7 @@ async function checkInitialModelRetry(source){
  const K={play:{},toast(){}},P={cam:{yaw:1,dist:8},yaw:2,pos:{x:0,z:0}};
  const document={querySelector(){return null;}},dialog={open:false,showModal(){this.open=true;}};
  const structuredClone=clone,normalize=clone,stageOpen=()=>{},render=()=>{},L=(a,b)=>b;
- let firstRun=false,camBefore=null,styleBefore=null,before=null,draft=null;
+ let firstRun=false,camBefore=null,styleBefore=null,before=null,draft=null,rollbackProfile=null;
  let profile=null,initialProfile={head:"saved",colors:{hair:"#123456"}},status="failed",error="fixture unavailable",pending=null,player=null;
  let attempts=0,attaches=0,looks=0,resolveMake,rejectMake;
  const make=p=>{attempts++;return new Promise((resolve,reject)=>{resolveMake=()=>resolve({parts:p,mixer:{update(){}}});rejectMake=()=>reject(Error("fixture unavailable"));});};
@@ -1584,6 +1598,7 @@ async function checkInitialModelRetry(source){
 }
 
 module.exports=async({browser,base,out})=>{
+ await checkWardrobeClose(avatarSource);
  await checkInitialModelRetry(avatarSource);
  await checkInitialManifestRetry(avatarSource);
  await checkSeatAnimation(avatarSource);

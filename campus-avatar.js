@@ -822,7 +822,7 @@
   document.head.append(css);
   const dialog=document.createElement("dialog");dialog.id="avatar-wardrobe";dialog.setAttribute("aria-labelledby","avatar-wardrobe-title");
   document.body.append(dialog);
-  let draft=null,before=null,camBefore=null,styleBefore=null;
+  let draft=null,before=null,camBefore=null,styleBefore=null,rollbackProfile=null;
   // 소품 칸을 정해진 값으로(K.style.wear는 누를 때마다 쓰고 벗는다)
   function setStyle(slot,id){const st=K.style?.state;if(!st||(st[slot]||"")===id)return;if(id)K.style.wear(id);else if(st[slot])K.style.wear(st[slot]);stageShow(draft);}
   dialog.addEventListener("close",()=>{
@@ -830,7 +830,15 @@
    stageClose();
    P.clearInput?.();
    if(camBefore){P.cam.yaw=camBefore.yaw;P.cam.dist=camBefore.dist;camBefore=null;}
-   if(dialog.returnValue!=="ok"){if(before)apply(before);if(styleBefore)for(const sl of SSL)setStyle(sl,styleBefore[sl]||"");} // 취소하면 원래대로
+   if(dialog.returnValue!=="ok"){
+    if(before){
+     // Reopening while the cancelled outfit is still loading must use the
+     // restoration target, not the last successfully rendered draft.
+     const restore=rollbackProfile=before;
+     apply(restore).then(()=>{if(rollbackProfile===restore)rollbackProfile=null;});
+    }
+    if(styleBefore)for(const sl of SSL)setStyle(sl,styleBefore[sl]||"");
+   }
    styleBefore=null;
   });
   function el(tag,txt,parent){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;parent?.append(e);return e;}
@@ -1005,7 +1013,7 @@
    if(!first&&!profile&&initialProfile&&status==="failed")apply(initialProfile);
    P.clearInput?.();K.dock?.close?.();K.closeCard?.();
    // A manual wardrobe can open while the saved GLB is still loading.
-   const baseline=profile||initialProfile;
+   const baseline=rollbackProfile||profile||initialProfile;
    before=baseline?structuredClone(baseline):null;draft=normalize(baseline||{});styleBefore=K.style?.state?Object.fromEntries(SSL.map(sl=>[sl,K.style.state[sl]||""])):null;
    // 캐릭터 얼굴이 보이게 카메라를 앞으로 돌린다(닫으면 원래대로)
    camBefore={yaw:P.cam.yaw,dist:P.cam.dist};
