@@ -1502,7 +1502,37 @@ async function checkPeerHeight(source){
  }
 }
 
+async function checkInitialManifestRetry(source){
+ const a=source.indexOf("  function open(first){"),b=source.indexOf("\n  if(K.dock?.section)",a);
+ const c=source.indexOf("  if(classic)return;\n  function loadInitialAvatar(){",b),d=source.lastIndexOf("\n });");
+ // The old boot code is also executable so this regression fails for the original behavior.
+ const start=c<0?source.indexOf("  if(classic)return;\n  const school=",b):c;
+ if([a,b,start,d].some(i=>i<0))throw Error("initial avatar handlers missing");
+ const run=new Function("assert",`return (async()=>{
+ const parts=new Map(),bodies=new Map(),K={toast(){toasts++;}},L=(a,b)=>b,classic=false,KEY="look",BLACK_HAIR="#1d1b1a";
+ const dialog={open:false},document={querySelector(){return null;}},window={},console={warn(){}};
+ let camBefore=null,status="loading",error="",pending=null,initialProfile=null,clipNames={},everyday=null,unlocks={},calls=0,toasts=0,wears=0,unblock;
+ const url=x=>x,localStorage={getItem(){return '{"body":"f","colors":{"hair":"#123456"}}';}};
+ const normalize=p=>p,register=m=>{parts.set("head",{});bodies.set("f",{});};
+ const wear=async p=>{wears++;assert.equal(p.body,"f");assert.equal(p.colors.hair,"#123456");status="ready";return true;};
+ const fetch=()=>{calls++;if(calls===1)return Promise.resolve({ok:false,status:503});
+   return new Promise(resolve=>{unblock=()=>resolve({ok:true,json:async()=>({})});});};
+ `+source.slice(a,b)+source.slice(start,d)+`
+ assert.equal(await pending,false);
+ assert.equal(status,"failed");assert.equal(parts.size,0);assert.equal(calls,1);
+ open(true);assert.equal(calls,1,"automatic prompt must not retry");
+ open(false);assert.equal(calls,2,"manual Wardrobe must retry the failed manifest");
+ assert.equal(status,"loading");assert.equal(error,"");const attempt=pending;
+ open(false);assert.equal(calls,2,"duplicate clicks must share the same attempt");assert.equal(pending,attempt);
+ assert.equal(toasts,2);assert.equal(dialog.open,false);
+ unblock();assert.equal(await attempt,true);assert.equal(status,"ready");assert.equal(wears,1);
+ assert.equal(initialProfile.body,"f");assert.equal(parts.size,1);assert.equal(dialog.open,false);
+ })();`);
+ await run(assert);
+}
+
 module.exports=async({browser,base,out})=>{
+ await checkInitialManifestRetry(avatarSource);
  await checkSeatAnimation(avatarSource);
  await checkAuthoredDeathHost(avatarSource);
  await checkPunchTiming(avatarSource);
@@ -1535,10 +1565,22 @@ module.exports=async({browser,base,out})=>{
    assert(html.includes(tag),"avatar script tag missing from served HTML");
    await route.fulfill({response,body:html.replace(tag,'<script src="campus-avatar.js?v='+stamp+'"></script>')});
   });
+  let manifestAttempts=0;
+  if(!mobile)await page.route(u=>u.origin===site.origin&&u.pathname===site.pathname+"avatar-assets/manifest.json",async route=>{
+   if(++manifestAttempts===1)return route.fulfill({status:503,body:"temporary QA outage"});
+   return route.continue();
+  });
   try{
    await page.addInitScript(()=>{localStorage.setItem("kaist.worldLetter.v1","1");if(!sessionStorage.getItem("avq")){sessionStorage.setItem("avq","1");localStorage.removeItem("etaverse.avatar.v1");}});
    await page.goto(base+"?gfx=low&server=off&weather=off", {waitUntil:"commit"});
+   if(!mobile){
+    await page.waitForFunction(()=>window.__g?.avatar?.status==="failed"&&!document.getElementById("hud").hidden,null,{timeout:150000});
+    const fallback=await page.evaluate(()=>({visible:__g.player.mesh.userData.figure.visible,parts:__g.avatar.parts.length}));
+    assert.deepEqual(fallback,{visible:true,parts:0},"temporary manifest failure must keep the classic figure");
+    await page.evaluate(()=>{__g.closeCard?.();for(const d of document.querySelectorAll("dialog[open]"))d.close();__g.avatar.open();__g.avatar.open();});
+   }
    await page.waitForFunction(()=>window.__g?.avatar?.status==="ready"&&!document.getElementById("hud").hidden,null,{timeout:150000});
+   if(!mobile)assert.equal(manifestAttempts,2,"manual Wardrobe retry must recover without duplicate requests");
    const info=await page.evaluate(()=>{const k=__g,a=k.avatar,p=k.player;return {skinCount:a.skinCount,clip:a.clip,hidden:!p.mesh.userData.figure.visible,attached:a.model.parent.parent===p.mesh,profile:a.profile};});
    assert(info.skinCount>=4&&info.clip==="Idle"&&info.hidden&&info.attached,JSON.stringify(info));
    assert(assetRequests.some(u=>u.pathname.endsWith("/manifest.json")),"manifest request missing");

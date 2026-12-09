@@ -990,8 +990,16 @@
   }
   function open(first){
    // Native close is delivered asynchronously. Finish the previous camera/appearance rollback first.
-   if(dialog.open||camBefore||!parts.size||classic||K.play?.asking)return;
+   if(dialog.open||camBefore||classic||K.play?.asking)return;
    if(document.querySelector("dialog[open]"))return;
+   // A failed initial manifest must not make Wardrobe permanently inert.
+   if(!parts.size){
+    if(!first){
+     if(status==="failed")loadInitialAvatar();
+     K.toast?.(L("캐릭터를 불러오는 중입니다. 완료 후 꾸미기를 다시 열어 주세요.","Loading character. Open Wardrobe again when it is ready."));
+    }
+    return;
+   }
    P.clearInput?.();K.dock?.close?.();K.closeCard?.();
    // A manual wardrobe can open while the saved GLB is still loading.
    const baseline=profile||initialProfile;
@@ -1025,14 +1033,19 @@
   }
 
   if(classic)return;
-  const school=window.SCHOOL?.avatar;
-  pending=fetch(url("manifest.json")).then(r=>{if(!r.ok)throw Error("manifest "+r.status);return r.json();}).then(m=>{
+  function loadInitialAvatar(){
+   status="loading";error="";
+   const school=window.SCHOOL?.avatar;
+   pending=fetch(url("manifest.json")).then(r=>{if(!r.ok)throw Error("manifest "+r.status);return r.json();}).then(m=>{
    clipNames={...clipNames,...m.clips};everyday=m.everyday||null;unlocks={...(m.unlocks||{}),...(school?.unlocks||{})};
    register(m);if(school)register(school);
    if(!parts.size||!bodies.size)throw Error("no character parts");
    let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY));}catch(_){}
    const first=normalize(saved);if(!saved)first.colors.hair=BLACK_HAIR;
    initialProfile=first;return wear(first);
-  }).catch(e=>{status="failed";error=String(e.message||e);console.warn("Avatar fallback:",error);return false;});
+   }).catch(e=>{status="failed";error=String(e.message||e);console.warn("Avatar fallback:",error);return false;});
+   return pending;
+  }
+  loadInitialAvatar();
  });
 })();
