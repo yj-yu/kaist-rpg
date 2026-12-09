@@ -687,7 +687,8 @@
     }
     paint(inst,look);play(inst,"idle");if(c.kind!=="peer")wearProps(inst,look.style,false);
     const rec={inst,kind:c.kind,obj:c.obj,host:c.host,last:new T.Vector3(),speed:0,first:true,lookKey:JSON.stringify(look)};
-    if(c.host){c.host.add(inst.wrapper);fit(inst,1.75);c.host.userData.figure.visible=false;setAnchor(c.host,inst);}
+    // Peers use the same scaled classic host as the local player; do not apply its scale twice.
+    if(c.host){c.host.add(inst.wrapper);fit(inst,c.kind==="peer"?1.75/Math.max(.001,c.host.scale.y):1.75);c.host.userData.figure.visible=false;setAnchor(c.host,inst);}
     else{K.scene.add(inst.wrapper);c.obj.avatarDressed=true;}
     // 그림자는 내 캐릭터와 멀티 친구만(보행자까지 그리면 그림자 그리기 호출이 배로 는다)
     setAvatarShadows(inst,!low&&c.kind==="peer");

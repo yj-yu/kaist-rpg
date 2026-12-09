@@ -9,13 +9,13 @@ async function checkPeerRigLifecycle(source,netSource){
   const rigs=new Set(),dressed=new Map(),loading=new Set(),peers=new Map(),wanted=new Set(),handlers={},releases=[];
   let resolveMake,rejectMake,now=0,attempts=0;
   const performance={now:()=>now};
-  const make=()=>new Promise((resolve,reject)=>{attempts++;resolveMake=resolve;rejectMake=reject;}),paint=(inst,look)=>{inst.painted=look;},play=()=>{},wearProps=()=>{},fit=()=>{},setAnchor=()=>{},setAvatarShadows=()=>{};
+  const make=()=>new Promise((resolve,reject)=>{attempts++;resolveMake=resolve;rejectMake=reject;}),paint=(inst,look)=>{inst.painted=look;},play=()=>{},wearProps=()=>{},fit=(inst,h)=>{inst.fitHeight=h;},setAnchor=()=>{},setAvatarShadows=()=>{};
   const release=inst=>releases.push(inst),lookOf=c=>c.obj.pose?.look||{style:[]},sameParts=(a,b)=>a.head===b.head,low=false;
   const T={Vector3:class{distanceTo(){return 1;}}},scratch=new T.Vector3(),cam={position:{}},P={mesh:{}};
   const scene={visible:true,remove(g){g.parent=null;},add(){}},K={scene,net:{peers},combat:{pedestrians:[]},on(n,f){handlers[n]=f;},emit(n,x){handlers[n]?.(x);}};
   const shown=o=>{for(let p=o;p;p=p.parent){if(!p.visible)return false;if(p===scene)return true;}return false;};
   const budget={peer:6,other:4,crowd:10},range={peer:140,other:90,crowd:60},clearProxy=()=>{};
-  const add=id=>{const group={parent:scene,visible:true},mesh={parent:group,visible:true,userData:{figure:{visible:true}},getWorldPosition(){},add(){}};
+  const add=id=>{const group={parent:scene,visible:true},mesh={parent:group,visible:true,scale:{y:1.75/1.87},userData:{figure:{visible:true}},getWorldPosition(){},add(){}};
    const peer={id,mesh,group,pose:{},unregister(){},label:{material:{map:{dispose(){}},dispose(){}}}};
    rigs.add(mesh);peers.set(id,peer);return peer;};
   `+source.slice(a,b)+netSource.slice(n,m)+`
@@ -31,7 +31,7 @@ async function checkPeerRigLifecycle(source,netSource){
   assert.equal(dressed.has(c.key),false);assert.equal(loading.has(c.key),false);assert.equal(releases.includes(late),true);
   // A live dressed peer is returned immediately when it leaves, not on the next scan.
   const live=add("live"),l=candidates()[0];wanted.add(l.key);dress(l);const inst={wrapper:{}};resolveMake(inst);await Promise.resolve();await Promise.resolve();
-  assert.equal(dressed.has(l.key),true);assert.equal(l.host.userData.figure.visible,false);removePeer(live);
+  assert.equal(dressed.has(l.key),true);assert.equal(l.host.userData.figure.visible,false);assert(Math.abs(inst.fitHeight*l.host.scale.y-1.75)<1e-9,"peer fit must cancel the classic host scale");removePeer(live);
   assert.equal(dressed.has(l.key),false);assert.equal(l.host.userData.figure.visible,true);assert.equal(releases.includes(inst),true);assert.equal(wanted.size,0);
   // A peer may enter a vehicle or change clothes before the next 400 ms candidate scan.
   const rider=add("rider"),rc=candidates()[0];wanted.add(rc.key);dress(rc);
@@ -1241,10 +1241,56 @@ async function checkPunchTiming(source){
  }
 }
 
+
+// Use the actual classic host factory, authored GLBs and local/peer attachment paths.
+async function checkPeerHeight(source){
+ const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,".."),T=require(path.join(root,"three.min.js"));
+ const priorWindow=global.window,priorProgress=global.ProgressEvent;
+ global.window={THREE:T};global.ProgressEvent??=class{constructor(type,options){this.type=type;Object.assign(this,options);}};
+ try{
+  require(path.join(root,"avatar-gltf-loader.js"));
+  const ps=fs.readFileSync(path.join(root,"player.js"),"utf8"),a=ps.indexOf("    function sculpt("),b=ps.indexOf("    K.makeStudent =",a);
+  const p=source.indexOf("  function attachPlayer(){"),q=source.indexOf("  let loads=",p),d=source.indexOf("  function dress(c){"),e=source.indexOf("  function undress(key)",d);
+  const fitLine=source.split("\n").find(x=>x.includes(" function fit(inst,h)"));
+  assert(a>=0&&b>a&&p>=0&&q>p&&d>=0&&e>d&&fitLine,"actual avatar attachment functions");
+  const makeStudent=new Function("T",ps.slice(a,b)+"\nreturn makeStudent;")(T);
+  const attach=new Function("T","localHost","peerHost","localInst","remoteInst",fitLine+"\n"+
+   "const P={mesh:localHost},player=localInst;let playerHost=null;"+
+   "const setAnchor=()=>{},dressRetry=new WeakMap(),dressed=new Map(),loading=new Set(),wanted=new Set([peerHost]);"+
+   "const make=()=>Promise.resolve(remoteInst),lookOf=()=>({style:[]}),validCandidate=()=>true,sameParts=()=>true,paint=()=>{},play=()=>{},wearProps=()=>{},release=()=>{},setAvatarShadows=()=>{},low=false;\n"+
+   source.slice(p,q)+source.slice(d,e)+
+   "attachPlayer();dress({host:peerHost,key:peerHost,obj:{},kind:'peer'});return async()=>{await Promise.resolve();await Promise.resolve();if(!dressed.has(peerHost))throw Error('peer did not attach');};");
+  let checks=0;
+  for(const body of ["m","f"]){
+   const bytes=fs.readFileSync(path.join(root,"avatar-assets","anims-"+body+".glb"));
+   const base=await new Promise((r,j)=>new T.GLTFLoader().parse(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),"",r,j));
+   for(const clip of ["Idle","Walk","Run"]){
+    const make=()=>{const model=base.scene.clone(true),wrapper=new T.Group(),mixer=new T.AnimationMixer(model);wrapper.add(model);mixer.clipAction(base.animations.find(c=>c.name===clip)).play();return {model,wrapper,mixer,height:1.75,minY:-.03};};
+    const local=makeStudent(),peer=makeStudent();local.rotation.y=peer.rotation.y=.72;local.position.set(7,2,-3);peer.position.copy(local.position);
+    const scene=new T.Group(),group=new T.Group();scene.add(local,group);group.add(peer);
+    const li=make(),ri=make();await attach(T,local,peer,li,ri)();scene.updateMatrixWorld(true);
+    const s=ri.wrapper.getWorldScale(new T.Vector3()).y,l=li.wrapper.getWorldScale(new T.Vector3()).y;
+    assert(Math.abs(s-l)<1e-8,body+"/"+clip+" peer rendered scale differs from local");checks++;
+    for(let i=0;i<20;i++){li.mixer.update(1/30);ri.mixer.update(1/30);scene.updateMatrixWorld(true);
+     for(const n of ["Head","Hips","UpperLegL","LowerLegR","FootL","WristR"]){
+      const a=li.model.getObjectByName(n).getWorldPosition(new T.Vector3()),b=ri.model.getObjectByName(n).getWorldPosition(new T.Vector3());
+      assert(a.distanceTo(b)<1e-7,body+"/"+clip+" peer world joint mismatch "+n);checks++;
+     }
+    }
+   }
+  }
+  console.log("Actual GLB peer height and motion parity:",checks,"checks");
+ }finally{
+  if(priorWindow===undefined)delete global.window;else global.window=priorWindow;
+  if(priorProgress===undefined)delete global.ProgressEvent;else global.ProgressEvent=priorProgress;
+ }
+}
+
 module.exports=async({browser,base,out})=>{
  await checkSeatAnimation(avatarSource);
  await checkAuthoredDeathHost(avatarSource);
  await checkPunchTiming(avatarSource);
+ await checkPeerHeight(avatarSource);
  await checkPortraitToasts(browser);
  await checkChatScroll(browser);
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
