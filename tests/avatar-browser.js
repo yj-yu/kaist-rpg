@@ -440,7 +440,7 @@ function checkWardrobeClose(source){
  // Execute the real handlers with the browser's deferred close event modeled explicitly.
  const run=new Function("assert","clone",
  `const K={},P={cam:{yaw:1,dist:8},yaw:2,pos:{x:0,z:0},clearInput(){}},SSL=[],parts=new Map([["x",{}]]),classic=false;
- let firstRun=false,draft=null,before=null,camBefore=null,styleBefore=null,profile={color:"old"},initialProfile=null,closeHandler,stage=false,clears=0,restores=0;
+ let firstRun=false,draft=null,before=null,camBefore=null,styleBefore=null,profile={color:"old"},initialProfile=null,status="loading",closeHandler,stage=false,clears=0,restores=0;
  const document={querySelector(){return null;}};
  const dialog={open:false,returnValue:"",addEventListener(_,f){closeHandler=f;},showModal(){this.open=true;},close(v){this.open=false;this.returnValue=v;}};
  const structuredClone=clone,normalize=clone,stageOpen=()=>{stage=true;},stageClose=()=>{stage=false;clears++;},render=()=>{},setStyle=()=>{},apply=p=>{profile=clone(p);restores++;};
@@ -1546,7 +1546,45 @@ async function checkInitialManifestRetry(source,manifest=require("node:fs").read
  }
 }
 
+async function checkInitialModelRetry(source){
+ const a=source.indexOf("  function open(first){"),b=source.indexOf("\n  if(K.dock?.section)",a);
+ const c=source.indexOf("  let loads=0;"),d=source.indexOf("  function persist(){",c);
+ if([a,b,c,d].some(i=>i<0))throw Error("initial GLB retry handlers missing");
+ const run=new Function("assert","clone",`return (async()=>{
+ const parts=new Map([["saved",{}],["alternate",{}]]),classic=false,SSL=[],INTRO="intro";
+ const K={play:{},toast(){}},P={cam:{yaw:1,dist:8},yaw:2,pos:{x:0,z:0}};
+ const document={querySelector(){return null;}},dialog={open:false,showModal(){this.open=true;}};
+ const structuredClone=clone,normalize=clone,stageOpen=()=>{},render=()=>{},L=(a,b)=>b;
+ let firstRun=false,camBefore=null,styleBefore=null,before=null,draft=null;
+ let profile=null,initialProfile={head:"saved",colors:{hair:"#123456"}},status="failed",error="fixture unavailable",pending=null,player=null;
+ let attempts=0,attaches=0,looks=0,resolveMake,rejectMake;
+ const make=p=>{attempts++;return new Promise((resolve,reject)=>{resolveMake=()=>resolve({parts:p,mixer:{update(){}}});rejectMake=()=>reject(Error("fixture unavailable"));});};
+ const sameParts=(a,b)=>a?.head===b.head,paint=()=>{},play=()=>{},release=()=>{},attachPlayer=()=>attaches++,sendLook=()=>looks++,console={warn(){}};
+ `+source.slice(c,d)+source.slice(a,b)+`
+ open(false);
+ assert.equal(attempts,1,"opening Wardrobe after initial GLB failure must retry the actual player");
+ assert.equal(status,"loading");assert.equal(error,"");assert.equal(dialog.open,true);
+ assert.deepEqual(draft,initialProfile);assert.deepEqual(before,initialProfile);
+ assert.equal(profile,null);assert.equal(looks,0);const attempt=pending;
+ open(false);assert.equal(attempts,1,"an open modal cannot start another retry");assert.equal(pending,attempt);
+ resolveMake();assert.equal(await attempt,true);assert.equal(status,"ready");assert.deepEqual(profile,initialProfile);
+ assert.equal(attaches,1);assert.equal(looks,1);
+ // A permanently missing part must not prevent opening the editor and choosing another.
+ dialog.open=false;camBefore=null;player=null;profile=null;status="failed";
+ open(false);assert.equal(attempts,2);assert.equal(dialog.open,true);
+ rejectMake();assert.equal(await pending,false);assert.equal(status,"failed");assert.equal(profile,null);
+ assert.equal(dialog.open,true);assert.equal(attaches,1);assert.equal(looks,1);
+ const alternative=apply({head:"alternate",colors:{hair:"#123456"}});
+ resolveMake();assert.equal(await alternative,true);assert.equal(status,"ready");
+ assert.equal(profile.head,"alternate");assert.equal(attaches,2);assert.equal(looks,2);
+ // Normal wardrobe opening must not retry a healthy player.
+ dialog.open=false;camBefore=null;open(false);assert.equal(attempts,3);assert.equal(draft.head,"alternate");
+ })();`);
+ await run(assert,p=>JSON.parse(JSON.stringify(p)));
+}
+
 module.exports=async({browser,base,out})=>{
+ await checkInitialModelRetry(avatarSource);
  await checkInitialManifestRetry(avatarSource);
  await checkSeatAnimation(avatarSource);
  await checkAuthoredDeathHost(avatarSource);
