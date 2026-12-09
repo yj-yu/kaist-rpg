@@ -154,6 +154,19 @@
   for(const pc of inst.pieces)pc.mesh.castShadow=enabled;
   for(const shell of inst.shells||[])shell.castShadow=enabled;
  }
+ // The gameplay swing lands at .14 s and ends at .36 s. The shipped punch
+ // clips peak near 70% of their original (body-dependent) duration. Retiming
+ // a clone keeps the source assets and gameplay hit solver unchanged.
+ const punchClips=new WeakMap();
+ function retimePunchClip(clip){
+  const cached=punchClips.get(clip);if(cached)return cached;
+  const duration=clip.duration;if(!(duration>0))return clip;
+  const result=clip.clone(),peak=duration*.70;
+  for(const track of result.tracks)for(let i=0;i<track.times.length;i++){
+   const t=track.times[i];track.times[i]=t<=peak?.14*t/peak:.14+.22*(t-peak)/(duration-peak);
+  }
+  result.duration=.36;punchClips.set(clip,result);return result;
+ }
  async function make(profile){
   const key=partsKey(profile),spare=pool.get(key)?.pop();if(spare){setAvatarShadows(spare,K.tier!=="low");return spare;}
   const body=bodies.get(profile.body);
@@ -193,7 +206,7 @@
   if(!Number.isFinite(height)||height<.8||height>3)throw Error("invalid character bounds");
   const wrapper=new T.Group();wrapper.name="etaverse-avatar";wrapper.add(model);
   const mixer=new T.AnimationMixer(model),actions={};
-  for(const [k,n] of Object.entries(clipNames)){const c=base.animations.find(x=>x.name===n);if(!c)continue;const a=mixer.clipAction(c);
+  for(const [k,n] of Object.entries(clipNames)){const c=base.animations.find(x=>x.name===n);if(!c)continue;const a=mixer.clipAction(/^punch/.test(k)?retimePunchClip(c):c);
    if(k==="death"){a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;}
    if(/^punch|^hit$|^wave$/.test(k)){a.setLoop(T.LoopOnce,1);}
    actions[k]=a;}
@@ -526,7 +539,7 @@
   const next=inst.actions[name];next.setEffectiveTimeScale(rate);
   if(inst.clip===name)return;
   const old=inst.actions[inst.clip];next.reset().setEffectiveWeight(1).play();
-  if(old&&old!==next)old.crossFadeTo(next,.16,false);
+  if(old&&old!==next)old.crossFadeTo(next,/^punch/.test(name)?.08:.16,false);
   inst.clip=name;
  }
  // The authored Death clip already falls to the ground. The invisible gameplay

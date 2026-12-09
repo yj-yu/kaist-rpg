@@ -1197,9 +1197,54 @@ async function checkAuthoredDeathHost(source){
  }
 }
 
+// The logical contact happens before the unretimed authored punch extends.
+async function checkPunchTiming(source){
+ const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,".."),T=require(path.join(root,"three.min.js"));
+ const priorWindow=global.window,priorProgress=global.ProgressEvent;
+ global.window={THREE:T};global.ProgressEvent??=class{constructor(type,options){this.type=type;Object.assign(this,options);}};
+ try{
+  require(path.join(root,"avatar-gltf-loader.js"));
+  const a=source.indexOf(" const punchClips="),b=source.indexOf(" async function make(",a);
+  const p=source.indexOf(" function play("),q=source.indexOf(" // The authored Death clip",p);
+  assert(a>=0&&b>a&&p>=0&&q>p,"punch timing helpers");
+  assert(source.includes("mixer.clipAction(/^punch/.test(k)?retimePunchClip(c):c)"),"live avatar uses retimed clips");
+  const retime=new Function(source.slice(a,b)+"\nreturn retimePunchClip;")();
+  const play=new Function("alignDeathHost",source.slice(p,q)+"\nreturn play;")(()=>{});
+  let checks=0;
+  for(const body of ["m","f"]){
+   const bytes=fs.readFileSync(path.join(root,"avatar-assets","anims-"+body+".glb"));
+   const base=await new Promise((r,j)=>new T.GLTFLoader().parse(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),"",r,j));
+   for(const side of ["L","R"]){
+    const original=base.animations.find(c=>c.name===(side==="L"?"Punch_Left":"Punch_Right")),fixed=retime(original);
+    const create=clip=>{const model=base.scene.clone(true),mixer=new T.AnimationMixer(model),actions={idle:mixer.clipAction(base.animations.find(c=>c.name==="Idle"))};
+     actions["punch"+side]=mixer.clipAction(clip);actions["punch"+side].setLoop(T.LoopOnce,1);
+     const inst={actions,mixer,clip:null};play(inst,"idle");mixer.update(.5);return {model,inst};};
+    const old=create(original),now=create(fixed);
+    const contact=obj=>{play(obj.inst,"punch"+side);obj.inst.mixer.update(.14);obj.model.updateMatrixWorld(true);
+     return obj.model.getObjectByName("Wrist"+side).getWorldPosition(new T.Vector3()).sub(obj.model.getObjectByName("Chest").getWorldPosition(new T.Vector3())).z;};
+    assert(contact(old)<0,"original punch is still winding up at contact");
+    assert(contact(now)>.30,body+"/"+side+" must extend at gameplay impact");checks+=2;
+    assert.equal(fixed.duration,.36);assert(original.duration>.8);assert.equal(retime(original),fixed);
+    assert.notEqual(fixed.tracks[0].times,original.tracks[0].times);checks+=4;
+    for(let i=0;i<fixed.tracks.length;i++){
+     const x=fixed.tracks[i],y=original.tracks[i];assert.equal(x.times.length,y.times.length);assert.deepEqual(x.values,y.values);
+     for(let j=1;j<x.times.length;j++)assert(x.times[j]>=x.times[j-1]);checks+=x.times.length+1;
+    }
+    now.inst.mixer.update(.20);assert(now.inst.actions["punch"+side].time>.33);checks++;
+    play(now.inst,"idle");now.inst.mixer.update(.2);assert.equal(now.inst.clip,"idle");checks++;
+   }
+  }
+  console.log("Actual GLB punch timing regression:",checks,"checks");
+ }finally{
+  if(priorWindow===undefined)delete global.window;else global.window=priorWindow;
+  if(priorProgress===undefined)delete global.ProgressEvent;else global.ProgressEvent=priorProgress;
+ }
+}
+
 module.exports=async({browser,base,out})=>{
  await checkSeatAnimation(avatarSource);
  await checkAuthoredDeathHost(avatarSource);
+ await checkPunchTiming(avatarSource);
  await checkPortraitToasts(browser);
  await checkChatScroll(browser);
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
