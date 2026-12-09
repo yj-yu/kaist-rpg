@@ -11,7 +11,8 @@
  "use strict";
  const K=window.KRPG, T=window.THREE, L=(ko,en)=>window.I18N?.L(ko,en)||ko;
  if(!K||!T?.GLTFLoader)return;
- const ROOT=new URL("./avatar-assets/",document.currentScript.src);
+ const SCRIPT_URL=new URL(document.currentScript.src), ROOT=new URL("./avatar-assets/",SCRIPT_URL);
+ const ASSET_VERSION=SCRIPT_URL.searchParams.get("v");
  const KEY="etaverse.avatar.v1", INTRO="etaverse.avatar.intro";
  const PARTS=["head","top","legs","feet"], COLORS=["hair","top","bottom","shoes","skin"];
  const colorOfPart={head:"hair",top:"top",legs:"bottom",feet:"shoes"};
@@ -38,7 +39,12 @@
  const allOpen=new URLSearchParams(location.search).get("avatarall")==="1";
  const needOf=p=>unlocks[p?.outfit]||0, level=()=>K.rpg?.level?.()||1, locked=p=>!allOpen&&needOf(p)>level();
  let clipNames={idle:"Idle",walk:"Walk",run:"Run",interact:"Interact",death:"Death"};
- const url=f=>new URL(f,ROOT).href;
+ const url=f=>{
+  const asset=new URL(f,ROOT);
+  // Match the Pages script revision for bundled assets only; preserve custom URLs and explicit pins.
+  if(ASSET_VERSION&&asset.protocol===ROOT.protocol&&asset.origin===ROOT.origin&&asset.pathname.startsWith(ROOT.pathname)&&!asset.searchParams.has("v"))asset.searchParams.set("v",ASSET_VERSION);
+  return asset.href;
+ };
  function register(def={}){
   for(const [id,b] of Object.entries(def.bodies||{}))bodies.set(id,{id,...b,url:url(b.anims)});
   for(const p of def.parts||[]){if(!p.id||!p.file||!PARTS.includes(p.slot))continue;if(!parts.has(p.id))order.push(p.id);parts.set(p.id,{...p,url:url(p.file)});}

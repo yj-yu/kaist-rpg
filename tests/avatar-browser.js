@@ -1524,12 +1524,27 @@ module.exports=async({browser,base,out})=>{
   const name=mobile?"mobile":"desktop";
   const page=await browser.newPage(mobile?{viewport:{width:390,height:844},hasTouch:true,isMobile:true}:{viewport:{width:1280,height:800},deviceScaleFactor:1.25});
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  const assetRequests=[],site=new URL(base),stamp="qa-avatar-cache";
+  page.on("request",request=>{
+   const u=new URL(request.url());
+   if(u.origin===site.origin&&u.pathname.startsWith(site.pathname+"avatar-assets/")&&/\.(json|glb)$/.test(u.pathname))assetRequests.push(u);
+  });
+  // Match the Pages HTML stamp on this local served fixture, without altering production HTML.
+  await page.route(u=>u.origin===site.origin&&u.pathname===site.pathname,async route=>{
+   const response=await route.fetch(),html=await response.text(),tag='<script src="campus-avatar.js"></script>';
+   assert(html.includes(tag),"avatar script tag missing from served HTML");
+   await route.fulfill({response,body:html.replace(tag,'<script src="campus-avatar.js?v='+stamp+'"></script>')});
+  });
   try{
    await page.addInitScript(()=>{localStorage.setItem("kaist.worldLetter.v1","1");if(!sessionStorage.getItem("avq")){sessionStorage.setItem("avq","1");localStorage.removeItem("etaverse.avatar.v1");}});
    await page.goto(base+"?gfx=low&server=off&weather=off", {waitUntil:"commit"});
    await page.waitForFunction(()=>window.__g?.avatar?.status==="ready"&&!document.getElementById("hud").hidden,null,{timeout:150000});
    const info=await page.evaluate(()=>{const k=__g,a=k.avatar,p=k.player;return {skinCount:a.skinCount,clip:a.clip,hidden:!p.mesh.userData.figure.visible,attached:a.model.parent.parent===p.mesh,profile:a.profile};});
    assert(info.skinCount>=4&&info.clip==="Idle"&&info.hidden&&info.attached,JSON.stringify(info));
+   assert(assetRequests.some(u=>u.pathname.endsWith("/manifest.json")),"manifest request missing");
+   assert(assetRequests.some(u=>u.pathname.endsWith(".glb")),"GLB request missing");
+   assert(assetRequests.every(u=>u.searchParams.get("v")===stamp),"unstamped initial avatar request: "+assetRequests.map(u=>u.href).join(", "));
+   console.log(name,"versioned avatar requests",assetRequests.length);
    await page.evaluate(()=>{__g.closeCard?.();for(const d of document.querySelectorAll("dialog[open]"))d.close();document.activeElement?.blur();__g.player.cam.dist=5;});
    await page.waitForTimeout(700);
    await page.evaluate(()=>{__g.closeCard?.();document.activeElement?.blur();});
