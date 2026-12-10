@@ -156,8 +156,12 @@ window.KRPG.onBuilt(K => {
     const b = document.createElement("button"); b.type = "button"; b.className = "cs-friend";
     b.textContent = asked.has(id) ? L("👫 보냄", "👫 Sent") : "👫"; b.disabled = asked.has(id); b.title = L("친구 신청", "Add as friend");
     b.onclick = () => {
-      const n = K.net && K.net.online ? K.net : null; if (!n) return;
-      n.social({ kind: "friendAsk", to: id, pid: me().id }); asked.add(id); b.textContent = L("👫 보냄", "👫 Sent"); b.disabled = true;
+      if (asked.has(id) || paired.has(id)) return;
+      const n = K.net && K.net.online ? K.net : null;
+      let sent = false;
+      try { sent = !!(n && n.social({ kind: "friendAsk", to: id, pid: me().id })); } catch (e) {}
+      if (!sent) { K.toast(L("방에 아직 연결되지 않았어요. 다시 시도해 주세요", "Room is not connected. Please try again")); return; }
+      asked.add(id); b.textContent = L("👫 보냄", "👫 Sent"); b.disabled = true;
       K.toast(L(`👫 ${peer.name}님에게 친구 신청을 보냈어요`, `👫 Friend request sent to ${peer.name}`));
     };
     row.append(b);

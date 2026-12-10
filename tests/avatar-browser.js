@@ -1594,6 +1594,28 @@ function checkFriendSendFailure(source,chatSource){
  y.connect();y.invite(y.f);assert.equal(y.sent.length,3);
 }
 
+function checkFriendRequestFailure(source,netSource){
+ const section=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);assert(i>=0&&j>i,"friend request regression source found");return s.slice(i,j);};
+ const make=new Function(`
+ let state="online",mode="closed",sent=[],notices=[];
+ const socket={get readyState(){return mode==="closed"?3:1;},send(raw){if(mode==="throw")throw Error("closed during send");sent.push(JSON.parse(raw));}};
+ const WebSocket={OPEN:1},L=(a,b)=>a,me=()=>({id:"friend01"}),document={createElement:()=>({})};
+ const K={net:{get online(){return state==="online";},`+
+ netSource.split("\n").find(l=>l.includes('social: m => state === "online"')).trim()+`},toast:t=>notices.push(t)};
+ `+section(netSource,"    function send(message)","    function setHost(")+section(source,"  const asked =","  function askCard(")+`
+ const row={append(b){this.button=b;}};
+ K.peerActions[0](row,"peer1",{name:"친구"});
+ return {row,sent,notices,asked,mode(v){mode=v;},state(v){state=v;},rerender(){const r={append(b){this.button=b;}};K.peerActions[0](r,"peer1",{name:"친구"});return r.button;}};
+ `);
+ const x=make(),b=x.row.button;
+ assert.equal(b.disabled,false);
+ b.onclick();assert.equal(b.disabled,false,"closed socket must not disable friend request");assert.equal(x.asked.size,0);assert.equal(x.sent.length,0);assert.equal(x.notices.length,1);
+ x.mode("throw");assert.doesNotThrow(()=>b.onclick());assert.equal(b.disabled,false);assert.equal(x.asked.size,0);assert.equal(x.notices.length,2);
+ x.state("offline");b.onclick();assert.equal(b.disabled,false);assert.equal(x.notices.length,3);
+ x.state("online");x.mode("ok");b.onclick();assert.equal(b.disabled,true);assert.equal(x.asked.size,1);assert.deepEqual(x.sent,[{kind:"friendAsk",to:"peer1",pid:"friend01",t:"social"}]);assert.equal(x.notices.length,4);
+ b.onclick();assert.equal(x.sent.length,1);assert.equal(x.rerender().disabled,true);
+}
+
 function checkChatAutoPreference(source){
  const a=source.indexOf("  const PREF ="),b=source.indexOf("  const query =",a);
  const c=source.indexOf("  function toggle("),d=source.indexOf("  function say(",c);
@@ -2217,6 +2239,7 @@ module.exports=async({browser,base,out})=>{
  await checkPortraitToasts(browser);
  checkChatSendFailure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  checkFriendSendFailure(...["campus-friends.js","campus-chat.js"].map(file=>require("node:fs").readFileSync(require("node:path").join(__dirname,"..",file),"utf8")));
+ checkFriendRequestFailure(...["campus-friends.js","net.js"].map(file=>require("node:fs").readFileSync(require("node:path").join(__dirname,"..",file),"utf8")));
  checkChatAutoPreference(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  await checkChatScroll(browser);
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
