@@ -677,7 +677,7 @@
   }
 
   /* 멀티: 내 모양을 look 칸에 실어 보낸다 */
-  let wrapped=null,lastSent="",lastHome="",lookRetryCode="",lookRetryHome="",lookRetryCount=0,lookRetryTimer=null;
+  let wrapped=null,lastSent="",lastHome="",lookRetryCode="",lookRetryHome="",lookRetryCount=0,lookRetryTimer=null,lookOnline=false;
   function cancelLookTimer(){
    if(lookRetryTimer!==null){clearTimeout(lookRetryTimer);lookRetryTimer=null;}
   }
@@ -691,20 +691,29 @@
    };
   }
   function deliverLook(n,orig,list,home){
-   cancelLookTimer();if(!n.online)return false;
+   if(!n.online){cancelLookTimer();return false;}
+   lookOnline=true;
    const code=list.join();home=home||"";
+   // A duplicate style event must not consume the pending retry or move its deadline.
+   if(code===lookRetryCode&&home===lookRetryHome&&lookRetryTimer!==null)return false;
+   cancelLookTimer();
    if(code!==lookRetryCode||home!==lookRetryHome){lookRetryCode=code;lookRetryHome=home;lookRetryCount=0;}
    if(code===lastSent&&home===lastHome)return true;
    let sent=false;try{sent=orig(list,home)===true;}catch(_){}
    if(sent){lastSent=code;lastHome=home;lookRetryCount=0;return true;}
-   if(lookRetryCount<3){lookRetryCount++;lookRetryTimer=setTimeout(sendLook,1000);}
+   if(lookRetryCount<3){lookRetryCount++;lookRetryTimer=setTimeout(()=>{lookRetryTimer=null;sendLook();},1000);}
    return false;
   }
   function sendLook(){
    wrapNet();const n=K.net;if(!n?.online||!profile){cancelLookTimer();return;}
    n.look(K.style?.worn?.()||[],K.travel?.home?.());
   }
-  K.on?.("netStatus",()=>{lastSent="";lastHome="";lookRetryCode="";lookRetryHome="";lookRetryCount=0;sendLook();});
+  K.on?.("netStatus",()=>{
+   const online=!!K.net?.online;
+   // netStatus also reports peer count changes; only reconnects invalidate delivery.
+   if(online&&lookOnline)return;
+   lookOnline=online;lastSent="";lastHome="";lookRetryCode="";lookRetryHome="";lookRetryCount=0;sendLook();
+  });
   K.on?.("levelup",e=>{const opened=Object.entries(unlocks).filter(([,lv])=>lv===e?.level).map(([o])=>o);
    if(opened.length&&!classic)K.toast?.(L("새 옷이 열렸어요! 내 생활 → 꾸미기에서 입어 보세요.","New outfits unlocked! Try them in My life → Wardrobe."));});
 

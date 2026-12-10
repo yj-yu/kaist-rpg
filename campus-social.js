@@ -209,7 +209,14 @@ window.KRPG.onBuilt(K => {
   // 꾸미기 소품(campus-style.js)을 방 사람들에게도: 내 것은 "look"으로 보내고, 남의 것은 peer.pose.look을 보고 붙인다
   const sendLook = () => { const n = net(); if (n && n.look) n.look(K.style && K.style.worn ? K.style.worn() : [], K.travel && K.travel.home ? K.travel.home() : ""); };
   K.on("style", sendLook);
-  K.on("netStatus", s => { if (s && s.state === "online") setTimeout(sendLook, 300); });
+  let lookOnline = false, lookSendTimer = null;
+  K.on("netStatus", s => {
+    const online = s?.state === "online";
+    if (online === lookOnline) return;
+    lookOnline = online;
+    if (lookSendTimer !== null) { clearTimeout(lookSendTimer); lookSendTimer = null; }
+    if (online) lookSendTimer = setTimeout(() => { lookSendTimer = null; sendLook(); }, 300);
+  });
   let lookTimer = 0;
   function dressPeers() {
     if (!K.net || !K.style || !K.style.make) return;

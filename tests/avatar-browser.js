@@ -2027,12 +2027,42 @@ function checkLookDelivery(source){
  profile={id:"f"};sendLook();assert.equal(timers.size,0);
  profile={id:"g"};sendLook();assert.equal(timers.size,1,"a new selection after reverting gets a fresh retry budget");
  mode="ok";fire();assert.equal(lastSent,"av:g,glasses");assert.equal(timers.size,0);
+ // Peer count updates are not reconnects, and cannot reset the retry budget.
+ count=calls.length;handlers.netStatus({state:"online",count:2});handlers.netStatus({state:"online",count:3});
+ assert.equal(calls.length,count,"peer count changes must not resend a delivered look");
+ profile={id:"h"};mode="false";sendLook();const scheduled=[...timers.keys()][0];
+ K.net.look(worn,home);handlers.netStatus({state:"online",count:4});
+ assert.equal(calls.length,count+1,"duplicate events must not consume retries");
+ assert.equal([...timers.keys()][0],scheduled,"duplicate events must keep the original deadline");
+ fire();handlers.netStatus({state:"online",count:5});fire();fire();
+ assert.equal(calls.length,count+4);assert.equal(timers.size,0);
+ handlers.netStatus({state:"online",count:6});assert.equal(calls.length,count+4,"peer churn must not restart exhausted retries");
+ K.net.online=false;handlers.netStatus({state:"retrying"});K.net.online=true;mode="ok";handlers.netStatus({state:"online",count:1});
+ assert.equal(lastSent,"av:h,glasses");assert.equal(calls.length,count+5,"actual reconnect must send the latest look");
 
+ `);run(assert);
+}
+
+function checkSocialLookStatus(source){
+ const a=source.indexOf("  const sendLook = () =>"),b=source.indexOf("  let lookTimer = 0;",a);
+ if(a<0||b<a)throw Error("social look handlers not found");
+ const run=new Function("assert",`const timers=new Map(),handlers={},calls=[];let id=0;
+ const setTimeout=(fn,ms)=>{assert.equal(ms,300);timers.set(++id,fn);return id;},clearTimeout=i=>timers.delete(i);
+ const net=()=>({look:(list,home)=>calls.push([list,home])}),K={on:(name,fn)=>handlers[name]=fn,style:{worn:()=>["hat"]},travel:{home:()=>"kaist"}};
+ `+source.slice(a,b)+`
+ const status=(state,count)=>handlers.netStatus({state,count});
+ const fire=()=>{assert.equal(timers.size,1);const [id,fn]=timers.entries().next().value;timers.delete(id);fn();};
+ status("online",1);status("online",2);assert.equal(timers.size,1,"peer joins must not queue extra look sends");
+ fire();assert.equal(calls.length,1);status("online",3);assert.equal(timers.size,0);
+ handlers.style();assert.equal(calls.length,2,"explicit style still sends");
+ status("retrying",0);status("online",1);assert.equal(timers.size,1);status("offline",0);assert.equal(timers.size,0,"disconnect cancels delayed send");
+ status("online",1);fire();assert.equal(calls.length,3,"reconnect sends again");
  `);run(assert);
 }
 
 module.exports=async({browser,base,out})=>{
  checkLookDelivery(avatarSource);
+ checkSocialLookStatus(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-social.js"),"utf8"));
  await checkGltfTransferRetry(avatarSource);
  checkPreviewLifecycle(avatarSource);
  await checkPreviewLoadFeedback(avatarSource);
