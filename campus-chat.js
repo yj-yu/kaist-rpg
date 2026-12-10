@@ -9,7 +9,7 @@
   const PREF = "univ.online", auto = () => { try { return localStorage.getItem(PREF) !== "off"; } catch (e) { return true; } };
   const query = new URLSearchParams(location.search);
   let ws = null, retry = 0, retryTimer = 0, tab = "all", who = { n: 0, schools: {} }, unread = 0, list = [], names = {};
-  let panel, box, input, tabs = {}, badge, status, menuFor = 0;
+  let panel, box, input, autoCheck, tabs = {}, badge, status, menuFor = 0;
   // 숨긴 사람(보낸 사람 열쇠 k): 모든 캠퍼스가 같이 쓰는 localStorage "univ.chat.muted", 200명까지
   let muted = new Set(); try { muted = new Set(JSON.parse(localStorage.getItem("univ.chat.muted") || "[]")); } catch (e) {}
   const saveMuted = () => { try { localStorage.setItem("univ.chat.muted", JSON.stringify([...muted].slice(-200))); } catch (e) {} };
@@ -116,7 +116,7 @@
   }
   function toggle(open) {
     panel.hidden = open === undefined ? !panel.hidden : !open;
-    if (!panel.hidden) { unread = 0; showBadge(); render(true); if (!(K.mobileUI && K.mobileUI.touch())) setTimeout(() => input.focus(), 30); /* 휴대폰은 글자판이 글을 가리니 입력칸을 누를 때만 */ if (!ws) connect(); }
+    if (!panel.hidden) { autoCheck.checked = auto(); unread = 0; showBadge(); render(true); if (!(K.mobileUI && K.mobileUI.touch())) setTimeout(() => input.focus(), 30); /* 휴대폰은 글자판이 글을 가리니 입력칸을 누를 때만 */ if (!ws) connect(); }
   }
   function say() {
     const t = input.value.trim(); if (!t) return;
@@ -159,7 +159,7 @@
     const go = document.createElement("button"); go.type = "submit"; go.textContent = L("보내기", "Send");
     form.append(input, go); form.onsubmit = e => { e.preventDefault(); if (!composing) say(); };
     const opt = document.createElement("label"); opt.className = "cc-opt";
-    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = auto();
+    const cb = autoCheck = document.createElement("input"); cb.type = "checkbox"; cb.checked = auto();
     cb.onchange = () => { try { localStorage.setItem(PREF, cb.checked ? "auto" : "off"); } catch (e) {} if (cb.checked) autoJoin(); };
     opt.append(cb, document.createTextNode(" " + L("들어오면 광장 방에 자동 접속", "Auto-join the plaza room")));
     const un = document.createElement("button"); un.type = "button"; un.className = "cc-unmute";

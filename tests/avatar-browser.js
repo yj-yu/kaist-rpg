@@ -1540,6 +1540,31 @@ function checkChatIdentity(source){
  assert.deepEqual(view.shown,["old","new","other"]);
 }
 
+function checkChatAutoPreference(source){
+ const a=source.indexOf("  const PREF ="),b=source.indexOf("  const query =",a);
+ const c=source.indexOf("  function toggle("),d=source.indexOf("  function say(",c);
+ const e=source.indexOf('    const cb = '),f=source.indexOf("    opt.append(cb",e);
+ assert(a>=0&&b>a&&c>=0&&d>c&&e>=0&&f>e,"chat preference handlers found");
+ const make=new Function(`
+ let value="auto", autoCheck, joins=0, ws={}, unread=0;
+ const panel={hidden:true},input={focus(){}},K={mobileUI:{touch:()=>true}};
+ const showBadge=()=>{},render=()=>{},connect=()=>{},setTimeout=()=>{},autoJoin=()=>joins++;
+ const localStorage={getItem:()=>value,setItem:(k,v)=>{value=v;}};
+ const document={createElement:()=>({checked:false})};
+ `+source.slice(a,b)+source.slice(c,d)+source.slice(e,f)+`
+ return {cb,toggle,save:v=>{value=v;},get value(){return value;},get joins(){return joins;}};
+ `);
+ const m=make();
+ assert.equal(m.cb.checked,true);
+ m.save("off");m.toggle(true);
+ assert.equal(m.cb.checked,false,"solo selection must be reflected the first time chat opens");
+ m.cb.checked=true;m.cb.onchange();assert.equal(m.value,"auto");assert.equal(m.joins,1);
+ m.toggle(false);m.save("off");m.toggle(true);
+ assert.equal(m.cb.checked,false,"leaving multiplayer must be reflected when chat reopens");
+ m.toggle(false);m.save("auto");m.toggle(true);assert.equal(m.cb.checked,true);
+ m.cb.checked=false;m.cb.onchange();assert.equal(m.value,"off");assert.equal(m.joins,1);
+}
+
 async function checkChatScroll(browser){
  const fs=require("node:fs"),path=require("node:path");
  const source=fs.readFileSync(path.join(__dirname,"../campus-chat.js"),"utf8"),css=fs.readFileSync(path.join(__dirname,"../ui.css"),"utf8");
@@ -2136,6 +2161,7 @@ module.exports=async({browser,base,out})=>{
  await checkPunchTiming(avatarSource);
  await checkPeerHeight(avatarSource);
  await checkPortraitToasts(browser);
+ checkChatAutoPreference(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  await checkChatScroll(browser);
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  checkPassportNameCommit(...["campus-travel.js","campus-play.js","multiplayer-menu.js"].map(file=>require("node:fs").readFileSync(require("node:path").join(__dirname,"..",file),"utf8")));
