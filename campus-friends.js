@@ -166,6 +166,11 @@ window.KRPG.onBuilt(K => {
     };
     row.append(b);
   });
+  function sendFriendOk(m) {
+    const n = K.net && K.net.online ? K.net : null, pid = me().id;
+    if (!n || !PID.test(pid || "") || pid === m.pid) return false;
+    try { return !!n.social({ kind: "friendOk", to: m.id, pid }); } catch (e) { return false; }
+  }
   function askCard(m) {
     card?.remove(); clearTimeout(cardT);
     const name = clean(m.name) || L("누군가", "Someone");
@@ -173,17 +178,20 @@ window.KRPG.onBuilt(K => {
     const p = document.createElement("p"); p.textContent = L(`👫 ${name}님이 친구 하자고 해요`, `👫 ${name} wants to be friends`);
     const yes = document.createElement("button"); yes.type = "button"; yes.textContent = L("좋아요", "Sure");
     const no = document.createElement("button"); no.type = "button"; no.textContent = L("괜찮아요", "No thanks");
-    const close = () => { card?.remove(); card = null; clearTimeout(cardT); };
+    const current = card;
+    const close = () => { if (card !== current) return; current.remove(); card = null; clearTimeout(cardT); };
     yes.onclick = () => {
-      close(); const n = K.net && K.net.online ? K.net : null;
-      if (add(m.pid, name, true)) { paired.add(m.id); n && me().id && n.social({ kind: "friendOk", to: m.id, pid: me().id }); K.toast(L(`👫 ${name}님과 친구가 됐어요. 🙌 창 아래 친구 목록에서 어디 있는지 보여요`, `👫 You and ${name} are friends now. See where they are in the 🙌 panel`)); }
+      if (card !== current) return;
+      if (!sendFriendOk(m)) { K.toast(L("친구 수락을 보내지 못했어요. 다시 시도해 주세요", "Could not send friend acceptance. Please try again")); return; }
+      close();
+      if (add(m.pid, name, true)) { paired.add(m.id); K.toast(L(`👫 ${name}님과 친구가 됐어요. 🙌 창 아래 친구 목록에서 어디 있는지 보여요`, `👫 You and ${name} are friends now. See where they are in the 🙌 panel`)); }
     };
     no.onclick = close;
     card.append(p, yes, no); document.body.append(card); cardT = setTimeout(close, 30000);
   }
   K.on("netSocial", m => {
     if (!m || !PID.test(m.pid || "") || typeof m.id !== "string") return;
-    if (m.kind === "friendAsk") { if (friends.some(f => f.pid === m.pid)) { const n = K.net && K.net.online ? K.net : null; n && me().id && n.social({ kind: "friendOk", to: m.id, pid: me().id }); return; } askCard(m); K.audio?.blip(990, .08, "sine", .05, 1320); }
+    if (m.kind === "friendAsk") { if (m.pid === me().id) return; if (friends.some(f => f.pid === m.pid) && sendFriendOk(m)) return; askCard(m); K.audio?.blip(990, .08, "sine", .05, 1320); }
     else if (m.kind === "friendOk" && asked.has(m.id)) { asked.delete(m.id); const nm = clean(m.name) || L("친구", "Friend"); if (add(m.pid, nm, true)) { paired.add(m.id); K.toast(L(`👫 ${nm}님이 친구 신청을 받았어요!`, `👫 ${nm} accepted your friend request!`)); K.audio?.blip(1320, .1, "sine", .05, 1760); } }
   });
   K.on("chatOpen", share);

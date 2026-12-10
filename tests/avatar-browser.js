@@ -1616,6 +1616,33 @@ function checkFriendRequestFailure(source,netSource){
  b.onclick();assert.equal(x.sent.length,1);assert.equal(x.rerender().disabled,true);
 }
 
+function checkFriendAcceptanceFailure(source,netSource){
+ const section=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);assert(i>=0&&j>i,"friend acceptance regression source found");return s.slice(i,j);};
+ const start=source.includes("  function sendFriendOk(")?"  function sendFriendOk(":"  function askCard(";
+ const make=new Function(
+ 'let state="online",mode="closed",sent=[],notices=[],friends=[],card=null,cardT=0;'+
+ 'const asked=new Set(),paired=new Set(),events={},PID=/^[a-z0-9]{6,24}$/,me=()=>({id:"friend01"}),L=(a,b)=>a,clean=s=>s;'+
+ 'const add=(pid,name)=>{if(!friends.some(f=>f.pid===pid))friends.push({pid,name});return true;};'+
+ 'const element=()=>({children:[],setAttribute(){},append(...c){this.children.push(...c);},remove(){this.removed=true;}});'+
+ 'const document={createElement:element,body:element()},setTimeout=()=>1,clearTimeout=()=>{};'+
+ 'const WebSocket={OPEN:1},socket={get readyState(){return mode==="closed"?3:1;},send(raw){if(mode==="throw")throw Error("closed during send");sent.push(JSON.parse(raw));}};'+
+ 'const K={net:{get online(){return state==="online";},'+netSource.split("\n").find(l=>l.includes('social: m => state === "online"')).trim()+'},toast:t=>notices.push(t),on:(e,f)=>events[e]=f};'+
+ section(netSource,"    function send(message)","    function setHost(")+section(source,start,'  K.on("chatOpen", share);')+
+ 'return {receive:m=>events.netSocial(m),get card(){return card;},friends,paired,sent,notices,mode(v){mode=v;},state(v){state=v;}};');
+ const msg={kind:"friendAsk",id:"peer1",pid:"friend02",name:"친구"};
+ const x=make();x.receive(msg);const c=x.card,yes=c.children[1];
+ yes.onclick();assert.equal(x.card,c,"failed acceptance must leave card available");assert.equal(x.friends.length,0);assert.equal(x.paired.size,0);assert.equal(x.sent.length,0);
+ x.mode("throw");assert.doesNotThrow(()=>yes.onclick());assert.equal(x.card,c);assert.equal(x.notices.length,2);
+ x.mode("ok");x.state("offline");yes.onclick();assert.equal(x.card,c);assert.equal(x.sent.length,0);
+ x.state("online");yes.onclick();assert.equal(x.card,null);assert.equal(x.friends.length,1);assert(x.paired.has("peer1"));assert.deepEqual(x.sent,[{kind:"friendOk",to:"peer1",pid:"friend01",t:"social"}]);
+ yes.onclick();assert.equal(x.sent.length,1,"closed card must not send twice");
+ x.mode("throw");assert.doesNotThrow(()=>x.receive(msg));assert(x.card,"failed automatic acceptance must offer a retry");
+ const oldCard=x.card;x.receive({...msg,id:"peer2",pid:"friend03"});oldCard.children[1].onclick();assert.equal(x.sent.length,1);assert.equal(x.friends.length,1);assert.notEqual(x.card,oldCard);
+ x.card.children[2].onclick();assert.equal(x.card,null);
+ x.mode("ok");x.receive(msg);assert.equal(x.card,null);assert.equal(x.sent.length,2,"existing friend still receives automatic acceptance");
+ x.receive({...msg,pid:"friend01"});assert.equal(x.card,null);assert.equal(x.sent.length,2);
+}
+
 function checkChatAutoPreference(source){
  const a=source.indexOf("  const PREF ="),b=source.indexOf("  const query =",a);
  const c=source.indexOf("  function toggle("),d=source.indexOf("  function say(",c);
@@ -2240,6 +2267,7 @@ module.exports=async({browser,base,out})=>{
  checkChatSendFailure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  checkFriendSendFailure(...["campus-friends.js","campus-chat.js"].map(file=>require("node:fs").readFileSync(require("node:path").join(__dirname,"..",file),"utf8")));
  checkFriendRequestFailure(...["campus-friends.js","net.js"].map(file=>require("node:fs").readFileSync(require("node:path").join(__dirname,"..",file),"utf8")));
+ checkFriendAcceptanceFailure(...["campus-friends.js","net.js"].map(file=>require("node:fs").readFileSync(require("node:path").join(__dirname,"..",file),"utf8")));
  checkChatAutoPreference(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  await checkChatScroll(browser);
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
