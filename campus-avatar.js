@@ -1141,7 +1141,10 @@
   function loadInitialAvatar(){
    status="loading";error="";
    const school=window.SCHOOL?.avatar;
-   pending=fetch(url("manifest.json")).then(r=>{if(!r.ok)throw Error("manifest "+r.status);return r.json();}).then(m=>{
+   // Bound the manifest request (including its body) so a stalled connection
+   // cannot leave Wardrobe loading forever. Abort the original request before retry.
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+   pending=fetch(url("manifest.json"),{signal:controller.signal}).then(r=>{if(!r.ok)throw Error("manifest "+r.status);return r.json();}).finally(()=>clearTimeout(timer)).then(m=>{
    // Roll back a failed registration before Wardrobe or the frame loop sees partial data.
    // Keep the original part indices used by multiplayer look codes.
    const previous={bodies:new Map(bodies),parts:new Map(parts),presets:new Map(presets),order:[...order],clipNames,everyday,unlocks};

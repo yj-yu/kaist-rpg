@@ -1775,7 +1775,7 @@ async function checkInitialManifestRetry(source,manifest=require("node:fs").read
  const badUrl={...manifest,parts:[{...manifest.parts[0],id:"qa-invalid-order"}, {...manifest.parts[1],file:"http://["}]};
  const incomplete={...manifest,parts:manifest.parts.filter(p=>p.slot==="head")};
  // Network failure, partial registration and missing slots must all recover.
- for(const [label,bad] of [["503",null],["partial registration",badUrl],["missing slots",incomplete]]){
+ for(const [label,bad] of [["503",null],["partial registration",badUrl],["missing slots",incomplete],["stalled headers",null],["stalled body",null]]){
  const run=new Function("assert","manifest","bad","label",`return (async()=>{
  const parts=new Map(),bodies=new Map(),presets=new Map(),PARTS=["head","top","legs","feet"];
  let order=[];
@@ -1787,10 +1787,27 @@ async function checkInitialManifestRetry(source,manifest=require("node:fs").read
  const localStorage={getItem(){return '{"body":"f","colors":{"hair":"#123456"}}';}};
  const normalize=p=>p;
  const wear=async p=>{wears++;assert.equal(p.body,"f");assert.equal(p.colors.hair,"#123456");status="ready";return true;};
- const fetch=()=>{calls++;if(calls===1)return Promise.resolve(bad?{ok:true,json:async()=>bad}:{ok:false,status:503});
+ const timers=new Map();let timerId=0,aborts=0;
+ const setTimeout=(fn,ms)=>{assert.equal(ms,15000);timers.set(++timerId,fn);return timerId;};
+ const clearTimeout=id=>timers.delete(id);
+ class AbortController{constructor(){this.signal={aborted:false};}abort(){this.signal.aborted=true;aborts++;this.signal.onabort?.();}}
+ const stall=signal=>new Promise((resolve,reject)=>{if(signal)signal.onabort=()=>reject(Error("aborted"));});
+ const fetch=(url,options)=>{calls++;const signal=options?.signal;
+   if(calls===1){
+    if(label==="stalled headers")return stall(signal);
+    if(label==="stalled body")return Promise.resolve({ok:true,json:()=>stall(signal)});
+    return Promise.resolve(bad?{ok:true,json:async()=>bad}:{ok:false,status:503});
+   }
    return new Promise(resolve=>{unblock=()=>resolve({ok:true,json:async()=>manifest});});};
  `+source.slice(reg,regEnd)+source.slice(a,b)+source.slice(c,d)+`
+ if(label.startsWith("stalled")){
+  await Promise.resolve();await Promise.resolve();
+  assert.equal(timers.size,1,"stalled manifest must have a deadline");
+  for(const cb of timers.values())cb();
+ }
  assert.equal(await pending,false,label);
+ assert.equal(timers.size,0,"failure must clear the timer");
+ assert.equal(aborts,label.startsWith("stalled")?1:0);
  assert.equal(status,"failed");assert.equal(parts.size,0,label+" must not leave partial parts");
  assert.equal(bodies.size,0);assert.equal(presets.size,0);assert.deepEqual(order,[]);
  assert.deepEqual(clipNames,{});assert.deepEqual(unlocks,{});assert.equal(everyday,null);
@@ -1800,7 +1817,7 @@ async function checkInitialManifestRetry(source,manifest=require("node:fs").read
  assert.equal(status,"loading");assert.equal(error,"");const attempt=pending;
  open(false);assert.equal(calls,2,"duplicate clicks must share the same attempt");assert.equal(pending,attempt);
  assert.equal(toasts,2);assert.equal(dialog.open,false);
- unblock();assert.equal(await attempt,true);assert.equal(status,"ready");assert.equal(wears,1);
+ unblock();assert.equal(await attempt,true);assert.equal(status,"ready");assert.equal(wears,1);assert.equal(timers.size,0,"success must clear the timer");
  assert.equal(initialProfile.body,"f");assert.equal(parts.size,manifest.parts.length);assert.equal(dialog.open,false);
  assert.deepEqual(order,manifest.parts.map(p=>p.id),"retry must preserve network part indices");
  assert.deepEqual([...bodies.keys()],Object.keys(manifest.bodies));
