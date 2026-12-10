@@ -601,21 +601,24 @@
   K.scene.traverse(o=>{if(o!==P.mesh)track(o);});
 
   /* 플레이어 */
-  function attachPlayer(){
-   const host=P.mesh;if(!player||host===playerHost&&player.wrapper.parent===host)return;
+  function attachPlayer(next=player){
+   const host=P.mesh;if(!next||next===player&&host===playerHost&&next.wrapper.parent===host)return;
+   // Prepare and attach the replacement before changing the current host's fallback or anchors.
+   const compatible=!!(host?.userData?.figure&&host.userData.legL);
+   if(compatible){fit(next,1.75/Math.max(.001,host.scale.y));host.add(next.wrapper);}
+   else next.wrapper.removeFromParent();
    if(playerHost?.userData?.figure){playerHost.userData.figure.visible=true;setAnchor(playerHost,null);}
-   player.wrapper.removeFromParent();playerHost=null;
-   if(!host?.userData?.figure||!host.userData.legL)return;
-   host.add(player.wrapper);fit(player,1.75/Math.max(.001,host.scale.y));
+   playerHost=null;
+   if(!compatible)return;
    host.userData.figure.visible=false;playerHost=host;
-   setAnchor(host,player);
+   setAnchor(host,next);
   }
   let loads=0;
   let wearRequest=null;
   async function wear(p){
    const id=++loads;status="loading";error="";
+   let inst,owned=false;
    try{
-    let inst;
     if(sameParts(player?.parts,p)){
      wearRequest=null;inst=player;
     }else{
@@ -629,10 +632,15 @@
      if(wearRequest===request)wearRequest=null;
     }
     if(id!==loads){if(inst!==player)release(inst);return false;}
+    owned=inst!==player;
     paint(inst,p);
-    if(inst!==player){play(inst,"idle");inst.mixer.update(0);const old=player;player=inst;attachPlayer();if(old)release(old);}
+    if(owned){play(inst,"idle");inst.mixer.update(0);const old=player;attachPlayer(inst);player=inst;owned=false;if(old)release(old);}
     profile=p;status="ready";sendLook();return true;
-   }catch(e){if(id===loads){wearRequest=null;status=player?"ready":"failed";error=String(e.message||e);console.warn("Avatar fallback:",error);}return false;}
+   }catch(e){
+    // A successful make() is not a successful swap. Return the uncommitted rig on preparation/attach failure.
+    if(owned)release(inst);
+    if(id===loads){wearRequest=null;status=player?"ready":"failed";error=String(e.message||e);console.warn("Avatar fallback:",error);}return false;
+   }
   }
   function apply(raw){if(classic)return Promise.resolve(false);pending=wear(normalize(raw));return pending;}
   function persist(){

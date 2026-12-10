@@ -921,15 +921,15 @@ function checkPeerMotionReset(source,netSource){
 }
 
 async function checkPlayerRigSwap(source){
- const start=source.indexOf("  function attachPlayer(){"),end=source.indexOf("  function apply(raw)",start);
+ const start=source.indexOf("  function attachPlayer("),end=source.indexOf("  function apply(raw)",start);
  const anchorStart=source.indexOf(" function setAnchor("),anchorEnd=source.indexOf("\n",anchorStart);
  if(start<0||end<0||anchorStart<0||anchorEnd<0)throw Error("player rig swap functions not found");
  const run=new Function("assert",`return (async()=>{
-  const host=()=>({scale:{y:1},userData:{figure:{visible:true},legL:{}},add(w){w.parent=this;}});
+  const host=()=>({scale:{y:1},userData:{figure:{visible:true},legL:{}},add(w){w.parent=this;if(w.failAttach)throw Error("fixture local attach failed");}});
   const inst=name=>({parts:{name},wrapper:{parent:null,removeFromParent(){this.parent=null;}},mixer:{update(){}},headFrame:{name},hatFrame:{name},bodyFrame:{name},backFrame:{name}});
   const a=host(),b=host(),P={mesh:a},released=[];
   let player=inst("old"),playerHost=null,profile=null,status="",error="",resolveMake;const requests=[];const console={warn(){}};
-  const fit=()=>{},paint=(x,p)=>{x.painted=p;},play=()=>{},sendLook=()=>{},sameParts=(a,b)=>a?.name===b?.name;
+  const fit=()=>{},paint=(x,p)=>{if(x.failPaint)throw Error("fixture local paint failed");x.painted=p;},play=()=>{},sendLook=()=>{},sameParts=(a,b)=>a?.name===b?.name;
   const make=()=>new Promise((resolve,reject)=>{resolveMake=resolve;requests.push({resolve,reject});});
   const release=x=>{x.wrapper.removeFromParent();released.push(x);};
   `+source.slice(anchorStart,anchorEnd)+"\n"+source.slice(start,end)+`
@@ -980,6 +980,23 @@ async function checkPlayerRigSwap(source){
   const retry=wear({name:"eighth"});assert.equal(requests.length,count+6);
   const eighth=inst("eighth");requests[count+5].resolve(eighth);
   assert.equal(await retry,true);assert.equal(player,eighth);assert.equal(error,"");
+
+  // A GLB that finishes building can still fail while painting or attaching.
+  // Keep the previous confirmed rig/profile, including the fallback and anchors.
+  const paintFail=wear({name:"bad-paint"}),badPaint=inst("bad-paint");badPaint.failPaint=true;resolveMake(badPaint);
+  assert.equal(await paintFail,false);assert.equal(player,eighth);assert.equal(profile.name,"eighth");
+  assert.equal(released.filter(x=>x===badPaint).length,1,"failed new rig must be returned");
+  assert.equal(eighth.wrapper.parent,a);assert.equal(a.userData.figure.visible,false);
+  assert.equal(a.userData.propAnchor,eighth.headFrame);assert.equal(status,"ready");
+  const attachFail=wear({name:"bad-attach"}),badAttach=inst("bad-attach");badAttach.wrapper.failAttach=true;resolveMake(badAttach);
+  assert.equal(await attachFail,false);assert.equal(player,eighth,"failed attach must not replace the current player");
+  assert.equal(profile.name,"eighth");assert.equal(a.userData.propAnchor,eighth.headFrame);
+  assert.equal(a.userData.figure.visible,false);assert.equal(eighth.wrapper.parent,a);
+  assert.equal(badAttach.wrapper.parent,null);assert.equal(released.filter(x=>x===badAttach).length,1);
+  assert.equal(released.filter(x=>x===eighth).length,0);assert.equal(status,"ready");
+  const recover=wear({name:"bad-attach"}),recovered=inst("bad-attach");resolveMake(recovered);
+  assert.equal(await recover,true);assert.equal(player,recovered);assert.equal(a.userData.propAnchor,recovered.headFrame);
+  assert.equal(a.userData.figure.visible,false);assert.equal(released.filter(x=>x===eighth).length,1);
 
  })();`);
  await run(assert);
@@ -1644,7 +1661,7 @@ async function checkPeerHeight(source){
  try{
   require(path.join(root,"avatar-gltf-loader.js"));
   const ps=fs.readFileSync(path.join(root,"player.js"),"utf8"),a=ps.indexOf("    function sculpt("),b=ps.indexOf("    K.makeStudent =",a);
-  const p=source.indexOf("  function attachPlayer(){"),q=source.indexOf("  let loads=",p),d=source.indexOf("  function dress(c){"),e=source.indexOf("  function undress(key)",d);
+  const p=source.indexOf("  function attachPlayer("),q=source.indexOf("  let loads=",p),d=source.indexOf("  function dress(c){"),e=source.indexOf("  function undress(key)",d);
   const fitLine=source.split("\n").find(x=>x.includes(" function fit(inst,h)"));
   assert(a>=0&&b>a&&p>=0&&q>p&&d>=0&&e>d&&fitLine,"actual avatar attachment functions");
   const makeStudent=new Function("T",ps.slice(a,b)+"\nreturn makeStudent;")(T);
