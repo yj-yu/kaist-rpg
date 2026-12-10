@@ -1720,7 +1720,7 @@ async function checkPreviewLoadFeedback(source){
  const run=new Function("assert",`
  let released=0;const requests=[],hint={textContent:""};
  const dialog={querySelector:()=>hint},L=(a,b)=>b,K={};
- const sameParts=(a,b)=>a.id===b.id,paint=()=>{},wearProps=()=>{},fit=()=>{},play=()=>{};
+ const sameParts=(a,b)=>a.id===b.id,paint=(inst,p)=>{inst.painted=p;},wearProps=()=>{},fit=()=>{},play=()=>{};
  const release=()=>released++,make=p=>new Promise((resolve,reject)=>requests.push({p,resolve,reject}));
  const console={warn(){}},cancelAnimationFrame=()=>{};
  `+source.slice(a,b)+`
@@ -1742,6 +1742,26 @@ async function checkPreviewLoadFeedback(source){
   stageShow({id:"e"});stageClose();attach();stageShow({id:"f"});
   requests[4].reject(Error("closed failure"));await flush();assert(hint.textContent.includes("Updating preview"));
   requests[5].resolve(model("f"));await flush();assert.equal(stage.inst.parts.id,"f");assert(hint.textContent.includes("Drag"));
+  // Same skeleton, repeated edits before the GLB settles: do not build a rig per edit.
+  const before=requests.length;
+  stageShow({id:"g",color:"red"});stageShow({id:"g",color:"blue"});stageShow({id:"g",color:"green"});
+  assert.equal(requests.length,before+1,"same pending parts must share a preview build");
+  assert(hint.textContent.includes("Updating preview"));
+  requests[before].resolve(model("g"));await flush();
+  assert.equal(stage.inst.parts.id,"g");assert.equal(stage.inst.painted.color,"green","latest color must win");
+  assert(hint.textContent.includes("Drag"));
+  stageShow({id:"h"});stageShow({id:"g",color:"yellow"});
+  assert.equal(stage.inst.painted.color,"yellow");assert(hint.textContent.includes("Drag"));
+  const stale=requests[before+1];stale.resolve(model("h"));await flush();
+  assert.equal(stage.inst.parts.id,"g");assert.equal(stage.inst.painted.color,"yellow");
+  stageShow({id:"i"});requests[before+2].reject(Error("retry"));await flush();
+  assert(hint.textContent.includes("previous look"));
+  stageShow({id:"i",color:"pink"});assert.equal(requests.length,before+4,"failed pending parts must be retryable");
+  requests[before+3].resolve(model("i"));await flush();assert.equal(stage.inst.painted.color,"pink");
+  stageShow({id:"j"});const retired=requests[before+4];stageClose();attach();stageShow({id:"j",color:"white"});
+  assert.equal(requests.length,before+6,"reopened preview must not reuse a closed stage request");
+  retired.resolve(model("j"));await flush();assert(hint.textContent.includes("Updating preview"));
+  requests[before+5].resolve(model("j"));await flush();assert.equal(stage.inst.painted.color,"white");
  })();
  `);await run(assert);
 }
