@@ -1819,14 +1819,14 @@ async function checkPreviewLoadFeedback(source){
  const a=source.indexOf("  const stage={"),b=source.indexOf("  function preview()",a);
  if(a<0||b<0)throw Error("wardrobe stage lifecycle missing");
  const run=new Function("assert",`
- let released=0;const requests=[],hint={textContent:""};
+ let released=0,failPaint=false,failAdd=false;const requests=[],hint={textContent:""},returned=new Map();
  const dialog={querySelector:()=>hint},L=(a,b)=>b,K={};
- const sameParts=(a,b)=>a.id===b.id,paint=(inst,p)=>{inst.painted=p;},wearProps=()=>{},fit=()=>{},play=()=>{};
- const release=()=>released++,make=p=>new Promise((resolve,reject)=>requests.push({p,resolve,reject}));
+ const sameParts=(a,b)=>a.id===b.id,paint=(inst,p)=>{if(failPaint)throw Error("paint failure");inst.painted=p;},wearProps=()=>{},fit=()=>{},play=()=>{};
+ const release=inst=>{released++;returned.set(inst,(returned.get(inst)||0)+1);},make=p=>new Promise((resolve,reject)=>requests.push({p,resolve,reject}));
  const console={warn(){}},cancelAnimationFrame=()=>{};
  `+source.slice(a,b)+`
- const model=id=>({parts:{id},wrapper:{removeFromParent(){},position:{},scale:{y:1}},clip:"idle"});
- const attach=()=>{stage.renderer={dispose(){}};stage.scene={add(){}};hint.textContent=previewHint();};
+ const model=id=>({parts:{id},wrapper:{parent:null,removeFromParent(){this.parent=null;},position:{},scale:{y:1}},clip:"idle"});
+ const attach=()=>{stage.renderer={dispose(){}};stage.scene={add(w){w.parent=this;if(failAdd)throw Error("attach failure");}};hint.textContent=previewHint();};
  const flush=async()=>{await Promise.resolve();await Promise.resolve();await Promise.resolve();};
  return (async()=>{
   attach();stageShow({id:"a"});const initialLoading=hint.textContent;
@@ -1863,6 +1863,21 @@ async function checkPreviewLoadFeedback(source){
   assert.equal(requests.length,before+6,"reopened preview must not reuse a closed stage request");
   retired.resolve(model("j"));await flush();assert(hint.textContent.includes("Updating preview"));
   requests[before+5].resolve(model("j"));await flush();assert.equal(stage.inst.painted.color,"white");
+  // A loaded GLB can still fail while preparing or attaching its preview.
+  const good=stage.inst;
+  failPaint=true;stageShow({id:"k"});const badPaint=model("k");requests.at(-1).resolve(badPaint);await flush();failPaint=false;
+  assert.equal(stage.inst,good,"paint failure must preserve the last good preview");
+  assert.equal(good.wrapper.parent,stage.scene);assert.equal(returned.get(badPaint),1,"failed paint rig must be returned once");
+  assert(hint.textContent.includes("previous look"));assert.equal(stage.request,null);
+  failAdd=true;stageShow({id:"k"});const badAdd=model("k");requests.at(-1).resolve(badAdd);await flush();failAdd=false;
+  assert.equal(stage.inst,good,"attach failure must preserve the last good preview");
+  assert.equal(good.wrapper.parent,stage.scene);assert.equal(badAdd.wrapper.parent,null);assert.equal(returned.get(badAdd),1);
+  assert(hint.textContent.includes("previous look"));assert.equal(stage.request,null);
+  failPaint=true;stageShow({id:"j",color:"black"});failPaint=false;
+  assert.equal(stage.inst,good);assert(hint.textContent.includes("previous look"));
+  stageShow({id:"j",color:"gold"});assert.equal(good.painted.color,"gold");assert(hint.textContent.includes("Drag"));
+  stageShow({id:"k"});const recovered=model("k");requests.at(-1).resolve(recovered);await flush();
+  assert.equal(stage.inst,recovered);assert.equal(returned.get(good),1);assert.equal(returned.get(recovered),undefined);assert(hint.textContent.includes("Drag"));
  })();
  `);await run(assert);
 }

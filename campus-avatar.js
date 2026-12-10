@@ -944,15 +944,20 @@
    if(!stage.renderer)return;
    if(stage.inst&&sameParts(stage.inst.parts,p)){
     stage.token++;stage.request=null;
-    paint(stage.inst,p);wearProps(stage.inst,K.style?.worn?.()||[],true);setPreviewState("ready");return;
+    try{paint(stage.inst,p);wearProps(stage.inst,K.style?.worn?.()||[],true);setPreviewState("ready");}
+    catch(e){setPreviewState("failed");console.warn("Avatar preview:",e.message||e);}return;
    }
    // Color, face and accessory edits need the same skeleton, even while its GLB is loading.
    // Keep one in-flight preview build and paint the newest selection when it arrives.
    if(stage.request&&sameParts(stage.request.profile,p)){stage.request.profile=p;return;}
    const id=++stage.token,request=stage.request={profile:p};
-   const swap=inst=>{if(id!==stage.token){release(inst);return;}stage.request=null;paint(inst,request.profile);
-    if(stage.inst&&stage.inst!==inst){stage.inst.wrapper.removeFromParent();release(stage.inst);}
-    stage.inst=inst;wearProps(inst,K.style?.worn?.()||[],true);fit(inst,1.75);inst.wrapper.position.y=-inst.minY*inst.wrapper.scale.y;stage.scene.add(inst.wrapper);if(inst.clip!=="idle"){inst.clip=null;play(inst,"idle");}setPreviewState("ready");};
+   const swap=inst=>{if(id!==stage.token){release(inst);return;}stage.request=null;
+    // Prepare the replacement while the previous preview is still usable.
+    try{paint(inst,request.profile);wearProps(inst,K.style?.worn?.()||[],true);fit(inst,1.75);inst.wrapper.position.y=-inst.minY*inst.wrapper.scale.y;
+     if(inst.clip!=="idle"){inst.clip=null;play(inst,"idle");}stage.scene.add(inst.wrapper);}
+    catch(e){inst.wrapper.removeFromParent();release(inst);throw e;}
+    const old=stage.inst;stage.inst=inst;
+    if(old&&old!==inst){old.wrapper.removeFromParent();release(old);}setPreviewState("ready");};
    setPreviewState("loading");
    make(p).then(swap).catch(e=>{
     // An older request can fail after a new selection or after the preview closes.
