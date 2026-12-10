@@ -2004,7 +2004,7 @@ function checkLookDelivery(source){
  if(a<0||b<0)throw Error("look delivery handlers not found");
  const run=new Function("assert",`const timers=new Map(),handlers={},calls=[];let timerId=0,mode="false",profile={id:"a"};
  const setTimeout=(fn,ms)=>{assert.equal(ms,1000);timers.set(++timerId,fn);return timerId;},clearTimeout=id=>timers.delete(id);
- const K={net:{online:true,look(list,home){calls.push([list.join(","),home]);if(mode==="throw")throw Error("socket closed");return mode==="ok";}},on(name,fn){handlers[name]=fn;},style:{worn:()=>["hat"]},travel:{home:()=>"kaist"}};
+ let worn=["hat"],home="kaist";const K={net:{online:true,look(list,home){calls.push([list.join(","),home]);if(mode==="throw")throw Error("socket closed");return mode==="ok";}},on(name,fn){handlers[name]=fn;},style:{worn:()=>worn},travel:{home:()=>home}};
  const classic=false,isCode=x=>x.startsWith("av:"),encode=(p,list)=>["av:"+p.id,...list];
  `+source.slice(a,b)+`
  const fire=()=>{assert.equal(timers.size,1);const [id,fn]=timers.entries().next().value;timers.delete(id);fn();};
@@ -2017,6 +2017,17 @@ function checkLookDelivery(source){
  K.net.online=true;mode="ok";handlers.netStatus();assert.equal(lastSent,"av:d,hat");assert.equal(calls.at(-1)[0],"av:d,hat");
  profile={id:"e"};mode="false";let count=calls.length;sendLook();fire();fire();fire();assert.equal(calls.length,count+4);assert.equal(timers.size,0,"persistent failure must not poll forever");
  profile={id:"f"};mode="ok";sendLook();assert.equal(lastSent,"av:f,hat");assert.equal(timers.size,0);
+ // campus-social sends on the style event without going through sendLook().
+ worn=["glasses"];assert.equal(K.net.look(worn,home),true);assert.equal(lastSent,"av:f,glasses");
+ worn=["hat"];sendLook();assert.equal(calls.at(-1)[0],"av:f,hat","returning to a previously sent outfit must update peers");
+ worn=["glasses"];mode="throw";assert.doesNotThrow(()=>K.net.look(worn,home),"style event must not throw on a closed socket");
+ assert.equal(timers.size,1);mode="ok";fire();assert.equal(lastSent,"av:f,glasses");
+ home="other";sendLook();assert.equal(calls.at(-1)[1],"other","same outfit in a different home must be sent");
+ profile={id:"g"};mode="false";sendLook();fire();fire();fire();assert.equal(timers.size,0);
+ profile={id:"f"};sendLook();assert.equal(timers.size,0);
+ profile={id:"g"};sendLook();assert.equal(timers.size,1,"a new selection after reverting gets a fresh retry budget");
+ mode="ok";fire();assert.equal(lastSent,"av:g,glasses");assert.equal(timers.size,0);
+
  `);run(assert);
 }
 

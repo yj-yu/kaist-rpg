@@ -677,24 +677,34 @@
   }
 
   /* 멀티: 내 모양을 look 칸에 실어 보낸다 */
-  let wrapped=null,lastSent="",lookRetryCode="",lookRetryCount=0,lookRetryTimer=null;
+  let wrapped=null,lastSent="",lastHome="",lookRetryCode="",lookRetryHome="",lookRetryCount=0,lookRetryTimer=null;
+  function cancelLookTimer(){
+   if(lookRetryTimer!==null){clearTimeout(lookRetryTimer);lookRetryTimer=null;}
+  }
   function wrapNet(){
    const n=K.net;if(!n?.look||wrapped===n)return;wrapped=n;const orig=n.look.bind(n);
-   n.look=(list,home)=>{const rest=(Array.isArray(list)?list:[]).filter(x=>!isCode(x));if(!profile||classic)return orig(rest.slice(0,3),home);return orig(encode(profile,K.style?.worn?.()||rest).slice(0,3),home);};
+   n.look=(list,home)=>{
+    const rest=(Array.isArray(list)?list:[]).filter(x=>!isCode(x));
+    if(!profile||classic)return orig(rest.slice(0,3),home);
+    // Both the wardrobe and campus-social style events use the same delivery state.
+    return deliverLook(n,orig,encode(profile,K.style?.worn?.()||rest).slice(0,3),home);
+   };
   }
-  // Network failure must not fail an already applied local appearance.
-  // Only deduplicate successful sends; retry the latest look briefly.
-  function sendLook(){
-   if(lookRetryTimer!==null){clearTimeout(lookRetryTimer);lookRetryTimer=null;}
-   wrapNet();const n=K.net;if(!n?.online||!profile)return;
-   const list=K.style?.worn?.()||[],code=encode(profile,list).join();
-   if(code===lastSent)return;
-   if(code!==lookRetryCode){lookRetryCode=code;lookRetryCount=0;}
-   let sent=false;try{sent=n.look(list,K.travel?.home?.())===true;}catch(_){}
-   if(sent){lastSent=code;lookRetryCount=0;return;}
+  function deliverLook(n,orig,list,home){
+   cancelLookTimer();if(!n.online)return false;
+   const code=list.join();home=home||"";
+   if(code!==lookRetryCode||home!==lookRetryHome){lookRetryCode=code;lookRetryHome=home;lookRetryCount=0;}
+   if(code===lastSent&&home===lastHome)return true;
+   let sent=false;try{sent=orig(list,home)===true;}catch(_){}
+   if(sent){lastSent=code;lastHome=home;lookRetryCount=0;return true;}
    if(lookRetryCount<3){lookRetryCount++;lookRetryTimer=setTimeout(sendLook,1000);}
+   return false;
   }
-  K.on?.("netStatus",()=>{lastSent="";lookRetryCode="";lookRetryCount=0;sendLook();});
+  function sendLook(){
+   wrapNet();const n=K.net;if(!n?.online||!profile){cancelLookTimer();return;}
+   n.look(K.style?.worn?.()||[],K.travel?.home?.());
+  }
+  K.on?.("netStatus",()=>{lastSent="";lastHome="";lookRetryCode="";lookRetryHome="";lookRetryCount=0;sendLook();});
   K.on?.("levelup",e=>{const opened=Object.entries(unlocks).filter(([,lv])=>lv===e?.level).map(([o])=>o);
    if(opened.length&&!classic)K.toast?.(L("새 옷이 열렸어요! 내 생활 → 꾸미기에서 입어 보세요.","New outfits unlocked! Try them in My life → Wardrobe."));});
 
