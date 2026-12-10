@@ -2,16 +2,17 @@
 const assert=require("node:assert/strict");
 
 async function checkPeerRigLifecycle(source,netSource){
- const a=source.indexOf("  function candidates(){"),b=source.indexOf("  function animateRig(",a);
+ const a=source.indexOf("  function candidates(){"),b=source.indexOf("  function animateCrowd(",a);
  const n=netSource.indexOf("    function removePeer("),m=netSource.indexOf("    function updateCabSeats(",n);
  if(a<0||b<0||n<0||m<0)throw Error("peer lifecycle functions not found");
  const run=new Function("assert",`return (async()=>{
   const rigs=new Set(),dressed=new Map(),loading=new Map(),peers=new Map(),wanted=new Set(),handlers={},releases=[];
   let resolveMake,rejectMake,now=0,attempts=0;
   const performance={now:()=>now};
-  const make=()=>new Promise((resolve,reject)=>{attempts++;resolveMake=resolve;rejectMake=reject;}),paint=(inst,look)=>{inst.painted=look;},play=()=>{},wearProps=()=>{},fit=(inst,h)=>{inst.fitHeight=h;},setAnchor=(host,inst)=>{host.userData.anchor=inst;},setAvatarShadows=inst=>{if(inst.failAttach)throw Error("fixture attach failed");};
+  const make=()=>new Promise((resolve,reject)=>{attempts++;resolveMake=resolve;rejectMake=reject;}),paint=(inst,look)=>{if(inst.failPaint)throw Error("fixture paint failed");inst.painted=look;},play=()=>{},wearProps=()=>{},fit=(inst,h)=>{inst.fitHeight=h;},setAnchor=(host,inst)=>{host.userData.anchor=inst;},setAvatarShadows=inst=>{if(inst.failAttach)throw Error("fixture attach failed");};
   const release=inst=>releases.push(inst),lookOf=c=>c.obj.pose?.look||{style:[]},sameParts=(a,b)=>a.head===b.head,low=false;
-  const T={Vector3:class{distanceTo(){return 1;}}},scratch=new T.Vector3(),cam={position:{}},P={mesh:{}};
+  const T={Vector3:class{x=0;z=0;distanceTo(){return 1;}copy(v){this.x=v.x;this.z=v.z;}}},scratch=new T.Vector3(),cam={position:{}},P={mesh:{}};
+  let ticks=0;const tick=()=>ticks++,sit=()=>{},seatAmount=()=>0;
   const scene={visible:true,remove(g){g.parent=null;},add(){}},K={scene,net:{peers},combat:{pedestrians:[]},on(n,f){handlers[n]=f;},emit(n,x){handlers[n]?.(x);}};
   const shown=o=>{for(let p=o;p;p=p.parent){if(!p.visible)return false;if(p===scene)return true;}return false;};
   const budget={peer:6,other:4,crowd:10},range={peer:140,other:90,crowd:60},clearProxy=()=>{};
@@ -157,6 +158,35 @@ async function checkPeerRigLifecycle(source,netSource){
   assert.equal(dressed.has(wc.key),false);assert.equal(loading.has(wc.key),false);
   assert.equal(releases.filter(r=>r===badWalkerRig).length,1);
   K.combat.pedestrians.splice(0);wanted.delete(wc.key);
+
+  // An already attached remote rig can fail during a color-only update.
+  const recolor=add("recolor"),other=add("unaffected");
+  recolor.pose.look={head:"old",color:"red"};other.pose.look={head:"other",color:"red"};
+  const cc2=candidates().find(c=>c.obj===recolor),oc=candidates().find(c=>c.obj===other);
+  wanted.add(cc2.key);wanted.add(oc.key);
+  dress(cc2);const colorRig={wrapper:{},parts:{head:"old"}};resolveMake(colorRig);
+  await Promise.resolve();await Promise.resolve();
+  dress(oc);const otherRig={wrapper:{},parts:{head:"other"}};resolveMake(otherRig);
+  await Promise.resolve();await Promise.resolve();
+  const rec=dressed.get(cc2.key),otherRec=dressed.get(oc.key);
+  recolor.pose.look={head:"old",color:"blue"};
+  animateRig(rec,.05);assert.equal(colorRig.painted.color,"blue");assert.equal(dressed.get(cc2.key),rec);
+  colorRig.failPaint=true;recolor.pose.look={head:"old",color:"green"};
+  animateRig(rec,.05);
+  assert.equal(dressed.has(cc2.key),false,"failed remote recolor must restore the classic figure");
+  assert.equal(cc2.host.userData.figure.visible,true);assert.equal(cc2.host.userData.anchor,null);
+  assert.equal(releases.filter(x=>x===colorRig).length,1);
+  const priorTicks=ticks;animateRig(otherRec,.05);assert.equal(ticks,priorTicks+1,"other peers keep animating");
+  const recolorAttempts=attempts;dress(cc2);assert.equal(attempts,recolorAttempts,"failed recolor must back off");
+  recolor.pose.look={head:"old",color:"yellow"};now+=400;dress(cc2);assert.equal(attempts,recolorAttempts);
+  recolor.pose.look={head:"new",color:"green"};dress(cc2);assert.equal(attempts,recolorAttempts+1);
+  const fixed={wrapper:{},parts:{head:"new"}};resolveMake(fixed);await Promise.resolve();await Promise.resolve();
+  assert.equal(dressed.get(cc2.key).inst,fixed);assert.equal(cc2.host.userData.figure.visible,false);
+  undress(cc2.key);recolor.pose.look={head:"old",color:"green"};dress(cc2);assert.equal(attempts,recolorAttempts+1);
+  now+=10000;dress(cc2);assert.equal(attempts,recolorAttempts+2);
+  const retryRig={wrapper:{},parts:{head:"old"}};resolveMake(retryRig);await Promise.resolve();await Promise.resolve();
+  assert.equal(dressed.get(cc2.key).inst,retryRig);removePeer(recolor);removePeer(other);
+  assert.equal(dressed.size,0);assert.equal(loading.size,0);
 
  })();`);
  await run(assert);

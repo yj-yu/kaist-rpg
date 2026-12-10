@@ -702,6 +702,11 @@
   }
   // A missing or temporarily unavailable GLB must not restart a crowd load every scan (400 ms).
   const dressRetry=new WeakMap();
+  function backOffDress(key,look,e){
+   const now=performance.now(),retries=(dressRetry.get(key)||[]).filter(r=>r.until>now&&!sameParts(r.look,look));
+   retries.push({look,until:now+10000});dressRetry.set(key,retries);
+   console.warn("Avatar crowd fallback:",e.message||e);
+  }
   function dress(c){
    if(dressed.has(c.key)||loading.has(c.key))return;
    // A slow build still consumes its kind's budget even after it leaves range
@@ -745,9 +750,7 @@
     }
    }).catch(e=>{
     loading.delete(c.key);
-    const now=performance.now(),retries=(dressRetry.get(c.key)||[]).filter(r=>r.until>now&&!sameParts(r.look,look));
-    retries.push({look,until:now+10000});dressRetry.set(c.key,retries);
-    console.warn("Avatar crowd fallback:",e.message||e);
+    backOffDress(c.key,look,e);
    });
   }
   function undress(key){
@@ -788,7 +791,10 @@
    else if(r.speed>4.2){clip="run";rate=Math.min(1.5,Math.max(.85,r.speed/9));}
    else if(r.speed>.35){clip="walk";rate=Math.min(1.5,Math.max(.7,r.speed/4));}
    if(r.kind==="peer"){const look=lookOf(r),k=JSON.stringify(look);if(k!==r.lookKey){
-    if(sameParts(look,r.inst.parts)){paint(r.inst,look);r.lookKey=k;}else{undress(host);return;}}}
+    if(!sameParts(look,r.inst.parts)){undress(host);return;}
+    // Restore the classic proxy after a failed recolor; do not throw out of the frame callback.
+    try{paint(r.inst,look);r.lookKey=k;}
+    catch(e){undress(host);backOffDress(host,look,e);return;}}}
    play(r.inst,clip,rate,host,clip==="death"?.22:0);tick(r.inst,dt);sit(r.inst,clip==="death"?0:seat);
   }
   function animateCrowd(r,dt){
