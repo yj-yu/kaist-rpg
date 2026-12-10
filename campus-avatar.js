@@ -611,15 +611,28 @@
    setAnchor(host,player);
   }
   let loads=0;
+  let wearRequest=null;
   async function wear(p){
    const id=++loads;status="loading";error="";
    try{
-    const inst=sameParts(player?.parts,p)?player:await make(p);
+    let inst;
+    if(sameParts(player?.parts,p)){
+     wearRequest=null;inst=player;
+    }else{
+     // Reuse an in-flight skeleton for color, face or confirmation edits.
+     // Only its latest caller owns the result and may attach or release it.
+     let request=wearRequest;
+     if(!request||!sameParts(request.profile,p))wearRequest=request={profile:p,promise:make(p),id};
+     request.id=id;
+     inst=await request.promise;
+     if(request.id!==id)return false;
+     if(wearRequest===request)wearRequest=null;
+    }
     if(id!==loads){if(inst!==player)release(inst);return false;}
     paint(inst,p);
     if(inst!==player){play(inst,"idle");inst.mixer.update(0);const old=player;player=inst;attachPlayer();if(old)release(old);}
     profile=p;status="ready";sendLook();return true;
-   }catch(e){if(id===loads){status=player?"ready":"failed";error=String(e.message||e);console.warn("Avatar fallback:",error);}return false;}
+   }catch(e){if(id===loads){wearRequest=null;status=player?"ready":"failed";error=String(e.message||e);console.warn("Avatar fallback:",error);}return false;}
   }
   function apply(raw){if(classic)return Promise.resolve(false);pending=wear(normalize(raw));return pending;}
   function persist(){

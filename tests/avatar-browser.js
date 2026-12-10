@@ -874,9 +874,9 @@ async function checkPlayerRigSwap(source){
   const host=()=>({scale:{y:1},userData:{figure:{visible:true},legL:{}},add(w){w.parent=this;}});
   const inst=name=>({parts:{name},wrapper:{parent:null,removeFromParent(){this.parent=null;}},mixer:{update(){}},headFrame:{name},hatFrame:{name},bodyFrame:{name},backFrame:{name}});
   const a=host(),b=host(),P={mesh:a},released=[];
-  let player=inst("old"),playerHost=null,profile=null,status="",error="",resolveMake;
-  const fit=()=>{},paint=()=>{},play=()=>{},sendLook=()=>{},sameParts=(a,b)=>a?.name===b?.name;
-  const make=()=>new Promise(resolve=>{resolveMake=resolve;});
+  let player=inst("old"),playerHost=null,profile=null,status="",error="",resolveMake;const requests=[];const console={warn(){}};
+  const fit=()=>{},paint=(x,p)=>{x.painted=p;},play=()=>{},sendLook=()=>{},sameParts=(a,b)=>a?.name===b?.name;
+  const make=()=>new Promise((resolve,reject)=>{resolveMake=resolve;requests.push({resolve,reject});});
   const release=x=>{x.wrapper.removeFromParent();released.push(x);};
   `+source.slice(anchorStart,anchorEnd)+"\n"+source.slice(start,end)+`
   attachPlayer();const first=player;
@@ -897,6 +897,36 @@ async function checkPlayerRigSwap(source){
   assert.equal(await last,true);assert.equal(b.userData.figure.visible,true);assert.equal(b.userData.propAnchor,null);
   assert.equal(fourth.wrapper.parent,null);assert.equal(released[2],third);
   P.mesh=a;attachPlayer();assert.equal(a.userData.figure.visible,false);assert.equal(a.userData.propAnchor,fourth.headFrame);assert.equal(fourth.wrapper.parent,a);
+  const count=requests.length;
+  const red=wear({name:"fifth",color:"red"}),blue=wear({name:"fifth",color:"blue"}),confirm=wear({name:"fifth",color:"green"});
+  assert.equal(requests.length,count+1,"same pending local parts must share a single build");
+  const fifth=inst("fifth");requests[count].resolve(fifth);
+  assert.equal(await red,false);assert.equal(await blue,false);assert.equal(await confirm,true);
+  assert.equal(player,fifth);assert.equal(profile.color,"green");assert.equal(fifth.painted.color,"green");
+  assert.equal(released.filter(x=>x===fifth).length,0);
+  // Cancel to the currently attached model while a shared build is pending.
+  const sixA=wear({name:"sixth"}),sixB=wear({name:"sixth",color:"yellow"});
+  assert.equal(await wear({name:"fifth",color:"green"}),true);
+  const sixth=inst("sixth");requests[count+1].resolve(sixth);
+  assert.equal(await sixA,false);assert.equal(await sixB,false);
+  assert.equal(released.filter(x=>x===sixth).length,1,"superseded shared rig released exactly once");
+  assert.equal(player,fifth);
+  // A different request must not be erased by an earlier failed shared request.
+  const failA=wear({name:"missing"}),failB=wear({name:"missing",color:"red"});
+  const seven=wear({name:"seventh"});requests[count+2].reject(Error("old failure"));
+  assert.equal(await failA,false);assert.equal(await failB,false);assert.equal(status,"loading");
+  const sevenConfirm=wear({name:"seventh",color:"blue"});
+  assert.equal(requests.length,count+4);
+  const seventh=inst("seventh");requests[count+3].resolve(seventh);
+  assert.equal(await seven,false);assert.equal(await sevenConfirm,true);
+  assert.equal(player,seventh);assert.equal(profile.color,"blue");
+  // A failed current build must remain retryable.
+  const bad=wear({name:"eighth"});requests[count+4].reject(Error("retry"));
+  assert.equal(await bad,false);assert.equal(status,"ready");assert.equal(error,"retry");
+  const retry=wear({name:"eighth"});assert.equal(requests.length,count+6);
+  const eighth=inst("eighth");requests[count+5].resolve(eighth);
+  assert.equal(await retry,true);assert.equal(player,eighth);assert.equal(error,"");
+
  })();`);
  await run(assert);
 }
