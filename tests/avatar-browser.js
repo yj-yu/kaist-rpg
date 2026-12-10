@@ -9,7 +9,7 @@ async function checkPeerRigLifecycle(source,netSource){
   const rigs=new Set(),dressed=new Map(),loading=new Map(),peers=new Map(),wanted=new Set(),handlers={},releases=[];
   let resolveMake,rejectMake,now=0,attempts=0;
   const performance={now:()=>now};
-  const make=()=>new Promise((resolve,reject)=>{attempts++;resolveMake=resolve;rejectMake=reject;}),paint=(inst,look)=>{inst.painted=look;},play=()=>{},wearProps=()=>{},fit=(inst,h)=>{inst.fitHeight=h;},setAnchor=()=>{},setAvatarShadows=()=>{};
+  const make=()=>new Promise((resolve,reject)=>{attempts++;resolveMake=resolve;rejectMake=reject;}),paint=(inst,look)=>{inst.painted=look;},play=()=>{},wearProps=()=>{},fit=(inst,h)=>{inst.fitHeight=h;},setAnchor=(host,inst)=>{host.userData.anchor=inst;},setAvatarShadows=inst=>{if(inst.failAttach)throw Error("fixture attach failed");};
   const release=inst=>releases.push(inst),lookOf=c=>c.obj.pose?.look||{style:[]},sameParts=(a,b)=>a.head===b.head,low=false;
   const T={Vector3:class{distanceTo(){return 1;}}},scratch=new T.Vector3(),cam={position:{}},P={mesh:{}};
   const scene={visible:true,remove(g){g.parent=null;},add(){}},K={scene,net:{peers},combat:{pedestrians:[]},on(n,f){handlers[n]=f;},emit(n,x){handlers[n]?.(x);}};
@@ -134,6 +134,29 @@ async function checkPeerRigLifecycle(source,netSource){
   await Promise.resolve();await Promise.resolve();assert.equal(dressed.has(nextC.key),true);removePeer(next);
   assert.equal(loading.size,0);assert.equal(dressed.size,0);
 
+  // A built rig may fail during attachment (e.g. after a graphics error).
+  // It must not leave an invisible classic proxy or leak a skeleton.
+  const broken=add("attach-failure"),bc=candidates()[0];wanted.add(bc.key);
+  const failRig={wrapper:{},failAttach:true};dress(bc);resolveMake(failRig);
+  await Promise.resolve();await Promise.resolve();await Promise.resolve();
+  assert.equal(dressed.has(bc.key),false);
+  assert.equal(loading.has(bc.key),false);
+  assert.equal(bc.host.userData.figure.visible,true,"failed attachment must keep the classic figure");
+  assert.equal(bc.host.userData.anchor,null,"failed attachment must restore the classic anchor");
+  assert.equal(releases.filter(r=>r===failRig).length,1,"return the failed rig exactly once");
+  const failCount=attempts;dress(bc);assert.equal(attempts,failCount,"failed attachment must back off");
+  now+=10000;dress(bc);const retried={wrapper:{}};resolveMake(retried);
+  await Promise.resolve();await Promise.resolve();assert.equal(dressed.get(bc.key).inst,retried);
+  assert.equal(bc.host.userData.figure.visible,false);removePeer(broken);
+
+  const failedWalker={position:{distanceTo(){return 1;}},driver:false};
+  K.combat.pedestrians.push(failedWalker);const wc=candidates()[0];wanted.add(wc.key);dress(wc);
+  const badWalkerRig={wrapper:{},failAttach:true};resolveMake(badWalkerRig);
+  await Promise.resolve();await Promise.resolve();await Promise.resolve();
+  assert.equal(!!failedWalker.avatarDressed,false,"failed crowd rig must keep the classic crowd visible");
+  assert.equal(dressed.has(wc.key),false);assert.equal(loading.has(wc.key),false);
+  assert.equal(releases.filter(r=>r===badWalkerRig).length,1);
+  K.combat.pedestrians.splice(0);wanted.delete(wc.key);
 
  })();`);
  await run(assert);

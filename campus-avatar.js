@@ -714,14 +714,25 @@
      if(!sameParts(look,latest)){release(inst);return;}
      look=latest; // Colors and facial details can use the skeleton that just finished loading.
     }
-    paint(inst,look);play(inst,"idle");if(c.kind!=="peer")wearProps(inst,look.style,false);
-    const rec={inst,kind:c.kind,obj:c.obj,host:c.host,last:new T.Vector3(),speed:0,first:true,lookKey:JSON.stringify(look)};
-    // Peers use the same scaled classic host as the local player; do not apply its scale twice.
-    if(c.host){c.host.add(inst.wrapper);fit(inst,c.kind==="peer"?1.75/Math.max(.001,c.host.scale.y):1.75);c.host.userData.figure.visible=false;setAnchor(c.host,inst);}
-    else{K.scene.add(inst.wrapper);c.obj.avatarDressed=true;}
-    // 그림자는 내 캐릭터와 멀티 친구만(보행자까지 그리면 그림자 그리기 호출이 배로 는다)
-    setAvatarShadows(inst,!low&&c.kind==="peer");
-    dressed.set(c.key,rec);
+    // Keep the classic figure until the new rig is fully prepared. If an
+    // attachment fails after make(), return the rig and restore its fallback.
+    let attached=false;
+    try{
+     paint(inst,look);play(inst,"idle");if(c.kind!=="peer")wearProps(inst,look.style,false);
+     const rec={inst,kind:c.kind,obj:c.obj,host:c.host,last:new T.Vector3(),speed:0,first:true,lookKey:JSON.stringify(look)};
+     // Peers use the same scaled classic host as the local player; do not apply its scale twice.
+     if(c.host){attached=true;c.host.add(inst.wrapper);fit(inst,c.kind==="peer"?1.75/Math.max(.001,c.host.scale.y):1.75);setAnchor(c.host,inst);}
+     else{attached=true;K.scene.add(inst.wrapper);}
+     // 그림자는 내 캐릭터와 멀티 친구만(보행자까지 그리면 그림자 그리기 호출이 배로 는다)
+     setAvatarShadows(inst,!low&&c.kind==="peer");
+     if(c.host)c.host.userData.figure.visible=false;else c.obj.avatarDressed=true;
+     dressed.set(c.key,rec);
+    }catch(e){
+     if(attached&&c.host?.userData?.figure){c.host.userData.figure.visible=true;setAnchor(c.host,null);}
+     if(c.kind==="crowd")c.obj.avatarDressed=false;
+     release(inst);
+     throw e;
+    }
    }).catch(e=>{
     loading.delete(c.key);
     const now=performance.now(),retries=(dressRetry.get(c.key)||[]).filter(r=>r.until>now&&!sameParts(r.look,look));
