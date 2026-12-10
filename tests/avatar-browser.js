@@ -1968,7 +1968,39 @@ async function checkPreviewLoadFeedback(source){
  `);await run(assert);
 }
 
+async function checkGltfTransferRetry(source){
+ const a=source.indexOf(" const loader=new T.GLTFLoader(),files=new Map();"),b=source.indexOf(" const isSkin=",a);
+ if(a<0||b<0)throw Error("GLB loader fixture not found");
+ const run=new Function("assert","URL",`return (async()=>{
+  const ROOT=new URL("https://example.test/kaist/avatar-assets/"),u=ROOT.href+"body.glb?v=qa";
+  let calls=0,parses=0,legacy=0,mode="headers",nextTimer=0,lastSignal,failParse=false;
+  const timers=new Map(),setTimeout=(fn,ms)=>{assert.equal(ms,30000);timers.set(++nextTimer,fn);return nextTimer;},clearTimeout=id=>timers.delete(id);
+  const AbortController=class{constructor(){this.signal={aborted:false,callback:null};}abort(){this.signal.aborted=true;this.signal.callback?.();}};
+  const blocked=signal=>new Promise((resolve,reject)=>{signal.callback=()=>reject(Error("aborted"));});
+  const bytes=new ArrayBuffer(8),decoded={scene:{}};
+  const fetch=async(url,options)=>{calls++;lastSignal=options.signal;assert.equal(url,u);assert.equal(options.credentials,"same-origin");
+   if(mode==="headers")return blocked(lastSignal);
+   return {ok:mode!=="http",status:503,arrayBuffer:()=>mode==="body"?blocked(lastSignal):Promise.resolve(bytes)};
+  };
+  const T={GLTFLoader:class{loadAsync(){legacy++;return new Promise(()=>{});}async parseAsync(data,path){parses++;assert.equal(data,bytes);assert.equal(path,ROOT.href);if(failParse)throw Error("decode");return decoded;}},LoaderUtils:{extractUrlBase:x=>x.slice(0,x.lastIndexOf("/")+1)}};
+  `+source.slice(a,b)+`
+  const flush=async()=>{for(let i=0;i<8;i++)await Promise.resolve();};
+  const expire=()=>{assert.equal(timers.size,1,"pending GLB needs one real transfer deadline");[...timers.values()][0]();};
+  const first=fetchGltf(u);assert.equal(fetchGltf(u),first,"in-flight requests share one transfer");
+  await flush();expire();await assert.rejects(first,/aborted/);
+  assert.equal(lastSignal.aborted,true);assert.equal(timers.size,0);assert.equal(files.has(u),false);assert.equal(parses,0);
+  mode="body";const second=fetchGltf(u);await flush();expire();await assert.rejects(second,/aborted/);
+  assert.equal(lastSignal.aborted,true);assert.equal(files.has(u),false);assert.equal(timers.size,0);assert.equal(parses,0);
+  mode="http";await assert.rejects(fetchGltf(u),/503/);assert.equal(files.has(u),false);assert.equal(timers.size,0);
+  mode="ok";failParse=true;await assert.rejects(fetchGltf(u),/decode/);assert.equal(files.has(u),false);assert.equal(timers.size,0);
+  failParse=false;const retry=fetchGltf(u);assert.equal(await retry,decoded);assert.equal(fetchGltf(u),retry);assert.equal(await fetchGltf(u),decoded);
+  assert.equal(calls,5);assert.equal(parses,2);assert.equal(timers.size,0);assert.equal(lastSignal.aborted,false);
+  const external="https://cdn.example.test/custom.glb";assert.equal(fetchGltf(external),fetchGltf(external));assert.equal(legacy,1);assert.equal(calls,5);
+ })();`);await run(assert,URL);
+}
+
 module.exports=async({browser,base,out})=>{
+ await checkGltfTransferRetry(avatarSource);
  checkPreviewLifecycle(avatarSource);
  await checkPreviewLoadFeedback(avatarSource);
  await checkWardrobeClose(avatarSource);

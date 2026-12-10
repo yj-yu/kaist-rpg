@@ -132,7 +132,21 @@
 
  /* ---------- 불러오기, 조립 ---------- */
  const loader=new T.GLTFLoader(),files=new Map();
- const fetchGltf=u=>{if(!files.has(u))files.set(u,loader.loadAsync(u).catch(e=>{files.delete(u);throw e;}));return files.get(u);};
+ // Bundled GLB transfers must finish or release the shared in-flight cache and rig budget.
+ // Abort the actual transfer (including the body), not just the caller's wait.
+ async function loadGltf(u){
+  const asset=new URL(u,ROOT);
+  if(asset.origin!==ROOT.origin||asset.protocol!==ROOT.protocol||!asset.pathname.startsWith(ROOT.pathname))return loader.loadAsync(u);
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+  let data;
+  try{
+   const response=await fetch(u,{signal:controller.signal,headers:loader.requestHeader,credentials:loader.withCredentials?"include":"same-origin"});
+   if(!response.ok)throw Error("GLB "+response.status);
+   data=await response.arrayBuffer();
+  }finally{clearTimeout(timer);}
+  return loader.parseAsync(data,T.LoaderUtils.extractUrlBase(u));
+ }
+ const fetchGltf=u=>{if(!files.has(u))files.set(u,loadGltf(u).catch(e=>{files.delete(u);throw e;}));return files.get(u);};
  const isSkin=n=>/^skin/i.test(n||""),isFace=n=>/^(eye|eyes|eyebrows|brown)$/i.test(n||"");
  // 부품의 대표 재질: 피부와 눈을 뺀 것 중 가장 넓은 것(색을 바꾸면 이 재질만 바뀌고 장식은 남는다)
  function mainMaterial(mesh){
