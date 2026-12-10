@@ -2092,7 +2092,36 @@ function checkPoseBackpressure(source){
  `);run(assert);
 }
 
+async function checkCampusPresence(source,URLImpl=URL){
+ const a=source.indexOf("  // 지금 이 캠퍼스에 몇 명 있는지"),b=source.lastIndexOf("});");
+ if(a<0||b<a)throw Error("campus presence block not found");
+ const run=new Function("SERVER","location","URL","fetch","document","api","multi","S","L",source.slice(a,b));
+ const sample=async({endpoint="wss://example.test/ws?room=old#hash",mounted=false,closed=false,ok=true,data={schools:{kaist:3},n:7}}={})=>{
+  const requests=[],note={textContent:"default"},api={asking:true};
+  let resolve;
+  const fetch=(url,options)=>{requests.push([url,options.cache]);return new Promise(r=>{resolve=r;});};
+  run(()=>endpoint,{href:"http://localhost:8900/"},URLImpl,fetch,{body:{contains:()=>mounted}},api,{querySelector:()=>note},{id:"kaist"},(ko,en)=>en);
+  assert.equal(requests.length,1,"presence is fetched once");
+  if(closed)api.asking=false;
+  resolve({ok,json:()=>Promise.resolve(data)});
+  for(let i=0;i<8;i++)await Promise.resolve();
+  return {url:requests[0][0],cache:requests[0][1],text:note.textContent};
+ };
+ let result=await sample();
+ assert.equal(result.text,"3 here now, 7 across all campuses","fast response before chooser mounts must be retained");
+ assert.equal(result.url,"https://example.test/presence");assert.equal(result.cache,"no-store");
+ result=await sample({mounted:true});assert.equal(result.text,"3 here now, 7 across all campuses");
+ result=await sample({mounted:true,closed:true});assert.equal(result.text,"default","closed chooser ignores late response");
+ result=await sample({endpoint:"http://localhost:8900/ws"});assert.equal(result.url,"http://localhost:8900/presence");
+ result=await sample({endpoint:"ws://localhost:8900/ws"});assert.equal(result.url,"http://localhost:8900/presence");
+ result=await sample({endpoint:"https://example.test/ws"});assert.equal(result.url,"https://example.test/presence");
+ result=await sample({data:{schools:{},n:7}});assert.equal(result.text,"7 playing across campuses. Be the first one here");
+ result=await sample({data:{schools:{},n:0}});assert.equal(result.text,"Jump straight into this campus plaza");
+ result=await sample({ok:false});assert.equal(result.text,"default");
+}
+
 module.exports=async({browser,base,out})=>{
+ await checkCampusPresence(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-play.js"),"utf8"));
  checkPoseBackpressure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
  checkLookDelivery(avatarSource);
  checkSocialLookStatus(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-social.js"),"utf8"));

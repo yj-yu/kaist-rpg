@@ -111,9 +111,13 @@ window.KRPG.onBuilt(K => {
   // 지금 이 캠퍼스에 몇 명 있는지(한 번만 읽는다)
   try {
     const u = new URL(SERVER(), location.href);
-    u.protocol = u.protocol === "ws:" ? "http:" : "https:"; u.pathname = "/presence"; u.search = "";
+    if (u.protocol === "ws:") u.protocol = "http:";
+    else if (u.protocol === "wss:") u.protocol = "https:";
+    u.pathname = "/presence"; u.search = ""; u.hash = "";
     fetch(u.href, { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(j => {
-      if (!j || !document.body.contains(multi)) return;
+      // A fast response can arrive before loading/help dialogs let the chooser mount.
+      // Keep the text on the detached button until show(), but ignore a closed chooser.
+      if (!j || !api.asking) return;
       const here = (j.schools && j.schools[S.id]) || 0, all = j.n || 0;
       multi.querySelector("small").textContent = here ? L(`지금 이 캠퍼스에 ${here}명, 모든 캠퍼스에 ${all}명`, `${here} here now, ${all} across all campuses`)
         : all ? L(`모든 캠퍼스에 ${all}명이 놀고 있어요. 첫 손님이 되어 보세요`, `${all} playing across campuses. Be the first one here`) : L("이 캠퍼스 광장 방에 바로 들어가요", "Jump straight into this campus plaza");
