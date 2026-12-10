@@ -1565,6 +1565,35 @@ function checkChatSendFailure(source){
  x.disconnect();assert.equal(x.send({t:"hello"}),false);
 }
 
+function checkFriendSendFailure(source,chatSource){
+ const section=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);assert(i>=0&&j>i,"production friend send section");return s.slice(i,j);};
+ const handler=source.split("\n").find(l=>l.includes('form.onsubmit')&&l.includes('t: "dm"'));
+ assert(handler,"production DM form handler");
+ const helper=source.includes("  function sendFriendMessage(")?section(source,"  function sendFriendMessage(","  function dmBox("):"";
+ const make=new Function(`
+ let ws=null,fail=false,now=100000,draft="한글 쪽지";
+ const input={value:draft},form={},f={pid:"friend01"},L=(a,b)=>a,notices=[],sent=[];
+ const socket={readyState:1,send(raw){if(fail)throw Error("closed during send");sent.push(JSON.parse(raw));}};
+ const Date={now:()=>now},K={chat:{get open(){return !!ws&&ws.readyState===1;},send:m=>send(m)},toast:t=>notices.push(t)};
+ `+section(chatSource,"  const send =","  // Room or nickname")+helper+handler+
+ section(source,"  let lastInv =","  let card =")+`
+ return {input,form,f,invite,sent,notices,connect(){ws=socket;},disconnect(){ws=null;},fail(v){fail=v;},advance(ms){now+=ms;},setDraft(v){input.value=draft=v;},get draft(){return draft;}};
+ `);
+ const submit=x=>x.form.onsubmit({preventDefault(){}});
+ const x=make();
+ submit(x);assert.equal(x.input.value,"한글 쪽지");assert.equal(x.draft,"한글 쪽지");assert.equal(x.notices.length,1);
+ x.connect();x.fail(true);submit(x);
+ assert.equal(x.input.value,"한글 쪽지","socket send failure must keep typed DM");assert.equal(x.draft,"한글 쪽지");assert.equal(x.sent.length,0);assert.equal(x.notices.length,2);
+ x.fail(false);submit(x);assert.equal(x.input.value,"");assert.equal(x.draft,"");assert.deepEqual(x.sent,[{t:"dm",to:"friend01",text:"한글 쪽지"}]);
+ x.setDraft("   ");submit(x);assert.equal(x.sent.length,1);
+ const y=make();y.connect();y.fail(true);y.invite(y.f);assert.equal(y.sent.length,0);assert.equal(y.notices.length,1);
+ y.fail(false);y.invite(y.f);assert.equal(y.sent.length,1,"failed invite must not start cooldown");assert.equal(y.sent[0].inv,1);
+ y.invite(y.f);assert.equal(y.sent.length,1);assert.equal(y.notices.length,2);
+ y.advance(30000);y.invite(y.f);assert.equal(y.sent.length,2);
+ y.disconnect();y.advance(30000);y.invite(y.f);assert.equal(y.sent.length,2);assert.equal(y.notices.length,3);
+ y.connect();y.invite(y.f);assert.equal(y.sent.length,3);
+}
+
 function checkChatAutoPreference(source){
  const a=source.indexOf("  const PREF ="),b=source.indexOf("  const query =",a);
  const c=source.indexOf("  function toggle("),d=source.indexOf("  function say(",c);
@@ -2187,6 +2216,7 @@ module.exports=async({browser,base,out})=>{
  await checkPeerHeight(avatarSource);
  await checkPortraitToasts(browser);
  checkChatSendFailure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
+ checkFriendSendFailure(...["campus-friends.js","campus-chat.js"].map(file=>require("node:fs").readFileSync(require("node:path").join(__dirname,"..",file),"utf8")));
  checkChatAutoPreference(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  await checkChatScroll(browser);
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));

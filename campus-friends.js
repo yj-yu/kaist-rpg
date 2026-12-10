@@ -96,6 +96,11 @@ window.KRPG.onBuilt(K => {
     if (typing) { const i = box.querySelector(".cf-dm input"); if (i) i.focus(); }
   }
 
+  function sendFriendMessage(m) {
+    if (K.chat && K.chat.open && K.chat.send(m)) return true;
+    K.toast(L("채팅이 아직 연결되지 않았어요", "Chat isn't connected yet"));
+    return false;
+  }
   function dmBox(f, w) {
     const d = document.createElement("div"); d.className = "cf-dm";
     const log = document.createElement("div"); log.className = "cf-dm-log";
@@ -108,7 +113,7 @@ window.KRPG.onBuilt(K => {
     input.value = draft; input.oninput = () => { draft = input.value; };
     const ok = document.createElement("button"); ok.type = "submit"; ok.textContent = L("보내기", "Send");
     form.append(input, ok);
-    form.onsubmit = e => { e.preventDefault(); const t = input.value.trim(); if (!t) return; if (!(K.chat && K.chat.open)) { K.toast(L("채팅이 아직 연결되지 않았어요", "Chat isn't connected yet")); return; } K.chat.send({ t: "dm", to: f.pid, text: t.slice(0, 200) }); input.value = draft = ""; };
+    form.onsubmit = e => { e.preventDefault(); const t = input.value.trim(); if (!t) return; if (!sendFriendMessage({ t: "dm", to: f.pid, text: t.slice(0, 200) })) return; input.value = draft = ""; };
     d.append(log, form); setTimeout(() => { log.scrollTop = log.scrollHeight; }, 0); return d;
   }
   // 방 초대: 친구에게 "내 방으로 와요" 쪽지를 보내고, 받은 쪽에는 가기 버튼이 있는 작은 카드가 뜬다(30초에 한 번)
@@ -116,7 +121,7 @@ window.KRPG.onBuilt(K => {
   function invite(f) {
     if (!(K.chat && K.chat.open)) { K.toast(L("채팅이 아직 연결되지 않았어요", "Chat isn't connected yet")); return; }
     if (Date.now() - lastInv < 30000) { K.toast(L("조금 있다가 다시 불러 주세요", "Wait a little before inviting again")); return; }
-    lastInv = Date.now(); K.chat.send({ t: "dm", to: f.pid, text: L("내 방으로 와요! 같이 놀아요", "Come join my room!"), inv: 1 });
+    if (sendFriendMessage({ t: "dm", to: f.pid, text: L("내 방으로 와요! 같이 놀아요", "Come join my room!"), inv: 1 })) lastInv = Date.now();
   }
   let card = null, cardT = 0;
   function inviteCard(name, school, room) {
