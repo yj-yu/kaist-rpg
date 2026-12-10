@@ -677,13 +677,24 @@
   }
 
   /* 멀티: 내 모양을 look 칸에 실어 보낸다 */
-  let wrapped=null,lastSent="";
+  let wrapped=null,lastSent="",lookRetryCode="",lookRetryCount=0,lookRetryTimer=null;
   function wrapNet(){
    const n=K.net;if(!n?.look||wrapped===n)return;wrapped=n;const orig=n.look.bind(n);
    n.look=(list,home)=>{const rest=(Array.isArray(list)?list:[]).filter(x=>!isCode(x));if(!profile||classic)return orig(rest.slice(0,3),home);return orig(encode(profile,K.style?.worn?.()||rest).slice(0,3),home);};
   }
-  function sendLook(){wrapNet();const n=K.net;if(!n?.online||!profile)return;const code=encode(profile,K.style?.worn?.()||[]).join();if(code===lastSent)return;lastSent=code;n.look(K.style?.worn?.()||[],K.travel?.home?.());}
-  K.on?.("netStatus",()=>{lastSent="";sendLook();});
+  // Network failure must not fail an already applied local appearance.
+  // Only deduplicate successful sends; retry the latest look briefly.
+  function sendLook(){
+   if(lookRetryTimer!==null){clearTimeout(lookRetryTimer);lookRetryTimer=null;}
+   wrapNet();const n=K.net;if(!n?.online||!profile)return;
+   const list=K.style?.worn?.()||[],code=encode(profile,list).join();
+   if(code===lastSent)return;
+   if(code!==lookRetryCode){lookRetryCode=code;lookRetryCount=0;}
+   let sent=false;try{sent=n.look(list,K.travel?.home?.())===true;}catch(_){}
+   if(sent){lastSent=code;lookRetryCount=0;return;}
+   if(lookRetryCount<3){lookRetryCount++;lookRetryTimer=setTimeout(sendLook,1000);}
+  }
+  K.on?.("netStatus",()=>{lastSent="";lookRetryCode="";lookRetryCount=0;sendLook();});
   K.on?.("levelup",e=>{const opened=Object.entries(unlocks).filter(([,lv])=>lv===e?.level).map(([o])=>o);
    if(opened.length&&!classic)K.toast?.(L("새 옷이 열렸어요! 내 생활 → 꾸미기에서 입어 보세요.","New outfits unlocked! Try them in My life → Wardrobe."));});
 

@@ -1999,7 +1999,29 @@ async function checkGltfTransferRetry(source){
  })();`);await run(assert,URL);
 }
 
+function checkLookDelivery(source){
+ const a=source.indexOf("  let wrapped=null,lastSent="),b=source.indexOf('  K.on?.("levelup"',a);
+ if(a<0||b<0)throw Error("look delivery handlers not found");
+ const run=new Function("assert",`const timers=new Map(),handlers={},calls=[];let timerId=0,mode="false",profile={id:"a"};
+ const setTimeout=(fn,ms)=>{assert.equal(ms,1000);timers.set(++timerId,fn);return timerId;},clearTimeout=id=>timers.delete(id);
+ const K={net:{online:true,look(list,home){calls.push([list.join(","),home]);if(mode==="throw")throw Error("socket closed");return mode==="ok";}},on(name,fn){handlers[name]=fn;},style:{worn:()=>["hat"]},travel:{home:()=>"kaist"}};
+ const classic=false,isCode=x=>x.startsWith("av:"),encode=(p,list)=>["av:"+p.id,...list];
+ `+source.slice(a,b)+`
+ const fire=()=>{assert.equal(timers.size,1);const [id,fn]=timers.entries().next().value;timers.delete(id);fn();};
+ sendLook();assert.equal(lastSent,"","failed send must not mark look delivered");assert.equal(calls.length,1);assert.equal(timers.size,1);
+ mode="ok";fire();assert.equal(lastSent,"av:a,hat");assert.equal(calls.length,2);assert.equal(timers.size,0);
+ sendLook();assert.equal(calls.length,2,"successful look is deduplicated");
+ profile={id:"b"};mode="throw";assert.doesNotThrow(()=>sendLook(),"network exception must not fail local outfit");assert.equal(lastSent,"av:a,hat");assert.equal(timers.size,1);
+ profile={id:"c"};mode="ok";sendLook();assert.equal(lastSent,"av:c,hat");assert.equal(timers.size,0);assert.equal(calls.at(-1)[0],"av:c,hat");assert.equal(calls.at(-1)[1],"kaist");
+ mode="false";profile={id:"d"};sendLook();assert.equal(timers.size,1);K.net.online=false;handlers.netStatus();assert.equal(timers.size,0);assert.equal(lastSent,"");
+ K.net.online=true;mode="ok";handlers.netStatus();assert.equal(lastSent,"av:d,hat");assert.equal(calls.at(-1)[0],"av:d,hat");
+ profile={id:"e"};mode="false";let count=calls.length;sendLook();fire();fire();fire();assert.equal(calls.length,count+4);assert.equal(timers.size,0,"persistent failure must not poll forever");
+ profile={id:"f"};mode="ok";sendLook();assert.equal(lastSent,"av:f,hat");assert.equal(timers.size,0);
+ `);run(assert);
+}
+
 module.exports=async({browser,base,out})=>{
+ checkLookDelivery(avatarSource);
  await checkGltfTransferRetry(avatarSource);
  checkPreviewLifecycle(avatarSource);
  await checkPreviewLoadFeedback(avatarSource);
