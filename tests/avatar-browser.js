@@ -1714,8 +1714,41 @@ function checkPreviewLifecycle(source){
  `);run(assert);
 }
 
+async function checkPreviewLoadFeedback(source){
+ const a=source.indexOf("  const stage={"),b=source.indexOf("  function preview()",a);
+ if(a<0||b<0)throw Error("wardrobe stage lifecycle missing");
+ const run=new Function("assert",`
+ let released=0;const requests=[],hint={textContent:""};
+ const dialog={querySelector:()=>hint},L=(a,b)=>b,K={};
+ const sameParts=(a,b)=>a.id===b.id,paint=()=>{},wearProps=()=>{},fit=()=>{},play=()=>{};
+ const release=()=>released++,make=p=>new Promise((resolve,reject)=>requests.push({p,resolve,reject}));
+ const console={warn(){}},cancelAnimationFrame=()=>{};
+ `+source.slice(a,b)+`
+ const model=id=>({parts:{id},wrapper:{removeFromParent(){},position:{},scale:{y:1}},clip:"idle"});
+ const attach=()=>{stage.renderer={dispose(){}};stage.scene={add(){}};hint.textContent=previewHint();};
+ const flush=async()=>{await Promise.resolve();await Promise.resolve();await Promise.resolve();};
+ return (async()=>{
+  attach();stageShow({id:"a"});const initialLoading=hint.textContent;
+  requests[0].resolve(model("a"));await flush();assert.equal(stage.inst.parts.id,"a");assert(hint.textContent.includes("Drag"));
+  stageShow({id:"b"});stageShow({id:"c"});requests[1].reject(Error("old failure"));await flush();
+  const afterStaleFailure=hint.textContent;
+  requests[2].reject(Error("current failure"));await flush();
+  assert(hint.textContent.includes("previous look"),"current GLB failure must disclose stale preview");
+  assert(initialLoading.includes("Updating preview"));assert(afterStaleFailure.includes("Updating preview"),"stale failure must not replace current loading status");
+  assert.equal(stage.inst.parts.id,"a");assert(stage.renderer);
+  stageShow({id:"a"});assert(hint.textContent.includes("Drag"));assert.equal(requests.length,3);
+  stageShow({id:"d"});requests[3].resolve(model("d"));await flush();
+  assert.equal(stage.inst.parts.id,"d");assert.equal(released,1);assert(hint.textContent.includes("Drag"));
+  stageShow({id:"e"});stageClose();attach();stageShow({id:"f"});
+  requests[4].reject(Error("closed failure"));await flush();assert(hint.textContent.includes("Updating preview"));
+  requests[5].resolve(model("f"));await flush();assert.equal(stage.inst.parts.id,"f");assert(hint.textContent.includes("Drag"));
+ })();
+ `);await run(assert);
+}
+
 module.exports=async({browser,base,out})=>{
  checkPreviewLifecycle(avatarSource);
+ await checkPreviewLoadFeedback(avatarSource);
  await checkWardrobeClose(avatarSource);
  await checkInitialModelRetry(avatarSource);
  await checkInitialManifestRetry(avatarSource);

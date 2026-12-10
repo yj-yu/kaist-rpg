@@ -854,8 +854,17 @@
   });
   function el(tag,txt,parent){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;parent?.append(e);return e;}
   /* 미리보기: 창 안의 작은 3D 무대. 고를 때마다 바로 바뀌고 천천히 돈다(끌어서 돌리기) */
-  const stage={canvas:null,renderer:null,scene:null,camera:null,floor:null,inst:null,raf:0,spin:0,drag:null,token:0,last:0};
-  function previewHint(){return stage.renderer?L("미리보기를 끌어서 돌려 볼 수 있어요.","Drag the preview to turn it."):L("미리보기를 열 수 없습니다. 게임 화면에서 외형을 확인하고 꾸미기를 계속할 수 있어요.","Preview unavailable. You can still customize and check your look in the game.");}
+  const stage={canvas:null,renderer:null,scene:null,camera:null,floor:null,inst:null,raf:0,spin:0,drag:null,token:0,last:0,previewState:"ready"};
+  function previewHint(){
+   if(!stage.renderer)return L("미리보기를 열 수 없습니다. 게임 화면에서 외형을 확인하고 꾸미기를 계속할 수 있어요.","Preview unavailable. You can still customize and check your look in the game.");
+   if(stage.previewState==="loading")return L("미리보기를 갱신하는 중입니다.","Updating preview…");
+   if(stage.previewState==="failed")return L("미리보기를 갱신하지 못했습니다. 이전 모습이 보일 수 있습니다. 다른 부품을 고르거나 게임 화면에서 확인하세요.","Preview could not update. It may show the previous look. Try another part or check the game view.");
+   return L("미리보기를 끌어서 돌려 볼 수 있어요.","Drag the preview to turn it.");
+  }
+  function setPreviewState(state){
+   stage.previewState=state;
+   const hint=dialog.querySelector(".aw-hint");if(hint)hint.textContent=previewHint();
+  }
   function stageOpen(){
    if(stage.renderer)return;
    const c=stage.canvas||(stage.canvas=document.createElement("canvas"));c.id="avatar-preview";c.setAttribute("role","img");c.setAttribute("aria-label",L("캐릭터 미리보기","Character preview"));
@@ -899,12 +908,17 @@
    if(!stage.renderer)return;const id=++stage.token;
    const swap=inst=>{if(id!==stage.token){release(inst);return;}paint(inst,p);
     if(stage.inst&&stage.inst!==inst){stage.inst.wrapper.removeFromParent();release(stage.inst);}
-    stage.inst=inst;wearProps(inst,K.style?.worn?.()||[],true);fit(inst,1.75);inst.wrapper.position.y=-inst.minY*inst.wrapper.scale.y;stage.scene.add(inst.wrapper);if(inst.clip!=="idle"){inst.clip=null;play(inst,"idle");}};
-   if(stage.inst&&sameParts(stage.inst.parts,p)){paint(stage.inst,p);wearProps(stage.inst,K.style?.worn?.()||[],true);return;}
-   make(p).then(swap).catch(e=>console.warn("Avatar preview:",e.message||e));
+    stage.inst=inst;wearProps(inst,K.style?.worn?.()||[],true);fit(inst,1.75);inst.wrapper.position.y=-inst.minY*inst.wrapper.scale.y;stage.scene.add(inst.wrapper);if(inst.clip!=="idle"){inst.clip=null;play(inst,"idle");}setPreviewState("ready");};
+   if(stage.inst&&sameParts(stage.inst.parts,p)){paint(stage.inst,p);wearProps(stage.inst,K.style?.worn?.()||[],true);setPreviewState("ready");return;}
+   setPreviewState("loading");
+   make(p).then(swap).catch(e=>{
+    // An older request can fail after a new selection or after the preview closes.
+    if(id!==stage.token)return;
+    setPreviewState("failed");console.warn("Avatar preview:",e.message||e);
+   });
   }
   function stageClose(contextLost=false){
-   cancelAnimationFrame(stage.raf);stage.token++;stage.drag=null;
+   cancelAnimationFrame(stage.raf);stage.token++;stage.drag=null;stage.previewState="ready";
    // Invalidate the canvas before disposal (which can itself fire context loss).
    const c=stage.canvas;stage.canvas=null;
    if(stage.inst){stage.inst.wrapper.removeFromParent();release(stage.inst);stage.inst=null;}
