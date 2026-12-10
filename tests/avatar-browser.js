@@ -1540,6 +1540,31 @@ function checkChatIdentity(source){
  assert.deepEqual(view.shown,["old","new","other"]);
 }
 
+function checkChatSendFailure(source){
+ const section=(start,end)=>{const a=source.indexOf(start),b=source.indexOf(end,a);assert(a>=0&&b>a,"production chat send handler found");return source.slice(a,b);};
+ const handler=prefix=>{const line=source.split("\n").find(s=>s.trimStart().startsWith(prefix));assert(line,"production handler found: "+prefix);return line;};
+ const create=new Function(`
+ let ws=null,fail=false,blurred=0,renders=0;
+ const input={value:"한글 초안",blur(){blurred++;}},hb={},q={blur(){}},m={id:42},hearted=new Set(),ko="안녕하세요",en="Hi";
+ const statuses=[],sent=[],L=(a,b)=>a,setStatus=t=>statuses.push(t),render=()=>renders++;
+ const socket={readyState:1,send(raw){if(fail)throw Error("socket send failed");sent.push(JSON.parse(raw));}};
+ `+section("  const send =","  // Room or nickname")+section("  function say()","  function autoJoin()")+handler("hb.onclick =")+handler("q.onclick =")+`
+ return {input,hb,q,hearted,statuses,sent,say,send,connect(){ws=socket;},fail(v){fail=v;},disconnect(){ws=null;},get blurred(){return blurred;},get renders(){return renders;}};
+ `);
+ const x=create();
+ x.hb.onclick();assert(!x.hearted.has(42),"offline heart must remain retryable");assert.equal(x.renders,0);
+ x.say();assert.equal(x.input.value,"한글 초안");assert.equal(x.blurred,0);
+ x.q.onclick();assert.equal(x.sent.length,0);assert.equal(x.statuses.length,3);
+ x.connect();x.fail(true);
+ x.say();assert.equal(x.input.value,"한글 초안","failed send must preserve draft");assert.equal(x.blurred,0);
+ x.hb.onclick();assert(!x.hearted.has(42));assert.equal(x.renders,0);
+ x.q.onclick();assert.equal(x.sent.length,0);assert.equal(x.statuses.length,6);
+ x.fail(false);x.say();assert.equal(x.input.value,"");assert.equal(x.blurred,1);
+ x.hb.onclick();x.hb.onclick();assert(x.hearted.has(42));assert.equal(x.renders,1);
+ x.q.onclick();assert.deepEqual(x.sent,[{t:"say",text:"한글 초안"},{t:"heart",id:42},{t:"say",text:"안녕하세요"}]);
+ x.disconnect();assert.equal(x.send({t:"hello"}),false);
+}
+
 function checkChatAutoPreference(source){
  const a=source.indexOf("  const PREF ="),b=source.indexOf("  const query =",a);
  const c=source.indexOf("  function toggle("),d=source.indexOf("  function say(",c);
@@ -2161,6 +2186,7 @@ module.exports=async({browser,base,out})=>{
  await checkPunchTiming(avatarSource);
  await checkPeerHeight(avatarSource);
  await checkPortraitToasts(browser);
+ checkChatSendFailure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  checkChatAutoPreference(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
  await checkChatScroll(browser);
  checkChatIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));

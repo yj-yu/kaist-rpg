@@ -43,7 +43,15 @@
     ws.onclose = () => { ws = null; later(); };
   }
   function later() { retry = Math.min(retry + 1, 6); setStatus(L("채팅 다시 연결하는 중...", "Reconnecting chat...")); retryTimer = setTimeout(connect, 1000 * 2 ** retry); }
-  const send = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+  const send = m => {
+    if (!ws || ws.readyState !== 1) return false;
+    try { ws.send(JSON.stringify(m)); return true; } catch (e) { return false; }
+  };
+  const sendChat = m => {
+    if (send(m)) return true;
+    setStatus(L("채팅이 아직 연결되지 않았어요", "Chat isn't connected yet"), 2000);
+    return false;
+  };
   // Room or nickname may change while the chat socket is still connecting.
   function syncIdentity() { send({ t: "hello", name: myName(), room: myRoom() }); }
   // 내 이름이 불린 말: 줄을 강조하고, 창이 닫혀 있으면 알림(10초에 한 번)
@@ -94,7 +102,7 @@
       const tx = document.createElement("span"); tx.textContent = " " + m.text;
       const hb = document.createElement("button"); hb.type = "button"; hb.className = "cc-heart" + (hearted.has(m.id) ? " on" : "");
       hb.textContent = (hearted.has(m.id) ? "❤️" : "♡") + (m.h ? " " + m.h : ""); hb.title = L("마음 누르기", "Send a heart");
-      hb.onclick = () => { if (hearted.has(m.id)) return; hearted.add(m.id); send({ t: "heart", id: m.id }); render(); };
+      hb.onclick = () => { if (hearted.has(m.id) || !sendChat({ t: "heart", id: m.id })) return; hearted.add(m.id); render(); };
       row.append(tag, nm, tx, hb); box.append(row);
       if (m.k) { nm.style.cursor = "pointer"; nm.title = L("숨기기, 신고", "Hide or report"); nm.onclick = () => { menuFor = menuFor === m.id ? 0 : m.id; render(); }; }
       if (menuFor === m.id) {
@@ -120,8 +128,8 @@
   }
   function say() {
     const t = input.value.trim(); if (!t) return;
-    if (!ws || ws.readyState !== 1) { setStatus(L("채팅이 아직 연결되지 않았어요", "Chat isn't connected yet"), 2000); return; }
-    send({ t: "say", text: t.slice(0, 200) }); input.value = "";
+    if (!sendChat({ t: "say", text: t.slice(0, 200) })) return;
+    input.value = "";
     input.blur(); // 보내고 나면 바로 다시 걸을 수 있게(입력칸에 남아 있으면 WASD가 글자로 들어가 멈춘 것처럼 느껴진다)
   }
   function autoJoin() {
@@ -170,7 +178,7 @@
     const quick = document.createElement("div"); quick.className = "cc-quick";
     for (const [ko, en] of [["👋 안녕하세요!", "👋 Hi there!"], ["🙌 같이 가요", "🙌 Let's go together"], ["📍 여기로 와요", "📍 Come over here"], ["😂 ㅋㅋㅋ", "😂 lol"], ["🙏 고마워요", "🙏 Thanks!"]]) {
       const q = document.createElement("button"); q.type = "button"; q.textContent = L(ko, en);
-      q.onclick = () => { q.blur(); if (!ws || ws.readyState !== 1) { setStatus(L("채팅이 아직 연결되지 않았어요", "Chat isn't connected yet"), 2000); return; } send({ t: "say", text: L(ko, en) }); };
+      q.onclick = () => { q.blur(); sendChat({ t: "say", text: L(ko, en) }); };
       quick.append(q);
     }
     panel.append(head, box, status, quick, form, opt);
