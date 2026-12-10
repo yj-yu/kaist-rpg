@@ -6,7 +6,7 @@ async function checkPeerRigLifecycle(source,netSource){
  const n=netSource.indexOf("    function removePeer("),m=netSource.indexOf("    function updateCabSeats(",n);
  if(a<0||b<0||n<0||m<0)throw Error("peer lifecycle functions not found");
  const run=new Function("assert",`return (async()=>{
-  const rigs=new Set(),dressed=new Map(),loading=new Set(),peers=new Map(),wanted=new Set(),handlers={},releases=[];
+  const rigs=new Set(),dressed=new Map(),loading=new Map(),peers=new Map(),wanted=new Set(),handlers={},releases=[];
   let resolveMake,rejectMake,now=0,attempts=0;
   const performance={now:()=>now};
   const make=()=>new Promise((resolve,reject)=>{attempts++;resolveMake=resolve;rejectMake=reject;}),paint=(inst,look)=>{inst.painted=look;},play=()=>{},wearProps=()=>{},fit=(inst,h)=>{inst.fitHeight=h;},setAnchor=()=>{},setAvatarShadows=()=>{};
@@ -103,6 +103,37 @@ async function checkPeerRigLifecycle(source,netSource){
   const hidden=add("hidden"),hc=candidates()[0];rigs.add(hidden.mesh);peers.delete(hidden.id);hc.kind="other";hc.obj=hidden.mesh;
   wanted.add(hc.key);dress(hc);hidden.mesh.visible=false;const hiddenRig={wrapper:{}};resolveMake(hiddenRig);await Promise.resolve();await Promise.resolve();
   assert.equal(dressed.has(hc.key),false,"do not attach a hidden local NPC");assert.equal(releases.includes(hiddenRig),true);assert.equal(loading.has(hc.key),false);
+
+  // Moving through the campus or changing rooms while GLBs are slow must not
+  // accumulate a new full batch of remote skeleton builds on every scan.
+  const obsolete=[];const batchStart=attempts;
+  for(let i=0;i<budget.peer;i++){
+   const p=add("slow-"+i),c=candidates()[0];wanted.add(c.key);dress(c);
+   obsolete.push({resolve:resolveMake,reject:rejectMake});removePeer(p);
+  }
+  assert.equal(attempts,batchStart+budget.peer);
+  const newcomer=add("new-room"),nc=candidates()[0];wanted.add(nc.key);dress(nc);
+  assert.equal(attempts,batchStart+budget.peer,"obsolete pending peers must still occupy their load budget");
+  assert.equal(loading.has(nc.key),false);
+  // Peers must not starve the independent pedestrian budget.
+  const passer={position:{distanceTo(){return 1;}},driver:false};
+  K.combat.pedestrians.push(passer);const pass=candidates().find(c=>c.key===passer);wanted.add(pass.key);dress(pass);
+  assert.equal(attempts,batchStart+budget.peer+1);const passerRig={wrapper:{}};resolveMake(passerRig);
+  await Promise.resolve();await Promise.resolve();assert.equal(dressed.has(passer),true);undress(passer);
+  K.combat.pedestrians.splice(0);wanted.delete(passer);
+  const discarded={wrapper:{}};obsolete.shift().resolve(discarded);
+  await Promise.resolve();await Promise.resolve();assert.equal(releases.includes(discarded),true);
+  dress(nc);assert.equal(attempts,batchStart+budget.peer+2,"a completed stale load frees one slot");
+  const fresh={wrapper:{}};resolveMake(fresh);await Promise.resolve();await Promise.resolve();
+  assert.equal(dressed.get(nc.key).inst,fresh);removePeer(newcomer);
+  for(const job of obsolete)job.reject(Error("obsolete load failed"));
+  await Promise.resolve();await Promise.resolve();await Promise.resolve();
+  assert.equal(loading.size,0,"failed obsolete builds also free their slots");
+  const next=add("after-failure"),nextC=candidates()[0];wanted.add(nextC.key);dress(nextC);
+  assert.equal(attempts,batchStart+budget.peer+3);resolveMake({wrapper:{}});
+  await Promise.resolve();await Promise.resolve();assert.equal(dressed.has(nextC.key),true);removePeer(next);
+  assert.equal(loading.size,0);assert.equal(dressed.size,0);
+
 
  })();`);
  await run(assert);
@@ -1596,7 +1627,7 @@ async function checkPeerHeight(source){
   const makeStudent=new Function("T",ps.slice(a,b)+"\nreturn makeStudent;")(T);
   const attach=new Function("T","localHost","peerHost","localInst","remoteInst",fitLine+"\n"+
    "const P={mesh:localHost},player=localInst;let playerHost=null;"+
-   "const setAnchor=()=>{},dressRetry=new WeakMap(),dressed=new Map(),loading=new Set(),wanted=new Set([peerHost]);"+
+   "const setAnchor=()=>{},dressRetry=new WeakMap(),dressed=new Map(),loading=new Map(),wanted=new Set([peerHost]),budget={peer:6};"+
    "const make=()=>Promise.resolve(remoteInst),lookOf=()=>({style:[]}),validCandidate=()=>true,sameParts=()=>true,paint=()=>{},play=()=>{},wearProps=()=>{},release=()=>{},setAvatarShadows=()=>{},low=false;\n"+
    source.slice(p,q)+source.slice(d,e)+
    "attachPlayer();dress({host:peerHost,key:peerHost,obj:{},kind:'peer'});return async()=>{await Promise.resolve();await Promise.resolve();if(!dressed.has(peerHost))throw Error('peer did not attach');};");

@@ -664,7 +664,7 @@
    if(opened.length&&!classic)K.toast?.(L("새 옷이 열렸어요! 내 생활 → 꾸미기에서 입어 보세요.","New outfits unlocked! Try them in My life → Wardrobe."));});
 
   /* 다른 사람들 */
-  const dressed=new Map(),loading=new Set(),scratch=new T.Vector3();let wanted=new Set(),choose=0;
+  const dressed=new Map(),loading=new Map(),scratch=new T.Vector3();let wanted=new Set(),choose=0;
   const colorHex=rig=>{const c=rig?.userData?.body?.material?.color;return c?"#"+c.getHexString():undefined;};
   function lookOf(c){
    if(c.kind==="peer")return decode(c.obj.pose?.look)||seeded(c.obj.id,colorHex(c.host));
@@ -694,13 +694,17 @@
   const dressRetry=new WeakMap();
   function dress(c){
    if(dressed.has(c.key)||loading.has(c.key))return;
+   // A slow build still consumes its kind's budget even after it leaves range
+   // or the room. Bound concurrent skeleton construction across scans.
+   let inFlight=0;for(const kind of loading.values())if(kind===c.kind)inFlight++;
+   if(inFlight>=budget[c.kind])return;
    let look=lookOf(c);
    // Back off the failed parts, not the person. A peer can change to a valid
    // outfit immediately; recoloring or cycling failed outfits cannot bypass the cooldown.
    const now=performance.now(),retries=(dressRetry.get(c.key)||[]).filter(r=>r.until>now);
    if(retries.length)dressRetry.set(c.key,retries);else dressRetry.delete(c.key);
    if(retries.some(r=>sameParts(r.look,look)))return;
-   loading.add(c.key);
+   loading.set(c.key,c.kind);
    make(look).then(inst=>{
     loading.delete(c.key);
     if(!wanted.has(c.key)||!validCandidate(c)){release(inst);return;}
