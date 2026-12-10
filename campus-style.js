@@ -134,13 +134,21 @@
     const it = item(id); if (it && it.outer) g.userData.outer = { c: it.outer.c === "school" ? C() : it.outer.c, t: it.outer.t };
     g.name = "style-" + id; return g;
   }
+  // make() allocates geometry per accessory instance, but mat() shares materials.
+  // Dispose only the owned geometry when replacing or releasing an accessory.
+  function disposeProp(g) {
+    g.removeFromParent();
+    const geometries = new Set();
+    g.traverse(o => { if (o.isMesh && o.geometry) geometries.add(o.geometry); });
+    for (const geometry of geometries) geometry.dispose();
+  }
   const worn = {}; // slot -> Group
   function apply() {
     const ud = K.player?.mesh?.userData; if (!anchorFor(ud, "hat")) return; // 새 캐릭터(campus-avatar.js)를 입으면 그 머리, 가슴 틀
     for (const slot of SLOTS) {
       const id = st[slot], cur = worn[slot], torso = anchorFor(ud, slot);
       if (cur && cur.name === "style-" + id && cur.parent === torso) continue;
-      if (cur) { cur.parent && cur.parent.remove(cur); delete worn[slot]; }
+      if (cur) { disposeProp(cur); delete worn[slot]; }
       if (id && item(id) && item(id).need()) { worn[slot] = make(id); torso.add(worn[slot]); }
     }
   }
@@ -181,5 +189,5 @@
   K.on("achieve", () => setTimeout(notice, 300)); K.on("levelup", () => setTimeout(notice, 300)); K.on("race", () => setTimeout(notice, 300));
   // 다른 모듈이 캐릭터 모양을 바꾸면(setLook) 다시 붙인다
   let chk = 0; K.onFrame(dt => { if ((chk += dt) < .5) return; chk = 0; const ud = K.player?.mesh?.userData; if (Object.keys(worn).some(s => worn[s].parent !== anchorFor(ud, s)) || SLOTS.some(s => st[s] && !worn[s])) apply(); });
-  K.style = { items: ITEMS, slots: SLOTS, wear, open, apply, make, anchorFor, item, worn: () => SLOTS.map(k => st[k]).filter(id => id && item(id) && item(id).need()), get state() { return st; } };
+  K.style = { items: ITEMS, slots: SLOTS, wear, open, apply, make, disposeProp, anchorFor, item, worn: () => SLOTS.map(k => st[k]).filter(id => id && item(id) && item(id).need()), get state() { return st; } };
 })();

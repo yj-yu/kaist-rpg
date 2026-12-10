@@ -937,7 +937,54 @@ checkCameraPointerOwnership(require("node:fs").readFileSync(require("node:path")
 checkStickCaptureFailure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkTouchCameraGestures(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkAvatarRelease(avatarSource);
+function checkAccessoryGeometry(avatar,style){
+ const a=style.indexOf("  const mats = new Map();"),b=style.indexOf("  function wear(id)",a);
+ const c=avatar.indexOf(" function wearProps("),d=avatar.indexOf(" function release(",c);
+ if([a,b,c,d].some(i=>i<0))throw Error("accessory functions not found");
+ const run=new Function("assert",`
+  let checks=0;const eq=(a,b,msg)=>{assert.equal(a,b,msg);checks++;};
+  class Group{
+   constructor(){this.children=[];this.userData={};this.parent=null;}
+   add(o){o.removeFromParent();o.parent=this;this.children.push(o);}
+   remove(o){this.children=this.children.filter(c=>c!==o);o.parent=null;}
+   removeFromParent(){if(this.parent)this.parent.remove(this);}
+   traverse(f){f(this);for(const c of this.children)c.traverse(f);}
+  }
+  class Geometry{constructor(){this.disposals=0;}dispose(){this.disposals++;}}
+  class Material{constructor(){this.disposals=0;}dispose(){this.disposals++;}}
+  class Mesh extends Group{constructor(geometry,material){super();Object.assign(this,{geometry,material,isMesh:true,position:{set(){}},scale:{set(){}},rotation:{set(){}}});}}
+  const T=new Proxy({Group,Mesh,MeshStandardMaterial:Material},{get:(o,k)=>o[k]||Geometry});
+  const SLOTS=["hat","face","neck","back","outer"],st={hat:"cap"};
+  const ITEMS=[{id:"cap",slot:"hat"},{id:"beanie",slot:"hat"},{id:"glasses",slot:"face"},{id:"backpack",slot:"back"},{id:"labcoat",slot:"outer",outer:{c:"#fff",t:.013}}].map(i=>({...i,need:()=>true}));
+  const item=id=>ITEMS.find(i=>i.id===id),C=()=>"#123456",C2=()=>"#654321",anchorFor=(ud,slot)=>ud?.[slot]||ud?.hat;
+  const host=new Group(),K={T,player:{mesh:{userData:{hat:host}}}};
+  `+style.slice(a,b)+`
+  K.style={make,item,disposeProp:typeof disposeProp==="function"?disposeProp:undefined};
+  `+avatar.slice(c,d)+`
+  const resources=g=>g.children.map(m=>m.geometry),verify=(geos,n)=>{for(const g of geos)eq(g.disposals,n,"owned geometry disposal count");};
+  apply();const first=worn.hat,firstGeos=resources(first),shared=first.children[0].material;
+  eq(first.parent,host);apply();eq(worn.hat,first);verify(firstGeos,0);
+  st.hat="beanie";apply();eq(first.parent,null);verify(firstGeos,1);eq(shared.disposals,0);
+  const second=worn.hat,secondGeos=resources(second),otherHost=new Group();
+  K.player.mesh.userData.hat=otherHost;apply();eq(second.parent,null);verify(secondGeos,1);eq(worn.hat.parent,otherHost);
+  st.hat="cap";apply();eq(worn.hat.children[0].material,shared,"new accessories reuse the undisposed shared material");
+  const last=worn.hat,lastGeos=resources(last);st.hat="";apply();eq(last.parent,null);verify(lastGeos,1);eq(shared.disposals,0);
+  const inst={headFrame:new Group(),hatFrame:new Group(),backFrame:new Group(),bodyFrame:new Group()};
+  wearProps(inst,["cap","glasses","backpack","labcoat"],false);
+  const props=inst.props.slice(),geos=props.flatMap(resources),materials=props.flatMap(g=>g.children.map(m=>m.material));
+  eq(props.length,4);eq(props[3].userData.outer.c,"#fff");eq(props[0].children[0].castShadow,false);verify(geos,0);
+  wearProps(inst,["cap","glasses","backpack","labcoat"],false);eq(inst.props[0],props[0]);verify(geos,0);
+  // Changing outfits and releasing a preview/crowd rig use this same path.
+  wearProps(inst,["beanie"],true);for(const prop of props)eq(prop.parent,null);verify(geos,1);
+  for(const material of materials)eq(material.disposals,0);
+  const current=inst.props[0],currentGeos=resources(current);wearProps(inst,[],true);eq(current.parent,null);verify(currentGeos,1);
+  eq(inst.props.length,0);wearProps(inst,[],true);verify(currentGeos,1);eq(shared.disposals,0);
+  return checks;
+ `);return run(assert);
+}
+
 checkOwnedAppearance(avatarSource);
+checkAccessoryGeometry(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-style.js"),"utf8"));
 async function checkPooledShadows(source){
  const a=source.indexOf(" function setAvatarShadows("),b=source.indexOf(" async function make(profile){"),end=source.indexOf("\n  const body=bodies.get(profile.body);",b);
  // Run the actual pool-hit path, without any GLB loading or a mock implementation of the fix.

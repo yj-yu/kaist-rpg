@@ -528,7 +528,7 @@
  // 캐릭터 하나에 소품 달기(보행자, 미리보기). 내 캐릭터는 campus-style.js가, 멀티 친구는 campus-social.js가 단다.
  function wearProps(inst,ids,shadow){
   ids=(ids||[]).filter(id=>K.style?.item?.(id));const key=ids.join();if(inst.propKey===key)return;
-  for(const g of inst.props||[])g.removeFromParent();inst.props=[];inst.propKey=key;
+  for(const g of inst.props||[]){if(K.style?.disposeProp)K.style.disposeProp(g);else g.removeFromParent();}inst.props=[];inst.propKey=key;
   for(const id of ids){const it=K.style.item(id),at=it.slot==="back"?inst.backFrame||inst.bodyFrame:it.slot==="neck"||it.slot==="outer"?inst.bodyFrame:it.slot==="hat"?inst.hatFrame||inst.headFrame:inst.headFrame;if(!at)continue;
    const g=K.style.make(id);if(!shadow)g.traverse(o=>{o.castShadow=false;});at.add(g);inst.props.push(g);}
  }
