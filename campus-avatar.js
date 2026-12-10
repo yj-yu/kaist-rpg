@@ -506,13 +506,14 @@
  }
  function paint(inst,p){
   const fx={brow:p.brow|0,mouth:p.mouth|0,cheek:p.cheek|0,hair:p.brow?hairHexOf(inst,p):""},fk=(p.face|0)+"|"+(inst.headId||"")+"|"+[fx.brow,fx.mouth,fx.cheek,fx.hair].join();
-  if(inst.faceKey!==fk){inst.faceKey=fk;inst.faceObj?.removeFromParent();inst.faceObj=null;
+  // Invalidate before mutating; publish cache keys only after the operation succeeds.
+  if(inst.faceKey!==fk){inst.faceKey="";inst.look="";inst.faceObj?.removeFromParent();inst.faceObj=null;
    const head=inst.pieces.find(x=>x.slot==="head"),bone=inst.model.getObjectByName("Head");
    if(head&&bone&&(p.face||fx.brow||fx.mouth||fx.cheek)){const spot=inst.spot;if(spot){inst.faceObj=faceGroup(spot,p.face|0,fx);bone.add(inst.faceObj);}}
-   inst.look="";}
+   inst.faceKey=fk;}
   const tk=(p.tie|0)+"|"+(p.tie?hairHexOf(inst,p):"")+"|"+(inst.headFrame?.uuid||"");
-  if(inst.tieKey!==tk){inst.tieKey=tk;dropOwnedAppearance(inst,"tieObj");if(p.tie&&inst.headFrame){inst.tieObj=tieGroup(p.tie|0,hairHexOf(inst,p),inst.hatFit);inst.headFrame.add(inst.tieObj);}inst.hatKey="";}
-  const key=JSON.stringify(p.colors)+"|"+(p.face|0)+"|"+(p.varsity?1:0)+"|"+(p.brow|0);if(inst.look===key)return;inst.look=key;
+  if(inst.tieKey!==tk){inst.tieKey="";inst.hatKey="";dropOwnedAppearance(inst,"tieObj");if(p.tie&&inst.headFrame){inst.tieObj=tieGroup(p.tie|0,hairHexOf(inst,p),inst.hatFit);inst.headFrame.add(inst.tieObj);}inst.tieKey=tk;}
+  const key=JSON.stringify(p.colors)+"|"+(p.face|0)+"|"+(p.varsity?1:0)+"|"+(p.brow|0);if(inst.look===key)return;inst.look="";
   // 과잠: 학교 색 상의 + 가슴 로고와 흰 테두리(가슴 뼈에 붙임)
   dropOwnedAppearance(inst,"badge");
   if(p.varsity&&inst.chestSpot&&inst.chestBone){inst.badge=varsityBadge(inst.chestSpot);inst.chestBone.add(inst.badge);}
@@ -524,6 +525,7 @@
    const m=pc.src.map((s,i)=>isSkin(s.name)?paintFor(s,skinHex,/darker/i.test(s.name)):tint(s,i)?paintFor(s,hex):pc.slot==="head"&&p.face&&inst.spot&&isEyeMat(s.name)&&i!==pc.main?hideMat:pc.slot==="head"&&p.brow&&inst.spot&&/eyebrow/i.test(s.name)?hideMat:s);
    pc.mesh.material=m.length>1?m:m[0];
   }
+  inst.look=key;
  }
  // 캐릭터 하나에 소품 달기(보행자, 미리보기). 내 캐릭터는 campus-style.js가, 멀티 친구는 campus-social.js가 단다.
  function wearProps(inst,ids,shadow){

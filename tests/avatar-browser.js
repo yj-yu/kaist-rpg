@@ -1084,6 +1084,45 @@ function checkAccessoryGeometry(avatar,style){
  `);return run(assert);
 }
 
+function checkPaintRetry(source){
+ const a=source.indexOf(" function dropOwnedAppearance("),b=source.indexOf("\n // 캐릭터 하나에 소품",a);
+ if(a<0||b<0)throw Error("paint functions not found");
+ let checks=0;const eq=(actual,expected,msg)=>{assert.equal(actual,expected,msg);checks++;};
+ let fail="",disposed=0;
+ function once(kind){if(fail===kind){fail="";throw Error("fixture "+kind);}}
+ const group=(kind,value)=>({kind,value,parent:null,children:[{geometry:{dispose(){disposed++;}},material:{dispose(){disposed++;}}}],removeFromParent(){if(this.parent){this.parent.children=this.parent.children.filter(x=>x!==this);this.parent=null;}}});
+ const bone=kind=>({uuid:kind,children:[],add(g){once(kind);g.parent=this;this.children.push(g);}});
+ const head=bone("faceAttach"),hair=bone("tieAttach"),chest=bone("badgeAttach");
+ const paint=new Function("hairHexOf","faceGroup","tieGroup","varsityBadge","schoolColor","colorOfPart","isSkin","paintFor","isEyeMat","hideMat",source.slice(a,b)+"\nreturn paint;")(
+  ()=>"#111111",(_,v)=>{once("face");return group("face",v);},v=>group("tie",v),()=>group("badge",true),()=>"#123456",
+  {head:"hair",top:"top",legs:"legs"},()=>false,(s,hex)=>{once(s.name);return {name:s.name,hex};},()=>false,{});
+ const material=name=>({name}),piece=(slot,name)=>({slot,src:[material(name)],main:0,mesh:{visible:true,material:null}});
+ const inst={headId:"head",headFrame:hair,chestSpot:{},chestBone:chest,spot:{},model:{getObjectByName:()=>head},pieces:[piece("head","Hair"),piece("top","shirt"),piece("legs","pants")]};
+ const base={face:0,tie:0,varsity:false,colors:{hair:"#111111",top:"#224466",legs:"#333333"}};
+ const p={...base,face:1,tie:2,varsity:true,colors:{...base.colors,top:"#557799",legs:"#666666"}};
+ paint(inst,base);
+ function failThenRetry(kind,key,verify){
+  fail=kind;assert.throws(()=>paint(inst,p),/fixture/);checks++;
+  eq(inst[key],"","failed "+kind+" must not be cached as complete");
+  paint(inst,p);verify();
+  const saved=[inst.faceObj,inst.tieObj,inst.badge,inst.pieces[1].mesh.material];paint(inst,p);
+  eq(inst.faceObj,saved[0]);eq(inst.tieObj,saved[1]);eq(inst.badge,saved[2]);eq(inst.pieces[1].mesh.material,saved[3]);
+  paint(inst,base);eq(head.children.length,0);eq(hair.children.length,0);eq(chest.children.length,0);
+ }
+ failThenRetry("face","faceKey",()=>{eq(head.children.length,1);eq(inst.faceObj.value,1);});
+ failThenRetry("faceAttach","faceKey",()=>{eq(head.children.length,1);eq(inst.faceObj.value,1);});
+ failThenRetry("tieAttach","tieKey",()=>{eq(hair.children.length,1);eq(inst.tieObj.value,2);});
+ failThenRetry("badgeAttach","look",()=>{eq(chest.children.length,1);eq(inst.badge.value,true);});
+ failThenRetry("pants","look",()=>{eq(inst.pieces[1].mesh.material.hex,p.colors.top);eq(inst.pieces[2].mesh.material.hex,p.colors.legs);});
+ // A partial paint followed by reverting the edit must restore all materials.
+ fail="pants";assert.throws(()=>paint(inst,p),/fixture/);checks++;
+ eq(inst.pieces[1].mesh.material.hex,p.colors.top);
+ paint(inst,base);eq(inst.pieces[1].mesh.material.hex,base.colors.top);eq(inst.pieces[2].mesh.material.hex,base.colors.legs);
+ eq(head.children.length,0);eq(hair.children.length,0);eq(chest.children.length,0);
+ return checks;
+}
+
+checkPaintRetry(avatarSource);
 checkOwnedAppearance(avatarSource);
 checkAccessoryGeometry(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-style.js"),"utf8"));
 async function checkPooledShadows(source){
