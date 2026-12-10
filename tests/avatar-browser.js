@@ -2060,7 +2060,40 @@ function checkSocialLookStatus(source){
  `);run(assert);
 }
 
+function checkPoseBackpressure(source){
+ const a=source.indexOf("    function publishPose("),b=source.indexOf("    function finishClaim(",a);
+ if(a<0||b<0)throw Error("pose publisher not found");
+ const run=new Function("assert",`const WebSocket={OPEN:1},sent=[];
+ let state="online",lastPose="";
+ const socket={readyState:1,bufferedAmount:0,send(message){sent.push(JSON.parse(message));this.bufferedAmount+=message.length;}};
+ const P={pos:{x:0,y:2,z:3},yaw:0,speed:5},K={vehicles:{active:null},interiors:{doorPose:()=>null}};
+ const carPose=car=>({x:car.x,y:2,z:3,vehicle:"car",vehicleId:"v1"});
+ `+source.slice(a,b)+`
+ publishPose();assert.equal(sent.length,1);assert.equal(sent[0].x,0);
+ publishPose();assert.equal(sent.length,1,"unchanged pose stays deduplicated");
+ const original=lastPose;socket.bufferedAmount=64*1024;
+ for(let i=1;i<=600;i++){P.pos.x=i;publishPose();}
+ assert.equal(sent.length,1,"blocked uplink must not enqueue 600 stale movement poses");
+ assert.equal(lastPose,original,"skipped poses must not be marked sent");
+ assert.equal(socket.bufferedAmount,64*1024,"routine movement cannot grow a blocked queue");
+ socket.bufferedAmount=0;publishPose();
+ assert.equal(sent.length,2);assert.equal(sent[1].x,600,"draining sends the newest position, not the stale backlog");
+ publishPose();assert.equal(sent.length,2);
+ socket.bufferedAmount=64*1024-1;P.pos.x=601;publishPose();assert.equal(sent.length,3);
+ P.pos.x=602;publishPose();assert.equal(sent.length,3,"at most one routine pose crosses the high-water mark");
+ K.vehicles.active={x:700};publishPose();assert.equal(sent.length,3);
+ publishPose(true);assert.equal(sent.length,4);assert.equal(sent[3].vehicleId,"v1","forced driving pose is preserved");
+ K.vehicles.active=null;publishPose(true);assert.equal(sent.length,5);assert.equal(sent[4].vehicle,null,"forced release foot pose is preserved");
+ assert.equal(sent[4].x,602);
+ socket.bufferedAmount=0;publishPose();assert.equal(sent.length,5);
+ P.pos.x=603;state="offline";publishPose(true);assert.equal(sent.length,5);
+ state="online";socket.readyState=2;publishPose(true);assert.equal(sent.length,5);
+ socket.readyState=1;publishPose();assert.equal(sent.length,6);assert.equal(sent[5].x,603);
+ `);run(assert);
+}
+
 module.exports=async({browser,base,out})=>{
+ checkPoseBackpressure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
  checkLookDelivery(avatarSource);
  checkSocialLookStatus(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-social.js"),"utf8"));
  await checkGltfTransferRetry(avatarSource);

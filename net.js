@@ -204,6 +204,9 @@
     }
     function publishPose(force = false) {
       if (state !== "online") return;
+      // Movement samples are replaceable. Do not enqueue stale poses behind a slow uplink.
+      // Forced poses still precede explicit combat, release and visibility messages.
+      if (!force && socket?.bufferedAmount >= 64 * 1024) return;
       const car = K.vehicles.active;
       const pose = car ? carPose(car) : {x: P.pos.x, y: P.pos.y, z: P.pos.z, yaw: P.yaw, speed: P.speed,
         vehicle: null, vehicleId: null,door:K.interiors?.doorPose()};
