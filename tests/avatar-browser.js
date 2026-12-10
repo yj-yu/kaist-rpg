@@ -1682,7 +1682,8 @@ function checkPreviewLifecycle(source){
  if(a<0||b<0)throw Error("wardrobe stage lifecycle missing");
  const run=new Function("assert",`
  let fail=true,removed=0,geom=0,mat=0,disposed=0,lost=0,cancelled=0;
- const document={createElement(){return {setAttribute(){},remove(){removed++;}};}},L=(a,b)=>b;
+ const hint={textContent:"Drag the preview to turn it."},dialog={querySelector:()=>hint};
+ const document={createElement(){const handlers={};return {setAttribute(){},remove(){removed++;},addEventListener(type,fn){handlers[type]=fn;},emit(type){handlers[type]?.();}};}},L=(a,b)=>b;
  const K={},devicePixelRatio=1,performance={now:()=>0},requestAnimationFrame=()=>1,cancelAnimationFrame=()=>cancelled++;
  const T={WebGLRenderer:class{constructor(){if(fail)throw Error("fixture context unavailable");}setPixelRatio(){}dispose(){disposed++;}forceContextLoss(){lost++;}},
  Scene:class{add(){}},HemisphereLight:class{},DirectionalLight:class{position={set(){}};},
@@ -1697,6 +1698,19 @@ function checkPreviewLifecycle(source){
  assert.equal(stage.scene,null);assert.equal(stage.camera,null);assert.equal(stage.floor,null);assert.equal(stage.canvas,null);
  stageClose();assert.equal(geom,1);assert.equal(mat,1);
  stageOpen();assert.notEqual(stage.canvas,first);stageClose();assert.equal(geom,2);assert.equal(mat,2);assert.equal(disposed,2);assert.equal(lost,2);
+ // A live preview context loss must cancel its animation and pending model swap,
+ // release only the preview resources and leave the existing wardrobe usable.
+ stageOpen();const failedCanvas=stage.canvas,token=stage.token,frames=cancelled;
+ stage.drag={id:1,x:0};failedCanvas.emit("webglcontextlost");
+ assert.equal(stage.canvas,null,"lost preview must remove its canvas");assert.equal(stage.renderer,null);
+ assert.equal(stage.scene,null);assert.equal(stage.camera,null);assert.equal(stage.floor,null);
+ assert.equal(stage.drag,null);assert.equal(stage.token,token+1);assert.equal(cancelled,frames+1);
+ assert.equal(geom,3);assert.equal(mat,3);assert.equal(disposed,3);assert.equal(lost,2);
+ assert(hint.textContent.includes("Preview unavailable"));
+ failedCanvas.emit("webglcontextlost");assert.equal(disposed,3);assert.equal(stage.token,token+1);
+ stageOpen();const recovered=stage.canvas;assert.notEqual(recovered,failedCanvas);
+ failedCanvas.emit("webglcontextlost");assert.equal(stage.canvas,recovered);assert(stage.renderer);
+ stageClose();assert.equal(geom,4);assert.equal(mat,4);assert.equal(disposed,4);assert.equal(lost,3);
  `);run(assert);
 }
 

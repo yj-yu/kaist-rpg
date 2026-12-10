@@ -855,6 +855,7 @@
   function el(tag,txt,parent){const e=document.createElement(tag);if(txt!=null)e.textContent=txt;parent?.append(e);return e;}
   /* 미리보기: 창 안의 작은 3D 무대. 고를 때마다 바로 바뀌고 천천히 돈다(끌어서 돌리기) */
   const stage={canvas:null,renderer:null,scene:null,camera:null,floor:null,inst:null,raf:0,spin:0,drag:null,token:0,last:0};
+  function previewHint(){return stage.renderer?L("미리보기를 끌어서 돌려 볼 수 있어요.","Drag the preview to turn it."):L("미리보기를 열 수 없습니다. 게임 화면에서 외형을 확인하고 꾸미기를 계속할 수 있어요.","Preview unavailable. You can still customize and check your look in the game.");}
   function stageOpen(){
    if(stage.renderer)return;
    const c=stage.canvas||(stage.canvas=document.createElement("canvas"));c.id="avatar-preview";c.setAttribute("role","img");c.setAttribute("aria-label",L("캐릭터 미리보기","Character preview"));
@@ -876,6 +877,13 @@
    c.onpointerup=c.onpointercancel=c.onlostpointercapture=e=>{
     if(stage.canvas===c&&stage.drag?.id===e.pointerId)stage.drag=null;
    };
+   // The optional preview can lose its context while the main game is still usable.
+   // Drop only this stage and keep the current draft, controls and camera intact.
+   c.addEventListener("webglcontextlost",()=>{
+    if(stage.canvas!==c||!stage.renderer)return;
+    stageClose(true);
+    const hint=dialog.querySelector(".aw-hint");if(hint)hint.textContent=previewHint();
+   });
    stage.last=performance.now();
    // Compare CSS dimensions, not rounded backing pixels (fractional DPR and height-only resize).
    let lastW=0,lastH=0;
@@ -895,14 +903,16 @@
    if(stage.inst&&sameParts(stage.inst.parts,p)){paint(stage.inst,p);wearProps(stage.inst,K.style?.worn?.()||[],true);return;}
    make(p).then(swap).catch(e=>console.warn("Avatar preview:",e.message||e));
   }
-  function stageClose(){
+  function stageClose(contextLost=false){
    cancelAnimationFrame(stage.raf);stage.token++;stage.drag=null;
+   // Invalidate the canvas before disposal (which can itself fire context loss).
+   const c=stage.canvas;stage.canvas=null;
    if(stage.inst){stage.inst.wrapper.removeFromParent();release(stage.inst);stage.inst=null;}
    // Only the stage owns this floor; avatar geometry and materials can be shared.
    if(stage.floor){stage.floor.geometry.dispose();stage.floor.material.dispose();stage.floor=null;}
-   if(stage.renderer){stage.renderer.dispose();stage.renderer.forceContextLoss?.();stage.renderer=null;}
+   if(stage.renderer){stage.renderer.dispose();if(!contextLost)stage.renderer.forceContextLoss?.();stage.renderer=null;}
    stage.scene=null;stage.camera=null;
-   stage.canvas?.remove();stage.canvas=null; // 잃은 문맥은 되살릴 수 없으니 다음에 새 캔버스
+   c?.remove(); // 잃은 문맥은 되살릴 수 없으니 다음에 새 캔버스
   }
   function preview(){draft=normalize(draft);apply(draft);render();}
   function render(){
@@ -914,7 +924,7 @@
    const heading=el("h2",L("내 캐릭터 꾸미기","Make your character"),dialog);heading.id="avatar-wardrobe-title";
    el("p",L("헤어, 옷, 신발과 색을 골라 보세요. 고른 모습은 이 기기에 저장되고 멀티 친구들에게도 보입니다.","Pick hair, clothes, shoes and colors. Your look is saved on this device and shown to friends in multiplayer."),dialog);
    if(stage.canvas)dialog.append(stage.canvas);stageShow(draft);
-   el("p",stage.renderer?L("미리보기를 끌어서 돌려 볼 수 있어요.","Drag the preview to turn it."):L("미리보기를 열 수 없습니다. 게임 화면에서 외형을 확인하고 꾸미기를 계속할 수 있어요.","Preview unavailable. You can still customize and check your look in the game."),dialog).className="aw-hint";
+   el("p",previewHint(),dialog).className="aw-hint";
    // 추천 조합
    const chips=el("div",null,dialog);chips.className="aw-chips";
    for(const pr of presets.values()){const shutP=PARTS.some(s=>locked(parts.get(pr[s])));const b=el("button",(shutP?"🔒 ":"")+L(...pr.label),chips);b.type="button";b.className="aw-chip";b.dataset.awChipFocus="preset:"+pr.id;b.disabled=shutP;if(shutP)b.title=L(`레벨 ${Math.max(...PARTS.map(s=>needOf(parts.get(pr[s]))))}에 열려요`,`Unlocks at level ${Math.max(...PARTS.map(s=>needOf(parts.get(pr[s]))))}`);b.setAttribute("aria-pressed",String(draft.preset===pr.id&&PARTS.every(s=>draft[s]===pr[s])));
