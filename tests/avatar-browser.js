@@ -1677,7 +1677,31 @@ async function checkInitialModelRetry(source){
  await run(assert,p=>JSON.parse(JSON.stringify(p)));
 }
 
+function checkPreviewLifecycle(source){
+ const a=source.indexOf("  const stage={"),b=source.indexOf("  function preview()",a);
+ if(a<0||b<0)throw Error("wardrobe stage lifecycle missing");
+ const run=new Function("assert",`
+ let fail=true,removed=0,geom=0,mat=0,disposed=0,lost=0,cancelled=0;
+ const document={createElement(){return {setAttribute(){},remove(){removed++;}};}},L=(a,b)=>b;
+ const K={},devicePixelRatio=1,performance={now:()=>0},requestAnimationFrame=()=>1,cancelAnimationFrame=()=>cancelled++;
+ const T={WebGLRenderer:class{constructor(){if(fail)throw Error("fixture context unavailable");}setPixelRatio(){}dispose(){disposed++;}forceContextLoss(){lost++;}},
+ Scene:class{add(){}},HemisphereLight:class{},DirectionalLight:class{position={set(){}};},
+ Mesh:class{constructor(g,m){this.geometry=g;this.material=m;this.rotation={};}},
+ CircleGeometry:class{dispose(){geom++;}},MeshBasicMaterial:class{dispose(){mat++;}},
+ PerspectiveCamera:class{position={set(){}};lookAt(){}}};
+ `+source.slice(a,b)+`
+ stageOpen();assert.equal(stage.renderer,null);assert.equal(stage.canvas,null,"failed WebGL must not leave a blank canvas");assert.equal(removed,1);
+ stageClose();assert.equal(stage.scene,null);assert.equal(stage.camera,null);
+ fail=false;stageOpen();assert(stage.renderer);assert(stage.canvas);assert(stage.floor);const first=stage.canvas;
+ stageClose();assert.equal(geom,1);assert.equal(mat,1);assert.equal(disposed,1);assert.equal(lost,1);
+ assert.equal(stage.scene,null);assert.equal(stage.camera,null);assert.equal(stage.floor,null);assert.equal(stage.canvas,null);
+ stageClose();assert.equal(geom,1);assert.equal(mat,1);
+ stageOpen();assert.notEqual(stage.canvas,first);stageClose();assert.equal(geom,2);assert.equal(mat,2);assert.equal(disposed,2);assert.equal(lost,2);
+ `);run(assert);
+}
+
 module.exports=async({browser,base,out})=>{
+ checkPreviewLifecycle(avatarSource);
  await checkWardrobeClose(avatarSource);
  await checkInitialModelRetry(avatarSource);
  await checkInitialManifestRetry(avatarSource);
@@ -1782,6 +1806,17 @@ module.exports=async({browser,base,out})=>{
     finally{play.asking=was;}
    });
    assert(guarded,"mode choice must block manual wardrobe opening");
+   // Deny only the optional preview WebGL context, not the main game renderer.
+   const previewFailure=await page.evaluate(async()=>{
+    const proto=HTMLCanvasElement.prototype,original=proto.getContext,d=document.getElementById("avatar-wardrobe");
+    try{
+     proto.getContext=function(type,...args){if(this.id==="avatar-preview"&&/webgl/i.test(type))return null;return original.call(this,type,...args);};
+     __g.avatar.open();
+     const result={opened:d.open,canvas:!!d.querySelector("#avatar-preview"),hint:d.querySelector(".aw-hint")?.textContent,canSave:!d.querySelector(".aw-ok")?.disabled};
+     const closed=new Promise(resolve=>d.addEventListener("close",resolve,{once:true}));d.close("cancel");await closed;return result;
+    }finally{proto.getContext=original;}
+   });
+   assert.equal(previewFailure.opened,true);assert.equal(previewFailure.canvas,false);assert(previewFailure.hint.includes("미리보기를 열 수 없습니다"));assert.equal(previewFailure.canSave,true);
    await page.evaluate(()=>{__g.player.clearInput();__g.avatar.open();});
    await page.locator("#avatar-wardrobe").waitFor({state:"visible"});
    // Rebuilding chips must preserve focus on the same control, including toggles.
