@@ -1,0 +1,52 @@
+name: Daejeon source map import audit
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/*daejeon_chunks.py'
+      - '.github/workflows/daejeon-source-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Offline decoder tests
+        run: python -m unittest discover -s tools -p test_import_daejeon_chunks.py
+      - name: Fetch pinned KoreaWorld source tiles
+        shell: bash
+        run: |
+          set -euo pipefail
+          source="$RUNNER_TEMP/koreaworld-rpg"
+          git init "$source"
+          git -C "$source" remote add origin https://github.com/yj-yu/koreaworld-rpg.git
+          git -C "$source" config remote.origin.promisor true
+          git -C "$source" config remote.origin.partialclonefilter blob:none
+          git -C "$source" fetch --depth=1 --filter=blob:none origin 1bead1e4679fa0e8941d913acea26faf318873a3
+          git -C "$source" sparse-checkout init --no-cone
+          for kind in m r; do
+            for gx in 1 2 3; do
+              for gz in 7 8 9; do
+                printf '/public/korea/%s_%s_%s.bin\n' "$kind" "$gx" "$gz"
+              done
+            done
+          done > "$RUNNER_TEMP/daejeon-sparse.txt"
+          git -C "$source" sparse-checkout set --no-cone --stdin < "$RUNNER_TEMP/daejeon-sparse.txt"
+          git -C "$source" checkout --detach FETCH_HEAD
+          test "$(find "$source/public/korea" -name '*.bin' | wc -l)" -eq 18
+      - name: Import all 12 zones and audit actual geometry
+        run: |
+          python tools/import_daejeon_chunks.py "$RUNNER_TEMP/koreaworld-rpg" --workers 12 --output "$RUNNER_TEMP/daejeon-staging"
+          python tools/audit_daejeon_chunks.py "$RUNNER_TEMP/daejeon-staging" --report "$RUNNER_TEMP/daejeon-audit.json"
+      - name: Publish aggregate audit only
+        uses: actions/upload-artifact@v4
+        with:
+          name: daejeon-source-audit
+          path: ${{ runner.temp }}/daejeon-audit.json
+          retention-days: 14
