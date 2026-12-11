@@ -2302,6 +2302,56 @@ function checkFriendRoomIdentity(source){
  assert.deepEqual(fixture.calls,[["kaist","room2"],["kaist","room2"]]);
 }
 
+async function checkFriendTravelRetry(source) {
+ const section=(a,b)=>{const i=source.indexOf(a),j=source.indexOf(b,i);assert(i>=0&&j>i);return source.slice(i,j);};
+ const loader=section("  function loadGames(","  const schoolName");
+ const go=section("  function goTo(","  async function copyInvite(");
+ const invite=section("  function inviteCard(",'  K.on("friendDm"');
+ function fixture(){
+  const notices=[],visits=[],requests=[];let leaves=0;
+  const build=new Function("fetch","URL","K","document",`
+   let games=null, gamesRequest=null, card=null, cardT=0;
+   const HUB="https://example.test/",S={id:"kaist"},L=(a,b)=>a,schoolName=x=>x;
+   const setTimeout=()=>1,clearTimeout=()=>{};
+   ${loader.replace("  let gamesRequest = null;","")}
+   ${go}
+   ${invite}
+   return {loadGames,goTo,inviteCard,get card(){return card;}};
+  `);
+  const fetch=()=>new Promise((resolve,reject)=>requests.push({resolve,reject}));
+  const K={toast:x=>notices.push(x),net:{online:true,leave(){leaves++;}},travel:{travelTo:x=>visits.push(x)}};
+  const document={body:{append(){}},createElement(){return {children:[],setAttribute(){},append(...x){this.children.push(...x);},remove(){this.removed=true;}};}};
+  const f=build(fetch,URL,K,document);
+  return {f,notices,visits,requests,get leaves(){return leaves;}};
+ }
+ const list=[{id:"postech",url:"https://example.test/postech/"}];
+ const ok={ok:true,json:async()=>({games:list})};
+ const x=fixture();
+ const p=x.f.loadGames(),q=x.f.loadGames();
+ assert.equal(x.requests.length,1,"prefetch and visit share the in-flight request");
+ x.requests[0].reject(Error("offline"));assert.deepEqual(await p,[]);assert.deepEqual(await q,[]);
+ const retry=x.f.loadGames();assert.equal(x.requests.length,2,"network failure must not poison campus list");
+ x.requests[1].resolve({ok:false,status:503});assert.deepEqual(await retry,[]);
+ const malformed=x.f.loadGames();x.requests[2].resolve({ok:true,json:async()=>({games:{}})});assert.deepEqual(await malformed,[]);
+ const recover=x.f.loadGames();x.requests[3].resolve(ok);assert.deepEqual(await recover,list);
+ assert.deepEqual(await x.f.loadGames(),list);assert.equal(x.requests.length,4);
+ const y=fixture();y.f.inviteCard("친구","postech","room2");
+ const card=y.f.card,button=card.children[1];
+ button.onclick();button.onclick();assert.equal(y.f.card,card,"pending cross-campus lookup keeps invite");
+ assert.equal(button.disabled,true);assert.equal(y.requests.length,1);
+ y.requests[0].reject(Error("offline"));for(let i=0;i<12;i++)await Promise.resolve();
+ assert.equal(y.f.card,card);assert.equal(button.disabled,false);assert.equal(y.leaves,0);
+ button.onclick();y.requests[1].resolve(ok);for(let i=0;i<12;i++)await Promise.resolve();
+ assert.equal(y.f.card,null);assert.equal(y.leaves,1);assert.equal(y.visits.length,1);
+ assert.equal(y.visits[0].url,"https://example.test/postech/?room=room2&autojoin=1");
+ const z=fixture();z.f.inviteCard("친구","postech","old");z.f.card.children[1].onclick();
+ z.f.inviteCard("친구","postech","new");const current=z.f.card;
+ z.requests[0].resolve(ok);for(let i=0;i<12;i++)await Promise.resolve();
+ assert.equal(z.f.card,current);assert.equal(z.leaves,0);assert.equal(z.visits.length,0);
+ current.children[1].onclick();current.children[2].onclick();for(let i=0;i<12;i++)await Promise.resolve();
+ assert.equal(z.f.card,null);assert.equal(z.leaves,0);assert.equal(z.visits.length,0);
+}
+
 function checkFriendInputFocus(source){
  const fixture=new Function("source",`
   const events={},timers=[],storage=new Map(),doc={activeElement:null};
@@ -2409,6 +2459,7 @@ async function checkFriendInputBrowser(browser){
 
 module.exports=async({browser,base,out})=>{
  checkFriendRoomIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
+ await checkFriendTravelRetry(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
  checkFriendInputFocus(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
  await checkFriendInputBrowser(browser);
  await checkCampusPresence(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-play.js"),"utf8"));

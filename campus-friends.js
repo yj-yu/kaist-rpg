@@ -19,9 +19,20 @@ window.KRPG.onBuilt(K => {
   const save = () => { put(KEY, JSON.stringify(friends)); share(); render(); };
   const share = () => { if (K.chat && K.chat.open) K.chat.send({ t: "friends", pids: friends.map(f => f.pid) }); };
 
+  let gamesRequest = null;
   function loadGames() {
     if (games) return Promise.resolve(games);
-    return fetch(HUB + "games.json").then(r => r.ok ? r.json() : null).then(j => (games = (j && j.games) || [])).catch(() => (games = []));
+    if (gamesRequest) return gamesRequest;
+    // Match the travel panel: share in-flight loads and retry transient failures.
+    gamesRequest = fetch(HUB + "games.json", { cache: "no-cache" })
+      .then(r => { if (!r.ok) throw Error("Campus list " + r.status); return r.json(); })
+      .then(j => {
+        if (!Array.isArray(j?.games) || !j.games.length || !j.games.every(g => g && typeof g.id === "string")) throw Error("Invalid campus list");
+        games = j.games; return games;
+      })
+      .catch(() => [])
+      .finally(() => { gamesRequest = null; });
+    return gamesRequest;
   }
   const schoolName = id => { const g = games && games.find(x => x.id === id); return id === S.id ? L(S.short[0], S.short[1]) : g ? (I18N.lang === "en" ? (g.en && g.en.short) || id : (g.ko && g.ko.short) || id) : id; };
 
@@ -38,7 +49,7 @@ window.KRPG.onBuilt(K => {
     const w = where.get(pid); if (!w) return;
     goTo(w[2], w[3]);
   }
-  function goTo(school, room) {
+  function goTo(school, room, stillCurrent = () => true) {
     if (school === S.id) {
       if (!room) { K.toast(L("친구가 이 캠퍼스에 있지만 방에는 없어요", "Your friend is here but not in a room")); return false; }
       // Room travel keeps the active identity and server, not unapplied form drafts.
@@ -52,11 +63,17 @@ window.KRPG.onBuilt(K => {
       }
       return true;
     }
-    loadGames().then(list => {
-      const g = list.find(x => x.id === school); if (!g || !K.travel) { K.toast(L("그 캠퍼스 주소를 찾지 못했어요", "Couldn't find that campus")); return; }
+    return loadGames().then(list => {
+      if (!stillCurrent()) return false;
+      const g = list.find(x => x.id === school);
+      if (!g || !g.url || !K.travel) { K.toast(L("그 캠퍼스 주소를 찾지 못했어요", "Couldn't find that campus")); return false; }
       const u = new URL(g.url); if (room) { u.searchParams.set("room", room); u.searchParams.set("autojoin", "1"); }
       if (K.net && K.net.online) K.net.leave();
       K.travel.travelTo({ id: g.id, url: u.toString() });
+      return true;
+    }).catch(() => {
+      if (stillCurrent()) K.toast(L("캠퍼스로 이동하지 못했어요. 다시 시도해 주세요", "Could not travel to that campus. Please try again"));
+      return false;
     });
   }
   async function copyInvite() {
@@ -150,7 +167,14 @@ window.KRPG.onBuilt(K => {
     const no = document.createElement("button"); no.type = "button"; no.textContent = L("나중에", "Later");
     const current = card;
     const close = () => { if (card !== current) return; current.remove(); card = null; clearTimeout(cardT); };
-    goB.onclick = () => { if (card !== current) return; if (goTo(school, room) !== false) close(); }; no.onclick = close;
+    goB.onclick = () => {
+      if (card !== current || goB.disabled) return;
+      const result = goTo(school, room, () => card === current);
+      if (result && typeof result.then === "function") {
+        goB.disabled = true;
+        result.then(ok => { if (card === current) { if (ok) close(); else goB.disabled = false; } });
+      } else if (result !== false) close();
+    }; no.onclick = close;
     card.append(p, goB, no); document.body.append(card); cardT = setTimeout(close, 30000);
   }
   K.on("friendDm", m => {
