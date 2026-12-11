@@ -45,6 +45,8 @@
     ["gig2", "r", ["통장 두둑", "Fat Wallet"], ["알바로 30만 원 모으기", "Earn 300,000 won from jobs"], "gigWon", 300000],
     ["labMs", "r", ["게임 속 석사", "In-game Master's"], ["연구실 놀이 도장 3개", "Earn 3 lab game stamps"], "labStamp", 3],
     ["labPhd", "l", ["게임 속 박사", "In-game PhD"], ["연구실 놀이 도장 5개", "Earn all 5 lab game stamps"], "labStamp", 5],
+    ["bus1", "u", ["버스 타는 카이스트인", "Bus Rider"], ["대전 동네 5곳 가 보기", "Visit 5 Daejeon neighborhoods"], "busTown", 5],
+    ["bus2", "l", ["대전 토박이", "Daejeon Local"], ["대전 동네 12곳 모두 가 보기", "Visit all 12 Daejeon neighborhoods"], "busTown", 12],
     ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
     // 숨은 칭호
     ["miss", "u", ["물고기와 친구", "Friend of the Fish"], null, "fishMiss", 10, 1],
@@ -91,6 +93,7 @@
     K.on("dailyComplete", () => bump("daily"));
     K.on("levelup", e => setMax("level", e?.level || 0));
     K.on("labGame", () => setMax("labStamp", Object.keys(K.labgames?.state?.stamp || {}).length));
+    K.on("busRide", () => setMax("busTown", Object.keys(K.transit?.state?.seen || {}).length));
     K.on("gig", e => { bump("gig"); setMax("gigWon", K.gigs?.state?.total || 0); });
     K.on("rallyDone", e => { if (e?.first) { bump("rally"); setMax("rallyAll", Object.keys(K.rally?.state?.done || {}).length); } });
     if (R) setTimeout(() => { setMax("level", R.levelOf?.(R.state.xp) || 0); check(true); }, 0);

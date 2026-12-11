@@ -35,6 +35,7 @@
     quiz: { ev: "lectureQuiz", pts: 40, ic: "📝", n: ["주간 쪽지시험", "Weekly quiz"] },
     rally: { ev: "rallyDone", pts: 50, ic: "🏁", n: ["스탬프 랠리 완주", "Finish a stamp rally"] },
     lab: { ev: "labGame", ok: e => e?.pass, pts: 15, ic: "🧑‍🔬", n: ["연구실 놀이 통과", "Pass a lab game"] },
+    bus: { ev: "busRide", ok: e => e?.first, pts: 25, ic: "🚌", n: ["새 동네 가 보기", "Visit a new neighborhood"] },
     gig: { ev: "gig", pts: 12, ic: "💼", n: ["알바", "Part-time job"] },
     lecture: { ev: "lecture", pts: 15, ic: "🎓", n: ["강의 듣기", "Attend a lecture"] },
     level: { ev: "levelup", pts: 30, ic: "⬆️", n: ["레벨업", "Level up"] }
@@ -42,7 +43,7 @@
   const THEMES = [
     { id: "people", ic: "🤝", n: ["사람 냄새 나는 학기", "A Semester of People"], fav: ["talk", "chat", "askway", "lost", "radio", "chosung"],
       titles: [["인사 잘하는 새내기", "Friendly Freshman"], ["캠퍼스 마당발", "Campus Connector"], ["모두의 선배", "Everyone's Senior"], ["사람 냄새 나는 카이스트인", "The People Person"]] },
-    { id: "nature", ic: "🌿", n: ["연못과 별의 학기", "A Semester of Ponds and Stars"], fav: ["fish", "star", "photo", "visit", "rally"],
+    { id: "nature", ic: "🌿", n: ["연못과 별의 학기", "A Semester of Ponds and Stars"], fav: ["fish", "star", "photo", "visit", "rally", "bus"],
       titles: [["연못가 산책러", "Pondside Stroller"], ["밤하늘 관찰자", "Night Sky Watcher"], ["캠퍼스 사진가", "Campus Photographer"], ["연못과 별의 주인", "Keeper of Ponds and Stars"]] },
     { id: "mystery", ic: "🕵️", n: ["수수께끼의 학기", "A Semester of Mysteries"], fav: ["legend", "clue", "mystery", "sitcom", "worldev"],
       titles: [["소문 수집가", "Rumor Collector"], ["괴담 탐정", "Legend Detective"], ["캠퍼스 명탐정", "Campus Sleuth"], ["수수께끼 해결사", "Mystery Solver"]] },
