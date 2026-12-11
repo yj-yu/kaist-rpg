@@ -814,6 +814,32 @@ window.KaistDistrictBuildings = function(K) {
   }
   function streetSigns(){
     const drive=new Set(["primary","secondary","tertiary","unclassified","residential","service","living_street"]);
+    const roadsByName=new Map();
+    for(const road of K.D.r){
+      if(!road.n || road.tu)continue;
+      if(!roadsByName.has(road.n))roadsByName.set(road.n,[]);
+      roadsByName.get(road.n).push(road.p);
+    }
+    function axisAt(name,x,z,fallback){
+      // A two-sided board has an axis, so opposing approaches contribute in the same direction.
+      let cos2=0,sin2=0,first;
+      for(const points of roadsByName.get(name)||[]){
+        for(let i=0;i<points.length;i++){
+          const p=points[i];
+          if(Math.abs(p[0]-x)>.15 || Math.abs(p[1]-z)>.15)continue;
+          for(const q of [points[i-1],points[i+1]]){
+            if(!q)continue;
+            const dx=q[0]-p[0],dz=q[1]-p[1],dd=dx*dx+dz*dz;
+            if(dd<.01)continue;
+            first ||= [dx/Math.sqrt(dd),dz/Math.sqrt(dd)];
+            cos2+=(dx*dx-dz*dz)/dd;sin2+=2*dx*dz/dd;
+          }
+        }
+      }
+      if(Math.hypot(cos2,sin2)<.001)return first||fallback;
+      const a=.5*Math.atan2(sin2,cos2);
+      return [Math.cos(a),Math.sin(a)];
+    }
     for(const [x,z,names] of K.D.districtSigns||[]){
       let site;
       for(let r=3;r<=16&&!site;r+=1.5)for(let j=0;j<16;j++){
@@ -828,8 +854,15 @@ window.KaistDistrictBuildings = function(K) {
         const q=(v,h)=>[px+.075*Math.cos(v),y+h,pz+.075*Math.sin(v)];
         quad(b,q(a,0),q(c,0),q(c,3.32),q(a,3.32),faces.plain,"#858d88");
       }
-      names.slice(0,2).forEach((name,i)=>signs.push({where:[px,y+3.05-i*.38,pz],tx:i?nx:-nz,tz:i?nz:nx,
-        w:Math.min(2.9,.21*name.length+.65),h:.34,text:name,bg:"#235680",fg:"#f6f4e2",both:true}));
+      names.forEach((name,i)=>{
+        const [tx,tz]=axisAt(name,x,z,i%2?[nx,nz]:[-nz,nx]);
+        // Mount the inner edge against the pole. Centre mounting hid the street number
+        // behind the pole on both faces; extend the blade toward the junction instead.
+        const w=Math.min(2.9,.21*name.length+.65);
+        const side=(x-px)*tx+(z-pz)*tz>=0?1:-1, offset=side*(w/2+.045);
+        signs.push({where:[px+tx*offset,y+3.05-i*.38,pz+tz*offset],tx,tz,
+          w,h:.34,text:name,bg:"#235680",fg:"#f6f4e2",both:true});
+      });
     }
   }
 
