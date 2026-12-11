@@ -59,3 +59,7 @@ The per-building roof colours in `roofs/` were measured from [Esri World Imagery
 ## 바닥 정사영상
 
 `ortho/<tx>_<tz>.jpg`는 국토지리정보원 정사영상(2020년 촬영, 도엽 36710056, 0.51 m)을 게임 타일 500 m마다 512 px로 다시 뜬 것이다. 출처: 국토교통부 국토지리정보원, 국토정보플랫폼(map.ngii.go.kr), 공공데이터포털 15059919(이용허락범위 제한 없음). 만든 도구: `tools/build_daejeon_ortho.py`. 원본 tif는 저장소에 넣지 않는다.
+
+## 큰 지도 바탕 그림과 검색
+
+`map/0`, `map/1`의 JPEG 칸과 `map/search.json`은 `tools/build_daejeon_mapraster.py`가 이 폴더의 자료(타일 도로와 건물, green 면: Overture Maps, © OpenStreetMap contributors (ODbL); 피복: ESA WorldCover 2021 (CC BY 4.0); 음영: Copernicus DEM GLO-30; 검색 이름: 위의 버스 정류장, 명소, 건축물대장, 상가 자료)로 만든 것이다. 지도 화면 오른쪽 아래에 출처를 쓴다.
