@@ -147,6 +147,29 @@
       });
     }
 
+    // Geometry belongs to one source tile, but its surveyed outline can extend
+    // onto neighboring minimap canvases. Index just those extra pieces once.
+    function minimapSpill(tx,tz,buildings) {
+      const spill = new Map();
+      for (const building of buildings) {
+        const [x0,z0,x1,z1] = building.box;
+        for (let z=tileOf(z0); z<=tileOf(z1); z++) for (let x=tileOf(x0); x<=tileOf(x1); x++) {
+          if (x === tx && z === tz) continue;
+          const target = key(x,z);
+          if (!spill.has(target)) spill.set(target,[]);
+          spill.get(target).push(building);
+        }
+      }
+      return spill;
+    }
+
+    function invalidateSpill(spill) {
+      for (const target of spill.keys()) {
+        const neighbor = active.get(target);
+        if (neighbor) neighbor.mini = null;
+      }
+    }
+
     function miniTile(tile) {
       const {tx,tz,data} = tile, size = index.tileSize;
       const canvas = Object.assign(document.createElement("canvas"), {width:160,height:160});
@@ -176,10 +199,18 @@
       }
       ctx.fillStyle = "#b9b9b0";
       ctx.beginPath();
-      for (const bld of data.b) {
-        bld.p.forEach(([x,z],i) => i ? ctx.lineTo(x,z) : ctx.moveTo(x,z));
+      function ring(points) {
+        points.forEach(([x,z],i) => i ? ctx.lineTo(x,z) : ctx.moveTo(x,z));
         ctx.closePath();
       }
+      function drawBuilding(building) {
+        // The shell builder normalizes exterior and courtyard winding.
+        ring(building.p);
+        for (const hole of building.holes) ring(hole);
+      }
+      tile.buildings.buildings.forEach(drawBuilding);
+      const here = key(tx,tz);
+      for (const neighbor of active.values()) neighbor.spill.get(here)?.forEach(drawBuilding);
       ctx.fill();
       return canvas;
     }
@@ -209,8 +240,10 @@
         if (active.has(name)) dispose(active.get(name));
         const boards = storefronts && data.s
           ? window.KaistDaejeonStorefronts.attach(data.s,buildings.buildings,hAt) : [];
-        const tile = {tx,tz,data,detail,mesh,buildings,roads,storefronts:boards,mini:current?.mini};
+        const spill = current?.spill ?? minimapSpill(tx,tz,buildings.buildings);
+        const tile = {tx,tz,data,detail,mesh,buildings,roads,storefronts:boards,mini:current?.mini,spill};
         active.set(name,tile);
+        if (!current) invalidateSpill(spill);
         failures.delete(name);
         group.add(mesh);
         return tile;
@@ -307,6 +340,7 @@
       for (const [name,tile] of active) if (!keep.has(name) && !preloading.has(name)) {
         dispose(tile);
         active.delete(name);
+        invalidateSpill(tile.spill);
       }
       for (const tile of wanted) {
         if (jobs.size >= 4) break;
