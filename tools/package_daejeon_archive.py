@@ -40,6 +40,11 @@ def build(staging, pilot, output, priority_audit=None, boundary_notices=None):
             name = tile["file"]
             if entries[name] != tile or (staging / name).read_bytes() != (pilot / name).read_bytes():
                 raise ValueError(f"Pilot geometry differs from full dataset: {name}")
+    if municipal:
+        classified = municipal["cityTileGeometry"].values()
+        if (sum(group["present"] for group in classified) + len(supplement["nonempty"]) != len(entries)
+                or municipal["importGridSlots"] + len(supplement["checked"]) != audit["expectedSlots"]):
+            raise ValueError("Boundary classifications and audited asset totals differ")
     preview = next(p for p in entry["preview"] if p["id"] == "daejeon-station")
     full["preview"] = entry["preview"]
     full["attribution"] = entry["attribution"]
