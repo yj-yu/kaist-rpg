@@ -72,7 +72,7 @@
       if (p && last) { const d = Math.hypot(p.x - last[0], p.z - last[1]); if (d < 40) { walk += d; if (walk > 300) { walk -= 300; add("energy", -1); } } }
       last = p ? [p.x, p.z] : null;
       for (const [k, ic, n] of NEEDS) {
-        if (S.n[k] < 15 && !warned[k]) { warned[k] = 1; K.toast?.(`${ic} ` + L(`${n[0]}이(가) 바닥이에요. ${TIP[k][0]}`, `${n[1]} is very low. ${TIP[k][1]}`)); }
+        if (S.n[k] < 15 && !warned[k]) { warned[k] = 1; K.toast?.(`${ic} ` + L(`${n[0]}${(c => c >= 0 && c < 11172 && c % 28 ? "이" : "가")(n[0].charCodeAt(n[0].length - 1) - 0xAC00)} 바닥이에요. ${TIP[k][0]}`, `${n[1]} is very low. ${TIP[k][1]}`)); }
         if (S.n[k] > 40) warned[k] = 0;
       }
       const m = mood(); if (m !== lastMood) { if (lastMood != null) K.emit("moodChange", { mood: m }); lastMood = m; }
