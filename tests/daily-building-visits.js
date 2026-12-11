@@ -4,12 +4,13 @@ const assert = require("node:assert/strict");
 module.exports = async ({browser, base}) => {
   for (const lang of ["ko", "en"]) {
     const touch = lang === "en";
-    const page = await browser.newPage({viewport:{width:touch?390:960,height:720},hasTouch:touch,isMobile:touch,timezoneId:"Asia/Seoul"});
+    const context = await browser.newContext({viewport:{width:touch?390:960,height:720},hasTouch:touch,isMobile:touch,timezoneId:"Asia/Seoul"});
     const errors=[];
-    page.on("pageerror",e=>errors.push(e.message));
+    context.on("page",p=>p.on("pageerror",e=>errors.push(e.message)));
+    let page = await context.newPage();
     try {
       await page.clock.setFixedTime(new Date("2026-12-11T12:00:00+09:00"));
-      await page.addInitScript(touch=>{
+      await context.addInitScript(touch=>{
         if (!/^https?:$/.test(location.protocol)) return;
         localStorage.setItem("kaist.worldLetter.v1","1");
         if(touch && !localStorage.getItem("kaist.daily.v1")){
@@ -49,8 +50,10 @@ module.exports = async ({browser, base}) => {
       await inspect("E11");
       const first=await progress();
       assert.equal(first.lecture,touch?2:1);assert.equal(first.zoneE,1);
-      await page.goto("about:blank");
-      await page.goBack({waitUntil:"commit"});await boot();await inspect("E11");
+      await page.close(); // Release the first 3D world before re-entering the same browser save.
+      page = await context.newPage();
+      await page.goto(base+"?gfx=low&play=off&lang="+lang,{waitUntil:"commit"});
+      await boot();await inspect("E11");
       const again=await progress();
       assert.equal(again.lecture,first.lecture,"same lecture hall counted again after reopening");
       if(touch)assert.deepEqual(await page.evaluate(()=>[KRPG.daily.state.streak,KRPG.daily.state.best]),[2,4]);
@@ -64,6 +67,6 @@ module.exports = async ({browser, base}) => {
       await inspect("N11");
       assert.equal((await progress()).zoneN,1);
       assert.deepEqual(errors,[]);
-    }finally{await page.close();}
+    }finally{await context.close();}
   }
 };
