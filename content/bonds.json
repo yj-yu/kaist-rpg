@@ -1,0 +1,45 @@
+{
+ "likes": {
+  "oracle": ["meal", "snack"], "grad7": ["coffee", "snack"], "goose": ["snack", "flower"], "olev": ["gadget", "coffee"], "pivot": ["coffee", "book"],
+  "nupcollector": ["gadget", "snack"], "alchemist": ["coffee", "book"], "fixer": ["gadget", "meal"], "stargazer": ["book", "coffee"], "buddy": ["meal", "flower"],
+  "jogger": ["meal", "flower"], "catkeeper": ["snack", "book"], "safety": ["gadget", "book"], "festprep": ["snack", "flower"], "hacker": ["coffee", "snack"],
+  "barista": ["book", "flower"], "returner": ["book", "flower"], "swimmer": ["meal", "snack"], "angler": ["meal", "coffee"], "ghostclub": ["book", "snack"],
+  "photog": ["gadget", "flower"], "lostkeeper": ["flower", "snack"], "guide": ["meal", "coffee"], "busker": ["coffee", "flower"], "ta": ["coffee", "book"]
+ },
+ "edges": [
+  ["grad7", "ta", "lab", "같은 연구실 7년차와 조교. 조교가 늘 '선배 먼저 졸업하세요'라고 한다.", "Same lab. The TA keeps saying 'Please graduate first, senior.'"],
+  ["grad7", "safety", "rival", "실험실 정리 문제로 늘 티격태격. 그래도 서로 보호안경은 챙겨 준다.", "Always bickering about lab tidiness, yet they hand each other goggles."],
+  ["oracle", "barista", "friend", "학식 예언과 커피 추천을 서로 바꿔 준다.", "They trade cafeteria prophecies for coffee picks."],
+  ["goose", "angler", "rival", "연못 자리를 두고 거위 쪽 편을 드는 통역사와 낚시 선배의 오랜 신경전.", "A long feud over pond space: the goose's interpreter versus the angler."],
+  ["goose", "catkeeper", "friend", "동물 돌보는 사람끼리 통한다. 거위와 고양이 사이는 별개.", "Animal people get along. The goose and the cats, not so much."],
+  ["olev", "fixer", "friend", "셔틀 노선과 자전거 길을 같이 그린 지도가 있다.", "They drew a joint map of shuttle and bike routes."],
+  ["olev", "guide", "senior", "길잡이 봉사자가 셔틀 덕후에게 노선을 배웠다.", "The volunteer learned every shuttle route from the fan."],
+  ["pivot", "hacker", "team", "해커톤 같은 팀. 피벗 열일곱 번 가운데 다섯 번은 이 팀에서 나왔다.", "Hackathon teammates. Five of the seventeen pivots happened here."],
+  ["pivot", "barista", "friend", "창업 아이템 1호가 '연구실 커피 구독'이었다. 바리스타가 말렸다.", "Startup idea #1 was 'lab coffee subscription'. The barista talked them out of it."],
+  ["nupcollector", "festprep", "friend", "축제 굿즈는 늘 수집가가 먼저 안다.", "The collector always hears about festival merch first."],
+  ["nupcollector", "lostkeeper", "rival", "분실물 상자에서 나온 넙죽이 인형 주인을 두고 다툰 적이 있다.", "They once fought over a Nupzuki plush from the lost-and-found."],
+  ["alchemist", "ta", "student", "벼락치기 연금술사는 이 조교의 단골 질문자다.", "The crammer is this TA's most frequent question-asker."],
+  ["alchemist", "returner", "friend", "시험 전날 밤 반납함 앞에서 자주 만난다.", "They often meet at the book drop the night before exams."],
+  ["fixer", "jogger", "friend", "새벽마다 자전거와 운동화로 같은 길을 돈다.", "Every dawn they circle the same road, on wheels and on foot."],
+  ["stargazer", "photog", "club", "별 사진 작업을 같이 한다. 삼각대는 하나뿐이다.", "They shoot stars together. There is only one tripod."],
+  ["stargazer", "ghostclub", "rival", "밤의 노천극장을 누가 쓰느냐로 동아리끼리 겨룬다.", "Their clubs compete for the amphitheater at night."],
+  ["buddy", "guide", "team", "새내기와 교환학생 안내를 같이 맡는다.", "They co-run orientation for freshmen and exchange students."],
+  ["buddy", "busker", "friend", "버디가 버스킹 첫 관객이었다.", "The buddy was the busker's very first audience."],
+  ["jogger", "swimmer", "rival", "철인 삼종 이야기만 나오면 서로 이긴다고 한다.", "Bring up triathlons and each claims victory."],
+  ["catkeeper", "lostkeeper", "friend", "길고양이가 물어 온 물건은 분실물 상자로 간다.", "Whatever the cats drag in goes to the lost-and-found."],
+  ["safety", "hacker", "senior", "새벽 두 시 연구실 출입 기록 때문에 자주 마주친다.", "They meet a lot thanks to 2 A.M. lab access logs."],
+  ["festprep", "busker", "team", "축제 무대 순서표를 같이 짠다.", "They plan the festival stage lineup together."],
+  ["festprep", "ghostclub", "friend", "축제 귀신의 집은 두 사람 작품이다.", "The festival haunted house is their joint work."],
+  ["barista", "hacker", "friend", "해커톤 밤에는 바리스타가 커피를 내린다.", "On hackathon nights the barista brews."],
+  ["returner", "ta", "friend", "과제 마감 날 도서관 반납 시간을 둘이 같이 걱정한다.", "On deadline days they both worry about library hours."],
+  ["swimmer", "angler", "friend", "물가 사람들. 수영장과 연못은 다르다고 서로 우긴다.", "Both water people, each insisting pool and pond are different."],
+  ["photog", "busker", "friend", "버스킹 포스터 사진은 모두 필름 선배 작품이다.", "Every busking poster photo is the film senior's work."],
+  ["oracle", "guide", "senior", "길잡이 봉사자가 새내기들에게 예언가를 '맛집 지도'라고 소개한다.", "The volunteer introduces the oracle to freshmen as 'the food map'."],
+  ["grad7", "alchemist", "senior", "7년차가 연금술사에게 '벼락치기는 7년을 못 간다'고 충고했다.", "The seventh-year warned the crammer: 'Cramming won't last seven years.'"],
+  ["olev", "buddy", "friend", "교환학생에게 셔틀 시간표를 외워 주는 사이.", "The fan memorizes shuttle times for exchange students."]
+ ],
+ "kinds": {
+  "friend": ["친구", "Friends", "🤝"], "rival": ["라이벌", "Rivals", "⚔️"], "senior": ["선후배", "Senior and junior", "🎓"], "lab": ["연구실 동료", "Labmates", "🧪"],
+  "team": ["같은 팀", "Teammates", "🧩"], "club": ["동아리 동료", "Club mates", "🎪"], "student": ["단골 질문자", "Regular asker", "✋"]
+ }
+}

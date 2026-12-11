@@ -1,6 +1,6 @@
 # Daejeon city map data
 
-The downloadable JSON in this directory is an extract of [KoreaWorld RPG, revision 1bead1e](https://github.com/yj-yu/koreaworld-rpg/tree/1bead1e4679fa0e8941d913acea26faf318873a3/public/korea). It has been decompressed, reprojected to KAIST-local metres, and divided into files for the game. The first release contains nine adjacent tiles around Daejeon Station. Each file is available at the relative path in [manifest.json](manifest.json). The full district is available as versioned 500 m tiles linked from [index.json](index.json). The full district uses AWS Terrain Tiles for elevation and ESA WorldCover for land cover, as described below.
+The downloadable JSON in this directory is an extract of [KoreaWorld RPG, revision 1bead1e](https://github.com/yj-yu/koreaworld-rpg/tree/1bead1e4679fa0e8941d913acea26faf318873a3/public/korea). It has been decompressed, reprojected to KAIST-local metres, and divided into files for the game. The first release contains nine adjacent tiles around Daejeon Station. Each file is available at the relative path in [manifest.json](manifest.json). The full district is available as versioned 500 m tiles linked from [index.json](index.json). The full district uses Copernicus DEM GLO-30 for elevation and ESA WorldCover for land cover, as described below.
 
 | Records | Source and terms recorded by KoreaWorld |
 |---|---|
@@ -17,7 +17,7 @@ Source footprints are simplified and dense source tiles have record limits. Heig
 
 ## Elevation and land cover
 
-[Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) is the Terrarium elevation source. The game samples it on a 25 m grid and removes isolated source raster artifacts. The land-cover layer is © ESA WorldCover project 2021, containing modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium. The source layer was simplified in KoreaWorld RPG and resampled for this tile set. [Data access](https://esa-worldcover.org/en/data-access) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/) is the elevation source (© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved). It is a surface model, so `tools/build_daejeon_ground.py` resamples it to the 25 m grid and estimates bare ground: building footprints are removed, built-up areas take a low percentile of open ground around a local trend, and wide forests subtract a 7.5 m canopy. Earlier versions used [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/). The land-cover layer is © ESA WorldCover project 2021, containing modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium. The source layer was simplified in KoreaWorld RPG and resampled for this tile set. [Data access](https://esa-worldcover.org/en/data-access) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 
 ## Building and shop additions

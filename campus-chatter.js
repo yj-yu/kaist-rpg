@@ -91,6 +91,7 @@
     const HURT = [["아까 그 주먹, 기억하고 있어. 오늘은 그냥 지나가 줄래?", "I remember that punch. Could you just walk on by today?"], ["멍이 들었잖아. 사과는 학식으로 받을게.", "You left a bruise. I'll take an apology in cafeteria food."]];
     function line(p) {
       if (p.hp < p.maxHp) return P(pick(HURT));
+      { const rl = K.regulars?.line?.(C().pedestrians.indexOf(p)); if (rl) return rl; }
       const id = C().pedestrians.indexOf(p), again = S.day === new Date().toDateString() && S.met.includes(id);
       if (again && Math.random() < .7) { const r = Math.random() < .4 && rumor(); return P(pick(AGAIN)) + (r || base(p)); }
       return base(p);
@@ -159,11 +160,11 @@
       const id = C().pedestrians.indexOf(p);
       if (!S.met.includes(id) && S.met.length < DAILY) { S.met.push(id); K.rpg.addXP(XP, L("캠퍼스 사람과 대화", "Chatted on campus")); }
       S.total++; save();
-      lastText = text; K.emit("pedTalk", { role: roleKo(p), text });
+      lastText = text; K.emit("pedTalk", { role: roleKo(p), text, idx: id });
       return true;
     }
     (K.interactors = K.interactors || []).push({ priority: 1,
-      prompt: () => (near ? "💬 " + L(`${roleOf(near) || "사람"}에게 말 걸기`, `Talk to ${roleOf(near) || "someone"}`) : null),
+      prompt: () => { if (!near) return null; const nm = K.regulars?.label?.(C().pedestrians.indexOf(near)) || roleOf(near); return "💬 " + L(`${nm || "사람"}에게 말 걸기`, `Talk to ${nm || "someone"}`); },
       interact: () => (near ? talk() : false)
     });
     K.onFrame(dt => {

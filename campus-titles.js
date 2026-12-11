@@ -47,6 +47,18 @@
     ["labPhd", "l", ["게임 속 박사", "In-game PhD"], ["연구실 놀이 도장 5개", "Earn all 5 lab game stamps"], "labStamp", 5],
     ["bus1", "u", ["버스 타는 카이스트인", "Bus Rider"], ["대전 동네 5곳 가 보기", "Visit 5 Daejeon neighborhoods"], "busTown", 5],
     ["bus2", "l", ["대전 토박이", "Daejeon Local"], ["대전 동네 12곳 모두 가 보기", "Visit all 12 Daejeon neighborhoods"], "busTown", 12],
+    ["out1", "u", ["부탁 잘 들어주는 후배", "Reliable Junior"], ["나들이 이야기 3개", "Finish 3 outing stories"], "outing", 3],
+    ["out2", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["나들이 이야기 16개 모두", "Finish all 16 outing stories"], "outing", 16],
+    ["bond1", "u", ["친구 부자", "Friend Magnet"], ["친한 사이 5명", "Make 5 friends"], "friends", 5],
+    ["bond2", "l", ["캠퍼스의 절친", "Everyone's Best Friend"], ["절친 3명", "Have 3 best friends"], "bestf", 3],
+    ["bond3", "r", ["인맥 지도 제작자", "Network Cartographer"], ["관계 15줄 알아내기", "Discover 15 relations"], "relKnown", 15],
+    ["souv1", "u", ["기념품 수집가", "Souvenir Collector"], ["대전 기념품 6종", "Collect 6 Daejeon souvenirs"], "souv", 6],
+    ["souv2", "l", ["대전 기념품 도감 완성", "Daejeon Souvenir Master"], ["대전 기념품 12종 모두", "Collect all 12 Daejeon souvenirs"], "souv", 12],
+    ["gear", "c", ["장비 갖춘 카이스트인", "Fully Equipped"], ["장비 칸 셋 모두 채우기", "Fill all three gear slots"], "gearFull", 1],
+    ["reg1", "u", ["단톡방 인기인", "Group Chat Star"], ["단골 친구 5명", "Have 5 regular friends"], "regFriends", 5],
+    ["reg2", "r", ["밥 약속 장인", "Meal Plan Master"], ["친구와 밥 5번", "Eat with friends 5 times"], "meals", 5],
+    ["skill1", "u", ["다재다능", "Jack of All Trades"], ["능력치 넷 모두 3단계", "Reach level 3 in all four stats"], "allStat3", 1],
+    ["skill2", "l", ["스킬 트리 완성", "Skill Tree Complete"], ["스킬 12개 모두 배우기", "Learn all 12 skills"], "skills", 12],
     ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
     // 숨은 칭호
     ["miss", "u", ["물고기와 친구", "Friend of the Fish"], null, "fishMiss", 10, 1],
@@ -93,6 +105,14 @@
     K.on("dailyComplete", () => bump("daily"));
     K.on("levelup", e => setMax("level", e?.level || 0));
     K.on("labGame", () => setMax("labStamp", Object.keys(K.labgames?.state?.stamp || {}).length));
+    K.on("regularLevel", () => { const R2 = K.regulars; if (R2) setMax("regFriends", R2.list().filter(i => R2.level(i) >= 3).length); });
+    K.on("regularMeal", () => setMax("meals", K.regulars?.state?.meals || 0));
+    K.on("statUp", () => { const Sk = K.skills; if (Sk) setMax("allStat3", ["int", "str", "cha", "art"].every(k => Sk.statLv(k) >= 3) ? 1 : 0); });
+    K.on("skillLearn", () => setMax("skills", Object.keys(K.skills?.state?.learned || {}).length));
+    K.on("souvenir", () => setMax("souv", Object.keys(K.bag?.state?.souv || {}).length));
+    K.on("bagEquip", () => setMax("gearFull", Object.keys(K.bag?.state?.eq || {}).length >= 3 ? 1 : 0));
+    K.on("bondLevel", () => { const B = K.bonds, ids = Object.keys(K.specials?.state?.met || {}); if (!B) return; setMax("friends", ids.filter(i => B.level(i) >= 1).length); setMax("bestf", ids.filter(i => B.level(i) >= 3).length); setMax("relKnown", B.edges().filter((_, i) => B.known(i)).length); });
+    K.on("outingDone", () => setMax("outing", Object.keys(K.outings?.state?.done || {}).length));
     K.on("busRide", () => setMax("busTown", Object.keys(K.transit?.state?.seen || {}).length));
     K.on("gig", e => { bump("gig"); setMax("gigWon", K.gigs?.state?.total || 0); });
     K.on("rallyDone", e => { if (e?.first) { bump("rally"); setMax("rallyAll", Object.keys(K.rally?.state?.done || {}).length); } });

@@ -48,10 +48,10 @@
     { id: "bearpack", slot: "back", icon: "🧸", t: ["곰인형 가방", "Teddy backpack"], need: () => lv() >= 3, hint: ["레벨 3", "Level 3"] },
     { id: "wings", slot: "back", icon: "🪽", t: ["천사 날개", "Angel wings"], need: () => lv() >= 6, hint: ["레벨 6", "Level 6"] },
     { id: "guitar", slot: "back", icon: "🎸", t: ["기타 가방", "Guitar case"], need: () => lv() >= 5, hint: ["레벨 5", "Level 5"] },
-    // 외투(outer): 새 캐릭터는 입은 상의를 한 겹 부풀린 껍질로 감싼다(campus-avatar.js). c 색, t 두께(m), 옛 인형에는 안 보인다
+    // 외투(outer): 새 캐릭터는 입은 상의를 한 겹 부풀린 껍질로 감싼다(campus-avatar.js). c 색, t 두께(m), len 허리 아래 자락 길이(상의 높이 배수, 코트와 가운), 옛 인형에는 안 보인다
     { id: "padding", slot: "outer", icon: "🧥", t: ["검은 패딩", "Black puffer"], outer: { c: "#24272e", t: .03 }, need: () => true, hint: ["처음부터", "From the start"] },
     { id: "whitepad", slot: "outer", icon: "☁️", t: ["흰 패딩", "White puffer"], outer: { c: "#eef0f2", t: .03 }, need: () => true, hint: ["처음부터", "From the start"] },
-    { id: "coat", slot: "outer", icon: "🧥", t: ["낙타색 코트", "Camel coat"], outer: { c: "#b48a5c", t: .014 }, need: () => true, hint: ["처음부터", "From the start"] },
+    { id: "coat", slot: "outer", icon: "🧥", t: ["낙타색 코트", "Camel coat"], outer: { c: "#b48a5c", t: .014, len: .6 }, need: () => true, hint: ["처음부터", "From the start"] },
     { id: "fleece", slot: "outer", icon: "🐑", t: ["뽀글이 후리스", "Fleece jacket"], outer: { c: "#efe7d6", t: .022 }, need: () => true, hint: ["처음부터", "From the start"] },
     { id: "cardigan", slot: "outer", icon: "🧶", t: ["가디건", "Cardigan"], outer: { c: "#7f93ad", t: .009 }, need: () => true, hint: ["처음부터", "From the start"] },
     { id: "windbreaker", slot: "outer", icon: "🌬️", t: ["학교 색 바람막이", "School-color windbreaker"], outer: { c: "school", t: .012 }, need: () => lv() >= 2, hint: ["레벨 2", "Level 2"] },
@@ -68,7 +68,7 @@
     { id: "cape", slot: "back", icon: "🦸", t: ["학교 색 망토", "School-color cape"], need: () => lv() >= 4, hint: ["레벨 4", "Level 4"] },
     { id: "turtle", slot: "back", icon: "🐢", t: ["거북이 등껍질 가방", "Turtle shell backpack"], need: () => true, hint: ["처음부터", "From the start"] },
     { id: "balloon", slot: "back", icon: "🎈", t: ["풍선", "Balloon"], need: () => true, hint: ["처음부터", "From the start"] },
-    { id: "labcoat", slot: "outer", icon: "🥼", t: ["실험 가운", "Lab coat"], outer: { c: "#f6f7f9", t: .013 }, need: () => true, hint: ["처음부터", "From the start"] },
+    { id: "labcoat", slot: "outer", icon: "🥼", t: ["실험 가운", "Lab coat"], outer: { c: "#f6f7f9", t: .013, len: .55 }, need: () => true, hint: ["처음부터", "From the start"] },
     { id: "neon", slot: "outer", icon: "🦺", t: ["형광 점퍼", "Neon jacket"], outer: { c: "#d6ef3c", t: .02 }, need: () => true, hint: ["처음부터", "From the start"] },
     { id: "pinkpad", slot: "outer", icon: "🌸", t: ["분홍 패딩", "Pink puffer"], outer: { c: "#f4b6c8", t: .03 }, need: () => true, hint: ["처음부터", "From the start"] }
   ];
@@ -131,7 +131,7 @@
       case "lanyard": add(new T.TorusGeometry(.12, .006, 4, 20, Math.PI), C(), 0, 1.45, .02).rotation.x = Math.PI * .6; add(new T.BoxGeometry(.08, .11, .008), "#f7f7f4", 0, 1.3, .15); break;
     }
     // 외투는 표시만 남기고(그리기는 campus-avatar.js가 몸에 맞춰서) 색을 알려 준다
-    const it = item(id); if (it && it.outer) g.userData.outer = { c: it.outer.c === "school" ? C() : it.outer.c, t: it.outer.t };
+    const it = item(id); if (it && it.outer) g.userData.outer = { c: it.outer.c === "school" ? C() : it.outer.c, t: it.outer.t, len: it.outer.len || 0 };
     g.name = "style-" + id; return g;
   }
   // make() allocates geometry per accessory instance, but mat() shares materials.

@@ -35,7 +35,7 @@
       return null;
     }
     const closestStop = () => { const p = K.player.pos; return STOPS.slice().sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; };
-    const fare = d => d < 4000 ? 1500 : 2000;
+    const fare = d => Math.round((d < 4000 ? 1500 : 2000) * (1 - (K.bag?.bonus?.("fare") || 0)) / 100) * 100;
     const minutes = d => Math.round(d / 300) + 5;
     const transfer = () => S.last && Date.now() - S.last.t < 30 * 60 * 1000;
 
@@ -131,6 +131,6 @@
     (K.miniHooks = K.miniHooks || []).push((g, pos, k) => {
       try { g.fillStyle = "#f6c453"; for (const s of STOPS) { const x = (s.x - pos.x) * k, z = (s.z - pos.z) * k; if (Math.abs(x) < 200 && Math.abs(z) < 200) g.fillRect(x - 2, z - 2, 4, 4); } } catch (e) {}
     });
-    K.transit = { open, ride, nearStop, stops: () => STOPS, places: () => PLACES, load, HOME, get state() { return S; } };
+    K.transit = { open, ride, nearStop, stops: () => STOPS, places: () => PLACES, load, HOME, get riding() { return riding; }, get state() { return S; } };
   });
 })();
