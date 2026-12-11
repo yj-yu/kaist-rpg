@@ -39,7 +39,7 @@ DAEJEON_CITY_DATA=/path/to/full-city node tests/run.js tests/daejeon-destination
 
 ## 권역 간 도보 구간
 
-`content/daejeon/cross-area-walks.json`은 별도로 확인한 세 구간이다. 출발과 도착은 서로 다른 제작 권역의 법정동 안에 있다.
+`content/daejeon/cross-area-walks.json`은 별도로 확인한 세 구간이다. 출발과 도착은 서로 다른 제작 권역의 법정동 안에 있다. 도시 선택 화면의 **권역 간 도보 구간**에서 출발할 수 있다. 구간에 필요한 청크를 모두 제공하는 빌드에서만 표시한다.
 
 | 출발 권역 → 도착 권역 | 게임 보행 거리 | 양끝의 권역 경계 안쪽 거리 | 양끝에서 해당 권역 기본 입장점까지의 직선 거리 |
 | --- | ---: | --- | --- |
