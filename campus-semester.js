@@ -111,7 +111,7 @@
       parts.push(ul);
       if (S.titles.length) parts.push(el("p", "sub", L("받은 칭호: ", "Titles earned: ") + S.titles.map(titleOf).join(", ")));
       const row = el("div", "row"); row.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(row);
-      dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
+      dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal(); dialog.scrollTop = 0;
     }
     if (K.addButton) K.addButton("semester", "🎫", L("학기 도장판", "Semester card"), () => open());
     try { K.dock?.assign?.("semester", "me"); } catch (e) {}
