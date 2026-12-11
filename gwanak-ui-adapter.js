@@ -256,7 +256,7 @@ K.onBuilt(()=>{
  }
  cv.before(mapTools);
  const mapInstructions=$("gk-map-status").textContent;
- const nav=window.KaistWayfinding(K,entrances);
+ const nav=window.KaistWayfinding(K,entrances);K.wayfinding=nav;
  const status=$("gk-map-status"),footer=document.createElement("div");
  footer.className="gk-map-footer";status.replaceWith(footer);footer.append(status);
  let selection=null;
