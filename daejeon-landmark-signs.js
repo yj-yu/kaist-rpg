@@ -45,8 +45,11 @@
     mesh.frustumCulled = false;
     K.scene.add(mesh);
 
-    let font = "sans-serif", chosenKey = "", next = 0;
-    if (typeof FontFace === "function") {
+    let font = "sans-serif", chosenKey = "", next = 0, fontAsked = false;
+    // 글꼴은 처음 간판을 그릴 때 받는다(캠퍼스만 볼 때는 대전 자료를 요청하지 않게).
+    function askFont() {
+      if (fontAsked || typeof FontFace !== "function") return;
+      fontAsked = true;
       new FontFace("DaejeonLandmark", "url(content/daejeon/storefront-hangul.woff2)", {weight: "700"}).load().then(f => {
         document.fonts.add(f); font = "DaejeonLandmark, sans-serif"; chosenKey = "";
       }).catch(() => {});
@@ -88,6 +91,7 @@
       const key = near.map(s => s.key + s.y.toFixed(1)).join("|");
       if (key === chosenKey) return;
       chosenKey = key;
+      if (near.length) askFont();
       draw(near);
     });
   });
