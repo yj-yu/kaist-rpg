@@ -1224,7 +1224,8 @@
     const list=wardrobeParts(draft,slot),i=Math.max(0,list.findIndex(p=>p.id===draft[slot]));
     const step=d=>{draft={...draft,preset:null,[slot]:list[(i+d+list.length)%list.length].id};preview();};
     const prev=el("button","◀",row);prev.type="button";prev.className="aw-step";prev.setAttribute("aria-label",L(names[slot][0]+" 이전",`Previous ${names[slot][1].toLowerCase()}`));prev.onclick=()=>step(-1);
-    const nm=el("span",`${L(...(list[i]?.label||["",""]))} ${i+1}/${list.length}`,row);nm.className="aw-name";
+    // 얼굴 부품은 옷 이름보다 머리 모양 이름이 알아보기 쉽다
+    const hs=slot==="head"&&HAIR_STYLES.find(h=>h[0]===list[i]?.id),nm=el("span",`${hs?L(hs[1],hs[2]):L(...(list[i]?.label||["",""]))} ${i+1}/${list.length}`,row);nm.className="aw-name";
     const next=el("button","▶",row);next.type="button";next.className="aw-step";next.setAttribute("aria-label",L(names[slot][0]+" 다음",`Next ${names[slot][1].toLowerCase()}`));next.onclick=()=>step(1);
     prev.disabled=next.disabled=list.length<2;
     if(slot==="feet"&&list.length===1&&LOCK_LEGS.has(draft.body+"-"+parts.get(draft.legs)?.outfit)){
