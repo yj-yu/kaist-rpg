@@ -65,9 +65,9 @@
     let dialog = null;
     const el = (tg, c, x) => { const e = document.createElement(tg); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
     const css = document.createElement("style");
-    css.textContent = "#bingo .sub{color:#9fb3c8;font-size:13px;margin:4px 0}#bingo .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}" +
+    css.textContent = "#bingo .sub{color:#9fb3c8;font-size:13px;margin:4px 0}#bingo .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0}" +
       "#bingo .grid div{aspect-ratio:1.25;border-radius:10px;background:#1d2a3e;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:13px;line-height:1.3}" +
-      "#bingo .grid .i{font-size:24px;margin-bottom:4px}#bingo .grid .on{background:#2f6d4f;box-shadow:inset 0 0 0 2px #7fe0a8}";
+      "#bingo .grid .i{font-size:24px;margin-bottom:4px}#bingo .grid span{overflow-wrap:anywhere}@media(max-width:480px){#bingo .grid div{font-size:11.5px;padding:4px}#bingo .grid .i{font-size:20px}}#bingo .grid .on{background:#2f6d4f;box-shadow:inset 0 0 0 2px #7fe0a8}";
     document.head.append(css);
     function open() {
       roll();

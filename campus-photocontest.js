@@ -103,7 +103,7 @@
     const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; return b; };
     const css = document.createElement("style");
     css.textContent = "#photocontest .sub{color:#9fb3c8;font-size:13px;margin:4px 0}#photocontest .th{display:flex;gap:10px;align-items:center;background:#1d2a3e;border-radius:10px;padding:8px;margin:0 0 8px}" +
-      "#photocontest .th img,#photocontest .th .ph{width:112px;height:63px;border-radius:6px;object-fit:cover;background:#0f1724;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px}#photocontest .th .tx{flex:1;font-size:14px;line-height:1.45}#photocontest .th b{display:block}";
+      "#photocontest .th img,#photocontest .th .ph{width:112px;height:63px;border-radius:6px;object-fit:cover;background:#0f1724;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px}#photocontest .th .tx{flex:1;font-size:14px;line-height:1.45}#photocontest .th b{display:block}@media(max-width:480px){#photocontest .th{flex-wrap:wrap}#photocontest .th img,#photocontest .th .ph{width:80px;height:45px}#photocontest .th .tx{min-width:0;flex:1 1 150px;font-size:13px}#photocontest .th button{flex:1 1 100%}}";
     document.head.append(css);
     function open() {
       if (!dialog) {
