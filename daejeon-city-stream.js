@@ -116,20 +116,27 @@
         left.push([b[0]+nx*width,b[1]+nz*width]);
         right.push([b[0]-nx*width,b[1]-nz*width]);
       }
+      function onTerrain(x,z){
+        const y=heightAt(x,z);
+        return [x,Number.isFinite(y)?y+.07:NaN,z];
+      }
+      function section(edge,i,j,n){
+        if(j===n)return onTerrain(edge[i][0],edge[i][1]);
+        const [x,z]=edge[i-1],t=j/n;
+        return onTerrain(x+(edge[i][0]-x)*t,z+(edge[i][1]-z)*t);
+      }
+      if(pts.length<2)continue;
+      let a=onTerrain(left[0][0],left[0][1]),b=onTerrain(right[0][0],right[0][1]);
       for(let i=1;i<pts.length;i++){
         // Drape long source segments at intermediate terrain samples rather than cutting across a hill.
         const span=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
         const n=Math.max(1,Math.ceil(span/(fine?12:36)));
-        const sample=(edge,t)=>{
-          const x=edge[i-1][0]+(edge[i][0]-edge[i-1][0])*t,z=edge[i-1][1]+(edge[i][1]-edge[i-1][1])*t;
-          const y=heightAt(x,z);
-          return [x,Number.isFinite(y)?y+.07:NaN,z];
-        };
-        let a=sample(left,0),b=sample(right,0);
         for(let j=1;j<=n;j++){
-          const c=sample(left,j/n),d=sample(right,j/n);
-          if([a,b,c,d].every(v=>Number.isFinite(v[1]))){
-            for(const v of [a,c,b,b,c,d])vertex(...v,roadColor);
+          const c=section(left,i,j,n),d=section(right,i,j,n);
+          if(Number.isFinite(a[1]) && Number.isFinite(b[1]) && Number.isFinite(c[1]) && Number.isFinite(d[1])){
+            positions.push(a[0],a[1],a[2],c[0],c[1],c[2],b[0],b[1],b[2],
+                           b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2]);
+            for(let k=0;k<6;k++)colors.push(roadColor.r,roadColor.g,roadColor.b);
           }
           a=c;b=d;
         }
