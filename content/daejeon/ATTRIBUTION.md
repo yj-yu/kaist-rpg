@@ -1,6 +1,6 @@
 # Daejeon city map data
 
-The downloadable JSON in this directory is an extract of [KoreaWorld RPG, revision 1bead1e](https://github.com/yj-yu/koreaworld-rpg/tree/1bead1e4679fa0e8941d913acea26faf318873a3/public/korea). It has been decompressed, reprojected to KAIST-local metres, and divided into files for the game. The first release contains nine adjacent tiles around Daejeon Station. Each file is available at the relative path in [manifest.json](manifest.json).
+The downloadable JSON in this directory is an extract of [KoreaWorld RPG, revision 1bead1e](https://github.com/yj-yu/koreaworld-rpg/tree/1bead1e4679fa0e8941d913acea26faf318873a3/public/korea). It has been decompressed, reprojected to KAIST-local metres, and divided into files for the game. The repository includes nine adjacent tiles around Daejeon Station. The public Pages build serves 3,462 nonempty source tiles across the Daejeon study area, including tiles outside the municipal boundary. Each file is available at the relative path in [manifest.json](manifest.json).
 
 | Records | Source and terms recorded by KoreaWorld |
 |---|---|
