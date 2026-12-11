@@ -339,7 +339,7 @@
   function refill(K, px, pz) {
     const tier = K.tier, m = G.month;
     const nearR = tier === "high" ? 125 : tier === "mid" ? 95 : 65, farR = tier === "high" ? 1000 : tier === "mid" ? 800 : 550;
-    const midR = tier === "high" ? 380 : tier === "mid" ? 300 : 220;
+    const midR = tier === "high" ? 380 : tier === "mid" ? 300 : 150;
     const n2 = nearR * nearR, f2 = farR * farR, m2 = midR * midR;
     let distantCount = 0;
     const nearCount = new Array(NSP).fill(0), farCount = new Array(NSP).fill(0);
@@ -398,14 +398,17 @@
     for (let sp = 0; sp < NSP; sp++) {
       for (const [mesh, n] of [[G.near[sp], ni[sp]], [G.far[sp], fi[sp]]]) {
         mesh.count = n;
+        mesh.visible = n > 0;
         mesh.instanceMatrix.needsUpdate = true;
         if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
       }
     }
     G.distant.count = di;
+    G.distant.visible = di > 0;
     G.distant.instanceMatrix.needsUpdate = true;
     G.distant.instanceColor.needsUpdate = true;
     G.grates.count = gi;
+    G.grates.visible = gi > 0;
     G.grates.instanceMatrix.needsUpdate = true;
     // 잎 진 정도: 갈잎나무 대부분이 같은 철을 따른다(종 대표값).
     G.uniforms.bare.value = season(0, m, .5).bare;
