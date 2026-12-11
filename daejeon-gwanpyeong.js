@@ -119,6 +119,21 @@
     }
     return ring;
   }
+  /* 이름 간판(공용 daejeon-landmark-signs.js). e는 faces()의 변, s는 변 위 위치, y는 1층 기준 높이. */
+  function signOn(e, key, text, s, y, h, ink, bg, out = .3) {
+    const S = window.KaistDaejeonSigns;
+    if (!S) return;
+    const [x, wy, z] = e.f.world(s, y, -out);
+    S.add({key: "gw:" + key, x, z, y: wy, nx: e.nx, nz: e.nz, h, text, ink, bg});
+  }
+  /* rectSides()의 한 면(sd)에 붙이는 간판 */
+  function signRect(f, sd, key, text, s, y, h, ink, bg, out = .3) {
+    const S = window.KaistDaejeonSigns;
+    if (!S) return;
+    const loc = {"-v": [s, sd.plane - out], "+v": [-s, sd.plane + out], "+u": [sd.plane + out, s], "-u": [sd.plane - out, -s]}[sd.side];
+    const [x, wy, z] = f.world(loc[0], y, loc[1]);
+    S.add({key: "gw:" + key, x, z, y: wy, nx: sd.n[0], nz: sd.n[1], h, text, ink, bg});
+  }
   const nearest = (p, pick) => p.reduce((m, q) => pick(q) < pick(m) ? q : m);
   const fitRect = p => window.KaistDaejeonModels.fit(p);
   /* 사각형 맞춤의 네 면에 월드 방향(바깥 법선)을 붙여 돌려준다. */
@@ -163,7 +178,7 @@
         const m = i === 0 ? e.len * .5 : e.len * .78, w = Math.min(34, e.len * .28);
         e.f.box(m - w / 2, m + w / 2, 0, 25.5, -3.5, .2, char, char);
         e.f.grid("-v", -3.5, m - w / 2 + 2.4, m + w / 2 - 2.4, .4, 21.4, Math.round(w / 3.2), 5, .94, .93, .04, glass);
-        e.f.panel("-v", -3.5, m - w * .32, m + w * .32, 22.3, 24.2, .06, white);
+        signOn(e, "outlet-" + i, "Hyundai premium outlets", m, 23.3, 1.5, "#ffffff", null, 3.6);
         e.f.box(m - w / 2 - 1.5, m + w / 2 + 1.5, 5.6, 6.1, -6.5, -3.5, char, char);
         if (i > 0 && e.len > 80) {
           // 가운데 남색 판 덩어리, 오른쪽 끝 더 높은 남색 간판 덩어리(영화관, 입점 상호)
@@ -171,7 +186,7 @@
           e.f.box(n - nw / 2, n + nw / 2, 9.5, 27, -1.2, .2, navy, navy);
           const k = e.len * .13, kw = Math.min(28, e.len * .22);
           e.f.box(k - kw / 2, k + kw / 2, 6, 30, -1.6, .2, navy, navy);
-          for (const [y, w] of [[26.5, .5], [24, .35], [21.5, .4], [19, .3]]) e.f.panel("-v", -1.6, k - kw * w / 2, k + kw * w / 2, y, y + 1, .05, white);
+          signOn(e, "megabox-" + i, "MEGABOX", k, 26.4, 2.2, "#ffffff", null, 1.7);
         }
       });
       const r = fitRect(c.p), f = c.frame(r.cx, r.cz, r.a);
@@ -214,6 +229,8 @@
         }
         f.panel(s.side, s.plane, s.s0, s.s1, lobby - .5, lobby, .3, cream);
       }
+      const ns = rectSides(f, r, tu0, tu1, tv0, tv1).reduce((m, q) => q.n[1] < m.n[1] ? q : m);
+      signRect(f, ns, "skypark", "HOTEL SKYPARK", (ns.s0 + ns.s1) / 2 + (ns.s1 - ns.s0) * .2, lobby - .25, .8, "#e9e4d6", "#4a4640", .7);
       // 꼭대기 핀 사이 테두리
       f.box(tu0 + .6, tu1 - .6, top, top + 1.2, tv0 + .6, tv1 - .6, 0xa9aba8, roof);
       return top + 2.2;
@@ -225,7 +242,7 @@
   models["kr:72:252:45"] = {
     name: "롯데마트 테크노밸리점", en: "Lotte Mart Techno Valley", at: [36.427192, 127.386869], minHeight: 6, floors: 4, height: 24,
     build(c) {
-      const beige = 0xd9d1c2, band = 0xc5bcac, roof = 0x8e908c, glass = 0x5d86a6, white = 0xeeeeea, red = 0xd2232e;
+      const beige = 0xd9d1c2, band = 0xc5bcac, roof = 0x8e908c, glass = 0x5d86a6, white = 0xeeeeea;
       const H = 22;
       prism(c, c.p, 0, H, beige, roof);
       for (const e of faces(c, c.p)) {
@@ -239,8 +256,8 @@
       for (const y of [9, 13.5, 18]) drum(c, x, z, 13.08, [[y, y + .35, 0x9fb1be]], null);
       // 붉은 상호(바깥쪽, 바깥 = 건물 중심 반대편)
       const r = fitRect(c.p), a = Math.atan2(z - r.cz, x - r.cx);
-      const f = c.frame(x + Math.cos(a) * 13.2, z + Math.sin(a) * 13.2, a + Math.PI / 2);
-      f.box(-6, 6, 23.2, 25.8, -.3, .1, red, red);
+      const S = window.KaistDaejeonSigns;
+      if (S) S.add({key: "gw:lottemart", x: x + Math.cos(a) * 13.6, z: z + Math.sin(a) * 13.6, y: c.grade + 20.5, nx: Math.cos(a), nz: Math.sin(a), h: 2.2, text: "LOTTE MART", ink: "#ffffff", bg: "#d2232e"});
       roofUnits(c.frame(r.cx, r.cz, r.a), -r.w * .3, r.w * .3, -r.d * .3, r.d * .3, H, 14, 45);
       return 26.5;
     }
@@ -262,6 +279,8 @@
         f.panel(s.side, s.plane, s.s0, s.s1, top, top + 2.6, .14, copper);
         f.panel(s.side, s.plane, s.s0, s.s1, lobby - .6, lobby - .1, .5, 0xd8d0c0);
       }
+      const south = rectSides(f, r, -W, W, -D, D).reduce((m, q) => q.n[1] > m.n[1] ? q : m);
+      signRect(f, south, "expocore", "엑스포코아", (south.s0 + south.s1) / 2, top - 1.2, 1.6, "#1f6e3a", "#ffffff", .2);
       const corner = nearest(c.p, q => q[0] - q[1]);   // 남서(작은 x, 큰 z)
       const R = Math.min(10, D * .55);
       const cx = corner[0] + (r.cx - corner[0]) * .12, cz = corner[1] + (r.cz - corner[1]) * .12;
@@ -371,6 +390,7 @@
       f.panel("-v", -1.6, L * .64, L * .86, 4.9, 5.2, .1, frame);
       f.panel("-v", -1.6, L * .749, L * .751 + .12, 5.2, H + 1.4, .12, frame);
       f.box(L * .87, L, 0, H + 1.2, -.8, 0, 0xc9ccc8, roof);
+      signOn(front, "sintanjin", "신탄진역", L * .38, H - 2.2, 1.2, "#ffffff", "#1f4c9c", .1);
       // 1층 유리 출입구와 둥근 지붕(납작한 두 단으로 근사)
       f.grid("-v", 0, L * .2, L * .62, .2, 4.2, 5, 1, .9, .92, .05, 0x5e6f78);
       f.box(L * .3, L * .55, 4.6, 5.0, -7, 0, canopy, canopy);
