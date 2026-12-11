@@ -1,121 +1,38 @@
 /* 둔산 도심 건물 수작업 모델. 캠퍼스 realism-*.js처럼 건물마다 덩어리, 층, 창 리듬, 차양,
    옥상을 손으로 적는다. 근거(공개 자료, 거리뷰 촬영 지점)는 docs/realism/dunsan-buildings.md.
-   daejeon-buildings.js가 스트리밍 타일을 그릴 때 아래 id의 건물만 이 모델로 바꾼다.
-   외곽선(보행 충돌)은 지도 그대로 두고, 높이와 층수만 실제 값으로 고친다. */
+   등록부와 도우미(frame, fit)는 daejeon-models.js. */
 (function () {
   "use strict";
-
+  const {fit} = window.KaistDaejeonModels;
   const models = Object.create(null);
 
-  /* 좌표계: 원점 (ox,oz), 각도 a 방향이 지역 u축, 그 왼쪽 90도가 v축(지도 z와 같은 손잡이).
-     y는 건물 1층 바닥(grade) 기준. */
-  function frame(out, palette, ox, oz, a, grade) {
-    const cu = Math.cos(a), su = Math.sin(a);
-    const world = (u, y, v) => [ox + u * cu - v * su, grade + y, oz + u * su + v * cu];
-    function quad(points, color, normal) {
-      const p = points.map(q => world(...q));
-      let nx, ny, nz;
-      if (normal) {
-        const [lu, ly, lv] = normal;
-        nx = lu * cu - lv * su; ny = ly; nz = lu * su + lv * cu;
-      } else {
-        // Same handedness as the triangle winding below (first, i+1, i).
-        const [a0, c0, b0] = p;
-        const ux = b0[0] - a0[0], uy = b0[1] - a0[1], uz = b0[2] - a0[2];
-        const vx = c0[0] - a0[0], vy = c0[1] - a0[1], vz = c0[2] - a0[2];
-        nx = uy * vz - uz * vy; ny = uz * vx - ux * vz; nz = ux * vy - uy * vx;
-      }
-      const len = Math.hypot(nx, ny, nz) || 1;
-      const tint = palette(color);
-      const first = out.vertex(...p[0], nx / len, ny / len, nz / len, tint);
-      for (const q of p.slice(1)) out.vertex(...q, nx / len, ny / len, nz / len, tint);
-      for (let i = 1; i < p.length - 1; i++) out.index.push(first, first + i + 1, first + i);
-    }
-    // Axis-aligned box in the local frame. Faces are wound so they point outward.
-    function box(u0, u1, y0, y1, v0, v1, color, top = color, bottom = false) {
-      if (u1 <= u0 || y1 <= y0 || v1 <= v0) return;
-      quad([[u0, y0, v0], [u1, y0, v0], [u1, y1, v0], [u0, y1, v0]], color, [0, 0, -1]);
-      quad([[u1, y0, v1], [u0, y0, v1], [u0, y1, v1], [u1, y1, v1]], color, [0, 0, 1]);
-      quad([[u1, y0, v0], [u1, y0, v1], [u1, y1, v1], [u1, y1, v0]], color, [1, 0, 0]);
-      quad([[u0, y0, v1], [u0, y0, v0], [u0, y1, v0], [u0, y1, v1]], color, [-1, 0, 0]);
-      if (top) quad([[u0, y1, v0], [u1, y1, v0], [u1, y1, v1], [u0, y1, v1]], top, [0, 1, 0]);
-      if (bottom) quad([[u0, y0, v1], [u1, y0, v1], [u1, y0, v0], [u0, y0, v0]], bottom, [0, -1, 0]);
-    }
-    /* A flat panel on one side of a box: side is "-v","+v","-u","+u". s0..s1 runs along the
-       face from left to right as seen from outside. depth pushes it out from the wall. */
-    function panel(side, plane, s0, s1, y0, y1, depth, color) {
-      if (s1 <= s0 || y1 <= y0) return;
-      const d = depth;
-      if (side === "-v") quad([[s0, y0, plane - d], [s1, y0, plane - d], [s1, y1, plane - d], [s0, y1, plane - d]], color, [0, 0, -1]);
-      else if (side === "+v") quad([[-s0, y0, plane + d], [-s1, y0, plane + d], [-s1, y1, plane + d], [-s0, y1, plane + d]], color, [0, 0, 1]);
-      else if (side === "+u") quad([[plane + d, y0, s0], [plane + d, y0, s1], [plane + d, y1, s1], [plane + d, y1, s0]], color, [1, 0, 0]);
-      else quad([[plane - d, y0, -s0], [plane - d, y0, -s1], [plane - d, y1, -s1], [plane - d, y1, -s0]], color, [-1, 0, 0]);
-    }
-    /* Repeating windows: cols x rows cells between s0..s1 and y0..y1, each filled fx, fy. */
-    function grid(side, plane, s0, s1, y0, y1, cols, rows, fx, fy, depth, color, skip) {
-      const pitch = (s1 - s0) / cols, rise = (y1 - y0) / rows;
-      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-        if (skip && skip(c, r)) continue;
-        const s = s0 + pitch * (c + (1 - fx) / 2), y = y0 + rise * (r + (1 - fy) / 2);
-        panel(side, plane, s, s + pitch * fx, y, y + rise * fy, depth, color);
-      }
-    }
-    /* Faces of a box [u0,u1]x[v0,v1] seen from outside, with signed s ranges for panel(). */
-    function sides(u0, u1, v0, v1) {
-      return [
-        {side:"-v", plane:v0, s0:u0, s1:u1},
-        {side:"+u", plane:u1, s0:v0, s1:v1},
-        {side:"+v", plane:v1, s0:-u1, s1:-u0},
-        {side:"-u", plane:u0, s0:-v1, s1:-v0}
-      ];
-    }
-    return {world, quad, box, panel, grid, sides};
-  }
-
-  // Shared helpers that read a mapped outline.
-  function edgesOf(p) {
-    return p.map(([x, z], i) => {
-      const [ex, ez] = p[(i + 1) % p.length], dx = ex - x, dz = ez - z, len = Math.hypot(dx, dz);
-      return {x, z, ex, ez, len, a: Math.atan2(dz, dx)};
-    }).filter(e => e.len > .05);
-  }
-  /* Rectangle that fits the outline in a frame aligned with its longest edge. */
-  function fit(p, angle) {
-    const e = edgesOf(p);
-    const a = angle ?? e.reduce((m, q) => q.len > m.len ? q : m).a;
-    const cu = Math.cos(a), su = Math.sin(a);
-    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
-    for (const [x, z] of p) {
-      const u = x * cu + z * su, v = -x * su + z * cu;
-      u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
-    }
-    const ou = (u0 + u1) / 2, ov = (v0 + v1) / 2;
-    return {a, cx: ou * cu - ov * su, cz: ou * su + ov * cu, w: u1 - u0, d: v1 - v0};
-  }
-
-  /* --- 정부대전청사 1~4동: 20층, 91.9 m, 층고 4.2 m(1층 5.4 m). 2x2 배치, 지도 외곽선이
-     정북에서 45도 돌아간 정사각형(약 43 m). 외벽은 회색. 창, 옥상 세부는 거리뷰 대조 전 임시값. */
+  /* --- 정부대전청사 1~4동: 20층, 91.9 m, 층고 4.2 m(1층 5.4 m). 2x2 배치, 지도 외곽선은
+     정북에서 45도 돌아간 약 43 m 정사각형. 거리뷰 dunsan-03b(2026-11-10, 36.359693,127.385576,
+     방위 330~30): 밝은 베이지 석재 벽, 한 면에 작은 사각 창 약 14칸이 층마다 반복, 모서리를 세로로
+     들인 홈, 꼭대기 한 층 반 높이의 깊은 세로 틈(왕관). 1층은 나무와 담에 가려 아직 미확인. */
   function governmentTower(c) {
     const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), w = r.w / 2, d = r.d / 2;
-    const stone = 0xa9aaa6, dark = 0x3f4a50, glass = 0x50646d, trim = 0xc4c4bd, roof = 0x8d918f;
-    const lobby = 5.4, floor = 4.2, top = lobby + 19 * floor; // 85.2 m 슬래브, 옥탑까지 91.9 m
-    const notch = 3.2; // 모서리를 들인 평면(임시)
+    const stone = 0xdcd5c7, shade = 0xc9c2b4, glass = 0x56646c, slot = 0x39434a, roof = 0xa29f97;
+    const lobby = 5.4, floor = 4.2, slab = lobby + 19 * floor, top = 91.9;
+    const notch = 1.6;
+    // 모서리 홈: 두 상자를 겹쳐 네 모서리를 1.6 m씩 들인다. 홈 안쪽은 조금 어둡게.
     f.box(-w + notch, w - notch, 0, top, -d, d, stone, roof);
     f.box(-w, w, 0, top, -d + notch, d - notch, stone, roof);
-    f.box(-w + .4, w - .4, 0, lobby - .3, -d + .4, d - .4, dark, false);
-    for (const s of f.sides(-w, w, -d + notch, d - notch).filter(s => s.side[1] === "u"))
-      paint(f, s, notch, top, lobby, floor);
-    for (const s of f.sides(-w + notch, w - notch, -d, d).filter(s => s.side[1] === "v"))
-      paint(f, s, notch, top, lobby, floor);
-    function paint(f, s, inset, top, lobby, floor) {
-      const s0 = s.s0 + inset, s1 = s.s1 - inset, cols = Math.round((s1 - s0) / 3.0);
-      f.grid(s.side, s.plane, s0, s1, lobby, lobby + 19 * floor, cols, 19, .62, .52, .05, glass);
-      f.grid(s.side, s.plane, s0, s1, .2, lobby - .4, Math.round(cols / 2), 1, .85, .9, .05, dark);
-      f.panel(s.side, s.plane, s.s0, s.s1, top - 1.2, top, .12, trim);
+    f.box(-w + notch - .02, w - notch + .02, 0, top - .02, -d + notch - .02, d - notch + .02, shade, false);
+    f.box(-w + .5, w - .5, 0, lobby - .4, -d + .5, d - .5, 0x3c464a, false);
+    const faces = [...f.sides(-w, w, -d + notch, d - notch).filter(s => s.side[1] === "u"),
+      ...f.sides(-w + notch, w - notch, -d, d).filter(s => s.side[1] === "v")];
+    for (const s of faces) {
+      const s0 = s.s0 + notch + .8, s1 = s.s1 - notch - .8, cols = Math.round((s1 - s0) / 2.85);
+      f.grid(s.side, s.plane, s0, s1, lobby, slab, cols, 19, .5, .44, .04, glass);
+      // 창 밑 띠: 층마다 얕게 나온 석재 줄눈.
+      for (let i = 0; i <= 19; i++) f.panel(s.side, s.plane, s0 - .6, s1 + .6, lobby + i * floor - .12, lobby + i * floor + .12, .05, shade);
+      f.grid(s.side, s.plane, s0, s1, .3, lobby - .5, Math.round(cols / 2), 1, .8, .9, .06, 0x2f393c);
+      // 왕관: 꼭대기의 깊은 세로 틈.
+      f.grid(s.side, s.plane, s0, s1, slab + .5, top - 1.3, cols, 1, .42, .92, .03, slot);
+      f.panel(s.side, s.plane, s.s0, s.s1, top - .6, top, .12, stone);
     }
-    // 옥탑 기계실과 테두리.
-    f.box(-w * .45, w * .45, top, top + 6.7, -d * .45, d * .45, 0x9c9e9a, roof);
-    return top + 6.7;
+    return top;
   }
   // 동마다 지도 외곽선 안에 드는 실제 위치(위도, 경도). 지도를 다시 만들어 id가 바뀌어도 이 점으로 찾는다.
   for (const [id, at, dong] of [["kr:71:267:5", [36.361658, 127.384443], "3동"], ["kr:71:267:6", [36.361646, 127.385352], "4동"],
@@ -123,97 +40,154 @@
     models[id] = {name: "정부대전청사 " + dong, en: "Government Complex Daejeon", at, minHeight: 30, floors: 20, height: 91.9, build: governmentTower};
   }
 
-  /* --- 캠코캐피탈타워(옛 충청은행 본점): 지상 21층, 109.05 m, 2000년. 화강석 외벽에 촘촘한 세로
-     창, 위로 갈수록 세 번 들여 쌓은 단, 키 큰 꼭대기 층과 철골 퍼골라 왕관, 서쪽 면의 완만한
-     곡면 청색 유리. 단 높이와 들임 폭은 거리뷰 대조 전 임시값. */
+  /* --- 캠코캐피탈타워(옛 충청은행 본점): 지상 21층, 109.05 m, 2000년. 거리뷰 dunsan-06
+     (2026-11-10, 36.357660,127.387397, 방위 330~30): 남쪽 정면 전체에 3층 저층부, 그 앞에
+     유리 반원 아케이드 지붕(2층 위)과 기둥 사이 큰 유리, 그 위 한 층. 탑은 동쪽 끝이 곧게 서고
+     서쪽만 세 번 계단식으로 들어간다. 밝은 회백색 석재 기둥 사이 흰 틀의 긴 세로창(청회색 유리).
+     꼭대기 층과 퍼골라는 공개 자료(나무위키)대로, 거리뷰에서는 화면 밖이라 미확인. */
   models["kr:72:268:1"] = {
     name: "캠코캐피탈타워", en: "KAMCO Capital Tower", at: [36.35837, 127.387432], minHeight: 30, floors: 21, height: 109.05,
     build(c) {
       const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), W = r.w / 2, D = r.d / 2;
-      const granite = 0xb9b1a6, pier = 0xcac3b8, glass = 0x3d5866, blue = 0x5b86a8, roof = 0x8e8d88;
-      const lobby = 6, floor = 4.1;
-      const stages = [[0, lobby + 5 * floor, 0], [lobby + 5 * floor, lobby + 10 * floor, 2.6],
-        [lobby + 10 * floor, lobby + 15 * floor, 5.2], [lobby + 15 * floor, lobby + 19 * floor, 7.8]];
-      for (const [y0, y1, inset] of stages) {
-        const u0 = -W + inset, u1 = W - inset, v0 = -D + inset, v1 = D - inset;
-        f.box(u0, u1, y0, y1, v0, v1, granite, roof);
-        for (const s of f.sides(u0, u1, v0, v1)) {
-          const span = s.s1 - s.s0, cols = Math.max(3, Math.round(span / 1.55));
-          const bottom = y0 === 0 ? lobby : y0 + .3, rows = Math.round((y1 - bottom) / floor);
-          f.grid(s.side, s.plane, s.s0 + .6, s.s1 - .6, bottom, y1 - .4, cols, rows, .46, .72, .045, glass);
-          for (let i = 0; i <= cols; i += 2) {
-            const x = s.s0 + .6 + (span - 1.2) * i / cols;
-            f.panel(s.side, s.plane, x - .22, x + .22, bottom - .2, y1 - .2, .32, pier);
-          }
-          f.panel(s.side, s.plane, s.s0, s.s1, y1 - .55, y1, .2, pier);
+      // 지역 축: u는 동쪽(+), v는 남쪽(+). 외곽선 첫 변이 동서로 놓여 있다.
+      const stone = 0xdedbd2, pier = 0xe9e7e1, glass = 0x6f93a6, frameC = 0xf1f1ee, roof = 0x9b9a94;
+      const dark = 0x2f3c43;
+      // 저층부(3층, 15 m)와 남쪽 아케이드.
+      const podium = 15, arcade = 9.2, front = D, back = -D;
+      f.box(-W, W, 0, podium, back, front - 4.2, stone, roof);
+      f.box(-W, W, 0, arcade, front - 4.2, front, stone, false);
+      const bays = Math.round(2 * W / 4.2);
+      for (let i = 0; i <= bays; i++) {
+        const u = -W + 2 * W * i / bays;
+        f.box(u - .45, u + .45, 0, arcade + .2, front - .2, front + .45, pier);
+      }
+      f.panel("+v", front, -W + .5, W - .5, .1, arcade - .4, .05, glass);
+      for (let i = 0; i < bays; i++) {
+        const u = -W + 2 * W * (i + .5) / bays;
+        f.panel("+v", front, -u - .05, -u + .05, .1, arcade - .4, .1, frameC);
+      }
+      f.panel("+v", front, -W, W, 4.5, 5.0, .12, frameC);
+      // 유리 반원 아케이드: 앞 벽 위에서 저층부 셋째 층 벽까지 얕은 곡면.
+      const ribs = 7;
+      for (let i = 0; i < ribs; i++) {
+        const t0 = i / ribs, t1 = (i + 1) / ribs;
+        const at = t => [front - 4.2 * t, arcade + 2.6 * Math.sin(Math.PI / 2 * t)];
+        const [v0, y0] = at(t0), [v1, y1] = at(t1);
+        f.quad([[W, y0, v0], [-W, y0, v0], [-W, y1, v1], [W, y1, v1]], i % 2 ? 0x7d9cad : 0x86a6b5);
+      }
+      for (let i = 0; i <= bays * 2; i++) {
+        const u = -W + W * i / bays;
+        f.box(u - .06, u + .06, arcade, arcade + .3, front - 4.2, front, frameC);
+      }
+      // 셋째 층 창 띠.
+      f.grid("+v", front - 4.2, -W + .8, W - .8, arcade + 1.2, podium - .8, bays * 2, 1, .62, .75, .04, glass);
+      f.panel("+v", front - 4.2, -W, W, podium - .7, podium, .18, pier);
+      // 탑: 동쪽 끝(u=W) 고정, 서쪽 끝이 세 번 들어간다.
+      const floor = 4.05, v0 = back + 1, v1 = front - 6.5;
+      const stages = [[podium, podium + 9 * floor, -W + .32 * 2 * W], [podium + 9 * floor, podium + 12 * floor, -W + .42 * 2 * W],
+        [podium + 12 * floor, podium + 19 * floor, -W + .48 * 2 * W]];
+      for (const [y0, y1, u0] of stages) {
+        f.box(u0, W, y0, y1, v0, v1, stone, roof);
+        for (const s of f.sides(u0, W, v0, v1)) {
+          const span = s.s1 - s.s0, cols = Math.max(2, Math.round(span / 2.45)), rows = Math.round((y1 - y0) / floor);
+          // 흰 창틀, 그 안 유리, 가로 띠. 기둥은 창 사이 석재가 그대로 보인다.
+          f.grid(s.side, s.plane, s.s0 + .5, s.s1 - .5, y0 + .3, y1 - .3, cols, rows, .62, .78, .035, frameC);
+          f.grid(s.side, s.plane, s.s0 + .5, s.s1 - .5, y0 + .3, y1 - .3, cols, rows, .52, .7, .05, glass);
+          f.grid(s.side, s.plane, s.s0 + .5, s.s1 - .5, y0 + .3, y1 - .3, cols, rows * 3, .6, .06, .06, frameC, (c, r) => r % 3 !== 2);
+          f.panel(s.side, s.plane, s.s0, s.s1, y1 - .45, y1, .14, pier);
         }
       }
-      // 1층 로비 유리.
-      f.box(-W + 1.2, W - 1.2, .05, lobby - .5, -D + 1.2, D - 1.2, 0x2e3b40, false);
-      // 서쪽(지역 -u) 곡면 청색 유리: 높은 단 넷을 따라 얕게 볼록한 면을 여섯 조각으로.
-      const pieces = 6, bulge = 2.6;
-      for (const [y0, y1, inset] of stages) {
-        const u = -W + inset, v0 = -D * .55, v1 = D * .55;
-        for (let i = 0; i < pieces; i++) {
-          const t0 = i / pieces, t1 = (i + 1) / pieces;
-          const at = t => [u - bulge * Math.sin(Math.PI * t) - .1, v0 + (v1 - v0) * t];
-          const [ua, va] = at(t0), [ub, vb] = at(t1);
-          f.quad([[ua, y0 + .4, va], [ua, y1 - .4, va], [ub, y1 - .4, vb], [ub, y0 + .4, vb]], blue);
-        }
-      }
-      // 꼭대기 층(키 큰 층)과 퍼골라.
-      const top = lobby + 19 * floor, pent = 9.5, ins = 11;
-      f.box(-W + ins, W - ins, top, top + pent, -D + ins, D - ins, granite, roof);
-      for (const s of f.sides(-W + ins, W - ins, -D + ins, D - ins))
-        f.grid(s.side, s.plane, s.s0 + .5, s.s1 - .5, top + .8, top + pent - 1, Math.round((s.s1 - s.s0) / 2.2), 1, .55, .9, .05, glass);
-      const p0 = top + pent, p1 = 109.05, steel = 0xd2d3cf;
-      const u0 = -W + ins - 1, u1 = W - ins + 1, v0 = -D + ins - 1, v1 = D - ins + 1;
-      for (const u of [u0, (u0 + u1) / 2, u1]) for (const v of [v0, v1]) f.box(u - .35, u + .35, p0, p1, v - .35, v + .35, steel);
-      for (const v of [v0, (v0 + v1) / 2, v1]) f.box(u0, u1, p1 - .7, p1, v - .3, v + .3, steel);
-      for (let u = u0; u <= u1 + .01; u += (u1 - u0) / 8) f.box(u - .2, u + .2, p1 - .7, p1, v0, v1, steel);
+      // 꼭대기 층(키 큰 층)과 철골 퍼골라.
+      const top = podium + 19 * floor, pent = 8, uA = -W + .55 * 2 * W, uB = W - 2.5, vA = v0 + 3, vB = v1 - 3;
+      f.box(uA, uB, top, top + pent, vA, vB, stone, roof);
+      for (const s of f.sides(uA, uB, vA, vB))
+        f.grid(s.side, s.plane, s.s0 + .5, s.s1 - .5, top + .6, top + pent - .8, Math.round((s.s1 - s.s0) / 2.45), 1, .6, .9, .05, glass);
+      const p0 = top + pent, p1 = 109.05, steel = 0xd4d5d1;
+      for (const u of [uA, (uA + uB) / 2, uB]) for (const v of [vA, vB]) f.box(u - .3, u + .3, p0, p1, v - .3, v + .3, steel);
+      for (const v of [vA, (vA + vB) / 2, vB]) f.box(uA, uB, p1 - .6, p1, v - .25, v + .25, steel);
+      for (let i = 0; i <= 8; i++) { const u = uA + (uB - uA) * i / 8; f.box(u - .18, u + .18, p1 - .6, p1, vA, vB, steel); }
+      // 1층 유리 뒤 어두운 홀.
+      f.box(-W + 1, W - 1, .05, arcade - .6, back + 1, front - 4.4, dark, false);
       return p1;
     }
   };
 
-  /* --- 대전광역시청: 지상 21층(21층 기계실), 지하 2층, 1999년. 동서 두 동이 가운데 코어로
-     이어진 쌍둥이 탑, 화강석과 복층유리. 5층 높이의 저층부(서쪽 5층 옥상 휴게실).
-     탑 평면은 Codex PR #114의 거리뷰 판독값(2026-11-11, 36.349067,127.385330, 방위 350)을 따름. */
+  /* --- 대전광역시청: 지상 21층(21층 기계실), 지하 2층, 1999년, 화강석과 복층유리.
+     거리뷰 dunsan-01(2026-11-11, 36.349067,127.385330, 방위 320~20)과 dunsan-02(2026-11-11,
+     36.350412,127.386685, 방위 240~300): 상아색 석재의 두 판상 탑이 동서로 나란히 서고 사이의
+     옥색 유리 코어가 세 층쯤 낮다. 남북 면은 쌍창 7칸, 동서 바깥 면은 가운데 1/3이 유리 띠(4층마다
+     석재 띠로 끊김), 양옆 쌍창 3칸. 꼭대기 층은 창 위에 밝은 루버 판. 동쪽 탑 위 안테나.
+     저층부(5층)는 밝은 회색 석재, 세로 기둥 끝이 삼각으로 솟은 톱니 지붕선, 북동 모서리 전광판.
+     탑 평면은 Codex PR #114 판독값. */
   models["kr:71:269:71"] = {
     name: "대전광역시청", en: "Daejeon City Hall", at: [36.350556, 127.384986], minHeight: 15, floors: 21, height: 93,
     build(c) {
-      const f = c.frame(0, 0, 0, 0); // 지도 좌표계 그대로(외곽선이 정동서로 놓여 있음)
-      const stone = 0xd3d0c5, granite = 0xc4c1b6, glass = 0x4d6b72, dark = 0x34413f, roof = 0x8f9690;
-      const podium = 23, floor = 3.6;
-      // 저층부: 외곽선 상자 [2078,2218]x[2128,2181]. 남쪽(광장, +z)이 정면.
+      const f = c.frame(0, 0, 0, 0); // 지도 좌표 그대로(외곽선이 정동서로 놓여 있음). u=x(동), v=z(남).
+      const ivory = 0xe7e3d7, ivoryShade = 0xd6d1c4, podiumStone = 0xd2cec5, glass = 0x9bb8b6, pane = 0x7f9c9d;
+      const mullion = 0x6e8181, louver = 0xe9e5da, coreGlass = 0x8fb9b7, roof = 0xa3a69f;
+      const podium = 19, floor = 4.3, rows = 16, slab = podium + rows * floor, mech = slab + 3.6, parapet = mech + 1.2;
       const P = {u0: 2078.5, u1: 2217.5, v0: 2128.2, v1: 2180.5};
-      f.box(P.u0, P.u1, 0, podium, P.v0, P.v1, stone, roof);
+      // 저층부와 톱니 기둥.
+      f.box(P.u0, P.u1, 0, podium, P.v0, P.v1, podiumStone, roof);
       for (const s of f.sides(P.u0, P.u1, P.v0, P.v1)) {
-        const cols = Math.round((s.s1 - s.s0) / 3.6);
-        f.grid(s.side, s.plane, s.s0 + 1, s.s1 - 1, 4.8, podium - 1.4, cols, 5, .7, .62, .05, glass);
-        f.panel(s.side, s.plane, s.s0, s.s1, podium - 1.1, podium, .16, granite);
+        const n = Math.round((s.s1 - s.s0) / 4.6);
+        for (let i = 0; i <= n; i++) {
+          const x = s.s0 + (s.s1 - s.s0) * i / n;
+          f.panel(s.side, s.plane, x - .7, x + .7, 0, podium + 1.4, .7, ivoryShade);
+          // 기둥 머리 삼각: 바깥으로 기운 면 두 장.
+          const tip = podium + 3.2;
+          const [a, b] = [x - .7, x + .7];
+          if (s.side === "+v") f.quad([[-a, podium + 1.4, s.plane + .7], [-b, podium + 1.4, s.plane + .7], [-x, tip, s.plane + .15]], ivoryShade, [0, .4, 1]);
+          else if (s.side === "-v") f.quad([[a, podium + 1.4, s.plane - .7], [b, podium + 1.4, s.plane - .7], [x, tip, s.plane - .15]], ivoryShade, [0, .4, -1]);
+          else if (s.side === "+u") f.quad([[s.plane + .7, podium + 1.4, a], [s.plane + .7, podium + 1.4, b], [s.plane + .15, tip, x]], ivoryShade, [1, .4, 0]);
+          else f.quad([[s.plane - .7, podium + 1.4, -a], [s.plane - .7, podium + 1.4, -b], [s.plane - .15, tip, -x]], ivoryShade, [-1, .4, 0]);
+        }
+        f.grid(s.side, s.plane, s.s0, s.s1, 4.6, podium - 1, n, 4, .42, .62, .05, pane);
+        f.panel(s.side, s.plane, s.s0, s.s1, podium - .9, podium, .3, podiumStone);
       }
-      // 남쪽 정면 1, 2층 유리 현관과 차양.
-      f.panel("+v", P.v1, -2160, -2136, 0, 9, .08, dark);
-      f.box(2132, 2164, 8.6, 9.3, P.v1, P.v1 + 6, granite);
-      // 쌍둥이 탑과 가운데 코어.
+      // 남쪽 정면 현관(1, 2층 유리)과 북동 모서리 전광판.
+      f.panel("+v", P.v1, -2162, -2134, 0, 8.6, .75, 0x3c4a4b);
+      f.box(2130, 2166, 8.6, 9.4, P.v1 - .2, P.v1 + 5.5, ivory);
+      f.box(P.u1 - .2, P.u1 + .6, podium - 9, podium - 1, P.v0 + 2, P.v0 + 12, 0x2b2f3a);
+      f.panel("+u", P.u1 + .6, P.v0 + 2.4, P.v0 + 11.6, podium - 8.6, podium - 1.4, .02, 0x9b6fa6);
+      // 쌍둥이 탑.
       const towers = [[2097, 2124, 2129, 2163.6], [2133, 2161, 2129.2, 2163.8]];
-      const towerTop = podium + 17 * floor + 2;
+      function pairs(s, s0, s1, cols) {
+        // 쌍창: 어두운 틀 안에 두 장.
+        f.grid(s.side, s.plane, s0, s1, podium + .4, slab, cols, rows, .66, .5, .03, mullion);
+        f.grid(s.side, s.plane, s0, s1, podium + .4, slab, cols * 2, rows, .74, .44, .05, glass);
+        // 꼭대기(기계실) 층: 아래 유리, 위 루버.
+        f.grid(s.side, s.plane, s0, s1, slab + .3, mech - .2, cols, 1, .66, .9, .03, mullion);
+        f.grid(s.side, s.plane, s0, s1, slab + .3, slab + 1.8, cols * 2, 1, .74, .8, .05, glass);
+        f.grid(s.side, s.plane, s0, s1, slab + 2, mech - .3, cols, 1, .62, .8, .06, louver);
+      }
       for (const [u0, u1, v0, v1] of towers) {
-        f.box(u0, u1, podium, towerTop, v0, v1, stone, roof);
+        f.box(u0, u1, podium, parapet, v0, v1, ivory, roof);
         for (const s of f.sides(u0, u1, v0, v1)) {
-          const cols = Math.round((s.s1 - s.s0) / 1.8);
-          f.grid(s.side, s.plane, s.s0 + .8, s.s1 - .8, podium + .6, towerTop - 3, cols, 17, .48, .66, .05, glass);
-          for (let i = 0; i <= cols; i += 3) {
-            const x = s.s0 + .8 + (s.s1 - s.s0 - 1.6) * i / cols;
-            f.panel(s.side, s.plane, x - .3, x + .3, podium, towerTop - 2, .28, granite);
+          const span = s.s1 - s.s0;
+          if (s.side[1] === "v") pairs(s, s.s0 + 1.2, s.s1 - 1.2, 7);
+          else {
+            // 동서 바깥 면: 가운데 유리 띠, 4층마다 석재 띠.
+            const g0 = s.s0 + span / 3, g1 = s.s1 - span / 3;
+            pairs(s, s.s0 + 1.2, g0 - .8, 3);
+            pairs(s, g1 + .8, s.s1 - 1.2, 3);
+            f.panel(s.side, s.plane, g0, g1, podium, mech, .03, coreGlass);
+            f.grid(s.side, s.plane, g0, g1, podium, mech, 6, rows, .04, 1, .06, mullion);
+            for (let y = podium + 4 * floor; y < mech; y += 4 * floor) f.panel(s.side, s.plane, g0 - .1, g1 + .1, y - .45, y + .45, .08, ivory);
           }
-          f.panel(s.side, s.plane, s.s0, s.s1, towerTop - 2.4, towerTop, .25, granite);
+          f.panel(s.side, s.plane, s.s0, s.s1, mech, parapet, .12, ivoryShade);
         }
       }
-      f.box(2124, 2133, podium, towerTop - 4, 2135, 2157.6, glass, roof);
-      // 21층 기계실과 옥상.
-      for (const [u0, u1, v0, v1] of towers) f.box(u0 + 4, u1 - 4, towerTop, 93, v0 + 6, v1 - 6, 0xb9b8b0, roof);
-      return 93;
+      // 가운데 유리 코어(세 층 낮음), 세로 멀리언.
+      const coreTop = slab - 3 * floor;
+      f.box(2124, 2133, podium, coreTop, 2135, 2157.6, coreGlass, roof);
+      for (const s of f.sides(2124, 2133, 2135, 2157.6).filter(s => s.side[1] === "v")) {
+        f.grid(s.side, s.plane, s.s0, s.s1, podium, coreTop, 4, rows - 3, .05, 1, .05, mullion);
+        f.grid(s.side, s.plane, s.s0, s.s1, podium, coreTop, 1, (rows - 3) * 2, 1, .05, .05, mullion);
+      }
+      // 동쪽 탑 안테나.
+      f.box(2146.6, 2147.4, parapet, parapet + 8, 2146, 2146.8, 0xb6b8b5);
+      return parapet;
     }
   };
 
@@ -227,69 +201,6 @@
     "kr:70:269:61": {name: "갤러리아 타임월드", at: [36.351958, 127.378047], floors: 12, height: 70}
   };
 
-  const project = ([lat, lon]) => [(lon - 127.361) * 111320 * Math.cos(36.37 * Math.PI / 180), (36.37 - lat) * 110574];
-  function inside(x, z, ring) {
-    let hit = false;
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const [ax, az] = ring[i], [bx, bz] = ring[j];
-      if ((az > z) !== (bz > z) && x < (bx - ax) * (z - az) / (bz - az) + ax) hit = !hit;
-    }
-    return hit;
-  }
-  /* Overrides are keyed by the current map id, and by a surveyed point for a rebuilt map.
-     A point matches a footprint that contains it and is big enough to be that building. */
-  const located = [...Object.values(models), ...Object.values(heights)].filter(m => m.at)
-    .map(m => ({m, xz: project(m.at)}));
-  const ids = new Map([...Object.entries(models), ...Object.entries(heights)].map(([id, m]) => [id, m]));
-  function find(b) {
-    const byId = ids.get(b.id);
-    if (byId) return byId;
-    if (!b.p || b.p.length < 3) return null;
-    for (const {m, xz: [x, z]} of located) {
-      if (Math.abs((b.c?.[0] ?? b.p[0][0]) - x) > 120 || Math.abs((b.c?.[1] ?? b.p[0][1]) - z) > 120) continue;
-      if ((b.h ?? 0) >= (m.minHeight ?? 0) && inside(x, z, b.p)) return m;
-    }
-    return null;
-  }
-
-  function adjust(b) {
-    const fix = find(b);
-    return fix ? Object.assign({}, b, {h: fix.height, fl: fix.floors}) : b;
-  }
-
-  /* Called by daejeon-buildings.js for each streamed building. Returns the top height when
-     the model was drawn, or 0 to fall back to the generic shell. */
-  function build(b, ctx) {
-    const model = find(b);
-    if (!model?.build) return 0;
-    /* The city DEM still holds some roof and canopy heights, which raise mounds under big
-       footprints. Like campus-realism, sit the ground floor on a low share of the edge samples
-       rather than on the highest one. */
-    const samples = [];
-    for (const e of edgesOf(ctx.p)) {
-      const n = Math.max(1, Math.ceil(e.len / 6));
-      for (let i = 0; i < n; i++) {
-        const t = (i + .5) / n, h = ctx.hAt ? ctx.hAt(e.x + (e.ex - e.x) * t, e.z + (e.ez - e.z) * t) : ctx.grade;
-        if (Number.isFinite(h)) samples.push(h);
-      }
-    }
-    samples.sort((a, b) => a - b);
-    const grade = samples.length ? samples[Math.floor(samples.length * .25)] : ctx.grade;
-    const top = model.build({
-      p: ctx.p,
-      frame: (ox, oz, a, lift = 0) => frame(ctx.out, ctx.palette, ox, oz, a, grade + lift),
-      grade,
-      detail: ctx.detail
-    });
-    // Close the gap between the lowest terrain point and the ground floor.
-    if (grade - ctx.base > .05) {
-      const skirt = frame(ctx.out, ctx.palette, 0, 0, 0, 0);
-      for (const e of edgesOf(ctx.p)) {
-        skirt.quad([[e.x, ctx.base, e.z], [e.ex, ctx.base, e.ez], [e.ex, grade, e.ez], [e.x, grade, e.z]], 0x8f8d86);
-      }
-    }
-    return grade + (top || model.height);
-  }
-
-  window.KaistDunsan = {models, heights, find, adjust, build, frame, fit};
+  window.KaistDaejeonModels.register({models, heights});
+  window.KaistDunsan = window.KaistDaejeonModels;
 })();

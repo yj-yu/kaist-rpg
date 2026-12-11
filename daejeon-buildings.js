@@ -208,9 +208,9 @@
       shops.get(shop.b).push(shop);
     }
 
-    const dunsan = window.KaistDunsan;
+    const models = window.KaistDaejeonModels;
     for (const source of tileBuildings) {
-      const b = dunsan ? dunsan.adjust(source) : source;
+      const b = models ? models.adjust(source) : source;
       const p = polygon(b.p, true);
       if (!p.length || !Number.isFinite(b.h) || b.h <= 0) continue;
       const holes = (b.holes || []).map(ring => polygon(ring, false)).filter(ring => ring.length);
@@ -236,7 +236,7 @@
       let top = grade + b.h;
       const facade = FACADES[b.style] || FACADES.housing;
       const seed = hash(String(b.id));
-      const modelTop = dunsan?.build(b, {out: shell, palette, p, grade, base, detail, hAt});
+      const modelTop = models?.build(b, {out: shell, palette, p, grade, base, detail, hAt});
       if (modelTop) top = modelTop;
       else { // generic shell (unchanged body below keeps its indentation to ease merges)
       const appearance = b.appearance || {};

@@ -1,6 +1,6 @@
 // 둔산 건물 모델을 거리뷰와 같은 시점에서 찍는다.
 // node tests/run.js tests/dunsan-views.js /tmp/dunsan-shots [views.json]
-// views.json: [{name, lat, lon, heading, pitch?, eye?, fov?, back?}] heading은 북쪽 0, 동쪽 90.
+// views.json: [{name, lat, lon, heading, pitch?, eye?, fov?, back?}] heading은 북쪽 0, 동쪽 90, fov는 수평 시야각.
 const fs = require("fs");
 const DEFAULT = [
   {name: "cityhall-plaza-s", lat: 36.349067, lon: 127.385330, heading: 350, pitch: 12, fov: 70},
@@ -14,7 +14,7 @@ const project = (lat, lon) => [(lon - 127.361) * 111320 * Math.cos(36.37 * Math.
 module.exports = async ({browser, base, out}) => {
   const file = process.argv[4];
   const views = file ? JSON.parse(fs.readFileSync(file, "utf8")) : DEFAULT;
-  const page = await browser.newPage({viewport: {width: 1280, height: 800}});
+  const page = await browser.newPage({viewport: {width: 1280, height: 720}});
   const [x0, z0] = project(views[0].lat, views[0].lon);
   await page.addInitScript(position => {
     localStorage.setItem("kaist.worldLetter.v1", "1");
@@ -31,7 +31,8 @@ module.exports = async ({browser, base, out}) => {
     K.onFrame(() => {
       const v = K.__view;
       if (!v) return;
-      K.camera.fov = v.fov; K.camera.updateProjectionMatrix();
+      // fov는 거리뷰처럼 수평 시야각.
+      K.camera.fov = 2 * Math.atan(Math.tan(v.fov * Math.PI / 360) / K.camera.aspect) * 180 / Math.PI; K.camera.updateProjectionMatrix();
       K.camera.position.set(v.x, v.y, v.z);
       K.camera.lookAt(v.tx, v.ty, v.tz);
       // Keep the streamed tiles around the camera, not the parked player.
