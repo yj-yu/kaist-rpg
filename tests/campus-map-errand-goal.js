@@ -21,7 +21,6 @@ module.exports = async ({browser, base}) => {
         K.renderer.render=()=>{};
         K.closeCard();
         Panels.get("tracker").open();
-        K.refreshGoals();
       });
       const activate = button => touch ? button.tap() : button.press("Enter");
       const goal=page.locator("#qn-tracker .qr").filter({hasText:/예언가의 부탁|Oracle's request/});
@@ -35,6 +34,13 @@ module.exports = async ({browser, base}) => {
       });
       assert.equal(result.code,"N11");
       assert.deepEqual(result.point,result.door);
+      const dialog=page.locator("#specials");
+      await page.evaluate(()=>KRPG.specials.open("oracle"));
+      await activate(dialog.getByRole("button",{name:/부탁 그만두기|Drop request/}));
+      assert.equal(await goal.count(),0);
+      await activate(dialog.getByRole("button",{name:/부탁 들어 보기|Hear the request/}));
+      await activate(dialog.getByRole("button",{name:/맡을게요|I'm on it/}));
+      assert.equal(await goal.count(),1);
       assert.deepEqual(errors,[]);
       console.log(touch?"touch":"keyboard",result);
     } finally {await page.close();}
