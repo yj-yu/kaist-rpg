@@ -367,7 +367,7 @@
       pump();
     }
     return {
-      manifest,update,driveRoadAt,footprintBuildingAt,whenIdle:()=>new Promise(resolve=>{waiters.push(resolve);signalIdle();}),
+      manifest,update,driveRoadAt,footprintBuildingAt,overlapsLegacyBuilding:mask.overlapsBuilding,whenIdle:()=>new Promise(resolve=>{waiters.push(resolve);signalIdle();}),
       readyAt(x,z){const c=cellAt(x,z);return !!c && resident.get(c.tx+","+c.tz)?.lod==="near";},
       buildingAt(x,z){
         for(const b of cells.get(cellKey(x,z))||[])if(contains(b.p,x,z))return b;

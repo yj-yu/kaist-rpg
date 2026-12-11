@@ -38,12 +38,15 @@
       if (inflight.has(name)) return inflight.get(name);
       const loading = read(perTileURL(name)).then(data => {
         if (disposed) return;
-        const added = data.b.filter(b => (b.id.startsWith("osm:") || b.id.startsWith("ov:")) &&
+        const named = new Set((data.s || []).map(sign => sign.b));
+        const isSupplement = b => b.id.startsWith("osm:") || b.id.startsWith("ov:");
+        const visible = data.b.filter(b => (isSupplement(b) || named.has(b.id)) &&
+          !city.stream.overlapsLegacyBuilding(b.p));
+        const added = visible.filter(b => isSupplement(b) &&
           b.p.every(p => Number.isFinite(city.heightAt(...p))));
         const buildings = window.KaistDaejeonBuildings(K,added,city.heightAt,false);
         group.add(buildings.mesh);
-        const named = new Set((data.s || []).map(sign => sign.b));
-        const shells = data.b.filter(b => named.has(b.id) && Number.isFinite(city.heightAt(...b.c)))
+        const shells = visible.filter(b => named.has(b.id) && Number.isFinite(city.heightAt(...b.c)))
           .map(b => ({b,top:Math.max(...b.p.map(p=>city.heightAt(...p)))+b.h}));
         const storefronts = signs ? window.KaistDaejeonStorefronts.attach(data.s || [],shells,city.heightAt) : [];
         resident.set(name,{buildings,storefronts});
