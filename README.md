@@ -71,7 +71,7 @@ An open-world 3D RPG on KAIST's Daejeon campus. Walk around, discover buildings,
 비공식 팬 프로젝트입니다. KAIST와 관련이 없습니다.
 Unofficial fan project, not affiliated with KAIST.
 
-지도: © OpenStreetMap contributors (ODbL 1.0). 고도: Mapzen Terrain Tiles on AWS, Copernicus DEM GLO-30 (© DLR e.V., © Airbus Defence and Space GmbH, provided under COPERNICUS by the European Union and ESA).
+지도: © OpenStreetMap contributors (ODbL 1.0). 고도: Mapzen Terrain Tiles on AWS, Copernicus DEM GLO-30 (© DLR e.V., © Airbus Defence and Space GmbH, provided under COPERNICUS by the European Union and ESA), 국토지리정보원 국가기본공간정보 등고선.
 지면에는 ESA WorldCover와 WRI·Meta 수관 높이 자료를 사용했습니다. [지도와 그래픽 출처](docs/CREDITS.md)
 
 ### 동아리 체험
