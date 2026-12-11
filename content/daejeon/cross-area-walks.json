@@ -272,6 +272,89 @@
         "groundMaxM": 74.86,
         "maxSampledGrade": 0.0899
       }
+    },
+    {
+      "id": "station-market--daeheung-eunhaeng-seonhwa",
+      "label": "대전역/중앙시장 → 대흥/은행/선화",
+      "en": "Daejeon Station / Jungang Market → Daeheung / Eunhaeng / Seonhwa",
+      "x": 6538.5,
+      "z": 4545.1,
+      "roadId": "kr:r:80:274:12",
+      "endpoints": [
+        {
+          "area": "station-market",
+          "point": [
+            6538.5,
+            4545.1
+          ],
+          "insideBoundaryM": 259.7,
+          "distanceToPublishedEntryM": 373.2
+        },
+        {
+          "area": "daeheung-eunhaeng-seonhwa",
+          "point": [
+            6007.1,
+            4775.7
+          ],
+          "insideBoundaryM": 268.2,
+          "distanceToPublishedEntryM": 665.3
+        }
+      ],
+      "route": {
+        "points": [
+          [
+            6538.5,
+            4545.1
+          ],
+          [
+            6305.8,
+            4645.9
+          ],
+          [
+            6263.2,
+            4661.7
+          ],
+          [
+            6007.1,
+            4775.7
+          ]
+        ],
+        "roadIds": [
+          "kr:r:80:274:12",
+          "kr:r:79:274:8",
+          "kr:r:79:274:25"
+        ],
+        "tiles": [
+          [
+            80,
+            274
+          ],
+          [
+            79,
+            274
+          ],
+          [
+            79,
+            275
+          ]
+        ],
+        "minimumRoadWidthM": 10.8,
+        "clearanceAtLeastM": 2.6,
+        "lengthM": 579.4,
+        "structure": {
+          "bridgeRoadId": "kr:r:79:274:8",
+          "sourceFlags": 1,
+          "lengthM": 45.4,
+          "crossedRoadIdsWithoutTurns": [
+            "kr:r:79:274:14",
+            "kr:r:79:274:51"
+          ],
+          "verticalReference": "game DEM; deck and crossing levels unmeasured"
+        },
+        "groundMinM": 54.66,
+        "groundMaxM": 60.45,
+        "maxSampledGrade": 0.0988
+      }
     }
   ]
 }
