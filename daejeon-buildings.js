@@ -233,7 +233,8 @@
       const base = low - .15, top = grade + b.h;
       const facade = FACADES[b.style] || FACADES.housing;
       const profile = window.KaistDaejeonRealism?.[b.id];
-      const front = profile && window.KaistDaejeonRealismFront(p,profile);
+      const observed = profile ? (profile.faces || [profile])
+        .map(face=>({edge:window.KaistDaejeonRealismFront(p,face),role:face.role})).filter(face=>face.edge) : [];
       const seed = hash(String(b.id));
       const appearance = b.appearance || {};
       const wall = palette(profile?.observation.patch.wall || (HEX_COLOR.test(appearance.wallColor) ? appearance.wallColor :
@@ -245,24 +246,24 @@
       const floors = Math.min(80,Math.max(1,Math.round(b.fl || b.h/3.4)));
       for (const edge of outer.concat(...holes.map(edgesOf))) {
         edgePanel(shell,edge,0,edge.length,base,grade,0,wall);
-        const surveyedFace=front && Math.hypot(front.x-edge.x,front.z-edge.z)<.01;
+        const surveyedFace=observed.some(({edge:front})=>Math.hypot(front.x-edge.x,front.z-edge.z)<.01);
         const bays = edge.length < 2 || surveyedFace ? 0 : Math.max(1,Math.round(edge.length/facade.bay));
         edgePanel(shell,edge,0,edge.length,grade,wallTop,0,wall,bays,bays ? floors : 0);
         edgePanel(shell,edge,0,edge.length,wallTop,eave,0,roof);
       }
-      if (front) {
+      for (const {edge:front,role} of observed) {
         const point=(u,h,d)=>[front.x+front.ux*u*front.length+front.nx*d,grade+h,
           front.z+front.uz*u*front.length+front.nz*d];
         profile.draw({
-          height:b.h,length:front.length,point,
+          height:b.h,length:front.length,point,front,role,
           panel:(a,b,lo,hi,depth,color)=>edgePanel(details,front,a*front.length,b*front.length,
             grade+lo,grade+hi,depth,palette(color)),
           face:(points,color,direction)=>roofFace(details,points,palette(color),
-            direction==="wall" ? front : direction==="underside" ? {nx:0,nz:0} : undefined)
+            direction==="wall" ? front : direction==="underside" ? {nx:0,nz:0} : direction)
         });
       }
       const named = shops.get(b.id);
-      if (!front && named) {
+      if (!observed.length && named) {
         for (const shop of named) {
           const edge = outer.find(edge => {
             const dx=shop.p[0]-edge.x, dz=shop.p[1]-edge.z;
@@ -271,7 +272,7 @@
           });
           if (edge) addShopFront(details,edge,seed,facade,hAt(...shop.p),b.h/floors,palette,shop);
         }
-      } else if (!front && detail && b.style === "shop") {
+      } else if (!observed.length && detail && b.style === "shop") {
         const front = outer.reduce((best, edge) => edge.length > best.length ? edge : best);
         const ground = hAt(front.x+front.ux*front.length/2,front.z+front.uz*front.length/2);
         addShopFront(details,front,seed,facade,ground,b.h/floors,palette);

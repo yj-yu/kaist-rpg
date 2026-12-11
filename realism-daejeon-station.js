@@ -63,7 +63,9 @@
       const length=Math.hypot(ex-x,ez-z);
       if (length<3) continue;
       const ux=(ex-x)/length, uz=(ez-z)/length, nx=winding*uz, nz=-winding*ux;
-      if (nx*profile.front[0]+nz*profile.front[1]<.97 || (best && best.length>=length)) continue;
+      if (profile.frontAt && Math.hypot((x+ex)/2-profile.frontAt[0],(z+ez)/2-profile.frontAt[1])>.25) continue;
+      if (profile.front && nx*profile.front[0]+nz*profile.front[1]<.97) continue;
+      if (best && best.length>=length) continue;
       best=winding>0 ? {x,z,length,ux,uz,nx,nz} : {x:ex,z:ez,length,ux:-ux,uz:-uz,nx,nz};
     }
     return best;
