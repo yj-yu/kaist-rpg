@@ -170,7 +170,7 @@ def bilinear(grid, b, step, xs, zs):
     return ndimage.map_coordinates(grid, [Z, X], order=1, mode='nearest')
 
 
-def write_preserved(dtm, b, step):
+def write_preserved(dtm, dsm, b, step):
     """캠퍼스(campus.json hm, 161x161)와 궁동, 어은동(districts map.json dm) 격자를 같은 맨땅 면에서 다시 뽑는다.
     도심 격자와 같은 면이라 경계가 이어진다. 게임 기준 높이(hm.base)는 예전 값으로 고정해 실내 층, 소품 높이가 그대로다."""
     text = open(CAMPUS, encoding='utf-8').read()
@@ -179,7 +179,17 @@ def write_preserved(dtm, b, step):
     n = hm['n']
     x0, z0, x1, z1 = campus['bounds']
     base = hm.get('base', math.floor(min(hm['v'])))
-    grid = bilinear(dtm, b, step, np.linspace(x0, x1, n), np.linspace(z0, z1, n))
+    town_text = open(DISTRICTS, encoding='utf-8').read()
+    town = json.loads(town_text)
+    g = town['grid']
+    bx0, bz0, bx1, bz1 = g['bounds']
+    gx, gz = np.linspace(bx0, bx1, g['cols']), np.linspace(bz0, bz1, g['rows'])
+    full = bilinear(dtm, b, step, gx, gz)
+    lift, found = overpass_lift(campus['r'] + town['r'], dsm, dtm, b, step, gx, gz)
+    full = full + lift
+    print(f'overpasses: {found} crossings, max lift {lift.max():.1f} m')
+    grid = full[g['top']:g['top'] + n, g['left']:g['left'] + n]
+    assert abs(gx[g['left']] - x0) < .5 and abs(gz[g['top']] - z0) < .5 and abs(gx[g['left'] + n - 1] - x1) < .5
     # 갑천 물길처럼 기준보다 낮은 땅은 게임 y가 음수일 뿐 그대로 쓴다.
     new_hm = {'n': n, 'base': base, 'v': [round(float(v), 1) for v in grid.flatten()]}
     start = text.index('"hm":{')
@@ -187,11 +197,6 @@ def write_preserved(dtm, b, step):
     text = text[:start] + '"hm":' + json.dumps(new_hm, separators=(',', ':')) + text[end:]
     json.loads(text)
     open(CAMPUS, 'w', encoding='utf-8').write(text)
-    town_text = open(DISTRICTS, encoding='utf-8').read()
-    town = json.loads(town_text)
-    g = town['grid']
-    bx0, bz0, bx1, bz1 = g['bounds']
-    full = bilinear(dtm, b, step, np.linspace(bx0, bx1, g['cols']), np.linspace(bz0, bz1, g['rows']))
     inner = np.zeros(full.shape, bool)
     inner[g['top']:g['top'] + n, g['left']:g['left'] + n] = True
     dm = [int(v) for v in np.rint(full[~inner] * 10)]
@@ -203,6 +208,69 @@ def write_preserved(dtm, b, step):
     json.loads(town_text)
     open(DISTRICTS, 'w', encoding='utf-8').write(town_text)
     print(f'campus ground {grid.min():.1f}..{grid.max():.1f} m (base {base}), districts {full.min():.1f}..{full.max():.1f} m')
+
+
+MAJOR = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link',
+         'primary_link', 'secondary_link', 'tertiary_link'}
+UNDER = {'cycleway', 'footway', 'path', 'track', 'residential', 'service', 'unclassified', 'living_street', 'waterway'}
+
+
+def _cross(p, q, r, s):
+    """선분 pq와 rs의 교점(끝점 공유 제외)."""
+    d = (q[0] - p[0]) * (s[1] - r[1]) - (q[1] - p[1]) * (s[0] - r[0])
+    if abs(d) < 1e-9:
+        return None
+    t = ((r[0] - p[0]) * (s[1] - r[1]) - (r[1] - p[1]) * (s[0] - r[0])) / d
+    u = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d
+    return t if 1e-3 < t < 1 - 1e-3 and 1e-3 < u < 1 - 1e-3 else None
+
+
+def overpass_lift(ways, dsm, dtm, b, step, xs, zs):
+    """캠퍼스, 궁동, 어은동에서 큰길이 꼭짓점을 나누지 않고 자전거길, 산책로, 물길 위를 지나는 곳(입체 교차)을
+    찾아, DSM에 보이는 다리 높이(자전거길, 산책로, 물길 위는 적어도 3.5 m)만큼 큰길 양 끝(교대)을 올리고 둘레로 경사를 둔다. 맨땅 면은 다리를 지우므로
+    길마다 높이를 따로 잡는 게임(campus-roads.js의 길 단면)이 아랫길과 윗길을 다시 가를 수 있게 한다."""
+    lift = np.zeros((len(zs), len(xs)))
+    X, Z = np.meshgrid(xs, zs)
+    major = [w for w in ways if w.get('t') in MAJOR and not w.get('tu')]  # tu=1은 지하차도
+    under = [w for w in ways if w.get('t') in UNDER]
+    sample = lambda g, x, z: float(ndimage.map_coordinates(g, [[(z - b[1]) / step], [(x - b[0]) / step]], order=1)[0])
+    found = 0
+    for w in major:
+        P = w['p']
+        verts = {tuple(v) for v in P}
+        for k in range(len(P) - 1):
+            p, q = P[k], P[k + 1]
+            L = math.hypot(q[0] - p[0], q[1] - p[1])
+            for o in under:
+                if verts & {tuple(v) for v in o['p']}:
+                    continue
+                for m in range(len(o['p']) - 1):
+                    t = _cross(p, q, o['p'][m], o['p'][m + 1])
+                    if t is None:
+                        continue
+                    cx, cz = p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t
+                    deck = np.median([sample(dsm, p[0] + (q[0] - p[0]) * (t + e / max(L, 1)), p[1] + (q[1] - p[1]) * (t + e / max(L, 1)))
+                                      for e in (-12, -6, 0, 6, 12)])
+                    h = min(8.0, deck - sample(dtm, cx, cz))
+                    # 자전거길, 산책로, 물길을 건너는 곳은 다리다. 30 m 자료가 좁은 다리를 뭉개도 사람이 지나갈 3.5 m는 둔다.
+                    if o.get('t') in ('cycleway', 'footway', 'path', 'waterway') and not o.get('tu'):
+                        h = max(h, 3.5)
+                    if h < 2.0:
+                        continue
+                    found += 1
+                    print(f"  overpass {w.get('n') or w.get('t')} over {o.get('n') or o.get('t')} at {cx:.0f},{cz:.0f}: {h:.1f} m")
+                    # 다리 바닥은 양 끝 높이를 잇는다(campus-roads.js). 아랫길이 지나는 가운데는 맨땅 그대로 두고
+                    # 큰길 양 끝(교대)만 h만큼 올려 경사로를 만든다.
+                    for end in (P[0], P[-1]):
+                        gap = math.hypot(end[0] - cx, end[1] - cz)
+                        if gap < 12:
+                            continue
+                        full_r = 6.0
+                        reach = float(np.clip(gap - 10, full_r + 4, full_r + 30 + 6 * h))
+                        dist = np.hypot(X - end[0], Z - end[1])
+                        a = np.clip(1 - (dist - full_r) / (reach - full_r), 0, 1)
+                        lift = np.maximum(lift, h * a * a * (3 - 2 * a))
+    return lift, found
 
 
 def decode(rgb):
@@ -259,7 +327,7 @@ def main():
     if a.dry_run:
         np.save('/tmp/dtm.npy', dtm)
         return
-    write_preserved(dtm, b, step)
+    write_preserved(dtm, dsm, b, step)
     path = os.path.join(DIR, t['file'])
     Image.fromarray(encode(dtm)).save(path, optimize=True)
     t['rev'] = hashlib.sha256(open(path, 'rb').read()).hexdigest()[:10]
