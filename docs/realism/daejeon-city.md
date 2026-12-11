@@ -42,6 +42,17 @@ python tools/build_daejeon_sign_font.py 'NotoSansKR[wght].ttf' OFL.txt
 python tools/audit_daejeon_storefronts.py
 ```
 
+## 낡은 외곽선 바꾸기
+
+채우기 단계는 빈 자리에만 건물을 더하므로 재개발된 터의 옛 건물과 공사 중에 측량된 낮은 층수가 남는다. 채우기와 간판 배치 뒤에 `tools/refresh_daejeon_footprints.py`를 돌려 OSM 출처 Overture 외곽선으로 바꾼다. 옛 작은 건물 여럿을 덮는 새 건물, 이름 있는 증축 건물, 여러 동으로 나뉜 건물, 같은 외곽선에서 층수가 훨씬 높은 건물만 고치고, 낮은 새 외곽선 안에 높은 옛 동이 있으면 저층부만 더한다. 거리뷰로 보고된 곳(도안 센트럴 아이파크, 대전 아이파크시티 1, 2단지, 갑천2 트리풀시티 엘리프, 대전 이스포츠경기장)은 도구 안의 `CURATED` 목록에 출처와 함께 고친다. 갑천2 트리풀시티 엘리프는 외곽선 자료가 없어 공고의 동 수와 층수로 단지 경계 안에 추정 배치했다(`est:` id). 바뀐 건물의 간판은 새 벽으로 옮기고, 건물 용도 단서는 다시 만든다.
+
+```sh
+python tools/build_daejeon_building_meta.py fetch 2026-11-18.0 ../daejeon-overture
+python tools/refresh_daejeon_footprints.py --buildings ../daejeon-overture/buildings.parquet --land-use ../daejeon-overture/land_use.parquet --release 2026-11-18.0 --report ../refresh.json
+python tools/build_daejeon_building_meta.py build ../daejeon-overture
+python tools/audit_daejeon_storefronts.py
+```
+
 ## 브라우저 검증
 
 `node tests/run.js tests/daejeon-browser.js <출력폴더>`로 대전시청 데스크톱과 대전역 모바일 화면을 검사한다. 저장 좌표 복원, 실제 위치의 건물 충돌, 인근 도로와 고도, 대전시청 차량 승차 및 주행, 새 건물의 충돌과 상호 간판의 한글 표시를 확인한다. 데스크톱 PC에서 모바일 뷰포트를 에뮬레이션한다.

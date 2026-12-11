@@ -216,10 +216,12 @@
         if (main && !tunnel && anyOf(q => medianKind(Object.assign({}, sp, q)))) {
           // 분리대 종류는 공용 도로(KaistDaejeonStreet.profile)가 쓰는 도로 조각 단위 값과 같게 한다.
           const perRoad = mine.kerb ? medianKind(sp) : null;
+          // 공용 단면이 연석 분리대(median > 0)를 깔 때만 그 높이만큼 올린다. 울타리, 봉 같은 얇은 분리대는 아스팔트 위.
+          const lift = mine.kerb && window.KaistDaejeonStreet.profile(r).median > 0 ? mine.kerb : 0;
           walk(4, 0, (x, z, dx, dz) => {
             const med = mine.kerb ? perRoad : medianKind(at(x, z));
             if (!med || otherRoad(x, z)) return;
-            item(list, med, x, surface(x, z) - .02 + mine.kerb, z, Math.atan2(dx, dz), 1);
+            item(list, med, x, surface(x, z) - .02 + lift, z, Math.atan2(dx, dz), 1);
             api.counts[med] = (api.counts[med] || 0) + 1;
           });
           if (mine.trees) walk(10, 0, (x, z) => {
