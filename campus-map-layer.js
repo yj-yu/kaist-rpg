@@ -103,6 +103,11 @@ window.KaistMapLayer = function (data, buildings, options) {
       const ic = icons[q.t]; if (!ic || !q.c) continue;
       places.push({ at: q.c, icon: ic[0], min: ic[1], name: () => (en() && q.en ? q.en : q.n) || "", bus: q.t === "bus_stop" });
     }
+    // 주차장 면(600m² 넘는 곳)은 가운데에 P 표시
+    for (const a of data.a || []) {
+      if (a.t !== "parking" || !a.p || a.p.length < 3 || area(a.p) < 600) continue;
+      const at = anchor(a.p); if (at) places.push({ at, icon: "P", min: 1, name: () => "", park: true });
+    }
   }
   function drawLabels(ctx, view, w, h) {
     const boxes = [], hit = r => boxes.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
@@ -173,9 +178,10 @@ window.KaistMapLayer = function (data, buildings, options) {
       const r = [x - 9, y - 9, x + 9, y + 9];
       if (hit(r)) continue;
       boxes.push(r);
-      ctx.beginPath(); ctx.arc(x, y, 8.5, 0, Math.PI * 2); ctx.fillStyle = q.bus ? "#2f6db5" : "rgba(255,255,255,.95)"; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 8.5, 0, Math.PI * 2); ctx.fillStyle = q.bus || q.park ? (q.park ? "#1e56a8" : "#2f6db5") : "rgba(255,255,255,.95)"; ctx.fill();
       ctx.lineWidth = 1; ctx.strokeStyle = "rgba(60,60,60,.35)"; ctx.stroke();
-      ctx.font = "12px system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif"; ctx.fillStyle = "#000"; ctx.fillText(q.icon, x, y + .5);
+      if (q.park) { ctx.font = "800 11px system-ui,sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText("P", x, y + .5); }
+      else { ctx.font = "12px system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif"; ctx.fillStyle = "#000"; ctx.fillText(q.icon, x, y + .5); }
       const name = q.bus && view.s >= .9 ? q.name() : "";
       if (name) {
         ctx.font = "600 10px system-ui,sans-serif"; ctx.textAlign = "left";
