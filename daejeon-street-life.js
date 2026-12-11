@@ -4,8 +4,8 @@
      역 300 m 안은 그 역의 실제 승하차 인원에 비례해 더 붐빈다. 대전 전체 유동인구 원자료는 공개된 것이 없어서
      동네별 차이는 타일의 상가 수(소상공인 상가정보), 버스 정류장 수, 땅 쓰임(상업, 주거, 공원)으로 정한다(추정).
    - 차: 도로 등급별 방향당 시간 교통량(간선 1,400대, 보조간선 800대, 집산 400대 등, 추정)을 속도로 나눈 밀도로
-     차로마다 채운다. 시간 변화는 승하차 곡선을 완만하게 편 것. 교통량 자료(content/daejeon/life/traffic.json,
-     도로 id별 {v: 시간대별 방향당 대수, s: km/h})가 있으면 그것을 먼저 쓴다.
+     차로마다 채운다. 시간 변화는 승하차 곡선을 완만하게 편 것. 교통량 자료(footfall.json의 traffic이 가리키는 파일,
+     {roads: {도로 id: {v: 시간대별 방향당 대수 24개, s: km/h}}})가 있으면 그것을 먼저 쓴다.
      앞차와 8 m 넘게 떨어지고, 플레이어가 앞을 막으면 선다. 타일 경계와 교차로에서는 가까운 다음 차로로 잇는다.
    - 그리기: 사람과 차 각각 InstancedMesh 하나(전체 그리기 호출 2). 플레이어 둘레(데스크톱 220 m, 휴대폰 140 m)만.
    ?life=off로 끈다. */
@@ -24,8 +24,11 @@
   const SKIN = [0xe6c2a0, 0xd9b08c, 0xc99a74];
 
   let footfall = null, traffic = null;
-  fetch(new URL("footfall.json", ROOT)).then(r => r.ok ? r.json() : null).then(d => { footfall = d; }).catch(() => {});
-  fetch(new URL("traffic.json", ROOT)).then(r => r.ok ? r.json() : null).then(d => { traffic = d; }).catch(() => {});
+  // footfall.json의 traffic 항목이 교통량 파일 이름을 알려 줄 때만 받는다(없는 파일 요청을 만들지 않게).
+  fetch(new URL("footfall.json", ROOT)).then(r => r.ok ? r.json() : null).then(d => {
+    footfall = d;
+    if (d?.traffic) fetch(new URL(d.traffic, ROOT)).then(r => r.ok ? r.json() : null).then(t => { traffic = t; }).catch(() => {});
+  }).catch(() => {});
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   function clockNow(K) {

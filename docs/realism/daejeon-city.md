@@ -87,5 +87,5 @@ python3 tools/fill_daejeon_heights.py   # 타일을 고치고 index.version을 �
 
 - 시간대: 대전교통공사 1호선 역별 시간대별 승하차 인원(2026년 1~11월)의 평일, 주말 평균 곡선. 역 300 m 안은 그 역의 승하차 인원에 비례해 더 붐빈다. `python3 tools/build_daejeon_footfall.py <내려받은 csv>`로 `content/daejeon/life/footfall.json`을 만든다.
 - 동네: 타일의 상가 수, 버스 정류장 수, 보도 뒤 땅 쓰임(광장, 공원, 주거, 공업).
-- 차: 도로 등급별 방향당 첨두 교통량(추정)을 속도로 나눈 밀도. `content/daejeon/life/traffic.json`(도로 id별 시간대 교통량과 속도)이 있으면 그것을 쓴다. 앞차 간격을 지키고 플레이어 앞에서 선다. 신호는 아직 따르지 않는다.
+- 차: 도로 등급별 방향당 첨두 교통량(추정)을 속도로 나눈 밀도. 교통량 파일(`footfall.json`의 `traffic` 항목이 가리키는 파일, 도로 id별 시간대 교통량과 속도)이 있으면 그것을 쓴다. 앞차 간격을 지키고 플레이어 앞에서 선다. 신호는 아직 따르지 않는다.
 - 그리기 호출 2(사람, 차 InstancedMesh). `?life=off`로 끈다.
