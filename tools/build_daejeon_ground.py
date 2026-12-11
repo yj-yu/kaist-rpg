@@ -31,6 +31,8 @@ KX, KZ, LON0, LAT0 = 111320 * math.cos(math.radians(36.37)), 110574, 127.361, 36
 URL = 'https://copernicus-dem-30m.s3.amazonaws.com/{0}/{0}.tif'
 TILE = 'Copernicus_DSM_COG_10_N{:02d}_00_E{:03d}_00_DEM'
 TREE, SHRUB, BUILT, WATER = 10, 20, 50, 80
+CAMPUS = os.path.join(ROOT, 'campus.json')
+DISTRICTS = os.path.join(ROOT, 'content', 'districts', 'map.json')
 CANOPY = 7.5  # 숲 칸 수관 높이(m). 개발 중 FABDEM 숲 칸 평균 차이로 맞춘 값. canopyEstimate는 참고용.
 
 # 검증 지점: (이름, 위도, 경도, 실제 해발 근사 m 또는 None, 종류)
@@ -87,13 +89,14 @@ def building_mask(index, shape, step, x0, z0, fine=5, grow=2.0):
     k = step // fine
     img = Image.new('L', (cols * k, rows * k), 0)
     draw = ImageDraw.Draw(img)
-    for key in index['keys']:
-        tile = json.load(open(os.path.join(DIR, 'tiles', key + '.json')))
-        for b in tile.get('b', []):
-            # 격자점 (i, j)가 칸 중심이 되도록 반 칸 민다.
-            pts = [((x - x0) / fine + k / 2, (z - z0) / fine + k / 2) for x, z in b['p']]
-            if len(pts) >= 3:
-                draw.polygon(pts, fill=255)
+    feet = [b for key in index['keys'] for b in json.load(open(os.path.join(DIR, 'tiles', key + '.json'))).get('b', [])]
+    # 캠퍼스와 궁동, 어은동 건물은 타일이 아니라 campus.json, content/districts/map.json에 있다.
+    feet += json.load(open(CAMPUS))['b'] + json.load(open(DISTRICTS))['b']
+    for b in feet:
+        # 격자점 (i, j)가 칸 중심이 되도록 반 칸 민다.
+        pts = [((x - x0) / fine + k / 2, (z - z0) / fine + k / 2) for x, z in b['p']]
+        if len(pts) >= 3:
+            draw.polygon(pts, fill=255)
     fine_mask = np.array(img) > 0
     r = int(round(grow / fine))
     yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
@@ -162,6 +165,46 @@ def ground(dsm, cover, bfrac, step, window=11, pct=15, final=2.0):
     return surface.astype(np.float32), canopy, canopy_used, open_land
 
 
+def bilinear(grid, b, step, xs, zs):
+    X, Z = np.meshgrid((np.asarray(xs) - b[0]) / step, (np.asarray(zs) - b[1]) / step)
+    return ndimage.map_coordinates(grid, [Z, X], order=1, mode='nearest')
+
+
+def write_preserved(dtm, b, step):
+    """캠퍼스(campus.json hm, 161x161)와 궁동, 어은동(districts map.json dm) 격자를 같은 맨땅 면에서 다시 뽑는다.
+    도심 격자와 같은 면이라 경계가 이어진다. 게임 기준 높이(hm.base)는 예전 값으로 고정해 실내 층, 소품 높이가 그대로다."""
+    text = open(CAMPUS, encoding='utf-8').read()
+    campus = json.loads(text)
+    hm = campus['hm']
+    n = hm['n']
+    x0, z0, x1, z1 = campus['bounds']
+    base = hm.get('base', math.floor(min(hm['v'])))
+    grid = bilinear(dtm, b, step, np.linspace(x0, x1, n), np.linspace(z0, z1, n))
+    # 갑천 물길처럼 기준보다 낮은 땅은 게임 y가 음수일 뿐 그대로 쓴다.
+    new_hm = {'n': n, 'base': base, 'v': [round(float(v), 1) for v in grid.flatten()]}
+    start = text.index('"hm":{')
+    end = text.index('}', text.index(']', start)) + 1
+    text = text[:start] + '"hm":' + json.dumps(new_hm, separators=(',', ':')) + text[end:]
+    json.loads(text)
+    open(CAMPUS, 'w', encoding='utf-8').write(text)
+    town_text = open(DISTRICTS, encoding='utf-8').read()
+    town = json.loads(town_text)
+    g = town['grid']
+    bx0, bz0, bx1, bz1 = g['bounds']
+    full = bilinear(dtm, b, step, np.linspace(bx0, bx1, g['cols']), np.linspace(bz0, bz1, g['rows']))
+    inner = np.zeros(full.shape, bool)
+    inner[g['top']:g['top'] + n, g['left']:g['left'] + n] = True
+    dm = [int(v) for v in np.rint(full[~inner] * 10)]
+    if len(dm) != len(g['dm']):
+        raise ValueError('district grid size changed')
+    start = town_text.index('"dm":[')
+    end = town_text.index(']', start) + 1
+    town_text = town_text[:start] + '"dm":' + json.dumps(dm, separators=(',', ':')) + town_text[end:]
+    json.loads(town_text)
+    open(DISTRICTS, 'w', encoding='utf-8').write(town_text)
+    print(f'campus ground {grid.min():.1f}..{grid.max():.1f} m (base {base}), districts {full.min():.1f}..{full.max():.1f} m')
+
+
 def decode(rgb):
     return ((rgb[..., 0].astype(np.int32) * 256 + rgb[..., 1]) - 32768) / 10.0
 
@@ -216,6 +259,7 @@ def main():
     if a.dry_run:
         np.save('/tmp/dtm.npy', dtm)
         return
+    write_preserved(dtm, b, step)
     path = os.path.join(DIR, t['file'])
     Image.fromarray(encode(dtm)).save(path, optimize=True)
     t['rev'] = hashlib.sha256(open(path, 'rb').read()).hexdigest()[:10]
