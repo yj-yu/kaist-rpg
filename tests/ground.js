@@ -9,6 +9,8 @@ module.exports = async ({ browser, base }) => {
   try {
     await page.addInitScript(() => {
       if (!localStorage.getItem("kaist.pos")) localStorage.setItem("kaist.pos", JSON.stringify({ x: 165, z: 237, yaw: 0 }));
+      const queued = sessionStorage.getItem("groundTest.pos");
+      if (queued) { localStorage.setItem("kaist.pos", queued); sessionStorage.removeItem("groundTest.pos"); }
     });
     await page.goto(base + "?gfx=low");
     await page.waitForFunction(() => window.__g?.player, null, { timeout: 60000 });
@@ -205,7 +207,9 @@ module.exports = async ({ browser, base }) => {
       const K = window.__g;
       // 이 도로교 중간은 하중도 위를 지난다. 다리 위의 정상 저장 위치를 유지한다.
       if (!K.roadAt(695,428)?.bridge || !K.waterIslandAt(695,428)) throw Error("하중도 위 교량 확인점");
-      localStorage.setItem("kaist.pos", JSON.stringify({x:695,z:428,yaw:0}));
+      // 게임은 pagehide 때 위치를 저장해 여기서 쓴 값을 덮어쓴다. 다음 페이지 시작 때 옮기도록 sessionStorage에 둔다.
+      // 캠퍼스 밖 저장은 15분 안의 것만 이어 가므로(player.js) 저장 시각 t도 붙인다.
+      sessionStorage.setItem("groundTest.pos", JSON.stringify({x:695,z:428,yaw:0,t:Date.now()}));
     });
     await page.reload();
     await page.waitForFunction(() => window.__g?.player, null, {timeout:60000});
