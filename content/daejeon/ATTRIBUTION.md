@@ -12,3 +12,5 @@ The downloadable JSON in this directory is an extract of [KoreaWorld RPG, revisi
 The derived database is offered under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), retaining the source notices above. KoreaWorld documents the source terms in its [asset register](https://github.com/yj-yu/koreaworld-rpg/blob/1bead1e4679fa0e8941d913acea26faf318873a3/docs/ASSETS.md) and [license](https://github.com/yj-yu/koreaworld-rpg/blob/1bead1e4679fa0e8941d913acea26faf318873a3/LICENSE).
 
 Source footprints are simplified and dense source tiles have record limits. Heights mix source measurements with estimates. Facade design has no street-level verification in this extract. Commercial records indicate names at recorded positions and may have changed. Source road lines can extend into adjacent tiles. No street-view images are included.
+
+근거리 외벽의 창문, 진열창, 출입구와 환기구는 제공된 용도 분류와 층수를 바탕으로 게임이 그리는 추정 외관이다. 원본에서 측정한 개별 창이나 상점 입면 자료는 사용하지 않았다.

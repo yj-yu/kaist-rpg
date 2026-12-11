@@ -15,8 +15,9 @@
   }
 
   // Keep terrain-relative walls and roofs in a single draw. Near roofs use their source contours.
-  function tileMesh(T, chunk, fine, heightAt, material) {
+  function tileMesh(T, chunk, fine, heightAt, material, facades) {
     const positions=[],colors=[];
+    const walls=facades?[]:null;
     const wall=new T.Color(),roof=new T.Color(),roadColor=new T.Color(0x656b70);
     function vertex(x,y,z,c){positions.push(x,y,z);colors.push(c.r,c.g,c.b);}
     for(const building of chunk.b){
@@ -27,6 +28,7 @@
       const top=Math.max(...base)+h;
       roof.setHex(roofColors[building.style] || roofColors.housing);
       wall.copy(roof).multiplyScalar(.8);
+      if(walls)walls.push({first:positions.length/3,building,top});
       // The importer normalizes footprints to counterclockwise in the x,z plane.
       for(let i=0;i<p.length;i++){
         const j=(i+1)%p.length,[x,z]=p[i],[u,v]=p[j];
@@ -81,6 +83,7 @@
     const geo=new T.BufferGeometry();
     geo.setAttribute("position",new T.Float32BufferAttribute(positions,3));
     geo.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+    if(walls)facades.attach(T,geo,walls);
     geo.computeVertexNormals();
     const mesh=new T.Mesh(geo,material);
     mesh.visible=positions.length>0;
@@ -88,7 +91,7 @@
     return mesh;
   }
 
-  async function create(K, {manifestURL,mask,heightAt,terrain}) {
+  async function create(K, {manifestURL,mask,heightAt,terrain,facades}) {
     if(typeof heightAt!=="function" || typeof mask?.filterChunk!=="function")throw Error("City terrain and footprint mask required");
     if(terrain && (typeof terrain.createGround!=="function" || typeof terrain.disposeGround!=="function"))throw Error("Invalid city terrain renderer");
     if(mask.withLegacyBuildings)mask=mask.withLegacyBuildings(K.buildings || []);
@@ -119,6 +122,7 @@
     const radius=K.tier==="low"?1:2, concurrent=2;
     const group=new K.T.Group();group.name="daejeon-city-stream";K.scene.add(group);
     const material=new K.T.MeshLambertMaterial({vertexColors:true,side:K.T.DoubleSide});
+    const near=facades?.create(K.T,material);
     const resident=new Map(),loading=new Map(),errors=new Map(),cells=new Map();
     const waiters=[];
     let desired=new Map(),lastX=NaN,lastZ=NaN,lastCell,stopped=false,building=false;
@@ -171,7 +175,8 @@
               tile.ground=terrain.createGround(K,byKey.get(tile.id).bounds,heightAt);
               if(tile.ground)group.add(tile.ground);
             }
-            const mesh=tileMesh(K.T,tile.chunk,lod==="near",heightAt,material);
+            const fine=lod==="near";
+            const mesh=tileMesh(K.T,tile.chunk,fine,heightAt,fine && near ? near.material : material, fine && facades);
             mesh.name="daejeon-"+tile.id+"-"+lod;
             if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
             tile.mesh=mesh;tile.lod=lod;group.add(mesh);builds++;
@@ -239,7 +244,7 @@
         stopped=true;desired.clear();errors.clear();
         for(const c of loading.values())c.abort();
         for(const [id,tile] of resident)release(id,tile);
-        K.scene.remove(group);material.dispose();signalIdle();
+        K.scene.remove(group);near?.dispose();material.dispose();signalIdle();
       }
     };
   }
