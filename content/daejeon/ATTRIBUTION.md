@@ -13,6 +13,7 @@ The derived database is offered under [ODbL 1.0](https://opendatacommons.org/lic
 
 Source footprints are simplified and dense source tiles have record limits. Heights mix source measurements with estimates. Facade design has no street-level verification in this extract. Commercial records indicate names at recorded positions and may have changed. Source road lines can extend into adjacent tiles. No street-view images are included.
 
+근거리 외벽의 창문, 진열창, 출입구와 환기구는 제공된 용도 분류와 높이에서 환산한 층수를 바탕으로 게임이 그리는 추정 외관이다. 원본에서 측정한 개별 창이나 상점 입면 자료는 사용하지 않았다.
 
 ## Elevation and land cover
 
