@@ -87,7 +87,7 @@ module.exports = async ({browser, base, out}) => {
               Math.hypot(b.sign.p[0]-P.pos.x,b.sign.p[1]-P.pos.z));
           for (const board of boards) {
             const {p,n,name} = board.sign;
-            if (Math.hypot(P.pos.x-p[0],P.pos.z-p[1])>170) break;
+            if (Math.hypot(P.pos.x-p[0],P.pos.z-p[1])>300) break;
             const x=p[0]+n[0]*5, z=p[1]+n[1]*5;
             if (P.blocked(x,z)) continue;
             const before={x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:P.cam.yaw,dist:P.cam.dist,pitch:P.cam.pitch};

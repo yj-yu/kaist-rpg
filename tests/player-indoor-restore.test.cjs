@@ -13,10 +13,10 @@ async function run(source,assert){
     source.slice(start,end)+source.slice(writerStart,writerEnd)+"\nlet saveT=0,walkT=0;return {frame(dt){checkSpawn=false;const entry=K.vehicles.transition;"+source.slice(saveStart,saveEnd)+"},walk(x,z){const oldX=P.pos.x,oldZ=P.pos.z,seconds=1;P.pos.x=x;P.pos.z=z;"+source.slice(moveStart,moveEnd)+"}};");
   const saved={x:10,z:10,yaw:1.25},room={x:10,z:0,nx:0,nz:1,openings:[{x:0}]};
   function scenario(data=saved){
-    let finish,reject,store=JSON.stringify(data),writes=0;
+    let finish,reject,store=JSON.stringify({...data,t:Date.now()}),writes=0;
     const deferred=new Promise((resolve,fail)=>{finish=resolve;reject=fail;});
     const P={pos:{x:0,z:0,set(x,y,z){Object.assign(this,{x,y,z});}},cam:{},yaw:0};
-    const K={D:{},followShadow(){},combat:{down:false,recovering:false},vehicles:{active:null,transition:null},waterbirds:{possessed:false},
+    const K={D:{},buildings:[{b:{in:true},c:[10,10]}],followShadow(){},combat:{down:false,recovering:false},vehicles:{active:null,transition:null},waterbirds:{possessed:false},
       interiors:{roomAt:(x,z)=>z>5?room:null,load:()=>deferred}};
     const api=init(K,P,()=>0,(x,z)=>[x,z],()=>false,{getItem:()=>store,setItem:(k,v)=>{assert.equal(k,"kaist.pos");store=v;writes++;}},{search:""},class {get(){return null;}},-100,100,-100,100);
     return {P,K,api,finish,reject,read:()=>JSON.parse(store),writes:()=>writes};
