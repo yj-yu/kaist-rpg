@@ -12,6 +12,8 @@ module.exports=async({browser,base,out})=>{
     const boot=()=>page.waitForFunction(()=>window.__g?.player,null,{timeout:120000});
     await page.goto(url.href,{waitUntil:"commit"});await boot();
     assert.equal(cityRequests.length,0,"ordinary campus should not request the city");
+    // The game stamps its own saves with t (when it was saved); compare the place only.
+    const place=s=>s&&{x:s.x,z:s.z,yaw:s.yaw};
     const saved=await page.evaluate(()=>{
       const P=__g.player, saved={x:+P.pos.x.toFixed(1),z:+P.pos.z.toFixed(1),yaw:+P.yaw.toFixed(2)};
       localStorage.setItem("kaist.pos",JSON.stringify(saved));return saved;
@@ -25,7 +27,7 @@ module.exports=async({browser,base,out})=>{
       return {pos:P.pos.toArray(),entry,ready:K.cityWalk.readyAt(P.pos.x,P.pos.z),stats:K.cityWalk.stream.stats,
         elevationY:K.cityWalk.heightAt(P.pos.x,P.pos.z),save:JSON.parse(localStorage.getItem("kaist.pos"))};
     });
-    assert.deepEqual(initial.save,saved);assert.equal(initial.ready,true);
+    assert.deepEqual(place(initial.save),saved);assert.equal(initial.ready,true);
     assert.ok(Math.abs(initial.pos[0]-initial.entry.x)<.05 && Math.abs(initial.pos[2]-initial.entry.z)<.05);
     assert.ok(Math.abs(initial.pos[1]-initial.elevationY)<.05);
     const district=page.locator("#city-district");
@@ -79,7 +81,7 @@ module.exports=async({browser,base,out})=>{
     });
     assert.equal(blocked.inside,false);assert.ok(Math.abs(blocked.z-wall.z)<.08);
     assert.ok(Math.abs(blocked.x-wall.boundary)<.26,JSON.stringify({blocked,wall}));
-    assert.deepEqual(blocked.saved,saved);
+    assert.deepEqual(place(blocked.saved),saved);
     // Exercise the source road across a 500 m boundary with the real player hooks.
     // Keep the physics clock deterministic so the distance does not depend on runner GPU speed.
     const traversal=await page.evaluate(async()=>{
@@ -121,7 +123,7 @@ module.exports=async({browser,base,out})=>{
       }
     });
     assert.ok(traversal.distance>279 && traversal.distance<280);
-    assert.deepEqual(traversal.save,saved);
+    assert.deepEqual(place(traversal.save),saved);
     const requests=cityRequests.length;
     await Promise.all([page.waitForURL(u=>!u.searchParams.has("city"),{waitUntil:"commit"}) ,district.locator("a").last().click()]);
     await boot();

@@ -4,7 +4,7 @@ module.exports = async ({ browser, base, out }) => {
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); } catch (_) {} });
   await page.goto(base + "index.html?gfx=low", { waitUntil: "commit" });
-  await page.waitForFunction(() => window.KRPG && KRPG.legends?.ready, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.KRPG && KRPG.legends?.ready && KRPG.specials?.ready, null, { timeout: 90000 });
   const n = await page.evaluate(() => KRPG.legends.list().length);
   if (n < 10) throw Error("legends missing " + n);
   // 시각이 아니면 기척 없음
@@ -13,6 +13,7 @@ module.exports = async ({ browser, base, out }) => {
   if (await page.evaluate(() => KRPG.legends.here) === "hoop") throw Error("hoop at noon");
   await page.evaluate(() => KRPG.clock.setTime(22, 30));
   await page.waitForFunction(() => KRPG.legends.here === "hoop", null, { timeout: 5000 });
+  await page.evaluate(() => { KRPG.specials.state.q.ghostclub = 0; });
   const xp0 = await page.evaluate(() => KRPG.rpg.state.xp);
   await page.evaluate(() => { KRPG.closeCard(); KRPG.emit("act"); });
   await page.waitForSelector("#legends[open] .opts button");
@@ -22,6 +23,9 @@ module.exports = async ({ browser, base, out }) => {
   const r = await page.evaluate(() => ({ seen: KRPG.legends.state.seen.hoop, xp: KRPG.rpg.state.xp, t: document.querySelector("#legends .say").textContent }));
   console.log(r);
   if (!r.seen?.length || r.xp - xp0 < 40) throw Error("not logged");
+  // 괴담 동아리 회장 부탁: 두 번째 괴담에서 끝
+  const gc = await page.evaluate(() => { const S = KRPG.specials.state; const before = S.q.ghostclub; KRPG.emit("legend", { id: "seat", first: true }); return { before, done: !!S.done.ghostclub }; });
+  if (gc.before !== 1 || !gc.done) throw Error("ghostclub " + JSON.stringify(gc));
   await page.evaluate(() => KRPG.legends.book());
   const lis = await page.$$eval("#legends li", a => a.length);
   if (lis !== n) throw Error("book rows " + lis);

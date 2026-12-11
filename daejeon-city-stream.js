@@ -167,7 +167,7 @@
     }
     function cellAt(x,z){
       const tx=axisCell(xEdges,x),tz=axisCell(zEdges,z);
-      return tx==null || tz==null ? null : byKey.get(tx+","+tz);
+      return tx==null || tz==null ? null : {tx,tz};
     }
     const radius=K.tier==="low"?1:2, concurrent=2;
     const group=new K.T.Group();group.name="daejeon-city-stream";K.scene.add(group);
@@ -346,7 +346,7 @@
     function update(x,z){
       if(stopped || !Number.isFinite(x+z))return;
       const center=cellAt(x,z), now=performance.now();
-      if(center===lastCell && Math.hypot(x-lastX,z-lastZ)<20 && now<retryAt)return;
+      if(center?.tx===lastCell?.tx && center?.tz===lastCell?.tz && Math.hypot(x-lastX,z-lastZ)<20 && now<retryAt)return;
       lastCell=center;lastX=x;lastZ=z;retryAt=Infinity;
       const candidates=[];
       if(center){

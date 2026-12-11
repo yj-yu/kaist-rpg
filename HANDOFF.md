@@ -38,15 +38,28 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-flagpoles.js` | 본관(E14) 앞 게양대 셋(가운데 태극기, 양옆 KAIST 깃발). 깃발은 150m 안에서 K.wind 따라 물결. 그리기 호출 2번 |
 | `district-street-props.js` | 캠퍼스 밖 동네길 전봇대 약 470개(넷에 하나 변압기)와 전깃줄, OSM 가게 점 앞 A자 입간판 71개. 코리아월드 street-poles, sidewalk-boards 규칙 참고. 그리기 호출 4번, 전봇대만 보행 충돌 |
 | `district-alley-props.js` | 동네 골목 생활 소품: 전봇대 발치 쓰레기 봉투 더미(154), 담장 쪽 고무 대야 텃밭(111), 동네길 만나는 곳 볼록거울(145). `K.districtAlleyProps`, 그리기 호출 3번(KaistProps.near) |
+| `district-shopfronts.js` | 동네 식당 앞 배달 오토바이(42, 상표 없음), 술집과 식당 앞 플라스틱 탁자(17, 게임 18시~1시만). 입간판 자리 기준. `K.districtShopfronts` |
 | `campus-lamp-banners.js` | 캠퍼스 찻길 가로등(K.nightLights.sites) 둘에 하나꼴로 세로 배너: 학교 이름, 게임 달력 계절 문구(ko/en). 캔버스 한 장, 그리기 호출 2번. `K.lampBanners` |
 | `campus-parking-gates.js` | OSM parking_entrance 15곳 주차 차단기. 플레이어나 차(K.vehicles.fleet)가 10m 안이면 막대가 올라간다. 그리기 호출 2번, 기둥만 보행 충돌. `K.parkingGates` |
 | `campus-monuments.js` | OSM 점 기념물과 작은 시설: 장영실상, 석림의 종(모양은 지어낸 것, E로 안내문 +5 XP), 게임 시계를 따르는 기둥 시계, 택시 승강장 표지, 자전거 정비대. `K.monuments` |
 | `campus-wheel-stops.js` | 주차 칸(content/ground/parking-rows.json) 막힌 선 0.8m 앞 차바퀴 멈춤턱 3117쌍. 그리기 호출 1번(KaistProps.near), 충돌 없음 |
 | `campus-kiosks.js` | 건물 밖 OSM atm, toilets 점에 ATM 부스(상표 없음), 공원 화장실(남녀 표지). 그리기 호출 3번, 보행 충돌. `K.kiosks` |
 | `campus-safety-poles.js` | 보행로 약 170m마다 방범 CCTV 기둥과 안심 비상벨 138개, 밤에 파란 표시등 깜빡임. 그리기 호출 낮 1번, 밤 2번. `K.safetyPoles` |
+| `campus-bench-poems.js` | 명소 8곳 벤치에서 E로 시 세 줄 고르기(관악 bench-poem 생각을 새로 씀). 자리마다 처음 +20 XP. 시첩 localStorage kaist.benchPoems.v1, `K.benchPoems` |
+| `campus-garden-flowers.js` | OSM garden 면에 계절 꽃 무더기 약 2200개(색 띠 화단, 겨울은 회양목). 관악 flowerbeds 생각. 그리기 호출 1번. `K.gardenFlowers` |
+| `campus-fireflies.js` | 여름밤(게임 6~8월, 20시~2시) 가까운 연못가 반딧불이 Points 하나(5, 9월엔 몇 마리). 관악 night-gimmicks 생각. 시험 `?fireflies=on`, `K.fireflies` |
+| `campus-stair-rails.js` | OSM steps 53곳 양쪽 스테인리스 난간(계단 디딤판은 campus-roads.js 그대로). 160m 칸 나눠 그리기, 충돌 없음. `K.stairRails` |
 | `campus-sports-gear.js` | OSM pitch 면의 종목(KaistRoadData.forArea)에 맞춘 축구, 풋살 골대, 농구 골대, 테니스, 배드민턴, 배구 네트. 한 코트로 보이는 면만(campus-ground 코트 선과 같은 기준). 메시 1개, 기둥만 보행 충돌 |
 | `campus-playgrounds.js` | OSM playground 면 16곳에 미끄럼틀 놀이대, 그네, 시소, 스프링 말(지어낸 구성) 80개. 메시 1개, 기구 바닥만 보행 충돌 |
 | `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1300개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막, 출입구 화분은 제외(보행자 길과 겹침) |
+| `rooftop-kit.js` | 평지붕 옥상 설비(계단실, 물탱크, 실외기, 환기구). 교내와 구역 건물, 1km 칸 메시. 공용 도형 도구 `window.KaistBuildKit`(writer, rng, inPoly, edgeDist, rgb). `?roofkit=0` |
+| `facade-kit.js` | 구역 주택, 상가 옆벽 실외기와 가스관. 250m 칸, 380m 밖 숨김, low 단계 끔. `?facadekit=0` |
+| `road-covers.js` | 차도 가장자리 빗물받이(30m)와 맨홀(60m). InstancedMesh 2개. `?roadcovers=0` |
+| `roof-beacons.js` | 45m 넘는 건물 옥상 항공장애등(밤에만 깜박임). `?beacons=0` |
+| `building-plates.js` | 정면 간판(campus-signs)이 없는 교내 번호 건물에 번호, 이름 판. 광선으로 실제 벽 확인, 창 피함. `?plates=0` |
+| `construction-sites.js` | OSM 공사 현장 6곳 울타리, 컨테이너, 안내판, 넓은 곳 타워크레인. 울타리는 보행 충돌(물새 산책길 제외). `?sites=0` |
+| `bleachers.js` | OSM 관람석 면을 계단 스탠드로. `?bleachers=0` |
+| `traffic-lights.js` | OSM 신호 횡단보도, 신호 교차로 66곳 신호등(차량 3구, 보행 신호, 주기), 정지선, 기둥 보행 충돌. `?signals=0` |
 | `content/lore.json` | 로어 자료. `true`(출처 있는 사실)와 `tale`(지어낸 이야기), 건물 번호 `d` 또는 좌표 `c`에 붙인다. 출처 정리는 `docs/CONTENT.md` |
 | `campus.json` | 지도 자료(tools/build_campus.py 생성물, 손으로 고치지 않음) |
 | `tools/site.json` | 학교 설정: 원점, 범위(bbox), 캠퍼스 경계 OSM id |
@@ -74,7 +87,7 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 
 ### 퀘스트, NPC 묶음 (2026-12-11)
 관악 모듈을 KRPG API로 다시 만든 것. 모두 새 파일, 저장은 각자 localStorage, `?이름=0`으로 끈다. 시험은 `tests/<이름>.js`.
-- `KRPG.interactors`(ui.js): `{prompt(), interact()}`를 넣으면 E 안내와 상호작용에 붙는다.
+- `KRPG.interactors`(ui.js): `{prompt(), interact(), priority}`를 넣으면 E 안내와 상호작용에 붙는다. priority 큰 것 먼저(특수 인물 2, 보행자 1, 기본 0, 괴담 -1).
 - `campus-daily.js` 오늘의 챌린지, `campus-specials.js` + `content/special-npcs.json` 특수 인물 18명(시간대 출몰, 친밀도, 부탁), `campus-cluehunt.js` 주간 보물찾기, `campus-festival.js` 실제 날짜 축제 달력, `campus-chatter.js` 보행자 말 걸기(combat.js `person.chat` 멈춤), `campus-role.js` 역할 고르기와 역할별 이야기, `campus-stargaze.js` 노천극장 별보기, `campus-minimarks.js` 미니맵 표시, `campus-firststeps.js` 첫걸음 안내, `campus-news.js` 오늘의 소식, `campus-fishing.js` 연못 낚시(E, 도감), `campus-legends.js` + `content/legends.json` 캠퍼스 괴담(건물 둘레 40m, 시각 조건), `campus-pwa.js` + `sw.js` 홈 화면 앱(네트워크 먼저).
 - 🎯 목표판(gwanak-ui-adapter.js)은 `K.goalHooks`에 `() => ({ic,t,m,x,z}) 또는 null`을 넣으면 줄을 더한다. 다시 그리기는 `K.refreshGoals()`. 예: `campus-goals.js`.
 - 길 안내는 `K.gwanakUI.guideToStop({x,z,name,en})`.

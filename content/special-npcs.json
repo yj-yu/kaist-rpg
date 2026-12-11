@@ -1,5 +1,5 @@
 {
- "about": "KAIST 특수 인물 (campus-specials.js). 모두 지어낸 인물이고 별명만 쓴다. 문장은 [한국어, English] 짝. haunts.b는 campus.json 건물 번호, h는 게임 시각 [시작, 끝)이며 24를 넘으면 다음 날 새벽. quest.kind: visit(sites를 차례로 E로 들르기), quiz(answer는 options 번호) 또는 fish(연못에서 count번 낚기, campus-fishing.js).",
+ "about": "KAIST 특수 인물 (campus-specials.js). 모두 지어낸 인물이고 별명만 쓴다. 문장은 [한국어, English] 짝. haunts.b는 campus.json 건물 번호, h는 게임 시각 [시작, 끝)이며 24를 넘으면 다음 날 새벽. quest.kind: visit(sites를 차례로 E로 들르기), quiz(answer는 options 번호) fish(연못에서 count번 낚기, campus-fishing.js) 또는 legend(괴담 count개 살피기, campus-legends.js).",
  "npcs": [
   {
    "id": "oracle",
@@ -1448,6 +1448,74 @@
     "gift": [
      "손때 묻은 찌",
      "A well-worn fishing float"
+    ]
+   }
+  },
+  {
+   "id": "ghostclub",
+   "emoji": "🕯️",
+   "jacket": "#2b2d42",
+   "name": [
+    "괴담 동아리 회장",
+    "The Ghost Story Club President"
+   ],
+   "tag": [
+    "무서운 이야기는 과학입니다",
+    "Spooky stories are science"
+   ],
+   "haunts": [
+    {
+     "b": "N13",
+     "h": [
+      19,
+      23.5
+     ]
+    },
+    {
+     "b": "E15",
+     "h": [
+      16,
+      19
+     ]
+    }
+   ],
+   "hint": [
+    "저녁마다 태울관 앞에서 손전등을 턱 밑에 대고 이야기하는 사람이 있다던데.",
+    "Every evening outside Taeul Hall someone tells stories with a flashlight under their chin."
+   ],
+   "lines": [
+    [
+     "어서 와. 이 캠퍼스엔 설명 안 되는 일이 열두 가지쯤 있어. 정확히는 아직 설명을 못 한 거지.",
+     "Welcome. This campus has about twelve unexplained things. Well, not yet explained."
+    ],
+    [
+     "괴담을 모으는 건 관측이야. 시각, 장소, 조건을 적어. 재현이 되면 그건 실험이고.",
+     "Collecting legends is observation. Write down time, place, conditions. If it repeats, it's an experiment."
+    ],
+    [
+     "무서운 건 괴담이 아니라 마감이지. 괴담은 적어도 새벽 두 시에 메일을 보내지 않거든.",
+     "Legends aren't scary. Deadlines are. At least legends don't email you at 2 a.m."
+    ],
+    [
+     "너 이제 우리 동아리 명예 회원이야. 회비는 무서운 이야기 한 편.",
+     "You're an honorary member now. Dues are one spooky story."
+    ]
+   ],
+   "quest": {
+    "kind": "legend",
+    "count": 2,
+    "xp": 90,
+    "ask": [
+     "동아리 기록장이 비었어. 캠퍼스 괴담 두 개만 직접 살펴보고 와 줄래? 시각이 중요해.",
+     "Our logbook is empty. Could you investigate two campus legends yourself? Timing matters."
+    ],
+    "done": [
+     "기록 완료! 둘 다 재현 가능성 있음. 다음 학회 발표 주제는 정해졌다.",
+     "Logged! Both possibly reproducible. Our next conference talk is decided."
+    ],
+    "gift": [
+     "동아리 손전등",
+     "The club flashlight"
     ]
    }
   }

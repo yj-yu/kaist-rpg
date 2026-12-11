@@ -1,4 +1,4 @@
 const runWalks = require("./daejeon-destination-walks");
 const {walks} = require("../content/daejeon/cross-area-walks.json");
 
-module.exports = options => runWalks({...options, walks, expectedCount: 2});
+module.exports = options => runWalks({...options, walks, expectedCount: 3, entry: walks[0]});

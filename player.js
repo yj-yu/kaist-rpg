@@ -240,8 +240,13 @@
     P.respawn();
     try {
       const area=new URLSearchParams(location.search).get("area");
+      // 새로 들어올 때는 캠퍼스에서 시작한다. 캠퍼스 밖(동네, 대전 시내) 저장 위치는 15분 안에 다시 연 경우에만 이어 간다.
+      const saved = JSON.parse(localStorage.getItem("kaist.pos"));
+      const onCampus = p => p && Number.isFinite(p.x) && Number.isFinite(p.z) && K.buildings.some(B => B.b.in && B.c &&
+        Math.abs(B.c[0]-p.x) < 150 && Math.abs(B.c[1]-p.z) < 150 && Math.hypot(B.c[0]-p.x,B.c[1]-p.z) < 150);
+      const fresh = p => p && Number.isFinite(p.t) && Date.now()-p.t < 15*60*1000;
       const s = (area && Object.hasOwn(K.D.districtStarts||{},area) && K.D.districtStarts[area])
-        || JSON.parse(localStorage.getItem("kaist.pos"));
+        || (onCampus(saved) || fresh(saved) ? saved : null);
       if (s && s.x > X0 && s.x < X1 && s.z > Z0 && s.z < Z1) {
         const room=K.interiors.roomAt(s.x,s.z,true);
         const mouth=room?.openings[0];
@@ -376,7 +381,11 @@
     // Only the active camera pointer can end a drag, including cancellation.
     function cancelCameraDrag(e) { if (drag?.id === e.pointerId) drag = null; }
     for (const event of ["pointercancel", "lostpointercapture"]) cv.addEventListener(event, cancelCameraDrag);
-    cv.addEventListener("wheel", e => { if (e.deltaY) zoom(e.deltaY > 0 ? 1.1 : .9); }, { passive: true });
+    cv.addEventListener("wheel", e => {
+      // Preserve a mouse notch while allowing high-resolution trackpads to move proportionally.
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? cv.clientHeight : 1;
+      if (e.deltaY) zoom(Math.pow(.9, -e.deltaY * unit / 100));
+    }, { passive: true });
     // 터치: 왼쪽 막대로 걷기, 화면 오른쪽 끌기로 시점, 두 손가락 벌리기로 확대
     const stick = document.getElementById("stick"), knob = stick.firstElementChild; let sv = { x: 0, y: 0 }, sid = null;
     const touchy = matchMedia("(pointer:coarse)").matches || K.mobile;
@@ -571,7 +580,7 @@
           K.combat.down || K.waterbirds?.possessed) return;
       saveT = 0;
       try {
-        const saved = {x:+P.pos.x.toFixed(1), z:+P.pos.z.toFixed(1), yaw:+P.yaw.toFixed(2)};
+        const saved = {x:+P.pos.x.toFixed(1), z:+P.pos.z.toFixed(1), yaw:+P.yaw.toFixed(2), t:Date.now()};
         // Old saves and upper-deck spawns need no extra field. Only a lower
         // surface under a bridge needs a height hint to restore the same path.
         const top = K.roadAt?.(saved.x,saved.z);

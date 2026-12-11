@@ -1262,7 +1262,7 @@
       const P=K.player,bird=status.bird;
       human={pos:P.pos.clone(),yaw:P.yaw,cam:{...P.cam}};
       // A reload during possession must restore the actual departure point.
-      try{localStorage.setItem("kaist.pos",JSON.stringify({x:P.pos.x,z:P.pos.z,yaw:P.yaw}));}catch(e){}
+      try{localStorage.setItem("kaist.pos",JSON.stringify({x:P.pos.x,z:P.pos.z,yaw:P.yaw,t:Date.now()}));}catch(e){}
       possessed=bird;bird.mode="possessed";bird.trail.length=0;
       P.pos.copy(bird.position);P.yaw=bird.yaw;P.cam.yaw=bird.yaw+Math.PI;P.cam.dist=6;P.speed=0;honkTime=-10;
       P.mesh.visible=false;P.clearInput?.();

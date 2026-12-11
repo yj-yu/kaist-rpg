@@ -138,6 +138,7 @@
     });
 
     (K.interactors = K.interactors || []).push({
+      priority: 2,
       prompt: () => (near && !dialog?.open ? near.emoji + " " + L(wa(P(near.name)) + " 이야기", "Talk to " + P(near.name)) : null),
       interact: () => { if (!near) return false; open(near.id); return true; }
     });
@@ -209,12 +210,14 @@
       }
     });
 
-    K.on("fishCatch", () => {
+    // 횟수형 부탁: fish(낚기), legend(괴담 살피기)
+    const COUNT = { fish: "fishCatch", legend: "legend" };
+    for (const [kind, ev] of Object.entries(COUNT)) K.on(ev, () => {
       for (const n of npcs) {
-        if (n.quest?.kind !== "fish" || !(n.id in S.q) || S.done[n.id]) continue;
+        if (n.quest?.kind !== kind || !(n.id in S.q) || S.done[n.id]) continue;
         S.q[n.id] = (S.q[n.id] | 0) + 1; save();
         if (S.q[n.id] >= n.quest.count) complete(n);
-        else K.toast?.(n.emoji + " " + L(`부탁: 낚은 수 ${S.q[n.id]}/${n.quest.count}`, `Request: caught ${S.q[n.id]}/${n.quest.count}`));
+        else K.toast?.(n.emoji + " " + L(`부탁: ${S.q[n.id]}/${n.quest.count}`, `Request: ${S.q[n.id]}/${n.quest.count}`));
       }
     });
 
@@ -260,6 +263,7 @@
           })));
         } else if (n.id in S.q) {
           const stop = requestStop(n);
+          if (q.kind === "legend") say.append(el("br"), el("br"), document.createTextNode("👻 " + L(`살핀 괴담 ${S.q[n.id] | 0}/${q.count}. 괴담 도감의 소문을 따라가 보세요.`, `Legends investigated ${S.q[n.id] | 0}/${q.count}. Follow the rumors in the legend log.`)));
           if (q.kind === "fish") say.append(el("br"), el("br"), document.createTextNode("🎣 " + L(`낚은 수 ${S.q[n.id] | 0}/${q.count}. 연못가에서 물 쪽을 보고 E.`, `Caught ${S.q[n.id] | 0}/${q.count}. Face the water at a pond and press E.`)));
           if (stop) say.append(el("br"), el("br"), document.createTextNode("📌 " + progressText(n, stop)), el("br"), document.createTextNode(visitHint()));
           if (stop && K.wayfinding) row.append(requestGuideButton(n, dialog));
@@ -267,7 +271,7 @@
         } else {
           row.append(btn("🙋 " + L("부탁 들어 보기", "Hear the request"), () => {
             if (q.kind === "quiz") { quiz = true; render(); return; }
-            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + (q.kind === "fish" ? L(`연못에서 ${q.count}번 낚기`, `catch ${q.count} at a pond`) : bname(q.sites[0]) + L("부터", " first"))); render(); }), btn(L("나중에", "Later"), () => render()));
+            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + (q.kind === "fish" ? L(`연못에서 ${q.count}번 낚기`, `catch ${q.count} at a pond`) : q.kind === "legend" ? L(`괴담 ${q.count}개 살피기`, `investigate ${q.count} legends`) : bname(q.sites[0]) + L("부터", " first"))); render(); }), btn(L("나중에", "Later"), () => render()));
           }));
         }
       } else if (S.done[n.id] && q?.gift) say.append(el("br"), el("br"), document.createTextNode("🎁 " + L("받은 기념품: ", "Keepsake: ") + P(q.gift)));

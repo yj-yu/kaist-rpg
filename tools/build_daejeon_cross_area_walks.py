@@ -11,6 +11,7 @@ from build_daejeon_destinations import Inventory, KX, LAT, LON, REVISION, ROOT, 
 # Each entry is a source road ID and the indices of its first and last vertices.
 # Adjacent runs must share exactly the same stored vertex; never snap or fill gaps.
 LINKS = [
+    ("noeun", "yuseong-center", [("kr:r:60:267:6", 13, 0), ("kr:r:61:267:16", 9, 8)]),
     ("dunsan-tanbang", "wolpyeong-galma", [("kr:r:70:269:14", 1, 0), ("kr:r:70:270:13", 7, 5)]),
     ("daedeok-songchon", "yongjeon-gayang", [("kr:r:80:267:19", 2, 0), ("kr:r:80:268:3", 6, 4)]),
 ]
@@ -81,7 +82,7 @@ def build(directory, regions):
         key = start+"--"+end
         walks[key] = [{"id":key, "label":label, "en":english, "x":points[0][0], "z":points[0][1],
                        "roadId":ids[0], "endpoints":endpoints,
-                       "route":{"points":points, "roadIds":ids, "tiles":tiles, "minimumRoadWidthM":min(widths),
+                       "route":{"points":points, "roadIds":ids, "tiles":tiles, "minimumRoadWidthM":round(min(widths), 1),
                                 "clearanceAtLeastM":math.floor(clearance*10)/10, "lengthM":round(path.Length(),1)}}]
     run = subprocess.run(["node", str(ROOT/"tools/check_daejeon_route_ground.cjs")], input=json.dumps(walks),
                          text=True, capture_output=True)

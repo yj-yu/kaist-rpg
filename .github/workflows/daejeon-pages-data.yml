@@ -4,6 +4,15 @@ on:
     paths:
       - 'content/daejeon/**'
       - 'tools/*daejeon_pages.py'
+      - 'tools/build_daejeon_cross_area_walks.py'
+      - 'tools/build_daejeon_destinations.py'
+      - 'tools/check_daejeon_route_ground.cjs'
+      - 'data/daejeon/priority-regions.geojson'
+      - 'tests/daejeon-cross-area-walks.js'
+      - 'tests/daejeon-destination-walks.js'
+      - 'daejeon-destinations.mjs'
+      - 'daejeon-city-play.mjs'
+      - 'daejeon-directory.mjs'
       - 'tools/stage_pages.sh'
       - '.github/actions/build-daejeon-pages/**'
       - '.github/workflows/daejeon-pages-data.yml'
@@ -29,3 +38,20 @@ jobs:
           trap 'kill "$server"' EXIT
           curl --retry 5 --retry-connrefused --retry-delay 1 --fail --silent -o /dev/null http://127.0.0.1:8765/content/daejeon/manifest.json
           python tools/check_daejeon_pages.py http://127.0.0.1:8765/ "$GITHUB_SHA"
+      - name: Rebuild and walk measured cross-district routes
+        env:
+          NODE_PATH: ${{ runner.temp }}/city-walk-node/node_modules
+          DAEJEON_CITY_DATA: ${{ runner.temp }}/daejeon-pages-source
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends python3-gdal
+          /usr/bin/python3 tools/build_daejeon_cross_area_walks.py "$DAEJEON_CITY_DATA" data/daejeon/priority-regions.geojson "$RUNNER_TEMP/cross-area-walks.json"
+          diff -u content/daejeon/cross-area-walks.json "$RUNNER_TEMP/cross-area-walks.json"
+          npm install --prefix "$RUNNER_TEMP/city-walk-node" playwright@1.58.2
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
+          node tests/run.js tests/daejeon-cross-area-walks.js "$RUNNER_TEMP/city-walks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daejeon-cross-district-walks
+          path: ${{ runner.temp }}/city-walks/*.png
+          if-no-files-found: error
