@@ -48,7 +48,7 @@
     ["bus1", "u", ["버스 타는 카이스트인", "Bus Rider"], ["대전 동네 5곳 가 보기", "Visit 5 Daejeon neighborhoods"], "busTown", 5],
     ["bus2", "l", ["대전 토박이", "Daejeon Local"], ["대전 동네 12곳 모두 가 보기", "Visit all 12 Daejeon neighborhoods"], "busTown", 12],
     ["out1", "u", ["부탁 잘 들어주는 후배", "Reliable Junior"], ["나들이 이야기 3개", "Finish 3 outing stories"], "outing", 3],
-    ["out2", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["나들이 이야기 8개 모두", "Finish all 8 outing stories"], "outing", 8],
+    ["out2", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["나들이 이야기 16개 모두", "Finish all 16 outing stories"], "outing", 16],
     ["bond1", "u", ["친구 부자", "Friend Magnet"], ["친한 사이 5명", "Make 5 friends"], "friends", 5],
     ["bond2", "l", ["캠퍼스의 절친", "Everyone's Best Friend"], ["절친 3명", "Have 3 best friends"], "bestf", 3],
     ["bond3", "r", ["인맥 지도 제작자", "Network Cartographer"], ["관계 15줄 알아내기", "Discover 15 relations"], "relKnown", 15],
