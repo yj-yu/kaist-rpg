@@ -1,4 +1,4 @@
-/* campus-mainstory.js: 🌟 메인 이야기 "학기를 건너온 편지". 레벨에 따라 여는 여섯 장. 캠퍼스와 대전 시내를 오가며 이십 년 전 선배의 편지를 따라간다.
+/* campus-mainstory.js: 🌟 메인 이야기 "학기를 건너온 편지". 레벨에 따라 여는 열두 장(1부 여섯 장, 2부 "답장" 여섯 장은 레벨 7부터). 캠퍼스와 대전 시내를 오가며 이십 년 전 선배의 편지를 따라간다.
    - 내용 content/mainstory.json(지연 로드). 장마다 필요 레벨(lv), 걸음: talk(특수 인물), visit(건물 code나 kind), go(동네, after 시각, opts 선택), home(KAIST로 버스), ev(이벤트 n번, ok "pass"면 e.pass만).
    - 걸음이 끝날 때마다 장면 창, 목표판 맨 위에 다음 할 일. 장이 끝나면 XP와 지갑 보상, 이벤트 "storyChapter" {id}. 마지막 장 뒤 칭호.
    저장 localStorage "kaist.mainstory.v1" {ch, i, started, cnt, done:{}}
@@ -74,8 +74,9 @@
         K.rpg?.addXP?.(c.xp, L("메인 이야기", "Main story")); K.wallet?.earn(c.won, L("메인 이야기", "Main story"));
         K.emit("storyChapter", { id: c.id });
         parts.push(el("p", "say", L(`장 완료! +${c.xp} XP, ${K.wallet?.won(c.won) || ""}`, `Chapter complete! +${c.xp} XP, ${K.wallet?.won(c.won) || ""}`)));
+        if (c.id === "c6") parts.push(el("p", "say", "🏅 " + L("칭호 '편지의 끝을 찾은 사람'을 얻었어요.", "Title earned: 'The One Who Found the Last Letter'.")));
         const nx = chap(); if (nx) parts.push(el("p", "sub", lvNow() >= nx.lv ? L("다음 장을 바로 시작할 수 있어요.", "The next chapter is ready.") : L(`다음 장은 레벨 ${nx.lv}에.`, `Next chapter at level ${nx.lv}.`)));
-        else parts.push(el("p", "say", "🏅 " + L("칭호 '편지의 끝을 찾은 사람'을 얻었어요.", "Title earned: 'The One Who Found the Last Letter'.")));
+        else parts.push(el("p", "say", "🏅 " + L("칭호 '답장을 이어 준 사람'을 얻었어요.", "Title earned: 'The One Who Carried the Reply'.")));
       } else parts.push(el("p", "sub", L("다음: ", "Next: ") + T(step(), "g")));
       frame(parts);
     }

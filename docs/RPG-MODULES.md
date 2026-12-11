@@ -30,7 +30,7 @@
 - `campus-sitcom.js` 길에서 마주치는 시트콤 20편
 - `campus-rally.js` 스탬프 랠리 코스 다섯(visit 이벤트로 도장, 시간 기록)
 - `campus-outings.js` + `content/outings.json` 나들이 이야기 16개(특수 인물 부탁으로 버스 타고 동네 다녀오기, 걸음 go/home/talk/visit, 이벤트 outingDone, bond)
-- `campus-mainstory.js` + `content/mainstory.json` 🌟 메인 이야기 "학기를 건너온 편지"(레벨로 여는 여섯 장, 캠퍼스와 시내, 걸음 talk/visit/go/home/ev, 이벤트 storyChapter)
+- `campus-mainstory.js` + `content/mainstory.json` 🌟 메인 이야기 "학기를 건너온 편지"(레벨로 여는 열두 장, 2부 "답장"은 레벨 7부터 노은, 관평, 도안, 대전역과 문자, 시험, 동아리 모임 걸음, 캠퍼스와 시내, 걸음 talk/visit/go/home/ev, 이벤트 storyChapter)
 - `campus-board.js` 📋 의뢰 게시판(날마다 의뢰 넷, 배달, 심부름, 사진, 마중; 이벤트 boardDone)
 
 ## 놀거리

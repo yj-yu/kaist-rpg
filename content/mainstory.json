@@ -40,6 +40,46 @@
      "opts": [["칼국수 한 그릇 먹으며 읽기", "Read it over a bowl of kalguksu", "'고마워. 네가 여기까지 왔다면, 너는 이미 길을 잃지 않은 거야.'", "'Thank you. If you made it here, you were never really lost.'"], ["역 광장 벤치에서 읽기", "Read it on a bench in the station square", "'학교로 돌아가서 본관 앞에 이 편지를 묻어 줘. 다음 후배를 위해.'", "'Go back and bury this in front of the Main Building, for the next junior.'"]]},
     {"k": "home", "g": "KAIST로 돌아오기", "ge": "Return to KAIST", "t": "버스 창밖으로 지나온 동네들이 하나씩 스친다. 이제 이 도시가 조금 내 것 같다.", "te": "The neighborhoods you visited slide past the window. The city feels a little like yours now."},
     {"k": "visit", "code": "E14", "g": "본관 앞에 편지 묻기", "ge": "Bury the letters at the Main Building", "t": "본관 앞 화단에 편지 여섯 장을 깡통에 담아 묻는다. 맨 위에 네 편지를 한 장 더 얹었다. '이 편지를 찾은 후배에게.'", "te": "You bury all six letters in the tin by the Main Building, adding one of your own on top: 'To the junior who finds this.'"}
-   ], "xp": 400, "won": 20000}
+   ], "xp": 400, "won": 20000},
+  {"id": "c7", "lv": 7, "ic": "📮", "n": "깡통 속 답장", "en": "A Reply in the Tin", "act": 2,
+   "intro": "2부. 본관 앞에 편지를 묻은 지 한 달. 반납함 지기가 이상한 소문을 들었다고 한다.", "introEn": "Part two. A month after you buried the letters, the book drop keeper has heard a strange rumor.",
+   "steps": [
+    {"k": "talk", "npc": "returner", "g": "반납함 지기에게 소문 듣기", "ge": "Hear the rumor from the book drop keeper", "t": "\"본관 앞 화단 흙이 다시 파였대. 누가 깡통을 열어 봤나 봐. 가 볼래?\"", "te": "\"Someone dug up the flower bed in front of the Main Building again. Looks like the tin was opened. Want to check?\""},
+    {"k": "visit", "code": "E14", "g": "본관 앞 깡통 확인하기", "ge": "Check the tin at the Main Building", "t": "깡통 속에 처음 보는 봉투가 있다. '내 편지를 끝까지 따라와 줘서 고마워. 나는 지금 대전 어딘가에서 아이들에게 과학을 가르쳐. 그런데 그 시절 함께 밤을 새우던 친구 셋과 연락이 끊겼어. 찾아 줄 수 있을까? 첫 번째 친구는 노은에서 과일을 팔아.'", "te": "An unfamiliar envelope sits in the tin: 'Thank you for following my letters to the end. I teach science to kids somewhere in Daejeon now. But I lost touch with the three friends I used to stay up all night with. Could you find them? The first sells fruit in Noeun.'"}
+   ], "xp": 260, "won": 10000},
+  {"id": "c8", "lv": 8, "ic": "🍎", "n": "시장의 사과", "en": "Apples at the Market", "act": 2,
+   "intro": "첫 번째 친구는 노은 시장에 있다고 한다.", "introEn": "The first friend is said to be at Noeun market.",
+   "steps": [
+    {"k": "go", "to": "noeun", "g": "버스로 노은 가기", "ge": "Take the bus to Noeun", "t": "과일 가게 주인이 편지 속 이름을 듣더니 사과를 떨어뜨린다. \"그 녀석이 아직 나를 기억해? 우리 둘이 기숙사에서 사과 깎는 내기를 했었지.\"", "te": "The fruit seller hears the name in the letter and drops an apple. \"That kid still remembers me? We used to race peeling apples in the dorm.\"", "opts": [["\"선배가 많이 보고 싶어 해요\"", "\"They really miss you\"", "\"...사과 한 상자 보내 줘. 주소는 네가 알아봐.\"", "\"...Send them a box of apples. You find the address.\""], ["\"사과 깎기 내기, 누가 이겼어요?\"", "\"Who won the peeling race?\"", "\"당연히 나지. 그 녀석은 껍질을 끊어 먹었어. 이거 가져가, 걔한테 전해.\"", "\"Me, obviously. They always broke the peel. Take this to them.\""]]},
+    {"k": "ev", "ev": "textReply", "n": 2, "g": "아는 사람들 문자에 두 번 답하며 소식 모으기(💌)", "ge": "Reply to two texts to gather news (💌)", "t": "문자를 주고받다 보니 누군가 말한다. '기계 좋아하던 선배? 관평 공단 쪽에서 일한다던데.' 두 번째 친구의 실마리다.", "te": "While texting, someone mentions: 'The senior who loved machines? I heard they work near the Gwanpyeong industrial park.' A lead on the second friend."}
+   ], "xp": 280, "won": 10000},
+  {"id": "c9", "lv": 9, "ic": "⚙️", "n": "공단의 톱니바퀴", "en": "Gears in the Industrial Park", "act": 2,
+   "intro": "두 번째 친구는 기계를 좋아했다. 자전거 고치는 선배라면 그런 사람을 알아볼지도.", "introEn": "The second friend loved machines. The bike fixer might recognize the type.",
+   "steps": [
+    {"k": "talk", "npc": "fixer", "g": "자전거 고치는 선배에게 묻기", "ge": "Ask the bike fixer", "t": "\"이 톱니 그림? 이건 공단 정밀 부품 회사 로고야. 관평 쪽. 기계 좋아하는 사람은 결국 공장 냄새를 못 잊지.\"", "te": "\"This gear drawing? That's the logo of a precision parts company in Gwanpyeong. Machine people never forget the smell of a factory.\""},
+    {"k": "go", "to": "gwanpyeong-jeonmin", "g": "버스로 관평, 전민 가기", "ge": "Take the bus to Gwanpyeong", "t": "작업복 차림의 엔지니어가 편지를 읽고 한참 웃는다. \"우리 넷이 학교 분수대 펌프를 고친다고 밤새 물바다를 만들었지.\" 열쇠고리 톱니를 하나 건넨다.", "te": "An engineer in work clothes reads the letter and laughs for a long time. \"The four of us flooded the campus fountain all night trying to fix its pump.\" They hand you a little gear keychain.", "opts": [["\"선배한테 전할 말 있어요?\"", "\"Any message for them?\"", "\"이번엔 펌프 말고 국수 먹자고 해.\"", "\"Tell them: noodles this time, not pumps.\""], ["\"분수대 얘기 더 해 주세요\"", "\"Tell me more about the fountain\"", "\"그날 경비 아저씨가 우리한테 수건을 줬어. 화내는 대신. 그게 이 학교야.\"", "\"The guard brought us towels instead of yelling. That's this school.\""]]},
+    {"k": "home", "g": "KAIST로 돌아오기", "ge": "Return to KAIST", "t": "돌아오는 버스에서 톱니를 만지작거린다. 세 번째 친구 이야기가 편지 끝에 있다. '시험 전날이면 늘 우리를 깨워 주던 애.'", "te": "On the bus back you turn the gear over in your fingers. The letter ends with the third friend: 'The one who always woke us up the night before exams.'"}
+   ], "xp": 300, "won": 12000},
+  {"id": "c10", "lv": 10, "ic": "🌙", "n": "시험 전날 밤", "en": "The Night Before the Exam", "act": 2,
+   "intro": "세 번째 친구를 찾으려면 그 시절 밤을 직접 겪어 봐야 할 것 같다.", "introEn": "To find the third friend, you may need to live through one of those nights yourself.",
+   "steps": [
+    {"k": "ev", "ev": "exam", "n": 1, "g": "시험이나 모의고사 한 번 보기(강의 건물 카드)", "ge": "Take an exam or practice test (lecture building card)", "t": "시험지를 내고 나오니 그 시절 선배들의 마음을 조금 알겠다. 이럴 때 누가 깨워 주고 커피를 사 주면 얼마나 고마울까.", "te": "Walking out of the exam, you understand those seniors a little. How grateful you'd be for someone who woke you and bought coffee."},
+    {"k": "talk", "npc": "alchemist", "g": "벼락치기 연금술사에게 묻기", "ge": "Ask the Cram Alchemist", "t": "\"시험 전날 모두를 깨우던 사람? 전설이지. 지금 도안 호숫가에서 밤늦게까지 여는 스터디 카페를 한대. 늦은 밤에 가 봐.\"", "te": "\"The one who woke everyone before exams? A legend. They run a late-night study cafe by the lake in Doan now. Go late.\""},
+    {"k": "go", "to": "doan-gwanjeo", "after": 20, "g": "밤 8시 뒤 도안, 관저로", "ge": "Go to Doan after 8 PM", "t": "스터디 카페 주인이 편지를 보더니 알람 시계를 꺼낸다. 학교 때 쓰던 것이란다. \"이 시계로 넷을 다 깨웠어. 이제 그 녀석들 내가 다시 깨울 차례네.\"", "te": "The study cafe owner sees the letter and brings out an old alarm clock from school days. \"I woke all four of us with this. Guess it's my turn to wake them again.\""}
+   ], "xp": 320, "won": 12000},
+  {"id": "c11", "lv": 11, "ic": "📸", "n": "동아리방의 사진", "en": "The Photo in the Club Room", "act": 2,
+   "intro": "세 친구를 다 찾았다. 넷이 함께 찍은 사진이 어딘가 남아 있다면 모임 날 보여 줄 수 있을 텐데.", "introEn": "All three friends found. If a photo of the four survives somewhere, you could bring it to the reunion.",
+   "steps": [
+    {"k": "ev", "ev": "clubMeet", "n": 1, "g": "동아리 모임에 한 번 참석하기(🎪)", "ge": "Attend one club meeting (🎪)", "t": "모임이 끝나고 오래된 앨범을 넘기다 낯익은 얼굴 넷을 발견한다. 분수대 앞, 물에 흠뻑 젖은 채 웃고 있다. 필름이 바래 얼굴이 흐리다.", "te": "After the meeting, flipping through an old album, you spot four familiar faces: soaked in front of the fountain, laughing. The film has faded."},
+    {"k": "talk", "npc": "photog", "g": "필름 카메라 선배에게 사진 보여 주기", "ge": "Show the photo to the film camera senior", "t": "\"바랜 필름은 다시 살릴 수 있어. 대신 태울관 암실을 빌려야 해.\"", "te": "\"Faded film can be brought back. We'll need the darkroom in Tae Wul Gwan.\""},
+    {"k": "visit", "code": "N13", "g": "태울관 암실 가기", "ge": "Go to the darkroom in Tae Wul Gwan", "t": "붉은 불빛 아래 사진이 천천히 떠오른다. 젖은 머리, 엉망인 분수대, 그리고 웃는 얼굴 넷. 뒷면에 적혀 있다. '이십 년 뒤 대전역에서.'", "te": "Under the red light the photo slowly appears: wet hair, a wrecked fountain, four laughing faces. On the back: 'Twenty years later, at Daejeon Station.'"}
+   ], "xp": 340, "won": 14000},
+  {"id": "c12", "lv": 12, "ic": "🍜", "n": "다시, 대전역", "en": "Daejeon Station, Again", "act": 2,
+   "intro": "약속한 이십 년이 됐다. 사진을 들고 대전역으로 가자. 저녁 무렵이 좋겠다.", "introEn": "The promised twenty years have passed. Take the photo to Daejeon Station. Evening feels right.",
+   "steps": [
+    {"k": "go", "to": "station-market", "after": 17, "g": "저녁 5시 뒤 대전역 가기", "ge": "Go to Daejeon Station after 5 PM", "t": "칼국수집 긴 탁자에 다섯 자리가 차려져 있다. 과일 상자, 톱니 열쇠고리, 알람 시계, 그리고 편지의 선배. 네 사람이 사진을 돌려 보며 동시에 말한다. \"이 후배 덕분이야.\"", "te": "Five places are set at the long table in the kalguksu shop. A box of apples, a gear keychain, an alarm clock, and the letter writer. The four pass the photo around and say at once: \"All thanks to this junior.\"", "opts": [["다섯 번째 자리에 앉기", "Take the fifth seat", "\"너도 이제 우리 기수야. 다음 이십 년 약속에 너도 껴.\"", "\"You're one of our year now. You're in on the next twenty-year promise.\""], ["사진을 한 장 더 찍어 주기", "Take a new photo for them", "새 사진 속 네 사람은 하나도 젖지 않았는데 그때처럼 웃는다. 선배가 그 사진을 너에게 준다. '다음 후배를 위해.'", "In the new photo nobody is soaked, but they laugh exactly the same. The senior hands it to you: 'For the next junior.'"]]},
+    {"k": "home", "g": "KAIST로 돌아오기", "ge": "Return to KAIST", "t": "막차 창밖으로 도시 불빛이 흐른다. 이 도시 곳곳에 이제 아는 얼굴이 있다.", "te": "City lights stream past the last bus window. There are familiar faces all over this city now."},
+    {"k": "visit", "code": "E14", "g": "본관 앞 깡통에 새 편지 넣기", "ge": "Put a new letter in the tin at the Main Building", "t": "깡통에 사진과 함께 네 편지를 넣는다. '이 편지를 찾은 후배에게. 길을 잃어도 괜찮아. 이 학교와 이 도시엔 너를 기억해 줄 사람이 생길 거야.'", "te": "You put the photo in the tin with a letter of your own: 'To the junior who finds this. It's okay to get lost. In this school and this city, people who'll remember you are waiting.'"}
+   ], "xp": 500, "won": 25000}
  ]
 }
