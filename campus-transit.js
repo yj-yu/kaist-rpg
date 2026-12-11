@@ -70,6 +70,7 @@
         }
         parts.push(ul);
       }
+      for (const f of K.transitHooks || []) { try { f(parts, st, { el, btn, close: () => dialog.close() }); } catch (e) { console.error(e); } }
       const row = el("div", "row"); row.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(row);
       dialog.replaceChildren(...parts); dialog.scrollTop = 0; if (!dialog.open) dialog.showModal();
     }
@@ -81,19 +82,20 @@
       for (let r = 2; r <= 120; r += 2) for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, x = x0 + r * Math.cos(a), z = z0 + r * Math.sin(a); if (!blocked(x, z)) return [x, z]; }
       return null;
     }
-    async function ride(id) {
+    async function ride(id, opt = {}) {
       if (riding) return { ok: false, why: "busy" };
       await load().catch(() => null);
-      const st = nearStop(); if (!st) { open(L("정류장에서만 탈 수 있어요.", "You can only board at a stop.")); return { ok: false, why: "stop" }; }
+      const isSub = opt.mode === "subway", IC = isSub ? "🚇" : "🚌";
+      const st = opt.from || nearStop(); if (!st) { open(L("정류장에서만 탈 수 있어요.", "You can only board at a stop.")); return { ok: false, why: "stop" }; }
       const to = id === "kaist" ? HOME : (PLACES || []).find(q => q.id === id); if (!to) return { ok: false, why: "dest" };
-      const p = K.player.pos, d = Math.hypot(to.x - p.x, to.z - p.z), cost = transfer() ? 0 : fare(d);
-      if (cost && K.wallet && !K.wallet.spend(cost, L(`버스: ${name(to)}`, `Bus: ${name(to)}`))) { open(L(`잔액이 모자라요(${K.wallet.won(cost)}). 캠퍼스 알바로 벌 수 있어요.`, `Not enough money (${K.wallet.won(cost)}). Earn some with campus jobs.`)); return { ok: false, why: "money" }; }
+      const p = K.player.pos, d = Math.hypot(to.x - p.x, to.z - p.z), cost = transfer() ? 0 : (opt.fare ?? fare(d)), mins = opt.minutes ?? minutes(d);
+      if (cost && K.wallet && !K.wallet.spend(cost, L(`${isSub ? "지하철" : "버스"}: ${name(to)}`, `${isSub ? "Metro" : "Bus"}: ${name(to)}`))) { open(L(`잔액이 모자라요(${K.wallet.won(cost)}). 캠퍼스 알바로 벌 수 있어요.`, `Not enough money (${K.wallet.won(cost)}). Earn some with campus jobs.`)); return { ok: false, why: "money" }; }
       riding = true; dialog?.open && dialog.close();
-      if (!/[?&]busfast\b/.test(location.search)) { K.player.clearInput?.(); try { await K.busArrive?.arrive?.(p); } catch (e) {} }
+      if (!isSub && !/[?&]busfast\b/.test(location.search)) { K.player.clearInput?.(); try { await K.busArrive?.arrive?.(p); } catch (e) {} }
       const ov = el("div"); ov.id = "bus-ride";
-      const bar = el("i"), line = el("div", "line"), stop = el("div", "stop"), sub = el("small", null, L(`${name(st)} → ${name(to)}, 약 ${minutes(d)}분`, `${name(st)} → ${name(to)}, ~${minutes(d)} min`));
-      line.append(bar); ov.append(el("div", "bus", "🚌"), el("div", null, L("버스가 달리는 중", "On the bus")), line, stop, sub); document.body.append(ov);
-      const passing = (PLACES || []).filter(q => q.id !== to.id).map(q => ({ q, t: ((q.x - p.x) * (to.x - p.x) + (q.z - p.z) * (to.z - p.z)) / (d * d) })).filter(o => o.t > 0.1 && o.t < 0.9).sort((a, b) => a.t - b.t).map(o => o.q);
+      const bar = el("i"), line = el("div", "line"), stop = el("div", "stop"), sub = el("small", null, L(`${name(st)} → ${name(to)}, 약 ${mins}분`, `${name(st)} → ${name(to)}, ~${mins} min`));
+      line.append(bar); ov.append(el("div", "bus", IC), el("div", null, isSub ? L("지하철이 달리는 중", "On the metro") : L("버스가 달리는 중", "On the bus")), line, stop, sub); document.body.append(ov);
+      const passing = opt.passing || (PLACES || []).filter(q => q.id !== to.id).map(q => ({ q, t: ((q.x - p.x) * (to.x - p.x) + (q.z - p.z) * (to.z - p.z)) / (d * d) })).filter(o => o.t > 0.1 && o.t < 0.9).sort((a, b) => a.t - b.t).map(o => o.q);
       const fast = /[?&]busfast\b/.test(location.search), t0 = performance.now(), MIN = fast ? 200 : 2600;
       let prog = 0; const tick = setInterval(() => { prog = Math.min(0.95, (performance.now() - t0) / MIN); bar.style.width = (prog * 100) + "%"; const k = Math.floor(prog * (passing.length + 1)); stop.textContent = k < passing.length ? L(`이번 정류장: ${name(passing[k])}`, `Now passing: ${name(passing[k])}`) : L(`다음 정류장: ${name(to)}`, `Next stop: ${name(to)}`); }, 100);
       let ok = true;
@@ -105,8 +107,8 @@
         K.player.clearInput?.();
         K.player.pos.set(spot[0], K.walkHeightAt ? K.walkHeightAt(spot[0], spot[1]) : K.hAt(spot[0], spot[1]), spot[1]);
         K.player.speed = 0;
-        K.clock?.advance?.(minutes(d));
-        try { K.busArrive?.depart?.({ x: spot[0], z: spot[1] }); } catch (e) {}
+        K.clock?.advance?.(mins);
+        if (!isSub) try { K.busArrive?.depart?.({ x: spot[0], z: spot[1] }); } catch (e) {}
       } catch (e) {
         ok = false;
         if (cost) K.wallet?.earn(cost, L("버스 요금 환불", "Bus fare refund"));
@@ -116,8 +118,8 @@
       S.rides++; S.last = { t: Date.now(), at: to.id };
       const first = to.id !== "kaist" && !S.seen[to.id]; if (first) S.seen[to.id] = Date.now(); save();
       if (first) K.rpg?.addXP?.(30, L("새 동네", "New neighborhood"));
-      K.emit("busRide", { from: st.id || st.n, to: to.id, first });
-      K.toast?.("🚏 " + L(`${name(to)}에 내렸어요.${first ? " 처음 와 본 동네! +30 XP" : ""}`, `Got off at ${name(to)}.${first ? " A new neighborhood! +30 XP" : ""}`), true);
+      K.emit("busRide", { from: st.id || st.n, to: to.id, first, mode: isSub ? "subway" : "bus" });
+      K.toast?.((isSub ? "🚇 " : "🚏 ") + L(`${name(to)}에 내렸어요.${first ? " 처음 와 본 동네! +30 XP" : ""}`, `Got off at ${name(to)}.${first ? " A new neighborhood! +30 XP" : ""}`), true);
       return { ok: true, first, cost };
     }
 
