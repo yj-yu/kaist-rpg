@@ -398,6 +398,67 @@
   // 남쪽 발은 북쪽 발 모델이 아치 전체를 그리므로 아무것도 더 그리지 않는다.
   models["yu:spa-arch-s"] = {name: "유성온천 아치(남쪽 발)", at: ARCH.b, minHeight: 0, floors: 1, height: 8, build: () => 8};
 
+  /* --- 구암역 지상 역사(유성대로 709번길 옆 긴 건물). 거리뷰 yu-12(2026-10-27, panoId
+     n3NGnmEGV-1k-62d7tDm6g, 방위 153~223): 약 77 m 길이의 낮은 회색 건물, 벽 대부분이 가로 금속
+     루버, 아래에 초록빛 유리 창띠, 꼭대기 흰 테. 게임 이전 36.5 m, 10층 상자. */
+  models["kr:62:268:164"] = {
+    name: "구암역", en: "Guam Station", at: [36.3567, 127.3305], minHeight: 5, floors: 3, height: 11,
+    build(c) {
+      const {f, W, D} = rect(c);
+      const metal = 0xb7babc, slat = 0x8f9396, cap = 0xe9eaea, glass = 0x6f9a92, roof = 0x8c8e8f, top = 11;
+      f.box(-W, W, 0, top, -D, D, metal, roof);
+      for (const s of f.sides(-W, W, -D, D)) {
+        f.panel(s.side, s.plane, s.s0, s.s1, 0, 1.2, .05, 0x8d8a84);
+        f.grid(s.side, s.plane, s.s0 + 1, s.s1 - 1, 1.4, 3.2, Math.max(1, Math.round((s.s1 - s.s0) / 3.5)), 1, .85, .8, .06, glass);
+        for (let y = 3.8; y < top - 1; y += .42) f.panel(s.side, s.plane, s.s0 + .2, s.s1 - .2, y, y + .18, .1, slat);
+        f.panel(s.side, s.plane, s.s0, s.s1, top - .9, top, .14, cap);
+      }
+      return top;
+    }
+  };
+
+  /* --- 센트럴프라자(계룡로 132번길 모서리). 거리뷰 yu-07(2026-11-11, panoId o6mFEhqRql9KA69f_OTxqA,
+     방위 302~12): 짙은 올리브 회색 벽과 푸른 유리 띠, 학원 간판이 층마다 길게 붙고, 1층은 흰 차양과
+     초록 띠의 빵집 등 상가. 높이는 지도 값(42 m, 12층). */
+  models["kr:64:269:52"] = {
+    name: "센트럴프라자", en: "Central Plaza", at: [36.352251, 127.344562], minHeight: 15, floors: 12, height: 42,
+    build(c) {
+      const {f, W, D} = rect(c);
+      const wall = 0x6d6e64, glass = 0x4f7593, roof = 0x8e8f8b, top = 42, floor = 3.3;
+      f.box(-W, W, 0, top, -D, D, wall, roof);
+      f.sides(-W, W, -D, D).forEach((s, i) => {
+        curtain(f, s, s.s0 + .4, s.s1 - .4, .3, 4.2, 0x44525a, 0xeeeeea, 2.8, 4.2);
+        f.panel(s.side, s.plane, s.s0 + .4, s.s1 - .4, .25, .9, .08, 0x1f7a45); // 1층 아래 초록 띠
+        for (let k = 0; k < 11; k++) f.panel(s.side, s.plane, s.s0 + .6, s.s1 - .6, 5 + k * floor, 5 + k * floor + 1.15, .05, glass);
+        if (i % 2 === 0) signBands(f, s, 4.2, 3, floor, 211 + i * 17);
+        f.panel(s.side, s.plane, s.s0, s.s1, top - .8, top, .12, 0x8a8b84);
+      });
+      return top;
+    }
+  };
+
+  /* --- 옛 대온장호텔 자리 모서리 건물(대학로, 바로그의원, 1층 편의점). 거리뷰 yu-09(2026-11-11,
+     panoId lIMG1T8XcuhTcDi98ruFCA, 방위 263~333): 5층, 연회색 벽과 연초록 유리, 1층 푸른 편의점 띠,
+     큰길 쪽 면에 아파트 분양 대형 현수막, 옆에 갈색 벽돌 2층 상가. 게임 이전 20.5 m, 6층. */
+  models["kr:64:268:84"] = {
+    name: "대학로 모서리 상가(옛 대온장호텔 자리)", en: "Daehak-ro corner block", at: [36.355899, 127.341585],
+    minHeight: 5, floors: 5, height: 17.5,
+    build(c) {
+      const top = 17.5, wall = 0xd9dcdc, roof = 0x8f9190;
+      prism(c, c.p, 0, top, wall, roof);
+      const all = faces(c, c.p), long2 = all.slice().sort((a, b) => b.len - a.len).slice(0, 2);
+      for (const e of all) {
+        if (e.len < 3) continue;
+        const s = {side: e.side, plane: e.plane, s0: e.s0, s1: e.s1}, f = e.f;
+        curtain(f, s, s.s0 + .3, s.s1 - .3, .2, 3.4, 0x50606a, 0xe6e8e8, 2.4, 3.4);
+        f.panel(s.side, s.plane, s.s0 + .2, s.s1 - .2, 3.4, 4.2, .18, 0x2c67c4); // 편의점 띠
+        curtain(f, s, s.s0 + .4, s.s1 - .4, 4.6, top - 1, 0x9fc2bb, 0xe3e6e6, 2, 3.2);
+        if (long2.includes(e)) f.panel(s.side, s.plane, s.s0 + e.len * .15, s.s0 + e.len * .7, 5.2, top - 1.6, .25, 0x3d3c6e); // 분양 현수막
+      }
+      return top;
+    }
+  };
+
   // 높이와 층수만 고치는 건물(모양은 기본 렌더러).
   Object.assign(heights, {
     // 거리뷰 yu-06(방위 151~221): 2층 마트, 초록 차양. 게임 이전 26 m, 7층.
