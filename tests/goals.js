@@ -9,7 +9,7 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForTimeout(100);
   let rows = await page.$$eval("#qn-tracker .qr .t", a => a.map(x => x.textContent));
   console.log("rows:", rows);
-  if (!rows.some(t => /역할 이야기 1\/10/.test(t))) throw Error("role goal missing");
+  if (!rows.some(t => /역할 이야기 1\/15/.test(t))) throw Error("role goal missing");
   const id = await page.evaluate(() => { for (const n of KRPG.specials.list()) if (!n.done) KRPG.specials.state.q[n.id] = 0; KRPG.emit("specialQuest", {}); return KRPG.specials.requests()[0]?.id; });
   await page.waitForTimeout(100);
   rows = await page.$$eval("#qn-tracker .qr .t", a => a.map(x => x.textContent));

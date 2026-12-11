@@ -11,7 +11,7 @@
   K.goalHooks.push(() => {
     const t = K.role?.target?.(); if (!t) return null;
     const step = K.role.step(), place = placeAt(t.x, t.z);
-    return { ic: t.ic || "🎭", color: "#7b61ff", t: L("내 역할 이야기 ", "Role story ") + (step + 1) + "/10", m: place, x: t.x, z: t.z, place };
+    return { ic: t.ic || "🎭", color: "#7b61ff", t: L("내 역할 이야기 ", "Role story ") + (step + 1) + "/" + (K.role.total?.() || 15), m: place, x: t.x, z: t.z, place };
   });
   // 보물찾기: 암호를 푼 다음 장소만
   K.goalHooks.push(() => {
