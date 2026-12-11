@@ -57,8 +57,8 @@
     const riddles = RIDDLES.filter(r => byCode.has(r[0]));
     let course = [];
 
-    function build() {
-      const w = weekNo(), r = rng(w * 104729 + 7);
+    function build(w) {
+      const r = rng(w * 104729 + 7);
       const first = riddles[Math.floor(r() * riddles.length)];
       const used = new Set([first[0]]), list = [byCode.get(first[0])];
       const rest = pool.filter(B => !used.has(B.b.d));
@@ -66,7 +66,13 @@
       course = list.map((B, i) => ({ B, cipher: i ? ["cho", "rev", "num"][Math.floor(r() * 3)] : null, riddle: i ? null : first[1] }));
       if (S.week !== w) { const keep = S.keep, weeks = S.weeks, best = S.best; S = { ...fresh(), week: w, keep, weeks, best }; save(); }
     }
-    build();
+    build(weekNo());
+    function refreshWeek() {
+      const week = weekNo();
+      if (S.week === week) return false;
+      build(week);
+      return true;
+    }
 
     function cipherText(c) {
       const B = c.B, code = B.b.d;
@@ -101,9 +107,9 @@
 
     // 쪽지 찾기: 지금 단계의 건물에서 E
     K.on("visit", e => {
-      if (S.done || !e || !e.B) return;
-      if (S.week !== weekNo()) build();
-      const c = course[S.step]; if (!c || S.solved || e.B.b.d !== c.B.b.d) return;
+      if (!e?.B) return;
+      if (refreshWeek()) render();
+      const c = course[S.step]; if (S.done || !c || S.solved || e.B.b.d !== c.B.b.d) return;
       if (!S.step && !S.start) S.start = gameMin();
       S.solved = true; save();
       if (S.step === course.length - 1) return finish();
@@ -152,6 +158,11 @@
         for (const B of options(S.step + 1)) {
           const label = next.cipher === "num" ? B.b.d + " " + name(B) : name(B);
           opts.append(btn(label, () => {
+            if (refreshWeek()) {
+              render();
+              K.toast?.(L("새 주간 코스가 시작됐어요. 첫 쪽지를 찾아보세요.", "A new weekly course has started. Look for its first note."));
+              return;
+            }
             if (B === next.B) { S.step++; S.solved = false; save(); K.toast?.("✅ " + L("정답! 다음 장소: ", "Correct! Next: ") + name(B)); guide(B); render(); }
             else { S.miss++; save(); K.clock?.advance?.(10); K.toast?.("❌ " + L("엉뚱한 곳을 10분 헤맸다. 보기가 섞였다.", "You wandered the wrong way for 10 minutes. The options got shuffled.")); render(); }
           }));
@@ -162,7 +173,7 @@
       dialog.append(h, bar, sub, note, opts, row);
     }
     function open() {
-      if (S.week !== weekNo()) build();
+      refreshWeek();
       if (!dialog) {
         dialog = el("dialog", "album"); dialog.id = "cluehunt"; dialog.setAttribute("aria-labelledby", "cluehunt-title");
         dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
