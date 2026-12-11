@@ -140,7 +140,7 @@
       const info = el("p", "sub", wary ? L("오늘은 물고기들이 경계한다. 입질이 뜸하다.", "The fish are wary today. Bites are rare.") : L("찌가 크게 흔들리면 당기세요. 너무 일찍 당기면 놓쳐요.", "Pull when the float dips hard. Too early and it gets away."));
       const pond = el("div", "pond"), bob = el("div", "bob", "🔴"), bang = el("div", "bang", ""); pond.append(bob, bang);
       const ten = el("div", "bar ten"), pro = el("div", "bar pro"); ten.append(el("i")); pro.append(el("i")); ten.hidden = pro.hidden = true;
-      const pull = el("button", "big", L("당기기 (스페이스)", "Pull (Space)")); pull.type = "button";
+      const touch = matchMedia("(pointer: coarse)").matches, pull = el("button", "big", touch ? L("당기기 (누르고 있기)", "Pull (hold)") : L("당기기 (스페이스)", "Pull (Space)")); pull.type = "button";
       pull.addEventListener("pointerdown", e => { e.preventDefault(); press(true); }); for (const ev of ["pointerup", "pointerleave", "pointercancel"]) pull.addEventListener(ev, () => press(false));
       const row = el("div", "row"); row.append(btn(L("그만두기", "Give up"), open));
       d.append(info, pond, ten, pro, pull, row); if (!d.open) d.showModal();
@@ -155,7 +155,7 @@
       g.hold = !!down;
     }
     function reelStart(g) {
-      g.phase = "reel"; g.ui.bang.textContent = ""; g.ui.ten.hidden = g.ui.pro.hidden = false;
+      g.phase = "reel"; g.ui.bang.textContent = ""; const h2 = dialog?.querySelector("h2"); if (h2) h2.textContent = "🎣 " + L("줄 감는 중", "Reeling in"); g.ui.ten.hidden = g.ui.pro.hidden = false;
       g.ui.info.textContent = L("누르고 있으면 감기고, 장력이 빨개지면 손을 떼세요. '!!'일 때 버티기 조심.", "Hold to reel, let go when the tension turns red. Careful during '!!'.");
       const pow = .6 + g.c.r * .25 + (g.c.k === "junk" ? -.3 : 0);
       let last = performance.now();
