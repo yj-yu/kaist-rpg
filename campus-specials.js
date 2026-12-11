@@ -209,6 +209,15 @@
       }
     });
 
+    K.on("fishCatch", () => {
+      for (const n of npcs) {
+        if (n.quest?.kind !== "fish" || !(n.id in S.q) || S.done[n.id]) continue;
+        S.q[n.id] = (S.q[n.id] | 0) + 1; save();
+        if (S.q[n.id] >= n.quest.count) complete(n);
+        else K.toast?.(n.emoji + " " + L(`부탁: 낚은 수 ${S.q[n.id]}/${n.quest.count}`, `Request: caught ${S.q[n.id]}/${n.quest.count}`));
+      }
+    });
+
     // 수첩 전부 채우기 보상: 모두 만나기, 모든 부탁 끝내기(한 번씩)
     function milestones() {
       S.mile = rec(S.mile) ? S.mile : {};
@@ -251,13 +260,14 @@
           })));
         } else if (n.id in S.q) {
           const stop = requestStop(n);
+          if (q.kind === "fish") say.append(el("br"), el("br"), document.createTextNode("🎣 " + L(`낚은 수 ${S.q[n.id] | 0}/${q.count}. 연못가에서 물 쪽을 보고 E.`, `Caught ${S.q[n.id] | 0}/${q.count}. Face the water at a pond and press E.`)));
           if (stop) say.append(el("br"), el("br"), document.createTextNode("📌 " + progressText(n, stop)), el("br"), document.createTextNode(visitHint()));
           if (stop && K.wayfinding) row.append(requestGuideButton(n, dialog));
           row.append(btn(L("부탁 그만두기", "Drop request"), () => { delete S.q[n.id]; save(); refreshRequestGuide(n); render(); }));
         } else {
           row.append(btn("🙋 " + L("부탁 들어 보기", "Hear the request"), () => {
             if (q.kind === "quiz") { quiz = true; render(); return; }
-            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + bname(q.sites[0]) + L("부터", " first")); render(); }), btn(L("나중에", "Later"), () => render()));
+            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + (q.kind === "fish" ? L(`연못에서 ${q.count}번 낚기`, `catch ${q.count} at a pond`) : bname(q.sites[0]) + L("부터", " first"))); render(); }), btn(L("나중에", "Later"), () => render()));
           }));
         }
       } else if (S.done[n.id] && q?.gift) say.append(el("br"), el("br"), document.createTextNode("🎁 " + L("받은 기념품: ", "Keepsake: ") + P(q.gift)));
