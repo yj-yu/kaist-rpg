@@ -12,7 +12,7 @@
   const KEY = "kaist.specials.v1", SHOW = 150, TALK = 3.2;
   const VERSION = document.currentScript?.src ? new URL(document.currentScript.src).search : "";
   const rec = v => v !== null && typeof v === "object" && !Array.isArray(v);
-  let S = { met: {}, aff: {}, talked: {}, q: {}, done: {} };
+  let S = { met: {}, aff: {}, talked: {}, q: {}, done: {}, mile: {} };
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "null");
     if (rec(s)) for (const k of Object.keys(S)) if (rec(s[k])) S[k] = s[k];
@@ -42,7 +42,9 @@
         for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (K.buildingAt(B.c[0] + (x - B.c[0]) * m, B.c[1] + (z - B.c[1]) * m)) lo = m; else hi = m; }
         const d = Math.hypot(x - B.c[0], z - B.c[1]) * hi, out = d + 2.5, ux = (x - B.c[0]) / 80, uz = (z - B.c[1]) / 80;
         const px = B.c[0] + ux * out, pz = B.c[1] + uz * out;
-        if (!K.buildingAt(px, pz) && !K.buildingAt(px + ux * 1.5, pz + uz * 1.5) && !(K.waterAt && K.waterAt(px, pz))) return [px, pz, Math.atan2(ux, uz)];
+        // 보행 판정(pedestrian=true)은 벤치, 파라솔 탁자 같은 단단한 소품까지 본다. 몸 둘레 네 점도 비어 있어야 한다.
+        const free = (x, z) => !K.buildingAt(x, z, true) && [[.6, 0], [-.6, 0], [0, .6], [0, -.6]].every(([a, b]) => !K.buildingAt(x + a, z + b, true));
+        if (free(px, pz) && !K.buildingAt(px + ux * 1.5, pz + uz * 1.5) && !(K.waterAt && K.waterAt(px, pz))) return [px, pz, Math.atan2(ux, uz)];
       }
       return null;
     }
@@ -58,10 +60,41 @@
       const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, depthWrite: false, transparent: true }));
       sp.scale.set(3.2, .8, 1); sp.position.y = 2.35; sp.renderOrder = 4; return sp;
     }
+    // makeStudent는 부품 메시가 30개 넘게 나온다. 특수 인물은 서 있기만 하므로 재질별로 한 메시씩 합쳐 그리기 호출을 줄인다.
+    // 재질 색을 정점 색에 곱해 넣고 한 메시로 합친다(인물 하나에 그리기 호출 1번). 재질은 모든 특수 인물이 같이 쓴다.
+    let shared = null;
+    function bake(root) {
+      root.updateMatrixWorld(true);
+      const parts = [];
+      root.traverse(o => {
+        if (!o.isMesh || !o.geometry || Array.isArray(o.material)) return;
+        const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); g.applyMatrix4(o.matrixWorld);
+        if (!g.attributes.normal) g.computeVertexNormals();
+        parts.push({ g, c: o.material.color || new T.Color(1, 1, 1), vc: !!o.material.vertexColors });
+      });
+      let count = 0; for (const p of parts) count += p.g.attributes.position.count;
+      const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), col = new Float32Array(count * 3); let off = 0;
+      for (const { g, c, vc } of parts) {
+        const P = g.attributes.position, N = g.attributes.normal, C = vc && g.attributes.color;
+        for (let i = 0; i < P.count; i++) {
+          const o3 = (off + i) * 3;
+          pos[o3] = P.getX(i); pos[o3 + 1] = P.getY(i); pos[o3 + 2] = P.getZ(i);
+          nor[o3] = N.getX(i); nor[o3 + 1] = N.getY(i); nor[o3 + 2] = N.getZ(i);
+          col[o3] = c.r * (C ? C.getX(i) : 1); col[o3 + 1] = c.g * (C ? C.getY(i) : 1); col[o3 + 2] = c.b * (C ? C.getZ(i) : 1);
+        }
+        off += P.count; g.dispose();
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.BufferAttribute(pos, 3)); geo.setAttribute("normal", new T.BufferAttribute(nor, 3)); geo.setAttribute("color", new T.BufferAttribute(col, 3));
+      shared = shared || new T.MeshStandardMaterial({ vertexColors: true, roughness: .85, metalness: 0 });
+      const mesh = new T.Mesh(geo, shared); mesh.castShadow = K.tier !== "low"; return mesh;
+    }
     function ensureMesh(n) {
       if (n.mesh) return n.mesh;
-      const g = new T.Group(), body = K.makeStudent ? K.makeStudent(n.jacket || "#555") : new T.Mesh(new T.CapsuleGeometry(.3, 1.1, 4, 8), new T.MeshLambertMaterial({ color: n.jacket }));
-      if (!K.makeStudent) body.position.y = .85;
+      let body;
+      if (K.makeStudent) { const st = K.makeStudent(n.jacket || "#555"); try { body = bake(st); } catch (e) { console.warn("special npc bake", e); body = st; } }
+      else { body = new T.Mesh(new T.CapsuleGeometry(.3, 1.1, 4, 8), new T.MeshLambertMaterial({ color: n.jacket })); body.position.y = .85; }
+      const g = new T.Group();
       g.add(body, label(n)); g.userData.body = body; g.visible = false; K.scene.add(g);
       return (n.mesh = g);
     }
@@ -77,7 +110,7 @@
     fetch("content/special-npcs.json" + VERSION).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(load).catch(e => console.warn("special npcs", e));
 
     // 0.5초마다 누가 어디 있는지 정한다
-    let near = null, acc = 0;
+    let near = null, acc = 0; const announced = {};
     function tick() {
       const h = hourNow(), p = K.player.pos; near = null; let best = TALK;
       for (const n of npcs) {
@@ -85,6 +118,8 @@
         n.at = s || null;
         const d = s ? Math.hypot(p.x - s.x, p.z - s.z) : Infinity;
         if (d < SHOW) {
+          // 못 만난 인물이 40m 안에 처음 보이면 하루 한 번 알려 준다
+          if (d < 40 && !S.met[n.id] && announced[n.id] !== dayNow()) { announced[n.id] = dayNow(); K.toast?.("⭐ " + L("근처에 누군가 서 있다: ", "Someone is standing nearby: ") + n.emoji + " " + P(n.tag)); }
           const m = ensureMesh(n);
           if (!m.visible || m.userData.spot !== s) { m.position.set(s.x, gy(s.x, s.z), s.z); m.rotation.y = s.yaw; m.userData.spot = s; m.visible = true; }
           if (d < best && !K.vehicles?.active) { best = d; near = n; }
@@ -99,7 +134,6 @@
         const m = n.mesh; if (!m || !m.visible) continue;
         const d = Math.hypot(p.x - m.position.x, p.z - m.position.z);
         if (d < 12) { const want = Math.atan2(p.x - m.position.x, p.z - m.position.z); let dy = want - m.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); m.rotation.y += dy * Math.min(1, dt * 4); }
-        if (d < 60 && K.humanGait) K.humanGait(m.userData.body, 0, false, false, 0);
       }
     });
 
@@ -109,11 +143,55 @@
     });
 
     // 부탁: 건물 방문은 기존 visit 이벤트(E로 건물 카드 열기)로 센다
+    function requestStop(n) {
+      if (n.quest?.kind !== "visit" || S.done[n.id] || !(n.id in S.q)) return null;
+      const step = S.q[n.id], code = n.quest.sites[step], building = byCode.get(code);
+      if (!building) return null;
+      return {step, building, label: code + " " + bname(code)};
+    }
+    function progressText(n, stop) {
+      const progress = stop.step + "/" + n.quest.sites.length;
+      return L("방문 " + progress + " / 다음 목적지 " + stop.label, "Visited " + progress + " / Next stop " + stop.label);
+    }
+    function visitHint() {
+      return document.getElementById("b-act")?.hidden === false
+        ? L("목적지 건물 옆에서 화면의 E 버튼을 누르세요.", "Tap the on-screen E beside the destination building.")
+        : L("목적지 건물 옆에서 E 키를 누르세요.", "Press E beside the destination building.");
+    }
+    // Only advance a pin while it still belongs to this request. Players can replace or clear it.
+    let guidedRequest = null;
+    function setRequestGuide(n, stop) {
+      const nav = K.wayfinding;
+      if (!nav || !stop) return;
+      const pin = nav.destination(stop.building, stop.building.c, stop.label + " / " + P(n.name));
+      if (!pin) return;
+      nav.pin(pin, {resumeStory: false});
+      guidedRequest = {id: n.id, pin};
+    }
+    function refreshRequestGuide(n) {
+      if (guidedRequest?.id !== n.id) return;
+      const owned = K.wayfinding?.manual === guidedRequest.pin;
+      guidedRequest = null;
+      if (!owned) return;
+      const stop = requestStop(n);
+      if (stop) setRequestGuide(n, stop);
+      else K.wayfinding.clear();
+    }
+    function requestGuideButton(n, dialog) {
+      const button = btn("🧭 " + L("부탁 목적지 안내", "Track request stops"), () => {
+        setRequestGuide(n, requestStop(n));
+        dialog.close();
+      });
+      button.setAttribute("aria-label", button.textContent + " / " + P(n.name) + " / " + requestStop(n).label);
+      return button;
+    }
     function complete(n) {
       S.done[n.id] = 1; delete S.q[n.id]; S.aff[n.id] = (S.aff[n.id] || 0) + 3; save();
       R.addXP(n.quest.xp || 80, L("특수 인물 부탁", "Special request") + ": " + P(n.name));
       K.toast?.(n.emoji + " " + P(n.quest.done) + (n.quest.gift ? "\n🎁 " + P(n.quest.gift) : ""), true);
       K.emit("specialQuest", { id: n.id });
+      milestones();
+      refreshRequestGuide(n);
       render();
     }
     K.on("visit", e => {
@@ -124,10 +202,19 @@
         if (sites[step] !== code) continue;
         S.q[n.id] = step + 1; save();
         if (step + 1 >= sites.length) complete(n);
-        else K.toast?.(n.emoji + " " + L(`부탁 ${step + 1}/${sites.length}: 다음은 ${bname(sites[step + 1])}`, `Request ${step + 1}/${sites.length}: next is ${bname(sites[step + 1])}`));
+        else {
+          refreshRequestGuide(n);
+          K.toast?.(n.emoji + " " + progressText(n, requestStop(n)));
+        }
       }
     });
 
+    // 수첩 전부 채우기 보상: 모두 만나기, 모든 부탁 끝내기(한 번씩)
+    function milestones() {
+      S.mile = rec(S.mile) ? S.mile : {};
+      if (!S.mile.met && npcs.length && npcs.every(n => S.met[n.id])) { S.mile.met = 1; save(); R.addXP(200, L("특수 인물 모두 만남", "Met every special person")); K.toast?.("🏅 " + L("칭호: 캠퍼스 마당발 (특수 인물을 모두 만났다)", "Title: Campus Connector (met every special person)"), true); }
+      if (!S.mile.done && npcs.length && npcs.every(n => S.done[n.id])) { S.mile.done = 1; save(); R.addXP(300, L("모든 부탁 완료", "Every request done")); K.toast?.("🏅 " + L("칭호: 캠퍼스 해결사 (모든 부탁을 들어줬다)", "Title: Campus Fixer (finished every request)"), true); }
+    }
     // 화면
     let dialog = null, current = null, quiz = false;
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -151,6 +238,10 @@
       const h = el("h2", null, n.emoji + " " + P(n.name)); h.id = "specials-title";
       const tag = el("p", "tag"); tag.append(P(n.tag) + "  "); tag.append(el("span", "hearts", hearts(n.id)));
       const say = el("p", "say", P(quiz ? q.ask : n.lines[Math.min(st, n.lines.length - 1)]));
+      // 친해지면 다른 특수 인물 얘기를 꺼낸다(못 만난 사람이면 그 사람 힌트). 창을 열 때 한 번 정한다.
+      if (!quiz && st >= 1 && current.gossip === undefined) { const o = npcs.filter(x => x !== n); const g = Math.random() < .5 && o.length ? o[Math.floor(Math.random() * o.length)] : null; current.gossip = g; }
+      const go = !quiz && current.gossip;
+      if (go) say.append(el("br"), el("br"), document.createTextNode("💬 " + (S.met[go.id] ? L(`${P(go.name)}? 그 사람 '${P(go.tag)}'라더라. 요즘 잘 지내나?`, `${P(go.name)}? I hear they're '${P(go.tag)}'. Doing alright these days?`) : L("내가 아는 사람 중에 별난 사람이 하나 있는데... ", "I know someone a little unusual... ") + P(go.hint))));
       const row = el("div", "row"), opts = el("div", "opts");
       if (q && !S.done[n.id]) {
         if (quiz) {
@@ -159,9 +250,10 @@
             else { say.textContent = P(q.wrong || ["다시 생각해 보자.", "Think again."]); }
           })));
         } else if (n.id in S.q) {
-          const k = S.q[n.id] | 0;
-          say.append(el("br"), el("br"), document.createTextNode("📌 " + L(`부탁 진행 ${k}/${q.sites.length}: ${bname(q.sites[k])}에 가서 E로 건물을 살펴보자.`, `Request ${k}/${q.sites.length}: go to ${bname(q.sites[k])} and press E at the building.`)));
-          row.append(btn(L("부탁 그만두기", "Drop request"), () => { delete S.q[n.id]; save(); render(); }));
+          const stop = requestStop(n);
+          if (stop) say.append(el("br"), el("br"), document.createTextNode("📌 " + progressText(n, stop)), el("br"), document.createTextNode(visitHint()));
+          if (stop && K.wayfinding) row.append(requestGuideButton(n, dialog));
+          row.append(btn(L("부탁 그만두기", "Drop request"), () => { delete S.q[n.id]; save(); refreshRequestGuide(n); render(); }));
         } else {
           row.append(btn("🙋 " + L("부탁 들어 보기", "Hear the request"), () => {
             if (q.kind === "quiz") { quiz = true; render(); return; }
@@ -174,8 +266,9 @@
     }
     function open(id) {
       const n = npcs.find(x => x.id === id); if (!n) return false;
-      current = n; quiz = false;
+      current = n; quiz = false; n.gossip = undefined;
       if (!S.met[n.id]) { S.met[n.id] = 1; R.addXP(30, L("특수 인물 첫 만남", "Met a special person")); K.toast?.("⭐ " + L("새 특수 인물: ", "New special person: ") + P(n.name)); }
+      milestones();
       const d = dayNow();
       if (S.talked[n.id] !== d) { S.talked[n.id] = d; S.aff[n.id] = (S.aff[n.id] || 0) + 1; if (S.done[n.id]) R.addXP(10, P(n.name)); }
       save(); K.emit("specialTalk", { id: n.id });
@@ -186,15 +279,21 @@
       dlg.replaceChildren();
       const met = npcs.filter(n => S.met[n.id]).length;
       const h = el("h2", null, "⭐ " + L("특수 인물 수첩", "Special people")); h.id = "specials-title";
-      const sub = el("p", "tag", L(`만난 사람 ${met}/${npcs.length}. 시간대와 자리가 맞아야 나타나요.`, `Met ${met}/${npcs.length}. They only appear at the right place and time.`));
+      const fin = npcs.filter(n => S.done[n.id]).length;
+      const sub = el("p", "tag", L(`만난 사람 ${met}/${npcs.length}, 들어준 부탁 ${fin}/${npcs.length}. 시간대와 자리가 맞아야 나타나요. 모두 만나면, 모두 도우면 칭호가 있어요.`, `Met ${met}/${npcs.length}, requests done ${fin}/${npcs.length}. They only appear at the right place and time. Titles await if you meet and help them all.`));
       const ul = el("ul");
       for (const n of npcs) {
         const li = el("li");
         if (S.met[n.id]) {
           li.append(el("strong", null, n.emoji + " " + P(n.name) + "  "), el("span", "hearts", hearts(n.id)));
           li.append(el("div", "tag", n.spots.map(s => bname(s.b) + " " + hh(s.h[0]) + "~" + hh(s.h[1])).join(", ")));
-          const qs = S.done[n.id] ? "✅ " + P(n.quest?.gift) : n.id in S.q ? "📌 " + L("부탁 진행 중", "Request in progress") : "";
+          const stop = requestStop(n);
+          const qs = S.done[n.id] ? "✅ " + P(n.quest?.gift) : stop ? "📌 " + progressText(n, stop) : "";
           if (qs) li.append(el("div", "tag", qs));
+          if (stop) {
+            li.append(el("div", "tag", visitHint()));
+            if (K.wayfinding) li.append(requestGuideButton(n, dlg));
+          }
           // 지금 있는 자리, 없으면 다음에 나타날 자리로 길 안내
           const h = hourNow(), s = n.at || n.spots.slice().sort((x, y) => ((x.h[0] - h + 24) % 24) - ((y.h[0] - h + 24) % 24))[0];
           const B = s && byCode.get(s.b);
@@ -210,7 +309,13 @@
       get ready() { return ready; }, state: S, book, open,
       list: () => npcs.map(n => ({ id: n.id, met: !!S.met[n.id], done: !!S.done[n.id], here: !!n.at, step: n.id in S.q ? S.q[n.id] : null })),
       spot: id => { const n = npcs.find(x => x.id === id); return n && n.spots.map(s => ({ b: s.b, h: s.h, x: s.x, z: s.z, yaw: s.yaw })); },
-      near: () => near && near.id
+      near: () => near && near.id,
+      // 맡은 방문 부탁의 다음 목적지(목표판 표시용)
+      requests: () => npcs.map(n => { const st = requestStop(n); return st && { id: n.id, emoji: n.emoji, name: P(n.name), step: st.step, total: n.quest.sites.length, label: st.label, x: st.building.c[0], z: st.building.c[1] }; }).filter(Boolean),
+      // 지금 나와 있는 인물 자리(미니맵 표시용)
+      present: () => npcs.filter(n => n.at).map(n => ({ id: n.id, x: n.at.x, z: n.at.z, emoji: n.emoji, met: !!S.met[n.id] })),
+      // 소문: 아직 못 만난 인물 하나의 힌트(보행자 대화에서 쓴다)
+      rumor: () => { const u = npcs.filter(n => !S.met[n.id]); return u.length ? P(u[Math.floor(Math.random() * u.length)].hint) : null; }
     };
   });
 })();

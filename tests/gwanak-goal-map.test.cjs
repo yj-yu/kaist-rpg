@@ -1,15 +1,29 @@
 // Regression checks on the deployed adapter source. No browser required.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const src=fs.readFileSync(require('node:path').join(__dirname,'../gwanak-ui-adapter.js'),'utf8');
-const matchesSearch=new Function("return "+src.match(/const matchesSearch=(.+);/)[1])();
+const searchStart=src.indexOf(' function mapSearchText('),searchEnd=src.indexOf(' search.addEventListener("input",showMapResults);',searchStart);
+function mapSearch(buildings,query){
+ const rows=[];
+ const results={replaceChildren:()=>{rows.length=0;},append:value=>rows.push(value)};
+ const run=new Function('K','search','results','entrances','interiorsButton','I18N','button',src.slice(searchStart,searchEnd)+';showMapResults();');
+ run({buildings:buildings.map(b=>({b}))},{value:query},results,new Map(),{getAttribute:()=>"false"},{lang:"ko"},label=>label);
+ return rows;
+}
 const buildings=[{n:'본관',en:'Main Building',d:'E14'},{n:'식당',en:'Cafeteria',d:'N11'},{}];
-for(const [q,count] of [['main',1],['본관',1],['e14',1],['none',0]])assert.equal(buildings.filter(b=>matchesSearch(b,q)).length,count);
+for(const [q,count] of [['main',1],['본관',1],['e14',1],['none',0]])assert.equal(mapSearch(buildings,q).length,count);
+const district=require('../content/districts/map.json').b;
+const rows=mapSearch(district,'대전광역시 유성구 어은로57번길 5');
+assert.equal(rows[0],'어은로57번길 5');
+assert.ok(rows.every(Boolean) && rows.length<=12);
+assert.ok(mapSearch(district,'농대로2번길3')[0].includes('청룡바베큐 / 농대로2번길 3'));
+const similar=Array.from({length:22},(_,i)=>({address:'테스트길 '+(200+i)}));
+assert.equal(mapSearch([...similar,{address:'테스트길 2'}],'테스트길 2')[0],'테스트길 2');
 assert.ok(src.includes('if(!list.childElementCount)'));assert.ok(src.includes('if(hud.hidden)return;'));
 console.log('PASS map Korean/English/code search, missing metadata, goal empty state and hidden HUD guard');
 
 
  // Exercise the actual map listeners, including input before the first animation frame.
- const mapStart=src.indexOf(' cv.addEventListener("pointerdown"'),mapEnd=src.indexOf(" const matchesSearch=",mapStart);
+ const mapStart=src.indexOf(' cv.addEventListener("pointerdown"'),mapEnd=searchStart;
  assert.ok(mapStart>=0&&mapEnd>mapStart);
  function mapHarness(open=true){
   const handlers={},windowHandlers={},frames=[],captures=[];
@@ -17,6 +31,7 @@ console.log('PASS map Korean/English/code search, missing metadata, goal empty s
   const make=new Function("cv","map","addEventListener","requestAnimationFrame",`
    let view=null,drag=null,draws=0;
    const initView=()=>{view={x:100,z:200,s:1};},drawMap=()=>{if(map.open){if(!view)initView();draws++;}};
+   ${src.slice(src.indexOf(" let mapDrawQueued="),src.indexOf(" function initView()"))}
    ${src.slice(mapStart,mapEnd)}
    return {state:()=>({view,drag,draws})};
   `);
@@ -24,7 +39,8 @@ console.log('PASS map Korean/English/code search, missing metadata, goal empty s
   return {...h,map,frames,captures,resize:()=>windowHandlers.resize?.(),fire:(n,id=1,x=0,y=0,button=0,pointerType="mouse")=>handlers[n]?.({pointerType,pointerId:id,clientX:x,clientY:y,button,deltaY:-1,preventDefault(){}})};
  }
  {
-  const h=mapHarness();h.fire("wheel");assert.ok(h.state().view.s>1);assert.equal(h.state().draws,1);
+  const h=mapHarness();h.fire("wheel");assert.ok(h.state().view.s>1);assert.equal(h.state().draws,0);
+  assert.equal(h.frames.length,1);h.frames.shift()();assert.equal(h.state().draws,1);
  }
  {
   const h=mapHarness();h.fire("pointerdown",1,20,30);assert.equal(h.state().drag.id,1);

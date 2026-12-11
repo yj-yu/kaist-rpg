@@ -1,0 +1,22 @@
+{
+  "zone": "zone-06",
+  "area": "월평동, 갈마동",
+  "checkpoints": [
+    {
+      "name": "월평1동행정복지센터",
+      "longitude": 127.3575891,
+      "latitude": 36.3546745,
+      "source": "https://findby.co.kr/details/35226-301703166043-st-652b18c58c641f9e38918846",
+      "buildingId": "kr:66:268:61",
+      "roadId": "kr:r:66:268:3"
+    },
+    {
+      "name": "갈마도서관",
+      "longitude": 127.3656984,
+      "latitude": 36.3408746,
+      "source": "https://findby.co.kr/details/35280-301704298463-st-652b0e8e8c641f9e388caa4e",
+      "buildingId": "kr:68:271:101",
+      "roadId": "kr:r:68:271:5"
+    }
+  ]
+}

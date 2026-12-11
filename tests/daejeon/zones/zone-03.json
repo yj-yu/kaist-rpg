@@ -1,0 +1,22 @@
+{
+  "zone": "zone-03",
+  "area": "도룡동, 신성동, 대덕연구단지",
+  "checkpoints": [
+    {
+      "name": "대전컨벤션센터 제1전시장",
+      "longitude": 127.39172,
+      "latitude": 36.37502,
+      "source": "https://mapcarta.com/W367584484",
+      "buildingId": "kr:73:264:7",
+      "roadId": "kr:r:73:264:6"
+    },
+    {
+      "name": "DL케미칼 대덕연구소",
+      "longitude": 127.3532382,
+      "latitude": 36.3906515,
+      "source": "https://findby.co.kr/details/34108-302003167039-st-652b22b18c641f9e38952f14",
+      "buildingId": "kr:66:260:54",
+      "roadId": "kr:r:66:260:2"
+    }
+  ]
+}

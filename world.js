@@ -198,6 +198,7 @@
     }
     document.addEventListener("visibilitychange", () => { lastFrame=null;sampleTime=0;samples=0;fastWindows=0; });
     K.start = () => { lastFrame = performance.now(); requestAnimationFrame(frame); };
+    window.KaistDaejeon?.install(K);
     for (const fn of K.buildHooks) { try { fn(K); } catch (e) { console.error(e); } }
     return K;
   };

@@ -439,9 +439,9 @@
   };
   window.KaistCampusFacades = function (K) {
     const groups=new Map(), signs=[], treads=[];
-    const pavingAt=(x,z)=>K.roadAt?.(x,z)?.surfaceY ?? K.hAt(x,z);
-    function walkHeightAt(x,z) {
-      let y=pavingAt(x,z);
+    const pavingAt=(x,z,previousGroundY)=>K.roadAt?.(x,z,previousGroundY)?.surfaceY ?? K.hAt(x,z);
+    function walkHeightAt(x,z,previousGroundY) {
+      let y=pavingAt(x,z,previousGroundY);
       for (const step of treads) {
         const dx=x-step.x, dz=z-step.z;
         if (Math.abs(dx*step.nz-dz*step.nx)<=step.halfWidth+1e-6 &&

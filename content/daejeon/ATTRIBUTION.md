@@ -1,0 +1,20 @@
+# Daejeon city map data
+
+The downloadable JSON in this directory is an extract of [KoreaWorld RPG, revision 1bead1e](https://github.com/yj-yu/koreaworld-rpg/tree/1bead1e4679fa0e8941d913acea26faf318873a3/public/korea). It has been decompressed, reprojected to KAIST-local metres, and divided into files for the game. The first release contains nine adjacent tiles around Daejeon Station. Each file is available at the relative path in [manifest.json](manifest.json). The full district is available as versioned 500 m tiles linked from [index.json](index.json). The full district uses AWS Terrain Tiles for elevation and ESA WorldCover for land cover, as described below.
+
+| Records | Source and terms recorded by KoreaWorld |
+|---|---|
+| Building footprints and floors | Ministry of Land, Infrastructure and Transport, VWorld GIS building data and Building HUB. [Korea Open Government License Type 1](https://www.kogl.or.kr/info/licenseType1.do) |
+| Open map contributions | © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), Overture Maps Foundation. [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) and [CDLA-Permissive-2.0](https://cdla.dev/permissive-2-0/) for applicable non-OSM Overture sources |
+| Road geometry | Ministry of the Interior and Safety, road-name address map. [Korea Open Government License Type 1](https://www.kogl.or.kr/info/licenseType1.do) |
+| Commercial names and positions | Small Enterprise and Market Service (소상공인시장진흥공단), commercial district data. [Korea Open Government License Type 1](https://www.kogl.or.kr/info/licenseType1.do) |
+
+The derived database is offered under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), retaining the source notices above. KoreaWorld documents the source terms in its [asset register](https://github.com/yj-yu/koreaworld-rpg/blob/1bead1e4679fa0e8941d913acea26faf318873a3/docs/ASSETS.md) and [license](https://github.com/yj-yu/koreaworld-rpg/blob/1bead1e4679fa0e8941d913acea26faf318873a3/LICENSE).
+
+Source footprints are simplified and dense source tiles have record limits. Heights mix source measurements with estimates. Facade design has no street-level verification in this extract. Commercial records indicate names at recorded positions and may have changed. Source road lines can extend into adjacent tiles. No street-view images are included.
+
+근거리 외벽의 창문, 진열창, 출입구와 환기구는 제공된 용도 분류와 높이에서 환산한 층수를 바탕으로 게임이 그리는 추정 외관이다. 원본에서 측정한 개별 창이나 상점 입면 자료는 사용하지 않았다.
+
+## Elevation and land cover
+
+[Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) is the Terrarium elevation source. The game samples it on a 25 m grid and removes isolated source raster artifacts. The land-cover layer is © ESA WorldCover project 2021, containing modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium. The source layer was simplified in KoreaWorld RPG and resampled for this tile set. [Data access](https://esa-worldcover.org/en/data-access) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

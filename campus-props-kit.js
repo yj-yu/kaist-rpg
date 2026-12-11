@@ -4,6 +4,7 @@
    - inside(polygon, x, z), onCampus(K, x, z), ground(K, x, z), free(K, x, z)
    - near(K, geo, items, opts): 카메라 주변 것만 0.4초마다 InstancedMesh에 채운다(그리기 호출 1번).
      items 원소는 {x,y,z,yaw,(tilt),(scale),(color)}. color가 있으면 흰 정점색 부분에만 묻는다.
+   - chunks(K, geo, opts): 합친 메시를 cell(m) 칸으로 나눠 카메라에서 range(m) 안의 칸만 그린다.
    - shared material: 정점색 Lambert 하나를 모든 소품이 같이 쓴다. */
 (function () {
   "use strict";
@@ -97,6 +98,35 @@
     });
     return { mesh, refill, count: items.length };
   };
+  // 걸어서 통과하지 못하는 소품 상자. K.buildingAt의 보행 판정(pedestrian=true)에만 더한다(design-chairs.js와 같은 방식).
+  // box: {x, z, yaw, hw(앞뒤 직각 방향 반폭, 로컬 x), hd(로컬 z 반폭)}. 4m 격자로 찾는다.
+  let grid = null;
+  const SOLID = { prop: "campus-prop", b: {} };
+  P.solid = function (K, boxes) {
+    if (!grid) {
+      grid = new Map();
+      const lookup = K.buildingAt;
+      K.buildingAt = (x, z, pedestrian = false) => lookup(x, z, pedestrian) || (pedestrian && hit(x, z) ? SOLID : null);
+    }
+    for (const b of boxes) {
+      const c = Math.cos(b.yaw || 0), s = Math.sin(b.yaw || 0), r = Math.hypot(b.hw, b.hd);
+      const box = { x: b.x, z: b.z, c, s, hw: b.hw, hd: b.hd };
+      for (let gx = Math.floor((b.x - r) / 4); gx <= Math.floor((b.x + r) / 4); gx++)
+        for (let gz = Math.floor((b.z - r) / 4); gz <= Math.floor((b.z + r) / 4); gz++) {
+          const k = gx + ":" + gz; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(box);
+        }
+    }
+  };
+  function hit(x, z) {
+    const list = grid.get(Math.floor(x / 4) + ":" + Math.floor(z / 4));
+    if (!list) return false;
+    for (const b of list) {
+      // 로컬 축: x = (cos, -sin), z = (sin, cos) (게임 yaw 회전)
+      const dx = x - b.x, dz = z - b.z, u = dx * b.c - dz * b.s, v = dx * b.s + dz * b.c;
+      if (Math.abs(u) < b.hw && Math.abs(v) < b.hd) return true;
+    }
+    return false;
+  }
   // 길 조각 목록(보행로)과 가장 가까운 길 방향
   P.segments = function (K, types) {
     const out = [];
@@ -127,5 +157,46 @@
     if (!w) return 0;
     if (w.d < .2 || w.d > 40) return Math.atan2(w.s.ux, w.s.uz);
     return Math.atan2(w.px - x, w.pz - z);
+  };
+  // 늘 켜 둔 합친 메시를 칸으로 나눈다. 삼각형 무게중심으로 칸을 정하고, 칸의 범위 상자까지 거리로 켠다.
+  P.chunks = function (K, geo, opts = {}) {
+    const T = window.THREE, cell = opts.cell || 160, range = opts.range || 260;
+    const pos = geo.attributes.position.array, nor = geo.attributes.normal.array, col = geo.attributes.color.array;
+    const cells = new Map();
+    for (let t = 0; t < pos.length; t += 9) {
+      const cx = (pos[t] + pos[t + 3] + pos[t + 6]) / 3, cz = (pos[t + 2] + pos[t + 5] + pos[t + 8]) / 3;
+      const key = Math.floor(cx / cell) + "," + Math.floor(cz / cell);
+      let c = cells.get(key);
+      if (!c) cells.set(key, c = []);
+      c.push(t);
+    }
+    const meshes = [];
+    for (const list of cells.values()) {
+      const n = list.length * 9, P3 = new Float32Array(n), N3 = new Float32Array(n), C3 = new Float32Array(n);
+      let o = 0, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (const t of list) {
+        P3.set(pos.subarray(t, t + 9), o); N3.set(nor.subarray(t, t + 9), o); C3.set(col.subarray(t, t + 9), o);
+        for (let k = 0; k < 9; k += 3) { const x = pos[t + k], z = pos[t + k + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+        o += 9;
+      }
+      const g = new T.BufferGeometry();
+      g.setAttribute("position", new T.BufferAttribute(P3, 3)); g.setAttribute("normal", new T.BufferAttribute(N3, 3)); g.setAttribute("color", new T.BufferAttribute(C3, 3));
+      g.computeBoundingSphere();
+      const mesh = new T.Mesh(g, opts.material || P.material(T));
+      mesh.name = opts.name || "campus-chunk"; mesh.castShadow = !!opts.castShadow; mesh.receiveShadow = true;
+      mesh.userData.box = [x0, x1, z0, z1]; mesh.visible = false;
+      K.scene.add(mesh); meshes.push(mesh);
+    }
+    geo.dispose();
+    let wait = 0;
+    const update = () => {
+      const p = K.camera.position;
+      for (const m of meshes) {
+        const [x0, x1, z0, z1] = m.userData.box, dx = Math.max(x0 - p.x, 0, p.x - x1), dz = Math.max(z0 - p.z, 0, p.z - z1);
+        m.visible = dx * dx + dz * dz < range * range;
+      }
+    };
+    K.onFrame(dt => { wait -= dt; if (wait > 0) return; wait = .5; update(); });
+    return meshes;
   };
 })();

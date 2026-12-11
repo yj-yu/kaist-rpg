@@ -4,7 +4,19 @@
   "use strict";
   const K = window.KRPG;
   K.onBuilt(function () {
-    const T = K.T, scene = K.scene, camera = K.camera, hAt = K.walkHeightAt;
+    const T = K.T, scene = K.scene, camera = K.camera, campusHeight = K.walkHeightAt;
+    let cityOrigin = null;
+    function hAt(x,z,previousGroundY){
+      if (!cityOrigin) return campusHeight(x,z,previousGroundY);
+      const city=K.cityWalk;
+      const y=city?.readyAt(x,z) ? city.heightAt(x,z,previousGroundY) : null;
+      if (Number.isFinite(y)) return y;
+      return Number.isFinite(previousGroundY) ? previousGroundY : P.pos.y;
+    }
+    function cityBlocked(x,z){
+      const city=K.cityWalk;
+      return !city?.readyAt(x,z) || city.blocked(x,z);
+    }
     const [X0, Z0, X1, Z1] = K.bounds;
 
     // Original procedural character meshes: elliptical cross sections with sculpted profiles.
@@ -158,9 +170,9 @@
     }
     P.setLook = obj => { if (P.mesh) scene.remove(P.mesh); P.mesh = obj; scene.add(obj); };
     P.setLook(makeStudent());
-    function openWater(x, z) {
+    function openWater(x, z, previousGroundY) {
       if (K.waterAt(x, z) == null) return false;
-      const path = K.roadAt(x, z);
+      const path = K.roadAt(x, z, previousGroundY);
       return !(path?.bridge || path?.waterCrossing);
     }
     const strandedIsland = (x, z) => {
@@ -169,8 +181,11 @@
       const path = K.roadAt(x, z);
       return !(path?.bridge || path?.waterCrossing);
     };
-    const blocked = (x, z, allowWater = false) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
-      !!K.buildingAt(x, z, true) || K.interiors.doorAt(x,z) || (!allowWater && openWater(x, z));
+    const insideWorld = (x,z) => K.daejeon ? K.daejeon.canEnter(x,z) : x >= X0 + 2 && x <= X1 - 2 && z >= Z0 + 2 && z <= Z1 - 2;
+    const campusBlocked = (x, z, allowWater = false, previousGroundY) => !insideWorld(x,z) ||
+      !!K.buildingAt(x, z, true) || K.interiors.doorAt(x,z) || (!allowWater && openWater(x, z, previousGroundY));
+    const blocked = (x,z,allowWater,ground) => cityOrigin ? cityBlocked(x,z) : campusBlocked(x,z,allowWater,ground);
+    P.campusBlocked=campusBlocked;
     P.blocked = blocked;
     function findLanding(x0, z0, obstruction = blocked) {
       if (!obstruction(x0, z0) && !strandedIsland(x0, z0)) return [x0, z0];
@@ -186,7 +201,7 @@
     }
     const spawn = findLanding(P.pos.x, P.pos.z) || [P.pos.x, P.pos.z];
     let checkSpawn = true;
-    let pendingIndoorRestore = null;
+    let pendingIndoorRestore = null, pendingCityRestore = null;
     const canRestoreIndoor = ({x,z}) => Math.hypot(P.pos.x-x,P.pos.z-z)<.08 &&
       !P.jumping && !K.vehicles?.active && !K.vehicles?.transition &&
       !K.combat?.down && !K.combat?.recovering && !K.waterbirds?.possessed;
@@ -194,7 +209,14 @@
     const resetJump = () => { jumpHeight = 0; jumpVelocity = 0; };
     Object.defineProperty(P, "jumping", { get: () => jumpHeight > 0 || jumpVelocity > 0 });
     P.respawn = () => {
-      pendingIndoorRestore = null;
+      if(P.inCity){
+        // A streamed-out starting tile must not send a recovering player back to campus.
+        if(!P.enterCity(cityOrigin.x,cityOrigin.z)){
+          P.clearInput();resetJump();P.speed=0;
+        }
+        return;
+      }
+      pendingIndoorRestore = pendingCityRestore = null;
       K.waterbirds?.releaseGoose?.();
       eyeLevel = false;
       resetJump();
@@ -225,8 +247,21 @@
             if(landing)P.pos.set(landing[0],hAt(...landing),landing[1]);
           },()=>{if(pendingIndoorRestore===restore)pendingIndoorRestore=null;});
         }
-        P.pos.set(x, hAt(x, z), z);
+        const groundHint = !room && x===s.x && z===s.z && Number.isFinite(s.groundY) ? s.groundY : undefined;
+        P.pos.set(x, hAt(x, z, groundHint), z);
         P.yaw = P.cam.yaw = Number.isFinite(s.yaw) ? s.yaw : 0;
+      } else if (K.daejeon && Number.isFinite(s?.x) && Number.isFinite(s?.z)) {
+        const pos = pendingCityRestore = s;
+        K.daejeon.prepare(pos.x,pos.z).then(ready => {
+          if (pendingCityRestore !== pos) return;
+          pendingCityRestore = null;
+          if (!ready) return;
+          const landing = findLanding(pos.x,pos.z);
+          if (!landing) return;
+          const [x,z] = landing;
+          P.pos.set(x,hAt(x,z,pos.groundY),z);
+          P.yaw = P.cam.yaw = Number.isFinite(pos.yaw) ? pos.yaw : 0;
+        });
       }
     } catch (e) {}
 
@@ -482,6 +517,20 @@
       changes.length = 0; footInput = readInput();
     }
     P.clearInput=clearInput;
+    Object.defineProperty(P,"inCity",{get:()=>!!cityOrigin});
+    P.setCityEntryPending=pending=>{P.cityEntryPending=!!pending;};
+    P.enterCity=(x,z)=>{
+      if(!Number.isFinite(x) || !Number.isFinite(z) || cityBlocked(x,z) ||
+          K.vehicles?.active || K.vehicles?.transition || K.waterbirds?.possessed)return false;
+      const y=K.cityWalk.heightAt(x,z);
+      if(!Number.isFinite(y))return false;
+      clearInput();resetJump();
+      pendingIndoorRestore=pendingCityRestore=null;checkSpawn=false;
+      cityOrigin={x,z};P.cityEntryPending=false;saveT=0;
+      eyeLevel=false;lobbyEye=0;P.speed=0;
+      P.pos.set(x,y,z);
+      return true;
+    };
     // Held movement or camera controls are active even when collision prevents displacement.
     Object.defineProperty(P, "hasControlInput", { get: () =>
       !!(keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.ArrowUp || keys.ArrowLeft ||
@@ -505,15 +554,25 @@
     let walkT = 0, gaitAmount = 0, saveT = 0, doorView = 0, doorDistance = 5;
     function savePosition() {
       // Do not replace an indoor save with its temporary entrance or save a transient spawn/mode.
-      if (saveT <= 0 || checkSpawn || pendingIndoorRestore || K.vehicles.transition ||
+      if (P.inCity || P.cityEntryPending || saveT <= 0 || checkSpawn || pendingIndoorRestore || pendingCityRestore || K.vehicles.transition ||
           K.combat.down || K.waterbirds?.possessed) return;
       saveT = 0;
-      try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {}
+      try {
+        const saved = {x:+P.pos.x.toFixed(1), z:+P.pos.z.toFixed(1), yaw:+P.yaw.toFixed(2)};
+        // Old saves and upper-deck spawns need no extra field. Only a lower
+        // surface under a bridge needs a height hint to restore the same path.
+        const top = K.roadAt?.(saved.x,saved.z);
+        if (top?.bridge && !K.vehicles.active) {
+          const ground = P.pos.y-jumpHeight;
+          if (top.surfaceY-ground>.8) saved.groundY=+ground.toFixed(2);
+        }
+        localStorage.setItem("kaist.pos", JSON.stringify(saved));
+      } catch (e) {}
     }
     // A mobile background transition may stop animation frames immediately.
     addEventListener("pagehide", savePosition);
     document.addEventListener("visibilitychange", () => { if (document.hidden) savePosition(); });
-    const footBlocked = (x, z) => blocked(x, z, !!K.waterbirds?.possessed) || K.vehicles.occupiedAt(x, z);
+    const footBlocked = (x, z) => blocked(x, z, !!K.waterbirds?.possessed, P.pos.y - jumpHeight) || (cityOrigin ? K.vehicles.cityOccupiedAt?.(x,z) : K.vehicles.occupiedAt(x,z));
     function walk(input, seconds) {
       const length = Math.hypot(input.x, input.z);
       if (length <= .05 || seconds <= 0) return;
@@ -523,8 +582,8 @@
       // Walking stays just below a charging duck (7.6 m/s).
       const speed = (K.waterbirds?.possessed ? (openWater(P.pos.x,P.pos.z) ? 3.5 : input.run ? 7 : 4) : input.run ? 14 : 7.5) * (K.speedMul || 1);
       const oldX = P.pos.x, oldZ = P.pos.z;
-      const entry=K.interiors.nearRoom(oldX,oldZ);
-      const steps=entry ? Math.max(1,Math.ceil(speed*seconds/.13)) : 1;
+      const entry=!cityOrigin && K.interiors.nearRoom(oldX,oldZ);
+      const steps=(entry || cityOrigin) ? Math.max(1,Math.ceil(speed*seconds/.13)) : 1;
       const travel=speed*seconds/steps;
       for(let i=0;i<steps;i++) {
         const x=P.pos.x,z=P.pos.z,nx=x+dx*travel,nz=z+dz*travel;
@@ -537,7 +596,7 @@
       const angle = Math.atan2(dx, dz) - P.yaw;
       P.yaw += Math.atan2(Math.sin(angle), Math.cos(angle)) * Math.min(1, seconds * 12);
       const distance = Math.hypot(P.pos.x - oldX, P.pos.z - oldZ);
-      if(distance>1e-6)pendingIndoorRestore=null;
+      if(distance>1e-6)pendingIndoorRestore=pendingCityRestore=null;
       P.speed = distance / seconds; walkT += distance * 1.6;
     }
     function walkFrame(dt, end, wallDt) {
@@ -558,7 +617,7 @@
     // the player stops directly against a door or in a concave corner of a pedestrian footprint.
     const eyeRadius = .32;
     const eyeProbes = Array.from({length:8}, (_,i) => [Math.cos(i*Math.PI/4), Math.sin(i*Math.PI/4)]);
-    const eyeObstructed=(x,z)=>K.buildingAt(x,z,true) || K.interiors.doorAt(x,z,0);
+    const eyeObstructed=(x,z)=>cityOrigin ? cityBlocked(x,z) : K.buildingAt(x,z,true) || K.interiors.doorAt(x,z,0);
     function placeEye() {
       const {x,y,z} = P.pos;
       let shiftX = 0, shiftZ = 0;
@@ -616,12 +675,13 @@
       }
       if (!entry) {
         if (!driving) {
+          const previousGroundY = P.pos.y - jumpHeight;
           if (P.jumping) {
             jumpHeight += jumpVelocity * dt - 0.5 * 12.5 * dt * dt;
             jumpVelocity -= 12.5 * dt;
             if (jumpHeight <= 0 && jumpVelocity <= 0) resetJump();
           }
-          P.pos.y = K.waterbirds?.possessed && openWater(P.pos.x,P.pos.z) ? K.waterAt(P.pos.x,P.pos.z) : hAt(P.pos.x, P.pos.z) + jumpHeight;
+          P.pos.y = K.waterbirds?.possessed && openWater(P.pos.x,P.pos.z,previousGroundY) ? K.waterAt(P.pos.x,P.pos.z) : hAt(P.pos.x, P.pos.z, previousGroundY) + jumpHeight;
         }
         const m = P.mesh;
         m.visible = !eyeLevel && !K.vehicles.active && !K.waterbirds?.possessed; m.position.copy(P.pos); m.rotation.y = P.yaw;
@@ -635,7 +695,7 @@
         cp.yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * Math.min(1, dt * 5);
       }
       const blend = doorView;
-      lobbyEye=driving || entry || K.waterbirds?.possessed ? 0 : K.interiors.eyeWeight(P.pos.x,P.pos.z);
+      lobbyEye=cityOrigin || driving || entry || K.waterbirds?.possessed ? 0 : K.interiors.eyeWeight(P.pos.x,P.pos.z);
       if(lobbyEye>0 && cp.dist*(1-lobbyEye)<1.55)P.mesh.visible=false;
       const near = eyeLevel || lobbyEye>0 ? .04 : chaseNear;
       if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
@@ -663,7 +723,7 @@
       }
       K.followShadow(P.pos.x, P.pos.z);
       if(pendingIndoorRestore && !canRestoreIndoor(pendingIndoorRestore))pendingIndoorRestore=null;
-      if (!pendingIndoorRestore && !entry && !K.combat.down && !K.waterbirds?.possessed && (saveT += dt) > 3) savePosition();
+      if (!P.inCity && !P.cityEntryPending && !pendingIndoorRestore && !entry && !K.combat.down && !K.waterbirds?.possessed && (saveT += dt) > 3) savePosition();
     });
   });
 

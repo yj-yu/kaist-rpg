@@ -62,7 +62,11 @@ function checkFocusTransitions(source, assert, modernOrientation = true) {
     source.slice(start, end) + "\nreturn {keys, changes, readInput, foot:()=>footInput, brake:()=>touchBrake, syncBrake:()=>syncTouchBrake(K.vehicles.active,K.vehicles.transition), syncSpecials:()=>{if(typeof syncFleetSpecials===\"function\")syncFleetSpecials(K.vehicles.active,K.vehicles.transition);}};");
   const element = () => ({events:{}, hidden:true, firstElementChild:{style:{}},
     addEventListener(type, fn){(this.events[type] ||= []).push(fn);},
-    fire(type, e){for(const fn of this.events[type] || []) fn(e);},
+    fire(type, e){
+      // Real primary mouse, pen and touch presses carry button zero.
+      if(type==="pointerdown") e={button:0,...e};
+      for(const fn of this.events[type] || []) fn(e);
+    },
     setPointerCapture(){}, getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}});
   const windowEvents = element(), doc = element(), canvas = element(), orientation = element();
   const elements = Object.fromEntries(["card","stick","b-punch","b-act"].map(id=>[id,element()]));

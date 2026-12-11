@@ -19,7 +19,7 @@ from pathlib import Path
 REVISION = "1bead1e4679fa0e8941d913acea26faf318873a3"
 # The bounding rectangle includes urban Daejeon and surrounding areas;
 # it is NOT an official municipal boundary. Order: west, south, east, north.
-BBOX = (127.22, 36.20, 127.56, 36.51)
+BBOX = (127.22, 36.18, 127.56, 36.51)
 SIZE = 500
 SX = 111320 * math.cos(math.radians(37.5665))
 KX = 111320 * math.cos(math.radians(36.37))

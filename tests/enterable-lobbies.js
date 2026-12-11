@@ -21,6 +21,10 @@ module.exports = async ({browser,base}) => {
   try{
     await page.addInitScript(()=>{
       localStorage.setItem("kaist.worldLetter.v1","1");
+      // The game saves its position on pagehide, after the test has written one.
+      // A position queued in sessionStorage is applied before the next page starts.
+      const queued=sessionStorage.getItem("lobbyTest.pos");
+      if(queued){localStorage.setItem("kaist.pos",queued);sessionStorage.removeItem("lobbyTest.pos");}
       if(!localStorage.getItem("kaist.pos"))localStorage.setItem("kaist.pos",JSON.stringify({x:-385,z:320,yaw:0}));
     });
     await page.goto(base+"?gfx=low");
@@ -190,7 +194,7 @@ module.exports = async ({browser,base}) => {
     for(const [id,u,d,reach] of [["sports",-10.8,24.8,.1],["international-center",-4.4,3.85,2.1]]){
       const saved=await page.evaluate(([id,u,d])=>{
         const e=__g.interiors.entries.find(v=>v.id===id),x=e.x+e.nz*u-e.nx*d,z=e.z-e.nx*u-e.nz*d;
-        localStorage.setItem("kaist.pos",JSON.stringify({x,z,yaw:0}));
+        sessionStorage.setItem("lobbyTest.pos",JSON.stringify({x,z,yaw:0}));
         return {x,z};
       },[id,u,d]);
       await page.reload();

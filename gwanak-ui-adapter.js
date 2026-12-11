@@ -250,7 +250,7 @@ K.onBuilt(()=>{
  $("gk-menu-close").addEventListener("click",closeMenu);menu.addEventListener("click",e=>{if(e.target===menu)closeMenu();});
  // Large map based on the same public campus.json geometry used by the 3D world.
  const map=document.createElement("dialog");map.id="kaist-map";map.setAttribute("aria-label",L("KAIST 캠퍼스 지도","KAIST campus map"));
- map.innerHTML='<div class="map-head"><strong>'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물 이름 또는 번호 검색","Search building name or number")+'"><button type="button" id="gk-map-interiors" aria-pressed="false">'+L("실내 입장","Enterable")+'</button><button type="button" id="gk-map-close">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("드래그로 이동하고 두 손가락이나 휠로 확대하세요.","Drag to pan. Pinch or scroll to zoom.")+'</p>';
+ map.innerHTML='<div class="map-head"><strong>'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물 이름, 번호, 도로명주소 검색","Search building, code or street address")+'"><button type="button" id="gk-map-interiors" aria-pressed="false">'+L("실내 입장","Enterable")+'</button><button type="button" id="gk-map-close" autofocus aria-label="'+L("지도 닫기","Close map")+'">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("드래그로 이동하고 두 손가락이나 휠로 확대하세요.","Drag to pan. Pinch or scroll to zoom.")+'</p>';
  document.body.append(map);const cv=$("gk-map-canvas"),ctx=cv.getContext("2d"),results=$("gk-map-results"),search=$("gk-map-search");
  const interiorsButton=$("gk-map-interiors");
  const entrances=new Map(K.interiors.entries.map(e=>[e.building,e]));
@@ -269,7 +269,7 @@ K.onBuilt(()=>{
  footer.className="gk-map-footer";status.replaceWith(footer);footer.append(status);
  let selection=null;
  const guide=button(L("여기로 안내","Guide me here"),()=>{if(selection){nav.pin(selection);map.close();updateGuide();}});
- const clearGuide=button(L("지정 해제","Clear pin"),()=>{nav.clear();selection=null;selected=null;selectedPoint=null;showGuideOnMap();if(selectedPoint&&view){[view.x,view.z]=selectedPoint;}updateGuide();drawMap();});
+ const clearGuide=button(L("지정 해제","Clear pin"),()=>{nav.clear();selection=null;selected=null;selectedPoint=null;showGuideOnMap();if(selectedPoint&&view){[view.x,view.z]=selectedPoint;}updateGuide();requestMapDraw();});
  guide.id="gk-guide-start";clearGuide.id="gk-guide-clear";footer.append(guide,clearGuide);
  const guideInfo=button("",()=>{const t=nav.current();if(t)focusDestination(t.building,t.point,t.label);});
  guideInfo.id="gk-guide-info";miniPanel.append(guideInfo);
@@ -290,12 +290,21 @@ K.onBuilt(()=>{
   selection=nav.destination(B,c,label);if(!selection)return;
   selected=B||null;selectedPoint=selection.point;if(!view)initView();
   view.x=selectedPoint[0];view.z=selectedPoint[1];view.s=Math.max(view.s,1);
-  showGuideOnMap();drawMap();
+  showGuideOnMap();requestMapDraw();
  }
  updateGuide();let guideElapsed=0;
  K.onFrame(dt=>{guideElapsed+=dt;if(guideElapsed>=.25){guideElapsed=0;updateGuide();}});
 
  let drawCampusLayer;
+ let mapDrawQueued=false;
+ function requestMapDraw(){
+  if(!map.open || mapDrawQueued)return;
+  mapDrawQueued=true;
+  requestAnimationFrame(()=>{
+   mapDrawQueued=false;
+   drawMap();
+  });
+ }
  function initView(){const b=K.bounds;view={x:(b[0]+b[2])/2,z:(b[1]+b[3])/2,s:Math.min(cv.clientWidth/(b[2]-b[0]),cv.clientHeight/(b[3]-b[1]))*.92};}
  function drawMap(){
   if(!map.open)return;const rect=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,rect.width),h=Math.max(1,rect.height);
@@ -306,13 +315,13 @@ K.onBuilt(()=>{
   ctx.fillStyle="#e3e7da";ctx.fillRect(0,0,w,h);if(!view)initView();
   const X=x=>(x-view.x)*view.s+w/2,Z=z=>(z-view.z)*view.s+h/2;
   const path=pts=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Z(p[1])):ctx.moveTo(X(p[0]),Z(p[1])));};
-  drawCampusLayer ||= window.KaistMapLayer(K.D,K.buildings);
+  drawCampusLayer ||= window.KaistMapLayer(K.D,K.buildings,{labels:true});
   drawCampusLayer(ctx,view,w,h);
   const p=K.player.pos;ctx.fillStyle="#df655f";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(p.x),Z(p.z),6,0,Math.PI*2);ctx.fill();ctx.stroke();
   if(selected?.p?.length){ctx.strokeStyle="#f0b33a";ctx.lineWidth=3;for(const ring of [selected.p,...(selected.holes||[])]){path(ring);ctx.closePath();ctx.stroke();}}
   if(selectedPoint){ctx.fillStyle="#f34d75";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(selectedPoint[0]),Z(selectedPoint[1]),8,0,Math.PI*2);ctx.fill();ctx.stroke();}
  }
- function openMap(){if(!map.open){if(document.querySelector("dialog[open]:not(#gm-menu)"))return;K.player?.clearInput?.();K.closeCard?.();closeMenu();pauseOverlay();map.showModal();view=null;selection=null;selected=null;selectedPoint=null;search.value="";interiorsButton.setAttribute("aria-pressed","false");results.replaceChildren();showGuideOnMap();}requestAnimationFrame(drawMap);}
+ function openMap(){if(!map.open){if(document.querySelector("dialog[open]:not(#gm-menu)"))return;K.player?.clearInput?.();K.closeCard?.();closeMenu();pauseOverlay();map.showModal();view=null;selection=null;selected=null;selectedPoint=null;search.value="";interiorsButton.setAttribute("aria-pressed","false");results.replaceChildren();showGuideOnMap();}requestMapDraw();}
  function focusDestination(B,c,label){openMap();if(map.open&&c)choose(B,c,label);}
  $("gk-map-close").addEventListener("click",()=>map.close());map.addEventListener("close",()=>{if(map.open)return;selected=null;selectedPoint=null;drag=null;if(!menu.open)resumeOverlay();});
  expand.addEventListener("click",openMap);mini.addEventListener("click",openMap);
@@ -340,7 +349,7 @@ K.onBuilt(()=>{
    // Follow the midpoint as well as its scale, even when zoom has reached its limit.
    zoomMap(before>1 && after>1 ? after/before : 1,mx,my,mx+dx/2,my+dy/2);
   }else{
-   view.x-=dx/view.s;view.z-=dy/view.s;drawMap();
+   view.x-=dx/view.s;view.z-=dy/view.s;requestMapDraw();
   }
   finger.x=e.clientX;finger.y=e.clientY;
  });
@@ -361,25 +370,39 @@ K.onBuilt(()=>{
    view.x+=(fromX-cx)/view.s-(toX-cx)/next;
    view.z+=(fromY-cy)/view.s-(toY-cy)/next;
   }
-  view.s=next;drawMap();
+  view.s=next;requestMapDraw();
  }
- addEventListener("resize",()=>{if(map.open){drag=null;requestAnimationFrame(drawMap);}});
- const matchesSearch=(b,q,venue=[])=>[b.n,b.en,b.d,...venue].some(v=>String(v||"").toLowerCase().replace(/\s/g,"").includes(q));
+ addEventListener("resize",()=>{if(map.open){drag=null;requestMapDraw();}});
+ function mapSearchText(value){
+  return String(value||"").trim().toLowerCase().replace(/\s+/g,"");
+ }
+ const mapTerms=new WeakMap();
  function showMapResults(){
-  const q=search.value.toLowerCase().replace(/\s/g,""),indoors=interiorsButton.getAttribute("aria-pressed")==="true";
+  // Accept street addresses copied with their city and district prefixes.
+  const query=search.value.trim().replace(/^(?:대전광역시|대전)\s+/,"").replace(/^유성구\s+/,"");
+  const q=mapSearchText(query),indoors=interiorsButton.getAttribute("aria-pressed")==="true";
   results.replaceChildren();
   if(!q && !indoors)return;
+  const exact=[],partial=[];
   for(const B of K.buildings){
-   const entry=entrances.get(B.b);
+   const b=B.b,entry=entrances.get(b);
    if(indoors && !entry)continue;
-   if(q && !matchesSearch(B.b,q,[entry?.code,...(entry?.venue||[])]))continue;
-   const label=[B.b.d||entry?.code,(I18N.lang==="en"&&B.b.en)||B.b.n||B.b.en].filter(Boolean).join(" ");
-   const name=entry?.venue ? label+" ("+L(...entry.venue)+")" : label;
-   const item=button(name,()=>{
-    choose(B,B.c,entry?name+L(", 현관",", Entrance"):name);
-   });
-   results.append(item);
-   if(results.childElementCount>=12 && !indoors)break;
+   let terms=mapTerms.get(b);
+   if(!terms){
+    terms=[b.n,b.en,b.d,b.address,entry?.code,...(entry?.venue||[])].filter(Boolean).map(mapSearchText);
+    mapTerms.set(b,terms);
+   }
+   if(q && terms.includes(q))exact.push(B);
+   else if((indoors || partial.length<12) && (!q || terms.some(t=>t.includes(q))))partial.push(B);
+  }
+  const matches=exact.concat(partial);
+  for(const B of indoors?matches:matches.slice(0,12)){
+   const b=B.b,entry=entrances.get(b);
+   const label=[b.d||entry?.code,(I18N.lang==="en"&&b.en)||b.n||b.en].filter(Boolean).join(" ");
+   const address=b.address && b.address!==label ? b.address : "";
+   const place=[label,address].filter(Boolean).join(" / ");
+   const name=entry?.venue ? place+" ("+L(...entry.venue)+")" : place;
+   results.append(button(name,()=>choose(B,B.c,entry?name+L(", 현관",", Entrance"):name)));
   }
  }
  search.addEventListener("input",showMapResults);
@@ -396,7 +419,7 @@ K.onBuilt(()=>{
  const panelHead=document.createElement("div");panelHead.className="gk-status-head";panelHead.textContent="KAIST Online";$("stat").prepend(panelHead);
  const tracker=document.createElement("section");tracker.id="qn-tracker";tracker.className="panel";const qhead=document.createElement("div");qhead.className="qh";const qtitle=document.createElement("b");qtitle.textContent=L("🎯 목표","🎯 Goals");qhead.append(qtitle);tracker.append(qhead);const list=document.createElement("div");tracker.append(list);hud.append(tracker);
  function refreshGoals(){
-  list.replaceChildren();const R=K.rpg,event=K.campusEvents?.current(),berry=K.strawberryParty?.status(),research=K.nupzukiResearch?.status(),story=K.campusStories?.status().active,qs=(R.quests||[]).filter(q=>!R.state.done[q.id]).slice(0,Math.max(0,3-(event?1:0)-(berry?.active?1:0)-(research?.active?1:0)-(story?1:0)));
+  list.replaceChildren();const R=K.rpg,event=K.campusEvents?.current(),berry=K.strawberryParty?.status(),research=K.nupzukiResearch?.status(),story=K.campusStories?.status().active,extra=[];for(const h of K.goalHooks||[]){try{const g=h();if(g)extra.push(g);}catch(e){console.error(e);}}const qs=(R.quests||[]).filter(q=>!R.state.done[q.id]).slice(0,Math.max(0,3-(event?1:0)-(berry?.active?1:0)-(research?.active?1:0)-(story?1:0)-extra.length));
   if(story){
    const row=document.createElement("div");row.className="qr on";
    const ic=document.createElement("span");ic.className="ic";ic.textContent="📚";
@@ -425,6 +448,13 @@ K.onBuilt(()=>{
    const m=document.createElement("div");m.className="m";m.textContent=research.step===2?L("보고서 제출","Submit report"):research.location;tx.append(t,m);
    const go=button("▶",()=>openMenu("quests"));go.className="go";go.title=L("공동연구 보기","View research");row.append(ic,tx,go);list.append(row);
   }
+  for(const g of extra){
+   const row=document.createElement("div");row.className="qr on";if(g.color)row.style.setProperty("--qc",g.color);
+   const ic=document.createElement("span");ic.className="ic";ic.textContent=g.ic||"⭐";
+   const tx=document.createElement("div");tx.className="tx";const t=document.createElement("div");t.className="t";t.textContent=g.t;
+   const m=document.createElement("div");m.className="m";m.textContent=g.m||"";tx.append(t,m);
+   const go=button("▶",()=>{if(g.go)g.go();else if(g.x!=null)focusDestination(null,{x:g.x,z:g.z},g.place||g.t);});go.className="go";go.title=L("목적지 보기","Show destination");row.append(ic,tx,go);list.append(row);
+  }
   for(const [i,q] of qs.entries()){
    const row=document.createElement("div");row.className="qr"+(i===0?" on":"");
    const ic=document.createElement("span");ic.className="ic";ic.textContent="📖";
@@ -434,7 +464,7 @@ K.onBuilt(()=>{
   }
   if(!list.childElementCount){const p=document.createElement("div");p.className="qempty";p.textContent=L("탐험 목표 완료","Exploration goals complete");list.append(p);}
  }
- refreshGoals();K.on("xp",refreshGoals);K.on("quest",refreshGoals);K.on("campusevent",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
+ K.refreshGoals=refreshGoals;refreshGoals();K.on("xp",refreshGoals);K.on("quest",refreshGoals);K.on("campusevent",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
  K.on("strawberry",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
  K.on("nupzukiResearch",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
  K.on("campusStory",()=>{refreshGoals();if(menu.open&&["quests","labs"].includes(currentTab))showTab(currentTab);});
@@ -468,15 +498,19 @@ K.onBuilt(()=>{
  if(window.ResizeObserver)new ResizeObserver(syncTracker).observe(miniPanel);window.Panels?.on("change",syncTracker);syncTracker();
 
  // Legacy controls remain available through the Gwanak-style "more" page.
- function toggleMap(){if(map.open)map.close();else openMap();}
  addEventListener("keydown",e=>{
   // The startup choice is a non-native modal; window capture runs before its Tab trap.
   if(K.play?.asking||K.gooseCinema?.active||e.repeat||e.target.matches?.("input,textarea,select,[contenteditable=true]"))return;
+  // Let search and other dialogs keep their keyboard input. M toggles only this map.
+  if(e.ctrlKey || e.metaKey || e.altKey)return;
+  if(map.open && e.target.closest?.("dialog")===map && e.code==="KeyM"){
+   e.preventDefault();e.stopImmediatePropagation();map.close();return;
+  }
   const activeDialog=document.querySelector("dialog[open]");if(activeDialog)return;
   if(hud.hidden||!$("card").hidden)return;
   
   if(e.code==="Tab"){e.preventDefault();e.stopImmediatePropagation();if(!menu.open)openMenu("char");else closeMenu();}
-  else if(e.code==="KeyM"){e.preventDefault();e.stopImmediatePropagation();if(map.open)map.close();else openMap();}
+  else if(e.code==="KeyM"){e.preventDefault();e.stopImmediatePropagation();openMap();}
   else if(e.code==="KeyQ"){e.preventDefault();e.stopImmediatePropagation();openMenu("quests");}
   else if(e.code==="Escape"){if(menu.open)closeMenu();else if(map.open)map.close();}
  },true);
