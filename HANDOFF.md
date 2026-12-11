@@ -55,6 +55,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-outdoor-gym.js` | 공원, 마당 면 보행로 옆 야외 운동 기구 줄(허리 돌리기, 하늘 걷기, 철봉, 어깨 바퀴) 54개. E로 운동 체력 +6, 하루 첫 번 +4 XP. 칸 나눠 그리기. `K.outdoorGym` |
 | `campus-picnic-lawn.js` | 게임 4월 중앙도서관 앞 잔디밭(딸기파티 자리)에 돗자리 24장과 딸기 상자. 4월 밖엔 숨김, 시험 `?picnic=on`. `K.picnicLawn` |
 | `campus-welcome-banners.js` | 게임 3월 1~14일 정문, 대강당, 학생식당, 학생회관 근처 보행로를 가로지르는 입학 환영 현수막(ko/en 캔버스). 시험 `?welcome=on`. `K.welcomeBanners` |
+| `campus-plaza-planters.js` | 넓은 보행 광장 가운데 화단 의자 36개(돌 화단, 나무 걸터앉기, 작은 나무). 화단 몸통 충돌, 네 변에서 E로 쉬기(`K.plazaPlanters.seats`) |
 | `campus-sports-gear.js` | OSM pitch 면의 종목(KaistRoadData.forArea)에 맞춘 축구, 풋살 골대, 농구 골대, 테니스, 배드민턴, 배구 네트. 한 코트로 보이는 면만(campus-ground 코트 선과 같은 기준). 메시 1개, 기둥만 보행 충돌 |
 | `campus-playgrounds.js` | OSM playground 면 16곳에 미끄럼틀 놀이대, 그네, 시소, 스프링 말(지어낸 구성) 80개. 메시 1개, 기구 바닥만 보행 충돌 |
 | `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1300개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막, 출입구 화분은 제외(보행자 길과 겹침) |

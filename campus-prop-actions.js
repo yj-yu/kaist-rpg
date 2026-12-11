@@ -4,7 +4,7 @@
    - 방향 안내 기둥(campus-signposts.js): 판이 가리키는 건물 가운데 처음 보는 곳을 우선해 지도 길 안내(⚑)로 지정.
    - 분리수거함(campus-street-furniture.js): 하루에 한 곳당 한 번, 분리수거하고 경험치 8.
    - 캠퍼스 안내도(campus-map-boards.js): 큰 지도 창을 연다.
-   - 벤치, 파라솔 탁자: 잠깐 앉아 쉬면 체력 15 회복, 게임 시간 10분이 흐른다. 20초에 한 번.
+   - 벤치, 파라솔 탁자, 광장 화단 의자: 잠깐 앉아 쉬면 체력 15 회복, 게임 시간 10분이 흐른다. 20초에 한 번.
    KRPG.interactors 고리(ui.js)에 붙는다. 다른 모듈이 쓰도록 K.emit("propAction", {kind}) 를 보낸다.
    저장: localStorage "kaist.propActions.v1" {day, drink, recycled:{자리키:1}} */
 window.KRPG.onBuilt(K => {
@@ -39,7 +39,7 @@ window.KRPG.onBuilt(K => {
   function collect() {
     ready = true;
     machines = (K.cafeTerraces && K.cafeTerraces.list.machines) || [];
-    seats = ((K.streetFurniture && K.streetFurniture.list.benches) || []).concat((K.cafeTerraces && K.cafeTerraces.list.tables) || []);
+    seats = ((K.streetFurniture && K.streetFurniture.list.benches) || []).concat((K.cafeTerraces && K.cafeTerraces.list.tables) || [], (K.plazaPlanters && K.plazaPlanters.seats) || []);
     // 분리수거함은 네 통이 한 줄이라 0.9m 안에 이웃이 있는 1.15배 통을 한 자리로 묶는다.
     const rec = ((K.streetFurniture && K.streetFurniture.list.bins) || []).filter(b => b.scale === 1.15);
     for (const b of rec) {
