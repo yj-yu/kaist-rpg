@@ -80,3 +80,7 @@ KoreaWorld RPG의 서울 처리 방식(fill-building-heights, sample-rooftop-col
 python3 tools/build_daejeon_roof_colors.py --imagery /tmp/esri
 python3 tools/fill_daejeon_heights.py   # 타일을 고치고 index.version을 다시 계산한다
 ```
+
+## 먼 풍경
+
+`daejeon-overview.js`가 아직 불러오지 않은 타일 자리에 높이 15 m 넘는 건물(휴대폰은 25 m)을 돌린 상자로 그린다(InstancedMesh 하나, 지붕은 항공사진 표본 색). 자료는 `python3 tools/build_daejeon_overview.py`가 타일과 지붕 색에서 만드는 `content/daejeon/overview.bin`(약 230 KB, 시내에 처음 들어갈 때 받음). 타일이나 지붕 색을 다시 만들면 이것도 다시 만든다. `?overview=off`로 끈다.
