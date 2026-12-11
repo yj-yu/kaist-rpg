@@ -2,7 +2,7 @@
 
 content/daejeon/overview.bin (리틀 엔디언)
   머리 16바이트: "DJOV", u32 개수, f32 x0, f32 z0 (좌표 원점)
-  건물마다 12바이트: u16 x, u16 z (원점에서 0.5 m 단위), u8 길이, u8 폭 (0.5 m 단위, 최대 127 m),
+  건물마다 12바이트: u16 x, u16 z (원점에서 1 m 단위, 대전 전체 약 37 km를 담음), u8 길이, u8 폭 (0.5 m 단위, 최대 127 m),
                      u8 각도 (0~180도를 0~255로), u8 높이 (1 m 단위), u8 유형(0 아파트, 1 사무, 2 기타),
                      u8 지붕색 r g b (항공사진 표본 content/daejeon/roofs, 없으면 0 0 0)
 가까운 타일이 들어오면 게임은 그 자리의 상자를 숨긴다(daejeon-overview.js).
@@ -47,7 +47,7 @@ x0 = min(r[0] for r in rows) - 1
 z0 = min(r[1] for r in rows) - 1
 out = bytearray(b'DJOV' + struct.pack('<Iff', len(rows), x0, z0))
 for cx, cz, L, W, ang, h, kind, rgb in rows:
-    out += struct.pack('<HHBBBBB3B', min(65535, round((cx - x0) * 2)), min(65535, round((cz - z0) * 2)),
+    out += struct.pack('<HHBBBBB3B', min(65535, round(cx - x0)), min(65535, round(cz - z0)),
                        min(255, round(L * 2)), min(255, round(W * 2)), round(ang / 180 * 255) % 256,
                        min(255, round(h)), kind, *rgb)
 open(os.path.join(D, 'overview.bin'), 'wb').write(bytes(out))
