@@ -329,6 +329,11 @@
       else K.emit("act");
     }
     function toggleGoose(){ if(card.hidden && !document.querySelector("dialog[open]")) K.waterbirds?.toggleGoose(); }
+    function tryJump() {
+      if (card.hidden && !document.querySelector("dialog[open]") && !P.jumping &&
+          !K.vehicles.active && !K.vehicles.transition && !K.combat.down && !K.combat.recovering &&
+          !K.waterbirds?.possessed && !K.gooseCinema?.active) jumpVelocity = 5.2;
+    }
     addEventListener("keydown", e => {
       if (e.target.matches?.("input, textarea, select, [contenteditable=true]") || document.querySelector("dialog[open]")) return;
       if (e.code === "Escape") return K.emit("close");
@@ -337,7 +342,7 @@
       if (e.code === "Space" && card.hidden && K.vehicles.active) e.preventDefault();
       else if (e.code === "Space" && card.hidden && !document.querySelector("dialog[open]")) {
         e.preventDefault();
-        if (!e.repeat && !P.jumping && !K.vehicles.transition && !K.combat.down && !K.combat.recovering && !K.waterbirds?.possessed) jumpVelocity = 5.2;
+        if (!e.repeat) tryJump();
         return;
       }
       // A held key must not restart movement after focus or visibility cleared input.
@@ -449,6 +454,10 @@
     // The brake and punch share a button. A press in one mode must not fire in another.
     const footActionContext = () => K.waterbirds?.possessed ? "goose" : "foot";
     bindAction(strike, punch, () => K.vehicles.active || K.vehicles.transition ? null : footActionContext());
+    const jumpButton = document.getElementById("b-jump");
+    // The second finger does not generate a compatibility click while the first holds the stick.
+    jumpButton.addEventListener("pointerdown", e => { if (e.button === 0) tryJump(); });
+    jumpButton.addEventListener("click", e => { if (e.detail === 0) tryJump(); });
     for (const button of document.querySelectorAll("[data-fleet]")) {
       const control = button.dataset.fleet;
       if (control === "roof") {

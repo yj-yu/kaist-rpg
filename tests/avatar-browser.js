@@ -343,7 +343,8 @@ function checkVehicleControlCapture(source){
  const K={vehicles:{active:vehicle,transition:null,setSpecial(c,on){special[c]=on;if(c==="roof"&&on)roofToggles++;}}};
  const make=(fleet)=>({dataset:{fleet},events:{},style:{},fail:false,captures:[],contains(target){return target===this;},addEventListener(n,f){(this.events[n]??=[]).push(f);},setPointerCapture(id){if(this.fail)throw Error("inactive pointer");this.captures.push(id);},fire(n,id,button=0,detail=1){for(const f of this.events[n]||[])f({pointerId:id,button,detail,clientX:50,clientY:10,timeStamp:0});},getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}});
  const strikeEl=make(),lift=make("lift"),boost=make("boost"),roof=make("roof"),act=make(),stick=make(),knob={style:{}};
- let sid=null,sv={x:0,y:0};const touchy=true,docEvents={},document={getElementById(id){return id==="b-punch"?strikeEl:act;},querySelectorAll(){return [lift,boost,roof];},addEventListener(n,f){docEvents[n]=f;}};
+ const jumpEl=make(),tryJump=()=>{};
+ let sid=null,sv={x:0,y:0};const touchy=true,docEvents={},document={getElementById(id){return id==="b-punch"?strikeEl:id==="b-jump"?jumpEl:act;},querySelectorAll(){return [lift,boost,roof];},addEventListener(n,f){docEvents[n]=f;}};
  let punches=0,interactions=0;
  const punch=()=>{punches++;},interact=()=>{interactions++;},recordInput=()=>{};
  `+source.slice(a,b)+source.slice(c,d)+`
@@ -434,7 +435,7 @@ function checkVehicleControlCapture(source){
 
 function checkKeyboardBrakeOwnership(source){
  const a=source.indexOf('    const fleetKeys ='),b=source.indexOf('    function punch()',a);
- const c=source.indexOf('    addEventListener("keydown", e => {',b),d=source.indexOf('    const cv =',c);
+ const c=source.indexOf('    function tryJump()',b),d=source.indexOf('    const cv =',c);
  const brake=source.match(/K\.vehicles\.drive\(dt, clamp\(input\.x\), clamp\(-input\.z\), (.*)\);/);
  if([a,b,c,d].some(i=>i<0)||!brake)throw Error("keyboard brake handlers not found");
  const run=new Function("assert",`
