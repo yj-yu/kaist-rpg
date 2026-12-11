@@ -21,6 +21,24 @@ function runStoryTests(src,data,campus,ui,html,rules){
  let a=Q.status().active;t.move(a.building);ok(Q.answer(a.id,a.step,0,a.building),"step 1");ok(Q.status().active.step===1,"progress");
  t=boot("en",t.snapshot());Q=t.Q;ok(Q.status().active.step===1,"reload progress");ok(Q.status().active.title===data.quests[0].title[1],"English localization");ok(Q.cancel(),"cancel");ok(!Q.status().active,"clear active");
  t=boot("ko",t.snapshot());Q=t.Q;
+ // Upgrade a real v1 single-story save, then keep two independent checkpoints.
+ const key="kaist.campus-stories.v1",branch=data.quests.find(q=>q.id==="rainbow-campus");
+ mem.set(key,JSON.stringify({active:"rainbow-campus",step:1,decision:null}));
+ t=boot("ko");Q=t.Q;a=Q.status().active;t.move(a.building);
+ const alternate=Q.choices(a.id,1).indexOf(branch.steps[1].wrong[0]);
+ ok(Q.answer(a.id,1,alternate,a.building),"alternate branch chosen");
+ ok(Q.pause()&&!Q.pause()&&!Q.status().active,"pause once");
+ ok(Q.start("arrival")&&Q.pause(),"bookmark second story");
+ const serialized=JSON.parse(mem.get(key));serialized.paused.push({active:"missing",step:0},{active:"math",step:999},null);
+ mem.set(key,JSON.stringify(serialized));
+ t=boot("en");Q=t.Q;ok(Q.status().paused===2,"discard invalid bookmarks only");
+ const archived=Q.list().find(q=>q.id===branch.id);
+ ok(archived.pausedStep===2&&archived.building.b.d==="E9"&&archived.decision===branch.steps[1].altEnding[1],"resume destination and translated branch");
+ ok(Q.start("arrival")&&!Q.start(branch.id),"one tracked story");ok(Q.cancel()&&Q.status().paused===1,"abandon one, keep the other");
+ t=boot("ko");Q=t.Q;ok(Q.start(branch.id)&&Q.status().active.decision===branch.steps[1].altEnding[0],"resume saved alternate outcome");
+ a=Q.status().active;t.move(a.building);ok(Q.answer(a.id,2,0,a.building),"finish resumed story");
+ ok(t.xp===40+20*branch.steps.length&&!Q.start(branch.id)&&Q.status().paused===0,"one reward after resume");
+ mem.delete(key);t=boot();Q=t.Q;
  const pending=new Set(data.quests.map(q=>q.id));let xp=0,steps=0;
  while(pending.size){
   const q=Q.list().find(q=>pending.has(q.id)&&q.unlocked);ok(!!q,"dependency graph");
