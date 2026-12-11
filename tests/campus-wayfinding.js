@@ -9,6 +9,56 @@ module.exports=async({browser,base})=>{
    await page.goto(base+"?gfx=low&lang="+lang,{waitUntil:"commit"});
    await page.waitForFunction(()=>window.__g?.campusStories?.status().ready,null,{timeout:120000});
    await page.evaluate(()=>__g.closeCard());
+   if(lang==="ko"){
+    const samples=await page.evaluate(async()=>{
+     const K=window.__g, panel=window.Panels.get("mini");
+     let paints=0;
+     const countPaint=()=>paints++;
+     K.miniHooks.push(countPaint);
+     function sample(){
+      paints=0;
+      return new Promise((resolve,reject)=>{
+       const timeout=setTimeout(()=>reject(Error("Minimap frame sampling timed out")),20000);
+       let frames=0;
+       const afterUI=(_dt,_now,_wall,finalStep)=>{
+        if(!finalStep || ++frames<5)return;
+        K.frameHooks.splice(K.frameHooks.indexOf(afterUI),1);
+        clearTimeout(timeout);resolve(paints);
+       };
+       K.frameHooks.push(afterUI);
+      });
+     }
+     try{
+      panel.minimize(false);const visible=await sample();
+      panel.minimize(true);const hidden=await sample();
+      panel.minimize(false);return [visible,hidden,await sample()];
+     }finally{K.miniHooks.splice(K.miniHooks.indexOf(countPaint),1);}
+    });
+    assert.deepEqual(samples,[5,0,5]);
+    const courtyards=await page.evaluate(()=>{
+     const K=window.__g, found=K.buildings.filter(b=>b.holes.length);
+     for(const building of found){
+      const canvas=document.createElement("canvas"), size=128;
+      canvas.width=canvas.height=size;
+      const ctx=canvas.getContext("2d"), [l,t,r,b]=building.box;
+      const s=120/Math.max(r-l,b-t), x=(l+r)/2, z=(t+b)/2;
+      window.KaistMapLayer({},[building])(ctx,{s,x,z},size,size);
+      const pixels=ctx.getImageData(0,0,size,size).data;
+      for(const ring of building.holes){
+       const shape=new Path2D();
+       ring.forEach(([px,pz],i)=>shape[i?"lineTo":"moveTo"]((px-x)*s+64,(pz-z)*s+64));shape.closePath();
+       let clear=false;
+       for(let j=0;j<size && !clear;j++)for(let i=0;i<size;i++){
+        if(!pixels[(j*size+i)*4+3] && ctx.isPointInPath(shape,i+.5,j+.5)){clear=true;break;}
+       }
+       if(!clear)throw Error("Courtyard filled: "+(building.b.d||building.b.osm));
+      }
+     }
+     return found.length;
+    });
+    assert.ok(courtyards>0);
+    console.log("Courtyard footprints verified:",courtyards,"/ five-frame minimap paints:",samples);
+   }
    await page.locator("#hx-quest").click();
    const q=await page.evaluate(()=>__g.campusStories.list().find(q=>q.unlocked&&!q.done));
    await page.locator("#gk-story-search").fill(q.npc);

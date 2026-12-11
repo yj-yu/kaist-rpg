@@ -287,7 +287,9 @@
 
     // 가까운 건물 찾기(4프레임에 한 번)
     let near = null, f = 0;
-    K.onFrame(() => {
+    const hud=$("hud"), card=$("card");
+    let miniPanel;
+    K.onFrame((_dt, _end, _wallDt, finalStep=true) => {
       if ((f++ & 3) === 0) {
         const P = K.player; let best = null, bd = 6;
         for (const B of K.buildingsNear(P.pos.x, P.pos.z, 8)) { const d = K.distToBuilding(B, P.pos.x, P.pos.z); if (d < bd) { bd = d; best = B; } }
@@ -329,7 +331,11 @@
         if(msg && h.textContent!==msg)h.textContent=msg;
         h.hidden = !msg || !!K.vehicles.transition || K.combat.down || K.combat.recovering || !$("card").hidden;
       }
-      drawMini();
+      if (finalStep && !hud.hidden && card.hidden) {
+        // The HUD adapter creates the minimap panel after this build hook.
+        miniPanel ||= $("gk-mini-panel");
+        if (!miniPanel?.classList.contains("pn-min")) drawMini();
+      }
     });
   });
 })();

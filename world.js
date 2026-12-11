@@ -191,7 +191,7 @@
         const steps = Math.ceil(duration / .05), dt = duration / steps, wallDt = elapsed / steps;
         for (let i = 1; i <= steps; i++) {
           const end = now - (steps - i) * wallDt * 1000;
-          for (const fn of K.frameHooks) { try { fn(dt, end, wallDt); } catch (e) { console.error(e); } }
+          for (const fn of K.frameHooks) { try { fn(dt, end, wallDt, i === steps); } catch (e) { console.error(e); } }
         }
       }
       renderer.render(scene, camera);
