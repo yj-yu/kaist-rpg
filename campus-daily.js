@@ -2,7 +2,7 @@
    - 기기 날짜(현지 자정 기준)마다 과제 묶음에서 세 개를 고른다. 같은 날이면 누구나 같은 세 개.
    - 과제는 이미 있는 이벤트와 상태만 본다: visit(건물 종류, 구역), lore, campusStory, arcadeWin, emoteSent, 걷기 거리, 탈것 거리.
    - 하나 끝낼 때마다 XP, 셋 다 끝내면 보너스 XP와 연속 출석(스트릭). 메쉬, 네트워크 없음. 0.5초마다 거리만 잰다.
-   저장: localStorage "kaist.daily.v1" {day, prog:{id:n}, done:{id:1}, bonus, streak, last, best}
+   저장: localStorage "kaist.daily.v1" {day, prog:{id:n}, done:{id:1}, counted:{taskAndBuilding:1}, bonus, streak, last, best}
    API: KRPG.daily = { today(), open(), state }  끄기: ?daily=0 */
 (function () {
   "use strict";
@@ -11,10 +11,10 @@
   const KEY = "kaist.daily.v1";
   const dayNo = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
   const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
-  let S = { day: -1, prog: {}, done: {}, bonus: false, streak: 0, last: -1, best: 0 };
+  let S = { day: -1, prog: {}, done: {}, counted: {}, bonus: false, streak: 0, last: -1, best: 0 };
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "null");
-    if (record(s)) S = { ...S, ...s, prog: record(s.prog) ? s.prog : {}, done: record(s.done) ? s.done : {} };
+    if (record(s)) S = { ...S, ...s, prog: record(s.prog) ? s.prog : {}, done: record(s.done) ? s.done : {}, counted: record(s.counted) ? s.counted : {} };
   } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
 
@@ -62,21 +62,26 @@
     // 지도에 그 종류 건물이 모자라면 그 과제는 빼고 고른다
     const usable = POOL.filter(q => q.kind ? inside.filter(B => B.b.k === q.kind).length >= q.goal
       : q.zone ? inside.filter(B => (B.b.d || "")[0] === q.zone).length >= q.goal : true);
-    let today = [], counted = {};
-
-    function roll() {
-      const d = dayNo();
+    let today = [];
+    let lx = null, lz = null, acc = 0, walkAcc = 0, rideAcc = 0;
+    function roll(d) {
       if (S.day !== d) {
         // 어제 다 끝냈으면 스트릭 유지, 하루 넘게 비면 끊긴다
         if (S.last >= 0 && d - S.last > 1) S.streak = 0;
-        S.day = d; S.prog = {}; S.done = {}; S.bonus = false; counted = {}; save();
+        S.day = d; S.prog = {}; S.done = {}; S.counted = {}; S.bonus = false;
+        lx = lz = null; walkAcc = rideAcc = 0;
+        save();
       }
       today = pick(d, usable);
     }
-    roll();
+    roll(dayNo());
+    function syncDay() {
+      const day = dayNo();
+      if (S.day === day) return;
+      roll(day); render();
+    }
 
     function bump(q, n) {
-      if (S.day !== dayNo()) { roll(); render(); }
       if (!today.includes(q) || S.done[q.id]) return;
       S.prog[q.id] = Math.min(q.goal, (S.prog[q.id] || 0) + n);
       if (S.prog[q.id] >= q.goal) {
@@ -99,20 +104,22 @@
     // 건물 방문: 같은 날 같은 건물은 한 번만 센다
     K.on("visit", ({ B }) => {
       if (!B || !B.b.in) return;
+      syncDay();
       const key = K.rpg.key(B);
       for (const q of today) {
+        if (S.done[q.id]) continue;
         if (!(q.kind ? B.b.k === q.kind : q.zone ? (B.b.d || "")[0] === q.zone : false)) continue;
         const mark = q.id + ":" + key;
-        if (counted[mark]) continue;
-        counted[mark] = 1; bump(q, 1);
+        if (S.counted[mark]) continue;
+        S.counted[mark] = 1; bump(q, 1);
       }
     });
-    for (const q of POOL) if (q.ev) K.on(q.ev, () => bump(q, 1));
+    for (const q of POOL) if (q.ev) K.on(q.ev, () => { syncDay(); bump(q, 1); });
 
     // 걷기, 탈것 거리: 0.5초마다 위치 차이를 잰다. 순간이동(문, 여행)처럼 큰 점프는 버린다.
-    let lx = null, lz = null, acc = 0, walkAcc = 0, rideAcc = 0;
     K.onFrame(dt => {
       acc += dt; if (acc < .5) return; acc = 0;
+      syncDay();
       const p = K.player && K.player.pos; if (!p) return;
       if (lx === null) { lx = p.x; lz = p.z; return; }
       const d = Math.hypot(p.x - lx, p.z - lz); lx = p.x; lz = p.z;
@@ -161,7 +168,7 @@
       dialog.append(h, sub, ul, ft);
     }
     function open() {
-      if (S.day !== dayNo()) roll();
+      syncDay();
       if (!dialog) {
         dialog = document.createElement("dialog"); dialog.id = "daily"; dialog.setAttribute("aria-labelledby", "daily-title");
         dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
@@ -171,7 +178,11 @@
       render();
     }
     if (K.addButton) K.addButton("daily", "📅", L("오늘의 챌린지", "Daily challenges"), open);
-    K.daily = { today: () => today.map(q => ({ id: q.id, goal: q.goal, prog: S.prog[q.id] || 0, done: !!S.done[q.id] })), open, state: S, bump: (id, n) => { const q = today.find(x => x.id === id); if (q) bump(q, n || 1); } };
+    K.daily = {
+      today() { syncDay(); return today.map(q => ({ id: q.id, goal: q.goal, prog: S.prog[q.id] || 0, done: !!S.done[q.id] })); },
+      open, state: S,
+      bump(id, n) { syncDay(); const q = today.find(q => q.id === id); if (q) bump(q, n || 1); }
+    };
     // 첫 접속이면 한 번 알려 준다
     setTimeout(() => { if (!today.some(q => S.prog[q.id])) K.toast?.("📅 " + L("오늘의 챌린지가 새로 나왔어요 (내 생활 메뉴)", "New daily challenges are up (My life menu)")); }, 6000);
   });
