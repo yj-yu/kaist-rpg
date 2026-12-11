@@ -135,13 +135,27 @@ K.onBuilt(()=>{
     if(focused){box.tabIndex=-1;box.focus();}
    })));
   }else{
-   const candidates=(bySite.get(B)||[]).filter(q=>!done(q)&&unlocked(q));
-   if(!candidates.length||q)return;
+   if(q)return;
+   const candidates=[];
+   for(const [id,bookmark] of paused){
+    const quest=byId.get(id);
+    if(buildings.get(quest.steps[bookmark.step].site)===B)candidates.push(quest);
+   }
+   candidates.push(...(bySite.get(B)||[]).filter(q=>!paused.has(q.id)&&!done(q)&&unlocked(q)));
+   if(!candidates.length)return;
    box.append(el("strong",L("📜 이곳의 이야기 (창작)","📜 Stories here (fictional)")));
    const select=document.createElement("select");select.setAttribute("aria-label",L("이야기 선택","Choose a story"));
-   for(const q of candidates){const o=el("option",P(q.title));o.value=q.id;select.append(o);}
-   const preview=el("p","");const update=()=>{const s=byId.get(select.value);preview.textContent=P(s.npc)+": "+P(s.steps[0].text);};select.addEventListener("change",update);update();
-   box.append(select,preview,btn(L("퀘스트 수락","Accept quest"),()=>{if(start(select.value))attach(B);}));
+   for(const q of candidates){
+    const o=el("option",(paused.has(q.id)?L("보류: ","Paused: "):"")+P(q.title));o.value=q.id;select.append(o);
+   }
+   const preview=el("p",""),startButton=btn("",()=>{if(start(select.value))attach(B);});
+   const update=()=>{
+    const quest=byId.get(select.value),bookmark=paused.get(quest.id);
+    preview.textContent=P(quest.npc)+": "+P(quest.steps[bookmark?.step??0].text);
+    startButton.textContent=bookmark?L("이어서 하기","Resume story"):L("퀘스트 수락","Accept quest");
+   };
+   select.addEventListener("change",update);update();box.append(select,preview,startButton);
+
   }
   box.querySelector("strong")?.setAttribute("tabindex","-1");
   row.before(box);return box;
