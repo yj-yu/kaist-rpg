@@ -263,6 +263,8 @@
       list: () => npcs.map(n => ({ id: n.id, met: !!S.met[n.id], done: !!S.done[n.id], here: !!n.at, step: n.id in S.q ? S.q[n.id] : null })),
       spot: id => { const n = npcs.find(x => x.id === id); return n && n.spots.map(s => ({ b: s.b, h: s.h, x: s.x, z: s.z, yaw: s.yaw })); },
       near: () => near && near.id,
+      // 지금 나와 있는 인물 자리(미니맵 표시용)
+      present: () => npcs.filter(n => n.at).map(n => ({ id: n.id, x: n.at.x, z: n.at.z, emoji: n.emoji, met: !!S.met[n.id] })),
       // 소문: 아직 못 만난 인물 하나의 힌트(보행자 대화에서 쓴다)
       rumor: () => { const u = npcs.filter(n => !S.met[n.id]); return u.length ? P(u[Math.floor(Math.random() * u.length)].hint) : null; }
     };

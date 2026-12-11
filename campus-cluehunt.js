@@ -160,6 +160,8 @@
       render();
     }
     if (K.addButton) K.addButton("cluehunt", "🗺️", L("보물찾기", "Treasure hunt"), open);
-    K.cluehunt = { course: () => course.map(c => c.B.b.d), open, get state() { return S; } };
+    // 미니맵 표시: 암호를 풀어 알게 된 다음 장소만(첫 장소는 수수께끼라 숨긴다)
+    const target = () => { if (S.done || S.solved || !S.step) return null; const B = course[S.step]?.B; return B && { x: B.c[0], z: B.c[1] }; };
+    K.cluehunt = { course: () => course.map(c => c.B.b.d), open, target, get state() { return S; } };
   });
 })();
