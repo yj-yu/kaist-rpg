@@ -11,7 +11,7 @@
     const pixels = new Uint8Array(tile * tile * rows * 4).fill(255);
     const glass = [125,155,167], sky = [157,178,188], frame = [198,197,188];
     const recess = [119,126,127], sill = [200,196,185];
-    for (let style=1; style<=5; style++) for (let upper=0; upper<=1; upper++) {
+    for (let style=1; style<=6; style++) for (let upper=0; upper<=1; upper++) {
       const row = (style-1)*2 + upper;
       function rect(x,y,w,h,rgb) {
         for (let j=y; j<y+h; j++) for (let i=x; i<x+w; i++) {
@@ -30,6 +30,9 @@
         rect(1,4,30,4,sill); rect(1,8,30,1,recess);
         windowBay(4,12,14,13); rect(21,10,8,20,frame);
         rect(22,12,6,16,recess); rect(23,13,4,10,glass);
+      } else if (style===6 && !upper) { // display-only bay, also used on secondary walls
+        rect(1,4,30,4,sill); rect(1,8,30,1,recess);
+        windowBay(4,12,24,13);
       } else if (style===5) {
         rect(8,upper?10:8,16,upper?8:20,sill);
         for (let y=upper?11:10; y<(upper?17:27); y+=3) rect(9,y,14,1,recess);
@@ -38,7 +41,7 @@
         rect(9,upper?5:7,1,upper?18:21,frame); rect(23,upper?5:7,1,upper?18:21,frame);
         if (style===4) rect(0,27,32,2,sill);
       } else {
-        windowBay(5,upper?7:9,style===2?22:16,upper?14:13);
+        windowBay(5,upper?7:9,style===2 || style===6?22:16,upper?14:13);
       }
     }
     const texture = new T.DataTexture(pixels,tile,tile*rows);
@@ -55,15 +58,17 @@
       const {p,h,fl}=building, style=styles[building.style];
       if (!style || !Number.isInteger(fl) || fl<1 || fl>256) continue;
       const base=top-h, floorHeight=h/fl;
+      const lengths=p.map(([x,z],i)=>Math.hypot(p[(i+1)%p.length][0]-x,p[(i+1)%p.length][1]-z));
+      const front=style===2 ? lengths.indexOf(Math.max(...lengths)) : -1;
       for (let i=0; i<p.length; i++) {
-        const a=p[i], b=p[(i+1)%p.length], length=Math.hypot(b[0]-a[0],b[1]-a[1]);
+        const length=lengths[i];
         if (length<2) continue;
         const bays=Math.min(1023,Math.max(1,Math.round(length/bayWidth[style])));
         for (let k=0;k<6;k++) {
           const ix=first+i*6+k;
           data[ix*3]=(k===2 || k>=4)?bays*scale:0;
           data[ix*3+1]=Math.max(-32768,Math.round((pos.getY(ix)-base)/floorHeight*scale));
-          data[ix*3+2]=style;
+          data[ix*3+2]=style===2 && i!==front ? 6 : style;
         }
       }
     }
@@ -84,6 +89,7 @@
           if (vCityFacade.z>0.5 && vCityFacade.y>=0.0 && vCityFacade.w<110.0) {
             vec2 bay=fract(vCityFacade.xy);
             float row=(vCityFacade.z-1.0)*2.0+step(1.0,vCityFacade.y);
+            if (row==2.0 && mod(floor(vCityFacade.x),3.0)>0.5) row=10.0;
             vec2 uv=vec2((bay.x*30.0+1.0)/32.0, (row+(1.0-bay.y)*0.9375+0.03125)/16.0);
             vec3 ink=texture2D(cityWindowAtlas,uv).rgb;
             diffuseColor.rgb*=mix(ink,vec3(1.0),smoothstep(65.0,110.0,vCityFacade.w));

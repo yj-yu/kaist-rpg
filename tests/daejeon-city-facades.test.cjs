@@ -9,10 +9,11 @@ test("signed wall coordinates follow source floors across a sloping foundation; 
   for(let face=0;face<3;face++)for(const h of y)positions.push(0,h,0);
   positions.push(0,13,0, 0,13,0, 0,13,0);
   geo.setAttribute("position",new T.Float32BufferAttribute(positions,3));
-  facades.attach(T,geo,[{first:0,top:13,building:{p:[[0,0],[8.4,0],[0,1]],h:8,fl:2,style:"shop"}}]);
+  facades.attach(T,geo,[{first:0,top:13,building:{p:[[0,0],[8.4,0],[1,1]],h:8,fl:2,style:"shop"}}]);
   const a=geo.getAttribute("cityFacade");
   assert.equal(a.array.byteLength,6*21);
   assert.deepEqual(Array.from(a.array.slice(0,18)),[0,-16,2, 0,64,2, 64,64,2, 0,-16,2, 64,64,2, 64,0,2]);
+  assert.equal(a.getZ(6),6,"secondary shop walls have display panes without a repeated entrance");
   assert.ok(a.array.slice(12*3).every(x=>x===0),"short edge and roof remain plain");
 });
 
