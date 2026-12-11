@@ -42,3 +42,7 @@ The per-building roof colours in `roofs/` were measured from [Esri World Imagery
 ## Street life
 
 `life/footfall.json` holds mean hourly boardings and alightings per Line 1 station on weekdays and weekends, derived by `tools/build_daejeon_footfall.py` from the Daejeon Transit Corporation [hourly ridership file](https://www.data.go.kr/data/15060591/fileData.do) (January to November 2026, KOGL Type 1). The game uses it for the time-of-day pedestrian curve and station crowds; neighbourhood differences are estimated from shop records, bus stops and land use.
+
+## 시내버스 노선
+
+`bus/routes.json`은 [대전광역시_노선정보조회](https://www.data.go.kr/data/15157896/openapi.do)(공공데이터포털, 이용허락범위 제한 없음)의 노선 141개, 정류소 순서와 좌표, 배차 간격, 첫차와 막차 시각을 2026-12-12에 받아 `tools/build_daejeon_bus.py`로 타일 도로망에 맞춰 만든 경로다. 게임 속 버스 위치는 이 시간표로 계산한 것이고 실시간 위치가 아니다.
