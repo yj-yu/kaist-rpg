@@ -15,9 +15,9 @@ function run(source, assert) {
     const document = {hidden:false,addEventListener:(name,fn)=>doc[name]=fn};
     const localStorage = {setItem(key,value){if(blocked)throw Error("storage denied"); writes.push([key,JSON.parse(value)]);}};
     const api = new Function("P","K","document","localStorage","addEventListener",
-      "let checkSpawn = true, pendingIndoorRestore = null; const canRestoreIndoor = () => true;\n"+
+      "let checkSpawn = true, pendingIndoorRestore = null, pendingCityRestore = null; const canRestoreIndoor = () => true;\n"+
       source.slice(start,end)+"\nreturn {frame(dt,entry=K.vehicles.transition){"+
-      source.slice(frameStart,frameEnd)+"},spawn(v){checkSpawn=v;},indoor(v){pendingIndoorRestore=v;}};")(
+      source.slice(frameStart,frameEnd)+"},spawn(v){checkSpawn=v;},indoor(v){pendingIndoorRestore=v;},city(v){pendingCityRestore=v;}};")(
       P,K,document,localStorage,(name,fn)=>win[name]=fn);
     return {...api,P,K,writes,exit:()=>win.pagehide?.(),hidden:v=>{document.hidden=v;doc.visibilitychange?.();},
       move:(x,z,yaw)=>{P.pos.x=x;P.pos.z=z;P.yaw=yaw;},last:()=>writes.at(-1)?.[1]};
@@ -40,16 +40,17 @@ function run(source, assert) {
   check(a.writes.length===2,"existing strict three-second threshold");
   a.frame(.01);check(a.writes.length===3&&a.last().x===25,"normal periodic save still works");
   a.exit();check(a.writes.length===3,"no duplicate directly after periodic save");
-  for(const mode of ["indoor","spawn","entry","down","goose"]){
+  for(const mode of ["indoor","city","spawn","entry","down","goose"]){
     a=boot();a.spawn(false);a.frame(.25);
     if(mode==="indoor")a.indoor({});
+    if(mode==="city")a.city({});
     if(mode==="spawn")a.spawn(true);
     if(mode==="entry")a.K.vehicles.transition={};
     if(mode==="down")a.K.combat.down=true;
     if(mode==="goose")a.K.waterbirds.possessed=true;
     a.hidden(true);a.exit();
     check(a.writes.length===0,"skip transient state on exit: "+mode);
-    a.hidden(false);a.spawn(false);a.indoor(null);a.K.vehicles.transition=null;
+    a.hidden(false);a.spawn(false);a.indoor(null);a.city(null);a.K.vehicles.transition=null;
     a.K.combat.down=false;a.K.waterbirds.possessed=false;
     a.move(30,70,1);a.frame(.25);a.exit();
     check(a.writes.length===1&&a.last().x===30,"save resumes after transient state: "+mode);

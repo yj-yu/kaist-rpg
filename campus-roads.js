@@ -1136,20 +1136,25 @@
       }
       return false;
     };
-    K.roadAt = (x, z) => {
-      let owner = null,
+    // A walker on a mapped lower path can pass underneath a high bridge. Unhinted
+    // queries keep the upper surface for vehicles, map tools and spawn selection.
+    K.roadAt = (x, z, previousGroundY = Infinity) => {
+      const ceiling = previousGroundY + .8;
+      let reachable = false, owner = null,
         high = -Infinity,
         priority = -Infinity;
       for (const o of grid.near([x, z, x, z])) {
         const f = o.feat,
           order = f.layer * 5 + (f.island ? 3 : f.drive ? 2 : f.tag.area ? 1 : 0);
-        if (order < priority || !contains(o.p, x, z)) continue;
+        if ((reachable && order < priority) || !contains(o.p, x, z)) continue;
         const y = o.stepHeight ? o.stepHeight([x, z]) : f.height([x, z]);
-        if (order > priority || y > high) {
-          priority = order;
-          high = y;
-          owner = f;
-        }
+        const candidateReachable = !f.bridge || y <= ceiling;
+        if (reachable && !candidateReachable) continue;
+        if (candidateReachable === reachable && (order < priority || (order === priority && y <= high))) continue;
+        reachable = candidateReachable;
+        priority = order;
+        high = y;
+        owner = f;
       }
       if (owner?.drive)
         for (const h of humps.near([x, z, x, z])) {

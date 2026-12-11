@@ -1,220 +1,1523 @@
 {
-  "about": "KAIST 특수 인물 (campus-specials.js). 모두 지어낸 인물이고 별명만 쓴다. 문장은 [한국어, English] 짝. haunts.b는 campus.json 건물 번호, h는 게임 시각 [시작, 끝)이며 24를 넘으면 다음 날 새벽. quest.kind: visit(sites를 차례로 E로 들르기) 또는 quiz(answer는 options 번호).",
-  "npcs": [
+ "about": "KAIST 특수 인물 (campus-specials.js). 모두 지어낸 인물이고 별명만 쓴다. 문장은 [한국어, English] 짝. haunts.b는 campus.json 건물 번호, h는 게임 시각 [시작, 끝)이며 24를 넘으면 다음 날 새벽. quest.kind: visit(sites를 차례로 E로 들르기), quiz(answer는 options 번호) fish(연못에서 count번 낚기, campus-fishing.js) 또는 legend(괴담 count개 살피기, campus-legends.js).",
+ "npcs": [
+  {
+   "id": "oracle",
+   "emoji": "🔮",
+   "jacket": "#4b2a6b",
+   "name": [
+    "학식 메뉴 예언가",
+    "The Cafeteria Oracle"
+   ],
+   "tag": [
+    "내일 점심을 봅니다",
+    "Sees tomorrow's lunch"
+   ],
+   "haunts": [
     {
-      "id": "oracle", "emoji": "🔮", "jacket": "#4b2a6b",
-      "name": ["학식 메뉴 예언가", "The Cafeteria Oracle"],
-      "tag": ["내일 점심을 봅니다", "Sees tomorrow's lunch"],
-      "haunts": [{ "b": "N11", "h": [11, 14] }, { "b": "W2", "h": [17, 19.5] }],
-      "hint": ["점심때 학생식당 앞에서 빈 식판을 수정구처럼 들여다보는 사람이 있다던데.", "At lunchtime someone outside the student cafeteria stares into an empty tray like a crystal ball."],
-      "lines": [
-        ["멈춰라, 배고픈 자여. 너의 식판에서 내일이 보인다. 잠깐, 이건 어제 묻은 카레네.", "Halt, hungry one. In your tray I see tomorrow. Wait, no. That's yesterday's curry."],
-        ["또 왔구나. 오늘의 예언: 줄이 길면 맛있고, 줄이 짧으면 네가 일찍 온 거다.", "You again. Today's prophecy: a long line means it's good, a short line means you're early."],
-        ["사실 나도 메뉴판을 미리 볼 뿐이야. 하지만 그걸 예언이라 부르면 더 맛있잖아.", "Honestly, I just read the menu board early. But calling it prophecy makes it taste better."],
-        ["너에게만 말하지. 금요일 저녁 메뉴는 늘 수수께끼다. 그게 우주의 질서야.", "Only for you: Friday dinner is always a mystery. That is the order of the universe."]
-      ],
-      "quest": { "kind": "visit", "xp": 90, "sites": ["N11", "W2", "E5"],
-        "ask": ["세 식당의 줄 길이를 조사해 와 다오. 학생식당, 서측 학생회관, 교직원회관 순서로.", "Survey the lines at three cafeterias for me: the student cafeteria, West Student Union, then the Faculty Club."],
-        "done": ["완벽한 자료다. 이걸로 내일 예언 적중률이 3% 오를 것이다.", "Perfect data. My accuracy tomorrow just rose by 3%."],
-        "gift": ["예언가의 숟가락", "The Oracle's spoon"] }
+     "b": "N11",
+     "h": [
+      11,
+      14
+     ]
     },
     {
-      "id": "grad7", "emoji": "🧪", "jacket": "#6b7280",
-      "name": ["졸업 예정 7년차", "Graduating Any Year Now"],
-      "tag": ["다음 학기엔 진짜 졸업", "Next semester, for real"],
-      "haunts": [{ "b": "N5", "h": [21, 27] }, { "b": "E6-5", "h": [13, 17] }],
-      "hint": ["밤늦게 기초실험연구동 앞에서 '이번엔 진짜'라고 중얼거리는 사람이 있다.", "Late at night someone outside the Basic Research Lab mutters 'this time for real'."],
-      "lines": [
-        ["어, 학부생이구나. 나도 한때 너처럼 밤 열 시에 집에 갔었지.", "Oh, an undergrad. I too once went home at ten p.m."],
-        ["실험은 잘 돼. 문제는 잘 되는 이유를 모르겠다는 거야.", "The experiment works. The problem is I don't know why."],
-        ["지도교수님이 '거의 다 왔다'고 하셨어. 3년 전에.", "My advisor said I'm 'almost there.' Three years ago."],
-        ["고마워. 네 덕에 오늘은 시료가 무사히 도착했어. 논문 감사의 글에 '지나가던 학부생'이라고 쓸게.", "Thanks to you my samples arrived safely. I'll thank 'a passing undergrad' in my acknowledgments."]
-      ],
-      "quest": { "kind": "visit", "xp": 110, "sites": ["N5", "W8-1", "E9"],
-        "ask": ["부탁 하나만. 이 시료를 중앙분석센터에 맡기고, 학술문화관에서 논문 한 편만 빌려 와 줄래?", "One favor: drop these samples at the Central Analysis Center, then borrow a paper from the Academic Cultural Complex?"],
-        "done": ["분석 결과가… 예상과 정반대네. 좋아, 이것도 논문이 된다.", "The results are... the exact opposite of what I expected. Great, that's also a paper."],
-        "gift": ["돌려받은 시료병", "A returned sample vial"] }
-    },
-    {
-      "id": "goose", "emoji": "🪿", "jacket": "#e8e2d0",
-      "name": ["거위 통역사", "The Goose Interpreter"],
-      "tag": ["꽉의 뜻을 압니다", "Knows what 'honk' means"],
-      "haunts": [{ "b": "E11", "h": [7, 11] }, { "b": "E9", "h": [14, 18] }],
-      "hint": ["오리연못 근처에서 거위와 진지하게 대화하는 사람이 있다던데.", "Near the duck pond someone has very serious conversations with geese."],
-      "lines": [
-        ["쉿. 지금 거위가 너에 대해 말하는 중이야. 좋은 말은 아니야.", "Shh. The goose is talking about you right now. It's not nice."],
-        ["거위가 길을 막으면 돌아가. 그게 KAIST의 첫 번째 교칙이야. 공식은 아니지만.", "If a goose blocks your path, go around. That's KAIST rule number one. Unofficially."],
-        ["거위들은 시험 기간을 알아. 그때 제일 시끄럽거든.", "The geese know when exams are. That's when they're loudest."],
-        ["거위가 너를 친구로 인정했대. 이제 네 간식 절반은 거위 거야.", "The goose accepts you as a friend. Half your snacks now belong to the goose."]
-      ],
-      "quest": { "kind": "quiz", "xp": 80,
-        "ask": ["시험이다. 거위가 고개를 낮추고 날개를 펼치며 '꽉!' 했다. 무슨 뜻일까?", "A test. The goose lowers its head, spreads its wings and honks. What does it mean?"],
-        "options": [["반갑다는 인사", "A friendly hello"], ["여기는 내 땅이니 물러서라", "This is my turf, back off"], ["같이 산책하자", "Let's go for a walk"]],
-        "answer": 1,
-        "wrong": ["거위가 그 대답을 듣고 웃었다. 비웃음이었다.", "The goose laughed at that. It was a mocking laugh."],
-        "done": ["정답! 이제 너도 초급 거위어 자격이 있다. 연못 근처에선 천천히 걸어.", "Correct! You're now certified in basic Goose. Walk slowly near the pond."],
-        "gift": ["거위 깃털 책갈피", "Goose feather bookmark"] }
-    },
-    {
-      "id": "olev", "emoji": "🚌", "jacket": "#1d6fa5",
-      "name": ["셔틀 노선 덕후", "The Shuttle Route Fan"],
-      "tag": ["배차 간격을 외웁니다", "Has every timetable memorized"],
-      "haunts": [{ "b": "E14", "h": [8, 12] }, { "b": "N13", "h": [13, 18] }],
-      "hint": ["본관 앞에서 셔틀이 올 때마다 손목시계를 확인하는 사람이 있다.", "Outside the Main Building someone checks their watch every time a shuttle arrives."],
-      "lines": [
-        ["방금 그 셔틀, 12초 늦었어. 아, 나 신경 안 써. 그냥 기록만 해.", "That shuttle was 12 seconds late. Oh, I don't mind. I'm just writing it down."],
-        ["무선 충전 버스가 처음 달린 곳이 바로 여기야. 바닥에서 전기가 올라온다니, 낭만적이지 않아?", "This is where wireless charging buses first ran. Power rising from the road. Romantic, right?"],
-        ["학교 순환 노선을 다 타 보면 캠퍼스 지도가 머리에 그려져. 그게 내 유일한 공간 감각이야.", "Ride the whole loop and the map draws itself in your head. That's my only sense of direction."],
-        ["너도 이제 정류장 순례자야. 다음엔 막차 시간도 외워 와.", "You're a stop pilgrim now. Next time, memorize the last bus too."]
-      ],
-      "quest": { "kind": "visit", "xp": 90, "sites": ["E14", "N13", "W2", "E14"],
-        "ask": ["정류장 순례 같이 할래? 본관에서 태울관, 서측 학생회관 찍고 다시 본관으로.", "Join my stop pilgrimage? Main Building to Taeul Hall, West Student Union, then back to the Main Building."],
-        "done": ["완주했구나! 셔틀보다 빨랐는지는 비밀로 해 줄게.", "You finished! I'll keep it secret whether you beat the shuttle."],
-        "gift": ["낡은 시간표 카드", "A worn timetable card"] }
-    },
-    {
-      "id": "pivot", "emoji": "💡", "jacket": "#f59e0b",
-      "name": ["열일곱 번째 피벗", "Pivot Number Seventeen"],
-      "tag": ["창업 아이템 수시 변경", "Business plan changes hourly"],
-      "haunts": [{ "b": "N22", "h": [10, 15] }, { "b": "N1", "h": [19, 23] }],
-      "hint": ["동문창업관 앞에서 사업 계획서를 접었다 폈다 하는 사람이 있다.", "Outside the Startup Village someone keeps folding and unfolding a business plan."],
-      "lines": [
-        ["안녕! 나는 거위 배달 플랫폼을 하고 있어. 아니, 오늘 아침까진 그랬어.", "Hi! I run a goose delivery platform. Well, I did until this morning."],
-        ["투자자가 '시장은 어디냐'고 묻길래 '학생식당 줄'이라고 했어. 반응이 미묘했지.", "An investor asked where my market was. I said 'the cafeteria line.' The reaction was subtle."],
-        ["실패는 자료야. 나는 자료가 아주 많아.", "Failure is data. I have a lot of data."],
-        ["네가 고른 아이템으로 갈게. 성공하면 너는 공동창업자, 망하면 그냥 지나가던 사람.", "I'm going with your pick. If it works you're a co-founder. If not, just a passerby."]
-      ],
-      "quest": { "kind": "quiz", "xp": 80,
-        "ask": ["열여덟 번째 아이템을 골라 줘. 교수님 면담 전까지 정해야 해. 가장 KAIST다운 건?", "Pick idea number eighteen before my advisor meeting. Which is the most KAIST?"],
-        "options": [["새벽 세 시 실험실 야식 공동구매", "3 a.m. lab snack group orders"], ["거위 통행 예보 앱", "Goose traffic forecast app"], ["셋 다 합친 슈퍼앱", "A super app that does all of it"]],
-        "answer": -1,
-        "done": ["좋아, 바로 발표 자료 만든다! 제목은 벌써 정했어. '이번엔 진짜'.", "Great, making the deck now! I already have the title: 'This Time For Real'."],
-        "gift": ["피벗 명함 묶음", "A stack of pivot business cards"] }
-    },
-    {
-      "id": "nupcollector", "emoji": "🐾", "jacket": "#0e7c66",
-      "name": ["넙죽이 굿즈 수집가", "The Nupzuki Collector"],
-      "tag": ["넙죽이라면 다 삽니다", "Buys anything Nupzuki"],
-      "haunts": [{ "b": "N13-1", "h": [12, 20] }],
-      "hint": ["장영신 학생회관 앞에서 가방에 넙죽이 열쇠고리를 열 개쯤 단 사람을 봤다.", "Outside the Chang Young Shin Student Center: someone with about ten Nupzuki keychains on one bag."],
-      "lines": [
-        ["넙죽이를 아니? 모르는구나. 괜찮아, 30분이면 설명할 수 있어.", "Do you know Nupzuki? You don't. That's fine, I can explain in thirty minutes."],
-        ["축제 한정판은 아직 못 구했어. 그날 줄이 대강당을 한 바퀴 돌았거든.", "I still don't have the festival edition. That line went all the way around the auditorium."],
-        ["넙죽이는 늘 웃고 있어. 시험 전날에도. 그게 존경스러워.", "Nupzuki always smiles. Even the night before exams. I respect that."],
-        ["네 덕에 도감이 거의 찼어. 너도 하나 가져. 이건 진짜 아끼는 거야.", "Thanks to you my collection is nearly done. Take one. I really mean it, this one's special."]
-      ],
-      "quest": { "kind": "visit", "xp": 100, "sites": ["E15", "W9", "N3"],
-        "ask": ["넙죽이 스티커가 붙어 있다는 소문난 곳 세 군데를 확인해 줘. 대강당, 노천극장, 스포츠 컴플렉스.", "Check three places rumored to have Nupzuki stickers: the Auditorium, the Amphitheater and the Sports Complex."],
-        "done": ["세 군데 다 있었다고? 이제 지도에 별표 쳐야겠다.", "All three had one? Time to star them on my map."],
-        "gift": ["넙죽이 미니 스티커", "Mini Nupzuki sticker"] }
-    },
-    {
-      "id": "alchemist", "emoji": "📖", "jacket": "#7c2d12",
-      "name": ["벼락치기 연금술사", "The Cram Alchemist"],
-      "tag": ["밤을 지식으로 바꿉니다", "Turns nights into knowledge"],
-      "haunts": [{ "b": "E9", "h": [20, 26] }, { "b": "N10", "h": [18, 23] }],
-      "hint": ["밤의 학술문화관에 커피 세 잔을 들고 다니는 사람이 있다고.", "At night in the Academic Cultural Complex someone carries three coffees at once."],
-      "lines": [
-        ["지금 몇 시야? 아니 말하지 마. 모르는 게 나아.", "What time is it? No, don't tell me. Better not to know."],
-        ["벼락치기의 비결은 하나야. 벼락이 칠 때까지 버티는 것.", "The secret to cramming: hold out until lightning strikes."],
-        ["사실 나는 학기 초부터 공부했어. 그런데 그 기억이 지금은 없어.", "I actually studied from the start of term. I just don't remember any of it now."],
-        ["시험 잘 봤어! 네 응원 덕분인지 커피 덕분인지는 모르겠지만.", "The exam went well! Whether thanks to you or the coffee, I can't say."]
-      ],
-      "quest": { "kind": "quiz", "xp": 80,
-        "ask": ["마지막 문제만 도와줘. 시험 전날 밤 가장 좋은 선택은?", "Help me with the last one. Best move the night before an exam?"],
-        "options": [["밤새 새 단원 시작하기", "Start a new chapter all night"], ["정리한 걸 훑고 잠깐이라도 자기", "Review notes, then sleep a little"], ["커피 네 잔째", "Fourth coffee"]],
-        "answer": 1,
-        "wrong": ["음… 그건 내가 지난 학기에 해 본 거야. 결과는 말 안 할게.", "Hmm... I tried that last semester. I won't say how it went."],
-        "done": ["맞아. 머리는 자는 동안 정리된대. 나도 오늘은 자 볼게.", "Right. The brain sorts things while you sleep. I'll try sleeping tonight."],
-        "gift": ["반쯤 남은 형광펜", "A half-used highlighter"] }
-    },
-    {
-      "id": "fixer", "emoji": "🔧", "jacket": "#374151",
-      "name": ["자전거 고치는 선배", "The Bike Fixer Senior"],
-      "tag": ["체인 빠진 자전거 환영", "Loose chains welcome"],
-      "haunts": [{ "b": "N14", "h": [16, 21] }, { "b": "W4-1", "h": [8, 11] }],
-      "hint": ["저녁 무렵 사랑관 앞 거치대에서 렌치를 들고 서성이는 선배가 있다.", "Around evening a senior with a wrench hangs around the bike racks at Sarang Hall."],
-      "lines": [
-        ["바퀴 바람 빠진 거 아니야? 아, 걸어 다니는구나. 그것도 좋지.", "Isn't your tire flat? Oh, you walk. That's fine too."],
-        ["KAIST는 넓어서 자전거가 다리야. 다리가 아프면 나를 찾아와.", "Campus is big, so bikes are legs. When your legs hurt, come find me."],
-        ["주인 없는 자전거가 학기마다 쌓여. 다들 졸업하면서 자전거도 졸업시키나 봐.", "Abandoned bikes pile up every term. I guess bikes graduate too."],
-        ["너 이제 기숙사 거치대 지도를 다 아는구나. 내 후계자로 임명한다.", "You know every dorm rack now. I hereby name you my successor."]
-      ],
-      "quest": { "kind": "visit", "xp": 90, "sites": ["N14", "N16", "N18", "W4-1"],
-        "ask": ["기숙사 거치대마다 바람 넣을 펌프가 있는지 봐 줘. 사랑관, 소망관, 진리관, 여울관.", "Check whether each dorm rack has a pump: Sarang, Somang, Jilli, then Yeoul Hall."],
-        "done": ["좋아, 펌프 지도 완성. 이제 바람 빠진 바퀴는 사라질 거야. 아마도.", "Great, the pump map is done. Flat tires are history. Probably."],
-        "gift": ["작은 육각렌치", "A small hex key"] }
-    },
-    {
-      "id": "stargazer", "emoji": "🔭", "jacket": "#1e1b4b",
-      "name": ["별 보는 동아리원", "The Stargazing Club Member"],
-      "tag": ["구름 낀 날도 나옵니다", "Shows up even on cloudy nights"],
-      "haunts": [{ "b": "W9", "h": [21, 28] }],
-      "hint": ["밤의 노천극장에서 하늘만 올려다보는 사람이 있다.", "At night someone at the Amphitheater does nothing but look up."],
-      "lines": [
-        ["저기 밝은 거 보여? 별 아니고 가로등이야. 그래도 예쁘지.", "See that bright one? Not a star, a streetlamp. Still pretty."],
-        ["대덕은 연구소 불빛 때문에 별이 잘 안 보여. 별 대신 연구원이 밤새 빛나.", "Research labs light up Daedeok, so stars are hard to see. The researchers shine all night instead."],
-        ["망원경 렌즈를 닦는 게 관측보다 오래 걸려. 그것도 관측의 일부야.", "Cleaning lenses takes longer than observing. That's part of observing."],
-        ["다음 유성우 때 같이 보자. 소원은 미리 정해 둬. 생각보다 빨리 지나가.", "Let's watch the next meteor shower together. Pick a wish early. They go by fast."]
-      ],
-      "quest": { "kind": "visit", "xp": 100, "sites": ["N3", "E6-2", "W9"],
-        "ask": ["망원경 부품을 모으고 있어. 스포츠 컴플렉스에서 삼각대, 물리학과에서 렌즈를 받아 와 줄래?", "I'm collecting telescope parts. Grab a tripod from the Sports Complex and a lens from the Physics building?"],
-        "done": ["조립 끝! 봐, 토성 고리가 보여. 아니 잠깐, 렌즈에 지문이네.", "Assembled! Look, Saturn's rings. Wait, no, that's a fingerprint on the lens."],
-        "gift": ["별자리 엽서", "A constellation postcard"] }
-    },
-    {
-      "id": "buddy", "emoji": "🌏", "jacket": "#16a34a",
-      "name": ["국제 교류 버디", "The Exchange Buddy"],
-      "tag": ["새 친구 안내 담당", "Shows newcomers around"],
-      "haunts": [{ "b": "W2-1", "h": [9, 13] }, { "b": "N11", "h": [17, 20] }],
-      "hint": ["인터내셔널센터 앞에서 캠퍼스 지도를 들고 누군가를 기다리는 학생이 있다.", "Outside the International Center a student with a campus map is waiting for someone."],
-      "lines": [
-        ["안녕! 오늘 새로 온 교환학생을 안내하기로 했는데, 나도 길을 반쯤 몰라.", "Hi! I'm guiding a new exchange student today, but I only half know the way myself."],
-        ["건물 번호는 E, N, W로 시작해. 동, 북, 서. 남쪽은 묻지 마. 나도 몰라.", "Building codes start with E, N, W. East, North, West. Don't ask about south. I don't know either."],
-        ["세계 곳곳에서 온 친구들 덕분에 학생식당 메뉴 평가가 다섯 개 언어로 나와.", "Thanks to friends from everywhere, cafeteria reviews come in five languages."],
-        ["너 덕분에 투어가 완벽했어. 다음 학기엔 네가 버디 해 볼래?", "The tour was perfect thanks to you. Want to be a buddy next term?"]
-      ],
-      "quest": { "kind": "visit", "xp": 90, "sites": ["W2-1", "E14", "N11", "E9"],
-        "ask": ["투어 경로를 미리 걸어 봐 줄래? 인터내셔널센터, 본관, 학생식당, 학술문화관 순서야.", "Could you walk the tour route first? International Center, Main Building, cafeteria, then the Academic Cultural Complex."],
-        "done": ["경로 확인 완료! 이제 아무도 길을 잃지 않을 거야. 나만 빼고.", "Route confirmed! Nobody will get lost now. Except me."],
-        "gift": ["버디 배지", "Buddy badge"] }
-    },
-    {
-      "id": "jogger", "emoji": "👟", "jacket": "#dc2626",
-      "name": ["새벽 조깅 연구원", "The Dawn Jogger"],
-      "tag": ["출근 전 5km", "5 km before work"],
-      "haunts": [{ "b": "N3", "h": [5, 8.5] }, { "b": "E1", "h": [17.5, 19.5] }],
-      "hint": ["새벽에 스포츠 컴플렉스 앞에서 몸을 푸는 사람이 있다. 해가 뜨기 전에만.", "At dawn someone stretches outside the Sports Complex. Only before sunrise."],
-      "lines": [
-        ["좋은 아침! 지금 일어난 거야, 아니면 아직 안 잔 거야?", "Good morning! Did you just wake up, or never sleep?"],
-        ["새벽 캠퍼스는 조용해. 거위만 빼고.", "Campus is quiet at dawn. Except the geese."],
-        ["달리면서 생각하면 실험 설계가 잘 떠올라. 대신 돌아오면 다 까먹어.", "I design experiments best while running. Then I forget them all by the time I'm back."],
-        ["다음엔 같이 정문까지 달리자. 지는 사람이 학식 사기.", "Next time we race to the main gate. Loser buys lunch."]
-      ],
-      "quest": { "kind": "visit", "xp": 90, "sites": ["N3", "E1", "N0", "N3"],
-        "ask": ["같이 한 바퀴 돌래? 스포츠 컴플렉스에서 정문, 동문 찍고 다시 돌아오는 코스야.", "Run a lap with me? Sports Complex to the main gate, east gate, and back."],
-        "done": ["좋은 기록이야! 땀 흘린 만큼 아침밥이 맛있을 거야.", "Nice time! Breakfast will taste as good as you worked for it."],
-        "gift": ["형광 손목밴드", "A neon wristband"] }
-    },
-    {
-      "id": "catkeeper", "emoji": "🐈", "jacket": "#a16207",
-      "name": ["고양이 집사 대학원생", "The Cat Butler Grad Student"],
-      "tag": ["캠퍼스 고양이 명부 관리", "Keeps the campus cat registry"],
-      "haunts": [{ "b": "N12", "h": [18, 22] }, { "b": "E5", "h": [12, 14] }],
-      "hint": ["저녁에 학생회관 뒤에서 고양이 이름을 하나씩 부르는 사람이 있다.", "In the evening someone behind the Student Union calls out cat names one by one."],
-      "lines": [
-        ["쉿, 저기 치즈가 자고 있어. 깨우면 하루 종일 째려봐.", "Shh, Cheese is napping. Wake her and she glares at you all day."],
-        ["캠퍼스 고양이들은 학기 일정을 알아. 축제 때는 다들 숨어.", "Campus cats know the academic calendar. They all hide during the festival."],
-        ["사람 음식은 주면 안 돼. 고양이가 졸라도. 특히 졸라도.", "Never give them human food. Even if they beg. Especially if they beg."],
-        ["치즈가 너한테 와서 앉았어. 축하해, 이제 너는 공식 의자야.", "Cheese came and sat on you. Congrats, you're an official chair now."]
-      ],
-      "quest": { "kind": "quiz", "xp": 80,
-        "ask": ["고양이가 다가와서 천천히 눈을 깜빡였다. 어떻게 할까?", "A cat comes over and slowly blinks at you. What do you do?"],
-        "options": [["바로 안아 올린다", "Pick it up right away"], ["나도 천천히 눈을 깜빡인다", "Slowly blink back"], ["간식을 꺼낸다", "Pull out a snack"]],
-        "answer": 1,
-        "wrong": ["고양이가 귀를 뒤로 젖히고 가 버렸다. 다시 친해지려면 시간이 좀 걸리겠어.", "The cat flattened its ears and left. Winning it back will take time."],
-        "done": ["맞아, 그게 고양이 인사야. 저 녀석이 너를 믿기 시작했어.", "Right, that's a cat hello. It's starting to trust you."],
-        "gift": ["고양이 발자국 스티커", "Cat paw sticker"] }
+     "b": "W2",
+     "h": [
+      17,
+      19.5
+     ]
     }
-  ]
+   ],
+   "hint": [
+    "점심때 학생식당 앞에서 빈 식판을 수정구처럼 들여다보는 사람이 있다던데.",
+    "At lunchtime someone outside the student cafeteria stares into an empty tray like a crystal ball."
+   ],
+   "lines": [
+    [
+     "멈춰라, 배고픈 자여. 너의 식판에서 내일이 보인다. 잠깐, 이건 어제 묻은 카레네.",
+     "Halt, hungry one. In your tray I see tomorrow. Wait, no. That's yesterday's curry."
+    ],
+    [
+     "또 왔구나. 오늘의 예언: 줄이 길면 맛있고, 줄이 짧으면 네가 일찍 온 거다.",
+     "You again. Today's prophecy: a long line means it's good, a short line means you're early."
+    ],
+    [
+     "사실 나도 메뉴판을 미리 볼 뿐이야. 하지만 그걸 예언이라 부르면 더 맛있잖아.",
+     "Honestly, I just read the menu board early. But calling it prophecy makes it taste better."
+    ],
+    [
+     "너에게만 말하지. 금요일 저녁 메뉴는 늘 수수께끼다. 그게 우주의 질서야.",
+     "Only for you: Friday dinner is always a mystery. That is the order of the universe."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 90,
+    "sites": [
+     "N11",
+     "W2",
+     "E5"
+    ],
+    "ask": [
+     "세 식당의 줄 길이를 조사해 와 다오. 학생식당, 서측 학생회관, 교직원회관 순서로.",
+     "Survey the lines at three cafeterias for me: the student cafeteria, West Student Union, then the Faculty Club."
+    ],
+    "done": [
+     "완벽한 자료다. 이걸로 내일 예언 적중률이 3% 오를 것이다.",
+     "Perfect data. My accuracy tomorrow just rose by 3%."
+    ],
+    "gift": [
+     "예언가의 숟가락",
+     "The Oracle's spoon"
+    ]
+   }
+  },
+  {
+   "id": "grad7",
+   "emoji": "🧪",
+   "jacket": "#6b7280",
+   "name": [
+    "졸업 예정 7년차",
+    "Graduating Any Year Now"
+   ],
+   "tag": [
+    "다음 학기엔 진짜 졸업",
+    "Next semester, for real"
+   ],
+   "haunts": [
+    {
+     "b": "N5",
+     "h": [
+      21,
+      27
+     ]
+    },
+    {
+     "b": "E6-5",
+     "h": [
+      13,
+      17
+     ]
+    }
+   ],
+   "hint": [
+    "밤늦게 기초실험연구동 앞에서 '이번엔 진짜'라고 중얼거리는 사람이 있다.",
+    "Late at night someone outside the Basic Research Lab mutters 'this time for real'."
+   ],
+   "lines": [
+    [
+     "어, 학부생이구나. 나도 한때 너처럼 밤 열 시에 집에 갔었지.",
+     "Oh, an undergrad. I too once went home at ten p.m."
+    ],
+    [
+     "실험은 잘 돼. 문제는 잘 되는 이유를 모르겠다는 거야.",
+     "The experiment works. The problem is I don't know why."
+    ],
+    [
+     "지도교수님이 '거의 다 왔다'고 하셨어. 3년 전에.",
+     "My advisor said I'm 'almost there.' Three years ago."
+    ],
+    [
+     "고마워. 네 덕에 오늘은 시료가 무사히 도착했어. 논문 감사의 글에 '지나가던 학부생'이라고 쓸게.",
+     "Thanks to you my samples arrived safely. I'll thank 'a passing undergrad' in my acknowledgments."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 110,
+    "sites": [
+     "N5",
+     "W8-1",
+     "E9"
+    ],
+    "ask": [
+     "부탁 하나만. 이 시료를 중앙분석센터에 맡기고, 학술문화관에서 논문 한 편만 빌려 와 줄래?",
+     "One favor: drop these samples at the Central Analysis Center, then borrow a paper from the Academic Cultural Complex?"
+    ],
+    "done": [
+     "분석 결과가… 예상과 정반대네. 좋아, 이것도 논문이 된다.",
+     "The results are... the exact opposite of what I expected. Great, that's also a paper."
+    ],
+    "gift": [
+     "돌려받은 시료병",
+     "A returned sample vial"
+    ]
+   }
+  },
+  {
+   "id": "goose",
+   "emoji": "🪿",
+   "jacket": "#e8e2d0",
+   "name": [
+    "거위 통역사",
+    "The Goose Interpreter"
+   ],
+   "tag": [
+    "꽉의 뜻을 압니다",
+    "Knows what 'honk' means"
+   ],
+   "haunts": [
+    {
+     "b": "E11",
+     "h": [
+      7,
+      11
+     ]
+    },
+    {
+     "b": "E9",
+     "h": [
+      14,
+      18
+     ]
+    }
+   ],
+   "hint": [
+    "오리연못 근처에서 거위와 진지하게 대화하는 사람이 있다던데.",
+    "Near the duck pond someone has very serious conversations with geese."
+   ],
+   "lines": [
+    [
+     "쉿. 지금 거위가 너에 대해 말하는 중이야. 좋은 말은 아니야.",
+     "Shh. The goose is talking about you right now. It's not nice."
+    ],
+    [
+     "거위가 길을 막으면 돌아가. 그게 KAIST의 첫 번째 교칙이야. 공식은 아니지만.",
+     "If a goose blocks your path, go around. That's KAIST rule number one. Unofficially."
+    ],
+    [
+     "거위들은 시험 기간을 알아. 그때 제일 시끄럽거든.",
+     "The geese know when exams are. That's when they're loudest."
+    ],
+    [
+     "거위가 너를 친구로 인정했대. 이제 네 간식 절반은 거위 거야.",
+     "The goose accepts you as a friend. Half your snacks now belong to the goose."
+    ]
+   ],
+   "quest": {
+    "kind": "quiz",
+    "xp": 80,
+    "ask": [
+     "시험이다. 거위가 고개를 낮추고 날개를 펼치며 '꽉!' 했다. 무슨 뜻일까?",
+     "A test. The goose lowers its head, spreads its wings and honks. What does it mean?"
+    ],
+    "options": [
+     [
+      "반갑다는 인사",
+      "A friendly hello"
+     ],
+     [
+      "여기는 내 땅이니 물러서라",
+      "This is my turf, back off"
+     ],
+     [
+      "같이 산책하자",
+      "Let's go for a walk"
+     ]
+    ],
+    "answer": 1,
+    "wrong": [
+     "거위가 그 대답을 듣고 웃었다. 비웃음이었다.",
+     "The goose laughed at that. It was a mocking laugh."
+    ],
+    "done": [
+     "정답! 이제 너도 초급 거위어 자격이 있다. 연못 근처에선 천천히 걸어.",
+     "Correct! You're now certified in basic Goose. Walk slowly near the pond."
+    ],
+    "gift": [
+     "거위 깃털 책갈피",
+     "Goose feather bookmark"
+    ]
+   }
+  },
+  {
+   "id": "olev",
+   "emoji": "🚌",
+   "jacket": "#1d6fa5",
+   "name": [
+    "셔틀 노선 덕후",
+    "The Shuttle Route Fan"
+   ],
+   "tag": [
+    "배차 간격을 외웁니다",
+    "Has every timetable memorized"
+   ],
+   "haunts": [
+    {
+     "b": "E14",
+     "h": [
+      8,
+      12
+     ]
+    },
+    {
+     "b": "N13",
+     "h": [
+      13,
+      18
+     ]
+    }
+   ],
+   "hint": [
+    "본관 앞에서 셔틀이 올 때마다 손목시계를 확인하는 사람이 있다.",
+    "Outside the Main Building someone checks their watch every time a shuttle arrives."
+   ],
+   "lines": [
+    [
+     "방금 그 셔틀, 12초 늦었어. 아, 나 신경 안 써. 그냥 기록만 해.",
+     "That shuttle was 12 seconds late. Oh, I don't mind. I'm just writing it down."
+    ],
+    [
+     "무선 충전 버스가 처음 달린 곳이 바로 여기야. 바닥에서 전기가 올라온다니, 낭만적이지 않아?",
+     "This is where wireless charging buses first ran. Power rising from the road. Romantic, right?"
+    ],
+    [
+     "학교 순환 노선을 다 타 보면 캠퍼스 지도가 머리에 그려져. 그게 내 유일한 공간 감각이야.",
+     "Ride the whole loop and the map draws itself in your head. That's my only sense of direction."
+    ],
+    [
+     "너도 이제 정류장 순례자야. 다음엔 막차 시간도 외워 와.",
+     "You're a stop pilgrim now. Next time, memorize the last bus too."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 90,
+    "sites": [
+     "E14",
+     "N13",
+     "W2",
+     "E14"
+    ],
+    "ask": [
+     "정류장 순례 같이 할래? 본관에서 태울관, 서측 학생회관 찍고 다시 본관으로.",
+     "Join my stop pilgrimage? Main Building to Taeul Hall, West Student Union, then back to the Main Building."
+    ],
+    "done": [
+     "완주했구나! 셔틀보다 빨랐는지는 비밀로 해 줄게.",
+     "You finished! I'll keep it secret whether you beat the shuttle."
+    ],
+    "gift": [
+     "낡은 시간표 카드",
+     "A worn timetable card"
+    ]
+   }
+  },
+  {
+   "id": "pivot",
+   "emoji": "💡",
+   "jacket": "#f59e0b",
+   "name": [
+    "열일곱 번째 피벗",
+    "Pivot Number Seventeen"
+   ],
+   "tag": [
+    "창업 아이템 수시 변경",
+    "Business plan changes hourly"
+   ],
+   "haunts": [
+    {
+     "b": "N22",
+     "h": [
+      10,
+      15
+     ]
+    },
+    {
+     "b": "N1",
+     "h": [
+      19,
+      23
+     ]
+    }
+   ],
+   "hint": [
+    "동문창업관 앞에서 사업 계획서를 접었다 폈다 하는 사람이 있다.",
+    "Outside the Startup Village someone keeps folding and unfolding a business plan."
+   ],
+   "lines": [
+    [
+     "안녕! 나는 거위 배달 플랫폼을 하고 있어. 아니, 오늘 아침까진 그랬어.",
+     "Hi! I run a goose delivery platform. Well, I did until this morning."
+    ],
+    [
+     "투자자가 '시장은 어디냐'고 묻길래 '학생식당 줄'이라고 했어. 반응이 미묘했지.",
+     "An investor asked where my market was. I said 'the cafeteria line.' The reaction was subtle."
+    ],
+    [
+     "실패는 자료야. 나는 자료가 아주 많아.",
+     "Failure is data. I have a lot of data."
+    ],
+    [
+     "네가 고른 아이템으로 갈게. 성공하면 너는 공동창업자, 망하면 그냥 지나가던 사람.",
+     "I'm going with your pick. If it works you're a co-founder. If not, just a passerby."
+    ]
+   ],
+   "quest": {
+    "kind": "quiz",
+    "xp": 80,
+    "ask": [
+     "열여덟 번째 아이템을 골라 줘. 교수님 면담 전까지 정해야 해. 가장 KAIST다운 건?",
+     "Pick idea number eighteen before my advisor meeting. Which is the most KAIST?"
+    ],
+    "options": [
+     [
+      "새벽 세 시 실험실 야식 공동구매",
+      "3 a.m. lab snack group orders"
+     ],
+     [
+      "거위 통행 예보 앱",
+      "Goose traffic forecast app"
+     ],
+     [
+      "셋 다 합친 슈퍼앱",
+      "A super app that does all of it"
+     ]
+    ],
+    "answer": -1,
+    "done": [
+     "좋아, 바로 발표 자료 만든다! 제목은 벌써 정했어. '이번엔 진짜'.",
+     "Great, making the deck now! I already have the title: 'This Time For Real'."
+    ],
+    "gift": [
+     "피벗 명함 묶음",
+     "A stack of pivot business cards"
+    ]
+   }
+  },
+  {
+   "id": "nupcollector",
+   "emoji": "🐾",
+   "jacket": "#0e7c66",
+   "name": [
+    "넙죽이 굿즈 수집가",
+    "The Nupzuki Collector"
+   ],
+   "tag": [
+    "넙죽이라면 다 삽니다",
+    "Buys anything Nupzuki"
+   ],
+   "haunts": [
+    {
+     "b": "N13-1",
+     "h": [
+      12,
+      20
+     ]
+    }
+   ],
+   "hint": [
+    "장영신 학생회관 앞에서 가방에 넙죽이 열쇠고리를 열 개쯤 단 사람을 봤다.",
+    "Outside the Chang Young Shin Student Center: someone with about ten Nupzuki keychains on one bag."
+   ],
+   "lines": [
+    [
+     "넙죽이를 아니? 모르는구나. 괜찮아, 30분이면 설명할 수 있어.",
+     "Do you know Nupzuki? You don't. That's fine, I can explain in thirty minutes."
+    ],
+    [
+     "축제 한정판은 아직 못 구했어. 그날 줄이 대강당을 한 바퀴 돌았거든.",
+     "I still don't have the festival edition. That line went all the way around the auditorium."
+    ],
+    [
+     "넙죽이는 늘 웃고 있어. 시험 전날에도. 그게 존경스러워.",
+     "Nupzuki always smiles. Even the night before exams. I respect that."
+    ],
+    [
+     "네 덕에 도감이 거의 찼어. 너도 하나 가져. 이건 진짜 아끼는 거야.",
+     "Thanks to you my collection is nearly done. Take one. I really mean it, this one's special."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 100,
+    "sites": [
+     "E15",
+     "W9",
+     "N3"
+    ],
+    "ask": [
+     "넙죽이 스티커가 붙어 있다는 소문난 곳 세 군데를 확인해 줘. 대강당, 노천극장, 스포츠 컴플렉스.",
+     "Check three places rumored to have Nupzuki stickers: the Auditorium, the Amphitheater and the Sports Complex."
+    ],
+    "done": [
+     "세 군데 다 있었다고? 이제 지도에 별표 쳐야겠다.",
+     "All three had one? Time to star them on my map."
+    ],
+    "gift": [
+     "넙죽이 미니 스티커",
+     "Mini Nupzuki sticker"
+    ]
+   }
+  },
+  {
+   "id": "alchemist",
+   "emoji": "📖",
+   "jacket": "#7c2d12",
+   "name": [
+    "벼락치기 연금술사",
+    "The Cram Alchemist"
+   ],
+   "tag": [
+    "밤을 지식으로 바꿉니다",
+    "Turns nights into knowledge"
+   ],
+   "haunts": [
+    {
+     "b": "E9",
+     "h": [
+      20,
+      26
+     ]
+    },
+    {
+     "b": "N10",
+     "h": [
+      18,
+      23
+     ]
+    }
+   ],
+   "hint": [
+    "밤의 학술문화관에 커피 세 잔을 들고 다니는 사람이 있다고.",
+    "At night in the Academic Cultural Complex someone carries three coffees at once."
+   ],
+   "lines": [
+    [
+     "지금 몇 시야? 아니 말하지 마. 모르는 게 나아.",
+     "What time is it? No, don't tell me. Better not to know."
+    ],
+    [
+     "벼락치기의 비결은 하나야. 벼락이 칠 때까지 버티는 것.",
+     "The secret to cramming: hold out until lightning strikes."
+    ],
+    [
+     "사실 나는 학기 초부터 공부했어. 그런데 그 기억이 지금은 없어.",
+     "I actually studied from the start of term. I just don't remember any of it now."
+    ],
+    [
+     "시험 잘 봤어! 네 응원 덕분인지 커피 덕분인지는 모르겠지만.",
+     "The exam went well! Whether thanks to you or the coffee, I can't say."
+    ]
+   ],
+   "quest": {
+    "kind": "quiz",
+    "xp": 80,
+    "ask": [
+     "마지막 문제만 도와줘. 시험 전날 밤 가장 좋은 선택은?",
+     "Help me with the last one. Best move the night before an exam?"
+    ],
+    "options": [
+     [
+      "밤새 새 단원 시작하기",
+      "Start a new chapter all night"
+     ],
+     [
+      "정리한 걸 훑고 잠깐이라도 자기",
+      "Review notes, then sleep a little"
+     ],
+     [
+      "커피 네 잔째",
+      "Fourth coffee"
+     ]
+    ],
+    "answer": 1,
+    "wrong": [
+     "음… 그건 내가 지난 학기에 해 본 거야. 결과는 말 안 할게.",
+     "Hmm... I tried that last semester. I won't say how it went."
+    ],
+    "done": [
+     "맞아. 머리는 자는 동안 정리된대. 나도 오늘은 자 볼게.",
+     "Right. The brain sorts things while you sleep. I'll try sleeping tonight."
+    ],
+    "gift": [
+     "반쯤 남은 형광펜",
+     "A half-used highlighter"
+    ]
+   }
+  },
+  {
+   "id": "fixer",
+   "emoji": "🔧",
+   "jacket": "#374151",
+   "name": [
+    "자전거 고치는 선배",
+    "The Bike Fixer Senior"
+   ],
+   "tag": [
+    "체인 빠진 자전거 환영",
+    "Loose chains welcome"
+   ],
+   "haunts": [
+    {
+     "b": "N14",
+     "h": [
+      16,
+      21
+     ]
+    },
+    {
+     "b": "W4-1",
+     "h": [
+      8,
+      11
+     ]
+    }
+   ],
+   "hint": [
+    "저녁 무렵 사랑관 앞 거치대에서 렌치를 들고 서성이는 선배가 있다.",
+    "Around evening a senior with a wrench hangs around the bike racks at Sarang Hall."
+   ],
+   "lines": [
+    [
+     "바퀴 바람 빠진 거 아니야? 아, 걸어 다니는구나. 그것도 좋지.",
+     "Isn't your tire flat? Oh, you walk. That's fine too."
+    ],
+    [
+     "KAIST는 넓어서 자전거가 다리야. 다리가 아프면 나를 찾아와.",
+     "Campus is big, so bikes are legs. When your legs hurt, come find me."
+    ],
+    [
+     "주인 없는 자전거가 학기마다 쌓여. 다들 졸업하면서 자전거도 졸업시키나 봐.",
+     "Abandoned bikes pile up every term. I guess bikes graduate too."
+    ],
+    [
+     "너 이제 기숙사 거치대 지도를 다 아는구나. 내 후계자로 임명한다.",
+     "You know every dorm rack now. I hereby name you my successor."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 90,
+    "sites": [
+     "N14",
+     "N16",
+     "N18",
+     "W4-1"
+    ],
+    "ask": [
+     "기숙사 거치대마다 바람 넣을 펌프가 있는지 봐 줘. 사랑관, 소망관, 진리관, 여울관.",
+     "Check whether each dorm rack has a pump: Sarang, Somang, Jilli, then Yeoul Hall."
+    ],
+    "done": [
+     "좋아, 펌프 지도 완성. 이제 바람 빠진 바퀴는 사라질 거야. 아마도.",
+     "Great, the pump map is done. Flat tires are history. Probably."
+    ],
+    "gift": [
+     "작은 육각렌치",
+     "A small hex key"
+    ]
+   }
+  },
+  {
+   "id": "stargazer",
+   "emoji": "🔭",
+   "jacket": "#1e1b4b",
+   "name": [
+    "별 보는 동아리원",
+    "The Stargazing Club Member"
+   ],
+   "tag": [
+    "구름 낀 날도 나옵니다",
+    "Shows up even on cloudy nights"
+   ],
+   "haunts": [
+    {
+     "b": "W9",
+     "h": [
+      21,
+      28
+     ]
+    }
+   ],
+   "hint": [
+    "밤의 노천극장에서 하늘만 올려다보는 사람이 있다.",
+    "At night someone at the Amphitheater does nothing but look up."
+   ],
+   "lines": [
+    [
+     "저기 밝은 거 보여? 별 아니고 가로등이야. 그래도 예쁘지.",
+     "See that bright one? Not a star, a streetlamp. Still pretty."
+    ],
+    [
+     "대덕은 연구소 불빛 때문에 별이 잘 안 보여. 별 대신 연구원이 밤새 빛나.",
+     "Research labs light up Daedeok, so stars are hard to see. The researchers shine all night instead."
+    ],
+    [
+     "망원경 렌즈를 닦는 게 관측보다 오래 걸려. 그것도 관측의 일부야.",
+     "Cleaning lenses takes longer than observing. That's part of observing."
+    ],
+    [
+     "다음 유성우 때 같이 보자. 소원은 미리 정해 둬. 생각보다 빨리 지나가.",
+     "Let's watch the next meteor shower together. Pick a wish early. They go by fast."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 100,
+    "sites": [
+     "N3",
+     "E6-2",
+     "W9"
+    ],
+    "ask": [
+     "망원경 부품을 모으고 있어. 스포츠 컴플렉스에서 삼각대, 물리학과에서 렌즈를 받아 와 줄래?",
+     "I'm collecting telescope parts. Grab a tripod from the Sports Complex and a lens from the Physics building?"
+    ],
+    "done": [
+     "조립 끝! 봐, 토성 고리가 보여. 아니 잠깐, 렌즈에 지문이네.",
+     "Assembled! Look, Saturn's rings. Wait, no, that's a fingerprint on the lens."
+    ],
+    "gift": [
+     "별자리 엽서",
+     "A constellation postcard"
+    ]
+   }
+  },
+  {
+   "id": "buddy",
+   "emoji": "🌏",
+   "jacket": "#16a34a",
+   "name": [
+    "국제 교류 버디",
+    "The Exchange Buddy"
+   ],
+   "tag": [
+    "새 친구 안내 담당",
+    "Shows newcomers around"
+   ],
+   "haunts": [
+    {
+     "b": "W2-1",
+     "h": [
+      9,
+      13
+     ]
+    },
+    {
+     "b": "N11",
+     "h": [
+      17,
+      20
+     ]
+    }
+   ],
+   "hint": [
+    "인터내셔널센터 앞에서 캠퍼스 지도를 들고 누군가를 기다리는 학생이 있다.",
+    "Outside the International Center a student with a campus map is waiting for someone."
+   ],
+   "lines": [
+    [
+     "안녕! 오늘 새로 온 교환학생을 안내하기로 했는데, 나도 길을 반쯤 몰라.",
+     "Hi! I'm guiding a new exchange student today, but I only half know the way myself."
+    ],
+    [
+     "건물 번호는 E, N, W로 시작해. 동, 북, 서. 남쪽은 묻지 마. 나도 몰라.",
+     "Building codes start with E, N, W. East, North, West. Don't ask about south. I don't know either."
+    ],
+    [
+     "세계 곳곳에서 온 친구들 덕분에 학생식당 메뉴 평가가 다섯 개 언어로 나와.",
+     "Thanks to friends from everywhere, cafeteria reviews come in five languages."
+    ],
+    [
+     "너 덕분에 투어가 완벽했어. 다음 학기엔 네가 버디 해 볼래?",
+     "The tour was perfect thanks to you. Want to be a buddy next term?"
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 90,
+    "sites": [
+     "W2-1",
+     "E14",
+     "N11",
+     "E9"
+    ],
+    "ask": [
+     "투어 경로를 미리 걸어 봐 줄래? 인터내셔널센터, 본관, 학생식당, 학술문화관 순서야.",
+     "Could you walk the tour route first? International Center, Main Building, cafeteria, then the Academic Cultural Complex."
+    ],
+    "done": [
+     "경로 확인 완료! 이제 아무도 길을 잃지 않을 거야. 나만 빼고.",
+     "Route confirmed! Nobody will get lost now. Except me."
+    ],
+    "gift": [
+     "버디 배지",
+     "Buddy badge"
+    ]
+   }
+  },
+  {
+   "id": "jogger",
+   "emoji": "👟",
+   "jacket": "#dc2626",
+   "name": [
+    "새벽 조깅 연구원",
+    "The Dawn Jogger"
+   ],
+   "tag": [
+    "출근 전 5km",
+    "5 km before work"
+   ],
+   "haunts": [
+    {
+     "b": "N3",
+     "h": [
+      5,
+      8.5
+     ]
+    },
+    {
+     "b": "E1",
+     "h": [
+      17.5,
+      19.5
+     ]
+    }
+   ],
+   "hint": [
+    "새벽에 스포츠 컴플렉스 앞에서 몸을 푸는 사람이 있다. 해가 뜨기 전에만.",
+    "At dawn someone stretches outside the Sports Complex. Only before sunrise."
+   ],
+   "lines": [
+    [
+     "좋은 아침! 지금 일어난 거야, 아니면 아직 안 잔 거야?",
+     "Good morning! Did you just wake up, or never sleep?"
+    ],
+    [
+     "새벽 캠퍼스는 조용해. 거위만 빼고.",
+     "Campus is quiet at dawn. Except the geese."
+    ],
+    [
+     "달리면서 생각하면 실험 설계가 잘 떠올라. 대신 돌아오면 다 까먹어.",
+     "I design experiments best while running. Then I forget them all by the time I'm back."
+    ],
+    [
+     "다음엔 같이 정문까지 달리자. 지는 사람이 학식 사기.",
+     "Next time we race to the main gate. Loser buys lunch."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 90,
+    "sites": [
+     "N3",
+     "E1",
+     "N0",
+     "N3"
+    ],
+    "ask": [
+     "같이 한 바퀴 돌래? 스포츠 컴플렉스에서 정문, 동문 찍고 다시 돌아오는 코스야.",
+     "Run a lap with me? Sports Complex to the main gate, east gate, and back."
+    ],
+    "done": [
+     "좋은 기록이야! 땀 흘린 만큼 아침밥이 맛있을 거야.",
+     "Nice time! Breakfast will taste as good as you worked for it."
+    ],
+    "gift": [
+     "형광 손목밴드",
+     "A neon wristband"
+    ]
+   }
+  },
+  {
+   "id": "catkeeper",
+   "emoji": "🐈",
+   "jacket": "#a16207",
+   "name": [
+    "고양이 집사 대학원생",
+    "The Cat Butler Grad Student"
+   ],
+   "tag": [
+    "캠퍼스 고양이 명부 관리",
+    "Keeps the campus cat registry"
+   ],
+   "haunts": [
+    {
+     "b": "N12",
+     "h": [
+      18,
+      22
+     ]
+    },
+    {
+     "b": "E5",
+     "h": [
+      12,
+      14
+     ]
+    }
+   ],
+   "hint": [
+    "저녁에 학생회관 뒤에서 고양이 이름을 하나씩 부르는 사람이 있다.",
+    "In the evening someone behind the Student Union calls out cat names one by one."
+   ],
+   "lines": [
+    [
+     "쉿, 저기 치즈가 자고 있어. 깨우면 하루 종일 째려봐.",
+     "Shh, Cheese is napping. Wake her and she glares at you all day."
+    ],
+    [
+     "캠퍼스 고양이들은 학기 일정을 알아. 축제 때는 다들 숨어.",
+     "Campus cats know the academic calendar. They all hide during the festival."
+    ],
+    [
+     "사람 음식은 주면 안 돼. 고양이가 졸라도. 특히 졸라도.",
+     "Never give them human food. Even if they beg. Especially if they beg."
+    ],
+    [
+     "치즈가 너한테 와서 앉았어. 축하해, 이제 너는 공식 의자야.",
+     "Cheese came and sat on you. Congrats, you're an official chair now."
+    ]
+   ],
+   "quest": {
+    "kind": "quiz",
+    "xp": 80,
+    "ask": [
+     "고양이가 다가와서 천천히 눈을 깜빡였다. 어떻게 할까?",
+     "A cat comes over and slowly blinks at you. What do you do?"
+    ],
+    "options": [
+     [
+      "바로 안아 올린다",
+      "Pick it up right away"
+     ],
+     [
+      "나도 천천히 눈을 깜빡인다",
+      "Slowly blink back"
+     ],
+     [
+      "간식을 꺼낸다",
+      "Pull out a snack"
+     ]
+    ],
+    "answer": 1,
+    "wrong": [
+     "고양이가 귀를 뒤로 젖히고 가 버렸다. 다시 친해지려면 시간이 좀 걸리겠어.",
+     "The cat flattened its ears and left. Winning it back will take time."
+    ],
+    "done": [
+     "맞아, 그게 고양이 인사야. 저 녀석이 너를 믿기 시작했어.",
+     "Right, that's a cat hello. It's starting to trust you."
+    ],
+    "gift": [
+     "고양이 발자국 스티커",
+     "Cat paw sticker"
+    ]
+   }
+  },
+  {
+   "id": "safety",
+   "emoji": "🥽",
+   "jacket": "#facc15",
+   "name": [
+    "연구실 안전 지킴이",
+    "The Lab Safety Keeper"
+   ],
+   "tag": [
+    "보안경은 패션입니다",
+    "Goggles are fashion"
+   ],
+   "haunts": [
+    {
+     "b": "E6-5",
+     "h": [
+      9,
+      12
+     ]
+    },
+    {
+     "b": "W1-3",
+     "h": [
+      14,
+      17
+     ]
+    }
+   ],
+   "hint": [
+    "오전에 궁리실험관 앞에서 보안경을 머리띠처럼 쓴 사람이 서성인다.",
+    "In the morning someone wearing goggles like a headband paces outside the Gungri Lab."
+   ],
+   "lines": [
+    [
+     "거기! 실험실 들어갈 때 신발 확인했지? 아, 지나가던 거구나. 그래도 좋은 습관이야.",
+     "Hey! Did you check your shoes before the lab? Oh, just passing. Still a good habit."
+    ],
+    [
+     "안전 교육 영상은 다들 두 배속으로 본다더라. 사고는 한 배속으로 일어나는데.",
+     "Everyone watches safety videos at 2x. Accidents happen at 1x."
+    ],
+    [
+     "소화기 위치를 외워 두면 그 건물이 조금 덜 무서워져.",
+     "Memorize where the extinguishers are and a building gets a little less scary."
+    ],
+    [
+     "너는 이제 우리 건물 명예 안전 요원이야. 보안경 하나 줄게. 진짜 써.",
+     "You're an honorary safety officer now. Take these goggles. Actually wear them."
+    ]
+   ],
+   "quest": {
+    "kind": "quiz",
+    "xp": 80,
+    "ask": [
+     "실험 중에 시약이 눈에 튀었다. 가장 먼저 할 일은?",
+     "A reagent splashes into your eye during an experiment. First thing to do?"
+    ],
+    "options": [
+     [
+      "눈을 비빈다",
+      "Rub your eye"
+     ],
+     [
+      "가까운 세안기로 가서 물로 충분히 씻는다",
+      "Go to the nearest eyewash and rinse thoroughly"
+     ],
+     [
+      "실험을 마저 끝낸다",
+      "Finish the experiment first"
+     ]
+    ],
+    "answer": 1,
+    "wrong": [
+     "삐익! 그건 안 돼. 안전 교육 영상을 한 배속으로 다시 보자.",
+     "Beep! No. Let's rewatch the safety video at 1x."
+    ],
+    "done": [
+     "정답. 세안기는 오래, 충분히. 그리고 바로 알리기. 너 합격이야.",
+     "Correct. Rinse long and thoroughly, then report it. You pass."
+    ],
+    "gift": [
+     "형광 보안경",
+     "Neon safety goggles"
+    ]
+   }
+  },
+  {
+   "id": "festprep",
+   "emoji": "🎪",
+   "jacket": "#db2777",
+   "name": [
+    "축제 준비위원",
+    "The Festival Committee Member"
+   ],
+   "tag": [
+    "포스터 테이프 소지",
+    "Carries poster tape"
+   ],
+   "haunts": [
+    {
+     "b": "W9",
+     "h": [
+      14,
+      18
+     ]
+    },
+    {
+     "b": "N13-1",
+     "h": [
+      18,
+      22
+     ]
+    }
+   ],
+   "hint": [
+    "오후에 노천극장 앞에서 포스터 뭉치와 테이프를 들고 뛰어다니는 사람이 있다.",
+    "In the afternoon someone runs around the Amphitheater with posters and tape."
+   ],
+   "lines": [
+    [
+     "포스터 붙일 데가 모자라! 아, 너 등 좀 빌려도 돼? 농담이야.",
+     "Not enough space for posters! Can I borrow your back? Kidding."
+    ],
+    [
+     "축제 라인업은 비밀이야. 사실 나도 아직 몰라.",
+     "The lineup is secret. Honestly, I don't know it yet either."
+    ],
+    [
+     "무대 조명 리허설은 새벽에 해. 그래서 노천극장 근처가 밤에 반짝이는 거야.",
+     "Lighting rehearsal is at dawn. That's why the Amphitheater sparkles at night."
+    ],
+    [
+     "너 덕분에 포스터가 캠퍼스를 다 덮었어. 축제 날 앞줄은 네 자리야.",
+     "Thanks to you the posters cover campus. Front row is yours on festival day."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 100,
+    "sites": [
+     "E15",
+     "N11",
+     "E11",
+     "W9"
+    ],
+    "ask": [
+     "포스터를 붙이러 같이 가 줘. 대강당, 학생식당, 창의학습관 붙이고 노천극장으로 돌아오자.",
+     "Help me put up posters: the Auditorium, cafeteria, Creative Learning Building, then back to the Amphitheater."
+    ],
+    "done": [
+     "다 붙였다! 이제 거위만 안 뜯어 가면 돼.",
+     "All up! Now we just need the geese not to tear them down."
+    ],
+    "gift": [
+     "축제 포스터 한 장",
+     "A festival poster"
+    ]
+   }
+  },
+  {
+   "id": "hacker",
+   "emoji": "💻",
+   "jacket": "#111827",
+   "name": [
+    "새벽 두 시 해커톤 참가자",
+    "The 2 A.M. Hackathon Coder"
+   ],
+   "tag": [
+    "커밋 메시지 'fix'",
+    "Commit message: 'fix'"
+   ],
+   "haunts": [
+    {
+     "b": "N1",
+     "h": [
+      22,
+      28
+     ]
+    },
+    {
+     "b": "E3",
+     "h": [
+      13,
+      16
+     ]
+    }
+   ],
+   "hint": [
+    "밤늦게 IT융합 빌딩 앞에서 노트북을 펴고 서서 코딩하는 사람이 있다.",
+    "Late at night someone codes standing up with a laptop outside the IT Convergence Building."
+   ],
+   "lines": [
+    [
+     "잠깐만, 이것만 고치고. 이 말을 세 시간째 하고 있어.",
+     "Hold on, just fixing this one thing. I've been saying that for three hours."
+    ],
+    [
+     "버그가 아니라 기능이야. 아직 설명을 못 찾았을 뿐.",
+     "It's not a bug, it's a feature. I just haven't found the explanation yet."
+    ],
+    [
+     "해커톤의 진짜 상품은 공짜 피자야. 상은 덤이고.",
+     "The real prize at a hackathon is free pizza. The award is a bonus."
+    ],
+    [
+     "네가 알려 준 대로 비밀번호 바꿨어. 포스트잇은 버렸고. 고마워.",
+     "Changed my password like you said. Threw away the sticky note. Thanks."
+    ]
+   ],
+   "quest": {
+    "kind": "quiz",
+    "xp": 80,
+    "ask": [
+     "팀원이 서버 비밀번호를 모니터 포스트잇에 붙여 뒀다. 어떻게 할까?",
+     "A teammate stuck the server password on a sticky note on the monitor. What now?"
+    ],
+    "options": [
+     [
+      "외우기 쉬우니 그대로 둔다",
+      "Leave it, it's easy to remember"
+     ],
+     [
+      "떼어 내고 비밀번호를 바꾸고 관리 도구에 저장한다",
+      "Remove it, change the password, store it in a password manager"
+     ],
+     [
+      "포스트잇 색을 눈에 덜 띄게 바꾼다",
+      "Use a less noticeable sticky note color"
+     ]
+    ],
+    "answer": 1,
+    "wrong": [
+     "음, 그 방법이면 해커톤 대신 보안 사고 보고서를 쓰게 될 거야.",
+     "Hmm, that way you'd be writing an incident report instead of code."
+    ],
+    "done": [
+     "정답. 바꾸고, 안전하게 보관하고, 공개 저장소에는 절대 올리지 않기.",
+     "Correct. Change it, store it safely, and never push it to a public repo."
+    ],
+    "gift": [
+     "해커톤 스티커",
+     "Hackathon sticker"
+    ]
+   }
+  },
+  {
+   "id": "barista",
+   "emoji": "☕",
+   "jacket": "#78350f",
+   "name": [
+    "바리스타 지망 박사과정",
+    "The Barista PhD"
+   ],
+   "tag": [
+    "연구실 원두 담당",
+    "Lab bean supplier"
+   ],
+   "haunts": [
+    {
+     "b": "E5",
+     "h": [
+      8,
+      11
+     ]
+    },
+    {
+     "b": "N7",
+     "h": [
+      15,
+      18
+     ]
+    }
+   ],
+   "hint": [
+    "아침에 교직원회관 앞에서 커피 향을 맡으며 메모하는 사람이 있다.",
+    "In the morning someone outside the Faculty Club sniffs coffee and takes notes."
+   ],
+   "lines": [
+    [
+     "이 원두는 산미가 실험 결과처럼 예측 불가능해. 마음에 들어.",
+     "These beans are as unpredictable as my results. I love them."
+    ],
+    [
+     "연구실 커피 머신은 공동 장비야. 청소 당번표가 논문 저자 순서보다 치열해.",
+     "The lab coffee machine is shared equipment. The cleaning rota is fiercer than author order."
+    ],
+    [
+     "졸업하면 카페를 열 거야. 메뉴 이름은 '재현성'. 매번 맛이 같아야 하거든.",
+     "After graduating I'll open a café. Signature drink: 'Reproducibility.' Same taste every time."
+    ],
+    [
+     "네가 고른 레시피로 연구실 사람들이 다 깼어. 넌 우리 연구실 은인이야.",
+     "Your recipe woke the whole lab. You're our lab's savior."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 90,
+    "sites": [
+     "E5",
+     "N7",
+     "E3",
+     "N1"
+    ],
+    "ask": [
+     "시음 커피를 연구실 세 곳에 돌려 줄래? 기계공학동, 정보전자공학동, IT융합 빌딩 순서로.",
+     "Deliver tasting cups to three labs? Mechanical Engineering, the EE building, then the IT Convergence Building."
+    ],
+    "done": [
+     "평가 결과가 왔어. '맛있다' 둘, '잠이 깼다' 하나. 성공이야.",
+     "Reviews are in: two 'tasty,' one 'I'm awake now.' Success."
+    ],
+    "gift": [
+     "연구실 머그컵",
+     "A lab mug"
+    ]
+   }
+  },
+  {
+   "id": "returner",
+   "emoji": "📚",
+   "jacket": "#0369a1",
+   "name": [
+    "반납함 지기",
+    "The Book Drop Keeper"
+   ],
+   "tag": [
+    "연체는 용서하지만 잊지 않는다",
+    "Forgives late returns, never forgets"
+   ],
+   "haunts": [
+    {
+     "b": "E9",
+     "h": [
+      6,
+      9
+     ]
+    },
+    {
+     "b": "N10",
+     "h": [
+      12,
+      15
+     ]
+    }
+   ],
+   "hint": [
+    "이른 아침 학술문화관 반납함 옆에 책을 쌓아 두고 정리하는 사람이 있다.",
+    "Early in the morning someone sorts a pile of books by the library drop box."
+   ],
+   "lines": [
+    [
+     "반납함에 우산이 들어 있었어. 책은 아니지만 일단 반납 처리했지.",
+     "Someone dropped an umbrella in the book drop. Not a book, but I checked it in anyway."
+    ],
+    [
+     "시험 기간 전날 밤이 반납함이 제일 바빠. 다들 빌린 걸 기억해 내거든.",
+     "The night before exams the drop box is busiest. Everyone suddenly remembers what they borrowed."
+    ],
+    [
+     "책 사이에 낀 메모들을 모으고 있어. 가끔 시보다 좋은 게 나와.",
+     "I collect notes left between pages. Sometimes they beat poetry."
+    ],
+    [
+     "반납 순회 끝! 너한테는 연체료 대신 책갈피를 줄게.",
+     "Rounds done! Instead of a late fee, you get a bookmark."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 90,
+    "sites": [
+     "N10",
+     "E9",
+     "E11"
+    ],
+    "ask": [
+     "교양분관에서 잘못 온 책을 받아 학술문화관에 넣고, 창의학습관 강의실에 두고 간 책도 찾아와 줘.",
+     "Pick up misdelivered books at the Liberal Arts Library, return them at the Academic Cultural Complex, then find a book left in a Creative Learning classroom."
+    ],
+    "done": [
+     "완벽해. 오늘 반납함은 평화롭다.",
+     "Perfect. The book drop is at peace today."
+    ],
+    "gift": [
+     "책 사이에서 나온 메모",
+     "A note found between pages"
+    ]
+   }
+  },
+  {
+   "id": "swimmer",
+   "emoji": "🏊",
+   "jacket": "#0891b2",
+   "name": [
+    "수영장 물개 선배",
+    "The Pool Seal Senior"
+   ],
+   "tag": [
+    "물 밖이 더 어색함",
+    "More awkward on land"
+   ],
+   "haunts": [
+    {
+     "b": "N3",
+     "h": [
+      14,
+      17.5
+     ]
+    },
+    {
+     "b": "N19",
+     "h": [
+      20,
+      22
+     ]
+    }
+   ],
+   "hint": [
+    "오후에 스포츠 컴플렉스 앞에서 머리가 젖은 채 수경을 이마에 얹은 선배를 봤다.",
+    "In the afternoon there's a senior outside the Sports Complex with wet hair and goggles on their forehead."
+   ],
+   "lines": [
+    [
+     "어, 너 수영 해? 안 해도 괜찮아. 물은 언제나 기다려 주니까.",
+     "Oh, do you swim? It's fine if not. The water always waits."
+    ],
+    [
+     "시험 끝나면 수영장이 꽉 차. 다들 머리를 식히러 오거든. 말 그대로.",
+     "After exams the pool is packed. Everyone comes to cool their heads. Literally."
+    ],
+    [
+     "자유형 50m보다 강의동 계단이 더 힘들어. 진심이야.",
+     "The lecture hall stairs are harder than 50 m freestyle. I mean it."
+    ],
+    [
+     "너 이제 우리 동아리 명예 회원이야. 수경 하나 줄게.",
+     "You're an honorary member of our club now. Have some goggles."
+    ]
+   ],
+   "quest": {
+    "kind": "quiz",
+    "xp": 80,
+    "ask": [
+     "수영장에 들어가기 전에 꼭 해야 하는 일은?",
+     "What must you do before getting in the pool?"
+    ],
+    "options": [
+     [
+      "샤워하고 수영모 쓰기",
+      "Shower and put on a swim cap"
+     ],
+     [
+      "바로 다이빙",
+      "Dive straight in"
+     ],
+     [
+      "물 온도를 손가락으로 재기만",
+      "Just test the water with a finger"
+     ]
+    ],
+    "answer": 0,
+    "wrong": [
+     "안전 요원이 호루라기를 불었다. 다시 생각해 보자.",
+     "The lifeguard blew a whistle. Think again."
+    ],
+    "done": [
+     "맞아. 샤워, 수영모, 준비운동. 그럼 물이 반겨 줘.",
+     "Right. Shower, cap, warm-up. Then the water welcomes you."
+    ],
+    "gift": [
+     "동아리 수경",
+     "Club swim goggles"
+    ]
+   }
+  },
+  {
+   "id": "angler",
+   "emoji": "🎣",
+   "jacket": "#3d6b4f",
+   "name": [
+    "연못 낚시 선배",
+    "The Pond Angler"
+   ],
+   "tag": [
+    "찌만 보면 마음이 편해집니다",
+    "Finds peace watching a float"
+   ],
+   "haunts": [
+    {
+     "b": "E11",
+     "h": [
+      12,
+      16
+     ]
+    },
+    {
+     "b": "E13",
+     "h": [
+      16.5,
+      19
+     ]
+    }
+   ],
+   "hint": [
+    "점심 지나 창의학습관 옆 연못가에 낚싯대를 든 사람이 앉아 있다던데.",
+    "After lunch someone sits by the pond near the Creative Learning Building holding a fishing rod."
+   ],
+   "lines": [
+    [
+     "조용히. 찌가 움직일 것 같아. 아, 바람이었네. 원래 그래.",
+     "Quiet. The float's about to move. Oh, just the wind. It's always the wind."
+    ],
+    [
+     "논문이 안 풀리면 여기 와. 물고기도 안 잡히지만, 적어도 그건 내 탓이 아니거든.",
+     "When my paper's stuck, I come here. The fish don't bite either, but at least that's not my fault."
+    ],
+    [
+     "잡은 건 사진 찍고 놓아줘. 외래종만 빼고. 그건 생태 조사팀이 좋아해.",
+     "Photo and release. Except invasive ones. The ecology team wants those."
+    ],
+    [
+     "너도 이제 찌 보는 눈이 생겼네. 다음 학기엔 같이 연못 지기 하자.",
+     "You've got the eye for a float now. Next semester, let's keep watch over the pond together."
+    ]
+   ],
+   "quest": {
+    "kind": "fish",
+    "count": 3,
+    "xp": 90,
+    "ask": [
+     "연못 생태 조사를 돕고 있어. 무엇이든 세 번만 낚아서 기록해 줄래? 잡동사니도 기록이야.",
+     "I'm helping with a pond ecology survey. Could you catch anything three times and log it? Junk counts too."
+    ],
+    "done": [
+     "고마워! 조사표가 꽉 찼어. 연못이 생각보다 바쁘게 살고 있네.",
+     "Thanks! The survey sheet is full. The pond is busier than it looks."
+    ],
+    "gift": [
+     "손때 묻은 찌",
+     "A well-worn fishing float"
+    ]
+   }
+  },
+  {
+   "id": "ghostclub",
+   "emoji": "🕯️",
+   "jacket": "#2b2d42",
+   "name": [
+    "괴담 동아리 회장",
+    "The Ghost Story Club President"
+   ],
+   "tag": [
+    "무서운 이야기는 과학입니다",
+    "Spooky stories are science"
+   ],
+   "haunts": [
+    {
+     "b": "N13",
+     "h": [
+      19,
+      23.5
+     ]
+    },
+    {
+     "b": "E15",
+     "h": [
+      16,
+      19
+     ]
+    }
+   ],
+   "hint": [
+    "저녁마다 태울관 앞에서 손전등을 턱 밑에 대고 이야기하는 사람이 있다던데.",
+    "Every evening outside Taeul Hall someone tells stories with a flashlight under their chin."
+   ],
+   "lines": [
+    [
+     "어서 와. 이 캠퍼스엔 설명 안 되는 일이 열두 가지쯤 있어. 정확히는 아직 설명을 못 한 거지.",
+     "Welcome. This campus has about twelve unexplained things. Well, not yet explained."
+    ],
+    [
+     "괴담을 모으는 건 관측이야. 시각, 장소, 조건을 적어. 재현이 되면 그건 실험이고.",
+     "Collecting legends is observation. Write down time, place, conditions. If it repeats, it's an experiment."
+    ],
+    [
+     "무서운 건 괴담이 아니라 마감이지. 괴담은 적어도 새벽 두 시에 메일을 보내지 않거든.",
+     "Legends aren't scary. Deadlines are. At least legends don't email you at 2 a.m."
+    ],
+    [
+     "너 이제 우리 동아리 명예 회원이야. 회비는 무서운 이야기 한 편.",
+     "You're an honorary member now. Dues are one spooky story."
+    ]
+   ],
+   "quest": {
+    "kind": "legend",
+    "count": 2,
+    "xp": 90,
+    "ask": [
+     "동아리 기록장이 비었어. 캠퍼스 괴담 두 개만 직접 살펴보고 와 줄래? 시각이 중요해.",
+     "Our logbook is empty. Could you investigate two campus legends yourself? Timing matters."
+    ],
+    "done": [
+     "기록 완료! 둘 다 재현 가능성 있음. 다음 학회 발표 주제는 정해졌다.",
+     "Logged! Both possibly reproducible. Our next conference talk is decided."
+    ],
+    "gift": [
+     "동아리 손전등",
+     "The club flashlight"
+    ]
+   }
+  }
+ ]
 }

@@ -108,6 +108,16 @@ module.exports=async({browser,base})=>{
    assert.equal(await page.locator("[data-platform]").count(),11);
    await page.locator('[data-platform="10"]').click();
    assert.match(await page.locator("#gk-guide-info").innerText(),/외국인교수아파트|International Faculty Apartments/);
+   // A street address with no building name remains navigable in either locale.
+   await page.locator("#hx-map").click();
+   const wanted="어은로57번길 5";
+   await page.locator("#gk-map-search").fill("대전광역시 유성구 "+wanted);
+   const first=page.locator("#gk-map-results button").first();
+   assert.equal(await first.innerText(),wanted);
+   await first.click();await page.locator("#gk-guide-start").click();
+   const location=await page.evaluate(()=>({label:__g.wayfinding.current()?.label,address:__g.wayfinding.current()?.building?.b.address}));
+   assert.deepEqual(location,{label:wanted,address:wanted});
+   assert.ok((await page.locator("#gk-guide-info").innerText()).includes(wanted));
    assert.deepEqual(errors,[]);
   }finally{await page.close();}
  }

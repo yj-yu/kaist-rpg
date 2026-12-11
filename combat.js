@@ -609,6 +609,10 @@
           } else if (person.rest > .82) {
             jab = 1.65 * (person.rest - .82) / .16;
           }
+        } else if (person.chat > 0) {
+          // campus-chatter.js: 말을 건 플레이어 쪽을 보고 잠깐 멈춘다
+          person.windup = 0; person.chat = Math.max(0, person.chat - dt);
+          person.yaw = Math.atan2(P.pos.x - p.x, P.pos.z - p.z);
         } else {
           person.windup = 0;
           const [x, z] = person.route[person.next];

@@ -146,6 +146,7 @@
     g.translate(W / 2, W / 2); g.rotate(P.cam.yaw); // 카메라가 보는 쪽이 위
     const k = W / 2 / R, ms = mini.s;
     g.drawImage(mini.c, (mini.X0 - P.pos.x) * k, (mini.Z0 - P.pos.z) * k, 1024 / ms * k, 1024 / ms * k);
+    K.daejeon?.drawMini(g,P.pos,k,R);
     for (const B of K.buildingsNear(P.pos.x, P.pos.z, R)) if (S.seen[K.rpg.key(B)]) { g.fillStyle = "#1a73e8"; g.fillRect((B.c[0] - P.pos.x) * k - 2, (B.c[1] - P.pos.z) * k - 2, 4, 4); }
     g.fillStyle = "#485669";
     for (const car of K.vehicles.fleet) {
@@ -280,12 +281,13 @@
     K.on("xp", stat);
     K.on("levelup", e => toast(L(`레벨 업! Lv.${e.level}  ${e.title}`, `Level up! Lv.${e.level}  ${e.title}`), true));
     K.on("quest", q => toast(L(`퀘스트 완료: ${q.t}  +${q.xp} XP`, `Quest complete: ${q.t}  +${q.xp} XP`), true));
+    const interactorsByPriority = () => (K.interactors || []).slice().sort((a, b) => (b.priority || 0) - (a.priority || 0));
     K.on("act", () => {
       if (!$("card").hidden) return closeCard();
       if (K.combat.down || K.combat.recovering || K.shuttleJob.interact() || K.vehicles.interact()) return;
       if (K.arcade?.interact()) return;
-      // 다른 모듈의 상호작용 고리: KRPG.interactors.push({ prompt(), interact() })
-      for (const it of K.interactors || []) { try { if (it.interact?.()) return; } catch (e) { console.error(e); } }
+      // 다른 모듈의 상호작용 고리: KRPG.interactors.push({ prompt(), interact(), priority }) (priority 큰 것 먼저, 기본 0)
+      for (const it of interactorsByPriority()) { try { if (it.interact?.()) return; } catch (e) { console.error(e); } }
       if (near) openCard(near, K.rpg.visit(near));
     });
     K.on("close", closeCard);
@@ -312,7 +314,7 @@
           if (shift.lastElementChild.textContent!==status[1]) shift.lastElementChild.textContent=status[1];
         }
         let msg = K.shuttleJob.prompt() || K.vehicles.prompt() || K.arcade?.prompt();
-        if (!msg) for (const it of K.interactors || []) { try { msg = it.prompt?.(); } catch (e) { msg = null; } if (msg) break; }
+        if (!msg) for (const it of interactorsByPriority()) { try { msg = it.prompt?.(); } catch (e) { msg = null; } if (msg) break; }
         if (!msg && near) {
           const b = near.b;
           msg = ((I18N.lang === "en" && b.en) || b.n || b.d || b.address || L("건물", "Building")) +

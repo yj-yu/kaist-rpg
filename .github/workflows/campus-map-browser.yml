@@ -1,0 +1,28 @@
+name: Campus map controls
+on:
+  pull_request:
+    paths:
+      - 'gwanak-ui-adapter.js'
+      - 'campus-map-layer.js'
+      - 'tests/campus-map-*.js'
+      - '.github/workflows/campus-map-browser.yml'
+permissions:
+  contents: read
+jobs:
+  controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.58.2
+      - name: Exercise keyboard, pointer and touch on the campus map
+        run: |
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
+          test -x "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
+          node tests/run.js tests/campus-map-keyboard.js
+          node tests/run.js tests/campus-map-input.js
+          node tests/run.js tests/campus-map-frame.js
+          node tests/run.js tests/campus-map-gestures.js

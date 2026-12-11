@@ -14,6 +14,7 @@ on:
       - 'nupzuki-collection.js'
       - 'tests/nupzuki-research.test.cjs'
       - 'tests/gwanak-goal-map.test.cjs'
+      - 'tests/player-keyboard-focus.test.cjs'
       - 'tests/strawberry-party.test.cjs'
       - 'gwanak-*.js'
       - 'gwanak-*.css'
@@ -34,6 +35,7 @@ on:
       - 'nupzuki-collection.js'
       - 'tests/nupzuki-research.test.cjs'
       - 'tests/gwanak-goal-map.test.cjs'
+      - 'tests/player-keyboard-focus.test.cjs'
       - 'tests/strawberry-party.test.cjs'
       - 'gwanak-panels.js'
       - 'tests/campus-events.test.cjs'
@@ -72,6 +74,7 @@ jobs:
           node tests/strawberry-party.test.cjs
           node tests/nupzuki-research.test.cjs
           node tests/gwanak-goal-map.test.cjs
+          node tests/player-keyboard-focus.test.cjs
       - name: Check script wiring and no wall-clock environment
         run: |
           node - <<'NODE'

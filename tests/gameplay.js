@@ -60,7 +60,8 @@ module.exports = async ({ browser, base }) => {
       if (mobile) await page.locator("#c-close").tap();
       else {
         await use();
-        await page.locator("#b-help").click();
+        // 옛 #menu는 테마 CSS가 숨기고 설정 갈래의 조작법 칸이 같은 버튼을 누른다.
+        await page.evaluate(() => document.getElementById("b-help").click());
         await page.keyboard.press("Escape");
       }
       assert.equal(await read(() => !!__g.vehicles.active), false);

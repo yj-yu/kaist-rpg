@@ -3,7 +3,7 @@
      - amenity=bicycle_parking 면(a, t="bicycle_parking"): 긴 축을 따라 거치대 줄을 깐다.
      - amenity=bicycle_parking 점(poi): 가까운 길 방향으로 짧은 거치대 하나.
    관악 RPG bike-rack.js처럼 실제 주차 지점을 쓰되, KRPG API로 새로 썼다.
-   그리기 호출은 2번(거치대, 자전거 InstancedMesh). 전체 자리는 배열로 들고 있다가
+   그리기 호출은 3번(거치대, 가까운 자전거, 먼 자전거 InstancedMesh). 전체 자리는 배열로 들고 있다가
    카메라 주변 것만 0.4초마다 인스턴스에 채워 넣는다(휴대폰 110m, 그 밖 190m).
    자전거 몸체는 흰 정점색, 바퀴와 안장은 검은 정점색이라 인스턴스 색이 몸체에만 묻는다.
    장식이라 충돌은 넣지 않는다. */
@@ -11,7 +11,7 @@ window.KRPG.onBuilt(K => {
   "use strict";
   const T = window.THREE, D = K.D, low = K.tier === "low";
   if (!D || !D.campus || !D.campus[0]) return;
-  const RANGE = low ? 110 : 190, SLOT = .62, FILL = low ? .45 : .68;
+  const RANGE = low ? 110 : 190, NEAR = low ? 40 : 65, SLOT = .62, FILL = low ? .45 : .68;
   const ring = D.campus[0];
   function inside(poly, x, z) {
     let hit = false;
@@ -147,9 +147,17 @@ window.KRPG.onBuilt(K => {
   // 몸체(순백)만 인스턴스 색을 받게 소품 공용 재질을 쓴다.
   const mat = window.KaistProps ? KaistProps.tintMaterial(T) : new T.MeshLambertMaterial({ vertexColors: true });
   const rackMesh = new T.InstancedMesh(rackGeo, mat, racks.length);
+  // 먼 자전거(NEAR 밖)는 판 바퀴와 상자 몸체로 만든 싼 모양(약 90 삼각형)
+  const farGeo = build(add => {
+    for (const x of [-.53, .53]) add(new T.CylinderGeometry(.33, .33, .04, 7).rotateX(Math.PI / 2).translate(x, .33, 0), "#1c1c1c");
+    bar(add, [-.04, .3, 0], [-.17, .82, 0], .03, "#ffffff", 3); bar(add, [-.17, .82, 0], [.38, .86, 0], .03, "#ffffff", 3);
+    bar(add, [-.04, .3, 0], [.43, .62, 0], .03, "#ffffff", 3); bar(add, [.38, .86, 0], [.53, .33, 0], .03, "#ffffff", 3);
+    add(new T.BoxGeometry(.24, .17, .3).translate(.55, .98, 0), "#4a4a4a");
+  });
   const bikeMesh = new T.InstancedMesh(bikeGeo, mat, Math.max(1, bikes.length));
-  bikeMesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(Math.max(1, bikes.length) * 3), 3);
-  for (const m of [rackMesh, bikeMesh]) {
+  const farMesh = new T.InstancedMesh(farGeo, mat, Math.max(1, bikes.length));
+  for (const m of [bikeMesh, farMesh]) m.instanceColor = new T.InstancedBufferAttribute(new Float32Array(Math.max(1, bikes.length) * 3), 3);
+  for (const m of [rackMesh, bikeMesh, farMesh]) {
     m.name = "campus-bike-parking"; m.frustumCulled = false; m.count = 0;
     m.castShadow = !low; m.receiveShadow = true; K.scene.add(m);
   }
@@ -164,11 +172,14 @@ window.KRPG.onBuilt(K => {
     for (const r of racks) { const dx = r.x - p.x, dz = r.z - p.z; if (dx * dx + dz * dz < R2) rackMesh.setMatrixAt(n++, r.m); }
     rackMesh.count = n; rackMesh.instanceMatrix.needsUpdate = true;
     n = 0;
+    let f = 0;
+    const N2 = NEAR * NEAR;
     for (const b of bikes) {
-      const dx = b.x - p.x, dz = b.z - p.z;
-      if (dx * dx + dz * dz < R2) { bikeMesh.setMatrixAt(n, b.m); bikeMesh.setColorAt(n, b.c); n++; }
+      const dx = b.x - p.x, dz = b.z - p.z, d = dx * dx + dz * dz;
+      if (d < N2) { bikeMesh.setMatrixAt(n, b.m); bikeMesh.setColorAt(n, b.c); n++; }
+      else if (d < R2) { farMesh.setMatrixAt(f, b.m); farMesh.setColorAt(f, b.c); f++; }
     }
-    bikeMesh.count = n; bikeMesh.instanceMatrix.needsUpdate = true; bikeMesh.instanceColor.needsUpdate = true;
+    for (const [m, c] of [[bikeMesh, n], [farMesh, f]]) { m.count = c; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
   }
   K.onFrame(dt => {
     wait -= dt || .016;
