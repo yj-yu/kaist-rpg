@@ -1215,14 +1215,19 @@
       const roadSurfaces = near.filter(
         (o) => o.feat.drive && (o.feat.k === kind.redAsphalt || o.feat.k === kind.asphalt || o.feat.type === "service")
       );
-      const marking = (p) => {
+      const marking = (p, material = kind.white, uv = uvWorld) => {
         for (const o of roadSurfaces) {
           const q = intersection(p, o.p);
           if (q.length < 3) continue;
-          drape(q, (v) => o.feat.height(v) + stripeLift, kind.white);
+          drape(q, (v) => o.feat.height(v) + stripeLift, material, uv);
           if (f.geeseCrossing) pondStripes.add({ p: ccw(q), box: bounds(q) });
         }
       };
+      // A surface-marked crossing continues the mapped paving across the carriageway.
+      if (f.tag.markings === "surface") {
+        if (f.tag.surface) marking(piece.p, f.k, piece.uv);
+        return;
+      }
       // Across the north approach the two pedestrian directions are marked
       // by staggered bars. Keep their phase across the OSM node at the median.
       if (f.geeseCrossing) {
