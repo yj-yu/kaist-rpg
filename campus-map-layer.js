@@ -101,7 +101,9 @@ window.KaistMapLayer = function (data, buildings, options) {
       atm: ["🏧", 1.2], bank: ["🏦", 1.2], toilets: ["🚻", 1], pharmacy: ["💊", 1.2], library: ["📚", 1], post_office: ["📮", 1.2], taxi: ["🚕", 1], bicycle_rental: ["🚲", 1.2], charging_station: ["🔌", 1.2] };
     for (const q of data.poi || []) {
       const ic = icons[q.t]; if (!ic || !q.c) continue;
-      places.push({ at: q.c, icon: ic[0], min: ic[1], name: () => (en() && q.en ? q.en : q.n) || "", bus: q.t === "bus_stop" });
+      // OSM에 영어 이름만 있는 셔틀 정류장은 한국어 화면에서 한국어로
+      const ko = q.t === "bus_stop" && q.n && !/[가-힣]/.test(q.n) && /shuttle/i.test(q.n) ? "KAIST 셔틀버스 정류장" : q.n;
+      places.push({ at: q.c, icon: ic[0], min: ic[1], name: () => (en() ? q.en || q.n : ko) || "", bus: q.t === "bus_stop" });
     }
     // 주차장 면(600m² 넘는 곳)은 가운데에 P 표시
     for (const a of data.a || []) {
