@@ -16,6 +16,27 @@ const {grid}=JSON.parse(local("content/districts/map.json"));
 const K={T,BASE:35,bounds:grid.bounds,D:{hm:{n:grid.cols,rows:grid.rows}},hAt:()=>0,tier:"low",scene:new T.Scene()};
 const ground=dem.bind(K);
 
+test("lane paint follows the drivable deck on both halves of each station bridge",()=>{
+  for(const [tile,id] of [[272,36],[274,8]]){
+    const road=JSON.parse(local("content/daejeon/chunks/79_"+tile+".json")).r.find(r=>r.id==="kr:r:79:"+tile+":"+id);
+    const deck=ctx.window.KaistDaejeonRoads.roadData(T,[road],ground,true);
+    const paint=[new T.Color("#e3b644"),new T.Color("#e5e2d9")];
+    let samples=0,maxError=0;
+    for(let i=0;i<deck.positions.length;i+=9){
+      if(!paint.some(c=>c.r===deck.colors[i] && c.g===deck.colors[i+1]))continue;
+      for(const weights of [[1,0,0],[0,1,0],[0,0,1],[1/3,1/3,1/3]]){
+        const [x,y,z]=[0,1,2].map(axis=>weights.reduce((v,w,k)=>v+w*deck.positions[i+3*k+axis],0));
+        const hit=deck.at(x,z);
+        assert.ok(hit,"every marking lies on the bridge");
+        maxError=Math.max(maxError,Math.abs(y-hit.surfaceY-.027));
+        samples++;
+      }
+    }
+    console.log(road.id,"paint samples",samples,"max offset error",maxError.toFixed(6),"m");
+    assert.ok(samples>100 && maxError<.001);
+  }
+});
+
 test("two surveyed spans have one rendered asphalt surface shared with walking and driving",async()=>{
   const stream=await ctx.window.KaistCityStream.create(K,{
     manifestURL:host+"content/daejeon/manifest.json",mask:ctx.window.KaistCityMask,heightAt:ground
