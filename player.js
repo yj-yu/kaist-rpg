@@ -606,13 +606,15 @@
       // Walking stays just below a charging duck (7.6 m/s).
       const speed = (K.waterbirds?.possessed ? (openWater(P.pos.x,P.pos.z) ? 3.5 : input.run ? 7 : 4) : input.run ? 14 : 7.5) * (K.speedMul || 1);
       const oldX = P.pos.x, oldZ = P.pos.z;
-      const entry=(!cityOrigin || inLegacyTerrain(oldX,oldZ)) && K.interiors.nearRoom(oldX,oldZ);
+      const campusWalk=!cityOrigin || inLegacyTerrain(oldX,oldZ);
+      const entry=campusWalk && K.interiors.nearRoom(oldX,oldZ);
       const steps=(entry || cityOrigin) ? Math.max(1,Math.ceil(speed*seconds/.13)) : 1;
       const travel=speed*seconds/steps;
       for(let i=0;i<steps;i++) {
         const x=P.pos.x,z=P.pos.z,nx=x+dx*travel,nz=z+dz*travel;
         if(entry && !K.waterbirds?.possessed)K.interiors.push(entry,x,z,nx,nz,seconds/steps);
-        const free=(a,b)=>!footBlocked(a,b) && (!entry || !K.interiors.blockedMove(entry,x,z,a,b));
+        const free=(a,b)=>!footBlocked(a,b) && (!campusWalk || !K.propBlocksStep?.(x,z,a,b)) &&
+          (!entry || !K.interiors.blockedMove(entry,x,z,a,b));
         if(free(nx,nz)){P.pos.x=nx;P.pos.z=nz;}
         else if(nx!==x && free(nx,z))P.pos.x=nx;
         else if(nz!==z && free(x,nz))P.pos.z=nz;
