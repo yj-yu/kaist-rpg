@@ -1,0 +1,22 @@
+{
+  "zone": "zone-04",
+  "area": "관평동·전민동·테크노밸리",
+  "checkpoints": [
+    {
+      "name": "대덕테크노밸리우체국",
+      "longitude": 127.3885704,
+      "latitude": 36.4234375,
+      "source": "https://findby.co.kr/details/34019-302003167074-st-652b1be48c641f9e3892c213",
+      "buildingId": "kr:72:253:161",
+      "roadId": "kr:r:72:253:4"
+    },
+    {
+      "name": "대전전민중학교 본건물",
+      "longitude": 127.40577,
+      "latitude": 36.4014,
+      "source": "https://mapcarta.com/W469675472",
+      "buildingId": "kr:75:258:23",
+      "roadId": "kr:r:75:258:0"
+    }
+  ]
+}

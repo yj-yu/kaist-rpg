@@ -1,0 +1,22 @@
+{
+  "zone": "zone-01",
+  "area": "유성온천, 봉명동",
+  "checkpoints": [
+    {
+      "name": "유성온천역",
+      "longitude": 127.34147,
+      "latitude": 36.35371,
+      "source": "https://www.geonames.org/10845307/yuseongoncheon.html",
+      "buildingId": "kr:64:269:22",
+      "roadId": "kr:r:64:269:0"
+    },
+    {
+      "name": "유성온천 야외 족욕체험장",
+      "longitude": 127.34479624786,
+      "latitude": 36.3552990352093,
+      "source": "https://www.yuseong.go.kr/prog/trrsrt/TRSE_08/tour/sub02_08/view.do?trrsrtNo=15",
+      "buildingId": "kr:64:268:92",
+      "roadId": "kr:r:64:268:7"
+    }
+  ]
+}

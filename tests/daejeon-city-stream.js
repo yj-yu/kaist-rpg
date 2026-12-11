@@ -44,7 +44,7 @@ module.exports = async ({browser,base,out}) => {
     await page.route(/\/content\/city\/daejeon-dem\.bin\.gz(?:\?|$)/,r=>r.fulfill({path:demData,contentType:"application/octet-stream"}));
     await page.addScriptTag({path:demPath});
   }
-  const result=await page.evaluate(async ({cx,cz,b,buildings,haveDem})=>{
+  const result=await page.evaluate(async ({cx,cz,b,buildings,haveDem,actual})=>{
     const game=window.__g,T=game.T;
     const scene=new T.Scene();
     scene.background=new T.Color(0xc9deeb);
@@ -62,6 +62,17 @@ module.exports = async ({browser,base,out}) => {
     const warmupMs=performance.now()-start;
     const ready=stream.readyAt(cx,cz);
     const resident=stream.stats;
+    let stationWedge;
+    if(actual){
+      // Centroid of the outside gap between road 80:273:0 and 80:274:2,
+      // derived from their source end vertex, incident directions and 17.3 m widths.
+      scene.updateMatrixWorld(true);
+      const x=6661.8572,z=4197.3611;
+      const ray=new T.Raycaster(new T.Vector3(x,2000,z),new T.Vector3(0,-1,0));
+      const hits=ray.intersectObjects(scene.children,true);
+      const top=hits[0];
+      stationWedge={name:top?.object.name,clearance:top?.point.y-heightAt(x,z)};
+    }
     const hit=buildings.some(row=>stream.buildingAt(...row.c)?.id===row.id);
     const camera=new T.PerspectiveCamera(55,800/500,1,3000);
     const y=heightAt(cx,cz);
@@ -81,18 +92,24 @@ module.exports = async ({browser,base,out}) => {
     await stream.whenIdle();
     const restored=stream.stats,again=stream.readyAt(cx,cz);
     stream.dispose();await stream.whenIdle();
-    return {ready,resident,hit,calls,triangles,picture,edge,edgeReady,evicted,empty,restored,again,
+    return {ready,resident,stationWedge,hit,calls,triangles,picture,edge,edgeReady,evicted,empty,restored,again,
       final:stream.stats,groupReleased:!scene.getObjectByName("daejeon-city-stream"),warmupMs,cpu};
-  },{cx,cz,b,buildings:chunk.b,haveDem});
+  },{cx,cz,b,buildings:chunk.b,haveDem,actual});
   fs.writeFileSync(path.join(out,"daejeon-station-stream.png"),Buffer.from(result.picture,"base64"));
   delete result.picture;
   console.log(JSON.stringify({actual,haveDem,actualMask:fs.existsSync(maskPath),...result}));
   assert.deepEqual(errors,[]);
+  if(actual){
+    assert.equal(result.stationWedge.name,"daejeon-road-joins");
+    assert.ok(result.stationWedge.clearance>0);
+    assert.ok(result.resident.junctionTriangles>0);
+  }
+  assert.equal(result.evicted.junctionTriangles,0);
   assert.equal(result.ready,true);
   assert.equal(result.hit,true);
   assert.equal(result.resident.resident,9);
   assert.equal(result.resident.near,1);
-  assert.ok(result.calls>0 && result.calls<=(haveDem?18:9));
+  assert.ok(result.calls>0 && result.calls<=(haveDem?19:10));
   assert.ok(result.triangles>0);
   assert.ok(result.edge.near>result.resident.near && result.edge.downloads===result.resident.downloads);
   assert.equal(result.edgeReady,true);

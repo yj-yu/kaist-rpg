@@ -9,7 +9,11 @@
   const ua = navigator.userAgent || "", ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   let deferred = null;
   if ("serviceWorker" in navigator && window.isSecureContext) {
-    if (QS.get("sw") === "0") navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+    if (QS.get("sw") === "0") {
+      // GitHub Pages shares its origin with the other campus games. Do not unregister their workers.
+      const scope = new URL("./", location.href).href;
+      navigator.serviceWorker.getRegistrations().then(rs => Promise.all(rs.filter(r => r.scope === scope).map(r => r.unregister()))).catch(() => {});
+    }
     else if (!navigator.webdriver || QS.get("sw") === "1") addEventListener("load", () => navigator.serviceWorker.register("sw.js", { scope: "./", updateViaCache: "none" }).catch(e => console.warn("sw", e)));
   }
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; });

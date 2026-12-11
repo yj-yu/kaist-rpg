@@ -14,7 +14,7 @@
     return new Promise(r => requestAnimationFrame(() => setTimeout(() => r(D), 0)));
   }).then(D => {
     const K = KRPG.buildWorld(D, $("view"));
-    if (cityId) {
+    if (cityId && cityId !== "off") {
       K.player.setCityEntryPending(true);
       const moduleURL = new URL("daejeon-city-play.mjs", scriptURL);
       moduleURL.search = scriptURL.search;

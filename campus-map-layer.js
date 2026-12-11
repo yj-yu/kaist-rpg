@@ -36,7 +36,7 @@ window.KaistMapLayer = function (data, buildings, options) {
 
   // Labels (options.labels): KAIST building numbers, then names when zoomed in, and named ponds, parks and fields.
   // Each label sits at a point inside the footprint (not in a courtyard) and is skipped if it would overlap another.
-  const labels = [], roads = [];
+  const labels = [], roads = [], places = [];
   const inside = (x, z, ring) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   function anchor(p, holes) {
     let sx = 0, sz = 0; for (const q of p) { sx += q[0]; sz += q[1]; }
@@ -76,9 +76,16 @@ window.KaistMapLayer = function (data, buildings, options) {
     }
     for (const [name, v] of best) if (v.L > 25) roads.push({ name, ...v });
     roads.sort((x, y) => y.L - x.L);
+    // Places: bus stops from the first zoom step, shops and services when zoomed in.
+    const icons = { bus_stop: ["🚌", .45], convenience: ["🏪", 1], supermarket: ["🛒", 1], cafe: ["☕", 1], restaurant: ["🍴", 1.2], fast_food: ["🍔", 1.2], bakery: ["🥐", 1.2],
+      atm: ["🏧", 1.2], bank: ["🏦", 1.2], toilets: ["🚻", 1], pharmacy: ["💊", 1.2], library: ["📚", 1], post_office: ["📮", 1.2], taxi: ["🚕", 1], bicycle_rental: ["🚲", 1.2], charging_station: ["🔌", 1.2] };
+    for (const q of data.poi || []) {
+      const ic = icons[q.t]; if (!ic || !q.c) continue;
+      places.push({ at: q.c, icon: ic[0], min: ic[1], name: () => (en() && q.en ? q.en : q.n) || "", bus: q.t === "bus_stop" });
+    }
   }
   function drawLabels(ctx, view, w, h) {
-    if ((!labels.length && !roads.length) || view.s < .3) return;
+    if ((!labels.length && !roads.length && !places.length) || view.s < .3) return;
     const boxes = [], hit = r => boxes.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
     ctx.save();
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
@@ -119,6 +126,25 @@ window.KaistMapLayer = function (data, buildings, options) {
       ctx.lineWidth = 3; ctx.strokeStyle = "rgba(246,243,236,.92)"; ctx.strokeText(r.name, 0, 0);
       ctx.fillStyle = r.cycle ? "#2f6b5c" : "#6b5a43"; ctx.fillText(r.name, 0, 0);
       ctx.restore();
+    }
+    // Place icons last, in a white disc, with the name beside bus stops when there is room.
+    for (const q of places) {
+      if (view.s < q.min) continue;
+      const x = (q.at[0] - view.x) * view.s + w / 2, y = (q.at[1] - view.z) * view.s + h / 2;
+      if (x < 0 || x > w || y < 0 || y > h) continue;
+      const r = [x - 9, y - 9, x + 9, y + 9];
+      if (hit(r)) continue;
+      boxes.push(r);
+      ctx.beginPath(); ctx.arc(x, y, 8.5, 0, Math.PI * 2); ctx.fillStyle = q.bus ? "#2f6db5" : "rgba(255,255,255,.95)"; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = "rgba(60,60,60,.35)"; ctx.stroke();
+      ctx.font = "12px system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif"; ctx.fillStyle = "#000"; ctx.fillText(q.icon, x, y + .5);
+      const name = q.bus && view.s >= .9 ? q.name() : "";
+      if (name) {
+        ctx.font = "600 10px system-ui,sans-serif"; ctx.textAlign = "left";
+        const tw = ctx.measureText(name).width, nr = [x + 11, y - 7, x + 15 + tw, y + 7];
+        if (!hit(nr)) { boxes.push(nr); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(246,243,236,.92)"; ctx.strokeText(name, x + 12, y); ctx.fillStyle = "#1f4f86"; ctx.fillText(name, x + 12, y); }
+        ctx.textAlign = "center";
+      }
     }
     ctx.restore();
   }

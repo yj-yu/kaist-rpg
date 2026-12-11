@@ -42,7 +42,9 @@
         for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (K.buildingAt(B.c[0] + (x - B.c[0]) * m, B.c[1] + (z - B.c[1]) * m)) lo = m; else hi = m; }
         const d = Math.hypot(x - B.c[0], z - B.c[1]) * hi, out = d + 2.5, ux = (x - B.c[0]) / 80, uz = (z - B.c[1]) / 80;
         const px = B.c[0] + ux * out, pz = B.c[1] + uz * out;
-        if (!K.buildingAt(px, pz) && !K.buildingAt(px + ux * 1.5, pz + uz * 1.5) && !(K.waterAt && K.waterAt(px, pz))) return [px, pz, Math.atan2(ux, uz)];
+        // 보행 판정(pedestrian=true)은 벤치, 파라솔 탁자 같은 단단한 소품까지 본다. 몸 둘레 네 점도 비어 있어야 한다.
+        const free = (x, z) => !K.buildingAt(x, z, true) && [[.6, 0], [-.6, 0], [0, .6], [0, -.6]].every(([a, b]) => !K.buildingAt(x + a, z + b, true));
+        if (free(px, pz) && !K.buildingAt(px + ux * 1.5, pz + uz * 1.5) && !(K.waterAt && K.waterAt(px, pz))) return [px, pz, Math.atan2(ux, uz)];
       }
       return null;
     }
@@ -236,6 +238,10 @@
       const h = el("h2", null, n.emoji + " " + P(n.name)); h.id = "specials-title";
       const tag = el("p", "tag"); tag.append(P(n.tag) + "  "); tag.append(el("span", "hearts", hearts(n.id)));
       const say = el("p", "say", P(quiz ? q.ask : n.lines[Math.min(st, n.lines.length - 1)]));
+      // 친해지면 다른 특수 인물 얘기를 꺼낸다(못 만난 사람이면 그 사람 힌트). 창을 열 때 한 번 정한다.
+      if (!quiz && st >= 1 && current.gossip === undefined) { const o = npcs.filter(x => x !== n); const g = Math.random() < .5 && o.length ? o[Math.floor(Math.random() * o.length)] : null; current.gossip = g; }
+      const go = !quiz && current.gossip;
+      if (go) say.append(el("br"), el("br"), document.createTextNode("💬 " + (S.met[go.id] ? L(`${P(go.name)}? 그 사람 '${P(go.tag)}'라더라. 요즘 잘 지내나?`, `${P(go.name)}? I hear they're '${P(go.tag)}'. Doing alright these days?`) : L("내가 아는 사람 중에 별난 사람이 하나 있는데... ", "I know someone a little unusual... ") + P(go.hint))));
       const row = el("div", "row"), opts = el("div", "opts");
       if (q && !S.done[n.id]) {
         if (quiz) {
@@ -260,7 +266,7 @@
     }
     function open(id) {
       const n = npcs.find(x => x.id === id); if (!n) return false;
-      current = n; quiz = false;
+      current = n; quiz = false; n.gossip = undefined;
       if (!S.met[n.id]) { S.met[n.id] = 1; R.addXP(30, L("특수 인물 첫 만남", "Met a special person")); K.toast?.("⭐ " + L("새 특수 인물: ", "New special person: ") + P(n.name)); }
       milestones();
       const d = dayNow();
@@ -304,6 +310,8 @@
       list: () => npcs.map(n => ({ id: n.id, met: !!S.met[n.id], done: !!S.done[n.id], here: !!n.at, step: n.id in S.q ? S.q[n.id] : null })),
       spot: id => { const n = npcs.find(x => x.id === id); return n && n.spots.map(s => ({ b: s.b, h: s.h, x: s.x, z: s.z, yaw: s.yaw })); },
       near: () => near && near.id,
+      // 맡은 방문 부탁의 다음 목적지(목표판 표시용)
+      requests: () => npcs.map(n => { const st = requestStop(n); return st && { id: n.id, emoji: n.emoji, name: P(n.name), step: st.step, total: n.quest.sites.length, label: st.label, x: st.building.c[0], z: st.building.c[1] }; }).filter(Boolean),
       // 지금 나와 있는 인물 자리(미니맵 표시용)
       present: () => npcs.filter(n => n.at).map(n => ({ id: n.id, x: n.at.x, z: n.at.z, emoji: n.emoji, met: !!S.met[n.id] })),
       // 소문: 아직 못 만난 인물 하나의 힌트(보행자 대화에서 쓴다)
