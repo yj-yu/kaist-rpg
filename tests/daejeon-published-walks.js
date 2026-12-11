@@ -56,17 +56,15 @@ async function walk(route) {
 }
 
 module.exports=async({browser,base,out})=>{
-  const page=await browser.newPage({viewport:{width:640,height:420}});
+  const selector=await browser.newPage({viewport:{width:640,height:420}});
   const origin=process.env.DAEJEON_PUBLIC_URL || base;
   const limit=process.env.DAEJEON_DISTRICT?.split(",");
-  const results=[],errors=[],requests=[];
-  page.on("response",r=>{if(/\/content\/daejeon\/chunks\//.test(r.url()))requests.push({url:r.url(),status:r.status()});});
+  const results=[],errors=[],retries=[];
   try{
-    await page.addInitScript(()=>{localStorage.setItem("kaist.worldLetter.v1","1");});
     const directory=new URL("daejeon.html?gfx=low&lang=ko",origin).href;
-    await page.goto(directory,{waitUntil:"commit"});
-    await page.waitForFunction(()=>document.querySelectorAll("#places li a").length>=12,null,{timeout:30000});
-    const entries=await page.evaluate(async()=>{
+    await selector.goto(directory,{waitUntil:"commit"});
+    await selector.waitForFunction(()=>document.querySelectorAll("#places li a").length>=12,null,{timeout:30000});
+    const entries=await selector.evaluate(async()=>{
       const response=await fetch("content/daejeon/destinations.json",{cache:"no-cache"});
       if(!response.ok)throw Error("No published route data");
       const {places}=await response.json();
@@ -76,7 +74,7 @@ module.exports=async({browser,base,out})=>{
       });
     });
     const campusSave=JSON.stringify({x:24.5,z:-20.4,yaw:3.14});
-    await page.evaluate(v=>localStorage.setItem("kaist.pos",v),campusSave);
+    await selector.close();
     assert.equal(new Set(entries.map(e=>e.id)).size,entries.length);
     for(const entry of entries){
       const url=new URL(entry.href);
@@ -87,33 +85,46 @@ module.exports=async({browser,base,out})=>{
     assert.ok(entries.every(e=>e.place?.route),"each published district needs a source route");
     if(limit)assert.ok(limit.every(id=>entries.some(e=>e.id===id)),"unknown district");
     for(const {id,label,href,place} of entries.filter(e=>!limit || limit.includes(e.id))){
-      try{
-        requests.length=0;
-        await page.goto(href,{waitUntil:"commit",timeout:60000});
-        await page.waitForFunction(()=>window.__g?.player.inCity,null,{timeout:150000});
-        await page.waitForTimeout(450);
-        const entry=await page.evaluate(async()=>{
-          const K=window.__g;await K.cityWalk.stream.whenIdle();K.closeCard();
-          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-          return {label:document.querySelector("#city-district strong").textContent,
-            build:new URL(document.querySelector('script[src*="main.js"]').src).searchParams.get("v"),
-            calls:K.renderer.info.render.calls,triangles:K.renderer.info.render.triangles,
-            legacyEngine:!!K.daejeon,save:localStorage.getItem("kaist.pos")};
-        });
-        assert.equal(entry.label,label);assert.equal(entry.save,campusSave);assert.equal(entry.legacyEngine,false);
-        assert.ok(entry.calls>0 && entry.triangles>0,"empty graphics frame");
-        await page.screenshot({path:path.join(out,id+".png")});
-        const result=await page.evaluate(walk,place.route);
-        assert.ok(Math.hypot(result.start[0]-place.x,result.start[2]-place.z)<.1,"wrong spawn");
-        assert.ok(Math.abs(result.travel-place.route.lengthM)<.6,"route distance changed");
-        assert.deepEqual(result.tiles,place.route.tiles.map(t=>t.join(",")));
-        assert.equal(result.stats.failed,0);assert.ok(result.residentPeak<=result.stats.limit);
-        assert.ok(requests.every(r=>r.status>=200 && r.status<400),"failed city response");
-        assert.equal(await page.evaluate(()=>localStorage.getItem("kaist.pos")),campusSave);
-        results.push({id,entry,...result});console.log(id,JSON.stringify({metres:result.travel,tiles:result.tiles,build:entry.build}));
-      }catch(err){errors.push({id,error:err.message});console.error(id,err.message);}
-      fs.writeFileSync(path.join(out,"routes.json"),JSON.stringify({origin,results,errors},null,2)+"\n");
+      for(let attempt=0;attempt<2;attempt++){
+        const page=await browser.newPage({viewport:{width:640,height:420}});
+        const requests=[];
+        page.on("response",r=>{if(/\/content\/daejeon\/chunks\//.test(r.url()))requests.push(r.status());});
+        try{
+          await page.addInitScript(save=>{
+            localStorage.setItem("kaist.worldLetter.v1","1");
+            localStorage.setItem("kaist.pos",save);
+          },campusSave);
+          await page.goto(href,{waitUntil:"commit",timeout:60000});
+          await page.waitForFunction(()=>window.__g?.player.inCity,null,{timeout:150000});
+          await page.waitForTimeout(450);
+          const entry=await page.evaluate(async()=>{
+            const K=window.__g;await K.cityWalk.stream.whenIdle();K.closeCard();
+            await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+            return {label:document.querySelector("#city-district strong").textContent,
+              build:new URL(document.querySelector('script[src*="main.js"]').src).searchParams.get("v"),
+              calls:K.renderer.info.render.calls,triangles:K.renderer.info.render.triangles,
+              legacyEngine:!!K.daejeon,save:localStorage.getItem("kaist.pos")};
+          });
+          assert.equal(entry.label,label);assert.equal(entry.save,campusSave);assert.equal(entry.legacyEngine,false);
+          assert.ok(entry.calls>0 && entry.triangles>0,"empty graphics frame");
+          await page.screenshot({path:path.join(out,id+".png")});
+          const result=await page.evaluate(walk,place.route);
+          assert.ok(Math.hypot(result.start[0]-place.x,result.start[2]-place.z)<.1,"wrong spawn");
+          assert.ok(Math.abs(result.travel-place.route.lengthM)<.6,"route distance changed");
+          assert.deepEqual(result.tiles,place.route.tiles.map(t=>t.join(",")));
+          assert.equal(result.stats.failed,0);assert.ok(result.residentPeak<=result.stats.limit);
+          assert.ok(requests.length>0 && requests.every(s=>s>=200 && s<400),"missing or failed city responses");
+          assert.equal(await page.evaluate(()=>localStorage.getItem("kaist.pos")),campusSave);
+          results.push({id,entry,...result});console.log(id,JSON.stringify({metres:result.travel,tiles:result.tiles,build:entry.build}));
+          break;
+        }catch(err){
+          // One GPU process failure must not poison all later district tests.
+          if(attempt===0 && /crash(?:ed)?/i.test(err.message)){retries.push({id,reason:err.message});continue;}
+          errors.push({id,error:err.message});console.error(id,err.message);break;
+        }finally{await page.close().catch(()=>{});}
+      }
+      fs.writeFileSync(path.join(out,"routes.json"),JSON.stringify({origin,results,errors,retries},null,2)+"\n");
     }
     assert.deepEqual(errors,[]);
-  }finally{await page.close();}
+  }finally{await selector.close().catch(()=>{});}
 };
