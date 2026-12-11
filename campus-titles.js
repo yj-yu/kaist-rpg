@@ -64,6 +64,7 @@
     ["hang1", "r", ["약속 장인", "Plans Keeper"], ["단짝과 시내 약속 5번 지키기", "Keep 5 city hangouts with close friends"], "hangout", 5],
     ["town1", "u", ["대전 이웃사촌", "Daejeon Neighbor"], ["동네 이웃 부탁 6개", "Help 6 Daejeon neighbors"], "townDone", 6],
     ["town2", "l", ["대전 반장님", "Daejeon Block Captain"], ["동네 이웃 열둘 모두 돕기", "Help all 12 Daejeon neighbors"], "townDone", 12],
+    ["bus1", "u", ["버스 위의 철학자", "Bus Philosopher"], ["버스에서 생긴 일 10번", "Live through 10 bus moments"], "busScene", 10],
     ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
     // 숨은 칭호
     ["miss", "u", ["물고기와 친구", "Friend of the Fish"], null, "fishMiss", 10, 1],
@@ -93,6 +94,7 @@
     K.on("pedTalk", () => bump("talk"));
     K.on("specialTalk", () => bump("special"));
     K.on("hangout", () => bump("hangout"));
+    K.on("busScene", () => bump("busScene"));
     K.on("townfolk", e => { if (e?.step === "done") bump("townDone"); });
     K.on("fishCatch", () => bump("fish"));
     K.on("fishMiss", () => bump("fishMiss"));
