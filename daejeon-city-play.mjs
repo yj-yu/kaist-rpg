@@ -55,7 +55,7 @@ export async function enter(K, id) {
     };
     K.cityWalk = city;
     if (!K.player.enterCity(spawn.x, spawn.z)) throw Error("District entry is unavailable");
-    K.vehicles.parkCityCar(spawn);
+    K.vehicles.parkCityCar?.(spawn);
     K.onFrame(() => stream.update(K.player.pos.x, K.player.pos.z));
     showDistrict(L(spawn.label, spawn.en), new URL(stream.manifest.licenseFile, manifestURL));
     return true;

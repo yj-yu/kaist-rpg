@@ -124,7 +124,7 @@
     let desired=new Map(),lastX=NaN,lastZ=NaN,lastCell,stopped=false,building=false;
     let retryAt=Infinity, downloads=0, builds=0, releases=0;
 
-    const roadCells=new Map();
+    const roadCells=new Map(),roadEnds=new Map();
     function indexRoads(tile,add){
       if(add){
         tile.driveSegments=[];
@@ -133,12 +133,16 @@
           if(road.sourceFlags!==0 || !(road.tags?.width>=3))continue;
           for(let i=1;i<road.p.length;i++){
             const [ax,az]=road.p[i-1],[bx,bz]=road.p[i],dx=bx-ax,dz=bz-az,len2=dx*dx+dz*dz;
-            if(len2)tile.driveSegments.push({tile,ax,az,dx,dz,len2,half:road.tags.width/2,id:road.id});
+            if(len2)tile.driveSegments.push({tile,ax,az,dx,dz,len2,half:road.tags.width/2,id:road.id,a:ax+","+az,b:bx+","+bz});
           }
         }
       }
       for(const seg of tile.driveSegments){
         const {ax,az,dx,dz,half}=seg;
+        for(const end of [seg.a,seg.b]){
+          const count=(roadEnds.get(end)||0)+(add?1:-1);
+          if(count)roadEnds.set(end,count);else roadEnds.delete(end);
+        }
         const left=Math.floor((Math.min(ax,ax+dx)-half)/CELL),right=Math.floor((Math.max(ax,ax+dx)+half)/CELL);
         const top=Math.floor((Math.min(az,az+dz)-half)/CELL),bottom=Math.floor((Math.max(az,az+dz)+half)/CELL);
         for(let iz=top;iz<=bottom;iz++)for(let ix=left;ix<=right;ix++){
@@ -159,7 +163,11 @@
       for(const seg of candidates){
         if(seg.tile.lod!=="near")continue;
         const {ax,az,dx,dz,len2,half}=seg;
-        const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/len2));
+        let t=((x-ax)*dx+(z-az)*dz)/len2;
+        // Join adjoining source segments across bends and tile boundaries.
+        // Isolated ends stop at the surveyed cross-section.
+        if(t<0){if(roadEnds.get(seg.a)<2)continue;t=0;}
+        if(t>1){if(roadEnds.get(seg.b)<2)continue;t=1;}
         const d=(x-ax-t*dx)**2+(z-az-t*dz)**2;
         if(d>half*half || (preferredId && best?.id===preferredId && seg.id!==preferredId))continue;
         if(d<distance || (preferredId && seg.id===preferredId && best?.id!==preferredId)){best=seg;distance=d;}
@@ -182,6 +190,28 @@
           }
         }
       }
+    }
+    function footprintBuildingAt(x,z,yaw,halfWidth,halfLength){
+      const c=Math.cos(yaw),s=Math.sin(yaw);
+      const rx=Math.abs(c)*halfWidth+Math.abs(s)*halfLength,rz=Math.abs(s)*halfWidth+Math.abs(c)*halfLength;
+      for(let iz=Math.floor((z-rz)/CELL);iz<=Math.floor((z+rz)/CELL);iz++){
+        for(let ix=Math.floor((x-rx)/CELL);ix<=Math.floor((x+rx)/CELL);ix++){
+          const bucket=cells.get(ix+","+iz);
+          if(!bucket)continue;
+          for(const b of bucket){
+            if(contains(b.p,x,z))return b;
+            // Segment vs. oriented box, including narrow corners between wheel probes.
+            for(let i=0,j=b.p.length-1;i<b.p.length;j=i++){
+              const a=b.p[j],d=b.p[i],ex=(d[0]-a[0])/2,ez=(d[1]-a[1])/2;
+              const mx=a[0]+ex-x,mz=a[1]+ez-z;
+              const side=c*mx-s*mz,along=s*mx+c*mz,ds=c*ex-s*ez,da=s*ex+c*ez;
+              if(Math.abs(side)<=halfWidth+Math.abs(ds) && Math.abs(along)<=halfLength+Math.abs(da) &&
+                  Math.abs(side*da-along*ds)<=halfWidth*Math.abs(da)+halfLength*Math.abs(ds))return b;
+            }
+          }
+        }
+      }
+      return null;
     }
     function release(id,tile){
       if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
@@ -267,7 +297,7 @@
       pump();
     }
     return {
-      manifest,update,driveRoadAt,whenIdle:()=>new Promise(resolve=>{waiters.push(resolve);signalIdle();}),
+      manifest,update,driveRoadAt,footprintBuildingAt,whenIdle:()=>new Promise(resolve=>{waiters.push(resolve);signalIdle();}),
       readyAt(x,z){const c=cellAt(x,z);return !!c && resident.get(c.tx+","+c.tz)?.lod==="near";},
       buildingAt(x,z){
         for(const b of cells.get(cellKey(x,z))||[])if(contains(b.p,x,z))return b;

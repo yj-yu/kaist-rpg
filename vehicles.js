@@ -318,6 +318,7 @@
           v.alt+.001>=flightFloor(v,x,z,yaw);
       }
       const halfWidth=v.spec.width*.49, halfLength=v.spec.length*.49;
+      if(v.city?.stream.footprintBuildingAt(x,z,yaw,halfWidth,halfLength))return false;
       for (const along of [-halfLength,0,halfLength]) {
         for (const side of [-halfWidth,0,halfWidth]) {
           const p=local(x,z,yaw,side,along);
@@ -1350,7 +1351,7 @@
         if (!clearGround(v,x,z,yaw)) {
           const sign=Math.sign(v.speed);
           // A streaming boundary or the end of the surveyed road is not a crash.
-          if(!v.city || v.city.blocked(x,z))
+          if(!v.city || v.city.stream.footprintBuildingAt(x,z,yaw,v.spec.width*.49,v.spec.length*.49))
             loseCondition(v,impactSeverity(Math.abs(v.speed)),sign*Math.sin(facing),sign*Math.cos(facing));
           v.speed=0; break;
         }
