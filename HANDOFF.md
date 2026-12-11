@@ -33,6 +33,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-prop-night.js` | 밤(`K.liveEnvironment.night`)에만 자판기 진열창, 쉼터 등줄과 안내판 뒷불, 바닥 불빛. 빛 안 받는 재질이라 광원 추가 없음, 밤에만 그리기 호출 3번 |
 | `campus-entrance-planters.js` | 교내 건물 출입구(K.interiors 입구, 보행로가 벽에서 끝나는 점) 양옆 화분 약 290개. 꽃 색은 게임 달의 계절, 겨울은 관목만. 그리기 호출 1번 |
 | `campus-map-boards.js` | campus.json으로 그린 캠퍼스 안내도 게시판 17곳(버스 쉼터 옆, E14, E9, N11, W2 앞), 판마다 현 위치 점. 캔버스 한 장, 그리기 호출 1번 |
+| `campus-scooters-parcels.js` | 자전거 주차 점 옆과 출입구 근처 공유 킥보드 62대(지어낸 색, 상표 없음), 기숙사 출입구 옆 택배 상자 더미. 그리기 호출 2번 |
 | `content/lore.json` | 로어 자료. `true`(출처 있는 사실)와 `tale`(지어낸 이야기), 건물 번호 `d` 또는 좌표 `c`에 붙인다. 출처 정리는 `docs/CONTENT.md` |
 | `campus.json` | 지도 자료(tools/build_campus.py 생성물, 손으로 고치지 않음) |
 | `tools/site.json` | 학교 설정: 원점, 범위(bbox), 캠퍼스 경계 OSM id |

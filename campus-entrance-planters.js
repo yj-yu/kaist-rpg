@@ -17,7 +17,7 @@ window.KRPG.onBuilt(K => {
     const n = perBuilding.get(key) || 0;
     if (n >= 2 || doors.some(d => (d.x - x) ** 2 + (d.z - z) ** 2 < 100)) return;
     perBuilding.set(key, n + 1);
-    doors.push({ x, z, nx, nz, half });
+    doors.push({ x, z, nx, nz, half, b: bb || null });
   }
   for (const e of (K.interiors && K.interiors.entries) || []) {
     const os = e.openings && e.openings.length ? e.openings : [{ x: 0, width: e.width || 2 }];
@@ -72,5 +72,5 @@ window.KRPG.onBuilt(K => {
     }
   });
   const set = P.near(K, potGeo, pots, { name: "campus-planters", range: 170, lowRange: 100 });
-  K.entrancePlanters = { doors: doors.length, pots: pots.length, season, list: pots, refill: set.refill };
+  K.entrancePlanters = { doors: doors.length, doorList: doors, pots: pots.length, season, list: pots, refill: set.refill };
 });
