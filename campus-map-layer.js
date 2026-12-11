@@ -1,5 +1,5 @@
 // The campus survey is static. Keep its paths in world coordinates while the map pans.
-window.KaistMapLayer = function (data, buildings) {
+window.KaistMapLayer = function (data, buildings, options) {
   "use strict";
   const features = [];
   const areas = {water:"#a9cde0", pond:"#a9cde0", grass:"#cfe0b6", park:"#c9dbb0", forest:"#bccca6", wood:"#bccca6", garden:"#cfe0b6", parking:"#d6d3cc"};
@@ -34,6 +34,65 @@ window.KaistMapLayer = function (data, buildings) {
   }
   for (const b of buildings || data.b || []) add(b.p, {fill:"#c9bfae", stroke:"#918778", holes:b.holes});
 
+  // Labels (options.labels): KAIST building numbers, then names when zoomed in, and named ponds, parks and fields.
+  // Each label sits at a point inside the footprint (not in a courtyard) and is skipped if it would overlap another.
+  const labels = [];
+  const inside = (x, z, ring) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  function anchor(p, holes) {
+    let sx = 0, sz = 0; for (const q of p) { sx += q[0]; sz += q[1]; }
+    const cx = sx / p.length, cz = sz / p.length;
+    const ok = (x, z) => inside(x, z, p) && !(holes || []).some(r => r.length > 2 && inside(x, z, r));
+    if (ok(cx, cz)) return [cx, cz];
+    // Fall back to the midpoint between the centre and each vertex.
+    let best = null, bd = Infinity;
+    for (const q of p) for (const t of [.5, .7, .3]) { const x = cx + (q[0] - cx) * t, z = cz + (q[1] - cz) * t; if (!ok(x, z)) continue; const d = Math.hypot(x - cx, z - cz); if (d < bd) { bd = d; best = [x, z]; } }
+    return best;
+  }
+  const area = p => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[i], r = p[(i + 1) % p.length]; a += q[0] * r[1] - r[0] * q[1]; } return Math.abs(a) / 2; };
+  if (options && options.labels) {
+    const en = () => window.I18N && I18N.lang === "en";
+    for (const B of buildings || []) {
+      const b = B.b || B;
+      if (!b.in || !b.d || !B.p || B.p.length < 3) continue;
+      const at = anchor(B.p, B.holes); if (!at) continue;
+      labels.push({ at, code: b.d, name: () => (en() && b.en ? b.en.replace(/\s*\([^)]*\)\s*$/, "") : b.n) || "", size: area(B.p), kind: "b" });
+    }
+    const named = {water: "#2f6f93", pond: "#2f6f93", park: "#4f6d3a", sports_centre: "#5d6a3e"};
+    for (const a of data.a || []) {
+      if (!a.n || !named[a.t] || !a.p || a.p.length < 3 || /충남대/.test(a.n)) continue;
+      const at = anchor(a.p); if (!at) continue;
+      labels.push({ at, code: "", name: () => a.n.replace(/\s*\([^)]*\)$/, ""), size: area(a.p) * 2, kind: "a", color: named[a.t] });
+    }
+    labels.sort((x, y) => y.size - x.size);
+  }
+  function drawLabels(ctx, view, w, h) {
+    if (!labels.length || view.s < .45) return;
+    const boxes = [], hit = r => boxes.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+    ctx.save();
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+    for (const l of labels) {
+      const x = (l.at[0] - view.x) * view.s + w / 2, y = (l.at[1] - view.z) * view.s + h / 2;
+      if (x < -60 || x > w + 60 || y < -20 || y > h + 20) continue;
+      // Small buildings get a label only when they are big enough on screen.
+      if (l.kind === "b" && l.size * view.s * view.s < 90) continue;
+      if (l.kind === "a" && (view.s < .6 || l.size * view.s * view.s < 1500)) continue;
+      const name = l.name(), showName = l.kind === "a" || (view.s >= 1.2 && name && name.length <= 14);
+      const lines = l.kind === "a" ? [name] : showName ? [l.code, name] : [l.code];
+      ctx.font = l.kind === "a" ? "italic 600 12px system-ui,sans-serif" : "700 11px system-ui,sans-serif";
+      const tw = Math.max(...lines.map(t => ctx.measureText(t).width)) + 6, th = lines.length * 13 + 2;
+      const r = [x - tw / 2, y - th / 2, x + tw / 2, y + th / 2];
+      if (hit(r)) continue;
+      boxes.push(r);
+      lines.forEach((t, i) => {
+        const ty = y + (i - (lines.length - 1) / 2) * 13;
+        if (i === 1) ctx.font = "500 10px system-ui,sans-serif";
+        ctx.lineWidth = 3; ctx.strokeStyle = "rgba(246,243,236,.9)"; ctx.strokeText(t, x, ty);
+        ctx.fillStyle = l.kind === "a" ? l.color : i ? "#3f3a33" : "#1f4f86"; ctx.fillText(t, x, ty);
+      });
+    }
+    ctx.restore();
+  }
+
   return function draw(ctx, view, w, h) {
     // Keep strokes touching the edge, even at the smallest supported zoom.
     const mx=w/(2*view.s)+6+1/view.s, mz=h/(2*view.s)+6+1/view.s;
@@ -55,5 +114,6 @@ window.KaistMapLayer = function (data, buildings) {
       if (steps) { ctx.setLineDash([]); ctx.lineCap="round"; }
     }
     ctx.restore();
+    drawLabels(ctx, view, w, h);
   };
 };

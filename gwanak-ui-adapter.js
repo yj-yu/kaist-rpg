@@ -306,7 +306,7 @@ K.onBuilt(()=>{
   ctx.fillStyle="#e3e7da";ctx.fillRect(0,0,w,h);if(!view)initView();
   const X=x=>(x-view.x)*view.s+w/2,Z=z=>(z-view.z)*view.s+h/2;
   const path=pts=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Z(p[1])):ctx.moveTo(X(p[0]),Z(p[1])));};
-  drawCampusLayer ||= window.KaistMapLayer(K.D,K.buildings);
+  drawCampusLayer ||= window.KaistMapLayer(K.D,K.buildings,{labels:true});
   drawCampusLayer(ctx,view,w,h);
   const p=K.player.pos;ctx.fillStyle="#df655f";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(p.x),Z(p.z),6,0,Math.PI*2);ctx.fill();ctx.stroke();
   if(selected?.p?.length){ctx.strokeStyle="#f0b33a";ctx.lineWidth=3;for(const ring of [selected.p,...(selected.holes||[])]){path(ring);ctx.closePath();ctx.stroke();}}
