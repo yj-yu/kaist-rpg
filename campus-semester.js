@@ -51,6 +51,7 @@
     tour: { ev: "tourStop", pts: 10, ic: "🎫", n: ["시티 투어 정류장", "City tour stops"] },
     food: { ev: "foodStamp", pts: 10, ic: "🍲", n: ["동네 음식 맛보기", "Taste local food"] },
     market: { ev: "marketBuy", pts: 6, ic: "🧺", n: ["장날, 야시장 장보기", "Shop at markets"] },
+    texthelp: { ev: "textHelp", pts: 15, ic: "💌", n: ["문자 부탁 들어주기", "Favors asked by text"] },
     weekend: { ev: "weekendMeet", pts: 15, ic: "🌤️", n: ["주말 시내 만남", "Weekend meetups in town"] },
     hangout: { ev: "hangout", pts: 30, ic: "📅", n: ["단짝과 시내 약속", "Hang out in the city"] },
     bond: { ev: "bondLevel", pts: 30, ic: "🤝", n: ["우정 단계 오르기", "Deepen a friendship"] },

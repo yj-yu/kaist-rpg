@@ -77,6 +77,8 @@
     ["tour1", "u", ["투어 완주러", "Tour Finisher"], ["시티 투어 코스 3개 완주", "Finish 3 city tours"], "tourDone", 3],
     ["market1", "r", ["흥정의 달인", "Haggling Master"], ["장터에서 10번 사기", "Buy 10 times at markets"], "marketBuy", 10],
     ["pass1", "r", ["대전 교통 패스", "Daejeon Transit Pass"], ["탈것 여섯 중 다섯 타 보기", "Ride five of six transit modes"], "passDone", 1],
+    ["txt1", "u", ["답장 장인", "Reply Artisan"], ["문자 답장 30번", "Reply to 30 texts"], "textReply", 30],
+    ["txt2", "u", ["부탁 잘 들어주는 사람", "Go-To Helper"], ["문자 부탁 5번 들어주기", "Do 5 favors asked by text"], "textHelp", 5],
     ["wkd1", "u", ["주말엔 시내파", "Weekend Townie"], ["주말에 시내에서 인물 8번 만나기", "Meet people in town on weekends 8 times"], "weekendMeet", 8],
     ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
     // 숨은 칭호
@@ -110,6 +112,8 @@
     K.on("busScene", () => bump("busScene"));
     K.on("sleep", () => bump("sleep"));
     K.on("weekendMeet", () => bump("weekendMeet"));
+    K.on("textReply", () => bump("textReply"));
+    K.on("textHelp", () => bump("textHelp"));
     K.on("passDone", () => setMax("passDone", 1));
     K.on("marketBuy", () => bump("marketBuy"));
     K.on("foodStamp", e => { if (e?.first) bump("foodStamp"); });

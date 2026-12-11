@@ -26,9 +26,10 @@
       ["tour", "🎫", ["투어", "Tours"], () => K.tours?.open?.()],
       ["views", "🏔️", ["전망", "Views"], () => K.views?.open?.()],
       ["taxi", "🚕", ["택시", "Taxi"], () => K.taxi?.open?.()],
-      ["trips", "🧳", ["이동 기록", "Trips"], () => K.trips?.open?.()]
+      ["trips", "🧳", ["이동 기록", "Trips"], () => K.trips?.open?.()],
+      ["texts", "💌", ["문자", "Texts"], () => K.texts?.open?.()]
     ].filter(a => {
-      const need = { map: K.gwanakUI?.openMap, bus: K.transit, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
+      const need = { map: K.gwanakUI?.openMap, bus: K.transit, texts: K.texts, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
       return !!need;
     });
     const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
