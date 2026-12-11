@@ -47,6 +47,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-bench-poems.js` | 명소 8곳 벤치에서 E로 시 세 줄 고르기(관악 bench-poem 생각을 새로 씀). 자리마다 처음 +20 XP. 시첩 localStorage kaist.benchPoems.v1, `K.benchPoems` |
 | `campus-garden-flowers.js` | OSM garden 면에 계절 꽃 무더기 약 2200개(색 띠 화단, 겨울은 회양목). 관악 flowerbeds 생각. 그리기 호출 1번. `K.gardenFlowers` |
 | `campus-fireflies.js` | 여름밤(게임 6~8월, 20시~2시) 가까운 연못가 반딧불이 Points 하나(5, 9월엔 몇 마리). 관악 night-gimmicks 생각. 시험 `?fireflies=on`, `K.fireflies` |
+| `campus-stair-rails.js` | OSM steps 53곳 양쪽 스테인리스 난간(계단 디딤판은 campus-roads.js 그대로). 160m 칸 나눠 그리기, 충돌 없음. `K.stairRails` |
 | `campus-sports-gear.js` | OSM pitch 면의 종목(KaistRoadData.forArea)에 맞춘 축구, 풋살 골대, 농구 골대, 테니스, 배드민턴, 배구 네트. 한 코트로 보이는 면만(campus-ground 코트 선과 같은 기준). 메시 1개, 기둥만 보행 충돌 |
 | `campus-playgrounds.js` | OSM playground 면 16곳에 미끄럼틀 놀이대, 그네, 시소, 스프링 말(지어낸 구성) 80개. 메시 1개, 기구 바닥만 보행 충돌 |
 | `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1300개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막, 출입구 화분은 제외(보행자 길과 겹침) |
