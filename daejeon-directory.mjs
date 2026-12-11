@@ -41,7 +41,7 @@ try {
     addLink($("places"),place);
   }
   $("status").textContent = added.size
-    ? (english ? "Available districts: " + added.size : "현재 입장 가능한 권역 " + added.size + "곳")
+    ? (english ? "Starting locations: " + added.size : "현재 출발 가능한 지점 " + added.size + "곳")
     : (english ? "No districts are currently available." : "현재 입장 가능한 권역이 없습니다.");
   try {
     const walks = await loadWalks(manifest,"content/daejeon/cross-area-walks.json");

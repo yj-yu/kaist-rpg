@@ -1,0 +1,27 @@
+name: Weekly activity records
+on:
+  pull_request:
+    paths:
+      - 'campus-journal.js'
+      - 'campus-news.js'
+      - 'campus-photocontest.js'
+      - 'campus-bingo.js'
+      - 'campus-clock.js'
+      - 'tests/journal-week-rollover.js'
+      - '.github/workflows/campus-weekly-records.yml'
+permissions:
+  contents: read
+jobs:
+  weekly-records:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.58.2
+      - name: Open weekly records across midnight with keyboard and touch
+        run: |
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
+          node tests/run.js tests/journal-week-rollover.js

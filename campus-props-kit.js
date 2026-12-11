@@ -5,7 +5,7 @@
    - near(K, geo, items, opts): 카메라 주변 것만 0.4초마다 InstancedMesh에 채운다(그리기 호출 1번).
      items 원소는 {x,y,z,yaw,(tilt),(scale),(color)}. color가 있으면 흰 정점색 부분에만 묻는다.
    - season(K): 게임 날짜(K.clock.calendar) {month, date}와 철 이름 spring/summer/autumn/winter. 철 소품은 이것만 읽는다
-   - crowded(K, x, z, r): 먼저 놓인 다른 소품 목록(K.streetFurniture, cafeTerraces, entrancePlanters, roadFixtures 등)에 r m 안 것이 있는가
+   - crowded(K, x, z, r): 먼저 놓인 다른 소품 목록(K.streetFurniture, cafeTerraces, entrancePlanters, roadFixtures, lawnSigns, deicingBoxes 등)에 r m 안 것이 있는가
    - chunks(K, geo, opts): 합친 메시를 cell(m) 칸으로 나눠 카메라에서 range(m) 안의 칸만 그린다.
    - shared material: 정점색 Lambert 하나를 모든 소품이 같이 쓴다. */
 (function () {
@@ -62,7 +62,11 @@
   };
   P.free = (K, x, z) => !K.buildingAt(x, z) && K.waterAt(x, z) === null;
   P.rng = (x, z) => {
-    let s = (Math.abs(Math.floor(x * 73 + z * 191)) % 2147483646) + 1;
+    // 좌표를 섞어 씨앗을 고르게 퍼뜨리고 첫 값을 버린다(씨앗이 작으면 첫 값이 늘 0 가까이 나오던 문제)
+    let h = Math.imul(Math.floor(x * 73) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(Math.floor(z * 191) + 0x632be5ab, 0xc2b2ae35);
+    h ^= h >>> 15; h = Math.imul(h, 0x27d4eb2f); h ^= h >>> 13;
+    let s = (Math.abs(h) % 2147483646) + 1;
+    s = (s * 16807) % 2147483647;
     return () => (s = (s * 16807) % 2147483647) / 2147483647;
   };
   P.near = function (K, geo, items, opts = {}) {
@@ -104,7 +108,37 @@
   // box: {x, z, yaw, hw(앞뒤 직각 방향 반폭, 로컬 x), hd(로컬 z 반폭)}. 4m 격자로 찾는다.
   let grid = null;
   const SOLID = { prop: "campus-prop", b: {} };
+  // 물새 산책길(campus-waterbirds.js) 3m 안 소품은 보행 충돌에서 뺀다(오리가 길에서 막혀 서식지를 벗어나지 않게, tests/population.js)
+  let birdPath = null;
+  const onBirdPath = (K, b) => {
+    if (!birdPath) {
+      const flock = K.waterbirds && K.waterbirds.flock;
+      if (!flock) return false;
+      birdPath = new Set();
+      for (const bird of flock) {
+        if (bird.swimming || !bird.path || !bird.path.getPointAt) continue;
+        for (let i = 0; i <= 200; i++) { const q = bird.path.getPointAt(i / 200); birdPath.add(Math.round(q.x / 3) + ":" + Math.round(q.z / 3)); }
+      }
+    }
+    const gx = Math.round(b.x / 3), gz = Math.round(b.z / 3);
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (birdPath.has((gx + dx) + ":" + (gz + dz))) return true;
+    return false;
+  };
+  // 이름 있는 보행 인물(K.combat.pedestrians의 route [a, b])의 곧은 산책길 1.5m 안 소품도 막지 않는다(tests/population.js)
+  const onWalkRoute = (K, b) => {
+    const people = K.combat && K.combat.pedestrians;
+    if (!people) return false;
+    const r = Math.hypot(b.hw || .5, b.hd || .5) + 1;
+    for (const p of people) {
+      const R = p.route; if (!R || R.length < 2 || !R[0] || !R[1]) continue;
+      const [a, c] = R, dx = c[0] - a[0], dz = c[1] - a[1], L2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((b.x - a[0]) * dx + (b.z - a[1]) * dz) / L2));
+      if ((a[0] + dx * t - b.x) ** 2 + (a[1] + dz * t - b.z) ** 2 < r * r) return true;
+    }
+    return false;
+  };
   P.solid = function (K, boxes) {
+    boxes = boxes.filter(b => !onBirdPath(K, b) && !onWalkRoute(K, b));
     if (!grid) {
       grid = new Map();
       K.propBlocksStep = crossesSolid;
@@ -237,6 +271,14 @@
     if (K.safetyPoles) lists.push(K.safetyPoles.poles);
     if (K.mapBoards) lists.push(K.mapBoards.sites);
     if (K.noticeBoards) lists.push(K.noticeBoards.sites);
+    // 뒤에 생긴 소품들(순서대로 쌓이므로 먼저 놓인 것만 보인다)
+    if (K.plazaPlanters) lists.push(K.plazaPlanters.items);
+    if (K.outdoorGym) lists.push(K.outdoorGym.spots);
+    if (K.lawnSigns) lists.push(K.lawnSigns.signs);
+    if (K.bikeShare) lists.push(K.bikeShare.spots);
+    if (K.deliveryPickup) lists.push(K.deliveryPickup.spots);
+    if (K.deicingBoxes) lists.push(K.deicingBoxes.boxes);
+    if (K.assemblyPoints) lists.push(K.assemblyPoints.signs);
     for (const l of lists) if (l) for (const o of l) if ((o.x - x) ** 2 + (o.z - z) ** 2 < r2) return true;
     return false;
   };

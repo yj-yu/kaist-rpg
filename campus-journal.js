@@ -1,0 +1,57 @@
+/* campus-journal.js: 📔 나의 KAIST 기록. 흩어진 놀거리의 진행을 한 장에 모아 보여 주고, 각 항목에서 그 창을 바로 연다.
+   읽기만 한다(각 모듈의 state, list를 본다). 저장 없음.  API: KRPG.journal = {open, rows()}  끄기: ?journal=0 */
+(function () {
+  "use strict";
+  if (/[?&]journal=0\b/.test(location.search)) return;
+  const K = window.KRPG, L = (a, b) => I18N.L(a, b);
+  K.onBuilt(function () {
+    const n = o => Object.keys(o || {}).length;
+    function rows() {
+      const out = [];
+      const sp = K.specials; if (sp?.list) { const l = sp.list(); out.push(["⭐", L("특수 인물", "Special people"), L(`만남 ${l.filter(x => x.met).length}/${l.length}, 부탁 ${l.filter(x => x.done).length}/${l.length}`, `Met ${l.filter(x => x.met).length}/${l.length}, requests ${l.filter(x => x.done).length}/${l.length}`), () => sp.book?.()]); }
+      const r = K.role; if (r?.id) { const k = r.step() || 0, t = r.total?.() || 15; out.push(["🎭", L("역할 이야기", "Role story"), `${Math.min(k, t)}/${t}`, () => r.open?.()]); }
+      else if (r) out.push(["🎭", L("역할 이야기", "Role story"), L("아직 역할을 고르지 않음", "No role chosen yet"), () => r.open?.()]);
+      const f = K.fishing; if (f?.state) { const best = Math.max(0, ...Object.values(f.state.dex).map(e => e.best || 0)); out.push(["🎣", L("낚시 도감", "Fishing log"), L(`${n(f.state.dex)}/${f.CATCH.length}종, 가장 큰 것 ${best}cm`, `${n(f.state.dex)}/${f.CATCH.length} kinds, biggest ${best}cm`), () => f.open()]); }
+      const g = K.legends; if (g?.list) { const l = g.list(); out.push(["👻", L("캠퍼스 괴담", "Campus legends"), `${l.filter(x => x.found).length}/${l.length}`, () => g.book()]); }
+      const st = K.stargaze; if (st?.state) out.push(["🔭", L("별자리", "Constellations"), `${n(st.state.seen)}/${st.CONSTS.length}`, () => st.open()]);
+      const score = K.photoContest?.weeklyScore();
+      if (score != null) out.push(["📸", L("사진 공모전 (이번 주)", "Photo contest (this week)"), `${score}/300`, () => K.photoContest.open()]);
+      const bingo = K.bingo?.weeklyProgress();
+      if (bingo) out.push(["🎯", L("캠퍼스 빙고 (이번 주)", "Campus bingo (this week)"), L(`${bingo.marked}/9칸, ${bingo.lines}줄`, `${bingo.marked}/9, ${bingo.lines} lines`), () => K.bingo.open()]);
+      const ch = K.cluehunt?.state; if (ch) out.push(["🗺️", L("보물찾기", "Treasure hunt"), L(`끝낸 주 ${ch.weeks | 0}, 이번 주 ${ch.done ? "완료" : (ch.step | 0) + "/5"}`, `Weeks done ${ch.weeks | 0}, this week ${ch.done ? "done" : (ch.step | 0) + "/5"}`), () => K.cluehunt.open()]);
+      const lf = K.lostfound?.state; if (lf) out.push(["🧺", L("분실물", "Lost items"), L(`지금까지 돌려준 것 ${lf.total | 0}개`, `Returned so far: ${lf.total | 0}`), null]);
+      const cp = K.fishing?.cup?.(); if (cp) out.push(["🏆", L("월척 대회 (이번 주)", "Big fish cup (this week)"), cp.best ? cp.best + "cm" : L("기록 없음", "No record"), () => K.fishing.open()]);
+      const qk = K.quirks; if (qk) { const l = qk.list(); out.push(["🙃", L("딴짓 도감", "Quirk log"), `${l.filter(x => x.got).length}/${l.length}`, () => qk.open()]); }
+      const aw = K.askway?.state; if (aw) out.push(["❓", L("길 안내", "Directions given"), L(`맞힌 것 ${aw.right | 0}/${aw.total | 0}`, `Correct ${aw.right | 0}/${aw.total | 0}`), null]);
+      const dy = K.daily?.state; if (dy) out.push(["📅", L("오늘의 KAIST", "Today's KAIST"), L(`연속 ${dy.streak | 0}일`, `${dy.streak | 0}-day streak`), () => K.daily.open?.()]);
+      return out;
+    }
+    let dialog = null;
+    const el = (tg, c, x) => { const e = document.createElement(tg); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    const css = document.createElement("style");
+    css.textContent = "#journal ul{outline:none;list-style:none;padding:0;margin:8px 0;max-height:62vh;overflow:auto}#journal li{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 0 6px;border-radius:10px;background:#1d2a3e}" +
+      "#journal li .i{font-size:22px;width:28px;text-align:center}#journal li .t{flex:1;min-width:0}#journal li b{display:block;font-size:14px}#journal li span.v{color:#bcd0e4;font-size:13px}#journal li button{flex:none}";
+    document.head.append(css);
+    function open() {
+      if (!dialog) {
+        dialog = el("dialog", "album"); dialog.id = "journal"; dialog.setAttribute("aria-labelledby", "journal-title");
+        dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+        document.body.append(dialog);
+      }
+      const h = el("h2", null, "📔 " + L("나의 KAIST 기록", "My KAIST record")); h.id = "journal-title";
+      const ul = el("ul");
+      for (const [ic, t, v, fn] of rows()) {
+        const li = el("li"), tx = el("div", "t"); tx.append(el("b", null, t), el("span", "v", v));
+        li.append(el("span", "i", ic), tx);
+        if (fn) { const b = el("button", null, L("열기", "Open")); b.type = "button"; b.onclick = () => { dialog.close(); fn(); }; li.append(b); }
+        ul.append(li);
+      }
+      const row = el("div", "row"), c = el("button", null, L("닫기", "Close")); c.type = "button"; c.onclick = () => dialog.close(); row.append(c);
+      dialog.replaceChildren(h, ul, row);
+      if (!dialog.open) dialog.showModal();
+    }
+    if (K.addButton) K.addButton("journal", "📔", L("나의 KAIST 기록", "My KAIST record"), open);
+    try { K.dock?.assign?.("journal", "me"); } catch (e) {}
+    K.journal = { open, rows: () => rows().map(r => [r[0], r[1], r[2]]) };
+  });
+})();
