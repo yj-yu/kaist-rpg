@@ -53,6 +53,8 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-leaf-litter.js` | 나무(K.trees.points) 밑 낙엽과 꽃잎: 게임 4월 벚꽃잎, 10~11월 은행잎과 단풍, 그 밖엔 안 그림. 그리기 호출 1번. `K.leafLitter` |
 | `campus-notice-boards.js` | 학생회관, 식당, 학술문화관 등 9개 건물 출입구 옆 야외 게시판(지어낸 포스터 8장, ko/en 캔버스). E로 읽기, 하루 첫 번 +3 XP. `K.noticeBoards` |
 | `campus-outdoor-gym.js` | 공원, 마당 면 보행로 옆 야외 운동 기구 줄(허리 돌리기, 하늘 걷기, 철봉, 어깨 바퀴) 54개. E로 운동 체력 +6, 하루 첫 번 +4 XP. 칸 나눠 그리기. `K.outdoorGym` |
+| `campus-picnic-lawn.js` | 게임 4월 중앙도서관 앞 잔디밭(딸기파티 자리)에 돗자리 24장과 딸기 상자. 4월 밖엔 숨김, 시험 `?picnic=on`. `K.picnicLawn` |
+| `campus-welcome-banners.js` | 게임 3월 1~14일 정문, 대강당, 학생식당, 학생회관 근처 보행로를 가로지르는 입학 환영 현수막(ko/en 캔버스). 시험 `?welcome=on`. `K.welcomeBanners` |
 | `campus-sports-gear.js` | OSM pitch 면의 종목(KaistRoadData.forArea)에 맞춘 축구, 풋살 골대, 농구 골대, 테니스, 배드민턴, 배구 네트. 한 코트로 보이는 면만(campus-ground 코트 선과 같은 기준). 메시 1개, 기둥만 보행 충돌 |
 | `campus-playgrounds.js` | OSM playground 면 16곳에 미끄럼틀 놀이대, 그네, 시소, 스프링 말(지어낸 구성) 80개. 메시 1개, 기구 바닥만 보행 충돌 |
 | `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1300개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막, 출입구 화분은 제외(보행자 길과 겹침) |
@@ -66,6 +68,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `traffic-lights.js` | OSM 신호 횡단보도, 신호 교차로 66곳 신호등(차량 3구, 보행 신호, 주기), 정지선, 기둥 보행 충돌. `?signals=0` |
 | `road-name-signs.js` | 이름 있는 찻길 교차점 파란 도로명판 153개(같은 이름 150m에 하나), 기둥 보행 충돌. `?roadsigns=0` |
 | `crossing-signs.js` | 신호 없는 표시 횡단보도 양쪽에 횡단보도 표지 370개(다가오는 차 쪽, 신호등과 4m 띄움), 기둥 보행 충돌. `?crosssigns=0` |
+| `apartment-names.js` | 이름 있는 아파트 단지(한빛 제외, 한빛은 district-buildings 끝벽 글씨) 25m 넘는 동 꼭대기 벽에 단지 이름, OSM 이름에 있으면 동 번호. 그리기 1번. `?aptnames=0` |
 | `content/lore.json` | 로어 자료. `true`(출처 있는 사실)와 `tale`(지어낸 이야기), 건물 번호 `d` 또는 좌표 `c`에 붙인다. 출처 정리는 `docs/CONTENT.md` |
 | `campus.json` | 지도 자료(tools/build_campus.py 생성물, 손으로 고치지 않음) |
 | `tools/site.json` | 학교 설정: 원점, 범위(bbox), 캠퍼스 경계 OSM id |

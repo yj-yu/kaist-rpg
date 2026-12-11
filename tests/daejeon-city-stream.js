@@ -73,6 +73,14 @@ module.exports = async ({browser,base,out}) => {
       const top=hits[0];
       stationWedge={name:top?.object.name,clearance:top?.point.y-heightAt(x,z)};
     }
+    // Source building kr:80:273:178 is a 20.5 m shop with SKRB roof index 1.
+    function roofSample() {
+      scene.updateMatrixWorld(true);
+      const ray=new T.Raycaster(new T.Vector3(6342.3,2000,3988.5),new T.Vector3(0,-1,0));
+      const [hit]=ray.intersectObjects(scene.children,true);
+      return new T.Color().fromBufferAttribute(hit.object.geometry.getAttribute("color"),hit.face.a).getHex();
+    }
+    const nearRoof=actual?roofSample():null;
     const hit=buildings.some(row=>stream.buildingAt(...row.c)?.id===row.id);
     const camera=new T.PerspectiveCamera(55,800/500,1,3000);
     const y=heightAt(cx,cz);
@@ -97,13 +105,18 @@ module.exports = async ({browser,base,out}) => {
     const afterTurns=stream.stats;
     stream.update(b[2]-230,cz);await stream.whenIdle();
     const demoted=!stream.readyAt(b[2]+1,cz),afterDeparture=stream.stats;
+    let farRoof;
+    if(actual){
+      stream.update(b[2]+240,cz);await stream.whenIdle();
+      farRoof=roofSample();
+    }
     stream.update(-1e6,-1e6);await stream.whenIdle();
     const evicted=stream.stats,empty=!stream.buildingAt(...buildings[0].c);
     stream.update(cx,cz);stream.update(-1e6,-1e6);stream.update(cx,cz);
     await stream.whenIdle();
     const restored=stream.stats,again=stream.readyAt(cx,cz);
     stream.dispose();await stream.whenIdle();
-    return {ready,resident,stationWedge,hit,calls,triangles,picture,edge,edgeReady,beforeTurns,afterTurns,demoted,afterDeparture,evicted,empty,restored,again,
+    return {ready,resident,nearRoof,farRoof,stationWedge,hit,calls,triangles,picture,edge,edgeReady,beforeTurns,afterTurns,demoted,afterDeparture,evicted,empty,restored,again,
       final:stream.stats,groupReleased:!scene.getObjectByName("daejeon-city-stream"),warmupMs,cpu};
   },{cx,cz,b,buildings:chunk.b,haveDem,actual});
   fs.writeFileSync(path.join(out,"daejeon-station-stream.png"),Buffer.from(result.picture,"base64"));
@@ -111,6 +124,8 @@ module.exports = async ({browser,base,out}) => {
   console.log(JSON.stringify({actual,haveDem,actualMask:fs.existsSync(maskPath),...result}));
   assert.deepEqual(errors,[]);
   if(actual){
+    assert.equal(result.nearRoof,0x4a7866);
+    assert.equal(result.farRoof,result.nearRoof);
     assert.equal(result.stationWedge.name,"daejeon-road-joins");
     assert.ok(result.stationWedge.clearance>0);
     assert.ok(result.resident.junctionTriangles>0);

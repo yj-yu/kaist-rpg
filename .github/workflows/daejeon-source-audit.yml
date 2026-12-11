@@ -13,6 +13,7 @@ on:
       - 'tools/fill_daejeon_buildings.py'
       - 'tools/*daejeon_priority*.py'
       - 'data/daejeon/priority-*'
+      - 'data/daejeon/entry-ground-components.json'
       - 'tests/daejeon/zones/*.json'
       - 'tests/daejeon-browser.js'
       - 'content/daejeon/**'
@@ -97,6 +98,8 @@ jobs:
           (cd "$release" && sha256sum -c daejeon-static.zip.sha256)
           unzip -q "$release/daejeon-static.zip" -d "$RUNNER_TEMP/daejeon-unpacked"
           (cd "$RUNNER_TEMP/daejeon-unpacked" && sha256sum --quiet -c verification/SHA256SUMS)
+          python -m json.tool --indent 2 --no-ensure-ascii "$RUNNER_TEMP/daejeon-unpacked/verification/entry-ground-components.json" > "$RUNNER_TEMP/entry-ground-components.json"
+          diff -u data/daejeon/entry-ground-components.json "$RUNNER_TEMP/entry-ground-components.json"
           PYTHONPATH=tools python -c 'from prepare_daejeon_pages import GEOMETRY_SHA; import json,sys; assert json.load(open(sys.argv[1]))["coverage"]["geometrySha256"] == GEOMETRY_SHA, "archive geometry differs from the Pages dataset"' "$RUNNER_TEMP/daejeon-unpacked/content/daejeon/manifest.json"
       - name: Publish the verified offline map
         uses: actions/upload-artifact@v4

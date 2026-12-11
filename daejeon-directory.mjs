@@ -13,7 +13,7 @@ if (english) {
   $("campus").textContent = "Return to campus";
   $("credits").textContent = "Map sources and licenses";
   $("status").textContent = "Loading available districts.";
-  $("intro").textContent = "Choose where to start walking. Building footprints and road centerlines come from map data. Facades and some heights are estimates.";
+  $("intro").textContent = "Choose where to start walking. Building footprints and road centerlines come from map data. Roof colors, facades and some heights are estimates.";
 }
 const campusURL = new URL("./",url);
 for (const key of ["lang","gfx"]) {

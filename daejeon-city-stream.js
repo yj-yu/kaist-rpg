@@ -3,7 +3,11 @@
   "use strict";
 
   const CELL = 32;
+  const WINDOW_CROSSING_METRES = 24;
   const NEAR_ENTER_METRES = 180, NEAR_LEAVE_METRES = 220;
+  // KoreaWorld SKRB roof IDs are inferred from use, height and position.
+  const roofPalette = [null,0x4a7866,0x5c8775,0x8a8d8f,0xa6a8aa,0x5c6066,0x8c5542,0xa89982,
+    0x32363c,0x4d6073,0x9aa3ad,0x3b6998,0x4f6f55,0x736e68,0xb5b0a7,0x61443a];
   const roofColors = {housing:0xb39c89, apartment:0xc1c4ba, shop:0xbaafa1, civic:0xa9bac1, utility:0x9ba6ab};
   const cellKey = (x,z) => Math.floor(x/CELL)+","+Math.floor(z/CELL);
   function contains(ring,x,z) {
@@ -78,6 +82,7 @@
       const top=Math.max(...base)+h;
       roof.setHex(roofColors[building.style] || roofColors.housing);
       wall.copy(roof).multiplyScalar(.8);
+      if (roofPalette[building.roofIndex]) roof.setHex(roofPalette[building.roofIndex]);
       if(walls)walls.push({first:positions.length/3,building,top});
       // The importer normalizes footprints to counterclockwise in the x,z plane.
       for(let i=0;i<p.length;i++){
@@ -370,7 +375,16 @@
     }
     function update(x,z){
       if(stopped || !Number.isFinite(x+z))return;
-      const center=cellAt(x,z), now=performance.now();
+      const now=performance.now();
+      let center=cellAt(x,z);
+      // The adjacent tile is already resident and promoted near this boundary.
+      // Retain the window until the player moves into it, avoiding strip eviction on a turn.
+      if(center && lastCell && (center.tx!==lastCell.tx || center.tz!==lastCell.tz)){
+        const b=byKey.get(lastCell.tx+","+lastCell.tz)?.bounds;
+        if(b && byKey.has(center.tx+","+center.tz) &&
+           x>=b[0]-WINDOW_CROSSING_METRES && x<b[2]+WINDOW_CROSSING_METRES &&
+           z>=b[1]-WINDOW_CROSSING_METRES && z<b[3]+WINDOW_CROSSING_METRES)center=lastCell;
+      }
       if(center?.tx===lastCell?.tx && center?.tz===lastCell?.tz && Math.hypot(x-lastX,z-lastZ)<20 && now<retryAt)return;
       lastCell=center;lastX=x;lastZ=z;retryAt=Infinity;
       const candidates=[];
@@ -392,7 +406,7 @@
       pump();
     }
     return {
-      manifest,update,walkHeightAt,driveRoadAt,footprintBuildingAt,whenIdle:()=>new Promise(resolve=>{waiters.push(resolve);signalIdle();}),
+      manifest,update,walkHeightAt,driveRoadAt,footprintBuildingAt,overlapsLegacyBuilding:mask.overlapsBuilding,whenIdle:()=>new Promise(resolve=>{waiters.push(resolve);signalIdle();}),
       readyAt(x,z){const c=cellAt(x,z);return !!c && resident.get(c.tx+","+c.tz)?.lod==="near";},
       buildingAt(x,z){
         for(const b of cells.get(cellKey(x,z))||[])if(contains(b.p,x,z))return b;
