@@ -303,6 +303,18 @@
     const tower = TILE_TOWERS.has(id), h = 4 + (floors - 1) * 3.6;
     models[id] = {name: "한남대학교", en: "Hannam University", at: [lat, lon], floors, height: h, build: hannam(floors, tower)};
   }
+  /* 정문 쪽 새 건물은 벽돌이 아니다. 거리뷰 daedeok-hannam-9(2026-10-20, 36.351623,127.421567, 방위 4~84):
+     정문 양쪽 56주년 기념관과 동쪽 동은 밝은 회색 석재 7층, 층마다 짙은 청색 유리 띠, 1층 필로티와 유리 현관.
+     2015년 거리뷰(hannam-5)의 벽돌 4층은 그 뒤 새로 지어졌다. hannam-10(2025-09-03, 36.353058,127.422778,
+     방위 88, 128): 학술정보관 쪽 회백색 6층, 창 격자. */
+  const modern = (floors, o = {}) => c => block(c, Object.assign({floors, floor: 3.9, lobby: 5, wall: 0xcfcdc6, glass: 0x2d4a6e,
+    frame: 0x9aa3aa, band: 0xbdbab2, bay: 3.6, winW: .9, win: [.36, .86], base: 0x77797a, roof: 0x9a9994, parapet: 1.2, cap: 0xc0bdb5,
+    ground: (f, e, h) => { face(f, e, 0, e.len, .2, h - .5, .02, 0x34506c); for (let s = 4; s < e.len - 2; s += 8) face(f, e, s - .35, s + .35, 0, h, .4, 0xd7d5ce); }
+  }, o));
+  for (const [id, lat, lon, name] of [["kr:78:269:22", 36.352105, 127.422153, "56주년 기념관"], ["kr:78:269:23", 36.352121, 127.423767, "정문 동쪽 동"]])
+    models[id] = {name: "한남대학교 " + name, en: "Hannam University", at: [lat, lon], floors: 7, height: 5 + 6 * 3.9 + 1.2, build: modern(7)};
+  models["kr:78:269:12"] = {name: "한남대학교 학술정보관", en: "Hannam University Library", at: [36.352727, 127.423308], floors: 6, height: 5 + 5 * 3.9 + 1.2,
+    build: modern(6, {wall: 0xdedfdc, glass: 0x4d6274, winW: .6, bay: 2.6, band: null, ground: null, frame: 0xbfc3c5})};
 
   (window.KaistCityOverrides || (window.KaistCityOverrides = [])).push({district: "daedeok", models, heights});
   if (window.KaistDaejeonModels) window.KaistDaejeonModels.register({models, heights});
