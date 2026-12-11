@@ -1,0 +1,246 @@
+/* Stream the surveyed city around the player in the campus coordinate system. */
+(function () {
+  "use strict";
+  const root = new URL("content/daejeon/", document.currentScript.src);
+  const scriptVersion = new URL(document.currentScript.src).search;
+  const disabled = new URLSearchParams(location.search).get("city") === "off";
+  const within = (x, z, [x0, z0, x1, z1], margin = 0) =>
+    x >= x0 + margin && z >= z0 + margin && x < x1 - margin && z < z1 - margin;
+  const limit = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
+  const key = (x, z) => x + "_" + z;
+  const respond = r => { if (!r.ok) throw Error(r.status + " " + r.url); return r; };
+  const getJson = url => fetch(url).then(respond).then(r => r.json());
+
+  async function raster(url, width, height) {
+    const blob = await fetch(url).then(respond).then(r => r.blob());
+    const image = await createImageBitmap(blob, {colorSpaceConversion:"none"});
+    try {
+      if (image.width !== width || image.height !== height) throw Error("Daejeon raster dimensions");
+      const canvas = Object.assign(document.createElement("canvas"), {width, height});
+      const ctx = canvas.getContext("2d", {willReadFrequently:true});
+      ctx.drawImage(image, 0, 0);
+      return ctx.getImageData(0, 0, width, height).data;
+    } finally { image.close(); }
+  }
+
+  function install(K) {
+    if (disabled) return;
+    const {T, scene, BASE, bounds: campus} = K;
+    const campusGround = K.hAt, campusWalk = K.walkHeightAt;
+    const campusRoad = K.roadAt, campusBuilding = K.buildingAt;
+    const group = new T.Group();
+    group.name = "daejeon-city";
+    scene.add(group);
+    const active = new Map(), jobs = new Map(), failures = new Map();
+    let index, dataKeys, elevation, cover, opening, retryIndex = 0;
+    let nextUpdate = 0, nextMesh = Promise.resolve();
+    const asset = file => new URL(file + "?v=" + index.version, root);
+    const outside = (x, z) => !within(x, z, campus);
+    const tileOf = value => Math.floor(value / index.tileSize);
+    const choose = (x, z, dx = 0, dz = 0) => key(tileOf(x) + dx, tileOf(z) + dz);
+    const eligible = (x, z) => index && within(x, z, index.bounds, 2);
+
+    async function open() {
+      if (elevation) return true;
+      if (opening) return opening;
+      if (performance.now() < retryIndex) return false;
+      opening = (async () => {
+        index = await getJson(new URL("index.json" + scriptVersion, root));
+        const {terrain} = index;
+        if (index.schema !== 1 || index.tileSize !== 500 || terrain.step !== 25 ||
+            campus.some((edge, i) => Math.abs(edge - index.preservedBounds[i]) > .001))
+          throw Error("Daejeon index and campus map disagree");
+        const pixels = await raster(asset(terrain.file), terrain.cols, terrain.rows);
+        if (index.cover) cover = await raster(asset(index.cover), terrain.cols, terrain.rows)
+          .catch(e => { console.warn("Daejeon land cover unavailable", e); return null; });
+        dataKeys = new Set(index.keys);
+        elevation = Float32Array.from({length:terrain.cols * terrain.rows}, (_, i) =>
+          ((pixels[i * 4] * 256 + pixels[i * 4 + 1]) - 32768) / 10 - BASE);
+        return true;
+      })().catch(e => {
+        console.warn("Daejeon map unavailable", e);
+        retryIndex = performance.now() + 15000;
+        return false;
+      }).finally(() => { opening = null; });
+      return opening;
+    }
+
+    function rawHeight(x, z) {
+      const {step, cols, rows} = index.terrain;
+      const tx = limit((x - index.bounds[0]) / step, 0, cols - 1);
+      const tz = limit((z - index.bounds[1]) / step, 0, rows - 1);
+      const ix = Math.min(Math.floor(tx), cols - 2), iz = Math.min(Math.floor(tz), rows - 2);
+      const u = tx - ix, v = tz - iz, i = iz * cols + ix;
+      const a = elevation[i], b = elevation[i + 1], c = elevation[i + cols], d = elevation[i + cols + 1];
+      return u + v <= 1 ? a + u * (b - a) + v * (c - a) : d + (1 - u) * (c - d) + (1 - v) * (b - d);
+    }
+
+    function hAt(x, z) {
+      if (!elevation || !outside(x, z)) return campusGround(x, z);
+      const natural = rawHeight(x, z);
+      const cx = limit(x, campus[0], campus[2]), cz = limit(z, campus[1], campus[3]);
+      const t = Math.min(1, Math.hypot(x - cx, z - cz) / 90);
+      if (t === 1) return natural;
+      const mix = t * t * (3 - 2 * t);
+      return campusGround(cx, cz) * (1 - mix) + natural * mix;
+    }
+
+    function coverAt(x, z) {
+      if (!cover) return 0;
+      const {cols, rows, step} = index.terrain;
+      const u = limit(Math.round((x - index.bounds[0]) / step), 0, cols - 1);
+      const v = limit(Math.round((z - index.bounds[1]) / step), 0, rows - 1);
+      return cover[(v * cols + u) * 4];
+    }
+
+    function ground(tx, tz) {
+      const size = index.tileSize, step = index.terrain.step;
+      function axis(origin, a, b) {
+        const coords = Array.from({length:size / step + 1}, (_, i) => origin + i * step);
+        for (const p of [a,b]) if (p > origin && p < origin + size && !coords.includes(p)) coords.push(p);
+        return coords.sort((x,y) => x - y);
+      }
+      const xs = axis(tx * size, campus[0], campus[2]), zs = axis(tz * size, campus[1], campus[3]);
+      const xyz = [], colors = [], faces = [], color = new T.Color();
+      const colorsByCover = {10:0x648852,20:0x90a071,30:0xa0aa76,40:0xa7a178,50:0xa4a097,60:0xad9977,80:0x557f96,90:0x7e9c81};
+      for (const z of zs) for (const x of xs) {
+        const y = hAt(x,z);
+        xyz.push(x,y,z);
+        color.setHex(colorsByCover[coverAt(x,z)] ?? (y + BASE > 210 ? 0x778e59 : 0x9eab80));
+        colors.push(color.r,color.g,color.b);
+      }
+      for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
+        if (!outside((xs[i]+xs[i+1])/2, (zs[j]+zs[j+1])/2)) continue;
+        const a = j * xs.length + i, c = a + xs.length;
+        faces.push(a,c,a+1,a+1,c,c+1);
+      }
+      if (!faces.length) return null;
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.Float32BufferAttribute(xyz,3));
+      geo.setAttribute("color", new T.Float32BufferAttribute(colors,3));
+      geo.setIndex(faces);
+      geo.computeVertexNormals();
+      const mesh = new T.Mesh(geo, new T.MeshStandardMaterial({vertexColors:true,roughness:1}));
+      mesh.name = "daejeon-ground";
+      mesh.receiveShadow = !!K.renderer.shadowMap.enabled;
+      return mesh;
+    }
+
+    function dispose(tile) {
+      group.remove(tile.mesh);
+      tile.mesh.traverse(mesh => {
+        mesh.geometry?.dispose();
+        mesh.material?.dispose();
+      });
+    }
+
+    function load(tx, tz, detail) {
+      const name = key(tx,tz);
+      const current = active.get(name);
+      if (current && (current.detail || !detail)) return Promise.resolve(current);
+      if (jobs.has(name)) return jobs.get(name);
+      if ((failures.get(name) || 0) > performance.now()) return Promise.resolve(null);
+      const job = (async () => {
+        const data = current?.data || (dataKeys.has(name) ? await getJson(asset("tiles/" + name + ".json")) : {b:[],r:[]});
+        const turn = nextMesh.then(() => new Promise(resolve => requestAnimationFrame(resolve)));
+        nextMesh = turn;
+        await turn;
+        const mesh = new T.Group();
+        mesh.name = "daejeon-tile-" + name;
+        const land = ground(tx,tz);
+        const buildings = window.KaistDaejeonBuildings(K,data.b,hAt,detail);
+        const roads = window.KaistDaejeonRoads(K,data.r,hAt,detail);
+        if (land) mesh.add(land);
+        mesh.add(buildings.mesh,roads.mesh);
+        if (active.has(name)) dispose(active.get(name));
+        const tile = {data,detail,mesh,buildings,roads};
+        active.set(name,tile);
+        failures.delete(name);
+        group.add(mesh);
+        return tile;
+      })().catch(e => {
+        console.warn("Daejeon tile failed", name, e);
+        failures.set(name, performance.now() + 5000);
+        return null;
+      }).finally(() => jobs.delete(name));
+      jobs.set(name,job);
+      return job;
+    }
+
+    function nearby(x,z,r) {
+      const tx = tileOf(x), tz = tileOf(z), result = [];
+      for (let dz=-r; dz<=r; dz++) for (let dx=-r; dx<=r; dx++) {
+        const nx = tx+dx, nz = tz+dz, size = index.tileSize;
+        if (!within(nx*size+size/2,nz*size+size/2,index.bounds)) continue;
+        if (nx*size >= campus[0] && (nx+1)*size <= campus[2] &&
+            nz*size >= campus[1] && (nz+1)*size <= campus[3]) continue;
+        result.push({tx:nx,tz:nz,key:key(nx,nz),distance:dx*dx+dz*dz});
+      }
+      return result.sort((a,b) => a.distance-b.distance);
+    }
+
+    function ready(x,z) {
+      return !!elevation && eligible(x,z) && nearby(x,z,1).every(tile => active.has(tile.key));
+    }
+
+    function look(x,z,layer) {
+      const center = active.get(choose(x,z))?.[layer].at(x,z);
+      if (center) return center;
+      for (let dz=-1; dz<=1; dz++) for (let dx=-1; dx<=1; dx++) {
+        if (!dx && !dz) continue;
+        const hit = active.get(choose(x,z,dx,dz))?.[layer].at(x,z);
+        if (hit) return hit;
+      }
+      return null;
+    }
+
+    K.daejeon = {
+      canEnter(x,z) {
+        if (within(x,z,campus,2)) return true;
+        if (!ready(x,z)) return false;
+        return eligible(x,z);
+      },
+      async prepare(x,z) {
+        if (!(await open()) || !eligible(x,z)) return false;
+        // Neighbors can own buildings or wide carriageways spanning a tile edge.
+        await Promise.all(nearby(x,z,1).map(tile => load(tile.tx,tile.tz,tile.distance<=1)));
+        return ready(x,z);
+      },
+      active,
+    };
+    K.hAt = hAt;
+    K.roadAt = (x,z,...rest) => !elevation || !outside(x,z)
+      ? campusRoad(x,z,...rest) : look(x,z,"roads");
+    K.walkHeightAt = (x,z,previous) => {
+      if (!elevation || !outside(x,z)) return campusWalk(x,z,previous);
+      const road = look(x,z,"roads");
+      const groundHeight = hAt(x,z);
+      if (road?.bridge && Number.isFinite(road.surfaceY) &&
+          (!Number.isFinite(previous) || Math.abs(previous - road.surfaceY) < Math.abs(previous - groundHeight) + .6))
+        return road.surfaceY;
+      return groundHeight;
+    };
+    K.buildingAt = (x,z,...rest) => !elevation || !outside(x,z)
+      ? campusBuilding(x,z,...rest) : look(x,z,"buildings");
+    K.onFrame((_, now) => {
+      if (now < nextUpdate || !K.player) return;
+      nextUpdate = now + 120;
+      const {x,z} = K.player.pos;
+      if (!elevation) {
+        if (!within(x,z,campus,K.mobile ? 650 : 800)) void open();
+        return;
+      }
+      const wanted = nearby(x,z,K.mobile ? 2 : 3);
+      const keep = new Set(wanted.map(tile => tile.key));
+      for (const [name,tile] of active) if (!keep.has(name)) {
+        dispose(tile);
+        active.delete(name);
+      }
+      for (const tile of wanted) {
+        if (jobs.size >= 4) break;
+        void load(tile.tx,tile.tz,!K.mobile && tile.distance <= 1);
+      }
+    });
+  }
+  window.KaistDaejeon = {install};
+})();

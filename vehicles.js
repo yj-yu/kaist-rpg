@@ -312,7 +312,10 @@
     function clearGround(v,x,z,yaw) {
       if (v.alt>0) {
         const [x0,z0,x1,z1]=K.bounds, margin=v.spec.length/2+2;
-        return x>x0+margin && x<x1-margin && z>z0+margin && z<z1-margin &&
+        const inRange = K.daejeon
+          ? K.daejeon.canEnter(x-margin,z-margin) && K.daejeon.canEnter(x+margin,z+margin)
+          : x>x0+margin && x<x1-margin && z>z0+margin && z<z1-margin;
+        return inRange &&
           v.alt+.001>=flightFloor(v,x,z,yaw);
       }
       const halfWidth=v.spec.width*.49, halfLength=v.spec.length*.49;
