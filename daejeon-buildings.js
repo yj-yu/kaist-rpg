@@ -4,11 +4,11 @@
 
   const CELL = 32;
   const FACADES = {
-    tower: { walls: [0xc3c9cf, 0xcacec6, 0xb4b9bd, 0xd8d0bc], glass: 0x63899b, roof: 0x777f80, bay: 3.3, opening: .70 },
-    housing: { walls: [0xd6c8b4, 0xe0d5bd, 0xcbb9ac, 0xc7ced0, 0xb08a7c], glass: 0x748a91, roof: 0x828d82, bay: 3.5, opening: .52 },
-    shop: { walls: [0xc5bab0, 0xcbb6a7, 0xd8cdb0, 0xb9bdb9], glass: 0x668694, roof: 0x7d8884, bay: 3.8, opening: .62 },
-    civic: { walls: [0xd1cec1, 0xd2c6ac, 0xb9c5c9], glass: 0x688797, roof: 0x84938d, bay: 4.5, opening: .68 },
-    utility: { walls: [0xb2bbc3, 0xc5c7bb, 0xb6c3bd], glass: 0x809895, roof: 0x879194, bay: 6.5, opening: .54 }
+    tower: { walls: [0xc3c9cf, 0xcacec6, 0xb4b9bd, 0xd8d0bc], glass: 0x63899b, roof: 0x777f80, bay: 3.3 },
+    housing: { walls: [0xd6c8b4, 0xe0d5bd, 0xcbb9ac, 0xc7ced0, 0xb08a7c], glass: 0x748a91, roof: 0x828d82, bay: 3.5 },
+    shop: { walls: [0xc5bab0, 0xcbb6a7, 0xd8cdb0, 0xb9bdb9], glass: 0x668694, roof: 0x7d8884, bay: 3.8 },
+    civic: { walls: [0xd1cec1, 0xd2c6ac, 0xb9c5c9], glass: 0x688797, roof: 0x84938d, bay: 4.5 },
+    utility: { walls: [0xb2bbc3, 0xc5c7bb, 0xb6c3bd], glass: 0x809895, roof: 0x879194, bay: 6.5 }
   };
   const SHOP_FRONTS = [0x4d746c, 0xa36b55, 0x617b90, 0x857359, 0x68576e];
 
