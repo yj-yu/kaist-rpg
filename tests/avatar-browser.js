@@ -492,8 +492,8 @@ function checkAvatarIntro(source){
  const SSL=[],parts=new Map([["x",{}]]),classic=false,INTRO="intro",L=(a,b)=>a;
  let draft=null,before=null,camBefore=null,styleBefore=null,rollbackProfile=null,profile={head:"old"},initialProfile=null,status="ready",firstRun=true,waited=0,marks=0,opens=0;
  const localStorage={setItem(k,v){assert.equal(k,INTRO);assert.equal(v,"1");marks++;}};
- let chatVisible=false,socialVisible=false,inviteVisible=false;
- const document={activeElement:null,querySelector(selector){return selector==="#campus-chat:not([hidden])"?(chatVisible?{}:null):selector==="#campus-social:not([hidden])"?(socialVisible?{}:null):(dialog.open?dialog:null);},getElementById(id){return id==="loading"?null:id==="cf-invite"?(inviteVisible?{}:null):{hidden:id==="card"};}};
+ let chatVisible=false,socialVisible=false,inviteVisible=false,dockVisible=false;
+ const document={activeElement:null,querySelector(selector){return selector==="#campus-chat:not([hidden])"?(chatVisible?{}:null):selector==="#campus-social:not([hidden])"?(socialVisible?{}:null):selector==="#dk-panel:not([hidden])"?(dockVisible?{}:null):(dialog.open?dialog:null);},getElementById(id){return id==="loading"?null:id==="cf-invite"?(inviteVisible?{}:null):{hidden:id==="card"};}};
  const dialog={open:false,returnValue:"",querySelector(){return {};},showModal(){this.open=true;opens++;}};
  const structuredClone=p=>({...p}),normalize=structuredClone,stageOpen=()=>{},render=()=>{};
  `+source.slice(a,b)+source.slice(c,d)+`
@@ -533,6 +533,12 @@ function checkAvatarIntro(source){
  inviteVisible=false;firstRunTick(.79);
  assert.equal(dialog.open,false,"require a fresh idle interval after the invitation closes");
  socialVisible=true;firstRunTick(.01);socialVisible=false;assert.equal(waited,0);
+ firstRunTick(.79);dockVisible=true;firstRunTick(.02);
+ assert.equal(dialog.open,false,"intro must not dismiss the open category menu");
+ assert.equal(waited,0);assert.equal(firstRun,true);assert.equal(marks,0);
+ firstRunTick(1);assert.equal(dialog.open,false);
+ dockVisible=false;firstRunTick(.79);assert.equal(dialog.open,false,"require a fresh idle interval after menu closes");
+ dockVisible=true;firstRunTick(.01);dockVisible=false;assert.equal(waited,0);
  for(const selector of ["input","textarea","select","[contenteditable=true]"]){
   document.activeElement={closest(s){return s.includes(selector)?this:null;}};
   firstRunTick(1);assert.equal(dialog.open,false,"intro must not interrupt "+selector);assert.equal(waited,0);assert.equal(firstRun,true);
