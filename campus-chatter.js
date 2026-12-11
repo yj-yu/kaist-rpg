@@ -63,7 +63,7 @@
 
   K.onBuilt(function () {
     const T = window.THREE, C = () => K.combat;
-    let near = null, acc = 0, bubble = null, bubbleFor = null, bubbleTime = 0;
+    let lastText = "", near = null, acc = 0, bubble = null, bubbleFor = null, bubbleTime = 0;
     const roleOf = p => { try { return typeof p.name === "function" ? p.name() : String(p.name || ""); } catch (_) { return ""; } };
     const roleKo = p => { const n = roleOf(p); return ({ Student: "학생", Researcher: "연구원", Visitor: "방문객", Walker: "산책객" })[n] || n; };
     const usable = p => p && !p.driver && p.hp > 0 && !p.anger && !p.prone && !p.impact && !p.pull && p.position && p.visible !== false;
@@ -81,7 +81,16 @@
       if (K.cluehunt && !K.cluehunt.state.done) out.push(L("누가 캠퍼스에 쪽지를 숨겨 놨대. 이번 주 보물찾기 해 봤어?", "Someone hid notes around campus. Tried this week's treasure hunt?"));
       return out.length ? pick(out) : null;
     }
+    // 기억: 오늘 이미 이야기한 사람, 나한테 맞은 사람은 먼저 그 얘기를 한다(관악/코리아월드 NPC 기억을 아주 작게)
+    const AGAIN = [["또 만났네! ", "Hey, you again! "], ["오늘 자주 보네. ", "We keep running into each other today. "], ["아까 그 사람이구나. ", "Oh, it's you from earlier. "]];
+    const HURT = [["아까 그 주먹, 기억하고 있어. 오늘은 그냥 지나가 줄래?", "I remember that punch. Could you just walk on by today?"], ["멍이 들었잖아. 사과는 학식으로 받을게.", "You left a bruise. I'll take an apology in cafeteria food."]];
     function line(p) {
+      if (p.hp < p.maxHp) return P(pick(HURT));
+      const id = C().pedestrians.indexOf(p), again = S.day === new Date().toDateString() && S.met.includes(id);
+      if (again && Math.random() < .7) { const r = Math.random() < .4 && rumor(); return P(pick(AGAIN)) + (r || base(p)); }
+      return base(p);
+    }
+    function base(p) {
       if (Math.random() < .25) { const r = rumor(); if (r) return r; }
       // 역할 없는 보행자는 번호로 학생, 연구원, 방문객, 산책객 중 하나처럼 말한다
       const role = BY_ROLE[roleKo(p)] ? roleKo(p) : Object.keys(BY_ROLE)[Math.max(0, C().pedestrians.indexOf(p)) % 4];
@@ -121,7 +130,7 @@
       const id = C().pedestrians.indexOf(p);
       if (!S.met.includes(id) && S.met.length < DAILY) { S.met.push(id); K.rpg.addXP(XP, L("캠퍼스 사람과 대화", "Chatted on campus")); }
       S.total++; save();
-      K.emit("pedTalk", { role: roleKo(p), text });
+      lastText = text; K.emit("pedTalk", { role: roleKo(p), text });
       return true;
     }
     (K.interactors = K.interactors || []).push({
@@ -137,6 +146,21 @@
         else bubble.position.set(p.position.x, p.position.y + 2.35 + bubble.scale.y / 2, p.position.z);
       }
     });
-    K.chatter = { near: () => !!near, talk, get state() { return S; }, get bubble() { return !!bubble; } };
+    // 서로 스쳐 가는 보행자끼리 손 인사(👋). 플레이어 60m 안, 한 번에 한 쌍, 같은 사람은 30초에 한 번.
+    const wave = [0, 1].map(() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); g.font = "48px system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("👋", 32, 36); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const sp = new T.Sprite(new T.SpriteMaterial({ map: t, depthWrite: false, transparent: true })); sp.scale.set(.6, .6, 1); sp.visible = false; K.scene.add(sp); return sp; });
+    let pair = null, pairTime = 0, gAcc = 0; const lastWave = new Map();
+    function greet(dt) {
+      if (pair) { pairTime -= dt; pair.forEach((p, i) => wave[i].position.set(p.position.x, p.position.y + 2.2, p.position.z)); if (pairTime <= 0) { pair = null; wave.forEach(w => (w.visible = false)); } return; }
+      if ((gAcc += dt) < 1) return; gAcc = 0;
+      const list = C()?.pedestrians; if (!list) return;
+      const pp = K.player.pos, now = performance.now();
+      const near = list.filter(p => usable(p) && !p.chat && Math.hypot(p.position.x - pp.x, p.position.z - pp.z) < 60 && now - (lastWave.get(p) || -1e9) > 30000);
+      for (let i = 0; i < near.length && !pair; i++) for (let j = i + 1; j < near.length; j++) {
+        const a = near[i], b = near[j];
+        if (Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z) < 1.8) { pair = [a, b]; pairTime = 1.6; lastWave.set(a, now); lastWave.set(b, now); wave.forEach(w => (w.visible = true)); break; }
+      }
+    }
+    K.onFrame(greet);
+    K.chatter = { get lastText() { return lastText; }, near: () => !!near, talk, get state() { return S; }, get bubble() { return !!bubble; } };
   });
 })();
