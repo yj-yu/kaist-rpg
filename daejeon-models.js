@@ -11,7 +11,13 @@
 
   /* 좌표계: 원점 (ox,oz), 각도 a 방향이 지역 u축, 그 왼쪽 90도가 v축(지도 z와 같은 손잡이).
      y는 건물 1층 바닥(grade) 기준. */
+  const colors = new Map();
+  const ownPalette = hex => {
+    if (!colors.has(hex)) colors.set(hex, {r: (hex >> 16 & 255) / 255, g: (hex >> 8 & 255) / 255, b: (hex & 255) / 255});
+    return colors.get(hex);
+  };
   function frame(out, palette, ox, oz, a, grade) {
+    palette = palette || ownPalette;
     const cu = Math.cos(a), su = Math.sin(a);
     const world = (u, y, v) => [ox + u * cu - v * su, grade + y, oz + u * su + v * cu];
     function quad(points, color, normal) {
@@ -29,8 +35,12 @@
       }
       const len = Math.hypot(nx, ny, nz) || 1;
       const tint = palette(color);
-      const first = out.vertex(...p[0], nx / len, ny / len, nz / len, tint);
-      for (const q of p.slice(1)) out.vertex(...q, nx / len, ny / len, nz / len, tint);
+      // Two batch styles: per-vertex tint (vertex(..., tint)) or a current style (style([r,g,b])).
+      const put = out.style ? (q => out.vertex(...q, nx / len, ny / len, nz / len))
+        : (q => out.vertex(...q, nx / len, ny / len, nz / len, tint));
+      if (out.style) out.style([tint.r, tint.g, tint.b]);
+      const first = put(p[0]);
+      for (const q of p.slice(1)) put(q);
       for (let i = 1; i < p.length - 1; i++) out.index.push(first, first + i + 1, first + i);
     }
     // Axis-aligned box in the local frame. Faces are wound so they point outward.
@@ -140,7 +150,8 @@
     return fix ? Object.assign({}, b, {h: fix.height, fl: fix.floors}) : b;
   }
 
-  /* Called by daejeon-buildings.js for each streamed building. Returns the top height when
+  /* Called by daejeon-buildings.js for each streamed building. ctx: {out, palette?, p, grade, base,
+     detail, hAt}. out is the tile batch: vertex(x,y,z,nx,ny,nz[,tint]) and index[], optionally style(rgb). Returns the top height when
      the model was drawn, or 0 to fall back to the generic shell. */
   function build(b, ctx) {
     const model = find(b);
