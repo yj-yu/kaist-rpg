@@ -3,12 +3,12 @@ module.exports = async ({ browser, base, out }) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); ["kaist.life.v1", "kaist.wallet.v1"].forEach(k => localStorage.removeItem(k)); } catch (_) {} });
-  await page.goto(base + "index.html?gfx=low&daily=0", { waitUntil: "commit" });
+  await page.goto(base + "index.html?gfx=low&daily=0&roommate=0", { waitUntil: "commit" });
   await page.waitForFunction(() => window.KRPG && KRPG.life && KRPG.clock && document.querySelector("#life-row"), null, { timeout: 90000 });
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
   const h0 = await page.evaluate(() => KRPG.life.need("hunger"));
   await page.evaluate(() => KRPG.clock.advance(300));
-  await page.waitForTimeout(2600);
+  await page.waitForFunction(h0 => h0 - KRPG.life.need("hunger") > 25, h0, { timeout: 10000 }).catch(() => {});
   const h1 = await page.evaluate(() => KRPG.life.need("hunger"));
   if (!(h0 - h1 > 25)) throw Error("decay " + [h0, h1]);
   // 식당 밥
