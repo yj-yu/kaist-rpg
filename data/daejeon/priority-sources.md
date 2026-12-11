@@ -8,6 +8,12 @@
 - **법정동 경계** 출처는 국가공간정보포털(V-World), 공공데이터포털, KnellBalm/kr-admin-geojson이다. 2023-07-29 배포 경계를 후자가 WGS84로 변환하고 0.0005도 허용오차로 단순화했다. 배포 조건은 원자료와 가공 자료의 출처표시다. 이 프로젝트는 대전에서 선정한 법정동을 추출하고 권역별로 합성했다. [입력 파일](https://github.com/KnellBalm/kr-admin-geojson/blob/3a859f2a45be8acf8237d9eefd9565f99cc603da/emd.geojson) / [출처와 이용 조건](https://github.com/KnellBalm/kr-admin-geojson/blob/3a859f2a45be8acf8237d9eefd9565f99cc603da/README.md)
 - 합성은 EPSG:5179에서 수행했고 결과는 WGS84 경도와 위도 순으로 소수점 7자리까지 기록했다. 통계용 시경계와 법정동 경계는 측정 시점과 단순화 정밀도가 달라 가장자리에서 차이가 생길 수 있다. 지적 측량 및 출입구 위치 판단에는 원자료 확인이 필요하다.
 
+시경계 자료 배포자가 요청한 한국어 및 영어 출처 문구를 함께 보존한다.
+
+> 본 데이터는 통계청 통계지리정보서비스(SGIS, https://sgis.kostat.go.kr)에서 공공누리 제1유형으로 개방한 행정동 경계를 가공한 것이며(가공: vuski/admdongkor, https://github.com/vuski/admdongkor), CC BY 4.0으로 배포됩니다.
+>
+> This data is derived from administrative-dong boundaries released by Statistics Korea SGIS (https://sgis.kostat.go.kr) under KOGL Type 1, modified by vuski/admdongkor (https://github.com/vuski/admdongkor), distributed under CC BY 4.0.
+
 ## 재생성
 
 위의 고정 버전 전국 GeoJSON 두 개를 내려받고 GDAL/GEOS의 Python 바인딩이 있는 환경에서 실행한다. 스크립트는 입력 파일의 SHA-256을 확인한다.
