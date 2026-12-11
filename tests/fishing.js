@@ -40,6 +40,10 @@ module.exports = async ({ browser, base, out }) => {
   // 낚시 선배 부탁: 세 번 낚으면 끝
   const ang = await page.evaluate(() => { const S = KRPG.specials.state; S.q.angler = 0; for (let i = 0; i < 3; i++) KRPG.fishing.land("crucian", 12); return { done: !!S.done.angler, q: S.q.angler }; });
   if (!ang.done) throw Error("angler request not done " + JSON.stringify(ang));
+  // 주간 월척 대회: 대상 물고기 기록, 주가 바뀌면 보상
+  const cupr = await page.evaluate(() => { const c = KRPG.fishing.cup(), t = c.target; KRPG.fishing.land(t, 33.3); const best = KRPG.fishing.cup().best; const xp = KRPG.rpg.state.xp; KRPG.fishing.state.cup.week -= 1; KRPG.fishing.cup(); return { t, best, gain: KRPG.rpg.state.xp - xp, nb: KRPG.fishing.state.cup.best }; });
+  console.log("cup:", cupr);
+  if (cupr.best < 33.3 || cupr.gain < 50 || cupr.nb !== 0) throw Error("cup broken " + JSON.stringify(cupr));
   // 하루 상한
   const capped = await page.evaluate(() => { for (let i = 0; i < 60; i++) KRPG.fishing.land("carp", 50); return KRPG.fishing.state.xp; });
   if (capped > 150) throw Error("daily cap broken " + capped);

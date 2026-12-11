@@ -4,8 +4,9 @@
      물고기가 버틸 때 세게 감으면 줄이 끊긴다). 던질 때마다 게임 시간 10분.
    - 잡히는 것: 물고기(계절, 밤, 비 조건), 잡동사니(학생증은 돌려주면 XP), 유리병 편지. 도감과 가장 큰 크기 기록.
    - 하루 XP 상한 150, 하루 20번 던지면 물고기가 경계해 입질이 드물다.
-   저장 localStorage "kaist.fishing.v1" {dex:{id:{n,best}}, day, casts, xp}
-   API: KRPG.fishing = {open, cast, canCast, roll(opt), land(id,size), CATCH, state, game}  끄기: ?fishing=0 */
+   - 주간 월척 대회: 게임 7일마다 대상 물고기 하나. 가장 큰 기록으로 주가 바뀔 때 XP(50 + 크기, 최대 150).
+   저장 localStorage "kaist.fishing.v1" {dex:{id:{n,best}}, day, casts, xp, cup:{week,target,best}}
+   API: KRPG.fishing = {open, cast, canCast, roll(opt), land(id,size), cup(), CATCH, state, game}  끄기: ?fishing=0 */
 (function () {
   "use strict";
   if (/[?&]fishing=0\b/.test(location.search)) return;
@@ -39,6 +40,21 @@
   const hour = () => K.clock?.hour ?? new Date().getHours();
   const month = () => K.clock?.month || K.nature?.month || new Date().getMonth() + 1;
 
+  // 주간 월척 대회
+  const weekNo = () => Math.floor((K.clock?.day ?? Math.floor(Date.now() / 864e5)) / 7);
+  function cup() {
+    const w = weekNo(), c = S.cup;
+    if (!c || c.week !== w) {
+      if (c && c.best > 0 && c.week < w) {
+        const t = CATCH.find(x => x.id === c.target), xp = Math.min(150, 50 + Math.round(c.best));
+        K.rpg?.addXP?.(xp, L("월척 대회", "Big fish cup"));
+        K.toast?.("🏆 " + L(`지난주 월척 대회: ${P(t.n)} ${c.best}cm. +${xp} XP`, `Last week's big fish cup: ${P(t.n)} ${c.best}cm. +${xp} XP`), true);
+      }
+      const pool = CATCH.filter(x => (x.k === "fish" || x.k === "alien") && x.r <= 3 && !x.night);
+      S.cup = { week: w, target: pool[((w * 2654435761) >>> 0) % pool.length].id, best: 0 }; save();
+    }
+    return S.cup;
+  }
   function roll(opt = {}) {
     const night = hour() >= 20 || hour() < 5, rain = (K.weather?.kind || opt.weather) === "rain", m = opt.month || month();
     const pool = CATCH.filter(c => (!c.mo || c.mo.includes(m)) && (!c.night || night));
@@ -52,11 +68,13 @@
     const c = CATCH.find(x => x.id === id); if (!c) return null; newDay();
     const e = S.dex[id] || (S.dex[id] = { n: 0, best: 0 }), first = !e.n, record = size > e.best;
     e.n++; if (record) e.best = size;
+    const cp = cup(); let cupRec = false;
+    if (cp.target === id && size > cp.best) { cp.best = size; cupRec = true; }
     let xp = (first ? 30 : 6) + c.r * 4 + (c.id === "idcard" ? 10 : 0);
     xp = Math.max(0, Math.min(xp, DAY_XP - S.xp)); S.xp += xp; save();
     if (xp) K.rpg?.addXP?.(xp, L("낚시", "Fishing"));
-    K.emit?.("fishCatch", { id, size, first, record });
-    return { c, first, record, xp };
+    K.emit?.("fishCatch", { id, size, first, record, cup: cupRec });
+    return { c, first, record, xp, cupRec };
   }
 
   K.onBuilt(function () {
@@ -98,6 +116,8 @@
       const d = ensure(); stop(); newDay();
       d.replaceChildren(head("🎣 " + L("연못 낚시 도감", "Pond fishing log")));
       d.append(el("p", "sub", L(`도감 ${dexCount()}/${CATCH.length}, 오늘 던진 횟수 ${S.casts}`, `Log ${dexCount()}/${CATCH.length}, casts today ${S.casts}`)));
+      const cp = cup(), ct = CATCH.find(x => x.id === cp.target);
+      d.append(el("p", "sub", "🏆 " + L(`이번 주 월척 대회: ${P(ct.n)}, 내 기록 ${cp.best ? cp.best + "cm" : "없음"}. 주가 바뀌면 기록만큼 보상.`, `This week's big fish cup: ${P(ct.n)}, my best ${cp.best ? cp.best + "cm" : "none"}. Rewards when the week ends.`)));
       const grid = el("div", "grid");
       for (const c of CATCH) {
         const e = S.dex[c.id], box = el("div", e ? "" : "off");
@@ -168,9 +188,10 @@
     function caught(g) {
       const r = land(g.fish.id, g.fish.size), c = r.c;
       const what = { alien: L("외래종이라 생태 조사팀에 넘겼다.", "Invasive, so it went to the ecology survey team."), junk: L("가방에 넣었다.", "Into the bag it goes."), spec: "", fish: L("사진을 찍고 놓아주었다.", "Took a photo and let it go.") }[c.k];
-      after(c.ic + " " + P(c.n) + " " + g.fish.size + "cm", [P(c.d), [what, r.first ? L("도감에 새로 올렸다!", "New log entry!") : "", r.record && !r.first ? L("최대 크기 기록!", "Size record!") : "", r.xp ? "+" + r.xp + " XP" : ""].filter(Boolean).join(" ")]);
+      after(c.ic + " " + P(c.n) + " " + g.fish.size + "cm", [P(c.d), [what, r.first ? L("도감에 새로 올렸다!", "New log entry!") : "", r.record && !r.first ? L("최대 크기 기록!", "Size record!") : "", r.cupRec ? "🏆 " + L("이번 주 월척 대회 기록!", "New big fish cup record!") : "", r.xp ? "+" + r.xp + " XP" : ""].filter(Boolean).join(" ")]);
     }
 
+    cup();
     (K.interactors = K.interactors || []).push({
       prompt: () => (!dialog?.open && canCast() ? "🎣 " + L("낚시하기", "Fish") : null),
       interact: () => { if (dialog?.open || !canCast()) return false; cast(); return true; }
@@ -178,6 +199,6 @@
     if (K.addButton) K.addButton("fishing", "🎣", L("낚시 도감", "Fishing log"), open);
     try { K.dock?.assign?.("fishing", "play"); } catch (e) {}
     (K.helpLines = K.helpLines || []).push(L("🎣 연못가에서 물 쪽을 보고 E로 낚시", "🎣 Face the water at a pond's edge and press E to fish"));
-    K.fishing = { open, cast, canCast, roll, land, CATCH: CATCH.map(c => c.id), get state() { return S; }, get game() { return game; }, press };
+    K.fishing = { open, cast, canCast, roll, land, cup, CATCH: CATCH.map(c => c.id), get state() { return S; }, get game() { return game; }, press };
   });
 })();
