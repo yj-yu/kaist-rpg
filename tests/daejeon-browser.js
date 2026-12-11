@@ -112,6 +112,30 @@ module.exports = async ({browser, base, out}) => {
         });
         assert.ok(driven.boarded && driven.moved > .5 && driven.road, JSON.stringify(driven));
         console.log(name, "vehicle", JSON.stringify(driven));
+        const seam = await page.evaluate(async () => {
+          const K = window.__g, P = K.player;
+          K.vehicles.releasePlayer();
+          const edge = K.bounds[2];
+          if (!await K.daejeon.prepare(edge+10,565)) return null;
+          for (const z of [565.485,504.913,725.974,856.114,388.609]) {
+            const clear = [-4,-2,-1,0,1,2,4,8].every(dx => !P.blocked(edge+dx,z));
+            if (!clear || !K.roadAt(edge+3,z)) continue;
+            P.pos.set(edge-3,K.walkHeightAt(edge-3,z),z);
+            P.cam.yaw = -Math.PI/2;
+            P.speed = 0;
+            return {edge,z};
+          }
+          return null;
+        });
+        assert.ok(seam, "an audited city road is reachable across the campus map edge");
+        await page.keyboard.down("w");
+        try {
+          await page.waitForFunction(edge => window.__g.player.pos.x > edge+1,seam.edge,{timeout:25000});
+        } finally {
+          await page.keyboard.up("w");
+        }
+        console.log(name, "campus edge", JSON.stringify(seam));
+
       }
 
       assert.deepEqual(errors, []);
