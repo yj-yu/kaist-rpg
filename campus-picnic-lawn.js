@@ -39,7 +39,7 @@ window.KRPG.onBuilt(K => {
   let wait = 0;
   K.onFrame(dt => {
     wait -= dt || .016; if (wait > 0) return; wait = 5;
-    const on = force || (K.clock && K.clock.month === 4);
+    const on = force || P.season(K).month === 4;
     a.mesh.visible = b.mesh.visible = on;
   });
   K.picnicLawn = { mats, get on() { return a.mesh.visible; } };

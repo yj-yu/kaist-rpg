@@ -1,5 +1,5 @@
 /* campus-leaf-litter.js: 나무 밑 낙엽과 꽃잎. 나무 자리는 campus-planting.js의 K.trees.points([x, z, 크기, 반지름]).
-   게임 달(K.clock.month, campus-env-bridge.js) 4월은 벚꽃잎(연분홍, 흰색), 10~11월은 은행잎과 단풍(노랑, 주황, 빨강)이 수관 밑에 깔린다.
+   게임 달(KaistProps.season) 4월은 벚꽃잎(연분홍, 흰색), 10~11월은 은행잎과 단풍(노랑, 주황, 빨강)이 수관 밑에 깔린다.
    그 밖의 달에는 그리지 않는다. 달이 바뀌면 10초 안에 색과 보이기를 다시 정한다.
    잎 조각 28장(휴대폰 14장)을 납작하게 흩은 판 하나를 나무마다 수관 크기로 늘린 InstancedMesh 하나(KaistProps.near, 그리기 호출 1번).
    길, 건물, 물 위는 뺀다. 회오리(campus-whirl.js)와 같은 철 규칙. */
@@ -35,7 +35,7 @@ window.KRPG.onBuilt(K => {
   K.onFrame(dt => {
     wait -= dt || .016; if (wait > 0) return; wait = 10;
     if (!built) { built = build(); if (!built) { wait = 2; return; } }
-    const m = K.clock && K.clock.month || (new Date(2026, 2, 2 + (K.clock ? K.clock.day : 0)).getMonth() + 1);
+    const m = P.season(K).month;
     const season = seasonOf(m);
     if (season === built.season) return;
     built.season = season;

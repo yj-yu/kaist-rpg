@@ -17,6 +17,8 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify({minute,speed,lastSp
 K.clock={
  get minutes(){return minute;},get hour(){return hour();},get day(){return Math.floor(minute/DAY);},
  get speed(){return speed;},get night(){return night();},get date(){return dateLabel();},get label(){return timeLabel();},
+ get calendar(){const d=new Date(START_DATE[0],START_DATE[1],START_DATE[2]+Math.floor(minute/DAY));return{year:d.getFullYear(),month:d.getMonth()+1,date:d.getDate(),weekday:d.getDay()};},
+ get month(){return this.calendar.month;},
  setSpeed,stepSpeed,pause(){setSpeed(0);},resume(){setSpeed(lastSpeed);},
  advance(n){if(Number.isFinite(n)&&n>=0)minute+=n;},
  setTime(h,m=0){if(Number.isFinite(h)&&Number.isFinite(m))minute=Math.floor(minute/DAY)*DAY+clamp(h,0,23)*60+clamp(m,0,59);},

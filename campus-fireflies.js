@@ -4,7 +4,8 @@
    빛을 받지 않는 Points 하나(그리기 호출 1번, 실제 광원 없음). 시험: ?fireflies=on 이면 철과 시각을 보지 않는다. API: K.fireflies {on, count} */
 window.KRPG.onBuilt(K => {
   "use strict";
-  const T = window.THREE, low = K.tier === "low", force = new URLSearchParams(location.search).get("fireflies") === "on";
+  const T = window.THREE, KP = window.KaistProps, low = K.tier === "low", force = new URLSearchParams(location.search).get("fireflies") === "on";
+  if (!KP) return;
   const MAX = low ? 24 : 48;
   const pos = new Float32Array(MAX * 3), col = new Float32Array(MAX * 3);
   const geo = new T.BufferGeometry();
@@ -42,7 +43,7 @@ window.KRPG.onBuilt(K => {
         flies.forEach(f => { f.live = false; });
       }
     }
-    const h = K.clock.hour, mo = new Date(2026, 2, 2 + K.clock.day).getMonth() + 1, W = K.weather || {};
+    const h = K.clock.hour, mo = KP.season(K).month, W = K.weather || {};
     const night = h >= 20 || h < 2, n = force ? MAX : mo >= 6 && mo <= 8 ? MAX : mo === 5 || mo === 9 ? Math.round(MAX / 6) : 0;
     const on = !!pond && !K.inside && W.kind !== "rain" && W.kind !== "snow" && (force || (night && n > 0));
     state.on = on; pts.visible = on;
