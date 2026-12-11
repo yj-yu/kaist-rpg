@@ -77,7 +77,7 @@
     fetch("content/special-npcs.json" + VERSION).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(load).catch(e => console.warn("special npcs", e));
 
     // 0.5초마다 누가 어디 있는지 정한다
-    let near = null, acc = 0;
+    let near = null, acc = 0; const announced = {};
     function tick() {
       const h = hourNow(), p = K.player.pos; near = null; let best = TALK;
       for (const n of npcs) {
@@ -85,6 +85,8 @@
         n.at = s || null;
         const d = s ? Math.hypot(p.x - s.x, p.z - s.z) : Infinity;
         if (d < SHOW) {
+          // 못 만난 인물이 40m 안에 처음 보이면 하루 한 번 알려 준다
+          if (d < 40 && !S.met[n.id] && announced[n.id] !== dayNow()) { announced[n.id] = dayNow(); K.toast?.("⭐ " + L("근처에 누군가 서 있다: ", "Someone is standing nearby: ") + n.emoji + " " + P(n.tag)); }
           const m = ensureMesh(n);
           if (!m.visible || m.userData.spot !== s) { m.position.set(s.x, gy(s.x, s.z), s.z); m.rotation.y = s.yaw; m.userData.spot = s; m.visible = true; }
           if (d < best && !K.vehicles?.active) { best = d; near = n; }
