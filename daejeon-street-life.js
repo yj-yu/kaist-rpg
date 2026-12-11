@@ -24,8 +24,9 @@
   const SKIN = [0xe6c2a0, 0xd9b08c, 0xc99a74];
 
   let footfall = null, traffic = null;
-  // footfall.json의 traffic 항목이 교통량 파일 이름을 알려 줄 때만 받는다(없는 파일 요청을 만들지 않게).
-  fetch(new URL("footfall.json", ROOT)).then(r => r.ok ? r.json() : null).then(d => {
+  // 시내에 처음 들어갈 때(첫 update) 받는다. 캠퍼스만 다닐 때는 아무것도 요청하지 않는다.
+  // footfall.json의 traffic 항목이 교통량 파일 이름을 알려 줄 때만 그 파일을 받는다(없는 파일 요청을 만들지 않게).
+  const loadData = () => fetch(new URL("footfall.json", ROOT)).then(r => r.ok ? r.json() : null).then(d => {
     footfall = d;
     if (d?.traffic) fetch(new URL(d.traffic, ROOT)).then(r => r.ok ? r.json() : null).then(t => { traffic = t; }).catch(() => {});
   }).catch(() => {});
@@ -396,6 +397,7 @@
     update({ K, active }) {
       if (!sim) {
         sim = setup(K);
+        loadData();
         K.onFrame((dt, end, wallDt, last) => {
           if (!sim || !last) return;
           const d = Math.min(.1, wallDt ?? dt);
