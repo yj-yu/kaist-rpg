@@ -666,7 +666,7 @@
   for(const child of car.occupant.children){if(!saved.has(child))saved.set(child,child.visible);child.visible=false;}
  }
  function release(inst){
-  clearDriverSeat(inst);restoreSeat(inst);restoreStride(inst);restoreLookHead(inst);inst.strideAmp=1;inst.dip=0;inst.lift=0;inst.airT=undefined;inst.lookAt=undefined;inst.lookYaw=0;inst.hostDeathAligned=false;wearProps(inst,[]);inst.mixer.stopAllAction();inst.clip=null;inst.wrapper.removeFromParent();inst.wrapper.rotation.set(0,0,0);inst.wrapper.position.set(0,0,0); // 미리보기에서 돌린 각도가 남으면 다음에 입는 사람이 거꾸로 걷는다
+  clearDriverSeat(inst);restoreSeat(inst);restoreStride(inst);restoreLookHead(inst);inst.strideAmp=1;inst.dip=0;inst.lift=0;inst.airT=undefined;inst.wasAir=false;inst.land=0;inst.lastYaw=undefined;inst.perched=false;inst.idleT=0;inst.glanceAt=0;inst.glance=0;inst.lookAt=undefined;inst.lookYaw=0;inst.hostDeathAligned=false;wearProps(inst,[]);inst.mixer.stopAllAction();inst.clip=null;inst.wrapper.removeFromParent();inst.wrapper.rotation.set(0,0,0);inst.wrapper.position.set(0,0,0); // 미리보기에서 돌린 각도가 남으면 다음에 입는 사람이 거꾸로 걷는다
   // Cap the entire idle pool, not just each outfit. Random crowd combinations can otherwise retain hundreds of rigs.
   let idleCount=0;for(const [key,entries] of pool){if(entries.length)idleCount+=entries.length;else pool.delete(key);}
   const list=pool.get(inst.key)||[];if(list.length<4&&idleCount<24){list.push(inst);pool.set(inst.key,list);}

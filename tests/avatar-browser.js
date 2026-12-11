@@ -1897,6 +1897,30 @@ function checkStridePoolRelease(source,T,assert){
  return checks;
 }
 
+function checkPoolMotionHistory(source,assert){
+ const get=(a,b)=>{const i=source.indexOf(a),j=source.indexOf(b,i);if(i<0||j<0)throw Error("avatar motion functions not found");return source.slice(i,j);};
+ const pool=new Map(),defs=get(" function clearDriverSeat(inst){","\n function play(")+get(" function restoreSeat("," function sit(")+get(" function restoreLookHead("," function lookHead(")+get(" function restoreStride("," function aim(");
+ const release=new Function("pool","wearProps",defs+"\nreturn release;")(pool,()=>{});
+ const frame=new Function("player","P","dt","clip","v","w",get("if(w){let dy=P.yaw","}\n    }\n   }\n   if((choose"));
+ let checks=0;
+ for(const state of [{wasAir:true,land:0},{wasAir:false,land:.14}]){
+  const wrapper={rotation:{z:0,set(x,y,z){this.z=z;}},position:{set(){}},removeFromParent(){}};
+  const player={key:"reuse",pieces:[],wrapper,mixer:{stopAllAction(){}},...state,lastYaw:Math.PI,perched:true,idleT:8,glanceAt:10,glance:.75};
+  release(player);assert.equal(pool.get("reuse").pop(),player);checks++;
+  const P={yaw:0,jumping:false};
+  frame(player,P,.016,"run",10,wrapper);
+  assert.equal(player.dip,0,"reused rig must not land from a previous owner's jump");checks++;
+  assert.equal(wrapper.rotation.z,0,"reused rig must not lean from a previous owner's heading");checks++;
+  assert.equal(player.land,0);checks++;assert.equal(player.perched,false);checks++;
+  assert.equal(player.idleT,0);checks++;assert.equal(player.glance,0);checks++;assert.equal(player.glanceAt,0);checks++;
+  P.jumping=true;frame(player,P,.016,"run",1,wrapper);assert.equal(player.wasAir,true);checks++;
+  P.jumping=false;P.yaw=.1;frame(player,P,.016,"run",10,wrapper);
+  assert(player.dip>0,"new landing still bends the knees");checks++;
+  assert(wrapper.rotation.z<0,"new turn still leans");checks++;
+ }
+ return checks;
+}
+
 async function checkSeatAnimation(source){
  const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,".."),T=require(path.join(root,"three.min.js"));
  const priorWindow=global.window,priorProgress=global.ProgressEvent;
@@ -2728,6 +2752,7 @@ module.exports=async({browser,base,out})=>{
  await checkInitialManifestRetry(avatarSource);
  console.log("Head look overlay regression:",checkHeadLookOverlay(avatarSource,require("../three.min.js"),assert),"checks");
  console.log("Stride pool release regression:",checkStridePoolRelease(avatarSource,require("../three.min.js"),assert),"checks");
+ console.log("Pool motion history regression:",checkPoolMotionHistory(avatarSource,assert),"checks");
  await checkSeatAnimation(avatarSource);
  await checkAuthoredDeathHost(avatarSource);
  await checkPunchTiming(avatarSource);
