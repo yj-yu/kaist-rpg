@@ -24,12 +24,15 @@
       if (type === "primary") sidewalk = width >= 20 ? 4.5 : 3.5;
       else if (type === "secondary") sidewalk = width >= 16 ? 3.5 : 3;
       else if (type === "tertiary") sidewalk = width >= 9 ? 2.5 : width >= 6.5 ? 1.8 : 0;
+      else if (type === "residential" && width >= 10) sidewalk = 2;
     }
     if (bridge) sidewalk = Math.min(sidewalk, 1.8);
-    // Raised planted median on wide urban arterials, painted centre line otherwise.
-    const median = !motorway && !bridge && width >= 22 ? 2 : 0;
-    const lanes = motorway ? Math.max(2, 2 * Math.round(width / 7.2)) :
-      width >= 9 ? Math.max(2, 2 * Math.floor((width - median) / 6.7)) : width >= 6.2 ? 2 : 1;
+    // Raised planted median on wide urban arterials (대덕대로, 계룡로, 한밭대로 등), painted
+    // double centre line otherwise.
+    const median = !motorway && !bridge && rank >= 3 && width >= 20 ? (width >= 30 ? 3 : 2) : 0;
+    // Lanes of about 3.3 m per direction after the median and gutters.
+    const perDir = Math.max(1, Math.round((width / 2 - median / 2 - .35) / 3.3));
+    const lanes = motorway ? Math.max(2, 2 * Math.round(width / 7.2)) : width >= 6.2 ? 2 * perDir : 1;
     return { type, rank, width, half: width / 2, sidewalk, median, lanes, bridge, motorway,
       tree: sidewalk >= 2.5, lit: rank >= 2 };
   }
