@@ -80,6 +80,25 @@ class Grid:
         return False
 
 
+def tashu_stations(zpath, out, months=3):
+    """타슈 대여이력 zip(15137219)의 마지막 몇 달에서 대여소 ID, 이름, 좌표, 이용 횟수만 뽑는다."""
+    import zipfile
+    from collections import Counter
+    z = zipfile.ZipFile(zpath)
+    names = sorted(n for n in z.namelist() if n.endswith(".csv"))[-months:]
+    st, cnt = {}, Counter()
+    for n in names:
+        with z.open(n) as fh:
+            rd = csv.reader(io.TextIOWrapper(fh, encoding="utf-8-sig"))
+            next(rd)
+            for row in rd:
+                for o in (2, 10):  # 대여소, 반납소: ID, 이름, 위도, 경도
+                    if len(row) > o + 3:
+                        st.setdefault(row[o], (row[o + 1], row[o + 2], row[o + 3]))
+                        cnt[row[o]] += 1
+    json.dump({k: [*v, cnt[k]] for k, v in st.items()}, open(out, "w", encoding="utf-8"), ensure_ascii=False)
+
+
 def main():
     raw = sys.argv[1]
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "content", "daejeon", "street")
@@ -139,6 +158,8 @@ def main():
             post = 0 if m in ("현수식", "편지식", "문형식", "복합식") else 2 if m in ("부착식", "가로등 병설식") else 1
             data["ps"].append([*p, k, post])
     tashu = os.path.join(raw, "tashu_stations.json")
+    if not os.path.exists(tashu) and opt("15137219"):
+        tashu_stations(opt("15137219"), tashu)
     if os.path.exists(tashu):
         # 대여이력(15137219)에서 뽑은 대여소. 마지막 값은 석 달 대여와 반납 횟수.
         for sid, (name, lat, lon, n) in sorted(json.load(open(tashu, encoding="utf-8")).items()):
