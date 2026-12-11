@@ -242,7 +242,7 @@ K.onBuilt(()=>{
  $("gk-menu-close").addEventListener("click",closeMenu);menu.addEventListener("click",e=>{if(e.target===menu)closeMenu();});
  // Large map based on the same public campus.json geometry used by the 3D world.
  const map=document.createElement("dialog");map.id="kaist-map";map.setAttribute("aria-label",L("KAIST 캠퍼스 지도","KAIST campus map"));
- map.innerHTML='<div class="map-head"><strong>'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물 이름 또는 번호 검색","Search building name or number")+'"><button type="button" id="gk-map-interiors" aria-pressed="false">'+L("실내 입장","Enterable")+'</button><button type="button" id="gk-map-close">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("지도를 드래그해 이동하고 휠로 확대하세요.","Drag to pan, scroll to zoom.")+'</p>';
+ map.innerHTML='<div class="map-head"><strong>'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물 이름 또는 번호 검색","Search building name or number")+'"><button type="button" id="gk-map-interiors" aria-pressed="false">'+L("실내 입장","Enterable")+'</button><button type="button" id="gk-map-close">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("드래그로 이동하고 두 손가락이나 휠로 확대하세요.","Drag to pan. Pinch or scroll to zoom.")+'</p>';
  document.body.append(map);const cv=$("gk-map-canvas"),ctx=cv.getContext("2d"),results=$("gk-map-results"),search=$("gk-map-search");
  const interiorsButton=$("gk-map-interiors");
  const entrances=new Map(K.interiors.entries.map(e=>[e.building,e]));
@@ -308,12 +308,53 @@ K.onBuilt(()=>{
  function focusDestination(B,c,label){openMap();if(map.open&&c)choose(B,c,label);}
  $("gk-map-close").addEventListener("click",()=>map.close());map.addEventListener("close",()=>{if(map.open)return;selected=null;selectedPoint=null;drag=null;if(!menu.open)resumeOverlay();});
  expand.addEventListener("click",openMap);mini.addEventListener("click",openMap);
- cv.addEventListener("pointerdown",e=>{if(!map.open||drag||e.button!==0)return;if(!view)initView();drag={id:e.pointerId,x:e.clientX,z:e.clientY,cx:view.x,cz:view.z};cv.setPointerCapture(e.pointerId);});
- cv.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;view.x=drag.cx-(e.clientX-drag.x)/view.s;view.z=drag.cz-(e.clientY-drag.z)/view.s;drawMap();});
- const endMapDrag=e=>{if(drag?.id===e.pointerId)drag=null;};
+ cv.addEventListener("pointerdown",e=>{
+  if(!map.open || e.button!==0)return;
+  const finger={id:e.pointerId,type:e.pointerType,x:e.clientX,y:e.clientY};
+  if(!drag){
+   if(!view)initView();
+   drag=finger;
+  }else if(drag.type==="touch" && finger.type==="touch" && !drag.other){
+   drag.other=finger;
+  }else return;
+  cv.setPointerCapture(e.pointerId);
+ });
+ cv.addEventListener("pointermove",e=>{
+  if(!drag)return;
+  const finger=e.pointerId===drag.id?drag:drag.other;
+  if(!finger || e.pointerId!==finger.id)return;
+  const dx=e.clientX-finger.x,dy=e.clientY-finger.y;
+  if(drag.other){
+   const fixed=finger===drag?drag.other:drag;
+   const before=Math.hypot(finger.x-fixed.x,finger.y-fixed.y);
+   const after=Math.hypot(e.clientX-fixed.x,e.clientY-fixed.y);
+   const mx=(fixed.x+finger.x)/2,my=(fixed.y+finger.y)/2;
+   // Follow the midpoint as well as its scale, even when zoom has reached its limit.
+   zoomMap(before>1 && after>1 ? after/before : 1,mx,my,mx+dx/2,my+dy/2);
+  }else{
+   view.x-=dx/view.s;view.z-=dy/view.s;drawMap();
+  }
+  finger.x=e.clientX;finger.y=e.clientY;
+ });
+ const endMapDrag=e=>{
+  if(drag?.id===e.pointerId)drag=drag.other||null;
+  else if(drag?.other?.id===e.pointerId)delete drag.other;
+ };
  cv.addEventListener("pointerup",endMapDrag);cv.addEventListener("pointercancel",endMapDrag);cv.addEventListener("lostpointercapture",endMapDrag);
- cv.addEventListener("wheel",e=>{if(!map.open)return;e.preventDefault();zoomMap(e.deltaY>0?.86:1.16);},{passive:false});
- function zoomMap(factor){if(!view)initView();view.s=Math.max(.04,Math.min(8,view.s*factor));drawMap();}
+ cv.addEventListener("wheel",e=>{
+  if(!map.open || !e.deltaY)return;
+  e.preventDefault();zoomMap(e.deltaY>0?.86:1.16,e.clientX,e.clientY);
+ },{passive:false});
+ function zoomMap(factor,fromX,fromY,toX=fromX,toY=fromY){
+  if(!view)initView();
+  const next=Math.max(.04,Math.min(8,view.s*factor));
+  if(fromX!==undefined){
+   const r=cv.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+   view.x+=(fromX-cx)/view.s-(toX-cx)/next;
+   view.z+=(fromY-cy)/view.s-(toY-cy)/next;
+  }
+  view.s=next;drawMap();
+ }
  addEventListener("resize",()=>{if(map.open){drag=null;requestAnimationFrame(drawMap);}});
  const matchesSearch=(b,q,venue=[])=>[b.n,b.en,b.d,...venue].some(v=>String(v||"").toLowerCase().replace(/\s/g,"").includes(q));
  function showMapResults(){
