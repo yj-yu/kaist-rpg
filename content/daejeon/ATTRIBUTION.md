@@ -35,3 +35,7 @@ The per-building roof colours in `roofs/` were measured from [Esri World Imagery
 ## 대전시 거리 시설 공공데이터 (street/ pt, pl, pg, px, pb, pc)
 - 공공데이터포털 대전광역시 파일 자료(이용허락범위 제한 없음): 가로수 현황 15110072(2022-12), 가로등 현황 15110054(2022-12), 신호등 설치 현황 15077621(2021-03), 횡단보도 위치현황 15111036(2020-12), 시내버스 기반정보 15081730(2025-04), 무인교통단속카메라 현황 15110455(2022-12).
 - `tools/merge_daejeon_public_street.py`로 좌표만 타일에 나눠 넣었다. 가로수 수종은 자료에 없어 길 수종 규칙을 따른다.
+
+## Street life
+
+`life/footfall.json` holds mean hourly boardings and alightings per Line 1 station on weekdays and weekends, derived by `tools/build_daejeon_footfall.py` from the Daejeon Transit Corporation [hourly ridership file](https://www.data.go.kr/data/15060591/fileData.do) (January to November 2026, KOGL Type 1). The game uses it for the time-of-day pedestrian curve and station crowds; neighbourhood differences are estimated from shop records, bus stops and land use.
