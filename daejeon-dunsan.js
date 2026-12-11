@@ -444,9 +444,96 @@
   models["kr:70:269:46"] = shop("둔산동 상가(회색 석재, 띠창)", "Dunsan stone ribbon block", [36.352733, 127.379864], 11, 37,
     "GRRRRRRRRRR", 0xa3a29d, 0x3f5e66, {line: 0x8e8d88});
 
+  /* --- 4차: 공공건물. 근거는 거리뷰 대조 스레드의 건물별 캡처(streetview/survey, 2026-11-10~11),
+     건물마다 한 장씩만 봤다. */
+  // 서구청, survey w412982993(2026-11-10, 36.355821,127.383926, 방위 202): 밝은 회색 석재, 푸른 유리 펀치창,
+  // 긴 면 가운데 유리 아트리움 띠, 1층 유리와 차양.
+  models["kr:71:268:18"] = {
+    name: "대전 서구청", en: "Seo-gu Office", at: [36.355426, 127.383725], minHeight: 10, floors: 8, height: 29.5,
+    build(c) {
+      const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), W = r.w / 2, D = r.d / 2, H = 29.5, lobby = 4.6, fl = 3.3;
+      const stone = 0xd9dad7, glass = 0x6d94b8, atrium = 0x8fb3cc, dark = 0x3b4950, roof = 0x9c9e9b;
+      f.box(-W, W, 0, H, -D, D, stone, roof);
+      for (const s of f.sides(-W, W, -D, D)) {
+        const long = s.s1 - s.s0 > 40, mid = (s.s0 + s.s1) / 2, gap = long ? 6.5 : 0;
+        const cols = Math.round((s.s1 - s.s0 - 2 * gap) / 2 / 2.6);
+        f.grid(s.side, s.plane, s.s0 + 1.2, mid - gap, lobby + .6, H - 1.2, cols, 7, .6, .58, .04, glass);
+        f.grid(s.side, s.plane, mid + gap, s.s1 - 1.2, lobby + .6, H - 1.2, cols, 7, .6, .58, .04, glass);
+        if (long) {
+          f.panel(s.side, s.plane, mid - 5.5, mid + 5.5, 0, H - .6, .06, atrium);
+          f.grid(s.side, s.plane, mid - 5.5, mid + 5.5, 0, H - .6, 6, 8, .06, 1, .09, 0xc7d3da);
+        }
+        f.panel(s.side, s.plane, s.s0 + 1, s.s1 - 1, .2, lobby - .4, .04, dark);
+        f.panel(s.side, s.plane, s.s0, s.s1, lobby - .4, lobby, .3, 0xc4c6c4);
+      }
+      return H;
+    }
+  };
+  /* 한국은행 대전세종충남본부, survey w502531463(2026-11-11, 36.356514,127.383030, 방위 270): 베이지 석재,
+     가운데 8층 탑(청록 창, 양옆 세로 유리 띠)과 2층 날개. 지도 18.5 m는 날개 높이. */
+  models["kr:71:268:14"] = {
+    name: "한국은행 대전세종충남본부", en: "Bank of Korea Daejeon Branch", at: [36.356511, 127.382139], minHeight: 8, floors: 8, height: 36,
+    build(c) {
+      const beige = 0xd8d1c1, win = 0x4f8a8c, slot = 0x3f5f7a, roof = 0xa09c92, wing = 10;
+      c.walls(0, wing, beige);
+      c.roof(wing, roof);
+      for (const e of c.edges) {
+        if (e.len < 4) continue;
+        const n = Math.max(1, Math.round(e.len / 3.2));
+        for (let j = 0; j < n; j++) { const s = e.len * (j + .5) / n; c.edgePanel(e, s - .8, s + .8, 1.2, 3.6, .03, 0x3d4d52); c.edgePanel(e, s - .8, s + .8, 5.8, 8.4, .03, win); }
+      }
+      const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), tw = r.w * .18, td = r.d * .4, H = 36;
+      f.box(-tw, tw, wing, H, -td, td, beige, roof);
+      for (const s of f.sides(-tw, tw, -td, td)) {
+        const strip = s.s1 - s.s0 > 20 ? 2.4 : 0;
+        f.grid(s.side, s.plane, s.s0 + strip + 1, s.s1 - strip - 1, wing + .8, H - 2, Math.round((s.s1 - s.s0 - 2 * strip) / 3), 7, .55, .55, .04, win);
+        if (strip) for (const x of [s.s0 + .3, s.s1 - strip - .3]) f.panel(s.side, s.plane, x, x + strip, wing, H - 1, .05, slot);
+      }
+      return H;
+    }
+  };
+  /* 대전광역시의회 의회동, survey w1108538863(2026-11-11, 36.350091,127.382895, 방위 87): 밝은 회색 석재,
+     쌍창이 줄지은 4층 위에 들인 꼭대기 층. 오른쪽 필로티 현관은 아직 없음. */
+  models["kr:71:269:76"] = {
+    name: "대전광역시의회", en: "Daejeon Metropolitan Council", at: [36.350211, 127.383835], minHeight: 8, floors: 5, height: 22,
+    build(c) { return commercial(c, 22, "GPPPP", 0xe2e2dd, 0x5b7686, {line: 0xcfcfca, roof: 0xa3a5a2}); }
+  };
+  // 서구의회, survey w664549310(2026-11-11, 36.355102,127.383025, 방위 84): 회색 석재 4층, 펀치창, 1층 유리.
+  models["kr:71:268:21"] = {
+    name: "대전 서구의회", en: "Seo-gu Council", at: [36.355127, 127.383336], minHeight: 8, floors: 5, height: 20,
+    build(c) { return commercial(c, 20, "GPPPP", 0xcdcdc9, 0x6a8fb0, {line: 0xbdbdb8}); }
+  };
+  /* 한화생명 둔산사옥, survey w504118794(2026-11-10, 36.355830,127.380597, 방위 146): 푸른 유리 커튼월에
+     회색 층 띠, 기둥 사이로 들인 2층 높이 유리 현관과 흰 차양 띠. */
+  models["kr:71:268:17"] = {
+    name: "한화생명 둔산사옥", en: "Hanwha Life Dunsan", at: [36.355563, 127.380816], minHeight: 20, floors: 15, height: 54,
+    build(c) {
+      glassTower(c, 54, 3.4, 0x4f7fa8, 0x97a4ad, 0xc0ccd5, 8, 0x6f8f9c);
+      for (const e of c.edges) c.edgePanel(e, 0, e.len, 7.2, 8.4, .25, 0xe8e9e7);
+      return 54;
+    }
+  };
+  /* 대전경찰청 저층동(kr:72:268:23), survey w469077592(2026-11-11, 36.354868,127.386806, 방위 269): 유리 벽 위
+     금빛 금속 판넬 띠. 뒤의 초록 유리 고층동은 지도 외곽선이 없어 아직 못 넣음. */
+  models["kr:72:268:23"] = {
+    name: "대전경찰청 저층동", en: "Daejeon Police Agency (low wing)", at: [36.354856, 127.385946], minHeight: 6, floors: 4, height: 17,
+    build(c) {
+      c.walls(0, 17, 0xd4d7d8);
+      c.roof(17, 0x9a9c99);
+      for (const e of c.edges) {
+        if (e.len < 3) continue;
+        c.edgePanel(e, .5, e.len - .5, .3, 12.4, .03, 0x5d8a8f);
+        const n = Math.max(1, Math.round(e.len / 1.8));
+        for (let j = 1; j < n; j++) { const s = e.len * j / n; c.edgePanel(e, s - .05, s + .05, .3, 12.4, .05, 0xb9c4c6); }
+        for (const y of [4.4, 8.4]) c.edgePanel(e, .5, e.len - .5, y - .2, y + .2, .05, 0xb9c4c6);
+        c.edgePanel(e, 0, e.len, 12.8, 17, .08, 0xcdb87f);
+      }
+      return 17;
+    }
+  };
+
   // 실제 값으로 높이와 층수만 고치는 건물(모양은 기본 렌더러).
   const heights = {
-    "kr:71:269:76": {name: "대전광역시의회", at: [36.350211, 127.383835], floors: 4, height: 19.5}   // 의회동 지상 4층
   };
 
   window.KaistDaejeonModels.register({models, heights});
