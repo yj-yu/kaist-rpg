@@ -113,12 +113,13 @@
     K.scene.add(group);
     stats.triangles = triangles;
     // 작은 설비라 멀면 안 보인다. 0.5초마다 칸 중심 거리로 켜고 끈다.
-    let t = 1;
-    K.onFrame(dt => {
-      t += dt; if (t < .5) return; t = 0;
-      const c = K.camera.position;
+    const cull = () => {
+      const c = (K.player && K.player.pos) || K.camera.position;
       for (const m of group.children) { const b = m.geometry.boundingSphere; m.visible = Math.hypot(b.center.x - c.x, b.center.z - c.z) < SHOW + b.radius; }
-    });
+    };
+    cull();
+    let t = 0;
+    K.onFrame(dt => { t += dt; if (t < .5) return; t = 0; cull(); });
     K.facadeKit = { group, stats };
   });
 })();
