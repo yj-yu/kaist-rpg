@@ -92,7 +92,7 @@
       const g = GIFTS[kind]; if (!g || !met(id)) return null;
       if (S.gift[id] === day()) return null;
       if (K.wallet && !K.wallet.spend(g[2], L(`선물: ${g[1][0]}`, `Gift: ${g[1][1]}`))) { K.toast?.("💳 " + L("잔액이 모자라요. 알바로 벌어 와요.", "Not enough money. Try a campus job."), true); return null; }
-      const liked = (D?.likes?.[id] || []).includes(kind), n = liked ? 12 : 5;
+      const liked = (D?.likes?.[id] || []).includes(kind), n = (liked ? 12 : 5) + (K.bag?.bonus?.("bond") || 0);
       S.gift[id] = day(); save();
       K.toast?.(`${g[0]} ` + (liked ? L(`"와, 이거 진짜 좋아해!" +${n}`, `"Oh, I love these!" +${n}`) : L(`"고마워, 잘 쓸게." +${n}`, `"Thanks, I'll use it." +${n}`)), true);
       add(id, n, "gift"); K.emit("bondGift", { id, kind, liked });

@@ -100,6 +100,7 @@
       tier = Math.max(1, Math.min(3, tier | 0));
       let amt = opt.amount != null ? opt.amount : g.pay[tier - 1];
       if (id === "serve" && (hour() >= 12 && hour() < 13)) amt = Math.round(amt * 1.2 / 100) * 100;
+      const gb = K.bag?.bonus?.("gig") || 0; if (gb) amt = Math.round(amt * (1 + gb) / 100) * 100;
       S.n[id] = (S.n[id] | 0) + 1; S.cnt++; S.total += amt; S.best[id] = Math.max(S.best[id] | 0, tier); save();
       const xp = Math.max(8, Math.round(amt / 500));
       K.rpg?.addXP?.(xp, L("알바", "Part-time job"));

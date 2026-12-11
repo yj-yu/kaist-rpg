@@ -35,7 +35,7 @@
       return null;
     }
     const closestStop = () => { const p = K.player.pos; return STOPS.slice().sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z))[0]; };
-    const fare = d => d < 4000 ? 1500 : 2000;
+    const fare = d => Math.round((d < 4000 ? 1500 : 2000) * (1 - (K.bag?.bonus?.("fare") || 0)) / 100) * 100;
     const minutes = d => Math.round(d / 300) + 5;
     const transfer = () => S.last && Date.now() - S.last.t < 30 * 60 * 1000;
 
