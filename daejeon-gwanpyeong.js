@@ -91,6 +91,34 @@
     else if (side === "+u") f.box(plane, plane + d, y0, y1, s0, s1, color);
     else f.box(plane - d, plane, y0, y1, -s1, -s0, color);
   }
+  /* 맞춤 사각형의 한 모서리를 둥글게 깎은 외곽선(월드 좌표). pick(x,z)가 가장 작은 모서리를 깎는다. */
+  function roundedRing(c, r, R, pick, seg = 8) {
+    const f = c.frame(r.cx, r.cz, r.a), W = r.w / 2, D = r.d / 2;
+    const pts = [[-W, -D], [W, -D], [W, D], [-W, D]].map(([u, v]) => { const q = f.world(u, 0, v); return [q[0], q[2]]; });
+    let k = 0;
+    pts.forEach((q, i) => { if (pick(...q) < pick(...pts[k])) k = i; });
+    const C = pts[k], A = pts[(k + 3) % 4], B = pts[(k + 1) % 4];
+    const ua = [A[0] - C[0], A[1] - C[1]], ub = [B[0] - C[0], B[1] - C[1]];
+    const la = Math.hypot(...ua), lb = Math.hypot(...ub);
+    ua[0] /= la; ua[1] /= la; ub[0] /= lb; ub[1] /= lb;
+    const o = [C[0] + (ua[0] + ub[0]) * R, C[1] + (ua[1] + ub[1]) * R];
+    const arc = [];
+    const a0 = Math.atan2(-ub[1], -ub[0]), a1 = Math.atan2(-ua[1], -ua[0]);
+    let d = a1 - a0;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    for (let i = 0; i <= seg; i++) { const t = a0 + d * i / seg; arc.push([o[0] + Math.cos(t) * R, o[1] + Math.sin(t) * R]); }
+    // A쪽 변 끝 -> 호 -> B쪽 변 시작 순서가 되도록 원래 차례에 끼운다.
+    const ring = [];
+    for (let i = 0; i < 4; i++) {
+      if (i === k) {
+        const first = [C[0] + ua[0] * R, C[1] + ua[1] * R];
+        const pa = Math.hypot(arc[0][0] - first[0], arc[0][1] - first[1]) < 1e-3 ? arc : arc.slice().reverse();
+        ring.push(...pa);
+      } else ring.push(pts[i]);
+    }
+    return ring;
+  }
   const nearest = (p, pick) => p.reduce((m, q) => pick(q) < pick(m) ? q : m);
   const fitRect = p => window.KaistDaejeonModels.fit(p);
   /* 사각형 맞춤의 네 면에 월드 방향(바깥 법선)을 붙여 돌려준다. */
@@ -138,9 +166,12 @@
         e.f.panel("-v", -3.5, m - w * .32, m + w * .32, 22.3, 24.2, .06, white);
         e.f.box(m - w / 2 - 1.5, m + w / 2 + 1.5, 5.6, 6.1, -6.5, -3.5, char, char);
         if (i > 0 && e.len > 80) {
-          const n = e.len * .34, nw = Math.min(30, e.len * .22);
-          e.f.box(n - nw / 2, n + nw / 2, 8.5, 28, -1.2, .2, navy, navy);
-          e.f.panel("-v", -1.2, n - nw * .3, n + nw * .3, 23.5, 25.5, .05, white);
+          // 가운데 남색 판 덩어리, 오른쪽 끝 더 높은 남색 간판 덩어리(영화관, 입점 상호)
+          const n = e.len * .5, nw = Math.min(26, e.len * .2);
+          e.f.box(n - nw / 2, n + nw / 2, 9.5, 27, -1.2, .2, navy, navy);
+          const k = e.len * .13, kw = Math.min(28, e.len * .22);
+          e.f.box(k - kw / 2, k + kw / 2, 6, 30, -1.6, .2, navy, navy);
+          for (const [y, w] of [[26.5, .5], [24, .35], [21.5, .4], [19, .3]]) e.f.panel("-v", -1.6, k - kw * w / 2, k + kw * w / 2, y, y + 1, .05, white);
         }
       });
       const r = fitRect(c.p), f = c.frame(r.cx, r.cz, r.a);
@@ -312,6 +343,100 @@
       const r = fitRect(c.p);
       roofUnits(c.frame(r.cx, r.cz, r.a), -r.w * .35, r.w * .35, -r.d * .35, r.d * .35, top + 1.2, 18, 32);
       return top + 1.2;
+    }
+  };
+
+
+  /* --- 신탄진역 역사(경부선, 석봉동). 동쪽 역 광장을 보는 4층 역사: 회색 석재 타일 벽에 청록 유리
+     커튼월, 붉은 세로 띠와 붉은 처마, 왼쪽(남) 구리색 틀 유리 계단 탑, 정면 둥근 지붕 출입구.
+     거리뷰 st-station-a(2026-10-07, 역 광장 버스 정류장, 방위 271). */
+  models["kr:79:247:322"] = {
+    name: "신탄진역", en: "Sintanjin Station", at: [36.449697, 127.428472], minHeight: 4, floors: 4, height: 19,
+    build(c) {
+      const tile = 0xb8c1be, teal = 0x6aa8a3, frame = 0x9a8466, red = 0xa8323a, roof = 0x8d8f8b, canopy = 0x6f7570;
+      const H = 18.2;
+      prism(c, c.p, 0, H, tile, roof);
+      const fs = faces(c, c.p);
+      for (const e of fs) {
+        e.f.panel("-v", 0, 0, e.len, H - .8, H, .25, red);
+        for (let y = 4.8; y < H - 1; y += 3.4) e.f.panel("-v", 0, 0, e.len, y, y + .08, .03, 0xa6aca8);
+      }
+      const front = fs.reduce((m, e) => e.nx > m.nx ? e : m), L = front.len, f = front.f;
+      // 오른쪽(북) 회색 벽에 작은 창 둘, 가운데 청록 커튼월, 붉은 띠, 왼쪽 유리 계단 탑.
+      f.grid("-v", 0, L * .03, L * .16, 9, 15, 1, 2, .6, .35, .05, 0x55636a);
+      f.grid("-v", 0, L * .18, L * .6, 8.2, H - 1.2, 9, 3, .94, .9, .06, teal);
+      f.panel("-v", 0, L * .6, L * .63, 4.5, H, .1, red);
+      f.box(L * .64, L * .86, 0, H + 2.2, -1.6, 0, 0xc4c8c4, roof);
+      f.grid("-v", -1.6, L * .66, L * .84, 5.2, H + 1.4, 2, 4, .86, .82, .05, teal);
+      f.panel("-v", -1.6, L * .64, L * .86, 4.9, 5.2, .1, frame);
+      f.panel("-v", -1.6, L * .749, L * .751 + .12, 5.2, H + 1.4, .12, frame);
+      f.box(L * .87, L, 0, H + 1.2, -.8, 0, 0xc9ccc8, roof);
+      // 1층 유리 출입구와 둥근 지붕(납작한 두 단으로 근사)
+      f.grid("-v", 0, L * .2, L * .62, .2, 4.2, 5, 1, .9, .92, .05, 0x5e6f78);
+      f.box(L * .3, L * .55, 4.6, 5.0, -7, 0, canopy, canopy);
+      f.box(L * .33, L * .52, 5.0, 5.5, -6.2, 0, canopy, canopy);
+      f.box(L * .3, L * .31, 0, 4.6, -7, -6.6, canopy);
+      f.box(L * .54, L * .55, 0, 4.6, -7, -6.6, canopy);
+      return H + 2.2;
+    }
+  };
+
+  /* --- 웰플러스 건물(관평동 테크노중앙로 쪽 모퉁이, 1층 카페). 흰 띠와 청색 띠창이 층마다 번갈아
+     도는 둥근 모서리 11층. 지도 높이 29.5 m, 8층을 거리뷰에서 센 11층으로. 뒤의 kr:73:252:100은 청색 유리 사무동,
+     kr:73:253:0은 베니키아 호텔(흰 타일, 거리뷰 gw-benikea-a)이라 다음에 따로 그린다.
+     거리뷰 gw-benikea-b(2026-10-27, 방위 104), -up. 지도 id는 두 지점의 촬영 방위로 고름. */
+  models["kr:72:252:55"] = {
+    name: "웰플러스 건물", en: "Well Plus building", at: [36.426597, 127.391527], minHeight: 10, floors: 11, height: 41,
+    build(c) {
+      const r = fitRect(c.p), R = Math.min(r.w, r.d) * .42;
+      const ring = roundedRing(c, r, R, (x, z) => x - z * .6);
+      const white = 0xf1f1ee, blue = 0x3f6f9a, shop = 0x4a5a63, roof = 0x8f918e;
+      const lobby = 5, floor = 3.6, n = 10, top = lobby + n * floor;
+      prism(c, ring, 0, top + 2.4, white, roof);
+      for (const e of faces(c, ring)) {
+        e.f.panel("-v", 0, 0, e.len, .2, lobby - .9, .05, shop);
+        for (let i = 0; i < n; i++) e.f.panel("-v", 0, 0, e.len, lobby + i * floor + 1.6, lobby + i * floor + 3.1, .05, blue);
+      }
+      return top + 2.4;
+    }
+  };
+
+  /* --- 베니키아 테크노밸리 호텔 건물. 크림색 타일 12층, 두 줄씩 짝지은 세로 창, 3층 높이 베이지
+     간판 띠, 1층 상가 갈색 차양. 거리뷰 gw-benikea-a(2026-10-27, 방위 359). */
+  models["kr:73:253:0"] = {
+    name: "베니키아 테크노밸리 호텔", en: "Benikea Techno Valley Hotel", at: [36.426344, 127.392123], minHeight: 10, floors: 12, height: 41,
+    build(c) {
+      const r = fitRect(c.p), f = c.frame(r.cx, r.cz, r.a), W = r.w / 2, D = r.d / 2;
+      const cream = 0xeee8da, win = 0x5d7488, band = 0xd9cdb4, awning = 0x6b4a36, shop = 0x46525a, roof = 0x8f918e;
+      const lobby = 4.6, floor = 3.2, n = 11, top = lobby + n * floor;
+      f.box(-W, W, 0, top + 1.6, -D, D, cream, roof);
+      for (const sd of f.sides(-W, W, -D, D)) {
+        const span = sd.s1 - sd.s0, cols = Math.max(2, Math.round(span / 3));
+        f.grid(sd.side, sd.plane, sd.s0 + .6, sd.s1 - .6, .3, lobby - 1.2, Math.max(1, Math.round(cols / 2)), 1, .85, .9, .05, shop);
+        f.panel(sd.side, sd.plane, sd.s0, sd.s1, lobby - 1.1, lobby - .7, .9, awning);
+        f.grid(sd.side, sd.plane, sd.s0 + .6, sd.s1 - .6, lobby, top, cols, n, .62, .66, .05, win, (col, row) => row === 1);
+        f.panel(sd.side, sd.plane, sd.s0 + 1, sd.s1 - 1, lobby + floor + .3, lobby + 2 * floor - .3, .1, band);
+        for (let i = 0; i <= cols; i += 2) { const x = sd.s0 + .6 + (span - 1.2) * i / cols; f.panel(sd.side, sd.plane, x - .2, x + .2, lobby, top + 1.6, .18, 0xf6f2e8); }
+      }
+      return top + 1.6;
+    }
+  };
+
+  /* --- 베니키아 왼쪽 청색 유리 사무동(12층). 짙은 청색 유리 띠와 흰 층 띠. 거리뷰 gw-benikea-a 왼쪽. */
+  models["kr:73:252:100"] = {
+    name: "테크노밸리 유리 사무동", en: "Techno Valley glass office", at: [36.426478, 127.391793], minHeight: 10, floors: 12, height: 42,
+    build(c) {
+      const r = fitRect(c.p), f = c.frame(r.cx, r.cz, r.a), W = r.w / 2, D = r.d / 2;
+      const glass = 0x2f5a9c, white = 0xe8ecef, shop = 0x46525a, roof = 0x8f918e;
+      const lobby = 5, floor = 3.4, n = 11, top = lobby + n * floor;
+      f.box(-W, W, 0, top + 1.5, -D, D, glass, roof);
+      for (const sd of f.sides(-W, W, -D, D)) {
+        f.panel(sd.side, sd.plane, sd.s0, sd.s1, 0, lobby, .05, shop);
+        for (let i = 0; i <= n; i++) f.panel(sd.side, sd.plane, sd.s0, sd.s1, lobby + i * floor - .25, lobby + i * floor + .25, .08, white);
+        const cols = Math.max(2, Math.round((sd.s1 - sd.s0) / 1.6));
+        for (let i = 0; i <= cols; i++) { const x = sd.s0 + (sd.s1 - sd.s0) * i / cols; f.panel(sd.side, sd.plane, x - .05, x + .05, lobby, top, .06, 0x6f87a8); }
+      }
+      return top + 1.5;
     }
   };
 
