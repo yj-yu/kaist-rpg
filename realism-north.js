@@ -338,17 +338,16 @@
   }
 
   function entranceSteps(c,width,landing) {
-    // Attach the landing to the door at y=0 and run down to the local DEM at the foot.
-    const localGround=distance=>c.groundAt(0,-distance), footSlope=1.8;
+    // Attach the landing to the door and meet the pavement on the low side of a sloping entrance.
+    const localGround=distance=>Math.min(c.walkAt(-width/2,-distance),c.walkAt(0,-distance),c.walkAt(width/2,-distance));
+    const footSlope=1.8;
     let drop=Math.max(.15,-localGround(landing));
     for(let i=0;i<3;i++)drop=Math.max(.15,-localGround(landing+drop*footSlope));
     const count=Math.max(1,Math.min(55,Math.ceil(drop/.18))), tread=drop*footSlope/count;
-    const landingBottom=Math.min(-.12,localGround(landing)-.12);
-    c.box(0,landingBottom,-landing/2,width,-landingBottom+.04,landing+.06,'#bdb8aa');
+    c.tread(0,-landing/2,width,landing+.06,.04,'#bdb8aa','paint');
     for(let i=0;i<count;i++){
       const z=-landing-(i+.5)*tread, top=-drop*i/count;
-      const bottom=Math.min(c.groundAt(0,z)-.12,top-.16);
-      c.box(0,bottom,z,width,top-bottom,tread+.015,i%2===0?'#afa99e':'#b9b3a7');
+      c.tread(0,z,width,tread+.015,top,i%2===0?'#afa99e':'#b9b3a7','paint');
     }
   }
   // Per-edge coordinates keep masonry projections attached around setback wings.

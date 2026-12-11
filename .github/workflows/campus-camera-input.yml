@@ -1,8 +1,11 @@
-name: Campus walking camera and keyboard controls
+name: Campus walking controls and surfaces
 on:
   pull_request:
     paths:
       - 'player.js'
+      - 'campus-realism.js'
+      - 'realism-north.js'
+      - 'tests/campus-entrance-stairs.js'
       - 'tests/player-keyboard-focus.test.cjs'
       - 'tests/pedestrian-camera.js'
       - '.github/workflows/campus-camera-input.yml'
@@ -19,8 +22,9 @@ jobs:
           node-version: '22'
       - run: node --test tests/player-keyboard-focus.test.cjs
       - run: npm install --no-save playwright@1.58.2
-      - name: Check wheel zoom, first-person movement and touch gestures at Dasom Hall
+      - name: Check the Dasom Hall camera and the N20 stairs with keyboard and touch
         run: |
           export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
           test -x "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
           node tests/run.js tests/pedestrian-camera.js
+          node tests/run.js tests/campus-entrance-stairs.js
