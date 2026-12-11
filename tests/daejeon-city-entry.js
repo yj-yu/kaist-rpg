@@ -34,6 +34,7 @@ module.exports=async({browser,base,out})=>{
     assert.ok((await district.innerText()).includes(initial.entry.label));
     const credit=await district.locator("a").first().getAttribute("href");
     assert.equal((await page.request.get(credit)).status(),200);
+    await require("./daejeon-neighborhood-storefronts")(page);
     // Wall-clock animation intervals include game logic, rendering and GPU scheduling.
     const frames=await page.evaluate(async()=>{
       const d=[];let last;
