@@ -53,7 +53,7 @@ def fetch(rel, raw):
     s3 = pafs.S3FileSystem(anonymous=True, region='us-west-2')
     os.makedirs(raw, exist_ok=True)
     f = ((ds.field('bbox', 'xmin') < E) & (ds.field('bbox', 'xmax') > W) & (ds.field('bbox', 'ymin') < N) & (ds.field('bbox', 'ymax') > S))
-    for theme, typ, cols in [('buildings', 'building', ['id', 'subtype', 'class', 'names', 'num_floors', 'roof_shape', 'bbox', 'geometry']),
+    for theme, typ, cols in [('buildings', 'building', ['id', 'subtype', 'class', 'names', 'height', 'num_floors', 'roof_shape', 'sources', 'bbox', 'geometry']),
                              ('base', 'land_use', ['id', 'subtype', 'class', 'names', 'bbox', 'geometry'])]:
         d = ds.dataset(f'overturemaps-us-west-2/release/{rel}/theme={theme}/type={typ}/', filesystem=s3, format='parquet')
         pq.write_table(d.to_table(filter=f, columns=cols), os.path.join(raw, ('buildings' if typ == 'building' else typ) + '.parquet'))
