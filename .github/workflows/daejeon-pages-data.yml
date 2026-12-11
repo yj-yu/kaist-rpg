@@ -12,6 +12,7 @@ on:
       - 'tests/daejeon-departure-parking.js'
       - 'tests/daejeon-cross-area-walks.js'
       - 'tests/daejeon-destination-walks.js'
+      - 'tests/daejeon-published-walks.js'
       - 'daejeon-destinations.mjs'
       - 'daejeon-city-play.mjs'
       - 'daejeon-directory.mjs'
@@ -47,12 +48,15 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends python3-gdal
+          /usr/bin/python3 tools/build_daejeon_destinations.py "$DAEJEON_CITY_DATA" data/daejeon/priority-regions.geojson "$RUNNER_TEMP/destinations.json"
+          diff -u content/daejeon/destinations.json "$RUNNER_TEMP/destinations.json"
           /usr/bin/python3 tools/build_daejeon_cross_area_walks.py "$DAEJEON_CITY_DATA" data/daejeon/priority-regions.geojson "$RUNNER_TEMP/cross-area-walks.json"
           diff -u content/daejeon/cross-area-walks.json "$RUNNER_TEMP/cross-area-walks.json"
           npm install --prefix "$RUNNER_TEMP/city-walk-node" playwright@1.58.2
           export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
           node tests/run.js tests/daejeon-departure-parking.js "$RUNNER_TEMP/city-walks"
           node tests/run.js tests/daejeon-cross-area-walks.js "$RUNNER_TEMP/city-walks"
+          DAEJEON_DISTRICT=giseong-southern-road node tests/run.js tests/daejeon-published-walks.js "$RUNNER_TEMP/city-walks"
       - uses: actions/upload-artifact@v4
         with:
           name: daejeon-cross-district-walks

@@ -42,7 +42,9 @@ runs:
         python .daejeon-build/decoder/tools/audit_daejeon_chunks.py "$decoded"
     - name: Verify the archive fingerprint and install static files
       shell: bash
-      run: python tools/prepare_daejeon_pages.py "$RUNNER_TEMP/daejeon-pages-source" content/daejeon
+      run: |
+        python tools/prepare_daejeon_pages.py "$RUNNER_TEMP/daejeon-pages-source" content/daejeon
+        node tests/daejeon-terrain.test.cjs
     - name: Exclude source checkouts from the public site
       if: always()
       shell: bash

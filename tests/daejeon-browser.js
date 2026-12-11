@@ -178,6 +178,7 @@ module.exports = async ({browser, base, out}) => {
           await page.keyboard.up("w");
         }
         console.log(name, "campus edge", JSON.stringify(seam));
+        await require("./daejeon-foundation-seams")(page);
 
       }
 

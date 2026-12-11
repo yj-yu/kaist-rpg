@@ -6,7 +6,7 @@ module.exports = async ({ browser, base, out }) => {
   await page.goto(base + "index.html?gfx=low", { waitUntil: "commit" });
   await page.waitForFunction(() => window.KRPG && KRPG.legends?.ready && KRPG.specials?.ready, null, { timeout: 90000 });
   const n = await page.evaluate(() => KRPG.legends.list().length);
-  if (n < 10) throw Error("legends missing " + n);
+  if (n < 18) throw Error("legends missing " + n);
   // 시각이 아니면 기척 없음
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.clock.setTime(12, 0); const p = KRPG.legends.place("hoop"); KRPG.player.pos.x = p.x + 20; KRPG.player.pos.z = p.z; });
   await page.waitForTimeout(1200);
