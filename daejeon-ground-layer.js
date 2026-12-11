@@ -49,12 +49,14 @@
 
   let mat = null;
   const stats = { ms: 0, tiles: 0 };
-  const uniforms = { uLawn: { value: null }, uFarm: { value: null } };
+  const uniforms = { uLawn: { value: null }, uFarm: { value: null }, uTime: { value: 0 } };
   function material(K) {
     if (mat) return mat;
     const T = K.T;
     uniforms.uLawn.value = new T.Color(LAWN[2]);
     uniforms.uFarm.value = new T.Color(FARM[2]);
+    // 물결이 흐르게 한다(하천 물 면, daejeon-rivers.js의 둔치와 짝).
+    K.onFrame?.((dt) => { uniforms.uTime.value = (uniforms.uTime.value + (dt || 0)) % 1000; });
     mat = S.shared(new T.MeshStandardMaterial({ vertexColors: true, roughness: 1, polygonOffset: true,
       polygonOffsetFactor: -.5, polygonOffsetUnits: -1 }));
     mat.onBeforeCompile = sh => {
@@ -63,7 +65,7 @@
         "varying float vGk; varying float vLawn; varying vec2 vGuv; varying vec3 vW;\n" +
         sh.vertexShader.replace("#include <begin_vertex>",
           "#include <begin_vertex>\nvGk=gk; vLawn=lawn; vGuv=guv; vW=(modelMatrix*vec4(position,1.)).xyz;");
-      sh.fragmentShader = "uniform vec3 uLawn; uniform vec3 uFarm;\n" +
+      sh.fragmentShader = "uniform vec3 uLawn; uniform vec3 uFarm; uniform float uTime;\n" +
         "varying float vGk; varying float vLawn; varying vec2 vGuv; varying vec3 vW;\n" +
         "float gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n" +
         "float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1,0)),f.x),mix(gh(i+vec2(0,1)),gh(i+vec2(1,1)),f.x),f.y);}\n" +
@@ -102,8 +104,11 @@
           } else if(k==4){ // 물: 하늘 반사와 잔물결
             vec3 vd=normalize(vViewPosition);
             float fr=pow(1.-clamp(abs(dot(normalize(vNormal),vd)),0.,1.),3.);
-            float rip=gn(w*vec2(.8,2.2)+vec2(0,gn(w*.05)*6.));
-            c=mix(c*(.85+.25*rip),vec3(.62,.72,.78),fr*.75);
+            float rip=gn(w*vec2(.8,2.2)+vec2(uTime*.4,gn(w*.05)*6.))*.6+gn(w*vec2(1.9,.9)-vec2(0.,uTime*.55))*.4;
+            float deep=gn(w*.03);
+            c=mix(c*vec3(.78,.9,.86)*(.8+.3*deep),c*(.85+.3*rip),.6);
+            c=mix(c,vec3(.46,.56,.62),fr*.38);
+            c+=vec3(.9,.88,.8)*smoothstep(.86,.97,rip)*nearF*.25;
           } else if(k==5){ // 밭: 계절 색, 이랑
             c=uFarm*(.85+.25*big)*(.92+.16*mid);
             c*=.88+.14*sin(vGuv.y*5.2)*nearF+.12;
@@ -118,7 +123,7 @@
             c*=.92+.1*step(.5,fract(vGuv.x/5.))+.05*fine;
           }
           diffuseColor.rgb=c;
-        }`).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nif(vGk>3.5&&vGk<4.5)roughnessFactor=.18;");
+        }`).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nif(vGk>3.5&&vGk<4.5)roughnessFactor=.62;");
     };
     return mat;
   }

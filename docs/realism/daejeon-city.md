@@ -96,6 +96,9 @@ python3 tools/fill_daejeon_heights.py   # 타일을 고치고 index.version을 �
 
 `daejeon-overview.js`가 아직 불러오지 않은 타일 자리에 높이 15 m 넘는 건물(휴대폰은 25 m)을 돌린 상자로 그린다(InstancedMesh 하나, 지붕은 항공사진 표본 색). 자료는 `python3 tools/build_daejeon_overview.py`가 타일과 지붕 색에서 만드는 `content/daejeon/overview.bin`(약 230 KB, 시내에 처음 들어갈 때 받음). 큰길(고속도로, 간선, 보조간선, 폭 7 m 넘는 tertiary)도 `tools/build_daejeon_overview_roads.py`가 만드는 `overview-roads.bin`(약 150 KB)으로 같은 자리에 바닥 띠로 그려 먼 곳이 비어 보이지 않게 한다. 다리는 양 끝을 잇는 띠 하나뿐이고 다리 모델은 `daejeon-roads.js` 몫. 타일이나 지붕 색을 다시 만들면 둘 다 다시 만든다. `?overview=off`로 끈다.
 
+## 하천 둔치
+
+`daejeon-rivers.js`가 Overture water 면(`content/daejeon/green`) 둘레 가운데 타일 경계가 아닌 변을 따라 돌 호안 둑(물가에서 3.2 m, 0.9 m 높이, 바깥 풀 비탈), 물가 9 m 바깥 둔치의 붉은 자전거길과 흰 점선, 물가 안쪽 갈대 무리(데스크톱, 철 따라 색)를 얹는다. 8000 m² 넘는 물 면만 하천으로 보고 작은 못은 1.5 m 돌띠만 두른다. 대청호 쪽(x > 9 km)은 건너뛴다. 물 면 셰이더(daejeon-ground-layer.js)는 물결이 흐르고 반짝이며, 거친 정도를 올려 비스듬히 볼 때 하늘색으로 하얗게 뜨지 않게 했다. 다리 상판과 교각은 `daejeon-roads.js` 몫이다. 캠퍼스의 먼 들판 판(world.js, y = -2)은 시내에 있는 동안 -60으로 내려 낮은 하천 골짜기를 덮지 않게 한다. `?rivers=off`로 끈다.
 ## 실제 상호 전부(글자 아틀라스)
 
 가까운 128곳(휴대폰 24곳)은 `daejeon-storefronts.js`가 간판마다 캔버스에 그리고, 그 밖의 상가정보 간판은 `daejeon-sign-atlas.js`가 글자 조각으로 짓는다. 상호에 쓰인 글자가 1400자 남짓이라 1024 px 캔버스 하나(26 px 칸)에 처음 보는 글자부터 그려 넣고, 상세 타일마다 간판 바탕과 글자 사각형을 메시 하나로 묶는다. 벽에서 15 cm라 18 cm인 캔버스 간판이 바로 앞을 덮는다. 휴대폰은 1층 간판만. `?signatlas=off`로 끈다.

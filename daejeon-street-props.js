@@ -180,7 +180,17 @@
     ctx.beginPath(); ctx.moveTo(0, -len * .55 - width * 1.6); ctx.lineTo(width * 1.5, -len * .55 + width * .4); ctx.lineTo(-width * 1.5, -len * .55 + width * .4); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
+  // 공공데이터 소품을 지금까지 몇 개 세웠는지(검사용)
+  const PUB = { ph: 0, ps: 0, pu: 0, pk: 0 };
   const painters = {
+    parking: spaces => (ctx, w, h) => {
+      ctx.fillStyle = "#1d5fae"; ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.strokeRect(5, 5, w - 10, h - 10);
+      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      fit(ctx, "P", h * .55, w * .8); ctx.fillText("P", w / 2, h * .4);
+      const t = spaces > 0 ? "공영 " + spaces + "면" : "공영주차장";
+      fit(ctx, t, h * .16, w * .84, "600"); ctx.fillText(t, w / 2, h * .8);
+    },
     stopName: name => (ctx, w, h) => {
       ctx.fillStyle = "#1554a8"; ctx.fillRect(0, 0, w, h);
       ctx.fillStyle = "#f4c21a"; ctx.fillRect(0, h - 7, w, 7);
@@ -383,6 +393,15 @@
     W.cyl(0, .72, 0, .15, .03, .16, 8, "#cf2b22");
     W.bar([-.22, .5, 0], [.22, .5, 0], .055, "#cf2b22", 5);
     W.box(0, .45, .14, .09, .09, .08, "#d8d4c8");
+  }
+  function safetySign(W, x, y, z, kind, face) {
+    // 교통안전표지 한 장(로컬 좌표, W.at 뒤에 부른다). 둥근 판은 두 상자를 겹쳐 모서리를 깎은 모양으로 낸다.
+    // 규제 빨간 테 흰 판, 지시 파란 판, 주의 노란 판에 검은 속, 보조 흰 직사각형.
+    const disc = (r, hex, dz) => W.box(x, y, z + dz, r * 2, r * 1.4, .04, hex).box(x, y, z + dz, r * 1.4, r * 2, .04, hex);
+    if (kind === 1) { disc(.3, "#d22a26", 0); disc(.23, "#f4f4f2", .025); }
+    else if (kind === 2) disc(.3, face, 0);
+    else if (kind === 3) W.box(x, y, z, .5, .44, .04, face).box(x, y, z + .025, .3, .26, .02, "#1b1b1b");
+    else W.box(x, y, z, .6, .26, .04, face);
   }
   function bin(W, x, y, z, yaw) {
     // Two-slot street bin (일반, 재활용).
@@ -618,7 +637,8 @@
     const wirePos = [];
     const x0 = tx * size, z0 = tz * size;
     const inTile = (x, z) => x >= x0 && z >= z0 && x < x0 + size && z < z0 + size;
-    const ground = (x, z) => hAt(x, z);
+    // Approach embankments to raised bridges lift the sidewalk (daejeon-roads.js liftAt).
+    const ground = (x, z) => hAt(x, z) + (roads?.liftAt?.(x, z) || 0);
     const blocked = (x, z, r = .4) => !inTile(x, z) || !outside(x, z) || buildings.at(x, z) ||
       buildings.at(x + r, z) || buildings.at(x - r, z) || buildings.at(x, z + r) || buildings.at(x, z - r);
     const street = extra || {};
@@ -629,6 +649,8 @@
     // 대전시 공공데이터 덧붙임(tools/merge_daejeon_public_street.py): px 횡단보도, pg 신호 교차로, pb 정류장, pl 가로등, pc 단속 카메라.
     const crossings = (street.x || []).concat(street.px || []).map(([x, z, signal]) => ({ x, z, signal, used: false }));
     const nearCrossing = (x, z, r) => crossings.some(c => Math.hypot(c.x - x, c.z - z) < r);
+    // 2차 덧붙임: ph 소화전, ps 도로표지, pu 타슈 대여소, pk 공영주차장.
+    const realGuides = (street.ps || []).filter(q => q[2] === 0 && q[3] === 0);
 
     // ----- junction arms -----
     function arms(j) {
@@ -908,6 +930,7 @@
           const off = p.half + Math.min(1.2, p.sidewalk * .35 + .4);
           const px = pt.x + rx * off, pz = pt.z + rz * off;
           if (blocked(px, pz, .6) || st.onCarriageway(px, pz, .3) || taken.hits(px, pz, 2)) continue;
+          if (realGuides.some(([gx, gz]) => Math.hypot(gx - px, gz - pz) < 80)) continue;
           const reach = Math.min(p.half * .5 + off - p.half + 2.8, 8), signW = 6, signH = 2.6;
           const yaw = yawOf(-rx, -rz); // local +z toward the road centre
           const y = ground(px, pz);
@@ -1063,8 +1086,8 @@
       });
     }
 
-    // ----- hydrants and bins on sidewalks (near tiles) -----
-    if (fine) for (const s of st.list) {
+    // ----- hydrants and bins on sidewalks (near tiles); 실제 소화전 자료가 있는 타일은 아래에서 그 자리에 둔다 -----
+    if (fine && !street.ph?.length) for (const s of st.list) {
       const p = s.prof;
       if (p.sidewalk < 2.5 || p.bridge) continue;
       for (const side of [1, -1]) {
@@ -1152,6 +1175,77 @@
       taken.add(x, z, 1); stats.misc++;
     }
 
+    // ----- 공공데이터 소품: 가장 가까운 도로 가장자리로 옮겨 세운다 -----
+    const kerbSpot = (cx, cz, extra, maxOut) => {
+      let best = null;
+      for (const { s, run } of st.near(cx, cz)) { const q = KS.segment(cx, cz, run.a, run.b); if (!best || q.d < best.q.d) best = { s, run, q }; }
+      if (!best || best.q.d > best.s.prof.half + maxOut) return null;
+      const p = best.s.prof, run = best.run, t = Math.max(0, Math.min(1, best.q.t));
+      const ax = run.a[0] + (run.b[0] - run.a[0]) * t, az = run.a[1] + (run.b[1] - run.a[1]) * t;
+      const side = Math.sign((cx - ax) * run.nx + (cz - az) * run.nz) || 1, off = p.half + extra(p);
+      const x = ax + run.nx * side * off, z = az + run.nz * side * off;
+      return { x, z, p, run, side, yaw: yawOf(-run.nx * side, -run.nz * side) };
+    };
+    if (fine) for (const [cx, cz] of street.ph || []) {
+      if (!inTile(cx, cz) || !outside(cx, cz)) continue;
+      const k = kerbSpot(cx, cz, () => .55, 10);
+      if (!k || blocked(k.x, k.z, .3) || taken.hits(k.x, k.z, .6) || st.onCarriageway(k.x, k.z, .2)) continue;
+      hydrant(W, k.x, ground(k.x, k.z), k.z, k.yaw); taken.add(k.x, k.z, .6); stats.misc++; PUB.ph++;
+    }
+    const SIGN_FACE = ["#1d5fae", "#f4f4f2", "#1d5fae", "#f2c21a", "#f4f4f2", "#1d4ea3", "#7a4a26"];
+    for (const [cx, cz, kind, post] of street.ps || []) {
+      if (!inTile(cx, cz) || !outside(cx, cz)) continue;
+      if (!fine && !(kind === 0 && post === 0)) continue;
+      const k = kerbSpot(cx, cz, p => post === 0 ? Math.min(1.2, p.sidewalk * .35 + .4) : .45, 14);
+      if (!k || blocked(k.x, k.z, .4) || st.onCarriageway(k.x, k.z, .2) || taken.hits(k.x, k.z, post === 0 ? 2 : .5)) continue;
+      const { x, z, p, yaw } = k, y = ground(x, z), face = SIGN_FACE[kind] || SIGN_FACE[6];
+      if (post === 0 && (kind === 0 || kind === 5 || kind === 6)) {
+        // 도로 위로 내민 방향 안내판: 기둥, 팔, 차로 위 판. 판 앞뒤에 글자 줄 느낌의 흰 띠.
+        const reach = Math.min(p.half * .5 + 2, 8), w = kind === 0 ? 5 : 3, h = kind === 0 ? 2.4 : 1.2;
+        guideGantry(W, x, y, z, yaw, reach, w, h);
+        W.box(.17, 6.7, reach, .03, h, w, face).box(-.03, 6.7, reach, .03, h, w, face);
+        if (fine) for (let i = 0; i < 3; i++) W.box(.19, 6.7 + h * (.28 - i * .28), reach + (i - 1) * .3, .02, .14, w * .55, "#eef1f2");
+        taken.add(x, z, 2); stats.guides++; PUB.ps++;
+      } else if (post === 0) {
+        // 내민 팔 끝 교통안전표지
+        const reach = Math.min(p.half * .5 + 1, 6);
+        W.at(x, y, z, yaw).cyl(0, 0, 0, .1, .08, 5.6, 8, GALV).bar([0, 5.4, 0], [0, 5.4, reach], .06, GALV, 4);
+        safetySign(W, 0, 5.0, reach, kind, face);
+        taken.add(x, z, 1); stats.misc++; PUB.ps++;
+      } else if (kind === 0 || kind === 6) {
+        // 길가 두 기둥 안내판
+        W.at(x, y, z, yaw).cyl(-1.1, 0, 0, .07, .07, 3.4, 8, GALV).cyl(1.1, 0, 0, .07, .07, 3.4, 8, GALV)
+          .box(0, 2.9, .09, 2.8, 1.2, .06, face).box(0, 3.05, .13, 1.6, .12, .02, "#eef1f2").box(0, 2.75, .13, 2.0, .12, .02, "#eef1f2");
+        taken.add(x, z, 1.4); stats.misc++; PUB.ps++;
+      } else {
+        // 기둥 하나에 표지 한 장(부착식은 낮게)
+        const hh = post === 2 ? 2.4 : 2.6;
+        W.at(x, y, z, yaw).cyl(0, 0, 0, .045, .045, hh + .5, 6, GALV);
+        if (kind === 5) W.box(0, hh, .05, 1.1, .3, .05, face);
+        else safetySign(W, 0, hh, .05, kind, face);
+        taken.add(x, z, .5); stats.misc++; PUB.ps++;
+      }
+    }
+    if (fine) for (const [cx, cz] of street.pu || []) {
+      if (!inTile(cx, cz) || !outside(cx, cz)) continue;
+      const k = kerbSpot(cx, cz, p => Math.max(1.6, Math.min(3, p.sidewalk * .6)), 16);
+      if (!k || k.p.sidewalk < 2 || blocked(k.x, k.z, 1.5) || taken.hits(k.x, k.z, 2.5) || st.onCarriageway(k.x, k.z, .5)) continue;
+      // 대여소는 길과 나란히 선다(tashu()는 +z 쪽으로 자전거가 나온다).
+      tashu(W, k.x, ground(k.x, k.z), k.z, k.yaw + Math.PI); taken.add(k.x, k.z, 3); stats.misc++; PUB.pu++;
+    }
+    for (const [cx, cz, spaces] of street.pk || []) {
+      if (!inTile(cx, cz) || !outside(cx, cz)) continue;
+      const k = kerbSpot(cx, cz, p => .5, 40);
+      if (!k || blocked(k.x, k.z, .3) || taken.hits(k.x, k.z, .8) || st.onCarriageway(k.x, k.z, .2)) continue;
+      const y = ground(k.x, k.z);
+      W.at(k.x, y, k.z, k.yaw).cyl(0, 0, 0, .06, .06, 3.2, 8, GALV).box(0, 2.85, .06, .9, .9, .06, "#1d5fae");
+      if (sign) {
+        const cell = sign.cell(128, 128, painters.parking(spaces), "pk" + Math.min(999, spaces));
+        sign.quad(k.x, y, k.z, k.yaw, [0, 2.85, .1], [0, 0, 1], .84, .84, cell);
+      }
+      taken.add(k.x, k.z, .8); stats.misc++; PUB.pk++;
+    }
+
     // ----- miscellaneous mapped points -----
     if (fine) for (const [mx, mz, kind] of street.p || []) {
       if (kind === "kerb" || kind === "toilets" || kind === "atm" || kind === "fountain") continue;
@@ -1166,7 +1260,7 @@
         case "bollard": bollard(W, mx, y, mz, KS.hash(mx, mz) < .5); break;
         case "bench": bench(W, mx, y, mz, yaw + Math.PI); break;
         case "waste_basket": case "recycling": bin(W, mx, y, mz, yaw); break;
-        case "bicycle_rental": tashu(W, mx, y, mz, yaw); break;
+        case "bicycle_rental": if ((street.pu || []).some(([ux, uz]) => Math.hypot(ux - mx, uz - mz) < 40)) continue; tashu(W, mx, y, mz, yaw); break;
         case "post_box": postBox(W, mx, y, mz, yaw); break;
         case "bicycle_parking": bikeRack(W, mx, y, mz, yaw); break;
         case "information": infoBoard(W, mx, y, mz, yaw); break;
@@ -1372,5 +1466,5 @@
   // ?streetprops=0 keeps the street data (other layers read it) but draws no furniture.
   const off = new URLSearchParams(location.search).get("streetprops") === "0";
   window.KaistDaejeonLayers.push({ name: NAME, load, build: off ? () => null : build, update });
-  window.KaistDaejeonStreetProps = { PLACES, painters };
+  window.KaistDaejeonStreetProps = { PLACES, painters, placed: PUB };
 })();

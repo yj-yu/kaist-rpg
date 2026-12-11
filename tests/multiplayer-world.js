@@ -8,7 +8,8 @@ module.exports = async ({browser}) => {
     const p = await browser.newPage({viewport:{width:800,height:500}});
     pages.push(p); p.on("pageerror", e => errors.push(e.message));
     await p.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1","1"));
-    await p.goto(server.base + "/?gfx=low&lang=en");
+    // config.js의 공용 월드 서버 대신 이 검사가 띄운 방 서버로 붙는다
+    await p.goto(server.base + "/?gfx=low&lang=en&server=" + encodeURIComponent(server.base.replace(/^http/, "ws") + "/ws"));
     await p.locator("#c-close").click({timeout:90000});
     await p.evaluate(() => {
       const K=__g, hooks=K.frameHooks.splice(0);
@@ -19,7 +20,9 @@ module.exports = async ({browser}) => {
       window.framesReceived = 0;
       K.on("netWorld", world => { window.lastWorld = world; framesReceived++; });
     });
-    await p.locator("#b-multi").click(); await p.locator("#mp-room").fill("campus-world");
+    // 옛 메뉴 단추는 테마 CSS가 숨기고, 방 코드 칸은 접힌 details 안에 있다
+    await p.evaluate(() => { document.getElementById("b-multi").click(); document.querySelector("#multiplayer details.mp-code").open = true; });
+    await p.locator("#mp-room").fill("campus-world");
     await p.locator("#mp-name").fill(name); await p.locator("#mp-join").click();
     await p.waitForFunction(() => __g.net.online); await p.locator("#mp-close").click();
     return p;
@@ -204,6 +207,9 @@ module.exports = async ({browser}) => {
       return v.hp;
     },index);
     for(let i=0;i<4;i++) await pulse(3);
+    // 지나가던 보행자가 차보다 가까우면 주먹이 사람에게 간다. 이 장면에서는 차만 남긴다.
+    const clearPeople=()=>guest.evaluate(()=>{const P=__g.player.pos;for(const p of __g.combat.pedestrians)if(Math.hypot(p.position.x-P.x,p.position.z-P.z)<6)p.position.x+=40;});
+    await clearPeople();
     await guest.keyboard.press("f");await guest.evaluate(()=>tick(8));
     await wait(guest,hp => document.querySelector("#enemy-hp").value===hp-5 &&
       document.querySelector("#enemy-name").textContent.endsWith("condition"), carHP);
