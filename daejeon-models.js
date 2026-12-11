@@ -123,7 +123,7 @@
     located = [...ids.values()].filter(m => m.at).map(m => ({m, xz: project(m.at)}));
   }
   /* Add overrides from an area file: {models:{id:{name,at,minHeight,floors,height,build}},
-     heights:{id:{name,at,floors?,height?,appearance?}}}. Later registrations replace the same id. */
+     heights:{id:{name,at,floors?,height?,appearance?}}, extras:[...], clear:[ring]}. Later registrations replace the same id. */
   function register({models: more = {}, heights: fixes = {}, extras: added = [], clear = []} = {}) {
     Object.assign(models, more);
     Object.assign(heights, fixes);
@@ -133,7 +133,7 @@
   }
   /* Buildings missing from the source map: {id, ring:[[위도,경도],...] (or p in game x,z), h, fl, style}.
      They join the streamed tile that holds their centre and go through the same renderer, so a
-     model registered for the same id (or at) draws them and walking collision follows the ring. */
+     model registered for the same id (or at) draws them and walking collision follows the ring. (#153) */
   const extraList = [];
   function addExtra(e) {
     const p = e.p || e.ring.map(([lat, lon]) => project([lat, lon]).map(v => Math.round(v * 10) / 10));
