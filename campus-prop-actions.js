@@ -60,6 +60,8 @@ window.KRPG.onBuilt(K => {
   const idle = () => !(K.vehicles && (K.vehicles.active || K.vehicles.transition)) && !(K.combat && K.combat.down) && !document.querySelector("dialog[open]");
   const name = B => ((I18N.lang === "en" && B.b.en) || B.b.n);
   function postTarget(p) {
+    const current = p.to.indexOf(K.wayfinding.current()?.building);
+    if (current >= 0) return p.to[(current + 1) % p.to.length];
     const seen = K.rpg && K.rpg.state && K.rpg.state.seen || {};
     return p.to.find(B => !seen[K.rpg.key(B)]) || p.to[0];
   }
