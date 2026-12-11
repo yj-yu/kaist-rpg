@@ -16,17 +16,18 @@ function nearestRoad(building, roads) {
   let closest;
   const [x,z] = building.c;
   for (const road of roads) {
-    if (road.t==="motorway" || road.sourceFlags & 1) continue;
+    if (road.t==="motorway" || road.sourceFlags) continue;
     for (let i=1; i<road.p.length; i++) {
       const [ax,az]=road.p[i-1], [bx,bz]=road.p[i];
       const dx=bx-ax, dz=bz-az, denom=dx*dx+dz*dz;
       if (!denom) continue;
       const u=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/denom));
       const px=ax+u*dx, pz=az+u*dz, distance=Math.hypot(x-px,z-pz);
+      if (distance<3 || distance>100) continue;
       if (!closest || distance<closest.distance) closest={x:px,z:pz,distance};
     }
   }
-  return closest?.distance <= 100 && closest.distance >= 3 ? closest : null;
+  return closest;
 }
 
 function reviewLinks(key) {

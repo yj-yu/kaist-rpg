@@ -192,7 +192,7 @@
     edgePanel(out,edge,start,end,fascia-fasciaHalf,fascia+fasciaHalf,.13,awning);
   }
 
-  function observedFacade(out,edge,grade,top,profile,palette) {
+  function observedFacade(out,edge,grade,top,profile,palette,role) {
     const L=edge.length, H=top-grade;
     const panel=(a,b,y0,y1,offset,color) => {
       if (b>a && y1>y0) edgePanel(out,edge,a*L,b*L,grade+y0,grade+y1,offset,palette(color));
@@ -228,7 +228,91 @@
       const at=(x,y,depth)=>[edge.x+edge.ux*x*L+edge.nx*depth,grade+y,edge.z+edge.uz*x*L+edge.nz*depth];
       roofFace(out,[at(.01,H*.99,0),at(.99,H*.99,0),at(.99,H*.94,2.5),at(.01,H*.94,2.5)],palette(profile.trim));
       roofFace(out,[at(.01,H*.90,2.5),at(.99,H*.90,2.5),at(.99,H*.94,2.5),at(.01,H*.94,2.5)],palette(0xabb5b7),edge);
-    } else {
+    } else if (profile.kind==="cityMuseum") {
+      const glass=0x44797b;
+      panel(0,1,0,H,.025,profile.wall);
+      panel(.035,.31,H*.16,H*.86,.07,glass);
+      panel(0,1,H*.88,H,.07,glass);
+      panel(.25,.83,H*.66,H*.75,.07,glass);
+      panel(.86,.965,H*.06,H*.60,.07,glass);
+      panel(.42,.65,.05,H*.54,.075,0x354547);
+      for (const x of [.426,.637]) panel(x,x+.011,.06,H*.55,.13,profile.trim);
+      for (const [a,b,y0,y1] of [[.035,.31,.16,.86],[0,1,.88,1],[.25,.83,.66,.75],[.86,.965,.06,.60]]) {
+        const bays=Math.max(2,Math.round((b-a)*L/3));
+        for (let i=1;i<bays;i++) {
+          const x=a+(b-a)*i/bays;
+          panel(x-.12/L,x+.12/L,H*y0,H*y1,.105,profile.trim);
+        }
+        panel(a,b,H*(y0+y1)/2-.10,H*(y0+y1)/2+.10,.105,profile.trim);
+      }
+      panel(.35,.95,H*.53,H*.60,.16,profile.trim);
+    } else if (profile.kind==="cityHall") {
+      panel(.15,.85,H*.08,H*.76,.042,0x406668);
+      panel(.06,.94,H*.77,H*.84,.10,0x5c7279);
+      for (let x=.14;x<.86;x+=.072) panel(x,x+.018,0,H*.78,.23,profile.trim);
+    } else if (profile.kind === "hanbat") {
+      const width = edge.length;
+      const windowGlass = 0x344044;
+      const windowFrame = 0x51473c;
+      const sill = 0xe0d9c7;
+      panel(0, 1, 0, H, .035, profile.wall);
+      panel(0, 1, 0, H * .105, .080, 0x85827d);
+      panel(0, 1, H * .955, H, .095, profile.trim);
+
+      const windowBay = (position, halfWidth) => {
+        panel(position - halfWidth, position + halfWidth, H * .11, H * .90, .069, windowFrame);
+        panel(position - halfWidth * .86, position + halfWidth * .86, H * .13, H * .885, .085, windowGlass);
+        panel(position - halfWidth, position + halfWidth, H * .435, H * .596, .102, sill);
+        panel(position - halfWidth * .86, position + halfWidth * .86, H * .737, H * .752, .100, windowFrame);
+      };
+
+      if (role === "portal") {
+        for (const position of [.09, .91]) windowBay(position, .037);
+        panel(.34, .66, H * .50, H * .807, .096, sill);
+        panel(.354, .646, H * .52, H * .785, .117, windowGlass);
+        for (const position of [.424, .5, .576]) {
+          panel(position - .005, position + .005, H * .52, H * .785, .133, sill);
+        }
+        panel(.354, .646, H * .634, H * .653, .133, sill);
+        panel(.417, .583, H * .048, H * .369, .115, 0x272923);
+        for (const position of [.424, .50, .576]) {
+          panel(position - .004, position + .004, H * .05, H * .365, .134, 0x77736b);
+        }
+
+        const at = (a, y, depth) => [
+          edge.x + edge.ux * a * width + edge.nx * depth,
+          grade + y,
+          edge.z + edge.uz * a * width + edge.nz * depth
+        ];
+        const bottom = H * .385, top = H * .431, depth = 2.3;
+        panel(.306, .694, bottom, top, depth, sill);
+        roofFace(out, [at(.306, top, .08), at(.306, top, depth),
+          at(.694, top, depth), at(.694, top, .08)], palette(sill));
+        roofFace(out, [at(.306, bottom, .08), at(.306, bottom, depth),
+          at(.694, bottom, depth), at(.694, bottom, .08)], palette(0xb2aa94), {nx: 0, nz: 0});
+        for (const [a, direction] of [[.306, -1], [.694, 1]]) {
+          roofFace(out, [at(a, bottom, .08), at(a, top, .08),
+            at(a, top, depth), at(a, bottom, depth)], palette(sill),
+            {nx: edge.ux * direction, nz: edge.uz * direction});
+        }
+        for (const a of [.337, .663]) panel(a - .010, a + .010, .05, bottom, depth - .11, sill);
+
+        const disk = (center, y, radius, offset, color) => {
+          const rim = Array.from({length: 16}, (_, index) => {
+            const angle = index * Math.PI / 8;
+            return at(center + Math.cos(angle) * radius / width, y + Math.sin(angle) * radius, offset);
+          });
+          roofFace(out, rim, palette(color), edge);
+        };
+        for (const a of [.282, .718]) {
+          disk(a, H * .634, H * .068, .12, sill);
+          disk(a, H * .634, H * .051, .135, windowGlass);
+        }
+      } else {
+        const bays = Math.round(width / 3.22);
+        for (let i = 0; i < bays; i++) windowBay((i + .5) / bays, .19 / bays);
+      }
+    } else if (profile.kind==="province") {
       panel(0,1,0,H,.035,profile.wall);
       panel(0,1,0,.50,.09,0x77716b);
       panel(0,1,H*.70,H*.73,.13,profile.trim);
@@ -248,6 +332,31 @@
       panel(.424,.576,H*.44,H*.49,.32,0x685a4e);
       panel(.36,.64,H*.98,H,.19,profile.trim);
     }
+  }
+
+  function cityHallTower(T,out,podium,grade,profile,palette) {
+    const height=grade+profile.tower.height;
+    const stone=palette(profile.trim), glass=palette(0x547b7a);
+    profile.tower.bounds.forEach(([x0,z0,x1,z1],part) => {
+      const ring=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
+      const connector=part===1;
+      addRoof(T,out,ring,[],height,stone);
+      for (const edge of edgesOf(ring)) {
+        edgePanel(out,edge,0,edge.length,podium,height,0,connector ? glass : stone);
+        const bayCount=connector ? 5 : edge.length===x1-x0 ? 7 : 8;
+        const rowCount=profile.tower.floors-profile.floors;
+        const pitch=edge.length/bayCount;
+        const rise=(height-podium-3)/rowCount;
+        for (let row=0;row<rowCount;row++) {
+          const bottom=podium+1.1+row*rise;
+          for (let bay=0;bay<bayCount;bay++) {
+            const x=(bay+.5)*pitch;
+            edgePanel(out,edge,x-pitch*.34,x+pitch*.34,bottom,bottom+rise*.67,.06,
+              connector ? palette(0x3d6165) : glass);
+          }
+        }
+      }
+    });
   }
 
   window.KaistDaejeonBuildings = function (K, tileBuildings, hAt, detail, storefronts = [], frontsOnly = false) {
@@ -288,21 +397,27 @@
           low = Math.min(low, h); grade = Math.max(grade, h);
         }
       }
-      const base = low - .15, top = grade + b.h;
+      const photo = window.KaistDaejeonPhotoFacades?.[b.id];
+      const base = low - .15, height = photo?.height ?? b.h, top = grade + height;
       const facade = FACADES[b.style] || FACADES.housing;
       const seed = hash(String(b.id));
       const appearance = b.appearance || {};
-      const photo = window.KaistDaejeonPhotoFacades?.[b.id];
       const photoFront = photo && window.KaistDaejeonPhotoFront(p,photo);
-      if (photoFront) observedFacade(details,photoFront,grade,top,photo,palette);
+      if (photo?.faces) {
+        for (const {at:[x,z],role} of photo.faces) {
+          const edge=outer.find(e=>Math.hypot(e.x+e.ux*e.length/2-x,e.z+e.uz*e.length/2-z)<.2);
+          if (edge) observedFacade(details,edge,grade,top,photo,palette,role);
+        }
+      } else if (photoFront) observedFacade(details,photoFront,grade,top,photo,palette);
+      if (photo?.tower) cityHallTower(T,details,top,grade,photo,palette);
       if (frontsOnly) continue;
       const wall = palette(photo?.wall ?? (HEX_COLOR.test(appearance.wallColor) ? appearance.wallColor :
         MATERIAL_COLOR[appearance.material] ?? facade.walls[seed % facade.walls.length]));
       const roof = palette(HEX_COLOR.test(appearance.roofColor) ? appearance.roofColor : facade.roof);
-      const eave = pitchedRoof(shell,p,holes,top,b.h,appearance.roofShape,roof,wall);
+      const eave = pitchedRoof(shell,p,holes,top,height,appearance.roofShape,roof,wall);
       if (eave === top && !addRoof(T,shell,p,holes,top,roof)) continue;
-      const wallTop = eave - Math.min(.22,b.h*.07);
-      const floors = Math.min(80,Math.max(1,Math.round(b.fl || b.h/3.4)));
+      const wallTop = eave - Math.min(.22,height*.07);
+      const floors = Math.min(80,Math.max(1,Math.round(photo?.floors || b.fl || height/3.4)));
       for (const edge of outer.concat(...holes.map(edgesOf))) {
         edgePanel(shell,edge,0,edge.length,base,grade,0,wall);
         const bays = edge.length < 2 ? 0 : Math.max(1,Math.round(edge.length/facade.bay));
@@ -325,8 +440,8 @@
         addShopFront(details,front,seed,facade,ground,b.h/floors,palette);
       }
       const building = {
-        b, i: b.id, p, holes, box: [x0, z0, x1, z1], base, y0: base, top,
-        c: b.c || [(x0 + x1) / 2, (z0 + z1) / 2], floors: b.fl
+        b, i: b.id, p, holes, box: [x0, z0, x1, z1], base, y0: base, grade, top,
+        c: b.c || [(x0 + x1) / 2, (z0 + z1) / 2], floors: photo?.floors ?? b.fl
       };
       buildings.push(building);
       for (let iz = Math.floor(z0 / CELL); iz <= Math.floor(z1 / CELL); iz++) {

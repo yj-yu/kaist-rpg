@@ -1,5 +1,32 @@
 /* Source-reviewed street elevations. Distances are estimates relative to mapped outlines. */
 window.KaistDaejeonPhotoFacades = Object.freeze({
+  "kr:71:269:71": {
+    source:"https://www.daejeon.go.kr/drh/DrhContentsHtmlView.do?menuSeq=1845",
+    front:[.0701,.9975], kind:"cityHall",
+    wall:0xd2d0c4, trim:0xc5cbc4, height:23, floors:5,
+    tower:{height:98, floors:21, bounds:[
+      [2097,2129,2124,2163.6],
+      [2124,2135,2133,2157.6],
+      [2133,2129.2,2161,2163.8]
+    ]}
+  },
+  "kr:63:272:49": {
+    source:"https://www.jbnews.com/news/articleView.html?idxno=1448152",
+    front:[-.7687,-.6396], kind:"cityMuseum",
+    wall:0xc1c5c7, trim:0xd3d6d5, floors:3,
+    sign:{id:"photo:daejeon-city-museum",label:"대전시립박물관",lettering:"#25373c",
+      width:9.5,height:1.42,aboveGround:8.7,position:.79,landmark:true}
+  },
+  "kr:79:272:274": {
+    source:"https://archive.much.go.kr/data/01/folderView.do?jobdirSeq=1300",
+    front:[-.53,-.848], kind:"hanbat",
+    wall:0x744438, trim:0x3f3730, floors:2, height:8.6,
+    faces:[
+      {at:[6065.35,3633.4],role:"wing"},
+      {at:[6085.85,3613.35],role:"portal"},
+      {at:[6112.4,3605.6],role:"wing"}
+    ]
+  },
   "kr:79:274:344": {
     source:"https://sungsimdang.co.kr/31/15",
     front:[-.9059,.4235], kind:"bakery",

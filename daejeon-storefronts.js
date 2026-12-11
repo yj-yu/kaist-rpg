@@ -26,7 +26,7 @@
     geometry.setAttribute("position",new T.BufferAttribute(xyz,3).setUsage(T.DynamicDrawUsage));
     geometry.setAttribute("uv",new T.BufferAttribute(uv,2).setUsage(T.DynamicDrawUsage));
     geometry.setIndex(new T.BufferAttribute(triangles,1));
-    const material = new T.MeshBasicMaterial({map:texture});
+    const material = new T.MeshBasicMaterial({map:texture,alphaTest:.35});
     const mesh = new T.Mesh(geometry,material);
     mesh.name = "daejeon-street-signs";
     mesh.frustumCulled = false;
@@ -59,11 +59,14 @@
       const right = (left+cellWidth-1)/canvas.width, bottom = 1-(top+cellHeight-1)/canvas.height;
       uv.set([right,bottom,u,bottom,u,v,right,v],i*8);
 
-      ctx.fillStyle = "#222628";
-      ctx.fillRect(left,top,cellWidth,cellHeight);
-      ctx.fillStyle = sign.background || ink[c] || ink[5];
-      ctx.fillRect(left+3,top+3,cellWidth-6,cellHeight-6);
-      ctx.fillStyle = "#f4eee0";
+      ctx.clearRect(left,top,cellWidth,cellHeight);
+      if (!sign.lettering) {
+        ctx.fillStyle = "#222628";
+        ctx.fillRect(left,top,cellWidth,cellHeight);
+        ctx.fillStyle = sign.background || ink[c] || ink[5];
+        ctx.fillRect(left+3,top+3,cellWidth-6,cellHeight-6);
+      }
+      ctx.fillStyle = sign.lettering || "#f4eee0";
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
       ctx.font = "bold 32px " + loadedFont + "'Malgun Gothic', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', sans-serif";
@@ -117,7 +120,8 @@
       } else if (reviewed?.landmark && sign.id===reviewed.id) continue;
       const ground = hAt(...sign.p);
       const floorHeight = building.b.h/Math.max(1,building.floors || building.b.fl || 1);
-      const y = Math.min(building.top-.52,(front ? building.top-building.b.h+reviewed.aboveGround : ground+Math.max(2.55,floorHeight*.815)));
+      const y = Math.min(building.top-.52,(front ? (building.grade ?? building.top-building.b.h)+reviewed.aboveGround :
+        ground+Math.max(2.55,floorHeight*.815)));
       if (Number.isFinite(y) && y >= ground+1.9) result.push({sign,y});
     }
     return result;
