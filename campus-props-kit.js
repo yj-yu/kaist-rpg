@@ -5,7 +5,7 @@
    - near(K, geo, items, opts): 카메라 주변 것만 0.4초마다 InstancedMesh에 채운다(그리기 호출 1번).
      items 원소는 {x,y,z,yaw,(tilt),(scale),(color)}. color가 있으면 흰 정점색 부분에만 묻는다.
    - season(K): 게임 날짜(K.clock.calendar) {month, date}와 철 이름 spring/summer/autumn/winter. 철 소품은 이것만 읽는다
-   - crowded(K, x, z, r): 먼저 놓인 다른 소품 목록(K.streetFurniture, cafeTerraces, entrancePlanters, roadFixtures 등)에 r m 안 것이 있는가
+   - crowded(K, x, z, r): 먼저 놓인 다른 소품 목록(K.streetFurniture, cafeTerraces, entrancePlanters, roadFixtures, lawnSigns, deicingBoxes 등)에 r m 안 것이 있는가
    - chunks(K, geo, opts): 합친 메시를 cell(m) 칸으로 나눠 카메라에서 range(m) 안의 칸만 그린다.
    - shared material: 정점색 Lambert 하나를 모든 소품이 같이 쓴다. */
 (function () {
@@ -237,6 +237,14 @@
     if (K.safetyPoles) lists.push(K.safetyPoles.poles);
     if (K.mapBoards) lists.push(K.mapBoards.sites);
     if (K.noticeBoards) lists.push(K.noticeBoards.sites);
+    // 뒤에 생긴 소품들(순서대로 쌓이므로 먼저 놓인 것만 보인다)
+    if (K.plazaPlanters) lists.push(K.plazaPlanters.items);
+    if (K.outdoorGym) lists.push(K.outdoorGym.spots);
+    if (K.lawnSigns) lists.push(K.lawnSigns.signs);
+    if (K.bikeShare) lists.push(K.bikeShare.spots);
+    if (K.deliveryPickup) lists.push(K.deliveryPickup.spots);
+    if (K.deicingBoxes) lists.push(K.deicingBoxes.boxes);
+    if (K.assemblyPoints) lists.push(K.assemblyPoints.signs);
     for (const l of lists) if (l) for (const o of l) if ((o.x - x) ** 2 + (o.z - z) ** 2 < r2) return true;
     return false;
   };
