@@ -47,6 +47,17 @@
 | 4b82c99f-f3ac-4ac1-bae2-4ea9eb9a3b9d | Photo Outlet 건물(교차로 북서) | extra kaistside-035_270/0.jpg | [gZYwYw7iu3Dcsj1suJr5Rg](https://map.naver.com/p?p=gZYwYw7iu3Dcsj1suJr5Rg,0,10,80,Float) 2026-11-11 | 빨간 상자(노란 테), 위층 회색 금속판 |
 | 4691681f-9175-4716-81a3-17b89ce696e9 | 샤브샤브 건물(교차로 남서) | extra kaistside-035_270/180.jpg | [gZYwYw7iu3Dcsj1suJr5Rg](https://map.naver.com/p?p=gZYwYw7iu3Dcsj1suJr5Rg,0,10,80,Float) 2026-11-11 | 1층 주황 상자 가게, 2층 흰 간판 최진엽 샤브샤브 Since 2003, 위층 남색 판 |
 | addr-3020012200104240001010761 | 대학로151번길 남쪽 끝 동편 | extra kaistside-022_180.jpg | [BP6_61-FDWKrgcKQndcW0w](https://map.naver.com/p?p=BP6_61-FDWKrgcKQndcW0w,0,10,80,Float) 2026-11-11 | 회색 타일, DAEJEON MOBILE, 낭만뽑기, 2층 청록 창 |
+| addr-3020012200103950015011186 | 궁동로18번길 서쪽 끝 모서리(emart24) | extra kaistside-031_0/90.jpg | [_N8Cu5Qz1GSN5htXFVYIZg](https://map.naver.com/p?p=_N8Cu5Qz1GSN5htXFVYIZg,0,10,80,Float) 2026-11-11 | 3회차. 남쪽, 서쪽 면 1층 검은 띠 emart24, 서쪽 파란 차양과 노란 세로 24, 회색 석재 기둥, 위층 은회색 금속판과 타공판. 사진 기준 4층 |
+| addr-3020012200104130001009457 | 건너편 남서 모서리(폰케이스) | extra kaistside-031_180.jpg | [_N8Cu5Qz1GSN5htXFVYIZg](https://map.naver.com/p?p=_N8Cu5Qz1GSN5htXFVYIZg,180,10,80,Float) 2026-11-11 | 3회차. 노란 띠 폰케이스, 파란 차양과 기둥, 짙은 회색 판, 2층 검은 유리 띠. 북쪽 면 카페요아정은 map.json |
+| addr-3020012200103950014011210 | 스터디카페 건물(4층) | extra kaistside-032_0/270.jpg | [ZzpQ2a61a6fqRjG4IphhHg](https://map.naver.com/p?p=ZzpQ2a61a6fqRjG4IphhHg,0,10,80,Float) 2026-11-11 | 3회차. 흰 타일, 1층 검은 띠 간판, 3층 흰 상자 24시 스터디카페, 세로 간판. 1층 상호는 map.json |
+| 0adf9271-2b52-4120-b460-d6bd5be01c21 | SUBWAY, MAD BURGER, Gong cha 건물 | extra kaistside-032_180/90/270.jpg | [ZzpQ2a61a6fqRjG4IphhHg](https://map.naver.com/p?p=ZzpQ2a61a6fqRjG4IphhHg,180,10,80,Float) 2026-11-11 | 3회차. 동쪽부터 SUBWAY(짙은 회녹, 계단과 난간), MAD BURGER(연어색 띠, 빨간 의자), Gong cha(흰 띠, 빨간 차양), 2층 음식 사진 판, 짙은 석재 기둥, 흰 타일 위층 |
+| 1345114350 | zeroSTORE 건물 | extra kaistside-033_0.jpg | [nIRWuR9w99yQP8BR1k7UJg](https://map.naver.com/p?p=nIRWuR9w99yQP8BR1k7UJg,0,10,80,Float) 2026-11-11 | 3회차. 흰 상자 간판 zeroSTORE, 짙은 회색 벽돌과 판, 작은 낱창 |
+| 820a1d07-45fa-4901-8907-789fba83525e | 으뜸안경 건물 | extra kaistside-033_90/0.jpg | [nIRWuR9w99yQP8BR1k7UJg](https://map.naver.com/p?p=nIRWuR9w99yQP8BR1k7UJg,90,10,80,Float) 2026-11-11 | 3회차. 분홍 띠 으뜸안경, 갈색 화강석 기둥, 크림 벽 나무틀 창. 서쪽 면 붉은 벽돌과 2층 음식 사진 판 |
+| fb33bb7e-1070-4f6a-8359-0815369cc38f | MEGA COFFEE | extra kaistside-034_270/0.jpg | [e7eSny8AJFsssVYaSOVzmQ](https://map.naver.com/p?p=e7eSny8AJFsssVYaSOVzmQ,270,10,80,Float) 2026-11-11 | 3회차. 2층, 노란 차양과 노란 테 띠, 동쪽 면 노란 M 판, 2층 창 흰 시트 |
+| af12be7a-0512-4727-b7c6-23715a8b2bfc | 안경나라 | extra kaistside-034_0.jpg | [e7eSny8AJFsssVYaSOVzmQ](https://map.naver.com/p?p=e7eSny8AJFsssVYaSOVzmQ,0,10,80,Float) 2026-11-11 | 3회차. 빨간 띠 안경나라, 빨간 세로 간판, 유리 포스터, 붉은 벽돌과 2층 나무틀 돌출 창. map.json 상호(헤이마오차이)는 사진과 달라 사진을 따름 |
+| 0127e5ec-c097-4cef-b451-91f563a57d64 | 헤르메스(DAESUL) | extra kaistside-033_180.jpg | [nIRWuR9w99yQP8BR1k7UJg](https://map.naver.com/p?p=nIRWuR9w99yQP8BR1k7UJg,180,10,80,Float) 2026-11-11 | 3회차. 사진 기준 4층, 1층 짙은 회색과 청록 띠 DAESUL, 2, 3층 짙은 틀 큰 유리, 4층 갈색 벽돌 |
+| c7185b5f-e720-47a2-b9f0-1a170a1ef213 | WE VAPE, 최가동 건물 | extra kaistside-034_180/270.jpg | [e7eSny8AJFsssVYaSOVzmQ](https://map.naver.com/p?p=e7eSny8AJFsssVYaSOVzmQ,180,10,80,Float) 2026-11-11 | 3회차. 짙은 회색 판, 1층 검은 띠 WE VAPE, 2층 모서리 유리와 흰 글자 최가동 |
+| addr-3020012200104110001009452 | SOS 건물 | extra kaistside-034_180.jpg | [e7eSny8AJFsssVYaSOVzmQ](https://map.naver.com/p?p=e7eSny8AJFsssVYaSOVzmQ,180,10,80,Float) 2026-11-11 | 3회차. 노란 테 간판 줄과 노란 기둥, 2층 유리, 3층 흰 벽. 읽히는 상호는 SOS뿐이라 나머지 상호는 map.json |
 
 자동 표(코드 아래쪽 `auto`)는 건축물대장으로 층수를 확인한 행만 그리고, 손으로 쓴 기록이 있는 건물은 건너뛴다.
 
@@ -56,5 +67,5 @@
 - 사진의 상표 그림(얼굴 로고, 꼬치 사진, 만화)은 그리지 않고 글자와 색만 옮겼다. 일본어, 베트남어 상호는 글꼴에 따라 일부 글자가 빠질 수 있다.
 - 로데오 동쪽 줄 3층 위, 서쪽 줄 위층, 뒷면은 사진 범위 밖이라 1회차 추정 그대로다. 궁동빌라는 정면 사진이 없다.
 - 대학로155번길 37 층수(사진 4층, 대장 요약 3층), 시티팰리스9차 층수(사진 추정 6층)는 다음에 정면 전체가 보이는 장면으로 확인한다.
-- 궁동로18번길 서쪽(emart24 모서리, 안경나라, MEGA COFFEE, zeroSTORE, SUBWAY 등, kaistside-031~034)은 사진이 있으나 아직 손으로 쓰지 않았다(자동 표 그대로, 대부분 꺼짐).
+- 궁동로18번길 서쪽(3회차, kaistside-031~034): 지도 윤곽과 촬영 좌표가 어긋나 033_0, 033_90, 034_0, 034_270 시점에서는 으뜸안경, 안경나라, MEGA COFFEE가 사진보다 멀거나 다른 면으로 보인다. 한솥 건물(addr-…3011208)은 기존 사진 원화 점포가 더 가까워 그대로 둔다. 비교 시트 `/tmp/shots/round2/gung18-eoeun-r3-final.jpg`(1회차 게임, 3회차 게임, 사진).
 - 자동 표 전체(`AUTO_ALL`)는 여전히 끈다. 사진으로 확인한 건물부터 손으로 쓴 기록으로 옮긴다.

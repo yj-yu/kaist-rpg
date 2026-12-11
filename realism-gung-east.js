@@ -831,6 +831,202 @@
       W: { stores: [[0, .34, { name: 'DAEJEON MOBILE', paper: '#f4f6fa', ink: '#1f4fa0', fh: 1.1, ts: .45, door: false }], [.37, .55, { name: '낭만뽑기', paper: '#5a3a8a', ink: '#f2d040', posters: ['#e05ab0', '#5ac0e0'] }], [.56, .76, { name: '', paper: '#f0c020', door: 'c' }]], entry: [.8, .92], tenants: false },
     }
   });
+  // ================= 궁동로18번길 서쪽(대학로151번길 서쪽 블록) =================
+  // 3회차: extra kaistside-031~034(2026-11-11 네이버 거리뷰) 사진 대조. 가로 위치는 사진 비례로 잰 추정, 층수는 사진 기준.
+  // 타공 금속판(동그란 구멍이 줄지어 뚫린 판): 벽에서 조금 띄운 회색 판에 짙은 점을 격자로 찍는다.
+  function perforated(e, u0, u1, y0, y1, out = .08, plate = '#c9cccb', dot = '#55595b', step = .42) {
+    e.quad(u0, u1, y0, y1, out, plate, 'panel');
+    const nu = Math.floor((u1 - u0) / step), nv = Math.floor((y1 - y0) / step);
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+      const u = u0 + (u1 - u0 - (nu - 1) * step) / 2 + i * step, y = y0 + (y1 - y0 - (nv - 1) * step) / 2 + j * step;
+      e.quad(u - .09, u + .09, y - .09, y + .09, out + .012, dot, 'paint');
+    }
+  }
+  // 1층 앞 빨간 의자 줄(MAD BURGER 진열창 앞)
+  function chairs(e, u0, u1, col, out = .5) {
+    for (let u = u0 + .35; u < u1 - .2; u += .62) { block(e, u, 0, out + .2, .42, .45, .42, col); block(e, u, .45, out + .38, .42, .45, .06, col); }
+  }
+
+  // 궁동로18번길 서쪽 끝 모서리(대학로151번길 서쪽 블록 북서): 031_0, 031_90(_N8Cu5Qz1GSN5htXFVYIZg).
+  // 1층 검은 띠 emart24(흰 글자, 노란 24), 서쪽 면 파란 차양과 노란 작은 세로 24 간판, 회색 석재 기둥. 위층 은회색 금속판에 타공판 띠. 사진 기준 4층.
+  area['osm:addr-3020012200103950015011186'] = commercial({
+    floors: 4, wall: '#d4d6d4', fin: 'panel', glass: '#4b5d63', partyCol: '#cfcbc1', ground: 4.0, story: 3.1, floor: 'punched',
+    party: ['E'], base: '#9a9a96', baseFin: 'stone', belt: '#8e908e',
+    upper: { bay: 3.6, ratio: .42, sill: 1.0, win: 1.4, sash: 'pair', trim: '#b7b9b7' },
+    streets: {
+      S: { stores: [[0, .62, { name: 'emart24', paper: '#262626', ink: '#f5c400', fh: 1.35, ts: .78, frame: '#3a3d3f', room: { kind: 'shelf', back: '#e1e0d8', floor: '#a19f97', ceil: '#f2f1ea', goods: ['#c96a5a', '#7f9cc0', '#e0c25a', '#8fb08a'] }, posters: ['#f5c400', null, '#2a3f8f', null] }], [.74, 1, { name: '', paper: '#d9d4c9', door: 'c' }]], entry: [.63, .73], tenants: false },
+      W: { stores: [[.42, 1, { name: 'emart24', paper: '#262626', ink: '#f5c400', fh: 1.35, ts: .78, awning: '#24408f', awningDepth: .9, frame: '#3a3d3f', door: 'r', room: { kind: 'shelf', back: '#e1e0d8', floor: '#a19f97', ceil: '#f2f1ea', goods: ['#c96a5a', '#7f9cc0', '#e0c25a', '#8fb08a'] } }]], tenants: false },
+      N: { floor: 'punched', tenants: false },
+    },
+    extra({ E, G, S, roofY }) {
+      // 위층 타공판: 남쪽 면 서쪽 끝 두 층, 서쪽 면 남쪽 끝 세 층(사진의 동그란 구멍 판)
+      if (E.S) perforated(E.S, E.S.len - 4.2, E.S.len - .2, G + .3, G + S * 2 - .3);
+      if (E.W) perforated(E.W, .2, 3.6, G + S + .3, roofY + .6);
+      // 노란 작은 세로 '24' 간판(서쪽 면 남쪽 모서리 2층)
+      if (E.W) { block(E.W, .45, G + .3, .7, .12, 1.3, .55, '#f2c400'); text(E.W, '24', .45, G + 1.0, .5, .4, '#2a2a2a', null, .99); }
+    },
+  });
+  // 그 동쪽 건너편(대학로151번길 서쪽 블록 남서 모서리): 031_180. 1층 노란 띠 '폰케이스'(검은 글자), 파란 차양과 파란 기둥,
+  // 위층 짙은 회색 판, 2층 검은 유리 띠.
+  area['osm:addr-3020012200104130001009457'] = commercial({
+    floors: 3, wall: '#4d5155', fin: 'panel', glass: '#2f3b40', partyCol: '#cfcbc1', ground: 4.0, story: 3.1, floor: 'punched',
+    party: ['E'], base: '#2f5fae', belt: '#3a3d40',
+    upper: { bay: 3.4, ratio: .5, sill: .9, win: 1.5, sash: 'pair', trim: '#3a3d40' },
+    streets: {
+      W: { stores: [[0, .5, { name: '폰케이스', paper: '#f2d230', ink: '#1f1f1f', awning: '#2456b0', awningDepth: .9, frame: '#2456b0', posters: ['#7fb0e0', null, '#f2d230'] }], [.55, .95, { name: '', paper: '#d9d4c9' }]], tenants: false,
+        floorBy: { 2: { type: 'curtain', spandrel: '#2b2e31', glass: '#26323a' } } },
+      N: { stores: [[0, .38, { name: '카페요아정', paper: '#668e86', ink: '#ffffff' }], [.62, 1, { name: '폰케이스', paper: '#f2d230', ink: '#1f1f1f', awning: '#2456b0', door: false }]], entry: [.42, .55], tenants: false,
+        floorBy: { 2: { type: 'curtain', spandrel: '#2b2e31', glass: '#26323a' } } },
+      S: { floor: 'punched', tenants: false },
+    },
+  });
+  // 032_0, 032_270(ZzpQ2a61a6fqRjG4IphhHg). 흰 타일 4층, 1층 검은 띠 간판(샤브샤브, 전자담배), 3층 흰 상자 '24시 스터디카페'.
+  area['osm:addr-3020012200103950014011210'] = commercial({
+    floors: 4, wall: '#e6e4de', fin: 'stone', glass: '#4f646a', partyCol: '#d6d2c8', ground: 3.9, story: 3.0, floor: 'punched',
+    party: ['E', 'W'], upper: { bay: 3.0, ratio: .5, sill: 1.0, win: 1.35, sash: 'pair', trim: '#cfccc4' },
+    streets: {
+      S: { stores: [[0, .28, { name: '전자담배', paper: '#262626', ink: '#f2d040' }], [.3, .86, { name: '꿔꿔향 회전샤브샤브', paper: '#262626', ink: '#f0a33a', ts: .5 }]], entry: [.88, .98], tenants: false,
+        signs: [{ f: 3, a: .08, b: .62, h: .95, text: '24시 스터디카페', paper: '#f7f7f4', ink: '#1f1f1f', dy: -.05, ts: .6 },
+          { v: 1, at: .97, f: 2, h: 5.2, w: .7, text: '스터디카페', paper: '#f7f7f4', ink: '#2a2a2a', out: .5, d: .2 }] },
+      N: { floor: 'punched', tenants: false },
+    },
+  });
+  // 한솥 건물(addr-3020012200103950013011208)은 기존 동네 렌더러의 사진 원화 점포(shopArt '한솥')가 사진과 더 가까워 손대지 않는다.
+  // 032_180, 032_90, 032_270. 동쪽부터 SUBWAY(짙은 회녹 모서리, 노란 글자, 계단과 난간), MAD BURGER(연어색 띠, 빨간 글자, 빨간 의자),
+  // Gong cha(흰 띠, 진홍 글자, 빨간 차양), 2층 위 큰 음식 사진 판. 위층 흰 타일, 1층 짙은 회색 석재 기둥.
+  area['osm:0adf9271-2b52-4120-b460-d6bd5be01c21'] = commercial({
+    floors: 3, wall: '#e8e6e0', fin: 'stone', glass: '#4b6067', partyCol: '#d3cfc5', ground: 4.0, story: 3.1, floor: 'punched',
+    party: ['E', 'W'], base: '#4b4e50', baseFin: 'stone', belt: '#4b4e50',
+    upper: { bay: 3.2, ratio: .48, sill: 1.0, win: 1.4, sash: 'pair', trim: '#cfcbc3' },
+    streets: {
+      N: { stores: [[0, .22, { name: 'SUBWAY', paper: '#2f3b37', ink: '#f2c230', ts: .6, frame: '#2b2f2e', door: 'l' }],
+        [.24, .52, { name: 'MAD BURGER', paper: '#f2b39c', ink: '#d0262c', ts: .6, posters: ['#f2d14c', null, '#e86a4f', null], room: { kind: 'eat', back: '#2a2a2a', floor: '#5a5a5a', ceil: '#f2f2ee', side: '#e8e8e4', counter: '#2a2a2a', menu: '#d0262c', table: '#c9c9c5' } }],
+        [.62, 1, { name: 'Gong cha', paper: '#f4f2ee', ink: '#a01e2a', ts: .6, awning: '#c0282e', awningDepth: 1.0, frame: '#3a2a2a', posters: ['#f0e2c0', '#8ab07a', null, '#f0e2c0'] }]],
+        entry: [.53, .61], tenants: false,
+        signs: [{ f: 2, a: .62, b: 1, h: 1.9, text: '', paper: '#2b2a28', dy: .45 }] },
+      S: { floor: 'punched', tenants: false },
+    },
+    extra({ E, G }) {
+      const e = E.N; if (!e) return;
+      chairs(e, V(e, .5), V(e, .27), '#d8262c');
+      // 2층 음식 사진 판(사진 칸 넷)
+      posters(e, V(e, .98), V(e, .64), G + .7, G + 2.15, ['#c9783a', '#e8c06a', '#b8483a', '#d9a35a'], .62);
+      // SUBWAY 앞 계단 세 단과 난간
+      for (let k = 0; k < 3; k++) block(e, V(e, .11), 0, .3 * (3 - k), V(e, 0) - V(e, .22), .18 * (k + 1), .3, '#9b9b96', 'stone');
+      block(e, V(e, .21), .55, .95, .05, .9, .9, '#3a3d3f');
+    },
+  });
+  // zeroSTORE 건물: 033_0(nIRWuR9w99yQP8BR1k7UJg). 남쪽 면 동쪽에 흰 상자 간판 zeroSTORE(검은 글자), 1층 유리,
+  // 짙은 회색 벽돌과 짙은 회색 판, 작은 낱창.
+  area['osm:1345114350'] = commercial({
+    floors: 3, wall: '#5a5d60', fin: 'brick', glass: '#3d4b50', partyCol: '#cfcbc1', ground: 3.9, story: 3.0, floor: 'punched',
+    party: ['N'], belt: '#3f4245', backCol: '#5a5d60',
+    upper: { bay: 3.8, ratio: .32, sill: 1.0, win: 1.3, sash: 'single', trim: '#3f4245' },
+    streets: {
+      S: { stores: [[.42, 1, { name: 'zeroSTORE', paper: '#f4f4f2', ink: '#1f1f1f', fh: 1.55, ts: .62, frame: '#2e3133', room: { kind: 'shelf', back: '#eeeeea', floor: '#b0aea6', ceil: '#f6f6f2', goods: ['#7f9cc0', '#d8c27a', '#c96a5a', '#e9e9e4'] }, posters: ['#e9e9e4', null, '#7f9cc0'] }]], tenants: false,
+        floorBy: { 2: { type: 'punched', bay: 6, ratio: .2, wall: '#4a4d50', fin: 'panel' }, 3: { type: 'punched', bay: 6, ratio: .3, wall: '#4a4d50', fin: 'panel' } } },
+      E: { stores: [[0, .3, { name: 'zeroSTORE', paper: '#f4f4f2', ink: '#1f1f1f', fh: 1.55, ts: .62, door: false }]], entry: [.35, .45], tenants: false },
+      W: { floor: 'punched', tenants: false },
+    },
+  });
+  // 033_90, 033_0. 남쪽 면 1층 분홍 띠 '으뜸안경'(흰 글자), 갈색 화강석 기둥, 위층 크림 벽에 갈색 나무틀 창.
+  // 서쪽 면(북쪽 골목) 붉은 벽돌, 2층 큰 음식 사진 판.
+  area['osm:820a1d07-45fa-4901-8907-789fba83525e'] = commercial({
+    floors: 3, wall: '#e3d9c2', fin: 'stone', glass: '#4f5f5f', partyCol: '#cfcbc1', ground: 3.9, story: 3.0, floor: 'punched',
+    party: ['E'], base: '#6e4a3e', baseFin: 'stone', belt: '#6e4a3e',
+    upper: { bay: 2.6, ratio: .62, sill: .8, win: 1.6, sash: 'transom', trim: '#7a5434' },
+    streets: {
+      S: { stores: [[0, .8, { name: '으뜸안경', paper: '#e0408a', ink: '#ffffff', frame: '#2e2a2a', posters: ['#f4c2d8', null, '#e0408a', null], room: { kind: 'shelf', back: '#f1ede6', floor: '#b0a89c', ceil: '#f6f4ee', goods: ['#3a3a3a', '#c9a35a', '#7f9cc0', '#3a3a3a'] } }]], entry: [.82, .97], tenants: false },
+      W: { stores: [[.3, 1, { name: '', paper: '#2e7a4a', posters: ['#f2d14c', '#e86a4f', null] }]], tenants: false, wall: '#8e4a3a', fin: 'brick', base: '#8e4a3a', baseFin: 'brick',
+        signs: [{ f: 2, a: .1, b: .9, h: 2.0, text: '', paper: '#f2efe8', dy: .4 }] },
+      N: { floor: 'punched', tenants: false },
+    },
+    extra({ E, G }) {
+      if (E.W) posters(E.W, V(E.W, .86), V(E.W, .14), G + .6, G + 2.3, ['#c9783a', '#e8c06a', '#b8483a', '#d9a35a', '#8ab07a'], .3);
+    },
+  });
+  // MEGA COFFEE: 034_270, 034_0(e7eSny8AJFsssVYaSOVzmQ). 2층, 1층 노란 차양 'MEGA COFFEE', 1층 위 노란 테 띠, 동쪽 면 노란 M 간판,
+  // 2층 회백 벽 창에 흰 시트 글자.
+  area['osm:fb33bb7e-1070-4f6a-8359-0815369cc38f'] = commercial({
+    floors: 2, wall: '#d9d9d5', fin: 'panel', glass: '#4b5d63', partyCol: '#cfcbc1', ground: 3.8, story: 3.0, floor: 'punched',
+    party: ['W'], belt: '#f0c419', parapet: .9,
+    upper: { bay: 1.6, ratio: .8, sill: .7, win: 1.6, sash: 'single', trim: '#f0c419' },
+    streets: {
+      S: { stores: [[0, 1, { name: 'MEGA COFFEE', paper: '#f6c818', ink: '#3b2a1e', ts: .55, awning: '#f6c818', awningText: 'MEGA COFFEE', awningInk: '#3b2a1e', awningDepth: 1.1, frame: '#3b3b3b', door: 'r', room: { kind: 'cafe', back: '#f2eee2', floor: '#8a7a66', ceil: '#3a3532', side: '#e8e2d2', counter: '#f6c818', menu: '#2c2a28', table: '#7a5a40' } }]], tenants: false },
+      E: { stores: [[0, 1, { name: 'MEGA', paper: '#f6c818', ink: '#3b2a1e', door: false }]], tenants: false },
+      N: { floor: 'punched', tenants: false },
+    },
+    extra({ E, G }) {
+      for (const e of [E.S, E.E]) if (e) {
+        // 2층 창 흰 시트 글자 칸
+        posters(e, .4, e.len - .4, G + 1.0, G + 2.0, ['#f7f6f2', '#f7f6f2', '#f7f6f2', '#f7f6f2', '#f7f6f2'], .02);
+      }
+      if (E.E) { block(E.E, E.E.len * .5, G + .45, .14, 1.3, 1.3, .1, '#f6c818'); text(E.E, 'M', E.E.len * .5, G + 1.1, 1.0, 1.0, '#3b2a1e', null, .25); }
+    },
+  });
+  // 안경나라: 034_0. 1층 빨간 띠 '안경나라'(흰 글자), 오른쪽 빨간 세로 간판, 유리에 포스터, 위층 붉은 벽돌과 나무틀 돌출 창.
+  area['osm:af12be7a-0512-4727-b7c6-23715a8b2bfc'] = commercial({
+    floors: 3, wall: '#9a5544', fin: 'brick', glass: '#4f5f63', partyCol: '#cfcbc1', ground: 3.9, story: 3.0, floor: 'punched',
+    party: ['E'], belt: '#c9c3b6', upper: { bay: 3.0, ratio: .5, sill: .9, win: 1.4, sash: 'pair', trim: '#c9c3b6' },
+    streets: {
+      W: { stores: [[0, 1, { name: '안경나라', paper: '#d8262e', ink: '#ffffff', fh: 1.3, ts: .55, frame: '#b81e26', door: 'r', posters: ['#f4d6c8', '#3a7fd0', null, '#f4d6c8'], room: { kind: 'shelf', back: '#f1ede6', floor: '#b0a89c', ceil: '#f6f4ee', goods: ['#3a3a3a', '#c9a35a', '#7f9cc0', '#3a3a3a'] } }]], tenants: false },
+      S: { stores: [[0, .85, { name: '안경나라 안경 콘택트', paper: '#d8262e', ink: '#ffffff', fh: 1.3, ts: .5, frame: '#b81e26', posters: ['#f4d6c8', null, '#3a7fd0', '#f4d6c8'], room: { kind: 'shelf', back: '#f1ede6', floor: '#b0a89c', ceil: '#f6f4ee', goods: ['#3a3a3a', '#c9a35a', '#7f9cc0', '#3a3a3a'] } }]], entry: [.87, .98], tenants: false,
+        signs: [{ v: 1, at: .86, y: .4, h: 3.2, w: .6, text: '안경나라', paper: '#d8262e', ink: '#ffffff', out: .2, d: .15 }] },
+      N: { floor: 'punched', tenants: false },
+    },
+    extra({ E, G }) {
+      // 서쪽 면 2층 나무틀 돌출 창(60cm)
+      const e = E.W; if (!e) return;
+      const u = e.len * .5, w = Math.min(3.2, e.len * .6), y0 = G + .6, y1 = G + 2.4, o = .6;
+      block(e, u, y0 - .15, o, w + .2, .15, o + .05, '#7a5434');
+      block(e, u, y1, o, w + .2, .15, o + .05, '#7a5434');
+      glassAt(e, u, y0, w, y1 - y0, o, '#556a70', 'triple', true);
+      for (const s of [-1, 1]) e.c.face([e.at(u + s * w / 2, y0, 0), e.at(u + s * w / 2, y0, o), e.at(u + s * w / 2, y1, o), e.at(u + s * w / 2, y1, 0)], '#7a5434', 'paint');
+    },
+  });
+  // 헤르메스(교차로 남서쪽 모서리): 033_180. 1층 짙은 회색과 청록 띠 'DAESUL', 2, 3층 짙은 틀 큰 유리, 4층 갈색 벽돌(사진 기준 4층).
+  area['osm:0127e5ec-c097-4cef-b451-91f563a57d64'] = commercial({
+    floors: 4, wall: '#8a5e48', fin: 'brick', glass: '#33434a', partyCol: '#cfcbc1', ground: 3.9, story: 3.0, floor: 'punched', name: '헤르메스',
+    party: ['E'], base: '#4a4d50', baseFin: 'stone', belt: '#3a3d40',
+    upper: { bay: 3.0, ratio: .5, sill: .9, win: 1.5, sash: 'pair', trim: '#3a3d40' },
+    streets: {
+      N: { stores: [[0, .78, { name: 'DAESUL', paper: '#17a0a6', ink: '#ffffff', ts: .55, frame: '#2b2e30', posters: ['#9fd0e6', null, '#f4f4f2'] }]], entry: [.8, .96], tenants: false,
+        floorBy: { 2: { type: 'curtain', spandrel: '#3a3d40', glass: '#3a4b52', wall: '#4a4d50', fin: 'panel' }, 3: { type: 'curtain', spandrel: '#3a3d40', glass: '#3a4b52', wall: '#4a4d50', fin: 'panel' } } },
+      W: { stores: [[0, .55, { name: 'DAESUL', paper: '#17a0a6', ink: '#ffffff', ts: .55, door: false }]], tenants: false,
+        floorBy: { 2: { type: 'curtain', spandrel: '#3a3d40', glass: '#3a4b52', wall: '#4a4d50', fin: 'panel' }, 3: { type: 'curtain', spandrel: '#3a3d40', glass: '#3a4b52', wall: '#4a4d50', fin: 'panel' } } },
+      S: { floor: 'punched', tenants: false },
+    },
+  });
+  // 교차로 남서쪽 둘째(동쪽 길 모서리): 034_180, 034_270. 짙은 회색 판, 1층 검은 띠 'WE VAPE'(흰 글자), 2층 모서리 큰 유리와 흰 글자 '최가동'.
+  area['osm:c7185b5f-e720-47a2-b9f0-1a170a1ef213'] = commercial({
+    floors: 3, wall: '#4f5357', fin: 'panel', glass: '#2f3d44', partyCol: '#cfcbc1', ground: 3.9, story: 3.0, floor: 'punched',
+    party: ['W'], belt: '#2f3235',
+    upper: { bay: 3.2, ratio: .5, sill: .9, win: 1.5, sash: 'pair', trim: '#3a3d40' },
+    streets: {
+      N: { stores: [[0, .4, { name: 'WE VAPE', paper: '#1d1d1f', ink: '#ffffff', ts: .55, frame: '#1d1d1f' }], [.44, .86, { name: '', paper: '#d9d4c9' }]], entry: [.88, .98], tenants: false,
+        floorBy: { 2: { type: 'curtain', spandrel: '#2b2e31', glass: '#33434a' } },
+        signs: [{ f: 2, a: .02, b: .45, h: .75, text: '최가동', paper: '#2b2e31', ink: '#ffffff', dy: -.05, ts: .6 }] },
+      E: { stores: [[.5, 1, { name: 'WE VAPE', paper: '#1d1d1f', ink: '#ffffff', ts: .55, frame: '#1d1d1f', door: false }]], tenants: false,
+        floorBy: { 2: { type: 'curtain', spandrel: '#2b2e31', glass: '#33434a' } } },
+      S: { floor: 'punched', tenants: false },
+    },
+  });
+  // 교차로 남동(대학로151번길 서쪽 블록 북쪽 끝): 034_180. 노란 테 간판 줄과 노란 기둥, 2층 유리, 3층 흰 벽과 노란 세로 간판.
+  // 읽히는 상호는 SOS뿐이라 나머지는 map.json 상호.
+  area['osm:addr-3020012200104110001009452'] = commercial({
+    floors: 3, wall: '#e9e7e1', fin: 'panel', glass: '#3f525a', partyCol: '#cfcbc1', ground: 3.9, story: 3.0, floor: 'punched',
+    party: ['E'], belt: '#e8b818',
+    upper: { bay: 3.0, ratio: .55, sill: .9, win: 1.5, sash: 'pair', trim: '#d0ccc2' },
+    streets: {
+      W: { stores: [[0, .3, { name: 'SOS', paper: '#f2c230', ink: '#c0262c', frame: '#e8b818', surround: '#e8b818' }], [.32, .62, { name: '역전우동0410', paper: '#f2c230', ink: '#2a2a2a', frame: '#e8b818' }], [.64, 1, { name: '츄러스1500', paper: '#f4f2ee', ink: '#c0262c', frame: '#e8b818' }]], tenants: false,
+        floorBy: { 2: { type: 'curtain', spandrel: '#e8b818', glass: '#3f525a' } },
+        signs: [{ v: 1, at: .12, f: 3, h: 2.6, w: .6, text: '닭갈비', paper: '#f2c230', ink: '#2a2a2a', out: .3, d: .15 }] },
+      N: { stores: [[0, 1, { name: 'SOS', paper: '#f2c230', ink: '#c0262c', frame: '#e8b818', surround: '#e8b818' }]], tenants: false,
+        floorBy: { 2: { type: 'curtain', spandrel: '#e8b818', glass: '#3f525a' } } },
+      S: { floor: 'punched', tenants: false },
+    },
+  });
+
   // ================= 나머지 상가와 주택(자동 표) =================
   // 행: [osm, 종류(s 상가, h 주택), 지상 층수, 길 쪽 방위(첫 글자가 주 정면), 맞벽 방위, 벽색, 마감,
   //      1층 점포 [[왼쪽 비율, 오른쪽 비율, 간판색, 상호]], 위층 임차 {층: 상호}, 주차층 관측, 건물명, 층수 근거(1이면 건축물대장)]
