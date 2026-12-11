@@ -14,6 +14,8 @@
   const GLASS = [[1, 1, 1], [.78, .92, 1.08], [.82, 1.02, .9], [.55, .6, .64], [1.02, .86, .7], [1.12, 1.14, 1.15], [.7, .98, .98], [.38, .42, .46]];
 
   function paintAtlas() {
+    // 다시 그릴 때(시내 걷기와 동네 보강이 각각 부름) 칸 번호가 처음과 같도록 목록을 비운다.
+    painters.length = 0;
     const color = document.createElement("canvas"), mask = document.createElement("canvas");
     color.width = color.height = mask.width = mask.height = S * N;
     const c = color.getContext("2d"), m = mask.getContext("2d");
