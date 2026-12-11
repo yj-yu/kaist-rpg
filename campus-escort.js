@@ -107,7 +107,7 @@
       else if (Object.keys(S.day).length) t.textContent = L("🚶 같이 걷기는 하루 한 번이에요.", "🚶 One walk together per day.");
       else {
         t.textContent = L(`🚶 ${jo(nm(id), "과", "와")} 같이 걸을래?`, `🚶 Walk with ${nm(id)}?`);
-        const b = document.createElement("button"); b.type = "button"; b.dataset.escort = id; b.style.cssText = "margin:4px 0 0;color:#14213d!important";
+        const b = document.createElement("button"); b.type = "button"; b.dataset.escort = id; b.style.cssText = "margin:4px 0 0;color:#eef2ff!important";
         b.textContent = L("같이 걷자", "Let's walk"); b.onclick = () => start(id); box.append(b);
       }
       const h = dlg.querySelector("#hangout-row"), g = dlg.querySelector("#bond-gift"), r = dlg.querySelector(".row");

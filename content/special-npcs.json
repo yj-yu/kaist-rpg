@@ -1858,6 +1858,85 @@
      "A TA office coffee coupon"
     ]
    }
+  },
+  {
+   "id": "freshman",
+   "emoji": "🐣",
+   "jacket": "#e8a33d",
+   "name": [
+    "새내기 하람",
+    "Haram the freshman"
+   ],
+   "tag": [
+    "캠퍼스 지도를 거꾸로 들고 있습니다",
+    "Holding the campus map upside down"
+   ],
+   "haunts": [
+    {
+     "b": "E11",
+     "h": [
+      9.5,
+      12.5
+     ]
+    },
+    {
+     "b": "N10",
+     "h": [
+      14,
+      17
+     ]
+    },
+    {
+     "b": "N11",
+     "h": [
+      18,
+      20
+     ]
+    }
+   ],
+   "hint": [
+    "창의학습관 앞에서 지도를 돌려 가며 보는 새내기가 있다던데. 오후엔 교양분관 쪽에서도 봤대.",
+    "There's a freshman outside the Creative Learning Building turning a map around and around. Someone saw them near the Liberal Arts Library in the afternoon too."
+   ],
+   "lines": [
+    [
+     "선배, 여기 건물 번호에 왜 E랑 N이 붙어요? 아, 동쪽 북쪽이요? 그럼 저는 지금 어디예요?",
+     "Why do the buildings have E and N in front? Oh, east and north? Then where am I right now?"
+    ],
+    [
+     "오늘 수업 세 개 들었는데 하나는 다른 반이었어요. 끝까지 들었어요. 재밌었어요.",
+     "I went to three classes today, but one was the wrong section. I stayed till the end. It was fun."
+    ],
+    [
+     "거위한테 길을 물어봤는데 대답 대신 쫓아왔어요. 원래 그래요?",
+     "I asked a goose for directions and it chased me instead. Is that normal?"
+    ],
+    [
+     "선배는 처음에 어떻게 적응했어요? 저는 아직 학식 메뉴 읽는 데 오 분 걸려요.",
+     "How did you settle in? It still takes me five minutes to read the cafeteria menu."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 90,
+    "sites": [
+     "E9",
+     "N11",
+     "N13"
+    ],
+    "ask": [
+     "선배, 진짜 부끄러운데요. 도서관이랑 학생식당이랑 태울관이 어딘지 아직 몰라요. 한 번씩 먼저 가 봐 주실 수 있어요? 학술문화관, 학생식당, 태울관 순서로요.",
+     "This is embarrassing, but I still don't know where the library, the cafeteria, or Taeul Hall are. Could you go to each one first? The library, the cafeteria, then Taeul Hall."
+    ],
+    "done": [
+     "와, 다 찾아 주셨어요! 이제 지도를 바로 들 수 있을 것 같아요. 선배, 가끔 고민 상담해 주실 수 있어요?",
+     "You found them all! I think I can hold the map the right way now. Could I come to you with my worries sometimes?"
+    ],
+    "gift": [
+     "새내기가 그린 약도",
+     "A hand-drawn map from the freshman"
+    ]
+   }
   }
  ]
 }
