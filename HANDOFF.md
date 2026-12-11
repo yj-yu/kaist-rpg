@@ -72,6 +72,8 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-goose-crossing.js` | 오리연못 테두리 6~40m 안 길가에 노란 마름모 거위 건너는 길 표지 6개(35m 넘게). E 문구. 그리기 호출 2번. K.nature는 env-bridge가 나중에 만들어서 기다렸다가 짓는다. `K.gooseCrossing` |
 | `campus-club-fair.js` | 게임 3월 3~13일 평일 10~17시 학생회관(W2) 80m 안 보행로 옆 동아리 박람회 천막 8동(갈래 이름만 쓴 지어낸 동아리, 나무 2.5m 피함). 합친 천막 메시 1 + 현수막 아틀라스 1. E 홍보 한마디, 하루 +3XP. ?clubfair=on. `K.clubFair` |
 | `campus-sprinklers.js` | 게임 6~9월 5시반~7시반, 18~19시 큰 교내 잔디(1500m² 넘음) 12곳(휴대폰 6) 스프링클러 머리와 도는 물줄기 Points. 그리기 호출 2번, 120m 안만. ?sprinkler=on. `K.sprinklers` |
+| `campus-waste-yards.js` | 교내 식당, 기숙사 26곳 뒤 찻길 쪽 벽(출입구 8m 밖)에 바퀴 달린 큰 쓰레기통 79개(초록, 파랑, 음식물 노랑). 그리기 호출 1번, 충돌 있음. `K.wasteYards` |
+| `campus-facade-banners.js` | 강의동, 연구동, 도서관 36곳 출입구 옆 벽(문에서 5.4m 옆, 바닥에서 5m)에 지어낸 학과 소식 가로 현수막(8가지). 아틀라스 합친 메시 1개, 250m 안만. `K.facadeBanners` |
 | `campus-sports-gear.js` | OSM pitch 면의 종목(KaistRoadData.forArea)에 맞춘 축구, 풋살 골대, 농구 골대, 테니스, 배드민턴, 배구 네트. 한 코트로 보이는 면만(campus-ground 코트 선과 같은 기준). 메시 1개, 기둥만 보행 충돌 |
 | `campus-playgrounds.js` | OSM playground 면 16곳에 미끄럼틀 놀이대, 그네, 시소, 스프링 말(지어낸 구성) 80개. 메시 1개, 기구 바닥만 보행 충돌 |
 | `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1300개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막, 출입구 화분은 제외(보행자 길과 겹침) |
@@ -118,7 +120,7 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 ### 퀘스트, NPC 묶음 (2026-12-11)
 관악 모듈을 KRPG API로 다시 만든 것. 모두 새 파일, 저장은 각자 localStorage, `?이름=0`으로 끈다. 시험은 `tests/<이름>.js`.
 - `KRPG.interactors`(ui.js): `{prompt(), interact(), priority}`를 넣으면 E 안내와 상호작용에 붙는다. priority 큰 것 먼저(특수 인물 2, 보행자 1, 기본 0, 괴담 -1).
-- `campus-daily.js` 오늘의 챌린지, `campus-specials.js` + `content/special-npcs.json` 특수 인물 18명(시간대 출몰, 친밀도, 부탁), `campus-cluehunt.js` 주간 보물찾기, `campus-festival.js` 실제 날짜 축제 달력, `campus-chatter.js` 보행자 말 걸기(combat.js `person.chat` 멈춤), `campus-role.js` 역할 고르기와 역할별 이야기, `campus-stargaze.js` 노천극장 별보기, `campus-minimarks.js` 미니맵 표시, `campus-firststeps.js` 첫걸음 안내, `campus-news.js` 오늘의 소식, `campus-fishing.js` 연못 낚시(E, 도감), `campus-legends.js` + `content/legends.json` 캠퍼스 괴담(건물 둘레 40m, 시각 조건), `campus-photocontest.js` 주간 사진 공모전(카메라 화면 채점), `campus-bingo.js` 주간 빙고(놀거리 이벤트 3x3), `campus-lostfound.js` 하루 분실물 셋(줍고 주인 건물에 돌려주기), `campus-pwa.js` + `sw.js` 홈 화면 앱(네트워크 먼저).
+- `campus-daily.js` 오늘의 챌린지, `campus-specials.js` + `content/special-npcs.json` 특수 인물 18명(시간대 출몰, 친밀도, 부탁), `campus-cluehunt.js` 주간 보물찾기, `campus-festival.js` 실제 날짜 축제 달력, `campus-chatter.js` 보행자 말 걸기(combat.js `person.chat` 멈춤), `campus-role.js` 역할 고르기와 역할별 이야기, `campus-stargaze.js` 노천극장 별보기, `campus-minimarks.js` 미니맵 표시, `campus-firststeps.js` 첫걸음 안내, `campus-news.js` 오늘의 소식, `campus-fishing.js` 연못 낚시(E, 도감), `campus-legends.js` + `content/legends.json` 캠퍼스 괴담(건물 둘레 40m, 시각 조건), `campus-photocontest.js` 주간 사진 공모전(카메라 화면 채점), `campus-bingo.js` 주간 빙고(놀거리 이벤트 3x3), `campus-lostfound.js` 하루 분실물 셋(줍고 주인 건물에 돌려주기), `campus-journal.js` 나의 KAIST 기록(진행 모아 보기), `campus-askway.js` 길 묻는 보행자(8방위 맞히기), `campus-pwa.js` + `sw.js` 홈 화면 앱(네트워크 먼저).
 - 🎯 목표판(gwanak-ui-adapter.js)은 `K.goalHooks`에 `() => ({ic,t,m,x,z}) 또는 null`을 넣으면 줄을 더한다. 다시 그리기는 `K.refreshGoals()`. 예: `campus-goals.js`.
 - 길 안내는 `K.gwanakUI.guideToStop({x,z,name,en})`.
 

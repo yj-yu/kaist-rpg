@@ -36,6 +36,10 @@ window.KRPG.onBuilt(K => {
     else if (e.key.startsWith(MACHINE_KEY)) cool.delete(e.key);
   });
   let ready = false, machines = [], posts = [], bins = [], seats = [], restUntil = 0;
+  function restWait(now) {
+    const seconds = Math.ceil((restUntil - now) / 1000);
+    return seconds > 0 ? L(`다시 쉬기까지 ${seconds}초`, `Rest again in ${seconds}s`) : "";
+  }
   function collect() {
     ready = true;
     machines = (K.cafeTerraces && K.cafeTerraces.list.machines) || [];
@@ -91,7 +95,7 @@ window.KRPG.onBuilt(K => {
       }
       if (w.kind === "recycle") { fresh(); return S.recycled[w.it.key] ? L("분리수거함 (오늘 정리함)", "Recycling bins (sorted today)") : L("분리수거하기", "Sort the recycling"); }
       if (w.kind === "map") return L("캠퍼스 안내도 보기", "Read the campus map");
-      if (w.kind === "rest") return L("잠깐 앉아 쉬기", "Sit and rest a while");
+      if (w.kind === "rest") return restWait(Date.now()) || L("잠깐 앉아 쉬기", "Sit and rest a while");
       return L("길 안내: ", "Guide to ") + name(postTarget(w.it));
     },
     interact() {
@@ -122,15 +126,18 @@ window.KRPG.onBuilt(K => {
       }
       if (w.kind === "rest") {
         const now = Date.now();
-        if (now < restUntil) { K.toast(L("방금 쉬었어요. 조금 더 걸어 봐요.", "You just rested. Walk a little more.")); return true; }
+        const wait = restWait(now);
+        if (wait) { K.toast(wait); return true; }
         restUntil = now + 20000;
         const c = K.combat, before = c && c.hp;
         if (c && c.hp > 0) c.applyHealth(Math.min(c.maxHp, c.hp + 15));
-        if (K.clock && K.clock.speed > 0) K.clock.advance(10);
+        const timedRest = K.clock && K.clock.speed > 0;
+        if (timedRest) K.clock.advance(10);
         const healed = c && c.hp > before ? L("  체력 +", "  HP +") + Math.round(c.hp - before) : "";
         const LINES = [["바람이 시원하다.", "A cool breeze."], ["지나가는 거위를 구경했다.", "You watch a goose wander by."], ["하늘이 꽤 맑다.", "The sky is pretty clear."], ["다리가 조금 풀렸다.", "Your legs feel a little better."]];
         const l = LINES[Math.floor(Math.random() * LINES.length)];
-        K.toast(L(`잠깐 앉아 10분 쉬었다. ${l[0]}`, `You sit for ten minutes. ${l[1]}`) + healed);
+        const action = timedRest ? L("잠깐 앉아 10분 쉬었다.", "You sit for ten minutes.") : L("잠깐 앉아 쉬었다.", "You sit for a moment.");
+        K.toast(action + " " + L(l[0], l[1]) + healed);
         K.emit("propAction", { kind: "rest" });
         return true;
       }

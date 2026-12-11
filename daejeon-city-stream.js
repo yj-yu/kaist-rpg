@@ -5,6 +5,8 @@
   const CELL = 32;
   const WINDOW_CROSSING_METRES = 24;
   const NEAR_ENTER_METRES = 180, NEAR_LEAVE_METRES = 220;
+  // These adjoining Giseong-dong road faces dip below the rendered DEM at its triangle edges.
+  const terrainFittedRoads = new Set(["kr:r:62:304:0","kr:r:63:304:0"]);
   // KoreaWorld SKRB roof IDs are inferred from use, height and position.
   const roofPalette = [null,0x4a7866,0x5c8775,0x8a8d8f,0xa6a8aa,0x5c6066,0x8c5542,0xa89982,
     0x32363c,0x4d6073,0x9aa3ad,0x3b6998,0x4f6f55,0x736e68,0xb5b0a7,0x61443a];
@@ -24,7 +26,7 @@
   // Source polylines often end at the same surveyed vertex in adjacent tiles.
   // A butt-ended ribbon leaves one wedge on the outside of a turn. Fill it only
   // when both visible source roads touch exactly and have the same grade flags.
-  function roadJoins(T, tiles, heightAt, mask, material) {
+  function roadJoins(T, tiles, heightAt, mask, material, terrain) {
     const ends=new Map();
     for(const tile of tiles){
       if(!tile.mesh)continue;
@@ -32,17 +34,21 @@
         if(!roadVisible(road,tile.lod==="near") || road.p.length<2)continue;
         const half=road.tags.width/2;
         if(!(half>0))continue;
+        const fitTerrain=terrain?.drapeTriangle && terrainFittedRoads.has(road.sourceId || road.id);
         for(const [i,j] of [[0,1],[road.p.length-1,road.p.length-2]]){
           const at=road.p[i],next=road.p[j],dx=next[0]-at[0],dz=next[1]-at[1];
           if((dx===0 && dz===0) || mask.coversPoint?.(at))continue;
           const key=at[0]+","+at[1]+":"+(road.sourceFlags||0);
-          if(!ends.has(key))ends.set(key,{at,arms:[]});
-          ends.get(key).arms.push({angle:Math.atan2(dz,dx),half});
+          if(!ends.has(key))ends.set(key,{at,arms:[],fitTerrain:false});
+          const end=ends.get(key);
+          end.arms.push({angle:Math.atan2(dz,dx),half});
+          if(fitTerrain)end.fitTerrain=true;
         }
       }
     }
     const positions=[],colors=[],color=new T.Color(0x656b70);
-    for(const {at,arms} of ends.values()){
+    function emit(x,y,z){positions.push(x,y+.07,z);colors.push(color.r,color.g,color.b);}
+    for(const {at,arms,fitTerrain} of ends.values()){
       if(arms.length<2)continue;
       arms.sort((a,b)=>a.angle-b.angle);
       for(let i=0;i<arms.length;i++){
@@ -55,7 +61,8 @@
         const right=[at[0]+Math.sin(b.angle)*b.half,at[1]-Math.cos(b.angle)*b.half];
         const triangle=[at,right,left].map(([x,z])=>[x,heightAt(x,z),z]);
         if(!triangle.every(v=>Number.isFinite(v[1])))continue;
-        for(const [x,y,z] of triangle){positions.push(x,y+.07,z);colors.push(color.r,color.g,color.b);}
+        if(fitTerrain && terrain?.drapeTriangle)terrain.drapeTriangle(triangle,heightAt,emit);
+        else for(const [x,y,z] of triangle)emit(x,y,z);
       }
     }
     if(!positions.length)return null;
@@ -69,7 +76,7 @@
   }
 
   // Keep terrain-relative walls and roofs in a single draw. Near roofs use their source contours.
-  function tileMesh(T, chunk, fine, heightAt, material, facades, deck) {
+  function tileMesh(T, chunk, fine, heightAt, material, facades, deck, terrain) {
     const positions=[],colors=[];
     const walls=facades?[]:null;
     const wall=new T.Color(),roof=new T.Color(),roadColor=new T.Color(0x656b70);
@@ -100,6 +107,8 @@
       const half=road.tags.width/2;
       if(!(half>0))continue;
       const pts=road.p;
+      const fitTerrain=terrain?.drapeTriangle && terrainFittedRoads.has(road.sourceId || road.id);
+      const roadVertex=(x,y,z)=>vertex(x,y+.07,z,roadColor);
       const left=[],right=[];
       // Miter neighbouring segments so bends meet at their actual measured centreline.
       for(let i=0;i<pts.length;i++){
@@ -116,20 +125,32 @@
         left.push([b[0]+nx*width,b[1]+nz*width]);
         right.push([b[0]-nx*width,b[1]-nz*width]);
       }
+      function onTerrain(x,z){
+        const y=heightAt(x,z);
+        return [x,Number.isFinite(y)?y+.07:NaN,z];
+      }
+      function section(edge,i,j,n){
+        if(j===n)return onTerrain(edge[i][0],edge[i][1]);
+        const [x,z]=edge[i-1],t=j/n;
+        return onTerrain(x+(edge[i][0]-x)*t,z+(edge[i][1]-z)*t);
+      }
+      if(pts.length<2)continue;
+      let a=onTerrain(left[0][0],left[0][1]),b=onTerrain(right[0][0],right[0][1]);
       for(let i=1;i<pts.length;i++){
         // Drape long source segments at intermediate terrain samples rather than cutting across a hill.
         const span=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
         const n=Math.max(1,Math.ceil(span/(fine?12:36)));
-        const sample=(edge,t)=>{
-          const x=edge[i-1][0]+(edge[i][0]-edge[i-1][0])*t,z=edge[i-1][1]+(edge[i][1]-edge[i-1][1])*t;
-          const y=heightAt(x,z);
-          return [x,Number.isFinite(y)?y+.07:NaN,z];
-        };
-        let a=sample(left,0),b=sample(right,0);
         for(let j=1;j<=n;j++){
-          const c=sample(left,j/n),d=sample(right,j/n);
-          if([a,b,c,d].every(v=>Number.isFinite(v[1]))){
-            for(const v of [a,c,b,b,c,d])vertex(...v,roadColor);
+          const c=section(left,i,j,n),d=section(right,i,j,n);
+          if(Number.isFinite(a[1]) && Number.isFinite(b[1]) && Number.isFinite(c[1]) && Number.isFinite(d[1])){
+            if(fitTerrain){
+              terrain.drapeTriangle([a,c,b],heightAt,roadVertex);
+              terrain.drapeTriangle([b,c,d],heightAt,roadVertex);
+            }else{
+              positions.push(a[0],a[1],a[2],c[0],c[1],c[2],b[0],b[1],b[2],
+                           b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2]);
+              for(let k=0;k<6;k++)colors.push(roadColor.r,roadColor.g,roadColor.b);
+            }
           }
           a=c;b=d;
         }
@@ -332,7 +353,7 @@
               if(tile.ground)group.add(tile.ground);
             }
             const fine=lod==="near";
-            const mesh=tileMesh(K.T,tile.chunk,fine,heightAt,fine && near ? near.material : material, fine && facades,tile.deck);
+            const mesh=tileMesh(K.T,tile.chunk,fine,heightAt,fine && near ? near.material : material, fine && facades,tile.deck,terrain);
             mesh.name="daejeon-"+tile.id+"-"+lod;
             if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
             tile.mesh=mesh;tile.lod=lod;group.add(mesh);builds++;joinsDirty=true;
@@ -344,7 +365,7 @@
           const since=performance.now();
           clearJoins();
           try{
-            joins=roadJoins(K.T,resident.values(),heightAt,mask,material);
+            joins=roadJoins(K.T,resident.values(),heightAt,mask,material,terrain);
             if(joins)group.add(joins);
           }catch(err){console.warn("City road joins",err);}
           joinBuildMs=performance.now()-since;joinsDirty=false;
