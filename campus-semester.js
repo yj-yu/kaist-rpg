@@ -40,6 +40,7 @@
     regular: { ev: "regularLevel", pts: 20, ic: "🧑‍🤝‍🧑", n: ["단골 얼굴과 더 친해지기", "Get closer to a regular"] },
     meal: { ev: "regularMeal", pts: 15, ic: "🍚", n: ["친구와 밥", "Meal with a friend"] },
     souvenir: { ev: "souvenir", ok: e => e?.first, pts: 15, ic: "🛍️", n: ["새 기념품", "New souvenir"] },
+    townfolk: { ev: "townfolk", pts: 20, ic: "🏘️", n: ["대전 동네 이웃 돕기", "Help a Daejeon neighbor"] },
     hangout: { ev: "hangout", pts: 30, ic: "📅", n: ["단짝과 시내 약속", "Hang out in the city"] },
     bond: { ev: "bondLevel", pts: 30, ic: "🤝", n: ["우정 단계 오르기", "Deepen a friendship"] },
     outing: { ev: "outingDone", ok: e => e?.first, pts: 60, ic: "🗺️", n: ["나들이 이야기 완료", "Finish an outing story"] },
@@ -49,7 +50,7 @@
     level: { ev: "levelup", pts: 30, ic: "⬆️", n: ["레벨업", "Level up"] }
   };
   const THEMES = [
-    { id: "people", ic: "🤝", n: ["사람 냄새 나는 학기", "A Semester of People"], fav: ["talk", "chat", "askway", "lost", "radio", "chosung", "bond", "hangout", "regular", "meal"],
+    { id: "people", ic: "🤝", n: ["사람 냄새 나는 학기", "A Semester of People"], fav: ["talk", "chat", "askway", "lost", "radio", "chosung", "bond", "hangout", "townfolk", "regular", "meal"],
       titles: [["인사 잘하는 새내기", "Friendly Freshman"], ["캠퍼스 마당발", "Campus Connector"], ["모두의 선배", "Everyone's Senior"], ["사람 냄새 나는 카이스트인", "The People Person"]] },
     { id: "nature", ic: "🌿", n: ["연못과 별의 학기", "A Semester of Ponds and Stars"], fav: ["fish", "star", "photo", "visit", "rally", "bus", "outing", "souvenir", "board"],
       titles: [["연못가 산책러", "Pondside Stroller"], ["밤하늘 관찰자", "Night Sky Watcher"], ["캠퍼스 사진가", "Campus Photographer"], ["연못과 별의 주인", "Keeper of Ponds and Stars"]] },
