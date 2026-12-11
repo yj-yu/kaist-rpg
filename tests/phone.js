@@ -6,6 +6,27 @@ module.exports = async ({ browser, base, out }) => {
   await page.goto(base + "index.html?gfx=low&daily=0", { waitUntil: "commit" });
   await page.waitForFunction(() => window.KRPG && KRPG.phone && KRPG.transit && KRPG.life, null, { timeout: 90000 });
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); document.activeElement?.blur?.(); });
+  // The startup choice is a non-native modal, so the phone's window capture
+  // listener must not cover it even when a button (not the nickname) has focus.
+  await page.evaluate(() => { KRPG.play.asking = true; });
+  await page.keyboard.press("KeyI");
+  await page.evaluate(() => KRPG.phone.open());
+  if (await page.$("#phone[open]")) throw Error("phone covered startup choice");
+  await page.evaluate(() => {
+    KRPG.play.asking = false;
+    const b = document.createElement("button");
+    b.id = "phone-ime-test"; document.body.append(b); b.focus();
+    b.dispatchEvent(new KeyboardEvent("keydown", {code:"KeyI",bubbles:true,isComposing:true}));
+    if (document.querySelector("#phone[open]")) throw Error("phone opened during IME composition");
+    const s = document.createElement("select"); document.body.append(s); s.focus();
+    s.dispatchEvent(new KeyboardEvent("keydown", {code:"KeyI",bubbles:true}));
+    if (document.querySelector("#phone[open]")) throw Error("phone opened from select");
+    s.remove(); b.remove(); document.activeElement?.blur?.();
+    const other = document.createElement("dialog"); document.body.append(other); other.showModal();
+    KRPG.phone.open();
+    if (document.querySelector("#phone[open]")) throw Error("phone stacked on another modal");
+    other.close(); other.remove();
+  });
   await page.keyboard.press("KeyI");
   await page.waitForSelector("#phone[open] .app[data-app=life]");
   await page.screenshot({ path: `${out}/phone.png` });

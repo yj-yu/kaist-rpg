@@ -54,7 +54,9 @@
       }
       return out;
     }
+    const blocked = () => K.play?.asking || K.gooseCinema?.active;
     function open() {
+      if (blocked() || (!dialog?.open && document.querySelector("dialog[open]"))) return;
       if (!dialog) {
         dialog = el("dialog"); dialog.id = "phone"; dialog.setAttribute("aria-label", L("휴대폰", "Phone"));
         dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); }); document.body.append(dialog);
@@ -75,8 +77,8 @@
     }
     const close = () => dialog?.close();
     addEventListener("keydown", e => {
-      if (e.code !== "KeyI" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
-      const t = e.target; if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (blocked() || e.code !== "KeyI" || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing || e.keyCode === 229) return;
+      const t = e.target; if (t && (t.closest?.("input,textarea,select,[contenteditable=true]") || t.isContentEditable)) return;
       if (dialog?.open) { close(); e.preventDefault(); return; }
       if (document.querySelector("dialog[open]")) return;
       e.preventDefault(); open();

@@ -346,7 +346,8 @@
   // 위층 간판(가로 24장 256x64, 세로 돌출 간판 4장 64x512). 흔한 업종 이름만 쓰고 실제 상호는 쓰지 않는다.
   const WORDS = ["수학학원", "영어학원", "치과의원", "내과의원", "공인중개사", "약국", "PC방", "노래연습장", "태권도장", "당구장", "헤어살롱", "필라테스",
     "한의원", "스터디카페", "피부과", "미술학원", "보습학원", "안과", "정형외과", "세무회계", "휴대폰", "요가", "피아노", "독서실"];
-  const VWORDS = ["노래방", "치과", "학원", "모텔"];
+  // 돌출 간판 낱말: 세로 64 x 256 칸 여덟 개(4열 2줄). 낱말 번호 w는 열 w % 4, 줄 floor(w / 4).
+  const VWORDS = ["노래방", "치과", "학원", "모텔", "약국", "호프", "당구장", "병원"];
   const BOARD = [["#1f4e9c", "#fff"], ["#c62828", "#fff"], ["#2e7d32", "#fff"], ["#f6c026", "#222"], ["#fbfbf7", "#1d3f7a"], ["#5e2a84", "#fff"],
     ["#00838f", "#fff"], ["#202020", "#ffd54f"], ["#e65100", "#fff"], ["#fbfbf7", "#b71c1c"], ["#0d47a1", "#ffeb3b"], ["#37474f", "#fff"]];
   function paintSigns(canvas) {
@@ -363,11 +364,11 @@
       c.fillText(w, x + (i % 5 === 2 ? 142 : 128), y + 34, i % 5 === 2 ? 180 : 232);
     });
     VWORDS.forEach((w, i) => {
-      const x = 768 + i * 64, [bg, fg] = BOARD[(i * 5 + 1) % BOARD.length];
-      c.fillStyle = "#3a3d40"; c.fillRect(x, 0, 64, 512);
-      c.fillStyle = bg; c.fillRect(x + 3, 3, 58, 506);
-      c.fillStyle = fg; c.font = font(48);
-      [...w].forEach((ch, k) => c.fillText(ch, x + 32, 256 + (k - (w.length - 1) / 2) * 110, 56));
+      const x = 768 + (i % 4) * 64, y = Math.floor(i / 4) * 256, [bg, fg] = BOARD[(i * 5 + 1) % BOARD.length];
+      c.fillStyle = "#3a3d40"; c.fillRect(x, y, 64, 256);
+      c.fillStyle = bg; c.fillRect(x + 3, y + 3, 58, 250);
+      c.fillStyle = fg; c.font = font(44);
+      [...w].forEach((ch, k) => c.fillText(ch, x + 32, y + 130 + (k - (w.length - 1) / 2) * 74, 56));
     });
   }
   const signCache = new WeakMap();
