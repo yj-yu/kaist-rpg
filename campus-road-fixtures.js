@@ -49,7 +49,7 @@ window.KRPG.onBuilt(K => {
       if (!at) continue;
       for (const o of [-1.6, 1.6]) {
         const x = at[0] + w.s.ux * o, z = at[1] + w.s.uz * o;
-        if (!offRoad(x, z) || bollards.some(b => (b.x - x) ** 2 + (b.z - z) ** 2 < 1)) continue;
+        if (!offRoad(x, z) || bollards.some(b => (b.x - x) ** 2 + (b.z - z) ** 2 < 1) || hydrants.some(h => (h.x - x) ** 2 + (h.z - z) ** 2 < 1) || P.crowded(K, x, z, .9)) continue;
         bollards.push({ x, y: P.ground(K, x, z), z, yaw: 0 });
       }
     }

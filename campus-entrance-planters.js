@@ -53,6 +53,7 @@ window.KRPG.onBuilt(K => {
     for (const side of [-1, 1]) {
       const o = side * (d.half + 1.0), x = d.x + ax * o + d.nx * .9, z = d.z + az * o + d.nz * .9;
       if (!P.free(K, x, z) || K.roadAt(x, z) && K.roadAt(x, z).type !== "footway" && K.roadAt(x, z).type !== "pedestrian") continue;
+      if (P.crowded(K, x, z, .9)) continue;
       pots.push({ x, y: P.ground(K, x, z), z, yaw: Math.atan2(d.nx, d.nz) + (rnd() - .5) * .1,
         color: FLOWERS.length ? FLOWERS[Math.floor(rnd() * FLOWERS.length)] : "#2e5a32" });
     }

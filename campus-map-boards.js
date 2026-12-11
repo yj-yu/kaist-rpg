@@ -97,7 +97,7 @@ window.KRPG.onBuilt(K => {
       const ax = Math.cos(s.yaw), az = -Math.sin(s.yaw);
       for (const side of [1, -1]) {
         const x = s.x + ax * 2.9 * side, z = s.z + az * 2.9 * side;
-        if (P.free(K, x, z) && !K.roadAt(x, z)) { sites.push({ x, z, yaw: s.yaw }); break; }
+        if (P.free(K, x, z) && !K.roadAt(x, z) && !P.crowded(K, x, z, 1.2)) { sites.push({ x, z, yaw: s.yaw }); break; }
       }
     }
     for (const code of ["E14", "E9", "N11", "W2"]) {
@@ -107,7 +107,7 @@ window.KRPG.onBuilt(K => {
       if (!w) continue;
       for (let k = 0; k < 8; k++) {
         const a = k * Math.PI / 4, x = w.px + Math.cos(a) * 2.2, z = w.pz + Math.sin(a) * 2.2;
-        if (P.free(K, x, z) && !K.roadAt(x, z)) { sites.push({ x, z, yaw: P.facing(K, x, z, ["footway", "pedestrian"]) }); break; }
+        if (P.free(K, x, z) && !K.roadAt(x, z) && !P.crowded(K, x, z, 1.2)) { sites.push({ x, z, yaw: P.facing(K, x, z, ["footway", "pedestrian"]) }); break; }
       }
     }
     if (!sites.length) return;

@@ -23,7 +23,7 @@ window.KRPG.onBuilt(K => {
       for (const side of [-1, 1]) {
         const nx = -s.uz * side, nz = s.ux * side;
         let at = null;
-        for (let d = 1.4; d <= 3.4 && !at; d += .4) { const x = px + nx * d, z = pz + nz * d; if (ok(x, z) && clear(x, z)) at = [x, z]; }
+        for (let d = 1.4; d <= 3.4 && !at; d += .4) { const x = px + nx * d, z = pz + nz * d; if (ok(x, z) && clear(x, z) && !P.crowded(K, x, z, 1.2)) at = [x, z]; }
         if (!at) continue;
         poles.push({ x: at[0], y: P.ground(K, at[0], at[1]), z: at[1], yaw: Math.atan2(-nx, -nz) });
         taken.push(at);

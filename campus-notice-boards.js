@@ -15,7 +15,7 @@ window.KRPG.onBuilt(K => {
     const tx = -d.nz, tz = d.nx;
     for (const side of [1, -1]) {
       const off = (d.half || 1) + 2.2, x = d.x + d.nx * 2.2 + tx * off * side, z = d.z + d.nz * 2.2 + tz * off * side;
-      const ok = [[0, 0], [.9, 0], [-.9, 0]].every(([u]) => { const px = x + tx * u, pz = z + tz * u; return P.free(K, px, pz) && !K.roadAt(px, pz); });
+      const ok = [[0, 0], [.9, 0], [-.9, 0]].every(([u]) => { const px = x + tx * u, pz = z + tz * u; return P.free(K, px, pz) && !K.roadAt(px, pz) && !P.crowded(K, px, pz, 1); });
       if (!ok) continue;
       sites.push({ x, y: P.ground(K, x, z), z, yaw: Math.atan2(d.nx, d.nz), code, name: d.b.n, en: d.b.en });
       used.add(code);

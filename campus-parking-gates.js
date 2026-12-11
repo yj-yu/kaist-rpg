@@ -25,6 +25,7 @@ window.KRPG.onBuilt(K => {
         break;
       }
     }
+    if (best && P.crowded(K, best.x, best.z, .9)) best = null;
     if (!best || gates.some(g => Math.hypot(g.x - best.x, g.z - best.z) < 6)) continue;
     // 로컬 +x가 길 안쪽(막대가 뻗는 쪽)을 보게
     const yaw = Math.atan2(best.nz, -best.nx), span = Math.min(4.2, Math.max(2.6, best.d + 1.4));
