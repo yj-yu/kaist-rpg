@@ -100,9 +100,9 @@
     for (const sign of signs) {
       const building = byId.get(sign.b);
       if (!building) continue;
-      const ground = hAt(...sign.p), grade = building.top-building.b.h;
+      const ground = hAt(...sign.p);
       const floorHeight = building.b.h/Math.max(1,building.floors || building.b.fl || 1);
-      const y = Math.min(building.top-.52,Math.max(ground+2.55,grade+floorHeight*.815));
+      const y = Math.min(building.top-.52,ground+Math.max(2.55,floorHeight*.815));
       if (Number.isFinite(y) && y >= ground+1.9) result.push({sign,y});
     }
     return result;

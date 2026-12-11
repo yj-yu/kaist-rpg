@@ -187,7 +187,7 @@
     edgePanel(out,edge,start,door-.09,grade+.34,grade+floorHeight*.67,.035,palette(facade.glass));
     edgePanel(out,edge,door,end,grade+.07,grade+floorHeight*.71,.048,palette(0x47585a));
     edgePanel(out,edge,start,end,grade+.065,grade+.28,.12,palette(0x9a9488));
-    const fascia = grade + floorHeight*.815;
+    const fascia = grade + (shop ? Math.max(2.55,floorHeight*.815) : floorHeight*.815);
     const fasciaHalf = shop ? Math.max(.29,Math.min(.49,shop.w*.185+.04)) : floorHeight*.085;
     edgePanel(out,edge,start,end,fascia-fasciaHalf,fascia+fasciaHalf,.13,awning);
   }
@@ -255,11 +255,12 @@
             const along=dx*edge.ux+dz*edge.uz;
             return along>=0 && along<=edge.length && Math.abs(dx*edge.nx+dz*edge.nz)<.10;
           });
-          if (edge) addShopFront(details,edge,seed,facade,grade,b.h/floors,palette,shop);
+          if (edge) addShopFront(details,edge,seed,facade,hAt(...shop.p),b.h/floors,palette,shop);
         }
       } else if (detail && b.style === "shop") {
         const front = outer.reduce((best, edge) => edge.length > best.length ? edge : best);
-        addShopFront(details,front,seed,facade,grade,b.h/floors,palette);
+        const ground = hAt(front.x+front.ux*front.length/2,front.z+front.uz*front.length/2);
+        addShopFront(details,front,seed,facade,ground,b.h/floors,palette);
       }
       const building = {
         b, i: b.id, p, holes, box: [x0, z0, x1, z1], base, y0: base, top,
