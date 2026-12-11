@@ -11,6 +11,7 @@ import argparse
 import json
 import math
 import struct
+import subprocess
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -54,7 +55,7 @@ def slot(data, tx, tz):
 def buildings(data, tx, tz):
     b = slot(data, tx, tz)
     if b is None:
-        return []
+        return [], []
     n, = struct.unpack_from("<H", b)
     o = 2
     out = []
@@ -94,9 +95,19 @@ def buildings(data, tx, tz):
                     "style":style,"fl":max(1,round(h/(3.0 if kind==1 else 3.5))),
                     "heightSource":"koreaworld-mixed-measured-estimated",
                     "sourceKind":kind,"roofIndex":(hdr>>8)&15})
-    if o != len(b):
+    # Current SKRB slots also store surveyed commercial names after geometry.
+    ns = b[o]; o += 1
+    signs = []
+    for i in range(ns):
+        qx,qz,category,length = struct.unpack_from("<HHBB", b, o)
+        o += 6
+        if o+length > len(b):
+            raise ValueError("Truncated sign name")
+        name = bytes(b[o:o+length]).decode("utf-8"); o += length
+        signs.append({"id":f"kr:s:{tx}:{tz}:{i}", "p":local_xy(tx*SIZE-250+qx/64,tz*SIZE-250+qz/64),"name":name,"category":category})
+    if len(b)-o not in (0,1) or (len(b)-o == 1 and b[o] != 0):
         raise ValueError(f"Unexpected building slot length {(tx,tz,o,len(b))}")
-    return out
+    return out, signs
 
 def roads(data, tx, tz):
     b = slot(data, tx, tz)
@@ -130,6 +141,9 @@ def write_json(path, data):
     tmp.replace(path)
 
 def export(root, output, workers):
+    actual = subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()
+    if actual != REVISION:
+        raise ValueError(f"Expected KoreaWorld {REVISION}, found {actual}")
     w,s,e,n = BBOX
     x0,z0 = source_xy(w,n)
     x1,z1 = source_xy(e,s)
@@ -148,27 +162,29 @@ def export(root, output, workers):
         for tx in xx:
             for tz in zz:
                 m,r = (macros[k,tx//32,tz//32] for k in ("m","r"))
-                b,roads_ = buildings(m,tx,tz),roads(r,tx,tz)
-                if not b and not roads_:
+                b,signs = buildings(m,tx,tz)
+                roads_ = roads(r,tx,tz)
+                if not b and not roads_ and not signs:
                     continue
                 name = f"{tx}_{tz}.json"
-                write_json(output/"chunks"/name,{"b":b,"r":roads_})
+                write_json(output/"chunks"/name,{"b":b,"r":roads_,"signs":signs})
                 records.append({"file":"chunks/"+name,"tx":tx,"tz":tz,
                                 "bounds":[*local_xy(tx*SIZE,tz*SIZE),
                                           *local_xy((tx+1)*SIZE,(tz+1)*SIZE)],
-                                "buildings":len(b),"roads":len(roads_)})
+                                "buildings":len(b),"roads":len(roads_),"signs":len(signs)})
         return {"id":f"zone-{region+1:02d}","chunks":records}
     with ThreadPoolExecutor(max_workers=min(12,workers)) as pool:
         regions = list(pool.map(job,range(12)))
     missing = [f"{k}_{gx}_{gz}" for (k,gx,gz),v in macros.items() if v is None]
-    manifest = {"schema":1,"source":"yj-yu/koreaworld-rpg","expectedSourceRevision":REVISION,
+    manifest = {"schema":1,"source":"yj-yu/koreaworld-rpg","sourceRevision":actual,
                 "sourceBounds":BBOX,"origin":[127.361,36.37],"chunkSizeSourceMeters":SIZE,
                 "regions":regions,"missingMacros":missing,
                 "attribution":["VWorld / MOLIT (KOGL Type 1)","Overture Maps / OSM (ODbL-1.0)",
                                "MOIS road-name address map (KOGL Type 1)"],
                 "limitations":["Rectangular study extent, not administrative boundary",
-                  "Source heights include estimates; names, DEM and facade evidence not imported",
+                  "Source heights include estimates; road names, DEM and facade evidence not imported",
                   "Source road runs may extend beyond their owning tile; retain full run",
+                  "Source dataset caps dense tiles at 440 buildings and 1200 roads; coverage is not complete",
                   "Staging only; campus exclusion, collision and runtime streaming pending"]}
     write_json(output/"manifest.json",manifest)
     print(json.dumps({"regions":len(regions),"chunks":sum(len(r["chunks"]) for r in regions),
