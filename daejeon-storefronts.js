@@ -6,7 +6,7 @@
   const cellWidth = 256, cellHeight = 64, columns = 4;
   const radius = 82, interval = 230;
 
-  function create(K, parent) {
+  function create(K, parent, fontURL) {
     const T = K.T, capacity = K.mobile ? 16 : 32, rows = Math.ceil(capacity / columns);
     const canvas = Object.assign(document.createElement("canvas"), {
       width: columns * cellWidth, height: rows * cellHeight
@@ -33,7 +33,14 @@
     mesh.visible = false;
     mesh.userData.names = [];
     parent.add(mesh);
-    let current = "", nextUpdate = 0;
+    let current = "", nextUpdate = 0, loadedFont = "";
+    if (fontURL && typeof FontFace === "function") {
+      new FontFace("DaejeonSigns", "url(" + fontURL + ")", {weight:"700"}).load().then(font => {
+        document.fonts.add(font);
+        loadedFont = "DaejeonSigns, ";
+        current = null;
+      }).catch(() => {});
+    }
 
     function writeBoard({sign,y},i) {
       const {p,n,w,name,c} = sign;
@@ -58,7 +65,7 @@
       ctx.fillStyle = "#f4eee0";
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
-      ctx.font = "bold 32px 'Malgun Gothic', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', sans-serif";
+      ctx.font = "bold 32px " + loadedFont + "'Malgun Gothic', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', sans-serif";
       ctx.fillText(name,left+cellWidth/2,top+cellHeight/2+1,cellWidth-18);
     }
 

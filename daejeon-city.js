@@ -61,7 +61,9 @@
         if (index.storefronts) {
           try {
             await import(new URL("daejeon-storefronts.js" + scriptVersion, scriptURL).href);
-            storefronts = window.KaistDaejeonStorefronts.create(K,group);
+            const font = index.storefronts.font;
+            const fontURL = font ? new URL(font.file+"?v="+font.sha256.slice(0,12),root).href : null;
+            storefronts = window.KaistDaejeonStorefronts.create(K,group,fontURL);
           } catch (e) { console.warn("Daejeon storefronts unavailable", e); }
         }
         dataKeys = new Set(index.keys);
