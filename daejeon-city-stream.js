@@ -124,7 +124,50 @@
     let desired=new Map(),lastX=NaN,lastZ=NaN,lastCell,stopped=false,building=false;
     let retryAt=Infinity, downloads=0, builds=0, releases=0;
 
+    const roadCells=new Map();
+    function indexRoads(tile,add){
+      if(add){
+        tile.driveSegments=[];
+        for(const road of tile.chunk.r){
+          // The source flags identify bridges, tunnels and other non-ground runs.
+          if(road.sourceFlags!==0 || !(road.tags?.width>=3))continue;
+          for(let i=1;i<road.p.length;i++){
+            const [ax,az]=road.p[i-1],[bx,bz]=road.p[i],dx=bx-ax,dz=bz-az,len2=dx*dx+dz*dz;
+            if(len2)tile.driveSegments.push({tile,ax,az,dx,dz,len2,half:road.tags.width/2,id:road.id});
+          }
+        }
+      }
+      for(const seg of tile.driveSegments){
+        const {ax,az,dx,dz,half}=seg;
+        const left=Math.floor((Math.min(ax,ax+dx)-half)/CELL),right=Math.floor((Math.max(ax,ax+dx)+half)/CELL);
+        const top=Math.floor((Math.min(az,az+dz)-half)/CELL),bottom=Math.floor((Math.max(az,az+dz)+half)/CELL);
+        for(let iz=top;iz<=bottom;iz++)for(let ix=left;ix<=right;ix++){
+          const key=ix+","+iz;
+          if(add){
+            if(!roadCells.has(key))roadCells.set(key,new Set());
+            roadCells.get(key).add(seg);
+          }else{
+            const bucket=roadCells.get(key);bucket.delete(seg);if(!bucket.size)roadCells.delete(key);
+          }
+        }
+      }
+    }
+    function driveRoadAt(x,z,preferredId){
+      const candidates=roadCells.get(cellKey(x,z));
+      if(!candidates)return null;
+      let best=null,distance=Infinity;
+      for(const seg of candidates){
+        if(seg.tile.lod!=="near")continue;
+        const {ax,az,dx,dz,len2,half}=seg;
+        const t=Math.max(0,Math.min(1,((x-ax)*dx+(z-az)*dz)/len2));
+        const d=(x-ax-t*dx)**2+(z-az-t*dz)**2;
+        if(d>half*half || (preferredId && best?.id===preferredId && seg.id!==preferredId))continue;
+        if(d<distance || (preferredId && seg.id===preferredId && best?.id!==preferredId)){best=seg;distance=d;}
+      }
+      return best;
+    }
     function index(record,add){
+      indexRoads(record,add);
       for(const b of record.chunk.b){
         const xs=b.p.map(p=>p[0]),zs=b.p.map(p=>p[1]);
         const minX=Math.floor(Math.min(...xs)/CELL),maxX=Math.floor(Math.max(...xs)/CELL);
@@ -224,7 +267,7 @@
       pump();
     }
     return {
-      manifest,update,whenIdle:()=>new Promise(resolve=>{waiters.push(resolve);signalIdle();}),
+      manifest,update,driveRoadAt,whenIdle:()=>new Promise(resolve=>{waiters.push(resolve);signalIdle();}),
       readyAt(x,z){const c=cellAt(x,z);return !!c && resident.get(c.tx+","+c.tz)?.lod==="near";},
       buildingAt(x,z){
         for(const b of cells.get(cellKey(x,z))||[])if(contains(b.p,x,z))return b;
