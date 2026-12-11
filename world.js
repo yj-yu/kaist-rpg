@@ -172,8 +172,11 @@
       const average=sampleTime/samples;
       sampleTime=0;samples=0;
       fastWindows=average<targetInterval*1.12?fastWindows+1:0;
-      let next=resolutionStep;
-      if(average>targetInterval*1.45) next=Math.min(3,next+1);
+      // Only extend the existing resolution range for an overloaded low-tier
+      // mobile city view. HUD layout, input coordinates and simulation stay at CSS size.
+      const maxStep=MOBILE && TIER==="low" && K.player?.inCity ? 4 : 3;
+      let next=Math.min(resolutionStep,maxStep);
+      if(average>targetInterval*1.45) next=Math.min(maxStep,next+1);
       else if(fastWindows>=4){next=Math.max(0,next-1);fastWindows=0;}
       if(next!==resolutionStep){resolutionStep=next;renderer.setPixelRatio(fullRatio*(1-.1*next));}
     }
