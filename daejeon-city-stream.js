@@ -5,6 +5,8 @@
   const CELL = 32;
   const WINDOW_CROSSING_METRES = 24;
   const NEAR_ENTER_METRES = 180, NEAR_LEAVE_METRES = 220;
+  // These adjoining Giseong-dong road faces dip below the rendered DEM at its triangle edges.
+  const terrainFittedRoads = new Set(["kr:r:62:304:0","kr:r:63:304:0"]);
   // KoreaWorld SKRB roof IDs are inferred from use, height and position.
   const roofPalette = [null,0x4a7866,0x5c8775,0x8a8d8f,0xa6a8aa,0x5c6066,0x8c5542,0xa89982,
     0x32363c,0x4d6073,0x9aa3ad,0x3b6998,0x4f6f55,0x736e68,0xb5b0a7,0x61443a];
@@ -69,7 +71,7 @@
   }
 
   // Keep terrain-relative walls and roofs in a single draw. Near roofs use their source contours.
-  function tileMesh(T, chunk, fine, heightAt, material, facades, deck) {
+  function tileMesh(T, chunk, fine, heightAt, material, facades, deck, terrain) {
     const positions=[],colors=[];
     const walls=facades?[]:null;
     const wall=new T.Color(),roof=new T.Color(),roadColor=new T.Color(0x656b70);
@@ -100,6 +102,8 @@
       const half=road.tags.width/2;
       if(!(half>0))continue;
       const pts=road.p;
+      const fitTerrain=terrain?.drapeTriangle && terrainFittedRoads.has(road.sourceId || road.id);
+      const roadVertex=(x,y,z)=>vertex(x,y+.07,z,roadColor);
       const left=[],right=[];
       // Miter neighbouring segments so bends meet at their actual measured centreline.
       for(let i=0;i<pts.length;i++){
@@ -134,9 +138,14 @@
         for(let j=1;j<=n;j++){
           const c=section(left,i,j,n),d=section(right,i,j,n);
           if(Number.isFinite(a[1]) && Number.isFinite(b[1]) && Number.isFinite(c[1]) && Number.isFinite(d[1])){
-            positions.push(a[0],a[1],a[2],c[0],c[1],c[2],b[0],b[1],b[2],
+            if(fitTerrain){
+              terrain.drapeTriangle([a,c,b],heightAt,roadVertex);
+              terrain.drapeTriangle([b,c,d],heightAt,roadVertex);
+            }else{
+              positions.push(a[0],a[1],a[2],c[0],c[1],c[2],b[0],b[1],b[2],
                            b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2]);
-            for(let k=0;k<6;k++)colors.push(roadColor.r,roadColor.g,roadColor.b);
+              for(let k=0;k<6;k++)colors.push(roadColor.r,roadColor.g,roadColor.b);
+            }
           }
           a=c;b=d;
         }
@@ -339,7 +348,7 @@
               if(tile.ground)group.add(tile.ground);
             }
             const fine=lod==="near";
-            const mesh=tileMesh(K.T,tile.chunk,fine,heightAt,fine && near ? near.material : material, fine && facades,tile.deck);
+            const mesh=tileMesh(K.T,tile.chunk,fine,heightAt,fine && near ? near.material : material, fine && facades,tile.deck,terrain);
             mesh.name="daejeon-"+tile.id+"-"+lod;
             if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
             tile.mesh=mesh;tile.lod=lod;group.add(mesh);builds++;joinsDirty=true;
