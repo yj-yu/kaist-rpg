@@ -20,9 +20,16 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def build(staging, pilot, output):
-    audit = check(staging)
+def build(staging, pilot, output, priority_audit=None, boundary_notices=None):
     full = json.loads((staging / "manifest.json").read_bytes())
+    supplement = full.get("municipalSupplement", {})
+    audit = check(staging, map(tuple, supplement.get("checked", [])))
+    if supplement and not (priority_audit and boundary_notices):
+        raise ValueError("Municipal supplement requires its audited boundary and source notices")
+    municipal = json.loads(priority_audit.read_bytes()) if priority_audit else None
+    if municipal and (municipal["sourceRevision"] != full["sourceRevision"] or
+                      municipal["cityIntersectingTilesOutsideImportGrid"] != supplement.get("checked")):
+        raise ValueError("Municipal audit and supplementary inventory differ")
     entry = json.loads((pilot / "manifest.json").read_bytes())
     for key in ("schema", "source", "sourceRevision", "origin", "chunkSizeSourceMeters"):
         if entry[key] != full[key]:
@@ -39,11 +46,14 @@ def build(staging, pilot, output):
     full["licenseFile"] = "ATTRIBUTION.md"
     full["limitations"] = [s for s in full["limitations"] if not s.startswith("Staging only")]
     full["coverage"] = {
-        "basis": "Rectangular import extent; tiles can cross the Daejeon municipal boundary.",
+        "basis": "Study rectangle and explicitly listed supplemental tiles at the municipal boundary.",
         "sourceSlots": audit["expectedSlots"], "published": audit["nonemptySlots"],
         "emptySourceSlots": audit["emptySlots"],
         "playableRoutesVerifiedByThisArchive": 0,
     }
+    if municipal:
+        full["coverage"]["originalRectangle"] = municipal["cityTileGeometry"]
+        full["coverage"]["municipalSource"] = "SGIS/vuski boundary, see verification/boundary-sources.md"
     notices = (pilot / "ATTRIBUTION.md").read_bytes()
     graph = RoadComponents()
     sums = []
@@ -60,12 +70,15 @@ def build(staging, pilot, output):
         write(CITY + "manifest.json", encode(full))
         write(CITY + "ATTRIBUTION.md", notices + (
             b"\n## Full study-area archive\n\nThis archive includes all nonempty source slots in "
-            b"the rectangular study extent. The nine-tile preview is its station subset.\n"))
+            b"the audited study extent. The nine-tile preview is its station subset.\n"))
         for name in sorted(entries):
             data = (staging / name).read_bytes()
             graph.add_tile(name, json.loads(data)["r"])
             write(CITY + name, data)
         report = graph.report(preview["roadId"])
+        if municipal:
+            write("verification/municipal-audit-original-grid.json", encode(municipal))
+            write("verification/boundary-sources.md", boundary_notices.read_bytes())
         write("verification/source-audit.json", encode(audit))
         write("verification/road-components.json", encode(report))
         write("verification/SHA256SUMS", "".join(sums).encode())
@@ -81,5 +94,7 @@ if __name__ == "__main__":
     parser.add_argument("staging", type=Path, help="Full output from import_daejeon_chunks.py")
     parser.add_argument("pilot", type=Path, help="Published content/daejeon from the station pilot")
     parser.add_argument("output", type=Path, help="Output .zip, accompanied by a .zip.sha256")
+    parser.add_argument("--priority-audit", type=Path)
+    parser.add_argument("--boundary-notices", type=Path)
     args = parser.parse_args()
-    build(args.staging, args.pilot, args.output)
+    build(args.staging, args.pilot, args.output, args.priority_audit, args.boundary_notices)

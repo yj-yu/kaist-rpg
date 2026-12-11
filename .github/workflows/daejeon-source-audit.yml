@@ -5,6 +5,7 @@ on:
     paths:
       - 'tools/*daejeon_chunks.py'
       - 'tools/package_daejeon_archive.py'
+      - 'tools/extend_daejeon_boundary.py'
       - 'tools/*daejeon_road_components.py'
       - 'tools/*daejeon_codex.py'
       - '.github/workflows/daejeon-source-audit.yml'
@@ -61,13 +62,26 @@ jobs:
           ref: 8b6108d861939e30003cae77b37962871d67b1ea
           path: station-pilot
           sparse-checkout: content/daejeon
+      - name: Read the independently verified municipal boundary audit
+        uses: actions/checkout@v4
+        with:
+          ref: 678f88b9f89d8d718f2c7857e8d165a62299e229
+          path: city-boundary
+          sparse-checkout: |
+            data/daejeon
+            tools/audit_daejeon_priority.py
+          sparse-checkout-cone-mode: false
       - name: Build and verify the full static archive
         shell: bash
         run: |
           set -euo pipefail
           python -m unittest discover -s tools -p test_daejeon_road_components.py
           release="$RUNNER_TEMP/daejeon-release"
-          python tools/package_daejeon_archive.py "$RUNNER_TEMP/daejeon-staging" station-pilot/content/daejeon "$release/daejeon-static.zip"
+          boundaries=city-boundary/data/daejeon
+          PYTHONPATH="$PWD/tools" python city-boundary/tools/audit_daejeon_priority.py "$RUNNER_TEMP/daejeon-staging/manifest.json" --regions "$boundaries/priority-regions.geojson" --output "$RUNNER_TEMP/priority-audit.json"
+          cmp "$RUNNER_TEMP/priority-audit.json" "$boundaries/priority-audit.json"
+          python tools/extend_daejeon_boundary.py "$RUNNER_TEMP/daejeon-staging" "$RUNNER_TEMP/koreaworld-rpg" "$RUNNER_TEMP/priority-audit.json" "$RUNNER_TEMP/daejeon-complete"
+          python tools/package_daejeon_archive.py "$RUNNER_TEMP/daejeon-complete" station-pilot/content/daejeon "$release/daejeon-static.zip" --priority-audit "$RUNNER_TEMP/priority-audit.json" --boundary-notices "$boundaries/priority-sources.md"
           (cd "$release" && sha256sum -c daejeon-static.zip.sha256)
           mkdir "$RUNNER_TEMP/daejeon-unpacked"
           unzip -q "$release/daejeon-static.zip" -d "$RUNNER_TEMP/daejeon-unpacked"
