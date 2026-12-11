@@ -55,12 +55,27 @@ window.KRPG.onBuilt(K => {
       g.fill("evenodd");
     }
     g.font = "bold 15px sans-serif"; g.textAlign = "center"; g.lineWidth = 3; g.strokeStyle = "#ffffff"; g.fillStyle = "#123c4a";
+    const courtyards = inside.flatMap(B => B.holes.map(hole => {
+      const xs = hole.map(p => px(p[0])), ys = hole.map(p => pz(p[1]));
+      return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+    }));
     const placed = [];
     for (const B of inside) {
       if (!B.b.d) continue;
-      const x = px(B.c[0]), y = pz(B.c[1]);
-      if (placed.some(([a, b]) => Math.abs(a - x) < 30 && Math.abs(b - y) < 14)) continue;
-      placed.push([x, y]); g.strokeText(B.b.d, x, y); g.fillText(B.b.d, x, y);
+      const cx = px(B.c[0]), cy = pz(B.c[1]), half = g.measureText(B.b.d).width/2+2;
+      const overlaps = (box,x,y) => x+half>box[0] && x-half<box[2] && y+9>box[1] && y-9<box[3];
+      const hole = courtyards.find(box => overlaps(box,cx,cy));
+      let positions = [[cx,cy]];
+      if (hole) {
+        positions = [[cx,hole[1]-10],[cx,hole[3]+10],[hole[0]-half-1,cy],[hole[2]+half+1,cy]];
+        // Prefer the nearest part of the building before placing its label outside.
+        const cost = ([x,y]) => Math.hypot(x-cx,y-cy) + 4*scale*K.distToBuilding(B,x0+(x-ox)/scale,z0+(y-oz)/scale);
+        positions.sort((a,b) => cost(a)-cost(b));
+      }
+      const at = positions.find(([x,y]) => !courtyards.some(box => overlaps(box,x,y)) &&
+        !placed.some(([a,b]) => Math.abs(a-x)<30 && Math.abs(b-y)<14));
+      if (!at) continue;
+      placed.push(at); g.strokeText(B.b.d,...at); g.fillText(B.b.d,...at);
     }
     g.textAlign = "left"; g.font = "16px sans-serif"; g.fillStyle = "#3d5560";
     g.fillText("© OpenStreetMap contributors", MARGIN + 8, H - MARGIN - 12);
