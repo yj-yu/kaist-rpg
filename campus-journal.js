@@ -37,6 +37,7 @@
       const myLife = K.life; if (myLife) out.push(["🙂", L("나의 생활", "My life"), L(`일기 ${myLife.state.diary.length}줄`, `${myLife.state.diary.length} diary lines`), () => myLife.open()]);
       const tx = K.taxi?.state; if (tx && (tx.rides || tx.jobs)) out.push(["🚕", L("택시", "Taxi"), L(`탄 횟수 ${tx.rides}, 운행 ${tx.jobs}번`, `${tx.rides} rides, ${tx.jobs} fares driven`), () => K.taxi.open()]);
       const vw = K.views; if (vw) out.push(["🏔️", L("전망 도장", "View stamps"), `${Object.keys(vw.state.got).length}/${vw.list().length}`, () => vw.open()]);
+      const tourS = K.tours?.state; if (tourS) out.push(["🎫", L("투어와 맛 지도", "Tours and food"), L(`완주 ${Object.keys(tourS.done).length}/${K.tours.TOURS.length}, 맛 도장 ${Object.keys(tourS.food).length}/12`, `Tours ${Object.keys(tourS.done).length}/${K.tours.TOURS.length}, food ${Object.keys(tourS.food).length}/12`), () => K.tours.open()]);
       const hg = K.hangouts?.state; if (hg?.met) out.push(["📅", L("약속", "Hangouts"), L(`지킨 약속 ${hg.met}번`, `${hg.met} kept`), null]);
       const bd = K.bonds; if (bd && K.specials?.state) { const ids = Object.keys(K.specials.state.met || {}); out.push(["🤝", L("인맥", "Network"), L(`친한 사이 ${ids.filter(i => bd.level(i) >= 1).length}, 절친 ${ids.filter(i => bd.level(i) >= 3).length}`, `Friends ${ids.filter(i => bd.level(i) >= 1).length}, best ${ids.filter(i => bd.level(i) >= 3).length}`), () => bd.open()]); }
       const ms = K.mainstory; if (ms) out.push(["🌟", L("메인 이야기", "Main story"), `${Object.keys(ms.state.done).length}/6`, () => ms.open()]);

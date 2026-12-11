@@ -73,6 +73,8 @@
     ["sleep1", "c", ["꿀잠 장학생", "Sleep Scholar"], ["기숙사에서 7번 자기", "Sleep at the dorm 7 times"], "sleep", 7],
     ["taxi1", "r", ["캠퍼스 모범 기사", "Model Cab Driver"], ["택시 손님 10명 태우기", "Complete 10 taxi fares"], "taxiJob", 10],
     ["view1", "u", ["대전 전망 수집가", "Daejeon View Collector"], ["전망 도장 5개", "Collect 5 view stamps"], "views", 5],
+    ["food1", "r", ["대전 맛 탐험가", "Daejeon Food Explorer"], ["맛 도장 12개 모두", "Collect all 12 food stamps"], "foodStamp", 12],
+    ["tour1", "u", ["투어 완주러", "Tour Finisher"], ["시티 투어 코스 3개 완주", "Finish 3 city tours"], "tourDone", 3],
     ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
     // 숨은 칭호
     ["miss", "u", ["물고기와 친구", "Friend of the Fish"], null, "fishMiss", 10, 1],
@@ -104,6 +106,8 @@
     K.on("hangout", () => bump("hangout"));
     K.on("busScene", () => bump("busScene"));
     K.on("sleep", () => bump("sleep"));
+    K.on("foodStamp", e => { if (e?.first) bump("foodStamp"); });
+    K.on("tourDone", e => { if (e?.first) bump("tourDone"); });
     K.on("viewStamp", e => { if (e?.first) bump("views"); });
     K.on("taxiJob", () => bump("taxiJob"));
     K.on("bikeRide", () => bump("bike"));

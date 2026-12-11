@@ -48,6 +48,8 @@
     bike: { ev: "bikeRide", pts: 8, ic: "🚲", n: ["공공자전거 타기", "Ride the bike share"] },
     taxi: { ev: "taxiJob", pts: 12, ic: "🚕", n: ["택시 기사 알바", "Taxi driver job"] },
     view: { ev: "viewStamp", pts: 20, ic: "🏔️", n: ["전망 명소 오르기", "Climb to a viewpoint"] },
+    tour: { ev: "tourStop", pts: 10, ic: "🎫", n: ["시티 투어 정류장", "City tour stops"] },
+    food: { ev: "foodStamp", pts: 10, ic: "🍲", n: ["동네 음식 맛보기", "Taste local food"] },
     hangout: { ev: "hangout", pts: 30, ic: "📅", n: ["단짝과 시내 약속", "Hang out in the city"] },
     bond: { ev: "bondLevel", pts: 30, ic: "🤝", n: ["우정 단계 오르기", "Deepen a friendship"] },
     outing: { ev: "outingDone", ok: e => e?.first, pts: 60, ic: "🗺️", n: ["나들이 이야기 완료", "Finish an outing story"] },

@@ -18,7 +18,7 @@
     lecture: ["int", 4], lectureQuiz: ["int", 10], labGame: ["int", 6], chosungRight: ["int", 2], gig: ["int", 3],
     fishCatch: ["str", 3], rallyDone: ["str", 12], viewStamp: ["str", 8], bikeRide: ["str", 4], rivalDuel: ["str", 4], outingStep: ["str", 3], busk: ["art", 5],
     pedTalk: ["cha", 2], specialTalk: ["cha", 2], bondGift: ["cha", 4], regularMeal: ["cha", 6], askWay: ["cha", 3], bondScene: ["cha", 8], busScene: ["cha", 3], shopVisit: ["cha", 1], birthdayWish: ["cha", 5], townfolk: ["cha", 5], hangout: ["cha", 8],
-    photoContest: ["art", 6], stargaze: ["art", 5], legend: ["art", 5], radioRead: ["art", 4], souvenir: ["art", 4], sitcomEnd: ["art", 2]
+    photoContest: ["art", 6], stargaze: ["art", 5], legend: ["art", 5], radioRead: ["art", 4], souvenir: ["art", 4], foodStamp: ["art", 3], tourStop: ["art", 3], sitcomEnd: ["art", 2]
   };
   const SKILLS = [
     { id: "speedread", k: "int", need: 1, ic: "📖", n: ["속독", "Speed Reading"], fx: { xp: 0.05 }, d: ["모든 XP +5%", "+5% all XP"] },
