@@ -254,11 +254,11 @@
         const point=(u,h,d)=>[front.x+front.ux*u*front.length+front.nx*d,grade+h,
           front.z+front.uz*u*front.length+front.nz*d];
         profile.draw({
-          height:b.h,length:front.length,point,
+          height:b.h,length:front.length,point,front,
           panel:(a,b,lo,hi,depth,color)=>edgePanel(details,front,a*front.length,b*front.length,
             grade+lo,grade+hi,depth,palette(color)),
           face:(points,color,direction)=>roofFace(details,points,palette(color),
-            direction==="wall" ? front : direction==="underside" ? {nx:0,nz:0} : undefined)
+            direction==="wall" ? front : direction==="underside" ? {nx:0,nz:0} : direction)
         });
       }
       const named = shops.get(b.id);

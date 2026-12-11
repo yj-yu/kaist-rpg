@@ -16,7 +16,7 @@
       front:west,
       sign:{id:"realism:daejeon-station-west",label:"대전역",width:6.1,height:1.42,position:.80,
         elevation:10.64,ink:"#f5f4e9"},
-      draw({height, length, panel, face, point}) {
+      draw({height, length, panel, face, point, front:edge}) {
         // The west curtain wall is three unequal strips. The light fascia and red panel sit ahead of its mullions.
         panel(0,1,0,height,.03,0x677b83);
         panel(0,1,0,height*.10,.065,0x9d9b8e);
@@ -24,6 +24,16 @@
         const panes = Math.round(length/2.38);
         for (const [bottom,top,glass] of bands) {
           panel(.024,.98,height*bottom,height*top,.081,glass);
+          for (let i=1;i<panes;i++) {
+            const left=(i+.065)/panes, right=(i+.935)/panes;
+            const tone=[0x375d70,0x41677a,0x305264,0x3f6270,0x416475][(i*7)%5];
+            if (bottom>.3) {
+              panel(left,right,height*(top-.065),height*(top-.006),.09,tone);
+              if (i%4!==1) panel(left,right,height*(bottom+.006),height*(bottom+.032),.093,0x263e4a);
+            } else if (i%5===2) {
+              panel(left,right,height*.178,height*.285,.095,0x39575e);
+            }
+          }
           for (let i=1;i<panes;i++) {
             const center=i/panes, half=.057/length;
             panel(center-half,center+half,height*bottom,height*top,.106,0x9eaeb1);
@@ -42,12 +52,38 @@
           }
           panel(left,right,2.38,2.48,.15,0xa9aeaa);
         }
+        face([point(.708,3.68,.13),point(.948,3.68,.13),
+          point(.948,3.58,2.02),point(.708,3.58,2.02)],0xc2c4bb);
+        face([point(.708,3.42,2.04),point(.948,3.42,2.04),
+          point(.948,3.58,2.04),point(.708,3.58,2.04)],0xa5aba5,"wall");
 
         const low=height*.861, high=height*.954;
         // Project the broad eave over the west entrance and model its visible underside.
         face([point(0,high,0),point(1,high,0),point(1,high,2.8),point(0,high,2.8)],0xc5cbcb);
         face([point(0,low,2.8),point(1,low,2.8),point(1,high,2.8),point(0,high,2.8)],0xa8b1b0,"wall");
         face([point(0,low,2.8),point(1,low,2.8),point(1,low,0),point(0,low,0)],0xa9adab,"underside");
+        for (let i=1;i<panes;i++) {
+          const u=i/panes;
+          face([point(u-.001,low,2.802),point(u+.001,low,2.802),
+            point(u+.001,high,2.802),point(u-.001,high,2.802)],0x9fa8a8,"wall");
+        }
+
+        // The raised screened block is visible behind the canopy in the plaza frame.
+        const [left,right,near,far]=[.63,.703,-7.9,-12.4];
+        const screenTop=height+1.65;
+        face([point(left,height,near),point(right,height,near),
+          point(right,screenTop,near),point(left,screenTop,near)],0x9da9a7,"wall");
+        face([point(left,height,near),point(left,screenTop,near),
+          point(left,screenTop,far),point(left,height,far)],0x859390,{nx:-edge.ux,nz:-edge.uz});
+        face([point(right,height,far),point(right,screenTop,far),
+          point(right,screenTop,near),point(right,height,near)],0x879390,{nx:edge.ux,nz:edge.uz});
+        face([point(left,height,far),point(left,screenTop,far),
+          point(right,screenTop,far),point(right,height,far)],0x9a9fa0,{nx:-edge.nx,nz:-edge.nz});
+        face([point(left,screenTop,near),point(right,screenTop,near),
+          point(right,screenTop,far),point(left,screenTop,far)],0xb5b8b2);
+        for (let h=height+.2;h<screenTop-.1;h+=.16)
+          face([point(left,h,near+.005),point(right,h,near+.005),
+            point(right,h+.038,near+.005),point(left,h+.038,near+.005)],0x7e8d91,"wall");
       }
     }
   });
