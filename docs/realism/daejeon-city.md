@@ -102,3 +102,7 @@ python3 tools/fill_daejeon_heights.py   # 타일을 고치고 index.version을 �
 ## 실제 상호 전부(글자 아틀라스)
 
 가까운 128곳(휴대폰 24곳)은 `daejeon-storefronts.js`가 간판마다 캔버스에 그리고, 그 밖의 상가정보 간판은 `daejeon-sign-atlas.js`가 글자 조각으로 짓는다. 상호에 쓰인 글자가 1400자 남짓이라 1024 px 캔버스 하나(26 px 칸)에 처음 보는 글자부터 그려 넣고, 상세 타일마다 간판 바탕과 글자 사각형을 메시 하나로 묶는다. 벽에서 15 cm라 18 cm인 캔버스 간판이 바로 앞을 덮는다. 휴대폰은 1층 간판만. `?signatlas=off`로 끈다.
+
+## 바닥 정사영상
+
+`daejeon-ortho.js`는 `content/daejeon/ortho/index.json`에 있는 타일의 지형 바닥(daejeon-ground)에 국토지리정보원 정사영상을 입히고, 그 타일의 그림 바닥 면(daejeon-ground-layer.js)은 감춘다. 사진은 `python3 tools/build_daejeon_ortho.py 도엽.tif ...`로 타일마다 512 px JPEG(약 80 KB)로 만든다. 지금은 둔산, 엑스포 일대 도엽 하나(20타일)만 있다. 사진 속 나무와 높은 건물의 기운 모습이 바닥에 남는 것이 한계. `?ortho=off`로 끈다.
