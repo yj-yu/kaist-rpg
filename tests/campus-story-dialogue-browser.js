@@ -11,7 +11,7 @@ module.exports=async({browser,base})=>{
    await page.waitForFunction(()=>window.__g?.campusStories?.status().ready,null,{timeout:120000});
    await page.evaluate(()=>{window.__g.renderer.setSize(80,64,false);window.__g.closeCard();});
 
-   async function visitStory(id){
+   async function visitStory(id,resumeLabel){
     await page.evaluate(id=>{
      const K=window.__g,B=K.campusStories.list().find(q=>q.id===id).building;
      for(const [bx,bz] of B.p)for(const [dx,dz] of [[2,0],[-2,0],[0,2],[0,-2],[3,3],[-3,-3],[5,0],[0,5]]){
@@ -23,7 +23,9 @@ module.exports=async({browser,base})=>{
      throw Error("No accessible exterior for "+id);
     },id);
     await page.locator("#campus-story-card select").selectOption(id);
-    await page.locator("#campus-story-card button").click();
+    const action=page.locator("#campus-story-card button");
+    if(resumeLabel)assert.equal(await action.innerText(),resumeLabel);
+    await action.click();
    }
    const story=page.locator("#campus-story-card"),board=page.locator("#ka-game-board");
    const report=board.getByRole("button",{name:/결과 보고|Report back/});
@@ -57,6 +59,33 @@ module.exports=async({browser,base})=>{
    await visitStory("arrival");
    await story.getByRole("button",{name:lang==="ko"?"이야기 계속":"Continue the story"}).click();
    assert.match(await story.innerText(),/E11/);
+   const pauseLabel=lang==="ko"?"진행 저장하고 보류":"Save and pause",resumeLabel=lang==="ko"?"이어서 하기":"Resume story";
+   await page.locator("#c-close").click();
+   await page.locator("#hx-quest").click();
+   await page.getByRole("button",{name:pauseLabel}).click();
+   const rows=page.locator("#gk-story-results");
+   const filter=page.getByRole("combobox",{name:lang==="ko"?"퀘스트 상태":"Quest status"});
+   await filter.selectOption("paused");
+   assert.equal(await rows.locator("article").count(),1);
+   assert.match(await rows.innerText(),/E11/);
+   await filter.selectOption("available");
+   const another=await page.evaluate(()=>__g.campusStories.list().find(q=>q.id==="math").title);
+   await page.locator("#gk-story-search").fill(another);
+   await rows.getByRole("button",{name:lang==="ko"?"퀘스트 수락":"Accept quest",exact:true}).first().click();
+   await page.getByRole("button",{name:pauseLabel}).click();
+   await page.reload({waitUntil:"commit"});
+   await page.waitForFunction(()=>window.__g?.campusStories?.status().ready,null,{timeout:120000});
+   await page.evaluate(()=>{__g.renderer.setSize(80,64,false);__g.closeCard();});
+   await page.locator("#hx-quest").click();
+   await filter.selectOption("paused");assert.equal(await rows.locator("article").count(),2);
+   const arrival=rows.locator("article").filter({hasText:"E11"});
+   await arrival.getByRole("button",{name:resumeLabel}).click();
+   assert.deepEqual(await page.evaluate(()=>{const a=__g.campusStories.status().active;return [a.id,a.step,a.building.b.d];}),["arrival",1,"E11"]);
+   await page.getByRole("button",{name:pauseLabel}).click();
+   await page.locator("#gk-menu-close").click();
+   await visitStory("arrival",resumeLabel);
+   assert.match(await story.innerText(),/2\/3/);
+   assert.equal(await page.evaluate(()=>__g.campusStories.status().paused),1);
    assert.deepEqual(errors,[]);
   }finally{await page.close();}
  }

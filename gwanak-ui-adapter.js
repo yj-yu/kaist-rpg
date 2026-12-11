@@ -51,6 +51,9 @@ K.onBuilt(()=>{
      const game=a.game?K.arcade?.game(a.game):null;
      sec.append(button(L("목적지 지도","Destination map"),()=>game?.point?focusDestination(null,game.point,game.location):focusDestination(a.building,a.building.c,a.location),true));
      const hint=document.createElement("p");hint.textContent=game?(game.outdoor?L("목적지 건물 옆 E 카드 또는 미니게임 메뉴에서 챌린지를 시작하세요.","Start the challenge beside the destination through E or the arcade menu."):L("실내 미니게임에서 성공해야 다음 이야기로 진행됩니다. 입구로 들어가 E를 눌러 주세요.","Win the indoor mini-game to continue. Enter the building and press E.")):L("목적지 건물 옆에서 E를 눌러 NPC와 대화하세요.","Press E beside the destination building to talk.");sec.append(hint);
+     sec.append(button(L("진행 저장하고 보류","Save and pause"),()=>{
+      storyCategory="";storyQuery="";storyPage=0;storyFilter="available";stories.pause();
+     }));
      sec.append(button(L("포기 (진행 초기화)","Abandon (reset progress)"),()=>{if(confirm(L("이 이야기의 진행을 초기화할까요?","Reset progress in this story?")))stories.cancel();}));
     }
     if(st.ready){
@@ -58,12 +61,17 @@ K.onBuilt(()=>{
      for(const [id,label] of Object.entries({"":["모든 유형","All categories"],...stories.categories})){const o=document.createElement("option");o.value=id;o.textContent=L(...label);cat.append(o);}
      cat.value=storyCategory;cat.onchange=()=>{storyCategory=cat.value;storyPage=0;showTab("quests");};
      const filter=document.createElement("select");filter.setAttribute("aria-label",L("퀘스트 상태","Quest status"));
-     for(const [id,label] of [["available",L("진행 가능","Available")],["all",L("모든 이야기","All stories")],["done",L("완료한 이야기","Completed")]]){const o=document.createElement("option");o.value=id;o.textContent=label;filter.append(o);}
+     for(const [id,label] of [["available",L("진행 가능","Available")],["paused",L("보류한 이야기","Paused stories")+" ("+st.paused+")"],["all",L("모든 이야기","All stories")],["done",L("완료한 이야기","Completed")]]){const o=document.createElement("option");o.value=id;o.textContent=label;filter.append(o);}
      filter.value=storyFilter;filter.onchange=()=>{storyFilter=filter.value;storyPage=0;showTab("quests");};sec.append(cat,filter);
      const lookup=document.createElement("input");lookup.type="search";lookup.id="gk-story-search";
      lookup.placeholder=L("이야기, NPC, 건물 검색","Search stories, NPCs or buildings");lookup.setAttribute("aria-label",lookup.placeholder);
      lookup.value=storyQuery;const rows=document.createElement("div");rows.id="gk-story-results";sec.append(lookup,rows);
-     const candidates=stories.list(storyCategory).filter(q=>storyFilter==="all"||(storyFilter==="done"?q.done:q.unlocked&&!q.done));
+     const candidates=stories.list(storyCategory).filter(q=>{
+      if(storyFilter==="paused")return q.pausedStep!=null;
+      if(storyFilter==="done")return q.done;
+      return storyFilter==="all"||(q.unlocked&&!q.done);
+     });
+     if(storyFilter==="available")candidates.sort((a,b)=>Number(b.pausedStep!=null)-Number(a.pausedStep!=null));
      lookup.oninput=()=>{storyQuery=lookup.value;storyPage=0;drawStories();};
      function drawStories(){
       rows.replaceChildren();
@@ -74,10 +82,10 @@ K.onBuilt(()=>{
        const row=document.createElement("article");row.className="gm-q"+(q.done?" done":"");
        const title=document.createElement("b");title.textContent=(q.done?"✓ ":q.unlocked?"":"🔒 ")+q.title;
        const intro=document.createElement("p");intro.textContent=q.intro;
-       const meta=document.createElement("small");meta.textContent=q.npc+" / "+q.location+" / "+q.total+L(" 단계"," stages")+" / "+q.xp+" XP";row.append(title,intro,meta);
+       const meta=document.createElement("small");const stages=q.pausedStep==null?q.total:L("보류 ","Paused ")+(q.pausedStep+1)+"/"+q.total;meta.textContent=q.npc+" / "+q.location+" / "+stages+L(" 단계"," stages")+" / "+q.xp+" XP";row.append(title,intro,meta);
        if(q.decision){const choice=document.createElement("small");choice.textContent=q.decision;row.append(choice);}
        if(!q.unlocked){const prereq=document.createElement("small");prereq.textContent=L("선행: ","Requires: ")+q.requires.join(", ");row.append(prereq);}
-       else if(!q.done&&!q.active){const start=button(L("퀘스트 수락","Accept quest"),()=>stories.start(q.id),true);start.disabled=!!st.active;row.append(start,button(L("시작 장소 지도","Start location map"),()=>focusDestination(q.building,q.building.c,q.location)));}
+       else if(!q.done&&!q.active){const start=button(q.pausedStep==null?L("퀘스트 수락","Accept quest"):L("이어서 하기","Resume story"),()=>stories.start(q.id),true);start.disabled=!!st.active;row.append(start,button(q.pausedStep==null?L("시작 장소 지도","Start location map"):L("재개 장소 지도","Resume location map"),()=>focusDestination(q.building,q.building.c,q.location)));}
        rows.append(row);
       }
       if(!all.length){const empty=document.createElement("p");empty.textContent=L("이 조건의 이야기가 없어요. 다른 유형이나 상태를 선택해 보세요.","No matching stories. Try another category or status.");rows.append(empty);}
@@ -163,7 +171,7 @@ K.onBuilt(()=>{
      if(q){const qtext=document.createElement("p");qtext.textContent=q.intro;row.append(qtext);
       if(q.done){const done=document.createElement("small");done.textContent=L("✓ 스토리 완료","✓ Story completed");row.append(done);}
       else if(q.active){row.append(button(L("진행 중인 스토리","Active story"),()=>showTab("quests")));}
-      else{const start=button(q.unlocked?L("스토리 수락","Accept story"):L("첫 스토리 완료 후 해금","Unlocked after first story"),()=>{if(K.campusStories.start(q.id)){storyCategory="clubroom";storyPage=0;showTab("quests");}},true);start.disabled=!q.unlocked||!!active;row.append(start);}
+      else{const start=button(!q.unlocked?L("첫 스토리 완료 후 해금","Unlocked after first story"):q.pausedStep!=null?L("이어서 하기","Resume story"):L("스토리 수락","Accept story"),()=>{if(K.campusStories.start(q.id)){storyCategory="clubroom";storyPage=0;showTab("quests");}},true);start.disabled=!q.unlocked||!!active;row.append(start);}
      }
      details.append(row);
     }
@@ -203,7 +211,7 @@ K.onBuilt(()=>{
     const hint=document.createElement("p");hint.textContent=g.hint;
     const meta=document.createElement("small");meta.textContent=L("성공 횟수 ","Clears ")+g.clears+" / "+g.first+" XP / "+L("반복 ","Repeat ")+g.repeat+" XP";
     const play=button(L("연구 미니게임 시작","Play research game"),()=>{closeMenu();K.arcade.openGame(g.id);},true);play.disabled=!g.near;row.append(title,hint,meta,play);
-    if(q){const p=document.createElement("p");p.textContent=q.intro;row.append(p);if(q.done){const d=document.createElement("small");d.textContent=L("✓ 연구 스토리 완료","✓ Research story completed");row.append(d);}else if(q.active)row.append(button(L("진행 중인 연구","Active research"),()=>showTab("quests")));else{const start=button(L("연구 퀘스트 수락","Accept research quest"),()=>{if(K.campusStories.start(q.id)){storyCategory="lab";storyPage=0;showTab("quests");}},true);start.disabled=!q.unlocked||!!active;row.append(start);}}
+    if(q){const p=document.createElement("p");p.textContent=q.intro;row.append(p);if(q.done){const d=document.createElement("small");d.textContent=L("✓ 연구 스토리 완료","✓ Research story completed");row.append(d);}else if(q.active)row.append(button(L("진행 중인 연구","Active research"),()=>showTab("quests")));else{const start=button(q.pausedStep!=null?L("이어서 하기","Resume story"):L("연구 퀘스트 수락","Accept research quest"),()=>{if(K.campusStories.start(q.id)){storyCategory="lab";storyPage=0;showTab("quests");}},true);start.disabled=!q.unlocked||!!active;row.append(start);}}
     details.append(row);
    };
    const populate=()=>{const term=labSearch.trim().toLowerCase(),pool=labs.filter(l=>(labDept==="all"||l.department===labDept)&&(labFilter==="all"||(labFilter==="published"&&l.precision!=="hub")||(labFilter==="hub"&&l.precision==="hub")||(labFilter==="near"&&l.near))&&(!term||[l.name,l.department,l.field,l.location,l.id].join(" ").toLowerCase().includes(term)));

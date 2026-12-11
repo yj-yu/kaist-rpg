@@ -14,9 +14,24 @@ K.onBuilt(()=>{
  }
  let quests=[],byId=new Map(),bySite=new Map(),ready=false;
  const saveKey="kaist.campus-stories.v1";
- let state={active:null,step:0,decision:null};
- try{const a=JSON.parse(localStorage.getItem(saveKey)||"null");if(a&&typeof a.active==="string"&&Number.isSafeInteger(a.step)&&a.step>=0)state={active:a.active,step:a.step,decision:Array.isArray(a.decision)&&a.decision.length===2&&a.decision.every(x=>typeof x==="string")?a.decision:null};}catch(_){}
- const save=()=>{try{localStorage.setItem(saveKey,JSON.stringify(state));}catch(_){}};
+ const emptyProgress=()=>({active:null,step:0,decision:null});
+ let state=emptyProgress();
+ const paused=new Map();
+ function readProgress(value){
+  if(!value||typeof value.active!=="string"||!Number.isSafeInteger(value.step)||value.step<0)return null;
+  const d=value.decision;
+  return {active:value.active,step:value.step,decision:Array.isArray(d)&&d.length===2&&d.every(x=>typeof x==="string")?d:null};
+ }
+ try{
+  const saved=JSON.parse(localStorage.getItem(saveKey)||"null");
+  state=readProgress(saved)||emptyProgress();
+  for(const value of Array.isArray(saved?.paused)?saved.paused:[]){
+   const p=readProgress(value);
+   if(p&&p.active!==state.active)paused.set(p.active,p);
+  }
+ }catch(_){}
+ // Store the tracked story and bookmarks in the same write, including old single-story saves.
+ const save=()=>{try{localStorage.setItem(saveKey,JSON.stringify({...state,paused:[...paused.values()]}));}catch(_){}};
  const done=q=>!!S.done[PREFIX+q.id];
  const unlocked=q=>q.requires.every(id=>byId.has(id)&&done(byId.get(id)));
  const active=()=>byId.get(state.active)||null;
@@ -28,14 +43,28 @@ K.onBuilt(()=>{
  const changed=()=>K.emit("campusStory",status());
  function status(){
   const q=active(),s=q?.steps[state.step],B=s&&buildings.get(s.site);
-  return {ready,total:quests.length,completed:quests.filter(done).length,active:q?{id:q.id,title:P(q.title),npc:P(q.npc),step:state.step,total:q.steps.length,building:B,location:clubLocation(q,B),club:q.club||null,lab:q.lab||null,text:P(s.text),game:s.game||null,decision:state.decision?P(state.decision):null,xp:reward(q)}:null};
+  return {ready,total:quests.length,paused:paused.size,completed:quests.filter(done).length,active:q?{id:q.id,title:P(q.title),npc:P(q.npc),step:state.step,total:q.steps.length,building:B,location:clubLocation(q,B),club:q.club||null,lab:q.lab||null,text:P(s.text),game:s.game||null,decision:state.decision?P(state.decision):null,xp:reward(q)}:null};
  }
- function list(category){return quests.filter(q=>!category||q.category===category).map(q=>({id:q.id,category:q.category,club:q.club||null,lab:q.lab||null,title:P(q.title),npc:P(q.npc),intro:P(q.steps[0].text),done:done(q),unlocked:unlocked(q),active:state.active===q.id,requires:q.requires.map(id=>P(byId.get(id).title)),building:buildings.get(q.steps[0].site),location:clubLocation(q,buildings.get(q.steps[0].site)),total:q.steps.length,xp:reward(q),decision:Array.isArray(S.done[PREFIX+"decision:"+q.id])?P(S.done[PREFIX+"decision:"+q.id]):null}));}
+ function list(category){
+  return quests.filter(q=>!category||q.category===category).map(q=>{
+   const bookmark=paused.get(q.id),stage=q.steps[bookmark?.step??0],building=buildings.get(stage.site);
+   const decision=bookmark?.decision||S.done[PREFIX+"decision:"+q.id];
+   return {id:q.id,category:q.category,club:q.club||null,lab:q.lab||null,title:P(q.title),npc:P(q.npc),
+    intro:P(stage.text),done:done(q),unlocked:unlocked(q),active:state.active===q.id,pausedStep:bookmark?.step??null,
+    requires:q.requires.map(id=>P(byId.get(id).title)),building,location:clubLocation(q,building),
+    total:q.steps.length,xp:reward(q),decision:Array.isArray(decision)?P(decision):null};
+  });
+ }
  function start(id){
   const q=byId.get(id);if(!q||done(q)||!unlocked(q)||state.active||!available())return false;
-  state={active:id,step:0,decision:null};save();changed();return true;
+  state=paused.get(id)||{active:id,step:0,decision:null};
+  paused.delete(id);save();changed();return true;
  }
- function cancel(){if(!active())return false;state={active:null,step:0,decision:null};save();changed();return true;}
+ function pause(){
+  if(!active())return false;
+  paused.set(state.active,state);state=emptyProgress();save();changed();return true;
+ }
+ function cancel(){if(!active())return false;state=emptyProgress();save();changed();return true;}
  // Deterministically alternate correct answer positions by quest and step.
  function choices(q,step){const s=q.steps[step];if(s.game)return [];if(!s.correct)return [step===q.steps.length-1?L("이야기 마무리","Finish the story"):L("이야기 계속","Continue the story")];
   const a=[P(s.correct),P(s.wrong)],flip=(q.id.split("").reduce((n,c)=>n+c.charCodeAt(0),0)+step)%2;return flip?a.reverse():a;}
@@ -53,7 +82,7 @@ K.onBuilt(()=>{
   const end=outcome?P(outcome):L("다음 장소에서 이야기가 이어집니다.","The story continues at the next location.");
   state.step++;
   if(state.step===q.steps.length){
-   if(state.decision)S.done[PREFIX+"decision:"+q.id]=state.decision;state={active:null,step:0,decision:null};S.done[PREFIX+q.id]=1;R.addXP(reward(q),P(q.title));save();
+   if(state.decision)S.done[PREFIX+"decision:"+q.id]=state.decision;state=emptyProgress();S.done[PREFIX+q.id]=1;R.addXP(reward(q),P(q.title));save();
    K.toast?.(L("스토리 완료: ","Story complete: ")+P(q.title)+" +"+reward(q)+" XP",true);
   }else{save();K.toast?.(L("다음 목표: ","Next objective: ")+clubLocation(q,buildings.get(q.steps[state.step].site)),true);}
   changed();return {ending:end,done:done(q)};
@@ -71,7 +100,10 @@ K.onBuilt(()=>{
   data.quests.forEach(visit);
   quests=data.quests;byId=lookup;bySite=new Map();
   for(const q of quests){const B=buildings.get(q.steps[0].site);if(!bySite.has(B))bySite.set(B,[]);bySite.get(B).push(q);}
-  if(!active()||done(active())||!unlocked(active())||state.step>=active().steps.length){state={active:null,step:0,decision:null};save();}
+  const valid=p=>{const q=byId.get(p.active);return q&&!done(q)&&unlocked(q)&&p.step<q.steps.length;};
+  if(!valid(state))state=emptyProgress();
+  for(const [id,p] of paused)if(!valid(p))paused.delete(id);
+  save();
   ready=true;changed();
  }
  function attach(B,previousEnding){
@@ -103,20 +135,34 @@ K.onBuilt(()=>{
     if(focused){box.tabIndex=-1;box.focus();}
    })));
   }else{
-   const candidates=(bySite.get(B)||[]).filter(q=>!done(q)&&unlocked(q));
-   if(!candidates.length||q)return;
+   if(q)return;
+   const candidates=[];
+   for(const [id,bookmark] of paused){
+    const quest=byId.get(id);
+    if(buildings.get(quest.steps[bookmark.step].site)===B)candidates.push(quest);
+   }
+   candidates.push(...(bySite.get(B)||[]).filter(q=>!paused.has(q.id)&&!done(q)&&unlocked(q)));
+   if(!candidates.length)return;
    box.append(el("strong",L("📜 이곳의 이야기 (창작)","📜 Stories here (fictional)")));
    const select=document.createElement("select");select.setAttribute("aria-label",L("이야기 선택","Choose a story"));
-   for(const q of candidates){const o=el("option",P(q.title));o.value=q.id;select.append(o);}
-   const preview=el("p","");const update=()=>{const s=byId.get(select.value);preview.textContent=P(s.npc)+": "+P(s.steps[0].text);};select.addEventListener("change",update);update();
-   box.append(select,preview,btn(L("퀘스트 수락","Accept quest"),()=>{if(start(select.value))attach(B);}));
+   for(const q of candidates){
+    const o=el("option",(paused.has(q.id)?L("보류: ","Paused: "):"")+P(q.title));o.value=q.id;select.append(o);
+   }
+   const preview=el("p",""),startButton=btn("",()=>{if(start(select.value))attach(B);});
+   const update=()=>{
+    const quest=byId.get(select.value),bookmark=paused.get(quest.id);
+    preview.textContent=P(quest.npc)+": "+P(quest.steps[bookmark?.step??0].text);
+    startButton.textContent=bookmark?L("이어서 하기","Resume story"):L("퀘스트 수락","Accept quest");
+   };
+   select.addEventListener("change",update);update();box.append(select,preview,startButton);
+
   }
   box.querySelector("strong")?.setAttribute("tabindex","-1");
   row.before(box);return box;
  }
  K.on("visit",({B})=>{Promise.resolve().then(()=>attach(B));});
  K.on("arcadeWin",({id,site,room})=>{const q=active(),s=q?.steps[state.step],g=window.KaistArcadeRules?.byId.get(id);if(!q||done(q)||s?.game!==id||s.site!==site||g?.room!==room||!available()||!(K.arcade?.at?K.arcade.at(id):K.arcade?.room()?.id===room))return;advance(q,s,s.ending);});
- K.campusStories={status,list,start,cancel,answer,choices:(id,step)=>{const q=byId.get(id);return q?.steps[step]?choices(q,step):[];},categories:CATS,load};
+ K.campusStories={status,list,start,pause,cancel,answer,choices:(id,step)=>{const q=byId.get(id);return q?.steps[step]?choices(q,step):[];},categories:CATS,load};
  fetch("content/campus-stories.json"+VERSION).then(r=>{if(!r.ok)throw Error(r.status);return r.json();}).then(load).catch(e=>console.warn("campus stories",e));
 });
 })();
