@@ -28,10 +28,22 @@ module.exports = async ({ browser, base, out }) => {
   let s = await page.evaluate(() => ({ i: KRPG.outings.state.cur?.i, w: KRPG.wallet.balance() }));
   if (s.i !== 1 || w0 - s.w !== r.cost + 8000) throw Error("pay " + JSON.stringify([w0, s, r]));
   await closeAll();
+  // A repeated arrival notification while the scene is pending must not skip the next conversation.
+  await page.evaluate(() => {
+    let repeated = false;
+    KRPG.on("busRide", e => {
+      if (e?.to !== "kaist" || repeated) return;
+      repeated = true;
+      KRPG.emit("busRide", e);
+    });
+  });
   const back = await page.evaluate(() => KRPG.transit.ride("kaist"));
   if (!back.ok) throw Error("back");
   await page.waitForFunction(() => KRPG.outings.state.cur?.i === 2, null, { timeout: 10000 });
   await closeAll();
+  await page.waitForTimeout(1200);
+  const pending = await page.evaluate(() => ({ i: KRPG.outings.state.cur?.i, done: KRPG.outings.state.done.kalguksu }));
+  if (pending.i !== 2 || pending.done) throw Error("duplicate arrival skipped conversation " + JSON.stringify(pending));
   const xp0 = await page.evaluate(() => KRPG.rpg.state.xp);
   await page.evaluate(() => KRPG.specials.open("oracle"));
   await page.waitForTimeout(300);

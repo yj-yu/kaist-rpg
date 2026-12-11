@@ -72,12 +72,26 @@
     }
     function start(id) {
       const s = story(id); if (!s || S.cur) return false;
-      S.cur = { id, i: 0 }; save();
+      S.cur = { id, i: 0 }; shown = null; save();
       K.toast?.(`${s.ic} ` + L(`나들이 시작: ${s.n}`, `Outing started: ${s.en}`), true);
       K.refreshGoals?.(); open(); return true;
     }
     // 장면: 다른 창이 다 닫히면 띄운다
-    function scene(fn) { const tryShow = () => { if (document.querySelector("dialog[open]") || K.transit?.riding) return setTimeout(tryShow, 400); fn(); }; setTimeout(tryShow, 300); }
+    let pendingScene = null;
+    function scene(fn) {
+      const progress = S.cur, i = progress?.i;
+      if (!progress || (pendingScene?.progress === progress && pendingScene.i === i)) return;
+      const job = { progress, i };
+      pendingScene = job;
+      const tryShow = () => {
+        if (pendingScene !== job) return;
+        if (S.cur !== progress || progress.i !== i) { pendingScene = null; return; }
+        if (document.querySelector("dialog[open]") || K.transit?.riding) return setTimeout(tryShow, 400);
+        pendingScene = null;
+        fn();
+      };
+      setTimeout(tryShow, 300);
+    }
     function advance(note) {
       const s = cur(); if (!s) return;
       const st = step();
@@ -136,7 +150,7 @@
       const st = step(); if (st?.k !== "go") return;
       const p = place(st.to), q = K.player?.pos; if (!p || !q) return;
       const key = S.cur.id + ":" + S.cur.i;
-      if (Math.hypot(p.x - q.x, p.z - q.z) < 90) { if (shown !== key && !document.querySelector("dialog[open]") && !K.transit?.riding) arrive(); }
+      if (Math.hypot(p.x - q.x, p.z - q.z) < 90) { if (shown !== key && !(pendingScene?.progress === S.cur && pendingScene.i === S.cur.i) && !document.querySelector("dialog[open]") && !K.transit?.riding) arrive(); }
       else if (shown === key) shown = null;
     });
     (K.goalHooks = K.goalHooks || []).push(() => {
