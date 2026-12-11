@@ -29,22 +29,40 @@
     if (bridge) sidewalk = Math.min(sidewalk, 1.8);
     // Raised planted median on wide urban arterials (대덕대로, 계룡로, 한밭대로 등), painted
     // double centre line otherwise.
-    let median = !motorway && !bridge && rank >= 3 && width >= 20 ? (width >= 30 ? 3 : 2) : 0;
+    // 거리뷰(둔산로, 둔산중로, 문예로, 중앙로 등 폭 20~28 m 간선)는 대부분 화단 없이 겹 황색선 위에
+    // 무단횡단 방지 울타리나 시선유도봉을 세운다. 화단 분리대는 30 m 넘는 대로에만 둔다.
+    let median = !motorway && !bridge && rank >= 3 && width >= 30 ? 3 : 0;
     // Surveyed corridor data (street view, OSM lanes) overrides the estimates.
     // window.KaistDaejeonCorridors.forRoad(id) → {lanes (per direction), median:{type,width},
     // sidewalk:{width,paving}, trees:{species,spacing,side}, lamp, brt, underpass, elevated}
     const corridor = window.KaistDaejeonCorridors?.forRoad?.(road.id) || null;
     if (corridor?.sidewalk && Number.isFinite(corridor.sidewalk.width)) sidewalk = clamp(corridor.sidewalk.width, 0, 8);
-    if (corridor?.median && Number.isFinite(corridor.median.width))
-      median = corridor.median.type === "none" ? 0 : clamp(corridor.median.width, 0, 12);
+    const LINE = { none: 1, fence: 1, barrier: 1, guardrail: 1, posts: 1, delineator: 1, line: 1, paint: 1, painted: 1 };
+    const ctype = corridor?.median?.type;
+    if (ctype in LINE) median = 0;
+    else if (corridor?.median && Number.isFinite(corridor.median.width)) median = clamp(corridor.median.width, 0, 12);
     // Surveyed lane counts widen carriageways that the source map under-reports (한밭대로 ~40 m).
     if (corridor?.lanes > 0 && !bridge) width = Math.max(width, Math.min(50, 2 * corridor.lanes * 3.3 + median + .8));
     // Lanes of about 3.3 m per direction after the median and gutters.
     const perDir = corridor?.lanes > 0 ? corridor.lanes : Math.max(1, Math.round((width / 2 - median / 2 - .35) / 3.3));
     const lanes = motorway && !(corridor?.lanes > 0) ? Math.max(2, 2 * Math.round(width / 7.2)) : width >= 6.2 || corridor?.lanes ? 2 * perDir : 1;
     const tree = corridor?.trees ? corridor.trees.side !== "none" && sidewalk >= 1.5 : sidewalk >= 2.5;
-    return { type, rank, width, half: width / 2, sidewalk, median, lanes, bridge, motorway,
+    // 분리대 없는 4차로 넘는 간선의 가운데 시설: "fence"(무단횡단 방지 울타리), "posts"(시선유도봉), "none".
+    let centre = "none";
+    if (!median && !motorway && !bridge && lanes >= 4 && rank >= 3) {
+      if (ctype === "fence" || ctype === "barrier" || ctype === "guardrail") centre = "fence";
+      else if (ctype === "posts" || ctype === "delineator") centre = "posts";
+      else if (!(ctype in LINE)) { const h = idHash(road.id, road.p?.[0]); centre = h < .55 ? "fence" : h < .85 ? "posts" : "none"; }
+    }
+    return { type, rank, width, half: width / 2, sidewalk, median, centre, lanes, bridge, motorway,
       tree, lit: corridor?.lamp ? corridor.lamp !== "none" : rank >= 2, corridor };
+  }
+  // Same value for every tile piece of one road (ids are shared across tiles).
+  function idHash(id, p) {
+    if (id == null) return p ? hash(Math.round(p[0] / 50), Math.round(p[1] / 50), 9) : .5;
+    let h = 2166136261;
+    for (const ch of String(id)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    return ((h >>> 0) % 10007) / 10007;
   }
 
   // Polyline runs with cumulative distance.

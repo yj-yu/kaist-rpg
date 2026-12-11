@@ -338,11 +338,13 @@ float rdN(vec2 p) {
     if (palettes.has(T)) return palettes.get(T);
     const C = h => new T.Color(h);
     const p = {
-      asphalt: C("#4f5256"), paint: C("#e9e7e0"), yellow: C("#e8b437"), blue: C("#2f62b8"),
+      // 거리뷰 낮 화면의 아스팔트는 중간 회색(sRGB 120~140): 예전 값은 너무 검었다.
+      asphalt: C("#6d6f72"), paint: C("#e9e7e0"), yellow: C("#e8b437"), blue: C("#2f62b8"),
       curb: C("#b4b2ab"), edge: C("#9c9a93"), grass: C("#56733f"), soil: C("#6e6252"),
       tactile: C("#e0b62a"), deck: C("#a9a7a1"), iron: C("#4a4744"),
       // 보도블록: 회색, 적갈색, 황토, 짙은 회색
-      pavers: [C("#a6a39c"), C("#a8877c"), C("#b3a283"), C("#8d8e90"), C("#a6a39c")],
+      // 둔산, 중앙로 거리뷰는 대부분 밝은 회색 블록이고 적갈색, 황토색은 일부 길에만 있다.
+      pavers: [C("#aaa8a2"), C("#a3a19d"), C("#a8877c"), C("#b2a690"), C("#93939a"), C("#aaa8a2")],
     };
     palettes.set(T, p);
     return p;

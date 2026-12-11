@@ -1,6 +1,7 @@
 /* Street furniture for the streamed Daejeon tiles: street lights, traffic and pedestrian
    signals, bus shelters with stop names, guard fences, bollards, hydrants, bins, utility
-   poles with overhead lines, road name plates and overhead guide signs.
+   poles with overhead lines, road name plates, overhead guide signs, centre-line fences or
+   delineator posts, and Line 1 subway entrance canopies.
    Positions come from content/daejeon/street (Overture base points, © OpenStreetMap
    contributors) and from the shared road cross-section (KaistDaejeonStreet.profile).
    Pole spacing, mast arm reach and sign layout follow common Korean practice
@@ -30,6 +31,19 @@
     [127.5710, 36.3060, "옥천", "Okcheon"], [127.4900, 36.6400, "청주", "Cheongju"],
     [127.4880, 36.1080, "금산", "Geumsan"], [127.3540, 36.3040, "가수원", "Gasuwon"],
     [127.4340, 36.3590, "대전IC", "Daejeon IC"], [127.4100, 36.3590, "갑천", "Gapcheon"],
+  ].map(([lon, lat, ko, en]) => ({ x: (lon - 127.361) * 111320 * Math.cos(36.37 * Math.PI / 180), z: (36.37 - lat) * 110574, ko, en }));
+
+  // 대전 도시철도 1호선 역(Overture base/infrastructure subway_station 점, © OpenStreetMap contributors).
+  // 출입구 자리는 자료에 없어서 역 점에서 가장 가까운 큰 교차로의 모퉁이 보도에 둔다(추정).
+  const STATIONS = [
+    [127.45869, 36.31699, "판암", "Panam"], [127.44895, 36.31958, "신흥", "Sinheung"], [127.44289, 36.32941, "대동", "Daedong"],
+    [127.43336, 36.33135, "대전역", "Daejeon Station"], [127.4259, 36.32859, "중앙로", "Jungang-ro"], [127.41956, 36.32478, "중구청", "Jung-gu Office"],
+    [127.41251, 36.32238, "서대전네거리", "Seodaejeon Negeori"], [127.40506, 36.3284, "오룡", "Oryong"], [127.39326, 36.3382, "용문", "Yongmun"],
+    [127.38466, 36.34595, "탄방", "Tanbang"], [127.38658, 36.35144, "시청", "City Hall"], [127.38161, 36.3576, "정부청사", "Government Complex"],
+    [127.37278, 36.35765, "갈마", "Galma"], [127.36446, 36.35834, "월평", "Wolpyeong"], [127.35455, 36.35455, "갑천", "Gapcheon"],
+    [127.34164, 36.3537, "유성온천", "Yuseong Spa"], [127.33071, 36.35663, "구암", "Guam"], [127.32149, 36.35941, "현충원", "National Cemetery"],
+    [127.3179, 36.36683, "월드컵경기장", "World Cup Stadium"], [127.31789, 36.37411, "노은", "Noeun"], [127.31953, 36.38411, "지족", "Jijok"],
+    [127.3148, 36.39194, "반석", "Banseok"],
   ].map(([lon, lat, ko, en]) => ({ x: (lon - 127.361) * 111320 * Math.cos(36.37 * Math.PI / 180), z: (36.37 - lat) * 110574, ko, en }));
 
   // ---------- data loader ----------
@@ -189,6 +203,17 @@
       ctx.fillStyle = "#ffb21e"; fit(ctx, name, h * .26, w * .92); ctx.fillText(name, w * .04, h * .2);
       ctx.fillStyle = "#6ef06a"; fit(ctx, "버스 도착 정보", h * .22, w * .92, "600"); ctx.fillText("버스 도착 정보", w * .04, h * .52);
       ctx.fillStyle = "#ffb21e"; fit(ctx, "곧 도착  잠시 후 도착", h * .2, w * .92, "600"); ctx.fillText("곧 도착  잠시 후 도착", w * .04, h * .8);
+    },
+    metro: (no, ko, en) => (ctx, w, h) => {
+      // 대전 도시철도 출입구 간판: 짙은 남색 바탕, 왼쪽 번호 원, 지하철과 역 이름.
+      ctx.fillStyle = "#123c7a"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(h * .5, h * .5, h * .36, 0, TAU); ctx.fill();
+      ctx.fillStyle = "#123c7a"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      fit(ctx, String(no), h * .5, h * .6); ctx.fillText(String(no), h * .5, h * .53);
+      ctx.fillStyle = "#fff"; ctx.textAlign = "left";
+      const label = "지하철 " + ko + (ko.endsWith("역") ? "" : "역");
+      fit(ctx, label, h * .42, w - h * 1.15); ctx.fillText(label, h * 1.02, h * .36);
+      ctx.fillStyle = "#cfe0f5"; fit(ctx, "Metro " + en, h * .24, w - h * 1.15, "600"); ctx.fillText("Metro " + en, h * 1.02, h * .76);
     },
     roadName: (ko, en) => (ctx, w, h) => {
       ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, w, h);
@@ -502,11 +527,50 @@
     W.cyl(0, .1, 0, .055, .05, 3.3, 6, GALV);
   }
 
+  function metroEntrance(W, glass, sign, x, y, z, yaw, no, station) {
+    // 지하철 출입구 덮개: 화강석 난간 위에 흰 철골, 둥근 유리 지붕. local -z 쪽이 열린 입구.
+    W.at(x, y, z, yaw);
+    const L = 6.4, hw = 1.3, eave = 2.45, apex = 2.95, white = "#eceeee", granite = "#a3a19b";
+    W.box(0, .04, 0, hw * 2 + .3, .12, L + .3, granite);
+    W.box(0, .11, .2, hw * 2 - .3, .02, L - .6, "#2c2d2f");
+    for (const sx of [-1, 1]) {
+      W.box(sx * hw, .5, .1, .22, .9, L - .2, granite);
+      W.box(sx * hw, .97, .1, .26, .06, L - .1, "#8f8d87");
+      for (let k = 0; k <= 4; k++) W.cyl(sx * hw, .95, -L / 2 + .15 + k * (L - .3) / 4, .055, .055, eave - .95, 6, white, false);
+      W.box(sx * hw, eave, 0, .1, .1, L, white);
+    }
+    W.box(0, 1.05, L / 2 - .05, hw * 2, .1, .1, white);
+    for (let k = 0; k <= 4; k++) {
+      const zz = -L / 2 + .15 + k * (L - .3) / 4;
+      W.bar([-hw, eave, zz], [-hw * .55, apex - .1, zz], .04, white, 4).bar([-hw * .55, apex - .1, zz], [0, apex, zz], .04, white, 4)
+        .bar([0, apex, zz], [hw * .55, apex - .1, zz], .04, white, 4).bar([hw * .55, apex - .1, zz], [hw, eave, zz], .04, white, 4);
+    }
+    W.box(0, apex + .02, 0, .08, .06, L, white);
+    // 입구 간판 받침.
+    W.box(0, eave - .22, -L / 2 + .02, hw * 2 + .1, .5, .08, "#123c7a");
+    if (glass) {
+      const r = [[-hw, eave], [-hw * .55, apex - .1], [0, apex], [hw * .55, apex - .1], [hw, eave]];
+      for (let i = 1; i < r.length; i++) glass.quad(x, y, z, yaw, [[r[i - 1][0], r[i - 1][1], -L / 2], [r[i][0], r[i][1], -L / 2], [r[i][0], r[i][1], L / 2], [r[i - 1][0], r[i - 1][1], L / 2]]);
+      for (const sx of [-1, 1]) glass.panel(x, y, z, yaw, [sx * hw, 1.0, -L / 2 + .1], [sx * hw, 1.0, L / 2], eave - 1.05);
+      glass.panel(x, y, z, yaw, [-hw, 1.1, L / 2], [hw, 1.1, L / 2], eave - 1.1);
+    }
+    if (sign) {
+      const cell = sign.cell(512, 96, painters.metro(no, station.ko, station.en), "m" + no + station.ko);
+      sign.quad(x, y, z, yaw, [0, eave - .22, -L / 2 - .025], [0, 0, -1], hw * 2, .45, cell);
+    }
+  }
+
   // Glass and sign quad writers.
   function glassWriter() {
     const pos = [];
     return {
       pos,
+      // Any local quad (four corners).
+      quad(x, y, z, yaw, q) {
+        const c = Math.cos(yaw), s = Math.sin(yaw);
+        const p = q.map(([lx, ly, lz]) => [x + c * lx + s * lz, y + ly, z - s * lx + c * lz]);
+        for (const i of [0, 1, 2, 0, 2, 3]) pos.push(...p[i]);
+      },
       panel(x, y, z, yaw, a, b, h) {
         const c = Math.cos(yaw), s = Math.sin(yaw);
         const P = (lx, ly, lz) => [x + c * lx + s * lz, y + ly, z - s * lx + c * lz];
@@ -548,7 +612,7 @@
     const fine = !!detail && !K.mobile;
     const W = writer(S.rgb);
     W.lo = !fine;
-    const debug = { signals: [], shelters: [], poles: [], guides: [], names: [], stops: [] };
+    const debug = { signals: [], shelters: [], poles: [], guides: [], names: [], stops: [], metro: [] };
     const lights = [], taken = occupancy(), poolSpots = [];
     const at = fine ? atlas() : null, sign = at ? signWriter(at) : null, glass = fine ? glassWriter() : null;
     const wirePos = [];
@@ -586,6 +650,34 @@
     }
     // Arm-relative point: along the arm d metres, lateral offset l (+ = right of outward direction).
     const armPoint = (j, a, d, l) => [j.x + a.dx * d - a.dz * l, j.z + a.dz * d + a.dx * l];
+
+    // ----- subway entrances (지하철 출입구) at the junction nearest each Line 1 station -----
+    for (const stn of STATIONS) {
+      if (stn.x < x0 - 160 || stn.x > x0 + size + 160 || stn.z < z0 - 160 || stn.z > z0 + size + 160) continue;
+      let best = null, bd = 150;
+      for (const j of st.junctions) {
+        if (j.roads.filter(r => r.prof.rank >= 2 && r.prof.sidewalk >= 2.5).length < 2) continue;
+        const d = Math.hypot(j.x - stn.x, j.z - stn.z);
+        if (d < bd) { bd = d; best = j; }
+      }
+      if (!best) continue;
+      let no = 1;
+      for (const a of arms(best).slice(0, 4)) {
+        // Right of each outward arm: the four arms give the four corners. Clear of the tree line
+        // (curb + 0.7~1.1 m) and back from the curb like the real canopies.
+        const p = a.s.prof, side = 1;
+        if (p.sidewalk < 3.5) { no++; continue; }
+        const lat = p.half + 2.75;
+        const [ex, ez] = armPoint(best, a, best.radius + 13, side * lat);
+        no++;
+        if (blocked(ex, ez, 1.6) || st.onCarriageway(ex, ez, 1.2) || taken.hits(ex, ez, 3.5)) continue;
+        const [fx, fz] = armPoint(best, a, best.radius + 16, side * lat);
+        if (blocked(fx, fz, 1.4) || st.onCarriageway(fx, fz, 1.2)) continue;
+        metroEntrance(W, glass, sign, ex, ground(ex, ez) + .2, ez, yawOf(a.dx, a.dz), no - 1, stn);
+        for (const u of [-2.5, 0, 2.5]) taken.add(ex + a.dx * u, ez + a.dz * u, 1.8);
+        stats.metro = (stats.metro || 0) + 1; debug.metro.push([+ex.toFixed(1), +ez.toFixed(1), +yawOf(a.dx, a.dz).toFixed(2), stn.ko]);
+      }
+    }
 
     // ----- signals at junctions -----
     const signalJunctions = [];
@@ -888,22 +980,34 @@
       }
     }
 
-    // ----- centre-line pedestrian barrier (무단횡단 방지 울타리) on undivided 4+ lane roads -----
+    // ----- centre-line pedestrian barrier (무단횡단 방지 울타리) or delineator posts (시선유도봉)
+    // on undivided 4+ lane roads. Street view (둔산로, 문예로, 중앙로): black posts with yellow
+    // reflective bands and dark rails about 1 m tall; posts are orange with white bands, ~2.5 m apart.
     for (const s of st.list) {
-      const p = s.prof;
-      if (p.rank < 3 || p.lanes < 4 || p.median > 0 || p.bridge || p.motorway) continue;
-      const step = fine ? 2 : 6;
+      const p = s.prof, kind = p.centre || (p.rank >= 3 && p.lanes >= 4 && !p.median && !p.bridge && !p.motorway ? "fence" : "none");
+      if (kind === "none" || p.median > 0 || p.bridge || p.motorway) continue;
+      if (kind === "posts" && !fine) continue;
+      const step = kind === "posts" ? 2.5 : fine ? 2 : 6;
       let prev = null;
       KS.along(s, 0, step, (x, z) => {
         const ok = inTile(x, z) && outside(x, z) && !nearCrossing(x, z, p.half + 4) &&
           !st.junctions.some(j => Math.hypot(j.x - x, j.z - z) < j.radius + 7) && !buildings.at(x, z);
+        if (kind === "posts") {
+          if (!ok) return;
+          const y0 = ground(x, z);
+          W.at(x, y0, z, 0).cyl(0, 0, 0, .09, .09, .06, 6, "#2a2b2d")
+            .cyl(0, .04, 0, .05, .04, .72, 6, "#e0571f")
+            .cyl(0, .5, 0, .052, .052, .07, 6, "#eef0ee").cyl(0, .64, 0, .049, .049, .07, 6, "#eef0ee");
+          return;
+        }
         if (ok && prev) {
           const y0 = ground(x, z);
           const L = Math.hypot(x - prev[0], z - prev[1]), yaw = yawOf((z - prev[1]) / L, -(x - prev[0]) / L);
           const mx = (x + prev[0]) / 2, mz = (z + prev[1]) / 2;
-          W.at(mx, y0, mz, yaw).box(0, .45, 0, L, .08, .06, "#f2c418").box(0, .85, 0, L, .07, .06, "#f3f3ef")
-            .box(L / 2, .45, 0, .09, 1, .09, "#f3f3ef");
-          if (fine) W.box(0, .65, 0, L, .3, .015, "#e9e7df");
+          W.at(mx, y0, mz, yaw).box(0, .95, 0, L, .06, .06, "#2b2d30").box(0, .3, 0, L, .05, .05, "#2b2d30")
+            .box(L / 2, .5, 0, .08, 1.02, .08, "#26282b").box(L / 2, .84, 0, .085, .12, .085, "#f2c21a")
+            .box(L / 2, .62, 0, .085, .07, .085, "#f2c21a");
+          if (fine) W.box(0, .62, 0, L, .035, .035, "#3a3d41");
         }
         prev = ok ? [x, z] : null;
       });
