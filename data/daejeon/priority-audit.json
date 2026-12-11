@@ -1,0 +1,1792 @@
+{
+  "sourceRevision": "1bead1e4679fa0e8941d913acea26faf318873a3",
+  "tileSizeSourceMeters": 500,
+  "importGridSlots": 4270,
+  "manifestTiles": 3277,
+  "missingSourceMacros": [],
+  "cityTileGeometry": {
+    "interior": {
+      "present": 1621,
+      "absent": 327,
+      "outsideImportGrid": 1
+    },
+    "boundary": {
+      "present": 179,
+      "absent": 157,
+      "outsideImportGrid": 9
+    },
+    "exterior": {
+      "present": 1477,
+      "absent": 509,
+      "outsideImportGrid": 0
+    }
+  },
+  "cityIntersectingTilesOutsideImportGrid": [
+    [
+      62,
+      304
+    ],
+    [
+      62,
+      305
+    ],
+    [
+      62,
+      306
+    ],
+    [
+      63,
+      304
+    ],
+    [
+      63,
+      305
+    ],
+    [
+      63,
+      306
+    ],
+    [
+      64,
+      304
+    ],
+    [
+      64,
+      305
+    ],
+    [
+      81,
+      304
+    ],
+    [
+      82,
+      304
+    ]
+  ],
+  "cityTileCenters": {
+    "present": 1710,
+    "absent": 403,
+    "outsideImportGrid": 5
+  },
+  "uniquePriorityCityTileCenters": 428,
+  "unassignedCityTileCenters": 1690,
+  "priorityTileCenterOverlaps": [],
+  "areas": [
+    {
+      "id": "yuseong-center",
+      "name": "유성 도심",
+      "district": "유성구",
+      "tileCenters": 28,
+      "present": 28,
+      "absentFromManifest": [],
+      "outsideImportGrid": [],
+      "importJobs": {
+        "zone-06": 28
+      },
+      "centroid": {
+        "wgs84": [
+          127.3309712,
+          36.3560045
+        ],
+        "localXZ": [
+          -2691.6,
+          1547.5
+        ],
+        "sourceTile": [
+          62,
+          268
+        ],
+        "pointInArea": true,
+        "pointInCity": true,
+        "tileCenterInAreaAndCity": true,
+        "importJob": "zone-06",
+        "inImportGrid": true,
+        "present": true,
+        "records": {
+          "buildings": 349,
+          "roads": 41,
+          "signs": 80
+        }
+      },
+      "members": [
+        {
+          "dong": "봉명동",
+          "code": "30200111",
+          "wgs84": [
+            127.3432615,
+            36.3528133
+          ],
+          "localXZ": [
+            -1590.0,
+            1900.4
+          ],
+          "sourceTile": [
+            64,
+            269
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-06",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 76,
+            "roads": 9,
+            "signs": 62
+          }
+        },
+        {
+          "dong": "장대동",
+          "code": "30200117",
+          "wgs84": [
+            127.3308879,
+            36.3619881
+          ],
+          "localXZ": [
+            -2699.1,
+            885.9
+          ],
+          "sourceTile": [
+            62,
+            267
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-06",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 222,
+            "roads": 25,
+            "signs": 64
+          }
+        },
+        {
+          "dong": "구암동",
+          "code": "30200112",
+          "wgs84": [
+            127.3218354,
+            36.3564677
+          ],
+          "localXZ": [
+            -3510.5,
+            1496.3
+          ],
+          "sourceTile": [
+            60,
+            268
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-06",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 48,
+            "roads": 12,
+            "signs": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "noeun",
+      "name": "노은",
+      "district": "유성구",
+      "tileCenters": 44,
+      "present": 32,
+      "absentFromManifest": [
+        [
+          53,
+          259
+        ],
+        [
+          53,
+          260
+        ],
+        [
+          53,
+          261
+        ],
+        [
+          53,
+          262
+        ],
+        [
+          54,
+          259
+        ],
+        [
+          54,
+          260
+        ],
+        [
+          54,
+          261
+        ],
+        [
+          54,
+          262
+        ],
+        [
+          55,
+          259
+        ],
+        [
+          55,
+          260
+        ],
+        [
+          55,
+          262
+        ],
+        [
+          56,
+          262
+        ]
+      ],
+      "outsideImportGrid": [],
+      "importJobs": {
+        "zone-05": 4,
+        "zone-06": 28
+      },
+      "centroid": {
+        "wgs84": [
+          127.3056433,
+          36.3830567
+        ],
+        "localXZ": [
+          -4961.9,
+          -1443.7
+        ],
+        "sourceTile": [
+          57,
+          262
+        ],
+        "pointInArea": true,
+        "pointInCity": true,
+        "tileCenterInAreaAndCity": true,
+        "importJob": "zone-06",
+        "inImportGrid": true,
+        "present": true,
+        "records": {
+          "buildings": 61,
+          "roads": 10,
+          "signs": 14
+        }
+      },
+      "members": [
+        {
+          "dong": "노은동",
+          "code": "30200119",
+          "wgs84": [
+            127.3190353,
+            36.3700316
+          ],
+          "localXZ": [
+            -3761.5,
+            -3.5
+          ],
+          "sourceTile": [
+            60,
+            265
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-06",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 193,
+            "roads": 14,
+            "signs": 68
+          }
+        },
+        {
+          "dong": "지족동",
+          "code": "30200120",
+          "wgs84": [
+            127.3101007,
+            36.3813239
+          ],
+          "localXZ": [
+            -4562.4,
+            -1252.1
+          ],
+          "sourceTile": [
+            58,
+            262
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-06",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 16,
+            "roads": 1,
+            "signs": 4
+          }
+        },
+        {
+          "dong": "반석동",
+          "code": "30200139",
+          "wgs84": [
+            127.2986408,
+            36.3945867
+          ],
+          "localXZ": [
+            -5589.6,
+            -2718.6
+          ],
+          "sourceTile": [
+            56,
+            260
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-05",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 36,
+            "roads": 3,
+            "signs": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "doryong-sinseong",
+      "name": "도룡/신성",
+      "district": "유성구",
+      "tileCenters": 21,
+      "present": 20,
+      "absentFromManifest": [
+        [
+          70,
+          260
+        ]
+      ],
+      "outsideImportGrid": [],
+      "importJobs": {
+        "zone-06": 16,
+        "zone-07": 4
+      },
+      "centroid": {
+        "wgs84": [
+          127.3689215,
+          36.3825845
+        ],
+        "localXZ": [
+          710.0,
+          -1391.5
+        ],
+        "sourceTile": [
+          68,
+          262
+        ],
+        "pointInArea": false,
+        "pointInCity": true,
+        "tileCenterInAreaAndCity": false,
+        "importJob": "zone-06",
+        "inImportGrid": true,
+        "present": true,
+        "records": {
+          "buildings": 23,
+          "roads": 2,
+          "signs": 5
+        }
+      },
+      "members": [
+        {
+          "dong": "도룡동",
+          "code": "30200127",
+          "wgs84": [
+            127.3814065,
+            36.3831038
+          ],
+          "localXZ": [
+            1829.1,
+            -1448.9
+          ],
+          "sourceTile": [
+            71,
+            262
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-06",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 14,
+            "roads": 2,
+            "signs": 1
+          }
+        },
+        {
+          "dong": "신성동",
+          "code": "30200125",
+          "wgs84": [
+            127.3491094,
+            36.3826827
+          ],
+          "localXZ": [
+            -1065.8,
+            -1402.4
+          ],
+          "sourceTile": [
+            65,
+            262
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-06",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 42,
+            "roads": 1,
+            "signs": 4
+          }
+        }
+      ]
+    },
+    {
+      "id": "gwanpyeong-jeonmin",
+      "name": "관평/전민",
+      "district": "유성구",
+      "tileCenters": 28,
+      "present": 27,
+      "absentFromManifest": [
+        [
+          71,
+          259
+        ]
+      ],
+      "outsideImportGrid": [],
+      "importJobs": {
+        "zone-02": 3,
+        "zone-03": 8,
+        "zone-06": 1,
+        "zone-07": 15
+      },
+      "centroid": {
+        "wgs84": [
+          127.3951442,
+          36.4110493
+        ],
+        "localXZ": [
+          3060.5,
+          -4539.0
+        ],
+        "sourceTile": [
+          73,
+          256
+        ],
+        "pointInArea": false,
+        "pointInCity": true,
+        "tileCenterInAreaAndCity": false,
+        "importJob": "zone-03",
+        "inImportGrid": true,
+        "present": true,
+        "records": {
+          "buildings": 45,
+          "roads": 9,
+          "signs": 18
+        }
+      },
+      "members": [
+        {
+          "dong": "관평동",
+          "code": "30200146",
+          "wgs84": [
+            127.3893411,
+            36.4226822
+          ],
+          "localXZ": [
+            2540.4,
+            -5825.3
+          ],
+          "sourceTile": [
+            72,
+            253
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-03",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 213,
+            "roads": 14,
+            "signs": 80
+          }
+        },
+        {
+          "dong": "전민동",
+          "code": "30200141",
+          "wgs84": [
+            127.3975692,
+            36.4033377
+          ],
+          "localXZ": [
+            3277.9,
+            -3686.3
+          ],
+          "sourceTile": [
+            74,
+            258
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 88,
+            "roads": 8,
+            "signs": 38
+          }
+        }
+      ]
+    },
+    {
+      "id": "dunsan-tanbang",
+      "name": "둔산/탄방",
+      "district": "서구",
+      "tileCenters": 20,
+      "present": 20,
+      "absentFromManifest": [],
+      "outsideImportGrid": [],
+      "importJobs": {
+        "zone-06": 6,
+        "zone-07": 14
+      },
+      "centroid": {
+        "wgs84": [
+          127.3897618,
+          36.352823
+        ],
+        "localXZ": [
+          2578.1,
+          1899.3
+        ],
+        "sourceTile": [
+          72,
+          269
+        ],
+        "pointInArea": true,
+        "pointInCity": true,
+        "tileCenterInAreaAndCity": true,
+        "importJob": "zone-07",
+        "inImportGrid": true,
+        "present": true,
+        "records": {
+          "buildings": 94,
+          "roads": 12,
+          "signs": 80
+        }
+      },
+      "members": [
+        {
+          "dong": "둔산동",
+          "code": "30170112",
+          "wgs84": [
+            127.3889783,
+            36.3555009
+          ],
+          "localXZ": [
+            2507.8,
+            1603.2
+          ],
+          "sourceTile": [
+            72,
+            268
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 30,
+            "roads": 5,
+            "signs": 14
+          }
+        },
+        {
+          "dong": "탄방동",
+          "code": "30170106",
+          "wgs84": [
+            127.3901754,
+            36.3439978
+          ],
+          "localXZ": [
+            2615.1,
+            2875.2
+          ],
+          "sourceTile": [
+            72,
+            271
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 248,
+            "roads": 24,
+            "signs": 80
+          }
+        }
+      ]
+    },
+    {
+      "id": "wolpyeong-galma",
+      "name": "월평/갈마",
+      "district": "서구",
+      "tileCenters": 25,
+      "present": 24,
+      "absentFromManifest": [
+        [
+          67,
+          274
+        ]
+      ],
+      "outsideImportGrid": [],
+      "importJobs": {
+        "zone-06": 24
+      },
+      "centroid": {
+        "wgs84": [
+          127.3645571,
+          36.3492185
+        ],
+        "localXZ": [
+          318.8,
+          2297.9
+        ],
+        "sourceTile": [
+          68,
+          270
+        ],
+        "pointInArea": true,
+        "pointInCity": true,
+        "tileCenterInAreaAndCity": true,
+        "importJob": "zone-06",
+        "inImportGrid": true,
+        "present": true,
+        "records": {
+          "buildings": 381,
+          "roads": 28,
+          "signs": 80
+        }
+      },
+      "members": [
+        {
+          "dong": "월평동",
+          "code": "30170113",
+          "wgs84": [
+            127.3561162,
+            36.3461037
+          ],
+          "localXZ": [
+            -437.8,
+            2642.3
+          ],
+          "sourceTile": [
+            66,
+            270
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-06",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 64,
+            "roads": 13,
+            "signs": 22
+          }
+        },
+        {
+          "dong": "갈마동",
+          "code": "30170111",
+          "wgs84": [
+            127.3698353,
+            36.3480345
+          ],
+          "localXZ": [
+            792.0,
+            2428.8
+          ],
+          "sourceTile": [
+            69,
+            270
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-06",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 440,
+            "roads": 42,
+            "signs": 80
+          }
+        }
+      ]
+    },
+    {
+      "id": "doan-gwanjeo",
+      "name": "도안/관저",
+      "district": "서구",
+      "tileCenters": 43,
+      "present": 42,
+      "absentFromManifest": [
+        [
+          62,
+          284
+        ]
+      ],
+      "outsideImportGrid": [],
+      "importJobs": {
+        "zone-06": 23,
+        "zone-10": 19
+      },
+      "centroid": {
+        "wgs84": [
+          127.3404464,
+          36.3066332
+        ],
+        "localXZ": [
+          -1842.3,
+          7006.7
+        ],
+        "sourceTile": [
+          63,
+          279
+        ],
+        "pointInArea": true,
+        "pointInCity": true,
+        "tileCenterInAreaAndCity": true,
+        "importJob": "zone-06",
+        "inImportGrid": true,
+        "present": true,
+        "records": {
+          "buildings": 119,
+          "roads": 10,
+          "signs": 57
+        }
+      },
+      "members": [
+        {
+          "dong": "도안동",
+          "code": "30170115",
+          "wgs84": [
+            127.3478414,
+            36.3189867
+          ],
+          "localXZ": [
+            -1179.5,
+            5640.7
+          ],
+          "sourceTile": [
+            65,
+            276
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-06",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 33,
+            "roads": 3,
+            "signs": 3
+          }
+        },
+        {
+          "dong": "관저동",
+          "code": "30170116",
+          "wgs84": [
+            127.3344238,
+            36.2954132
+          ],
+          "localXZ": [
+            -2382.2,
+            8247.4
+          ],
+          "sourceTile": [
+            62,
+            282
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-10",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 39,
+            "roads": 10,
+            "signs": 9
+          }
+        }
+      ]
+    },
+    {
+      "id": "daeheung-eunhaeng-seonhwa",
+      "name": "대흥/은행/선화",
+      "district": "중구",
+      "tileCenters": 11,
+      "present": 11,
+      "absentFromManifest": [],
+      "outsideImportGrid": [],
+      "importJobs": {
+        "zone-07": 11
+      },
+      "centroid": {
+        "wgs84": [
+          127.4222567,
+          36.3273218
+        ],
+        "localXZ": [
+          5490.8,
+          4719.1
+        ],
+        "sourceTile": [
+          78,
+          274
+        ],
+        "pointInArea": true,
+        "pointInCity": true,
+        "tileCenterInAreaAndCity": true,
+        "importJob": "zone-07",
+        "inImportGrid": true,
+        "present": true,
+        "records": {
+          "buildings": 409,
+          "roads": 47,
+          "signs": 80
+        }
+      },
+      "members": [
+        {
+          "dong": "대흥동",
+          "code": "30140105",
+          "wgs84": [
+            127.4238591,
+            36.3230256
+          ],
+          "localXZ": [
+            5634.4,
+            5194.1
+          ],
+          "sourceTile": [
+            78,
+            275
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 322,
+            "roads": 28,
+            "signs": 80
+          }
+        },
+        {
+          "dong": "은행동",
+          "code": "30140101",
+          "wgs84": [
+            127.4264521,
+            36.3299399
+          ],
+          "localXZ": [
+            5866.8,
+            4429.6
+          ],
+          "sourceTile": [
+            79,
+            274
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 390,
+            "roads": 57,
+            "signs": 80
+          }
+        },
+        {
+          "dong": "선화동",
+          "code": "30140102",
+          "wgs84": [
+            127.4192068,
+            36.3320333
+          ],
+          "localXZ": [
+            5217.4,
+            4198.1
+          ],
+          "sourceTile": [
+            77,
+            273
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 415,
+            "roads": 41,
+            "signs": 80
+          }
+        }
+      ]
+    },
+    {
+      "id": "station-market",
+      "name": "대전역/중앙시장",
+      "district": "동구",
+      "tileCenters": 3,
+      "present": 3,
+      "absentFromManifest": [],
+      "outsideImportGrid": [],
+      "importJobs": {
+        "zone-07": 3
+      },
+      "centroid": {
+        "wgs84": [
+          127.4324148,
+          36.3308711
+        ],
+        "localXZ": [
+          6401.3,
+          4326.6
+        ],
+        "sourceTile": [
+          80,
+          274
+        ],
+        "pointInArea": true,
+        "pointInCity": true,
+        "tileCenterInAreaAndCity": true,
+        "importJob": "zone-07",
+        "inImportGrid": true,
+        "present": true,
+        "records": {
+          "buildings": 274,
+          "roads": 33,
+          "signs": 80
+        }
+      },
+      "members": [
+        {
+          "dong": "정동",
+          "code": "30110119",
+          "wgs84": [
+            127.4324664,
+            36.3331811
+          ],
+          "localXZ": [
+            6405.9,
+            4071.2
+          ],
+          "sourceTile": [
+            80,
+            273
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 246,
+            "roads": 25,
+            "signs": 80
+          }
+        },
+        {
+          "dong": "원동",
+          "code": "30110101",
+          "wgs84": [
+            127.4341925,
+            36.327346
+          ],
+          "localXZ": [
+            6560.6,
+            4716.4
+          ],
+          "sourceTile": [
+            80,
+            274
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 274,
+            "roads": 33,
+            "signs": 80
+          }
+        },
+        {
+          "dong": "중동",
+          "code": "30110120",
+          "wgs84": [
+            127.4305623,
+            36.3307512
+          ],
+          "localXZ": [
+            6235.2,
+            4339.9
+          ],
+          "sourceTile": [
+            79,
+            274
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": false,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 390,
+            "roads": 57,
+            "signs": 80
+          }
+        }
+      ]
+    },
+    {
+      "id": "yongjeon-gayang",
+      "name": "용전/가양",
+      "district": "동구",
+      "tileCenters": 14,
+      "present": 14,
+      "absentFromManifest": [],
+      "outsideImportGrid": [],
+      "importJobs": {
+        "zone-07": 14
+      },
+      "centroid": {
+        "wgs84": [
+          127.4448514,
+          36.3489165
+        ],
+        "localXZ": [
+          7516.0,
+          2331.3
+        ],
+        "sourceTile": [
+          82,
+          270
+        ],
+        "pointInArea": true,
+        "pointInCity": true,
+        "tileCenterInAreaAndCity": true,
+        "importJob": "zone-07",
+        "inImportGrid": true,
+        "present": true,
+        "records": {
+          "buildings": 440,
+          "roads": 24,
+          "signs": 80
+        }
+      },
+      "members": [
+        {
+          "dong": "용전동",
+          "code": "30110115",
+          "wgs84": [
+            127.4341162,
+            36.3543181
+          ],
+          "localXZ": [
+            6553.8,
+            1734.0
+          ],
+          "sourceTile": [
+            80,
+            268
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 400,
+            "roads": 31,
+            "signs": 80
+          }
+        },
+        {
+          "dong": "가양동",
+          "code": "30110114",
+          "wgs84": [
+            127.4457966,
+            36.3448476
+          ],
+          "localXZ": [
+            7600.8,
+            2781.2
+          ],
+          "sourceTile": [
+            82,
+            271
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 440,
+            "roads": 29,
+            "signs": 80
+          }
+        }
+      ]
+    },
+    {
+      "id": "daedeok-songchon",
+      "name": "대덕/송촌",
+      "district": "대덕구",
+      "tileCenters": 28,
+      "present": 26,
+      "absentFromManifest": [
+        [
+          84,
+          265
+        ],
+        [
+          85,
+          267
+        ]
+      ],
+      "outsideImportGrid": [],
+      "importJobs": {
+        "zone-07": 26
+      },
+      "centroid": {
+        "wgs84": [
+          127.4452919,
+          36.362862
+        ],
+        "localXZ": [
+          7555.5,
+          789.3
+        ],
+        "sourceTile": [
+          82,
+          267
+        ],
+        "pointInArea": true,
+        "pointInCity": true,
+        "tileCenterInAreaAndCity": true,
+        "importJob": "zone-07",
+        "inImportGrid": true,
+        "present": true,
+        "records": {
+          "buildings": 242,
+          "roads": 19,
+          "signs": 69
+        }
+      },
+      "members": [
+        {
+          "dong": "송촌동",
+          "code": "30230107",
+          "wgs84": [
+            127.4431478,
+            36.3631079
+          ],
+          "localXZ": [
+            7363.3,
+            762.1
+          ],
+          "sourceTile": [
+            82,
+            267
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 242,
+            "roads": 19,
+            "signs": 69
+          }
+        },
+        {
+          "dong": "중리동",
+          "code": "30230109",
+          "wgs84": [
+            127.4265555,
+            36.3605279
+          ],
+          "localXZ": [
+            5876.1,
+            1047.4
+          ],
+          "sourceTile": [
+            79,
+            267
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 440,
+            "roads": 49,
+            "signs": 80
+          }
+        },
+        {
+          "dong": "비래동",
+          "code": "30230110",
+          "wgs84": [
+            127.4547258,
+            36.3652853
+          ],
+          "localXZ": [
+            8401.1,
+            521.3
+          ],
+          "sourceTile": [
+            84,
+            266
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 0,
+            "roads": 1,
+            "signs": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "junggu-south",
+      "name": "중구 남부/외곽",
+      "district": "중구",
+      "tileCenters": 163,
+      "present": 123,
+      "absentFromManifest": [
+        [
+          72,
+          291
+        ],
+        [
+          75,
+          297
+        ],
+        [
+          76,
+          282
+        ],
+        [
+          76,
+          290
+        ],
+        [
+          76,
+          291
+        ],
+        [
+          76,
+          294
+        ],
+        [
+          76,
+          295
+        ],
+        [
+          77,
+          282
+        ],
+        [
+          77,
+          283
+        ],
+        [
+          77,
+          284
+        ],
+        [
+          77,
+          285
+        ],
+        [
+          77,
+          288
+        ],
+        [
+          77,
+          290
+        ],
+        [
+          77,
+          291
+        ],
+        [
+          78,
+          282
+        ],
+        [
+          78,
+          283
+        ],
+        [
+          78,
+          288
+        ],
+        [
+          78,
+          289
+        ],
+        [
+          78,
+          290
+        ],
+        [
+          78,
+          291
+        ],
+        [
+          78,
+          292
+        ],
+        [
+          78,
+          296
+        ],
+        [
+          78,
+          297
+        ],
+        [
+          78,
+          298
+        ],
+        [
+          78,
+          299
+        ],
+        [
+          78,
+          300
+        ],
+        [
+          79,
+          288
+        ],
+        [
+          79,
+          289
+        ],
+        [
+          79,
+          290
+        ],
+        [
+          79,
+          291
+        ],
+        [
+          79,
+          294
+        ],
+        [
+          80,
+          286
+        ],
+        [
+          80,
+          287
+        ],
+        [
+          80,
+          288
+        ],
+        [
+          80,
+          293
+        ],
+        [
+          80,
+          294
+        ],
+        [
+          80,
+          295
+        ],
+        [
+          80,
+          296
+        ],
+        [
+          81,
+          293
+        ],
+        [
+          81,
+          294
+        ]
+      ],
+      "outsideImportGrid": [],
+      "importJobs": {
+        "zone-06": 1,
+        "zone-07": 4,
+        "zone-10": 15,
+        "zone-11": 103
+      },
+      "centroid": {
+        "wgs84": [
+          127.4075846,
+          36.2634926
+        ],
+        "localXZ": [
+          4175.6,
+          11776.9
+        ],
+        "sourceTile": [
+          75,
+          289
+        ],
+        "pointInArea": true,
+        "pointInCity": true,
+        "tileCenterInAreaAndCity": true,
+        "importJob": "zone-11",
+        "inImportGrid": true,
+        "present": true,
+        "records": {
+          "buildings": 4,
+          "roads": 3,
+          "signs": 0
+        }
+      },
+      "members": [
+        {
+          "dong": "산성동",
+          "code": "30140117",
+          "wgs84": [
+            127.3889764,
+            36.3072268
+          ],
+          "localXZ": [
+            2507.7,
+            6941.1
+          ],
+          "sourceTile": [
+            72,
+            279
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-07",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 440,
+            "roads": 33,
+            "signs": 80
+          }
+        },
+        {
+          "dong": "사정동",
+          "code": "30140118",
+          "wgs84": [
+            127.3950201,
+            36.2933193
+          ],
+          "localXZ": [
+            3049.4,
+            8478.9
+          ],
+          "sourceTile": [
+            73,
+            282
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-11",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 5,
+            "roads": 1,
+            "signs": 0
+          }
+        },
+        {
+          "dong": "안영동",
+          "code": "30140119",
+          "wgs84": [
+            127.3776227,
+            36.2822212
+          ],
+          "localXZ": [
+            1490.0,
+            9706.1
+          ],
+          "sourceTile": [
+            70,
+            284
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-10",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 72,
+            "roads": 19,
+            "signs": 17
+          }
+        },
+        {
+          "dong": "무수동",
+          "code": "30140120",
+          "wgs84": [
+            127.4082589,
+            36.2795614
+          ],
+          "localXZ": [
+            4236.1,
+            10000.2
+          ],
+          "sourceTile": [
+            75,
+            285
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-11",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 38,
+            "roads": 6,
+            "signs": 0
+          }
+        },
+        {
+          "dong": "구완동",
+          "code": "30140121",
+          "wgs84": [
+            127.4251845,
+            36.2783356
+          ],
+          "localXZ": [
+            5753.2,
+            10135.7
+          ],
+          "sourceTile": [
+            78,
+            285
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-11",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 18,
+            "roads": 9,
+            "signs": 0
+          }
+        },
+        {
+          "dong": "침산동",
+          "code": "30140122",
+          "wgs84": [
+            127.3920676,
+            36.2744379
+          ],
+          "localXZ": [
+            2784.8,
+            10566.7
+          ],
+          "sourceTile": [
+            73,
+            286
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-11",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 19,
+            "roads": 7,
+            "signs": 0
+          }
+        },
+        {
+          "dong": "목달동",
+          "code": "30140123",
+          "wgs84": [
+            127.4124248,
+            36.2637482
+          ],
+          "localXZ": [
+            4609.5,
+            11748.7
+          ],
+          "sourceTile": [
+            76,
+            289
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-11",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 12,
+            "roads": 6,
+            "signs": 0
+          }
+        },
+        {
+          "dong": "정생동",
+          "code": "30140124",
+          "wgs84": [
+            127.4025356,
+            36.2501397
+          ],
+          "localXZ": [
+            3723.1,
+            13253.4
+          ],
+          "sourceTile": [
+            74,
+            292
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-11",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 11,
+            "roads": 3,
+            "signs": 0
+          }
+        },
+        {
+          "dong": "어남동",
+          "code": "30140125",
+          "wgs84": [
+            127.4157776,
+            36.221912
+          ],
+          "localXZ": [
+            4910.0,
+            16374.7
+          ],
+          "sourceTile": [
+            77,
+            298
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-11",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 22,
+            "roads": 5,
+            "signs": 0
+          }
+        },
+        {
+          "dong": "금동",
+          "code": "30140126",
+          "wgs84": [
+            127.4272103,
+            36.2421194
+          ],
+          "localXZ": [
+            5934.8,
+            14140.3
+          ],
+          "sourceTile": [
+            79,
+            293
+          ],
+          "pointInArea": true,
+          "pointInCity": true,
+          "tileCenterInAreaAndCity": true,
+          "importJob": "zone-11",
+          "inImportGrid": true,
+          "present": true,
+          "records": {
+            "buildings": 75,
+            "roads": 12,
+            "signs": 1
+          }
+        }
+      ]
+    }
+  ]
+}
