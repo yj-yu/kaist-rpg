@@ -11,6 +11,8 @@ module.exports = async ({ browser, base, out }) => {
   console.log(f);
   if (!f?.on || f.kind !== "visit" || !f.site) throw Error("favor not accepted");
   await page.waitForTimeout(2500);
+  const rows = await page.$$eval("#qn-tracker .qr .t", a => a.map(x => x.textContent));
+  if (!rows.some(t => /작은 부탁/.test(t))) throw Error("favor not on goals " + rows);
   await page.screenshot({ path: `${out}/specials-weekly.png` });
   const xp0 = await page.evaluate(() => KRPG.rpg.state.xp);
   await page.evaluate(site => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.rpg.visit(KRPG.buildings.find(B => B.b.d === site)); KRPG.closeCard(); }, f.site);

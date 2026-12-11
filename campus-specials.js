@@ -316,7 +316,7 @@
         const f = weekly(n);
         if (f.done) say.append(el("br"), document.createTextNode("✅ " + L("이번 주 작은 부탁은 끝났어요. 다음 주에 또.", "This week's favor is done. Again next week.")));
         else if (f.on) say.append(el("br"), el("br"), document.createTextNode("📌 " + weeklyAsk(f)));
-        else row.append(btn("🙋 " + L("이번 주 작은 부탁", "This week's favor"), () => { f.on = 1; S.wk[n.id] = f; save(); K.toast?.(n.emoji + " " + L("작은 부탁을 맡았다", "Favor accepted")); render(); }));
+        else row.append(btn("🙋 " + L("이번 주 작은 부탁", "This week's favor"), () => { f.on = 1; S.wk[n.id] = f; save(); K.toast?.(n.emoji + " " + L("작은 부탁을 맡았다", "Favor accepted")); K.refreshGoals?.(); render(); }));
       }
       row.append(btn("⭐ " + L("수첩", "Notebook"), book), btn(L("닫기", "Close"), () => dialog.close()));
       dialog.append(h, tag, say, opts, row);
@@ -368,6 +368,8 @@
       list: () => npcs.map(n => ({ id: n.id, met: !!S.met[n.id], done: !!S.done[n.id], here: !!n.at, step: n.id in S.q ? S.q[n.id] : null })),
       spot: id => { const n = npcs.find(x => x.id === id); return n && n.spots.map(s => ({ b: s.b, h: s.h, x: s.x, z: s.z, yaw: s.yaw })); },
       near: () => near && near.id,
+      // 맡은 이번 주 작은 부탁(목표판 표시용)
+      favors: () => npcs.map(n => { const f = S.wk[n.id]; if (!f || !f.on || f.done || f.w !== weekNo()) return null; const B = f.site && byCode.get(f.site); return { id: n.id, emoji: n.emoji, name: P(n.name), kind: f.kind, ask: weeklyAsk(f), x: B?.c[0], z: B?.c[1], label: f.site ? bname(f.site) : "" }; }).filter(Boolean),
       // 맡은 방문 부탁의 다음 목적지(목표판 표시용)
       requests: () => npcs.map(n => { const st = requestStop(n); return st && { id: n.id, emoji: n.emoji, name: P(n.name), step: st.step, total: n.quest.sites.length, label: st.label, x: st.building.c[0], z: st.building.c[1] }; }).filter(Boolean),
       // 지금 나와 있는 인물 자리(미니맵 표시용)
