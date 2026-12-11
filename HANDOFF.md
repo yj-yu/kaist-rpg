@@ -39,6 +39,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `district-street-props.js` | 캠퍼스 밖 동네길 전봇대 약 470개(넷에 하나 변압기)와 전깃줄, OSM 가게 점 앞 A자 입간판 71개. 코리아월드 street-poles, sidewalk-boards 규칙 참고. 그리기 호출 4번, 전봇대만 보행 충돌 |
 | `district-alley-props.js` | 동네 골목 생활 소품: 전봇대 발치 쓰레기 봉투 더미(154), 담장 쪽 고무 대야 텃밭(111), 동네길 만나는 곳 볼록거울(145). `K.districtAlleyProps`, 그리기 호출 3번(KaistProps.near) |
 | `district-shopfronts.js` | 동네 식당 앞 배달 오토바이(42, 상표 없음), 술집과 식당 앞 플라스틱 탁자(17, 게임 18시~1시만). 입간판 자리 기준. `K.districtShopfronts` |
+| `district-guard-fences.js` | 캠퍼스 밖 큰길 횡단보도 양옆 보도의 보행자 방호울타리 2m 판 526장(휴대폰은 줄임). 그리기 호출 1번, 판마다 보행 충돌. `K.guardFences` |
 | `campus-lamp-banners.js` | 캠퍼스 찻길 가로등(K.nightLights.sites) 둘에 하나꼴로 세로 배너: 학교 이름, 게임 달력 계절 문구(ko/en). 캔버스 한 장, 그리기 호출 2번. `K.lampBanners` |
 | `campus-parking-gates.js` | OSM parking_entrance 15곳 주차 차단기. 플레이어나 차(K.vehicles.fleet)가 10m 안이면 막대가 올라간다. 그리기 호출 2번, 기둥만 보행 충돌. `K.parkingGates` |
 | `campus-monuments.js` | OSM 점 기념물과 작은 시설: 장영실상, 석림의 종(모양은 지어낸 것, E로 안내문 +5 XP), 게임 시계를 따르는 기둥 시계, 택시 승강장 표지, 자전거 정비대. `K.monuments` |
