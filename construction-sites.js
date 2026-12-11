@@ -2,7 +2,7 @@
    큰 현장에는 타워크레인을 세운다. 이름 있는 현장은 출입구 옆에 공사 안내판을 단다.
    - 울타리는 외곽선을 따라 2m 판으로 세우고, 건물 안이나 차도 위에 걸리는 판은 뺀다. 차도에 가장 가까운 변 가운데를 7m 비워 출입구로 둔다.
    - 크레인 지브는 천천히 돈다. 정점색 메시 하나(울타리, 컨테이너, 크레인 몸통) + 돌아가는 지브 메시 + 안내판 메시.
-   - 충돌 없음(눈으로 보는 현장). ?sites=0 으로 끈다. API: KRPG.constructionSites = { group, sites } */
+   - 울타리, 컨테이너, 크레인 받침은 걸어서 못 지나간다(KaistProps.solid). 길 위에는 울타리를 세우지 않는다. ?sites=0 으로 끈다. API: KRPG.constructionSites = { group, sites } */
 (function () {
   "use strict";
   const K = window.KRPG, T = window.THREE;
@@ -27,7 +27,7 @@
       box: rgb("#2c5d8a"), boxTop: rgb("#d9dcd8"), door: rgb("#e7e9e4"), win: rgb("#2a3d4a"),
       steel: rgb("#e0b21f"), weight: rgb("#8c9091"), cab: rgb("#f1f1ec"), pile: rgb("#a7a39a"), rebar: rgb("#7a4a2e"), net: rgb("#3c6e47")
     };
-    const sites = [], signs = [], jibs = [];
+    const sites = [], signs = [], jibs = [], solids = [];
     const ground = (x, z) => K.hAt(x, z);
     const onBuilding = (x, z) => !!(K.buildingAt && K.buildingAt(x, z));
     const onDrive = (x, z) => { const r = K.roadAt(x, z); return !!(r && DRIVE.has(r.type)); };
@@ -55,13 +55,15 @@
         for (let k = 0; k < n; k++) {
           const t = (k + .5) * step, x = A[0] + dx * t, z = A[1] + dz * t;
           if (gate && Math.hypot(x - gate.x, z - gate.z) < 3.5) continue;
-          if (onBuilding(x, z) || onDrive(x, z)) continue;
+          // 건물 안, 차도, 보행로 위는 비운다(길은 열어 둔다).
+          if (onBuilding(x, z) || K.roadAt(x, z)) continue;
           const y = ground(x, z) - .05;
           W.at(x, y, z, yaw);
           W.box(0, 0, 0, step - .04, .25, .08, C.foot);
           W.box(0, .25, 0, step - .04, 1.55, .05, C.panel);
           W.box(0, 1.8, 0, step - .04, .4, .05, C.band);
           W.box(step / 2 - .02, 0, 0, .08, 2.3, .1, C.post);
+          solids.push({ x, z, yaw, hw: step / 2, hd: .08 });
           panels++;
         }
       }
@@ -74,6 +76,7 @@
           const yaw = Math.atan2(-gate.dz, gate.dx), y = ground(ox, oz);
           W.at(ox, y, oz, yaw);
           W.box(0, 0, 0, 6, 2.6, 2.4, C.box, C.boxTop);
+          solids.push({ x: ox, z: oz, yaw, hw: 3.05, hd: 1.25 });
           W.box(-1.6, .1, 1.21, .9, 2.0, .02, C.door);
           W.box(.9, 1.1, 1.21, 1.6, .9, .02, C.win);
           // 2층으로 하나 더 얹는 일도 흔하다.
@@ -106,6 +109,7 @@
         const [x, z] = crane, y = ground(x, z), H = 34 + Math.round(R() * 10);
         W.at(x, y, z, 0);
         W.box(0, 0, 0, 4, .8, 4, C.weight);
+        solids.push({ x, z, yaw: 0, hw: 2.05, hd: 2.05 });
         // 격자 마스트: 네 기둥과 3m마다 가로대.
         for (const [u, v] of [[-.8, -.8], [.8, -.8], [.8, .8], [-.8, .8]]) W.box(u, .8, v, .16, H, .16, C.steel);
         for (let h = 3.8; h < H; h += 3) { W.box(0, h, -.8, 1.7, .1, .1, C.steel); W.box(0, h, .8, 1.7, .1, .1, C.steel); W.box(-.8, h, 0, .1, .1, 1.7, C.steel); W.box(.8, h, 0, .1, .1, 1.7, C.steel); }
@@ -143,6 +147,17 @@
     }
     if (signs.length) group.add(signMesh(signs));
     K.scene.add(group);
+    // 걸어서 울타리, 컨테이너, 크레인 받침을 지나가지 못한다(보행 판정에만, campus-props-kit.js).
+    if (window.KaistProps && KaistProps.solid) {
+      // 물새가 이미 정한 산책길(campus-waterbirds.js)과 겹치는 판은 막지 않는다. 물새가 나중에 생기면 길을 스스로 피한다.
+      const near = new Set();
+      for (const bird of (K.waterbirds && K.waterbirds.flock) || []) {
+        if (bird.swimming || !bird.path || !bird.path.getPointAt) continue;
+        for (let i = 0; i <= 200; i++) { const q = bird.path.getPointAt(i / 200); near.add(Math.round(q.x / 3) + ":" + Math.round(q.z / 3)); }
+      }
+      const clear = b => { for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (near.has((Math.round(b.x / 3) + dx) + ":" + (Math.round(b.z / 3) + dz))) return false; return true; };
+      KaistProps.solid(K, near.size ? solids.filter(clear) : solids);
+    }
     K.constructionSites = { group, sites };
   }
 
