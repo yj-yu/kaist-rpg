@@ -7,6 +7,9 @@ on:
       - 'content/districts/map.json'
       - 'tests/daejeon-city-mask.test.cjs'
       - 'tools/audit_daejeon_legacy_seams.cjs'
+      - 'campus-road-data.js'
+      - 'district-road-survey.js'
+      - 'tests/daejeon-legacy-seam-modes.test.cjs'
       - 'tools/verify_daejeon_mask_sources.cjs'
       - 'tools/site.json'
       - '.github/workflows/daejeon-legacy-seams.yml'
@@ -21,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check tools/audit_daejeon_legacy_seams.cjs
+      - run: node tests/daejeon-legacy-seam-modes.test.cjs
       - run: node tests/daejeon-city-mask.test.cjs
       - name: Compare 674 geographic transects against the pinned legal-dong polygons
         run: |
