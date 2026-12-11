@@ -41,6 +41,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-lamp-banners.js` | 캠퍼스 찻길 가로등(K.nightLights.sites) 둘에 하나꼴로 세로 배너: 학교 이름, 게임 달력 계절 문구(ko/en). 캔버스 한 장, 그리기 호출 2번. `K.lampBanners` |
 | `campus-parking-gates.js` | OSM parking_entrance 15곳 주차 차단기. 플레이어나 차(K.vehicles.fleet)가 10m 안이면 막대가 올라간다. 그리기 호출 2번, 기둥만 보행 충돌. `K.parkingGates` |
 | `campus-monuments.js` | OSM 점 기념물과 작은 시설: 장영실상, 석림의 종(모양은 지어낸 것, E로 안내문 +5 XP), 게임 시계를 따르는 기둥 시계, 택시 승강장 표지, 자전거 정비대. `K.monuments` |
+| `campus-wheel-stops.js` | 주차 칸(content/ground/parking-rows.json) 막힌 선 0.8m 앞 차바퀴 멈춤턱 3117쌍. 그리기 호출 1번(KaistProps.near), 충돌 없음 |
 | `campus-sports-gear.js` | OSM pitch 면의 종목(KaistRoadData.forArea)에 맞춘 축구, 풋살 골대, 농구 골대, 테니스, 배드민턴, 배구 네트. 한 코트로 보이는 면만(campus-ground 코트 선과 같은 기준). 메시 1개, 기둥만 보행 충돌 |
 | `campus-playgrounds.js` | OSM playground 면 16곳에 미끄럼틀 놀이대, 그네, 시소, 스프링 말(지어낸 구성) 80개. 메시 1개, 기구 바닥만 보행 충돌 |
 | `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1300개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막, 출입구 화분은 제외(보행자 길과 겹침) |
