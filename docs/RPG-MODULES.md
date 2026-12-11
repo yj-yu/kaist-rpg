@@ -8,6 +8,7 @@
 - `campus-askway.js` 길 묻는 보행자(8방위 맞히기)
 - `campus-bonds.js` + `content/bonds.json` 인맥(우정 점수 = 특수 인물 aff x4 + 선물, 나들이, 장면; 인물끼리 관계 30줄, 소개, 셋이 함께 장면, 라이벌 편들기; 이벤트 bondLevel)
 - `campus-regulars.js` 단골 얼굴과 📱 동기 단톡방(보행자 번호별 지어낸 인물, pedTalk idx로 친숙도, chatter가 `K.regulars.line(idx)`를 먼저 물음, 밥 약속)
+- `campus-clubs.js` + `content/clubs.json` 🎪 동아리 6개 중 둘까지. 요일, 시각에 동방 30m 안 E로 주간 모임(+12), 그 동아리 활동 이벤트 +3, 등급 신입/정회원/임원/회장, 정회원부터 학기에 한 번 대전 동네 MT(busRide to)
 - `campus-exams.js` 📝 시험 기간 보스전. 학기(28일) 13, 14일째 중간고사, 26, 27일째 기말고사, 그 밖엔 하루 한 번 모의고사. 강의 건물 카드 단추, 문제는 lectures.json. 지력=피해, 체력=집중력 손실 감소, 감성=크게 맞힘, 커피와 친구 노트. 학점 XP, 평점
 - `campus-texts.js` + `content/texts.json` 💌 만난 특수 인물이 게임 150분마다 가끔 문자(일상 18, 부탁 6). 답장에 따라 우정 +6/+3/+1, 부탁은 해당 활동 한 번 하면 +12, XP 40. 휴대폰 💌 앱, 목표판 안 읽은 문자
 - `campus-weekend.js` + `content/weekend.json` 🌤️ 주말(게임 토, 일)엔 만난 특수 인물 넷이 대전 동네 하차 지점 길가에 나와 있음(동네 이웃 반대편), 말 걸면 하루 한 번 우정 +8
@@ -72,5 +73,5 @@
 - `campus-shops.js` 🏪 걸어 들어가는 동네 가게(campus.json OSM 점의 편의점, 카페, 빵집, 약국, 식당, 미용실, 빨래방, 복사집, 우체국, ATM 앞에서 E, 게임 시각 영업시간, 가방 품목 넷 추가; koreaworld city-interact 참고)
 - `campus-pwa.js` + `sw.js` 홈 화면 앱(네트워크 먼저)
 ## 뒤에 더한 이벤트
-gig, labGame, wallet, busRide {from,to,first,mode: bus|subway|taxi}, outingStep, outingDone, bond {id,n}, bondLevel, bondGift, bondScene, bagUse, souvenir, regularMeal, statUp, skillLearn, boardDone, storyChapter, hangout, townfolk {step}, textReply {id,w}, exam {kind,grade}, examStart, textHelp {id,need}, busScene, rivalDuel {kind,win}, rivalFriend, birthdayWish, shopVisit, shopAction {kind,act}, bikeRide {m,min,fee}, sleep, moodChange, phoneApp, taxiRide, taxiJob, viewStamp, foodStamp, tourStop, tourDone, marketBuy, searchGo, passStamp, passDone, weekendMeet.
+gig, labGame, wallet, busRide {from,to,first,mode: bus|subway|taxi}, outingStep, outingDone, bond {id,n}, bondLevel, bondGift, bondScene, bagUse, souvenir, regularMeal, statUp, skillLearn, boardDone, storyChapter, hangout, townfolk {step}, textReply {id,w}, exam {kind,grade}, clubJoin, clubMeet, clubRank {id,rank}, clubMT, examStart, textHelp {id,need}, busScene, rivalDuel {kind,win}, rivalFriend, birthdayWish, shopVisit, shopAction {kind,act}, bikeRide {m,min,fee}, sleep, moodChange, phoneApp, taxiRide, taxiJob, viewStamp, foodStamp, tourStop, tourDone, marketBuy, searchGo, passStamp, passDone, weekendMeet.
 새 활동은 이벤트를 내고 `campus-semester.js` KINDS 한 줄, `campus-titles.js` 칭호, `campus-journal.js` rows() 한 줄(변수 이름이 겹치면 기록 창 전체가 깨진다), 필요하면 `campus-skills.js` 능력치 표에 더한다.

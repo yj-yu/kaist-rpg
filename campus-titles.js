@@ -77,6 +77,8 @@
     ["tour1", "u", ["투어 완주러", "Tour Finisher"], ["시티 투어 코스 3개 완주", "Finish 3 city tours"], "tourDone", 3],
     ["market1", "r", ["흥정의 달인", "Haggling Master"], ["장터에서 10번 사기", "Buy 10 times at markets"], "marketBuy", 10],
     ["pass1", "r", ["대전 교통 패스", "Daejeon Transit Pass"], ["탈것 여섯 중 다섯 타 보기", "Ride five of six transit modes"], "passDone", 1],
+    ["club1", "u", ["동아리 사람", "Club Regular"], ["동아리 모임 8번", "Attend 8 club meetings"], "clubMeet", 8],
+    ["club2", "u", ["회장님", "Club President"], ["동아리 회장 되기", "Become a club president"], "clubPres", 1],
     ["exm1", "u", ["시험 생존자", "Exam Survivor"], ["중간, 기말고사 4번 보기", "Sit 4 midterms or finals"], "examReal", 4],
     ["exm2", "u", ["올 A+", "Straight A+"], ["시험에서 A+ 3번", "Get A+ on 3 exams"], "examTop", 3],
     ["txt1", "u", ["답장 장인", "Reply Artisan"], ["문자 답장 30번", "Reply to 30 texts"], "textReply", 30],
@@ -115,6 +117,8 @@
     K.on("sleep", () => bump("sleep"));
     K.on("weekendMeet", () => bump("weekendMeet"));
     K.on("textReply", () => bump("textReply"));
+    K.on("clubMeet", () => bump("clubMeet"));
+    K.on("clubRank", e => { if (e?.rank === 3) bump("clubPres"); });
     K.on("exam", e => { if (e?.kind !== "mock") bump("examReal"); if (e?.kind !== "mock" && e?.grade === "A+") bump("examTop"); });
     K.on("textHelp", () => bump("textHelp"));
     K.on("passDone", () => setMax("passDone", 1));
