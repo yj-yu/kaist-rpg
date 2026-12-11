@@ -61,6 +61,7 @@
     ["skill2", "l", ["스킬 트리 완성", "Skill Tree Complete"], ["스킬 12개 모두 배우기", "Learn all 12 skills"], "skills", 12],
     ["board1", "u", ["해결사", "Fixer"], ["의뢰 10건 해결", "Complete 10 requests"], "board", 10],
     ["story", "l", ["편지의 끝을 찾은 사람", "The One Who Found the Last Letter"], ["메인 이야기 여섯 장 모두", "Finish all six main story chapters"], "story", 6],
+    ["hang1", "r", ["약속 장인", "Plans Keeper"], ["단짝과 시내 약속 5번 지키기", "Keep 5 city hangouts with close friends"], "hangout", 5],
     ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
     // 숨은 칭호
     ["miss", "u", ["물고기와 친구", "Friend of the Fish"], null, "fishMiss", 10, 1],
@@ -89,6 +90,7 @@
     const hour = () => K.clock?.hour ?? new Date().getHours();
     K.on("pedTalk", () => bump("talk"));
     K.on("specialTalk", () => bump("special"));
+    K.on("hangout", () => bump("hangout"));
     K.on("fishCatch", () => bump("fish"));
     K.on("fishMiss", () => bump("fishMiss"));
     K.on("legend", () => bump("legend"));
