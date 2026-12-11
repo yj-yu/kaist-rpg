@@ -25,6 +25,9 @@
   }
   // 양면 판(지붕처럼 위아래에서 다 보이는 면).
   const both = (f, q, color) => { f.quad(q, color); f.quad(q.slice().reverse(), color); };
+  /* 랜드마크 이름 간판(daejeon-landmark-signs.js가 있을 때만). y는 1층 바닥 기준. */
+  const sign = (c, key, x, z, y, nx, nz, h, text, ink = "#1d3f8f", bg = null) =>
+    window.KaistDaejeonSigns?.add?.({key, x, z, y: c.grade + y, nx, nz, h, text, ink, bg});
   const smooth = (e0, e1, x) => { const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
 
   /* --- 대전월드컵경기장(2001년, 축구 전용, 40,903석, 경기장 105 x 68 m, 반개폐식 지붕).
@@ -129,6 +132,11 @@
           beam(f, P(a, .86, a.H + 1.2), knee, .4, truss); beam(f, P(a, .86, a.H + 1.2), head, .4, truss);
           beam(f, P(a, .6, a.H + 11.6), P(a, .82, a.H + 1.4), .3, truss);
         }
+      }
+      // 서쪽 관람석 기단 위 띠의 경기장 이름(noeun-23), 동쪽도 같은 자리.
+      for (const [k, i] of [["w", N / 2], ["e", 0]]) {
+        const r = ring[i], [x, , z] = P(r, .86, 0), [ox] = P(r, 1, 0), nx = Math.sign(ox - x);
+        sign(c, "noeun-stadium-" + k, x + nx * .3, z, 13.4, nx, 0, 1.4, "대전월드컵경기장", "#1f5a3a", "#f4f4ef");
       }
       return Math.max(top, 30);
     }
@@ -310,6 +318,8 @@
       f.grid("-v", -D - .6, -W + 2, -W + 18, 6, T - 3, 4, 6, .35, .5, .04, glass2);
       f.box(-W + 5, -W + 15, T, T + 6.5, -D + 2, -D + 5, white);
       f.panel("-v", -D + 2, -W + 8.2, -W + 11.8, T + 3, T + 5.6, .05, 0xd8262f);
+      { const [x, , z] = f.world(-W + 10, 0, -D - .7), n = [Math.sin(a), -Math.cos(a)];
+        sign(c, "noeun-lottemart", x + n[0] * .1, z + n[1] * .1, T - 4, n[0], n[1], 2.2, "롯데마트", "#d8262f", "#f6f3ec"); }
       // 북쪽 끝 유리 원통 탑(지름 약 16 m)과 꼭대기 원판.
       const R = 8, ccx = W - 7, ccv = -D + 6, seg = 16;
       for (let i = 0; i < seg; i++) {
