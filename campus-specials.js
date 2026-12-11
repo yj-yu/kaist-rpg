@@ -42,7 +42,9 @@
         for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (K.buildingAt(B.c[0] + (x - B.c[0]) * m, B.c[1] + (z - B.c[1]) * m)) lo = m; else hi = m; }
         const d = Math.hypot(x - B.c[0], z - B.c[1]) * hi, out = d + 2.5, ux = (x - B.c[0]) / 80, uz = (z - B.c[1]) / 80;
         const px = B.c[0] + ux * out, pz = B.c[1] + uz * out;
-        if (!K.buildingAt(px, pz) && !K.buildingAt(px + ux * 1.5, pz + uz * 1.5) && !(K.waterAt && K.waterAt(px, pz))) return [px, pz, Math.atan2(ux, uz)];
+        // 보행 판정(pedestrian=true)은 벤치, 파라솔 탁자 같은 단단한 소품까지 본다. 몸 둘레 네 점도 비어 있어야 한다.
+        const free = (x, z) => !K.buildingAt(x, z, true) && [[.6, 0], [-.6, 0], [0, .6], [0, -.6]].every(([a, b]) => !K.buildingAt(x + a, z + b, true));
+        if (free(px, pz) && !K.buildingAt(px + ux * 1.5, pz + uz * 1.5) && !(K.waterAt && K.waterAt(px, pz))) return [px, pz, Math.atan2(ux, uz)];
       }
       return null;
     }
