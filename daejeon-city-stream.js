@@ -1,0 +1,246 @@
+// Bounded loader for the 500 m city tile manifest. Creating a stream is opt-in.
+(() => {
+  "use strict";
+
+  const CELL = 32;
+  const roofColors = {housing:0xb39c89, apartment:0xc1c4ba, shop:0xbaafa1, civic:0xa9bac1, utility:0x9ba6ab};
+  const cellKey = (x,z) => Math.floor(x/CELL)+","+Math.floor(z/CELL);
+  function contains(ring,x,z) {
+    let inside=false;
+    for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+      const a=ring[i],b=ring[j];
+      if((a[1]>z)!==(b[1]>z) && x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])inside=!inside;
+    }
+    return inside;
+  }
+
+  // Keep terrain-relative walls and roofs in a single draw. Near roofs use their source contours.
+  function tileMesh(T, chunk, fine, heightAt, material) {
+    const positions=[],colors=[];
+    const wall=new T.Color(),roof=new T.Color(),roadColor=new T.Color(0x656b70);
+    function vertex(x,y,z,c){positions.push(x,y,z);colors.push(c.r,c.g,c.b);}
+    for(const building of chunk.b){
+      const p=building.p,h=building.h;
+      if(p.length<3 || !(h>0) || (!fine && h<12))continue;
+      const base=p.map(([x,z])=>heightAt(x,z));
+      if(!base.every(Number.isFinite))continue;
+      const top=Math.max(...base)+h;
+      roof.setHex(roofColors[building.style] || roofColors.housing);
+      wall.copy(roof).multiplyScalar(.8);
+      // The importer normalizes footprints to counterclockwise in the x,z plane.
+      for(let i=0;i<p.length;i++){
+        const j=(i+1)%p.length,[x,z]=p[i],[u,v]=p[j];
+        vertex(x,base[i]-.15,z,wall);vertex(x,top,z,wall);vertex(u,top,v,wall);
+        vertex(x,base[i]-.15,z,wall);vertex(u,top,v,wall);vertex(u,base[j]-.15,v,wall);
+      }
+      const contour=p.map(([x,z])=>new T.Vector2(x,z));
+      for(const [i,j,k] of T.ShapeUtils.triangulateShape(contour,[])){
+        vertex(p[i][0],top,p[i][1],roof);vertex(p[k][0],top,p[k][1],roof);vertex(p[j][0],top,p[j][1],roof);
+      }
+    }
+    for(const road of chunk.r){
+      if(!fine && !["motorway","primary","secondary"].includes(road.t))continue;
+      const half=road.tags.width/2;
+      if(!(half>0))continue;
+      const pts=road.p;
+      const left=[],right=[];
+      // Miter neighbouring segments so bends meet at their actual measured centreline.
+      for(let i=0;i<pts.length;i++){
+        const a=pts[Math.max(0,i-1)],b=pts[i],c=pts[Math.min(pts.length-1,i+1)];
+        const incoming=Math.hypot(b[0]-a[0],b[1]-a[1]),outgoing=Math.hypot(c[0]-b[0],c[1]-b[1]);
+        let nx=0,nz=0;
+        if(incoming){nx-=(b[1]-a[1])/incoming;nz+=(b[0]-a[0])/incoming;}
+        if(outgoing){nx-=(c[1]-b[1])/outgoing;nz+=(c[0]-b[0])/outgoing;}
+        const len=Math.hypot(nx,nz);
+        if(len<.0001){nx=outgoing?-(c[1]-b[1])/outgoing:0;nz=outgoing?(c[0]-b[0])/outgoing:1;}
+        else {nx/=len;nz/=len;}
+        const projection=outgoing?(-nx*(c[1]-b[1])+nz*(c[0]-b[0]))/outgoing:1;
+        const width=half/Math.max(.5,projection);
+        left.push([b[0]+nx*width,b[1]+nz*width]);
+        right.push([b[0]-nx*width,b[1]-nz*width]);
+      }
+      for(let i=1;i<pts.length;i++){
+        // Drape long source segments at intermediate terrain samples rather than cutting across a hill.
+        const span=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+        const n=Math.max(1,Math.ceil(span/(fine?12:36)));
+        const sample=(edge,t)=>{
+          const x=edge[i-1][0]+(edge[i][0]-edge[i-1][0])*t,z=edge[i-1][1]+(edge[i][1]-edge[i-1][1])*t;
+          const y=heightAt(x,z);
+          return [x,Number.isFinite(y)?y+.07:NaN,z];
+        };
+        let a=sample(left,0),b=sample(right,0);
+        for(let j=1;j<=n;j++){
+          const c=sample(left,j/n),d=sample(right,j/n);
+          if([a,b,c,d].every(v=>Number.isFinite(v[1]))){
+            for(const v of [a,c,b,b,c,d])vertex(...v,roadColor);
+          }
+          a=c;b=d;
+        }
+      }
+    }
+    const geo=new T.BufferGeometry();
+    geo.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+    geo.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+    geo.computeVertexNormals();
+    const mesh=new T.Mesh(geo,material);
+    mesh.visible=positions.length>0;
+    mesh.receiveShadow=true;
+    return mesh;
+  }
+
+  async function create(K, {manifestURL,mask,heightAt,terrain}) {
+    if(typeof heightAt!=="function" || typeof mask?.filterChunk!=="function")throw Error("City terrain and footprint mask required");
+    if(terrain && (typeof terrain.createGround!=="function" || typeof terrain.disposeGround!=="function"))throw Error("Invalid city terrain renderer");
+    const base=new URL(manifestURL,document.baseURI);
+    const response=await fetch(base);
+    if(!response.ok)throw Error("City manifest: HTTP "+response.status);
+    const manifest=await response.json();
+    if(manifest.schema!==1 || !Array.isArray(manifest.regions))throw Error("Unsupported city manifest");
+    const records=manifest.regions.flatMap(zone=>zone.chunks);
+    if(!records.length)throw Error("No city chunks in manifest");
+    const byKey=new Map(records.map(r=>[r.tx+","+r.tz,r]));
+    const first=records[0], [x0,z0,x1,z1]=first.bounds;
+    // Index in *projected local metres*. Rounding individual manifest bounds can vary by 0.1 m.
+    // Binary searching the actual edges avoids accumulating that rounding across the city.
+    const xEdges=[...new Map(records.map(r=>[r.tx,[r.bounds[0],r.bounds[2],r.tx]])).values()].sort((a,b)=>a[0]-b[0]);
+    const zEdges=[...new Map(records.map(r=>[r.tz,[r.bounds[1],r.bounds[3],r.tz]])).values()].sort((a,b)=>a[0]-b[0]);
+    if(!(x1>x0 && z1>z0))throw Error("Invalid city tile bounds");
+    function axisCell(edges,p){
+      let lo=0,hi=edges.length;
+      while(lo<hi){const i=(lo+hi)>>1;if(p<edges[i][0])hi=i;else lo=i+1;}
+      const v=edges[lo-1];
+      return v && p<v[1]?v[2]:null;
+    }
+    function cellAt(x,z){
+      const tx=axisCell(xEdges,x),tz=axisCell(zEdges,z);
+      return tx==null || tz==null ? null : byKey.get(tx+","+tz);
+    }
+    const radius=K.tier==="low"?1:2, concurrent=2;
+    const group=new K.T.Group();group.name="daejeon-city-stream";K.scene.add(group);
+    const material=new K.T.MeshLambertMaterial({vertexColors:true,side:K.T.DoubleSide});
+    const resident=new Map(),loading=new Map(),errors=new Map(),cells=new Map();
+    const waiters=[];
+    let desired=new Map(),lastX=NaN,lastZ=NaN,lastCell,stopped=false,building=false;
+    let retryAt=Infinity, downloads=0, builds=0, releases=0;
+
+    function index(record,add){
+      for(const b of record.chunk.b){
+        const xs=b.p.map(p=>p[0]),zs=b.p.map(p=>p[1]);
+        const minX=Math.floor(Math.min(...xs)/CELL),maxX=Math.floor(Math.max(...xs)/CELL);
+        const minZ=Math.floor(Math.min(...zs)/CELL),maxZ=Math.floor(Math.max(...zs)/CELL);
+        for(let iz=minZ;iz<=maxZ;iz++)for(let ix=minX;ix<=maxX;ix++){
+          const key=ix+","+iz;
+          if(add){
+            if(!cells.has(key))cells.set(key,new Set());
+            cells.get(key).add(b);
+          }else{
+            const bucket=cells.get(key);bucket.delete(b);if(!bucket.size)cells.delete(key);
+          }
+        }
+      }
+    }
+    function release(id,tile){
+      if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
+      if(tile.ground)terrain.disposeGround(tile.ground);
+      index(tile,false);resident.delete(id);
+    }
+    function failed(id,err){
+      const retry=performance.now()+5000;
+      errors.set(id,retry);retryAt=Math.min(retryAt,retry);
+      console.warn(byKey.get(id).file,err);
+    }
+    function needsBuild(){
+      for(const [id,lod] of desired){const tile=resident.get(id);if(tile && tile.lod!==lod)return [tile,lod];}
+    }
+    function signalIdle(){
+      if(loading.size || building || needsBuild())return;
+      while(waiters.length)waiters.pop()();
+    }
+    function scheduleBuild(){
+      if(stopped || building || !needsBuild())return;
+      building=true;
+      requestAnimationFrame(()=>{
+        building=false;
+        if(stopped){signalIdle();return;}
+        const next=needsBuild();
+        if(next){
+          const [tile,lod]=next;
+          try{
+            if(!tile.mesh && terrain){
+              tile.ground=terrain.createGround(K,byKey.get(tile.id).bounds,heightAt);
+              if(tile.ground)group.add(tile.ground);
+            }
+            const mesh=tileMesh(K.T,tile.chunk,lod==="near",heightAt,material);
+            mesh.name="daejeon-"+tile.id+"-"+lod;
+            if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
+            tile.mesh=mesh;tile.lod=lod;group.add(mesh);builds++;
+          }catch(err){
+            release(tile.id,tile);failed(tile.id,err);
+          }
+        }
+        scheduleBuild();signalIdle();
+      });
+    }
+    function pump(){
+      if(stopped)return;
+      for(const [id] of desired){
+        if(loading.size>=concurrent)break;
+        if(resident.has(id)||loading.has(id)||(errors.get(id)||0)>performance.now())continue;
+        const controller=new AbortController();loading.set(id,controller);
+        const rec=byKey.get(id);
+        fetch(new URL(rec.file,base),{signal:controller.signal}).then(async r=>{
+          if(!r.ok)throw Error("City chunk HTTP "+r.status);
+          const chunk=mask.filterChunk(await r.json());
+          if(!stopped && desired.has(id) && !controller.signal.aborted){
+            const tile={id,chunk,lod:null,mesh:null};index(tile,true);resident.set(id,tile);downloads++;errors.delete(id);
+          }
+        }).catch(err=>{
+          if(!controller.signal.aborted && !stopped){
+            failed(id,err);
+          }
+        }).finally(()=>{loading.delete(id);scheduleBuild();pump();signalIdle();});
+      }
+      scheduleBuild();signalIdle();
+    }
+    function update(x,z){
+      if(stopped || !Number.isFinite(x+z))return;
+      const center=cellAt(x,z), now=performance.now();
+      if(center===lastCell && Math.hypot(x-lastX,z-lastZ)<20 && now<retryAt)return;
+      lastCell=center;lastX=x;lastZ=z;retryAt=Infinity;
+      const candidates=[];
+      if(center){
+        for(let dz=-radius;dz<=radius;dz++)for(let dx=-radius;dx<=radius;dx++){
+          const id=(center.tx+dx)+","+(center.tz+dz),r=byKey.get(id);if(!r)continue;
+          const b=r.bounds,d=Math.hypot(Math.max(b[0]-x,0,x-b[2]),Math.max(b[1]-z,0,z-b[3]));
+          candidates.push({id,d,lod:d<180?"near":"far"});
+        }
+      }
+      candidates.sort((a,b)=>a.d-b.d);
+      desired=new Map(candidates.map(v=>[v.id,v.lod]));
+      for(const [id,tile] of resident)if(!desired.has(id))release(id,tile);
+      for(const [id,ctrl] of loading)if(!desired.has(id))ctrl.abort();
+      for(const [id,retry] of errors){if(!desired.has(id))errors.delete(id);else if(retry>now)retryAt=Math.min(retryAt,retry);}
+      pump();
+    }
+    return {
+      manifest,update,whenIdle:()=>new Promise(resolve=>{waiters.push(resolve);signalIdle();}),
+      readyAt(x,z){const c=cellAt(x,z);return !!c && resident.get(c.tx+","+c.tz)?.lod==="near";},
+      buildingAt(x,z){
+        for(const b of cells.get(cellKey(x,z))||[])if(contains(b.p,x,z))return b;
+        return null;
+      },
+      get stats(){
+        return {resident:resident.size,loading:loading.size,near:[...resident.values()].filter(t=>t.lod==="near").length,
+          geometry:group.children.length,downloads,builds,releases,failed:errors.size,limit:(radius*2+1)**2};
+      },
+      dispose(){
+        if(stopped)return;
+        stopped=true;desired.clear();errors.clear();
+        for(const c of loading.values())c.abort();
+        for(const [id,tile] of resident)release(id,tile);
+        K.scene.remove(group);material.dispose();signalIdle();
+      }
+    };
+  }
+  window.KaistCityStream={create};
+})();

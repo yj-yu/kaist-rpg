@@ -122,6 +122,6 @@
     if (K.addButton) K.addButton("role", "🎭", L("내 역할", "My role"), open);
     // 처음 하는 사람에게 한 번만 알려 준다(창을 억지로 열지 않음)
     if (!S.asked) setTimeout(() => { if (!S.role) K.toast?.("🎭 " + L("내 생활 메뉴에서 역할을 고르면 역할별 이야기가 시작돼요", "Pick a role in the My life menu to start a role story")); }, 15000);
-    K.role = { get id() { return S.role; }, set: id => { if (ROLES.some(r => r.id === id)) { S.role = id; S.asked = true; save(); render(); } }, open, step: () => { const r = role(); return r ? stepOf(r) : null; }, stories: ROLES.map(r => ({ id: r.id, sites: r.steps.map(s => s[0]) })), get state() { return S; } };
+    K.role = { target: () => { const r = role(); if (!r || S.done[r.id]) return null; const B = byCode.get(r.steps[stepOf(r)]?.[0]); return B && { x: B.c[0], z: B.c[1], ic: r.ic }; }, get id() { return S.role; }, set: id => { if (ROLES.some(r => r.id === id)) { S.role = id; S.asked = true; save(); render(); } }, open, step: () => { const r = role(); return r ? stepOf(r) : null; }, stories: ROLES.map(r => ({ id: r.id, sites: r.steps.map(s => s[0]) })), get state() { return S; } };
   });
 })();

@@ -205,7 +205,7 @@
       if (!d.open) d.showModal();
     }
     if (K.addButton) K.addButton("festival", "🎪", L("축제 달력", "Festivals"), open);
-    K.festival = { get game() { return game; }, list: FESTS.map(f => f.id), active: () => active()?.id || null, open, play, site: () => site && { x: site.x, z: site.z }, get state() { return S; },
+    K.festival = { get game() { return game; }, list: FESTS.map(f => f.id), active: () => active()?.id || null, open, play, site: () => site && { x: site.x, z: site.z, ic: cur && cur.ic }, get state() { return S; },
       setDate: v => { forced = /^\d\d-\d\d$/.test(v) ? v : null; place(); } };
   });
 })();

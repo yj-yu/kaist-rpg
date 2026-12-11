@@ -35,7 +35,10 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-map-boards.js` | campus.json으로 그린 캠퍼스 안내도 게시판 17곳(버스 쉼터 옆, E14, E9, N11, W2 앞), 판마다 현 위치 점. 캔버스 한 장, 그리기 호출 1번 |
 | `campus-scooters-parcels.js` | 자전거 주차 점 옆과 출입구 근처 공유 킥보드 62대(지어낸 색, 상표 없음), 기숙사 출입구 옆 택배 상자 더미. 그리기 호출 2번 |
 | `campus-festival-dressing.js` | 축제 기간(`K.festival.active()`)에만 축제 자리 둘레 천막 셋, 깃발 줄, 축제별 덧붙임(눈사람, 간식 상자, 수박). 끝나면 치움. 그리기 호출 1번 |
-| `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 화분, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1600개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막은 제외 |
+| `campus-flagpoles.js` | 본관(E14) 앞 게양대 셋(가운데 태극기, 양옆 KAIST 깃발). 깃발은 150m 안에서 K.wind 따라 물결. 그리기 호출 2번 |
+| `district-street-props.js` | 캠퍼스 밖 동네길 전봇대 약 470개(넷에 하나 변압기)와 전깃줄, OSM 가게 점 앞 A자 입간판 71개. 코리아월드 street-poles, sidewalk-boards 규칙 참고. 그리기 호출 4번, 전봇대만 보행 충돌 |
+| `campus-sports-gear.js` | OSM pitch 면의 종목(KaistRoadData.forArea)에 맞춘 축구, 풋살 골대, 농구 골대, 테니스, 배드민턴, 배구 네트. 한 코트로 보이는 면만(campus-ground 코트 선과 같은 기준). 메시 1개, 기둥만 보행 충돌 |
+| `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1300개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막, 출입구 화분은 제외(보행자 길과 겹침) |
 | `content/lore.json` | 로어 자료. `true`(출처 있는 사실)와 `tale`(지어낸 이야기), 건물 번호 `d` 또는 좌표 `c`에 붙인다. 출처 정리는 `docs/CONTENT.md` |
 | `campus.json` | 지도 자료(tools/build_campus.py 생성물, 손으로 고치지 않음) |
 | `tools/site.json` | 학교 설정: 원점, 범위(bbox), 캠퍼스 경계 OSM id |
@@ -64,7 +67,7 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 ### 퀘스트, NPC 묶음 (2026-12-11)
 관악 모듈을 KRPG API로 다시 만든 것. 모두 새 파일, 저장은 각자 localStorage, `?이름=0`으로 끈다. 시험은 `tests/<이름>.js`.
 - `KRPG.interactors`(ui.js): `{prompt(), interact()}`를 넣으면 E 안내와 상호작용에 붙는다.
-- `campus-daily.js` 오늘의 챌린지, `campus-specials.js` + `content/special-npcs.json` 특수 인물 12명(시간대 출몰, 친밀도, 부탁), `campus-cluehunt.js` 주간 보물찾기, `campus-festival.js` 실제 날짜 축제 달력, `campus-chatter.js` 보행자 말 걸기(combat.js `person.chat` 멈춤), `campus-role.js` 역할 고르기와 역할별 이야기.
+- `campus-daily.js` 오늘의 챌린지, `campus-specials.js` + `content/special-npcs.json` 특수 인물 18명(시간대 출몰, 친밀도, 부탁), `campus-cluehunt.js` 주간 보물찾기, `campus-festival.js` 실제 날짜 축제 달력, `campus-chatter.js` 보행자 말 걸기(combat.js `person.chat` 멈춤), `campus-role.js` 역할 고르기와 역할별 이야기, `campus-stargaze.js` 노천극장 별보기, `campus-minimarks.js` 미니맵 표시, `campus-firststeps.js` 첫걸음 안내, `campus-pwa.js` + `sw.js` 홈 화면 앱(네트워크 먼저).
 - 길 안내는 `K.gwanakUI.guideToStop({x,z,name,en})`.
 
 ## campus.json 스키마 (관악 RPG와 같음)
@@ -76,7 +79,7 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 2. 오리연못 거위, 오리 NPC와 "거위에게 길 비켜 주기" 같은 가벼운 이벤트
 3. 셔틀(캠퍼스 순환), 식당 메뉴, 수업 시간표(공개 자료만)
 4. (완료 2026-12-11, `campus-role.js`) 역할별 이야기를 역할마다 더 늘리기
-5. PWA(sw.js, manifest), 첫 화면 용량 예산 검사(tools/loadsize.js) — 관악 RPG에서 가져오기
+5. (PWA 완료 2026-12-11) 첫 화면 용량 예산 검사(tools/loadsize.js) — 관악 RPG에서 가져오기
 
 ## 보관한 절
 `docs/archive/HANDOFF-2026-12.md`에 옮긴 절(필요할 때만 그 절을 찾아 읽는다): 2026-12-03 UI 및 시간대 이벤트, 딸기파티 통합 (PR #12), 넙죽이 공동연구, 2026-12-03 QUACKIST 회귀 수정 및 연구실, 2026-12-03 군단 보급 (#30 부분 이관), 2026-12-03 거위 탐색 안내, 에타버스 공개 사진, 캠퍼스 스토리 확장 (2026-12-04), 캠퍼스 모험 및 실내 오락실 (2026-12-04), 멀티플레이 입력 및 접속 안정화, 실내·야외 캠퍼스 챌린지 2차 확장 (2026-12-04), 동아리 전용 챌린지 (2026-12-04), 연구실 탐험 도감 (2026-12-04), 2026-12-05 연구실 및 학생단체 확장, RIG-005 shared authored avatar pilot, W13/N29 연구실 위치와 조작형 시뮬레이션 (2026-12-05).

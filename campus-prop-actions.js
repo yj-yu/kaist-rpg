@@ -15,10 +15,25 @@ window.KRPG.onBuilt(K => {
   try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s === "object" && s.recycled && typeof s.recycled === "object") S = s; } catch (e) {}
   const fresh = () => { if (S.day !== today()) S = { day: today(), drink: 0, recycled: {} }; };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-  let hp = null, maxHp = (K.combat && K.combat.maxHp) || 100;
-  K.on("health", e => { if (e && Number.isFinite(e.hp)) { hp = e.hp; maxHp = e.maxHp || maxHp; } });
 
+  const MACHINE_KEY = "kaist.vendingUntil.v1.", REFILL_MS = 40000;
   const cool = new Map();
+  const machineKey = m => MACHINE_KEY + Math.round(m.x * 10) + ":" + Math.round(m.z * 10);
+  function secondsToRefill(key, now) {
+    if (!cool.has(key)) {
+      let until = 0;
+      try { until = Number(localStorage.getItem(key)) || 0; } catch (e) {}
+      cool.set(key, until);
+    }
+    const remaining = cool.get(key) - now;
+    return remaining > 0 && remaining <= REFILL_MS ? Math.ceil(remaining / 1000) : 0;
+  }
+  const refillLabel = seconds => L("자판기: 다음 음료까지 " + seconds + "초", "Vending machine: next drink in " + seconds + "s");
+  // Another open game tab may have just dispensed at this same location.
+  addEventListener("storage", e => {
+    if (e.key === null) cool.clear();
+    else if (e.key.startsWith(MACHINE_KEY)) cool.delete(e.key);
+  });
   let ready = false, machines = [], posts = [], bins = [];
   function collect() {
     ready = true;
@@ -64,7 +79,10 @@ window.KRPG.onBuilt(K => {
     prompt() {
       const w = which();
       if (!w) return null;
-      if (w.kind === "drink") return L("자판기에서 음료 뽑기", "Buy a drink");
+      if (w.kind === "drink") {
+        const seconds = secondsToRefill(machineKey(w.it), Date.now());
+        return seconds ? refillLabel(seconds) : L("자판기에서 음료 뽑기", "Buy a drink");
+      }
       if (w.kind === "recycle") { fresh(); return S.recycled[w.it.key] ? L("분리수거함 (오늘 정리함)", "Recycling bins (sorted today)") : L("분리수거하기", "Sort the recycling"); }
       if (w.kind === "map") return L("캠퍼스 안내도 보기", "Read the campus map");
       return L("길 안내: ", "Guide to ") + name(postTarget(w.it));
@@ -74,12 +92,14 @@ window.KRPG.onBuilt(K => {
       if (!w) return false;
       fresh();
       if (w.kind === "drink") {
-        const t = performance.now(), last = cool.get(w.it) || -Infinity;
-        if (t - last < 40000) { K.toast(L("방금 뽑았어요. 조금 있다가 다시 와요.", "You just bought one. Try again a bit later.")); return true; }
-        cool.set(w.it, t);
+        const key = machineKey(w.it), now = Date.now(), seconds = secondsToRefill(key, now);
+        if (seconds) { K.toast(refillLabel(seconds)); return true; }
+        const until = now + REFILL_MS;
+        cool.set(key, until);
+        try { localStorage.setItem(key, String(until)); } catch (e) {}
         const DRINKS = [["캔커피", "canned coffee"], ["이온 음료", "sports drink"], ["식혜", "sikhye"], ["보리차", "barley tea"], ["탄산수", "sparkling water"]];
         const d = DRINKS[Math.floor(Math.random() * DRINKS.length)];
-        if (K.combat && K.combat.applyHealth && hp !== null && hp > 0) K.combat.applyHealth(Math.min(maxHp, hp + 25));
+        if (K.combat?.hp > 0) K.combat.applyHealth(Math.min(K.combat.maxHp, K.combat.hp + 25));
         let msg = L(`덜컹! ${d[0]} 한 캔. 기운이 조금 난다.`, `Clunk! A can of ${d[1]}. You feel a little better.`);
         if (!S.drink) { S.drink = 1; K.rpg.addXP(5, L("오늘 첫 음료", "First drink today")); msg += L("  +5 XP", "  +5 XP"); }
         K.toast(msg); save(); K.emit("propAction", { kind: "drink" });

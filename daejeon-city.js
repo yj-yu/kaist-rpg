@@ -3,7 +3,7 @@
   "use strict";
   const root = new URL("content/daejeon/", document.currentScript.src);
   const scriptVersion = new URL(document.currentScript.src).search;
-  const disabled = new URLSearchParams(location.search).get("city") === "off";
+  const disabled = new URLSearchParams(location.search).has("city");
   const within = (x, z, [x0, z0, x1, z1], margin = 0) =>
     x >= x0 + margin && z >= z0 + margin && x < x1 - margin && z < z1 - margin;
   const limit = (value, lo, hi) => Math.min(hi, Math.max(lo, value));

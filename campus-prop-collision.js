@@ -1,7 +1,7 @@
 /* campus-prop-collision.js: 단단한 캠퍼스 소품을 걸어서 통과하지 못하게 한다.
    KaistProps.solid로 K.buildingAt의 보행 판정(pedestrian=true)에만 상자를 더한다. 차량과 소품 배치 판정은 그대로다.
-   대상: 벤치, 휴지통과 분리수거함, 자판기, 파라솔 탁자(탁자만, 의자 자리는 지나감), 화분, 소화전, 볼라드,
-   안내 기둥, 안내도 게시판, 버스 쉼터 뒷벽과 옆벽, 택배 상자. 자전거, 킥보드, 축제 천막은 넣지 않는다.
+   대상: 벤치, 휴지통과 분리수거함, 자판기, 파라솔 탁자(탁자만, 의자 자리는 지나감), 소화전, 볼라드,
+   안내 기둥, 안내도 게시판, 버스 쉼터 뒷벽과 옆벽, 택배 상자. 자전거, 킥보드, 축제 천막, 출입구 화분은 넣지 않는다.
    쉼터와 안내도는 첫 프레임에 생기므로 그 뒤에 한 번 더 넣는다. */
 window.KRPG.onBuilt(K => {
   "use strict";
@@ -24,7 +24,7 @@ window.KRPG.onBuilt(K => {
     for (const m of CT.machines) boxes.push(at(m, .46, .37));
     for (const t of CT.tables) boxes.push(at(t, .4, .4));
   }
-  for (const p of (K.entrancePlanters && K.entrancePlanters.list) || []) boxes.push(at(p, .48, .48));
+  // 화분은 출입구 양옆이라 보행자 길(문으로 들어가는 직선)과 겹칠 수 있어 넣지 않는다(tests/population.js).
   const RF = K.roadFixtures && K.roadFixtures.list;
   if (RF) {
     for (const h of RF.hydrants) boxes.push(at(h, .17, .17));

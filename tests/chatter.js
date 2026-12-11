@@ -28,5 +28,9 @@ module.exports = async ({ browser, base, out }) => {
   // 같은 사람과 또 이야기해도 XP는 한 번
   await page.evaluate(() => KRPG.emit("act"));
   if (await page.evaluate(() => KRPG.chatter.state.met.length) !== 1) throw Error("same person counted twice");
+  // 맞은 사람은 그 얘기를 한다
+  const hurt = await page.evaluate(() => { const p = window.__ped; p.hp = p.maxHp - 5; p.chat = 0; KRPG.emit("act"); return KRPG.chatter.lastText; });
+  console.log("hurt line", hurt);
+  if (!/주먹|멍/.test(hurt)) throw Error("hurt memory missing: " + hurt);
   if (errs.length) throw Error("errors: " + errs.join(" | "));
 };
