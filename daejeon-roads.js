@@ -167,15 +167,52 @@
     return { y, split, crossings };
   }
 
-  // Bridge decks: straight grade between the ends, never below the ground.
+  // Bridge decks: the grade between the ends plus the surveyed deck lift (road.deck, metres above
+  // that grade at even steps along the chord, tools/build_daejeon_bridge_decks.py), never below the ground.
   function bridgeSurface(ground, road, runs) {
     const a = road.bridgeEnds?.[0] || road.p[0], b = road.bridgeEnds?.[1] || road.p.at(-1);
     const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz;
-    const first = ground.y(a[0], a[1]), last = ground.y(b[0], b[1]);
+    const first = ground.y(a[0], a[1]), last = ground.y(b[0], b[1]), deck = road.deck;
+    const lift = t => {
+      if (!deck || deck.length < 2) return 0;
+      const f = t * (deck.length - 1), i = Math.min(deck.length - 2, Math.floor(f));
+      return lerp(deck[i], deck[i + 1], f - i);
+    };
     const y = l2 < 1 ? ground.y : (x, z) => {
       const t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / l2, 0, 1);
-      return Math.max(ground.y(x, z), lerp(first, last, t));
+      return Math.max(ground.y(x, z), lerp(first, last, t) + lift(t));
     };
+    return elevated(ground, runs, y, { bridge: true, clearance: deck ? Math.max(...deck) : 0, length: Math.sqrt(l2) });
+  }
+
+  // Approach embankments (road.ramp: [s, d0, dy, len] in source-road metres): the road climbs to a
+  // raised bridge end with an eased 5 % grade.
+  function rampSurface(ground, road, runs) {
+    const R = road.ramp, off = Number.isFinite(road.offset) ? road.offset : 0;
+    function sAt(x, z) {
+      let best = Infinity, s = 0;
+      for (const r of runs) {
+        const t = clamp((x - r.a[0]) * r.dx + (z - r.a[1]) * r.dz, 0, r.length);
+        const d = Math.hypot(x - r.a[0] - r.dx * t, z - r.a[1] - r.dz * t);
+        if (d < best) { best = d; s = off + r.s0 + t; }
+      }
+      return s;
+    }
+    const lift = (x, z) => {
+      const s = sAt(x, z);
+      let v = 0;
+      for (const [sc, d0, dy, len] of R) {
+        const d = d0 + Math.abs(s - sc);
+        if (d >= len) continue;
+        const k = d / len;
+        v = Math.max(v, dy * (1 - k * k * (3 - 2 * k)));
+      }
+      return v;
+    };
+    return elevated(ground, runs, (x, z) => ground.y(x, z) + lift(x, z), { ramp: true, lift });
+  }
+
+  function elevated(ground, runs, y, extra) {
     function split(poly, run) {
       const r = run || runs[0], out = [];
       for (let rest of ground.split(poly)) {
@@ -191,7 +228,13 @@
       }
       return out;
     }
-    return { y, split, crossings: ground.crossings, bridge: true };
+    // Wall and fascia samples: terrain edges plus every 6 m, so their tops follow the deck pieces.
+    function crossings(p, q) {
+      const ts = ground.crossings(p, q), n = Math.ceil(Math.hypot(q.x - p.x, q.z - p.z) / 6);
+      for (let i = 1; i < n; i++) ts.push(i / n);
+      return [...new Set(ts)].sort((u, v) => u - v);
+    }
+    return { y, split, crossings, ...extra };
   }
 
   // ---------------------------------------------------------------- material
@@ -282,19 +325,34 @@ float rdN(vec2 p) {
       const L = layers[layer];
       if (up) {
         const cross = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]);
-        if (cross < 0) { const t = b; b = c; c = t; }
+        if (up === "down" ? cross > 0 : cross < 0) { const t = b; b = c; c = t; }
       }
       vert(L, a, color, surf); vert(L, b, color, surf); vert(L, c, color, surf);
     }
     // Horizontal polygon draped on `surface` at `lift` metres.
-    function fan(layer, poly, surface, lift, color, surf, run) {
+    function fan(layer, poly, surface, lift, color, surf, run, facing) {
       for (const piece of surface.split(poly, run)) {
         const v = piece.map(p => [p.x, surface.y(p.x, p.z) + lift, p.z]);
-        for (let i = 2; i < v.length; i++) tri(layer, v[0], v[i - 1], v[i], color, surf);
+        for (let i = 2; i < v.length; i++) tri(layer, v[0], v[i - 1], v[i], color, surf, facing || true);
       }
     }
+    // Upright box (piers, pier caps): centre (x, z), axis (ux, uz), half sizes along and across.
+    function box(layer, x, z, ux, uz, ha, hc, y0, y1, color, surf) {
+      const vx = -uz, vz = ux, c = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) =>
+        [x + ux * ha * i + vx * hc * j, z + uz * ha * i + vz * hc * j]);
+      for (let i = 0; i < 4; i++) {
+        let p = c[i], q = c[(i + 1) % 4];
+        // Same facing rule as wall(): away from the centre.
+        if ((p[1] - q[1]) * (p[0] - x) + (q[0] - p[0]) * (p[1] - z) < 0) { const t = p; p = q; q = t; }
+        const a0 = [p[0], y0, p[1]], b0 = [q[0], y0, q[1]], a1 = [p[0], y1, p[1]], b1 = [q[0], y1, q[1]];
+        tri(layer, a0, b0, b1, color, surf, false); tri(layer, a0, b1, a1, color, surf, false);
+      }
+      tri(layer, [c[0][0], y0, c[0][1]], [c[1][0], y0, c[1][1]], [c[2][0], y0, c[2][1]], color, surf, "down");
+      tri(layer, [c[0][0], y0, c[0][1]], [c[2][0], y0, c[2][1]], [c[3][0], y0, c[3][1]], color, surf, "down");
+    }
     // Vertical face along p→q between two lifts, facing away from (ox, oz).
-    function wall(layer, p, q, ox, oz, surface, bottom, top, color, surf) {
+    // With `floor`, the bottom is `bottom` metres above that surface (retaining walls down to the ground).
+    function wall(layer, p, q, ox, oz, surface, bottom, top, color, surf, floor) {
       let a = p, b = q;
       const ex = q.x - p.x, ez = q.z - p.z;
       if ((-ez) * (p.x - ox) + ex * (p.z - oz) < 0) { a = q; b = p; }
@@ -302,7 +360,7 @@ float rdN(vec2 p) {
       let prev = null;
       for (const t of ts) {
         const x = lerp(a.x, b.x, t), z = lerp(a.z, b.z, t), g = surface.y(x, z);
-        const cur = [[x, g + bottom, z], [x, g + top, z]];
+        const cur = [[x, (floor ? floor.y(x, z) : g) + bottom, z], [x, g + top, z]];
         if (prev) {
           tri(layer, prev[0], cur[0], cur[1], color, surf, false);
           tri(layer, prev[0], cur[1], prev[1], color, surf, false);
@@ -329,7 +387,7 @@ float rdN(vec2 p) {
       m.receiveShadow = !!K.renderer?.shadowMap?.enabled;
       return m;
     }
-    return { tri, fan, wall, mesh };
+    return { tri, fan, wall, box, mesh };
   }
 
   // ---------------------------------------------------------------- colours
@@ -394,7 +452,7 @@ float rdN(vec2 p) {
       let s0 = 0;
       for (const r of runs) { r.s0 = s0; s0 += r.length; }
       const it = { road, prof, runs, mitre: mitres(runs), total: s0, junctions: [] };
-      it.surface = prof.bridge ? bridgeSurface(ground, road, runs) : ground;
+      it.surface = prof.bridge ? bridgeSurface(ground, road, runs) : road.ramp?.length ? rampSurface(ground, road, runs) : ground;
       it.paver = P.pavers[Math.floor(Street.hash(road.p[0][0], road.p[0][1], 5) * P.pavers.length)];
       items.push(it);
     }
@@ -579,6 +637,31 @@ float rdN(vec2 p) {
     const deadEnd = (it, p) => !onBorder(p) && !items.some(o => o !== it && o.runs.some(r =>
       Street.segment(p[0], p[1], r.a, r.b).d < o.prof.half + 1.5));
 
+    // Bridge piers every ~30 m of the source road (same spots in every tile), skipped where
+    // another carriageway runs underneath or the deck is too low.
+    const SPAN = 30;
+    function underRoad(it, x, z) {
+      return items.some(o => o !== it && !o.prof.bridge && o.runs.some(r => Street.segment(x, z, r.a, r.b).d < o.prof.half + 1.2));
+    }
+    function piers(it, run, gd) {
+      const off = (Number.isFinite(it.road.offset) ? it.road.offset : 0) + run.s0;
+      const { half } = it.prof, w = half + Math.max(0, it.prof.sidewalk);
+      const cols = w > 9 ? 3 : w > 5 ? 2 : 1;
+      for (let s = Math.ceil((off - SPAN / 2) / SPAN) * SPAN + SPAN / 2; s < off + run.length; s += SPAN) {
+        const t = s - off;
+        if (t < 0) continue;
+        const x = run.a[0] + run.dx * t, z = run.a[1] + run.dz * t;
+        const deckY = it.surface.y(x, z) + LIFT - gd, g = ground.y(x, z);
+        if (deckY - g < 2.2 || underRoad(it, x, z)) continue;
+        const capH = Math.min(1.1, (deckY - g) * .25);
+        W.box(1, x, z, run.dx, run.dz, .8, w * .92, deckY - capH, deckY, P.deck, SURF.concrete);
+        for (let k = 0; k < cols; k++) {
+          const c = cols === 1 ? 0 : (k / (cols - 1) - .5) * 2 * w * .62;
+          W.box(1, x + run.nx * c, z + run.nz * c, run.dx, run.dz, .6, .6, g - .4, deckY - capH + .05, P.deck, SURF.concrete);
+        }
+      }
+    }
+
     // ---- surfaces
     for (const it of items) {
       const { prof, runs } = it, { half, sidewalk, median } = prof;
@@ -589,6 +672,12 @@ float rdN(vec2 p) {
         if (prof.bridge) {
           // Raised walkway (if any), concrete parapets and deck fascia.
           const sw = sidewalk > 0 ? sidewalk : 0;
+          // Girder depth grows with the span; decks that sit on the ground keep a thin edge.
+          const high = it.surface.clearance > 2.5, gd = high ? clamp(1 + it.surface.length / 160, 1.3, 2.4) : .9;
+          if (high) {
+            W.fan(1, band(it, i, -half - sw - .35, half + sw + .35, NONE, NONE, NONE, NONE), it.surface, LIFT - gd, P.deck, SURF.concrete, run, "down");
+            piers(it, run, gd);
+          }
           for (const side of [-1, 1]) {
             if (sw) {
               const walk = side < 0 ? band(it, i, -half - sw, -half, NONE, CURB, NONE, NONE) : band(it, i, half, half + sw, NONE, NONE, NONE, CURB);
@@ -607,7 +696,7 @@ float rdN(vec2 p) {
               for (let k = 0; k < piece.length; k++) {
                 const p = piece[k];
                 if (!p.f) continue;
-                W.wall(1, p, piece[(k + 1) % piece.length], ox, oz, it.surface, p.f === OUTER ? -.9 : LIFT + (sw ? KERB : 0), LIFT + 1.0, P.deck, SURF.concrete);
+                W.wall(1, p, piece[(k + 1) % piece.length], ox, oz, it.surface, p.f === OUTER ? -gd : LIFT + (sw ? KERB : 0), LIFT + 1.0, P.deck, SURF.concrete);
               }
             }
           }
@@ -622,16 +711,30 @@ float rdN(vec2 p) {
             if (!detailed) {
               // Far tiles: one flat band, no curb faces.
               const flat = side < 0 ? band(it, i, outer, inner, NONE, NONE, NONE, NONE) : band(it, i, inner, outer, NONE, NONE, NONE, NONE);
-              for (const piece of cut(it, run, flat, () => 0, NONE, true)) W.fan(1, piece, ground, LIFT + KERB, it.paver, SURF.paver);
+              for (const piece of cut(it, run, flat, () => 0, NONE, true)) W.fan(1, piece, it.surface, LIFT + KERB, it.paver, SURF.paver);
               continue;
             }
             for (const piece of cut(it, run, curb, () => 0, CURB, true)) {
-              W.fan(1, piece, ground, LIFT + KERB + .006, P.curb, SURF.curb);
+              W.fan(1, piece, it.surface, LIFT + KERB + .006, P.curb, SURF.curb);
               walls(it, piece, LIFT, LIFT + KERB + .006, P.curb, SURF.curb);
             }
             for (const piece of cut(it, run, walk, () => 0, CURB, true)) {
-              W.fan(1, piece, ground, LIFT + KERB, it.paver, SURF.paver);
+              W.fan(1, piece, it.surface, LIFT + KERB, it.paver, SURF.paver);
               walls(it, piece, LIFT, LIFT + KERB, P.curb, SURF.curb);
+            }
+          }
+        }
+        if (it.surface.ramp) {
+          // Approach embankment: concrete retaining wall from the ground up to the raised road edge.
+          const o = half + Math.max(0, sidewalk), top = LIFT + (sidewalk > 0 ? KERB : 0);
+          for (const side of [-1, 1]) {
+            const edge = side < 0 ? band(it, i, -o - .3, -o, NONE, NONE, NONE, OUTER) : band(it, i, o, o + .3, NONE, OUTER, NONE, NONE);
+            for (const piece of cut(it, run, edge, () => 0, NONE)) {
+              if (!piece.some(p => it.surface.lift(p.x, p.z) > .25)) continue;
+              W.fan(1, piece, it.surface, top + .25, P.deck, SURF.concrete, run);
+              const [ox, oz] = centroid(piece);
+              for (let k = 0; k < piece.length; k++) if (piece[k].f === OUTER)
+                W.wall(1, piece[k], piece[(k + 1) % piece.length], ox, oz, it.surface, -.3, top + .25, P.deck, SURF.concrete, ground);
             }
           }
         }
@@ -639,12 +742,12 @@ float rdN(vec2 p) {
           const h = median / 2;
           const reach = B => Math.max(3, mouthReach(it, B) + 1);
           for (const piece of cut(it, run, band(it, i, -h, h, NONE, CURB, NONE, CURB), reach, CURB)) {
-            W.fan(1, piece, ground, LIFT + KERB + .03, P.grass, SURF.grass);
+            W.fan(1, piece, it.surface, LIFT + KERB + .03, P.grass, SURF.grass);
             if (detailed) walls(it, piece, LIFT, LIFT + KERB + .03, P.curb, SURF.curb);
           }
           if (detailed) for (const [lo, hi] of [[-h, -h + CURB_W], [h - CURB_W, h]]) {
             for (const piece of cut(it, run, band(it, i, lo, hi, NONE, NONE, NONE, NONE), reach, NONE))
-              W.fan(1, piece, ground, LIFT + KERB + .036, P.curb, SURF.curb);
+              W.fan(1, piece, it.surface, LIFT + KERB + .036, P.curb, SURF.curb);
           }
         }
       }
@@ -652,7 +755,8 @@ float rdN(vec2 p) {
 
     // ---- corner returns: asphalt fill and a granite curb along the arc
     for (const c of corners) {
-      for (const t of c.tris) W.fan(0, t.map(([x, z]) => ({ x, z, f: NONE })), ground, LIFT, P.asphalt, SURF.asphalt);
+      const cs = c.A.surface.ramp ? c.A.surface : c.B.surface.ramp ? c.B.surface : ground;
+      for (const t of c.tris) W.fan(0, t.map(([x, z]) => ({ x, z, f: NONE })), cs, LIFT, P.asphalt, SURF.asphalt);
       if (!detailed || !(c.A.prof.sidewalk || c.B.prof.sidewalk)) continue;
       for (let i = 1; i < c.arc.length; i++) {
         const [x0, z0, a0] = c.arc[i - 1], [x1, z1, a1] = c.arc[i], r = c.R - CURB_W;
@@ -660,7 +764,7 @@ float rdN(vec2 p) {
           { x: c.O[0] + Math.cos(a1) * r, z: c.O[1] + Math.sin(a1) * r, f: NONE }, { x: c.O[0] + Math.cos(a0) * r, z: c.O[1] + Math.sin(a0) * r, f: NONE }];
         let pieces = [strip];
         for (const cu of cutters) if (overlaps(cu.box, bbox(strip))) pieces = subtract(pieces, rect(cu, cu.it.prof.half), NONE);
-        for (const piece of pieces) W.fan(1, piece, ground, LIFT + KERB + .006, P.curb, SURF.curb);
+        for (const piece of pieces) W.fan(1, piece, cs, LIFT + KERB + .006, P.curb, SURF.curb);
       }
     }
 
@@ -763,8 +867,20 @@ float rdN(vec2 p) {
       }
       if (!hit) return null;
       const { y, it, run } = hit;
-      return { type: it.prof.type, surfaceY: y, bridge: it.prof.bridge, waterCrossing: it.prof.bridge,
+      return { type: it.prof.type, surfaceY: y, bridge: it.prof.bridge || (!!it.surface.ramp && it.surface.lift(x, z) > .3), waterCrossing: it.prof.bridge,
         dir: [run.dx, run.dz], id: it.road.id };
+    }
+
+    // How far approach embankments raise the road and its sidewalks here (props and trees stand on it).
+    function liftAt(x, z) {
+      let v = 0;
+      for (const { it, run } of nearby(x, z)) {
+        if (!it.surface.ramp) continue;
+        const { t, d } = local(run, x, z);
+        if (t < -.3 || t > run.length + .3 || Math.abs(d) > it.prof.half + Math.max(0, it.prof.sidewalk) + .6) continue;
+        v = Math.max(v, it.surface.lift(x, z));
+      }
+      return v;
     }
 
     // Height of the walkable surface above the bare ground (raised curbs, sidewalks, medians).
@@ -802,7 +918,7 @@ float rdN(vec2 p) {
 
     const ctx = { K, items, mouths, cutters, ground, rect, cut, cuttersFor, writer: () => writer(K), colors: P, pointAt,
       SURF, LIFT, PAINT, KERB, CURB_W, NONE, CURB, OUTER, subtract, clip, cwWidth, detailed, corners };
-    return { mesh, at, walk, ctx };
+    return { mesh, at, walk, liftAt, ctx };
   };
 
   // Lift the walk height onto raised sidewalks and road surfaces (bridges are handled by daejeon-city.js).
