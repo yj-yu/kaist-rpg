@@ -62,7 +62,11 @@
   };
   P.free = (K, x, z) => !K.buildingAt(x, z) && K.waterAt(x, z) === null;
   P.rng = (x, z) => {
-    let s = (Math.abs(Math.floor(x * 73 + z * 191)) % 2147483646) + 1;
+    // 좌표를 섞어 씨앗을 고르게 퍼뜨리고 첫 값을 버린다(씨앗이 작으면 첫 값이 늘 0 가까이 나오던 문제)
+    let h = Math.imul(Math.floor(x * 73) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(Math.floor(z * 191) + 0x632be5ab, 0xc2b2ae35);
+    h ^= h >>> 15; h = Math.imul(h, 0x27d4eb2f); h ^= h >>> 13;
+    let s = (Math.abs(h) % 2147483646) + 1;
+    s = (s * 16807) % 2147483647;
     return () => (s = (s * 16807) % 2147483647) / 2147483647;
   };
   P.near = function (K, geo, items, opts = {}) {
