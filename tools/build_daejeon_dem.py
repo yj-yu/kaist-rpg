@@ -24,6 +24,10 @@ def build(cache, output, offline):
     west, south, east, north = SOURCE_BOUNDS
     x0 = STEP * math.floor(((west - lon0) * east_scale - HALO) / STEP)
     z0 = STEP * math.floor(((lat0 - north) * 110574 - HALO) / STEP)
+    # Two source centerlines extend outside their owning boundary tiles.
+    # Include their furthest posts before projecting the DEM into the game.
+    x0 = min(x0, STEP * math.floor(-13404.4 / STEP))  # kr:r:42:239:10
+    z0 = min(z0, STEP * math.floor(-16205.1 / STEP))  # kr:r:63:234:2
     x1 = STEP * math.ceil(((east - lon0) * east_scale + HALO) / STEP)
     z1 = STEP * math.ceil(((lat0 - south) * 110574 + HALO) / STEP)
     lon = lon0 + np.arange(x0, x1 + 1, STEP) / east_scale

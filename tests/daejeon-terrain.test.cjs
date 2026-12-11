@@ -42,6 +42,10 @@ const approx=(a,b,eps=2e-3)=>assert.ok(Math.abs(a-b)<=eps,JSON.stringify({a,b,ep
   for(const region of manifest.regions) for(const tile of region.chunks){
     const [l,t,r,b]=tile.bounds;
     assert.ok(dem.contains(l,t) && dem.contains(r,b), "DEM does not cover "+tile.file);
+    const chunk=JSON.parse(file("content/daejeon/"+tile.file));
+    for (const feature of [...chunk.r,...chunk.b]) {
+      assert.ok(feature.p.every(([x,z])=>dem.contains(x,z)), "Feature outside DEM: "+feature.id);
+    }
   }
   assert.ok(dem.contains(southern[0],southern[1]) && dem.contains(southern[2],southern[3]));
   const masks=[station,adjacent,southern,[east-35,south-25,east+108,south+103]];
