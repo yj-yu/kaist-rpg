@@ -330,7 +330,7 @@ K.onBuilt(()=>{
   ctx.fillStyle="#e3e7da";ctx.fillRect(0,0,w,h);if(!view)initView();
   const X=x=>(x-view.x)*view.s+w/2,Z=z=>(z-view.z)*view.s+h/2;
   const path=pts=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Z(p[1])):ctx.moveTo(X(p[0]),Z(p[1])));};
-  cityLayer ||= window.KaistCityMap?.(K,requestMapDraw);
+  cityLayer ||= K.cityMapLayer ||= window.KaistCityMap?.(K,requestMapDraw);
   cityLayer?.drawBase(ctx,view,w,h);
   drawCampusLayer ||= window.KaistMapLayer(K.D,K.buildings,{labels:true});
   drawCampusLayer(ctx,view,w,h);
@@ -438,16 +438,17 @@ K.onBuilt(()=>{
    results.append(button(name,()=>choose(B,B.c,entry?name+L(", 현관",", Entrance"):name)));
   }
   // 대전 시내 장소(동네, 명소, 역, 건물, 정류장, 가게). 목록은 처음 칠 때 받고, 받으면 다시 보여 준다.
-  if(!q || indoors || !cityLayer && !(cityLayer=window.KaistCityMap?.(K,requestMapDraw)))return;
-  const room=Math.max(4,12-results.childElementCount),city=cityLayer.search(query,room,K.player.pos);
-  if(city===null){cityLayer.loadSearch()?.then(()=>{if(search.value.trim()&&mapSearchText(search.value.trim().replace(/^(?:대전광역시|대전)\s+/,"").replace(/^유성구\s+/,""))===q)showMapResults();});return;}
+  const cityMap=q && !indoors && (K.cityMapLayer||=globalThis.KaistCityMap?.(K,requestMapDraw));
+  if(!cityMap)return;
+  const room=Math.max(4,12-results.childElementCount),city=cityMap.search(query,room,K.player.pos);
+  if(city===null){cityMap.loadSearch()?.then(()=>{if(search.value.trim()&&mapSearchText(search.value.trim().replace(/^(?:대전광역시|대전)\s+/,"").replace(/^유성구\s+/,""))===q)showMapResults();});return;}
   for(const c of city){
    const name=c.name+" ("+c.kind+")";
    results.append(button(name,()=>choose(null,c.point,c.name)));
   }
  }
  search.addEventListener("input",showMapResults);
- search.addEventListener("focus",()=>{(cityLayer||=window.KaistCityMap?.(K,requestMapDraw))?.loadSearch();});
+ search.addEventListener("focus",()=>{(K.cityMapLayer||=window.KaistCityMap?.(K,requestMapDraw))?.loadSearch();});
  interiorsButton.addEventListener("click",()=>{
   interiorsButton.setAttribute("aria-pressed",String(interiorsButton.getAttribute("aria-pressed")!=="true"));
   showMapResults();
