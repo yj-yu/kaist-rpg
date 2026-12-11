@@ -2249,6 +2249,33 @@ async function checkCampusPresence(source,URLImpl=URL){
 }
 
 
+function checkFriendRoomIdentity(source){
+ const i=source.indexOf("  function goTo("),j=source.indexOf("  async function copyInvite(",i);
+ assert(i>=0&&j>i,"production friend room entry found");
+ const section=source.slice(i,j);
+ function run(state,active,draft,passport,room="friend-room",hasNet=true){
+  const calls=[],notices=[];
+  const K={toast:x=>notices.push(x),net:hasNet?{status:()=>({state,name:active}),join:x=>calls.push(x)}:null};
+  const fields={"mp-name":{value:draft},"mp-server":{value:"wss://example.test/ws"}};
+  const go=new Function("K","$","S","me","L",section+";return goTo")(K,id=>fields[id],{id:"kaist"},()=>({name:passport}),(a,b)=>a);
+  go("kaist",room);return {calls,notices};
+ }
+ for(const state of ["online","connecting","retrying"]){
+  const x=run(state,"현재 닉네임","미적용 이름","여권 이름");
+  assert.equal(x.calls.length,1);
+  assert.deepEqual(x.calls[0],{room:"friend-room",name:"현재 닉네임",endpoint:"wss://example.test/ws"});
+ }
+ for(const state of ["offline","error"]){
+  const x=run(state,"이전 이름","  새 이름  ","여권 이름");
+  assert.equal(x.calls[0].name,"새 이름");
+  assert.equal(run(state,"이전 이름"," ","여권 이름").calls[0].name,"여권 이름");
+ }
+ assert.equal(run("online","","새 이름","여권 이름").calls[0].name,"새 이름");
+ const absent=run("online","현재 닉네임","미적용 이름","여권 이름","");
+ assert.equal(absent.calls.length,0);assert.equal(absent.notices.length,1);
+ assert.equal(run("offline","","","","friend-room",false).calls.length,0);
+}
+
 function checkFriendInputFocus(source){
  const fixture=new Function("source",`
   const events={},timers=[],storage=new Map(),doc={activeElement:null};
@@ -2311,11 +2338,23 @@ async function checkFriendInputBrowser(browser){
    await dm.evaluate(e=>e.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true,data:"한글"})));
    await page.locator("#outside").click();await page.waitForFunction(()=>document.querySelector(".cf-dm-log").textContent.includes("안녕"));
    assert.equal(await dm.inputValue(),"한글 입력 중");
+   const joined=await page.evaluate(()=>{
+    document.body.insertAdjacentHTML("beforeend",'<input id="mp-name"><input id="mp-server">');
+    document.getElementById("mp-name").value="미적용 이름";
+    document.getElementById("mp-server").value="wss://example.test/ws";
+    let call;
+    KRPG.net.status=()=>({state:"online",name:"현재 닉네임"});
+    KRPG.net.join=x=>{call=x;};
+    KRPG.friends.goTo("kaist","friend-room");
+    return call;
+   });
+   assert.deepEqual(joined,{room:"friend-room",name:"현재 닉네임",endpoint:"wss://example.test/ws"});
   }finally{await page.close();}
  }
 }
 
 module.exports=async({browser,base,out})=>{
+ checkFriendRoomIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
  checkFriendInputFocus(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
  await checkFriendInputBrowser(browser);
  await checkCampusPresence(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-play.js"),"utf8"));

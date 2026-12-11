@@ -40,7 +40,11 @@ window.KRPG.onBuilt(K => {
   function goTo(school, room) {
     if (school === S.id) {
       if (!room) { K.toast(L("친구가 이 캠퍼스에 있지만 방에는 없어요", "Your friend is here but not in a room")); return; }
-      const name = ($("mp-name") && $("mp-name").value.trim()) || me().name || "";
+      // A closed multiplayer dialog may still contain an unapplied nickname draft.
+      // Room travel is not a rename: keep the active connection's identity.
+      const status = K.net?.status?.();
+      const activeName = status && ["online", "connecting", "retrying"].includes(status.state) && status.name;
+      const name = activeName || ($("mp-name") && $("mp-name").value.trim()) || me().name || "";
       K.net && K.net.join({ room, name, endpoint: ($("mp-server") && $("mp-server").value.trim()) || "" });
       return;
     }
