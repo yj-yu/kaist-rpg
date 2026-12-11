@@ -783,6 +783,16 @@ float rdN(vec2 p) {
             !(it.prof.median && Math.abs(d) < it.prof.median / 2)) return LIFT;
         }
       }
+      if (raised) for (const c of corners) {
+        if (x < c.box[0] || x > c.box[2] || z < c.box[1] || z > c.box[3]) continue;
+        // Inside the curb return: asphalt, not sidewalk.
+        if (Math.hypot(x - c.O[0], z - c.O[1]) > c.R && c.tris.some(([a, b, d]) => {
+          const s1 = (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]);
+          const s2 = (d[0] - b[0]) * (z - b[1]) - (d[1] - b[1]) * (x - b[0]);
+          const s3 = (a[0] - d[0]) * (z - d[1]) - (a[1] - d[1]) * (x - d[0]);
+          return (s1 >= 0 && s2 >= 0 && s3 >= 0) || (s1 <= 0 && s2 <= 0 && s3 <= 0);
+        })) return LIFT;
+      }
       return raised ? LIFT + KERB : carriage ? LIFT : 0;
     }
 
