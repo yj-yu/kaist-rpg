@@ -48,8 +48,20 @@ module.exports=async({browser,base})=>{
       assert.ok(Math.abs(state.yaw-wallYaw)<.04);
       assert.equal(state.inside,null,"camera must stay on the street side of the E14 wall");
       assert.ok(state.distance>2.5 && state.distance<4);
+      const repeated=await page.evaluate(()=>{
+        const K=__g,original=K.buildingAt;
+        let touches=0;
+        K.buildingAt=(x,z,...args)=>{
+          if(Math.hypot(x-K.player.pos.x,z-K.player.pos.z)>3.99 && Math.hypot(x-K.player.pos.x,z-K.player.pos.z)<4.03)touches++;
+          return original(x,z,...args);
+        };
+        try{for(let i=0;i<30;i++)stepWall();return touches;}finally{K.buildingAt=original;}
+      });
+      assert.equal(repeated,0,"stationary camera does not retest wall edges");
       const restored=await page.evaluate(()=>{const K=__g,P=K.player;P.cam.yaw+=Math.PI;stepWall();return Math.hypot(K.camera.position.x-P.pos.x,K.camera.position.z-P.pos.z);});
       assert.equal(state.prefs,14);assert.ok(restored>13,"requested zoom restored on clear side");
+      const above=await page.evaluate(()=>{const K=__g,P=K.player;P.cam.yaw-=Math.PI;P.cam.pitch=1.35;P.cam.dist=120;stepWall();return Math.hypot(K.camera.position.x-P.pos.x,K.camera.position.z-P.pos.z);});
+      assert.ok(Math.abs(above-Math.cos(1.35)*120)<.01,"view above the roof remains clear");
     }finally{await page.close();}
   }
 };

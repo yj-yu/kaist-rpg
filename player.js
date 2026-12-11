@@ -156,9 +156,14 @@
     const chasePosition=new T.Vector3(),chaseRotation=new T.Quaternion();
     // Reuse static campus footprints when orbiting or walking within a 20 m grid cell.
     let orbitCellX,orbitCellZ,orbitRadius,orbitBuildings=[];
+    const orbitStart=new T.Vector3(NaN,NaN,NaN),orbitEnd=new T.Vector3();
+    let orbitFraction=1;
     function unobstructedOrbit(x,y,z,cx,cy,cz) {
+      if (orbitStart.x===x && orbitStart.y===y && orbitStart.z===z &&
+          orbitEnd.x===cx && orbitEnd.y===cy && orbitEnd.z===cz) return orbitFraction;
+      orbitStart.set(x,y,z);orbitEnd.set(cx,cy,cz);
       const dx=cx-x,dz=cz-z,dy=cy-y,horizontal=Math.hypot(dx,dz);
-      if (horizontal<.01) return 1;
+      if (horizontal<.01) return orbitFraction=1;
       const ix=Math.floor(x/20),iz=Math.floor(z/20),radius=Math.ceil(horizontal/20);
       if (ix!==orbitCellX || iz!==orbitCellZ || radius!==orbitRadius) {
         orbitBuildings=K.buildingsNear(ix*20+10,iz*20+10,radius*20+10);
@@ -187,6 +192,7 @@
         clipRing(B.p);
         for(const hole of B.holes) clipRing(hole);
       }
+      orbitFraction=limit;
       return limit;
     }
     function canUseEyeLevel() {
