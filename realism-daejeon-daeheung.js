@@ -75,7 +75,7 @@
           face([root0,root1,tip1,tip0],stone);
           face([tip0,tip1,at(b,y1-.32,2.6),at(a,y0-.32,2.6)],underside,"wall");
         }
-      
+
         const tiers=[
           [.283,.717,5.50,18.6,-4.3,.62],
           [.361,.639,18.6,27.15,-3.85,.62],
