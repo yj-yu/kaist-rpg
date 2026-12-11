@@ -395,6 +395,9 @@
       // 지금 나와 있는 인물 자리(미니맵 표시용)
       present: () => npcs.filter(n => n.at).map(n => ({ id: n.id, x: n.at.x, z: n.at.z, emoji: n.emoji, met: !!S.met[n.id] })),
       // 소문: 아직 못 만난 인물 하나의 힌트(보행자 대화에서 쓴다)
+      // 엽서 같은 선물로 친밀도 올리기(만난 사람만). 돌려주는 값: 새 단계
+      gift: (id, n = 1) => { const x = npcs.find(v => v.id === id); if (!x || !S.met[id]) return null; S.aff[id] = (S.aff[id] || 0) + n; save(); return stage(id); },
+      names: () => npcs.filter(n => S.met[n.id]).map(n => ({ id: n.id, emoji: n.emoji, name: P(n.name), stage: stage(n.id) })),
       rumor: () => { const u = npcs.filter(n => !S.met[n.id]); return u.length ? P(u[Math.floor(Math.random() * u.length)].hint) : null; }
     };
   });
