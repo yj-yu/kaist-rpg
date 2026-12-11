@@ -18,7 +18,7 @@ module.exports = async ({ browser, base, out }) => {
     await page.waitForFunction(() => document.getElementById("cluehunt")?.open, null, { timeout: 5000 });
     if (i === 0) await page.screenshot({ path: `${out}/cluehunt-note.png` });
     const names = await page.$$eval("#cluehunt .opts button", bs => bs.map(b => b.textContent));
-    const right = await page.evaluate(i => { const B = KRPG.buildings.find(B => B.b.in && B.b.d === KRPG.cluehunt.course()[i + 1]); return B.b.n; }, i);
+    const right = await page.evaluate(i => { const B = KRPG.buildings.find(B => B.b.in && B.b.d === KRPG.cluehunt.course()[i + 1]); return document.querySelector("#cluehunt .note").textContent.includes("건물 번호:") ? B.b.d + " " + B.b.n : B.b.n; }, i);
     if (names.length !== 3 || !names.includes(right)) throw Error("options " + names + " missing " + right);
     if (i === 0) { const wrong = names.find(n => n !== right); await page.click(`#cluehunt .opts button:text-is("${wrong}")`); if (await page.evaluate(() => KRPG.cluehunt.state.miss) !== 1) throw Error("miss not counted"); }
     await page.click(`#cluehunt .opts button:text-is("${right}")`);
