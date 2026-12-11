@@ -44,6 +44,17 @@ module.exports = async ({browser,base}) => {
     };
     const original = await state();
     assert.equal(original.dist,14);
+    // The same trackpad scroll may arrive in several small events.
+    await page.mouse.move(480,330);
+    await waitInput("wheel",()=>page.mouse.wheel(0,-100));
+    const oneEvent=(await state()).dist;
+    await page.evaluate(()=>{ __g.player.cam.dist=14; });
+    for(let i=0;i<5;i++) await waitInput("wheel",()=>page.mouse.wheel(0,-20));
+    const fiveEvents=(await state()).dist;
+    console.log("camera distance after -100px / 5 x -20px",oneEvent,fiveEvents);
+    assert.ok(Math.abs(oneEvent-fiveEvents)<1e-6,"camera zoom follows scroll distance");
+    await waitInput("wheel",()=>page.mouse.wheel(0,100));
+    assert.ok(Math.abs((await state()).dist-14)<1e-6,"opposite scroll restores distance");
     await wheel(-100,12);
     const chase = await state();
     assert.ok(chase.dist===4 && chase.visible && chase.near===original.near);

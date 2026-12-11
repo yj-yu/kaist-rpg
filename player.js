@@ -381,7 +381,11 @@
     // Only the active camera pointer can end a drag, including cancellation.
     function cancelCameraDrag(e) { if (drag?.id === e.pointerId) drag = null; }
     for (const event of ["pointercancel", "lostpointercapture"]) cv.addEventListener(event, cancelCameraDrag);
-    cv.addEventListener("wheel", e => { if (e.deltaY) zoom(e.deltaY > 0 ? 1.1 : .9); }, { passive: true });
+    cv.addEventListener("wheel", e => {
+      // Preserve a mouse notch while allowing high-resolution trackpads to move proportionally.
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? cv.clientHeight : 1;
+      if (e.deltaY) zoom(Math.pow(.9, -e.deltaY * unit / 100));
+    }, { passive: true });
     // 터치: 왼쪽 막대로 걷기, 화면 오른쪽 끌기로 시점, 두 손가락 벌리기로 확대
     const stick = document.getElementById("stick"), knob = stick.firstElementChild; let sv = { x: 0, y: 0 }, sid = null;
     const touchy = matchMedia("(pointer:coarse)").matches || K.mobile;
