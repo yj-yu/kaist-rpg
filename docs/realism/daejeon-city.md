@@ -53,3 +53,19 @@ python tools/audit_daejeon_storefronts.py
 - 지도 고도는 AWS Terrain Tiles의 Terrarium을 리샘플링한 값이다. 토지피복은 © ESA WorldCover project 2021이며, ESA WorldCover 컨소시엄이 처리한 수정 Copernicus Sentinel 2021 데이터를 포함한다. [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) [ESA 데이터](https://esa-worldcover.org/en/data-access) [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 원본 건물 한도 440동에 도달한 타일은 최소 65개다. 건물 일부 높이와 외관, 차선·보도 배치, 교량 높이는 추정값이다. 하천과 호수의 토지피복은 지표 색상에 반영된다. 세밀한 물가 충돌, 도로명과 교통 AI 노선은 후속 작업이다. 지도 원본에 모두 빠진 건물, 개별 점포의 실측 입면과 간판 형태는 별도 자료가 필요하다.
+
+## koreaworld 기반 층(지붕 색, 높이, 층 띠, 가로)
+
+KoreaWorld RPG의 서울 처리 방식(fill-building-heights, sample-rooftop-colors, 1층 상가 띠)을 대전 전체(KAIST 본원 제외)에 적용한 기반 층이다. 구역 스레드의 건물별 덮어쓰기(daejeon-models.js 등록부)가 언제나 먼저다.
+
+- 지붕 색: `tools/build_daejeon_roof_colors.py`가 Esri World Imagery z17 타일(약 1 m/px)에서 건물마다 외곽선 1 px 안쪽 화소를 모아 그림자와 반사를 뺀 중앙값을 잡는다. 정사 보정이 안 된 사진이라 높은 건물은 지붕이 밀려 있어서, 약 4 km 구역마다 지붕 안 색이 가장 고른 기울기를 찾아 건물 높이만큼 옮겨 표본을 뜬다. 결과는 `content/daejeon/roofs/<타일>.json`(건물 id별 16진수 세 자리)이고 사진은 저장소에 넣지 않는다. 지도 태그의 지붕 색이 있으면 그것이 먼저다. `?roofs=off`로 끌 수 있다.
+- 높이: 원본 높이는 VWorld 층수 기반 실측이다. 빈틈 보강으로 더한 OSM, Overture 건물 가운데 높이 자료가 없던 것만 `tools/fill_daejeon_heights.py`가 같은 용도, 같은 넓이 구간의 반경 80 m 실측 건물 중앙값(없으면 대전 전체 중앙값)으로 바꾸고 heightSource에 추정임을 남긴다. 도로명주소 건물 층수(juso)는 이 작업 환경에서 받을 수 없어 쓰지 않았다.
+- 층 띠: 상가, 사무, 관공서의 1층은 4.2 m 띠(가게 천장고 + 간판 띠)이고 위층이 남은 높이를 나눈다. 앞면 1층은 약 6 m 가게 칸마다 색 간판 띠, 일부는 흔한 업종 간판. 실제 상호 간판은 소상공인 자료에서 가까운 것부터 데스크톱 64개, 휴대폰 16개.
+- 가로수(거리뷰 조사): 은행, 벚, 이팝, 메타세쿼이아의 수관 아래를 3.5~4 m 비우고 은행과 메타세쿼이아를 좁은 원뿔꼴로. 이름 없는 길의 수종 비율은 은행, 느티 위주.
+- 후퇴 공간(`daejeon-setbacks.js`): 아파트 단지와 학교 면이 보도 뒤에 붙는 곳은 벽돌 기둥 + 철제 살 울타리, 관청, 사무, 학교 건물의 길 쪽 앞마당은 회양목 생울타리. 가까운 타일만, 타일당 그리기 호출 둘. `?setbacks=off`로 끌 수 있다.
+
+```sh
+# z17 타일 목록을 만들어 /tmp/esri/17/{x}/{y}.jpg로 내려받은 뒤
+python3 tools/build_daejeon_roof_colors.py --imagery /tmp/esri
+python3 tools/fill_daejeon_heights.py   # 타일을 고치고 index.version을 다시 계산한다
+```

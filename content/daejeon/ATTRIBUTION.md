@@ -27,3 +27,7 @@ Additional footprints and observed appearance tags use © [OpenStreetMap contrib
 Business names come from the September 2026 [SEMAS commercial district snapshot](https://www.data.go.kr/data/15083033/fileData.do) packaged in KoreaWorld RPG. The game estimates the visible position of the name on a road-facing wall. The local sign font is a renamed subset of Noto Sans KR under the [SIL Open Font License 1.1](storefront-font-OFL.txt).
 
 District road records `kr:r:79:272:36`, `kr:r:79:274:8`, `kr:r:79:274:10` and `kr:r:79:274:12` carry a bridge flag, a centreline and a width. The last two are 8.6 m wide and share source vertices with ground approaches 9, 11 and 13 in the same tile. The deck profile is estimated from the DEM at the source endpoints and the intervening terrain. Deck heights and lane paint have no field survey in this extract.
+
+## Roof colours
+
+The per-building roof colours in `roofs/` were measured from [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community) by `tools/build_daejeon_roof_colors.py`. Only one quantised colour per building is stored; no imagery is redistributed.
