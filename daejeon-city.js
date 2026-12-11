@@ -66,6 +66,8 @@
             storefronts = window.KaistDaejeonStorefronts.create(K,group,fontURL);
           } catch (e) { console.warn("Daejeon storefronts unavailable", e); }
         }
+        // 거리뷰 구간 자료(daejeon-corridors.js)가 있으면 도로 단면을 짓기 전에 기다린다.
+        await Promise.resolve(window.KaistDaejeonCorridors?.ready).catch(e => console.warn("Daejeon corridors unavailable", e));
         dataKeys = new Set(index.keys);
         elevation = Float32Array.from({length:terrain.cols * terrain.rows}, (_, i) =>
           ((pixels[i * 4] * 256 + pixels[i * 4 + 1]) - 32768) / 10 - BASE);

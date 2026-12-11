@@ -16,7 +16,7 @@
     const found = TYPES.indexOf(road.t);
     const rank = found < 0 ? 1 : found;
     const type = TYPES[rank];
-    const width = clamp(road.tags?.width > 0 ? road.tags.width : WIDTHS[type] || 4.5, 2.8, 28);
+    let width = clamp(road.tags?.width > 0 ? road.tags.width : WIDTHS[type] || 4.5, 2.8, 28);
     const bridge = !!(road.sourceFlags & BRIDGE);
     const motorway = type === "motorway";
     let sidewalk = 0;
@@ -37,6 +37,8 @@
     if (corridor?.sidewalk && Number.isFinite(corridor.sidewalk.width)) sidewalk = clamp(corridor.sidewalk.width, 0, 8);
     if (corridor?.median && Number.isFinite(corridor.median.width))
       median = corridor.median.type === "none" ? 0 : clamp(corridor.median.width, 0, 12);
+    // Surveyed lane counts widen carriageways that the source map under-reports (한밭대로 ~40 m).
+    if (corridor?.lanes > 0 && !bridge) width = Math.max(width, Math.min(50, 2 * corridor.lanes * 3.3 + median + .8));
     // Lanes of about 3.3 m per direction after the median and gutters.
     const perDir = corridor?.lanes > 0 ? corridor.lanes : Math.max(1, Math.round((width / 2 - median / 2 - .35) / 3.3));
     const lanes = motorway && !(corridor?.lanes > 0) ? Math.max(2, 2 * Math.round(width / 7.2)) : width >= 6.2 || corridor?.lanes ? 2 * perDir : 1;

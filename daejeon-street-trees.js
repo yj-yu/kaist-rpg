@@ -534,6 +534,20 @@
         const seed = S.hash(x, z, 12);
         add(x, z, 9, HEIGHT[9] * (.6 + .15 * seed), seed * 6.28, seed, false);
       }, { phase: 1.3 });
+      // 거리뷰 구간 자료가 분리대 나무를 적으면(medianTrees) 가운데 줄에 큰 나무를 심는다.
+      const mt = s.prof.corridor?.medianTrees;
+      if (mt && s.prof.median >= 1.5) {
+        const name = typeof mt === "string" ? mt : mt.species;
+        const sp = name in CORRIDOR_SPECIES ? CORRIDOR_SPECIES[name] : 4;
+        const spacing = mt.spacing > 3 ? mt.spacing : sp === 6 ? 10 : 8;
+        S.along(s, 0, spacing, (x, z, dx, dz) => {
+          if (!inTile(x, z) || !outside(x, z)) return;
+          for (const j of junctions) if (Math.hypot(j.x - x, j.z - z) < j.radius + 9) return;
+          if (near(cross, x, z, 6) || st.onCarriageway(x, z, .3, s.road)) return;
+          const seed = S.hash(x, z, 13);
+          add(x, z, sp, HEIGHT[sp] * (.82 + .3 * seed), Math.atan2(dx, dz), seed, true);
+        }, { phase: 4 });
+      }
     }
 
     // 3) 단지, 공원, 숲.
