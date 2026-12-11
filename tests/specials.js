@@ -39,5 +39,10 @@ module.exports = async ({ browser, base, out }) => {
   await page.screenshot({ path: `${out}/specials-book.png` });
   const met = await page.evaluate(() => document.querySelectorAll("#specials li:not(.unmet)").length);
   if (met !== 2) throw Error("book should list 2 met, got " + met);
+  // 모두 만나면 칭호 보상 한 번
+  const xpA = await page.evaluate(() => KRPG.rpg.state.xp);
+  await page.evaluate(() => { for (const n of KRPG.specials.list()) KRPG.specials.open(n.id); document.getElementById("specials").close(); });
+  const m = await page.evaluate(() => KRPG.specials.state.mile);
+  if (!m.met) throw Error("met-all milestone missing");
   if (errs.length) throw Error("errors: " + errs.join(" | "));
 };

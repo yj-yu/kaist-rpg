@@ -91,6 +91,7 @@
   async function create(K, {manifestURL,mask,heightAt,terrain}) {
     if(typeof heightAt!=="function" || typeof mask?.filterChunk!=="function")throw Error("City terrain and footprint mask required");
     if(terrain && (typeof terrain.createGround!=="function" || typeof terrain.disposeGround!=="function"))throw Error("Invalid city terrain renderer");
+    if(mask.withLegacyBuildings)mask=mask.withLegacyBuildings(K.buildings || []);
     const base=new URL(manifestURL,document.baseURI);
     const response=await fetch(base);
     if(!response.ok)throw Error("City manifest: HTTP "+response.status);

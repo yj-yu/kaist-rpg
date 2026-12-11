@@ -56,11 +56,14 @@
     return inside ? 1 : -1;
   }
   const orientation = sides => Math.sign(sides.reduce((area, [a, b]) => area + cross(...a, ...b), 0));
-  const zones = rings.map(points => {
+  function polygon(points) {
     const sides = edges(points);
     return { points, sides, box: bounds(points), orientation: orientation(sides) };
-  });
+  }
+  const zones = rings.map(polygon);
   const extent = bounds(rings.flat());
+  const edgeBoxes = zones.flatMap(zone => zone.sides.map(bounds));
+  const containsBox = (outer, inner) => inner[0] >= outer[0] && inner[1] >= outer[1] && inner[2] <= outer[2] && inner[3] <= outer[3];
   function coversPoint(point) {
     const [x, z] = point;
     return zones.some(({box, sides}) => x >= box[0] && x <= box[2] && z >= box[1] && z <= box[3] && side(point, sides) >= 0);
@@ -85,7 +88,9 @@
 
   function clipRoad(points) {
     if (points.length < 2) return [];
-    if (!intersects(bounds(points), extent)) return [points];
+    const box = bounds(points);
+    if (!intersects(box, extent)) return [points];
+    if (containsBox(zones[0].box, box)) return [];
     const parts = [];
     let current = null, removed = false;
     for (let i = 1; i < points.length; i++) {
@@ -113,13 +118,22 @@
     return removed || !parts.length ? parts : [points];
   }
 
-  function overlapsBuilding(points) {
+  function polygonOverlap(points, candidates, envelope) {
     if (points.length < 3) return false;
     const box = bounds(points);
-    if (!intersects(box, extent)) return false;
+    if (!intersects(box, envelope)) return false;
     const sides = edges(points), winding = orientation(sides);
-    for (const zone of zones) {
+    for (const zone of candidates) {
       if (!intersects(box, zone.box)) continue;
+      // A structure wholly within an empty legacy courtyard does not overlap its walls.
+      if (zone.holes?.some(hole => points.every(p => side(p, hole) >= 0) &&
+          sides.every(([a,b]) => {
+            const ts = [0, 1];
+            for (const [c,d] of hole) cuts(a,b,c,d,ts);
+            ts.sort((x,y) => x-y);
+            return ts.slice(1).every((hi,i) => hi-ts[i] < 1e-12 ||
+              side(lerp(a,b,(ts[i]+hi)/2),hole) >= 0);
+          }))) continue;
       if (points.some(p => side(p, zone.sides) > 0) || zone.points.some(p => side(p, sides) > 0)) return true;
       // Split boundary edges to catch crossing polygons with no interior vertices.
       // Collinear walls overlap area only if both polygons' interiors face the same way.
@@ -146,8 +160,10 @@
     return false;
   }
 
-  function filterChunk(chunk) {
-    const buildings = chunk.b.filter(b => !overlapsBuilding(b.p));
+  const overlapsBuilding = points => polygonOverlap(points, zones, extent);
+
+  function filterChunk(chunk, buildingOverlap = overlapsBuilding) {
+    const buildings = chunk.b.filter(b => !buildingOverlap(b.p));
     const signs = chunk.signs.filter(s => !coversPoint(s.p));
     const roads = [];
     let changed = buildings.length !== chunk.b.length || signs.length !== chunk.signs.length;
@@ -162,7 +178,25 @@
     }
     return changed ? {...chunk, b: buildings, r: roads, signs} : chunk;
   }
-  const api = Object.freeze({coversPoint, overlapsBuilding, clipRoad, filterChunk});
+  // The OSM extraction includes complete buildings intersecting its bounds. Register
+  // the final rendered outlines once, including any surveyed facade adjustments.
+  function withLegacyBuildings(buildings) {
+    const spill = [];
+    for (const {p, holes, box = bounds(p)} of buildings) {
+      if (p.length < 3 || containsBox(zones[0].box, box)) continue;
+      if (coversPoint(p[0])) {
+        if (!edgeBoxes.some(edge => intersects(box, edge))) continue;
+        if (p.every(coversPoint) && !clipRoad([...p,p[0]]).length) continue;
+      }
+      spill.push({...polygon(p), holes: (holes || []).map(edges)});
+    }
+    if (!spill.length) return api;
+    const buildingZones = [...zones, ...spill];
+    const buildingExtent = bounds(buildingZones.flatMap(zone => zone.points));
+    const overlaps = points => polygonOverlap(points, buildingZones, buildingExtent);
+    return Object.freeze({...api, overlapsBuilding: overlaps, filterChunk: chunk => filterChunk(chunk, overlaps)});
+  }
+  const api = Object.freeze({coversPoint, overlapsBuilding, clipRoad, filterChunk, withLegacyBuildings});
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof window !== 'undefined') window.KaistCityMask = api;
 })();
