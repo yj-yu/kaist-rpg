@@ -801,7 +801,8 @@
       const ground = tile.extras?.ground || null;
       const street = tile.layerData?.street || extra?.street || null;
       const t0 = performance.now();
-      const arr = plant(K, { tx, tz, size, data, hAt, buildings: buildings, ground, street, outside, detail });
+      const lifted = (x, z) => hAt(x, z) + (tile.roads?.liftAt?.(x, z) || 0);
+      const arr = plant(K, { tx, tz, size, data, hAt: lifted, buildings: buildings, ground, street, outside, detail });
       stats.plantMs += performance.now() - t0; stats.tiles++;
       tiles.set(key, { arr, n: arr.length / STRIDE });
       dirty = true;

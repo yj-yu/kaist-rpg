@@ -48,20 +48,28 @@ module.exports = async ({browser, base, out}) => {
       // 지형 자료(DEM)에 건물 높이가 섞인 골목은 둔덕이 생기므로 주변에서 가장 낮은 땅을 눈높이 기준으로 쓴다.
       let ground = K.hAt(x, z);
       for (let r = 4; r <= 12; r += 4) for (let a = 0; a < 8; a++) ground = Math.min(ground, K.hAt(x + r * Math.cos(a * .785), z + r * Math.sin(a * .785)));
+      // surface: 도로나 다리 위에서 찍을 때는 그 노면 높이를 쓴다.
+      if (v.surface) ground = K.roadAt(x, z)?.surfaceY ?? K.hAt(x, z);
       const y = ground + (v.eye ?? 2.5);
       K.__view = {x, y, z, tx: x + dx * 100 * Math.cos(pitch), ty: y + 100 * Math.sin(pitch), tz: z + dz * 100 * Math.cos(pitch),
         fov: v.fov ?? 70, px: x + dx * (v.back ?? 60), pz: z + dz * (v.back ?? 60)};
       K.daejeon?.update?.(x, z);
     }, {x, z, dx, dz, pitch, v});
-    await page.waitForFunction(({x, z}) => {
-      const K = window.__g;
-      return K.daejeon?.ready ? K.daejeon.ready(x, z) : true;
-    }, {x, z}, {timeout: 90000}).catch(() => console.log("tiles not ready", v.name));
+    // 카메라 둘레 타일이 다 지어질 때까지 기다린다(먼저 찍으면 빈 땅이 길 끊김처럼 보인다).
+    await page.evaluate(({x, z}) => window.__g.daejeon?.prepare?.(x, z), {x, z});
+    await page.waitForFunction(() => {
+      const K = window.__g, a = K.daejeon?.active;
+      if (!a) return true;
+      const n = a.size, now = performance.now();
+      if (K.__tiles !== n) { K.__tiles = n; K.__tilesAt = now; }
+      return now - K.__tilesAt > 4000;
+    }, null, {timeout: 120000, polling: 500}).catch(() => console.log("tiles not ready", v.name));
     // 타일과 지형이 다 온 뒤 땅높이를 다시 잰다(먼저 잰 값은 아직 안 온 지형일 수 있다).
     const ground = await page.evaluate(({x, z, pitch, v}) => {
       const K = window.__g, view = K.__view;
       let g = K.hAt(x, z);
       for (let r = 4; r <= 32; r += 4) for (let a = 0; a < 8; a++) g = Math.min(g, K.hAt(x + r * Math.cos(a * .785), z + r * Math.sin(a * .785)));
+      if (v.surface) g = K.roadAt(x, z)?.surfaceY ?? K.hAt(x, z);
       view.y = g + (v.eye ?? 2.5); view.ty = view.y + 100 * Math.sin(pitch);
       return g;
     }, {x, z, pitch, v});

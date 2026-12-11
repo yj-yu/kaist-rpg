@@ -618,7 +618,8 @@
     const wirePos = [];
     const x0 = tx * size, z0 = tz * size;
     const inTile = (x, z) => x >= x0 && z >= z0 && x < x0 + size && z < z0 + size;
-    const ground = (x, z) => hAt(x, z);
+    // Approach embankments to raised bridges lift the sidewalk (daejeon-roads.js liftAt).
+    const ground = (x, z) => hAt(x, z) + (roads?.liftAt?.(x, z) || 0);
     const blocked = (x, z, r = .4) => !inTile(x, z) || !outside(x, z) || buildings.at(x, z) ||
       buildings.at(x + r, z) || buildings.at(x - r, z) || buildings.at(x, z + r) || buildings.at(x, z - r);
     const street = extra || {};
