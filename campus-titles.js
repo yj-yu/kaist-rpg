@@ -49,6 +49,9 @@
     ["bus2", "l", ["대전 토박이", "Daejeon Local"], ["대전 동네 12곳 모두 가 보기", "Visit all 12 Daejeon neighborhoods"], "busTown", 12],
     ["out1", "u", ["부탁 잘 들어주는 후배", "Reliable Junior"], ["나들이 이야기 3개", "Finish 3 outing stories"], "outing", 3],
     ["out2", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["나들이 이야기 8개 모두", "Finish all 8 outing stories"], "outing", 8],
+    ["bond1", "u", ["친구 부자", "Friend Magnet"], ["친한 사이 5명", "Make 5 friends"], "friends", 5],
+    ["bond2", "l", ["캠퍼스의 절친", "Everyone's Best Friend"], ["절친 3명", "Have 3 best friends"], "bestf", 3],
+    ["bond3", "r", ["인맥 지도 제작자", "Network Cartographer"], ["관계 15줄 알아내기", "Discover 15 relations"], "relKnown", 15],
     ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
     // 숨은 칭호
     ["miss", "u", ["물고기와 친구", "Friend of the Fish"], null, "fishMiss", 10, 1],
@@ -95,6 +98,7 @@
     K.on("dailyComplete", () => bump("daily"));
     K.on("levelup", e => setMax("level", e?.level || 0));
     K.on("labGame", () => setMax("labStamp", Object.keys(K.labgames?.state?.stamp || {}).length));
+    K.on("bondLevel", () => { const B = K.bonds, ids = Object.keys(K.specials?.state?.met || {}); if (!B) return; setMax("friends", ids.filter(i => B.level(i) >= 1).length); setMax("bestf", ids.filter(i => B.level(i) >= 3).length); setMax("relKnown", B.edges().filter((_, i) => B.known(i)).length); });
     K.on("outingDone", () => setMax("outing", Object.keys(K.outings?.state?.done || {}).length));
     K.on("busRide", () => setMax("busTown", Object.keys(K.transit?.state?.seen || {}).length));
     K.on("gig", e => { bump("gig"); setMax("gigWon", K.gigs?.state?.total || 0); });
