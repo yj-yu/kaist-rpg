@@ -77,6 +77,7 @@
     ["tour1", "u", ["투어 완주러", "Tour Finisher"], ["시티 투어 코스 3개 완주", "Finish 3 city tours"], "tourDone", 3],
     ["market1", "r", ["흥정의 달인", "Haggling Master"], ["장터에서 10번 사기", "Buy 10 times at markets"], "marketBuy", 10],
     ["pass1", "r", ["대전 교통 패스", "Daejeon Transit Pass"], ["탈것 여섯 중 다섯 타 보기", "Ride five of six transit modes"], "passDone", 1],
+    ["wkd1", "u", ["주말엔 시내파", "Weekend Townie"], ["주말에 시내에서 인물 8번 만나기", "Meet people in town on weekends 8 times"], "weekendMeet", 8],
     ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
     // 숨은 칭호
     ["miss", "u", ["물고기와 친구", "Friend of the Fish"], null, "fishMiss", 10, 1],
@@ -108,6 +109,7 @@
     K.on("hangout", () => bump("hangout"));
     K.on("busScene", () => bump("busScene"));
     K.on("sleep", () => bump("sleep"));
+    K.on("weekendMeet", () => bump("weekendMeet"));
     K.on("passDone", () => setMax("passDone", 1));
     K.on("marketBuy", () => bump("marketBuy"));
     K.on("foodStamp", e => { if (e?.first) bump("foodStamp"); });

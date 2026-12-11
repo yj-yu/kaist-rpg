@@ -8,6 +8,7 @@
 - `campus-askway.js` 길 묻는 보행자(8방위 맞히기)
 - `campus-bonds.js` + `content/bonds.json` 인맥(우정 점수 = 특수 인물 aff x4 + 선물, 나들이, 장면; 인물끼리 관계 30줄, 소개, 셋이 함께 장면, 라이벌 편들기; 이벤트 bondLevel)
 - `campus-regulars.js` 단골 얼굴과 📱 동기 단톡방(보행자 번호별 지어낸 인물, pedTalk idx로 친숙도, chatter가 `K.regulars.line(idx)`를 먼저 물음, 밥 약속)
+- `campus-weekend.js` + `content/weekend.json` 🌤️ 주말(게임 토, 일)엔 만난 특수 인물 넷이 대전 동네 하차 지점 길가에 나와 있음(동네 이웃 반대편), 말 걸면 하루 한 번 우정 +8
 - `campus-birthdays.js` 🎂 특수 인물 생일(게임 28일 중 하루, 당일 선물이면 우정 +20 더, 목표판 알림)
 - `campus-rival.js` 😼 라이벌 동기 한결(레벨 2부터 하루 한 번 건물 들를 때 나타남, 달리기와 방향 퀴즈 대결, 5판 3승이면 친구; 이벤트 rivalDuel)
 - `campus-townfolk.js` + `content/townfolk.json` 🏘️ 대전 동네 이웃 열둘(하차 지점 길가에 한 명씩, 첫 만남에 캠퍼스 부탁, 해결하고 돌아가면 마음과 XP, 하루 수다; 가까운 한 명만 모형을 만든다)
@@ -69,5 +70,5 @@
 - `campus-shops.js` 🏪 걸어 들어가는 동네 가게(campus.json OSM 점의 편의점, 카페, 빵집, 약국, 식당, 미용실, 빨래방, 복사집, 우체국, ATM 앞에서 E, 게임 시각 영업시간, 가방 품목 넷 추가; koreaworld city-interact 참고)
 - `campus-pwa.js` + `sw.js` 홈 화면 앱(네트워크 먼저)
 ## 뒤에 더한 이벤트
-gig, labGame, wallet, busRide {from,to,first,mode: bus|subway|taxi}, outingStep, outingDone, bond {id,n}, bondLevel, bondGift, bondScene, bagUse, souvenir, regularMeal, statUp, skillLearn, boardDone, storyChapter, hangout, townfolk {step}, busScene, rivalDuel {kind,win}, rivalFriend, birthdayWish, shopVisit, shopAction {kind,act}, bikeRide {m,min,fee}, sleep, moodChange, phoneApp, taxiRide, taxiJob, viewStamp, foodStamp, tourStop, tourDone, marketBuy, searchGo, passStamp, passDone.
+gig, labGame, wallet, busRide {from,to,first,mode: bus|subway|taxi}, outingStep, outingDone, bond {id,n}, bondLevel, bondGift, bondScene, bagUse, souvenir, regularMeal, statUp, skillLearn, boardDone, storyChapter, hangout, townfolk {step}, busScene, rivalDuel {kind,win}, rivalFriend, birthdayWish, shopVisit, shopAction {kind,act}, bikeRide {m,min,fee}, sleep, moodChange, phoneApp, taxiRide, taxiJob, viewStamp, foodStamp, tourStop, tourDone, marketBuy, searchGo, passStamp, passDone, weekendMeet.
 새 활동은 이벤트를 내고 `campus-semester.js` KINDS 한 줄, `campus-titles.js` 칭호, `campus-journal.js` rows() 한 줄(변수 이름이 겹치면 기록 창 전체가 깨진다), 필요하면 `campus-skills.js` 능력치 표에 더한다.

@@ -4,11 +4,13 @@ module.exports = async ({ browser, base, out }) => {
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); ["kaist.townfolk.v1", "kaist.wallet.v1", "kaist.transit.v1"].forEach(k => localStorage.removeItem(k)); } catch (_) {} });
   await page.goto(base + "index.html?gfx=low&busfast&daily=0", { waitUntil: "commit" });
-  await page.waitForFunction(() => window.KRPG && KRPG.townfolk && KRPG.townfolk.list().length === 12 && KRPG.townfolk.spot("noeun") && KRPG.transit, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.KRPG && KRPG.townfolk && KRPG.townfolk.list().length === 12 && KRPG.transit, null, { timeout: 90000 });
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
   await page.evaluate(() => { const P = KRPG.player.pos; P.x = 168.7 + 3; P.z = 540.8; });
   const r = await page.evaluate(() => KRPG.transit.ride("noeun"));
   if (!r.ok) throw Error("ride " + JSON.stringify(r));
+  // 동네 자리는 시내 타일이 열린 뒤에 받는다
+  await page.waitForFunction(() => KRPG.townfolk.spot("noeun"), null, { timeout: 30000 });
   // 이웃 앞으로 걸어가기
   await page.evaluate(() => { const s = KRPG.townfolk.spot("noeun"), P = KRPG.player.pos; P.x = s.x + 2; P.z = s.z; });
   await page.waitForFunction(() => KRPG.townfolk.near()?.id === "noeun", null, { timeout: 10000 });
