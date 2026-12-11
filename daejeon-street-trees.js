@@ -600,6 +600,30 @@
       add(x, z, sp, (h > 2 && h < 30 ? h : HEIGHT[sp]) * (.85 + .3 * seed), seed * 6.28, seed, !!on);
     }
 
+    // 1-2) 대전시 가로수 현황(pt, tools/merge_daejeon_public_street.py) 실제 자리. 수종은 자료에 없어
+    // 보도 위면 길 수종(speciesFor), 아니면 느티로 둔다. 실제 가로수가 있는 길은 아래 간격 심기를 건너뛴다.
+    const real = street?.pt || [];
+    const realCells = new Map();
+    for (const [x, z] of real) {
+      const k = ck(Math.floor(x / 24), Math.floor(z / 24));
+      if (!realCells.has(k)) realCells.set(k, []);
+      realCells.get(k).push([x, z]);
+      if (!inTile(x, z) || !outside(x, z) || building(x, z, 0) || !free(x, z, 2.5)) continue;
+      // 좌표가 차로 안이면 가까운 보도 쪽으로 옮기지 않고 뺀다(자료 오차, 중앙분리대 화단 등).
+      if (st.onCarriageway(x, z, .2)) continue;
+      const on = st.onSidewalk(x, z);
+      const sp = on ? speciesFor(on, lines, street?.n, ground) : 4;
+      const seed = S.hash(x, z, 4);
+      add(x, z, sp, HEIGHT[sp] * (.85 + .25 * seed), seed * 6.28, seed, !!on);
+    }
+    const realNear = (x, z, r) => {
+      if (!real.length) return false;
+      const i = Math.floor(x / 24), j = Math.floor(z / 24);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++)
+        for (const q of realCells.get(ck(i + a, j + b)) || []) if (Math.abs(q[0] - x) < r && Math.abs(q[1] - z) < r && Math.hypot(q[0] - x, q[1] - z) < r) return true;
+      return false;
+    };
+
     // 2) 가로수.
     // 한 길이 조각나 이어진 자리(두 조각이 나란히 만남)는 교차로가 아니다.
     const dirAt = (sx, x, z) => {
@@ -612,7 +636,7 @@
       const a = dirAt(j.roads[0], j.x, j.z), b = dirAt(j.roads[1], j.x, j.z);
       return !a || !b || Math.abs(a.dx * b.dx + a.dz * b.dz) < .9;
     });
-    const cross = street?.x, stops = street?.bs;
+    const cross = (street?.x || []).concat(street?.px || []), stops = (street?.bs || []).concat(street?.pb || []);
     for (const s of st.list) {
       const prof = s.prof;
       if (!prof.tree || prof.bridge || prof.motorway || !s.runs.length) continue;
@@ -632,6 +656,7 @@
           if (near(cross, x, z, 6) || near(stops, x, z, 10)) return;
           if (st.onCarriageway(x, z, .9, s.road) || building(x, z, 1.4)) return;
           if (ground?.cls(x, z) === "water" || !free(x, z, 4.5)) return;
+          if (realNear(x, z, 22)) return;
           const seed = S.hash(x, z, 2);
           add(x, z, sp, HEIGHT[sp] * (.94 + .16 * seed), Math.atan2(dx, dz), seed, true);
         }, { phase });
