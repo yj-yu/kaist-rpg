@@ -258,9 +258,10 @@
             float patchy = texture2D(leafDetail, tl * .27 + vec2(.3, .6)).r;
             if (uBare > .01) {
               // 잎 진 철: 수관은 잔가지 끝이 엉긴 옅은 안개로만 남는다. 멀수록 촘촘하게(가지가 겹쳐 보인다).
-              vec3 q = vFol * 11.;
+              float vd = length(vViewPosition);
+              vec3 q = vFol * (vd < 30. ? 26. : 11.);
               float hz = fract(sin(dot(floor(q), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-              float keep = mix(.12, .65, smoothstep(25., 260., length(vViewPosition)));
+              float keep = mix(.1, .65, smoothstep(25., 260., vd));
               if (hz > mix(1., keep, uBare)) discard;
             }
             diffuseColor.rgb *= clamp(1. + (grain - .72) * 1.72 + (patchy - .72) * .52, .48, 1.46);
@@ -270,8 +271,8 @@
   }
 
   // ----- 관리자: 모든 타일의 나무를 종별 메시 두 벌로 -----
-  // 보도 윗면 높이(daejeon-roads.js: 도로 +7 cm, 연석 +11 cm) 바로 위.
-  const GRATE_Y = .2;
+  // 보도 윗면(daejeon-roads.js: 지형 +5 cm에 연석 15 cm) 바로 위.
+  const GRATE_Y = .215;
   const STRIDE = 9; // x, y, z, h, w, rot, sp, seed, street
   const tiles = new Map(), stats = { plantMs: 0, tiles: 0, refillMs: 0, refills: 0 };
   let G = null, dirty = true, last = null;
@@ -285,10 +286,10 @@
     group.name = "daejeon-street-trees";
     K.scene.add(group);
     const shadow = !!K.renderer.shadowMap.enabled && K.tier === "high";
-    const mk = (geo, mat, name, cast) => {
+    const mk = (geo, mat, name, cast, tinted = true) => {
       const mesh = new T.InstancedMesh(geo, mat, 16);
       mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-      mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(16 * 3), 3);
+      if (tinted) mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(16 * 3), 3);
       mesh.count = 0; mesh.frustumCulled = false; mesh.name = name;
       mesh.castShadow = cast; mesh.receiveShadow = !!K.renderer.shadowMap.enabled;
       group.add(mesh);
@@ -316,7 +317,7 @@
     g2.strokeStyle = "#3c3b38"; g2.lineWidth = 4; g2.strokeRect(2, 2, 124, 124);
     const grateMat = S.shared(new T.MeshStandardMaterial({ color: "#ffffff", map: new T.CanvasTexture(gc), roughness: .8, metalness: 0 }));
     grateMat.map.colorSpace = T.SRGBColorSpace;
-    const grates = mk(grateGeo, grateMat, "daejeon-tree-grates", false);
+    const grates = mk(grateGeo, grateMat, "daejeon-tree-grates", false, false);
     const distant = mk(sh.blob(), deciduous, "daejeon-trees-distant", false);
     G = { T, near, far, grates, distant, uniforms, shadow, month: 0 };
     return G;
@@ -327,7 +328,7 @@
     const T = G.T, cap = Math.ceil(n * 1.3) + 16;
     const fresh = new T.InstancedMesh(mesh.geometry, mesh.material, cap);
     fresh.instanceMatrix.setUsage(T.DynamicDrawUsage);
-    fresh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
+    if (mesh.instanceColor) fresh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
     Object.assign(fresh, { name: mesh.name, castShadow: mesh.castShadow, receiveShadow: mesh.receiveShadow, frustumCulled: false });
     const parent = mesh.parent;
     parent.remove(mesh); parent.add(fresh);
@@ -514,6 +515,18 @@
           add(x, z, sp, HEIGHT[sp] * (.82 + .3 * seed), Math.atan2(dx, dz), seed, true);
         }, { phase });
       }
+    }
+
+    // 중앙분리대 화단: 2 m 넘는 분리대에 회양목 줄(교차로 입구는 비운다).
+    if (detail) for (const s of st.list) {
+      if (!s.prof.median || s.prof.bridge || !s.runs.length) continue;
+      S.along(s, 0, 2.6, (x, z) => {
+        if (!inTile(x, z) || !outside(x, z)) return;
+        for (const j of junctions) if (Math.hypot(j.x - x, j.z - z) < j.radius + 6) return;
+        if (near(cross, x, z, 5) || st.onCarriageway(x, z, .2, s.road)) return;
+        const seed = S.hash(x, z, 12);
+        add(x, z, 9, HEIGHT[9] * (.6 + .15 * seed), seed * 6.28, seed, false);
+      }, { phase: 1.3 });
     }
 
     // 3) 단지, 공원, 숲.
