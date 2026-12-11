@@ -2253,27 +2253,53 @@ function checkFriendRoomIdentity(source){
  const i=source.indexOf("  function goTo("),j=source.indexOf("  async function copyInvite(",i);
  assert(i>=0&&j>i,"production friend room entry found");
  const section=source.slice(i,j);
- function run(state,active,draft,passport,room="friend-room",hasNet=true){
+ function run(state,active,draft,passport,room="friend-room",hasNet=true,endpoint="",accept=true){
   const calls=[],notices=[];
-  const K={toast:x=>notices.push(x),net:hasNet?{status:()=>({state,name:active}),join:x=>calls.push(x)}:null};
+  const K={toast:x=>notices.push(x),net:hasNet?{status:()=>({state,name:active,endpoint}),join:x=>{calls.push(x);return accept;}}:null};
   const fields={"mp-name":{value:draft},"mp-server":{value:"wss://example.test/ws"}};
   const go=new Function("K","$","S","me","L",section+";return goTo")(K,id=>fields[id],{id:"kaist"},()=>({name:passport}),(a,b)=>a);
-  go("kaist",room);return {calls,notices};
+  const result=go("kaist",room);return {calls,notices,result};
  }
  for(const state of ["online","connecting","retrying"]){
   const x=run(state,"현재 닉네임","미적용 이름","여권 이름");
   assert.equal(x.calls.length,1);
   assert.deepEqual(x.calls[0],{room:"friend-room",name:"현재 닉네임",endpoint:"wss://example.test/ws"});
+  const live=run(state,"현재 닉네임","미적용 이름","여권 이름","friend-room",true,"wss://active.test/ws");
+  assert.deepEqual(live.calls[0],{room:"friend-room",name:"현재 닉네임",endpoint:"wss://active.test/ws"},"friend travel must retain the active server");
+  assert.equal(live.result,true);
  }
  for(const state of ["offline","error"]){
   const x=run(state,"이전 이름","  새 이름  ","여권 이름");
   assert.equal(x.calls[0].name,"새 이름");
   assert.equal(run(state,"이전 이름"," ","여권 이름").calls[0].name,"여권 이름");
+  assert.equal(run(state,"이전 이름","새 이름","여권 이름","friend-room",true,"wss://old.test/ws").calls[0].endpoint,"wss://example.test/ws");
  }
  assert.equal(run("online","","새 이름","여권 이름").calls[0].name,"새 이름");
  const absent=run("online","현재 닉네임","미적용 이름","여권 이름","");
  assert.equal(absent.calls.length,0);assert.equal(absent.notices.length,1);
  assert.equal(run("offline","","","","friend-room",false).calls.length,0);
+ assert.equal(absent.result,false);
+ const invalid=run("offline","","","여권 이름","friend-room",true,"",false);
+ assert.equal(invalid.result,false);assert.equal(invalid.notices.length,1);
+ const a=source.indexOf("  function inviteCard("),b=source.indexOf('  K.on("friendDm"',a);
+ assert(a>=0&&b>a);
+ const fixture=new Function(`
+  let card=null,cardT=0,accept=false;const calls=[];
+  const S={id:"kaist"},L=(a,b)=>a,schoolName=x=>x,goTo=(s,r)=>{calls.push([s,r]);return accept;};
+  const document={body:{append(){}},createElement(){return {children:[],setAttribute(){},append(...x){this.children.push(...x);},remove(){this.removed=true;}};}};
+  const setTimeout=()=>1,clearTimeout=()=>{};
+  ${source.slice(a,b)}
+  return {inviteCard,get card(){return card;},calls,accept:()=>{accept=true;}};
+ `)();
+ fixture.inviteCard("친구","kaist","room1");const old=fixture.card;
+ fixture.inviteCard("친구","kaist","room2");const current=fixture.card;
+ old.children[1].onclick();old.children[2].onclick();
+ assert.equal(fixture.card,current,"a stale invitation must not dismiss the current card");
+ assert.equal(fixture.calls.length,0);
+ current.children[1].onclick();assert.equal(fixture.card,current,"a refused join keeps the invitation");
+ assert.deepEqual(fixture.calls,[["kaist","room2"]]);
+ fixture.accept();current.children[1].onclick();assert.equal(fixture.card,null);
+ assert.deepEqual(fixture.calls,[["kaist","room2"],["kaist","room2"]]);
 }
 
 function checkFriendInputFocus(source){
@@ -2361,12 +2387,22 @@ async function checkFriendInputBrowser(browser){
     document.getElementById("mp-name").value="미적용 이름";
     document.getElementById("mp-server").value="wss://example.test/ws";
     let call;
-    KRPG.net.status=()=>({state:"online",name:"현재 닉네임"});
-    KRPG.net.join=x=>{call=x;};
+    KRPG.net.status=()=>({state:"online",name:"현재 닉네임",endpoint:"wss://active.test/ws"});
+    KRPG.net.join=x=>{call=x;return true;};
     KRPG.friends.goTo("kaist","friend-room");
     return call;
    });
-   assert.deepEqual(joined,{room:"friend-room",name:"현재 닉네임",endpoint:"wss://example.test/ws"});
+   assert.deepEqual(joined,{room:"friend-room",name:"현재 닉네임",endpoint:"wss://active.test/ws"});
+   await page.evaluate(()=>{
+    KRPG.net.join=()=>false;
+    KRPG.emit("friendDm",{from:"friend01",text:"같이 놀아요",inv:"friend-room",school:"kaist"});
+   });
+   const invitation=page.locator("#cf-invite");
+   await invitation.getByRole("button",{name:"같이 놀기"}).click();
+   assert(await invitation.isVisible(),"a locally rejected join keeps the invitation");
+   await page.evaluate(()=>{KRPG.net.join=()=>true;});
+   await invitation.getByRole("button",{name:"같이 놀기"}).click();
+   assert.equal(await invitation.count(),0);
   }finally{await page.close();}
  }
 }

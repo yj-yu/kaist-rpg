@@ -40,14 +40,17 @@ window.KRPG.onBuilt(K => {
   }
   function goTo(school, room) {
     if (school === S.id) {
-      if (!room) { K.toast(L("친구가 이 캠퍼스에 있지만 방에는 없어요", "Your friend is here but not in a room")); return; }
-      // A closed multiplayer dialog may still contain an unapplied nickname draft.
-      // Room travel is not a rename: keep the active connection's identity.
+      if (!room) { K.toast(L("친구가 이 캠퍼스에 있지만 방에는 없어요", "Your friend is here but not in a room")); return false; }
+      // Room travel keeps the active identity and server, not unapplied form drafts.
       const status = K.net?.status?.();
-      const activeName = status && ["online", "connecting", "retrying"].includes(status.state) && status.name;
-      const name = activeName || ($("mp-name") && $("mp-name").value.trim()) || me().name || "";
-      K.net && K.net.join({ room, name, endpoint: ($("mp-server") && $("mp-server").value.trim()) || "" });
-      return;
+      const active = status && ["online", "connecting", "retrying"].includes(status.state);
+      const name = (active && status.name) || ($("mp-name") && $("mp-name").value.trim()) || me().name || "";
+      const endpoint = (active && status.endpoint) || ($("mp-server") && $("mp-server").value.trim()) || "";
+      if (!K.net?.join({ room, name, endpoint })) {
+        K.toast(L("친구 방에 들어가지 못했어요. 서버 주소를 확인하고 다시 시도해 주세요", "Could not join your friend's room. Check the server address and try again"));
+        return false;
+      }
+      return true;
     }
     loadGames().then(list => {
       const g = list.find(x => x.id === school); if (!g || !K.travel) { K.toast(L("그 캠퍼스 주소를 찾지 못했어요", "Couldn't find that campus")); return; }
@@ -145,8 +148,9 @@ window.KRPG.onBuilt(K => {
     const p = document.createElement("p"); p.textContent = L(`📨 ${name}님이 ${schoolName(school)} ${room} 방으로 불러요`, `📨 ${name} invites you to room ${room} on ${schoolName(school)}`);
     const goB = document.createElement("button"); goB.type = "button"; goB.textContent = school === S.id ? L("같이 놀기", "Join") : L("찾아가기", "Visit");
     const no = document.createElement("button"); no.type = "button"; no.textContent = L("나중에", "Later");
-    const close = () => { card?.remove(); card = null; clearTimeout(cardT); };
-    goB.onclick = () => { close(); goTo(school, room); }; no.onclick = close;
+    const current = card;
+    const close = () => { if (card !== current) return; current.remove(); card = null; clearTimeout(cardT); };
+    goB.onclick = () => { if (card !== current) return; if (goTo(school, room) !== false) close(); }; no.onclick = close;
     card.append(p, goB, no); document.body.append(card); cardT = setTimeout(close, 30000);
   }
   K.on("friendDm", m => {
