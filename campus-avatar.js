@@ -421,6 +421,37 @@
    const bn=bones[bi]?.name||"",d=INNER.test(bn)?-u*.6:NECK.test(bn)?u*.4:u;np.setXYZ(i,pos.getX(i)+nor.getX(i)*d,pos.getY(i)+nor.getY(i)*d,pos.getZ(i)+nor.getZ(i)*d);}
   const out=g.clone();out.setAttribute("position",np);shellGeos.set(k,out);return out;
  }
+ // 긴 외투 자락(코트, 실험 가운): 상의 밑단 둘레를 재서 아래로 원통 자락을 만들고, 위는 골반, 아래로 갈수록 양쪽 허벅지를 따라가게 묶는다. 앞은 트여 있다.
+ const skirtGeos=new Map(),ARMISH=/arm|hand|thumb|index|middle|ring|pinky|finger|shoulder|neck|head/i;
+ function skirtGeo(meshes,t,len,model,under=[]){
+  const m0=meshes[0],k=meshes.concat(under).map(m=>m.geometry.uuid).join()+"|"+t+"|"+len;if(skirtGeos.has(k))return skirtGeos.get(k);
+  const bones=m0.skeleton.bones,bi=n=>bones.findIndex(b=>b.name===n),hips=bi("Hips"),lL=bi("UpperLegL"),lR=bi("UpperLegR");
+  if(hips<0||lL<0||lR<0){skirtGeos.set(k,null);return null;}
+  // 계산은 캐릭터 좌표(y 위, z 앞)에서 하고 끝에 각 메시 좌표로 되돌린다(이 묶음의 메시 좌표는 축이 돌아가 있다)
+  const root=model.parent||model;root.updateMatrixWorld(true);const toModel=m=>new T.Matrix4().copy(root.matrixWorld).invert().multiply(m.matrixWorld),M0=toModel(m0),M0i=M0.clone().invert();
+  const rootInv=new T.Matrix4().copy(root.matrixWorld).invert(),bindX=i=>bones[i].getWorldPosition(new T.Vector3()).applyMatrix4(rootInv).x;
+  const xL=bindX(lL),xR=bindX(lR);
+  const pts=[];let yMin=1e9,yMax=-1e9;
+  const v=new T.Vector3();
+  for(const m of meshes){const g=m.geometry,pos=g.attributes.position,si=g.attributes.skinIndex,sw=g.attributes.skinWeight,bs=m.skeleton.bones,Mm=toModel(m);
+   for(let i=0;i<pos.count;i++){let b=0,bw=-1;for(let c=0;c<4;c++){const w=cmp(sw,i,c);if(w>bw){bw=w;b=cmp(si,i,c);}}v.fromBufferAttribute(pos,i).applyMatrix4(Mm);const y=v.y;yMax=Math.max(yMax,y);if(ARMISH.test(bs[b]?.name||""))continue;pts.push([v.x,y,v.z]);yMin=Math.min(yMin,y);}}
+  const H=Math.max(1e-3,yMax-yMin);if(pts.length<30){skirtGeos.set(k,null);return null;}
+  const hem=pts.filter(p=>p[1]<yMin+.05*H);let cx=0,cz=0;for(const p of hem){cx+=p[0];cz+=p[2];}cx/=hem.length;cz/=hem.length;
+  // 밑단 둘레는 타원 하나로(가닥별 들쭉날쭉한 반지름을 그대로 쓰면 옆구리가 안으로 꺼져 구멍처럼 보인다). 앞과 뒤 반지름은 따로.
+  let ax=0,bf=0,bb=0;for(const p of hem){ax=Math.max(ax,Math.abs(p[0]-cx));bf=Math.max(bf,p[2]-cz);bb=Math.max(bb,cz-p[2]);}
+  // 자락 높이의 바지, 치마(하의 부품)가 뚫고 나오지 않게 그 둘레도 덮는다
+  for(const m of under){const pos=m.geometry.attributes.position,Mm=toModel(m);for(let i=0;i<pos.count;i+=2){v.fromBufferAttribute(pos,i).applyMatrix4(Mm);if(v.y>yMin+.05*H||v.y<yMin-len*H*.5)continue;ax=Math.max(ax,Math.abs(v.x-cx));bf=Math.max(bf,v.z-cz);bb=Math.max(bb,cz-v.z);}}
+  const N=28,u=t*H/.62+.004*H,L=len*H,R=6,P=[],SI=[],SW=[],ix=[],gap=.3; // gap: 앞 트임 반각(라디안)
+  const cols=[];for(let b=0;b<=N;b++){const a=gap+(2*Math.PI-2*gap)*b/N;cols.push(a);} // 앞(+z, a=0)을 비운다
+  const rAt=a=>{const sx=Math.sin(a),cz2=Math.cos(a),bz=cz2>0?bf:bb;return 1/Math.sqrt(sx*sx/(ax*ax)+cz2*cz2/(bz*bz));};
+  for(let j=0;j<=R;j++){const fr=j/R,y=yMin+.06*H-fr*(L+.06*H);
+   for(const a of cols){const r=(rAt(a)+u)*(1+.06*fr),x=cx+Math.sin(a)*r,z=cz+Math.cos(a)*r;v.set(x,y,z).applyMatrix4(M0i);P.push(v.x,v.y,v.z);
+    const wl=Math.min(1,fr*1.25),s0=Math.min(1,Math.max(0,.5+(x-cx)/(.25*ax||1)*(xL>xR?1:-1))),sL=s0*s0*(3-2*s0); // 옆은 그쪽 허벅지를 거의 그대로, 앞뒤 가운데만 둘을 섞는다
+    SI.push(hips,lL,lR,0);SW.push(1-wl,wl*sL,wl*(1-sL),0);}}
+  const C=cols.length;for(let j=0;j<R;j++)for(let b=0;b<C-1;b++){const a=j*C+b,c=a+C;ix.push(a,c,a+1,a+1,c,c+1);}
+  const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("skinIndex",new T.Uint16BufferAttribute(SI,4));g.setAttribute("skinWeight",new T.Float32BufferAttribute(SW,4));g.setIndex(ix);g.computeVertexNormals();
+  skirtGeos.set(k,g);return g;
+ }
  function outerShell(inst){
   const f=inst.bodyFrame;if(!f)return;const o=f.children.find(c=>c.userData?.outer),key=o?o.name:"";if(key===inst.outerKey)return;inst.outerKey=key;
   for(const m of inst.shells||[])m.removeFromParent();inst.shells=[];if(!o)return;
@@ -428,6 +459,11 @@
   for(const pc of inst.pieces){if(pc.slot!=="top"||!pc.mesh.geometry.attributes.normal||!pc.mesh.geometry.attributes.skinIndex)continue;
    const sh=new T.SkinnedMesh(shellGeo(pc.mesh,t),mat);sh.name="avatar-outer";sh.position.copy(pc.mesh.position);sh.quaternion.copy(pc.mesh.quaternion);sh.scale.copy(pc.mesh.scale);
    pc.mesh.parent.add(sh);sh.bind(pc.mesh.skeleton,pc.mesh.bindMatrix);sh.frustumCulled=false;sh.castShadow=pc.mesh.castShadow;inst.shells.push(sh);}
+  const len=o.userData.outer.len,tops=inst.pieces.filter(pc=>pc.slot==="top"&&pc.mesh.isSkinnedMesh&&pc.mesh.geometry.attributes.skinIndex).map(pc=>pc.mesh);
+  const sg=len>0&&tops.length?skirtGeo(tops,t,len,inst.model,inst.pieces.filter(pc=>pc.slot==="legs"&&pc.mesh.isSkinnedMesh).map(pc=>pc.mesh)):null;
+  if(sg){let m2=shellMats.get(c+"|2");if(!m2)shellMats.set(c+"|2",m2=new T.MeshStandardMaterial({color:c,roughness:.85,side:T.DoubleSide}));
+   const p0=tops[0],sk=new T.SkinnedMesh(sg,m2);sk.name="avatar-outer-skirt";sk.position.copy(p0.position);sk.quaternion.copy(p0.quaternion);sk.scale.copy(p0.scale);
+   p0.parent.add(sk);sk.bind(p0.skeleton,p0.bindMatrix);sk.frustumCulled=false;sk.castShadow=p0.castShadow;inst.shells.push(sk);}
  }
  // 덮는 모자를 썼는지 보고 머리카락 모양을 바꾼다(바뀔 때만)
  function hatHair(inst){
