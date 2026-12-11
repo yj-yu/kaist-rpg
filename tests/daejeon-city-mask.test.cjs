@@ -55,7 +55,7 @@ assert.strictEqual(mask.filterChunk(untouched),untouched);
 assert.equal(mask.filterChunk({b:[],r:[{...road,p:[[980,0],[1010,0]]}],signs:[]}).r[0].id, road.id);
 console.log('KAIST + Gung/Eoeun geographic mask and topology fixtures passed');
 
-// Pass the output directory of tools/import_daejeon_city.py to audit measured features as well.
+// Pass the output directory of tools/import_daejeon_chunks.py to audit measured features as well.
 if (process.argv[2]) {
   const folder = process.argv[2];
   const manifest = JSON.parse(fs.readFileSync(path.join(folder,'manifest.json')));

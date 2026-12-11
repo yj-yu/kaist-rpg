@@ -1,0 +1,23 @@
+name: Daejeon legacy map mask
+on:
+  pull_request:
+    paths:
+      - 'daejeon-city-mask.js'
+      - 'campus.json'
+      - 'content/districts/map.json'
+      - 'tests/daejeon-city-mask.test.cjs'
+      - 'tools/audit_daejeon_legacy_seams.cjs'
+      - '.github/workflows/daejeon-legacy-seams.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  topology:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check tools/audit_daejeon_legacy_seams.cjs
+      - run: node tests/daejeon-city-mask.test.cjs
