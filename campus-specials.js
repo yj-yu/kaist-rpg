@@ -119,11 +119,37 @@
       const progress = stop.step + "/" + n.quest.sites.length;
       return L("방문 " + progress + " / 다음 목적지 " + stop.label, "Visited " + progress + " / Next stop " + stop.label);
     }
+    // Only advance a pin while it still belongs to this request. Players can replace or clear it.
+    let guidedRequest = null;
+    function setRequestGuide(n, stop) {
+      const nav = K.wayfinding;
+      if (!nav || !stop) return;
+      const pin = nav.destination(stop.building, stop.building.c, stop.label + " / " + P(n.name));
+      if (!pin) return;
+      nav.pin(pin, {resumeStory: false});
+      guidedRequest = {id: n.id, pin};
+    }
+    function refreshRequestGuide(n) {
+      if (guidedRequest?.id !== n.id) return;
+      const owned = K.wayfinding?.manual === guidedRequest.pin;
+      guidedRequest = null;
+      if (!owned) return;
+      const stop = requestStop(n);
+      if (stop) setRequestGuide(n, stop);
+      else K.wayfinding.clear();
+    }
+    function requestGuideButton(n, dialog) {
+      return btn("🧭 " + L("부탁 목적지 안내", "Track request stops"), () => {
+        setRequestGuide(n, requestStop(n));
+        dialog.close();
+      });
+    }
     function complete(n) {
       S.done[n.id] = 1; delete S.q[n.id]; S.aff[n.id] = (S.aff[n.id] || 0) + 3; save();
       R.addXP(n.quest.xp || 80, L("특수 인물 부탁", "Special request") + ": " + P(n.name));
       K.toast?.(n.emoji + " " + P(n.quest.done) + (n.quest.gift ? "\n🎁 " + P(n.quest.gift) : ""), true);
       K.emit("specialQuest", { id: n.id });
+      refreshRequestGuide(n);
       render();
     }
     K.on("visit", e => {
@@ -134,7 +160,10 @@
         if (sites[step] !== code) continue;
         S.q[n.id] = step + 1; save();
         if (step + 1 >= sites.length) complete(n);
-        else K.toast?.(n.emoji + " " + L(`부탁 ${step + 1}/${sites.length}: 다음은 ${bname(sites[step + 1])}`, `Request ${step + 1}/${sites.length}: next is ${bname(sites[step + 1])}`));
+        else {
+          refreshRequestGuide(n);
+          K.toast?.(n.emoji + " " + progressText(n, requestStop(n)));
+        }
       }
     });
 
@@ -171,7 +200,8 @@
         } else if (n.id in S.q) {
           const stop = requestStop(n);
           if (stop) say.append(el("br"), el("br"), document.createTextNode("📌 " + progressText(n, stop)));
-          row.append(btn(L("부탁 그만두기", "Drop request"), () => { delete S.q[n.id]; save(); render(); }));
+          if (stop && K.wayfinding) row.append(requestGuideButton(n, dialog));
+          row.append(btn(L("부탁 그만두기", "Drop request"), () => { delete S.q[n.id]; save(); refreshRequestGuide(n); render(); }));
         } else {
           row.append(btn("🙋 " + L("부탁 들어 보기", "Hear the request"), () => {
             if (q.kind === "quiz") { quiz = true; render(); return; }
@@ -206,6 +236,7 @@
           const stop = requestStop(n);
           const qs = S.done[n.id] ? "✅ " + P(n.quest?.gift) : stop ? "📌 " + progressText(n, stop) : "";
           if (qs) li.append(el("div", "tag", qs));
+          if (stop && K.wayfinding) li.append(requestGuideButton(n, dlg));
           // 지금 있는 자리, 없으면 다음에 나타날 자리로 길 안내
           const h = hourNow(), s = n.at || n.spots.slice().sort((x, y) => ((x.h[0] - h + 24) % 24) - ((y.h[0] - h + 24) % 24))[0];
           const B = s && byCode.get(s.b);

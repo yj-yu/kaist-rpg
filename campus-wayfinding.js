@@ -27,10 +27,10 @@ window.KaistWayfinding = function (K, entrances) {
     return manual || story;
   }
 
-  function pin(target) {
+  function pin(target, {resumeStory = true} = {}) {
     // Selecting the active objective also resumes tracking its later steps.
     const samePoint = story && target && target.point[0] === story.point[0] && target.point[1] === story.point[1];
-    manual = samePoint ? null : target;
+    manual = samePoint && resumeStory ? null : target;
   }
 
   function distance(target, pos) {
