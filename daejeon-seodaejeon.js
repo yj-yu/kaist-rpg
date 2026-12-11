@@ -342,6 +342,101 @@
     }
   };
 
+  /* --- 덩어리 하나: 상자에 면마다 창 격자, 가로 띠. o.win = {pitch, floor, from, to, fx, fy, color},
+     o.bands = [[y0, y1, color]], o.skip = 창을 뺄 면("-v" 등) 목록. */
+  function block(f, u0, u1, y0, y1, v0, v1, wall, roof, o = {}) {
+    f.box(u0, u1, y0, y1, v0, v1, wall, roof);
+    for (const s of f.sides(u0, u1, v0, v1)) {
+      const w = o.win;
+      if (w && !(o.skip || []).includes(s.side)) {
+        const from = w.from ?? y0, to = w.to ?? y1, rows = Math.max(1, Math.round((to - from) / w.floor));
+        const cols = Math.max(1, Math.round((s.s1 - s.s0 - 2 * (w.edge ?? 1)) / w.pitch));
+        f.grid(s.side, s.plane, s.s0 + (w.edge ?? 1), s.s1 - (w.edge ?? 1), from, to, cols, rows, w.fx, w.fy, .05, w.color);
+      }
+      for (const [b0, b1, color, only] of o.bands || [])
+        if (!only || only.includes(s.side)) f.panel(s.side, s.plane, s.s0, s.s1, b0, b1, .08, color);
+    }
+  }
+  // 옥상 주차 줄: v 방향 칸 선을 u 방향 줄마다.
+  function roofParking(f, u0, u1, v0, v1, y, rowPitch, color) {
+    for (let u = u0 + 3; u < u1 - 3; u += rowPitch)
+      for (let v = v0 + 2; v < v1 - 2.5; v += 2.5) f.box(u - 2.5, u + 2.5, y, y + .03, v - .06, v + .06, color, color);
+  }
+
+  /* --- 코스트코 대전점(오류동): 흰 상자, 꼭대기 아래 빨간 띠와 파란 가는 띠, 2층 높이 창 한 줄, 옥상 주차장,
+     북쪽 끝 계단, 승강기 탑. 지역 틀: u 남쪽, -v 동쪽(계백로 쪽 정면). 거리뷰 seodaejeon-w28718896-0
+     (2026-11-04, 방위 255), 옥상 주차는 항공사진 판독. */
+  models["kr:75:275:175"] = {
+    name: "코스트코 대전점", en: "Costco Daejeon", at: [36.32413, 127.40351], minHeight: 5, floors: 4, height: 20,
+    build(c) {
+      const f = c.frame(3810.8, 5085.7, 72.84 * deg), white = 0xe8e7e2, roof = 0x9b9a95, red = 0xc8242c, blue = 0x1f4f9a;
+      block(f, -50.8, 50.8, 0, 19, -35, 35, white, roof, {bands: [[16.6, 17.5, red], [17.7, 18, blue]]});
+      f.grid("-v", -35, -40, 30, 8.6, 10.4, 14, 1, .7, .9, .06, 0x5a7080);
+      f.panel("-v", -35, 22, 34, 14.6, 18.6, .2, red); f.panel("-v", -35, 22.6, 33.4, 15.1, 16.2, .24, 0xf1f1ef); // 정면 간판
+      f.box(16, 30, 0, 4.4, -39, -35, 0xd6d4ce, 0xb72a2f); // 출입구 차양
+      f.panel("-v", -35, 17, 29, 0, 3.6, .1, 0x2b3640);
+      // 옥상: 난간, 주차 칸, 북쪽 계단, 승강기 탑.
+      for (const s of f.sides(-50.8, 50.8, -35, 35)) f.panel(s.side, s.plane, s.s0, s.s1, 19, 20.1, .02, white);
+      roofParking(f, -38, 48, -32, 32, 19.01, 12, 0xf2f2ee);
+      f.box(-50.8, -40, 19, 24, -35, -12, white, roof);
+      f.box(-50.8, -42, 19, 24, 8, 30, white, roof);
+      return 24;
+    }
+  };
+
+  /* --- 홈플러스 문화점: 매장 위 주차장. 회색 프리캐스트 벽에 어두운 주차층 틈 네 줄, 남서쪽 모서리 원통 경사로,
+     옥상 주차장. 지역 틀: u 북쪽, +v 동쪽. 거리뷰 seodaejeon-w30659296-0(2026-11-04, 방위 45). */
+  models["kr:75:276:136"] = {
+    name: "홈플러스 문화점", en: "Homeplus Munhwa", at: [36.32009, 127.40773], minHeight: 5, floors: 5, height: 20,
+    build(c) {
+      const f = c.frame(4188.3, 5498.5, -109.36 * deg), grey = 0xc9c8c2, roof = 0x8e938f, slot = 0x2c3034, red = 0xd0262b;
+      block(f, -52.5, 52.5, 0, 19, -35.7, 35.7, grey, roof, {bands: [[5.6, 7, slot], [9.4, 10.8, slot], [13.2, 14.6, slot], [17, 18.2, slot]]});
+      for (const s of f.sides(-52.5, 52.5, -35.7, 35.7)) {
+        f.panel(s.side, s.plane, s.s0, s.s1, 0, 4.6, .05, 0xb9b6ae);
+        for (let x = s.s0 + 6; x < s.s1 - 3; x += 8) f.panel(s.side, s.plane, x - .35, x + .35, 5.4, 18.4, .1, grey); // 기둥 줄
+      }
+      f.panel("+u", 52.5, -30, -12, 0, 4.2, .08, 0x41525e); f.panel("+u", 52.5, -30, -12, 4.2, 5.2, .1, red); // 북쪽 출입구
+      roofParking(f, -40, 48, -30, 30, 19.01, 11, 0xeef0b8);
+      // 남서쪽 원통 경사로: 층마다 내민 흰 띠.
+      const r = c.frame(4178.4, 5548.3, 0), x = 4178.4, z = 5548.3;
+      cylinder(r, x, z, 9.2, 0, 20.5, 0xd2d1cb, 24);
+      for (const y of [4.5, 8.3, 12.1, 15.9, 19.5]) { cylinder(r, x, z, 9.6, y, y + 1, 0xeceae4, 24); cylinder(r, x, z, 9.25, y - 2.4, y - .2, slot, 24); }
+      annulus(r, x, z, 0, 9.6, 20.5, roof, 24);
+      return 20.5;
+    }
+  };
+
+  /* --- 롯데백화점 대전점(괴정동, 용문역 사거리): 분홍빛 석재 타일의 높은 본관(북서쪽)과 낮은 남동쪽 부분,
+     북동쪽 정면의 둥근 청색 유리 탑, 1층 붉은 벽돌색 아치 출입구 네 칸. 지역 틀: u 북서쪽, +v 북동쪽(계룡로).
+     거리뷰 seodaejeon-w180381754-0(2026-11-06, 방위 173), -1(2026-11-11, 방위 279). 높이는 거리뷰 각도로 잰 추정. */
+  models["kr:72:272:25"] = {
+    name: "롯데백화점 대전점", en: "Lotte Department Store Daejeon", at: [36.34105, 127.38924], minHeight: 5, floors: 13, height: 49,
+    build(c) {
+      const f = c.frame(2560.2, 3242.1, -133.9 * deg), pink = 0xc6a7b0, pink2 = 0xb7949f, roof = 0x8f8a8a, arch = 0x8c3b32;
+      block(f, -12, 66, 0, 49, -27, 24, pink, roof, {win: {pitch: 6.5, floor: 3.9, from: 8, to: 46, fx: .2, fy: .45, color: 0x6c6670}});
+      for (const s of f.sides(-12, 66, -27, 24)) {
+        for (let x = s.s0 + 3; x < s.s1 - 2; x += 13) f.panel(s.side, s.plane, x - .8, x + .8, 6, 48, .15, pink2); // 세로 기둥 띠
+        f.panel(s.side, s.plane, s.s0, s.s1, 47.5, 49.2, .2, pink2);
+      }
+      block(f, -66, -12, 0, 22, -27, 26, pink, roof, {win: {pitch: 6.5, floor: 4, from: 8, to: 20, fx: .2, fy: .45, color: 0x6c6670}});
+      // 1층 아치 출입구(북동쪽 정면): 붉은 아치 테두리, 어두운 유리.
+      for (let i = 0; i < 6; i++) {
+        const s0 = -60 + i * 12.5; // +v 면에서 s = -u
+        f.panel("+v", 24, s0, s0 + 9, 0, 6.5, .1, 0x3c3a3c);
+        f.panel("+v", 24, s0 - .9, s0, 0, 8.8, .3, arch); f.panel("+v", 24, s0 + 9, s0 + 9.9, 0, 8.8, .3, arch);
+        f.panel("+v", 24, s0, s0 + 9, 6.5, 8.8, .3, 0xa64a40);
+      }
+      // 둥근 청색 유리 탑.
+      const g = c.frame(0, 0, 0), [tx, tz] = f.world(38, 0, 24.5).filter((_, i) => i !== 1);
+      cylinder(g, tx, tz, 7.5, 0, 52, 0x4f86b8, 20);
+      for (let y = 4; y < 52; y += 3.9) cylinder(g, tx, tz, 7.55, y, y + .25, 0xa9c6dc, 20);
+      annulus(g, tx, tz, 0, 7.6, 52, 0x7d8990, 20);
+      f.box(10, 30, 49, 54, -12, 8, 0xb2a7ab, roof); // 옥탑
+      return 54;
+    }
+  };
+  models["kr:72:271:235"] = {name: "롯데백화점 대전점(겹친 조각)", minHeight: 0, height: 1, build: () => .01};
+
   const queue = window.KaistCityOverrides || (window.KaistCityOverrides = []);
   if (window.KaistDaejeonModels) window.KaistDaejeonModels.register({models, heights});
   else queue.push({models, heights});
