@@ -7,6 +7,15 @@
   const models = Object.create(null), heights = Object.create(null);
   const deg = Math.PI / 180;
 
+  /* 이름 간판: 공용 daejeon-landmark-signs.js(PR #149)가 있으면 지역 좌표 (u, y, v)의 벽 위에 큰 글자를 붙인다.
+     (nu, nv)는 지역 틀의 벽 바깥 방향. 없으면 아무것도 하지 않는다. */
+  function sign(f, key, u, y, v, nu, nv, h, text, ink, bg) {
+    const S = window.KaistDaejeonSigns;
+    if (!S) return;
+    const [x, wy, z] = f.world(u, y, v), [x1, , z1] = f.world(u + nu, y, v + nv);
+    S.add({key, x, z, y: wy, nx: x1 - x, nz: z1 - z, h, text, ink, bg});
+  }
+
   /* 기둥 줄: u 목록 x v 목록 자리에 사각 기둥. */
   function piers(f, us, vs, y0, y1, size, color) {
     for (const u of us) for (const v of vs) f.box(u - size / 2, u + size / 2, y0, y1, v - size / 2, v + size / 2, color, false);
@@ -76,6 +85,7 @@
       for (const s of f.sides(33.3, 43.6, -13.6, 11.2).filter(s => s.side !== "-u"))
         curtain(f, s, 0, 18, 2.6, 6, glass, mullion, .08);
       f.panel("+u", 43.6, 1, 10.5, 0, 3.4, .1, dark); // 출입문 줄
+      sign(f, "seodaejeon-station", 43.75, 15.4, 3.5, 1, 0, 1.6, "서대전역", "#eef1f3", null);
       // 광장으로 내민 철골 큰 지붕(얇은 판과 테두리 보)과 가는 기둥.
       f.box(33, 51, 18.6, 19.2, -3, 14.5, 0xd4d7d8, 0xa9aeb0, 0x9ea4a8);
       f.box(50.4, 51, 17.6, 18.6, -3, 14.5, 0x8f969a);
@@ -372,7 +382,8 @@
       const f = c.frame(3810.8, 5085.7, 72.84 * deg), white = 0xe8e7e2, roof = 0x9b9a95, red = 0xc8242c, blue = 0x1f4f9a;
       block(f, -50.8, 50.8, 0, 19, -35, 35, white, roof, {bands: [[16.6, 17.5, red], [17.7, 18, blue]]});
       f.grid("-v", -35, -40, 30, 8.6, 10.4, 14, 1, .7, .9, .06, 0x5a7080);
-      f.panel("-v", -35, 22, 34, 14.6, 18.6, .2, red); f.panel("-v", -35, 22.6, 33.4, 15.1, 16.2, .24, 0xf1f1ef); // 정면 간판
+      sign(f, "costco-daejeon", 30, 18.3, -35.15, 0, -1, 2.4, "COSTCO", "#d0202a", null); // 흰 벽 위 로고
+      sign(f, "costco-daejeon-2", 30, 16.2, -35.15, 0, -1, 1, "WHOLESALE", "#1f4f9a", null);
       f.box(16, 30, 0, 4.4, -39, -35, 0xd6d4ce, 0xb72a2f); // 출입구 차양
       f.panel("-v", -35, 17, 29, 0, 3.6, .1, 0x2b3640);
       // 옥상: 난간, 주차 칸, 북쪽 계단, 승강기 탑.
