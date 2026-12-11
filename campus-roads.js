@@ -1044,7 +1044,8 @@
         end = uv(b)[1],
         span = end - start;
       if (span < 0.025) return;
-      const pitch = f.tag.stepCount ? Math.max(0.22, Math.min(0.58, f.length / f.tag.stepCount)) : 0.34;
+      // A surveyed count covers the entire way, including long treads and landings.
+      const pitch = f.tag.stepCount > 0 ? f.length / f.tag.stepCount : 0.34;
       const stepTop = (p, t) => {
         const y = uv(p)[1],
           l = t - y,
