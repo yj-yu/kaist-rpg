@@ -421,7 +421,14 @@
     }
     return out;
   }
-  function speciesFor(s, lines) {
+  function speciesFor(s, lines, names, ground) {
+    // street 층이 도로 이름(n)을 주면 이름으로 정한다.
+    const name = names?.[s.road.id];
+    const table = ground?.data?.species;
+    if (name && table && name in table) {
+      const north = ground.data.northGinkgo?.[name];
+      return north !== undefined && s.road.p[0][1] < north ? 1 : table[name];
+    }
     // 가장 긴 구간의 가운데에서 나란한 이름 도로를 찾는다.
     const run = s.runs.reduce((a, r) => r.length > a.length ? r : a, s.runs[0]);
     if (!run) return 0;
@@ -469,7 +476,7 @@
       if (!inTile(x, z) || !outside(x, z) || st.onCarriageway(x, z, .3) || building(x, z, 0)) continue;
       const on = st.onSidewalk(x, z);
       let sp = kind;
-      if (!sp && on) sp = speciesFor(on, lines);
+      if (!sp && on) sp = speciesFor(on, lines, street?.n, ground);
       const seed = S.hash(x, z, 1);
       add(x, z, sp, (h > 2 && h < 30 ? h : HEIGHT[sp]) * (.85 + .3 * seed), seed * 6.28, seed, !!on);
     }
@@ -492,7 +499,7 @@
       if (!prof.tree || prof.bridge || prof.motorway || !s.runs.length) continue;
       const h0 = S.hash(s.road.p[0][0], s.road.p[0][1], 11);
       if (h0 < (prof.rank <= 2 ? .3 : .05)) continue;
-      const sp = speciesFor(s, lines);
+      const sp = speciesFor(s, lines, street?.n, ground);
       const spacing = sp === 6 ? 10 : sp === 5 ? 7 : 8;
       const phase = (spacing - ((s.road.offset || 0) % spacing)) % spacing;
       const off = prof.half + Math.min(1.1, Math.max(.7, prof.sidewalk * .3));

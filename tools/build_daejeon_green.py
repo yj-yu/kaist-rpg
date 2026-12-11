@@ -13,6 +13,7 @@ tools/build_daejeon_street.py fetch가 받은 폴더(STREET_RAW, 기본 data/raw
           cls는 index.json의 classes 순서. ang은 주차장, 경작지 줄 방향(도, 정수).
   f   숲 칸 ESA WorldCover 나무 덮개(10) 중 지도 면이 없는 25 m 칸. 20x20 칸 비트를 16진수 문자열(행 우선, 북쪽부터).
   rs  가로수 수종 길 [[kind, x,z,x,z,...]]  이름 붙은 간선 도로 중심선(이름별 수종, 조사 근거는 아래 SPECIES_BY_ROAD).
+  index.json의 species(도로 이름 → 수종)와 northGinkgo(이름 → 이 z보다 북쪽은 은행)는 street 층의 도로 이름 n이 있을 때 쓴다.
 출처: Overture Maps Foundation(base, transportation), © OpenStreetMap contributors (ODbL), ESA WorldCover 2021 (CC BY 4.0).
 """
 import json, math, os, sys, hashlib, collections
@@ -307,6 +308,7 @@ def build(raw, street_raw):
         total += len(body)
     rel = json.load(open(os.path.join(raw, 'release.json'))).get('release') if os.path.exists(os.path.join(raw, 'release.json')) else None
     out = {'schema': 1, 'version': digest.hexdigest()[:16], 'tileSize': TILE, 'cell': CELL, 'classes': CLASSES,
+           'species': SPECIES_BY_ROAD, 'northGinkgo': {k: round((36.37 - v) * 110574) for k, v in NORTH_GINKGO.items()},
            'source': {'overture': rel, 'cover': 'ESA WorldCover 2021'}, 'counts': dict(counts), 'keys': keys}
     open(os.path.join(OUT, 'index.json'), 'w').write(json.dumps(out, ensure_ascii=False, separators=(',', ':')))
     print(len(keys), 'tiles', round(total / 1e6, 2), 'MB', dict(counts))

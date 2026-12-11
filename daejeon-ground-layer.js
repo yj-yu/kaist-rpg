@@ -199,7 +199,7 @@
       idx.keySet ||= new Set(idx.keys);
       if (!idx.keySet.has(key)) return null;
       const data = await fetch(ROOT + key + ".json?v=" + idx.version).then(r => r.ok ? r.json() : null);
-      if (data) data.classes = idx.classes;
+      if (data) { data.classes = idx.classes; data.species = idx.species; data.northGinkgo = idx.northGinkgo; }
       return data;
     },
     build({ K, T, tx, tz, extra, detail, hAt, buildings, size, outside }) {
