@@ -1,0 +1,149 @@
+{
+  "schema": 1,
+  "sourceRevision": "1bead1e4679fa0e8941d913acea26faf318873a3",
+  "walks": [
+    {
+      "id": "dunsan-tanbang--wolpyeong-galma",
+      "label": "둔산/탄방 → 월평/갈마",
+      "en": "Dunsan / Tanbang → Wolpyeong / Galma",
+      "x": 1558.9,
+      "z": 2081.7,
+      "roadId": "kr:r:70:269:14",
+      "endpoints": [
+        {
+          "area": "dunsan-tanbang",
+          "point": [
+            1558.9,
+            2081.7
+          ],
+          "insideBoundaryM": 306.9,
+          "distanceToPublishedEntryM": 1093.4
+        },
+        {
+          "area": "wolpyeong-galma",
+          "point": [
+            1281.2,
+            2578.8
+          ],
+          "insideBoundaryM": 225.4,
+          "distanceToPublishedEntryM": 2009.3
+        }
+      ],
+      "route": {
+        "points": [
+          [
+            1558.9,
+            2081.7
+          ],
+          [
+            1430.4,
+            2326
+          ],
+          [
+            1396.2,
+            2388.1
+          ],
+          [
+            1281.2,
+            2578.8
+          ]
+        ],
+        "roadIds": [
+          "kr:r:70:269:14",
+          "kr:r:70:270:13",
+          "kr:r:70:270:13"
+        ],
+        "tiles": [
+          [
+            70,
+            269
+          ],
+          [
+            70,
+            270
+          ]
+        ],
+        "minimumRoadWidthM": 26,
+        "clearanceAtLeastM": 24.1,
+        "lengthM": 569.6,
+        "groundMinM": 59.99,
+        "groundMaxM": 73.68,
+        "maxSampledGrade": 0.1306
+      }
+    },
+    {
+      "id": "daedeok-songchon--yongjeon-gayang",
+      "label": "대덕/송촌 → 용전/가양",
+      "en": "Daedeok / Songchon → Yongjeon / Gayang",
+      "x": 6311.7,
+      "z": 885.6,
+      "roadId": "kr:r:80:267:19",
+      "endpoints": [
+        {
+          "area": "daedeok-songchon",
+          "point": [
+            6311.7,
+            885.6
+          ],
+          "insideBoundaryM": 290.6,
+          "distanceToPublishedEntryM": 1092.2
+        },
+        {
+          "area": "yongjeon-gayang",
+          "point": [
+            6430.7,
+            1355.2
+          ],
+          "insideBoundaryM": 157.7,
+          "distanceToPublishedEntryM": 452
+        }
+      ],
+      "route": {
+        "points": [
+          [
+            6311.7,
+            885.6
+          ],
+          [
+            6370.9,
+            1146.8
+          ],
+          [
+            6404.3,
+            1204.1
+          ],
+          [
+            6421.4,
+            1295
+          ],
+          [
+            6430.7,
+            1355.2
+          ]
+        ],
+        "roadIds": [
+          "kr:r:80:267:19",
+          "kr:r:80:267:19",
+          "kr:r:80:268:3",
+          "kr:r:80:268:3"
+        ],
+        "tiles": [
+          [
+            80,
+            267
+          ],
+          [
+            80,
+            268
+          ]
+        ],
+        "minimumRoadWidthM": 17.3,
+        "clearanceAtLeastM": 13.9,
+        "lengthM": 487.6,
+        "groundMinM": 66.07,
+        "groundMaxM": 74.86,
+        "maxSampledGrade": 0.0899
+      }
+    }
+  ]
+}
