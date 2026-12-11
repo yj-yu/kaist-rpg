@@ -35,6 +35,7 @@
     { id: "arcade", ev: "arcadeWin", goal: 1, xp: 50, i: "🕹️", t: ["로비 오락실에서 한 판 이기기", "Win a round at a lobby arcade"] },
     { id: "role", ev: "roleStory", goal: 2, xp: 45, i: "🎭", t: ["역할 이야기 두 걸음 나아가기", "Take two steps in your role story"] },
     { id: "stars", ev: "stargaze", goal: 1, xp: 40, i: "🔭", t: ["노천극장에서 별자리 하나 잇기", "Trace a constellation at the Amphitheater"] },
+    { id: "fish", ev: "fishCatch", goal: 2, xp: 40, i: "🎣", t: ["연못에서 무엇이든 두 번 낚기", "Catch anything twice at a pond"] },
     { id: "favor", ev: "specialQuest", goal: 1, xp: 60, i: "🤝", t: ["특수 인물의 부탁 하나 들어주기", "Finish a special person's request"] },
     { id: "chat", ev: "pedTalk", goal: 3, xp: 35, i: "💬", t: ["지나가는 사람 세 명과 이야기하기", "Chat with three passersby"] },
     { id: "special", ev: "specialTalk", goal: 1, xp: 40, i: "⭐", t: ["특수 인물 한 명과 이야기하기", "Talk with a special person"] },
