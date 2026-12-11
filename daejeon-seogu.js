@@ -308,5 +308,18 @@
     }
   };
 
-  window.KaistDaejeonModels.register({models});
+  /* 실제 층수로 높이와 층수만 고치는 건물(모양은 기본 렌더러). 층수는 OSM building:levels와 거리뷰
+     관찰(streetview/observations), 층고는 사무실 3.9 m, 오피스텔 3.2 m, 상가 4.2 m 가정. */
+  const heights = {
+    "kr:71:270:34": {name: "SK텔레콤 신둔산사옥", at: [36.34719, 127.38414], floors: 20, height: 82},   // 지도 95 m, 27층
+    "kr:71:270:33": {name: "SK텔레콤 둔산사옥(구)", at: [36.34718, 127.3835], floors: 5, height: 21},   // 지도 28.5 m
+    "kr:72:270:57": {name: "세이백화점 탄방점", at: [36.34717, 127.38885], floors: 7, height: 30},     // 지도 35.5 m, 10층
+    "kr:71:270:36": {name: "녹원유치원", at: [36.34687, 127.38141], floors: 1, height: 4.5},          // 지도 15.5 m
+    "kr:70:266:40": {name: "워쉽센터", at: [36.3664, 127.38001], floors: 5, height: 22},              // 지도 56 m, 16층
+    "kr:70:267:39": {name: "스타게이트빌딩", at: [36.3619, 127.37894], floors: 15, height: 58},       // 지도 70.5 m, 20층
+    "kr:70:267:53": {name: "우림필유오피스텔", at: [36.36149, 127.37894], floors: 15, height: 49},    // 지도 60.5 m
+    "kr:71:265:29": {name: "리체스오피스텔", at: [36.36843, 127.38259], floors: 12, height: 40}       // 지도 48 m
+  };
+
+  window.KaistDaejeonModels.register({models, heights});
 })();
