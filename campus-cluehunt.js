@@ -163,7 +163,7 @@
               K.toast?.(L("새 주간 코스가 시작됐어요. 첫 쪽지를 찾아보세요.", "A new weekly course has started. Look for its first note."));
               return;
             }
-            if (B === next.B) { S.step++; S.solved = false; save(); K.toast?.("✅ " + L("정답! 다음 장소: ", "Correct! Next: ") + name(B)); guide(B); render(); }
+            if (B === next.B) { S.step++; S.solved = false; save(); K.toast?.("✅ " + L("정답! 다음 장소: ", "Correct! Next: ") + name(B)); guide(B); render(); K.emit("cluehunt", { step: S.step }); }
             else { S.miss++; save(); K.clock?.advance?.(10); K.toast?.("❌ " + L("엉뚱한 곳을 10분 헤맸다. 보기가 섞였다.", "You wandered the wrong way for 10 minutes. The options got shuffled.")); render(); }
           }));
         }
