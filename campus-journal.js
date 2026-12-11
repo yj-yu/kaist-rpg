@@ -26,6 +26,7 @@
       const sm = K.semester; if (sm) { const s = sm.state; out.push(["🎫", L("학기 도장판", "Semester card"), L(`${s.tier}단계, 칭호 ${s.titles.length}개`, `Tier ${s.tier}, ${s.titles.length} titles`), () => sm.open()]); }
       const tt = K.titles; if (tt) { const l = tt.list(); out.push(["🏷️", L("칭호 도감", "Titles"), `${l.filter(x => x.got).length}/${l.length}`, () => tt.open()]); }
       const aw = K.askway?.state; if (aw) out.push(["❓", L("길 안내", "Directions given"), L(`맞힌 것 ${aw.right | 0}/${aw.total | 0}`, `Correct ${aw.right | 0}/${aw.total | 0}`), null]);
+      const gg = K.gigs?.state; if (gg) out.push(["💼", L("캠퍼스 알바", "Campus jobs"), L(`${gg.cnt | 0}번, ${(gg.total | 0).toLocaleString()}원`, `${gg.cnt | 0} shifts, ₩${(gg.total | 0).toLocaleString()}`), () => K.gigs.open()]);
       const dy = K.daily?.state; if (dy) out.push(["📅", L("오늘의 KAIST", "Today's KAIST"), L(`연속 ${dy.streak | 0}일`, `${dy.streak | 0}-day streak`), () => K.daily.open?.()]);
       return out;
     }

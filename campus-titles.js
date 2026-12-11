@@ -41,6 +41,8 @@
     ["daily", "r", ["오늘의 KAIST 개근상", "Perfect Attendance"], ["오늘의 KAIST 7번 완료", "Finish Today's KAIST 7 times"], "daily", 7],
     ["rally1", "u", ["도장 수집가", "Stamp Collector"], ["스탬프 랠리 코스 3개 완주", "Finish 3 stamp rally courses"], "rally", 3],
     ["rally2", "l", ["캠퍼스 완주자", "Campus Finisher"], ["스탬프 랠리 코스 5개 모두 완주", "Finish all 5 stamp rally courses"], "rallyAll", 5],
+    ["gig1", "c", ["성실한 근로 학생", "Diligent Worker"], ["알바 10번", "Work 10 shifts"], "gig", 10],
+    ["gig2", "r", ["통장 두둑", "Fat Wallet"], ["알바로 30만 원 모으기", "Earn 300,000 won from jobs"], "gigWon", 300000],
     ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
     // 숨은 칭호
     ["miss", "u", ["물고기와 친구", "Friend of the Fish"], null, "fishMiss", 10, 1],
@@ -86,6 +88,7 @@
     K.on("bingoLine", () => bump("bingo"));
     K.on("dailyComplete", () => bump("daily"));
     K.on("levelup", e => setMax("level", e?.level || 0));
+    K.on("gig", e => { bump("gig"); setMax("gigWon", K.gigs?.state?.total || 0); });
     K.on("rallyDone", e => { if (e?.first) { bump("rally"); setMax("rallyAll", Object.keys(K.rally?.state?.done || {}).length); } });
     if (R) setTimeout(() => { setMax("level", R.levelOf?.(R.state.xp) || 0); check(true); }, 0);
     // HUD 칭호 자리
