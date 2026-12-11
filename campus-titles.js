@@ -68,6 +68,7 @@
     ["rival1", "r", ["좋은 라이벌", "Worthy Rival"], ["한결에게 5번 이기기", "Beat Hangyeol 5 times"], "rivalWin", 5],
     ["rival2", "u", ["라이벌이자 친구", "Rival and Friend"], ["한결과 친구 되기", "Become friends with Hangyeol"], "rivalFriend", 1],
     ["bday1", "r", ["생일 요정", "Birthday Fairy"], ["특수 인물 생일 5번 축하", "Celebrate 5 birthdays"], "bday", 5],
+    ["shop1", "c", ["동네 가게 탐방", "Shop Explorer"], ["가게 15곳 들어가 보기", "Visit 15 different shops"], "shops", 15],
     ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
     // 숨은 칭호
     ["miss", "u", ["물고기와 친구", "Friend of the Fish"], null, "fishMiss", 10, 1],
@@ -98,6 +99,7 @@
     K.on("specialTalk", () => bump("special"));
     K.on("hangout", () => bump("hangout"));
     K.on("busScene", () => bump("busScene"));
+    K.on("shopVisit", e => { if (e?.first) bump("shops"); });
     K.on("birthdayWish", () => bump("bday"));
     K.on("rivalDuel", e => { if (e?.win) bump("rivalWin"); });
     K.on("rivalFriend", () => setMax("rivalFriend", 1));
