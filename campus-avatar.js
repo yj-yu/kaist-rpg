@@ -654,8 +654,17 @@
   for(const id of ids){const it=K.style.item(id),at=it.slot==="back"?inst.backFrame||inst.bodyFrame:it.slot==="neck"||it.slot==="outer"?inst.bodyFrame:it.slot==="hat"?inst.hatFrame||inst.headFrame:inst.headFrame;if(!at)continue;
    const g=K.style.make(id);if(!shadow)g.traverse(o=>{o.castShadow=false;});at.add(g);inst.props.push(g);}
  }
+ // The driver proxy is hidden only while this rig owns the seat.
+ function clearDriverSeat(inst){
+  for(const [child,visible] of inst.driverVisibility||[])child.visible=visible;
+  inst.driverVisibility=null;inst.seatCar=null;
+ }
+ function hideDriverProxy(inst,car){
+  const saved=inst.driverVisibility??=new Map();
+  for(const child of car.occupant.children){if(!saved.has(child))saved.set(child,child.visible);child.visible=false;}
+ }
  function release(inst){
-  restoreSeat(inst);inst.hostDeathAligned=false;wearProps(inst,[]);inst.mixer.stopAllAction();inst.clip=null;inst.wrapper.removeFromParent();inst.wrapper.rotation.set(0,0,0);inst.wrapper.position.set(0,0,0); // 미리보기에서 돌린 각도가 남으면 다음에 입는 사람이 거꾸로 걷는다
+  clearDriverSeat(inst);restoreSeat(inst);inst.hostDeathAligned=false;wearProps(inst,[]);inst.mixer.stopAllAction();inst.clip=null;inst.wrapper.removeFromParent();inst.wrapper.rotation.set(0,0,0);inst.wrapper.position.set(0,0,0); // 미리보기에서 돌린 각도가 남으면 다음에 입는 사람이 거꾸로 걷는다
   // Cap the entire idle pool, not just each outfit. Random crowd combinations can otherwise retain hundreds of rigs.
   let idleCount=0;for(const [key,entries] of pool){if(entries.length)idleCount+=entries.length;else pool.delete(key);}
   const list=pool.get(inst.key)||[];if(list.length<4&&idleCount<24){list.push(inst);pool.set(inst.key,list);}
@@ -1040,11 +1049,11 @@
     // 문 닫는 동안(transition)부터. 손님으로 탄 차(passenger)는 운전석 인형이 기사라 그대로 둔다.
     const V=K.vehicles,car=V?.passenger?null:V?.active||V?.transition?.vehicle,seat=car?.mesh?.userData?.seat;
     if(car&&seat&&car.type!=="shuttle"&&car.occupant?.visible&&player.wrapper&&(car.mode==="player"||V.transition?.vehicle===car&&V.transition.phase==="close")){
-     if(player.seatCar!==car){if(player.seatCar)for(const c of player.seatCar.occupant?.children||[])c.visible=true;player.seatCar=car;car.mesh.add(player.wrapper);fit(player,1.75/Math.max(.001,car.mesh.scale.y));}
-     for(const c of car.occupant.children)c.visible=false;
+     if(player.seatCar!==car||player.wrapper.parent!==car.mesh){clearDriverSeat(player);car.mesh.add(player.wrapper);fit(player,1.75/Math.max(.001,car.mesh.scale.y));player.seatCar=car;}
+     hideDriverProxy(player,car);
      const w=player.wrapper;w.position.set(seat.x,seat.y-1.6-player.minY*w.scale.y,seat.z);w.rotation.set(0,0,0);
      play(player,"idle",1);tick(player,dt);sit(player,1);
-    }else if(player.seatCar){for(const c of player.seatCar.occupant?.children||[])c.visible=true;player.seatCar=null;attachPlayer(player);}
+    }else if(player.seatCar){clearDriverSeat(player);attachPlayer(player);}
     const name=playerFrameClip(dt,!!playerHost?.visible);
     if(playerHost&&playerHost.visible&&!player.seatCar){
      playerHost.userData.figure.visible=false;
