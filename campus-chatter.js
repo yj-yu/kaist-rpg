@@ -90,7 +90,15 @@
       if (again && Math.random() < .7) { const r = Math.random() < .4 && rumor(); return P(pick(AGAIN)) + (r || base(p)); }
       return base(p);
     }
+    // 내 역할(campus-role.js)을 알아보는 한마디(관악 직업 수첩의 'NPC가 직업을 알아봄'을 작게)
+    const KNOW = {
+      ug: [["새내기구나? 가방이 아직 반짝반짝하네.", "A freshman? Your backpack still looks brand new."], ["과제 많지? 학술문화관 2층 창가 자리가 명당이야.", "Lots of homework? The window seats on the library's second floor are the best."]],
+      grad: [["대학원생이지? 텀블러 크기로 알 수 있어.", "Grad student, right? I can tell by the size of your tumbler."], ["실험은 잘 돼? 아니, 대답 안 해도 돼.", "How are the experiments? Actually, you don't have to answer."]],
+      staff: [["교직원이시죠? 이 서류는 어디로 내면 돼요?", "You're staff, right? Where do I hand in this form?"], ["행정실 덕분에 학기가 굴러가요. 고맙습니다.", "The admin office keeps the semester rolling. Thank you."]],
+      visitor: [["처음 오셨어요? 오리연못은 꼭 보고 가세요.", "First visit? Don't miss the duck pond."], ["본관 앞에서 사진 찍으면 잘 나와요.", "Photos come out great in front of the Main Building."]]
+    };
     function base(p) {
+      const rk = K.role?.id; if (rk && KNOW[rk] && Math.random() < .3) return P(pick(KNOW[rk]));
       if (Math.random() < .25) { const r = rumor(); if (r) return r; }
       // 역할 없는 보행자는 번호로 학생, 연구원, 방문객, 산책객 중 하나처럼 말한다
       const role = BY_ROLE[roleKo(p)] ? roleKo(p) : Object.keys(BY_ROLE)[Math.max(0, C().pedestrians.indexOf(p)) % 4];

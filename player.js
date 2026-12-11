@@ -181,7 +181,8 @@
       const path = K.roadAt(x, z);
       return !(path?.bridge || path?.waterCrossing);
     };
-    const blocked = (x, z, allowWater = false, previousGroundY) => cityOrigin ? cityBlocked(x,z) : x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
+    const insideWorld = (x,z) => K.daejeon ? K.daejeon.canEnter(x,z) : x >= X0 + 2 && x <= X1 - 2 && z >= Z0 + 2 && z <= Z1 - 2;
+    const blocked = (x, z, allowWater = false, previousGroundY) => cityOrigin ? cityBlocked(x,z) : !insideWorld(x,z) ||
       !!K.buildingAt(x, z, true) || K.interiors.doorAt(x,z) || (!allowWater && openWater(x, z, previousGroundY));
     P.blocked = blocked;
     function findLanding(x0, z0, obstruction = blocked) {
@@ -198,7 +199,7 @@
     }
     const spawn = findLanding(P.pos.x, P.pos.z) || [P.pos.x, P.pos.z];
     let checkSpawn = true;
-    let pendingIndoorRestore = null;
+    let pendingIndoorRestore = null, pendingCityRestore = null;
     const canRestoreIndoor = ({x,z}) => Math.hypot(P.pos.x-x,P.pos.z-z)<.08 &&
       !P.jumping && !K.vehicles?.active && !K.vehicles?.transition &&
       !K.combat?.down && !K.combat?.recovering && !K.waterbirds?.possessed;
@@ -213,7 +214,7 @@
         }
         return;
       }
-      pendingIndoorRestore = null;
+      pendingIndoorRestore = pendingCityRestore = null;
       K.waterbirds?.releaseGoose?.();
       eyeLevel = false;
       resetJump();
@@ -247,6 +248,18 @@
         const groundHint = !room && x===s.x && z===s.z && Number.isFinite(s.groundY) ? s.groundY : undefined;
         P.pos.set(x, hAt(x, z, groundHint), z);
         P.yaw = P.cam.yaw = Number.isFinite(s.yaw) ? s.yaw : 0;
+      } else if (K.daejeon && Number.isFinite(s?.x) && Number.isFinite(s?.z)) {
+        const pos = pendingCityRestore = s;
+        K.daejeon.prepare(pos.x,pos.z).then(ready => {
+          if (pendingCityRestore !== pos) return;
+          pendingCityRestore = null;
+          if (!ready) return;
+          const landing = findLanding(pos.x,pos.z);
+          if (!landing) return;
+          const [x,z] = landing;
+          P.pos.set(x,hAt(x,z,pos.groundY),z);
+          P.yaw = P.cam.yaw = Number.isFinite(pos.yaw) ? pos.yaw : 0;
+        });
       }
     } catch (e) {}
 
@@ -539,7 +552,7 @@
     let walkT = 0, gaitAmount = 0, saveT = 0, doorView = 0, doorDistance = 5;
     function savePosition() {
       // Do not replace an indoor save with its temporary entrance or save a transient spawn/mode.
-      if (P.inCity || P.cityEntryPending || saveT <= 0 || checkSpawn || pendingIndoorRestore || K.vehicles.transition ||
+      if (P.inCity || P.cityEntryPending || saveT <= 0 || checkSpawn || pendingIndoorRestore || pendingCityRestore || K.vehicles.transition ||
           K.combat.down || K.waterbirds?.possessed) return;
       saveT = 0;
       try {
@@ -581,7 +594,7 @@
       const angle = Math.atan2(dx, dz) - P.yaw;
       P.yaw += Math.atan2(Math.sin(angle), Math.cos(angle)) * Math.min(1, seconds * 12);
       const distance = Math.hypot(P.pos.x - oldX, P.pos.z - oldZ);
-      if(distance>1e-6)pendingIndoorRestore=null;
+      if(distance>1e-6)pendingIndoorRestore=pendingCityRestore=null;
       P.speed = distance / seconds; walkT += distance * 1.6;
     }
     function walkFrame(dt, end, wallDt) {

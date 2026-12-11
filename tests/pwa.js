@@ -16,5 +16,19 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForFunction(() => window.KRPG && KRPG.player && KRPG.buildings.length > 100, null, { timeout: 90000 });
   console.log("offline boot ok", await page.evaluate(() => KRPG.buildings.length));
   await page.screenshot({ path: `${out}/pwa-offline.png` });
-  await ctx.setOffline(false); await ctx.close();
+  await ctx.setOffline(false);
+  // GitHub Pages hosts multiple games at one origin. The KAIST escape hatch
+  // must remove only the current scope, not another app's registration.
+  const scopes = await page.evaluate(async () => {
+    const own = new URL("./", location.href).href;
+    const other = new URL("./pwa-test-other/", location.href).href;
+    await navigator.serviceWorker.register("sw.js", { scope: other });
+    return { own, other };
+  });
+  await page.waitForFunction(({own, other}) => navigator.serviceWorker.getRegistrations().then(rs => rs.some(r => r.scope === own) && rs.some(r => r.scope === other)), scopes);
+  await page.goto(base + "index.html?gfx=low&sw=0", { waitUntil: "commit" });
+  await page.waitForFunction(own => navigator.serviceWorker.getRegistrations().then(rs => !rs.some(r => r.scope === own)), scopes.own);
+  const otherRemains = await page.evaluate(other => navigator.serviceWorker.getRegistrations().then(rs => rs.some(r => r.scope === other)), scopes.other);
+  if (!otherRemains) throw Error("disabling KAIST removed another service worker");
+  await ctx.close();
 };

@@ -1,0 +1,22 @@
+{
+  "zone": "zone-11",
+  "area": "송촌동, 중리동, 대덕구",
+  "checkpoints": [
+    {
+      "name": "동춘당공원",
+      "longitude": 127.44132,
+      "latitude": 36.36535,
+      "source": "https://travel.in-book.co.kr/en/daejeon/attractions/daejeon-hoedeok-dongchundang-park-1370575",
+      "buildingId": "kr:81:266:44",
+      "roadId": "kr:r:81:266:0"
+    },
+    {
+      "name": "중리시장 고객지원센터",
+      "longitude": 127.42639,
+      "latitude": 36.3655912,
+      "source": "https://findby.co.kr/details/34389-302304304450-st-652b05ab8c641f9e388577e6",
+      "buildingId": "kr:79:266:146",
+      "roadId": "kr:r:79:266:12"
+    }
+  ]
+}
