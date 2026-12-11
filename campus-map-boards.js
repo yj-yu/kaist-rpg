@@ -29,7 +29,8 @@ window.KRPG.onBuilt(K => {
     g.fillText(L("▲ 북쪽", "▲ North"), W - 24, TOP / 2);
     g.textAlign = "left";
     g.fillStyle = "#eef1e6"; g.fillRect(MARGIN, TOP, mw, mh);
-    const path = (pts, close) => { g.beginPath(); pts.forEach(([x, z], i) => i ? g.lineTo(px(x), pz(z)) : g.moveTo(px(x), pz(z))); if (close) g.closePath(); };
+    const trace = (pts, close) => { pts.forEach(([x, z], i) => i ? g.lineTo(px(x), pz(z)) : g.moveTo(px(x), pz(z))); if (close) g.closePath(); };
+    const path = (pts, close) => { g.beginPath(); trace(pts, close); };
     g.fillStyle = "#dbe8cf"; path(ring, true); g.fill();
     for (const a of D.a) {
       if (!a.p || a.p.length < 3) continue;
@@ -39,7 +40,7 @@ window.KRPG.onBuilt(K => {
     }
     g.lineCap = "round"; g.lineJoin = "round";
     for (const r of D.r) {
-      if (!r.p || r.p.length < 2 || r.t === "waterway" || r.t === "corridor") continue;
+      if (r.tu || !r.p || r.p.length < 2 || r.t === "waterway" || r.t === "corridor") continue;
       const big = ["primary", "secondary", "tertiary", "primary_link", "secondary_link", "tertiary_link"].includes(r.t);
       const car = big || ["residential", "unclassified", "service", "living_street"].includes(r.t);
       g.strokeStyle = car ? "#ffffff" : "#f3e6c8"; g.lineWidth = big ? 6 : car ? 3.5 : 1.6;
@@ -47,7 +48,12 @@ window.KRPG.onBuilt(K => {
     }
     g.strokeStyle = "#2b6f80"; g.lineWidth = 3; g.setLineDash([10, 6]); path(ring, true); g.stroke(); g.setLineDash([]);
     const inside = K.buildings.filter(B => B.b.in);
-    for (const B of inside) { g.fillStyle = B.b.d ? "#7e8f9a" : "#a7b1b6"; path(B.p, true); g.fill(); }
+    for (const B of inside) {
+      g.fillStyle = B.b.d ? "#7e8f9a" : "#a7b1b6";
+      path(B.p, true);
+      for (const hole of B.holes) trace(hole, true);
+      g.fill("evenodd");
+    }
     g.font = "bold 15px sans-serif"; g.textAlign = "center"; g.lineWidth = 3; g.strokeStyle = "#ffffff"; g.fillStyle = "#123c4a";
     const placed = [];
     for (const B of inside) {
