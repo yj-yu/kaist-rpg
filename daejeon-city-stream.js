@@ -3,6 +3,7 @@
   "use strict";
 
   const CELL = 32;
+  const NEAR_ENTER_METRES = 180, NEAR_LEAVE_METRES = 220;
   const roofColors = {housing:0xb39c89, apartment:0xc1c4ba, shop:0xbaafa1, civic:0xa9bac1, utility:0x9ba6ab};
   const cellKey = (x,z) => Math.floor(x/CELL)+","+Math.floor(z/CELL);
   function contains(ring,x,z) {
@@ -274,7 +275,10 @@
         for(let dz=-radius;dz<=radius;dz++)for(let dx=-radius;dx<=radius;dx++){
           const id=(center.tx+dx)+","+(center.tz+dz),r=byKey.get(id);if(!r)continue;
           const b=r.bounds,d=Math.hypot(Math.max(b[0]-x,0,x-b[2]),Math.max(b[1]-z,0,z-b[3]));
-          candidates.push({id,d,lod:d<180?"near":"far"});
+          // Retain a promoted tile through small reversals at the LOD boundary.
+          // Crossing the outer threshold still frees its detailed geometry.
+          const threshold=desired.get(id)==="near"?NEAR_LEAVE_METRES:NEAR_ENTER_METRES;
+          candidates.push({id,d,lod:d<threshold?"near":"far"});
         }
       }
       candidates.sort((a,b)=>a.d-b.d);
