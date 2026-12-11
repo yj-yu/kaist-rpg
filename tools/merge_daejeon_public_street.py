@@ -26,7 +26,9 @@ from collections import defaultdict
 
 KX = 111320 * math.cos(math.radians(36.37))
 TILE = 500
-KEYS = ("pt", "pl", "pg", "px", "pb", "pc")
+KEYS = ("pt", "pl", "pg", "px", "pb", "pc", "ph", "ps", "pu", "pk")
+# ps 표지 종류: 0 방향 안내, 1 규제, 2 지시, 3 주의, 4 보조, 5 도로명, 6 관광 그 밖
+# ps 지주: 0 도로 위로 내민 판(현수식, 편지식, 문형식, 복합식), 1 길가 기둥(단주식, 측주식, 복주식 등), 2 다른 기둥에 붙임(부착식)
 
 
 def project(lon, lat):
@@ -122,6 +124,36 @@ def main():
         if p and not old_bs.near(*p, 25):
             data["pb"].append([*p, (r.get("정류장명") or "").strip()[:20]])
     data["pc"] = [list(p) for p in (pt(r) for r in rows(f("15110455"))) if p]
+    # 2차 묶음(있을 때만): 소화전, 도로표지, 타슈 대여소, 공영주차장
+    opt = lambda pk: next((os.path.join(raw, n) for n in os.listdir(raw) if n.startswith(pk + "_")), None)
+    if opt("15097779"):
+        data["ph"] = [list(p) for p in (pt(r, "소화전 위치 위도", "소화전 위치 경도") for r in rows(opt("15097779"))) if p]
+    if opt("15110451"):
+        kinds = (("안내", 0), ("방향", 0), ("규제", 1), ("지시", 2), ("주의", 3), ("보조", 4), ("새주소", 5))
+        for r in rows(opt("15110451")):
+            p = pt(r)
+            if not p:
+                continue
+            t, m = r.get("표지종류", ""), r.get("지주형식", "")
+            k = next((v for w, v in kinds if w in t), 6)
+            post = 0 if m in ("현수식", "편지식", "문형식", "복합식") else 2 if m in ("부착식", "가로등 병설식") else 1
+            data["ps"].append([*p, k, post])
+    tashu = os.path.join(raw, "tashu_stations.json")
+    if os.path.exists(tashu):
+        # 대여이력(15137219)에서 뽑은 대여소. 마지막 값은 석 달 대여와 반납 횟수.
+        for sid, (name, lat, lon, n) in sorted(json.load(open(tashu, encoding="utf-8")).items()):
+            p = pt({"위도": lat, "경도": lon})
+            if p:
+                data["pu"].append([*p, min(9, max(1, round(math.log10(n + 1) * 2)))])
+    if opt("15109854"):
+        seen = Grid([])
+        for r in rows(opt("15109854")):
+            if r.get("주차장구분") != "공영" and r.get("주차장유형") not in ("노외", "노상"):
+                continue
+            p = pt(r)
+            if p and not seen.near(*p, 30):
+                seen.add(p)
+                data["pk"].append([*p, int(num(r.get("총 주차구획(면) 수")) or 0)])
 
     for t in tiles.values():
         for k in KEYS:
@@ -144,6 +176,8 @@ def main():
         "pt": "15110072 가로수 현황 2022-12-01", "pl": "15110054 가로등 현황 2022-12-01",
         "pg": "15077621 신호등 설치 현황 2021-03-03", "px": "15111036 횡단보도 위치현황 2020-12-31",
         "pb": "15081730 시내버스 기반정보 2025-04-24", "pc": "15110455 무인교통단속카메라 현황 2022-12-15",
+        "ph": "15097779 소화전 위치", "ps": "15110451 도로표지판 현황", "pu": "15137219 타슈 대여이력(2026-08~10 대여소 좌표)",
+        "pk": "15109854 주차장 정보(공영, 노외, 노상)",
         "url": "https://www.data.go.kr/data/<번호>/fileData.do", "license": "이용허락범위 제한 없음"}
     json.dump(index, open(os.path.join(out, "index.json"), "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(counts, len(tiles), "tiles")
