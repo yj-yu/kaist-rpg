@@ -342,10 +342,13 @@
       const fin = npcs.filter(n => S.done[n.id]).length;
       const sub = el("p", "tag", L(`만난 사람 ${met}/${npcs.length}, 들어준 부탁 ${fin}/${npcs.length}. 시간대와 자리가 맞아야 나타나요. 모두 만나면, 모두 도우면 칭호가 있어요.`, `Met ${met}/${npcs.length}, requests done ${fin}/${npcs.length}. They only appear at the right place and time. Titles await if you meet and help them all.`));
       const ul = el("ul");
-      for (const n of npcs) {
+      // 지금 나와 있는 사람, 맡은 부탁이 있는 사람을 위로
+      const rank = n => (n.at ? 0 : 2) + (n.id in S.q && !S.done[n.id] ? 0 : 1);
+      for (const n of npcs.slice().sort((a, b) => rank(a) - rank(b))) {
         const li = el("li");
         if (S.met[n.id]) {
           li.append(el("strong", null, n.emoji + " " + P(n.name) + "  "), el("span", "hearts", hearts(n.id)));
+          if (n.at) li.append(el("span", "tag", "  🟢 " + L("지금 나와 있음", "Out now")));
           li.append(el("div", "tag", n.spots.map(s => bname(s.b) + " " + hh(s.h[0]) + "~" + hh(s.h[1])).join(", ")));
           const stop = requestStop(n);
           const qs = S.done[n.id] ? "✅ " + P(n.quest?.gift) : stop ? "📌 " + progressText(n, stop) : "";
