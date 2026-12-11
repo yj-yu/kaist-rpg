@@ -993,7 +993,7 @@
    r.speed+=(Math.min(v,20)-r.speed)*Math.min(1,dt*6);
    const seat=seatAmount(host);host.userData.figure.visible=false;
    // 가까이 온 플레이어를 바라본다(친구 캐릭터는 그쪽 고개를 따르지 않으므로 빼고)
-   if(r.kind!=="peer"&&typeof P!=="undefined"){const d=Math.hypot(scratch.x-P.pos.x,scratch.z-P.pos.z);r.inst.lookAt=d<6&&!K.vehicles?.active?lookNpc.set(P.pos.x,P.pos.y+1.55,P.pos.z):null;}
+   if(r.kind!=="peer"&&typeof lookNpc!=="undefined"){const d=Math.hypot(scratch.x-P.pos.x,scratch.z-P.pos.z);r.inst.lookAt=d<6&&!K.vehicles?.active?lookNpc.set(P.pos.x,P.pos.y+1.55,P.pos.z):null;}
    // 제자리에서 몸을 돌리면(인물이 나를 돌아볼 때) 발을 떼며 돈다. 도는 빠르기(rad/s)를 부드럽게 잰다.
    const e=host.matrixWorld?.elements,yaw=e?Math.atan2(e[8],e[10]):0;let dy=r.yaw==null?0:yaw-r.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));r.yaw=yaw;
    r.turn=(r.turn||0)+(Math.abs(dy)/Math.max(dt,1e-3)-(r.turn||0))*Math.min(1,dt*8);
@@ -1037,6 +1037,8 @@
    else if(p.jabbing||(p.windup>0&&!K.ambient?.replica(p)))clip="punchR";
    else if(r.speed>3.6){clip="run";rate=gaitRate(r.inst,"run",r.speed/(p.stature||1),.85,1.6);}
    else if(r.speed>.25){clip="walk";rate=gaitRate(r.inst,"walk",r.speed/(p.stature||1),.7,1.9);}
+   // 지나가는 사람도 3.5m 안의 나를 힐끗 본다(싸우거나 쓰러졌을 때는 빼고)
+   if(typeof lookNpc!=="undefined"&&(clip==="walk"||clip==="idle")){const d=Math.hypot(p.position.x-P.pos.x,p.position.z-P.pos.z);r.inst.lookAt=d<3.5&&!K.vehicles?.active?lookNpc.set(P.pos.x,P.pos.y+1.55,P.pos.z):null;}else if(r.inst.lookAt)r.inst.lookAt=null;
    play(r.inst,clip,rate);tick(r.inst,dt);
   }
   K.avatarCrowd=person=>!!person.avatarDressed;
