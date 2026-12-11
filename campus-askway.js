@@ -57,6 +57,7 @@
       if (cur) {
         const q = cur.person.position, d = Math.hypot(q.x - p.x, q.z - p.z);
         near = d < TALK;
+        if (d < 8) cur.person.chat = Math.max(cur.person.chat || 0, .6); // 다가오면 멈춰 서서 기다린다
         if (d > NEAR * 2 && !cur.forced) { cur = null; mark.visible = false; rest = 30; }
       } else { near = false; if (rest <= 0) { if (!spawn()) rest = 15; } }
     });
