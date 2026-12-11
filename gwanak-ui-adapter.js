@@ -250,7 +250,7 @@ K.onBuilt(()=>{
  $("gk-menu-close").addEventListener("click",closeMenu);menu.addEventListener("click",e=>{if(e.target===menu)closeMenu();});
  // Large map based on the same public campus.json geometry used by the 3D world.
  const map=document.createElement("dialog");map.id="kaist-map";map.setAttribute("aria-label",L("KAIST 캠퍼스 지도","KAIST campus map"));
- map.innerHTML='<div class="map-head"><strong>'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물 이름 또는 번호 검색","Search building name or number")+'"><button type="button" id="gk-map-interiors" aria-pressed="false">'+L("실내 입장","Enterable")+'</button><button type="button" id="gk-map-close">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("드래그로 이동하고 두 손가락이나 휠로 확대하세요.","Drag to pan. Pinch or scroll to zoom.")+'</p>';
+ map.innerHTML='<div class="map-head"><strong>'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물 이름, 번호, 도로명주소 검색","Search building, code or street address")+'"><button type="button" id="gk-map-interiors" aria-pressed="false">'+L("실내 입장","Enterable")+'</button><button type="button" id="gk-map-close">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("드래그로 이동하고 두 손가락이나 휠로 확대하세요.","Drag to pan. Pinch or scroll to zoom.")+'</p>';
  document.body.append(map);const cv=$("gk-map-canvas"),ctx=cv.getContext("2d"),results=$("gk-map-results"),search=$("gk-map-search");
  const interiorsButton=$("gk-map-interiors");
  const entrances=new Map(K.interiors.entries.map(e=>[e.building,e]));
@@ -364,22 +364,36 @@ K.onBuilt(()=>{
   view.s=next;drawMap();
  }
  addEventListener("resize",()=>{if(map.open){drag=null;requestAnimationFrame(drawMap);}});
- const matchesSearch=(b,q,venue=[])=>[b.n,b.en,b.d,...venue].some(v=>String(v||"").toLowerCase().replace(/\s/g,"").includes(q));
+ function mapSearchText(value){
+  return String(value||"").trim().toLowerCase().replace(/\s+/g,"");
+ }
+ const mapTerms=new WeakMap();
  function showMapResults(){
-  const q=search.value.toLowerCase().replace(/\s/g,""),indoors=interiorsButton.getAttribute("aria-pressed")==="true";
+  // Accept street addresses copied with their city and district prefixes.
+  const query=search.value.trim().replace(/^(?:대전광역시|대전)\s+/,"").replace(/^유성구\s+/,"");
+  const q=mapSearchText(query),indoors=interiorsButton.getAttribute("aria-pressed")==="true";
   results.replaceChildren();
   if(!q && !indoors)return;
+  const exact=[],partial=[];
   for(const B of K.buildings){
-   const entry=entrances.get(B.b);
+   const b=B.b,entry=entrances.get(b);
    if(indoors && !entry)continue;
-   if(q && !matchesSearch(B.b,q,[entry?.code,...(entry?.venue||[])]))continue;
-   const label=[B.b.d||entry?.code,(I18N.lang==="en"&&B.b.en)||B.b.n||B.b.en].filter(Boolean).join(" ");
-   const name=entry?.venue ? label+" ("+L(...entry.venue)+")" : label;
-   const item=button(name,()=>{
-    choose(B,B.c,entry?name+L(", 현관",", Entrance"):name);
-   });
-   results.append(item);
-   if(results.childElementCount>=12 && !indoors)break;
+   let terms=mapTerms.get(b);
+   if(!terms){
+    terms=[b.n,b.en,b.d,b.address,entry?.code,...(entry?.venue||[])].filter(Boolean).map(mapSearchText);
+    mapTerms.set(b,terms);
+   }
+   if(q && terms.includes(q))exact.push(B);
+   else if((indoors || partial.length<12) && (!q || terms.some(t=>t.includes(q))))partial.push(B);
+  }
+  const matches=exact.concat(partial);
+  for(const B of indoors?matches:matches.slice(0,12)){
+   const b=B.b,entry=entrances.get(b);
+   const label=[b.d||entry?.code,(I18N.lang==="en"&&b.en)||b.n||b.en].filter(Boolean).join(" ");
+   const address=b.address && b.address!==label ? b.address : "";
+   const place=[label,address].filter(Boolean).join(" / ");
+   const name=entry?.venue ? place+" ("+L(...entry.venue)+")" : place;
+   results.append(button(name,()=>choose(B,B.c,entry?name+L(", 현관",", Entrance"):name)));
   }
  }
  search.addEventListener("input",showMapResults);
