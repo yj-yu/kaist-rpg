@@ -40,12 +40,15 @@ function loadSdk(id) {
   const url=new URL("https://oapi.map.naver.com/openapi/v3/maps.js");
   url.searchParams.set("ncpKeyId",id);
   url.searchParams.set("submodules","panorama");
+  url.searchParams.set("callback","kaistPanoramaReady");
   return new Promise((resolve,reject) => {
     const tag=document.createElement("script");
     tag.src=url.href;
-    tag.onload=resolve;
-    tag.onerror=reject;
+    const timeout=setTimeout(() => reject(new Error("Panorama initialization timed out")),12000);
+    window.kaistPanoramaReady=() => { clearTimeout(timeout); resolve(); };
+    tag.onerror=error => { clearTimeout(timeout); reject(error); };
     window.navermap_authFailure=() => {
+      clearTimeout(timeout);
       status.textContent="지도 인증에 실패했습니다. 등록된 서비스 URL과 Client ID를 확인해 주세요.";
       reject(new Error("NAVER Maps authentication failed"));
     };
