@@ -7,7 +7,7 @@
 // index.html에서 daejeon-models.js 뒤, daejeon-buildings.js 앞(또는 아무 때나 대기열로)
 window.KaistDaejeonModels.register({
   models: {"kr:..": {name, en, at:[위도,경도], minHeight, floors, height, build(c) { ... return 꼭대기높이; }}},
-  heights: {"kr:..": {name, at, floors, height}}
+  heights: {"kr:..": {name, at, floors?, height?, appearance?: {wallColor, roofColor}}}  // 빠진 값은 지도값 그대로
 });
 // 등록부보다 먼저 실행될 수 있으면: (window.KaistCityOverrides ||= []).push({models, heights});
 ```
