@@ -35,6 +35,8 @@
     { id: "arcade", ev: "arcadeWin", goal: 1, xp: 50, i: "🕹️", t: ["로비 오락실에서 한 판 이기기", "Win a round at a lobby arcade"] },
     { id: "role", ev: "roleStory", goal: 2, xp: 45, i: "🎭", t: ["역할 이야기 두 걸음 나아가기", "Take two steps in your role story"] },
     { id: "stars", ev: "stargaze", goal: 1, xp: 40, i: "🔭", t: ["노천극장에서 별자리 하나 잇기", "Trace a constellation at the Amphitheater"] },
+    { id: "askway", ev: "askWay", ok: e => e?.ok, goal: 2, xp: 40, i: "❓", t: ["길 묻는 사람 두 명 안내하기", "Give directions to two people"] },
+    { id: "lost", ev: "lostReturn", goal: 2, xp: 45, i: "🧺", t: ["분실물 두 개 주인에게 돌려주기", "Return two lost items to their owners"] },
     { id: "legend", ev: "legend", goal: 1, xp: 45, i: "👻", t: ["캠퍼스 괴담 하나 살피기", "Investigate a campus legend"] },
     { id: "photo", ev: "photoContest", goal: 1, xp: 40, i: "📸", t: ["사진 공모전에 한 장 출품하기", "Submit a photo to the contest"] },
     { id: "fish", ev: "fishCatch", goal: 2, xp: 40, i: "🎣", t: ["연못에서 무엇이든 두 번 낚기", "Catch anything twice at a pond"] },
@@ -115,7 +117,7 @@
         S.counted[mark] = 1; bump(q, 1);
       }
     });
-    for (const q of POOL) if (q.ev) K.on(q.ev, () => { syncDay(); bump(q, 1); });
+    for (const q of POOL) if (q.ev) K.on(q.ev, e => { if (q.ok && !q.ok(e)) return; syncDay(); bump(q, 1); });
 
     // 걷기, 탈것 거리: 0.5초마다 위치 차이를 잰다. 순간이동(문, 여행)처럼 큰 점프는 버린다.
     K.onFrame(dt => {

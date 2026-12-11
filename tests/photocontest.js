@@ -27,6 +27,16 @@ module.exports = async ({ browser, base, out }) => {
   const r2 = await page.evaluate(id => KRPG.photoContest.shoot(id), t.id);
   if (r2.inView || r2.total) throw Error("facing away scored " + JSON.stringify(r2));
   if (!await page.evaluate(() => KRPG.specials.state.done.photog)) throw Error("photog request not done");
+  // 60점 넘은 사진은 엽서로: 만난 인물 친밀도 +1
+  if (r.total >= 60) {
+    const aff0 = await page.evaluate(() => { KRPG.specials.state.met.oracle = 1; return KRPG.specials.state.aff.oracle || 0; });
+    await page.evaluate(() => KRPG.photoContest.open());
+    await page.click("#photocontest button:has-text('엽서로 보내기')");
+    await page.click("#photocontest button:has-text('예언가')");
+    const aff1 = await page.evaluate(() => KRPG.specials.state.aff.oracle || 0);
+    if (aff1 !== aff0 + 1) throw Error("postcard aff " + aff0 + " " + aff1);
+    await page.evaluate(() => document.getElementById("photocontest").close());
+  }
   await page.evaluate(() => KRPG.photoContest.open());
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/photocontest.png` });

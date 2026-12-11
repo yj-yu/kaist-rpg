@@ -3,7 +3,7 @@ const fs = require("node:fs"), assert = require("node:assert/strict");
 const source = fs.readFileSync(require("node:path").join(__dirname, "..", "player.js"), "utf8");
 function run(source, assert) {
   // Execute the actual keydown handler without WebGL or character assets.
-  const start = source.indexOf('    addEventListener("keydown", e => {');
+  const start = source.indexOf('    function tryJump()');
   const end = source.indexOf('    addEventListener("keyup", e => {', start);
   assert(start >= 0 && end > start, "player input handler must exist");
   const register = new Function("addEventListener", "document", "card", "K", "P", "keys",
@@ -58,7 +58,7 @@ function checkFocusTransitions(source, assert, modernOrientation = true) {
   const start = source.indexOf("    const keys = {};");
   const end = source.indexOf("    /* 이동 + 충돌", start);
   assert(start >= 0 && end > start, "player input section must exist");
-  const register = new Function("document", "addEventListener", "K", "P", "matchMedia", "tilt", "zoom", "jumpVelocity", "screen",
+  const register = new Function("document", "addEventListener", "K", "P", "matchMedia", "tilt", "zoom", "jumpVelocity", "screen", "jumpHeight = 0",
     source.slice(start, end) + "\nreturn {keys, changes, readInput, foot:()=>footInput, brake:()=>touchBrake, syncBrake:()=>syncTouchBrake(K.vehicles.active,K.vehicles.transition), syncSpecials:()=>{if(typeof syncFleetSpecials===\"function\")syncFleetSpecials(K.vehicles.active,K.vehicles.transition);}};");
   const element = () => ({events:{}, hidden:true, firstElementChild:{style:{}},
     addEventListener(type, fn){(this.events[type] ||= []).push(fn);},
@@ -69,7 +69,7 @@ function checkFocusTransitions(source, assert, modernOrientation = true) {
     },
     setPointerCapture(){}, getBoundingClientRect(){return {left:0,top:0,width:100,height:100};}});
   const windowEvents = element(), doc = element(), canvas = element(), orientation = element();
-  const elements = Object.fromEntries(["card","stick","b-punch","b-act"].map(id=>[id,element()]));
+  const elements = Object.fromEntries(["card","stick","b-punch","b-jump","b-act"].map(id=>[id,element()]));
   const specials = {}; let punches=0, honks=0, sieges=0, acts=0;
   doc.getElementById=id=>elements[id];
   doc.querySelector=()=>null;

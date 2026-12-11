@@ -25,9 +25,12 @@ module.exports = async ({ browser, base, out }) => {
   for (const s of sites.slice(5, 10)) await visit(s);
   const ch3 = await page.evaluate(() => { KRPG.role.open(); return document.querySelector("#role-pick h3").textContent; });
   if (!/3장/.test(ch3)) throw Error("chapter 3 not shown: " + ch3);
-  for (const s of sites.slice(10)) await visit(s);
+  for (const s of sites.slice(10, 15)) await visit(s);
+  const ch4 = await page.evaluate(() => { KRPG.role.open(); return document.querySelector("#role-pick h3").textContent; });
+  if (!/4장/.test(ch4)) throw Error("chapter 4 not shown: " + ch4);
+  for (const s of sites.slice(15)) await visit(s);
   const r = await page.evaluate(() => ({ done: KRPG.role.state.done.grad, xp: KRPG.rpg.state.xp }));
-  if (!r.done || r.xp - xp0 < 15 * 30 + 3 * 150) throw Error("story not finished " + JSON.stringify(r));
+  if (!r.done || r.xp - xp0 < 20 * 30 + 4 * 150) throw Error("story not finished " + JSON.stringify(r));
   await page.evaluate(() => KRPG.role.open());
   await page.screenshot({ path: `${out}/role-done.png` });
   if (errs.length) throw Error("errors: " + errs.join(" | "));

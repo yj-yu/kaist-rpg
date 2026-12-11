@@ -33,8 +33,12 @@
       if (rumor) out.push(["🗞️", L("오늘의 소문: ", "Today's rumor: ") + rumor]);
       const cp = K.fishing?.cup?.();
       if (cp) out.push(["🏆", L(`이번 주 월척 대회 내 기록: ${cp.best ? cp.best + "cm" : "아직 없음"}`, `Big fish cup, my best this week: ${cp.best ? cp.best + "cm" : "none yet"}`)]);
-      const pc = K.photoContest?.state; if (pc) { const sum = Object.values(pc.best || {}).reduce((a, b) => a + (b.s || 0), 0); out.push(["📸", L(`사진 공모전 이번 주 합계 ${sum}/300점`, `Photo contest this week: ${sum}/300`)]); }
-      const bg = K.bingo?.state; if (bg) out.push(["🎯", L(`캠퍼스 빙고 ${bg.cells.filter(i => bg.got[i]).length}/9칸, ${Object.keys(bg.lines).length}줄`, `Campus bingo ${bg.cells.filter(i => bg.got[i]).length}/9 squares, ${Object.keys(bg.lines).length} lines`)]);
+      const score = K.photoContest?.weeklyScore();
+      if (score != null) out.push(["📸", L(`사진 공모전 이번 주 합계 ${score}/300점`, `Photo contest this week: ${score}/300`)]);
+      const bingo = K.bingo?.weeklyProgress();
+      if (bingo) out.push(["🎯", L(`캠퍼스 빙고 ${bingo.marked}/9칸, ${bingo.lines}줄`, `Campus bingo ${bingo.marked}/9 squares, ${bingo.lines} lines`)]);
+      const myst = K.mystery?.rumor?.();
+      if (myst) out.push(["🔎", L("이번 주 사건: ", "This week's case: ") + myst]);
       const legend = K.legends?.rumor?.();
       if (legend) out.push(["👻", L("캠퍼스 괴담: ", "Campus legend: ") + legend]);
       return out;

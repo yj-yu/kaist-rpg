@@ -162,13 +162,42 @@ def proposals(features, city):
     return output
 
 
+def southern_walk(city, features):
+    approach = city.roads["kr:r:63:304:0"]
+    continuation = city.roads["kr:r:62:304:0"]
+    if approach["p"][-1] != continuation["p"][0]:
+        raise ValueError("Giseong road ends no longer share a source vertex")
+    points = approach["p"][-2:] + continuation["p"][1:]
+    path = line(points)
+    tiles = city.crossed(points)
+    municipality = next(f for f in features if f["properties"]["id"] == "daejeon-city")
+    within = ogr.CreateGeometryFromJson(json.dumps(municipality["geometry"])).Contains(line(lonlat(points)))
+    if not within or tiles != [(63, 304), (62, 304)]:
+        raise ValueError("Giseong walk leaves its published tiles or municipal boundary")
+    clearance = city.clearance(path)
+    if clearance < 2 or any(r["sourceFlags"] or r["t"] == "motorway" for r in (approach, continuation)):
+        raise ValueError("Giseong route no longer follows clear ground roads")
+    return {"id":"giseong-southern-road", "kind":"local-walk", "label":"서구 기성동 남부 도로", "en":"Southern Giseong-dong road",
+            "x":points[0][0], "z":points[0][1], "roadId":approach["id"],
+            "route":{"points":points, "roadIds":[approach["id"]] + [continuation["id"]]*(len(points)-2),
+                     "tiles":tiles, "lengthM":round(path.Length(),1),
+                     "minimumRoadWidthM":min(r["tags"]["width"] for r in (approach,continuation)),
+                     "clearanceAtLeastM":math.floor(clearance*10)/10}}
+
+
 def build(root, regions):
-    candidates = proposals(json.loads(regions.read_bytes())["features"], Inventory(root))
+    features = json.loads(regions.read_bytes())["features"]
+    city = Inventory(root)
+    candidates = proposals(features, city)
+    southern = southern_walk(city, features)
+    candidates[southern["id"]] = [southern]
     checked = subprocess.run(["node", str(ROOT/"tools/check_daejeon_route_ground.cjs")],
                              input=json.dumps(candidates), text=True, capture_output=True)
     if checked.returncode:
         raise ValueError(checked.stderr)
-    return {"schema":1, "sourceRevision":REVISION, "places":json.loads(checked.stdout)}
+    routes = json.loads(checked.stdout)
+    return {"schema":1, "sourceRevision":REVISION, "places":[r for r in routes if r["id"] in NAMES],
+            "localWalks":[r for r in routes if r["id"] == southern["id"]]}
 
 
 if __name__ == "__main__":

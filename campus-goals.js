@@ -11,7 +11,7 @@
   K.goalHooks.push(() => {
     const t = K.role?.target?.(); if (!t) return null;
     const step = K.role.step(), place = placeAt(t.x, t.z);
-    return { ic: t.ic || "🎭", color: "#7b61ff", t: L("내 역할 이야기 ", "Role story ") + (step + 1) + "/" + (K.role.total?.() || 15), m: place, x: t.x, z: t.z, place };
+    return { ic: t.ic || "🎭", color: "#7b61ff", t: L("내 역할 이야기 ", "Role story ") + (step + 1) + "/" + (K.role.total?.() || 20), m: place, x: t.x, z: t.z, place };
   });
   // 보물찾기: 암호를 푼 다음 장소만
   K.goalHooks.push(() => {
@@ -22,7 +22,13 @@
   // 특수 인물 부탁(하나만)
   K.goalHooks.push(() => {
     const r = K.specials?.requests?.()[0]; if (!r) return null;
-    return { ic: r.emoji, color: "#e0607e", t: r.name + L("의 부탁 ", "'s request ") + r.step + "/" + r.total, m: r.label, x: r.x, z: r.z, place: r.label };
+    return { ic: r.emoji, color: "#e0607e", t: r.name + L("의 부탁 ", "'s request ") + r.step + "/" + r.total, m: r.label, building: r.building, x: r.x, z: r.z, place: r.label };
+  });
+  // 이번 주 작은 부탁(하나만)
+  K.goalHooks.push(() => {
+    const f = K.specials?.favors?.()[0]; if (!f) return null;
+    const what = { visit: f.label, fish: L("연못에서 하나 낚기", "Catch one at a pond"), legend: L("괴담 하나 살피기", "Check one legend"), photo: L("사진 공모전 40점 넘기기", "Photo contest 40+") }[f.kind];
+    return { ic: f.emoji, color: "#c98bdb", t: f.name + L("의 작은 부탁", "'s favor"), m: what, building: f.building, x: f.x, z: f.z, place: f.label, go: f.x == null ? () => K.dock?.open?.("play") : null };
   });
   const refresh = () => { try { K.refreshGoals?.(); } catch (e) { console.error(e); } };
   K.onBuilt(() => {

@@ -27,7 +27,7 @@ module.exports = async ({ browser, base, out }) => {
   const hint = await page.evaluate(() => { KRPG.closeCard(); KRPG.emit("act"); return KRPG.fishing.game?.phase; });
   if (hint !== "wait") throw Error("cast did not start: " + hint);
   await page.screenshot({ path: `${out}/fishing-wait.png` });
-  await page.evaluate(() => KRPG.fishing.press(true));
+  await page.evaluate(() => { const g = KRPG.fishing.game; clearTimeout(g.tm); g.phase = "wait"; KRPG.fishing.press(true); });
   const missText = await page.textContent("#fishing");
   if (!/일찍/.test(missText)) throw Error("early pull not missed");
   const xp0 = await page.evaluate(() => KRPG.rpg.state.xp);

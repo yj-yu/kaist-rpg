@@ -120,6 +120,25 @@
     return edges;
   }
 
+  // Height is linear between triangle borders on the packed DEM. Include each
+  // x, z and diagonal crossing so a valley between regular samples cannot leave
+  // daylight under the wall. The packed grid starts on a multiple of its step.
+  function foundationLow(edge, hAt, step, low) {
+    const dx=edge.ux*edge.length, dz=edge.uz*edge.length;
+    function scan(start, delta) {
+      const stop = start + delta;
+      const high = Math.max(start, stop);
+      for (let line = (Math.floor(Math.min(start, stop)/step)+1)*step; line < high; line += step) {
+        const fraction = (line-start)/delta;
+        low = Math.min(low, hAt(edge.x+dx*fraction, edge.z+dz*fraction));
+      }
+    }
+    scan(edge.x, dx);
+    scan(edge.z, dz);
+    scan(edge.x+edge.z, dx+dz);
+    return low;
+  }
+
   function addRoof(T, out, p, holes, y, tint) {
     const vectors = ring => ring.map(([x, z]) => new T.Vector2(x, z));
     const triangles = T.ShapeUtils.triangulateShape(vectors(p), holes.map(vectors));
@@ -192,7 +211,7 @@
     edgePanel(out,edge,start,end,fascia-fasciaHalf,fascia+fasciaHalf,.13,awning);
   }
 
-  window.KaistDaejeonBuildings = function (K, tileBuildings, hAt, detail, storefronts = []) {
+  window.KaistDaejeonBuildings = function (K, tileBuildings, hAt, detail, storefronts = [], terrainStep = 0) {
     const T = K.T;
     const mesh = new T.Group();
     mesh.name = "daejeon-buildings";
@@ -222,6 +241,7 @@
       if (!Number.isFinite(grade)) continue;
       // Sample along long sloping edges so the foundation covers the full wall/terrain seam.
       const outer = edgesOf(p);
+      const allEdges = outer.concat(...holes.map(edgesOf));
       for (const edge of outer) {
         const pieces = Math.ceil(edge.length / 12);
         for (let i = 1; i < pieces; i++) {
@@ -229,6 +249,10 @@
           const h = hAt(edge.x + edge.ux * d, edge.z + edge.uz * d);
           low = Math.min(low, h); grade = Math.max(grade, h);
         }
+      }
+      if (terrainStep > 0) {
+        for (const hole of holes) for (const [x,z] of hole) low = Math.min(low, hAt(x,z));
+        for (const edge of allEdges) low = foundationLow(edge, hAt, terrainStep, low);
       }
       const base = low - .15, top = grade + b.h;
       const facade = FACADES[b.style] || FACADES.housing;
@@ -241,7 +265,7 @@
       if (eave === top && !addRoof(T,shell,p,holes,top,roof)) continue;
       const wallTop = eave - Math.min(.22,b.h*.07);
       const floors = Math.min(80,Math.max(1,Math.round(b.fl || b.h/3.4)));
-      for (const edge of outer.concat(...holes.map(edgesOf))) {
+      for (const edge of allEdges) {
         edgePanel(shell,edge,0,edge.length,base,grade,0,wall);
         const bays = edge.length < 2 ? 0 : Math.max(1,Math.round(edge.length/facade.bay));
         edgePanel(shell,edge,0,edge.length,grade,wallTop,0,wall,bays,bays ? floors : 0);

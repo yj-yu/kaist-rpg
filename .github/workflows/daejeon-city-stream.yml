@@ -13,6 +13,8 @@ on:
       - 'world.js'
       - 'tests/mobile-city-resolution.js'
       - 'tests/daejeon-city-stream.js'
+      - 'tests/daejeon-road-drape.test.cjs'
+      - 'tests/daejeon-giseong-drape.test.cjs'
       - 'tests/daejeon-window-boundary.js'
       - 'tests/daejeon-sparse-edge.js'
       - 'tests/daejeon-gung-boundary.js'
@@ -35,6 +37,8 @@ jobs:
           export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
           test -x "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
           node --test tests/daejeon-district-bridges.test.cjs
+          node --test tests/daejeon-road-drape.test.cjs
+          node --test tests/daejeon-giseong-drape.test.cjs
           node tests/run.js tests/daejeon-district-bridge-drive.js /tmp/daejeon-webgl
           node tests/run.js tests/daejeon-city-stream.js /tmp/daejeon-webgl
           node tests/run.js tests/daejeon-window-boundary.js /tmp/daejeon-webgl

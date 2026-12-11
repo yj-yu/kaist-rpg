@@ -467,5 +467,62 @@
         "maxSampledGrade": 0.0706
       }
     }
+  ],
+  "localWalks": [
+    {
+      "id": "giseong-southern-road",
+      "kind": "local-walk",
+      "label": "서구 기성동 남부 도로",
+      "en": "Southern Giseong-dong road",
+      "x": -2283.9,
+      "z": 19301.7,
+      "roadId": "kr:r:63:304:0",
+      "route": {
+        "points": [
+          [
+            -2283.9,
+            19301.7
+          ],
+          [
+            -2350.3,
+            19357.4
+          ],
+          [
+            -2364.8,
+            19370.9
+          ],
+          [
+            -2417.3,
+            19431.5
+          ],
+          [
+            -2429.6,
+            19436.5
+          ]
+        ],
+        "roadIds": [
+          "kr:r:63:304:0",
+          "kr:r:62:304:0",
+          "kr:r:62:304:0",
+          "kr:r:62:304:0"
+        ],
+        "tiles": [
+          [
+            63,
+            304
+          ],
+          [
+            62,
+            304
+          ]
+        ],
+        "lengthM": 199.9,
+        "minimumRoadWidthM": 10.8,
+        "clearanceAtLeastM": 13,
+        "groundMinM": 217.02,
+        "groundMaxM": 224.89,
+        "maxSampledGrade": 0.1174
+      }
+    }
   ]
 }

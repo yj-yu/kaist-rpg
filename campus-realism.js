@@ -243,6 +243,7 @@
     if(window.requestIdleCallback)window.requestIdleCallback(load,{timeout:1200});
     else setTimeout(load,0);
   }
+  const wallNight = { get value() { return window.KRPG?.liveEnvironment?.night ? 1 : 0; } };
   function wallMaterial(tier, sky, roofs) {
     const WallMaterial = tier === "high" ? T.MeshStandardMaterial : T.MeshLambertMaterial;
     const mat = new WallMaterial({ vertexColors: true, side: T.DoubleSide });
@@ -340,6 +341,18 @@
         }`);
       // Beneath a deep canopy less of the sky is visible in the glazing.
       glazing(s,sky,"float(finish > 3.5 && finish < 4.5) * (finish > 4.125 ? .36 : 1.)",roofs);
+      // 밤: 통유리, 맞춤 건물(E9 등) 유리면도 칸마다 일부 불을 켠다(면 가로 3.2m, 층 높이 3.8m 칸, 약 1/3, 처마 밑 유리는 빼고).
+      s.uniforms.kaistWallNight=wallNight;
+      s.vertexShader = "varying vec3 kaistWorld;\n" + s.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\nkaistWorld=(modelMatrix*vec4(position,1.)).xyz;");
+      s.fragmentShader = "uniform float kaistWallNight; varying vec3 kaistWorld;\n" + s.fragmentShader.replace("#include <opaque_fragment>", `if (kaistWallNight > .5 && finish > 3.5 && finish < 4.5) {
+          vec3 cell = mod(vec3(floor(metres.x / 3.2), floor(kaistWorld.y / 3.8), dot(floor(kaistWorld.xz / 40.), vec2(7., 13.))), 97.); // 면 따라 칸, 면마다 다른 무늬
+          float h = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 437.5453);
+          float lit = step(.66, h) * (finish > 4.125 ? 0. : 1.);
+          // 칸 안에서 위가 조금 밝은 천장 조명 느낌
+          float fy = fract(kaistWorld.y / 3.8);
+          outgoingLight += vec3(1., .7, .38) * lit * (.05 + .15 * (h - .66)) * (.75 + .25 * fy);
+        }
+        #include <opaque_fragment>`);
     };
     return mat;
   }

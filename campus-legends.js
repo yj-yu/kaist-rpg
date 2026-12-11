@@ -1,5 +1,5 @@
 /* campus-legends.js: KAIST 캠퍼스 괴담 도감. 관악 RPG의 legends.js(도시전설 팩)를 KRPG API로 줄여 다시 만든 것.
-   - 자료 content/legends.json: 괴담 12개. 정해진 건물 둘레(40m)에 정해진 게임 시각(달)에 가면 "👻 기척"이 생기고 E로 살핀다.
+   - 자료 content/legends.json: 괴담 18개. 정해진 건물 둘레(40m)에 정해진 게임 시각(달)에 가면 "👻 기척"이 생기고 E로 살핀다.
    - 괴담마다 갈래가 둘. 처음 찾으면 40 XP, 다른 갈래를 마저 보면 15 XP. 다 찾으면 칭호.
    - 도감(👻 버튼): 찾은 것은 이야기를, 못 찾은 것은 소문(힌트)만 보여 준다. 보행자와 뉴스가 쓸 소문 KRPG.legends.rumor().
    저장 localStorage "kaist.legends.v1" {seen:{id:[갈래 번호]}, mile}
