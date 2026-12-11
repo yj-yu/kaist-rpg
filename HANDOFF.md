@@ -69,6 +69,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-food-trucks.js` | 학생회관(W2)과 식당 건물(k=food) 근처, 찻길 12m 안 빈 땅에 푸드트럭 4대. 게임 평일 11~14시, 17~20시만. E 사 먹기(체력 +20, 10분, 15초 쉼, 하루 +3XP). 충돌 없음(사라지므로). ?foodtruck=on. `K.foodTrucks` |
 | `campus-winter-lights.js` | 게임 12~1월 밤(17~1시) E14, W2, N11 둘레 나무 39그루에 나선 전구 점(깜박임). Points 1개, 260m 안만. ?lights=on. `K.winterLights` |
 | `campus-graduation.js` | 게임 2월 15~28일, 8월 20~31일 대강당(E15) 출입구 앞 졸업 사진 틀, 꽃다발 좌판 2, 풍선. E 기념사진(철마다 처음 +10XP), 좌판 구경. 그리기 호출 4번(그 철에만). ?graduation=on. `K.graduation` |
+| `campus-goose-crossing.js` | 오리연못 테두리 6~40m 안 길가에 노란 마름모 거위 건너는 길 표지 6개(35m 넘게). E 문구. 그리기 호출 2번. K.nature는 env-bridge가 나중에 만들어서 기다렸다가 짓는다. `K.gooseCrossing` |
 | `campus-sports-gear.js` | OSM pitch 면의 종목(KaistRoadData.forArea)에 맞춘 축구, 풋살 골대, 농구 골대, 테니스, 배드민턴, 배구 네트. 한 코트로 보이는 면만(campus-ground 코트 선과 같은 기준). 메시 1개, 기둥만 보행 충돌 |
 | `campus-playgrounds.js` | OSM playground 면 16곳에 미끄럼틀 놀이대, 그네, 시소, 스프링 말(지어낸 구성) 80개. 메시 1개, 기구 바닥만 보행 충돌 |
 | `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1300개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막, 출입구 화분은 제외(보행자 길과 겹침) |
