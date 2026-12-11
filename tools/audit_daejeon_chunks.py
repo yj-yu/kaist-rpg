@@ -7,7 +7,7 @@ from pathlib import Path
 from collections import Counter
 from import_daejeon_chunks import BBOX, REVISION, SIZE, local_xy, source_xy
 
-def check(root):
+def check(root, extra_slots=()):
     manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
     if manifest["sourceRevision"] != REVISION or manifest["schema"] != 1:
         raise ValueError("Unexpected source revision/schema")
@@ -20,6 +20,7 @@ def check(root):
     x1,z1 = source_xy(e,s)
     expected = {(x,z) for x in range(math.floor(x0/SIZE),math.floor(x1/SIZE)+1)
                       for z in range(math.floor(z0/SIZE),math.floor(z1/SIZE)+1)}
+    expected.update(extra_slots)
     seen, ids, region_ids = set(), set(), set()
     counts = Counter()
     zones = []

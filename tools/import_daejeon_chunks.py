@@ -140,6 +140,17 @@ def write_json(path, data):
     tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",",":"))+"\n",encoding="utf-8")
     tmp.replace(path)
 
+def write_chunk(output, building_macro, road_macro, tx, tz):
+    b, signs = buildings(building_macro, tx, tz)
+    r = roads(road_macro, tx, tz)
+    if not (b or signs or r):
+        return None
+    name = f"chunks/{tx}_{tz}.json"
+    write_json(output / name, {"b": b, "r": r, "signs": signs})
+    return {"file": name, "tx": tx, "tz": tz,
+            "bounds": [*local_xy(tx*SIZE, tz*SIZE), *local_xy((tx+1)*SIZE, (tz+1)*SIZE)],
+            "buildings": len(b), "roads": len(r), "signs": len(signs)}
+
 def export(root, output, workers):
     actual = subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"],text=True).strip()
     if actual != REVISION:
@@ -162,16 +173,9 @@ def export(root, output, workers):
         for tx in xx:
             for tz in zz:
                 m,r = (macros[k,tx//32,tz//32] for k in ("m","r"))
-                b,signs = buildings(m,tx,tz)
-                roads_ = roads(r,tx,tz)
-                if not b and not roads_ and not signs:
-                    continue
-                name = f"{tx}_{tz}.json"
-                write_json(output/"chunks"/name,{"b":b,"r":roads_,"signs":signs})
-                records.append({"file":"chunks/"+name,"tx":tx,"tz":tz,
-                                "bounds":[*local_xy(tx*SIZE,tz*SIZE),
-                                          *local_xy((tx+1)*SIZE,(tz+1)*SIZE)],
-                                "buildings":len(b),"roads":len(roads_),"signs":len(signs)})
+                record = write_chunk(output, m, r, tx, tz)
+                if record is not None:
+                    records.append(record)
         return {"id":f"zone-{region+1:02d}","chunks":records}
     with ThreadPoolExecutor(max_workers=min(12,workers)) as pool:
         regions = list(pool.map(job,range(12)))
