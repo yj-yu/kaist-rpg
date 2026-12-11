@@ -9,7 +9,7 @@ module.exports = async ({ browser, base, out }) => {
   const id = await page.evaluate(() => KRPG.sitcom.trigger(true));
   if (!id) throw Error("no trigger");
   // 연작 2부는 1부 전에 나오면 안 된다
-  if (id === "w2" || id === "w3") throw Error("arc order " + id);
+  if (["w2", "w3", "f2", "f3"].includes(id)) throw Error("arc order " + id);
   await page.evaluate(() => { const i = (KRPG.interactors || []).find(x => x.prompt && String(x.prompt() || "").includes("🎬")); if (!i) throw Error("no interactor"); i.interact(); });
   await page.waitForSelector("#sitcom[open] .opts button");
   await page.waitForTimeout(600);
@@ -26,6 +26,6 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/sitcom-book.png` });
   const rows = await page.$$eval("#sitcom li", a => a.length);
-  if (rows < 14) throw Error("rows " + rows);
+  if (rows < 20) throw Error("rows " + rows);
   if (errs.length) throw Error("errors: " + errs.join(" | "));
 };

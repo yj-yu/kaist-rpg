@@ -1,6 +1,6 @@
 /* campus-sitcom.js: 캠퍼스 시트콤. 관악 RPG sitcom.js를 KAIST에 맞게 새 캐스트와 새 에피소드로 다시 썼다.
    - 길을 걷다 보면 가끔(실제 3~5분에 한 번, 하루 6편까지) "저쪽이 시끌시끌하다"가 뜬다. 40초 안에 E로 구경한다.
-   - 가상 고정 캐스트 여섯 명. 에피소드 14편(연작 '세탁기 전쟁' 3부 + 단편 11편). 장면마다 선택 2~3개, 고르는 대로 다른 결말.
+   - 가상 고정 캐스트 여섯 명. 에피소드 20편(연작 '세탁기 전쟁', '축제 부스 대작전' 각 3부 + 단편 14편). 장면마다 선택 2~3개, 고르는 대로 다른 결말.
    - 가까운 건물 종류(기숙사, 식당, 도서관, 연구동, 강의동, 동아리)에 맞는 에피소드가 먼저 나온다. 연작은 차례대로.
    - 새 결말마다 20 XP(하루 120까지), 결말 도감에서 본 에피소드를 다시 보고 다른 결말을 찾을 수 있다. 결말마다 캐스트 한 명 호감 +1.
    저장 localStorage "kaist.sitcom.v1" {seen:{ep:1}, ends:{"ep:i":1}, aff:{}, day, today, xp}
@@ -124,6 +124,50 @@
     ["바리스타가 컵을 든 채 망설인다.", "The barista hesitates, cup in hand."], [
     [["'디카페인으로 바꿔 주세요'", "'Make it decaf, please'"], ["서진은 디카페인인 줄 모르고 마셨고, 그날 밤 열 시에 처음으로 연구실 소파에서 잠들었다. 다음 날 실험 결과가 제일 깔끔했다.", "Seojin drank it unaware and, at 10 p.m., fell asleep on the lab couch for the first time. Next day's results were the cleanest yet."], "sj"],
     [["하늘과 같이 산책을 권한다", "Suggest a walk with Haneul"], ["셋이 연못을 한 바퀴 돌았다. 서진은 커피를 반만 마셨고, 거위에게 인사했다. 거위는 인사를 받아 주지 않았다.", "The three of you circled the pond. Seojin drank half the coffee and greeted a goose. The goose did not return the greeting."], "hn"]]);
+  const F = ["축제 부스 대작전", "The Festival Booth Plan"];
+  ep("f1", F, "club", ["축제 부스 대작전 1부: 메뉴 회의", "Booth Plan, Part 1: The Menu Meeting"], [
+    [null, ["동아리방. 화이트보드에 '축제 부스 메뉴'라고만 적혀 있다. 회의 시작 40분째.", "The club room. The whiteboard just says 'Festival booth menu'. Forty minutes into the meeting."]],
+    ["dy", ["계획표 1쪽: 메뉴는 오늘 정한다. 2쪽: 못 정하면 내일 정한다.", "Plan, page 1: we decide the menu today. Page 2: if not, tomorrow."]],
+    ["mj", ["주문을 자동으로 받는 키오스크를 만들면 메뉴는 아무거나 돼.", "If I build a self-order kiosk, the menu can be anything."]],
+    ["hn", ["넙죽이 모양 붕어빵이요! 틀은 없지만 마음은 있어요.", "Neopjuki-shaped fish bread! No mold yet, but the spirit's there."]]],
+    ["모두가 당신을 본다. 결정권이 넘어왔다.", "Everyone turns to you. The deciding vote is yours."], [
+    [["넙죽이 붕어빵", "Neopjuki fish bread"], ["유나가 그 자리에서 틀 도안을 그렸다. 고칠 점 세 개를 스스로 말하고 스스로 고쳤다. 회의는 3분 만에 끝났다.", "Yuna sketched a mold on the spot, gave herself three notes, and fixed them. The meeting ended in three minutes."], "hn"],
+    [["키오스크부터 만들자", "Build the kiosk first"], ["민재는 밤새 키오스크를 만들었다. 첫 화면은 '메뉴를 정해 주세요'였다. 다들 웃다가 결국 붕어빵으로 정했다.", "Minjae built the kiosk overnight. Its first screen read 'Please choose a menu.' Everyone laughed, then picked fish bread."], "mj"]]);
+  ep("f2", F, "food", ["축제 부스 대작전 2부: 반죽", "Booth Plan, Part 2: The Batter"], [
+    [null, ["학생식당 뒤 공용 조리실. 서진이 반죽 비율을 실험 노트에 적고 있다.", "The shared kitchen behind the cafeteria. Seojin is recording batter ratios in a lab notebook."]],
+    ["sj", ["밀가루 대 우유. 1 대 1.2. 대조군 셋.", "Flour to milk. 1 to 1.2. Three control groups."]],
+    ["hn", ["선배, 시식은 제가 할게요. 대조군 전부요.", "I'll handle the tasting. All the control groups."]]],
+    ["반죽 그릇이 열두 개로 늘었다.", "There are now twelve bowls of batter."], [
+    [["'가장 맛있는 것 하나만 남겨요'", "'Keep only the tastiest one'"], ["하늘이 열두 개를 다 먹어 보고 7번을 골랐다. 서진은 7번 비율에 '하늘 상수'라는 이름을 붙였다.", "Haneul tasted all twelve and picked number 7. Seojin named its ratio 'the Haneul constant'."], "sj"],
+    [["남은 반죽으로 팬케이크를 굽는다", "Make pancakes with the leftovers"], ["조리실 앞에 줄이 생겼다. 축제 전날인데 벌써 매진이라는 소문이 돌았다. 도윤은 계획표 5쪽을 뽑았다.", "A line formed outside the kitchen. Rumor said they'd sold out before the festival even began. Doyun printed page 5."], "dy"]]);
+  ep("f3", F, "any", ["축제 부스 대작전 3부: 개장", "Booth Plan, Part 3: Opening"], [
+    [null, ["축제 날. 부스 앞 줄이 연못까지 이어졌다. 틀은 하나, 손님은 끝이 없다.", "Festival day. The line stretches to the pond. One mold, endless customers."]],
+    ["dy", ["계획표에 따르면 지금 한 시간에 40개를 구워야 해.", "Per the plan we need forty an hour."]],
+    ["pf", ["안녕하세요. 열역학 관점에서 틀을 미리 데우면 시간이 줄어요. 하나 주세요.", "Hello. Thermodynamically, preheating the mold saves time. One, please."]]],
+    ["교수님이 줄 맨 뒤에 서 계신다.", "The professor is at the very back of the line."], [
+    [["교수님 조언대로 틀을 데운다", "Preheat the mold as advised"], ["굽는 시간이 반으로 줄었다. 교수님은 붕어빵을 받으며 '이것도 실험이죠' 하셨다. 부스는 해 지기 전에 다 팔렸다.", "Cooking time halved. Taking a fish bread, the professor said 'This is an experiment too.' The booth sold out before sunset."], "pf"],
+    [["줄 선 사람들에게 하나씩 굽기 체험을 시킨다", "Let people in line try baking one"], ["모양은 제각각이었지만 다들 자기가 구운 걸 사 갔다. 넙죽이가 마흔 가지 표정으로 팔려 나갔다.", "The shapes were all over the place, but everyone bought the one they baked. Neopjuki sold out in forty different expressions."], "yn"]]);
+  ep("s12", null, "library", ["반납 마감", "The Return Deadline"], [
+    [null, ["자정 5분 전. 하늘이 책 일곱 권을 안고 반납함으로 달린다.", "Five to midnight. Haneul runs toward the book drop hugging seven books."]],
+    ["hn", ["연체되면 한 달 동안 못 빌려요! 다음 주 시험 책인데!", "If they're late I can't borrow for a month! I need them for next week's exam!"]],
+    [null, ["반납함 입구가 책 두 권 너비다.", "The book drop slot is two books wide."]]],
+    ["시계가 11시 57분을 가리킨다.", "The clock reads 11:57."], [
+    [["두 권씩 나눠 넣는다", "Feed them in two at a time"], ["마지막 한 권이 자정에 딱 맞춰 떨어졌다. 하늘은 반납함에 대고 '고마워'라고 했다. 반납함이 '덜컹'으로 대답했다.", "The last book dropped right at midnight. Haneul said 'thank you' to the book drop. It answered with a clunk."], "hn"],
+    [["'그 책들 다음 주에 다시 빌릴 거잖아'", "'You'll borrow them again next week anyway'"], ["하늘은 잠시 생각하더니 다섯 권을 다시 품에 안았다. 두 권만 반납하고 나머지는 연장 신청을 했다. 연장 버튼이 있었다.", "Haneul thought, then hugged five back. Returned two and renewed the rest. There was a renew button all along."], "yn"]]);
+  ep("s13", null, "lab", ["연구실 화분", "The Lab Plant"], [
+    [null, ["연구실 창가의 화분이 시들었다. 서진이 화분 앞에 측정 장비를 세 개 놓았다.", "The plant by the lab window is wilting. Seojin has set three instruments in front of it."]],
+    ["sj", ["광량 부족. 습도 부족. 관심 부족.", "Low light. Low humidity. Low attention."]],
+    ["mj", ["물 주는 로봇 만들까? 아두이노 있어.", "Want me to build a watering robot? I have an Arduino."]]],
+    ["화분이 더 시들어 보인다.", "The plant seems to wilt further."], [
+    [["그냥 물을 준다", "Just water it"], ["물을 주자 이틀 만에 잎이 섰다. 서진은 실험 노트에 '대조군: 그냥 물'이라고 적었다. 가장 좋은 결과였다.", "Two days after watering, the leaves stood up. Seojin wrote 'control: just water' in the lab notebook. Best result yet."], "sj"],
+    [["로봇을 만든다", "Build the robot"], ["로봇은 완벽하게 작동했다. 화분 대신 서진의 키보드에 물을 줬다는 점만 빼면. 화분은 그 소동 중에 누가 준 물로 살아났다.", "The robot worked perfectly, except it watered Seojin's keyboard instead. In the chaos someone watered the plant, and it recovered."], "mj"]]);
+  ep("s14", null, "any", ["거위 횡단보도", "The Goose Crossing"], [
+    [null, ["횡단보도 앞. 거위 일곱 마리가 한 줄로 건너고 있다. 아주 천천히.", "At the crosswalk, seven geese are crossing in single file. Very slowly."]],
+    ["dy", ["수업 3분 전인데. 계획표에 거위는 없었어.", "Class starts in three minutes. Geese weren't in the plan."]],
+    ["yn", ["줄 간격이 완벽해. 칭찬 세 개.", "Perfect spacing. Three compliments."]]],
+    ["마지막 거위가 길 한가운데서 멈춰 이쪽을 본다.", "The last goose stops mid-road and stares at you."], [
+    [["가만히 기다린다", "Wait quietly"], ["거위는 30초 동안 눈을 맞추더니 고개를 한 번 끄덕이고 건너갔다. 도윤은 지각했지만 출석 체크 때 거위 이야기를 하자 교수님이 봐주셨다.", "The goose held eye contact for thirty seconds, nodded once, and crossed. Doyun was late, but the professor excused him after hearing about the geese."], "dy"],
+    [["거위에게 정중히 인사한다", "Bow politely to the goose"], ["거위도 고개를 숙였다. 지나가던 사람들이 따라서 인사했다. 그날 이후 그 횡단보도에서 인사하는 게 작은 전통이 됐다.", "The goose bowed back. Passersby joined in. Since then, bowing at that crosswalk has become a small tradition."], "yn"]]);
   // 장소 종류 → 에피소드 at
   const PLACE = { dorm: "dorm", food: "food", library: "library", lab: "lab", lecture: "lecture", club: "club" };
   let S = { seen: {}, ends: {}, aff: {}, day: "", today: 0, xp: 0 };
