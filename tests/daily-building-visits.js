@@ -28,7 +28,7 @@ module.exports = async ({browser, base}) => {
         await page.waitForFunction(()=>window.__g?.daily,null,{timeout:120000});
         await page.evaluate(()=>KRPG.closeCard());
       };
-      await page.goto(base+"?gfx=low&play=off&lang="+lang,{waitUntil:"commit"});await boot();
+      await page.goto(base+"?gfx=low&play=off&dailyTasks=lecture,zoneE,zoneN&lang="+lang,{waitUntil:"commit"});await boot();
       async function inspect(code){
         await page.evaluate(async code=>{
           const K=KRPG, B=K.buildings.find(B=>B.b.in&&B.b.d===code);
@@ -52,7 +52,7 @@ module.exports = async ({browser, base}) => {
       assert.equal(first.lecture,touch?2:1);assert.equal(first.zoneE,1);
       await page.close(); // Release the first 3D world before re-entering the same browser save.
       page = await context.newPage();
-      await page.goto(base+"?gfx=low&play=off&lang="+lang,{waitUntil:"commit"});
+      await page.goto(base+"?gfx=low&play=off&dailyTasks=lecture,zoneE,zoneN&lang="+lang,{waitUntil:"commit"});
       await boot();await inspect("E11");
       const again=await progress();
       assert.equal(again.lecture,first.lecture,"same lecture hall counted again after reopening");

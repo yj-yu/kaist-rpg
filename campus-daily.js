@@ -43,6 +43,10 @@
     { id: "favor", ev: "specialQuest", goal: 1, xp: 60, i: "🤝", t: ["특수 인물의 부탁 하나 들어주기", "Finish a special person's request"] },
     { id: "chat", ev: "pedTalk", goal: 3, xp: 35, i: "💬", t: ["지나가는 사람 세 명과 이야기하기", "Chat with three passersby"] },
     { id: "special", ev: "specialTalk", goal: 1, xp: 40, i: "⭐", t: ["특수 인물 한 명과 이야기하기", "Talk with a special person"] },
+    { id: "busk", ev: "busk", need: "busker", goal: 1, xp: 45, i: "🎸", t: ["캠퍼스 명당에서 버스킹 한 번", "Busk once at a campus spot"] },
+    { id: "class", ev: "lecture", need: "lectures", goal: 2, xp: 45, i: "🎓", t: ["강의 두 번 듣기(과목 건물 카드)", "Attend two lectures (course building cards)"] },
+    { id: "sitcom", ev: "sitcomEnd", ok: e => e?.fresh, need: "sitcom", goal: 1, xp: 35, i: "🎬", t: ["시트콤 새 결말 하나 보기", "See a new sitcom ending"] },
+    { id: "clue", ev: "mysteryClue", need: "mystery", goal: 1, xp: 40, i: "🔎", t: ["캠퍼스 사건 단서 하나 얻기", "Get a clue for the campus case"] },
     { id: "emote", ev: "emoteSent", goal: 2, xp: 35, i: "🙌", t: ["감정표현 두 번 하기", "Use emotes twice"] }
   ];
   const BONUS = 120;
@@ -63,7 +67,7 @@
   K.onBuilt(function () {
     const inside = K.buildings.filter(B => B.b.in && (B.b.n || B.b.d));
     // 지도에 그 종류 건물이 모자라면 그 과제는 빼고 고른다
-    const usable = POOL.filter(q => q.kind ? inside.filter(B => B.b.k === q.kind).length >= q.goal
+    const usable = POOL.filter(q => !(q.need && new RegExp(`[?&]${q.need}=0\\b`).test(location.search))).filter(q => q.kind ? inside.filter(B => B.b.k === q.kind).length >= q.goal
       : q.zone ? inside.filter(B => (B.b.d || "")[0] === q.zone).length >= q.goal : true);
     let today = [];
     let lx = null, lz = null, acc = 0, walkAcc = 0, rideAcc = 0;
@@ -75,7 +79,9 @@
         lx = lz = null; walkAcc = rideAcc = 0;
         save();
       }
-      today = pick(d, usable);
+      // 시험용: ?dailyTasks=id,id,id 로 과제를 고정한다(과제 묶음이 늘어도 시험이 흔들리지 않게)
+      const fixed = (location.search.match(/[?&]dailyTasks=([\w,]+)/) || [])[1];
+      today = fixed ? fixed.split(",").map(id => POOL.find(q => q.id === id)).filter(Boolean) : pick(d, usable);
     }
     roll(dayNo());
     function syncDay() {
