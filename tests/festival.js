@@ -30,5 +30,14 @@ module.exports = async ({ browser, base, out }) => {
   for (let i = 0; i < 3; i++) { await page.waitForTimeout(300); await page.click("#festival button:has-text('응원 박자')"); }
   await page.waitForFunction(() => /\d\/3/.test(document.querySelector("#festival .desc")?.textContent || ""), null, { timeout: 5000 });
   if (!(await page.evaluate(() => KRPG.festival.state.rec.spring.day))) throw Error("timing not recorded");
+  // catch: 학위수여식 학사모 받기, 맞는 줄을 여섯 번 누르면 3점
+  await page.evaluate(() => { document.getElementById("festival").close(); KRPG.festival.setDate("02-21"); KRPG.festival.play(); });
+  for (let i = 0; i < 6; i++) {
+    await page.waitForFunction(() => KRPG.festival.game?.live, null, { timeout: 5000 });
+    await page.evaluate(() => { const g = KRPG.festival.game; if (g.live) g.lanes[g.lane].click(); });
+  }
+  await page.screenshot({ path: `${out}/festival-catch.png` });
+  await page.waitForFunction(() => /\d\/3/.test(document.querySelector("#festival .desc")?.textContent || ""), null, { timeout: 5000 });
+  if (!(await page.evaluate(() => KRPG.festival.state.rec.commence.day))) throw Error("catch not recorded");
   if (errs.length) throw Error("errors: " + errs.join(" | "));
 };

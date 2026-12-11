@@ -41,7 +41,13 @@
       pool: ["🍙", "🥪", "🍌", "☕", "🧃", "🍪"], keep: ["야식 쿠폰 한 장", "A midnight snack coupon"] },
     { id: "snow", ic: "⛄", from: "12-22", to: "12-28", b: "N3", game: "timing", n: ["눈사람 콘테스트", "Snowman contest"],
       d: ["종강 뒤 조용한 캠퍼스. 스포츠 컴플렉스 앞에 저마다의 눈사람이 선다. 박자 맞춰 굴려 크게 만들자.", "Quiet campus after finals. Snowmen pop up outside the Sports Complex. Roll on the beat to make yours big."],
-      verb: ["눈 굴리기", "Roll the snow"], keep: ["눈사람 단추", "Snowman button"] }
+      verb: ["눈 굴리기", "Roll the snow"], keep: ["눈사람 단추", "Snowman button"] },
+    { id: "commence", ic: "🎓", from: "02-20", to: "02-24", b: "E15", game: "catch", n: ["학위수여식 학사모 받기", "Commencement cap catch"],
+      d: ["대강당 앞이 꽃다발로 가득한 주. 하늘로 던진 학사모가 떨어지는 자리에 미리 가 있자.", "Bouquets everywhere outside the Auditorium. Be where the tossed caps come down."],
+      verb: ["받기", "Catch"], keep: ["학사모 술 장식", "Mortarboard tassel"] },
+    { id: "feather", ic: "🪶", from: "06-10", to: "06-14", b: "E11", game: "catch", n: ["오리연못 깃털 줍기 주간", "Duck pond feather week"],
+      d: ["털갈이 철. 거위들이 지나간 자리에 깃털이 흩날린다. 땅에 닿기 전에 받아 보자.", "Molting season. Feathers drift down wherever the geese pass. Catch them before they land."],
+      verb: ["받기", "Catch"], keep: ["깃털 펜", "Feather quill"] }
   ];
   const rec = v => v !== null && typeof v === "object" && !Array.isArray(v);
   let S = { rec: {} };
@@ -112,7 +118,7 @@
     css.textContent = "#festival .desc{background:#0f1724;border-radius:10px;padding:10px 12px;margin:8px 0;line-height:1.55}#festival .sub{color:#9fb3c8;font-size:13px;margin:4px 0}" +
       "#festival .track{position:relative;height:34px;border-radius:17px;background:#24324a;margin:12px 0;overflow:hidden}#festival .zone{position:absolute;top:0;bottom:0;left:42%;width:16%;background:#f3c04f55;border-left:2px solid #f3c04f;border-right:2px solid #f3c04f}" +
       "#festival .cursor{position:absolute;top:3px;width:28px;height:28px;margin-left:-14px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:18px}" +
-      "#festival .seq{font-size:34px;letter-spacing:8px;text-align:center;min-height:48px;margin:8px 0}#festival .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#festival .pad button{font-size:26px;padding:8px}" +
+      "#festival .seq{font-size:34px;letter-spacing:8px;text-align:center;min-height:48px;margin:8px 0}#festival .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#festival .pad button{font-size:26px;padding:8px}#festival .field{position:relative;height:190px;border-radius:12px;background:linear-gradient(#2a3d5c,#1a2639);margin:8px 0;overflow:hidden}#festival .drop{position:absolute;font-size:30px;transform:translate(-50%,-10%)}#festival .lanes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#festival .lanes button{font-size:22px;padding:8px 0}" +
       "#festival ul{list-style:none;padding:0;margin:8px 0;max-height:50vh;overflow:auto}#festival li{padding:6px 10px;margin:0 0 5px;border-radius:8px;background:#1d2a3e}#festival li.now{outline:2px solid #f3c04f}";
     document.head.append(css);
     function ensure() {
@@ -179,7 +185,29 @@
       };
       next();
     }
-    function play() { const f = active(); if (!f) return open(); const d = ensure(); if (!d.open) d.showModal(); (f.game === "memory" ? memory : timing)(f); }
+    // catch: 다섯 줄 가운데 한 줄로 떨어지는 것을 땅에 닿기 전에 그 줄 단추로 받기. 여섯 번, 두 개마다 1점.
+    function catcher(f) {
+      const d = ensure(); d.replaceChildren();
+      const field = el("div", "field"), pad = el("div", "lanes"), info = el("p", "sub", L("떨어지는 줄의 단추를 땅에 닿기 전에 누르세요. 여섯 번", "Tap the lane before it lands. Six drops"));
+      const drop = el("div", "drop", f.ic); field.append(drop);
+      let n = 0, hits = 0, lane = 0, t0 = 0, dur = 1.6, live = false;
+      const lanes = [0, 1, 2, 3, 4].map(i => { const b = btn("🧺", () => { if (!live) return; live = false; const ok = i === lane; if (ok) hits++; info.textContent = (ok ? "✨ " + L("받았다!", "Caught!") : "💨 " + L("놓쳤다", "Missed")) + `  ${hits}/${n}`; setTimeout(next, 450); }); pad.append(b); return b; });
+      d.append(head(f.ic + " " + P(f.n)), info, field, pad);
+      function next() {
+        if (!game) return;
+        if (n >= 6) return done(f, Math.min(3, Math.floor(hits / 2)));
+        n++; lane = Math.floor(Math.random() * 5); dur = Math.max(.8, 1.6 - n * .13); t0 = performance.now(); live = true;
+        drop.style.left = (lane * 20 + 10) + "%"; drop.style.top = "0%";
+      }
+      const step = now => {
+        if (!game || game.kind !== "catch") return;
+        if (live) { const k = (now - t0) / 1000 / dur; drop.style.top = Math.min(100, k * 100) + "%"; if (k >= 1) { live = false; info.textContent = "💨 " + L("땅에 떨어졌다", "It hit the ground") + `  ${hits}/${n}`; setTimeout(next, 450); } }
+        game.raf = requestAnimationFrame(step);
+      };
+      game = { raf: requestAnimationFrame(step), tm: 0, kind: "catch", get lane() { return lane; }, get live() { return live; }, lanes };
+      next();
+    }
+    function play() { const f = active(); if (!f) return open(); const d = ensure(); if (!d.open) d.showModal(); (f.game === "memory" ? memory : f.game === "catch" ? catcher : timing)(f); }
     function open() {
       const d = ensure(); if (game) { cancelAnimationFrame(game.raf); clearTimeout(game.tm); game = null; }
       d.replaceChildren();
