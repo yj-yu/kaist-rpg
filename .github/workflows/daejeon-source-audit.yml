@@ -5,6 +5,8 @@ on:
     paths:
       - 'tools/*daejeon_chunks.py'
       - 'tools/*daejeon_codex.py'
+      - 'tools/check_daejeon_neighborhoods.py'
+      - 'tests/daejeon/zones/*.json'
       - '.github/workflows/daejeon-source-audit.yml'
   workflow_dispatch:
 permissions:
@@ -47,6 +49,8 @@ jobs:
         run: |
           python tools/import_daejeon_chunks.py "$RUNNER_TEMP/koreaworld-rpg" --workers 12 --output "$RUNNER_TEMP/daejeon-staging"
           python tools/audit_daejeon_chunks.py "$RUNNER_TEMP/daejeon-staging" --report "$RUNNER_TEMP/daejeon-audit.json"
+      - name: Check neighborhood positions against source geometry
+        run: python tools/check_daejeon_neighborhoods.py "$RUNNER_TEMP/daejeon-staging"
       - name: Publish aggregate audit only
         uses: actions/upload-artifact@v4
         with:
