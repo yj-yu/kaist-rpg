@@ -216,7 +216,7 @@ function checkDriverProxyLifecycle(source){
  const a=source.indexOf("    const V=K.vehicles,car="),b=source.indexOf("    const name=playerFrameClip",a);
  if([start,end,a,b].some(i=>i<0))throw Error("driver seat functions not found");
  const run=new Function("assert",`
- const pool=new Map(),restoreSeat=()=>{},wearProps=()=>{},dropOwnedAppearance=()=>{},play=()=>{},tick=()=>{},sit=()=>{},dt=.05;
+ const pool=new Map(),restoreSeat=()=>{},restoreLookHead=()=>{},wearProps=()=>{},dropOwnedAppearance=()=>{},play=()=>{},tick=()=>{},sit=()=>{},dt=.05;
  const K={vehicles:{}},host={};let player;
  const makeCar=()=>{const mesh={scale:{y:1},userData:{seat:{x:0,y:1.6,z:0}},add(w){w.parent=this;}};
   return {mesh,mode:"player",type:"sedan",occupant:{visible:true,children:[{visible:true},{visible:false}]}};};
@@ -248,7 +248,7 @@ function checkAvatarRelease(source){
  const start=source.indexOf(" function clearDriverSeat(inst){"),end=source.indexOf("\n function play(",start);
  if(start<0||end<0)throw Error("avatar release not found");
  const helper=source.slice(source.indexOf(" function dropOwnedAppearance("),source.indexOf(" function paint("));
- const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("));
+ const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("))+source.slice(source.indexOf(" function restoreLookHead("),source.indexOf(" function lookHead("));
  const pool=new Map(),release=new Function("pool","wearProps",helper+restore+source.slice(start,end)+"\nreturn release;")(pool,()=>{});
  let disposed=0,uncached=0;
  const make=(key,withHair)=>({key,clip:"walk",model:{},mixer:{stopAllAction(){},uncacheRoot(){uncached++;}},wrapper:{removeFromParent(){},rotation:{set(){}},position:{set(){}}},pieces:[{mesh:{skeleton:{dispose(){disposed++;}}}},...(withHair?[{mesh:{isMesh:true}}]:[]),{mesh:{skeleton:{dispose(){disposed++;}}}}]});
@@ -291,7 +291,7 @@ function checkOwnedAppearance(source){
  assert.equal(tieDisposed,126);assert.equal(badgeDisposed,42);assert.equal(sharedDisposed,0);
  const releaseStart=source.indexOf(" function clearDriverSeat(inst){"),releaseEnd=source.indexOf("\n function play(",releaseStart);
  const pool=new Map([["same",[{}, {}, {}, {}]]]);
- const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("));
+ const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("))+source.slice(source.indexOf(" function restoreLookHead("),source.indexOf(" function lookHead("));
  const release=new Function("pool","wearProps",source.slice(helperStart,paintStart)+restore+source.slice(releaseStart,releaseEnd)+"\nreturn release;")(pool,()=>{});
  const spare={...inst,key:"spare",tieObj:tieGroup(),badge:varsityBadge(),mixer:{stopAllAction(){},uncacheRoot(){}},wrapper:{removeFromParent(){},rotation:{set(){}},position:{set(){}}}};
  release(spare);assert.equal(tieDisposed,126,"pooled attachment remains owned by pooled rig");assert.equal(badgeDisposed,42);
@@ -1841,6 +1841,34 @@ async function checkPortraitToasts(browser){
 
 // Exercise the actual shipped male/female GLB clips with Three's real mixer.
 // Interact contains repeated quaternion samples, which must not accumulate seating bends.
+function checkHeadLookOverlay(source,T,assert){
+ const start=source.indexOf(" const qa=new T.Quaternion()"),end=source.indexOf(" // 앉음 정도.",start),tickLine=source.split("\n").find(line=>line.includes(" const tick=(inst,dt)=>"));
+ const releaseStart=source.indexOf(" function clearDriverSeat("),releaseEnd=source.indexOf("\n function play(",releaseStart);
+ const pool=new Map();
+ const {tick,release}=new Function("T","reshape","hatHair","outerShell","pool","wearProps",source.slice(start,end)+"\n"+tickLine+"\n"+source.slice(releaseStart,releaseEnd)+"\nreturn {tick,release};")(T,()=>{},()=>{},()=>{},pool,()=>{});
+ let checks=0;
+ const equal=(actual,expected,label)=>{const angle=actual.clone().normalize().angleTo(expected.clone().normalize());assert(angle<1e-5,label+" angle "+angle);checks++;};
+ for(const yaw of [0,.8,-1.4])for(const side of [-1,1]){
+  const wrapper=new T.Group(),model=new T.Group(),head=new T.Bone();head.name="Head";model.add(head);wrapper.add(model);wrapper.rotation.y=yaw;
+  const base=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),.18);
+  head.quaternion.copy(base);
+  const track=new T.QuaternionKeyframeTrack("Head.quaternion",[0,1],[...base.toArray(),...base.toArray()]);
+  const mixer=new T.AnimationMixer(model);mixer.clipAction(new T.AnimationClip("constant",1,[track])).play();
+  const inst={wrapper,model,mixer,key:"rig-"+yaw+"-"+side,pieces:[],lookAt:wrapper.localToWorld(new T.Vector3(2*side,0,3))};
+  for(let i=0;i<90;i++){
+   tick(inst,i%7===0?0:1/60);
+   const expected=base.clone().premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.abs(inst.lookYaw)<1e-3?0:inst.lookYaw));
+   equal(head.quaternion,expected,"constant track frame "+i);
+  }
+  inst.lookAt=null;for(let i=0;i<180;i++)tick(inst,1/60);
+  equal(head.quaternion,base,"return to authored pose");
+  inst.lookAt=wrapper.localToWorld(new T.Vector3(2*side,0,3));tick(inst,.1);
+  release(inst);equal(head.quaternion,base,"pool release restores authored pose");
+  assert.equal(inst.lookAt,undefined);assert.equal(inst.lookYaw,0);assert.equal(inst.headPose.active,false);checks+=3;
+ }
+ return checks;
+}
+
 async function checkSeatAnimation(source){
  const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,".."),T=require(path.join(root,"three.min.js"));
  const priorWindow=global.window,priorProgress=global.ProgressEvent;
@@ -2670,6 +2698,7 @@ module.exports=async({browser,base,out})=>{
  await checkWardrobeClose(avatarSource);
  await checkInitialModelRetry(avatarSource);
  await checkInitialManifestRetry(avatarSource);
+ console.log("Head look overlay regression:",checkHeadLookOverlay(avatarSource,require("../three.min.js"),assert),"checks");
  await checkSeatAnimation(avatarSource);
  await checkAuthoredDeathHost(avatarSource);
  await checkPunchTiming(avatarSource);

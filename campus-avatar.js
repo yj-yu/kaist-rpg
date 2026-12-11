@@ -31,7 +31,7 @@
  const V=(x,y,z)=>new T.Vector3(x,y??x,z??x);
  const PROP=qs.get("avatarprop")==="real"?null:[[/^Head$/,V(1.28)],[/^UpperLeg[LR]$/,V(1.1,.95,1.1)],[/^UpperArm[LR]$/,V(1.12,1,1.12)]];
  const reshape=inst=>{for(const [b,v] of inst.shape)b.scale.copy(v);};
- const tick=(inst,dt)=>{restoreSeat(inst);restoreStride(inst);inst.mixer.update(dt);reshape(inst);stride(inst);if(inst.lookAt!==undefined)lookHead(inst,dt);hatHair(inst);outerShell(inst);};
+ const tick=(inst,dt)=>{restoreSeat(inst);restoreStride(inst);restoreLookHead(inst);inst.mixer.update(dt);reshape(inst);stride(inst);if(inst.lookAt!==undefined)lookHead(inst,dt);hatHair(inst);outerShell(inst);};
  // 발 미끄러짐 줄이기. 원본 걷기, 달리기 동작은 한 주기에 발이 1.2m/s, 2.8m/s(여자 몸 .94, 2.2)만큼만 땅을 민다.
  // 게임 속도(걷기 7.5, 달리기 14)를 따라가도록 빠르기를 올리고, 빠를수록 허벅지와 무릎 흔들림을 키워 보폭을 늘린다.
  // 보통 이동(7.5m/s)은 사람 걸음의 세 배쯤이라 걷기 동작으로는 끝까지 미끄러진다. 그래서 JOG보다 빠르면 달리기 동작을
@@ -664,7 +664,7 @@
   for(const child of car.occupant.children){if(!saved.has(child))saved.set(child,child.visible);child.visible=false;}
  }
  function release(inst){
-  clearDriverSeat(inst);restoreSeat(inst);inst.hostDeathAligned=false;wearProps(inst,[]);inst.mixer.stopAllAction();inst.clip=null;inst.wrapper.removeFromParent();inst.wrapper.rotation.set(0,0,0);inst.wrapper.position.set(0,0,0); // 미리보기에서 돌린 각도가 남으면 다음에 입는 사람이 거꾸로 걷는다
+  clearDriverSeat(inst);restoreSeat(inst);restoreLookHead(inst);inst.lookAt=undefined;inst.lookYaw=0;inst.hostDeathAligned=false;wearProps(inst,[]);inst.mixer.stopAllAction();inst.clip=null;inst.wrapper.removeFromParent();inst.wrapper.rotation.set(0,0,0);inst.wrapper.position.set(0,0,0); // 미리보기에서 돌린 각도가 남으면 다음에 입는 사람이 거꾸로 걷는다
   // Cap the entire idle pool, not just each outfit. Random crowd combinations can otherwise retain hundreds of rigs.
   let idleCount=0;for(const [key,entries] of pool){if(entries.length)idleCount+=entries.length;else pool.delete(key);}
   const list=pool.get(inst.key)||[];if(list.length<4&&idleCount<24){list.push(inst);pool.set(inst.key,list);}
@@ -717,6 +717,12 @@
  const sv=new T.Vector3(),sa=new T.Vector3(),sb=new T.Vector3(),sc=new T.Vector3(),sd=new T.Vector3(),sf=new T.Vector3(),sq=new T.Quaternion(),sr=new T.Quaternion();
  // 고개 돌리기: inst.lookAt(월드 좌표 또는 null)을 향해 머리 뼈를 세로축으로 돌린다. 몸 앞 ±100도 안만, 고개는 ±55도까지, 부드럽게.
  const _lq=new T.Quaternion(),_lp=new T.Quaternion(),_lv=new T.Vector3(),_lu=new T.Vector3(0,1,0);
+ // Constant mixer tracks can skip redundant writes. Undo the additive turn
+ // before sampling again, just like the seating and stride overlays.
+ function restoreLookHead(inst){
+  const pose=inst.headPose;if(!pose?.active)return;
+  pose.bone.quaternion.copy(pose.base);pose.active=false;
+ }
  function lookHead(inst,dt){
   const h=inst.head||(inst.head=inst.model.getObjectByName("Head"));if(!h?.parent)return;
   let want=0;const t=inst.lookAt;
@@ -726,6 +732,8 @@
   h.parent.getWorldQuaternion(_lp);inst.wrapper.getWorldQuaternion(_lq);
   // 몸(wrapper)의 위 방향을 축으로: 부모 좌표로 옮겨 머리 회전 앞에 곱한다
   _lv.copy(_lu).applyQuaternion(_lq).applyQuaternion(_lp.invert());
+  const pose=inst.headPose??={bone:h,base:new T.Quaternion(),active:false};
+  pose.bone=h;pose.base.copy(h.quaternion);pose.active=true;
   h.quaternion.premultiply(_lq.setFromAxisAngle(_lv.normalize(),inst.lookYaw));
  }
  function restoreStride(inst){
