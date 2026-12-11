@@ -18,8 +18,16 @@ module.exports = async ({ browser, base }) => {
         return hit?.object.geometry.attributes.pavement.getX(hit.face.a);
       };
       const samples=[[-1162,796],[-1122,796],[-973,796],[-468,834],[-583,881],[-331,695],[-847.44,943.85]];
+      // Nongdae-ro 2beon-gil is marked by paving stones right across the driving lane.
+      const x=-648.3,z=1005.5;
+      const pavers=[-2,-1,0,1,2].map(d=>probe(x+.45*d,z+.89*d));
+      const side=[-3,3].map(d=>probe(x+d,z-.4*d));
+      // The E1 main gate crossing is marked as two parallel rows at the shared OSM node.
+      const doubleBars=[-1.84,1.84].map(along=>[-.55,0,.55].map(across=>
+        probe(256.7+along*.545+across*.838,503.2+along*.838-across*.545)));
+      const crossingRoad=k.roadAt(x,z)?.type;
       const sources=new Set(rows.map(r=>r[4]));
-      return {ready:ready.every(r=>r.status==="fulfilled"),surfaces:samples.map(p=>probe(...p)),
+      return {pavers,side,crossingRoad,doubleBars,ready:ready.every(r=>r.status==="fulfilled"),surfaces:samples.map(p=>probe(...p)),
         open:samples.every(p=>k.roadAt(...p) && !k.buildingAt(...p)),
         sources:rows.every(([x,z,h,style,id,date])=>Number.isFinite(x+z+h) && h>=0 && h<=180 &&
           !!style && id.length===22 && /^\d{4}-\d\d-\d\d$/.test(date)) &&
@@ -28,6 +36,10 @@ module.exports = async ({ browser, base }) => {
     });
     assert(result.ready && result.sources && result.open, JSON.stringify(result));
     assert.deepEqual(result.surfaces,[29,29,37,33,33,35,38]);
+    assert.deepEqual(result.pavers,[1,1,1,1,1]);
+    assert.deepEqual(result.doubleBars,[[8,26,8],[8,26,8]]);
+    assert.deepEqual(result.side,[35,35]);
+    assert.equal(result.crossingRoad,"living_street");
     assert(Math.hypot(result.start[0]+468,result.start[1]-834)<8);
   } finally { await page.close(); }
 };
