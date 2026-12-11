@@ -1,6 +1,6 @@
 /* campus-role.js: 역할 고르기와 역할별 이야기 퀘스트. HANDOFF "다음 할 일 4", 관악 RPG의 rpg-story(역할별 연속 퀘스트)를 KRPG API로 다시 만든 것.
    - 역할 넷: 학부생, 대학원생, 교직원, 방문객. 내 생활 판의 "내 역할"에서 고르고 언제든 바꿀 수 있다(역할마다 진행은 따로 남는다).
-   - 역할마다 다섯 걸음짜리 장이 둘(1장, 2장). 걸음마다 정해진 건물에 가서 E로 살펴보면(visit 이벤트) 다음 걸음. 걸음 XP, 끝나면 큰 XP와 칭호.
+   - 역할마다 다섯 걸음짜리 장이 셋(1장, 2장, 3장). 걸음마다 정해진 건물에 가서 E로 살펴보면(visit 이벤트) 다음 걸음. 걸음 XP, 끝나면 큰 XP와 칭호.
    - 인물은 모두 지어낸 사람이고 교수 실명은 쓰지 않는다.
    저장 localStorage "kaist.role.v1" {role, step:{역할:n}, done:{역할:1}, asked}
    API: KRPG.role = { get id(), set(id), open(), step(), stories }  끄기: ?role=0 */
@@ -10,7 +10,13 @@
   const K = window.KRPG, L = (a, b) => I18N.L(a, b), P = a => L(a[0], a[1]);
   const KEY = "kaist.role.v1", STEP_XP = 30, END_XP = 150;
   const ROLES = [
-    { id: "ug", ch2: { t: ["두 번째 학기, 전공 고르기", "Second semester: choosing a major"], title: ["전공 선택 완료", "Major Declared"], steps: [
+    { id: "ug", ch3: { t: ["마지막 학년", "Senior year"], title: ["졸업 예정자", "Graduate-to-be"], steps: [
+        ["W9", ["노천극장 축제 무대. 4년 내내 보던 무대인데 올해는 처음으로 앞줄에 앉았다.", "The festival stage at the Amphitheater. Same stage for four years, but this year you finally sat in the front row."]],
+        ["N10", ["교양분관에서 졸업 논문 마지막 수정. 맞춤법 검사기가 내 이름을 자꾸 틀렸다고 한다.", "Final thesis edits at the Liberal Arts Library. The spell checker keeps flagging your own name."]],
+        ["N3", ["스포츠 컴플렉스에서 마지막 체육 학점 채우기. 어떤 졸업 요건은 몸으로 채운다.", "Earning the last PE credit at the Sports Complex. Some graduation requirements are met with your legs."]],
+        ["N11", ["학생식당 마지막 점심. 4년 동안 고민해서 고른 메뉴가 결국 늘 같은 거였다.", "Last lunch at the cafeteria. Four years of careful choices, and it was always the same dish."]],
+        ["E15", ["대강당 학위수여식. 학사모를 던졌는데 남의 것이 돌아왔다. 그것도 추억이다.", "Commencement at the Auditorium. You tossed your cap and caught someone else's. That counts as a memory too."]]
+      ] }, ch2: { t: ["두 번째 학기, 전공 고르기", "Second semester: choosing a major"], title: ["전공 선택 완료", "Major Declared"], steps: [
         ["E2", ["산업경영학동 전공 설명회. 선배들이 저마다 자기 학과가 제일 자유롭다고 한다. 모두가 진심이다.", "Major info session at the Business building. Every senior says their department is the most flexible. They all mean it."]],
         ["N7", ["기계공학동 실험 수업 체험. 직접 만든 부품이 한 번에 맞물렸다. 다들 박수를 쳤다.", "Hands-on lab at Mechanical Engineering. Your part fit on the first try. Everyone clapped."]],
         ["E3", ["정보전자공학동에서 첫 코딩 과제 밤샘. 세미콜론 하나 찾는 데 두 시간.", "First all-nighter coding at the EE building. Two hours to find one semicolon."]],
@@ -24,7 +30,13 @@
         ["N13-1", ["장영신 학생회관에서 동아리 가입. 세 곳에 이름을 적었다. 시간은 어디서 나지?", "Joined clubs at the Student Center. Signed up for three. Where will the time come from?"]],
         ["E15", ["대강당 학기말 공연. 한 학기를 버텼다는 게 실감 난다. 박수는 나 자신에게도.", "End-of-term show at the Auditorium. You made it through. Some of that applause is for you."]]
       ] },
-    { id: "grad", ch2: { t: ["졸업 심사 준비", "Getting ready for the thesis defense"], title: ["심사 통과", "Defense Passed"], steps: [
+    { id: "grad", ch3: { t: ["학회 출장", "Off to a conference"], title: ["포스터 발표 생존자", "Poster Session Survivor"], steps: [
+        ["W8", ["교육지원동에서 출장 서류 쓰기. 영수증 붙이는 법이 논문 쓰기보다 어렵다.", "Travel paperwork at the Education Support Building. Taping receipts is harder than writing the paper."]],
+        ["N24", ["LG세미콘홀에서 포스터 인쇄. 큰 종이 위에서는 오타 하나도 크게 보인다.", "Printing the poster at LG Semicon Hall. On paper this big, one typo looks huge."]],
+        ["E16", ["정문술빌딩 세미나실에서 발표 연습. 5분짜리 발표가 12분이 됐다.", "Practice talk in a seminar room at the Chung Moon Soul Building. The five-minute talk ran twelve."]],
+        ["W2-1", ["인터내셔널센터에서 방문 연구자 맞이. 그래프 하나를 같이 들여다보니 금방 말이 통했다.", "Welcoming a visiting researcher at the International Center. One shared graph and you understood each other."]],
+        ["N1", ["IT융합 빌딩 연구실로 돌아오니 심사 결과가 와 있다. 채택. 오늘은 실험을 쉰다.", "Back at the lab in the IT Convergence Building, the reviews are in. Accepted. No experiments today."]]
+      ] }, ch2: { t: ["졸업 심사 준비", "Getting ready for the thesis defense"], title: ["심사 통과", "Defense Passed"], steps: [
         ["N1", ["IT융합 빌딩에서 실험 코드 정리. 1년 전의 내가 쓴 주석이 '나중에 고침'뿐이다.", "Cleaning up experiment code at the IT Convergence Building. Your comments from last year all say 'fix later.'"]],
         ["E9", ["학술문화관에서 학위 논문 서식 맞추기. 여백 2mm 때문에 한나절이 갔다.", "Formatting the thesis at the library. Half a day lost to a 2 mm margin."]],
         ["E3", ["정보전자공학동 예비 심사. 심사위원이 '흥미롭네요'라고 했다. 좋은 뜻인지 고민 중이다.", "Pre-defense at the EE building. A committee member said 'interesting.' You're still decoding it."]],
@@ -38,7 +50,13 @@
         ["E3", ["정보전자공학동 세미나실에서 연구실 회의. 지도교수님이 '좋은데, 하나만 더'라고 하신다. 하나가 아니었다.", "Lab meeting at the EE building. Your advisor says 'Good, just one more thing.' It was not one thing."]],
         ["E15", ["대강당에서 학회 발표 리허설. 질문을 받고 대답했다. 아마 맞는 대답이었다.", "Conference rehearsal at the Auditorium. You took a question and answered. Probably correctly."]]
       ] },
-    { id: "staff", ch2: { t: ["입학 시즌", "Admissions season"], title: ["입학식 지휘자", "Entrance Ceremony Conductor"], steps: [
+    { id: "staff", ch3: { t: ["캠퍼스 축제 운영", "Running the campus festival"], title: ["축제 뒤의 영웅", "Hero Behind the Festival"], steps: [
+        ["E14", ["본관에서 축제 안전 회의. 비 올 확률 30%를 두고 회의가 한 시간 넘게 갔다.", "Festival safety meeting at the Main Building. A 30% chance of rain kept the meeting going for over an hour."]],
+        ["E10", ["중앙창고에서 천막 꺼내기. 작년에 반듯하게 접어 둔 사람에게 고맙다고 하고 싶다.", "Hauling tents out of the Central Warehouse. Whoever folded them so neatly last year, thank you."]],
+        ["W9", ["노천극장 무대 점검. 조명은 한 번에 켜졌다. 마이크는 아니었다.", "Stage check at the Amphitheater. The lights came on first try. The mic did not."]],
+        ["E21", ["클리닉에서 구급 상자 받기. 축제 필수품 1위는 반창고다.", "Picking up first aid kits at the clinic. The festival's number one essential is bandages."]],
+        ["N13", ["태울관 앞 마무리 청소. 학생들이 쓰레기봉투를 들고 먼저 와 있다.", "Cleanup outside Taeul Hall. Students got there first, trash bags in hand."]]
+      ] }, ch2: { t: ["입학 시즌", "Admissions season"], title: ["입학식 지휘자", "Entrance Ceremony Conductor"], steps: [
         ["E14", ["본관에서 입학식 준비 회의. 의자 수를 세 번 셌는데 세 번 다 달랐다.", "Entrance ceremony meeting at the Main Building. You counted the chairs three times and got three numbers."]],
         ["W8", ["교육지원동에서 새내기 안내 책자 받기. 상자가 생각보다 무겁다.", "Pick up freshman guidebooks at the Education Support Building. The boxes are heavier than expected."]],
         ["N12-1", ["생활지원관에서 기숙사 배정표 확인. 이름 하나하나가 이번 학기의 이야기가 될 것이다.", "Check dorm assignments at the Student Living Support Center. Every name will become a story this term."]],
@@ -52,7 +70,13 @@
         ["W2-1", ["인터내셔널센터에서 유학생 서류 확인. 다섯 나라 말로 '감사합니다'를 들었다.", "Checking international student papers. You heard 'thank you' in five languages."]],
         ["E14", ["본관으로 돌아와 하루 보고. 내일 서류가 벌써 와 있다. 그래도 오늘은 끝.", "Back at the Main Building to wrap up. Tomorrow's papers already arrived. Still, today is done."]]
       ] },
-    { id: "visitor", ch2: { t: ["북쪽 캠퍼스 산책", "A walk around the north campus"], title: ["캠퍼스 산책 고수", "Campus Walk Master"], steps: [
+    { id: "visitor", ch3: { t: ["서쪽 연구 단지 탐방", "Exploring the west research zone"], title: ["연구 단지 탐험가", "Research Zone Explorer"], steps: [
+        ["W1", ["응용공학동 복도의 연구 포스터. 절반은 이해했다. 그림이 있는 절반이다.", "Research posters in the Applied Engineering hallway. You understood half. The half with pictures."]],
+        ["W10", ["풍동실험실. 밖에서도 바람 소리가 들린다. 머리카락이 먼저 알아챈다.", "The Wind Tunnel Lab. You can hear the wind from outside. Your hair notices first."]],
+        ["W8-1", ["중앙분석센터 견학. 아주 비싸 보이는 현미경으로 머리카락 한 올을 들여다봤다.", "A tour of the Central Analysis Center. You looked at a single hair through a very expensive-looking microscope."]],
+        ["W2", ["학생회관에서 기념품 고르기. 넙죽이 인형 앞에서 한참 망설였다.", "Picking souvenirs at Student Center 1. You stood in front of the Neopjuki plush for a long time."]],
+        ["W9", ["노천극장 계단에 앉아 해 지는 걸 본다. 오늘 걸은 길이 다 내려다보인다.", "Sit on the Amphitheater steps and watch the sunset. Every path you walked today is in view."]]
+      ] }, ch2: { t: ["북쪽 캠퍼스 산책", "A walk around the north campus"], title: ["캠퍼스 산책 고수", "Campus Walk Master"], steps: [
         ["N13", ["태울관 앞 광장. 학생들이 게시판 포스터를 보며 웃고 있다.", "The plaza outside Taeul Hall. Students laugh at the posters on the board."]],
         ["N14", ["사랑관 둘레 기숙사촌. 창문마다 빨래와 화분이 걸려 있다.", "The dorm cluster around Sarang Hall. Laundry and plants in every window."]],
         ["N25", ["산업디자인학과동. 유리창 너머로 이상하고 멋진 시제품들이 보인다.", "The Industrial Design building. Strange, wonderful prototypes behind the glass."]],
@@ -70,8 +94,8 @@
   const rec = v => v !== null && typeof v === "object" && !Array.isArray(v);
   let S = { role: null, step: {}, done: {}, asked: false };
   try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (rec(s)) S = { ...S, ...s, step: rec(s.step) ? s.step : {}, done: rec(s.done) ? s.done : {} }; } catch (_) {}
-  // 장(chapter): 1장은 t/title/steps, 2장은 ch2. 진행 번호는 장을 이어서 센다(0~9).
-  for (const r of ROLES) { r.chapters = [{ t: r.t, title: r.title, steps: r.steps }, r.ch2].filter(Boolean); r.all = r.chapters.flatMap(c => c.steps); }
+  // 장(chapter): 1장은 t/title/steps, 2장은 ch2, 3장은 ch3. 진행 번호는 장을 이어서 센다(0~14).
+  for (const r of ROLES) { r.chapters = [{ t: r.t, title: r.title, steps: r.steps }, r.ch2, r.ch3].filter(Boolean); r.all = r.chapters.flatMap(c => c.steps); }
   const chapterAt = (r, k) => { let n = 0; for (let i = 0; i < r.chapters.length; i++) { n += r.chapters[i].steps.length; if (k < n) return i; } return r.chapters.length - 1; };
   const chapterStart = (r, i) => r.chapters.slice(0, i).reduce((a, c) => a + c.steps.length, 0);
   if (!ROLES.some(r => r.id === S.role)) S.role = null;
@@ -144,7 +168,7 @@
       if (!dialog || !dialog.open) return;
       dialog.replaceChildren();
       const h = el("h2", null, "🎭 " + L("내 역할", "My role")); h.id = "role-title";
-      const sub = el("p", "sub", L("역할마다 다섯 걸음짜리 이야기가 두 장 있어요. 언제든 바꿀 수 있고 진행은 남아요.", "Each role has two five-step chapters. Switch anytime; progress is kept."));
+      const sub = el("p", "sub", L("역할마다 다섯 걸음짜리 이야기가 세 장 있어요. 언제든 바꿀 수 있고 진행은 남아요.", "Each role has three five-step chapters. Switch anytime; progress is kept."));
       const grid = el("div", "roles");
       for (const r of ROLES) {
         const b = btn("", () => choose(r.id, true));
@@ -181,6 +205,6 @@
     }
     if (K.addButton) K.addButton("role", "🎭", L("내 역할", "My role"), open);
     // 처음 알림은 첫걸음(campus-firststeps.js)이 맡는다. 시작할 때 알림이 겹치지 않게.
-    K.role = { target: () => { const r = role(); if (!r || S.done[r.id]) return null; const B = byCode.get(r.all[stepOf(r)]?.[0]); return B && { x: B.c[0], z: B.c[1], ic: r.ic }; }, get id() { return S.role; }, set: id => choose(id, false), open, step: () => { const r = role(); return r ? stepOf(r) : null; }, stories: ROLES.map(r => ({ id: r.id, sites: r.all.map(s => s[0]) })), get state() { return S; } };
+    K.role = { total: () => role()?.all.length || 0, target: () => { const r = role(); if (!r || S.done[r.id]) return null; const B = byCode.get(r.all[stepOf(r)]?.[0]); return B && { x: B.c[0], z: B.c[1], ic: r.ic }; }, get id() { return S.role; }, set: id => choose(id, false), open, step: () => { const r = role(); return r ? stepOf(r) : null; }, stories: ROLES.map(r => ({ id: r.id, sites: r.all.map(s => s[0]) })), get state() { return S; } };
   });
 })();

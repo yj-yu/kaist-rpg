@@ -32,13 +32,15 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
       - uses: ./.github/actions/build-daejeon-pages
-      - name: Leave dev files out of the site
-        run: rm -rf .github server tests tools docs data HANDOFF.md CLAUDE.md
+      - name: Stage the public site outside the checkout
+        run: bash tools/stage_pages.sh
       - name: Configure multiplayer endpoint
+        working-directory: ${{ runner.temp }}/kaist-pages
         env:
           KAIST_SERVER: ${{ vars.KAIST_SERVER }}
         run: node -e 'if (process.env.KAIST_SERVER) require("node:fs").appendFileSync("config.js", "window.KAIST_SERVER = " + JSON.stringify(process.env.KAIST_SERVER) + ";\n")'
       - name: Stamp file versions so browsers drop stale cached scripts
+        working-directory: ${{ runner.temp }}/kaist-pages
         run: |
           V=${GITHUB_SHA::8}
           sed -i -E "s#(<script src=\")([a-z0-9-]+\.js)\"#\1\2?v=$V\"#g; s#(href=\")([a-z0-9-]+\.(css|json))\"#\1\2?v=$V\"#g" index.html
@@ -52,7 +54,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           name: ${{ steps.archive.outputs.name }}
-          path: .
+          path: ${{ runner.temp }}/kaist-pages
   deploy:
     needs: build
     runs-on: ubuntu-latest

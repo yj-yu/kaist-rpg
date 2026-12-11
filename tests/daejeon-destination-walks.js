@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {places} = require("../content/daejeon/destinations.json");
 
-module.exports = async ({browser, base}) => {
+module.exports = async ({browser, base, walks = places, expectedCount = 12}) => {
   const directory = process.env.DAEJEON_CITY_DATA;
   if (!directory) throw Error("Set DAEJEON_CITY_DATA to the complete imported city directory");
   const manifest = JSON.parse(fs.readFileSync(path.join(directory, "manifest.json")));
@@ -70,12 +70,12 @@ module.exports = async ({browser, base}) => {
         key("keyup");K.renderer.render=render;performance.now=clock;window.requestAnimationFrame=frame;K.start();
       }
       return rows;
-    },places);
+    },walks);
     for(const [i,row] of rows.entries()) {
       assert.equal(row.failed,0,row.id);
-      assert(Math.abs(row.metres-places[i].route.lengthM)<.5,JSON.stringify(row));
+      assert(Math.abs(row.metres-walks[i].route.lengthM)<.5,JSON.stringify(row));
     }
-    assert.equal(rows.length,12);
+    assert.equal(rows.length,expectedCount);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify(rows));
   }finally{await page.close();}

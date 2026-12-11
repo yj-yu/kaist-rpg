@@ -4,6 +4,7 @@
    - 방향 안내 기둥(campus-signposts.js): 판이 가리키는 건물 가운데 처음 보는 곳을 우선해 지도 길 안내(⚑)로 지정.
    - 분리수거함(campus-street-furniture.js): 하루에 한 곳당 한 번, 분리수거하고 경험치 8.
    - 캠퍼스 안내도(campus-map-boards.js): 큰 지도 창을 연다.
+   - 벤치, 파라솔 탁자: 잠깐 앉아 쉬면 체력 15 회복, 게임 시간 10분이 흐른다. 20초에 한 번.
    KRPG.interactors 고리(ui.js)에 붙는다. 다른 모듈이 쓰도록 K.emit("propAction", {kind}) 를 보낸다.
    저장: localStorage "kaist.propActions.v1" {day, drink, recycled:{자리키:1}} */
 window.KRPG.onBuilt(K => {
@@ -34,10 +35,11 @@ window.KRPG.onBuilt(K => {
     if (e.key === null) cool.clear();
     else if (e.key.startsWith(MACHINE_KEY)) cool.delete(e.key);
   });
-  let ready = false, machines = [], posts = [], bins = [];
+  let ready = false, machines = [], posts = [], bins = [], seats = [], restUntil = 0;
   function collect() {
     ready = true;
     machines = (K.cafeTerraces && K.cafeTerraces.list.machines) || [];
+    seats = ((K.streetFurniture && K.streetFurniture.list.benches) || []).concat((K.cafeTerraces && K.cafeTerraces.list.tables) || []);
     // 분리수거함은 네 통이 한 줄이라 0.9m 안에 이웃이 있는 1.15배 통을 한 자리로 묶는다.
     const rec = ((K.streetFurniture && K.streetFurniture.list.bins) || []).filter(b => b.scale === 1.15);
     for (const b of rec) {
@@ -70,6 +72,8 @@ window.KRPG.onBuilt(K => {
     if (b) return { kind: "recycle", it: b };
     const p = nearest(posts, 1.8);
     if (p && p.to.length && K.wayfinding) return { kind: "guide", it: p };
+    const seat = nearest(seats, 1.7);
+    if (seat) return { kind: "rest", it: seat };
     const board = K.mapBoards && K.gwanakUI && K.gwanakUI.openMap && nearest(K.mapBoards.sites, 2);
     if (board) return { kind: "map", it: board };
     return null;
@@ -85,6 +89,7 @@ window.KRPG.onBuilt(K => {
       }
       if (w.kind === "recycle") { fresh(); return S.recycled[w.it.key] ? L("분리수거함 (오늘 정리함)", "Recycling bins (sorted today)") : L("분리수거하기", "Sort the recycling"); }
       if (w.kind === "map") return L("캠퍼스 안내도 보기", "Read the campus map");
+      if (w.kind === "rest") return L("잠깐 앉아 쉬기", "Sit and rest a while");
       return L("길 안내: ", "Guide to ") + name(postTarget(w.it));
     },
     interact() {
@@ -111,6 +116,20 @@ window.KRPG.onBuilt(K => {
         K.rpg.addXP(8, L("분리수거", "Recycling"));
         K.toast(L("종이, 캔, 플라스틱을 제자리에. 캠퍼스가 조금 깨끗해졌다.  +8 XP", "Paper, cans and plastic sorted. The campus is a little cleaner.  +8 XP"));
         K.emit("propAction", { kind: "recycle" });
+        return true;
+      }
+      if (w.kind === "rest") {
+        const now = Date.now();
+        if (now < restUntil) { K.toast(L("방금 쉬었어요. 조금 더 걸어 봐요.", "You just rested. Walk a little more.")); return true; }
+        restUntil = now + 20000;
+        const c = K.combat, before = c && c.hp;
+        if (c && c.hp > 0) c.applyHealth(Math.min(c.maxHp, c.hp + 15));
+        if (K.clock && K.clock.speed > 0) K.clock.advance(10);
+        const healed = c && c.hp > before ? L("  체력 +", "  HP +") + Math.round(c.hp - before) : "";
+        const LINES = [["바람이 시원하다.", "A cool breeze."], ["지나가는 거위를 구경했다.", "You watch a goose wander by."], ["하늘이 꽤 맑다.", "The sky is pretty clear."], ["다리가 조금 풀렸다.", "Your legs feel a little better."]];
+        const l = LINES[Math.floor(Math.random() * LINES.length)];
+        K.toast(L(`잠깐 앉아 10분 쉬었다. ${l[0]}`, `You sit for ten minutes. ${l[1]}`) + healed);
+        K.emit("propAction", { kind: "rest" });
         return true;
       }
       if (w.kind === "map") { K.gwanakUI.openMap(); K.emit("propAction", { kind: "map" }); return true; }
