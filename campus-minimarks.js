@@ -14,6 +14,7 @@
       const h = K.clock?.hour ?? 12, s = (h >= 19 || h < 5) && K.stargaze?.site?.(); if (s) out.push([s.x, s.z, "🔭", false]);
       const c = K.cluehunt?.target?.(); if (c) out.push([c.x, c.z, "🗺️", true]);
       const r = K.role?.target?.(); if (r) out.push([r.x, r.z, r.ic, true]);
+      for (const t of K.lostfound?.targets?.() || []) out.push([t.x, t.z, t.ic, true]);
       g.font = "13px system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
       for (const [x, z, ic, pin] of out) {
         let dx = (x - pos.x) * k, dz = (z - pos.z) * k; const d = Math.hypot(dx, dz);
