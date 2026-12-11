@@ -1,6 +1,6 @@
 /* campus-titles.js: 칭호 도감. 관악 RPG titles.js처럼 하던 일을 세어 재미있는 칭호를 주고, 하나를 골라 HUD 칭호 자리에 단다.
    - 다른 모듈을 고치지 않고 이벤트만 듣는다(fishCatch, legend, askWay, lostReturn, busk, lecture, sitcomEnd, radioRead, mysterySolved, worldEvent, photoContest, stargaze, quirk, pedTalk, specialTalk, bingoLine, dailyComplete, fishMiss, levelup).
-   - 칭호 32개, 등급 넷(흔함, 보통, 드묾, 전설) + 숨은 칭호 6개(조건 안 보임). 학기 도장판 칭호도 도감에 같이 보인다.
+   - 칭호 34개, 등급 넷(흔함, 보통, 드묾, 전설) + 숨은 칭호 6개(조건 안 보임). 학기 도장판 칭호도 도감에 같이 보인다.
    - 고른 칭호는 K.rpg.titleOf를 감싸서 HUD와 내 정보에 보인다(레벨업 알림은 그대로 레벨 칭호).
    저장 localStorage "kaist.titles.v1" {c:{카운터}, got:{id:시각}, eq}
    API: KRPG.titles = {open, list(), equip(id|null), count(key), state}  끄기: ?titles=0 */
@@ -39,6 +39,8 @@
     ["star", "u", ["밤하늘 관찰자", "Night Sky Watcher"], ["별보기 5번", "Stargaze 5 times"], "star", 5],
     ["bingo", "u", ["빙고 장인", "Bingo Artisan"], ["빙고 3줄", "Complete 3 bingo lines"], "bingo", 3],
     ["daily", "r", ["오늘의 KAIST 개근상", "Perfect Attendance"], ["오늘의 KAIST 7번 완료", "Finish Today's KAIST 7 times"], "daily", 7],
+    ["rally1", "u", ["도장 수집가", "Stamp Collector"], ["스탬프 랠리 코스 3개 완주", "Finish 3 stamp rally courses"], "rally", 3],
+    ["rally2", "l", ["캠퍼스 완주자", "Campus Finisher"], ["스탬프 랠리 코스 5개 모두 완주", "Finish all 5 stamp rally courses"], "rallyAll", 5],
     ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
     // 숨은 칭호
     ["miss", "u", ["물고기와 친구", "Friend of the Fish"], null, "fishMiss", 10, 1],
@@ -84,6 +86,7 @@
     K.on("bingoLine", () => bump("bingo"));
     K.on("dailyComplete", () => bump("daily"));
     K.on("levelup", e => setMax("level", e?.level || 0));
+    K.on("rallyDone", e => { if (e?.first) { bump("rally"); setMax("rallyAll", Object.keys(K.rally?.state?.done || {}).length); } });
     if (R) setTimeout(() => { setMax("level", R.levelOf?.(R.state.xp) || 0); check(true); }, 0);
     // HUD 칭호 자리
     const nameOf = id => { const t = T.find(x => x[0] === id); if (t) return P(t[2]); const sm = id?.startsWith("sem:") && K.semester?.titles?.()[+id.slice(4)]; return sm || null; };
