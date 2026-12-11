@@ -34,6 +34,7 @@
     chosung: { ev: "chosungRight", pts: 6, ic: "🔤", n: ["초성 퀴즈 정답", "Name quiz answer"] },
     quiz: { ev: "lectureQuiz", pts: 40, ic: "📝", n: ["주간 쪽지시험", "Weekly quiz"] },
     rally: { ev: "rallyDone", pts: 50, ic: "🏁", n: ["스탬프 랠리 완주", "Finish a stamp rally"] },
+    lab: { ev: "labGame", ok: e => e?.pass, pts: 15, ic: "🧑‍🔬", n: ["연구실 놀이 통과", "Pass a lab game"] },
     gig: { ev: "gig", pts: 12, ic: "💼", n: ["알바", "Part-time job"] },
     lecture: { ev: "lecture", pts: 15, ic: "🎓", n: ["강의 듣기", "Attend a lecture"] },
     level: { ev: "levelup", pts: 30, ic: "⬆️", n: ["레벨업", "Level up"] }
@@ -45,7 +46,7 @@
       titles: [["연못가 산책러", "Pondside Stroller"], ["밤하늘 관찰자", "Night Sky Watcher"], ["캠퍼스 사진가", "Campus Photographer"], ["연못과 별의 주인", "Keeper of Ponds and Stars"]] },
     { id: "mystery", ic: "🕵️", n: ["수수께끼의 학기", "A Semester of Mysteries"], fav: ["legend", "clue", "mystery", "sitcom", "worldev"],
       titles: [["소문 수집가", "Rumor Collector"], ["괴담 탐정", "Legend Detective"], ["캠퍼스 명탐정", "Campus Sleuth"], ["수수께끼 해결사", "Mystery Solver"]] },
-    { id: "fest", ic: "🎪", n: ["축제와 도전의 학기", "A Semester of Fests and Challenges"], fav: ["festival", "daily", "bingo", "role", "level", "lecture", "busk", "gig"],
+    { id: "fest", ic: "🎪", n: ["축제와 도전의 학기", "A Semester of Fests and Challenges"], fav: ["festival", "daily", "bingo", "role", "level", "lecture", "busk", "gig", "lab"],
       titles: [["축제 구경꾼", "Festival Goer"], ["도전 중독", "Challenge Addict"], ["빙고 장인", "Bingo Artisan"], ["축제의 주인공", "Star of the Festival"]] }
   ];
   let S = { sem: -1, pts: 0, tier: 0, day: -1, today: 0, titles: [], log: {} };
