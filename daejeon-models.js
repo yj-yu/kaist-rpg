@@ -157,7 +157,9 @@
       }
     }
     samples.sort((a, b) => a - b);
-    const grade = samples.length ? samples[Math.floor(samples.length * .25)] : ctx.grade;
+    // gradeQuantile: 길이 비탈진 곳은 모델마다 기준을 바꾼다(1이면 가장 높은 표본, 0이면 가장 낮은 표본).
+    const q = Math.min(1, Math.max(0, model.gradeQuantile ?? .25));
+    const grade = samples.length ? samples[Math.min(samples.length - 1, Math.floor(samples.length * q))] : ctx.grade;
     const top = model.build({
       p: ctx.p,
       frame: (ox, oz, a, lift = 0) => frame(ctx.out, ctx.palette, ox, oz, a, grade + lift),
