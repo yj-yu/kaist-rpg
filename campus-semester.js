@@ -51,6 +51,7 @@
     tour: { ev: "tourStop", pts: 10, ic: "🎫", n: ["시티 투어 정류장", "City tour stops"] },
     food: { ev: "foodStamp", pts: 10, ic: "🍲", n: ["동네 음식 맛보기", "Taste local food"] },
     market: { ev: "marketBuy", pts: 6, ic: "🧺", n: ["장날, 야시장 장보기", "Shop at markets"] },
+    cityfest: { ev: "cityFest", pts: 30, ic: "🎪", n: ["동네 주말 축제", "Neighborhood weekend fests"] },
     townvisit: { ev: "townVisit", pts: 15, ic: "🏘️", n: ["캠퍼스에 온 이웃 맞이", "Welcoming neighbors on campus"] },
     spat: { ev: "spatResolved", pts: 25, ic: "⚔️", n: ["다툼 중재", "Mediating fights"] },
     townintro: { ev: "townfolkIntro", pts: 30, ic: "🏘️", n: ["이웃에게 친구 소개", "Introducing friends to neighbors"] },
