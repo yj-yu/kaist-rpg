@@ -295,7 +295,7 @@
       }
       const building = {
         b, i: b.id, p, holes, box: [x0, z0, x1, z1], base, y0: base, top,
-        c: b.c || [(x0 + x1) / 2, (z0 + z1) / 2], floors: b.fl, model: !!modelTop
+        c: b.c || [(x0 + x1) / 2, (z0 + z1) / 2], floors: b.fl, model: !!modelTop && !models.find(b)?.storefronts
       };
       buildings.push(building);
       for (let iz = Math.floor(z0 / CELL); iz <= Math.floor(z1 / CELL); iz++) {
