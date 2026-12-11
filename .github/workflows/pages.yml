@@ -31,6 +31,7 @@ jobs:
           path: ${{ runner.temp }}/avatar-captures/
           if-no-files-found: ignore
           retention-days: 7
+      - uses: ./.github/actions/build-daejeon-pages
       - name: Leave dev files out of the site
         run: rm -rf .github server tests tools docs data HANDOFF.md CLAUDE.md
       - name: Configure multiplayer endpoint
@@ -63,3 +64,19 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: ${{ needs.build.outputs.artifact }}
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            /tools/check_daejeon_pages.py
+            /tools/prepare_daejeon_pages.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Check the published city map in twelve areas
+        env:
+          SITE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in 1 2 3 4 5; do
+            python tools/check_daejeon_pages.py "$SITE_URL" "$GITHUB_SHA" && exit 0
+            if [ "$attempt" -lt 5 ]; then sleep 8; fi
+          done
+          exit 1
