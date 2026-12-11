@@ -141,9 +141,13 @@
 
     function dispose(tile) {
       group.remove(tile.mesh);
+      for (const extra of Object.values(tile.extras || {})) {
+        try { extra?.dispose?.(); } catch (e) { console.warn("Daejeon tile layer dispose", e); }
+      }
+      // Layers mark shared geometry and materials with userData.shared.
       tile.mesh.traverse(mesh => {
-        mesh.geometry?.dispose();
-        mesh.material?.dispose();
+        if (!mesh.geometry?.userData?.shared) mesh.geometry?.dispose();
+        for (const m of [].concat(mesh.material || [])) if (!m.userData?.shared) m.dispose();
       });
     }
 
@@ -196,6 +200,13 @@
           const raw = dataKeys.has(name) ? await getJson(asset("tiles/" + name + ".json")) : {b:[],r:[]};
           data = {...raw,b:raw.b.filter(building => !footprintMask.overlapsBuilding(building.p))};
         }
+        // Extra tile layers (KaistDaejeonLayers) may fetch their own per-tile data.
+        const layers = window.KaistDaejeonLayers || [];
+        const layerData = current?.layerData || {};
+        await Promise.all(layers.filter(l => l.load && !(l.name in layerData)).map(l =>
+          Promise.resolve().then(() => l.load({K,tx,tz,key:name,root,detail})).catch(e => {
+            console.warn("Daejeon layer data", l.name, name, e); return null;
+          }).then(v => { layerData[l.name] = v; })));
         const turn = nextMesh.then(() => new Promise(resolve => requestAnimationFrame(resolve)));
         nextMesh = turn;
         await turn;
@@ -209,7 +220,16 @@
         if (active.has(name)) dispose(active.get(name));
         const boards = storefronts && data.s
           ? window.KaistDaejeonStorefronts.attach(data.s,buildings.buildings,hAt) : [];
-        const tile = {tx,tz,data,detail,mesh,buildings,roads,storefronts:boards,mini:current?.mini};
+        const tile = {tx,tz,data,detail,mesh,buildings,roads,storefronts:boards,mini:current?.mini,layerData,extras:{}};
+        for (const layer of layers) {
+          try {
+            const built = layer.build({K,T,tile,tx,tz,data,detail,hAt,roads,buildings,extra:layerData[layer.name],
+              size:index.tileSize,campus,outside});
+            if (!built) continue;
+            if (built.mesh) mesh.add(built.mesh);
+            tile.extras[layer.name] = built;
+          } catch (e) { console.warn("Daejeon layer failed", layer.name, name, e); }
+        }
         active.set(name,tile);
         failures.delete(name);
         group.add(mesh);
@@ -304,6 +324,9 @@
         return;
       }
       if (credit) credit.hidden = !outside(x,z);
+      for (const layer of window.KaistDaejeonLayers || []) {
+        if (layer.update) try { layer.update({K,active,now,player:K.player}); } catch (e) { console.warn("Daejeon layer update", layer.name, e); }
+      }
       storefronts?.update(K.player.pos,active,now);
       const wanted = nearby(x,z,K.mobile ? 2 : 3);
       const keep = new Set(wanted.map(tile => tile.key));
