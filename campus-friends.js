@@ -49,7 +49,11 @@ window.KRPG.onBuilt(K => {
     const w = where.get(pid); if (!w) return;
     goTo(w[2], w[3]);
   }
+  let travelAttempt = 0;
   function goTo(school, room, stillCurrent = () => true) {
+    // A later explicit friend-room choice supersedes any pending campus lookup.
+    const attempt = ++travelAttempt;
+    const current = () => attempt === travelAttempt && stillCurrent();
     if (school === S.id) {
       if (!room) { K.toast(L("친구가 이 캠퍼스에 있지만 방에는 없어요", "Your friend is here but not in a room")); return false; }
       // Room travel keeps the active identity and server, not unapplied form drafts.
@@ -64,7 +68,7 @@ window.KRPG.onBuilt(K => {
       return true;
     }
     return loadGames().then(list => {
-      if (!stillCurrent()) return false;
+      if (!current()) return false;
       const g = list.find(x => x.id === school);
       if (!g || !g.url || !K.travel) { K.toast(L("그 캠퍼스 주소를 찾지 못했어요", "Couldn't find that campus")); return false; }
       const u = new URL(g.url); if (room) { u.searchParams.set("room", room); u.searchParams.set("autojoin", "1"); }
@@ -72,7 +76,7 @@ window.KRPG.onBuilt(K => {
       K.travel.travelTo({ id: g.id, url: u.toString() });
       return true;
     }).catch(() => {
-      if (stillCurrent()) K.toast(L("캠퍼스로 이동하지 못했어요. 다시 시도해 주세요", "Could not travel to that campus. Please try again"));
+      if (current()) K.toast(L("캠퍼스로 이동하지 못했어요. 다시 시도해 주세요", "Could not travel to that campus. Please try again"));
       return false;
     });
   }

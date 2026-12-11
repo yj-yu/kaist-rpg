@@ -2250,7 +2250,7 @@ async function checkCampusPresence(source,URLImpl=URL){
 
 
 function checkFriendRoomIdentity(source){
- const i=source.indexOf("  function goTo("),j=source.indexOf("  async function copyInvite(",i);
+ const i=source.indexOf("  let travelAttempt = 0;"),j=source.indexOf("  async function copyInvite(",i);
  assert(i>=0&&j>i,"production friend room entry found");
  const section=source.slice(i,j);
  function run(state,active,draft,passport,room="friend-room",hasNet=true,endpoint="",accept=true){
@@ -2305,13 +2305,13 @@ function checkFriendRoomIdentity(source){
 async function checkFriendTravelRetry(source) {
  const section=(a,b)=>{const i=source.indexOf(a),j=source.indexOf(b,i);assert(i>=0&&j>i);return source.slice(i,j);};
  const loader=section("  function loadGames(","  const schoolName");
- const go=section("  function goTo(","  async function copyInvite(");
+ const go=section("  let travelAttempt = 0;","  async function copyInvite(");
  const invite=section("  function inviteCard(",'  K.on("friendDm"');
  function fixture(){
   const notices=[],visits=[],requests=[];let leaves=0;
   const build=new Function("fetch","URL","K","document",`
    let games=null, gamesRequest=null, card=null, cardT=0;
-   const HUB="https://example.test/",S={id:"kaist"},L=(a,b)=>a,schoolName=x=>x;
+   const HUB="https://example.test/",S={id:"kaist"},L=(a,b)=>a,schoolName=x=>x,$=()=>null,me=()=>({name:"친구"});
    const setTimeout=()=>1,clearTimeout=()=>{};
    ${loader.replace("  let gamesRequest = null;","")}
    ${go}
@@ -2319,10 +2319,11 @@ async function checkFriendTravelRetry(source) {
    return {loadGames,goTo,inviteCard,get card(){return card;}};
   `);
   const fetch=()=>new Promise((resolve,reject)=>requests.push({resolve,reject}));
-  const K={toast:x=>notices.push(x),net:{online:true,leave(){leaves++;}},travel:{travelTo:x=>visits.push(x)}};
+  const joins=[];
+  const K={toast:x=>notices.push(x),net:{online:true,leave(){leaves++;},join(x){joins.push(x);return true;}},travel:{travelTo:x=>visits.push(x)}};
   const document={body:{append(){}},createElement(){return {children:[],setAttribute(){},append(...x){this.children.push(...x);},remove(){this.removed=true;}};}};
   const f=build(fetch,URL,K,document);
-  return {f,notices,visits,requests,get leaves(){return leaves;}};
+  return {f,notices,visits,requests,joins,get leaves(){return leaves;}};
  }
  const list=[{id:"postech",url:"https://example.test/postech/"}];
  const ok={ok:true,json:async()=>({games:list})};
@@ -2350,6 +2351,27 @@ async function checkFriendTravelRetry(source) {
  assert.equal(z.f.card,current);assert.equal(z.leaves,0);assert.equal(z.visits.length,0);
  current.children[1].onclick();current.children[2].onclick();for(let i=0;i<12;i++)await Promise.resolve();
  assert.equal(z.f.card,null);assert.equal(z.leaves,0);assert.equal(z.visits.length,0);
+ // Two explicit choices may await the same campus-list request.
+ const a=fixture(),first=a.f.goTo("postech","old"),second=a.f.goTo("postech","new");
+ assert.equal(a.requests.length,1);
+ a.requests[0].resolve(ok);
+ assert.equal(await first,false,"superseded visit must not leave the current room");
+ assert.equal(await second,true);
+ assert.equal(a.leaves,1);assert.equal(a.visits.length,1);
+ assert.equal(a.visits[0].url,"https://example.test/postech/?room=new&autojoin=1");
+ // A local-room choice must also invalidate pending cross-campus travel.
+ const b=fixture(),pending=b.f.goTo("postech","old");
+ assert.equal(b.f.goTo("kaist","local"),true);
+ b.requests[0].resolve(ok);assert.equal(await pending,false);
+ assert.equal(b.joins.length,1);assert.equal(b.joins[0].room,"local");
+ assert.equal(b.leaves,0);assert.equal(b.visits.length,0);
+ // Superseding an invitation via the friend list must preserve the new choice.
+ const c=fixture();c.f.inviteCard("친구","postech","old");const invited=c.f.card;
+ invited.children[1].onclick();const chosen=c.f.goTo("postech","new");
+ c.requests[0].resolve(ok);assert.equal(await chosen,true);
+ for(let i=0;i<12;i++)await Promise.resolve();
+ assert.equal(c.visits.length,1);assert.equal(c.visits[0].url,"https://example.test/postech/?room=new&autojoin=1");
+ assert.equal(c.f.card,invited);assert.equal(invited.children[1].disabled,false);
 }
 
 function checkFriendInputFocus(source){
