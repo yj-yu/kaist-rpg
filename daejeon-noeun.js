@@ -250,6 +250,31 @@
     models[id] = {name: "노은역 " + name + " 출입구", en: "Noeun Station exit", at, minHeight: 0, floors: 1, height: 4, build: stationExit};
   }
 
+  /* 월드컵경기장역 출입구: 지도에 109 m² 같은 크기 상자 6개가 역 사거리 네 귀에 있다. 거리뷰
+     noeun-50(2026-10-29, 36.367,127.31794, 방위 0~270)에서 노은역과 같은 유리 지붕 출입구와
+     초록 테 승강기 상자가 보인다. */
+  for (const [id, la, lo] of [["kr:59:266:22", 36.367396, 127.317586], ["kr:59:266:23", 36.367177, 127.317298],
+    ["kr:59:266:24", 36.36661, 127.317189], ["kr:59:266:31", 36.366338, 127.317596],
+    ["kr:60:266:32", 36.367396, 127.318135], ["kr:60:266:34", 36.367168, 127.318453]]) {
+    models[id] = {name: "월드컵경기장역 출입구", en: "World Cup Stadium Station exit", at: [la, lo], minHeight: 0, floors: 1, height: 4, build: stationExit};
+  }
+
+  /* 반석역 출입구: 거리뷰 noeun-52(2026-10-28, 36.39219,127.3148, 방위 90)에서 낮은 석재 벽과
+     난간 위에 한쪽으로 둥글게 휜 금속 지붕(옆이 트임). 승강기는 유리 상자. */
+  function canopyExit(c) {
+    const r = window.KaistDaejeonModels.fit(c.p), f = c.frame(r.cx, r.cz, r.a), w = r.w / 2, d = r.d / 2;
+    const stone = 0xb9b5ad, metal = 0x8e979c, post = 0x9aa3a8, rail = 0x6b7377;
+    f.box(-w, w, 0, .9, -d, -d + .35, stone); f.box(-w, w, 0, .9, d - .35, d, stone);
+    f.box(w - .35, w, 0, .9, -d, d, stone);
+    for (let u = -w + .3; u <= w; u += Math.max(2, w)) for (const v of [-d + .2, d - .2]) f.box(u - .08, u + .08, .9, v < 0 ? 3.1 : 3.6, v - .08, v + .08, post);
+    f.box(-w, w, 1.75, 1.82, -d + .1, -d + .2, rail); f.box(-w, w, 1.75, 1.82, d - .2, d - .1, rail);
+    // 지붕은 긴 축을 따라 활처럼 휜다.
+    const K = 10, arc = (t, v) => [-w - .4 + (2 * w + .8) * t, 3.1 + .7 * Math.sin(Math.PI * t), v];
+    for (let k = 0; k < K; k++) both(f, [arc(k / K, -d - .3), arc((k + 1) / K, -d - .3), arc((k + 1) / K, d + .3), arc(k / K, d + .3)], metal);
+    return 4;
+  }
+  models["kr:59:260:46"] = {name: "반석역 출입구", en: "Banseok Station exit", at: [36.392276, 127.315273], minHeight: 0, floors: 1, height: 4, build: canopyExit};
+
   /* --- 롯데마트 노은점(지족역 동쪽). 거리뷰 noeun-08(2026-10-29, 36.38404,127.3201, 방위 90),
      noeun-26(2026-10-29, 36.38384,127.32079, 방위 45, 90): 서쪽 정면은 북쪽 끝 유리 원통 탑, 가운데
      흰 테두리 안 녹색 유리 커튼월(4개 층), 남쪽 끝은 노란 석재 탑과 옥상 간판 상자. 지도는 39 m,
