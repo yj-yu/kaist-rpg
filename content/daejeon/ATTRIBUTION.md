@@ -42,3 +42,7 @@ The per-building roof colours in `roofs/` were measured from [Esri World Imagery
 ## Street life
 
 `life/footfall.json` holds mean hourly boardings and alightings per Line 1 station on weekdays and weekends, derived by `tools/build_daejeon_footfall.py` from the Daejeon Transit Corporation [hourly ridership file](https://www.data.go.kr/data/15060591/fileData.do) (January to November 2026, KOGL Type 1). The game uses it for the time-of-day pedestrian curve and station crowds; neighbourhood differences are estimated from shop records, bus stops and land use.
+## 도시철도 시각표, 안내판, 단지 표지석 (metro.json, placesigns.json)
+- 도시철도 1호선: 대전교통공사_열차시각표(data.go.kr 15000960, 2025-08-31 기준, 평일과 휴일, 상하선), 대전교통공사_시간대별 승하차인원(15060591, 2026-01~11 평균). `tools/build_daejeon_metro.py`.
+- 관광명소: 대전광역시_관광명소(15075891). 문화재: 대전광역시_문화재 현황(15062640) 가운데 유적건조물, 기념물. 원본에 주소만 있어 같은 주소 상가정보(15083033) 가게 좌표나 [Overture places](https://docs.overturemaps.org/attribution/) 2026-11-18.0 이름으로 자리를 찾고, 300 m 안 길가에 안내판을 둔다(입구 자리는 추정). 영문 이름은 로마자 표기법 기본 규칙으로 옮겼다.
+- 아파트 단지: 단지 이름은 기존 건물 이름(Overture, © OpenStreetMap contributors), 동 수, 세대수, 사용승인 연도는 국토교통부 건축HUB 건축물대장 표제부(이름이 대전에서 한 법정동에만 있는 단지만). 표지석 자리는 단지 건물에서 가장 가까운 길가(추정). `tools/build_daejeon_place_signs.py`.
