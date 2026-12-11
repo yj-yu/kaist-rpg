@@ -250,6 +250,24 @@
       panel(.15,.85,H*.08,H*.76,.042,0x406668);
       panel(.06,.94,H*.77,H*.84,.10,0x5c7279);
       for (let x=.14;x<.86;x+=.072) panel(x,x+.018,0,H*.78,.23,profile.trim);
+    } else if (profile.kind==="conventionCenter") {
+      const glass=0x719391;
+      panel(0,1,0,H,.025,profile.wall);
+      panel(0,1,H*.22,H*.40,.06,glass);
+      for (let row=.45;row<.98;row+=.045) panel(0,1,H*row,H*row+.035,.057,0x969c96);
+      const a=role==="west" ? .17 : .04, b=role==="west" ? .64 : .39;
+      const bottom=role==="west" ? .47 : .56, top=role==="west" ? .96 : .73;
+      panel(a,b,H*bottom,H*top,.09,glass);
+      const bays=Math.round((b-a)*L/2.5);
+      for (let i=1;i<bays;i++) {
+        const x=a+(b-a)*i/bays;
+        panel(x-.075/L,x+.075/L,H*bottom,H*top,.12,profile.trim);
+      }
+      panel(a,b,H*(bottom+top)/2,H*(bottom+top)/2+.07,.12,profile.trim);
+      panel(0,1,H*.965,H,.34,profile.trim);
+      const at=(x,y,depth)=>[edge.x+edge.ux*x*L+edge.nx*depth,grade+y,edge.z+edge.uz*x*L+edge.nz*depth];
+      roofFace(out,[at(0,H,0),at(1,H,0),at(1,H,.9),at(0,H,.9)],palette(profile.trim));
+      roofFace(out,[at(0,H*.966,.9),at(1,H*.966,.9),at(1,H,.9),at(0,H,.9)],palette(profile.trim),edge);
     } else if (profile.kind === "hanbat") {
       const width = edge.length;
       const windowGlass = 0x344044;
@@ -343,7 +361,7 @@
       addRoof(T,out,ring,[],height,stone);
       for (const edge of edgesOf(ring)) {
         edgePanel(out,edge,0,edge.length,podium,height,0,connector ? glass : stone);
-        const bayCount=connector ? 5 : edge.length===x1-x0 ? 7 : 8;
+        const bayCount=connector ? 5 : Math.abs(edge.ux)>.9 ? 7 : 8;
         const rowCount=profile.tower.floors-profile.floors;
         const pitch=edge.length/bayCount;
         const rise=(height-podium-3)/rowCount;

@@ -2,6 +2,7 @@
 window.KaistDaejeonPhotoFacades = Object.freeze({
   "kr:71:269:71": {
     source:"https://www.daejeon.go.kr/drh/DrhContentsHtmlView.do?menuSeq=1845",
+    streetView:{date:"2026-11-11",lat:36.349067,lon:127.385330,pan:350},
     front:[.0701,.9975], kind:"cityHall",
     wall:0xd2d0c4, trim:0xc5cbc4, height:23, floors:5,
     tower:{height:98, floors:21, bounds:[
@@ -12,6 +13,7 @@ window.KaistDaejeonPhotoFacades = Object.freeze({
   },
   "kr:63:272:49": {
     source:"https://www.jbnews.com/news/articleView.html?idxno=1448152",
+    streetView:{date:"2026-10-29",lat:36.337032,lon:127.334435,pan:125},
     front:[-.7687,-.6396], kind:"cityMuseum",
     wall:0xc1c5c7, trim:0xd3d6d5, floors:3,
     sign:{id:"photo:daejeon-city-museum",label:"대전시립박물관",lettering:"#25373c",
@@ -27,6 +29,19 @@ window.KaistDaejeonPhotoFacades = Object.freeze({
       {at:[6112.4,3605.6],role:"wing"}
     ]
   },
+  "kr:73:264:7": {
+    source:"https://commons.wikimedia.org/wiki/File:Daejeon_Convention_Center_I.jpg",
+    streetView:{date:"2026-11-03",lat:36.374267,lon:127.391696,pan:357},
+    front:[.0034,.99999], kind:"conventionCenter",
+    wall:0xc8c8be, trim:0xddddcf, floors:4,
+    faces:[
+      {at:[2797.2,-524.2],role:"east"},
+      {at:[2715.1,-509],role:"west"}
+    ],
+    sign:{id:"photo:daejeon-convention-center",label:"DCC 대전컨벤션센터",lettering:"#e2e3da",
+      colors:[["D","#3456a2"],["CC","#da935f"],[" 대전컨벤션센터","#eee9d9"]],
+      width:18,height:2.4,aboveGround:22.1,position:.74,landmark:true}
+  },
   "kr:79:274:344": {
     source:"https://sungsimdang.co.kr/31/15",
     front:[-.9059,.4235], kind:"bakery",
@@ -35,6 +50,7 @@ window.KaistDaejeonPhotoFacades = Object.freeze({
   },
   "kr:80:273:229": {
     source:"https://commons.wikimedia.org/wiki/File:Q20919_Daejeon_Station_A01.jpg",
+    streetView:{date:"2026-10-29",lat:36.331935,lon:127.432731,pan:63},
     front:[-.921,.389], kind:"station",
     wall:0x677b83, trim:0xc5cbcb,
     sign:{id:"photo:daejeon-station",label:"대전역",background:"#31556b",width:5.2,

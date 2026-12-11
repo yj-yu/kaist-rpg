@@ -17,3 +17,27 @@ assert.equal(board.sign.name,"대전역");
 assert.ok(board.y>14 && board.y<20);
 assert.ok(Math.abs((board.sign.p[0]-front.x)*front.nx+(board.sign.p[1]-front.z)*front.nz)<.01);
 console.log("West plaza facade edge and reviewed station sign verified");
+
+const T = require("../three.min.js");
+vm.runInNewContext(fs.readFileSync(path.join(root,"daejeon-buildings.js"),"utf8"),{window});
+const render = (tile,id) => {
+  const b = require("../content/daejeon/tiles/"+tile+".json").b.find(building=>building.id===id);
+  const rendered = window.KaistDaejeonBuildings({T},[b],()=>2,true);
+  return {b, rendered, building:rendered.buildings[0]};
+};
+const hall = render("4_4","kr:71:269:71");
+const hallMesh = hall.rendered.mesh.getObjectByName("daejeon-building-facades");
+hallMesh.geometry.computeBoundingBox();
+assert.equal(hall.building.top,25,"city hall podium reaches 23 m above ground");
+assert.equal(hallMesh.geometry.boundingBox.max.y,100,"city hall tower reaches 98 m above ground");
+
+const dcc = render("5_-2","kr:73:264:7");
+const [dccBoard] = window.KaistDaejeonStorefronts.attach([],[dcc.building],()=>2);
+assert.equal(dccBoard.sign.name,"DCC 대전컨벤션센터");
+assert.ok(dccBoard.sign.p[0]>2767.7 && dccBoard.sign.n[1]>.99,"lettering faces Expo-ro from the east exhibition hall");
+assert.equal(dcc.building.floors,4);
+
+const hanbat = render("12_7","kr:79:272:274");
+assert.ok(hanbat.rendered.mesh.getObjectByName("daejeon-building-facades").geometry.index.count>600,
+  "both museum wings and the center portal receive observed geometry");
+assert.equal(hanbat.building.floors,2);

@@ -70,7 +70,18 @@
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
       ctx.font = "bold 32px " + loadedFont + "'Malgun Gothic', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', sans-serif";
-      ctx.fillText(sign.label || name,left+cellWidth/2,top+cellHeight/2+1,cellWidth-18);
+      if (sign.colors) {
+        const segments=sign.colors.map(([text,color])=>({text,color,width:ctx.measureText(text).width}));
+        const total=segments.reduce((sum,part)=>sum+part.width,0);
+        const scale=Math.min(1,(cellWidth-18)/total);
+        let x=left+(cellWidth-total*scale)/2;
+        ctx.textAlign="left";
+        for (const {text,color,width} of segments) {
+          ctx.fillStyle=color;
+          ctx.fillText(text,x,top+cellHeight/2+1,width*scale);
+          x+=width*scale;
+        }
+      } else ctx.fillText(sign.label || name,left+cellWidth/2,top+cellHeight/2+1,cellWidth-18);
     }
 
     function update(pos, tiles, now) {
