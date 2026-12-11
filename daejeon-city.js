@@ -31,7 +31,7 @@
     const group = new T.Group();
     group.name = "daejeon-city";
     scene.add(group);
-    const active = new Map(), jobs = new Map(), failures = new Map();
+    const active = new Map(), jobs = new Map(), failures = new Map(), preloading = new Set();
     let index, dataKeys, elevation, cover, opening, retryIndex = 0;
     let nextUpdate = 0, nextMesh = Promise.resolve();
     const asset = file => new URL(file + "?v=" + index.version, root);
@@ -134,6 +134,43 @@
       });
     }
 
+    function miniTile(tile) {
+      const {tx,tz,data} = tile, size = index.tileSize;
+      const canvas = Object.assign(document.createElement("canvas"), {width:160,height:160});
+      const ctx = canvas.getContext("2d"), scale = canvas.width / size;
+      const x0 = tx * size, z0 = tz * size;
+      ctx.scale(scale,scale);
+      ctx.translate(-x0,-z0);
+      ctx.beginPath();
+      ctx.rect(x0,z0,size,size);
+      const a = Math.max(x0,campus[0]), b = Math.max(z0,campus[1]);
+      const c = Math.min(x0+size,campus[2]), d = Math.min(z0+size,campus[3]);
+      if (c > a && d > b) ctx.rect(a,b,c-a,d-b);
+      ctx.clip("evenodd");
+      const step = index.terrain.step;
+      for (let z=z0; z<z0+size; z+=step) for (let x=x0; x<x0+size; x+=step) {
+        const land = coverAt(x+step/2,z+step/2);
+        ctx.fillStyle = land === 80 ? "#84b5c0" : land === 10 ? "#dbe8d1" : "#e8efe0";
+        ctx.fillRect(x,z,step,step);
+      }
+      ctx.lineJoin = ctx.lineCap = "round";
+      for (const road of data.r) {
+        ctx.beginPath();
+        road.p.forEach(([x,z],i) => i ? ctx.lineTo(x,z) : ctx.moveTo(x,z));
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = Math.max(4,road.tags.width);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#b9b9b0";
+      ctx.beginPath();
+      for (const bld of data.b) {
+        bld.p.forEach(([x,z],i) => i ? ctx.lineTo(x,z) : ctx.moveTo(x,z));
+        ctx.closePath();
+      }
+      ctx.fill();
+      return canvas;
+    }
+
     function load(tx, tz, detail) {
       const name = key(tx,tz);
       const current = active.get(name);
@@ -153,7 +190,7 @@
         if (land) mesh.add(land);
         mesh.add(buildings.mesh,roads.mesh);
         if (active.has(name)) dispose(active.get(name));
-        const tile = {data,detail,mesh,buildings,roads};
+        const tile = {tx,tz,data,detail,mesh,buildings,roads,mini:current?.mini};
         active.set(name,tile);
         failures.delete(name);
         group.add(mesh);
@@ -203,8 +240,24 @@
       async prepare(x,z) {
         if (!(await open()) || !eligible(x,z)) return false;
         // Neighbors can own buildings or wide carriageways spanning a tile edge.
-        await Promise.all(nearby(x,z,1).map(tile => load(tile.tx,tile.tz,tile.distance<=1)));
-        return ready(x,z);
+        const requested = nearby(x,z,1);
+        for (const tile of requested) preloading.add(tile.key);
+        try {
+          await Promise.all(requested.map(tile => load(tile.tx,tile.tz,tile.distance<=1)));
+          return ready(x,z);
+        } finally {
+          for (const tile of requested) preloading.delete(tile.key);
+        }
+      },
+      drawMini(ctx,pos,scale,radius) {
+        if (!elevation) return;
+        const size = index.tileSize;
+        for (const tile of active.values()) {
+          const dx = tile.tx * size - pos.x, dz = tile.tz * size - pos.z;
+          if (dx > radius || dz > radius || dx+size < -radius || dz+size < -radius) continue;
+          tile.mini ??= miniTile(tile);
+          ctx.drawImage(tile.mini,dx*scale,dz*scale,size*scale,size*scale);
+        }
       },
       active,
     };
@@ -222,6 +275,7 @@
     };
     K.buildingAt = (x,z,...rest) => !elevation || !outside(x,z)
       ? campusBuilding(x,z,...rest) : look(x,z,"buildings");
+    const credit = document.getElementById('daejeon-attribution');
     K.onFrame((_, now) => {
       if (now < nextUpdate || !K.player) return;
       nextUpdate = now + 120;
@@ -230,9 +284,10 @@
         if (!within(x,z,campus,K.mobile ? 650 : 800)) void open();
         return;
       }
+      if (credit) credit.hidden = !outside(x,z);
       const wanted = nearby(x,z,K.mobile ? 2 : 3);
       const keep = new Set(wanted.map(tile => tile.key));
-      for (const [name,tile] of active) if (!keep.has(name)) {
+      for (const [name,tile] of active) if (!keep.has(name) && !preloading.has(name)) {
         dispose(tile);
         active.delete(name);
       }
