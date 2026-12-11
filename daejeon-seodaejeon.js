@@ -437,6 +437,57 @@
   };
   models["kr:72:271:235"] = {name: "롯데백화점 대전점(겹친 조각)", minHeight: 0, height: 1, build: () => .01};
 
+  /* --- BMK빌딩(유천동, 계백로): 1층 유리 매장(가전 매장 간판), 2층 유리 띠, 3~7층 베이지, 갈색 세로 줄무늬 석재에
+     좁은 세로창, 꼭대기 층이 조금 내민다. 지도 39.5 m 11층 → 거리뷰 기준 7층 약 29 m. 지역 틀: u 동쪽, -v 북쪽(정면).
+     거리뷰 seodaejeon-w469925515-0(2026-11-03, 방위 182), -1(2026-11-04, 방위 280). */
+  models["kr:75:276:139"] = {
+    name: "BMK빌딩", en: "BMK Building", at: [36.31986, 127.40506], minHeight: 5, floors: 7, height: 29,
+    build(c) {
+      const f = c.frame(3956.8, 5540.5, -17.97 * deg), beige = 0xa99f92, brown = 0x857565, glass = 0x48606e, roof = 0x8f8c86;
+      f.box(-37, 37, 0, 5.2, -22, 22, 0x6f7c84, roof);
+      f.box(-37.5, 37.5, 5.2, 9.2, -22.5, 22.5, glass, roof);
+      for (const s of f.sides(-37.5, 37.5, -22.5, 22.5)) f.grid(s.side, s.plane, s.s0, s.s1, 5.4, 9, Math.round((s.s1 - s.s0) / 1.6), 1, .9, .9, .04, 0x7795a6);
+      f.box(-37.5, 37.5, 9.2, 25, -22.5, 22.5, beige, roof);
+      f.box(-38.6, 38.6, 25, 29, -23.6, 23.6, beige, roof);
+      for (const s of f.sides(-37.5, 37.5, -22.5, 22.5)) {
+        const n = Math.round((s.s1 - s.s0) / 3.2);
+        for (let i = 0; i < n; i++) { // 석재 판 사이 좁은 세로창, 몇 칸마다 짙은 판
+          const x = s.s0 + (s.s1 - s.s0) * (i + .5) / n;
+          if (i % 5 === 2) f.panel(s.side, s.plane, x - 1.1, x + 1.1, 9.4, 24.8, .04, brown);
+          f.panel(s.side, s.plane, x - .28, x + .28, 10, 24.2, .06, 0x4f5d66);
+        }
+        for (const y of [13.2, 17.2, 21.2]) f.panel(s.side, s.plane, s.s0, s.s1, y - .08, y + .08, .05, 0xb3a48e);
+        f.panel(s.side, s.plane, s.s0 + 1, s.s1 - 1, 0, 3.6, .06, 0x3f5260); // 1층 유리
+      }
+      f.panel("-v", -22.5, -30, -6, 3.7, 5.1, .2, 0xc42b2f); // 매장 간판 띠
+      f.box(-12, 12, 29, 32.5, -6, 6, 0xa7a299, roof);
+      return 32.5;
+    }
+  };
+
+  /* --- KT문화빌딩(용두동): 청색 반사 유리 커튼월 칸과 회백색 석재 칸이 번갈아 서는 7층, 1층 출입구 계단.
+     지도 35 m 10층 → 7층 약 28 m. 지역 틀: u 북서쪽, +v 북동쪽(정면). 거리뷰 seodaejeon-w768045622-0
+     (2026-11-04, 방위 192), -1(2026-11-04, 방위 93). */
+  models["kr:76:276:49"] = {
+    name: "KT문화빌딩", en: "KT Munhwa Building", at: [36.32118, 127.41358], minHeight: 5, floors: 7, height: 28,
+    build(c) {
+      const f = c.frame(4709.2, 5406.6, -132.74 * deg), stone = 0xd3d2cb, glass = 0x3e6d9c, roof = 0x8d8f8c;
+      f.box(-30.5, 30.5, 0, 28, -23.2, 23.2, stone, roof);
+      for (const s of f.sides(-30.5, 30.5, -23.2, 23.2)) {
+        const span = s.s1 - s.s0, bays = Math.max(3, Math.round(span / 9));
+        for (let i = 0; i < bays; i++) {
+          const a = s.s0 + span * i / bays, b = s.s0 + span * (i + 1) / bays;
+          if (i % 2 === 0) { f.panel(s.side, s.plane, a + .6, b - .6, 4.6, 27, .12, glass); f.grid(s.side, s.plane, a + .6, b - .6, 4.6, 27, 3, 6, .97, .97, .16, 0x5684b2); }
+          else f.grid(s.side, s.plane, a + .8, b - .8, 4.6, 26.4, 2, 6, .5, .55, .05, 0x4a5d6c);
+        }
+        f.panel(s.side, s.plane, s.s0, s.s1, 0, 4.2, .05, 0x9fa3a3);
+        f.panel(s.side, s.plane, s.s0, s.s1, 27.2, 28.4, .15, 0xe4e3de);
+      }
+      f.box(-8, 8, 28, 31.5, -8, 8, 0xb9b8b1, roof);
+      return 31.5;
+    }
+  };
+
   const queue = window.KaistCityOverrides || (window.KaistCityOverrides = []);
   if (window.KaistDaejeonModels) window.KaistDaejeonModels.register({models, heights});
   else queue.push({models, heights});
