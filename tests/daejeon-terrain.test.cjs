@@ -36,7 +36,15 @@ const approx=(a,b,eps=2e-3)=>assert.ok(Math.abs(a-b)<=eps,JSON.stringify({a,b,ep
 
   const station=[6303.4,3735.6,6811.3,4233.9], adjacent=[6811.3,3735.6,7319.2,4233.9];
   approx(dem.elevation(6557.35,3984.75),55.0140625,1e-5);approx(heightAt(6557.35,3984.75),55.0140625-base);
-  const masks=[station,adjacent,[east-35,south-25,east+108,south+103]];
+  // Southern tile 86_305 has 236 source buildings and was entirely beyond the old DEM.
+  const southern=[9350.9,19681.4,9858.8,20179.7];
+  const manifest=JSON.parse(file("content/daejeon/manifest.json"));
+  for(const region of manifest.regions) for(const tile of region.chunks){
+    const [l,t,r,b]=tile.bounds;
+    assert.ok(dem.contains(l,t) && dem.contains(r,b), "DEM does not cover "+tile.file);
+  }
+  assert.ok(dem.contains(southern[0],southern[1]) && dem.contains(southern[2],southern[3]));
+  const masks=[station,adjacent,southern,[east-35,south-25,east+108,south+103]];
   let triangles=0;
   function validate(bounds) {
     const mesh=dem.createGround(K,bounds,heightAt);
