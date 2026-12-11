@@ -17,6 +17,12 @@ module.exports = async ({ browser, base, out }) => {
   const r = await page.evaluate(() => ({ s: KRPG.firststeps.state, xp: KRPG.rpg.state.xp, btn: document.getElementById("hx-firststeps")?.hidden }));
   console.log(JSON.stringify(r));
   if (!r.s.finished || Object.keys(r.s.done).length !== 5) throw Error("not finished");
-  if (r.btn === false) throw Error("button should hide");
+  if (r.btn !== false) throw Error("button should stay for second steps");
+  // 두 번째 걸음
+  await page.evaluate(() => KRPG.firststeps.open());
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/firststeps-2.png` });
+  const r2 = await page.evaluate(() => { document.getElementById("firststeps").close(); for (const ev of ["lecture", "busk", "rallyStamp", "chosung"]) KRPG.emit(ev, {}); KRPG.emit("sitcomEnd", { fresh: true }); return { s: KRPG.firststeps.state, btn: document.getElementById("hx-firststeps")?.hidden }; });
+  if (!r2.s.finished2 || r2.btn === false) throw Error("second steps " + JSON.stringify(r2));
   if (errs.length) throw Error("errors: " + errs.join(" | "));
 };
