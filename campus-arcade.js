@@ -74,9 +74,26 @@ K.onBuilt(()=>{
   time.textContent=Math.max(0,Math.ceil(s.limit-s.time))+" s";
   if(s.status!=="playing"){
    if(timer!==null){clearInterval(timer);timer=null;}
-   if(phase==="finished")return;phase="finished";const won=s.status==="won",xp=won?pay():0;
+   if(phase==="finished")return;phase="finished";const won=s.status==="won";
+   const before=won&&outdoor(g)&&K.campusStories?.status().active;
+   const xp=won?pay():0;
    msg.textContent=won?(xp?L("성공! +","Cleared! +")+xp+" XP":L("성공! 오늘의 반복 XP 한도에 도달했어요.","Cleared! Daily repeat XP limit reached.")):L("이번 도전은 끝났어요. 다시 도전해 보세요.","Round over. Try again.");
-   board.replaceChildren(el("div",won?"🏆":"↻","ka-celebrate"),btn(L("다시 도전","Play again"),()=>begin(g.id),"ka-primary"),btn(L("다른 게임","Other games"),()=>{close();if(g.lab)K.gwanakUI?.openLab?.(g.lab);else if(g.club)K.gwanakUI?.openMenu("clubs");else if(outdoor(g))K.gwanakUI?.openMenu("arcade");else openRoom();}));return;
+   board.replaceChildren(el("div",won?"🏆":"↻","ka-celebrate"),btn(L("다시 도전","Play again"),()=>begin(g.id),"ka-primary"),btn(L("다른 게임","Other games"),()=>{close();if(g.lab)K.gwanakUI?.openLab?.(g.lab);else if(g.club)K.gwanakUI?.openMenu("clubs");else if(outdoor(g))K.gwanakUI?.openMenu("arcade");else openRoom();}));
+   if(before?.game===g.id){
+    const next=K.campusStories.status().active;
+    if(next?.id===before.id&&next.step===before.step+1&&next.building===before.building&&!next.game){
+     const talk=btn(L("결과 보고: ","Report back to ")+next.npc,()=>{
+      const current=K.campusStories.status().active;
+      if(current?.id!==next.id||current.step!==next.step||!at(g))return;
+      close();
+      K.openCard(next.building,R.visit(next.building));
+      // Building cards attach their story controls after the visit listeners finish.
+      queueMicrotask(()=>document.querySelector("#campus-story-card button")?.focus());
+     },"ka-primary");
+     board.querySelector("button").before(talk);
+    }
+   }
+   return;
   }
   const reveal=s.revealUntil!=null&&s.time<s.revealUntil;
   const mode=s.type==="sequence"||s.type==="order"?(reveal?"reveal":"input"):s.type;
