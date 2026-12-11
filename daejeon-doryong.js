@@ -315,6 +315,51 @@
     }
   };
 
+  /* ---------- 롯데시티호텔 대전 ----------
+     거리뷰 dr-lotte-s(2026-11-03, 방위 330~30): 회베이지 석재 격자 벽에 세로로 긴 창이 두 칸씩, 가운데
+     세로 유리 틈, 1층은 짙은 유리 로비와 석재 기둥. 높이는 지도 값(77 m) 유지. */
+  models["kr:73:264:2"] = {
+    name: "롯데시티호텔 대전", en: "Lotte City Hotel Daejeon", at: [36.376207, 127.393062], minHeight: 30, floors: 22, height: 77,
+    build(c) {
+      const r = fit(c.p, 0), f = c.frame(r.cx, r.cz, 0), W = r.w / 2, D = r.d / 2;
+      const stone = 0xc2bcb2, joint = 0xa9a39a, glass = 0x4d5a62, slot = 0x6d8794, roof = 0x8e8c86, lobby = 6, H = 77, fl = (H - lobby - 2) / 21;
+      f.box(-W, W, 0, H, -D, D, stone, roof);
+      for (const s of f.sides(-W, W, -D, D)) {
+        const span = s.s1 - s.s0, mid = (s.s0 + s.s1) / 2;
+        f.panel(s.side, s.plane, s.s0 + .4, s.s1 - .4, .2, lobby - .6, .05, glass);
+        f.grid(s.side, s.plane, s.s0 + 1, mid - 1.6, lobby + .5, H - 2, Math.round((span / 2 - 2.6) / 1.7), 21, .55, .72, .04, glass);
+        f.grid(s.side, s.plane, mid + 1.6, s.s1 - 1, lobby + .5, H - 2, Math.round((span / 2 - 2.6) / 1.7), 21, .55, .72, .04, glass);
+        f.panel(s.side, s.plane, mid - 1.3, mid + 1.3, lobby, H - 1, .03, slot);
+        for (let y = lobby; y < H - 2; y += fl * 3) f.panel(s.side, s.plane, s.s0, s.s1, y - .15, y + .15, .06, joint);
+      }
+      f.box(-W * .4, W * .4, H, H + 4, -D * .4, D * .4, joint, roof);
+      return H + 4;
+    }
+  };
+
+  /* ---------- 대전MBC ----------
+     거리뷰 dr-mbc-s(2026-11-03, 방위 330~30), dr-mbc-far(방위 30): 남쪽으로 둥글게 휜 파란 유리 본관(약
+     11층), 서북쪽 짙은 청색 세로 코어 위 격자 송신탑. 높이는 본관 44 m, 코어 58 m, 탑 끝 약 78 m로 판독. */
+  models["kr:73:264:5"] = {
+    name: "대전MBC", en: "Daejeon MBC", at: [36.375956, 127.397105], minHeight: 20, floors: 11, height: 44,
+    build(c) {
+      const glass = 0x7097c2, mull = 0xc6d4e2, core = 0x2c3f77, roof = 0x8c9196, mast = 0xb9bec4, H = 44;
+      prism(c, c.p, 0, H, glass, roof);
+      eachFace(c, c.p, face => {
+        const {len} = face;
+        for (let y = 5; y < H; y += 3.9) face.panel(0, len, y - .2, y + .2, .25, mull);
+        face.grid(0, len, 0, H, Math.max(1, Math.round(len / 1.6)), 1, .05, 1, .08, mull);
+      }, 3);
+      // 서북쪽 코어와 송신탑.
+      // 코어 자리는 지도 외곽선(kr:73:264:5)의 서쪽 변에 걸친 점.
+      const g = c.frame(3225, -672, 0);
+      g.box(-3.5, 3.5, 0, H + 14, -5, 5, core, roof);
+      g.box(-1.2, 1.2, H + 14, H + 34, -1.2, 1.2, mast, false);
+      for (let y = H + 16; y < H + 34; y += 4) g.box(-1.6, 1.6, y, y + .4, -1.6, 1.6, mast, mast);
+      return H + 34;
+    }
+  };
+
   const overrides = {models, heights};
   if (window.KaistDaejeonModels) window.KaistDaejeonModels.register(overrides);
   else (window.KaistCityOverrides ||= []).push(overrides);
