@@ -336,7 +336,8 @@
   }`);
     };
     mat.customProgramCacheKey = () => "daejeon-facade-v1";
-    if (K.onFrame) K.onFrame(() => { const s = K.sun ? K.sun.intensity : 1; night.value = Math.max(0, 1 - Math.min(1, s / .78)); });
+    // 해 밝기에서 밤 정도를 그릴 때마다 읽는다(onFrame 고리를 따로 쓰지 않음).
+    Object.defineProperty(night, "value", { get: () => { const s = K.sun ? K.sun.intensity : 1; return Math.max(0, 1 - Math.min(1, s / .78)); }, set() {} });
     const result = { material: mat, texture, night };
     cache.set(K, result);
     return result;
@@ -405,7 +406,7 @@
       for (const [key, slot] of names) { const [text, ink] = key.split("|"); paintName(slot, text, ink); }
       texture.needsUpdate = true;
     });
-    if (K.onFrame) K.onFrame(() => { const s = K.sun ? K.sun.intensity : 1; mat.emissiveIntensity = .75 * Math.max(0, 1 - Math.min(1, s / .78)); });
+    Object.defineProperty(mat, "emissiveIntensity", { get: () => { const s = K.sun ? K.sun.intensity : 1; return .75 * Math.max(0, 1 - Math.min(1, s / .78)); }, set() {}, configurable: true });
     const result = { material: mat, texture, words: WORDS.length, vwords: VWORDS.length, nameSlot };
     signCache.set(K, result);
     return result;
