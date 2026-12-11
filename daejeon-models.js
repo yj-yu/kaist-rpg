@@ -158,11 +158,29 @@
     }
     samples.sort((a, b) => a - b);
     const grade = samples.length ? samples[Math.floor(samples.length * .25)] : ctx.grade;
+    const world = frame(ctx.out, ctx.palette, 0, 0, 0, grade);
+    // Edges of the mapped outline with their outward normal (outline is counterclockwise).
+    const edges = edgesOf(ctx.p).map(e => ({...e, ux: (e.ex - e.x) / e.len, uz: (e.ez - e.z) / e.len,
+      nx: (e.ez - e.z) / e.len, nz: -(e.ex - e.x) / e.len}));
+    /* Panel on an outline edge: s0..s1 metres along it, y above the ground floor, pushed out by depth. */
+    function edgePanel(e, s0, s1, y0, y1, depth, color) {
+      if (s1 <= s0 || y1 <= y0) return;
+      const at = s => [e.x + e.ux * s + e.nx * depth, e.z + e.uz * s + e.nz * depth];
+      const [ax, az] = at(s0), [bx, bz] = at(s1);
+      world.quad([[ax, y0, az], [bx, y0, bz], [bx, y1, bz], [ax, y1, az]], color, [e.nx, 0, e.nz]);
+    }
+    function roof(y, color, ring = ctx.p) {
+      const T = window.THREE, flat = ring.map(([x, z]) => new T.Vector2(x, z));
+      for (const [i, j, k] of T.ShapeUtils.triangulateShape(flat, []))
+        world.quad([[ring[i][0], y, ring[i][1]], [ring[j][0], y, ring[j][1]], [ring[k][0], y, ring[k][1]]], color, [0, 1, 0]);
+    }
     const top = model.build({
       p: ctx.p,
       frame: (ox, oz, a, lift = 0) => frame(ctx.out, ctx.palette, ox, oz, a, grade + lift),
       grade,
-      detail: ctx.detail
+      detail: ctx.detail,
+      edges, edgePanel, roof,
+      walls(y0, y1, color, depth = 0) { for (const e of edges) edgePanel(e, 0, e.len, y0, y1, depth, color); }
     });
     // Close the gap between the lowest terrain point and the ground floor.
     if (grade - ctx.base > .05) {
