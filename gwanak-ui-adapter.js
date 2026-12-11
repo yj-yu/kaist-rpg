@@ -250,7 +250,7 @@ K.onBuilt(()=>{
  $("gk-menu-close").addEventListener("click",closeMenu);menu.addEventListener("click",e=>{if(e.target===menu)closeMenu();});
  // Large map based on the same public campus.json geometry used by the 3D world.
  const map=document.createElement("dialog");map.id="kaist-map";map.setAttribute("aria-label",L("KAIST 캠퍼스 지도","KAIST campus map"));
- map.innerHTML='<div class="map-head"><strong>'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물 이름, 번호, 도로명주소 검색","Search building, code or street address")+'"><button type="button" id="gk-map-interiors" aria-pressed="false">'+L("실내 입장","Enterable")+'</button><button type="button" id="gk-map-close" autofocus aria-label="'+L("지도 닫기","Close map")+'">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("드래그로 이동하고 두 손가락이나 휠로 확대하세요.","Drag to pan. Pinch or scroll to zoom.")+'</p>';
+ map.innerHTML='<div class="map-head"><strong>'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물 이름, 번호, 도로명주소 검색","Search building, code or street address")+'"><button type="button" id="gk-map-interiors" aria-pressed="false">'+L("실내 입장","Enterable")+'</button><button type="button" id="gk-map-close" autofocus aria-label="'+L("지도 닫기","Close map")+'">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("드래그하거나 지도에 초점을 두고 방향키로 이동하세요. 두 손가락이나 휠로 확대할 수 있습니다.","Drag to pan, or focus the map and use the arrow keys. Pinch or scroll to zoom.")+'</p>';
  document.body.append(map);const cv=$("gk-map-canvas"),ctx=cv.getContext("2d"),results=$("gk-map-results"),search=$("gk-map-search");
  const interiorsButton=$("gk-map-interiors");
  const entrances=new Map(K.interiors.entries.map(e=>[e.building,e]));
@@ -332,6 +332,19 @@ K.onBuilt(()=>{
  function focusDestination(B,c,label){openMap();if(map.open&&c)choose(B,c,label);}
  $("gk-map-close").addEventListener("click",()=>map.close());map.addEventListener("close",()=>{if(map.open)return;selected=null;selectedPoint=null;drag=null;if(!menu.open)resumeOverlay();});
  expand.addEventListener("click",openMap);mini.addEventListener("click",openMap);
+ cv.tabIndex=0;
+ cv.setAttribute("aria-label",L("캠퍼스 지도, 방향키로 이동","Campus map, use arrow keys to pan"));
+ cv.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown");
+ const panKeys=new Map([["ArrowLeft",[-1,0]],["ArrowRight",[1,0]],["ArrowUp",[0,-1]],["ArrowDown",[0,1]]]);
+ cv.addEventListener("keydown",e=>{
+  const step=panKeys.get(e.key);
+  if(!step || !map.open || e.ctrlKey || e.altKey || e.metaKey)return;
+  e.preventDefault();
+  if(!view)initView();
+  const distance=64/view.s;
+  view.x+=step[0]*distance;view.z+=step[1]*distance;
+  requestMapDraw();
+ });
  cv.addEventListener("pointerdown",e=>{
   if(!map.open || e.button!==0)return;
   const finger={id:e.pointerId,type:e.pointerType,x:e.clientX,y:e.clientY};

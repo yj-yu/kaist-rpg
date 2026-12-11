@@ -17,9 +17,10 @@
     const ringGeo = new T.RingGeometry(.8, 1, 24); ringGeo.rotateX(-Math.PI / 2);
     const rings = Array.from({ length: 8 }, () => { const m = new T.Mesh(ringGeo, new T.MeshBasicMaterial({ color: 0xdfeefa, transparent: true, opacity: 0, depthWrite: false })); m.visible = false; m.userData.t = 9; K.scene.add(m); return m; });
     let ri = 0, fly = null;
-    const facing = () => { const y = K.player.cam.yaw; return [Math.sin(y), Math.cos(y)]; };
+    // The chase camera orbits behind the player along +Z. Both camera modes look toward -Z.
+    const facing = () => { const y = K.player.cam.yaw; return [-Math.sin(y), -Math.cos(y)]; };
     const water = (x, z) => N.inPond(x, z);
-        function canThrow() {
+    function canThrow() {
       const P = K.player?.pos; if (!P || K.inside || K.vehicles?.active || fly) return false;
       if (water(P.x, P.z) != null) return false;
       const [fx, fz] = facing(); return water(P.x + fx * 3, P.z + fz * 3) != null || water(P.x + fx * 5, P.z + fz * 5) != null;

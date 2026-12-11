@@ -86,13 +86,24 @@ module.exports = async ({browser,base,out}) => {
     // Approach a shared edge; neighbours are promoted without downloading another copy.
     stream.update(b[2]-10,cz);await stream.whenIdle();
     const edge=stream.stats,edgeReady=stream.readyAt(b[2]+1,cz);
+    // Both points exceed the 20 m input throttle. Passing the promotion
+    // distance back and forth should retain the near mesh until 220 m away.
+    stream.update(b[2]-165,cz);await stream.whenIdle();
+    const beforeTurns=stream.stats;
+    for(let i=0;i<5;i++){
+      stream.update(b[2]-195,cz);await stream.whenIdle();
+      stream.update(b[2]-165,cz);await stream.whenIdle();
+    }
+    const afterTurns=stream.stats;
+    stream.update(b[2]-230,cz);await stream.whenIdle();
+    const demoted=!stream.readyAt(b[2]+1,cz),afterDeparture=stream.stats;
     stream.update(-1e6,-1e6);await stream.whenIdle();
     const evicted=stream.stats,empty=!stream.buildingAt(...buildings[0].c);
     stream.update(cx,cz);stream.update(-1e6,-1e6);stream.update(cx,cz);
     await stream.whenIdle();
     const restored=stream.stats,again=stream.readyAt(cx,cz);
     stream.dispose();await stream.whenIdle();
-    return {ready,resident,stationWedge,hit,calls,triangles,picture,edge,edgeReady,evicted,empty,restored,again,
+    return {ready,resident,stationWedge,hit,calls,triangles,picture,edge,edgeReady,beforeTurns,afterTurns,demoted,afterDeparture,evicted,empty,restored,again,
       final:stream.stats,groupReleased:!scene.getObjectByName("daejeon-city-stream"),warmupMs,cpu};
   },{cx,cz,b,buildings:chunk.b,haveDem,actual});
   fs.writeFileSync(path.join(out,"daejeon-station-stream.png"),Buffer.from(result.picture,"base64"));
@@ -113,6 +124,11 @@ module.exports = async ({browser,base,out}) => {
   assert.ok(result.triangles>0);
   assert.ok(result.edge.near>result.resident.near && result.edge.downloads===result.resident.downloads);
   assert.equal(result.edgeReady,true);
+  assert.equal(result.afterTurns.builds,result.beforeTurns.builds);
+  assert.equal(result.afterTurns.releases,result.beforeTurns.releases);
+  assert.equal(result.afterTurns.downloads,result.beforeTurns.downloads);
+  assert.equal(result.demoted,true);
+  assert.ok(result.afterDeparture.releases>result.afterTurns.releases);
   assert.equal(result.evicted.geometry,0);
   assert.equal(result.empty,true);
   assert.equal(result.again,true);

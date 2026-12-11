@@ -1,5 +1,5 @@
 {
- "about": "KAIST 특수 인물 (campus-specials.js). 모두 지어낸 인물이고 별명만 쓴다. 문장은 [한국어, English] 짝. haunts.b는 campus.json 건물 번호, h는 게임 시각 [시작, 끝)이며 24를 넘으면 다음 날 새벽. quest.kind: visit(sites를 차례로 E로 들르기) 또는 quiz(answer는 options 번호).",
+ "about": "KAIST 특수 인물 (campus-specials.js). 모두 지어낸 인물이고 별명만 쓴다. 문장은 [한국어, English] 짝. haunts.b는 campus.json 건물 번호, h는 게임 시각 [시작, 끝)이며 24를 넘으면 다음 날 새벽. quest.kind: visit(sites를 차례로 E로 들르기), quiz(answer는 options 번호) 또는 fish(연못에서 count번 낚기, campus-fishing.js).",
  "npcs": [
   {
    "id": "oracle",
@@ -1380,6 +1380,74 @@
     "gift": [
      "동아리 수경",
      "Club swim goggles"
+    ]
+   }
+  },
+  {
+   "id": "angler",
+   "emoji": "🎣",
+   "jacket": "#3d6b4f",
+   "name": [
+    "연못 낚시 선배",
+    "The Pond Angler"
+   ],
+   "tag": [
+    "찌만 보면 마음이 편해집니다",
+    "Finds peace watching a float"
+   ],
+   "haunts": [
+    {
+     "b": "E11",
+     "h": [
+      12,
+      16
+     ]
+    },
+    {
+     "b": "E13",
+     "h": [
+      16.5,
+      19
+     ]
+    }
+   ],
+   "hint": [
+    "점심 지나 창의학습관 옆 연못가에 낚싯대를 든 사람이 앉아 있다던데.",
+    "After lunch someone sits by the pond near the Creative Learning Building holding a fishing rod."
+   ],
+   "lines": [
+    [
+     "조용히. 찌가 움직일 것 같아. 아, 바람이었네. 원래 그래.",
+     "Quiet. The float's about to move. Oh, just the wind. It's always the wind."
+    ],
+    [
+     "논문이 안 풀리면 여기 와. 물고기도 안 잡히지만, 적어도 그건 내 탓이 아니거든.",
+     "When my paper's stuck, I come here. The fish don't bite either, but at least that's not my fault."
+    ],
+    [
+     "잡은 건 사진 찍고 놓아줘. 외래종만 빼고. 그건 생태 조사팀이 좋아해.",
+     "Photo and release. Except invasive ones. The ecology team wants those."
+    ],
+    [
+     "너도 이제 찌 보는 눈이 생겼네. 다음 학기엔 같이 연못 지기 하자.",
+     "You've got the eye for a float now. Next semester, let's keep watch over the pond together."
+    ]
+   ],
+   "quest": {
+    "kind": "fish",
+    "count": 3,
+    "xp": 90,
+    "ask": [
+     "연못 생태 조사를 돕고 있어. 무엇이든 세 번만 낚아서 기록해 줄래? 잡동사니도 기록이야.",
+     "I'm helping with a pond ecology survey. Could you catch anything three times and log it? Junk counts too."
+    ],
+    "done": [
+     "고마워! 조사표가 꽉 찼어. 연못이 생각보다 바쁘게 살고 있네.",
+     "Thanks! The survey sheet is full. The pond is busier than it looks."
+    ],
+    "gift": [
+     "손때 묻은 찌",
+     "A well-worn fishing float"
     ]
    }
   }

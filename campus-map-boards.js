@@ -29,7 +29,8 @@ window.KRPG.onBuilt(K => {
     g.fillText(L("▲ 북쪽", "▲ North"), W - 24, TOP / 2);
     g.textAlign = "left";
     g.fillStyle = "#eef1e6"; g.fillRect(MARGIN, TOP, mw, mh);
-    const path = (pts, close) => { g.beginPath(); pts.forEach(([x, z], i) => i ? g.lineTo(px(x), pz(z)) : g.moveTo(px(x), pz(z))); if (close) g.closePath(); };
+    const trace = (pts, close) => { pts.forEach(([x, z], i) => i ? g.lineTo(px(x), pz(z)) : g.moveTo(px(x), pz(z))); if (close) g.closePath(); };
+    const path = (pts, close) => { g.beginPath(); trace(pts, close); };
     g.fillStyle = "#dbe8cf"; path(ring, true); g.fill();
     for (const a of D.a) {
       if (!a.p || a.p.length < 3) continue;
@@ -39,7 +40,7 @@ window.KRPG.onBuilt(K => {
     }
     g.lineCap = "round"; g.lineJoin = "round";
     for (const r of D.r) {
-      if (!r.p || r.p.length < 2 || r.t === "waterway" || r.t === "corridor") continue;
+      if (r.tu || !r.p || r.p.length < 2 || r.t === "waterway" || r.t === "corridor") continue;
       const big = ["primary", "secondary", "tertiary", "primary_link", "secondary_link", "tertiary_link"].includes(r.t);
       const car = big || ["residential", "unclassified", "service", "living_street"].includes(r.t);
       g.strokeStyle = car ? "#ffffff" : "#f3e6c8"; g.lineWidth = big ? 6 : car ? 3.5 : 1.6;
@@ -47,14 +48,34 @@ window.KRPG.onBuilt(K => {
     }
     g.strokeStyle = "#2b6f80"; g.lineWidth = 3; g.setLineDash([10, 6]); path(ring, true); g.stroke(); g.setLineDash([]);
     const inside = K.buildings.filter(B => B.b.in);
-    for (const B of inside) { g.fillStyle = B.b.d ? "#7e8f9a" : "#a7b1b6"; path(B.p, true); g.fill(); }
+    for (const B of inside) {
+      g.fillStyle = B.b.d ? "#7e8f9a" : "#a7b1b6";
+      path(B.p, true);
+      for (const hole of B.holes) trace(hole, true);
+      g.fill("evenodd");
+    }
     g.font = "bold 15px sans-serif"; g.textAlign = "center"; g.lineWidth = 3; g.strokeStyle = "#ffffff"; g.fillStyle = "#123c4a";
+    const courtyards = inside.flatMap(B => B.holes.map(hole => {
+      const xs = hole.map(p => px(p[0])), ys = hole.map(p => pz(p[1]));
+      return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+    }));
     const placed = [];
     for (const B of inside) {
       if (!B.b.d) continue;
-      const x = px(B.c[0]), y = pz(B.c[1]);
-      if (placed.some(([a, b]) => Math.abs(a - x) < 30 && Math.abs(b - y) < 14)) continue;
-      placed.push([x, y]); g.strokeText(B.b.d, x, y); g.fillText(B.b.d, x, y);
+      const cx = px(B.c[0]), cy = pz(B.c[1]), half = g.measureText(B.b.d).width/2+2;
+      const overlaps = (box,x,y) => x+half>box[0] && x-half<box[2] && y+9>box[1] && y-9<box[3];
+      const hole = courtyards.find(box => overlaps(box,cx,cy));
+      let positions = [[cx,cy]];
+      if (hole) {
+        positions = [[cx,hole[1]-10],[cx,hole[3]+10],[hole[0]-half-1,cy],[hole[2]+half+1,cy]];
+        // Prefer the nearest part of the building before placing its label outside.
+        const cost = ([x,y]) => Math.hypot(x-cx,y-cy) + 4*scale*K.distToBuilding(B,x0+(x-ox)/scale,z0+(y-oz)/scale);
+        positions.sort((a,b) => cost(a)-cost(b));
+      }
+      const at = positions.find(([x,y]) => !courtyards.some(box => overlaps(box,x,y)) &&
+        !placed.some(([a,b]) => Math.abs(a-x)<30 && Math.abs(b-y)<14));
+      if (!at) continue;
+      placed.push(at); g.strokeText(B.b.d,...at); g.fillText(B.b.d,...at);
     }
     g.textAlign = "left"; g.font = "16px sans-serif"; g.fillStyle = "#3d5560";
     g.fillText("© OpenStreetMap contributors", MARGIN + 8, H - MARGIN - 12);

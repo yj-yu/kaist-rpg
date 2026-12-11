@@ -4,7 +4,7 @@ module.exports = async ({ browser, base, out }) => {
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => {  if (m.type() === "error") errs.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); } catch (_) {} });
   await page.goto(base + "index.html?gfx=low", { waitUntil: "commit" });
-  await page.waitForFunction(() => window.KRPG && KRPG.fishing && KRPG.nature?.ponds?.length, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.KRPG && KRPG.fishing && KRPG.specials?.ready && KRPG.nature?.ponds?.length, null, { timeout: 90000 });
   const spot = await page.evaluate(() => {
     KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.clock.setTime(13, 0);
     for (const pd of KRPG.nature.ponds) {
@@ -31,12 +31,15 @@ module.exports = async ({ browser, base, out }) => {
   const missText = await page.textContent("#fishing");
   if (!/일찍/.test(missText)) throw Error("early pull not missed");
   const xp0 = await page.evaluate(() => KRPG.rpg.state.xp);
-  await page.evaluate(() => { KRPG.fishing.cast(); const g = KRPG.fishing.game; clearTimeout(g.tm); g.phase = "bite"; KRPG.fishing.press(true); g.prog = .97; });
-  await page.waitForTimeout(800);
+  await page.evaluate(() => { KRPG.fishing.cast(); const g = KRPG.fishing.game; clearTimeout(g.tm); g.phase = "bite"; KRPG.fishing.press(true); g.prog = .995; g.fight = -9; });
+  await page.waitForTimeout(1500);
   const res = await page.evaluate(() => ({ t: document.querySelector("#fishing h2").textContent, dex: Object.keys(KRPG.fishing.state.dex).length, xp: KRPG.rpg.state.xp }));
   console.log("result:", res);
   if (!res.dex || res.xp <= xp0) throw Error("catch not logged " + JSON.stringify(res));
   await page.screenshot({ path: `${out}/fishing-caught.png` });
+  // 낚시 선배 부탁: 세 번 낚으면 끝
+  const ang = await page.evaluate(() => { const S = KRPG.specials.state; S.q.angler = 0; for (let i = 0; i < 3; i++) KRPG.fishing.land("crucian", 12); return { done: !!S.done.angler, q: S.q.angler }; });
+  if (!ang.done) throw Error("angler request not done " + JSON.stringify(ang));
   // 하루 상한
   const capped = await page.evaluate(() => { for (let i = 0; i < 60; i++) KRPG.fishing.land("carp", 50); return KRPG.fishing.state.xp; });
   if (capped > 150) throw Error("daily cap broken " + capped);
