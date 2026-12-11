@@ -1,7 +1,7 @@
 /* campus-prop-actions.js: 캠퍼스 소품에 E(휴대폰 행동 단추)로 하는 일.
    - 자판기(campus-cafe-terraces.js): 음료를 뽑아 체력 25 회복. 같은 자판기는 40초에 한 번.
      하루 첫 음료는 경험치 5.
-   - 방향 안내 기둥(campus-signposts.js): 판이 가리키는 건물 가운데 처음 보는 곳을 우선해 지도 길 안내(⚑)로 지정.
+   - 방향 안내 기둥(campus-signposts.js): 처음에는 미방문 건물을 안내하고, 다시 사용하면 다음 화살표의 건물로 지도 안내(⚑)를 전환.
    - 분리수거함(campus-street-furniture.js): 하루에 한 곳당 한 번, 분리수거하고 경험치 8.
    - 캠퍼스 안내도(campus-map-boards.js): 큰 지도 창을 연다.
    - 벤치, 파라솔 탁자, 광장 화단 의자: 잠깐 앉아 쉬면 체력 15 회복, 게임 시간 10분이 흐른다. 20초에 한 번.
@@ -139,7 +139,10 @@ window.KRPG.onBuilt(K => {
       if (!t) return false;
       if (K.wayfinding.manual && K.wayfinding.manual.building === B) { K.toast(L("이미 그쪽으로 안내 중이에요.", "Already guiding you there.")); return true; }
       K.wayfinding.pin(t);
-      K.toast(L(`⚑ ${name(B)}(${B.b.d}) 쪽으로 길 안내를 켰어요. 미니맵을 보세요.`, `⚑ Guiding you to ${name(B)} (${B.b.d}). Check the minimap.`));
+      const hint = w.it.to.length > 1
+        ? L("다시 사용하면 다음 화살표를 안내해요.", "Use the signpost again for the next arrow.")
+        : L("미니맵을 보세요.", "Check the minimap.");
+      K.toast(L(`⚑ ${name(B)}(${B.b.d}) 쪽으로 길 안내를 켰어요.`, `⚑ Guiding you to ${name(B)} (${B.b.d}).`) + " " + hint);
       K.emit("propAction", { kind: "guide" });
       return true;
     }
