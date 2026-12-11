@@ -1,4 +1,4 @@
-"""Which source road runs share rounded mapped vertices with the station entry?"""
+"""Connectivity of source road runs at shared stored map vertices."""
 from collections import Counter, defaultdict
 
 
@@ -51,4 +51,40 @@ class RoadComponents:
             "sourceRuns": len(self.parents), "components": len(counts),
             "entryComponentRuns": counts[station],
             "otherRuns": len(self.parents) - counts[station], "otherRunsByTile": off_component,
+        }
+
+    def entry_groups(self, places, entry_roads):
+        """Report only components containing a declared, verified entry vertex."""
+        groups = {}
+        for place in sorted(places, key=lambda p: p["id"]):
+            rid = place["roadId"]
+            point = [place["x"], place["z"]]
+            road = entry_roads.get(rid)
+            if road is None or road["sourceFlags"] != 0 or point not in road["p"]:
+                raise ValueError(f"{place['id']}: expected a stored ground-road vertex on {rid} at {point}")
+            component = self.root(rid)
+            groups.setdefault(component, {"entries": [], "sourceRuns": 0, "boundsXZ": None})
+            groups[component]["entries"].append({key: place[key] for key in ("id", "label", "roadId", "x", "z")})
+
+        counts = Counter(self.root(rid) for rid in self.parents)
+        for component, group in groups.items():
+            group["sourceRuns"] = counts[component]
+        for (x, z), rid in self.vertices.items():
+            group = groups.get(self.root(rid))
+            if group is not None:
+                box = group["boundsXZ"]
+                group["boundsXZ"] = ([x, z, x, z] if box is None else
+                                     [min(box[0], x), min(box[1], z), max(box[2], x), max(box[3], z)])
+        sizes = [len(group["entries"]) for group in groups.values()]
+        pairs = len(places) * (len(places) - 1) // 2
+        connected = sum(n * (n - 1) // 2 for n in sizes)
+        return {
+            "method": "Join only sourceFlags == 0 runs at identical stored (x,z) vertices in game metres. "
+                      "Each entry coordinate must be a vertex on its declared roadId.",
+            "limitations": "Bounds enclose component vertices. Datasets may omit junction vertices. "
+                           "Shared coordinates alone do not establish grade, pedestrian access or a playable route.",
+            "sourceGroundRuns": len(self.parents), "groundComponents": len(counts),
+            "entries": len(places), "entryComponents": len(groups),
+            "entryPairs": pairs, "connectedPairs": connected, "separatePairs": pairs - connected,
+            "groups": list(groups.values()),
         }
