@@ -81,8 +81,10 @@
       const gy = (K.walkHeightAt ? K.walkHeightAt(s.x, s.z) : K.hAt?.(s.x, s.z)) || 0;
       g.position.set(s.x, gy, s.z); g.rotation.y = s.yaw; K.scene.add(g); fig = g; figId = f.id;
     }
-    let near = null, acc = 0;
+    let near = null, acc = 0, faceYaw = null, waved = null;
     K.onFrame(dt => {
+      // 몸 돌리기는 매 프레임 부드럽게(0.4초마다 홱 돌면 새 캐릭터가 제자리걸음으로 휙휙 돈다)
+      if (fig && faceYaw != null) { let dy = faceYaw - fig.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); fig.rotation.y += dy * Math.min(1, dt * 4); }
       if (!ready || (acc += dt) < .4) return; acc = 0;
       if (!spotsJob && K.daejeon?.active?.size) loadSpots();
       const p = K.player?.pos; if (!p) return;
@@ -90,7 +92,11 @@
       for (const f of F) { const s = SP[f.id]; if (!s) continue; const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < bd) { bd = d; best = f; } }
       if (best) show(best); else drop();
       near = best && bd < 3.6 ? best : null;
-      if (fig && best) { const s = SP[best.id]; fig.rotation.y = bd < 12 ? Math.atan2(p.x - s.x, p.z - s.z) : s.yaw; }
+      if (fig && best) {
+        const s = SP[best.id]; faceYaw = bd < 12 ? Math.atan2(p.x - s.x, p.z - s.z) : s.yaw;
+        // 다가오면 한 번 손을 흔든다(새 캐릭터를 입었을 때 보인다)
+        if (bd < 7 && waved !== best.id && !K.vehicles?.active) { waved = best.id; const b = fig.children[0]; if (b) b.userData.avatarWave = performance.now() + 1600; } else if (bd > 14 && waved === best.id) waved = null;
+      } else faceYaw = null;
     });
     (K.interactors = K.interactors || []).push({
       priority: 2,
