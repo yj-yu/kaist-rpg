@@ -53,6 +53,15 @@
     });
   }
 
+  /* 건물 이름 간판(daejeon-landmark-signs.js, 있을 때만). f는 지역 좌표틀, a는 그 각도, (nu,nv)는 지역
+     바깥 법선. */
+  function sign(f, a, key, u, y, v, nu, nv, text, h, ink, bg) {
+    const S = window.KaistDaejeonSigns;
+    if (!S) return;
+    const [x, wy, z] = f.world(u, y, v), cu = Math.cos(a), su = Math.sin(a);
+    S.add({key, x, z, y: wy, nx: nu * cu - nv * su, nz: nu * su + nv * cu, h, text, ink, bg});
+  }
+
   // 외곽선을 안쪽으로 d만큼 줄인 볼록 근사(사각형 외곽선용).
   function inset(p, d) {
     const cx = p.reduce((s, q) => s + q[0], 0) / p.length, cz = p.reduce((s, q) => s + q[1], 0) / p.length;
@@ -134,6 +143,7 @@
       for (const s of glass.sides(-W, W, -D, D)) {
         glass.grid(s.side, s.plane, s.s0 + .5, s.s1 - .5, SSG_BASE + 2, SSG_PODIUM - 5, Math.round((s.s1 - s.s0) / 1.6), 6, .9, .62, .05, whiteGlass);
       }
+      sign(glass, 0, "ssg-art", -W * .45, SSG_PODIUM - 9, D + .3, 0, 1, "신세계", 4.2, "#c8102e", null);
       // 옥상 기계실(밝은 회색 낮은 상자).
       g.box(west + 120, west + 200, SSG_PODIUM, SSG_PODIUM + 5, north + 10, south - 14, plant, roof);
       return SSG_PODIUM;
@@ -219,6 +229,8 @@
           face.panel(0, len, H - .8, H, .3, 0xf4f3ef);
         }
       }, 6);
+      const xs = c.p.map(q => q[0]), ys = c.p.map(q => q[1]), east = Math.max(...xs), south = Math.max(...ys);
+      sign(c.frame(0, 0, 0), 0, "dcc1", east - 42, H - 4, south - 15.2, 0, 1, "DCC 대전컨벤션센터", 3, "#1d3f8f", null);
       return H;
     }
   };
@@ -250,6 +262,8 @@
     for (const [u, v] of [[-.55, -.8], [.55, -.8], [-.55, .8], [.55, .8]]) {
       f.box(U * u - .3, U * u + .3, 4.5, lift(.5 + u / 2 * (U / U)) - .3, V * v - .3, V * v + .3, rib, false);
     }
+    const east = Math.cos(r.a) >= 0 ? 1 : -1; // 동쪽(한빛탑 쪽)을 보는 면
+    sign(f, r.a, "pav-" + Math.round(r.cx), east * (W * .55 + .05), 11, 0, east, 0, r.cz < -730 ? "대전엑스포기념관" : "대전통일관", 1.6, "#1f2f5f", null);
     return lift(.5) + .1;
   }
   models["kr:72:264:1"] = {name: "대전엑스포 통일관", en: "Daejeon Expo Unification Pavilion", at: [36.376331, 127.388891], minHeight: 5, floors: 3, height: 21, build: wavePavilion};
@@ -277,6 +291,7 @@
         for (let y = 7 + 3.9; y < low; y += 3.9) f.panel(s.side, s.plane, s.s0, s.s1, y - .1, y + .1, .04, mull);
         f.grid(s.side, s.plane, s.s0, s.s1, 7, low, Math.round((s.s1 - s.s0) / 1.8), 1, .06, 1, .05, mull);
       }
+      sign(f, 0, "tjb", (u0 + W) / 2, low - 4, D - 4 + .1, 0, 1, "TJB", 5, "#ffffff", null);
       // 서쪽 저층동: 남쪽으로 기울어 내려가는 유리 쐐기.
       const w1 = -W + 2, w2 = u0 - 6, hi = 34, lo = 20;
       f.box(w1, w2, 7, lo, -D + 2, D - 2, glass, roof);
@@ -354,6 +369,7 @@
       // 코어 자리는 지도 외곽선(kr:73:264:5)의 서쪽 변에 걸친 점.
       const g = c.frame(3225, -672, 0);
       g.box(-3.5, 3.5, 0, H + 14, -5, 5, core, roof);
+      sign(g, 0, "mbc", 0, H + 10, 5.1, 0, 1, "MBC", 2.6, "#ffffff", null);
       g.box(-1.2, 1.2, H + 14, H + 34, -1.2, 1.2, mast, false);
       for (let y = H + 16; y < H + 34; y += 4) g.box(-1.6, 1.6, y, y + .4, -1.6, 1.6, mast, mast);
       return H + 34;
