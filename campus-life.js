@@ -66,7 +66,7 @@
     if (S.t == null) S.t = mins();
     K.onFrame(() => {
       const nowR = performance.now(); if (nowR - acc < 1500) return; acc = nowR;
-      const now = mins(), gone = Math.max(0, Math.min(600, now - S.t)); S.t = now;
+      const now = mins(), gone = Math.max(0, Math.min(180, now - S.t)); S.t = now; // 시계를 크게 건너뛰어도(시각 맞추기 등) 3시간어치만 줄어 바로 지치지 않게
       if (gone > 0) for (const [k, , , r] of NEEDS) S.n[k] = cl(S.n[k] - r * gone / 60);
       const p = K.player?.pos;
       if (p && last) { const d = Math.hypot(p.x - last[0], p.z - last[1]); if (d < 40) { walk += d; if (walk > 300) { walk -= 300; add("energy", -1); } } }
