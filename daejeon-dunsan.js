@@ -570,6 +570,42 @@
   models["kr:70:268:51"] = {name: "아모레퍼시픽 대전", en: "Amorepacific Daejeon", at: [36.354937, 127.378964], minHeight: 20, floors: 17, height: 58,
     build(c) { glassTower(c, 58, 3.4, 0xb9c3c9, 0xd9dee1, 0xe6e9ea, 8, 0x7f9aa6); return 58; }};
 
+  /* --- 6차. survey 건물별 캡처(2026-11-10~11) 한 장씩. */
+  // 대전지방식품의약품안전청, w1529959760(2026-11-10, 36.359758,127.382143, 방위 187): 흰 석재와 가운데 청록 유리 커튼월.
+  models["kr:71:267:13"] = {
+    name: "대전지방식품의약품안전청", en: "Daejeon Regional Food and Drug Office", at: [36.359485, 127.382104], minHeight: 8, floors: 7, height: 25,
+    build(c) {
+      const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), W = r.w / 2, D = r.d / 2, H = 25, lobby = 4.4;
+      f.box(-W, W, 0, H, -D, D, 0xe3e4e3, 0x9c9e9b);
+      for (const s of f.sides(-W, W, -D, D)) {
+        const span = s.s1 - s.s0, g0 = s.s0 + span * .3, g1 = s.s1 - span * .3;
+        f.panel(s.side, s.plane, g0, g1, lobby + .4, H - 1, .04, 0x6fb0b4);
+        f.grid(s.side, s.plane, g0, g1, lobby + .4, H - 1, Math.max(2, Math.round((g1 - g0) / 1.6)), 6, .1, 1, .08, 0xd6e2e2);
+        for (const [a, b] of [[s.s0 + 1, g0 - 1], [g1 + 1, s.s1 - 1]]) if (b - a > 2) f.grid(s.side, s.plane, a, b, lobby + .4, H - 1, Math.max(1, Math.round((b - a) / 2.8)), 6, .5, .5, .04, 0x5f8a96);
+        f.panel(s.side, s.plane, s.s0 + .8, s.s1 - .8, .2, lobby - .4, .04, 0x7d8d92);
+      }
+      return H;
+    }
+  };
+  // 한국환경공단 충청권환경본부, w1529959762(2026-11-10, 36.359250,127.381345, 방위 298): 청록 유리 격자 커튼월.
+  models["kr:71:267:11"] = {name: "한국환경공단 충청권환경본부", en: "Korea Environment Corporation Chungcheong", at: [36.359389, 127.381025], minHeight: 8, floors: 7, height: 23,
+    build(c) { glassTower(c, 23, 3.2, 0x5fa39a, 0xcfd9d6, 0xd8e2df, 4, 0x6f8f8f); return 23; }};
+  // KB국민은행 둔산, w504118798(2026-11-11, 36.351750,127.378870, 방위 128): 짙은 초록 무늬 유리.
+  models["kr:70:269:72"] = {name: "KB국민은행 둔산", en: "KB Kookmin Bank Dunsan", at: [36.351569, 127.379159], minHeight: 6, floors: 5, height: 18.5, storefronts: true,
+    build(c) { glassTower(c, 18.5, 3.4, 0x3c6a68, 0x2f4f4e, 0x5f8a88, 4, 0x2f3f40); return 18.5; }};
+  // 삼성디지털프라자 둔산, w608002622(2026-11-11, 36.352581,127.379371, 방위 125): 짙은 회색 석재 기둥과 유리 띠.
+  models["kr:70:269:52"] = shop("삼성디지털프라자 둔산 건물", "Dunsan digital plaza block", [36.352363, 127.379751], 10, 36.5,
+    "GC" + "R".repeat(8), 0x5d5e60, 0x8fb8c2, {line: 0x4d4e50, frame: 0x8a8e91});
+  // 전자랜드 파워센터 둔산, w608002623(2026-11-11, 36.353666,127.379577, 방위 64): 짙은 회색 유리 곡면 상가.
+  models["kr:70:269:14"] = shop("전자랜드 둔산 건물", "Dunsan electronics store block", [36.353791, 127.379898], 8, 27,
+    "G" + "C".repeat(7), 0x6c7378, 0x7c8f99, {line: 0x3e4448, frame: 0x9aa3a8});
+  // 메트로팰리스, w503891711(2026-11-11, 36.352617,127.386696, 방위 94): 분홍빛 타일, 아래 7개 층 유리 띠창 상가, 위 펀치창.
+  models["kr:72:269:22"] = shop("메트로팰리스", "Metro Palace", [36.352581, 127.38726], 16, 55,
+    "G" + "R".repeat(6) + "P".repeat(9), 0xd9c9b8, 0x7fa3b8, {line: 0xc8b6a4});
+  // 둔산현대아이텔, w503891734(2026-11-10, 36.351308,127.388831, 방위 334): 회백색 타일 펀치창, 1층 초록 띠 상가.
+  models["kr:72:269:54"] = shop("둔산현대아이텔", "Dunsan Hyundai I-Tel", [36.351544, 127.388687], 17, 61,
+    "GR" + "P".repeat(15), 0xd7d6d3, 0x6e8ea8, {line: 0xc5c4c0});
+
   // 실제 값으로 높이와 층수만 고치는 건물(모양은 기본 렌더러).
   const heights = {
   };
