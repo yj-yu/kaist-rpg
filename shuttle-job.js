@@ -246,10 +246,27 @@
     function offRoute() {
       return phase==="driving" && dist(bus,leg().points[checkpoint])>40;
     }
+    // Show the next public bus along the directed loop, including the W11-to-N11 leg.
+    function platformStatus(stop) {
+      let nearest=Infinity;
+      for(const vehicle of V.shuttles) {
+        if(vehicle.mode!=="traffic" || vehicle.hp<=0 || vehicle.impact) continue;
+        const delta=Math.abs(stop.s-vehicle.s);
+        if(vehicle.wait>0 && Math.min(delta,route.length-delta)<.1)
+          return [name(stop), L("셔틀 정차 중","Shuttle at this stop")];
+        nearest=Math.min(nearest,(stop.s-vehicle.s+route.length)%route.length);
+      }
+      const next=Number.isFinite(nearest)
+        ? L("다음 셔틀 도착까지 ","Next shuttle in ")+Math.round(nearest)+" m"
+        : L("현재 운행 중인 순환 셔틀이 없습니다","No shuttle currently in service");
+      return [name(stop),next];
+    }
     function status() {
       if(phase==="finished" && finishedFor>8)return null;
       if(phase==="idle") {
         if(V.active || V.transition)return null;
+        const platform=stops.find(s=>(s.x-P.pos.x)**2+(s.z-P.pos.z)**2<=100);
+        if(platform)return platformStatus(platform);
         return [L("OLEV 셔틀 운전 알바","OLEV shuttle shift"),name(home)+"  "+Math.round(dist(P.pos,home))+" m"];
       }
       if(phase==="dispatching")return [L("셔틀 배차 대기","Awaiting shuttle"),L("정류장이 비면 근무 셔틀이 배차됩니다.","Your shuttle will be assigned when the bay clears.")];
