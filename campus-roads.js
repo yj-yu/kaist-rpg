@@ -1207,6 +1207,11 @@
       const nodes = [...nodeGrid.near(piece.box)].filter((n) => contains(piece.p, n.x, n.z));
       const visible = marked(f.tag) || (!f.tag.markings && f.tag.crossing !== "unmarked" && nodes.some(marked));
       if (!visible) return;
+      // OSM ways sometimes only say markings=yes. Their shared carriageway node
+      // can identify the actual pattern on both adjoining crossing segments.
+      const wayMarkings = f.tag.markings;
+      const markings = wayMarkings && wayMarkings !== "yes" ? wayMarkings :
+        nodes.find(n => ["zebra:double", "ladder", "lines", "surface"].includes(n.markings))?.markings;
       const a = mix(piece.left[0], piece.right[0], 0.5),
         b = mix(piece.left[1], piece.right[1], 0.5);
       const start = piece.uv(a)[1],
@@ -1224,7 +1229,7 @@
         }
       };
       // A surface-marked crossing continues the mapped paving across the carriageway.
-      if (f.tag.markings === "surface") {
+      if (markings === "surface") {
         if (f.tag.surface) marking(piece.p, f.k, piece.uv);
         return;
       }
@@ -1243,9 +1248,9 @@
         }
         return;
       }
-      if (f.tag.markings === "lines" || f.tag.markings === "ladder") {
+      if (markings === "lines" || markings === "ladder") {
         for (const side of [-1, 1]) marking(band(a, b, side * half - 0.065, side * half + 0.065));
-        if (f.tag.markings === "lines") return;
+        if (markings === "lines") return;
       }
       // Surveyed endpoints include the unpainted half-gaps at the two kerbs.
       const period = f.tag.paintOnly ? (end - start) / Math.max(1, Math.round((end - start) / 0.89)) : 0.89;
@@ -1256,7 +1261,7 @@
         if (r - l < 0.02) continue;
         const q = mix(a, b, (l - start) / (end - start)),
           v = mix(a, b, (r - start) / (end - start));
-        if (f.tag.markings === "zebra:double") {
+        if (markings === "zebra:double") {
           marking(band(q, v, -half, -0.18));
           marking(band(q, v, 0.18, half));
         } else marking(band(q, v, -half, half));
