@@ -55,8 +55,9 @@
       const col = i % columns, row = Math.floor(i / columns);
       const left = col * cellWidth, top = row * cellHeight;
       // Inset each UV a pixel to keep adjacent cards from bleeding together.
-      const u = (left+1)/canvas.width, v = 1-(top+1)/canvas.height;
-      const right = (left+cellWidth-1)/canvas.width, bottom = 1-(top+cellHeight-1)/canvas.height;
+      const crop=sign.vertical ? 120 : 1;
+      const u = (left+crop)/canvas.width, v = 1-(top+1)/canvas.height;
+      const right = (left+cellWidth-crop)/canvas.width, bottom = 1-(top+cellHeight-1)/canvas.height;
       uv.set([right,bottom,u,bottom,u,v,right,v],i*8);
 
       ctx.clearRect(left,top,cellWidth,cellHeight);
@@ -69,8 +70,17 @@
       ctx.fillStyle = sign.lettering || "#f4eee0";
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
-      ctx.font = "bold 32px " + loadedFont + "'Malgun Gothic', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', sans-serif";
-      if (sign.colors) {
+      ctx.font = (sign.vertical ? "bold 8px " : "bold 32px ") + loadedFont +
+        "'Malgun Gothic', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', sans-serif";
+      if (sign.vertical) {
+        const letters=Array.from(sign.label);
+        for (const [line,letter] of letters.entries())
+          ctx.fillText(letter,left+cellWidth/2,top+(line+.5)*cellHeight/letters.length,cellWidth-2*crop);
+      } else if (sign.lines) {
+        ctx.font="bold 18px "+loadedFont+"'Malgun Gothic', 'Noto Sans CJK KR', sans-serif";
+        for (const [line,label] of sign.lines.entries())
+          ctx.fillText(label,left+cellWidth/2,top+(line+.5)*cellHeight/sign.lines.length,cellWidth-18);
+      } else if (sign.colors) {
         const segments=sign.colors.map(([text,color])=>({text,color,width:ctx.measureText(text).width}));
         const total=segments.reduce((sum,part)=>sum+part.width,0);
         const scale=Math.min(1,(cellWidth-18)/total);

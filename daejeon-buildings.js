@@ -213,7 +213,8 @@
         }
       }
       if (profile.canopy) {
-        const [a,b,y,depth,color]=profile.canopy;
+        const [a,b,height,depth,color]=profile.canopy;
+        const y=Math.min(height,H);
         const at=(x,h,d)=>[edge.x+edge.ux*x*L+edge.nx*d,grade+h,edge.z+edge.uz*x*L+edge.nz*d];
         roofFace(out,[at(a,y,0),at(b,y,0),at(b,y,depth),at(a,y,depth)],palette(color));
         panel(a,b,y-.26,y,depth,color);
@@ -444,9 +445,10 @@
       const appearance = b.appearance || {};
       const photoFront = photo && window.KaistDaejeonPhotoFront(p,photo);
       if (photo?.faces) {
-        for (const {at:[x,z],role} of photo.faces) {
+        for (const face of photo.faces) {
+          const [x,z]=face.at;
           const edge=outer.find(e=>Math.hypot(e.x+e.ux*e.length/2-x,e.z+e.uz*e.length/2-z)<.2);
-          if (edge) observedFacade(details,edge,grade,top,photo,palette,role);
+          if (edge) observedFacade(details,edge,grade,top,{...photo,...face},palette,face.role);
         }
       } else if (photoFront) observedFacade(details,photoFront,grade,top,photo,palette);
       if (photo?.tower) cityHallTower(T,details,top,grade,photo,palette);
