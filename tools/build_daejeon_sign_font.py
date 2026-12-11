@@ -21,6 +21,10 @@ def build(source, license_file, city):
         tile = json.loads((city/"tiles"/(key+".json")).read_bytes())
         for sign in tile.get("s",[]):
             chars.update(sign["name"])
+    # 상가정보 전체판(tools/build_daejeon_shops.py)
+    for path in sorted((city/"shops").glob("*_*.json")):
+        for sign in json.loads(path.read_bytes())["s"]:
+            chars.update(sign["name"])
     font = instantiateVariableFont(TTFont(source),{"wght":700},updateFontNames=True)
     names = {1:"Daejeon Signs",2:"Bold",4:"Daejeon Signs Bold",
              6:"DaejeonSigns-Bold",16:"Daejeon Signs",17:"Bold"}
