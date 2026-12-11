@@ -187,3 +187,9 @@ body.gk-goose-cinema #hud *{pointer-events:none!important}
 #hud #card .route-stops button{display:flex;align-items:center;gap:6px;width:100%;min-height:30px;text-align:left;background:transparent;color:inherit;padding:1px 3px}
 #hud #card .route-stops button:is(:hover,:focus-visible){background:#cce7df}
 #gk-story-search{max-width:100%;width:22em;box-sizing:border-box;padding:7px 9px;margin:4px 0;background:#101b24;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit}
+
+.gk-map-tools{display:flex;align-items:center;flex:none;gap:6px;padding:2px 0;font-size:12px}
+.gk-map-tools button{min-width:32px;min-height:32px;font-size:17px;line-height:1}
+.gk-map-tools span{display:inline-flex;align-items:center;gap:4px;margin-inline-start:4px}
+.gk-map-tools span::before{content:"";width:16px;border-top:3px solid #498877}
+.gk-map-tools .steps::before{border-top:3px dashed #956e4e}

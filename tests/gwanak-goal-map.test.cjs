@@ -73,3 +73,31 @@ console.log('PASS map Korean/English/code search, missing metadata, goal empty s
  active=null;onChange();assert.equal(guide.current(),null);
  console.log('PASS door, footprint, active step, arcade, manual override, near and distant minimap markers');
 }
+
+// A long road crosses the viewport even though both its endpoints are outside it.
+{
+ const mapWindow={};
+ class Shape {
+  constructor(){this.points=[];}
+  moveTo(x,z){this.points.push([x,z]);}
+  lineTo(x,z){this.points.push([x,z]);}
+  closePath(){}
+ }
+ const file=require('node:path').join(__dirname,'../campus-map-layer.js');
+ new Function('window','Path2D',fs.readFileSync(file,'utf8'))(mapWindow,Shape);
+ const render=mapWindow.KaistMapLayer({r:[
+  {t:'cycleway',p:[[-600,0],[600,0]]}, {t:'steps',p:[[590,590],[610,610]]},
+  {t:'primary',tu:1,p:[[0,0],[5,0]]}
+ ]});
+ const shapes=[],dashes=[];
+ const ctx={save(){},restore(){},translate(){},scale(){},stroke:p=>shapes.push(p),setLineDash:a=>dashes.push(a)};
+ render(ctx,{x:0,z:0,s:1},100,100);
+ assert.equal(shapes.length,1);
+ const crossing=shapes.pop();
+ render(ctx,{x:20,z:0,s:1},100,100);
+ assert.equal(shapes.pop(),crossing);
+ render(ctx,{x:600,z:600,s:1},100,100);
+ assert.equal(shapes.length,1);assert.notEqual(shapes[0],crossing);
+ assert.deepEqual(dashes,[[1.2,1.1],[]]);
+ console.log('PASS map path reuse, edge-crossing features, tunnel visibility and stair marking');
+}

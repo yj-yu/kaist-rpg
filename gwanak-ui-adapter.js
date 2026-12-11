@@ -93,7 +93,7 @@ K.onBuilt(()=>{
     const ev=section(L("캠퍼스 이벤트 (창작)","Campus event (fictional)"),event.title+" / "+event.hours);
     const p=document.createElement("p");p.textContent=event.location+" — "+event.hint+" / "+event.xp+" XP";ev.append(p);
     const status=document.createElement("p");status.textContent=event.claimed?L("오늘 보상 수령 완료","Reward collected today"):event.active?L("건물 옆에서 E로 방문하면 완료","Visit the building with E to complete"):L("시작 예정","Upcoming");ev.append(status);
-    ev.append(button(L("목적지 지도","Destination map"),()=>{openMap();if(map.open){selected=event.building;initView();view.x=selected.c[0];view.z=selected.c[1];$("gk-map-status").textContent=event.location;drawMap();}}));
+    ev.append(button(L("목적지 지도","Destination map"),()=>focusDestination(event.building,event.building.c,event.location)));
    }
    const berry=K.strawberryParty?.status();
    if(berry){
@@ -246,6 +246,15 @@ K.onBuilt(()=>{
  document.body.append(map);const cv=$("gk-map-canvas"),ctx=cv.getContext("2d"),results=$("gk-map-results"),search=$("gk-map-search");
  const interiorsButton=$("gk-map-interiors");
  const entrances=new Map(K.interiors.entries.map(e=>[e.building,e]));
+ const mapTools=document.createElement("div");
+ mapTools.className="gk-map-tools";
+ for(const [sign,factor,label] of [["−",1/1.4,L("지도 축소","Zoom out")],["+",1.4,L("지도 확대","Zoom in")]]){
+  const control=button(sign,()=>zoomMap(factor));control.setAttribute("aria-label",label);control.title=label;mapTools.append(control);
+ }
+ for(const [type,label] of [["steps",L("계단","Stairs")],["cycle",L("자전거길","Cycleway")]]){
+  const key=document.createElement("span");key.className=type;key.textContent=label;mapTools.append(key);
+ }
+ cv.before(mapTools);
  const mapInstructions=$("gk-map-status").textContent;
  const nav=window.KaistWayfinding(K,entrances);
  const status=$("gk-map-status"),footer=document.createElement("div");
@@ -278,17 +287,19 @@ K.onBuilt(()=>{
  updateGuide();let guideElapsed=0;
  K.onFrame(dt=>{guideElapsed+=dt;if(guideElapsed>=.25){guideElapsed=0;updateGuide();}});
 
+ let drawCampusLayer;
  function initView(){const b=K.bounds;view={x:(b[0]+b[2])/2,z:(b[1]+b[3])/2,s:Math.min(cv.clientWidth/(b[2]-b[0]),cv.clientHeight/(b[3]-b[1]))*.92};}
  function drawMap(){
-  if(!map.open)return;const rect=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,rect.width),h=Math.max(1,rect.height);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+  if(!map.open)return;const rect=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,rect.width),h=Math.max(1,rect.height);
+  const bitmapWidth=Math.round(w*dpr),bitmapHeight=Math.round(h*dpr);
+  if(cv.width!==bitmapWidth)cv.width=bitmapWidth;
+  if(cv.height!==bitmapHeight)cv.height=bitmapHeight;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.fillStyle="#e3e7da";ctx.fillRect(0,0,w,h);if(!view)initView();
   const X=x=>(x-view.x)*view.s+w/2,Z=z=>(z-view.z)*view.s+h/2;
   const path=pts=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Z(p[1])):ctx.moveTo(X(p[0]),Z(p[1])));};
-  const area={water:"#a9cde0",pond:"#a9cde0",grass:"#cfe0b6",park:"#c9dbb0",forest:"#bccca6",wood:"#bccca6",garden:"#cfe0b6",parking:"#d6d3cc"};
-  for(const a of K.D.a||[]){if(!area[a.t]||!a.p?.length)continue;ctx.fillStyle=area[a.t];path(a.p);ctx.closePath();ctx.fill();}
-  const widths={primary:10,secondary:8,tertiary:6,residential:5,service:4,footway:2.2,pedestrian:3,cycleway:2,path:2};
-  for(const r of K.D.r||[]){if(!r.p?.length||r.tu)continue;ctx.strokeStyle=["footway","pedestrian","path","cycleway"].includes(r.t)?"#f7f3e9":"#c8c3b7";ctx.lineWidth=Math.max(.8,(widths[r.t]||2)*view.s);ctx.lineCap="round";path(r.p);ctx.stroke();}
-  for(const b of K.D.b||[]){if(!b.p?.length)continue;ctx.fillStyle="#c9bfae";ctx.strokeStyle="#918778";ctx.lineWidth=.65;path(b.p);ctx.closePath();ctx.fill();ctx.stroke();}
+  drawCampusLayer ||= window.KaistMapLayer(K.D);
+  drawCampusLayer(ctx,view,w,h);
   const p=K.player.pos;ctx.fillStyle="#df655f";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(p.x),Z(p.z),6,0,Math.PI*2);ctx.fill();ctx.stroke();
   if(selected?.p?.length){ctx.strokeStyle="#f0b33a";ctx.lineWidth=3;path(selected.p);ctx.closePath();ctx.stroke();}
   if(selectedPoint){ctx.fillStyle="#f34d75";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(selectedPoint[0]),Z(selectedPoint[1]),8,0,Math.PI*2);ctx.fill();ctx.stroke();}
@@ -301,7 +312,8 @@ K.onBuilt(()=>{
  cv.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;view.x=drag.cx-(e.clientX-drag.x)/view.s;view.z=drag.cz-(e.clientY-drag.z)/view.s;drawMap();});
  const endMapDrag=e=>{if(drag?.id===e.pointerId)drag=null;};
  cv.addEventListener("pointerup",endMapDrag);cv.addEventListener("pointercancel",endMapDrag);cv.addEventListener("lostpointercapture",endMapDrag);
- cv.addEventListener("wheel",e=>{if(!map.open)return;e.preventDefault();if(!view)initView();const f=e.deltaY>0?.86:1.16;view.s=Math.max(.04,Math.min(8,view.s*f));drawMap();},{passive:false});
+ cv.addEventListener("wheel",e=>{if(!map.open)return;e.preventDefault();zoomMap(e.deltaY>0?.86:1.16);},{passive:false});
+ function zoomMap(factor){if(!view)initView();view.s=Math.max(.04,Math.min(8,view.s*factor));drawMap();}
  addEventListener("resize",()=>{if(map.open){drag=null;requestAnimationFrame(drawMap);}});
  const matchesSearch=(b,q,venue=[])=>[b.n,b.en,b.d,...venue].some(v=>String(v||"").toLowerCase().replace(/\s/g,"").includes(q));
  function showMapResults(){

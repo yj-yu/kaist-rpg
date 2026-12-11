@@ -19,6 +19,8 @@ module.exports=async({browser,base})=>{
    await page.waitForFunction(()=>!document.getElementById("gk-guide-info").hidden);
    const storyLabel=await page.locator("#gk-guide-info").innerText();
    await page.locator("#hx-map").click();
+   await page.getByRole("button",{name:lang==="ko"?"지도 확대":"Zoom in",exact:true}).click();
+   await page.getByRole("button",{name:lang==="ko"?"지도 축소":"Zoom out",exact:true}).click();
    await page.locator("#gk-map-search").fill("N11");
    await page.locator("#gk-map-results button").first().click();
    const mapStatus=await page.locator("#gk-map-status").innerText();
