@@ -142,7 +142,7 @@
       lastText = text; K.emit("pedTalk", { role: roleKo(p), text });
       return true;
     }
-    (K.interactors = K.interactors || []).push({
+    (K.interactors = K.interactors || []).push({ priority: 1,
       prompt: () => (near ? "💬 " + L(`${roleOf(near) || "사람"}에게 말 걸기`, `Talk to ${roleOf(near) || "someone"}`) : null),
       interact: () => (near ? talk() : false)
     });

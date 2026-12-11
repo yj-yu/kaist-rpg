@@ -100,6 +100,7 @@
     }
 
     (K.interactors = K.interactors || []).push({
+      priority: -1, // 넓은 범위라 소품, 인물보다 뒤
       prompt: () => (here && !dialog?.open ? "👻 " + L("이상한 기척 살피기", "Investigate the strange presence") : null),
       interact: () => (here && !dialog?.open ? open(here.id) : false)
     });
