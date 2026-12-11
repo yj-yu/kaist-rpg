@@ -4,8 +4,10 @@ module.exports = async ({ browser, base, out }) => {
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); localStorage.removeItem("kaist.spats.v1"); } catch (_) {} });
   await page.goto(base + "index.html?gfx=low&daily=0", { waitUntil: "commit" });
-  await page.waitForFunction(() => window.KRPG && KRPG.spats && KRPG.spats.list().length === 5 && KRPG.bonds && KRPG.specials?.state, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.KRPG && KRPG.spats && KRPG.bonds && KRPG.specials?.state, null, { timeout: 90000 });
   await page.evaluate(() => KRPG.bonds.load?.());
+  if ((await page.evaluate(() => KRPG.spats.list().length)) !== 0) throw Error("loaded before needed");
+  await page.evaluate(() => KRPG.spats.load());
   const closeAll = () => page.evaluate(() => { KRPG.closeCard?.(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
   await closeAll();
   if (!await page.evaluate(() => KRPG.spats.start(3))) throw Error("start");

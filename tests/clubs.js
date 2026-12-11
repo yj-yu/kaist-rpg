@@ -4,7 +4,9 @@ module.exports = async ({ browser, base, out }) => {
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); localStorage.removeItem("kaist.clubs.v1"); } catch (_) {} });
   await page.goto(base + "index.html?gfx=low&daily=0&busfast", { waitUntil: "commit" });
-  await page.waitForFunction(() => window.KRPG && KRPG.clubs && KRPG.clubs.list().length === 6 && KRPG.clock && KRPG.transit, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.KRPG && KRPG.clubs && KRPG.clock && KRPG.transit, null, { timeout: 90000 });
+  if (await page.evaluate(() => KRPG.clubs.list().length)) throw Error("loaded before needed");
+  await page.evaluate(() => KRPG.clubs.load());
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
   await page.evaluate(() => KRPG.clubs.open());
   await page.waitForSelector("#clubs[open] .c");

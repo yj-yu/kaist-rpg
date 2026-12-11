@@ -15,7 +15,10 @@
 
   K.onBuilt(() => {
     let D = [];
-    fetch("content/spats.json").then(r => r.json()).then(d => { D = d.spats || []; K.refreshGoals?.(); }).catch(e => console.warn("spats", e));
+    // 자료는 아는 인물이 둘 넘거나 진행 중인 다툼이 있을 때 처음 받는다
+    let job = null;
+    const load = () => job ||= fetch("content/spats.json").then(r => r.json()).then(d => { D = d.spats || []; K.refreshGoals?.(); return D; }).catch(e => { job = null; console.warn("spats", e); });
+    if (S.cur) load();
     const day = () => K.clock?.day ?? 0, wk = () => Math.floor(day() / 7);
     const met = id => !!K.specials?.info?.(id)?.met;
     const nm = id => K.specials?.info?.(id)?.name || id;
@@ -32,7 +35,8 @@
     let acc = 0;
     K.onFrame(() => {
       const now = performance.now(); if (now - acc < 3000) return; acc = now;
-      if (!D.length || !K.clock) return;
+      if (!D.length) { if ((K.specials?.list?.() || []).filter(n => n.met).length >= 2) load(); return; }
+      if (!K.clock) return;
       if (S.cur && day() - S.cur.day >= 7) { const s = cur(); S.cur = null; save(); if (s) K.toast?.("⚔️ " + L(`${jo(nm(s.a), "과", "와")} ${nm(s.b)}, 결국 둘이 알아서 화해했대요.`, `${nm(s.a)} and ${nm(s.b)} made up on their own.`)); K.refreshGoals?.(); }
       if (S.cur || S.wk === wk() || K.clock.hour < 9) return;
       const ok = D.map((s, i) => i).filter(i => i !== S.last && met(D[i].a) && met(D[i].b));
@@ -92,6 +96,6 @@
       const at = K.specials?.info?.(left[0])?.at;
       return { ic: "⚔️", color: "#d9654a", t: L(`다툼 중재: ${P(s.t)}`, `Mediate: ${P(s.t)}`), m: left.length ? L(`${left.map(nm).join(", ")} 이야기 듣기`, `Hear ${left.map(nm).join(", ")}`) : L("해결책 고르기", "Pick a resolution"), ...(at ? { x: at.x, z: at.z, place: nm(left[0]) } : {}), ...(left.length ? {} : { go: () => { show(`⚔️ ${P(s.t)}`, [], false); choose(); } }) };
     });
-    K.spats = { start, resolve, cur: () => S.cur, list: () => D, get state() { return S; } };
+    K.spats = { load, start, resolve, cur: () => S.cur, list: () => D, get state() { return S; } };
   });
 })();

@@ -19,7 +19,10 @@
 
   K.onBuilt(() => {
     let C = [];
-    fetch("content/clubs.json").then(r => r.json()).then(d => { C = d.clubs || []; K.refreshGoals?.(); }).catch(e => console.warn("clubs", e));
+    // 자료는 가입한 동아리가 있거나 창을 열 때 처음 받는다
+    let job = null;
+    const load = () => job ||= fetch("content/clubs.json").then(r => r.json()).then(d => { C = d.clubs || []; K.refreshGoals?.(); return C; }).catch(e => { job = null; console.warn("clubs", e); });
+    if (Object.keys(S.in).length) load();
     const day = () => K.clock?.day ?? 0, wk = () => Math.floor(day() / 7), sem = () => Math.floor(day() / 28);
     const club = id => C.find(c => c.id === id);
     const nm = c => L(c.n, c.en);
@@ -126,7 +129,7 @@
       }
     }
     const placeName = id => { const p = (K.transit?.places?.() || []).find(p => p.id === id); return p ? L(p.label, p.en) : id; };
-    function open() { if (!dlg) { dlg = el("dialog"); dlg.id = "clubs"; document.body.append(dlg); } render(); if (!dlg.open) dlg.showModal(); }
+    async function open() { await load(); if (!dlg) { dlg = el("dialog"); dlg.id = "clubs"; document.body.append(dlg); } render(); if (!dlg.open) dlg.showModal(); }
 
     (K.goalHooks = K.goalHooks || []).push(() => {
       const ids = Object.keys(S.in); if (!ids.length || !C.length) return null;
@@ -142,6 +145,6 @@
       }
       return null;
     });
-    K.clubs = { open, join, leave, meet, list: () => C, now: nearMeet, get state() { return S; } };
+    K.clubs = { open, load, join, leave, meet, list: () => C, now: nearMeet, get state() { return S; } };
   });
 })();
