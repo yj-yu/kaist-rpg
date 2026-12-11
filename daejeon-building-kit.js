@@ -40,7 +40,7 @@
     };
     const stone = () => tile(42, 21, 236);
     const ribs = () => { for (let x = 0; x < S; x += 8) { R(x, 0, 4, S, grey(238)); R(x + 4, 0, 4, S, grey(206)); } };
-    const glass = (x, y, w, h, top = "#9aabb5", bottom = "#56656f") => {
+    const glass = (x, y, w, h, top = "#a3b3bc", bottom = "#5f6e78") => {
       const gr = c.createLinearGradient(0, y, 0, y + h);
       gr.addColorStop(0, top); gr.addColorStop(.5, bottom); gr.addColorStop(1, "#46535c");
       c.fillStyle = gr; c.fillRect(x, y, w, h); m.fillStyle = "#000"; m.fillRect(x, y, w, h);
@@ -235,6 +235,14 @@
       win(18, 26, 92, 58, { cols: 3, frame: "#f2f2ee", t: 4 });
       R(12, 90, 104, 8, "#999", "a");
     });
+    // 백화점, 대형 상가: 창 없는 큰 판넬 벽
+    cell("panel", () => { R(0, 0, S, S, grey(226)); for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) R(x * 64 + 1, y * 64 + 1, 62, 62, grey(240 - ((x + y) % 2) * 6)); });
+    // 정부청사형 돌 격자: 깊은 창, 굵은 돌 기둥과 띠
+    cell("govGrid", () => {
+      stone();
+      for (let i = 0; i < 2; i++) win(14 + i * 60, 18, 40, 76, { cols: 1, rows: 2, frame: "#4b5155", t: 3, sill: false, top: "#8d9ea8", bottom: "#4a5964" });
+      R(0, 104, S, 24, grey(244)); R(0, 104, S, 2, grey(200));
+    });
     // 동 번호 글자 0~9, 동
     const glyphStart = N * 6;
     while (painters.length < glyphStart) cell("_" + painters.length, () => plain());
@@ -289,6 +297,7 @@
         .replace("#include <common>", "#include <common>\nuniform sampler2D facadeAtlas;\nuniform float facadeNight;\nuniform vec3 facadeGlass[8];\nvarying vec3 vFacAccent;\nvarying vec2 vFacUv;\nflat varying vec4 vFacInfo;")
         .replace("#include <color_fragment>", `#include <color_fragment>
   float fGlass = 0.0, fLit = 0.0;
+  vec3 vLitTint = vec3(1.0);
   float fMode = mod(vFacInfo.w + 0.5, 4.0) - 0.5;
   if (fMode > 0.5) {
     vec2 fuv = vFacUv;
@@ -312,6 +321,8 @@
         c *= facadeGlass[int(floor(vFacInfo.w / 4.0 + 0.01))] * (0.84 + 0.24 * h);
         if (h > 0.86) c = mix(c, vec3(0.62, 0.56, 0.47), 0.35);
         fLit = step(h, 0.34);
+        float h2 = fract(h * 7.31);
+        vLitTint = h2 < 0.55 ? vec3(0.86, 0.9, 0.95) : h2 < 0.85 ? vec3(1.0, 0.74, 0.45) : vec3(0.55, 0.5, 0.42);
       }
       diffuseColor.rgb = c;
     }
@@ -320,8 +331,8 @@
         .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
   if (fGlass > 0.5) {
     float fr = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 2.0);
-    totalEmissiveRadiance += diffuseColor.rgb * vec3(0.55, 0.62, 0.7) * (0.03 + 0.3 * fr) * (1.0 - facadeNight)
-      + vec3(1.0, 0.74, 0.45) * fLit * facadeNight * 0.85;
+    totalEmissiveRadiance += diffuseColor.rgb * vec3(0.55, 0.62, 0.7) * (0.08 + 0.35 * fr) * (1.0 - facadeNight)
+      + vLitTint * fLit * facadeNight * 0.75;
   }`);
     };
     mat.customProgramCacheKey = () => "daejeon-facade-v1";

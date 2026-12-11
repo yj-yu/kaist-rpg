@@ -273,6 +273,8 @@
     return TY.HOUSE;
   }
 
+  // 이름난 건물: 정부대전청사 1~4동(둔산, 화강석 격자와 옥상 왕관)
+  const LANDMARK = { "kr:71:267:5": "gov", "kr:71:267:6": "gov", "kr:71:267:8": "gov", "kr:71:267:9": "gov" };
   const kit = () => window.KaistDaejeonBuildingKit;
   // 단지 이름에서 벽에 쓰는 짧은 이름: 상표가 있으면 상표, 아니면 '아파트', 'N단지' 앞말을 뺀 이름
   const BRAND_WORDS = ["푸르지오", "힐스테이트", "자이", "래미안", "더샵", "e편한세상", "롯데캐슬", "아이파크", "꿈에그린", "리슈빌", "예미지", "센트레빌", "데시앙", "스위첸", "어울림", "휴먼시아"];
@@ -419,6 +421,10 @@
       const meta = metaById.get(b.id), cplx = complexById.get(b.id);
       const [mx, mz] = building.c;
       let ty = classify(b, f, area, meta, mx, mz);
+      const landmark = LANDMARK[b.id];
+      if (landmark === "gov") ty = TY.CIVIC;
+      // 넓은 바닥의 4~14층 상업 건물은 백화점, 대형 상가(창 없는 판넬 벽)
+      const mall = !landmark && (ty === TY.MIXED || ty === TY.OFFICE) && area > 3500 && b.fl >= 4 && b.fl <= 14;
       const old = oldTown(mx, mz);
       const appearance = b.appearance || {};
       let floors = Math.min(80, Math.max(1, Math.round(b.fl || b.h / 3.3)));
@@ -494,6 +500,7 @@
           if (light) for (const k of ["front", "back", "side"]) if (ground[k] === CE.villaSmall) ground[k] = CE.villaTile;
           rooftop = "villa"; parapet = .9;
           if (r(23) < .22 && f.fill > .8) roof = "hip";
+          else if (r(23) < .55 && f.W > 7) { roof = "mansard"; roofC = color(pick(PITCH_ROOF, seed >>> 15)); }
           break;
         }
         case TY.HOUSE: {
@@ -544,6 +551,15 @@
           rooftop = "shop"; parapet = 1;
         }
       }
+      if (landmark === "gov") {
+        wallC = color(0xc9c5bb); accC = color(0x6b7378); capC = color(0xb3afa6); glassI = 3; bay = 3.6;
+        up = { front: CE.govGrid, back: CE.govGrid, side: CE.govGrid }; ground = { front: CE.stoneGrid, back: CE.stoneGrid, side: CE.stoneGrid };
+        rooftop = "office"; parapet = 2.2;
+      } else if (mall) {
+        wallC = color(pick([0xe7e1d3, 0xd8d6d0, 0xc9b9a0, 0xe9e7e2, 0xbfc4c6], seed >>> 4)); capC = shade(wallC, .9);
+        up = { front: CE.panel, back: CE.panel, side: CE.panel }; ground = { front: CE.store2, back: CE.panel, side: CE.store2 };
+        rooftop = "office"; parapet = 1.5;
+      }
       if (HEX_COLOR.test(appearance.wallColor)) wallC = color(appearance.wallColor);
       else if (MATERIAL_COLOR[appearance.material]) wallC = color(MATERIAL_COLOR[appearance.material]);
       if (HEX_COLOR.test(appearance.roofColor)) roofC = color(appearance.roofColor);
@@ -589,7 +605,21 @@
       }
 
       // 지붕
-      if (roof === "flat") {
+      if (roof === "mansard") {
+        // 다세대 빌라의 경사 지붕띠(망사드): 벽 위에서 안쪽으로 1m 들어가며 1.5m 오르는 기와 띠, 안쪽은 평지붕
+        const k = Math.max(.4, 1 - 1.1 / Math.max(2.5, Math.min(f.L, f.W) / 2)), [ccx, ccz] = [f.cx, f.cz];
+        const inner = p.map(([x, z]) => [ccx + (x - ccx) * k, ccz + (z - ccz) * k]);
+        const rise = 1.5;
+        out.style(roofC);
+        for (let i = 0; i < p.length; i++) {
+          const j = (i + 1) % p.length, a = p[i], b2 = p[j], ia = inner[i], ib = inner[j];
+          if (Math.hypot(b2[0] - a[0], b2[1] - a[1]) < .05) continue;
+          const nx = b2[1] - a[1], nz = -(b2[0] - a[0]);
+          face(out, [[a[0], wallTop, a[1]], [b2[0], wallTop, b2[1]], [ib[0], wallTop + rise, ib[1]], [ia[0], wallTop + rise, ia[1]]], [nx, 1, nz]);
+        }
+        out.style(color(FLAT_ROOF_GREEN));
+        if (!addRoof(T, out, inner, [], wallTop + rise)) addRoof(T, out, p, holes, wallTop);
+      } else if (roof === "flat") {
         const roofY = parapetH > 0 && near ? wallTop - parapetH + .15 : wallTop;
         out.style(roofC);
         if (!addRoof(T, out, p, holes, roofY)) continue;
@@ -673,7 +703,7 @@
       }
 
       // 옥상 설비
-      const roofTop = wallTop - (parapetH > 0 ? parapetH - .15 : 0);
+      const roofTop = roof === "mansard" ? wallTop + 1.5 : wallTop - (parapetH > 0 ? parapetH - .15 : 0);
       if (rooftop === "aptNew" || rooftop === "aptOld") {
         const count = Math.max(1, Math.min(4, Math.round(f.L / 28)));
         for (let k = 0; k < count; k++) {
