@@ -1011,6 +1011,7 @@
   K.avatarCrowd=person=>!!person.avatarDressed;
 
   K.avatar={
+   perch:null, // 걸터앉기: {y} 앉는 면의 월드 높이. 움직이면 쓰는 쪽이 지운다
    get status(){return status},get error(){return error},get profile(){return structuredClone(profile)},
    get clip(){return player?.clip==null?null:clipNames[player.clip]},get model(){return player?.model||null},get mixer(){return player?.mixer||null},
    get skinCount(){return player?.skin||0},get pending(){return pending},
@@ -1040,7 +1041,12 @@
     if(playerHost&&playerHost.visible&&!player.seatCar){
      playerHost.userData.figure.visible=false;
      const v=Math.abs(P.speed),[clip,speed]=P.jumping?[name,.75]:name==="run"||name==="walk"?gaitOf(player,v,name==="run"):[name,1];
-     play(player,clip,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,clip==="death"?0:seatAmount(playerHost));
+     // 걸터앉기(K.avatar.perch={y: 앉는 면 높이}, 벤치 등): 다리를 접고 골반이 그 높이에 오게 몸을 내린다
+     const perch=K.avatar?.perch,w=player.wrapper,base=w?-player.minY*w.scale.y:0;
+     if(perch&&clip==="idle"&&w){player.perched=true;w.position.y=base;play(player,"idle",1,playerHost);tick(player,dt);sit(player,1);
+      const hip=player.bones.UpperLegL;if(hip){w.updateMatrixWorld(true);const y=hip.getWorldPosition(sv).y;w.position.y=base+(perch.y+.07-y)/Math.max(.001,playerHost.scale.y);}}
+     else{if(player.perched){player.perched=false;w.position.y=base;}
+     play(player,clip,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,clip==="death"?0:seatAmount(playerHost));}
     }
    }
    if((choose-=dt)<=0){choose=.4;
