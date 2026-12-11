@@ -85,7 +85,33 @@
     const stepOf = r => Math.min(S.step[r.id] | 0, r.all.length);
     // 1장만 있던 때 끝낸 저장은 2장으로 이어 간다
     for (const r of ROLES) if (S.done[r.id] && stepOf(r) < r.all.length) delete S.done[r.id];
-    const guide = code => { const B = byCode.get(code); if (B && K.gwanakUI?.guideToStop) K.gwanakUI.guideToStop({ x: B.c[0], z: B.c[1], name: B.b.n, en: B.b.en || B.b.n }); };
+    let rolePin = null;
+    const ownsPin = () => rolePin !== null && K.wayfinding?.manual === rolePin;
+    function releasePin() {
+      if (ownsPin()) K.wayfinding.clear();
+      rolePin = null;
+    }
+    function guide(r) {
+      const code = r.all[stepOf(r)]?.[0], B = byCode.get(code), nav = K.wayfinding;
+      if (!B || !nav || S.done[r.id]) return;
+      const pin = nav.destination(B, B.c, code + " " + bname(code) + " / " + P(r.n));
+      if (!pin) return;
+      nav.pin(pin, { resumeStory: false });
+      rolePin = pin;
+    }
+    function choose(id, fromPicker) {
+      const r = ROLES.find(role => role.id === id);
+      if (!r) return;
+      if (r.id !== S.role || fromPicker) releasePin();
+      S.role = r.id;
+      S.asked = true;
+      save();
+      if (fromPicker) {
+        K.emit("roleChange", { role: r.id });
+        if (!K.wayfinding?.manual) guide(r);
+      }
+      render();
+    }
 
     K.on("visit", e => {
       const r = role(); if (!r || S.done[r.id] || !e?.B) return;
@@ -97,11 +123,12 @@
       if (k + 1 >= r.all.length) {
         S.done[r.id] = 1; save();
         K.toast?.(r.ic + " " + P(st[1]) + "\n🏅 " + L("칭호: ", "Title: ") + P(ch.title), true);
+        releasePin();
         K.emit("roleStoryDone", { role: r.id });
       } else {
         const nx = r.all[k + 1][0];
         K.toast?.(r.ic + " " + P(st[1]) + (chEnd ? "\n🏅 " + L("칭호: ", "Title: ") + P(ch.title) + "\n📖 " + L("새 장: ", "New chapter: ") + P(r.chapters[ci + 1].t) : "") + "\n➡️ " + L("다음: ", "Next: ") + bname(nx), true);
-        guide(nx);
+        if (ownsPin()) guide(r);
       }
       K.emit("roleStory", { role: r.id, step: k + 1 }); render();
     });
@@ -120,7 +147,7 @@
       const sub = el("p", "sub", L("역할마다 다섯 걸음짜리 이야기가 두 장 있어요. 언제든 바꿀 수 있고 진행은 남아요.", "Each role has two five-step chapters. Switch anytime; progress is kept."));
       const grid = el("div", "roles");
       for (const r of ROLES) {
-        const b = btn("", () => { S.role = r.id; S.asked = true; save(); K.emit("roleChange", { role: r.id }); const k = stepOf(r); if (r.all[k]) guide(r.all[k][0]); render(); });
+        const b = btn("", () => choose(r.id, true));
         if (r.id === S.role) b.className = "on";
         b.append(el("strong", null, r.ic + " " + P(r.n)), el("small", null, P(r.t) + "  " + (S.done[r.id] ? "✅" : stepOf(r) + "/" + r.all.length)));
         grid.append(b);
@@ -139,7 +166,7 @@
         if (got.length) dialog.append(el("p", "sub", "🏅 " + L("칭호: ", "Titles: ") + got.map(c => P(c.title)).join(", ")));
       }
       const row = el("div", "row");
-      if (r && !S.done[r.id]) row.append(btn("🧭 " + L("다음 장소 안내", "Guide to next"), () => { guide(r.all[stepOf(r)][0]); dialog.close(); }));
+      if (r && !S.done[r.id]) row.append(btn("🧭 " + L("다음 장소 안내", "Guide to next"), () => { guide(r); dialog.close(); }));
       row.append(btn(L("닫기", "Close"), () => dialog.close()));
       dialog.append(row);
     }
@@ -154,6 +181,6 @@
     }
     if (K.addButton) K.addButton("role", "🎭", L("내 역할", "My role"), open);
     // 처음 알림은 첫걸음(campus-firststeps.js)이 맡는다. 시작할 때 알림이 겹치지 않게.
-    K.role = { target: () => { const r = role(); if (!r || S.done[r.id]) return null; const B = byCode.get(r.all[stepOf(r)]?.[0]); return B && { x: B.c[0], z: B.c[1], ic: r.ic }; }, get id() { return S.role; }, set: id => { if (ROLES.some(r => r.id === id)) { S.role = id; S.asked = true; save(); render(); } }, open, step: () => { const r = role(); return r ? stepOf(r) : null; }, stories: ROLES.map(r => ({ id: r.id, sites: r.all.map(s => s[0]) })), get state() { return S; } };
+    K.role = { target: () => { const r = role(); if (!r || S.done[r.id]) return null; const B = byCode.get(r.all[stepOf(r)]?.[0]); return B && { x: B.c[0], z: B.c[1], ic: r.ic }; }, get id() { return S.role; }, set: id => choose(id, false), open, step: () => { const r = role(); return r ? stepOf(r) : null; }, stories: ROLES.map(r => ({ id: r.id, sites: r.all.map(s => s[0]) })), get state() { return S; } };
   });
 })();
