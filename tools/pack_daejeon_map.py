@@ -73,12 +73,16 @@ def road_fragments(p, city, exclusion):
         yield previous_tile, offset, run
 
 
-def pack(staging, terrain_folder, legacy_map, output):
+def pack(staging, terrain_folder, cover_folder, legacy_map, output):
     manifest = read_json(staging / "manifest.json")
     if manifest["sourceRevision"] != REVISION or manifest["missingMacros"]:
         raise ValueError("A complete, pinned KoreaWorld import is required.")
     terrain = read_json(terrain_folder / "terrain.json")
     terrain_asset = terrain_folder / terrain["file"]
+    cover = read_json(cover_folder / "cover.json")
+    cover_asset = cover_folder / cover["file"]
+    if any(cover[key] != terrain[key] for key in ("bounds", "step", "cols", "rows")):
+        raise ValueError("Land-cover grid must match the terrain grid.")
     city = terrain["bounds"]
     legacy = read_json(legacy_map)["grid"]["bounds"]
     tiles = defaultdict(lambda: {"b": [], "r": []})
@@ -106,6 +110,7 @@ def pack(staging, terrain_folder, legacy_map, output):
     tiles_folder = output / "tiles"
     tiles_folder.mkdir(parents=True, exist_ok=True)
     version = sha256(terrain_asset.read_bytes())
+    version.update(cover_asset.read_bytes())
     keys = []
     for (x, z), tile in sorted(tiles.items()):
         key = f"{x}_{z}"
@@ -115,6 +120,7 @@ def pack(staging, terrain_folder, legacy_map, output):
         version.update(path.read_bytes())
         keys.append(key)
     copyfile(terrain_asset, output / terrain["file"])
+    copyfile(cover_asset, output / cover["file"])
     index = {
         "schema": 1,
         "version": version.hexdigest()[:16],
@@ -125,6 +131,8 @@ def pack(staging, terrain_folder, legacy_map, output):
         "counts": counts,
         "sourceRevision": manifest["sourceRevision"],
         "terrain": terrain,
+        "cover": cover["file"],
+        "coverProvenance": cover,
     }
     write_json(output / "index.json", index)
     print(json.dumps({**counts, "tiles": len(keys), "version": index["version"]}))
@@ -134,7 +142,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("staging", type=Path)
     parser.add_argument("terrain", type=Path)
+    parser.add_argument("cover", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--legacy-map", type=Path, default=Path("content/districts/map.json"))
     args = parser.parse_args()
-    pack(args.staging, args.terrain, args.legacy_map, args.output)
+    pack(args.staging, args.terrain, args.cover, args.legacy_map, args.output)
