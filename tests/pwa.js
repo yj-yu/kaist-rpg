@@ -47,6 +47,26 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForFunction(() => window.KRPG && KRPG.player && KRPG.buildings.length > 100, null, { timeout: 90000 });
   console.log("offline boot ok", await page.evaluate(() => KRPG.buildings.length));
   await page.screenshot({ path: `${out}/pwa-offline.png` });
+  // A newly stamped page must never receive another release's cached model or script.
+  await page.evaluate(async () => {
+    const cache = await caches.open("kaist-rt-v1");
+    for (const ext of ["js", "json", "glb"]) {
+      const url = new URL("avatar-assets/__pwa-version-regression__." + ext, location.href);
+      const old = new URL(url); old.searchParams.set("v", "old-test");
+      const current = new URL(url); current.searchParams.set("v", "new-test");
+      try {
+        await cache.delete(old); await cache.delete(current);
+        await cache.put(old, new Response("old-release"));
+        if (await (await fetch(old)).text() !== "old-release") throw Error("exact old cache missing " + ext);
+        let rejected = false;
+        try { await fetch(current); } catch (_) { rejected = true; }
+        if (!rejected) throw Error("cross-version offline cache " + ext);
+        await cache.put(current, new Response("new-release"));
+        if (await (await fetch(current)).text() !== "new-release") throw Error("exact current cache missing " + ext);
+      } finally { await cache.delete(old); await cache.delete(current); }
+    }
+  });
+  console.log("offline version isolation ok");
   await ctx.setOffline(false);
   // GitHub Pages hosts multiple games at one origin. The KAIST escape hatch
   // must remove only the current scope, not another app's registration.

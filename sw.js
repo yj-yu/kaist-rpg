@@ -23,9 +23,11 @@ self.addEventListener("fetch", e => {
       if (res.ok && res.status === 200 && len < BIG) { const copy = res.clone(); caches.open(RT).then(c => c.put(req, copy).then(() => trim(c))).catch(() => {}); }
       return res;
     } catch (err) {
-      // ?v= 가 바뀐 파일도 오프라인이면 같은 경로의 마지막 사본을 준다
+      // 배포 버전이 지정된 하위 자원에는 다른 버전의 JS/모델을 섞지 않는다.
+      // 오프라인 문서와 버전 없는 요청은 기존 경로 대체를 유지한다.
       const c = await caches.open(RT);
-      const hit = await c.match(req) || await c.match(req, { ignoreSearch: true }) || (req.mode === "navigate" ? await c.match("index.html") : null);
+      const versioned = req.mode !== "navigate" && new URL(req.url).searchParams.has("v");
+      const hit = await c.match(req) || (!versioned ? await c.match(req, { ignoreSearch: true }) : null) || (req.mode === "navigate" ? await c.match("index.html") : null);
       if (hit) return hit;
       throw err;
     }
