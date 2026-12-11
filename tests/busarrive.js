@@ -5,7 +5,7 @@ module.exports = async ({ browser, base, out }) => {
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); localStorage.removeItem("kaist.transit.v1"); } catch (_) {} });
   await page.goto(base + "index.html?gfx=low", { waitUntil: "commit" });
   await page.waitForFunction(() => window.KRPG && KRPG.transit && KRPG.busArrive, null, { timeout: 90000 });
-  await page.evaluate(() => KRPG.transit.load());
+  await page.evaluate(() => KRPG.transit.load(true));
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
   const r = await page.evaluate(() => { const P = KRPG.player.pos; P.x = 133.1; P.z = 295 + 2; return KRPG.busArrive.roadNear(P); });
   if (!r) throw Error("no road near stop");

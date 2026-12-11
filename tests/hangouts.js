@@ -5,7 +5,7 @@ module.exports = async ({ browser, base, out }) => {
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); ["kaist.bonds.v1", "kaist.hangouts.v1"].forEach(k => localStorage.removeItem(k)); } catch (_) {} });
   await page.goto(base + "index.html?gfx=low&daily=0", { waitUntil: "commit" });
   await page.waitForFunction(() => window.KRPG && KRPG.hangouts && KRPG.bonds && KRPG.specials?.state && KRPG.clock, null, { timeout: 90000 });
-  await page.evaluate(() => Promise.all([KRPG.bonds.load(), KRPG.transit?.load?.()]));
+  await page.evaluate(() => Promise.all([KRPG.bonds.load(), KRPG.transit?.load?.(true)]));
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
   // 단짝 전에는 안내만
   await page.evaluate(() => KRPG.specials.open("grad7"));

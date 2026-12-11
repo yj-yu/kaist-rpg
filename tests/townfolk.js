@@ -4,6 +4,9 @@ module.exports = async ({ browser, base, out }) => {
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); ["kaist.townfolk.v1", "kaist.wallet.v1", "kaist.transit.v1"].forEach(k => localStorage.removeItem(k)); } catch (_) {} });
   await page.goto(base + "index.html?gfx=low&busfast&daily=0", { waitUntil: "commit" });
+  // 동네 목록은 캠퍼스 첫 화면에서 미리 받지 않는다(campus-transit.js). 시험에서는 직접 받는다.
+  await page.waitForFunction(() => window.KRPG && KRPG.transit?.load, null, { timeout: 90000 });
+  await page.evaluate(() => KRPG.transit.load(true));
   await page.waitForFunction(() => window.KRPG && KRPG.townfolk && KRPG.townfolk.list().length === 12 && KRPG.townfolk.spot("noeun") && KRPG.transit, null, { timeout: 90000 });
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
   await page.evaluate(() => { const P = KRPG.player.pos; P.x = 168.7 + 3; P.z = 540.8; });

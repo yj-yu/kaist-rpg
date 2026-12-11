@@ -6,7 +6,7 @@ module.exports = async ({ browser, base, out }) => {
   await page.goto(base + "index.html?gfx=low", { waitUntil: "commit" });
   // 동네 목록은 캠퍼스 첫 화면에서 미리 받지 않는다(campus-board.js). 시험에서는 직접 받는다.
   await page.waitForFunction(() => window.KRPG && KRPG.board && KRPG.transit?.load, null, { timeout: 90000 });
-  await page.evaluate(() => KRPG.transit.load());
+  await page.evaluate(() => KRPG.transit.load(true));
   await page.waitForFunction(() => KRPG.transit?.places?.()?.length, null, { timeout: 30000 });
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
   await page.evaluate(() => KRPG.board.open());

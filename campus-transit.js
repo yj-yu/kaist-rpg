@@ -16,7 +16,22 @@
   const HOME = { id: "kaist", label: "KAIST 정문", en: "KAIST Main Gate", x: 168.7, z: 540.8 };
   const KO = { "yuseong-center": "유성 도심(유성온천역)", noeun: "노은(노은역)", "doryong-sinseong": "도룡, 신성(엑스포 과학공원 쪽)", "gwanpyeong-jeonmin": "관평, 전민", "dunsan-tanbang": "둔산, 탄방(시청 쪽)", "wolpyeong-galma": "월평, 갈마", "doan-gwanjeo": "도안, 관저", "daeheung-eunhaeng-seonhwa": "대흥, 은행동, 선화", "station-market": "대전역, 중앙시장", "yongjeon-gayang": "용전, 가양(복합터미널 쪽)", "daedeok-songchon": "대덕, 송촌", "junggu-south": "중구 남쪽" };
   let PLACES = null;
-  const load = () => PLACES ? Promise.resolve(PLACES) : fetch("content/daejeon/destinations.json").then(r => r.json()).then(d => (PLACES = d.places.map(p => ({ id: p.id, label: KO[p.id] || p.label, en: p.en, x: p.x, z: p.z }))));
+  let fetching = null, gate = null, RAW = null;
+  const fetchPlaces = () => PLACES ? Promise.resolve(PLACES) : fetching || (fetching = fetch("content/daejeon/destinations.json").then(r => r.json()).then(d => (RAW = d, PLACES = d.places.map(p => ({ id: p.id, label: KO[p.id] || p.label, en: p.en, x: p.x, z: p.z })))).catch(e => { fetching = null; throw e; }));
+  // 동네 목록은 도시 자료(content/daejeon)라 캠퍼스 첫 화면에서는 받지 않는다(tests/daejeon-city-entry.js).
+  // load(true)나 버스 창, 타기는 바로 받고, 다른 곳의 load()는 플레이어가 정류장 가까이 가거나 캠퍼스 밖에 나갈 때까지 기다린다.
+  const load = now => {
+    if (PLACES || now || fetching) return fetchPlaces();
+    if (!gate) gate = new Promise(resolve => {
+      const tick = setInterval(() => {
+        const p = K.player?.pos, b = K.bounds;
+        const out = p && b && (p.x < b[0] || p.z < b[1] || p.x > b[2] || p.z > b[3]);
+        const stop = p && (K.transit?.stops?.() || []).some(s => Math.hypot(s.x - p.x, s.z - p.z) < 40);
+        if (out || stop || fetching || PLACES) { clearInterval(tick); resolve(); }
+      }, 2000);
+    });
+    return gate.then(fetchPlaces);
+  };
 
   K.onBuilt(function () {
     const STOPS = [], seenName = new Map();
@@ -48,7 +63,7 @@
     document.head.append(css);
 
     async function open(msg) {
-      await load().catch(() => null);
+      await fetchPlaces().catch(() => null);
       if (!dialog) { dialog = el("dialog", "album"); dialog.id = "transit"; dialog.setAttribute("aria-labelledby", "transit-title"); dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); }); document.body.append(dialog); }
       const h = el("h2", null, "🚌 " + L("시내버스", "City Bus")); h.id = "transit-title";
       const st = nearStop(), W = K.wallet, parts = [h];
@@ -84,7 +99,7 @@
     }
     async function ride(id, opt = {}) {
       if (riding) return { ok: false, why: "busy" };
-      await load().catch(() => null);
+      await fetchPlaces().catch(() => null);
       // A second request can pass the first guard while the destination list is loading.
       if (riding) return { ok: false, why: "busy" };
       const isSub = opt.mode === "subway", IC = isSub ? "🚇" : "🚌";
@@ -137,6 +152,7 @@
     (K.miniHooks = K.miniHooks || []).push((g, pos, k) => {
       try { g.fillStyle = "#f6c453"; for (const s of STOPS) { const x = (s.x - pos.x) * k, z = (s.z - pos.z) * k; if (Math.abs(x) < 200 && Math.abs(z) < 200) g.fillRect(x - 2, z - 2, 4, 4); } } catch (e) {}
     });
-    K.transit = { open, ride, nearStop, stops: () => STOPS, places: () => PLACES, load, HOME, get riding() { return riding; }, get state() { return S; } };
+    // catalog(): destinations.json 전체(경로 점 등). load()가 끝난 뒤에 쓴다.
+    K.transit = { open, ride, nearStop, stops: () => STOPS, places: () => PLACES, catalog: () => RAW, load, HOME, get riding() { return riding; }, get state() { return S; } };
   });
 })();

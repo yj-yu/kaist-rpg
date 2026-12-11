@@ -26,7 +26,10 @@
     const placeName = id => { const p = (K.transit?.places?.() || []).find(p => p.id === id); return p ? L(p.label, p.en) : id; };
 
     // 길가 자리: 동네 하차 지점에서 길 방향의 옆으로 5.5m
-    Promise.all([fetch("content/townfolk.json").then(r => r.json()), fetch("content/daejeon/destinations.json").then(r => r.json())]).then(([a, b]) => {
+    // 동네 목록은 버스(campus-transit.js)가 캠퍼스 밖에 나가거나 정류장에 갈 때 받는다. 그때까지 기다린다.
+    const catalog = () => K.transit?.load ? K.transit.load().then(() => K.transit.catalog() || { places: [] })
+      : new Promise(r => setTimeout(r, 500)).then(catalog);
+    Promise.all([fetch("content/townfolk.json").then(r => r.json()), catalog()]).then(([a, b]) => {
       F = a.folk || [];
       for (const p of b.places || []) {
         const q = p.route?.points || [[p.x, p.z], [p.x + 1, p.z]];
