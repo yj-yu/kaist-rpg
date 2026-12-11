@@ -36,7 +36,7 @@ window.KaistMapLayer = function (data, buildings, options) {
 
   // Labels (options.labels): KAIST building numbers, then names when zoomed in, and named ponds, parks and fields.
   // Each label sits at a point inside the footprint (not in a courtyard) and is skipped if it would overlap another.
-  const labels = [], roads = [], places = [];
+  const labels = [], roads = [], places = [], overview = [];
   const inside = (x, z, ring) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   function anchor(p, holes) {
     let sx = 0, sz = 0; for (const q of p) { sx += q[0]; sz += q[1]; }
@@ -76,6 +76,19 @@ window.KaistMapLayer = function (data, buildings, options) {
     }
     for (const [name, v] of best) if (v.L > 25) roads.push({ name, ...v });
     roads.sort((x, y) => y.L - x.L);
+    // Overview names: campuses, institutes, apartment blocks and parks, shown before building labels appear.
+    const big = new Set(["university", "research_institute", "industrial", "residential", "park", "school", "college"]);
+    for (const a of data.a || []) {
+      if (!a.n || !big.has(a.t) || !a.p || a.p.length < 3) continue;
+      const size = area(a.p); if (size < 20000) continue;
+      const at = anchor(a.p); if (!at) continue;
+      overview.push({ at, size, uni: a.t === "university", name: () => (en() && a.en ? a.en : a.n).replace(/\s*\([^)]*\)$/, "") });
+    }
+    const towns = data.districtStarts || {};
+    for (const [id, ko, enName] of [["eoeun", "어은동", "Eoeun-dong"], ["gung", "궁동", "Gung-dong"]]) {
+      const t = towns[id]; if (t) overview.push({ at: [t.x, t.z], size: 4e5, town: true, name: () => en() ? enName : ko });
+    }
+    overview.sort((x, y) => y.size - x.size);
     // Places: bus stops from the first zoom step, shops and services when zoomed in.
     const icons = { bus_stop: ["🚌", .45], convenience: ["🏪", 1], supermarket: ["🛒", 1], cafe: ["☕", 1], restaurant: ["🍴", 1.2], fast_food: ["🍔", 1.2], bakery: ["🥐", 1.2],
       atm: ["🏧", 1.2], bank: ["🏦", 1.2], toilets: ["🚻", 1], pharmacy: ["💊", 1.2], library: ["📚", 1], post_office: ["📮", 1.2], taxi: ["🚕", 1], bicycle_rental: ["🚲", 1.2], charging_station: ["🔌", 1.2] };
@@ -85,8 +98,24 @@ window.KaistMapLayer = function (data, buildings, options) {
     }
   }
   function drawLabels(ctx, view, w, h) {
-    if ((!labels.length && !roads.length && !places.length) || view.s < .3) return;
     const boxes = [], hit = r => boxes.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+    if (overview.length && view.s < .45) {
+      ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+      for (const o of overview) {
+        if (!o.uni && !o.town && o.size * view.s * view.s < 1200) continue;
+        const x = (o.at[0] - view.x) * view.s + w / 2, y = (o.at[1] - view.z) * view.s + h / 2;
+        if (x < 0 || x > w || y < 0 || y > h) continue;
+        const name = o.name();
+        ctx.font = o.uni ? "800 15px system-ui,sans-serif" : o.town ? "700 14px system-ui,sans-serif" : "600 11px system-ui,sans-serif";
+        const tw = ctx.measureText(name).width, r = [x - tw / 2 - 3, y - 9, x + tw / 2 + 3, y + 9];
+        if (hit(r)) continue;
+        boxes.push(r);
+        ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(246,243,236,.92)"; ctx.strokeText(name, x, y);
+        ctx.fillStyle = o.uni ? "#1f4f86" : o.town ? "#5b4636" : "#5a5f55"; ctx.fillText(name, x, y);
+      }
+      ctx.restore();
+    }
+    if ((!labels.length && !roads.length && !places.length) || view.s < .3) return;
     ctx.save();
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
     for (const l of labels) {
