@@ -720,6 +720,10 @@
         }
       }
 
+      // 다른 층(daejeon-street-clutter.js 옥상 살림)이 읽는 지붕 모양과 옥상 바닥 높이
+      building.roof = roof;
+      building.roofY = roof === "mansard" ? wallTop + 1.5 : wallTop - (parapetH > 0 ? parapetH - .15 : 0);
+      building.frame = f;
       if (!near) continue;
       const ux = f.ux, uz = f.uz, vx = -uz, vz = ux;
       const along = (a, w) => [f.cx + ux * a + vx * w, f.cz + uz * a + vz * w];

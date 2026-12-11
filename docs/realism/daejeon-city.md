@@ -80,3 +80,7 @@ KoreaWorld RPG의 서울 처리 방식(fill-building-heights, sample-rooftop-col
 python3 tools/build_daejeon_roof_colors.py --imagery /tmp/esri
 python3 tools/fill_daejeon_heights.py   # 타일을 고치고 index.version을 다시 계산한다
 ```
+
+## 골목과 가게 앞 살림살이
+
+`daejeon-street-clutter.js`(koreaworld sidewalk-boards, alley-pots, roof-life에 해당): 상가정보 가게 앞 보도의 A자 입간판, 좁은 길에 붙은 단독, 다세대 주택 벽 앞 화분과 스티로폼 텃밭, 평지붕 주택 옥상의 빨래 건조대와 장독대, 폭 5 m 넘는 주거 도로 한쪽의 골목 주차. 개수와 자리는 추정이고 가까운 타일만 타일당 그리기 호출 하나. `?clutter=off`로 끈다. 옥상 자리는 `daejeon-buildings.js`가 건물에 남기는 `roof`, `roofY`, `frame`을 읽는다.
