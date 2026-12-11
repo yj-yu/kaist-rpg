@@ -748,8 +748,8 @@
   bone.parent.getWorldQuaternion(sq);bone.quaternion.copy(sq.invert().multiply(sr));bone.updateMatrixWorld(true);
  }
  function stride(inst){
-  const amp=inst.strideAmp||1,dip=inst.dip||0;inst.strideAmp=1;
-  const g=inst.legRig;if((amp<1.02&&!(dip>0))||!g)return;
+  const amp=inst.strideAmp||1,dip=inst.dip||0,lift=inst.lift||0;inst.strideAmp=1;
+  const g=inst.legRig;if((amp<1.02&&!(dip>0)&&!(lift>.005))||!g)return;
   const legs=[g.L,g.R];
   const st=inst.strideState??={active:false,saved:[[g.hips,new T.Vector3()],...legs.flatMap(l=>[[l.u,new T.Quaternion()],[l.l,new T.Quaternion()],[l.f,new T.Vector3()]])]};
   for(const [o,v] of st.saved)v.copy(v.isQuaternion?o.quaternion:o.position);
@@ -761,7 +761,7 @@
   const info=legs.map(l=>{
    const H=l.u.getWorldPosition(new T.Vector3()),Kn=l.l.getWorldPosition(new T.Vector3()),F=l.f.getWorldPosition(new T.Vector3());
    const Lu=H.distanceTo(Kn),Ll=Kn.distanceTo(F),d=sa.copy(F).sub(hc).dot(sf);
-   const F2=F.clone().addScaledVector(sf,d*(amp-1));
+   const F2=F.clone().addScaledVector(sf,d*(amp-1));F2.y+=lift; // lift: 제자리 점프 때 발을 끌어올림(m)
    return {l,H,Kn,F,F2,Lu,Ll,reach:Math.max(H.distanceTo(F),.96*(Lu+Ll)),ankle:l.l.worldToLocal(F.clone())};
   });
   // 늘린 발에 다리가 닿지 않으면 골반을 내린다(빠르게 걷고 뛸 때 무게중심이 조금 낮아지는 것과 같다)
@@ -1107,6 +1107,8 @@
      if(w){let dy=P.yaw-(player.lastYaw??P.yaw);dy=Math.atan2(Math.sin(dy),Math.cos(dy));player.lastYaw=P.yaw;
       // 착지: 발은 땅에 둔 채 골반을 7cm 낮췄다가 올린다(.22초, stride()의 두 뼈 IK가 무릎을 굽힘)
       if(player.wasAir&&!P.jumping)player.land=.22;player.wasAir=P.jumping;
+      // 제자리(느린) 점프는 도약 자세가 거의 서 있는 모양이라 두 발을 15cm 끌어올려 무릎을 접는다
+      player.lift=(player.lift||0)+((P.jumping&&v<2?.15:0)-(player.lift||0))*Math.min(1,dt*10);
       if(player.land>0){player.land-=dt;const k=Math.max(0,player.land)/.22;player.dip=.07*Math.sin(Math.PI*(1-k));}else player.dip=0;
       const want=clip==="run"&&!P.jumping?Math.max(-.14,Math.min(.14,-.035*v*dy/Math.max(dt,1e-3))):0;w.rotation.z+=(want-w.rotation.z)*Math.min(1,dt*6);}}
     }
