@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - 'daejeon-city-stream.js'
+      - 'daejeon-roads.js'
+      - 'tests/daejeon-district-bridges.test.cjs'
+      - 'tests/daejeon-district-bridge-drive.js'
       - 'daejeon-city-mask.js'
       - 'daejeon-terrain.js'
       - 'content/daejeon/**'
@@ -30,6 +33,8 @@ jobs:
         run: |
           export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
           test -x "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
+          node --test tests/daejeon-district-bridges.test.cjs
+          node tests/run.js tests/daejeon-district-bridge-drive.js /tmp/daejeon-webgl
           node tests/run.js tests/daejeon-city-stream.js /tmp/daejeon-webgl
           node tests/run.js tests/daejeon-sparse-edge.js /tmp/daejeon-webgl
           node tests/run.js tests/daejeon-gung-boundary.js /tmp/daejeon-webgl
