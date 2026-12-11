@@ -240,8 +240,13 @@
     P.respawn();
     try {
       const area=new URLSearchParams(location.search).get("area");
+      // 새로 들어올 때는 캠퍼스에서 시작한다. 캠퍼스 밖(동네, 대전 시내) 저장 위치는 15분 안에 다시 연 경우에만 이어 간다.
+      const saved = JSON.parse(localStorage.getItem("kaist.pos"));
+      const onCampus = p => p && Number.isFinite(p.x) && Number.isFinite(p.z) && K.buildings.some(B => B.b.in && B.c &&
+        Math.abs(B.c[0]-p.x) < 150 && Math.abs(B.c[1]-p.z) < 150 && Math.hypot(B.c[0]-p.x,B.c[1]-p.z) < 150);
+      const fresh = p => p && Number.isFinite(p.t) && Date.now()-p.t < 15*60*1000;
       const s = (area && Object.hasOwn(K.D.districtStarts||{},area) && K.D.districtStarts[area])
-        || JSON.parse(localStorage.getItem("kaist.pos"));
+        || (onCampus(saved) || fresh(saved) ? saved : null);
       if (s && s.x > X0 && s.x < X1 && s.z > Z0 && s.z < Z1) {
         const room=K.interiors.roomAt(s.x,s.z,true);
         const mouth=room?.openings[0];
@@ -571,7 +576,7 @@
           K.combat.down || K.waterbirds?.possessed) return;
       saveT = 0;
       try {
-        const saved = {x:+P.pos.x.toFixed(1), z:+P.pos.z.toFixed(1), yaw:+P.yaw.toFixed(2)};
+        const saved = {x:+P.pos.x.toFixed(1), z:+P.pos.z.toFixed(1), yaw:+P.yaw.toFixed(2), t:Date.now()};
         // Old saves and upper-deck spawns need no extra field. Only a lower
         // surface under a bridge needs a height hint to restore the same path.
         const top = K.roadAt?.(saved.x,saved.z);

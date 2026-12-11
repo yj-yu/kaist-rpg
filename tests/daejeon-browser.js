@@ -27,7 +27,8 @@ module.exports = async ({browser, base, out}) => {
     try {
       await page.addInitScript(position => {
         localStorage.setItem("kaist.worldLetter.v1", "1");
-        localStorage.setItem("kaist.pos", JSON.stringify(position));
+        // An off-campus save is resumed only when it is recent (player.js).
+        localStorage.setItem("kaist.pos", JSON.stringify({...position, t:Date.now()}));
       }, {x, z, yaw:1.6});
       await page.route("https://api.open-meteo.com/**", route => route.fulfill({
         json:{current:{weather_code:0,temperature_2m:12}}
