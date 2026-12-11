@@ -195,6 +195,10 @@
           li.append(el("div", "tag", n.spots.map(s => bname(s.b) + " " + hh(s.h[0]) + "~" + hh(s.h[1])).join(", ")));
           const qs = S.done[n.id] ? "✅ " + P(n.quest?.gift) : n.id in S.q ? "📌 " + L("부탁 진행 중", "Request in progress") : "";
           if (qs) li.append(el("div", "tag", qs));
+          // 지금 있는 자리, 없으면 다음에 나타날 자리로 길 안내
+          const h = hourNow(), s = n.at || n.spots.slice().sort((x, y) => ((x.h[0] - h + 24) % 24) - ((y.h[0] - h + 24) % 24))[0];
+          const B = s && byCode.get(s.b);
+          if (B && K.gwanakUI?.guideToStop) li.append(btn("🧭 " + L(n.at ? "지금 여기 있어요, 안내" : "다음 자리 안내", n.at ? "Here now, guide me" : "Guide to next spot"), () => { K.gwanakUI.guideToStop({ x: s.x, z: s.z, name: P(n.name) + " (" + B.b.n + ")", en: P(n.name) + " (" + (B.b.en || B.b.n) + ")" }); dialog.close(); }));
         } else { li.className = "unmet"; li.append(el("div", null, "❔ " + P(n.hint))); }
         ul.append(li);
       }
