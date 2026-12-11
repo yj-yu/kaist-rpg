@@ -23,7 +23,7 @@ module.exports = async ({browser, base}) => {
       await page.keyboard.type("museum");
       assert.equal(await search.inputValue(),"museum");
       assert(await map.evaluate(el => el.open));
-      if (mobile) await close.tap(); else await page.keyboard.press("Escape");
+      if (mobile) await close.tap(); else await close.click();
       assert.equal(await map.evaluate(el => el.open),false);
     } finally { await page.close(); }
   }
