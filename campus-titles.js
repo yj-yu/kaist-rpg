@@ -78,6 +78,7 @@
     ["tour1", "u", ["투어 완주러", "Tour Finisher"], ["시티 투어 코스 3개 완주", "Finish 3 city tours"], "tourDone", 3],
     ["market1", "r", ["흥정의 달인", "Haggling Master"], ["장터에서 10번 사기", "Buy 10 times at markets"], "marketBuy", 10],
     ["pass1", "r", ["대전 교통 패스", "Daejeon Transit Pass"], ["탈것 여섯 중 다섯 타 보기", "Ride five of six transit modes"], "passDone", 1],
+    ["fs1", "u", ["마음을 듣는 사람", "The One They Confide In"], ["절친 이야기 3번 듣기", "Hear 3 best friend stories"], "friendStory", 3],
     ["spat1", "u", ["캠퍼스 중재자", "Campus Mediator"], ["다툼을 공평하게 3번 풀기", "Settle 3 fights fairly"], "spatFair", 3],
     ["tf2", "u", ["다리 놓는 사람", "Bridge Builder"], ["동네 이웃에게 캠퍼스 친구 5명 소개", "Introduce 5 campus friends to neighbors"], "townIntro", 5],
     ["room1", "u", ["한 방 식구", "Roomies"], ["룸메이트 이야기 끝까지", "Finish your roommate's story"], "roomEnd", 1],
@@ -123,6 +124,7 @@
     K.on("textReply", () => bump("textReply"));
     K.on("clubMeet", () => bump("clubMeet"));
     K.on("townfolkIntro", () => bump("townIntro"));
+    K.on("friendStory", () => bump("friendStory"));
     K.on("spatResolved", e => { if (e?.how === 0) bump("spatFair"); });
     K.on("roommateChapter", e => { if (e?.ch === 5) bump("roomEnd"); });
     K.on("clubRank", e => { if (e?.rank === 3) bump("clubPres"); });
