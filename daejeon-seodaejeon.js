@@ -499,6 +499,101 @@
     }
   };
 
+  /* --- 다각형 기둥: 외곽선(세계 좌표)을 y0..y1로 세우고 위 뚜껑은 귀 자르기로 삼각형 분할. 변마다 창 격자. */
+  function capTris(ring) {
+    const pts = ring.map(p => p.slice()), idx = pts.map((_, i) => i), tris = [];
+    let area = 0;
+    for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; area += a[0] * b[1] - b[0] * a[1]; }
+    const ccw = area > 0, cross = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    let guard = 0;
+    while (idx.length > 3 && guard++ < 2000) {
+      let cut = false;
+      for (let k = 0; k < idx.length; k++) {
+        const i0 = idx[(k + idx.length - 1) % idx.length], i1 = idx[k], i2 = idx[(k + 1) % idx.length];
+        const a = pts[i0], b = pts[i1], c = pts[i2], cr = cross(a, b, c);
+        if (ccw ? cr <= 0 : cr >= 0) continue;
+        if (idx.some(j => j !== i0 && j !== i1 && j !== i2 && inRing(pts[j][0], pts[j][1], [a, b, c]))) continue;
+        tris.push([a, b, c]); idx.splice(k, 1); cut = true; break;
+      }
+      if (!cut) break;
+    }
+    if (idx.length === 3) tris.push(idx.map(i => pts[i]));
+    return tris;
+  }
+  function prism(f, ring, y0, y1, wall, roof, win) {
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (len < .2) continue;
+      edgePanel(f, ring, i, 0, 1, y0, y1, 0, wall);
+      if (!win || len < 4) continue;
+      const cols = Math.max(1, Math.round((len - 2) / win.pitch)), rows = Math.max(1, Math.round((y1 - (win.from ?? y0) - .5) / win.floor));
+      for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+        const t0 = (1 + (k + (1 - win.fx) / 2) * (len - 2) / cols) / len, t1 = t0 + win.fx * (len - 2) / cols / len;
+        const yb = (win.from ?? y0) + r * win.floor + win.floor * (1 - win.fy) / 2;
+        edgePanel(f, ring, i, t0, t1, yb, yb + win.floor * win.fy, .05, win.color);
+      }
+    }
+    for (const [a, b, c] of capTris(ring)) {
+      // 위를 보게 box 윗면과 같은 감기로: 시계, 반시계 둘 다 두 번 그리면 낭비라 면적 부호로 맞춘다.
+      const cr = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      const tri = cr > 0 ? [a, b, c] : [a, c, b];
+      f.quad(tri.map(([x, z]) => [x, y1, z]), roof, [0, 1, 0]);
+    }
+  }
+
+  /* --- 충남대학교병원 본관(대사동, 문화로): 지도 외곽선(여러 번 꺾인 평면) 그대로 세우되 회백색 타일 벽에 작은 창,
+     1층 어두운 유리 띠, 옥상 기계실. 높이는 지도 값(11층 39 m)을 거리뷰(10~11층)로 확인.
+     거리뷰 seodaejeon-w551838589-0, -1(2026-11-17, 방위 46, 305). */
+  const CNUH = [[4939.5, 5834.2], [4939.9, 5880.3], [4929.4, 5880.7], [4929.7, 5898.7], [4890.1, 5899.3], [4888.7, 5912.5], [4864.1, 5910.6],
+    [4863.9, 5892.7], [4825.7, 5894.3], [4824.9, 5866.1], [4812.1, 5866.1], [4812.0, 5852.3], [4870.1, 5849.6], [4869.8, 5835.3]];
+  models["kr:77:277:95"] = {
+    name: "충남대학교병원 본관", en: "Chungnam National University Hospital", at: [36.31683, 127.41536], minHeight: 10, floors: 11, height: 39,
+    build(c) {
+      const f = c.frame(0, 0, 0), tile = 0xd6d1c6, roof = 0x9a9893;
+      prism(f, CNUH, 0, 5, 0x55636c, roof);
+      prism(f, CNUH, 5, 39, tile, roof, {pitch: 3.4, floor: 3.4, from: 5.4, fx: .42, fy: .5, color: 0x4f5e68});
+      for (let i = 0; i < CNUH.length; i++) edgePanel(f, CNUH, i, 0, 1, 38.2, 39.4, .15, 0xe6e2da);
+      prism(f, [[4880, 5852], [4900, 5852], [4900, 5872], [4880, 5872]], 39, 44.5, 0xc5c1b8, roof);
+      return 44.5;
+    }
+  };
+
+  /* --- 대전선병원(목동): 베이지 타일 10층에 작은 창, 꼭대기 빨간 병원 이름, 1층 출입구 차양. 지도 9층 33 m →
+     10층 약 36 m. 지역 틀: u 남서쪽, +v 북서쪽. 거리뷰 seodaejeon-w818782997-0(2026-11-03, 방위 232), -1(방위 15). */
+  models["kr:76:273:24"] = {
+    name: "대전선병원", en: "Daejeon Sun Hospital", at: [36.33603, 127.41009], minHeight: 10, floors: 10, height: 36,
+    build(c) {
+      const f = c.frame(4425.7, 3764.6, 135.53 * deg), beige = 0xd9cfbf, roof = 0x99958d;
+      block(f, -31, 31, 0, 36, -19.9, 19.9, beige, roof, {win: {pitch: 3.3, floor: 3.4, from: 4.4, to: 35, fx: .45, fy: .5, color: 0x55646e}});
+      for (const s of f.sides(-31, 31, -19.9, 19.9)) {
+        f.panel(s.side, s.plane, s.s0, s.s1, 0, 3.8, .05, 0x7d8a90);
+        f.panel(s.side, s.plane, s.s0, s.s1, 35.2, 36.4, .15, 0xe9e2d4);
+      }
+      f.box(-36, -31, 3.8, 4.4, -14, 6, 0x8d969b, 0xb8bcbd); // 출입구 차양
+      f.box(-12, 12, 36, 40, -8, 8, 0xcbc2b2, roof);
+      sign(f, "daejeon-sun-hospital", -31.1, 33.6, -2, -1, 0, 2.6, "대전선병원", "#d3242b", null);
+      return 40;
+    }
+  };
+
+  /* --- 삼부스포렉스(태평동): 연한 녹회색 판과 띠창이 층마다 번갈아 서는 13층 상가 건물, 저층 병원, 학원 간판 띠.
+     지도 높이 그대로(44.5 m). 거리뷰 seodaejeon-w471833141-0(2026-11-24, 방위 287), -1(2026-11-25, 방위 99). */
+  models["kr:73:275:362"] = {
+    name: "삼부스포렉스", en: "Sambu Sporex", at: [36.32422, 127.39381], minHeight: 10, floors: 13, height: 44.5,
+    build(c) {
+      const f = c.frame(2939.3, 5068.1, -69.28 * deg), panel = 0xc6d0c4, roof = 0x92958f;
+      f.box(-29.1, 29.1, 0, 44.5, -16.2, 16.2, panel, roof);
+      for (const s of f.sides(-29.1, 29.1, -16.2, 16.2)) {
+        f.panel(s.side, s.plane, s.s0, s.s1, 0, 4.2, .05, 0x4f5a60);
+        for (let y = 5.6; y < 43; y += 3.3) f.panel(s.side, s.plane, s.s0 + .5, s.s1 - .5, y, y + 1.5, .05, 0x5b7280);
+        if (s.side[1] === "u") f.panel(s.side, s.plane, s.s0 + 2, s.s1 - 2, 11.8, 13.6, .12, 0x2f8f4e); // 4층 간판 띠
+        f.panel(s.side, s.plane, s.s0 + 2, s.s1 - 2, 4.4, 5.4, .12, 0xf0efe8);
+      }
+      f.box(-8, 8, 44.5, 48, -6, 6, 0xb6b9b2, roof);
+      return 48;
+    }
+  };
+
   const queue = window.KaistCityOverrides || (window.KaistCityOverrides = []);
   if (window.KaistDaejeonModels) window.KaistDaejeonModels.register({models, heights});
   else queue.push({models, heights});
