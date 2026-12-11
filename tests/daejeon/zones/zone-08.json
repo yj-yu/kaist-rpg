@@ -1,0 +1,22 @@
+{
+  "zone": "zone-08",
+  "area": "대흥동, 은행동, 선화동",
+  "checkpoints": [
+    {
+      "name": "성심당 본점",
+      "longitude": 127.42729,
+      "latitude": 36.32773,
+      "source": "https://mapcarta.com/N6443238585",
+      "buildingId": "kr:79:274:344",
+      "roadId": "kr:r:79:274:35"
+    },
+    {
+      "name": "대전근현대사전시관",
+      "longitude": 127.4209355685,
+      "latitude": 36.3266632676,
+      "source": "https://koreaalmanac.com/place/daejeon-modern-history-exhibition-hall-2500869/",
+      "buildingId": "kr:78:275:18",
+      "roadId": "kr:r:78:275:10"
+    }
+  ]
+}

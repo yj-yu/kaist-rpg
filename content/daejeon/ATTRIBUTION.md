@@ -1,6 +1,6 @@
 # Daejeon city map data
 
-The downloadable JSON in this directory is an extract of [KoreaWorld RPG, revision 1bead1e](https://github.com/yj-yu/koreaworld-rpg/tree/1bead1e4679fa0e8941d913acea26faf318873a3/public/korea). It has been decompressed, reprojected to KAIST-local metres, and divided into files for the game. The first release contains nine adjacent tiles around Daejeon Station. Each file is available at the relative path in [manifest.json](manifest.json).
+The downloadable JSON in this directory is an extract of [KoreaWorld RPG, revision 1bead1e](https://github.com/yj-yu/koreaworld-rpg/tree/1bead1e4679fa0e8941d913acea26faf318873a3/public/korea). It has been decompressed, reprojected to KAIST-local metres, and divided into files for the game. The first release contains nine adjacent tiles around Daejeon Station. Each file is available at the relative path in [manifest.json](manifest.json). The full district is available as versioned 500 m tiles linked from [index.json](index.json). The full district uses AWS Terrain Tiles for elevation and ESA WorldCover for land cover, as described below.
 
 | Records | Source and terms recorded by KoreaWorld |
 |---|---|
@@ -12,3 +12,8 @@ The downloadable JSON in this directory is an extract of [KoreaWorld RPG, revisi
 The derived database is offered under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), retaining the source notices above. KoreaWorld documents the source terms in its [asset register](https://github.com/yj-yu/koreaworld-rpg/blob/1bead1e4679fa0e8941d913acea26faf318873a3/docs/ASSETS.md) and [license](https://github.com/yj-yu/koreaworld-rpg/blob/1bead1e4679fa0e8941d913acea26faf318873a3/LICENSE).
 
 Source footprints are simplified and dense source tiles have record limits. Heights mix source measurements with estimates. Facade design has no street-level verification in this extract. Commercial records indicate names at recorded positions and may have changed. Source road lines can extend into adjacent tiles. No street-view images are included.
+
+
+## Elevation and land cover
+
+[Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) is the Terrarium elevation source. The game samples it on a 25 m grid and removes isolated source raster artifacts. The land-cover layer is © ESA WorldCover project 2021, containing modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium. The source layer was simplified in KoreaWorld RPG and resampled for this tile set. [Data access](https://esa-worldcover.org/en/data-access) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
