@@ -55,3 +55,7 @@ The per-building roof colours in `roofs/` were measured from [Esri World Imagery
 ## 소화전, 도로표지, 타슈, 공영주차장
 
 `street/<타일>.json`의 `ph`(소화전, [15097779](https://www.data.go.kr/data/15097779/fileData.do)), `ps`(도로표지판 종류와 지주 형식, [15110451](https://www.data.go.kr/data/15110451/fileData.do)), `pu`(타슈 대여소, [15137219](https://www.data.go.kr/data/15137219/fileData.do) 2026년 8~10월 대여이력에서 대여소 좌표만 뽑음), `pk`(공영, 노외, 노상 주차장, [15109854](https://www.data.go.kr/data/15109854/fileData.do))는 공공데이터포털 파일데이터(이용허락범위 제한 없음)를 `tools/merge_daejeon_public_street.py`로 타일에 나눈 것이다. 대여이력의 개인 단위 기록(자전거 번호, 시각)은 저장소에 넣지 않았다.
+
+## 큰 지도 바탕 그림과 검색
+
+`map/0`, `map/1`의 JPEG 칸과 `map/search.json`은 `tools/build_daejeon_mapraster.py`가 이 폴더의 자료(타일 도로와 건물, green 면: Overture Maps, © OpenStreetMap contributors (ODbL); 피복: ESA WorldCover 2021 (CC BY 4.0); 음영: Copernicus DEM GLO-30; 검색 이름: 위의 버스 정류장, 명소, 건축물대장, 상가 자료)로 만든 것이다. 지도 화면 오른쪽 아래에 출처를 쓴다.
