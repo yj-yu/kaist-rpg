@@ -60,6 +60,12 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 - `campus-notes.js`(📝 캠퍼스 쪽지), `campus-tag.js`(🏃 술래잡기), `campus-dash.js`(🚩 깃발 경주)도 템플릿 그대로. 시험 `node tests/notestest.js`, `node tests/tagtest.js`, `node tests/dashtest.js`. 미니맵 표시는 ui.js drawMini의 `K.miniHooks` 고리(템플릿과 같은 한 줄).
 - 시험: `node tests/socialtest.js`. KAIST `server/`는 옛 방 서버라 채팅이 없어서, 옆 폴더 `../univ-rpg-template/server/index.js`를 `STATIC_ROOT`로 이 폴더를 서빙하게 띄운다(`UNIV_SERVER_JS`로 바꿀 수 있음).
 
+### 퀘스트, NPC 묶음 (2026-12-11)
+관악 모듈을 KRPG API로 다시 만든 것. 모두 새 파일, 저장은 각자 localStorage, `?이름=0`으로 끈다. 시험은 `tests/<이름>.js`.
+- `KRPG.interactors`(ui.js): `{prompt(), interact()}`를 넣으면 E 안내와 상호작용에 붙는다.
+- `campus-daily.js` 오늘의 챌린지, `campus-specials.js` + `content/special-npcs.json` 특수 인물 12명(시간대 출몰, 친밀도, 부탁), `campus-cluehunt.js` 주간 보물찾기, `campus-festival.js` 실제 날짜 축제 달력, `campus-chatter.js` 보행자 말 걸기(combat.js `person.chat` 멈춤), `campus-role.js` 역할 고르기와 역할별 이야기.
+- 길 안내는 `K.gwanakUI.guideToStop({x,z,name,en})`.
+
 ## campus.json 스키마 (관악 RPG와 같음)
 `origin [lon,lat]`, `bounds [x0,z0,x1,z1]`, `hm {n, v}`(북서에서 동쪽으로, 줄은 남쪽으로), `b` 건물 `{n,en,d,fl,h,hs,p,c,k,in,mat,col,rcol,osm}`, `r` 길 `{t,n,p,tu}`, `a` 면 `{t,n,p}`, `poi {t,n,en,c}`, `campus` 경계 다각형, `attr`.
 저장 파일은 건물 번호(`d`)나 `osm` id로 건물을 가리킨다(배열 순서에 기대지 않기).
@@ -68,7 +74,7 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 1. 그래픽: 랜드마크 전용 모델(본관 E14, 학술문화관 E9, 오리연못, 정문), 외벽 텍스처, 밤 창문, 하늘과 해 위치(대전 36.37N) — 그래픽 담당
 2. 오리연못 거위, 오리 NPC와 "거위에게 길 비켜 주기" 같은 가벼운 이벤트
 3. 셔틀(캠퍼스 순환), 식당 메뉴, 수업 시간표(공개 자료만)
-4. 역할 고르기(학생, 대학원생, 교직원, 방문객)와 역할별 퀘스트
+4. (완료 2026-12-11, `campus-role.js`) 역할별 이야기를 역할마다 더 늘리기
 5. PWA(sw.js, manifest), 첫 화면 용량 예산 검사(tools/loadsize.js) — 관악 RPG에서 가져오기
 
 ## 보관한 절
