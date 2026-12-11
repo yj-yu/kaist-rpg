@@ -99,7 +99,8 @@
     const result = [];
     for (const sign of signs) {
       const building = byId.get(sign.b);
-      if (!building) continue;
+      // Hand-built models (daejeon-dunsan.js) carry their own signage.
+      if (!building || building.model) continue;
       const ground = hAt(...sign.p);
       const floorHeight = building.b.h/Math.max(1,building.floors || building.b.fl || 1);
       const y = Math.min(building.top-.52,ground+Math.max(2.55,floorHeight*.815));
