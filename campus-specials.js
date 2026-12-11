@@ -105,7 +105,7 @@
         n.spots = n.haunts.map((h, i) => { const B = byCode.get(h.b); const s = B && spotFor(B, hash(n.id) + i); return s && { b: h.b, h: h.h, x: s[0], z: s[1], yaw: s[2] }; }).filter(Boolean);
         if (n.spots.length) npcs.push(n);
       }
-      ready = true; tick();
+      ready = true; tick(); K.refreshGoals?.();
     }
     fetch("content/special-npcs.json" + VERSION).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(load).catch(e => console.warn("special npcs", e));
 
@@ -304,11 +304,11 @@
           if (q.kind === "fish") say.append(el("br"), el("br"), document.createTextNode("🎣 " + L(`낚은 수 ${S.q[n.id] | 0}/${q.count}. 연못가에서 물 쪽을 보고 E.`, `Caught ${S.q[n.id] | 0}/${q.count}. Face the water at a pond and press E.`)));
           if (stop) say.append(el("br"), el("br"), document.createTextNode("📌 " + progressText(n, stop)), el("br"), document.createTextNode(visitHint()));
           if (stop && K.wayfinding) row.append(requestGuideButton(n, dialog));
-          row.append(btn(L("부탁 그만두기", "Drop request"), () => { delete S.q[n.id]; save(); refreshRequestGuide(n); render(); }));
+          row.append(btn(L("부탁 그만두기", "Drop request"), () => { delete S.q[n.id]; save(); refreshRequestGuide(n); K.refreshGoals?.(); render(); }));
         } else {
           row.append(btn("🙋 " + L("부탁 들어 보기", "Hear the request"), () => {
             if (q.kind === "quiz") { quiz = true; render(); return; }
-            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + (q.kind === "fish" ? L(`연못에서 ${q.count}번 낚기`, `catch ${q.count} at a pond`) : q.kind === "legend" ? L(`괴담 ${q.count}개 살피기`, `investigate ${q.count} legends`) : q.kind === "photo" ? L(`사진 공모전에 ${q.count}장 출품`, `submit ${q.count} contest photos`) : bname(q.sites[0]) + L("부터", " first"))); render(); }), btn(L("나중에", "Later"), () => render()));
+            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.refreshGoals?.(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + (q.kind === "fish" ? L(`연못에서 ${q.count}번 낚기`, `catch ${q.count} at a pond`) : q.kind === "legend" ? L(`괴담 ${q.count}개 살피기`, `investigate ${q.count} legends`) : q.kind === "photo" ? L(`사진 공모전에 ${q.count}장 출품`, `submit ${q.count} contest photos`) : bname(q.sites[0]) + L("부터", " first"))); render(); }), btn(L("나중에", "Later"), () => render()));
           }));
         }
       } else if (S.done[n.id]) {
@@ -369,9 +369,9 @@
       spot: id => { const n = npcs.find(x => x.id === id); return n && n.spots.map(s => ({ b: s.b, h: s.h, x: s.x, z: s.z, yaw: s.yaw })); },
       near: () => near && near.id,
       // 맡은 이번 주 작은 부탁(목표판 표시용)
-      favors: () => npcs.map(n => { const f = S.wk[n.id]; if (!f || !f.on || f.done || f.w !== weekNo()) return null; const B = f.site && byCode.get(f.site); return { id: n.id, emoji: n.emoji, name: P(n.name), kind: f.kind, ask: weeklyAsk(f), x: B?.c[0], z: B?.c[1], label: f.site ? bname(f.site) : "" }; }).filter(Boolean),
+      favors: () => npcs.map(n => { const f = S.wk[n.id]; if (!f || !f.on || f.done || f.w !== weekNo()) return null; const B = f.site && byCode.get(f.site); return { id: n.id, emoji: n.emoji, name: P(n.name), kind: f.kind, ask: weeklyAsk(f), building: B, x: B?.c[0], z: B?.c[1], label: f.site ? bname(f.site) : "" }; }).filter(Boolean),
       // 맡은 방문 부탁의 다음 목적지(목표판 표시용)
-      requests: () => npcs.map(n => { const st = requestStop(n); return st && { id: n.id, emoji: n.emoji, name: P(n.name), step: st.step, total: n.quest.sites.length, label: st.label, x: st.building.c[0], z: st.building.c[1] }; }).filter(Boolean),
+      requests: () => npcs.map(n => { const st = requestStop(n); return st && { id: n.id, emoji: n.emoji, name: P(n.name), step: st.step, total: n.quest.sites.length, label: st.label, building: st.building, x: st.building.c[0], z: st.building.c[1] }; }).filter(Boolean),
       // 지금 나와 있는 인물 자리(미니맵 표시용)
       present: () => npcs.filter(n => n.at).map(n => ({ id: n.id, x: n.at.x, z: n.at.z, emoji: n.emoji, met: !!S.met[n.id] })),
       // 소문: 아직 못 만난 인물 하나의 힌트(보행자 대화에서 쓴다)
