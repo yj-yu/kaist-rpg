@@ -11,6 +11,9 @@
     utility: { walls: [0xb2bbc3, 0xc5c7bb, 0xb6c3bd], glass: 0x809895, roof: 0x879194, bay: 6.5 }
   };
   const SHOP_FRONTS = [0x4d746c, 0xa36b55, 0x617b90, 0x857359, 0x68576e];
+  const MATERIAL_COLOR = {brick:0xa47360,concrete:0xb6b5a8,glass:0x9badb7,
+    metal:0x9ea5a8,wood:0x927458,stone:0xa39c90,plaster:0xd2c6ad};
+  const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
   function hash(text) {
     let h = 2166136261;
@@ -129,16 +132,65 @@
     return true;
   }
 
-  function addShopFront(out, edge, seed, facade, grade, floorHeight, palette) {
-    if (edge.length < 4 || floorHeight < 2.5) return;
-    const margin = Math.min(.8,edge.length*.12);
-    const end = edge.length-margin;
-    edgePanel(out,edge,margin,end,grade+.27,grade+floorHeight*.69,.024,palette(facade.glass));
-    edgePanel(out,edge,margin,end,grade+floorHeight*.72,grade+floorHeight*.93,.12,
-      palette(SHOP_FRONTS[seed % SHOP_FRONTS.length]));
+  function roofFace(out, points, tint, exterior) {
+    const [a,b,c] = points;
+    const ux=b[0]-a[0], uy=b[1]-a[1], uz=b[2]-a[2];
+    const vx=c[0]-a[0], vy=c[1]-a[1], vz=c[2]-a[2];
+    let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx;
+    const flip = exterior ? nx*exterior.nx+nz*exterior.nz < 0 : ny < 0;
+    const sign = (flip ? -1 : 1) / Math.hypot(nx,ny,nz);
+    nx*=sign; ny*=sign; nz*=sign;
+    const first=out.vertex(...a,nx,ny,nz,tint);
+    for (const point of points.slice(1)) out.vertex(...point,nx,ny,nz,tint);
+    for (let i=1; i<points.length-1; i++)
+      out.index.push(first,first+i+(flip?1:0),first+i+(flip?0:1));
   }
 
-  window.KaistDaejeonBuildings = function (K, tileBuildings, hAt, detail) {
+  function pitchedRoof(out, p, holes, top, height, kind, tint, wall) {
+    if (holes.length || p.length !== 4 || !["gabled","hipped"].includes(kind)) return top;
+    const edges = edgesOf(p);
+    if (edges.length !== 4 || edges.some((edge,i) => {
+      const next = edges[(i+1)%4], other = edges[(i+2)%4];
+      return Math.abs(edge.ux*next.ux+edge.uz*next.uz) > .12 ||
+        Math.abs(edge.length-other.length) > edge.length*.13;
+    })) return top;
+    const long = edges[0].length >= edges[1].length ? 0 : 1;
+    const length = edges[long].length, width = edges[(long+1)%4].length;
+    if (width < 3 || length < 5) return top;
+    const eave = top-Math.min(width*.24, height*.23, 3.4);
+    const corners = p.map((_,i) => {
+      const [x,z] = p[(long+i)%4];
+      return [x,eave,z];
+    });
+    const [a,b,c,d] = corners, axis = edges[long];
+    const inset = kind === "hipped" ? Math.min(length*.4,width*.48) : 0;
+    const start = [(a[0]+d[0])/2+axis.ux*inset,top,(a[2]+d[2])/2+axis.uz*inset];
+    const end = [(b[0]+c[0])/2-axis.ux*inset,top,(b[2]+c[2])/2-axis.uz*inset];
+    roofFace(out,[a,b,end,start],tint);
+    roofFace(out,[c,d,start,end],tint);
+    const hips = kind === "hipped";
+    roofFace(out,[b,c,end],hips?tint:wall,hips?null:edges[(long+1)%4]);
+    roofFace(out,[d,a,start],hips?tint:wall,hips?null:edges[(long+3)%4]);
+    return eave;
+  }
+
+  function addShopFront(out, edge, seed, facade, grade, floorHeight, palette, shop) {
+    if (edge.length < 3 || floorHeight < 2.5) return;
+    const margin = Math.min(.8,edge.length*.12);
+    const center = shop ? (shop.p[0]-edge.x)*edge.ux+(shop.p[1]-edge.z)*edge.uz : edge.length/2;
+    const half = shop ? Math.max(1.15,shop.w*.57) : edge.length/2-margin;
+    const start = Math.max(margin,center-half), end = Math.min(edge.length-margin,center+half);
+    if (end-start < 1.3) return;
+    const awning = palette(SHOP_FRONTS[seed % SHOP_FRONTS.length]);
+    const doorWidth = Math.min(1.05,(end-start)*.30);
+    const door = end-doorWidth;
+    edgePanel(out,edge,start,door-.09,grade+.34,grade+floorHeight*.67,.035,palette(facade.glass));
+    edgePanel(out,edge,door,end,grade+.07,grade+floorHeight*.71,.048,palette(0x47585a));
+    edgePanel(out,edge,start,end,grade+.065,grade+.28,.12,palette(0x9a9488));
+    edgePanel(out,edge,start,end,grade+floorHeight*.72,grade+floorHeight*.89,.13,awning);
+  }
+
+  window.KaistDaejeonBuildings = function (K, tileBuildings, hAt, detail, storefronts = []) {
     const T = K.T;
     const mesh = new T.Group();
     mesh.name = "daejeon-buildings";
@@ -147,6 +199,12 @@
       if (!paletteCache.has(hex)) paletteCache.set(hex, new T.Color(hex));
       return paletteCache.get(hex);
     };
+
+    const shops = new Map();
+    if (detail) for (const shop of storefronts) {
+      if (!shops.has(shop.b)) shops.set(shop.b,[]);
+      shops.get(shop.b).push(shop);
+    }
 
     for (const b of tileBuildings) {
       const p = polygon(b.p, true);
@@ -173,18 +231,31 @@
       const base = low - .15, top = grade + b.h;
       const facade = FACADES[b.style] || FACADES.housing;
       const seed = hash(String(b.id));
-      const wall = palette(facade.walls[seed % facade.walls.length]);
-      const roof = palette(facade.roof);
-      if (!addRoof(T, shell, p, holes, top, roof)) continue;
-      const wallTop = top - Math.min(.22, b.h * .07);
+      const appearance = b.appearance || {};
+      const wall = palette(HEX_COLOR.test(appearance.wallColor) ? appearance.wallColor :
+        MATERIAL_COLOR[appearance.material] ?? facade.walls[seed % facade.walls.length]);
+      const roof = palette(HEX_COLOR.test(appearance.roofColor) ? appearance.roofColor : facade.roof);
+      const eave = pitchedRoof(shell,p,holes,top,b.h,appearance.roofShape,roof,wall);
+      if (eave === top && !addRoof(T,shell,p,holes,top,roof)) continue;
+      const wallTop = eave - Math.min(.22,b.h*.07);
       const floors = Math.min(80,Math.max(1,Math.round(b.fl || b.h/3.4)));
       for (const edge of outer.concat(...holes.map(edgesOf))) {
         edgePanel(shell,edge,0,edge.length,base,grade,0,wall);
         const bays = edge.length < 2 ? 0 : Math.max(1,Math.round(edge.length/facade.bay));
         edgePanel(shell,edge,0,edge.length,grade,wallTop,0,wall,bays,bays ? floors : 0);
-        edgePanel(shell,edge,0,edge.length,wallTop,top,0,roof);
+        edgePanel(shell,edge,0,edge.length,wallTop,eave,0,roof);
       }
-      if (detail && b.style === "shop") {
+      const named = shops.get(b.id);
+      if (named) {
+        for (const shop of named) {
+          const edge = outer.find(edge => {
+            const dx=shop.p[0]-edge.x, dz=shop.p[1]-edge.z;
+            const along=dx*edge.ux+dz*edge.uz;
+            return along>=0 && along<=edge.length && Math.abs(dx*edge.nx+dz*edge.nz)<.10;
+          });
+          if (edge) addShopFront(details,edge,seed,facade,grade,b.h/floors,palette,shop);
+        }
+      } else if (detail && b.style === "shop") {
         const front = outer.reduce((best, edge) => edge.length > best.length ? edge : best);
         addShopFront(details,front,seed,facade,grade,b.h/floors,palette);
       }
