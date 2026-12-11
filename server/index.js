@@ -8,8 +8,8 @@ import { Room } from "./room.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const types = { ".html":"text/html; charset=utf-8", ".css":"text/css", ".js":"text/javascript",
-  ".json":"application/json", ".png":"image/png", ".jpg":"image/jpeg", ".glb":"model/gltf-binary" };
-const staticPath = /^(?:\/(?:index\.html|ui\.css|campus\.json|three\.min\.js|[a-z][a-z0-9-]*\.js)|\/content\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:json|js|png|jpg)|\/avatar-assets\/(?:manifest\.json|anims-[mf]\.glb|parts\/[a-z0-9_-]+\.glb))$/i;
+  ".json":"application/json", ".png":"image/png", ".jpg":"image/jpeg", ".glb":"model/gltf-binary", ".woff2":"font/woff2" };
+const staticPath = /^(?:\/(?:index\.html|ui\.css|campus\.json|three\.min\.js|[a-z][a-z0-9-]*\.js)|\/content\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:json|js|png|jpg)|\/content\/daejeon\/storefront-hangul\.woff2|\/avatar-assets\/(?:manifest\.json|anims-[mf]\.glb|parts\/[a-z0-9_-]+\.glb))$/i;
 const server = http.createServer(async (req, res) => {
   let pathname;
   try { pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname); }

@@ -34,7 +34,7 @@ function showDistrict(label, licenseURL) {
 
 export async function enter(K, id) {
   const L = window.I18N.L;
-  let stream;
+  let stream, coverage;
   try {
     await Promise.all([
       import(asset("daejeon-city-mask.js")),
@@ -64,8 +64,15 @@ export async function enter(K, id) {
     const city = {
       stream, heightAt,
       readyAt: (x,z) => stream.readyAt(x,z) && Number.isFinite(terrain.elevation(x,z)),
-      blocked: (x,z) => Boolean(stream.buildingAt(x,z))
+      blocked: (x,z) => Boolean(stream.buildingAt(x,z) || coverage?.blocked(x,z))
     };
+    try {
+      await import(asset("daejeon-neighborhood-coverage.js"));
+      coverage = await window.KaistDaejeonNeighborhoodCoverage.create(K,city,asset);
+      await coverage?.ready(spawn.x,spawn.z);
+    } catch (error) {
+      console.warn("Daejeon neighborhood coverage unavailable",error);
+    }
     K.cityWalk = city;
     if (!K.player.enterCity(spawn.x, spawn.z)) throw Error("District entry is unavailable");
     if(spawn.endpoints && spawn.route?.points.length>1){
@@ -73,10 +80,14 @@ export async function enter(K, id) {
       K.player.cam.yaw=Math.atan2(spawn.x-nextX,spawn.z-nextZ);
     }
     K.vehicles.parkCityCar?.(spawn);
-    K.onFrame(() => stream.update(K.player.pos.x, K.player.pos.z));
+    K.onFrame((_,now) => {
+      stream.update(K.player.pos.x,K.player.pos.z);
+      coverage?.update(K.player.pos,now);
+    });
     showDistrict(L(spawn.label, spawn.en), new URL(stream.manifest.licenseFile, manifestURL));
     return true;
   } catch (error) {
+    coverage?.dispose();
     stream?.dispose();
     delete K.cityWalk;
     K.player.setCityEntryPending(false);

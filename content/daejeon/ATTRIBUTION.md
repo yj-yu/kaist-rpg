@@ -18,3 +18,10 @@ Source footprints are simplified and dense source tiles have record limits. Heig
 ## Elevation and land cover
 
 [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) is the Terrarium elevation source. The game samples it on a 25 m grid and removes isolated source raster artifacts. The land-cover layer is © ESA WorldCover project 2021, containing modified Copernicus Sentinel data (2021) processed by the ESA WorldCover consortium. The source layer was simplified in KoreaWorld RPG and resampled for this tile set. [Data access](https://esa-worldcover.org/en/data-access) and [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+
+## Building and shop additions
+
+Additional footprints and observed appearance tags use © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (Geofabrik South Korea extract of December 10, 2026, ODbL) and [Overture Maps](https://docs.overturemaps.org/attribution/) buildings release 2026-11-18.0. The tiling process retains the existing geometries and skips overlaps with the existing map and mapped carriageways. Supplementary heights without an observed height or levels are estimates.
+
+Business names come from the September 2026 [SEMAS commercial district snapshot](https://www.data.go.kr/data/15083033/fileData.do) packaged in KoreaWorld RPG. The game estimates the visible position of the name on a road-facing wall. The local sign font is a renamed subset of Noto Sans KR under the [SIL Open Font License 1.1](storefront-font-OFL.txt).
