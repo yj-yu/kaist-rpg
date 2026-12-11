@@ -26,6 +26,7 @@
     { id: "lost", ev: "lostReturn", i: "🧺", t: ["분실물 하나 돌려주기", "Return a lost item"] },
     { id: "askway", ev: "askWay", ok: e => e?.ok, i: "❓", t: ["길 묻는 사람에게 바른 길 알려 주기", "Give someone the right directions"] },
     { id: "quirk", ev: "quirk", i: "🙃", t: ["딴짓 도감 한 칸 채우기", "Log a quirk"] },
+    { id: "mystery", ev: "mysteryClue", i: "🔎", t: ["캠퍼스 사건 단서 얻기", "Get a campus case clue"] },
     { id: "level", ev: "levelup", i: "⬆️", t: ["레벨 올리기", "Level up"] }
   ];
   const CENTER = { id: "visit", ev: "visit", ok: e => e?.first, i: "🏛️", t: ["처음 가는 건물 들르기", "Visit a building for the first time"] };

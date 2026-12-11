@@ -22,6 +22,7 @@
       const lf = K.lostfound?.state; if (lf) out.push(["🧺", L("분실물", "Lost items"), L(`지금까지 돌려준 것 ${lf.total | 0}개`, `Returned so far: ${lf.total | 0}`), null]);
       const cp = K.fishing?.cup?.(); if (cp) out.push(["🏆", L("월척 대회 (이번 주)", "Big fish cup (this week)"), cp.best ? cp.best + "cm" : L("기록 없음", "No record"), () => K.fishing.open()]);
       const qk = K.quirks; if (qk) { const l = qk.list(); out.push(["🙃", L("딴짓 도감", "Quirk log"), `${l.filter(x => x.got).length}/${l.length}`, () => qk.open()]); }
+      const my = K.mystery; if (my) { const s = my.state; out.push(["🔎", L("캠퍼스 사건", "Campus case"), s.solved ? L("이번 주 해결", "Solved this week") : `${Object.keys(s.clues).length}/3`, () => my.open()]); }
       const aw = K.askway?.state; if (aw) out.push(["❓", L("길 안내", "Directions given"), L(`맞힌 것 ${aw.right | 0}/${aw.total | 0}`, `Correct ${aw.right | 0}/${aw.total | 0}`), null]);
       const dy = K.daily?.state; if (dy) out.push(["📅", L("오늘의 KAIST", "Today's KAIST"), L(`연속 ${dy.streak | 0}일`, `${dy.streak | 0}-day streak`), () => K.daily.open?.()]);
       return out;
