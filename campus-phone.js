@@ -32,9 +32,10 @@
       ["roommate", "🛏️", ["룸메", "Roommate"], () => K.roommate?.open?.()],
       ["planner", "📅", ["일정", "Planner"], () => K.planner?.open?.()],
       ["mybday", "🎂", ["내 생일", "Birthday"], () => K.myBirthday?.open?.()],
-      ["gather", "🍻", ["모임", "Gather"], () => K.gathering?.open?.()]
+      ["gather", "🍻", ["모임", "Gather"], () => K.gathering?.open?.()],
+      ["cards", "🃏", ["카드", "Cards"], () => K.cards?.open?.()]
     ].filter(a => {
-      const need = { map: K.gwanakUI?.openMap, bus: K.transit, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
+      const need = { map: K.gwanakUI?.openMap, bus: K.transit, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
       return !!need;
     });
     const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };

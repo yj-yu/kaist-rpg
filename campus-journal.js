@@ -51,6 +51,7 @@
       const og = K.outings; if (og) out.push(["🗺️", L("나들이 이야기", "Outings"), `${Object.keys(og.state.done).length}/${og.list().length || 8}`, () => og.open()]);
       const tr = K.transit; if (tr) out.push(["🚌", L("대전 동네", "Daejeon neighborhoods"), L(`${Object.keys(tr.state.seen).length}/12곳, 지갑 ${K.wallet ? K.wallet.won(K.wallet.balance()) : "-"}`, `${Object.keys(tr.state.seen).length}/12, wallet ${K.wallet ? K.wallet.won(K.wallet.balance()) : "-"}`), () => tr.open()]);
       const gg = K.gigs?.state; if (gg) out.push(["💼", L("캠퍼스 알바", "Campus jobs"), L(`${gg.cnt | 0}번, ${(gg.total | 0).toLocaleString()}원`, `${gg.cnt | 0} shifts, ₩${(gg.total | 0).toLocaleString()}`), () => K.gigs.open()]);
+      const cdj = K.cards?.state; if (cdj && Object.keys(cdj.got).length) out.push(["🃏", L("인물 카드", "Cards"), L(`${Object.keys(cdj.got).length}장, ${cdj.win}승 ${cdj.lose}패`, `${Object.keys(cdj.got).length} cards, ${cdj.win}W ${cdj.lose}L`), () => K.cards.open()]);
       const nej = K.noteErrand?.state; if (nej?.total) out.push(["✉️", L("쪽지 심부름", "Note deliveries"), L(`${nej.total}번 전함`, `${nej.total} delivered`), null]);
       const gtj = K.gathering?.state; if (gtj?.total) out.push(["🍻", L("친구 모임", "Gatherings"), L(`${gtj.total}번, 처음 만난 쌍 ${Object.keys(gtj.met || {}).length}`, `${gtj.total} held, ${Object.keys(gtj.met || {}).length} new pairs`), () => K.gathering.open()]);
       const mtj = K.mentee?.state; if (mtj?.n) out.push(["🐣", L("후배 멘토링", "Mentoring"), mtj.end ? L(...K.mentee.ENDS[mtj.end].t) : `${mtj.n}/${K.mentee.total}`, null]);
