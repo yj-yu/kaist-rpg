@@ -211,9 +211,10 @@
     });
 
     // 횟수형 부탁: fish(낚기), legend(괴담 살피기), photo(사진 공모전 출품)
+    const MIN_PHOTO_SCORE = 40;
     const COUNT = { fish: "fishCatch", legend: "legend", photo: "photoContest" };
     for (const [kind, ev] of Object.entries(COUNT)) K.on(ev, e => {
-      if (kind === "photo" && !(e?.score >= 40)) return; // 주제 건물을 제대로 담은 사진만
+      if (kind === "photo" && !(e?.score >= MIN_PHOTO_SCORE)) return; // 주제 건물을 제대로 담은 사진만
       for (const n of npcs) {
         if (n.quest?.kind !== kind || !(n.id in S.q) || S.done[n.id]) continue;
         S.q[n.id] = (S.q[n.id] | 0) + 1; save();
@@ -244,6 +245,17 @@
       document.body.append(dialog); return dialog;
     }
     const hearts = id => { const s = stage(id); return "♥".repeat(s + 1) + "♡".repeat(3 - s); };
+    function photoRequest(n, details, actions) {
+      if (n.quest?.kind !== "photo" || S.done[n.id] || !(n.id in S.q)) return;
+      const progress = (S.q[n.id] | 0) + "/" + n.quest.count;
+      const text = L(`출품 ${progress}장. 놀거리의 사진 공모전에서 ${MIN_PHOTO_SCORE}점 이상 받은 사진이 집계돼요.`,
+                     `Submitted ${progress}. Photos scoring at least ${MIN_PHOTO_SCORE} points in the Play menu’s photo contest count.`);
+      details.append(el("br"), el("span", "tag", "📸 " + text));
+      if (K.photoContest?.open) actions.append(btn(L("사진 공모전 열기", "Open photo contest"), () => {
+        dialog.close();
+        K.photoContest.open();
+      }));
+    }
     function render() {
       if (!dialog || !dialog.open || !current) return;
       const n = current, q = n.quest, st = stage(n.id);
@@ -264,7 +276,7 @@
           })));
         } else if (n.id in S.q) {
           const stop = requestStop(n);
-          if (q.kind === "photo") say.append(el("br"), el("br"), document.createTextNode("📸 " + L(`출품 ${S.q[n.id] | 0}/${q.count}. 내 생활 판의 사진 공모전에서 지금 화면을 출품하세요.`, `Submitted ${S.q[n.id] | 0}/${q.count}. Use the photo contest in the My life menu.`)));
+          photoRequest(n, say, row);
           if (q.kind === "legend") say.append(el("br"), el("br"), document.createTextNode("👻 " + L(`살핀 괴담 ${S.q[n.id] | 0}/${q.count}. 괴담 도감의 소문을 따라가 보세요.`, `Legends investigated ${S.q[n.id] | 0}/${q.count}. Follow the rumors in the legend log.`)));
           if (q.kind === "fish") say.append(el("br"), el("br"), document.createTextNode("🎣 " + L(`낚은 수 ${S.q[n.id] | 0}/${q.count}. 연못가에서 물 쪽을 보고 E.`, `Caught ${S.q[n.id] | 0}/${q.count}. Face the water at a pond and press E.`)));
           if (stop) say.append(el("br"), el("br"), document.createTextNode("📌 " + progressText(n, stop)), el("br"), document.createTextNode(visitHint()));
@@ -306,6 +318,7 @@
           const stop = requestStop(n);
           const qs = S.done[n.id] ? "✅ " + P(n.quest?.gift) : stop ? "📌 " + progressText(n, stop) : "";
           if (qs) li.append(el("div", "tag", qs));
+          photoRequest(n, li, li);
           if (stop) {
             li.append(el("div", "tag", visitHint()));
             if (K.wayfinding) li.append(requestGuideButton(n, dlg));
