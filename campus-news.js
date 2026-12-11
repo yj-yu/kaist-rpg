@@ -37,6 +37,8 @@
       if (score != null) out.push(["📸", L(`사진 공모전 이번 주 합계 ${score}/300점`, `Photo contest this week: ${score}/300`)]);
       const bingo = K.bingo?.weeklyProgress();
       if (bingo) out.push(["🎯", L(`캠퍼스 빙고 ${bingo.marked}/9칸, ${bingo.lines}줄`, `Campus bingo ${bingo.marked}/9 squares, ${bingo.lines} lines`)]);
+      const myst = K.mystery?.rumor?.();
+      if (myst) out.push(["🔎", L("이번 주 사건: ", "This week's case: ") + myst]);
       const legend = K.legends?.rumor?.();
       if (legend) out.push(["👻", L("캠퍼스 괴담: ", "Campus legend: ") + legend]);
       return out;

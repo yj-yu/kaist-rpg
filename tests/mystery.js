@@ -7,6 +7,13 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForFunction(() => window.KRPG && KRPG.mystery && KRPG.specials, null, { timeout: 90000 });
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
   const c = await page.evaluate(() => KRPG.mystery.current());
+  await page.evaluate(() => KRPG.mystery.open());
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${out}/mystery-start.png` });
+  const unk = await page.$$eval("#mystery li.no", a => a.length);
+  if (unk !== 3) throw Error("unknown rows " + unk);
+  if (!(await page.evaluate(() => KRPG.mystery.rumor()))) throw Error("rumor");
+  await page.evaluate(() => document.getElementById("mystery").close());
   const got = await page.evaluate(ids => { ids.forEach(id => KRPG.emit("specialTalk", { id })); KRPG.emit("specialTalk", { id: "nobody" }); return Object.keys(KRPG.mystery.state.clues); }, c.clues);
   if (got.length !== 3) throw Error("clues " + JSON.stringify(got));
   await page.evaluate(() => KRPG.mystery.open());
@@ -20,6 +27,7 @@ module.exports = async ({ browser, base, out }) => {
   const xp1 = await page.evaluate(() => KRPG.rpg.state.xp);
   if (!(xp1 > xp0)) throw Error("xp " + xp0 + " " + xp1);
   if (await page.evaluate(a => KRPG.mystery.accuse(a), c.ans)) throw Error("double solve");
+  if (await page.evaluate(() => KRPG.mystery.rumor())) throw Error("rumor after solve");
   await page.evaluate(() => KRPG.mystery.open());
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${out}/mystery-solved.png` });

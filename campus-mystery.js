@@ -54,7 +54,6 @@
   K.onBuilt(function () {
     const roll = () => { const w = weekNo(); if (S.week !== w) { S = { ...S, week: w, clues: {}, solved: 0, wrong: 0 }; save(); } return CASES[((w % CASES.length) + CASES.length) % CASES.length]; };
     const current = () => roll();
-    const npcName = id => { const n = K.specials?.names?.().find(x => x.id === id); return n ? n.emoji + " " + n.name : null; };
     function clue(id) {
       const c = roll(); if (S.solved) return null;
       const k = c.clues.findIndex(x => x[0] === id); if (k < 0) return null;
@@ -83,7 +82,7 @@
     const el = (tg, c, x) => { const e = document.createElement(tg); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
     const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; return b; };
     const css = document.createElement("style");
-    css.textContent = "#mystery .say{background:#0f1724;border-radius:10px;padding:10px 12px;margin:8px 0;line-height:1.55}#mystery .sub{color:#9fb3c8;font-size:13px;margin:4px 0}#mystery ul{list-style:none;padding:0;margin:8px 0}#mystery li{padding:8px 10px;margin:0 0 6px;border-radius:10px;background:#1d2a3e;font-size:14px;line-height:1.5}#mystery li.no{opacity:.7;font-style:italic}#mystery .opts{display:flex;flex-direction:column;gap:6px}#mystery .opts button{text-align:left}";
+    css.textContent = "#mystery .say{background:#0f1724;border-radius:10px;padding:10px 12px;margin:8px 0;line-height:1.55}#mystery .sub{color:#9fb3c8;font-size:13px;margin:4px 0}#mystery ul{list-style:none;padding:0;margin:8px 0}#mystery li{padding:8px 10px;margin:0 0 6px;border-radius:10px;background:#1d2a3e;font-size:14px;line-height:1.5}#mystery li.no{opacity:.7;font-style:italic}#mystery .opts{display:flex;flex-direction:column;gap:6px}#mystery .opts button{text-align:left}#mystery li .go{font-size:12px;padding:2px 8px;margin-left:4px;font-style:normal}";
     document.head.append(css);
     function open(msg) {
       const c = roll();
@@ -92,8 +91,11 @@
       const parts = [h, el("p", "say", c.ic + " " + P(c.t) + "\n" + P(c.d))]; parts[1].style.whiteSpace = "pre-line";
       const ul = el("ul");
       for (const [id, txt] of c.clues) {
-        const who = npcName(id), got = S.clues[id];
-        ul.append(el("li", got ? "" : "no", got ? (who || id) + ": " + P(txt) : "❔ " + (who ? L(`${who}에게 물어보기`, `Ask ${who}`) : L("아직 만나지 못한 특수 인물이 뭔가 알고 있다", "A special person you haven't met knows something"))));
+        const inf = K.specials?.info?.(id), who = inf ? inf.emoji + " " + inf.name : id, got = S.clues[id];
+        if (got) { ul.append(el("li", "", who + ": " + P(txt))); continue; }
+        const li = el("li", "no", "❔ " + (inf?.met ? L(`${who}에게 물어보기`, `Ask ${who}`) : L("아직 못 만난 사람: ", "Someone you haven't met: ") + (inf?.hint || "")));
+        if (inf?.at && K.gwanakUI?.guideToStop) { const b = btn(L("📍 지금 있는 곳", "📍 Where now"), () => { dialog.close(); K.gwanakUI.guideToStop({ x: inf.at.x, z: inf.at.z, name: inf.met ? inf.name : "단서 가진 사람", en: inf.met ? inf.name : "Clue holder" }); }); b.className = "go"; li.append(" ", b); }
+        ul.append(li);
       }
       parts.push(el("p", "sub", L(`단서 ${Object.keys(S.clues).length}/3. 특수 인물에게 말을 걸면 본 것을 들려줘요. 단서가 모자라도 지목할 수 있어요.`, `Clues ${Object.keys(S.clues).length}/3. Talk to special people to hear what they saw. You can accuse anytime.`)), ul);
       if (msg) parts.push(el("p", "say", msg));
@@ -109,6 +111,8 @@
     if (K.addButton) K.addButton("mystery", "🔎", L("캠퍼스 사건", "Campus case"), () => open());
     try { K.dock?.assign?.("mystery", "play"); } catch (e) {}
     (K.goalHooks = K.goalHooks || []).push(() => { const c = roll(); if (S.solved || !Object.keys(S.clues).length) return null; return { ic: "🔎", color: "#8a6fd1", t: P(c.t), m: L(`단서 ${Object.keys(S.clues).length}/3`, `Clues ${Object.keys(S.clues).length}/3`), go: () => open() }; });
-    K.mystery = { open: () => open(), current: () => ({ id: roll().id, ans: roll().ans, clues: roll().clues.map(x => x[0]) }), accuse, clue, get state() { return S; } };
+    // 소문용 한 줄(보행자 대화, 오늘의 소식)
+    const rumor = () => { const c = roll(); return S.solved ? null : c.ic + " " + P(c.t); };
+    K.mystery = { open: () => open(), rumor, current: () => ({ id: roll().id, ans: roll().ans, clues: roll().clues.map(x => x[0]) }), accuse, clue, get state() { return S; } };
   });
 })();
