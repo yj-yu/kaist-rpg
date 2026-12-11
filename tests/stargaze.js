@@ -1,28 +1,63 @@
-// 별보기: 밤에만 관측, 별자리 순서대로 잇기, 틀린 별, 도감과 XP
-module.exports = async ({ browser, base, out }) => {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
-  page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
-  await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); } catch (_) {} });
-  await page.goto(base + "index.html?gfx=low", { waitUntil: "commit" });
-  await page.waitForFunction(() => window.KRPG && KRPG.stargaze && KRPG.rpg, null, { timeout: 90000 });
-  await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.clock.setTime(13, 0); const s = KRPG.stargaze.site(); KRPG.player.pos.x = s.x + 1.5; KRPG.player.pos.z = s.z; });
-  await page.waitForFunction(() => document.getElementById("hint").textContent.includes("망원경"), null, { timeout: 15000 });
-  await page.evaluate(() => { KRPG.closeCard(); KRPG.emit("act"); });
-  await page.waitForFunction(() => document.getElementById("stargaze")?.open, null, { timeout: 5000 });
-  if (!(await page.$eval("#stargaze .grid button", b => b.disabled))) throw Error("daytime should not allow observing");
-  await page.evaluate(() => { KRPG.clock.setTime(22, 0); KRPG.stargaze.open(); });
-  await page.click("#stargaze .grid button:has-text('북두칠성')");
-  await page.waitForTimeout(2300);
-  const xp0 = await page.evaluate(() => KRPG.rpg.state.xp);
-  const box = await page.$eval("#stargaze canvas", c => { const r = c.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
-  const pts = await page.evaluate(() => KRPG.stargaze.game.uniq), order = await page.evaluate(() => KRPG.stargaze.game.order);
-  const tap = i => page.mouse.click(box.x + pts[i][0] * box.w, box.y + pts[i][1] * box.h);
-  await tap(order[3]); // 첫 별은 이미 켜져 있다. 하나 틀림
-  const g1 = await page.evaluate(() => ({ k: KRPG.stargaze.game.k, miss: KRPG.stargaze.game.miss, show: KRPG.stargaze.game.show })); if (g1.miss !== 1) throw Error("miss not counted " + JSON.stringify(g1) + JSON.stringify(box));
-  for (let k = 1; k < order.length; k++) await tap(order[k]);
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: `${out}/stargaze.png` });
-  const r = await page.evaluate(() => ({ seen: KRPG.stargaze.state.seen.dipper, xp: KRPG.rpg.state.xp }));
-  if (!r.seen || r.xp - xp0 !== 40) throw Error("finish " + JSON.stringify(r) + " xp0 " + xp0);
-  if (errs.length) throw Error("errors: " + errs.join(" | "));
+// Exercise the amphitheater telescope through the game controls and canvas.
+const assert = require("node:assert/strict");
+const path = require("node:path");
+
+module.exports = async ({browser, base, out}) => {
+  const failures = [];
+  for (const [mode, width, touch] of [["pc",780,false],["touch",390,true]]) {
+    const page = await browser.newPage({viewport:{width:320,height:240},isMobile:touch,hasTouch:touch});
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.message));
+    try {
+      await page.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1","1"));
+      await page.goto(base+"?gfx=low&avatar=classic&play=off&lang=ko",{waitUntil:"commit"});
+      await page.waitForFunction(() => window.__g?.stargaze?.site(), null, {timeout:120000});
+      await page.evaluate(() => {
+        const K=__g,s=K.stargaze.site();
+        K.renderer.setSize(120,90,false);
+        K.closeCard(); K.clock.setTime(13,0);
+        K.player.pos.set(s.x+1.5,K.walkHeightAt(s.x+1.5,s.z),s.z);
+      });
+      await page.setViewportSize({width,height:740});
+      await page.evaluate(() => __g.renderer.setSize(120,90,false));
+      const act = () => touch ? page.locator("#b-act").tap() : page.keyboard.press("e");
+      const select = locator => touch ? locator.tap() : locator.click();
+      const dialog = page.locator("#stargaze");
+      await page.waitForFunction(() => document.querySelector("#hint")?.textContent.includes("망원경"));
+      await act();
+      await dialog.waitFor({state:"visible"});
+      assert.ok(await dialog.locator(".grid button").first().isDisabled());
+      await select(dialog.getByRole("button",{name:"닫기"}));
+      await page.evaluate(() => __g.clock.setTime(22,0));
+      await act();
+      // The Dipper closes its bowl by returning to an earlier, already lit star.
+      await select(dialog.getByRole("button",{name:/북두칠성/}));
+      await page.waitForFunction(() => __g.stargaze.game?.show === false);
+      const start = await page.evaluate(() => ({
+        points:__g.stargaze.game.uniq,order:__g.stargaze.game.order,xp:__g.rpg.state.xp
+      }));
+      const box = await dialog.locator("canvas").boundingBox();
+      const tap = i => {
+        const x=box.x+box.width*start.points[i][0], y=box.y+box.height*start.points[i][1];
+        return touch ? page.touchscreen.tap(x,y) : page.mouse.click(x,y);
+      };
+      const progress = () => page.evaluate(() => ({step:__g.stargaze.game.k,miss:__g.stargaze.game.miss}));
+      await tap(start.order[0]);
+      assert.deepEqual(await progress(), {step:1,miss:0}, "the highlighted starting star accepts a tap");
+      await tap(start.order[1]); await tap(start.order[1]);
+      assert.deepEqual(await progress(), {step:2,miss:0}, "a double tap at the trail endpoint is harmless");
+      await tap(start.order[3]);
+      assert.deepEqual(await progress(), {step:2,miss:1}, "another incorrect star still counts");
+      await tap(start.order[2]);
+      assert.match(await dialog.locator(".sub").textContent(), /다음 별/);
+      for (let k=3;k<start.order.length;k++) await tap(start.order[k]);
+      const end = await page.evaluate(() => ({seen:__g.stargaze.state.seen.dipper,xp:__g.rpg.state.xp}));
+      assert.equal(end.seen,1); assert.equal(end.xp-start.xp,40);
+      await dialog.screenshot({path:path.join(out,"stargaze-"+mode+".png")});
+      assert.deepEqual(errors,[]);
+      console.log(mode, "first star, double tap, miss, return path, logbook and 40 XP passed");
+    } catch (error) { failures.push(mode+" "+error.message); }
+    finally { await page.close(); }
+  }
+  assert.deepEqual(failures,[]);
 };
