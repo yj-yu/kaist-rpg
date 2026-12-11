@@ -6,6 +6,7 @@ on:
       - 'campus-realism.js'
       - 'realism-north.js'
       - 'tests/campus-entrance-stairs.js'
+      - 'tests/campus-chase-wall.js'
       - 'tests/campus-jump-input.js'
       - 'tests/player-keyboard-focus.test.cjs'
       - 'tests/pedestrian-camera.js'
@@ -29,4 +30,5 @@ jobs:
           test -x "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
           node tests/run.js tests/pedestrian-camera.js
           node tests/run.js tests/campus-entrance-stairs.js
+          node tests/run.js tests/campus-chase-wall.js
           node tests/run.js tests/campus-jump-input.js
