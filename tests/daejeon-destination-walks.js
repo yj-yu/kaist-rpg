@@ -23,6 +23,7 @@ module.exports = async ({browser, base, out, walks = places, expectedCount = 12,
     await page.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1","1"));
     if(entry){
       await page.goto(base+"daejeon.html?gfx=low&lang=ko");
+      for(const walk of walks)await page.locator("#walks a").filter({hasText:walk.label}).waitFor();
       const routeLink=page.locator('#walks a').filter({hasText:entry.label});
       await routeLink.click();
     }else{
@@ -56,9 +57,11 @@ module.exports = async ({browser, base, out, walks = places, expectedCount = 12,
           if(place.id===entry?.id){
             if(Math.hypot(P.pos.x-place.x,P.pos.z-place.z)>.05)throw Error("Incorrect walking route spawn: "+place.id);
           }else if(!P.enterCity(place.x,place.z))throw Error("Entry blocked: "+place.id);
-          let distance=0;
-          for(const [x,z] of place.route.points.slice(1)){
+          let distance=0, bridgeImage;
+          for(const [i,[x,z]] of place.route.points.slice(1).entries()){
             let remaining=Math.hypot(x-P.pos.x,z-P.pos.z);
+            const bridge=place.route.structure;
+            const onBridge=bridge && place.route.roadIds[i]===bridge.bridgeRoadId;
             const budget=Math.ceil(remaining/.25)+100;
             P.cam.yaw=Math.atan2(P.pos.x-x,P.pos.z-z);key("keydown");
             for(let steps=0;remaining>.1&&steps<budget;steps++){
@@ -66,7 +69,13 @@ module.exports = async ({browser, base, out, walks = places, expectedCount = 12,
               now+=Math.min(90,1000*remaining/7.5);tick(now);
               if(steps%25===0)await city.stream.whenIdle();
               if(city.blocked(P.pos.x,P.pos.z)||!Number.isFinite(P.pos.y))throw Error("Invalid ground: "+place.id);
-              distance+=Math.hypot(P.pos.x-prev.x,P.pos.z-prev.z);
+              const moved=Math.hypot(P.pos.x-prev.x,P.pos.z-prev.z);
+              distance+=moved;
+              if(onBridge && Math.abs(P.pos.y-prev.y)>.25*moved+.02)throw Error("Discontinuous bridge surface: "+place.id);
+              if(onBridge && !bridgeImage && remaining<=bridge.lengthM/2){
+                render.call(K.renderer,K.scene,K.camera);
+                bridgeImage=K.renderer.domElement.toDataURL("image/png").split(",")[1];
+              }
               remaining=Math.hypot(x-P.pos.x,z-P.pos.z);
             }
             key("keyup");now+=20;tick(now);
@@ -76,6 +85,10 @@ module.exports = async ({browser, base, out, walks = places, expectedCount = 12,
           if(place.id===entry?.id){
             render.call(K.renderer,K.scene,K.camera);
             row.image=K.renderer.domElement.toDataURL("image/png").split(",")[1];
+          }
+          if(place.route.structure){
+            if(!bridgeImage)throw Error("Unvisited bridge: "+place.id);
+            row.bridgeImage=bridgeImage;
           }
           rows.push(row);
         }
@@ -88,6 +101,10 @@ module.exports = async ({browser, base, out, walks = places, expectedCount = 12,
       if(row.image){
         fs.writeFileSync(path.join(out,"daejeon-walk-"+row.id+".png"),Buffer.from(row.image,"base64"));
         delete row.image;
+      }
+      if(row.bridgeImage){
+        fs.writeFileSync(path.join(out,"daejeon-bridge-"+row.id+".png"),Buffer.from(row.bridgeImage,"base64"));
+        delete row.bridgeImage;
       }
       assert.equal(row.failed,0,row.id);
       assert(Math.abs(row.metres-walks[i].route.lengthM)<.5,JSON.stringify(row));
