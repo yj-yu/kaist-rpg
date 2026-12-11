@@ -8,8 +8,8 @@ window.KaistWayfinding = function (K, entrances) {
     if (!point || !point.every(Number.isFinite)) return null;
     const atCenter = building && point[0] === building.c[0] && point[1] === building.c[1];
     const entry = atCenter && entrances.get(building.b);
-    const door = entry?.openings?.[0];
-    if (door) point = [entry.x + entry.nz * door.x, entry.z - entry.nx * door.x];
+    const door = window.KaistWayfinding.doorPoint(entry);
+    if (door) point = door;
     return {point, building, label, area: !!atCenter && !door};
   }
 
@@ -69,4 +69,10 @@ window.KaistWayfinding = function (K, entrances) {
   K.on("campusStory", updateStory);
   (K.miniHooks ||= []).push(draw);
   return {destination, current, distance, pin, clear() { manual = null; }, get manual() { return manual; }};
+};
+
+// Physical signposts and map pins point to the same opening in the façade.
+window.KaistWayfinding.doorPoint = function (entry) {
+  const door = entry?.openings?.[0];
+  return door ? [entry.x + entry.nz * door.x, entry.z - entry.nx * door.x] : null;
 };

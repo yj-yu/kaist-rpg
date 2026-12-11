@@ -21,7 +21,9 @@ window.KRPG.onBuilt(K => {
       e.n += (i > 0) + (i < r.p.length - 1); deg.set(k, e);
     });
   }
-  const targets = K.buildings.filter(B => B.b.in && B.b.d && B.b.n);
+  const entrances = new Map(K.interiors.entries.map(e => [e.building, window.KaistWayfinding.doorPoint(e)]));
+  const targets = K.buildings.filter(B => B.b.in && B.b.d && B.b.n)
+    .map(B => ({B, point: entrances.get(B.b) || B.c}));
   const posts = [];
   const junctions = [...deg.values()].filter(e => e.n >= 3 && P.onCampus(K, e.x, e.z))
     .sort((a, b) => (Math.abs(a.x * 13 + a.z * 7) % 97) - (Math.abs(b.x * 13 + b.z * 7) % 97));
@@ -35,7 +37,10 @@ window.KRPG.onBuilt(K => {
       if (P.free(K, x, z) && !K.roadAt(x, z) && P.free(K, x + .7, z) && P.free(K, x - .7, z)) at = [x, z];
     }
     if (!at) continue;
-    const near = targets.map(B => ({ B, d: Math.hypot(B.c[0] - at[0], B.c[1] - at[1]), a: Math.atan2(B.c[1] - at[1], B.c[0] - at[0]) }))
+    const near = targets.map(({B,point}) => {
+      const dx = point[0] - at[0], dz = point[1] - at[1];
+      return {B, d: Math.hypot(dx,dz), a: Math.atan2(dz,dx)};
+    })
       .filter(t => t.d > 50 && t.d < 450).sort((a, b) => a.d - b.d);
     const pick = [];
     for (const t of near) {
