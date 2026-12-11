@@ -176,3 +176,14 @@ body.gk-goose-cinema #hud *{pointer-events:none!important}
  #hud #toasts{left:max(12px,env(safe-area-inset-left,0px));top:max(calc(12px + env(safe-area-inset-top,0px)),var(--gk-toast-top,140px));transform:none;width:min(220px,calc(100vw - 198px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));align-items:stretch}
  #hud #toasts .toast{max-width:100%;padding:6px 8px;font-size:12px;overflow-wrap:anywhere}
 }
+
+#gk-guide-info{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;font-size:12px}
+#gk-guide-info[hidden],.gk-map-footer button[hidden]{display:none}
+#kaist-map[open]{display:flex;flex-direction:column}
+#kaist-map #gk-map-canvas{flex:1 1 0;height:0;min-height:32px}
+#kaist-map .map-head,#kaist-map .map-results,.gk-map-footer{flex:none}
+.gk-map-footer{display:flex;align-items:center;gap:6px;padding-top:4px}
+.gk-map-footer .gm-note{flex:1;min-width:0}
+#hud #card .route-stops button{display:flex;align-items:center;gap:6px;width:100%;min-height:30px;text-align:left;background:transparent;color:inherit;padding:1px 3px}
+#hud #card .route-stops button:is(:hover,:focus-visible){background:#cce7df}
+#gk-story-search{max-width:100%;width:22em;box-sizing:border-box;padding:7px 9px;margin:4px 0;background:#101b24;border:1px solid var(--line);border-radius:6px;color:var(--ink);font:inherit}

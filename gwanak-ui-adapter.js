@@ -22,7 +22,7 @@ K.onBuilt(()=>{
  menu.innerHTML='<div class="book"><nav class="gm-tabs" role="tablist" aria-label="'+L("게임 메뉴","Game menu")+'"></nav><section class="gm-page" role="tabpanel"><header class="gm-head"><h2 id="gk-menu-title"></h2><span class="sub" id="gk-menu-sub"></span><span class="sp"></span><button type="button" class="gm-x" id="gk-menu-close" aria-label="'+L("닫기","Close")+'">✕</button></header><div class="gm-body" id="gk-menu-body"></div></section></div>';
  const tabHost=menu.querySelector(".gm-tabs");for(const [id,icon,label] of tabs){const b=document.createElement("button");b.type="button";b.role="tab";b.dataset.tab=id;b.id="gk-tab-"+id;b.innerHTML='<span aria-hidden="true">'+icon+'</span><span>'+label+'</span>';b.addEventListener("click",()=>showTab(id));tabHost.append(b);}
  document.body.append(menu);
- let storyCategory="mystery",storyFilter="available",storyPage=0;
+ let storyCategory="",storyFilter="available",storyPage=0,storyQuery="";
  let selectedClub="",clubFilter="all",selectedLab="",labFilter="all",labDept="all",labSearch="";
  let currentTab="char",resumeSpeed=K.clock?.speed||1,overlayPaused=false;
  const body=$("gk-menu-body");
@@ -55,25 +55,35 @@ K.onBuilt(()=>{
     }
     if(st.ready){
      const cat=document.createElement("select");cat.setAttribute("aria-label",L("스토리 유형","Story category"));
-     for(const [id,label] of Object.entries(stories.categories)){const o=document.createElement("option");o.value=id;o.textContent=L(...label);cat.append(o);}
+     for(const [id,label] of Object.entries({"":["모든 유형","All categories"],...stories.categories})){const o=document.createElement("option");o.value=id;o.textContent=L(...label);cat.append(o);}
      cat.value=storyCategory;cat.onchange=()=>{storyCategory=cat.value;storyPage=0;showTab("quests");};
      const filter=document.createElement("select");filter.setAttribute("aria-label",L("퀘스트 상태","Quest status"));
      for(const [id,label] of [["available",L("진행 가능","Available")],["all",L("모든 이야기","All stories")],["done",L("완료한 이야기","Completed")]]){const o=document.createElement("option");o.value=id;o.textContent=label;filter.append(o);}
      filter.value=storyFilter;filter.onchange=()=>{storyFilter=filter.value;storyPage=0;showTab("quests");};sec.append(cat,filter);
-     const all=stories.list(storyCategory).filter(q=>storyFilter==="all"||(storyFilter==="done"?q.done:q.unlocked&&!q.done));
-     const pageSize=6;storyPage=Math.min(storyPage,Math.max(0,Math.ceil(all.length/pageSize)-1));
-     for(const q of all.slice(storyPage*pageSize,(storyPage+1)*pageSize)){
-      const row=document.createElement("article");row.className="gm-q"+(q.done?" done":"");
-      const title=document.createElement("b");title.textContent=(q.done?"✓ ":q.unlocked?"":"🔒 ")+q.title;
-      const intro=document.createElement("p");intro.textContent=q.intro;
-      const meta=document.createElement("small");meta.textContent=q.location+" / "+q.total+L(" 단계"," stages")+" / "+q.xp+" XP";row.append(title,intro,meta);
-      if(q.decision){const choice=document.createElement("small");choice.textContent=q.decision;row.append(choice);}
-      if(!q.unlocked){const prereq=document.createElement("small");prereq.textContent=L("선행: ","Requires: ")+q.requires.join(", ");row.append(prereq);}
-      else if(!q.done&&!q.active){const start=button(L("퀘스트 수락","Accept quest"),()=>stories.start(q.id),true);start.disabled=!!st.active;row.append(start,button(L("시작 장소 지도","Start location map"),()=>focusDestination(q.building,q.building.c,q.location)));}
-      sec.append(row);
+     const lookup=document.createElement("input");lookup.type="search";lookup.id="gk-story-search";
+     lookup.placeholder=L("이야기, NPC, 건물 검색","Search stories, NPCs or buildings");lookup.setAttribute("aria-label",lookup.placeholder);
+     lookup.value=storyQuery;const rows=document.createElement("div");rows.id="gk-story-results";sec.append(lookup,rows);
+     const candidates=stories.list(storyCategory).filter(q=>storyFilter==="all"||(storyFilter==="done"?q.done:q.unlocked&&!q.done));
+     lookup.oninput=()=>{storyQuery=lookup.value;storyPage=0;drawStories();};
+     function drawStories(){
+      rows.replaceChildren();
+      const needle=storyQuery.trim().toLocaleLowerCase(),all=candidates.filter(q=>!needle||
+       [q.title,q.npc,q.location,q.building?.b?.d,q.building?.b?.n,q.building?.b?.en].some(value=>value?.toLocaleLowerCase().includes(needle)));
+      const pageSize=6;storyPage=Math.min(storyPage,Math.max(0,Math.ceil(all.length/pageSize)-1));
+      for(const q of all.slice(storyPage*pageSize,(storyPage+1)*pageSize)){
+       const row=document.createElement("article");row.className="gm-q"+(q.done?" done":"");
+       const title=document.createElement("b");title.textContent=(q.done?"✓ ":q.unlocked?"":"🔒 ")+q.title;
+       const intro=document.createElement("p");intro.textContent=q.intro;
+       const meta=document.createElement("small");meta.textContent=q.npc+" / "+q.location+" / "+q.total+L(" 단계"," stages")+" / "+q.xp+" XP";row.append(title,intro,meta);
+       if(q.decision){const choice=document.createElement("small");choice.textContent=q.decision;row.append(choice);}
+       if(!q.unlocked){const prereq=document.createElement("small");prereq.textContent=L("선행: ","Requires: ")+q.requires.join(", ");row.append(prereq);}
+       else if(!q.done&&!q.active){const start=button(L("퀘스트 수락","Accept quest"),()=>stories.start(q.id),true);start.disabled=!!st.active;row.append(start,button(L("시작 장소 지도","Start location map"),()=>focusDestination(q.building,q.building.c,q.location)));}
+       rows.append(row);
+      }
+      if(!all.length){const empty=document.createElement("p");empty.textContent=L("이 조건의 이야기가 없어요. 다른 유형이나 상태를 선택해 보세요.","No matching stories. Try another category or status.");rows.append(empty);}
+      if(all.length>pageSize){const prev=button(L("이전","Previous"),()=>{storyPage--;drawStories();}),next=button(L("다음","Next"),()=>{storyPage++;drawStories();});prev.disabled=storyPage===0;next.disabled=(storyPage+1)*pageSize>=all.length;const page=document.createElement("small");page.textContent=(storyPage+1)+"/"+Math.ceil(all.length/pageSize);rows.append(prev,page,next);}
      }
-     if(!all.length){const empty=document.createElement("p");empty.textContent=L("이 조건의 이야기가 없어요. 다른 유형이나 상태를 선택해 보세요.","No matching stories. Try another category or status.");sec.append(empty);}
-     if(all.length>pageSize){const prev=button(L("이전","Previous"),()=>{storyPage--;showTab("quests");}),next=button(L("다음","Next"),()=>{storyPage++;showTab("quests");});prev.disabled=storyPage===0;next.disabled=(storyPage+1)*pageSize>=all.length;const page=document.createElement("small");page.textContent=(storyPage+1)+"/"+Math.ceil(all.length/pageSize);sec.append(prev,page,next);}
+     drawStories();
     }
    }
    const gs=K.waterbirds?.gooseStatus?.();
@@ -237,7 +247,37 @@ K.onBuilt(()=>{
  const interiorsButton=$("gk-map-interiors");
  const entrances=new Map(K.interiors.entries.map(e=>[e.building,e]));
  const mapInstructions=$("gk-map-status").textContent;
+ const nav=window.KaistWayfinding(K,entrances);
+ const status=$("gk-map-status"),footer=document.createElement("div");
+ footer.className="gk-map-footer";status.replaceWith(footer);footer.append(status);
+ let selection=null;
+ const guide=button(L("여기로 안내","Guide me here"),()=>{if(selection){nav.pin(selection);map.close();updateGuide();}});
+ const clearGuide=button(L("지정 해제","Clear pin"),()=>{nav.clear();selection=null;selected=null;selectedPoint=null;showGuideOnMap();if(selectedPoint&&view){[view.x,view.z]=selectedPoint;}updateGuide();drawMap();});
+ guide.id="gk-guide-start";clearGuide.id="gk-guide-clear";footer.append(guide,clearGuide);
+ const guideInfo=button("",()=>{const t=nav.current();if(t)focusDestination(t.building,t.point,t.label);});
+ guideInfo.id="gk-guide-info";miniPanel.append(guideInfo);
  let view=null,drag=null,selected=null,selectedPoint=null;
+ function updateGuide(){
+  const t=nav.current();guideInfo.hidden=!t;if(!t)return;
+  const d=nav.distance(t,K.player.pos);
+  const dist=d<=8?L("도착","Arrived"):d>=1000?(d/1000).toFixed(1)+" km":Math.round(d)+" m";
+  const msg="⚑ "+dist+" / "+t.label;
+  if(guideInfo.textContent!==msg){guideInfo.textContent=msg;guideInfo.title=msg;}
+ }
+ function showGuideOnMap(){
+  const t=nav.current();guide.hidden=!selection;clearGuide.hidden=!nav.manual;
+  status.textContent=selection?.label||t?.label||mapInstructions;
+  if(!selection&&t){selected=t.building;selectedPoint=t.point;}
+ }
+ function choose(B,c,label){
+  selection=nav.destination(B,c,label);if(!selection)return;
+  selected=B||null;selectedPoint=selection.point;if(!view)initView();
+  view.x=selectedPoint[0];view.z=selectedPoint[1];view.s=Math.max(view.s,1);
+  showGuideOnMap();drawMap();
+ }
+ updateGuide();let guideElapsed=0;
+ K.onFrame(dt=>{guideElapsed+=dt;if(guideElapsed>=.25){guideElapsed=0;updateGuide();}});
+
  function initView(){const b=K.bounds;view={x:(b[0]+b[2])/2,z:(b[1]+b[3])/2,s:Math.min(cv.clientWidth/(b[2]-b[0]),cv.clientHeight/(b[3]-b[1]))*.92};}
  function drawMap(){
   if(!map.open)return;const rect=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,rect.width),h=Math.max(1,rect.height);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -253,8 +293,8 @@ K.onBuilt(()=>{
   if(selected?.p?.length){ctx.strokeStyle="#f0b33a";ctx.lineWidth=3;path(selected.p);ctx.closePath();ctx.stroke();}
   if(selectedPoint){ctx.fillStyle="#f34d75";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(selectedPoint[0]),Z(selectedPoint[1]),8,0,Math.PI*2);ctx.fill();ctx.stroke();}
  }
- function openMap(){if(!map.open){if(document.querySelector("dialog[open]:not(#gm-menu)"))return;K.player?.clearInput?.();K.closeCard?.();closeMenu();pauseOverlay();map.showModal();view=null;search.value="";interiorsButton.setAttribute("aria-pressed","false");results.replaceChildren();$("gk-map-status").textContent=mapInstructions;}requestAnimationFrame(drawMap);}
- function focusDestination(B,c,label){openMap();if(!map.open||!c)return;selected=B||null;selectedPoint=B?null:c;initView();view.x=c[0];view.z=c[1];$("gk-map-status").textContent=label;drawMap();}
+ function openMap(){if(!map.open){if(document.querySelector("dialog[open]:not(#gm-menu)"))return;K.player?.clearInput?.();K.closeCard?.();closeMenu();pauseOverlay();map.showModal();view=null;selection=null;selected=null;selectedPoint=null;search.value="";interiorsButton.setAttribute("aria-pressed","false");results.replaceChildren();showGuideOnMap();}requestAnimationFrame(drawMap);}
+ function focusDestination(B,c,label){openMap();if(map.open&&c)choose(B,c,label);}
  $("gk-map-close").addEventListener("click",()=>map.close());map.addEventListener("close",()=>{if(map.open)return;selected=null;selectedPoint=null;drag=null;if(!menu.open)resumeOverlay();});
  expand.addEventListener("click",openMap);mini.addEventListener("click",openMap);
  cv.addEventListener("pointerdown",e=>{if(!map.open||drag||e.button!==0)return;if(!view)initView();drag={id:e.pointerId,x:e.clientX,z:e.clientY,cx:view.x,cz:view.z};cv.setPointerCapture(e.pointerId);});
@@ -275,17 +315,7 @@ K.onBuilt(()=>{
    const label=[B.b.d||entry?.code,(I18N.lang==="en"&&B.b.en)||B.b.n||B.b.en].filter(Boolean).join(" ");
    const name=entry?.venue ? label+" ("+L(...entry.venue)+")" : label;
    const item=button(name,()=>{
-    selected=B;selectedPoint=null;
-    if(entry){
-     const door=entry.openings[0];
-     selectedPoint=[entry.x+entry.nz*door.x,entry.z-entry.nx*door.x];
-    }
-    const center=selectedPoint||B.c;
-    if(!view)initView();
-    if(entry)view.s=Math.max(view.s,1.45);
-    view.x=center[0];view.z=center[1];
-    $("gk-map-status").textContent=entry?name+L(", 현관",", Entrance"):name;
-    drawMap();
+    choose(B,B.c,entry?name+L(", 현관",", Entrance"):name);
    });
    results.append(item);
    if(results.childElementCount>=12 && !indoors)break;
@@ -389,7 +419,7 @@ K.onBuilt(()=>{
   else if(e.code==="KeyQ"){e.preventDefault();e.stopImmediatePropagation();openMenu("quests");}
   else if(e.code==="Escape"){if(menu.open)closeMenu();else if(map.open)map.close();}
  },true);
- K.gwanakUI={openMenu,openClub:id=>{selectedClub=id;clubFilter="all";openMenu("clubs");},openLab:id=>{selectedLab=id;labFilter="all";labDept="all";labSearch="";openMenu("labs");},closeMenu,openMap,closeMap:()=>map.close(),refresh:()=>showTab(currentTab)};
+ K.gwanakUI={guideToStop(stop){nav.pin(nav.destination(null,[stop.x,stop.z],L(stop.name,stop.en)));K.closeCard();updateGuide();},openMenu,openClub:id=>{selectedClub=id;clubFilter="all";openMenu("clubs");},openLab:id=>{selectedLab=id;labFilter="all";labDept="all";labSearch="";openMenu("labs");},closeMenu,openMap,closeMap:()=>map.close(),refresh:()=>showTab(currentTab)};
  K.on("xp",()=>{if(menu.open&&currentTab==="char")showTab("char");});
  K.on("quest",()=>{if(menu.open&&currentTab==="quests")showTab("quests");});
 });

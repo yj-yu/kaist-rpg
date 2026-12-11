@@ -31,10 +31,13 @@
         c.strokeStyle="#e9f3eb"; c.lineWidth=4; c.strokeRect(left+5,top+5,w-10,h-10);
         c.fillStyle="white"; c.textAlign="center"; c.textBaseline="middle";
         c.font="bold 30px system-ui,sans-serif";
-        c.fillText("KAIST OLEV   "+String(i+1).padStart(2,"0"),left+w/2,top+43);
+        c.fillText("KAIST OLEV   "+String(i+1).padStart(2,"0")+" / "+stops.length,left+w/2,top+28);
         let size=53;
         do { c.font="bold "+size--+"px system-ui,sans-serif"; } while(c.measureText(label).width>w-24);
-        c.fillText(label,left+w/2,top+105);
+        c.fillText(label,left+w/2,top+77);
+        c.fillStyle="#d9efe4";c.fillRect(left+7,top+111,w-14,41);
+        c.fillStyle="#124942";c.font="bold 26px system-ui,sans-serif";
+        c.fillText(L("다음 정류장  ","Next stop  ")+name(stops[(i+1)%stops.length]),left+w/2,top+132,w-30);
         pose.position.copy(roadside(stop,-.68,0)); pose.position.y+=1.525;
         pose.rotation.set(0,0,0); pose.updateMatrix(); poles.setMatrixAt(i,pose.matrix);
         const center=pose.position, yaw=heading(stop)+Math.PI/2;

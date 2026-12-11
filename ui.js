@@ -97,13 +97,14 @@
     const job=K.shuttleJob, stops=job.stops, active=job.stop;
     const stopName=s=>esc(L(s.name,s.en)), start=stops[0];
     const list=stops.map((s,i)=>
-      `<li${s===active ? ' aria-current="step"' : ""}><b>${i+1}</b>${stopName(s)}</li>`).join("");
+      `<li${s===active ? ' aria-current="step"' : ""}><button type="button" data-platform="${i}" title="${L("이 정류장으로 안내","Guide to this stop")}"><b>${i+1}</b>${stopName(s)}</button></li>`).join("");
     const title=L("OLEV 교내셔틀 노선도","OLEV campus shuttle route");
     cardB=null;
     $("card").innerHTML=`<h2>${title}</h2><div class="sub">${stopName(start)} ${L("출발 및 도착","round trip")}</div>`+
       `<div class="route-layout"><canvas id="olev-map" width="610" height="484" role="img" aria-label="${title}"></canvas>`+
       `<ol class="route-stops">${list}</ol></div><div class="row"><a class="route-source" href="https://www.kaist.ac.kr/kr/html/kaist/01140203.html" target="_blank" rel="noopener">${L("KAIST 공식 노선도","KAIST shuttle guide")}</a><button id="c-close">${L("닫기","Close")}</button></div>`;
     $("card").hidden=false; $("c-close").onclick=closeCard;
+    for(const button of $("card").querySelectorAll("[data-platform]"))button.onclick=()=>K.gwanakUI.guideToStop(stops[Number(button.dataset.platform)]);
     const cv=$("olev-map"), g=cv.getContext("2d"), W=cv.width,H=cv.height, track=[];
     for(let s=0;s<job.route.length;s+=5) track.push(job.route.at(s));
     const xs=track.map(p=>p.x), zs=track.map(p=>p.z);

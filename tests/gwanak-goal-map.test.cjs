@@ -43,3 +43,33 @@ console.log('PASS map Korean/English/code search, missing metadata, goal empty s
   h.map.open=false;h.resize();h.fire("wheel");h.fire("pointerdown",2);assert.equal(h.frames.length,0);assert.equal(h.state().draws,draws+1);assert.equal(h.state().drag,null);
  }
  console.log("PASS map initial input, primary pointer ownership, lost capture and resize redraw");
+
+// The real minimap tracker follows story changes, even while a manual pin masks them.
+{
+ const moduleWindow={};
+ const source=fs.readFileSync(require('node:path').join(__dirname,'../campus-wayfinding.js'),'utf8');
+ new Function('window',source)(moduleWindow);
+ const a={b:{},c:[50,20]}, b={b:{},c:[100,300]};
+ let active={building:a,location:'A'},onChange;
+ const K={campusStories:{status:()=>({active})},on:(name,handler)=>{assert.equal(name,'campusStory');onChange=handler;},
+  distToBuilding:()=>7,arcade:{game:()=>({building:b,point:[90,200],location:'Game'})}};
+ const guide=moduleWindow.KaistWayfinding(K,new Map([[a.b,{x:12,z:23,nx:1,nz:0,openings:[{x:3}]}]]));
+ assert.deepEqual(guide.current().point,[12,20]);
+ assert.equal(guide.distance(guide.current(),{x:9,z:16}),5);
+ const stop=guide.destination(null,[0,900],'Stop');guide.pin(stop);
+ active={building:b,location:'B'};onChange();
+ assert.equal(guide.current(),stop);
+ const placements=[];
+ const g=new Proxy({translate:(x,z)=>placements.push([x,z])},{get:(ctx,key)=>ctx[key]||(()=>{})});
+ K.miniHooks[0](g,{x:0,z:0},.5,240);
+ assert.deepEqual(placements.pop(),[0,110]);
+ guide.clear();
+ assert.equal(guide.current().label,'B');
+ assert.equal(guide.distance(guide.current(),{x:80,z:290}),7);
+ active.game='test';onChange();
+ assert.deepEqual(guide.current().point,[90,200]);
+ K.miniHooks[0](g,{x:86,z:200},.5,240);
+ assert.deepEqual(placements.pop(),[2,0]);
+ active=null;onChange();assert.equal(guide.current(),null);
+ console.log('PASS door, footprint, active step, arcade, manual override, near and distant minimap markers');
+}
