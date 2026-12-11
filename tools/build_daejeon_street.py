@@ -14,6 +14,8 @@
   p  기타 시설     [[x, z, "kind"]]         bollard, bench, waste_basket, street_lamp, bicycle_rental, post_box,
                                              recycling, drinking_water, toilets, atm, fountain, artwork, information,
                                              planter, bicycle_parking, charging_station, kerb(낮춘 연석)
+  n  도로 이름     {"<타일 도로 id>": "한밭대로", "@한밭대로": "Hanbat-daero"}  rawdir/segment.parquet(transportation)이 있을 때만.
+                                             타일 도로 선을 10 m 간격으로 따라가며 8 m 안의 이름 있는 Overture 도로 조각에 다수결.
 출처: Overture Maps Foundation(base), © OpenStreetMap contributors (ODbL).
 """
 import json, math, os, sys, hashlib, collections
@@ -33,10 +35,12 @@ def fetch(rel, raw):
     import pyarrow.dataset as ds, pyarrow.fs as pafs, pyarrow.parquet as pq
     s3 = pafs.S3FileSystem(anonymous=True, region='us-west-2')
     os.makedirs(raw, exist_ok=True)
+    box = lambda: ((ds.field('bbox', 'xmin') < E) & (ds.field('bbox', 'xmax') > W) & (ds.field('bbox', 'ymin') < N) & (ds.field('bbox', 'ymax') > S))
     for typ in ['infrastructure', 'land']:
         d = ds.dataset(f'overturemaps-us-west-2/release/{rel}/theme=base/type={typ}/', filesystem=s3, format='parquet')
-        f = ((ds.field('bbox', 'xmin') < E) & (ds.field('bbox', 'xmax') > W) & (ds.field('bbox', 'ymin') < N) & (ds.field('bbox', 'ymax') > S))
-        pq.write_table(d.to_table(filter=f, columns=['id', 'subtype', 'class', 'names', 'source_tags', 'bbox', 'geometry']), os.path.join(raw, typ + '.parquet'))
+        pq.write_table(d.to_table(filter=box(), columns=['id', 'subtype', 'class', 'names', 'source_tags', 'bbox', 'geometry']), os.path.join(raw, typ + '.parquet'))
+    d = ds.dataset(f'overturemaps-us-west-2/release/{rel}/theme=transportation/type=segment/', filesystem=s3, format='parquet')
+    pq.write_table(d.to_table(filter=box() & (ds.field('subtype') == 'road'), columns=['id', 'class', 'names', 'geometry']), os.path.join(raw, 'segment.parquet'))
     json.dump({'release': rel}, open(os.path.join(raw, 'release.json'), 'w'))
 
 
@@ -117,6 +121,9 @@ def build(raw):
                     put('t', x, z, [x, z, kind, h])
                     d += 8
                 carry = d - L
+    seg = os.path.join(raw, 'segment.parquet')
+    if os.path.exists(seg):
+        road_names(seg, tiles, counts)
     os.makedirs(OUT, exist_ok=True)
     for f in os.listdir(OUT):
         if f.endswith('.json'):
@@ -132,6 +139,54 @@ def build(raw):
     index = {'schema': 1, 'version': digest.hexdigest()[:16], 'tileSize': TILE, 'source': {'overture': rel}, 'counts': dict(counts), 'keys': keys}
     open(os.path.join(OUT, 'index.json'), 'w').write(json.dumps(index, separators=(',', ':')))
     print(len(keys), 'tiles', dict(counts))
+
+
+def road_names(seg, tiles, counts):
+    import pyarrow.parquet as pq
+    from shapely import wkb, STRtree
+    from shapely.geometry import LineString, Point
+    lines, names, english = [], [], {}
+    for r in pq.read_table(seg).to_pylist():
+        n = r['names'] or {}
+        ko = (n.get('primary') or '').strip()
+        if not ko or ko.endswith('교') or ko.endswith('터널') or ko.endswith('고가차도') or ko.endswith('지하차도'):
+            continue
+        g = wkb.loads(r['geometry'])
+        if g.geom_type != 'LineString':
+            continue
+        lines.append(LineString([project(*c) for c in g.coords]))
+        names.append(ko)
+        for lang, value in n.get('common') or []:
+            if lang == 'en' and ko not in english:
+                english[ko] = value
+    tree = STRtree(lines)
+    tile_dir = os.path.join(ROOT, 'content', 'daejeon', 'tiles')
+    for f in sorted(os.listdir(tile_dir)):
+        if not f.endswith('.json'):
+            continue
+        tx, tz = map(int, f[:-5].split('_'))
+        out = {}
+        for road in json.load(open(os.path.join(tile_dir, f))).get('r', []):
+            if road.get('t') not in ('primary', 'secondary', 'tertiary', 'motorway', 'residential', 'unclassified'):
+                continue
+            pts = road['p']
+            line = LineString(pts)
+            votes = collections.Counter()
+            steps = max(1, int(line.length // 10))
+            for i in range(steps + 1):
+                p = line.interpolate(min(line.length, i * 10 + 5))
+                hit = tree.query_nearest(p, max_distance=8, return_distance=True)
+                if len(hit[0]):
+                    votes[names[hit[0][0]]] += 1
+            if votes:
+                name, c = votes.most_common(1)[0]
+                if c * 2 >= steps + 1:
+                    out[road['id']] = name
+                    if name in english:
+                        out['@' + name] = english[name]
+        if out:
+            tiles[(tx, tz)]['n'] = out
+            counts['n'] += sum(1 for k in out if not k.startswith('@'))
 
 
 if __name__ == '__main__':
