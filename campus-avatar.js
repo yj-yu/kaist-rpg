@@ -1048,7 +1048,11 @@
    else if(r.speed>3.6){clip="run";rate=gaitRate(r.inst,"run",r.speed/(p.stature||1),.85,1.6);}
    else if(r.speed>.25){clip="walk";rate=gaitRate(r.inst,"walk",r.speed/(p.stature||1),.7,1.9);}
    // 지나가는 사람도 3.5m 안의 나를 힐끗 본다(싸우거나 쓰러졌을 때는 빼고)
-   if(typeof lookNpc!=="undefined"&&(clip==="walk"||clip==="idle")){const d=Math.hypot(p.position.x-P.pos.x,p.position.z-P.pos.z);r.inst.lookAt=d<3.5&&!K.vehicles?.active?lookNpc.set(P.pos.x,P.pos.y+1.55,P.pos.z):null;}else if(r.inst.lookAt)r.inst.lookAt=null;
+   // 아는 얼굴(campus-regulars 단계 2 이상)은 7m에서부터 보고, 서 있으면 한 번 손을 흔든다
+   if(typeof lookNpc!=="undefined"&&(clip==="walk"||clip==="idle")){const d=Math.hypot(p.position.x-P.pos.x,p.position.z-P.pos.z),known=p.index!=null&&K.regulars?.level?.(p.index)>=2,ride=!!K.vehicles?.active;
+    r.inst.lookAt=d<(known?7:3.5)&&!ride?lookNpc.set(P.pos.x,P.pos.y+1.55,P.pos.z):null;
+    if(known&&clip==="idle"&&d<6&&!ride&&!r.waved){r.waved=true;r.waveUntil=performance.now()+1600;}else if(d>12)r.waved=false;
+    if(clip==="idle"&&r.waveUntil>performance.now())clip="wave";}else if(r.inst.lookAt)r.inst.lookAt=null;
    play(r.inst,clip,rate);tick(r.inst,dt);
   }
   K.avatarCrowd=person=>!!person.avatarDressed;
