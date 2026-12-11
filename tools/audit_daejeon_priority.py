@@ -104,11 +104,12 @@ def boundary_cells(shape):
 
 
 def inventory(manifest):
+    bounds = tuple(manifest.get("sourceBounds", []))
     if (manifest.get("schema") != 1 or manifest.get("source") != "yj-yu/koreaworld-rpg"
             or manifest.get("sourceRevision") != REVISION or manifest.get("chunkSizeSourceMeters") != SIZE
-            or manifest.get("origin") != [127.361, 36.37] or tuple(manifest.get("sourceBounds", [])) != BBOX):
+            or manifest.get("origin") != [127.361, 36.37] or bounds not in (BBOX, (127.22, 36.20, 127.56, 36.51))):
         raise ValueError("Manifest revision, bounds, projection, schema or tile size differs from importer")
-    west, south, east, north = BBOX
+    west, south, east, north = bounds
     candidates = cells((*source_xy(west, north), *source_xy(east, south)))
     records = {}
     for region in manifest["regions"]:

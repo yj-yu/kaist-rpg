@@ -35,7 +35,7 @@ diff -u data/daejeon/priority-audit.json /tmp/priority-audit.json
 python3 -m unittest discover -s tools -p 'test_audit_daejeon_priority.py'
 ```
 
-- `cityTileGeometry`는 시경계 선분과 해당 500m 닫힌 사각형이 한 점이라도 닿으면 `boundary`로, 나머지는 전체 내부(`interior`) 또는 전체 외부(`exterior`)로 집계한다. 3,277개 파일 중 전체 내부 1,621개, 경계 접촉 179개, 전체 외부 1,477개다. 가져온 직사각 격자 밖에도 대전시와 접하는 타일이 10개 있다.
+- `cityTileGeometry`는 시경계 선분과 해당 500m 닫힌 사각형이 한 점이라도 닿으면 `boundary`로, 나머지는 전체 내부(`interior`) 또는 전체 외부(`exterior`)로 집계한다. 현재 남단 36.18도까지 가져온 3,462개 파일 중 전체 내부 1,622개, 경계 접촉 183개, 전체 외부 1,657개다. 이 격자에는 시경계와 접하는 타일이 모두 포함되며, 그중 327개 내부 타일과 162개 경계 타일에는 데이터 행이 없다. 초기 남단 36.20도 격자에는 시경계와 접하는 타일 10개가 빠져 있었다. [초기 3,277개 파일 감사 결과](https://github.com/yj-yu/kaist-rpg/blob/678f88b9f89d8d718f2c7857e8d165a62299e229/data/daejeon/priority-audit.json)
 - `cityTileCenters`와 각 권역의 `tileCenters`는 중심점이 경계 안에 드는 셀을 센다. 대전시 안에 중심점이 있는 타일 2,118개 중 선정한 12개 권역에 속한 것은 428개, 나머지는 1,690개다. 12개 권역 간 중복 중심점은 없었다. 428개 중 370개는 manifest에 실려 있고 58개에는 행이 없었다. 권역 폴리곤 자체는 중심점 집계 결과보다 세밀하다.
 - `present`는 manifest에 행이 있음을, `absent`는 가져오기 격자 안에 있지만 행이 없음을, `outsideImportGrid`는 가져오기 대상에서 벗어났음을 뜻한다. `missingSourceMacros`는 원본 매크로 파일 누락을 구분한다. 실제 파일에는 경계를 넘어가는 도로가 있을 수 있으며, 중심점 집계만으로 개별 건물 수록 여부나 주행 가능성을 판단할 수 없다.
 - 각 법정동 및 권역 무게중심에는 WGS84 좌표, 게임 미터 좌표, 원본 500m 타일, 권역 및 시경계 포함 여부를 기록했다. `importJob`은 4×3 작업 분할 ID다. 여러 권역이 같은 작업 분할을 공유할 수 있다. 도시의 12개 권역 이름을 조회하려면 `areas[].id`를 사용한다.

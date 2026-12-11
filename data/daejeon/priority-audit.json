@@ -1,72 +1,30 @@
 {
   "sourceRevision": "1bead1e4679fa0e8941d913acea26faf318873a3",
   "tileSizeSourceMeters": 500,
-  "importGridSlots": 4270,
-  "manifestTiles": 3277,
+  "importGridSlots": 4514,
+  "manifestTiles": 3462,
   "missingSourceMacros": [],
   "cityTileGeometry": {
     "interior": {
-      "present": 1621,
+      "present": 1622,
       "absent": 327,
-      "outsideImportGrid": 1
+      "outsideImportGrid": 0
     },
     "boundary": {
-      "present": 179,
-      "absent": 157,
-      "outsideImportGrid": 9
+      "present": 183,
+      "absent": 162,
+      "outsideImportGrid": 0
     },
     "exterior": {
-      "present": 1477,
-      "absent": 509,
+      "present": 1657,
+      "absent": 563,
       "outsideImportGrid": 0
     }
   },
-  "cityIntersectingTilesOutsideImportGrid": [
-    [
-      62,
-      304
-    ],
-    [
-      62,
-      305
-    ],
-    [
-      62,
-      306
-    ],
-    [
-      63,
-      304
-    ],
-    [
-      63,
-      305
-    ],
-    [
-      63,
-      306
-    ],
-    [
-      64,
-      304
-    ],
-    [
-      64,
-      305
-    ],
-    [
-      81,
-      304
-    ],
-    [
-      82,
-      304
-    ]
-  ],
+  "cityIntersectingTilesOutsideImportGrid": [],
   "cityTileCenters": {
-    "present": 1710,
-    "absent": 403,
-    "outsideImportGrid": 5
+    "present": 1712,
+    "absent": 406
   },
   "uniquePriorityCityTileCenters": 428,
   "unassignedCityTileCenters": 1690,
@@ -476,9 +434,9 @@
       "outsideImportGrid": [],
       "importJobs": {
         "zone-02": 3,
-        "zone-03": 8,
+        "zone-03": 13,
         "zone-06": 1,
-        "zone-07": 15
+        "zone-07": 10
       },
       "centroid": {
         "wgs84": [
@@ -768,8 +726,8 @@
       ],
       "outsideImportGrid": [],
       "importJobs": {
-        "zone-06": 23,
-        "zone-10": 19
+        "zone-06": 34,
+        "zone-10": 8
       },
       "centroid": {
         "wgs84": [
@@ -842,7 +800,7 @@
           "pointInArea": true,
           "pointInCity": true,
           "tileCenterInAreaAndCity": true,
-          "importJob": "zone-10",
+          "importJob": "zone-06",
           "inImportGrid": true,
           "present": true,
           "records": {
@@ -1485,10 +1443,10 @@
       ],
       "outsideImportGrid": [],
       "importJobs": {
-        "zone-06": 1,
-        "zone-07": 4,
-        "zone-10": 15,
-        "zone-11": 103
+        "zone-06": 4,
+        "zone-07": 16,
+        "zone-10": 12,
+        "zone-11": 91
       },
       "centroid": {
         "wgs84": [
@@ -1561,7 +1519,7 @@
           "pointInArea": true,
           "pointInCity": true,
           "tileCenterInAreaAndCity": true,
-          "importJob": "zone-11",
+          "importJob": "zone-07",
           "inImportGrid": true,
           "present": true,
           "records": {

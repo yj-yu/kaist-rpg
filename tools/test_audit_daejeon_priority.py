@@ -78,14 +78,20 @@ class RealBoundariesTests(unittest.TestCase):
 
     def test_measured_full_import_and_independent_boundary_counts(self):
         full = self.baseline
-        self.assertEqual(full["manifestTiles"], 3277)
-        self.assertEqual(full["importGridSlots"], 4270)
+        self.assertEqual(full["manifestTiles"], 3462)
+        self.assertEqual(full["importGridSlots"], 4514)
         self.assertEqual(full["missingSourceMacros"], [])
         self.assertEqual([full["cityTileGeometry"][k]["present"] for k in ("interior", "boundary", "exterior")],
-                         [1621, 179, 1477])  # Cross-checked with GEOS Intersects/Within in WGS84.
+                         [1622, 183, 1657])  # Cross-checked with GEOS Intersects/Within in WGS84.
         self.assertEqual(sum(full["cityTileCenters"].values()), 2118)
         self.assertEqual(full["unassignedCityTileCenters"], 1690)
         self.assertEqual(full["priorityTileCenterOverlaps"], [])
+        self.assertEqual(full["cityIntersectingTilesOutsideImportGrid"], [])
+        old = manifest([])
+        old["sourceBounds"] = [127.22, 36.20, 127.56, 36.51]
+        historic = audit(old, self.geometry)
+        self.assertEqual(historic["importGridSlots"], 4270)
+        self.assertEqual(len(historic["cityIntersectingTilesOutsideImportGrid"]), 10)
         self.assertEqual(len(full["areas"]), 12)
         entries = [m for area in full["areas"] for m in area["members"]]
         self.assertEqual(len({m["code"] for m in entries}), len(entries))
