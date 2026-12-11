@@ -96,6 +96,9 @@
       else { body = new T.Mesh(new T.CapsuleGeometry(.3, 1.1, 4, 8), new T.MeshLambertMaterial({ color: n.jacket })); body.position.y = .85; }
       const g = new T.Group();
       g.add(body, label(n)); g.userData.body = body; g.visible = false; K.scene.add(g);
+      // 가까이 오면 campus-avatar.js가 새 캐릭터로 입힌다(구운 인형은 멀거나 입힐 자리가 없을 때 대신 보임). 인물마다 늘 같은 모습.
+      Object.assign(g.userData, { figure: body, legL: new T.Object3D(), avatarSeed: "special:" + n.id, avatarTop: n.jacket || undefined });
+      K.avatar?.track?.(g);
       return (n.mesh = g);
     }
 
@@ -122,6 +125,7 @@
           if (d < 40 && !S.met[n.id] && announced[n.id] !== dayNow()) { announced[n.id] = dayNow(); K.toast?.("⭐ " + L("근처에 누군가 서 있다: ", "Someone is standing nearby: ") + n.emoji + " " + P(n.tag)); }
           const m = ensureMesh(n);
           if (!m.visible || m.userData.spot !== s) { m.position.set(s.x, gy(s.x, s.z), s.z); m.rotation.y = s.yaw; m.userData.spot = s; m.visible = true; }
+          K.avatar?.track?.(m); // 아바타 모듈이 나중에 준비돼도 입힐 후보에 들어가게
           if (d < best && !K.vehicles?.active) { best = d; near = n; }
         } else if (n.mesh) n.mesh.visible = false;
       }
