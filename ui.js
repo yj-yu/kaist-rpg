@@ -15,7 +15,7 @@
 
   function stat() {
     const R = K.rpg, S = R.state, lv = R.level(), a = R.need(lv), b = R.need(lv + 1);
-    $("lvl").textContent = L(`Lv.${lv}  ${S.xp} XP`, `Lv.${lv}  ${S.xp} XP`);
+    $("lvl").textContent = L(`Lv.${lv}\u00a0 ${S.xp} XP`, `Lv.${lv}\u00a0 ${S.xp} XP`); // 공백이 합쳐져 숫자가 붙어 보이지 않게
     $("xpbar").style.width = Math.round((S.xp - a) / (b - a) * 100) + "%";
     $("title").textContent = R.titleOf(lv) + "  " + L(`발견 ${Object.keys(S.seen).length}`, `Found ${Object.keys(S.seen).length}`);
     const q = R.current && R.current();
