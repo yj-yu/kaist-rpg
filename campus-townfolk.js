@@ -26,15 +26,18 @@
     const placeName = id => { const p = (K.transit?.places?.() || []).find(p => p.id === id); return p ? L(p.label, p.en) : id; };
 
     // 길가 자리: 동네 하차 지점에서 길 방향의 옆으로 5.5m
-    Promise.all([fetch("content/townfolk.json").then(r => r.json()), fetch("content/daejeon/destinations.json").then(r => r.json())]).then(([a, b]) => {
-      F = a.folk || [];
+    // 이웃 목록은 바로, 동네 자리(content/daejeon/destinations.json)는 시내 타일이 처음 열릴 때 받는다
+    // (캠퍼스만 다닐 때 도시 자료를 요청하지 않는다, tests/daejeon-city-entry.js).
+    fetch("content/townfolk.json").then(r => r.json()).then(a => { F = a.folk || []; ready = true; K.refreshGoals?.(); }).catch(e => console.warn("townfolk", e));
+    let spotsJob = null;
+    const loadSpots = () => spotsJob ||= fetch("content/daejeon/destinations.json").then(r => r.json()).then(b => {
       for (const p of b.places || []) {
         const q = p.route?.points || [[p.x, p.z], [p.x + 1, p.z]];
         let dx = q[1][0] - q[0][0], dz = q[1][1] - q[0][1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
         SP[p.id] = { x: p.x - dz * 5.5 + dx * 3, z: p.z + dx * 5.5 + dz * 3, yaw: Math.atan2(dz, -dx) };
       }
-      ready = true; K.refreshGoals?.();
-    }).catch(e => console.warn("townfolk", e));
+      K.refreshGoals?.();
+    }).catch(e => { spotsJob = null; console.warn("townfolk", e); });
 
     // 부탁 진행: 받은 부탁의 이벤트를 센다
     const evs = ["visit", "fishCatch", "labGame", "gig", "lecture", "legend", "rallyDone", "chosung", "regularMeal", "busRide", "photoContest", "boardDone"];
@@ -73,6 +76,7 @@
       const g = new T.Group();
       const body = K.makeStudent ? K.makeStudent(f.jacket || "#555") : new T.Mesh(new T.CapsuleGeometry(.3, 1.1, 4, 8), new T.MeshLambertMaterial({ color: f.jacket }));
       if (!K.makeStudent) body.position.y = .85;
+      else body.userData.avatarSeed = "town:" + f.id; // 같은 이웃은 늘 같은 모습
       g.add(body, label(f));
       const gy = (K.walkHeightAt ? K.walkHeightAt(s.x, s.z) : K.hAt?.(s.x, s.z)) || 0;
       g.position.set(s.x, gy, s.z); g.rotation.y = s.yaw; K.scene.add(g); fig = g; figId = f.id;
@@ -80,6 +84,7 @@
     let near = null, acc = 0;
     K.onFrame(dt => {
       if (!ready || (acc += dt) < .4) return; acc = 0;
+      if (!spotsJob && K.daejeon?.active?.size) loadSpots();
       const p = K.player?.pos; if (!p) return;
       let best = null, bd = 160;
       for (const f of F) { const s = SP[f.id]; if (!s) continue; const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < bd) { bd = d; best = f; } }
