@@ -22,6 +22,22 @@ export async function loadPlaces(manifest, url) {
   return publishedPlaces(manifest, data.places);
 }
 
+// Route starts require every traversed tile, including the destination, to be published.
+export function publishedWalks(manifest, walks) {
+  const tiles = new Set(manifest.regions.flatMap(region => region.chunks.map(tile => tile.tx+","+tile.tz)));
+  return walks.filter(walk => walk.route?.tiles?.length &&
+    walk.route.tiles.every(([tx,tz]) => tiles.has(tx+","+tz)));
+}
+
+export async function loadWalks(manifest, url) {
+  const response = await fetch(url,{cache:"no-cache"});
+  if (response.status === 404) return [];
+  if (!response.ok) throw Error("City walks HTTP "+response.status);
+  const data = await response.json();
+  if (data.schema !== 1 || !Array.isArray(data.walks)) throw Error("Invalid city walks");
+  return publishedWalks(manifest,data.walks);
+}
+
 export function cityURL(id, current) {
   const url = new URL("./", current);
   const params = new URL(current).searchParams;
