@@ -40,7 +40,8 @@ const query = new URLSearchParams(location.search);
 if (["lat","lon","pan"].every(key=>query.has(key))) {
   const [lat,lon,pan]=["lat","lon","pan"].map(key=>Number(query.get(key)));
   if (Number.isFinite(pan) && lat>=36.17 && lat<=36.52 && lon>=127.20 && lon<=127.58) {
-    places.push([lat,lon,pan]);
+    const tilt=Number(query.get("tilt"));
+    places.push([lat,lon,pan,Number.isFinite(tilt) ? Math.max(-90,Math.min(90,tilt)) : 0]);
     select.add(new Option("건물 검토 후보 지점"));
     select.selectedIndex=places.length-1;
   }
@@ -75,8 +76,8 @@ form.onsubmit=async event => {
     client.value="";
     client.required=false;
     client.disabled=true;
-    const [lat,lon,pan]=places[select.selectedIndex];
-    const position=new naver.maps.LatLng(lat,lon), pov={pan,tilt:0,fov:85};
+    const [lat,lon,pan,tilt=0]=places[select.selectedIndex];
+    const position=new naver.maps.LatLng(lat,lon), pov={pan,tilt,fov:85};
     if (panorama) {
       panorama.setPosition(position);
       panorama.setPov(pov);

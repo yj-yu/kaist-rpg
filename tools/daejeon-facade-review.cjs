@@ -97,15 +97,15 @@ function reviewLinks(key) {
     if (tiles.has(neighbor)) roads.push(...fromJSON("tiles/"+neighbor+".json").r);
   }
   console.log("building,status,lat,lon,pan,local_review_url");
-  const row=(id,status,lat,lon,pan)=>{
-    const params=new URLSearchParams({lat,lon,pan});
+  const row=(id,status,lat,lon,pan,tilt=0)=>{
+    const params=new URLSearchParams({lat,lon,pan,tilt});
     console.log([id,status,lat,lon,pan,"http://localhost:8000/tools/review-daejeon-streetview.html?"+params].join(","));
   };
   for (const b of fromJSON("tiles/"+key+".json").b) {
     const profile=profiles[b.id];
     if (profile?.streetView) {
-      const {lat,lon,pan}=profile.streetView;
-      row(b.id,"streetview_front",lat,lon,pan);
+      const {lat,lon,pan,tilt}=profile.streetView;
+      row(b.id,"streetview_front",lat,lon,pan,tilt);
       continue;
     }
     if (profile) { console.log([b.id,"source_photo_front","","","",""].join(",")); continue; }

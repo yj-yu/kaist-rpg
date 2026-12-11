@@ -1,5 +1,31 @@
 /* Source-reviewed street elevations. Distances are estimates relative to mapped outlines. */
 window.KaistDaejeonPhotoFacades = Object.freeze({
+  "kr:80:278:16": {
+    streetView:{date:"2026-11-24",lat:36.313492,lon:127.433577,pan:311,tilt:-2},
+    front:[.9943,.1070], frontAt:[6503.35,6244.0],
+    panels:[
+      [0,1,0,7.50,.032,0x858993],[.05,.90,.10,3.95,.066,0x462921],
+      [.09,.52,.10,2.57,.112,0x303e3d],[.20,.29,0,2.58,.132,0x242b27],
+      [.53,.75,.40,1.63,.113,0x8d8b83]
+    ],
+    grids:[[.05,.90,2.58,3.94,31,1,.18,.99,.090,0x69473a],
+      [.54,.74,.48,1.55,2,1,.83,.85,.13,0x373b3d],[.20,.72,5.0,6.55,3,1,.65,.88,.058,0x657279]],
+    sign:{id:"kr:s:80:278:22",label:"골목고기촌",lettering:"#eee8d4",
+      position:.28,width:3.0,height:1.25,aboveGround:3.32}
+  },
+  "kr:80:278:21": {
+    streetView:{date:"2026-11-24",lat:36.313212,lon:127.434073,pan:356,tilt:22},
+    front:[-.0800,.9968], frontAt:[6544.35,6259.05],
+    panels:[
+      [0,1,0,14.5,.035,0x9b9ea1],[.06,.92,.14,2.95,.065,0x302d29],
+      [.06,.92,3.03,4.11,.105,0x1d2535],[.055,.93,4.25,5.00,.061,0x52614f]
+    ],
+    grids:[[.06,.92,.21,2.93,4,1,.9,.92,.086,0x414141],
+      [.045,.95,5.12,13.6,5,3,.88,.60,.063,0x5c7579]],
+    canopy:[.06,.92,3.07,.37,0x25272c],
+    sign:{id:"kr:s:80:278:67",label:"국일열쇠",lettering:"#ecebea",
+      position:.49,width:7.1,height:1.38,aboveGround:3.56}
+  },
   "kr:73:263:14": {
     source:"https://www.iccwedding.kr/",
     streetView:{date:"2026-11-03",lat:36.377028,lon:127.393500,pan:270,tilt:14},
@@ -261,7 +287,7 @@ window.KaistDaejeonPhotoFacades = Object.freeze({
       [.172,.818,.23,5.29,1,26,.99,.47,.076,0x7b9093]]
   },
   "kr:63:282:68": {
-    streetView:{date:"2026-10-26",lat:36.292696,lon:127.336791,pan:347},
+    streetView:{date:"2026-10-26",lat:36.292696,lon:127.336791,pan:347,tilt:17},
     front:[0,1], frontAt:[-2183.05,8529.2],
     panels:[
       [0,1,0,18.5,.03,0xd5d0bf],[.05,.53,0,5.1,.075,0x434943],
@@ -274,7 +300,7 @@ window.KaistDaejeonPhotoFacades = Object.freeze({
       position:.30,width:8.5,height:1.48,aboveGround:15.35,landmark:true}
   },
   "kr:63:281:87": {
-    streetView:{date:"2026-10-27",lat:36.299269,lon:127.335541,pan:279},
+    streetView:{date:"2026-10-27",lat:36.299269,lon:127.335541,pan:279,tilt:15},
     front:[1,0], frontAt:[-2306.2,7816.3],
     panels:[
       [0,1,0,20.5,.027,0xb0b5b2],[.08,.94,3.50,17.7,.048,0xa4aca9],
@@ -286,7 +312,7 @@ window.KaistDaejeonPhotoFacades = Object.freeze({
     canopy:[.57,.94,2.57,.7,0x628f8c]
   },
   "kr:64:279:21": {
-    streetView:{date:"2026-10-26",lat:36.306683,lon:127.341547,pan:90},
+    streetView:{date:"2026-10-26",lat:36.306683,lon:127.341547,pan:90,tilt:23},
     front:[-.9997,-.0227], frontAt:[-1709.6,6989.1],
     panels:[
       [0,1,0,59,.03,0xd8d9d0],[.38,.61,2.4,59,.065,0xb4b55a],
@@ -298,7 +324,7 @@ window.KaistDaejeonPhotoFacades = Object.freeze({
       position:.17,width:2.65,height:14.2,aboveGround:32,landmark:true}
   },
   "kr:64:279:20": {
-    streetView:{date:"2026-10-26",lat:36.306593,lon:127.341547,pan:271},
+    streetView:{date:"2026-10-26",lat:36.306593,lon:127.341547,pan:271,tilt:17},
     front:[.9997,.0237], frontAt:[-1755,7010.75],
     panels:[
       [0,1,0,27.5,.035,0x5a8d9e],[0,1,0,7.7,.055,0xb3a39f],
@@ -311,7 +337,7 @@ window.KaistDaejeonPhotoFacades = Object.freeze({
       position:.34,width:6.7,height:1.54,aboveGround:3.76,landmark:true}
   },
   "kr:62:279:1": {
-    streetView:{date:"2026-10-26",lat:36.308378,lon:127.334727,pan:282},
+    streetView:{date:"2026-10-26",lat:36.308378,lon:127.334727,pan:282,tilt:12},
     front:[.99994,.0113], frontAt:[-2380.55,6798.95],
     panels:[
       [0,1,0,13.5,.03,0xc9ccc7],[.05,.97,.15,3.4,.06,0x527776],
