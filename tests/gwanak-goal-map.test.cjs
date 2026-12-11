@@ -13,7 +13,7 @@ console.log('PASS map Korean/English/code search, missing metadata, goal empty s
  assert.ok(mapStart>=0&&mapEnd>mapStart);
  function mapHarness(open=true){
   const handlers={},windowHandlers={},frames=[],captures=[];
-  const cv={addEventListener:(n,fn)=>handlers[n]=fn,setPointerCapture:id=>captures.push(id),getBoundingClientRect:()=>({})},map={open};
+  const cv={addEventListener:(n,fn)=>handlers[n]=fn,setPointerCapture:id=>captures.push(id),getBoundingClientRect:()=>({left:0,top:0,width:200,height:200})},map={open};
   const make=new Function("cv","map","addEventListener","requestAnimationFrame",`
    let view=null,drag=null,draws=0;
    const initView=()=>{view={x:100,z:200,s:1};},drawMap=()=>{if(map.open){if(!view)initView();draws++;}};
@@ -21,7 +21,7 @@ console.log('PASS map Korean/English/code search, missing metadata, goal empty s
    return {state:()=>({view,drag,draws})};
   `);
   const h=make(cv,map,(n,fn)=>windowHandlers[n]=fn,fn=>frames.push(fn));
-  return {...h,map,frames,captures,resize:()=>windowHandlers.resize?.(),fire:(n,id=1,x=0,y=0,button=0)=>handlers[n]?.({pointerId:id,clientX:x,clientY:y,button,deltaY:-1,preventDefault(){}})};
+  return {...h,map,frames,captures,resize:()=>windowHandlers.resize?.(),fire:(n,id=1,x=0,y=0,button=0,pointerType="mouse")=>handlers[n]?.({pointerType,pointerId:id,clientX:x,clientY:y,button,deltaY:-1,preventDefault(){}})};
  }
  {
   const h=mapHarness();h.fire("wheel");assert.ok(h.state().view.s>1);assert.equal(h.state().draws,1);
@@ -41,6 +41,23 @@ console.log('PASS map Korean/English/code search, missing metadata, goal empty s
   const before={...h.state().view},draws=h.state().draws;h.resize();assert.equal(h.state().drag,null);
   assert.equal(h.frames.length,1);h.frames.shift()();assert.deepEqual(h.state().view,before);assert.equal(h.state().draws,draws+1);
   h.map.open=false;h.resize();h.fire("wheel");h.fire("pointerdown",2);assert.equal(h.frames.length,0);assert.equal(h.state().draws,draws+1);assert.equal(h.state().drag,null);
+ }
+ {
+  const h=mapHarness();
+  const touch=(event,id,x,y)=>h.fire(event,id,x,y,0,"touch");
+  touch("pointerdown",1,80,100);touch("pointerdown",2,120,100);
+  touch("pointerdown",3,150,100);
+  assert.deepEqual(h.captures,[1,2]);
+  touch("pointermove",2,160,100);
+  assert.deepEqual(h.state().view,{x:90,z:200,s:2});
+  // The original world point at the midpoint stays under the moved midpoint.
+  assert.equal(h.state().view.x+(120-100)/h.state().view.s,100);
+  touch("pointercancel",1,80,100);touch("pointermove",2,150,110);
+  assert.deepEqual(h.state().view,{x:95,z:195,s:2});
+  touch("lostpointercapture",1);touch("pointerup",2);assert.equal(h.state().drag,null);
+  h.fire("wheel",1,140,150);
+  const v=h.state().view;
+  assert.ok(Math.abs(v.x+40/v.s-115)<1e-8 && Math.abs(v.z+50/v.s-220)<1e-8);
  }
  console.log("PASS map initial input, primary pointer ownership, lost capture and resize redraw");
 
