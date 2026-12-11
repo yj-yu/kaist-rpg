@@ -88,8 +88,9 @@ module.exports = async ({browser, base, out}) => {
           for (const board of boards) {
             const {p,n,name} = board.sign;
             if (Math.hypot(P.pos.x-p[0],P.pos.z-p[1])>300) break;
-            const x=p[0]+n[0]*5, z=p[1]+n[1]*5;
-            if (P.blocked(x,z)) continue;
+            const setback = [9,7,5].find(d => !P.blocked(p[0]+n[0]*d,p[1]+n[1]*d));
+            if (!setback) continue;
+            const x=p[0]+n[0]*setback, z=p[1]+n[1]*setback;
             const before={x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:P.cam.yaw,dist:P.cam.dist,pitch:P.cam.pitch};
             P.pos.set(x,K.walkHeightAt(x,z),z);
             P.cam.yaw=Math.atan2(n[0],n[1]);

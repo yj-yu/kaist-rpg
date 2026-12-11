@@ -187,7 +187,9 @@
     edgePanel(out,edge,start,door-.09,grade+.34,grade+floorHeight*.67,.035,palette(facade.glass));
     edgePanel(out,edge,door,end,grade+.07,grade+floorHeight*.71,.048,palette(0x47585a));
     edgePanel(out,edge,start,end,grade+.065,grade+.28,.12,palette(0x9a9488));
-    edgePanel(out,edge,start,end,grade+floorHeight*.72,grade+floorHeight*.89,.13,awning);
+    const fascia = grade + floorHeight*.815;
+    const fasciaHalf = shop ? Math.max(.29,Math.min(.49,shop.w*.185+.04)) : floorHeight*.085;
+    edgePanel(out,edge,start,end,fascia-fasciaHalf,fascia+fasciaHalf,.13,awning);
   }
 
   window.KaistDaejeonBuildings = function (K, tileBuildings, hAt, detail, storefronts = []) {
