@@ -1,0 +1,134 @@
+/* campus-titles.js: 칭호 도감. 관악 RPG titles.js처럼 하던 일을 세어 재미있는 칭호를 주고, 하나를 골라 HUD 칭호 자리에 단다.
+   - 다른 모듈을 고치지 않고 이벤트만 듣는다(fishCatch, legend, askWay, lostReturn, busk, lecture, sitcomEnd, radioRead, mysterySolved, worldEvent, photoContest, stargaze, quirk, pedTalk, specialTalk, bingoLine, dailyComplete, fishMiss, levelup).
+   - 칭호 32개, 등급 넷(흔함, 보통, 드묾, 전설) + 숨은 칭호 6개(조건 안 보임). 학기 도장판 칭호도 도감에 같이 보인다.
+   - 고른 칭호는 K.rpg.titleOf를 감싸서 HUD와 내 정보에 보인다(레벨업 알림은 그대로 레벨 칭호).
+   저장 localStorage "kaist.titles.v1" {c:{카운터}, got:{id:시각}, eq}
+   API: KRPG.titles = {open, list(), equip(id|null), count(key), state}  끄기: ?titles=0 */
+(function () {
+  "use strict";
+  if (/[?&]titles=0\b/.test(location.search)) return;
+  const K = window.KRPG, L = (a, b) => I18N.L(a, b), P = a => L(a[0], a[1]);
+  const KEY = "kaist.titles.v1";
+  const TIER = { c: { n: ["흔함", "Common"], col: "#9fb3c8" }, u: { n: ["보통", "Uncommon"], col: "#7bd88f" }, r: { n: ["드묾", "Rare"], col: "#6fb3d1" }, l: { n: ["전설", "Legendary"], col: "#f6c453" } };
+  // [id, 등급, 이름, 조건 설명, 카운터, 목표, 숨김]
+  const T = [
+    ["hello", "c", ["인사성 밝은 새내기", "Friendly Freshman"], ["보행자와 10번 이야기", "Chat with passersby 10 times"], "talk", 10],
+    ["social", "u", ["캠퍼스 마당발", "Campus Socialite"], ["보행자와 50번 이야기", "Chat with passersby 50 times"], "talk", 50],
+    ["people", "u", ["인물 도감 애독자", "People Watcher"], ["특수 인물과 30번 대화", "Talk with special people 30 times"], "special", 30],
+    ["angler1", "c", ["연못의 단골", "Pond Regular"], ["물고기 10마리", "Catch 10 fish"], "fish", 10],
+    ["angler2", "r", ["오리연못 낚시왕", "Duck Pond Angler King"], ["물고기 50마리", "Catch 50 fish"], "fish", 50],
+    ["ghost1", "c", ["괴담 수집가", "Legend Collector"], ["괴담 5개 확인", "Check 5 legends"], "legend", 5],
+    ["ghost2", "r", ["심야 괴담 전문가", "Late-Night Legend Expert"], ["괴담 15번 확인", "Check legends 15 times"], "legend", 15],
+    ["guide1", "c", ["길 잘 알려 주는 사람", "Good Direction Giver"], ["길 안내 5번 맞힘", "Give 5 correct directions"], "askway", 5],
+    ["guide2", "u", ["걸어 다니는 안내도", "Walking Campus Map"], ["길 안내 25번 맞힘", "Give 25 correct directions"], "askway", 25],
+    ["lost1", "c", ["주운 건 돌려주는 사람", "Finder Returner"], ["분실물 3개 돌려주기", "Return 3 lost items"], "lost", 3],
+    ["lost2", "u", ["분실물 센터 명예 직원", "Honorary Lost-and-Found Staff"], ["분실물 15개 돌려주기", "Return 15 lost items"], "lost", 15],
+    ["busk1", "c", ["길거리 음악가", "Street Musician"], ["버스킹 3번", "Busk 3 times"], "busk", 3],
+    ["busk2", "r", ["노천극장의 스타", "Star of the Amphitheater"], ["관객 8명 넘게 모으기", "Draw a crowd of 8+"], "crowd8", 1],
+    ["lec1", "c", ["맨 앞줄 학생", "Front-Row Student"], ["강의 10번 듣기", "Attend 10 lectures"], "lecture", 10],
+    ["lec2", "u", ["질문 많은 학생", "Curious Student"], ["강의 확인 문제 30번 맞힘", "Get 30 lecture questions right"], "lectureOk", 30],
+    ["lec3", "r", ["과목 수료생", "Course Graduate"], ["한 과목 8강 다 듣기", "Finish all 8 lectures of a course"], "grad", 1],
+    ["sit1", "c", ["시트콤 애청자", "Sitcom Fan"], ["시트콤 결말 10개", "Find 10 sitcom endings"], "sitcom", 10],
+    ["sit2", "r", ["시트콤 결말 수집가", "Sitcom Ending Collector"], ["시트콤 결말 25개", "Find 25 sitcom endings"], "sitcom", 25],
+    ["radio", "u", ["사연 단골", "Radio Regular"], ["라디오 사연 3통 읽힘", "Get 3 radio letters read"], "radio", 3],
+    ["detect1", "u", ["초보 탐정", "Rookie Detective"], ["캠퍼스 사건 1번 해결", "Solve a campus case"], "mystery", 1],
+    ["detect2", "l", ["캠퍼스 명탐정", "Campus Sleuth"], ["캠퍼스 사건 6번 해결", "Solve 6 campus cases"], "mystery", 6],
+    ["signup", "r", ["수강신청 금손", "Registration Ace"], ["수강신청 대란 50점 넘기", "Score 50+ in the registration rush"], "signup50", 1],
+    ["wev", "u", ["이벤트 개근", "Event Regular"], ["월드 이벤트 5번 참여", "Join 5 world events"], "wev", 5],
+    ["photo", "r", ["인생샷 장인", "Shot of a Lifetime"], ["사진 공모전 90점 넘기", "Score 90+ in the photo contest"], "photo90", 1],
+    ["star", "u", ["밤하늘 관찰자", "Night Sky Watcher"], ["별보기 5번", "Stargaze 5 times"], "star", 5],
+    ["bingo", "u", ["빙고 장인", "Bingo Artisan"], ["빙고 3줄", "Complete 3 bingo lines"], "bingo", 3],
+    ["daily", "r", ["오늘의 KAIST 개근상", "Perfect Attendance"], ["오늘의 KAIST 7번 완료", "Finish Today's KAIST 7 times"], "daily", 7],
+    ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
+    // 숨은 칭호
+    ["miss", "u", ["물고기와 친구", "Friend of the Fish"], null, "fishMiss", 10, 1],
+    ["quirk", "u", ["딴짓 전문가", "Professional Procrastinator"], null, "quirk", 5, 1],
+    ["storm", "r", ["폭풍을 걷는 자", "Storm Walker"], null, "storm", 1, 1],
+    ["dawnbusk", "l", ["새벽 버스커", "Dawn Busker"], null, "dawnBusk", 1, 1],
+    ["goose", "r", ["거위만 들은 공연", "Audience of One Goose"], null, "flop", 1, 1],
+    ["wrong", "c", ["찍기의 달인", "Master Guesser"], null, "lectureNo", 10, 1]
+  ];
+  let S = { c: {}, got: {}, eq: null };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.c) S = { ...S, ...s }; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  K.onBuilt(function () {
+    const R = K.rpg;
+    function check(quiet) {
+      for (const t of T) {
+        if (S.got[t[0]] || (S.c[t[4]] || 0) < t[5]) continue;
+        S.got[t[0]] = Date.now();
+        if (!quiet) { K.toast?.("🏷️ " + L(`새 칭호: ${P(t[2])} (${P(TIER[t[1]].n)})`, `New title: ${P(t[2])} (${P(TIER[t[1]].n)})`), t[1] === "r" || t[1] === "l"); K.emit("titleGet", { id: t[0] }); }
+      }
+      save();
+    }
+    function bump(k, n = 1) { S.c[k] = (S.c[k] || 0) + n; check(); }
+    const setMax = (k, v) => { if (v > (S.c[k] || 0)) { S.c[k] = v; check(); } };
+    const hour = () => K.clock?.hour ?? new Date().getHours();
+    K.on("pedTalk", () => bump("talk"));
+    K.on("specialTalk", () => bump("special"));
+    K.on("fishCatch", () => bump("fish"));
+    K.on("fishMiss", () => bump("fishMiss"));
+    K.on("legend", () => bump("legend"));
+    K.on("askWay", e => { if (e?.ok) bump("askway"); });
+    K.on("lostReturn", () => bump("lost"));
+    K.on("busk", e => { bump("busk"); if ((e?.crowd || 0) >= 8) bump("crowd8"); const h = hour(); if (h >= 2 && h < 5) bump("dawnBusk"); if ((e?.hits || 0) <= 2) bump("flop"); });
+    K.on("lecture", e => { bump("lecture"); bump(e?.ok ? "lectureOk" : "lectureNo"); if (K.lectures?.state?.grads?.length) setMax("grad", K.lectures.state.grads.length); });
+    K.on("sitcomEnd", e => { if (e?.fresh) bump("sitcom"); });
+    K.on("radioRead", () => bump("radio"));
+    K.on("mysterySolved", () => bump("mystery"));
+    K.on("worldEvent", e => { bump("wev"); if (e?.kind === "signup" && e.score >= 50) bump("signup50"); if (e?.kind === "storm") bump("storm"); });
+    K.on("photoContest", e => { if ((e?.score || 0) >= 90) bump("photo90"); });
+    K.on("stargaze", () => bump("star"));
+    K.on("quirk", () => bump("quirk"));
+    K.on("bingoLine", () => bump("bingo"));
+    K.on("dailyComplete", () => bump("daily"));
+    K.on("levelup", e => setMax("level", e?.level || 0));
+    if (R) setTimeout(() => { setMax("level", R.levelOf?.(R.state.xp) || 0); check(true); }, 0);
+    // HUD 칭호 자리
+    const nameOf = id => { const t = T.find(x => x[0] === id); if (t) return P(t[2]); const sm = id?.startsWith("sem:") && K.semester?.titles?.()[+id.slice(4)]; return sm || null; };
+    if (R && R.titleOf && !R._titlesWrapped) {
+      const orig = R.titleOf; R._titlesWrapped = true;
+      R.titleOf = lv => (S.eq && nameOf(S.eq)) || orig(lv);
+    }
+    function equip(id) {
+      if (id && !(S.got[id] || (id.startsWith("sem:") && nameOf(id)))) return false;
+      S.eq = id || null; save();
+      K.emit("xp", { n: 0, why: "title" }); // HUD 다시 그리기
+      return true;
+    }
+    function list() {
+      const out = T.map(t => ({ id: t[0], tier: t[1], name: P(t[2]), how: t[3] ? P(t[3]) : null, hidden: !!t[6], got: !!S.got[t[0]], n: Math.min(S.c[t[4]] || 0, t[5]), goal: t[5] }));
+      (K.semester?.titles?.() || []).forEach((n, i) => out.push({ id: "sem:" + i, tier: "r", name: n, how: L("학기 도장판", "Semester card"), got: true, n: 1, goal: 1 }));
+      return out;
+    }
+    // 창
+    let dialog = null;
+    const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+    const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; return b; };
+    const css = document.createElement("style");
+    css.textContent = "#titles .sub{color:#9fb3c8;font-size:13px;margin:4px 0}#titles ul{list-style:none;padding:0;margin:6px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#titles li{padding:7px 10px;border-radius:10px;background:#1d2a3e;font-size:13px;display:flex;flex-direction:column;gap:3px}#titles li.no{opacity:.5}#titles li.eq{outline:2px solid #f6c453}#titles li b{font-size:14px}#titles li small{color:#9fb3c8}#titles li button{align-self:flex-start;font-size:12px;padding:2px 8px}@media (max-width:560px){#titles ul{grid-template-columns:minmax(0,1fr)}}";
+    document.head.append(css);
+    function open() {
+      if (!dialog) { dialog = el("dialog", "album"); dialog.id = "titles"; dialog.setAttribute("aria-labelledby", "titles-title"); dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); }); document.body.append(dialog); }
+      const all = list(), got = all.filter(x => x.got).length;
+      const h = el("h2", null, "🏷️ " + L("칭호 도감", "Titles")); h.id = "titles-title";
+      const parts = [h, el("p", "sub", L(`모은 칭호 ${got}/${all.length}. 하나를 고르면 내 정보 칭호 자리에 보여요. 숨은 칭호는 조건이 안 보여요.`, `Titles ${got}/${all.length}. Pick one to show it on your profile. Hidden titles keep their conditions secret.`))];
+      const top = el("div", "row"); top.append(btn(L("레벨 칭호로 되돌리기", "Use level title"), () => { equip(null); open(); })); parts.push(top);
+      const ul = el("ul");
+      for (const x of all.sort((a, b) => (b.got - a.got))) {
+        const li = el("li", (x.got ? "" : "no") + (S.eq === x.id ? " eq" : ""));
+        const nm = el("b", null, x.got || !x.hidden ? x.name : "❔ " + L("숨은 칭호", "Hidden title")); nm.style.color = TIER[x.tier].col; li.append(nm);
+        li.append(el("small", null, `${P(TIER[x.tier].n)}. ` + (x.got ? (x.how || L("숨은 조건", "Hidden condition")) : x.hidden ? "???" : `${x.how} (${x.n}/${x.goal})`)));
+        if (x.got) li.append(btn(S.eq === x.id ? L("✔️ 달고 있음", "✔️ Equipped") : L("달기", "Equip"), () => { equip(x.id); open(); }));
+        ul.append(li);
+      }
+      parts.push(ul);
+      const row = el("div", "row"); row.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(row);
+      dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
+    }
+    if (K.addButton) K.addButton("titles", "🏷️", L("칭호", "Titles"), () => open());
+    try { K.dock?.assign?.("titles", "me"); } catch (e) {}
+    K.titles = { open: () => open(), list, equip, count: k => S.c[k] || 0, get state() { return S; } };
+  });
+})();
