@@ -75,8 +75,9 @@
         K.emit("storyChapter", { id: c.id });
         parts.push(el("p", "say", L(`장 완료! +${c.xp} XP, ${K.wallet?.won(c.won) || ""}`, `Chapter complete! +${c.xp} XP, ${K.wallet?.won(c.won) || ""}`)));
         if (c.id === "c6") parts.push(el("p", "say", "🏅 " + L("칭호 '편지의 끝을 찾은 사람'을 얻었어요.", "Title earned: 'The One Who Found the Last Letter'.")));
+        if (c.id === "c12") parts.push(el("p", "say", "🏅 " + L("칭호 '답장을 이어 준 사람'을 얻었어요. 3부는 레벨 13부터.", "Title earned: 'The One Who Carried the Reply'. Act 3 starts at level 13.")));
         const nx = chap(); if (nx) parts.push(el("p", "sub", lvNow() >= nx.lv ? L("다음 장을 바로 시작할 수 있어요.", "The next chapter is ready.") : L(`다음 장은 레벨 ${nx.lv}에.`, `Next chapter at level ${nx.lv}.`)));
-        else parts.push(el("p", "say", "🏅 " + L("칭호 '답장을 이어 준 사람'을 얻었어요.", "Title earned: 'The One Who Carried the Reply'.")));
+        else parts.push(el("p", "say", "🏅 " + L("칭호 '다음 편지를 건넨 사람'을 얻었어요. 메인 이야기 끝!", "Title earned: 'The One Who Passed On the Letter'. The main story is complete!")));
       } else parts.push(el("p", "sub", L("다음: ", "Next: ") + T(step(), "g")));
       frame(parts);
     }

@@ -30,7 +30,6 @@ module.exports = async ({ browser, base, out }) => {
     await closeAll();
   }
   if (await page.evaluate(() => KRPG.mainstory.state.ch) !== 12) throw Error("not finished");
-  if (await page.evaluate(() => KRPG.goalHooks[0]?.()?.ic === "🌟")) throw Error("goal after end");
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };
