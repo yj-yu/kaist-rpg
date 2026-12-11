@@ -13,8 +13,10 @@ EPSG:5179, 공공누리 1유형) 교량 면과 겹치는 길이가 다리 길이
 (다리 상판, 경사로, index.version을 다시 계산한다).
 
   python3 tools/add_daejeon_ngii_bridges.py --shp /tmp/ngii/NF_A_A07101/NF_A_A07101
+  python3 tools/add_daejeon_ngii_bridges.py --shp /tmp/ngii/NF_A_A09000/NF_A_A09000 --names '육교|고가|구름다리'
+  (A09000 지하차도 층에는 고가교, 육교도 섞여 있다. 지하차도와 터널은 지형을 파야 해서 아직 다루지 않는다.)
 """
-import argparse, copy, glob, json, math, os
+import argparse, copy, glob, json, math, os, re
 from collections import defaultdict
 
 import shapefile
@@ -26,6 +28,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--dir', default='content/daejeon')
 ap.add_argument('--shp', required=True, help='NF_A_A07101 shapefile path without extension')
 ap.add_argument('--min-length', type=float, default=15.0)
+ap.add_argument('--names', default='', help='regex on NAME (e.g. 육교|고가|구름다리 for the A09000 layer)')
 ap.add_argument('--dry-run', action='store_true')
 a = ap.parse_args()
 
@@ -97,6 +100,8 @@ for sr in sf.iterShapeRecords():
     L = float(rec.get('LENG') or 0)
     if L < a.min_length or len(sr.shape.points) < 3:
         continue
+    if a.names and not re.search(a.names, rec.get('NAME') or ''):
+        continue
     P = Polygon([game(*q) for q in sr.shape.points]).buffer(0)
     c = P.centroid
     if not (B[0] < c.x < B[2] and B[1] < c.y < B[3]):
@@ -119,6 +124,7 @@ for sr in sf.iterShapeRecords():
             plans[rid].append((sa, sb, rec.get('NAME') or ''))
             stats['spans'] += 1
 
+made = {r['id'] for k_, t in tiles.items() for r in t.get('r', []) if '~b' in r['id']}
 for rid, spans in plans.items():
     spans.sort()
     for n, (sa, sb, name) in enumerate(spans):
@@ -136,7 +142,11 @@ for rid, spans in plans.items():
         A, Bp = world(sa), world(sb)
         if A is None or Bp is None:
             continue
-        bid = f'{rid}~b{n}'
+        k = 0
+        while f'{rid}~b{k}' in made:
+            k += 1
+        bid = f'{rid}~b{k}'
+        made.add(bid)
         keep = []
         for key, r, s0, s1 in pieces:
             if s1 <= sa + .5 or s0 >= sb - .5:
@@ -174,7 +184,9 @@ if not a.dry_run:
         if open(path).read() != text:
             open(path, 'w').write(text)
             n += 1
-    index['ngiiBridges'] = {'tool': 'tools/add_daejeon_ngii_bridges.py', 'source': '국토지리정보원 기본공간정보 교량(A07101), 2015',
-                            'license': '공공누리 1유형', **stats}
+    prev = index.get('ngiiBridges', {}).get('runs', [])
+    index['ngiiBridges'] = {'runs': [x for x in prev if x.get('shp') != os.path.basename(a.shp) or x.get('names') != a.names]
+                            + [{'shp': os.path.basename(a.shp), 'names': a.names, **stats}],'tool': 'tools/add_daejeon_ngii_bridges.py', 'source': '국토지리정보원 기본공간정보 교량(A07101), 지하차도 층의 고가교와 육교(A09000), 2015',
+                            'license': '공공누리 1유형'}
     open(os.path.join(a.dir, 'index.json'), 'w').write(json.dumps(index, ensure_ascii=False, separators=(',', ':')))
     print('tiles written', n, '; now run tools/build_daejeon_bridge_decks.py')
