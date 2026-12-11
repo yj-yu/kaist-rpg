@@ -19,7 +19,7 @@ window.KaistDistrictMap = function (D, town) {
     const old=b.legacyIndex!=null ? D.b[b.legacyIndex] : buildings.get(b.osm);
     if (old && !old.in) {
       const id=old.osm;
-      Object.assign(old,b,{osm:id});
+      Object.assign(old,b,{osm:id ?? b.osm});
     } else if (!old) D.b.push(b);
   }
   D.r.push(...town.r);D.a.push(...town.a);D.districtStarts={gungroad:{x:-1162,z:796,yaw:-1.57},eoeunroad:{x:-468,z:834,yaw:-1.14},eoeun:{x:-463,z:833,yaw:.43},gung:{x:-973,z:791,yaw:2.32},rodeosouth:{x:-973,z:907,yaw:.53},eoeunalley:{x:-604,z:889,yaw:.55},gung18:{x:-1161.93,z:795.98,yaw:-.098},eoeun58:{x:-330.63,z:694.85,yaw:-2.14}};
