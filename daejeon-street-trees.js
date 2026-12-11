@@ -5,7 +5,8 @@
      나머지 도로는 길마다 하나를 고른다(은행, 양버즘, 이팝, 벚, 느티). Overture 나무 점(street 층 t)은 그 자리에 그대로 심는다.
    - 아파트 단지, 공원, 학교 둘레, 숲(지도 면과 ESA 나무 덮개 칸)에는 잔디 자리(daejeon-ground-layer.js의 lawn)에 흩어 심는다.
    - 철: 게임 달(K.clock.month). 4월 벚꽃, 5월 이팝꽃, 10~11월 은행 노랑, 느티 갈색, 벚, 단풍 빨강,
-     12~3월 갈잎나무는 잎이 진 잔가지(수관 면을 성기게 뚫어 그린다). 소나무와 관목은 늘 푸르다.
+     12~3월 갈잎나무는 줄기와 가지 막대만 남은 모양으로 바꾸고(같은 InstancedMesh), 먼 나무의 잔가지 덩어리는
+     화면에 고정된 규칙 점무늬로 반쯤 비친다. 소나무, 관목, 생울타리는 늘 푸르다.
    - 그리기: 타일별 메시 없이 모든 타일의 나무를 종마다 InstancedMesh 하나(가까운 상세형)와
      하나(먼 간략형)로 모은다. 플레이어가 20 m 움직이거나 타일이 바뀌면 다시 채운다. 그리기 호출은 종 수의 두 배 남짓. */
 (function () {
@@ -17,14 +18,16 @@
   let streetIndexJob = null;
   const streetIndex = () => streetIndexJob ||= fetch(STREET_ROOT + "index.json").then(r => r.ok ? r.json() : null).catch(() => null);
 
-  // 종: 0 활엽(일반), 1 은행, 2 소나무, 3 벚, 4 느티, 5 메타세쿼이아, 6 양버즘(플라타너스), 7 이팝, 8 단풍, 9 관목
-  const HEIGHT = [9, 11, 8, 8, 11, 17, 13, 8, 7, 1.2];
-  const EVERGREEN = [false, false, true, false, false, false, false, false, false, true];
+  // 종: 0 활엽(일반), 1 은행, 2 소나무, 3 벚, 4 느티, 5 메타세쿼이아, 6 양버즘(플라타너스), 7 이팝, 8 단풍, 9 관목,
+  // 10 보도 띠 생울타리(회양목, 사철나무를 네모나게 깎은 1.6 m 토막)
+  const HEIGHT = [9, 11, 8, 8, 11, 17, 13, 8, 7, 1.2, .75];
+  const EVERGREEN = [false, false, true, false, false, false, false, false, false, true, true];
+  const LOW = sp => sp === 9 || sp === 10;
   const NSP = HEIGHT.length;
   // 아주 먼 나무(한 덩어리 타원체)의 수관 중심 높이, 가로 반지름, 세로 반지름(기준 키일 때, m).
   const ENV = [[5.6, 2.6, 2.4], [7.2, 1.7, 3.6], [6.4, 2, 1.4], [4.9, 3.2, 1.9], [7.6, 4, 2.6], [9.5, 1.9, 7.5],
-    [8.6, 4, 3.8], [5.3, 2.5, 2.2], [4.2, 2.6, 1.9], [.55, 1, .6]];
-  const GREEN = ["#5f7a3d", "#6b8a3a", "#3e5631", "#5a7639", "#5e7b3b", "#5b7a3c", "#62803e", "#5f7d45", "#5d7a3a", "#4b6634"];
+    [8.6, 4, 3.8], [5.3, 2.5, 2.2], [4.2, 2.6, 1.9], [.55, 1, .6], [.38, .8, .38]];
+  const GREEN = ["#5f7a3d", "#6b8a3a", "#3e5631", "#5a7639", "#5e7b3b", "#5b7a3c", "#62803e", "#5f7d45", "#5d7a3a", "#4b6634", "#466431"];
   const STREET_MIX = [[1, .3], [6, .2], [7, .2], [3, .15], [4, .15]];
   const MIXES = {
     apartments: [[4, .24], [3, .2], [2, .2], [7, .1], [8, .14], [5, .05], [0, .07]],
@@ -44,6 +47,7 @@
 
   // 철 색. bare: 잎 진 정도(0~1).
   function season(sp, m, r) {
+    if (sp === 10) return { c: m >= 12 || m <= 2 ? "#4c5a36" : GREEN[10], bare: 0 };
     if (sp === 9) return { c: m >= 11 || m <= 3 ? "#56643e" : m === 5 && r < .5 ? "#d9a0b8" : GREEN[9], bare: 0 };
     if (sp === 2) return { c: m >= 11 || m <= 3 ? "#435833" : GREEN[2], bare: 0 };
     if (m === 12 || m <= 2) return { c: sp === 5 ? "#7d5c46" : "#6f645a", bare: 1 };
@@ -52,8 +56,9 @@
     if (m === 5) return sp === 7 ? { c: r < .6 ? "#eef0e6" : "#e3e8d8", bare: 0 } : { c: "#76a04a", bare: 0 };
     if (m === 10) return { c: ({ 1: "#b8b343", 4: "#9a8a3e", 3: "#a2683f", 8: "#b5502f", 5: "#8f7d3c", 6: "#8f8b45" })[sp] ||
       (r < .4 ? "#8f8a40" : GREEN[sp]), bare: 0 };
-    if (m === 11) return { c: ({ 1: r < .7 ? "#ecc22c" : "#e2b62a", 4: "#a8703c", 3: "#93573a", 8: r < .5 ? "#b83c2c" : "#c8602e",
-      5: "#b0602c", 6: "#a08446", 7: "#a39246" })[sp] || ["#b8823a", "#a85a30", "#9a8a3e"][Math.floor(r * 3)], bare: sp === 6 || sp === 4 || sp === 3 ? .25 : 0 };
+    // 11월 거리뷰(둔산, 문정로, 엑스포로): 은행 샛노랑, 느티 주황 갈색, 벚 붉은 주황, 단풍 진홍, 양버즘 누런 갈색.
+    if (m === 11) return { c: ({ 1: r < .7 ? "#ecc22c" : "#e2b62a", 4: r < .5 ? "#b8743a" : "#c0863e", 3: r < .5 ? "#b4492e" : "#c2643a",
+      8: r < .5 ? "#c4382a" : "#d0602e", 5: "#bc6a2e", 6: "#a89048", 7: "#a89a4a" })[sp] || ["#c58a3a", "#b85a2e", "#a8963e"][Math.floor(r * 3)], bare: sp === 6 || sp === 4 || sp === 3 ? .25 : 0 };
     if (m === 9) return { c: sp === 1 ? "#7f913c" : GREEN[sp], bare: 0 };
     return { c: GREEN[sp], bare: 0 };
   }
@@ -100,13 +105,18 @@
           const geo = new T.SphereGeometry(1, w, h);
           const seed = cx * 3.1 + cz * 1.7 + cy;
           push(geo, (p, nn) => {
+            // 두 겹 물결: 큰 혹(잎 뭉치)과 잔 들쭉날쭉(가장자리가 매끈한 공처럼 보이지 않게).
             const ripple = Math.sin(p.x * 9 + p.y * 5 + seed) * Math.cos(p.z * 8 - p.y * 6 + seed * 2);
-            const k = 1 + .11 * ripple;
+            const fine = Math.sin(p.x * 23 + p.z * 17 + seed * 3) * Math.sin(p.y * 19 - p.x * 11 + seed);
+            const k = 1 + .13 * ripple + .07 * fine;
             const y = p.y;
             p.set(p.x * rx * k + cx, p.y * ry * k + cy, p.z * rz * k + cz);
             nn.set(nn.x / rx, nn.y / ry, nn.z / rz).normalize();
             return { y, ripple };
           }, "#ffffff", true, (p, s) => .72 + .2 * (s.y * .5 + .5) + .1 * s.ripple + top);
+        },
+        custom(geo, xf) {
+          push(geo, xf, "#ffffff", true, (p, s) => .74 + .22 * (s.y * .5 + .5) + .1 * s.ripple);
         },
         // 원뿔 수관(메타세쿼이아): 층마다 들쭉날쭉한 반지름.
         cone(y0, y1, r, segs = 8, rows = 8) {
@@ -140,13 +150,23 @@
       switch (sp) {
         case 1: // 은행: 곧은 줄기, 좁은 원뿔꼴 수관
           b.limb([0, 0, 0], [0, far ? 6 : 9.6, 0], .2, .07, "#615548");
-          branches(3.2, [[1.1, 5.6, .3], [-1, 6.4, -.4], [.3, 7.4, 1]], .07);
-          // 위로 갈수록 좁아지는 원뿔꼴. 덩어리를 엇갈려 겹쳐 눈사람 모양을 피한다.
-          b.lobe(.15, 5.2, .1, 2, 1.9, 1.85, W, H);
-          b.lobe(-.45, 6.6, -.2, 1.55, 1.8, 1.5, W, H);
-          if (!far) { b.lobe(.55, 7.1, .35, 1.35, 1.7, 1.3, W, H); b.lobe(-.1, 4.6, -.7, 1.4, 1.3, 1.3, W, H); }
-          b.lobe(.1, 8.6, 0, 1.15, 1.75, 1.1, W, H);
-          if (!far) b.lobe(0, 10.2, .1, .6, 1, .6, W, H, .05);
+          branches(3.2, [[1.1, 5.6, .3], [-1, 6.4, -.4], [.3, 7.4, 1], [-.9, 8.2, .8]], .07);
+          // 가로수 은행: 좁고 긴 달걀꼴. 원줄기 둘레에 작은 잎 뭉치를 나선으로 엇갈려 붙여 성글게 한다
+          // (큰 공을 쌓은 눈사람 모양을 피한다).
+          {
+            // 작은 잎 뭉치를 좁은 달걀꼴 부피 안에 흩어 붙인다(가운데가 가장 넓다).
+            let q = 41;
+            const rr = () => (q = (Math.imul(q, 1664525) + 1013904223) >>> 0) / 4294967296;
+            const n = far ? 6 : 18;
+            for (let i = 0; i < n; i++) {
+              const t = (i + .5) / n, y = 3.9 + t * 6.3, wid = 1.75 * Math.sin(Math.PI * (.15 + .8 * t)) + .25;
+              const a = i * 2.4 + rr() * .8, d = wid * (.3 + .55 * rr());
+              const r = (far ? 1.25 : .84) * (1.15 - .45 * t) * (.8 + .4 * rr());
+              // 크기와 납작함이 제각각인 뭉치(쌓은 공이나 접시처럼 고르게 보이지 않게).
+              b.lobe(Math.cos(a) * d, y + (rr() - .5) * .5, Math.sin(a) * d, r, r * (far ? 1.1 : .7 + .25 * rr()), r * (.85 + .2 * rr()),
+                far ? 5 : 7, far ? 3 : 5, (t - .5) * .12 + (rr() - .5) * .12);
+            }
+          }
           break;
         case 2: // 소나무: 붉은 줄기, 납작한 잎 층
           b.limb([0, 0, 0], [.35, 3.6, 0], .2, .16, "#6a4a3a");
@@ -175,7 +195,7 @@
           b.cone(2.2, 17, 2.5, far ? 6 : 9, far ? 3 : 9);
           break;
         case 6: // 양버즘: 밝은 얼룩 줄기, 크고 둥근 수관
-          b.limb([0, 0, 0], [0, 3.6, 0], .32, .26, "#9b927f");
+          b.limb([0, 0, 0], [0, 3.6, 0], .27, .22, "#8b8476");
           branches(3.4, [[2.2, 7, .5], [-2.1, 7.2, -.5], [.3, 7.4, -2.2], [0, 8.6, 1.4]], .15);
           b.lobe(0, 9, 0, 3.7, 3.3, 3.5, W, H);
           b.lobe(-2.5, 7.4, .7, 2.7, 2.5, 2.7, W, H);
@@ -196,6 +216,17 @@
           b.lobe(1.3, 3.8, .6, 1.6, 1.3, 1.6, W, H);
           if (!far) b.lobe(-1.2, 4, -.5, 1.7, 1.4, 1.6, W, H);
           break;
+        case 10: { // 네모나게 깎은 생울타리 토막: 윗면이 살짝 둥글고 옆면이 울퉁불퉁하다.
+          const geo = new T.BoxGeometry(1.62, .75, .85, far ? 2 : 6, far ? 1 : 3, far ? 1 : 3);
+          b.noTwigs = true;
+          b.custom(geo, (p, nn) => {
+            const y = p.y + .375, k = .03 * Math.sin(p.x * 13 + p.z * 7) * Math.sin(p.y * 11 + p.x * 5);
+            const round = p.y > .2 ? (Math.abs(p.z) - .3) * .25 : 0;
+            p.set(p.x, y - Math.max(0, round), p.z * (1 + k * 3));
+            return { y: p.y / .375 - 1, ripple: k * 8 };
+          });
+          break;
+        }
         case 9: // 관목(회양목, 철쭉)
           b.lobe(0, .6, 0, 1, .62, .9, far ? 5 : 7, far ? 3 : 5);
           if (!far) b.lobe(-.55, .45, .15, .7, .45, .7, 6, 4);
@@ -210,7 +241,69 @@
       return b.geometry();
     }
     function blob() { const b = builder(); b.noTwigs = true; b.lobe(0, 0, 0, 1, 1, 1, 5, 3); return b.geometry(); }
-    return { make, blob };
+
+    // 잎 진 갈잎나무: 줄기, 굵은 가지, 잔가지를 실제 막대로 세우고(가까운 형), 그 둘레에 옅은 잔가지 안개
+    // 덩어리를 둔다(셰이더가 화면에 고정된 규칙 점무늬로 반쯤 비친다). 무작위 점이 깜빡이던 예전 방식 대신.
+    // [줄기 높이, 굵은 가지 수, 수직에서 벌어진 각(라디안), 가지 길이, 줄기 반지름, 안개 중심, 가로, 세로 반지름]
+    const BARE = {
+      0: [3.0, 5, .72, 3.4, .17, 6, 2.6, 2.3], 3: [1.9, 4, .95, 3.6, .2, 4.8, 3.2, 1.8],
+      4: [2.4, 6, .5, 5.6, .3, 7.8, 4, 2.6], 6: [3.4, 4, .78, 5, .32, 8.6, 3.8, 3.4],
+      7: [2.5, 5, .68, 3, .16, 5.4, 2.4, 2.1], 8: [1.8, 5, .85, 2.9, .14, 4.3, 2.6, 1.8],
+    };
+    function makeBare(sp, far) {
+      const b = builder(), bark = sp === 6 ? "#7a7468" : sp === 5 ? "#5e4232" : sp === 3 ? "#403530" : "#4d443d";
+      const twig = sp === 5 ? "#6a4838" : "#564c46";
+      let seed = 7 + sp * 31;
+      const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+      const V = (x, y, z) => new T.Vector3(x, y, z);
+      // a에서 dir로 len만큼 뻗고, 끝 쪽에서 둘, 셋으로 갈라진다.
+      function grow(a, dir, len, r, depth, maxDepth, spread) {
+        const e = a.clone().addScaledVector(dir, len);
+        const segs = depth === 0 ? (far ? 4 : 5) : depth === 1 ? (far ? 3 : 4) : 3;
+        b.limb(a.toArray(), e.toArray(), r, r * .62, depth >= 2 ? twig : bark, segs);
+        if (depth >= maxDepth) return;
+        const kids = depth === 0 ? 3 : 2 + (rnd() < .4 ? 1 : 0);
+        for (let k = 0; k < kids; k++) {
+          const at = a.clone().addScaledVector(dir, len * (k === 0 ? 1 : .55 + .35 * rnd()));
+          const side = V(rnd() - .5, 0, rnd() - .5).cross(dir).normalize();
+          const nd = dir.clone().applyAxisAngle(side, spread * (.6 + .6 * rnd())).add(V(0, .25, 0)).normalize();
+          grow(at, nd, len * (.5 + .15 * rnd()), Math.max(.035, r * .55), depth + 1, maxDepth, spread);
+        }
+      }
+      const maxDepth = far ? 1 : 2;
+      if (sp === 1 || sp === 5) {
+        // 은행, 메타세쿼이아: 곧은 원줄기에 층층이 옆가지(위로 갈수록 짧다).
+        const top = sp === 5 ? 16.8 : 10.4, r0 = sp === 5 ? .34 : .2;
+        b.limb([0, 0, 0], [0, top, 0], r0, .05, bark, far ? 5 : 6);
+        const y0 = sp === 5 ? 2.2 : 3.2, dy = sp === 5 ? (far ? 1.4 : .75) : (far ? 1.6 : .9);
+        let k = 0;
+        for (let y = y0; y < top - .6; y += dy, k++) {
+          const t = (y - y0) / (top - y0), len = sp === 5 ? 2.6 * (1 - t) + .3 : 2.3 - 1.4 * t;
+          const a = k * 2.4 + rnd() * .6, up = sp === 5 ? .12 : .55 + .25 * t;
+          const d = V(Math.cos(a), up, Math.sin(a)).normalize();
+          const s = V(0, y, 0);
+          if (far) b.limb(s.toArray(), s.clone().addScaledVector(d, len).toArray(), .06, .03, bark, 3);
+          else grow(s, d, len, sp === 5 ? .05 : .07, 1, 2, .5);
+        }
+        b.noTwigs = true;
+        if (sp === 5) b.cone(2.2, 17, 2.3, far ? 6 : 8, 2);
+        else { b.lobe(0, 6.4, 0, 1.9, 3.4, 1.8, far ? 5 : 6, far ? 3 : 4); }
+        return b.geometry();
+      }
+      const [th, n, spread, len, r0, cy, rx, ry] = BARE[sp] || BARE[0];
+      b.limb([0, 0, 0], [0, th, 0], r0, r0 * .8, bark, far ? 5 : 7);
+      for (let i = 0; i < n; i++) {
+        const a = i / n * Math.PI * 2 + rnd() * .5, tilt = spread * (.8 + .4 * rnd());
+        const d = V(Math.cos(a) * Math.sin(tilt), Math.cos(tilt), Math.sin(a) * Math.sin(tilt));
+        grow(V(0, th - .2 * rnd(), 0), d, len * (.85 + .3 * rnd()), r0 * .55, 0, maxDepth, sp === 4 ? .35 : .5);
+      }
+      if (sp === 6 || sp === 0) b.limb([0, th, 0], [0, cy + ry * .6, 0], r0 * .6, .06, bark, far ? 4 : 5);
+      // 잔가지 안개: 바깥 수관 껍데기 한 겹.
+      b.noTwigs = true;
+      b.lobe(0, cy, 0, rx, ry, rx * .96, far ? 6 : 7, far ? 4 : 5);
+      return b.geometry();
+    }
+    return { make, blob, makeBare };
   }
 
   // 잎 재질: 캠퍼스 나무(campus-planting.js)와 같은 잎결 무늬. 줄기(leaf 0)는 인스턴스 색을 받지 않는다.
@@ -257,12 +350,20 @@
             float grain = texture2D(leafDetail, tl).r;
             float patchy = texture2D(leafDetail, tl * .27 + vec2(.3, .6)).r;
             if (uBare > .01) {
-              // 잎 진 철: 수관은 잔가지 끝이 엉긴 옅은 안개로만 남는다. 멀수록 촘촘하게(가지가 겹쳐 보인다).
               float vd = length(vViewPosition);
-              vec3 q = vFol * (vd < 30. ? 26. : 11.);
-              float hz = fract(sin(dot(floor(q), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
-              float keep = mix(.1, .65, smoothstep(25., 260., vd));
-              if (hz > mix(1., keep, uBare)) discard;
+              if (uBare < .5) {
+                // 잎이 지는 중: 큰 얼룩 단위로 수관에 구멍이 난다(무늬 결이 밉맵이라 멀어도 깜빡이지 않는다).
+                if (patchy < .5 + uBare * .6 - .35) discard;
+              } else {
+                // 잎 진 철: 잔가지 안개 껍데기는 화면에 고정된 4x4 규칙 점무늬로 반쯤 비친다.
+                // 무작위 점과 달리 움직여도 지글거리지 않고, 멀수록 조금 짙어진다(가지가 겹쳐 보인다).
+                vec2 fc = floor(gl_FragCoord.xy);
+                vec2 a2 = mod(fc, 2.), b2 = mod(floor(fc * .5), 2.);
+                float bayer = fract(b2.x * .5 + b2.y * b2.y * .75) * .25 + fract(a2.x * .5 + a2.y * a2.y * .75);
+                // 가까이(45 m 안)는 실제 가지 막대만 보이고 점무늬 안개는 없다.
+                float cover = .38 * smoothstep(45., 300., vd);
+                if (bayer >= cover) discard;
+              }
             }
             diffuseColor.rgb *= clamp(1. + (grain - .72) * 1.72 + (patchy - .72) * .52, .48, 1.46);
           }`);
@@ -295,11 +396,14 @@
       group.add(mesh);
       return mesh;
     };
-    const near = [], far = [];
+    const near = [], far = [], geos = { leafNear: [], leafFar: [], bareNear: [], bareFar: [] };
     for (let sp = 0; sp < NSP; sp++) {
       const mat = EVERGREEN[sp] ? evergreen : deciduous;
-      near.push(mk(sh.make(sp, false), mat, "daejeon-trees-" + sp, shadow));
-      far.push(mk(sh.make(sp, true), mat, "daejeon-trees-far-" + sp, false));
+      geos.leafNear.push(sh.make(sp, false)); geos.leafFar.push(sh.make(sp, true));
+      // 잎 진 모양은 그 철이 처음 올 때 만든다.
+      geos.bareNear.push(null); geos.bareFar.push(null);
+      near.push(mk(geos.leafNear[sp], mat, "daejeon-trees-" + sp, shadow));
+      far.push(mk(geos.leafFar[sp], mat, "daejeon-trees-far-" + sp, false));
     }
     // 가로수 보호판: 1.2 m 철 격자 덮개.
     const grateGeo = new T.BoxGeometry(1.3, .3, 1.3).translate(0, -.14, 0);
@@ -319,7 +423,7 @@
     grateMat.map.colorSpace = T.SRGBColorSpace;
     const grates = mk(grateGeo, grateMat, "daejeon-tree-grates", false, false);
     const distant = mk(sh.blob(), deciduous, "daejeon-trees-distant", false);
-    G = { T, near, far, grates, distant, uniforms, shadow, month: 0 };
+    G = { T, near, far, grates, distant, uniforms, shadow, month: 0, geos, sh };
     return G;
   }
 
@@ -350,7 +454,7 @@
         const o = i * STRIDE, dx = a[o] - px, dz = a[o + 2] - pz, d = dx * dx + dz * dz;
         if (d < n2) { nearCount[a[o + 6]]++; if (a[o + 8]) grateCount++; }
         else if (d < m2) farCount[a[o + 6]]++;
-        else if (d < f2 && a[o + 6] !== 9) distantCount++;
+        else if (d < f2 && !LOW(a[o + 6])) distantCount++;
       }
     }
     for (let sp = 0; sp < NSP; sp++) {
@@ -368,7 +472,7 @@
         const o = i * STRIDE, x = a[o], z = a[o + 2], dx = x - px, dz = z - pz, d = dx * dx + dz * dz;
         if (d >= f2) continue;
         const sp = a[o + 6], isNear = d < n2, isDistant = d >= m2;
-        if (isDistant && sp === 9) continue;
+        if (isDistant && LOW(sp)) continue;
         const mesh = isNear ? G.near[sp] : isDistant ? G.distant : G.far[sp], k = isNear ? ni[sp]++ : isDistant ? di++ : fi[sp]++;
         const s = a[o + 3] / HEIGHT[sp], w = s * a[o + 4], rot = a[o + 5], c = Math.cos(rot), sn = Math.sin(rot);
         const e = mesh.instanceMatrix.array, b = k * 16;
@@ -412,6 +516,15 @@
     G.grates.instanceMatrix.needsUpdate = true;
     // 잎 진 정도: 갈잎나무 대부분이 같은 철을 따른다(종 대표값).
     G.uniforms.bare.value = season(0, m, .5).bare;
+    // 잎이 다 지면 가지 모양 메시로 바꾼다(같은 InstancedMesh, 그리기 호출 수는 그대로).
+    const bare = G.uniforms.bare.value >= .5;
+    for (let sp = 0; sp < NSP; sp++) {
+      if (EVERGREEN[sp]) continue;
+      if (bare && !G.geos.bareNear[sp]) { G.geos.bareNear[sp] = G.sh.makeBare(sp, false); G.geos.bareFar[sp] = G.sh.makeBare(sp, true); }
+      // 낮은 품질 단계는 가까운 나무도 굵은 가지만 있는 간략형을 쓴다.
+      G.near[sp].geometry = bare ? (tier === "low" ? G.geos.bareFar[sp] : G.geos.bareNear[sp]) : G.geos.leafNear[sp];
+      G.far[sp].geometry = bare ? G.geos.bareFar[sp] : G.geos.leafFar[sp];
+    }
     // 그림자 깊이 재질은 잎 진 수관을 뚫지 못하므로 그 철에는 갈잎나무 그림자를 끈다.
     for (let sp = 0; sp < NSP; sp++) G.near[sp].castShadow = G.shadow && (EVERGREEN[sp] || G.uniforms.bare.value < .5);
   }
@@ -463,11 +576,11 @@
       }
       return true;
     }
-    function add(x, z, sp, h, rot, seed, streetTree) {
+    function add(x, z, sp, h, rot, seed, streetTree, noOcc) {
       const k = ck(Math.floor(x / CELL), Math.floor(z / CELL));
       if (!occ.has(k)) occ.set(k, []);
-      occ.get(k).push([x, z]);
-      const w = .88 + .24 * ((seed * 13.7) % 1);
+      if (!noOcc) occ.get(k).push([x, z]);
+      const w = sp === 10 ? 1.03 : .88 + .24 * ((seed * 13.7) % 1);
       list.push(x, hAt(x, z), z, h, w, rot, sp, seed, streetTree ? 1 : 0);
     }
     const st = S.streets(data, tx, tz, size);
@@ -521,6 +634,27 @@
           const seed = S.hash(x, z, 2);
           add(x, z, sp, HEIGHT[sp] * (.82 + .3 * seed), Math.atan2(dx, dz), seed, true);
         }, { phase });
+      }
+    }
+
+    // 보도 띠 생울타리: 넓은 보도(4 m 넘게) 가운데 일부 길은 연석 쪽 1 m 띠에 깎은 생울타리를 두르고
+    // 가로수가 그 안에 선다(둔산 대덕대로, 대전로, 유성 거리뷰). 횡단보도, 교차로 입구, 정류장 앞과
+    // 25~30 m마다 건너는 틈은 비운다.
+    if (detail) for (const s of st.list) {
+      const prof = s.prof;
+      if (prof.sidewalk < 4 || prof.bridge || prof.motorway || !s.runs.length) continue;
+      const hp = prof.corridor?.planting;
+      if (hp === "none" || (!hp && S.hash(Math.round(s.road.p[0][0] / 60), Math.round(s.road.p[0][1] / 60), 17) > .45)) continue;
+      const off = prof.half + .78;
+      for (const side of [-1, 1]) {
+        S.along(s, side * off, 1.62, (x, z, dx, dz, run, dist) => {
+          if (!inTile(x, z) || !outside(x, z)) return;
+          if ((dist + (s.road.offset || 0)) % 28 < 3) return;
+          for (const j of junctions) if (Math.hypot(j.x - x, j.z - z) < j.radius + 8) return;
+          if (near(cross, x, z, 6) || near(stops, x, z, 12)) return;
+          if (st.onCarriageway(x, z, .5, s.road) || building(x, z, 1)) return;
+          add(x, z, 10, HEIGHT[10] * (.95 + .1 * S.hash(x, z, 18)), Math.atan2(dx, dz) + Math.PI / 2, S.hash(x, z, 19), false, true);
+        }, { phase: .8 });
       }
     }
 
