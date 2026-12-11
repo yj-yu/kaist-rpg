@@ -970,6 +970,9 @@
    const v=Math.hypot(scratch.x-r.last.x,scratch.z-r.last.z)/Math.max(dt,1e-3);r.last.copy(scratch);
    r.speed+=(Math.min(v,20)-r.speed)*Math.min(1,dt*6);
    const seat=seatAmount(host);host.userData.figure.visible=false;
+   // 제자리에서 몸을 돌리면(인물이 나를 돌아볼 때) 발을 떼며 돈다. 도는 빠르기(rad/s)를 부드럽게 잰다.
+   const e=host.matrixWorld?.elements,yaw=e?Math.atan2(e[8],e[10]):0;let dy=r.yaw==null?0:yaw-r.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));r.yaw=yaw;
+   r.turn=(r.turn||0)+(Math.abs(dy)/Math.max(dt,1e-3)-(r.turn||0))*Math.min(1,dt*8);
    let clip="idle",rate=1;
    if(r.kind==="peer"&&r.obj.hp<=0)clip="death";
    else if(seat>.2)clip="idle";
@@ -979,6 +982,8 @@
    else if(r.kind!=="peer"&&Math.abs(host.userData.armR?.rotation.x||0)>1.2)clip="punchR";
    else if(r.kind!=="peer"&&Math.abs(host.userData.armL?.rotation.x||0)>1.2)clip="punchL";
    else if(r.kind==="peer"&&host.userData.avatarHit)clip="hit";
+   // 고정 인물이 인사를 청하면(userData.avatarWave = 끝나는 performance.now() 시각) 손을 흔든다
+   else if(r.kind!=="peer"&&r.speed<.35&&host.userData.avatarWave>performance.now())clip="wave";
    // KAIST walking is 7.5 m/s and shown as a jog; net.js's 9 m/s threshold still separates the sprint.
    // Interpolated displacement still gates motion so a blocked/settled peer does not run in place.
    else if(r.kind==="peer"&&r.speed>.35){
@@ -988,6 +993,7 @@
    // 캠퍼스 사람들도 실제 이동 속도에 맞춘 빠르기와 보폭(예전 고정 나눗셈은 천천히 걷는 사람 발이 미끄러졌다)
    else if(r.speed>4.2){clip="run";rate=gaitRate(r.inst,"run",r.speed,.85,1.6);}
    else if(r.speed>.35){clip="walk";rate=gaitRate(r.inst,"walk",r.speed,.7,1.9);}
+   else if(r.kind!=="peer"&&r.turn>.9){clip="walk";rate=.7;}
    if(r.kind==="peer"){const look=lookOf(r),k=JSON.stringify(look);if(k!==r.lookKey){
     if(!sameParts(look,r.inst.parts)){undress(host);return;}
     // Restore the classic proxy after a failed recolor; do not throw out of the frame callback.
