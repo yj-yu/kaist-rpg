@@ -1722,6 +1722,142 @@
      "A guide flag badge"
     ]
    }
+  },
+  {
+   "id": "busker",
+   "emoji": "🎸",
+   "jacket": "#a34a3c",
+   "name": [
+    "통기타 선배",
+    "The Acoustic Guitar Senior"
+   ],
+   "tag": [
+    "노천극장 계단이 무대입니다",
+    "The Amphitheater steps are the stage"
+   ],
+   "haunts": [
+    {
+     "b": "W9",
+     "h": [
+      18,
+      22
+     ]
+    },
+    {
+     "b": "N13",
+     "h": [
+      12,
+      14
+     ]
+    }
+   ],
+   "hint": [
+    "저녁마다 노천극장 계단에서 줄이 하나 빠진 기타를 치는 사람이 있다던데.",
+    "Every evening someone plays a guitar missing one string on the Amphitheater steps."
+   ],
+   "lines": [
+    [
+     "줄 하나 끊어진 지 석 달째야. 근데 이상하게 그 뒤로 노래가 더 좋아졌대.",
+     "One string's been broken for three months. Oddly, people say the songs got better."
+    ],
+    [
+     "관객이 한 명이어도 공연은 공연이야. 거위 한 마리여도.",
+     "Even with one listener, it's a show. Even if it's one goose."
+    ],
+    [
+     "박자를 놓치면 웃으면 돼. 그럼 그게 편곡이 되거든.",
+     "If you miss a beat, smile. Then it's an arrangement."
+    ],
+    [
+     "네 공연 소문 들었어. 다음 주엔 같이 하자. 나는 탬버린 할게.",
+     "I heard about your show. Let's play together next week. I'll take tambourine."
+    ]
+   ],
+   "quest": {
+    "kind": "busk",
+    "count": 2,
+    "xp": 90,
+    "ask": [
+     "동아리 공연 전에 분위기 좀 띄워 줄래? 캠퍼스 명당에서 두 번만 버스킹해 줘.",
+     "Could you warm up the crowd before our club show? Busk twice at any campus spot."
+    ],
+    "done": [
+     "덕분에 공연장이 꽉 찼어! 반은 네 관객이었지만 모른 척할게.",
+     "The venue was packed thanks to you! Half were your fans, but I'll pretend not to notice."
+    ],
+    "gift": [
+     "기타 피크",
+     "A guitar pick"
+    ]
+   }
+  },
+  {
+   "id": "ta",
+   "emoji": "📝",
+   "jacket": "#3d6b8a",
+   "name": [
+    "조교 선배",
+    "The TA"
+   ],
+   "tag": [
+    "출석부와 커피를 늘 들고 다닙니다",
+    "Always carries a roster and coffee"
+   ],
+   "haunts": [
+    {
+     "b": "E11",
+     "h": [
+      9,
+      12
+     ]
+    },
+    {
+     "b": "E3",
+     "h": [
+      14,
+      17.5
+     ]
+    }
+   ],
+   "hint": [
+    "오전에 창의학습관 앞에서 출석부를 들고 커피를 두 잔 마시는 사람이 있다던데.",
+    "In the morning someone outside the Creative Learning Building drinks two coffees while holding a roster."
+   ],
+   "lines": [
+    [
+     "질문 있으면 해. 없어도 해. 질문 없는 게 제일 무서워.",
+     "Ask questions. Even if you don't have any. Silence is the scariest thing."
+    ],
+    [
+     "채점하다 보면 답보다 풀이가 재밌는 답안지가 있어. 그런 게 기억에 남아.",
+     "When grading, some answer sheets have better reasoning than answers. Those are the ones I remember."
+    ],
+    [
+     "강의실 맨 앞줄은 생각보다 편해. 교수님 시선은 사실 셋째 줄에 꽂히거든.",
+     "The front row is comfier than you'd think. The professor actually stares at the third row."
+    ],
+    [
+     "네 쪽지시험 봤어. 지난번보다 확실히 늘었더라. 비결이 뭐야?",
+     "I saw your quiz. You've clearly improved. What's the secret?"
+    ]
+   ],
+   "quest": {
+    "kind": "lecture",
+    "count": 3,
+    "xp": 90,
+    "ask": [
+     "이번 주 강의 출석률이 바닥이야. 아무 과목이나 강의 세 번만 들어 줄래? 확인 문제도 풀고.",
+     "Attendance is rock bottom this week. Could you attend any three lectures? Answer the check questions too."
+    ],
+    "done": [
+     "출석부가 살아났어! 교수님이 '이 학생 누구냐'고 물으셨어. 좋은 뜻으로.",
+     "The roster lives again! The professor asked who you were. In a good way."
+    ],
+    "gift": [
+     "조교실 커피 쿠폰",
+     "A TA office coffee coupon"
+    ]
+   }
   }
  ]
 }
