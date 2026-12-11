@@ -1,0 +1,32 @@
+// 캠퍼스 라디오: 켜면 자막, 시간대 멘트, 사연 보내기와 읽히기
+module.exports = async ({ browser, base, out }) => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
+  page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
+  await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); localStorage.removeItem("kaist.radio.v1"); } catch (_) {} });
+  await page.goto(base + "index.html?gfx=low", { waitUntil: "commit" });
+  await page.waitForFunction(() => window.KRPG && KRPG.radio, null, { timeout: 90000 });
+  await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
+  const segs = await page.evaluate(() => [3, 8, 12, 15, 19, 23, 1].map(h => KRPG.radio.seg(h)).join(","));
+  if (segs !== "dawn,morning,lunch,after,evening,night,night") throw Error("segs " + segs);
+  await page.evaluate(() => KRPG.clock.setTime(12, 0));
+  const r1 = await page.evaluate(() => [KRPG.radio.send(0, 1), KRPG.radio.send(2, 0), KRPG.radio.send(1, 0)]);
+  if (!r1[0].ok || !r1[1].ok || r1[2].ok) throw Error("send " + JSON.stringify(r1));
+  const xp0 = await page.evaluate(() => KRPG.rpg.state.xp);
+  await page.evaluate(() => KRPG.radio.toggle(true));
+  const shown = await page.$eval("#radio-sub", e => ({ on: e.classList.contains("on"), mine: e.classList.contains("mine"), t: e.textContent }));
+  if (!shown.on || !shown.mine || !shown.t.includes("점심")) throw Error("sub " + JSON.stringify(shown));
+  const xp1 = await page.evaluate(() => KRPG.rpg.state.xp);
+  if (!(xp1 > xp0)) throw Error("xp");
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${out}/radio-sub.png` });
+  const l = await page.evaluate(() => { KRPG.radio.tick(); KRPG.radio.tick(); return KRPG.radio.state; });
+  if (l.read !== 2 || l.queue.length) throw Error("queue " + JSON.stringify(l));
+  await page.evaluate(() => KRPG.clock.setTime(4, 0));
+  const d = await page.evaluate(() => KRPG.radio.line());
+  if (d.seg !== "dawn") throw Error("dawn " + JSON.stringify(d));
+  await page.evaluate(() => KRPG.radio.open());
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${out}/radio.png` });
+  if (!(await page.evaluate(() => KRPG.radio.toggle(false)) === false)) throw Error("off");
+  if (errs.length) throw Error("errors: " + errs.join(" | "));
+};
