@@ -37,11 +37,79 @@ window.KRPG.onBuilt(K => {
   const W = .62, H = .84, tile = 256, gutter = 2;
   const pixelAspect = W / H;
   const g = cv.getContext("2d"); g.textAlign = "center"; g.textBaseline = "middle";
+  // Draw each club's own graphic once into the existing atlas during loading.
+  function posterArt(i, ink, paper) {
+    g.lineWidth = 4;
+    g.lineJoin = "round";
+    g.lineCap = "round";
+    g.strokeStyle = g.fillStyle = ink;
+    function line(points) {
+      g.beginPath(); g.moveTo(...points[0]);
+      points.slice(1).forEach(p => g.lineTo(...p));
+      g.stroke();
+    }
+    function disk(x, y, r) {
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    switch (i) {
+      case 0: // A vinyl record slipping out of its sleeve.
+        disk(12, 0, 38); g.strokeStyle = paper; g.lineWidth = 2;
+        for (const r of [16, 24, 31]) {
+          g.beginPath(); g.arc(12, 0, r, -.95, .8); g.stroke();
+        }
+        g.fillStyle = paper; disk(12, 0, 7);
+        g.fillStyle = ink; g.fillRect(-52, -27, 39, 54);
+        break;
+      case 1: // A rising sun and the bars of an audio equalizer.
+        g.beginPath(); g.arc(0, 7, 34, Math.PI, 2 * Math.PI); g.fill();
+        [9, 20, 12, 31, 23, 36, 17, 27, 10].forEach((h, n) =>
+          g.fillRect(-42 + n * 10, 14, 5, h));
+        break;
+      case 2: // Dance steps staggered across the page.
+        for (const [x, y, angle] of [[-26, 12, -.35], [6, -18, .3], [31, 12, .25]]) {
+          g.save(); g.translate(x, y); g.rotate(angle);
+          g.beginPath(); g.ellipse(0, -5, 6, 13, 0, 0, Math.PI * 2); g.fill();
+          g.fillRect(-5, 12, 10, 6); g.restore();
+        }
+        break;
+      case 3: // The cheer squad's megaphone.
+        g.beginPath(); g.moveTo(-39,-7); g.lineTo(23,-28); g.lineTo(23,24);
+        g.lineTo(-39,7); g.closePath(); g.fill();
+        line([[-19,8],[-14,27],[-5,27],[-8,10]]);
+        for (const y of [-19, 0, 19]) line([[34,y * .72],[48,y]]);
+        break;
+      case 4: { // A constellation assembled from the same stars as its outline.
+        const stars = [[-42,19],[-27,-10],[-6,-25],[12,-4],[39,-9],[31,14],[12,-4]];
+        g.lineWidth = 2; line(stars); stars.forEach(([x,y]) => disk(x,y,4));
+        disk(-35,-30,1.8); disk(1,25,2); disk(45,-29,2); break;
+      }
+      case 5:
+        g.lineWidth = 7; line([[-27,-20],[-48,0],[-27,20]]);
+        line([[8,-26],[-8,26]]); line([[27,-20],[48,0],[27,20]]); break;
+      case 6: // A contrasting pair of dice.
+        g.rotate(-.14); g.fillRect(-43,-20,36,36); g.strokeRect(0,-7,34,34);
+        g.fillStyle = paper; [[-34,-11],[-25,-2],[-16,7]].forEach(([x,y]) => disk(x,y,3));
+        g.fillStyle = ink; [[9,2],[25,2],[9,18],[25,18]].forEach(([x,y]) => disk(x,y,3)); break;
+      case 7:
+        g.fillRect(-44,-21,88,51); g.fillRect(-29,-31,24,10);
+        g.fillStyle = paper; disk(3,4,17); g.fillRect(25,-15,11,5);
+        g.fillStyle = ink; disk(3,4,10); break;
+    }
+  }
   POSTERS.forEach(([paper, ink, title, sub], i) => {
     const x = (i % 4) * 256, y = (i >> 2) * 256;
     g.fillStyle = paper; g.fillRect(x, y, 256, 256);
-    g.fillStyle = ink; g.fillRect(x + 14, y + 14, 228, 10); g.fillRect(x + 14, y + 232, 228, 10);
-    g.beginPath(); g.arc(x + 128, y + 82, 34, 0, Math.PI * 2); g.fill();
+    g.fillStyle = ink;
+    g.fillRect(x + 16, y + 21, 224, 3); g.fillRect(x + 16, y + 222, 224, 2);
+    g.save();
+    g.translate(x + tile / 2, y + 82);
+    g.scale(1 / pixelAspect, 1);
+    posterArt(i, ink, paper);
+    g.restore();
+    // Two short strips of translucent masking tape at the edge of each sheet.
+    g.fillStyle = "rgba(229,208,151,.68)";
+    g.fillRect(x + 32,y + 3,40,10); g.fillRect(x + 184,y + 3,40,10);
+    g.fillStyle = ink;
     // The square atlas cell is printed on portrait paper. Fit in physical units.
     g.save();
     g.translate(x + tile / 2, y);
