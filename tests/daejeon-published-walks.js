@@ -58,7 +58,7 @@ async function walk(route) {
 module.exports=async({browser,base,out})=>{
   const selector=await browser.newPage({viewport:{width:640,height:420}});
   const origin=process.env.DAEJEON_PUBLIC_URL || base;
-  const limit=process.env.DAEJEON_DISTRICT?.split(",");
+  const limit=(process.env.DAEJEON_DISTRICT || "").split(",").map(id=>id.trim()).filter(Boolean);
   const results=[],errors=[],retries=[];
   try{
     const directory=new URL("daejeon.html?gfx=low&lang=ko",origin).href;
@@ -83,8 +83,8 @@ module.exports=async({browser,base,out})=>{
       assert.equal(url.searchParams.get("server"),"off");
     }
     assert.ok(entries.every(e=>e.place?.route),"each published district needs a source route");
-    if(limit)assert.ok(limit.every(id=>entries.some(e=>e.id===id)),"unknown district");
-    for(const {id,label,href,place} of entries.filter(e=>!limit || limit.includes(e.id))){
+    assert.ok(limit.every(id=>entries.some(e=>e.id===id)),"unknown district");
+    for(const {id,label,href,place} of entries.filter(e=>!limit.length || limit.includes(e.id))){
       for(let attempt=0;attempt<2;attempt++){
         const page=await browser.newPage({viewport:{width:640,height:420}});
         const requests=[];
