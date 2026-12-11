@@ -63,6 +63,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-delivery-pickup.js` | 기숙사 출입구(K.entrancePlanters.doorList, k=dorm) 옆 배달 음식 받는 선반 19곳. 18~1시 봉투, 20~24시 더 많이, 19~23시 배달 오토바이(절반). E로 짧은 문구. 90m 안에서만 그림. `K.deliveryPickup` |
 | `campus-deicing-boxes.js` | 교내 비탈(지형 경사 7% 넘는 길 10m 표본) 길가 노란 제설함 79개(90m 간격). 겨울(게임 12~2월) 넉가래. E 문구. 그리기 호출 3번. `K.deicingBoxes` |
 | `campus-foundation-shrubs.js` | 교내 건물 벽 밑 잔디에 줄지은 낮은 덤불 약 6500포기(1.15m 간격, 3포기 넘는 줄만, 출입구 4m 밖). 4~5월엔 일부가 철쭉 꽃색. 그리기 호출 1번(휴대폰 70m). `K.foundationShrubs` |
+| `campus-downspouts.js` | 교내 건물 바깥 모서리와 25m 넘는 벽(약 18m마다)에 빗물 홈통 약 1300개, 바닥(y0)에서 옥상(top)까지. 높이 1 관을 세로로 늘린 InstancedMesh 1개(170m, 휴대폰 90m). `K.downspouts` |
 | `campus-sports-gear.js` | OSM pitch 면의 종목(KaistRoadData.forArea)에 맞춘 축구, 풋살 골대, 농구 골대, 테니스, 배드민턴, 배구 네트. 한 코트로 보이는 면만(campus-ground 코트 선과 같은 기준). 메시 1개, 기둥만 보행 충돌 |
 | `campus-playgrounds.js` | OSM playground 면 16곳에 미끄럼틀 놀이대, 그네, 시소, 스프링 말(지어낸 구성) 80개. 메시 1개, 기구 바닥만 보행 충돌 |
 | `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1300개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막, 출입구 화분은 제외(보행자 길과 겹침) |
