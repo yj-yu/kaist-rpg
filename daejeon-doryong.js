@@ -255,6 +255,66 @@
   models["kr:72:264:1"] = {name: "대전엑스포 통일관", en: "Daejeon Expo Unification Pavilion", at: [36.376331, 127.388891], minHeight: 5, floors: 3, height: 21, build: wavePavilion};
   models["kr:72:263:12"] = {name: "대전엑스포 기념관", en: "Daejeon Expo Memorial Hall", at: [36.376918, 127.388723], minHeight: 5, floors: 3, height: 21, build: wavePavilion};
 
+  /* ---------- TJB 대전방송 ----------
+     거리뷰 dr-tjb-s(2026-11-03, 방위 330~30): 동쪽 절반은 약 20층 청회색 유리 탑(꼭대기 모서리 사선),
+     서쪽은 비스듬히 잘린 유리 저층동(약 8층), 둘 사이 낮은 유리 로비. */
+  models["kr:73:264:9"] = {
+    name: "TJB 대전방송", en: "TJB Daejeon Broadcasting", at: [36.375256, 127.394127], minHeight: 10, floors: 20, height: 78.5,
+    build(c) {
+      const r = fit(c.p, 0), f = c.frame(r.cx, r.cz, 0), W = r.w / 2, D = r.d / 2;
+      const glass = 0x9ab6c9, glass2 = 0x87a6bd, mull = 0xd3dde4, roof = 0x8a9095, lobby = 0x56707f;
+      // 로비 띠(전체 외곽선, 7 m).
+      f.box(-W, W, 0, 7, -D, D, lobby, roof);
+      // 동쪽 탑: 북쪽이 높은 사선 지붕.
+      const u0 = W - 34, top = 78.5, low = 70;
+      f.box(u0, W, 7, low, -D + 4, D - 4, glass, roof);
+      f.quad([[u0, low, D - 4], [W, low, D - 4], [W, low, -D + 4], [u0, low, -D + 4]].reverse(), roof, [0, 1, 0]);
+      f.quad([[u0, low, -D + 4], [W, low, -D + 4], [W, top, -D + 4], [u0, top, -D + 4]], glass, [0, 0, -1]);
+      f.quad([[u0, low, -D + 4], [u0, top, -D + 4], [u0, low, D - 4]].reverse(), glass, [-1, 0, 0]);
+      f.quad([[W, low, D - 4], [W, top, -D + 4], [W, low, -D + 4]].reverse(), glass, [1, 0, 0]);
+      f.quad([[u0, low, D - 4], [u0, top, -D + 4], [W, top, -D + 4], [W, low, D - 4]], glass2, [0, .7, .7]);
+      for (const s of f.sides(u0, W, -D + 4, D - 4)) {
+        for (let y = 7 + 3.9; y < low; y += 3.9) f.panel(s.side, s.plane, s.s0, s.s1, y - .1, y + .1, .04, mull);
+        f.grid(s.side, s.plane, s.s0, s.s1, 7, low, Math.round((s.s1 - s.s0) / 1.8), 1, .06, 1, .05, mull);
+      }
+      // 서쪽 저층동: 남쪽으로 기울어 내려가는 유리 쐐기.
+      const w1 = -W + 2, w2 = u0 - 6, hi = 34, lo = 20;
+      f.box(w1, w2, 7, lo, -D + 2, D - 2, glass, roof);
+      f.quad([[w1, lo, -D + 2], [w2, lo, -D + 2], [w2, hi, -D + 2], [w1, hi, -D + 2]], glass, [0, 0, -1]);
+      f.quad([[w2, lo, D - 2], [w1, lo, D - 2], [w1, hi, -D + 2], [w2, hi, -D + 2]], glass2, [0, .6, .8]);
+      f.quad([[w1, lo, D - 2], [w1, lo, -D + 2], [w1, hi, -D + 2]], glass, [-1, 0, 0]);
+      f.quad([[w2, lo, -D + 2], [w2, lo, D - 2], [w2, hi, -D + 2]], glass, [1, 0, 0]);
+      for (const s of f.sides(w1, w2, -D + 2, D - 2)) {
+        for (let y = 7 + 3.9; y < lo; y += 3.9) f.panel(s.side, s.plane, s.s0, s.s1, y - .1, y + .1, .04, mull);
+      }
+      return top;
+    }
+  };
+
+  /* ---------- 아이호텔(I-Hotel) 레지던스 ----------
+     거리뷰 dr-tjb-s 방위 330: 흰 14층 판상, 남쪽 면에 붉은 상자 발코니가 엇갈려 튀어나온다. */
+  models["kr:73:264:11"] = {
+    name: "I-Hotel", en: "I-Hotel", at: [36.374847, 127.393121], minHeight: 10, floors: 14, height: 47,
+    build(c) {
+      const r = fit(c.p, 0), f = c.frame(r.cx, r.cz, 0), W = r.w / 2, D = r.d / 2;
+      const white = 0xeeece6, red = 0xc9472c, glass = 0x4d5b63, roof = 0x9a9893, fl = 3.2, H = 14 * fl + 2;
+      f.box(-W, W, 0, H, -D, D, white, roof);
+      f.box(-W * .3, W * .3, H, H + 3.5, -D * .4, D * .4, white, roof);
+      for (const s of f.sides(-W, W, -D, D)) {
+        const cols = Math.max(2, Math.round((s.s1 - s.s0) / 3));
+        f.grid(s.side, s.plane, s.s0 + .6, s.s1 - .6, 4, H - 1, cols, 13, .45, .5, .04, glass);
+      }
+      // 남쪽(+v) 면의 붉은 상자: 층마다 칸을 바꿔 엇갈린다.
+      const cols = Math.round(2 * W / 3.4), pitch = 2 * W / cols;
+      for (let i = 1; i < 14; i++) for (let k = 0; k < cols; k++) {
+        if ((k + i) % 3 !== 0) continue;
+        const u = -W + pitch * k;
+        f.box(u + .2, u + pitch - .2, 4 + (i - 1) * fl, 4 + i * fl - .3, D, D + 1.3, red, red);
+      }
+      return H + 3.5;
+    }
+  };
+
   const overrides = {models, heights};
   if (window.KaistDaejeonModels) window.KaistDaejeonModels.register(overrides);
   else (window.KaistCityOverrides ||= []).push(overrides);
