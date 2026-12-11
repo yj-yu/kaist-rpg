@@ -1,4 +1,4 @@
-/* 벤치, 광장 화단에 걸터앉기: 소품 E 행동 "잠깐 앉아 쉬기"(campus-prop-actions.js)가 쉬기만 하고 캐릭터는 서 있었다.
+/* 벤치, 광장 화단, 카페 테라스 의자에 앉기: 소품 E 행동 "잠깐 앉아 쉬기"(campus-prop-actions.js)가 쉬기만 하고 캐릭터는 서 있었다.
    가장 가까운 벤치의 앉는 자리로 옮겨 벤치 앞을 보게 돌리고, K.avatar.perch로 다리를 접어 앉힌다.
    움직이거나 점프하거나 20초가 지나면 일어난다. 벤치 모양은 campus-street-furniture.js(앉는 쪽 +z, 앉는 면 높이 .46). */
 (function () {
@@ -20,6 +20,16 @@
           const ox = c * u + sn * v, oz = -sn * u + c * v, ex = i.x + ox * 1.33, ez = i.z + oz * 1.33;
           const d = Math.hypot(ex - P.pos.x, ez - P.pos.z) - .4; // 변이 길어서 가운데에서 조금 떨어져도 고른다
           if (d < bd) { bd = d; best = { x: ex, z: ez, yaw: Math.atan2(ox, oz), y: Number.isFinite(i.y) ? i.y : P.pos.y, half: .9, back: 0, seat: .51 }; }
+        }
+      }
+      // 카페 테라스 탁자(campus-cafe-terraces.js): 의자 넷(45도마다, 반지름 .78, 앉는 면 .47)에 탁자를 보고 앉는다
+      for (const t of (K.cafeTerraces && K.cafeTerraces.list.tables) || []) {
+        if (Math.abs(t.x - P.pos.x) > 3 || Math.abs(t.z - P.pos.z) > 3) continue;
+        const c = Math.cos(t.yaw), sn = Math.sin(t.yaw);
+        for (let k = 0; k < 4; k++) {
+          const a = k * Math.PI / 2 + Math.PI / 4, lx = Math.cos(a) * .84, lz = Math.sin(a) * .84;
+          const ox = lx * c + lz * sn, oz = -lx * sn + lz * c, d = Math.hypot(t.x + ox - P.pos.x, t.z + oz - P.pos.z);
+          if (d < bd) { bd = d; best = { x: t.x + ox, z: t.z + oz, yaw: Math.atan2(-ox, -oz), y: Number.isFinite(t.y) ? t.y : P.pos.y, half: 0, back: 0, seat: .47 }; }
         }
       }
       if (!best) return;
