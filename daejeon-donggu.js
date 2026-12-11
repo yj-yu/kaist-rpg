@@ -308,5 +308,176 @@
     }
   };
 
+
+  /* ---- 학교, 관공서, 상가 건물을 외곽선 그대로 세우는 공용 틀. 높이는 지도 값, 층은 floors. ---- */
+  function block(c, o) {
+    const f = c.frame(0, 0, 0), ring = ringOf(c.p), H = o.h, fl = o.floors, fh = (H - (o.lobby || 0)) / fl;
+    const y1 = o.lobby || 0;
+    prism(f, ring, 0, H, o.wall, o.roof || 0x9c9f9f);
+    band(f, ring, 0, .6, .03, o.plinth || 0x8f8f8a);
+    if (o.lobbyGlass) storefront(f, ring, .6, y1 - .4, {glass: o.lobbyGlass, fascia: o.wall, pitch: 3.6, test: e => e.len > 6});
+    if (o.ribbon) {
+      for (let k = 0; k < fl; k++) band(f, ring, y1 + k * fh + fh * .3, y1 + k * fh + fh * .82, .05, o.ribbon, e => e.len > 5);
+      if (o.mullion) windows(f, ring, y1, y1 + fl * fh, fl, 1.6, .08, .52, .09, o.mullion, {margin: 0, minLen: 5});
+    } else {
+      windows(f, ring, y1 + (o.lobby ? 0 : fh * .1), H - .8, fl, o.pitch || 3.2, o.fx || .55, o.fy || .55, .06, o.glass || 0x55687a,
+        {minLen: 4, skip: o.skip});
+      if (o.frame) windows(f, ring, y1 + (o.lobby ? 0 : fh * .1), H - .8, fl, o.pitch || 3.2, (o.fx || .55) + .1, .08, .04, o.frame, {minLen: 4});
+    }
+    if (o.lines) for (let k = 1; k < fl; k++) band(f, ring, y1 + k * fh - .12, y1 + k * fh + .12, .04, o.lines);
+    walls(f, inset(ring, -.12), H, H + .9, o.parapet || o.wall);
+    rooftop(f, inset(ring, 3), H, Math.min(10, Math.round(Math.sqrt(Math.abs(c.p.length)) * 2)), Math.round(H * 97 + c.p[0][0]));
+    return H + .9;
+  }
+  const brick = 0x9c4e3e, brickDark = 0x74362c, pink = 0xd9b9b5, beige = 0xd8cbb6, grey = 0xb9bcbd;
+  function campus(id, name, at, h, floors, look) {
+    models[id] = {name, at, minHeight: 4, height: h, floors, build: c => block(c, Object.assign({h, floors}, look))};
+  }
+
+  /* ---- 우송대학교 서캠퍼스(자양동). 분홍빛 석재 판과 회색 띠, 반듯한 격자 창(거리뷰 woosong-health-1,
+     2026-11-02, 방위 182). 엔디컷 빌딩은 붉은 벽돌(woosong-endicott-0). 높이는 지도 값. ---- */
+  const woosongPink = {wall: pink, glass: 0x627a8e, pitch: 2.4, fx: .68, fy: .58, frame: 0xf3efe9, lines: grey};
+  const woosongBeige = Object.assign({}, woosongPink, {wall: beige});
+  campus("kr:82:272:329", "우송대 보건의료과학관(W5)", [36.338092, 127.44504], 28.5, 7, woosongPink);
+  campus("kr:82:272:382", "우송대 우송관(W7)", [36.337089, 127.445087], 18.5, 5, woosongBeige);
+  campus("kr:82:272:403", "우송대 사회복지융합관(W10)", [36.33675, 127.443806], 18.5, 5, woosongPink);
+  campus("kr:82:273:4", "우송대 학생회관(W16)", [36.336135, 127.445013], 25.5, 6, woosongBeige);
+  campus("kr:82:272:330", "우송대 우송도서관(W1)", [36.338111, 127.446447], 33, 8, woosongBeige);
+  campus("kr:82:272:362", "우송대 교양관(W6)", [36.337562, 127.445709], 46.5, 12, woosongPink);
+  campus("kr:82:272:416", "우송대 우송예술회관(W18)", [36.33633, 127.446201], 51.5, 13, woosongPink);
+  campus("kr:82:273:30", "우송대 SICA(W12)", [36.335577, 127.443827], 23, 6, woosongBeige);
+  campus("kr:82:273:32", "우송대 식품건축관(W15)", [36.335489, 127.44533], 17, 4, woosongBeige);
+  campus("kr:82:273:44", "우송대 Culinary Center(W14)", [36.335393, 127.444571], 13.5, 3, woosongBeige);
+  campus("kr:82:272:415", "우송대 엔디컷 빌딩(W19)", [36.336589, 127.445556], 20.5, 5,
+    {wall: brick, glass: 0x4a5560, pitch: 3.4, fx: .55, fy: .45, frame: 0xd9d4c9, lines: brickDark, plinth: 0x6f6a64});
+  // 우송타워(W13): 정면 곡면 유리 커튼월과 회백색 판(woosong-tower-0, 2026-11-03, 방위 76).
+  campus("kr:82:273:31", "우송대 우송타워(W13)", [36.335584, 127.444331], 18.5, 4,
+    {wall: 0xd9dcdc, ribbon: 0x7d9fb4, mullion: 0xe6ecef, lobby: 4.5, lobbyGlass: 0x40535f, lines: 0xeef0f0});
+
+  /* ---- 대전대학교(용운동): 짙은 붉은 벽돌과 흰 창틀 띠창(거리뷰 dju-applied-0, 2026-10-14). ---- */
+  const dju = {wall: brickDark, glass: 0x48525b, pitch: 2.6, fx: .82, fy: .5, frame: 0xe4e1d9, lines: 0x8a4a3c, plinth: 0x6f6a64};
+  campus("kr:84:273:22", "대전대 한의학관", [36.335386, 127.458847], 30, 7, dju);
+  campus("kr:84:272:52", "대전대 인문사회관", [36.336815, 127.458927], 18.5, 5, dju);
+  campus("kr:85:273:37", "대전대 기초과학관", [36.332836, 127.461427], 18.5, 5, dju);
+
+  /* ---- 우송대 동캠퍼스(E1~E3): 회색 판과 띠창. 높이는 지도 값. ---- */
+  const woosongEast = {wall: 0xcfd1cf, ribbon: 0x667e8f, mullion: 0xd9dee0, lobby: 4.5, lobbyGlass: 0x3d4e59, lines: 0xe9eaea};
+  campus("kr:83:273:191", "우송대 테크노디자인센터(E1)", [36.334661, 127.451966], 36, 9, woosongEast);
+  campus("kr:83:273:207", "우송대 국제경영센터(E2)", [36.334616, 127.452367], 34.5, 9, woosongEast);
+
+  /* ---- 대전동부소방서(삼성동): 흰 판에 촘촘한 세로 루버, 1층 소방차 차고 칸(거리뷰 dongbu-fire-1,
+     2026-10-21, 방위 103). 앞쪽 3층, 뒤쪽 고층부는 지도 외곽선이 하나라 한 높이(18 m)로 둔다. ---- */
+  models["kr:81:272:83"] = {
+    name: "대전동부소방서", en: "Daejeon Dongbu Fire Station", at: [36.339208, 127.437574], minHeight: 4, floors: 4, height: 16,
+    build(c) {
+      const f = c.frame(0, 0, 0), ring = ringOf(c.p), es = edges(ring), H = 16;
+      // 차고는 서쪽 큰길(대전로) 쪽 긴 변.
+      const front = es.filter(e => e.len > 20).reduce((m, e) => e.nx < m.nx ? e : m);
+      prism(f, ring, 0, H, 0xe9ebec, 0x9c9f9f);
+      band(f, ring, 0, .5, .03, 0x8f8f8a);
+      const bays = Math.min(7, Math.floor((front.len - 6) / 5.2));
+      // 차고 칸은 북쪽 끝부터(거리뷰에서 큰길 왼쪽), 나머지는 사무실 유리.
+      const northStart = front.az < front.bz;
+      for (let i = 0; i < bays; i++) {
+        const a = 3 + i * 5.2, s = northStart ? a : front.len - a - 5.2;
+        wallQuad(f, front, s + .6, s + 4.6, 0, 5, .04, 0x2b2f33);
+        wallQuad(f, front, s + .6, s + 4.6, .4, 2.4, .06, 0xb8322a);
+      }
+      const rest = 3 + bays * 5.2;
+      if (northStart) wallQuad(f, front, rest + .6, front.len - 1, .6, 4.4, .04, 0x45596a);
+      else wallQuad(f, front, 1, front.len - rest - .6, .6, 4.4, .04, 0x45596a);
+      // 2~3층: 흰 판에 가로 띠창과 듬성한 세로 루버.
+      for (const y of [6.6, 10.4]) band(f, ring, y, y + 1.8, .05, 0x6f8597, e => e.len > 6);
+      windows(f, ring, 6.6, 12.2, 1, 1.4, .1, 1, .12, 0xf4f5f5, {margin: 0, minLen: 6});
+      band(f, ring, 13.8, 14.3, .06, 0xd9dcdd);
+      walls(f, inset(ring, -.12), H, H + .9, 0xf0f1f1);
+      rooftop(f, inset(ring, 4), H, 6, 6863);
+      return H + .9;
+    }
+  };
+
+  /* ---- 대전동부경찰서(가양동): 회백색 6층, 층마다 가로 띠창, 가운데 세로 유리 계단실(거리뷰
+     dongbu-police-0, 2026-10-13, 방위 171). 앞마당 주차 차양은 거리 작업 뒤에. ---- */
+  models["kr:81:276:51"] = {
+    name: "대전동부경찰서", en: "Daejeon Dongbu Police Station", at: [36.321699, 127.440626], minHeight: 4, floors: 6, height: 23,
+    build(c) {
+      const top = block(c, {h: 23, floors: 6, wall: 0xd6d8d6, ribbon: 0x5d7488, mullion: 0xc7ccce, lobby: 4.5, lobbyGlass: 0x3d4e59});
+      const f = c.frame(0, 0, 0), ring = ringOf(c.p);
+      for (const e of [edges(ring).reduce((m, e) => e.len > m.len ? e : m)]) {
+        wallQuad(f, e, e.len / 2 - 3, e.len / 2 + 3, 0, 24.5, .35, 0x6f8ea3);
+        for (let y = 2; y < 24; y += 1.2) wallQuad(f, e, e.len / 2 - 3, e.len / 2 + 3, y, y + .1, .4, 0xd6dbde);
+      }
+      return Math.max(top, 24.5);
+    }
+  };
+
+  /* ---- 판암퍼스트타워(판암동): 10층 상가 건물, 층마다 청록 유리 띠와 회색 띠, 층마다 병원, 학원 간판
+     판(거리뷰 panam-first-1, 2026-10-13, 방위 24). 간판 글자는 넣지 않고 판 색만. ---- */
+  models["kr:85:277:9"] = {
+    name: "판암퍼스트타워", en: "Panam First Tower", at: [36.31793, 127.460279], minHeight: 8, floors: 10, height: 36.5,
+    build(c) {
+      const top = block(c, {h: 36.5, floors: 9, wall: 0xc9cccd, ribbon: 0x5f8590, mullion: 0xd5dadc, lobby: 5, lobbyGlass: 0x34444d});
+      const f = c.frame(0, 0, 0), ring = ringOf(c.p), fh = (36.5 - 5) / 9;
+      const colors = [0xf2d04a, 0x2856a6, 0xf4f4f2, 0xf4f4f2, 0x2856a6, 0xd2382c, 0x2f8f4e, 0x1f2c55];
+      let s = 8517;
+      const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      for (const e of edges(ring)) {
+        if (e.len < 10) continue;
+        for (let k = 0; k < 7; k++) {
+          const y = 5 + k * fh + fh * .05;
+          for (let x = 1; x < e.len - 4; ) {
+            const w = 3 + rnd() * 6;
+            if (rnd() < .75 && x + w < e.len - 1) wallQuad(f, e, x, x + w, y + fh * .04, y + fh * (.3 + rnd() * .25), .15, colors[Math.floor(rnd() * colors.length)]);
+            x += w + .5 + rnd() * 2;
+          }
+        }
+        wallQuad(f, e, .5, e.len - .5, 3.6, 4.9, .2, colors[Math.floor(rnd() * colors.length)]);
+      }
+      return top;
+    }
+  };
+
+  /* ---- 솔브릿지국제경영대학(우송대, 삼성동). 지도 외곽선 북쪽 끝에 회색 석재 탑(약 15층), 좁은 면에
+     둥근 창 세로 줄, 넓은 면은 짙은 유리(거리뷰 solbridge-1, 2026-10-16, 방위 204). 남동쪽은 낮은 곡면 지붕
+     강당(solbridge-far, 2026-11-02, 방위 300). 탑 크기와 층수는 거리뷰로 어림. ---- */
+  models["kr:80:272:137"] = {
+    name: "솔브릿지국제경영대학", en: "SolBridge International School of Business", at: [36.338498, 127.432347],
+    minHeight: 8, floors: 15, height: 60,
+    build(c) {
+      const M = window.KaistDaejeonModels, r = M.fit(c.p);
+      // u축이 북쪽(지도 z가 작은 쪽)을 향하게.
+      const flip = Math.sin(r.a) > 0 ? Math.PI : 0, f = c.frame(r.cx, r.cz, r.a + flip);
+      const W = r.w / 2, D = r.d / 2, stone = 0xc4c7c8, glass = 0x3e4f63, roof = 0x9c9f9f;
+      // 낮은 부분: 외곽선 전체 2층, 곡면 지붕 느낌으로 위를 두 번 좁힘.
+      const g = c.frame(0, 0, 0), ring = ringOf(c.p);
+      prism(g, ring, 0, 8, 0xd8dadb, roof);
+      windows(g, ring, 1, 7.5, 2, 4, .5, .5, .05, 0x5b6b77, {minLen: 8});
+      prism(g, inset(ring, 3), 8, 10, 0xc9ced2, 0xc9ced2);
+      prism(g, inset(ring, 8), 10, 11.2, 0xc9ced2, 0xbfc4c7);
+      // 탑: 북쪽 끝 40 x 22 m.
+      const tl = Math.min(40, r.w * .55), td = Math.min(11, D - 1), u0 = W - tl, H = 60;
+      f.box(u0, W, 0, H, -td, td, stone, roof);
+      // 긴 면: 남쪽 절반은 석재에 둥근 창 세로 줄, 북쪽 절반은 짙은 유리. 짧은 면은 석재와 창 두 줄.
+      const um = u0 + tl * .48;
+      const toS = (side, a, b) => side === "+v" ? [-b, -a] : [a, b];
+      for (const s of f.sides(u0, W, -td, td)) {
+        const long = s.side === "-v" || s.side === "+v";
+        if (long) {
+          const [g0, g1] = toS(s.side, um, W - .8);
+          f.panel(s.side, s.plane, g0, g1, 4, H - 2, .05, glass);
+          for (let y = 7.9; y < H - 2; y += 3.9) f.panel(s.side, s.plane, g0, g1, y - .2, y, .08, 0x8d979e);
+        }
+        const [a0, a1] = long ? toS(s.side, u0, um) : [s.s0, s.s1];
+        for (const k of [.22, .5, .78]) for (let y = 6; y < H - 3; y += 3.9) {
+          const x = a0 + (a1 - a0) * k;
+          f.panel(s.side, s.plane, x - .75, x + .75, y - .2, y + 1.3, .03, 0xd2d5d6);
+          f.panel(s.side, s.plane, x - .55, x + .55, y, y + 1.1, .05, 0x33424f);
+        }
+      }
+      f.box(W - tl * .6, W - 2, H, H + 4, -td + 2, td - 2, 0xc3c6c8, 0xb0b4b6);
+      return H + 4;
+    }
+  };
+
   window.KaistDaejeonModels.register({models, heights});
 })();

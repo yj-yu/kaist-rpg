@@ -147,7 +147,8 @@
 
   function adjust(b) {
     const fix = find(b);
-    return fix ? Object.assign({}, b, {h: fix.height, fl: fix.floors}) : b;
+    // height, floors를 비우면 지도 값을 그대로 쓴다(모양만 바꾸는 건물).
+    return fix ? Object.assign({}, b, {h: fix.height ?? b.h, fl: fix.floors ?? b.fl}) : b;
   }
 
   /* Called by daejeon-buildings.js for each streamed building. ctx: {out, palette?, p, grade, base,
