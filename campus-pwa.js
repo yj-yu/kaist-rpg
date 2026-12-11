@@ -17,9 +17,22 @@
     else if (!navigator.webdriver || QS.get("sw") === "1") addEventListener("load", () => navigator.serviceWorker.register("sw.js", { scope: "./", updateViaCache: "none" }).catch(e => console.warn("sw", e)));
   }
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; });
-  const canInstall = () => !standalone() && (!!deferred || ios);
+  let prompting = false;
+  addEventListener("appinstalled", () => { deferred = null; });
+  const canInstall = () => !prompting && !standalone() && (!!deferred || ios);
   function install() {
-    if (deferred) { deferred.prompt(); deferred.userChoice.finally(() => { deferred = null; }); return true; }
+    if (prompting) return false;
+    if (deferred) {
+      // beforeinstallprompt is a single-use event. Consume it before opening
+      // the browser dialog, and do not clear a newer event when this one ends.
+      const event = deferred; deferred = null; prompting = true;
+      const failed = () => K.toast?.(L("설치 창을 열지 못했어요. 브라우저 메뉴에서 다시 시도하세요", "Couldn't open the install prompt. Try again from the browser menu"));
+      try {
+        Promise.all([event.prompt(), event.userChoice])
+          .then(() => { prompting = false; }, () => { prompting = false; failed(); });
+        return true;
+      } catch (_) { prompting = false; failed(); return false; }
+    }
     if (ios && !standalone()) { K.toast?.("📲 " + L("Safari 아래쪽 공유 단추에서 '홈 화면에 추가'를 누르세요", "In Safari, tap Share, then 'Add to Home Screen'"), true); return true; }
     K.toast?.(L("이 브라우저에서는 메뉴의 '앱 설치'나 '홈 화면에 추가'를 쓰세요", "Use your browser menu's 'Install app' or 'Add to Home Screen'"));
     return false;
