@@ -102,9 +102,25 @@
       staff: [["교직원이시죠? 이 서류는 어디로 내면 돼요?", "You're staff, right? Where do I hand in this form?"], ["행정실 덕분에 학기가 굴러가요. 고맙습니다.", "The admin office keeps the semester rolling. Thank you."]],
       visitor: [["처음 오셨어요? 오리연못은 꼭 보고 가세요.", "First visit? Don't miss the duck pond."], ["본관 앞에서 사진 찍으면 잘 나와요.", "Photos come out great in front of the Main Building."]]
     };
+    // 하루 일과: 시간대에 맞는 건물 종류로 가는 중이라고 말한다(코리아월드 NPC 일과 planAt를 아주 작게)
+    const PLAN = [[7, 9, "food", ["아침 먹으러 {b} 가는 길이에요.", "Heading to breakfast at {b}."]], [9, 12, "lecture", ["{b}에 수업 들으러 가요. 벌써 늦었나?", "Off to class at {b}. Am I late already?"]],
+      [11.5, 13.5, "food", ["점심 먹으러 {b} 가요. 줄 길기 전에!", "Going to {b} for lunch, before the line gets long!"]], [13.5, 18, "lab", ["{b로} 실험하러 가요. 오늘은 잘 되겠죠.", "Heading to {b} for experiments. It'll work today, right?"]],
+      [17.5, 19.5, "food", ["저녁은 {b}에서 먹으려고요.", "Planning to have dinner at {b}."]], [19, 24, "library", ["{b}에서 오늘 할 일 마저 하려고요.", "Going to finish today's work at {b}."]], [22, 26, "dorm", ["이제 {b로} 들어가요. 내일 봐요.", "Heading back to {b} now. See you tomorrow."]]];
+    function going(p) {
+      const h0 = K.clock && Number.isFinite(K.clock.hour) ? K.clock.hour : new Date().getHours(), h = h0 < 2 ? h0 + 24 : h0;
+      const plans = PLAN.filter(([a, b]) => h >= a && h < b); if (!plans.length) return null;
+      const [, , kind, text] = plans[Math.floor(Math.random() * plans.length)];
+      let best = null, bd = 400;
+      for (const B of K.buildings) { if (!B.b.in || B.b.k !== kind || !B.b.n) continue; const d = Math.hypot(B.c[0] - p.position.x, B.c[1] - p.position.z); if (d < bd) { bd = d; best = B; } }
+      if (!best) return null;
+      const nm = I18N.lang === "en" && best.b.en ? best.b.en : best.b.n;
+      const c = nm.charCodeAt(nm.length - 1) - 0xac00, jong = c >= 0 && c < 11172 ? c % 28 : 0;
+      return P(text).replace("{b로}", nm + (jong && jong !== 8 ? "으로" : "로")).replace("{b}", nm);
+    }
     function base(p) {
       const rk = K.role?.id; if (rk && KNOW[rk] && Math.random() < .3) return P(pick(KNOW[rk]));
       if (Math.random() < .25) { const r = rumor(); if (r) return r; }
+      if (Math.random() < .2) { const g = going(p); if (g) return g; }
       // 역할 없는 보행자는 번호로 학생, 연구원, 방문객, 산책객 중 하나처럼 말한다
       const role = BY_ROLE[roleKo(p)] ? roleKo(p) : Object.keys(BY_ROLE)[Math.max(0, C().pedestrians.indexOf(p)) % 4];
       const pool = [...BY_ROLE[role], ...ANY];
@@ -174,6 +190,6 @@
       }
     }
     K.onFrame(greet);
-    K.chatter = { get lastText() { return lastText; }, near: () => !!near, talk, get state() { return S; }, get bubble() { return !!bubble; } };
+    K.chatter = { going, get lastText() { return lastText; }, near: () => !!near, talk, get state() { return S; }, get bubble() { return !!bubble; } };
   });
 })();
