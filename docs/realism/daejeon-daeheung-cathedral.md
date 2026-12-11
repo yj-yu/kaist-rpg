@@ -7,7 +7,7 @@
 
 `kr:79:275:58`의 정문과 남측 측랑을 별도 입면으로 구현했다. 종탑은 층마다 폭이 줄어드는 몸체로 만들고, 정문은 절판 캐노피와 세 출입문, 낮은 석재 계단을 추가했다. 남쪽은 붉은 벽돌과 콘크리트 접힌 면 사이에 길고 좁은 창을 뒀다.
 
-종탑 높이 **40m**는 대전 중구 자료에서 확인했다. 종탑 단별 너비, 창호 위치·간격, 계단과 캐노피 치수는 사진 기준 추정치다. 국가유산청 자료 목록에는 정밀 점군, 모델과 배치도가 있어 세부 치수를 후속 대조할 수 있다. [대전 중구 성당 기록](https://www.djjunggu.go.kr/prog/cultureAssets/tour/sub03_03_01/C01/view.do?cntNo=47&pageIndex=1) · [국가유산청 디지털 자료 목록](https://digital.khs.go.kr/buis/buisDetail.do?bizUid=13921921849344500012&ctptNo=4412506430000&ctptUid=13898859683603301524)
+종탑 높이 **40m**는 대전 중구 자료에서 확인했다. 종탑 단별 너비, 창호 위치·간격, 계단과 캐노피 치수는 사진 기준 추정치다. 국가유산청은 정밀 점군, 모델과 배치도를 제공한다. 모델 항목에는 공공누리 제1유형이 표시되며, 파일을 받으려면 포털 로그인이 필요하다. [대전 중구 성당 기록](https://www.djjunggu.go.kr/prog/cultureAssets/tour/sub03_03_01/C01/view.do?cntNo=47&pageIndex=1) · [국가유산청 디지털 자료 목록](https://digital.khs.go.kr/buis/buisDetail.do?bizUid=13921921849344500012&ctptNo=4412506430000&ctptUid=13898859683603301524)
 
 ![정문 관측점에서 촬영한 게임 수정 전후](daejeon-daeheung-cathedral-before-after.webp)
 
