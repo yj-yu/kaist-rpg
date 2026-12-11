@@ -37,7 +37,7 @@ K.onBuilt(()=>{
  }
  function cancel(){if(!active())return false;state={active:null,step:0,decision:null};save();changed();return true;}
  // Deterministically alternate correct answer positions by quest and step.
- function choices(q,step){const s=q.steps[step];if(s.game)return [];if(!s.correct)return [s.ending?L("이야기 마무리","Finish the story"):L("이야기 듣고 출발","Listen and continue")];
+ function choices(q,step){const s=q.steps[step];if(s.game)return [];if(!s.correct)return [step===q.steps.length-1?L("이야기 마무리","Finish the story"):L("이야기 계속","Continue the story")];
   const a=[P(s.correct),P(s.wrong)],flip=(q.id.split("").reduce((n,c)=>n+c.charCodeAt(0),0)+step)%2;return flip?a.reverse():a;}
  function answer(id,step,index,B){
   const q=active();if(!q||q.id!==id||state.step!==step||done(q)||!available())return false;
@@ -74,7 +74,7 @@ K.onBuilt(()=>{
   if(!active()||done(active())||!unlocked(active())||state.step>=active().steps.length){state={active:null,step:0,decision:null};save();}
   ready=true;changed();
  }
- function attach(B){
+ function attach(B,previousEnding){
   const card=document.getElementById("card"),row=card?.querySelector(".row");
   if(!row||card.hidden||!available()||!near(B)||!ready)return;
   card.querySelector("#campus-story-card")?.remove();
@@ -84,9 +84,24 @@ K.onBuilt(()=>{
   const q=active(),step=state.step,s=q?.steps[step];
   if(q&&buildings.get(s.site)===B){
    box.append(el("strong","📜 "+P(q.title)+" ("+(step+1)+"/"+q.steps.length+") "+L("[창작]","[fictional]")),el("p",P(q.npc)+": "+P(s.text)));
-   if(state.decision)box.append(el("p",P(state.decision)));
+   if(previousEnding)box.prepend(el("p",previousEnding));
+   if(state.decision&&P(state.decision)!==previousEnding)box.append(el("p",P(state.decision)));
    if(s.game){const g=K.arcade?.game(s.game);box.append(el("p",g?.outdoor?L("건물 옆에서 아래 챌린지를 시작해 성공하세요.","Start the outdoor challenge beside this building and win."):L("건물 내부로 들어가 E로 미니게임을 열고 성공하세요. 목표 패널의 지도에서 입구를 확인할 수 있습니다.","Enter the interior, press E to open the arcade, and win. The goal map shows the entrance.")));if(g?.outdoor&&g.near)box.append(btn(L("챌린지 시작","Start challenge"),()=>K.arcade.openGame(g.id)));}
-   choices(q,step).forEach((label,i)=>box.append(btn(label,()=>{const result=answer(q.id,step,i,B);if(!result)return;box.replaceChildren(el("p",result.ending));if(!result.done)box.append(el("p",q.lab?L("같은 건물에서 E를 다시 눌러 다음 단계를 진행하세요.","Press E again at this building for the next step."):L("퀘스트 메뉴에서 다음 목적지를 확인하세요.","Check the next destination in Quests.")));})));
+   choices(q,step).forEach((label,i)=>box.append(btn(label,event=>{
+    const focused=document.activeElement===event.currentTarget;
+    const result=answer(q.id,step,i,B);
+    if(!result)return;
+    const next=!result.done&&buildings.get(q.steps[state.step].site);
+    if(next===B){
+     const nextBox=attach(B,s.ending?result.ending:null);
+     if(focused)(nextBox?.querySelector("button")||nextBox?.querySelector("strong"))?.focus();
+     return;
+    }
+    box.replaceChildren();
+    if(s.ending||result.done)box.append(el("p",result.ending));
+    if(next)box.append(el("p",L("다음 목적지: ","Next destination: ")+clubLocation(q,next)));
+    if(focused){box.tabIndex=-1;box.focus();}
+   })));
   }else{
    const candidates=(bySite.get(B)||[]).filter(q=>!done(q)&&unlocked(q));
    if(!candidates.length||q)return;
@@ -96,7 +111,8 @@ K.onBuilt(()=>{
    const preview=el("p","");const update=()=>{const s=byId.get(select.value);preview.textContent=P(s.npc)+": "+P(s.steps[0].text);};select.addEventListener("change",update);update();
    box.append(select,preview,btn(L("퀘스트 수락","Accept quest"),()=>{if(start(select.value))attach(B);}));
   }
-  row.before(box);
+  box.querySelector("strong")?.setAttribute("tabindex","-1");
+  row.before(box);return box;
  }
  K.on("visit",({B})=>{Promise.resolve().then(()=>attach(B));});
  K.on("arcadeWin",({id,site,room})=>{const q=active(),s=q?.steps[state.step],g=window.KaistArcadeRules?.byId.get(id);if(!q||done(q)||s?.game!==id||s.site!==site||g?.room!==room||!available()||!(K.arcade?.at?K.arcade.at(id):K.arcade?.room()?.id===room))return;advance(q,s,s.ending);});
