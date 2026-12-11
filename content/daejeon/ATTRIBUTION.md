@@ -42,6 +42,11 @@ The per-building roof colours in `roofs/` were measured from [Esri World Imagery
 ## Street life
 
 `life/footfall.json` holds mean hourly boardings and alightings per Line 1 station on weekdays and weekends, derived by `tools/build_daejeon_footfall.py` from the Daejeon Transit Corporation [hourly ridership file](https://www.data.go.kr/data/15060591/fileData.do) (January to November 2026, KOGL Type 1). The game uses it for the time-of-day pedestrian curve and station crowds; neighbourhood differences are estimated from shop records, bus stops and land use.
+
+## 시내버스 노선
+
+`bus/routes.json`은 [대전광역시_노선정보조회](https://www.data.go.kr/data/15157896/openapi.do)(공공데이터포털, 이용허락범위 제한 없음)의 노선 141개, 정류소 순서와 좌표, 배차 간격, 첫차와 막차 시각을 2026-12-12에 받아 `tools/build_daejeon_bus.py`로 타일 도로망에 맞춰 만든 경로다. 게임 속 버스 위치는 이 시간표로 계산한 것이고 실시간 위치가 아니다.
+
 ## 도시철도 시각표, 안내판, 단지 표지석 (metro.json, placesigns.json)
 - 도시철도 1호선: 대전교통공사_열차시각표(data.go.kr 15000960, 2025-08-31 기준, 평일과 휴일, 상하선), 대전교통공사_시간대별 승하차인원(15060591, 2026-01~11 평균). `tools/build_daejeon_metro.py`.
 - 관광명소: 대전광역시_관광명소(15075891). 문화재: 대전광역시_문화재 현황(15062640) 가운데 유적건조물, 기념물. 원본에 주소만 있어 같은 주소 상가정보(15083033) 가게 좌표나 [Overture places](https://docs.overturemaps.org/attribution/) 2026-11-18.0 이름으로 자리를 찾고, 300 m 안 길가에 안내판을 둔다(입구 자리는 추정). 영문 이름은 로마자 표기법 기본 규칙으로 옮겼다.
