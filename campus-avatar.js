@@ -984,8 +984,9 @@
     const reported=r.obj.pose?.speed,pace=Number.isFinite(reported)?Math.abs(reported):r.speed;
     [clip,rate]=gaitOf(r.inst,pace>9?r.speed:Math.min(r.speed,9),pace>9,pace);
    }
-   else if(r.speed>4.2){clip="run";rate=Math.min(1.5,Math.max(.85,r.speed/9));}
-   else if(r.speed>.35){clip="walk";rate=Math.min(1.5,Math.max(.7,r.speed/4));}
+   // 캠퍼스 사람들도 실제 이동 속도에 맞춘 빠르기와 보폭(예전 고정 나눗셈은 천천히 걷는 사람 발이 미끄러졌다)
+   else if(r.speed>4.2){clip="run";rate=gaitRate(r.inst,"run",r.speed,.85,1.6);}
+   else if(r.speed>.35){clip="walk";rate=gaitRate(r.inst,"walk",r.speed,.7,1.9);}
    if(r.kind==="peer"){const look=lookOf(r),k=JSON.stringify(look);if(k!==r.lookKey){
     if(!sameParts(look,r.inst.parts)){undress(host);return;}
     // Restore the classic proxy after a failed recolor; do not throw out of the frame callback.
@@ -1003,8 +1004,8 @@
    if(p.prone>0)clip="death";else if(p.impact||(p.flinch>0&&!K.ambient?.replica(p)))clip="hit";
    // Replicas render the synchronized netJab; host-local windup can remain frozen after authority changes.
    else if(p.jabbing||(p.windup>0&&!K.ambient?.replica(p)))clip="punchR";
-   else if(r.speed>3.6){clip="run";rate=Math.min(1.4,Math.max(.85,r.speed/8));}
-   else if(r.speed>.25){clip="walk";rate=Math.min(1.5,Math.max(.7,r.speed/2.4));}
+   else if(r.speed>3.6){clip="run";rate=gaitRate(r.inst,"run",r.speed/(p.stature||1),.85,1.6);}
+   else if(r.speed>.25){clip="walk";rate=gaitRate(r.inst,"walk",r.speed/(p.stature||1),.7,1.9);}
    play(r.inst,clip,rate);tick(r.inst,dt);
   }
   K.avatarCrowd=person=>!!person.avatarDressed;
