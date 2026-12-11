@@ -43,6 +43,7 @@
       const exS = K.exams; if (exS) out.push(["📝", L("시험", "Exams"), exS.gpa() == null ? L("아직 본 시험 없음", "No exams yet") : L(`평점 ${exS.gpa()}, ${exS.state.grades.length}과목`, `GPA ${exS.gpa()}, ${exS.state.grades.length} exams`), null]);
       const clS = K.clubs?.state; if (clS) out.push(["🎪", L("동아리", "Clubs"), Object.keys(clS.in).length ? Object.keys(clS.in).map(id => { const c = K.clubs.list().find(x => x.id === id); return c ? L(c.n, c.en) + " " + clS.in[id].rep : id; }).join(", ") : L("아직 없음", "None yet"), () => K.clubs.open()]);
       const rmS = K.roommate?.state; if (rmS) out.push(["🛏️", L("룸메이트", "Roommate"), L(`신뢰 ${rmS.trust}, 이야기 ${rmS.log.length}/5`, `Trust ${rmS.trust}, story ${rmS.log.length}/5`), () => K.roommate.open()]);
+      const fsS = K.friendStories; if (fsS) out.push(["💛", L("절친 기념품", "Best friend keepsakes"), L(`${fsS.seen().length}/25`, `${fsS.seen().length}/25`), () => fsS.open()]);
       const hg = K.hangouts?.state; if (hg?.met) out.push(["📅", L("약속", "Hangouts"), L(`지킨 약속 ${hg.met}번`, `${hg.met} kept`), null]);
       const bd = K.bonds; if (bd && K.specials?.state) { const ids = Object.keys(K.specials.state.met || {}); out.push(["🤝", L("인맥", "Network"), L(`친한 사이 ${ids.filter(i => bd.level(i) >= 1).length}, 절친 ${ids.filter(i => bd.level(i) >= 3).length}`, `Friends ${ids.filter(i => bd.level(i) >= 1).length}, best ${ids.filter(i => bd.level(i) >= 3).length}`), () => bd.open()]); }
       const ms = K.mainstory; if (ms) out.push(["🌟", L("메인 이야기", "Main story"), `${Object.keys(ms.state.done).length}/6`, () => ms.open()]);

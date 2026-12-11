@@ -18,7 +18,9 @@
     let SP = {}, PL = {}, ready = false;
     // 인물 목록은 바로, 동네 자리(content/daejeon/destinations.json)는 시내 타일이 처음 열릴 때 받는다
     // (캠퍼스만 다닐 때 도시 자료를 요청하지 않는다, tests/daejeon-city-entry.js).
-    fetch("content/weekend.json").then(r => r.json()).then(w => { SP = w.spots || {}; ready = true; K.refreshGoals?.(); }).catch(e => console.warn("weekend", e));
+    // 인물 자리 목록은 아는 인물이 생기면 처음 받는다
+    let job = null;
+    const load = () => job ||= fetch("content/weekend.json").then(r => r.json()).then(w => { SP = w.spots || {}; ready = true; K.refreshGoals?.(); }).catch(e => { job = null; console.warn("weekend", e); });
     let placesJob = null;
     const loadPlaces = () => placesJob ||= fetch("content/daejeon/destinations.json").then(r => r.json()).then(d => {
       for (const p of d.places || []) {
@@ -70,6 +72,7 @@
     let near = null, acc = 0;
     K.onFrame(() => {
       const now = performance.now(); if (now - acc < 500) return; acc = now;
+      if (!job && (K.specials?.list?.() || []).some(n => n.met)) load();
       if (!placesJob && K.daejeon?.active?.size) loadPlaces();
       const p = K.player?.pos; if (!p) return;
       const ids = today(), close = [];
@@ -103,6 +106,6 @@
       const id = ids[0], s = spot(id);
       return { ic: "🌤️", color: "#4a9fd8", t: L(`주말: ${jo(nm(id), "이", "가")} ${placeName(SP[id][0])}에`, `Weekend: ${nm(id)} is in ${placeName(SP[id][0])}`), m: L(`시내에 나온 사람 ${ids.length}명. 🚌로 만나러 가요`, `${ids.length} people out in town. Take the 🚌`), ...(s ? { x: s.x, z: s.z, place: placeName(SP[id][0]) } : {}) };
     });
-    K.weekend = { today, talk, spot, place: id => SP[id]?.[0] || null, near: () => near, get state() { return S; } };
+    K.weekend = { load, today, talk, spot, place: id => SP[id]?.[0] || null, near: () => near, get state() { return S; } };
   });
 })();

@@ -23,6 +23,9 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForTimeout(400);
   await page.screenshot({ path: `${out}/firststeps-2.png` });
   const r2 = await page.evaluate(() => { document.getElementById("firststeps").close(); for (const ev of ["lecture", "busk", "rallyStamp", "chosung"]) KRPG.emit(ev, {}); KRPG.emit("sitcomEnd", { fresh: true }); return { s: KRPG.firststeps.state, btn: document.getElementById("hx-firststeps")?.hidden }; });
-  if (!r2.s.finished2 || r2.btn === false) throw Error("second steps " + JSON.stringify(r2));
+  if (!r2.s.finished2 || r2.btn !== false) throw Error("second steps " + JSON.stringify(r2));
+  // 세 번째 걸음: 대학 생활
+  const r3 = await page.evaluate(() => { for (const ev of ["textReply", "clubJoin", "busRide", "sleep"]) KRPG.emit(ev, {}); const a = KRPG.firststeps.state.finished3; KRPG.emit("exam", { kind: "mock", grade: "B" }); return { a, s: KRPG.firststeps.state, btn: document.getElementById("hx-firststeps")?.hidden }; });
+  if (r3.a || !r3.s.finished3 || r3.btn === false) throw Error("third steps " + JSON.stringify(r3));
   if (errs.length) throw Error("errors: " + errs.join(" | "));
 };

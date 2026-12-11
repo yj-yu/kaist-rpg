@@ -1,9 +1,10 @@
 /* campus-firststeps.js: 첫걸음 안내. 관악 RPG의 tutorial(짧은 단계형 퀘스트 체인)을 줄여, 이번에 더한 퀘스트, NPC 기능을 차례로 맛보게 한다.
    - 다섯 걸음: 역할 고르기, 지나가는 사람과 이야기, 특수 인물 만나기, 오늘의 챌린지 열어 보기, 보물찾기 첫 쪽지.
    - 두 번째 걸음(첫걸음을 마친 뒤): 강의, 버스킹, 스탬프 랠리, 시트콤, 초성 퀴즈.
+   - 세 번째 걸음 "대학 생활"(두 번째 뒤): 문자 답장, 동아리 가입, 시내버스, 기숙사에서 자기, 모의고사.
    - 걸음은 순서 없이 실제 행동(이벤트)으로 체크한다. 걸음마다 20 XP, 다 하면 100 XP.
    - 내 생활 판의 "첫걸음". 다 끝내거나 "그만 보기"를 누르면 단추를 숨긴다.
-   저장 localStorage "kaist.firststeps.v1" {done:{id:1}, finished, hidden, done2, finished2}
+   저장 localStorage "kaist.firststeps.v1" {done:{id:1}, finished, hidden, done2, finished2, done3, finished3}
    API: KRPG.firststeps = { open(), state }  끄기: ?firststeps=0 */
 (function () {
   "use strict";
@@ -17,6 +18,14 @@
     { id: "daily", ev: "firstStepsDaily", t: ["📅 오늘의 챌린지 보기", "📅 Check today's challenges"], how: ["내 생활 판의 '오늘의 챌린지'", "'Daily challenges' in the My life menu"], go: () => K.daily?.open() },
     { id: "hunt", ev: "firstStepsHunt", t: ["🗺️ 보물찾기 첫 쪽지 찾기", "🗺️ Find the first treasure note"], how: ["수수께끼가 가리키는 건물에서 E", "Press E at the building the riddle points to"], go: () => K.cluehunt?.open() }
   ];
+  // 세 번째 걸음: 대학 생활(사람, 바깥, 생활)
+  const STEPS3 = [
+    { id: "text", ev: "textReply", t: ["💌 문자에 답장하기", "💌 Reply to a text"], how: ["만난 인물이 문자를 보내면 휴대폰(I)의 💌 문자", "When someone texts you, open 💌 Texts on your phone (I)"], go: () => K.texts?.open?.() },
+    { id: "club", ev: "clubJoin", t: ["🎪 동아리 가입하기", "🎪 Join a club"], how: ["휴대폰(I)의 🎪 동아리", "🎪 Clubs on your phone (I)"], go: () => K.clubs?.open?.() },
+    { id: "bus", ev: "busRide", t: ["🚌 시내버스로 대전 동네 가기", "🚌 Ride a city bus into Daejeon"], how: ["정류장에서 E, 또는 휴대폰의 🚌", "Press E at a stop, or 🚌 on your phone"], go: () => K.transit?.open?.() },
+    { id: "sleep", ev: "sleep", t: ["🛏️ 기숙사에서 하룻밤 자기", "🛏️ Sleep a night at the dorm"], how: ["기숙사 건물 옆에서 E(룸메이트가 말을 걸어요)", "Press E by a dorm (your roommate will chat)"] },
+    { id: "exam", ev: "exam", t: ["📝 모의고사 한 번 보기", "📝 Take a practice test"], how: ["강의 건물 카드의 📝 단추", "The 📝 button on a lecture building card"] }
+  ];
   // 두 번째 걸음: 첫걸음을 마친 뒤 새 놀거리 다섯
   const STEPS2 = [
     { id: "lecture", ev: "lecture", t: ["🎓 강의 하나 듣기", "🎓 Attend a lecture"], how: ["과목 건물(E6-1, E3, N4 등) 카드의 🎓 단추", "The 🎓 button on a course building's card (E6-1, E3, N4...)"], go: () => K.lectures?.note() },
@@ -26,8 +35,8 @@
     { id: "chosung", ev: "chosung", t: ["🔤 초성 퀴즈 한 판", "🔤 Play a name quiz"], how: ["놀거리의 초성 퀴즈", "Name quiz in Play"], go: () => K.chosung?.open() }
   ];
   const rec = v => v !== null && typeof v === "object" && !Array.isArray(v);
-  let S = { done: {}, finished: false, hidden: false, done2: {}, finished2: false };
-  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (rec(s)) S = { ...S, ...s, done: rec(s.done) ? s.done : {}, done2: rec(s.done2) ? s.done2 : {} }; } catch (_) {}
+  let S = { done: {}, finished: false, hidden: false, done2: {}, finished2: false, done3: {}, finished3: false };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (rec(s)) S = { ...S, ...s, done: rec(s.done) ? s.done : {}, done2: rec(s.done2) ? s.done2 : {}, done3: rec(s.done3) ? s.done3 : {} }; } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
 
   K.onBuilt(function () {
@@ -53,12 +62,25 @@
       const n = STEPS2.filter(s => S.done2[s.id]).length;
       if (n >= STEPS2.length) {
         S.finished2 = true; save(); K.rpg.addXP(END, L("두 번째 걸음 완료", "Second steps complete"));
-        K.toast?.("🎓 " + L("두 번째 걸음까지 다 마쳤어요! 이제 진짜 카이스트 사람.", "Second steps done! You're a real KAIST local now."), true);
-        hideButton();
+        K.toast?.("🎓 " + L("두 번째 걸음까지 다 마쳤어요! 👣에서 세 번째 걸음 '대학 생활'이 열렸어요.", "Second steps done! Third steps, 'Campus life', are open under 👣."), true);
       } else K.toast?.("✅ " + P(st.t) + L(`  (두 번째 걸음 ${n}/${STEPS2.length})`, `  (second steps ${n}/${STEPS2.length})`));
       render();
     }
     for (const s of STEPS2) K.on(s.ev, () => mark2(s.id));
+    function mark3(id) {
+      if (!S.finished2 || S.done3[id] || S.finished3) return;
+      S.done3[id] = 1; save();
+      const st = STEPS3.find(s => s.id === id);
+      K.rpg.addXP(XP, L("대학 생활", "Campus life"));
+      const n = STEPS3.filter(s => S.done3[s.id]).length;
+      if (n >= STEPS3.length) {
+        S.finished3 = true; save(); K.rpg.addXP(END, L("세 번째 걸음 완료", "Third steps complete"));
+        K.toast?.("🎓 " + L("세 번째 걸음까지 다 마쳤어요! 이제 진짜 카이스트 사람.", "Third steps done! You're a real KAIST local now."), true);
+        hideButton();
+      } else K.toast?.("✅ " + P(st.t) + L(`  (대학 생활 ${n}/${STEPS3.length})`, `  (campus life ${n}/${STEPS3.length})`));
+      render();
+    }
+    for (const s of STEPS3) K.on(s.ev, () => mark3(s.id));
     // 오늘의 챌린지 창, 보물찾기 첫 쪽지는 이벤트가 없어 여기서 감싼다
     setTimeout(() => {
       if (K.daily?.open) { const o = K.daily.open; K.daily.open = (...a) => { K.emit("firstStepsDaily"); return o(...a); }; }
@@ -80,9 +102,9 @@
     function render() {
       if (!dialog || !dialog.open) return;
       dialog.replaceChildren();
-      const two = S.finished, list = two ? STEPS2 : STEPS, done = two ? S.done2 : S.done;
+      const tier = S.finished2 ? 3 : S.finished ? 2 : 1, list = [STEPS, STEPS2, STEPS3][tier - 1], done = [S.done, S.done2, S.done3][tier - 1];
       const n = list.filter(s => done[s.id]).length;
-      const h = el("h2", null, "👣 " + (two ? L("두 번째 걸음", "Second steps") : L("첫걸음", "First steps"))); h.id = "firststeps-title";
+      const h = el("h2", null, "👣 " + [L("첫걸음", "First steps"), L("두 번째 걸음", "Second steps"), L("세 번째 걸음: 대학 생활", "Third steps: Campus life")][tier - 1]); h.id = "firststeps-title";
       const sub = el("p", "sub", L(`${n}/${list.length} 완료. 순서는 상관없어요. 걸음마다 ${XP} XP, 다 하면 ${END} XP.`, `${n}/${list.length} done, any order. ${XP} XP each, ${END} XP for all.`));
       const ul = el("ul");
       for (const s of list) {
@@ -93,7 +115,7 @@
         ul.append(li);
       }
       const row = el("div", "row");
-      if (!S.finished2) row.append(btn(L("그만 보기", "Hide"), () => { S.hidden = true; save(); hideButton(); dialog.close(); }));
+      if (!S.finished3) row.append(btn(L("그만 보기", "Hide"), () => { S.hidden = true; save(); hideButton(); dialog.close(); }));
       row.append(btn(L("닫기", "Close"), () => dialog.close()));
       dialog.append(h, sub, ul, row);
     }
@@ -107,7 +129,7 @@
       render();
     }
     function hideButton() { const b = document.getElementById("hx-firststeps"); if (b) b.hidden = true; }
-    if (K.addButton && !S.finished2 && !S.hidden) { K.addButton("firststeps", "👣", L("첫걸음", "First steps"), open); K.dock?.assign?.("firststeps", "me"); }
+    if (K.addButton && !S.finished3 && !S.hidden) { K.addButton("firststeps", "👣", L("첫걸음", "First steps"), open); K.dock?.assign?.("firststeps", "me"); }
     if (!S.finished && !S.hidden) setTimeout(() => { if (STEPS.some(s => !S.done[s.id])) K.toast?.("👣 " + L("내 생활 메뉴의 첫걸음에서 새 기능을 하나씩 해 보세요", "Try new features one by one in My life > First steps")); }, 20000);
     K.firststeps = { open, get state() { return S; } };
   });

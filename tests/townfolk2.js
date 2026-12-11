@@ -4,13 +4,13 @@ module.exports = async ({ browser, base, out }) => {
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); if (!sessionStorage.getItem("t2")) { sessionStorage.setItem("t2", 1); localStorage.removeItem("kaist.townfolk2.v1"); localStorage.setItem("kaist.townfolk.v1", JSON.stringify({ st: { noeun: 3 }, prog: {}, heart: { noeun: 4 }, chat: {} })); } } catch (_) {} });
   await page.goto(base + "index.html?gfx=low&busfast&daily=0", { waitUntil: "commit" });
-  await page.waitForFunction(() => window.KRPG && KRPG.townfolk2 && KRPG.townfolk2.list().length === 12 && KRPG.townfolk?.list().length && KRPG.transit && KRPG.bonds && KRPG.specials?.state, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.KRPG && KRPG.townfolk2 && KRPG.townfolk?.list().length && KRPG.transit && KRPG.bonds && KRPG.specials?.state, null, { timeout: 90000 });
   await page.evaluate(() => Promise.all([KRPG.bonds.load?.(), KRPG.transit.load?.()]));
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
   await page.evaluate(() => { const P = KRPG.player.pos; P.x = 168.7 + 3; P.z = 540.8; });
   const r = await page.evaluate(() => KRPG.transit.ride("noeun"));
   if (!r.ok) throw Error("ride " + JSON.stringify(r));
-  await page.waitForFunction(() => KRPG.townfolk.spot("noeun"), null, { timeout: 30000 });
+  await page.waitForFunction(() => KRPG.townfolk.spot("noeun") && KRPG.townfolk2.list().length === 12, null, { timeout: 30000 });
   await page.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); const s = KRPG.townfolk.spot("noeun"), P = KRPG.player.pos; P.x = s.x + 2; P.z = s.z; });
   await page.waitForFunction(() => KRPG.townfolk.near()?.id === "noeun", null, { timeout: 10000 });
   const top = () => page.evaluate(() => { const xs = KRPG.interactors.map(i => { try { return [i.priority || 0, i.prompt?.()]; } catch (e) { return [0, null]; } }).filter(x => x[1]); xs.sort((a, b) => b[0] - a[0]); return xs[0]?.[1]; });

@@ -29,6 +29,7 @@ module.exports = async ({ browser, base, out }) => {
   if (!pr.some(t => /자기|Sleep/.test(t))) throw Error("sleep prompt " + dorm + " " + pr);
   await page.evaluate(() => KRPG.life.sleep());
   if (!(await page.evaluate(() => KRPG.life.need("energy")) >= 20)) throw Error("sleep energy");
+  await page.evaluate(() => { KRPG.closeCard?.(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
   await page.click("#life-row");
   await page.waitForSelector("#life[open] progress[data-need=hunger]");
   await page.screenshot({ path: `${out}/life.png` });
