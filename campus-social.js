@@ -177,7 +177,7 @@ window.KRPG.onBuilt(K => {
     if (++warmFrames > 3) { K.scene.remove(warmSprite); K.scene.remove(warmBeam); }
   });
   K.on("netSocial", m => {
-    if (m.kind === "emote" && Number.isInteger(m.e) && EMOTES[m.e]) { bubble(m.id, "emote", m.e); wave(m.id, m.e); }
+    if (m.kind === "emote" && Number.isInteger(m.e) && EMOTES[m.e]) { bubble(m.id, "emote", m.e); wave(m.id, m.e); K.emit("peerEmote", { id: m.id, e: m.e }); }
     else if (m.kind === "ping" && Number.isFinite(m.x) && Number.isFinite(m.z)) {
       const name = String(m.name || L("누군가", "Someone")).slice(0, 20), d = Math.round(Math.hypot(m.x - K.player.pos.x, m.z - K.player.pos.z));
       setPing(m.id, name, m.x, m.z); K.audio?.blip(660, .12, "triangle", .06, 990);

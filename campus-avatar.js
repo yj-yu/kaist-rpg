@@ -1017,7 +1017,7 @@
    else if(r.kind!=="peer"&&Math.abs(host.userData.armL?.rotation.x||0)>1.2)clip="punchL";
    else if(r.kind==="peer"&&host.userData.avatarHit)clip="hit";
    // 고정 인물이 인사를 청하면(userData.avatarWave = 끝나는 performance.now() 시각) 손을 흔든다
-   else if(r.kind!=="peer"&&r.speed<.35&&host.userData.avatarWave>performance.now())clip="wave";
+   else if(r.speed<.35&&host.userData.avatarWave>performance.now())clip="wave";
    // KAIST walking is 7.5 m/s and shown as a jog; net.js's 9 m/s threshold still separates the sprint.
    // Interpolated displacement still gates motion so a blocked/settled peer does not run in place.
    else if(r.kind==="peer"&&r.speed>.35){
@@ -1128,6 +1128,9 @@
 
   /* ---------- 꾸미기 창 ---------- */
   let wavePending=0;
+  // 감정표현 👋(campus-social 0번): 내가 띄우면 내 캐릭터가, 친구가 띄우면 친구 캐릭터가 손을 흔든다(서 있을 때)
+  K.on?.("emoteSent",i=>{if(i===0)wavePending=1.6;});
+  K.on?.("peerEmote",m=>{const pm=m&&m.e===0&&K.net?.peers?.get(m.id)?.mesh;if(pm)pm.userData.avatarWave=performance.now()+1600;});
   const css=document.createElement("style");css.textContent=`
 #avatar-wardrobe{box-sizing:border-box;margin:0;inset:auto 16px 16px auto;position:fixed;width:min(380px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:16px 16px 12px;border:1px solid #8391a4;border-radius:14px;background:var(--panel,#f6f8fbf2);color:var(--ink,#243047);font:14px system-ui;box-shadow:0 10px 30px #0004;backdrop-filter:blur(10px)}
 #avatar-wardrobe::backdrop{background:transparent}
