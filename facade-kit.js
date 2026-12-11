@@ -22,6 +22,7 @@
     for (const B of K.buildings) {
       const b = B.b;
       if (b.district == null || (b.style !== "housing" && b.style !== "shop")) continue;
+      if (window.KaistRealismProfile?.(b)) continue; // 건물별 기록으로 따로 그린 건물
       const p = B.p, floors = Math.max(1, b.fl | 0);
       if (!p || p.length < 3 || floors < 2) continue;
       const rand = Kit.rng((typeof b.osm === "string" ? [...b.osm].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) : (b.osm || B.i)) >>> 0);
