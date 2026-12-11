@@ -65,7 +65,7 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 ### 퀘스트, NPC 묶음 (2026-12-11)
 관악 모듈을 KRPG API로 다시 만든 것. 모두 새 파일, 저장은 각자 localStorage, `?이름=0`으로 끈다. 시험은 `tests/<이름>.js`.
 - `KRPG.interactors`(ui.js): `{prompt(), interact()}`를 넣으면 E 안내와 상호작용에 붙는다.
-- `campus-daily.js` 오늘의 챌린지, `campus-specials.js` + `content/special-npcs.json` 특수 인물 12명(시간대 출몰, 친밀도, 부탁), `campus-cluehunt.js` 주간 보물찾기, `campus-festival.js` 실제 날짜 축제 달력, `campus-chatter.js` 보행자 말 걸기(combat.js `person.chat` 멈춤), `campus-role.js` 역할 고르기와 역할별 이야기.
+- `campus-daily.js` 오늘의 챌린지, `campus-specials.js` + `content/special-npcs.json` 특수 인물 18명(시간대 출몰, 친밀도, 부탁), `campus-cluehunt.js` 주간 보물찾기, `campus-festival.js` 실제 날짜 축제 달력, `campus-chatter.js` 보행자 말 걸기(combat.js `person.chat` 멈춤), `campus-role.js` 역할 고르기와 역할별 이야기.
 - 길 안내는 `K.gwanakUI.guideToStop({x,z,name,en})`.
 
 ## campus.json 스키마 (관악 RPG와 같음)
