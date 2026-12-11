@@ -47,38 +47,63 @@
     return i * 65536 + j;
   }
 
+  // Repeat one small window texture on the shell, including the distant tiles.
+  // The existing geometry still adds projecting shopfronts close to the player.
+  const windowMaps = new WeakMap();
+  function windowMap(T) {
+    if (windowMaps.has(T)) return windowMaps.get(T);
+    const side = 32, rgba = new Uint8Array(side * side * 4);
+    for (let y=0; y<side; y++) for (let x=0; x<side; x++) {
+      const i = (y*side+x)*4, pane = x>=6 && x<=25 && y>=7 && y<=25;
+      const frame = pane && (x===6 || x===25 || y===7 || y===25 || x===16);
+      const tint = frame ? [125,136,142] : pane ? [103+y*2,146+y,175+y] : [255,255,255];
+      rgba.set([...tint,255],i);
+    }
+    const map = new T.DataTexture(rgba,side,side);
+    map.colorSpace = T.SRGBColorSpace;
+    map.wrapS = map.wrapT = T.RepeatWrapping;
+    map.magFilter = T.LinearFilter;
+    map.minFilter = T.LinearMipmapLinearFilter;
+    map.generateMipmaps = true;
+    map.needsUpdate = true;
+    windowMaps.set(T,map);
+    return map;
+  }
+
   function batch() {
-    const position = [], normal = [], color = [], index = [];
-    function vertex(x, y, z, nx, ny, nz, tint) {
+    const position = [], normal = [], color = [], uv = [], index = [];
+    function vertex(x, y, z, nx, ny, nz, tint, u = 0, v = 0) {
       const i = position.length / 3;
       position.push(x, y, z);
       normal.push(nx, ny, nz);
       color.push(tint.r, tint.g, tint.b);
+      uv.push(u,v);
       return i;
     }
-    function finish(T, name, roughness) {
+    function finish(T, name, roughness, map = null) {
       if (!index.length) return null;
       const g = new T.BufferGeometry();
       g.setAttribute("position", new T.Float32BufferAttribute(position, 3));
       g.setAttribute("normal", new T.Float32BufferAttribute(normal, 3));
       g.setAttribute("color", new T.Float32BufferAttribute(color, 3));
+      if (map) g.setAttribute("uv", new T.Float32BufferAttribute(uv, 2));
       g.setIndex(index);
       g.computeBoundingSphere();
-      const mesh = new T.Mesh(g, new T.MeshStandardMaterial({vertexColors: true, roughness}));
+      const mesh = new T.Mesh(g, new T.MeshStandardMaterial({vertexColors: true, roughness, map}));
       mesh.name = name;
       return mesh;
     }
     return {vertex, index, finish};
   }
 
-  function edgePanel(out, edge, start, end, bottom, top, offset, tint) {
+  function edgePanel(out, edge, start, end, bottom, top, offset, tint, u = 0, v = 0) {
     const {x, z, ux, uz, nx, nz} = edge;
     const ax = x + ux * start + nx * offset, az = z + uz * start + nz * offset;
     const bx = x + ux * end + nx * offset, bz = z + uz * end + nz * offset;
     const i = out.vertex(ax, bottom, az, nx, 0, nz, tint);
-    out.vertex(ax, top, az, nx, 0, nz, tint);
-    out.vertex(bx, top, bz, nx, 0, nz, tint);
-    out.vertex(bx, bottom, bz, nx, 0, nz, tint);
+    out.vertex(ax, top, az, nx, 0, nz, tint, 0, v);
+    out.vertex(bx, top, bz, nx, 0, nz, tint, u, v);
+    out.vertex(bx, bottom, bz, nx, 0, nz, tint, u, 0);
     out.index.push(i, i + 1, i + 2, i, i + 2, i + 3);
   }
 
@@ -104,46 +129,13 @@
     return true;
   }
 
-  function addFacade(out, outer, front, b, seed, facade, grade, bodyHeight, palette, budget) {
-    const floors = Math.min(80, Math.max(1, Math.round(b.fl || bodyHeight / 3.4)));
-    const floorHeight = bodyHeight / floors;
-    const glass = palette(facade.glass);
-    const lintel = palette(0x9ca8a5);
-    const awning = palette(SHOP_FRONTS[seed % SHOP_FRONTS.length]);
-    const isShop = b.style === "shop";
-    const isUtility = b.style === "utility";
-    // A per-tile limit prevents a cluster of apartment towers from growing unbounded.
-    const rowStep = Math.max(1, Math.ceil(floors / 18));
-    for (const edge of outer) {
-      if (edge.length < 2.1 || floorHeight < 1.85 || budget <= 0) continue;
-      const margin = Math.min(.8, edge.length * .12);
-      const usable = edge.length - 2 * margin;
-      const bays = Math.max(1, Math.min(28, Math.round(usable / facade.bay)));
-      const bay = usable / bays;
-      let firstFloor = 0;
-      if (edge === front && isShop && usable > 3 && floorHeight >= 2.5) {
-        edgePanel(out, edge, margin, edge.length - margin, grade + .27, grade + floorHeight * .69, .024, glass);
-        edgePanel(out, edge, margin, edge.length - margin, grade + floorHeight * .72, grade + floorHeight * .93, .05, awning);
-        budget -= 2;
-        firstFloor = 1;
-        for (let i = 1; i < bays && budget > 0; i++) {
-          const center = margin + i * bay;
-          edgePanel(out, edge, center - .045, center + .045, grade + .27, grade + floorHeight * .69, .045, lintel);
-          budget--;
-        }
-      }
-      for (let floor = firstFloor; floor < floors && budget > 0; floor += rowStep) {
-        const sill = grade + (floor + (isUtility ? .55 : .23)) * floorHeight;
-        const head = grade + (floor + .81) * floorHeight;
-        for (let i = 0; i < bays && budget > 0; i++) {
-          const left = margin + (i + (1 - facade.opening) / 2) * bay;
-          const right = left + facade.opening * bay;
-          edgePanel(out, edge, left, right, sill, head, .024, glass);
-          budget--;
-        }
-      }
-    }
-    return budget;
+  function addShopFront(out, edge, seed, facade, grade, floorHeight, palette) {
+    if (edge.length < 4 || floorHeight < 2.5) return;
+    const margin = Math.min(.8,edge.length*.12);
+    const end = edge.length-margin;
+    edgePanel(out,edge,margin,end,grade+.27,grade+floorHeight*.69,.024,palette(facade.glass));
+    edgePanel(out,edge,margin,end,grade+floorHeight*.72,grade+floorHeight*.93,.12,
+      palette(SHOP_FRONTS[seed % SHOP_FRONTS.length]));
   }
 
   window.KaistDaejeonBuildings = function (K, tileBuildings, hAt, detail) {
@@ -155,7 +147,6 @@
       if (!paletteCache.has(hex)) paletteCache.set(hex, new T.Color(hex));
       return paletteCache.get(hex);
     };
-    let detailBudget = detail ? (K.tier === "low" ? 4500 : 9000) : 0;
 
     for (const b of tileBuildings) {
       const p = polygon(b.p, true);
@@ -186,13 +177,16 @@
       const roof = palette(facade.roof);
       if (!addRoof(T, shell, p, holes, top, roof)) continue;
       const wallTop = top - Math.min(.22, b.h * .07);
+      const floors = Math.min(80,Math.max(1,Math.round(b.fl || b.h/3.4)));
       for (const edge of outer.concat(...holes.map(edgesOf))) {
-        edgePanel(shell, edge, 0, edge.length, base, wallTop, 0, wall);
-        edgePanel(shell, edge, 0, edge.length, wallTop, top, 0, roof);
+        edgePanel(shell,edge,0,edge.length,base,grade,0,wall);
+        const bays = edge.length < 2 ? 0 : Math.max(1,Math.round(edge.length/facade.bay));
+        edgePanel(shell,edge,0,edge.length,grade,wallTop,0,wall,bays,bays ? floors : 0);
+        edgePanel(shell,edge,0,edge.length,wallTop,top,0,roof);
       }
-      if (detailBudget > 2 && outer.length) {
+      if (detail && b.style === "shop") {
         const front = outer.reduce((best, edge) => edge.length > best.length ? edge : best);
-        detailBudget = addFacade(details, outer, front, b, seed, facade, grade, b.h, palette, detailBudget);
+        addShopFront(details,front,seed,facade,grade,b.h/floors,palette);
       }
       const building = {
         b, i: b.id, p, holes, box: [x0, z0, x1, z1], base, y0: base, top,
@@ -208,7 +202,7 @@
       }
     }
 
-    const solids = shell.finish(T, "daejeon-building-shells", .9);
+    const solids = shell.finish(T, "daejeon-building-shells", .9, windowMap(T));
     if (solids) {
       solids.receiveShadow = detail && !!K.renderer?.shadowMap.enabled;
       mesh.add(solids);
