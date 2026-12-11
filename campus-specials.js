@@ -109,6 +109,16 @@
     });
 
     // 부탁: 건물 방문은 기존 visit 이벤트(E로 건물 카드 열기)로 센다
+    function requestStop(n) {
+      if (n.quest?.kind !== "visit" || S.done[n.id] || !(n.id in S.q)) return null;
+      const step = S.q[n.id], code = n.quest.sites[step], building = byCode.get(code);
+      if (!building) return null;
+      return {step, building, label: code + " " + bname(code)};
+    }
+    function progressText(n, stop) {
+      const progress = stop.step + "/" + n.quest.sites.length;
+      return L("방문 " + progress + " / 다음 목적지 " + stop.label, "Visited " + progress + " / Next stop " + stop.label);
+    }
     function complete(n) {
       S.done[n.id] = 1; delete S.q[n.id]; S.aff[n.id] = (S.aff[n.id] || 0) + 3; save();
       R.addXP(n.quest.xp || 80, L("특수 인물 부탁", "Special request") + ": " + P(n.name));
@@ -159,8 +169,8 @@
             else { say.textContent = P(q.wrong || ["다시 생각해 보자.", "Think again."]); }
           })));
         } else if (n.id in S.q) {
-          const k = S.q[n.id] | 0;
-          say.append(el("br"), el("br"), document.createTextNode("📌 " + L(`부탁 진행 ${k}/${q.sites.length}: ${bname(q.sites[k])}에 가서 E로 건물을 살펴보자.`, `Request ${k}/${q.sites.length}: go to ${bname(q.sites[k])} and press E at the building.`)));
+          const stop = requestStop(n);
+          if (stop) say.append(el("br"), el("br"), document.createTextNode("📌 " + progressText(n, stop)));
           row.append(btn(L("부탁 그만두기", "Drop request"), () => { delete S.q[n.id]; save(); render(); }));
         } else {
           row.append(btn("🙋 " + L("부탁 들어 보기", "Hear the request"), () => {
@@ -193,7 +203,8 @@
         if (S.met[n.id]) {
           li.append(el("strong", null, n.emoji + " " + P(n.name) + "  "), el("span", "hearts", hearts(n.id)));
           li.append(el("div", "tag", n.spots.map(s => bname(s.b) + " " + hh(s.h[0]) + "~" + hh(s.h[1])).join(", ")));
-          const qs = S.done[n.id] ? "✅ " + P(n.quest?.gift) : n.id in S.q ? "📌 " + L("부탁 진행 중", "Request in progress") : "";
+          const stop = requestStop(n);
+          const qs = S.done[n.id] ? "✅ " + P(n.quest?.gift) : stop ? "📌 " + progressText(n, stop) : "";
           if (qs) li.append(el("div", "tag", qs));
           // 지금 있는 자리, 없으면 다음에 나타날 자리로 길 안내
           const h = hourNow(), s = n.at || n.spots.slice().sort((x, y) => ((x.h[0] - h + 24) % 24) - ((y.h[0] - h + 24) % 24))[0];
