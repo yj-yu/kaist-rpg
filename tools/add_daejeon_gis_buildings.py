@@ -83,6 +83,7 @@ tree, rtree = STRtree(ours), STRtree(roads)
 print('existing', len(ours), 'road bands', len(roads))
 
 added, stats = [], Counter()
+seen = {}
 r = shapefile.Reader(a.shp, encoding='cp949', encodingErrors='replace')
 for sr in r.iterShapeRecords(fields=['A9', 'A16', 'A21', 'A26']):
     s = sr.shape
@@ -121,7 +122,11 @@ for sr in r.iterShapeRecords(fields=['A9', 'A16', 'A21', 'A26']):
     if key not in tiles:
         stats['no tile'] += 1
         continue
-    tiles[key]['b'].append({'id': 'gis:' + (rec['A21'] or str(len(added))), 'p': ext, 'c': [round(cx, 1), round(cz, 1)],
+    gid = 'gis:' + (rec['A21'] or str(len(added)))
+    seen[gid] = seen.get(gid, 0) + 1
+    if seen[gid] > 1:  # multipart buildings share one A21
+        gid += f'#{seen[gid]}'
+    tiles[key]['b'].append({'id': gid, 'p': ext, 'c': [round(cx, 1), round(cz, 1)],
                             'h': h, 'style': st, 'fl': fl, 'heightSource': 'gis'})
     added.append(g)
     stats['added'] += 1
@@ -136,6 +141,7 @@ if not a.dry_run:
         if open(path).read() != text:
             open(path, 'w').write(text)
             n += 1
+    index['counts']['buildings'] = sum(len(t['b']) for t in tiles.values())
     index['gisBuildings'] = {'tool': 'tools/add_daejeon_gis_buildings.py', 'source': 'AL_D010_30_20261209',
                              'license': '공공데이터포털 국토교통부_GIS건물통합정보, 이용허락범위 제한 없음', **stats}
     open(os.path.join(a.dir, 'index.json'), 'w').write(json.dumps(index, ensure_ascii=False, separators=(',', ':')))
