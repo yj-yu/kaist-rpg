@@ -206,10 +206,10 @@ window.KaistDistrictBuildings = function(K) {
   material.onBeforeRender=()=>{shopNight.value=1-Math.min(1,K.sun.intensity/.78);};
   material.onBeforeCompile=s=>{
     s.uniforms.streetAtlas={value:texture};s.uniforms.detailSheet={value:detailTexture};s.uniforms.detailLoaded=detailLoaded;s.uniforms.shopNight=shopNight;
-    const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float glassEdge;varying float streetLight;\n";
+    const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float glassEdge;varying float streetLight;varying float streetWall;\n";
     s.vertexShader="attribute float lampSpill;attribute float tileId;uniform float detailLoaded;"+varyings+s.vertexShader;
     s.vertexShader=s.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
-      streetUv=uv;glassEdge=0.;streetMode=0.;streetLight=lampSpill;
+      streetUv=uv;glassEdge=0.;streetMode=0.;streetLight=lampSpill;streetWall=1.-abs(normal.y);
       vec2 grid=vec2(8.,4.);
       float tile=tileId;
       if(tile>=32. && detailLoaded>.5){
@@ -235,11 +235,20 @@ window.KaistDistrictBuildings = function(K) {
       vec2 coord=streetRect.xy+fract(streetUv)*streetRect.zw;
       vec2 dx=dFdx(streetUv)*streetRect.zw,dy=dFdy(streetUv)*streetRect.zw;
       vec3 ink=streetMode>.5?textureGrad(detailSheet,coord,dx,dy).rgb:textureGrad(streetAtlas,coord,dx,dy).rgb;
+      vec3 inkSoft=streetMode>.5?textureGrad(detailSheet,coord,dx*3.,dy*3.).rgb:textureGrad(streetAtlas,coord,dx*3.,dy*3.).rgb;
       if(streetMode>1.5 && streetMode<3.5)ink=mix(ink,vec3(.38,.48,.53),glassEdge);
       diffuseColor.rgb*=ink;`);
     s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`
       outgoingLight+=diffuseColor.rgb*streetLight*shopNight*vec3(.74,.64,.47);
       if(streetMode>2.5)outgoingLight+=diffuseColor.rgb*shopNight*vec3(.79,.71,.60);
+      // 밤에는 창(어둡고 푸른 유리 픽셀) 몇 칸에 불을 켠다. 칸마다 해시로 정해 깜박이지 않는다.
+      if(shopNight>.05 && streetWall>.9 && streetMode<2.5){
+        float lum=dot(inkSoft,vec3(.3,.59,.11));
+        float glass=smoothstep(.5,.3,lum)*smoothstep(-.08,.01,inkSoft.b-inkSoft.r);
+        vec2 cell=mod(floor(streetUv)+floor(streetRect.xy*64.),97.);
+        float lit=step(.62,fract(sin(dot(cell,vec2(12.9898,78.233)))*437.5453));
+        outgoingLight=mix(outgoingLight,vec3(1.,.74,.42)*(.55+.45*dot(inkSoft,vec3(.33))),glass*lit*shopNight);
+      }
       #include <opaque_fragment>`);
   };
   function buf(){return {pos:[],uv:[],rgb:[],tile:[],index:[]};}

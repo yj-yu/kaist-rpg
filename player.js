@@ -194,8 +194,11 @@
       // Complete legacy building outlines can extend past their extraction bounds.
       return inLegacyTerrain(x,z) ? legacyBlocked(x,z,allowWater,previousGroundY) : !!K.buildingAt(x,z,true);
     }
+    const campusBlocked = (x,z,allowWater=false,previousGroundY) => !insideWorld(x,z) ||
+      legacyBlocked(x,z,allowWater,previousGroundY);
     const blocked = (x,z,allowWater=false,previousGroundY) => cityOrigin ? cityBlocked(x,z,allowWater,previousGroundY)
-      : !insideWorld(x,z) || legacyBlocked(x,z,allowWater,previousGroundY);
+      : campusBlocked(x,z,allowWater,previousGroundY);
+    P.campusBlocked=campusBlocked;
     P.blocked = blocked;
     function findLanding(x0, z0, obstruction = blocked) {
       if (!obstruction(x0, z0) && !strandedIsland(x0, z0)) return [x0, z0];
@@ -535,7 +538,7 @@
       const y=cityFloor(x,z);
       if(!Number.isFinite(y))return false;
       clearInput();resetJump();
-      pendingIndoorRestore=null;checkSpawn=false;
+      pendingIndoorRestore=pendingCityRestore=null;checkSpawn=false;
       cityOrigin={x,z};P.cityEntryPending=false;saveT=0;
       eyeLevel=false;lobbyEye=0;P.speed=0;
       P.pos.set(x,y,z);
@@ -582,7 +585,9 @@
     // A mobile background transition may stop animation frames immediately.
     addEventListener("pagehide", savePosition);
     document.addEventListener("visibilitychange", () => { if (document.hidden) savePosition(); });
-    const footBlocked = (x, z) => blocked(x, z, !!K.waterbirds?.possessed, P.pos.y - jumpHeight) || ((!cityOrigin || inLegacyTerrain(x,z)) && K.vehicles.occupiedAt(x, z));
+    const footBlocked = (x,z) => blocked(x,z,!!K.waterbirds?.possessed,P.pos.y-jumpHeight) ||
+      (cityOrigin && K.vehicles.cityOccupiedAt?.(x,z)) ||
+      ((!cityOrigin || inLegacyTerrain(x,z)) && K.vehicles.occupiedAt(x,z));
     function walk(input, seconds) {
       const length = Math.hypot(input.x, input.z);
       if (length <= .05 || seconds <= 0) return;

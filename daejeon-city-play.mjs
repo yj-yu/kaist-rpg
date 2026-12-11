@@ -34,13 +34,14 @@ export async function enter(K, id) {
     await Promise.all([
       import(asset("daejeon-city-mask.js")),
       import(asset("daejeon-city-stream.js")),
+      import(asset("daejeon-city-facades.js")),
       import(asset("daejeon-terrain.js"))
     ]);
     const terrain = await window.KaistCityTerrain.load();
     const heightAt = terrain.bind(K);
     const manifestURL = asset("content/daejeon/manifest.json");
     stream = await window.KaistCityStream.create(K, {
-      manifestURL, terrain, heightAt, mask: window.KaistCityMask
+      manifestURL, terrain, heightAt, facades: window.KaistCityFacades, mask: window.KaistCityMask
     });
     const spawn = stream.manifest.preview?.find(place => place.id === id);
     if (!spawn || !Number.isFinite(spawn.x) || !Number.isFinite(spawn.z)) {
@@ -55,6 +56,7 @@ export async function enter(K, id) {
     };
     K.cityWalk = city;
     if (!K.player.enterCity(spawn.x, spawn.z)) throw Error("District entry is unavailable");
+    K.vehicles.parkCityCar?.(spawn);
     K.onFrame(() => stream.update(K.player.pos.x, K.player.pos.z));
     showDistrict(L(spawn.label, spawn.en), new URL(stream.manifest.licenseFile, manifestURL));
     return true;
