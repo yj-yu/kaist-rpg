@@ -31,7 +31,7 @@
  const V=(x,y,z)=>new T.Vector3(x,y??x,z??x);
  const PROP=qs.get("avatarprop")==="real"?null:[[/^Head$/,V(1.28)],[/^UpperLeg[LR]$/,V(1.1,.95,1.1)],[/^UpperArm[LR]$/,V(1.12,1,1.12)]];
  const reshape=inst=>{for(const [b,v] of inst.shape)b.scale.copy(v);};
- const tick=(inst,dt)=>{restoreSeat(inst);restoreStride(inst);inst.mixer.update(dt);reshape(inst);stride(inst);hatHair(inst);outerShell(inst);};
+ const tick=(inst,dt)=>{restoreSeat(inst);restoreStride(inst);inst.mixer.update(dt);reshape(inst);stride(inst);if(inst.lookAt!==undefined)lookHead(inst,dt);hatHair(inst);outerShell(inst);};
  // 발 미끄러짐 줄이기. 원본 걷기, 달리기 동작은 한 주기에 발이 1.2m/s, 2.8m/s(여자 몸 .94, 2.2)만큼만 땅을 민다.
  // 게임 속도(걷기 7.5, 달리기 14)를 따라가도록 빠르기를 올리고, 빠를수록 허벅지와 무릎 흔들림을 키워 보폭을 늘린다.
  // 보통 이동(7.5m/s)은 사람 걸음의 세 배쯤이라 걷기 동작으로는 끝까지 미끄러진다. 그래서 JOG보다 빠르면 달리기 동작을
@@ -715,6 +715,19 @@
  // 이 리그의 발 뼈(FootL/R)는 다리 사슬이 아니라 Root에 바로 붙은 목표점이라, 허벅지만 돌리면 발과 정강이가 떨어진다.
  // 그래서 발 목표를 엉덩이 기준 앞뒤로 늘리고, 허벅지와 정강이를 두 뼈 IK로 그 발에 다시 맞춘다.
  const sv=new T.Vector3(),sa=new T.Vector3(),sb=new T.Vector3(),sc=new T.Vector3(),sd=new T.Vector3(),sf=new T.Vector3(),sq=new T.Quaternion(),sr=new T.Quaternion();
+ // 고개 돌리기: inst.lookAt(월드 좌표 또는 null)을 향해 머리 뼈를 세로축으로 돌린다. 몸 앞 ±100도 안만, 고개는 ±55도까지, 부드럽게.
+ const _lq=new T.Quaternion(),_lp=new T.Quaternion(),_lv=new T.Vector3(),_lu=new T.Vector3(0,1,0);
+ function lookHead(inst,dt){
+  const h=inst.head||(inst.head=inst.model.getObjectByName("Head"));if(!h?.parent)return;
+  let want=0;const t=inst.lookAt;
+  if(t){inst.wrapper.updateWorldMatrix(true,false);_lv.copy(t);inst.wrapper.worldToLocal(_lv);const a=Math.atan2(_lv.x,_lv.z);if(Math.abs(a)<1.75&&Math.hypot(_lv.x,_lv.z)>.3)want=Math.max(-.95,Math.min(.95,a));}
+  inst.lookYaw=(inst.lookYaw||0)+(want-(inst.lookYaw||0))*Math.min(1,dt*5);
+  if(Math.abs(inst.lookYaw)<1e-3)return;
+  h.parent.getWorldQuaternion(_lp);inst.wrapper.getWorldQuaternion(_lq);
+  // 몸(wrapper)의 위 방향을 축으로: 부모 좌표로 옮겨 머리 회전 앞에 곱한다
+  _lv.copy(_lu).applyQuaternion(_lq).applyQuaternion(_lp.invert());
+  h.quaternion.premultiply(_lq.setFromAxisAngle(_lv.normalize(),inst.lookYaw));
+ }
  function restoreStride(inst){
   const st=inst.strideState;if(!st?.active)return;
   for(const [o,v] of st.saved)(v.isQuaternion?o.quaternion:o.position).copy(v);
@@ -880,7 +893,7 @@
    if(opened.length&&!classic)K.toast?.(L("새 옷이 열렸어요! 내 생활 → 꾸미기에서 입어 보세요.","New outfits unlocked! Try them in My life → Wardrobe."));});
 
   /* 다른 사람들 */
-  const dressed=new Map(),loading=new Map(),scratch=new T.Vector3();let wanted=new Set(),choose=0;
+  const dressed=new Map(),loading=new Map(),scratch=new T.Vector3(),lookPlayer=new T.Vector3(),lookNpc=new T.Vector3();let wanted=new Set(),choose=0;
   const colorHex=rig=>{const c=rig?.userData?.body?.material?.color;return c?"#"+c.getHexString():undefined;};
   function lookOf(c){
    if(c.kind==="peer")return decode(c.obj.pose?.look)||seeded(c.obj.id,colorHex(c.host));
@@ -979,6 +992,8 @@
    const v=Math.hypot(scratch.x-r.last.x,scratch.z-r.last.z)/Math.max(dt,1e-3);r.last.copy(scratch);
    r.speed+=(Math.min(v,20)-r.speed)*Math.min(1,dt*6);
    const seat=seatAmount(host);host.userData.figure.visible=false;
+   // 가까이 온 플레이어를 바라본다(친구 캐릭터는 그쪽 고개를 따르지 않으므로 빼고)
+   if(r.kind!=="peer"&&typeof P!=="undefined"){const d=Math.hypot(scratch.x-P.pos.x,scratch.z-P.pos.z);r.inst.lookAt=d<6&&!K.vehicles?.active?lookNpc.set(P.pos.x,P.pos.y+1.55,P.pos.z):null;}
    // 제자리에서 몸을 돌리면(인물이 나를 돌아볼 때) 발을 떼며 돈다. 도는 빠르기(rad/s)를 부드럽게 잰다.
    const e=host.matrixWorld?.elements,yaw=e?Math.atan2(e[8],e[10]):0;let dy=r.yaw==null?0:yaw-r.yaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));r.yaw=yaw;
    r.turn=(r.turn||0)+(Math.abs(dy)/Math.max(dt,1e-3)-(r.turn||0))*Math.min(1,dt*8);
@@ -1063,6 +1078,9 @@
      if(perch&&clip==="idle"&&w){player.perched=true;w.position.y=base;play(player,"idle",1,playerHost);tick(player,dt);sit(player,1);
       const hip=player.bones.UpperLegL;if(hip){w.updateMatrixWorld(true);const y=hip.getWorldPosition(sv).y;w.position.y=base+(perch.y+.07-y)/Math.max(.001,playerHost.scale.y);}}
      else{if(player.perched){player.perched=false;w.position.y=base;}
+     // 서 있거나 천천히 걸을 때 5m 안 사람(입힌 인물, 친구)을 바라본다
+     {let best=null,bd=5;if(P.speed<4&&!K.vehicles?.active&&typeof dressed!=="undefined")for(const rec of dressed.values()){if(rec.kind==="crowd"||!rec.host)continue;rec.host.getWorldPosition(scratch);const d=Math.hypot(scratch.x-P.pos.x,scratch.z-P.pos.z);if(d<bd){bd=d;best=rec;}}
+      player.lookAt=best?lookPlayer.copy(best.host.getWorldPosition(scratch)).setY(scratch.y+1.55):null;}
      play(player,clip,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,clip==="death"?0:seatAmount(playerHost));}
     }
    }
