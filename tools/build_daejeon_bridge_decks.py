@@ -74,8 +74,21 @@ def length(p):
 
 
 roads = {}
+runs = {}
 for rid, fs in frags.items():
+    # A source road cut by a bridge (tools/add_daejeon_ngii_bridges.py) leaves a gap in offset:
+    # each contiguous run is its own road here, so the bridge ends become nodes.
     fs.sort(key=lambda r: r.get('offset', 0))
+    k, run = 0, [fs[0]]
+    for r in fs[1:]:
+        prev = run[-1]
+        if r.get('offset', 0) - (prev.get('offset', 0) + length(prev['p'])) > 1.0 and math.dist(prev['p'][-1], r['p'][0]) > 1.0:
+            runs[rid if not k else f'{rid}@{k}'] = run
+            k, run = k + 1, [r]
+        else:
+            run.append(r)
+    runs[rid if not k else f'{rid}@{k}'] = run
+for rid, fs in runs.items():
     first, last = fs[0], fs[-1]
     roads[rid] = {
         'id': rid, 'frags': fs, 'bridge': bool(first.get('sourceFlags', 0) & 1), 't': first['t'],
