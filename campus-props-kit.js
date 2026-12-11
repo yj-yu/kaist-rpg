@@ -105,6 +105,7 @@
   P.solid = function (K, boxes) {
     if (!grid) {
       grid = new Map();
+      K.propBlocksStep = crossesSolid;
       const lookup = K.buildingAt;
       K.buildingAt = (x, z, pedestrian = false) => lookup(x, z, pedestrian) || (pedestrian && hit(x, z) ? SOLID : null);
     }
@@ -124,6 +125,25 @@
       // 로컬 축: x = (cos, -sin), z = (sin, cos) (게임 yaw 회전)
       const dx = x - b.x, dz = z - b.z, u = dx * b.c - dz * b.s, v = dx * b.s + dz * b.c;
       if (Math.abs(u) < b.hw && Math.abs(v) < b.hd) return true;
+    }
+    return false;
+  }
+  // Sweep the player's step against nearby boxes, including thin shelter panels.
+  function crossesSolid(x, z, nx, nz) {
+    const dx = (nx-x)/2, dz = (nz-z)/2, mx = x+dx, mz = z+dz;
+    const left = Math.floor(Math.min(x,nx)/4), right = Math.floor(Math.max(x,nx)/4);
+    const top = Math.floor(Math.min(z,nz)/4), bottom = Math.floor(Math.max(z,nz)/4);
+    for (let gx=left; gx<=right; gx++) for (let gz=top; gz<=bottom; gz++) {
+      const boxes = grid.get(gx+":"+gz);
+      if (!boxes) continue;
+      for (const b of boxes) {
+        const u=(mx-b.x)*b.c-(mz-b.z)*b.s, v=(mx-b.x)*b.s+(mz-b.z)*b.c;
+        const du=dx*b.c-dz*b.s, dv=dx*b.s+dz*b.c;
+        if (Math.abs(u)>=b.hw+Math.abs(du) || Math.abs(v)>=b.hd+Math.abs(dv)) continue;
+        // Older saves may be inside a newly placed prop. Allow a step out.
+        if (Math.abs(u-du)<b.hw && Math.abs(v-dv)<b.hd) continue;
+        if (Math.abs(u*dv-v*du)<b.hw*Math.abs(dv)+b.hd*Math.abs(du)) return true;
+      }
     }
     return false;
   }

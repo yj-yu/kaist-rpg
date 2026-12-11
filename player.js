@@ -608,7 +608,8 @@
       for(let i=0;i<steps;i++) {
         const x=P.pos.x,z=P.pos.z,nx=x+dx*travel,nz=z+dz*travel;
         if(entry && !K.waterbirds?.possessed)K.interiors.push(entry,x,z,nx,nz,seconds/steps);
-        const free=(a,b)=>!footBlocked(a,b) && (!entry || !K.interiors.blockedMove(entry,x,z,a,b));
+        const free=(a,b)=>!footBlocked(a,b) && (cityOrigin || !K.propBlocksStep?.(x,z,a,b)) &&
+          (!entry || !K.interiors.blockedMove(entry,x,z,a,b));
         if(free(nx,nz)){P.pos.x=nx;P.pos.z=nz;}
         else if(nx!==x && free(nx,z))P.pos.x=nx;
         else if(nz!==z && free(x,nz))P.pos.z=nz;
