@@ -80,7 +80,7 @@
  #hx-bar>button span:not(.i){font-size:9px}
  #hx-bar kbd{display:none}
  #hud #stick{bottom:calc(84px + env(safe-area-inset-bottom))}
- #hud #b-act{bottom:calc(84px + env(safe-area-inset-bottom))}
+ #hud :is(#b-act,#b-jump){bottom:calc(84px + env(safe-area-inset-bottom))}
  #hud #b-punch{bottom:calc(150px + env(safe-area-inset-bottom))}
  #hud #fleet-controls{bottom:calc(218px + env(safe-area-inset-bottom))}
  #hud #card{bottom:calc(220px + env(safe-area-inset-bottom));max-height:calc(100dvh - 235px)}
@@ -120,7 +120,7 @@
 #hud #gk-nupzuki-hint{bottom:calc(140px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 30px)}
 #hud:has(#card:not([hidden])) #card{z-index:20;bottom:50%;transform:translate(-50%,50%);max-height:calc(100dvh - 24px);width:min(420px,calc(100vw - 32px))}
 #hud:has(#card:not([hidden])) #card:has(#olev-map){width:min(680px,calc(100vw - 24px))}
-#hud:has(#card:not([hidden])) :is(#hx-bar,#overview,#qn-tracker,#gk-mini-panel,#stick,#b-act,#b-punch,#fleet-controls,#wanted,#gk-nupzuki-hint,#hint){visibility:hidden}
+#hud:has(#card:not([hidden])) :is(#hx-bar,#overview,#qn-tracker,#gk-mini-panel,#stick,#b-act,#b-jump,#b-punch,#fleet-controls,#wanted,#gk-nupzuki-hint,#hint){visibility:hidden}
 @media(max-width:760px){
  #hud #qn-tracker:not(.pn-moved){width: min(170px,calc(100vw - 24px))}
  #hud #qn-tracker .qh{flex-wrap:wrap}
@@ -169,7 +169,7 @@ body.gk-goose-cinema #hud *{pointer-events:none!important}
 
 /* Keep source credits readable without covering the default action dock. */
 #attr{right:calc(6px + env(safe-area-inset-right,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 12px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));box-sizing:border-box;line-height:1.2;overflow-wrap:anywhere}
-#hud #hx-bar:not(.pn-moved),#dk-panel,#hud :is(#hint,#wanted,#stick,#b-act,#b-punch,#fleet-controls,#gk-nupzuki-hint){margin-bottom:var(--gk-credits-h,0px)}
+#hud #hx-bar:not(.pn-moved),#dk-panel,#hud :is(#hint,#wanted,#stick,#b-act,#b-jump,#b-punch,#fleet-controls,#gk-nupzuki-hint){margin-bottom:var(--gk-credits-h,0px)}
 
 /* Portrait phones have no clear lane between the top status and map panels. */
 @media (max-width:560px) and (orientation:portrait){
