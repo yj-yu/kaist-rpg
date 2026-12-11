@@ -4,7 +4,7 @@ const path = require("node:path");
 
 module.exports = async ({browser, base, out}) => {
   const page = await browser.newPage({viewport:{width:480,height:320}});
-  page.on("console", message => { if (message.type()==="warning") console.warn(message.text()); });
+  page.on("console", message => { if (message.text().startsWith("Daejeon ")) console.warn(message.text()); });
   try {
     await page.route("**/minimap-fixture", route => route.fulfill({
       contentType:"text/html",
@@ -17,7 +17,7 @@ module.exports = async ({browser, base, out}) => {
       const meta = await fetch("content/daejeon/index.json").then(response => response.json());
       const K = {T:THREE,scene:new THREE.Scene(),renderer:{shadowMap:{enabled:false}},
         buildings:[],bounds:meta.preservedBounds,BASE:0,hAt:()=>0,walkHeightAt:()=>0,
-        roadAt:()=>null,buildingAt:()=>null,onFrame:()=>{}};
+        roadAt:()=>null,buildingAt:()=>null,onFrame:fn=>{K.frame=fn;}};
       KaistDaejeon.install(K);
       const ctx = document.querySelector("canvas").getContext("2d",{willReadFrequently:true});
       const start = {x:-3750,z:3300};
@@ -32,6 +32,14 @@ module.exports = async ({browser, base, out}) => {
       await K.daejeon.prepare(-3750,3750);
       draw();
       const points = [[-3474,3538],[-3545,3490],[-3550,3540],[-3506,3562],[-3490,3562]];
+      window.unloadOwner = () => {
+        // The eastern neighbor stays resident at the edge of the desktop render radius.
+        K.player = {pos:{x:-1750,z:3750}};
+        K.frame(0,performance.now()+1000);
+        draw();
+        return {resident:K.daejeon.active.has("-7_7"),owner:K.daejeon.active.has("-8_7"),
+          pixel:sample(-3474,3538),collision:!!K.buildingAt(-3474,3538)};
+      };
       return {before, probes:points.map(([x,z]) => ({
         color:sample(x,z), id:K.buildingAt(x,z)?.b.id || null
       }))};
@@ -47,5 +55,7 @@ module.exports = async ({browser, base, out}) => {
       assert.notDeepEqual(probe.color,shell);
     }
     await page.locator("canvas").screenshot({path:path.join(out,"city-minimap-courtyard.png")});
+    assert.deepEqual(await page.evaluate(() => window.unloadOwner()),
+      {resident:true,owner:false,pixel:result.before,collision:false});
   } finally { await page.close(); }
 };
