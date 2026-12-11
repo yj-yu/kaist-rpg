@@ -1,10 +1,12 @@
-name: Campus food truck service hours
+name: Campus outdoor interactions
 on:
   pull_request:
     paths:
       - 'campus-food-trucks.js'
       - 'campus-clock.js'
       - 'tests/food-truck-time.js'
+      - 'campus-outdoor-gym.js'
+      - 'tests/outdoor-gym-selection.js'
       - '.github/workflows/campus-food-truck.yml'
 permissions:
   contents: read
@@ -23,3 +25,7 @@ jobs:
           export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
           test -x "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
           node tests/run.js tests/food-truck-time.js
+      - name: Select the nearer outdoor exercise machine with keyboard and touch
+        run: |
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
+          node tests/run.js tests/outdoor-gym-selection.js
