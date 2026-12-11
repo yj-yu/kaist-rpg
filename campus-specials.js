@@ -238,6 +238,10 @@
       const h = el("h2", null, n.emoji + " " + P(n.name)); h.id = "specials-title";
       const tag = el("p", "tag"); tag.append(P(n.tag) + "  "); tag.append(el("span", "hearts", hearts(n.id)));
       const say = el("p", "say", P(quiz ? q.ask : n.lines[Math.min(st, n.lines.length - 1)]));
+      // 친해지면 다른 특수 인물 얘기를 꺼낸다(못 만난 사람이면 그 사람 힌트). 창을 열 때 한 번 정한다.
+      if (!quiz && st >= 1 && current.gossip === undefined) { const o = npcs.filter(x => x !== n); const g = Math.random() < .5 && o.length ? o[Math.floor(Math.random() * o.length)] : null; current.gossip = g; }
+      const go = !quiz && current.gossip;
+      if (go) say.append(el("br"), el("br"), document.createTextNode("💬 " + (S.met[go.id] ? L(`${P(go.name)}? 그 사람 '${P(go.tag)}'라더라. 요즘 잘 지내나?`, `${P(go.name)}? I hear they're '${P(go.tag)}'. Doing alright these days?`) : L("내가 아는 사람 중에 별난 사람이 하나 있는데... ", "I know someone a little unusual... ") + P(go.hint))));
       const row = el("div", "row"), opts = el("div", "opts");
       if (q && !S.done[n.id]) {
         if (quiz) {
@@ -262,7 +266,7 @@
     }
     function open(id) {
       const n = npcs.find(x => x.id === id); if (!n) return false;
-      current = n; quiz = false;
+      current = n; quiz = false; n.gossip = undefined;
       if (!S.met[n.id]) { S.met[n.id] = 1; R.addXP(30, L("특수 인물 첫 만남", "Met a special person")); K.toast?.("⭐ " + L("새 특수 인물: ", "New special person: ") + P(n.name)); }
       milestones();
       const d = dayNow();
