@@ -33,7 +33,7 @@
     group.name = "daejeon-city";
     scene.add(group);
     const active = new Map(), jobs = new Map(), failures = new Map(), preloading = new Set();
-    let index, dataKeys, elevation, cover, footprintMask, opening, retryIndex = 0;
+    let index, dataKeys, elevation, cover, footprintMask, storefronts, opening, retryIndex = 0;
     let nextUpdate = 0, nextMesh = Promise.resolve();
     const asset = file => new URL(file + "?v=" + index.version, root);
     const outside = (x, z) => !within(x, z, campus);
@@ -58,6 +58,12 @@
         const pixels = await raster(asset(terrain.file), terrain.cols, terrain.rows);
         if (index.cover) cover = await raster(asset(index.cover), terrain.cols, terrain.rows)
           .catch(e => { console.warn("Daejeon land cover unavailable", e); return null; });
+        if (index.storefronts) {
+          try {
+            await import(new URL("daejeon-storefronts.js" + scriptVersion, scriptURL).href);
+            storefronts = window.KaistDaejeonStorefronts.create(K,group);
+          } catch (e) { console.warn("Daejeon storefronts unavailable", e); }
+        }
         dataKeys = new Set(index.keys);
         elevation = Float32Array.from({length:terrain.cols * terrain.rows}, (_, i) =>
           ((pixels[i * 4] * 256 + pixels[i * 4 + 1]) - 32768) / 10 - BASE);
@@ -194,12 +200,14 @@
         const mesh = new T.Group();
         mesh.name = "daejeon-tile-" + name;
         const land = ground(tx,tz);
-        const buildings = window.KaistDaejeonBuildings(K,data.b,hAt,detail);
+        const buildings = window.KaistDaejeonBuildings(K,data.b,hAt,detail,data.s);
         const roads = window.KaistDaejeonRoads(K,data.r,hAt,detail);
         if (land) mesh.add(land);
         mesh.add(buildings.mesh,roads.mesh);
         if (active.has(name)) dispose(active.get(name));
-        const tile = {tx,tz,data,detail,mesh,buildings,roads,mini:current?.mini};
+        const boards = storefronts && data.s
+          ? window.KaistDaejeonStorefronts.attach(data.s,buildings.buildings,hAt) : [];
+        const tile = {tx,tz,data,detail,mesh,buildings,roads,storefronts:boards,mini:current?.mini};
         active.set(name,tile);
         failures.delete(name);
         group.add(mesh);
@@ -294,6 +302,7 @@
         return;
       }
       if (credit) credit.hidden = !outside(x,z);
+      storefronts?.update(K.player.pos,active,now);
       const wanted = nearby(x,z,K.mobile ? 2 : 3);
       const keep = new Set(wanted.map(tile => tile.key));
       for (const [name,tile] of active) if (!keep.has(name) && !preloading.has(name)) {

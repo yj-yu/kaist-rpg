@@ -1,0 +1,104 @@
+/* Nearby street-facing signs from the public commercial district snapshot. */
+(() => {
+  "use strict";
+
+  const ink = ["#6d302a","#25514d","#30577c","#484264","#77472e","#3a494b"];
+  const cellWidth = 256, cellHeight = 64, columns = 4;
+  const radius = 82, interval = 230;
+
+  function create(K, parent) {
+    const T = K.T, capacity = K.mobile ? 16 : 32, rows = Math.ceil(capacity / columns);
+    const canvas = Object.assign(document.createElement("canvas"), {
+      width: columns * cellWidth, height: rows * cellHeight
+    });
+    const ctx = canvas.getContext("2d");
+    const texture = new T.CanvasTexture(canvas);
+    texture.colorSpace = T.SRGBColorSpace;
+    texture.generateMipmaps = true;
+    texture.minFilter = T.LinearMipmapLinearFilter;
+    const geometry = new T.BufferGeometry();
+    const xyz = new Float32Array(capacity * 12), uv = new Float32Array(capacity * 8);
+    const triangles = new Uint16Array(capacity * 6);
+    for (let i=0; i<capacity; i++) {
+      const start = i * 4;
+      triangles.set([start,start+2,start+1,start,start+3,start+2],i*6);
+    }
+    geometry.setAttribute("position",new T.BufferAttribute(xyz,3).setUsage(T.DynamicDrawUsage));
+    geometry.setAttribute("uv",new T.BufferAttribute(uv,2).setUsage(T.DynamicDrawUsage));
+    geometry.setIndex(new T.BufferAttribute(triangles,1));
+    const material = new T.MeshBasicMaterial({map:texture});
+    const mesh = new T.Mesh(geometry,material);
+    mesh.name = "daejeon-street-signs";
+    mesh.frustumCulled = false;
+    mesh.visible = false;
+    mesh.userData.names = [];
+    parent.add(mesh);
+    let current = "", nextUpdate = 0;
+
+    function writeBoard({sign,y},i) {
+      const {p,n,w,name,c} = sign;
+      const [nx,nz] = n, dx = -nz * w/2, dz = nx * w/2;
+      const x = p[0] + nx*.18, z = p[1] + nz*.18;
+      const half = Math.max(.25,Math.min(.45,w*.185));
+      xyz.set([
+        x-dx,y-half,z-dz, x+dx,y-half,z+dz,
+        x+dx,y+half,z+dz, x-dx,y+half,z-dz
+      ],i*12);
+      const col = i % columns, row = Math.floor(i / columns);
+      const left = col * cellWidth, top = row * cellHeight;
+      // Inset each UV a pixel to keep adjacent cards from bleeding together.
+      const u = (left+1)/canvas.width, v = 1-(top+1)/canvas.height;
+      const right = (left+cellWidth-1)/canvas.width, bottom = 1-(top+cellHeight-1)/canvas.height;
+      uv.set([u,bottom,right,bottom,right,v,u,v],i*8);
+
+      ctx.fillStyle = "#222628";
+      ctx.fillRect(left,top,cellWidth,cellHeight);
+      ctx.fillStyle = ink[c] || ink[5];
+      ctx.fillRect(left+3,top+3,cellWidth-6,cellHeight-6);
+      ctx.fillStyle = "#f4eee0";
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "center";
+      ctx.font = "bold 32px 'Malgun Gothic', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', sans-serif";
+      ctx.fillText(name,left+cellWidth/2,top+cellHeight/2+1,cellWidth-18);
+    }
+
+    function update(pos, tiles, now) {
+      if (now < nextUpdate) return;
+      nextUpdate = now + interval;
+      const nearby = [];
+      for (const tile of tiles.values()) for (const board of tile.storefronts || []) {
+        const dx = board.sign.p[0]-pos.x, dz = board.sign.p[1]-pos.z;
+        const distance = dx*dx+dz*dz;
+        if (distance <= radius*radius) nearby.push({board,distance});
+      }
+      nearby.sort((a,b) => a.distance-b.distance || a.board.sign.id.localeCompare(b.board.sign.id));
+      const chosen = nearby.slice(0,capacity).map(o => o.board);
+      const token = chosen.map(o => o.sign.id).sort().join("|");
+      if (token === current) return;
+      current = token;
+      chosen.forEach(writeBoard);
+      geometry.getAttribute("position").needsUpdate = true;
+      geometry.getAttribute("uv").needsUpdate = true;
+      geometry.setDrawRange(0,chosen.length*6);
+      texture.needsUpdate = true;
+      mesh.userData.names = chosen.map(o => o.sign.name);
+      mesh.visible = chosen.length > 0;
+    }
+    return {update};
+  }
+
+  function attach(signs, buildings, hAt) {
+    const byId = new Map(buildings.map(b => [b.b.id,b]));
+    const result = [];
+    for (const sign of signs) {
+      const building = byId.get(sign.b);
+      if (!building) continue;
+      const ground = hAt(...sign.p);
+      const y = Math.min(building.top-.52,ground+2.72);
+      if (Number.isFinite(y) && y >= ground+1.9) result.push({sign,y});
+    }
+    return result;
+  }
+
+  window.KaistDaejeonStorefronts = {create,attach};
+})();
