@@ -121,7 +121,7 @@
         const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
         let best = -1, bd = .06;
         uniq.forEach((p, i) => { const dd = Math.hypot((p[0] - x) * 1.5, p[1] - y); if (dd < bd) { bd = dd; best = i; } });
-        if (best < 0) return;
+        if (best < 0 || best === order[game.k - 1]) return;
         if (best === order[game.k]) { game.k++; draw(); if (game.k >= order.length) finish(c, info); }
         else { game.miss++; info.textContent = game.miss > 2 ? L("구름이 끼었다. 다시 해 보자.", "Clouds rolled in. Try again.") : L(`그 별이 아니에요 (${game.miss}/2)`, `Not that star (${game.miss}/2)`); if (game.miss > 2) { game.k = order.length; } }
       });
