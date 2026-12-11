@@ -7,7 +7,7 @@
 // index.html에서 daejeon-models.js 뒤, daejeon-buildings.js 앞(또는 아무 때나 대기열로)
 window.KaistDaejeonModels.register({
   models: {"kr:..": {name, en, at:[위도,경도], minHeight, floors, height, build(c) { ... return 꼭대기높이; }}},
-  heights: {"kr:..": {name, at, floors, height}}
+  heights: {"kr:..": {name, at, floors?, height?, appearance?: {wallColor, roofColor}}}  // 빠진 값은 지도값 그대로
 });
 // 등록부보다 먼저 실행될 수 있으면: (window.KaistCityOverrides ||= []).push({models, heights});
 ```
@@ -31,11 +31,11 @@ window.KaistDaejeonModels.register({
 | 대전광역시의회 | 36.5 m, 10층 | 지상 4층, 19.5 m | 대전시 건립개요(의회동 4층) | 대기 |
 | 정부대전청사 1~4동 | 95 m, 27층, 상가 모양 | 20층, 91.9 m, 층고 4.2 m(1층 5.4 m), 2x2 배치, 회색 | [위키백과](https://ko.wikipedia.org/wiki/정부대전청사), [1993 서울신문](https://www.seoul.co.kr/news/1993/09/08/19930908006003) | dunsan-03b(2026-11-10, 36.359693,127.385576, 방위 0): 베이지 석재, 면마다 작은 창 약 14칸, 모서리 홈, 꼭대기 깊은 세로 틈 |
 | 캠코캐피탈타워 | 110 m, 31층, 상가 모양 | 21층, 109.05 m, 서쪽만 세 번 들인 단, 남쪽 3층 저층부와 유리 아케이드 지붕, 회백색 석재와 흰 틀 세로창, 퍼골라 왕관 | [나무위키](https://namu.wiki/w/캠코캐피탈타워), [정림건축](https://junglim.com/en/chungcheong-bank-hq/) | dunsan-06(2026-11-10, 36.357660,127.387397, 방위 0, 330). 자료의 서쪽 곡면 청색 유리는 거리뷰에서 옆 건물(kr:72:267:22 원통형 유리 탑)로 확인해 뺌 |
-| 대전을지대학교병원 | 73 m, 21층 | 16층, 70 m(높이만) | [데일리팜](https://m.dailypharm.com/user/news/286277) | 대기, 외곽선이 단지 전체라 모양 작업 필요 |
+| 대전을지대학교병원 | 73 m, 21층, 단지 전체 한 덩어리 | 16층: 4층 저층부(청록 창틀), 동쪽 응급의료센터 차양, 회색 판넬 탑과 청록 띠, 양 끝 유리 계단실 | [데일리팜](https://m.dailypharm.com/user/news/286277) | dunsan-09(2026-11-11, 36.355295,127.382922, 방위 270). 탑 위치와 크기는 어림값 |
 | 삼성생명 대전둔산빌딩 | 100 m, 29층 | 24층(높이만) | [건물 정보](https://safehomes.kr/risk-map/대전광역시/서구/둔산동/기타/building/삼성생명대전둔산빌딩/10731100201651) | 대기 |
 | 사학연금 대전둔산회관 | 95 m, 27층 | 20층, 88 m(높이만) | [건물 정보](https://safehomes.kr/risk-map/대전광역시/서구/둔산동/기타/building/사학연금대전둔산회관/1073123298) | 대기 |
 | 대전무역회관 | 79 m, 23층 | 18층(높이만) | [건물 정보](https://safehomes.kr/risk-map/대전광역시/서구/월평동/기타/building/대전무역회관/10731100197947) | 대기 |
-| 갤러리아 타임월드 | 68.5 m, 20층 | 12층, 70 m(높이만). 2020년 꽃잎 철판 외피 약 5,750개는 거리뷰 대조 뒤 | [나무위키](https://namu.wiki/w/갤러리아백화점 타임월드점), [CA PLAN 소개](https://parametric-architecture.com/urban-bloom-daejeon-galleria-department-store-by-ca-plan/) | 대기 |
+| 갤러리아 타임월드 | 68.5 m, 20층, 창 있는 상가 모양 | 12층, 68 m, 은백색 꽃잎 외피(마름모 두 겹), 위쪽 가운데 성긴 격자, 짙은 회색 왕관 띠, 어두운 1층 | [나무위키](https://namu.wiki/w/갤러리아백화점 타임월드점), [CA PLAN 소개](https://parametric-architecture.com/urban-bloom-daejeon-galleria-department-store-by-ca-plan/) | dunsan-08(2026-11-11, 36.350910,127.378110, 방위 0) |
 
 창 간격, 단 높이, 들임 폭, 색은 아직 공개 글 자료에서 추정한 임시값이다. 거리뷰 캡처는 저장소에 넣지 않고 촬영 지점과 날짜만 적는다. 같은 시점 게임 화면은 `tests/dunsan-views.js`로 찍는다(시야각은 거리뷰처럼 수평 90도).
 

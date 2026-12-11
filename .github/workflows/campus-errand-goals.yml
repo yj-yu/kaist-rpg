@@ -1,0 +1,26 @@
+name: NPC errand goal tracker
+on:
+  pull_request:
+    paths:
+      - 'campus-goals.js'
+      - 'campus-specials.js'
+      - 'campus-wayfinding.js'
+      - 'gwanak-ui-adapter.js'
+      - 'tests/campus-map-errand-goal.js'
+      - '.github/workflows/campus-errand-goals.yml'
+permissions:
+  contents: read
+jobs:
+  errand:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.58.2
+      - name: Follow, withdraw and accept a saved cafeteria errand
+        run: |
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
+          node tests/run.js tests/campus-map-errand-goal.js

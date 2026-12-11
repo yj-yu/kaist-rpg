@@ -53,7 +53,14 @@ window.KRPG.onBuilt(K => {
   P.near(K, geo, boxes, { name: "campus-deicing-boxes", range: 120, lowRange: 80, shadow: false });
   P.near(K, face, boxes, { name: "campus-deicing-labels", range: 60, lowRange: 40, shadow: false, material: new T.MeshLambertMaterial({ map: tex }) });
   const sh = P.near(K, shovel, boxes, { name: "campus-deicing-shovels", range: 70, lowRange: 45, shadow: false });
-  if (P.solid) P.solid(K, boxes.map(b => ({ x: b.x, z: b.z, yaw: b.yaw, hw: .48, hd: .3 })));
+  // 물새 산책길(campus-waterbirds.js) 3m 안 통은 막지 않는다(construction-sites.js와 같은 방법, tests/population.js)
+  const birdPath = new Set();
+  for (const bird of (K.waterbirds && K.waterbirds.flock) || []) {
+    if (bird.swimming || !bird.path || !bird.path.getPointAt) continue;
+    for (let i = 0; i <= 200; i++) { const q = bird.path.getPointAt(i / 200); birdPath.add(Math.round(q.x / 3) + ":" + Math.round(q.z / 3)); }
+  }
+  const clear = b => { for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (birdPath.has((Math.round(b.x / 3) + dx) + ":" + (Math.round(b.z / 3) + dz))) return false; return true; };
+  if (P.solid) P.solid(K, boxes.filter(clear).map(b => ({ x: b.x, z: b.z, yaw: b.yaw, hw: .48, hd: .3 })));
   let wait = 0;
   K.onFrame(dt => {
     wait -= dt || .016; if (wait > 0) return; wait = 5;

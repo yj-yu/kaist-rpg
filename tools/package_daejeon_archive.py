@@ -25,7 +25,7 @@ def verified_routes(path, rows_key, revision, roads):
     catalog = json.loads(data)
     if catalog["schema"] != 1 or catalog["sourceRevision"] != revision:
         raise ValueError(f"{path.name} uses a different source")
-    for row in catalog[rows_key]:
+    for row in [*catalog[rows_key], *catalog.get("localWalks", [])]:
         ids = {row["roadId"], *row["route"]["roadIds"]}
         missing = ids.difference(roads)
         if missing:
