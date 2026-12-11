@@ -9,8 +9,8 @@
   // One 32 x 512 mipmapped atlas. Each use has a ground-floor and an upper-floor tile.
   function atlas(T) {
     const pixels = new Uint8Array(tile * tile * rows * 4).fill(255);
-    const glass = [125,155,167], sky = [157,178,188], frame = [198,197,188];
-    const recess = [119,126,127], sill = [200,196,185];
+    const glass = [75,136,175], sky = [139,189,210], frame = [217,219,211];
+    const recess = [103,118,124], sill = [195,195,182], fascia = [134,162,156];
     for (let style=1; style<=6; style++) for (let upper=0; upper<=1; upper++) {
       const row = (style-1)*2 + upper;
       function rect(x,y,w,h,rgb) {
@@ -27,11 +27,11 @@
         rect(x-2,y+h+1,w+4,1,sill);
       }
       if (style===2 && !upper) { // blank fascia, display pane, recessed entrance
-        rect(1,4,30,4,sill); rect(1,8,30,1,recess);
+        rect(1,4,30,4,fascia); rect(1,8,30,1,recess);
         windowBay(4,12,14,13); rect(21,10,8,20,frame);
         rect(22,12,6,16,recess); rect(23,13,4,10,glass);
       } else if (style===6 && !upper) { // display-only bay, also used on secondary walls
-        rect(1,4,30,4,sill); rect(1,8,30,1,recess);
+        rect(1,4,30,4,fascia); rect(1,8,30,1,recess);
         windowBay(4,12,24,13);
       } else if (style===5) {
         rect(8,upper?10:8,16,upper?8:20,sill);
@@ -88,7 +88,7 @@
         .replace("#include <color_fragment>", `#include <color_fragment>
           if (vCityFacade.z>0.5 && vCityFacade.y>=0.0 && vCityFacade.w<110.0) {
             vec2 bay=fract(vCityFacade.xy);
-            float row=(vCityFacade.z-1.0)*2.0+step(1.0,vCityFacade.y);
+            float row=(floor(vCityFacade.z+0.5)-1.0)*2.0+step(1.0,vCityFacade.y);
             if (row==2.0 && mod(floor(vCityFacade.x),3.0)>0.5) row=10.0;
             vec2 uv=vec2((bay.x*30.0+1.0)/32.0, (row+(1.0-bay.y)*0.9375+0.03125)/16.0);
             vec3 ink=texture2D(cityWindowAtlas,uv).rgb;
