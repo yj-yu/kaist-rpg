@@ -1,0 +1,101 @@
+/* campus-prop-actions.js: 캠퍼스 소품에 E(휴대폰 행동 단추)로 하는 일.
+   - 자판기(campus-cafe-terraces.js): 음료를 뽑아 체력 25 회복. 같은 자판기는 40초에 한 번.
+     하루 첫 음료는 경험치 5.
+   - 방향 안내 기둥(campus-signposts.js): 판이 가리키는 건물 가운데 처음 보는 곳을 우선해 지도 길 안내(⚑)로 지정.
+   - 분리수거함(campus-street-furniture.js): 하루에 한 곳당 한 번, 분리수거하고 경험치 8.
+   KRPG.interactors 고리(ui.js)에 붙는다. 다른 모듈이 쓰도록 K.emit("propAction", {kind}) 를 보낸다.
+   저장: localStorage "kaist.propActions.v1" {day, drink, recycled:{자리키:1}} */
+window.KRPG.onBuilt(K => {
+  "use strict";
+  const L = (ko, en) => I18N.L(ko, en);
+  const KEY = "kaist.propActions.v1";
+  const today = () => { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+  let S = { day: today(), drink: 0, recycled: {} };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s === "object" && s.recycled && typeof s.recycled === "object") S = s; } catch (e) {}
+  const fresh = () => { if (S.day !== today()) S = { day: today(), drink: 0, recycled: {} }; };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  let hp = null, maxHp = (K.combat && K.combat.maxHp) || 100;
+  K.on("health", e => { if (e && Number.isFinite(e.hp)) { hp = e.hp; maxHp = e.maxHp || maxHp; } });
+
+  const cool = new Map();
+  let ready = false, machines = [], posts = [], bins = [];
+  function collect() {
+    ready = true;
+    machines = (K.cafeTerraces && K.cafeTerraces.list.machines) || [];
+    // 분리수거함은 네 통이 한 줄이라 0.9m 안에 이웃이 있는 1.15배 통을 한 자리로 묶는다.
+    const rec = ((K.streetFurniture && K.streetFurniture.list.bins) || []).filter(b => b.scale === 1.15);
+    for (const b of rec) {
+      const site = bins.find(s => Math.hypot(s.x - b.x, s.z - b.z) < 2.2);
+      if (site) { site.n++; site.x += (b.x - site.x) / site.n; site.z += (b.z - site.z) / site.n; }
+      else bins.push({ x: b.x, z: b.z, n: 1 });
+    }
+    for (const s of bins) s.key = Math.round(s.x) + ":" + Math.round(s.z);
+    const byCode = new Map(K.buildings.filter(B => B.b.in && B.b.d).map(B => [B.b.d, B]));
+    posts = ((K.signposts && K.signposts.posts) || []).map(p => ({ x: p.x, z: p.z, to: p.to.map(d => byCode.get(d)).filter(Boolean) }));
+  }
+  const P = K.player;
+  function nearest(list, r) {
+    let best = null, bd = r * r;
+    for (const it of list) { const d = (it.x - P.pos.x) ** 2 + (it.z - P.pos.z) ** 2; if (d < bd) { bd = d; best = it; } }
+    return best;
+  }
+  const idle = () => !(K.vehicles && (K.vehicles.active || K.vehicles.transition)) && !(K.combat && K.combat.down) && !document.querySelector("dialog[open]");
+  const name = B => ((I18N.lang === "en" && B.b.en) || B.b.n);
+  function postTarget(p) {
+    const seen = K.rpg && K.rpg.state && K.rpg.state.seen || {};
+    return p.to.find(B => !seen[K.rpg.key(B)]) || p.to[0];
+  }
+  function which() {
+    if (!ready) collect();
+    if (!idle()) return null;
+    const m = nearest(machines, 1.6);
+    if (m) return { kind: "drink", it: m };
+    const b = nearest(bins, 1.8);
+    if (b) return { kind: "recycle", it: b };
+    const p = nearest(posts, 1.8);
+    if (p && p.to.length && K.wayfinding) return { kind: "guide", it: p };
+    return null;
+  }
+  K.interactors = K.interactors || [];
+  K.interactors.push({
+    prompt() {
+      const w = which();
+      if (!w) return null;
+      if (w.kind === "drink") return L("자판기에서 음료 뽑기", "Buy a drink");
+      if (w.kind === "recycle") { fresh(); return S.recycled[w.it.key] ? L("분리수거함 (오늘 정리함)", "Recycling bins (sorted today)") : L("분리수거하기", "Sort the recycling"); }
+      return L("길 안내: ", "Guide to ") + name(postTarget(w.it));
+    },
+    interact() {
+      const w = which();
+      if (!w) return false;
+      fresh();
+      if (w.kind === "drink") {
+        const t = performance.now(), last = cool.get(w.it) || -Infinity;
+        if (t - last < 40000) { K.toast(L("방금 뽑았어요. 조금 있다가 다시 와요.", "You just bought one. Try again a bit later.")); return true; }
+        cool.set(w.it, t);
+        const DRINKS = [["캔커피", "canned coffee"], ["이온 음료", "sports drink"], ["식혜", "sikhye"], ["보리차", "barley tea"], ["탄산수", "sparkling water"]];
+        const d = DRINKS[Math.floor(Math.random() * DRINKS.length)];
+        if (K.combat && K.combat.applyHealth && hp !== null && hp > 0) K.combat.applyHealth(Math.min(maxHp, hp + 25));
+        let msg = L(`덜컹! ${d[0]} 한 캔. 기운이 조금 난다.`, `Clunk! A can of ${d[1]}. You feel a little better.`);
+        if (!S.drink) { S.drink = 1; K.rpg.addXP(5, L("오늘 첫 음료", "First drink today")); msg += L("  +5 XP", "  +5 XP"); }
+        K.toast(msg); save(); K.emit("propAction", { kind: "drink" });
+        return true;
+      }
+      if (w.kind === "recycle") {
+        if (S.recycled[w.it.key]) { K.toast(L("여기는 오늘 이미 깔끔해요.", "These bins are already sorted today.")); return true; }
+        S.recycled[w.it.key] = 1; save();
+        K.rpg.addXP(8, L("분리수거", "Recycling"));
+        K.toast(L("종이, 캔, 플라스틱을 제자리에. 캠퍼스가 조금 깨끗해졌다.  +8 XP", "Paper, cans and plastic sorted. The campus is a little cleaner.  +8 XP"));
+        K.emit("propAction", { kind: "recycle" });
+        return true;
+      }
+      const B = postTarget(w.it), t = K.wayfinding.destination(B, B.c, name(B));
+      if (!t) return false;
+      if (K.wayfinding.manual && K.wayfinding.manual.building === B) { K.toast(L("이미 그쪽으로 안내 중이에요.", "Already guiding you there.")); return true; }
+      K.wayfinding.pin(t);
+      K.toast(L(`⚑ ${name(B)}(${B.b.d}) 쪽으로 길 안내를 켰어요. 미니맵을 보세요.`, `⚑ Guiding you to ${name(B)} (${B.b.d}). Check the minimap.`));
+      K.emit("propAction", { kind: "guide" });
+      return true;
+    }
+  });
+});

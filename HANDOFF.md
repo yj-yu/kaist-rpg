@@ -29,6 +29,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-road-fixtures.js` | 캠퍼스 차도 가 소화전(약 110m 간격, 지어낸 값)과 OSM crossing 양쪽 볼라드. 그리기 호출 2번 |
 | `campus-signposts.js` | 보행로 갈림길 방향 안내 기둥 최대 28개, 판마다 가까운 번호 건물과 거리. 글자 캔버스 한 장, 그리기 호출 1번 |
 | `campus-cafe-terraces.js` | OSM 카페, 빵집, 편의점 점 앞 파라솔 탁자와 자판기, outdoor_seating 면의 탁자. 그리기 호출 2번 |
+| `campus-prop-actions.js` | 소품 E 행동(KRPG.interactors): 자판기 음료(체력 25, 하루 첫 잔 5 XP), 분리수거(자리마다 하루 한 번 8 XP), 안내 기둥 길 안내 지정(`K.wayfinding.pin`). 저장 `kaist.propActions.v1`, 이벤트 `propAction` |
 | `content/lore.json` | 로어 자료. `true`(출처 있는 사실)와 `tale`(지어낸 이야기), 건물 번호 `d` 또는 좌표 `c`에 붙인다. 출처 정리는 `docs/CONTENT.md` |
 | `campus.json` | 지도 자료(tools/build_campus.py 생성물, 손으로 고치지 않음) |
 | `tools/site.json` | 학교 설정: 원점, 범위(bbox), 캠퍼스 경계 OSM id |
