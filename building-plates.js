@@ -34,7 +34,7 @@
 
   // 벽마다 바깥 방향으로 걸어 나가 가장 먼저 길에 닿는 벽을 고른다.
   function pickWall(B) {
-    const p = B.p; let best = null;
+    const p = B.p, out = [];
     for (let i = 0; i < p.length; i++) {
       const a = p[i], b = p[(i + 1) % p.length];
       const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
@@ -53,14 +53,33 @@
         const hit = K.buildingAt && K.buildingAt(mx + nx * s, mz + nz * s);
         if (hit && hit !== B && hit.b !== B.b) break;
       }
-      const score = d - Math.min(len, 40) * .15;
-      if (!best || score < best.score) best = { score, mx, mz, nx, nz, len, d };
+      if (d >= 40) continue;
+      out.push({ score: d - Math.min(len, 40) * .15, mx, mz, nx, nz, len, d, ax: a[0], az: a[1], ux: dx / len, uz: dz / len });
     }
-    return best && best.d < 40 ? best : null;
+    return out.sort((x, y) => x.score - y.score);
   }
 
-  function build() {
+  // 실제로 그려진 벽 면을 찾는다. 창에 걸리면 벽을 따라 옮겨 본다. 벽이 없으면(경사지에 묻힌 건물 등) null.
+  const ray = new T.Raycaster(), from = new T.Vector3(), dir = new T.Vector3();
+  function onWall(w, y, meshes) {
+    for (const t of [.5, .35, .65, .2, .8]) {
+      const x = w.ax + w.ux * w.len * t, z = w.az + w.uz * w.len * t;
+      from.set(x + w.nx * 2, y, z + w.nz * 2); dir.set(-w.nx, 0, -w.nz);
+      ray.set(from, dir); ray.far = 3.2;
+      let ok = true;
+      for (const dy of [-.3, .3]) {
+        from.y = y + dy; ray.set(from, dir);
+        const hit = ray.intersectObjects(meshes, false)[0];
+        if (!hit || /window|glass/i.test(hit.object.name)) { ok = false; break; }
+      }
+      if (ok) return { ...w, mx: x, mz: z };
+    }
+    return null;
+  }
+
+  async function build() {
     const signed = signedBoxes(), list = [];
+    const meshes = ((K.buildingMeshes && K.buildingMeshes.campus) || []).filter(m => m.isMesh);
     for (const B of K.buildings || []) {
       const b = B.b;
       if (!b || !b.in || !b.d || !B.p || B.p.length < 3) continue;
@@ -69,11 +88,17 @@
       if (signed.some(q => q[0] > x0 && q[0] < x1 && q[1] > z0 && q[1] < z1)) continue;
       // 같은 번호의 다른 조각에 이미 달았으면 건너뛴다.
       if (list.some(e => e.code === b.d)) continue;
-      const w = pickWall(B); if (!w) continue;
+      // 벽 확인(광선)은 건물마다 다음 틈으로 나눠 한 프레임이 길어지지 않게 한다.
+      await new Promise(r => setTimeout(r, 0));
       const top = B.top != null ? B.top : (B.y0 || 0) + (b.h || 10);
-      const g = K.hAt(w.mx + w.nx * .8, w.mz + w.nz * .8);
-      const y = Math.min(g + 3.3, top - .8);
-      if (y < g + 2) continue;
+      let w = null, y = 0;
+      for (const c of pickWall(B)) {
+        const g = K.hAt(c.mx + c.nx * .8, c.mz + c.nz * .8);
+        y = Math.min(g + 3.3, top - .8);
+        if (y < g + 2) continue;
+        w = onWall(c, y, meshes); if (w) break;
+      }
+      if (!w) continue;
       const name = (window.I18N && I18N.lang === "en" && b.en ? b.en.replace(/\s*\([^)]*\)\s*$/, "") : b.n) || "";
       list.push({ code: b.d, name, w, y });
     }

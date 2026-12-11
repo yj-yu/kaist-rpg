@@ -41,7 +41,7 @@ An open-world 3D RPG on KAIST's Daejeon campus. Walk around, discover buildings,
 
 - 플레이: https://yj-yu.github.io/kaist-rpg/
 - [입장 가능한 대전 권역 목록](https://yj-yu.github.io/kaist-rpg/daejeon.html). 게임의 큰 지도에서도 열 수 있습니다.
-- [대전역과 중앙시장 주변 걷기](https://yj-yu.github.io/kaist-rpg/?city=daejeon-station&server=off). 실제 도로 중심선과 건물 윤곽을 담은 500m 원본 타일 9개를 탐험합니다. 게임 안의 ‘캠퍼스로 돌아가기’를 누르면 기존 캠퍼스 저장을 이어갈 수 있습니다. 건물 색상과 일부 높이는 추정 표현입니다.
+- [대전역과 중앙시장 주변 걷기](https://yj-yu.github.io/kaist-rpg/?city=daejeon-station&server=off). 대전역에서 시작해 실제 도로 중심선과 건물 윤곽을 따라 걷습니다. 공개 지도는 대전과 인근 지역의 500m 원본 타일 3,462개에서 주변 타일을 불러옵니다. 게임 안의 ‘캠퍼스로 돌아가기’를 누르면 기존 캠퍼스 저장을 이어갈 수 있습니다. 건물 색상과 일부 높이는 추정 표현입니다.
 - 친구와 함께하려면 같은 게임 서버에서 **멀티**를 누르고 같은 방 코드로 입장하세요. 미니맵의 보라색 점이 다른 플레이어입니다. 이름표를 보고 다가가 F 또는 주먹 버튼으로 대결할 수 있습니다. 방당 최대 16명입니다.
 - 💬 채팅(T)은 모든 캠퍼스 RPG가 함께 씁니다. 🙌 감정표현(V)으로 인사하고, 같은 방 사람을 찾아가거나 📍 여기로 모이자고 부를 수 있습니다. 친구 코드로 친구를 더하면 친구가 어느 캠퍼스에 있는지 보이고 쪽지도 보낼 수 있습니다. 🧭 캠퍼스 여행으로 다른 학교 RPG에 놀러 가면 여권에 도장이 찍힙니다.
 - **초대 링크 복사**로 방 코드를 공유할 수 있습니다. 같은 Wi-Fi에서 사용할 게임 서버는 Node.js 20 이상으로 `npm ci --prefix server`, `npm start --prefix server`를 차례로 실행하면 열립니다. 인터넷에서 따로 운영하는 서버가 있다면 멀티 창의 **서버 주소**에 입력하세요. [서버 실행 안내](server/README.md)

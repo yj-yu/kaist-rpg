@@ -14,9 +14,59 @@
     return inside;
   }
 
+  const roadVisible = (road, fine) => fine || ["motorway","primary","secondary"].includes(road.t);
+
+  // Source polylines often end at the same surveyed vertex in adjacent tiles.
+  // A butt-ended ribbon leaves one wedge on the outside of a turn. Fill it only
+  // when both visible source roads touch exactly and have the same grade flags.
+  function roadJoins(T, tiles, heightAt, mask, material) {
+    const ends=new Map();
+    for(const tile of tiles){
+      if(!tile.mesh)continue;
+      for(const road of tile.chunk.r){
+        if(!roadVisible(road,tile.lod==="near") || road.p.length<2)continue;
+        const half=road.tags.width/2;
+        if(!(half>0))continue;
+        for(const [i,j] of [[0,1],[road.p.length-1,road.p.length-2]]){
+          const at=road.p[i],next=road.p[j],dx=next[0]-at[0],dz=next[1]-at[1];
+          if((dx===0 && dz===0) || mask.coversPoint?.(at))continue;
+          const key=at[0]+","+at[1]+":"+(road.sourceFlags||0);
+          if(!ends.has(key))ends.set(key,{at,arms:[]});
+          ends.get(key).arms.push({angle:Math.atan2(dz,dx),half});
+        }
+      }
+    }
+    const positions=[],colors=[],color=new T.Color(0x656b70);
+    for(const {at,arms} of ends.values()){
+      if(arms.length<2)continue;
+      arms.sort((a,b)=>a.angle-b.angle);
+      for(let i=0;i<arms.length;i++){
+        const a=arms[i],b=arms[(i+1)%arms.length];
+        const arc=b.angle-a.angle+(i===arms.length-1?2*Math.PI:0);
+        if(arc<=Math.PI+1e-6 || arc>=2*Math.PI-1e-6)continue;
+        // Other sectors are already covered by a road strip. The two points
+        // below are precisely the existing outside corners of those strips.
+        const left=[at[0]-Math.sin(a.angle)*a.half,at[1]+Math.cos(a.angle)*a.half];
+        const right=[at[0]+Math.sin(b.angle)*b.half,at[1]-Math.cos(b.angle)*b.half];
+        const triangle=[at,right,left].map(([x,z])=>[x,heightAt(x,z),z]);
+        if(!triangle.every(v=>Number.isFinite(v[1])))continue;
+        for(const [x,y,z] of triangle){positions.push(x,y+.07,z);colors.push(color.r,color.g,color.b);}
+      }
+    }
+    if(!positions.length)return null;
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+    geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+    geometry.computeVertexNormals();
+    const mesh=new T.Mesh(geometry,material);
+    mesh.name="daejeon-road-joins";mesh.receiveShadow=true;
+    return mesh;
+  }
+
   // Keep terrain-relative walls and roofs in a single draw. Near roofs use their source contours.
-  function tileMesh(T, chunk, fine, heightAt, material) {
+  function tileMesh(T, chunk, fine, heightAt, material, facades) {
     const positions=[],colors=[];
+    const walls=facades?[]:null;
     const wall=new T.Color(),roof=new T.Color(),roadColor=new T.Color(0x656b70);
     function vertex(x,y,z,c){positions.push(x,y,z);colors.push(c.r,c.g,c.b);}
     for(const building of chunk.b){
@@ -27,6 +77,7 @@
       const top=Math.max(...base)+h;
       roof.setHex(roofColors[building.style] || roofColors.housing);
       wall.copy(roof).multiplyScalar(.8);
+      if(walls)walls.push({first:positions.length/3,building,top});
       // The importer normalizes footprints to counterclockwise in the x,z plane.
       for(let i=0;i<p.length;i++){
         const j=(i+1)%p.length,[x,z]=p[i],[u,v]=p[j];
@@ -39,7 +90,7 @@
       }
     }
     for(const road of chunk.r){
-      if(!fine && !["motorway","primary","secondary"].includes(road.t))continue;
+      if(!roadVisible(road,fine))continue;
       const half=road.tags.width/2;
       if(!(half>0))continue;
       const pts=road.p;
@@ -81,6 +132,7 @@
     const geo=new T.BufferGeometry();
     geo.setAttribute("position",new T.Float32BufferAttribute(positions,3));
     geo.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+    if(walls)facades.attach(T,geo,walls);
     geo.computeVertexNormals();
     const mesh=new T.Mesh(geo,material);
     mesh.visible=positions.length>0;
@@ -88,7 +140,7 @@
     return mesh;
   }
 
-  async function create(K, {manifestURL,mask,heightAt,terrain}) {
+  async function create(K, {manifestURL,mask,heightAt,terrain,facades}) {
     if(typeof heightAt!=="function" || typeof mask?.filterChunk!=="function")throw Error("City terrain and footprint mask required");
     if(terrain && (typeof terrain.createGround!=="function" || typeof terrain.disposeGround!=="function"))throw Error("Invalid city terrain renderer");
     if(mask.withLegacyBuildings)mask=mask.withLegacyBuildings(K.buildings || []);
@@ -119,10 +171,13 @@
     const radius=K.tier==="low"?1:2, concurrent=2;
     const group=new K.T.Group();group.name="daejeon-city-stream";K.scene.add(group);
     const material=new K.T.MeshLambertMaterial({vertexColors:true,side:K.T.DoubleSide});
+    const near=facades?.create(K.T,material);
     const resident=new Map(),loading=new Map(),errors=new Map(),cells=new Map();
     const waiters=[];
     let desired=new Map(),lastX=NaN,lastZ=NaN,lastCell,stopped=false,building=false;
     let retryAt=Infinity, downloads=0, builds=0, releases=0;
+    let joins=null,joinsDirty=false,joinBuildMs=0;
+    function clearJoins(){if(joins){group.remove(joins);joins.geometry.dispose();joins=null;}}
 
     function index(record,add){
       for(const b of record.chunk.b){
@@ -143,6 +198,7 @@
     function release(id,tile){
       if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
       if(tile.ground)terrain.disposeGround(tile.ground);
+      joinsDirty=true;
       index(tile,false);resident.delete(id);
     }
     function failed(id,err){
@@ -154,11 +210,11 @@
       for(const [id,lod] of desired){const tile=resident.get(id);if(tile && tile.lod!==lod)return [tile,lod];}
     }
     function signalIdle(){
-      if(loading.size || building || needsBuild())return;
+      if(loading.size || building || needsBuild() || (!stopped && joinsDirty))return;
       while(waiters.length)waiters.pop()();
     }
     function scheduleBuild(){
-      if(stopped || building || !needsBuild())return;
+      if(stopped || building || (!needsBuild() && (!joinsDirty || loading.size)))return;
       building=true;
       requestAnimationFrame(()=>{
         building=false;
@@ -171,13 +227,23 @@
               tile.ground=terrain.createGround(K,byKey.get(tile.id).bounds,heightAt);
               if(tile.ground)group.add(tile.ground);
             }
-            const mesh=tileMesh(K.T,tile.chunk,lod==="near",heightAt,material);
+            const fine=lod==="near";
+            const mesh=tileMesh(K.T,tile.chunk,fine,heightAt,fine && near ? near.material : material, fine && facades);
             mesh.name="daejeon-"+tile.id+"-"+lod;
             if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
-            tile.mesh=mesh;tile.lod=lod;group.add(mesh);builds++;
+            tile.mesh=mesh;tile.lod=lod;group.add(mesh);builds++;joinsDirty=true;
           }catch(err){
             release(tile.id,tile);failed(tile.id,err);
           }
+        }
+        if(!next && !loading.size && joinsDirty){
+          const since=performance.now();
+          clearJoins();
+          try{
+            joins=roadJoins(K.T,resident.values(),heightAt,mask,material);
+            if(joins)group.add(joins);
+          }catch(err){console.warn("City road joins",err);}
+          joinBuildMs=performance.now()-since;joinsDirty=false;
         }
         scheduleBuild();signalIdle();
       });
@@ -232,14 +298,14 @@
       },
       get stats(){
         return {resident:resident.size,loading:loading.size,near:[...resident.values()].filter(t=>t.lod==="near").length,
-          geometry:group.children.length,downloads,builds,releases,failed:errors.size,limit:(radius*2+1)**2};
+          geometry:group.children.length,joinBuildMs,junctionTriangles:joins?joins.geometry.getAttribute("position").count/3:0,downloads,builds,releases,failed:errors.size,limit:(radius*2+1)**2};
       },
       dispose(){
         if(stopped)return;
         stopped=true;desired.clear();errors.clear();
         for(const c of loading.values())c.abort();
         for(const [id,tile] of resident)release(id,tile);
-        K.scene.remove(group);material.dispose();signalIdle();
+        clearJoins();K.scene.remove(group);near?.dispose();material.dispose();signalIdle();
       }
     };
   }

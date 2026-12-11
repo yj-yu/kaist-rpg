@@ -1,0 +1,22 @@
+{
+  "zone": "zone-02",
+  "area": "노은동·지족동·반석동",
+  "checkpoints": [
+    {
+      "name": "대전월드컵경기장",
+      "longitude": 127.325167,
+      "latitude": 36.365139,
+      "source": "https://en.wikipedia.org/wiki/Daejeon_World_Cup_Stadium",
+      "buildingId": "kr:61:266:6",
+      "roadId": "kr:r:61:266:2"
+    },
+    {
+      "name": "대전반석초등학교",
+      "longitude": 127.31315,
+      "latitude": 36.38998,
+      "source": "https://mapcarta.com/W561802722",
+      "buildingId": "kr:59:261:0",
+      "roadId": "kr:r:59:260:10"
+    }
+  ]
+}

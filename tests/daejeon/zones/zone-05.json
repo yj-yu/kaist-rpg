@@ -1,0 +1,22 @@
+{
+  "zone": "zone-05",
+  "area": "둔산동, 탄방동, 시청",
+  "checkpoints": [
+    {
+      "name": "대전광역시청",
+      "longitude": 127.38496,
+      "latitude": 36.35051,
+      "source": "https://mapcarta.com/W60862444",
+      "buildingId": "kr:71:269:71",
+      "roadId": "kr:r:71:269:0"
+    },
+    {
+      "name": "탄방동 행정복지센터",
+      "longitude": 127.3953832,
+      "latitude": 36.3466397,
+      "source": "https://ko.findby.co.kr/details/35255-301704298599-st-652b1a968c641f9e389241d9",
+      "buildingId": "kr:73:270:186",
+      "roadId": "kr:r:73:270:1"
+    }
+  ]
+}

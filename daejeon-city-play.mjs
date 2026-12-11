@@ -39,13 +39,14 @@ export async function enter(K, id) {
     await Promise.all([
       import(asset("daejeon-city-mask.js")),
       import(asset("daejeon-city-stream.js")),
+      import(asset("daejeon-city-facades.js")),
       import(asset("daejeon-terrain.js"))
     ]);
     const terrain = await window.KaistCityTerrain.load();
     const heightAt = terrain.bind(K);
     const manifestURL = asset("content/daejeon/manifest.json");
     stream = await window.KaistCityStream.create(K, {
-      manifestURL, terrain, heightAt, mask: window.KaistCityMask
+      manifestURL, terrain, heightAt, facades: window.KaistCityFacades, mask: window.KaistCityMask
     });
     let spawn = stream.manifest.preview?.find(place => place.id === id);
     if (!spawn) {
