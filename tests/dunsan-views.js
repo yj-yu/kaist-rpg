@@ -1,0 +1,59 @@
+// 둔산 건물 모델을 거리뷰와 같은 시점에서 찍는다.
+// node tests/run.js tests/dunsan-views.js /tmp/dunsan-shots [views.json]
+// views.json: [{name, lat, lon, heading, pitch?, eye?, fov?, back?}] heading은 북쪽 0, 동쪽 90.
+const fs = require("fs");
+const DEFAULT = [
+  {name: "cityhall-plaza-s", lat: 36.349067, lon: 127.385330, heading: 350, pitch: 12, fov: 70},
+  {name: "cityhall-air-sw", lat: 36.3475, lon: 127.3825, heading: 40, pitch: -8, eye: 70, fov: 60},
+  {name: "govcomplex-air-s", lat: 36.3572, lon: 127.3850, heading: 0, pitch: -6, eye: 80, fov: 60},
+  {name: "kamco-hanbat-w", lat: 36.35845, lon: 127.3858, heading: 90, pitch: 14, fov: 70},
+  {name: "kamco-air-sw", lat: 36.3566, lon: 127.3848, heading: 45, pitch: -6, eye: 70, fov: 60}
+];
+const project = (lat, lon) => [(lon - 127.361) * 111320 * Math.cos(36.37 * Math.PI / 180), (36.37 - lat) * 110574];
+
+module.exports = async ({browser, base, out}) => {
+  const file = process.argv[4];
+  const views = file ? JSON.parse(fs.readFileSync(file, "utf8")) : DEFAULT;
+  const page = await browser.newPage({viewport: {width: 1280, height: 800}});
+  const [x0, z0] = project(views[0].lat, views[0].lon);
+  await page.addInitScript(position => {
+    localStorage.setItem("kaist.worldLetter.v1", "1");
+    localStorage.setItem("kaist.pos", JSON.stringify({...position, t: Date.now()}));
+  }, {x: x0, z: z0, yaw: 0});
+  await page.route("https://api.open-meteo.com/**", r => r.fulfill({json: {current: {weather_code: 0, temperature_2m: 12}}}));
+  page.on("pageerror", e => console.log("pageerror", e.message));
+  await page.goto(`${base}?gfx=high&lang=ko&play=off&server=off`, {waitUntil: "commit"});
+  await page.waitForFunction(() => window.__g?.player && window.__g.daejeon, null, {timeout: 120000});
+  if (await page.locator("#c-close").isVisible().catch(() => false)) await page.locator("#c-close").click();
+  await page.evaluate(() => {
+    const K = window.__g;
+    K.__view = null;
+    K.onFrame(() => {
+      const v = K.__view;
+      if (!v) return;
+      K.camera.fov = v.fov; K.camera.updateProjectionMatrix();
+      K.camera.position.set(v.x, v.y, v.z);
+      K.camera.lookAt(v.tx, v.ty, v.tz);
+      // Keep the streamed tiles around the camera, not the parked player.
+      K.player.pos.set(v.px, K.hAt(v.px, v.pz), v.pz);
+    });
+    document.querySelectorAll("#hud,#mini,#quest,.hud,#dock").forEach(e => e.style.visibility = "hidden");
+  });
+  for (const v of views) {
+    const [x, z] = project(v.lat, v.lon), h = v.heading * Math.PI / 180, pitch = (v.pitch || 0) * Math.PI / 180;
+    const dx = Math.sin(h), dz = -Math.cos(h);
+    await page.evaluate(({x, z, dx, dz, pitch, v}) => {
+      const K = window.__g, y = K.hAt(x, z) + (v.eye ?? 2.5);
+      K.__view = {x, y, z, tx: x + dx * 100 * Math.cos(pitch), ty: y + 100 * Math.sin(pitch), tz: z + dz * 100 * Math.cos(pitch),
+        fov: v.fov ?? 70, px: x + dx * (v.back ?? 60), pz: z + dz * (v.back ?? 60)};
+      K.daejeon?.update?.(x, z);
+    }, {x, z, dx, dz, pitch, v});
+    await page.waitForFunction(({x, z}) => {
+      const K = window.__g;
+      return K.daejeon?.ready ? K.daejeon.ready(x, z) : true;
+    }, {x, z}, {timeout: 90000}).catch(() => console.log("tiles not ready", v.name));
+    await page.waitForTimeout(2500);
+    await page.screenshot({path: `${out}/${v.name}.png`});
+    console.log("shot", v.name);
+  }
+};

@@ -208,7 +208,9 @@
       shops.get(shop.b).push(shop);
     }
 
-    for (const b of tileBuildings) {
+    const dunsan = window.KaistDunsan;
+    for (const source of tileBuildings) {
+      const b = dunsan ? dunsan.adjust(source) : source;
       const p = polygon(b.p, true);
       if (!p.length || !Number.isFinite(b.h) || b.h <= 0) continue;
       const holes = (b.holes || []).map(ring => polygon(ring, false)).filter(ring => ring.length);
@@ -230,9 +232,13 @@
           low = Math.min(low, h); grade = Math.max(grade, h);
         }
       }
-      const base = low - .15, top = grade + b.h;
+      const base = low - .15;
+      let top = grade + b.h;
       const facade = FACADES[b.style] || FACADES.housing;
       const seed = hash(String(b.id));
+      const modelTop = dunsan?.build(b, {out: shell, palette, p, grade, base, detail, hAt});
+      if (modelTop) top = modelTop;
+      else { // generic shell (unchanged body below keeps its indentation to ease merges)
       const appearance = b.appearance || {};
       const wall = palette(HEX_COLOR.test(appearance.wallColor) ? appearance.wallColor :
         MATERIAL_COLOR[appearance.material] ?? facade.walls[seed % facade.walls.length]);
@@ -262,9 +268,10 @@
         const ground = hAt(front.x+front.ux*front.length/2,front.z+front.uz*front.length/2);
         addShopFront(details,front,seed,facade,ground,b.h/floors,palette);
       }
+      }
       const building = {
         b, i: b.id, p, holes, box: [x0, z0, x1, z1], base, y0: base, top,
-        c: b.c || [(x0 + x1) / 2, (z0 + z1) / 2], floors: b.fl
+        c: b.c || [(x0 + x1) / 2, (z0 + z1) / 2], floors: b.fl, model: !!modelTop
       };
       buildings.push(building);
       for (let iz = Math.floor(z0 / CELL); iz <= Math.floor(z1 / CELL); iz++) {
