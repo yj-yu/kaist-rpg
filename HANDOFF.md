@@ -74,7 +74,8 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 ### 퀘스트, NPC 묶음 (2026-12-11)
 관악 모듈을 KRPG API로 다시 만든 것. 모두 새 파일, 저장은 각자 localStorage, `?이름=0`으로 끈다. 시험은 `tests/<이름>.js`.
 - `KRPG.interactors`(ui.js): `{prompt(), interact()}`를 넣으면 E 안내와 상호작용에 붙는다.
-- `campus-daily.js` 오늘의 챌린지, `campus-specials.js` + `content/special-npcs.json` 특수 인물 18명(시간대 출몰, 친밀도, 부탁), `campus-cluehunt.js` 주간 보물찾기, `campus-festival.js` 실제 날짜 축제 달력, `campus-chatter.js` 보행자 말 걸기(combat.js `person.chat` 멈춤), `campus-role.js` 역할 고르기와 역할별 이야기, `campus-stargaze.js` 노천극장 별보기, `campus-minimarks.js` 미니맵 표시, `campus-firststeps.js` 첫걸음 안내, `campus-pwa.js` + `sw.js` 홈 화면 앱(네트워크 먼저).
+- `campus-daily.js` 오늘의 챌린지, `campus-specials.js` + `content/special-npcs.json` 특수 인물 18명(시간대 출몰, 친밀도, 부탁), `campus-cluehunt.js` 주간 보물찾기, `campus-festival.js` 실제 날짜 축제 달력, `campus-chatter.js` 보행자 말 걸기(combat.js `person.chat` 멈춤), `campus-role.js` 역할 고르기와 역할별 이야기, `campus-stargaze.js` 노천극장 별보기, `campus-minimarks.js` 미니맵 표시, `campus-firststeps.js` 첫걸음 안내, `campus-news.js` 오늘의 소식, `campus-fishing.js` 연못 낚시(E, 도감), `campus-pwa.js` + `sw.js` 홈 화면 앱(네트워크 먼저).
+- 🎯 목표판(gwanak-ui-adapter.js)은 `K.goalHooks`에 `() => ({ic,t,m,x,z}) 또는 null`을 넣으면 줄을 더한다. 다시 그리기는 `K.refreshGoals()`. 예: `campus-goals.js`.
 - 길 안내는 `K.gwanakUI.guideToStop({x,z,name,en})`.
 
 ## campus.json 스키마 (관악 RPG와 같음)
@@ -85,7 +86,7 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 1. 그래픽: 랜드마크 전용 모델(본관 E14, 학술문화관 E9, 오리연못, 정문), 외벽 텍스처, 밤 창문, 하늘과 해 위치(대전 36.37N) — 그래픽 담당
 2. 오리연못 거위, 오리 NPC와 "거위에게 길 비켜 주기" 같은 가벼운 이벤트
 3. 셔틀(캠퍼스 순환), 식당 메뉴, 수업 시간표(공개 자료만)
-4. (완료 2026-12-11, `campus-role.js`) 역할별 이야기를 역할마다 더 늘리기
+4. (완료 2026-12-11, `campus-role.js` 역할마다 3장)
 5. (PWA 완료 2026-12-11) 첫 화면 용량 예산 검사(tools/loadsize.js) — 관악 RPG에서 가져오기
 
 ## 보관한 절
