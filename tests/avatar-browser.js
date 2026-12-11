@@ -2583,7 +2583,34 @@ async function checkFriendInputBrowser(browser){
  }
 }
 
+
+async function checkLandscapeHint(browser){
+ const path=require("node:path");
+ for(const viewport of [{width:844,height:390},{width:667,height:375}]){
+  const page=await browser.newPage({viewport,hasTouch:true,isMobile:true});
+  try{
+   await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><div id="hud"><div id="hint"></div><div id="stick"></div><button id="b-act">E</button><button id="b-jump">Jump</button><button id="b-punch">Punch</button></div>');
+   for(const name of ["ui.css","gwanak-menus.css","campus-dock.css","gwanak-hud.css","gwanak-quest-tracker.css","gwanak-kaist-theme.css","campus-arcade.css"])await page.addStyleTag({path:path.join(__dirname,"..",name)});
+   const cases=[
+    ["","Ⓔ  KAIST International Research and Education Cooperation Building  (new) | 🪿 Goose button: ready"],
+    ["","Ⓔ  한국과학기술원 국제연구교육협력센터  (처음) | 🪿 거위 버튼: 빙의 가능"],
+    ["gk-goose-hint","Flock 5/5 | Captured 10\nF recruit / E mission / G return | Supplies 3/3\nWhich campus research building should the flock visit next?\nF change / E submit"]
+   ];
+   for(const [kind,message] of cases){
+    const layout=await page.evaluate(([kind,message])=>{
+     const h=document.querySelector("#hint");h.className=kind;h.textContent=message;
+     const r=h.getBoundingClientRect();
+     const overlap=["#stick","#b-act","#b-jump","#b-punch"].filter(s=>{const q=document.querySelector(s).getBoundingClientRect();return r.left<q.right&&r.right>q.left&&r.top<q.bottom&&r.bottom>q.top;});
+     return {touch:matchMedia("(pointer:coarse)").matches,inside:r.left>=0&&r.right<=innerWidth,overflow:h.scrollWidth>h.clientWidth,overlap};
+    },[kind,message]);
+    assert.deepEqual(layout,{touch:true,inside:true,overflow:false,overlap:[]},"landscape hint must leave the touch controls clear: "+JSON.stringify(viewport));
+   }
+  }finally{await page.close();}
+ }
+}
+
 module.exports=async({browser,base,out})=>{
+ await checkLandscapeHint(browser);
  checkFriendRoomIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
  await checkFriendTravelRetry(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
  await checkFriendTravelFailure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"),require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-travel.js"),"utf8"));

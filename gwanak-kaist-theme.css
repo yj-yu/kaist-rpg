@@ -193,3 +193,9 @@ body.gk-goose-cinema #hud *{pointer-events:none!important}
 .gk-map-tools span{display:inline-flex;align-items:center;gap:4px;margin-inline-start:4px}
 .gk-map-tools span::before{content:"";width:16px;border-top:3px solid #498877}
 .gk-map-tools .steps::before{border-top:3px dashed #956e4e}
+
+/* Long interaction labels must wrap inside the central lane on landscape phones. */
+@media (min-width:540px) and (orientation:landscape) and (max-height:560px) and (pointer:coarse){
+ #hud #hint{max-width:calc(100vw - 320px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));white-space:normal;overflow-wrap:anywhere;text-align:center}
+ #hud #hint.gk-goose-hint{max-width:calc(100vw - 320px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}
+}
