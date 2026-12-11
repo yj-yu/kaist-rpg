@@ -124,10 +124,26 @@
   }
   /* Add overrides from an area file: {models:{id:{name,at,minHeight,floors,height,build}},
      heights:{id:{name,at,floors,height}}}. Later registrations replace the same id. */
-  function register({models: more = {}, heights: fixes = {}} = {}) {
+  function register({models: more = {}, heights: fixes = {}, extras: added = []} = {}) {
     Object.assign(models, more);
     Object.assign(heights, fixes);
+    for (const e of added) addExtra(e);
     reindex();
+  }
+  /* Buildings missing from the source map: {id, ring:[[위도,경도],...] (or p in game x,z), h, fl, style}.
+     They join the streamed tile that holds their centre and go through the same renderer, so a
+     model registered for the same id (or at) draws them and walking collision follows the ring. */
+  const extraList = [];
+  function addExtra(e) {
+    const p = e.p || e.ring.map(([lat, lon]) => project([lat, lon]).map(v => Math.round(v * 10) / 10));
+    const c = [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length];
+    const old = extraList.findIndex(q => q.id === e.id);
+    const b = {id: e.id, p, c, h: e.h, fl: e.fl, style: e.style || "shop"};
+    if (old >= 0) extraList[old] = b; else extraList.push(b);
+  }
+  function extras(tx, tz, size) {
+    while (queued < queue.length) register(queue[queued++]);
+    return extraList.filter(b => Math.floor(b.c[0] / size) === tx && Math.floor(b.c[1] / size) === tz);
   }
   /* Area files may also push {models, heights} to window.KaistCityOverrides before or after
      this file loads; pending entries are registered on the next lookup. */
@@ -203,6 +219,6 @@
     return grade + (top || model.height);
   }
 
-  const api = {models, heights, register, find, adjust, build, frame, fit, edgesOf};
+  const api = {models, heights, register, extras, find, adjust, build, frame, fit, edgesOf};
   window.KaistDaejeonModels = window.KaistCityModels = api;
 })();
