@@ -70,6 +70,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `road-name-signs.js` | 이름 있는 찻길 교차점 파란 도로명판 153개(같은 이름 150m에 하나), 기둥 보행 충돌. `?roadsigns=0` |
 | `crossing-signs.js` | 신호 없는 표시 횡단보도 양쪽에 횡단보도 표지 370개(다가오는 차 쪽, 신호등과 4m 띄움), 기둥 보행 충돌. `?crosssigns=0` |
 | `apartment-names.js` | 이름 있는 아파트 단지(한빛 제외, 한빛은 district-buildings 끝벽 글씨) 25m 넘는 동 꼭대기 벽에 단지 이름, OSM 이름에 있으면 동 번호. 그리기 1번. `?aptnames=0` |
+| `school-zones.js` | 초등학교, 유치원 둘레 200m 어린이 보호구역: 들어가는 차로에 붉은 칠과 "어린이 보호구역" 글씨, 길가 30 표지. 그리기 2번. `?schoolzones=0` |
 | `content/lore.json` | 로어 자료. `true`(출처 있는 사실)와 `tale`(지어낸 이야기), 건물 번호 `d` 또는 좌표 `c`에 붙인다. 출처 정리는 `docs/CONTENT.md` |
 | `campus.json` | 지도 자료(tools/build_campus.py 생성물, 손으로 고치지 않음) |
 | `tools/site.json` | 학교 설정: 원점, 범위(bbox), 캠퍼스 경계 OSM id |
