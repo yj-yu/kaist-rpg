@@ -30,6 +30,7 @@
     radio: { ev: "radioRead", pts: 10, ic: "📻", n: ["라디오 사연", "Radio letter"] },
     visit: { ev: "visit", ok: e => e?.first, pts: 15, ic: "🏛️", n: ["새 건물 발견", "Discover a building"] },
     busk: { ev: "busk", pts: 20, ic: "🎸", n: ["버스킹", "Busking"] },
+    worldev: { ev: "worldEvent", pts: 25, ic: "⏰", n: ["월드 이벤트", "World event"] },
     lecture: { ev: "lecture", pts: 15, ic: "🎓", n: ["강의 듣기", "Attend a lecture"] },
     level: { ev: "levelup", pts: 30, ic: "⬆️", n: ["레벨업", "Level up"] }
   };
@@ -38,7 +39,7 @@
       titles: [["인사 잘하는 새내기", "Friendly Freshman"], ["캠퍼스 마당발", "Campus Connector"], ["모두의 선배", "Everyone's Senior"], ["사람 냄새 나는 카이스트인", "The People Person"]] },
     { id: "nature", ic: "🌿", n: ["연못과 별의 학기", "A Semester of Ponds and Stars"], fav: ["fish", "star", "photo", "visit"],
       titles: [["연못가 산책러", "Pondside Stroller"], ["밤하늘 관찰자", "Night Sky Watcher"], ["캠퍼스 사진가", "Campus Photographer"], ["연못과 별의 주인", "Keeper of Ponds and Stars"]] },
-    { id: "mystery", ic: "🕵️", n: ["수수께끼의 학기", "A Semester of Mysteries"], fav: ["legend", "clue", "mystery", "sitcom"],
+    { id: "mystery", ic: "🕵️", n: ["수수께끼의 학기", "A Semester of Mysteries"], fav: ["legend", "clue", "mystery", "sitcom", "worldev"],
       titles: [["소문 수집가", "Rumor Collector"], ["괴담 탐정", "Legend Detective"], ["캠퍼스 명탐정", "Campus Sleuth"], ["수수께끼 해결사", "Mystery Solver"]] },
     { id: "fest", ic: "🎪", n: ["축제와 도전의 학기", "A Semester of Fests and Challenges"], fav: ["festival", "daily", "bingo", "role", "level", "lecture", "busk"],
       titles: [["축제 구경꾼", "Festival Goer"], ["도전 중독", "Challenge Addict"], ["빙고 장인", "Bingo Artisan"], ["축제의 주인공", "Star of the Festival"]] }
