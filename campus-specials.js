@@ -1,0 +1,212 @@
+/* campus-specials.js: KAIST 특수 인물. 관악 RPG의 special-npcs를 KRPG API로 다시 만든 것.
+   - 자료 content/special-npcs.json. 모두 지어낸 인물이고 별명만 쓴다.
+   - 정해진 건물 앞에 게임 시각(K.clock)에 맞춰서만 나타난다. 150m 안에 들어올 때만 메시를 세운다(인물마다 하나, 지연 생성).
+   - E로 대화: 하루 첫 대화마다 친밀도 +1, 단계(0~3)마다 대사가 바뀐다. 부탁: visit(건물을 차례로 E로 들르기), quiz(고르기).
+   - 수첩: 놀거리 판의 "특수 인물 수첩". 만난 사람은 자리와 시간, 친밀도, 기념품. 못 만난 사람은 힌트만.
+   저장 localStorage "kaist.specials.v1" {met, aff, talked, q:{id:step}, done}
+   API: KRPG.specials = { ready, list(), state, spot(id), open(id), book() }  끄기: ?specials=0 */
+(function () {
+  "use strict";
+  if (/[?&]specials=0\b/.test(location.search)) return;
+  const K = window.KRPG, L = (a, b) => I18N.L(a, b), P = a => (Array.isArray(a) ? L(a[0], a[1] || a[0]) : "");
+  const KEY = "kaist.specials.v1", SHOW = 150, TALK = 3.2;
+  const VERSION = document.currentScript?.src ? new URL(document.currentScript.src).search : "";
+  const rec = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  let S = { met: {}, aff: {}, talked: {}, q: {}, done: {} };
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (rec(s)) for (const k of Object.keys(S)) if (rec(s[k])) S[k] = s[k];
+  } catch (_) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
+  const hourNow = () => (K.clock && Number.isFinite(K.clock.hour) ? K.clock.hour : new Date().getHours() + new Date().getMinutes() / 60);
+  const dayNow = () => (K.clock && Number.isFinite(K.clock.day) ? "g" + K.clock.day : "d" + new Date().toDateString());
+  const inHours = (h, r) => (h >= r[0] && h < r[1]) || (h + 24 >= r[0] && h + 24 < r[1]);
+  const hh = v => { v = ((v % 24) + 24) % 24; const m = Math.round((v % 1) * 60); return Math.floor(v) + ":" + String(m).padStart(2, "0"); };
+  // 받침에 맞춰 "와/과"
+  const wa = w => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? w + "과" : w + "와"; };
+  const stage = id => Math.min(S.done[id] ? 3 : 2, (S.aff[id] || 0) >= 9 ? 3 : (S.aff[id] || 0) >= 5 ? 2 : (S.aff[id] || 0) >= 2 ? 1 : 0);
+
+  K.onBuilt(function () {
+    const T = window.THREE, R = K.rpg;
+    const byCode = new Map();
+    for (const B of K.buildings) if (B.b.in && B.b.d && !byCode.has(B.b.d)) byCode.set(B.b.d, B);
+    const bname = code => { const B = byCode.get(code); return B ? (I18N.lang === "en" && B.b.en) || B.b.n || code : code; };
+    const gy = (x, z) => (K.walkHeightAt ? K.walkHeightAt(x, z) : K.hAt(x, z)) || 0;
+    let npcs = [], ready = false;
+
+    // 건물 바깥 빈자리: 중심에서 바깥으로 경계를 찾아 2.5m 더 나간 곳. 인물마다 시작 방향을 다르게.
+    function spotFor(B, seed) {
+      for (let k = 0; k < 24; k++) {
+        const a = seed + k * Math.PI / 12, x = B.c[0] + Math.cos(a) * 80, z = B.c[1] + Math.sin(a) * 80;
+        let lo = 0, hi = 1;
+        for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; if (K.buildingAt(B.c[0] + (x - B.c[0]) * m, B.c[1] + (z - B.c[1]) * m)) lo = m; else hi = m; }
+        const d = Math.hypot(x - B.c[0], z - B.c[1]) * hi, out = d + 2.5, ux = (x - B.c[0]) / 80, uz = (z - B.c[1]) / 80;
+        const px = B.c[0] + ux * out, pz = B.c[1] + uz * out;
+        if (!K.buildingAt(px, pz) && !K.buildingAt(px + ux * 1.5, pz + uz * 1.5) && !(K.waterAt && K.waterAt(px, pz))) return [px, pz, Math.atan2(ux, uz)];
+      }
+      return null;
+    }
+    let hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0; return (h >>> 0) % 628 / 100; };
+
+    function label(n) {
+      const cv = document.createElement("canvas"); cv.width = 512; cv.height = 128;
+      const c = cv.getContext("2d"); c.font = "bold 46px system-ui,sans-serif"; c.textAlign = "center"; c.textBaseline = "middle";
+      const text = n.emoji + " " + P(n.name), w = Math.min(500, c.measureText(text).width + 40);
+      c.fillStyle = "rgba(20,26,40,.78)"; c.beginPath(); c.roundRect ? c.roundRect(256 - w / 2, 22, w, 84, 30) : c.rect(256 - w / 2, 22, w, 84); c.fill();
+      c.fillStyle = "#ffd75e"; c.fillText(text, 256, 66);
+      const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace;
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, depthWrite: false, transparent: true }));
+      sp.scale.set(3.2, .8, 1); sp.position.y = 2.35; sp.renderOrder = 4; return sp;
+    }
+    function ensureMesh(n) {
+      if (n.mesh) return n.mesh;
+      const g = new T.Group(), body = K.makeStudent ? K.makeStudent(n.jacket || "#555") : new T.Mesh(new T.CapsuleGeometry(.3, 1.1, 4, 8), new T.MeshLambertMaterial({ color: n.jacket }));
+      if (!K.makeStudent) body.position.y = .85;
+      g.add(body, label(n)); g.userData.body = body; g.visible = false; K.scene.add(g);
+      return (n.mesh = g);
+    }
+
+    function load(data) {
+      for (const n of (data && data.npcs) || []) {
+        if (!n || typeof n.id !== "string" || !Array.isArray(n.haunts) || !Array.isArray(n.lines)) continue;
+        n.spots = n.haunts.map((h, i) => { const B = byCode.get(h.b); const s = B && spotFor(B, hash(n.id) + i); return s && { b: h.b, h: h.h, x: s[0], z: s[1], yaw: s[2] }; }).filter(Boolean);
+        if (n.spots.length) npcs.push(n);
+      }
+      ready = true; tick();
+    }
+    fetch("content/special-npcs.json" + VERSION).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(load).catch(e => console.warn("special npcs", e));
+
+    // 0.5초마다 누가 어디 있는지 정한다
+    let near = null, acc = 0;
+    function tick() {
+      const h = hourNow(), p = K.player.pos; near = null; let best = TALK;
+      for (const n of npcs) {
+        const s = n.spots.find(s => inHours(h, s.h));
+        n.at = s || null;
+        const d = s ? Math.hypot(p.x - s.x, p.z - s.z) : Infinity;
+        if (d < SHOW) {
+          const m = ensureMesh(n);
+          if (!m.visible || m.userData.spot !== s) { m.position.set(s.x, gy(s.x, s.z), s.z); m.rotation.y = s.yaw; m.userData.spot = s; m.visible = true; }
+          if (d < best && !K.vehicles?.active) { best = d; near = n; }
+        } else if (n.mesh) n.mesh.visible = false;
+      }
+    }
+    K.onFrame(dt => {
+      if (!ready) return;
+      if ((acc += dt) > .5) { acc = 0; tick(); }
+      const p = K.player.pos;
+      for (const n of npcs) {
+        const m = n.mesh; if (!m || !m.visible) continue;
+        const d = Math.hypot(p.x - m.position.x, p.z - m.position.z);
+        if (d < 12) { const want = Math.atan2(p.x - m.position.x, p.z - m.position.z); let dy = want - m.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); m.rotation.y += dy * Math.min(1, dt * 4); }
+        if (d < 60 && K.humanGait) K.humanGait(m.userData.body, 0, false, false, 0);
+      }
+    });
+
+    (K.interactors = K.interactors || []).push({
+      prompt: () => (near && !dialog?.open ? near.emoji + " " + L(wa(P(near.name)) + " 이야기", "Talk to " + P(near.name)) : null),
+      interact: () => { if (!near) return false; open(near.id); return true; }
+    });
+
+    // 부탁: 건물 방문은 기존 visit 이벤트(E로 건물 카드 열기)로 센다
+    function complete(n) {
+      S.done[n.id] = 1; delete S.q[n.id]; S.aff[n.id] = (S.aff[n.id] || 0) + 3; save();
+      R.addXP(n.quest.xp || 80, L("특수 인물 부탁", "Special request") + ": " + P(n.name));
+      K.toast?.(n.emoji + " " + P(n.quest.done) + (n.quest.gift ? "\n🎁 " + P(n.quest.gift) : ""), true);
+      K.emit("specialQuest", { id: n.id });
+      render();
+    }
+    K.on("visit", e => {
+      const code = e && e.B && e.B.b.d; if (!code) return;
+      for (const n of npcs) {
+        if (n.quest?.kind !== "visit" || !(n.id in S.q) || S.done[n.id]) continue;
+        const step = S.q[n.id] | 0, sites = n.quest.sites;
+        if (sites[step] !== code) continue;
+        S.q[n.id] = step + 1; save();
+        if (step + 1 >= sites.length) complete(n);
+        else K.toast?.(n.emoji + " " + L(`부탁 ${step + 1}/${sites.length}: 다음은 ${bname(sites[step + 1])}`, `Request ${step + 1}/${sites.length}: next is ${bname(sites[step + 1])}`));
+      }
+    });
+
+    // 화면
+    let dialog = null, current = null, quiz = false;
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    const btn = (text, fn) => { const b = el("button", null, text); b.type = "button"; b.onclick = fn; return b; };
+    const css = document.createElement("style");
+    css.textContent = "#specials .say{background:#0f1724;border-radius:10px;padding:10px 12px;margin:8px 0;line-height:1.55}#specials .tag{color:#9fb3c8;font-size:13px;margin:0}" +
+      "#specials .hearts{color:#ff8fab;letter-spacing:2px}#specials .opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}#specials .opts button{text-align:left}" +
+      "#specials ul{list-style:none;padding:0;margin:8px 0 0;max-height:60vh;overflow:auto}#specials li{padding:8px 10px;margin:0 0 6px;border-radius:10px;background:#1d2a3e}#specials li.unmet{opacity:.75;font-style:italic}";
+    document.head.append(css);
+    function ensureDialog() {
+      if (dialog) return dialog;
+      dialog = el("dialog", "album"); dialog.id = "specials"; dialog.setAttribute("aria-labelledby", "specials-title");
+      dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+      document.body.append(dialog); return dialog;
+    }
+    const hearts = id => { const s = stage(id); return "♥".repeat(s + 1) + "♡".repeat(3 - s); };
+    function render() {
+      if (!dialog || !dialog.open || !current) return;
+      const n = current, q = n.quest, st = stage(n.id);
+      dialog.replaceChildren();
+      const h = el("h2", null, n.emoji + " " + P(n.name)); h.id = "specials-title";
+      const tag = el("p", "tag"); tag.append(P(n.tag) + "  "); tag.append(el("span", "hearts", hearts(n.id)));
+      const say = el("p", "say", P(quiz ? q.ask : n.lines[Math.min(st, n.lines.length - 1)]));
+      const row = el("div", "row"), opts = el("div", "opts");
+      if (q && !S.done[n.id]) {
+        if (quiz) {
+          q.options.forEach((o, i) => opts.append(btn(P(o), () => {
+            if (q.answer < 0 || i === q.answer) { quiz = false; complete(n); }
+            else { say.textContent = P(q.wrong || ["다시 생각해 보자.", "Think again."]); }
+          })));
+        } else if (n.id in S.q) {
+          const k = S.q[n.id] | 0;
+          say.append(el("br"), el("br"), document.createTextNode("📌 " + L(`부탁 진행 ${k}/${q.sites.length}: ${bname(q.sites[k])}에 가서 E로 건물을 살펴보자.`, `Request ${k}/${q.sites.length}: go to ${bname(q.sites[k])} and press E at the building.`)));
+          row.append(btn(L("부탁 그만두기", "Drop request"), () => { delete S.q[n.id]; save(); render(); }));
+        } else {
+          row.append(btn("🙋 " + L("부탁 들어 보기", "Hear the request"), () => {
+            if (q.kind === "quiz") { quiz = true; render(); return; }
+            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + bname(q.sites[0]) + L("부터", " first")); render(); }), btn(L("나중에", "Later"), () => render()));
+          }));
+        }
+      } else if (S.done[n.id] && q?.gift) say.append(el("br"), el("br"), document.createTextNode("🎁 " + L("받은 기념품: ", "Keepsake: ") + P(q.gift)));
+      row.append(btn("⭐ " + L("수첩", "Notebook"), book), btn(L("닫기", "Close"), () => dialog.close()));
+      dialog.append(h, tag, say, opts, row);
+    }
+    function open(id) {
+      const n = npcs.find(x => x.id === id); if (!n) return false;
+      current = n; quiz = false;
+      if (!S.met[n.id]) { S.met[n.id] = 1; R.addXP(30, L("특수 인물 첫 만남", "Met a special person")); K.toast?.("⭐ " + L("새 특수 인물: ", "New special person: ") + P(n.name)); }
+      const d = dayNow();
+      if (S.talked[n.id] !== d) { S.talked[n.id] = d; S.aff[n.id] = (S.aff[n.id] || 0) + 1; if (S.done[n.id]) R.addXP(10, P(n.name)); }
+      save(); K.emit("specialTalk", { id: n.id });
+      const dlg = ensureDialog(); if (!dlg.open) dlg.showModal(); render(); return true;
+    }
+    function book() {
+      current = null; const dlg = ensureDialog(); if (!dlg.open) dlg.showModal();
+      dlg.replaceChildren();
+      const met = npcs.filter(n => S.met[n.id]).length;
+      const h = el("h2", null, "⭐ " + L("특수 인물 수첩", "Special people")); h.id = "specials-title";
+      const sub = el("p", "tag", L(`만난 사람 ${met}/${npcs.length}. 시간대와 자리가 맞아야 나타나요.`, `Met ${met}/${npcs.length}. They only appear at the right place and time.`));
+      const ul = el("ul");
+      for (const n of npcs) {
+        const li = el("li");
+        if (S.met[n.id]) {
+          li.append(el("strong", null, n.emoji + " " + P(n.name) + "  "), el("span", "hearts", hearts(n.id)));
+          li.append(el("div", "tag", n.spots.map(s => bname(s.b) + " " + hh(s.h[0]) + "~" + hh(s.h[1])).join(", ")));
+          const qs = S.done[n.id] ? "✅ " + P(n.quest?.gift) : n.id in S.q ? "📌 " + L("부탁 진행 중", "Request in progress") : "";
+          if (qs) li.append(el("div", "tag", qs));
+        } else { li.className = "unmet"; li.append(el("div", null, "❔ " + P(n.hint))); }
+        ul.append(li);
+      }
+      const row = el("div", "row"); row.append(btn(L("닫기", "Close"), () => dlg.close()));
+      dlg.append(h, sub, ul, row);
+    }
+    if (K.addButton) K.addButton("specials", "⭐", L("특수 인물 수첩", "Special people"), book);
+    K.specials = {
+      get ready() { return ready; }, state: S, book, open,
+      list: () => npcs.map(n => ({ id: n.id, met: !!S.met[n.id], done: !!S.done[n.id], here: !!n.at, step: n.id in S.q ? S.q[n.id] : null })),
+      spot: id => { const n = npcs.find(x => x.id === id); return n && n.spots.map(s => ({ b: s.b, h: s.h, x: s.x, z: s.z, yaw: s.yaw })); },
+      near: () => near && near.id
+    };
+  });
+})();
