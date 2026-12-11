@@ -12,7 +12,7 @@
   const KEY = "kaist.specials.v1", SHOW = 150, TALK = 3.2;
   const VERSION = document.currentScript?.src ? new URL(document.currentScript.src).search : "";
   const rec = v => v !== null && typeof v === "object" && !Array.isArray(v);
-  let S = { met: {}, aff: {}, talked: {}, q: {}, done: {} };
+  let S = { met: {}, aff: {}, talked: {}, q: {}, done: {}, mile: {} };
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "null");
     if (rec(s)) for (const k of Object.keys(S)) if (rec(s[k])) S[k] = s[k];
@@ -158,6 +158,7 @@
       R.addXP(n.quest.xp || 80, L("특수 인물 부탁", "Special request") + ": " + P(n.name));
       K.toast?.(n.emoji + " " + P(n.quest.done) + (n.quest.gift ? "\n🎁 " + P(n.quest.gift) : ""), true);
       K.emit("specialQuest", { id: n.id });
+      milestones();
       refreshRequestGuide(n);
       render();
     }
@@ -176,6 +177,12 @@
       }
     });
 
+    // 수첩 전부 채우기 보상: 모두 만나기, 모든 부탁 끝내기(한 번씩)
+    function milestones() {
+      S.mile = rec(S.mile) ? S.mile : {};
+      if (!S.mile.met && npcs.length && npcs.every(n => S.met[n.id])) { S.mile.met = 1; save(); R.addXP(200, L("특수 인물 모두 만남", "Met every special person")); K.toast?.("🏅 " + L("칭호: 캠퍼스 마당발 (특수 인물을 모두 만났다)", "Title: Campus Connector (met every special person)"), true); }
+      if (!S.mile.done && npcs.length && npcs.every(n => S.done[n.id])) { S.mile.done = 1; save(); R.addXP(300, L("모든 부탁 완료", "Every request done")); K.toast?.("🏅 " + L("칭호: 캠퍼스 해결사 (모든 부탁을 들어줬다)", "Title: Campus Fixer (finished every request)"), true); }
+    }
     // 화면
     let dialog = null, current = null, quiz = false;
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -225,6 +232,7 @@
       const n = npcs.find(x => x.id === id); if (!n) return false;
       current = n; quiz = false;
       if (!S.met[n.id]) { S.met[n.id] = 1; R.addXP(30, L("특수 인물 첫 만남", "Met a special person")); K.toast?.("⭐ " + L("새 특수 인물: ", "New special person: ") + P(n.name)); }
+      milestones();
       const d = dayNow();
       if (S.talked[n.id] !== d) { S.talked[n.id] = d; S.aff[n.id] = (S.aff[n.id] || 0) + 1; if (S.done[n.id]) R.addXP(10, P(n.name)); }
       save(); K.emit("specialTalk", { id: n.id });
@@ -235,7 +243,8 @@
       dlg.replaceChildren();
       const met = npcs.filter(n => S.met[n.id]).length;
       const h = el("h2", null, "⭐ " + L("특수 인물 수첩", "Special people")); h.id = "specials-title";
-      const sub = el("p", "tag", L(`만난 사람 ${met}/${npcs.length}. 시간대와 자리가 맞아야 나타나요.`, `Met ${met}/${npcs.length}. They only appear at the right place and time.`));
+      const fin = npcs.filter(n => S.done[n.id]).length;
+      const sub = el("p", "tag", L(`만난 사람 ${met}/${npcs.length}, 들어준 부탁 ${fin}/${npcs.length}. 시간대와 자리가 맞아야 나타나요. 모두 만나면, 모두 도우면 칭호가 있어요.`, `Met ${met}/${npcs.length}, requests done ${fin}/${npcs.length}. They only appear at the right place and time. Titles await if you meet and help them all.`));
       const ul = el("ul");
       for (const n of npcs) {
         const li = el("li");
