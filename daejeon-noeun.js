@@ -301,12 +301,86 @@
     }
   };
 
+  /* 벽돌 건물: 지도 외곽선을 따라 붉은 벽돌 벽, 층마다 가로로 긴 창, 흰 처마 띠, 평지붕.
+     front가 [x, z]이면 그쪽을 향한 가장 긴 면 앞에 키 큰 석재 기둥 줄과 보(주랑)를 세운다. */
+  function brickHall(c, H, floors, opt = {}) {
+    const brick = opt.brick ?? 0xb06c4e, trim = opt.trim ?? 0xeeeae2, glass = 0x58717d, roof = 0x8c8a86, pillar = 0xd8cdb4;
+    const fh = H / floors;
+    c.walls(0, H, brick);
+    c.roof(H + .05, roof);
+    for (const e of c.edges) {
+      if (e.len < 4) continue;
+      const cols = Math.max(1, Math.floor(e.len / 4.2)), pitch = e.len / cols;
+      for (let f0 = 0; f0 < floors; f0++) {
+        const y0 = f0 * fh + fh * .32, y1 = f0 * fh + fh * .78;
+        for (let k = 0; k < cols; k++) c.edgePanel(e, k * pitch + .55, (k + 1) * pitch - .55, y0, y1, .04, glass);
+        if (f0 > 0) c.edgePanel(e, 0, e.len, f0 * fh - .12, f0 * fh + .12, .03, opt.band ?? brick);
+      }
+      c.edgePanel(e, 0, e.len, H - .7, H + .1, .08, trim);
+    }
+    if (opt.front) {
+      const [fx, fz] = opt.front;
+      let best = null, score = -Infinity;
+      for (const e of c.edges) {
+        const mx = e.x + e.ux * e.len / 2, mz = e.z + e.uz * e.len / 2;
+        const dx = fx - mx, dz = fz - mz, d = Math.hypot(dx, dz) || 1;
+        const sc = (dx * e.nx + dz * e.nz) / d * Math.min(1, e.len / 20);
+        if (sc > score) { score = sc; best = e; }
+      }
+      const f = c.frame(0, 0, 0), e = best, depth = opt.depth ?? 4.5;
+      const at = (s, d) => [e.x + e.ux * s + e.nx * d, e.z + e.uz * s + e.nz * d];
+      const n = Math.max(3, Math.round(e.len / 4.5));
+      for (let k = 0; k <= n; k++) {
+        const [x, z] = at(e.len * k / n, depth);
+        f.box(x - .45, x + .45, 0, H - .2, z - .45, z + .45, pillar, pillar);
+      }
+      const [ax, az] = at(0, 0), [bx, bz] = at(e.len, 0), [cx, cz] = at(e.len, depth + .6), [dx, dz] = at(0, depth + .6);
+      both(f, [[ax, H - .2, az], [bx, H - .2, bz], [cx, H - .2, cz], [dx, H - .2, dz]], pillar);
+      both(f, [[ax, H + .5, az], [bx, H + .5, bz], [cx, H + .5, cz], [dx, H + .5, dz]], trim);
+      both(f, [[dx, H - .2, dz], [cx, H - .2, cz], [cx, H + .5, cz], [dx, H + .5, dz]], trim);
+    }
+    return H + .5;
+  }
+
+  /* --- 대전선사박물관(노은동). 거리뷰 noeun-32(2026-10-29, 36.37141,127.32344, 방위 20, 60):
+     짙은 적갈색 벽돌의 2층 건물, 남서쪽 정면에 연한 석재 사각 기둥 줄과 평평한 보 지붕.
+     지도 13 m, 4층. 높이 10 m는 사람 키와 견줘 어림. */
+  models["kr:61:265:1"] = {
+    name: "대전선사박물관", en: "Daejeon Prehistoric Museum", at: [36.371876, 127.323797], minHeight: 0, floors: 2, height: 10,
+    build: c => brickHall(c, 10, 2, {brick: 0x7a4a3c, front: project(36.37141, 127.32344), depth: 5})
+  };
+
+  /* --- 침례신학대학교(하기동). 거리뷰 noeun-33(2022-02-08, 36.3844,127.32501, 방위 0, 30):
+     붉은 벽돌, 층마다 가로로 긴 창, 흰 처마 띠의 평지붕 강의동. 지도 높이와 층수는 그대로 두고
+     벽돌 외관만 입힌다. */
+  for (const [id, h, fl, la, lo] of [
+    ["kr:61:261:52", 18, 5, 36.386418, 127.328609], ["kr:61:261:57", 17.5, 5, 36.386201, 127.328814],
+    ["kr:61:261:60", 18, 5, 36.385946, 127.3289], ["kr:61:262:2", 16.5, 5, 36.385581, 127.328791],
+    ["kr:60:262:15", 17, 5, 36.384698, 127.32309], ["kr:60:262:17", 10.5, 3, 36.384285, 127.323225],
+    ["kr:61:261:47", 16, 5, 36.386602, 127.324897], ["kr:61:261:56", 19, 5, 36.38635, 127.325726],
+    ["kr:61:261:62", 13, 4, 36.385875, 127.326941], ["kr:61:262:0", 11, 3, 36.385694, 127.325603],
+    ["kr:61:262:3", 31, 9, 36.385022, 127.323982], ["kr:61:262:4", 13, 4, 36.385193, 127.32497],
+    ["kr:61:262:5", 14.5, 4, 36.384694, 127.324987]]) {
+    models[id] = {name: "침례신학대학교", en: "Korea Baptist Theological University", at: [la, lo], minHeight: 5, floors: fl, height: h,
+      build: c => brickHall(c, h, fl)};
+  }
+
   // 높이와 층수만 고치는 건물(모양은 기본 렌더러).
   Object.assign(heights, {
     // 채소 A, B동: 지도 3.5 m. 거리뷰 noeun-24(2022-02-10) 회색 금속 외장 창고형, 차양 위로 약 9 m.
     "kr:60:266:55": {name: "노은도매시장 채소A동", at: [36.364257, 127.31851], floors: 2, height: 9},
     "kr:60:266:51": {name: "노은도매시장 채소B동", at: [36.365036, 127.318611], floors: 2, height: 9}
   });
+  /* 열매마을8단지(새미래, 2001년). OSM building:levels는 모든 동 25층, 지도는 14~23층.
+     거리뷰 noeun-40(2026-10-29, 36.36983,127.31904, 방위 0, 330)에서 816, 814동 쪽 탑이 20층을
+     넘게 보여(지도 14층) OSM 값을 따른다. 높이 = 25 x 2.9 m + 2.5 m. */
+  for (const [id, dong, la, lo] of [["kr:60:265:3", 801, 36.371877, 127.319603], ["kr:60:265:8", 802, 36.371578, 127.319862],
+    ["kr:60:265:16", 803, 36.371175, 127.320235], ["kr:60:265:15", 804, 36.371157, 127.319418], ["kr:60:265:19", 805, 36.370976, 127.319799],
+    ["kr:60:265:22", 806, 36.370668, 127.319803], ["kr:60:265:28", 807, 36.370432, 127.320133], ["kr:60:265:27", 808, 36.37043, 127.319433],
+    ["kr:60:265:43", 811, 36.36981, 127.319491], ["kr:60:265:18", 814, 36.370816, 127.318703], ["kr:60:265:11", 815, 36.371322, 127.318723],
+    ["kr:60:265:1", 816, 36.371846, 127.31868]]) {
+    heights[id] = {name: `열매마을8단지 ${dong}동`, at: [la, lo], floors: 25, height: 75};
+  }
 
   (window.KaistCityOverrides || (window.KaistCityOverrides = [])).push({models, heights});
   window.KaistDaejeonModels?.register?.({});
