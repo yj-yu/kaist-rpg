@@ -139,6 +139,7 @@
     });
     if (K.addButton) K.addButton("bag", "🎒", L("가방", "Bag"), () => open());
     try { K.dock?.assign?.("bag", "me"); } catch (e) {}
-    K.bag = { open, buy, use, equip, bonus, ITEMS, SOUV, get state() { return S; } };
+    const add = (id, n = 1) => { if (!ITEMS[id] || ITEMS[id].slot) return false; S.inv[id] = (S.inv[id] || 0) + n; save(); return true; };
+    K.bag = { open, buy, use, equip, bonus, add, ITEMS, SOUV, get state() { return S; } };
   });
 })();

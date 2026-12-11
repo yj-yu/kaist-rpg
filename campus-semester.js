@@ -50,6 +50,7 @@
     view: { ev: "viewStamp", pts: 20, ic: "🏔️", n: ["전망 명소 오르기", "Climb to a viewpoint"] },
     tour: { ev: "tourStop", pts: 10, ic: "🎫", n: ["시티 투어 정류장", "City tour stops"] },
     food: { ev: "foodStamp", pts: 10, ic: "🍲", n: ["동네 음식 맛보기", "Taste local food"] },
+    market: { ev: "marketBuy", pts: 6, ic: "🧺", n: ["장날, 야시장 장보기", "Shop at markets"] },
     hangout: { ev: "hangout", pts: 30, ic: "📅", n: ["단짝과 시내 약속", "Hang out in the city"] },
     bond: { ev: "bondLevel", pts: 30, ic: "🤝", n: ["우정 단계 오르기", "Deepen a friendship"] },
     outing: { ev: "outingDone", ok: e => e?.first, pts: 60, ic: "🗺️", n: ["나들이 이야기 완료", "Finish an outing story"] },
