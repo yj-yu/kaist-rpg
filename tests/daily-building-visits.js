@@ -22,7 +22,7 @@ function dailySelectionRegression(source, assert) {
     return { daily: K.daily, ids: () => K.daily.today().map(q=>q.id), saved: () => store };
   };
   // Reproduce the pre-addition pool and the same-day update from 2026-12-11.
-  const prior = source.replace(/^    \{ id: "(?:busk|class|sitcom|clue)",.*\n/gm,"");
+  const prior = source.replace(/^    \{ id: "(?:busk|class|sitcom|clue|gig)",.*\n/gm,"");
   const before = boot(prior), ids = before.ids();
   assert.deepEqual(ids, ["story","chat","askway"]);
   before.daily.bump("chat",1);

@@ -27,6 +27,7 @@
     { id: "askway", ev: "askWay", ok: e => e?.ok, i: "❓", t: ["길 묻는 사람에게 바른 길 알려 주기", "Give someone the right directions"] },
     { id: "quirk", ev: "quirk", i: "🙃", t: ["딴짓 도감 한 칸 채우기", "Log a quirk"] },
     { id: "mystery", ev: "mysteryClue", i: "🔎", t: ["캠퍼스 사건 단서 얻기", "Get a campus case clue"] },
+    { id: "gig", ev: "gig", i: "💼", t: ["알바 한 번", "Work a job shift"] },
     { id: "busk", ev: "busk", i: "🎸", t: ["버스킹 한 번", "Busk once"] },
     { id: "worldev", ev: "worldEvent", i: "⏰", t: ["월드 이벤트 참여", "Join a world event"] },
     { id: "lecture", ev: "lecture", i: "🎓", t: ["강의 하나 듣기", "Attend a lecture"] },

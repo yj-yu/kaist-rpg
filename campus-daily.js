@@ -47,6 +47,7 @@
     { id: "class", ev: "lecture", need: "lectures", goal: 2, xp: 45, i: "🎓", t: ["강의 두 번 듣기(과목 건물 카드)", "Attend two lectures (course building cards)"] },
     { id: "sitcom", ev: "sitcomEnd", ok: e => e?.fresh, need: "sitcom", goal: 1, xp: 35, i: "🎬", t: ["시트콤 새 결말 하나 보기", "See a new sitcom ending"] },
     { id: "clue", ev: "mysteryClue", need: "mystery", goal: 1, xp: 40, i: "🔎", t: ["캠퍼스 사건 단서 하나 얻기", "Get a clue for the campus case"] },
+    { id: "gig", ev: "gig", need: "gigs", goal: 1, xp: 40, i: "💼", t: ["캠퍼스 알바 한 번 하기", "Work one campus job shift"] },
     { id: "emote", ev: "emoteSent", goal: 2, xp: 35, i: "🙌", t: ["감정표현 두 번 하기", "Use emotes twice"] }
   ];
   const BONUS = 120;
