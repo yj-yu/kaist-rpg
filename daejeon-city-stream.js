@@ -65,7 +65,8 @@
         const n=Math.max(1,Math.ceil(span/(fine?12:36)));
         const sample=(edge,t)=>{
           const x=edge[i-1][0]+(edge[i][0]-edge[i-1][0])*t,z=edge[i-1][1]+(edge[i][1]-edge[i-1][1])*t;
-          return [x,heightAt(x,z)+.07,z];
+          const y=heightAt(x,z);
+          return [x,Number.isFinite(y)?y+.07:NaN,z];
         };
         let a=sample(left,0),b=sample(right,0);
         for(let j=1;j<=n;j++){
@@ -87,8 +88,9 @@
     return mesh;
   }
 
-  async function create(K, {manifestURL,mask,heightAt}) {
+  async function create(K, {manifestURL,mask,heightAt,terrain}) {
     if(typeof heightAt!=="function" || typeof mask?.filterChunk!=="function")throw Error("City terrain and footprint mask required");
+    if(terrain && (typeof terrain.createGround!=="function" || typeof terrain.disposeGround!=="function"))throw Error("Invalid city terrain renderer");
     const base=new URL(manifestURL,document.baseURI);
     const response=await fetch(base);
     if(!response.ok)throw Error("City manifest: HTTP "+response.status);
@@ -139,7 +141,13 @@
     }
     function release(id,tile){
       if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
+      if(tile.ground)terrain.disposeGround(tile.ground);
       index(tile,false);resident.delete(id);
+    }
+    function failed(id,err){
+      const retry=performance.now()+5000;
+      errors.set(id,retry);retryAt=Math.min(retryAt,retry);
+      console.warn(byKey.get(id).file,err);
     }
     function needsBuild(){
       for(const [id,lod] of desired){const tile=resident.get(id);if(tile && tile.lod!==lod)return [tile,lod];}
@@ -157,10 +165,18 @@
         const next=needsBuild();
         if(next){
           const [tile,lod]=next;
-          const mesh=tileMesh(K.T,tile.chunk,lod==="near",heightAt,material);
-          mesh.name="daejeon-"+tile.id+"-"+lod;
-          if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
-          tile.mesh=mesh;tile.lod=lod;group.add(mesh);builds++;
+          try{
+            if(!tile.mesh && terrain){
+              tile.ground=terrain.createGround(K,byKey.get(tile.id).bounds,heightAt);
+              if(tile.ground)group.add(tile.ground);
+            }
+            const mesh=tileMesh(K.T,tile.chunk,lod==="near",heightAt,material);
+            mesh.name="daejeon-"+tile.id+"-"+lod;
+            if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
+            tile.mesh=mesh;tile.lod=lod;group.add(mesh);builds++;
+          }catch(err){
+            release(tile.id,tile);failed(tile.id,err);
+          }
         }
         scheduleBuild();signalIdle();
       });
@@ -180,8 +196,7 @@
           }
         }).catch(err=>{
           if(!controller.signal.aborted && !stopped){
-            const retry=performance.now()+5000;errors.set(id,retry);retryAt=Math.min(retryAt,retry);
-            console.warn(rec.file,err);
+            failed(id,err);
           }
         }).finally(()=>{loading.delete(id);scheduleBuild();pump();signalIdle();});
       }
