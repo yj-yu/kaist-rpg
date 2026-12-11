@@ -16,6 +16,7 @@ on:
       - 'data/daejeon/entry-ground-components.json'
       - 'tests/daejeon/zones/*.json'
       - 'tests/daejeon-browser.js'
+      - 'tests/daejeon-footprint-minimap.js'
       - 'content/daejeon/**'
       - 'daejeon-*.js'
       - 'world.js'
@@ -124,6 +125,7 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/daejeon-browser" playwright@1.51.1
           "$RUNNER_TEMP/daejeon-browser/node_modules/.bin/playwright" install --with-deps chromium
+          node tests/run.js tests/daejeon-footprint-minimap.js "$RUNNER_TEMP/daejeon-screenshots"
           node tests/run.js tests/daejeon-browser.js "$RUNNER_TEMP/daejeon-screenshots"
       - uses: actions/upload-artifact@v4
         if: always()

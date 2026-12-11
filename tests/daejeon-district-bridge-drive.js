@@ -1,6 +1,6 @@
 // Drive from the surveyed eastern approach, over 79:274:8, to the western carriageway.
 const assert=require("node:assert/strict");
-module.exports=async({browser,base})=>{
+module.exports=async({browser,base,out})=>{
   const page=await browser.newPage({viewport:{width:520,height:390}});
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
   try{
@@ -15,7 +15,7 @@ module.exports=async({browser,base})=>{
       const K=__g,V=K.vehicles,P=K.player,city=K.cityWalk;
       const car=V.fleet.find(v=>v.city);
       if(!car)throw Error("Station car failed to spawn");
-      K.closeCard();K.renderer.render=()=>{};
+      K.closeCard();const draw=K.renderer.render.bind(K.renderer);K.renderer.render=()=>{};
       let now=performance.now();performance.now=()=>now;
       const frame=()=>window.bridgeFrame(now+=1000/60);
       const key=(type,code)=>{
@@ -80,8 +80,44 @@ module.exports=async({browser,base})=>{
       key("keyup","KeyW");
       const id=city.stream.driveRoadAt(car.x,car.z)?.id;
       reference.mesh.traverse(m=>{m.geometry?.dispose();m.material?.dispose();});
-      return {walked,footError,clearance,length:len,travel:span+8,samples,maxError,axleSamples,maxAxleError,exit:id};
+      const route=[9,10,11,12,13].map(n=>chunk.r.find(r=>r.id==="kr:r:79:274:"+n));
+      // Start eight metres before bridge 10. Follow the survey points with ordinary throttle.
+      const [sx,sz]=route[1].p[0], approach=route[0].p[0];
+      const approachLength=Math.hypot(approach[0]-sx,approach[1]-sz);
+      car.x=sx+8*(approach[0]-sx)/approachLength;
+      car.z=sz+8*(approach[1]-sz)/approachLength;
+      car.speed=0; car.mesh.position.set(car.x,ground(car.x,car.z)+.035,car.z);
+      P.pos.copy(car.mesh.position);
+      city.stream.update(car.x,car.z);await city.stream.whenIdle();
+      const crossed=[];
+      let crossingImage;
+      key("keydown","KeyW");
+      for(const road of route){
+        let [tx,tz]=road.p[1];
+        if(road===route.at(-1)){
+          const [ax,az]=road.p[0],distance=Math.hypot(tx-ax,tz-az);
+          tx=ax+8*(tx-ax)/distance;tz=az+8*(tz-az)/distance;
+        }
+        let reached=false,frames=0;
+        for(;frames<2000;frames++){
+          const dx=tx-car.x,dz=tz-car.z;
+          if(Math.hypot(dx,dz)<.75){reached=true;break;}
+          car.yaw=Math.atan2(dx,dz);
+          frame();
+          if(road===route[3] && !crossingImage && Math.hypot(dx,dz)<17){
+            draw(K.scene,K.camera);
+            crossingImage=K.renderer.domElement.toDataURL("image/png").split(",")[1];
+          }
+        }
+        if(!reached)throw Error("Unable to drive through "+road.id);
+        crossed.push({id:road.id,frames});
+      }
+      key("keyup","KeyW");
+      return {walked,footError,clearance,length:len,travel:span+8,samples,maxError,axleSamples,maxAxleError,exit:id,crossed,crossingImage};
     });
+    assert.ok(result.crossingImage);
+    require("node:fs").writeFileSync(require("node:path").join(out,"station-linked-bridges.png"),Buffer.from(result.crossingImage,"base64"));
+    delete result.crossingImage;
     console.log("district bridge drive",result);
     assert.ok(result.travel>result.length+14);
     assert.ok(result.samples>20);

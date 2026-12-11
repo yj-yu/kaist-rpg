@@ -521,6 +521,269 @@
      ]
     ]
    ]
+  },
+  {
+   "id": "vending",
+   "ic": "🥫",
+   "b": "N7",
+   "h": [
+    23,
+    26
+   ],
+   "n": [
+    "답하는 자판기",
+    "The Vending Machine That Talks Back"
+   ],
+   "hint": [
+    "밤늦게 기계공학동 자판기가 말을 건다던데.",
+    "Late at night, they say the Mechanical Engineering vending machine talks."
+   ],
+   "text": [
+    "기계공학동 복도 끝 자판기. 버튼을 누르기도 전에 화면에 글자가 뜬다. '오늘도 늦게까지? 커피는 세 번째야.'",
+    "The vending machine at the end of the Mechanical Engineering hallway. Before you press anything, text appears: 'Late again? That's your third coffee.'"
+   ],
+   "opts": [
+    [
+     [
+      "물을 고른다",
+      "Choose water"
+     ],
+     [
+      "'좋은 선택이야.' 생수와 함께 거스름돈이 한 개 더 나왔다. 칭찬 수당인 듯하다.",
+      "'Good choice.' Water comes out with one extra coin. A praise bonus, apparently."
+     ]
+    ],
+    [
+     [
+      "그래도 커피를 고른다",
+      "Pick coffee anyway"
+     ],
+     [
+      "'...알았어.' 커피가 아주 천천히 나왔다. 기계도 한숨을 쉴 줄 안다.",
+      "'...Fine.' The coffee comes out very slowly. Machines can sigh too."
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "whiteboard",
+   "ic": "🧮",
+   "b": "E6-1",
+   "h": [
+    1,
+    4
+   ],
+   "n": [
+    "저절로 풀리는 칠판",
+    "The Self-Solving Whiteboard"
+   ],
+   "hint": [
+    "새벽 수리과학과 세미나실 칠판에 수식이 저절로 늘어난다던데.",
+    "Before dawn, equations add themselves to the math seminar room whiteboard."
+   ],
+   "text": [
+    "수리과학과 세미나실. 아무도 없는데 칠판의 증명이 한 줄씩 늘어난다. 마지막 줄은 비어 있고 마커가 바닥에 굴러 있다.",
+    "The math seminar room. No one's here, yet the proof on the board grows a line at a time. The last line is blank and a marker lies on the floor."
+   ],
+   "opts": [
+    [
+     [
+      "마지막 줄에 '증명 끝'이라고 쓴다",
+      "Write 'QED' on the last line"
+     ],
+     [
+      "다음 날 아침 칠판에 '아직 아님'이라고 덧붙어 있다. 깐깐한 유령이다.",
+      "Next morning someone has added 'not yet.' A rigorous ghost."
+     ]
+    ],
+    [
+     [
+      "마커 뚜껑을 닫아 둔다",
+      "Cap the marker"
+     ],
+     [
+      "고마움의 표시인지 칠판 구석에 웃는 얼굴이 하나 그려졌다. 꼭짓점이 정확히 다섯 개다.",
+      "As thanks, perhaps, a smiley appears in the corner. It has exactly five vertices."
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "bell",
+   "ic": "🔔",
+   "b": "W2",
+   "h": [
+    7,
+    8
+   ],
+   "n": [
+    "아무도 안 치는 종",
+    "The Bell No One Rings"
+   ],
+   "hint": [
+    "아침 학생회관 #1 근처에서 수업 종 같은 소리가 들린다던데. 이 학교엔 종이 없는데.",
+    "In the morning near Student Center 1 there's a class bell. This school has no bells."
+   ],
+   "text": [
+    "학생회관 앞. 어디선가 수업 시작 종이 울린다. 주변 학생들이 일제히 시계를 보고 갑자기 뛰기 시작한다.",
+    "Outside the Student Center a class bell rings from nowhere. Students glance at their watches as one and break into a run."
+   ],
+   "opts": [
+    [
+     [
+      "같이 뛴다",
+      "Run with them"
+     ],
+     [
+      "어디로 뛰는지 아무도 몰랐다. 그래도 다 같이 뛰니 기분은 좋았다. 수업엔 늦지 않았다.",
+      "Nobody knew where they were running. Running together felt good anyway. You weren't late for class."
+     ]
+    ],
+    [
+     [
+      "소리 나는 쪽을 찾는다",
+      "Look for the source"
+     ],
+     [
+      "화단 속에 작은 스피커가 숨어 있다. '1999 졸업 작품'이라는 스티커. 아직 작동 중이다.",
+      "A small speaker is hidden in the flower bed with a sticker: 'Class of 1999 project.' Still working."
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "treadmill",
+   "ic": "🏃",
+   "b": "N3",
+   "h": [
+    4,
+    6
+   ],
+   "n": [
+    "새벽의 러닝머신",
+    "The Dawn Treadmill"
+   ],
+   "hint": [
+    "새벽 스포츠 컴플렉스에 혼자 돌아가는 러닝머신이 있다던데.",
+    "At dawn one treadmill at the Sports Complex runs by itself."
+   ],
+   "text": [
+    "불 꺼진 체력단련실 창 너머로 러닝머신 하나가 돌아간다. 속도 표시는 시속 12km. 거리 표시는 이미 42km를 넘었다.",
+    "Through the dark gym window, one treadmill is running. Speed: 12 km/h. Distance: already past 42 km."
+   ],
+   "opts": [
+    [
+     [
+      "옆 러닝머신에 올라 같이 뛴다",
+      "Run on the next treadmill"
+     ],
+     [
+      "5분 만에 숨이 찼다. 옆 기계의 속도가 살짝 줄었다. 맞춰 준 것 같다.",
+      "Five minutes in you're out of breath. The next machine slows slightly. Pacing you."
+     ]
+    ],
+    [
+     [
+      "정지 버튼을 눌러 준다",
+      "Press stop"
+     ],
+     [
+      "멈추자마자 '쉬어도 돼'라는 글자가 화면에 떴다가 사라졌다. 누구에게 한 말일까.",
+      "The moment it stops, 'It's okay to rest' flashes on the screen. Meant for whom?"
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "library-cat",
+   "ic": "🐈‍⬛",
+   "b": "N10",
+   "h": [
+    18,
+    20
+   ],
+   "n": [
+    "책 고르는 고양이",
+    "The Cat Who Picks Books"
+   ],
+   "hint": [
+    "저녁 교양분관 창가에 책을 골라 주는 고양이가 앉아 있다던데.",
+    "In the evening a cat at the Liberal Arts Library window picks books for people."
+   ],
+   "text": [
+    "교양분관 창가에 검은 고양이 한 마리. 다가가자 앞발로 책 한 권을 툭 밀어낸다. 제목은 '쉬는 법'.",
+    "A black cat at the Liberal Arts Library window. As you approach it nudges a book out with its paw. Title: 'How to Rest.'"
+   ],
+   "opts": [
+    [
+     [
+      "빌려 간다",
+      "Borrow it"
+     ],
+     [
+      "대출 기록에 앞사람 이름이 길게 이어져 있다. 다들 이 고양이에게 추천받았다.",
+      "The checkout record has a long list of names. All recommended by the cat."
+     ]
+    ],
+    [
+     [
+      "고양이를 쓰다듬는다",
+      "Pet the cat"
+     ],
+     [
+      "고양이가 골골거리더니 다른 책을 밀어낸다. '마감 앞에서 웃는 법'. 오늘 밤에 필요한 책이다.",
+      "The cat purrs and pushes out another: 'Smiling at Deadlines.' Exactly what tonight needs."
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "snowgoose",
+   "ic": "⛄",
+   "b": "E11",
+   "h": [
+    6,
+    10
+   ],
+   "n": [
+    "눈 거위",
+    "The Snow Goose"
+   ],
+   "hint": [
+    "겨울 아침 오리연못에 눈으로 만든 거위가 하룻밤 사이에 생긴다던데.",
+    "On winter mornings a goose made of snow appears overnight by the duck pond."
+   ],
+   "text": [
+    "오리연못 가에 눈으로 만든 거위 한 마리. 실물 크기에 표정까지 똑같다. 진짜 거위들이 그 둘레를 경계하며 돈다.",
+    "A goose made of snow stands by the pond. Life size, same scowl. The real geese circle it warily."
+   ],
+   "opts": [
+    [
+     [
+      "눈 거위 옆에 작은 눈사람을 만든다",
+      "Build a little snowman beside it"
+     ],
+     [
+      "다음 날 아침 눈사람 머리에 깃털 하나가 꽂혀 있었다. 거위들의 허락이 떨어진 듯하다.",
+      "Next morning a feather is stuck in the snowman's head. The geese have approved."
+     ]
+    ],
+    [
+     [
+      "사진을 찍어 동아리방에 올린다",
+      "Post a photo to the club room"
+     ],
+     [
+      "사진 아래 댓글이 달렸다. '내가 만든 거 아님.' 아무도 자기가 만들었다고 하지 않는다.",
+      "A comment appears under the photo: 'Not mine.' Nobody ever claims it."
+     ]
+    ]
+   ],
+   "mo": [
+    12,
+    1,
+    2
+   ]
   }
  ]
 }

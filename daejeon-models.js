@@ -123,7 +123,7 @@
     located = [...ids.values()].filter(m => m.at).map(m => ({m, xz: project(m.at)}));
   }
   /* Add overrides from an area file: {models:{id:{name,at,minHeight,floors,height,build}},
-     heights:{id:{name,at,floors,height}}}. Later registrations replace the same id. */
+     heights:{id:{name,at,floors?,height?,appearance?}}}. Later registrations replace the same id. */
   function register({models: more = {}, heights: fixes = {}, extras: added = [], clear = []} = {}) {
     Object.assign(models, more);
     Object.assign(heights, fixes);
@@ -173,12 +173,17 @@
 
   function adjust(b) {
     const fix = find(b);
-    return fix ? Object.assign({}, b, {h: fix.height, fl: fix.floors}) : b;
+    if (!fix) return b;
+    // 높이나 층수가 없는 항목은 지도값을 그대로 두고, appearance(wallColor, roofColor 등)는 지도값 위에 덮는다.
+    const out = Object.assign({}, b, {h: fix.height ?? b.h, fl: fix.floors ?? b.fl});
+    if (fix.appearance) out.appearance = Object.assign({}, b.appearance, fix.appearance);
+    return out;
   }
 
   /* Called by daejeon-buildings.js for each streamed building. ctx: {out, palette?, p, grade, base,
      detail, hAt}. out is the tile batch: vertex(x,y,z,nx,ny,nz[,tint]) and index[], optionally style(rgb). Returns the top height when
      the model was drawn, or 0 to fall back to the generic shell. */
+  const failed = new WeakSet();
   function build(b, ctx) {
     const model = find(b);
     if (!model?.build) return 0;
@@ -194,7 +199,9 @@
       }
     }
     samples.sort((a, b) => a - b);
-    const grade = samples.length ? samples[Math.floor(samples.length * .25)] : ctx.grade;
+    // gradeQuantile: 길이 비탈진 곳은 모델마다 기준을 바꾼다(1이면 가장 높은 표본, 0이면 가장 낮은 표본).
+    const q = Math.min(1, Math.max(0, model.gradeQuantile ?? .25));
+    const grade = samples.length ? samples[Math.min(samples.length - 1, Math.floor(samples.length * q))] : ctx.grade;
     const world = frame(ctx.out, ctx.palette, 0, 0, 0, grade);
     // Edges of the mapped outline with their outward normal (outline is counterclockwise).
     const edges = edgesOf(ctx.p).map(e => ({...e, ux: (e.ex - e.x) / e.len, uz: (e.ez - e.z) / e.len,
@@ -211,14 +218,21 @@
       for (const [i, j, k] of T.ShapeUtils.triangulateShape(flat, []))
         world.quad([[ring[i][0], y, ring[i][1]], [ring[j][0], y, ring[j][1]], [ring[k][0], y, ring[k][1]]], color, [0, 1, 0]);
     }
-    const top = model.build({
-      p: ctx.p,
-      frame: (ox, oz, a, lift = 0) => frame(ctx.out, ctx.palette, ox, oz, a, grade + lift),
-      grade,
-      detail: ctx.detail,
-      edges, edgePanel, roof,
-      walls(y0, y1, color, depth = 0) { for (const e of edges) edgePanel(e, 0, e.len, y0, y1, depth, color); }
-    });
+    let top;
+    try {
+      top = model.build({
+        p: ctx.p,
+        frame: (ox, oz, a, lift = 0) => frame(ctx.out, ctx.palette, ox, oz, a, grade + lift),
+        grade,
+        detail: ctx.detail,
+        edges, edgePanel, roof,
+        walls(y0, y1, color, depth = 0) { for (const e of edges) edgePanel(e, 0, e.len, y0, y1, depth, color); }
+      });
+    } catch (err) {
+      // 모델 하나가 깨져도 타일 전체를 잃지 않게 기본 외벽으로 돌아간다.
+      if (!failed.has(model)) { failed.add(model); console.warn("city model failed", b.id, err); }
+      return 0;
+    }
     // Close the gap between the lowest terrain point and the ground floor.
     if (grade - ctx.base > .05) {
       const skirt = frame(ctx.out, ctx.palette, 0, 0, 0, 0);
@@ -226,7 +240,7 @@
         skirt.quad([[e.x, ctx.base, e.z], [e.ex, ctx.base, e.ez], [e.ex, grade, e.ez], [e.x, grade, e.z]], 0x8f8d86);
       }
     }
-    return grade + (top || model.height);
+    return grade + (top || model.height || b.h);
   }
 
   const api = {models, heights, register, extras, cleared, find, adjust, build, frame, fit, edgesOf};

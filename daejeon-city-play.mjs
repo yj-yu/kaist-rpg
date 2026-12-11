@@ -75,7 +75,7 @@ export async function enter(K, id) {
     }
     K.cityWalk = city;
     if (!K.player.enterCity(spawn.x, spawn.z)) throw Error("District entry is unavailable");
-    if(spawn.endpoints && spawn.route?.points.length>1){
+    if((spawn.endpoints || spawn.kind === "local-walk") && spawn.route?.points.length>1){
       const [nextX,nextZ]=spawn.route.points[1];
       K.player.cam.yaw=Math.atan2(spawn.x-nextX,spawn.z-nextZ);
     }
