@@ -89,6 +89,7 @@
       const p = K.player.pos, d = Math.hypot(to.x - p.x, to.z - p.z), cost = transfer() ? 0 : fare(d);
       if (cost && K.wallet && !K.wallet.spend(cost, L(`버스: ${name(to)}`, `Bus: ${name(to)}`))) { open(L(`잔액이 모자라요(${K.wallet.won(cost)}). 캠퍼스 알바로 벌 수 있어요.`, `Not enough money (${K.wallet.won(cost)}). Earn some with campus jobs.`)); return { ok: false, why: "money" }; }
       riding = true; dialog?.open && dialog.close();
+      if (!/[?&]busfast\b/.test(location.search)) { K.player.clearInput?.(); try { await K.busArrive?.arrive?.(p); } catch (e) {} }
       const ov = el("div"); ov.id = "bus-ride";
       const bar = el("i"), line = el("div", "line"), stop = el("div", "stop"), sub = el("small", null, L(`${name(st)} → ${name(to)}, 약 ${minutes(d)}분`, `${name(st)} → ${name(to)}, ~${minutes(d)} min`));
       line.append(bar); ov.append(el("div", "bus", "🚌"), el("div", null, L("버스가 달리는 중", "On the bus")), line, stop, sub); document.body.append(ov);
@@ -105,6 +106,7 @@
         K.player.pos.set(spot[0], K.walkHeightAt ? K.walkHeightAt(spot[0], spot[1]) : K.hAt(spot[0], spot[1]), spot[1]);
         K.player.speed = 0;
         K.clock?.advance?.(minutes(d));
+        try { K.busArrive?.depart?.({ x: spot[0], z: spot[1] }); } catch (e) {}
       } catch (e) {
         ok = false;
         if (cost) K.wallet?.earn(cost, L("버스 요금 환불", "Bus fare refund"));
