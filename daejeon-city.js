@@ -202,7 +202,7 @@
         const mesh = new T.Group();
         mesh.name = "daejeon-tile-" + name;
         const land = ground(tx,tz);
-        const buildings = window.KaistDaejeonBuildings(K,data.b,hAt,detail,data.s);
+        const buildings = window.KaistDaejeonBuildings(K,data.b,hAt,detail,data.s,index.terrain.step);
         const roads = window.KaistDaejeonRoads(K,data.r,hAt,detail);
         if (land) mesh.add(land);
         mesh.add(buildings.mesh,roads.mesh);
