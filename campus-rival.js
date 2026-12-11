@@ -57,6 +57,7 @@
         fig = new T.Group();
         const body = K.makeStudent ? K.makeStudent("#8c2f39") : new T.Mesh(new T.CapsuleGeometry(.3, 1.1, 4, 8), new T.MeshLambertMaterial({ color: "#8c2f39" }));
         if (!K.makeStudent) body.position.y = .85;
+        else body.userData.avatarSeed = "rival"; // 라이벌은 늘 같은 모습
         fig.add(body, label()); K.scene.add(fig);
       }
       fig.position.set(x, (K.walkHeightAt ? K.walkHeightAt(x, z) : K.hAt?.(x, z)) || 0, z); fig.visible = true;

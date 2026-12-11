@@ -876,7 +876,8 @@
   function lookOf(c){
    if(c.kind==="peer")return decode(c.obj.pose?.look)||seeded(c.obj.id,colorHex(c.host));
    if(c.kind==="crowd")return seeded("p"+c.obj.index,"#"+c.obj.color.getHexString());
-   return seeded(c.host.uuid,colorHex(c.host));
+   // 고정 인물(특수 인물 등)은 avatarSeed로 매번 같은 모습, avatarTop으로 윗옷 색
+   return seeded(c.host.userData?.avatarSeed||c.host.uuid,c.host.userData?.avatarTop||colorHex(c.host));
   }
   function candidates(){
    const out=[],cp=cam.position,peers=K.net?.peers;
@@ -1012,6 +1013,7 @@
 
   K.avatar={
    perch:null, // 걸터앉기: {y} 앉는 면의 월드 높이. 움직이면 쓰는 쪽이 지운다
+   track:rig=>track(rig), // 나중에 만든 인형(userData.figure, legL)도 새 캐릭터로 입힐 후보에 넣는다
    get status(){return status},get error(){return error},get profile(){return structuredClone(profile)},
    get clip(){return player?.clip==null?null:clipNames[player.clip]},get model(){return player?.model||null},get mixer(){return player?.mixer||null},
    get skinCount(){return player?.skin||0},get pending(){return pending},
