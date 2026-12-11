@@ -748,8 +748,8 @@
   bone.parent.getWorldQuaternion(sq);bone.quaternion.copy(sq.invert().multiply(sr));bone.updateMatrixWorld(true);
  }
  function stride(inst){
-  const amp=inst.strideAmp||1;inst.strideAmp=1;
-  const g=inst.legRig;if(amp<1.02||!g)return;
+  const amp=inst.strideAmp||1,dip=inst.dip||0;inst.strideAmp=1;
+  const g=inst.legRig;if((amp<1.02&&!(dip>0))||!g)return;
   const legs=[g.L,g.R];
   const st=inst.strideState??={active:false,saved:[[g.hips,new T.Vector3()],...legs.flatMap(l=>[[l.u,new T.Quaternion()],[l.l,new T.Quaternion()],[l.f,new T.Vector3()]])]};
   for(const [o,v] of st.saved)v.copy(v.isQuaternion?o.quaternion:o.position);
@@ -766,7 +766,7 @@
   });
   // 늘린 발에 다리가 닿지 않으면 골반을 내린다(빠르게 걷고 뛸 때 무게중심이 조금 낮아지는 것과 같다)
   let drop=0;for(const i of info){const hx=Math.hypot(i.F2.x-i.H.x,i.F2.z-i.H.z),vy=i.H.y-i.F2.y,r=Math.min(i.reach,.999*(i.Lu+i.Ll));if(hx<r)drop=Math.max(drop,vy-Math.sqrt(r*r-hx*hx));else drop=Math.max(drop,vy);}
-  drop=Math.max(0,Math.min(drop,.08*(info[0].Lu+info[0].Ll)));
+  drop=Math.max(0,Math.min(drop,.08*(info[0].Lu+info[0].Ll)))+dip; // dip: 착지 때 무릎을 굽혀 낮추는 깊이(m)
   if(drop>0){sa.copy(hc);sa.y-=drop;g.hips.position.copy(g.hips.parent.worldToLocal(sa));g.hips.updateMatrixWorld(true);}
   for(const i of info){
    const {l,F2,Lu,Ll}=i,H=l.u.getWorldPosition(new T.Vector3()),Kn=l.l.getWorldPosition(new T.Vector3());
@@ -1101,6 +1101,9 @@
      play(player,clip,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);if(typeof airPose==="function")airPose(player,P.jumping&&clip==="run");tick(player,dt);sit(player,clip==="death"?0:seatAmount(playerHost));
      // 뛰면서 돌면 도는 쪽으로 몸을 살짝 기울인다(발 기준, 최대 약 8도)
      if(w){let dy=P.yaw-(player.lastYaw??P.yaw);dy=Math.atan2(Math.sin(dy),Math.cos(dy));player.lastYaw=P.yaw;
+      // 착지: 발은 땅에 둔 채 골반을 7cm 낮췄다가 올린다(.22초, stride()의 두 뼈 IK가 무릎을 굽힘)
+      if(player.wasAir&&!P.jumping)player.land=.22;player.wasAir=P.jumping;
+      if(player.land>0){player.land-=dt;const k=Math.max(0,player.land)/.22;player.dip=.07*Math.sin(Math.PI*(1-k));}else player.dip=0;
       const want=clip==="run"&&!P.jumping?Math.max(-.14,Math.min(.14,-.035*v*dy/Math.max(dt,1e-3))):0;w.rotation.z+=(want-w.rotation.z)*Math.min(1,dt*6);}}
     }
    }
