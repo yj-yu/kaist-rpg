@@ -55,7 +55,9 @@
         if (index.schema !== 1 || index.tileSize !== 500 || terrain.step !== 25 ||
             campus.some((edge, i) => Math.abs(edge - index.preservedBounds[i]) > .001))
           throw Error("Daejeon index and campus map disagree");
-        const pixels = await raster(asset(terrain.file), terrain.cols, terrain.rows);
+        // terrain.rev changes when the grid is re-flattened without repacking tiles.
+        const pixels = await raster(new URL(terrain.file + "?v=" + index.version + (terrain.rev ? "-" + terrain.rev : ""), root),
+          terrain.cols, terrain.rows);
         if (index.cover) cover = await raster(asset(index.cover), terrain.cols, terrain.rows)
           .catch(e => { console.warn("Daejeon land cover unavailable", e); return null; });
         if (index.storefronts) {
