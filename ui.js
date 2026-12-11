@@ -281,6 +281,8 @@
       if (!$("card").hidden) return closeCard();
       if (K.combat.down || K.combat.recovering || K.shuttleJob.interact() || K.vehicles.interact()) return;
       if (K.arcade?.interact()) return;
+      // 다른 모듈의 상호작용 고리: KRPG.interactors.push({ prompt(), interact() })
+      for (const it of K.interactors || []) { try { if (it.interact?.()) return; } catch (e) { console.error(e); } }
       if (near) openCard(near, K.rpg.visit(near));
     });
     K.on("close", closeCard);
@@ -307,6 +309,7 @@
           if (shift.lastElementChild.textContent!==status[1]) shift.lastElementChild.textContent=status[1];
         }
         let msg = K.shuttleJob.prompt() || K.vehicles.prompt() || K.arcade?.prompt();
+        if (!msg) for (const it of K.interactors || []) { try { msg = it.prompt?.(); } catch (e) { msg = null; } if (msg) break; }
         if (!msg && near) {
           const b = near.b;
           msg = ((I18N.lang === "en" && b.en) || b.n || b.d || b.address || L("건물", "Building")) +
