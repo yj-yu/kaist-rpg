@@ -1,9 +1,10 @@
 /* Stream the surveyed city around the player in the campus coordinate system. */
 (function () {
   "use strict";
-  const root = new URL("content/daejeon/", document.currentScript.src);
-  const scriptVersion = new URL(document.currentScript.src).search;
-  const disabled = new URLSearchParams(location.search).has("city");
+  const scriptURL = new URL(document.currentScript.src);
+  const root = new URL("content/daejeon/", scriptURL);
+  const scriptVersion = scriptURL.search;
+  const disabled = Boolean(new URLSearchParams(location.search).get("city"));
   const within = (x, z, [x0, z0, x1, z1], margin = 0) =>
     x >= x0 + margin && z >= z0 + margin && x < x1 - margin && z < z1 - margin;
   const limit = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
@@ -32,7 +33,7 @@
     group.name = "daejeon-city";
     scene.add(group);
     const active = new Map(), jobs = new Map(), failures = new Map(), preloading = new Set();
-    let index, dataKeys, elevation, cover, opening, retryIndex = 0;
+    let index, dataKeys, elevation, cover, footprintMask, opening, retryIndex = 0;
     let nextUpdate = 0, nextMesh = Promise.resolve();
     const asset = file => new URL(file + "?v=" + index.version, root);
     const outside = (x, z) => !within(x, z, campus);
@@ -45,7 +46,11 @@
       if (opening) return opening;
       if (performance.now() < retryIndex) return false;
       opening = (async () => {
-        index = await getJson(new URL("index.json" + scriptVersion, root));
+        [index] = await Promise.all([
+          getJson(new URL("index.json" + scriptVersion, root)),
+          import(new URL("daejeon-city-mask.js" + scriptVersion, scriptURL).href),
+        ]);
+        footprintMask = window.KaistCityMask.withLegacyBuildings(K.buildings);
         const {terrain} = index;
         if (index.schema !== 1 || index.tileSize !== 500 || terrain.step !== 25 ||
             campus.some((edge, i) => Math.abs(edge - index.preservedBounds[i]) > .001))
@@ -178,7 +183,11 @@
       if (jobs.has(name)) return jobs.get(name);
       if ((failures.get(name) || 0) > performance.now()) return Promise.resolve(null);
       const job = (async () => {
-        const data = current?.data || (dataKeys.has(name) ? await getJson(asset("tiles/" + name + ".json")) : {b:[],r:[]});
+        let data = current?.data;
+        if (!data) {
+          const raw = dataKeys.has(name) ? await getJson(asset("tiles/" + name + ".json")) : {b:[],r:[]};
+          data = {...raw,b:raw.b.filter(building => !footprintMask.overlapsBuilding(building.p))};
+        }
         const turn = nextMesh.then(() => new Promise(resolve => requestAnimationFrame(resolve)));
         nextMesh = turn;
         await turn;
@@ -273,8 +282,8 @@
         return road.surfaceY;
       return groundHeight;
     };
-    K.buildingAt = (x,z,...rest) => !elevation || !outside(x,z)
-      ? campusBuilding(x,z,...rest) : look(x,z,"buildings");
+    K.buildingAt = (x,z,...rest) => campusBuilding(x,z,...rest) ||
+      (elevation && outside(x,z) ? look(x,z,"buildings") : null);
     const credit = document.getElementById('daejeon-attribution');
     K.onFrame((_, now) => {
       if (now < nextUpdate || !K.player) return;
