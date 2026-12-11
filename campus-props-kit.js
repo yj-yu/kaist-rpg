@@ -97,6 +97,35 @@
     });
     return { mesh, refill, count: items.length };
   };
+  // 걸어서 통과하지 못하는 소품 상자. K.buildingAt의 보행 판정(pedestrian=true)에만 더한다(design-chairs.js와 같은 방식).
+  // box: {x, z, yaw, hw(앞뒤 직각 방향 반폭, 로컬 x), hd(로컬 z 반폭)}. 4m 격자로 찾는다.
+  let grid = null;
+  const SOLID = { prop: "campus-prop", b: {} };
+  P.solid = function (K, boxes) {
+    if (!grid) {
+      grid = new Map();
+      const lookup = K.buildingAt;
+      K.buildingAt = (x, z, pedestrian = false) => lookup(x, z, pedestrian) || (pedestrian && hit(x, z) ? SOLID : null);
+    }
+    for (const b of boxes) {
+      const c = Math.cos(b.yaw || 0), s = Math.sin(b.yaw || 0), r = Math.hypot(b.hw, b.hd);
+      const box = { x: b.x, z: b.z, c, s, hw: b.hw, hd: b.hd };
+      for (let gx = Math.floor((b.x - r) / 4); gx <= Math.floor((b.x + r) / 4); gx++)
+        for (let gz = Math.floor((b.z - r) / 4); gz <= Math.floor((b.z + r) / 4); gz++) {
+          const k = gx + ":" + gz; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(box);
+        }
+    }
+  };
+  function hit(x, z) {
+    const list = grid.get(Math.floor(x / 4) + ":" + Math.floor(z / 4));
+    if (!list) return false;
+    for (const b of list) {
+      // 로컬 축: x = (cos, -sin), z = (sin, cos) (게임 yaw 회전)
+      const dx = x - b.x, dz = z - b.z, u = dx * b.c - dz * b.s, v = dx * b.s + dz * b.c;
+      if (Math.abs(u) < b.hw && Math.abs(v) < b.hd) return true;
+    }
+    return false;
+  }
   // 길 조각 목록(보행로)과 가장 가까운 길 방향
   P.segments = function (K, types) {
     const out = [];

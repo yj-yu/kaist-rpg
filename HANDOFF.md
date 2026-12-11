@@ -22,7 +22,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `poster-wall.js` | 신학관과 스포츠 컴플렉스 사이 내리막길의 벽과 동아리 포스터(제보받은 동아리 이름 4개와 지어낸 포스터 4개). 그리기 호출 2번, 보행 충돌은 `K.buildingAt` 보행 판정에 덧붙임 |
 | `design-chairs.js` | 산업디자인학과동(N25) 앞 나무 의자 여섯 개(지어낸 모양). 그리기 호출 1번, 자리는 남쪽 벽 앞 LOTTE-KAIST 디자인센터 쪽 끝 |
 | `n10-forecourt.js` | 교양분관(N10) 남쪽 앞마당(신학관에서 오는 쪽) 소품: 출입문, 벤치, 책상, 가로등, 관목, 벽돌 화단, 자전거 거치대, 그리고 실습동(N9)까지 보도를 덮는 지붕. 그리기 호출 1번 |
-| `campus-props-kit.js` | 소품 공용 도구 `window.KaistProps`: 정점색 조각 합치기, 캠퍼스 안 판정, 카메라 주변만 InstancedMesh에 채우는 `near()`, 순백 정점색에만 인스턴스 색을 묻히는 `tintMaterial()` |
+| `campus-props-kit.js` | 소품 공용 도구 `window.KaistProps`: 정점색 조각 합치기, 캠퍼스 안 판정, 카메라 주변만 InstancedMesh에 채우는 `near()`, 순백 정점색에만 인스턴스 색을 묻히는 `tintMaterial()`, 보행 충돌 상자 `solid()` |
 | `campus-bike-parking.js` | OSM 자전거 주차 면과 점에 거치대와 세워 둔 자전거. 그리기 호출 3번(거치대, 가까운 자전거, 65m 밖 싼 모양), 카메라 주변(휴대폰 110m, 그 밖 190m)만 채움. 충돌 없음 |
 | `campus-street-furniture.js` | 보행로 벤치(55m 간격, 휴대폰 85m)와 휴지통, OSM recycling 자리 분리수거함 네 통, OSM smoking_area 표지와 재떨이. 그리기 호출 3번 |
 | `campus-bus-shelters.js` | OLEV 셔틀 정류장 표지 옆과 캠퍼스 안 OSM bus_stop에 쉼터(지붕, 유리벽, 의자). 첫 프레임에 셔틀 노선을 읽어 만든다. 그리기 호출 2번 |
@@ -35,6 +35,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-map-boards.js` | campus.json으로 그린 캠퍼스 안내도 게시판 17곳(버스 쉼터 옆, E14, E9, N11, W2 앞), 판마다 현 위치 점. 캔버스 한 장, 그리기 호출 1번 |
 | `campus-scooters-parcels.js` | 자전거 주차 점 옆과 출입구 근처 공유 킥보드 62대(지어낸 색, 상표 없음), 기숙사 출입구 옆 택배 상자 더미. 그리기 호출 2번 |
 | `campus-festival-dressing.js` | 축제 기간(`K.festival.active()`)에만 축제 자리 둘레 천막 셋, 깃발 줄, 축제별 덧붙임(눈사람, 간식 상자, 수박). 끝나면 치움. 그리기 호출 1번 |
+| `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 화분, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1600개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막은 제외 |
 | `content/lore.json` | 로어 자료. `true`(출처 있는 사실)와 `tale`(지어낸 이야기), 건물 번호 `d` 또는 좌표 `c`에 붙인다. 출처 정리는 `docs/CONTENT.md` |
 | `campus.json` | 지도 자료(tools/build_campus.py 생성물, 손으로 고치지 않음) |
 | `tools/site.json` | 학교 설정: 원점, 범위(bbox), 캠퍼스 경계 OSM id |
