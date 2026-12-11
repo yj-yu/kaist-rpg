@@ -120,7 +120,7 @@
     return {update};
   }
 
-  function attach(signs, buildings, hAt) {
+  function attach(signs = [], buildings, hAt) {
     const byId = new Map(buildings.map(b => [b.b.id,b]));
     const result = [];
     const choices = [...signs];

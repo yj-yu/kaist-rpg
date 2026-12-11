@@ -1,5 +1,109 @@
 /* Source-reviewed street elevations. Distances are estimates relative to mapped outlines. */
 window.KaistDaejeonPhotoFacades = Object.freeze({
+  "kr:73:263:14": {
+    source:"https://www.iccwedding.kr/",
+    streetView:{date:"2026-11-03",lat:36.377028,lon:127.393500,pan:270,tilt:14},
+    front:[1,0], frontAt:[2889.7,-774.55], wall:0x51555a,
+    panels:[
+      [0,1,0,27.5,.025,0x555b60],[.03,.97,10.2,27.3,.055,0x547882],
+      [.01,.97,4.4,9.8,.06,0x456572],[.04,.32,.7,4.4,.062,0x456575],
+      [.34,.53,0,7.4,.092,0x22282c],[.35,.52,6.1,7.45,.13,0x222627],
+      [.54,.58,0,3.2,.10,0xa52c38],[.59,.96,.1,4.5,.065,0x49676a],
+      [.04,.96,9.6,10.3,.14,0xc7cbd0]
+    ],
+    grids:[[.015,.98,10.4,27.15,29,5,.94,.82,.08,0x29434a],
+      [.02,.97,4.5,9.5,24,2,.92,.90,.085,0x426779],
+      [.59,.96,.35,4.35,10,2,.92,.93,.091,0x354b52],
+      [.36,.51,.15,4.93,4,1,.92,.95,.139,0x282e32]],
+    canopy:[.315,.55,5.7,2.1,0xd0d4d4],
+    sign:{id:"kr:s:73:263:3",label:"HOTEL ICC",lettering:"#f1f0ed",width:6.0,height:1.35,
+      aboveGround:6.8,position:.43}
+  },
+  "kr:73:264:2": {
+    source:"https://dcckorea.or.kr/content/view.do?contentKey=71&menuKey=116",
+    streetView:{date:"2026-11-03",lat:36.376210,lon:127.393484,pan:270,tilt:45},
+    front:[.9993,.0371], frontAt:[2891.2,-685.6], wall:0xc4c0b4,
+    hiddenSigns:["kr:s:73:264:13","kr:s:73:264:2"],
+    panels:[
+      [0,1,0,77,.026,0xc9c6bb],[.458,.542,5.7,73,.051,0x61767e],
+      [.458,.542,73,76,.063,0x5e615a]
+    ],
+    grids:[
+      [.02,.98,1.1,3.85,10,1,.59,.97,.075,0x3c4d55],
+      [.02,.98,3.65,5.7,10,1,.59,.97,.085,0x494441],
+      [.02,.45,6.2,75,6,19,.69,.74,.08,0x687e88],
+      [.55,.98,6.2,75,7,19,.69,.74,.08,0x687e88],
+      [.462,.538,6,72.8,3,25,.91,.89,.095,0x4b6772],
+      [.025,.45,8,75,6,19,.79,.08,.13,0xdbd6c7],
+      [.55,.975,8,75,7,19,.79,.08,.13,0xdbd6c7]
+    ]
+  },
+  "kr:72:264:5": {
+    source:"https://www.dcckorea.or.kr/content/view.do?contentKey=74&menuKey=81",
+    streetView:{date:"2026-11-03",lat:36.375872,lon:127.390282,pan:255,tilt:19},
+    front:[.9997,-.0251], frontAt:[2584.2,-647.25], wall:0xc0c0b9,
+    panels:[
+      [0,1,0,33,.026,0xc8c5ba],[0,1,0,8.2,.052,0x5b626c],
+      [0,1,26.8,32.3,.052,0x555b64],[0,1,32.3,33,.057,0xb8babd],
+      [.14,.44,27.15,29.7,.078,0x36383e],[.55,.85,27.15,29.7,.078,0x36383e]
+    ],
+    grids:[[.008,.992,8.05,26.9,13,9,.98,.98,.065,0xc1beb4],
+      [.15,.43,27.3,29.6,16,8,.94,.86,.09,0x454752],[.56,.84,27.3,29.6,16,8,.94,.86,.09,0x454752]],
+    sign:{id:"photo:daejeon-convention-center-two",label:"DAEJEON CONVENTION CENTER Ⅱ",
+      lines:["DAEJEON","CONVENTION","CENTER Ⅱ"],lettering:"#252b31",
+      width:8.8,height:4.6,aboveGround:23.2,position:.54,landmark:true}
+  },
+  "kr:72:264:8": {
+    source:"https://dco.energy.or.kr/FutureEnergium/Out/Introduction/Itr400",
+    streetView:{date:"2026-11-03",lat:36.374221,lon:127.386858,pan:5,tilt:14},
+    front:[-.0109,.9999], frontAt:[2329.55,-498.05], wall:0xd2d1c5,
+    // These panels describe the elevation on the current straight game footprint.
+    panels:[
+      [0,1,0,35,.024,0xdbd9cc],[0,1,0,7.4,.04,0xbebbb0],
+      [.67,.97,7.45,28.5,.065,0x304963],[.34,.371,3.6,20.8,.135,0xa2473b],
+      [.18,.66,7.55,34.6,.07,0xdfded3]
+    ],
+    grids:[[.181,.667,7.56,34.7,17,14,.983,.979,.09,0xd6d4c8],
+      [.675,.967,7.55,28.45,13,11,.90,.90,.09,0x315471]],
+    sign:{id:"photo:future-energium",label:"미래에너지움",
+      lines:["미래에너지움","FUTURE ENERGYUM"],lettering:"#35383b",background:"#dddcd0",
+      width:9,height:3.35,aboveGround:28.6,position:.43,landmark:true}
+  },
+  "kr:72:264:2": {
+    source:"https://company.golfzon.com/GFZ/Product/Zoimaru.aspx",
+    streetView:{date:"2026-11-03",lat:36.375749,lon:127.391231,pan:0,tilt:14},
+    front:[.0045,1], frontAt:[2707.5,-664.25], wall:0xa9aea9,
+    // Tapered panels evoke the terraced slope within the existing flat wall.
+    panels:[
+      [0,1,0,5.5,.03,0xaaaead],[0,1,5.45,7.45,.05,0x8ea6ac],[.01,.99,7.3,10,.057,0x3d4b55],
+      [.02,.98,10,12.8,.064,0x789197],[.05,.96,12.8,15.4,.082,0xd2d4ca],
+      [.09,.91,15.1,17.3,.09,0x536068],[.11,.89,17.0,19.7,.10,0xd0d4d0],
+      [.15,.85,19.4,21.1,.105,0x4f5d64],[.17,.83,20.9,23.2,.11,0xd2d5cd],
+      [.21,.79,23,24.6,.115,0x4b5963],[.24,.77,24.4,26.3,.12,0xd2d5cb],
+      [.29,.73,26.1,27.6,.125,0x4d5c63],[.31,.71,27.45,29.6,.13,0xd6d7ce],
+      [.36,.66,29.4,30.7,.135,0x515c62],[.38,.64,30.5,32.9,.14,0xc9cec9]
+    ],
+    grids:[[.005,.995,5.53,7.4,22,1,.965,.91,.07,0x8ca3ac],
+      [.025,.975,9.99,12.75,26,1,.95,.96,.09,0x8fabb0]]
+  },
+  "kr:71:264:2": {
+    source:"https://ibs.re.kr/kor/sub01_01_04_04.do",
+    streetView:{date:"2026-11-03",lat:36.374336,lon:127.384490,pan:6,tilt:12},
+    front:[-.0165,.9999], frontAt:[2107.1,-530.1], wall:0xb8b3aa, height:19.8, floors:3,
+    panels:[
+      [0,1,0,17.2,.024,0xb4aea1],[.04,.63,0,11.0,.057,0x4b5860],
+      [.05,.65,4.2,7.4,.08,0x3d4c56],[.03,.97,11.2,12.06,.16,0xd9d8d3],
+      [.02,.98,12.05,17.03,.062,0x536879],[.03,.97,16.85,17.28,.17,0xe0ded9],
+      [.20,.81,17.28,19.55,.054,0x55595e],[0,.20,17.28,19.8,.035,0xb0b3b3],
+      [.81,1,17.28,19.8,.035,0xb0b3b3]
+    ],
+    grids:[[.025,.975,12.13,16.83,15,4,.92,.78,.089,0x758a98],
+      [.2,.81,17.3,19.5,1,14,.995,.42,.09,0x6b6d72]],
+    canopy:[.0,1,17.16,.93,0xe0ded9],
+    sign:{id:"photo:ibs-science-center",label:"IBS 기초과학연구원",lettering:"#f3f1e8",
+      colors:[["I","#b34543"],["BS 기초과학연구원","#f3f1e8"]],
+      width:14.1,height:1.55,aboveGround:18.58,position:.50,landmark:true}
+  },
   "kr:80:277:336": {
     streetView:{date:"2026-11-25",lat:36.314694,lon:127.433891,pan:241,tilt:9},
     front:[.8784,-.4779], frontAt:[6517.1,6122.4],
