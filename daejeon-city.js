@@ -207,8 +207,8 @@
         if (land) mesh.add(land);
         mesh.add(buildings.mesh,roads.mesh);
         if (active.has(name)) dispose(active.get(name));
-        const boards = storefronts && data.s
-          ? window.KaistDaejeonStorefronts.attach(data.s,buildings.buildings,hAt) : [];
+        const boards = storefronts
+          ? window.KaistDaejeonStorefronts.attach(data.s || [],buildings.buildings,hAt) : [];
         const tile = {tx,tz,data,detail,mesh,buildings,roads,storefronts:boards,mini:current?.mini};
         active.set(name,tile);
         failures.delete(name);

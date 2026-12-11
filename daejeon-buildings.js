@@ -232,10 +232,12 @@
       }
       const base = low - .15, top = grade + b.h;
       const facade = FACADES[b.style] || FACADES.housing;
+      const profile = window.KaistDaejeonRealism?.[b.id];
+      const front = profile && window.KaistDaejeonRealismFront(p,profile);
       const seed = hash(String(b.id));
       const appearance = b.appearance || {};
-      const wall = palette(HEX_COLOR.test(appearance.wallColor) ? appearance.wallColor :
-        MATERIAL_COLOR[appearance.material] ?? facade.walls[seed % facade.walls.length]);
+      const wall = palette(profile?.observation.patch.wall || (HEX_COLOR.test(appearance.wallColor) ? appearance.wallColor :
+        MATERIAL_COLOR[appearance.material] ?? facade.walls[seed % facade.walls.length]));
       const roof = palette(HEX_COLOR.test(appearance.roofColor) ? appearance.roofColor : facade.roof);
       const eave = pitchedRoof(shell,p,holes,top,b.h,appearance.roofShape,roof,wall);
       if (eave === top && !addRoof(T,shell,p,holes,top,roof)) continue;
@@ -243,12 +245,24 @@
       const floors = Math.min(80,Math.max(1,Math.round(b.fl || b.h/3.4)));
       for (const edge of outer.concat(...holes.map(edgesOf))) {
         edgePanel(shell,edge,0,edge.length,base,grade,0,wall);
-        const bays = edge.length < 2 ? 0 : Math.max(1,Math.round(edge.length/facade.bay));
+        const surveyedFace=front && Math.hypot(front.x-edge.x,front.z-edge.z)<.01;
+        const bays = edge.length < 2 || surveyedFace ? 0 : Math.max(1,Math.round(edge.length/facade.bay));
         edgePanel(shell,edge,0,edge.length,grade,wallTop,0,wall,bays,bays ? floors : 0);
         edgePanel(shell,edge,0,edge.length,wallTop,eave,0,roof);
       }
+      if (front) {
+        const point=(u,h,d)=>[front.x+front.ux*u*front.length+front.nx*d,grade+h,
+          front.z+front.uz*u*front.length+front.nz*d];
+        profile.draw({
+          height:b.h,length:front.length,point,
+          panel:(a,b,lo,hi,depth,color)=>edgePanel(details,front,a*front.length,b*front.length,
+            grade+lo,grade+hi,depth,palette(color)),
+          face:(points,color,direction)=>roofFace(details,points,palette(color),
+            direction==="wall" ? front : direction==="underside" ? {nx:0,nz:0} : undefined)
+        });
+      }
       const named = shops.get(b.id);
-      if (named) {
+      if (!front && named) {
         for (const shop of named) {
           const edge = outer.find(edge => {
             const dx=shop.p[0]-edge.x, dz=shop.p[1]-edge.z;
@@ -257,13 +271,13 @@
           });
           if (edge) addShopFront(details,edge,seed,facade,hAt(...shop.p),b.h/floors,palette,shop);
         }
-      } else if (detail && b.style === "shop") {
+      } else if (!front && detail && b.style === "shop") {
         const front = outer.reduce((best, edge) => edge.length > best.length ? edge : best);
         const ground = hAt(front.x+front.ux*front.length/2,front.z+front.uz*front.length/2);
         addShopFront(details,front,seed,facade,ground,b.h/floors,palette);
       }
       const building = {
-        b, i: b.id, p, holes, box: [x0, z0, x1, z1], base, y0: base, top,
+        b, i: b.id, p, holes, box: [x0, z0, x1, z1], base, y0: base, top, grade,
         c: b.c || [(x0 + x1) / 2, (z0 + z1) / 2], floors: b.fl
       };
       buildings.push(building);

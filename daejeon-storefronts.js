@@ -26,7 +26,7 @@
     geometry.setAttribute("position",new T.BufferAttribute(xyz,3).setUsage(T.DynamicDrawUsage));
     geometry.setAttribute("uv",new T.BufferAttribute(uv,2).setUsage(T.DynamicDrawUsage));
     geometry.setIndex(new T.BufferAttribute(triangles,1));
-    const material = new T.MeshBasicMaterial({map:texture});
+    const material = new T.MeshBasicMaterial({map:texture,alphaTest:.4});
     const mesh = new T.Mesh(geometry,material);
     mesh.name = "daejeon-street-signs";
     mesh.frustumCulled = false;
@@ -45,8 +45,9 @@
     function writeBoard({sign,y},i) {
       const {p,n,w,name,c} = sign;
       const [nx,nz] = n, dx = -nz * w/2, dz = nx * w/2;
-      const x = p[0] + nx*.18, z = p[1] + nz*.18;
-      const half = Math.max(.25,Math.min(.45,w*.185));
+      const offset=sign.ink ? .24 : .18;
+      const x = p[0] + nx*offset, z = p[1] + nz*offset;
+      const half = sign.height ? sign.height/2 : Math.max(.25,Math.min(.45,w*.185));
       xyz.set([
         x-dx,y-half,z-dz, x+dx,y-half,z+dz,
         x+dx,y+half,z+dz, x-dx,y+half,z-dz
@@ -58,14 +59,17 @@
       const right = (left+cellWidth-1)/canvas.width, bottom = 1-(top+cellHeight-1)/canvas.height;
       uv.set([right,bottom,u,bottom,u,v,right,v],i*8);
 
-      ctx.fillStyle = "#222628";
-      ctx.fillRect(left,top,cellWidth,cellHeight);
-      ctx.fillStyle = ink[c] || ink[5];
-      ctx.fillRect(left+3,top+3,cellWidth-6,cellHeight-6);
-      ctx.fillStyle = "#f4eee0";
+      ctx.clearRect(left,top,cellWidth,cellHeight);
+      if (!sign.ink) {
+        ctx.fillStyle = "#222628";
+        ctx.fillRect(left,top,cellWidth,cellHeight);
+        ctx.fillStyle = ink[c] || ink[5];
+        ctx.fillRect(left+3,top+3,cellWidth-6,cellHeight-6);
+      }
+      ctx.fillStyle = sign.ink || "#f4eee0";
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
-      ctx.font = "bold 32px " + loadedFont + "'Malgun Gothic', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', sans-serif";
+      ctx.font = (sign.ink ? "bold 48px " : "bold 32px ") + loadedFont + "'Malgun Gothic', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', sans-serif";
       ctx.fillText(name,left+cellWidth/2,top+cellHeight/2+1,cellWidth-18);
     }
 
@@ -104,6 +108,17 @@
       const floorHeight = building.b.h/Math.max(1,building.floors || building.b.fl || 1);
       const y = Math.min(building.top-.52,ground+Math.max(2.55,floorHeight*.815));
       if (Number.isFinite(y) && y >= ground+1.9) result.push({sign,y});
+    }
+    for (const building of buildings) {
+      const {b,top}=building, profile=window.KaistDaejeonRealism?.[b.id];
+      if (!profile?.sign) continue;
+      const front=window.KaistDaejeonRealismFront(b.p,profile);
+      if (!front) continue;
+      const {sign}=profile, distance=front.length*sign.position;
+      const grade=building.grade ?? top-b.h;
+      result.push({sign:{id:sign.id,b:b.id,name:sign.label,w:sign.width,height:sign.height,
+        ink:sign.ink,p:[front.x+front.ux*distance,front.z+front.uz*distance],n:[front.nx,front.nz]},
+      y:grade+sign.elevation});
     }
     return result;
   }
