@@ -174,12 +174,14 @@
       return { ...center, yaw:Math.atan2(front.x-back.x,front.z-back.z) };
     }
     // Fit the chassis to the contact patch under each axle. The scooter has just two contacts.
+    const groundAt=(v,x,z)=>v.city ? v.city.heightAt(x,z) : K.walkHeightAt(x,z);
+    const footBlocked=(v,x,z)=>v.city ? !v.city.readyAt(x,z) || v.city.blocked(x,z) : P.campusBlocked(x,z);
     function roadPose(v) {
       const rig=v.mesh.userData, half=rig.track===undefined ? v.spec.width/2-.10 : rig.track/2;
       const front=rig.frontAxle??v.spec.length*.24, rear=rig.rearAxle??-v.spec.length*.32;
       const axleHeight=(side,along)=>{
         const p=local(v.x,v.z,v.yaw,side,along);
-        return K.walkHeightAt(p.x,p.z);
+        return groundAt(v,p.x,p.z);
       };
       const fl=axleHeight(-half,front), rl=axleHeight(-half,rear);
       const fr=half ? axleHeight(half,front) : fl, rr=half ? axleHeight(half,rear) : rl;
@@ -188,13 +190,13 @@
         pitch:-Math.atan2(frontY-rearY,wheelbase),roll:half ? Math.atan2(fr+rr-fl-rl,4*half) : 0};
     }
     function place(v) {
-      if (!v.alt && !v.impact && (v===active || v.dutyShuttle || v.mode==="patrol")) {
+      if (!v.alt && !v.impact && (v.city || v===active || v.dutyShuttle || v.mode==="patrol")) {
         const pose=roadPose(v);
         v.mesh.position.set(v.x,pose.y+(v.recoil?.height || 0),v.z);
         v.mesh.rotation.set(pose.pitch,v.yaw,pose.roll+(v.lean || 0),"YXZ");
         return;
       }
-      v.mesh.position.set(v.x,K.walkHeightAt(v.x,v.z)+.035+v.alt+(v.recoil?.height || 0),v.z);
+      v.mesh.position.set(v.x,groundAt(v,v.x,v.z)+.035+v.alt+(v.recoil?.height || 0),v.z);
       v.mesh.rotation.set(0,v.yaw,0,"YXZ");
     }
     function cloneModel(modelId) {
@@ -306,7 +308,7 @@
         if (building) altitude=Math.max(altitude,building.top-ground+.12);
       }
       // Hover above open water until the driver reaches a bank or a bridge.
-      if (!altitude && P.blocked(x,z)) altitude=.5;
+      if (!altitude && P.campusBlocked(x,z)) altitude=.5;
       return altitude;
     }
     function clearGround(v,x,z,yaw) {
@@ -319,11 +321,11 @@
       for (const along of [-halfLength,0,halfLength]) {
         for (const side of [-halfWidth,0,halfWidth]) {
           const p=local(x,z,yaw,side,along);
-          if (P.blocked(p.x,p.z)) return false;
+          if (footBlocked(v,p.x,p.z) || (v.city && !v.city.stream.driveRoadAt(p.x,p.z))) return false;
         }
       }
-      const ground=v.impact ? K.walkHeightAt(v.x,v.z) : v.mesh.position.y-.035;
-      return Math.abs(K.walkHeightAt(x,z)-ground)<.67;
+      const ground=v.city || v.impact ? groundAt(v,v.x,v.z) : v.mesh.position.y-.035;
+      return Math.abs(groundAt(v,x,z)-ground)<.67;
     }
     const special={lift:false,boost:false};
     const coasting = new Set();
@@ -619,7 +621,7 @@
       for (let radius=v.spec.width/2+.85; radius<=10; radius+=1) {
         for (let i=0;i<12;i++) {
           const p=local(v.x,v.z,v.yaw+i*Math.PI/6,radius,0);
-          if (!P.blocked(p.x,p.z) && !occupiedAt(p.x,p.z,.33)) return p;
+          if (!footBlocked(v,p.x,p.z) && !occupiedAt(p.x,p.z,.33)) return p;
         }
       }
       return null;
@@ -647,7 +649,7 @@
         releasePlayer();
         if (seated) {
           const exit=wreckExit(v);
-          if (exit) P.pos.set(exit.x,K.walkHeightAt(exit.x,exit.z),exit.z);
+          if (exit) P.pos.set(exit.x,groundAt(v,exit.x,exit.z),exit.z);
         }
         P.mesh.position.copy(P.pos);
       }
@@ -833,8 +835,13 @@
       for (const shift of [0,-1.2,-v.spec.length*.65]) {
         for (const side of [v.mesh.userData.doorSide,-v.mesh.userData.doorSide]) {
           const p = door(v,side,.86,shift);
-          if (P.blocked(p.x,p.z) || fleet.some(o => o!==v && contains(o,p.x,p.z,.36))) continue;
-          if (Math.abs(K.walkHeightAt(p.x,p.z)-v.mesh.position.y) > .8) continue;
+          if(v.city){
+            const edge=door(v,side,.01,shift);
+            if(!canOpen(v,side) || ![0,.25,.5,.75].every(t=>
+              clearFoot(v,mix(edge.x,p.x,t),mix(edge.z,p.z,t))))continue;
+          }
+          if (footBlocked(v,p.x,p.z) || fleet.some(o => o!==v && contains(o,p.x,p.z,.36))) continue;
+          if (Math.abs(groundAt(v,p.x,p.z)-v.mesh.position.y) > .8) continue;
           return p;
         }
       }
@@ -843,12 +850,12 @@
     function nearest() {
       let best=null, gap=3.5;
       for (const v of fleet) {
-        if (v.impact || !v.hp || K.ambient?.remoteDriver(v)) continue;
+        if (!!v.city!==!!P.inCity || v.impact || !v.hp || K.ambient?.remoteDriver(v)) continue;
         for (const side of [1,-1]) {
           const d = door(v,side,.28);
           const distance=Math.hypot(d.x-P.pos.x,d.z-P.pos.z);
           if (distance >= gap || Math.abs(v.mesh.position.y-P.pos.y) > 1.65) continue;
-          if (P.blocked((d.x+P.pos.x)/2,(d.z+P.pos.z)/2)) continue;
+          if (footBlocked(v,(d.x+P.pos.x)/2,(d.z+P.pos.z)/2)) continue;
           best=v; gap=distance;
         }
       }
@@ -875,6 +882,7 @@
       if (transition) return null;
       if (passenger) return L("자율주행 택시에서 내리기","Leave autonomous taxi");
       if (active) {
+        if (active.city && active.speed) return L("정차 후 하차","Stop to exit");
         if (!active.speed) return L("하차","Exit vehicle");
         const damage=K.combat.exitDamage(Math.round(Math.abs(active.speed)*3.6));
         return L("뛰어내리기","Jump out") + (damage ? " (−"+damage+" HP)" : "");
@@ -886,18 +894,18 @@
       return v.driver ? L(v.name+" 빼앗기","Take "+v.name) : L(v.name+" 운전","Drive "+v.name);
     }
     function clearFoot(v,x,z,height=v.mesh.position.y) {
-      return !P.blocked(x,z) && !fleet.some(o => o !== v && contains(o,x,z,.32)) &&
-        Math.abs(K.walkHeightAt(x,z)-height)<.86;
+      return !footBlocked(v,x,z) && !fleet.some(o => o !== v && contains(o,x,z,.32)) &&
+        Math.abs(groundAt(v,x,z)-height)<.86;
     }
     function entryPath(v,side,stance) {
       const start = {x:P.pos.x,z:P.pos.z};
       const clearSegment = (a,b) => {
         const count = Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.32));
-        let height=K.walkHeightAt(a.x,a.z);
+        let height=groundAt(v,a.x,a.z);
         for (let j=1; j<=count; j++) {
           const x=mix(a.x,b.x,j/count), z=mix(a.z,b.z,j/count);
           if (!clearFoot(v,x,z,height) || contains(v,x,z,.18)) return false;
-          height=K.walkHeightAt(x,z);
+          height=groundAt(v,x,z);
         }
         return true;
       };
@@ -930,7 +938,7 @@
         const z=v.mesh.userData.doorCenterZ;
         for (const gap of [.12,.44,.77]) {
           const p=local(v.x,v.z,v.yaw,side*(v.spec.width/2+gap),z);
-          if (P.blocked(p.x,p.z) || fleet.some(o=>o!==v && contains(o,p.x,p.z,.30))) return false;
+          if (footBlocked(v,p.x,p.z) || fleet.some(o=>o!==v && contains(o,p.x,p.z,.30))) return false;
         }
         return true;
       }
@@ -940,7 +948,7 @@
         if (fleet.some(o => o!==v && intersects(leaf,leaf.x,leaf.z,leaf.yaw,o))) return false;
         for (const along of [-.49,0,.49]) {
           const p=local(leaf.x,leaf.z,leaf.yaw,0,leaf.spec.length*along);
-          if (P.blocked(p.x,p.z)) return false;
+          if (footBlocked(v,p.x,p.z)) return false;
         }
       }
       return true;
@@ -990,7 +998,7 @@
       if (!transition || transition.exiting) return;
       const t=transition, v=t.vehicle, inside=v.yaw-t.side*Math.PI/2;
       const between=(a,b,f) => ({x:mix(a.x,b.x,f),z:mix(a.z,b.z,f)});
-      const ground=p => K.walkHeightAt(p.x,p.z);
+      const ground=p => groundAt(v,p.x,p.z);
       const cabin=v.mesh.position.y-.035;
       const setPhase=(phase,duration) => { t.phase=phase; t.elapsed=0; t.duration=duration; };
       while (transition && dt>0) {
@@ -1089,7 +1097,7 @@
         } else if (active===v || transition?.vehicle===v) {
           const exit=landing(v);
           releasePlayer();
-          if (exit) P.pos.set(exit.x,K.walkHeightAt(exit.x,exit.z),exit.z);
+          if (exit) P.pos.set(exit.x,groundAt(v,exit.x,exit.z),exit.z);
           else P.respawn();
         }
       });
@@ -1108,11 +1116,15 @@
       if (transition || K.combat.recovering) return true;
       if (passenger) { exitCab(); return true; }
       if (active) {
+        if(active.city && active.speed){
+          K.toast?.(L("브레이크로 정차한 후 하차하세요.","Brake to a stop before exiting."));return true;
+        }
         if (active.speed || active.alt || active.type==="shuttle" || active.modelId==="roadster") { beginExit(active); return true; }
         const p=landing(active);
         if (!p) { K.toast?.(L("문을 열 공간이 필요합니다.","Leave room to open a door.")); return true; }
+        const y=groundAt(active,p.x,p.z);
         active.occupant.visible=false; active.mode=active.hp ? "parked" : "wreck"; active.speed=0; active=null;
-        P.pos.set(p.x,K.walkHeightAt(p.x,p.z),p.z); P.speed=0; return true;
+        P.pos.set(p.x,y,p.z); P.speed=0; return true;
       }
       const v=nearest();
       if (!v) return false;
@@ -1337,7 +1349,9 @@
         const x=v.x+Math.sin(facing)*distance/steps, z=v.z+Math.cos(facing)*distance/steps;
         if (!clearGround(v,x,z,yaw)) {
           const sign=Math.sign(v.speed);
-          loseCondition(v,impactSeverity(Math.abs(v.speed)),sign*Math.sin(facing),sign*Math.cos(facing));
+          // A streaming boundary or the end of the surveyed road is not a crash.
+          if(!v.city || v.city.blocked(x,z))
+            loseCondition(v,impactSeverity(Math.abs(v.speed)),sign*Math.sin(facing),sign*Math.cos(facing));
           v.speed=0; break;
         }
         const other=fleet.find(o=>o!==v && intersects(v,x,z,yaw,o,0));
@@ -1359,6 +1373,26 @@
       const leaf=openDoor();
       return !!leaf && transition.vehicle!==ignoreVehicle && contains(leaf,x,z,padding);
     }
+    let cityCar=null;
+    function parkCityCar(entry){
+      if(!P.inCity || cityCar)return;
+      const city=K.cityWalk, road=city.stream.driveRoadAt(entry.x,entry.z,entry.roadId);
+      if(!road)return;
+      const towardStart=(entry.x-road.ax)*road.dx+(entry.z-road.az)*road.dz < road.len2/2;
+      const heading=Math.atan2(road.dx,road.dz)+(towardStart ? Math.PI : 0);
+      const spec=vehicleSpec("avante");
+      // Park with the player's starting point beside a door, outside the body.
+      for(const yaw of [heading,heading+Math.PI]){
+        const p=local(entry.x,entry.z,yaw,spec.width/2+1.05,0);
+        const pose={...p,yaw,city,spec};
+        if(!clearGround(pose,p.x,p.z,yaw) || !city.readyAt(entry.x,entry.z))continue;
+        cityCar=spawn("avante",null,0,{...pose,driver:false});
+        cityCar.name=L("현장 탐방용 아반떼","District explorer Avante");
+        K.toast?.(L("옆에 있는 탐방용 아반떼를 탈 수 있어요.","The explorer Avante beside you is drivable."));
+        return;
+      }
+    }
+    function cityOccupiedAt(x,z){return !!cityCar && contains(cityCar,x,z,.25);}
     function createPatrol(x,z,yaw) {
       return spawn("ioniq5police",null,0,{x,z,yaw});
     }
@@ -1459,7 +1493,7 @@
       v.speed=speed; collide(v,v.x,v.z,v.yaw,o,true); v.speed=previous;
     }
     K.vehicles={ cloneModel, setCabRiders, exitCab, clonePatrol: () => cloneModel("ioniq5police"), setSpecial, poseSpecial, setSharedCondition, resumeAmbientCar, reportedCrash, hurtSharedCar:(v,n)=>loseCondition(v,n,0,1), bodyPoint, hitBody, birdImpact, fleet, shuttle, shuttles, stops, get active() { return active || passenger; }, get passenger() { return passenger; }, get transition() { return transition; },
-      prompt, interact, animateEntry, drive, occupiedAt, update, createPatrol, movePatrol, removePatrol, releasePlayer,
+      prompt, interact, animateEntry, drive, occupiedAt, parkCityCar, cityOccupiedAt, update, createPatrol, movePatrol, removePatrol, releasePlayer,
       dispatchShuttle, shuttleDoorTime, setDoorOpen, canOpenDoor: v=>canOpen(v,v.mesh.userData.doorSide) };
     // If an abandoned car occupies a lane, move out and rejoin gradually.
     // A manoeuvre is checked against the mapped carriageway before it starts.
@@ -1511,7 +1545,7 @@
         if (intersects(v,next.x,next.z,next.yaw,other)) return null;
         for (const edge of [-.44,.44]) {
           const q=local(next.x,next.z,next.yaw,v.spec.width*edge,0);
-          if (P.blocked(q.x,q.z) || !carriageways.has(K.roadAt(q.x,q.z)?.type)) return null;
+          if (P.campusBlocked(q.x,q.z) || !carriageways.has(K.roadAt(q.x,q.z)?.type)) return null;
         }
       }
       return pass;

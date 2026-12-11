@@ -181,8 +181,10 @@
       const path = K.roadAt(x, z);
       return !(path?.bridge || path?.waterCrossing);
     };
-    const blocked = (x, z, allowWater = false, previousGroundY) => cityOrigin ? cityBlocked(x,z) : x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
+    const campusBlocked = (x, z, allowWater = false, previousGroundY) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
       !!K.buildingAt(x, z, true) || K.interiors.doorAt(x,z) || (!allowWater && openWater(x, z, previousGroundY));
+    const blocked = (x,z,allowWater,ground) => cityOrigin ? cityBlocked(x,z) : campusBlocked(x,z,allowWater,ground);
+    P.campusBlocked=campusBlocked;
     P.blocked = blocked;
     function findLanding(x0, z0, obstruction = blocked) {
       if (!obstruction(x0, z0) && !strandedIsland(x0, z0)) return [x0, z0];
@@ -557,7 +559,7 @@
     // A mobile background transition may stop animation frames immediately.
     addEventListener("pagehide", savePosition);
     document.addEventListener("visibilitychange", () => { if (document.hidden) savePosition(); });
-    const footBlocked = (x, z) => blocked(x, z, !!K.waterbirds?.possessed, P.pos.y - jumpHeight) || (!cityOrigin && K.vehicles.occupiedAt(x, z));
+    const footBlocked = (x, z) => blocked(x, z, !!K.waterbirds?.possessed, P.pos.y - jumpHeight) || (cityOrigin ? K.vehicles.cityOccupiedAt?.(x,z) : K.vehicles.occupiedAt(x,z));
     function walk(input, seconds) {
       const length = Math.hypot(input.x, input.z);
       if (length <= .05 || seconds <= 0) return;
