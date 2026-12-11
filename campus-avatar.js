@@ -396,10 +396,12 @@
  function fitHat(key,list,frame){
   if(hatFits.has(key))return hatFits.get(key);
   const inv=frame.matrix.clone().invert(),hair=list.map(h=>({geo:h.geo,m:new T.Matrix4().multiplyMatrices(inv,h.m)}));
-  const v=new T.Vector3();let rb=0,top=1.75,rx=.11,bz=-.12; // rx, bz: 귀 높이 머리숱 옆 폭과 뒤통수(머리 묶음 자리)
-  for(const h of hair){const pos=h.geo.attributes.position;for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(h.m);if(v.y>1.66&&v.y<1.82)rb=Math.max(rb,Math.hypot(v.x,v.z+.01));top=Math.max(top,v.y);if(v.y>1.58&&v.y<1.75){rx=Math.max(rx,Math.abs(v.x));bz=Math.min(bz,v.z);}}}
+  const v=new T.Vector3(),rs=[];let rb=0,top=1.75,rx=.11,bz=-.12; // rx, bz: 귀 높이 머리숱 옆 폭과 뒤통수(머리 묶음 자리)
+  for(const h of hair){const pos=h.geo.attributes.position;for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(h.m);if(v.y>1.66&&v.y<1.82)rs.push(Math.hypot(v.x,v.z+.01));top=Math.max(top,v.y);if(v.y>1.58&&v.y<1.75){rx=Math.max(rx,Math.abs(v.x));bz=Math.min(bz,v.z);}}}
+  // 모자 둘레는 머리숱의 가장 바깥이 아니라 90% 자리로(풍성하게 삐친 몇 가닥 때문에 모자가 커지지 않게. 띠 위로 삐친 것은 아래에서 안으로 눌러 넣는다)
+  if(rs.length){rs.sort((a,b)=>a-b);rb=rs[Math.floor(rs.length*.9)];}
   // 모자는 이마 높이(HAT_Y)를 기준으로 넓힌다: 모자 밑단은 이마에 그대로, 머리 부피만큼 둘레와 높이만 커진다
-  const s=Math.min(1.6,Math.max(1.05,rb/.13)),dy=0,band=HAT_Y-.005,R=.13*s*.92,dome=HAT_Y+.12*s;
+  const s=Math.min(1.45,Math.max(1.05,rb/.13)),dy=0,band=HAT_Y-.005,R=.13*s*.92,dome=HAT_Y+.12*s;
   // 띠 위 머리카락: 높이를 납작하게, 옆으로 삐친 것은 모자 반지름 안으로
   const squash=new Map(),w=new T.Vector3();
   for(const h of hair){const pos=h.geo.attributes.position,np=new T.Float32BufferAttribute(new Float32Array(pos.count*3),3),mi=h.m.clone().invert();for(let i=0;i<pos.count;i++)np.setXYZ(i,pos.getX(i),pos.getY(i),pos.getZ(i));let n=0;
