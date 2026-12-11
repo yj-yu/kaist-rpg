@@ -36,6 +36,15 @@ const places = [
 const form=document.querySelector("form"), client=document.querySelector("#client");
 const select=document.querySelector("#place"), status=document.querySelector("#status");
 const submit=form.querySelector("button");
+const query = new URLSearchParams(location.search);
+if (["lat","lon","pan"].every(key=>query.has(key))) {
+  const [lat,lon,pan]=["lat","lon","pan"].map(key=>Number(query.get(key)));
+  if (Number.isFinite(pan) && lat>=36.17 && lat<=36.52 && lon>=127.20 && lon<=127.58) {
+    places.push([lat,lon,pan]);
+    select.add(new Option("건물 검토 후보 지점"));
+    select.selectedIndex=places.length-1;
+  }
+}
 let panorama, loaded;
 function loadSdk(id) {
   const url=new URL("https://oapi.map.naver.com/openapi/v3/maps.js");
