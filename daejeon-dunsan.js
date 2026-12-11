@@ -532,6 +532,44 @@
     }
   };
 
+  /* --- 5차: 업무빌딩. survey 건물별 캡처(2026-11-10~11) 한 장씩. */
+  // 넥서스밸리, w503899140(36.354814,127.379582, 방위 95): 황토색 타일 2층 상가 위 유리 격자 업무층.
+  models["ov:da52a118-a4ce-4dbb-ae52-9e58eedfe37b:0"] = shop("넥서스밸리", "Nexus Valley", [36.354785, 127.379986], 18, 63,
+    "GC" + "R".repeat(16), 0xc9a35a, 0x6b9aa0, {line: 0xb08c48, frame: 0xa8874c});
+  // 둔산메트로존, w503891722(36.350057,127.386782, 방위 95): 적갈색 기둥 사이 유리 띠창, 간판 가득.
+  models["kr:72:269:83"] = shop("둔산메트로존", "Dunsan Metro Zone", [36.350016, 127.387316], 13, 47,
+    "G" + "R".repeat(12), 0x8e6a5e, 0x6c93a8, {line: 0x7a5a50});
+  // 원광대학교 치과병원, w1294876677(36.351546,127.382903, 방위 271): 흰 타일 펀치창. 모서리 유리 원통은 아직 없음.
+  models["kr:71:269:53"] = shop("원광대학교 치과병원", "Wonkwang Univ. Dental Hospital", [36.351553, 127.382468], 10, 36,
+    "G" + "P".repeat(9), 0xe6e6e3, 0x5f7f99, {line: 0xd3d3cf});
+  /* KDB산업은행 대전지점, w502541395(2026-11-10, 36.359055,127.383042, 방위 275): 흰 석재, 2~7층 가운데
+     석재 기둥 사이 세로 유리 커튼월, 꼭대기 층 펀치창, 1층 유리. */
+  models["kr:71:267:17"] = {
+    name: "KDB산업은행 대전지점", en: "KDB Daejeon Branch", at: [36.359086, 127.382611], minHeight: 10, floors: 8, height: 27,
+    build(c) {
+      const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), W = r.w / 2, D = r.d / 2, H = 27, lobby = 4.6, top = 23.4;
+      f.box(-W, W, 0, H, -D, D, 0xdfe1e2, 0x9c9e9b);
+      for (const s of f.sides(-W, W, -D, D)) {
+        const span = s.s1 - s.s0, g0 = s.s0 + span * .18, g1 = s.s1 - span * .18, n = Math.max(2, Math.round((g1 - g0) / 2.4));
+        f.panel(s.side, s.plane, g0, g1, lobby + .4, top, .04, 0x5d86b2);
+        f.grid(s.side, s.plane, g0, g1, lobby + .4, top, n, 1, .14, 1, .3, 0xd3d6d8);
+        f.grid(s.side, s.plane, s.s0 + 1, s.s1 - 1, top + .7, H - 1, Math.round(span / 3), 1, .35, .7, .04, 0x5d7a92);
+        for (const x of [s.s0 + 1, g1 + 1]) f.grid(s.side, s.plane, x, x + (g0 - s.s0 - 2), lobby + .4, top, 1, 6, .5, .5, .04, 0x5d7a92);
+        f.panel(s.side, s.plane, s.s0 + .8, s.s1 - .8, .2, lobby - .4, .04, 0x3d4b52);
+      }
+      return H;
+    }
+  };
+  // 현대카드 둔산, w503899141(2026-11-10, 36.351327,127.379871, 방위 24): 푸른 유리 커튼월에 흰 층 띠.
+  models["kr:70:269:73"] = {name: "현대카드 둔산", en: "Hyundai Card Dunsan", at: [36.351571, 127.380006], minHeight: 10, floors: 8, height: 27,
+    build(c) { glassTower(c, 27, 3.3, 0x5e8fbf, 0xdfe6ea, 0xc8d4dc, 4.5, 0x6f8f9c); return 27; }};
+  // 대교 대전센터, w609827709(2026-11-11, 36.354220,127.379374, 방위 276): 짙은 청색 유리와 짙은 회색 틀.
+  models["kr:70:269:0"] = {name: "대교 대전센터", en: "Daekyo Daejeon Center", at: [36.354257, 127.378947], minHeight: 10, floors: 9, height: 33,
+    build(c) { glassTower(c, 33, 3.5, 0x3f6f9a, 0x2f3b44, 0x55636b, 5, 0x2c3a42); return 33; }};
+  // 아모레퍼시픽 대전, w609827711(2026-11-11, 36.354883,127.379380, 방위 279): 밝은 회색 판넬 격자, 2층 높이 흰 기둥 필로티 현관.
+  models["kr:70:268:51"] = {name: "아모레퍼시픽 대전", en: "Amorepacific Daejeon", at: [36.354937, 127.378964], minHeight: 20, floors: 17, height: 58,
+    build(c) { glassTower(c, 58, 3.4, 0xb9c3c9, 0xd9dee1, 0xe6e9ea, 8, 0x7f9aa6); return 58; }};
+
   // 실제 값으로 높이와 층수만 고치는 건물(모양은 기본 렌더러).
   const heights = {
   };
