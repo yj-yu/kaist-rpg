@@ -626,7 +626,8 @@
     const roadNames = street.n || {};
 
     // Crossing points with road attachment.
-    const crossings = (street.x || []).map(([x, z, signal]) => ({ x, z, signal, used: false }));
+    // 대전시 공공데이터 덧붙임(tools/merge_daejeon_public_street.py): px 횡단보도, pg 신호 교차로, pb 정류장, pl 가로등, pc 단속 카메라.
+    const crossings = (street.x || []).concat(street.px || []).map(([x, z, signal]) => ({ x, z, signal, used: false }));
     const nearCrossing = (x, z, r) => crossings.some(c => Math.hypot(c.x - x, c.z - z) < r);
 
     // ----- junction arms -----
@@ -681,7 +682,7 @@
 
     // ----- signals at junctions -----
     const signalJunctions = [];
-    const gPoints = (street.g || []).map(([x, z]) => ({ x, z, used: false }));
+    const gPoints = (street.g || []).concat(street.pg || []).map(([x, z]) => ({ x, z, used: false }));
     for (const j of st.junctions) {
       const ranks = j.roads.map(s => s.prof.rank).sort((a, b) => b - a);
       const g = gPoints.find(p => Math.hypot(p.x - j.x, p.z - j.z) < j.radius + 18);
@@ -850,7 +851,7 @@
 
     // ----- bus stops -----
     const stops = [];
-    for (const [bx, bz, rawName] of street.bs || []) {
+    for (const [bx, bz, rawName] of (street.bs || []).concat(street.pb || [])) {
       let best = null;
       for (const { s, run } of st.near(bx, bz)) {
         if (s.prof.bridge || s.prof.motorway) continue;
@@ -938,6 +939,50 @@
 
     // ----- street lights -----
     const spacingOf = p => p.motorway ? 42 : p.rank >= 4 ? 30 : p.rank === 3 ? 33 : 36;
+    // 실제 가로등 자리(pl, 대전시 가로등 현황). 좌표는 몇 m 어긋나므로 가까운 길의 연석 줄로 옮기고 길을 보게 한다.
+    // 길에서 먼 등은 보행등 모양. 실제 등이 가까이 있으면 아래 간격 배치는 그 자리를 건너뛴다.
+    const realLamps = [];
+    for (const [lx, lz, lh] of street.pl || []) {
+      if (!inTile(lx, lz) || !outside(lx, lz)) continue;
+      let best = null;
+      for (const { s, run } of st.near(lx, lz)) {
+        if (s.prof.motorway && s.prof.bridge) continue;
+        const q = KS.segment(lx, lz, run.a, run.b);
+        if (!best || q.d < best.q.d) best = { s, run, q };
+      }
+      realLamps.push([lx, lz]);
+      if (best && best.q.d < best.s.prof.half + 9) {
+        const p = best.s.prof, run = best.run, t = Math.max(0, Math.min(1, best.q.t));
+        const cx = run.a[0] + (run.b[0] - run.a[0]) * t, cz = run.a[1] + (run.b[1] - run.a[1]) * t;
+        const side = Math.sign((lx - cx) * run.nx + (lz - cz) * run.nz) || 1;
+        const median = p.median >= 1.5 && !p.bridge && best.q.d < Math.max(1.6, p.median);
+        const off = median ? 0 : p.bridge ? p.half - .25 : p.half + (p.sidewalk ? Math.min(.7, p.sidewalk * .3) : .7);
+        const x = cx + run.nx * side * off, z = cz + run.nz * side * off;
+        if (blocked(x, z, .3) || taken.hits(x, z, 1.2) || st.junctions.some(j => Math.hypot(j.x - x, j.z - z) < j.radius + 2)) continue;
+        if (!median && st.onCarriageway(x, z, .2)) continue;
+        const h = lh || (p.motorway ? 12 : p.rank >= 3 ? 10 : 8), reach = median ? Math.min(3, p.half * .45) : p.motorway ? 3 : p.rank >= 3 ? 2.4 : 1.6;
+        let y = ground(x, z);
+        if (p.bridge) { const r = roads.at(x + run.nx * side * 1.2, z + run.nz * side * 1.2); if (r?.surfaceY) y = r.surfaceY; }
+        streetLight(W, h, reach, median, lights, x, y, z, median ? yawOf(run.nx, run.nz) : yawOf(-run.nx * side, -run.nz * side));
+        taken.add(x, z, 1.2); stats.lamps++;
+        if (median) poolSpots.push([x + run.nx * 2.8, z + run.nz * 2.8, 0, h], [x - run.nx * 2.8, z - run.nz * 2.8, 0, h]);
+        else poolSpots.push([x - run.nx * side * reach, z - run.nz * side * reach, y + h, h, false]);
+      } else if (fine && !blocked(lx, lz, .3) && !taken.hits(lx, lz, 1)) {
+        pedestrianLight(W, lights, lx, ground(lx, lz), lz, 0); taken.add(lx, lz, .8); stats.lamps++;
+      }
+    }
+    const lampCells = new Map();
+    for (const [lx, lz] of realLamps) {
+      const k = Math.floor(lx / 40) * 65536 + Math.floor(lz / 40);
+      if (!lampCells.has(k)) lampCells.set(k, []);
+      lampCells.get(k).push([lx, lz]);
+    }
+    const realLampNear = (x, z, r) => {
+      if (!realLamps.length) return false;
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++)
+        for (const q of lampCells.get((Math.floor(x / 40) + a) * 65536 + Math.floor(z / 40) + b) || []) if (Math.hypot(q[0] - x, q[1] - z) < r) return true;
+      return false;
+    };
     for (const s of st.list) {
       const p = s.prof;
       // Narrow tertiary streets without a sidewalk get 보안등 on utility poles instead.
@@ -947,6 +992,7 @@
       const nearJunction = (x, z) => st.junctions.some(j => Math.hypot(j.x - x, j.z - z) < j.radius + 5);
       const place = (x, z, fx, fz, h, reach, double, color) => {
         if (blocked(x, z, .3) || nearJunction(x, z) || nearCrossing(x, z, p.half + 2.5) || taken.hits(x, z, 1.2)) return false;
+        if (realLampNear(x, z, Math.min(40, spacing * 1.1) + p.half)) return false;
         if (!double && st.onCarriageway(x, z, .25)) return false;
         let y = ground(x, z);
         if (p.bridge) { const r = roads.at(x - fx * 1.2, z - fz * 1.2); if (r?.surfaceY) y = r.surfaceY; }
@@ -958,6 +1004,7 @@
       if (p.median >= 1.5 && !p.bridge) {
         KS.along(s, 0, spacing, (x, z, dx, dz, run) => {
           if (blocked(x, z, .2) || nearJunction(x, z) || nearCrossing(x, z, p.half + 2) || taken.hits(x, z, 1.2)) return;
+          if (realLampNear(x, z, Math.min(40, spacing * 1.1) + p.half)) return;
           streetLight(W, 10.5, Math.min(3, p.half * .45), true, lights, x, ground(x, z), z, yawOf(run.nx, run.nz));
           taken.add(x, z, 1.2); stats.lamps++;
           poolSpots.push([x + run.nx * 2.8, z + run.nz * 2.8, 0, 10.5], [x - run.nx * 2.8, z - run.nz * 2.8, 0, 10.5]);
@@ -1082,6 +1129,27 @@
         }
         prev = pole;
       }, { phase });
+    }
+
+    // ----- 무인 교통단속 카메라(pc): 길가 기둥, 차로 위로 내민 팔 끝에 카메라 함 -----
+    for (const [cx, cz] of street.pc || []) {
+      if (!inTile(cx, cz) || !outside(cx, cz)) continue;
+      let best = null;
+      for (const { s, run } of st.near(cx, cz)) { const q = KS.segment(cx, cz, run.a, run.b); if (!best || q.d < best.q.d) best = { s, run, q }; }
+      if (!best || best.q.d > best.s.prof.half + 12) continue;
+      const p = best.s.prof, run = best.run, t = Math.max(0, Math.min(1, best.q.t));
+      const ax = run.a[0] + (run.b[0] - run.a[0]) * t, az = run.a[1] + (run.b[1] - run.a[1]) * t;
+      const side = Math.sign((cx - ax) * run.nx + (cz - az) * run.nz) || 1, off = p.half + .6;
+      const x = ax + run.nx * side * off, z = az + run.nz * side * off;
+      if (blocked(x, z, .3) || taken.hits(x, z, 1) || st.onCarriageway(x, z, .2)) continue;
+      const reach = Math.min(4.5, p.half * .6);
+      W.at(x, ground(x, z), z, yawOf(-run.nx * side, -run.nz * side));
+      W.box(0, .1, 0, .5, .6, .5, "#8a8f93");
+      W.cyl(0, .4, 0, .16, .12, 6.2, 8, GALV, false);
+      W.bar([0, 6.3, 0], [0, 6.3, reach], .07, GALV, 4);
+      W.box(0, 5.95, reach, .5, .5, .8, "#e9eaea");
+      W.box(0, 5.95, reach + .43, .36, .26, .06, "#202428");
+      taken.add(x, z, 1); stats.misc++;
     }
 
     // ----- miscellaneous mapped points -----
