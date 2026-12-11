@@ -85,6 +85,8 @@
     async function ride(id, opt = {}) {
       if (riding) return { ok: false, why: "busy" };
       await load().catch(() => null);
+      // A second request can pass the first guard while the destination list is loading.
+      if (riding) return { ok: false, why: "busy" };
       const isSub = opt.mode === "subway", IC = isSub ? "🚇" : "🚌";
       const st = opt.from || nearStop(); if (!st) { open(L("정류장에서만 탈 수 있어요.", "You can only board at a stop.")); return { ok: false, why: "stop" }; }
       const to = id === "kaist" ? HOME : (PLACES || []).find(q => q.id === id); if (!to) return { ok: false, why: "dest" };
