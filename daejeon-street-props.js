@@ -629,6 +629,15 @@
             signalHead(W, lights, site, ax, "v", h2x, y + 6.0, h2z, yawOf(-a.dx, -a.dz), 4);
           }
           if (fine) pedSignal(W, lights, site, ax, px, y, pz, yawOf(a.dz, -a.dx), false);
+          // Road name plate of the cross street on the mast arm (도로명판), facing the approaching driver.
+          const cross = list.find(b => axisOf(b) !== ax && roadNames[b.s.road.id]);
+          const crossName = cross && roadNames[cross.s.road.id];
+          if (sign && crossName && reach > 4.2) {
+            const u = Math.min(reach - 2.4, 3.2);
+            const nx = px + Math.sin(yaw) * u, nz = pz + Math.cos(yaw) * u, ny = y + 6.05, py = yawOf(-a.dx, -a.dz);
+            W.at(nx, ny, nz, py).box(0, 0, -.05, 2.3, .62, .06, "#1b4ea3").box(0, .38, -.05, .05, .2, .05, GALV);
+            sign.quad(nx, ny, nz, py, [0, 0, -.015], [0, 0, 1], 2.2, .55, sign.cell(320, 80, painters.roadName(crossName, roadNames["@" + crossName] || ""), "m" + crossName));
+          }
           taken.add(px, pz, 1); stats.signals++; debug.signals.push([px, pz]);
           if (p.median === 0 && p.lanes <= 2) {} // narrow roads: one mast per arm is enough
         }
@@ -820,7 +829,8 @@
     const spacingOf = p => p.motorway ? 42 : p.rank >= 4 ? 30 : p.rank === 3 ? 33 : 36;
     for (const s of st.list) {
       const p = s.prof;
-      if (!p.lit) continue;
+      // Narrow tertiary streets without a sidewalk get 보안등 on utility poles instead.
+      if (!p.lit || (p.rank === 2 && !p.sidewalk && !p.bridge)) continue;
       const spacing = spacingOf(p), base = s.road.offset || 0;
       const phase = ((spacing - (base % spacing)) % spacing + spacing) % spacing;
       const nearJunction = (x, z) => st.junctions.some(j => Math.hypot(j.x - x, j.z - z) < j.radius + 5);
@@ -857,6 +867,27 @@
           }, { phase: side === 1 || !both ? phase : (phase + spacing / 2) % spacing });
         }
       }
+    }
+
+    // ----- centre-line pedestrian barrier (무단횡단 방지 울타리) on undivided 4+ lane roads -----
+    for (const s of st.list) {
+      const p = s.prof;
+      if (p.rank < 3 || p.lanes < 4 || p.median > 0 || p.bridge || p.motorway) continue;
+      const step = fine ? 2 : 6;
+      let prev = null;
+      KS.along(s, 0, step, (x, z) => {
+        const ok = inTile(x, z) && outside(x, z) && !nearCrossing(x, z, p.half + 4) &&
+          !st.junctions.some(j => Math.hypot(j.x - x, j.z - z) < j.radius + 7) && !buildings.at(x, z);
+        if (ok && prev) {
+          const y0 = ground(x, z);
+          const L = Math.hypot(x - prev[0], z - prev[1]), yaw = yawOf((z - prev[1]) / L, -(x - prev[0]) / L);
+          const mx = (x + prev[0]) / 2, mz = (z + prev[1]) / 2;
+          W.at(mx, y0, mz, yaw).box(0, .45, 0, L, .08, .06, "#f2c418").box(0, .85, 0, L, .07, .06, "#f3f3ef")
+            .box(L / 2, .45, 0, .09, 1, .09, "#f3f3ef");
+          if (fine) W.box(0, .65, 0, L, .3, .015, "#e9e7df");
+        }
+        prev = ok ? [x, z] : null;
+      });
     }
 
     // ----- hydrants and bins on sidewalks (near tiles) -----
@@ -1125,9 +1156,15 @@
     if (paint) lastPaint = now;
     if (!changed && !paint) return;
     const P = K.player?.pos;
+    const far = (K.tier === "low" || K.mobile ? 650 : 850) ** 2;
     for (const tile of active.values()) {
       const r = tile.extras?.[NAME];
       if (!r) continue;
+      if (P && !r.fine) {
+        // Far tiles: hide the whole layer beyond sight of small street furniture.
+        const dx = Math.max(0, Math.abs((tile.tx + .5) * 500 - P.x) - 250), dz = Math.max(0, Math.abs((tile.tz + .5) * 500 - P.z) - 250);
+        r.mesh.visible = dx * dx + dz * dz < far;
+      }
       if (changed) paintLamps(r, shared, false);
       if (paint && r.signals.length && P) {
         const size = 500, cx = (tile.tx + .5) * size, cz = (tile.tz + .5) * size;
@@ -1137,6 +1174,8 @@
   }
 
   window.KaistDaejeonLayers = window.KaistDaejeonLayers || [];
-  window.KaistDaejeonLayers.push({ name: NAME, load, build, update });
+  // ?streetprops=0 keeps the street data (other layers read it) but draws no furniture.
+  const off = new URLSearchParams(location.search).get("streetprops") === "0";
+  window.KaistDaejeonLayers.push({ name: NAME, load, build: off ? () => null : build, update });
   window.KaistDaejeonStreetProps = { PLACES, painters };
 })();
