@@ -59,6 +59,9 @@
     // 지도 밖은 먼 들판 한 장
     const far = new T.Mesh(new T.PlaneGeometry(9000, 9000), new T.MeshBasicMaterial({ color: "#a4b98c" }));
     far.rotation.x = -Math.PI / 2; far.position.set((X0 + X1) / 2, -2, (Z0 + Z1) / 2); scene.add(far);
+    // 시내 타일이 열리면 갑천, 유등천 골짜기처럼 -2 m보다 낮은 땅을 덮지 않게 들판을 내린다.
+    far.name = "campus-far-plane";
+    K.onFrame(() => { const y = K.player?.inCity && K.daejeon?.active?.size ? -60 : -2; if (far.position.y !== y) far.position.y = y; });
 
     /* 건물: 벽 한 메시 + 지붕 한 메시(그리기 호출 2번). 정점 색으로 건물마다 색을 다르게 */
     const facade = (() => { // 창문 띠 무늬(가로 3m, 세로 한 층 3.8m 가 한 칸)

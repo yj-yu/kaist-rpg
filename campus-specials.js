@@ -137,6 +137,8 @@
       for (const n of npcs) {
         const m = n.mesh; if (!m || !m.visible) continue;
         const d = Math.hypot(p.x - m.position.x, p.z - m.position.z);
+        // 다가오면 한 번 손을 흔든다(새 캐릭터를 입었을 때만 보인다). 멀어지면 다음에 또.
+        if (d < 7 && !n.waved && !K.vehicles?.active) { n.waved = true; m.userData.avatarWave = performance.now() + 1600; } else if (d > 14) n.waved = false;
         if (d < 12) { const want = Math.atan2(p.x - m.position.x, p.z - m.position.z); let dy = want - m.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); m.rotation.y += dy * Math.min(1, dt * 4); }
       }
     });

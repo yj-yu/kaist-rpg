@@ -209,8 +209,43 @@ async function checkWardrobeSave(source){
  await run(assert);
 }
 
-function checkAvatarRelease(source){
+function checkDriverProxyLifecycle(source){
+ // Run the production driver-seat frame branch and pool release.
  const start=source.indexOf(" function release(inst){"),end=source.indexOf("\n function play(",start);
+ const helperStart=source.indexOf(" function clearDriverSeat(inst){");
+ const a=source.indexOf("    const V=K.vehicles,car="),b=source.indexOf("    const name=playerFrameClip",a);
+ if([start,end,a,b].some(i=>i<0))throw Error("driver seat functions not found");
+ const run=new Function("assert",`
+ const pool=new Map(),restoreSeat=()=>{},wearProps=()=>{},dropOwnedAppearance=()=>{},play=()=>{},tick=()=>{},sit=()=>{},dt=.05;
+ const K={vehicles:{}},host={};let player;
+ const makeCar=()=>{const mesh={scale:{y:1},userData:{seat:{x:0,y:1.6,z:0}},add(w){w.parent=this;}};
+  return {mesh,mode:"player",type:"sedan",occupant:{visible:true,children:[{visible:true},{visible:false}]}};};
+ const makeRig=()=>({key:"rig",height:1.75,minY:0,wrapper:{parent:host,position:{set(){}},scale:{y:1},rotation:{set(){}},removeFromParent(){this.parent=null;}},mixer:{stopAllAction(){},uncacheRoot(){}},pieces:[]});
+ const fit=()=>{},attachPlayer=p=>{p.wrapper.parent=host;};
+ `+source.slice(helperStart<0?start:helperStart,end)+`
+ const frame=()=>{`+source.slice(a,b)+`};
+ const car=makeCar();player=makeRig();K.vehicles.active=car;
+ frame();assert.equal(player.wrapper.parent,car.mesh);assert.equal(car.occupant.children[0].visible,false);
+ release(player);assert.equal(car.occupant.children[0].visible,true,"outfit swap must restore old driver immediately");
+ assert.equal(car.occupant.children[1].visible,false,"previously hidden proxy parts stay hidden");
+ assert.equal(player.seatCar,null,"pooled rigs cannot keep a vehicle reference");
+ assert.equal(player.driverVisibility,null,"pooled rigs cannot keep proxy references");
+ player=pool.get("rig").pop();K.vehicles.active=car;frame();assert.equal(player.wrapper.parent,car.mesh,"reused outfit must be reattached");
+ const added={visible:true};car.occupant.children.push(added);frame();assert.equal(added.visible,false);
+ K.vehicles.active=null;frame();assert.equal(player.wrapper.parent,host);assert.equal(added.visible,true);
+ assert.equal(car.occupant.children[0].visible,true);assert.equal(car.occupant.children[1].visible,false);assert.equal(player.seatCar,null);
+ const car2=makeCar();K.vehicles.active=car;frame();K.vehicles.active=car2;frame();
+ assert.equal(car.occupant.children[0].visible,true);assert.equal(car2.occupant.children[0].visible,false);assert.equal(player.wrapper.parent,car2.mesh);
+ player.wrapper.parent=host;frame();assert.equal(player.wrapper.parent,car2.mesh);
+ K.vehicles.passenger={};frame();assert.equal(car2.occupant.children[0].visible,true);assert.equal(car2.occupant.children[1].visible,false);assert.equal(player.wrapper.parent,host);
+ K.vehicles.passenger=null;K.vehicles.active=null;K.vehicles.transition={vehicle:car,phase:"close"};frame();assert.equal(player.wrapper.parent,car.mesh);
+ K.vehicles.transition=null;frame();assert.equal(player.wrapper.parent,host);assert.equal(car.occupant.children[0].visible,true);
+ `);
+ run(assert);
+}
+
+function checkAvatarRelease(source){
+ const start=source.indexOf(" function clearDriverSeat(inst){"),end=source.indexOf("\n function play(",start);
  if(start<0||end<0)throw Error("avatar release not found");
  const helper=source.slice(source.indexOf(" function dropOwnedAppearance("),source.indexOf(" function paint("));
  const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("));
@@ -254,7 +289,7 @@ function checkOwnedAppearance(source){
  paint(inst,{...p,tie:0,varsity:false});assert.equal(tieDisposed,6);assert.equal(badgeDisposed,2);assert.equal(inst.tieObj,null);assert.equal(inst.badge,null);assert.equal(sharedDisposed,0,"shared geometry/material/texture must survive");
  for(let i=0;i<40;i++){paint(inst,{...p,tie:1,varsity:true});paint(inst,{...p,tie:0,varsity:false});}
  assert.equal(tieDisposed,126);assert.equal(badgeDisposed,42);assert.equal(sharedDisposed,0);
- const releaseStart=source.indexOf(" function release(inst){"),releaseEnd=source.indexOf("\n function play(",releaseStart);
+ const releaseStart=source.indexOf(" function clearDriverSeat(inst){"),releaseEnd=source.indexOf("\n function play(",releaseStart);
  const pool=new Map([["same",[{}, {}, {}, {}]]]);
  const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("));
  const release=new Function("pool","wearProps",source.slice(helperStart,paintStart)+restore+source.slice(releaseStart,releaseEnd)+"\nreturn release;")(pool,()=>{});
@@ -1145,6 +1180,7 @@ checkCameraPointerOwnership(require("node:fs").readFileSync(require("node:path")
 checkStickCaptureFailure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkTouchCameraGestures(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
 checkAvatarRelease(avatarSource);
+checkDriverProxyLifecycle(avatarSource);
 function checkAccessoryGeometry(avatar,style){
  const a=style.indexOf("  const mats = new Map();"),b=style.indexOf("  function wear(id)",a);
  const c=avatar.indexOf(" function wearProps("),d=avatar.indexOf(" function release(",c);

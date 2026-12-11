@@ -266,24 +266,37 @@
           Promise.resolve().then(() => l.load({K,tx,tz,key:name,root,detail})).catch(e => {
             console.warn("Daejeon layer data", l.name, name, e); return null;
           }).then(v => { layerData[l.name] = v; })));
+        // 타일 하나를 한 프레임에 다 지으면 80~200 ms 멈칫한다(건물, 거리 소품, 나무 층이 각각 수십 ms).
+        // 단계 사이에 12 ms를 넘으면 작업 줄에 양보하고, 다음 타일은 이 타일이 끝난 뒤에 시작한다.
+        let finished;
         const turn = nextMesh.then(() => new Promise(resolve => requestAnimationFrame(resolve)));
-        nextMesh = turn;
+        nextMesh = turn.then(() => new Promise(resolve => { finished = resolve; }));
         await turn;
+        try {
+        let slice = performance.now();
+        const breathe = async () => {
+          if (performance.now() - slice < 12) return;
+          // 프레임을 통째로 기다리지 않고 작업 줄에 양보만 한다(그릴 때가 되면 브라우저가 먼저 그린다).
+          // rAF를 기다리면 느린 기기에서 단계마다 한 프레임씩 늘어 타일이 늦게 뜬다.
+          await (globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise(resolve => setTimeout(resolve, 0)));
+          slice = performance.now();
+        };
         const mesh = new T.Group();
         mesh.name = "daejeon-tile-" + name;
         const land = ground(tx,tz);
         // 상가정보 전체판(shops 레이어, daejeon-storefronts.js)이 있으면 타일 안 옛 간판 목록 대신 쓴다.
         const signs = layerData.shops?.s || data.s;
         const buildings = window.KaistDaejeonBuildings(K,data.b,hAt,detail,signs,index.terrain.step);
+        await breathe();
         const roads = (window.KaistDaejeonStreetRoads || window.KaistDaejeonRoads)(K,data.r,hAt,detail);
         if (land) mesh.add(land);
         mesh.add(buildings.mesh,roads.mesh);
-        if (active.has(name)) dispose(active.get(name));
         const boards = storefronts && signs
           ? window.KaistDaejeonStorefronts.attach(signs,buildings.buildings,hAt) : [];
         const spill = current?.spill ?? minimapSpill(tx,tz,buildings.buildings);
         const tile = {tx,tz,data,detail,mesh,buildings,roads,storefronts:boards,mini:current?.mini,spill,layerData,extras:{}};
         for (const layer of layers) {
+          await breathe();
           try {
             const built = layer.build({K,T,tile,tx,tz,data,detail,hAt,roads,buildings,extra:layerData[layer.name],
               size:index.tileSize,campus,outside});
@@ -292,11 +305,14 @@
             tile.extras[layer.name] = built;
           } catch (e) { console.warn("Daejeon layer failed", layer.name, name, e); }
         }
+        // 옛 타일(상세가 아니던 것)은 새 타일이 다 지어질 때까지 보이게 둔다.
+        if (active.has(name)) dispose(active.get(name));
         active.set(name,tile);
         if (!current) invalidateSpill(spill);
         failures.delete(name);
         group.add(mesh);
         return tile;
+        } finally { finished(); }
       })().catch(e => {
         console.warn("Daejeon tile failed", name, e);
         failures.set(name, performance.now() + 5000);
