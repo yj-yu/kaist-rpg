@@ -78,6 +78,8 @@
     ["tour1", "u", ["투어 완주러", "Tour Finisher"], ["시티 투어 코스 3개 완주", "Finish 3 city tours"], "tourDone", 3],
     ["market1", "r", ["흥정의 달인", "Haggling Master"], ["장터에서 10번 사기", "Buy 10 times at markets"], "marketBuy", 10],
     ["pass1", "r", ["대전 교통 패스", "Daejeon Transit Pass"], ["탈것 여섯 중 다섯 타 보기", "Ride five of six transit modes"], "passDone", 1],
+    ["esc1", "u", ["산책 메이트", "Walking Buddy"], ["친구와 같이 걷기 5번", "Walk with friends 5 times"], "escort", 5],
+    ["esc2", "r", ["캠퍼스 산책왕", "Campus Stroll Champion"], ["친구와 함께 3km 걷기", "Walk 3km with friends"], "escortM", 3000],
     ["cf1", "u", ["대전 축제 순례자", "Daejeon Fest Pilgrim"], ["동네 주말 축제 6곳 도장", "Stamp 6 neighborhood festivals"], "cityFest", 6],
     ["fs1", "u", ["마음을 듣는 사람", "The One They Confide In"], ["절친 이야기 3번 듣기", "Hear 3 best friend stories"], "friendStory", 3],
     ["spat1", "u", ["캠퍼스 중재자", "Campus Mediator"], ["다툼을 공평하게 3번 풀기", "Settle 3 fights fairly"], "spatFair", 3],
@@ -126,6 +128,7 @@
     K.on("clubMeet", () => bump("clubMeet"));
     K.on("townfolkIntro", () => bump("townIntro"));
     K.on("friendStory", () => bump("friendStory"));
+    K.on("escort", () => { bump("escort"); setMax("escortM", K.escort?.state?.m || 0); });
     K.on("cityFest", () => setMax("cityFest", Object.keys(K.cityFest?.state?.stamps || {}).length));
     K.on("spatResolved", e => { if (e?.how === 0) bump("spatFair"); });
     K.on("roommateChapter", e => { if (e?.ch === 5) bump("roomEnd"); });

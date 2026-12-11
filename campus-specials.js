@@ -117,6 +117,8 @@
     function tick() {
       const h = hourNow(), p = K.player.pos; near = null; let best = TALK;
       for (const n of npcs) {
+        // 같이 걷는 중(campus-escort.js)이면 자리를 정하지 않고 그 모듈이 옮긴다
+        if (n.follow) { n.at = null; continue; }
         const s = n.spots.find(s => inHours(h, s.h));
         n.at = s || null;
         const d = s ? Math.hypot(p.x - s.x, p.z - s.z) : Infinity;
@@ -135,7 +137,7 @@
       if ((acc += dt) > .5) { acc = 0; tick(); }
       const p = K.player.pos;
       for (const n of npcs) {
-        const m = n.mesh; if (!m || !m.visible) continue;
+        const m = n.mesh; if (!m || !m.visible || n.follow) continue;
         const d = Math.hypot(p.x - m.position.x, p.z - m.position.z);
         // 다가오면 한 번 손을 흔든다(새 캐릭터를 입었을 때만 보인다). 멀어지면 다음에 또.
         if (d < 7 && !n.waved && !K.vehicles?.active) { n.waved = true; m.userData.avatarWave = performance.now() + 1600; } else if (d > 14) n.waved = false;
@@ -409,6 +411,8 @@
       gift: (id, n = 1) => { const x = npcs.find(v => v.id === id); if (!x || !S.met[id]) return null; S.aff[id] = (S.aff[id] || 0) + n; save(); return stage(id); },
       // 한 사람 정보(사건 단서 안내용): 못 만났으면 이름 대신 힌트, 나와 있으면 자리
       info: id => { const n = npcs.find(v => v.id === id); return n && { id, emoji: n.emoji, name: P(n.name), met: !!S.met[id], hint: P(n.hint), at: n.at ? { x: n.at.x, z: n.at.z } : null }; },
+      // 같이 걷기: 켜면 인물 모형을 돌려준다(자리 배치와 말 걸기에서 빠짐), 끄면 다음 틱에 제자리로
+      follow: (id, on) => { const n = npcs.find(v => v.id === id); if (!n || !S.met[id]) return null; n.follow = !!on; if (on) { if (near === n) near = null; const m = ensureMesh(n); m.userData.spot = null; return m; } tick(); return true; },
       names: () => npcs.filter(n => S.met[n.id]).map(n => ({ id: n.id, emoji: n.emoji, name: P(n.name), stage: stage(n.id) })),
       rumor: () => { const u = npcs.filter(n => !S.met[n.id]); return u.length ? P(u[Math.floor(Math.random() * u.length)].hint) : null; }
     };

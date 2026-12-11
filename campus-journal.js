@@ -51,6 +51,7 @@
       const og = K.outings; if (og) out.push(["🗺️", L("나들이 이야기", "Outings"), `${Object.keys(og.state.done).length}/${og.list().length || 8}`, () => og.open()]);
       const tr = K.transit; if (tr) out.push(["🚌", L("대전 동네", "Daejeon neighborhoods"), L(`${Object.keys(tr.state.seen).length}/12곳, 지갑 ${K.wallet ? K.wallet.won(K.wallet.balance()) : "-"}`, `${Object.keys(tr.state.seen).length}/12, wallet ${K.wallet ? K.wallet.won(K.wallet.balance()) : "-"}`), () => tr.open()]);
       const gg = K.gigs?.state; if (gg) out.push(["💼", L("캠퍼스 알바", "Campus jobs"), L(`${gg.cnt | 0}번, ${(gg.total | 0).toLocaleString()}원`, `${gg.cnt | 0} shifts, ₩${(gg.total | 0).toLocaleString()}`), () => K.gigs.open()]);
+      const esj = K.escort?.state; if (esj?.total) out.push(["🚶", L("같이 걷기", "Walks together"), L(`${esj.total}번, ${(esj.m | 0).toLocaleString()}m`, `${esj.total} walks, ${(esj.m | 0).toLocaleString()}m`), null]);
       const dy = K.daily?.state; if (dy) out.push(["📅", L("오늘의 KAIST", "Today's KAIST"), L(`연속 ${dy.streak | 0}일`, `${dy.streak | 0}-day streak`), () => K.daily.open?.()]);
       return out;
     }
