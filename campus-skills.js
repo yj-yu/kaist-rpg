@@ -16,7 +16,7 @@
   const STATS = { int: ["🧠", ["지력", "Intellect"], "#6fb3d1"], str: ["💪", ["체력", "Stamina"], "#e07a5f"], cha: ["💬", ["매력", "Charm"], "#f2cc8f"], art: ["🎨", ["감성", "Sensibility"], "#b388eb"] };
   const GAIN = {
     lecture: ["int", 4], lectureQuiz: ["int", 10], labGame: ["int", 6], chosungRight: ["int", 2], gig: ["int", 3],
-    fishCatch: ["str", 3], rallyDone: ["str", 12], outingStep: ["str", 3], busk: ["art", 5],
+    fishCatch: ["str", 3], rallyDone: ["str", 12], rivalDuel: ["str", 4], outingStep: ["str", 3], busk: ["art", 5],
     pedTalk: ["cha", 2], specialTalk: ["cha", 2], bondGift: ["cha", 4], regularMeal: ["cha", 6], askWay: ["cha", 3], bondScene: ["cha", 8], busScene: ["cha", 3], townfolk: ["cha", 5], hangout: ["cha", 8],
     photoContest: ["art", 6], stargaze: ["art", 5], legend: ["art", 5], radioRead: ["art", 4], souvenir: ["art", 4], sitcomEnd: ["art", 2]
   };
