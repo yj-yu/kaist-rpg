@@ -18,7 +18,23 @@ window.KRPG.onBuilt(K => {
   let hp = null, maxHp = (K.combat && K.combat.maxHp) || 100;
   K.on("health", e => { if (e && Number.isFinite(e.hp)) { hp = e.hp; maxHp = e.maxHp || maxHp; } });
 
+  const MACHINE_KEY = "kaist.vendingUntil.v1.", REFILL_MS = 40000;
   const cool = new Map();
+  const machineKey = m => MACHINE_KEY + Math.round(m.x * 10) + ":" + Math.round(m.z * 10);
+  function secondsToRefill(key, now) {
+    if (!cool.has(key)) {
+      let until = 0;
+      try { until = Number(localStorage.getItem(key)) || 0; } catch (e) {}
+      cool.set(key, until);
+    }
+    const remaining = cool.get(key) - now;
+    return remaining > 0 && remaining <= REFILL_MS ? Math.ceil(remaining / 1000) : 0;
+  }
+  // Another open game tab may have just dispensed at this same location.
+  addEventListener("storage", e => {
+    if (e.key === null) cool.clear();
+    else if (e.key.startsWith(MACHINE_KEY)) cool.delete(e.key);
+  });
   let ready = false, machines = [], posts = [], bins = [];
   function collect() {
     ready = true;
@@ -74,9 +90,11 @@ window.KRPG.onBuilt(K => {
       if (!w) return false;
       fresh();
       if (w.kind === "drink") {
-        const t = performance.now(), last = cool.get(w.it) || -Infinity;
-        if (t - last < 40000) { K.toast(L("방금 뽑았어요. 조금 있다가 다시 와요.", "You just bought one. Try again a bit later.")); return true; }
-        cool.set(w.it, t);
+        const key = machineKey(w.it), now = Date.now(), seconds = secondsToRefill(key, now);
+        if (seconds) { K.toast(L("방금 뽑았어요. 조금 있다가 다시 와요.", "You just bought one. Try again a bit later.")); return true; }
+        const until = now + REFILL_MS;
+        cool.set(key, until);
+        try { localStorage.setItem(key, String(until)); } catch (e) {}
         const DRINKS = [["캔커피", "canned coffee"], ["이온 음료", "sports drink"], ["식혜", "sikhye"], ["보리차", "barley tea"], ["탄산수", "sparkling water"]];
         const d = DRINKS[Math.floor(Math.random() * DRINKS.length)];
         if (K.combat && K.combat.applyHealth && hp !== null && hp > 0) K.combat.applyHealth(Math.min(maxHp, hp + 25));
