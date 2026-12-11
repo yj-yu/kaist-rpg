@@ -4,8 +4,8 @@ module.exports = async ({ browser, base, out }) => {
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); localStorage.removeItem("kaist.clubs.v1"); } catch (_) {} });
   await page.goto(base + "index.html?gfx=low&daily=0", { waitUntil: "commit" });
-  await page.waitForFunction(() => window.KRPG && KRPG.planner && KRPG.clubs && KRPG.clubs.list().length && KRPG.clock && KRPG.phone, null, { timeout: 90000 });
-  await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.clubs.join("band"); });
+  await page.waitForFunction(() => window.KRPG && KRPG.planner && KRPG.clubs && KRPG.clock && KRPG.phone, null, { timeout: 90000 });
+  await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); }); await page.evaluate(() => KRPG.clubs.load()); await page.evaluate(() => KRPG.clubs.join("band"));
   const all = await page.evaluate(() => [0, 1, 2, 3, 4, 5, 6].flatMap(k => KRPG.planner.day(k).map(x => x.t)));
   if (!all.some(t => /소리샘 모임/.test(t))) throw Error("club " + all);
   if (!all.some(t => /장날/.test(t))) throw Error("market " + all);

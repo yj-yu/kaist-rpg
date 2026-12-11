@@ -15,7 +15,12 @@
 
   K.onBuilt(() => {
     let A = [];
-    fetch("content/townfolk2.json").then(r => r.json()).then(d => { A = d.acts || []; K.refreshGoals?.(); }).catch(e => console.warn("townfolk2", e));
+    // 자료는 시내에 처음 나가거나 진행 중인 소개가 있을 때 받는다
+    let job = null;
+    const load = () => job ||= fetch("content/townfolk2.json").then(r => r.json()).then(d => { A = d.acts || []; K.refreshGoals?.(); return A; }).catch(e => { job = null; console.warn("townfolk2", e); });
+    if (Object.keys(S.st).length) load();
+    let acc = 0;
+    K.onFrame(() => { if (job) return; const now = performance.now(); if (now - acc < 2000) return; acc = now; if (K.daejeon?.active?.size) load(); });
     const act = id => A.find(a => a.id === id);
     const TF = () => K.townfolk;
     const folk = id => (TF()?.list?.() || []).find(f => f.id === id);
@@ -87,6 +92,6 @@
       }
       return null;
     });
-    K.townfolk2 = { offer, talk, ready, list: () => A, get state() { return S; } };
+    K.townfolk2 = { load, offer, talk, ready, list: () => A, get state() { return S; } };
   });
 })();

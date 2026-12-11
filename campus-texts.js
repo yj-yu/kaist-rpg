@@ -17,7 +17,10 @@
 
   K.onBuilt(() => {
     let D = null;
-    fetch("content/texts.json").then(r => r.json()).then(d => { D = d; K.refreshGoals?.(); }).catch(e => console.warn("texts", e));
+    // 자료는 아는 인물이 생기거나 받은 문자가 있을 때 처음 받는다(첫 화면 내려받기를 늘리지 않음)
+    let job = null;
+    const load = () => job ||= fetch("content/texts.json").then(r => r.json()).then(d => { D = d; K.refreshGoals?.(); return D; }).catch(e => { job = null; console.warn("texts", e); });
+    if (S.box.length || S.ask) load();
     const day = () => K.clock?.day ?? 0;
     const nm = id => K.specials?.info?.(id)?.name || id;
     const emo = id => K.specials?.info?.(id)?.emoji || "💬";
@@ -26,7 +29,8 @@
     const tmpl = m => D?.[m.k]?.[m.i];
 
     function send(id, kind = "chat", i) {
-      if (!D?.[kind]?.length) return null;
+      if (!D) { load(); return null; }
+      if (!D[kind]?.length) return null;
       if (i == null) i = hash(id + ":" + S.sent) % D[kind].length;
       const m = { k: kind, id, i, day: day(), t: K.clock?.label || "", r: null };
       S.box.unshift(m); S.box = S.box.slice(0, 30); S.sent++; save();
@@ -70,7 +74,8 @@
     let acc = 0;
     K.onFrame(() => {
       const now = performance.now(); if (now - acc < 1500) return; acc = now;
-      if (!D || !K.clock) return;
+      if (!D) { if (met().length) load(); return; }
+      if (!K.clock) return;
       const slot = Math.floor(K.clock.minutes / 150);
       if (slot === S.slot) return;
       const first = S.slot < 0; S.slot = slot; save();
@@ -118,7 +123,8 @@
         dlg.append(box);
       });
     }
-    function open() {
+    async function open() {
+      await load();
       if (!dlg) { dlg = el("dialog"); dlg.id = "texts"; document.body.append(dlg); }
       render(); if (!dlg.open) dlg.showModal();
     }
@@ -130,6 +136,6 @@
       if (S.ask && NEEDS[S.ask.need]) return { ic: "💌", color: "#e07a9a", t: L(`${nm(S.ask.id)}의 부탁`, `${nm(S.ask.id)}'s favor`), m: P(NEEDS[S.ask.need]) };
       return null;
     });
-    K.texts = { open, inbox: () => S.box, send, reply, unread, get state() { return S; } };
+    K.texts = { open, load, inbox: () => S.box, send, reply, unread, get state() { return S; } };
   });
 })();

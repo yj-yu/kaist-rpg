@@ -5,7 +5,7 @@ module.exports = async ({ browser, base, out }) => {
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); ["kaist.weekend.v1", "kaist.bonds.v1"].forEach(k => localStorage.removeItem(k)); } catch (_) {} });
   await page.goto(base + "index.html?gfx=low&daily=0&busfast", { waitUntil: "commit" });
   await page.waitForFunction(() => window.KRPG && KRPG.weekend && KRPG.specials?.state && KRPG.bonds && KRPG.transit, null, { timeout: 90000 });
-  await page.evaluate(() => Promise.all([KRPG.bonds.load(), KRPG.transit.load()]));
+  await page.evaluate(() => Promise.all([KRPG.bonds.load(), KRPG.transit.load(), KRPG.weekend.load()]));
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
   // 여섯 명을 만난 셈 치기
   await page.evaluate(() => { for (const id of ["grad7", "oracle", "jogger", "fixer", "barista", "ta"]) { KRPG.specials.open(id); document.querySelectorAll("dialog[open]").forEach(d => d.close()); } });
