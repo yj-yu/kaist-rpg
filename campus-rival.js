@@ -61,6 +61,7 @@
         fig.add(body, label()); K.scene.add(fig);
       }
       fig.position.set(x, (K.walkHeightAt ? K.walkHeightAt(x, z) : K.hAt?.(x, z)) || 0, z); fig.visible = true;
+      fig.rotation.y = Math.atan2(p.x - x, p.z - z); if (fig.children[0]) fig.children[0].userData.avatarWave = performance.now() + 1600; // 나타나며 손 인사
       until = performance.now() + 90000; S.day = day(); save();
       K.toast?.("😼 " + L(`${NAME[0]}: "${pick(TALK.hi[stage()])[0]}"`, `${NAME[1]}: "${pick(TALK.hi[stage()])[1]}"`), true);
       return true;
@@ -72,17 +73,19 @@
       if (!fig?.visible) return;
       const p = K.player.pos;
       if (!cur && performance.now() > until) { hide(); return; }
-      if ((acc += dt) < .2) return; acc = 0;
       if (cur?.kind === "race") {
         // 경주 중엔 한결도 목표 쪽으로 달린다
         const B = cur.B, k = Math.min(1, (performance.now() - cur.t0) / (cur.limit * 1000 * 1.05));
         const x = cur.sx + (B.c[0] - cur.sx) * k, z = cur.sz + (B.c[1] - cur.sz) * k;
         fig.position.set(x, (K.walkHeightAt ? K.walkHeightAt(x, z) : 0) || 0, z); fig.rotation.y = Math.atan2(B.c[0] - cur.sx, B.c[1] - cur.sz);
+        // 위치는 매 프레임(0.2초마다 옮기면 새 캐릭터가 뚝뚝 끊겨 달린다), 도착 판정만 0.2초마다
+        if ((acc += dt) < .2) return; acc = 0;
         if (K.distToBuilding(B, p.x, p.z) < 5) finishRace();
         else if (performance.now() - cur.t0 > cur.limit * 1000) finishRace();
         return;
       }
-      fig.rotation.y = Math.atan2(p.x - fig.position.x, p.z - fig.position.z);
+      let dy = Math.atan2(p.x - fig.position.x, p.z - fig.position.z) - fig.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+      fig.rotation.y += dy * Math.min(1, dt * 5);
     });
     const near = () => fig?.visible && !cur && K.player && Math.hypot(K.player.pos.x - fig.position.x, K.player.pos.z - fig.position.z) < 4;
     (K.interactors = K.interactors || []).push({
