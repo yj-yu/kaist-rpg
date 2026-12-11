@@ -92,6 +92,33 @@
       return heightAt;
     }
 
+    // Split a surveyed road face on the same grid edges and NE-to-SW diagonal as createGround.
+    // The two horizontal components are copied through each clip; heights come from the bound grid.
+    function drapeTriangle(face, heightAt, emit) {
+      const {xs,zs}=grids.get(heightAt);
+      const xCoords=face.map(p=>p[0]), zCoords=face.map(p=>p[2]);
+      const xEnd=cell(xs,Math.max(...xCoords)), zEnd=cell(zs,Math.max(...zCoords));
+      for(let j=cell(zs,Math.min(...zCoords));j<=zEnd;j++) {
+        for(let i=cell(xs,Math.min(...xCoords));i<=xEnd;i++) {
+          let poly=clip(face,0,xs[i],true);
+          poly=clip(poly,0,xs[i+1],false);
+          poly=clip(poly,2,zs[j],true);
+          poly=clip(poly,2,zs[j+1],false);
+          if(poly.length<3)continue;
+          const diagonal=poly.map(([x,,z])=>[x,
+            (x-xs[i])/(xs[i+1]-xs[i])+(z-zs[j])/(zs[j+1]-zs[j])-1,z]);
+          for(const side of [false,true]) {
+            const part=clip(diagonal,1,0,side);
+            for(let k=1;k<part.length-1;k++) {
+              const [a,b,c]=[part[0],part[k],part[k+1]];
+              if(Math.abs((b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0]))<1e-8)continue;
+              for(const [x,,z] of [a,b,c])emit(x,heightAt(x,z),z);
+            }
+          }
+        }
+      }
+    }
+
     function createGround(K, box, heightAt) {
       const grid=grids.get(heightAt);
       if (!grid) throw Error("Pass the bound city height sampler to createGround");
@@ -137,7 +164,7 @@
       mesh.name="daejeon-dem-ground";mesh.receiveShadow=true;
       return mesh;
     }
-    return {bounds,origin,spacing,contains,elevation,bind,createGround,
+    return {bounds,origin,spacing,contains,elevation,bind,createGround,drapeTriangle,
       disposeGround(mesh) {if(mesh){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();}}};
   }
 

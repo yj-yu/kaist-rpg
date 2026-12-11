@@ -91,8 +91,11 @@ window.KRPG.onBuilt(K => {
       cool.set(t, performance.now() + 15000);
       const m = MENU[Math.floor(Math.random() * MENU.length)], c = K.combat, before = c && c.hp;
       if (c && c.hp > 0 && c.applyHealth) c.applyHealth(Math.min(c.maxHp, c.hp + 20));
-      if (K.clock && K.clock.advance) K.clock.advance(10);
-      let msg = "🚚 " + L(`${m[0]} 하나 (${m[2]}원). 줄 서는 동안 10분이 갔어요.`, `One ${m[1]} (${m[2]} won). Ten minutes in line.`);
+      let msg = "🚚 " + L(`${m[0]} 하나 (${m[2]}원).`, `One ${m[1]} (${m[2]} won).`);
+      if (K.clock?.speed > 0) {
+        K.clock.advance(10);
+        msg += L(" 줄 서는 동안 10분이 갔어요.", " Ten minutes in line.");
+      }
       if (c && c.hp > before) msg += L("  체력 +", "  HP +") + Math.round(c.hp - before);
       if (xpDay !== today()) { xpDay = today(); try { localStorage.setItem(KEY, xpDay); } catch (e) {} if (K.rpg) { K.rpg.addXP(3, L("푸드트럭", "Food truck")); msg += "  +3 XP"; } }
       K.toast(msg); K.emit && K.emit("propAction", { kind: "foodTruck", host: t.host });

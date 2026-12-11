@@ -124,8 +124,21 @@
     for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (birdPath.has((gx + dx) + ":" + (gz + dz))) return true;
     return false;
   };
+  // 이름 있는 보행 인물(K.combat.pedestrians의 route [a, b])의 곧은 산책길 1.5m 안 소품도 막지 않는다(tests/population.js)
+  const onWalkRoute = (K, b) => {
+    const people = K.combat && K.combat.pedestrians;
+    if (!people) return false;
+    const r = Math.hypot(b.hw || .5, b.hd || .5) + 1;
+    for (const p of people) {
+      const R = p.route; if (!R || R.length < 2 || !R[0] || !R[1]) continue;
+      const [a, c] = R, dx = c[0] - a[0], dz = c[1] - a[1], L2 = dx * dx + dz * dz || 1;
+      const t = Math.max(0, Math.min(1, ((b.x - a[0]) * dx + (b.z - a[1]) * dz) / L2));
+      if ((a[0] + dx * t - b.x) ** 2 + (a[1] + dz * t - b.z) ** 2 < r * r) return true;
+    }
+    return false;
+  };
   P.solid = function (K, boxes) {
-    boxes = boxes.filter(b => !onBirdPath(K, b));
+    boxes = boxes.filter(b => !onBirdPath(K, b) && !onWalkRoute(K, b));
     if (!grid) {
       grid = new Map();
       K.propBlocksStep = crossesSolid;

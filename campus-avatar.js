@@ -1174,7 +1174,9 @@
    // Do not take control of a moving player, a vehicle or an active game mode.
    if(status!=="ready"||K.play?.asking||document.getElementById("loading")||document.getElementById("hud")?.hidden||
     !document.getElementById("card")?.hidden||document.querySelector("dialog[open]")||camBefore||
-    document.querySelector("#campus-chat:not([hidden])")||document.activeElement?.closest?.("input, textarea, select, [contenteditable=true]")||
+    document.querySelector("#campus-chat:not([hidden])")||document.querySelector("#campus-social:not([hidden])")||document.querySelector("#dk-panel:not([hidden])")||
+    document.getElementById("cf-invite")||document.querySelector("#campus-note-write:not([hidden]), #campus-note:not([hidden]) .cn-reform:not([hidden])")||
+    document.activeElement?.closest?.("input, textarea, select, [contenteditable=true]")||
     P.hasControlInput||P.speed>.15||P.jumping||K.vehicles?.active||K.vehicles?.transition||K.waterbirds?.possessed||
     K.gooseCinema?.active||K.combat?.down||K.combat?.recovering||K.combat?.reacting){waited=0;return;}
    if((waited+=dt)<.8)return;

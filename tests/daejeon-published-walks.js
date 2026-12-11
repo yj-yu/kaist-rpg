@@ -67,10 +67,11 @@ module.exports=async({browser,base,out})=>{
     const entries=await selector.evaluate(async()=>{
       const response=await fetch("content/daejeon/destinations.json",{cache:"no-cache"});
       if(!response.ok)throw Error("No published route data");
-      const {places}=await response.json();
+      const {places,localWalks=[]}=await response.json();
+      const routes=[...places,...localWalks];
       return Array.from(document.querySelectorAll("#places li a"),a=>{
         const id=new URL(a.href).searchParams.get("city");
-        return {href:a.href,id,label:a.textContent,place:places.find(p=>p.id===id)};
+        return {href:a.href,id,label:a.textContent,place:routes.find(p=>p.id===id)};
       });
     });
     const campusSave=JSON.stringify({x:24.5,z:-20.4,yaw:3.14});

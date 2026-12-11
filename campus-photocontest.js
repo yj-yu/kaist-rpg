@@ -5,7 +5,7 @@
      빛(해 뜰 녘, 해 질 녘, 밤 주제는 밤) 10, 사람(화면 속 보행자, 특수 인물) 10.
    - 주제마다 최고 점수와 작은 사진(160x90 JPEG)을 남긴다. 주가 바뀌면 세 주제 합계로 XP(최대 150).
    저장 localStorage "kaist.photocontest.v1" {week, best:{주제:{s,img}}}
-   API: KRPG.photoContest = {open, themes(), shoot(id), score(id), state}  끄기: ?photocontest=0 */
+   API: KRPG.photoContest = {open, themes(), shoot(id), score(id), weeklyScore(), state}  끄기: ?photocontest=0 */
 (function () {
   "use strict";
   if (/[?&]photocontest=0\b/.test(location.search)) return;
@@ -38,10 +38,13 @@
     for (const B of K.buildings || []) if (B.b.d && !byCode.has(B.b.d)) byCode.set(B.b.d, B);
     const bname = code => { const B = byCode.get(code); return B ? [code, (I18N.lang === "en" && B.b.en) || B.b.n].filter(Boolean).join(" ") : code; };
 
+    const themeTotal = themes => themes.reduce((sum, t) => sum + (S.best[t.id]?.s || 0), 0);
+    const weeklyScore = () => S.week === weekNo() ? themeTotal(themesOf(S.week)) : 0;
+
     function rollWeek() {
       const w = weekNo(); if (S.week === w) return;
       const old = S.week >= 0 ? themesOf(S.week) : [];
-      const sum = old.reduce((a, t) => a + (S.best[t.id]?.s || 0), 0);
+      const sum = themeTotal(old);
       if (sum > 0 && S.week < w) {
         const xp = Math.min(150, Math.round(sum / 2));
         K.rpg?.addXP?.(xp, L("사진 공모전", "Photo contest"));
@@ -103,7 +106,7 @@
     const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; return b; };
     const css = document.createElement("style");
     css.textContent = "#photocontest .sub{color:#9fb3c8;font-size:13px;margin:4px 0}#photocontest .th{display:flex;gap:10px;align-items:center;background:#1d2a3e;border-radius:10px;padding:8px;margin:0 0 8px}" +
-      "#photocontest .th img,#photocontest .th .ph{width:112px;height:63px;border-radius:6px;object-fit:cover;background:#0f1724;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px}#photocontest .th .tx{flex:1;font-size:14px;line-height:1.45}#photocontest .th b{display:block}";
+      "#photocontest .th img,#photocontest .th .ph{width:112px;height:63px;border-radius:6px;object-fit:cover;background:#0f1724;flex:none;display:flex;align-items:center;justify-content:center;font-size:22px}#photocontest .th .tx{flex:1;font-size:14px;line-height:1.45}#photocontest .th b{display:block}@media(max-width:480px){#photocontest .th{flex-wrap:wrap}#photocontest .th img,#photocontest .th .ph{width:80px;height:45px}#photocontest .th .tx{min-width:0;flex:1 1 150px;font-size:13px}#photocontest .th button{flex:1 1 100%}}";
     document.head.append(css);
     function open() {
       if (!dialog) {
@@ -111,7 +114,7 @@
         dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
         document.body.append(dialog);
       }
-      const list = current(), sum = list.reduce((a, t) => a + (S.best[t.id]?.s || 0), 0);
+      const list = current(), sum = themeTotal(list);
       const h = el("h2", null, "📸 " + L("이번 주 사진 공모전", "This week's photo contest")); h.id = "photocontest-title";
       dialog.replaceChildren(h, el("p", "sub", L(`주제 셋, 합계 ${sum}/300점. 주제 건물을 화면에 담고 시간대를 맞추세요. 주가 바뀌면 합계만큼 보상.`, `Three themes, total ${sum}/300. Frame the building at the right hour. Rewards when the week ends.`)));
       for (const t of list) {
@@ -128,6 +131,6 @@
     if (K.addButton) K.addButton("photocontest", "📸", L("사진 공모전", "Photo contest"), open);
     try { K.dock?.assign?.("photocontest", "play"); } catch (e) {}
     rollWeek();
-    K.photoContest = { open, shoot, score, themes: () => current().map(t => ({ id: t.id, b: t.b, h: t.h })), get state() { return S; } };
+    K.photoContest = { open, shoot, score, weeklyScore, themes: () => current().map(t => ({ id: t.id, b: t.b, h: t.h })), get state() { return S; } };
   });
 })();
