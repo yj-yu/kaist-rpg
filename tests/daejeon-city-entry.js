@@ -124,6 +124,7 @@ module.exports=async({browser,base,out})=>{
     });
     assert.ok(traversal.distance>279 && traversal.distance<280);
     assert.deepEqual(place(traversal.save),saved);
+    await require("./daejeon-neighborhood-storefronts")(page);
     const requests=cityRequests.length;
     await Promise.all([page.waitForURL(u=>!u.searchParams.has("city"),{waitUntil:"commit"}) ,district.locator("a").last().click()]);
     await boot();
