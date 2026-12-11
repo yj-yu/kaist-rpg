@@ -34,8 +34,9 @@
  const tick=(inst,dt)=>{restoreSeat(inst);restoreStride(inst);inst.mixer.update(dt);reshape(inst);stride(inst);hatHair(inst);outerShell(inst);};
  // 발 미끄러짐 줄이기. 원본 걷기, 달리기 동작은 한 주기에 발이 1.2m/s, 2.8m/s(여자 몸 .94, 2.2)만큼만 땅을 민다.
  // 게임 속도(걷기 7.5, 달리기 14)를 따라가도록 빠르기를 올리고, 빠를수록 허벅지와 무릎 흔들림을 키워 보폭을 늘린다.
- // 걷기는 걷기 동작 그대로 둔다(멀티에서 걷는 사람이 뛰는 것처럼 보이지 않게).
- const gaitRate=(inst,clip,v,lo,hi)=>{const f=inst?.body==="f",run=clip==="run",nat=run?(f?2.23:2.75):(f?.94:1.16),top=run?1.35:1.45,amp=1+(top-1)*Math.min(1,Math.max(0,(v-nat)/(nat*2)));if(inst)inst.strideAmp=amp;return Math.min(hi,Math.max(lo,v/(nat*amp)));};
+ // 보통 이동(7.5m/s)은 사람 걸음의 세 배쯤이라 걷기 동작으로는 끝까지 미끄러진다. 그래서 JOG보다 빠르면 달리기 동작을
+ // 낮은 빠르기로(조깅), Shift 질주는 높은 빠르기와 큰 보폭으로 쓴다. 느린 이동만 걷기 동작.
+ const gaitRate=(inst,clip,v,lo,hi)=>{const f=inst?.body==="f",run=clip==="run",nat=run?(f?2.23:2.75):(f?.94:1.16),top=run?1.5:1.45,amp=1+(top-1)*Math.min(1,Math.max(0,(v-nat)/(nat*(run?3:2))));if(inst)inst.strideAmp=amp;return Math.min(hi,Math.max(lo,v/(nat*amp)));},JOG=3.2,gaitOf=(inst,v,sprint,pace=v)=>sprint||pace>JOG?["run",gaitRate(inst,"run",v,.9,sprint?1.7:1.35)]:["walk",gaitRate(inst,"walk",v,.85,1.9)];
 
  /* ---------- 목록 ---------- */
  const bodies=new Map(),parts=new Map(),presets=new Map();let order=[],everyday=null,unlocks={};
@@ -878,12 +879,11 @@
    else if(r.kind!=="peer"&&Math.abs(host.userData.armR?.rotation.x||0)>1.2)clip="punchR";
    else if(r.kind!=="peer"&&Math.abs(host.userData.armL?.rotation.x||0)>1.2)clip="punchL";
    else if(r.kind==="peer"&&host.userData.avatarHit)clip="hit";
-   // KAIST walking is 7.5 m/s; use the same remote run threshold as net.js.
+   // KAIST walking is 7.5 m/s and shown as a jog; net.js's 9 m/s threshold still separates the sprint.
    // Interpolated displacement still gates motion so a blocked/settled peer does not run in place.
    else if(r.kind==="peer"&&r.speed>.35){
     const reported=r.obj.pose?.speed,pace=Number.isFinite(reported)?Math.abs(reported):r.speed;
-    clip=pace>9?"run":"walk";
-    rate=clip==="run"?gaitRate(r.inst,"run",r.speed,.9,1.6):gaitRate(r.inst,"walk",r.speed,.85,1.9);
+    [clip,rate]=gaitOf(r.inst,pace>9?r.speed:Math.min(r.speed,9),pace>9,pace);
    }
    else if(r.speed>4.2){clip="run";rate=Math.min(1.5,Math.max(.85,r.speed/9));}
    else if(r.speed>.35){clip="walk";rate=Math.min(1.5,Math.max(.7,r.speed/4));}
@@ -930,8 +930,8 @@
     const name=playerFrameClip(dt,!!playerHost?.visible);
     if(playerHost&&playerHost.visible){
      playerHost.userData.figure.visible=false;
-     const v=Math.abs(P.speed),speed=P.jumping?.75:name==="run"?gaitRate(player,"run",v,.9,1.6):name==="walk"?gaitRate(player,"walk",v,.85,1.9):1;
-     play(player,name,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,name==="death"?0:seatAmount(playerHost));
+     const v=Math.abs(P.speed),[clip,speed]=P.jumping?[name,.75]:name==="run"||name==="walk"?gaitOf(player,v,name==="run"):[name,1];
+     play(player,clip,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,clip==="death"?0:seatAmount(playerHost));
     }
    }
    if((choose-=dt)<=0){choose=.4;

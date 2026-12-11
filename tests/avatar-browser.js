@@ -675,7 +675,8 @@ function checkWardrobeWave(source){
  const P={mesh:playerHost,pos:{y:0},speed:0,run:false,jumping:false,hasControlInput:false};
  let wavePending=0,frame,played=null;
  const K={combat:{},vehicles:{},waterbirds:{},gooseCinema:{},onFrame(f){frame=f;}};
- const classic=false,parts=new Map([["part",{}]]),wrapNet=()=>{},attachPlayer=()=>{},tick=()=>{},sit=()=>{},seatAmount=()=>0,gaitRate=()=>1;
+ const classic=false,parts=new Map([["part",{}]]),wrapNet=()=>{},attachPlayer=()=>{},tick=()=>{},sit=()=>{},seatAmount=()=>0;
+ ${(source.match(/^ const gaitRate=.*$/m)||[""])[0]}
  const play=(_,name)=>{played=name;};
  `+source.slice(a,b)+source.slice(c,d)+`});
  const reset=()=>{Object.assign(P,{speed:0,run:false,jumping:false,hasControlInput:false});K.combat={};K.vehicles={};K.waterbirds={};K.gooseCinema={};playerHost.visible=true;wavePending=1.6;played=null;};
@@ -683,7 +684,7 @@ function checkWardrobeWave(source){
  reset();assert.equal(step(),"wave","idle confirmation retains the greeting");
  assert.equal(wavePending>0,true);
  for(const [setup,expected] of [
-  [()=>{P.speed=4;},"walk"],[()=>{P.speed=9;P.run=true;},"run"],
+  [()=>{P.speed=2;},"walk"],[()=>{P.speed=4;},"run"],[()=>{P.speed=9;P.run=true;},"run"],
   [()=>{P.jumping=true;},"run"],[()=>{K.vehicles.transition=true;},"interact"],
   [()=>{K.combat.down=true;},"death"],[()=>{K.combat.reacting=true;},"interact"],
   [()=>{P.hasControlInput=true;},"idle"],[()=>{K.vehicles.active=true;},"idle"],
@@ -759,15 +760,16 @@ function checkPeerLocomotion(source){
   const rec={host,kind,obj:{hp,pose:{speed:reported}},inst:{},last:{x:0,z:0,copy(v){this.x=v.x;this.z=v.z;}},speed:rendered,first:false,lookKey:"{}"};
   animateRig(rec,.05);assert.equal(host.userData.figure.visible,false);return played;
  };
- assert.equal(step("peer",7.5,7.5).clip,"walk","normal KAIST walking must not appear as running to peers");
- assert.equal(step("peer",7.5,11).clip,"walk","interpolation spikes must not turn walking into running");
+ assert.equal(step("peer",7.5,7.5).clip,"run","normal KAIST movement is shown as a jog, matching the local player");
+ assert.ok(step("peer",7.5,11).rate<=1.35,"interpolation spikes must not turn a jog into a sprint");
  assert.equal(step("peer",14,6).clip,"run","interpolation lag must not turn a sprint into walking");
  assert.equal(step("peer",-14,6).clip,"run");
  assert.equal(step("peer",0,0).clip,"idle");
  assert.equal(step("peer",14,0).clip,"idle","no displacement means no gait");
- assert.equal(step("peer",undefined,7.5).clip,"walk","older pose fallback");
+ assert.equal(step("peer",undefined,7.5).clip,"run","older pose fallback");
+ assert.equal(step("peer",2,2).clip,"walk","slow movement keeps the walk clip");
  assert.equal(step("peer",NaN,14).clip,"run");
- assert.equal(step("peer",9,7).clip,"walk");
+ assert.ok(step("peer",9,7).rate<=1.35);
  assert.equal(step("peer",14,14,{hp:0}).clip,"death");
  assert.equal(step("peer",14,14,{seat:1}).clip,"idle");
  assert.equal(step("peer",14,14,{armR:-.8,punch:"punchR"}).clip,"punchR","IK angle alone cannot identify a swing");
@@ -788,8 +790,8 @@ function checkPeerLocomotion(source){
  assert.equal(step("other",7.5,7.5).clip,"run","local NPC behavior must remain unchanged");
  assert.equal(step("other",0,3).clip,"walk");
  // Game speed is several times the authored stride speed: play near the cap and widen the stride.
- assert.equal(step("peer",7.5,7.5).rate,1.9);
- assert.equal(step("peer",14,14).rate,1.6);
+ assert.equal(step("peer",7.5,7.5).rate,1.35);
+ assert.equal(step("peer",14,14).rate,1.7);
  assert.ok(step("peer",1.2,1.2).rate<1.1,"slow peers keep the authored cadence");
  `);
  run(assert);
@@ -841,7 +843,8 @@ function checkPeerMotionReset(source,netSource){
  const P={pos:vec()},K={vehicles:{fleet:[]},combat:{resetPunchPose(){mesh.userData.armL.rotation.x=mesh.userData.armR.rotation.x=0;},posePunch(m,left,k){punches++;if(k>0)m.userData[left?"armL":"armR"].rotation.x=-.8*k;}},walkHeightAt:()=>0,emit(){}},peers=new Map();
  const peer={id:"peer",name:"Peer",group:{visible:true},mesh,label:{position:vec()},position:vec(),hp:100,yaw:0,gait:0,swingTime:0,proxy:null,proxyKind:"",pose:{x:0,y:0,z:0,yaw:0,speed:0,hp:100}};
  peers.set(peer.id,peer);
- const id="local",state="online",updateCabSeats=()=>{},status=()=>({}),scratch=vec(),seatAmount=()=>0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{},gaitRate=()=>1;
+ const id="local",state="online",updateCabSeats=()=>{},status=()=>({}),scratch=vec(),seatAmount=()=>0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{};
+ ${(source.match(/^ const gaitRate=.*$/m)||[""])[0]}
  let played;
  const play=(inst,clip,rate)=>{played={clip,rate};};
  `+netSource.slice(n,m)+netSource.slice(p,q)+netSource.slice(h,j)+source.slice(a,b)+`
@@ -861,7 +864,7 @@ function checkPeerMotionReset(source,netSource){
  updatePeers([pose(31,0,0)]);assert.equal(frame(),"death");
  updatePeers([pose(31.5,0,100)]);assert.equal(frame(),"idle","even a short respawn correction must clear the old gait");
  assert.equal(rec.speed,0);assert.equal(peer.motionReset,2);
- updatePeers([pose(32,7.5)]);assert.equal(frame(),"walk");
+ updatePeers([pose(32,7.5)]);assert.equal(frame(),"run");
  // A stationary jump must not show the idle clip on the authored remote model.
  updatePeers([pose(50,0)]);assert.equal(frame(),"idle");
  updatePeers([{...pose(50,0),y:1}]);assert.equal(frame(),"run","stationary remote jump uses local airborne fallback");
@@ -873,7 +876,7 @@ function checkPeerMotionReset(source,netSource){
  // Network interpolation lags the sampled x/z. Grounded uphill travel is not a jump.
  K.walkHeightAt=x=>.5*(x-50);
  updatePeers([pose(50,0)]);assert.equal(frame(),"idle");
- updatePeers([{...pose(51.5,7.5),y:.75}]);assert.equal(frame(),"walk","grounded uphill peer must walk, not jump");
+ updatePeers([{...pose(51.5,7.5),y:.75}]);assert.equal(frame(),"run");assert.notEqual(played.rate,.75,"grounded uphill peer must jog, not jump");
  assert.equal(mesh.userData.avatarAirborne,false);
  assert.equal(mesh.position.x<51.5,true,"exercise interpolation lag");
  // Conversely, on a downhill slope the lag must not conceal a real jump.
@@ -909,7 +912,7 @@ function checkPeerMotionReset(source,netSource){
  assert.equal(rec.speed,0);
  assert.equal(rec.last.x,1.2);
  updatePeers([pose(1.2,0)]);assert.equal(frame(),"idle");assert.equal(peer.motionReset,previousReset+1);
- updatePeers([pose(1.6,7.5)]);assert.equal(frame(),"walk","actual movement after respawn resumes normally");
+ updatePeers([pose(1.6,7.5)]);assert.equal(frame(),"run","actual movement after respawn resumes normally");
  // Also handle death and recovery in the same render interval, with no dead pose.
  receive({t:"health",id:"peer",hp:0});
  receive({t:"health",id:"peer",hp:100});
@@ -922,7 +925,7 @@ function checkPeerMotionReset(source,netSource){
  updatePeers([pose(3,7.5,80)]);
  assert.equal(peer.hurtTime,remaining,"duplicate health and pose must not restart the reaction");
  for(let i=0;i<6;i++){updatePeers([pose(3.4+i*.4,7.5,80)]);frame();}
- assert.equal(played.clip,"walk","normal locomotion resumes after the hit");
+ assert.equal(played.clip,"run","normal locomotion resumes after the hit");
  // Restore a stationary peer for the visibility cases below.
  updatePeers([pose(50,0)]);frame();
  updatePeers([pose(0,0)]);frame();
@@ -936,7 +939,7 @@ function checkPeerMotionReset(source,netSource){
  assert.equal(frame(),"idle","a stationary driver must not walk through the vehicle on exit");
  assert.equal(peer.position.x,9.5);assert.equal(mesh.position.x,9.5);
  assert.equal(rec.last.x,9.5);assert.equal(rec.speed,0);assert.equal(peer.motionReset,dismountReset+1);
- updatePeers([pose(9.9,7.5)]);assert.equal(frame(),"walk","walking after exit resumes normally");
+ updatePeers([pose(9.9,7.5)]);assert.equal(frame(),"run","walking after exit resumes normally");
  // Taxi riders use the same vehicle-to-foot transition, even between two render frames.
  updatePeers([{...pose(10,0),vehicle:"cybercab",vehicleId:null,rideId:"car-1"}]);
  updatePeers([pose(11.2,0)]);
@@ -2742,7 +2745,7 @@ module.exports=async({browser,base,out})=>{
     try{await page.waitForFunction(()=>__g.player.hasControlInput,null,{timeout:10000});await page.waitForFunction(()=>["Walk","Run"].includes(__g.avatar.clip),null,{timeout:30000});await page.screenshot({path:out+"/avatar-"+name+"-move.png"});assert.deepEqual(await releaseCardInput(),{wasHeld:true,cardOpen:true,cleared:true},"opening a card must release held controls");}
     finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await cdp.detach();}
    }else{
-    await page.keyboard.down("w");try{await page.waitForFunction(()=>__g.player.hasControlInput,null,{timeout:10000});await page.waitForFunction(()=>__g.avatar.clip==="Walk",null,{timeout:30000});await page.screenshot({path:out+"/avatar-walk.png"});await page.keyboard.down("Shift");try{await page.waitForFunction(()=>__g.avatar.clip==="Run",null,{timeout:30000});await page.screenshot({path:out+"/avatar-run.png"});assert.deepEqual(await releaseCardInput(),{wasHeld:true,cardOpen:true,cleared:true},"opening a card must release held controls");}finally{await page.keyboard.up("Shift");}}finally{await page.keyboard.up("w");}
+    await page.keyboard.down("w");try{await page.waitForFunction(()=>__g.player.hasControlInput,null,{timeout:10000});await page.waitForFunction(()=>__g.avatar.clip==="Run",null,{timeout:30000});await page.screenshot({path:out+"/avatar-walk.png"});await page.keyboard.down("Shift");try{await page.waitForFunction(()=>__g.avatar.clip==="Run",null,{timeout:30000});await page.screenshot({path:out+"/avatar-run.png"});assert.deepEqual(await releaseCardInput(),{wasHeld:true,cardOpen:true,cleared:true},"opening a card must release held controls");}finally{await page.keyboard.up("Shift");}}finally{await page.keyboard.up("w");}
    }
    await page.waitForFunction(()=>!__g.player.hasControlInput,null,{timeout:10000});
    // The same real wardrobe must not open while the startup play-mode choice owns the UI.
