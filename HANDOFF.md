@@ -74,6 +74,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-sprinklers.js` | 게임 6~9월 5시반~7시반, 18~19시 큰 교내 잔디(1500m² 넘음) 12곳(휴대폰 6) 스프링클러 머리와 도는 물줄기 Points. 그리기 호출 2번, 120m 안만. ?sprinkler=on. `K.sprinklers` |
 | `campus-waste-yards.js` | 교내 식당, 기숙사 26곳 뒤 찻길 쪽 벽(출입구 8m 밖)에 바퀴 달린 큰 쓰레기통 79개(초록, 파랑, 음식물 노랑). 그리기 호출 1번, 충돌 있음. `K.wasteYards` |
 | `campus-facade-banners.js` | 강의동, 연구동, 도서관 36곳 출입구 옆 벽(문에서 5.4m 옆, 바닥에서 5m)에 지어낸 학과 소식 가로 현수막(8가지). 아틀라스 합친 메시 1개, 250m 안만. `K.facadeBanners` |
+| `campus-gas-cages.js` | 연구동 뒤 찻길 쪽 벽(출입구 8m 밖) 고압가스 용기 철망 칸(색 관례: 산소 초록, 질소 아르곤 회색, CO2 파랑, 수소 주황). E 안내. 그리기 호출 1번, 충돌 있음. `K.gasCages` |
 | `campus-sports-gear.js` | OSM pitch 면의 종목(KaistRoadData.forArea)에 맞춘 축구, 풋살 골대, 농구 골대, 테니스, 배드민턴, 배구 네트. 한 코트로 보이는 면만(campus-ground 코트 선과 같은 기준). 메시 1개, 기둥만 보행 충돌 |
 | `campus-playgrounds.js` | OSM playground 면 16곳에 미끄럼틀 놀이대, 그네, 시소, 스프링 말(지어낸 구성) 80개. 메시 1개, 기구 바닥만 보행 충돌 |
 | `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1300개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막, 출입구 화분은 제외(보행자 길과 겹침) |
