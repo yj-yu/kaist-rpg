@@ -6,8 +6,10 @@ module.exports = async ({ browser, base, out }) => {
   await page.goto(base + "index.html?gfx=low", { waitUntil: "commit" });
   await page.waitForFunction(() => window.KRPG && KRPG.quirks, null, { timeout: 90000 });
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); for (let i = 0; i < 3; i++) KRPG.emit("fishMiss", {}); KRPG.emit("photoContest", { score: 0 }); });
+  await page.evaluate(() => { KRPG.emit("busk", { hits: 0, crowd: 0 }); KRPG.emit("chosung", { right: 0, score: 0 }); for (let i = 0; i < 3; i++) KRPG.emit("lecture", { ok: false }); for (let i = 0; i < 3; i++) KRPG.emit("rallyStart", {}); });
   const s = await page.evaluate(() => KRPG.quirks.state.got);
   if (!s.pondmiss || !s.zeroshot) throw Error("event quirks " + JSON.stringify(s));
+  for (const k of ["silentbusk", "allskip", "guess3", "quitter"]) if (!s[k]) throw Error("new quirk " + k);
   // 새벽 네 시 바깥
   await page.evaluate(() => KRPG.clock.setTime(4, 10));
   await page.waitForFunction(() => KRPG.quirks.state.got.dawn, null, { timeout: 12000 });

@@ -29,6 +29,7 @@
     function start(id) {
       const c = usable.find(x => x.id === id); if (!c) return false;
       S.cur = { id, t0: Date.now(), got: {} }; save(); K.refreshGoals?.();
+      K.emit("rallyStart", { id });
       K.toast?.(`${c.ic} ` + L(`${P(c.n)} 출발! 건물 ${c.b.length}곳 카드를 열면 도장이 찍혀요.`, `${P(c.n)} started! Open the card of each of the ${c.b.length} buildings to stamp it.`));
       return true;
     }

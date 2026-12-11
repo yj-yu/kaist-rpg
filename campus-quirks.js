@@ -23,6 +23,10 @@
     { id: "zeroshot", ic: "🖼️", n: ["예술은 이해받지 못한다", "Art Is Never Understood"], s: ["사진 공모전 0점. 심사위원은 아직 너를 모른다.", "Zero points at the photo contest. The judges just don't get you yet."] },
     { id: "bothends", ic: "📖", n: ["결말 수집가", "Ending Collector"], s: ["괴담의 두 결말을 다 봤다. 유령도 너를 알아본다.", "Saw both endings of a legend. Even the ghosts recognize you."] },
     { id: "lostthree", ic: "🧺", n: ["걸어 다니는 분실물 센터", "Walking Lost and Found"], s: ["하루에 분실물 셋을 다 돌려줬다. 캠퍼스가 조금 덜 허둥댄다.", "All three lost items returned in one day. Campus is a little less frazzled."] },
+    { id: "silentbusk", ic: "🔇", n: ["무음 공연", "The Silent Set"], s: ["버스킹에서 음을 하나도 못 맞혔다. 관객은 그걸 현대 음악이라 불렀다.", "Busked without hitting a single note. The crowd called it avant-garde."] },
+    { id: "allskip", ic: "⏭️", n: ["모르는 건 넘긴다", "Skip What You Don't Know"], s: ["초성 퀴즈를 하나도 못 맞히고 끝냈다. 캠퍼스 건물 이름은 원래 어렵다.", "Finished a name quiz with zero right. Campus building names are hard, honestly."] },
+    { id: "quitter", ic: "🔁", n: ["코스 쇼핑", "Course Shopping"], s: ["스탬프 랠리 코스를 세 번 바꿨다. 수강 정정 기간의 감각이 살아 있다.", "Switched stamp rally courses three times. Your add/drop instincts are strong."] },
+    { id: "guess3", ic: "🎲", n: ["찍기의 세계", "The Art of Guessing"], s: ["강의 확인 문제를 연달아 세 번 틀렸다. 그래도 출석은 했다.", "Missed three lecture questions in a row. But hey, you showed up."] },
     { id: "spin", ic: "🌀", n: ["제자리 돌기", "Spinning in Place"], s: ["제자리에서 빙글빙글. 연구 주제가 안 정해졌을 때 다들 그런다.", "Spinning on the spot. Everyone does it before picking a research topic."] }
   ];
   let S = { got: {} };
@@ -74,6 +78,10 @@
     let wrong = 0; K.on("askWay", e => { if (!e?.ok && ++wrong >= 2) hit("wrongway"); });
     K.on("photoContest", e => { if (e && e.score === 0) hit("zeroshot"); });
     K.on("legend", e => { const seen = K.legends?.state?.seen?.[e?.id]; if (seen && seen.length >= 2) hit("bothends"); });
+    K.on("busk", e => { if (e && e.hits === 0) hit("silentbusk"); });
+    K.on("chosung", e => { if (e && e.right === 0) hit("allskip"); });
+    let rallyStarts = 0; K.on("rallyStart", () => { if (++rallyStarts >= 3) hit("quitter"); });
+    let lecWrong = 0; K.on("lecture", e => { if (e?.ok) lecWrong = 0; else if (++lecWrong >= 3) hit("guess3"); });
     K.on("lostReturn", () => { const s = K.lostfound?.state; if (s && Object.keys(s.back).length >= 3) hit("lostthree"); });
 
     // 화면
