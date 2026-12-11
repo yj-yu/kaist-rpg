@@ -5,19 +5,24 @@
   const K = window.KRPG;
   K.onBuilt(function () {
     const T = K.T, scene = K.scene, camera = K.camera, campusHeight = K.walkHeightAt;
+    const [X0, Z0, X1, Z1] = K.bounds;
+    const inLegacyTerrain = (x,z) => x>=X0 && x<=X1 && z>=Z0 && z<=Z1;
+    // The city DEM supplies bare ground. The original shared area also has decks,
+    // paths below decks, entrance steps and indoor floors at different heights.
+    const cityFloor = (x,z,previousGroundY) => inLegacyTerrain(x,z)
+      ? campusHeight(x,z,previousGroundY) : K.cityWalk.heightAt(x,z,previousGroundY);
     let cityOrigin = null;
     function hAt(x,z,previousGroundY){
       if (!cityOrigin) return campusHeight(x,z,previousGroundY);
       const city=K.cityWalk;
-      const y=city?.readyAt(x,z) ? city.heightAt(x,z,previousGroundY) : null;
+      const y=city?.readyAt(x,z) ? cityFloor(x,z,previousGroundY) : null;
       if (Number.isFinite(y)) return y;
       return Number.isFinite(previousGroundY) ? previousGroundY : P.pos.y;
     }
-    function cityBlocked(x,z){
+    function streamBlocked(x,z){
       const city=K.cityWalk;
       return !city?.readyAt(x,z) || city.blocked(x,z);
     }
-    const [X0, Z0, X1, Z1] = K.bounds;
 
     // Original procedural character meshes: elliptical cross sections with sculpted profiles.
     // All geometry is generated locally, with no downloaded assets.
@@ -182,8 +187,15 @@
       return !(path?.bridge || path?.waterCrossing);
     };
     const insideWorld = (x,z) => K.daejeon ? K.daejeon.canEnter(x,z) : x >= X0 + 2 && x <= X1 - 2 && z >= Z0 + 2 && z <= Z1 - 2;
-    const blocked = (x, z, allowWater = false, previousGroundY) => cityOrigin ? cityBlocked(x,z) : !insideWorld(x,z) ||
-      !!K.buildingAt(x, z, true) || K.interiors.doorAt(x,z) || (!allowWater && openWater(x, z, previousGroundY));
+    const legacyBlocked = (x,z,allowWater,previousGroundY) => !!K.buildingAt(x,z,true) ||
+      K.interiors.doorAt(x,z) || (!allowWater && openWater(x,z,previousGroundY));
+    function cityBlocked(x,z,allowWater,previousGroundY) {
+      if (streamBlocked(x,z)) return true;
+      // Complete legacy building outlines can extend past their extraction bounds.
+      return inLegacyTerrain(x,z) ? legacyBlocked(x,z,allowWater,previousGroundY) : !!K.buildingAt(x,z,true);
+    }
+    const blocked = (x,z,allowWater=false,previousGroundY) => cityOrigin ? cityBlocked(x,z,allowWater,previousGroundY)
+      : !insideWorld(x,z) || legacyBlocked(x,z,allowWater,previousGroundY);
     P.blocked = blocked;
     function findLanding(x0, z0, obstruction = blocked) {
       if (!obstruction(x0, z0) && !strandedIsland(x0, z0)) return [x0, z0];
@@ -520,7 +532,7 @@
     P.enterCity=(x,z)=>{
       if(!Number.isFinite(x) || !Number.isFinite(z) || cityBlocked(x,z) ||
           K.vehicles?.active || K.vehicles?.transition || K.waterbirds?.possessed)return false;
-      const y=K.cityWalk.heightAt(x,z);
+      const y=cityFloor(x,z);
       if(!Number.isFinite(y))return false;
       clearInput();resetJump();
       pendingIndoorRestore=null;checkSpawn=false;
@@ -570,7 +582,7 @@
     // A mobile background transition may stop animation frames immediately.
     addEventListener("pagehide", savePosition);
     document.addEventListener("visibilitychange", () => { if (document.hidden) savePosition(); });
-    const footBlocked = (x, z) => blocked(x, z, !!K.waterbirds?.possessed, P.pos.y - jumpHeight) || (!cityOrigin && K.vehicles.occupiedAt(x, z));
+    const footBlocked = (x, z) => blocked(x, z, !!K.waterbirds?.possessed, P.pos.y - jumpHeight) || ((!cityOrigin || inLegacyTerrain(x,z)) && K.vehicles.occupiedAt(x, z));
     function walk(input, seconds) {
       const length = Math.hypot(input.x, input.z);
       if (length <= .05 || seconds <= 0) return;
@@ -580,7 +592,7 @@
       // Walking stays just below a charging duck (7.6 m/s).
       const speed = (K.waterbirds?.possessed ? (openWater(P.pos.x,P.pos.z) ? 3.5 : input.run ? 7 : 4) : input.run ? 14 : 7.5) * (K.speedMul || 1);
       const oldX = P.pos.x, oldZ = P.pos.z;
-      const entry=!cityOrigin && K.interiors.nearRoom(oldX,oldZ);
+      const entry=(!cityOrigin || inLegacyTerrain(oldX,oldZ)) && K.interiors.nearRoom(oldX,oldZ);
       const steps=(entry || cityOrigin) ? Math.max(1,Math.ceil(speed*seconds/.13)) : 1;
       const travel=speed*seconds/steps;
       for(let i=0;i<steps;i++) {
@@ -615,7 +627,8 @@
     // the player stops directly against a door or in a concave corner of a pedestrian footprint.
     const eyeRadius = .32;
     const eyeProbes = Array.from({length:8}, (_,i) => [Math.cos(i*Math.PI/4), Math.sin(i*Math.PI/4)]);
-    const eyeObstructed=(x,z)=>cityOrigin ? cityBlocked(x,z) : K.buildingAt(x,z,true) || K.interiors.doorAt(x,z,0);
+    const eyeObstructed=(x,z)=>(cityOrigin && streamBlocked(x,z)) || K.buildingAt(x,z,true) ||
+      ((!cityOrigin || inLegacyTerrain(x,z)) && K.interiors.doorAt(x,z,0));
     function placeEye() {
       const {x,y,z} = P.pos;
       let shiftX = 0, shiftZ = 0;
