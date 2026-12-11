@@ -4,10 +4,11 @@
 
   const ink = ["#6d302a","#25514d","#30577c","#484264","#77472e","#3a494b"];
   const cellWidth = 256, cellHeight = 64, columns = 4;
-  const radius = 82, interval = 230;
+  const interval = 230;
 
   function create(K, parent, fontURL) {
-    const T = K.T, capacity = K.mobile ? 16 : 32, rows = Math.ceil(capacity / columns);
+    // 데스크톱은 가까운 실제 상호 64개(반경 120 m), 휴대폰은 16개(82 m)
+    const T = K.T, capacity = K.mobile ? 16 : 64, radius = K.mobile ? 82 : 120, rows = Math.ceil(capacity / columns);
     const canvas = Object.assign(document.createElement("canvas"), {
       width: columns * cellWidth, height: rows * cellHeight
     });
@@ -102,7 +103,7 @@
       // Hand-built models (daejeon-dunsan.js) carry their own signage.
       if (!building || building.model) continue;
       const ground = hAt(...sign.p);
-      const floorHeight = building.b.h/Math.max(1,building.floors || building.b.fl || 1);
+      const floorHeight = building.groundH || building.b.h/Math.max(1,building.floors || building.b.fl || 1);
       const y = Math.min(building.top-.52,ground+Math.max(2.55,floorHeight*.815));
       if (Number.isFinite(y) && y >= ground+1.9) result.push({sign,y});
     }

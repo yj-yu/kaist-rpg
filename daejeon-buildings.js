@@ -149,6 +149,9 @@
     return { style, vertex, quad, index, finish };
   }
   const SOLID = [0, 0, 0, 0];
+  const GROUND_BAND = 4.2;
+  // 1층에 흔한 업종(daejeon-building-kit.js WORDS 번호): 공인중개사, 약국, 헤어살롱, 스터디카페, 휴대폰
+  const GROUND_WORDS = [4, 5, 10, 13, 20];
 
   // 위치, 법선, uv만 있는 판(간판)
   function plainBatch() {
@@ -319,6 +322,22 @@
         metaById.set(id, m);
         if (m[2] && data.c && data.c[m[2] - 1]) complexById.set(id, data.c[m[2] - 1]);
       }
+      return null;
+    },
+    build() { return null; }
+  });
+
+  // 항공사진에서 잰 지붕 색(tools/build_daejeon_roof_colors.py, content/daejeon/roofs). 16진수 세 자리 sRGB.
+  const roofById = new Map();
+  let roofIndex = null;
+  if (new URLSearchParams(location.search).get("roofs") !== "off") (window.KaistDaejeonLayers = window.KaistDaejeonLayers || []).push({
+    name: "roofs",
+    async load({ key, root }) {
+      if (!roofIndex) roofIndex = fetch(new URL("roofs/index.json", root)).then(r => r.ok ? r.json() : null).then(i => i && { ...i, set: new Set(i.keys) }).catch(() => null);
+      const index = await roofIndex;
+      if (!index || !index.set.has(key)) return null;
+      const data = await fetch(new URL("roofs/" + key + ".json?v=" + index.version, root)).then(r => r.ok ? r.json() : null);
+      if (data) for (const [id, c] of Object.entries(data.r)) roofById.set(id, parseInt(c[0] + c[0] + c[1] + c[1] + c[2] + c[2], 16));
       return null;
     },
     build() { return null; }
@@ -601,6 +620,9 @@
       }
       if (HEX_COLOR.test(appearance.wallColor)) wallC = color(appearance.wallColor);
       else if (MATERIAL_COLOR[appearance.material]) wallC = color(MATERIAL_COLOR[appearance.material]);
+      // 지붕 색: 지도 태그 > 항공사진 표본 > 유형별 팔레트
+      const aerial = roofById.get(b.id);
+      if (aerial !== undefined && ty !== TY.GREEN) roofC = color(aerial);
       if (HEX_COLOR.test(appearance.roofColor)) roofC = color(appearance.roofColor);
       if (appearance.roofShape === "gabled") roof = "gable";
       if (appearance.roofShape === "hipped") roof = "hip";
@@ -608,6 +630,10 @@
       if (roof !== "flat" && (holes.length || f.fill < .7 || f.W < 3 || f.L < 4)) roof = "flat";
       const seedByte = seed >>> 24;
       const fh = height / floors;
+      // koreaworld 방식 층 띠: 상가, 사무, 관공서의 1층은 약 4.2 m(가게 천장고 + 간판 띠), 위층은 남은 높이를 나눈다.
+      const storeBand = (ty === TY.SHOP || ty === TY.MIXED || ty === TY.OFFICE || ty === TY.HOTEL || ty === TY.CIVIC || mall) && floors >= 2;
+      const groundH = storeBand && (height - GROUND_BAND) / (floors - 1) >= 2.7 ? GROUND_BAND : fh;
+      building.groundH = groundH;
 
       // 기단(땅 높이 차)
 
@@ -630,7 +656,10 @@
         // 비탈: 벽마다 그 벽 아래 땅에서 1층을 시작한다(간판 높이와 같은 기준)
         const eg = e.inner ? grade : Math.min(grade, Math.max(base + .15, Math.min(hAt(e.x, e.z), hAt(e.x + e.ux * e.length, e.z + e.uz * e.length), hAt(e.x + e.ux * e.length / 2, e.z + e.uz * e.length / 2))));
         const efh = (facadeTop - eg) / ((facadeTop - grade) / fh);
-        faces.push({ e, eg, efh, role, blind });
+        // 1층 띠 높이(벽 아래 땅에서), 위층 한 층 높이
+        const eG = groundH === fh ? efh : groundH * efh / fh;
+        const eU = floors > 1 ? (facadeTop - eg - eG) / (floors - 1) : efh;
+        faces.push({ e, eg, efh, role, blind, eG, eU });
         if (eg > base + .01) { out.style(shade(wallC, .62)); wall(out, e, 0, e.length, base, eg, 0); }
         const bays = Math.max(1, Math.round(e.length / bay));
         if (blind) {
@@ -638,7 +667,11 @@
           wall(out, e, 0, e.length, eg, facadeTop, 0, 0, Math.max(1, e.length / 3.5), 0, (facadeTop - eg) / efh);
         } else {
           out.style(wallC, accC, [up[role], ground[role], seedByte, 1 + glassI * 4]);
-          wall(out, e, 0, e.length, eg, facadeTop, 0, 0, bays, 0, (facadeTop - eg) / efh);
+          if (eG !== efh && floors > 1) {
+            // 1층 띠(v 0~1)와 위층(v 1~층수)을 따로 깔아 칸 무늬가 층 높이를 따라가게 한다
+            wall(out, e, 0, e.length, eg, eg + eG, 0, 0, bays, 0, 1);
+            wall(out, e, 0, e.length, eg + eG, facadeTop, 0, 0, bays, 1, floors);
+          } else wall(out, e, 0, e.length, eg, facadeTop, 0, 0, bays, 0, (facadeTop - eg) / efh);
         }
         if (parapetH > 0) { out.style(capC); wall(out, e, 0, e.length, facadeTop, wallTop, 0); }
       }
@@ -656,7 +689,7 @@
           const nx = b2[1] - a[1], nz = -(b2[0] - a[0]);
           face(out, [[a[0], wallTop, a[1]], [b2[0], wallTop, b2[1]], [ib[0], wallTop + rise, ib[1]], [ia[0], wallTop + rise, ia[1]]], [nx, 1, nz]);
         }
-        out.style(color(FLAT_ROOF_GREEN));
+        out.style(aerial !== undefined ? roofC : color(FLAT_ROOF_GREEN));
         if (!addRoof(T, out, inner, [], wallTop + rise)) addRoof(T, out, p, holes, wallTop);
       } else if (roof === "flat") {
         const roofY = parapetH > 0 && near ? wallTop - parapetH + .15 : wallTop;
@@ -814,8 +847,8 @@
           for (let k = 1; k <= maxF; k++) {
             const rr = hash(b.id + ":" + ei + ":" + k);
             if ((rr & 255) / 255 > (old ? .72 : .5)) continue;
-            const hgt = Math.min(fc.efh * .34, 1.25), wdt = Math.min(e.length - .8, hgt * 4 * (1 + ((rr >>> 8) & 3) * .18));
-            const s0 = .4 + ((rr >>> 10) & 255) / 255 * Math.max(0, e.length - .8 - wdt), y = fc.eg + k * fc.efh + .1;
+            const hgt = Math.min(fc.eU * .34, 1.25), wdt = Math.min(e.length - .8, hgt * 4 * (1 + ((rr >>> 8) & 3) * .18));
+            const s0 = .4 + ((rr >>> 10) & 255) / 255 * Math.max(0, e.length - .8 - wdt), y = fc.eg + fc.eG + (k - 1) * fc.eU + .1;
             const w = (rr >>> 18) % signs.words;
             const u0 = (w % 3) * .25 + .002, u1 = (w % 3 + 1) * .25 - .002, v1 = 1 - Math.floor(w / 3) * .0625 - .001, v0 = v1 - .0605;
             sign.wall(e, s0, s0 + wdt, y, y + hgt, .1, u1, u0, v0, v1);
@@ -823,7 +856,7 @@
           if (vertical && e.length >= 6) {
             vertical = false;
             const w = (seed >>> 21) % signs.vwords, u0 = .75 + w * .0625 + .002, u1 = u0 + .0585;
-            const sAt = r(22) < .5 ? .7 : e.length - .7, y0 = fc.eg + fc.efh * 1.15, y1 = Math.min(fc.eg + fc.efh * Math.min(floors, 5) - .3, y0 + 6);
+            const sAt = r(22) < .5 ? .7 : e.length - .7, y0 = fc.eg + fc.eG + fc.eU * .15, y1 = Math.min(fc.eg + fc.eG + fc.eU * (Math.min(floors, 5) - 1) - .3, y0 + 6);
             if (y1 - y0 > 2.2) {
               const px = e.x + e.ux * sAt, pz = e.z + e.uz * sAt;
               for (const side of [1, -1]) {
@@ -837,14 +870,42 @@
         });
       }
 
-      // 이름난 가게 간판 띠(daejeon-storefronts.js 간판이 붙는 높이)
+      // 1층 가게 간판 띠: 상가 앞면을 가게 칸(약 6 m)으로 나눠 칸마다 색 띠, 절반쯤은 흔한 업종 간판.
+      // 실제 상호 자료(daejeon-storefronts.js)가 붙는 면은 그 자료를 따른다(아래).
       const named = shops.get(b.id);
+      if (storeBand || ty === TY.SHOP) faces.forEach((fc, ei) => {
+        const e = fc.e;
+        if (fc.blind || fc.role !== "front" || e.inner || e.length < 4 || fc.eG < 3) return;
+        if (named && named.some(shop => Math.abs((shop.p[0] - e.x) * e.nx + (shop.p[1] - e.z) * e.nz) < .3)) return;
+        if ((ty === TY.OFFICE || ty === TY.CIVIC) && (hash(b.id + ":g" + ei) & 3)) return;
+        const units = Math.max(1, Math.round(e.length / 6)), w = e.length / units;
+        const yC = fc.eg + fc.eG * .815, half = Math.min(.45, fc.eG * .1);
+        for (let u = 0; u < units; u++) {
+          const rr = hash(b.id + ":" + ei + ":u" + u);
+          if ((rr & 7) === 0) continue;
+          const s0 = u * w + .25, s1 = (u + 1) * w - .25;
+          if (s1 - s0 < 1.6) continue;
+          out.style(color(SHOP_FRONTS[(rr >>> 3) % SHOP_FRONTS.length]));
+          wall(out, e, s0, s1, yC - half, yC + half, .13);
+          out.style(color(0x30353a));
+          const ax = e.x + e.ux * s0, az = e.z + e.uz * s0, bx = e.x + e.ux * s1, bz = e.z + e.uz * s1, y = yC - half;
+          out.quad([ax, y, az], [bx, y, bz], [bx + e.nx * .13, y, bz + e.nz * .13], [ax + e.nx * .13, y, az + e.nz * .13], [0, -1, 0]);
+          if ((rr >>> 8) % 5 < 2) {
+            const word = GROUND_WORDS[(rr >>> 12) % GROUND_WORDS.length];
+            const u0 = (word % 3) * .25 + .002, u1 = (word % 3 + 1) * .25 - .002, v1 = 1 - Math.floor(word / 3) * .0625 - .001, v0 = v1 - .0605;
+            const bw = Math.min(s1 - s0 - .2, half * 2 * 4), m = (s0 + s1) / 2;
+            sign.wall(e, m - bw / 2, m + bw / 2, yC - half + .04, yC + half - .04, .15, u1, u0, v0, v1);
+          }
+        }
+      });
+
+      // 이름난 가게 간판 띠(daejeon-storefronts.js 간판이 붙는 높이)
       if (named) for (const shop of named) {
         const e = outer.find(e => {
           const dx = shop.p[0] - e.x, dz = shop.p[1] - e.z, s = dx * e.ux + dz * e.uz;
           return s >= 0 && s <= e.length && Math.abs(dx * e.nx + dz * e.nz) < .10;
         });
-        if (e) addShopFascia(out, e, hash(shop.id || shop.name || ""), hAt(...shop.p), b.h / Math.max(1, b.fl || floors), color, shop);
+        if (e) addShopFascia(out, e, hash(shop.id || shop.name || ""), hAt(...shop.p), groundH, color, shop);
       }
     }
 
