@@ -6,6 +6,8 @@ on:
       - 'tools/*daejeon_chunks.py'
       - 'tools/*daejeon_codex.py'
       - 'tools/check_daejeon_neighborhoods.py'
+      - 'tools/*daejeon_priority*.py'
+      - 'data/daejeon/priority-*'
       - 'tests/daejeon/zones/*.json'
       - 'tests/daejeon-browser.js'
       - 'content/daejeon/**'
@@ -57,6 +59,11 @@ jobs:
         run: |
           python tools/import_daejeon_chunks.py "$RUNNER_TEMP/koreaworld-rpg" --workers 12 --output "$RUNNER_TEMP/daejeon-staging"
           python tools/audit_daejeon_chunks.py "$RUNNER_TEMP/daejeon-staging" --report "$RUNNER_TEMP/daejeon-audit.json"
+      - name: Verify the city boundary and twelve priority areas against the full import
+        run: |
+          python -m unittest discover -s tools -p test_audit_daejeon_priority.py
+          python tools/audit_daejeon_priority.py "$RUNNER_TEMP/daejeon-staging/manifest.json" --output "$RUNNER_TEMP/priority-audit.json"
+          diff -u data/daejeon/priority-audit.json "$RUNNER_TEMP/priority-audit.json"
       - name: Check neighborhood positions against source geometry
         run: python tools/check_daejeon_neighborhoods.py "$RUNNER_TEMP/daejeon-staging"
       - name: Publish aggregate audit only
