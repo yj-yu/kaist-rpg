@@ -51,6 +51,7 @@
     tour: { ev: "tourStop", pts: 10, ic: "🎫", n: ["시티 투어 정류장", "City tour stops"] },
     food: { ev: "foodStamp", pts: 10, ic: "🍲", n: ["동네 음식 맛보기", "Taste local food"] },
     market: { ev: "marketBuy", pts: 6, ic: "🧺", n: ["장날, 야시장 장보기", "Shop at markets"] },
+    gathering: { ev: "gathering", pts: 25, ic: "🍻", n: ["친구 모임", "Friends' gatherings"] },
     mentee: { ev: "mentee", pts: 15, ic: "🐣", n: ["후배 고민 상담", "Mentoring a freshman"] },
     escort: { ev: "escort", pts: 15, ic: "🚶", n: ["친구와 같이 걷기", "Walks with friends"] },
     cityfest: { ev: "cityFest", pts: 30, ic: "🎪", n: ["동네 주말 축제", "Neighborhood weekend fests"] },
