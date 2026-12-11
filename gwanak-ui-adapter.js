@@ -440,6 +440,7 @@ K.onBuilt(()=>{
  // Gwanak panel module is shared; only KAIST-specific handles and quest data are adapted.
  const panelHead=document.createElement("div");panelHead.className="gk-status-head";panelHead.textContent="KAIST Online";$("stat").prepend(panelHead);
  const tracker=document.createElement("section");tracker.id="qn-tracker";tracker.className="panel";const qhead=document.createElement("div");qhead.className="qh";const qtitle=document.createElement("b");qtitle.textContent=L("🎯 목표","🎯 Goals");qhead.append(qtitle);tracker.append(qhead);const list=document.createElement("div");tracker.append(list);hud.append(tracker);
+ let goalsExpanded=false;
  function refreshGoals(){
   list.replaceChildren();const R=K.rpg,event=K.campusEvents?.current(),berry=K.strawberryParty?.status(),research=K.nupzukiResearch?.status(),story=K.campusStories?.status().active,extra=[];for(const h of K.goalHooks||[]){try{const g=h();if(g)extra.push(g);}catch(e){console.error(e);}}const qs=(R.quests||[]).filter(q=>!R.state.done[q.id]).slice(0,Math.max(0,3-(event?1:0)-(berry?.active?1:0)-(research?.active?1:0)-(story?1:0)-extra.length));
   if(story){
@@ -470,12 +471,21 @@ K.onBuilt(()=>{
    const m=document.createElement("div");m.className="m";m.textContent=research.step===2?L("보고서 제출","Submit report"):research.location;tx.append(t,m);
    const go=button("▶",()=>openMenu("quests"));go.className="go";go.title=L("공동연구 보기","View research");row.append(ic,tx,go);list.append(row);
   }
-  for(const g of extra){
+  // 놀이 모듈이 많아 목표 줄이 길어지면 앞의 몇 줄만 보이고 나머지는 '더 보기'로 접는다(메인 이야기가 맨 앞)
+  const goalCap=matchMedia("(max-width:760px)").matches?3:5,hidden=goalsExpanded?0:Math.max(0,extra.length-goalCap);
+  for(const [gi,g] of extra.entries()){
+   if(hidden&&gi>=goalCap)break;
    const row=document.createElement("div");row.className="qr on";if(g.color)row.style.setProperty("--qc",g.color);
    const ic=document.createElement("span");ic.className="ic";ic.textContent=g.ic||"⭐";
    const tx=document.createElement("div");tx.className="tx";const t=document.createElement("div");t.className="t";t.textContent=g.t;
    const m=document.createElement("div");m.className="m";m.textContent=g.m||"";tx.append(t,m);
    const go=button("▶",()=>{if(g.go)g.go();else if(g.x!=null)focusDestination(g.building||null,[g.x,g.z],g.place||g.t);});go.className="go";go.title=L("목적지 보기","Show destination");row.append(ic,tx,go);list.append(row);
+  }
+  if(extra.length>goalCap){
+   const row=document.createElement("button");row.type="button";row.className="qr goals-more";row.dataset.goalsMore=goalsExpanded?"less":"more";
+   row.textContent=goalsExpanded?L("▲ 접기","▲ Show less"):L(`▼ 할 일 ${hidden}개 더 보기`,`▼ ${hidden} more`);
+   row.style.cssText="width:100%;justify-content:center;font:inherit;font-size:12px;cursor:pointer;background:transparent;border:0;color:inherit;opacity:.8";
+   row.onclick=()=>{goalsExpanded=!goalsExpanded;refreshGoals();};list.append(row);
   }
   for(const [i,q] of qs.entries()){
    const row=document.createElement("div");row.className="qr"+(i===0?" on":"");
