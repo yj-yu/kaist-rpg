@@ -375,8 +375,14 @@
     const near = detail && !K.mobile;
     const CE = Kit.CELL;
 
-    const shops = new Map();
-    if (detail) for (const shop of storefronts) {
+    // 1층 실제 상호(shops)와 위층 실제 상호가 있는 층(upperShops: 건물 id → 층 번호 모음)
+    const shops = new Map(), upperShops = new Map();
+    if (detail) for (const shop of storefronts || []) {
+      if (shop.f > 1) {
+        if (!upperShops.has(shop.b)) upperShops.set(shop.b, new Set());
+        upperShops.get(shop.b).add(shop.f);
+        continue;
+      }
       if (!shops.has(shop.b)) shops.set(shop.b, []);
       shops.get(shop.b).push(shop);
     }
@@ -844,7 +850,9 @@
         faces.forEach((fc, ei) => {
           const e = fc.e;
           if (fc.blind || fc.role === "back" || e.length < 5 || e.inner) return;
+          const realUpper = upperShops.get(b.id);
           for (let k = 1; k <= maxF; k++) {
+            if (realUpper?.has(k + 1)) continue;
             const rr = hash(b.id + ":" + ei + ":" + k);
             if ((rr & 255) / 255 > (old ? .72 : .5)) continue;
             const hgt = Math.min(fc.eU * .34, 1.25), wdt = Math.min(e.length - .8, hgt * 4 * (1 + ((rr >>> 8) & 3) * .18));

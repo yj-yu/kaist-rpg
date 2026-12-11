@@ -34,6 +34,7 @@
       const rv = K.rival?.state; if (rv && rv.w + rv.l) out.push(["😼", L("라이벌 한결", "Rival Hangyeol"), L(`${rv.w}승 ${rv.l}패${rv.friend ? ", 친구" : ""}`, `${rv.w}W ${rv.l}L${rv.friend ? ", friends" : ""}`), null]);
       const sh = K.shops?.state; if (sh?.n) out.push(["🏪", L("동네 가게", "Local shops"), L(`들어가 본 가게 ${sh.n}곳`, `${sh.n} shops visited`), null]);
       const bk = K.bikeRide?.state; if (bk?.rides) out.push(["🚲", L("공공자전거", "Bike share"), L(`${bk.rides}번, ${(bk.m / 1000).toFixed(1)}km`, `${bk.rides} rides, ${(bk.m / 1000).toFixed(1)} km`), null]);
+      const myLife = K.life; if (myLife) out.push(["🙂", L("나의 생활", "My life"), L(`일기 ${myLife.state.diary.length}줄`, `${myLife.state.diary.length} diary lines`), () => myLife.open()]);
       const hg = K.hangouts?.state; if (hg?.met) out.push(["📅", L("약속", "Hangouts"), L(`지킨 약속 ${hg.met}번`, `${hg.met} kept`), null]);
       const bd = K.bonds; if (bd && K.specials?.state) { const ids = Object.keys(K.specials.state.met || {}); out.push(["🤝", L("인맥", "Network"), L(`친한 사이 ${ids.filter(i => bd.level(i) >= 1).length}, 절친 ${ids.filter(i => bd.level(i) >= 3).length}`, `Friends ${ids.filter(i => bd.level(i) >= 1).length}, best ${ids.filter(i => bd.level(i) >= 3).length}`), () => bd.open()]); }
       const ms = K.mainstory; if (ms) out.push(["🌟", L("메인 이야기", "Main story"), `${Object.keys(ms.state.done).length}/6`, () => ms.open()]);
