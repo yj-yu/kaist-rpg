@@ -63,6 +63,12 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-delivery-pickup.js` | 기숙사 출입구(K.entrancePlanters.doorList, k=dorm) 옆 배달 음식 받는 선반 19곳. 18~1시 봉투, 20~24시 더 많이, 19~23시 배달 오토바이(절반). E로 짧은 문구. 90m 안에서만 그림. `K.deliveryPickup` |
 | `campus-deicing-boxes.js` | 교내 비탈(지형 경사 7% 넘는 길 10m 표본) 길가 노란 제설함 79개(90m 간격). 겨울(게임 12~2월) 넉가래. E 문구. 그리기 호출 3번. `K.deicingBoxes` |
 | `campus-foundation-shrubs.js` | 교내 건물 벽 밑 잔디에 줄지은 낮은 덤불 약 6500포기(1.15m 간격, 3포기 넘는 줄만, 출입구 4m 밖). 4~5월엔 일부가 철쭉 꽃색. 그리기 호출 1번(휴대폰 70m). `K.foundationShrubs` |
+| `campus-downspouts.js` | 교내 건물 바깥 모서리와 25m 넘는 벽(약 18m마다)에 빗물 홈통 약 1300개, 바닥(y0)에서 옥상(top)까지. 높이 1 관을 세로로 늘린 InstancedMesh 1개(170m, 휴대폰 90m). `K.downspouts` |
+| `campus-assembly-points.js` | 4층 넘거나 1500m² 넘는 교내 건물마다 18~45m 안 잔디에 초록 비상 대피 장소 표지 55개(서로 35m 넘게). E 문구. 그리기 호출 2번. `K.assemblyPoints` |
+| `campus-cat-stations.js` | 벽 밑 덤불 줄 옆 길고양이 급식소 14곳(120m 넘게 떨어짐), 게임 2시간 칸마다 고양이가 있다 없다(아침, 저녁 75%). 털색 4가지. E 쓰다듬기, 하루 +3XP. 그리기 호출 2번. `K.catStations` |
+| `campus-food-trucks.js` | 학생회관(W2)과 식당 건물(k=food) 근처, 찻길 12m 안 빈 땅에 푸드트럭 4대. 게임 평일 11~14시, 17~20시만. E 사 먹기(체력 +20, 10분, 15초 쉼, 하루 +3XP). 충돌 없음(사라지므로). ?foodtruck=on. `K.foodTrucks` |
+| `campus-winter-lights.js` | 게임 12~1월 밤(17~1시) E14, W2, N11 둘레 나무 39그루에 나선 전구 점(깜박임). Points 1개, 260m 안만. ?lights=on. `K.winterLights` |
+| `campus-graduation.js` | 게임 2월 15~28일, 8월 20~31일 대강당(E15) 출입구 앞 졸업 사진 틀, 꽃다발 좌판 2, 풍선. E 기념사진(철마다 처음 +10XP), 좌판 구경. 그리기 호출 4번(그 철에만). ?graduation=on. `K.graduation` |
 | `campus-sports-gear.js` | OSM pitch 면의 종목(KaistRoadData.forArea)에 맞춘 축구, 풋살 골대, 농구 골대, 테니스, 배드민턴, 배구 네트. 한 코트로 보이는 면만(campus-ground 코트 선과 같은 기준). 메시 1개, 기둥만 보행 충돌 |
 | `campus-playgrounds.js` | OSM playground 면 16곳에 미끄럼틀 놀이대, 그네, 시소, 스프링 말(지어낸 구성) 80개. 메시 1개, 기구 바닥만 보행 충돌 |
 | `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1300개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막, 출입구 화분은 제외(보행자 길과 겹침) |
@@ -79,6 +85,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `apartment-names.js` | 이름 있는 아파트 단지(한빛 제외, 한빛은 district-buildings 끝벽 글씨) 25m 넘는 동 꼭대기 벽에 단지 이름, OSM 이름에 있으면 동 번호. 그리기 1번. `?aptnames=0` |
 | `school-zones.js` | 초등학교, 유치원 둘레 200m 어린이 보호구역: 들어가는 차로에 붉은 칠과 "어린이 보호구역" 글씨, 길가 30 표지. 그리기 2번. `?schoolzones=0` |
 | `campus-slow-gates.js` | 차도가 캠퍼스 경계 안으로 들어가는 6곳: 들어가는 차로에 "천천히" 글씨, 길가 서행 표지. 그리기 2번. `?slowgates=0` |
+| `campus-parking-signs.js` | 교내 주차장(300m² 넘는 곳) 72곳 차 드나드는 쪽에 파란 "P 주차장" 표지 기둥. 그리기 2번. 물새 산책길 근처는 충돌 뺌. `?parksigns=0` |
 | `content/lore.json` | 로어 자료. `true`(출처 있는 사실)와 `tale`(지어낸 이야기), 건물 번호 `d` 또는 좌표 `c`에 붙인다. 출처 정리는 `docs/CONTENT.md` |
 | `campus.json` | 지도 자료(tools/build_campus.py 생성물, 손으로 고치지 않음) |
 | `tools/site.json` | 학교 설정: 원점, 범위(bbox), 캠퍼스 경계 OSM id |
