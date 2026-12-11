@@ -1052,6 +1052,37 @@ function checkChatComposition(source){
  `);check(assert);
 }
 
+function checkCardInputRelease(uiSource,playerSource){
+ const a=uiSource.indexOf("  let cardB = null;"),b=uiSource.indexOf("  /* 미니맵:",a);
+ const c=uiSource.indexOf("  function openShuttleMap()"),d=uiSource.indexOf('    for(const button of $("card").querySelectorAll',c);
+ const e=playerSource.indexOf("    function clearInput()"),f=playerSource.indexOf("    P.clearInput=clearInput;",e);
+ if([a,b,c,d,e,f].some(i=>i<0))throw Error("card or input functions not found");
+ const run=new Function("assert",`
+ let sid=null,drag=null,pinch=0,touchBrake=false,footInput=null;
+ const keys={},fleetKeyVehicles={},fleetTouch=new Map(),actionPresses=new Map(),tp=new Map(),changes=[],special={};
+ let clears=0;
+ const resetStick=()=>{sid=null;},resetBrake=()=>{touchBrake=false;},readInput=()=>({x:keys.KeyD?1:0,z:keys.KeyW?-1:0});
+ const card={hidden:true,innerHTML:""},button={},stick={hidden:false};
+ const $=id=>({"card":card,"c-close":button,"stick":stick})[id];
+ const K={interiors:{entries:[]},shuttleJob:{stops:[{name:"정류장",en:"Stop"}]},vehicles:{setSpecial(c,on){special[c]=on;}}};
+ const I18N={lang:"ko"},L=(ko,en)=>ko,esc=String,KIND={};
+ `+playerSource.slice(e,f)+`
+ K.player={clearInput(){assert.equal(card.hidden,true,"release controls before hiding the joystick");clears++;clearInput();}};
+ `+uiSource.slice(a,b)+uiSource.slice(c,d)+` }
+ const B={b:{n:"건물"},floors:1};
+ for(const open of [()=>openCard(B),help,openShuttleMap]){
+  card.hidden=true;keys.KeyW=true;fleetKeyVehicles.Space={};fleetTouch.set("lift",{});actionPresses.set({},{});sid=1;drag={};tp.set(1,{});pinch=100;touchBrake=true;changes.push({});
+  open();assert.equal(card.hidden,false);assert.equal(keys.KeyW,undefined,"held keyboard must be cleared");
+  assert.equal(sid,null,"held joystick must be cleared");assert.equal(drag,null);assert.equal(tp.size,0);assert.equal(pinch,0);
+  assert.equal(touchBrake,false);assert.equal(fleetTouch.size,0);assert.equal(fleetKeyVehicles.Space,undefined);assert.equal(actionPresses.size,0);assert.equal(changes.length,0);assert.equal(footInput.z,0);
+  assert.equal(special.lift,false);assert.equal(special.boost,false);
+  button.onclick();assert.equal(card.hidden,true);
+ }
+ assert.equal(clears,3);
+ `);run(assert);
+}
+
+checkCardInputRelease(...["ui.js","player.js"].map(file=>require("node:fs").readFileSync(require("node:path").join(__dirname,"..",file),"utf8")));
 checkChatComposition(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
 const avatarSource=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8");
 checkWardrobeWave(avatarSource);
@@ -2613,6 +2644,12 @@ module.exports=async({browser,base,out})=>{
     return {enter,blocked,kept,normal,submitted,closed};
    });
    assert.deepEqual(ime,{enter:true,blocked:true,kept:true,normal:true,submitted:true,closed:true},"chat composition must not send or close prematurely");
+   const releaseCardInput=()=>page.evaluate(()=>{
+    const k=__g,wasHeld=k.player.hasControlInput;
+    k.openCard(k.buildings[0]);
+    const result={wasHeld,cardOpen:!document.getElementById("card").hidden,cleared:!k.player.hasControlInput};
+    k.closeCard();return result;
+   });
    if(mobile){
     // An inactive pointer has no capture. A later real touch must still move.
     const latched=await page.locator("#stick").evaluate(el=>{
@@ -2623,10 +2660,10 @@ module.exports=async({browser,base,out})=>{
     const b=await page.locator("#stick").boundingBox();assert(b,"mobile joystick");
     const cdp=await page.context().newCDPSession(page);
     await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:Math.round(b.x+b.width/2),y:Math.round(b.y+b.height*.17),id:1}]});
-    try{await page.waitForFunction(()=>__g.player.hasControlInput,null,{timeout:10000});await page.waitForFunction(()=>["Walk","Run"].includes(__g.avatar.clip),null,{timeout:30000});await page.screenshot({path:out+"/avatar-"+name+"-move.png"});}
+    try{await page.waitForFunction(()=>__g.player.hasControlInput,null,{timeout:10000});await page.waitForFunction(()=>["Walk","Run"].includes(__g.avatar.clip),null,{timeout:30000});await page.screenshot({path:out+"/avatar-"+name+"-move.png"});assert.deepEqual(await releaseCardInput(),{wasHeld:true,cardOpen:true,cleared:true},"opening a card must release held controls");}
     finally{await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});await cdp.detach();}
    }else{
-    await page.keyboard.down("w");try{await page.waitForFunction(()=>__g.player.hasControlInput,null,{timeout:10000});await page.waitForFunction(()=>__g.avatar.clip==="Walk",null,{timeout:30000});await page.screenshot({path:out+"/avatar-walk.png"});await page.keyboard.down("Shift");try{await page.waitForFunction(()=>__g.avatar.clip==="Run",null,{timeout:30000});await page.screenshot({path:out+"/avatar-run.png"});}finally{await page.keyboard.up("Shift");}}finally{await page.keyboard.up("w");}
+    await page.keyboard.down("w");try{await page.waitForFunction(()=>__g.player.hasControlInput,null,{timeout:10000});await page.waitForFunction(()=>__g.avatar.clip==="Walk",null,{timeout:30000});await page.screenshot({path:out+"/avatar-walk.png"});await page.keyboard.down("Shift");try{await page.waitForFunction(()=>__g.avatar.clip==="Run",null,{timeout:30000});await page.screenshot({path:out+"/avatar-run.png"});assert.deepEqual(await releaseCardInput(),{wasHeld:true,cardOpen:true,cleared:true},"opening a card must release held controls");}finally{await page.keyboard.up("Shift");}}finally{await page.keyboard.up("w");}
    }
    await page.waitForFunction(()=>!__g.player.hasControlInput,null,{timeout:10000});
    // The same real wardrobe must not open while the startup play-mode choice owns the UI.
