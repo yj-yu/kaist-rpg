@@ -250,7 +250,7 @@ K.onBuilt(()=>{
  $("gk-menu-close").addEventListener("click",closeMenu);menu.addEventListener("click",e=>{if(e.target===menu)closeMenu();});
  // Large map based on the same public campus.json geometry used by the 3D world.
  const map=document.createElement("dialog");map.id="kaist-map";map.setAttribute("aria-label",L("KAIST 캠퍼스 지도","KAIST campus map"));
- map.innerHTML='<div class="map-head"><strong>'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물 이름, 번호, 도로명주소 검색","Search building, code or street address")+'"><button type="button" id="gk-map-interiors" aria-pressed="false">'+L("실내 입장","Enterable")+'</button><button type="button" id="gk-map-close">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("드래그로 이동하고 두 손가락이나 휠로 확대하세요.","Drag to pan. Pinch or scroll to zoom.")+'</p>';
+ map.innerHTML='<div class="map-head"><strong>'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물 이름, 번호, 도로명주소 검색","Search building, code or street address")+'"><button type="button" id="gk-map-interiors" aria-pressed="false">'+L("실내 입장","Enterable")+'</button><button type="button" id="gk-map-close" autofocus aria-label="'+L("지도 닫기","Close map")+'">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("드래그로 이동하고 두 손가락이나 휠로 확대하세요.","Drag to pan. Pinch or scroll to zoom.")+'</p>';
  document.body.append(map);const cv=$("gk-map-canvas"),ctx=cv.getContext("2d"),results=$("gk-map-results"),search=$("gk-map-search");
  const interiorsButton=$("gk-map-interiors");
  const entrances=new Map(K.interiors.entries.map(e=>[e.building,e]));
@@ -482,15 +482,19 @@ K.onBuilt(()=>{
  if(window.ResizeObserver)new ResizeObserver(syncTracker).observe(miniPanel);window.Panels?.on("change",syncTracker);syncTracker();
 
  // Legacy controls remain available through the Gwanak-style "more" page.
- function toggleMap(){if(map.open)map.close();else openMap();}
  addEventListener("keydown",e=>{
   // The startup choice is a non-native modal; window capture runs before its Tab trap.
   if(K.play?.asking||K.gooseCinema?.active||e.repeat||e.target.matches?.("input,textarea,select,[contenteditable=true]"))return;
+  // Let search and other dialogs keep their keyboard input. M toggles only this map.
+  if(e.ctrlKey || e.metaKey || e.altKey)return;
+  if(map.open && e.target.closest?.("dialog")===map && e.code==="KeyM"){
+   e.preventDefault();e.stopImmediatePropagation();map.close();return;
+  }
   const activeDialog=document.querySelector("dialog[open]");if(activeDialog)return;
   if(hud.hidden||!$("card").hidden)return;
   
   if(e.code==="Tab"){e.preventDefault();e.stopImmediatePropagation();if(!menu.open)openMenu("char");else closeMenu();}
-  else if(e.code==="KeyM"){e.preventDefault();e.stopImmediatePropagation();if(map.open)map.close();else openMap();}
+  else if(e.code==="KeyM"){e.preventDefault();e.stopImmediatePropagation();openMap();}
   else if(e.code==="KeyQ"){e.preventDefault();e.stopImmediatePropagation();openMenu("quests");}
   else if(e.code==="Escape"){if(menu.open)closeMenu();else if(map.open)map.close();}
  },true);
