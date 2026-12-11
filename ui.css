@@ -321,9 +321,9 @@ dialog.travel button.ghost{background:#1d2a3e;padding:9px 10px}
 #campus-again button{padding:7px 14px;border-radius:999px;border:0;background:#4caf50;color:#fff;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
 #campus-again button.ag-no{background:rgba(255,255,255,.14);padding:7px 10px}
 
-.city-exploring #pn-mini, .city-exploring #mini { display: none !important; }
+.city-exploring #hud :is(#gk-mini-panel, #qn-tracker, #mini) { display: none !important; }
 #city-district {
-  position: absolute; top: max(12px,env(safe-area-inset-top)); right: max(12px,env(safe-area-inset-right));
+  z-index: 10; position: absolute; top: max(12px,env(safe-area-inset-top)); right: max(12px,env(safe-area-inset-right));
   display: grid; gap: 6px; padding: 10px 14px; border-radius: 9px;
   background: #17222df2; color: #fff; pointer-events: auto; font-size: 14px;
 }
