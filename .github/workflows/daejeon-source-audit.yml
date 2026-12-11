@@ -76,7 +76,7 @@ jobs:
           node-version: '22'
       - name: Check the city on desktop and mobile Chromium
         env:
-          NODE_PATH: \${{ runner.temp }}/daejeon-browser/node_modules
+          NODE_PATH: ${{ runner.temp }}/daejeon-browser/node_modules
         run: |
           npm install --prefix "$RUNNER_TEMP/daejeon-browser" playwright@1.51.1
           "$RUNNER_TEMP/daejeon-browser/node_modules/.bin/playwright" install --with-deps chromium
@@ -85,5 +85,5 @@ jobs:
         if: always()
         with:
           name: daejeon-browser-screenshots
-          path: \${{ runner.temp }}/daejeon-screenshots
+          path: ${{ runner.temp }}/daejeon-screenshots
           if-no-files-found: ignore
