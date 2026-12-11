@@ -92,3 +92,7 @@ python3 tools/fill_daejeon_heights.py   # 타일을 고치고 index.version을 �
 ## 골목과 가게 앞 살림살이
 
 `daejeon-street-clutter.js`(koreaworld sidewalk-boards, alley-pots, roof-life에 해당): 상가정보 가게 앞 보도의 A자 입간판, 좁은 길에 붙은 단독, 다세대 주택 벽 앞 화분과 스티로폼 텃밭, 평지붕 주택 옥상의 빨래 건조대와 장독대, 폭 5 m 넘는 주거 도로 한쪽의 골목 주차. 개수와 자리는 추정이고 가까운 타일만 타일당 그리기 호출 하나. `?clutter=off`로 끈다. 옥상 자리는 `daejeon-buildings.js`가 건물에 남기는 `roof`, `roofY`, `frame`을 읽는다.
+
+## 실제 상호 전부(글자 아틀라스)
+
+가까운 128곳(휴대폰 24곳)은 `daejeon-storefronts.js`가 간판마다 캔버스에 그리고, 그 밖의 상가정보 간판은 `daejeon-sign-atlas.js`가 글자 조각으로 짓는다. 상호에 쓰인 글자가 1400자 남짓이라 1024 px 캔버스 하나(26 px 칸)에 처음 보는 글자부터 그려 넣고, 상세 타일마다 간판 바탕과 글자 사각형을 메시 하나로 묶는다. 벽에서 15 cm라 18 cm인 캔버스 간판이 바로 앞을 덮는다. 휴대폰은 1층 간판만. `?signatlas=off`로 끈다.
