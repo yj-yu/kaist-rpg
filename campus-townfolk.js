@@ -73,6 +73,7 @@
       const g = new T.Group();
       const body = K.makeStudent ? K.makeStudent(f.jacket || "#555") : new T.Mesh(new T.CapsuleGeometry(.3, 1.1, 4, 8), new T.MeshLambertMaterial({ color: f.jacket }));
       if (!K.makeStudent) body.position.y = .85;
+      else body.userData.avatarSeed = "town:" + f.id; // 같은 이웃은 늘 같은 모습
       g.add(body, label(f));
       const gy = (K.walkHeightAt ? K.walkHeightAt(s.x, s.z) : K.hAt?.(s.x, s.z)) || 0;
       g.position.set(s.x, gy, s.z); g.rotation.y = s.yaw; K.scene.add(g); fig = g; figId = f.id;
