@@ -31,3 +31,7 @@ District road records `kr:r:79:272:36`, `kr:r:79:274:8`, `kr:r:79:274:10` and `k
 ## Roof colours
 
 The per-building roof colours in `roofs/` were measured from [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) (Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community) by `tools/build_daejeon_roof_colors.py`. Only one quantised colour per building is stored; no imagery is redistributed.
+
+## 가게 간판 전체판 (shops/)
+- 소상공인시장진흥공단 상가(상권)정보 대전 2026-09-30 기준, 공공데이터포털 https://www.data.go.kr/data/15083033/fileData.do (이용허락범위 제한 없음).
+- `tools/build_daejeon_shops.py`로 상호, 업종 대분류, 층, 좌표를 건물 길 쪽 벽에 맞췄다. 1층 4.1만, 2~8층 1만 곳.
