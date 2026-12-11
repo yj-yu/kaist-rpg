@@ -32,6 +32,9 @@ module.exports = async ({browser, base}) => {
         }
       };
       step(1);
+      // 차를 때려도 경험치는 없다. 다만 시험 중 자리를 옮기며 몸을 돌리면 딴짓 도감(빙글빙글)이 따로 줄 수 있어 그것만 뺀다.
+      window.xpFrom = []; const addXP = K.rpg.addXP;
+      K.rpg.addXP = (n, why, ...rest) => { if (!/^(Quirk log|딴짓 도감)/.test(why || "")) xpFrom.push([n, why]); return addXP(n, why, ...rest); };
     });
     const punch = async () => { await page.keyboard.press("f"); await page.evaluate(() => step(32)); };
     for (const type of ["compact", "sedan", "suv", "patrol", "shuttle"]) {
@@ -59,7 +62,7 @@ module.exports = async ({browser, base}) => {
     assert.ok(await page.evaluate(() => car.hp === 210 && car.smoke));
     for (let i = 0; i < 37; i++) await punch();
     assert.equal(await page.evaluate(() => car.hp), 25);
-    assert.equal(await page.evaluate(() => __g.rpg.state.xp), 0);
+    assert.deepEqual(await page.evaluate(() => xpFrom), [], "punching vehicles gives no XP");
     await page.evaluate(() => {
       // Select an unreported entry so only the flock can damage the bus.
       __g.wanted.report = () => false;
