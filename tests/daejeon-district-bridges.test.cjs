@@ -16,6 +16,37 @@ const {grid}=JSON.parse(local("content/districts/map.json"));
 const K={T,BASE:35,bounds:grid.bounds,D:{hm:{n:grid.cols,rows:grid.rows}},hAt:()=>0,tier:"low",scene:new T.Scene()};
 const ground=dem.bind(K);
 
+test("cars can follow both short bridges and their connecting road in either direction",async()=>{
+  const roads=JSON.parse(local("content/daejeon/chunks/79_274.json")).r;
+  const chain=[9,10,11,12,13].map(n=>roads.find(r=>r.id==="kr:r:79:274:"+n));
+  assert.deepEqual(chain.map(r=>r.sourceFlags),[0,1,0,1,0]);
+  for(let i=1;i<chain.length;i++)assert.deepEqual(chain[i-1].p.at(-1),chain[i].p[0]);
+  const stream=await ctx.window.KaistCityStream.create(K,{
+    manifestURL:host+"content/daejeon/manifest.json",mask:ctx.window.KaistCityMask,heightAt:ground
+  });
+  try{
+    for(const reverse of [false,true]){
+      let previous;
+      for(const road of (reverse?[...chain].reverse():chain)){
+        const ends=reverse?[...road.p].reverse():road.p;
+        for(let k=1;k<ends.length;k++){
+          const a=ends[k-1],b=ends[k],dx=b[0]-a[0],dz=b[1]-a[1];
+          const n=Math.ceil(Math.hypot(dx,dz));
+          for(let i=0;i<=n;i++){
+            const x=a[0]+dx*i/n,z=a[1]+dz*i/n;
+            stream.update(x,z);
+            if(!stream.readyAt(x,z))await stream.whenIdle();
+            previous=stream.walkHeightAt(x,z,previous);
+            const hit=stream.driveRoadAt(x,z,road.id,previous);
+            assert.equal(hit?.id,road.id,`missing drivable surface at ${x},${z}`);
+            assert.equal(stream.footprintBuildingAt(x,z,Math.atan2(dx,dz),.92,2.15),null);
+          }
+        }
+      }
+    }
+  }finally{stream.dispose();}
+});
+
 test("lane paint follows the drivable deck on both halves of each station bridge",()=>{
   for(const [tile,id] of [[272,36],[274,8]]){
     const road=JSON.parse(local("content/daejeon/chunks/79_"+tile+".json")).r.find(r=>r.id==="kr:r:79:"+tile+":"+id);
