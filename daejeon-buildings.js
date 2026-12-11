@@ -453,7 +453,7 @@
       const { b, p, holes, base, top } = building;
       if (models) {
         const modelTop = models.build(b, { out: modelOut, palette: modelPalette, p, grade, base, detail, hAt });
-        if (modelTop) { building.top = modelTop; building.ty = "model"; building.model = true; continue; }
+        if (modelTop) { building.top = modelTop; building.ty = "model"; building.model = !models.find(b)?.storefronts; continue; }
       }
       const seed = hash(String(b.id)), r = k => ((seed >>> k) & 255) / 255;
       const area = areaOf(p), f = frame(p, area);
