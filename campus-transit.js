@@ -4,7 +4,7 @@
    - 타면 짧은 승차 화면(지나는 정류장, 게임 시간 흐름)이 뜨고, 그 사이 K.daejeon.prepare로 도착지 타일을 불러 내려 준다.
    - 동네 도장: 처음 내린 동네마다 +30 XP. 이벤트 "busRide" {from, to, first}.
    저장 localStorage "kaist.transit.v1" {seen:{}, rides, last:{t, at}}
-   API: KRPG.transit = {open, ride(id), stops(), places(), nearStop(), state, HOME}  끄기: ?transit=0 */
+   막차 뒤(23:30~5:30) 버스는 못 타고 택시 안내, 이벤트 busMissed. API: KRPG.transit = {open, ride(id), stops(), places(), nearStop(), state, HOME}  끄기: ?transit=0 */
 (function () {
   "use strict";
   if (/[?&]transit=0\b/.test(location.search)) return;
@@ -53,6 +53,7 @@
       const h = el("h2", null, "🚌 " + L("시내버스", "City Bus")); h.id = "transit-title";
       const st = nearStop(), W = K.wallet, parts = [h];
       parts.push(el("p", "sub", L(`지갑 ${W ? W.won(W.balance()) : "-"}. 가 본 동네 ${Object.keys(S.seen).length}/${(PLACES || []).length}. ${transfer() ? "지금 타면 갈아타기 무료." : ""}`, `Wallet ${W ? W.won(W.balance()) : "-"}. Neighborhoods visited ${Object.keys(S.seen).length}/${(PLACES || []).length}. ${transfer() ? "Free transfer now." : ""}`)));
+      { const hh = K.clock?.hour; if (hh != null && (hh >= 23.5 || hh < 5.5)) parts.push(el("p", "say", "🌙 " + L("시내버스는 막차가 끊겼어요(5:30~23:30 운행). 택시나 도시철도를 타요.", "City buses have stopped (run 5:30 to 23:30). Take a taxi or the metro."))); }
       if (msg) parts.push(el("p", "say", msg));
       if (!st) {
         const c = closestStop();
@@ -88,6 +89,14 @@
       // A second request can pass the first guard while the destination list is loading.
       if (riding) return { ok: false, why: "busy" };
       const isSub = opt.mode === "subway", IC = isSub ? "🚇" : "🚌";
+      // 시내버스는 게임 시각 5:30~23:30만 다닌다(도시철도는 자체 시각표). 끊기면 택시를 권한다.
+      const hh = K.clock?.hour;
+      if (!isSub && hh != null && (hh >= 23.5 || hh < 5.5) && !/[?&]busnight\b/.test(location.search)) {
+        K.toast?.("🌙 " + L("막차가 끊겼어요. 첫차는 5시 30분이에요." + (K.taxi ? " 🚕 택시는 지금도 다녀요." : ""), "The last bus has gone. First bus at 5:30." + (K.taxi ? " 🚕 Taxis still run." : "")), true);
+        if (K.taxi) setTimeout(() => K.taxi.open(), 300);
+        K.emit("busMissed", { id });
+        return { ok: false, why: "night" };
+      }
       const st = opt.from || nearStop(); if (!st) { open(L("정류장에서만 탈 수 있어요.", "You can only board at a stop.")); return { ok: false, why: "stop" }; }
       const to = id === "kaist" ? HOME : (PLACES || []).find(q => q.id === id); if (!to) return { ok: false, why: "dest" };
       const p = K.player.pos, d = Math.hypot(to.x - p.x, to.z - p.z), cost = transfer() ? 0 : (opt.fare ?? fare(d)), mins = opt.minutes ?? minutes(d);
