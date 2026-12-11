@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>html,body,#p{margin:0;width:100%;height:100%}</style>
+<script>
+const q=new URLSearchParams(location.search);
+document.write('<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId='+q.get('id')+'&submodules=panorama"><\/script>');
+</script></head><body><div id="p"></div>
+<script>
+window.__state={ready:false,err:null};
+window.navermap_authFailure=()=>{window.__state.err='auth'};
+function init(){
+  const lat=+q.get('lat'),lng=+q.get('lng');
+  const pano=new naver.maps.Panorama('p',{position:new naver.maps.LatLng(lat,lng),pov:{pan:+(q.get('pan')||0),tilt:+(q.get('tilt')||0),fov:+(q.get('fov')||100)},flightSpot:false,aroundControl:false,zoomControl:false,logoControl:true});
+  window.pano=pano;
+  naver.maps.Event.addListener(pano,'pano_status',s=>{window.__state.status=s;});
+  naver.maps.Event.addListener(pano,'pano_changed',()=>{
+    const L=pano.getLocation();
+    window.__state.panoId=pano.getPanoId();
+    window.__state.loc=L?{lat:L.coord&&L.coord.lat(),lng:L.coord&&L.coord.lng(),photodate:L.photodate,title:L.title,address:L.address}:null;
+    window.__state.ready=true;
+  });
+}
+const t=setInterval(()=>{if(window.naver&&naver.maps&&naver.maps.Panorama){clearInterval(t);init();}},100);
+</script></body></html>

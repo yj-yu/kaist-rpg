@@ -44,7 +44,11 @@ module.exports = async ({browser, base, out}) => {
     const [x, z] = project(v.lat, v.lon), h = v.heading * Math.PI / 180, pitch = (v.pitch || 0) * Math.PI / 180;
     const dx = Math.sin(h), dz = -Math.cos(h);
     await page.evaluate(({x, z, dx, dz, pitch, v}) => {
-      const K = window.__g, y = K.hAt(x, z) + (v.eye ?? 2.5);
+      const K = window.__g;
+      // 지형 자료(DEM)에 건물 높이가 섞인 골목은 둔덕이 생기므로 주변에서 가장 낮은 땅을 눈높이 기준으로 쓴다.
+      let ground = K.hAt(x, z);
+      for (let r = 4; r <= 12; r += 4) for (let a = 0; a < 8; a++) ground = Math.min(ground, K.hAt(x + r * Math.cos(a * .785), z + r * Math.sin(a * .785)));
+      const y = ground + (v.eye ?? 2.5);
       K.__view = {x, y, z, tx: x + dx * 100 * Math.cos(pitch), ty: y + 100 * Math.sin(pitch), tz: z + dz * 100 * Math.cos(pitch),
         fov: v.fov ?? 70, px: x + dx * (v.back ?? 60), pz: z + dz * (v.back ?? 60)};
       K.daejeon?.update?.(x, z);
@@ -53,7 +57,16 @@ module.exports = async ({browser, base, out}) => {
       const K = window.__g;
       return K.daejeon?.ready ? K.daejeon.ready(x, z) : true;
     }, {x, z}, {timeout: 90000}).catch(() => console.log("tiles not ready", v.name));
+    // 타일과 지형이 다 온 뒤 땅높이를 다시 잰다(먼저 잰 값은 아직 안 온 지형일 수 있다).
+    const ground = await page.evaluate(({x, z, pitch, v}) => {
+      const K = window.__g, view = K.__view;
+      let g = K.hAt(x, z);
+      for (let r = 4; r <= 32; r += 4) for (let a = 0; a < 8; a++) g = Math.min(g, K.hAt(x + r * Math.cos(a * .785), z + r * Math.sin(a * .785)));
+      view.y = g + (v.eye ?? 2.5); view.ty = view.y + 100 * Math.sin(pitch);
+      return g;
+    }, {x, z, pitch, v});
     await page.waitForTimeout(2500);
+    console.log("ground", v.name, ground.toFixed(1));
     await page.screenshot({path: `${out}/${v.name}.png`});
     console.log("shot", v.name);
   }

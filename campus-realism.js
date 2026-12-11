@@ -422,7 +422,11 @@
     hall:[.50,.39,.84,2], utility:[.42,.50,.78,3] };
   const finishes = { paint:0, brick:1, stone:2, panel:3, glass:4, shelteredGlass:4.25, corrugated:5 };
   const survey = window.KAIST_REALISM || {};
-  const profiles = Object.assign({},survey.annex,survey.east,survey.north,survey.west);
+  // 캠퍼스 네 구역 다음에 캠퍼스 밖 구역(궁동, 어은동 등)의 건물별 기록을 붙인다. 밖 건물은 "osm:<id>" 키만 쓴다.
+  const campusAreas = ["annex","east","north","west"];
+  const profiles = Object.assign({},...campusAreas.map(k=>survey[k]),
+    ...Object.keys(survey).filter(k=>!campusAreas.includes(k)).map(k=>survey[k]));
+  window.KaistRealismProfile = b => profiles["osm:"+b.osm] || null;
   function profile(b) { return profiles["osm:"+b.osm] || (b.in && (profiles[b.n] || profiles[b.d])); }
   function anonymous(b, area) {
     // 무명 부속동에는 지도의 층수 근거가 있을 때만 반복 창을 낸다.
@@ -612,6 +616,15 @@
           for(let i=1;i<=sides;i++) { const ang=i*2*Math.PI/sides,b=[x+Math.cos(ang)*r,z+Math.sin(ang)*r];
             draw([[a[0],y,a[1]],[b[0],y,b[1]],[b[0],y+h,b[1]],[a[0],y+h,a[1]]],c);
             draw([[x,y+h,z],[a[0],y+h,a[1]],[b[0],y+h,b[1]]],c); a=b; }
+        },
+        // 공용 창 메시(유리 셰이더, 밤 불빛)에 창 하나를 더한다. (x,y,z)는 벽면에 놓인 창 가운데,
+        // normal은 이 좌표계에서 바깥 방향(정면은 [0,-1]). sash: pair|transom|single|triple.
+        glazing(x,y,z,w,h,glass=spec.glass||"#60838b",sash="pair",normal=[0,-1],blinds=false) {
+          if(!(w>.05&&h>.05))return;
+          const [lx,lz]=normal,l=Math.hypot(lx,lz)||1;
+          const wn=[(front.nz*lx-front.nx*lz)/l,(-front.nx*lx-front.nz*lz)/l];
+          const [wx,wy,wz]=world(x,y,z);
+          windows.push([wx,wy,wz,wn[0],wn[1],w,h,glass,1,sashIndex[sash]??0,blinds]);
         },
         sign(text,x,y,z,maxWidth,h,colors={},normal=[0,-1]) {if(text && h>0 && maxWidth>0) signs.push({text,world,x,y,z,maxWidth,h,colors,normal});} };
       if (!spec.custom) {

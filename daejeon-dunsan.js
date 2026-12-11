@@ -262,12 +262,191 @@
     }
   };
 
+  /* 외곽선 그대로의 유리 커튼월 탑: 층마다 짙은 띠, 세로 멀리언. */
+  function glassTower(c, H, floor, glass, band, mullion, lobby = 5, lobbyColor = 0x34414a) {
+    c.walls(0, H, glass);
+    c.roof(H, 0x8e9396);
+    for (const e of c.edges) {
+      for (let y = lobby; y < H - 1; y += floor) c.edgePanel(e, 0, e.len, y, y + .55, .05, band);
+      const n = Math.max(1, Math.round(e.len / 1.6));
+      for (let i = 1; i < n; i++) { const s = e.len * i / n; c.edgePanel(e, s - .05, s + .05, lobby, H - 1.2, .07, mullion); }
+      c.edgePanel(e, 0, e.len, H - 1.2, H, .1, band);
+      c.edgePanel(e, 0, e.len, 0, lobby, .02, lobbyColor);
+    }
+  }
+
+  /* --- 대전법원종합청사(대전고등법원, 대전지방법원), 1998년. 거리뷰 dunsan2-13(2026-11-10,
+     36.353474,127.389256, 방위 0): 흰 석재. 3층 높이의 넓은 저층부 가운데 짙은 유리 두 칸 현관과
+     법원 휘장 판, 그 위 8층 판상부에 펀치창 양쪽 13칸씩, 가운데 짙은 유리 띠, 양 끝 짙은 세로
+     틈(계단실), 꼭대기 한 층은 가로로 긴 창. */
+  models["kr:72:268:29"] = {
+    name: "대전법원종합청사", en: "Daejeon Court Complex", at: [36.354520, 127.389250], minHeight: 10, floors: 12, height: 52,
+    build(c) {
+      const f = c.frame(0, 0, 0); // u=x(동), v=z(남). 정면은 남쪽(+v).
+      const white = 0xe9e7e0, shade = 0xd5d2ca, win = 0x55646d, dark = 0x2e3a42, roof = 0x9fa29d;
+      const P = {u0: 2486.5, u1: 2578.5, v0: 1682.7, v1: 1740.5}, base = 14, floor = 3.9;
+      f.box(P.u0, P.u1, 0, base, P.v0, P.v1, white, roof);
+      for (const s of f.sides(P.u0, P.u1, P.v0, P.v1)) {
+        f.grid(s.side, s.plane, s.s0 + 2, s.s1 - 2, 5.5, base - 1, Math.round((s.s1 - s.s0) / 3.3), 2, .38, .5, .04, win);
+        f.panel(s.side, s.plane, s.s0, s.s1, base - .8, base, .2, shade);
+      }
+      // 남쪽 현관: 가운데 돌출 틀, 짙은 유리 두 칸, 휘장 판.
+      const mid = (P.u0 + P.u1) / 2;
+      f.box(mid - 9, mid + 9, 0, base + .6, P.v1, P.v1 + 2.4, white, roof);
+      for (const u of [mid - 4.5, mid + 4.5]) f.panel("+v", P.v1 + 2.4, -(u + 3.6), -(u - 3.6), 0, 8, .03, dark);
+      for (const u of [mid - 8.4, mid - .6, mid + .6, mid + 8.4]) f.box(u - .6, u + .6, 0, 8.6, P.v1 + 2.3, P.v1 + 3, shade);
+      f.panel("+v", P.v1 + 2.4, -(mid + 2.4), -(mid - 2.4), 9, 13, .05, 0x5f86b3);
+      f.panel("+v", P.v1 + 2.4, -(mid + 1.3), -(mid - 1.3), 9.6, 12.4, .08, 0xd9c37a);
+      // 판상부.
+      const S = {u0: P.u0 + 6, u1: P.u1 - 6, v0: P.v0 + 4, v1: P.v1 - 10}, top = base + 8 * floor, attic = top + 4.2;
+      f.box(S.u0, S.u1, base, attic, S.v0, S.v1, white, roof);
+      for (const s of f.sides(S.u0, S.u1, S.v0, S.v1)) {
+        const span = s.s1 - s.s0;
+        if (s.side[1] === "v") {
+          const g0 = s.s0 + span * .42, g1 = s.s1 - span * .42;
+          f.grid(s.side, s.plane, s.s0 + 4, g0 - 1.5, base + .5, top, 13, 8, .5, .5, .04, win);
+          f.grid(s.side, s.plane, g1 + 1.5, s.s1 - 4, base + .5, top, 13, 8, .5, .5, .04, win);
+          f.panel(s.side, s.plane, g0, g1, base, top + .8, .04, dark);
+          f.grid(s.side, s.plane, g0, g1, base, top, 3, 8, .06, 1, .07, 0x8d9aa0);
+          for (const x of [s.s0 + 1.2, s.s1 - 2.8]) f.panel(s.side, s.plane, x, x + 1.6, base, top, .04, dark);
+        } else f.grid(s.side, s.plane, s.s0 + 3, s.s1 - 3, base + .5, top, Math.round(span / 3.2), 8, .5, .5, .04, win);
+        f.grid(s.side, s.plane, s.s0 + 4, s.s1 - 4, top + .9, attic - 1, Math.max(2, Math.round(span / 9)), 1, .8, .55, .05, win);
+        f.panel(s.side, s.plane, s.s0, s.s1, attic - .6, attic, .15, shade);
+      }
+      return attic;
+    }
+  };
+
+  /* --- 대전지방검찰청. 거리뷰 dunsan2-14(2026-11-10, 36.353494,127.387728, 방위 0): 흰 판상
+     건물, 펀치창 한 층 약 30칸이 10층, 1, 2층은 기둥 사이 키 큰 유리, 지붕 가운데 옥탑. 지도 높이
+     15 m는 실제(약 45 m)보다 크게 낮아 바로잡는다. */
+  models["kr:72:268:28"] = {
+    name: "대전지방검찰청", en: "Daejeon District Prosecutors' Office", at: [36.354440, 127.387700], minHeight: 5, floors: 12, height: 46,
+    build(c) {
+      const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), W = r.w / 2, D = r.d / 2;
+      const white = 0xeceae4, shade = 0xd8d5ce, win = 0x5a6970, glass = 0x46575f, roof = 0xa2a49f;
+      const base = 7.4, floor = 3.6, top = base + 10 * floor + 1.4;
+      f.box(-W, W, 0, top, -D, D, white, roof);
+      for (const s of f.sides(-W, W, -D, D)) {
+        const span = s.s1 - s.s0, cols = Math.round(span / 2.85);
+        f.grid(s.side, s.plane, s.s0 + 1.5, s.s1 - 1.5, base, top - 1.4, cols, 10, .48, .5, .04, win);
+        f.grid(s.side, s.plane, s.s0 + 1, s.s1 - 1, .2, base - .5, Math.round(span / 3.6), 1, .62, .95, .05, glass);
+        f.panel(s.side, s.plane, s.s0, s.s1, base - .5, base, .14, shade);
+        f.panel(s.side, s.plane, s.s0, s.s1, top - .5, top, .12, shade);
+      }
+      f.box(-W * .3, W * .3, top, top + 4, -D * .45, D * .45, white, roof);
+      return top + 4;
+    }
+  };
+
+  /* --- 삼성생명 대전둔산빌딩, 지상 24층, 2013년. 거리뷰 dunsan2-17(2026-11-10, 36.357639,127.382478,
+     방위 0): 푸른 반사 유리 커튼월, 층마다 짙은 띠. */
+  models["kr:71:268:5"] = {
+    name: "삼성생명 대전둔산빌딩", en: "Samsung Life Dunsan Building", at: [36.358208, 127.382461], minHeight: 30, floors: 24, height: 100,
+    build(c) { glassTower(c, 100, 4.0, 0x5f8db4, 0x3d5d7a, 0x9db6c8, 6.5); return 100; }
+  };
+  /* --- 신협중앙회관. 거리뷰 dunsan2-17, 18(2026-11-10): 남서쪽이 둥근 푸른 유리 탑, 꼭대기에
+     신협중앙회 글자. 지도 외곽선의 곡면을 그대로 유리로 감싼다. 옆의 회색 콘크리트 원통은 지도에
+     외곽선이 없어 아직 넣지 않았다. */
+  models["kr:71:268:4"] = {
+    name: "신협중앙회관", en: "National Credit Union Federation", at: [36.358320, 127.381770], minHeight: 30, floors: 21, height: 74.5,
+    build(c) {
+      glassTower(c, 74.5, 3.6, 0x6b93b8, 0x46668a, 0xa6bdcd, 6);
+      return 74.5;
+    }
+  };
+
+  /* --- 사학연금 대전둔산회관, 지상 20층, 1998년. 거리뷰 dunsan2-20(2026-11-10, 36.357661,127.388874,
+     방위 0): 흰 격자 판상 탑, 서쪽 끝 짙은 유리 계단실, 4층 저층부는 녹청 유리 커튼월과 간판 판. */
+  models["kr:72:268:3"] = {
+    name: "사학연금 대전둔산회관", en: "Teachers' Pension Dunsan Hall", at: [36.358329, 127.38887], minHeight: 30, floors: 20, height: 82,
+    build(c) {
+      const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), W = r.w / 2, D = r.d / 2;
+      const white = 0xe8e7e2, win = 0x55666e, green = 0x3f7f7a, roof = 0xa0a39e;
+      const podium = 16, floor = 3.8, top = podium + 16 * floor;
+      f.box(-W, W, 0, podium, -D, D, green, roof);
+      for (const s of f.sides(-W, W, -D, D)) {
+        f.grid(s.side, s.plane, s.s0, s.s1, 0, podium, Math.round((s.s1 - s.s0) / 1.8), 4, .06, 1, .05, 0x2c4f4c);
+        f.panel(s.side, s.plane, s.s0, s.s1, podium - .8, podium, .12, white);
+      }
+      f.box(-W * .2, W * .2, 0, podium, D - .1, D + .3, white);
+      const T0 = {u0: -W + 6, u1: W - 4, v0: -D + 4, v1: D - 8};
+      f.box(T0.u0, T0.u1, podium, top, T0.v0, T0.v1, white, roof);
+      for (const s of f.sides(T0.u0, T0.u1, T0.v0, T0.v1)) {
+        const span = s.s1 - s.s0;
+        f.grid(s.side, s.plane, s.s0 + 1, s.s1 - 1, podium, top - 1, Math.round(span / 2.1), 16, .62, .5, .04, win);
+        f.panel(s.side, s.plane, s.s0, s.s1, top - 1, top, .12, white);
+      }
+      f.box(T0.u0 - 3, T0.u0, podium, top + 2, T0.v0 + 4, T0.v1 - 4, 0x3f5560, roof);
+      return top + 2;
+    }
+  };
+
+  /* 둔산 상가 건물 공용 틀. rows는 아래층부터 한 글자씩:
+     G 유리 가게 앞(1층), C 통유리 층, R 가로 띠창, P 펀치창, T 창 없는 타일 벽(간판 벽), B 민벽.
+     간판은 기본 상가 간판(daejeon-storefronts.js)이 그대로 붙도록 storefronts:true로 둔다. */
+  function commercial(c, H, rows, wall, glass, opts = {}) {
+    const n = rows.length, ground = opts.ground ?? 4.5, fl = n > 1 ? (H - ground - .8) / (n - 1) : H;
+    const line = opts.line ?? wall, frameC = opts.frame ?? 0x6f777b;
+    c.walls(0, H, wall);
+    c.roof(H, opts.roof ?? 0x9a9c98);
+    for (const e of c.edges) {
+      if (e.len < 3) continue;
+      const m = Math.min(.7, e.len * .1);
+      c.edgePanel(e, 0, e.len, H - .7, H, .12, opts.cap ?? line);
+      for (let i = 0; i < n; i++) {
+        const y0 = i ? ground + (i - 1) * fl : 0, y1 = i ? y0 + fl : ground, k = rows[i];
+        if (k === "G" || k === "C") {
+          c.edgePanel(e, m, e.len - m, y0 + (i ? .15 : .05), y1 - .45, .03, k === "G" ? 0x3d4a50 : glass);
+          const cols = Math.max(1, Math.round(e.len / (k === "G" ? 3 : 1.8)));
+          for (let j = 1; j < cols; j++) { const s = e.len * j / cols; c.edgePanel(e, s - .06, s + .06, y0, y1 - .45, .06, frameC); }
+          c.edgePanel(e, 0, e.len, y1 - .45, y1, .05, line);
+        } else if (k === "R") {
+          c.edgePanel(e, m, e.len - m, y0 + .95, y1 - .35, .03, glass);
+          const cols = Math.max(1, Math.round(e.len / 1.5));
+          for (let j = 1; j < cols; j++) { const s = e.len * j / cols; c.edgePanel(e, s - .04, s + .04, y0 + .95, y1 - .35, .05, frameC); }
+        } else if (k === "P") {
+          const cols = Math.max(1, Math.round(e.len / 3.4)), w = Math.min(1.7, e.len / cols * .55);
+          for (let j = 0; j < cols; j++) { const s = e.len * (j + .5) / cols; c.edgePanel(e, s - w / 2, s + w / 2, y0 + .9, y1 - .55, .03, glass); }
+        } else if (k === "T") {
+          c.edgePanel(e, 0, e.len, y1 - .1, y1 + .02, .04, line);
+        }
+      }
+    }
+    return H;
+  }
+  const shop = (name, en, at, floors, height, rows, wall, glass, opts) =>
+    ({name, en, at, minHeight: 8, floors, height, storefronts: true, build: c => commercial(c, height, rows, wall, glass, opts)});
+
+  /* 대전무역회관, 거리뷰 dunsan2-19(2026-11-10, 36.359768,127.380010, 방위 240과 270): 짙은 파란
+     유리 커튼월, 가는 세로 멀리언, 꼭대기 밝은 테 한 줄. 높이 79m는 1차 조사값 그대로. */
+  models["kr:70:267:78"] = {
+    name: "대전무역회관", en: "Daejeon Trade Center", at: [36.359435, 127.378919], minHeight: 30, floors: 18, height: 79,
+    build(c) { glassTower(c, 79, 4.0, 0x3d6a97, 0x2c4c6c, 0x8eaecb, 6);
+      for (const e of c.edges) c.edgePanel(e, 0, e.len, 77.2, 79, .14, 0xb9c8d3);
+      return 79; }
+  };
+  /* 같은 사진 왼쪽 가까이의 청록 유리 건물(필로티 기둥, 1층 안과 간판). 높이는 지도값 95m 그대로
+     두고 겉모습만 유리로 바꾼다. 이름과 높이는 아직 거리뷰로 확인 못 함. */
+  models["kr:70:267:79"] = {
+    name: "둔산동 유리 업무빌딩", en: "Dunsan glass office tower", at: [36.359466, 127.380081], minHeight: 30, floors: 27, height: 95,
+    storefronts: true,
+    build(c) { glassTower(c, 95, 3.4, 0x79aebb, 0x5a8794, 0xbfd5da, 7.5, 0x9fb9bf); return 95; }
+  };
+  // 거리뷰 dunsan2-23(2026-11-11, 36.350562,127.381000, 방위 90): 시청 서쪽 둔산중로 상가 골목.
+  models["kr:71:269:65"] = shop("둔산동 상가(흰 타일, 청록 띠창)", "Dunsan shop block", [36.350746, 127.381309], 6, 18.5,
+    "GRRPPP", 0xe4e2dc, 0x4f8c8e, {line: 0xd2d0ca});
+  models["kr:71:269:72"] = shop("둔산동 상가(붉은 벽돌)", "Dunsan brick block", [36.350179, 127.381462], 5, 18.5,
+    "GPPPP", 0x95584a, 0x5d8ea0, {line: 0x7e4a3f, cap: 0xb9b2a6});
+  // 거리뷰 dunsan2-24(2026-11-11, 36.353007,127.379515, 방위 90): 타임월드 동쪽 먹자골목.
+  models["kr:70:269:33"] = shop("둔산동 상가(흰 판넬, 2층 통유리)", "Dunsan white panel block", [36.353103, 127.379907], 9, 33,
+    "CCTTTTTTT", 0xeef0f0, 0x56707e, {line: 0xd9dcdd, frame: 0xd0d4d6});
+  models["kr:70:269:46"] = shop("둔산동 상가(회색 석재, 띠창)", "Dunsan stone ribbon block", [36.352733, 127.379864], 11, 37,
+    "GRRRRRRRRRR", 0xa3a29d, 0x3f5e66, {line: 0x8e8d88});
+
   // 실제 값으로 높이와 층수만 고치는 건물(모양은 기본 렌더러).
   const heights = {
-    "kr:71:269:76": {name: "대전광역시의회", at: [36.350211, 127.383835], floors: 4, height: 19.5},   // 의회동 지상 4층
-    "kr:71:268:5": {name: "삼성생명 대전둔산빌딩", at: [36.358208, 127.382461], floors: 24, height: 100},
-    "kr:72:268:3": {name: "사학연금 대전둔산회관", at: [36.358329, 127.38887], floors: 20, height: 88},
-    "kr:70:267:78": {name: "대전무역회관", at: [36.359435, 127.378919], floors: 18, height: 79}
+    "kr:71:269:76": {name: "대전광역시의회", at: [36.350211, 127.383835], floors: 4, height: 19.5}   // 의회동 지상 4층
   };
 
   window.KaistDaejeonModels.register({models, heights});
