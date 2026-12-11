@@ -35,7 +35,8 @@
     // Surveyed corridor data (street view, OSM lanes) overrides the estimates.
     // window.KaistDaejeonCorridors.forRoad(id) → {lanes (per direction), median:{type,width},
     // sidewalk:{width,paving}, trees:{species,spacing,side}, lamp, brt, underpass, elevated}
-    const corridor = window.KaistDaejeonCorridors?.forRoad?.(road.id) || null;
+    // 국가기본공간정보로 잘라 낸 다리 조각(id~bN)은 원래 도로의 단면을 따른다.
+    const corridor = window.KaistDaejeonCorridors?.forRoad?.(String(road.id).replace(/~b\d+$/, "")) || null;
     if (corridor?.sidewalk && Number.isFinite(corridor.sidewalk.width)) sidewalk = clamp(corridor.sidewalk.width, 0, 8);
     const LINE = { none: 1, fence: 1, barrier: 1, guardrail: 1, posts: 1, delineator: 1, line: 1, paint: 1, painted: 1 };
     const ctype = corridor?.median?.type;

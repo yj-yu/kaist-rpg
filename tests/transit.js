@@ -31,5 +31,9 @@ module.exports = async ({ browser, base, out }) => {
   if (!back.ok || back.cost !== 0) throw Error("back " + JSON.stringify(back));
   const p2 = await page.evaluate(() => [KRPG.player.pos.x, KRPG.player.pos.z]);
   if (Math.hypot(p2[0] - 168.7, p2[1] - 540.8) > 130) throw Error("home " + p2);
+  // 막차 뒤에는 못 탄다
+  await page.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); const C = KRPG.clock; C.advance(((24 * 60 + 30) - (C.minutes % 1440)) % 1440 || 1440); const P = KRPG.player.pos; P.x = 168.7 + 3; P.z = 540.8; });
+  const night = await page.evaluate(() => KRPG.transit.ride("noeun"));
+  if (night.ok || night.why !== "night") throw Error("night " + JSON.stringify(night) + " " + await page.evaluate(() => KRPG.clock.hour));
   if (errs.length) throw Error("errors: " + errs.join(" | "));
 };

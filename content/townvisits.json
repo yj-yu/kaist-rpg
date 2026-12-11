@@ -1,0 +1,16 @@
+{
+  "visits": {
+    "yuseong-center": { "say": ["학생 학교 구경 왔어. 건물이 다 네모나네. 발 담글 데는 없어?", "Came to see your school. Every building is a box. Anywhere to soak my feet?"], "gift": ["온천 계란 두 알", "Two hot-spring eggs"] },
+    "noeun": { "say": ["장 끝나고 버스 타고 왔지. 학생들 밥은 제대로 먹나 보러.", "Took the bus after the market closed. Came to see if you students eat properly."], "gift": ["사과 한 봉지", "A bag of apples"] },
+    "doryong-sinseong": { "say": ["비번이라 놀러 왔어. 여기도 밤에 불 안 꺼지지? 연구하는 사람들은 다 똑같아.", "Day off, so I visited. The lights stay on here at night too, right? Researchers are all the same."], "gift": ["경비실 믹스커피", "Instant coffee from the guard booth"] },
+    "gwanpyeong-jeonmin": { "say": ["학생식당 맛 좀 보러 왔어. 국자 잡는 각도가 궁금하거든.", "Came to taste your cafeteria. I'm curious about their ladle angle."], "gift": ["보온병 된장국", "Doenjang soup in a thermos"] },
+    "dunsan-tanbang": { "say": ["학원 애들이 여기 오고 싶어 하길래 미리 와 봤어. 생각보다 조용하네.", "The cram school kids dream of coming here, so I came to scout. Quieter than I thought."], "gift": ["형광펜 세트", "A highlighter set"] },
+    "wolpyeong-galma": { "say": ["쉬는 날이야. 반죽 안 하니까 손이 어색해. 학교 한 바퀴 안내해 줄래?", "My day off. My hands feel odd without dough. Show me around?"], "gift": ["칼국수 사리 한 봉지", "A pack of fresh noodles"] },
+    "doan-gwanjeo": { "say": ["산책 모임 원정이야. 여기 오리연못 한 바퀴 돌면 몇 걸음일까?", "Our walking club's away trip. How many steps around your duck pond?"], "gift": ["만보기", "A pedometer"] },
+    "daeheung-eunhaeng-seonhwa": { "say": ["대학 도서관 구경 왔어. 헌책방 주인한테 새 책 냄새는 사치야.", "Came to see the university library. For a used bookseller, the smell of new books is a luxury."], "gift": ["빛바랜 문고본", "A faded paperback"] },
+    "station-market": { "say": ["기차 타러 가기 전에 들렀어. 학생들 주려고 떡 좀 챙겼지.", "Stopped by before my train. Brought rice cakes for you students."], "gift": ["찹쌀떡 한 상자", "A box of sweet rice cakes"] },
+    "yongjeon-gayang": { "say": ["표 끊어 주던 사람이 직접 버스 타고 와 봤어. 내리는 사람 표정이 어땠냐고? 신났지.", "For once, the ticket clerk rode the bus too. My face getting off? Excited."], "gift": ["터미널 기념 열쇠고리", "A terminal souvenir keychain"] },
+    "daedeok-songchon": { "say": ["옛 건물만 보다가 새 건물 보니 신기해. 이 건물들도 몇백 년 버틸까?", "I only see old buildings, so new ones amaze me. Will these last a few hundred years too?"], "gift": ["정자 그림엽서", "A postcard of the pavilion"] },
+    "junggu-south": { "say": ["보문산 정상에서 보이던 데가 여기구나. 가까이 오니 훨씬 크네.", "So this is what I see from Bomunsan's summit. Much bigger up close."], "gift": ["등산용 초콜릿", "Trail chocolate"] }
+  }
+}
