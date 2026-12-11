@@ -26,7 +26,7 @@
   // Source polylines often end at the same surveyed vertex in adjacent tiles.
   // A butt-ended ribbon leaves one wedge on the outside of a turn. Fill it only
   // when both visible source roads touch exactly and have the same grade flags.
-  function roadJoins(T, tiles, heightAt, mask, material) {
+  function roadJoins(T, tiles, heightAt, mask, material, terrain) {
     const ends=new Map();
     for(const tile of tiles){
       if(!tile.mesh)continue;
@@ -34,17 +34,21 @@
         if(!roadVisible(road,tile.lod==="near") || road.p.length<2)continue;
         const half=road.tags.width/2;
         if(!(half>0))continue;
+        const fitTerrain=terrain?.drapeTriangle && terrainFittedRoads.has(road.sourceId || road.id);
         for(const [i,j] of [[0,1],[road.p.length-1,road.p.length-2]]){
           const at=road.p[i],next=road.p[j],dx=next[0]-at[0],dz=next[1]-at[1];
           if((dx===0 && dz===0) || mask.coversPoint?.(at))continue;
           const key=at[0]+","+at[1]+":"+(road.sourceFlags||0);
-          if(!ends.has(key))ends.set(key,{at,arms:[]});
-          ends.get(key).arms.push({angle:Math.atan2(dz,dx),half});
+          if(!ends.has(key))ends.set(key,{at,arms:[],fitTerrain:false});
+          const end=ends.get(key);
+          end.arms.push({angle:Math.atan2(dz,dx),half});
+          if(fitTerrain)end.fitTerrain=true;
         }
       }
     }
     const positions=[],colors=[],color=new T.Color(0x656b70);
-    for(const {at,arms} of ends.values()){
+    function emit(x,y,z){positions.push(x,y+.07,z);colors.push(color.r,color.g,color.b);}
+    for(const {at,arms,fitTerrain} of ends.values()){
       if(arms.length<2)continue;
       arms.sort((a,b)=>a.angle-b.angle);
       for(let i=0;i<arms.length;i++){
@@ -57,7 +61,8 @@
         const right=[at[0]+Math.sin(b.angle)*b.half,at[1]-Math.cos(b.angle)*b.half];
         const triangle=[at,right,left].map(([x,z])=>[x,heightAt(x,z),z]);
         if(!triangle.every(v=>Number.isFinite(v[1])))continue;
-        for(const [x,y,z] of triangle){positions.push(x,y+.07,z);colors.push(color.r,color.g,color.b);}
+        if(fitTerrain && terrain?.drapeTriangle)terrain.drapeTriangle(triangle,heightAt,emit);
+        else for(const [x,y,z] of triangle)emit(x,y,z);
       }
     }
     if(!positions.length)return null;
@@ -360,7 +365,7 @@
           const since=performance.now();
           clearJoins();
           try{
-            joins=roadJoins(K.T,resident.values(),heightAt,mask,material);
+            joins=roadJoins(K.T,resident.values(),heightAt,mask,material,terrain);
             if(joins)group.add(joins);
           }catch(err){console.warn("City road joins",err);}
           joinBuildMs=performance.now()-since;joinsDirty=false;

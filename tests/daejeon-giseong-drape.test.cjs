@@ -54,15 +54,18 @@ test("Giseong-dong road faces follow the DEM without widening the 10.8 m carriag
     });
     try{
       stream.update(-2331,19357.4);await stream.whenIdle();
-      return sources.map(s=>inspect(K.scene.getObjectByName("daejeon-"+s.tx+",304-near"),heightAt));
+      const strips=sources.map(s=>inspect(K.scene.getObjectByName("daejeon-"+s.tx+",304-near"),heightAt));
+      return {strips,join:inspect(K.scene.getObjectByName("daejeon-road-joins"),heightAt)};
     }finally{stream.dispose();}
   }
   const previous=await sample({...terrain,drapeTriangle:undefined}), fitted=await sample(terrain);
-  fitted.forEach((road,i)=>{
-    assert.ok(previous[i].min<-.08,"the source road crosses a DEM crease");
+  fitted.strips.forEach((road,i)=>{
+    assert.ok(previous.strips[i].min<-.08,"the source road crosses a DEM crease");
     assert.ok(road.min>.068 && road.max<.072,"all samples stay 7cm above rendered ground");
-    assert.ok(Math.abs(road.area-previous[i].area)<.2,"projected road area is conserved to Float32 precision");
-    assert.ok(road.triangles<=5*previous[i].triangles,"bounded triangle cost for these two roads");
+    assert.ok(Math.abs(road.area-previous.strips[i].area)<.2,"projected road area is conserved to Float32 precision");
+    assert.ok(road.triangles<=5*previous.strips[i].triangles,"bounded triangle cost for these two roads");
   });
-  console.log({previous,fitted});
+  assert.ok(previous.join.min<.02,"shared endpoint has a crease under its outside corner");
+  assert.ok(fitted.join.min>.068 && fitted.join.max<.072,"the outside corner follows both strips");
+  console.log(JSON.stringify({previous,fitted}));
 });
