@@ -158,9 +158,9 @@
     }
     P.setLook = obj => { if (P.mesh) scene.remove(P.mesh); P.mesh = obj; scene.add(obj); };
     P.setLook(makeStudent());
-    function openWater(x, z) {
+    function openWater(x, z, previousGroundY) {
       if (K.waterAt(x, z) == null) return false;
-      const path = K.roadAt(x, z);
+      const path = K.roadAt(x, z, previousGroundY);
       return !(path?.bridge || path?.waterCrossing);
     }
     const strandedIsland = (x, z) => {
@@ -169,8 +169,8 @@
       const path = K.roadAt(x, z);
       return !(path?.bridge || path?.waterCrossing);
     };
-    const blocked = (x, z, allowWater = false) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
-      !!K.buildingAt(x, z, true) || K.interiors.doorAt(x,z) || (!allowWater && openWater(x, z));
+    const blocked = (x, z, allowWater = false, previousGroundY) => x < X0 + 2 || x > X1 - 2 || z < Z0 + 2 || z > Z1 - 2 ||
+      !!K.buildingAt(x, z, true) || K.interiors.doorAt(x,z) || (!allowWater && openWater(x, z, previousGroundY));
     P.blocked = blocked;
     function findLanding(x0, z0, obstruction = blocked) {
       if (!obstruction(x0, z0) && !strandedIsland(x0, z0)) return [x0, z0];
@@ -225,7 +225,8 @@
             if(landing)P.pos.set(landing[0],hAt(...landing),landing[1]);
           },()=>{if(pendingIndoorRestore===restore)pendingIndoorRestore=null;});
         }
-        P.pos.set(x, hAt(x, z), z);
+        const groundHint = !room && x===s.x && z===s.z && Number.isFinite(s.groundY) ? s.groundY : undefined;
+        P.pos.set(x, hAt(x, z, groundHint), z);
         P.yaw = P.cam.yaw = Number.isFinite(s.yaw) ? s.yaw : 0;
       }
     } catch (e) {}
@@ -508,12 +509,22 @@
       if (saveT <= 0 || checkSpawn || pendingIndoorRestore || K.vehicles.transition ||
           K.combat.down || K.waterbirds?.possessed) return;
       saveT = 0;
-      try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {}
+      try {
+        const saved = {x:+P.pos.x.toFixed(1), z:+P.pos.z.toFixed(1), yaw:+P.yaw.toFixed(2)};
+        // Old saves and upper-deck spawns need no extra field. Only a lower
+        // surface under a bridge needs a height hint to restore the same path.
+        const top = K.roadAt?.(saved.x,saved.z);
+        if (top?.bridge && !K.vehicles.active) {
+          const ground = P.pos.y-jumpHeight;
+          if (top.surfaceY-ground>.8) saved.groundY=+ground.toFixed(2);
+        }
+        localStorage.setItem("kaist.pos", JSON.stringify(saved));
+      } catch (e) {}
     }
     // A mobile background transition may stop animation frames immediately.
     addEventListener("pagehide", savePosition);
     document.addEventListener("visibilitychange", () => { if (document.hidden) savePosition(); });
-    const footBlocked = (x, z) => blocked(x, z, !!K.waterbirds?.possessed) || K.vehicles.occupiedAt(x, z);
+    const footBlocked = (x, z) => blocked(x, z, !!K.waterbirds?.possessed, P.pos.y - jumpHeight) || K.vehicles.occupiedAt(x, z);
     function walk(input, seconds) {
       const length = Math.hypot(input.x, input.z);
       if (length <= .05 || seconds <= 0) return;
@@ -616,12 +627,13 @@
       }
       if (!entry) {
         if (!driving) {
+          const previousGroundY = P.pos.y - jumpHeight;
           if (P.jumping) {
             jumpHeight += jumpVelocity * dt - 0.5 * 12.5 * dt * dt;
             jumpVelocity -= 12.5 * dt;
             if (jumpHeight <= 0 && jumpVelocity <= 0) resetJump();
           }
-          P.pos.y = K.waterbirds?.possessed && openWater(P.pos.x,P.pos.z) ? K.waterAt(P.pos.x,P.pos.z) : hAt(P.pos.x, P.pos.z) + jumpHeight;
+          P.pos.y = K.waterbirds?.possessed && openWater(P.pos.x,P.pos.z,previousGroundY) ? K.waterAt(P.pos.x,P.pos.z) : hAt(P.pos.x, P.pos.z, previousGroundY) + jumpHeight;
         }
         const m = P.mesh;
         m.visible = !eyeLevel && !K.vehicles.active && !K.waterbirds?.possessed; m.position.copy(P.pos); m.rotation.y = P.yaw;

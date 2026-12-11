@@ -8,7 +8,6 @@
    API: KRPG.rooftops = { group, stats } */
 (function () {
   "use strict";
-  if (/[?&]roofkit=0\b/.test(location.search)) return;
   const K = window.KRPG;
 
   // 작은 난수(mulberry32)
@@ -51,11 +50,21 @@
         for (const v of [[cx, y, cz], [cx + Math.cos(b) * r, y, cz + Math.sin(b) * r], [cx + Math.cos(a) * r, y, cz + Math.sin(a) * r]]) { pos.push(...P(...v)); nor.push(...N(0, 1, 0)); col.push(...rgb); }
       }
     }
-    return { at, box, cyl, disc, pos, nor, col };
+    // 앞(+z)을 보는 세운 원판(벽걸이 실외기 팬)
+    function vdisc(cx, cy, z, r, seg, rgb) {
+      for (let i = 0; i < seg; i++) {
+        const a = i / seg * Math.PI * 2, b = (i + 1) / seg * Math.PI * 2;
+        for (const v of [[cx, cy, z], [cx + Math.cos(a) * r, cy + Math.sin(a) * r, z], [cx + Math.cos(b) * r, cy + Math.sin(b) * r, z]]) { pos.push(...P(...v)); nor.push(...N(0, 0, 1)); col.push(...rgb); }
+      }
+    }
+    return { at, box, cyl, disc, vdisc, pos, nor, col };
   }
   const rgb = h => { const c = new K.T.Color(h); return [c.r, c.g, c.b]; };
+  // 벽 설비(facade-kit.js)도 같은 도형 쓰기를 쓴다
+  window.KaistBuildKit = { writer, rng, inPoly, edgeDist, rgb };
 
   K.onBuilt(function () {
+    if (/[?&]roofkit=0\b/.test(location.search)) return;
     const T = K.T;
     const C = {
       ac: rgb("#c9ccc8"), acTop: rgb("#b5b9b6"), fan: rgb("#3a3f42"), grille: rgb("#8d9290"),

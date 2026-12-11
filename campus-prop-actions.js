@@ -3,6 +3,7 @@
      하루 첫 음료는 경험치 5.
    - 방향 안내 기둥(campus-signposts.js): 판이 가리키는 건물 가운데 처음 보는 곳을 우선해 지도 길 안내(⚑)로 지정.
    - 분리수거함(campus-street-furniture.js): 하루에 한 곳당 한 번, 분리수거하고 경험치 8.
+   - 캠퍼스 안내도(campus-map-boards.js): 큰 지도 창을 연다.
    KRPG.interactors 고리(ui.js)에 붙는다. 다른 모듈이 쓰도록 K.emit("propAction", {kind}) 를 보낸다.
    저장: localStorage "kaist.propActions.v1" {day, drink, recycled:{자리키:1}} */
 window.KRPG.onBuilt(K => {
@@ -54,6 +55,8 @@ window.KRPG.onBuilt(K => {
     if (b) return { kind: "recycle", it: b };
     const p = nearest(posts, 1.8);
     if (p && p.to.length && K.wayfinding) return { kind: "guide", it: p };
+    const board = K.mapBoards && K.gwanakUI && K.gwanakUI.openMap && nearest(K.mapBoards.sites, 2);
+    if (board) return { kind: "map", it: board };
     return null;
   }
   K.interactors = K.interactors || [];
@@ -63,6 +66,7 @@ window.KRPG.onBuilt(K => {
       if (!w) return null;
       if (w.kind === "drink") return L("자판기에서 음료 뽑기", "Buy a drink");
       if (w.kind === "recycle") { fresh(); return S.recycled[w.it.key] ? L("분리수거함 (오늘 정리함)", "Recycling bins (sorted today)") : L("분리수거하기", "Sort the recycling"); }
+      if (w.kind === "map") return L("캠퍼스 안내도 보기", "Read the campus map");
       return L("길 안내: ", "Guide to ") + name(postTarget(w.it));
     },
     interact() {
@@ -89,6 +93,7 @@ window.KRPG.onBuilt(K => {
         K.emit("propAction", { kind: "recycle" });
         return true;
       }
+      if (w.kind === "map") { K.gwanakUI.openMap(); K.emit("propAction", { kind: "map" }); return true; }
       const B = postTarget(w.it), t = K.wayfinding.destination(B, B.c, name(B));
       if (!t) return false;
       if (K.wayfinding.manual && K.wayfinding.manual.building === B) { K.toast(L("이미 그쪽으로 안내 중이에요.", "Already guiding you there.")); return true; }

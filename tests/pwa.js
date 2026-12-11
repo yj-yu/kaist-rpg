@@ -1,0 +1,20 @@
+// PWA: 서비스 워커가 등록되고, 한 번 연 뒤 오프라인에서도 index.html과 게임이 다시 뜬다
+module.exports = async ({ browser, base, out }) => {
+  const ctx = await browser.newContext({ viewport: { width: 1000, height: 700 } }), page = await ctx.newPage();
+  await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); } catch (_) {} });
+  const res = await page.request.get(base + "manifest.webmanifest"); const man = JSON.parse(await res.text());
+  if (man.name !== "KAIST RPG" || !man.icons.some(i => i.sizes === "512x512")) throw Error("manifest");
+  await page.goto(base + "index.html?gfx=low&sw=1", { waitUntil: "commit" });
+  await page.waitForFunction(() => window.KRPG && KRPG.player && KRPG.pwa, null, { timeout: 90000 });
+  await page.waitForFunction(() => navigator.serviceWorker.controller || navigator.serviceWorker.ready.then(() => true), null, { timeout: 30000 });
+  // 컨트롤러가 붙은 상태로 한 번 더 열어 캐시를 채운다
+  await page.reload({ waitUntil: "commit" });
+  await page.waitForFunction(() => navigator.serviceWorker.controller && window.KRPG && KRPG.player, null, { timeout: 90000 });
+  await page.waitForTimeout(3000);
+  await ctx.setOffline(true);
+  await page.reload({ waitUntil: "commit" });
+  await page.waitForFunction(() => window.KRPG && KRPG.player && KRPG.buildings.length > 100, null, { timeout: 90000 });
+  console.log("offline boot ok", await page.evaluate(() => KRPG.buildings.length));
+  await page.screenshot({ path: `${out}/pwa-offline.png` });
+  await ctx.setOffline(false); await ctx.close();
+};
