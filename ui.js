@@ -8,7 +8,8 @@
   function toast(msg, gold) {
     const d = document.createElement("div"); d.className = "toast" + (gold ? " gold" : ""); d.textContent = msg;
     $("toasts").appendChild(d); setTimeout(() => d.remove(), gold ? 4200 : 2600);
-    while ($("toasts").children.length > 4) $("toasts").firstChild.remove();
+    // 넘치면 오래된 보통 알림부터 지운다: 레벨 업 같은 금빛 알림이 뒤따르는 잔 알림에 밀려 사라지지 않게
+    while ($("toasts").children.length > 4) { const T = $("toasts"); (T.querySelector(".toast:not(.gold)") || T.firstChild).remove(); }
   }
   K.toast = toast;
 
