@@ -272,13 +272,15 @@
         const mesh = new T.Group();
         mesh.name = "daejeon-tile-" + name;
         const land = ground(tx,tz);
-        const buildings = window.KaistDaejeonBuildings(K,data.b,hAt,detail,data.s,index.terrain.step);
+        // 상가정보 전체판(shops 레이어, daejeon-storefronts.js)이 있으면 타일 안 옛 간판 목록 대신 쓴다.
+        const signs = layerData.shops?.s || data.s;
+        const buildings = window.KaistDaejeonBuildings(K,data.b,hAt,detail,signs,index.terrain.step);
         const roads = (window.KaistDaejeonStreetRoads || window.KaistDaejeonRoads)(K,data.r,hAt,detail);
         if (land) mesh.add(land);
         mesh.add(buildings.mesh,roads.mesh);
         if (active.has(name)) dispose(active.get(name));
-        const boards = storefronts && data.s
-          ? window.KaistDaejeonStorefronts.attach(data.s,buildings.buildings,hAt) : [];
+        const boards = storefronts && signs
+          ? window.KaistDaejeonStorefronts.attach(signs,buildings.buildings,hAt) : [];
         const spill = current?.spill ?? minimapSpill(tx,tz,buildings.buildings);
         const tile = {tx,tz,data,detail,mesh,buildings,roads,storefronts:boards,mini:current?.mini,spill,layerData,extras:{}};
         for (const layer of layers) {

@@ -327,6 +327,35 @@
     build() { return null; }
   });
 
+  // 건축물대장 표제부(tools/build_daejeon_bldreg.py, content/daejeon/bldreg): [지상층, 높이 dm, 용도, 사용승인연도, 구조, 지붕, 이름].
+  // 층수, 높이, 용도(건물 유형), 연식(낡은 외관)에 쓴다. 손 모델 등록부(daejeon-models.js)가 있는 건물은 건드리지 않는다. ?bldreg=off
+  const regById = new Map();
+  let regIndex = null;
+  // 대장 용도 번호(bldreg/index.json uses 순서) → Overture class 묶음 번호(classify의 cls)
+  const REG_CLS = [0, 2, 1, 3, 3, 3, 4, 3, 5, 10, 9, 11, 11, 11, 7, 7, 13, 12, 3, 7, 7, 11, 0];
+  if (new URLSearchParams(location.search).get("bldreg") !== "off") (window.KaistDaejeonLayers = window.KaistDaejeonLayers || []).push({
+    name: "bldreg",
+    async load({ key, root }) {
+      if (!regIndex) regIndex = fetch(new URL("bldreg/index.json", root)).then(r => r.ok ? r.json() : null).then(i => i && { ...i, set: new Set(i.keys) }).catch(() => null);
+      const index = await regIndex;
+      if (!index || !index.set.has(key)) return null;
+      const data = await fetch(new URL("bldreg/" + key + ".json?v=" + index.version, root)).then(r => r.ok ? r.json() : null);
+      if (data) for (const [id, r] of Object.entries(data.b)) regById.set(id, r);
+      return null;
+    },
+    build() { return null; }
+  });
+  function registryAdjust(b) {
+    const r = regById.get(b.id);
+    if (!r) return b;
+    const fl = r[0], h = r[1] / 10;
+    if (!fl && !h) return b;
+    const oldFl = b.fl || Math.max(1, Math.round(b.h / 3.3));
+    let height = h || b.h;
+    if (!h && fl && fl !== oldFl) height = fl * Math.min(4.2, Math.max(2.9, b.h / oldFl)) + (fl <= 2 ? .6 : 1);
+    return Object.assign({}, b, { fl: fl || b.fl, h: height });
+  }
+
   // 항공사진에서 잰 지붕 색(tools/build_daejeon_roof_colors.py, content/daejeon/roofs). 16진수 세 자리 sRGB.
   const roofById = new Map();
   let roofIndex = null;
@@ -375,8 +404,14 @@
     const near = detail && !K.mobile;
     const CE = Kit.CELL;
 
-    const shops = new Map();
-    if (detail) for (const shop of storefronts) {
+    // 1층 실제 상호(shops)와 위층 실제 상호가 있는 층(upperShops: 건물 id → 층 번호 모음)
+    const shops = new Map(), upperShops = new Map();
+    if (detail) for (const shop of storefronts || []) {
+      if (shop.f > 1) {
+        if (!upperShops.has(shop.b)) upperShops.set(shop.b, new Set());
+        upperShops.get(shop.b).add(shop.f);
+        continue;
+      }
       if (!shops.has(shop.b)) shops.set(shop.b, []);
       shops.get(shop.b).push(shop);
     }
@@ -386,7 +421,7 @@
     // 구역 스레드의 건물별 덮어쓰기 등록부(daejeon-models.js, PR #124): 높이, 층수 고침과 손 모델.
     const models = window.KaistDaejeonModels;
     for (const source of tileBuildings) {
-      const b = models ? models.adjust(source) : source;
+      const b = models?.find(source) ? models.adjust(source) : registryAdjust(source);
       const p = polygon(b.p, true);
       if (!p.length || !Number.isFinite(b.h) || b.h <= 0) continue;
       const holes = (b.holes || []).map(ring => polygon(ring, false)).filter(ring => ring.length);
@@ -476,14 +511,22 @@
       }
       const seed = hash(String(b.id)), r = k => ((seed >>> k) & 255) / 255;
       const area = areaOf(p), f = frame(p, area);
-      const meta = metaById.get(b.id), cplx = complexById.get(b.id);
+      const reg = models?.find(b) ? null : regById.get(b.id);
+      const metaRaw = metaById.get(b.id), cplx = complexById.get(b.id);
+      // 대장 용도가 있으면 Overture class 단서보다 앞선다(동 번호, 단지, 용도 지역 단서는 그대로).
+      // 1층에 가게가 있는 단독, 공동주택(다가구 상가주택 등)은 지도의 상가 모양을 그대로 둔다.
+      const regCls = reg && !((reg[2] === 1 || reg[2] === 2) && (b.style === "shop" || shops.has(b.id))) ? REG_CLS[reg[2]] : 0;
+      const meta = regCls ? [regCls, metaRaw?.[1] || 0, metaRaw?.[2] || 0, metaRaw?.[3] || 0] : metaRaw;
       const [mx, mz] = building.c;
       let ty = classify(b, f, area, meta, mx, mz);
+      if (reg && reg[2] === 7 && b.fl >= 4 && ty !== TY.APT) ty = TY.HOTEL;
       const landmark = LANDMARK[b.id];
       if (landmark === "gov") ty = TY.CIVIC;
       // 넓은 바닥의 4~14층 상업 건물은 백화점, 대형 상가(창 없는 판넬 벽)
       const mall = !landmark && (ty === TY.MIXED || ty === TY.OFFICE) && area > 3500 && b.fl >= 4 && b.fl <= 14;
-      const old = oldTown(mx, mz);
+      // 사용승인 1996년 전이면 낡은 외관, 2006년 뒤면 새 외관, 그 사이나 모르면 옛 도심 범위로.
+      const year = reg?.[3] || 0;
+      const old = year ? year < 1996 || (year < 2006 && oldTown(mx, mz)) : oldTown(mx, mz);
       const appearance = b.appearance || {};
       let floors = Math.min(80, Math.max(1, Math.round(b.fl || b.h / 3.3)));
       const height = top - grade;
@@ -720,6 +763,10 @@
         }
       }
 
+      // 다른 층(daejeon-street-clutter.js 옥상 살림)이 읽는 지붕 모양과 옥상 바닥 높이
+      building.roof = roof;
+      building.roofY = roof === "mansard" ? wallTop + 1.5 : wallTop - (parapetH > 0 ? parapetH - .15 : 0);
+      building.frame = f;
       if (!near) continue;
       const ux = f.ux, uz = f.uz, vx = -uz, vz = ux;
       const along = (a, w) => [f.cx + ux * a + vx * w, f.cz + uz * a + vz * w];
@@ -840,11 +887,14 @@
       // 위층 간판(학원, 병원, 노래방 등 흔한 업종 이름). 길 쪽 벽, 층 바닥 바로 위.
       if ((ty === TY.MIXED || ty === TY.HOTEL || (ty === TY.SHOP && floors >= 2) || (ty === TY.OFFICE && floors <= 16)) && floors >= 2) {
         const maxF = Math.min(floors - 1, ty === TY.OFFICE ? 2 : ty === TY.HOTEL ? 1 : 6);
-        let vertical = ty !== TY.OFFICE && floors >= 3 && r(20) < .6;
+        // 돌출 간판(koreaworld projecting-signs): 앞면 모서리에 세로 간판을 층마다 쌓는다. 층이 많으면 반대쪽 모서리에도.
+        let columns = ty === TY.OFFICE || floors < 3 ? 0 : r(20) < (old ? .85 : .6) ? (floors >= 5 && r(24) < .5 ? 2 : 1) : 0;
         faces.forEach((fc, ei) => {
           const e = fc.e;
           if (fc.blind || fc.role === "back" || e.length < 5 || e.inner) return;
+          const realUpper = upperShops.get(b.id);
           for (let k = 1; k <= maxF; k++) {
+            if (realUpper?.has(k + 1)) continue;
             const rr = hash(b.id + ":" + ei + ":" + k);
             if ((rr & 255) / 255 > (old ? .72 : .5)) continue;
             const hgt = Math.min(fc.eU * .34, 1.25), wdt = Math.min(e.length - .8, hgt * 4 * (1 + ((rr >>> 8) & 3) * .18));
@@ -853,20 +903,25 @@
             const u0 = (w % 3) * .25 + .002, u1 = (w % 3 + 1) * .25 - .002, v1 = 1 - Math.floor(w / 3) * .0625 - .001, v0 = v1 - .0605;
             sign.wall(e, s0, s0 + wdt, y, y + hgt, .1, u1, u0, v0, v1);
           }
-          if (vertical && e.length >= 6) {
-            vertical = false;
-            const w = (seed >>> 21) % signs.vwords, u0 = .75 + w * .0625 + .002, u1 = u0 + .0585;
-            const sAt = r(22) < .5 ? .7 : e.length - .7, y0 = fc.eg + fc.eG + fc.eU * .15, y1 = Math.min(fc.eg + fc.eG + fc.eU * (Math.min(floors, 5) - 1) - .3, y0 + 6);
-            if (y1 - y0 > 2.2) {
-              const px = e.x + e.ux * sAt, pz = e.z + e.uz * sAt;
+          if (!columns || e.length < 6) return;
+          const ends = columns >= 2 && e.length >= 10 ? [.7, e.length - .7] : [r(22) < .5 ? .7 : e.length - .7];
+          columns = 0;
+          ends.forEach((sAt, ci) => {
+            const px = e.x + e.ux * sAt, pz = e.z + e.uz * sAt;
+            // 두 층에 하나씩, 위층(최대 6층)까지
+            for (let k = 0; ; k++) {
+              const y0 = fc.eg + fc.eG + fc.eU * (k * 2 + .15), y1 = Math.min(y0 + Math.min(4.6, fc.eU * 1.75), fc.eg + fc.eG + fc.eU * (Math.min(floors, 7) - 1) - .3);
+              if (y1 - y0 < 1.8 || k > 2) break;
+              const w = hash(b.id + ":v" + ci + ":" + k) % signs.vwords, col = w % 4, row = Math.floor(w / 4);
+              const u0 = .75 + col * .0625 + .002, u1 = u0 + .0585, vb = row ? .503 : .753, vt = row ? .747 : .997;
               for (const side of [1, -1]) {
                 const ox = e.ux * .06 * side, oz = e.uz * .06 * side;
-                const a = [px + ox + e.nx * .15, pz + oz + e.nz * .15], c2 = [px + ox + e.nx * 1.0, pz + oz + e.nz * 1.0];
+                const a = [px + ox + e.nx * .15, pz + oz + e.nz * .15], c2 = [px + ox + e.nx * .95, pz + oz + e.nz * .95];
                 const [A, C] = side > 0 ? [c2, a] : [a, c2];
-                sign.quad([A[0], y0, A[1]], [A[0], y1, A[1]], [C[0], y1, C[1]], [C[0], y0, C[1]], [e.ux * side, 0, e.uz * side], [[u0, .503], [u0, .997], [u1, .997], [u1, .503]]);
+                sign.quad([A[0], y0, A[1]], [A[0], y1, A[1]], [C[0], y1, C[1]], [C[0], y0, C[1]], [e.ux * side, 0, e.uz * side], [[u0, vb], [u0, vt], [u1, vt], [u1, vb]]);
               }
             }
-          }
+          });
         });
       }
 

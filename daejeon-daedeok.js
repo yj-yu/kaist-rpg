@@ -38,6 +38,20 @@
     }
     return out;
   }
+  /* Landmark name on the wall whose outward normal scores highest by pick(e) (longer walls win ties).
+     y is height above the ground floor. */
+  function sign(c, key, text, pick, y, h, ink, bg) {
+    const S = window.KaistDaejeonSigns;
+    if (!S) return;
+    let best = null, score = -Infinity;
+    for (const e of walls(c.p)) {
+      const v = pick(e) + Math.min(e.len, 60) / 600;
+      if (e.len > text.length * h * .9 && v > score) { score = v; best = e; }
+    }
+    if (!best) return;
+    S.add({key, x: best.x + best.ux * best.len / 2 + best.nx * .45, z: best.z + best.uz * best.len / 2 + best.nz * .45,
+      y: c.grade + y, nx: best.nx, nz: best.nz, h, text, ink, bg});
+  }
   // A vertical panel on wall e from s0 to s1 metres along it, y0..y1, pushed d out.
   function face(f, e, s0, s1, y0, y1, d, color) {
     if (s1 - s0 < .02 || y1 - y0 < .02) return;
@@ -203,7 +217,8 @@
     floors, floor: 3.7, lobby: 4.2, wall: 0xecebe6, glass: 0x6b4a34, frame: 0x8e6a4e, win: [.28, .8], winW: .78, bay: 3.4,
     base: 0xb9b6ae, roof: 0x9d9a93, slab: {over: 1.5, thick: .9, color: 0xc8c4bb}
   });
-  models["kr:77:270:271"] = {name: "대덕구청 본관", en: "Daedeok-gu Office", at: [36.346684, 127.415333], floors: 3, height: 13.3, build: gucheong(3)};
+  models["kr:77:270:271"] = {name: "대덕구청 본관", en: "Daedeok-gu Office", at: [36.346684, 127.415333], floors: 3, height: 13.3,
+    build: c => { const top = gucheong(3)(c); sign(c, "daedeok-gucheong", "대덕구청", e => e.nz, 12.6, 1.6, "#1d3f73", null); return top; }};
   // 남쪽 동(의회 쪽): 거리뷰 gucheong-3에서 담 너머로 보이는 흰 벽, 깊은 지붕판 건물. 지도에는 8층 29.5 m.
   models["kr:77:270:298"] = {name: "대덕구청 남쪽 동", en: "Daedeok-gu Office south wing", at: [36.346305, 127.415385], floors: 3, height: 13.3, build: gucheong(3)};
   models["kr:77:270:252"] = {name: "대덕구청 본관 2동", en: "Daedeok-gu Office annex", at: [36.347018, 127.415404], floors: 3, height: 13.3, build: gucheong(3)};
@@ -229,13 +244,24 @@
       face(f, e, 0, e.len, h - .9, h - .55, .5, 0x2b5ca8); // 하역구 위 얕은 차양
     }
   }, opt));
+  // 건축물대장 표제부(PR #162 자료): kr:75:268:11은 지상 1층 9.1 m(2013년 사용승인). 1층 건물은 1층을 높게.
   for (const [id, at, floors, name] of [
-    ["kr:75:268:12", [36.357508, 127.405882], 2, "수산 경매동"], ["kr:75:268:11", [36.357887, 127.40657], 2, "수산 경매동"],
+    ["kr:75:268:12", [36.357508, 127.405882], 2, "수산 경매동"], ["kr:75:268:11", [36.357887, 127.40657], 1, "수산 경매동"],
     ["kr:75:267:88", [36.358964, 127.405315], 2, "양파 경매동"], ["kr:75:268:3", [36.35842, 127.406049], 2, "경매동"],
     ["kr:75:268:4", [36.358438, 127.407312], 2, "경매동"], ["kr:75:267:78", [36.35963, 127.406551], 2, "채소 경매동"],
     ["kr:75:267:89", [36.358886, 127.406659], 3, "복합상가동"]]) {
+    const lobby = floors === 1 ? 6.7 : 5.4;
     models[id] = {name: "오정농수산물도매시장 " + name, en: "Ojeong Agricultural Wholesale Market", at, floors,
-      height: 5.4 + (floors - 1) * 4.6 + 2.4, build: hall(floors)};
+      height: lobby + (floors - 1) * 4.6 + 2.4, build: id === "kr:75:267:89" ? marketFront(floors) : hall(floors, {lobby})};
+  }
+  /* 복합상가동은 도로 쪽(가장 동쪽을 보는 긴 벽) 지붕 띠에 시장 이름. 공용 간판 도구(daejeon-landmark-signs.js). */
+  function marketFront(floors) {
+    const base = hall(floors);
+    return c => {
+      const top = base(c);
+      sign(c, "daedeok-market", "오정농수산물도매시장", e => e.nx, 5.4 + (floors - 1) * 4.6 + 1.2, 1.5, "#ffffff", null);
+      return top;
+    };
   }
   heights["kr:75:268:6"] = {name: "오정농수산물도매시장 저온저장고", at: [36.358326, 127.405185], floors: 2, height: 9};
   /* 축산물도매시장(옛 창고동): 거리뷰 market-3(2025-03-12, 36.360047,127.404612, 방위 218, 258) 회색
@@ -246,12 +272,13 @@
   /* ---------- 법동 관공서 ----------
      대전지방국세청: 거리뷰 daedeok-beop-1(2025-09-02, 36.371589,127.426429, 방위 34~114) 회색 석재 판상형
      8개 층 창 격자, 가운데 세로 유리 띠, 앞쪽 붉은 벽돌 저층동. 지도에는 6층 22 m. */
-  models["kr:79:265:4"] = {name: "대전지방국세청", en: "Daejeon Regional Tax Office", at: [36.371845, 127.427506], floors: 8, height: 31.5,
-    build: c => block(c, {floors: 8, floor: 3.75, lobby: 5.25, wall: 0xcdd0cf, glass: 0x52626c, frame: 0xe2e3e0, bay: 2.7, winW: .58, win: [.3, .82],
+  models["kr:79:265:4"] = {name: "대전지방국세청", en: "Daejeon Regional Tax Office", at: [36.371845, 127.427506], floors: 7, height: 34.7,
+    build: c => block(c, {floors: 7, floor: 4.6, lobby: 6, wall: 0xcdd0cf, glass: 0x52626c, frame: 0xe2e3e0, bay: 2.7, winW: .58, win: [.3, .82],
       band: 0xa9aba9, base: 0x8d8f8d, roof: 0x9a9c99, parapet: 1.1, cap: 0xa3a5a3,
       skip: (j, k, n) => n > 6 && Math.abs(j - (n - 1) / 2) < .6 && k > 0,
-      decorate: (f, e, top) => { if (e.len > 25) face(f, e, e.len / 2 - 1.3, e.len / 2 + 1.3, 5.25, top + .6, .04, 0x3e5868); }})};
-  /* 대전보훈병원 앞동: 거리뷰 daedeok-bohun-1(2026-10-15, 36.367625,127.428273, 방위 331~51) 흰 판넬 벽,
+      decorate: (f, e, top) => { if (e.len > 25) face(f, e, e.len / 2 - 1.3, e.len / 2 + 1.3, 6, top + .6, .04, 0x3e5868); }})};
+  /* 근로복지공단 대전병원(OSM 면 이름은 "대전보훈병원"이지만 건축물대장 표제부 이름과 거리뷰 daedeok-beop-3
+     간판은 근로복지공단 대전병원). kr:79:265:44는 대장 지상 3층 16.2 m(1998년). 앞동: 거리뷰 daedeok-bohun-1(2026-10-15, 36.367625,127.428273, 방위 331~51) 흰 판넬 벽,
      층마다 가로 창 띠, 붉은 철골 장식 기둥이 일정 간격. */
   const bohun = c => block(c, {floors: 5, floor: 3.4, lobby: 4.4, wall: 0xedeeec, glass: 0x7f9fb6, frame: 0xd9dcdc, bay: 3.3, winW: .82, win: [.35, .78],
     band: 0xdfe1e1, base: 0x9aa0a3, roof: 0xa7aaa9, parapet: .9, cap: 0xd5d8d8,
@@ -262,8 +289,10 @@
         for (let y = 3.5; y < 18; y += 3.4) face(f, e, s - .7, s + .7, y, y + .45, .34, 0x8f2d26);
       }
     }});
-  models["kr:79:265:55"] = {name: "대전보훈병원", en: "Daejeon Veterans Hospital", at: [36.368602, 127.428518], floors: 5, height: 18.9, build: bohun};
-  models["kr:79:265:44"] = {name: "대전보훈병원", en: "Daejeon Veterans Hospital", at: [36.369423, 127.428014], floors: 5, height: 18.9, build: bohun};
+  models["kr:79:265:55"] = {name: "근로복지공단 대전병원", en: "COMWEL Daejeon Hospital", at: [36.368602, 127.428518], floors: 5, height: 18.9, build: bohun};
+  models["kr:79:265:44"] = {name: "근로복지공단 대전병원", en: "COMWEL Daejeon Hospital", at: [36.369423, 127.428014], floors: 3, height: 16.1,
+    build: c => block(c, {floors: 3, floor: 4.6, lobby: 6, wall: 0xedeeec, glass: 0x7f9fb6, frame: 0xd9dcdc, bay: 3.3, winW: .82, win: [.35, .78],
+      band: 0xdfe1e1, base: 0x9aa0a3, roof: 0xa7aaa9, parapet: .9, cap: 0xd5d8d8})};
 
   /* ---------- 한남대학교(오정동) ----------
      거리뷰 daedeok-hannam-8(2026-10-20, 36.355283,127.420908, 방위 312~32) 대학본부 인돈기념관: 붉은 벽돌
@@ -315,6 +344,69 @@
     models[id] = {name: "한남대학교 " + name, en: "Hannam University", at: [lat, lon], floors: 7, height: 5 + 6 * 3.9 + 1.2, build: modern(7)};
   models["kr:78:269:12"] = {name: "한남대학교 학술정보관", en: "Hannam University Library", at: [36.352727, 127.423308], floors: 6, height: 5 + 5 * 3.9 + 1.2,
     build: modern(6, {wall: 0xdedfdc, glass: 0x4d6274, winW: .6, bay: 2.6, band: null, ground: null, frame: 0xbfc3c5})};
+
+  /* ---------- 법동전통시장 아케이드 ----------
+     OSM 지붕 면(way 1123123774, building=roof)은 폭 약 7 m 남북 골목 210 m와 동서 골목 50 m가 엇갈린 십자.
+     지도 타일에는 건물이 없어 타일 층(KaistDaejeonLayers)으로 그린다. 반투명 둥근 지붕, 철골 기둥과 아치는
+     전통시장 아케이드의 일반 모양(거리뷰 daedeok-beop-5, 2025-09-04, 36.365816,127.43227 입구 쪽 상가 줄).
+     두 골목의 가운데 선(위도, 경도)과 폭. */
+  const ARCADES = [
+    {a: [36.367122, 127.431439], b: [36.365232, 127.431969], w: 7.2},
+    {a: [36.366114, 127.431506], b: [36.366214, 127.432071], w: 7}
+  ];
+  const project = ([lat, lon]) => [(lon - 127.361) * 111320 * Math.cos(36.37 * Math.PI / 180), (36.37 - lat) * 110574];
+  window.KaistDaejeonLayers = window.KaistDaejeonLayers || [];
+  window.KaistDaejeonLayers.push({
+    name: "daedeok-arcade",
+    build({K, T, tx, tz, hAt, size}) {
+      const mine = ARCADES.map(r => ({...r, A: project(r.a), B: project(r.b)}))
+        .filter(r => Math.floor((r.A[0] + r.B[0]) / 2 / size) === tx && Math.floor((r.A[1] + r.B[1]) / 2 / size) === tz);
+      if (!mine.length) return null;
+      const pos = [], nor = [], col = [], idx = [];
+      const C = hex => [(hex >> 16 & 255) / 255, (hex >> 8 & 255) / 255, (hex & 255) / 255];
+      function quad(p, n, hex) {
+        const i = pos.length / 3, c = C(hex);
+        for (const q of p) { pos.push(...q); nor.push(...n); col.push(...c); }
+        idx.push(i, i + 1, i + 2, i, i + 2, i + 3, i, i + 2, i + 1, i, i + 3, i + 2); // 두 면 모두
+      }
+      for (const r of mine) {
+        const [ax, az] = r.A, [bx, bz] = r.B, len = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / len, uz = (bz - az) / len;
+        const nx = uz, nz = -ux, half = r.w / 2, eave = 6.2, crown = 8.4, seg = 8;
+        const steps = Math.max(1, Math.round(len / 6));
+        for (let k = 0; k < steps; k++) {
+          const s0 = len * k / steps, s1 = len * (k + 1) / steps;
+          const g0 = hAt(ax + ux * s0, az + uz * s0), g1 = hAt(ax + ux * s1, az + uz * s1);
+          for (let j = 0; j < seg; j++) {
+            const t0 = j / seg, t1 = (j + 1) / seg;
+            const off = t => -half + r.w * t, rise = t => eave + (crown - eave) * Math.sin(Math.PI * t);
+            const P = (s, g, t) => [ax + ux * s + nx * off(t), g + rise(t), az + uz * s + nz * off(t)];
+            const tm = (t0 + t1) / 2, ny = Math.cos(Math.atan2((crown - eave) * Math.PI * Math.cos(Math.PI * tm), r.w));
+            quad([P(s0, g0, t0), P(s1, g1, t0), P(s1, g1, t1), P(s0, g0, t1)], [0, ny, 0], 0xcfdde4);
+          }
+          // 기둥 두 개와 아치 보.
+          for (const side of [-1, 1]) {
+            const px = ax + ux * s0 + nx * side * half, pz = az + uz * s0 + nz * side * half;
+            for (const [dx, dz] of [[ux, uz], [nx, nz]])
+              quad([[px - dx * .12, g0, pz - dz * .12], [px + dx * .12, g0, pz + dz * .12], [px + dx * .12, g0 + eave, pz + dz * .12], [px - dx * .12, g0 + eave, pz - dz * .12]], [-dz, 0, dx], 0x6f7880);
+          }
+          for (let j = 0; j < seg; j++) {
+            const t0 = j / seg, t1 = (j + 1) / seg, off = t => -half + r.w * t, rise = t => eave + (crown - eave) * Math.sin(Math.PI * t);
+            const P = (t, d) => [ax + ux * (s0 + d) + nx * off(t), g0 + rise(t) - .05, az + uz * (s0 + d) + nz * off(t)];
+            quad([P(t0, -.1), P(t1, -.1), P(t1, .1), P(t0, .1)], [0, -1, 0], 0x5f676e);
+          }
+        }
+      }
+      const g = new T.BufferGeometry();
+      g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+      g.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));
+      g.setAttribute("color", new T.Float32BufferAttribute(col, 3));
+      g.setIndex(idx);
+      g.computeBoundingSphere();
+      const mesh = new T.Mesh(g, new T.MeshStandardMaterial({vertexColors: true, roughness: .6, transparent: true, opacity: .82, side: T.FrontSide}));
+      mesh.name = "daedeok-beopdong-arcade";
+      return {mesh};
+    }
+  });
 
   (window.KaistCityOverrides || (window.KaistCityOverrides = [])).push({district: "daedeok", models, heights});
   if (window.KaistDaejeonModels) window.KaistDaejeonModels.register({models, heights});
