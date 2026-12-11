@@ -22,7 +22,7 @@ const approx=(a,b,eps=2e-3)=>assert.ok(Math.abs(a-b)<=eps,JSON.stringify({a,b,ep
   assert.throws(()=>api.decode(new ArrayBuffer(10)),/header/);
   assert.equal(dem.elevation(info.bounds[2]+1,info.bounds[3]),null);
   const campus=JSON.parse(file("campus.json")), {grid}=JSON.parse(file("content/districts/map.json"));
-  const [west,north,east,south]=grid.bounds,base=Math.floor(Math.min(...campus.hm.v));
+  const [west,north,east,south]=grid.bounds,base=campus.hm.base ?? Math.floor(Math.min(...campus.hm.v));
   assert.equal(base,35);
   const campusHeight=(x,z)=>10+.0002*x+.002*z;
   const K={T,BASE:base,bounds:grid.bounds,D:{hm:{n:grid.cols,rows:grid.rows}},hAt:campusHeight};

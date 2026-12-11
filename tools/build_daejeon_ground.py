@@ -31,6 +31,8 @@ KX, KZ, LON0, LAT0 = 111320 * math.cos(math.radians(36.37)), 110574, 127.361, 36
 URL = 'https://copernicus-dem-30m.s3.amazonaws.com/{0}/{0}.tif'
 TILE = 'Copernicus_DSM_COG_10_N{:02d}_00_E{:03d}_00_DEM'
 TREE, SHRUB, BUILT, WATER = 10, 20, 50, 80
+CAMPUS = os.path.join(ROOT, 'campus.json')
+DISTRICTS = os.path.join(ROOT, 'content', 'districts', 'map.json')
 CANOPY = 7.5  # 숲 칸 수관 높이(m). 개발 중 FABDEM 숲 칸 평균 차이로 맞춘 값. canopyEstimate는 참고용.
 
 # 검증 지점: (이름, 위도, 경도, 실제 해발 근사 m 또는 None, 종류)
@@ -87,13 +89,14 @@ def building_mask(index, shape, step, x0, z0, fine=5, grow=2.0):
     k = step // fine
     img = Image.new('L', (cols * k, rows * k), 0)
     draw = ImageDraw.Draw(img)
-    for key in index['keys']:
-        tile = json.load(open(os.path.join(DIR, 'tiles', key + '.json')))
-        for b in tile.get('b', []):
-            # 격자점 (i, j)가 칸 중심이 되도록 반 칸 민다.
-            pts = [((x - x0) / fine + k / 2, (z - z0) / fine + k / 2) for x, z in b['p']]
-            if len(pts) >= 3:
-                draw.polygon(pts, fill=255)
+    feet = [b for key in index['keys'] for b in json.load(open(os.path.join(DIR, 'tiles', key + '.json'))).get('b', [])]
+    # 캠퍼스와 궁동, 어은동 건물은 타일이 아니라 campus.json, content/districts/map.json에 있다.
+    feet += json.load(open(CAMPUS))['b'] + json.load(open(DISTRICTS))['b']
+    for b in feet:
+        # 격자점 (i, j)가 칸 중심이 되도록 반 칸 민다.
+        pts = [((x - x0) / fine + k / 2, (z - z0) / fine + k / 2) for x, z in b['p']]
+        if len(pts) >= 3:
+            draw.polygon(pts, fill=255)
     fine_mask = np.array(img) > 0
     r = int(round(grow / fine))
     yy, xx = np.mgrid[-r:r + 1, -r:r + 1]
@@ -162,6 +165,114 @@ def ground(dsm, cover, bfrac, step, window=11, pct=15, final=2.0):
     return surface.astype(np.float32), canopy, canopy_used, open_land
 
 
+def bilinear(grid, b, step, xs, zs):
+    X, Z = np.meshgrid((np.asarray(xs) - b[0]) / step, (np.asarray(zs) - b[1]) / step)
+    return ndimage.map_coordinates(grid, [Z, X], order=1, mode='nearest')
+
+
+def write_preserved(dtm, dsm, b, step):
+    """캠퍼스(campus.json hm, 161x161)와 궁동, 어은동(districts map.json dm) 격자를 같은 맨땅 면에서 다시 뽑는다.
+    도심 격자와 같은 면이라 경계가 이어진다. 게임 기준 높이(hm.base)는 예전 값으로 고정해 실내 층, 소품 높이가 그대로다."""
+    text = open(CAMPUS, encoding='utf-8').read()
+    campus = json.loads(text)
+    hm = campus['hm']
+    n = hm['n']
+    x0, z0, x1, z1 = campus['bounds']
+    base = hm.get('base', math.floor(min(hm['v'])))
+    town_text = open(DISTRICTS, encoding='utf-8').read()
+    town = json.loads(town_text)
+    g = town['grid']
+    bx0, bz0, bx1, bz1 = g['bounds']
+    gx, gz = np.linspace(bx0, bx1, g['cols']), np.linspace(bz0, bz1, g['rows'])
+    full = bilinear(dtm, b, step, gx, gz)
+    lift, found = overpass_lift(campus['r'] + town['r'], dsm, dtm, b, step, gx, gz)
+    full = full + lift
+    print(f'overpasses: {found} crossings, max lift {lift.max():.1f} m')
+    grid = full[g['top']:g['top'] + n, g['left']:g['left'] + n]
+    assert abs(gx[g['left']] - x0) < .5 and abs(gz[g['top']] - z0) < .5 and abs(gx[g['left'] + n - 1] - x1) < .5
+    # 갑천 물길처럼 기준보다 낮은 땅은 게임 y가 음수일 뿐 그대로 쓴다.
+    new_hm = {'n': n, 'base': base, 'v': [round(float(v), 1) for v in grid.flatten()]}
+    start = text.index('"hm":{')
+    end = text.index('}', text.index(']', start)) + 1
+    text = text[:start] + '"hm":' + json.dumps(new_hm, separators=(',', ':')) + text[end:]
+    json.loads(text)
+    open(CAMPUS, 'w', encoding='utf-8').write(text)
+    inner = np.zeros(full.shape, bool)
+    inner[g['top']:g['top'] + n, g['left']:g['left'] + n] = True
+    dm = [int(v) for v in np.rint(full[~inner] * 10)]
+    if len(dm) != len(g['dm']):
+        raise ValueError('district grid size changed')
+    start = town_text.index('"dm":[')
+    end = town_text.index(']', start) + 1
+    town_text = town_text[:start] + '"dm":' + json.dumps(dm, separators=(',', ':')) + town_text[end:]
+    json.loads(town_text)
+    open(DISTRICTS, 'w', encoding='utf-8').write(town_text)
+    print(f'campus ground {grid.min():.1f}..{grid.max():.1f} m (base {base}), districts {full.min():.1f}..{full.max():.1f} m')
+
+
+MAJOR = {'motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link',
+         'primary_link', 'secondary_link', 'tertiary_link'}
+UNDER = {'cycleway', 'footway', 'path', 'track', 'residential', 'service', 'unclassified', 'living_street', 'waterway'}
+
+
+def _cross(p, q, r, s):
+    """선분 pq와 rs의 교점(끝점 공유 제외)."""
+    d = (q[0] - p[0]) * (s[1] - r[1]) - (q[1] - p[1]) * (s[0] - r[0])
+    if abs(d) < 1e-9:
+        return None
+    t = ((r[0] - p[0]) * (s[1] - r[1]) - (r[1] - p[1]) * (s[0] - r[0])) / d
+    u = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d
+    return t if 1e-3 < t < 1 - 1e-3 and 1e-3 < u < 1 - 1e-3 else None
+
+
+def overpass_lift(ways, dsm, dtm, b, step, xs, zs):
+    """캠퍼스, 궁동, 어은동에서 큰길이 꼭짓점을 나누지 않고 자전거길, 산책로, 물길 위를 지나는 곳(입체 교차)을
+    찾아, DSM에 보이는 다리 높이(자전거길, 산책로, 물길 위는 적어도 3.5 m)만큼 큰길 양 끝(교대)을 올리고 둘레로 경사를 둔다. 맨땅 면은 다리를 지우므로
+    길마다 높이를 따로 잡는 게임(campus-roads.js의 길 단면)이 아랫길과 윗길을 다시 가를 수 있게 한다."""
+    lift = np.zeros((len(zs), len(xs)))
+    X, Z = np.meshgrid(xs, zs)
+    major = [w for w in ways if w.get('t') in MAJOR and not w.get('tu')]  # tu=1은 지하차도
+    under = [w for w in ways if w.get('t') in UNDER]
+    sample = lambda g, x, z: float(ndimage.map_coordinates(g, [[(z - b[1]) / step], [(x - b[0]) / step]], order=1)[0])
+    found = 0
+    for w in major:
+        P = w['p']
+        verts = {tuple(v) for v in P}
+        for k in range(len(P) - 1):
+            p, q = P[k], P[k + 1]
+            L = math.hypot(q[0] - p[0], q[1] - p[1])
+            for o in under:
+                if verts & {tuple(v) for v in o['p']}:
+                    continue
+                for m in range(len(o['p']) - 1):
+                    t = _cross(p, q, o['p'][m], o['p'][m + 1])
+                    if t is None:
+                        continue
+                    cx, cz = p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t
+                    deck = np.median([sample(dsm, p[0] + (q[0] - p[0]) * (t + e / max(L, 1)), p[1] + (q[1] - p[1]) * (t + e / max(L, 1)))
+                                      for e in (-12, -6, 0, 6, 12)])
+                    h = min(8.0, deck - sample(dtm, cx, cz))
+                    # 자전거길, 산책로, 물길을 건너는 곳은 다리다. 30 m 자료가 좁은 다리를 뭉개도 사람이 지나갈 3.5 m는 둔다.
+                    if o.get('t') in ('cycleway', 'footway', 'path', 'waterway') and not o.get('tu'):
+                        h = max(h, 3.5)
+                    if h < 2.0:
+                        continue
+                    found += 1
+                    print(f"  overpass {w.get('n') or w.get('t')} over {o.get('n') or o.get('t')} at {cx:.0f},{cz:.0f}: {h:.1f} m")
+                    # 다리 바닥은 양 끝 높이를 잇는다(campus-roads.js). 아랫길이 지나는 가운데는 맨땅 그대로 두고
+                    # 큰길 양 끝(교대)만 h만큼 올려 경사로를 만든다.
+                    for end in (P[0], P[-1]):
+                        gap = math.hypot(end[0] - cx, end[1] - cz)
+                        if gap < 12:
+                            continue
+                        full_r = 6.0
+                        reach = float(np.clip(gap - 10, full_r + 4, full_r + 30 + 6 * h))
+                        dist = np.hypot(X - end[0], Z - end[1])
+                        a = np.clip(1 - (dist - full_r) / (reach - full_r), 0, 1)
+                        lift = np.maximum(lift, h * a * a * (3 - 2 * a))
+    return lift, found
+
+
 def decode(rgb):
     return ((rgb[..., 0].astype(np.int32) * 256 + rgb[..., 1]) - 32768) / 10.0
 
@@ -216,6 +327,7 @@ def main():
     if a.dry_run:
         np.save('/tmp/dtm.npy', dtm)
         return
+    write_preserved(dtm, dsm, b, step)
     path = os.path.join(DIR, t['file'])
     Image.fromarray(encode(dtm)).save(path, optimize=True)
     t['rev'] = hashlib.sha256(open(path, 'rb').read()).hexdigest()[:10]
