@@ -29,6 +29,7 @@
     sitcom: { ev: "sitcomEnd", ok: e => e?.fresh, pts: 15, ic: "🎬", n: ["시트콤 새 결말", "New sitcom ending"] },
     radio: { ev: "radioRead", pts: 10, ic: "📻", n: ["라디오 사연", "Radio letter"] },
     visit: { ev: "visit", ok: e => e?.first, pts: 15, ic: "🏛️", n: ["새 건물 발견", "Discover a building"] },
+    lecture: { ev: "lecture", pts: 15, ic: "🎓", n: ["강의 듣기", "Attend a lecture"] },
     level: { ev: "levelup", pts: 30, ic: "⬆️", n: ["레벨업", "Level up"] }
   };
   const THEMES = [
@@ -38,7 +39,7 @@
       titles: [["연못가 산책러", "Pondside Stroller"], ["밤하늘 관찰자", "Night Sky Watcher"], ["캠퍼스 사진가", "Campus Photographer"], ["연못과 별의 주인", "Keeper of Ponds and Stars"]] },
     { id: "mystery", ic: "🕵️", n: ["수수께끼의 학기", "A Semester of Mysteries"], fav: ["legend", "clue", "mystery", "sitcom"],
       titles: [["소문 수집가", "Rumor Collector"], ["괴담 탐정", "Legend Detective"], ["캠퍼스 명탐정", "Campus Sleuth"], ["수수께끼 해결사", "Mystery Solver"]] },
-    { id: "fest", ic: "🎪", n: ["축제와 도전의 학기", "A Semester of Fests and Challenges"], fav: ["festival", "daily", "bingo", "role", "level"],
+    { id: "fest", ic: "🎪", n: ["축제와 도전의 학기", "A Semester of Fests and Challenges"], fav: ["festival", "daily", "bingo", "role", "level", "lecture"],
       titles: [["축제 구경꾼", "Festival Goer"], ["도전 중독", "Challenge Addict"], ["빙고 장인", "Bingo Artisan"], ["축제의 주인공", "Star of the Festival"]] }
   ];
   let S = { sem: -1, pts: 0, tier: 0, day: -1, today: 0, titles: [], log: {} };
