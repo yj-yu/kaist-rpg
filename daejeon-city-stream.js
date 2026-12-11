@@ -69,7 +69,7 @@
   }
 
   // Keep terrain-relative walls and roofs in a single draw. Near roofs use their source contours.
-  function tileMesh(T, chunk, fine, heightAt, material, facades) {
+  function tileMesh(T, chunk, fine, heightAt, material, facades, deck) {
     const positions=[],colors=[];
     const walls=facades?[]:null;
     const wall=new T.Color(),roof=new T.Color(),roadColor=new T.Color(0x656b70);
@@ -96,7 +96,7 @@
       }
     }
     for(const road of chunk.r){
-      if(!roadVisible(road,fine))continue;
+      if(!roadVisible(road,fine) || (deck && deck.ids.has(road.id)))continue;
       const half=road.tags.width/2;
       if(!(half>0))continue;
       const pts=road.p;
@@ -134,6 +134,10 @@
           a=c;b=d;
         }
       }
+    }
+    if(deck){
+      for(const value of deck.positions)positions.push(value);
+      for(const value of deck.colors)colors.push(value);
     }
     const geo=new T.BufferGeometry();
     geo.setAttribute("position",new T.Float32BufferAttribute(positions,3));
@@ -185,19 +189,36 @@
     let joins=null,joinsDirty=false,joinBuildMs=0;
     function clearJoins(){if(joins){group.remove(joins);joins.geometry.dispose();joins=null;}}
 
-    const roadCells=new Map(),roadEnds=new Map();
+    const roadCells=new Map(),roadEnds=new Map(),deckTiles=new Set();
+    const roads=window.KaistDaejeonRoads;
+    function walkHeightAt(x,z,previous){
+      const ground=heightAt(x,z);
+      for(const tile of deckTiles){
+        if(tile.lod!=="near")continue;
+        const hit=tile.deck.at(x,z);
+        if(hit)return roads.walkHeight(ground,hit.surfaceY,previous);
+      }
+      return ground;
+    }
     function indexRoads(tile,add){
       if(add){
         tile.driveSegments=[];
+        const bridges=roads?.auditedBridge ? tile.chunk.r.filter(roads.auditedBridge) : [];
+        if(bridges.length && roads?.roadData){
+          tile.deck=roads.roadData(K.T,bridges,heightAt,false);
+          tile.deck.ids=new Set(bridges.map(road=>road.id));
+          deckTiles.add(tile);
+        }
         for(const road of tile.chunk.r){
-          // The source flags identify bridges, tunnels and other non-ground runs.
-          if(road.sourceFlags!==0 || !(road.tags?.width>=3))continue;
+          const bridge=!!tile.deck && tile.deck.ids.has(road.id);
+          if((road.sourceFlags!==0 && !bridge) || !(road.tags?.width>=3))continue;
           for(let i=1;i<road.p.length;i++){
             const [ax,az]=road.p[i-1],[bx,bz]=road.p[i],dx=bx-ax,dz=bz-az,len2=dx*dx+dz*dz;
-            if(len2)tile.driveSegments.push({tile,ax,az,dx,dz,len2,half:road.tags.width/2,id:road.id,a:ax+","+az,b:bx+","+bz});
+            if(len2)tile.driveSegments.push({tile,bridge,ax,az,dx,dz,len2,half:road.tags.width/2,id:road.id,a:ax+","+az,b:bx+","+bz});
           }
         }
       }
+      if(!add)deckTiles.delete(tile);
       for(const seg of tile.driveSegments){
         const {ax,az,dx,dz,half}=seg;
         for(const end of [seg.a,seg.b]){
@@ -217,12 +238,16 @@
         }
       }
     }
-    function driveRoadAt(x,z,preferredId){
+    function driveRoadAt(x,z,preferredId,previous){
       const candidates=roadCells.get(cellKey(x,z));
       if(!candidates)return null;
       let best=null,distance=Infinity;
       for(const seg of candidates){
         if(seg.tile.lod!=="near")continue;
+        if(seg.bridge){
+          const hit=seg.tile.deck.at(x,z);
+          if(!hit || roads.walkHeight(heightAt(x,z),hit.surfaceY,previous)!==hit.surfaceY)continue;
+        }
         const {ax,az,dx,dz,len2,half}=seg;
         let t=((x-ax)*dx+(z-az)*dz)/len2;
         // Join adjoining source segments across bends and tile boundaries.
@@ -307,7 +332,7 @@
               if(tile.ground)group.add(tile.ground);
             }
             const fine=lod==="near";
-            const mesh=tileMesh(K.T,tile.chunk,fine,heightAt,fine && near ? near.material : material, fine && facades);
+            const mesh=tileMesh(K.T,tile.chunk,fine,heightAt,fine && near ? near.material : material, fine && facades,tile.deck);
             mesh.name="daejeon-"+tile.id+"-"+lod;
             if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
             tile.mesh=mesh;tile.lod=lod;group.add(mesh);builds++;joinsDirty=true;
@@ -381,7 +406,7 @@
       pump();
     }
     return {
-      manifest,update,driveRoadAt,footprintBuildingAt,overlapsLegacyBuilding:mask.overlapsBuilding,whenIdle:()=>new Promise(resolve=>{waiters.push(resolve);signalIdle();}),
+      manifest,update,walkHeightAt,driveRoadAt,footprintBuildingAt,overlapsLegacyBuilding:mask.overlapsBuilding,whenIdle:()=>new Promise(resolve=>{waiters.push(resolve);signalIdle();}),
       readyAt(x,z){const c=cellAt(x,z);return !!c && resident.get(c.tx+","+c.tz)?.lod==="near";},
       buildingAt(x,z){
         for(const b of cells.get(cellKey(x,z))||[])if(contains(b.p,x,z))return b;
