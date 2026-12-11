@@ -32,6 +32,7 @@
     busk: { ev: "busk", pts: 20, ic: "🎸", n: ["버스킹", "Busking"] },
     worldev: { ev: "worldEvent", pts: 25, ic: "⏰", n: ["월드 이벤트", "World event"] },
     chosung: { ev: "chosungRight", pts: 6, ic: "🔤", n: ["초성 퀴즈 정답", "Name quiz answer"] },
+    quiz: { ev: "lectureQuiz", pts: 40, ic: "📝", n: ["주간 쪽지시험", "Weekly quiz"] },
     lecture: { ev: "lecture", pts: 15, ic: "🎓", n: ["강의 듣기", "Attend a lecture"] },
     level: { ev: "levelup", pts: 30, ic: "⬆️", n: ["레벨업", "Level up"] }
   };

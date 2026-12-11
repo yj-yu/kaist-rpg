@@ -3,7 +3,8 @@
    - 그 건물 카드가 열리면 "🎓 강의 듣기: 과목 n강" 단추. 개념 카드 → 🙋 질문하기(실생활 고리) → 확인 문제 하나.
      맞히면 25 XP, 틀리면 8 XP(하루 강의 4번까지 XP, 그 뒤는 복습). 과목 8강을 다 들으면 수료(60 XP).
    - 📒 수강 노트(내 생활): 과목별 진도, 배운 개념 제목. 노트에서 과목을 눌러 그 건물로 길 안내.
-   저장 localStorage "kaist.lectures.v1" {done:{lessonId:1|2}, next:{course:i}, day, today, grads:[]}
+   저장 localStorage "kaist.lectures.v1" {done:{lessonId:1|2}, next:{course:i}, day, today, grads:[], qw, qs}
+   - 📝 주간 쪽지시험: 배운 개념 셋, 맞힌 수 x 20 XP, 게임 7일에 한 번(수강 노트에서).
    API: KRPG.lectures = {load(), open(courseId), note(), coursesAt(code), answer(i), state}  끄기: ?lectures=0 */
 (function () {
   "use strict";
@@ -118,11 +119,45 @@
           if (learned.length) li.append(el("small", null, learned.join(", ")));
           ul.append(li);
         }
-        parts.push(ul); frame(parts);
+        const wk = weekNo(), learned = Object.keys(S.done).length;
+        const qb = el("div", "opts");
+        qb.append(btn(S.qw === wk ? L(`📝 이번 주 쪽지시험 끝 (${S.qs}/3)`, `📝 This week's quiz done (${S.qs}/3)`) : learned >= 3 ? L("📝 이번 주 쪽지시험 보기 (배운 개념 3문제)", "📝 Take this week's quiz (3 learned concepts)") : L("📝 쪽지시험은 개념 3개를 배우면 열려요", "📝 Quiz opens after 3 concepts"), () => { if (S.qw !== wk && learned >= 3) quiz(); }));
+        parts.push(qb, ul); frame(parts);
       });
+    }
+    // 주간 쪽지시험: 배운 개념 셋을 섞어서, 보기 순서도 섞는다. 맞힌 수 x 20 XP, 게임 7일에 한 번
+    const weekNo = () => Math.floor(day() / 7);
+    let qz = null;
+    function quiz() {
+      if (!D) return null;
+      const pool = []; for (const c of D) for (const l of c.L) if (S.done[l.id]) pool.push({ c, l });
+      if (pool.length < 3 || S.qw === weekNo()) return null;
+      const picks = pool.sort(() => Math.random() - 0.5).slice(0, 3).map(x => ({ ...x, order: [0, 1, 2].sort(() => Math.random() - 0.5) }));
+      qz = { picks, i: 0, right: 0 }; quizRender(); return qz.picks.map(x => x.l.id);
+    }
+    function quizRender(res) {
+      const x = qz.picks[qz.i], h = el("h2", null, `📝 ${L("쪽지시험", "Quiz")} ${qz.i + 1}/3`); h.id = "lec-title";
+      const parts = [h, el("p", "sub", `${x.c.e} ${F(x.c, "n")}, ${F(x.l, "t")}`), el("p", "say", F(x.l, "q"))];
+      if (res) parts.push(res);
+      const o = el("div", "opts"); x.order.forEach((oi, k) => o.append(btn(`${"ABC"[k]}. ${F(x.l, "o")[oi]}`, () => quizAnswer(oi)))); parts.push(o);
+      frame(parts);
+    }
+    function quizAnswer(oi) {
+      if (!qz) return null;
+      const x = qz.picks[qz.i], ok = oi === x.l.a; if (ok) qz.right++;
+      if (ok) S.done[x.l.id] = 2;
+      qz.i++;
+      const res = el("p", ok ? "ok" : "no", ok ? "⭕ " + L("정답", "Correct") : "❌ " + L(`정답: ${F(x.l, "o")[x.l.a]}`, `Answer: ${F(x.l, "o")[x.l.a]}`));
+      if (qz.i < 3) { quizRender(res); return ok; }
+      S.qw = weekNo(); S.qs = qz.right; save();
+      const xp = qz.right * 20; if (xp) K.rpg?.addXP?.(xp, L("쪽지시험", "Weekly quiz"));
+      K.emit("lectureQuiz", { right: qz.right });
+      const h = el("h2", null, "📝 " + L("쪽지시험 결과", "Quiz results")); h.id = "lec-title";
+      frame([h, res, el("p", "say", L(`${qz.right}/3 맞힘`, `${qz.right}/3 correct`) + (xp ? ` +${xp} XP` : "") + (qz.right === 3 ? L(" 만점!", " Perfect!") : "")), (() => { const o = el("div", "opts"); o.append(btn(L("📒 수강 노트", "📒 Course notes"), () => note())); return o; })()]);
+      qz = null; return ok;
     }
     if (K.addButton) K.addButton("lectures", "📒", L("수강 노트", "Course notes"), () => note());
     try { K.dock?.assign?.("lectures", "me"); } catch (e) {}
-    K.lectures = { load, open, note, coursesAt: code => coursesAt(code).map(c => c.id), answer, get current() { return cur && { course: cur.c.id, lesson: cur.l.id, a: cur.l.a }; }, get state() { return S; } };
+    K.lectures = { load, open, note, quiz, quizAnswer, get quizNow() { return qz && { id: qz.picks[qz.i]?.l.id, a: qz.picks[qz.i]?.l.a }; }, coursesAt: code => coursesAt(code).map(c => c.id), answer, get current() { return cur && { course: cur.c.id, lesson: cur.l.id, a: cur.l.a }; }, get state() { return S; } };
   });
 })();

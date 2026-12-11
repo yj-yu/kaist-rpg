@@ -32,6 +32,17 @@ module.exports = async ({ browser, base, out }) => {
   await page.evaluate(() => KRPG.lectures.note());
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${out}/lectures-note.png` });
+  const qids = await page.evaluate(() => KRPG.lectures.quiz());
+  if (!qids || qids.length !== 3) throw Error("quiz " + qids);
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/lectures-quiz.png` });
+  const xq = await page.evaluate(() => KRPG.rpg.state.xp);
+  await page.evaluate(() => { for (let i = 0; i < 3; i++) KRPG.lectures.quizAnswer(KRPG.lectures.quizNow.a); });
+  const xq2 = await page.evaluate(() => KRPG.rpg.state.xp);
+  if (xq2 - xq !== 60) throw Error("quiz xp " + (xq2 - xq));
+  if (await page.evaluate(() => KRPG.lectures.quiz())) throw Error("quiz twice");
+  await page.evaluate(() => KRPG.lectures.note());
+  await page.waitForTimeout(300);
   const rows = await page.$$eval("#lectures li", a => a.length);
   if (rows < 20) throw Error("rows " + rows);
   if (errs.length) throw Error("errors: " + errs.join(" | "));
