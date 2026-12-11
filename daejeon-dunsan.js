@@ -191,14 +191,83 @@
     }
   };
 
+  /* --- 갤러리아백화점 타임월드: 지상 12층, 1997년. 2020년 CA PLAN 리모델링으로 외벽 전체를 꽃잎 모양
+     강판 모듈 약 5,750개(최대 약 3 m)로 덮었다. 거리뷰 dunsan-08(2026-11-11, 36.350910,127.378110,
+     방위 0): 은백색 꽃잎 외피가 둥근 모서리를 감싸고, 위쪽 가운데에 성긴 격자 창, 꼭대기에 짙은
+     회색 띠와 Galleria 글자, 1층은 어두운 유리와 지하보도 입구. 꽃잎은 마름모 두 겹으로 줄인 표현. */
+  models["kr:70:269:61"] = {
+    name: "갤러리아 타임월드", en: "Galleria Timeworld", at: [36.351958, 127.378047], minHeight: 30, floors: 12, height: 68,
+    build(c) {
+      const H = 68, base = 6.5, band = H - 6, f = c.frame(0, 0, 0);
+      const skin = 0xd9dbdc, petal = 0xb4b8bc, light = 0xf1f2f2, open = 0x8b959b, crown = 0x6c7073;
+      c.walls(0, H, skin);
+      c.roof(H, 0x7b7f82);
+      for (const e of c.edges) {
+        c.edgePanel(e, .3, e.len - .3, 0, base, .05, 0x323a3e);
+        c.edgePanel(e, 0, e.len, band, H, .35, crown);
+        if (e.len < 3) continue;
+        const cols = Math.max(1, Math.round(e.len / 3.1)), pitch = e.len / cols, rise = 2.9;
+        const rows = Math.floor((band - base - .4) / rise);
+        // 남쪽 긴 면 위쪽 가운데 성긴 격자 구간.
+        const south = e.nz > .6 && e.len > 30;
+        if (south) c.edgePanel(e, e.len * .3, e.len * .72, base + (band - base) * .55, band - 2, .06, open);
+        const at = (s, y, d) => [e.x + e.ux * s + e.nx * d, y, e.z + e.uz * s + e.nz * d];
+        for (let r = 0; r < rows; r++) for (let k = 0; k < cols + (r % 2 ? 0 : -1); k++) {
+          const s = pitch * (k + (r % 2 ? .5 : 1)), y = base + .4 + rise * (r + .5);
+          const w = pitch * (.42 + .08 * ((k * 7 + r * 3) % 3)), h = rise * .5;
+          if (s - w < 0 || s + w > e.len) continue;
+          const dia = (scale, d, color) => f.quad([at(s, y - h * scale, d), at(s + w * scale, y, d), at(s, y + h * scale, d), at(s - w * scale, y, d)]
+            .map(([x, yy, z]) => [x, yy, z]), color, [e.nx, 0, e.nz]);
+          dia(1, .14, petal);
+          dia(.55, .2, light);
+        }
+        if (south) c.edgePanel(e, e.len * .42, e.len * .58, band + 1.6, band + 4.2, .45, 0xf4f4f2);
+      }
+      return H;
+    }
+  };
+
+  /* --- 대전을지대학교병원: 지상 16층, 2004년. 거리뷰 dunsan-09(2026-11-11, 36.355295,127.382922,
+     방위 270): 4층 높이 밝은 회색 석재 저층부에 청록 창틀 띠창, 동쪽 응급의료센터 차양(emc), 그 위
+     회색 판넬 탑에 청록 가로 띠와 양 끝 유리 계단실. 지도 외곽선은 단지 전체(107 x 86 m)라 탑의
+     자리와 크기는 거리뷰에서 어림한 값. */
+  models["kr:71:268:20"] = {
+    name: "대전을지대학교병원", en: "Eulji University Hospital Daejeon", at: [36.355283, 127.381971], minHeight: 20, floors: 16, height: 70,
+    build(c) {
+      const f = c.frame(0, 0, 0); // u=x(동), v=z(남)
+      const stone = 0xcfd0cc, panel = 0xc6c8c5, teal = 0x3f9894, glass = 0x7fa4a6, roof = 0x9c9f9b;
+      const P = {u0: 1826.6, u1: 1932.7, v0: 1584.7, v1: 1669.9}, podium = 18;
+      f.box(P.u0, P.u1, 0, podium, P.v0, P.v1, stone, roof);
+      for (const s of f.sides(P.u0, P.u1, P.v0, P.v1)) {
+        const cols = Math.round((s.s1 - s.s0) / 3.4);
+        f.grid(s.side, s.plane, s.s0 + 1, s.s1 - 1, 4.8, podium - .8, cols, 3, .78, .5, .04, teal);
+        f.grid(s.side, s.plane, s.s0 + 1, s.s1 - 1, 4.8, podium - .8, cols, 3, .7, .42, .06, glass);
+        f.grid(s.side, s.plane, s.s0 + 1, s.s1 - 1, .3, 4.2, Math.round(cols / 2), 1, .7, .85, .05, 0x4c5b5d);
+      }
+      // 동쪽 응급의료센터 차양.
+      f.box(P.u1, P.u1 + 5, 5.6, 6.6, 1610, 1645, 0xe9ebec);
+      for (const v of [1612, 1643]) f.box(P.u1 + 3.6, P.u1 + 4.6, 0, 5.6, v - .5, v + .5, 0x4a4f52);
+      // 탑(어림값): 저층부 위 12층과 기계실.
+      const T0 = {u0: 1884, u1: 1926, v0: 1595, v1: 1660}, floor = 3.9, top = podium + 12 * floor;
+      f.box(T0.u0, T0.u1, podium, top, T0.v0, T0.v1, panel, roof);
+      for (const s of f.sides(T0.u0, T0.u1, T0.v0, T0.v1)) {
+        const span = s.s1 - s.s0, cols = Math.round((span - 12) / 3.2);
+        for (let i = 0; i < 12; i++) f.panel(s.side, s.plane, s.s0 + 6, s.s1 - 6, podium + i * floor + 1, podium + i * floor + 2.6, .04, teal);
+        f.grid(s.side, s.plane, s.s0 + 6, s.s1 - 6, podium, top, cols, 12, .82, .36, .07, glass);
+        f.panel(s.side, s.plane, s.s0, s.s0 + 5, podium, top + 3, .05, 0x6f9aa0);
+        f.panel(s.side, s.plane, s.s1 - 5, s.s1, podium, top + 3, .05, 0x6f9aa0);
+      }
+      f.box(T0.u0 + 12, T0.u1 - 12, top, top + 4.5, T0.v0 + 10, T0.v1 - 10, 0xb5b7b3, roof);
+      return top + 4.5;
+    }
+  };
+
   // 실제 값으로 높이와 층수만 고치는 건물(모양은 기본 렌더러).
   const heights = {
     "kr:71:269:76": {name: "대전광역시의회", at: [36.350211, 127.383835], floors: 4, height: 19.5},   // 의회동 지상 4층
-    "kr:71:268:20": {name: "대전을지대학교병원", at: [36.355283, 127.381971], floors: 16, height: 70}, // 지상 16층
     "kr:71:268:5": {name: "삼성생명 대전둔산빌딩", at: [36.358208, 127.382461], floors: 24, height: 100},
     "kr:72:268:3": {name: "사학연금 대전둔산회관", at: [36.358329, 127.38887], floors: 20, height: 88},
-    "kr:70:267:78": {name: "대전무역회관", at: [36.359435, 127.378919], floors: 18, height: 79},
-    "kr:70:269:61": {name: "갤러리아 타임월드", at: [36.351958, 127.378047], floors: 12, height: 70}
+    "kr:70:267:78": {name: "대전무역회관", at: [36.359435, 127.378919], floors: 18, height: 79}
   };
 
   window.KaistDaejeonModels.register({models, heights});
