@@ -78,6 +78,7 @@
     ["tour1", "u", ["투어 완주러", "Tour Finisher"], ["시티 투어 코스 3개 완주", "Finish 3 city tours"], "tourDone", 3],
     ["market1", "r", ["흥정의 달인", "Haggling Master"], ["장터에서 10번 사기", "Buy 10 times at markets"], "marketBuy", 10],
     ["pass1", "r", ["대전 교통 패스", "Daejeon Transit Pass"], ["탈것 여섯 중 다섯 타 보기", "Ride five of six transit modes"], "passDone", 1],
+    ["tf2", "u", ["다리 놓는 사람", "Bridge Builder"], ["동네 이웃에게 캠퍼스 친구 5명 소개", "Introduce 5 campus friends to neighbors"], "townIntro", 5],
     ["room1", "u", ["한 방 식구", "Roomies"], ["룸메이트 이야기 끝까지", "Finish your roommate's story"], "roomEnd", 1],
     ["club1", "u", ["동아리 사람", "Club Regular"], ["동아리 모임 8번", "Attend 8 club meetings"], "clubMeet", 8],
     ["club2", "u", ["회장님", "Club President"], ["동아리 회장 되기", "Become a club president"], "clubPres", 1],
@@ -120,6 +121,7 @@
     K.on("weekendMeet", () => bump("weekendMeet"));
     K.on("textReply", () => bump("textReply"));
     K.on("clubMeet", () => bump("clubMeet"));
+    K.on("townfolkIntro", () => bump("townIntro"));
     K.on("roommateChapter", e => { if (e?.ch === 5) bump("roomEnd"); });
     K.on("clubRank", e => { if (e?.rank === 3) bump("clubPres"); });
     K.on("exam", e => { if (e?.kind !== "mock") bump("examReal"); if (e?.kind !== "mock" && e?.grade === "A+") bump("examTop"); });
