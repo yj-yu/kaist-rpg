@@ -234,9 +234,10 @@
 
     // 횟수형 부탁: fish(낚기), legend(괴담 살피기), photo(사진 공모전 출품)
     const MIN_PHOTO_SCORE = 40;
-    const COUNT = { fish: "fishCatch", legend: "legend", photo: "photoContest" };
+    const COUNT = { fish: "fishCatch", legend: "legend", photo: "photoContest", lost: "lostReturn", askway: "askWay" };
     for (const [kind, ev] of Object.entries(COUNT)) K.on(ev, e => {
       if (kind === "photo" && !(e?.score >= MIN_PHOTO_SCORE)) return; // 주제 건물을 제대로 담은 사진만
+      if (kind === "askway" && !e?.ok) return; // 바른 길을 알려 준 것만
       for (const n of npcs) if (weeklyActive(n, kind)) weeklyDone(n);
       for (const n of npcs) {
         if (n.quest?.kind !== kind || !(n.id in S.q) || S.done[n.id]) continue;
@@ -300,6 +301,8 @@
         } else if (n.id in S.q) {
           const stop = requestStop(n);
           photoRequest(n, say, row);
+          if (q.kind === "lost") say.append(el("br"), el("br"), document.createTextNode("🧺 " + L(`돌려준 분실물 ${S.q[n.id] | 0}/${q.count}. 건물 둘레에 떨어진 물건을 E로 주워 주인 건물에 가져다주세요.`, `Lost items returned ${S.q[n.id] | 0}/${q.count}. Pick up items near buildings with E and take them to the owner's building.`)));
+          if (q.kind === "askway") say.append(el("br"), el("br"), document.createTextNode("❓ " + L(`바르게 안내한 사람 ${S.q[n.id] | 0}/${q.count}. 머리 위에 ❓가 뜬 보행자에게 말을 걸어 보세요.`, `People guided correctly ${S.q[n.id] | 0}/${q.count}. Talk to passersby with a ❓ above their heads.`)));
           if (q.kind === "legend") say.append(el("br"), el("br"), document.createTextNode("👻 " + L(`살핀 괴담 ${S.q[n.id] | 0}/${q.count}. 괴담 도감의 소문을 따라가 보세요.`, `Legends investigated ${S.q[n.id] | 0}/${q.count}. Follow the rumors in the legend log.`)));
           if (q.kind === "fish") say.append(el("br"), el("br"), document.createTextNode("🎣 " + L(`낚은 수 ${S.q[n.id] | 0}/${q.count}. 연못가에서 물 쪽을 보고 E.`, `Caught ${S.q[n.id] | 0}/${q.count}. Face the water at a pond and press E.`)));
           if (stop) say.append(el("br"), el("br"), document.createTextNode("📌 " + progressText(n, stop)), el("br"), document.createTextNode(visitHint()));
@@ -308,7 +311,7 @@
         } else {
           row.append(btn("🙋 " + L("부탁 들어 보기", "Hear the request"), () => {
             if (q.kind === "quiz") { quiz = true; render(); return; }
-            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.refreshGoals?.(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + (q.kind === "fish" ? L(`연못에서 ${q.count}번 낚기`, `catch ${q.count} at a pond`) : q.kind === "legend" ? L(`괴담 ${q.count}개 살피기`, `investigate ${q.count} legends`) : q.kind === "photo" ? L(`사진 공모전에 ${q.count}장 출품`, `submit ${q.count} contest photos`) : bname(q.sites[0]) + L("부터", " first"))); render(); }), btn(L("나중에", "Later"), () => render()));
+            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.refreshGoals?.(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + (q.kind === "fish" ? L(`연못에서 ${q.count}번 낚기`, `catch ${q.count} at a pond`) : q.kind === "legend" ? L(`괴담 ${q.count}개 살피기`, `investigate ${q.count} legends`) : q.kind === "lost" ? L(`분실물 ${q.count}개 돌려주기`, `return ${q.count} lost items`) : q.kind === "askway" ? L(`길 묻는 사람 ${q.count}명 안내하기`, `guide ${q.count} lost visitors`) : q.kind === "photo" ? L(`사진 공모전에 ${q.count}장 출품`, `submit ${q.count} contest photos`) : bname(q.sites[0]) + L("부터", " first"))); render(); }), btn(L("나중에", "Later"), () => render()));
           }));
         }
       } else if (S.done[n.id]) {
