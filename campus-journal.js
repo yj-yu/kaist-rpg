@@ -27,6 +27,7 @@
       const tt = K.titles; if (tt) { const l = tt.list(); out.push(["🏷️", L("칭호 도감", "Titles"), `${l.filter(x => x.got).length}/${l.length}`, () => tt.open()]); }
       const aw = K.askway?.state; if (aw) out.push(["❓", L("길 안내", "Directions given"), L(`맞힌 것 ${aw.right | 0}/${aw.total | 0}`, `Correct ${aw.right | 0}/${aw.total | 0}`), null]);
       const lg = K.labgames; if (lg) out.push(["🧑‍🔬", L("연구실 놀이", "Lab games"), L(`도장 ${Object.keys(lg.state.stamp).length}/5`, `Stamps ${Object.keys(lg.state.stamp).length}/5`), () => lg.open()]);
+      const og = K.outings; if (og) out.push(["🗺️", L("나들이 이야기", "Outings"), `${Object.keys(og.state.done).length}/${og.list().length || 8}`, () => og.open()]);
       const tr = K.transit; if (tr) out.push(["🚌", L("대전 동네", "Daejeon neighborhoods"), L(`${Object.keys(tr.state.seen).length}/12곳, 지갑 ${K.wallet ? K.wallet.won(K.wallet.balance()) : "-"}`, `${Object.keys(tr.state.seen).length}/12, wallet ${K.wallet ? K.wallet.won(K.wallet.balance()) : "-"}`), () => tr.open()]);
       const gg = K.gigs?.state; if (gg) out.push(["💼", L("캠퍼스 알바", "Campus jobs"), L(`${gg.cnt | 0}번, ${(gg.total | 0).toLocaleString()}원`, `${gg.cnt | 0} shifts, ₩${(gg.total | 0).toLocaleString()}`), () => K.gigs.open()]);
       const dy = K.daily?.state; if (dy) out.push(["📅", L("오늘의 KAIST", "Today's KAIST"), L(`연속 ${dy.streak | 0}일`, `${dy.streak | 0}-day streak`), () => K.daily.open?.()]);

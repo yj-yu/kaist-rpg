@@ -131,6 +131,6 @@
     (K.miniHooks = K.miniHooks || []).push((g, pos, k) => {
       try { g.fillStyle = "#f6c453"; for (const s of STOPS) { const x = (s.x - pos.x) * k, z = (s.z - pos.z) * k; if (Math.abs(x) < 200 && Math.abs(z) < 200) g.fillRect(x - 2, z - 2, 4, 4); } } catch (e) {}
     });
-    K.transit = { open, ride, nearStop, stops: () => STOPS, places: () => PLACES, load, HOME, get state() { return S; } };
+    K.transit = { open, ride, nearStop, stops: () => STOPS, places: () => PLACES, load, HOME, get riding() { return riding; }, get state() { return S; } };
   });
 })();
