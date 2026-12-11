@@ -17,7 +17,27 @@
   const shared = window.KaistDaejeonCorridors = {
     loaded: false,
     spec: name => specs && specs[name] || null,
-    raw(id) { const r = roads && roads[id]; return r ? { name: r[0], lanes: r[1], flags: r[2], spec: specs[r[0]] } : null; },
+    raw(id) {
+      const r = roads && roads[id];
+      if (!r) return null;
+      let spec = specs[r[0]];
+      const sec = spec && r.length > 3 && spec.sections && spec.sections[r[3]];
+      if (sec) spec = Object.assign({}, spec, sec.set);   // 구간 덮어쓰기
+      return { name: r[0], lanes: r[1], flags: r[2], spec };
+    },
+    // (x,z)에서 가장 가까운 관찰 지점(evidence는 기본 단면, sections는 덮어쓴 단면)
+    specAt(name, x, z) {
+      const sp = specs && specs[name];
+      if (!sp || !sp.sections || !sp.sections.length) return sp || null;
+      if (!sp._anchors) {
+        const secs = sp.sections.map(c => [c.at, Object.assign({}, sp, c.set)]);
+        const far = e => secs.every(([a]) => (e.at[0] - a[0]) ** 2 + (e.at[1] - a[1]) ** 2 > 900);
+        Object.defineProperty(sp, "_anchors", { value: (sp.evidence || []).filter(far).map(e => [e.at, sp]).concat(secs) });
+      }
+      let best = null, bd = Infinity;
+      for (const [a, q] of sp._anchors) { const d = (a[0] - x) ** 2 + (a[1] - z) ** 2; if (d < bd) { bd = d; best = q; } }
+      return best || sp;
+    },
     // 공용 단면 형식: {name, lanes, median:{type,width}, sidewalk:{width,paving}, trees:{species,spacing,side}, lamp, brt, underpass, elevated}
     forRoad(id) {
       const r = shared.raw(id);
@@ -183,49 +203,55 @@
         };
         const surface = (x, z) => { const h = tile.roads.at(x, z); return h ? h.surfaceY : K.hAt(x, z); };
         const otherRoad = (x, z) => { const h = tile.roads.at(x, z); return h && h.id !== r.id; };
+        // 지점마다 가장 가까운 관찰 지점(구간)의 단면을 쓴다.
+        const at = (x, z) => api.specAt(info.name, x, z) || sp;
+        const anyOf = f => [sp, ...((specs[info.name] || {}).sections || []).map(c => c.set)].some(f);
+        const medianKind = q => q.median && q.median !== "paint" && q.median !== "none" && geo[q.median] &&
+          (q.median !== "planted" || mine.planted) ? q.median : null;
         // 중앙분리대
-        const med = sp.median;
-        if (main && !tunnel && med && med !== "paint" && med !== "none" && geo[med] && (med !== "planted" || mine.planted)) {
+        if (main && !tunnel && anyOf(q => medianKind(Object.assign({}, sp, q)))) {
           walk(4, 0, (x, z, dx, dz) => {
-            if (otherRoad(x, z)) return;
+            const q = at(x, z), med = medianKind(q);
+            if (!med || otherRoad(x, z)) return;
             item(list, med, x, surface(x, z) - .02 + mine.kerb, z, Math.atan2(dx, dz), 1);
             api.counts[med] = (api.counts[med] || 0) + 1;
           });
-          if (med === "planted" && mine.trees && sp.medianTrees && SPECIES[sp.medianTrees]) {
-            walk(10, 0, (x, z, dx, dz, s) => {
-              if (otherRoad(x, z)) return;
-              const S = SPECIES[sp.medianTrees], rnd = P.rng(x, z);
-              item(list, S.g, x, surface(x, z) + .2, z, rnd() * 6.28, (S.s[0] + rnd() * (S.s[1] - S.s[0])) * .8, sp.medianTrees);
-            });
-          }
+          if (mine.trees) walk(10, 0, (x, z) => {
+            const q = at(x, z);
+            if (q.median !== "planted" || !q.medianTrees || !SPECIES[q.medianTrees] || (q.medianWidth || 0) < 2.5 || otherRoad(x, z)) return;
+            const S = SPECIES[q.medianTrees], rnd = P.rng(x, z);
+            item(list, S.g, x, surface(x, z) + .2, z, rnd() * 6.28, (S.s[0] + rnd() * (S.s[1] - S.s[0])) * .8, q.medianTrees);
+          });
         }
         // 가로등: 쌍팔은 분리대 가운데, 외팔은 양쪽 보도 엇갈려
         if (mine.lamps && main && !tunnel && sp.lamps && sp.lamps !== "none") {
           const step = sp.lampSpacing || 35;
-          if (sp.lamps === "double-arm" && med !== "paint") {
-            walk(step, 0, (x, z, dx, dz) => { if (!otherRoad(x, z)) item(list, "lamp2", x, surface(x, z), z, Math.atan2(dx, dz) + Math.PI / 2, 1); });
-          } else {
-            let k = 0;
-            walk(step / 2, 0, (x, z, dx, dz) => {
-              const side = (k++ % 2) ? 1 : -1, off = half + .45;
-              const px = x - dz * off * side, pz = z + dx * off * side;
-              if (otherRoad(px, pz) || K.buildingAt(px, pz)) return;
-              // 팔이 차도 쪽(-side 방향)을 보게
-              item(list, "lamp1", px, K.hAt(px, pz), pz, Math.atan2(dx, dz) + (side > 0 ? -Math.PI / 2 : Math.PI / 2) + Math.PI, 1);
-            });
-          }
+          let k = 0;
+          walk(step / 2, 0, (x, z, dx, dz) => {
+            const q = at(x, z);
+            if (q.lamps === "none") return;
+            if (q.lamps === "double-arm" && q.median !== "paint") {
+              if (k++ % 2 === 0 && !otherRoad(x, z)) item(list, "lamp2", x, surface(x, z), z, Math.atan2(dx, dz) + Math.PI / 2, 1);
+              return;
+            }
+            const side = (k++ % 2) ? 1 : -1, off = half + .45;
+            const px = x - dz * off * side, pz = z + dx * off * side;
+            if (otherRoad(px, pz) || K.buildingAt(px, pz)) return;
+            item(list, "lamp1", px, K.hAt(px, pz), pz, Math.atan2(dx, dz) + (side > 0 ? -Math.PI / 2 : Math.PI / 2) + Math.PI, 1);
+          });
         }
         // 가로수
-        const tr = sp.trees;
-        if (mine.trees && !bridge && !tunnel && tr && tr.species !== "none" && tr.spacing > 0) {
+        const tr0 = sp.trees || {};
+        if (mine.trees && !bridge && !tunnel && tr0.spacing > 0) {
           const off = half + Math.min(2.2, Math.max(.9, (sp.sidewalk && sp.sidewalk.width || 3) * .3));
-          const sides = tr.sides === "one" ? [1] : [-1, 1];
-          for (const side of sides) {
-            walk(tr.spacing, 0, (x, z, dx, dz, s) => {
+          for (const side of [-1, 1]) {
+            walk(tr0.spacing, 0, (x, z, dx, dz, s) => {
+              const tr = at(x, z).trees || tr0;
+              if (!tr.species || tr.species === "none" || tr.sides === "none" || (tr.sides === "one" && side < 0)) return;
               const px = x - dz * off * side, pz = z + dx * off * side;
               if (tile.roads.at(px, pz) || K.buildingAt(px, pz) || (K.waterAt && K.waterAt(px, pz) !== null)) return;
               const rnd = P.rng(px, pz);
-              const kind = tr.species === "mixed" ? MIXED[Math.floor(s / tr.spacing) % MIXED.length] : tr.species;
+              const kind = tr.species === "mixed" ? MIXED[Math.floor(s / tr0.spacing) % MIXED.length] : tr.species;
               const S = SPECIES[kind] || SPECIES.zelkova;
               item(list, S.g, px, K.hAt(px, pz), pz, rnd() * 6.28, S.s[0] + rnd() * (S.s[1] - S.s[0]), kind);
             });

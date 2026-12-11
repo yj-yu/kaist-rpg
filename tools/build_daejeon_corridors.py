@@ -78,7 +78,16 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'content/daejeon/tiles/*.json'))):
         lanes = ls[len(ls)//2] if ls else 0
         f2 = collections.Counter({k[1]: v for k, v in fl.items() if k[0] == key})
         bridge_tunnel = max(f2, key=f2.get) if f2 else 0
-        out[r['id']] = [key, lanes, bridge_tunnel]
+        row = [key, lanes, bridge_tunnel]
+        # 구간 덮어쓰기: 같은 노선의 관찰 지점 가운데 가장 가까운 것이 sections면 그 번호를 붙인다.
+        sp = specs[key]; mid = p[len(p)//2]
+        secs = [(sec['at'], i) for i, sec in enumerate(sp.get('sections', []))]
+        anchors = [(e['at'], None) for e in sp.get('evidence', [])
+                   if all((e['at'][0]-a[0])**2 + (e['at'][1]-a[1])**2 > 900 for a, _ in secs)] + secs
+        if anchors:
+            at, idx = min(anchors, key=lambda a: (a[0][0]-mid[0])**2 + (a[0][1]-mid[1])**2)
+            if idx is not None: row.append(idx)
+        out[r['id']] = row
         stats[key] += 1
 json.dump({'schema': 1, 'source': 'OpenStreetMap contributors (ODbL), Overpass ' + os.path.basename('daejeon-major-roads.json'),
            'roads': out}, open(os.path.join(ROOT, 'content/daejeon/corridor-roads.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
