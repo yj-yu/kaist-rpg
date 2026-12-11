@@ -335,6 +335,8 @@
       shader.uniforms.facadeNight = night;
       shader.uniforms.facadeGlass = { value: GLASS.map(g => new T.Vector3(...g)) };
       // 1층 가게 나누기: 원래 가게 칸(store, store2, shutter)과 고를 변형, 간판 띠 색
+      // 커튼월, 띠창 사무동에는 블라인드를 그리지 않는다(통유리에 흰 네모가 박혀 보였다).
+      shader.uniforms.facadeCurtain = { value: new T.Vector3(CELL.curtain, CELL.curtainFin, CELL.ribbon) };
       shader.uniforms.facadeShopSrc = { value: new T.Vector3(CELL.store, CELL.store2, CELL.shutter) };
       shader.uniforms.facadeShops = { value: ["store", "store2", "storeDoor", "storeCafe", "storeMart", "storeLobby", "storeStripe", "storeHalf"].map(n => CELL[n]) };
       shader.uniforms.facadeSigns = { value: [0x1f4e9c, 0xc62828, 0x2e7d32, 0xf6c026, 0xf4f2ea, 0x5e2a84, 0x00838f, 0xe65100].map(h => new T.Color(h)) };
@@ -342,7 +344,7 @@
         .replace("#include <common>", "#include <common>\nattribute vec3 facAccent;\nattribute vec2 facUv;\nattribute vec4 facInfo;\nvarying vec3 vFacAccent;\nvarying vec2 vFacUv;\nflat varying vec4 vFacInfo;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvFacAccent=facAccent;vFacUv=facUv;vFacInfo=facInfo;");
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform sampler2D facadeAtlas;\nuniform float facadeNight;\nuniform vec3 facadeGlass[8];\nuniform vec3 facadeShopSrc;\nuniform float facadeShops[8];\nuniform vec3 facadeSigns[8];\nvarying vec3 vFacAccent;\nvarying vec2 vFacUv;\nflat varying vec4 vFacInfo;")
+        .replace("#include <common>", "#include <common>\nuniform sampler2D facadeAtlas;\nuniform float facadeNight;\nuniform vec3 facadeGlass[8];\nuniform vec3 facadeShopSrc;\nuniform vec3 facadeCurtain;\nuniform float facadeShops[8];\nuniform vec3 facadeSigns[8];\nvarying vec3 vFacAccent;\nvarying vec2 vFacUv;\nflat varying vec4 vFacInfo;")
         .replace("#include <color_fragment>", `#include <color_fragment>
   float fGlass = 0.0, fLit = 0.0;
   vec3 vLitTint = vec3(1.0);
@@ -394,7 +396,8 @@
         if (h > 0.86) c = mix(c, vec3(0.62, 0.56, 0.47), 0.35);
         // 위층 창 일부에 블라인드, 커튼(창 윗부분이 밝게 막힘)
         float hb = fract(h * 3.71);
-        if (upper > 0.5 && hb > 0.58 && f.y > 1.0 - (0.18 + 0.4 * fract(hb * 5.1))) c = mix(c, hb > 0.82 ? vec3(0.86, 0.84, 0.78) : vec3(0.72, 0.74, 0.74), 0.72);
+        bool curtainCell = abs(cellI - facadeCurtain.x) < 0.5 || abs(cellI - facadeCurtain.y) < 0.5 || abs(cellI - facadeCurtain.z) < 0.5;
+        if (upper > 0.5 && !curtainCell && hb > 0.8 && f.y > 1.0 - (0.18 + 0.4 * fract(hb * 5.1))) c = mix(c, hb > 0.82 ? vec3(0.86, 0.84, 0.78) : vec3(0.72, 0.74, 0.74), 0.45);
         fLit = step(h, 0.34);
         float h2 = fract(h * 7.31);
         vLitTint = h2 < 0.55 ? vec3(0.86, 0.9, 0.95) : h2 < 0.85 ? vec3(1.0, 0.74, 0.45) : vec3(0.55, 0.5, 0.42);
@@ -410,7 +413,7 @@
       + vLitTint * fLit * facadeNight * 0.75;
   }`);
     };
-    mat.customProgramCacheKey = () => "daejeon-facade-v2";
+    mat.customProgramCacheKey = () => "daejeon-facade-v3";
     // 해 밝기에서 밤 정도를 그릴 때마다 읽는다(onFrame 고리를 따로 쓰지 않음).
     Object.defineProperty(night, "value", { get: () => { const s = K.sun ? K.sun.intensity : 1; return Math.max(0, 1 - Math.min(1, s / .78)); }, set() {} });
     const result = { material: mat, texture, night };
