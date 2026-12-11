@@ -3,6 +3,7 @@
   "use strict";
 
   const CELL = 32;
+  const WINDOW_CROSSING_METRES = 24;
   const NEAR_ENTER_METRES = 180, NEAR_LEAVE_METRES = 220;
   // KoreaWorld SKRB roof IDs are inferred from use, height and position.
   const roofPalette = [null,0x4a7866,0x5c8775,0x8a8d8f,0xa6a8aa,0x5c6066,0x8c5542,0xa89982,
@@ -349,7 +350,16 @@
     }
     function update(x,z){
       if(stopped || !Number.isFinite(x+z))return;
-      const center=cellAt(x,z), now=performance.now();
+      const now=performance.now();
+      let center=cellAt(x,z);
+      // The adjacent tile is already resident and promoted near this boundary.
+      // Retain the window until the player moves into it, avoiding strip eviction on a turn.
+      if(center && lastCell && (center.tx!==lastCell.tx || center.tz!==lastCell.tz)){
+        const b=byKey.get(lastCell.tx+","+lastCell.tz)?.bounds;
+        if(b && byKey.has(center.tx+","+center.tz) &&
+           x>=b[0]-WINDOW_CROSSING_METRES && x<b[2]+WINDOW_CROSSING_METRES &&
+           z>=b[1]-WINDOW_CROSSING_METRES && z<b[3]+WINDOW_CROSSING_METRES)center=lastCell;
+      }
       if(center?.tx===lastCell?.tx && center?.tz===lastCell?.tz && Math.hypot(x-lastX,z-lastZ)<20 && now<retryAt)return;
       lastCell=center;lastX=x;lastZ=z;retryAt=Infinity;
       const candidates=[];
