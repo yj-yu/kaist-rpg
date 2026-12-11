@@ -4,7 +4,7 @@
    - 대전 타일(K.daejeon.active)이 바뀔 때 그 타일의 간선 도로에 중앙분리대, 가로수, 가로등 자리를 만들고
      카메라 주변만 InstancedMesh에 채운다. 그리기 호출 최대 11번(나무 4, 분리대 4, 가로등 2), 충돌 없음.
    - 공용 단면(daejeon-street-kit.js의 KaistDaejeonStreet.profile)은 window.KaistDaejeonCorridors.forRoad(id)를 읽는다.
-     자료는 부팅 때 바로 받기 시작하고 KaistDaejeonCorridors.ready(Promise)로 끝을 알린다.
+     자료는 KaistDaejeonCorridors.ready(Promise)를 처음 읽을 때 받기 시작한다(대전 타일 열기 전에 기다릴 것).
    - 공용 가로수, 가로등(daejeon-street-trees.js, daejeon-street-props.js)이 있으면 여기서는 중앙분리대 시설물
      (강철 가드레일, 무단횡단 방지 울타리, 탄성봉, 공사 방호벽)만 그린다. 없으면 가로수, 가로등, 화단 분리대도 그린다.
    - ?corridors=0 으로 끈다. */
@@ -56,9 +56,13 @@
       };
     }
   };
-  shared.ready = Promise.all(["content/daejeon/corridors.json", "content/daejeon/corridor-roads.json"]
-    .map(u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null)))
-    .then(([a, b]) => { specs = a && a.corridors || {}; roads = b && b.roads || {}; shared.loaded = true; return shared; });
+  // 첫 화면 내려받기를 늘리지 않게, 누가 처음 ready를 읽을 때(대전 타일 열기) 받기 시작한다.
+  let readyPromise = null;
+  Object.defineProperty(shared, "ready", { get() {
+    return readyPromise || (readyPromise = Promise.all(["content/daejeon/corridors.json", "content/daejeon/corridor-roads.json"]
+      .map(u => fetch(u).then(r => r.ok ? r.json() : null).catch(() => null)))
+      .then(([a, b]) => { specs = a && a.corridors || {}; roads = b && b.roads || {}; shared.loaded = true; return shared; }));
+  } });
 
   window.KRPG.onBuilt(K => {
     const T = K.T || window.THREE, P = window.KaistProps;
@@ -293,7 +297,7 @@
       wait -= dt || .016;
       if (wait > 0) return;
       wait = .4;
-      if (!api.loaded) return;
+      if (!api.loaded) { if (D.active.size) void api.ready; return; }
       for (const [name, tile] of D.active) if (!perTile.has(name) && tile.data && tile.roads) { build(name, tile); dirty = true; }
       for (const name of perTile.keys()) if (!D.active.has(name)) { perTile.delete(name); dirty = true; }
       const p = K.camera.position;
