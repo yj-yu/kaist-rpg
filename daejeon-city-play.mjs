@@ -1,0 +1,69 @@
+// Load the measured city only when the player follows a published district link.
+const moduleURL = new URL(import.meta.url);
+function asset(path) {
+  const url = new URL(path, moduleURL);
+  url.search = moduleURL.search;
+  return url.href;
+}
+
+function showDistrict(label, licenseURL) {
+  const L = window.I18N.L;
+  const panel = document.createElement("aside");
+  panel.id = "city-district";
+  const title = document.createElement("strong");
+  title.textContent = label;
+  const attribution = document.createElement("a");
+  attribution.textContent = L("지도 출처", "Map credits");
+  attribution.href = licenseURL;
+  attribution.target = "_blank";
+  attribution.rel = "noopener";
+  const back = document.createElement("a");
+  back.textContent = L("캠퍼스로 돌아가기", "Return to campus");
+  const campus = new URL(location.href);
+  campus.searchParams.delete("city");
+  back.href = campus.href;
+  panel.append(title, attribution, back);
+  document.getElementById("hud").append(panel);
+  document.body.classList.add("city-exploring");
+}
+
+export async function enter(K, id) {
+  const L = window.I18N.L;
+  let stream;
+  try {
+    await Promise.all([
+      import(asset("daejeon-city-mask.js")),
+      import(asset("daejeon-city-stream.js")),
+      import(asset("daejeon-terrain.js"))
+    ]);
+    const terrain = await window.KaistCityTerrain.load();
+    const heightAt = terrain.bind(K);
+    const manifestURL = asset("content/daejeon/manifest.json");
+    stream = await window.KaistCityStream.create(K, {
+      manifestURL, terrain, heightAt, mask: window.KaistCityMask
+    });
+    const spawn = stream.manifest.preview?.find(place => place.id === id);
+    if (!spawn || !Number.isFinite(spawn.x) || !Number.isFinite(spawn.z)) {
+      throw Error("No published entry for this district");
+    }
+    stream.update(spawn.x, spawn.z);
+    await stream.whenIdle();
+    const city = {
+      stream, heightAt,
+      readyAt: (x,z) => stream.readyAt(x,z) && Number.isFinite(terrain.elevation(x,z)),
+      blocked: (x,z) => Boolean(stream.buildingAt(x,z))
+    };
+    K.cityWalk = city;
+    if (!K.player.enterCity(spawn.x, spawn.z)) throw Error("District entry is unavailable");
+    K.onFrame(() => stream.update(K.player.pos.x, K.player.pos.z));
+    showDistrict(L(spawn.label, spawn.en), new URL(stream.manifest.licenseFile, manifestURL));
+    return true;
+  } catch (error) {
+    stream?.dispose();
+    delete K.cityWalk;
+    K.player.setCityEntryPending(false);
+    K.toast(L("도시 지도를 열 수 없어 캠퍼스에 머물러요.", "The city map could not be opened. You are on campus."));
+    console.warn("Daejeon entry", error);
+    return false;
+  }
+}
