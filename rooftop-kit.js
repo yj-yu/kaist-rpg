@@ -125,7 +125,9 @@
         // 가장 넓은 지붕 층을 고른다(옥탑이 가장 높아도 설비는 넓은 본 지붕에 선다)
         const levels = new Map();
         for (const t of list) { const k = Math.round(t.y / .35); levels.set(k, (levels.get(k) || 0) + t.area); }
-        let lk = 0, la = -1; for (const [k, a] of levels) if (a > la) { la = a; lk = k; }
+        // 들어갈 수 있는 건물은 층마다 바닥이 있어 가장 넓은 층이 속 바닥일 수 있다: 가장 넓은 층의 35% 넘는 층 중 가장 높은 층
+        let la = 0; for (const a of levels.values()) la = Math.max(la, a);
+        let lk = -Infinity; for (const [k, a] of levels) if (a >= la * .35 && k > lk) lk = k;
         const top = Math.max(...list.filter(t => Math.abs(Math.round(t.y / .35) - lk) <= 1).map(t => t.y));
         const roof = list.filter(t => Math.abs(t.y - top) < .36);
         const above = list.filter(t => t.y > top + .4);
