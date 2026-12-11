@@ -4,7 +4,10 @@ module.exports = async ({ browser, base, out }) => {
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); ["kaist.board.v1", "kaist.wallet.v1"].forEach(k => localStorage.removeItem(k)); } catch (_) {} });
   await page.goto(base + "index.html?gfx=low", { waitUntil: "commit" });
-  await page.waitForFunction(() => window.KRPG && KRPG.board && KRPG.transit?.places?.()?.length, null, { timeout: 90000 });
+  // 동네 목록은 캠퍼스 첫 화면에서 미리 받지 않는다(campus-board.js). 시험에서는 직접 받는다.
+  await page.waitForFunction(() => window.KRPG && KRPG.board && KRPG.transit?.load, null, { timeout: 90000 });
+  await page.evaluate(() => KRPG.transit.load());
+  await page.waitForFunction(() => KRPG.transit?.places?.()?.length, null, { timeout: 30000 });
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
   await page.evaluate(() => KRPG.board.open());
   await page.waitForSelector("#board[open]");
