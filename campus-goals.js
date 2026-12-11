@@ -24,6 +24,12 @@
     const r = K.specials?.requests?.()[0]; if (!r) return null;
     return { ic: r.emoji, color: "#e0607e", t: r.name + L("의 부탁 ", "'s request ") + r.step + "/" + r.total, m: r.label, x: r.x, z: r.z, place: r.label };
   });
+  // 이번 주 작은 부탁(하나만)
+  K.goalHooks.push(() => {
+    const f = K.specials?.favors?.()[0]; if (!f) return null;
+    const what = { visit: f.label, fish: L("연못에서 하나 낚기", "Catch one at a pond"), legend: L("괴담 하나 살피기", "Check one legend"), photo: L("사진 공모전 40점 넘기기", "Photo contest 40+") }[f.kind];
+    return { ic: f.emoji, color: "#c98bdb", t: f.name + L("의 작은 부탁", "'s favor"), m: what, x: f.x, z: f.z, place: f.label, go: f.x == null ? () => K.dock?.open?.("play") : null };
+  });
   const refresh = () => { try { K.refreshGoals?.(); } catch (e) { console.error(e); } };
   K.onBuilt(() => {
     for (const ev of ["visit", "roleStory", "roleChange", "roleStoryDone", "specialQuest", "specialTalk", "cluehunt", "cluehuntDone"]) K.on(ev, () => setTimeout(refresh, 0));

@@ -12,7 +12,7 @@
   const KEY = "kaist.specials.v1", SHOW = 150, TALK = 3.2;
   const VERSION = document.currentScript?.src ? new URL(document.currentScript.src).search : "";
   const rec = v => v !== null && typeof v === "object" && !Array.isArray(v);
-  let S = { met: {}, aff: {}, talked: {}, q: {}, done: {}, mile: {} };
+  let S = { met: {}, aff: {}, talked: {}, q: {}, done: {}, mile: {}, wk: {} };
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "null");
     if (rec(s)) for (const k of Object.keys(S)) if (rec(s[k])) S[k] = s[k];
@@ -195,8 +195,30 @@
       refreshRequestGuide(n);
       render();
     }
+    // 이번 주 작은 부탁: 큰 부탁을 끝낸 인물이 게임 7일마다 하나씩(방문, 낚시, 괴담, 사진)
+    const weekNo = () => Math.floor((K.clock?.day ?? Math.floor(Date.now() / 864e5)) / 7);
+    function weekly(n) {
+      const w = weekNo(), cur = S.wk[n.id];
+      if (cur && cur.w === w) return cur;
+      const kind = ["fish", "legend", "photo"].includes(n.quest?.kind) ? n.quest.kind : "visit";
+      const sites = [...new Set([...(n.quest?.sites || []), ...n.haunts.map(h => h.b)])].filter(c => byCode.has(c));
+      return { w, kind, site: kind === "visit" && sites.length ? sites[(w + n.id.length) % sites.length] : null, on: 0, done: 0 };
+    }
+    const weeklyAsk = f => f.kind === "visit" ? L(`이번 주에 ${bname(f.site)}에 들러서 안부 좀 전해 줄래?`, `Could you stop by ${bname(f.site)} this week and say hi for me?`)
+      : f.kind === "fish" ? L("연못에서 아무거나 하나만 낚아 와 줄래? 이번 주 조사 몫이야.", "Could you catch just one thing at a pond? It's this week's survey share.")
+      : f.kind === "legend" ? L("괴담 하나만 더 살펴봐 줄래? 기록장이 또 비었어.", "Could you check one more legend? The logbook's empty again.")
+      : L("사진 공모전에 괜찮은 거 한 장만 내 줘. 40점은 넘게.", "Submit one decent photo to the contest. Over 40 points.");
+    function weeklyDone(n) {
+      const f = S.wk[n.id]; if (!f || f.done) return;
+      f.done = 1; S.aff[n.id] = (S.aff[n.id] || 0) + 1; save();
+      R.addXP(40, L("이번 주 작은 부탁", "Weekly favor") + ": " + P(n.name));
+      K.toast?.(n.emoji + " " + L("작은 부탁 끝! 고마워, 다음 주에 또 봐.", "Favor done! Thanks, see you next week."));
+      K.emit("specialQuest", { id: n.id, weekly: true }); render();
+    }
+    const weeklyActive = (n, kind) => { const f = S.wk[n.id]; return f && f.w === weekNo() && f.on && !f.done && f.kind === kind ? f : null; };
     K.on("visit", e => {
       const code = e && e.B && e.B.b.d; if (!code) return;
+      for (const n of npcs) { const f = weeklyActive(n, "visit"); if (f && f.site === code) weeklyDone(n); }
       for (const n of npcs) {
         if (n.quest?.kind !== "visit" || !(n.id in S.q) || S.done[n.id]) continue;
         const step = S.q[n.id] | 0, sites = n.quest.sites;
@@ -210,9 +232,12 @@
       }
     });
 
-    // 횟수형 부탁: fish(낚기), legend(괴담 살피기)
-    const COUNT = { fish: "fishCatch", legend: "legend" };
-    for (const [kind, ev] of Object.entries(COUNT)) K.on(ev, () => {
+    // 횟수형 부탁: fish(낚기), legend(괴담 살피기), photo(사진 공모전 출품)
+    const MIN_PHOTO_SCORE = 40;
+    const COUNT = { fish: "fishCatch", legend: "legend", photo: "photoContest" };
+    for (const [kind, ev] of Object.entries(COUNT)) K.on(ev, e => {
+      if (kind === "photo" && !(e?.score >= MIN_PHOTO_SCORE)) return; // 주제 건물을 제대로 담은 사진만
+      for (const n of npcs) if (weeklyActive(n, kind)) weeklyDone(n);
       for (const n of npcs) {
         if (n.quest?.kind !== kind || !(n.id in S.q) || S.done[n.id]) continue;
         S.q[n.id] = (S.q[n.id] | 0) + 1; save();
@@ -243,6 +268,17 @@
       document.body.append(dialog); return dialog;
     }
     const hearts = id => { const s = stage(id); return "♥".repeat(s + 1) + "♡".repeat(3 - s); };
+    function photoRequest(n, details, actions) {
+      if (n.quest?.kind !== "photo" || S.done[n.id] || !(n.id in S.q)) return;
+      const progress = (S.q[n.id] | 0) + "/" + n.quest.count;
+      const text = L(`출품 ${progress}장. 놀거리의 사진 공모전에서 ${MIN_PHOTO_SCORE}점 이상 받은 사진이 집계돼요.`,
+                     `Submitted ${progress}. Photos scoring at least ${MIN_PHOTO_SCORE} points in the Play menu’s photo contest count.`);
+      details.append(el("br"), el("span", "tag", "📸 " + text));
+      if (K.photoContest?.open) actions.append(btn(L("사진 공모전 열기", "Open photo contest"), () => {
+        dialog.close();
+        K.photoContest.open();
+      }));
+    }
     function render() {
       if (!dialog || !dialog.open || !current) return;
       const n = current, q = n.quest, st = stage(n.id);
@@ -263,6 +299,7 @@
           })));
         } else if (n.id in S.q) {
           const stop = requestStop(n);
+          photoRequest(n, say, row);
           if (q.kind === "legend") say.append(el("br"), el("br"), document.createTextNode("👻 " + L(`살핀 괴담 ${S.q[n.id] | 0}/${q.count}. 괴담 도감의 소문을 따라가 보세요.`, `Legends investigated ${S.q[n.id] | 0}/${q.count}. Follow the rumors in the legend log.`)));
           if (q.kind === "fish") say.append(el("br"), el("br"), document.createTextNode("🎣 " + L(`낚은 수 ${S.q[n.id] | 0}/${q.count}. 연못가에서 물 쪽을 보고 E.`, `Caught ${S.q[n.id] | 0}/${q.count}. Face the water at a pond and press E.`)));
           if (stop) say.append(el("br"), el("br"), document.createTextNode("📌 " + progressText(n, stop)), el("br"), document.createTextNode(visitHint()));
@@ -271,10 +308,16 @@
         } else {
           row.append(btn("🙋 " + L("부탁 들어 보기", "Hear the request"), () => {
             if (q.kind === "quiz") { quiz = true; render(); return; }
-            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + (q.kind === "fish" ? L(`연못에서 ${q.count}번 낚기`, `catch ${q.count} at a pond`) : q.kind === "legend" ? L(`괴담 ${q.count}개 살피기`, `investigate ${q.count} legends`) : bname(q.sites[0]) + L("부터", " first"))); render(); }), btn(L("나중에", "Later"), () => render()));
+            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + (q.kind === "fish" ? L(`연못에서 ${q.count}번 낚기`, `catch ${q.count} at a pond`) : q.kind === "legend" ? L(`괴담 ${q.count}개 살피기`, `investigate ${q.count} legends`) : q.kind === "photo" ? L(`사진 공모전에 ${q.count}장 출품`, `submit ${q.count} contest photos`) : bname(q.sites[0]) + L("부터", " first"))); render(); }), btn(L("나중에", "Later"), () => render()));
           }));
         }
-      } else if (S.done[n.id] && q?.gift) say.append(el("br"), el("br"), document.createTextNode("🎁 " + L("받은 기념품: ", "Keepsake: ") + P(q.gift)));
+      } else if (S.done[n.id]) {
+        if (q?.gift) say.append(el("br"), el("br"), document.createTextNode("🎁 " + L("받은 기념품: ", "Keepsake: ") + P(q.gift)));
+        const f = weekly(n);
+        if (f.done) say.append(el("br"), document.createTextNode("✅ " + L("이번 주 작은 부탁은 끝났어요. 다음 주에 또.", "This week's favor is done. Again next week.")));
+        else if (f.on) say.append(el("br"), el("br"), document.createTextNode("📌 " + weeklyAsk(f)));
+        else row.append(btn("🙋 " + L("이번 주 작은 부탁", "This week's favor"), () => { f.on = 1; S.wk[n.id] = f; save(); K.toast?.(n.emoji + " " + L("작은 부탁을 맡았다", "Favor accepted")); K.refreshGoals?.(); render(); }));
+      }
       row.append(btn("⭐ " + L("수첩", "Notebook"), book), btn(L("닫기", "Close"), () => dialog.close()));
       dialog.append(h, tag, say, opts, row);
     }
@@ -304,6 +347,7 @@
           const stop = requestStop(n);
           const qs = S.done[n.id] ? "✅ " + P(n.quest?.gift) : stop ? "📌 " + progressText(n, stop) : "";
           if (qs) li.append(el("div", "tag", qs));
+          photoRequest(n, li, li);
           if (stop) {
             li.append(el("div", "tag", visitHint()));
             if (K.wayfinding) li.append(requestGuideButton(n, dlg));
@@ -324,6 +368,8 @@
       list: () => npcs.map(n => ({ id: n.id, met: !!S.met[n.id], done: !!S.done[n.id], here: !!n.at, step: n.id in S.q ? S.q[n.id] : null })),
       spot: id => { const n = npcs.find(x => x.id === id); return n && n.spots.map(s => ({ b: s.b, h: s.h, x: s.x, z: s.z, yaw: s.yaw })); },
       near: () => near && near.id,
+      // 맡은 이번 주 작은 부탁(목표판 표시용)
+      favors: () => npcs.map(n => { const f = S.wk[n.id]; if (!f || !f.on || f.done || f.w !== weekNo()) return null; const B = f.site && byCode.get(f.site); return { id: n.id, emoji: n.emoji, name: P(n.name), kind: f.kind, ask: weeklyAsk(f), x: B?.c[0], z: B?.c[1], label: f.site ? bname(f.site) : "" }; }).filter(Boolean),
       // 맡은 방문 부탁의 다음 목적지(목표판 표시용)
       requests: () => npcs.map(n => { const st = requestStop(n); return st && { id: n.id, emoji: n.emoji, name: P(n.name), step: st.step, total: n.quest.sites.length, label: st.label, x: st.building.c[0], z: st.building.c[1] }; }).filter(Boolean),
       // 지금 나와 있는 인물 자리(미니맵 표시용)

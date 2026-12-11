@@ -7,6 +7,37 @@ module.exports = async ({ browser, base, out }) => {
   await page.goto(base + "index.html?gfx=low&sw=1", { waitUntil: "commit" });
   await page.waitForFunction(() => window.KRPG && KRPG.player && KRPG.pwa, null, { timeout: 90000 });
   await page.waitForFunction(() => navigator.serviceWorker.controller || navigator.serviceWorker.ready.then(() => true), null, { timeout: 30000 });
+  // Synthetic events exercise the real install handler without invoking a native
+  // browser install dialog. A second tap must not reuse the single-use event.
+  await page.evaluate(async () => {
+    let calls = 0, finish;
+    const emit = (prompt, choice) => {
+      const e = new Event("beforeinstallprompt", { cancelable: true });
+      Object.defineProperties(e, { prompt: { value: prompt }, userChoice: { value: choice } });
+      dispatchEvent(e);
+    };
+    const check = (ok, msg) => { if (!ok) throw Error(msg); };
+    const choice = new Promise(resolve => { finish = resolve; });
+    emit(() => { if (++calls > 1) throw Error("single-use prompt"); return Promise.resolve(); }, choice);
+    check(KRPG.pwa.canInstall(), "install event not available");
+    check(KRPG.pwa.install(), "first install rejected");
+    check(!KRPG.pwa.canInstall() && !KRPG.pwa.install() && calls === 1, "duplicate install");
+    let nextCalls = 0;
+    emit(() => { nextCalls++; return Promise.resolve(); }, Promise.resolve({outcome:"dismissed"}));
+    finish({outcome:"dismissed"});
+    await new Promise(resolve => setTimeout(resolve, 0));
+    check(KRPG.pwa.canInstall() && KRPG.pwa.install() && nextCalls === 1, "new install event lost");
+    await new Promise(resolve => setTimeout(resolve, 0));
+    emit(() => Promise.reject(Error("prompt rejected")), Promise.resolve());
+    check(KRPG.pwa.install(), "async failure not started");
+    await new Promise(resolve => setTimeout(resolve, 0));
+    check(!KRPG.pwa.canInstall(), "failed prompt left busy state");
+    emit(() => { throw Error("prompt unavailable"); }, Promise.resolve());
+    check(!KRPG.pwa.install() && !KRPG.pwa.canInstall(), "sync failure escaped");
+    emit(() => Promise.resolve(), Promise.resolve());
+    dispatchEvent(new Event("appinstalled"));
+    check(!KRPG.pwa.canInstall(), "installed event left stale prompt");
+  });
   // 컨트롤러가 붙은 상태로 한 번 더 열어 캐시를 채운다
   await page.reload({ waitUntil: "commit" });
   await page.waitForFunction(() => navigator.serviceWorker.controller && window.KRPG && KRPG.player, null, { timeout: 90000 });

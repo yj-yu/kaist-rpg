@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "sourceRevision": "1bead1e4679fa0e8941d913acea26faf318873a3",
+  "district": "station-market",
+  "stem": {
+    "id": "kr:r:80:274:7",
+    "endpointIndex": 0,
+    "widthM": 3.4
+  },
+  "through": {
+    "id": "kr:r:80:274:15",
+    "segmentIndex": 0,
+    "widthM": 22.0
+  },
+  "endpoint": [
+    6464.6,
+    4386.7
+  ],
+  "projectedPoint": [
+    6464.600558,
+    4386.69974
+  ],
+  "endpointToSegmentM": 0.000616,
+  "intersectionAngleDegrees": 88.35,
+  "walks": [
+    {
+      "id": "toward-first-vertex",
+      "x": 6453.874623,
+      "z": 4392.082033,
+      "route": {
+        "points": [
+          [
+            6453.874623,
+            4392.082033
+          ],
+          [
+            6464.6,
+            4386.7
+          ],
+          [
+            6469.671543,
+            4397.575636
+          ]
+        ],
+        "lengthM": 24,
+        "tiles": [
+          [
+            80,
+            274
+          ]
+        ],
+        "clearanceAtLeastM": 4.8,
+        "groundMinM": 59.27,
+        "groundMaxM": 59.74,
+        "maxSampledGrade": 0.041
+      }
+    },
+    {
+      "id": "toward-second-vertex",
+      "x": 6453.874623,
+      "z": 4392.082033,
+      "route": {
+        "points": [
+          [
+            6453.874623,
+            4392.082033
+          ],
+          [
+            6464.6,
+            4386.7
+          ],
+          [
+            6459.529573,
+            4375.823844
+          ]
+        ],
+        "lengthM": 24,
+        "tiles": [
+          [
+            80,
+            274
+          ]
+        ],
+        "clearanceAtLeastM": 4.8,
+        "groundMinM": 59.27,
+        "groundMaxM": 60.22,
+        "maxSampledGrade": 0.0438
+      }
+    }
+  ]
+}

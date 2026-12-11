@@ -62,7 +62,7 @@ export async function enter(K, id) {
     stream.update(spawn.x, spawn.z);
     await stream.whenIdle();
     const city = {
-      stream, heightAt,
+      stream, heightAt: stream.walkHeightAt,
       readyAt: (x,z) => stream.readyAt(x,z) && Number.isFinite(terrain.elevation(x,z)),
       blocked: (x,z) => Boolean(stream.buildingAt(x,z) || coverage?.blocked(x,z))
     };

@@ -12,6 +12,7 @@ on:
       - 'ui.css'
       - 'tests/run.js'
       - 'tests/daejeon-city-entry.js'
+      - 'tests/daejeon-neighborhood-storefronts.js'
       - 'tests/daejeon-district-menu.js'
       - 'tests/daejeon-destinations.test.mjs'
       - 'tests/daejeon-legacy-walk.js'

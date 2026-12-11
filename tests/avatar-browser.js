@@ -1058,7 +1058,7 @@ function checkCardInputRelease(uiSource,playerSource){
  const e=playerSource.indexOf("    function clearInput()"),f=playerSource.indexOf("    P.clearInput=clearInput;",e);
  if([a,b,c,d,e,f].some(i=>i<0))throw Error("card or input functions not found");
  const run=new Function("assert",`
- let sid=null,drag=null,pinch=0,touchBrake=false,footInput=null;
+ let sid=null,drag=null,pinch=0,touchBrake=false,footInput=null,jumpHeight=0,jumpVelocity=0;
  const keys={},fleetKeyVehicles={},fleetTouch=new Map(),actionPresses=new Map(),tp=new Map(),changes=[],special={};
  let clears=0;
  const resetStick=()=>{sid=null;},resetBrake=()=>{touchBrake=false;},readInput=()=>({x:keys.KeyD?1:0,z:keys.KeyW?-1:0});
@@ -1071,14 +1071,17 @@ function checkCardInputRelease(uiSource,playerSource){
  `+uiSource.slice(a,b)+uiSource.slice(c,d)+` }
  const B={b:{n:"건물"},floors:1};
  for(const open of [()=>openCard(B),help,openShuttleMap]){
-  card.hidden=true;keys.KeyW=true;fleetKeyVehicles.Space={};fleetTouch.set("lift",{});actionPresses.set({},{});sid=1;drag={};tp.set(1,{});pinch=100;touchBrake=true;changes.push({});
+  card.hidden=true;keys.KeyW=true;fleetKeyVehicles.Space={};fleetTouch.set("lift",{});actionPresses.set({},{});sid=1;drag={};tp.set(1,{});pinch=100;touchBrake=true;changes.push({});jumpHeight=0;jumpVelocity=5.2;
   open();assert.equal(card.hidden,false);assert.equal(keys.KeyW,undefined,"held keyboard must be cleared");
   assert.equal(sid,null,"held joystick must be cleared");assert.equal(drag,null);assert.equal(tp.size,0);assert.equal(pinch,0);
   assert.equal(touchBrake,false);assert.equal(fleetTouch.size,0);assert.equal(fleetKeyVehicles.Space,undefined);assert.equal(actionPresses.size,0);assert.equal(changes.length,0);assert.equal(footInput.z,0);
   assert.equal(special.lift,false);assert.equal(special.boost,false);
+  assert.equal(jumpVelocity,0,"a queued jump must be discarded when the card takes control");
   button.onclick();assert.equal(card.hidden,true);
  }
  assert.equal(clears,3);
+ for(const velocity of [3,0,-3]){jumpHeight=.6;jumpVelocity=velocity;clearInput();assert.equal(jumpHeight,.6,"preserve an in-flight jump height");assert.equal(jumpVelocity,velocity,"preserve an in-flight jump velocity");}
+ jumpHeight=0;jumpVelocity=5.2;clearInput();assert.equal(jumpVelocity,0,"focus or visibility input release must cancel takeoff");
  `);run(assert);
 }
 
@@ -2644,6 +2647,16 @@ module.exports=async({browser,base,out})=>{
     return {enter,blocked,kept,normal,submitted,closed};
    });
    assert.deepEqual(ime,{enter:true,blocked:true,kept:true,normal:true,submitted:true,closed:true},"chat composition must not send or close prematurely");
+   // A Space press and a card opening can happen before the next animation frame.
+   const pendingJump=await page.evaluate(()=>{
+    const k=__g;document.activeElement?.blur();k.closeCard();k.player.clearInput();
+    document.body.dispatchEvent(new KeyboardEvent("keydown",{key:" ",code:"Space",bubbles:true,cancelable:true}));
+    const queued=k.player.jumping;k.openCard(k.buildings[0]);
+    const cancelled=!k.player.jumping;k.closeCard();
+    document.body.dispatchEvent(new KeyboardEvent("keyup",{key:" ",code:"Space",bubbles:true}));
+    return {queued,cancelled};
+   });
+   assert.deepEqual(pendingJump,{queued:true,cancelled:true},"card opening cancels a queued jump without starting an airborne pose");
    const releaseCardInput=()=>page.evaluate(()=>{
     const k=__g,wasHeld=k.player.hasControlInput;
     k.openCard(k.buildings[0]);

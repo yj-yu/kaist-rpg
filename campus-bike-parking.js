@@ -6,6 +6,7 @@
    그리기 호출은 3번(거치대, 가까운 자전거, 먼 자전거 InstancedMesh). 전체 자리는 배열로 들고 있다가
    카메라 주변 것만 0.4초마다 인스턴스에 채워 넣는다(휴대폰 110m, 그 밖 190m).
    자전거 몸체는 흰 정점색, 바퀴와 안장은 검은 정점색이라 인스턴스 색이 몸체에만 묻는다.
+   기숙사 옆 거치대는 밤에, 강의동 옆은 낮에 차고, 반대 시간엔 절반쯤 빈다(게임 시각 기준, 지어낸 비율).
    장식이라 충돌은 넣지 않는다. */
 window.KRPG.onBuilt(K => {
   "use strict";
@@ -162,6 +163,18 @@ window.KRPG.onBuilt(K => {
     m.castShadow = !low; m.receiveShadow = true; K.scene.add(m);
   }
   const mtx = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), one = new T.Vector3(1, 1, 1), at = new T.Vector3(), tint = new T.Color();
+  // 시간대별 빈자리: 가까운 교내 건물이 기숙사면 밤에 차고 낮에 빈다, 그 밖(강의동, 연구동)은 낮에 차고 밤에 빈다.
+  const inBld = K.buildings.filter(B => B.b.in);
+  for (const b of bikes) {
+    let best = null, bd = 90 * 90;
+    for (const B of inBld) { const d = (B.c[0] - b.x) ** 2 + (B.c[1] - b.z) ** 2; if (d < bd) { bd = d; best = B; } }
+    b.dorm = !!best && best.b.k === "dorm"; b.roll = rnd(); // 시간대별 빈자리 주사위(0~1, 낮을수록 늘 차 있음)
+  }
+  const occupancy = (dorm, h) => {
+    const day = h >= 9.5 && h < 18, night = h >= 21 || h < 7.5;
+    return dorm ? (night ? 1 : day ? .5 : .75) : (day ? 1 : night ? .4 : .7);
+  };
+  let occ = { d: 1, o: 1 };
   for (const b of bikes) { b.m = new T.Matrix4().compose(at.set(b.x, b.y, b.z), q.setFromEuler(e.set(b.lean, b.yaw, 0, "YXZ")), one); b.c = new T.Color(b.color); }
   for (const r of racks) r.m = new T.Matrix4().compose(at.set(r.x, r.y, r.z), q.setFromEuler(e.set(0, r.yaw, 0)), one);
 
@@ -175,6 +188,7 @@ window.KRPG.onBuilt(K => {
     let f = 0;
     const N2 = NEAR * NEAR;
     for (const b of bikes) {
+      if (b.roll >= (b.dorm ? occ.d : occ.o)) continue;
       const dx = b.x - p.x, dz = b.z - p.z, d = dx * dx + dz * dz;
       if (d < N2) { bikeMesh.setMatrixAt(n, b.m); bikeMesh.setColorAt(n, b.c); n++; }
       else if (d < R2) { farMesh.setMatrixAt(f, b.m); farMesh.setColorAt(f, b.c); f++; }
@@ -185,6 +199,8 @@ window.KRPG.onBuilt(K => {
     wait -= dt || .016;
     if (wait > 0) return;
     wait = .4;
+    const h = K.clock ? K.clock.hour : 12, nd = occupancy(true, h), no = occupancy(false, h);
+    if (nd !== occ.d || no !== occ.o) { occ = { d: nd, o: no }; last = null; }
     const p = K.camera.position;
     if (last && (p.x - last.x) ** 2 + (p.z - last.z) ** 2 < 64) return;
     last = { x: p.x, z: p.z }; refill();

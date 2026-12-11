@@ -328,10 +328,7 @@
       if (!elevation || !outside(x,z)) return campusWalk(x,z,previous);
       const road = look(x,z,"roads");
       const groundHeight = hAt(x,z);
-      if (road?.bridge && Number.isFinite(road.surfaceY) &&
-          (!Number.isFinite(previous) || Math.abs(previous - road.surfaceY) < Math.abs(previous - groundHeight) + .6))
-        return road.surfaceY;
-      return groundHeight;
+      return window.KaistDaejeonRoads.walkHeight(groundHeight, road?.bridge ? road.surfaceY : null, previous);
     };
     K.buildingAt = (x,z,...rest) => campusBuilding(x,z,...rest) ||
       (elevation && outside(x,z) ? look(x,z,"buildings") : null);

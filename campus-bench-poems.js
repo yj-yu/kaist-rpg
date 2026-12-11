@@ -47,7 +47,7 @@ window.KRPG.onBuilt(K => {
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const pick = (arr, n, seed) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(((Math.sin(seed * 9.7 + i * 3.1) + 1) * 43758.5) % (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.slice(0, n); };
   function timeLines() {
-    const h = K.clock ? K.clock.hour : 12, d = new Date(2026, 2, 2 + (K.clock ? K.clock.day : 0)), m = d.getMonth() + 1;
+    const h = K.clock ? K.clock.hour : 12, m = P.season(K).month;
     const season = m >= 3 && m <= 5 ? ["벚꽃잎", "cherry petals"] : m >= 6 && m <= 8 ? ["매미 소리", "cicadas"] : m >= 9 && m <= 11 ? ["은행잎", "ginkgo leaves"] : ["입김", "my breath"];
     const when = h < 6 ? ["새벽", "before dawn"] : h < 11 ? ["아침", "morning"] : h < 17 ? ["한낮", "midday"] : h < 20 ? ["저녁", "evening"] : ["밤", "night"];
     const ga = w => (((w.charCodeAt(w.length - 1) - 0xAC00) % 28) ? w + "이" : w + "가");

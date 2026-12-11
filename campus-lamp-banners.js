@@ -8,7 +8,7 @@ window.KRPG.onBuilt(K => {
   const T = window.THREE, P = window.KaistProps, L = (ko, en) => window.I18N ? window.I18N.L(ko, en) : ko;
   if (!P || !K.D) return;
   const en = !!(window.I18N && window.I18N.lang === "en");
-  const month = (() => { const d = new Date(2026, 2, 2 + (K.clock && K.clock.day || 0)); return d.getMonth() + 1; })();
+  const { month } = P.season(K);
   const season = month >= 3 && month <= 5 ? ["봄 학기,", "새 길을 걸어요", "Spring term", "#e98aa8"]
     : month >= 6 && month <= 8 ? ["여름 계절학기,", "물 자주 마셔요", "Summer session", "#2f9e8f"]
     : month >= 9 && month <= 11 ? ["가을 학기,", "오리 연못에서 쉬어 가요", "Autumn term", "#d07a2a"]

@@ -31,6 +31,10 @@
       if (K.stargaze) out.push(["🔭", (h >= 19 || h < 5) ? L(`지금 노천극장 망원경으로 별을 볼 수 있어요 (도감 ${seen}/7)`, `The Amphitheater telescope is open now (logbook ${seen}/7)`) : L(`저녁 7시부터 노천극장에서 별보기 (도감 ${seen}/7)`, `Stargazing at the Amphitheater from 7 p.m. (logbook ${seen}/7)`)]);
       const rumor = K.specials?.rumor?.();
       if (rumor) out.push(["🗞️", L("오늘의 소문: ", "Today's rumor: ") + rumor]);
+      const cp = K.fishing?.cup?.();
+      if (cp) out.push(["🏆", L(`이번 주 월척 대회 내 기록: ${cp.best ? cp.best + "cm" : "아직 없음"}`, `Big fish cup, my best this week: ${cp.best ? cp.best + "cm" : "none yet"}`)]);
+      const pc = K.photoContest?.state; if (pc) { const sum = Object.values(pc.best || {}).reduce((a, b) => a + (b.s || 0), 0); out.push(["📸", L(`사진 공모전 이번 주 합계 ${sum}/300점`, `Photo contest this week: ${sum}/300`)]); }
+      const bg = K.bingo?.state; if (bg) out.push(["🎯", L(`캠퍼스 빙고 ${bg.cells.filter(i => bg.got[i]).length}/9칸, ${Object.keys(bg.lines).length}줄`, `Campus bingo ${bg.cells.filter(i => bg.got[i]).length}/9 squares, ${Object.keys(bg.lines).length} lines`)]);
       const legend = K.legends?.rumor?.();
       if (legend) out.push(["👻", L("캠퍼스 괴담: ", "Campus legend: ") + legend]);
       return out;

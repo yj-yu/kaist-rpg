@@ -3,7 +3,11 @@
   "use strict";
 
   const CELL = 32;
+  const WINDOW_CROSSING_METRES = 24;
   const NEAR_ENTER_METRES = 180, NEAR_LEAVE_METRES = 220;
+  // KoreaWorld SKRB roof IDs are inferred from use, height and position.
+  const roofPalette = [null,0x4a7866,0x5c8775,0x8a8d8f,0xa6a8aa,0x5c6066,0x8c5542,0xa89982,
+    0x32363c,0x4d6073,0x9aa3ad,0x3b6998,0x4f6f55,0x736e68,0xb5b0a7,0x61443a];
   const roofColors = {housing:0xb39c89, apartment:0xc1c4ba, shop:0xbaafa1, civic:0xa9bac1, utility:0x9ba6ab};
   const cellKey = (x,z) => Math.floor(x/CELL)+","+Math.floor(z/CELL);
   function contains(ring,x,z) {
@@ -65,7 +69,7 @@
   }
 
   // Keep terrain-relative walls and roofs in a single draw. Near roofs use their source contours.
-  function tileMesh(T, chunk, fine, heightAt, material, facades) {
+  function tileMesh(T, chunk, fine, heightAt, material, facades, deck) {
     const positions=[],colors=[];
     const walls=facades?[]:null;
     const wall=new T.Color(),roof=new T.Color(),roadColor=new T.Color(0x656b70);
@@ -78,6 +82,7 @@
       const top=Math.max(...base)+h;
       roof.setHex(roofColors[building.style] || roofColors.housing);
       wall.copy(roof).multiplyScalar(.8);
+      if (roofPalette[building.roofIndex]) roof.setHex(roofPalette[building.roofIndex]);
       if(walls)walls.push({first:positions.length/3,building,top});
       // The importer normalizes footprints to counterclockwise in the x,z plane.
       for(let i=0;i<p.length;i++){
@@ -91,7 +96,7 @@
       }
     }
     for(const road of chunk.r){
-      if(!roadVisible(road,fine))continue;
+      if(!roadVisible(road,fine) || (deck && deck.ids.has(road.id)))continue;
       const half=road.tags.width/2;
       if(!(half>0))continue;
       const pts=road.p;
@@ -129,6 +134,10 @@
           a=c;b=d;
         }
       }
+    }
+    if(deck){
+      for(const value of deck.positions)positions.push(value);
+      for(const value of deck.colors)colors.push(value);
     }
     const geo=new T.BufferGeometry();
     geo.setAttribute("position",new T.Float32BufferAttribute(positions,3));
@@ -180,19 +189,36 @@
     let joins=null,joinsDirty=false,joinBuildMs=0;
     function clearJoins(){if(joins){group.remove(joins);joins.geometry.dispose();joins=null;}}
 
-    const roadCells=new Map(),roadEnds=new Map();
+    const roadCells=new Map(),roadEnds=new Map(),deckTiles=new Set();
+    const roads=window.KaistDaejeonRoads;
+    function walkHeightAt(x,z,previous){
+      const ground=heightAt(x,z);
+      for(const tile of deckTiles){
+        if(tile.lod!=="near")continue;
+        const hit=tile.deck.at(x,z);
+        if(hit)return roads.walkHeight(ground,hit.surfaceY,previous);
+      }
+      return ground;
+    }
     function indexRoads(tile,add){
       if(add){
         tile.driveSegments=[];
+        const bridges=roads?.auditedBridge ? tile.chunk.r.filter(roads.auditedBridge) : [];
+        if(bridges.length && roads?.roadData){
+          tile.deck=roads.roadData(K.T,bridges,heightAt,false);
+          tile.deck.ids=new Set(bridges.map(road=>road.id));
+          deckTiles.add(tile);
+        }
         for(const road of tile.chunk.r){
-          // The source flags identify bridges, tunnels and other non-ground runs.
-          if(road.sourceFlags!==0 || !(road.tags?.width>=3))continue;
+          const bridge=!!tile.deck && tile.deck.ids.has(road.id);
+          if((road.sourceFlags!==0 && !bridge) || !(road.tags?.width>=3))continue;
           for(let i=1;i<road.p.length;i++){
             const [ax,az]=road.p[i-1],[bx,bz]=road.p[i],dx=bx-ax,dz=bz-az,len2=dx*dx+dz*dz;
-            if(len2)tile.driveSegments.push({tile,ax,az,dx,dz,len2,half:road.tags.width/2,id:road.id,a:ax+","+az,b:bx+","+bz});
+            if(len2)tile.driveSegments.push({tile,bridge,ax,az,dx,dz,len2,half:road.tags.width/2,id:road.id,a:ax+","+az,b:bx+","+bz});
           }
         }
       }
+      if(!add)deckTiles.delete(tile);
       for(const seg of tile.driveSegments){
         const {ax,az,dx,dz,half}=seg;
         for(const end of [seg.a,seg.b]){
@@ -212,12 +238,16 @@
         }
       }
     }
-    function driveRoadAt(x,z,preferredId){
+    function driveRoadAt(x,z,preferredId,previous){
       const candidates=roadCells.get(cellKey(x,z));
       if(!candidates)return null;
       let best=null,distance=Infinity;
       for(const seg of candidates){
         if(seg.tile.lod!=="near")continue;
+        if(seg.bridge){
+          const hit=seg.tile.deck.at(x,z);
+          if(!hit || roads.walkHeight(heightAt(x,z),hit.surfaceY,previous)!==hit.surfaceY)continue;
+        }
         const {ax,az,dx,dz,len2,half}=seg;
         let t=((x-ax)*dx+(z-az)*dz)/len2;
         // Join adjoining source segments across bends and tile boundaries.
@@ -302,7 +332,7 @@
               if(tile.ground)group.add(tile.ground);
             }
             const fine=lod==="near";
-            const mesh=tileMesh(K.T,tile.chunk,fine,heightAt,fine && near ? near.material : material, fine && facades);
+            const mesh=tileMesh(K.T,tile.chunk,fine,heightAt,fine && near ? near.material : material, fine && facades,tile.deck);
             mesh.name="daejeon-"+tile.id+"-"+lod;
             if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
             tile.mesh=mesh;tile.lod=lod;group.add(mesh);builds++;joinsDirty=true;
@@ -345,7 +375,16 @@
     }
     function update(x,z){
       if(stopped || !Number.isFinite(x+z))return;
-      const center=cellAt(x,z), now=performance.now();
+      const now=performance.now();
+      let center=cellAt(x,z);
+      // The adjacent tile is already resident and promoted near this boundary.
+      // Retain the window until the player moves into it, avoiding strip eviction on a turn.
+      if(center && lastCell && (center.tx!==lastCell.tx || center.tz!==lastCell.tz)){
+        const b=byKey.get(lastCell.tx+","+lastCell.tz)?.bounds;
+        if(b && byKey.has(center.tx+","+center.tz) &&
+           x>=b[0]-WINDOW_CROSSING_METRES && x<b[2]+WINDOW_CROSSING_METRES &&
+           z>=b[1]-WINDOW_CROSSING_METRES && z<b[3]+WINDOW_CROSSING_METRES)center=lastCell;
+      }
       if(center?.tx===lastCell?.tx && center?.tz===lastCell?.tz && Math.hypot(x-lastX,z-lastZ)<20 && now<retryAt)return;
       lastCell=center;lastX=x;lastZ=z;retryAt=Infinity;
       const candidates=[];
@@ -367,7 +406,7 @@
       pump();
     }
     return {
-      manifest,update,driveRoadAt,footprintBuildingAt,whenIdle:()=>new Promise(resolve=>{waiters.push(resolve);signalIdle();}),
+      manifest,update,walkHeightAt,driveRoadAt,footprintBuildingAt,overlapsLegacyBuilding:mask.overlapsBuilding,whenIdle:()=>new Promise(resolve=>{waiters.push(resolve);signalIdle();}),
       readyAt(x,z){const c=cellAt(x,z);return !!c && resident.get(c.tx+","+c.tz)?.lod==="near";},
       buildingAt(x,z){
         for(const b of cells.get(cellKey(x,z))||[])if(contains(b.p,x,z))return b;

@@ -3,7 +3,7 @@
    - 높이 45m 이상 건물마다 외곽선에서 가장 먼 두 꼭짓점 위(지붕 높이 + 0.5m)에 하나씩.
    - 점 하나짜리 Points 한 덩이(그리기 호출 +1). 화면 크기 고정, 안개를 무시해 멀리서도 보인다.
    - 밤(K.liveEnvironment.night)에만 보이고 1.5초 주기로 천천히 깜빡인다. 낮에는 숨긴다.
-   ?beacons=0 끄기.  API: KRPG.roofBeacons = { points, count } */
+   ?beacons=0 끄기.  API: KRPG.roofBeacons = { points, count, add([[x,y,z]]) }, 먼저 생긴 모듈은 KRPG.pendingBeacons에 넣어 둔다 */
 (function () {
   "use strict";
   const K = window.KRPG;
@@ -24,6 +24,9 @@
         pos.push(x, B.top + .5, z);
       }
     }
+    // 다른 모듈이 먼저 맡겨 둔 불(공사장 크레인 꼭대기 등): [x, y, z]
+    for (const q of K.pendingBeacons || []) pos.push(q[0], q[1], q[2]);
+    K.pendingBeacons = null;
     if (!pos.length) return;
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
@@ -49,6 +52,7 @@
       const ph = (t % 1.5) / 1.5;
       mat.opacity = ph < .45 ? 1 : .18 + .82 * Math.max(0, 1 - (ph - .45) / .2);
     });
-    K.roofBeacons = { points, count: pos.length / 3 };
+    const add = list => { for (const q of list) pos.push(q[0], q[1], q[2]); g.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); g.computeBoundingSphere(); K.roofBeacons.count = pos.length / 3; };
+    K.roofBeacons = { points, count: pos.length / 3, add };
   });
 })();

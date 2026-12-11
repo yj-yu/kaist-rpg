@@ -1,5 +1,5 @@
 {
- "about": "KAIST 특수 인물 (campus-specials.js). 모두 지어낸 인물이고 별명만 쓴다. 문장은 [한국어, English] 짝. haunts.b는 campus.json 건물 번호, h는 게임 시각 [시작, 끝)이며 24를 넘으면 다음 날 새벽. quest.kind: visit(sites를 차례로 E로 들르기), quiz(answer는 options 번호) fish(연못에서 count번 낚기, campus-fishing.js) 또는 legend(괴담 count개 살피기, campus-legends.js).",
+ "about": "KAIST 특수 인물 (campus-specials.js). 모두 지어낸 인물이고 별명만 쓴다. 문장은 [한국어, English] 짝. haunts.b는 campus.json 건물 번호, h는 게임 시각 [시작, 끝)이며 24를 넘으면 다음 날 새벽. quest.kind: visit(sites를 차례로 E로 들르기), quiz(answer는 options 번호) fish(연못에서 count번 낚기, campus-fishing.js), legend(괴담 count개 살피기, campus-legends.js) 또는 photo(사진 공모전에 40점 이상 count장 출품, campus-photocontest.js).",
  "npcs": [
   {
    "id": "oracle",
@@ -1516,6 +1516,74 @@
     "gift": [
      "동아리 손전등",
      "The club flashlight"
+    ]
+   }
+  },
+  {
+   "id": "photog",
+   "emoji": "📷",
+   "jacket": "#5c4b8a",
+   "name": [
+    "필름 카메라 선배",
+    "The Film Camera Senior"
+   ],
+   "tag": [
+    "빛이 좋은 시간을 압니다",
+    "Knows when the light is good"
+   ],
+   "haunts": [
+    {
+     "b": "E14",
+     "h": [
+      16.5,
+      19.5
+     ]
+    },
+    {
+     "b": "N22",
+     "h": [
+      7,
+      10
+     ]
+    }
+   ],
+   "hint": [
+    "해 질 녘 본관 앞에서 낡은 필름 카메라를 들고 하늘만 보는 사람이 있다던데.",
+    "At sunset someone outside the Main Building holds an old film camera and just watches the sky."
+   ],
+   "lines": [
+    [
+     "잠깐, 움직이지 마. 아, 아니야. 너 말고 저 구름.",
+     "Wait, don't move. No, not you. That cloud."
+    ],
+    [
+     "좋은 사진은 장비가 아니라 시간이야. 오후 다섯 시 반의 본관은 아무나 찍어도 예뻐.",
+     "Good photos are about timing, not gear. The Main Building at 5:30 p.m. looks great on anyone's camera."
+    ],
+    [
+     "삼등분 선 알지? 건물을 한가운데 두지 말고 살짝 비켜. 사람도, 인생도 그래.",
+     "Know the rule of thirds? Don't center the building, nudge it aside. Same with people. Same with life."
+    ],
+    [
+     "네 사진 보고 필름 한 롤 새로 샀어. 이번엔 네가 모델이야.",
+     "Your photos made me buy a new roll of film. This time you're the model."
+    ]
+   ],
+   "quest": {
+    "kind": "photo",
+    "count": 2,
+    "xp": 90,
+    "ask": [
+     "사진 동아리 전시회에 걸 사진이 모자라. 이번 주 공모전에 두 장만 출품해 줄래? 시간대를 꼭 맞춰.",
+     "Our club exhibit is short on photos. Could you submit two to this week's contest? Mind the hour."
+    ],
+    "done": [
+     "전시회 벽이 채워졌다! 제목은 네가 정해. 아, 이미 '무제'로 인쇄했구나.",
+     "The exhibit wall is full! You pick the title. Oh, it's already printed as 'Untitled.'"
+    ],
+    "gift": [
+     "동아리 전시회 엽서",
+     "Club exhibit postcard"
     ]
    }
   }

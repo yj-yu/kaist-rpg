@@ -65,13 +65,13 @@ window.KaistMapLayer = function (data, buildings, options) {
     }
     labels.sort((x, y) => y.size - x.size);
     // Road names: one label per name, on the longest straight piece of that road.
-    const roadKinds = new Set(["primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "cycleway"]);
+    const roadKinds = new Set(["primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "cycleway", "waterway"]);
     const best = new Map();
     for (const r of data.r || []) {
       if (!r.n || r.tu || !roadKinds.has(r.t) || !r.p) continue;
       for (let i = 0; i + 1 < r.p.length; i++) {
         const a = r.p[i], b = r.p[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        if (L > (best.get(r.n)?.L || 0)) best.set(r.n, { L, a, b, cycle: r.t === "cycleway" });
+        if (L > (best.get(r.n)?.L || 0)) best.set(r.n, { L, a, b, cycle: r.t === "cycleway", water: r.t === "waterway" });
       }
     }
     for (const [name, v] of best) if (v.L > 25) roads.push({ name, ...v });
@@ -84,6 +84,13 @@ window.KaistMapLayer = function (data, buildings, options) {
       const at = anchor(a.p); if (!at) continue;
       overview.push({ at, size, uni: a.t === "university", name: () => (en() && a.en ? a.en : a.n).replace(/\s*\([^)]*\)$/, "") });
     }
+    for (const r of data.r || []) {
+      if (r.t !== "waterway" || !r.n || !r.p || r.p.length < 2) continue;
+      // Candidate points every ~250m; the one nearest the view centre is used.
+      const pts = []; let run = 250;
+      for (let i = 1; i < r.p.length; i++) { run += Math.hypot(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1]); if (run >= 250) { pts.push(r.p[i]); run = 0; } }
+      overview.push({ at: pts[0], pts, size: 1e9, river: true, name: () => r.n });
+    }
     const towns = data.districtStarts || {};
     for (const [id, ko, enName] of [["eoeun", "어은동", "Eoeun-dong"], ["gung", "궁동", "Gung-dong"]]) {
       const t = towns[id]; if (t) overview.push({ at: [t.x, t.z], size: 4e5, town: true, name: () => en() ? enName : ko });
@@ -94,7 +101,14 @@ window.KaistMapLayer = function (data, buildings, options) {
       atm: ["🏧", 1.2], bank: ["🏦", 1.2], toilets: ["🚻", 1], pharmacy: ["💊", 1.2], library: ["📚", 1], post_office: ["📮", 1.2], taxi: ["🚕", 1], bicycle_rental: ["🚲", 1.2], charging_station: ["🔌", 1.2] };
     for (const q of data.poi || []) {
       const ic = icons[q.t]; if (!ic || !q.c) continue;
-      places.push({ at: q.c, icon: ic[0], min: ic[1], name: () => (en() && q.en ? q.en : q.n) || "", bus: q.t === "bus_stop" });
+      // OSM에 영어 이름만 있는 셔틀 정류장은 한국어 화면에서 한국어로
+      const ko = q.t === "bus_stop" && q.n && !/[가-힣]/.test(q.n) && /shuttle/i.test(q.n) ? "KAIST 셔틀버스 정류장" : q.n;
+      places.push({ at: q.c, icon: ic[0], min: ic[1], name: () => (en() ? q.en || q.n : ko) || "", bus: q.t === "bus_stop" });
+    }
+    // 주차장 면(600m² 넘는 곳)은 가운데에 P 표시
+    for (const a of data.a || []) {
+      if (a.t !== "parking" || !a.p || a.p.length < 3 || area(a.p) < 600) continue;
+      const at = anchor(a.p); if (at) places.push({ at, icon: "P", min: 1, name: () => "", park: true });
     }
   }
   function drawLabels(ctx, view, w, h) {
@@ -102,16 +116,18 @@ window.KaistMapLayer = function (data, buildings, options) {
     if (overview.length && view.s < .45) {
       ctx.save(); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
       for (const o of overview) {
-        if (!o.uni && !o.town && o.size * view.s * view.s < 1200) continue;
-        const x = (o.at[0] - view.x) * view.s + w / 2, y = (o.at[1] - view.z) * view.s + h / 2;
+        if (!o.uni && !o.town && !o.river && o.size * view.s * view.s < 1200) continue;
+        let at = o.at;
+        if (o.pts) { let bd = Infinity; for (const q of o.pts) { const dd = Math.hypot(q[0] - view.x, q[1] - view.z); if (dd < bd) { bd = dd; at = q; } } }
+        const x = (at[0] - view.x) * view.s + w / 2, y = (at[1] - view.z) * view.s + h / 2;
         if (x < 0 || x > w || y < 0 || y > h) continue;
         const name = o.name();
-        ctx.font = o.uni ? "800 15px system-ui,sans-serif" : o.town ? "700 14px system-ui,sans-serif" : "600 11px system-ui,sans-serif";
+        ctx.font = o.uni ? "800 15px system-ui,sans-serif" : o.town ? "700 14px system-ui,sans-serif" : o.river ? "italic 700 13px system-ui,sans-serif" : "600 11px system-ui,sans-serif";
         const tw = ctx.measureText(name).width, r = [x - tw / 2 - 3, y - 9, x + tw / 2 + 3, y + 9];
         if (hit(r)) continue;
         boxes.push(r);
         ctx.lineWidth = 3.5; ctx.strokeStyle = "rgba(246,243,236,.92)"; ctx.strokeText(name, x, y);
-        ctx.fillStyle = o.uni ? "#1f4f86" : o.town ? "#5b4636" : "#5a5f55"; ctx.fillText(name, x, y);
+        ctx.fillStyle = o.uni ? "#1f4f86" : o.town ? "#5b4636" : o.river ? "#2f6f93" : "#5a5f55"; ctx.fillText(name, x, y);
       }
       ctx.restore();
     }
@@ -144,7 +160,7 @@ window.KaistMapLayer = function (data, buildings, options) {
       const bx = (r.b[0] - view.x) * view.s + w / 2, by = (r.b[1] - view.z) * view.s + h / 2;
       const len = Math.hypot(bx - ax, by - ay), x = (ax + bx) / 2, y = (ay + by) / 2;
       if (x < 0 || x > w || y < 0 || y > h) continue;
-      ctx.font = "600 11px system-ui,sans-serif";
+      ctx.font = r.water ? "italic 600 12px system-ui,sans-serif" : "600 11px system-ui,sans-serif";
       const tw = ctx.measureText(r.name).width;
       if (tw + 10 > len) continue;
       let ang = Math.atan2(by - ay, bx - ax); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
@@ -153,7 +169,7 @@ window.KaistMapLayer = function (data, buildings, options) {
       boxes.push(box);
       ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
       ctx.lineWidth = 3; ctx.strokeStyle = "rgba(246,243,236,.92)"; ctx.strokeText(r.name, 0, 0);
-      ctx.fillStyle = r.cycle ? "#2f6b5c" : "#6b5a43"; ctx.fillText(r.name, 0, 0);
+      ctx.fillStyle = r.water ? "#2f6f93" : r.cycle ? "#2f6b5c" : "#6b5a43"; ctx.fillText(r.name, 0, 0);
       ctx.restore();
     }
     // Place icons last, in a white disc, with the name beside bus stops when there is room.
@@ -164,9 +180,10 @@ window.KaistMapLayer = function (data, buildings, options) {
       const r = [x - 9, y - 9, x + 9, y + 9];
       if (hit(r)) continue;
       boxes.push(r);
-      ctx.beginPath(); ctx.arc(x, y, 8.5, 0, Math.PI * 2); ctx.fillStyle = q.bus ? "#2f6db5" : "rgba(255,255,255,.95)"; ctx.fill();
+      ctx.beginPath(); ctx.arc(x, y, 8.5, 0, Math.PI * 2); ctx.fillStyle = q.bus || q.park ? (q.park ? "#1e56a8" : "#2f6db5") : "rgba(255,255,255,.95)"; ctx.fill();
       ctx.lineWidth = 1; ctx.strokeStyle = "rgba(60,60,60,.35)"; ctx.stroke();
-      ctx.font = "12px system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif"; ctx.fillStyle = "#000"; ctx.fillText(q.icon, x, y + .5);
+      if (q.park) { ctx.font = "800 11px system-ui,sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText("P", x, y + .5); }
+      else { ctx.font = "12px system-ui,'Apple Color Emoji','Segoe UI Emoji',sans-serif"; ctx.fillStyle = "#000"; ctx.fillText(q.icon, x, y + .5); }
       const name = q.bus && view.s >= .9 ? q.name() : "";
       if (name) {
         ctx.font = "600 10px system-ui,sans-serif"; ctx.textAlign = "left";
@@ -177,6 +194,8 @@ window.KaistMapLayer = function (data, buildings, options) {
     }
     ctx.restore();
   }
+
+  const campusEdge = (data.campus || []).filter(r => r && r.length > 2).map(r => { const e = new Path2D(); r.forEach(([x, z], i) => i ? e.lineTo(x, z) : e.moveTo(x, z)); e.closePath(); return e; });
 
   return function draw(ctx, view, w, h) {
     // Keep strokes touching the edge, even at the smallest supported zoom.
@@ -197,6 +216,13 @@ window.KaistMapLayer = function (data, buildings, options) {
       if (steps) { ctx.lineCap="butt"; ctx.setLineDash([1.2,1.1]); }
       ctx.stroke(f.shape);
       if (steps) { ctx.setLineDash([]); ctx.lineCap="round"; }
+    }
+    // KAIST 캠퍼스 경계(campus.json campus): 화면에서 2px 굵기 파란 점선
+    if (campusEdge.length) {
+      ctx.strokeStyle="rgba(27,63,139,.75)"; ctx.lineWidth=2/view.s; ctx.lineJoin="round";
+      ctx.setLineDash([7/view.s,5/view.s]);
+      for (const e of campusEdge) ctx.stroke(e);
+      ctx.setLineDash([]);
     }
     ctx.restore();
     drawLabels(ctx, view, w, h);
