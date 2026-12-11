@@ -1,0 +1,890 @@
+[
+ {
+  "id": "kalguksu",
+  "npc": "oracle",
+  "ic": "🍜",
+  "n": "칼국수 예언",
+  "en": "The Kalguksu Prophecy",
+  "intro": "\"내일 학식 메뉴가 안 보여. 대전역 앞 칼국수 맛을 알아야 예언이 돌아온대.\" 예언가가 진지하게 부탁한다.",
+  "introEn": "\"I can't see tomorrow's menu. The prophecy needs the taste of kalguksu near Daejeon Station.\" The oracle is dead serious.",
+  "steps": [
+   {
+    "k": "go",
+    "to": "station-market",
+    "g": "버스로 대전역, 중앙시장까지",
+    "ge": "Take the bus to Daejeon Station",
+    "t": "역 앞 골목에 칼국수 간판이 줄지어 있다. 어느 집으로 갈까?",
+    "te": "Noodle signs line the alley by the station. Which shop?",
+    "opts": [
+     [
+      "줄 선 사람이 제일 많은 집",
+      "The shop with the longest line",
+      "한 시간 기다려 먹은 국물이 예언처럼 맑다.",
+      "After an hour in line, the broth is as clear as a prophecy."
+     ],
+     [
+      "옆 골목 조용한 집",
+      "The quiet shop next door",
+      "주인 할머니가 면을 한 주먹 더 넣어 준다. 이것도 예언일까.",
+      "The owner adds an extra handful of noodles. Is that a sign too?"
+     ]
+    ],
+    "cost": 8000,
+    "item": "칼국수 한 그릇",
+    "itemEn": "a bowl of kalguksu"
+   },
+   {
+    "k": "home",
+    "g": "버스로 KAIST에 돌아오기",
+    "ge": "Ride back to KAIST",
+    "t": "버스 안에서 국물 냄새가 아직 난다. 예언가에게 맛을 전하자.",
+    "te": "You can still smell the broth on the bus. Tell the oracle."
+   },
+   {
+    "k": "talk",
+    "npc": "oracle",
+    "g": "예언가에게 맛 전하기",
+    "ge": "Report the taste to the oracle",
+    "t": "\"보인다! 내일은... 칼국수야.\" 예언가가 만족한 얼굴로 수첩에 적는다. 그 수첩에는 지난주에도 칼국수라고 적혀 있다.",
+    "te": "\"I see it! Tomorrow is... kalguksu.\" The oracle writes it down, right under last week's entry: kalguksu."
+   }
+  ],
+  "xp": 120,
+  "won": 5000
+ },
+ {
+  "id": "firstdaejeon",
+  "npc": "buddy",
+  "ic": "♨️",
+  "n": "버디의 첫 대전",
+  "en": "Buddy's First Daejeon",
+  "intro": "\"교환학생 친구가 대전을 연구실과 기숙사밖에 못 봤대. 하루 같이 돌아 줄래?\"",
+  "introEn": "\"My exchange student friend has only seen the lab and the dorm. Can you show them Daejeon for a day?\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "yuseong-center",
+    "g": "유성 도심(유성온천역)으로",
+    "ge": "Go to central Yuseong",
+    "t": "온천 거리 족욕장에 발을 담그자 친구가 처음으로 연구 이야기를 안 한다.",
+    "te": "At the public foot bath, your friend stops talking about research for the first time.",
+    "opts": [
+     [
+      "족욕하며 대전 이야기 해 주기",
+      "Tell Daejeon stories at the foot bath",
+      "친구가 '대전은 과학 도시'라는 말을 받아 적는다.",
+      "Your friend writes down 'Daejeon is a science city'."
+     ],
+     [
+      "온천 달걀 사 먹기",
+      "Buy hot-spring eggs",
+      "달걀이 하나에 이렇게 행복할 줄 몰랐다는 얼굴.",
+      "Who knew one egg could make someone this happy."
+     ]
+    ]
+   },
+   {
+    "k": "go",
+    "to": "daeheung-eunhaeng-seonhwa",
+    "g": "은행동 빵 골목으로",
+    "ge": "Go to Eunhaeng-dong's bakery street",
+    "t": "빵 냄새가 골목 끝까지 난다. 친구 몫까지 하나 사 주자.",
+    "te": "The smell of bread fills the street. Buy one for your friend too.",
+    "cost": 6000,
+    "item": "소보로빵 두 개",
+    "itemEn": "two streusel buns"
+   },
+   {
+    "k": "home",
+    "g": "KAIST로 돌아오기",
+    "ge": "Return to KAIST",
+    "t": "돌아오는 버스에서 친구가 잠들었다. 빵 봉지는 꼭 쥔 채로.",
+    "te": "Your friend falls asleep on the bus, still clutching the bread bag."
+   },
+   {
+    "k": "talk",
+    "npc": "buddy",
+    "g": "버디에게 하루 이야기하기",
+    "ge": "Tell the buddy about the day",
+    "t": "\"고마워. 다음 학기엔 내가 데리고 다닐 사람이 생겼네.\"",
+    "te": "\"Thanks. Next semester I've got someone to tag along with.\""
+   }
+  ],
+  "xp": 150,
+  "won": 6000
+ },
+ {
+  "id": "hanbit",
+  "npc": "stargazer",
+  "ic": "🗼",
+  "n": "한빛탑 야경",
+  "en": "Hanbit Tower at Night",
+  "intro": "\"동아리 사진전에 별 대신 도시 불빛을 넣고 싶어. 엑스포 쪽 한빛탑 야경 좀 봐 줄래? 해 지고 나서.\"",
+  "introEn": "\"For the club exhibit I want city lights instead of stars. Check out Hanbit Tower near Expo after sunset?\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "doryong-sinseong",
+    "after": 18,
+    "g": "저녁 6시 뒤 도룡, 신성(엑스포 쪽)으로",
+    "ge": "Go to Doryong after 6 PM",
+    "t": "한빛탑에 불이 들어온다. 강 건너 불빛이 별자리처럼 이어진다.",
+    "te": "Hanbit Tower lights up. The lights across the river connect like constellations.",
+    "opts": [
+     [
+      "다리 위에서 탑 전체 담기",
+      "Frame the whole tower from the bridge",
+      "사진 한가운데 탑이 별처럼 박혔다.",
+      "The tower sits in the frame like a star."
+     ],
+     [
+      "강물에 비친 불빛 담기",
+      "Capture the reflections in the river",
+      "물결이 빛을 길게 늘인다. 회장이 좋아할 사진.",
+      "The ripples stretch the light. The club will love it."
+     ]
+    ]
+   },
+   {
+    "k": "home",
+    "g": "KAIST로 돌아오기",
+    "ge": "Return to KAIST",
+    "t": "캠퍼스로 들어서니 진짜 별이 보인다. 둘 다 예쁘다.",
+    "te": "Back on campus, the real stars are out. Both are pretty."
+   },
+   {
+    "k": "talk",
+    "npc": "stargazer",
+    "g": "사진 보여 주기",
+    "ge": "Show the photos",
+    "t": "\"도시도 밤하늘의 일부구나. 전시 제목은 '땅의 별자리'로 할래.\"",
+    "te": "\"The city is part of the night sky too. I'll call the exhibit 'Constellations on the Ground'.\""
+   }
+  ],
+  "xp": 130,
+  "won": 4000
+ },
+ {
+  "id": "market",
+  "npc": "grad7",
+  "ic": "🍎",
+  "n": "7년차의 장보기",
+  "en": "The Seventh-Year Shopping Trip",
+  "intro": "\"연구실 막내들한테 과일이라도 돌리고 싶은데 실험이 안 끝나. 노은 도매시장 다녀와 줄래?\"",
+  "introEn": "\"I want to treat the lab juniors to fruit, but my experiment won't end. Run to the Noeun wholesale market?\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "noeun",
+    "g": "노은으로",
+    "ge": "Go to Noeun",
+    "t": "도매시장 상인이 한 상자 단위로만 판다고 한다.",
+    "te": "The vendor only sells by the box.",
+    "cost": 8000,
+    "item": "사과 한 상자",
+    "itemEn": "a box of apples"
+   },
+   {
+    "k": "home",
+    "g": "상자를 들고 KAIST로",
+    "ge": "Carry the box back to KAIST",
+    "t": "상자가 무겁다. 연구실까지 조금만 더.",
+    "te": "The box is heavy. Almost at the lab."
+   },
+   {
+    "k": "visit",
+    "kind": "lab",
+    "g": "아무 연구동에 상자 내려놓기",
+    "ge": "Drop the box at any research building",
+    "t": "막내들이 사과를 받고 놀란다. 선배는 그 사이 실험을 하나 더 돌렸다고 한다.",
+    "te": "The juniors are surprised. The senior ran one more experiment meanwhile."
+   },
+   {
+    "k": "talk",
+    "npc": "grad7",
+    "g": "7년차 선배에게 알리기",
+    "ge": "Tell the senior",
+    "t": "\"고마워. 이 사과 다 먹을 때쯤엔 졸업하겠지. 아마.\"",
+    "te": "\"Thanks. By the time these are gone I'll have graduated. Probably.\""
+   }
+  ],
+  "xp": 140,
+  "won": 8000
+ },
+ {
+  "id": "pitch",
+  "npc": "pivot",
+  "ic": "💼",
+  "n": "열일곱 번째 발표",
+  "en": "The Seventeenth Pitch",
+  "intro": "\"테크노밸리 창업 모임에서 발표 기회가 생겼는데 떨려서. 같이 가서 반응만 봐 줘.\"",
+  "introEn": "\"I got a slot at a startup meetup in the tech valley, but I'm nervous. Come watch the room for me?\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "gwanpyeong-jeonmin",
+    "g": "관평, 전민(테크노밸리)으로",
+    "ge": "Go to Gwanpyeong",
+    "t": "발표가 끝나고 질문이 하나 나왔다. \"그래서 돈은 어떻게 버나요?\"",
+    "te": "After the pitch, one question: \"So how do you make money?\"",
+    "opts": [
+     [
+      "솔직하게 아직 모른다고 하기",
+      "Admit you don't know yet",
+      "청중 한 명이 다가와 명함을 준다. 솔직함이 먹혔다.",
+      "Someone hands over a business card. Honesty worked."
+     ],
+     [
+      "새 피벗을 즉석에서 내놓기",
+      "Improvise pivot number eighteen",
+      "박수가 나왔다. 선배는 수첩에 18을 적는다.",
+      "Applause. The senior writes 18 in the notebook."
+     ]
+    ]
+   },
+   {
+    "k": "go",
+    "to": "dunsan-tanbang",
+    "g": "둔산으로 가서 축하 저녁",
+    "ge": "Go to Dunsan for a celebration dinner",
+    "t": "둔산 먹자골목에서 떡볶이로 축하한다. 각자 냈다.",
+    "te": "You celebrate with tteokbokki in Dunsan. Split the bill.",
+    "cost": 5000,
+    "item": "떡볶이 반값",
+    "itemEn": "half the tteokbokki"
+   },
+   {
+    "k": "home",
+    "g": "KAIST로 돌아오기",
+    "ge": "Return to KAIST",
+    "t": "버스에서 선배가 명함을 몇 번이나 꺼내 본다.",
+    "te": "On the bus the senior keeps looking at the business card."
+   },
+   {
+    "k": "talk",
+    "npc": "pivot",
+    "g": "피벗 선배와 정리하기",
+    "ge": "Debrief with the senior",
+    "t": "\"다음 주에 그 명함 주인이랑 커피 마시기로 했어. 피벗은 이제 그만할래. 아마.\"",
+    "te": "\"Coffee with the card guy next week. No more pivots. Probably.\""
+   }
+  ],
+  "xp": 160,
+  "won": 7000
+ },
+ {
+  "id": "catfood",
+  "npc": "catkeeper",
+  "ic": "🐈",
+  "n": "사료 원정대",
+  "en": "The Cat Food Expedition",
+  "intro": "\"캠퍼스 고양이들 사료가 떨어졌어. 터미널 쪽 큰 마트가 싸대. 같이 들어 줄 사람!\"",
+  "introEn": "\"The campus cats are out of food. The big store by the bus terminal is cheaper. I need a carrier!\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "yongjeon-gayang",
+    "g": "용전, 가양(터미널 쪽)으로",
+    "ge": "Go to Yongjeon",
+    "t": "사료 포대가 생각보다 크다. 한 포대 값을 보태자.",
+    "te": "The bags are bigger than expected. Chip in for one.",
+    "cost": 12000,
+    "item": "고양이 사료 한 포대",
+    "itemEn": "a bag of cat food"
+   },
+   {
+    "k": "home",
+    "g": "KAIST로 돌아오기",
+    "ge": "Return to KAIST",
+    "t": "버스 기사님이 포대를 보고 웃는다. \"카이스트 고양이 밥이죠?\" 다 아는 모양이다.",
+    "te": "The driver grins at the bag. \"For the KAIST cats?\" Everyone knows."
+   },
+   {
+    "k": "talk",
+    "npc": "catkeeper",
+    "g": "집사 선배에게 건네기",
+    "ge": "Hand it to the cat butler",
+    "t": "\"이걸로 한 달은 든든해. 치즈가 너 얼굴 기억할 거야.\"",
+    "te": "\"That's a month covered. Cheese will remember your face.\""
+   }
+  ],
+  "xp": 120,
+  "won": 3000
+ },
+ {
+  "id": "gapcheon",
+  "npc": "jogger",
+  "ic": "🏃",
+  "n": "갑천 하프 코스",
+  "en": "The Gapcheon Half Course",
+  "intro": "\"새벽 코스를 늘리려는데 갑천 따라 도안 호수공원까지 이어질까? 먼저 답사 좀 해 줘.\"",
+  "introEn": "\"I want a longer dawn route. Does Gapcheon connect to Doan Lake Park? Scout it for me?\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "doan-gwanjeo",
+    "g": "도안, 관저로",
+    "ge": "Go to Doan",
+    "t": "호수공원 둘레길이 넓다. 아침 운동하는 사람이 많다.",
+    "te": "The lake loop is wide and full of morning runners."
+   },
+   {
+    "k": "go",
+    "to": "wolpyeong-galma",
+    "g": "월평, 갈마 쪽 갑천변 확인",
+    "ge": "Check the riverside at Wolpyeong",
+    "t": "강변 산책로가 끊기지 않고 이어진다. 코스는 된다.",
+    "te": "The riverside path is continuous. The route works.",
+    "opts": [
+     [
+      "다리 밑 그늘 쉼터 표시하기",
+      "Mark the shady rest stop under the bridge",
+      "선배 지도에 쉼터 표시가 생긴다.",
+      "A rest stop gets added to the map."
+     ],
+     [
+      "급수대 위치 표시하기",
+      "Mark the water fountain",
+      "물 마실 곳이 있으니 길이를 더 늘려도 되겠다.",
+      "With water nearby, the route can be even longer."
+     ]
+    ]
+   },
+   {
+    "k": "home",
+    "g": "KAIST로 돌아오기",
+    "ge": "Return to KAIST",
+    "t": "다리가 뻐근하다. 버스라서 다행이다.",
+    "te": "Your legs ache. Thank goodness for the bus."
+   },
+   {
+    "k": "talk",
+    "npc": "jogger",
+    "g": "조깅 선배에게 코스 알려 주기",
+    "ge": "Share the route",
+    "t": "\"21킬로 딱 나오네. 같이 뛸래? 새벽 다섯 시.\" 정중히 사양했다.",
+    "te": "\"Exactly 21 km. Want to join? 5 A.M.\" You politely decline."
+   }
+  ],
+  "xp": 150,
+  "won": 4000
+ },
+ {
+  "id": "oldtown",
+  "npc": "photog",
+  "ic": "🎞️",
+  "n": "옛 도심 필름 산책",
+  "en": "Film Walk in the Old Town",
+  "intro": "\"필름 한 롤 남았는데 캠퍼스는 다 찍었어. 옛 도심이랑 송촌 동춘당 쪽 좀 같이 걷자.\"",
+  "introEn": "\"One roll left and I've shot all of campus. Walk the old town and Songchon with me?\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "daeheung-eunhaeng-seonhwa",
+    "g": "대흥, 은행동, 선화로",
+    "ge": "Go to the old downtown",
+    "t": "오래된 간판과 새 카페가 한 골목에 섞여 있다.",
+    "te": "Old signs and new cafés share the same alley.",
+    "opts": [
+     [
+      "오래된 간판 찍기",
+      "Shoot the faded signs",
+      "녹슨 글씨가 필름에 잘 어울린다.",
+      "Rusty letters suit film."
+     ],
+     [
+      "골목 끝 노을 찍기",
+      "Shoot the sunset at the end of the alley",
+      "한 장 남기고 아껴 둔다.",
+      "You save the last frame for later."
+     ]
+    ]
+   },
+   {
+    "k": "go",
+    "to": "daedeok-songchon",
+    "g": "대덕, 송촌으로",
+    "ge": "Go to Songchon",
+    "t": "동춘당 기와 위로 바람이 지나간다. 마지막 한 장을 누른다.",
+    "te": "Wind passes over the old tiled roof. You press the last frame."
+   },
+   {
+    "k": "home",
+    "g": "KAIST로 돌아오기",
+    "ge": "Return to KAIST",
+    "t": "현상하려면 일주일. 기다림도 필름의 일부다.",
+    "te": "A week to develop. Waiting is part of film."
+   },
+   {
+    "k": "talk",
+    "npc": "photog",
+    "g": "필름 선배에게 롤 넘기기",
+    "ge": "Hand over the roll",
+    "t": "\"다음 전시는 '캠퍼스 밖'이야. 네 이름도 넣을게.\"",
+    "te": "\"The next show is 'Beyond Campus'. Your name goes on it.\""
+   }
+  ],
+  "xp": 150,
+  "won": 5000
+ },
+ {
+  "id": "busline",
+  "npc": "olev",
+  "ic": "🚏",
+  "n": "노선도 완성 대작전",
+  "en": "Completing the Route Map",
+  "intro": "\"내 노선도에 시내 구간이 비어 있어. 월평, 둔산, 용전 순서로 직접 타 보고 정류장 이름 좀 확인해 줘!\"",
+  "introEn": "\"My route map is missing the city section. Ride Wolpyeong, Dunsan, then Yongjeon and check the stop names!\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "wolpyeong-galma",
+    "g": "월평, 갈마로",
+    "ge": "Go to Wolpyeong",
+    "t": "정류장 이름을 수첩에 적었다. 덕후 선배 글씨체를 흉내 내 본다.",
+    "te": "You jot down the stop name, imitating the senior's handwriting."
+   },
+   {
+    "k": "go",
+    "to": "dunsan-tanbang",
+    "g": "둔산, 탄방으로",
+    "ge": "Go to Dunsan",
+    "t": "둔산은 정류장이 정말 많다. 몇 개는 이름이 거의 같다.",
+    "te": "Dunsan has so many stops. Some names are nearly identical.",
+    "opts": [
+     [
+      "다 적기",
+      "Write them all down",
+      "수첩 두 쪽이 꽉 찼다.",
+      "Two full notebook pages."
+     ],
+     [
+      "헷갈리는 것만 사진 찍기",
+      "Photograph the confusing ones",
+      "사진 열한 장. 선배가 좋아할 자료다.",
+      "Eleven photos. The senior will love it."
+     ]
+    ]
+   },
+   {
+    "k": "go",
+    "to": "yongjeon-gayang",
+    "g": "용전, 가양(터미널 쪽)으로",
+    "ge": "Go to Yongjeon",
+    "t": "터미널 앞 정류장에서 시외버스 노선표까지 받아 왔다. 덤이다.",
+    "te": "At the terminal you even grab an intercity timetable. Bonus."
+   },
+   {
+    "k": "home",
+    "g": "KAIST로 돌아오기",
+    "ge": "Return to KAIST",
+    "t": "버스 창밖으로 노선도의 빈칸이 하나씩 채워지는 기분이다.",
+    "te": "Out the bus window, the map's blanks seem to fill in one by one."
+   },
+   {
+    "k": "talk",
+    "npc": "olev",
+    "g": "셔틀 덕후 선배에게 수첩 넘기기",
+    "ge": "Hand the notebook to the shuttle fan",
+    "t": "\"완벽해! 이제 대전 전체 노선도를 벽에 붙일 수 있어. 방이 좁아지겠지만.\"",
+    "te": "\"Perfect! Now the whole Daejeon map goes on my wall. My room will shrink, but still.\""
+   }
+  ],
+  "xp": 170,
+  "won": 6000
+ },
+ {
+  "id": "ghosttour",
+  "npc": "ghostclub",
+  "ic": "🕯️",
+  "n": "원도심 괴담 답사",
+  "en": "Old Downtown Ghost Tour",
+  "intro": "\"동아리 새 괴담집에 캠퍼스 밖 이야기를 넣고 싶어. 대전역 뒷골목이랑 보문산 쪽 소문을 모아 와 줄래? 밤이면 더 좋고.\"",
+  "introEn": "\"Our new ghost story book needs off-campus tales. Gather rumors behind Daejeon Station and near Bomunsan? Better at night.\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "station-market",
+    "g": "대전역, 중앙시장으로",
+    "ge": "Go to Daejeon Station",
+    "t": "시장 상인이 말한다. \"밤 열한 시에 혼자 불 켜지는 가게가 있어. 주인은 없는데.\"",
+    "te": "A vendor says: \"One shop lights up alone at 11 P.M. No owner in sight.\""
+   },
+   {
+    "k": "go",
+    "to": "junggu-south",
+    "g": "저녁 7시 뒤 중구 남쪽(보문산 쪽)으로",
+    "ge": "Go south of Jung-gu after 7 PM",
+    "t": "산책로 입구에서 누군가 노래를 흥얼거린다. 돌아보니 아무도 없다.",
+    "te": "Someone hums near the trail entrance. You turn around. No one.",
+    "after": 19,
+    "opts": [
+     [
+      "소리 나는 쪽으로 가 보기",
+      "Follow the sound",
+      "풀벌레 소리였다. 아마도.",
+      "Just crickets. Probably."
+     ],
+     [
+      "녹음만 하고 돌아서기",
+      "Record it and walk away",
+      "녹음 파일에는 바람 소리만 남았다.",
+      "The recording holds only wind."
+     ]
+    ]
+   },
+   {
+    "k": "home",
+    "g": "KAIST로 돌아오기",
+    "ge": "Return to KAIST",
+    "t": "버스 맨 뒷자리에 누가 앉아 있던 것 같다. 기분 탓이다.",
+    "te": "Someone seemed to sit in the back row of the bus. Just your imagination."
+   },
+   {
+    "k": "talk",
+    "npc": "ghostclub",
+    "g": "괴담 동아리 회장에게 들려주기",
+    "ge": "Tell the club president",
+    "t": "\"이거야! 괴담집 2권 첫 장은 너의 답사기로 한다.\"",
+    "te": "\"This is it! Volume two opens with your field report.\""
+   }
+  ],
+  "xp": 160,
+  "won": 5000
+ },
+ {
+  "id": "festshop",
+  "npc": "festprep",
+  "ic": "🎪",
+  "n": "축제 준비물 장보기",
+  "en": "Festival Supply Run",
+  "intro": "\"축제 부스 장식이 모자라. 중앙시장에 가면 싸게 살 수 있대. 영수증 꼭 챙겨 줘!\"",
+  "introEn": "\"We're short on booth decorations. The central market sells them cheap. Don't lose the receipt!\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "station-market",
+    "g": "대전역, 중앙시장으로",
+    "ge": "Go to the central market",
+    "t": "전구, 색종이, 풍선이 한 골목에 다 있다.",
+    "te": "Lights, colored paper, balloons, all in one alley.",
+    "cost": 7000,
+    "item": "부스 장식 꾸러미",
+    "itemEn": "booth decoration kit"
+   },
+   {
+    "k": "go",
+    "to": "daeheung-eunhaeng-seonhwa",
+    "g": "은행동에서 현수막 찾아오기",
+    "ge": "Pick up the banner in Eunhaeng-dong",
+    "t": "인쇄소 사장님이 현수막을 둘둘 말아 건넨다. 글자가 하나 틀렸다.",
+    "te": "The print shop owner hands over the banner. One letter is wrong.",
+    "opts": [
+     [
+      "다시 뽑아 달라고 하기",
+      "Ask for a reprint",
+      "사장님이 웃으며 십 분 만에 새로 뽑아 준다.",
+      "The owner laughs and reprints it in ten minutes."
+     ],
+     [
+      "그냥 가져가서 스티커로 고치기",
+      "Take it and fix it with a sticker",
+      "스티커가 오히려 귀엽다. 이게 축제지.",
+      "The sticker is actually cute. That's festival spirit."
+     ]
+    ]
+   },
+   {
+    "k": "home",
+    "g": "KAIST로 돌아오기",
+    "ge": "Return to KAIST",
+    "t": "버스 안에서 풍선 하나가 터졌다. 승객 모두가 웃었다.",
+    "te": "A balloon pops on the bus. Everyone laughs."
+   },
+   {
+    "k": "talk",
+    "npc": "festprep",
+    "g": "축제 준비위원에게 전달",
+    "ge": "Deliver to the festival committee",
+    "t": "\"영수증까지 완벽! 부스 한쪽에 네 이름 써 놓을게.\"",
+    "te": "\"Even the receipt is perfect! Your name goes on the booth.\""
+   }
+  ],
+  "xp": 140,
+  "won": 9000
+ },
+ {
+  "id": "streetgig",
+  "npc": "busker",
+  "ic": "🎸",
+  "n": "은행동 거리 공연",
+  "en": "Street Show in Eunhaeng-dong",
+  "intro": "\"캠퍼스 말고 진짜 거리에서 공연해 보고 싶어. 은행동에서 관객 반응 좀 봐 줄래?\"",
+  "introEn": "\"I want to play a real street, not just campus. Come watch the crowd in Eunhaeng-dong?\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "daeheung-eunhaeng-seonhwa",
+    "g": "대흥, 은행동으로",
+    "ge": "Go to Eunhaeng-dong",
+    "t": "선배가 기타를 꺼내자 사람들이 하나둘 멈춘다. 두 번째 곡을 골라 달란다.",
+    "te": "As the senior unpacks, people start stopping. You're asked to pick the second song.",
+    "opts": [
+     [
+      "신나는 곡",
+      "An upbeat song",
+      "박수 박자가 맞춰진다. 아이 하나가 춤을 춘다.",
+      "The crowd claps along. A kid starts dancing."
+     ],
+     [
+      "잔잔한 곡",
+      "A gentle song",
+      "거리가 조용해진다. 누군가 눈가를 훔친다.",
+      "The street goes quiet. Someone wipes their eyes."
+     ]
+    ]
+   },
+   {
+    "k": "go",
+    "to": "dunsan-tanbang",
+    "g": "둔산에서 뒤풀이",
+    "ge": "Wrap-up dinner in Dunsan",
+    "t": "기타 케이스에 쌓인 동전으로 김밥을 샀다. 정확히 맞아떨어졌다.",
+    "te": "Coins from the guitar case buy exactly enough gimbap."
+   },
+   {
+    "k": "home",
+    "g": "KAIST로 돌아오기",
+    "ge": "Return to KAIST",
+    "t": "버스에서 선배가 오늘 곡 목록을 다시 정리한다. 벌써 다음 공연 생각이다.",
+    "te": "On the bus the senior rewrites the set list. Already planning the next show."
+   },
+   {
+    "k": "talk",
+    "npc": "busker",
+    "g": "통기타 선배에게 소감 말하기",
+    "ge": "Share your thoughts with the busker",
+    "t": "\"거리는 캠퍼스랑 달라. 근데 둘 다 좋아. 다음엔 네가 탬버린 쳐.\"",
+    "te": "\"The street's different from campus. I like both. Next time you're on tambourine.\""
+   }
+  ],
+  "xp": 150,
+  "won": 5000
+ },
+ {
+  "id": "lostowner",
+  "npc": "lostkeeper",
+  "ic": "🧳",
+  "n": "분실물의 주인",
+  "en": "The Owner of the Lost Bag",
+  "intro": "\"분실물 상자에 들어온 가방에 노은 쪽 주소가 적힌 쪽지가 있어. 주인이 졸업생인 것 같아. 직접 갖다줄 수 있을까?\"",
+  "introEn": "\"A bag in the lost-and-found has a note with a Noeun address. Looks like an alum's. Could you deliver it?\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "noeun",
+    "g": "노은으로",
+    "ge": "Go to Noeun",
+    "t": "주소지 근처 카페에서 주인을 만났다. 십 년 전 졸업생이다.",
+    "te": "You meet the owner at a café nearby. They graduated ten years ago.",
+    "opts": [
+     [
+      "가방 속 사진 이야기 꺼내기",
+      "Ask about the photo inside",
+      "오리연못 앞 동아리 사진이었다. 그때도 거위가 있었단다.",
+      "A club photo by the duck pond. There was a goose back then too."
+     ],
+     [
+      "조용히 건네고 인사하기",
+      "Just hand it over and say goodbye",
+      "주인이 고맙다며 커피 쿠폰을 건넨다.",
+      "They thank you with a coffee coupon."
+     ]
+    ]
+   },
+   {
+    "k": "home",
+    "g": "KAIST로 돌아오기",
+    "ge": "Return to KAIST",
+    "t": "버스 안에서 십 년 뒤의 나를 잠깐 생각해 본다.",
+    "te": "On the bus you think about yourself ten years from now."
+   },
+   {
+    "k": "talk",
+    "npc": "lostkeeper",
+    "g": "분실물 지킴이에게 알리기",
+    "ge": "Tell the lost-and-found keeper",
+    "t": "\"십 년 만에 주인을 찾다니. 이 상자도 오늘은 뿌듯하겠다.\"",
+    "te": "\"Found after ten years. Even the box must feel proud today.\""
+   }
+  ],
+  "xp": 140,
+  "won": 4000
+ },
+ {
+  "id": "cramcafe",
+  "npc": "alchemist",
+  "ic": "☕",
+  "n": "24시 카페 원정",
+  "en": "The All-Night Café Expedition",
+  "intro": "\"시험 전날인데 도서관 자리가 없어. 둔산에 밤새 여는 카페가 있다는데 자리 좀 맡아 줄래?\"",
+  "introEn": "\"It's the night before the exam and the library is full. There's an all-night café in Dunsan. Save me a seat?\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "dunsan-tanbang",
+    "g": "둔산으로",
+    "ge": "Go to Dunsan",
+    "t": "카페에 들어서니 반은 시험공부, 반은 노트북 코딩이다. 자리를 잡고 음료를 시켰다.",
+    "te": "Half the café is cramming, half is coding. You grab seats and order.",
+    "cost": 4500,
+    "item": "아이스 아메리카노 두 잔",
+    "itemEn": "two iced americanos"
+   },
+   {
+    "k": "talk",
+    "npc": "alchemist",
+    "g": "연금술사 선배를 데리러 캠퍼스로(버스)",
+    "ge": "Head back to campus to fetch the crammer (by bus)",
+    "t": "선배가 요점 정리 노트를 내민다. \"이거 보면서 같이 가자.\"",
+    "te": "The senior hands you their summary notes. \"Read this on the way.\""
+   },
+   {
+    "k": "go",
+    "to": "dunsan-tanbang",
+    "g": "선배와 다시 둔산 카페로",
+    "ge": "Back to the Dunsan café with the senior",
+    "t": "새벽 세 시. 선배가 갑자기 깨달음을 얻었다며 조용히 소리친다.",
+    "te": "3 A.M. The senior whisper-shouts about a sudden epiphany."
+   },
+   {
+    "k": "home",
+    "g": "KAIST로 돌아오기",
+    "ge": "Return to KAIST",
+    "t": "첫차를 타고 돌아온다. 하늘이 밝아 온다.",
+    "te": "You take the first bus back as the sky brightens."
+   },
+   {
+    "k": "talk",
+    "npc": "alchemist",
+    "g": "시험 끝난 선배와 인사",
+    "ge": "Check in after the exam",
+    "t": "\"벼락치기 연금술 성공! 다음엔 미리 할게. 아마.\"",
+    "te": "\"Cramming alchemy succeeded! Next time I'll start early. Probably.\""
+   }
+  ],
+  "xp": 170,
+  "won": 4000
+ },
+ {
+  "id": "duckfriends",
+  "npc": "goose",
+  "ic": "🦢",
+  "n": "거위의 먼 친척",
+  "en": "The Goose's Distant Cousins",
+  "intro": "\"우리 거위가 요즘 시무룩해. 도안 호수공원에 오리 친척들이 산다는데, 사진 좀 찍어다 보여 주자.\"",
+  "introEn": "\"Our goose has been moping. Its duck cousins supposedly live at Doan Lake Park. Let's bring back photos.\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "doan-gwanjeo",
+    "g": "도안, 관저로",
+    "ge": "Go to Doan",
+    "t": "호수 위에 오리 가족이 줄지어 떠다닌다.",
+    "te": "A line of ducks floats across the lake.",
+    "opts": [
+     [
+      "단체 사진",
+      "A group shot",
+      "일곱 마리가 한 장에 다 들어왔다.",
+      "All seven in one frame."
+     ],
+     [
+      "제일 시끄러운 녀석 클로즈업",
+      "Close-up of the loudest one",
+      "사진에서도 꽥 소리가 들리는 것 같다.",
+      "You can practically hear it quack."
+     ]
+    ]
+   },
+   {
+    "k": "home",
+    "g": "KAIST로 돌아오기",
+    "ge": "Return to KAIST",
+    "t": "버스 안에서 사진을 넘겨 보며 혼자 웃는다.",
+    "te": "You flip through the photos on the bus, smiling."
+   },
+   {
+    "k": "talk",
+    "npc": "goose",
+    "g": "거위 통역사에게 사진 보여 주기",
+    "ge": "Show the photos to the goose interpreter",
+    "t": "통역사가 사진을 거위에게 보여 준다. 거위가 날개를 한 번 편다. \"기분 좋대. 아마.\"",
+    "te": "The interpreter shows the goose. It spreads its wings once. \"It's happy. Probably.\""
+   }
+  ],
+  "xp": 120,
+  "won": 3000
+ },
+ {
+  "id": "printshop",
+  "npc": "ta",
+  "ic": "🖨️",
+  "n": "시험지 인쇄 대소동",
+  "en": "The Exam Printing Crisis",
+  "intro": "\"학과 프린터가 고장 났어. 유성 쪽 인쇄소에서 시험지를 뽑아 와야 해. 봉투는 절대 열면 안 돼!\"",
+  "introEn": "\"The department printer broke. I need exam papers printed at a shop in Yuseong. Never open the envelope!\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "yuseong-center",
+    "g": "유성 도심으로",
+    "ge": "Go to central Yuseong",
+    "t": "인쇄소 사장님이 봉투를 건넨다. 묵직하다. 열고 싶은 마음이 조금 든다.",
+    "te": "The print shop hands over a heavy envelope. You're a little tempted.",
+    "cost": 3000,
+    "item": "인쇄비",
+    "itemEn": "printing fee",
+    "opts": [
+     [
+      "꾹 참고 봉투 그대로 들고 가기",
+      "Resist and carry it sealed",
+      "조교 선배의 신뢰를 지켰다.",
+      "You kept the TA's trust."
+     ],
+     [
+      "봉투를 가방 깊숙이 넣어 버리기",
+      "Bury it deep in your bag",
+      "보이지 않으면 유혹도 없다.",
+      "Out of sight, out of temptation."
+     ]
+    ]
+   },
+   {
+    "k": "home",
+    "g": "KAIST로 돌아오기",
+    "ge": "Return to KAIST",
+    "t": "시험 시작 사십 분 전에 도착했다. 아슬아슬하다.",
+    "te": "You arrive forty minutes before the exam. Close call."
+   },
+   {
+    "k": "visit",
+    "kind": "lecture",
+    "g": "강의동에 시험지 가져다 놓기",
+    "ge": "Drop the papers at a lecture building",
+    "t": "강의실 교탁에 봉투를 올려놓는다. 학생들이 쳐다본다. 다들 열어 보고 싶은 얼굴이다.",
+    "te": "You set the envelope on the lectern. Students stare. They all want to peek."
+   },
+   {
+    "k": "talk",
+    "npc": "ta",
+    "g": "조교 선배에게 보고",
+    "ge": "Report to the TA",
+    "t": "\"살았다! 다음 학기 조교 추천서 쓸 때 네 이름 먼저 생각할게.\"",
+    "te": "\"You saved me! Your name comes first when I write TA recommendations.\""
+   }
+  ],
+  "xp": 150,
+  "won": 6000
+ }
+]

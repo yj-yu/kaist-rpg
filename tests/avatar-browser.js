@@ -710,6 +710,7 @@ function checkCrowdReaction(source,combatSource){
  const run=new Function("assert",`
  let replica=false,played;
  const K={ambient:{replica:()=>replica}},play=(inst,clip,rate)=>{played={clip,rate};},tick=()=>{};
+ ${(source.match(/^ const gaitRate=.*$/m)||[""])[0]}
  const vec=(x=0,y=0,z=0)=>({x,y,z,copy(v){this.x=v.x;this.y=v.y;this.z=v.z;}});
  const person={position:vec(),stature:1,yaw:0,hp:60,maxHp:60,flinch:0,prone:0,anger:0,windup:0,rest:0};
  const actor={`+combatSource.slice(c,d)+`};
