@@ -58,7 +58,7 @@ function checkFocusTransitions(source, assert, modernOrientation = true) {
   const start = source.indexOf("    const keys = {};");
   const end = source.indexOf("    /* 이동 + 충돌", start);
   assert(start >= 0 && end > start, "player input section must exist");
-  const register = new Function("document", "addEventListener", "K", "P", "matchMedia", "tilt", "zoom", "jumpVelocity", "screen",
+  const register = new Function("document", "addEventListener", "K", "P", "matchMedia", "tilt", "zoom", "jumpVelocity", "screen", "jumpHeight = 0",
     source.slice(start, end) + "\nreturn {keys, changes, readInput, foot:()=>footInput, brake:()=>touchBrake, syncBrake:()=>syncTouchBrake(K.vehicles.active,K.vehicles.transition), syncSpecials:()=>{if(typeof syncFleetSpecials===\"function\")syncFleetSpecials(K.vehicles.active,K.vehicles.transition);}};");
   const element = () => ({events:{}, hidden:true, firstElementChild:{style:{}},
     addEventListener(type, fn){(this.events[type] ||= []).push(fn);},

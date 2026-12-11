@@ -23,6 +23,7 @@
     { id: "festival", ev: "festivalPlay", i: "🎪", t: ["축제 놀이 한 판", "Play a festival game"] },
     { id: "skip", ev: "skipstone", ok: e => (e?.n || 0) >= 2, i: "🪨", t: ["물수제비 두 번 튀기기", "Skip a stone twice"] },
     { id: "daily", ev: "dailyComplete", i: "📅", t: ["오늘의 KAIST 다 하기", "Finish today's KAIST"] },
+    { id: "lost", ev: "lostReturn", i: "🧺", t: ["분실물 하나 돌려주기", "Return a lost item"] },
     { id: "level", ev: "levelup", i: "⬆️", t: ["레벨 올리기", "Level up"] }
   ];
   const CENTER = { id: "visit", ev: "visit", ok: e => e?.first, i: "🏛️", t: ["처음 가는 건물 들르기", "Visit a building for the first time"] };

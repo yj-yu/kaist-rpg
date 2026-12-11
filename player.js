@@ -531,6 +531,8 @@
     cv.addEventListener("touchend", endTouch, { passive: true });
     cv.addEventListener("touchcancel", endTouch, { passive: true });
     function clearInput() {
+      // Cancel a queued takeoff, but let a jump already in the air land normally.
+      if (jumpHeight === 0 && jumpVelocity > 0) jumpVelocity = 0;
       for (const code of Object.keys(keys)) delete keys[code];
       fleetTouch.clear();
       for (const code of Object.keys(fleetKeyVehicles)) delete fleetKeyVehicles[code];
