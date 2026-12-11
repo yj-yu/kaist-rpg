@@ -135,6 +135,18 @@
     }
   }
 
+  // 이름 간판(daejeon-landmark-signs.js). 외곽선 변 e의 s m 지점, 1층 위 y m.
+  function signOnEdge(c, key, e, s, y, h, text, ink, bg) {
+    window.KaistDaejeonSigns?.add({key, x: e.ax + e.ux * s + e.nx * .12, z: e.az + e.uz * s + e.nz * .12, y: c.grade + y,
+      nx: e.nx, nz: e.nz, h, text, ink, bg});
+  }
+  // 지역 좌표틀(f, 각도 a)의 한 면 위 점. side는 "-v","+v","-u","+u".
+  function signOnFrame(c, key, f, a, side, u, y, v, h, text, ink, bg) {
+    const [lu, lv] = {"-v": [0, -1], "+v": [0, 1], "-u": [-1, 0], "+u": [1, 0]}[side];
+    const cu = Math.cos(a), su = Math.sin(a), [x, , z] = f.world(u, 0, v);
+    window.KaistDaejeonSigns?.add({key, x, z, y: c.grade + y, nx: lu * cu - lv * su, nz: lu * su + lv * cu, h, text, ink, bg});
+  }
+
   const models = Object.create(null), heights = Object.create(null);
 
   /* ---- 대전복합터미널 서관(옛 고속버스터미널 자리). 2011년 12월 사용승인, 지상 6층 지하 2층.
@@ -158,6 +170,8 @@
       walls(f, inset(ring, -.15), 29.2, 30.1, 0xe6e9eb);
       walls(f, inset(ring, .5), 29.2, 30.1, 0xc9cdcf);
       rooftop(f, inset(ring, 6), 29.2, 14, 3787);
+      const long = edges(ring).reduce((m, e) => e.len > m.len ? e : m);
+      signOnEdge(c, "donggu-terminal-w-ko", long, long.len * .55, 21, 2.6, "대전복합터미널", "#d42b2b");
       return 30.1;
     }
   };
@@ -187,6 +201,10 @@
       }
       walls(f, inset(ring, -.15), 28.2, 29, 0xe6e9eb);
       rooftop(f, inset(ring, 5), 28.2, 8, 1351);
+      // 큰길(서쪽) 긴 면 남쪽 끝에 이름(거리뷰 terminal-e-0).
+      const long = edges(ring).reduce((m, e) => e.len > m.len ? e : m), at = long.bz > long.az ? long.len - 46 : 46;
+      signOnEdge(c, "donggu-terminal-e-ko", long, at, 9.6, 2.8, "대전복합터미널", "#d42b2b");
+      signOnEdge(c, "donggu-terminal-e-en", long, at, 7.5, 1.05, "DAEJEON TERMINAL COMPLEX", "#5b6068");
       return 29;
     }
   };
@@ -206,6 +224,11 @@
     storefront(g, ring, .3, 5.2, {glass: 0x3a4c58, fascia: white, pitch: 4});
     for (const y of [7.2, 11.4, 15.6]) band(g, ring, y, y + 2.4, .06, ribbon);
     walls(g, inset(ring, -.2), podium, podium + 1, 0xf3f4f4);
+    if (side < 0) {
+      // 국가철도공단: 동남쪽 기단 면 위쪽 남색 글자(거리뷰 twin-kr-0).
+      const e = edges(ring).reduce((m, q) => q.nx + q.nz > m.nx + m.nz ? q : m);
+      signOnEdge(c, "donggu-twin-kr", e, e.len / 2, podium - 1.7, 2.4, "국가철도공단", "#1f3f7a");
+    }
     // 탑: 긴 변을 따라 42 x 24 m 이내.
     const tw = Math.min(W - 3, 21), td = Math.min(D - 3, 12);
     f.box(-tw, tw, podium, top, -td, td, glass, roof);
@@ -304,6 +327,7 @@
         f.grid(s.side, s.plane, s.s0, s.s1, y0, y0 + rows * 3.6, cols, rows, .92, .84, .06, pale, (col, row) => hole(col, row) || !pick(col, row));
       }
       f.box(-.2 + 4, Lt - 6, H, H + 1, -D + 3, -3, 0xb4b7b7, 0xb4b7b7);
+      signOnFrame(c, "donggu-office", f, a, "-v", por0 + 2, H - 3.4, -D - .4, 3.4, "동구청", "#1d2f55");
       return H + 1;
     }
   };
@@ -390,6 +414,7 @@
       for (const y of [6.6, 10.4]) band(f, ring, y, y + 1.8, .05, 0x6f8597, e => e.len > 6);
       windows(f, ring, 6.6, 12.2, 1, 1.4, .1, 1, .12, 0xf4f5f5, {margin: 0, minLen: 6});
       band(f, ring, 13.8, 14.3, .06, 0xd9dcdd);
+      signOnEdge(c, "donggu-fire", front, northStart ? front.len - 14 : 14, 15.1, 1.5, "대전동부소방서", "#c8372d");
       walls(f, inset(ring, -.12), H, H + .9, 0xf0f1f1);
       rooftop(f, inset(ring, 4), H, 6, 6863);
       return H + .9;
@@ -403,7 +428,9 @@
     build(c) {
       const top = block(c, {h: 23, floors: 6, wall: 0xd6d8d6, ribbon: 0x5d7488, mullion: 0xc7ccce, lobby: 4.5, lobbyGlass: 0x3d4e59});
       const f = c.frame(0, 0, 0), ring = ringOf(c.p);
-      for (const e of [edges(ring).reduce((m, e) => e.len > m.len ? e : m)]) {
+      const main = edges(ring).reduce((m, e) => e.len > m.len ? e : m);
+      signOnEdge(c, "donggu-police", main, 14, 21.6, 1.8, "대전동부경찰서", "#22324a");
+      for (const e of [main]) {
         wallQuad(f, e, e.len / 2 - 3, e.len / 2 + 3, 0, 24.5, .35, 0x6f8ea3);
         for (let y = 2; y < 24; y += 1.2) wallQuad(f, e, e.len / 2 - 3, e.len / 2 + 3, y, y + .1, .4, 0xd6dbde);
       }
