@@ -192,7 +192,46 @@
     edgePanel(out,edge,start,end,fascia-fasciaHalf,fascia+fasciaHalf,.13,awning);
   }
 
-  window.KaistDaejeonBuildings = function (K, tileBuildings, hAt, detail, storefronts = []) {
+  function observedFacade(out,edge,grade,top,profile,palette) {
+    const L=edge.length, H=top-grade;
+    const panel=(a,b,y0,y1,offset,color) => {
+      if (b>a && y1>y0) edgePanel(out,edge,a*L,b*L,grade+y0,grade+y1,offset,palette(color));
+    };
+    if (profile.kind==="bakery") {
+      panel(0,1,0,Math.min(7,H),.025,profile.wall);
+      for (const [a,b] of [[.07,.34],[.66,.93]]) panel(a,b,.14,2.52,.048,0x594639);
+      panel(.35,.65,.04,3.05,.065,0x302721);
+      panel(.40,.60,.20,2.71,.078,0x604a35);
+      for (let a=.055;a<.9;a+=.30) {
+        panel(a,a+.26,3.58,5.82,.05,0x374047);
+        panel(a+.12,a+.13,3.58,5.82,.068,profile.trim);
+      }
+      for (const a of [.035,.345,.655,.945]) panel(a,a+.021,.12,6.12,.07,profile.trim);
+      panel(.34,.66,2.99,3.50,.18,profile.trim);
+      panel(.04,.96,5.82,6.13,.16,0x2e3033);
+    } else {
+      panel(0,1,0,H,.035,profile.wall);
+      panel(0,1,0,.50,.09,0x77716b);
+      panel(0,1,H*.70,H*.73,.13,profile.trim);
+      const bays=Math.max(9,Math.round(L/5.8));
+      for (let i=0;i<bays;i++) {
+        const x=(i+.5)/bays, w=.25/bays;
+        for (const [a,b] of [[.11,.29],[.37,.56],[.75,.91]]) {
+          if (Math.abs(x-.5)<.063 && a<.60) continue;
+          panel(x-w,x+w,H*a,H*b,.055,profile.trim);
+          panel(x-w*.74,x+w*.74,H*(a+.016),H*(b-.015),.065,0x454c50);
+          panel(x-w,x+w,H*(a-.021),H*a,.14,0x736255);
+        }
+      }
+      panel(.431,.569,.08,H*.45,.22,0x81674d);
+      panel(.453,.547,.11,H*.29,.25,0x3b312e);
+      panel(.431,.569,H*.29,H*.34,.31,profile.trim);
+      panel(.424,.576,H*.44,H*.49,.32,0x685a4e);
+      panel(.36,.64,H*.98,H,.19,profile.trim);
+    }
+  }
+
+  window.KaistDaejeonBuildings = function (K, tileBuildings, hAt, detail, storefronts = [], frontsOnly = false) {
     const T = K.T;
     const mesh = new T.Group();
     mesh.name = "daejeon-buildings";
@@ -234,8 +273,12 @@
       const facade = FACADES[b.style] || FACADES.housing;
       const seed = hash(String(b.id));
       const appearance = b.appearance || {};
-      const wall = palette(HEX_COLOR.test(appearance.wallColor) ? appearance.wallColor :
-        MATERIAL_COLOR[appearance.material] ?? facade.walls[seed % facade.walls.length]);
+      const photo = window.KaistDaejeonPhotoFacades?.[b.id];
+      const photoFront = photo && window.KaistDaejeonPhotoFront(p,photo);
+      if (photoFront) observedFacade(details,photoFront,grade,top,photo,palette);
+      if (frontsOnly) continue;
+      const wall = palette(photo?.wall ?? (HEX_COLOR.test(appearance.wallColor) ? appearance.wallColor :
+        MATERIAL_COLOR[appearance.material] ?? facade.walls[seed % facade.walls.length]));
       const roof = palette(HEX_COLOR.test(appearance.roofColor) ? appearance.roofColor : facade.roof);
       const eave = pitchedRoof(shell,p,holes,top,b.h,appearance.roofShape,roof,wall);
       if (eave === top && !addRoof(T,shell,p,holes,top,roof)) continue;
@@ -248,7 +291,7 @@
         edgePanel(shell,edge,0,edge.length,wallTop,eave,0,roof);
       }
       const named = shops.get(b.id);
-      if (named) {
+      if (!photoFront && named) {
         for (const shop of named) {
           const edge = outer.find(edge => {
             const dx=shop.p[0]-edge.x, dz=shop.p[1]-edge.z;
@@ -257,7 +300,7 @@
           });
           if (edge) addShopFront(details,edge,seed,facade,hAt(...shop.p),b.h/floors,palette,shop);
         }
-      } else if (detail && b.style === "shop") {
+      } else if (!photoFront && detail && b.style === "shop") {
         const front = outer.reduce((best, edge) => edge.length > best.length ? edge : best);
         const ground = hAt(front.x+front.ux*front.length/2,front.z+front.uz*front.length/2);
         addShopFront(details,front,seed,facade,ground,b.h/floors,palette);

@@ -41,6 +41,9 @@
         const added = data.b.filter(b => (b.id.startsWith("osm:") || b.id.startsWith("ov:")) &&
           b.p.every(p => Number.isFinite(city.heightAt(...p))));
         const buildings = window.KaistDaejeonBuildings(K,added,city.heightAt,false);
+        const observed = data.b.filter(b => window.KaistDaejeonPhotoFacades?.[b.id]);
+        const fronts = window.KaistDaejeonBuildings(K,observed,city.heightAt,false,[],true).mesh;
+        buildings.mesh.add(fronts);
         group.add(buildings.mesh);
         const named = new Set((data.s || []).map(sign => sign.b));
         const shells = data.b.filter(b => named.has(b.id) && Number.isFinite(city.heightAt(...b.c)))

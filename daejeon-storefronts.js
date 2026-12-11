@@ -45,8 +45,9 @@
     function writeBoard({sign,y},i) {
       const {p,n,w,name,c} = sign;
       const [nx,nz] = n, dx = -nz * w/2, dz = nx * w/2;
-      const x = p[0] + nx*.18, z = p[1] + nz*.18;
-      const half = Math.max(.25,Math.min(.45,w*.185));
+      const offset = sign.label ? .23 : .18;
+      const x = p[0] + nx*offset, z = p[1] + nz*offset;
+      const half = (sign.height ? sign.height/2 : Math.max(.25,Math.min(.45,w*.185)));
       xyz.set([
         x-dx,y-half,z-dz, x+dx,y-half,z+dz,
         x+dx,y+half,z+dz, x-dx,y+half,z-dz
@@ -60,13 +61,13 @@
 
       ctx.fillStyle = "#222628";
       ctx.fillRect(left,top,cellWidth,cellHeight);
-      ctx.fillStyle = ink[c] || ink[5];
+      ctx.fillStyle = sign.background || ink[c] || ink[5];
       ctx.fillRect(left+3,top+3,cellWidth-6,cellHeight-6);
       ctx.fillStyle = "#f4eee0";
       ctx.textBaseline = "middle";
       ctx.textAlign = "center";
       ctx.font = "bold 32px " + loadedFont + "'Malgun Gothic', 'Noto Sans CJK KR', 'Apple SD Gothic Neo', sans-serif";
-      ctx.fillText(name,left+cellWidth/2,top+cellHeight/2+1,cellWidth-18);
+      ctx.fillText(sign.label || name,left+cellWidth/2,top+cellHeight/2+1,cellWidth-18);
     }
 
     function update(pos, tiles, now) {
@@ -97,12 +98,17 @@
   function attach(signs, buildings, hAt) {
     const byId = new Map(buildings.map(b => [b.b.id,b]));
     const result = [];
-    for (const sign of signs) {
+    for (let sign of signs) {
       const building = byId.get(sign.b);
       if (!building) continue;
+      const photo = window.KaistDaejeonPhotoFacades?.[sign.b];
+      const reviewed = photo?.sign;
+      const front = reviewed?.id===sign.id && window.KaistDaejeonPhotoFront(building.b.p,photo);
+      if (front) sign = {...sign,...reviewed,w:reviewed.width,
+        p:[front.x+front.ux*front.length/2,front.z+front.uz*front.length/2],n:[front.nx,front.nz]};
       const ground = hAt(...sign.p);
       const floorHeight = building.b.h/Math.max(1,building.floors || building.b.fl || 1);
-      const y = Math.min(building.top-.52,ground+Math.max(2.55,floorHeight*.815));
+      const y = Math.min(building.top-.52,(front ? building.top-building.b.h+reviewed.aboveGround : ground+Math.max(2.55,floorHeight*.815)));
       if (Number.isFinite(y) && y >= ground+1.9) result.push({sign,y});
     }
     return result;

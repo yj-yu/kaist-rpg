@@ -12,3 +12,23 @@ window.KaistDaejeonPhotoFacades = Object.freeze({
     wall:0x9c7958, trim:0x60564f
   }
 });
+
+window.KaistDaejeonPhotoFront = (points, observation) => {
+  const winding = points.reduce((sum,[x,z],i) => {
+    const [nx,nz]=points[(i+1)%points.length];
+    return sum+x*nz-z*nx;
+  },0)>0 ? 1 : -1;
+  let best;
+  for (let i=0;i<points.length;i++) {
+    const [x,z]=points[i], [ex,ez]=points[(i+1)%points.length];
+    const length=Math.hypot(ex-x,ez-z);
+    if (length<3) continue;
+    const ux=(ex-x)/length, uz=(ez-z)/length, nx=winding*uz, nz=-winding*ux;
+    const agreement=nx*observation.front[0]+nz*observation.front[1];
+    if (agreement<.94 || (best && best.length>=length)) continue;
+    // edgePanel expects x/z progressing along the outside-facing edge.
+    best=winding>0 ? {x,z,length,ux,uz,nx,nz} :
+      {x:ex,z:ez,length,ux:-ux,uz:-uz,nx,nz};
+  }
+  return best;
+};
