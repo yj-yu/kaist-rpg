@@ -1,0 +1,117 @@
+/* campus-semester.js: 학기 도장판. 관악 RPG semester-pass.js(배틀패스 무료 트랙)를 KAIST에 맞게 작게 다시 썼다. 결제나 유료 트랙은 없다.
+   - 학기 = 게임 28일(K.clock.day / 28). 학기마다 20단계, 단계마다 100점.
+   - 점수는 이미 하던 일에서: 특수 인물 대화, 낚시, 괴담, 사진, 분실물, 길 안내, 축제, 별보기, 보물찾기, 역할 이야기, 오늘의 KAIST, 빙고 줄, 캠퍼스 사건, 시트콤, 라디오, 새 건물 발견, 레벨업.
+   - 학기 주제(넷이 돌아감)에 맞는 일은 1.5배. 하루 400점까지(같은 일만 반복하는 것 막기).
+   - 단계 보상: 단계마다 30 XP, 5단계마다 칭호(학기 주제별). 놓쳐도 손해 없음, 받은 칭호는 남는다.
+   저장 localStorage "kaist.semester.v1" {sem, pts, tier, day, today, titles:[{sem,id}]}
+   API: KRPG.semester = {open, add(kind, n), sem(), theme(), state, KINDS}  끄기: ?semester=0 */
+(function () {
+  "use strict";
+  if (/[?&]semester=0\b/.test(location.search)) return;
+  const K = window.KRPG, L = (a, b) => I18N.L(a, b), P = a => L(a[0], a[1]);
+  const KEY = "kaist.semester.v1", TIERS = 20, PER = 100, SEM = 28, DAY_CAP = 400, TIER_XP = 30;
+  // 이벤트 → 점수 종류
+  const KINDS = {
+    talk: { ev: "specialTalk", pts: 10, ic: "🗣️", n: ["특수 인물과 대화", "Talk to special people"] },
+    chat: { ev: "pedTalk", pts: 4, ic: "💬", n: ["보행자와 대화", "Chat with passersby"] },
+    fish: { ev: "fishCatch", pts: 15, ic: "🎣", n: ["낚시", "Fishing"] },
+    legend: { ev: "legend", pts: 20, ic: "👻", n: ["괴담", "Legends"] },
+    photo: { ev: "photoContest", pts: 20, ic: "📸", n: ["사진 공모전", "Photo contest"] },
+    lost: { ev: "lostReturn", pts: 25, ic: "🧺", n: ["분실물 돌려주기", "Return lost items"] },
+    askway: { ev: "askWay", ok: e => e?.ok, pts: 15, ic: "❓", n: ["길 안내", "Give directions"] },
+    festival: { ev: "festivalPlay", pts: 15, ic: "🎪", n: ["축제 놀이", "Festival games"] },
+    star: { ev: "stargaze", pts: 15, ic: "🔭", n: ["별보기", "Stargazing"] },
+    clue: { ev: "cluehunt", pts: 20, ic: "🗺️", n: ["보물찾기", "Treasure hunt"] },
+    role: { ev: "roleStory", pts: 25, ic: "🎭", n: ["역할 이야기", "Role story"] },
+    daily: { ev: "dailyComplete", pts: 60, ic: "📅", n: ["오늘의 KAIST 완료", "Finish today's KAIST"] },
+    bingo: { ev: "bingoLine", pts: 50, ic: "🎯", n: ["빙고 한 줄", "Bingo line"] },
+    mystery: { ev: "mysterySolved", pts: 80, ic: "🔎", n: ["캠퍼스 사건 해결", "Solve the campus case"] },
+    sitcom: { ev: "sitcomEnd", ok: e => e?.fresh, pts: 15, ic: "🎬", n: ["시트콤 새 결말", "New sitcom ending"] },
+    radio: { ev: "radioRead", pts: 10, ic: "📻", n: ["라디오 사연", "Radio letter"] },
+    visit: { ev: "visit", ok: e => e?.first, pts: 15, ic: "🏛️", n: ["새 건물 발견", "Discover a building"] },
+    level: { ev: "levelup", pts: 30, ic: "⬆️", n: ["레벨업", "Level up"] }
+  };
+  const THEMES = [
+    { id: "people", ic: "🤝", n: ["사람 냄새 나는 학기", "A Semester of People"], fav: ["talk", "chat", "askway", "lost", "radio"],
+      titles: [["인사 잘하는 새내기", "Friendly Freshman"], ["캠퍼스 마당발", "Campus Connector"], ["모두의 선배", "Everyone's Senior"], ["사람 냄새 나는 카이스트인", "The People Person"]] },
+    { id: "nature", ic: "🌿", n: ["연못과 별의 학기", "A Semester of Ponds and Stars"], fav: ["fish", "star", "photo", "visit"],
+      titles: [["연못가 산책러", "Pondside Stroller"], ["밤하늘 관찰자", "Night Sky Watcher"], ["캠퍼스 사진가", "Campus Photographer"], ["연못과 별의 주인", "Keeper of Ponds and Stars"]] },
+    { id: "mystery", ic: "🕵️", n: ["수수께끼의 학기", "A Semester of Mysteries"], fav: ["legend", "clue", "mystery", "sitcom"],
+      titles: [["소문 수집가", "Rumor Collector"], ["괴담 탐정", "Legend Detective"], ["캠퍼스 명탐정", "Campus Sleuth"], ["수수께끼 해결사", "Mystery Solver"]] },
+    { id: "fest", ic: "🎪", n: ["축제와 도전의 학기", "A Semester of Fests and Challenges"], fav: ["festival", "daily", "bingo", "role", "level"],
+      titles: [["축제 구경꾼", "Festival Goer"], ["도전 중독", "Challenge Addict"], ["빙고 장인", "Bingo Artisan"], ["축제의 주인공", "Star of the Festival"]] }
+  ];
+  let S = { sem: -1, pts: 0, tier: 0, day: -1, today: 0, titles: [], log: {} };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) S = { ...S, ...s, titles: Array.isArray(s.titles) ? s.titles : [], log: s.log || {} }; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const day = () => K.clock?.day ?? Math.floor(Date.now() / 864e5);
+  const semNo = () => Math.floor(day() / SEM);
+  const theme = (s = semNo()) => THEMES[((s % THEMES.length) + THEMES.length) % THEMES.length];
+
+  K.onBuilt(function () {
+    function sync() {
+      const s = semNo();
+      if (S.sem !== s) { S.sem = s; S.pts = 0; S.tier = 0; S.log = {}; }
+      const d = day(); if (S.day !== d) { S.day = d; S.today = 0; }
+    }
+    function add(kind, n = 1) {
+      const k = KINDS[kind]; if (!k) return 0;
+      sync();
+      if (S.tier >= TIERS) return 0;
+      const th = theme(), mult = th.fav.includes(kind) ? 1.5 : 1;
+      let got = Math.round(k.pts * n * mult); got = Math.max(0, Math.min(got, DAY_CAP - S.today));
+      if (!got) { save(); return 0; }
+      S.today += got; S.pts += got; S.log[kind] = (S.log[kind] || 0) + got;
+      while (S.tier < TIERS && S.pts >= (S.tier + 1) * PER) {
+        S.tier++;
+        K.rpg?.addXP?.(TIER_XP, L("학기 도장판", "Semester card"));
+        if (S.tier % 5 === 0) {
+          const t = th.titles[S.tier / 5 - 1];
+          if (!S.titles.some(x => x.sem === S.sem && x.tier === S.tier)) S.titles.push({ sem: S.sem, theme: th.id, tier: S.tier });
+          K.toast?.("🎫 " + L(`학기 도장판 ${S.tier}단계! 칭호 '${P(t)}'`, `Semester card tier ${S.tier}! Title '${P(t)}'`), true);
+        } else K.toast?.("🎫 " + L(`학기 도장판 ${S.tier}단계`, `Semester card tier ${S.tier}`));
+        K.emit("semesterTier", { tier: S.tier });
+      }
+      save(); K.refreshGoals?.();
+      return got;
+    }
+    for (const [id, k] of Object.entries(KINDS)) K.on(k.ev, e => { if (k.ok && !k.ok(e)) return; add(id); });
+    const titleOf = x => { const th = THEMES.find(t => t.id === x.theme); return th ? P(th.titles[x.tier / 5 - 1]) : ""; };
+    // 목표판: 다음 단계까지
+    (K.goalHooks = K.goalHooks || []).push(() => { sync(); if (S.tier >= TIERS || !S.pts) return null; const th = theme(); return { ic: "🎫", color: "#d17a3d", t: L(`학기 도장판 ${S.tier}/${TIERS}`, `Semester card ${S.tier}/${TIERS}`), m: L(`다음 단계까지 ${(S.tier + 1) * PER - S.pts}점, 주제 ${th.ic}`, `${(S.tier + 1) * PER - S.pts} pts to next, theme ${th.ic}`), go: () => open() }; });
+    // 창
+    let dialog = null;
+    const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+    const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; return b; };
+    const css = document.createElement("style");
+    css.textContent = "#semester .sub{color:#9fb3c8;font-size:13px;margin:4px 0}#semester .bar{height:10px;border-radius:6px;background:#1d2a3e;overflow:hidden;margin:6px 0 10px}#semester .bar i{display:block;height:100%;background:linear-gradient(90deg,#f6c453,#d17a3d)}"
+      + "#semester .tiers{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:8px 0}#semester .tiers span{text-align:center;font-size:12px;padding:5px 0;border-radius:7px;background:#1d2a3e;color:#9fb3c8}#semester .tiers span.on{background:#f6c453;color:#1a1a1a;font-weight:700}#semester .tiers span.big{outline:1px solid #f6c453}"
+      + "#semester ul{list-style:none;padding:0;margin:6px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#semester li{padding:6px 9px;border-radius:9px;background:#1d2a3e;font-size:13px;display:flex;justify-content:space-between;gap:6px}#semester li.fav{outline:1px solid #f6c453}@media (max-width:560px){#semester ul{grid-template-columns:minmax(0,1fr)}#semester .tiers{grid-template-columns:repeat(5,minmax(0,1fr))}}";
+    document.head.append(css);
+    function open() {
+      sync(); save();
+      if (!dialog) { dialog = el("dialog", "album"); dialog.id = "semester"; dialog.setAttribute("aria-labelledby", "semester-title"); dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); }); document.body.append(dialog); }
+      const th = theme(), left = SEM - (day() % SEM);
+      const h = el("h2", null, "🎫 " + L("학기 도장판", "Semester Card")); h.id = "semester-title";
+      const parts = [h, el("p", "sub", L(`이번 학기 주제: ${th.ic} ${P(th.n)}. 학기 끝까지 ${left}일. 오늘 ${S.today}/${DAY_CAP}점.`, `This semester: ${th.ic} ${P(th.n)}. ${left} days left. Today ${S.today}/${DAY_CAP} pts.`))];
+      const cur = S.tier >= TIERS ? 1 : (S.pts - S.tier * PER) / PER, bar = el("div", "bar"), fill = el("i"); fill.style.width = Math.round(cur * 100) + "%"; bar.append(fill);
+      parts.push(el("p", null, L(`${S.tier}단계 / ${TIERS}  (${S.pts}점)`, `Tier ${S.tier} / ${TIERS}  (${S.pts} pts)`)), bar);
+      const g = el("div", "tiers");
+      for (let i = 1; i <= TIERS; i++) { const s = el("span", (i <= S.tier ? "on" : "") + (i % 5 ? "" : " big"), i % 5 ? String(i) : "🏅" + i); s.title = i % 5 ? `+${TIER_XP} XP` : P(th.titles[i / 5 - 1]); g.append(s); }
+      parts.push(g, el("p", "sub", L(`단계마다 ${TIER_XP} XP, 5단계마다 칭호. 금색 테두리는 이번 학기 주제라 1.5배예요.`, `${TIER_XP} XP per tier, a title every 5 tiers. Gold outline = this semester's theme, 1.5x points.`)));
+      const ul = el("ul");
+      for (const [id, k] of Object.entries(KINDS)) {
+        const li = el("li", th.fav.includes(id) ? "fav" : "");
+        li.append(el("span", null, k.ic + " " + P(k.n)), el("span", null, `${th.fav.includes(id) ? Math.round(k.pts * 1.5) : k.pts}` + L("점", " pts")));
+        ul.append(li);
+      }
+      parts.push(ul);
+      if (S.titles.length) parts.push(el("p", "sub", L("받은 칭호: ", "Titles earned: ") + S.titles.map(titleOf).join(", ")));
+      const row = el("div", "row"); row.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(row);
+      dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
+    }
+    if (K.addButton) K.addButton("semester", "🎫", L("학기 도장판", "Semester card"), () => open());
+    try { K.dock?.assign?.("semester", "me"); } catch (e) {}
+    K.semester = { open: () => open(), add, sem: semNo, theme: () => theme().id, titles: () => S.titles.map(titleOf), KINDS: Object.keys(KINDS), get state() { sync(); return S; } };
+  });
+})();
