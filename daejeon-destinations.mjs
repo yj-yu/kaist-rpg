@@ -19,7 +19,7 @@ export async function loadPlaces(manifest, url) {
   if (!response.ok) throw Error("City destinations HTTP " + response.status);
   const data = await response.json();
   if (data.schema !== 1 || !Array.isArray(data.places)) throw Error("Invalid city destinations");
-  return publishedPlaces(manifest, data.places);
+  return publishedPlaces(manifest, [...data.places, ...publishedWalks(manifest, data.localWalks || [])]);
 }
 
 // Route starts require every traversed tile, including the destination, to be published.

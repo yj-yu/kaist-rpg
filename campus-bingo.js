@@ -2,7 +2,7 @@
    - 게임 7일마다 판이 바뀐다(칸 14가지 가운데 9개, 가운데는 "새 건물 하나 들르기").
    - 칸은 KRPG 이벤트로 저절로 찍힌다. 줄(가로, 세로, 대각) 하나마다 30 XP, 판 전체 150 XP와 칭호.
    저장 localStorage "kaist.bingo.v1" {week, cells:[id], got:{id:1}, lines:{n:1}, full}
-   API: KRPG.bingo = {open, cells(), mark(id), state}  끄기: ?bingo=0 */
+   API: KRPG.bingo = {open, cells(), mark(id), weeklyProgress(), state}  끄기: ?bingo=0 */
 (function () {
   "use strict";
   if (/[?&]bingo=0\b/.test(location.search)) return;
@@ -24,6 +24,7 @@
     { id: "skip", ev: "skipstone", ok: e => (e?.n || 0) >= 2, i: "🪨", t: ["물수제비 두 번 튀기기", "Skip a stone twice"] },
     { id: "daily", ev: "dailyComplete", i: "📅", t: ["오늘의 KAIST 다 하기", "Finish today's KAIST"] },
     { id: "lost", ev: "lostReturn", i: "🧺", t: ["분실물 하나 돌려주기", "Return a lost item"] },
+    { id: "askway", ev: "askWay", ok: e => e?.ok, i: "❓", t: ["길 묻는 사람에게 바른 길 알려 주기", "Give someone the right directions"] },
     { id: "level", ev: "levelup", i: "⬆️", t: ["레벨 올리기", "Level up"] }
   ];
   const CENTER = { id: "visit", ev: "visit", ok: e => e?.first, i: "🏛️", t: ["처음 가는 건물 들르기", "Visit a building for the first time"] };
@@ -44,6 +45,10 @@
       S = { ...fresh(), week: w, cells: pick }; save();
     }
     roll();
+    function weeklyProgress() {
+      if (S.week !== weekNo()) return { marked: 0, lines: 0 };
+      return { marked: S.cells.filter(id => S.got[id]).length, lines: Object.keys(S.lines).length };
+    }
     function mark(id) {
       roll(); const k = S.cells.indexOf(id); if (k < 0 || S.got[id]) return false;
       S.got[id] = 1;
@@ -77,15 +82,15 @@
         document.body.append(dialog);
       }
       const h = el("h2", null, "🎯 " + L("이번 주 캠퍼스 빙고", "This week's campus bingo")); h.id = "bingo-title";
-      const nl = Object.keys(S.lines).length, ng = S.cells.filter(i => S.got[i]).length;
+      const { marked, lines } = weeklyProgress();
       const grid = el("div", "grid");
       for (const id of S.cells) { const c = byId(id), d = el("div", S.got[id] ? "on" : ""); d.append(el("span", "i", S.got[id] ? "✅" : c.i), el("span", null, P(c.t))); grid.append(d); }
       const row = el("div", "row"); const b = el("button", null, L("닫기", "Close")); b.type = "button"; b.onclick = () => dialog.close(); row.append(b);
-      dialog.replaceChildren(h, el("p", "sub", L(`${ng}/9칸, 빙고 ${nl}줄. 줄마다 ${LINE_XP} XP, 판 전체 ${FULL_XP} XP. 주가 바뀌면 새 판.`, `${ng}/9 squares, ${nl} lines. ${LINE_XP} XP per line, ${FULL_XP} XP for the full card. New card each week.`)), grid, row);
+      dialog.replaceChildren(h, el("p", "sub", L(`${marked}/9칸, 빙고 ${lines}줄. 줄마다 ${LINE_XP} XP, 판 전체 ${FULL_XP} XP. 주가 바뀌면 새 판.`, `${marked}/9 squares, ${lines} lines. ${LINE_XP} XP per line, ${FULL_XP} XP for the full card. New card each week.`)), grid, row);
       if (!dialog.open) dialog.showModal();
     }
     if (K.addButton) K.addButton("bingo", "🎯", L("캠퍼스 빙고", "Campus bingo"), open);
     try { K.dock?.assign?.("bingo", "play"); } catch (e) {}
-    K.bingo = { open, mark, cells: () => (roll(), S.cells.slice()), get state() { return S; } };
+    K.bingo = { open, mark, weeklyProgress, cells: () => (roll(), S.cells.slice()), get state() { return S; } };
   });
 })();

@@ -61,7 +61,19 @@ window.KRPG.onBuilt(K => {
   const KEY = "kaist.outdoorGym.v1", today = () => new Date().toISOString().slice(0, 10);
   let day = ""; try { day = localStorage.getItem(KEY) || ""; } catch (e) {}
   let until = 0;
-  const near = () => { const p = K.player && K.player.pos; if (!p || (K.vehicles && K.vehicles.active)) return null; return spots.find(s => (s.x - p.x) ** 2 + (s.z - p.z) ** 2 < 2.6) || null; };
+  function near() {
+    const p = K.player?.pos;
+    if (!p || K.vehicles?.active) return null;
+    let nearest = null, distanceLimitSq = 2.6;
+    for (const spot of spots) {
+      const distanceSq = (spot.x - p.x) ** 2 + (spot.z - p.z) ** 2;
+      if (distanceSq < distanceLimitSq) {
+        nearest = spot;
+        distanceLimitSq = distanceSq;
+      }
+    }
+    return nearest;
+  }
   K.interactors = K.interactors || [];
   K.interactors.push({
     prompt() { const s = near(); return s ? L(`${NAMES[s.kind][0]} 하기`, `Use the ${NAMES[s.kind][1]}`) : null; },

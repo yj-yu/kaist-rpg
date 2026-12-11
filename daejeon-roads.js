@@ -832,7 +832,7 @@ float rdN(vec2 p) {
 
   const BRIDGE = 1;
   // Both source abutments connect to published, at-grade approaches.
-  const measuredSpans = new Set(["kr:r:79:272:36", "kr:r:79:274:8"]);
+  const measuredSpans = new Set(["kr:r:79:272:36", "kr:r:79:274:8", "kr:r:79:274:10", "kr:r:79:274:12"]);
   const auditedBridge = road => road.sourceFlags === BRIDGE && measuredSpans.has(road.id);
   const CELL = 24;
   const MAX_SPAN = 8;
@@ -966,7 +966,9 @@ float rdN(vec2 p) {
             // approach. Sample the centreline as well as the two outside edges.
             const m=point(from,0,height,lift), n=point(to,0,height,lift);
             quad(a,m,c,n,asphalt); quad(m,b,n,d,asphalt);
-            index({...part,b:m,d:n}); index({...part,a:m,c:n});
+            part.left = {...part,b:m,d:n};
+            part.right = {...part,a:m,c:n};
+            index(part.left); index(part.right);
           } else {
             quad(a,b,c,d,asphalt); index(part);
           }
@@ -991,12 +993,19 @@ float rdN(vec2 p) {
     }
 
     function paint(part, start, end, offset, halfWidth, color) {
+      const lo = offset - halfWidth, hi = offset + halfWidth;
+      if (part.left) {
+        if (lo < 0) paintBand(part.left, start, end, lo, Math.min(hi, 0), color);
+        if (hi > 0) paintBand(part.right, start, end, Math.max(lo, 0), hi, color);
+      } else paintBand(part, start, end, lo, hi, color);
+    }
+
+    function paintBand(part, start, end, lo, hi, color) {
       const { a, b, c, d, from, to } = part;
       const at = (t, lateral) => [
         lerp(from.x + from.nx * lateral, to.x + to.nx * lateral, t),
         lerp(from.z + from.nz * lateral, to.z + to.nz * lateral, t)
       ];
-      const lo = offset - halfWidth, hi = offset + halfWidth;
       const polygon = [at(start, lo), at(start, hi), at(end, hi), at(end, lo)];
       const side = (x, z) => (c[0] - b[0]) * (z - b[2]) - (c[2] - b[2]) * (x - b[0]);
       // Paint follows both pavement planes at the diagonal, including on banked terrain.

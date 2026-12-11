@@ -4,7 +4,7 @@
   "attribution": "Mapzen. Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.",
   "sourceBounds": [
     127.22,
-    36.2,
+    36.18,
     127.56,
     36.51
   ],
@@ -13,17 +13,17 @@
     36.37
   ],
   "bounds": [
-    -13200,
-    -16032,
+    -13440,
+    -16224,
     18432,
-    19392
+    21600
   ],
   "spacingMeters": 48,
-  "cols": 660,
-  "rows": 739,
+  "cols": 665,
+  "rows": 789,
   "minMeters": -37.8,
   "maxMeters": 886.2,
-  "uncompressedSha256": "58695da8b5f929841d9d4a925cc7a9b9c06b3f15c05dd10ea3dacdca7e43c71c",
+  "uncompressedSha256": "c49838449416c8b89ce6938925a7559df4651363e4e61335fc5cb242c7af2055",
   "tileSha256": {
     "12/3495/1601": "26d6cccb3ec223b2583310a2792a54ab919ee52511986d67ec00c62d32182ad3",
     "12/3496/1601": "54d3497b5e9a813250414331aee4a16a02f3f307798c24c268b05776b80b19fc",

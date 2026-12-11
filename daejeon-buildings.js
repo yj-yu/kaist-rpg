@@ -73,6 +73,25 @@
     return edges;
   }
 
+  // Height is linear between triangle borders on the packed DEM. Include each
+  // x, z and diagonal crossing so a valley between regular samples cannot leave
+  // daylight under the wall. The packed grid starts on a multiple of its step.
+  function foundationLow(edge, hAt, step, low) {
+    const dx=edge.ux*edge.length, dz=edge.uz*edge.length;
+    function scan(start, delta) {
+      const stop = start + delta;
+      const high = Math.max(start, stop);
+      for (let line = (Math.floor(Math.min(start, stop)/step)+1)*step; line < high; line += step) {
+        const fraction = (line-start)/delta;
+        low = Math.min(low, hAt(edge.x+dx*fraction, edge.z+dz*fraction));
+      }
+    }
+    scan(edge.x, dx);
+    scan(edge.z, dz);
+    scan(edge.x+edge.z, dx+dz);
+    return low;
+  }
+
   // 정점 버퍼: 위치, 법선, 벽색(정점색), 포인트색, 외벽 uv(칸 수, 층 수), 칸 정보(위층 칸, 1층 칸, 씨앗, 방식+유리*4)
   function batch() {
     let cap = 16384, n = 0, index = [];
@@ -322,7 +341,7 @@
     out.quad([ax, y, az], [bx, y, bz], [bx + e.nx * .13, y, bz + e.nz * .13], [ax + e.nx * .13, y, az + e.nz * .13], [0, -1, 0]);
   }
 
-  window.KaistDaejeonBuildings = function (K, tileBuildings, hAt, detail, storefronts = []) {
+  window.KaistDaejeonBuildings = function (K, tileBuildings, hAt, detail, storefronts = [], terrainStep = 0) {
     const T = K.T, Kit = kit();
     const mesh = new T.Group();
     mesh.name = "daejeon-buildings";
@@ -366,6 +385,10 @@
           const h = hAt(e.x + e.ux * e.length * i / pieces, e.z + e.uz * e.length * i / pieces);
           low = Math.min(low, h); grade = Math.max(grade, h);
         }
+      }
+      if (terrainStep > 0) {
+        for (const hole of holes) for (const [x, z] of hole) low = Math.min(low, hAt(x, z));
+        for (const e of outer.concat(...holes.map(edgesOf))) low = foundationLow(e, hAt, terrainStep, low);
       }
       const base = low - .15, top = grade + b.h;
       const building = { b, i: b.id, p, holes, box: [x0, z0, x1, z1], base, y0: base, top, c: b.c || [(x0 + x1) / 2, (z0 + z1) / 2], floors: b.fl };
