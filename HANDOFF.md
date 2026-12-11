@@ -93,6 +93,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-slow-gates.js` | 차도가 캠퍼스 경계 안으로 들어가는 6곳: 들어가는 차로에 "천천히" 글씨, 길가 서행 표지. 그리기 2번. `?slowgates=0` |
 | `campus-parking-signs.js` | 교내 주차장(300m² 넘는 곳) 72곳 차 드나드는 쪽에 파란 "P 주차장" 표지 기둥. 그리기 2번. 물새 산책길 근처는 충돌 뺌. `?parksigns=0` |
 | `campus-place-title.js` | 미니맵 제목을 지금 있는 곳으로: 교내 번호 건물 30m 안이면 "E14 본관", 이름 있는 운동장, 연못, 공원, 캠퍼스, 어은동, 궁동, 대전 순. `?placetitle=0` |
+| `daejeon-corridors.js` | 대전 간선도로 40개 노선 단면(`content/daejeon/corridors.json`, 네이버 거리뷰로 확인)과 타일 도로 매칭(`corridor-roads.json`, `tools/build_daejeon_corridors.py`, OSM). `window.KaistDaejeonCorridors.forRoad(id)`를 공용 단면이 읽는다. 중앙분리대 시설물(가드레일, 울타리, 탄성봉, 공사 방호벽)을 그리고, 공용 가로수/가로등 모듈이 없으면 가로수와 가로등도. `?corridors=0` |
 | `content/lore.json` | 로어 자료. `true`(출처 있는 사실)와 `tale`(지어낸 이야기), 건물 번호 `d` 또는 좌표 `c`에 붙인다. 출처 정리는 `docs/CONTENT.md` |
 | `campus.json` | 지도 자료(tools/build_campus.py 생성물, 손으로 고치지 않음) |
 | `tools/site.json` | 학교 설정: 원점, 범위(bbox), 캠퍼스 경계 OSM id |
