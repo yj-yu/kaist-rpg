@@ -1,5 +1,92 @@
 /* Source-reviewed street elevations. Distances are estimates relative to mapped outlines. */
 window.KaistDaejeonPhotoFacades = Object.freeze({
+  // Each footprint is one reviewed building, even where several street-level shops share it.
+  "kr:80:273:225": {
+    streetView:{date:"2026-10-29",lat:36.3324749,lon:127.4317656,pan:265.46},
+    front:[.8442,-.536], frontAt:[6339.6,4150.25],
+    panels:[
+      [0,1,0,7.4,.035,0xc2bfb5],[.04,.96,0,3.16,.064,0x403a2f],
+      [.04,.96,3.23,4.35,.11,0xdadbdc],[.08,.92,4.56,7.25,.071,0x4f6c76]
+    ],
+    grids:[[.035,.965,.12,3.15,5,1,.86,.91,.10,0x526160],
+      [.06,.94,4.53,7.2,4,1,.85,.87,.095,0x759199]],
+    canopy:[.03,.97,3.25,.72,0xc47437],
+    sign:{id:"kr:s:80:273:12",label:"THE 바사삭",lettering:"#352b25",
+      position:.47,width:6.2,height:1.4,aboveGround:3.83}
+  },
+  "kr:80:273:226": {
+    streetView:{date:"2026-10-29",lat:36.3323964,lon:127.4318151,pan:253.80},
+    front:[.8371,-.547], frontAt:[6344.7,4159.15],
+    panels:[
+      [0,1,0,7.1,.035,0xd1cfcb],[.035,.965,0,3.74,.063,0x363533],
+      [.09,.91,0,.54,.093,0xa56b4c],[.09,.91,.56,3.67,.088,0x684b39],
+      [.045,.955,3.74,4.64,.115,0x463537],[.40,.60,0,2.43,.139,0x986e50],
+      [.045,.955,4.87,7.04,.065,0x8b9394]
+    ],
+    grids:[[.09,.91,.57,3.66,5,2,.9,.90,.121,0x465453],
+      [.41,.59,.56,2.41,2,3,.83,.78,.165,0x596463],
+      [.04,.96,4.86,7.06,3,1,.79,.91,.101,0x435559]],
+    sign:{id:"kr:s:80:273:14",label:"MOON   문 & 봉   BONG",lettering:"#eee7d2",
+      position:.5,width:8.5,height:1.3,aboveGround:4.19}
+  },
+  "kr:80:273:217": {
+    streetView:{date:"2026-10-29",lat:36.3325521,lon:127.4317123,pan:264.07},
+    front:[.8402,-.5423], frontAt:[6333.15,4141.6],
+    panels:[
+      [0,1,0,10.4,.035,0xbdb8a9],[.20,.69,0,3.32,.064,0x4a463d],
+      [.20,.69,3.35,4.43,.105,0xe6dfd3],
+      [.20,.23,3.35,4.43,.13,0xb96339],[.66,.69,3.35,4.43,.13,0xb96339]
+    ],
+    grids:[[.23,.66,.13,3.24,3,2,.86,.91,.10,0x383c36],
+      [.03,.97,4.64,10.18,5,2,.55,.58,.07,0x4a5352]],
+    sign:{id:"kr:s:80:273:10",label:"와우! 소문난 감자탕",lettering:"#3c332c",
+      colors:[["와우! ","#9d332b"],["소문난 감자탕","#3c332c"]],
+      position:.45,width:5.65,height:1.47,aboveGround:3.90}
+  },
+  "kr:80:273:227": {
+    streetView:{date:"2026-10-29",lat:36.3324358,lon:127.4317904,pan:68.80},
+    front:[-.8541,.5202], frontAt:[6351.65,4155.15],
+    // The photographed coffee shop and its neighbors share this footprint.
+    panels:[
+      [.35,.97,0,10.1,.038,0xb1a293],[.66,.95,0,3.3,.079,0xd4a435],
+      [.70,.94,.91,2.73,.104,0x494234],[.65,.95,3.32,4.24,.115,0x858382],
+      [.65,.95,4.19,4.28,.14,0xdab041],[.47,.64,3.21,4.34,.11,0xb7af9e],
+      [.47,.64,3,3.23,.115,0x427b68]
+    ],
+    grids:[[.32,.97,4.65,10.02,4,2,.69,.72,.075,0x555553],
+      [.70,.94,.93,2.73,3,1,.85,.89,.138,0x625e50]],
+    canopy:[.65,.95,3.2,.66,0xe0ae3f],
+    sign:{id:"kr:s:80:273:20",label:"MEGA COFFEE",lettering:"#e9e6e1",
+      position:.80,width:4.35,height:1.28,aboveGround:3.78}
+  },
+  "kr:80:273:239": {
+    streetView:{date:"2026-10-29",lat:36.3320106,lon:127.4318796,pan:135.64},
+    front:[-.5369,-.8437], frontAt:[6357.15,4202.45],
+    // This building also has map signs on neighboring edges. Count one building.
+    panels:[
+      [0,1,0,3.5,.039,0x627571],[.045,.955,0,2.40,.071,0x293b37],
+      [.045,.955,2.46,3.49,.104,0xd5d6d7],[.05,.95,2.40,2.46,.125,0x536965]
+    ],
+    grids:[[.05,.95,.1,2.4,3,1,.9,.94,.113,0x384946]],
+    sign:{id:"kr:s:80:273:22",label:"일구구공",lettering:"#272b2d",
+      position:.5,width:5.1,height:1.35,aboveGround:2.98}
+  },
+  "kr:80:273:238": {
+    streetView:{date:"2026-10-29",lat:36.3319534,lon:127.4317381,pan:93},
+    // The actual entrance faces the short north-facing wall, beside the original map sign wall.
+    front:[-.4755,-.8797], frontAt:[6349.9,4207.4],
+    panels:[
+      [0,1,0,11.45,.035,0xc4ab84],[.02,.98,0,4.2,.068,0xe4ded1],
+      [.20,.86,0,2.81,.105,0x373433],[.15,.92,2.84,4.16,.121,0xe5dfd3],
+      [.07,.18,.12,2.80,.113,0x443a31],[.087,.169,.12,.93,.145,0xbc9b64],
+      [0,1,5.03,5.25,.071,0xa47b62],[0,1,8.03,8.25,.071,0xa47b62],
+      [0,1,11.05,11.25,.071,0xa47b62]
+    ],
+    grids:[[.04,.96,5.25,11.03,3,2,.84,.69,.091,0x4e5b59]],
+    canopy:[.13,.42,2.9,.39,0x3d3c38],
+    sign:{id:"kr:s:80:273:21",label:"카페조선",lettering:"#322d26",
+      position:.51,width:5.7,height:1.35,aboveGround:3.42}
+  },
   "kr:71:266:16": {
     source:"https://www.nsac.or.kr/archives/space/L00014",
     streetView:{date:"2026-04-21",lat:36.366568,lon:127.382864,pan:64},
