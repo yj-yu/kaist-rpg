@@ -71,6 +71,10 @@
       if (K.festival?.active?.()) out.push(L("지금 축제 기간이에요. 놀이 한 판 하고 가세요!", "It's festival time. Go play a round!"));
       if (K.photoContest?.themes?.().length && sg.id !== "night") out.push(L("사진 공모전 주제가 올라와 있어요. 시간대 맞춰서 찍는 게 비결.", "The photo contest themes are up. Timing is the secret."));
       if (sg.id === "night") { const g = K.legends?.rumor?.(); if (g) out.push(L("심야 괴담 코너. ", "Late-night legend corner. ") + g); }
+      const wv = K.worldev?.now?.(); if (wv) { const nk = ["signup", "seat", "storm"], kn = { signup: ["수강신청 대란", "the Registration Rush"], seat: ["열람실 자리 전쟁", "the Seat War"], storm: ["중간고사 폭풍", "the Midterm Storm"] }; if (wv.active) out.push(L(`지금 월드 이벤트 진행 중! ${kn[wv.kind][0]}, 목표판에서 참여하세요.`, `A world event is on now: ${kn[wv.kind][1]}. Join from the Goals board.`)); else if (wv.next < 5 * 60000) { const k = nk[(((wv.slot + 1) % 3) + 3) % 3]; out.push(L(`잠시 뒤 ${kn[k][0]}이 열립니다. 손가락 풀어 두세요.`, `${kn[k][1]} starts shortly. Warm up your fingers.`)); } }
+      if (K.busker && sg.id === "evening") out.push(L("저녁엔 노천극장 계단이 무대가 돼요. 오늘 버스킹 한 곡 어때요?", "In the evening the Amphitheater steps become a stage. How about a song tonight?"));
+      if (K.lectures && (sg.id === "morning" || sg.id === "after")) out.push(L("강의 하나 들을 시간 있으세요? 과목 건물 앞에서 🎓 단추를 찾아보세요.", "Got time for a lecture? Look for the 🎓 button outside course buildings."));
+      if (K.sitcom && sg.id === "lunch") out.push(L("오늘도 캠퍼스 어딘가에서 민재와 도윤이 뭔가 꾸미고 있대요. 시끌시끌한 쪽을 지나가 보세요.", "Word is Minjae and Doyun are up to something again. Walk toward the commotion."));
       const r = K.specials?.rumor?.(); if (r) out.push(L("청취자 제보: ", "Listener tip: ") + r);
       return out;
     }
