@@ -1047,15 +1047,19 @@
       // A surveyed count covers the entire way, including long treads and landings.
       const pitch = f.tag.stepCount > 0 ? f.length / f.tag.stepCount : 0.34;
       const stepTop = (p, t) => {
+        // Keep the two height samples on the mapped flight, even at an exact endpoint.
         const y = uv(p)[1],
-          l = t - y,
-          r = t + pitch - y;
+          l = Math.max(0, Math.min(f.length, t)) - y,
+          r = Math.max(0, Math.min(f.length, t + pitch)) - y;
         return Math.max(
           f.height([p[0] + axis[0] * l, p[1] + axis[1] * l]),
           f.height([p[0] + axis[0] * r, p[1] + axis[1] * r])
         );
       };
-      piece.stepHeight = (p) => stepTop(p, Math.floor(uv(p)[1] / pitch) * pitch);
+      piece.stepHeight = (p) => {
+        const station = Math.max(0, Math.min(f.length - 1e-7, uv(p)[1]));
+        return stepTop(p, Math.floor(station / pitch) * pitch);
+      };
       for (let t = Math.floor(start / pitch) * pitch; t < end - 0.0001; t += pitch) {
         const lo = (Math.max(start, t) - start) / span,
           hi = (Math.min(end, t + pitch) - start) / span;

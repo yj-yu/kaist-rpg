@@ -3,6 +3,14 @@ const assert = require("node:assert/strict");
 module.exports = async ({browser,base}) => {
   const page = await browser.newPage({viewport:{width:740,height:460}});
   try {
+    await page.addInitScript(()=>{
+      localStorage.setItem("kaist.worldLetter.v1","1");
+      const raf=window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame=cb=>{
+        if(cb.name==="frame"){window.advanceStairFrame=cb;return 0;}
+        return raf(cb);
+      };
+    });
     await page.goto(base+"?gfx=low&play=off",{waitUntil:"commit"});
     await page.waitForFunction(()=>window.__g?.campusStories?.status().ready,null,{timeout:120000});
     const flights = await page.evaluate(()=>{
@@ -28,7 +36,30 @@ module.exports = async ({browser,base}) => {
         return {count:n,painted,clear};
       });
     });
-    console.log("Surveyed stair flight paints:",flights);
+    const walk=await page.evaluate(()=>{
+      const K=window.__g, P=K.player, start=[-168.1,-350.6],end=[-157.1,-375.7];
+      const dx=end[0]-start[0], dz=end[1]-start[1], length=Math.hypot(dx,dz);
+      const yaw=Math.atan2(-dx,-dz);
+      K.closeCard();K.renderer.render=()=>{};
+      let now=performance.now();
+      performance.now=()=>now;
+      const frame=()=>window.advanceStairFrame(now+=1000/60);
+      frame();P.pos.set(start[0],K.walkHeightAt(...start),start[1]);P.cam.yaw=yaw;
+      const base=P.pos.y;
+      function key(type){
+        const e=new KeyboardEvent(type,{code:"KeyW",bubbles:true});
+        Object.defineProperty(e,"timeStamp",{value:now});document.body.dispatchEvent(e);
+      }
+      key("keydown");
+      for(let i=0;i<220;i++){P.cam.yaw=yaw;frame();}
+      key("keyup");frame();
+      const landing=K.walkHeightAt(...end);
+      const inside=K.walkHeightAt(end[0]-.001*dx/length,end[1]-.001*dz/length);
+      return {travel:Math.hypot(P.pos.x-start[0],P.pos.z-start[1]),rise:P.pos.y-base,landing,inside};
+    });
+    console.log("Surveyed stair flight paints:",flights,"walking:",walk);
+    assert(walk.travel>25 && walk.rise>4, JSON.stringify(walk));
+    assert(Math.abs(walk.landing-walk.inside)<.005, JSON.stringify(walk));
     assert.equal(flights.length,6);
     for(const f of flights){assert.equal(f.painted,f.count-1);assert.equal(f.clear,f.count);}
   } finally {await page.close();}
