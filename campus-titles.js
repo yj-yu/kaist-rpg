@@ -78,6 +78,7 @@
     ["tour1", "u", ["투어 완주러", "Tour Finisher"], ["시티 투어 코스 3개 완주", "Finish 3 city tours"], "tourDone", 3],
     ["market1", "r", ["흥정의 달인", "Haggling Master"], ["장터에서 10번 사기", "Buy 10 times at markets"], "marketBuy", 10],
     ["pass1", "r", ["대전 교통 패스", "Daejeon Transit Pass"], ["탈것 여섯 중 다섯 타 보기", "Ride five of six transit modes"], "passDone", 1],
+    ["note1", "u", ["캠퍼스 우체부", "Campus Postie"], ["쪽지 심부름 10번", "Deliver 10 notes"], "noteDelivered", 10],
     ["gat1", "u", ["모임 주최자", "The Host"], ["친구 모임 5번 열기", "Host 5 gatherings"], "gathering", 5],
     ["gat2", "r", ["인맥의 다리", "Social Bridge"], ["모임에서 서로 처음 만난 친구 10쌍", "Introduce 10 pairs of friends at gatherings"], "gatherPairs", 10],
     ["men1", "r", ["든든한 선배", "Reliable Senior"], ["새내기 하람 멘토링 끝까지", "Finish mentoring Haram"], "menteeEnd", 1],
@@ -131,6 +132,7 @@
     K.on("clubMeet", () => bump("clubMeet"));
     K.on("townfolkIntro", () => bump("townIntro"));
     K.on("friendStory", () => bump("friendStory"));
+    K.on("noteDelivered", () => bump("noteDelivered"));
     K.on("gathering", () => { bump("gathering"); setMax("gatherPairs", Object.keys(K.gathering?.state?.met || {}).length); });
     K.on("menteeEnd", () => bump("menteeEnd"));
     K.on("escort", () => { bump("escort"); setMax("escortM", K.escort?.state?.m || 0); });
