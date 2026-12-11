@@ -229,6 +229,20 @@
             item(list, S.g, x, surface(x, z) + .2, z, rnd() * 6.28, (S.s[0] + rnd() * (S.s[1] - S.s[0])) * .8, q.medianTrees);
           });
         }
+        // 바깥 가드레일: 분리대가 강철 가드레일인 교외 구간(건물이 30m 안에 없는 쪽)에 차도 가장자리 가드레일
+        if (main && !tunnel && !bridge) {
+          for (const side of [-1, 1]) {
+            walk(4, 0, (x, z, dx, dz) => {
+              const q = at(x, z);
+              if (q.median !== "guardrail") return;
+              const ex = half + .35, px = x - dz * ex * side, pz = z + dx * ex * side;
+              if (otherRoad(px, pz)) return;
+              for (const d of [8, 18, 30]) if (K.buildingAt(x - dz * (half + d) * side, z + dx * (half + d) * side)) return;
+              item(list, "guardrail", px, K.hAt(px, pz), pz, Math.atan2(dx, dz), 1);
+              api.counts.edge = (api.counts.edge || 0) + 1;
+            });
+          }
+        }
         // 가로등: 쌍팔은 분리대 가운데, 외팔은 양쪽 보도 엇갈려
         if (mine.lamps && main && !tunnel && sp.lamps && sp.lamps !== "none") {
           const step = sp.lampSpacing || 35;
