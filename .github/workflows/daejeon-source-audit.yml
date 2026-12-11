@@ -65,7 +65,7 @@ jobs:
       - name: Read the independently verified municipal boundary audit
         uses: actions/checkout@v4
         with:
-          ref: 678f88b9f89d8d718f2c7857e8d165a62299e229
+          ref: 6562513bbedccfcce41a6e560d0110f11fb2dee3
           path: city-boundary
           sparse-checkout: |
             data/daejeon
