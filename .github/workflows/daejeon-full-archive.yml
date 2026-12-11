@@ -1,0 +1,76 @@
+name: Verify the Daejeon static city archive
+on:
+  pull_request:
+    branches: [main, 'daejeon/city-chunk-import']
+    paths:
+      - 'tools/*daejeon_chunks.py'
+      - 'tools/package_daejeon_archive.py'
+      - 'tools/extend_daejeon_boundary.py'
+      - 'tools/*daejeon_road_components.py'
+      - '.github/workflows/daejeon-full-archive.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch the pinned source macros
+        uses: actions/checkout@v4
+        with:
+          repository: yj-yu/koreaworld-rpg
+          path: source
+          ref: 1bead1e4679fa0e8941d913acea26faf318873a3
+          sparse-checkout: |
+            /public/korea/m_[123]_[789].bin
+            /public/korea/r_[123]_[789].bin
+          sparse-checkout-cone-mode: false
+      - name: Import the surveyed source geometry
+        run: python tools/import_daejeon_chunks.py source --workers 12 --output "$RUNNER_TEMP/daejeon-staging"
+      - name: Read the source-verified station entry and attribution
+        uses: actions/checkout@v4
+        with:
+          ref: 8b6108d861939e30003cae77b37962871d67b1ea
+          path: station-pilot
+          sparse-checkout: content/daejeon
+      - name: Read the independently verified municipal boundary audit
+        uses: actions/checkout@v4
+        with:
+          ref: 6562513bbedccfcce41a6e560d0110f11fb2dee3
+          path: city-boundary
+          sparse-checkout: |
+            data/daejeon
+            tools/audit_daejeon_priority.py
+          sparse-checkout-cone-mode: false
+      - name: Build and verify the full static archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tools -p test_daejeon_road_components.py
+          release="$RUNNER_TEMP/daejeon-release"
+          boundaries=city-boundary/data/daejeon
+          PYTHONPATH="$PWD/tools" python city-boundary/tools/audit_daejeon_priority.py "$RUNNER_TEMP/daejeon-staging/manifest.json" --regions "$boundaries/priority-regions.geojson" --output "$RUNNER_TEMP/priority-audit.json"
+          # The archived reference describes the first rectangle; import bounds can expand.
+          # For that original extent, the independently published report must still match.
+          if python -c 'import json,sys; sys.exit(json.load(open(sys.argv[1]))["sourceBounds"] != [127.22,36.20,127.56,36.51])' "$RUNNER_TEMP/daejeon-staging/manifest.json"; then
+            cmp "$RUNNER_TEMP/priority-audit.json" "$boundaries/priority-audit.json"
+          fi
+          python tools/extend_daejeon_boundary.py "$RUNNER_TEMP/daejeon-staging" source "$RUNNER_TEMP/priority-audit.json" "$RUNNER_TEMP/daejeon-complete"
+          python tools/package_daejeon_archive.py "$RUNNER_TEMP/daejeon-complete" station-pilot/content/daejeon "$release/daejeon-static.zip" --priority-audit "$RUNNER_TEMP/priority-audit.json" --boundary-notices "$boundaries/priority-sources.md"
+          (cd "$release" && sha256sum -c daejeon-static.zip.sha256)
+          mkdir "$RUNNER_TEMP/daejeon-unpacked"
+          unzip -q "$release/daejeon-static.zip" -d "$RUNNER_TEMP/daejeon-unpacked"
+          (cd "$RUNNER_TEMP/daejeon-unpacked" && sha256sum -c --quiet verification/SHA256SUMS)
+      - name: Publish the static overlay and archive digest
+        uses: actions/upload-artifact@v4
+        with:
+          name: daejeon-static
+          path: ${{ runner.temp }}/daejeon-release/
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14
