@@ -157,12 +157,14 @@
             // 작은 잎 뭉치를 좁은 달걀꼴 부피 안에 흩어 붙인다(가운데가 가장 넓다).
             let q = 41;
             const rr = () => (q = (Math.imul(q, 1664525) + 1013904223) >>> 0) / 4294967296;
-            const n = far ? 6 : 15;
+            const n = far ? 6 : 18;
             for (let i = 0; i < n; i++) {
               const t = (i + .5) / n, y = 3.9 + t * 6.3, wid = 1.75 * Math.sin(Math.PI * (.15 + .8 * t)) + .25;
-              const a = i * 2.4 + rr() * .8, d = wid * (.35 + .4 * rr());
-              const r = (far ? 1.25 : .82) * (1.15 - .45 * t) * (.85 + .3 * rr());
-              b.lobe(Math.cos(a) * d, y, Math.sin(a) * d, r, r * (far ? 1.15 : .85), r * .95, far ? 5 : 7, far ? 3 : 5, (t - .5) * .12);
+              const a = i * 2.4 + rr() * .8, d = wid * (.3 + .55 * rr());
+              const r = (far ? 1.25 : .84) * (1.15 - .45 * t) * (.8 + .4 * rr());
+              // 크기와 납작함이 제각각인 뭉치(쌓은 공이나 접시처럼 고르게 보이지 않게).
+              b.lobe(Math.cos(a) * d, y + (rr() - .5) * .5, Math.sin(a) * d, r, r * (far ? 1.1 : .7 + .25 * rr()), r * (.85 + .2 * rr()),
+                far ? 5 : 7, far ? 3 : 5, (t - .5) * .12 + (rr() - .5) * .12);
             }
           }
           break;
