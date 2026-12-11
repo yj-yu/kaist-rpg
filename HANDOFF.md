@@ -50,6 +50,14 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-sports-gear.js` | OSM pitch 면의 종목(KaistRoadData.forArea)에 맞춘 축구, 풋살 골대, 농구 골대, 테니스, 배드민턴, 배구 네트. 한 코트로 보이는 면만(campus-ground 코트 선과 같은 기준). 메시 1개, 기둥만 보행 충돌 |
 | `campus-playgrounds.js` | OSM playground 면 16곳에 미끄럼틀 놀이대, 그네, 시소, 스프링 말(지어낸 구성) 80개. 메시 1개, 기구 바닥만 보행 충돌 |
 | `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1300개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막, 출입구 화분은 제외(보행자 길과 겹침) |
+| `rooftop-kit.js` | 평지붕 옥상 설비(계단실, 물탱크, 실외기, 환기구). 교내와 구역 건물, 1km 칸 메시. 공용 도형 도구 `window.KaistBuildKit`(writer, rng, inPoly, edgeDist, rgb). `?roofkit=0` |
+| `facade-kit.js` | 구역 주택, 상가 옆벽 실외기와 가스관. 250m 칸, 380m 밖 숨김, low 단계 끔. `?facadekit=0` |
+| `road-covers.js` | 차도 가장자리 빗물받이(30m)와 맨홀(60m). InstancedMesh 2개. `?roadcovers=0` |
+| `roof-beacons.js` | 45m 넘는 건물 옥상 항공장애등(밤에만 깜박임). `?beacons=0` |
+| `building-plates.js` | 정면 간판(campus-signs)이 없는 교내 번호 건물에 번호, 이름 판. 광선으로 실제 벽 확인, 창 피함. `?plates=0` |
+| `construction-sites.js` | OSM 공사 현장 6곳 울타리, 컨테이너, 안내판, 넓은 곳 타워크레인. 울타리는 보행 충돌(물새 산책길 제외). `?sites=0` |
+| `bleachers.js` | OSM 관람석 면을 계단 스탠드로. `?bleachers=0` |
+| `traffic-lights.js` | OSM 신호 횡단보도, 신호 교차로 66곳 신호등(차량 3구, 보행 신호, 주기), 정지선, 기둥 보행 충돌. `?signals=0` |
 | `content/lore.json` | 로어 자료. `true`(출처 있는 사실)와 `tale`(지어낸 이야기), 건물 번호 `d` 또는 좌표 `c`에 붙인다. 출처 정리는 `docs/CONTENT.md` |
 | `campus.json` | 지도 자료(tools/build_campus.py 생성물, 손으로 고치지 않음) |
 | `tools/site.json` | 학교 설정: 원점, 범위(bbox), 캠퍼스 경계 OSM id |
