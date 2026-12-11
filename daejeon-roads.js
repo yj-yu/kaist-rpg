@@ -70,8 +70,8 @@
     };
   }
 
-  window.KaistDaejeonRoads = function (K, tileRoads, hAt, detail) {
-    const T = K.T, positions = [], colors = [], grid = new Map(), pieces = [];
+  function roadData(T, tileRoads, hAt, detail) {
+    const positions = [], colors = [], grid = new Map(), pieces = [];
     const asphalt = new T.Color("#56595e"), curb = new T.Color("#aaa9a1");
     const white = new T.Color("#e5e2d9"), yellow = new T.Color("#e3b644");
     const detailed = detail !== false && detail !== "low";
@@ -229,17 +229,7 @@
       }
     }
 
-    const mesh = new T.Group();
-    mesh.name = "daejeon-roads";
-    if (positions.length) {
-      const geometry = new T.BufferGeometry();
-      geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
-      geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-      geometry.computeVertexNormals();
-      mesh.add(new T.Mesh(geometry, new T.MeshStandardMaterial({ vertexColors: true, roughness: .96 })));
-    }
-
-    return { mesh, at(x, z) {
+    return { positions, colors, at(x, z) {
       let hit = null;
       for (const part of nearby(x, z)) {
         const y = surfaceHeight(part, x, z);
@@ -255,5 +245,25 @@
       return { type: feature.type, surfaceY: y, bridge: feature.bridge, waterCrossing: feature.bridge,
         dir: [run.dx, run.dz], id: feature.road.id };
     } };
+  }
+
+  window.KaistDaejeonRoads = function (K, tileRoads, hAt, detail) {
+    const T = K.T, {positions, colors, at} = roadData(T, tileRoads, hAt, detail);
+    const mesh = new T.Group();
+    mesh.name = "daejeon-roads";
+    if (positions.length) {
+      const geometry = new T.BufferGeometry();
+      geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+      geometry.computeVertexNormals();
+      mesh.add(new T.Mesh(geometry, new T.MeshStandardMaterial({ vertexColors: true, roughness: .96 })));
+    }
+
+    return {mesh, at};
   };
+  // District tiles batch these same vertices and use the same triangle intersections.
+  window.KaistDaejeonRoads.roadData = roadData;
+  window.KaistDaejeonRoads.walkHeight = (ground, deck, previous) =>
+    Number.isFinite(deck) && (!Number.isFinite(previous) || Math.abs(previous-deck) < Math.abs(previous-ground)+.6)
+      ? deck : ground;
 })();
