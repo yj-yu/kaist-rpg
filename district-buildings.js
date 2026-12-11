@@ -856,8 +856,12 @@ window.KaistDistrictBuildings = function(K) {
       }
       names.forEach((name,i)=>{
         const [tx,tz]=axisAt(name,x,z,i%2?[nx,nz]:[-nz,nx]);
-        signs.push({where:[px,y+3.05-i*.38,pz],tx,tz,
-          w:Math.min(2.9,.21*name.length+.65),h:.34,text:name,bg:"#235680",fg:"#f6f4e2",both:true});
+        // Mount the inner edge against the pole. Centre mounting hid the street number
+        // behind the pole on both faces; extend the blade toward the junction instead.
+        const w=Math.min(2.9,.21*name.length+.65);
+        const side=(x-px)*tx+(z-pz)*tz>=0?1:-1, offset=side*(w/2+.045);
+        signs.push({where:[px+tx*offset,y+3.05-i*.38,pz+tz*offset],tx,tz,
+          w,h:.34,text:name,bg:"#235680",fg:"#f6f4e2",both:true});
       });
     }
   }
