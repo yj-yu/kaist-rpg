@@ -8,6 +8,7 @@
 - `campus-askway.js` 길 묻는 보행자(8방위 맞히기)
 - `campus-bonds.js` + `content/bonds.json` 인맥(우정 점수 = 특수 인물 aff x4 + 선물, 나들이, 장면; 인물끼리 관계 30줄, 소개, 셋이 함께 장면, 라이벌 편들기; 이벤트 bondLevel)
 - `campus-regulars.js` 단골 얼굴과 📱 동기 단톡방(보행자 번호별 지어낸 인물, pedTalk idx로 친숙도, chatter가 `K.regulars.line(idx)`를 먼저 물음, 밥 약속)
+- `campus-planner.js` 📅 앞으로 게임 7일 일정(동아리 모임, 시험, 생일, 장날, 주말 시내, 약속, 학기 끝), 휴대폰 앱과 아침 7시 토스트
 - `campus-roommate.js` + `content/roommate.json` 🛏️ 룸메이트 서하. 기숙사에서 자면(sleep) 하루 한 번 밤 장면(답에 따라 신뢰), 신뢰 12/25/45/70/100에서 이야기 다섯 장(사진, 강의, 알바, 둔산행 버스)
 - `campus-clubs.js` + `content/clubs.json` 🎪 동아리 6개 중 둘까지. 요일, 시각에 동방 30m 안 E로 주간 모임(+12), 그 동아리 활동 이벤트 +3, 등급 신입/정회원/임원/회장, 정회원부터 학기에 한 번 대전 동네 MT(busRide to)
 - `campus-exams.js` 📝 시험 기간 보스전. 학기(28일) 13, 14일째 중간고사, 26, 27일째 기말고사, 그 밖엔 하루 한 번 모의고사. 강의 건물 카드 단추, 문제는 lectures.json. 지력=피해, 체력=집중력 손실 감소, 감성=크게 맞힘, 커피와 친구 노트. 학점 XP, 평점
