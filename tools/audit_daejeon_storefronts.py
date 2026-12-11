@@ -40,11 +40,16 @@ def audit(directory):
     counts = Counter()
     digest = hashlib.sha256((directory/index["terrain"]["file"]).read_bytes())
     digest.update((directory/index["cover"]).read_bytes())
+    legacy = digest.copy() if not (index.get("buildingCoverage") or index.get("storefronts")) else None
     for key in index["keys"]:
         path = directory/"tiles"/(key+".json")
         data = path.read_bytes()
         digest.update(path.name.encode("ascii"))
-        digest.update(data)
+        canonical = data.replace(b"\r\n",b"\n")
+        digest.update(canonical)
+        if legacy:
+            legacy.update(path.name.encode("ascii"))
+            legacy.update(canonical.replace(b"\n",b"\r\n"))
         tile = json.loads(data)
         by_id = {b["id"]:b for b in tile["b"]}
         if len(by_id) != len(tile["b"]) or buildings.intersection(by_id):
@@ -65,7 +70,7 @@ def audit(directory):
                 raise ValueError(f"Invalid storefront {sign['id']} in {key}")
             signs.add(sign["id"])
     counts["storefronts"] = len(signs)
-    if digest.hexdigest()[:16] != index["version"]:
+    if index["version"] not in {h.hexdigest()[:16] for h in (digest,legacy) if h is not None}:
         raise ValueError("Packed tile bytes disagree with manifest version")
     if counts["buildings"] != index["counts"]["buildings"]:
         raise ValueError("Building total disagrees with manifest")

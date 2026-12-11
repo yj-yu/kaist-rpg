@@ -117,7 +117,7 @@ def pack(staging, terrain_folder, cover_folder, legacy_map, output):
         path = tiles_folder / f"{key}.json"
         write_json(path, tile)
         version.update(path.name.encode("ascii"))
-        version.update(path.read_bytes())
+        version.update(path.read_bytes().replace(b"\r\n",b"\n"))
         keys.append(key)
     copyfile(terrain_asset, output / terrain["file"])
     copyfile(cover_asset, output / cover["file"])
