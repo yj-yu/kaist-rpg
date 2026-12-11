@@ -26,21 +26,18 @@
     const placeName = id => { const p = (K.transit?.places?.() || []).find(p => p.id === id); return p ? L(p.label, p.en) : id; };
 
     // 길가 자리: 동네 하차 지점에서 길 방향의 옆으로 5.5m
-    // 동네 하차 지점(content/daejeon/destinations.json)은 도시 자료라 캠퍼스 첫 화면에서는 받지 않는다.
-    // 캠퍼스 밖으로 나가거나 끝낸 부탁이 있어 길 안내가 필요할 때 처음 받는다.
-    let spotsLoading = null;
-    const loadSpots = () => spotsLoading || (spotsLoading = fetch("content/daejeon/destinations.json").then(r => r.json()).then(b => {
+    // 이웃 목록은 바로, 동네 자리(content/daejeon/destinations.json)는 시내 타일이 처음 열릴 때 받는다
+    // (캠퍼스만 다닐 때 도시 자료를 요청하지 않는다, tests/daejeon-city-entry.js).
+    fetch("content/townfolk.json").then(r => r.json()).then(a => { F = a.folk || []; ready = true; K.refreshGoals?.(); }).catch(e => console.warn("townfolk", e));
+    let spotsJob = null;
+    const loadSpots = () => spotsJob ||= fetch("content/daejeon/destinations.json").then(r => r.json()).then(b => {
       for (const p of b.places || []) {
         const q = p.route?.points || [[p.x, p.z], [p.x + 1, p.z]];
         let dx = q[1][0] - q[0][0], dz = q[1][1] - q[0][1]; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;
         SP[p.id] = { x: p.x - dz * 5.5 + dx * 3, z: p.z + dx * 5.5 + dz * 3, yaw: Math.atan2(dz, -dx) };
       }
       K.refreshGoals?.();
-    }).catch(e => { spotsLoading = null; console.warn("townfolk places", e); }));
-    fetch("content/townfolk.json").then(r => r.json()).then(a => {
-      F = a.folk || [];
-      ready = true; K.refreshGoals?.();
-    }).catch(e => console.warn("townfolk", e));
+    }).catch(e => { spotsJob = null; console.warn("townfolk", e); });
 
     // 부탁 진행: 받은 부탁의 이벤트를 센다
     const evs = ["visit", "fishCatch", "labGame", "gig", "lecture", "legend", "rallyDone", "chosung", "regularMeal", "busRide", "photoContest", "boardDone"];
@@ -87,11 +84,8 @@
     let near = null, acc = 0;
     K.onFrame(dt => {
       if (!ready || (acc += dt) < .4) return; acc = 0;
+      if (!spotsJob && K.daejeon?.active?.size) loadSpots();
       const p = K.player?.pos; if (!p) return;
-      if (!spotsLoading) {
-        const [x0, z0, x1, z1] = K.bounds || [-1e9, -1e9, 1e9, 1e9];
-        if (p.x < x0 || p.x > x1 || p.z < z0 || p.z > z1 || F.some(f => S.st[f.id] === 2 && (S.prog[f.id] || 0) >= need(f))) loadSpots();
-      }
       let best = null, bd = 160;
       for (const f of F) { const s = SP[f.id]; if (!s) continue; const d = Math.hypot(p.x - s.x, p.z - s.z); if (d < bd) { bd = d; best = f; } }
       if (best) show(best); else drop();
@@ -168,6 +162,6 @@
       const doneNow = (S.prog[f.id] || 0) >= need(f), s = SP[f.id];
       return { ic: "🏘️", color: "#2e7d6b", t: L(`${nm(f)}의 부탁`, `${f.en}'s request`), m: doneNow ? L(`${placeName(f.id)}에 가서 알리기 (🚌)`, `Go tell them in ${placeName(f.id)} (🚌)`) : P(NEED[f.need.ev] || f.ask) + ` (${S.prog[f.id] || 0}/${need(f)})`, ...(doneNow && s ? { x: s.x, z: s.z, place: placeName(f.id) } : {}) };
     });
-    K.townfolk = { open, talk, spot: id => SP[id] || void loadSpots(), near: () => near, list: () => F, get state() { return S; } };
+    K.townfolk = { open, talk, spot: id => SP[id], near: () => near, list: () => F, get state() { return S; } };
   });
 })();
