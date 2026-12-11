@@ -65,7 +65,14 @@ def main():
         import hashlib
         # 타일을 다시 묶지 않으므로 index.version 대신 terrain.rev로 브라우저 캐시를 바꾼다.
         index['terrain']['rev'] = hashlib.sha256(open(path, 'rb').read()).hexdigest()[:10]
-        index['terrain']['flattened'] = {'tool': 'tools/flatten_daejeon_terrain.py', 'radius': a.radius, 'minBump': a.min_bump}
+        # 자료 검사(audit_daejeon_storefronts.py)는 지형까지 묶은 index.version을 확인하므로 같이 고친다.
+        h = hashlib.sha256(open(path, 'rb').read())
+        h.update(open(os.path.join(DIR, index['cover']), 'rb').read())
+        for key in index['keys']:
+            h.update((key + '.json').encode('ascii'))
+            h.update(open(os.path.join(DIR, 'tiles', key + '.json'), 'rb').read().replace(b'\r\n', b'\n'))
+        index['version'] = h.hexdigest()[:16]
+        index['terrain']['flattened'] ={'tool': 'tools/flatten_daejeon_terrain.py', 'radius': a.radius, 'minBump': a.min_bump}
         open(os.path.join(DIR, 'index.json'), 'w').write(json.dumps(index, ensure_ascii=False, separators=(',', ':')))
         print('wrote', index['terrain']['file'], index['terrain']['rev'])
 

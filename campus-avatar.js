@@ -31,7 +31,11 @@
  const V=(x,y,z)=>new T.Vector3(x,y??x,z??x);
  const PROP=qs.get("avatarprop")==="real"?null:[[/^Head$/,V(1.28)],[/^UpperLeg[LR]$/,V(1.1,.95,1.1)],[/^UpperArm[LR]$/,V(1.12,1,1.12)]];
  const reshape=inst=>{for(const [b,v] of inst.shape)b.scale.copy(v);};
- const tick=(inst,dt)=>{restoreSeat(inst);inst.mixer.update(dt);reshape(inst);hatHair(inst);outerShell(inst);};
+ const tick=(inst,dt)=>{restoreSeat(inst);restoreStride(inst);inst.mixer.update(dt);reshape(inst);stride(inst);hatHair(inst);outerShell(inst);};
+ // 발 미끄러짐 줄이기. 원본 걷기, 달리기 동작은 한 주기에 발이 1.2m/s, 2.8m/s(여자 몸 .94, 2.2)만큼만 땅을 민다.
+ // 게임 속도(걷기 7.5, 달리기 14)를 따라가도록 빠르기를 올리고, 빠를수록 허벅지와 무릎 흔들림을 키워 보폭을 늘린다.
+ // 걷기는 걷기 동작 그대로 둔다(멀티에서 걷는 사람이 뛰는 것처럼 보이지 않게).
+ const gaitRate=(inst,clip,v,lo,hi)=>{const f=inst?.body==="f",run=clip==="run",nat=run?(f?2.23:2.75):(f?.94:1.16),top=run?1.35:1.45,amp=1+(top-1)*Math.min(1,Math.max(0,(v-nat)/(nat*2)));if(inst)inst.strideAmp=amp;return Math.min(hi,Math.max(lo,v/(nat*amp)));};
 
  /* ---------- 목록 ---------- */
  const bodies=new Map(),parts=new Map(),presets=new Map();let order=[],everyday=null,unlocks={};
@@ -261,7 +265,9 @@
    backFrame=new T.Group();backFrame.name="avatar-back-frame";backFrame.position.z=backGap(pieces,M,profile.body+"|"+profile.top);bodyFrame.add(backFrame);}
   // three.js는 뼈 이름의 점을 지운다(UpperLeg.L -> UpperLegL)
   const legBones={};for(const n of ["UpperLegL","UpperLegR","LowerLegL","LowerLegR"])legBones[n]=byName.get(n);
-  return {key,parts:{body:profile.body,head:profile.head,top:profile.top,legs:profile.legs,feet:profile.feet,hair:hairId},headId,spot,headFrame,hatFrame,hatFit,hatKey:"",bodyFrame,backFrame,props:null,propKey:"",chestSpot,chestBone:chest,faceKey:null,faceObj:null,badge:null,shape,body:profile.body,wrapper,model,mixer,actions,pieces,height,minY,skin,clip:null,look:"",bones:legBones};
+  const under=(o,a)=>{for(let p=o.parent;p;p=p.parent)if(p===a)return true;return false;},rigLeg=k=>({u:byName.get("UpperLeg"+k),l:byName.get("LowerLeg"+k),f:byName.get("Foot"+k)}),legRig={hips:byName.get("UpperLegL")?.parent,L:rigLeg("L"),R:rigLeg("R")};
+  const legOk=legRig.hips&&[legRig.L,legRig.R].every(l=>l.u&&l.l&&l.f&&l.l.parent===l.u&&l.u.parent===legRig.hips&&!under(l.f,legRig.hips));
+  return {key,parts:{body:profile.body,head:profile.head,top:profile.top,legs:profile.legs,feet:profile.feet,hair:hairId},headId,spot,headFrame,hatFrame,hatFit,hatKey:"",bodyFrame,backFrame,props:null,propKey:"",chestSpot,chestBone:chest,faceKey:null,faceObj:null,badge:null,shape,body:profile.body,wrapper,model,mixer,actions,pieces,height,minY,skin,clip:null,look:"",bones:legBones,legRig:legOk?legRig:null};
  }
  /* 얼굴: 원본 눈은 작고 모두 같아서, 머리 부품의 눈 자리를 찾아 우리가 만든 눈을 머리 뼈에 붙인다.
     눈 자리는 머리 메시의 눈 재질 정점에서 바로 구한다(머리 부품이 바뀌어도 맞음). 눈 메시는 공유 도형, 공유 재질. */
@@ -597,6 +603,53 @@
   pose.active=true;
   for(const side of ["L","R"]){bend(inst.bones["UpperLeg"+side],-1.5*s,inst);bend(inst.bones["LowerLeg"+side],1.55*s,inst);}
  }
+ // 이 리그의 발 뼈(FootL/R)는 다리 사슬이 아니라 Root에 바로 붙은 목표점이라, 허벅지만 돌리면 발과 정강이가 떨어진다.
+ // 그래서 발 목표를 엉덩이 기준 앞뒤로 늘리고, 허벅지와 정강이를 두 뼈 IK로 그 발에 다시 맞춘다.
+ const sv=new T.Vector3(),sa=new T.Vector3(),sb=new T.Vector3(),sc=new T.Vector3(),sd=new T.Vector3(),sf=new T.Vector3(),sq=new T.Quaternion(),sr=new T.Quaternion();
+ function restoreStride(inst){
+  const st=inst.strideState;if(!st?.active)return;
+  for(const [o,v] of st.saved)(v.isQuaternion?o.quaternion:o.position).copy(v);
+  st.active=false;
+ }
+ function aim(bone,from,to){ // bone을 돌려 월드에서 from 방향을 to 방향으로
+  bone.getWorldQuaternion(sq);sr.setFromUnitVectors(from,to).multiply(sq);
+  bone.parent.getWorldQuaternion(sq);bone.quaternion.copy(sq.invert().multiply(sr));bone.updateMatrixWorld(true);
+ }
+ function stride(inst){
+  const amp=inst.strideAmp||1;inst.strideAmp=1;
+  const g=inst.legRig;if(amp<1.02||!g)return;
+  const legs=[g.L,g.R];
+  const st=inst.strideState??={active:false,saved:[[g.hips,new T.Vector3()],...legs.flatMap(l=>[[l.u,new T.Quaternion()],[l.l,new T.Quaternion()],[l.f,new T.Vector3()]])]};
+  for(const [o,v] of st.saved)v.copy(v.isQuaternion?o.quaternion:o.position);
+  st.active=true;
+  inst.wrapper.updateMatrixWorld(true);
+  inst.wrapper.getWorldQuaternion(sq);sf.set(0,0,1).applyQuaternion(sq);sf.y=0;if(sf.lengthSq()<1e-6)return;sf.normalize();
+  const hc=g.hips.getWorldPosition(new T.Vector3());
+  // 다리마다: 엉덩이, 무릎, 발, 발끝 자리를 재고 발 목표를 앞뒤로 늘린다
+  const info=legs.map(l=>{
+   const H=l.u.getWorldPosition(new T.Vector3()),Kn=l.l.getWorldPosition(new T.Vector3()),F=l.f.getWorldPosition(new T.Vector3());
+   const Lu=H.distanceTo(Kn),Ll=Kn.distanceTo(F),d=sa.copy(F).sub(hc).dot(sf);
+   const F2=F.clone().addScaledVector(sf,d*(amp-1));
+   return {l,H,Kn,F,F2,Lu,Ll,reach:Math.max(H.distanceTo(F),.96*(Lu+Ll)),ankle:l.l.worldToLocal(F.clone())};
+  });
+  // 늘린 발에 다리가 닿지 않으면 골반을 내린다(빠르게 걷고 뛸 때 무게중심이 조금 낮아지는 것과 같다)
+  let drop=0;for(const i of info){const hx=Math.hypot(i.F2.x-i.H.x,i.F2.z-i.H.z),vy=i.H.y-i.F2.y,r=Math.min(i.reach,.999*(i.Lu+i.Ll));if(hx<r)drop=Math.max(drop,vy-Math.sqrt(r*r-hx*hx));else drop=Math.max(drop,vy);}
+  drop=Math.max(0,Math.min(drop,.08*(info[0].Lu+info[0].Ll)));
+  if(drop>0){sa.copy(hc);sa.y-=drop;g.hips.position.copy(g.hips.parent.worldToLocal(sa));g.hips.updateMatrixWorld(true);}
+  for(const i of info){
+   const {l,F2,Lu,Ll}=i,H=l.u.getWorldPosition(new T.Vector3()),Kn=l.l.getWorldPosition(new T.Vector3());
+   // 그래도 닿지 않는 발(뒤꿈치 떼는 순간)은 다리 길이 안으로 당긴다. 정강이와 발이 떨어지는 것보다 낫다.
+   const dir=sb.copy(F2).sub(H),dist=Math.min(Math.max(dir.length(),1e-3),.999*(Lu+Ll));dir.normalize();F2.copy(H).addScaledVector(dir,dist);
+   // 무릎이 굽는 방향은 지금 자세를 따른다(곧으면 앞으로)
+   const bend=sc.copy(Kn).sub(H);bend.addScaledVector(dir,-bend.dot(dir));if(bend.lengthSq()<1e-8)bend.copy(sf);bend.normalize();
+   const ca=Math.min(1,Math.max(-1,(Lu*Lu+dist*dist-Ll*Ll)/(2*Lu*dist))),sn=Math.sqrt(1-ca*ca);
+   const K2=sd.copy(H).addScaledVector(dir,ca*Lu).addScaledVector(bend,sn*Lu);
+   aim(l.u,sa.copy(Kn).sub(H).normalize(),sv.copy(K2).sub(H).normalize());
+   const Kn2=l.l.getWorldPosition(new T.Vector3()),A=l.l.localToWorld(i.ankle.clone());
+   aim(l.l,sa.copy(A).sub(Kn2).normalize(),sv.copy(F2).sub(Kn2).normalize());
+   l.f.position.copy(l.f.parent.worldToLocal(F2.clone()));l.f.updateMatrixWorld(true);
+  }
+ }
  // 앉음 정도. 옛 인형은 다리 높이로, 새 인형(rigVersion 2, 다리 기본 높이 .75)은 두 허벅지가 함께 앞으로 들렸는지로 본다(걸을 때는 한쪽씩이라 0).
  function seatAmount(rig){const u=rig.userData;if(u.rigVersion===2){const a=-(u.legL?.rotation.x||0),b=-(u.legR?.rotation.x||0);return Math.max(0,Math.min(1,(Math.min(a,b)-.5)/.55));}
   const y=u.legL?.position.y;return Number.isFinite(y)?Math.max(0,Math.min(1,(y-(u.legRestY??.36))/.70)):0;}
@@ -830,7 +883,7 @@
    else if(r.kind==="peer"&&r.speed>.35){
     const reported=r.obj.pose?.speed,pace=Number.isFinite(reported)?Math.abs(reported):r.speed;
     clip=pace>9?"run":"walk";
-    rate=clip==="run"?Math.min(1.5,Math.max(.9,r.speed/9)):Math.min(1.5,Math.max(.85,r.speed/5));
+    rate=clip==="run"?gaitRate(r.inst,"run",r.speed,.9,1.6):gaitRate(r.inst,"walk",r.speed,.85,1.9);
    }
    else if(r.speed>4.2){clip="run";rate=Math.min(1.5,Math.max(.85,r.speed/9));}
    else if(r.speed>.35){clip="walk";rate=Math.min(1.5,Math.max(.7,r.speed/4));}
@@ -877,8 +930,8 @@
     const name=playerFrameClip(dt,!!playerHost?.visible);
     if(playerHost&&playerHost.visible){
      playerHost.userData.figure.visible=false;
-     const speed=name==="run"?Math.min(1.5,Math.max(.9,Math.abs(P.speed)/9)):name==="walk"?Math.min(1.5,Math.max(.85,Math.abs(P.speed)/5)):1;
-     play(player,name,P.jumping?.75:speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,name==="death"?0:seatAmount(playerHost));
+     const v=Math.abs(P.speed),speed=P.jumping?.75:name==="run"?gaitRate(player,"run",v,.9,1.6):name==="walk"?gaitRate(player,"walk",v,.85,1.9):1;
+     play(player,name,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,name==="death"?0:seatAmount(playerHost));
     }
    }
    if((choose-=dt)<=0){choose=.4;

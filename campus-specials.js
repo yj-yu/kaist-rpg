@@ -200,13 +200,15 @@
     function weekly(n) {
       const w = weekNo(), cur = S.wk[n.id];
       if (cur && cur.w === w) return cur;
-      const kind = ["fish", "legend", "photo"].includes(n.quest?.kind) ? n.quest.kind : "visit";
+      const kind = ["fish", "legend", "photo", "busk", "lecture"].includes(n.quest?.kind) ? n.quest.kind : "visit";
       const sites = [...new Set([...(n.quest?.sites || []), ...n.haunts.map(h => h.b)])].filter(c => byCode.has(c));
       return { w, kind, site: kind === "visit" && sites.length ? sites[(w + n.id.length) % sites.length] : null, on: 0, done: 0 };
     }
     const weeklyAsk = f => f.kind === "visit" ? L(`이번 주에 ${bname(f.site)}에 들러서 안부 좀 전해 줄래?`, `Could you stop by ${bname(f.site)} this week and say hi for me?`)
       : f.kind === "fish" ? L("연못에서 아무거나 하나만 낚아 와 줄래? 이번 주 조사 몫이야.", "Could you catch just one thing at a pond? It's this week's survey share.")
       : f.kind === "legend" ? L("괴담 하나만 더 살펴봐 줄래? 기록장이 또 비었어.", "Could you check one more legend? The logbook's empty again.")
+      : f.kind === "busk" ? L("이번 주에 한 번만 버스킹해 줄래? 관객 없어도 괜찮아.", "Could you busk once this week? No crowd needed.")
+      : f.kind === "lecture" ? L("강의 하나만 들어 줘. 출석부가 너무 허전해.", "Attend just one lecture for me. The roster looks lonely.")
       : L("사진 공모전에 괜찮은 거 한 장만 내 줘. 40점은 넘게.", "Submit one decent photo to the contest. Over 40 points.");
     function weeklyDone(n) {
       const f = S.wk[n.id]; if (!f || f.done) return;
@@ -234,9 +236,10 @@
 
     // 횟수형 부탁: fish(낚기), legend(괴담 살피기), photo(사진 공모전 출품)
     const MIN_PHOTO_SCORE = 40;
-    const COUNT = { fish: "fishCatch", legend: "legend", photo: "photoContest" };
+    const COUNT = { fish: "fishCatch", legend: "legend", photo: "photoContest", lost: "lostReturn", askway: "askWay", busk: "busk", lecture: "lecture" };
     for (const [kind, ev] of Object.entries(COUNT)) K.on(ev, e => {
       if (kind === "photo" && !(e?.score >= MIN_PHOTO_SCORE)) return; // 주제 건물을 제대로 담은 사진만
+      if (kind === "askway" && !e?.ok) return; // 바른 길을 알려 준 것만
       for (const n of npcs) if (weeklyActive(n, kind)) weeklyDone(n);
       for (const n of npcs) {
         if (n.quest?.kind !== kind || !(n.id in S.q) || S.done[n.id]) continue;
@@ -287,6 +290,9 @@
       const tag = el("p", "tag"); tag.append(P(n.tag) + "  "); tag.append(el("span", "hearts", hearts(n.id)));
       const say = el("p", "say", P(quiz ? q.ask : n.lines[Math.min(st, n.lines.length - 1)]));
       // 친해지면 다른 특수 인물 얘기를 꺼낸다(못 만난 사람이면 그 사람 힌트). 창을 열 때 한 번 정한다.
+      // 내가 한 일을 알아보는 한마디(인물의 부탁 종류에 맞춰). 창을 열 때 한 번 정한다.
+      if (!quiz && current.remark === undefined) current.remark = remark(n);
+      if (!quiz && current.remark) say.append(el("br"), el("br"), document.createTextNode("💭 " + current.remark));
       if (!quiz && st >= 1 && current.gossip === undefined) { const o = npcs.filter(x => x !== n); const g = Math.random() < .5 && o.length ? o[Math.floor(Math.random() * o.length)] : null; current.gossip = g; }
       const go = !quiz && current.gossip;
       if (go) say.append(el("br"), el("br"), document.createTextNode("💬 " + (S.met[go.id] ? L(`${P(go.name)}? 그 사람 '${P(go.tag)}'라더라. 요즘 잘 지내나?`, `${P(go.name)}? I hear they're '${P(go.tag)}'. Doing alright these days?`) : L("내가 아는 사람 중에 별난 사람이 하나 있는데... ", "I know someone a little unusual... ") + P(go.hint))));
@@ -300,7 +306,11 @@
         } else if (n.id in S.q) {
           const stop = requestStop(n);
           photoRequest(n, say, row);
+          if (q.kind === "lost") say.append(el("br"), el("br"), document.createTextNode("🧺 " + L(`돌려준 분실물 ${S.q[n.id] | 0}/${q.count}. 건물 둘레에 떨어진 물건을 E로 주워 주인 건물에 가져다주세요.`, `Lost items returned ${S.q[n.id] | 0}/${q.count}. Pick up items near buildings with E and take them to the owner's building.`)));
+          if (q.kind === "askway") say.append(el("br"), el("br"), document.createTextNode("❓ " + L(`바르게 안내한 사람 ${S.q[n.id] | 0}/${q.count}. 머리 위에 ❓가 뜬 보행자에게 말을 걸어 보세요.`, `People guided correctly ${S.q[n.id] | 0}/${q.count}. Talk to passersby with a ❓ above their heads.`)));
           if (q.kind === "legend") say.append(el("br"), el("br"), document.createTextNode("👻 " + L(`살핀 괴담 ${S.q[n.id] | 0}/${q.count}. 괴담 도감의 소문을 따라가 보세요.`, `Legends investigated ${S.q[n.id] | 0}/${q.count}. Follow the rumors in the legend log.`)));
+          if (q.kind === "busk") say.append(el("br"), el("br"), document.createTextNode("🎸 " + L(`공연 ${S.q[n.id] | 0}/${q.count}. 놀거리의 🎸 버스킹에서 명당을 골라 공연해 보세요.`, `Shows ${S.q[n.id] | 0}/${q.count}. Use 🎸 Busking in Play and perform at a spot.`)));
+          if (q.kind === "lecture") say.append(el("br"), el("br"), document.createTextNode("🎓 " + L(`들은 강의 ${S.q[n.id] | 0}/${q.count}. 과목 건물 카드의 🎓 강의 듣기를 눌러 보세요.`, `Lectures ${S.q[n.id] | 0}/${q.count}. Press 🎓 on a course building's card.`)));
           if (q.kind === "fish") say.append(el("br"), el("br"), document.createTextNode("🎣 " + L(`낚은 수 ${S.q[n.id] | 0}/${q.count}. 연못가에서 물 쪽을 보고 E.`, `Caught ${S.q[n.id] | 0}/${q.count}. Face the water at a pond and press E.`)));
           if (stop) say.append(el("br"), el("br"), document.createTextNode("📌 " + progressText(n, stop)), el("br"), document.createTextNode(visitHint()));
           if (stop && K.wayfinding) row.append(requestGuideButton(n, dialog));
@@ -308,7 +318,7 @@
         } else {
           row.append(btn("🙋 " + L("부탁 들어 보기", "Hear the request"), () => {
             if (q.kind === "quiz") { quiz = true; render(); return; }
-            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.refreshGoals?.(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + (q.kind === "fish" ? L(`연못에서 ${q.count}번 낚기`, `catch ${q.count} at a pond`) : q.kind === "legend" ? L(`괴담 ${q.count}개 살피기`, `investigate ${q.count} legends`) : q.kind === "photo" ? L(`사진 공모전에 ${q.count}장 출품`, `submit ${q.count} contest photos`) : bname(q.sites[0]) + L("부터", " first"))); render(); }), btn(L("나중에", "Later"), () => render()));
+            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.refreshGoals?.(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + (q.kind === "fish" ? L(`연못에서 ${q.count}번 낚기`, `catch ${q.count} at a pond`) : q.kind === "legend" ? L(`괴담 ${q.count}개 살피기`, `investigate ${q.count} legends`) : q.kind === "lost" ? L(`분실물 ${q.count}개 돌려주기`, `return ${q.count} lost items`) : q.kind === "askway" ? L(`길 묻는 사람 ${q.count}명 안내하기`, `guide ${q.count} lost visitors`) : q.kind === "photo" ? L(`사진 공모전에 ${q.count}장 출품`, `submit ${q.count} contest photos`) : q.kind === "busk" ? L(`버스킹 ${q.count}번`, `busk ${q.count} times`) : q.kind === "lecture" ? L(`강의 ${q.count}번 듣기`, `attend ${q.count} lectures`) : bname(q.sites[0]) + L("부터", " first"))); render(); }), btn(L("나중에", "Later"), () => render()));
           }));
         }
       } else if (S.done[n.id]) {
@@ -321,9 +331,20 @@
       row.append(btn("⭐ " + L("수첩", "Notebook"), book), btn(L("닫기", "Close"), () => dialog.close()));
       dialog.append(h, tag, say, opts, row);
     }
+    function remark(n) {
+      const k = n.quest?.kind, f = K.fishing?.state, lg = K.legends?.list?.(), aw = K.askway?.state, lf = K.lostfound?.state, pc = K.photoContest?.state, sg = K.stargaze?.state;
+      if (k === "fish" && f) { const best = Math.max(0, ...Object.values(f.dex).map(e => e.best || 0)), kinds = Object.keys(f.dex).length; if (f.dex.goldcarp) return L("황금 잉어를 낚았다며? 연못에 소문이 쫙 났어.", "You caught the golden carp? The whole pond's talking."); if (kinds) return L(`도감 ${kinds}종, 제일 큰 게 ${best}cm라고? 손맛 좀 알겠네.`, `${kinds} kinds logged, biggest ${best}cm? You're getting the feel.`); }
+      if (k === "legend" && lg) { const c = lg.filter(x => x.found).length; if (c >= 6) return L(`괴담을 벌써 ${c}개나? 우리 동아리 기록보다 많아.`, `${c} legends already? That's more than our club's log.`); if (c) return L(`괴담 ${c}개 봤구나. 밤에 혼자 다녀도 괜찮았어?`, `You've seen ${c} legends. Were you okay out alone at night?`); }
+      if (k === "photo" && pc) { const b = Math.max(0, ...Object.values(pc.best || {}).map(v => v.s || 0)); if (b >= 80) return L(`이번 주 ${b}점짜리 사진 봤어. 전시회 한가운데 걸자.`, `Saw your ${b}-point shot this week. Let's hang it center wall.`); if (b) return L(`이번 주 최고 ${b}점이네. 시간대만 맞추면 더 오를 거야.`, `Best ${b} this week. Nail the hour and it'll climb.`); }
+      if (k === "askway" && aw?.total) return L(`지금까지 ${aw.total}명 길 알려 줬다며? ${aw.right}명은 제대로 도착했고.`, `You've guided ${aw.total} people so far? ${aw.right} got there right.`);
+      if (k === "lost" && lf?.total) return L(`분실물 ${lf.total}개를 돌려줬다고 들었어. 상자가 고마워해.`, `Heard you returned ${lf.total} lost items. The box is grateful.`);
+      if (n.id === "stargazer" && sg) { const c = Object.keys(sg.seen || {}).length; if (c) return L(`별자리 ${c}개를 이었다며? 다음은 겨울 하늘이야.`, `${c} constellations traced? Winter sky is next.`); }
+      const r = K.role; if (r?.id && Math.random() < .4) { const k2 = r.step() || 0; if (k2 >= 5) return L(`요즘 ${k2}걸음째 이야기 쓰고 있다며? 캠퍼스가 네 일기장이네.`, `Heard you're ${k2} steps into your story. Campus is your diary now.`); }
+      return null;
+    }
     function open(id) {
       const n = npcs.find(x => x.id === id); if (!n) return false;
-      current = n; quiz = false; n.gossip = undefined;
+      current = n; quiz = false; n.gossip = undefined; n.remark = undefined;
       if (!S.met[n.id]) { S.met[n.id] = 1; R.addXP(30, L("특수 인물 첫 만남", "Met a special person")); K.toast?.("⭐ " + L("새 특수 인물: ", "New special person: ") + P(n.name)); }
       milestones();
       const d = dayNow();
@@ -339,10 +360,13 @@
       const fin = npcs.filter(n => S.done[n.id]).length;
       const sub = el("p", "tag", L(`만난 사람 ${met}/${npcs.length}, 들어준 부탁 ${fin}/${npcs.length}. 시간대와 자리가 맞아야 나타나요. 모두 만나면, 모두 도우면 칭호가 있어요.`, `Met ${met}/${npcs.length}, requests done ${fin}/${npcs.length}. They only appear at the right place and time. Titles await if you meet and help them all.`));
       const ul = el("ul");
-      for (const n of npcs) {
+      // 지금 나와 있는 사람, 맡은 부탁이 있는 사람을 위로
+      const rank = n => (n.at ? 0 : 2) + (n.id in S.q && !S.done[n.id] ? 0 : 1);
+      for (const n of npcs.slice().sort((a, b) => rank(a) - rank(b))) {
         const li = el("li");
         if (S.met[n.id]) {
           li.append(el("strong", null, n.emoji + " " + P(n.name) + "  "), el("span", "hearts", hearts(n.id)));
+          if (n.at) li.append(el("span", "tag", "  🟢 " + L("지금 나와 있음", "Out now")));
           li.append(el("div", "tag", n.spots.map(s => bname(s.b) + " " + hh(s.h[0]) + "~" + hh(s.h[1])).join(", ")));
           const stop = requestStop(n);
           const qs = S.done[n.id] ? "✅ " + P(n.quest?.gift) : stop ? "📌 " + progressText(n, stop) : "";
@@ -375,6 +399,11 @@
       // 지금 나와 있는 인물 자리(미니맵 표시용)
       present: () => npcs.filter(n => n.at).map(n => ({ id: n.id, x: n.at.x, z: n.at.z, emoji: n.emoji, met: !!S.met[n.id] })),
       // 소문: 아직 못 만난 인물 하나의 힌트(보행자 대화에서 쓴다)
+      // 엽서 같은 선물로 친밀도 올리기(만난 사람만). 돌려주는 값: 새 단계
+      gift: (id, n = 1) => { const x = npcs.find(v => v.id === id); if (!x || !S.met[id]) return null; S.aff[id] = (S.aff[id] || 0) + n; save(); return stage(id); },
+      // 한 사람 정보(사건 단서 안내용): 못 만났으면 이름 대신 힌트, 나와 있으면 자리
+      info: id => { const n = npcs.find(v => v.id === id); return n && { id, emoji: n.emoji, name: P(n.name), met: !!S.met[id], hint: P(n.hint), at: n.at ? { x: n.at.x, z: n.at.z } : null }; },
+      names: () => npcs.filter(n => S.met[n.id]).map(n => ({ id: n.id, emoji: n.emoji, name: P(n.name), stage: stage(n.id) })),
       rumor: () => { const u = npcs.filter(n => !S.met[n.id]); return u.length ? P(u[Math.floor(Math.random() * u.length)].hint) : null; }
     };
   });

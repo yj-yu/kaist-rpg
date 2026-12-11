@@ -4,7 +4,7 @@ module.exports = async ({ browser, base, out }) => {
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); } catch (_) {} });
   await page.goto(base + "index.html?gfx=low", { waitUntil: "commit" });
-  await page.waitForFunction(() => window.KRPG && KRPG.lostfound, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.KRPG && KRPG.lostfound && KRPG.specials?.ready, null, { timeout: 90000 });
   const items = await page.evaluate(() => KRPG.lostfound.items());
   console.log(items);
   if (items.length !== 3) throw Error("items " + items.length);
@@ -17,9 +17,11 @@ module.exports = async ({ browser, base, out }) => {
   if (!await page.evaluate(() => KRPG.lostfound.state.got[0])) throw Error("not picked");
   const rows = await page.$$eval("#qn-tracker .qr .t", a => a.map(x => x.textContent));
   if (!rows.some(t => /분실물/.test(t))) throw Error("goal missing " + rows);
+  await page.evaluate(() => { KRPG.specials.state.q.lostkeeper = 1; });
   const xp0 = await page.evaluate(() => KRPG.rpg.state.xp);
   await page.evaluate(code => { KRPG.closeCard(); KRPG.rpg.visit(KRPG.buildings.find(B => B.b.d === code)); KRPG.closeCard(); }, it.owner);
   const r = await page.evaluate(() => ({ back: KRPG.lostfound.state.back[0], xp: KRPG.rpg.state.xp }));
   if (!r.back || r.xp - xp0 < 25) throw Error("not returned " + JSON.stringify(r));
+  if (!await page.evaluate(() => KRPG.specials.state.done.lostkeeper)) throw Error("lostkeeper not done");
   if (errs.length) throw Error("errors: " + errs.join(" | "));
 };

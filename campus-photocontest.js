@@ -122,10 +122,25 @@
         if (b?.img) { const im = el("img"); im.src = b.img; im.alt = P(t.n); row.append(im); } else row.append(el("div", "ph", "📷"));
         const tx = el("div", "tx"); tx.append(el("b", null, P(t.n)), document.createTextNode(bname(t.b) + " / " + fmt(t.h) + " / " + L("최고 ", "best ") + (b?.s || 0)));
         const go = btn("📸 " + L("지금 화면 출품", "Submit this view"), () => { dialog.close(); setTimeout(() => shoot(t.id), 250); });
-        row.append(tx, go); dialog.append(row);
+        row.append(tx, go);
+        // 60점 넘은 사진은 만난 특수 인물에게 엽서로 보낼 수 있다(주제마다 주에 한 번, 친밀도 +1)
+        if (b?.s >= 60 && !b.sent && K.specials?.names?.().length) row.append(btn("📮 " + L("엽서로 보내기", "Send as postcard"), () => postcard(t)));
+        else if (b?.sent) tx.append(document.createTextNode(" / 📮 " + b.sent));
+        dialog.append(row);
       }
       const row = el("div", "row"); row.append(btn(L("닫기", "Close"), () => dialog.close())); dialog.append(row);
       if (!dialog.open) dialog.showModal();
+    }
+    function postcard(t) {
+      const list = K.specials.names(), h = el("h2", null, "📮 " + L("누구에게 보낼까요?", "Who gets the postcard?")); h.id = "photocontest-title";
+      const box = el("div", "row"); box.style.flexWrap = "wrap";
+      for (const n of list) box.append(btn(n.emoji + " " + n.name, () => {
+        const before = n.stage, st = K.specials.gift(n.id, 1); const b = S.best[t.id]; if (b) { b.sent = n.name; save(); }
+        K.toast?.("📮 " + n.emoji + " " + L(`${n.name}에게 '${P(t.n)}' 엽서를 보냈다.`, `Sent '${P(t.n)}' to ${n.name}.`) + (st > before ? "\n💗 " + L("한층 가까워졌다", "You've grown closer") : ""));
+        K.emit("postcard", { id: n.id, theme: t.id }); open();
+      }));
+      const row = el("div", "row"); row.append(btn(L("돌아가기", "Back"), open));
+      dialog.replaceChildren(h, el("p", "sub", L("사진 뒤에 한 줄 적어 특수 인물에게 보내요. 친밀도가 조금 오릅니다.", "Write a line on the back and send it to a special person. Friendship goes up a little.")), box, row);
     }
     const fmt = r => r.map(x => { x = x % 24; const hh = Math.floor(x), mm = Math.round((x - hh) * 60); return String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0"); }).join("~");
     if (K.addButton) K.addButton("photocontest", "📸", L("사진 공모전", "Photo contest"), open);

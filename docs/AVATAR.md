@@ -22,6 +22,7 @@
 ## 검사
 - `node tests/run.js tests/avatar-browser.js /tmp/av`: 실제 부팅, 걷기/달리기, 여성으로 바꾸고 헤어 넘기고 색 고른 뒤 저장, 새로고침 뒤 유지, look 인코딩 왕복, 가까운 보행자가 새 캐릭터인지.
 - 2026-12-05 헤드리스 측정(소프트웨어 GL이라 fps는 의미 없음): 그리기 호출 휴대폰 170 -> 156, 데스크톱 282 -> 267(입힌 보행자의 옛 인스턴스 칸이 빠짐), 삼각형 약 +4천.
+- `node tests/run.js tests/avatar-stride.js /tmp/av`: 보폭 늘리기. 이 리그의 FootL/R은 Root에 바로 붙은 목표점이라 허벅지만 돌리면 정강이와 발이 떨어진다. 그래서 `stride()`는 발 목표를 엉덩이 기준 앞뒤로 늘리고(`gaitRate`가 정한 배율), 닿지 않으면 Body를 조금 내리고, 허벅지와 정강이를 두 뼈 IK로 맞춘다. 다음 프레임 전에 `restoreStride()`로 되돌린다. 플레이어와 멀티 친구에만 쓴다.
 
 ## 출처
 - Quaternius Ultimate Modular Men/Women (CC0), Ducz.CharacterCreator fcd215b58eec5c9ed97d0ba5f696d0e7dc085e08의 GLB에서 모델 데이터만. 로더는 three.js r160 GLTFLoader(MIT).

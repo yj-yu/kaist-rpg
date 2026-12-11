@@ -254,7 +254,10 @@
         let data = current?.data;
         if (!data) {
           const raw = dataKeys.has(name) ? await getJson(asset("tiles/" + name + ".json")) : {b:[],r:[]};
-          data = {...raw,b:raw.b.filter(building => !footprintMask.overlapsBuilding(building.p))};
+          data = {...raw,b:raw.b.filter(building => !footprintMask.overlapsBuilding(building.p) && !window.KaistDaejeonModels?.cleared?.(building))};
+          // Buildings the source map lacks, surveyed by an area file (daejeon-models.js extras).
+          const extra = window.KaistDaejeonModels?.extras?.(tx,tz,index.tileSize) || [];
+          if (extra.length) data.b = data.b.concat(extra.filter(building => !footprintMask.overlapsBuilding(building.p)));
         }
         // Extra tile layers (KaistDaejeonLayers) may fetch their own per-tile data.
         const layers = window.KaistDaejeonLayers || [];

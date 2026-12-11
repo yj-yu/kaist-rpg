@@ -1,0 +1,275 @@
+/* 둔산 도심 건물 수작업 모델. 캠퍼스 realism-*.js처럼 건물마다 덩어리, 층, 창 리듬, 차양,
+   옥상을 손으로 적는다. 근거(공개 자료, 거리뷰 촬영 지점)는 docs/realism/dunsan-buildings.md.
+   등록부와 도우미(frame, fit)는 daejeon-models.js. */
+(function () {
+  "use strict";
+  const {fit} = window.KaistDaejeonModels;
+  const models = Object.create(null);
+
+  /* --- 정부대전청사 1~4동: 20층, 91.9 m, 층고 4.2 m(1층 5.4 m). 2x2 배치, 지도 외곽선은
+     정북에서 45도 돌아간 약 43 m 정사각형. 거리뷰 dunsan-03b(2026-11-10, 36.359693,127.385576,
+     방위 330~30): 밝은 베이지 석재 벽, 한 면에 작은 사각 창 약 14칸이 층마다 반복, 모서리를 세로로
+     들인 홈, 꼭대기 한 층 반 높이의 깊은 세로 틈(왕관). 1층은 나무와 담에 가려 아직 미확인. */
+  function governmentTower(c) {
+    const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), w = r.w / 2, d = r.d / 2;
+    const stone = 0xdcd5c7, shade = 0xc9c2b4, glass = 0x56646c, slot = 0x39434a, roof = 0xa29f97;
+    const lobby = 5.4, floor = 4.2, slab = lobby + 19 * floor, top = 91.9;
+    const notch = 1.6;
+    // 모서리 홈: 두 상자를 겹쳐 네 모서리를 1.6 m씩 들인다. 홈 안쪽은 조금 어둡게.
+    f.box(-w + notch, w - notch, 0, top, -d, d, stone, roof);
+    f.box(-w, w, 0, top, -d + notch, d - notch, stone, roof);
+    f.box(-w + notch - .02, w - notch + .02, 0, top - .02, -d + notch - .02, d - notch + .02, shade, false);
+    f.box(-w + .5, w - .5, 0, lobby - .4, -d + .5, d - .5, 0x3c464a, false);
+    const faces = [...f.sides(-w, w, -d + notch, d - notch).filter(s => s.side[1] === "u"),
+      ...f.sides(-w + notch, w - notch, -d, d).filter(s => s.side[1] === "v")];
+    for (const s of faces) {
+      const s0 = s.s0 + notch + .8, s1 = s.s1 - notch - .8, cols = Math.round((s1 - s0) / 2.85);
+      f.grid(s.side, s.plane, s0, s1, lobby, slab, cols, 19, .5, .44, .04, glass);
+      // 창 밑 띠: 층마다 얕게 나온 석재 줄눈.
+      for (let i = 0; i <= 19; i++) f.panel(s.side, s.plane, s0 - .6, s1 + .6, lobby + i * floor - .12, lobby + i * floor + .12, .05, shade);
+      f.grid(s.side, s.plane, s0, s1, .3, lobby - .5, Math.round(cols / 2), 1, .8, .9, .06, 0x2f393c);
+      // 왕관: 꼭대기의 깊은 세로 틈.
+      f.grid(s.side, s.plane, s0, s1, slab + .5, top - 1.3, cols, 1, .42, .92, .03, slot);
+      f.panel(s.side, s.plane, s.s0, s.s1, top - .6, top, .12, stone);
+    }
+    return top;
+  }
+  // 동마다 지도 외곽선 안에 드는 실제 위치(위도, 경도). 지도를 다시 만들어 id가 바뀌어도 이 점으로 찾는다.
+  for (const [id, at, dong] of [["kr:71:267:5", [36.361658, 127.384443], "3동"], ["kr:71:267:6", [36.361646, 127.385352], "4동"],
+    ["kr:71:267:8", [36.360897, 127.384449], "1동"], ["kr:71:267:9", [36.360887, 127.385364], "2동"]]) {
+    models[id] = {name: "정부대전청사 " + dong, en: "Government Complex Daejeon", at, minHeight: 30, floors: 20, height: 91.9, build: governmentTower};
+  }
+
+  /* --- 캠코캐피탈타워(옛 충청은행 본점): 지상 21층, 109.05 m, 2000년. 거리뷰 dunsan-06
+     (2026-11-10, 36.357660,127.387397, 방위 330~30): 남쪽 정면 전체에 3층 저층부, 그 앞에
+     유리 반원 아케이드 지붕(2층 위)과 기둥 사이 큰 유리, 그 위 한 층. 탑은 동쪽 끝이 곧게 서고
+     서쪽만 세 번 계단식으로 들어간다. 밝은 회백색 석재 기둥 사이 흰 틀의 긴 세로창(청회색 유리).
+     꼭대기 층과 퍼골라는 공개 자료(나무위키)대로, 거리뷰에서는 화면 밖이라 미확인. */
+  models["kr:72:268:1"] = {
+    name: "캠코캐피탈타워", en: "KAMCO Capital Tower", at: [36.35837, 127.387432], minHeight: 30, floors: 21, height: 109.05,
+    build(c) {
+      const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), W = r.w / 2, D = r.d / 2;
+      // 지역 축: u는 동쪽(+), v는 남쪽(+). 외곽선 첫 변이 동서로 놓여 있다.
+      const stone = 0xdedbd2, pier = 0xe9e7e1, glass = 0x6f93a6, frameC = 0xf1f1ee, roof = 0x9b9a94;
+      const dark = 0x2f3c43;
+      // 저층부(3층, 15 m)와 남쪽 아케이드.
+      const podium = 15, arcade = 9.2, front = D, back = -D;
+      f.box(-W, W, 0, podium, back, front - 4.2, stone, roof);
+      f.box(-W, W, 0, arcade, front - 4.2, front, stone, false);
+      const bays = Math.round(2 * W / 4.2);
+      for (let i = 0; i <= bays; i++) {
+        const u = -W + 2 * W * i / bays;
+        f.box(u - .45, u + .45, 0, arcade + .2, front - .2, front + .45, pier);
+      }
+      f.panel("+v", front, -W + .5, W - .5, .1, arcade - .4, .05, glass);
+      for (let i = 0; i < bays; i++) {
+        const u = -W + 2 * W * (i + .5) / bays;
+        f.panel("+v", front, -u - .05, -u + .05, .1, arcade - .4, .1, frameC);
+      }
+      f.panel("+v", front, -W, W, 4.5, 5.0, .12, frameC);
+      // 유리 반원 아케이드: 앞 벽 위에서 저층부 셋째 층 벽까지 얕은 곡면.
+      const ribs = 7;
+      for (let i = 0; i < ribs; i++) {
+        const t0 = i / ribs, t1 = (i + 1) / ribs;
+        const at = t => [front - 4.2 * t, arcade + 2.6 * Math.sin(Math.PI / 2 * t)];
+        const [v0, y0] = at(t0), [v1, y1] = at(t1);
+        f.quad([[W, y0, v0], [-W, y0, v0], [-W, y1, v1], [W, y1, v1]], i % 2 ? 0x7d9cad : 0x86a6b5);
+      }
+      for (let i = 0; i <= bays * 2; i++) {
+        const u = -W + W * i / bays;
+        f.box(u - .06, u + .06, arcade, arcade + .3, front - 4.2, front, frameC);
+      }
+      // 셋째 층 창 띠.
+      f.grid("+v", front - 4.2, -W + .8, W - .8, arcade + 1.2, podium - .8, bays * 2, 1, .62, .75, .04, glass);
+      f.panel("+v", front - 4.2, -W, W, podium - .7, podium, .18, pier);
+      // 탑: 동쪽 끝(u=W) 고정, 서쪽 끝이 세 번 들어간다.
+      const floor = 4.05, v0 = back + 1, v1 = front - 6.5;
+      const stages = [[podium, podium + 9 * floor, -W + .32 * 2 * W], [podium + 9 * floor, podium + 12 * floor, -W + .42 * 2 * W],
+        [podium + 12 * floor, podium + 19 * floor, -W + .48 * 2 * W]];
+      for (const [y0, y1, u0] of stages) {
+        f.box(u0, W, y0, y1, v0, v1, stone, roof);
+        for (const s of f.sides(u0, W, v0, v1)) {
+          const span = s.s1 - s.s0, cols = Math.max(2, Math.round(span / 2.45)), rows = Math.round((y1 - y0) / floor);
+          // 흰 창틀, 그 안 유리, 가로 띠. 기둥은 창 사이 석재가 그대로 보인다.
+          f.grid(s.side, s.plane, s.s0 + .5, s.s1 - .5, y0 + .3, y1 - .3, cols, rows, .62, .78, .035, frameC);
+          f.grid(s.side, s.plane, s.s0 + .5, s.s1 - .5, y0 + .3, y1 - .3, cols, rows, .52, .7, .05, glass);
+          f.grid(s.side, s.plane, s.s0 + .5, s.s1 - .5, y0 + .3, y1 - .3, cols, rows * 3, .6, .06, .06, frameC, (c, r) => r % 3 !== 2);
+          f.panel(s.side, s.plane, s.s0, s.s1, y1 - .45, y1, .14, pier);
+        }
+      }
+      // 꼭대기 층(키 큰 층)과 철골 퍼골라.
+      const top = podium + 19 * floor, pent = 8, uA = -W + .55 * 2 * W, uB = W - 2.5, vA = v0 + 3, vB = v1 - 3;
+      f.box(uA, uB, top, top + pent, vA, vB, stone, roof);
+      for (const s of f.sides(uA, uB, vA, vB))
+        f.grid(s.side, s.plane, s.s0 + .5, s.s1 - .5, top + .6, top + pent - .8, Math.round((s.s1 - s.s0) / 2.45), 1, .6, .9, .05, glass);
+      const p0 = top + pent, p1 = 109.05, steel = 0xd4d5d1;
+      for (const u of [uA, (uA + uB) / 2, uB]) for (const v of [vA, vB]) f.box(u - .3, u + .3, p0, p1, v - .3, v + .3, steel);
+      for (const v of [vA, (vA + vB) / 2, vB]) f.box(uA, uB, p1 - .6, p1, v - .25, v + .25, steel);
+      for (let i = 0; i <= 8; i++) { const u = uA + (uB - uA) * i / 8; f.box(u - .18, u + .18, p1 - .6, p1, vA, vB, steel); }
+      // 1층 유리 뒤 어두운 홀.
+      f.box(-W + 1, W - 1, .05, arcade - .6, back + 1, front - 4.4, dark, false);
+      return p1;
+    }
+  };
+
+  /* --- 대전광역시청: 지상 21층(21층 기계실), 지하 2층, 1999년, 화강석과 복층유리.
+     거리뷰 dunsan-01(2026-11-11, 36.349067,127.385330, 방위 320~20)과 dunsan-02(2026-11-11,
+     36.350412,127.386685, 방위 240~300): 상아색 석재의 두 판상 탑이 동서로 나란히 서고 사이의
+     옥색 유리 코어가 세 층쯤 낮다. 남북 면은 쌍창 7칸, 동서 바깥 면은 가운데 1/3이 유리 띠(4층마다
+     석재 띠로 끊김), 양옆 쌍창 3칸. 꼭대기 층은 창 위에 밝은 루버 판. 동쪽 탑 위 안테나.
+     저층부(5층)는 밝은 회색 석재, 세로 기둥 끝이 삼각으로 솟은 톱니 지붕선, 북동 모서리 전광판.
+     탑 평면은 Codex PR #114 판독값. */
+  models["kr:71:269:71"] = {
+    name: "대전광역시청", en: "Daejeon City Hall", at: [36.350556, 127.384986], minHeight: 15, floors: 21, height: 93,
+    build(c) {
+      const f = c.frame(0, 0, 0, 0); // 지도 좌표 그대로(외곽선이 정동서로 놓여 있음). u=x(동), v=z(남).
+      const ivory = 0xe7e3d7, ivoryShade = 0xd6d1c4, podiumStone = 0xd2cec5, glass = 0x9bb8b6, pane = 0x7f9c9d;
+      const mullion = 0x6e8181, louver = 0xe9e5da, coreGlass = 0x8fb9b7, roof = 0xa3a69f;
+      const podium = 19, floor = 4.3, rows = 16, slab = podium + rows * floor, mech = slab + 3.6, parapet = mech + 1.2;
+      const P = {u0: 2078.5, u1: 2217.5, v0: 2128.2, v1: 2180.5};
+      // 저층부와 톱니 기둥.
+      f.box(P.u0, P.u1, 0, podium, P.v0, P.v1, podiumStone, roof);
+      for (const s of f.sides(P.u0, P.u1, P.v0, P.v1)) {
+        const n = Math.round((s.s1 - s.s0) / 4.6);
+        for (let i = 0; i <= n; i++) {
+          const x = s.s0 + (s.s1 - s.s0) * i / n;
+          f.panel(s.side, s.plane, x - .7, x + .7, 0, podium + 1.4, .7, ivoryShade);
+          // 기둥 머리 삼각: 바깥으로 기운 면 두 장.
+          const tip = podium + 3.2;
+          const [a, b] = [x - .7, x + .7];
+          if (s.side === "+v") f.quad([[-a, podium + 1.4, s.plane + .7], [-b, podium + 1.4, s.plane + .7], [-x, tip, s.plane + .15]], ivoryShade, [0, .4, 1]);
+          else if (s.side === "-v") f.quad([[a, podium + 1.4, s.plane - .7], [b, podium + 1.4, s.plane - .7], [x, tip, s.plane - .15]], ivoryShade, [0, .4, -1]);
+          else if (s.side === "+u") f.quad([[s.plane + .7, podium + 1.4, a], [s.plane + .7, podium + 1.4, b], [s.plane + .15, tip, x]], ivoryShade, [1, .4, 0]);
+          else f.quad([[s.plane - .7, podium + 1.4, -a], [s.plane - .7, podium + 1.4, -b], [s.plane - .15, tip, -x]], ivoryShade, [-1, .4, 0]);
+        }
+        f.grid(s.side, s.plane, s.s0, s.s1, 4.6, podium - 1, n, 4, .42, .62, .05, pane);
+        f.panel(s.side, s.plane, s.s0, s.s1, podium - .9, podium, .3, podiumStone);
+      }
+      // 남쪽 정면 현관(1, 2층 유리)과 북동 모서리 전광판.
+      f.panel("+v", P.v1, -2162, -2134, 0, 8.6, .75, 0x3c4a4b);
+      f.box(2130, 2166, 8.6, 9.4, P.v1 - .2, P.v1 + 5.5, ivory);
+      f.box(P.u1 - .2, P.u1 + .6, podium - 9, podium - 1, P.v0 + 2, P.v0 + 12, 0x2b2f3a);
+      f.panel("+u", P.u1 + .6, P.v0 + 2.4, P.v0 + 11.6, podium - 8.6, podium - 1.4, .02, 0x9b6fa6);
+      // 쌍둥이 탑.
+      const towers = [[2097, 2124, 2129, 2163.6], [2133, 2161, 2129.2, 2163.8]];
+      function pairs(s, s0, s1, cols) {
+        // 쌍창: 어두운 틀 안에 두 장.
+        f.grid(s.side, s.plane, s0, s1, podium + .4, slab, cols, rows, .66, .5, .03, mullion);
+        f.grid(s.side, s.plane, s0, s1, podium + .4, slab, cols * 2, rows, .74, .44, .05, glass);
+        // 꼭대기(기계실) 층: 아래 유리, 위 루버.
+        f.grid(s.side, s.plane, s0, s1, slab + .3, mech - .2, cols, 1, .66, .9, .03, mullion);
+        f.grid(s.side, s.plane, s0, s1, slab + .3, slab + 1.8, cols * 2, 1, .74, .8, .05, glass);
+        f.grid(s.side, s.plane, s0, s1, slab + 2, mech - .3, cols, 1, .62, .8, .06, louver);
+      }
+      for (const [u0, u1, v0, v1] of towers) {
+        f.box(u0, u1, podium, parapet, v0, v1, ivory, roof);
+        for (const s of f.sides(u0, u1, v0, v1)) {
+          const span = s.s1 - s.s0;
+          if (s.side[1] === "v") pairs(s, s.s0 + 1.2, s.s1 - 1.2, 7);
+          else {
+            // 동서 바깥 면: 가운데 유리 띠, 4층마다 석재 띠.
+            const g0 = s.s0 + span / 3, g1 = s.s1 - span / 3;
+            pairs(s, s.s0 + 1.2, g0 - .8, 3);
+            pairs(s, g1 + .8, s.s1 - 1.2, 3);
+            f.panel(s.side, s.plane, g0, g1, podium, mech, .03, coreGlass);
+            f.grid(s.side, s.plane, g0, g1, podium, mech, 6, rows, .04, 1, .06, mullion);
+            for (let y = podium + 4 * floor; y < mech; y += 4 * floor) f.panel(s.side, s.plane, g0 - .1, g1 + .1, y - .45, y + .45, .08, ivory);
+          }
+          f.panel(s.side, s.plane, s.s0, s.s1, mech, parapet, .12, ivoryShade);
+        }
+      }
+      // 가운데 유리 코어(세 층 낮음), 세로 멀리언.
+      const coreTop = slab - 3 * floor;
+      f.box(2124, 2133, podium, coreTop, 2135, 2157.6, coreGlass, roof);
+      for (const s of f.sides(2124, 2133, 2135, 2157.6).filter(s => s.side[1] === "v")) {
+        f.grid(s.side, s.plane, s.s0, s.s1, podium, coreTop, 4, rows - 3, .05, 1, .05, mullion);
+        f.grid(s.side, s.plane, s.s0, s.s1, podium, coreTop, 1, (rows - 3) * 2, 1, .05, .05, mullion);
+      }
+      // 동쪽 탑 안테나.
+      f.box(2146.6, 2147.4, parapet, parapet + 8, 2146, 2146.8, 0xb6b8b5);
+      return parapet;
+    }
+  };
+
+  /* --- 갤러리아백화점 타임월드: 지상 12층, 1997년. 2020년 CA PLAN 리모델링으로 외벽 전체를 꽃잎 모양
+     강판 모듈 약 5,750개(최대 약 3 m)로 덮었다. 거리뷰 dunsan-08(2026-11-11, 36.350910,127.378110,
+     방위 0): 은백색 꽃잎 외피가 둥근 모서리를 감싸고, 위쪽 가운데에 성긴 격자 창, 꼭대기에 짙은
+     회색 띠와 Galleria 글자, 1층은 어두운 유리와 지하보도 입구. 꽃잎은 마름모 두 겹으로 줄인 표현. */
+  models["kr:70:269:61"] = {
+    name: "갤러리아 타임월드", en: "Galleria Timeworld", at: [36.351958, 127.378047], minHeight: 30, floors: 12, height: 68,
+    build(c) {
+      const H = 68, base = 6.5, band = H - 6, f = c.frame(0, 0, 0);
+      const skin = 0xd9dbdc, petal = 0xb4b8bc, light = 0xf1f2f2, open = 0x8b959b, crown = 0x6c7073;
+      c.walls(0, H, skin);
+      c.roof(H, 0x7b7f82);
+      for (const e of c.edges) {
+        c.edgePanel(e, .3, e.len - .3, 0, base, .05, 0x323a3e);
+        c.edgePanel(e, 0, e.len, band, H, .35, crown);
+        if (e.len < 3) continue;
+        const cols = Math.max(1, Math.round(e.len / 3.1)), pitch = e.len / cols, rise = 2.9;
+        const rows = Math.floor((band - base - .4) / rise);
+        // 남쪽 긴 면 위쪽 가운데 성긴 격자 구간.
+        const south = e.nz > .6 && e.len > 30;
+        if (south) c.edgePanel(e, e.len * .3, e.len * .72, base + (band - base) * .55, band - 2, .06, open);
+        const at = (s, y, d) => [e.x + e.ux * s + e.nx * d, y, e.z + e.uz * s + e.nz * d];
+        for (let r = 0; r < rows; r++) for (let k = 0; k < cols + (r % 2 ? 0 : -1); k++) {
+          const s = pitch * (k + (r % 2 ? .5 : 1)), y = base + .4 + rise * (r + .5);
+          const w = pitch * (.42 + .08 * ((k * 7 + r * 3) % 3)), h = rise * .5;
+          if (s - w < 0 || s + w > e.len) continue;
+          const dia = (scale, d, color) => f.quad([at(s, y - h * scale, d), at(s + w * scale, y, d), at(s, y + h * scale, d), at(s - w * scale, y, d)]
+            .map(([x, yy, z]) => [x, yy, z]), color, [e.nx, 0, e.nz]);
+          dia(1, .14, petal);
+          dia(.55, .2, light);
+        }
+        if (south) c.edgePanel(e, e.len * .42, e.len * .58, band + 1.6, band + 4.2, .45, 0xf4f4f2);
+      }
+      return H;
+    }
+  };
+
+  /* --- 대전을지대학교병원: 지상 16층, 2004년. 거리뷰 dunsan-09(2026-11-11, 36.355295,127.382922,
+     방위 270): 4층 높이 밝은 회색 석재 저층부에 청록 창틀 띠창, 동쪽 응급의료센터 차양(emc), 그 위
+     회색 판넬 탑에 청록 가로 띠와 양 끝 유리 계단실. 지도 외곽선은 단지 전체(107 x 86 m)라 탑의
+     자리와 크기는 거리뷰에서 어림한 값. */
+  models["kr:71:268:20"] = {
+    name: "대전을지대학교병원", en: "Eulji University Hospital Daejeon", at: [36.355283, 127.381971], minHeight: 20, floors: 16, height: 70,
+    build(c) {
+      const f = c.frame(0, 0, 0); // u=x(동), v=z(남)
+      const stone = 0xcfd0cc, panel = 0xc6c8c5, teal = 0x3f9894, glass = 0x7fa4a6, roof = 0x9c9f9b;
+      const P = {u0: 1826.6, u1: 1932.7, v0: 1584.7, v1: 1669.9}, podium = 18;
+      f.box(P.u0, P.u1, 0, podium, P.v0, P.v1, stone, roof);
+      for (const s of f.sides(P.u0, P.u1, P.v0, P.v1)) {
+        const cols = Math.round((s.s1 - s.s0) / 3.4);
+        f.grid(s.side, s.plane, s.s0 + 1, s.s1 - 1, 4.8, podium - .8, cols, 3, .78, .5, .04, teal);
+        f.grid(s.side, s.plane, s.s0 + 1, s.s1 - 1, 4.8, podium - .8, cols, 3, .7, .42, .06, glass);
+        f.grid(s.side, s.plane, s.s0 + 1, s.s1 - 1, .3, 4.2, Math.round(cols / 2), 1, .7, .85, .05, 0x4c5b5d);
+      }
+      // 동쪽 응급의료센터 차양.
+      f.box(P.u1, P.u1 + 5, 5.6, 6.6, 1610, 1645, 0xe9ebec);
+      for (const v of [1612, 1643]) f.box(P.u1 + 3.6, P.u1 + 4.6, 0, 5.6, v - .5, v + .5, 0x4a4f52);
+      // 탑(어림값): 저층부 위 12층과 기계실.
+      const T0 = {u0: 1884, u1: 1926, v0: 1595, v1: 1660}, floor = 3.9, top = podium + 12 * floor;
+      f.box(T0.u0, T0.u1, podium, top, T0.v0, T0.v1, panel, roof);
+      for (const s of f.sides(T0.u0, T0.u1, T0.v0, T0.v1)) {
+        const span = s.s1 - s.s0, cols = Math.round((span - 12) / 3.2);
+        for (let i = 0; i < 12; i++) f.panel(s.side, s.plane, s.s0 + 6, s.s1 - 6, podium + i * floor + 1, podium + i * floor + 2.6, .04, teal);
+        f.grid(s.side, s.plane, s.s0 + 6, s.s1 - 6, podium, top, cols, 12, .82, .36, .07, glass);
+        f.panel(s.side, s.plane, s.s0, s.s0 + 5, podium, top + 3, .05, 0x6f9aa0);
+        f.panel(s.side, s.plane, s.s1 - 5, s.s1, podium, top + 3, .05, 0x6f9aa0);
+      }
+      f.box(T0.u0 + 12, T0.u1 - 12, top, top + 4.5, T0.v0 + 10, T0.v1 - 10, 0xb5b7b3, roof);
+      return top + 4.5;
+    }
+  };
+
+  // 실제 값으로 높이와 층수만 고치는 건물(모양은 기본 렌더러).
+  const heights = {
+    "kr:71:269:76": {name: "대전광역시의회", at: [36.350211, 127.383835], floors: 4, height: 19.5},   // 의회동 지상 4층
+    "kr:71:268:5": {name: "삼성생명 대전둔산빌딩", at: [36.358208, 127.382461], floors: 24, height: 100},
+    "kr:72:268:3": {name: "사학연금 대전둔산회관", at: [36.358329, 127.38887], floors: 20, height: 88},
+    "kr:70:267:78": {name: "대전무역회관", at: [36.359435, 127.378919], floors: 18, height: 79}
+  };
+
+  window.KaistDaejeonModels.register({models, heights});
+  window.KaistDunsan = window.KaistDaejeonModels;
+})();

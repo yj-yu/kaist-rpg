@@ -675,7 +675,7 @@ function checkWardrobeWave(source){
  const P={mesh:playerHost,pos:{y:0},speed:0,run:false,jumping:false,hasControlInput:false};
  let wavePending=0,frame,played=null;
  const K={combat:{},vehicles:{},waterbirds:{},gooseCinema:{},onFrame(f){frame=f;}};
- const classic=false,parts=new Map([["part",{}]]),wrapNet=()=>{},attachPlayer=()=>{},tick=()=>{},sit=()=>{},seatAmount=()=>0;
+ const classic=false,parts=new Map([["part",{}]]),wrapNet=()=>{},attachPlayer=()=>{},tick=()=>{},sit=()=>{},seatAmount=()=>0,gaitRate=()=>1;
  const play=(_,name)=>{played=name;};
  `+source.slice(a,b)+source.slice(c,d)+`});
  const reset=()=>{Object.assign(P,{speed:0,run:false,jumping:false,hasControlInput:false});K.combat={};K.vehicles={};K.waterbirds={};K.gooseCinema={};playerHost.visible=true;wavePending=1.6;played=null;};
@@ -747,8 +747,10 @@ function checkCrowdReaction(source,combatSource){
 function checkPeerLocomotion(source){
  const a=source.indexOf("  function animateRig("),b=source.indexOf("  function animateCrowd(",a);
  if(a<0||b<0)throw Error("peer locomotion function not found");
+ const g=source.match(/^ const gaitRate=.*$/m);if(!g)throw Error("gait rate helper not found");
  const run=new Function("assert",`
  const scratch={x:0,z:0},seatAmount=h=>h.seat||0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{};
+ ${g[0]}
  let played;
  const play=(inst,clip,rate)=>{played={clip,rate};};
  `+source.slice(a,b)+`
@@ -785,8 +787,10 @@ function checkPeerLocomotion(source){
  assert.equal(step("other",14,14,{armL:2}).clip,"punchL");
  assert.equal(step("other",7.5,7.5).clip,"run","local NPC behavior must remain unchanged");
  assert.equal(step("other",0,3).clip,"walk");
- assert.equal(step("peer",7.5,7.5).rate,1.5);
- assert.equal(step("peer",14,14).rate,1.5);
+ // Game speed is several times the authored stride speed: play near the cap and widen the stride.
+ assert.equal(step("peer",7.5,7.5).rate,1.9);
+ assert.equal(step("peer",14,14).rate,1.6);
+ assert.ok(step("peer",1.2,1.2).rate<1.1,"slow peers keep the authored cadence");
  `);
  run(assert);
 }
@@ -837,7 +841,7 @@ function checkPeerMotionReset(source,netSource){
  const P={pos:vec()},K={vehicles:{fleet:[]},combat:{resetPunchPose(){mesh.userData.armL.rotation.x=mesh.userData.armR.rotation.x=0;},posePunch(m,left,k){punches++;if(k>0)m.userData[left?"armL":"armR"].rotation.x=-.8*k;}},walkHeightAt:()=>0,emit(){}},peers=new Map();
  const peer={id:"peer",name:"Peer",group:{visible:true},mesh,label:{position:vec()},position:vec(),hp:100,yaw:0,gait:0,swingTime:0,proxy:null,proxyKind:"",pose:{x:0,y:0,z:0,yaw:0,speed:0,hp:100}};
  peers.set(peer.id,peer);
- const id="local",state="online",updateCabSeats=()=>{},status=()=>({}),scratch=vec(),seatAmount=()=>0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{};
+ const id="local",state="online",updateCabSeats=()=>{},status=()=>({}),scratch=vec(),seatAmount=()=>0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{},gaitRate=()=>1;
  let played;
  const play=(inst,clip,rate)=>{played={clip,rate};};
  `+netSource.slice(n,m)+netSource.slice(p,q)+netSource.slice(h,j)+source.slice(a,b)+`
@@ -2583,7 +2587,34 @@ async function checkFriendInputBrowser(browser){
  }
 }
 
+
+async function checkLandscapeHint(browser){
+ const path=require("node:path");
+ for(const viewport of [{width:844,height:390},{width:667,height:375}]){
+  const page=await browser.newPage({viewport,hasTouch:true,isMobile:true});
+  try{
+   await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><div id="hud"><div id="hint"></div><div id="stick"></div><button id="b-act">E</button><button id="b-jump">Jump</button><button id="b-punch">Punch</button></div>');
+   for(const name of ["ui.css","gwanak-menus.css","campus-dock.css","gwanak-hud.css","gwanak-quest-tracker.css","gwanak-kaist-theme.css","campus-arcade.css"])await page.addStyleTag({path:path.join(__dirname,"..",name)});
+   const cases=[
+    ["","Ⓔ  KAIST International Research and Education Cooperation Building  (new) | 🪿 Goose button: ready"],
+    ["","Ⓔ  한국과학기술원 국제연구교육협력센터  (처음) | 🪿 거위 버튼: 빙의 가능"],
+    ["gk-goose-hint","Flock 5/5 | Captured 10\nF recruit / E mission / G return | Supplies 3/3\nWhich campus research building should the flock visit next?\nF change / E submit"]
+   ];
+   for(const [kind,message] of cases){
+    const layout=await page.evaluate(([kind,message])=>{
+     const h=document.querySelector("#hint");h.className=kind;h.textContent=message;
+     const r=h.getBoundingClientRect();
+     const overlap=["#stick","#b-act","#b-jump","#b-punch"].filter(s=>{const q=document.querySelector(s).getBoundingClientRect();return r.left<q.right&&r.right>q.left&&r.top<q.bottom&&r.bottom>q.top;});
+     return {touch:matchMedia("(pointer:coarse)").matches,inside:r.left>=0&&r.right<=innerWidth,overflow:h.scrollWidth>h.clientWidth,overlap};
+    },[kind,message]);
+    assert.deepEqual(layout,{touch:true,inside:true,overflow:false,overlap:[]},"landscape hint must leave the touch controls clear: "+JSON.stringify(viewport));
+   }
+  }finally{await page.close();}
+ }
+}
+
 module.exports=async({browser,base,out})=>{
+ await checkLandscapeHint(browser);
  checkFriendRoomIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
  await checkFriendTravelRetry(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
  await checkFriendTravelFailure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"),require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-travel.js"),"utf8"));
