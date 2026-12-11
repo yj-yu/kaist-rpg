@@ -8,6 +8,8 @@ on:
       - 'tools/build_daejeon_destinations.py'
       - 'tools/check_daejeon_route_ground.cjs'
       - 'data/daejeon/priority-regions.geojson'
+      - 'vehicles.js'
+      - 'tests/daejeon-departure-parking.js'
       - 'tests/daejeon-cross-area-walks.js'
       - 'tests/daejeon-destination-walks.js'
       - 'daejeon-destinations.mjs'
@@ -49,6 +51,7 @@ jobs:
           diff -u content/daejeon/cross-area-walks.json "$RUNNER_TEMP/cross-area-walks.json"
           npm install --prefix "$RUNNER_TEMP/city-walk-node" playwright@1.58.2
           export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
+          node tests/run.js tests/daejeon-departure-parking.js "$RUNNER_TEMP/city-walks"
           node tests/run.js tests/daejeon-cross-area-walks.js "$RUNNER_TEMP/city-walks"
       - uses: actions/upload-artifact@v4
         with:
