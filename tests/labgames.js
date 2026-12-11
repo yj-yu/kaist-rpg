@@ -26,7 +26,13 @@ module.exports = async ({ browser, base, out }) => {
   await page.click('#labgames button[data-submit]');
   await page.click('#labgames button[data-lab="gpu"]');
   // 데모는 GPU 1, 나머지는 가장 덜 찬 GPU (욕심쟁이, 70점은 넘는다)
-  for (let k = 0; k < 6; k++) await page.evaluate(() => { const g = KRPG.labgames.game, j = g.jobs[g.k]; let i = 0; if (!j.demo) { i = g.load.indexOf(Math.min(...g.load)); } document.querySelector(`#labgames button[data-gpu="${i}"]`).click(); });
+  // 욕심쟁이는 작업 묶음에 따라 70점 밑일 때가 있어 모든 배치를 따져 가장 빨리 끝나는 배치를 고른다(데모는 GPU 1)
+  const plan = await page.evaluate(() => {
+    const J = KRPG.labgames.game.jobs, n = J.length; let best = null, bm = 1e9;
+    for (let m = 0; m < 3 ** n; m++) { const a = [], ld = [0, 0, 0]; let x = m, ok = true; for (let k = 0; k < n; k++) { const i = x % 3; x = (x - i) / 3; if (J[k].demo && i) ok = false; a.push(i); ld[i] += J[k].h; } if (ok && Math.max(...ld) < bm) { bm = Math.max(...ld); best = a; } }
+    return best;
+  });
+  for (const i of plan) await page.evaluate(i => document.querySelector(`#labgames button[data-gpu="${i}"]`).click(), i);
   await page.click('#labgames button[data-lab="snack"]');
   await page.evaluate(() => {
     const g = KRPG.labgames.game, SN = [...document.querySelectorAll("#labgames button[data-i]")];

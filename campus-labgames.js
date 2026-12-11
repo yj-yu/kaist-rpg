@@ -159,7 +159,9 @@
     function gpu() {
       const jobs = shuf(JOBS.slice(1)).slice(0, 5).map(t => ({ t, h: 1 + rnd(6) }));
       jobs.unshift({ t: JOBS[0], h: 2 + rnd(3), demo: true });
-      const total = jobs.reduce((a, j) => a + j.h, 0), lb = Math.max(Math.ceil(total / 3), ...jobs.map(j => j.h));
+      // 기준은 진짜 가장 빠른 배치(데모는 1번 GPU): 3^6가지라 바로 따진다. 예전 하한(합/3)은 못 닿는 판이 있었다
+      let lb = 1e9;
+      for (let m = 0; m < 3 ** jobs.length; m++) { const ld = [0, 0, 0]; let x = m, ok = true; for (const j of jobs) { const i = x % 3; x = (x - i) / 3; if (j.demo && i) { ok = false; break; } ld[i] += j.h; } if (ok) lb = Math.min(lb, Math.max(...ld)); }
       game = { id: "gpu", jobs, k: 0, load: [0, 0, 0], put: [[], [], []], demoOk: true, lb };
       draw();
       function draw() {
