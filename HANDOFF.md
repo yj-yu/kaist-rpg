@@ -37,6 +37,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-festival-dressing.js` | 축제 기간(`K.festival.active()`)에만 축제 자리 둘레 천막 셋, 깃발 줄, 축제별 덧붙임(눈사람, 간식 상자, 수박). 끝나면 치움. 그리기 호출 1번 |
 | `campus-flagpoles.js` | 본관(E14) 앞 게양대 셋(가운데 태극기, 양옆 KAIST 깃발). 깃발은 150m 안에서 K.wind 따라 물결. 그리기 호출 2번 |
 | `district-street-props.js` | 캠퍼스 밖 동네길 전봇대 약 470개(넷에 하나 변압기)와 전깃줄, OSM 가게 점 앞 A자 입간판 71개. 코리아월드 street-poles, sidewalk-boards 규칙 참고. 그리기 호출 4번, 전봇대만 보행 충돌 |
+| `campus-sports-gear.js` | OSM pitch 면의 종목(KaistRoadData.forArea)에 맞춘 축구, 풋살 골대, 농구 골대, 테니스, 배드민턴, 배구 네트. 한 코트로 보이는 면만(campus-ground 코트 선과 같은 기준). 메시 1개, 기둥만 보행 충돌 |
 | `campus-prop-collision.js` | 단단한 소품(벤치, 통, 자판기, 탁자, 소화전, 볼라드, 기둥, 안내도, 쉼터 벽, 택배) 약 1300개를 `KaistProps.solid`로 보행 판정에만 더함. 자전거, 킥보드, 천막, 출입구 화분은 제외(보행자 길과 겹침) |
 | `content/lore.json` | 로어 자료. `true`(출처 있는 사실)와 `tale`(지어낸 이야기), 건물 번호 `d` 또는 좌표 `c`에 붙인다. 출처 정리는 `docs/CONTENT.md` |
 | `campus.json` | 지도 자료(tools/build_campus.py 생성물, 손으로 고치지 않음) |
