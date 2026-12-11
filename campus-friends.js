@@ -10,7 +10,8 @@ window.KRPG.onBuilt(K => {
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   let friends = []; try { friends = (JSON.parse(get(KEY) || "[]") || []).filter(f => f && PID.test(f.pid)).slice(0, 40); } catch (e) { friends = []; }
-  let where = new Map(), games = null, box, wasOnline = new Set(), first = true, openDm = "", draft = "", friendCodeDraft = "", renderPending = false;
+  let where = new Map(), games = null, box, wasOnline = new Set(), first = true, openDm = "", friendCodeDraft = "", renderPending = false;
+  const dmDrafts = new Map(); // Unsent text belongs to its recipient, not the currently open row.
   const dms = new Map(); // pid -> [{me, text, at, ok}] 이번 접속 동안만(서버도 저장하지 않는다)
   const pushDm = (pid, e) => { const l = dms.get(pid) || []; l.push(e); if (l.length > 20) l.shift(); dms.set(pid, l); };
   const me = () => (K.travel && K.travel.passport()) || {};
@@ -29,10 +30,10 @@ window.KRPG.onBuilt(K => {
     if (!PID.test(pid)) { K.toast(L("친구 코드가 맞지 않아요", "That friend code doesn't look right")); return false; }
     if (pid === me().id) { K.toast(L("내 코드예요. 친구에게 보내 주세요!", "That's your own code. Send it to a friend!")); return false; }
     const f = friends.find(x => x.pid === pid);
-    if (f) { if (name) f.name = clean(name); } else { if (friends.length >= 40) friends.shift(); friends.push({ pid, name: clean(name) || L("친구", "Friend"), at: Date.now() }); }
+    if (f) { if (name) f.name = clean(name); } else { if (friends.length >= 40) dmDrafts.delete(friends.shift().pid); friends.push({ pid, name: clean(name) || L("친구", "Friend"), at: Date.now() }); }
     save(); if (!quiet) K.toast(L("친구를 더했어요. 내 코드도 보내 주면 서로 보여요", "Friend added. Send yours back so you see each other")); return true;
   }
-  function remove(pid) { friends = friends.filter(f => f.pid !== pid); where.delete(pid); save(); }
+  function remove(pid) { friends = friends.filter(f => f.pid !== pid); where.delete(pid); dmDrafts.delete(pid); if (openDm === pid) openDm = ""; save(); }
   function go(pid) {
     const w = where.get(pid); if (!w) return;
     goTo(w[2], w[3]);
@@ -89,7 +90,7 @@ window.KRPG.onBuilt(K => {
       const myRoom = K.net && K.net.online && K.net.status().room;
       if (w && myRoom && !(w[2] === S.id && w[3] === myRoom)) { const b = document.createElement("button"); b.type = "button"; b.textContent = L("📨 부르기", "📨 Invite"); b.title = L("내 방으로 오라고 알리기", "Ask them to join my room"); b.onclick = () => invite(f); row.append(b); }
       const mail = document.createElement("button"); mail.type = "button"; mail.className = "cf-mail"; mail.textContent = "✉️"; mail.title = L("쪽지", "Message");
-      mail.onclick = () => { openDm = openDm === f.pid ? "" : f.pid; draft = ""; render(); }; row.append(mail);
+      mail.onclick = () => { openDm = openDm === f.pid ? "" : f.pid; render(); }; row.append(mail);
       const x = document.createElement("button"); x.type = "button"; x.className = "cf-del"; x.textContent = "✕"; x.title = L("친구 지우기", "Remove friend"); x.onclick = () => remove(f.pid); row.append(x);
       box.append(row);
       if (openDm === f.pid) box.append(dmBox(f, w));
@@ -124,10 +125,10 @@ window.KRPG.onBuilt(K => {
     const form = document.createElement("form"); form.className = "cf-add";
     const input = document.createElement("input"); input.maxLength = 200; input.placeholder = L(`${f.name}에게 쪽지`, `Message ${f.name}`); input.setAttribute("aria-label", input.placeholder);
     input.addEventListener("keydown", e => e.stopPropagation());
-    input.value = draft; input.oninput = () => { draft = input.value; };
+    input.value = dmDrafts.get(f.pid) || ""; input.oninput = () => { if (input.value) dmDrafts.set(f.pid, input.value); else dmDrafts.delete(f.pid); };
     const ok = document.createElement("button"); ok.type = "submit"; ok.textContent = L("보내기", "Send");
     form.append(input, ok);
-    form.onsubmit = e => { e.preventDefault(); const t = input.value.trim(); if (!t) return; if (!sendFriendMessage({ t: "dm", to: f.pid, text: t.slice(0, 200) })) return; input.value = draft = ""; };
+    form.onsubmit = e => { e.preventDefault(); const t = input.value.trim(); if (!t) return; if (!sendFriendMessage({ t: "dm", to: f.pid, text: t.slice(0, 200) })) return; input.value = ""; dmDrafts.delete(f.pid); };
     d.append(log, form); setTimeout(() => { log.scrollTop = log.scrollHeight; }, 0); return d;
   }
   // 방 초대: 친구에게 "내 방으로 와요" 쪽지를 보내고, 받은 쪽에는 가기 버튼이 있는 작은 카드가 뜬다(30초에 한 번)

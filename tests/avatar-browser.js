@@ -1571,13 +1571,13 @@ function checkFriendSendFailure(source,chatSource){
  assert(handler,"production DM form handler");
  const helper=source.includes("  function sendFriendMessage(")?section(source,"  function sendFriendMessage(","  function dmBox("):"";
  const make=new Function(`
- let ws=null,fail=false,now=100000,draft="한글 쪽지";
- const input={value:draft},form={},f={pid:"friend01"},L=(a,b)=>a,notices=[],sent=[];
+ let ws=null,fail=false,now=100000;
+ const input={value:"한글 쪽지"},form={},f={pid:"friend01"},L=(a,b)=>a,notices=[],sent=[],dmDrafts=new Map([[f.pid,input.value]]);
  const socket={readyState:1,send(raw){if(fail)throw Error("closed during send");sent.push(JSON.parse(raw));}};
  const Date={now:()=>now},K={chat:{get open(){return !!ws&&ws.readyState===1;},send:m=>send(m)},toast:t=>notices.push(t)};
  `+section(chatSource,"  const send =","  // Room or nickname")+helper+handler+
  section(source,"  let lastInv =","  let card =")+`
- return {input,form,f,invite,sent,notices,connect(){ws=socket;},disconnect(){ws=null;},fail(v){fail=v;},advance(ms){now+=ms;},setDraft(v){input.value=draft=v;},get draft(){return draft;}};
+ return {input,form,f,invite,sent,notices,connect(){ws=socket;},disconnect(){ws=null;},fail(v){fail=v;},advance(ms){now+=ms;},setDraft(v){input.value=v;dmDrafts.set(f.pid,v);},get draft(){return dmDrafts.get(f.pid)||"";}};
  `);
  const submit=x=>x.form.onsubmit({preventDefault(){}});
  const x=make();
@@ -2295,7 +2295,7 @@ function checkFriendInputFocus(source){
   doc.createElement=tag=>new El(tag);doc.createTextNode=t=>t;doc.getElementById=id=>id==="campus-social"?panel:null;
   const K={onBuilt:f=>f(K),on:(n,f)=>events[n]=f,travel:{passport:()=>({id:"mycode01"})},toast(){},net:{online:false},chat:{open:true,send:()=>true}};
   new Function("window","document","I18N","localStorage","location","URLSearchParams","setTimeout","clearTimeout",source)({KRPG:K,SCHOOL:{id:"kaist",short:["KAIST","KAIST"]}},doc,{L:(a,b)=>a}, {getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}, {hostname:"localhost",search:""}, class{get(){return null;}},f=>timers.push(f),()=>{});
-  const box=panel.children[0],code=()=>box.find(x=>x.tagName==="input"&&!x.closest(".cf-dm")&&x.placeholder==="친구 코드"),mail=()=>box.find(x=>x.className==="cf-mail"),dm=()=>box.querySelector(".cf-dm input");
+  const box=panel.children[0],code=()=>box.find(x=>x.tagName==="input"&&!x.closest(".cf-dm")&&x.placeholder==="친구 코드"),mail=(i=0)=>box.children.filter(x=>x instanceof El&&x.className.includes("cf-row"))[i]?.find(x=>x.className==="cf-mail"),dm=()=>box.querySelector(".cf-dm input");
   const focus=x=>x.focus(),blur=()=>{doc.activeElement=null;box.handlers.focusout?.();while(timers.length)timers.shift()();},edit=(x,v)=>{x.value=v;x.oninput?.();};
   return {K,events,box,code,mail,dm,focus,blur,edit,active:()=>doc.activeElement,submit:x=>x.parent.onsubmit({preventDefault(){}})};
  `)(source);
@@ -2315,6 +2315,16 @@ function checkFriendInputFocus(source){
  x.events.netStatus();assert.equal(x.dm(),dm,"incoming messages must not interrupt a focused IME input");
  assert.equal(x.active(),dm);assert.equal(dm.value,"한글 입력 중");
  x.blur();assert.notEqual(x.dm(),dm);assert.equal(x.dm().value,"한글 입력 중");assert.equal(x.K.friends.dms.get("friend01").length,2);
+ x.mail(0).onclick();assert.equal(x.dm(),null);
+ x.mail(0).onclick();assert.equal(x.dm().value,"한글 입력 중","closing a DM must preserve unsent text");
+ x.mail(1).onclick();assert.equal(x.dm().value,"","another recipient must not inherit text");
+ x.edit(x.dm(),"두 번째 친구");x.mail(0).onclick();assert.equal(x.dm().value,"한글 입력 중");
+ x.K.chat.send=()=>false;x.submit(x.dm());assert.equal(x.dm().value,"한글 입력 중");
+ x.K.chat.send=()=>true;x.submit(x.dm());assert.equal(x.dm().value,"");
+ x.mail(1).onclick();assert.equal(x.dm().value,"두 번째 친구","sending to first friend must not clear second draft");
+ x.mail(0).onclick();assert.equal(x.dm().value,"");
+ x.K.friends.remove("friend02");x.K.friends.add("friend02","친구",true);
+ x.mail(1).onclick();assert.equal(x.dm().value,"","removed friend must not keep stale draft");
 }
 
 async function checkFriendInputBrowser(browser){
@@ -2338,6 +2348,14 @@ async function checkFriendInputBrowser(browser){
    await dm.evaluate(e=>e.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true,data:"한글"})));
    await page.locator("#outside").click();await page.waitForFunction(()=>document.querySelector(".cf-dm-log").textContent.includes("안녕"));
    assert.equal(await dm.inputValue(),"한글 입력 중");
+   await page.evaluate(()=>KRPG.friends.add("friend02","다른 친구",true));
+   await page.locator(".cf-mail").first().click();assert.equal(await dm.count(),0);
+   await page.locator(".cf-mail").first().click();assert.equal(await dm.inputValue(),"한글 입력 중");
+   await page.locator(".cf-mail").nth(1).click();assert.equal(await dm.inputValue(),"");
+   await dm.fill("다른 친구 쪽지");
+   await page.locator(".cf-mail").first().click();assert.equal(await dm.inputValue(),"한글 입력 중");
+   await dm.press("Enter");assert.equal(await dm.inputValue(),"");
+   await page.locator(".cf-mail").nth(1).click();assert.equal(await dm.inputValue(),"다른 친구 쪽지");
    const joined=await page.evaluate(()=>{
     document.body.insertAdjacentHTML("beforeend",'<input id="mp-name"><input id="mp-server">');
     document.getElementById("mp-name").value="미적용 이름";
