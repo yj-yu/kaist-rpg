@@ -1,0 +1,89 @@
+/* campus-phone.js: 📱 휴대폰 (koreaworld-rpg phone.js를 KRPG로 다시 씀)
+   I 키나 📱 단추로 꺼낸다. 위쪽 위젯(시각, 잔액, 기분, 가까운 정류장의 다음 버스, 가까운 공공자전거)과
+   앱 칸(이미 있는 창들을 한곳에 모음). 앱은 그 기능이 켜져 있을 때만 보인다.
+   다음 버스는 정류장마다 게임 시각 8분 간격으로 오는 것으로 친 예상값이다.
+   이벤트 phoneApp {id}  API KRPG.phone = {open(), close(), apps()}  끄기 ?phone=0 */
+(function () {
+  const K = window.KRPG; if (!K) return;
+  if (/[?&]phone=0/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+
+  K.onBuilt(() => {
+    const APPS = () => [
+      ["map", "🗺️", ["지도", "Map"], () => K.gwanakUI?.openMap?.()],
+      ["bus", "🚌", ["버스", "Bus"], () => K.transit?.open?.()],
+      ["chat", "💬", ["단톡", "Chats"], () => K.regulars?.open?.()],
+      ["bonds", "🤝", ["인맥", "Friends"], () => K.bonds?.open?.()],
+      ["town", "🏘️", ["이웃", "Neighbors"], () => K.townfolk?.open?.()],
+      ["board", "📋", ["의뢰", "Requests"], () => K.board?.open?.()],
+      ["life", "🙂", ["생활", "Life"], () => K.life?.open?.()],
+      ["bag", "🎒", ["가방", "Bag"], () => K.bag?.open?.()],
+      ["skills", "📊", ["능력치", "Stats"], () => K.skills?.open?.()],
+      ["journal", "📒", ["기록", "Records"], () => K.journal?.open?.()],
+      ["people", "⭐", ["인물 도감", "People"], () => K.specials?.book?.()],
+      ["story", "🌟", ["이야기", "Story"], () => K.mainstory?.open?.()],
+      ["search", "🔎", ["검색", "Search"], () => K.search?.open?.()],
+      ["tour", "🎫", ["투어", "Tours"], () => K.tours?.open?.()],
+      ["views", "🏔️", ["전망", "Views"], () => K.views?.open?.()],
+      ["taxi", "🚕", ["택시", "Taxi"], () => K.taxi?.open?.()],
+      ["trips", "🧳", ["이동 기록", "Trips"], () => K.trips?.open?.()]
+    ].filter(a => {
+      const need = { map: K.gwanakUI?.openMap, bus: K.transit, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
+      return !!need;
+    });
+    const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+    const css = document.createElement("style");
+    css.textContent = "#phone{width:min(330px,92vw);max-height:86vh;padding:14px 12px 10px;border-radius:30px;border:6px solid #1b1f27;background:linear-gradient(170deg,#24324a,#141a26);color:#eef2f8}#phone .bar{display:flex;justify-content:space-between;font-size:12px;opacity:.8;margin:0 6px 8px}#phone .wid{background:#ffffff14;border-radius:14px;padding:8px 10px;margin:0 0 6px;font-size:13px;line-height:1.45}#phone .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin:10px 0 8px}#phone .app{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:inherit;font:inherit;font-size:11px;cursor:pointer;padding:0}#phone .app b{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#ffffff1f;font-size:24px}#phone .app:focus-visible b,#phone .app:hover b{background:#ffffff38}#phone .home{display:block;margin:6px auto 0;width:90px;height:5px;border-radius:3px;border:0;background:#ffffff66;cursor:pointer}";
+    document.head.append(css);
+    let dialog = null;
+    function widgets() {
+      const out = [], p = K.player?.pos;
+      const w = K.wallet ? K.wallet.won(K.wallet.balance()) : null, mood = K.life ? ["😫", "😟", "😐", "🙂", "😄"][K.life.mood()] : "";
+      out.push(L(`${mood} 잔액 ${w ?? "-"}`, `${mood} Balance ${w ?? "-"}`));
+      const stops = K.transit?.stops?.() || [];
+      if (p && stops.length) {
+        const s = stops.map(s => ({ s, d: Math.hypot(s.x - p.x, s.z - p.z) })).sort((a, b) => a.d - b.d)[0];
+        const eta = 8 - Math.floor((K.clock?.minutes ?? 0) % 8);
+        const nm = s.s.n ? L(s.s.n, s.s.en || s.s.n) : L("정류장", "stop");
+        out.push(L(`🚏 ${nm} ${Math.round(s.d)}m, 다음 버스 약 ${eta}분`, `🚏 ${nm} ${Math.round(s.d)} m, next bus in ~${eta} min`));
+      }
+      const docks = K.bikeShare?.spots || [];
+      if (p && docks.length) {
+        const b = docks.map(s => ({ s, d: Math.hypot(s.x - p.x, s.z - p.z) })).sort((a, c) => a.d - c.d)[0];
+        out.push(K.bikeRide?.riding?.() ? L("🚲 자전거 타는 중", "🚲 Riding a bike") : L(`🚲 가까운 대여소 ${Math.round(b.d)}m, ${b.s.count}대`, `🚲 Nearest dock ${Math.round(b.d)} m, ${b.s.count} bikes`));
+      }
+      return out;
+    }
+    function open() {
+      if (!dialog) {
+        dialog = el("dialog"); dialog.id = "phone"; dialog.setAttribute("aria-label", L("휴대폰", "Phone"));
+        dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); }); document.body.append(dialog);
+      }
+      const bar = el("div", "bar"); bar.append(el("span", null, K.clock?.label || ""), el("span", null, "📶 🔋"));
+      const wid = el("div", "wid"); for (const t of widgets()) wid.append(el("div", null, t));
+      const grid = el("div", "grid");
+      for (const [id, ic, n, fn] of APPS()) {
+        const b = el("button", "app"); b.type = "button"; b.dataset.app = id;
+        b.append(el("b", null, ic), el("span", null, L(n[0], n[1])));
+        b.onclick = () => { dialog.close(); K.emit("phoneApp", { id }); try { fn(); } catch (e) { console.warn("phone app", id, e); } };
+        grid.append(b);
+      }
+      const home = el("button", "home"); home.type = "button"; home.setAttribute("aria-label", L("닫기", "Close")); home.onclick = () => dialog.close();
+      dialog.replaceChildren(bar, wid, grid, home);
+      if (!dialog.open) dialog.showModal(); K.player?.clearInput?.();
+      dialog.querySelector(".app")?.focus();
+    }
+    const close = () => dialog?.close();
+    addEventListener("keydown", e => {
+      if (e.code !== "KeyI" || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const t = e.target; if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+      if (dialog?.open) { close(); e.preventDefault(); return; }
+      if (document.querySelector("dialog[open]")) return;
+      e.preventDefault(); open();
+    }, true);
+    if (K.addButton) K.addButton("phone", "📱", L("휴대폰 (I)", "Phone (I)"), open);
+    try { K.dock?.assign?.("phone", "me"); } catch (e) {}
+    (K.helpLines = K.helpLines || []).push(L("📱 I 키로 휴대폰을 꺼내 앱을 열어요", "📱 Press I for your phone and its apps"));
+    K.phone = { open, close, apps: () => APPS().map(a => a[0]) };
+  });
+})();

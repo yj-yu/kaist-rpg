@@ -876,7 +876,8 @@
   function lookOf(c){
    if(c.kind==="peer")return decode(c.obj.pose?.look)||seeded(c.obj.id,colorHex(c.host));
    if(c.kind==="crowd")return seeded("p"+c.obj.index,"#"+c.obj.color.getHexString());
-   return seeded(c.host.uuid,colorHex(c.host));
+   // 고정 인물(특수 인물 등)은 avatarSeed로 매번 같은 모습, avatarTop으로 윗옷 색
+   return seeded(c.host.userData?.avatarSeed||c.host.uuid,c.host.userData?.avatarTop||colorHex(c.host));
   }
   function candidates(){
    const out=[],cp=cam.position,peers=K.net?.peers;
@@ -1012,6 +1013,7 @@
 
   K.avatar={
    perch:null, // 걸터앉기: {y} 앉는 면의 월드 높이. 움직이면 쓰는 쪽이 지운다
+   track:rig=>track(rig), // 나중에 만든 인형(userData.figure, legL)도 새 캐릭터로 입힐 후보에 넣는다
    get status(){return status},get error(){return error},get profile(){return structuredClone(profile)},
    get clip(){return player?.clip==null?null:clipNames[player.clip]},get model(){return player?.model||null},get mixer(){return player?.mixer||null},
    get skinCount(){return player?.skin||0},get pending(){return pending},
@@ -1082,10 +1084,11 @@
 #avatar-wardrobe .aw-sw button{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #8793a5;padding:0}
 #avatar-wardrobe .aw-sw button[aria-pressed=true]{box-shadow:0 0 0 2px #1a5fb4}
 #avatar-wardrobe .aw-sw input{width:26px;height:26px;padding:0;border:0;background:none}
+#avatar-wardrobe .aw-sw input::-webkit-color-swatch-wrapper{padding:0}#avatar-wardrobe .aw-sw input::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #8793a5}#avatar-wardrobe .aw-sw input::-moz-color-swatch{border:2px solid #fff;border-radius:50%}
 #avatar-wardrobe .aw-bar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px;position:sticky;bottom:-12px;background:inherit;padding:8px 0 4px}
 #avatar-wardrobe .aw-bar button{min-height:44px;padding:8px 13px;border:1px solid #8793a5;border-radius:8px;background:#e1e7ef;color:#202a39;font:inherit}
 #avatar-wardrobe .aw-bar .aw-ok{background:#1a5fb4;color:#fff;border-color:#1a5fb4;font-weight:600}
-@media (max-width:640px),(max-height:520px){#avatar-wardrobe{inset:auto 8px 8px 8px;width:auto;max-height:70dvh}#avatar-wardrobe #avatar-preview{height:170px}}`;
+@media (max-width:640px),(max-height:520px){#avatar-wardrobe{inset:auto 8px 8px 8px;width:auto;max-height:70dvh}#avatar-wardrobe #avatar-preview{height:170px}#avatar-wardrobe .aw-row>b{flex-basis:50px}#avatar-wardrobe .aw-sw{gap:3px}#avatar-wardrobe .aw-sw button,#avatar-wardrobe .aw-sw input{width:22px;height:22px}}`;
   document.head.append(css);
   const dialog=document.createElement("dialog");dialog.id="avatar-wardrobe";dialog.setAttribute("aria-labelledby","avatar-wardrobe-title");
   document.body.append(dialog);
@@ -1221,7 +1224,8 @@
     const list=wardrobeParts(draft,slot),i=Math.max(0,list.findIndex(p=>p.id===draft[slot]));
     const step=d=>{draft={...draft,preset:null,[slot]:list[(i+d+list.length)%list.length].id};preview();};
     const prev=el("button","◀",row);prev.type="button";prev.className="aw-step";prev.setAttribute("aria-label",L(names[slot][0]+" 이전",`Previous ${names[slot][1].toLowerCase()}`));prev.onclick=()=>step(-1);
-    const nm=el("span",`${L(...(list[i]?.label||["",""]))} ${i+1}/${list.length}`,row);nm.className="aw-name";
+    // 얼굴 부품은 옷 이름보다 머리 모양 이름이 알아보기 쉽다
+    const hs=slot==="head"&&HAIR_STYLES.find(h=>h[0]===list[i]?.id),nm=el("span",`${hs?L(hs[1],hs[2]):L(...(list[i]?.label||["",""]))} ${i+1}/${list.length}`,row);nm.className="aw-name";
     const next=el("button","▶",row);next.type="button";next.className="aw-step";next.setAttribute("aria-label",L(names[slot][0]+" 다음",`Next ${names[slot][1].toLowerCase()}`));next.onclick=()=>step(1);
     prev.disabled=next.disabled=list.length<2;
     if(slot==="feet"&&list.length===1&&LOCK_LEGS.has(draft.body+"-"+parts.get(draft.legs)?.outfit)){

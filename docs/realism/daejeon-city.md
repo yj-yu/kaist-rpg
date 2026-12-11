@@ -80,3 +80,15 @@ KoreaWorld RPG의 서울 처리 방식(fill-building-heights, sample-rooftop-col
 python3 tools/build_daejeon_roof_colors.py --imagery /tmp/esri
 python3 tools/fill_daejeon_heights.py   # 타일을 고치고 index.version을 다시 계산한다
 ```
+
+## 거리의 차와 보행자
+
+`daejeon-street-life.js`가 플레이어 둘레(데스크톱 220 m, 휴대폰 140 m)에 차와 보행자를 둔다. 대전 전체 유동인구 원자료는 공개된 것이 없어서(공공데이터포털에는 서구 행정동별 성별, 연령 비율뿐) 다음으로 대신한다.
+
+- 시간대: 대전교통공사 1호선 역별 시간대별 승하차 인원(2026년 1~11월)의 평일, 주말 평균 곡선. 역 300 m 안은 그 역의 승하차 인원에 비례해 더 붐빈다. `python3 tools/build_daejeon_footfall.py <내려받은 csv>`로 `content/daejeon/life/footfall.json`을 만든다.
+- 동네: 타일의 상가 수, 버스 정류장 수, 보도 뒤 땅 쓰임(광장, 공원, 주거, 공업).
+- 차: 도로 등급별 방향당 첨두 교통량(추정)을 속도로 나눈 밀도. 교통량 파일(`footfall.json`의 `traffic` 항목이 가리키는 파일, 도로 id별 시간대 교통량과 속도)이 있으면 그것을 쓴다. 앞차 간격을 지키고 플레이어 앞에서 선다. 신호는 아직 따르지 않는다.
+- 그리기 호출 2(사람, 차 InstancedMesh). `?life=off`로 끈다.
+## 골목과 가게 앞 살림살이
+
+`daejeon-street-clutter.js`(koreaworld sidewalk-boards, alley-pots, roof-life에 해당): 상가정보 가게 앞 보도의 A자 입간판, 좁은 길에 붙은 단독, 다세대 주택 벽 앞 화분과 스티로폼 텃밭, 평지붕 주택 옥상의 빨래 건조대와 장독대, 폭 5 m 넘는 주거 도로 한쪽의 골목 주차. 개수와 자리는 추정이고 가까운 타일만 타일당 그리기 호출 하나. `?clutter=off`로 끈다. 옥상 자리는 `daejeon-buildings.js`가 건물에 남기는 `roof`, `roofY`, `frame`을 읽는다.
