@@ -111,6 +111,8 @@ def addb(ringids, tags, wid=None):
     except Exception: h = None
     area = abs(sum(pts[i][0] * pts[i - 1][1] - pts[i - 1][0] * pts[i][1] for i in range(len(pts)))) / 2
     ins = incampus(cx, cz); k = kind(n + ' ' + (tags.get('name:en') or ''), tags)
+    # 이웃 충남대도 'E9' 같은 번호를 쓴다. KAIST 건물 번호는 캠퍼스 안에서만 받는다(저장, 퀘스트가 번호로 건물을 찾음).
+    if not ins: d = None
     bk = tags.get('building')
     dflt = {'dorm': 6, 'food': 2, 'club': 3}.get(k, 4) if ins else 3
     if area < 200: dflt = 2
