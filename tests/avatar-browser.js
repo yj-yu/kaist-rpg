@@ -2374,6 +2374,41 @@ async function checkFriendTravelRetry(source) {
  assert.equal(c.f.card,invited);assert.equal(invited.children[1].disabled,false);
 }
 
+
+// Exercise the actual travel adapter as well as the friend-room lookup.
+async function checkFriendTravelFailure(friendsSource, travelSource) {
+ const section=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);assert(i>=0&&j>i);return s.slice(i,j);};
+ const go=section(friendsSource,"  let travelAttempt = 0;","  async function copyInvite(");
+ const travel=section(travelSource,"  function travelTo(","  // A passport edit");
+ function fixture(){
+  const visits=[],notices=[],events=[];let fail=true;
+  const K={net:{online:true,status:()=>({room:"my-room"}),leave(){events.push("leave");this.online=false;}},toast:x=>notices.push(x)};
+  const local={travel(id,url){events.push("navigation");if(fail)throw Error("navigation failed");visits.push({id,url});}};
+  const build=new Function("URL","K","local",`
+   const PP=()=>local,syncXP=()=>{},S={id:"kaist"},L=(a,b)=>a;
+   const loadGames=async()=>[{id:"postech",url:"https://example.test/postech/"}];
+   ${travel}
+   K.travel={travelTo};
+   ${go}
+   return {goTo,travelTo};
+  `);
+  const api=build(URL,K,local);
+  return {api,K,visits,events,notices,allow(){fail=false;}};
+ }
+ const x=fixture();
+ assert.equal(await x.api.goTo("postech","friend-room"),false);
+ assert.equal(x.K.net.online,true,"failed navigation must keep current room connected");
+ assert.deepEqual(x.events,["navigation"]);assert.equal(x.notices.length,1);
+ x.allow();assert.equal(await x.api.goTo("postech","friend-room"),true);
+ assert.deepEqual(x.events,["navigation","navigation","leave"]);
+ assert.equal(x.visits[0].url,"https://example.test/postech/?room=friend-room&autojoin=1");
+ const y=fixture();y.allow();
+ assert.equal(await y.api.goTo("postech",""),true);
+ assert.equal(y.visits[0].url,"https://example.test/postech/","friend without a room must not inherit our room");
+ const z=fixture();z.allow();z.api.travelTo({id:"postech",url:"https://example.test/postech/"});
+ assert.equal(z.visits[0].url,"https://example.test/postech/?room=my-room&autojoin=1","ordinary campus travel keeps current room");
+}
+
 function checkFriendInputFocus(source){
  const fixture=new Function("source",`
   const events={},timers=[],storage=new Map(),doc={activeElement:null};
@@ -2482,6 +2517,7 @@ async function checkFriendInputBrowser(browser){
 module.exports=async({browser,base,out})=>{
  checkFriendRoomIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
  await checkFriendTravelRetry(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
+ await checkFriendTravelFailure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"),require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-travel.js"),"utf8"));
  checkFriendInputFocus(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
  await checkFriendInputBrowser(browser);
  await checkCampusPresence(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-play.js"),"utf8"));

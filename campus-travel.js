@@ -78,9 +78,9 @@
   let lastXP = -1;
   function syncXP(force) { const x = K.rpg ? K.rpg.state.xp : 0; if (force || x !== lastXP) { lastXP = x; PP().xp(S.id, x); } }
 
-  function travelTo(g) {
+  function travelTo(g, { preserveTargetRoom = false } = {}) {
     const u = new URL(g.url), st = K.net && K.net.status ? K.net.status() : null;
-    if (st && st.room && K.net.online) { u.searchParams.set("room", st.room); u.searchParams.set("autojoin", "1"); }
+    if (!preserveTargetRoom && st && st.room && K.net.online) { u.searchParams.set("room", st.room); u.searchParams.set("autojoin", "1"); }
     syncXP(true);
     if (PP() === local) local.travel(g.id, u.toString()); else window.Passport.travel(g.id, u.toString());
   }

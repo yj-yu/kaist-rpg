@@ -72,8 +72,10 @@ window.KRPG.onBuilt(K => {
       const g = list.find(x => x.id === school);
       if (!g || !g.url || !K.travel) { K.toast(L("그 캠퍼스 주소를 찾지 못했어요", "Couldn't find that campus")); return false; }
       const u = new URL(g.url); if (room) { u.searchParams.set("room", room); u.searchParams.set("autojoin", "1"); }
+      // The explicit friend destination must win over our current room. Keep the
+      // connection until navigation is requested so a failed travel can be retried.
+      K.travel.travelTo({ id: g.id, url: u.toString() }, { preserveTargetRoom: true });
       if (K.net && K.net.online) K.net.leave();
-      K.travel.travelTo({ id: g.id, url: u.toString() });
       return true;
     }).catch(() => {
       if (current()) K.toast(L("캠퍼스로 이동하지 못했어요. 다시 시도해 주세요", "Could not travel to that campus. Please try again"));
