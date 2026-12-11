@@ -6,10 +6,11 @@ async function run(source,assert){
   const start=source.indexOf("    const spawn = findLanding("), end=source.indexOf("    /* 입력 */",start);
   const saveStart=source.indexOf("      K.followShadow(P.pos.x, P.pos.z);");
   const saveEnd=source.indexOf("\n    });",saveStart);
+  const writerStart=source.indexOf("    function savePosition() {"), writerEnd=source.indexOf("    // A mobile background transition",writerStart);
   const moveStart=source.indexOf("      const distance = Math.hypot(P.pos.x - oldX, P.pos.z - oldZ);"),moveEnd=source.indexOf("\n    }",moveStart);
-  assert(start>=0&&end>start&&saveStart>=0&&saveEnd>saveStart&&moveStart>=0&&moveEnd>moveStart,"source sections");
+  assert(start>=0&&end>start&&saveStart>=0&&saveEnd>saveStart&&moveStart>=0&&moveEnd>moveStart&&writerStart>=0&&writerEnd>writerStart,"source sections");
   const init=new Function("K","P","hAt","findLanding","blocked","localStorage","location","URLSearchParams","X0","X1","Z0","Z1",
-    source.slice(start,end)+"\nlet saveT=0,walkT=0;return {frame(dt){const entry=K.vehicles.transition;"+source.slice(saveStart,saveEnd)+"},walk(x,z){const oldX=P.pos.x,oldZ=P.pos.z,seconds=1;P.pos.x=x;P.pos.z=z;"+source.slice(moveStart,moveEnd)+"}};");
+    source.slice(start,end)+source.slice(writerStart,writerEnd)+"\nlet saveT=0,walkT=0;return {frame(dt){checkSpawn=false;const entry=K.vehicles.transition;"+source.slice(saveStart,saveEnd)+"},walk(x,z){const oldX=P.pos.x,oldZ=P.pos.z,seconds=1;P.pos.x=x;P.pos.z=z;"+source.slice(moveStart,moveEnd)+"}};");
   const saved={x:10,z:10,yaw:1.25},room={x:10,z:0,nx:0,nz:1,openings:[{x:0}]};
   function scenario(data=saved){
     let finish,reject,store=JSON.stringify(data),writes=0;
