@@ -47,9 +47,9 @@ module.exports=async ({browser,base,out})=>{
       if(k.player?.mesh)k.player.mesh.visible=false;
       c.fov=v.fov||65;c.updateProjectionMatrix();
       const y=v.y??(k.hAt(v.x,v.z)+(v.eye??1.6));
-      c.position.set(v.x,y,v.z);c.lookAt(v.tx,v.ty??(k.hAt(v.tx,v.tz)+(v.look??3)),v.tz);
+      c.position.set(v.x,y,v.z);c.lookAt(v.tx,v.ty??(v.tyRel!=null?k.hAt(v.x,v.z)+v.tyRel:k.hAt(v.tx,v.tz)+(v.look??3)),v.tz);
       for(let i=0;i<3;i++){k.streamTick?.();await new Promise(r=>requestAnimationFrame(r));}
-      c.position.set(v.x,y,v.z);c.lookAt(v.tx,v.ty??(k.hAt(v.tx,v.tz)+(v.look??3)),v.tz);
+      c.position.set(v.x,y,v.z);c.lookAt(v.tx,v.ty??(v.tyRel!=null?k.hAt(v.x,v.z)+v.tyRel:k.hAt(v.tx,v.tz)+(v.look??3)),v.tz);
       r.render(k.scene,c);const d=r.domElement.toDataURL("image/jpeg",.86).split(",")[1];
       if(fig)k.scene.remove(fig);return d;
     },v);

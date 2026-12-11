@@ -98,7 +98,6 @@
     "468985512":{"k":"h","f":3,"e":[-172.1,-828.5,-171.9,-804.1],"s":8481,"az":90,"pk":1,"op":[[-236.4,-833.4],[-191.8,-828.4],[-190.5,-804.0],[-209.1,-799.0],[-241.9,-794.0],[-274.9,-804.3],[-268.2,-814.8],[-261.4,-824.0]]},
     "468985513":{"k":"h","f":3,"e":[-280.6,-728.9,-305.1,-728.7],"s":6941,"az":180,"op":[[-293.2,-766.8],[-280.8,-747.9],[-305.2,-747.7]]},
     "470171499":{"k":"h","f":3,"e":[-212.6,577.6,-146.9,533.5],"s":4156,"az":326,"w":"#706f70","win":[[0.9,2.8],[3.1,5.0],[5.3,7.2],[7.5,9.3],[35.0,36.6],[37.0,38.6]],"g0":[[0.8,15.0],[22.9,24.5],[59.4,78.3]],"op":[[-198.2,595.7],[-208.1,584.3],[-140.6,542.8],[-129.4,548.9],[-119.0,553.7],[-130.2,572.8],[-150.3,591.5],[-166.6,596.1],[-177.4,596.0],[-184.9,593.7],[-191.9,598.5]]},
-    "470182342":{"k":"s","f":3,"e":[-398.0,665.2,-381.6,708.0],"s":3057,"az":69,"w":"#706f70","win":[[12.4,13.8],[29.3,36.7]],"st":[[0.0,11.1,null,"초록온누리약국"],[11.1,22.3,null,"롯데슈퍼"],[22.3,33.4,null,"한빛스튜디오"],[33.4,44.5,null,"우리은행"]],"tt":[[-424.4,689.9]],"op":[[-417.9,668.9],[-400.9,666.3],[-395.4,713.2],[-411.8,711.5]],"ap":[0,2.2,5.5,5.9,6.2]},
     "471309851":{"k":"h","f":3,"e":[-257.5,-854.6,-257.8,-871.7],"s":1844,"az":269,"pk":1,"op":[[-229.1,-872.2],[-200.2,-864.0],[-228.8,-855.0]]},
     "476612780":{"k":"s","f":3,"e":[-224.8,690.5,-228.4,684.0],"s":1159,"az":241,"w":"#9f9b85","fin":"stucco","win":[[0.1,2.5]],"st":[[2.7,5.3,"#79716c","두발네발"],[0.5,2.7,"#a4a2a1","샌드브런치"]],"tt":[[-215.1,676.7],[-221.8,688.9]],"ap":[1.4,1.4,1.4,1.4,1.4],"fy":28},
     "476612783":{"k":"h","f":3,"e":[-211.6,680.0,-196.5,671.9],"s":8213,"az":332,"pk":1,"bl":[[-199.6,684.1]],"op":[[-194.2,676.0]]},
@@ -370,7 +369,7 @@
     const s = best.at(0, 0), a0 = (A[0]-s[0])*best.dir[0] + (A[1]-s[2])*best.dir[1];
     const U = u => a0 + sgn*u;
     const span = (u0, u1) => { const a = U(u0), b = U(u1); return [Math.max(0, Math.min(a, b)), Math.min(best.len, Math.max(a, b))]; };
-    return { e: best, edges, span };
+    return { e: best, edges, span, U };
   }
   // 앞면과 윗면만 있는 얇은 턱(창대, 띠). 바닥면과 뒷면은 안 보이므로 뺀다.
   function ledge(e, u0, u1, y, h, out, col, ends = false) {
@@ -415,7 +414,7 @@
   const brand = t => t && BRAND.find(([re]) => re.test(t));
   // 1층 점포 한 칸. 진열창은 벽에서 0.35m 들어가고, 위에 상자형 간판, 필요하면 차양.
   function shop(e, u0, u1, gh, s) {
-    const b = brand(s.text);
+    const b = !s.fixed && brand(s.text);
     if (b) { s.sign = b[1]; s.ink = b[2]; }
     const c = e.c, w = u1-u0, signH = s.signH ?? Math.min(1.0, gh*.26), top = gh - signH - .12, d = .35;
     const frame = s.frame || '#3d4244';
@@ -792,6 +791,455 @@
     civicAt(osm, { floors:1, gh:3.2, wall, stone:'#8d918f', glass:'#4d6670', bay:1.8, win:.7, parapet:.5, band:false,
       front, az, name, roofName:{u:0},
       extra(c, F, roofY) { for (const e of kit.edges(c)) ledge(e, -.6, e.len+.6, roofY+.5, .22, .9, '#7d8382'); } });
+
+
+  // ---------- 거리뷰 사진(2026-11)을 보고 손으로 맞춘 건물 ----------
+  // 근거 사진은 docs/realism/kaist-surroundings/eoeun.md 표. u는 면의 첫 끝점(e의 앞 두 수)에서 잰 미터.
+  // o: f(층수), gh(1층 높이), st(위층 층고), par(난간), wall, fin, trim, roof, az, faces:[면], rest(나머지 변 위층 창: 'win'|'blank')
+  // 면: e[x1,z1,x2,z2], wall, fin, gw(1층 벽색), g:[['s',u0,u1,상호,바탕,글자,차양,간판높이] 점포 | ['d',u0,u1] 계단 출입구 |
+  //     ['l',u0,u1,캐노피색] 유리 로비 | ['w',u0,u1,색] 벽], pil:[[u,폭,색]] 1층 기둥,
+  //     up:{t:'pun'|'rib'|'none', w:[[u0,u1]], s(창대 비), h(창머리 비), glass}, fl:{층: 같은 형식},
+  //     sg:[[층,u0,u1,글자,바탕,글자색,높이]] 그 층 창 아래 띠 간판, vs:[[u,층0,층1,글자,바탕,글자색]] 세로 돌출 간판,
+  //     band:[[층,색,높이]] 층 띠, top:[글자,바탕,글자색,u] 난간 간판, art:[[u0,y0,u1,y1,u2,y2,색]] 벽화 삼각형
+  function ribbon(e, u0, u1, y0, y1, glass, pane = 1.6, depth = .12, reveal = '#cfcac0') {
+    const P = (u, y, o) => e.at(u, y, o);
+    e.c.face([P(u0,y0,0), P(u0,y0,-depth), P(u0,y1,-depth), P(u0,y1,0)], reveal, 'paint');
+    e.c.face([P(u1,y0,-depth), P(u1,y0,0), P(u1,y1,0), P(u1,y1,-depth)], reveal, 'paint');
+    e.c.face([P(u0,y1,0), P(u0,y1,-depth), P(u1,y1,-depth), P(u1,y1,0)], reveal, 'paint');
+    const n = Math.max(1, Math.round((u1-u0)/pane)), w = (u1-u0)/n;
+    for (let j = 0; j < n; j++) {
+      const [x,,z] = e.at(u0 + w*(j+.5), 0, -depth);
+      e.c.glazing?.(x, (y0+y1)/2, z, w, y1-y0, glass, y1-y0 > 1.9 ? 'transom' : 'single', e.n, j % 3 !== 1);
+    }
+  }
+  function vsign(e, u, y0, y1, text, bg, fg) {
+    // 벽에서 직각으로 나온 세로 간판(양면). 글자는 한 자씩 위에서 아래로.
+    const out = 1.05, d = .8;
+    e.box(u, y0, out, .16, y1-y0, d, bg, 'paint');
+    const chars = [...text].slice(0, Math.max(1, Math.floor((y1-y0)/.62)));
+    const step = (y1-y0-.2)/chars.length, sz = Math.min(.56, step*.9);
+    for (const side of [-1, 1]) {
+      const [x,,z] = e.at(u + side*.081, 0, out - d/2);
+      chars.forEach((ch, i) => e.c.sign(ch, x, y1-.1-step*(i+.5), z, sz, sz, {paper:bg, ink:fg}, [e.dir[0]*side, e.dir[1]*side]));
+    }
+  }
+  function wallSign(e, u0, u1, yc, h, text, bg, fg, out = .16) {
+    const mid = (u0+u1)/2;
+    if (bg) e.box(mid, yc-h/2, out, u1-u0, h, .14, bg, 'paint');
+    if (text) e.sign(text, mid, yc, (u1-u0)*.9, h*.66, {bg: bg || null, fg}, out + .006);
+  }
+  function handFace(c, fs, o, g) {
+    const { e, span, U } = frontOf(c, fs.e);
+    const wall = fs.wall || o.wall, fin = fs.fin || o.fin || 'stone', gw = fs.gw || wall;
+    const S = ([a, b]) => span(a, b);
+    // 1층
+    const items = (fs.g || []).map(it => { const [a, b] = S([it[1], it[2]]); return { it, a, b }; })
+      .filter(q => q.b - q.a > .3).sort((p, q) => p.a - q.a);
+    let last = 0;
+    items.forEach((q, i) => {
+      q.a = Math.max(q.a, last);
+      if (q.b - q.a < .3) return;
+      e.quad(last, q.a, 0, g.gh, 0, gw, fin);
+      const [k, , , t, bg, fg, aw, sh] = q.it;
+      if (k === 's') shop(e, q.a, q.b, g.gh, { wall: gw, fin, sign: bg ?? false, ink: fg, text: t, fixed: true, seed: i + o.seed, awning: aw, signH: sh ?? 1.15, doorBay: i % 2, glass: '#7f8f8b' });
+      else if (k === 'd') entrance(e, q.a, q.b, g.gh, gw, fin);
+      else if (k === 'l') {
+        wallSpan(e, q.a, q.b, 0, g.gh, [{ u: (q.a+q.b)/2, w: q.b-q.a-.3, sill: .02, head: g.gh-.5 }], gw, fin);
+        ribbon(e, q.a+.15, q.b-.15, .02, g.gh-.5, '#55686b', 1.4, .3);
+        if (t) ledge(e, q.a-.2, q.b+.2, g.gh-.45, .22, 1.4, t);
+      } else if (k !== 'x') e.quad(q.a, q.b, 0, g.gh, 0, k === 'w' && t ? t : gw, fin);   // 'x'는 비워 두고 extra에서 그린다
+      last = q.b;
+    });
+    e.quad(last, e.len, 0, g.gh, 0, gw, fin);
+    for (const [u, w, col] of fs.pil || []) e.box(U(u), 0, .1, w, g.gh, .22, col, 'stone');
+    // 위층
+    const tmpl = f => (fs.fl && fs.fl[f+1]) || fs.up || { t: 'pun', w: null };
+    for (let f = 1; f < g.f; f++) {
+      const y0 = g.gh + g.st*(f-1), y1 = y0 + g.st, T = tmpl(f);
+      const fw = T.wall || wall;
+      if (T.t === 'none') { e.quad(0, e.len, y0, y1, 0, fw, fin); continue; }
+      // 창 항목 [u0,u1,창대 비,창머리 비]: 뒤의 둘이 있으면 그 창만 높이가 다르다(계단실 유리 같은 것).
+      const wins = (T.w ? T.w.map(w => [...S(w), w[2], w[3]]) : defaultWins(e.len, o.seed)).filter(([a, b]) => b - a > .3);
+      const SH = w => [g.st*(w[2] ?? T.s ?? .3), g.st*(w[3] ?? T.h ?? .8)];
+      kit.wallWithOpenings(e, y0, y1, wins.map(w => { const [sill, head] = SH(w); return { u: (w[0]+w[1])/2, w: w[1]-w[0], sill, head }; }), fw, fin);
+      for (const w of wins) {
+        const [a, b] = w, [sill, head] = SH(w);
+        if (T.t === 'rib' || w[2] != null) { ribbon(e, a, b, y0+sill, y0+head, T.glass || '#6d9aa0', T.pane || 1.6); if (sill > .2) ledge(e, a-.04, b+.04, y0+sill-.05, .05, .06, T.sill || '#c9c6bd'); }
+        else opening(e, a, b, y0+sill, y0+head, { wall: fw, sash: b-a > 2.4 ? 'triple' : 'pair', glass: T.glass || '#5d7379', sillCol: T.sill || '#d9d5ca' });
+      }
+    }
+    for (const [f, col, h = .25] of fs.band || []) { const y = g.gh + g.st*(f-2); e.quad(0, e.len, y-h/2, y+h/2, .06, col, 'paint'); }
+    // 난간
+    e.quad(0, e.len, g.roofY, g.roofY + g.par, 0, fs.parWall || wall, fin);
+    ledge(e, -.04, e.len+.04, g.roofY + g.par, .1, .08, o.trim || '#d8d4ca');
+    // 간판
+    for (const [f, a, b, t, bg, fg, h] of fs.sg || []) {
+      const [u0, u1] = S([a, b]), T = tmpl(f-1), y0 = g.gh + g.st*(f-2), sill = g.st*(T.s ?? .3);
+      const hh = h ?? Math.min(.95, sill*.9 + .2);
+      wallSign(e, u0, u1, y0 + sill - hh/2 - .05, hh, t, bg, fg);
+    }
+    for (const [u, f0, f1, t, bg, fg] of fs.vs || []) {
+      const y0 = f0 <= 1 ? 1.2 : g.gh + g.st*(f0-2) + .2, y1 = g.gh + g.st*(f1-1) - .2;
+      vsign(e, U(u), y0, y1, t, bg, fg);
+    }
+    if (fs.top) { const [t, bg, fg, u] = fs.top; const m = u != null ? U(u) : e.len/2;
+      wallSign(e, m - Math.min(e.len*.4, t.length*.55), m + Math.min(e.len*.4, t.length*.55), g.roofY + g.par/2 + .05, g.par*.8, t, bg, fg, .1); }
+    // 벽화: 구간 [u0,u1]x[y0,y1]을 삼각형 격자로 나누고 일부 칸을 색으로 채운다(구청 옆 건물들의 기하 무늬 타일 벽화).
+    for (const [m0, m1, y0, y1, p = .55, cell = 1.7] of fs.mural || []) {
+      const cols = ['#f08a4b', '#2f6fd1', '#f2c230', '#1f8f8a', '#e87aa8', '#2c3e75', '#d8333c', '#7cc4e8'];
+      let r = o.seed * 977 + Math.round(m0*13) + Math.round(y0*7);
+      const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+      const [a, b] = span(m0, m1), nu = Math.max(1, Math.round((b-a)/cell)), nv = Math.max(1, Math.round((y1-y0)/cell)), du = (b-a)/nu, dv = (y1-y0)/nv;
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+        if (rnd() > p) continue;
+        const u = a + du*i, y = y0 + dv*j, flip = rnd() < .5, col = cols[Math.floor(rnd()*cols.length)];
+        const tri = flip ? [[u, y], [u+du, y], [u+du, y+dv]] : [[u, y], [u+du, y+dv], [u, y+dv]];
+        c.face(tri.map(([uu, yy]) => e.at(uu, yy, .03)), col, 'paint');
+        if (rnd() < .5) { const t2 = flip ? [[u, y], [u+du, y+dv], [u, y+dv]] : [[u, y], [u+du, y], [u+du, y+dv]]; c.face(t2.map(([uu, yy]) => e.at(uu, yy, .03)), cols[Math.floor(rnd()*cols.length)], 'paint'); }
+      }
+    }
+    for (const [a0, b0, a1, b1, a2, b2, col] of fs.art || [])
+      c.face([e.at(U(a0), b0, .02), e.at(U(a1), b1, .02), e.at(U(a2), b2, .02)], col, 'paint');
+    return e;
+  }
+  function hand(o) {
+    const f = o.f, gh = o.gh ?? 3.8, st = o.st ?? 3.2, par = o.par ?? 1.0;
+    const roofY = gh + st*(f-1), height = roofY + par, g = { f, gh, st, par, roofY };
+    o.seed = o.seed ?? 7;
+    return { custom: true, style: o.fin === 'brick' ? 'brick' : 'stone', wall: o.wall, roof: o.roof || '#8b918b', glass: '#5d7379', trim: o.trim || '#d8d4ca',
+      floors: f, height, front: o.az, skirt: true,
+      detail(c) {
+        const done = new Set();
+        for (const fs of o.faces) done.add(handFace(c, fs, o, g).index);
+        const fin = o.fin || 'stone';
+        kit.edges(c).forEach((e, i) => {
+          if (done.has(e.index)) return;
+          const wall = o.sideWall || o.wall;
+          e.quad(0, e.len, 0, gh, 0, wall, fin);
+          if (o.rest === 'blank' || e.len < 3 || (o.blank || []).some(([x, z]) => { const q = c.localPoint(x, z); return Math.hypot(e.mid[0]-q[0], e.mid[2]-q[1]) < 1; }))
+            e.quad(0, e.len, gh, roofY, 0, wall, fin);
+          else for (let k = 1; k < f; k++) { const y0 = gh + st*(k-1); storey(e, y0, y0+st, defaultWins(e.len, o.seed+i), st*.32, st*.8, wall, fin, {}); }
+          e.quad(0, e.len, roofY, height, 0, wall, fin);
+          ledge(e, -.04, e.len+.04, height, .1, .08, o.trim || '#d8d4ca');
+        });
+        kit.roof(c, roofY, o.roof || pick(ROOFS, o.seed));
+        // 망사르드 지붕: 난간 위에서 안쪽으로 기우는 짙은 회색 판(지붕 둘레)
+        if (o.mansard) for (const e of kit.edges(c)) if (e.len > 1) {
+          const y0 = height, y1 = height + 1.5, i0 = .35, i1 = -1.1;
+          c.face([e.at(-.3, y0, i0), e.at(e.len+.3, y0, i0), e.at(e.len-1.1, y1, i1), e.at(1.1, y1, i1)], o.mansard, 'panel');
+          ledge(e, -.3, e.len+.3, y0-.12, .14, i0+.05, o.trim || '#e6dfcf');
+        }
+        if (o.extra) o.extra(c, g);
+      } };
+  }
+  const handAt = (osm, o) => { area['osm:'+osm] = hand(o); };
+
+  // ---------- 유성구청(대학로 211) ----------
+  // 사진: 남쪽 kaistside-w481320999-0_0(e9OQRc13nZmrENbwGZXleQ, 2026-11-11), 동쪽 -3_270(k_8P8XgDNn0qr__YEfVTLw).
+  // 가운데 본관 띠(지도 남쪽 긴 변 47m)는 7개 층, 양쪽 날개(지도 윤곽의 동서 돌출부)는 4개 층에 옥상 소나무.
+  // 본관 정면: 밝은 베이지 석재에 청록 유리 세로 띠 6줄, 꼭대기 난간에 "유 성 구 청" 글자, 현관 앞 짙은 갈색 반원 지붕 캐노피.
+  {
+    const MP = [[-454.5,882.8],[-460.8,870.8],[-446.8,863.5],[-450.6,856.5],[-436.5,849.1],[-438.4,845.5],[-422.7,837.3],[-420.8,841.0],
+      [-410.1,835.5],[-406.2,842.9],[-393.0,836.0],[-386.4,848.5],[-399.0,855.1],[-401.1,851.1],[-442.7,872.8],[-441.1,875.9]];
+    const GH = 4.4, ST = 3.75, WING = GH + ST*3, TOWER = GH + ST*6, WPAR = 1.3, TPAR = 2.9;
+    const STONE = '#ddd5c6', WSTONE = '#e2ddd2', GLASS = '#7fb0b2', DARK = '#5b4a40';
+    area['osm:481320999'] = { custom:true, style:'stone', wall:STONE, roof:'#8f938c', glass:GLASS, trim:'#cfc8b9',
+      floors:7, height: TOWER + TPAR, front:152, skirt:true,
+      detail(c) {
+        // 본관 정면 변(지도 p14→p13)을 u축, 안쪽을 v축으로 하는 좌표
+        const A = c.localPoint(-442.7, 872.8), B = c.localPoint(-401.1, 851.1);
+        const L = Math.hypot(B[0]-A[0], B[1]-A[1]), t = [(B[0]-A[0])/L, (B[1]-A[1])/L];
+        const q6 = c.localPoint(-422.7, 837.3);
+        let n = [-t[1], t[0]];
+        if ((q6[0]-A[0])*n[0] + (q6[1]-A[1])*n[1] < 0) n = [t[1], -t[0]];
+        const LP = (u, v) => [A[0] + t[0]*u + n[0]*v, A[1] + t[1]*u + n[1]*v];
+        const UV = (x, z) => { const p = c.localPoint(x, z), d = [p[0]-A[0], p[1]-A[1]]; return [d[0]*t[0]+d[1]*t[1], d[0]*n[0]+d[1]*n[1]]; };
+        // 벽 한 면 도구: (u0,v0)→(u1,v1), 바깥 방향은 오른손 규칙으로 정하고 안쪽 점으로 확인
+        const tool = (p0, p1, inner) => {
+          const a = LP(...p0), b = LP(...p1), len = Math.hypot(b[0]-a[0], b[1]-a[1]);
+          const tt = [(b[0]-a[0])/len, (b[1]-a[1])/len], m = [(a[0]+b[0])/2, (a[1]+b[1])/2], ip = LP(...inner);
+          let nn = [tt[1], -tt[0]];
+          if ((ip[0]-m[0])*nn[0] + (ip[1]-m[1])*nn[1] > 0) nn = [-nn[0], -nn[1]];
+          return kit.edgeTool(c, 0, a, b, len, tt, nn);
+        };
+        const P = MP.map(([x, z]) => UV(x, z));
+        const inTower = ([u, v]) => u > -.5 && u < L+.5 && v > -.3 && v < 22.5;
+        const center = [L/2, 9];
+        // 본관 정면(7층)
+        const F = tool(P[14], P[13], center);
+        const strips = [], pitch = 5.5, sw = 3.9;
+        for (let j = 0; j < 6; j++) { const m = 10.6 + pitch*j + sw/2; strips.push([m - sw/2, m + sw/2]); }
+        // 1층: 기둥 사이 유리 로비(캐노피 밑)와 석재 벽
+        wallSpan(F, 0, F.len, 0, GH, [{u:25, w:14, sill:.05, head:GH-.6}, {u:8, w:4, sill:.9, head:GH-.8}], STONE, 'stone');
+        ribbon(F, 18, 32, .05, GH-.6, '#4f6668', 1.8, .4);
+        ribbon(F, 6, 10, .9, GH-.8, '#5d7379', 1.4, .2);
+        for (let f = 1; f < 7; f++) {
+          const y0 = GH + ST*(f-1);
+          // 세로 유리 띠: 층마다 위아래 두 장(띠 사이 얇은 알루미늄 띠)
+          const ops = strips.map(([a, b]) => ({u:(a+b)/2, w:b-a, sill:0, head:ST}));
+          ops.push({u:3.2, w:1.6, sill:ST*.32, head:ST*.78}, {u:6.4, w:1.6, sill:ST*.32, head:ST*.78}, {u:F.len-2.4, w:1.2, sill:ST*.32, head:ST*.78});
+          kit.wallWithOpenings(F, y0, y0+ST, ops, STONE, 'stone');
+          for (const [a, b] of strips) {
+            const k = Math.max(1, Math.round((b-a)/1.3)), w = (b-a)/k;
+            for (let j = 0; j < k; j++) { const [x,,z] = F.at(a + w*(j+.5), 0, -.35); c.glazing(x, y0 + ST*.62, z, w, ST*.76, GLASS, 'single', F.n, false); c.glazing(x, y0 + ST*.12, z, w, ST*.24, '#5f8a8c', 'single', F.n, false); }
+          }
+          for (const u of [3.2, 6.4, F.len-2.4]) opening(F, u-(u > 40 ? .6 : .8), u+(u > 40 ? .6 : .8), y0+ST*.32, y0+ST*.78, {wall:STONE, fin:'stone', glass:'#62787c', sill:false, depth:.16});
+        }
+        // 유리 띠 옆 석재 문설주(깊이)
+        for (const [a, b] of strips) for (const u of [a, b]) F.c.face([F.at(u, GH, 0), F.at(u, GH, -.35), F.at(u, TOWER, -.35), F.at(u, TOWER, 0)], '#cfc6b5', 'stone');
+        for (const [a, b] of strips) F.c.face([F.at(a, TOWER, 0), F.at(a, TOWER, -.35), F.at(b, TOWER, -.35), F.at(b, TOWER, 0)], '#cfc6b5', 'stone');
+        F.quad(0, F.len, TOWER, TOWER + TPAR, 0, STONE, 'stone');
+        ledge(F, -.05, F.len+.05, TOWER + TPAR, .14, .1, '#cbc3b3');
+        F.sign('유 성 구 청', 26.5, TOWER + TPAR*.5, 16, 2.1, {bg:null, fg:'#4a4f58'}, .03);
+        // 현관 캐노피: 짙은 갈색 반원 지붕, 기둥 넷
+        {
+          const u0 = 19, u1 = 36, dep = 7.5, y = 4.3, r = 2.0, seg = 8;
+          for (let s = 0; s < seg; s++) {
+            const a0 = Math.PI*s/seg, a1 = Math.PI*(s+1)/seg;
+            const o0 = dep/2 - Math.cos(a0)*dep/2, o1 = dep/2 - Math.cos(a1)*dep/2;
+            const h0 = y + Math.sin(a0)*r, h1 = y + Math.sin(a1)*r;
+            c.face([F.at(u0, h0, o0), F.at(u1, h0, o0), F.at(u1, h1, o1), F.at(u0, h1, o1)], DARK, 'panel');
+            c.face([F.at(u1, h0, o0), F.at(u0, h0, o0), F.at(u0, h1, o1), F.at(u1, h1, o1)], '#6f5d52', 'paint');
+            for (const [u, dir] of [[u0, -1], [u1, 1]]) c.face(dir < 0 ? [F.at(u, y, dep/2), F.at(u, h1, o1), F.at(u, h0, o0)] : [F.at(u, y, dep/2), F.at(u, h0, o0), F.at(u, h1, o1)], '#d6d0c4', 'paint');
+          }
+          F.quad(u0, u1, y-.45, y, dep, '#d6d0c4', 'paint');
+          for (const u of [u0+.4, u1-.4]) for (const o of [dep-.4, 1.2]) F.box(u, 0, o+.25, .5, y-.45, .5, '#e3ded4', 'stone');
+          F.box((u0+u1)/2, -.1, 3.2, u1-u0-1, .25, 3.2, '#b9b2a6', 'stone');
+        }
+        // 나머지 변: 본관(높이 TOWER)과 날개(높이 WING)
+        for (let i = 0; i < P.length; i++) {
+          if (i === 13) continue;
+          const p0 = P[i], p1 = P[(i+1) % P.length], mid = [(p0[0]+p1[0])/2, (p0[1]+p1[1])/2];
+          const tall = inTower(mid) && !(mid[1] < .1 && (mid[0] < 0 || mid[0] > L));
+          const e = tool(p0, p1, center), top = tall ? TOWER : WING, par = tall ? TPAR : WPAR;
+          e.quad(0, e.len, -.4, .5, .02, '#b4ada0', 'stone');
+          if (e.len < 5) e.quad(0, e.len, 0, top, 0, STONE, 'stone');
+          else {
+            const front = (p0[1] < .1 && p1[1] < .1);   // 날개 남쪽 정면
+            if (i === 10) {
+              // 동쪽 날개 동면(사진 -3_270): 가운데 청록 유리 세로 띠(계단실), 꼭대기 층 띠창, 나머지는 흰 석재
+              const m = e.len/2;
+              kit.wallWithOpenings(e, 0, WING, [{u:m, w:3.4, sill:GH, head:WING-.3}], WSTONE, 'stone');
+              ribbon(e, m-1.7, m+1.7, GH, WING-.3, '#6f9c98', 1.1, .15);
+              e.quad(0, e.len, WING, WING + WPAR, 0, WSTONE, 'stone');
+              ledge(e, -.05, e.len+.05, WING + WPAR, .12, .1, '#cbc3b3');
+              continue;
+            }
+            for (let f = 0; f < (tall ? 7 : 4); f++) {
+              const y0 = f ? GH + ST*(f-1) : 0, h = f ? ST : GH;
+              if (front && f) {
+                // 날개 정면: 가로로 긴 띠창
+                kit.wallWithOpenings(e, y0, y0+h, [{u:e.len/2, w:e.len-3, sill:h*.3, head:h*.78}], WSTONE, 'stone');
+                ribbon(e, 1.5, e.len-1.5, y0+h*.3, y0+h*.78, '#6d8f97', 1.3);
+              } else {
+                const k = Math.max(1, Math.round(e.len/3.6)), w = e.len/k, ops = [];
+                for (let j = 0; j < k; j++) ops.push({u:w*(j+.5), w:w*.5, sill: f ? h*.3 : 1.0, head: f ? h*.78 : h*.75});
+                kit.wallWithOpenings(e, y0, y0+h, ops, tall ? STONE : WSTONE, 'stone');
+                for (const q of ops) e.glass(q.u, y0+q.sill, q.w, q.head-q.sill, '#62787c', 'pair', true);
+              }
+            }
+          }
+          e.quad(0, e.len, top, top + par, 0, tall ? STONE : WSTONE, 'stone');
+          ledge(e, -.05, e.len+.05, top + par, .12, .1, '#cbc3b3');
+        }
+        // 본관이 날개 지붕 위로 솟은 옆벽(서쪽 u=0, 동쪽 u=L)
+        for (const [u, vEnd, sgn] of [[0, P[2][1], -1], [L, P[9][1], 1]]) {
+          const e = sgn < 0 ? tool([u, vEnd], [u, 0], center) : tool([u, 0], [u, vEnd], center);
+          for (let f = 4; f < 7; f++) {
+            const y0 = GH + ST*(f-1), k = Math.max(1, Math.round(e.len/3.6)), w = e.len/k, ops = [];
+            for (let j = 0; j < k; j++) ops.push({u:w*(j+.5), w:w*.5, sill:ST*.3, head:ST*.78});
+            kit.wallWithOpenings(e, y0, y0+ST, ops, STONE, 'stone');
+            for (const q of ops) e.glass(q.u, y0+q.sill, q.w, q.head-q.sill, '#62787c', 'pair', true);
+          }
+          e.quad(0, e.len, WING, GH + ST*3, 0, STONE, 'stone');
+          e.quad(0, e.len, TOWER, TOWER + TPAR, 0, STONE, 'stone');
+        }
+        // 지붕: 날개 높이 전체, 본관 위 한 겹 더
+        kit.roof(c, WING, '#8f938c');
+        const tw = [[0, 0], [L, 0], [L, P[9][1]], [P[8][0], P[8][1]], [P[7][0], P[7][1]], [P[6][0], P[6][1]], [P[5][0], P[5][1]], [P[4][0], P[4][1]], [P[3][0], P[3][1]], [0, P[2][1]]];
+        const T3 = window.THREE, pts = tw.map(([u, v]) => { const p = LP(u, v); return new T3.Vector2(p[0], p[1]); });
+        for (const tri of T3.ShapeUtils.triangulateShape(pts, [])) {
+          const v = tri.map(i => [pts[i].x, TOWER, pts[i].y]);
+          c.face(T3.ShapeUtils.isClockWise(pts) ? v : v.slice().reverse(), '#8f938c', 'paint');
+          c.face(T3.ShapeUtils.isClockWise(pts) ? v.slice().reverse() : v, '#8f938c', 'paint');
+        }
+        // 날개 옥상 정원: 소나무 몇 그루(줄기와 납작한 잎 덩이)
+        for (const [u, v] of [[-8, 2], [-14, 6], [-4, 7], [L+5, 2], [L+10, 6], [L+3, 7]]) {
+          const [x, z] = LP(u, v);
+          c.box(x, WING, z, .3, 1.6, .3, '#5a4636', 'paint');
+          c.box(x, WING+1.4, z, 2.6, .9, 2.2, '#3f5a35', 'paint');
+          c.box(x+.4, WING+2.1, z-.2, 1.6, .6, 1.4, '#47633b', 'paint');
+        }
+      } };
+  }
+
+  // 사진 근거: 동천빌딩 kaistside-011_53, 011_143(Ose79zNrXJSSOWxG--owIA, 2026-11-11). 회색 석재 기둥, 2층부터 큰 유리, 3층 파란 이비인후과 현수 간판.
+  handAt('492589309', { f:5, gh:4.0, st:3.4, wall:'#cdc9c0', az:236, rest:'blank', seed:3,
+    faces:[{ e:[-387.6,743.7,-386.7,739.1], g:[['s',0.2,4.5,'명근당약국','#d42a2f','#ffffff','#2a8f7e']],
+      up:{t:'rib', w:[[0.3,4.4]], s:.08, h:.94, glass:'#8aa1a8', pane:1.5},
+      sg:[[3,0.1,4.6,'shine','#e6e1d6','#6d655c',.95],[4,0.1,4.6,'이비인후과','#2347a8','#ffffff',1.6]], vs:[[0.3,2,4,'명근당약국','#ffffff','#d42a2f']] },
+     { e:[-387.6,743.7,-382.4,751.6],
+      g:[['s',0.3,4.6,"Paik's 빽다방",'#ffd21a','#22306b'], ['s',4.9,9.4,'하나부동산','#ffd31f','#1d1d1d']],
+      pil:[[0.15,.45,'#bdb9b0'],[4.75,.45,'#bdb9b0'],[9.4,.45,'#bdb9b0']],
+      up:{t:'rib', w:[[0.4,9.2]], s:.08, h:.94, glass:'#8aa1a8', pane:1.5},
+      sg:[[3,0.2,9.4,'shine','#e6e1d6','#6d655c',.95],[4,0.6,8.6,'부비동염 어지럼증 이비인후과','#2347a8','#ffffff',1.6]],
+      vs:[[9.9,2,4,'하나부동산','#ffd31f','#1d1d1d']] },
+     { e:[-386.7,739.1,-377.3,733.0], g:[['s',0.4,5.6,'shine 헤어','#e6e1d6','#6d655c'],['d',5.9,7.6],['w',7.6,11.2]],
+      up:{t:'rib', w:[[0.4,10.8]], s:.08, h:.94, glass:'#8aa1a8', pane:1.5}, sg:[[3,0.2,11,'shine','#e6e1d6','#6d655c',.95]] }] });
+  // 492589315: 011_143, 012_56(1eCTHNkZs0xn2R-7gyP9nw). 흰 타일 벽, 낱창, 1층 하나부동산(노란 간판)과 바나프레소.
+  handAt('492589315', { f:4, gh:3.8, st:3.1, wall:'#e4e1da', az:236, rest:'blank', seed:5,
+    faces:[{ e:[-381.6,752.2,-374.3,763.0],
+      g:[['s',0.3,5.6,'인생건어물맥주','#2b2b2d','#f3d34a'], ['d',5.8,7.4], ['s',7.6,12.8,'바나프레소','#f6f4ee','#2a2a2a','#2a2a2a']],
+      up:{t:'pun', w:[[0.8,2.6],[3.4,5.2],[7.6,9.4],[10.2,12.0]], s:.3, h:.8},
+      sg:[[2,0.4,6.2,'만점24 스터디카페','#1f3f7a','#ffffff',.8]],
+      vs:[[12.6,2,4,'김진원이비인후과','#ffffff','#26398a']] }] });
+  // 492589314: 012_56. 연회색 석재, 1층 MG새마을금고(흰 바탕 파란 글씨), 2층 빨간 차양 창, 5층.
+  handAt('492589314', { f:5, gh:4.0, st:3.1, wall:'#d3d1cb', az:236, rest:'blank', seed:9,
+    faces:[{ e:[-370.5,762.1,-363.4,773.0],
+      g:[['s',0.3,9.8,'MG새마을금고','#f3f3f1','#1d5aa8'], ['d',10.1,12.6]],
+      pil:[[0.2,.4,'#e1e0dc'],[9.95,.4,'#e1e0dc']],
+      up:{t:'pun', w:[[0.6,4.2],[4.6,8.2]], s:.28, h:.84}, fl:{3:{t:'rib', w:[[0.6,9.6]], s:.2, h:.8, glass:'#626b6c'}},
+      sg:[[3,0.4,9.8,'Terrace','#b6312f','#ffffff',.55]], top:['베이비아이','#f1efe9','#2f6b47',6] }] });
+  // 해안빌딩: 012_56. 1층 콜마르브레드(청회색 면, 베이지 글씨)와 지혜당약국(검은 간판 금색 글씨, 청록 진열창), 3층 분홍 학원 간판.
+  handAt('492589313', { f:4, gh:4.0, st:3.2, wall:'#a3a7a9', az:237, rest:'blank', seed:11,
+    faces:[{ e:[-363.0,773.9,-356.4,784.2],
+      g:[['s',0.2,5.4,'GOLMAR','#3e6189','#f1e3c0','#2f5a86'], ['s',5.8,11.4,'지혜당약국','#1d1d1f','#e8c35a']],
+      pil:[[5.6,.35,'#6aa9a3'],[11.6,.35,'#6aa9a3']],
+      up:{t:'pun', w:[[0.6,2.6],[3.0,5.0],[5.6,7.6],[8.0,10.0],[10.4,11.8]], s:.28, h:.86},
+      sg:[[2,0.2,12,'예 원 수 시 학 원','#f4f2ec','#222222',.9],[3,0.2,12,'예원수학 English & Mathematics','#e04d84','#ffffff',.9],[4,4,12,'예원 수학','#f4f2ec','#222222',.8]] }] });
+  // 492168260: 013_60(eMjBMLJqV14HFMeLN_NCnA). 베이지 거친 돌 벽, 1층 노래연습장, 2층 밸런핏 세로 간판.
+  handAt('492168260', { f:4, gh:3.6, st:3.0, wall:'#c9b89c', az:236, rest:'blank', seed:13,
+    faces:[{ e:[-355.4,784.3,-346.7,797.4],
+      g:[['s',0.4,7.0,'kt 신광텔레콤','#1d1d1f','#ffffff'], ['d',7.3,9.2], ['s',9.5,15.3,'쎔노래연습장','#f2ead2','#2a2a2a']],
+      up:{t:'pun', w:[[1.0,3.0],[4.2,6.2],[9.2,11.2],[12.4,14.4]], s:.3, h:.8},
+      sg:[[2,9.5,15.3,'라라PTGYM','#1f1f22','#f0c419',.7],[3,0.8,7,'퍼플헤어','#5b2a86','#ffffff',.7]],
+      vs:[[15.2,2,3,'밸런핏','#21418f','#ffffff']] }] });
+  // 대일빌딩: 013_60. 1층 세븐일레븐(짙은 회색 간판 띠, 흰 글씨), 검붉은 화강석 기둥, 위층 베이지 타일.
+  handAt('492168259', { f:6, gh:3.8, st:3.0, wall:'#d4cfc5', az:236, rest:'blank', seed:15,
+    faces:[{ e:[-346.4,797.6,-341.8,804.5],
+      g:[['s',0.3,8.0,'7-ELEVEN','#2f3234','#ffffff']],
+      pil:[[0.15,.5,'#6c3a35'],[4.2,.5,'#6c3a35'],[8.1,.5,'#6c3a35']],
+      up:{t:'pun', w:[[0.8,3.4],[4.6,7.4]], s:.3, h:.82} }] });
+  // 한마음정육식당 건물: 026_56(8Sc54Njl87Zw4LRfO1Wu5Q). 흰 벽, 1층 짙은 회색 간판 띠(빨간 글씨)와 검은 차양, 2층 빨간 간판.
+  handAt('490482867', { f:4, gh:3.9, st:3.0, wall:'#ece9e3', az:236, rest:'blank', seed:17,
+    faces:[{ e:[-325.3,826.6,-316.1,840.2],
+      g:[['s',0.4,8.8,'한마음정육식당','#3b3c3f','#e2423b','#2b2b2b'], ['s',9.0,13.2,'생고기 전문점','#3b3c3f','#f3f3f3','#2b2b2b'], ['d',13.5,15.6]],
+      up:{t:'pun', w:[[0.8,4.6],[5.6,9.4],[11.0,13.6]], s:.3, h:.82},
+      sg:[[2,0.4,9.6,'한마음정육식당 2F','#c9282e','#ffffff',.85]],
+      vs:[[0.2,1,3,'한마음정육식당','#ffffff','#c9282e']] }] });
+  // 한빛빌딩(어은로 44): 026_56. 베이지 석재, 2층과 3층 하늘색 띠창, 1층 도미노피자(파란 간판, 파란 차양), 고봉민김밥(짙은 갈색), 오른쪽 로비.
+  handAt('490482866', { f:4, gh:4.0, st:3.3, wall:'#d8d3c8', az:236, rest:'blank', seed:19,
+    faces:[{ e:[-314.0,839.5,-307.2,849.6],
+      g:[['s',0.3,4.6,"Domino's Pizza",'#1660b0','#f4d35e','#1a8bd0'], ['s',4.9,9.0,'고봉민김밥','#4e3b2e','#f2d14c','#cfc7b4'], ['l',9.3,12.1,'#c9b8a2']],
+      pil:[[0.15,.35,'#c8c3b8'],[4.75,.35,'#c8c3b8'],[9.15,.35,'#c8c3b8']],
+      up:{t:'rib', w:[[0.4,11.8]], s:.22, h:.86, glass:'#8cb4cf'}, fl:{4:{t:'rib', w:[[0.4,11.8]], s:.25, h:.8, glass:'#8cb4cf'}} }] });
+  // 우진빌딩(어은로 42, 대학로 모서리): 014_325(4Q9rdcQvzWXR-UCMAWnN8A), 026_146. 1층 스타벅스(밝은 회색 띠, 사각 석재 기둥),
+  // 2~4층 청록 유리 띠창과 연회색 띠, 2층 남색 치과 간판.
+  handAt('490482864', { f:4, gh:4.3, st:3.4, wall:'#d8d8d3', az:147, rest:'blank', seed:21,
+    faces:[{ e:[-283.1,856.3,-294.3,863.6],
+      g:[['s',0.3,10.4,'STARBUCKS','#ecebe7','#5f676c',null,.95], ['w',10.6,13.4,'#cfd0cb']],
+      pil:[[0.2,.6,'#dcdcd7'],[3.6,.6,'#dcdcd7'],[7.0,.6,'#dcdcd7'],[10.5,.6,'#dcdcd7']],
+      up:{t:'rib', w:[[0.2,13.2]], s:.16, h:.86, glass:'#8ccab9', pane:1.3},
+      sg:[[2,0.2,13.2,'이앤와이치과의원 2F','#2e2b6e','#ffffff',1.0],[3,6.5,12.5,'비아라요가','#d8d8d3','#7a3b2f',.6],[4,0.4,5.4,'청담','#f4f4f2','#b52c34',.8]] },
+     { e:[-294.3,863.6,-298.7,862.3], g:[['s',0.2,4.4,'STARBUCKS','#ecebe7','#5f676c',null,.95]],
+      up:{t:'rib', w:[[0.2,4.4]], s:.16, h:.86, glass:'#8ccab9', pane:1.3}, sg:[[2,0.2,4.4,'치과','#2e2b6e','#ffffff',1.0]],
+      vs:[[0.3,2,4,'청담율한방병원','#ffffff','#2b3f73']] },
+     { e:[-298.7,862.3,-307.0,849.8], g:[['s',0.4,8.6,'STARBUCKS','#ecebe7','#5f676c',null,.95], ['l',9,14.6,'#cfd0cb']],
+      up:{t:'rib', w:[[0.3,14.7]], s:.16, h:.86, glass:'#8ccab9', pane:1.3},
+      sg:[[2,0.3,9,'이앤와이치과','#2e2b6e','#ffffff',1.0]] }] });
+  // 파리바게뜨 건물: 012_236(1eCTHNkZs0xn2R-7gyP9nw). 1층과 2층 남색 판, 크림색 기둥, 남색 차양, 3층 베이지 타일과 작은 창, 짙은 회색 망사르드 지붕.
+  handAt('addr-3020012300101080006010841', { f:3, gh:3.9, st:3.3, par:.4, wall:'#e7dfcf', az:58, rest:'win', seed:23, mansard:'#45474b',
+    faces:[{ e:[-384.9,780.7,-394.3,765.8],
+      g:[['s',0.4,8.4,'PARIS BAGUETTE','#2a4580','#ffffff','#1f3f91'], ['s',8.8,15.6,'PARIS BAGUETTE','#2a4580','#ffffff','#1f3f91'], ['d',15.8,17.4]],
+      pil:[[0.2,.7,'#ebe3d1'],[8.6,.6,'#ebe3d1'],[15.7,.5,'#ebe3d1']],
+      fl:{2:{t:'rib', w:[[0.6,8.2],[9.0,15.4]], s:.12, h:.8, glass:'#6c8088', wall:'#2a4580'}, 3:{t:'pun', w:[[2.0,3.0],[7.0,9.6],[13.0,15.4]], s:.3, h:.82}},
+      sg:[[3,0.3,17.4,'PARIS BAGUETTE','#2a4580','#ffffff',.7]] },
+     { e:[-384.9,780.7,-398.4,789.3], g:[['s',0.4,4.5,'PARIS BAGUETTE','#2a4580','#ffffff','#1f3f91'], ['w',4.5,16]],
+      fl:{2:{t:'rib', w:[[0.6,4.2]], s:.12, h:.8, glass:'#6c8088', wall:'#2a4580'}, 3:{t:'pun', w:[[1.0,2.2],[6,7.2]], s:.3, h:.82}} }] });
+  // 유성보광당, 피자마루 건물: 011_233(Ose79zNrXJSSOWxG--owIA). 분홍빛 갈색 벽돌 타일 5층, 2층 검은 치과 간판 띠, 계단실 쪽 겹겹 돌출 간판.
+  handAt('addr-3020012300101080005010966', { f:5, gh:3.9, st:3.1, wall:'#a98171', fin:'brick', az:339, rest:'win', seed:25,
+    faces:[{ e:[-402.1,750.4,-419.6,757.1],
+      g:[['s',0.3,5.0,'유성보광당','#f3f1ec','#7a2a2a'], ['s',5.3,9.4,'Pizza maru','#1f1f21','#ffffff'], ['s',9.7,13.0,'어은닭강정 족발','#f1d22c','#c2272d'], ['d',13.2,15.0], ['s',15.3,18.4,'','#e9e6dc','#333','#5aa86a']],
+      up:{t:'pun', w:[[0.8,3.6],[5.6,8.6],[10.0,12.6],[15.4,17.6]], s:.25, h:.85, glass:'#536a6e'},
+      sg:[[2,0.3,9.4,'윤치과의원 T.862-2800','#2b2b2d','#ffffff',.9],[3,9.7,13.0,'윤치과','#3c4a78','#ffffff',.8],[4,9.7,13.0,'대덕부동산','#f2d21f','#1d1d1d',.85],[5,9.7,13.0,'경희대태권도','#3a73c4','#ffffff',.8]],
+      vs:[[9.6,2,5,'에이스입시','#3b3b3d','#ffffff']] }] });
+
+  // 구청 북쪽 긴 건물(지도 481321002, 50m): kaistside-w481320999-2_90(ClcDpdepJEmfZDhcN3jXTQ, 2026-11-11). 연한 청회색 모자이크 타일 4층,
+  // 1~2층 색 삼각형 벽화, 서쪽 끝 계단실 유리 세로 띠, 옥상 서쪽 태양광 판 지붕. 사진에 은행 간판은 보이지 않는다.
+  handAt('481321002', { f:4, gh:3.6, st:3.3, wall:'#b9c4cf', az:332, rest:'win', seed:31,
+    faces:[{ e:[-478.6,847.7,-434.0,823.9],
+      g:[['w',0,50.5]],
+      up:{t:'pun', w:[[2.4,5.2,.04,.98],[7,8.6],[10,11.6],[13,14.6],[16,17.6],[19.5,22.5,.04,.98],[24,25.6],[27,28.6],[30,31.6],[33,34.6],[36,37.6],[39,40.6],[42,43.6],[45,46.6]], s:.3, h:.8, glass:'#4f6b78'},
+      mural:[[0,50,0.2,3.6,.6],[0,50,3.6,4.5,.5,.9]] }],
+    extra(c, g) {
+      // 태양광 판 지붕: 서쪽 끝 위 기둥 넷과 남쪽으로 기운 판
+      const { e } = frontOf(c, [-478.6,847.7,-434.0,823.9]);
+      const y = g.roofY + g.par;
+      for (const u of [1, 9]) for (const o of [-.6, -4.6]) e.box(u, g.roofY, o, .14, 2.6, .14, '#6d7275', 'paint');
+      c.face([e.at(.5, y+1.7, .4), e.at(9.5, y+1.7, .4), e.at(9.5, y+.9, -5.4), e.at(.5, y+.9, -5.4)], '#2f3c52', 'panel');
+      c.face([e.at(9.5, y+1.7, .4), e.at(.5, y+1.7, .4), e.at(.5, y+.9, -5.4), e.at(9.5, y+.9, -5.4)], '#8a9096', 'paint');
+    } });
+  // 481321001: w481320999-1_180(mIH54DBqHoqTU11vrYUw_g). 북쪽 면 연회색 타일, 벽화, 1층 앞 실외기 셋, 서쪽 끝 철골 바깥 계단.
+  handAt('481321001', { f:4, gh:3.4, st:3.2, wall:'#c3c6c6', az:332, rest:'win', seed:33,
+    faces:[{ e:[-402.1,805.8,-425.0,818.6],
+      g:[['w',0,26.2]],
+      up:{t:'pun', w:[[1.5,4.5],[6,8.4],[10,12.6],[14.2,17.2]], s:.28, h:.8, glass:'#56656b'},
+      mural:[[0,19,0.2,3.4,.6],[0,19,3.4,4.3,.6,.9],[0,19,6.6,7.5,.5,.9]] }],
+    extra(c, g) {
+      const { e } = frontOf(c, [-402.1,805.8,-425.0,818.6]);
+      for (const u of [3, 5, 7]) kit.condenser(e, u, .1, .5, '#e6e6e2');
+      // 철골 바깥 계단: 층마다 참과 기울어진 계단판, 기둥
+      for (let f = 0; f < g.f; f++) {
+        const y = f ? g.gh + g.st*(f-1) : 0;
+        e.box(23.6, y + (f ? -.12 : 0), 2.0, 4.4, .12, 1.6, '#9aa1a3', 'paint');
+        if (f < g.f-1) c.face([e.at(21.6, y, 1.0), e.at(24.6, y + (f ? g.st : g.gh), 1.0), e.at(24.6, y + (f ? g.st : g.gh), .2), e.at(21.6, y, .2)], '#8d9496', 'paint');
+      }
+      for (const u of [21.5, 25.7]) e.box(u, 0, 2.0, .14, g.roofY + g.par, .14, '#8d9496', 'paint');
+    } });
+  // 유성구의회: 012_236, w481320999-3_270. 밝은 회백색 석재 판에 짙은 회색 금속판과 짙은 유리로 된 세로 구간(구청 쪽 모서리).
+  civicAt('481321000', { floors:4, gh:4.2, st:3.6, story:3.6, wall:'#dcdad4', stone:'#c9c7c0', glass:'#3e4a52', bay:3.3, win:.62, allReveal:true,
+    front:[-378.50, 838.60, -396.10, 805.80], az:242, entry:{u:0, w:4.2}, canopy:2.6, name:'유성구의회',
+    extra(c, F, roofY) {
+      // 남쪽 끝 짙은 유리 커튼월 세로 구간
+      F.box(2.2, 0, .25, 4.4, roofY + 1.1, .3, '#5a5a62', 'panel');
+      const [x,,z] = F.at(2.2, 0, .27); c.glazing(x, (4.2 + roofY)/2, z, 3.6, roofY - 4.6, '#4a5660', 'transom', F.n, false);
+    } });
+
+  // 490482862(대학로 225): 014_55(4Q9rdcQvzWXR-UCMAWnN8A). 5층, 층마다 띠창과 연청색 띠의 유리 입면, 1층 점포 다섯.
+  handAt('490482862', { f:5, gh:4.0, st:3.3, wall:'#a9c2d8', az:145, rest:'blank', seed:41,
+    faces:[{ e:[-265.3,843.1,-283.5,855.7],
+      g:[['s',0.9,7.0,'브레인게임존','#e4444c','#ffffff'], ['s',7.2,11.1,'어은왕만두김밥','#f3efe6','#c2272d','#c8463f'], ['s',11.3,14.2,'정관장','#c8232c','#ffffff'], ['d',14.4,15.6], ['s',15.8,22.0,'로로','#2a4f9b','#ffffff']],
+      up:{t:'rib', w:[[0.2,21.9]], s:.18, h:.86, glass:'#7d9fc4', pane:1.4},
+      sg:[[5,10,21.6,'라라휘트니스','#a9c2d8','#1f3f7a',.7]],
+      vs:[[0.4,2,4,'로로 학원','#8e2230','#ffffff']] },
+     { e:[-271.2,834.2,-265.3,843.1], g:[['d',0.5,2.2],['w',2.2,10.7]], up:{t:'rib', w:[[0.4,10.4]], s:.18, h:.86, glass:'#7d9fc4', pane:1.4} }] });
+  // 476612819: ks-rd-03_60, _95(aw3oT8m_AKEBQBU7Lq3skA, 2026-11-11). 단층, 짙은 회색 현무암 판석 벽, 낮은 가로 띠창, 서쪽 모서리 녹슨 강판 출입구.
+  handAt('476612819', { f:1, gh:4.9, par:.25, wall:'#7d8083', az:235, rest:'blank', seed:43,
+    faces:[{ e:[-323.3,750.5,-313.8,764.0], g:[['w',0,4.2],['x',4.2,16.0]] }, { e:[-323.3,750.5,-314.6,744.4], g:[['w',0,10.6]] }],
+    extra(c, g) {
+      const { e: S } = frontOf(c, [-323.3,750.5,-313.8,764.0]), { e: N, U } = frontOf(c, [-323.3,750.5,-314.6,744.4]);
+      const sw = frontOf(c, [-323.3,750.5,-313.8,764.0]).U;
+      // 낮은 띠창(유리에 길이 비친다)
+      const [a, b] = [sw(4.2), sw(16.0)].sort((p, q) => p-q);
+      wallSpan(S, a, b, 0, 4.9, [{u:(a+b)/2, w:b-a-.4, sill:.35, head:1.0}], '#7d8083', 'stone');
+      ribbon(S, a+.2, b-.2, .35, 1.0, '#8e9a9e', 2.2, .08);
+      // 모서리 출입구: 녹슨 강판 상자, 유리문, 짙은 차양
+      const [p, q] = [sw(0), sw(3.4)].sort((x, y) => x-y);
+      S.box((p+q)/2, 0, .3, q-p, 4.9, .3, '#6b4b39', 'panel');
+      const [x,,z] = S.at((p+q)/2, 0, .31); c.glazing(x, 1.15, z, (q-p)*.7, 2.2, '#3f4a4c', 'transom', S.n, false);
+      ledge(S, p, q, 2.6, .12, 1.3, '#3a3634');
+      const [r, t] = [U(0), U(3.0)].sort((x, y) => x-y);
+      N.box((r+t)/2, 0, .3, t-r, 4.9, .3, '#6b4b39', 'panel');
+      const [x2,,z2] = N.at((r+t)/2, 0, .31); c.glazing(x2, 3.4, z2, (t-r)*.8, 1.6, '#6c7a86', 'single', N.n, false);
+    } });
+  // 485817147(보보츠 건물): ks-rd-03_25. 흰 벽 4층, 2층 남색 BOBOTS 간판, 모서리 옆 청록 유리 계단실.
+  handAt('485817147', { f:4, gh:3.6, st:3.0, wall:'#ecebe6', az:235, rest:'win', seed:45,
+    faces:[{ e:[-336.5,731.3,-329.8,741.0],
+      g:[['s',0.4,4.2,'콘트라','#2b2b2d','#ffffff'], ['d',4.5,6.2], ['s',6.5,11.6,'기시맹','#f4f3ee','#333333']],
+      up:{t:'pun', w:[[0.8,2.6],[3.4,5.2],[7.0,10.6]], s:.25, h:.85},
+      sg:[[2,6.2,11.6,'BOBOTS Pizza & Coffee','#24356e','#ffffff',1.0]] },
+     { e:[-319.3,740.0,-323.1,742.6], g:[['s',0.2,4.4,'BOBOTS','#24356e','#ffffff','#24356e']],
+      up:{t:'pun', w:[[0.6,1.4,.02,.98],[1.8,4.0]], s:.25, h:.85, glass:'#6fb3ad'} }] });
 
   for (const [osm, r] of Object.entries(DATA)) if (!area['osm:'+osm]) area['osm:'+osm] = town(r);
 })();
