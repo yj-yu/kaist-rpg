@@ -25,7 +25,7 @@
     for (const p of (K.D && K.D.poi) || []) if (p.t === "traffic_signals" && p.c) nodes.push({ x: p.c[0], z: p.c[1], junction: true });
     const W = Kit.writer(), rgb = Kit.rgb;
     const C = { pole: rgb("#7f8a8f"), dark: rgb("#2b2f31"), base: rgb("#5d6467"), visor: rgb("#1e2224") };
-    const sites = [], lamps = [], poles = [];
+    const sites = [], lamps = [], poles = [], stops = [];
     for (const n of nodes) {
       if (!drivable(n.x, n.z)) continue;
       // 차도 방향: 가장 길게 이어지는 축.
@@ -43,6 +43,8 @@
         let d = 0; while (d < 16 && drivable(n.x + nx * side * d, n.z + nz * side * d)) d += .5;
         if (d >= 16 || d < 2) continue;
         const sx = nx * side, sz = nz * side; // 차도 가운데에서 이 쪽 보도로
+        // 정지선: 이 쪽 차로(진행 방향 (sz,-sx))를 가로질러 횡단보도 4.5m 앞. 교차로 한가운데 신호는 제외.
+        if (!n.junction) stops.push({ x: n.x - sz * 4.5, z: n.z + sx * 4.5, sx, sz, from: .25, to: d - .3 });
         const px = n.x + sx * (d + .7), pz = n.z + sz * (d + .7);
         if (poles.some(q => Math.hypot(q[0] - px, q[1] - pz) < 5)) continue;
         if (K.buildingAt && K.buildingAt(px, pz)) continue;
@@ -115,6 +117,24 @@
     paint(); group.add(inst);
     let acc = 0;
     K.onFrame(dt => { acc += dt; if (acc < .25) return; acc = 0; paint(); });
+    if (stops.length) {
+      const pos = [], idx = [];
+      for (const q of stops) {
+        const tx = q.sz, tz = -q.sx, hw = .225; // 진행 방향(선 두께 방향)
+        const base = pos.length / 3;
+        for (const [u, w] of [[q.from, -1], [q.to, -1], [q.to, 1], [q.from, 1]]) {
+          const x = q.x + q.sx * u + tx * w * hw, z = q.z + q.sz * u + tz * w * hw;
+          const r = K.roadAt(x, z), y = (r && Number.isFinite(r.surfaceY) ? r.surfaceY : K.hAt(x, z)) + .03;
+          pos.push(x, y, z);
+        }
+        idx.push(base, base + 2, base + 1, base, base + 3, base + 2, base, base + 1, base + 2, base, base + 2, base + 3);
+      }
+      const sg = new T.BufferGeometry();
+      sg.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); sg.setIndex(idx); sg.computeBoundingSphere();
+      const line = new T.Mesh(sg, new T.MeshBasicMaterial({ color: 0xe9e9e2, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      line.name = "traffic-lights-stoplines"; line.renderOrder = 1;
+      group.add(line);
+    }
     K.scene.add(group);
     K.trafficLights = { group, sites, phase: i => phase(sites[i]) };
   }
