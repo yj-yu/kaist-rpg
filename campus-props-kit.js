@@ -96,4 +96,23 @@
     }
     return out;
   };
+  // 가장 가까운 길(보행로와 차도) 위의 점. {s, px, pz, d} 또는 null
+  let ways = null;
+  P.nearestWay = function (K, x, z, types) {
+    const list = types ? P.segments(K, types) : (ways || (ways = P.segments(K, ["footway", "pedestrian", "path", "service", "residential", "unclassified", "tertiary", "secondary", "primary", "living_street"])));
+    let best = null, bd = Infinity;
+    for (const s of list) {
+      const t = Math.max(0, Math.min(s.L, (x - s.ax) * s.ux + (z - s.az) * s.uz));
+      const d = (s.ax + s.ux * t - x) ** 2 + (s.az + s.uz * t - z) ** 2;
+      if (d < bd) { bd = d; best = { s, px: s.ax + s.ux * t, pz: s.az + s.uz * t, d: Math.sqrt(d) }; }
+    }
+    return best;
+  };
+  // 소품 앞(+z)이 가장 가까운 길을 바라보는 yaw. 길 위거나 너무 멀면 길과 나란히.
+  P.facing = function (K, x, z, types) {
+    const w = P.nearestWay(K, x, z, types);
+    if (!w) return 0;
+    if (w.d < .2 || w.d > 40) return Math.atan2(w.s.ux, w.s.uz);
+    return Math.atan2(w.px - x, w.pz - z);
+  };
 })();

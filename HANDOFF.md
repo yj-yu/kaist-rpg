@@ -25,6 +25,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-props-kit.js` | 소품 공용 도구 `window.KaistProps`: 정점색 조각 합치기, 캠퍼스 안 판정, 카메라 주변만 InstancedMesh에 채우는 `near()` |
 | `campus-bike-parking.js` | OSM 자전거 주차 면과 점에 거치대와 세워 둔 자전거. 그리기 호출 2번(InstancedMesh), 카메라 주변(휴대폰 110m, 그 밖 190m)만 채움. 충돌 없음 |
 | `campus-street-furniture.js` | 보행로 벤치(55m 간격, 휴대폰 85m)와 휴지통, OSM recycling 자리 분리수거함 네 통, OSM smoking_area 표지와 재떨이. 그리기 호출 3번 |
+| `campus-bus-shelters.js` | OLEV 셔틀 정류장 표지 옆과 캠퍼스 안 OSM bus_stop에 쉼터(지붕, 유리벽, 의자). 첫 프레임에 셔틀 노선을 읽어 만든다. 그리기 호출 2번 |
 | `content/lore.json` | 로어 자료. `true`(출처 있는 사실)와 `tale`(지어낸 이야기), 건물 번호 `d` 또는 좌표 `c`에 붙인다. 출처 정리는 `docs/CONTENT.md` |
 | `campus.json` | 지도 자료(tools/build_campus.py 생성물, 손으로 고치지 않음) |
 | `tools/site.json` | 학교 설정: 원점, 범위(bbox), 캠퍼스 경계 OSM id |

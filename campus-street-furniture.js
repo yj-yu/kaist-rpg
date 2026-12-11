@@ -39,23 +39,7 @@ window.KRPG.onBuilt(K => {
       }
     }
   }
-  // 보행로 방향을 모르는 점은 가장 가까운 길 방향을 쓴다.
-  const allWays = P.segments(K, ["footway", "pedestrian", "path", "service", "residential", "unclassified", "tertiary", "secondary", "living_street"]);
-  function nearestWay(x, z) {
-    let best = null, bd = Infinity;
-    for (const s of allWays) {
-      const t = Math.max(0, Math.min(s.L, (x - s.ax) * s.ux + (z - s.az) * s.uz));
-      const d = (s.ax + s.ux * t - x) ** 2 + (s.az + s.uz * t - z) ** 2;
-      if (d < bd) { bd = d; best = { s, px: s.ax + s.ux * t, pz: s.az + s.uz * t, d: Math.sqrt(d) }; }
-    }
-    return best;
-  }
-  // 길을 등지지 않고 길을 바라보는 방향. 길이 없으면 남쪽.
-  function facing(x, z) {
-    const w = nearestWay(x, z);
-    if (!w || w.d < .2 || w.d > 40) return w ? Math.atan2(w.s.ux, w.s.uz) : 0;
-    return Math.atan2(w.px - x, w.pz - z);
-  }
+  const facing = (x, z) => P.facing(K, x, z);
   const centroid = p => { let x = 0, z = 0; for (const q of p) { x += q[0]; z += q[1]; } return [x / p.length, z / p.length]; };
   const spots = t => [
     ...(D.poi || []).filter(p => p.t === t && p.c).map(p => p.c),
