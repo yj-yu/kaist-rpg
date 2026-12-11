@@ -13,7 +13,7 @@
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
   const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-  const NEEDS = { fishCatch: ["🎣 물고기 한 마리", "🎣 Catch a fish"], lecture: ["📚 강의 한 번", "📚 Attend a lecture"], gig: ["💼 알바 한 번", "💼 Work a gig"], labGame: ["🧪 연구실 놀이 한 판", "🧪 Play a lab game"], busRide: ["🚌 시내버스 한 번", "🚌 Ride a city bus"], legend: ["👻 괴담 하나 확인", "👻 Check a legend"] };
+  const NEEDS = { cardDuel: ["🃏 인물 카드 한판", "🃏 Play a card duel"], escort: ["🚶 친구와 같이 걷기", "🚶 Walk with a friend"], courierDone: ["📦 시내 배달 한 건", "📦 Make a city delivery"], gathering: ["🍻 친구 모임 열기", "🍻 Host a gathering"], fishCatch: ["🎣 물고기 한 마리", "🎣 Catch a fish"], lecture: ["📚 강의 한 번", "📚 Attend a lecture"], gig: ["💼 알바 한 번", "💼 Work a gig"], labGame: ["🧪 연구실 놀이 한 판", "🧪 Play a lab game"], busRide: ["🚌 시내버스 한 번", "🚌 Ride a city bus"], legend: ["👻 괴담 하나 확인", "👻 Check a legend"] };
 
   K.onBuilt(() => {
     let D = null;
