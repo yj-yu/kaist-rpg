@@ -31,6 +31,8 @@
  const V=(x,y,z)=>new T.Vector3(x,y??x,z??x);
  const PROP=qs.get("avatarprop")==="real"?null:[[/^Head$/,V(1.28)],[/^UpperLeg[LR]$/,V(1.1,.95,1.1)],[/^UpperArm[LR]$/,V(1.12,1,1.12)]];
  const reshape=inst=>{for(const [b,v] of inst.shape)b.scale.copy(v);};
+ // 공중: 점프 동작이 없어 달리기를 다리 벌린 순간(한 주기 .8초 중 .2 또는 .6)에 멈춰 도약 자세로 쓴다(허공에서 다리를 젓지 않게)
+ const airPose=(inst,on)=>{const a=inst.actions?.run;if(!a)return;if(!on){inst.airT=undefined;return;}inst.airT??=(a.time%.8)<.4?.2:.6;a.time=inst.airT;a.setEffectiveTimeScale(0);};
  const tick=(inst,dt)=>{restoreSeat(inst);restoreStride(inst);restoreLookHead(inst);inst.mixer.update(dt);reshape(inst);stride(inst);if(inst.lookAt!==undefined)lookHead(inst,dt);hatHair(inst);outerShell(inst);};
  // 발 미끄러짐 줄이기. 원본 걷기, 달리기 동작은 한 주기에 발이 1.2m/s, 2.8m/s(여자 몸 .94, 2.2)만큼만 땅을 민다.
  // 게임 속도(걷기 7.5, 달리기 14)를 따라가도록 빠르기를 올리고, 빠를수록 허벅지와 무릎 흔들림을 키워 보폭을 늘린다.
@@ -1031,7 +1033,7 @@
     // Restore the classic proxy after a failed recolor; do not throw out of the frame callback.
     try{paint(r.inst,look);r.lookKey=k;}
     catch(e){undress(host);backOffDress(host,look,e);return;}}}
-   play(r.inst,clip,rate,host,clip==="death"?.22:0);tick(r.inst,dt);sit(r.inst,clip==="death"?0:seat);
+   play(r.inst,clip,rate,host,clip==="death"?.22:0);if(r.kind==="peer"&&typeof airPose==="function")airPose(r.inst,!!host.userData.avatarAirborne&&clip==="run");tick(r.inst,dt);sit(r.inst,clip==="death"?0:seat);
   }
   function animateCrowd(r,dt){
    const p=r.obj,w=r.inst.wrapper;
@@ -1096,7 +1098,7 @@
       if(idle>5){if(!(idle<player.glanceAt)){player.glanceAt=idle+3+Math.random()*2;player.glance=player.glance?0:(Math.random()<.5?-.75:.75);}
        if(player.glance){const a=P.yaw+player.glance;player.lookAt=lookPlayer.set(P.pos.x+Math.sin(a)*6,P.pos.y+1.55,P.pos.z+Math.cos(a)*6);}}
       else player.glanceAt=0;}
-     play(player,clip,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,clip==="death"?0:seatAmount(playerHost));
+     play(player,clip,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);if(typeof airPose==="function")airPose(player,P.jumping&&clip==="run");tick(player,dt);sit(player,clip==="death"?0:seatAmount(playerHost));
      // 뛰면서 돌면 도는 쪽으로 몸을 살짝 기울인다(발 기준, 최대 약 8도)
      if(w){let dy=P.yaw-(player.lastYaw??P.yaw);dy=Math.atan2(Math.sin(dy),Math.cos(dy));player.lastYaw=P.yaw;
       const want=clip==="run"&&!P.jumping?Math.max(-.14,Math.min(.14,-.035*v*dy/Math.max(dt,1e-3))):0;w.rotation.z+=(want-w.rotation.z)*Math.min(1,dt*6);}}
