@@ -425,6 +425,7 @@
     }
     return out;
   }
+  const CORRIDOR_SPECIES = { broadleaf: 0, ginkgo: 1, pine: 2, cherry: 3, zelkova: 4, metasequoia: 5, plane: 6, fringe: 7, maple: 8 };
   function speciesFor(s, lines, names, ground) {
     // street 층이 도로 이름(n)을 주면 이름으로 정한다.
     const name = names?.[s.road.id];
@@ -501,13 +502,16 @@
     for (const s of st.list) {
       const prof = s.prof;
       if (!prof.tree || prof.bridge || prof.motorway || !s.runs.length) continue;
+      // 거리뷰로 조사한 구간 자료(KaistDaejeonCorridors)가 있으면 그 수종, 간격, 쪽을 쓴다.
+      const ct = prof.corridor?.trees;
       const h0 = S.hash(s.road.p[0][0], s.road.p[0][1], 11);
-      if (h0 < (prof.rank <= 2 ? .3 : .05)) continue;
-      const sp = speciesFor(s, lines, street?.n, ground);
-      const spacing = sp === 6 ? 10 : sp === 5 ? 7 : 8;
+      if (!ct && h0 < (prof.rank <= 2 ? .3 : .05)) continue;
+      const sp = ct && ct.species in CORRIDOR_SPECIES ? CORRIDOR_SPECIES[ct.species] : speciesFor(s, lines, street?.n, ground);
+      const spacing = ct?.spacing > 3 ? ct.spacing : sp === 6 ? 10 : sp === 5 ? 7 : 8;
       const phase = (spacing - ((s.road.offset || 0) % spacing)) % spacing;
       const off = prof.half + Math.min(1.1, Math.max(.7, prof.sidewalk * .3));
-      for (const side of [-1, 1]) {
+      const sides = ct?.side === "left" ? [-1] : ct?.side === "right" ? [1] : [-1, 1];
+      for (const side of sides) {
         S.along(s, side * off, spacing, (x, z, dx, dz) => {
           if (!inTile(x, z) || !outside(x, z)) return;
           for (const j of junctions) if (Math.hypot(j.x - x, j.z - z) < j.radius + 9) return;

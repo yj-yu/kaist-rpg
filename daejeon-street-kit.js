@@ -29,12 +29,20 @@
     if (bridge) sidewalk = Math.min(sidewalk, 1.8);
     // Raised planted median on wide urban arterials (대덕대로, 계룡로, 한밭대로 등), painted
     // double centre line otherwise.
-    const median = !motorway && !bridge && rank >= 3 && width >= 20 ? (width >= 30 ? 3 : 2) : 0;
+    let median = !motorway && !bridge && rank >= 3 && width >= 20 ? (width >= 30 ? 3 : 2) : 0;
+    // Surveyed corridor data (street view, OSM lanes) overrides the estimates.
+    // window.KaistDaejeonCorridors.forRoad(id) → {lanes (per direction), median:{type,width},
+    // sidewalk:{width,paving}, trees:{species,spacing,side}, lamp, brt, underpass, elevated}
+    const corridor = window.KaistDaejeonCorridors?.forRoad?.(road.id) || null;
+    if (corridor?.sidewalk && Number.isFinite(corridor.sidewalk.width)) sidewalk = clamp(corridor.sidewalk.width, 0, 8);
+    if (corridor?.median && Number.isFinite(corridor.median.width))
+      median = corridor.median.type === "none" ? 0 : clamp(corridor.median.width, 0, 12);
     // Lanes of about 3.3 m per direction after the median and gutters.
-    const perDir = Math.max(1, Math.round((width / 2 - median / 2 - .35) / 3.3));
-    const lanes = motorway ? Math.max(2, 2 * Math.round(width / 7.2)) : width >= 6.2 ? 2 * perDir : 1;
+    const perDir = corridor?.lanes > 0 ? corridor.lanes : Math.max(1, Math.round((width / 2 - median / 2 - .35) / 3.3));
+    const lanes = motorway && !(corridor?.lanes > 0) ? Math.max(2, 2 * Math.round(width / 7.2)) : width >= 6.2 || corridor?.lanes ? 2 * perDir : 1;
+    const tree = corridor?.trees ? corridor.trees.side !== "none" && sidewalk >= 1.5 : sidewalk >= 2.5;
     return { type, rank, width, half: width / 2, sidewalk, median, lanes, bridge, motorway,
-      tree: sidewalk >= 2.5, lit: rank >= 2 };
+      tree, lit: corridor?.lamp ? corridor.lamp !== "none" : rank >= 2, corridor };
   }
 
   // Polyline runs with cumulative distance.
