@@ -1,5 +1,34 @@
 /* Source-reviewed street elevations. Distances are estimates relative to mapped outlines. */
 window.KaistDaejeonPhotoFacades = Object.freeze({
+  "kr:71:266:16": {
+    source:"https://www.nsac.or.kr/archives/space/L00014",
+    streetView:{date:"2026-04-21",lat:36.366568,lon:127.382864,pan:64},
+    front:[-.99985,.01704], frontAt:[1985.25,366.2],
+    panels:[
+      [0,1,0,11,.031,0xc2bcb0],[.25,.70,.16,4.6,.065,0x747d79],
+      [.69,.77,.3,3.0,.062,0x48463d],[.83,.98,.32,7,.072,0x748280]
+    ],
+    grids:[[0,1,0,11,16,17,.978,.980,.044,0xc7c0b4],
+      [.25,.70,.16,4.6,1,24,.996,.45,.081,0x808680]],
+    canopy:[0,1,6.1,2.1,0xc39654],
+    faces:[
+      {at:[1985.25,366.2]},
+      {at:[2011.75,433.05],panels:[[0,1,0,11,.030,0xb1a89d]],
+        grids:[[0,1,.12,10.96,23,25,.985,.91,.045,0xbeb6aa],
+          [.05,.95,1.45,8.1,21,2,.40,.50,.069,0x4f6269]],canopy:null}
+    ]
+  },
+  "kr:71:266:12": {
+    source:"https://mapcarta.com/W32660186",
+    streetView:{date:"2026-04-21",lat:36.366727,lon:127.384900,pan:90},
+    front:[-.95171,.307], frontAt:[2177.8,358.25],
+    panels:[
+      [0,1,0,22.5,.035,0xc8c1b5],[.17,.82,.21,5.3,.062,0x697d82],
+      [0,1,0,.20,.070,0x6f6b64]
+    ],
+    grids:[[0,1,.2,22.49,14,24,.977,.986,.048,0xc0b9af],
+      [.172,.818,.23,5.29,1,26,.99,.47,.076,0x7b9093]]
+  },
   "kr:63:282:68": {
     streetView:{date:"2026-10-26",lat:36.292696,lon:127.336791,pan:347},
     front:[0,1], frontAt:[-2183.05,8529.2],
