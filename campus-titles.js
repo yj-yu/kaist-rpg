@@ -55,6 +55,8 @@
     ["souv1", "u", ["기념품 수집가", "Souvenir Collector"], ["대전 기념품 6종", "Collect 6 Daejeon souvenirs"], "souv", 6],
     ["souv2", "l", ["대전 기념품 도감 완성", "Daejeon Souvenir Master"], ["대전 기념품 12종 모두", "Collect all 12 Daejeon souvenirs"], "souv", 12],
     ["gear", "c", ["장비 갖춘 카이스트인", "Fully Equipped"], ["장비 칸 셋 모두 채우기", "Fill all three gear slots"], "gearFull", 1],
+    ["reg1", "u", ["단톡방 인기인", "Group Chat Star"], ["단골 친구 5명", "Have 5 regular friends"], "regFriends", 5],
+    ["reg2", "r", ["밥 약속 장인", "Meal Plan Master"], ["친구와 밥 5번", "Eat with friends 5 times"], "meals", 5],
     ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
     // 숨은 칭호
     ["miss", "u", ["물고기와 친구", "Friend of the Fish"], null, "fishMiss", 10, 1],
@@ -101,6 +103,8 @@
     K.on("dailyComplete", () => bump("daily"));
     K.on("levelup", e => setMax("level", e?.level || 0));
     K.on("labGame", () => setMax("labStamp", Object.keys(K.labgames?.state?.stamp || {}).length));
+    K.on("regularLevel", () => { const R2 = K.regulars; if (R2) setMax("regFriends", R2.list().filter(i => R2.level(i) >= 3).length); });
+    K.on("regularMeal", () => setMax("meals", K.regulars?.state?.meals || 0));
     K.on("souvenir", () => setMax("souv", Object.keys(K.bag?.state?.souv || {}).length));
     K.on("bagEquip", () => setMax("gearFull", Object.keys(K.bag?.state?.eq || {}).length >= 3 ? 1 : 0));
     K.on("bondLevel", () => { const B = K.bonds, ids = Object.keys(K.specials?.state?.met || {}); if (!B) return; setMax("friends", ids.filter(i => B.level(i) >= 1).length); setMax("bestf", ids.filter(i => B.level(i) >= 3).length); setMax("relKnown", B.edges().filter((_, i) => B.known(i)).length); });
