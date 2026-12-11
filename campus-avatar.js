@@ -984,8 +984,9 @@
     const reported=r.obj.pose?.speed,pace=Number.isFinite(reported)?Math.abs(reported):r.speed;
     [clip,rate]=gaitOf(r.inst,pace>9?r.speed:Math.min(r.speed,9),pace>9,pace);
    }
-   else if(r.speed>4.2){clip="run";rate=Math.min(1.5,Math.max(.85,r.speed/9));}
-   else if(r.speed>.35){clip="walk";rate=Math.min(1.5,Math.max(.7,r.speed/4));}
+   // 캠퍼스 사람들도 실제 이동 속도에 맞춘 빠르기와 보폭(예전 고정 나눗셈은 천천히 걷는 사람 발이 미끄러졌다)
+   else if(r.speed>4.2){clip="run";rate=gaitRate(r.inst,"run",r.speed,.85,1.6);}
+   else if(r.speed>.35){clip="walk";rate=gaitRate(r.inst,"walk",r.speed,.7,1.9);}
    if(r.kind==="peer"){const look=lookOf(r),k=JSON.stringify(look);if(k!==r.lookKey){
     if(!sameParts(look,r.inst.parts)){undress(host);return;}
     // Restore the classic proxy after a failed recolor; do not throw out of the frame callback.
@@ -1003,8 +1004,8 @@
    if(p.prone>0)clip="death";else if(p.impact||(p.flinch>0&&!K.ambient?.replica(p)))clip="hit";
    // Replicas render the synchronized netJab; host-local windup can remain frozen after authority changes.
    else if(p.jabbing||(p.windup>0&&!K.ambient?.replica(p)))clip="punchR";
-   else if(r.speed>3.6){clip="run";rate=Math.min(1.4,Math.max(.85,r.speed/8));}
-   else if(r.speed>.25){clip="walk";rate=Math.min(1.5,Math.max(.7,r.speed/2.4));}
+   else if(r.speed>3.6){clip="run";rate=gaitRate(r.inst,"run",r.speed/(p.stature||1),.85,1.6);}
+   else if(r.speed>.25){clip="walk";rate=gaitRate(r.inst,"walk",r.speed/(p.stature||1),.7,1.9);}
    play(r.inst,clip,rate);tick(r.inst,dt);
   }
   K.avatarCrowd=person=>!!person.avatarDressed;
@@ -1026,8 +1027,17 @@
    wrapNet();
    if(player){
     if(P.mesh!==playerHost)attachPlayer();
+    // 운전석: 차 안에서는 플레이어 몸이 감춰지고 차가 예전 네모 인형을 앉힌다. 그 인형 대신 내 캐릭터를 운전석에 앉힌다.
+    // 문 닫는 동안(transition)부터. 손님으로 탄 차(passenger)는 운전석 인형이 기사라 그대로 둔다.
+    const V=K.vehicles,car=V?.passenger?null:V?.active||V?.transition?.vehicle,seat=car?.mesh?.userData?.seat;
+    if(car&&seat&&car.type!=="shuttle"&&car.occupant?.visible&&player.wrapper&&(car.mode==="player"||V.transition?.vehicle===car&&V.transition.phase==="close")){
+     if(player.seatCar!==car){if(player.seatCar)for(const c of player.seatCar.occupant?.children||[])c.visible=true;player.seatCar=car;car.mesh.add(player.wrapper);fit(player,1.75/Math.max(.001,car.mesh.scale.y));}
+     for(const c of car.occupant.children)c.visible=false;
+     const w=player.wrapper;w.position.set(seat.x,seat.y-1.6-player.minY*w.scale.y,seat.z);w.rotation.set(0,0,0);
+     play(player,"idle",1);tick(player,dt);sit(player,1);
+    }else if(player.seatCar){for(const c of player.seatCar.occupant?.children||[])c.visible=true;player.seatCar=null;attachPlayer(player);}
     const name=playerFrameClip(dt,!!playerHost?.visible);
-    if(playerHost&&playerHost.visible){
+    if(playerHost&&playerHost.visible&&!player.seatCar){
      playerHost.userData.figure.visible=false;
      const v=Math.abs(P.speed),[clip,speed]=P.jumping?[name,.75]:name==="run"||name==="walk"?gaitOf(player,v,name==="run"):[name,1];
      play(player,clip,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,clip==="death"?0:seatAmount(playerHost));

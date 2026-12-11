@@ -13,7 +13,13 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForSelector('#transit button[data-to="yuseong-center"]');
   await page.screenshot({ path: `${out}/transit.png` });
   const w0 = await page.evaluate(() => KRPG.wallet.balance());
-  const r = await page.evaluate(() => KRPG.transit.ride("yuseong-center"));
+  const rides0 = await page.evaluate(() => KRPG.transit.state.rides);
+  const [r, duplicate] = await page.evaluate(() => Promise.all([
+    KRPG.transit.ride("yuseong-center"),
+    KRPG.transit.ride("yuseong-center")
+  ]));
+  if (duplicate.ok || duplicate.why !== "busy") throw Error("duplicate ride " + JSON.stringify(duplicate));
+  if (await page.evaluate(() => KRPG.transit.state.rides) !== rides0 + 1) throw Error("duplicate arrival");
   if (!r.ok) throw Error("ride " + JSON.stringify(r));
   const s = await page.evaluate(() => ({ p: [KRPG.player.pos.x, KRPG.player.pos.z], w: KRPG.wallet.balance(), seen: KRPG.transit.state.seen }));
   if (Math.hypot(s.p[0] + 1663.5, s.p[1] - 1835.5) > 130) throw Error("pos " + s.p);

@@ -173,6 +173,6 @@
     }
     if (K.addButton) K.addButton("bonds", "🤝", L("인맥", "Network"), () => open());
     try { K.dock?.assign?.("bonds", "me"); } catch (e) {}
-    K.bonds = { open, score, level, give, scene, sceneReady, introduce, edges, known, load, add, LV, GIFTS, get state() { return S; } };
+    K.bonds = { open, score, level, give, likes: id => D?.likes?.[id] || [], scene, sceneReady, introduce, edges, known, load, add, LV, GIFTS, get state() { return S; } };
   });
 })();
