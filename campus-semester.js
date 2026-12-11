@@ -43,6 +43,7 @@
     townfolk: { ev: "townfolk", pts: 20, ic: "🏘️", n: ["대전 동네 이웃 돕기", "Help a Daejeon neighbor"] },
     busScene: { ev: "busScene", pts: 8, ic: "🚌", n: ["버스에서 생긴 일", "Bus moments"] },
     rival: { ev: "rivalDuel", pts: 15, ic: "😼", n: ["라이벌 대결", "Rival duels"] },
+    bday: { ev: "birthdayWish", pts: 25, ic: "🎂", n: ["생일 축하", "Birthday wishes"] },
     hangout: { ev: "hangout", pts: 30, ic: "📅", n: ["단짝과 시내 약속", "Hang out in the city"] },
     bond: { ev: "bondLevel", pts: 30, ic: "🤝", n: ["우정 단계 오르기", "Deepen a friendship"] },
     outing: { ev: "outingDone", ok: e => e?.first, pts: 60, ic: "🗺️", n: ["나들이 이야기 완료", "Finish an outing story"] },
