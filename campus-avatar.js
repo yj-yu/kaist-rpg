@@ -1085,13 +1085,21 @@
      const v=Math.abs(P.speed),[clip,speed]=P.jumping?[name,.75]:name==="run"||name==="walk"?gaitOf(player,v,name==="run"):[name,1];
      // 걸터앉기(K.avatar.perch={y: 앉는 면 높이}, 벤치 등): 다리를 접고 골반이 그 높이에 오게 몸을 내린다
      const perch=K.avatar?.perch,w=player.wrapper,base=w?-player.minY*w.scale.y:0;
-     if(perch&&clip==="idle"&&w){player.perched=true;w.position.y=base;play(player,"idle",1,playerHost);tick(player,dt);sit(player,1);
+     if(perch&&clip==="idle"&&w){player.perched=true;w.position.y=base;w.rotation.z=0;play(player,"idle",1,playerHost);tick(player,dt);sit(player,1);
       const hip=player.bones.UpperLegL;if(hip){w.updateMatrixWorld(true);const y=hip.getWorldPosition(sv).y;w.position.y=base+(perch.y+.07-y)/Math.max(.001,playerHost.scale.y);}}
      else{if(player.perched){player.perched=false;w.position.y=base;}
      // 서 있거나 천천히 걸을 때 5m 안 사람(입힌 인물, 친구)을 바라본다
      {let best=null,bd=5;if(P.speed<4&&!K.vehicles?.active&&typeof dressed!=="undefined")for(const rec of dressed.values()){if(rec.kind==="crowd"||!rec.host)continue;rec.host.getWorldPosition(scratch);const d=Math.hypot(scratch.x-P.pos.x,scratch.z-P.pos.z);if(d<bd){bd=d;best=rec;}}
-      player.lookAt=best?lookPlayer.copy(best.host.getWorldPosition(scratch)).setY(scratch.y+1.55):null;}
-     play(player,clip,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,clip==="death"?0:seatAmount(playerHost));}
+      player.lookAt=best?lookPlayer.copy(best.host.getWorldPosition(scratch)).setY(scratch.y+1.55):null;
+      // 아무도 없이 5초 넘게 가만히 서 있으면 가끔 두리번거린다(3~5초마다 왼쪽, 앞, 오른쪽)
+      const idle=player.idleT=clip==="idle"&&P.speed<.05&&!best&&!player.perched&&!player.seatCar?(player.idleT||0)+dt:0;
+      if(idle>5){if(!(idle<player.glanceAt)){player.glanceAt=idle+3+Math.random()*2;player.glance=player.glance?0:(Math.random()<.5?-.75:.75);}
+       if(player.glance){const a=P.yaw+player.glance;player.lookAt=lookPlayer.set(P.pos.x+Math.sin(a)*6,P.pos.y+1.55,P.pos.z+Math.cos(a)*6);}}
+      else player.glanceAt=0;}
+     play(player,clip,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,clip==="death"?0:seatAmount(playerHost));
+     // 뛰면서 돌면 도는 쪽으로 몸을 살짝 기울인다(발 기준, 최대 약 8도)
+     if(w){let dy=P.yaw-(player.lastYaw??P.yaw);dy=Math.atan2(Math.sin(dy),Math.cos(dy));player.lastYaw=P.yaw;
+      const want=clip==="run"&&!P.jumping?Math.max(-.14,Math.min(.14,-.035*v*dy/Math.max(dt,1e-3))):0;w.rotation.z+=(want-w.rotation.z)*Math.min(1,dt*6);}}
     }
    }
    if((choose-=dt)<=0){choose=.4;
