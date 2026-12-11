@@ -3,6 +3,7 @@
   "use strict";
 
   const CELL = 32;
+  const WINDOW_CROSSING_METRES = 24;
   const NEAR_ENTER_METRES = 180, NEAR_LEAVE_METRES = 220;
   const roofColors = {housing:0xb39c89, apartment:0xc1c4ba, shop:0xbaafa1, civic:0xa9bac1, utility:0x9ba6ab};
   const cellKey = (x,z) => Math.floor(x/CELL)+","+Math.floor(z/CELL);
@@ -345,7 +346,16 @@
     }
     function update(x,z){
       if(stopped || !Number.isFinite(x+z))return;
-      const center=cellAt(x,z), now=performance.now();
+      const now=performance.now();
+      let center=cellAt(x,z);
+      // The adjacent tile is already resident and promoted near this boundary.
+      // Retain the window until the player moves into it, avoiding strip eviction on a turn.
+      if(center && lastCell && (center.tx!==lastCell.tx || center.tz!==lastCell.tz)){
+        const b=byKey.get(lastCell.tx+","+lastCell.tz)?.bounds;
+        if(b && byKey.has(center.tx+","+center.tz) &&
+           x>=b[0]-WINDOW_CROSSING_METRES && x<b[2]+WINDOW_CROSSING_METRES &&
+           z>=b[1]-WINDOW_CROSSING_METRES && z<b[3]+WINDOW_CROSSING_METRES)center=lastCell;
+      }
       if(center?.tx===lastCell?.tx && center?.tz===lastCell?.tz && Math.hypot(x-lastX,z-lastZ)<20 && now<retryAt)return;
       lastCell=center;lastX=x;lastZ=z;retryAt=Infinity;
       const candidates=[];
