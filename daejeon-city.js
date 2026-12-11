@@ -115,11 +115,17 @@
       }
       const xs = axis(tx * size, campus[0], campus[2]), zs = axis(tz * size, campus[1], campus[3]);
       const xyz = [], colors = [], faces = [], color = new T.Color();
-      const colorsByCover = {10:0x648852,20:0x90a071,30:0xa0aa76,40:0xa7a178,50:0xa4a097,60:0xad9977,80:0x557f96,90:0x7e9c81};
+      // ESA WorldCover classes. Built-up (50) is the asphalt, concrete and roof mix seen between Daejeon
+      // buildings, not bare beige; daejeon-ground-layer.js draws mapped lawns, lots and fields on top.
+      const colorsByCover = {10:0x557a45,20:0x7d8c5a,30:0x8f9866,40:0x958c68,60:0xa0957c,80:0x4d6f80,90:0x6f8a6c};
+      const builtUp = [0x85847f,0x7a7a77,0x8e8c86,0x807e78];
       for (const z of zs) for (const x of xs) {
-        const y = hAt(x,z);
+        const y = hAt(x,z), land = coverAt(x,z);
         xyz.push(x,y,z);
-        color.setHex(colorsByCover[coverAt(x,z)] ?? (y + BASE > 210 ? 0x778e59 : 0x9eab80));
+        const v = Math.sin(x*12.9898+z*78.233)*43758.5453, r = v - Math.floor(v);
+        color.setHex(land === 50 ? builtUp[Math.floor(r*builtUp.length)] :
+          colorsByCover[land] ?? (y + BASE > 210 ? 0x6c8650 : 0x8f9a6c));
+        if (land !== 50) color.multiplyScalar(.95 + .1*r);
         colors.push(color.r,color.g,color.b);
       }
       for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
@@ -133,7 +139,22 @@
       geo.setAttribute("color", new T.Float32BufferAttribute(colors,3));
       geo.setIndex(faces);
       geo.computeVertexNormals();
-      const mesh = new T.Mesh(geo, new T.MeshStandardMaterial({vertexColors:true,roughness:1}));
+      // One shared material for every tile; world-space grain breaks up the 25 m colour grid.
+      if (!ground.material) {
+        const m = ground.material = new T.MeshStandardMaterial({vertexColors:true,roughness:1});
+        m.userData.shared = true;
+        m.onBeforeCompile = sh => {
+          sh.vertexShader = "varying vec2 vGroundW;\n" + sh.vertexShader.replace("#include <begin_vertex>",
+            "#include <begin_vertex>\nvGroundW=(modelMatrix*vec4(position,1.)).xz;");
+          sh.fragmentShader = "varying vec2 vGroundW;\n" +
+            "float dgh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n" +
+            "float dgn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dgh(i),dgh(i+vec2(1,0)),f.x),mix(dgh(i+vec2(0,1)),dgh(i+vec2(1,1)),f.x),f.y);}\n" +
+            sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+            float nearG=1.-smoothstep(60.,240.,length(vViewPosition));
+            diffuseColor.rgb*=.88+.2*dgn(vGroundW*.07)+.1*dgn(vGroundW*.45)*nearG+.06*(dgn(vGroundW*3.1)-.5)*nearG;`);
+        };
+      }
+      const mesh = new T.Mesh(geo, ground.material);
       mesh.name = "daejeon-ground";
       mesh.receiveShadow = !!K.renderer.shadowMap.enabled;
       return mesh;
