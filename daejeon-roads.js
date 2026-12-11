@@ -5,7 +5,7 @@
 
   const BRIDGE = 1;
   // Both source abutments connect to published, at-grade approaches.
-  const measuredSpans = new Set(["kr:r:79:272:36", "kr:r:79:274:8"]);
+  const measuredSpans = new Set(["kr:r:79:272:36", "kr:r:79:274:8", "kr:r:79:274:10", "kr:r:79:274:12"]);
   const auditedBridge = road => road.sourceFlags === BRIDGE && measuredSpans.has(road.id);
   const CELL = 24;
   const MAX_SPAN = 8;
