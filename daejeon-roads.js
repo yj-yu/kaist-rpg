@@ -373,7 +373,9 @@ float rdN(vec2 p) {
   const onBorder = p => [p[0], p[1]].some(v => Math.abs(v / 500 - Math.round(v / 500)) < 2e-5);
 
   // ---------------------------------------------------------------- main
-  window.KaistDaejeonRoads = function (K, tileRoads, hAt, detail) {
+  // Walk-out city renderer (daejeon-city.js). KaistDaejeonRoads below stays the single-ribbon
+  // renderer that the ?city= stream mode and its bridge tests share.
+  window.KaistDaejeonStreetRoads = function (K, tileRoads, hAt, detail) {
     const Street = window.KaistDaejeonStreet, T = K.T;
     const detailed = detail !== false && detail !== "low";
     const campus = K.bounds || [0, 0, 0, 0];
@@ -818,7 +820,7 @@ float rdN(vec2 p) {
     };
   }
 
-  window.KaistDaejeonRoads.kit = { groundModel, clip, subtract, area, centroid, bbox, material, writer, colors, SURF };
+  window.KaistDaejeonStreetRoads.kit = { groundModel, clip, subtract, area, centroid, bbox, material, writer, colors, SURF };
 })();
 
 /* Legacy single-ribbon road data, kept for the ?city=<district> stream mode
@@ -1082,6 +1084,19 @@ float rdN(vec2 p) {
     } };
   }
 
+  window.KaistDaejeonRoads = function (K, tileRoads, hAt, detail) {
+    const T = K.T, {positions, colors, at} = roadData(T, tileRoads, hAt, detail);
+    const mesh = new T.Group();
+    mesh.name = "daejeon-roads";
+    if (positions.length) {
+      const geometry = new T.BufferGeometry();
+      geometry.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+      geometry.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
+      geometry.computeVertexNormals();
+      mesh.add(new T.Mesh(geometry, new T.MeshStandardMaterial({ vertexColors: true, roughness: .96 })));
+    }
+    return {mesh, at};
+  };
   // District tiles batch these same vertices and use the same triangle intersections.
   window.KaistDaejeonRoads.roadData = roadData;
   window.KaistDaejeonRoads.auditedBridge = auditedBridge;

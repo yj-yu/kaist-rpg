@@ -345,7 +345,10 @@
 
     // 1단계: 바닥 모양, 땅 높이, 찾기 격자
     const sites = [];
-    for (const b of tileBuildings) {
+    // 구역 스레드의 건물별 덮어쓰기 등록부(daejeon-models.js, PR #124): 높이, 층수 고침과 손 모델.
+    const models = window.KaistDaejeonModels;
+    for (const source of tileBuildings) {
+      const b = models ? models.adjust(source) : source;
       const p = polygon(b.p, true);
       if (!p.length || !Number.isFinite(b.h) || b.h <= 0) continue;
       const holes = (b.holes || []).map(ring => polygon(ring, false)).filter(ring => ring.length);
@@ -414,8 +417,21 @@
     }
 
     // 2단계: 유형별 외벽, 지붕, 옥상
+    // 등록부 모델은 정점마다 색(tint)을 넘긴다. 무늬 없는 단색 칸으로 같은 버퍼에 쌓는다.
+    const modelOut = models && {
+      index: out.index,
+      vertex(x, y, z, nx, ny, nz, tint) {
+        if (tint) out.style([tint.r, tint.g, tint.b]);
+        return out.vertex(x, y, z, nx, ny, nz);
+      },
+    };
+    const modelPalette = hex => { const [r, g, bb] = color(hex); return { r, g, b: bb }; };
     for (const { building, outer, grade } of sites) {
       const { b, p, holes, base, top } = building;
+      if (models) {
+        const modelTop = models.build(b, { out: modelOut, palette: modelPalette, p, grade, base, detail, hAt });
+        if (modelTop) { building.top = modelTop; building.ty = "model"; building.model = true; continue; }
+      }
       const seed = hash(String(b.id)), r = k => ((seed >>> k) & 255) / 255;
       const area = areaOf(p), f = frame(p, area);
       const meta = metaById.get(b.id), cplx = complexById.get(b.id);

@@ -235,7 +235,7 @@
         mesh.name = "daejeon-tile-" + name;
         const land = ground(tx,tz);
         const buildings = window.KaistDaejeonBuildings(K,data.b,hAt,detail,data.s);
-        const roads = window.KaistDaejeonRoads(K,data.r,hAt,detail);
+        const roads = (window.KaistDaejeonStreetRoads || window.KaistDaejeonRoads)(K,data.r,hAt,detail);
         if (land) mesh.add(land);
         mesh.add(buildings.mesh,roads.mesh);
         if (active.has(name)) dispose(active.get(name));
