@@ -96,6 +96,7 @@
       const d = ensure(); if (!d.open) d.showModal();
       d.replaceChildren(head("🔭 " + P(c.n)));
       const info = el("p", "sub", L("모양을 기억하세요...", "Memorize the shape..."));
+      const nextStar = L("고리로 표시된 별에서 다음 별을 눌러 이으세요.", "From the ringed star, tap the next star in the pattern.");
       const cv = el("canvas"); cv.width = 540; cv.height = 360;
       const row = el("div", "row"); row.append(btn(L("다른 별자리", "Another one"), open), btn(L("닫기", "Close"), () => d.close()));
       d.append(info, cv, row);
@@ -113,16 +114,21 @@
         for (let i = 0; i < upto; i++) { const p = uniq[order[i]]; i ? g.lineTo(p[0] * W, p[1] * H) : g.moveTo(p[0] * W, p[1] * H); }
         g.stroke();
         uniq.forEach((p, i) => { const lit = !game.show && order.slice(0, game.k).includes(i); g.fillStyle = lit ? "#ffd75e" : "#e8f0ff"; g.beginPath(); g.arc(p[0] * W, p[1] * H, lit ? 6 : 4.5, 0, 7); g.fill(); });
+        if (!game.show && game.k < order.length) {
+          const p = uniq[order[game.k - 1]];
+          g.strokeStyle = "#ffe696"; g.lineWidth = 2;
+          g.beginPath(); g.arc(p[0] * W, p[1] * H, 10, 0, Math.PI * 2); g.stroke();
+        }
       }
       draw();
-      game.tm = setTimeout(() => { if (!game || game.c !== c) return; game.show = false; info.textContent = L("첫 별부터 순서대로 눌러 이으세요. 노란 별에서 시작해요.", "Tap the stars in order. Start from the yellow one."); draw(); }, 2000);
+      game.tm = setTimeout(() => { if (!game || game.c !== c) return; game.show = false; info.textContent = nextStar; draw(); }, 2000);
       cv.addEventListener("pointerdown", e => {
         if (!game || game.c !== c || game.show || game.k >= order.length) return;
         const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
         let best = -1, bd = .06;
         uniq.forEach((p, i) => { const dd = Math.hypot((p[0] - x) * 1.5, p[1] - y); if (dd < bd) { bd = dd; best = i; } });
         if (best < 0 || best === order[game.k - 1]) return;
-        if (best === order[game.k]) { game.k++; draw(); if (game.k >= order.length) finish(c, info); }
+        if (best === order[game.k]) { game.k++; info.textContent = nextStar; draw(); if (game.k >= order.length) finish(c, info); }
         else { game.miss++; info.textContent = game.miss > 2 ? L("구름이 끼었다. 다시 해 보자.", "Clouds rolled in. Try again.") : L(`그 별이 아니에요 (${game.miss}/2)`, `Not that star (${game.miss}/2)`); if (game.miss > 2) { game.k = order.length; } }
       });
     }
