@@ -9,7 +9,7 @@ module.exports = async ({browser, base, out}) => {
     await page.route("**/minimap-fixture", route => route.fulfill({
       contentType:"text/html",
       body:'<canvas width="320" height="160"></canvas>' +
-        ["three.min.js","daejeon-buildings.js","daejeon-roads.js","daejeon-city.js"]
+        ["three.min.js","daejeon-building-kit.js","daejeon-buildings.js","daejeon-roads.js","daejeon-street-kit.js","daejeon-city.js"]
           .map(file => '<script src="'+file+'"></script>').join("")
     }));
     await page.goto(base + "minimap-fixture");

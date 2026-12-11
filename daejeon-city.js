@@ -55,7 +55,9 @@
         if (index.schema !== 1 || index.tileSize !== 500 || terrain.step !== 25 ||
             campus.some((edge, i) => Math.abs(edge - index.preservedBounds[i]) > .001))
           throw Error("Daejeon index and campus map disagree");
-        const pixels = await raster(asset(terrain.file), terrain.cols, terrain.rows);
+        // terrain.rev changes when the grid is re-flattened without repacking tiles.
+        const pixels = await raster(new URL(terrain.file + "?v=" + index.version + (terrain.rev ? "-" + terrain.rev : ""), root),
+          terrain.cols, terrain.rows);
         if (index.cover) cover = await raster(asset(index.cover), terrain.cols, terrain.rows)
           .catch(e => { console.warn("Daejeon land cover unavailable", e); return null; });
         if (index.storefronts) {
@@ -66,6 +68,8 @@
             storefronts = window.KaistDaejeonStorefronts.create(K,group,fontURL);
           } catch (e) { console.warn("Daejeon storefronts unavailable", e); }
         }
+        // 거리뷰 구간 자료(daejeon-corridors.js)가 있으면 도로 단면을 짓기 전에 기다린다.
+        await Promise.resolve(window.KaistDaejeonCorridors?.ready).catch(e => console.warn("Daejeon corridors unavailable", e));
         dataKeys = new Set(index.keys);
         elevation = Float32Array.from({length:terrain.cols * terrain.rows}, (_, i) =>
           ((pixels[i * 4] * 256 + pixels[i * 4 + 1]) - 32768) / 10 - BASE);
@@ -115,11 +119,17 @@
       }
       const xs = axis(tx * size, campus[0], campus[2]), zs = axis(tz * size, campus[1], campus[3]);
       const xyz = [], colors = [], faces = [], color = new T.Color();
-      const colorsByCover = {10:0x648852,20:0x90a071,30:0xa0aa76,40:0xa7a178,50:0xa4a097,60:0xad9977,80:0x557f96,90:0x7e9c81};
+      // ESA WorldCover classes. Built-up (50) is the asphalt, concrete and roof mix seen between Daejeon
+      // buildings, not bare beige; daejeon-ground-layer.js draws mapped lawns, lots and fields on top.
+      const colorsByCover = {10:0x557a45,20:0x7d8c5a,30:0x8f9866,40:0x958c68,60:0xa0957c,80:0x4d6f80,90:0x6f8a6c};
+      const builtUp = [0x85847f,0x7a7a77,0x8e8c86,0x807e78];
       for (const z of zs) for (const x of xs) {
-        const y = hAt(x,z);
+        const y = hAt(x,z), land = coverAt(x,z);
         xyz.push(x,y,z);
-        color.setHex(colorsByCover[coverAt(x,z)] ?? (y + BASE > 210 ? 0x778e59 : 0x9eab80));
+        const v = Math.sin(x*12.9898+z*78.233)*43758.5453, r = v - Math.floor(v);
+        color.setHex(land === 50 ? builtUp[Math.floor(r*builtUp.length)] :
+          colorsByCover[land] ?? (y + BASE > 210 ? 0x6c8650 : 0x8f9a6c));
+        if (land !== 50) color.multiplyScalar(.95 + .1*r);
         colors.push(color.r,color.g,color.b);
       }
       for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
@@ -133,7 +143,22 @@
       geo.setAttribute("color", new T.Float32BufferAttribute(colors,3));
       geo.setIndex(faces);
       geo.computeVertexNormals();
-      const mesh = new T.Mesh(geo, new T.MeshStandardMaterial({vertexColors:true,roughness:1}));
+      // One shared material for every tile; world-space grain breaks up the 25 m colour grid.
+      if (!ground.material) {
+        const m = ground.material = new T.MeshStandardMaterial({vertexColors:true,roughness:1});
+        m.userData.shared = true;
+        m.onBeforeCompile = sh => {
+          sh.vertexShader = "varying vec2 vGroundW;\n" + sh.vertexShader.replace("#include <begin_vertex>",
+            "#include <begin_vertex>\nvGroundW=(modelMatrix*vec4(position,1.)).xz;");
+          sh.fragmentShader = "varying vec2 vGroundW;\n" +
+            "float dgh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n" +
+            "float dgn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dgh(i),dgh(i+vec2(1,0)),f.x),mix(dgh(i+vec2(0,1)),dgh(i+vec2(1,1)),f.x),f.y);}\n" +
+            sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
+            float nearG=1.-smoothstep(60.,240.,length(vViewPosition));
+            diffuseColor.rgb*=.88+.2*dgn(vGroundW*.07)+.1*dgn(vGroundW*.45)*nearG+.06*(dgn(vGroundW*3.1)-.5)*nearG;`);
+        };
+      }
+      const mesh = new T.Mesh(geo, ground.material);
       mesh.name = "daejeon-ground";
       mesh.receiveShadow = !!K.renderer.shadowMap.enabled;
       return mesh;
@@ -141,9 +166,13 @@
 
     function dispose(tile) {
       group.remove(tile.mesh);
+      for (const extra of Object.values(tile.extras || {})) {
+        try { extra?.dispose?.(); } catch (e) { console.warn("Daejeon tile layer dispose", e); }
+      }
+      // Layers mark shared geometry and materials with userData.shared.
       tile.mesh.traverse(mesh => {
-        mesh.geometry?.dispose();
-        mesh.material?.dispose();
+        if (!mesh.geometry?.userData?.shared) mesh.geometry?.dispose();
+        for (const m of [].concat(mesh.material || [])) if (!m.userData?.shared) m.dispose();
       });
     }
 
@@ -230,6 +259,13 @@
           const extra = window.KaistDaejeonModels?.extras?.(tx,tz,index.tileSize) || [];
           if (extra.length) data.b = data.b.concat(extra.filter(building => !footprintMask.overlapsBuilding(building.p)));
         }
+        // Extra tile layers (KaistDaejeonLayers) may fetch their own per-tile data.
+        const layers = window.KaistDaejeonLayers || [];
+        const layerData = current?.layerData || {};
+        await Promise.all(layers.filter(l => l.load && !(l.name in layerData)).map(l =>
+          Promise.resolve().then(() => l.load({K,tx,tz,key:name,root,detail})).catch(e => {
+            console.warn("Daejeon layer data", l.name, name, e); return null;
+          }).then(v => { layerData[l.name] = v; })));
         const turn = nextMesh.then(() => new Promise(resolve => requestAnimationFrame(resolve)));
         nextMesh = turn;
         await turn;
@@ -237,14 +273,23 @@
         mesh.name = "daejeon-tile-" + name;
         const land = ground(tx,tz);
         const buildings = window.KaistDaejeonBuildings(K,data.b,hAt,detail,data.s,index.terrain.step);
-        const roads = window.KaistDaejeonRoads(K,data.r,hAt,detail);
+        const roads = (window.KaistDaejeonStreetRoads || window.KaistDaejeonRoads)(K,data.r,hAt,detail);
         if (land) mesh.add(land);
         mesh.add(buildings.mesh,roads.mesh);
         if (active.has(name)) dispose(active.get(name));
         const boards = storefronts && data.s
           ? window.KaistDaejeonStorefronts.attach(data.s,buildings.buildings,hAt) : [];
         const spill = current?.spill ?? minimapSpill(tx,tz,buildings.buildings);
-        const tile = {tx,tz,data,detail,mesh,buildings,roads,storefronts:boards,mini:current?.mini,spill};
+        const tile = {tx,tz,data,detail,mesh,buildings,roads,storefronts:boards,mini:current?.mini,spill,layerData,extras:{}};
+        for (const layer of layers) {
+          try {
+            const built = layer.build({K,T,tile,tx,tz,data,detail,hAt,roads,buildings,extra:layerData[layer.name],
+              size:index.tileSize,campus,outside});
+            if (!built) continue;
+            if (built.mesh) mesh.add(built.mesh);
+            tile.extras[layer.name] = built;
+          } catch (e) { console.warn("Daejeon layer failed", layer.name, name, e); }
+        }
         active.set(name,tile);
         if (!current) invalidateSpill(spill);
         failures.delete(name);
@@ -337,6 +382,9 @@
         return;
       }
       if (credit) credit.hidden = !outside(x,z);
+      for (const layer of window.KaistDaejeonLayers || []) {
+        if (layer.update) try { layer.update({K,active,now,player:K.player}); } catch (e) { console.warn("Daejeon layer update", layer.name, e); }
+      }
       storefronts?.update(K.player.pos,active,now);
       const wanted = nearby(x,z,K.mobile ? 2 : 3);
       const keep = new Set(wanted.map(tile => tile.key));
