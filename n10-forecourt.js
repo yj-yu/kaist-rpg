@@ -110,7 +110,12 @@ window.KRPG.onBuilt(K => {
     place(x, z);
     add(new T.CylinderGeometry(.06, .08, 4.3, 8), "#1d2023", 0, 2.15, 0); add(new T.CylinderGeometry(.14, .16, .3, 8), "#1d2023", 0, .15, 0);
     bar([-.55, 4.1, 0], [.55, 4.1, 0], .05, "#1d2023");
-    for (const [gx, gy] of [[-.55, 4.32], [0, 4.55], [.55, 4.32]]) { bar([gx, 4.1, 0], [gx, gy - .18, 0], .04, "#1d2023"); add(new T.SphereGeometry(.2, 10, 8), "#f4f1e4", gx, gy, 0); }
+    for (const [gx, gy] of [[-.55, 4.32], [0, 4.55], [.55, 4.32]]) {
+      bar([gx, 4.1, 0], [gx, gy - .18, 0], .04, "#1d2023");
+      // A flared socket joins the narrow arm to the globe, with its rim below the glass.
+      add(new T.CylinderGeometry(.105, .045, .075, 10), "#41464a", gx, gy - .198, 0);
+      add(new T.SphereGeometry(.2, 10, 8), "#f4f1e4", gx, gy, 0);
+    }
     blocks.push([x - .2, z - .2, x + .2, z + .2]);
   })(-56, -435.2);
 
