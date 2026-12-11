@@ -7,7 +7,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from audit_daejeon_chunks import check
-from daejeon_road_components import RoadComponents
+from daejeon_road_components import GroundEntryComponents, RoadComponents
 
 CITY = "content/daejeon/"
 
@@ -74,10 +74,7 @@ def build(staging, pilot, output, priority_audit=None, boundary_notices=None):
         full["coverage"]["municipalSource"] = "SGIS/vuski boundary, see verification/boundary-sources.md"
     notices = (pilot / "ATTRIBUTION.md").read_bytes()
     graph = RoadComponents()
-    ground = RoadComponents()
-    places = json.loads((pilot / "destinations.json").read_bytes())["places"]
-    entry_ids = {place["roadId"] for place in places}
-    entry_roads = {}
+    ground = GroundEntryComponents(json.loads((pilot / "destinations.json").read_bytes())["places"])
     sums = []
     output.parent.mkdir(parents=True, exist_ok=True)
     temp = output.with_suffix(output.suffix + ".tmp")
@@ -98,8 +95,7 @@ def build(staging, pilot, output, priority_audit=None, boundary_notices=None):
             inventory.update(f"{digest(data)}  {name}\n".encode())
             roads = json.loads(data)["r"]
             graph.add_tile(name, roads)
-            ground.add_tile(name, (road for road in roads if road["sourceFlags"] == 0))
-            entry_roads.update((r["id"], r) for r in roads if r["id"] in entry_ids)
+            ground.add_tile(name, roads)
             write(CITY + name, data)
         full["coverage"]["geometrySha256"] = inventory.hexdigest()
         write(CITY + "manifest.json", encode(full))
@@ -114,7 +110,7 @@ def build(staging, pilot, output, priority_audit=None, boundary_notices=None):
         entry_report = {
             "sourceRevision": full["sourceRevision"], "geometrySha256": inventory.hexdigest(),
             "excludedFlaggedRuns": len(graph.parents) - len(ground.parents),
-            **ground.entry_groups(places, entry_roads),
+            **ground.entry_report(),
         }
         write("verification/entry-ground-components.json", encode(entry_report))
         write("verification/SHA256SUMS", "".join(sums).encode())

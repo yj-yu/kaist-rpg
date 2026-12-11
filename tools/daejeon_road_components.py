@@ -53,13 +53,33 @@ class RoadComponents:
             "otherRuns": len(self.parents) - counts[station], "otherRunsByTile": off_component,
         }
 
-    def entry_groups(self, places, entry_roads):
+
+class GroundEntryComponents(RoadComponents):
+    """Keep graded structures out of the graph used for published district entries."""
+
+    def __init__(self, places):
+        super().__init__()
+        self.places = places
+        self.entry_ids = {place["roadId"] for place in places}
+        self.entry_roads = {}
+
+    def add_tile(self, filename, roads):
+        def ground_roads():
+            for road in roads:
+                if road["id"] in self.entry_ids:
+                    self.entry_roads[road["id"]] = road
+                if road["sourceFlags"] == 0:
+                    yield road
+        super().add_tile(filename, ground_roads())
+
+    def entry_report(self):
         """Report only components containing a declared, verified entry vertex."""
+        places = self.places
         groups = {}
         for place in sorted(places, key=lambda p: p["id"]):
             rid = place["roadId"]
             point = [place["x"], place["z"]]
-            road = entry_roads.get(rid)
+            road = self.entry_roads.get(rid)
             if road is None or road["sourceFlags"] != 0 or point not in road["p"]:
                 raise ValueError(f"{place['id']}: expected a stored ground-road vertex on {rid} at {point}")
             component = self.root(rid)
@@ -81,7 +101,7 @@ class RoadComponents:
         return {
             "method": "Join only sourceFlags == 0 runs at identical stored (x,z) vertices in game metres. "
                       "Each entry coordinate must be a vertex on its declared roadId.",
-            "limitations": "Bounds enclose component vertices. Datasets may omit junction vertices. "
+            "limitations": "boundsXZ lists the minimum x,z then maximum x,z of stored vertices. Junction vertices may be missing. "
                            "Shared coordinates alone do not establish grade, pedestrian access or a playable route.",
             "sourceGroundRuns": len(self.parents), "groundComponents": len(counts),
             "entries": len(places), "entryComponents": len(groups),
