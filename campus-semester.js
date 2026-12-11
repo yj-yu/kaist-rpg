@@ -51,6 +51,7 @@
     tour: { ev: "tourStop", pts: 10, ic: "🎫", n: ["시티 투어 정류장", "City tour stops"] },
     food: { ev: "foodStamp", pts: 10, ic: "🍲", n: ["동네 음식 맛보기", "Taste local food"] },
     market: { ev: "marketBuy", pts: 6, ic: "🧺", n: ["장날, 야시장 장보기", "Shop at markets"] },
+    friendweb: { ev: "friendWeb", pts: 30, ic: "🫂", n: ["이어 준 인연", "Friendships you started"] },
     cards: { ev: "cardDuel", pts: 8, ic: "🃏", n: ["인물 카드 대결", "Card duels"] },
     noteerrand: { ev: "noteDelivered", pts: 10, ic: "✉️", n: ["쪽지 심부름", "Note deliveries"] },
     gathering: { ev: "gathering", pts: 25, ic: "🍻", n: ["친구 모임", "Friends' gatherings"] },

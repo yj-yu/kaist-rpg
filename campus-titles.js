@@ -78,6 +78,7 @@
     ["tour1", "u", ["투어 완주러", "Tour Finisher"], ["시티 투어 코스 3개 완주", "Finish 3 city tours"], "tourDone", 3],
     ["market1", "r", ["흥정의 달인", "Haggling Master"], ["장터에서 10번 사기", "Buy 10 times at markets"], "marketBuy", 10],
     ["pass1", "r", ["대전 교통 패스", "Daejeon Transit Pass"], ["탈것 여섯 중 다섯 타 보기", "Ride five of six transit modes"], "passDone", 1],
+    ["web1", "r", ["인연 제조기", "Matchmaker of Friends"], ["모임에서 만난 두 사람을 친구로 5쌍", "Turn 5 gathering pairs into friends"], "friendWeb", 5],
     ["card1", "u", ["카드 수집가", "Card Collector"], ["인물 카드 12장 모으기", "Collect 12 cards"], "cards", 12],
     ["card2", "r", ["캠퍼스 카드왕", "Campus Card Champ"], ["카드 대결 15번 이기기", "Win 15 card duels"], "cardWin", 15],
     ["note1", "u", ["캠퍼스 우체부", "Campus Postie"], ["쪽지 심부름 10번", "Deliver 10 notes"], "noteDelivered", 10],
@@ -134,6 +135,7 @@
     K.on("clubMeet", () => bump("clubMeet"));
     K.on("townfolkIntro", () => bump("townIntro"));
     K.on("friendStory", () => bump("friendStory"));
+    K.on("friendWeb", () => bump("friendWeb"));
     K.on("cardNew", () => setMax("cards", Object.keys(K.cards?.state?.got || {}).length));
     K.on("cardDuel", () => setMax("cardWin", K.cards?.state?.win || 0));
     K.on("noteDelivered", () => bump("noteDelivered"));
