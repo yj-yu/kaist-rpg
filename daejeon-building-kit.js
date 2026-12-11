@@ -243,8 +243,50 @@
       for (let i = 0; i < 2; i++) win(14 + i * 60, 18, 40, 76, { cols: 1, rows: 2, frame: "#4b5155", t: 3, sill: false, top: "#8d9ea8", bottom: "#4a5964" });
       R(0, 104, S, 24, grey(244)); R(0, 104, S, 2, grey(200));
     });
+    // 1층 가게 변형. 셰이더가 1층 띠를 1~2칸짜리 가게로 나누고 가게마다 이 가운데 하나와 간판 띠 색을 고른다.
+    // 위 28px는 간판 띠(포인트색), 아래는 거리뷰에서 흔한 한국 상가 1층(유리문, 진열창, 셔터, 계단실 입구)을 일반화한 그림.
+    const fascia = () => { R(0, 0, S, 26, "#b4b4b4", "a"); R(0, 26, S, 3, "#2a2d30", "f"); };
+    cell("storeDoor", () => {
+      fascia(); R(0, 29, S, 99, "#3b4044", "f");
+      glass(4, 33, 40, 80, "#c9d6dc", "#6f8593"); glass(84, 33, 40, 80, "#c9d6dc", "#6f8593");
+      glass(50, 33, 28, 95, "#b9c8d0", "#5d717d"); R(63, 33, 2, 95, "#3b4044", "f"); R(58, 74, 2, 14, "#d9d9d2", "f"); R(68, 74, 2, 14, "#d9d9d2", "f");
+      R(0, 113, 46, 15, "#6f6c68", "f"); R(82, 113, 46, 15, "#6f6c68", "f");
+    });
+    cell("storeCafe", () => {
+      fascia(); R(0, 29, S, 99, "#5b3e2b", "f");
+      glass(5, 34, 118, 90, "#e4d2b4", "#8a6a4c");
+      for (let x = 44; x < S; x += 40) R(x, 34, 3, 90, "#5b3e2b", "f");
+      R(5, 92, 118, 3, "#5b3e2b", "f"); R(14, 100, 26, 14, "#c9b08a", "f"); R(60, 104, 40, 10, "#a8865f", "f");
+    });
+    cell("storeMart", () => {
+      fascia(); R(0, 29, S, 99, "#33383c", "f");
+      glass(4, 33, 120, 88, "#d4e0e4", "#8fa3ad");
+      const posters = ["#e53935", "#fdd835", "#1e88e5", "#43a047", "#fb8c00", "#f4f4f0"];
+      for (let i = 0; i < 5; i++) R(8 + i * 24, 40 + (i % 2) * 6, 18, 24, posters[(i * 7) % posters.length], "f");
+      for (let y = 78; y < 118; y += 12) R(4, y, 120, 3, "#9aa3a6", "f");
+      R(0, 121, S, 7, "#6e6b67", "f");
+    });
+    cell("storeLobby", () => {
+      fascia(); tile(16, 12, 214); R(0, 26, S, 3, "#2a2d30", "f");
+      win(12, 42, 50, 46, { cols: 2, frame: "#b8bcbd", t: 3 });
+      R(78, 36, 42, 92, "#4a4f53", "f"); glass(82, 40, 34, 88, "#b8c6ce", "#5b6e7a"); R(98, 40, 2, 88, "#4a4f53", "f");
+      R(76, 30, 46, 5, "#8a9093", "f");
+    });
+    cell("storeHalf", () => {
+      fascia(); R(0, 29, S, 99, "#8f9497", "f");
+      glass(6, 33, 116, 40, "#c2cfd6", "#6c8290");
+      for (let y = 75; y < S; y += 5) R(0, y, S, 2, "#a9aeb1", "f");
+      R(0, 29, 6, 99, "#5c6164", "f"); R(122, 29, 6, 99, "#5c6164", "f");
+    });
+    cell("storeStripe", () => {
+      fascia(); R(0, 29, S, 99, "#3b4044", "f");
+      for (let x = 0; x < S; x += 16) R(x, 29, 8, 14, "#c8423a", "f"), R(x + 8, 29, 8, 14, "#f2efe8", "f");
+      R(0, 43, S, 3, "#8c2f2a", "f");
+      glass(5, 48, 82, 76, "#cdd8dc", "#728896"); glass(92, 48, 32, 80, "#b0c0c9", "#5c6f7c");
+    });
     // 동 번호 글자 0~9, 동
     const glyphStart = N * 6;
+    if (painters.length > glyphStart) throw Error("facade atlas full");
     while (painters.length < glyphStart) cell("_" + painters.length, () => plain());
     for (let g = 0; g < 11; g++) cell("glyph" + g, () => {
       c.fillStyle = "#fff"; c.textAlign = "center"; c.textBaseline = "middle";
@@ -290,11 +332,15 @@
       shader.uniforms.facadeAtlas = { value: texture };
       shader.uniforms.facadeNight = night;
       shader.uniforms.facadeGlass = { value: GLASS.map(g => new T.Vector3(...g)) };
+      // 1층 가게 나누기: 원래 가게 칸(store, store2, shutter)과 고를 변형, 간판 띠 색
+      shader.uniforms.facadeShopSrc = { value: new T.Vector3(CELL.store, CELL.store2, CELL.shutter) };
+      shader.uniforms.facadeShops = { value: ["store", "store2", "storeDoor", "storeCafe", "storeMart", "storeLobby", "storeStripe", "storeHalf"].map(n => CELL[n]) };
+      shader.uniforms.facadeSigns = { value: [0x1f4e9c, 0xc62828, 0x2e7d32, 0xf6c026, 0xf4f2ea, 0x5e2a84, 0x00838f, 0xe65100].map(h => new T.Color(h)) };
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nattribute vec3 facAccent;\nattribute vec2 facUv;\nattribute vec4 facInfo;\nvarying vec3 vFacAccent;\nvarying vec2 vFacUv;\nflat varying vec4 vFacInfo;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvFacAccent=facAccent;vFacUv=facUv;vFacInfo=facInfo;");
       shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform sampler2D facadeAtlas;\nuniform float facadeNight;\nuniform vec3 facadeGlass[8];\nvarying vec3 vFacAccent;\nvarying vec2 vFacUv;\nflat varying vec4 vFacInfo;")
+        .replace("#include <common>", "#include <common>\nuniform sampler2D facadeAtlas;\nuniform float facadeNight;\nuniform vec3 facadeGlass[8];\nuniform vec3 facadeShopSrc;\nuniform float facadeShops[8];\nuniform vec3 facadeSigns[8];\nvarying vec3 vFacAccent;\nvarying vec2 vFacUv;\nflat varying vec4 vFacInfo;")
         .replace("#include <color_fragment>", `#include <color_fragment>
   float fGlass = 0.0, fLit = 0.0;
   vec3 vLitTint = vec3(1.0);
@@ -302,6 +348,23 @@
   if (fMode > 0.5) {
     vec2 fuv = vFacUv;
     float cellI = fMode > 1.5 ? vFacInfo.x : (fuv.y >= 1.0 ? vFacInfo.x : vFacInfo.y);
+    // 1층 가게 띠: 건물마다 1~2칸짜리 가게로 나누고 가게마다 다른 앞모습, 간판 띠 색, 사이 기둥.
+    vec3 signC = vFacAccent;
+    float pier = 0.0, upper = step(1.0, fuv.y);
+    if (fMode < 1.5 && upper < 0.5 && (abs(cellI - facadeShopSrc.x) < 0.5 || abs(cellI - facadeShopSrc.y) < 0.5 || abs(cellI - facadeShopSrc.z) < 0.5)) {
+      float seed = vFacInfo.z;
+      float wu = 1.0 + step(0.45, fract(seed * 0.1373));
+      float ux = fuv.x + floor(fract(seed * 0.531) * 4.0);
+      float unit = floor(ux / wu);
+      float hu = fract(sin(unit * 12.9898 + seed * 0.731) * 43758.5453);
+      float hs = fract(hu * 9.173);
+      bool oldShutter = abs(cellI - facadeShopSrc.z) < 0.5;
+      cellI = oldShutter && hs < 0.45 ? facadeShopSrc.z : facadeShops[int(hu * 7.99)];
+      signC = hs < 0.72 ? facadeSigns[int(fract(hu * 5.31) * 7.99)] : vFacAccent;
+      float within = ux - unit * wu;
+      pier = step(within, 0.045) + step(wu - 0.045, within);
+      fuv.x = within;
+    }
     vec2 f = fract(fuv);
     vec2 cxy = vec2(mod(cellI, 8.0), floor(cellI / 8.0 + 0.01));
     vec2 auv = vec2(cxy.x + 0.02 + f.x * 0.96, cxy.y + 0.02 + (1.0 - f.y) * 0.96) / 8.0;
@@ -313,13 +376,23 @@
       if (tx.a < 0.5) discard;
     } else {
       float a = tx.a;
-      vec3 c = a > 0.83 ? tx.rgb * vColor : a > 0.5 ? tx.rgb * vFacAccent : tx.rgb;
+      vec3 c = a > 0.83 ? tx.rgb * vColor : a > 0.5 ? tx.rgb * signC : tx.rgb;
+      if (pier > 0.5) { c = vColor * 0.86; a = 1.0; }
+      // 빗물 자국과 밑동 때: 벽 칸에만 살짝(창 아래 세로 줄, 1층 아래쪽)
+      if (a > 0.83) {
+        float col = floor(fuv.x * 5.0) + vFacInfo.z * 3.1;
+        float streak = step(0.62, fract(sin(col * 78.233) * 43758.5453)) * (1.0 - f.y) * 0.07;
+        c *= 1.0 - streak - (1.0 - upper) * (1.0 - smoothstep(0.0, 0.18, f.y)) * 0.12;
+      }
       if (a < 0.17) {
         fGlass = 1.0;
         vec2 wid = floor(fuv) + vec2(vFacInfo.z * 0.731, vFacInfo.z * 0.377);
         float h = fract(sin(dot(wid, vec2(12.9898, 78.233))) * 43758.5453);
         c *= facadeGlass[int(floor(vFacInfo.w / 4.0 + 0.01))] * (0.84 + 0.24 * h);
         if (h > 0.86) c = mix(c, vec3(0.62, 0.56, 0.47), 0.35);
+        // 위층 창 일부에 블라인드, 커튼(창 윗부분이 밝게 막힘)
+        float hb = fract(h * 3.71);
+        if (upper > 0.5 && hb > 0.58 && f.y > 1.0 - (0.18 + 0.4 * fract(hb * 5.1))) c = mix(c, hb > 0.82 ? vec3(0.86, 0.84, 0.78) : vec3(0.72, 0.74, 0.74), 0.72);
         fLit = step(h, 0.34);
         float h2 = fract(h * 7.31);
         vLitTint = h2 < 0.55 ? vec3(0.86, 0.9, 0.95) : h2 < 0.85 ? vec3(1.0, 0.74, 0.45) : vec3(0.55, 0.5, 0.42);
@@ -335,7 +408,7 @@
       + vLitTint * fLit * facadeNight * 0.75;
   }`);
     };
-    mat.customProgramCacheKey = () => "daejeon-facade-v1";
+    mat.customProgramCacheKey = () => "daejeon-facade-v2";
     // 해 밝기에서 밤 정도를 그릴 때마다 읽는다(onFrame 고리를 따로 쓰지 않음).
     Object.defineProperty(night, "value", { get: () => { const s = K.sun ? K.sun.intensity : 1; return Math.max(0, 1 - Math.min(1, s / .78)); }, set() {} });
     const result = { material: mat, texture, night };
