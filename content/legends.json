@@ -784,6 +784,264 @@
     1,
     2
    ]
+  },
+  {
+   "id": "statue",
+   "ic": "🗿",
+   "b": "E14",
+   "h": [
+    23,
+    25
+   ],
+   "n": [
+    "본관 앞 그림자 하나 더",
+    "One Shadow Too Many"
+   ],
+   "hint": [
+    "자정 무렵 본관 앞 가로등 아래에 서면 그림자가 하나 더 생긴다던데.",
+    "They say at midnight under the lamp outside the Main Building, you cast one shadow too many."
+   ],
+   "text": [
+    "본관 앞 가로등 아래. 내 그림자 옆에 조금 작은 그림자가 하나 더 있다. 내가 손을 들면, 그 그림자는 한 박자 늦게 손을 든다.",
+    "Under the lamp outside the Main Building. Next to your shadow is a slightly smaller one. When you raise your hand, it raises its hand a beat late."
+   ],
+   "opts": [
+    [
+     [
+      "같이 손을 흔들어 준다",
+      "Wave back together"
+     ],
+     [
+      "두 그림자가 나란히 손을 흔들었다. 다음 날 아침 경비 아저씨가 '어젯밤 가로등 전구를 하나 더 달았지' 하신다. 등이 두 개였던 것이다.",
+      "Both shadows waved side by side. Next morning the guard mentions he added a second bulb to that lamp last night. Two lights, two shadows."
+     ]
+    ],
+    [
+     [
+      "한 발 옆으로 비켜 본다",
+      "Step aside"
+     ],
+     [
+      "작은 그림자도 한 발 비켰다. 정확히 한 박자 늦게. 뒤돌아보니 넙죽이 동상이 같은 자세로 서 있었다.",
+      "The small shadow stepped aside too, exactly one beat late. Turning around, you see the Neopjuki statue standing in the same pose."
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "elevator",
+   "ic": "🛗",
+   "b": "E3",
+   "h": [
+    22,
+    24
+   ],
+   "n": [
+    "멈추지 않는 4층",
+    "The Floor That Never Stops"
+   ],
+   "hint": [
+    "밤 열 시 넘어 정보전자공학동 엘리베이터는 4층에서 문이 열렸다 닫힌다던데. 아무도 안 탔는데.",
+    "They say after 10 p.m. the elevator in the IT building opens and closes at floor 4. With no one there."
+   ],
+   "text": [
+    "엘리베이터가 4층에서 멈춘다. 문이 열린다. 복도는 어둡고, 저 끝 연구실 하나만 불이 켜져 있다. 키보드 소리.",
+    "The elevator stops at floor 4. The doors open. The hallway is dark except one lab at the far end. Typing sounds."
+   ],
+   "opts": [
+    [
+     [
+      "연구실 쪽으로 걸어가 본다",
+      "Walk toward the lab"
+     ],
+     [
+      "문틈으로 보니 대학원생 한 명이 졸면서 엘리베이터 호출 단추 위에 팔꿈치를 얹고 있다. 문이 열릴 때마다 '아 맞다 집' 하고 다시 존다.",
+      "Through the door, a grad student dozes with an elbow on the elevator call button. Every time the doors open, they mumble 'oh right, home' and doze off again."
+     ]
+    ],
+    [
+     [
+      "닫힘 단추를 누른다",
+      "Press the close button"
+     ],
+     [
+      "문이 닫히는 순간 복도 끝에서 '잠깐만요!' 소리가 들렸다. 다시 열자 아무도 없다. 아니, 컵라면 하나가 엘리베이터 쪽으로 천천히 굴러오고 있다.",
+      "As the doors close, someone shouts 'Wait!' from down the hall. You reopen. Nobody. Just a cup of instant noodles slowly rolling toward the elevator."
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "frog",
+   "ic": "🐸",
+   "b": "E9",
+   "h": [
+    20,
+    22
+   ],
+   "n": [
+    "연못의 합창 지휘자",
+    "The Pond Choir Conductor"
+   ],
+   "hint": [
+    "여름밤 학술문화관 옆 연못 개구리들이 누가 지휘하는 것처럼 한꺼번에 멈춘다던데.",
+    "They say on summer nights the frogs by the library pond all stop at once, as if someone conducted them."
+   ],
+   "text": [
+    "연못가. 개구리 합창이 한창이다. 그런데 갑자기 뚝 멈춘다. 물가 돌 위에 개구리 한 마리가 앞발을 들고 있다.",
+    "The pond. The frog choir is in full swing, then stops dead. On a rock by the water, one frog has a front leg raised."
+   ],
+   "opts": [
+    [
+     [
+      "박수를 친다",
+      "Applaud"
+     ],
+     [
+      "박수 소리에 맞춰 합창이 다시 시작됐다. 이번엔 박자가 정확히 내 박수와 같다. 앙코르를 세 번 받았다.",
+      "The choir starts again in time with your clapping. Exactly your tempo. Three encores."
+     ]
+    ],
+    [
+     [
+      "조용히 앉아 기다린다",
+      "Sit and wait quietly"
+     ],
+     [
+      "지휘자 개구리가 나를 한 번 보더니 앞발을 내렸다. 합창은 내가 일어날 때까지 낮은 소리로 이어졌다. 공부할 때 듣기 좋은 정도로.",
+      "The conductor frog glances at you and lowers its leg. The choir hums low until you leave. Just right for studying."
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "printer",
+   "ic": "🖨️",
+   "b": "N1",
+   "h": [
+    2,
+    5
+   ],
+   "n": [
+    "새벽의 출력물",
+    "The Dawn Printout"
+   ],
+   "hint": [
+    "새벽 세 시 IT융합빌딩 공용 프린터가 아무도 안 보낸 종이를 뽑는다던데.",
+    "They say at 3 a.m. the shared printer in the IT building prints pages nobody sent."
+   ],
+   "text": [
+    "프린터가 혼자 깨어나 종이 한 장을 내보낸다. 맨 위에 '최종_진짜최종_이번엔진짜.pdf', 아래에는 빈칸 하나만.",
+    "The printer wakes alone and pushes out one page. At the top: 'final_REALLY_final_this_time.pdf'. Below, a single blank line."
+   ],
+   "opts": [
+    [
+     [
+      "빈칸에 '수고했어요'라고 적는다",
+      "Write 'Good work' in the blank"
+     ],
+     [
+      "다음 날 같은 자리에 출력물이 한 장 더 있었다. '덕분에 제출했어요.' 서명란엔 학번 대신 넙죽이 그림.",
+      "Next day another page sits there: 'Submitted, thanks to you.' The signature is a Neopjuki doodle instead of a student ID."
+     ]
+    ],
+    [
+     [
+      "프린터 전원을 끈다",
+      "Turn off the printer"
+     ],
+     [
+      "전원이 꺼지자 화면에 마지막 글자가 떴다. '저장하시겠습니까?' 아니요를 누를 수가 없었다.",
+      "As it powers down, one last message: 'Save changes?' You couldn't bring yourself to press No."
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "bench",
+   "ic": "🪑",
+   "b": "N13",
+   "h": [
+    0,
+    2
+   ],
+   "n": [
+    "태울관 앞 일곱 번째 벤치",
+    "The Seventh Bench at Taeul Hall"
+   ],
+   "hint": [
+    "자정 넘어 태울관 앞 벤치를 세면 여섯 개인데, 앉으면 일곱 번째가 생긴다던데.",
+    "They say after midnight there are six benches outside Taeul Hall, but sit down and there's a seventh."
+   ],
+   "text": [
+    "벤치를 센다. 하나, 둘... 여섯. 앉아서 다시 센다. 일곱. 일곱 번째 벤치에 누군가 두고 간 기타 케이스가 있다.",
+    "You count the benches. One, two... six. You sit and count again. Seven. On the seventh is a guitar case someone left behind."
+   ],
+   "opts": [
+    [
+     [
+      "케이스를 열어 본다",
+      "Open the case"
+     ],
+     [
+      "안에는 기타 대신 쪽지 뭉치. 신입생 때부터 졸업 때까지 '오늘의 기분'을 한 줄씩 적은 쪽지들이다. 마지막 장은 '좋았다'.",
+      "Inside, instead of a guitar, a stack of notes: one line of 'today's mood' from freshman year to graduation. The last one reads 'It was good.'"
+     ]
+    ],
+    [
+     [
+      "분실물 상자에 가져다 둔다",
+      "Take it to the lost and found"
+     ],
+     [
+      "분실물 지킴이가 케이스를 보더니 웃었다. '이거 매년 이맘때 들어와. 주인은 늘 찾으러 와.' 다음 날 케이스는 없었다.",
+      "The lost-and-found keeper smiles. 'This shows up every year around now. The owner always comes for it.' Next day, the case is gone."
+     ]
+    ]
+   ]
+  },
+  {
+   "id": "cafeclock",
+   "ic": "⏰",
+   "b": "E5",
+   "h": [
+    6,
+    7
+   ],
+   "n": [
+    "5분 빠른 시계",
+    "The Clock Five Minutes Fast"
+   ],
+   "hint": [
+    "교직원회관 식당 시계는 늘 5분 빠르다던데. 누가 고쳐도 다음 날 다시 빨라진대.",
+    "They say the clock in the staff hall cafeteria always runs five minutes fast. Fix it, and the next day it's fast again."
+   ],
+   "text": [
+    "이른 아침 교직원회관. 벽시계가 6시 35분. 휴대폰은 6시 30분. 시계 뒤에 작은 메모가 붙어 있다.",
+    "Early morning at the staff hall. The wall clock reads 6:35. Your phone says 6:30. A tiny note is taped behind the clock."
+   ],
+   "opts": [
+    [
+     [
+      "메모를 읽는다",
+      "Read the note"
+     ],
+     [
+      "'아침 9시 수업 듣는 학생들을 위해 5분만 앞당겨 둡니다. 식당 일동.' 아무도 고치지 않게 된 이유다.",
+      "'Set five minutes ahead for students with 9 a.m. classes. The cafeteria staff.' That's why nobody fixes it anymore."
+     ]
+    ],
+    [
+     [
+      "시계를 정확히 맞춘다",
+      "Set the clock right"
+     ],
+     [
+      "다음 날 그 시계 앞에서 지각했다는 학생이 셋 나왔다. 시계는 그다음 날 다시 5분 빨라져 있었다. 누가 그랬는지 다들 안다.",
+      "Next day three students blamed that clock for being late. The day after, it was five minutes fast again. Everyone knows who did it."
+     ]
+    ]
+   ]
   }
  ]
 }
