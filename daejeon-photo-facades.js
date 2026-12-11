@@ -1,5 +1,45 @@
 /* Source-reviewed street elevations. Distances are estimates relative to mapped outlines. */
 window.KaistDaejeonPhotoFacades = Object.freeze({
+  "kr:80:277:336": {
+    streetView:{date:"2026-11-25",lat:36.314694,lon:127.433891,pan:241,tilt:9},
+    front:[.8784,-.4779], frontAt:[6517.1,6122.4],
+    panels:[
+      [0,1,0,4.60,.04,0x7b7365],[0,1,3.10,4.60,.105,0x67402b],
+      [.05,.95,.28,2.91,.08,0x303230],[.33,.47,0,2.92,.09,0x3a3a36],
+      [.12,.80,4.62,6.85,.027,0x45332b]
+    ],
+    grids:[[.08,.93,.36,2.90,4,1,.9,.91,.10,0x444741],
+      [0,1,3.11,4.59,36,1,.24,1,.124,0x886245]],
+    canopy:[0,1,4.62,.42,0x35302a],
+    sign:{id:"kr:s:80:277:17",label:"유가옥설렁탕",lettering:"#349542",
+      colors:[["유가옥","#36a142"],["설렁탕","#d31e2c"]],
+      position:.49,width:8.4,height:1.45,aboveGround:3.84}
+  },
+  "kr:80:277:416": {
+    streetView:{date:"2026-11-24",lat:36.313809,lon:127.434182,pan:336,tilt:8},
+    front:[.4104,.9119], frontAt:[6557.2,6206.5],
+    panels:[
+      [0,1,0,7.5,.035,0x817e82],[.13,.94,.08,2.98,.08,0x314146],
+      [.13,.94,3.0,3.49,.12,0xd7bb40],[.13,.94,3.50,5.05,.12,0xadc1c5]
+    ],
+    grids:[[.13,.94,.10,2.95,5,2,.93,.95,.096,0x435456],
+      [.16,.90,5.35,7.08,4,1,.80,.88,.055,0x4a4d50]],
+    sign:{id:"kr:s:80:277:63",label:"렌즈매니져",lettering:"#d9c99b",
+      colors:[["렌즈","#d9c99b"],["매","#a52e3d"],["니져","#d9c99b"]],
+      position:.50,width:7.1,height:1.4,aboveGround:4.26}
+  },
+  "kr:80:278:17": {
+    streetView:{date:"2026-11-24",lat:36.313383,lon:127.433564,pan:94,tilt:10},
+    front:[-.9969,-.0784], frontAt:[6509.95,6252.65],
+    panels:[
+      [0,1,0,7.5,.035,0x777980],[.26,.82,.03,2.59,.066,0x403b32],
+      [.107,.213,1.08,1.91,.112,0x20242b]
+    ],
+    grids:[[.01,.99,2.66,7.45,5,5,.98,.975,.055,0x87888e],
+      [.28,.80,.16,2.43,1,15,.98,.24,.084,0x63584a]],
+    sign:{id:"kr:s:80:278:23",label:"부사동 COFFEE",lettering:"#e7e5e0",
+      lines:["부 사 동","COFFEE"],position:.16,width:.92,height:.83,aboveGround:1.96}
+  },
   // Each footprint is one reviewed building, even where several street-level shops share it.
   "kr:80:273:225": {
     streetView:{date:"2026-10-29",lat:36.3324749,lon:127.4317656,pan:265.46},
