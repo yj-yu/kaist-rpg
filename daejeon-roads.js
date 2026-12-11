@@ -14,6 +14,8 @@
   "use strict";
 
   const STEP = 25, LIFT = .05, PAINT = .016, KERB = .15, CURB_W = .2, CELL = 24;
+  // Tunnels deeper than this run in a covered tube (ceiling SUNK_TUBE above the road).
+  const SUNK_COVER = 8, SUNK_TUBE = 7.2;
   const SURF = { asphalt: 0, paver: 1, curb: 2, paint: 3, tactile: 4, grass: 5, concrete: 6, grate: 7 };
   const NONE = 0, CURB = 1, OUTER = 2;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -212,6 +214,23 @@
     return elevated(ground, runs, (x, z) => ground.y(x, z) + lift(x, z), { ramp: true, lift });
   }
 
+  // Underpass and tunnel pieces (road.sunk: [dy, ...] along the sunkEnds chord, metres from the
+  // straight line between the end grounds; tools/build_daejeon_sunk_roads.py). depth() is how far
+  // the road lies below the ground; tunnels deeper than SUNK_COVER run in a covered tube.
+  function sunkSurface(ground, road, runs) {
+    const [a, b] = road.sunkEnds, dy = road.sunk?.length > 1 ? road.sunk : [0, 0];
+    const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz;
+    const first = ground.y(a[0], a[1]), last = ground.y(b[0], b[1]);
+    const off = t => { const f = t * (dy.length - 1), i = Math.min(dy.length - 2, Math.floor(f)); return lerp(dy[i], dy[i + 1], f - i); };
+    const y = (x, z) => {
+      const t = l2 < 1 ? 0 : clamp(((x - a[0]) * dx + (z - a[1]) * dz) / l2, 0, 1);
+      return lerp(first, last, t) + off(t);
+    };
+    const depth = (x, z) => ground.y(x, z) - y(x, z);
+    const tunnel = road.sunkKind === "tunnel";
+    return elevated(ground, runs, y, { sunk: road.sunkKind, depth, tunnel, covered: (x, z) => tunnel && depth(x, z) >= SUNK_COVER });
+  }
+
   function elevated(ground, runs, y, extra) {
     function split(poly, run) {
       const r = run || runs[0], out = [];
@@ -337,7 +356,7 @@ float rdN(vec2 p) {
       }
     }
     // Upright box (piers, pier caps): centre (x, z), axis (ux, uz), half sizes along and across.
-    function box(layer, x, z, ux, uz, ha, hc, y0, y1, color, surf) {
+    function box(layer, x, z, ux, uz, ha, hc, y0, y1, color, surf, top) {
       const vx = -uz, vz = ux, c = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) =>
         [x + ux * ha * i + vx * hc * j, z + uz * ha * i + vz * hc * j]);
       for (let i = 0; i < 4; i++) {
@@ -349,6 +368,10 @@ float rdN(vec2 p) {
       }
       tri(layer, [c[0][0], y0, c[0][1]], [c[1][0], y0, c[1][1]], [c[2][0], y0, c[2][1]], color, surf, "down");
       tri(layer, [c[0][0], y0, c[0][1]], [c[2][0], y0, c[2][1]], [c[3][0], y0, c[3][1]], color, surf, "down");
+      if (top) {
+        tri(layer, [c[0][0], y1, c[0][1]], [c[1][0], y1, c[1][1]], [c[2][0], y1, c[2][1]], color, surf);
+        tri(layer, [c[0][0], y1, c[0][1]], [c[2][0], y1, c[2][1]], [c[3][0], y1, c[3][1]], color, surf);
+      }
     }
     // Vertical face along p→q between two lifts, facing away from (ox, oz).
     // With `floor`, the bottom is `bottom` metres above that surface (retaining walls down to the ground).
@@ -452,7 +475,8 @@ float rdN(vec2 p) {
       let s0 = 0;
       for (const r of runs) { r.s0 = s0; s0 += r.length; }
       const it = { road, prof, runs, mitre: mitres(runs), total: s0, junctions: [] };
-      it.surface = prof.bridge ? bridgeSurface(ground, road, runs) : road.ramp?.length ? rampSurface(ground, road, runs) : ground;
+      it.surface = prof.bridge ? bridgeSurface(ground, road, runs) : prof.sunk && road.sunkEnds ? sunkSurface(ground, road, runs)
+        : road.ramp?.length ? rampSurface(ground, road, runs) : ground;
       it.paver = P.pavers[Math.floor(Street.hash(road.p[0][0], road.p[0][1], 5) * P.pavers.length)];
       items.push(it);
     }
@@ -460,7 +484,7 @@ float rdN(vec2 p) {
     // Carriageway rectangles that cut other roads' sidewalks, medians and paint.
     const cutters = [];
     for (const it of items) {
-      if (it.prof.bridge) continue;
+      if (it.prof.bridge || it.prof.sunk) continue;
       it.runs.forEach((run, i) => {
         const e0 = i > 0 ? 1 : 0, e1 = i < it.runs.length - 1 ? 1 : 0;
         const a = [run.a[0] - run.dx * e0, run.a[1] - run.dz * e0], b = [run.b[0] + run.dx * e1, run.b[1] + run.dz * e1];
@@ -490,7 +514,7 @@ float rdN(vec2 p) {
     // Junctions: where a road's centreline meets another carriageway.
     const pairs = [];
     for (const A of items) {
-      if (A.prof.bridge || A.prof.motorway) continue;
+      if (A.prof.bridge || A.prof.sunk || A.prof.motorway) continue;
       for (const run of A.runs) {
         const box = [Math.min(run.a[0], run.b[0]), Math.min(run.a[1], run.b[1]), Math.max(run.a[0], run.b[0]), Math.max(run.a[1], run.b[1])];
         for (const c of cuttersFor(A, run, box)) {
@@ -662,6 +686,55 @@ float rdN(vec2 p) {
       }
     }
 
+    // Underpass trench and tunnel tube: concrete retaining walls from the road up to a 1 m parapet
+    // above the ground (daejeon-city.js cuts the terrain there), a lit ceiling and portal headwalls
+    // where a tunnel is covered, and a deck slab under streets that cross an open trench.
+    function sunkSides(it, i, run) {
+      const { half } = it.prof, S = it.surface, cover = S.covered;
+      const top = { y: (x, z) => cover(x, z) ? S.y(x, z) + SUNK_TUBE : Math.max(S.y(x, z) + .3, ground.y(x, z) + 1),
+        split: S.split, crossings: S.crossings };
+      const mx = (run.a[0] + run.b[0]) / 2, mz = (run.a[1] + run.b[1]) / 2;
+      for (const side of [-1, 1]) {
+        const piece = side < 0 ? band(it, i, -half - .4, -half, NONE, NONE, NONE, NONE) : band(it, i, half, half + .4, NONE, NONE, NONE, NONE);
+        const inner = side < 0 ? [piece[1], piece[2]] : [piece[0], piece[3]];
+        const outer = side < 0 ? [piece[0], piece[3]] : [piece[1], piece[2]];
+        const ox = mx + run.nx * side * (half + 6), oz = mz + run.nz * side * (half + 6);
+        W.wall(1, inner[0], inner[1], ox, oz, top, LIFT, 0, P.deck, SURF.concrete, S);
+        W.wall(1, outer[0], outer[1], mx, mz, top, -.6, 0, P.deck, SURF.concrete, ground);
+        W.fan(1, piece, top, 0, P.curb, SURF.concrete, run);
+      }
+      if (it.surface.tunnel) {
+        const keep = (poly, r) => S.split(poly, r).filter(pc => { const [cx, cz] = centroid(pc); return cover(cx, cz); });
+        const ceil = { y: (x, z) => S.y(x, z) + SUNK_TUBE, split: keep, crossings: S.crossings };
+        W.fan(1, band(it, i, -half - .4, half + .4, NONE, NONE, NONE, NONE), ceil, 0, P.deck, SURF.concrete, run, "down");
+        W.fan(1, band(it, i, -.3, .3, NONE, NONE, NONE, NONE), ceil, -.06, P.paint, SURF.paint, run, "down");
+        let was = null;
+        for (let t = 0; t <= run.length; t += 2) {
+          const x = run.a[0] + run.dx * t, z = run.a[1] + run.dz * t, c = cover(x, z);
+          if (was !== null && c !== was) {
+            W.box(1, x, z, run.dx, run.dz, .5, half + 1.6, S.y(x, z) + SUNK_TUBE - .5, ground.y(x, z) + 1.8, P.deck, SURF.concrete, true);
+          }
+          was = c;
+        }
+        return;
+      }
+      for (const B of items) {
+        if (B === it || B.prof.bridge || B.prof.sunk) continue;
+        for (const rb of B.runs) {
+          const bx = rb.b[0] - rb.a[0], bz = rb.b[1] - rb.a[1];
+          const den = run.dx * bz - run.dz * bx;
+          if (Math.abs(den) < 1e-6) continue;
+          const qx = rb.a[0] - run.a[0], qz = rb.a[1] - run.a[1];
+          const t = (qx * bz - qz * bx) / den, u = (qx * run.dz - qz * run.dx) / den;
+          if (t < 0 || t > run.length || u < 0 || u > 1) continue;
+          const x = run.a[0] + run.dx * t, z = run.a[1] + run.dz * t;
+          if (S.depth(x, z) < 2.5) continue;
+          const sin = Math.max(.35, Math.abs(run.dx * rb.dz - run.dz * rb.dx)), g = ground.y(x, z);
+          W.box(1, x, z, rb.dx, rb.dz, (half + .6) / sin, B.prof.half + Math.max(0, B.prof.sidewalk), g - 1.2, g + LIFT - .03, P.deck, SURF.concrete);
+        }
+      }
+    }
+
     // ---- surfaces
     for (const it of items) {
       const { prof, runs } = it, { half, sidewalk, median } = prof;
@@ -669,6 +742,7 @@ float rdN(vec2 p) {
       for (let i = 0; i < runs.length; i++) {
         const run = runs[i];
         W.fan(0, band(it, i, -half, half, NONE, NONE, NONE, NONE), it.surface, LIFT, P.asphalt, SURF.asphalt, run);
+        if (prof.sunk && it.surface.sunk) { sunkSides(it, i, run); continue; }
         if (prof.bridge) {
           // Raised walkway (if any), concrete parapets and deck fascia.
           const sw = sidewalk > 0 ? sidewalk : 0;
@@ -857,18 +931,23 @@ float rdN(vec2 p) {
       return { t: px * run.dx + pz * run.dz, d: px * run.nx + pz * run.nz };
     }
 
-    function at(x, z) {
+    // With `ref` (the walker's last height) the surface nearest to it wins, so a road in an
+    // underpass trench and the street that crosses over it each keep their own walkers.
+    function at(x, z, ref) {
       let hit = null;
+      const near = Number.isFinite(ref);
       for (const { it, run } of nearby(x, z)) {
         const { t, d } = local(run, x, z);
         if (t < -.3 || t > run.length + .3 || Math.abs(d) > it.prof.half) continue;
         const y = it.surface.y(x, z) + LIFT, distance = Math.abs(d);
-        if (!hit || y > hit.y + .04 || (Math.abs(y - hit.y) <= .04 && distance < hit.distance)) hit = { y, distance, it, run };
+        const better = !hit || (near ? Math.abs(y - ref) < Math.abs(hit.y - ref) - .04 : y > hit.y + .04);
+        if (better || (Math.abs(y - hit.y) <= .04 && distance < hit.distance)) hit = { y, distance, it, run };
       }
       if (!hit) return null;
       const { y, it, run } = hit;
-      return { type: it.prof.type, surfaceY: y, bridge: it.prof.bridge || (!!it.surface.ramp && it.surface.lift(x, z) > .3), waterCrossing: it.prof.bridge,
-        dir: [run.dx, run.dz], id: it.road.id };
+      const raised = (!!it.surface.ramp && it.surface.lift(x, z) > .3) || (!!it.surface.sunk && it.surface.depth(x, z) > .3);
+      return { type: it.prof.type, surfaceY: y, bridge: it.prof.bridge || raised, waterCrossing: it.prof.bridge,
+        sunk: it.surface.sunk || undefined, dir: [run.dx, run.dz], id: it.road.id };
     }
 
     // How far approach embankments raise the road and its sidewalks here (props and trees stand on it).

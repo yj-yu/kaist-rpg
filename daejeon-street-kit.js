@@ -18,6 +18,8 @@
     const type = TYPES[rank];
     let width = clamp(road.tags?.width > 0 ? road.tags.width : WIDTHS[type] || 4.5, 2.8, 28);
     const bridge = !!(road.sourceFlags & BRIDGE);
+    // 지하차도, 터널 조각(tools/add_daejeon_ngii_bridges.py --kind): 보도와 화단 없이 옹벽 사이로 내려간다.
+    const sunk = road.sunkKind || "";
     const motorway = type === "motorway";
     let sidewalk = 0;
     if (!motorway) {
@@ -27,6 +29,7 @@
       else if (type === "residential" && width >= 10) sidewalk = 2;
     }
     if (bridge) sidewalk = Math.min(sidewalk, 1.8);
+    if (sunk) sidewalk = 0;
     // Raised planted median on wide urban arterials (대덕대로, 계룡로, 한밭대로 등), painted
     // double centre line otherwise.
     // 거리뷰(둔산로, 둔산중로, 문예로, 중앙로 등 폭 20~28 m 간선)는 대부분 화단 없이 겹 황색선 위에
@@ -37,11 +40,12 @@
     // sidewalk:{width,paving}, trees:{species,spacing,side}, lamp, brt, underpass, elevated}
     // 국가기본공간정보로 잘라 낸 다리 조각(id~bN)은 원래 도로의 단면을 따른다.
     const corridor = window.KaistDaejeonCorridors?.forRoad?.(String(road.id).replace(/~b\d+$/, "")) || null;
-    if (corridor?.sidewalk && Number.isFinite(corridor.sidewalk.width)) sidewalk = clamp(corridor.sidewalk.width, 0, 8);
+    if (corridor?.sidewalk && Number.isFinite(corridor.sidewalk.width) && !sunk) sidewalk = clamp(corridor.sidewalk.width, 0, 8);
     const LINE = { none: 1, fence: 1, barrier: 1, guardrail: 1, posts: 1, delineator: 1, line: 1, paint: 1, painted: 1 };
     const ctype = corridor?.median?.type;
     if (ctype in LINE) median = 0;
     else if (corridor?.median && Number.isFinite(corridor.median.width)) median = clamp(corridor.median.width, 0, 12);
+    if (sunk) median = 0;
     // Surveyed lane counts widen carriageways that the source map under-reports (한밭대로 ~40 m).
     if (corridor?.lanes > 0 && !bridge) width = Math.max(width, Math.min(50, 2 * corridor.lanes * 3.3 + median + .8));
     // Lanes of about 3.3 m per direction after the median and gutters.
@@ -50,12 +54,12 @@
     const tree = corridor?.trees ? corridor.trees.side !== "none" && sidewalk >= 1.5 : sidewalk >= 2.5;
     // 분리대 없는 4차로 넘는 간선의 가운데 시설: "fence"(무단횡단 방지 울타리), "posts"(시선유도봉), "none".
     let centre = "none";
-    if (!median && !motorway && !bridge && lanes >= 4 && rank >= 3) {
+    if (!median && !motorway && !bridge && !sunk && lanes >= 4 && rank >= 3) {
       if (ctype === "fence" || ctype === "barrier" || ctype === "guardrail") centre = "fence";
       else if (ctype === "posts" || ctype === "delineator") centre = "posts";
       else if (!(ctype in LINE)) { const h = idHash(road.id, road.p?.[0]); centre = h < .55 ? "fence" : h < .85 ? "posts" : "none"; }
     }
-    return { type, rank, width, half: width / 2, sidewalk, median, centre, lanes, bridge, motorway,
+    return { type, rank, width, half: width / 2, sidewalk, median, centre, lanes, bridge, sunk, motorway,
       tree, lit: corridor?.lamp ? corridor.lamp !== "none" : rank >= 2, corridor };
   }
   // Same value for every tile piece of one road (ids are shared across tiles).
@@ -142,7 +146,8 @@
         if (segment(j.x, j.z, run.a, run.b).d < s.prof.half + .5) { j.roads.push(s); j.radius = Math.max(j.radius, s.prof.half); }
       }
     }
-    const result = { list, near, onCarriageway, onSidewalk, junctions: junctions.filter(j => j.roads.length >= 2) };
+    // Underpass and tunnel pieces stay in `near` (props keep off them) but get no props of their own.
+    const result = { list: list.filter(s => !s.prof.sunk), near, onCarriageway, onSidewalk, junctions: junctions.filter(j => j.roads.length >= 2) };
     Object.defineProperty(data, "__streets", { value: result, enumerable: false });
     return result;
   }

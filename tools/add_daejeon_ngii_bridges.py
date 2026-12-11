@@ -14,7 +14,10 @@ EPSG:5179, 공공누리 1유형) 교량 면과 겹치는 길이가 다리 길이
 
   python3 tools/add_daejeon_ngii_bridges.py --shp /tmp/ngii/NF_A_A07101/NF_A_A07101
   python3 tools/add_daejeon_ngii_bridges.py --shp /tmp/ngii/NF_A_A09000/NF_A_A09000 --names '육교|고가|구름다리'
-  (A09000 지하차도 층에는 고가교, 육교도 섞여 있다. 지하차도와 터널은 지형을 파야 해서 아직 다루지 않는다.)
+  (A09000 지하차도 층에는 고가교, 육교도 섞여 있다.)
+  python3 tools/add_daejeon_ngii_bridges.py --kind underpass --shp /tmp/ngii/NF_A_A09000/NF_A_A09000 --exclude '육교|고가|구름다리'
+  python3 tools/add_daejeon_ngii_bridges.py --kind tunnel --shp /tmp/ngii/NF_A_A11101/NF_A_A11101
+  python3 tools/build_daejeon_sunk_roads.py   # 낮춘 노면 높이(sunk)와 index.sunk
 """
 import argparse, copy, glob, json, math, os, re
 from collections import defaultdict
@@ -28,6 +31,9 @@ ap = argparse.ArgumentParser()
 ap.add_argument('--dir', default='content/daejeon')
 ap.add_argument('--shp', required=True, help='NF_A_A07101 shapefile path without extension')
 ap.add_argument('--min-length', type=float, default=15.0)
+ap.add_argument('--kind', default='bridge', choices=['bridge', 'underpass', 'tunnel'],
+                help='underpass/tunnel pieces get sunkKind + sunkEnds; run tools/build_daejeon_sunk_roads.py after')
+ap.add_argument('--exclude', default='', help='regex on NAME to skip')
 ap.add_argument('--names', default='', help='regex on NAME (e.g. 육교|고가|구름다리 for the A09000 layer)')
 ap.add_argument('--dry-run', action='store_true')
 a = ap.parse_args()
@@ -87,7 +93,7 @@ def point_at(p, s):
     return list(p[-1])
 
 
-lines = [(rid, key, r) for rid, fs in frags.items() for key, r in fs if not r.get('sourceFlags', 0) & 1]
+lines = [(rid, key, r) for rid, fs in frags.items() for key, r in fs if not r.get('sourceFlags', 0) & 1 and not r.get('sunkKind')]
 tree = STRtree([LineString(r['p']) for _, _, r in lines])
 geoms = tree.geometries
 
@@ -102,6 +108,8 @@ for sr in sf.iterShapeRecords():
         continue
     if a.names and not re.search(a.names, rec.get('NAME') or ''):
         continue
+    if a.exclude and re.search(a.exclude, rec.get('NAME') or ''):
+        continue
     P = Polygon([game(*q) for q in sr.shape.points]).buffer(0)
     c = P.centroid
     if not (B[0] < c.x < B[2] and B[1] < c.y < B[3]):
@@ -114,17 +122,20 @@ for sr in sf.iterShapeRecords():
         inter = g.intersection(P)
         if inter.length < 8 or inter.length < min(.5 * L, .5 * g.length):
             continue
+        if a.kind != 'bridge' and inter.length < min(.5 * L, 40):
+            continue  # side streets inside an underpass outline stay at grade
         off = r.get('offset', 0)
         parts = getattr(inter, 'geoms', [inter])
         ss = [off + g.project(Point(q)) for part in parts for q in part.coords]
         by_id[rid].append((min(ss), max(ss)))
     for rid, iv in by_id.items():
         sa, sb = min(x for x, _ in iv), max(y for _, y in iv)
-        if sb - sa >= 8:
+        if sb - sa >= (8 if a.kind == 'bridge' else min(40, .5 * L)):
             plans[rid].append((sa, sb, rec.get('NAME') or ''))
             stats['spans'] += 1
 
-made = {r['id'] for k_, t in tiles.items() for r in t.get('r', []) if '~b' in r['id']}
+SUF = {'bridge': '~b', 'underpass': '~u', 'tunnel': '~t'}[a.kind]
+made = {r['id'] for k_, t in tiles.items() for r in t.get('r', []) if SUF in r['id']}
 for rid, spans in plans.items():
     spans.sort()
     for n, (sa, sb, name) in enumerate(spans):
@@ -143,9 +154,9 @@ for rid, spans in plans.items():
         if A is None or Bp is None:
             continue
         k = 0
-        while f'{rid}~b{k}' in made:
+        while f'{rid}{SUF}{k}' in made:
             k += 1
-        bid = f'{rid}~b{k}'
+        bid = f'{rid}{SUF}{k}'
         made.add(bid)
         keep = []
         for key, r, s0, s1 in pieces:
@@ -163,8 +174,11 @@ for rid, spans in plans.items():
                 q['p'] = cut(r['p'], lo - s0, hi - s0)
                 if kind == 'bridge':
                     q['id'], q['offset'] = bid, round(lo - sa, 2)
-                    q['sourceFlags'] = q.get('sourceFlags', 0) | 1
-                    q['bridgeEnds'] = [A, Bp]
+                    if a.kind == 'bridge':
+                        q['sourceFlags'] = q.get('sourceFlags', 0) | 1
+                        q['bridgeEnds'] = [A, Bp]
+                    else:
+                        q['sunkKind'], q['sunkEnds'] = a.kind, [A, Bp]
                     q['ngii'] = name
                 else:
                     q['offset'] = round(lo, 2)
@@ -185,8 +199,11 @@ if not a.dry_run:
             open(path, 'w').write(text)
             n += 1
     prev = index.get('ngiiBridges', {}).get('runs', [])
-    index['ngiiBridges'] = {'runs': [x for x in prev if x.get('shp') != os.path.basename(a.shp) or x.get('names') != a.names]
-                            + [{'shp': os.path.basename(a.shp), 'names': a.names, **stats}],'tool': 'tools/add_daejeon_ngii_bridges.py', 'source': '국토지리정보원 기본공간정보 교량(A07101), 지하차도 층의 고가교와 육교(A09000), 2015',
+    me = {'shp': os.path.basename(a.shp), 'names': a.names, 'kind': a.kind}
+    old = [x for x in prev if {k: x.get(k, '' if k != 'kind' else 'bridge') for k in me} == me]
+    if old and not stats.get('spans'):
+        stats = {k: v for k, v in old[-1].items() if k not in me}  # rerun with nothing new keeps the first run's counts
+    index['ngiiBridges'] = {'runs': [x for x in prev if x not in old] + [{**me, **stats}],'tool': 'tools/add_daejeon_ngii_bridges.py', 'source': '국토지리정보원 기본공간정보 교량(A07101), 지하차도(A09000), 터널(A11101), 2015',
                             'license': '공공누리 1유형'}
     open(os.path.join(a.dir, 'index.json'), 'w').write(json.dumps(index, ensure_ascii=False, separators=(',', ':')))
-    print('tiles written', n, '; now run tools/build_daejeon_bridge_decks.py')
+    print('tiles written', n, '; now run', 'tools/build_daejeon_bridge_decks.py' if a.kind == 'bridge' else 'tools/build_daejeon_sunk_roads.py, then the deck tool')

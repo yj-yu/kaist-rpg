@@ -110,6 +110,56 @@
       return cover[(v * cols + u) * 4];
     }
 
+    // Underpass trenches and tunnel approaches (index.sunk, tools/build_daejeon_sunk_roads.py): the
+    // terrain cells they cross are re-gridded at 2.5 m and vertices inside the open trench are pushed
+    // out to its walls, so the lowered road (daejeon-roads.js) shows. Tunnels stay covered where the
+    // road lies SUNK_COVER below the ground.
+    const SUNK_COVER = 8;
+    let sunk = null;
+    function sunkStrips() {
+      if (sunk) return sunk;
+      sunk = [];
+      for (const e of index.sunk || []) {
+        const prof = window.KaistDaejeonStreet?.profile?.({id:e.id,t:e.t,tags:e.tags,sunkKind:e.kind,p:e.p});
+        const W = (prof?.half ?? 4) + .45, [a, b] = e.ends;
+        const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz, dy = e.dy?.length > 1 ? e.dy : [0, 0];
+        const first = hAt(a[0], a[1]), last = hAt(b[0], b[1]);
+        const road = (x, z) => {
+          const t = l2 < 1 ? 0 : limit(((x - a[0]) * dx + (z - a[1]) * dz) / l2, 0, 1);
+          const f = t * (dy.length - 1), i = Math.min(dy.length - 2, Math.floor(f));
+          return first + (last - first) * t + dy[i] + (dy[i + 1] - dy[i]) * (f - i);
+        };
+        const segs = [];
+        for (let i = 1; i < e.p.length; i++) {
+          const [ax, az] = e.p[i - 1], [bx, bz] = e.p[i], L = Math.hypot(bx - ax, bz - az);
+          if (L > .01) segs.push({ax, az, ux:(bx - ax) / L, uz:(bz - az) / L, L});
+        }
+        const xs = e.p.map(q => q[0]), zs = e.p.map(q => q[1]), m = W + 6;
+        sunk.push({W, road, segs, tunnel:e.kind === "tunnel",
+          box:[Math.min(...xs) - m, Math.min(...zs) - m, Math.max(...xs) + m, Math.max(...zs) + m]});
+      }
+      return sunk;
+    }
+    // Nearest trench side for (x, z): {k: strip index, side: ±1, inside, px, pz (pushed point)}.
+    function trench(x, z, list) {
+      let best = null;
+      for (const k of list) {
+        const st = sunk[k];
+        for (const g of st.segs) {
+          const t = (x - g.ax) * g.ux + (z - g.az) * g.uz;
+          if (t < -.5 || t > g.L + .5) continue;
+          const d = (x - g.ax) * -g.uz + (z - g.az) * g.ux;
+          if (Math.abs(d) > st.W + 4 || (best && Math.abs(d) >= Math.abs(best.d))) continue;
+          const fx = g.ax + g.ux * t, fz = g.az + g.uz * t, side = d < 0 ? -1 : 1;
+          const depth = hAt(fx, fz) - st.road(fx, fz);
+          const open = depth > .15 && !(st.tunnel && depth >= SUNK_COVER);
+          best = {k, d, side, open, inside:open && Math.abs(d) < st.W,
+            px:fx - g.uz * side * st.W, pz:fz + g.ux * side * st.W};
+        }
+      }
+      return best;
+    }
+
     function ground(tx, tz) {
       const size = index.tileSize, step = index.terrain.step;
       function axis(origin, a, b) {
@@ -132,10 +182,42 @@
         if (land !== 50) color.multiplyScalar(.95 + .1*r);
         colors.push(color.r,color.g,color.b);
       }
+      const strips = sunkStrips();
       for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
         if (!outside((xs[i]+xs[i+1])/2, (zs[j]+zs[j+1])/2)) continue;
         const a = j * xs.length + i, c = a + xs.length;
-        faces.push(a,c,a+1,a+1,c,c+1);
+        const x0 = xs[i], x1 = xs[i+1], z0 = zs[j], z1 = zs[j+1];
+        const near = [];
+        strips.forEach((st, k) => { if (st.box[0] < x1 && st.box[2] > x0 && st.box[1] < z1 && st.box[3] > z0) near.push(k); });
+        const sub = near.length ? Math.max(1, Math.round((x1 - x0) / 2.5)) : 0, subz = sub && Math.max(1, Math.round((z1 - z0) / 2.5));
+        const hits = sub ? [] : null;
+        if (sub) {
+          // Probe the sub-grid; leave the cell whole if no vertex lies in an open trench.
+          for (let v = 0; v <= subz; v++) for (let u = 0; u <= sub; u++) {
+            const x = x0 + (x1 - x0) * u / sub, z = z0 + (z1 - z0) * v / subz;
+            hits.push([x, z, trench(x, z, near)]);
+          }
+        }
+        if (!sub || !hits.some(h => h[2]?.inside)) { faces.push(a,c,a+1,a+1,c,c+1); continue; }
+        const base = xyz.length / 3, rgb = colors.slice(a * 3, a * 3 + 3);
+        for (const [x, z, h] of hits) {
+          const px = h?.inside ? h.px : x, pz = h?.inside ? h.pz : z;
+          xyz.push(px, hAt(px, pz), pz);
+          colors.push(...rgb);
+        }
+        const row = sub + 1, tag = h => h ? h.k * 2 + (h.side > 0 ? 1 : 0) : -1;
+        const ok = (...q) => {
+          const hs = q.map(n => hits[n][2]);
+          if (hs.every(h => h?.inside)) return false;
+          // Drop triangles that would bridge the trench (vertices on opposite walls of one strip).
+          for (const h of hs) for (const o of hs) if (h && o && h.k === o.k && tag(h) !== tag(o)) return false;
+          return true;
+        };
+        for (let v = 0; v < subz; v++) for (let u = 0; u < sub; u++) {
+          const p = v * row + u, q = p + row;
+          if (ok(p, q, p + 1)) faces.push(base + p, base + q, base + p + 1);
+          if (ok(p + 1, q, q + 1)) faces.push(base + p + 1, base + q, base + q + 1);
+        }
       }
       if (!faces.length) return null;
       const geo = new T.BufferGeometry();
@@ -338,18 +420,26 @@
       return !!elevation && eligible(x,z) && nearby(x,z,1).every(tile => active.has(tile.key));
     }
 
-    function look(x,z,layer) {
-      const center = active.get(choose(x,z))?.[layer].at(x,z);
+    function look(x,z,layer,ref) {
+      const center = active.get(choose(x,z))?.[layer].at(x,z,ref);
       if (center) return center;
       for (let dz=-1; dz<=1; dz++) for (let dx=-1; dx<=1; dx++) {
         if (!dx && !dz) continue;
-        const hit = active.get(choose(x,z,dx,dz))?.[layer].at(x,z);
+        const hit = active.get(choose(x,z,dx,dz))?.[layer].at(x,z,ref);
         if (hit) return hit;
       }
       return null;
     }
 
     K.daejeon = {
+      // Is (x, z) over an open underpass trench or tunnel approach (terrain cut there)?
+      inTrench(x, z) {
+        if (!elevation) return false;
+        const strips = sunkStrips(), near = [];
+        strips.forEach((st, k) => { if (x > st.box[0] && x < st.box[2] && z > st.box[1] && z < st.box[3]) near.push(k); });
+        const h = near.length ? trench(x, z, near) : null;
+        return !!h && Math.abs(h.d) < sunk[h.k].W + 1 && h.open;
+      },
       canEnter(x,z) {
         if (within(x,z,campus,2)) return true;
         if (!ready(x,z)) return false;
@@ -381,10 +471,10 @@
     };
     K.hAt = hAt;
     K.roadAt = (x,z,...rest) => !elevation || !outside(x,z)
-      ? campusRoad(x,z,...rest) : look(x,z,"roads");
+      ? campusRoad(x,z,...rest) : look(x,z,"roads",rest[0]);
     K.walkHeightAt = (x,z,previous) => {
       if (!elevation || !outside(x,z)) return campusWalk(x,z,previous);
-      const road = look(x,z,"roads");
+      const road = look(x,z,"roads",previous);
       const groundHeight = hAt(x,z);
       return window.KaistDaejeonRoads.walkHeight(groundHeight, road?.bridge ? road.surfaceY : null, previous);
     };
