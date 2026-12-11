@@ -828,7 +828,7 @@ window.KaistDistrictBuildings = function(K) {
         const q=(v,h)=>[px+.075*Math.cos(v),y+h,pz+.075*Math.sin(v)];
         quad(b,q(a,0),q(c,0),q(c,3.32),q(a,3.32),faces.plain,"#858d88");
       }
-      names.slice(0,2).forEach((name,i)=>signs.push({where:[px,y+3.05-i*.38,pz],tx:i?nx:-nz,tz:i?nz:nx,
+      names.forEach((name,i)=>signs.push({where:[px,y+3.05-i*.38,pz],tx:i?nx:-nz,tz:i?nz:nx,
         w:Math.min(2.9,.21*name.length+.65),h:.34,text:name,bg:"#235680",fg:"#f6f4e2",both:true}));
     }
   }
