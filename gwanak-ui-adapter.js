@@ -475,7 +475,7 @@ K.onBuilt(()=>{
    const ic=document.createElement("span");ic.className="ic";ic.textContent=g.ic||"⭐";
    const tx=document.createElement("div");tx.className="tx";const t=document.createElement("div");t.className="t";t.textContent=g.t;
    const m=document.createElement("div");m.className="m";m.textContent=g.m||"";tx.append(t,m);
-   const go=button("▶",()=>{if(g.go)g.go();else if(g.x!=null)focusDestination(null,{x:g.x,z:g.z},g.place||g.t);});go.className="go";go.title=L("목적지 보기","Show destination");row.append(ic,tx,go);list.append(row);
+   const go=button("▶",()=>{if(g.go)g.go();else if(g.x!=null)focusDestination(g.building||null,[g.x,g.z],g.place||g.t);});go.className="go";go.title=L("목적지 보기","Show destination");row.append(ic,tx,go);list.append(row);
   }
   for(const [i,q] of qs.entries()){
    const row=document.createElement("div");row.className="qr"+(i===0?" on":"");
