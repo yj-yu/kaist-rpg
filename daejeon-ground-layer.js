@@ -48,6 +48,7 @@
   const smooth = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
   let mat = null;
+  const stats = { ms: 0, tiles: 0 };
   const uniforms = { uLawn: { value: null }, uFarm: { value: null } };
   function material(K) {
     if (mat) return mat;
@@ -202,6 +203,9 @@
       return data;
     },
     build({ K, T, tx, tz, extra, detail, hAt, buildings, size, outside }) {
+      const t0 = performance.now();
+      try { return buildGround(); } finally { stats.ms += performance.now() - t0; stats.tiles++; }
+      function buildGround() {
       if (!extra || !extra.a) return extra ? { data: extra, cls: () => null, lawn: () => 0, poly: () => null } : null;
       const names = extra.classes;
       const x0 = tx * size, z0 = tz * size, RES = 2, N = size / RES;
@@ -299,6 +303,7 @@
       result.mesh = mesh;
       result.dispose = () => geo.dispose();
       return result;
+      }
     },
     update({ K }) {
       if (!mat) return;
@@ -309,5 +314,5 @@
       uniforms.uFarm.value.set(FARM[m - 1]);
     },
   });
-  window.KaistDaejeonGround = { LAWN, month, vn };
+  window.KaistDaejeonGround = { LAWN, month, vn, stats };
 })();

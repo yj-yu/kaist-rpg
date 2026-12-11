@@ -50,10 +50,10 @@
     if (m === 3) return { c: sp === 5 ? "#7d6046" : "#72695a", bare: .9 };
     if (m === 4) return sp === 3 ? { c: r < .5 ? "#f2d8e2" : "#f8eaf0", bare: 0 } : { c: "#8fae58", bare: sp === 1 || sp === 6 ? .35 : 0 };
     if (m === 5) return sp === 7 ? { c: r < .6 ? "#eef0e6" : "#e3e8d8", bare: 0 } : { c: "#76a04a", bare: 0 };
-    if (m === 10) return { c: ({ 1: "#b8b343", 4: "#9a8a3e", 3: "#b0643c", 8: "#c04a2e", 5: "#8f7d3c", 6: "#8f8b45" })[sp] ||
+    if (m === 10) return { c: ({ 1: "#b8b343", 4: "#9a8a3e", 3: "#a2683f", 8: "#b5502f", 5: "#8f7d3c", 6: "#8f8b45" })[sp] ||
       (r < .4 ? "#8f8a40" : GREEN[sp]), bare: 0 };
-    if (m === 11) return { c: ({ 1: r < .7 ? "#ecc22c" : "#e2b62a", 4: "#b5713a", 3: "#a94b32", 8: r < .5 ? "#c23a2a" : "#d0602c",
-      5: "#b0602c", 6: "#a08446", 7: "#a39246" })[sp] || ["#b8823a", "#a85a30", "#9a8a3e"][Math.floor(r * 3)], bare: sp === 6 || sp === 4 ? .3 : .15 };
+    if (m === 11) return { c: ({ 1: r < .7 ? "#ecc22c" : "#e2b62a", 4: "#a8703c", 3: "#93573a", 8: r < .5 ? "#b83c2c" : "#c8602e",
+      5: "#b0602c", 6: "#a08446", 7: "#a39246" })[sp] || ["#b8823a", "#a85a30", "#9a8a3e"][Math.floor(r * 3)], bare: sp === 6 || sp === 4 || sp === 3 ? .25 : 0 };
     if (m === 9) return { c: sp === 1 ? "#7f913c" : GREEN[sp], bare: 0 };
     return { c: GREEN[sp], bare: 0 };
   }
@@ -141,10 +141,12 @@
         case 1: // 은행: 곧은 줄기, 좁은 원뿔꼴 수관
           b.limb([0, 0, 0], [0, far ? 6 : 9.6, 0], .2, .07, "#615548");
           branches(3.2, [[1.1, 5.6, .3], [-1, 6.4, -.4], [.3, 7.4, 1]], .07);
-          b.lobe(0, 4.9, 0, 1.6, 1.7, 1.55, W, H);
-          b.lobe(.1, 6.8, 0, 1.6, 1.9, 1.6, W, H);
-          if (!far) b.lobe(-.1, 8.6, .1, 1.25, 1.6, 1.2, W, H);
-          b.lobe(0, far ? 8.8 : 10.1, 0, .75, 1.1, .75, W, H, .05);
+          // 위로 갈수록 좁아지는 원뿔꼴. 덩어리를 엇갈려 겹쳐 눈사람 모양을 피한다.
+          b.lobe(.15, 5.2, .1, 2, 1.9, 1.85, W, H);
+          b.lobe(-.45, 6.6, -.2, 1.55, 1.8, 1.5, W, H);
+          if (!far) { b.lobe(.55, 7.1, .35, 1.35, 1.7, 1.3, W, H); b.lobe(-.1, 4.6, -.7, 1.4, 1.3, 1.3, W, H); }
+          b.lobe(.1, 8.6, 0, 1.15, 1.75, 1.1, W, H);
+          if (!far) b.lobe(0, 10.2, .1, .6, 1, .6, W, H, .05);
           break;
         case 2: // 소나무: 붉은 줄기, 납작한 잎 층
           b.limb([0, 0, 0], [.35, 3.6, 0], .2, .16, "#6a4a3a");
@@ -235,12 +237,19 @@
     m.onBeforeCompile = sh => {
       sh.uniforms.leafDetail = { value: texture };
       sh.uniforms.uBare = deciduous ? uniforms.bare : { value: 0 };
-      sh.vertexShader = "attribute float leaf; varying float vLeaf; varying vec3 vFol;\n" + sh.vertexShader
+      sh.uniforms.uTime = uniforms.time;
+      sh.vertexShader = "attribute float leaf; uniform float uTime; varying float vLeaf; varying vec3 vFol;\n" + sh.vertexShader
         .replace("#include <color_vertex>", `vColor = color;
           #ifdef USE_INSTANCING_COLOR
             vColor = mix(color, color * instanceColor, leaf);
           #endif`)
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLeaf=leaf; vFol=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;");
+        .replace("#include <begin_vertex>", `#include <begin_vertex>
+          vLeaf=leaf;
+          // 바람: 잎 덩어리가 높이에 비례해 천천히 흔들린다(나무마다 위상이 다르다).
+          vec2 root=instanceMatrix[3].xz;
+          float sway=sin(uTime*1.1+root.x*.37+root.y*.23)*.6+sin(uTime*2.3+root.x*.11)*.4;
+          transformed.xz+=leaf*sway*.035*max(position.y-2.,0.)*vec2(.8,.5);
+          vFol=(modelMatrix*instanceMatrix*vec4(position,1.)).xyz;`);
       sh.fragmentShader = "uniform sampler2D leafDetail; uniform float uBare; varying float vLeaf; varying vec3 vFol;\n" +
         sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
           if (vLeaf > .5) {
@@ -261,13 +270,16 @@
   }
 
   // ----- 관리자: 모든 타일의 나무를 종별 메시 두 벌로 -----
+  // 보도 윗면 높이(daejeon-roads.js: 도로 +7 cm, 연석 +11 cm) 바로 위.
+  const GRATE_Y = .2;
   const STRIDE = 9; // x, y, z, h, w, rot, sp, seed, street
-  const tiles = new Map();
+  const tiles = new Map(), stats = { plantMs: 0, tiles: 0, refillMs: 0, refills: 0 };
   let G = null, dirty = true, last = null;
 
   function setup(K) {
     if (G) return G;
-    const T = K.T, sh = shapes(T), uniforms = { bare: { value: 0 } };
+    const T = K.T, sh = shapes(T), uniforms = { bare: { value: 0 }, time: { value: 0 } };
+    K.onFrame?.((dt, now) => { uniforms.time.value = (now || performance.now()) / 1000 % 10000; });
     const deciduous = leafMaterial(T, true, uniforms), evergreen = leafMaterial(T, false, uniforms);
     const group = new T.Group();
     group.name = "daejeon-street-trees";
@@ -289,12 +301,24 @@
       far.push(mk(sh.make(sp, true), mat, "daejeon-trees-far-" + sp, false));
     }
     // 가로수 보호판: 1.2 m 철 격자 덮개.
-    const grateGeo = new T.BoxGeometry(1.2, .03, 1.2);
+    const grateGeo = new T.BoxGeometry(1.3, .3, 1.3).translate(0, -.14, 0);
     grateGeo.userData.shared = true;
-    const grateMat = S.shared(new T.MeshStandardMaterial({ color: "#3b3a37", roughness: .7, metalness: .4 }));
+    // 주철 보호덮개: 가운데 줄기 구멍과 동심원 틈.
+    const gc = document.createElement("canvas");
+    gc.width = gc.height = 128;
+    const g2 = gc.getContext("2d");
+    g2.fillStyle = "#5a5853"; g2.fillRect(0, 0, 128, 128);
+    g2.strokeStyle = "#1c1b19"; g2.lineWidth = 3;
+    for (let r = 22; r < 64; r += 9) for (let k = 0; k < 8; k++) {
+      g2.beginPath(); g2.arc(64, 64, r, k * Math.PI / 4 + .12, (k + 1) * Math.PI / 4 - .12); g2.stroke();
+    }
+    g2.fillStyle = "#3a3026"; g2.beginPath(); g2.arc(64, 64, 15, 0, Math.PI * 2); g2.fill();
+    g2.strokeStyle = "#3c3b38"; g2.lineWidth = 4; g2.strokeRect(2, 2, 124, 124);
+    const grateMat = S.shared(new T.MeshStandardMaterial({ color: "#ffffff", map: new T.CanvasTexture(gc), roughness: .8, metalness: 0 }));
+    grateMat.map.colorSpace = T.SRGBColorSpace;
     const grates = mk(grateGeo, grateMat, "daejeon-tree-grates", false);
     const distant = mk(sh.blob(), deciduous, "daejeon-trees-distant", false);
-    G = { T, near, far, grates, distant, uniforms, month: 0 };
+    G = { T, near, far, grates, distant, uniforms, shadow, month: 0 };
     return G;
   }
 
@@ -325,7 +349,7 @@
         const o = i * STRIDE, dx = a[o] - px, dz = a[o + 2] - pz, d = dx * dx + dz * dz;
         if (d < n2) { nearCount[a[o + 6]]++; if (a[o + 8]) grateCount++; }
         else if (d < m2) farCount[a[o + 6]]++;
-        else if (d < f2) distantCount++;
+        else if (d < f2 && a[o + 6] !== 9) distantCount++;
       }
     }
     for (let sp = 0; sp < NSP; sp++) {
@@ -343,6 +367,7 @@
         const o = i * STRIDE, x = a[o], z = a[o + 2], dx = x - px, dz = z - pz, d = dx * dx + dz * dz;
         if (d >= f2) continue;
         const sp = a[o + 6], isNear = d < n2, isDistant = d >= m2;
+        if (isDistant && sp === 9) continue;
         const mesh = isNear ? G.near[sp] : isDistant ? G.distant : G.far[sp], k = isNear ? ni[sp]++ : isDistant ? di++ : fi[sp]++;
         const s = a[o + 3] / HEIGHT[sp], w = s * a[o + 4], rot = a[o + 5], c = Math.cos(rot), sn = Math.sin(rot);
         const e = mesh.instanceMatrix.array, b = k * 16;
@@ -365,7 +390,7 @@
         mesh.instanceColor.array.set([tint[0] * j, tint[1] * j, tint[2] * (j * .97)], k * 3);
         if (isNear && a[o + 8]) {
           const ge = G.grates.instanceMatrix.array, gb = gi++ * 16;
-          ge.set([c, 0, -sn, 0, 0, 1, 0, 0, sn, 0, c, 0, x, a[o + 1] + .015, z, 1], gb);
+          ge.set([c, 0, -sn, 0, 0, 1, 0, 0, sn, 0, c, 0, x, a[o + 1] + GRATE_Y, z, 1], gb);
         }
       }
     }
@@ -383,6 +408,8 @@
     G.grates.instanceMatrix.needsUpdate = true;
     // 잎 진 정도: 갈잎나무 대부분이 같은 철을 따른다(종 대표값).
     G.uniforms.bare.value = season(0, m, .5).bare;
+    // 그림자 깊이 재질은 잎 진 수관을 뚫지 못하므로 그 철에는 갈잎나무 그림자를 끈다.
+    for (let sp = 0; sp < NSP; sp++) G.near[sp].castShadow = G.shadow && (EVERGREEN[sp] || G.uniforms.bare.value < .5);
   }
 
   // ----- 타일 하나의 나무 자리 -----
@@ -523,15 +550,35 @@
         }
       }
     }
+    // 단지 경계 화단: 아파트, 학교 울타리 안쪽 1.6 m에 회양목, 철쭉 줄(가까운 타일만).
+    if (detail && ground?.polys) {
+      for (const p of ground.polys) {
+        if (p.name !== "apartments" && p.name !== "school") continue;
+        const r = p.ring, n = r.length / 2;
+        let area = 0;
+        for (let i = 0; i < n; i++) { const j = (i + 1) % n; area += r[i * 2] * r[j * 2 + 1] - r[j * 2] * r[i * 2 + 1]; }
+        const inward = area > 0 ? 1 : -1;
+        for (let i = 0; i < n; i++) {
+          const j = (i + 1) % n, ax = r[i * 2], az = r[i * 2 + 1], dx = r[j * 2] - ax, dz = r[j * 2 + 1] - az, L = Math.hypot(dx, dz);
+          if (L < 6) continue;
+          const ux = dx / L, uz = dz / L, nx = -uz * inward, nz = ux * inward;
+          for (let t = 2; t < L - 2; t += 2.2) {
+            const x = ax + ux * t + nx * 1.6, z = az + uz * t + nz * 1.6;
+            if (!inTile(x, z) || ground.poly(x, z) !== p) continue;
+            scatter.push([x, z, "hedge", S.hash(x, z, 9)]);
+          }
+        }
+      }
+    }
     const keep = Math.min(1, cap / Math.max(1, scatter.length));
     for (const [x, z, name, r] of scatter) {
       if (r > keep || !outside(x, z)) continue;
-      if (st.onCarriageway(x, z, 1.6) || st.onSidewalk(x, z) || building(x, z, name === "wood" ? 0 : 2.2)) continue;
+      if (st.onCarriageway(x, z, 1.6) || st.onSidewalk(x, z) || building(x, z, name === "wood" || name === "hedge" ? 0 : 2.2)) continue;
       const seed = S.hash(x, z, 8);
-      const sp = pick(MIXES[name], seed);
+      const sp = name === "hedge" ? 9 : pick(MIXES[name], seed);
       const minGap = sp === 9 ? 1.6 : 3.6;
       if (!free(x, z, minGap)) continue;
-      const hMul = name === "wood" ? 1.1 + .4 * r : .8 + .4 * r;
+      const hMul = name === "wood" ? 1.1 + .4 * r : name === "hedge" ? .75 + .2 * r : .8 + .4 * r;
       add(x, z, sp, HEIGHT[sp] * hMul, seed * 6.28, seed, false);
     }
     return new Float32Array(list);
@@ -552,7 +599,9 @@
       const key = tx + "_" + tz;
       const ground = tile.extras?.ground || null;
       const street = tile.layerData?.street || extra?.street || null;
+      const t0 = performance.now();
       const arr = plant(K, { tx, tz, size, data, hAt, buildings: buildings, ground, street, outside, detail });
+      stats.plantMs += performance.now() - t0; stats.tiles++;
       tiles.set(key, { arr, n: arr.length / STRIDE });
       dirty = true;
       return { dispose() { if (tiles.get(key)?.arr === arr) { tiles.delete(key); dirty = true; } }, count: arr.length / STRIDE };
@@ -563,8 +612,10 @@
       const { x, z } = player.pos;
       if (!dirty && m === G.month && last && Math.hypot(x - last[0], z - last[1]) < 20) return;
       G.month = m; dirty = false; last = [x, z];
+      const t0 = performance.now();
       refill(K, x, z);
+      stats.refillMs += performance.now() - t0; stats.refills++;
     },
   });
-  window.KaistDaejeonTrees = { tiles, season, get meshes() { return G; } };
+  window.KaistDaejeonTrees = { tiles, season, stats, get meshes() { return G; } };
 })();
