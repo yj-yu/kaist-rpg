@@ -13,7 +13,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_BOUNDS = (127.22, 36.20, 127.56, 36.51)
+SOURCE_BOUNDS = (127.22, 36.18, 127.56, 36.51)
 ZOOM, STEP, HALO = 12, 48, 550
 URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{}/{}/{}.png"
 
