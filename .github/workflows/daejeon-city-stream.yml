@@ -10,6 +10,7 @@ on:
       - 'world.js'
       - 'tests/mobile-city-resolution.js'
       - 'tests/daejeon-city-stream.js'
+      - 'tests/daejeon-window-boundary.js'
       - 'tests/daejeon-sparse-edge.js'
       - 'tests/daejeon-gung-boundary.js'
       - '.github/workflows/daejeon-city-stream.yml'
@@ -31,6 +32,7 @@ jobs:
           export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
           test -x "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
           node tests/run.js tests/daejeon-city-stream.js /tmp/daejeon-webgl
+          node tests/run.js tests/daejeon-window-boundary.js /tmp/daejeon-webgl
           node tests/run.js tests/daejeon-sparse-edge.js /tmp/daejeon-webgl
           node tests/run.js tests/daejeon-gung-boundary.js /tmp/daejeon-webgl
           node tests/run.js tests/mobile-city-resolution.js /tmp/daejeon-webgl
@@ -38,5 +40,7 @@ jobs:
         if: always()
         with:
           name: daejeon-city-stream
-          path: /tmp/daejeon-webgl/*.png
+          path: |
+            /tmp/daejeon-webgl/*.png
+            /tmp/daejeon-webgl/station-window-boundary.json
           retention-days: 7
