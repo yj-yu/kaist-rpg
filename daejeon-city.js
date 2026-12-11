@@ -267,7 +267,7 @@
             console.warn("Daejeon layer data", l.name, name, e); return null;
           }).then(v => { layerData[l.name] = v; })));
         // 타일 하나를 한 프레임에 다 지으면 80~200 ms 멈칫한다(건물, 거리 소품, 나무 층이 각각 수십 ms).
-        // 단계 사이에 10 ms를 넘으면 다음 프레임으로 넘기고, 다음 타일은 이 타일이 끝난 뒤에 시작한다.
+        // 단계 사이에 12 ms를 넘으면 작업 줄에 양보하고, 다음 타일은 이 타일이 끝난 뒤에 시작한다.
         let finished;
         const turn = nextMesh.then(() => new Promise(resolve => requestAnimationFrame(resolve)));
         nextMesh = turn.then(() => new Promise(resolve => { finished = resolve; }));
@@ -275,8 +275,10 @@
         try {
         let slice = performance.now();
         const breathe = async () => {
-          if (performance.now() - slice < 10) return;
-          await new Promise(resolve => requestAnimationFrame(resolve));
+          if (performance.now() - slice < 12) return;
+          // 프레임을 통째로 기다리지 않고 작업 줄에 양보만 한다(그릴 때가 되면 브라우저가 먼저 그린다).
+          // rAF를 기다리면 느린 기기에서 단계마다 한 프레임씩 늘어 타일이 늦게 뜬다.
+          await (globalThis.scheduler?.yield ? globalThis.scheduler.yield() : new Promise(resolve => setTimeout(resolve, 0)));
           slice = performance.now();
         };
         const mesh = new T.Group();
