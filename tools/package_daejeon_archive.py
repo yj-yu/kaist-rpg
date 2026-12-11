@@ -20,6 +20,19 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def verified_routes(path, rows_key, revision, roads):
+    data = path.read_bytes()
+    catalog = json.loads(data)
+    if catalog["schema"] != 1 or catalog["sourceRevision"] != revision:
+        raise ValueError(f"{path.name} uses a different source")
+    for row in catalog[rows_key]:
+        ids = {row["roadId"], *row["route"]["roadIds"]}
+        missing = ids.difference(roads)
+        if missing:
+            raise ValueError(f"{path.name}: {row['id']} references unknown roads {sorted(missing)}")
+    return data
+
+
 def build(staging, pilot, output, priority_audit=None, boundary_notices=None):
     full = json.loads((staging / "manifest.json").read_bytes())
     supplement = full.get("municipalSupplement", {})
@@ -28,7 +41,7 @@ def build(staging, pilot, output, priority_audit=None, boundary_notices=None):
         raise ValueError("Municipal supplement requires its audited boundary and source notices")
     municipal = json.loads(priority_audit.read_bytes()) if priority_audit else None
     if municipal and (municipal["sourceRevision"] != full["sourceRevision"] or
-                      municipal["cityIntersectingTilesOutsideImportGrid"] != supplement.get("checked")):
+                      municipal["cityIntersectingTilesOutsideImportGrid"] != supplement.get("checked", [])):
         raise ValueError("Municipal audit and supplementary inventory differ")
     entry = json.loads((pilot / "manifest.json").read_bytes())
     for key in ("schema", "source", "sourceRevision", "origin", "chunkSizeSourceMeters"):
@@ -42,8 +55,8 @@ def build(staging, pilot, output, priority_audit=None, boundary_notices=None):
                 raise ValueError(f"Pilot geometry differs from full dataset: {name}")
     if municipal:
         classified = municipal["cityTileGeometry"].values()
-        if (sum(group["present"] for group in classified) + len(supplement["nonempty"]) != len(entries)
-                or municipal["importGridSlots"] + len(supplement["checked"]) != audit["expectedSlots"]):
+        if (sum(group["present"] for group in classified) + len(supplement.get("nonempty", [])) != len(entries)
+                or municipal["importGridSlots"] + len(supplement.get("checked", [])) != audit["expectedSlots"]):
             raise ValueError("Boundary classifications and audited asset totals differ")
     preview = next(p for p in entry["preview"] if p["id"] == "daejeon-station")
     full["preview"] = entry["preview"]
@@ -72,14 +85,19 @@ def build(staging, pilot, output, priority_audit=None, boundary_notices=None):
             archive.writestr(info, data, compress_type=ZIP_DEFLATED, compresslevel=6)
             sums.append(f"{digest(data)}  {name}\n")
 
-        write(CITY + "manifest.json", encode(full))
         write(CITY + "ATTRIBUTION.md", notices + (
             b"\n## Full study-area archive\n\nThis archive includes all nonempty source slots in "
             b"the audited study extent. The nine-tile preview is its station subset.\n"))
+        inventory = hashlib.sha256()
         for name in sorted(entries):
             data = (staging / name).read_bytes()
+            inventory.update(f"{digest(data)}  {name}\n".encode())
             graph.add_tile(name, json.loads(data)["r"])
             write(CITY + name, data)
+        full["coverage"]["geometrySha256"] = inventory.hexdigest()
+        write(CITY + "manifest.json", encode(full))
+        for name, rows_key in (("destinations.json", "places"), ("cross-area-walks.json", "walks")):
+            write(CITY + name, verified_routes(pilot / name, rows_key, full["sourceRevision"], graph.parents))
         report = graph.report(preview["roadId"])
         if municipal:
             write("verification/municipal-audit-original-grid.json", encode(municipal))

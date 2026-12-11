@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'tools/*daejeon_chunks.py'
+      - 'tools/package_daejeon_archive.py'
+      - 'tools/extend_daejeon_boundary.py'
+      - 'tools/*daejeon_road_components.py'
       - 'tools/*daejeon_codex.py'
       - 'tools/check_daejeon_neighborhoods.py'
       - 'tools/*daejeon_priority*.py'
@@ -71,6 +74,33 @@ jobs:
         with:
           name: daejeon-source-audit
           path: ${{ runner.temp }}/daejeon-audit.json
+          retention-days: 14
+
+      - name: Package the audited geometry and current regional walks
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tools -p test_daejeon_road_components.py
+          staging="$RUNNER_TEMP/daejeon-staging"
+          priorities="$RUNNER_TEMP/priority-audit.json"
+          # Reuse the full import. Decode supplementary slots only if the boundary audit finds any.
+          if python -c 'import json,sys; sys.exit(not json.load(open(sys.argv[1]))["cityIntersectingTilesOutsideImportGrid"])' "$priorities"; then
+            python tools/extend_daejeon_boundary.py "$staging" "$RUNNER_TEMP/koreaworld-rpg" "$priorities" "$RUNNER_TEMP/daejeon-complete"
+            staging="$RUNNER_TEMP/daejeon-complete"
+          fi
+          release="$RUNNER_TEMP/daejeon-release"
+          python tools/package_daejeon_archive.py "$staging" content/daejeon "$release/daejeon-static.zip" --priority-audit "$priorities" --boundary-notices data/daejeon/priority-sources.md
+          (cd "$release" && sha256sum -c daejeon-static.zip.sha256)
+          unzip -q "$release/daejeon-static.zip" -d "$RUNNER_TEMP/daejeon-unpacked"
+          (cd "$RUNNER_TEMP/daejeon-unpacked" && sha256sum --quiet -c verification/SHA256SUMS)
+          PYTHONPATH=tools python -c 'from prepare_daejeon_pages import GEOMETRY_SHA; import json,sys; assert json.load(open(sys.argv[1]))["coverage"]["geometrySha256"] == GEOMETRY_SHA, "archive geometry differs from the Pages dataset"' "$RUNNER_TEMP/daejeon-unpacked/content/daejeon/manifest.json"
+      - name: Publish the verified offline map
+        uses: actions/upload-artifact@v4
+        with:
+          name: daejeon-static
+          path: ${{ runner.temp }}/daejeon-release/
+          compression-level: 0
+          if-no-files-found: error
           retention-days: 14
 
   browser:
