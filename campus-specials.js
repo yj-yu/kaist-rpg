@@ -210,9 +210,10 @@
       }
     });
 
-    // 횟수형 부탁: fish(낚기), legend(괴담 살피기)
-    const COUNT = { fish: "fishCatch", legend: "legend" };
-    for (const [kind, ev] of Object.entries(COUNT)) K.on(ev, () => {
+    // 횟수형 부탁: fish(낚기), legend(괴담 살피기), photo(사진 공모전 출품)
+    const COUNT = { fish: "fishCatch", legend: "legend", photo: "photoContest" };
+    for (const [kind, ev] of Object.entries(COUNT)) K.on(ev, e => {
+      if (kind === "photo" && !(e?.score >= 40)) return; // 주제 건물을 제대로 담은 사진만
       for (const n of npcs) {
         if (n.quest?.kind !== kind || !(n.id in S.q) || S.done[n.id]) continue;
         S.q[n.id] = (S.q[n.id] | 0) + 1; save();
@@ -263,6 +264,7 @@
           })));
         } else if (n.id in S.q) {
           const stop = requestStop(n);
+          if (q.kind === "photo") say.append(el("br"), el("br"), document.createTextNode("📸 " + L(`출품 ${S.q[n.id] | 0}/${q.count}. 내 생활 판의 사진 공모전에서 지금 화면을 출품하세요.`, `Submitted ${S.q[n.id] | 0}/${q.count}. Use the photo contest in the My life menu.`)));
           if (q.kind === "legend") say.append(el("br"), el("br"), document.createTextNode("👻 " + L(`살핀 괴담 ${S.q[n.id] | 0}/${q.count}. 괴담 도감의 소문을 따라가 보세요.`, `Legends investigated ${S.q[n.id] | 0}/${q.count}. Follow the rumors in the legend log.`)));
           if (q.kind === "fish") say.append(el("br"), el("br"), document.createTextNode("🎣 " + L(`낚은 수 ${S.q[n.id] | 0}/${q.count}. 연못가에서 물 쪽을 보고 E.`, `Caught ${S.q[n.id] | 0}/${q.count}. Face the water at a pond and press E.`)));
           if (stop) say.append(el("br"), el("br"), document.createTextNode("📌 " + progressText(n, stop)), el("br"), document.createTextNode(visitHint()));
@@ -271,7 +273,7 @@
         } else {
           row.append(btn("🙋 " + L("부탁 들어 보기", "Hear the request"), () => {
             if (q.kind === "quiz") { quiz = true; render(); return; }
-            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + (q.kind === "fish" ? L(`연못에서 ${q.count}번 낚기`, `catch ${q.count} at a pond`) : q.kind === "legend" ? L(`괴담 ${q.count}개 살피기`, `investigate ${q.count} legends`) : bname(q.sites[0]) + L("부터", " first"))); render(); }), btn(L("나중에", "Later"), () => render()));
+            say.textContent = P(q.ask); row.replaceChildren(btn("👍 " + L("맡을게요", "I'm on it"), () => { S.q[n.id] = 0; save(); K.toast?.(n.emoji + " " + L("부탁을 맡았다: ", "Request accepted: ") + (q.kind === "fish" ? L(`연못에서 ${q.count}번 낚기`, `catch ${q.count} at a pond`) : q.kind === "legend" ? L(`괴담 ${q.count}개 살피기`, `investigate ${q.count} legends`) : q.kind === "photo" ? L(`사진 공모전에 ${q.count}장 출품`, `submit ${q.count} contest photos`) : bname(q.sites[0]) + L("부터", " first"))); render(); }), btn(L("나중에", "Later"), () => render()));
           }));
         }
       } else if (S.done[n.id] && q?.gift) say.append(el("br"), el("br"), document.createTextNode("🎁 " + L("받은 기념품: ", "Keepsake: ") + P(q.gift)));

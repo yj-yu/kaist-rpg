@@ -4,7 +4,7 @@ module.exports = async ({ browser, base, out }) => {
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); } catch (_) {} });
   await page.goto(base + "index.html?gfx=low", { waitUntil: "commit" });
-  await page.waitForFunction(() => window.KRPG && KRPG.photoContest, null, { timeout: 90000 });
+  await page.waitForFunction(() => window.KRPG && KRPG.photoContest && KRPG.specials?.ready, null, { timeout: 90000 });
   const th = await page.evaluate(() => KRPG.photoContest.themes());
   if (th.length !== 3) throw Error("themes " + th.length);
   const t = th[0];
@@ -14,7 +14,9 @@ module.exports = async ({ browser, base, out }) => {
     const B = KRPG.buildings.find(B => B.b.d === t.b); KRPG.player.pos.x = B.c[0]; KRPG.player.pos.z = B.c[1] + 65; KRPG.player.cam.yaw = 0;
   }, t);
   await page.waitForTimeout(2500);
+  await page.evaluate(() => { KRPG.specials.state.q.photog = 0; });
   const r = await page.evaluate(id => KRPG.photoContest.shoot(id), t.id);
+  await page.evaluate(id => KRPG.photoContest.shoot(id), t.id);
   console.log(t.id, JSON.stringify(r));
   if (!r.inView || r.parts.time !== 40 || r.total < 50) throw Error("bad score");
   const st = await page.evaluate(id => KRPG.photoContest.state.best[id], t.id);
@@ -24,6 +26,7 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForTimeout(600);
   const r2 = await page.evaluate(id => KRPG.photoContest.shoot(id), t.id);
   if (r2.inView || r2.total) throw Error("facing away scored " + JSON.stringify(r2));
+  if (!await page.evaluate(() => KRPG.specials.state.done.photog)) throw Error("photog request not done");
   await page.evaluate(() => KRPG.photoContest.open());
   await page.waitForTimeout(300);
   await page.screenshot({ path: `${out}/photocontest.png` });
