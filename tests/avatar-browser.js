@@ -675,7 +675,7 @@ function checkWardrobeWave(source){
  const P={mesh:playerHost,pos:{y:0},speed:0,run:false,jumping:false,hasControlInput:false};
  let wavePending=0,frame,played=null;
  const K={combat:{},vehicles:{},waterbirds:{},gooseCinema:{},onFrame(f){frame=f;}};
- const classic=false,parts=new Map([["part",{}]]),wrapNet=()=>{},attachPlayer=()=>{},tick=()=>{},sit=()=>{},seatAmount=()=>0;
+ const classic=false,parts=new Map([["part",{}]]),wrapNet=()=>{},attachPlayer=()=>{},tick=()=>{},sit=()=>{},seatAmount=()=>0,gaitRate=()=>1;
  const play=(_,name)=>{played=name;};
  `+source.slice(a,b)+source.slice(c,d)+`});
  const reset=()=>{Object.assign(P,{speed:0,run:false,jumping:false,hasControlInput:false});K.combat={};K.vehicles={};K.waterbirds={};K.gooseCinema={};playerHost.visible=true;wavePending=1.6;played=null;};
@@ -747,8 +747,10 @@ function checkCrowdReaction(source,combatSource){
 function checkPeerLocomotion(source){
  const a=source.indexOf("  function animateRig("),b=source.indexOf("  function animateCrowd(",a);
  if(a<0||b<0)throw Error("peer locomotion function not found");
+ const g=source.match(/^ const gaitRate=.*$/m);if(!g)throw Error("gait rate helper not found");
  const run=new Function("assert",`
  const scratch={x:0,z:0},seatAmount=h=>h.seat||0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{};
+ ${g[0]}
  let played;
  const play=(inst,clip,rate)=>{played={clip,rate};};
  `+source.slice(a,b)+`
@@ -785,8 +787,10 @@ function checkPeerLocomotion(source){
  assert.equal(step("other",14,14,{armL:2}).clip,"punchL");
  assert.equal(step("other",7.5,7.5).clip,"run","local NPC behavior must remain unchanged");
  assert.equal(step("other",0,3).clip,"walk");
- assert.equal(step("peer",7.5,7.5).rate,1.5);
- assert.equal(step("peer",14,14).rate,1.5);
+ // Game speed is several times the authored stride speed: play near the cap and widen the stride.
+ assert.equal(step("peer",7.5,7.5).rate,1.9);
+ assert.equal(step("peer",14,14).rate,1.6);
+ assert.ok(step("peer",1.2,1.2).rate<1.1,"slow peers keep the authored cadence");
  `);
  run(assert);
 }
@@ -837,7 +841,7 @@ function checkPeerMotionReset(source,netSource){
  const P={pos:vec()},K={vehicles:{fleet:[]},combat:{resetPunchPose(){mesh.userData.armL.rotation.x=mesh.userData.armR.rotation.x=0;},posePunch(m,left,k){punches++;if(k>0)m.userData[left?"armL":"armR"].rotation.x=-.8*k;}},walkHeightAt:()=>0,emit(){}},peers=new Map();
  const peer={id:"peer",name:"Peer",group:{visible:true},mesh,label:{position:vec()},position:vec(),hp:100,yaw:0,gait:0,swingTime:0,proxy:null,proxyKind:"",pose:{x:0,y:0,z:0,yaw:0,speed:0,hp:100}};
  peers.set(peer.id,peer);
- const id="local",state="online",updateCabSeats=()=>{},status=()=>({}),scratch=vec(),seatAmount=()=>0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{};
+ const id="local",state="online",updateCabSeats=()=>{},status=()=>({}),scratch=vec(),seatAmount=()=>0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{},gaitRate=()=>1;
  let played;
  const play=(inst,clip,rate)=>{played={clip,rate};};
  `+netSource.slice(n,m)+netSource.slice(p,q)+netSource.slice(h,j)+source.slice(a,b)+`
