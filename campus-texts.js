@@ -22,8 +22,8 @@
     const load = () => job ||= fetch("content/texts.json").then(r => r.json()).then(d => { D = d; K.refreshGoals?.(); return D; }).catch(e => { job = null; console.warn("texts", e); });
     if (S.box.length || S.ask) load();
     const day = () => K.clock?.day ?? 0;
-    const nm = id => K.specials?.info?.(id)?.name || id;
-    const emo = id => K.specials?.info?.(id)?.emoji || "💬";
+    const nm = id => id === "roommate" ? L("룸메이트 서하", "Roommate Seoha") : K.specials?.info?.(id)?.name || id;
+    const emo = id => id === "roommate" ? "🛏️" : K.specials?.info?.(id)?.emoji || "💬";
     const met = () => (K.specials?.list?.() || []).filter(n => n.met).map(n => n.id);
     const unread = () => S.box.filter(m => m.r == null).length;
     const tmpl = m => D?.[m.k]?.[m.i];
