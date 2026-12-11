@@ -34,23 +34,28 @@ window.KRPG.onBuilt(K => {
     ["#fdfcdc", "#6d597a", L("사진 전시", "PHOTO EXHIBIT"), L("오리연못의 사계절", "Four seasons at the pond")]
   ];
   const cv = document.createElement("canvas"); cv.width = 1024; cv.height = 512;
+  const W = .62, H = .84, tile = 256, gutter = 2;
+  const pixelAspect = W / H;
   const g = cv.getContext("2d"); g.textAlign = "center"; g.textBaseline = "middle";
   POSTERS.forEach(([paper, ink, title, sub], i) => {
     const x = (i % 4) * 256, y = (i >> 2) * 256;
     g.fillStyle = paper; g.fillRect(x, y, 256, 256);
     g.fillStyle = ink; g.fillRect(x + 14, y + 14, 228, 10); g.fillRect(x + 14, y + 232, 228, 10);
     g.beginPath(); g.arc(x + 128, y + 82, 34, 0, Math.PI * 2); g.fill();
-    g.font = "900 34px system-ui, sans-serif";
-    let size = 34; while (g.measureText(title).width > 224 && size > 16) g.font = `900 ${--size}px system-ui, sans-serif`;
-    g.fillText(title, x + 128, y + 150);
-    g.font = "600 20px system-ui, sans-serif";
-    size = 20; while (g.measureText(sub).width > 224 && size > 12) g.font = `600 ${--size}px system-ui, sans-serif`;
-    g.fillText(sub, x + 128, y + 192);
+    // The square atlas cell is printed on portrait paper. Fit in physical units.
+    g.save();
+    g.translate(x + tile / 2, y);
+    g.scale(1 / pixelAspect, 1);
+    g.font = "900 30px system-ui, sans-serif";
+    g.fillText(title, 0, 155, 224 * pixelAspect);
+    g.font = "600 17px system-ui, sans-serif";
+    g.fillText(sub, 0, 191, 224 * pixelAspect);
+    g.restore();
   });
   const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
 
   // 포스터: 내리막길 쪽(DIR, -1이면 서쪽) 벽면에 조금씩 비뚤게 붙인다. 순서와 기울기는 정해진 값이라 판마다 같다.
-  const W = .62, H = .84, pos = [], uv = [], idx = [], face = X + DIR * (THICK / 2 + .012);
+  const pos = [], uv = [], idx = [], face = X + DIR * (THICK / 2 + .012);
   const SLOTS = [[0, 0, -.03], [1, 3, .05], [1, 5, -.06], [2, 1, .02], [3, 6, .07], [4, 2, -.04], [4, 7, .03], [5, 4, -.02], [6, 0, .06], [7, 3, -.05], [7, 6, .02]];
   SLOTS.forEach(([seg, p, tilt], n) => {
     const twin = SLOTS.filter(s => s[0] === seg), side = twin.length > 1 ? (twin[0][1] === p ? -.6 : .6) : 0;
@@ -60,7 +65,9 @@ window.KRPG.onBuilt(K => {
     for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       const a = u * W / 2, b = v * H / 2;
       pos.push(face, yc + a * s + b * c, zc - DIR * (a * c - b * s));
-      uv.push(((p % 4) + (u + 1) / 2) / 4, 1 - ((p >> 2) + (1 - v) / 2) / 2);
+      const tx = (p % 4) * tile + gutter + (u + 1) / 2 * (tile - 2 * gutter);
+      const ty = (p >> 2) * tile + gutter + (1 - v) / 2 * (tile - 2 * gutter);
+      uv.push(tx / cv.width, 1 - ty / cv.height);
     }
     idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
   });
