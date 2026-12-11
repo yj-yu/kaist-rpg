@@ -69,7 +69,7 @@
     name: "혜천타워", en: "Hyecheon Tower", at: [36.30385, 127.37421], minHeight: 25, floors: 20, height: 78,
     build(c) {
       const r = fit(c.p), f = c.frame(r.cx, r.cz, 0);
-      const brick = 0x84705f, dark = 0x6e5c4e, stone = 0xc4b8a6, hole = 0x2a2422, teal = 0x4f8a80, win = 0x3b3a3a;
+      const brick = 0x95806d, dark = 0x7a6858, stone = 0xc4b8a6, hole = 0x2a2422, teal = 0x4f8a80, win = 0x3b3a3a;
       const R0 = 5.8, R1 = 5.2, shaft = 62;
       drum(f, R0 + .9, R0 + .8, 0, 4.2, dark, 28);                 // 밑동
       drum(f, R0, R1, 4.2, shaft, brick, 28);                        // 몸통
@@ -179,6 +179,81 @@
         f.panel(s.side, s.plane, s.s0, s.s1, top - 1.6, top - .4, .12, 0xb33a35);
         f.panel(s.side, s.plane, s.s1 - 1.4, s.s1 - .6, 4.8, top - .4, .12, 0xb33a35);
         f.panel(s.side, s.plane, s.s0, s.s1, 4.4, 5.2, .3, 0x7c8083);
+      }
+      return top;
+    }};
+
+
+  /* --- 롯데마트(관저, 계백로 북쪽 마트 건물). 큰 상자 4층(약 20 m), 길 쪽 긴 면은 왼쪽 2/3가
+     청록 유리 커튼월, 나머지는 흰 판넬(대형 생활용품점 간판 자리), 꼭대기 왼쪽에 붉은 마트 간판.
+     거리뷰 lotte-1(2026-10-27, 36.299989,127.325422, 방위 285~345, 76 m). */
+  models["kr:61:280:42"] = {name: "롯데마트(관저)", en: "Lotte Mart Gwanjeo", at: [36.30046, 127.32470], minHeight: 10, floors: 4, height: 20,
+    build(c) {
+      const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), w = r.w / 2, d = r.d / 2, top = 20;
+      const panel = 0xe9e7e1, glass = 0x4d7c80, mull = 0xb9c2c2;
+      f.box(-w, w, 0, top, -d, d, panel, 0xa2a5a3);
+      for (const s of f.sides(-w, w, -d, d)) {
+        const span = s.s1 - s.s0, g0 = s.s1 - span * .62; // 밖에서 볼 때 왼쪽이 유리(거리뷰)
+        if (span > 40) {
+          f.panel(s.side, s.plane, g0, s.s1 - 1, 4.5, top - 1.5, .06, glass);
+          for (let x = s.s1 - 1; x >= g0; x -= 3) f.panel(s.side, s.plane, x - .08, x + .08, 4.5, top - 1.5, .12, mull);
+          for (let y = 4.5; y < top - 1; y += 3.8) f.panel(s.side, s.plane, g0, s.s1 - 1, y - .08, y + .08, .12, mull);
+          f.panel(s.side, s.plane, s.s1 - 9, s.s1 - 2, top - 4.5, top - .8, .2, 0xd6332f); // 마트 간판
+          f.panel(s.side, s.plane, g0 - 16, g0 - 6, top - 9, top - 3, .15, 0xf4f4f2);     // 판넬 위 간판 바탕
+          f.panel(s.side, s.plane, g0 - 12.5, g0 - 9.5, top - 8, top - 5, .2, 0xd8453a);
+        }
+        f.panel(s.side, s.plane, s.s0 + .5, s.s1 - .5, 0, 4.2, .05, 0x3b4446); // 1층 출입 유리
+      }
+      return top;
+    }};
+
+  /* --- 원앙쇼핑(관저동 원앙마을, 도안대로 동쪽). 흰 벽 5층, 가운데 층마다 가로 창 띠, 꼭대기 높은
+     난간벽에 큰 글씨 간판, 서쪽 끝 계단탑, 1층 상가 차양. 지도 26 m, 7층 → 5층 약 22 m.
+     거리뷰 homeplus-2(2026-10-26, 36.307765,127.336272, 방위 330~30, 63 m). */
+  models["kr:63:279:14"] = {name: "원앙쇼핑", en: "Wonang Shopping", at: [36.30864, 127.33656], minHeight: 10, floors: 5, height: 22,
+    build(c) {
+      const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), w = r.w / 2, d = r.d / 2;
+      const top = block(f, -w, w, -d, d, 4.4, 4, {floor: 3.6, wall: 0xf1f0ec, style: "band", glass: 0x5d7480, trim: 0xf1f0ec, parapet: 3});
+      f.box(-w + .3, w - .3, 0, 4.4, -d + .3, d - .3, 0x3a4246, false);
+      for (const s of f.sides(-w, w, -d, d)) {
+        f.panel(s.side, s.plane, s.s0, s.s1, 3.6, 4.2, .9, 0xc8322e);                 // 1층 차양
+        if (s.s1 - s.s0 > 30) f.panel(s.side, s.plane, s.s0 + (s.s1 - s.s0) * .45, s.s1 - 3, top - 2.8, top - .4, .1, 0x263f8c); // 큰 글씨 간판
+      }
+      f.box(-w, -w + 7, 0, top + 5, -d + 2, d - 2, 0xf6f6f3); // 계단탑
+      return top + 5;
+    }};
+
+  /* --- 관저 계백로 북쪽 노란 상가(관저중로 서쪽). 황토색 6층, 두꺼운 틀을 두른 네모 창이 층마다
+     어긋나게 박힘, 1층 상가 유리, 북쪽 끝 주차장 층. 지도 18.5 m, 5층 → 6층 약 22 m.
+     거리뷰 cinema-1(2026-10-26, 36.302460,127.334723, 방위 240~300, 34 m). */
+  models["kr:62:280:8"] = {name: "관저 노란 상가", en: "Gwanjeo ochre arcade", at: [36.30254, 127.33433], minHeight: 10, floors: 6, height: 22,
+    build(c) {
+      const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), w = r.w / 2, d = r.d / 2;
+      const ochre = 0xd8b25a, frameC = 0xe8cf8e, glass = 0x46606c, top = 22;
+      f.box(-w, w, 0, top, -d, d, ochre, 0x9c9488);
+      for (const s of f.sides(-w, w, -d, d)) {
+        const span = s.s1 - s.s0, cols = Math.max(2, Math.round(span / 5.4));
+        f.panel(s.side, s.plane, s.s0 + .6, s.s1 - .6, .2, 3.4, .05, glass);
+        for (let rI = 0; rI < 5; rI++) for (let k = 0; k < cols; k++) {
+          const x = s.s0 + (k + .5 + (rI % 2 ? .25 : -.15)) * span / cols, y = 5.4 + rI * 3.3;
+          f.panel(s.side, s.plane, x - 1.15, x + 1.15, y - .3, y + 2.1, .12, frameC);
+          f.panel(s.side, s.plane, x - .85, x + .85, y, y + 1.8, .16, glass);
+        }
+      }
+      return top;
+    }};
+
+  /* --- 목원대학교 중앙도서관. 갈색 벽돌 6층, 가운데 세로 유리 벽, 꼭대기 난간벽에 학교 이름,
+     앞 넓은 계단 광장. 지도 14.5 m, 4층 → 약 25 m. 거리뷰 mokwon-2(2026-10-23, 36.326390,127.338787,
+     방위 150~210, 82 m). */
+  models["kr:63:275:13"] = {name: "목원대학교 중앙도서관", en: "Mokwon University Library", at: [36.32566, 127.33868], minHeight: 8, floors: 6, height: 25,
+    build(c) {
+      const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), w = r.w / 2 - 2, d = r.d / 2 - 2;
+      const brick = 0xa27560, glass = 0x3f6a78, top = block(f, -w, w, -d, d, 0, 6, {floor: 3.9, wall: brick, pitch: 3.4, fx: .45, fy: .5, glass: 0x3d4a50, parapet: 1.6});
+      for (const s of f.sides(-w, w, -d, d)) {
+        const mid = (s.s0 + s.s1) / 2;
+        f.panel(s.side, s.plane, mid - 5, mid + 5, 3, top - 2, .1, glass);
+        f.panel(s.side, s.plane, mid - 6, mid + 6, top - 2.6, top - .4, .15, 0x7a4c3a);
       }
       return top;
     }};
