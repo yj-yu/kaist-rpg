@@ -3,7 +3,7 @@
    - artwork "석림의 종": 돌 받침과 두 기둥, 들보에 매단 종(모양은 지어낸 것).
    - clock: 기둥 시계 하나. 바늘이 게임 시계(K.clock)를 따라 돈다.
    - taxi: 택시 승강장 표지 기둥. bicycle_repair_station: 공기 주입기 달린 자전거 정비대.
-   정적 부분은 메시 하나(그리기 호출 1번), 시계 바늘은 작은 메시 하나. 기념물 앞에서 E로 안내문을 읽는다(처음이면 +5 XP). */
+   정적 부분은 합친 메시를 160m 칸으로 나눠 가까운 칸만(KaistProps.chunks), 시계 바늘은 시계에서 120m 안일 때만 그린다. 기념물 앞에서 E로 안내문을 읽는다(처음이면 +5 XP). */
 window.KRPG.onBuilt(K => {
   "use strict";
   const T = window.THREE, P = window.KaistProps, D = K.D, low = K.tier === "low", L = (ko, en) => window.I18N ? window.I18N.L(ko, en) : ko;
@@ -63,9 +63,7 @@ window.KRPG.onBuilt(K => {
     }
   });
   if (geo.attributes.position.count) {
-    const mesh = new T.Mesh(geo, P.material(T));
-    mesh.name = "campus-monuments"; mesh.castShadow = !low; mesh.receiveShadow = true;
-    K.scene.add(mesh);
+    P.chunks(K, geo, { name: "campus-monuments", cell: 160, range: low ? 160 : 300, castShadow: !low });
   }
   if (P.solid) P.solid(K, solids);
   // 시계 바늘: 앞뒤 두 면, 시침과 분침
@@ -77,6 +75,8 @@ window.KRPG.onBuilt(K => {
     let wait = 0;
     K.onFrame(dt => {
       wait -= dt || .016; if (wait > 0 || !K.clock) return; wait = .5;
+      const cp = K.camera.position; hands.visible = (cp.x - clock.x) ** 2 + (cp.z - clock.z) ** 2 < 120 * 120;
+      if (!hands.visible) return;
       const mins = K.clock.minutes % 1440, hr = mins / 60;
       for (const f of faces) { f.h.rotation.z = -(hr % 12) / 12 * Math.PI * 2; f.mi.rotation.z = -(mins % 60) / 60 * Math.PI * 2; }
     });

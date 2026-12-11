@@ -1,7 +1,7 @@
 /* campus-kiosks.js: OSM atm, toilets 점(© OpenStreetMap contributors, ODbL) 가운데 건물 밖에 있는 것에 작은 부스를 세운다.
    - ATM: 한 사람 들어가는 부스(유리 문, 위 간판 "ATM 24"). 은행 상표는 넣지 않는다.
    - 공중화장실: 공원 화장실 크기의 작은 단층 건물(남녀 표지 판).
-   길 쪽을 보게 돌리고(KaistProps.facing) 합친 메시 하나, 간판 글자는 캔버스 한 장. 부스 전체를 보행 충돌로 막는다. */
+   길 쪽을 보게 돌리고(KaistProps.facing) 합친 메시는 160m 칸으로 나눠 가까운 칸만 그리고(KaistProps.chunks), 간판 글자는 캔버스 한 장(부스가 가까울 때만). 부스 전체를 보행 충돌로 막는다. */
 window.KRPG.onBuilt(K => {
   "use strict";
   const T = window.THREE, P = window.KaistProps, D = K.D, low = K.tier === "low", L = (ko, en) => window.I18N ? window.I18N.L(ko, en) : ko;
@@ -47,9 +47,7 @@ window.KRPG.onBuilt(K => {
       }
     }
   });
-  const mesh = new T.Mesh(geo, P.material(T));
-  mesh.name = "campus-kiosks"; mesh.castShadow = !low; mesh.receiveShadow = true;
-  K.scene.add(mesh);
+  P.chunks(K, geo, { name: "campus-kiosks", cell: 160, range: low ? 160 : 260, castShadow: !low });
   // 간판 판과 ATM 유리 문(반투명 하나)
   const pos = [], uv = [], glass = [];
   const quad = (s, w, h, x, y, z, v0, v1) => {
@@ -73,6 +71,14 @@ window.KRPG.onBuilt(K => {
     const gm = new T.Mesh(gg, new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: .35, depthWrite: false }));
     gm.name = "campus-kiosk-glass"; K.scene.add(gm);
   }
+  // 간판과 유리는 부스가 하나라도 가까울 때만 그린다
+  const extra = [sign, K.scene.getObjectByName("campus-kiosk-glass")].filter(Boolean), R2 = (low ? 160 : 260) ** 2;
+  let wait = 0;
+  K.onFrame(dt => {
+    wait -= dt || .016; if (wait > 0) return; wait = .5;
+    const p = K.camera.position, on = sites.some(s => (s.x - p.x) ** 2 + (s.z - p.z) ** 2 < R2);
+    for (const o of extra) o.visible = on;
+  });
   if (P.solid) P.solid(K, solids);
   K.kiosks = { sites };
 });
