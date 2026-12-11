@@ -73,12 +73,20 @@ K.onBuilt(()=>{
    beamSamples.push({forward:r*Math.cos(s*.145),lateral:r*Math.sin(s*.145),width:s*.28,
      power:Math.sin(Math.PI*t**.6)*Math.max(0,1-s*s)**1.8*.48});
  }
+ // Ground patches sample static road heights and building footprints. Each buffer
+ // slot can keep its samples until its vehicle moves, turns, or changes dimensions.
+ const groundPoses=Array.from({length:carBudget},()=>({}));
  function updateHeadGround(cars){
-   let count=0;
+   let count=0,changed=false;
    for(const v of cars){
      if(count===carBudget)break;
-     const x=Math.sin(v.yaw),z=Math.cos(v.yaw),p=v.mesh.position,l=v.spec.length/2;
-     let i=count*verts*3;
+     const slot=count++, pose=groundPoses[slot], p=v.mesh.position, spec=v.spec;
+     if(pose.x===p.x && pose.z===p.z && pose.yaw===v.yaw &&
+        pose.length===spec.length && pose.width===spec.width)continue;
+     pose.x=p.x;pose.z=p.z;pose.yaw=v.yaw;pose.length=spec.length;pose.width=spec.width;
+     changed=true;
+     const x=Math.sin(v.yaw),z=Math.cos(v.yaw),l=spec.length/2;
+     let i=slot*verts*3;
      for(const sample of beamSamples){
        const lateral=sample.lateral+sample.width*v.spec.width;
        const wx=p.x+x*(l+sample.forward)+z*lateral,wz=p.z+z*(l+sample.forward)-x*lateral;
@@ -86,9 +94,12 @@ K.onBuilt(()=>{
        const light=sample.power && !K.buildingAt(wx,wz)?sample.power:0;
        hc[i]=light;hc[i+1]=light*.92;hc[i+2]=light*.72;i+=3;
      }
-     count++;
    }
-   headGeo.setDrawRange(0,count*strips*across*6);headGeo.attributes.position.needsUpdate=true;headGeo.attributes.color.needsUpdate=true;
+   headGeo.setDrawRange(0,count*strips*across*6);
+   if(changed){
+     headGeo.attributes.position.needsUpdate=true;
+     headGeo.attributes.color.needsUpdate=true;
+   }
  }
  function aim(l,v,side=0){
    if(!v){l.intensity=0;return;}
