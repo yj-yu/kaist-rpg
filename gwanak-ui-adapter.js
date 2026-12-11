@@ -267,6 +267,13 @@ K.onBuilt(()=>{
  const nav=window.KaistWayfinding(K,entrances);K.wayfinding=nav;
  const status=$("gk-map-status"),footer=document.createElement("div");
  footer.className="gk-map-footer";status.replaceWith(footer);footer.append(status);
+ const cityDirectory = document.createElement("a");
+ const cityDirectoryURL = new URL("daejeon.html",location.href);
+ const currentParams = new URLSearchParams(location.search);
+ for (const key of ["lang","gfx"]) if(currentParams.has(key)) cityDirectoryURL.searchParams.set(key,currentParams.get(key));
+ cityDirectory.href = cityDirectoryURL.href;
+ cityDirectory.textContent = L("대전 시내 둘러보기","Explore Daejeon");
+ footer.append(cityDirectory);
  let selection=null;
  const guide=button(L("여기로 안내","Guide me here"),()=>{if(selection){nav.pin(selection);map.close();updateGuide();}});
  const clearGuide=button(L("지정 해제","Clear pin"),()=>{nav.clear();selection=null;selected=null;selectedPoint=null;showGuideOnMap();if(selectedPoint&&view){[view.x,view.z]=selectedPoint;}updateGuide();requestMapDraw();});

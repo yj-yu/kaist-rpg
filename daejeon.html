@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>대전 시내 둘러보기 | KAIST RPG</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root { font-family: system-ui, sans-serif; color: #1c2e34; background: #edf2ee; }
+body { max-width: 48rem; margin: auto; padding: clamp(1rem, 5vw, 3rem); }
+h1 { margin: 1.6rem 0 .6rem; font-size: clamp(1.8rem, 5vw, 2.5rem); }
+p { line-height: 1.6; }
+ul { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(17rem,100%),1fr)); padding: 0; gap: .6rem; list-style: none; }
+a { color: #185966; }
+li a { display: block; border: 1px solid #bfcec5; padding: 1rem; border-radius: .6rem; background: #fff; font-weight: 650; }
+a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+footer { margin-top: 2rem; font-size: .9rem; }
+@media (prefers-color-scheme: dark) {
+  :root { color: #e1eeec; background: #182529; } a { color: #9cddd7; } li a { background: #203338; border-color: #476166; }
+}
+</style>
+</head>
+<body>
+<main>
+<a id="campus" href="./">캠퍼스로 돌아가기</a>
+<h1 id="title">대전 시내 둘러보기</h1>
+<p id="intro">걷기 시작할 권역을 선택하세요. 건물 윤곽과 도로 중심선은 지도 자료에서 가져왔으며, 건물 외관과 일부 높이는 추정했습니다.</p>
+<p id="status" role="status">공개된 권역을 확인하고 있습니다.</p>
+<ul id="places"></ul>
+</main>
+<footer><a id="credits" href="content/daejeon/ATTRIBUTION.md">지도 자료와 이용 조건</a></footer>
+<script type="module" src="daejeon-directory.mjs"></script>
+</body></html>

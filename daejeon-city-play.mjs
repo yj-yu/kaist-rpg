@@ -22,7 +22,12 @@ function showDistrict(label, licenseURL) {
   const campus = new URL(location.href);
   campus.searchParams.delete("city");
   back.href = campus.href;
-  panel.append(title, attribution, back);
+  const districts = document.createElement("a");
+  districts.textContent = L("다른 권역 둘러보기", "Explore another district");
+  const directory = new URL("daejeon.html", location.href);
+  directory.search = campus.search;
+  districts.href = directory.href;
+  panel.append(title, attribution, districts, back);
   document.getElementById("hud").append(panel);
   document.body.classList.add("city-exploring");
 }
@@ -43,7 +48,12 @@ export async function enter(K, id) {
     stream = await window.KaistCityStream.create(K, {
       manifestURL, terrain, heightAt, facades: window.KaistCityFacades, mask: window.KaistCityMask
     });
-    const spawn = stream.manifest.preview?.find(place => place.id === id);
+    let spawn = stream.manifest.preview?.find(place => place.id === id);
+    if (!spawn) {
+      const {loadPlaces} = await import(asset("daejeon-destinations.mjs"));
+      const places = await loadPlaces(stream.manifest, asset("content/daejeon/destinations.json"));
+      spawn = places.find(place => place.id === id);
+    }
     if (!spawn || !Number.isFinite(spawn.x) || !Number.isFinite(spawn.z)) {
       throw Error("No published entry for this district");
     }
