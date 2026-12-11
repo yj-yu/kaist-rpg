@@ -225,7 +225,8 @@
             if(landing)P.pos.set(landing[0],hAt(...landing),landing[1]);
           },()=>{if(pendingIndoorRestore===restore)pendingIndoorRestore=null;});
         }
-        P.pos.set(x, hAt(x, z), z);
+        const groundHint = !room && x===s.x && z===s.z && Number.isFinite(s.groundY) ? s.groundY : undefined;
+        P.pos.set(x, hAt(x, z, groundHint), z);
         P.yaw = P.cam.yaw = Number.isFinite(s.yaw) ? s.yaw : 0;
       }
     } catch (e) {}
@@ -508,7 +509,17 @@
       if (saveT <= 0 || checkSpawn || pendingIndoorRestore || K.vehicles.transition ||
           K.combat.down || K.waterbirds?.possessed) return;
       saveT = 0;
-      try { localStorage.setItem("kaist.pos", JSON.stringify({ x: +P.pos.x.toFixed(1), z: +P.pos.z.toFixed(1), yaw: +P.yaw.toFixed(2) })); } catch (e) {}
+      try {
+        const saved = {x:+P.pos.x.toFixed(1), z:+P.pos.z.toFixed(1), yaw:+P.yaw.toFixed(2)};
+        // Old saves and upper-deck spawns need no extra field. Only a lower
+        // surface under a bridge needs a height hint to restore the same path.
+        const top = K.roadAt?.(saved.x,saved.z);
+        if (top?.bridge && !K.vehicles.active) {
+          const ground = P.pos.y-jumpHeight;
+          if (top.surfaceY-ground>.8) saved.groundY=+ground.toFixed(2);
+        }
+        localStorage.setItem("kaist.pos", JSON.stringify(saved));
+      } catch (e) {}
     }
     // A mobile background transition may stop animation frames immediately.
     addEventListener("pagehide", savePosition);

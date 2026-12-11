@@ -69,5 +69,24 @@ module.exports=async({browser,base})=>{
   }
   assert.equal(r.upperWalk.traversed,3);assert(r.upperWalk.gap<.2);
   assert(r.boarded && r.driven>60 && r.driveError<.55);
+  // A full navigation exercises the normal page-exit save and spawn restore.
+  for(const below of [true,false]){
+   await page.reload({waitUntil:"commit"});
+   await page.waitForFunction(()=>window.__g?.campusStories?.status().ready,null,{timeout:120000});
+   const before=await page.evaluate(below=>{
+    const K=__g,P=K.player,x=-274.2,z=923.3;
+    let now=performance.now();K.renderer.render=()=>{};K.closeCard();window.riverFrame(now+=50);
+    const upper=K.walkHeightAt(x,z), lower=K.walkHeightAt(x,z,K.hAt(x,z));
+    P.pos.set(x,below?lower:upper,z);window.riverFrame(now+=50);
+    return {upper,lower,y:P.pos.y};
+   },below);
+   assert(before.upper-before.lower>2);
+   await page.reload({waitUntil:"commit"});
+   await page.waitForFunction(()=>window.__g?.campusStories?.status().ready,null,{timeout:120000});
+   const restored=await page.evaluate(()=>({y:__g.player.pos.y,saved:JSON.parse(localStorage.getItem("kaist.pos"))}));
+   console.log("Reloaded river crossing", {below,from:before.y,to:restored.y});
+   assert.equal(Number.isFinite(restored.saved.groundY),below);
+   assert(Math.abs(restored.y-before.y)<.03,JSON.stringify({below,before,restored}));
+  }
  }finally{await page.close();}
 };
