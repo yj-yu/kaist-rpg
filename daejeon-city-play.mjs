@@ -50,8 +50,10 @@ export async function enter(K, id) {
     });
     let spawn = stream.manifest.preview?.find(place => place.id === id);
     if (!spawn) {
-      const {loadPlaces} = await import(asset("daejeon-destinations.mjs"));
-      const places = await loadPlaces(stream.manifest, asset("content/daejeon/destinations.json"));
+      const {loadPlaces,loadWalks} = await import(asset("daejeon-destinations.mjs"));
+      const places = id.includes("--")
+        ? await loadWalks(stream.manifest,asset("content/daejeon/cross-area-walks.json"))
+        : await loadPlaces(stream.manifest,asset("content/daejeon/destinations.json"));
       spawn = places.find(place => place.id === id);
     }
     if (!spawn || !Number.isFinite(spawn.x) || !Number.isFinite(spawn.z)) {
@@ -66,6 +68,10 @@ export async function enter(K, id) {
     };
     K.cityWalk = city;
     if (!K.player.enterCity(spawn.x, spawn.z)) throw Error("District entry is unavailable");
+    if(spawn.endpoints && spawn.route?.points.length>1){
+      const [nextX,nextZ]=spawn.route.points[1];
+      K.player.cam.yaw=Math.atan2(spawn.x-nextX,spawn.z-nextZ);
+    }
     K.vehicles.parkCityCar?.(spawn);
     K.onFrame(() => stream.update(K.player.pos.x, K.player.pos.z));
     showDistrict(L(spawn.label, spawn.en), new URL(stream.manifest.licenseFile, manifestURL));

@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {places} = require("../content/daejeon/destinations.json");
 
-module.exports = async ({browser, base, walks = places, expectedCount = 12}) => {
+module.exports = async ({browser, base, out, walks = places, expectedCount = 12, entry = null}) => {
   const directory = process.env.DAEJEON_CITY_DATA;
   if (!directory) throw Error("Set DAEJEON_CITY_DATA to the complete imported city directory");
   const manifest = JSON.parse(fs.readFileSync(path.join(directory, "manifest.json")));
@@ -21,9 +21,15 @@ module.exports = async ({browser, base, walks = places, expectedCount = 12}) => 
       return route.fulfill({path:path.join(directory,name),contentType:"application/json"});
     });
     await page.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1","1"));
-    await page.goto(base+"?gfx=low&play=off&city=station-market", {waitUntil:"commit"});
+    if(entry){
+      await page.goto(base+"daejeon.html?gfx=low&lang=ko");
+      const routeLink=page.locator('#walks a').filter({hasText:entry.label});
+      await routeLink.click();
+    }else{
+      await page.goto(base+"?gfx=low&play=off&city=station-market",{waitUntil:"commit"});
+    }
     await page.waitForFunction(() => window.__g?.player.inCity, null, {timeout:120000});
-    const rows = await page.evaluate(async places => {
+    const rows = await page.evaluate(async ({places,entry}) => {
       const K=window.__g,P=K.player,city=K.cityWalk;
       K.closeCard();
       const frame=window.requestAnimationFrame.bind(window), clock=performance.now.bind(performance);
@@ -47,7 +53,9 @@ module.exports = async ({browser, base, walks = places, expectedCount = 12}) => 
         for(const place of places){
           city.stream.update(place.x,place.z);
           await city.stream.whenIdle();
-          if(!P.enterCity(place.x,place.z))throw Error("Entry blocked: "+place.id);
+          if(place.id===entry?.id){
+            if(Math.hypot(P.pos.x-place.x,P.pos.z-place.z)>.05)throw Error("Incorrect walking route spawn: "+place.id);
+          }else if(!P.enterCity(place.x,place.z))throw Error("Entry blocked: "+place.id);
           let distance=0;
           for(const [x,z] of place.route.points.slice(1)){
             let remaining=Math.hypot(x-P.pos.x,z-P.pos.z);
@@ -64,14 +72,23 @@ module.exports = async ({browser, base, walks = places, expectedCount = 12}) => 
             key("keyup");now+=20;tick(now);
             if(remaining>.11)throw Error("Did not reach "+place.id+" at "+[x,z]+", stopped at "+[P.pos.x,P.pos.z]);
           }
-          rows.push({id:place.id,metres:distance,failed:city.stream.stats.failed});
+          const row={id:place.id,metres:distance,failed:city.stream.stats.failed};
+          if(place.id===entry?.id){
+            render.call(K.renderer,K.scene,K.camera);
+            row.image=K.renderer.domElement.toDataURL("image/png").split(",")[1];
+          }
+          rows.push(row);
         }
       }finally{
         key("keyup");K.renderer.render=render;performance.now=clock;window.requestAnimationFrame=frame;K.start();
       }
       return rows;
-    },walks);
+    },{places:walks,entry});
     for(const [i,row] of rows.entries()) {
+      if(row.image){
+        fs.writeFileSync(path.join(out,"daejeon-walk-"+row.id+".png"),Buffer.from(row.image,"base64"));
+        delete row.image;
+      }
       assert.equal(row.failed,0,row.id);
       assert(Math.abs(row.metres-walks[i].route.lengthM)<.5,JSON.stringify(row));
     }
