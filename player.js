@@ -154,6 +154,41 @@
     const minChaseDistance = 4, chaseNear = camera.near;
     let eyeLevel = false, eyePitch = 0, lobbyEye = 0;
     const chasePosition=new T.Vector3(),chaseRotation=new T.Quaternion();
+    // Reuse static campus footprints when orbiting or walking within a 20 m grid cell.
+    let orbitCellX,orbitCellZ,orbitRadius,orbitBuildings=[];
+    function unobstructedOrbit(x,y,z,cx,cy,cz) {
+      const dx=cx-x,dz=cz-z,dy=cy-y,horizontal=Math.hypot(dx,dz);
+      if (horizontal<.01) return 1;
+      const ix=Math.floor(x/20),iz=Math.floor(z/20),radius=Math.ceil(horizontal/20);
+      if (ix!==orbitCellX || iz!==orbitCellZ || radius!==orbitRadius) {
+        orbitBuildings=K.buildingsNear(ix*20+10,iz*20+10,radius*20+10);
+        orbitCellX=ix;orbitCellZ=iz;orbitRadius=radius;
+      }
+      let limit=1;
+      for (const B of orbitBuildings) {
+        const [left,top,right,bottom]=B.box;
+        if (Math.max(x,cx)<left || Math.min(x,cx)>right || Math.max(z,cz)<top ||
+            Math.min(z,cz)>bottom || Math.min(y,cy)>B.top || Math.max(y,cy)<B.y0) continue;
+        function clipRing(ring) {
+          for (let i=0,j=ring.length-1;i<ring.length;j=i++) {
+            const [ax,az]=ring[j],[bx,bz]=ring[i],ex=bx-ax,ez=bz-az;
+            const cross=dx*ez-dz*ex;
+            if (Math.abs(cross)<1e-9) continue;
+            const t=((ax-x)*ez-(az-z)*ex)/cross;
+            if (t<0 || t>=limit || y+t*dy<B.y0 || y+t*dy>B.top) continue;
+            const u=((ax-x)*dz-(az-z)*dx)/cross;
+            if (u<0 || u>1) continue;
+            // Probe just inside to retain courtyards and authored walk-through openings.
+            const after=t+.015/horizontal;
+            if (K.buildingAt(x+dx*after,z+dz*after,true)!==B) continue;
+            limit=Math.max(0,t-.30/horizontal);
+          }
+        }
+        clipRing(B.p);
+        for(const hole of B.holes) clipRing(hole);
+      }
+      return limit;
+    }
     function canUseEyeLevel() {
       return !(K.vehicles?.active || K.vehicles?.transition || K.waterbirds?.possessed ||
         K.gooseCinema?.active || K.combat?.down || K.combat?.recovering || K.combat?.reacting);
@@ -752,6 +787,13 @@
         let cyy = focusY + .1 + Math.sin(pitch) * dist;
         cyy = Math.max(cyy, hAt(cx, cz) + 1.2);
         camera.position.set(cx, cyy, cz); camera.lookAt(focusX, focusY, focusZ);
+        if (!cityOrigin && !driving && !entry && !lobbyEye && !K.waterbirds?.possessed) {
+          const fraction=unobstructedOrbit(focusX,focusY,focusZ,cx,cyy,cz);
+          if (fraction<1) {
+            camera.position.set(focusX+(cx-focusX)*fraction,focusY+(cyy-focusY)*fraction,focusZ+(cz-focusZ)*fraction);
+            if(dist*fraction<1.1) P.mesh.visible=false;
+          }
+        }
         if(lobbyEye>0) {
           chasePosition.copy(camera.position);chaseRotation.copy(camera.quaternion);
           placeEye();
