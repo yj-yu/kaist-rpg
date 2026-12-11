@@ -41,18 +41,20 @@
       let b = 0;
       for (const id of Object.values(S.eq)) { const f = ITEMS[id]?.fx; if (f && f[key]) b += f[key]; }
       if (key === "xp" && buffOn()) b += 0.1;
+      b += K.skills?.bonus?.(key) || 0;
       return b;
     }
     // XP 보너스
     const R = K.rpg;
     if (R && !R.__bagWrapped) { const orig = R.addXP.bind(R); R.addXP = (n, ...rest) => orig(n > 0 ? Math.round(n * (1 + bonus("xp"))) : n, ...rest); R.__bagWrapped = true; }
 
+    const priceOf = v => Math.round(v * (1 - (bonus("shop") || 0)) / 100) * 100;
     const placeNear = () => { const p = K.player?.pos, list = K.transit?.places?.() || []; if (!p) return null; return list.find(q => Math.hypot(q.x - p.x, q.z - p.z) < 80) || null; };
     const nearFood = () => { const p = K.player?.pos; if (!p) return null; return (K.buildingsNear ? K.buildingsNear(p.x, p.z, 40) : []).find(B => B.b.k === "food" && K.distToBuilding(B, p.x, p.z) < 10) || null; };
 
     function buy(id) {
       const it = ITEMS[id], sv = SOUV[id]; if (!it && !sv) return null;
-      const price = it ? it.price : sv[2], name = it ? it.n : sv[1];
+      const price = Math.round((it ? it.price : sv[2]) * (1 - (bonus("shop") || 0)) / 100) * 100, name = it ? it.n : sv[1];
       if (it?.slot && (S.inv[id] || Object.values(S.eq).includes(id))) { K.toast?.(L("이미 가지고 있어요.", "You already have it.")); return null; }
       if (W() && !W().spend(price, L(name[0], name[1]))) { K.toast?.("💳 " + L("잔액이 모자라요. 캠퍼스 알바로 벌어 와요.", "Not enough money. Try a campus job."), true); return null; }
       if (sv) {
@@ -111,12 +113,12 @@
       const pl = placeNear(), food = nearFood();
       if (shop === "campus" || food) {
         const su = el("ul");
-        for (const id of CAMPUS_SHOP) { const it = ITEMS[id], owned = it.slot && (S.inv[id] || Object.values(S.eq).includes(id)); const b = btn(owned ? L("가짐", "Owned") : W() ? W().won(it.price) : "", () => { buy(id); open(shop); }); b.disabled = !!owned; b.dataset.buy = id; su.append(row(it.ic, P(it.n), P(it.d), b)); }
+        for (const id of CAMPUS_SHOP) { const it = ITEMS[id], owned = it.slot && (S.inv[id] || Object.values(S.eq).includes(id)); const b = btn(owned ? L("가짐", "Owned") : W() ? W().won(priceOf(it.price)) : "", () => { buy(id); open(shop); }); b.disabled = !!owned; b.dataset.buy = id; su.append(row(it.ic, P(it.n), P(it.d), b)); }
         parts.push(el("h3", null, "🏪 " + L("캠퍼스 매점", "Campus store")), su);
       } else if (pl && SOUV[pl.id]) {
-        const sv = SOUV[pl.id], su = el("ul"), b = btn(W() ? W().won(sv[2]) : "", () => { buy(pl.id); open(); }); b.dataset.buy = pl.id;
+        const sv = SOUV[pl.id], su = el("ul"), b = btn(W() ? W().won(priceOf(sv[2])) : "", () => { buy(pl.id); open(); }); b.dataset.buy = pl.id;
         su.append(row(sv[0], P(sv[1]), L("이 동네 기념품", "Local souvenir") + (S.souv[pl.id] ? " ✔" : ""), b));
-        for (const id of ["milk", "coffee"]) { const it = ITEMS[id], c = btn(W() ? W().won(it.price) : "", () => { buy(id); open(); }); c.dataset.buy = id; su.append(row(it.ic, P(it.n), P(it.d), c)); }
+        for (const id of ["milk", "coffee"]) { const it = ITEMS[id], c = btn(W() ? W().won(priceOf(it.price)) : "", () => { buy(id); open(); }); c.dataset.buy = id; su.append(row(it.ic, P(it.n), P(it.d), c)); }
         parts.push(el("h3", null, "🛍️ " + L(`${pl.label} 가게`, `Shops in ${pl.en}`)), su);
       } else parts.push(el("p", "sub", L("식당 건물 앞에서는 매점, 대전 동네 정류장 근처에서는 기념품 가게가 열려요.", "Campus stores open by cafeteria buildings; souvenir shops near Daejeon bus stops.")));
       // 기념품 도감

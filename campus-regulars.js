@@ -52,7 +52,7 @@
     K.on("pedTalk", e => {
       const i = e?.idx; if (!(i >= 0)) return;
       const f = S.fam[i] = S.fam[i] || { n: 0, day: -1 };
-      if (f.day === day()) return; f.day = day(); save(); bump(i, 1, "talk");
+      if (f.day === day()) return; f.day = day(); save(); bump(i, 1 + (K.skills?.bonus?.("fam") || 0), "talk");
       if (level(i) >= 4 && Math.random() < 0.3 && K.wallet) { K.wallet.earn(1000, L("친구가 준 간식값", "Snack money from a friend")); K.toast?.("🎁 " + L(`${persona(i).name}: "이거 먹어. 지난번에 고마웠어." (+1,000원)`, `${persona(i).en}: "Here, have a snack. Thanks for last time." (+₩1,000)`)); }
     });
     // 말 걸 때 대사(chatter가 먼저 묻는다)
