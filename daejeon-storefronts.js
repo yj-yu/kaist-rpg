@@ -56,7 +56,7 @@
       // Inset each UV a pixel to keep adjacent cards from bleeding together.
       const u = (left+1)/canvas.width, v = 1-(top+1)/canvas.height;
       const right = (left+cellWidth-1)/canvas.width, bottom = 1-(top+cellHeight-1)/canvas.height;
-      uv.set([u,bottom,right,bottom,right,v,u,v],i*8);
+      uv.set([right,bottom,u,bottom,u,v,right,v],i*8);
 
       ctx.fillStyle = "#222628";
       ctx.fillRect(left,top,cellWidth,cellHeight);
