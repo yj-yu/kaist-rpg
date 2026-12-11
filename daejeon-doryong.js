@@ -360,6 +360,36 @@
     }
   };
 
+  /* ---------- 엑스포 스마트시티 주상복합 탑 ----------
+     거리뷰 dr-smart5-s(2026-11-03, 방위 330~30): 밝은 회백색 탑, 층마다 연청록 유리 발코니 띠와 흰 세로
+     멀리언, 아래 두 층은 석재 상가, 45층 탑은 위 8개 층이 청회색, 그 밑 세 층이 짙은 적갈색 띠. 높이, 층수는 지도 값. */
+  function smartTower(top, floors, crown) {
+    return c => {
+      const wall = 0xe5e6e2, glass = 0x9cc0c8, mull = 0xf2f2ee, stone = 0xbdb5a8, roof = 0x9a9b98, red = 0x6f3a36;
+      const fl = (top - 8) / (floors - 2);
+      prism(c, c.p, 0, 8, stone, false);
+      prism(c, c.p, 8, top, wall, roof);
+      eachFace(c, c.p, face => {
+        const {len} = face;
+        face.panel(.3, len - .3, .3, 5.2, .05, 0x55636a);
+        for (let i = 0; i < floors - 2; i++) {
+          const y = 8 + i * fl;
+          const k = floors - 3 - i; // 위에서 센 층
+          face.panel(.4, len - .4, y + fl * .3, y + fl * .92, .05, !crown ? glass : k < 8 ? 0x7f93a3 : k < 11 ? red : glass);
+        }
+        face.grid(0, len, 8, top, Math.max(1, Math.round(len / 2.6)), 1, .07, 1, .08, mull);
+      }, 3);
+      const r = fit(c.p), g = c.frame(r.cx, r.cz, r.a);
+      g.box(-r.w * .3, r.w * .3, top, top + 5, -r.d * .3, r.d * .3, crown ? 0x7f93a3 : wall, roof);
+      return top + 5;
+    };
+  }
+  for (const [id, at, top, floors] of [["kr:72:263:8", [36.37806, 127.391107], 115, 38], ["kr:73:263:0", [36.37865, 127.392402], 135, 45],
+    ["kr:73:263:4", [36.378135, 127.393051], 125, 42], ["kr:73:263:8", [36.377769, 127.394109], 125, 42],
+    ["kr:73:263:12", [36.377214, 127.394922], 135, 45], ["kr:73:263:15", [36.377071, 127.395925], 115, 38]]) {
+    models[id] = {name: "스마트시티", en: "Smart City", at, minHeight: 60, floors, height: top, build: smartTower(top, floors, floors >= 45)};
+  }
+
   const overrides = {models, heights};
   if (window.KaistDaejeonModels) window.KaistDaejeonModels.register(overrides);
   else (window.KaistCityOverrides ||= []).push(overrides);
