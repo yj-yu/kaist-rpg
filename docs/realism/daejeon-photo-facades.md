@@ -8,3 +8,7 @@
 성심당 자료는 공식 브랜드 페이지의 본점 외부 사진이다. 옛 충남도청 자료는 이강철이 2019년 6월 8일 촬영한 사진이며 CC BY-SA 4.0으로 공개되어 있다. [성심당 본점](https://sungsimdang.co.kr/31/15) [옛 충남도청 사진과 라이선스](https://commons.wikimedia.org/wiki/File:구_충남도청_정문.jpg)
 
 사진은 색과 부재 배치를 확인하는 데 사용했다. 게임의 입면은 별도 메시로 제작했고, 창간격·부재 크기·돌출 깊이는 사진과 지도 외곽선을 기준으로 추정했다. 기존 건물 충돌 외곽선과 도로 좌표는 유지한다.
+
+## 네이버 거리뷰 대조
+
+저장소 루트에서 `python -m http.server 8000 --bind 127.0.0.1`을 실행하면 [로컬 비교 화면](http://localhost:8000/tools/review-daejeon-streetview.html)에서 동일한 후보 위치를 조회할 수 있다. 네이버 지도 콘솔에 등록한 Client ID를 입력한다. 화면에서 같은 방향을 맞춘 후 표시된 촬영일과 실제 좌표를 입면 검토 기록에 옮긴다. 열람 페이지는 파노라마를 화면에 표시하고 촬영 정보만 보여 준다. [NAVER 지도 API 파노라마 공식 문서](https://navermaps.github.io/maps.js.ncp/docs/tutorial-Panorama.html)

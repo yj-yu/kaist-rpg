@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>대전 거리뷰 대조</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body {margin:0;font:16px system-ui,sans-serif;background:#f4f5f3;color:#202522}
+  main {max-width:1120px;margin:24px auto;padding:0 20px}
+  form {display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+  label {display:grid;gap:4px}
+  input,select,button {font:inherit;padding:8px}
+  #street {height:min(70vh,720px);margin-top:14px;background:#e0e5e1;border-radius:6px;overflow:hidden}
+  #status {min-height:24px}
+</style>
+<main>
+  <h1>대전 거리뷰 대조</h1>
+  <form>
+    <label>네이버 지도 Client ID<input id="client" type="password" pattern="[A-Za-z0-9]+" autocomplete="off" required></label>
+    <label>확인 위치<select id="place">
+      <option>성심당 본점</option>
+      <option>옛 충남도청 본관</option>
+      <option>대전역 서광장</option>
+    </select></label>
+    <button>거리뷰 열기</button>
+  </form>
+  <div id="street" aria-label="네이버 거리뷰"></div>
+  <p id="status" role="status"></p>
+</main>
+<script>
+const places = [
+  [36.32773,127.42729,65],
+  [36.32666,127.42094,270],
+  [36.33148,127.43342,95]
+];
+const form=document.querySelector("form"), client=document.querySelector("#client");
+const select=document.querySelector("#place"), status=document.querySelector("#status");
+const submit=form.querySelector("button");
+let panorama, loaded;
+function loadSdk(id) {
+  const url=new URL("https://oapi.map.naver.com/openapi/v3/maps.js");
+  url.searchParams.set("ncpKeyId",id);
+  url.searchParams.set("submodules","panorama");
+  return new Promise((resolve,reject) => {
+    const tag=document.createElement("script");
+    tag.src=url.href;
+    tag.onload=resolve;
+    tag.onerror=reject;
+    window.navermap_authFailure=() => {
+      status.textContent="지도 인증에 실패했습니다. 등록된 서비스 URL과 Client ID를 확인해 주세요.";
+      reject(new Error("NAVER Maps authentication failed"));
+    };
+    document.head.append(tag);
+  });
+}
+form.onsubmit=async event => {
+  event.preventDefault();
+  status.textContent="거리뷰를 여는 중입니다.";
+  submit.disabled=true;
+  try {
+    loaded ||= loadSdk(client.value);
+    await loaded;
+    client.value="";
+    client.required=false;
+    client.disabled=true;
+    const [lat,lon,pan]=places[select.selectedIndex];
+    const position=new naver.maps.LatLng(lat,lon), pov={pan,tilt:0,fov:85};
+    if (panorama) {
+      panorama.setPosition(position);
+      panorama.setPov(pov);
+    } else {
+      panorama=new naver.maps.Panorama(document.querySelector("#street"),{position,pov});
+      naver.maps.Event.addListener(panorama,"pano_changed",() => {
+        const shot=panorama.getLocation();
+        if (!shot?.coord) return;
+        status.textContent=[shot.photodate || "촬영일 미표시",
+          shot.coord.lat().toFixed(6)+", "+shot.coord.lng().toFixed(6),
+          shot.panoId].filter(Boolean).join(" · ");
+      });
+    }
+  } catch {
+    loaded=null;
+    if (!status.textContent.includes("인증")) status.textContent="네이버 지도 API를 열 수 없습니다.";
+  } finally {
+    submit.disabled=false;
+  }
+};
+</script>
+
