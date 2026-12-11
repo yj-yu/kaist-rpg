@@ -75,33 +75,53 @@
 
   // 정점 버퍼: 위치, 법선, 벽색(정점색), 포인트색, 외벽 uv(칸 수, 층 수), 칸 정보(위층 칸, 1층 칸, 씨앗, 방식+유리*4)
   function batch() {
-    const position = [], normal = [], color = [], accent = [], uv = [], info = [], index = [];
-    let tint = [1, 1, 1], acc = [1, 1, 1], fac = [0, 0, 0, 0];
-    function style(t, a, f) { tint = t; acc = a || t; fac = f || SOLID; }
-    function vertex(x, y, z, nx, ny, nz, u = 0, v = 0) {
-      const i = position.length / 3;
-      position.push(x, y, z); normal.push(nx, ny, nz);
-      color.push(tint[0], tint[1], tint[2]); accent.push(acc[0], acc[1], acc[2]);
-      uv.push(u, v); info.push(fac[0], fac[1], fac[2], fac[3]);
-      return i;
+    let cap = 16384, n = 0, index = [];
+    let position = new Float32Array(cap * 3), normal = new Int8Array(cap * 3), color = new Uint8Array(cap * 3),
+      accent = new Uint8Array(cap * 3), uv = new Float32Array(cap * 2), info = new Uint8Array(cap * 4);
+    let t0 = 255, t1 = 255, t2 = 255, a0 = 255, a1 = 255, a2 = 255, f0 = 0, f1 = 0, f2 = 0, f3 = 0;
+    const byte = v => v >= 1 ? 255 : v <= 0 ? 0 : (v * 255 + .5) | 0;
+    function grow() {
+      cap *= 2;
+      const g = (old, k, C) => { const a = new C(cap * k); a.set(old); return a; };
+      position = g(position, 3, Float32Array); normal = g(normal, 3, Int8Array); color = g(color, 3, Uint8Array);
+      accent = g(accent, 3, Uint8Array); uv = g(uv, 2, Float32Array); info = g(info, 4, Uint8Array);
     }
-    function quad(a, b, c, d, n, uvs) {
-      const i = vertex(...a, ...n, ...(uvs ? uvs[0] : [0, 0]));
-      vertex(...b, ...n, ...(uvs ? uvs[1] : [0, 0]));
-      vertex(...c, ...n, ...(uvs ? uvs[2] : [0, 0]));
-      vertex(...d, ...n, ...(uvs ? uvs[3] : [0, 0]));
+    function style(t, a, f) {
+      a = a || t; f = f || SOLID;
+      t0 = byte(t[0]); t1 = byte(t[1]); t2 = byte(t[2]); a0 = byte(a[0]); a1 = byte(a[1]); a2 = byte(a[2]);
+      f0 = f[0]; f1 = f[1]; f2 = f[2]; f3 = f[3];
+    }
+    function vertex(x, y, z, nx, ny, nz, u = 0, v = 0) {
+      if (n >= cap) grow();
+      const i3 = n * 3;
+      position[i3] = x; position[i3 + 1] = y; position[i3 + 2] = z;
+      normal[i3] = Math.round(nx * 127); normal[i3 + 1] = Math.round(ny * 127); normal[i3 + 2] = Math.round(nz * 127);
+      color[i3] = t0; color[i3 + 1] = t1; color[i3 + 2] = t2; accent[i3] = a0; accent[i3 + 1] = a1; accent[i3 + 2] = a2;
+      uv[n * 2] = u; uv[n * 2 + 1] = v;
+      const i4 = n * 4; info[i4] = f0; info[i4 + 1] = f1; info[i4 + 2] = f2; info[i4 + 3] = f3;
+      return n++;
+    }
+    function quad(a, b, c, d, nn, uvs) {
+      const i = uvs ? vertex(a[0], a[1], a[2], nn[0], nn[1], nn[2], uvs[0][0], uvs[0][1]) : vertex(a[0], a[1], a[2], nn[0], nn[1], nn[2]);
+      if (uvs) {
+        vertex(b[0], b[1], b[2], nn[0], nn[1], nn[2], uvs[1][0], uvs[1][1]);
+        vertex(c[0], c[1], c[2], nn[0], nn[1], nn[2], uvs[2][0], uvs[2][1]);
+        vertex(d[0], d[1], d[2], nn[0], nn[1], nn[2], uvs[3][0], uvs[3][1]);
+      } else {
+        vertex(b[0], b[1], b[2], nn[0], nn[1], nn[2]); vertex(c[0], c[1], c[2], nn[0], nn[1], nn[2]); vertex(d[0], d[1], d[2], nn[0], nn[1], nn[2]);
+      }
       index.push(i, i + 1, i + 2, i, i + 2, i + 3);
     }
     function finish(T, material, name) {
       if (!index.length) return null;
       const g = new T.BufferGeometry();
-      g.setAttribute("position", new T.Float32BufferAttribute(position, 3));
-      g.setAttribute("normal", new T.BufferAttribute(Int8Array.from(normal, v => Math.round(v * 127)), 3, true));
-      g.setAttribute("color", new T.BufferAttribute(Uint8Array.from(color, v => Math.round(v * 255)), 3, true));
-      g.setAttribute("facAccent", new T.BufferAttribute(Uint8Array.from(accent, v => Math.round(v * 255)), 3, true));
-      g.setAttribute("facUv", new T.Float32BufferAttribute(uv, 2));
-      g.setAttribute("facInfo", new T.BufferAttribute(Uint8Array.from(info), 4, false));
-      g.setIndex(position.length / 3 > 65535 ? new T.Uint32BufferAttribute(index, 1) : new T.Uint16BufferAttribute(index, 1));
+      g.setAttribute("position", new T.BufferAttribute(position.slice(0, n * 3), 3));
+      g.setAttribute("normal", new T.BufferAttribute(normal.slice(0, n * 3), 3, true));
+      g.setAttribute("color", new T.BufferAttribute(color.slice(0, n * 3), 3, true));
+      g.setAttribute("facAccent", new T.BufferAttribute(accent.slice(0, n * 3), 3, true));
+      g.setAttribute("facUv", new T.BufferAttribute(uv.slice(0, n * 2), 2));
+      g.setAttribute("facInfo", new T.BufferAttribute(info.slice(0, n * 4), 4, false));
+      g.setIndex(n > 65535 ? new T.Uint32BufferAttribute(index, 1) : new T.Uint16BufferAttribute(index, 1));
       g.computeBoundingSphere();
       const mesh = new T.Mesh(g, material);
       mesh.name = name;
@@ -143,8 +163,9 @@
   function wall(out, e, start, end, bottom, top, offset, u0 = 0, u1 = 0, v0 = 0, v1 = 0) {
     const ax = e.x + e.ux * start + e.nx * offset, az = e.z + e.uz * start + e.nz * offset;
     const bx = e.x + e.ux * end + e.nx * offset, bz = e.z + e.uz * end + e.nz * offset;
+    // 밖에서 보면 edge 방향(ux,uz)이 왼쪽을 향하므로 u를 거꾸로 매겨 그림이 뒤집히지 않게 한다
     out.quad([ax, bottom, az], [ax, top, az], [bx, top, bz], [bx, bottom, bz], [e.nx, 0, e.nz],
-      [[u0, v0], [u0, v1], [u1, v1], [u1, v0]]);
+      [[u1, v0], [u1, v1], [u0, v1], [u0, v0]]);
   }
 
   function addRoof(T, out, p, holes, y) {
@@ -253,6 +274,14 @@
   }
 
   const kit = () => window.KaistDaejeonBuildingKit;
+  // 단지 이름에서 벽에 쓰는 짧은 이름: 상표가 있으면 상표, 아니면 '아파트', 'N단지' 앞말을 뺀 이름
+  const BRAND_WORDS = ["푸르지오", "힐스테이트", "자이", "래미안", "더샵", "e편한세상", "롯데캐슬", "아이파크", "꿈에그린", "리슈빌", "예미지", "센트레빌", "데시앙", "스위첸", "어울림", "휴먼시아"];
+  function wallName(name) {
+    for (const w of BRAND_WORDS) if (name.includes(w)) return w;
+    let n = name.replace(/\(.*?\)/g, "").replace(/아파트|APT/gi, "").replace(/^.*?\d+\s*단지\s*/, "").replace(/\d+\s*차$/, m => m).trim();
+    if (!n || n.length > 9 || /마을$|단지$/.test(n)) return "";
+    return n;
+  }
   const metaById = new Map(), complexById = new Map();
   let metaIndex = null;
 
@@ -438,7 +467,7 @@
           bay = 3.6; glassI = [0, 1, 3, 5][seed >>> 11 & 3];
           const c = old ? (r(15) < .55 ? CE.oldUp : CE.shopPair) : [CE.shopRibbon, CE.shopPair, CE.ribbon, CE.officetel, CE.shopRibbon][seed % 5];
           up = { front: c, back: CE.shopPair, side: c };
-          ground = { front: old && r(17) < .3 ? CE.shutter : (seed & 64 ? CE.store : CE.store2), back: CE.blank, side: CE.store };
+          ground = { front: old && r(17) < .3 ? CE.shutter : (seed & 64 ? CE.store : CE.store2), back: CE.store2, side: CE.store };
           rooftop = "shop"; parapet = 1;
           break;
         }
@@ -447,7 +476,7 @@
           accC = color(pick(SHOP_ACCENT, seed >>> 8)); roofC = color(r(13) < .55 ? FLAT_ROOF_GREEN : FLAT_ROOF_GREY); capC = shade(wallC, .88);
           bay = 3.6;
           up = { front: old ? CE.oldUp : CE.shopPair, back: CE.houseWin, side: CE.houseWin };
-          ground = { front: old && r(17) < .35 ? CE.shutter : (seed & 64 ? CE.store : CE.store2), back: CE.blank, side: CE.store2 };
+          ground = { front: old && r(17) < .35 ? CE.shutter : (seed & 64 ? CE.store : CE.store2), back: CE.houseDoor, side: CE.store2 };
           rooftop = "villa"; parapet = .8;
           if (floors <= 1 && f.fill > .82 && r(19) < .35) roof = "hip";
           break;
@@ -542,6 +571,7 @@
         // 상가는 간판 있는 면과 긴 면이 앞
         if ((ty === TY.MIXED || ty === TY.SHOP) && shops.has(b.id)) role = shops.get(b.id).some(s => Math.abs((s.p[0] - e.x) * e.nx + (s.p[1] - e.z) * e.nz) < .3 && (s.p[0] - e.x) * e.ux + (s.p[1] - e.z) * e.uz > -.2 && (s.p[0] - e.x) * e.ux + (s.p[1] - e.z) * e.uz < e.length + .2) ? "front" : role === "front" ? "side" : role;
         const blind = e.length < 1.8 || party(e, building, grade + fh * .5);
+        e.blind = blind;
         // 비탈: 벽마다 그 벽 아래 땅에서 1층을 시작한다(간판 높이와 같은 기준)
         const eg = e.inner ? grade : Math.min(grade, Math.max(base + .15, Math.min(hAt(e.x, e.z), hAt(e.x + e.ux * e.length, e.z + e.uz * e.length), hAt(e.x + e.ux * e.length / 2, e.z + e.uz * e.length / 2))));
         const efh = (facadeTop - eg) / ((facadeTop - grade) / fh);
@@ -597,7 +627,7 @@
       if (slabs && floors >= 4) {
         out.style(shade(wallC, 1.02));
         for (const e of outer) {
-          if (e.length < 6 || Math.abs(e.ux * ux + e.uz * uz) < .7 || party(e, building, grade + fh)) continue;
+          if (e.length < 6 || Math.abs(e.ux * ux + e.uz * uz) < .7 || e.blind) continue;
           const d = .32;
           for (let k = 1; k < floors; k++) {
             const y = grade + k * fh - .02, y2 = y + .16;
@@ -615,17 +645,23 @@
         const glyphs = [...text].map(Number).concat((brandSeed >>> 9) & 1 ? [10] : []);
         for (const e of outer) {
           const sideWall = slab ? Math.abs(e.ux * ux + e.uz * uz) < .5 : true;
-          if (!sideWall || e.length < 8 || party(e, building, top - 6)) continue;
+          if (!sideWall || e.length < 8 || e.blind) continue;
           if (!slab && e.nz < .3 && e.nx < .3) continue;
-          const gh = Math.min(3.4, Math.max(2.2, e.length * .16)), gw = gh * .78, y = top - parapetH - gh - 1.6;
+          const gh = Math.min(3.4, Math.max(2.2, e.length * .16)), gw = gh * .78, y = top - parapetH - gh - (cplx && wallName(cplx[0]) ? 3.6 : 1.6);
           const total = glyphs.length * gw * .82;
-          let s = e.length / 2 - total / 2;
-          out.style(accC);
+          let s = e.length / 2 + total / 2;
           for (const g of glyphs) {
-            const fac = [Kit.CELL.glyph0 + g, 0, 0, 3];
-            out.style(shade(accC, .9), accC, fac);
-            wall(out, e, s - gw * .09, s + gw * .91, y, y + gh, .06, 0, 1, 0, 1);
-            s += gw * .82;
+            out.style(shade(accC, .9), accC, [Kit.CELL.glyph0 + g, 0, 0, 3]);
+            wall(out, e, s - gw * .91, s + gw * .09, y, y + gh, .06, 0, 1, 0, 1);
+            s -= gw * .82;
+          }
+          // 단지 이름(번호 위)
+          const label = cplx ? wallName(cplx[0]) : "";
+          if (label && !e.named) {
+            const nh = Math.min(1.9, gh * .62), nw = Math.min(e.length * .8, nh * 4), ink = "#" + new T.Color(...accC).convertLinearToSRGB().getHexString();
+            const [u0, u1, v0, v1] = signs.nameSlot(label, ink);
+            const ny = y + gh + .5;
+            if (ny + nh < top - parapetH - .3) sign.wall(e, e.length / 2 - nw / 2, e.length / 2 + nw / 2, ny, ny + nh, .07, u1, u0, v0, v1);
           }
           // 상표색 세로 띠(측벽 한쪽), 위쪽 가로 띠
           out.style(accC);
@@ -647,13 +683,13 @@
           const hl = Math.min(4, f.L / count * .3), hw = Math.min(3.5, f.W * .3), h = 4.2;
           out.style(wallC, null, SOLID);
           box(out, cx, cz, ux, uz, hl, hw, roofTop, h, null, shade(wallC, .85));
-          if (rooftop === "aptOld" ? (brandSeed & 64) : (brandSeed & 128)) {
+          if (rooftop === "aptOld" ? (brandSeed & 192) : (brandSeed & 128)) {
             // 1990년대 단지의 옥탑 박공 모자 지붕(포인트색)
-            pitched(out, cx, cz, ux, uz, hl + .5, hw + .5, roofTop + h, 2.2, false, shade(accC, .95), wallC);
+            pitched(out, cx, cz, ux, uz, hl + .5, hw + .5, roofTop + h, 2.2, false, rooftop === "aptOld" ? color(pick(PITCH_ROOF, brandSeed >>> 11)) : shade(accC, .95), wallC);
           } else {
             // 옥상 장식 틀(왕관)
             out.style(accC);
-            box(out, cx, cz, ux, uz, hl + .25, hw + .25, roofTop + h, .5, null, accC);
+            box(out, cx, cz, ux, uz, hl + .2, hw + .2, roofTop + h - .9, .9, null, shade(wallC, .85));
           }
           if (k === 0) { out.style(color(0xa9b5bb)); box(out, ...along(a + hl + 2.2, 0), ux, uz, 1.3, 1.1, roofTop, 2.2, null, color(0x95a3a9)); }
         }
@@ -712,7 +748,7 @@
             const hgt = Math.min(fc.efh * .34, 1.25), wdt = Math.min(e.length - .8, hgt * 4 * (1 + ((rr >>> 8) & 3) * .18));
             const s0 = .4 + ((rr >>> 10) & 255) / 255 * Math.max(0, e.length - .8 - wdt), y = fc.eg + k * fc.efh + .1;
             const w = (rr >>> 18) % signs.words;
-            const u0 = (w % 3) * .25 + .002, u1 = (w % 3 + 1) * .25 - .002, v1 = 1 - Math.floor(w / 3) * .125 - .002, v0 = v1 - .121;
+            const u0 = (w % 3) * .25 + .002, u1 = (w % 3 + 1) * .25 - .002, v1 = 1 - Math.floor(w / 3) * .0625 - .001, v0 = v1 - .0605;
             sign.wall(e, s0, s0 + wdt, y, y + hgt, .1, u1, u0, v0, v1);
           }
           if (vertical && e.length >= 6) {
@@ -725,7 +761,7 @@
                 const ox = e.ux * .06 * side, oz = e.uz * .06 * side;
                 const a = [px + ox + e.nx * .15, pz + oz + e.nz * .15], c2 = [px + ox + e.nx * 1.0, pz + oz + e.nz * 1.0];
                 const [A, C] = side > 0 ? [c2, a] : [a, c2];
-                sign.quad([A[0], y0, A[1]], [A[0], y1, A[1]], [C[0], y1, C[1]], [C[0], y0, C[1]], [e.ux * side, 0, e.uz * side], [[u0, .005], [u0, .995], [u1, .995], [u1, .005]]);
+                sign.quad([A[0], y0, A[1]], [A[0], y1, A[1]], [C[0], y1, C[1]], [C[0], y0, C[1]], [e.ux * side, 0, e.uz * side], [[u0, .503], [u0, .997], [u1, .997], [u1, .503]]);
               }
             }
           }

@@ -309,8 +309,8 @@
         fGlass = 1.0;
         vec2 wid = floor(fuv) + vec2(vFacInfo.z * 0.731, vFacInfo.z * 0.377);
         float h = fract(sin(dot(wid, vec2(12.9898, 78.233))) * 43758.5453);
-        c *= facadeGlass[int(floor(vFacInfo.w / 4.0 + 0.01))] * (0.72 + 0.4 * h);
-        if (h > 0.82) c = mix(c, vec3(0.62, 0.55, 0.45), 0.45);
+        c *= facadeGlass[int(floor(vFacInfo.w / 4.0 + 0.01))] * (0.84 + 0.24 * h);
+        if (h > 0.86) c = mix(c, vec3(0.62, 0.56, 0.47), 0.35);
         fLit = step(h, 0.34);
       }
       diffuseColor.rgb = c;
@@ -361,17 +361,41 @@
   const signCache = new WeakMap();
   function signMaterial(K) {
     if (signCache.has(K)) return signCache.get(K);
-    const T = K.T, canvas = Object.assign(document.createElement("canvas"), { width: 1024, height: 512 });
+    const T = K.T, canvas = Object.assign(document.createElement("canvas"), { width: 1024, height: 1024 });
     paintSigns(canvas);
+    const names = new Map(), order = [];
+    const paintName = (slot, text, ink) => {
+      const c = canvas.getContext("2d"), x = (slot % 4) * 256, y = 512 + Math.floor(slot / 4) * 64;
+      c.clearRect(x, y, 256, 64);
+      c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = ink;
+      c.font = "bold 50px DaejeonSigns, 'Noto Sans CJK KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif";
+      c.fillText(text, x + 128, y + 34, 244);
+    };
+    // 아파트 단지 이름 칸(32개, 오래된 것부터 다시 쓴다). 돌려주는 값은 uv [u0,u1,v0,v1].
+    function nameSlot(text, ink) {
+      const key = text + "|" + ink;
+      if (!names.has(key)) {
+        let slot = names.size;
+        if (slot >= 32) { const oldKey = order.shift(); slot = names.get(oldKey); names.delete(oldKey); }
+        names.set(key, slot); order.push(key);
+        paintName(slot, text, ink); texture.needsUpdate = true;
+      }
+      const slot = names.get(key), u0 = (slot % 4) * .25, v1 = .5 - Math.floor(slot / 4) * .0625;
+      return [u0 + .002, u0 + .248, v1 - .0615, v1 - .001];
+    }
     const texture = new T.CanvasTexture(canvas);
     texture.colorSpace = T.SRGBColorSpace; texture.anisotropy = K.mobile ? 1 : 4;
-    const mat = new T.MeshStandardMaterial({ map: texture, emissiveMap: texture, emissive: 0xffffff, emissiveIntensity: 0, roughness: .55 });
+    const mat = new T.MeshStandardMaterial({ map: texture, emissiveMap: texture, emissive: 0xffffff, emissiveIntensity: 0, roughness: .55, alphaTest: .5 });
     mat.name = "daejeon-upper-signs";
     mat.userData.shared = true;
     // 상점 간판 글꼴(daejeon-storefronts.js)이 늦게 들어오면 다시 그린다
-    if (document.fonts) document.fonts.addEventListener?.("loadingdone", () => { paintSigns(canvas); texture.needsUpdate = true; });
+    if (document.fonts) document.fonts.addEventListener?.("loadingdone", () => {
+      paintSigns(canvas);
+      for (const [key, slot] of names) { const [text, ink] = key.split("|"); paintName(slot, text, ink); }
+      texture.needsUpdate = true;
+    });
     if (K.onFrame) K.onFrame(() => { const s = K.sun ? K.sun.intensity : 1; mat.emissiveIntensity = .75 * Math.max(0, 1 - Math.min(1, s / .78)); });
-    const result = { material: mat, texture, words: WORDS.length, vwords: VWORDS.length };
+    const result = { material: mat, texture, words: WORDS.length, vwords: VWORDS.length, nameSlot };
     signCache.set(K, result);
     return result;
   }
