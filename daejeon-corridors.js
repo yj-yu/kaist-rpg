@@ -210,8 +210,10 @@
           (q.median !== "planted" || mine.planted) ? q.median : null;
         // 중앙분리대
         if (main && !tunnel && anyOf(q => medianKind(Object.assign({}, sp, q)))) {
+          // 분리대 종류는 공용 도로(KaistDaejeonStreet.profile)가 쓰는 도로 조각 단위 값과 같게 한다.
+          const perRoad = mine.kerb ? medianKind(sp) : null;
           walk(4, 0, (x, z, dx, dz) => {
-            const q = at(x, z), med = medianKind(q);
+            const med = mine.kerb ? perRoad : medianKind(at(x, z));
             if (!med || otherRoad(x, z)) return;
             item(list, med, x, surface(x, z) - .02 + mine.kerb, z, Math.atan2(dx, dz), 1);
             api.counts[med] = (api.counts[med] || 0) + 1;

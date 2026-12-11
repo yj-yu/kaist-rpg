@@ -80,12 +80,19 @@ for f in sorted(glob.glob(os.path.join(ROOT, 'content/daejeon/tiles/*.json'))):
         bridge_tunnel = max(f2, key=f2.get) if f2 else 0
         row = [key, lanes, bridge_tunnel]
         # 구간 덮어쓰기: 같은 노선의 관찰 지점 가운데 가장 가까운 것이 sections면 그 번호를 붙인다.
-        sp = specs[key]; mid = p[len(p)//2]
+        sp = specs[key]
         secs = [(sec['at'], i) for i, sec in enumerate(sp.get('sections', []))]
         anchors = [(e['at'], None) for e in sp.get('evidence', [])
                    if all((e['at'][0]-a[0])**2 + (e['at'][1]-a[1])**2 > 900 for a, _ in secs)] + secs
         if anchors:
-            at, idx = min(anchors, key=lambda a: (a[0][0]-mid[0])**2 + (a[0][1]-mid[1])**2)
+            # 도로 조각을 20m마다 보고 가장 많이 가까웠던 관찰 지점을 고른다(긴 조각이 중간점 하나로 정해지지 않게).
+            pick = collections.Counter()
+            for a, b in zip(p, p[1:]):
+                seg = math.hypot(b[0]-a[0], b[1]-a[1])
+                for k in range(max(1, int(seg // 20))):
+                    t = (k + .5) / max(1, int(seg // 20)); x, z = a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t
+                    pick[min(anchors, key=lambda q: (q[0][0]-x)**2 + (q[0][1]-z)**2)[1]] += seg / max(1, int(seg // 20))
+            idx = pick.most_common(1)[0][0]
             if idx is not None: row.append(idx)
         out[r['id']] = row
         stats[key] += 1
