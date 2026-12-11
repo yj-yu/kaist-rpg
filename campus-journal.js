@@ -14,8 +14,10 @@
       const f = K.fishing; if (f?.state) { const best = Math.max(0, ...Object.values(f.state.dex).map(e => e.best || 0)); out.push(["🎣", L("낚시 도감", "Fishing log"), L(`${n(f.state.dex)}/${f.CATCH.length}종, 가장 큰 것 ${best}cm`, `${n(f.state.dex)}/${f.CATCH.length} kinds, biggest ${best}cm`), () => f.open()]); }
       const g = K.legends; if (g?.list) { const l = g.list(); out.push(["👻", L("캠퍼스 괴담", "Campus legends"), `${l.filter(x => x.found).length}/${l.length}`, () => g.book()]); }
       const st = K.stargaze; if (st?.state) out.push(["🔭", L("별자리", "Constellations"), `${n(st.state.seen)}/${st.CONSTS.length}`, () => st.open()]);
-      const pc = K.photoContest; if (pc?.state) { const sum = Object.values(pc.state.best || {}).reduce((a, b) => a + (b.s || 0), 0); out.push(["📸", L("사진 공모전 (이번 주)", "Photo contest (this week)"), `${sum}/300`, () => pc.open()]); }
-      const bg = K.bingo?.state; if (bg) out.push(["🎯", L("캠퍼스 빙고 (이번 주)", "Campus bingo (this week)"), L(`${bg.cells.filter(i => bg.got[i]).length}/9칸, ${n(bg.lines)}줄`, `${bg.cells.filter(i => bg.got[i]).length}/9, ${n(bg.lines)} lines`), () => K.bingo.open()]);
+      const score = K.photoContest?.weeklyScore();
+      if (score != null) out.push(["📸", L("사진 공모전 (이번 주)", "Photo contest (this week)"), `${score}/300`, () => K.photoContest.open()]);
+      const bingo = K.bingo?.weeklyProgress();
+      if (bingo) out.push(["🎯", L("캠퍼스 빙고 (이번 주)", "Campus bingo (this week)"), L(`${bingo.marked}/9칸, ${bingo.lines}줄`, `${bingo.marked}/9, ${bingo.lines} lines`), () => K.bingo.open()]);
       const ch = K.cluehunt?.state; if (ch) out.push(["🗺️", L("보물찾기", "Treasure hunt"), L(`끝낸 주 ${ch.weeks | 0}, 이번 주 ${ch.done ? "완료" : (ch.step | 0) + "/5"}`, `Weeks done ${ch.weeks | 0}, this week ${ch.done ? "done" : (ch.step | 0) + "/5"}`), () => K.cluehunt.open()]);
       const lf = K.lostfound?.state; if (lf) out.push(["🧺", L("분실물", "Lost items"), L(`지금까지 돌려준 것 ${lf.total | 0}개`, `Returned so far: ${lf.total | 0}`), null]);
       const cp = K.fishing?.cup?.(); if (cp) out.push(["🏆", L("월척 대회 (이번 주)", "Big fish cup (this week)"), cp.best ? cp.best + "cm" : L("기록 없음", "No record"), () => K.fishing.open()]);
