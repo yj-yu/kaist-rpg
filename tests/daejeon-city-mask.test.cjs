@@ -53,6 +53,19 @@ assert.equal(sample.r.length,1);
 const untouched = {r:[{...road,p:outside}],b:[],signs:[]};
 assert.strictEqual(mask.filterChunk(untouched),untouched);
 assert.equal(mask.filterChunk({b:[],r:[{...road,p:[[980,0],[1010,0]]}],signs:[]}).r[0].id, road.id);
+// An actual measured city footprint overlaps the outside side of an existing
+// district building even though it is wholly beyond the legal-dong polygon.
+const liveMask = mask.withLegacyBuildings([...campus.b, ...district.b]);
+const exteriorStore = [[-1981.6,-10.5],[-1987.3,9.7],[-2003.4,5.3],[-1997.7,-14.9]];
+assert(!mask.overlapsBuilding(exteriorStore));
+assert(liveMask.overlapsBuilding(exteriorStore));
+const exterior = {p:box(980,0,1010,30), holes:[box(996,10,1008,20)]};
+const aroundWall = mask.withLegacyBuildings([exterior]);
+assert(aroundWall.overlapsBuilding(box(990,1,994,5)));
+assert(!aroundWall.overlapsBuilding(box(997,12,1001,18)), 'courtyard stays open');
+assert(!aroundWall.overlapsBuilding(box(996,10,1008,20)), 'courtyard walls may touch');
+assert(!aroundWall.coversPoint([995,6]), 'keep sign ownership independent of building walls');
+assert.deepEqual(aroundWall.clipRoad([[980,7],[1010,7]]), [[[986,7],[1010,7]]]);
 console.log('KAIST + Gung/Eoeun geographic mask and topology fixtures passed');
 
 // Pass the output directory of tools/import_daejeon_chunks.py to audit measured features as well.
@@ -65,7 +78,7 @@ if (process.argv[2]) {
       sourceRoadsChanged:0,exteriorFragments:0};
     for (const descriptor of region.chunks) {
       const tile = JSON.parse(fs.readFileSync(path.join(folder,descriptor.file)));
-      const result = mask.filterChunk(tile);
+      const result = liveMask.filterChunk(tile);
       tally.chunks++;
       if (result === tile) continue;
       tally.changed++;
@@ -83,7 +96,7 @@ if (process.argv[2]) {
           if (Math.hypot(a[0]-b[0],a[1]-b[1]) > 1e-5) assert(!mask.coversPoint([(a[0]+b[0])/2,(a[1]+b[1])/2]), r.id);
         }
       }
-      assert(result.b.every(b => !mask.overlapsBuilding(b.p)));
+      assert(result.b.every(b => !liveMask.overlapsBuilding(b.p)));
       assert(result.signs.every(s => !mask.coversPoint(s.p)));
     }
     report.push(tally);
