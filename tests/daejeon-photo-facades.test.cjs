@@ -37,6 +37,11 @@ assert.equal(dccBoard.sign.name,"DCC 대전컨벤션센터");
 assert.ok(dccBoard.sign.p[0]>2767.7 && dccBoard.sign.n[1]>.99,"lettering faces Expo-ro from the east exhibition hall");
 assert.equal(dcc.building.floors,4);
 
+const museum = render("-5_7","kr:63:272:49");
+const museumTile = require("../content/daejeon/tiles/-5_7.json");
+const museumBoards = window.KaistDaejeonStorefronts.attach(museumTile.s,[museum.building],()=>2);
+assert.deepEqual(Array.from(museumBoards,board=>board.sign.name),["대전시립박물관"]);
+
 const hanbat = render("12_7","kr:79:272:274");
 assert.ok(hanbat.rendered.mesh.getObjectByName("daejeon-building-facades").geometry.index.count>600,
   "both museum wings and the center portal receive observed geometry");

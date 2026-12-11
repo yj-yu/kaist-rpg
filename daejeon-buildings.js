@@ -231,13 +231,13 @@
     } else if (profile.kind==="cityMuseum") {
       const glass=0x44797b;
       panel(0,1,0,H,.025,profile.wall);
-      panel(.035,.31,H*.16,H*.86,.07,glass);
+      panel(.035,.18,H*.16,H*.86,.07,glass);
       panel(0,1,H*.88,H,.07,glass);
       panel(.25,.83,H*.66,H*.75,.07,glass);
       panel(.86,.965,H*.06,H*.60,.07,glass);
       panel(.42,.65,.05,H*.54,.075,0x354547);
       for (const x of [.426,.637]) panel(x,x+.011,.06,H*.55,.13,profile.trim);
-      for (const [a,b,y0,y1] of [[.035,.31,.16,.86],[0,1,.88,1],[.25,.83,.66,.75],[.86,.965,.06,.60]]) {
+      for (const [a,b,y0,y1] of [[.035,.18,.16,.86],[0,1,.88,1],[.25,.83,.66,.75],[.86,.965,.06,.60]]) {
         const bays=Math.max(2,Math.round((b-a)*L/3));
         for (let i=1;i<bays;i++) {
           const x=a+(b-a)*i/bays;
@@ -274,6 +274,7 @@
       const windowFrame = 0x51473c;
       const sill = 0xe0d9c7;
       panel(0, 1, 0, H, .035, profile.wall);
+      for (let y=H*.14;y<H*.94;y+=.18) panel(0,1,y,y+.012,.046,0x9d6a57);
       panel(0, 1, 0, H * .105, .080, 0x85827d);
       panel(0, 1, H * .955, H, .095, profile.trim);
 

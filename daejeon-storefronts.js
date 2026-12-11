@@ -91,7 +91,8 @@
       for (const tile of tiles.values()) for (const board of tile.storefronts || []) {
         const dx = board.sign.p[0]-pos.x, dz = board.sign.p[1]-pos.z;
         const distance = dx*dx+dz*dz;
-        if (distance <= radius*radius) nearby.push({board,distance});
+        const visibleRadius = board.sign.landmark ? 160 : radius;
+        if (distance <= visibleRadius*visibleRadius) nearby.push({board,distance});
       }
       nearby.sort((a,b) => a.distance-b.distance || a.board.sign.id.localeCompare(b.board.sign.id));
       const chosen = nearby.slice(0,capacity).map(o => o.board);
@@ -122,6 +123,7 @@
       const building = byId.get(sign.b);
       if (!building) continue;
       const photo = window.KaistDaejeonPhotoFacades?.[sign.b];
+      if (photo?.hiddenSigns?.includes(sign.id)) continue;
       const reviewed = photo?.sign;
       const front = reviewed?.id===sign.id && window.KaistDaejeonPhotoFront(building.b.p,photo);
       if (front) {

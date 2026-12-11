@@ -16,13 +16,14 @@ window.KaistDaejeonPhotoFacades = Object.freeze({
     streetView:{date:"2026-10-29",lat:36.337032,lon:127.334435,pan:125},
     front:[-.7687,-.6396], kind:"cityMuseum",
     wall:0xc1c5c7, trim:0xd3d6d5, floors:3,
+    hiddenSigns:["kr:s:63:272:0"],
     sign:{id:"photo:daejeon-city-museum",label:"대전시립박물관",lettering:"#25373c",
-      width:9.5,height:1.42,aboveGround:8.7,position:.79,landmark:true}
+      width:10.8,height:1.6,aboveGround:8.7,position:.23,landmark:true}
   },
   "kr:79:272:274": {
     source:"https://archive.much.go.kr/data/01/folderView.do?jobdirSeq=1300",
     front:[-.53,-.848], kind:"hanbat",
-    wall:0x744438, trim:0x3f3730, floors:2, height:8.6,
+    wall:0x8e5745, trim:0x3f3730, floors:2, height:8.6,
     faces:[
       {at:[6065.35,3633.4],role:"wing"},
       {at:[6085.85,3613.35],role:"portal"},
