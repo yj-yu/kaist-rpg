@@ -36,7 +36,8 @@ def build(source, license_file, city):
     sub.subset(font)
     font.flavor = "woff2"
     font.save(target)
-    (city/"storefront-font-OFL.txt").write_bytes(license_file.read_bytes())
+    notice = "\n".join(line.rstrip() for line in license_file.read_text(encoding="utf-8").splitlines())
+    (city/"storefront-font-OFL.txt").write_text(notice+"\n",encoding="utf-8",newline="\n")
     index["storefronts"]["font"] = {"file":target.name,"sha256":hashlib.sha256(target.read_bytes()).hexdigest(),
                                    "source":"Noto Sans KR (subset, SIL OFL 1.1)"}
     write_json(index_path,index)
