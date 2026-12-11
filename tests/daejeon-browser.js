@@ -1,6 +1,7 @@
 const assert = require("node:assert/strict");
 const cityHall = require("./daejeon/zones/zone-05.json").checkpoints[0];
 const station = require("./daejeon/zones/zone-09.json").checkpoints[0];
+const cityIndex = require("../content/daejeon/index.json");
 
 const project = ({longitude, latitude}) => [
   (longitude - 127.361) * 111320 * Math.cos(36.37 * Math.PI / 180),
@@ -8,6 +9,7 @@ const project = ({longitude, latitude}) => [
 ];
 
 module.exports = async ({browser, base, out}) => {
+  let testedNewFootprint = false;
   for (const [name, mobile, fixture] of [["city-hall-desktop", false, cityHall], ["station-mobile", true, station]]) {
     const [x, z] = project(fixture);
     const page = await browser.newPage(mobile
@@ -73,6 +75,45 @@ module.exports = async ({browser, base, out}) => {
       assert.ok(result.collision && result.sourceRoad && result.accessibleRoad, JSON.stringify(result));
       assert.ok(result.ground && Number.isFinite(result.height) && result.player.every(Number.isFinite), JSON.stringify(result));
       await page.screenshot({path:`${out}/${name}.png`});
+      if (cityIndex.storefronts) {
+        const front = await page.evaluate(() => {
+          const K = window.__g, P = K.player;
+          const tiles = [...K.daejeon.active.values()];
+          const supplemental = tiles.flatMap(tile => tile.buildings.buildings)
+            .find(b => /^(?:osm|ov):/.test(b.b.id) && K.buildingAt(...b.c)?.b.id===b.b.id && P.blocked(...b.c));
+          const boards = tiles.flatMap(tile => tile.storefronts)
+            .sort((a,b) => Math.hypot(a.sign.p[0]-P.pos.x,a.sign.p[1]-P.pos.z) -
+              Math.hypot(b.sign.p[0]-P.pos.x,b.sign.p[1]-P.pos.z));
+          for (const board of boards) {
+            const {p,n,name} = board.sign;
+            if (Math.hypot(P.pos.x-p[0],P.pos.z-p[1])>170) break;
+            const x=p[0]+n[0]*5, z=p[1]+n[1]*5;
+            if (P.blocked(x,z)) continue;
+            const before={x:P.pos.x,y:P.pos.y,z:P.pos.z,yaw:P.cam.yaw,dist:P.cam.dist,pitch:P.cam.pitch};
+            P.pos.set(x,K.walkHeightAt(x,z),z);
+            P.cam.yaw=Math.atan2(n[0],n[1]);
+            P.cam.dist=6.5;
+            P.cam.pitch=.16;
+            return {name,supplemental:supplemental?.b.id,before};
+          }
+          return null;
+        });
+        assert.ok(front,"a storefront is reachable from the street");
+        await page.waitForFunction(({name,hasFont}) => {
+          const mesh=window.__g.scene.getObjectByName("daejeon-street-signs");
+          return mesh?.visible && mesh.userData.names.includes(name) &&
+            (!hasFont || [...document.fonts].some(f => f.family==="DaejeonSigns" && f.status==="loaded"));
+        }, {name:front.name,hasFont:!!cityIndex.storefronts.font}, {timeout:40000});
+        await page.screenshot({path:`${out}/${name}-storefront.png`});
+        testedNewFootprint ||= !!front.supplemental;
+        console.log(name,"storefront",JSON.stringify({name:front.name,supplemental:front.supplemental}));
+        await page.evaluate(before => {
+          const P=window.__g.player;
+          P.pos.set(before.x,before.y,before.z);
+          Object.assign(P.cam,{yaw:before.yaw,dist:before.dist,pitch:before.pitch});
+        },front.before);
+      }
+
 
       if (!mobile) {
         const driven = await page.evaluate(() => {
@@ -144,4 +185,5 @@ module.exports = async ({browser, base, out}) => {
       await page.close();
     }
   }
+  if (cityIndex.buildingCoverage) assert.ok(testedNewFootprint,"a supplemental footprint blocks walking");
 };
