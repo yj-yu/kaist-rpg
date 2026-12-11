@@ -108,7 +108,24 @@
   // box: {x, z, yaw, hw(앞뒤 직각 방향 반폭, 로컬 x), hd(로컬 z 반폭)}. 4m 격자로 찾는다.
   let grid = null;
   const SOLID = { prop: "campus-prop", b: {} };
+  // 물새 산책길(campus-waterbirds.js) 3m 안 소품은 보행 충돌에서 뺀다(오리가 길에서 막혀 서식지를 벗어나지 않게, tests/population.js)
+  let birdPath = null;
+  const onBirdPath = (K, b) => {
+    if (!birdPath) {
+      const flock = K.waterbirds && K.waterbirds.flock;
+      if (!flock) return false;
+      birdPath = new Set();
+      for (const bird of flock) {
+        if (bird.swimming || !bird.path || !bird.path.getPointAt) continue;
+        for (let i = 0; i <= 200; i++) { const q = bird.path.getPointAt(i / 200); birdPath.add(Math.round(q.x / 3) + ":" + Math.round(q.z / 3)); }
+      }
+    }
+    const gx = Math.round(b.x / 3), gz = Math.round(b.z / 3);
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (birdPath.has((gx + dx) + ":" + (gz + dz))) return true;
+    return false;
+  };
   P.solid = function (K, boxes) {
+    boxes = boxes.filter(b => !onBirdPath(K, b));
     if (!grid) {
       grid = new Map();
       K.propBlocksStep = crossesSolid;
