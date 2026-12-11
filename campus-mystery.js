@@ -1,4 +1,4 @@
-/* campus-mystery.js: 이번 주 캠퍼스 사건. 게임 7일마다 작은 사건 하나(사라진 물건). 특수 인물 셋에게 말을 걸면 그 사람이 본 것을 들려준다.
+/* campus-mystery.js: 이번 주 캠퍼스 사건. 게임 7일마다 작은 사건 하나(사라진 물건, 10가지가 돌아감). 특수 인물 셋에게 말을 걸면 그 사람이 본 것을 들려준다.
    단서를 모아 범인 셋 가운데 하나를 지목한다. 맞히면 80 XP(틀린 뒤 맞히면 40). 범인은 늘 사람이 아닌 것이거나 자기 자신이라 아무도 혼나지 않는다.
    - 단서는 특수 인물 대화(specialTalk 이벤트) 때 그 창에 한 줄 덧붙고 수첩에 남는다.
    저장 localStorage "kaist.mystery.v1" {week, clues:{id:1}, solved, wrong}
@@ -44,7 +44,31 @@
       clues: [["olev", ["셔틀 기다리며 보는데 포스터가 한 시간에 세 장씩 늘어. 두께가 손가락 하나야.", "Waiting for the shuttle I watch three posters go up an hour. The stack is a finger thick."]],
         ["buddy", ["게시판 가장자리를 들춰 보면 밑에 옛날 포스터가 겹겹이 있어. 지층 같아.", "Lift a corner and there are layers of old posters underneath. Like rock strata."]],
         ["catkeeper", ["저녁마다 새 포스터가 붙는 소리가 들려. 압정 소리가 리듬감 있어.", "Every evening I hear new posters going up. The thumbtacks have rhythm."]]],
-      end: ["포스터는 사라진 게 아니라 새 포스터 열한 장 밑에 묻혀 있었다. 동아리는 포스터를 게시판 맨 위 틀에 붙이기로 했다.", "The poster wasn't gone, just buried under eleven newer ones. The club now pins it to the top frame."] }
+      end: ["포스터는 사라진 게 아니라 새 포스터 열한 장 밑에 묻혀 있었다. 동아리는 포스터를 게시판 맨 위 틀에 붙이기로 했다.", "The poster wasn't gone, just buried under eleven newer ones. The club now pins it to the top frame."] },
+    { id: "pick", ic: "🎸", t: ["사라진 기타 피크", "The Missing Guitar Pick"], d: ["통기타 선배가 아끼는 노란 피크가 노천극장 공연 직후 사라졌다.", "The Acoustic Guitar Senior's favorite yellow pick vanished right after a show at the Amphitheater."],
+      sus: [["기타 줄 사이에 낀 채 그대로", "Stuck between the guitar strings"], ["피크를 모으는 까치", "A magpie that collects picks"], ["앙코르를 외친 관객", "An encore-shouting fan"]], ans: 0,
+      clues: [["busker", ["공연 끝나고 기타를 흔들었더니 달그락 소리가 났어. 그땐 신경 안 썼지.", "After the show I shook the guitar and heard a rattle. Didn't think much of it."]],
+        ["stargazer", ["망원경 맞추다가 기타 몸통 안에서 노란 게 반짝이는 걸 봤어. 별은 아니었어.", "Lining up the telescope, I saw something yellow glint inside the guitar body. Not a star."]],
+        ["festprep", ["무대 정리할 때 까치는 한 마리도 없었어. 그날은 거위만 많았지.", "There wasn't a single magpie during cleanup. Only lots of geese."]]],
+      end: ["피크는 기타 울림구멍 안쪽에 얌전히 들어가 있었다. 선배는 기타를 거꾸로 들고 5분 동안 흔든 끝에 피크를 되찾았고, 그 장면이 앙코르보다 더 큰 박수를 받았다.", "The pick was resting inside the sound hole. After five minutes of shaking the guitar upside down, the senior got it back, to louder applause than the encore."] },
+    { id: "roster", ic: "📋", t: ["조교의 출석부 행방불명", "The TA's Missing Roster"], d: ["조교 선배의 출석부가 1교시 직전 사라졌다. 오늘 출석은 어떻게 부르나.", "The TA's roster disappeared right before first period. How will attendance be taken?"],
+      sus: [["커피 두 잔 사이에 끼워 둔 채 잊음", "Forgotten between two coffee cups"], ["바람에 날아감", "Blown away by the wind"], ["출석이 싫은 누군가", "Someone who hates roll call"]], ans: 0,
+      clues: [["ta", ["커피 두 잔을 들고 출석부까지 들고 오는 건 무리였나... 어디 내려놨더라.", "Carrying two coffees and the roster was too much... where did I put it down."]],
+        ["barista", ["아까 조교님이 커피 받으면서 종이 뭉치를 컵 홀더 사이에 끼우더라.", "When the TA picked up coffee, they slid a stack of paper between the cup holders."]],
+        ["goose", ["오늘 아침엔 바람이 한 점도 없었어. 거위 깃털도 안 날렸어.", "Not a breath of wind this morning. Not even goose feathers moved."]]],
+      end: ["출석부는 카페 컵 홀더 사이에 커피 얼룩과 함께 끼워져 있었다. 조교 선배는 그날 출석을 '커피 향 출석'이라 부르며 이름을 불렀다.", "The roster was wedged in the cafe cup holder, coffee stains and all. The TA called it 'coffee-scented attendance' and read the names."] },
+    { id: "bike", ic: "🚲", t: ["자전거 안장 바꿔치기", "The Swapped Bike Saddle"], d: ["기숙사 앞 자전거 거치대에서 안장 세 개가 서로 자리를 바꿨다. 높이가 다 엉망이다.", "Three saddles at the dorm bike rack swapped places overnight. All the heights are wrong."],
+      sus: [["정비하다 헷갈린 선배", "A senior who mixed them up while fixing"], ["밤마다 장난치는 동아리", "A prankster club"], ["안장을 좋아하는 고양이", "A saddle-loving cat"]], ans: 0,
+      clues: [["fixer", ["어젯밤에 안장 세 개를 한꺼번에 조였거든. 같은 색이라 헷갈렸을 수도... 아니 헷갈렸어.", "Last night I tightened three saddles at once. Same color, so I might have mixed... no, I definitely mixed them up."]],
+        ["catkeeper", ["고양이들은 안장보다 자전거 바구니를 좋아해. 안장은 안 건드려.", "The cats prefer bike baskets to saddles. They don't touch saddles."]],
+        ["jogger", ["새벽에 지나가는데 누가 렌치를 들고 거치대 앞에서 '이게 누구 거였지' 하더라.", "At dawn someone was at the rack with a wrench muttering 'whose was this again.'"]]],
+      end: ["범인은 자전거 고치는 선배였다. 밤새 고쳐 주다가 안장 셋을 섞어 끼운 것. 선배는 안장마다 주인 이름 스티커를 붙여 주었고, 이제 거치대는 이름표 전시장이 됐다.", "It was the bike-fixing senior, who swapped three saddles while doing free repairs. Now every saddle has a name sticker, and the rack looks like a name-tag gallery."] },
+    { id: "lantern", ic: "🏮", t: ["괴담 동아리의 사라진 랜턴", "The Ghost Club's Missing Lantern"], d: ["괴담 동아리 회장의 랜턴이 밤 산책 도중 사라졌다. 회장은 괴담 탓이라고 우긴다.", "The Ghost Club president's lantern vanished during a night walk. The president insists a legend took it."],
+      sus: [["진짜 캠퍼스 괴담", "An actual campus legend"], ["분실물 상자에 들어감", "It ended up in the lost and found"], ["배터리가 다 돼 어둠 속에 그대로", "Dead battery, sitting in the dark"]], ans: 1,
+      clues: [["ghostclub", ["분명 손에 들고 있었는데 무서운 대목에서 놓쳤어. 그 뒤로 기억이 없어.", "I had it in my hand, then dropped it at the scary part. No memory after that."]],
+        ["lostkeeper", ["오늘 아침 분실물 상자에 랜턴이 하나 들어왔어. 아직 따뜻했지... 농담이야.", "A lantern came into the lost-and-found box this morning. Still warm... just kidding."]],
+        ["returner", ["반납함 옆에 랜턴이 놓여 있길래 분실물 상자로 옮겼어. 불은 켜져 있었어.", "There was a lantern by the book drop, so I moved it to the lost-and-found. It was still lit."]]],
+      end: ["랜턴은 분실물 상자 안에서 밤새 켜진 채로 기다리고 있었다. 회장은 '랜턴이 스스로 집을 찾아간 괴담'이라며 도감에 한 줄을 보탰다.", "The lantern had been glowing in the lost-and-found box all night. The president logged it as 'the legend of the lantern that walked itself home.'"] }
   ];
   let S = { week: -1, clues: {}, solved: 0, wrong: 0, total: 0 };
   try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && s.clues) S = { ...S, ...s }; } catch (e) {}
