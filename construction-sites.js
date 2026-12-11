@@ -27,7 +27,7 @@
       box: rgb("#2c5d8a"), boxTop: rgb("#d9dcd8"), door: rgb("#e7e9e4"), win: rgb("#2a3d4a"),
       steel: rgb("#e0b21f"), weight: rgb("#8c9091"), cab: rgb("#f1f1ec"), pile: rgb("#a7a39a"), rebar: rgb("#7a4a2e"), net: rgb("#3c6e47")
     };
-    const sites = [], signs = [], jibs = [], solids = [], marks = [];
+    const sites = [], signs = [], jibs = [], solids = [], marks = [], beacons = [];
     const ground = (x, z) => K.hAt(x, z);
     const onBuilding = (x, z) => !!(K.buildingAt && K.buildingAt(x, z));
     const onDrive = (x, z) => { const r = K.roadAt(x, z); return !!(r && DRIVE.has(r.type)); };
@@ -127,6 +127,7 @@
         J.box(22, -14, 0, .05, 15, .05, C.weight);
         J.box(22, -14.6, 0, .6, .6, .6, C.weight);
         jibs.push({ x, y: y + .8 + H, z, a: R() * Math.PI * 2, s: .025 + R() * .03 });
+        beacons.push([x, y + .8 + H + 7.5, z]); // 꼭대기 기둥(1.2m에서 6m) 위
       }
       sites.push({ name: a.n || "", x: cx, z: cz, area: Math.round(ar), panels, crane: !!crane });
     }
@@ -160,6 +161,8 @@
       const clear = b => { for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (near.has((Math.round(b.x / 3) + dx) + ":" + (Math.round(b.z / 3) + dz))) return false; return true; };
       KaistProps.solid(K, near.size ? solids.filter(clear) : solids);
     }
+    // 크레인 꼭대기 항공 장애등(roof-beacons.js, 밤에만 깜빡임)
+    if (beacons.length) { if (K.roofBeacons && K.roofBeacons.add) K.roofBeacons.add(beacons); else K.pendingBeacons = (K.pendingBeacons || []).concat(beacons); }
     K.constructionSites = { group, sites };
   }
 
