@@ -12,7 +12,7 @@ module.exports = async ({ browser, base }) => {
           return raf(fn);
         };
       });
-      await page.goto(base + "?gfx=low&play=off&lang=" + (touch?"en":"ko"),{waitUntil:"commit"});
+      await page.goto(base + "?gfx=low&play=off&avatar=classic&lang=" + (touch?"en":"ko"),{waitUntil:"commit"});
       await page.waitForFunction(() => window.__g?.player && window.jumpFrame,null,{timeout:120000});
       await page.evaluate(() => {
         const K=__g; K.closeCard(); K.renderer.render=()=>{};
@@ -30,6 +30,16 @@ module.exports = async ({ browser, base }) => {
       assert.ok(peak-start>1 && peak-start<1.2);
       assert.ok(Math.abs(landed[0]-start)<.002 && !landed[1],"lands despite second input in mid-air");
       console.log(touch?"touch":"keyboard","jump height (m)",peak-start);
+      if (touch) {
+        const cdp=await page.context().newCDPSession(page);
+        const stick=await page.locator("#stick").boundingBox(), jump=await button.boundingBox();
+        const move={id:1,x:stick.x+stick.width/2,y:stick.y+2};
+        const tap={id:2,x:jump.x+jump.width/2,y:jump.y+jump.height/2};
+        const input=(type,touchPoints)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints});
+        await input("touchStart",[move]);await input("touchStart",[move,tap]);
+        assert.ok(await page.evaluate(()=>__g.player.jumping),"tap Jump with the second finger while holding the stick");
+        await input("touchEnd",[]);
+      }
     } finally {await page.close();}
   }
 };

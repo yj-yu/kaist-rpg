@@ -454,8 +454,10 @@
     // The brake and punch share a button. A press in one mode must not fire in another.
     const footActionContext = () => K.waterbirds?.possessed ? "goose" : "foot";
     bindAction(strike, punch, () => K.vehicles.active || K.vehicles.transition ? null : footActionContext());
-    bindAction(document.getElementById("b-jump"), tryJump, () =>
-      !K.vehicles.active && !K.vehicles.transition && !K.waterbirds?.possessed && !P.jumping);
+    const jumpButton = document.getElementById("b-jump");
+    // The second finger does not generate a compatibility click while the first holds the stick.
+    jumpButton.addEventListener("pointerdown", e => { if (e.button === 0) tryJump(); });
+    jumpButton.addEventListener("click", e => { if (e.detail === 0) tryJump(); });
     for (const button of document.querySelectorAll("[data-fleet]")) {
       const control = button.dataset.fleet;
       if (control === "roof") {
