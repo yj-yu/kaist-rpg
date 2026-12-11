@@ -2,6 +2,8 @@
  * The campus extraction uses tools/site.json bbox (campus.json bounds). The two
  * district rings use the legal-dong polygons pinned in tools/fetch_districts.py:
  * KnellBalm/kr-admin-geojson@3a859f2a45be8acf8237d9eefd9565f99cc603da, emd.geojson.
+ * District source attribution: 국가공간정보포털 (V-World), 공공데이터포털, KnellBalm.
+ * See docs/CREDITS.md and the pinned upstream README for the attribution conditions.
  * Expanded heightmap coverage alone does not indicate legacy feature coverage.
  */
 (function () {

@@ -7,6 +7,8 @@ on:
       - 'content/districts/map.json'
       - 'tests/daejeon-city-mask.test.cjs'
       - 'tools/audit_daejeon_legacy_seams.cjs'
+      - 'tools/verify_daejeon_mask_sources.cjs'
+      - 'tools/site.json'
       - '.github/workflows/daejeon-legacy-seams.yml'
   workflow_dispatch:
 permissions:
@@ -21,3 +23,8 @@ jobs:
           node-version: '22'
       - run: node --check tools/audit_daejeon_legacy_seams.cjs
       - run: node tests/daejeon-city-mask.test.cjs
+      - name: Compare 674 geographic transects against the pinned legal-dong polygons
+        run: |
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/emd.geojson" \
+            https://raw.githubusercontent.com/KnellBalm/kr-admin-geojson/3a859f2a45be8acf8237d9eefd9565f99cc603da/emd.geojson
+          node tools/verify_daejeon_mask_sources.cjs "$RUNNER_TEMP/emd.geojson"
