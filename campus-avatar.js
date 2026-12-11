@@ -876,7 +876,8 @@
   function lookOf(c){
    if(c.kind==="peer")return decode(c.obj.pose?.look)||seeded(c.obj.id,colorHex(c.host));
    if(c.kind==="crowd")return seeded("p"+c.obj.index,"#"+c.obj.color.getHexString());
-   return seeded(c.host.uuid,colorHex(c.host));
+   // 고정 인물(특수 인물 등)은 avatarSeed로 매번 같은 모습, avatarTop으로 윗옷 색
+   return seeded(c.host.userData?.avatarSeed||c.host.uuid,c.host.userData?.avatarTop||colorHex(c.host));
   }
   function candidates(){
    const out=[],cp=cam.position,peers=K.net?.peers;
@@ -1011,6 +1012,8 @@
   K.avatarCrowd=person=>!!person.avatarDressed;
 
   K.avatar={
+   perch:null, // 걸터앉기: {y} 앉는 면의 월드 높이. 움직이면 쓰는 쪽이 지운다
+   track:rig=>track(rig), // 나중에 만든 인형(userData.figure, legL)도 새 캐릭터로 입힐 후보에 넣는다
    get status(){return status},get error(){return error},get profile(){return structuredClone(profile)},
    get clip(){return player?.clip==null?null:clipNames[player.clip]},get model(){return player?.model||null},get mixer(){return player?.mixer||null},
    get skinCount(){return player?.skin||0},get pending(){return pending},
@@ -1040,7 +1043,12 @@
     if(playerHost&&playerHost.visible&&!player.seatCar){
      playerHost.userData.figure.visible=false;
      const v=Math.abs(P.speed),[clip,speed]=P.jumping?[name,.75]:name==="run"||name==="walk"?gaitOf(player,v,name==="run"):[name,1];
-     play(player,clip,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,clip==="death"?0:seatAmount(playerHost));
+     // 걸터앉기(K.avatar.perch={y: 앉는 면 높이}, 벤치 등): 다리를 접고 골반이 그 높이에 오게 몸을 내린다
+     const perch=K.avatar?.perch,w=player.wrapper,base=w?-player.minY*w.scale.y:0;
+     if(perch&&clip==="idle"&&w){player.perched=true;w.position.y=base;play(player,"idle",1,playerHost);tick(player,dt);sit(player,1);
+      const hip=player.bones.UpperLegL;if(hip){w.updateMatrixWorld(true);const y=hip.getWorldPosition(sv).y;w.position.y=base+(perch.y+.07-y)/Math.max(.001,playerHost.scale.y);}}
+     else{if(player.perched){player.perched=false;w.position.y=base;}
+     play(player,clip,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,clip==="death"?0:seatAmount(playerHost));}
     }
    }
    if((choose-=dt)<=0){choose=.4;
@@ -1076,10 +1084,11 @@
 #avatar-wardrobe .aw-sw button{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #8793a5;padding:0}
 #avatar-wardrobe .aw-sw button[aria-pressed=true]{box-shadow:0 0 0 2px #1a5fb4}
 #avatar-wardrobe .aw-sw input{width:26px;height:26px;padding:0;border:0;background:none}
+#avatar-wardrobe .aw-sw input::-webkit-color-swatch-wrapper{padding:0}#avatar-wardrobe .aw-sw input::-webkit-color-swatch{border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #8793a5}#avatar-wardrobe .aw-sw input::-moz-color-swatch{border:2px solid #fff;border-radius:50%}
 #avatar-wardrobe .aw-bar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px;position:sticky;bottom:-12px;background:inherit;padding:8px 0 4px}
 #avatar-wardrobe .aw-bar button{min-height:44px;padding:8px 13px;border:1px solid #8793a5;border-radius:8px;background:#e1e7ef;color:#202a39;font:inherit}
 #avatar-wardrobe .aw-bar .aw-ok{background:#1a5fb4;color:#fff;border-color:#1a5fb4;font-weight:600}
-@media (max-width:640px),(max-height:520px){#avatar-wardrobe{inset:auto 8px 8px 8px;width:auto;max-height:70dvh}#avatar-wardrobe #avatar-preview{height:170px}}`;
+@media (max-width:640px),(max-height:520px){#avatar-wardrobe{inset:auto 8px 8px 8px;width:auto;max-height:70dvh}#avatar-wardrobe #avatar-preview{height:170px}#avatar-wardrobe .aw-row>b{flex-basis:50px}#avatar-wardrobe .aw-sw{gap:3px}#avatar-wardrobe .aw-sw button,#avatar-wardrobe .aw-sw input{width:22px;height:22px}}`;
   document.head.append(css);
   const dialog=document.createElement("dialog");dialog.id="avatar-wardrobe";dialog.setAttribute("aria-labelledby","avatar-wardrobe-title");
   document.body.append(dialog);
