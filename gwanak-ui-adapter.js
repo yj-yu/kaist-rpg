@@ -269,7 +269,7 @@ K.onBuilt(()=>{
  footer.className="gk-map-footer";status.replaceWith(footer);footer.append(status);
  let selection=null;
  const guide=button(L("여기로 안내","Guide me here"),()=>{if(selection){nav.pin(selection);map.close();updateGuide();}});
- const clearGuide=button(L("지정 해제","Clear pin"),()=>{nav.clear();selection=null;selected=null;selectedPoint=null;showGuideOnMap();if(selectedPoint&&view){[view.x,view.z]=selectedPoint;}updateGuide();drawMap();});
+ const clearGuide=button(L("지정 해제","Clear pin"),()=>{nav.clear();selection=null;selected=null;selectedPoint=null;showGuideOnMap();if(selectedPoint&&view){[view.x,view.z]=selectedPoint;}updateGuide();requestMapDraw();});
  guide.id="gk-guide-start";clearGuide.id="gk-guide-clear";footer.append(guide,clearGuide);
  const guideInfo=button("",()=>{const t=nav.current();if(t)focusDestination(t.building,t.point,t.label);});
  guideInfo.id="gk-guide-info";miniPanel.append(guideInfo);
@@ -290,12 +290,21 @@ K.onBuilt(()=>{
   selection=nav.destination(B,c,label);if(!selection)return;
   selected=B||null;selectedPoint=selection.point;if(!view)initView();
   view.x=selectedPoint[0];view.z=selectedPoint[1];view.s=Math.max(view.s,1);
-  showGuideOnMap();drawMap();
+  showGuideOnMap();requestMapDraw();
  }
  updateGuide();let guideElapsed=0;
  K.onFrame(dt=>{guideElapsed+=dt;if(guideElapsed>=.25){guideElapsed=0;updateGuide();}});
 
  let drawCampusLayer;
+ let mapDrawQueued=false;
+ function requestMapDraw(){
+  if(!map.open || mapDrawQueued)return;
+  mapDrawQueued=true;
+  requestAnimationFrame(()=>{
+   mapDrawQueued=false;
+   drawMap();
+  });
+ }
  function initView(){const b=K.bounds;view={x:(b[0]+b[2])/2,z:(b[1]+b[3])/2,s:Math.min(cv.clientWidth/(b[2]-b[0]),cv.clientHeight/(b[3]-b[1]))*.92};}
  function drawMap(){
   if(!map.open)return;const rect=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,rect.width),h=Math.max(1,rect.height);
@@ -312,7 +321,7 @@ K.onBuilt(()=>{
   if(selected?.p?.length){ctx.strokeStyle="#f0b33a";ctx.lineWidth=3;for(const ring of [selected.p,...(selected.holes||[])]){path(ring);ctx.closePath();ctx.stroke();}}
   if(selectedPoint){ctx.fillStyle="#f34d75";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(selectedPoint[0]),Z(selectedPoint[1]),8,0,Math.PI*2);ctx.fill();ctx.stroke();}
  }
- function openMap(){if(!map.open){if(document.querySelector("dialog[open]:not(#gm-menu)"))return;K.player?.clearInput?.();K.closeCard?.();closeMenu();pauseOverlay();map.showModal();view=null;selection=null;selected=null;selectedPoint=null;search.value="";interiorsButton.setAttribute("aria-pressed","false");results.replaceChildren();showGuideOnMap();}requestAnimationFrame(drawMap);}
+ function openMap(){if(!map.open){if(document.querySelector("dialog[open]:not(#gm-menu)"))return;K.player?.clearInput?.();K.closeCard?.();closeMenu();pauseOverlay();map.showModal();view=null;selection=null;selected=null;selectedPoint=null;search.value="";interiorsButton.setAttribute("aria-pressed","false");results.replaceChildren();showGuideOnMap();}requestMapDraw();}
  function focusDestination(B,c,label){openMap();if(map.open&&c)choose(B,c,label);}
  $("gk-map-close").addEventListener("click",()=>map.close());map.addEventListener("close",()=>{if(map.open)return;selected=null;selectedPoint=null;drag=null;if(!menu.open)resumeOverlay();});
  expand.addEventListener("click",openMap);mini.addEventListener("click",openMap);
@@ -340,7 +349,7 @@ K.onBuilt(()=>{
    // Follow the midpoint as well as its scale, even when zoom has reached its limit.
    zoomMap(before>1 && after>1 ? after/before : 1,mx,my,mx+dx/2,my+dy/2);
   }else{
-   view.x-=dx/view.s;view.z-=dy/view.s;drawMap();
+   view.x-=dx/view.s;view.z-=dy/view.s;requestMapDraw();
   }
   finger.x=e.clientX;finger.y=e.clientY;
  });
@@ -361,9 +370,9 @@ K.onBuilt(()=>{
    view.x+=(fromX-cx)/view.s-(toX-cx)/next;
    view.z+=(fromY-cy)/view.s-(toY-cy)/next;
   }
-  view.s=next;drawMap();
+  view.s=next;requestMapDraw();
  }
- addEventListener("resize",()=>{if(map.open){drag=null;requestAnimationFrame(drawMap);}});
+ addEventListener("resize",()=>{if(map.open){drag=null;requestMapDraw();}});
  function mapSearchText(value){
   return String(value||"").trim().toLowerCase().replace(/\s+/g,"");
  }
