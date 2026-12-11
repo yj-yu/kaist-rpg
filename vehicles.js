@@ -174,7 +174,8 @@
       return { ...center, yaw:Math.atan2(front.x-back.x,front.z-back.z) };
     }
     // Fit the chassis to the contact patch under each axle. The scooter has just two contacts.
-    const groundAt=(v,x,z)=>v.city ? v.city.heightAt(x,z) : K.walkHeightAt(x,z);
+    const lastCityGround=v=>v.mesh.position.y-.035-v.alt-(v.recoil?.height || 0);
+    const groundAt=(v,x,z)=>v.city ? v.city.heightAt(x,z,lastCityGround(v)) : K.walkHeightAt(x,z);
     const footBlocked=(v,x,z)=>v.city ? !v.city.readyAt(x,z) || v.city.blocked(x,z) : P.campusBlocked(x,z);
     function roadPose(v) {
       const rig=v.mesh.userData, half=rig.track===undefined ? v.spec.width/2-.10 : rig.track/2;
@@ -325,7 +326,7 @@
       for (const along of [-halfLength,0,halfLength]) {
         for (const side of [-halfWidth,0,halfWidth]) {
           const p=local(x,z,yaw,side,along);
-          if (footBlocked(v,p.x,p.z) || (v.city && !v.city.stream.driveRoadAt(p.x,p.z))) return false;
+          if (footBlocked(v,p.x,p.z) || (v.city && !v.city.stream.driveRoadAt(p.x,p.z,undefined,lastCityGround(v)))) return false;
         }
       }
       const ground=v.city || v.impact ? groundAt(v,v.x,v.z) : v.mesh.position.y-.035;

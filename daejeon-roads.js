@@ -4,6 +4,9 @@
   "use strict";
 
   const BRIDGE = 1;
+  // Both source abutments connect to published, at-grade approaches.
+  const measuredSpans = new Set(["kr:r:79:272:36", "kr:r:79:274:8"]);
+  const auditedBridge = road => road.sourceFlags === BRIDGE && measuredSpans.has(road.id);
   const CELL = 24;
   const MAX_SPAN = 8;
   const WIDTHS = { motorway: 12, primary: 10, secondary: 8, tertiary: 6, residential: 4.5 };
@@ -131,9 +134,16 @@
           const to = j + 1 === spans ? end : section(run, (j + 1) / spans);
           const [c, d] = top(to);
           const part = { a, b, c, d, feature, run, from, to, start: j / spans, end: (j + 1) / spans };
-          quad(a, b, c, d, asphalt);
+          if (auditedBridge(road)) {
+            // Wide cross-slopes can lift the centre of an unsplit quad above the
+            // approach. Sample the centreline as well as the two outside edges.
+            const m=point(from,0,height,lift), n=point(to,0,height,lift);
+            quad(a,m,c,n,asphalt); quad(m,b,n,d,asphalt);
+            index({...part,b:m,d:n}); index({...part,a:m,c:n});
+          } else {
+            quad(a,b,c,d,asphalt); index(part);
+          }
           pieces.push(part);
-          index(part);
           from = to;
           a = c;
           b = d;
@@ -263,6 +273,7 @@
   };
   // District tiles batch these same vertices and use the same triangle intersections.
   window.KaistDaejeonRoads.roadData = roadData;
+  window.KaistDaejeonRoads.auditedBridge = auditedBridge;
   window.KaistDaejeonRoads.walkHeight = (ground, deck, previous) =>
     Number.isFinite(deck) && (!Number.isFinite(previous) || Math.abs(previous-deck) < Math.abs(previous-ground)+.6)
       ? deck : ground;
