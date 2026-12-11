@@ -11,7 +11,7 @@ const srv = http.createServer((q, s) => {
 srv.listen(0, async () => {
   fs.mkdirSync(outDir, { recursive: true });
   const { chromium } = require("playwright");
-  const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+  const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH, args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   let code = 0;
   try { await require(path.resolve(testFile))({ browser, base: `http://localhost:${srv.address().port}/`, out: outDir }); console.log("PASS", testFile); }
   catch (e) { console.error("FAIL", testFile, e); code = 1; }

@@ -22,8 +22,11 @@ jobs:
         with:
           node-version: '22'
       - run: npm install --no-save playwright@1.58.2
-      - run: npx playwright install --with-deps chromium
-      - run: node tests/run.js tests/daejeon-city-stream.js /tmp/daejeon-webgl
+      - name: Verify low-tier streaming with the runner's Chrome
+        run: |
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
+          test -x "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
+          node tests/run.js tests/daejeon-city-stream.js /tmp/daejeon-webgl
       - uses: actions/upload-artifact@v4
         if: always()
         with:

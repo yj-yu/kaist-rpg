@@ -41,7 +41,7 @@ module.exports = async ({browser,base,out}) => {
   const demData=process.env.DAEJEON_DEM_DATA || path.join(__dirname,"../content/city/daejeon-dem.bin.gz");
   const haveDem=fs.existsSync(demPath) && fs.existsSync(demData);
   if(haveDem){
-    await page.route("**/content/city/daejeon-dem.bin.gz",r=>r.fulfill({path:demData,contentType:"application/octet-stream"}));
+    await page.route(/\/content\/city\/daejeon-dem\.bin\.gz(?:\?|$)/,r=>r.fulfill({path:demData,contentType:"application/octet-stream"}));
     await page.addScriptTag({path:demPath});
   }
   const result=await page.evaluate(async ({cx,cz,b,buildings,haveDem})=>{
