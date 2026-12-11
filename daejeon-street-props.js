@@ -983,9 +983,12 @@
     // ----- centre-line pedestrian barrier (무단횡단 방지 울타리) or delineator posts (시선유도봉)
     // on undivided 4+ lane roads. Street view (둔산로, 문예로, 중앙로): black posts with yellow
     // reflective bands and dark rails about 1 m tall; posts are orange with white bands, ~2.5 m apart.
+    const CORRIDOR_DRAWN = { fence: 1, guardrail: 1, posts: 1, construction: 1 };
     for (const s of st.list) {
       const p = s.prof, kind = p.centre || (p.rank >= 3 && p.lanes >= 4 && !p.median && !p.bridge && !p.motorway ? "fence" : "none");
       if (kind === "none" || p.median > 0 || p.bridge || p.motorway) continue;
+      // 조사된 구간 분리대(daejeon-corridors.js가 직접 그린다)와 겹치지 않게 한다.
+      if (CORRIDOR_DRAWN[p.corridor?.median?.type]) continue;
       if (kind === "posts" && !fine) continue;
       const step = kind === "posts" ? 2.5 : fine ? 2 : 6;
       let prev = null;
