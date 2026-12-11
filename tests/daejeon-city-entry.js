@@ -34,7 +34,6 @@ module.exports=async({browser,base,out})=>{
     assert.ok((await district.innerText()).includes(initial.entry.label));
     const credit=await district.locator("a").first().getAttribute("href");
     assert.equal((await page.request.get(credit)).status(),200);
-    await require("./daejeon-neighborhood-storefronts")(page);
     // Wall-clock animation intervals include game logic, rendering and GPU scheduling.
     const frames=await page.evaluate(async()=>{
       const d=[];let last;
@@ -125,6 +124,7 @@ module.exports=async({browser,base,out})=>{
     });
     assert.ok(traversal.distance>279 && traversal.distance<280);
     assert.deepEqual(place(traversal.save),saved);
+    await require("./daejeon-neighborhood-storefronts")(page);
     const requests=cityRequests.length;
     await Promise.all([page.waitForURL(u=>!u.searchParams.has("city"),{waitUntil:"commit"}) ,district.locator("a").last().click()]);
     await boot();
