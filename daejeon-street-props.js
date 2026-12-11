@@ -543,11 +543,12 @@
   function build({ K, T, tile, tx, tz, data, detail, hAt, roads, buildings, extra, size, outside }) {
     const KS = window.KaistDaejeonStreet;
     if (!KS || !data?.r) return null;
+    const started = performance.now();
     const S = setup(T, K), st = KS.streets(data, tx, tz, size);
     const fine = !!detail && !K.mobile;
     const W = writer(S.rgb);
     W.lo = !fine;
-    const debug = { signals: [], shelters: [], poles: [], guides: [], lamps: [] };
+    const debug = { signals: [], shelters: [], poles: [], guides: [], names: [], stops: [] };
     const lights = [], taken = occupancy(), poolSpots = [];
     const at = fine ? atlas() : null, sign = at ? signWriter(at) : null, glass = fine ? glassWriter() : null;
     const wirePos = [];
@@ -609,9 +610,9 @@
       const site = { off: Math.floor(KS.hash(j.x, j.z, 3) * 60), axisDir: [list[0].dx, list[0].dz] };
       sites.push(site);
       const axisOf = a => Math.abs(a.dx * site.axisDir[0] + a.dz * site.axisDir[1]) > .7 ? 0 : 1;
-      for (const a of list) {
+      list.forEach((a, ai) => {
         const p = a.s.prof, ax = axisOf(a);
-        if (p.rank < 1) continue;
+        if (p.rank < 1) return;
         const cw = j.radius + 3;
         const side = p.half + Math.max(.6, Math.min(1.2, p.sidewalk * .3));
         const y0 = ground(j.x, j.z);
@@ -639,13 +640,31 @@
             sign.quad(nx, ny, nz, py, [0, 0, -.015], [0, 0, 1], 2.2, .55, sign.cell(320, 80, painters.roadName(crossName, roadNames["@" + crossName] || ""), "m" + crossName));
           }
           taken.add(px, pz, 1); stats.signals++; debug.signals.push([px, pz]);
-          if (p.median === 0 && p.lanes <= 2) {} // narrow roads: one mast per arm is enough
+          if (fine && ai === 0) {
+            // Signal controller cabinet behind the first mast.
+            const [cx, cz] = armPoint(j, a, cw + 4.3, side + .9);
+            if (!blocked(cx, cz, .5) && !st.onCarriageway(cx, cz, .3) && !taken.hits(cx, cz, .6)) {
+              W.at(cx, ground(cx, cz), cz, yaw).box(0, .1, 0, .9, .3, .6, "#8f948f").box(0, .85, 0, .8, 1.2, .5, "#b9beb8").box(0, 1.48, 0, .86, .06, .56, "#a3a8a2");
+              taken.add(cx, cz, .7);
+            }
+          }
         }
         // Pedestrian signal on the other end of the crosswalk.
         [px, pz] = armPoint(j, a, cw + 2.5, -side);
         if (fine && !blocked(px, pz, .3) && !st.onCarriageway(px, pz, .2)) {
           pedSignal(W, lights, site, ax, px, ground(px, pz), pz, yawOf(-a.dz, a.dx), true);
           taken.add(px, pz, .8); stats.peds++;
+        }
+        if (fine && ai === 1) {
+          // Crime prevention CCTV pole (방범 CCTV) on one corner.
+          const [cx, cz] = armPoint(j, a, cw + 5, -side - .1);
+          if (!blocked(cx, cz, .4) && !st.onCarriageway(cx, cz, .3) && !taken.hits(cx, cz, .8)) {
+            const cy = ground(cx, cz), yaw = yawOf(-a.dx, -a.dz);
+            W.at(cx, cy, cz, yaw).box(0, .05, 0, .4, .3, .4, "#6b7075").cyl(0, .2, 0, .1, .08, 6.2, 6, "#c9cdd0")
+              .box(0, 6.3, .45, .08, .08, .9, "#c9cdd0").cyl(0, 6.05, .9, .13, .13, .22, 6, "#e9ebec").cyl(0, 5.95, .9, .1, .02, .12, 6, "#2a2e32")
+              .box(0, 3.4, .12, .55, .7, .06, "#f0c419").box(0, 3.4, .155, .48, .26, .01, "#1d2a3a").box(0, 1.4, .14, .36, .5, .22, "#e4e6e3");
+            taken.add(cx, cz, .8);
+          }
         }
         if (fine && p.sidewalk >= 2) {
           // Bollards at the crosswalk mouth and guard fence back from the corner.
@@ -663,7 +682,7 @@
             }
           }
         }
-      }
+      });
     }
 
     // Mid-block signalled crossings and unsignalled crossing signs.
@@ -771,7 +790,7 @@
         sx = cx + run.nx * side * (p.half + Math.min(.6, Math.max(.35, p.sidewalk * .25)));
         sz = cz + run.nz * side * (p.half + Math.min(.6, Math.max(.35, p.sidewalk * .25)));
         if (blocked(sx, sz, .2) || st.onCarriageway(sx, sz, .1)) continue;
-        busPole(W, sign, sx, ground(sx, sz), sz, yaw, name);
+        busPole(W, sign, sx, ground(sx, sz), sz, yaw, name); debug.stops.push([sx, sz, yaw]);
         taken.add(sx, sz, 1);
       }
       stats.stops++;
@@ -907,7 +926,7 @@
     const ringPoles = [];
     for (const s of st.list) {
       const p = s.prof;
-      if (!fine || p.motorway || p.bridge || p.rank > 2 || (p.rank === 2 && p.sidewalk > 0)) continue;
+      if (!fine || p.motorway || p.bridge || p.rank > 2 || (p.rank === 2 && p.sidewalk >= 2.5)) continue;
       const spacing = 32, base = s.road.offset || 0;
       const phase = ((spacing - (base % spacing)) % spacing + spacing) % spacing;
       const side = KS.hash(s.runs[0]?.a[0] || 0, s.runs[0]?.a[1] || 0, 7) < .5 ? 1 : -1;
@@ -1003,7 +1022,7 @@
           sign.quad(px, y, pz, yaw, [0, 3.05, .07], [0, 0, 1], 1.15, .4, cell);
           sign.quad(px, y, pz, yaw, [0, 3.05, -.07], [0, 0, -1], 1.15, .4, cell);
           W.at(px, y, pz, yaw).box(0, 3.05, 0, 1.2, .45, .12, "#1b4ea3");
-          taken.add(px, pz, .9); stats.names++;
+          taken.add(px, pz, .9); stats.names++; debug.names.push([px, pz, yaw]);
         }
       }
     }
@@ -1101,6 +1120,7 @@
       mesh: group, stats, debug, fine, inst, signals, lampIdx, lights, sites, nightParts, night: null,
       dispose() { texture?.dispose(); inst?.dispose(); },
     };
+    stats.ms = Math.round(performance.now() - started);
     paintLamps(result, S, true);
     paintSignals(result, S, performance.now());
     return result;
