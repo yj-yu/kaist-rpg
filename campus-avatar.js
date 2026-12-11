@@ -221,7 +221,7 @@
   if(spot&&!spot.surf)faceSurface(spot,pg[PARTS.indexOf("head")].scene);
   // 다른 옷의 머리 모양: 원래 머리카락 메시는 감추고, 고른 머리를 눈 자리에 맞춰 머리 뼈에 붙인다
   const headBone0=byName.get("Head");
-  if(hairId&&spot&&headBone0){const hg=hairGeos(hairId,hairGltf.scene,profile.head,spot);
+  if(hairId&&spot&&headBone0){const hg=hairGeos(hairId,hairGltf.scene,profile.head,spot,pg[PARTS.indexOf("head")].scene);
    if(hg.length){for(const pc of pieces)if(pc.slot==="head"&&pc.src.some(m=>isHairMat(m.name)))pc.mesh.visible=false;
     for(const {geo,mat} of hg){const mesh=new T.Mesh(geo,mat);mesh.name="avatar-hair";mesh.castShadow=K.tier!=="low";headBone0.add(mesh);pieces.push({mesh,src:[mat],slot:"head",main:0,swap:true});}}}
   const shape=[];if(PROP)for(const [re,v] of PROP){model.traverse(o=>{if(re.test(o.name)&&!o.isMesh)shape.push([o,v]);});}
@@ -299,7 +299,65 @@
   ["f-casual-head","단발","Bob"],["f-suit-head","옆 단발","Side bob"],["f-adventurer-head","묶은 머리","Tied back"],["f-soldier-head","긴 생머리","Long straight"],["f-scifi-head","넘긴 머리","Swept back"]];
  const hairSwap=p=>p&&p.hair&&p.hair!==p.head&&HAIR_TARGETS.has(p.head)&&HAIR_STYLES.some(h=>h[0]===p.hair)&&parts.has(p.hair)?p.hair:null;
  const hairCache=new Map();
- function hairGeos(srcId,scene,dstId,dst){
+ // 머리 크기와 두상이 다른 머리(특히 여자 머리 모양을 남자 머리에)는 눈 자리만 맞추면 머리카락이 두피 안으로 들어가 빈 곳이 보인다.
+ // 머리 가운데에서 본 방향마다 받을 두피의 바깥 반지름과 머리카락 안쪽 반지름을 재고, 머리카락이 두피를 덮도록 그 방향으로 밀어낸다.
+ const AZ=24,EL=12,EL0=-.6,EL1=Math.PI/2;
+ function scalpPoints(scene){
+  const pts=[],v=new T.Vector3();
+  scene?.traverse(o=>{if(!o.isSkinnedMesh||!isSkin(o.material?.name))return;const m=headSpace(o);if(!m)return;const pos=o.geometry.attributes.position;for(let i=0;i<pos.count;i++)pts.push(v.fromBufferAttribute(pos,i).applyMatrix4(m).clone());});
+  return pts;
+ }
+ function coverScalp(geos,dst,dstScene,srcSkull){
+  const mid=dst.l.clone().add(dst.r).multiplyScalar(.5),q=new T.Vector3(),v=new T.Vector3();
+  const loc=p=>{q.copy(p).sub(mid);return [q.dot(dst.right),q.dot(dst.up),q.dot(dst.fwd)];};
+  const skull=scalpPoints(dstScene).map(loc).filter(([,y])=>y>-.3*dst.d);if(skull.length<20)return;
+  // 머리 가운데: 눈 위 두피 상자의 가운데
+  const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const p of skull)for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],p[i]);hi[i]=Math.max(hi[i],p[i]);}
+  const c=lo.map((l,i)=>(l+hi[i])/2);c[1]=Math.max(c[1],0);
+  const polar=([x,y,z])=>{const dx=x-c[0],dy=y-c[1],dz=z-c[2],r=Math.hypot(dx,dy,dz);return [r,(Math.atan2(dx,dz)+Math.PI)/(2*Math.PI)*AZ,(Math.asin(Math.max(-1,Math.min(1,dy/Math.max(r,1e-6))))-EL0)/(EL1-EL0)*EL];};
+  const bin=(a,e)=>e<0||e>=EL?-1:((Math.floor(a)%AZ+AZ)%AZ)*EL+Math.floor(e);
+  const outer=new Float32Array(AZ*EL),inner=new Float32Array(AZ*EL).fill(1e9);
+  for(const p of skull){const [r,a,e]=polar(p),k=bin(a,e);if(k>=0)outer[k]=Math.max(outer[k],r);}
+  // 먼저 원래 머리의 두피와 받을 두피의 크기 비율만큼 통째로 키운다(눈 사이 거리가 아니라 두상에 맞춘다)
+  if(srcSkull?.length){const out2=new Float32Array(AZ*EL),rs=[];for(const p of srcSkull.map(loc).filter(([,y])=>y>-.3*dst.d)){const [r,a,e]=polar(p),k=bin(a,e);if(k>=0)out2[k]=Math.max(out2[k],r);}
+   for(let k=0;k<out2.length;k++)if(out2[k]>0&&outer[k]>0)rs.push(outer[k]/out2[k]);rs.sort((x,y)=>x-y);
+   const u=rs.length>10?Math.min(1.3,Math.max(1,rs[rs.length>>1])):1;
+   if(u>1.005)for(const g of geos){const pos=g.attributes.position;for(let i=0;i<pos.count;i++){const [x,y,z]=loc(v.fromBufferAttribute(pos,i));
+    v.copy(mid).addScaledVector(dst.right,c[0]+(x-c[0])*u).addScaledVector(dst.up,c[1]+(y-c[1])*u).addScaledVector(dst.fwd,c[2]+(z-c[2])*u);pos.setXYZ(i,v.x,v.y,v.z);}pos.needsUpdate=true;}}
+  const hair=[];for(const g of geos){const pos=g.attributes.position;for(let i=0;i<pos.count;i++){const pp=polar(loc(v.fromBufferAttribute(pos,i)));hair.push(pp);const k=bin(pp[1],pp[2]);if(k>=0)inner[k]=Math.min(inner[k],pp[0]);}}
+  // 두피는 있는데 머리카락이 한 가닥도 없는 칸(눈높이 위). 밀어낼 것이 없으니 따로 머리색 두건을 깐다.
+  let bare=0;for(let a=0;a<AZ;a++)for(let e=Math.ceil(-EL0/(EL1-EL0)*EL);e<EL;e++){const k=a*EL+e;if(outer[k]>0&&inner[k]>1e8)bare++;}
+  const f=new Float32Array(AZ*EL);let any=false;
+  for(let k=0;k<f.length;k++){f[k]=outer[k]>0&&inner[k]<1e8?Math.min(1.4,Math.max(1,outer[k]*1.03/inner[k])):1;if(f[k]>1)any=true;}
+  if(!any)return bare;
+  // 이웃 칸과 고르게(한 칸만 튀면 가닥이 찢어진다)
+  const g2=new Float32Array(f.length);for(let a=0;a<AZ;a++)for(let e=0;e<EL;e++){let m=0;for(let da=-1;da<=1;da++)for(let de=-1;de<=1;de++){const ee=e+de;if(ee<0||ee>=EL)continue;m=Math.max(m,f[((a+da+AZ)%AZ)*EL+ee]*(da||de?.96:1));}g2[a*EL+e]=Math.max(1,m);}
+  const at=(a,e)=>{a-=.5;e=Math.min(EL-1,Math.max(0,e-.5));const a0=Math.floor(a),e0=Math.floor(e),ta=a-a0,te=e-e0,e1=Math.min(EL-1,e0+1),A=x=>((x%AZ)+AZ)%AZ;
+   return (g2[A(a0)*EL+e0]*(1-ta)+g2[A(a0+1)*EL+e0]*ta)*(1-te)+(g2[A(a0)*EL+e1]*(1-ta)+g2[A(a0+1)*EL+e1]*ta)*te;};
+  let n=0;
+  for(const g of geos){const pos=g.attributes.position;for(let i=0;i<pos.count;i++,n++){
+   const [r,a,e]=hair[n];if(e<0)continue;
+   // 눈높이 아래로 내려갈수록 덜 민다(얼굴 옆, 목 뒤 머리끝은 거의 그대로)
+   const k=1+(at(a,e)-1)*Math.min(1,e/1.5);if(k<=1.0001)continue;
+   const [x,y,z]=loc(v.fromBufferAttribute(pos,i));
+   const nx=c[0]+(x-c[0])*k,ny=c[1]+(y-c[1])*k,nz=c[2]+(z-c[2])*k;
+   v.copy(mid).addScaledVector(dst.right,nx).addScaledVector(dst.up,ny).addScaledVector(dst.fwd,nz);pos.setXYZ(i,v.x,v.y,v.z);}
+   pos.needsUpdate=true;g.computeBoundingSphere();}
+  return bare;
+ }
+ // 머리색 두건: 받을 머리 피부 중 이마선 위와 귀 뒤쪽 면만 떼어 조금 바깥으로(머리카락 아래 빈 곳을 메운다)
+ function scalpCap(dst,dstScene){
+  const mid=dst.l.clone().add(dst.r).multiplyScalar(.5),q=new T.Vector3(),v=new T.Vector3(),P=[],ix=[];
+  dstScene?.traverse(o=>{if(!o.isSkinnedMesh||!isSkin(o.material?.name))return;const m=headSpace(o);if(!m)return;const g=o.geometry,pos=g.attributes.position,base=P.length/3,ok=new Uint8Array(pos.count);
+   const pts=[];for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(m);q.copy(v).sub(mid);const y=q.dot(dst.up),z=q.dot(dst.fwd);ok[i]=y>.5*dst.d||z<-.45*dst.d&&y>-.5*dst.d?1:0;pts.push(v.clone());}
+   let cx=0,cy=0,cz=0;for(const p of pts){cx+=p.x;cy+=p.y;cz+=p.z;}const c=new T.Vector3(cx,cy,cz).divideScalar(Math.max(1,pts.length));
+   for(const p of pts){p.sub(c).multiplyScalar(1.02).add(c);P.push(p.x,p.y,p.z);}
+   const idx=g.index?g.index.array:null,cnt=idx?idx.length:pos.count;
+   for(let t=0;t<cnt;t+=3){const a=idx?idx[t]:t,b=idx?idx[t+1]:t+1,cc=idx?idx[t+2]:t+2;if(ok[a]&&ok[b]&&ok[cc])ix.push(base+a,base+b,base+cc);}});
+  if(ix.length<12)return null;
+  const geo=new T.BufferGeometry();geo.setAttribute("position",new T.BufferAttribute(new Float32Array(P),3));geo.setIndex(ix);geo.computeVertexNormals();return geo;
+ }
+ function hairGeos(srcId,scene,dstId,dst,dstScene){
   const key=srcId+">"+dstId;if(hairCache.has(key))return hairCache.get(key);
   let ss=null;const list=[];
   scene.traverse(o=>{if(!o.isSkinnedMesh)return;if(!ss)ss=findEyes(srcId,o);if(isHairMat(o.material?.name))list.push(o);});
@@ -316,7 +374,10 @@
     const ix=[];const src=g.index?g.index.array:null,cnt=src?src.length:pos.count;
     for(let t=0;t<cnt;t+=3){const a=src?src[t]:t,b=src?src[t+1]:t+1,c=src?src[t+2]:t+2;if(keep[a]&&keep[b]&&keep[c])ix.push(a,b,c);}
     if(!ix.length)continue;geo.setIndex(ix);if(!nor)geo.computeVertexNormals();if(PROP)smooth(geo);
-    tuck({geometry:geo},dst,new T.Matrix4());out.push({geo,mat:o.material});}
+    out.push({geo,mat:o.material});}
+   const bare=out.length?coverScalp(out.map(h=>h.geo),dst,dstScene,scalpPoints(scene).map(p=>p.applyMatrix4(M))):0;
+   if(bare>=3){const cap=scalpCap(dst,dstScene);if(cap)out.push({geo:cap,mat:out[0].mat,cap:true});}
+   for(const {geo,cap} of out)if(!cap)tuck({geometry:geo},dst,new T.Matrix4());
   }
   hairCache.set(key,out);return out;
  }
