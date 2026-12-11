@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'tools/*daejeon_chunks.py'
+      - 'tools/*daejeon_codex.py'
       - '.github/workflows/daejeon-source-audit.yml'
   workflow_dispatch:
 permissions:
@@ -19,6 +20,8 @@ jobs:
           python-version: '3.12'
       - name: Offline decoder tests
         run: python -m unittest discover -s tools -p test_import_daejeon_chunks.py
+      - name: Verify isolated twelve-worker supervisor (mocked Codex)
+        run: python -m unittest discover -s tools -p test_run_daejeon_codex.py
       - name: Fetch pinned KoreaWorld source tiles
         shell: bash
         run: |
