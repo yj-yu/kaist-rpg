@@ -92,6 +92,9 @@ python3 tools/fill_daejeon_heights.py   # 타일을 고치고 index.version을 �
 ## 골목과 가게 앞 살림살이
 
 `daejeon-street-clutter.js`(koreaworld sidewalk-boards, alley-pots, roof-life에 해당): 상가정보 가게 앞 보도의 A자 입간판, 좁은 길에 붙은 단독, 다세대 주택 벽 앞 화분과 스티로폼 텃밭, 평지붕 주택 옥상의 빨래 건조대와 장독대, 폭 5 m 넘는 주거 도로 한쪽의 골목 주차. 개수와 자리는 추정이고 가까운 타일만 타일당 그리기 호출 하나. `?clutter=off`로 끈다. 옥상 자리는 `daejeon-buildings.js`가 건물에 남기는 `roof`, `roofY`, `frame`을 읽는다.
+## 먼 풍경
+
+`daejeon-overview.js`가 아직 불러오지 않은 타일 자리에 높이 15 m 넘는 건물(휴대폰은 25 m)을 돌린 상자로 그린다(InstancedMesh 하나, 지붕은 항공사진 표본 색). 자료는 `python3 tools/build_daejeon_overview.py`가 타일과 지붕 색에서 만드는 `content/daejeon/overview.bin`(약 230 KB, 시내에 처음 들어갈 때 받음). 큰길(고속도로, 간선, 보조간선, 폭 7 m 넘는 tertiary)도 `tools/build_daejeon_overview_roads.py`가 만드는 `overview-roads.bin`(약 150 KB)으로 같은 자리에 바닥 띠로 그려 먼 곳이 비어 보이지 않게 한다. 다리는 양 끝을 잇는 띠 하나뿐이고 다리 모델은 `daejeon-roads.js` 몫. 타일이나 지붕 색을 다시 만들면 둘 다 다시 만든다. `?overview=off`로 끈다.
 
 ## 하천 둔치
 

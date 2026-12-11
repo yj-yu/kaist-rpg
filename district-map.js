@@ -8,7 +8,7 @@ window.KaistDistrictMap = function (D, town) {
     v[z*cols+x]=x>=left && x<left+original && z>=top && z<top+original
       ? D.hm.v[(z-top)*original+x-left] : dm[i++]*.1;
   }
-  D.hm={n:cols,rows,v,base:Math.floor(Math.min(...D.hm.v))}; D.bounds=bounds;
+  D.hm={n:cols,rows,v,base:D.hm.base ?? Math.floor(Math.min(...D.hm.v))}; D.bounds=bounds;
   const buildings=new Map(D.b.filter(b=>b.osm).map(b=>[b.osm,b]));
   for (const b of town.b) {
     const elevation=window.KaistStreetElevations?.[b.osm];
