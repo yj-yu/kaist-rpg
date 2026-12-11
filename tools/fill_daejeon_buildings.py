@@ -44,7 +44,7 @@ def city_version(directory, index):
     for key in index["keys"]:
         path = directory / "tiles" / (key + ".json")
         h.update(path.name.encode("ascii"))
-        h.update(path.read_bytes())
+        h.update(path.read_bytes().replace(b"\r\n",b"\n"))
     return h.hexdigest()[:16]
 
 
@@ -102,8 +102,8 @@ def properties(tags):
     return style, levels, height, fields
 
 
-def ring(coords):
-    return [[x, z] for x, z, *_ in list(coords)[:-1]]
+def ring(linear_ring):
+    return [[round(x,1),round(z,1)] for x,z,*_ in list(linear_ring.coords)[:-1]]
 
 
 def footprint(b):
@@ -238,7 +238,7 @@ def fill(directory, source, overture=None, release=None):
             counts["duplicateSource"] += 1
             continue
         steps = max(1,round(levels or ((height or 3.5)/3.3)))
-        center_xz = [center.x,center.y]
+        center_xz = [round(center.x,3),round(center.y,3)]
         provider = "overture" if identifier.startswith("ov:") else "osm"
         height_source = provider+"-height" if height else provider+"-levels" if levels else "estimated"
         item = {"id":identifier,"p":ring(poly.exterior),"c":center_xz,
