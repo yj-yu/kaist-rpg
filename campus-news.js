@@ -31,6 +31,8 @@
       if (K.stargaze) out.push(["🔭", (h >= 19 || h < 5) ? L(`지금 노천극장 망원경으로 별을 볼 수 있어요 (도감 ${seen}/7)`, `The Amphitheater telescope is open now (logbook ${seen}/7)`) : L(`저녁 7시부터 노천극장에서 별보기 (도감 ${seen}/7)`, `Stargazing at the Amphitheater from 7 p.m. (logbook ${seen}/7)`)]);
       const rumor = K.specials?.rumor?.();
       if (rumor) out.push(["🗞️", L("오늘의 소문: ", "Today's rumor: ") + rumor]);
+      const legend = K.legends?.rumor?.();
+      if (legend) out.push(["👻", L("캠퍼스 괴담: ", "Campus legend: ") + legend]);
       return out;
     }
     let dialog = null;

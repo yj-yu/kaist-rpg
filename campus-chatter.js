@@ -77,6 +77,7 @@
     function rumor() {
       const out = [];
       const r = K.specials?.rumor?.(); if (r) out.push(L("그러고 보니 소문 들었어? ", "Heard the rumor? ") + r);
+      const g = K.legends?.rumor?.(); if (g) out.push(L("이건 괴담인데, ", "Here's a spooky one: ") + g);
       const f = K.festival?.active?.(); if (f) out.push(L("요즘 축제 기간이래. 축제 달력 봤어?", "It's festival time. Checked the festival calendar?"));
       if (K.cluehunt && !K.cluehunt.state.done) out.push(L("누가 캠퍼스에 쪽지를 숨겨 놨대. 이번 주 보물찾기 해 봤어?", "Someone hid notes around campus. Tried this week's treasure hunt?"));
       return out.length ? pick(out) : null;
