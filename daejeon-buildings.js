@@ -763,6 +763,10 @@
         }
       }
 
+      // 다른 층(daejeon-street-clutter.js 옥상 살림)이 읽는 지붕 모양과 옥상 바닥 높이
+      building.roof = roof;
+      building.roofY = roof === "mansard" ? wallTop + 1.5 : wallTop - (parapetH > 0 ? parapetH - .15 : 0);
+      building.frame = f;
       if (!near) continue;
       const ux = f.ux, uz = f.uz, vx = -uz, vz = ux;
       const along = (a, w) => [f.cx + ux * a + vx * w, f.cz + uz * a + vz * w];
@@ -883,7 +887,8 @@
       // 위층 간판(학원, 병원, 노래방 등 흔한 업종 이름). 길 쪽 벽, 층 바닥 바로 위.
       if ((ty === TY.MIXED || ty === TY.HOTEL || (ty === TY.SHOP && floors >= 2) || (ty === TY.OFFICE && floors <= 16)) && floors >= 2) {
         const maxF = Math.min(floors - 1, ty === TY.OFFICE ? 2 : ty === TY.HOTEL ? 1 : 6);
-        let vertical = ty !== TY.OFFICE && floors >= 3 && r(20) < .6;
+        // 돌출 간판(koreaworld projecting-signs): 앞면 모서리에 세로 간판을 층마다 쌓는다. 층이 많으면 반대쪽 모서리에도.
+        let columns = ty === TY.OFFICE || floors < 3 ? 0 : r(20) < (old ? .85 : .6) ? (floors >= 5 && r(24) < .5 ? 2 : 1) : 0;
         faces.forEach((fc, ei) => {
           const e = fc.e;
           if (fc.blind || fc.role === "back" || e.length < 5 || e.inner) return;
@@ -898,20 +903,25 @@
             const u0 = (w % 3) * .25 + .002, u1 = (w % 3 + 1) * .25 - .002, v1 = 1 - Math.floor(w / 3) * .0625 - .001, v0 = v1 - .0605;
             sign.wall(e, s0, s0 + wdt, y, y + hgt, .1, u1, u0, v0, v1);
           }
-          if (vertical && e.length >= 6) {
-            vertical = false;
-            const w = (seed >>> 21) % signs.vwords, u0 = .75 + w * .0625 + .002, u1 = u0 + .0585;
-            const sAt = r(22) < .5 ? .7 : e.length - .7, y0 = fc.eg + fc.eG + fc.eU * .15, y1 = Math.min(fc.eg + fc.eG + fc.eU * (Math.min(floors, 5) - 1) - .3, y0 + 6);
-            if (y1 - y0 > 2.2) {
-              const px = e.x + e.ux * sAt, pz = e.z + e.uz * sAt;
+          if (!columns || e.length < 6) return;
+          const ends = columns >= 2 && e.length >= 10 ? [.7, e.length - .7] : [r(22) < .5 ? .7 : e.length - .7];
+          columns = 0;
+          ends.forEach((sAt, ci) => {
+            const px = e.x + e.ux * sAt, pz = e.z + e.uz * sAt;
+            // 두 층에 하나씩, 위층(최대 6층)까지
+            for (let k = 0; ; k++) {
+              const y0 = fc.eg + fc.eG + fc.eU * (k * 2 + .15), y1 = Math.min(y0 + Math.min(4.6, fc.eU * 1.75), fc.eg + fc.eG + fc.eU * (Math.min(floors, 7) - 1) - .3);
+              if (y1 - y0 < 1.8 || k > 2) break;
+              const w = hash(b.id + ":v" + ci + ":" + k) % signs.vwords, col = w % 4, row = Math.floor(w / 4);
+              const u0 = .75 + col * .0625 + .002, u1 = u0 + .0585, vb = row ? .503 : .753, vt = row ? .747 : .997;
               for (const side of [1, -1]) {
                 const ox = e.ux * .06 * side, oz = e.uz * .06 * side;
-                const a = [px + ox + e.nx * .15, pz + oz + e.nz * .15], c2 = [px + ox + e.nx * 1.0, pz + oz + e.nz * 1.0];
+                const a = [px + ox + e.nx * .15, pz + oz + e.nz * .15], c2 = [px + ox + e.nx * .95, pz + oz + e.nz * .95];
                 const [A, C] = side > 0 ? [c2, a] : [a, c2];
-                sign.quad([A[0], y0, A[1]], [A[0], y1, A[1]], [C[0], y1, C[1]], [C[0], y0, C[1]], [e.ux * side, 0, e.uz * side], [[u0, .503], [u0, .997], [u1, .997], [u1, .503]]);
+                sign.quad([A[0], y0, A[1]], [A[0], y1, A[1]], [C[0], y1, C[1]], [C[0], y0, C[1]], [e.ux * side, 0, e.uz * side], [[u0, vb], [u0, vt], [u1, vt], [u1, vb]]);
               }
             }
-          }
+          });
         });
       }
 
