@@ -1027,8 +1027,17 @@
    wrapNet();
    if(player){
     if(P.mesh!==playerHost)attachPlayer();
+    // 운전석: 차 안에서는 플레이어 몸이 감춰지고 차가 예전 네모 인형을 앉힌다. 그 인형 대신 내 캐릭터를 운전석에 앉힌다.
+    // 문 닫는 동안(transition)부터. 손님으로 탄 차(passenger)는 운전석 인형이 기사라 그대로 둔다.
+    const V=K.vehicles,car=V?.passenger?null:V?.active||V?.transition?.vehicle,seat=car?.mesh?.userData?.seat;
+    if(car&&seat&&car.type!=="shuttle"&&car.occupant?.visible&&player.wrapper&&(car.mode==="player"||V.transition?.vehicle===car&&V.transition.phase==="close")){
+     if(player.seatCar!==car){if(player.seatCar)for(const c of player.seatCar.occupant?.children||[])c.visible=true;player.seatCar=car;car.mesh.add(player.wrapper);fit(player,1.75/Math.max(.001,car.mesh.scale.y));}
+     for(const c of car.occupant.children)c.visible=false;
+     const w=player.wrapper;w.position.set(seat.x,seat.y-1.6-player.minY*w.scale.y,seat.z);w.rotation.set(0,0,0);
+     play(player,"idle",1);tick(player,dt);sit(player,1);
+    }else if(player.seatCar){for(const c of player.seatCar.occupant?.children||[])c.visible=true;player.seatCar=null;attachPlayer(player);}
     const name=playerFrameClip(dt,!!playerHost?.visible);
-    if(playerHost&&playerHost.visible){
+    if(playerHost&&playerHost.visible&&!player.seatCar){
      playerHost.userData.figure.visible=false;
      const v=Math.abs(P.speed),[clip,speed]=P.jumping?[name,.75]:name==="run"||name==="walk"?gaitOf(player,v,name==="run"):[name,1];
      play(player,clip,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);tick(player,dt);sit(player,clip==="death"?0:seatAmount(playerHost));
