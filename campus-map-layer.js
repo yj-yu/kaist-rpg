@@ -36,7 +36,7 @@ window.KaistMapLayer = function (data, buildings, options) {
 
   // Labels (options.labels): KAIST building numbers, then names when zoomed in, and named ponds, parks and fields.
   // Each label sits at a point inside the footprint (not in a courtyard) and is skipped if it would overlap another.
-  const labels = [];
+  const labels = [], roads = [];
   const inside = (x, z, ring) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   function anchor(p, holes) {
     let sx = 0, sz = 0; for (const q of p) { sx += q[0]; sz += q[1]; }
@@ -64,9 +64,21 @@ window.KaistMapLayer = function (data, buildings, options) {
       labels.push({ at, code: "", name: () => a.n.replace(/\s*\([^)]*\)$/, ""), size: area(a.p) * 2, kind: "a", color: named[a.t] });
     }
     labels.sort((x, y) => y.size - x.size);
+    // Road names: one label per name, on the longest straight piece of that road.
+    const roadKinds = new Set(["primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "cycleway"]);
+    const best = new Map();
+    for (const r of data.r || []) {
+      if (!r.n || r.tu || !roadKinds.has(r.t) || !r.p) continue;
+      for (let i = 0; i + 1 < r.p.length; i++) {
+        const a = r.p[i], b = r.p[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (L > (best.get(r.n)?.L || 0)) best.set(r.n, { L, a, b, cycle: r.t === "cycleway" });
+      }
+    }
+    for (const [name, v] of best) if (v.L > 25) roads.push({ name, ...v });
+    roads.sort((x, y) => y.L - x.L);
   }
   function drawLabels(ctx, view, w, h) {
-    if (!labels.length || view.s < .45) return;
+    if ((!labels.length && !roads.length) || view.s < .3) return;
     const boxes = [], hit = r => boxes.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
     ctx.save();
     ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
@@ -74,8 +86,8 @@ window.KaistMapLayer = function (data, buildings, options) {
       const x = (l.at[0] - view.x) * view.s + w / 2, y = (l.at[1] - view.z) * view.s + h / 2;
       if (x < -60 || x > w + 60 || y < -20 || y > h + 20) continue;
       // Small buildings get a label only when they are big enough on screen.
-      if (l.kind === "b" && l.size * view.s * view.s < 90) continue;
-      if (l.kind === "a" && (view.s < .6 || l.size * view.s * view.s < 1500)) continue;
+      if (l.kind === "b" && (view.s < .45 || l.size * view.s * view.s < 90)) continue;
+      if (l.kind === "a" && (view.s < .45 || l.size * view.s * view.s < 1500)) continue;
       const name = l.name(), showName = l.kind === "a" || (view.s >= 1.2 && name && name.length <= 14);
       const lines = l.kind === "a" ? [name] : showName ? [l.code, name] : [l.code];
       ctx.font = l.kind === "a" ? "italic 600 12px system-ui,sans-serif" : "700 11px system-ui,sans-serif";
@@ -89,6 +101,24 @@ window.KaistMapLayer = function (data, buildings, options) {
         ctx.lineWidth = 3; ctx.strokeStyle = "rgba(246,243,236,.9)"; ctx.strokeText(t, x, ty);
         ctx.fillStyle = l.kind === "a" ? l.color : i ? "#3f3a33" : "#1f4f86"; ctx.fillText(t, x, ty);
       });
+    }
+    // Road names after buildings, rotated along the road, skipped where they would cover a building label.
+    if (view.s >= .3) for (const r of roads) {
+      const ax = (r.a[0] - view.x) * view.s + w / 2, ay = (r.a[1] - view.z) * view.s + h / 2;
+      const bx = (r.b[0] - view.x) * view.s + w / 2, by = (r.b[1] - view.z) * view.s + h / 2;
+      const len = Math.hypot(bx - ax, by - ay), x = (ax + bx) / 2, y = (ay + by) / 2;
+      if (x < 0 || x > w || y < 0 || y > h) continue;
+      ctx.font = "600 11px system-ui,sans-serif";
+      const tw = ctx.measureText(r.name).width;
+      if (tw + 10 > len) continue;
+      let ang = Math.atan2(by - ay, bx - ax); if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
+      const ex = Math.abs(Math.cos(ang)) * tw / 2 + 7, ey = Math.abs(Math.sin(ang)) * tw / 2 + 7, box = [x - ex, y - ey, x + ex, y + ey];
+      if (hit(box)) continue;
+      boxes.push(box);
+      ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+      ctx.lineWidth = 3; ctx.strokeStyle = "rgba(246,243,236,.92)"; ctx.strokeText(r.name, 0, 0);
+      ctx.fillStyle = r.cycle ? "#2f6b5c" : "#6b5a43"; ctx.fillText(r.name, 0, 0);
+      ctx.restore();
     }
     ctx.restore();
   }
