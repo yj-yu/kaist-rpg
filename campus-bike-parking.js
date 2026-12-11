@@ -144,7 +144,8 @@ window.KRPG.onBuilt(K => {
     // 장바구니(대학 자전거에 흔한 앞 바구니)
     add(new T.BoxGeometry(.24, .17, .3).translate(.55, .98, 0), "#4a4a4a");
   });
-  const mat = new T.MeshLambertMaterial({ vertexColors: true });
+  // 몸체(순백)만 인스턴스 색을 받게 소품 공용 재질을 쓴다.
+  const mat = window.KaistProps ? KaistProps.tintMaterial(T) : new T.MeshLambertMaterial({ vertexColors: true });
   const rackMesh = new T.InstancedMesh(rackGeo, mat, racks.length);
   const bikeMesh = new T.InstancedMesh(bikeGeo, mat, Math.max(1, bikes.length));
   bikeMesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(Math.max(1, bikes.length) * 3), 3);

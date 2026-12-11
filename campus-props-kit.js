@@ -10,6 +10,19 @@
   let mat = null;
   const P = window.KaistProps = {};
   P.material = T => mat || (mat = new T.MeshLambertMaterial({ vertexColors: true }));
+  // 인스턴스 색을 순백 정점색 부분에만 묻히는 재질. 의자, 다리, 바퀴 같은 다른 부품은 제 색을 지킨다.
+  let tint = null;
+  P.tintMaterial = T => tint || (tint = (() => {
+    const m = new T.MeshLambertMaterial({ vertexColors: true });
+    m.onBeforeCompile = sh => {
+      sh.vertexShader = sh.vertexShader.replace("#include <color_vertex>", `#include <color_vertex>
+#if defined( USE_INSTANCING_COLOR ) && defined( USE_COLOR )
+  if (min(color.r, min(color.g, color.b)) < 0.99) vColor.xyz = color.xyz;
+#endif`);
+    };
+    m.customProgramCacheKey = () => "kaist-prop-tint";
+    return m;
+  })());
   P.build = function (fn) {
     const T = window.THREE, pos = [], nor = [], col = [], c = new T.Color();
     fn((g, color) => {
@@ -51,8 +64,8 @@
   };
   P.near = function (K, geo, items, opts = {}) {
     const T = window.THREE, low = K.tier === "low", range = (low ? opts.lowRange : opts.range) || (low ? 110 : 190);
-    const mesh = new T.InstancedMesh(geo, opts.material || P.material(T), Math.max(1, items.length));
     const colored = items.some(i => i.color);
+    const mesh = new T.InstancedMesh(geo, opts.material || (colored ? P.tintMaterial(T) : P.material(T)), Math.max(1, items.length));
     if (colored) mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(Math.max(1, items.length) * 3), 3);
     mesh.name = opts.name || "campus-prop"; mesh.frustumCulled = false; mesh.count = 0;
     mesh.castShadow = !low && opts.shadow !== false; mesh.receiveShadow = true; K.scene.add(mesh);
