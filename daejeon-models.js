@@ -124,10 +124,11 @@
   }
   /* Add overrides from an area file: {models:{id:{name,at,minHeight,floors,height,build}},
      heights:{id:{name,at,floors,height}}}. Later registrations replace the same id. */
-  function register({models: more = {}, heights: fixes = {}, extras: added = []} = {}) {
+  function register({models: more = {}, heights: fixes = {}, extras: added = [], clear = []} = {}) {
     Object.assign(models, more);
     Object.assign(heights, fixes);
     for (const e of added) addExtra(e);
+    for (const ring of clear) clearRings.push(ring.map(q => project(q)));
     reindex();
   }
   /* Buildings missing from the source map: {id, ring:[[위도,경도],...] (or p in game x,z), h, fl, style}.
@@ -140,6 +141,15 @@
     const old = extraList.findIndex(q => q.id === e.id);
     const b = {id: e.id, p, c, h: e.h, fl: e.fl, style: e.style || "shop"};
     if (old >= 0) extraList[old] = b; else extraList.push(b);
+  }
+  /* Areas whose source buildings are gone (demolished, rebuilt): clear:[[[위도,경도],...]] drops
+     every source footprint whose centre lies inside, so an extras building can stand there. */
+  const clearRings = [];
+  function cleared(b) {
+    while (queued < queue.length) register(queue[queued++]);
+    if (!clearRings.length || !b.p?.length) return false;
+    const c = b.c || [b.p.reduce((s, q) => s + q[0], 0) / b.p.length, b.p.reduce((s, q) => s + q[1], 0) / b.p.length];
+    return clearRings.some(r => inside(c[0], c[1], r));
   }
   function extras(tx, tz, size) {
     while (queued < queue.length) register(queue[queued++]);
@@ -219,6 +229,6 @@
     return grade + (top || model.height);
   }
 
-  const api = {models, heights, register, extras, find, adjust, build, frame, fit, edgesOf};
+  const api = {models, heights, register, extras, cleared, find, adjust, build, frame, fit, edgesOf};
   window.KaistDaejeonModels = window.KaistCityModels = api;
 })();

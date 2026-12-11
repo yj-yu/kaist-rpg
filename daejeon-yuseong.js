@@ -4,8 +4,7 @@
    지도 id가 먼저, 지도를 다시 만들면 at(위도, 경도)이 들어가는 외곽선으로 찾는다. */
 (function () {
   "use strict";
-  const models = Object.create(null), heights = Object.create(null), extras = [];
-  const fitOf = p => window.KaistDaejeonModels.fit(p);
+  const models = Object.create(null), heights = Object.create(null), extras = [], clear = [];
 
   // 외곽선에 맞춘 사각형 좌표틀. u는 가장 긴 변 방향, v는 그 왼쪽(지도 z와 같은 손잡이).
   function rect(c, angle) {
@@ -39,6 +38,34 @@
         if ((k >>> 4) % 5) f.panel(s.side, s.plane, x, x + w - .25, y, y + floor * .3, .18, SIGN[(k >>> 12) % SIGN.length]);
         x += w;
       }
+    }
+  }
+
+  // 지도 외곽선을 변마다 따라가는 면 목록. 각 면은 바깥을 보는 panel()용 {f, side, plane, s0, s1}.
+  function faces(c, p, lift = 0) {
+    let area = 0;
+    for (let i = 0; i < p.length; i++) { const [x0, z0] = p[i], [x1, z1] = p[(i + 1) % p.length]; area += x0 * z1 - x1 * z0; }
+    const out = [];
+    for (let i = 0; i < p.length; i++) {
+      const [x0, z0] = p[i], [x1, z1] = p[(i + 1) % p.length], len = Math.hypot(x1 - x0, z1 - z0);
+      if (len < .5) continue;
+      const f = c.frame(x0, z0, Math.atan2(z1 - z0, x1 - x0), lift);
+      // 감는 방향에 따라 바깥이 -v(왼쪽의 반대) 또는 +v.
+      out.push(area > 0 ? {f, side: "-v", plane: 0, s0: 0, s1: len, len} : {f, side: "+v", plane: 0, s0: -len, s1: 0, len});
+    }
+    return out;
+  }
+  // 외곽선 그대로 세운 덩어리(벽 + 평지붕). 오목한 외곽선도 지붕을 삼각분할한다.
+  function prism(c, p, y0, y1, wall, roof) {
+    const w = c.frame(0, 0, 0);
+    for (const e of faces(c, p)) e.f.panel(e.side, e.plane, e.s0, e.s1, y0, y1, 0, wall);
+    const T = window.THREE;
+    if (!roof || !T?.ShapeUtils) return;
+    const contour = p.map(([x, z]) => new T.Vector2(x, z));
+    for (const [a, b, d] of T.ShapeUtils.triangulateShape(contour, [])) {
+      const tri = [a, b, d].map(i => [p[i][0], y1, p[i][1]]);
+      w.quad(tri, roof, [0, 1, 0]);
+      w.quad(tri.slice().reverse(), roof, [0, 1, 0]);
     }
   }
 
@@ -249,13 +276,134 @@
     }
   };
 
+  /* --- 온천로 신축 복합건물(호텔 인터시티 동쪽, 온천로와 온천동로 모서리). 원본 지도에는 헐린 옛
+     건물 두 채(kr:65:269:2, kr:65:269:3)가 있고 항공사진(Esri)은 공사 중이라, 터 외곽선은 항공사진의
+     공사장 경계로 잡고 옛 건물은 지운다. 거리뷰 yu-04(2026-11-12, 온천로, panoId
+     R6JQ1sCfJi0xP6F2r3Cexw, 방위 225~295): 아래 두 층은 짙은 유리(서쪽 모서리를 비스듬히 자른 유리
+     벽, 주차 출입구 IN/OUT), 그 위 다섯 층은 흰색과 연회색 타공판이 바둑판처럼 엇갈린 벽, 뒤쪽
+     탑은 갈색 틀의 세로 창. 탑 높이는 거리뷰 비례로 어림. */
+  // 북쪽 세 점은 항공사진 공사장 울타리보다 약 11 m 남쪽(거리뷰의 보도 폭)으로 들였다.
+  const SITE = [[36.354294, 127.348422], [36.354235, 127.348905], [36.354149, 127.349374],
+    [36.353763, 127.349213], [36.353774, 127.348838], [36.353839, 127.348409]];
+  clear.push(SITE);
+  extras.push({id: "yu:oncheon-ro-complex", h: 52, fl: 15, style: "shop", ring: SITE});
+  models["yu:oncheon-ro-complex"] = {
+    name: "온천로 신축 복합건물", en: "New complex on Oncheon-ro", at: [36.35408, 127.34889], minHeight: 20, floors: 15, height: 52,
+    build(c) {
+      const {f, W, D} = rect(c);
+      const white = 0xe8e9ea, grey = 0xc9ccd0, dark = 0x252c31, glass = 0x3b464d, win = 0x56656d, mull = 0x6b5a4f, roof = 0x8f9294;
+      const base = 8.6, podium = 27, top = 52;
+      f.box(-W, W, 0, base, -D, D, dark, roof);
+      f.box(-W + .3, W - .3, base, podium, -D + .3, D - .3, white, roof);
+      for (const s of f.sides(-W, W, -D, D)) {
+        curtain(f, s, s.s0 + .5, s.s1 - .5, .3, base - .3, glass, 0x5c666c, 3.2, 4.3);
+        f.panel(s.side, s.plane, s.s0 + 4, s.s0 + 11, .2, 4.4, .12, 0x121618); // 주차 출입구
+      }
+      for (const s of f.sides(-W + .3, W - .3, -D + .3, D - .3)) {
+        const w = 2.4, cols = Math.round((s.s1 - s.s0) / w), rows = Math.round((podium - base) / 1.85);
+        const cw = (s.s1 - s.s0) / cols, rh = (podium - base) / rows;
+        for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++)
+          if ((r + k) % 2) f.panel(s.side, s.plane, s.s0 + k * cw, s.s0 + (k + 1) * cw, base + r * rh, base + (r + 1) * rh, .03, grey);
+        lines(f, s, base + 3.7, podium - 1, 3.7, .14, 0xb3b6b9, .05);
+        f.grid(s.side, s.plane, s.s0 + 1, s.s1 - 1, base + 1, podium - 1, Math.round((s.s1 - s.s0) / 7), 5, .18, .55, .06, win);
+      }
+      // 탑: 터의 남서쪽(-u, +v 쪽) 덩어리.
+      const t0 = -W + 6, t1 = -W + 40, v0 = -D + 8, v1 = D - 18;
+      if (t1 > t0 + 8 && v1 > v0 + 8) {
+        f.box(t0, t1, podium, top, v0, v1, 0xd9d6d0, roof);
+        for (const s of f.sides(t0, t1, v0, v1)) {
+          const cols = Math.round((s.s1 - s.s0) / 3), rows = Math.floor((top - podium - 1) / 3.15);
+          f.grid(s.side, s.plane, s.s0 + .8, s.s1 - .8, podium + .5, podium + .5 + rows * 3.15, cols, rows, .55, .78, .05, win);
+          for (let k = 0; k <= cols; k++) {
+            const x = s.s0 + .8 + (s.s1 - s.s0 - 1.6) * k / cols;
+            f.panel(s.side, s.plane, x - .18, x + .18, podium, top - .8, .09, mull);
+          }
+        }
+        f.box(t0 + 4, t0 + 12, top, top + 4, v0 + 3, v0 + 10, 0xbfc1c3, roof);
+      }
+      return top + 4;
+    }
+  };
+
+  /* --- 온천로 45 상가 저층부(대학로 온천공원 건너 모서리, 1층 로이드밤, 홀리스커피). 원본 지도에
+     없어 OSM 외곽선(way 1314556894)을 더한다. 거리뷰 yu-08, yu-16(2026-11-11, 대학로, panoId
+     0H6iB9cnAyhyMUrbqq2M4Q, 방위 44~114): 5층, 1층 흰 간판 띠와 청록 차양, 2~3층 푸른 유리 띠,
+     4층 회색 판과 붉은 박공 장식 간판, 5층 가로 루버, 꼭대기 회색 테. */
+  const CORNER = [[36.355598, 127.343155], [36.355675, 127.342501], [36.355754, 127.34244], [36.355946, 127.342517],
+    [36.35592, 127.342624], [36.35603, 127.342664], [36.355959, 127.343006], [36.35635, 127.343175], [36.356275, 127.343434],
+    [36.355913, 127.34329], [36.355932, 127.3432], [36.355855, 127.343168], [36.355841, 127.343244]];
+  extras.push({id: "yu:oncheon-ro-45", h: 20, fl: 5, style: "shop", ring: CORNER});
+  models["yu:oncheon-ro-45"] = {
+    name: "온천로 45 상가", en: "Oncheon-ro 45 shops", at: [36.35575, 127.34262], minHeight: 5, floors: 5, height: 20,
+    build(c) {
+      const grey = 0x9a9d9f, light = 0xc9cbcc, glass = 0x4c86b8, louver = 0x7d8184, roof = 0x8e908f;
+      const top = 20;
+      prism(c, c.p, 0, top, grey, roof);
+      faces(c, c.p).forEach(e => {
+        const s = {side: e.side, plane: e.plane, s0: e.s0, s1: e.s1}, f = e.f;
+        if (e.len < 2) return;
+        curtain(f, s, s.s0 + .2, s.s1 - .2, .2, 3.2, 0x3e4a50, 0xe6e6e3, 2.6, 3.2);
+        f.panel(s.side, s.plane, s.s0 + .2, s.s1 - .2, 3.3, 4.2, .2, 0xf1f1ee); // 1층 위 흰 간판 띠
+        f.panel(s.side, s.plane, s.s0 + .2, s.s1 - .2, 2.9, 3.3, .9, 0x2a8c8a); // 차양
+        curtain(f, s, s.s0 + .3, s.s1 - .3, 4.4, 11.6, glass, 0xd5dde2, 2.2, 3.6);
+        f.panel(s.side, s.plane, s.s0, s.s1, 11.8, 15.6, .06, light);
+        for (let y = 16; y < top - .8; y += .45) f.panel(s.side, s.plane, s.s0 + .3, s.s1 - .3, y, y + .2, .12, louver);
+        f.panel(s.side, s.plane, s.s0, s.s1, top - .7, top, .14, 0xb5b8ba);
+      });
+      return top;
+    }
+  };
+
+  /* --- 유성온천 아치 조형물(대학로, 온천로 모서리 온천공원 앞). 거리뷰 yu-08, yu-16(2026-11-11,
+     대학로, panoId 0H6iB9cnAyhyMUrbqq2M4Q, 방위 44~124): 푸른 타일 모자이크 반원 아치, 앞뒷면에
+     흰 글자, 안쪽은 흰색. 항공사진(Esri)으로 두 발 위치를 쟀다(간격 약 15.5 m, 높이 약 8 m는
+     거리뷰 비례로 어림). 보행 충돌은 두 발만(외곽선 두 개), 아치 밑으로 걸어 지나갈 수 있다. */
+  const ARCH = {a: [36.355498, 127.342417], b: [36.355364, 127.342465]};
+  const foot = ([lat, lon], dLat, dLon) => [[lat + dLat, lon - dLon], [lat + dLat, lon + dLon], [lat - dLat, lon + dLon], [lat - dLat, lon - dLon]];
+  extras.push({id: "yu:spa-arch-n", h: 8, fl: 1, style: "civic", ring: foot(ARCH.a, .0000065, .0000095)});
+  extras.push({id: "yu:spa-arch-s", h: 8, fl: 1, style: "civic", ring: foot(ARCH.b, .0000065, .0000095)});
+  const project = ([lat, lon]) => [(lon - 127.361) * 111320 * Math.cos(36.37 * Math.PI / 180), (36.37 - lat) * 110574];
+  models["yu:spa-arch-n"] = {
+    name: "유성온천 아치", en: "Yuseong Hot Spring arch", at: ARCH.a, minHeight: 0, floors: 1, height: 8,
+    build(c) {
+      const [ax, az] = project(ARCH.a), [bx, bz] = project(ARCH.b);
+      const f = c.frame((ax + bx) / 2, (az + bz) / 2, Math.atan2(bz - az, bx - ax));
+      const R = Math.hypot(bx - ax, bz - az) / 2, H = 8, t = 1.4, d = .8, N = 16;
+      const blue = 0x4b8fcc, tileFace = 0x86b6de, white = 0xe9eef1;
+      const two = (pts, color, n) => { // 양면으로 그려 감기 방향에 상관없이 보이게
+        f.quad(pts, color, n);
+        f.quad(pts.slice().reverse(), color, n.map(x => -x));
+      };
+      for (let i = 0; i < N; i++) {
+        const p = k => {
+          const th = Math.PI * (1 - k / N), cs = Math.cos(th), sn = Math.sin(th);
+          return {o: [(R + t / 2) * cs, H * sn + (1 - sn) * .2], n: [(R - t / 2) * cs, (H - t) * sn + (1 - sn) * .2]};
+        };
+        const A = p(i), B = p(i + 1);
+        for (const [v, color] of [[-d, tileFace], [d, tileFace]]) two([[A.o[0], A.o[1], v], [B.o[0], B.o[1], v], [B.n[0], B.n[1], v], [A.n[0], A.n[1], v]], color, [0, 0, Math.sign(v)]);
+        const mo = (i + .5) / N, th = Math.PI * (1 - mo);
+        two([[A.o[0], A.o[1], -d], [A.o[0], A.o[1], d], [B.o[0], B.o[1], d], [B.o[0], B.o[1], -d]], blue, [Math.cos(th), Math.sin(th), 0]);
+        two([[A.n[0], A.n[1], -d], [A.n[0], A.n[1], d], [B.n[0], B.n[1], d], [B.n[0], B.n[1], -d]], white, [-Math.cos(th), -Math.sin(th), 0]);
+        // 앞면 흰 글자 줄(모자이크 글씨를 띠로 어림).
+        if (i % 2) for (const v of [-d - .03, d + .03]) {
+          two([[A.o[0] * .97 + A.n[0] * .03, A.o[1] * .7 + A.n[1] * .3, v], [B.o[0] * .97 + B.n[0] * .03, B.o[1] * .7 + B.n[1] * .3, v],
+            [B.o[0] * .6 + B.n[0] * .4, B.o[1] * .45 + B.n[1] * .55, v], [A.o[0] * .6 + A.n[0] * .4, A.o[1] * .45 + A.n[1] * .55, v]], 0xf4f6f7, [0, 0, Math.sign(v)]);
+        }
+      }
+      // 발밑 둥근 받침(낮은 화단 턱).
+      for (const u of [-R, R]) f.box(u - 1.2, u + 1.2, 0, .45, -1.3, 1.3, 0xb9b4aa, 0xb9b4aa);
+      return H;
+    }
+  };
+  // 남쪽 발은 북쪽 발 모델이 아치 전체를 그리므로 아무것도 더 그리지 않는다.
+  models["yu:spa-arch-s"] = {name: "유성온천 아치(남쪽 발)", at: ARCH.b, minHeight: 0, floors: 1, height: 8, build: () => 8};
+
   // 높이와 층수만 고치는 건물(모양은 기본 렌더러).
   Object.assign(heights, {
     // 거리뷰 yu-06(방위 151~221): 2층 마트, 초록 차양. 게임 이전 26 m, 7층.
     "kr:64:268:52": {name: "G마트 유성", at: [36.356951, 127.343335], floors: 2, height: 8.5}
   });
 
-  (window.KaistCityOverrides || (window.KaistCityOverrides = [])).push({models, heights, extras});
+  (window.KaistCityOverrides || (window.KaistCityOverrides = [])).push({models, heights, extras, clear});
   if (window.KaistDaejeonModels?.register) window.KaistDaejeonModels.find({id: ""}); // 대기열 비우기
-  void fitOf;
 })();
