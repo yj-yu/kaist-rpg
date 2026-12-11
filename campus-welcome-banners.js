@@ -72,7 +72,7 @@ window.KRPG.onBuilt(K => {
   let wait = 0;
   K.onFrame(dt => {
     wait -= dt || .016; if (wait > 0) return; wait = 1;
-    const d = new Date(2026, 2, 2 + (K.clock ? K.clock.day : 0)), dateOn = force || (d.getMonth() === 2 && d.getDate() <= 14);
+    const d = P.season(K), dateOn = force || (d.month === 3 && d.date <= 14);
     const c = K.camera.position;
     mesh.visible = dateOn && sites.some(s => (s.pa[0] - c.x) ** 2 + (s.pa[1] - c.z) ** 2 < 220 * 220);
   });

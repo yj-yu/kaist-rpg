@@ -1,0 +1,31 @@
+name: Campus photo request notebook
+on:
+  pull_request:
+    paths:
+      - 'campus-specials.js'
+      - 'campus-photocontest.js'
+      - 'content/special-npcs.json'
+      - 'tests/photo-request-notebook.js'
+      - '.github/workflows/campus-photo-request.yml'
+permissions:
+  contents: read
+jobs:
+  requests:
+    strategy:
+      matrix:
+        language: [ko, en]
+    env:
+      PHOTO_REQUEST_LANG: ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.58.2
+      - name: Accept the camera errand and submit from the notebook with keyboard and touch
+        run: |
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
+          test -x "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
+          node tests/run.js tests/photo-request-notebook.js

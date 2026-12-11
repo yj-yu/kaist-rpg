@@ -13,7 +13,7 @@
   const K = window.KRPG;
   const RIVERS = ["갑천", "유성천"];
   K.onBuilt(function () {
-    if (K.clock && !("month" in K.clock)) Object.defineProperty(K.clock, "month", { get() { return new Date(2026, 2, 2 + (K.clock.day || 0)).getMonth() + 1; } });
+    if (K.clock && !("month" in K.clock)) Object.defineProperty(K.clock, "month", { get() { return K.clock.calendar ? K.clock.calendar.month : new Date().getMonth() + 1; } }); // campus-clock.js가 이미 month를 주면 건너뜀
     let ponds = null;
     if (!K.nature) K.nature = {};
     if (!("month" in K.nature)) Object.defineProperty(K.nature, "month", { get() { return K.clock?.month || new Date().getMonth() + 1; } });

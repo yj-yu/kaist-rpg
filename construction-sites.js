@@ -27,7 +27,7 @@
       box: rgb("#2c5d8a"), boxTop: rgb("#d9dcd8"), door: rgb("#e7e9e4"), win: rgb("#2a3d4a"),
       steel: rgb("#e0b21f"), weight: rgb("#8c9091"), cab: rgb("#f1f1ec"), pile: rgb("#a7a39a"), rebar: rgb("#7a4a2e"), net: rgb("#3c6e47")
     };
-    const sites = [], signs = [], jibs = [], solids = [];
+    const sites = [], signs = [], jibs = [], solids = [], marks = [], beacons = [];
     const ground = (x, z) => K.hAt(x, z);
     const onBuilding = (x, z) => !!(K.buildingAt && K.buildingAt(x, z));
     const onDrive = (x, z) => { const r = K.roadAt(x, z); return !!(r && DRIVE.has(r.type)); };
@@ -64,6 +64,8 @@
           W.box(0, 1.8, 0, step - .04, .4, .05, C.band);
           W.box(step / 2 - .02, 0, 0, .08, 2.3, .1, C.post);
           solids.push({ x, z, yaw, hw: step / 2, hd: .08 });
+          // 세 판에 한 번, 바깥 면에 초록 십자 "안전제일"
+          if (panels % 3 === 1) { let ox = dz, oz = -dx; if (inPoly(x + ox * .6, z + oz * .6, p)) { ox = -ox; oz = -oz; } marks.push({ x, z, y: y + 1.05, nx: ox, nz: oz }); }
           panels++;
         }
       }
@@ -125,6 +127,7 @@
         J.box(22, -14, 0, .05, 15, .05, C.weight);
         J.box(22, -14.6, 0, .6, .6, .6, C.weight);
         jibs.push({ x, y: y + .8 + H, z, a: R() * Math.PI * 2, s: .025 + R() * .03 });
+        beacons.push([x, y + .8 + H + 7.5, z]); // 꼭대기 기둥(1.2m에서 6m) 위
       }
       sites.push({ name: a.n || "", x: cx, z: cz, area: Math.round(ar), panels, crane: !!crane });
     }
@@ -145,7 +148,7 @@
       let acc = 0;
       K.onFrame(dt => { acc += dt; if (acc < .1) return; jibs.forEach(j => { j.a += j.s * acc; }); acc = 0; pose(); });
     }
-    if (signs.length) group.add(signMesh(signs));
+    if (signs.length || marks.length) group.add(signMesh(signs, marks));
     K.scene.add(group);
     // 걸어서 울타리, 컨테이너, 크레인 받침을 지나가지 못한다(보행 판정에만, campus-props-kit.js).
     if (window.KaistProps && KaistProps.solid) {
@@ -158,13 +161,15 @@
       const clear = b => { for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (near.has((Math.round(b.x / 3) + dx) + ":" + (Math.round(b.z / 3) + dz))) return false; return true; };
       KaistProps.solid(K, near.size ? solids.filter(clear) : solids);
     }
+    // 크레인 꼭대기 항공 장애등(roof-beacons.js, 밤에만 깜빡임)
+    if (beacons.length) { if (K.roofBeacons && K.roofBeacons.add) K.roofBeacons.add(beacons); else K.pendingBeacons = (K.pendingBeacons || []).concat(beacons); }
     K.constructionSites = { group, sites };
   }
 
   // 공사 안내판: 출입구 오른쪽 울타리 바깥 면에 붙는 흰 판(위 파란 띠, 공사 이름).
-  function signMesh(signs) {
-    const S = 1024, CW = 512, CH = 128, cv = document.createElement("canvas");
-    cv.width = S; cv.height = 512; const c = cv.getContext("2d");
+  function signMesh(signs, marks) {
+    const S = 1024, CW = 512, CH = 128, VH = 1024, cv = document.createElement("canvas");
+    cv.width = S; cv.height = VH; const c = cv.getContext("2d");
     const pos = [], uv = [], nor = [], idx = [];
     signs.slice(0, 8).forEach((s, i) => {
       const x0 = (i % 2) * CW, y0 = Math.floor(i / 2) * CH;
@@ -181,9 +186,21 @@
       const rx = g.nz, rz = -g.nx; // 바깥에서 볼 때 오른쪽
       const base = pos.length / 3;
       for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(bx + rx * u * hw, y + v * hh, bz + rz * u * hw); nor.push(g.nx, 0, g.nz); }
-      uv.push(x0 / S, 1 - (y0 + CH) / 512, (x0 + CW) / S, 1 - (y0 + CH) / 512, (x0 + CW) / S, 1 - y0 / 512, x0 / S, 1 - y0 / 512);
+      uv.push(x0 / S, 1 - (y0 + CH) / VH, (x0 + CW) / S, 1 - (y0 + CH) / VH, (x0 + CW) / S, 1 - y0 / VH, x0 / S, 1 - y0 / VH);
       idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
     });
+    // 울타리 판 그림(아래 256x256 칸): 흰 바탕, 초록 십자, 안전제일
+    c.fillStyle = "#f7f7f2"; c.fillRect(0, 512, 256, 256);
+    c.fillStyle = "#1f8a4c"; c.fillRect(103, 540, 50, 130); c.fillRect(63, 580, 130, 50);
+    c.fillStyle = "#1d2a33"; c.font = '900 46px system-ui,"Apple SD Gothic Neo","Malgun Gothic",sans-serif'; c.textAlign = "center"; c.textBaseline = "middle";
+    { const t = L("안전제일", "SAFETY FIRST"), k = Math.min(1, 236 / c.measureText(t).width); c.save(); c.translate(128, 720); c.scale(k, 1); c.fillText(t, 0, 0); c.restore(); }
+    c.textAlign = "start";
+    for (const m of marks) {
+      const hw = .6, hh = .6, ox = m.x + m.nx * .04, oz = m.z + m.nz * .04, rx = m.nz, rz = -m.nx, base = pos.length / 3;
+      for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(ox + rx * u * hw, m.y + v * hh, oz + rz * u * hw); nor.push(m.nx, 0, m.nz); }
+      uv.push(0, 1 - 768 / VH, 256 / S, 1 - 768 / VH, 256 / S, 1 - 512 / VH, 0, 1 - 512 / VH);
+      idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
     g.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));

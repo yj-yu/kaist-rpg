@@ -438,11 +438,26 @@
     687286872: [[289,185.44,0.835,-0.55,0.08]], // E4
   };
   window.KaistCampusFacades = function (K) {
-    const groups=new Map(), signs=[], treads=[];
+    const groups=new Map(), signs=[], treadCells=new Map();
+    const treadCell=value=>Math.floor(value/12);
+    const treadKey=(i,j)=>i*100000+j;
+    function registerTread(step) {
+      // Include every cell touched by the rotated step, including both sides of a cell boundary.
+      const rx=Math.abs(step.nz)*step.halfWidth+Math.abs(step.nx)*step.halfDepth+1e-6;
+      const rz=Math.abs(step.nx)*step.halfWidth+Math.abs(step.nz)*step.halfDepth+1e-6;
+      for(let i=treadCell(step.x-rx);i<=treadCell(step.x+rx);i++){
+        for(let j=treadCell(step.z-rz);j<=treadCell(step.z+rz);j++){
+          const key=treadKey(i,j);
+          if(!treadCells.has(key))treadCells.set(key,[]);
+          treadCells.get(key).push(step);
+        }
+      }
+    }
     const pavingAt=(x,z,previousGroundY)=>K.roadAt?.(x,z,previousGroundY)?.surfaceY ?? K.hAt(x,z);
     function walkHeightAt(x,z,previousGroundY) {
       let y=pavingAt(x,z,previousGroundY);
-      for (const step of treads) {
+      const nearby=treadCells.get(treadKey(treadCell(x),treadCell(z)));
+      if (nearby) for (const step of nearby) {
         const dx=x-step.x, dz=z-step.z;
         if (Math.abs(dx*step.nz-dz*step.nx)<=step.halfWidth+1e-6 &&
             Math.abs(dx*step.nx+dz*step.nz)<=step.halfDepth+1e-6) y=Math.max(y,step.top);
@@ -526,7 +541,7 @@
           bottom-=.12;
           this.box(x,bottom,z,width,top-bottom,depth,c,finish);
           const [wx,y,wz]=world(x,top,z);
-          treads.push({x:wx,z:wz,top:y,halfWidth,halfDepth,nx:front.nx,nz:front.nz});
+          registerTread({x:wx,z:wz,top:y,halfWidth,halfDepth,nx:front.nx,nz:front.nz});
         },
         face:draw,
         pier(x,y,z,w,h,d,c,finish) {

@@ -4,6 +4,7 @@
    - inside(polygon, x, z), onCampus(K, x, z), ground(K, x, z), free(K, x, z)
    - near(K, geo, items, opts): 카메라 주변 것만 0.4초마다 InstancedMesh에 채운다(그리기 호출 1번).
      items 원소는 {x,y,z,yaw,(tilt),(scale),(color)}. color가 있으면 흰 정점색 부분에만 묻는다.
+   - season(K): 게임 날짜(K.clock.calendar) {month, date}와 철 이름 spring/summer/autumn/winter. 철 소품은 이것만 읽는다
    - crowded(K, x, z, r): 먼저 놓인 다른 소품 목록(K.streetFurniture, cafeTerraces, entrancePlanters, roadFixtures 등)에 r m 안 것이 있는가
    - chunks(K, geo, opts): 합친 메시를 cell(m) 칸으로 나눠 카메라에서 range(m) 안의 칸만 그린다.
    - shared material: 정점색 Lambert 하나를 모든 소품이 같이 쓴다. */
@@ -221,6 +222,11 @@
     return meshes;
   };
   // 앞 모듈이 내보낸 소품 자리와 겹치는지. 모듈 순서대로 쌓이므로 뒤 모듈이 확인한다.
+  P.season = function (K) {
+    const c = K && K.clock && K.clock.calendar, now = new Date();
+    const month = c ? c.month : now.getMonth() + 1, date = c ? c.date : now.getDate();
+    return { month, date, season: month >= 3 && month <= 5 ? "spring" : month >= 6 && month <= 8 ? "summer" : month >= 9 && month <= 11 ? "autumn" : "winter" };
+  };
   P.crowded = function (K, x, z, r = .9) {
     const r2 = r * r, lists = [];
     const sf = K.streetFurniture && K.streetFurniture.list; if (sf) lists.push(sf.benches, sf.bins, sf.signs);

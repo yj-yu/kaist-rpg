@@ -78,6 +78,9 @@
       const out = [];
       const r = K.specials?.rumor?.(); if (r) out.push(L("그러고 보니 소문 들었어? ", "Heard the rumor? ") + r);
       const g = K.legends?.rumor?.(); if (g) out.push(L("이건 괴담인데, ", "Here's a spooky one: ") + g);
+      const cp = K.fishing?.cup?.(); if (cp) out.push(L("이번 주 월척 대회 대상이 뭔지 알아? 연못가 사람들이 다 그 얘기야.", "Know this week's big fish cup target? Everyone at the pond is talking about it."));
+      const ph = K.photoContest?.themes?.()[0]; if (ph) out.push(L("사진 공모전 주제 봤어? 시간대 맞추는 게 제일 어렵더라.", "Seen the photo contest themes? Getting the hour right is the hardest part."));
+      if (K.bingo && !K.bingo.state.full) out.push(L("빙고 판 몇 칸 채웠어? 난 가운데 칸만 찍었어.", "How many bingo squares do you have? I've only got the center one."));
       const f = K.festival?.active?.(); if (f) out.push(L("요즘 축제 기간이래. 축제 달력 봤어?", "It's festival time. Checked the festival calendar?"));
       if (K.cluehunt && !K.cluehunt.state.done) out.push(L("누가 캠퍼스에 쪽지를 숨겨 놨대. 이번 주 보물찾기 해 봤어?", "Someone hid notes around campus. Tried this week's treasure hunt?"));
       return out.length ? pick(out) : null;

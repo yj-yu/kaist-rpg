@@ -7,8 +7,7 @@ window.KRPG.onBuilt(K => {
   "use strict";
   const T = window.THREE, P = window.KaistProps, D = K.D, low = K.tier === "low";
   if (!P || !D) return;
-  const month = new Date(2026, 2, 2 + (K.clock ? K.clock.day : 0)).getMonth() + 1;
-  const season = month >= 3 && month <= 5 ? "spring" : month <= 8 ? "summer" : month <= 11 ? "autumn" : "winter";
+  const { season } = P.season(K);
   const PALETTE = { spring: ["#e86aa0", "#f4d23c", "#d8343c", "#f29cc0"], summer: ["#5b7fd6", "#8a5bc4", "#e8e8f4", "#c04a9a"], autumn: ["#f0b72c", "#e7849c", "#d9643a", "#f4e3a0"], winter: [] }[season];
   const GRID = low ? 3 : 2.2, items = [];
   for (const a of D.a) {

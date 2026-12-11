@@ -168,7 +168,7 @@ window.KRPG.onBuilt(K => {
   for (const b of bikes) {
     let best = null, bd = 90 * 90;
     for (const B of inBld) { const d = (B.c[0] - b.x) ** 2 + (B.c[1] - b.z) ** 2; if (d < bd) { bd = d; best = B; } }
-    b.dorm = !!best && best.b.k === "dorm"; b.k = rnd();
+    b.dorm = !!best && best.b.k === "dorm"; b.roll = rnd(); // 시간대별 빈자리 주사위(0~1, 낮을수록 늘 차 있음)
   }
   const occupancy = (dorm, h) => {
     const day = h >= 9.5 && h < 18, night = h >= 21 || h < 7.5;
@@ -188,7 +188,7 @@ window.KRPG.onBuilt(K => {
     let f = 0;
     const N2 = NEAR * NEAR;
     for (const b of bikes) {
-      if (b.k >= (b.dorm ? occ.d : occ.o)) continue;
+      if (b.roll >= (b.dorm ? occ.d : occ.o)) continue;
       const dx = b.x - p.x, dz = b.z - p.z, d = dx * dx + dz * dz;
       if (d < N2) { bikeMesh.setMatrixAt(n, b.m); bikeMesh.setColorAt(n, b.c); n++; }
       else if (d < R2) { farMesh.setMatrixAt(f, b.m); farMesh.setColorAt(f, b.c); f++; }

@@ -1,7 +1,7 @@
 /* campus-picnic-lawn.js: 게임 달력 4월, 중앙도서관 앞 잔디밭(strawberry-party.js의 딸기파티 자리 둘레)에 돗자리와 딸기 상자를 편다.
    딸기파티 이야기(content/campus-stories.json, strawberry-party.js)와 짝이 되는 장식이다. 배치와 색은 지어낸 것.
    잔디밭 가운데(85, 110)에서 35m 안 OSM grass 면(© OpenStreetMap contributors, ODbL) 위 빈 땅에 돗자리 24장(휴대폰 14장), 절반에 딸기 상자.
-   돗자리는 흰 정점색에 인스턴스 색, 상자와 딸기는 제 색. InstancedMesh 1개(KaistProps.near). 4월이 아니면 숨긴다.
+   돗자리는 흰 정점색에 인스턴스 색, 상자와 딸기는 제 색. 상자 있는 돗자리와 없는 돗자리 InstancedMesh 2개(KaistProps.near, 그리기 호출 2번). 4월이 아니면 숨긴다.
    시험: ?picnic=on 이면 달과 상관없이 보인다. 충돌 없음(앉을 자리를 막지 않게). */
 window.KRPG.onBuilt(K => {
   "use strict";
@@ -39,7 +39,7 @@ window.KRPG.onBuilt(K => {
   let wait = 0;
   K.onFrame(dt => {
     wait -= dt || .016; if (wait > 0) return; wait = 5;
-    const on = force || (K.clock && K.clock.month === 4);
+    const on = force || P.season(K).month === 4;
     a.mesh.visible = b.mesh.visible = on;
   });
   K.picnicLawn = { mats, get on() { return a.mesh.visible; } };

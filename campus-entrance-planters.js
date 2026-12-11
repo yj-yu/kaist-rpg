@@ -43,9 +43,7 @@ window.KRPG.onBuilt(K => {
       addDoor(x, z, -ux, -uz, .9, hit);
     }
   }
-  // 게임 달력(campus-clock.js, 3월 2일 시작)과 같은 셈. campus-env-bridge.js의 K.clock.month와 같다.
-  const month = K.clock && Number.isFinite(K.clock.day) ? new Date(2026, 2, 2 + K.clock.day).getMonth() + 1 : new Date().getMonth() + 1;
-  const season = month >= 3 && month <= 5 ? "spring" : month >= 6 && month <= 8 ? "summer" : month >= 9 && month <= 11 ? "autumn" : "winter";
+  const { season } = P.season(K); // 게임 달력(K.clock.calendar)
   const FLOWERS = { spring: ["#f39ab8", "#f4d23c", "#f7f0f5"], summer: ["#d8343c", "#8a4fc4", "#f06a9a"], autumn: ["#f08a24", "#f2c230", "#c9452c"], winter: [] }[season];
   const pots = [];
   for (const d of doors) {
