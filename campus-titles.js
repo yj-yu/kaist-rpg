@@ -72,6 +72,7 @@
     ["bike1", "u", ["두 바퀴 통학러", "Two-Wheel Commuter"], ["공공자전거 10번 타기", "Ride the bike share 10 times"], "bike", 10],
     ["sleep1", "c", ["꿀잠 장학생", "Sleep Scholar"], ["기숙사에서 7번 자기", "Sleep at the dorm 7 times"], "sleep", 7],
     ["taxi1", "r", ["캠퍼스 모범 기사", "Model Cab Driver"], ["택시 손님 10명 태우기", "Complete 10 taxi fares"], "taxiJob", 10],
+    ["view1", "u", ["대전 전망 수집가", "Daejeon View Collector"], ["전망 도장 5개", "Collect 5 view stamps"], "views", 5],
     ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
     // 숨은 칭호
     ["miss", "u", ["물고기와 친구", "Friend of the Fish"], null, "fishMiss", 10, 1],
@@ -103,6 +104,7 @@
     K.on("hangout", () => bump("hangout"));
     K.on("busScene", () => bump("busScene"));
     K.on("sleep", () => bump("sleep"));
+    K.on("viewStamp", e => { if (e?.first) bump("views"); });
     K.on("taxiJob", () => bump("taxiJob"));
     K.on("bikeRide", () => bump("bike"));
     K.on("shopVisit", e => { if (e?.first) bump("shops"); });

@@ -122,12 +122,13 @@
         const p = K.player.pos;
         const dests = [
           ...(K.transit?.places?.() || []).map(x => ({ id: x.id, name: x.label, en: x.en, x: x.x, z: x.z, city: true })),
+          ...(K.views?.list?.() || []).filter(v => v.id !== "campustop").map(v => { const l = Math.hypot(v.x, v.z) || 1, k = v.kind === "peak" ? Math.min(300, l) / l : 0; return { id: "view-" + v.id, name: v.n, en: v.en, x: Math.round(v.x - v.x * k), z: Math.round(v.z - v.z * k), city: true, view: true }; }),
           ...named().map(B => { const c = curb(B); return { id: B.b.d, name: bname(B), en: bname(B), x: c[0], z: c[1] }; })
         ];
         const draw = () => {
           const t = q.value.trim().toLowerCase();
           const list = dests.filter(d => !t || (d.name + " " + (d.en || "")).toLowerCase().includes(t)).map(d => ({ d, m: Math.hypot(d.x - p.x, d.z - p.z) })).filter(o => o.m > 150).sort((a, b) => (b.d.city ? 1 : 0) - (a.d.city ? 1 : 0) || a.m - b.m).slice(0, 30);
-          ul.replaceChildren(...list.map(({ d, m }) => { const li = el("li"), b = el("button", null, `${d.city ? "🏙️" : "🏫"} ${L(d.name, d.en || d.name)}  ${(m / 1000).toFixed(1)}km, ${won(fare(m))}`); b.type = "button"; b.dataset.to = d.id; b.onclick = () => ride(d); li.append(b); return li; }));
+          ul.replaceChildren(...list.map(({ d, m }) => { const li = el("li"), b = el("button", null, `${d.view ? "🏔️" : d.city ? "🏙️" : "🏫"} ${L(d.name, d.en || d.name)}  ${(m / 1000).toFixed(1)}km, ${won(fare(m))}`); b.type = "button"; b.dataset.to = d.id; b.onclick = () => ride(d); li.append(b); return li; }));
         };
         q.oninput = draw; draw();
       }
