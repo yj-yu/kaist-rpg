@@ -20,6 +20,8 @@ module.exports = async ({browser, base}) => {
     const finger=(id,dx)=>({id,x:x+dx,y});
     const touch=(type,touchPoints)=>client.send("Input.dispatchTouchEvent",{type,touchPoints});
     const zoom=()=>canvas.evaluate(c=>Number(c.dataset.zoom));
+    // Selecting a result raises the scale to at least 1 on the next paint.
+    await page.waitForFunction(()=>Number(document.getElementById("gk-map-canvas").dataset.zoom)>=1);
     const start=await zoom();
     await touch("touchStart",[finger(1,-20),finger(2,20)]);
     await touch("touchMove",[finger(1,-40),finger(2,40)]);

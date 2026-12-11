@@ -5,7 +5,7 @@
      - basketball: 양 끝에서 1.2m 안쪽에 기둥, 백보드, 림.
      - tennis: 가운데 네트(높이 0.914m)와 양쪽 기둥, badminton, volleyball: 가운데 높은 네트.
    한 면에 여러 코트가 붙은 큰 면(종목 규격보다 훨씬 큰 것)은 개수를 추정하지 않고 건너뛴다.
-   흰 정점색 부분(골대 틀, 네트 띠)과 나머지로 메시 하나. 그리기 호출 1번(KaistProps.near), 골대 기둥만 보행 충돌. */
+   흰 정점색 부분(골대 틀, 네트 띠)과 나머지로 메시 하나를 160m 칸으로 나눠 가까운 칸만 그린다(KaistProps.chunks), 골대 기둥만 보행 충돌. */
 window.KRPG.onBuilt(K => {
   "use strict";
   const T = window.THREE, P = window.KaistProps, D = K.D, low = K.tier === "low";
@@ -87,9 +87,7 @@ window.KRPG.onBuilt(K => {
     }
   });
   if (!pieces.length) return;
-  const mesh = new T.Mesh(geo, P.material(T));
-  mesh.name = "campus-sports-gear"; mesh.castShadow = !low; mesh.receiveShadow = true;
-  K.scene.add(mesh);
+  P.chunks(K, geo, { name: "campus-sports-gear", cell: 160, range: low ? 200 : 380, castShadow: !low });
   if (P.solid) P.solid(K, solids);
   const count = {};
   for (const p of pieces) count[p.sport] = (count[p.sport] || 0) + 1;

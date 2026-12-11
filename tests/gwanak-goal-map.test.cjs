@@ -31,6 +31,7 @@ console.log('PASS map Korean/English/code search, missing metadata, goal empty s
   const make=new Function("cv","map","addEventListener","requestAnimationFrame",`
    let view=null,drag=null,draws=0;
    const initView=()=>{view={x:100,z:200,s:1};},drawMap=()=>{if(map.open){if(!view)initView();draws++;}};
+   ${src.slice(src.indexOf(" let mapDrawQueued="),src.indexOf(" function initView()"))}
    ${src.slice(mapStart,mapEnd)}
    return {state:()=>({view,drag,draws})};
   `);
@@ -38,7 +39,8 @@ console.log('PASS map Korean/English/code search, missing metadata, goal empty s
   return {...h,map,frames,captures,resize:()=>windowHandlers.resize?.(),fire:(n,id=1,x=0,y=0,button=0,pointerType="mouse")=>handlers[n]?.({pointerType,pointerId:id,clientX:x,clientY:y,button,deltaY:-1,preventDefault(){}})};
  }
  {
-  const h=mapHarness();h.fire("wheel");assert.ok(h.state().view.s>1);assert.equal(h.state().draws,1);
+  const h=mapHarness();h.fire("wheel");assert.ok(h.state().view.s>1);assert.equal(h.state().draws,0);
+  assert.equal(h.frames.length,1);h.frames.shift()();assert.equal(h.state().draws,1);
  }
  {
   const h=mapHarness();h.fire("pointerdown",1,20,30);assert.equal(h.state().drag.id,1);

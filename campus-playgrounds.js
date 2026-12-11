@@ -1,7 +1,7 @@
 /* campus-playgrounds.js: OSM playground 면(© OpenStreetMap contributors, ODbL)의 놀이 기구.
    면 크기에 맞춰 미끄럼틀 놀이대, 그네, 시소, 스프링 말 가운데 들어가는 만큼 놓는다(종류와 자리는 지어낸 것).
    면의 주성분 축을 따라 칸을 나누고 칸마다 면 안, 건물과 길 밖인지 확인한다.
-   메시 하나로 합쳐 그리기 호출 1번. 기구 바닥만 보행 충돌(스프링 말 제외). */
+   합친 메시를 160m 칸으로 나눠 가까운 칸만 그린다(KaistProps.chunks, 휴대폰 150m). 기구 바닥만 보행 충돌(스프링 말 제외). */
 window.KRPG.onBuilt(K => {
   "use strict";
   const T = window.THREE, P = window.KaistProps, D = K.D, low = K.tier === "low";
@@ -75,9 +75,7 @@ window.KRPG.onBuilt(K => {
     }
   });
   if (!spots.length) return;
-  const mesh = new T.Mesh(geo, P.material(T));
-  mesh.name = "campus-playgrounds"; mesh.castShadow = !low; mesh.receiveShadow = true;
-  K.scene.add(mesh);
+  P.chunks(K, geo, { name: "campus-playgrounds", cell: 160, range: low ? 150 : 300, castShadow: !low });
   if (P.solid) P.solid(K, solids);
   K.playgrounds = { spots };
 });
