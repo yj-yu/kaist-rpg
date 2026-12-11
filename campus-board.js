@@ -25,7 +25,17 @@
     const bname = B => B ? L(B.b.n || B.b.d, B.b.en || B.b.n) : "";
     const byCode = c => (K.buildings || []).find(B => B.b.d === c);
     const ro = w => { const c = (w || "").charCodeAt(w.length - 1) - 0xAC00, j = c >= 0 && c < 11172 ? c % 28 : 0; return w + (j && j !== 8 ? "으로" : "로"); };
-    setTimeout(() => K.transit?.load?.().then(() => K.refreshGoals?.()).catch(() => {}), 1500);
+    // 동네 목록(content/daejeon/destinations.json)은 도시 자료라 캠퍼스 첫 화면에서는 받지 않는다.
+    // 받아 둔 의뢰가 있거나, 정류장 가까이 가거나, 캠퍼스 밖에 나가면 그때 받는다(게시판, 버스 창은 열 때 받는다).
+    const preload = () => K.transit?.load?.().then(() => K.refreshGoals?.()).catch(() => {});
+    if (S.taken.length) setTimeout(preload, 1500);
+    else {
+      const wait = setInterval(() => {
+        const p = K.player?.pos, b = K.bounds;
+        const outside = p && b && (p.x < b[0] || p.z < b[1] || p.x > b[2] || p.z > b[3]);
+        if (K.transit?.places?.() || K.transit?.nearStop?.() || outside) { clearInterval(wait); preload(); }
+      }, 2000);
+    }
     const rng = seed => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
     // 오늘의 의뢰 넷
     function today() {
