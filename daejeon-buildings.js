@@ -195,9 +195,30 @@
   function observedFacade(out,edge,grade,top,profile,palette,role) {
     const L=edge.length, H=top-grade;
     const panel=(a,b,y0,y1,offset,color) => {
+      y1=Math.min(y1,H);
       if (b>a && y1>y0) edgePanel(out,edge,a*L,b*L,grade+y0,grade+y1,offset,palette(color));
     };
-    if (profile.kind==="bakery") {
+    if (profile.panels) {
+      for (const [a,b,bottom,top,depth,color] of profile.panels) {
+        panel(a,b,bottom,top,depth,color);
+      }
+      for (const [a,b,bottom,top,columns,rows,fillX,fillY,depth,color] of profile.grids || []) {
+        const pitch=(b-a)/columns, rise=(top-bottom)/rows;
+        for (let row=0;row<rows;row++) {
+          const y=bottom+rise*(row+(1-fillY)/2);
+          for (let column=0;column<columns;column++) {
+            const x=a+pitch*(column+(1-fillX)/2);
+            panel(x,x+pitch*fillX,y,y+rise*fillY,depth,color);
+          }
+        }
+      }
+      if (profile.canopy) {
+        const [a,b,y,depth,color]=profile.canopy;
+        const at=(x,h,d)=>[edge.x+edge.ux*x*L+edge.nx*d,grade+h,edge.z+edge.uz*x*L+edge.nz*d];
+        roofFace(out,[at(a,y,0),at(b,y,0),at(b,y,depth),at(a,y,depth)],palette(color));
+        panel(a,b,y-.26,y,depth,color);
+      }
+    } else if (profile.kind==="bakery") {
       panel(0,1,0,Math.min(7,H),.025,profile.wall);
       for (const [a,b] of [[.07,.34],[.66,.93]]) panel(a,b,.14,2.52,.048,0x594639);
       panel(.35,.65,.04,3.05,.065,0x302721);

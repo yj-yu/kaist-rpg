@@ -46,3 +46,25 @@ const hanbat = render("12_7","kr:79:272:274");
 assert.ok(hanbat.rendered.mesh.getObjectByName("daejeon-building-facades").geometry.index.count>600,
   "both museum wings and the center portal receive observed geometry");
 assert.equal(hanbat.building.floors,2);
+
+const municipalTiles = require("../content/daejeon/index.json").keys;
+const observed = new Map();
+for (const key of municipalTiles) {
+  const tile = require("../content/daejeon/tiles/"+key+".json");
+  for (const b of tile.b) {
+    if (window.KaistDaejeonPhotoFacades[b.id]?.panels) observed.set(b.id,{b,tile});
+  }
+}
+for (const [id,profile] of Object.entries(window.KaistDaejeonPhotoFacades)) {
+  if (!profile.panels) continue;
+  assert.ok(observed.has(id),id+" belongs to an installed map tile");
+  const {b,tile}=observed.get(id);
+  const edge=window.KaistDaejeonPhotoFront(b.p,profile);
+  assert.ok(edge,id+" matches the reviewed face");
+  if (!profile.sign) continue;
+  const boards=window.KaistDaejeonStorefronts.attach(tile.s,[{b,grade:2,top:2+b.h}],()=>2);
+  const board=boards.find(({sign})=>sign.id===profile.sign.id);
+  assert.equal(board?.sign.label,profile.sign.label,id+" receives the reviewed sign");
+  assert.ok(Math.abs(board.sign.n[0]*edge.nx+board.sign.n[1]*edge.nz-1)<1e-6,
+    id+" places the sign on the reviewed face");
+}
