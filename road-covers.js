@@ -27,6 +27,9 @@
       return lo;
     }
     const grates = [], manholes = [];
+    // 거리뷰로 조사한 덮개(district-road-survey.js의 lid, grate)가 있는 골목에는 지어낸 것을 겹쳐 놓지 않는다
+    const surveyed = ((window.KaistDistrictRoadSurvey && window.KaistDistrictRoadSurvey.marks) || [])
+      .filter(m => m[0] === "lid" || m[0] === "grate").map(m => [m[1], 0, m[2]]);
     const near = (list, x, z, r) => list.some(q => Math.abs(q[0] - x) < r && Math.abs(q[2] - z) < r && Math.hypot(q[0] - x, q[2] - z) < r);
     for (const r of K.D.r) {
       if (!DRIVE.has(r.t) || r.tu || !r.p || r.p.length < 2) continue;
@@ -48,7 +51,7 @@
             const ok = [-2, 2].every(k => { const e2 = edge(x + tx * k, z + tz * k, nx * side, nz * side); return e2 !== null && Math.abs(e2 - e) < .45; });
             if (!ok) continue;
             const gx = x + nx * side * (e - .35), gz = z + nz * side * (e - .35);
-            if (!drive(gx, gz) || near(grates, gx, gz, 6)) continue;
+            if (!drive(gx, gz) || near(grates, gx, gz, 6) || near(surveyed, gx, gz, 25)) continue;
             grates.push([gx, 0, gz, Math.atan2(tx, tz)]);
           }
         }
@@ -62,7 +65,7 @@
           const side = rng() < .5 ? 1 : -1, w = side > 0 ? e1 : e2;
           const off = side * w * (.35 + rng() * .25);
           const mx = x + nx * off, mz = z + nz * off;
-          if (!drive(mx, mz) || near(manholes, mx, mz, 15)) continue;
+          if (!drive(mx, mz) || near(manholes, mx, mz, 15) || near(surveyed, mx, mz, 25)) continue;
           manholes.push([mx, 0, mz, rng() * Math.PI * 2]);
         }
         carryM = ((carryM - L) % 60 + 60) % 60;
