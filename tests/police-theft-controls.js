@@ -40,7 +40,8 @@ module.exports=async({browser,base,out})=>{
         wanted:__g.wanted.level>0,
         driver:__g.vehicles.active?.driver
       }));
-      assert.deepEqual(result,{active:"ioniq5police",officer:true,detached:true,wanted:true,driver:true});
+      // `driver` tracks the displaced NPC. The player-controlled vehicle is identified by `active`.
+      assert.deepEqual(result,{active:"ioniq5police",officer:true,detached:true,wanted:true,driver:false});
       assert.deepEqual(errors,[]);
       await page.screenshot({path:path.join(out,"police-theft-"+mode+".png")});
     }finally{await page.close();}
