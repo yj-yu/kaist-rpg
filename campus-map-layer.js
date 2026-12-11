@@ -187,6 +187,8 @@ window.KaistMapLayer = function (data, buildings, options) {
     ctx.restore();
   }
 
+  const campusEdge = (data.campus || []).filter(r => r && r.length > 2).map(r => { const e = new Path2D(); r.forEach(([x, z], i) => i ? e.lineTo(x, z) : e.moveTo(x, z)); e.closePath(); return e; });
+
   return function draw(ctx, view, w, h) {
     // Keep strokes touching the edge, even at the smallest supported zoom.
     const mx=w/(2*view.s)+6+1/view.s, mz=h/(2*view.s)+6+1/view.s;
@@ -206,6 +208,13 @@ window.KaistMapLayer = function (data, buildings, options) {
       if (steps) { ctx.lineCap="butt"; ctx.setLineDash([1.2,1.1]); }
       ctx.stroke(f.shape);
       if (steps) { ctx.setLineDash([]); ctx.lineCap="round"; }
+    }
+    // KAIST 캠퍼스 경계(campus.json campus): 화면에서 2px 굵기 파란 점선
+    if (campusEdge.length) {
+      ctx.strokeStyle="rgba(27,63,139,.75)"; ctx.lineWidth=2/view.s; ctx.lineJoin="round";
+      ctx.setLineDash([7/view.s,5/view.s]);
+      for (const e of campusEdge) ctx.stroke(e);
+      ctx.setLineDash([]);
     }
     ctx.restore();
     drawLabels(ctx, view, w, h);
