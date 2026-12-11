@@ -1,0 +1,261 @@
+/* 도룡동, 엑스포과학공원 일대 건물 수작업 모델. 캠퍼스 realism-*.js, daejeon-dunsan.js와 같은 방법으로
+   건물마다 덩어리, 띠, 창 리듬, 옥상을 손으로 적는다. 등록부와 도우미는 daejeon-models.js.
+   근거(네이버 거리뷰 촬영 지점, 공개 자료)는 docs/realism/doryong-expo.md. */
+(function () {
+  "use strict";
+  const T = window.THREE;
+  const {fit, edgesOf} = window.KaistDaejeonModels || {};
+  const models = Object.create(null), heights = Object.create(null);
+  const TAU = Math.PI * 2;
+
+  /* ---------- 공용 도우미 ---------- */
+
+  /* 원뿔대(아래 반지름 r0, 위 r1)를 n각으로. color(k)로 칸마다 색을 고를 수 있다. cap: 윗면 색. */
+  function frustum(f, r0, r1, y0, y1, n, color, cap = false, bottom = false) {
+    const pick = typeof color === "function" ? color : () => color;
+    for (let k = 0; k < n; k++) {
+      const a0 = k / n * TAU, a1 = (k + 1) / n * TAU, am = (a0 + a1) / 2;
+      const slope = (r0 - r1) / Math.max(.01, y1 - y0);
+      f.quad([[r0 * Math.cos(a0), y0, r0 * Math.sin(a0)], [r0 * Math.cos(a1), y0, r0 * Math.sin(a1)],
+        [r1 * Math.cos(a1), y1, r1 * Math.sin(a1)], [r1 * Math.cos(a0), y1, r1 * Math.sin(a0)]],
+        pick(k), [Math.cos(am), slope, Math.sin(am)]);
+    }
+    if (cap && r1 > .01) f.quad(Array.from({length: n}, (_, k) => [r1 * Math.cos(k / n * TAU), y1, r1 * Math.sin(k / n * TAU)]), cap, [0, 1, 0]);
+    if (bottom && r0 > .01) f.quad(Array.from({length: n}, (_, k) => [r0 * Math.cos(-k / n * TAU), y0, r0 * Math.sin(-k / n * TAU)]), bottom, [0, -1, 0]);
+  }
+
+  /* 지도 외곽선을 그대로 세운 기둥(벽 + 지붕). p는 세계 좌표, 바깥 고리가 양의 넓이. */
+  function prism(c, p, y0, y1, wall, roof) {
+    const f = c.frame(0, 0, 0);
+    for (const e of edgesOf(p)) f.quad([[e.x, y0, e.z], [e.ex, y0, e.ez], [e.ex, y1, e.ez], [e.x, y1, e.z]], wall);
+    if (!roof) return;
+    const tri = T.ShapeUtils.triangulateShape(p.map(([x, z]) => new T.Vector2(x, z)), []);
+    for (const [a, b, d] of tri) {
+      const pa = [p[a][0], y1, p[a][1]], pb = [p[b][0], y1, p[b][1]], pd = [p[d][0], y1, p[d][1]];
+      // 위를 보게 감는다.
+      const up = (pd[0] - pa[0]) * (pb[2] - pa[2]) - (pd[2] - pa[2]) * (pb[0] - pa[0]);
+      f.quad(up < 0 ? [pa, pb, pd] : [pa, pd, pb], roof, [0, 1, 0]);
+    }
+  }
+
+  /* 외곽선 변마다 바깥쪽 면에 그리는 도구. fn(face, e, i): face.panel(s0,s1,y0,y1,depth,color),
+     face.grid(s0,s1,y0,y1,cols,rows,fx,fy,depth,color). s는 변 시작점에서 잰 거리. */
+  function eachFace(c, p, fn, minLength = 2) {
+    edgesOf(p).forEach((e, i) => {
+      if (e.len < minLength) return;
+      const f = c.frame(e.x, e.z, e.a);
+      fn({
+        len: e.len, a: e.a, f,
+        panel: (s0, s1, y0, y1, depth, color) => f.panel("-v", 0, s0, s1, y0, y1, depth, color),
+        grid: (s0, s1, y0, y1, cols, rows, fx, fy, depth, color, skip) =>
+          f.grid("-v", 0, s0, s1, y0, y1, cols, rows, fx, fy, depth, color, skip)
+      }, e, i);
+    });
+  }
+
+  // 외곽선을 안쪽으로 d만큼 줄인 볼록 근사(사각형 외곽선용).
+  function inset(p, d) {
+    const cx = p.reduce((s, q) => s + q[0], 0) / p.length, cz = p.reduce((s, q) => s + q[1], 0) / p.length;
+    return p.map(([x, z]) => {
+      const dx = x - cx, dz = z - cz, l = Math.hypot(dx, dz) || 1;
+      return [x - dx / l * d * Math.SQRT2, z - dz / l * d * Math.SQRT2];
+    });
+  }
+
+  /* ---------- 한빛탑 ----------
+     1993 대전엑스포 상징탑, 높이 93 m. 거리뷰 dr-hanbit-s(2026-11-03), dr-hanbit-near, dr-hanbit-e
+     (2023-05-31): 화강석 기단 위 흰 석재 원통 몸체(위로 조금 가늘어짐)에 붉은 세로 줄, 가운데 높이의
+     두 겹 고리 전망대(아래 넓은 고리는 짙은 유리 띠와 은색 관 테, 위 고리는 조금 작음), 그 위 가는
+     흰 첨탑에도 붉은 줄. 지도 외곽선(약 19 m 사각)은 기단 넓이. */
+  models["kr:72:264:0"] = {
+    name: "한빛탑", en: "Hanbit Tower", at: [36.37664, 127.388057], minHeight: 0, floors: 4, height: 93,
+    build(c) {
+      const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a);
+      const n = 28, white = 0xe7e3dc, stone = 0xb9b3aa, red = 0xb5312c, silver = 0xc9ced3, glass = 0x2c3a46, steel = 0x8e979e;
+      const stripe = k => (k === 0 || k === n / 2) ? red : white;
+      const shaftC = k => (k === 0 || k === n / 2) ? red : (k % 2 ? 0xbdb6ae : 0xc6c0b8);
+      const base = Math.min(r.w, r.d) / 2;
+      // 기단: 낮은 화강석 단 두 개.
+      frustum(f, base, base, 0, 1.2, n, stone, stone);
+      frustum(f, base * .72, base * .68, 1.2, 4.5, n, stone, stone);
+      // 아래 몸체.
+      frustum(f, 6.2, 4.8, 4.5, 40, n, shaftC);
+      // 전망대: 아래 넓은 고리(밑면 경사, 유리 띠, 은색 관 테), 위 작은 고리. 은색 관 테는 칸마다 밝고 어둡게.
+      const tube = k => k % 2 ? silver : 0xe3e6e8;
+      frustum(f, 4.8, 13.2, 38, 41.4, n, silver, false);
+      frustum(f, 13.2, 14.2, 41.4, 42.6, n, tube);
+      frustum(f, 14.2, 14.2, 42.6, 45.4, n, k => k % 2 ? glass : 0x9aa3aa);
+      frustum(f, 14.2, 14.8, 45.4, 46.8, n, tube);
+      frustum(f, 14.8, 12.2, 46.8, 47.8, n, steel);
+      frustum(f, 11.6, 11.6, 47.8, 50.4, n, k => k % 2 ? glass : 0x9aa3aa);
+      frustum(f, 11.6, 12.2, 50.4, 51.6, n, tube);
+      frustum(f, 12.2, 4.2, 51.6, 53.6, n, silver, false);
+      // 위 몸체와 첨탑.
+      frustum(f, 4.2, 3.6, 53.6, 61, n, stripe);
+      frustum(f, 3.6, .18, 61, 93, n, stripe, 0xdddad3);
+      return 93;
+    }
+  };
+
+  /* ---------- 대전신세계 Art & Science ----------
+     2021 개장, 지하 3층~지상 43층, 엑스포 타워 193 m, 백화점 8개 층(공개 보도). 거리뷰 dr-shinsegae-e,
+     dr-shinsegae-n(2026-11-03), dr-shinsegae-far-sw(2026-11-11): 저층부는 밝은 석재 기단(약 11 m) 위
+     짙은 청동빛 금속 망 띠(약 30 m), 서쪽 끝은 흰 유리 상자. 동남쪽 모서리의 탑은 청회색 유리,
+     꼭대기 약 40 m가 남쪽으로 비스듬히 깎였다. 탑 외곽선은 지도 kr:71:264:5(호텔 오노마). */
+  const SSG_PODIUM = 41, SSG_BASE = 13;
+  models["kr:71:264:3"] = {
+    name: "대전신세계 Art & Science", en: "Daejeon Shinsegae Art & Science", at: [36.375426, 127.381639], minHeight: 10,
+    floors: 9, height: SSG_PODIUM,
+    build(c) {
+      const stone = 0xc9c3b8, bronze = 0x5a5045, bronzeLine = 0x72665a, white = 0xdfe4e6, whiteGlass = 0xa9b6bd,
+        roof = 0x8a8a86, plant = 0xa6a6a2, door = 0x34393c;
+      prism(c, c.p, 0, SSG_BASE, stone, false);
+      prism(c, c.p, SSG_BASE, SSG_PODIUM, bronze, roof);
+      const xs = c.p.map(q => q[0]), west = Math.min(...xs), artEnd = west + 108;
+      eachFace(c, c.p, face => {
+        const {len} = face;
+        // 석재 기단의 가로 줄눈과 출입구.
+        for (let y = 2.8; y < SSG_BASE; y += 2.8) face.panel(0, len, y - .06, y + .06, .04, 0xb3ada2);
+        face.grid(1.5, len - 1.5, .2, 4.6, Math.max(1, Math.round(len / 28)), 1, .35, .95, .06, door);
+        // 청동 망 띠: 세로 결과 가로 층선.
+        for (let y = SSG_BASE + 4.1; y < SSG_PODIUM - 1; y += 4.1) face.panel(0, len, y - .12, y + .12, .06, bronzeLine);
+        const cols = Math.max(2, Math.round(len / 2.4));
+        face.grid(0, len, SSG_BASE + .3, SSG_PODIUM - .4, cols, 1, .08, 1, .05, bronzeLine);
+        face.panel(0, len, SSG_PODIUM - .9, SSG_PODIUM, .18, 0x3c352d);
+        // 망 띠 사이 밝은 판이 드문드문(거리뷰 동쪽 면).
+        face.grid(0, len, SSG_BASE + .3, SSG_PODIUM - 1, cols, 7, .5, .8, .07, 0x8b7d6b, (c, r) => (c * 7 + r * 13) % 11 !== 0);
+      });
+      // 서쪽 끝 흰 유리 상자: 기단 위로 조금 내민 상자, 유리 층 띠.
+      const ys = c.p.map(q => q[1]), north = Math.min(...ys), south = Math.max(...ys);
+      const g = c.frame(0, 0, 0);
+      g.box(west - 1.2, artEnd, SSG_BASE + 1, SSG_PODIUM - 4, north - 1.2, south + 1.2, white, roof);
+      const glass = c.frame((west + artEnd) / 2, (north + south) / 2, 0);
+      const W = (artEnd - west) / 2 + 1.2, D = (south - north) / 2 + 1.2;
+      for (const s of glass.sides(-W, W, -D, D)) {
+        glass.grid(s.side, s.plane, s.s0 + .5, s.s1 - .5, SSG_BASE + 2, SSG_PODIUM - 5, Math.round((s.s1 - s.s0) / 1.6), 6, .9, .62, .05, whiteGlass);
+      }
+      // 옥상 기계실(밝은 회색 낮은 상자).
+      g.box(west + 120, west + 200, SSG_PODIUM, SSG_PODIUM + 5, north + 10, south - 14, plant, roof);
+      return SSG_PODIUM;
+    }
+  };
+
+  models["kr:71:264:5"] = {
+    name: "대전신세계 엑스포 타워", en: "Shinsegae Expo Tower", at: [36.374965, 127.383324], minHeight: 5, floors: 43, height: 193,
+    build(c) {
+      const r = fit(c.p, 0), f = c.frame(r.cx, r.cz, 0);
+      // 지도 외곽선(47 x 37 m)보다 탑은 가늘다. 거리뷰 비례로 약 38 x 32 m.
+      const W = Math.min(r.w, 38) / 2, D = Math.min(r.d, 32) / 2;
+      const glass = 0x5d7184, frameC = 0x8796a3, dark = 0x3a4652, roof = 0x7d858b;
+      const shaft = 152, top = 193, floor = 4.25;
+      f.box(-W, W, 0, shaft, -D, D, glass, roof);
+      // 꼭대기: 서쪽(지역 -u) 면이 비스듬히 깎인 쐐기(dr-shinsegae-far-sw). 동쪽 면은 그대로 올라간다.
+      const tipU = -W + W * .9;
+      f.quad([[-W, shaft, D], [-W, shaft, -D], [tipU, top, -D], [tipU, top, D]], glass);
+      f.quad([[-W, shaft, -D], [W, shaft, -D], [W, top, -D], [tipU, top, -D]], glass, [0, 0, -1]);
+      f.quad([[W, shaft, D], [-W, shaft, D], [tipU, top, D], [W, top, D]], glass, [0, 0, 1]);
+      f.quad([[W, shaft, -D], [W, shaft, D], [W, top, D], [W, top, -D]], glass, [1, 0, 0]);
+      f.quad([[tipU, top, -D], [W, top, -D], [W, top, D], [tipU, top, D]], roof, [0, 1, 0]);
+      // 층선과 세로 멀리언.
+      for (const s of f.sides(-W, W, -D, D)) {
+        for (let y = SSG_PODIUM + floor; y < shaft; y += floor) f.panel(s.side, s.plane, s.s0, s.s1, y - .18, y + .18, .05, dark);
+        f.grid(s.side, s.plane, s.s0, s.s1, SSG_PODIUM, shaft, Math.round((s.s1 - s.s0) / 3), 1, .07, 1, .08, frameC);
+      }
+      // 모서리 세로 홈(밝은 금속).
+      for (const [u, v] of [[-W, -D], [W, -D], [W, D], [-W, D]]) f.box(u - .5, u + .5, SSG_PODIUM, shaft, v - .5, v + .5, frameC, false);
+      return top;
+    }
+  };
+
+  /* ---------- 대전컨벤션센터 제2전시장 ----------
+     2022 준공, 지하 2층~지상 3층(공개 보도). 거리뷰 dr-hanbit-s, dr-dcc2-w(2026-11-03): 아래 약 1/3은 짙은
+     회색 판, 위 2/3는 밝고 어두운 회색 세로 줄무늬 판, 위쪽에 가로 루버 창 띠, 맨 위 흰 처마가 얇게
+     나온다. 높이 약 30 m. */
+  models["kr:72:264:5"] = {
+    name: "대전컨벤션센터 제2전시장", en: "DCC Exhibition Hall 2", at: [36.375426, 127.389337], minHeight: 10, floors: 3, height: 30,
+    build(c) {
+      const H = 29.2, low = 10.5, dark = 0x5b5e66, roof = 0x9a9c9c, eave = 0xe9e9e6, louvre = 0x4a4e55;
+      const tones = [0xd3cec9, 0xb3aca7, 0x8f8984, 0xc4beb9, 0xa49d98];
+      prism(c, c.p, 0, H, 0xbab4ae, roof);
+      eachFace(c, c.p, (face, e, i) => {
+        const {len} = face;
+        face.panel(0, len, 0, low, .04, dark);
+        // 줄무늬: 0.9~2.6 m 폭, 색 다섯 가지를 섞는다(같은 변은 늘 같은 순서).
+        let s = 0, k = i * 7;
+        while (s < len) {
+          const w = Math.min(len - s, .9 + ((k * 37) % 17) / 10);
+          face.panel(s, s + w, low, H - 1.2, .05, tones[k % tones.length]);
+          s += w; k++;
+        }
+        face.panel(0, len, low - .25, low + .25, .1, 0x3f4248);
+        // 위쪽 루버 창 띠(짧은 조각 몇 개).
+        face.grid(4, len - 4, H - 6.5, H - 4, Math.max(1, Math.round(len / 22)), 1, .35, 1, .08, louvre);
+        // 화물 출입구.
+        face.grid(6, len - 6, 0, 5.2, Math.max(1, Math.round(len / 34)), 1, .18, 1, .07, 0x3a3d42);
+        face.panel(-.6, len + .6, H - .6, H + .4, 1.4, eave);
+      });
+      return H + .4;
+    }
+  };
+
+  /* ---------- 대전컨벤션센터(제1전시장) ----------
+     2008 개관. 거리뷰 dr-dcc-s(2026-11-03, 방위 330~30): 흰 벽, 남쪽 정면은 비스듬히 기운 큰 유리벽과
+     얇은 흰 처마, 동쪽에 DCC 글씨가 붙은 높은 흰 상자(전시홀). */
+  models["kr:73:264:7"] = {
+    name: "대전컨벤션센터", en: "Daejeon Convention Center", at: [36.374884, 127.391345], minHeight: 10, floors: 4, height: 24,
+    build(c) {
+      const white = 0xeceae4, roof = 0xb9bcbc, glass = 0x7fa0aa, mull = 0xdfe3e3, H = 23;
+      prism(c, c.p, 0, H, white, roof);
+      eachFace(c, c.p, (face, e) => {
+        const {len, a} = face;
+        // 서쪽 날개의 남, 동, 서쪽 면이 큰 유리벽(dr-dcc-s). 동쪽 전시홀은 흰 벽.
+        const nz = -Math.cos(a), mid = e.x + (e.ex - e.x) / 2;
+        if (mid < 2760 && nz > -.5 && len > 12) {
+          face.panel(1, len - 1, 1, H - 3.5, .06, glass);
+          face.grid(1, len - 1, 1, H - 3.5, Math.round(len / 3.2), 4, .08, 1, .1, mull);
+          face.panel(-2, len + 2, H - 1.4, H - .4, 3.2, white);
+        } else {
+          face.grid(2, len - 2, 3, H - 4, Math.max(1, Math.round(len / 9)), 2, .55, .25, .05, 0x9fb0b4);
+          face.panel(0, len, H - .8, H, .3, 0xf4f3ef);
+        }
+      }, 6);
+      return H;
+    }
+  };
+
+  /* ---------- 대전엑스포 통일관, 엑스포 기념관 ----------
+     거리뷰 dr-hanbit-e, dr-hanbit-near(2023-05-31): 분홍빛 회색 석재로 쌓은 계단식 몸체(약 13 m) 위를
+     짙은 청록 철골 격자의 물결 지붕이 덮는다. 기념관도 같은 짝. */
+  function wavePavilion(c) {
+    const r = fit(c.p), f = c.frame(r.cx, r.cz, r.a), W = r.w / 2, D = r.d / 2;
+    const stone = 0xb8aca7, dark = 0x7b716d, lattice = 0x5b8f9c, under = 0x86aab3, rib = 0xd9dcdc, roof = 0x8f8a86;
+    f.box(-W * .8, W * .8, 0, 5, -D * .8, D * .8, stone, roof);
+    f.box(-W * .55, W * .55, 5, 14, -D * .5, D * .5, stone, roof);
+    for (const s of f.sides(-W * .55, W * .55, -D * .5, D * .5)) {
+      f.grid(s.side, s.plane, s.s0 + 2, s.s1 - 2, 6, 11.5, Math.max(1, Math.round((s.s1 - s.s0) / 9)), 1, .3, .5, .05, dark);
+    }
+    // 물결 지붕: 긴 축을 따라 한 번 솟았다 내려앉는 면. 기둥 네 개.
+    const n = 16, lift = y => 17.5 + 11 * Math.sin(Math.PI * Math.min(1, y * 1.15)) ** 1.6;
+    const U = W * 1.05, V = D * 1.08;
+    for (let i = 0; i < n; i++) {
+      const t0 = i / n, t1 = (i + 1) / n, u0 = -U + 2 * U * t0, u1 = -U + 2 * U * t1;
+      const y0 = lift(t0), y1 = lift(t1);
+      f.quad([[u0, y0, -V], [u0, y0, V], [u1, y1, V], [u1, y1, -V]], under); // 아래를 본다
+      f.quad([[u0, y0 + .05, V], [u0, y0 + .05, -V], [u1, y1 + .05, -V], [u1, y1 + .05, V]], lattice); // 위를 본다
+      f.quad([[u0, y0 - .35, -V], [u1, y1 - .35, -V], [u1, y1, -V], [u0, y0, -V]], rib);
+      f.quad([[u1, y1 - .35, V], [u0, y0 - .35, V], [u0, y0, V], [u1, y1, V]], rib);
+      // 격자 갈비(아래에서 보이는 흰 철골).
+      f.quad([[u0 - .2, y0 - .3, -V], [u0 - .2, y0 - .3, V], [u0 + .2, y0 - .3, V], [u0 + .2, y0 - .3, -V]], rib, [0, -1, 0]);
+    }
+    for (const [u, v] of [[-.55, -.8], [.55, -.8], [-.55, .8], [.55, .8]]) {
+      f.box(U * u - .3, U * u + .3, 4.5, lift(.5 + u / 2 * (U / U)) - .3, V * v - .3, V * v + .3, rib, false);
+    }
+    return lift(.5) + .1;
+  }
+  models["kr:72:264:1"] = {name: "대전엑스포 통일관", en: "Daejeon Expo Unification Pavilion", at: [36.376331, 127.388891], minHeight: 5, floors: 3, height: 21, build: wavePavilion};
+  models["kr:72:263:12"] = {name: "대전엑스포 기념관", en: "Daejeon Expo Memorial Hall", at: [36.376918, 127.388723], minHeight: 5, floors: 3, height: 21, build: wavePavilion};
+
+  const overrides = {models, heights};
+  if (window.KaistDaejeonModels) window.KaistDaejeonModels.register(overrides);
+  else (window.KaistCityOverrides ||= []).push(overrides);
+})();
