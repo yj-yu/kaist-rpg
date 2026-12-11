@@ -1383,11 +1383,26 @@
       const city=K.cityWalk, road=city.stream.driveRoadAt(entry.x,entry.z,entry.roadId);
       if(!road)return;
       const towardStart=(entry.x-road.ax)*road.dx+(entry.z-road.az)*road.dz < road.len2/2;
-      const heading=Math.atan2(road.dx,road.dz)+(towardStart ? Math.PI : 0);
+      let heading=Math.atan2(road.dx,road.dz)+(towardStart ? Math.PI : 0);
+      const next=entry.route?.points?.[1], routeRoad=entry.route?.roadIds?.[0];
+      if(next && routeRoad){
+        const dx=next[0]-entry.x,dz=next[1]-entry.z,distance=Math.hypot(dx,dz);
+        if(distance>0){
+          // A source vertex can have two segments at the same distance and
+          // with the same ID. Sample just inside the published departure leg.
+          const t=Math.min(1,distance)/distance;
+          const outgoing=city.stream.driveRoadAt(entry.x+t*dx,entry.z+t*dz,routeRoad);
+          if(outgoing?.id===routeRoad){
+            const reverse=dx*outgoing.dx+dz*outgoing.dz<0;
+            heading=Math.atan2(outgoing.dx,outgoing.dz)+(reverse ? Math.PI : 0);
+          }
+        }
+      }
       const spec=vehicleSpec("avante");
-      // Park with the player's starting point beside a door, outside the body.
-      for(const yaw of [heading,heading+Math.PI]){
-        const p=local(entry.x,entry.z,yaw,spec.width/2+1.05,0);
+      // Try both sides before reducing the lateral gap on a narrow street.
+      // Even the smaller gap leaves the walker outside the .25 m collision pad.
+      for(const gap of [1.05,.65])for(const yaw of [heading,heading+Math.PI]){
+        const p=local(entry.x,entry.z,yaw,spec.width/2+gap,0);
         const pose={...p,yaw,city,spec};
         if(!clearGround(pose,p.x,p.z,yaw) || !city.readyAt(entry.x,entry.z))continue;
         cityCar=spawn("avante",null,0,{...pose,driver:false});
