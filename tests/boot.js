@@ -24,6 +24,8 @@ module.exports = async ({ browser, base, out }) => {
     console.log(name, "card:", JSON.stringify(card).slice(0, 160));
     await page.screenshot({ path: `${out}/${name}-card.png` });
     if (!card) throw Error("card did not open near " + r);
+    const daily = await page.evaluate(() => window.KRPG.daily && window.KRPG.daily.today());
+    if (!daily || daily.length !== 3) throw Error("daily challenges missing: " + JSON.stringify(daily));
     if (errs.length) throw Error("errors: " + errs.join(" | "));
     await page.close();
   }
