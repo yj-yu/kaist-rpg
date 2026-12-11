@@ -37,6 +37,19 @@
     return top + (o.parapet ?? .9);
   }
 
+  /* 건물 이름 간판(공용 daejeon-landmark-signs.js가 있으면). side, plane, s는 panel()과 같은 뜻. */
+  function sign(f, key, side, plane, s, y, h, text, ink = "#ffffff", bg = null, toward = null) {
+    const signs = window.KaistDaejeonSigns;
+    if (!signs) return;
+    const [u, v, lu, lv] = side === "-v" ? [s, plane, 0, -1] : side === "+v" ? [-s, plane, 0, 1]
+      : side === "+u" ? [plane, s, 1, 0] : [plane, -s, -1, 0];
+    const [x, wy, z] = f.world(u + lu * .35, y, v + lv * .35), [x1, , z1] = f.world(u + lu, y, v + lv);
+    const [x0, , z0] = f.world(u, y, v), nx = x1 - x0, nz = z1 - z0;
+    // toward: 간판이 실제로 붙은 쪽(길 방향, 지도 x, z). 그쪽을 보는 벽에만 단다.
+    if (toward && nx * toward[0] + nz * toward[1] < .5) return;
+    signs.add({key, x, z, y: wy, nx, nz, h, text, ink, bg});
+  }
+
   /* 원통(위아래 반지름이 다르면 원뿔대). 로컬 원점 기준, seg 조각. */
   function drum(f, r0, r1, y0, y1, color, seg = 24, cap = color) {
     for (let i = 0; i < seg; i++) {
@@ -112,6 +125,7 @@
       const t = block(f, -1697, -1677, 6944, 6996, 0, 15, {floor: 3.8, wall: white, pitch: 2.5, fx: .55, fy: .45});
       f.box(-1693, -1681, t, t + 3.2, 6952, 6986, grey);
       f.panel("-v", 6944, -1694, -1680, t - 3.2, t - 1.2, .2, 0x2f8a55); // 북면 옥상 아래 간판 띠
+      sign(f, "konyang-hospital", "-v", 6944, -1687, t - 2.2, 1.5, "건양대학교병원");
       // 가운데 5층 심장센터 동과 뒤 10층 동.
       block(f, -1668, -1598, 6971, 7029, 0, 5, {floor: 4.1, wall: white, pitch: 3.6});
       const m = block(f, -1660, -1606, 6975, 7012, 20.5, 6, {floor: 3.9, wall: white, glass: blue, pitch: 2.6, styles: {"+u": "band"}});
@@ -165,6 +179,8 @@
       // 꼭대기 갈색 처마(얕은 지붕).
       f.box(-tw - 1.2, tw + 1.2, top, top + 1.1, -td - 1.2, td + 1.2, eave, 0x7b4c33);
       f.box(-tw * .5, tw * .5, top + 1.1, top + 4, -td * .5, td * .5, 0xe6e4de);
+      for (const q of f.sides(-tw, tw, -td, td).filter(q => q.side[1] === "v"))
+        sign(f, "daecheong-" + q.side, q.side, q.plane, (q.s0 + q.s1) / 2 + 5, top - 1.4, 1.6, "대청병원", "#c0392b");
       return top + 4;
     }};
 
@@ -198,7 +214,8 @@
           f.panel(s.side, s.plane, g0, s.s1 - 1, 4.5, top - 1.5, .06, glass);
           for (let x = s.s1 - 1; x >= g0; x -= 3) f.panel(s.side, s.plane, x - .08, x + .08, 4.5, top - 1.5, .12, mull);
           for (let y = 4.5; y < top - 1; y += 3.8) f.panel(s.side, s.plane, g0, s.s1 - 1, y - .08, y + .08, .12, mull);
-          f.panel(s.side, s.plane, s.s1 - 9, s.s1 - 2, top - 4.5, top - .8, .2, 0xd6332f); // 마트 간판
+          f.panel(s.side, s.plane, s.s1 - 9, s.s1 - 2, top - 4.5, top - .8, .2, 0xf6f5f2); // 마트 간판 바탕
+          sign(f, "lottemart-" + s.side, s.side, s.plane, s.s1 - 5.5, top - 2.6, 1.6, "롯데마트", "#d6332f", null, [.6, .8]);
           f.panel(s.side, s.plane, g0 - 16, g0 - 6, top - 9, top - 3, .15, 0xf4f4f2);     // 판넬 위 간판 바탕
           f.panel(s.side, s.plane, g0 - 12.5, g0 - 9.5, top - 8, top - 5, .2, 0xd8453a);
         }
@@ -217,7 +234,10 @@
       f.box(-w + .3, w - .3, 0, 4.4, -d + .3, d - .3, 0x3a4246, false);
       for (const s of f.sides(-w, w, -d, d)) {
         f.panel(s.side, s.plane, s.s0, s.s1, 3.6, 4.2, .9, 0xc8322e);                 // 1층 차양
-        if (s.s1 - s.s0 > 30) f.panel(s.side, s.plane, s.s0 + (s.s1 - s.s0) * .45, s.s1 - 3, top - 2.8, top - .4, .1, 0x263f8c); // 큰 글씨 간판
+        if (s.s1 - s.s0 > 30) {
+          f.panel(s.side, s.plane, s.s0 + (s.s1 - s.s0) * .45, s.s1 - 3, top - 2.8, top - .4, .1, 0xf1f0ec); // 큰 글씨 간판 자리
+          sign(f, "wonang-" + s.side, s.side, s.plane, (s.s0 + (s.s1 - s.s0) * .45 + s.s1 - 3) / 2, top - 1.6, 2, "원앙쇼핑", "#263f8c", null, [0, 1]);
+        }
       }
       f.box(-w, -w + 7, 0, top + 5, -d + 2, d - 2, 0xf6f6f3); // 계단탑
       return top + 5;
@@ -254,6 +274,7 @@
         const mid = (s.s0 + s.s1) / 2;
         f.panel(s.side, s.plane, mid - 5, mid + 5, 3, top - 2, .1, glass);
         f.panel(s.side, s.plane, mid - 6, mid + 6, top - 2.6, top - .4, .15, 0x7a4c3a);
+        sign(f, "mokwon-lib-" + s.side, s.side, s.plane, mid, top - 1.5, 1.3, "목원대학교", "#f2ece4");
       }
       return top;
     }};
