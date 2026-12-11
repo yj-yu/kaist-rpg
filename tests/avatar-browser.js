@@ -216,7 +216,7 @@ function checkDriverProxyLifecycle(source){
  const a=source.indexOf("    const V=K.vehicles,car="),b=source.indexOf("    const name=playerFrameClip",a);
  if([start,end,a,b].some(i=>i<0))throw Error("driver seat functions not found");
  const run=new Function("assert",`
- const pool=new Map(),restoreSeat=()=>{},restoreLookHead=()=>{},wearProps=()=>{},dropOwnedAppearance=()=>{},play=()=>{},tick=()=>{},sit=()=>{},dt=.05;
+ const pool=new Map(),restoreSeat=()=>{},restoreStride=()=>{},restoreLookHead=()=>{},wearProps=()=>{},dropOwnedAppearance=()=>{},play=()=>{},tick=()=>{},sit=()=>{},dt=.05;
  const K={vehicles:{}},host={};let player;
  const makeCar=()=>{const mesh={scale:{y:1},userData:{seat:{x:0,y:1.6,z:0}},add(w){w.parent=this;}};
   return {mesh,mode:"player",type:"sedan",occupant:{visible:true,children:[{visible:true},{visible:false}]}};};
@@ -248,7 +248,7 @@ function checkAvatarRelease(source){
  const start=source.indexOf(" function clearDriverSeat(inst){"),end=source.indexOf("\n function play(",start);
  if(start<0||end<0)throw Error("avatar release not found");
  const helper=source.slice(source.indexOf(" function dropOwnedAppearance("),source.indexOf(" function paint("));
- const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("))+source.slice(source.indexOf(" function restoreLookHead("),source.indexOf(" function lookHead("));
+ const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("))+source.slice(source.indexOf(" function restoreLookHead("),source.indexOf(" function lookHead("))+source.slice(source.indexOf(" function restoreStride("),source.indexOf(" function aim("));
  const pool=new Map(),release=new Function("pool","wearProps",helper+restore+source.slice(start,end)+"\nreturn release;")(pool,()=>{});
  let disposed=0,uncached=0;
  const make=(key,withHair)=>({key,clip:"walk",model:{},mixer:{stopAllAction(){},uncacheRoot(){uncached++;}},wrapper:{removeFromParent(){},rotation:{set(){}},position:{set(){}}},pieces:[{mesh:{skeleton:{dispose(){disposed++;}}}},...(withHair?[{mesh:{isMesh:true}}]:[]),{mesh:{skeleton:{dispose(){disposed++;}}}}]});
@@ -291,7 +291,7 @@ function checkOwnedAppearance(source){
  assert.equal(tieDisposed,126);assert.equal(badgeDisposed,42);assert.equal(sharedDisposed,0);
  const releaseStart=source.indexOf(" function clearDriverSeat(inst){"),releaseEnd=source.indexOf("\n function play(",releaseStart);
  const pool=new Map([["same",[{}, {}, {}, {}]]]);
- const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("))+source.slice(source.indexOf(" function restoreLookHead("),source.indexOf(" function lookHead("));
+ const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("))+source.slice(source.indexOf(" function restoreLookHead("),source.indexOf(" function lookHead("))+source.slice(source.indexOf(" function restoreStride("),source.indexOf(" function aim("));
  const release=new Function("pool","wearProps",source.slice(helperStart,paintStart)+restore+source.slice(releaseStart,releaseEnd)+"\nreturn release;")(pool,()=>{});
  const spare={...inst,key:"spare",tieObj:tieGroup(),badge:varsityBadge(),mixer:{stopAllAction(){},uncacheRoot(){}},wrapper:{removeFromParent(){},rotation:{set(){}},position:{set(){}}}};
  release(spare);assert.equal(tieDisposed,126,"pooled attachment remains owned by pooled rig");assert.equal(badgeDisposed,42);
@@ -1869,6 +1869,34 @@ function checkHeadLookOverlay(source,T,assert){
  return checks;
 }
 
+// The stride IK stores the sampled animation pose. Returning a running rig
+// must clear that overlay before the mixer restores the original binding.
+function checkStridePoolRelease(source,T,assert){
+ const get=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));
+ const pool=new Map(),defs=get(" function clearDriverSeat(inst){","\n function play(")+get(" function restoreSeat("," function sit(")+get(" function restoreLookHead("," function lookHead(")+get(" function restoreStride("," function aim(");
+ const {release,restoreStride}=new Function("pool","wearProps",defs+"\nreturn {release,restoreStride};")(pool,()=>{});
+ let checks=0;
+ for(const [i,sign] of [1,-1,1,-1,1].entries()){
+  const wrapper=new T.Group(),model=new T.Group(),hip=new T.Bone(),foot=new T.Bone(),leg=new T.Bone();
+  hip.name="Hip";foot.name="Foot";leg.name="Leg";model.add(hip,foot,leg);wrapper.add(model);
+  hip.position.y=.5;foot.position.z=.1;const rest=leg.quaternion.clone();
+  const mixer=new T.AnimationMixer(model),q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),.4*sign);
+  const clip=new T.AnimationClip("run",1,[new T.VectorKeyframeTrack("Hip.position",[0,1],[0,1,0,0,1,0]),new T.VectorKeyframeTrack("Foot.position",[0,1],[0,0,.3*sign,0,0,.3*sign]),new T.QuaternionKeyframeTrack("Leg.quaternion",[0,1],[...q.toArray(),...q.toArray()])]);
+  mixer.clipAction(clip).play();mixer.update(.2);
+  const inst={wrapper,model,mixer,key:"stride-"+i,pieces:[],strideAmp:1.5,airT:.6,strideState:{active:true,saved:[[hip,hip.position.clone()],[foot,foot.position.clone()],[leg,leg.quaternion.clone()]]}};
+  hip.position.y-=.2;foot.position.z+=.2;leg.quaternion.identity();
+  release(inst);
+  assert.equal(inst.strideState.active,false,"returned rig has no active stride overlay");checks++;
+  assert.equal(inst.strideAmp,1);checks++;assert.equal(inst.airT,undefined);checks++;
+  assert.equal(pool.get(inst.key).pop(),inst,"same rig reused");checks++;
+  restoreStride(inst); // next tick must not overwrite the restored binding
+  assert.equal(hip.position.y,.5,"rest hip preserved");checks++;
+  assert.equal(foot.position.z,.1,"rest foot preserved");checks++;
+  assert(leg.quaternion.angleTo(rest)<1e-6,"rest leg preserved");checks++;
+ }
+ return checks;
+}
+
 async function checkSeatAnimation(source){
  const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,".."),T=require(path.join(root,"three.min.js"));
  const priorWindow=global.window,priorProgress=global.ProgressEvent;
@@ -2699,6 +2727,7 @@ module.exports=async({browser,base,out})=>{
  await checkInitialModelRetry(avatarSource);
  await checkInitialManifestRetry(avatarSource);
  console.log("Head look overlay regression:",checkHeadLookOverlay(avatarSource,require("../three.min.js"),assert),"checks");
+ console.log("Stride pool release regression:",checkStridePoolRelease(avatarSource,require("../three.min.js"),assert),"checks");
  await checkSeatAnimation(avatarSource);
  await checkAuthoredDeathHost(avatarSource);
  await checkPunchTiming(avatarSource);
