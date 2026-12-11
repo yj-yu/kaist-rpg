@@ -3,6 +3,134 @@
   "sourceRevision": "1bead1e4679fa0e8941d913acea26faf318873a3",
   "walks": [
     {
+      "id": "noeun--yuseong-center",
+      "label": "노은 → 유성 도심",
+      "en": "Noeun → Central Yuseong",
+      "x": -3573.6,
+      "z": 745.5,
+      "roadId": "kr:r:60:267:6",
+      "endpoints": [
+        {
+          "area": "noeun",
+          "point": [
+            -3573.6,
+            745.5
+          ],
+          "insideBoundaryM": 135.7,
+          "distanceToPublishedEntryM": 726.8
+        },
+        {
+          "area": "yuseong-center",
+          "point": [
+            -3289.5,
+            933
+          ],
+          "insideBoundaryM": 138.1,
+          "distanceToPublishedEntryM": 1859.7
+        }
+      ],
+      "route": {
+        "points": [
+          [
+            -3573.6,
+            745.5
+          ],
+          [
+            -3550.2,
+            768.1
+          ],
+          [
+            -3545.8,
+            773.7
+          ],
+          [
+            -3528.7,
+            783.4
+          ],
+          [
+            -3497.1,
+            794.8
+          ],
+          [
+            -3487.3,
+            799.7
+          ],
+          [
+            -3480.5,
+            805.6
+          ],
+          [
+            -3469.2,
+            818.3
+          ],
+          [
+            -3452.9,
+            832.6
+          ],
+          [
+            -3424.1,
+            863.6
+          ],
+          [
+            -3397.7,
+            886.9
+          ],
+          [
+            -3390.6,
+            891.9
+          ],
+          [
+            -3375.8,
+            899.3
+          ],
+          [
+            -3329,
+            912.4
+          ],
+          [
+            -3289.5,
+            933
+          ]
+        ],
+        "roadIds": [
+          "kr:r:60:267:6",
+          "kr:r:60:267:6",
+          "kr:r:60:267:6",
+          "kr:r:60:267:6",
+          "kr:r:60:267:6",
+          "kr:r:60:267:6",
+          "kr:r:60:267:6",
+          "kr:r:60:267:6",
+          "kr:r:60:267:6",
+          "kr:r:60:267:6",
+          "kr:r:60:267:6",
+          "kr:r:60:267:6",
+          "kr:r:60:267:6",
+          "kr:r:61:267:16"
+        ],
+        "tiles": [
+          [
+            60,
+            266
+          ],
+          [
+            60,
+            267
+          ],
+          [
+            61,
+            267
+          ]
+        ],
+        "minimumRoadWidthM": 3.4,
+        "clearanceAtLeastM": 4.3,
+        "lengthM": 347.5,
+        "groundMinM": 65.14,
+        "groundMaxM": 73.56,
+        "maxSampledGrade": 0.1093
+      }
+    },
+    {
       "id": "dunsan-tanbang--wolpyeong-galma",
       "label": "둔산/탄방 → 월평/갈마",
       "en": "Dunsan / Tanbang → Wolpyeong / Galma",
