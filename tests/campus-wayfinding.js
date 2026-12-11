@@ -59,6 +59,30 @@ module.exports=async({browser,base})=>{
     assert.ok(courtyards>0);
     console.log("Courtyard footprints verified:",courtyards,"/ five-frame minimap paints:",samples);
    }
+   const platform=await page.evaluate(()=>{
+    const K=window.__g, job=K.shuttleJob, stop=job.stops[0], pos=K.player.pos.clone();
+    const buses=K.vehicles.shuttles, saved=buses.map(b=>({s:b.s,wait:b.wait,mode:b.mode}));
+    try{
+     K.player.pos.x=stop.x;K.player.pos.z=stop.z;
+     for(const b of buses)b.mode="parked";
+     const none=job.status();
+     Object.assign(buses[0],{mode:"traffic",wait:0,s:(stop.s-135+job.route.length)%job.route.length});
+     const approaching=job.status();
+     Object.assign(buses[1],{mode:"traffic",s:stop.s,wait:3});
+     return [none,approaching,job.status()];
+    }finally{
+     K.player.pos.copy(pos);buses.forEach((bus,i)=>Object.assign(bus,saved[i]));
+    }
+   });
+   assert.match(platform[0][1],/운행 중인 순환 셔틀이 없습니다|No shuttle currently in service/);
+   assert.match(platform[1][1],/135 m$/);
+   assert.match(platform[2][1],/셔틀 정차 중|Shuttle at this stop/);
+   const original=await page.evaluate(()=>{
+    const K=window.__g,pos=K.player.pos,previous=pos.toArray(),stop=K.shuttleJob.stops[10];
+    pos.set(stop.x,K.walkHeightAt(stop.x,stop.z),stop.z);return previous;
+   });
+   await page.locator("#shuttle-shift strong").filter({hasText:/외국인교수아파트|International Faculty Apartments/}).waitFor();
+   await page.evaluate(previous=>window.__g.player.pos.fromArray(previous),original);
    await page.locator("#hx-quest").click();
    const q=await page.evaluate(()=>__g.campusStories.list().find(q=>q.unlocked&&!q.done));
    await page.locator("#gk-story-search").fill(q.npc);
