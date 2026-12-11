@@ -106,11 +106,19 @@ window.KRPG.onBuilt(K => {
   planter(-51.7, -436.5, -47.4, -433.7);
 
   // 등이 세 개 달린 가로등
+  const globeRanges = [];
   (function lamp(x, z) {
     place(x, z);
     add(new T.CylinderGeometry(.06, .08, 4.3, 8), "#1d2023", 0, 2.15, 0); add(new T.CylinderGeometry(.14, .16, .3, 8), "#1d2023", 0, .15, 0);
     bar([-.55, 4.1, 0], [.55, 4.1, 0], .05, "#1d2023");
-    for (const [gx, gy] of [[-.55, 4.32], [0, 4.55], [.55, 4.32]]) { bar([gx, 4.1, 0], [gx, gy - .18, 0], .04, "#1d2023"); add(new T.SphereGeometry(.2, 10, 8), "#f4f1e4", gx, gy, 0); }
+    for (const [gx, gy] of [[-.55, 4.32], [0, 4.55], [.55, 4.32]]) {
+      bar([gx, 4.1, 0], [gx, gy - .18, 0], .04, "#1d2023");
+      // A flared socket joins the narrow arm to the globe, with its rim below the glass.
+      add(new T.CylinderGeometry(.105, .045, .075, 10), "#41464a", gx, gy - .198, 0);
+      const start = pos.length / 3;
+      add(new T.SphereGeometry(.2, 10, 8), "#f4f1e4", gx, gy, 0);
+      globeRanges.push([start, pos.length / 3]);
+    }
     blocks.push([x - .2, z - .2, x + .2, z + .2]);
   })(-56, -435.2);
 
@@ -164,7 +172,23 @@ window.KRPG.onBuilt(K => {
   geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
   geo.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));
   geo.setAttribute("color", new T.Float32BufferAttribute(col, 3));
-  const mesh = new T.Mesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: .8 }));
+  // Keep the globes inside the existing opaque forecourt draw. Only their glass emits.
+  const globeMask = new Uint8Array(pos.length / 3);
+  for (const [from, to] of globeRanges) globeMask.fill(1, from, to);
+  geo.setAttribute("lampGlass", new T.BufferAttribute(globeMask, 1));
+  const glow = {value: K.clock.night ? 1 : 0};
+  K.on("worldtime", ({night}) => { glow.value = night ? 1 : 0; });
+  const material = new T.MeshStandardMaterial({vertexColors: true, roughness: .8});
+  material.onBeforeCompile = shader => {
+    shader.uniforms.courtyardGlow = glow;
+    shader.vertexShader = "attribute float lampGlass; varying float vLampGlass;\n" + shader.vertexShader;
+    shader.vertexShader = shader.vertexShader.replace("#include <begin_vertex>",
+      "#include <begin_vertex>\n vLampGlass = lampGlass;");
+    shader.fragmentShader = "uniform float courtyardGlow; varying float vLampGlass;\n" + shader.fragmentShader;
+    shader.fragmentShader = shader.fragmentShader.replace("#include <emissivemap_fragment>",
+      "#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.2, 1.0, 0.7) * (courtyardGlow * vLampGlass);");
+  };
+  const mesh = new T.Mesh(geo, material);
   mesh.name = "n10-forecourt"; mesh.castShadow = K.tier !== "low"; mesh.receiveShadow = true;
   K.scene.add(mesh);
 
