@@ -11,7 +11,7 @@
   const KEY = "kaist.daily.v1";
   const dayNo = () => { const d = new Date(); return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 864e5); };
   const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
-  let S = { day: -1, prog: {}, done: {}, counted: {}, bonus: false, streak: 0, last: -1, best: 0 };
+  let S = { day: -1, tasks: [], prog: {}, done: {}, counted: {}, bonus: false, streak: 0, last: -1, best: 0 };
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || "null");
     if (record(s)) S = { ...S, ...s, prog: record(s.prog) ? s.prog : {}, done: record(s.done) ? s.done : {}, counted: record(s.counted) ? s.counted : {} };
@@ -75,13 +75,28 @@
       if (S.day !== d) {
         // 어제 다 끝냈으면 스트릭 유지, 하루 넘게 비면 끊긴다
         if (S.last >= 0 && d - S.last > 1) S.streak = 0;
-        S.day = d; S.prog = {}; S.done = {}; S.counted = {}; S.bonus = false;
+        S.day = d; S.tasks = []; S.prog = {}; S.done = {}; S.counted = {}; S.bonus = false;
         lx = lz = null; walkAcc = rideAcc = 0;
         save();
       }
       // 시험용: ?dailyTasks=id,id,id 로 과제를 고정한다(과제 묶음이 늘어도 시험이 흔들리지 않게)
       const fixed = (location.search.match(/[?&]dailyTasks=([\w,]+)/) || [])[1];
-      today = fixed ? fixed.split(",").map(id => POOL.find(q => q.id === id)).filter(Boolean) : pick(d, usable);
+      if (fixed) { today = fixed.split(",").map(id => POOL.find(q => q.id === id)).filter(Boolean); return; }
+      // 같은 날 배포로 과제 묶음이 늘어도 이미 받은 과제와 진행 상황은 유지한다.
+      // 이전 저장에는 과제 ID 목록이 없으므로 기록된 진행 과제부터 복원한다.
+      const previous = Array.isArray(S.tasks) && S.tasks.length ? S.tasks
+        : [...new Set([...Object.keys(S.done), ...Object.keys(S.prog).filter(id => S.prog[id] > 0)])];
+      const byId = new Map(usable.map(q => [q.id, q]));
+      today = [...new Set(previous)].map(id => byId.get(id)).filter(Boolean).slice(0, 3);
+      // 삭제되거나 비활성화된 과제만 가능한 과제로 채운다.
+      for (const q of [...pick(d, usable), ...usable]) {
+        if (today.length >= 3) break;
+        if (!today.includes(q)) today.push(q);
+      }
+      const ids = today.map(q => q.id);
+      if (!Array.isArray(S.tasks) || S.tasks.length !== ids.length || ids.some((id, i) => id !== S.tasks[i])) {
+        S.tasks = ids; save();
+      }
     }
     roll(dayNo());
     function syncDay() {
