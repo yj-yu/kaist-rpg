@@ -325,6 +325,8 @@ K.onBuilt(()=>{
   drawCampusLayer ||= window.KaistMapLayer(K.D,K.buildings,{labels:true});
   drawCampusLayer(ctx,view,w,h);
   const p=K.player.pos;ctx.fillStyle="#df655f";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(p.x),Z(p.z),6,0,Math.PI*2);ctx.fill();ctx.stroke();
+  // 보는 방향 화살표(미니맵과 같은 회전)
+  ctx.save();ctx.translate(X(p.x),Z(p.z));ctx.rotate(Math.PI-K.player.yaw);ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(5.5,-7);ctx.lineTo(-5.5,-7);ctx.closePath();ctx.fillStyle="#df655f";ctx.fill();ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
   if(selected?.p?.length){ctx.strokeStyle="#f0b33a";ctx.lineWidth=3;for(const ring of [selected.p,...(selected.holes||[])]){path(ring);ctx.closePath();ctx.stroke();}}
   if(selectedPoint){ctx.fillStyle="#f34d75";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(selectedPoint[0]),Z(selectedPoint[1]),8,0,Math.PI*2);ctx.fill();ctx.stroke();}
  }
