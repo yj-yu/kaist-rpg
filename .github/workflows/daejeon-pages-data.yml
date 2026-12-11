@@ -4,6 +4,7 @@ on:
     paths:
       - 'content/daejeon/**'
       - 'tools/*daejeon_pages.py'
+      - 'tools/stage_pages.sh'
       - '.github/actions/build-daejeon-pages/**'
       - '.github/workflows/daejeon-pages-data.yml'
       - '.github/workflows/pages.yml'
@@ -15,9 +16,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/build-daejeon-pages
+      - name: Stage the site and retain the action used during post-job cleanup
+        run: |
+          bash tools/stage_pages.sh
+          test -f .github/actions/build-daejeon-pages/action.yml
+          test ! -e "$RUNNER_TEMP/kaist-pages/.github"
+          test ! -e "$RUNNER_TEMP/kaist-pages/tools"
       - name: Check twelve areas through the same URLs as production
         run: |
-          python -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/city-http.log" 2>&1 &
+          python -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/kaist-pages" > "$RUNNER_TEMP/city-http.log" 2>&1 &
           server=$!
           trap 'kill "$server"' EXIT
           curl --retry 5 --retry-connrefused --retry-delay 1 --fail --silent -o /dev/null http://127.0.0.1:8765/content/daejeon/manifest.json
