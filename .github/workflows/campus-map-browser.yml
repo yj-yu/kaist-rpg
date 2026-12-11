@@ -7,6 +7,8 @@ on:
       - 'campus-prop-actions.js'
       - 'campus-signposts.js'
       - 'campus-wayfinding.js'
+      - 'campus-goals.js'
+      - 'campus-specials.js'
       - 'tests/signpost-destinations.js'
       - 'tests/campus-map-*.js'
       - '.github/workflows/campus-map-browser.yml'
@@ -27,6 +29,7 @@ jobs:
           export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
           test -x "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
           node tests/run.js tests/signpost-destinations.js
+          node tests/run.js tests/campus-map-errand-goal.js
           node tests/run.js tests/campus-map-keyboard.js
           node tests/run.js tests/campus-map-input.js
           node tests/run.js tests/campus-map-frame.js
