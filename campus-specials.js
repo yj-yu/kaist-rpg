@@ -58,10 +58,41 @@
       const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, depthWrite: false, transparent: true }));
       sp.scale.set(3.2, .8, 1); sp.position.y = 2.35; sp.renderOrder = 4; return sp;
     }
+    // makeStudent는 부품 메시가 30개 넘게 나온다. 특수 인물은 서 있기만 하므로 재질별로 한 메시씩 합쳐 그리기 호출을 줄인다.
+    // 재질 색을 정점 색에 곱해 넣고 한 메시로 합친다(인물 하나에 그리기 호출 1번). 재질은 모든 특수 인물이 같이 쓴다.
+    let shared = null;
+    function bake(root) {
+      root.updateMatrixWorld(true);
+      const parts = [];
+      root.traverse(o => {
+        if (!o.isMesh || !o.geometry || Array.isArray(o.material)) return;
+        const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()); g.applyMatrix4(o.matrixWorld);
+        if (!g.attributes.normal) g.computeVertexNormals();
+        parts.push({ g, c: o.material.color || new T.Color(1, 1, 1), vc: !!o.material.vertexColors });
+      });
+      let count = 0; for (const p of parts) count += p.g.attributes.position.count;
+      const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), col = new Float32Array(count * 3); let off = 0;
+      for (const { g, c, vc } of parts) {
+        const P = g.attributes.position, N = g.attributes.normal, C = vc && g.attributes.color;
+        for (let i = 0; i < P.count; i++) {
+          const o3 = (off + i) * 3;
+          pos[o3] = P.getX(i); pos[o3 + 1] = P.getY(i); pos[o3 + 2] = P.getZ(i);
+          nor[o3] = N.getX(i); nor[o3 + 1] = N.getY(i); nor[o3 + 2] = N.getZ(i);
+          col[o3] = c.r * (C ? C.getX(i) : 1); col[o3 + 1] = c.g * (C ? C.getY(i) : 1); col[o3 + 2] = c.b * (C ? C.getZ(i) : 1);
+        }
+        off += P.count; g.dispose();
+      }
+      const geo = new T.BufferGeometry();
+      geo.setAttribute("position", new T.BufferAttribute(pos, 3)); geo.setAttribute("normal", new T.BufferAttribute(nor, 3)); geo.setAttribute("color", new T.BufferAttribute(col, 3));
+      shared = shared || new T.MeshStandardMaterial({ vertexColors: true, roughness: .85, metalness: 0 });
+      const mesh = new T.Mesh(geo, shared); mesh.castShadow = K.tier !== "low"; return mesh;
+    }
     function ensureMesh(n) {
       if (n.mesh) return n.mesh;
-      const g = new T.Group(), body = K.makeStudent ? K.makeStudent(n.jacket || "#555") : new T.Mesh(new T.CapsuleGeometry(.3, 1.1, 4, 8), new T.MeshLambertMaterial({ color: n.jacket }));
-      if (!K.makeStudent) body.position.y = .85;
+      let body;
+      if (K.makeStudent) { const st = K.makeStudent(n.jacket || "#555"); try { body = bake(st); } catch (e) { console.warn("special npc bake", e); body = st; } }
+      else { body = new T.Mesh(new T.CapsuleGeometry(.3, 1.1, 4, 8), new T.MeshLambertMaterial({ color: n.jacket })); body.position.y = .85; }
+      const g = new T.Group();
       g.add(body, label(n)); g.userData.body = body; g.visible = false; K.scene.add(g);
       return (n.mesh = g);
     }
@@ -101,7 +132,6 @@
         const m = n.mesh; if (!m || !m.visible) continue;
         const d = Math.hypot(p.x - m.position.x, p.z - m.position.z);
         if (d < 12) { const want = Math.atan2(p.x - m.position.x, p.z - m.position.z); let dy = want - m.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); m.rotation.y += dy * Math.min(1, dt * 4); }
-        if (d < 60 && K.humanGait) K.humanGait(m.userData.body, 0, false, false, 0);
       }
     });
 
