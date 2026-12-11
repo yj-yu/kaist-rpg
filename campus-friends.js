@@ -10,7 +10,7 @@ window.KRPG.onBuilt(K => {
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   let friends = []; try { friends = (JSON.parse(get(KEY) || "[]") || []).filter(f => f && PID.test(f.pid)).slice(0, 40); } catch (e) { friends = []; }
-  let where = new Map(), games = null, box, wasOnline = new Set(), first = true, openDm = "", draft = "";
+  let where = new Map(), games = null, box, wasOnline = new Set(), first = true, openDm = "", draft = "", friendCodeDraft = "", renderPending = false;
   const dms = new Map(); // pid -> [{me, text, at, ok}] 이번 접속 동안만(서버도 저장하지 않는다)
   const pushDm = (pid, e) => { const l = dms.get(pid) || []; l.push(e); if (l.length > 20) l.shift(); dms.set(pid, l); };
   const me = () => (K.travel && K.travel.passport()) || {};
@@ -57,8 +57,17 @@ window.KRPG.onBuilt(K => {
     catch (e) { const f = document.createElement("input"); f.readOnly = true; f.value = u.href; f.className = "cf-link"; box.append(f); f.select(); K.toast(L("이 링크를 복사해 친구에게 보내세요", "Copy this link and send it to your friend")); }
   }
 
+  // Presence and incoming messages must not replace a focused form (especially during IME composition).
+  function requestRender() {
+    if (box && box.contains(document.activeElement)) { renderPending = true; return; }
+    render();
+  }
+  function flushRender() {
+    if (renderPending) requestRender();
+  }
   function render() {
     if (!box) return;
+    renderPending = false;
     const typing = !!(document.activeElement && document.activeElement.closest && document.activeElement.closest(".cf-dm"));
     box.replaceChildren();
     const head = document.createElement("div"); head.className = "cf-head";
@@ -84,8 +93,9 @@ window.KRPG.onBuilt(K => {
     const form = document.createElement("form"); form.className = "cf-add";
     const input = document.createElement("input"); input.placeholder = L("친구 코드", "Friend code"); input.maxLength = 24; input.setAttribute("aria-label", L("친구 코드", "Friend code"));
     input.addEventListener("keydown", e => e.stopPropagation());
+    input.value = friendCodeDraft; input.oninput = () => { friendCodeDraft = input.value; };
     const ok = document.createElement("button"); ok.type = "submit"; ok.textContent = L("더하기", "Add");
-    form.append(input, ok); form.onsubmit = e => { e.preventDefault(); if (add(input.value)) input.value = ""; };
+    form.append(input, ok); form.onsubmit = e => { e.preventDefault(); const code = input.value; friendCodeDraft = ""; if (add(code)) input.value = ""; else friendCodeDraft = code; };
     const tools = document.createElement("div"); tools.className = "cf-tools";
     const inv = document.createElement("button"); inv.type = "button"; inv.textContent = L("🔗 초대 링크 복사", "🔗 Copy invite link"); inv.onclick = copyInvite;
     const lab = document.createElement("label"); const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = get(HIDE) === "1";
@@ -139,15 +149,15 @@ window.KRPG.onBuilt(K => {
     const f = friends.find(x => x.pid === m.from); if (!f) return;
     const text = String(m.text || "").slice(0, 200); pushDm(f.pid, { me: false, text, at: m.at });
     const room = String(m.inv || "").slice(0, 24);
-    if (room && /^[a-z0-9_-]{1,24}$/i.test(String(m.school || ""))) { inviteCard(clean(m.name) || f.name, String(m.school), room); K.audio?.blip(880, .1, "sine", .05, 1320); render(); return; }
+    if (room && /^[a-z0-9_-]{1,24}$/i.test(String(m.school || ""))) { inviteCard(clean(m.name) || f.name, String(m.school), room); K.audio?.blip(880, .1, "sine", .05, 1320); requestRender(); return; }
     K.toast(L(`✉️ ${clean(m.name) || f.name}: ${text}`, `✉️ ${clean(m.name) || f.name}: ${text}`)); K.audio?.blip(1100, .08, "sine", .05, 1500);
-    render();
+    requestRender();
   });
   K.on("friendDmSent", m => {
     if (!PID.test(m.to || "")) return;
     pushDm(m.to, { me: true, text: String(m.text || "").slice(0, 200), at: Date.now(), ok: !!m.ok });
     if (!m.ok) K.toast(L("쪽지가 가지 않았어요. 친구가 접속해 있고 나를 친구로 더해 뒀는지 확인해 보세요", "Not delivered. Your friend must be online and have you added too"));
-    render();
+    requestRender();
   });
   // 같은 방 사람에게 바로 친구 신청(코드 몰라도 된다): 🙌 창 사람 줄의 👫. 받는 쪽 카드에서 좋아요를 누르면 서로 친구가 된다.
   const asked = new Set(), paired = new Set(); // 이번 접속에서 신청한 사람, 친구가 된 사람(방 안 id)
@@ -195,18 +205,18 @@ window.KRPG.onBuilt(K => {
     else if (m.kind === "friendOk" && asked.has(m.id)) { asked.delete(m.id); const nm = clean(m.name) || L("친구", "Friend"); if (add(m.pid, nm, true)) { paired.add(m.id); K.toast(L(`👫 ${nm}님이 친구 신청을 받았어요!`, `👫 ${nm} accepted your friend request!`)); K.audio?.blip(1320, .1, "sine", .05, 1760); } }
   });
   K.on("chatOpen", share);
-  K.on("netStatus", () => render()); // 내가 방에 들어가거나 나오면 📨 부르기 버튼이 바뀐다
+  K.on("netStatus", requestRender); // 내가 방에 들어가거나 나오면 📨 부르기 버튼이 바뀐다
   K.on("friendsWhere", list => {
     const next = new Map();
     for (const r of list) if (Array.isArray(r) && PID.test(r[0])) next.set(r[0], [r[0], clean(r[1]), String(r[2] || ""), String(r[3] || "").slice(0, 24)]);
     for (const [pid, w] of next) if (!wasOnline.has(pid) && !first) K.toast(L(`👫 ${w[1]}님이 ${schoolName(w[2])}에 들어왔어요`, `👫 ${w[1]} is now on ${schoolName(w[2])}`));
     for (const [pid, w] of next) { const f = friends.find(x => x.pid === pid); if (f && w[1] && f.name !== w[1]) { f.name = w[1]; put(KEY, JSON.stringify(friends)); } }
-    where = next; wasOnline = new Set(next.keys()); first = false; render();
+    where = next; wasOnline = new Set(next.keys()); first = false; requestRender();
   });
 
   const panel = $("campus-social");
-  if (panel) { box = document.createElement("div"); box.className = "cf-box"; panel.append(box); render(); }
-  if (/github\.io$/.test(location.hostname)) loadGames().then(render);
+  if (panel) { box = document.createElement("div"); box.className = "cf-box"; panel.append(box); box.addEventListener("focusout", () => setTimeout(flushRender, 0)); render(); }
+  if (/github\.io$/.test(location.hostname)) loadGames().then(requestRender);
   const q = new URLSearchParams(location.search);
   if (q.get("friend")) setTimeout(() => add(q.get("friend"), q.get("fname")), 1500);
   K.friends = { add, remove, go, goTo, invite, dms, get list() { return friends.slice(); }, get where() { return where; } };

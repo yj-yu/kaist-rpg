@@ -2248,7 +2248,76 @@ async function checkCampusPresence(source,URLImpl=URL){
  result=await sample({ok:false});assert.equal(result.text,"default");
 }
 
+
+function checkFriendInputFocus(source){
+ const fixture=new Function("source",`
+  const events={},timers=[],storage=new Map(),doc={activeElement:null};
+  class El {
+   constructor(tag){this.tagName=tag;this.children=[];this.value="";this.className="";this.handlers={};}
+   append(...items){for(const x of items){this.children.push(x);if(x instanceof El)x.parent=this;}}
+   contains(x){return this===x||this.children.some(c=>c instanceof El&&c.contains(x));}
+   replaceChildren(){if(this.contains(doc.activeElement))doc.activeElement=null;this.children=[];}
+   addEventListener(n,fn){this.handlers[n]=fn;}
+   setAttribute(){}
+   closest(sel){for(let p=this;p;p=p.parent)if(p.className.split(" ").includes(sel.slice(1)))return p;return null;}
+   focus(){doc.activeElement=this;}
+   find(fn){if(fn(this))return this;for(const c of this.children){if(c instanceof El){const v=c.find(fn);if(v)return v;}}return null;}
+   querySelector(sel){return this.find(x=>x.tagName==="input"&&x.closest(".cf-dm"));}
+  }
+  const panel=new El("div");doc.body=new El("body");doc.body.append(panel);
+  doc.createElement=tag=>new El(tag);doc.createTextNode=t=>t;doc.getElementById=id=>id==="campus-social"?panel:null;
+  const K={onBuilt:f=>f(K),on:(n,f)=>events[n]=f,travel:{passport:()=>({id:"mycode01"})},toast(){},net:{online:false},chat:{open:true,send:()=>true}};
+  new Function("window","document","I18N","localStorage","location","URLSearchParams","setTimeout","clearTimeout",source)({KRPG:K,SCHOOL:{id:"kaist",short:["KAIST","KAIST"]}},doc,{L:(a,b)=>a}, {getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}, {hostname:"localhost",search:""}, class{get(){return null;}},f=>timers.push(f),()=>{});
+  const box=panel.children[0],code=()=>box.find(x=>x.tagName==="input"&&!x.closest(".cf-dm")&&x.placeholder==="친구 코드"),mail=()=>box.find(x=>x.className==="cf-mail"),dm=()=>box.querySelector(".cf-dm input");
+  const focus=x=>x.focus(),blur=()=>{doc.activeElement=null;box.handlers.focusout?.();while(timers.length)timers.shift()();},edit=(x,v)=>{x.value=v;x.oninput?.();};
+  return {K,events,box,code,mail,dm,focus,blur,edit,active:()=>doc.activeElement,submit:x=>x.parent.onsubmit({preventDefault(){}})};
+ `)(source);
+ const x=fixture;
+ x.K.friends.add("friend01","친구",true);
+ const code=x.code();x.focus(code);x.edit(code,"friend02");
+ x.events.friendsWhere([["friend01","새 이름","kaist","plaza"]]);
+ assert.equal(x.code(),code,"presence must not replace the focused friend code input");
+ assert.equal(x.active(),code);assert.equal(code.value,"friend02");
+ x.events.netStatus();assert.equal(x.code(),code);
+ x.blur();assert.notEqual(x.code(),code);assert.equal(x.code().value,"friend02","draft survives deferred refresh");
+ assert.equal(x.K.friends.list[0].name,"새 이름");
+ x.submit(x.code());assert.equal(x.code().value,"");assert.equal(x.K.friends.list.length,2);
+ x.mail().onclick();const dm=x.dm();x.focus(dm);x.edit(dm,"한글 입력 중");
+ x.events.friendDm({from:"friend01",name:"친구",text:"안녕"});
+ x.events.friendDmSent({to:"friend01",text:"이전",ok:true});
+ x.events.netStatus();assert.equal(x.dm(),dm,"incoming messages must not interrupt a focused IME input");
+ assert.equal(x.active(),dm);assert.equal(dm.value,"한글 입력 중");
+ x.blur();assert.notEqual(x.dm(),dm);assert.equal(x.dm().value,"한글 입력 중");assert.equal(x.K.friends.dms.get("friend01").length,2);
+}
+
+async function checkFriendInputBrowser(browser){
+ const source=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8");
+ for(const mobile of [false,true]){
+  const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:1280,height:800},hasTouch:mobile});
+  try{
+   await page.setContent('<div id="campus-social"></div><button id="outside">Outside</button>');
+   await page.evaluate(()=>{const events={};window.I18N={L:(a,b)=>a};window.SCHOOL={id:"kaist",short:["KAIST","KAIST"]};window.KRPG={onBuilt:f=>f(KRPG),on:(n,f)=>events[n]=f,emit:(n,v)=>events[n]?.(v),travel:{passport:()=>({id:"mycode01"})},toast(){},net:{online:false},chat:{open:true,send:()=>true}};});
+   await page.addScriptTag({content:source});
+   await page.evaluate(()=>KRPG.friends.add("friend01","친구",true));
+   const code=page.locator('input[aria-label="친구 코드"]');
+   await code.fill("friend02");await code.focus();
+   assert(await page.evaluate(()=>{const e=document.activeElement;KRPG.emit("friendsWhere",[["friend01","새 이름","kaist","plaza"]]);KRPG.emit("netStatus");return e===document.activeElement&&e.isConnected&&e.value==="friend02";}),"friend code focus survives presence");
+   await page.locator("#outside").click();
+   await page.waitForFunction(()=>document.querySelector(".cf-row").textContent.includes("새 이름"));
+   assert.equal(await code.inputValue(),"friend02");
+   await page.locator(".cf-mail").first().click();
+   const dm=page.locator(".cf-dm input");await dm.fill("한글 입력 중");await dm.focus();
+   assert(await page.evaluate(()=>{const e=document.activeElement;e.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true,data:"한"}));KRPG.emit("friendDm",{from:"friend01",text:"안녕"});KRPG.emit("netStatus");return e===document.activeElement&&e.isConnected&&e.value==="한글 입력 중";}),"DM composition keeps the same focused DOM node");
+   await dm.evaluate(e=>e.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true,data:"한글"})));
+   await page.locator("#outside").click();await page.waitForFunction(()=>document.querySelector(".cf-dm-log").textContent.includes("안녕"));
+   assert.equal(await dm.inputValue(),"한글 입력 중");
+  }finally{await page.close();}
+ }
+}
+
 module.exports=async({browser,base,out})=>{
+ checkFriendInputFocus(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
+ await checkFriendInputBrowser(browser);
  await checkCampusPresence(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-play.js"),"utf8"));
  checkPoseBackpressure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
  checkLookDelivery(avatarSource);
