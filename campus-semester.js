@@ -35,6 +35,7 @@
     quiz: { ev: "lectureQuiz", pts: 40, ic: "📝", n: ["주간 쪽지시험", "Weekly quiz"] },
     rally: { ev: "rallyDone", pts: 50, ic: "🏁", n: ["스탬프 랠리 완주", "Finish a stamp rally"] },
     lab: { ev: "labGame", ok: e => e?.pass, pts: 15, ic: "🧑‍🔬", n: ["연구실 놀이 통과", "Pass a lab game"] },
+    story: { ev: "storyChapter", pts: 80, ic: "🌟", n: ["메인 이야기 한 장", "Main story chapter"] },
     board: { ev: "boardDone", pts: 25, ic: "📋", n: ["의뢰 해결", "Complete a request"] },
     regular: { ev: "regularLevel", pts: 20, ic: "🧑‍🤝‍🧑", n: ["단골 얼굴과 더 친해지기", "Get closer to a regular"] },
     meal: { ev: "regularMeal", pts: 15, ic: "🍚", n: ["친구와 밥", "Meal with a friend"] },

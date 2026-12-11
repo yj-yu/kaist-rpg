@@ -60,6 +60,7 @@
     ["skill1", "u", ["다재다능", "Jack of All Trades"], ["능력치 넷 모두 3단계", "Reach level 3 in all four stats"], "allStat3", 1],
     ["skill2", "l", ["스킬 트리 완성", "Skill Tree Complete"], ["스킬 12개 모두 배우기", "Learn all 12 skills"], "skills", 12],
     ["board1", "u", ["해결사", "Fixer"], ["의뢰 10건 해결", "Complete 10 requests"], "board", 10],
+    ["story", "l", ["편지의 끝을 찾은 사람", "The One Who Found the Last Letter"], ["메인 이야기 여섯 장 모두", "Finish all six main story chapters"], "story", 6],
     ["lv10", "l", ["캠퍼스의 터줏대감", "Campus Old-Timer"], ["레벨 10", "Reach level 10"], "level", 10],
     // 숨은 칭호
     ["miss", "u", ["물고기와 친구", "Friend of the Fish"], null, "fishMiss", 10, 1],
@@ -110,6 +111,7 @@
     K.on("regularMeal", () => setMax("meals", K.regulars?.state?.meals || 0));
     K.on("statUp", () => { const Sk = K.skills; if (Sk) setMax("allStat3", ["int", "str", "cha", "art"].every(k => Sk.statLv(k) >= 3) ? 1 : 0); });
     K.on("skillLearn", () => setMax("skills", Object.keys(K.skills?.state?.learned || {}).length));
+    K.on("storyChapter", () => bump("story"));
     K.on("boardDone", () => bump("board"));
     K.on("souvenir", () => setMax("souv", Object.keys(K.bag?.state?.souv || {}).length));
     K.on("bagEquip", () => setMax("gearFull", Object.keys(K.bag?.state?.eq || {}).length >= 3 ? 1 : 0));
