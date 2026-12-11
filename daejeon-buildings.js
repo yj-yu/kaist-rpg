@@ -209,6 +209,25 @@
       for (const a of [.035,.345,.655,.945]) panel(a,a+.021,.12,6.12,.07,profile.trim);
       panel(.34,.66,2.99,3.50,.18,profile.trim);
       panel(.04,.96,5.82,6.13,.16,0x2e3033);
+    } else if (profile.kind==="station") {
+      panel(0,1,0,H,.045,profile.wall);
+      panel(0,1,0,H*.12,.075,0xa7a7a1);
+      panel(.03,.97,H*.13,H*.32,.095,0x253b47);
+      panel(.03,.97,H*.38,H*.65,.095,0x264d65);
+      panel(.03,.97,H*.70,H*.90,.095,0x497187);
+      panel(.02,.98,H*.32,H*.38,.14,profile.trim);
+      panel(.02,.98,H*.65,H*.70,.14,profile.trim);
+      panel(.05,.61,H*.63,H*.69,.19,0xab433e);
+      const bays=Math.round(L/2.8);
+      for (let i=1;i<bays;i++) {
+        const x=i/bays, w=.042/bays;
+        for (const [a,b] of [[.13,.32],[.38,.65],[.70,.90]]) panel(x-w,x+w,H*a,H*b,.16,0xa1afb5);
+      }
+      panel(.72,.94,.10,H*.31,.22,0x1f3037);
+      for (const x of [.73,.79,.85,.91]) panel(x,x+.011,.10,H*.31,.26,0xacb7ba);
+      const at=(x,y,depth)=>[edge.x+edge.ux*x*L+edge.nx*depth,grade+y,edge.z+edge.uz*x*L+edge.nz*depth];
+      roofFace(out,[at(.01,H*.99,0),at(.99,H*.99,0),at(.99,H*.94,2.5),at(.01,H*.94,2.5)],palette(profile.trim));
+      roofFace(out,[at(.01,H*.90,2.5),at(.99,H*.90,2.5),at(.99,H*.94,2.5),at(.01,H*.94,2.5)],palette(0xabb5b7),edge);
     } else {
       panel(0,1,0,H,.035,profile.wall);
       panel(0,1,0,.50,.09,0x77716b);

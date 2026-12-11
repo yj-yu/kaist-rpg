@@ -6,6 +6,13 @@ window.KaistDaejeonPhotoFacades = Object.freeze({
     wall:0x505557, trim:0x543d35,
     sign:{id:"kr:s:79:274:46",label:"SUNGSIMDANG",background:"#543d35",width:4.1,height:.28,aboveGround:3.24}
   },
+  "kr:80:273:229": {
+    source:"https://commons.wikimedia.org/wiki/File:Q20919_Daejeon_Station_A01.jpg",
+    front:[-.921,.389], kind:"station",
+    wall:0x677b83, trim:0xc5cbcb,
+    sign:{id:"photo:daejeon-station",label:"대전역",background:"#31556b",width:5.2,
+      height:1.12,aboveGround:10.6,position:.80,landmark:true}
+  },
   "kr:78:275:18": {
     source:"https://commons.wikimedia.org/wiki/File:구_충남도청_정문.jpg",
     front:[.9087,-.4169], kind:"province",

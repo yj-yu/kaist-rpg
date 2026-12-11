@@ -46,7 +46,8 @@
         buildings.mesh.add(fronts);
         group.add(buildings.mesh);
         const named = new Set((data.s || []).map(sign => sign.b));
-        const shells = data.b.filter(b => named.has(b.id) && Number.isFinite(city.heightAt(...b.c)))
+        const shells = data.b.filter(b => (named.has(b.id) || window.KaistDaejeonPhotoFacades?.[b.id]?.sign?.landmark) &&
+          Number.isFinite(city.heightAt(...b.c)))
           .map(b => ({b,top:Math.max(...b.p.map(p=>city.heightAt(...p)))+b.h}));
         const storefronts = signs ? window.KaistDaejeonStorefronts.attach(data.s || [],shells,city.heightAt) : [];
         resident.set(name,{buildings,storefronts});

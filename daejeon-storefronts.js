@@ -98,14 +98,23 @@
   function attach(signs, buildings, hAt) {
     const byId = new Map(buildings.map(b => [b.b.id,b]));
     const result = [];
-    for (let sign of signs) {
+    const choices = [...signs];
+    for (const building of buildings) {
+      const landmark = window.KaistDaejeonPhotoFacades?.[building.b.id]?.sign;
+      if (landmark?.landmark) choices.push({id:landmark.id,b:building.b.id,
+        name:landmark.label,p:building.b.c,n:[0,0],w:landmark.width,c:5});
+    }
+    for (let sign of choices) {
       const building = byId.get(sign.b);
       if (!building) continue;
       const photo = window.KaistDaejeonPhotoFacades?.[sign.b];
       const reviewed = photo?.sign;
       const front = reviewed?.id===sign.id && window.KaistDaejeonPhotoFront(building.b.p,photo);
-      if (front) sign = {...sign,...reviewed,w:reviewed.width,
-        p:[front.x+front.ux*front.length/2,front.z+front.uz*front.length/2],n:[front.nx,front.nz]};
+      if (front) {
+        const along = front.length*(reviewed.position ?? .5);
+        sign = {...sign,...reviewed,w:reviewed.width,
+          p:[front.x+front.ux*along,front.z+front.uz*along],n:[front.nx,front.nz]};
+      } else if (reviewed?.landmark && sign.id===reviewed.id) continue;
       const ground = hAt(...sign.p);
       const floorHeight = building.b.h/Math.max(1,building.floors || building.b.fl || 1);
       const y = Math.min(building.top-.52,(front ? building.top-building.b.h+reviewed.aboveGround : ground+Math.max(2.55,floorHeight*.815)));
