@@ -178,18 +178,20 @@
     };
     function split(poly, run) {
       const r = run || runs[0], out = [];
-      let rest = poly;
-      const proj = poly.map(p => p.x * r.dx + p.z * r.dz);
-      const lo = Math.min(...proj), hi = Math.max(...proj);
-      for (let c = lo + 6; c < hi - .5 && rest; c += 6) {
-        const left = clip(rest, -r.dx, -r.dz, -c, NONE);
-        if (left) out.push(left);
-        rest = clip(rest, r.dx, r.dz, c, NONE);
+      for (let rest of ground.split(poly)) {
+        const proj = rest.map(p => p.x * r.dx + p.z * r.dz);
+        const lo = Math.min(...proj), hi = Math.max(...proj);
+        for (let c = Math.ceil(lo / 6) * 6; c < hi && rest; c += 6) {
+          if (c <= lo) continue;
+          const left = clip(rest, -r.dx, -r.dz, -c, NONE);
+          if (left) out.push(left);
+          rest = clip(rest, r.dx, r.dz, c, NONE);
+        }
+        if (rest) out.push(rest);
       }
-      if (rest) out.push(rest);
       return out;
     }
-    return { y, split, crossings: () => [0, 1], bridge: true };
+    return { y, split, crossings: ground.crossings, bridge: true };
   }
 
   // ---------------------------------------------------------------- material
@@ -536,6 +538,15 @@ float rdN(vec2 p) {
         const m = it.prof.half + it.prof.sidewalk + 2;
         run.cutters = cuttersFor(it, run, [Math.min(run.a[0], run.b[0]) - m, Math.min(run.a[1], run.b[1]) - m,
           Math.max(run.a[0], run.b[0]) + m, Math.max(run.a[1], run.b[1]) + m]);
+        // A bridge deck is only cut where it meets the other road at grade, not where it passes over it.
+        if (it.prof.bridge) run.cutters = run.cutters.filter(c => {
+          const bx = c.run.dx, bz = c.run.dz, den = run.dx * bz - run.dz * bx;
+          if (Math.abs(den) < 1e-6) return false;
+          const qx = c.run.a[0] - run.a[0], qz = c.run.a[1] - run.a[1];
+          const t = clamp((qx * bz - qz * bx) / den, 0, run.length);
+          const x = run.a[0] + run.dx * t, z = run.a[1] + run.dz * t;
+          return it.surface.y(x, z) - ground.y(x, z) < 2;
+        });
       }
       for (const c of run.cutters) {
         if (!overlaps(c.box, box)) continue;
@@ -577,16 +588,24 @@ float rdN(vec2 p) {
           for (const side of [-1, 1]) {
             if (sw) {
               const walk = side < 0 ? band(it, i, -half - sw, -half, NONE, CURB, NONE, NONE) : band(it, i, half, half + sw, NONE, NONE, NONE, CURB);
-              W.fan(1, walk, it.surface, LIFT + KERB, it.paver, SURF.paver, run);
-              walls(it, walk, LIFT, LIFT + KERB, P.curb, SURF.curb, CURB);
+              for (const piece of cut(it, run, walk, () => 0, CURB)) {
+                W.fan(1, piece, it.surface, LIFT + KERB, it.paver, SURF.paver, run);
+                walls(it, piece, LIFT, LIFT + KERB, P.curb, SURF.curb, CURB);
+              }
             }
             const o = half + sw;
             const lo = side < 0 ? -o - .35 : o, hi = side < 0 ? -o : o + .35;
-            const top = band(it, i, lo, hi, NONE, NONE, NONE, NONE);
-            W.fan(1, top, it.surface, LIFT + 1.0, P.deck, SURF.concrete, run);
-            const [ox, oz] = centroid(top);
-            W.wall(1, top[1], top[2], ox, oz, it.surface, side < 0 ? LIFT + (sw ? KERB : 0) : -.9, LIFT + 1.0, P.deck, SURF.concrete);
-            W.wall(1, top[3], top[0], ox, oz, it.surface, side < 0 ? -.9 : LIFT + (sw ? KERB : 0), LIFT + 1.0, P.deck, SURF.concrete);
+            const top = side < 0 ? band(it, i, lo, hi, NONE, CURB, NONE, OUTER) : band(it, i, lo, hi, NONE, OUTER, NONE, CURB);
+            const reach = B => Math.max(2, mouthReach(B, it) + 1);
+            for (const piece of cut(it, run, top, reach, CURB)) {
+              W.fan(1, piece, it.surface, LIFT + 1.0, P.deck, SURF.concrete, run);
+              const [ox, oz] = centroid(piece);
+              for (let k = 0; k < piece.length; k++) {
+                const p = piece[k];
+                if (!p.f) continue;
+                W.wall(1, p, piece[(k + 1) % piece.length], ox, oz, it.surface, p.f === OUTER ? -.9 : LIFT + (sw ? KERB : 0), LIFT + 1.0, P.deck, SURF.concrete);
+              }
+            }
           }
           continue;
         }
