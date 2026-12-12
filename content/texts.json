@@ -54,6 +54,7 @@
     { "msg": ["스포츠 컴플렉스에 탁구대 비어 있더라. 한 판 쳐 봐", "The ping-pong tables at the sports complex are free. Go play a game"], "need": "pingpong", "thanks": ["탁구 쳤어? 다음엔 나랑도 붙자", "You played? Next time take me on"] },
     { "msg": ["둔산에 네 컷 사진관 있잖아. 우리 아직 같이 찍은 사진이 없어", "There's a photo booth in Dunsan. We don't have a single photo together yet"], "need": "photoBooth", "thanks": ["사진 배경화면으로 해 놨어. 내 표정 진짜 웃기다", "Set the strip as my wallpaper. My face is hilarious"] },
     { "msg": ["은행동 빵집 아침 알바 구한대. 빵 냄새 맡으면서 돈 버는 거 어때?", "The Eunhaeng-dong bakery needs morning help. Get paid to smell bread?"], "need": "bakeryJob", "thanks": ["아침부터 빵 냄새 맡았다며? 부럽다. 남는 빵은 없었어?", "Smelling bread all morning? Jealous. Any leftovers?"] },
+    { "msg": ["송촌에 주말 붓글씨 교실 있대. 할아버지들 사이에서 배우면 재밌을 듯", "There's a weekend calligraphy class in Songchon. Learning among the grandpas sounds fun"], "need": "brush", "thanks": ["네 글씨 사진 봤어. 나도 한 장 써 줘", "Saw a photo of your brushwork. Write one for me too"] },
     { "msg": ["노은 시장 반찬가게 할머니가 주말에 김치 담글 사람 구한대. 김치 한 통 주신대", "The grandma at the Noeun market side-dish shop needs weekend help making kimchi. You get a jar"], "need": "kimjang", "thanks": ["그 김치로 찌개 끓였어? 나도 한 숟갈만", "Did you make stew with that kimchi? Save me a spoonful"] },
     { "msg": ["중고 장터에 안 쓰는 거 올려 봐. 의외로 금방 팔려", "Put stuff you don't use on the resale app. It sells fast"], "need": "secondhand", "thanks": ["팔았어? 매너 온도 몇 도야?", "Sold it? What's your manner score?"] }
   ]
