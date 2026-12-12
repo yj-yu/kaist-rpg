@@ -75,6 +75,7 @@
     () => { const rp = K.roboPilot?.state; return rp?.done && chance(.15) ? L("송촌 아이들이 로봇 송이 따라다닌대. 네가 길 짰다며?", "Kids in Songchon follow that robot Songi around. You planned its routes?") : null; },
     () => { const it = K.intern?.state; return it?.stage >= 2 && chance(.15) ? (it.offer ? L("다음 여름 자리 벌써 잡았다며? 부럽다 진짜.", "You already have a seat for next summer? Seriously jealous.") : L("관평 로봇 회사 다닌다며. 점심은 누가 골라?", "Heard you're interning at the Gwanpyeong robot company. Who picks lunch?")) : null; },
     () => { const f = K.firstSnow?.state; return f?.n && chance(.12) ? L("첫눈 오는 날 둘이 만났다며. 다 봤어, 오리들이.", "Heard you two met on the first snow. The ducks saw everything.") : null; },
+    () => { const o = K.observatory?.state, n = o ? Object.keys(o.log || {}).length : 0; return n && chance(.13) ? (o.log.saturn ? L("토성 고리 직접 봤다며? 나도 데려가.", "You saw Saturn's rings yourself? Take me next time.") : L(`천문대 관측 노트 ${n}칸 채웠다며. 다음은 뭐 볼 거야?`, `${n} sights in your observatory log? What's next?`)) : null; },
     () => K.blood?.busToday?.() && chance(.2) ? L("오늘 학생회관 앞에 헌혈 버스 왔더라. 주스 준대.", "The blood bus is by the Student Union today. Free juice.") : null,
     () => { const b = K.blood?.state; return b?.n >= 2 && chance(.12) ? L(`헌혈 ${b.n}번이나 했다며. 팔뚝이 든든하네.`, `${b.n} blood donations? That's a sturdy arm.`) : null; },
     () => { const m = K.movie?.state?.last; return m?.mate && chance(.12) ? L("그 영화 결말 아직도 생각나. 진짜 꿈이었을까?", "Still thinking about that ending. Was it really a dream?") : null; },

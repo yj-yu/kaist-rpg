@@ -1,5 +1,5 @@
 /* campus-invites.js: 📨 친구의 놀자는 연락. 하루 한 번쯤(9~20시) 우정 1단계 이상 친구가 같이 하자고 연락한다:
-   노래방, 빵집, 보문산, 탁구, 네 컷 사진, 보드게임 카페, 영화, 황톳길, 맛집 가운데 그날 할 수 있는 것.
+   노래방, 빵집, 보문산, 탁구, 네 컷 사진, 보드게임 카페, 영화, 황톳길, 맛집, 천문대 가운데 그날 할 수 있는 것.
    - 기한(그날 끝, 빵집은 다음 날 아침까지) 안에 그 친구와 그 활동을 하면 우정 +4, XP 30, 고맙다는 말. 못 가도 벌은 없다("다음에 또 가자").
    - 목표판에 한 줄(장소로 안내). 한 번에 초대 하나.
    이벤트 invite {id, kind}, inviteDone {id, kind}
@@ -24,6 +24,7 @@
     tashu: ["🚲", ["갑천 야경 타슈", "a night Tashu ride"], ["오늘 밤 타슈 타고 갑천 따라 달리자. 다리 불빛 예뻐", "Night Tashu ride along the Gapcheon tonight? The bridge lights are pretty"], ["밤바람 최고였다. 다리 위에서 찍은 사진 보낼게", "That night breeze was perfect. Sending you the bridge photo"], "kaist"],
     movie: ["🎬", ["영화", "a movie"], ["둔산 영화관 갈래? 팝콘은 내가 살게", "Movie in Dunsan? Popcorn's on me"], ["영화 끝나고 수다 떤 게 영화보다 재밌었어", "Chatting after was even better than the movie"], "dunsan-tanbang"],
     barefoot: ["🦶", ["계족산 황톳길", "the clay trail"], ["주말에 계족산 황톳길 맨발로 걸을래? 발이 시원하대", "Barefoot on the Gyejoksan clay trail this weekend? Supposed to feel great"], ["발바닥이 아직도 개운해. 또 가자", "My soles still feel fresh. Let's go again"], "daedeok-songchon"],
+    stars: ["🔭", ["천문대", "the observatory"], ["오늘 밤 맑대. 신성동 천문대 가서 망원경 보자", "Clear skies tonight. Let's hit the Sinseong observatory telescopes"], ["어제 본 거 아직도 눈에 선해. 우주 넓다", "Still seeing it when I close my eyes. Space is big"], "doryong-sinseong"],
     taste: ["🍲", ["대전 맛집", "a Daejeon eatery"], ["오늘 대전 맛집 하나 도장 깨러 가자. 배 비워 와", "Let's knock out one Daejeon taste stamp today. Come hungry"], ["거기 또 가고 싶다. 국물 생각난다", "I want to go back. Still thinking about that broth"], "station-market"],
     pingpong: ["🏓", ["탁구", "ping-pong"], ["스포츠 컴플렉스 탁구 한 판? 지는 사람이 음료수", "Ping-pong at the sports complex? Loser buys drinks"], ["다음엔 진짜 안 봐준다", "Next time I'm not going easy on you"], "N3"]
   };
@@ -45,6 +46,7 @@
       if (K.movie && x >= 10) out.push("movie");
       if (K.barefoot && x >= 9 && x < 14 && (wd() === 0 || wd() === 6) && K.weather?.kind !== "rain") out.push("barefoot");
       if (K.tastes && x >= 11 && x < 19) out.push("taste");
+      if (K.observatory && x >= 15 && x < 21 && wd() !== 1 && (!K.weather || K.weather.kind === "clear")) out.push("stars");
       return out;
     };
     function make(id, kind) {
@@ -72,6 +74,7 @@
     K.on("movie", e => done("movie", [e?.mate]));
     K.on("barefoot", e => done("barefoot", [e?.mate]));
     K.on("taste", e => done("taste", [e?.mate]));
+    K.on("observatory", e => done("stars", [e?.mate]));
     K.on("fountainShow", e => done("fountain", [e?.mate]));
     // 타슈는 같이 탄 사람이 기록되지 않아, 밤(19~24시)에 타면 초대한 친구와 탄 것으로 친다
     K.on("tashuRide", () => { const c = S.cur; if (c?.kind === "tashu" && h() >= 19) done("tashu", [c.id]); });
