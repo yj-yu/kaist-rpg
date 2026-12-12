@@ -4,7 +4,7 @@
    - K.weather = {kind: clear|cloudy|rain|snow, temp(°C), cloud(0~1), wet(0~1, 비 그친 뒤 마름), snow(쌓인 정도 0~1), icon, name()}
    - 화면: 시계 칸에 날씨 아이콘과 기온. 비, 눈이 오면 화면 위에 얇은 2D 캔버스로 빗줄기, 눈송이(WebGL 그리기 호출 없음, 실내에선 안 그림).
    - 처음 비 오는 날 룸메이트가 우산을 빌려준다(가방). 우산 없이 비를 맞고 걸으면 청결이 조금씩 준다. 이벤트 weather {kind, prev}
-   시험 ?weather=clear|cloudy|rain|snow (고정)  끄기 ?weather=0 */
+   API: K.weather.open() 휴대폰 날씨 앱(사흘 예보). 시험 ?weather=clear|cloudy|rain|snow (고정)  끄기 ?weather=0 */
 (() => {
   "use strict";
   const K = window.KRPG; if (!K || /[?&]weather=0\b/.test(location.search)) return;
@@ -91,6 +91,24 @@
       // 우산 없이 비 맞으며 걷기: 게임 시간 대신 실제 초로 조금씩
       if (falling && W.kind === "rain" && !(K.bag?.state?.inv?.umbrella > 0)) { wetAcc += dt || .016; if (wetAcc > 20) { wetAcc = 0; K.life?.add?.("clean", -2); } }
     });
+    // 휴대폰 날씨 앱: 오늘과 다음 이틀, 오전, 오후, 밤
+    let dlg = null;
+    W.open = function () {
+      if (!dlg) { dlg = document.createElement("dialog"); dlg.className = "album"; dlg.id = "weather-app"; document.body.append(dlg); }
+      const el = (tg, x) => { const n = document.createElement(tg); if (x != null) n.textContent = x; return n; };
+      const parts = [el("h2", `${W.icon} ` + L(`지금 ${W.name()}, ${Math.round(W.temp)}°`, `Now: ${W.name()}, ${Math.round(W.temp)}°`))];
+      const c = K.clock?.calendar, WD = [["일", "Sun"], ["월", "Mon"], ["화", "Tue"], ["수", "Wed"], ["목", "Thu"], ["금", "Fri"], ["토", "Sat"]];
+      for (let k = 0; k < 3; k++) {
+        const dd = day() + k, wd = c ? (c.weekday + k) % 7 : 0, m = month();
+        const row = el("p", null); row.style.cssText = "display:flex;gap:10px;align-items:center;margin:6px 0";
+        const lab = el("strong", k === 0 ? L("오늘", "Today") : k === 1 ? L("내일", "Tomorrow") : L(WD[wd][0] + "요일", WD[wd][1])); lab.style.minWidth = "64px"; row.append(lab);
+        for (const [hh, nm] of [[9, ["오전", "AM"]], [15, ["오후", "PM"]], [21, ["밤", "Night"]]]) { const k2 = at(dd, hh, m); row.append(el("span", `${L(...nm)} ${INFO[k2][0]} ${Math.round(FORCE === "snow" ? -3 : tempAt(dd, hh, m))}°`)); }
+        parts.push(row);
+      }
+      parts.push(el("p", L("비, 눈 오는 날엔 조기축구, 산행, 음악분수가 쉬어요.", "Sunday football, hikes and the music fountain take rainy and snowy days off.")));
+      const b = el("button", L("닫기", "Close")); b.type = "button"; b.style.color = "#eef2ff"; b.onclick = () => dlg.close(); const r = document.createElement("div"); r.className = "row"; r.append(b); parts.push(r);
+      dlg.replaceChildren(...parts); if (!dlg.open) dlg.showModal();
+    };
     update(); badge(); setTimeout(badge, 1500);
   });
 })();

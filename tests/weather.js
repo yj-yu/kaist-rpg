@@ -24,6 +24,8 @@ module.exports = async ({ browser, base, out }) => {
   await page.screenshot({ path: `${out}/weather-rain.png` });
   const u = await page.evaluate(() => { KRPG.weather.kind; return { k: KRPG.weather.kind, use: KRPG.bag.use("umbrella") }; });
   if (u.k !== "rain" || u.use !== false) throw Error("rain " + JSON.stringify(u));
+  const app = await page.evaluate(() => { KRPG.weather.open(); const d = document.querySelector("#weather-app"); return d && d.open ? d.querySelectorAll("p").length : 0; });
+  if (app < 3) throw Error("weather app " + app);
   await page.close();
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true, kinds: r.kinds };

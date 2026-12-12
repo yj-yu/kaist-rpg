@@ -13,6 +13,7 @@
       ["map", "🗺️", ["지도", "Map"], () => K.gwanakUI?.openMap?.()],
       ["bus", "🚌", ["버스", "Bus"], () => K.transit?.open?.()],
       ["city", "🚏", ["시내 놀거리", "City fun"], () => K.cityHub?.open?.()],
+      ["weather", "🌦️", ["날씨", "Weather"], () => K.weather?.open?.()],
       ["chat", "💬", ["단톡", "Chats"], () => K.regulars?.open?.()],
       ["bonds", "🤝", ["인맥", "Friends"], () => K.bonds?.open?.()],
       ["town", "🏘️", ["이웃", "Neighbors"], () => K.townfolk?.open?.()],
