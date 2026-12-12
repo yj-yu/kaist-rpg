@@ -1116,7 +1116,21 @@
     ['w',0,8.87],['d',8.87,10.73],['w',10.73,15.7]],
     [[6.29,8.03],[9.03,10.54,0,1],[11.46,13.36]],{gh:3.42,base:'#636265',sill:.34,head:.75,glass:'#758d8e',pane:1.7,
       extra({e,U,span},g){
+        // Horizontal courses stop at the stair glazing. Exclude openings.
+        for(const y of [g.gh,g.gh+2.85]){
+          for(const dy of [.32,.83,1.36,1.94,2.48]){
+            const pieces=dy<.96||dy>2.14 ? [[5.5,8.95],[10.63,15.67]]
+              : [[5.5,6.2],[8.12,8.95],[10.63,11.37],[13.45,15.67]];
+            for(const [a,b] of pieces)e.quad(...span(a,b),y+dy,y+dy+.026,.015,'#78797c','stone');
+          }
+        }
         for(const y of [.22,3.37])ledge(e,0,e.len,y,.085,.135,'#424247');
+        for(const x of [8.69,10.94]){
+          e.box(U(x),2.54,.055,.28,.19,.042,'#d7d5cf','metal');
+          e.box(U(x),2.58,.063,.2,.07,.02,'#47506a','paint');
+        }
+        for(const x of [6.29,7.99,11.46,13.36])
+          e.box(U(x),3.15,.19,.115,.095,.17,'#dad9d4','metal');
         wallSign(e,...span(8.87,10.73),2.91,.78,'아 람 빌','#211e1b','#e7c479');
         wallSign(e,...span(8.4,8.81),2,.32,'27','#2a468c','#ffffff');
         for(const x of [8.95,10.61])e.box(U(x),g.gh,.11,.14,5.7,.18,'#353638','metal');
