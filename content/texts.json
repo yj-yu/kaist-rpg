@@ -52,6 +52,8 @@
     { "msg": ["유성 온천 거리에 코인 노래방 생겼대. 저녁에 같이 가자", "There's a coin karaoke on the Yuseong hot spring street. Let's go some evening"], "need": "karaoke", "thanks": ["목 괜찮아? 나 아직도 그 노래 귀에 맴돌아", "How's your voice? That song is still stuck in my head"] },
     { "msg": ["주말에 보문산 한 번 올라 봐. 산성에서 보는 대전 시내가 끝내줘", "Climb Bomunsan some weekend. The view of Daejeon from the fortress is amazing"], "need": "hike", "thanks": ["다리 후들거리지? 그래도 위에서 보니까 좋았지?", "Legs shaking? Worth it for the view, right?"] },
     { "msg": ["스포츠 컴플렉스에 탁구대 비어 있더라. 한 판 쳐 봐", "The ping-pong tables at the sports complex are free. Go play a game"], "need": "pingpong", "thanks": ["탁구 쳤어? 다음엔 나랑도 붙자", "You played? Next time take me on"] },
+    { "msg": ["둔산에 네 컷 사진관 있잖아. 우리 아직 같이 찍은 사진이 없어", "There's a photo booth in Dunsan. We don't have a single photo together yet"], "need": "photoBooth", "thanks": ["사진 배경화면으로 해 놨어. 내 표정 진짜 웃기다", "Set the strip as my wallpaper. My face is hilarious"] },
+    { "msg": ["은행동 빵집 아침 알바 구한대. 빵 냄새 맡으면서 돈 버는 거 어때?", "The Eunhaeng-dong bakery needs morning help. Get paid to smell bread?"], "need": "bakeryJob", "thanks": ["아침부터 빵 냄새 맡았다며? 부럽다. 남는 빵은 없었어?", "Smelling bread all morning? Jealous. Any leftovers?"] },
     { "msg": ["중고 장터에 안 쓰는 거 올려 봐. 의외로 금방 팔려", "Put stuff you don't use on the resale app. It sells fast"], "need": "secondhand", "thanks": ["팔았어? 매너 온도 몇 도야?", "Sold it? What's your manner score?"] }
   ]
 }
