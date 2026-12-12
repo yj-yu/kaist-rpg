@@ -84,6 +84,7 @@
     ON("newYearSun", e => e.ids, () => "새해 첫 해 같이 봄. 소원 빌어 줬는데 딱 맞았다", () => "Watched the first sunrise of the year together. They wished for exactly the right thing", "🌅"),
     ON("hoodParty", e => e.ids, () => "친구 따라 동네 잔치 감. 할머니들이 계속 밥 더 주심", () => "Tagged along to a block party. The grandmas kept refilling my plate", "🏮"),
     ON("muralDone", e => e.ids, () => "골목 벽화 칠하러 감. 옷에 노란 물감 묻었는데 기분 좋음", () => "Helped paint an alley mural. Yellow paint on my clothes, zero regrets", "🎨"),
+    ON("diaryDone", e => [e.id], () => "교환일기 한 권 다 씀. 초등학생 때보다 글씨 더 못 씀", () => "Filled a whole exchange diary. My handwriting is worse than in grade school", "📔"),
     ON("storytimeDone", e => e.ids, () => "작은도서관 그림책 시간 도우미 함. 부엉이 소리 내다 목 쉼", () => "Helped at library storytime. Lost my voice doing owl hoots", "🧸"),
     ON("otterDone", e => e.ids, () => "갑천 수달 설명회 따라감. 친구가 말 잘해서 조명 바뀜", () => "Went to the Gapcheon otter meeting. My friend talked them into changing the lights", "🦦"),
     ON("skate", e => e.mate, e => e.ms === 0 ? "빙상장에서 친구 손 잡고 버팀. 내가 넘어질 뻔" : "빙상장 감. 넘어진 횟수는 비밀", e => e.ms === 0 ? "Held a friend up at the ice rink. Nearly went down myself" : "Went skating. Number of falls: classified", "⛸️"),

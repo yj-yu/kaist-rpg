@@ -20,7 +20,8 @@
     gift: ["🎁", ["좋아하는 선물", "Favorite gift"]],
     home: ["🏘️", ["사는 동네", "Neighborhood"]],
     wish: ["🌅", ["새해 소원", "New Year wish"]],
-    fun: ["🏮", ["잔치에서 좋아하는 것", "Party favorite"]]
+    fun: ["🏮", ["잔치에서 좋아하는 것", "Party favorite"]],
+    diary: ["📔", ["일기 주제", "Diary topic"]]
   };
   const KK = Object.keys(KEYS);
   let S = { f: {}, full: {} };
@@ -40,6 +41,7 @@
       home: v => K.transit?.nameOf?.(v) || v,
       wish: v => P([["💪 건강", "💪 Health"], ["📚 시험 잘 보기", "📚 Acing exams"], ["🍀 행복", "🍀 Happiness"]][v] || [String(v), String(v)]),
       fun: v => P({ yut: ["🎲 윷놀이", "🎲 Yut nori"], song: ["🎤 노래자랑", "🎤 Singing contest"], talk: ["🪑 평상 수다", "🪑 Bench chats"] }[v] || [v, v]),
+      diary: v => { const T = K.diary?.TOPICS?.[v]; return T ? `${T[0]} ${P(T[1])}` : String(v); },
       gift: v => { const G = K.bonds?.GIFTS?.[v]; return G ? `${G[0]} ${P(G[1])}` : v; }
     };
     const MOVIE_G = { action: ["💥 액션", "💥 Action"], romance: ["💌 로맨스", "💌 Romance"], horror: ["👻 공포", "👻 Horror"], anim: ["🐥 애니메이션", "🐥 Animation"], docu: ["🎥 다큐멘터리", "🎥 Documentary"] };
@@ -62,6 +64,7 @@
       return true;
     }
     // 같이 한 일에서 배우기
+    K.on("diaryWrite", e => { if (e?.fav) learn(e.id, "diary", e.topic); });
     K.on("newYearSun", e => { for (const id of e?.ids || []) if (K.newYear?.favWish) learn(id, "wish", K.newYear.favWish(id)); });
     K.on("hoodParty", e => { for (const id of e?.ids || []) if (K.hoodParty?.favFun) learn(id, "fun", K.hoodParty.favFun(id)); });
     K.on("taste", e => { if (!e?.mate || !K.tastes) return; const D = K.tastes.DISHES[e.dish]; if (!D || D[3] <= 0) return; learn(e.mate, "spicy", e.liked ? !!D[4] : !D[4]); });
