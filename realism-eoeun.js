@@ -1188,12 +1188,34 @@
             c.face([rib(x,0),rib(x+.055,0),rib(x+.055,1/12),rib(x,1/12)],'#598693','metal');
           }
           // Covered walkway and its slim posts along the left-hand bays.
-          for(const u of [7,11,15,19,23])e.box(U(u),0,2.36,.11,2.8,.11,'#59606a','metal');
+          // Estimate the base plates from the canopy width. Anchor each
+          // post on the actual local grade rather than a single flat datum.
+          for(const u of [7,11,15,19,23]){
+            const [x,,z]=e.at(U(u),0,2.305);
+            const base=c.walkAt(x,z);
+            e.box(U(u),base,2.45,.29,.105,.29,'#90877e','stone');
+            e.box(U(u),base+.1,2.36,.11,2.7-base,.11,'#59606a','metal');
+            e.box(U(u),2.66,2.4,.19,.14,.42,'#454952','metal');
+            for(const side of [-1,1]){
+              const p=(a,h)=>e.at(U(u+a*side),h,2.33);
+              c.face([p(.05,2.35),p(.05,2.43),p(.46,2.8),p(.37,2.8)],'#636a74','metal');
+            }
+          }
           e.box(U(15),2.8,2.43,16.3,.13,2.43,'#596879','metal');
           // Rounded leading edge above the access path. Its radius is inferred.
-          const canopy=(u,j)=>e.at(U(u),2.8+.22*Math.sin(j*Math.PI/8),2.43+.24*Math.cos(j*Math.PI/8));
+          const canopy=(u,j,r=0)=>e.at(U(u),2.8+(.22+r)*Math.sin(j*Math.PI/8),2.43+(.24+r)*Math.cos(j*Math.PI/8));
+          c.face([e.at(U(7),2.935,0),e.at(U(23),2.935,0),canopy(23,4),canopy(7,4)],'#637587','metal');
           for(let j=0;j<4;j++)c.face([canopy(7,j),canopy(23,j),canopy(23,j+1),canopy(7,j+1)],'#637587','metal');
-          for(let u=7;u<=23;u+=1)e.box(U(u),2.94,2.43,.045,.045,2.43,'#969ea6','metal');
+          // Thin folded seams lie on the roof and wrap around the nose.
+          // No hidden underside or rear end cap for each separate strip.
+          for(let u=7;u<=23;u++){
+            const edge=(x,d)=>e.at(U(x),2.943+.085*d/2.43,d);
+            c.face([edge(u-.022,0),edge(u+.022,0),edge(u+.022,2.43),edge(u-.022,2.43)],'#969ea6','metal');
+            for(let j=0;j<4;j++){
+              const lip=(x,k)=>canopy(x,k,.008);
+              c.face([lip(u-.022,j),lip(u+.022,j),lip(u+.022,j+1),lip(u-.022,j+1)],'#95a3ad','metal');
+            }
+          }
         }
         // Surveyed street fence, estimated setback and post spacing.
         const end=gym ? 42 : 42.5, start=gym ? 6 : 20.5, setback=gym ? 7.3 : 8.8;
@@ -1415,6 +1437,23 @@
           c.face([[-.096,1.58],[.096,1.58],[.132,1.98],[-.132,1.98]].map(([x,y])=>e.at(U(u+x),y,.031)),cup,'paint');
           e.quad(...span(u-.15,u+.15),1.98,2.04,.04,'#ede6dc','paint');
           e.quad(...span(u-.19,u+.19),1.4,1.48,.04,'#f0e9d9','paint');
+        }
+        // Retain the surveyed widths and legible menu faces. Infer the
+        // mounting rails, metal jambs and panel joints on the two piers.
+        for(const [a,b] of [[.02,.86],[3.78,4.61]]){
+          for(let i=1;i<=5;i++){
+            const y=i*.52;
+            e.quad(...span(a,b),y,y+.016,.019,'#603677','paint');
+          }
+          const x=a<1 ? b : a;
+          e.box(U(x),.02,.089,.069,3.12,.16,'#563166','metal');
+          ledge(e,...span(a,b),.04,.19,.073,'#514456');
+        }
+        for(const h of [1.24,2.27])ledge(e,...span(.92,3.72),h,.036,.068,'#59465b',true);
+        for(let j=0;j<4;j++){
+          const u=1.29+j*.69;
+          for(const dx of [-.19,.19])e.quad(...span(u+dx-.014,u+dx+.014),1.268,2.27,.012,'#857788','metal');
+          e.quad(...span(u-.245,u+.245),2.124,2.154,.036,'#e9dfd3','paint');
         }
         for(const h of [1.07,2.42,2.58,2.74,2.9])e.quad(...span(.86,3.78),h,h+.044,.055,'#ae8ac8','metal');
       }});
