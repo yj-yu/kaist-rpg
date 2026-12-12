@@ -1,0 +1,51 @@
+name: Build the public Daejeon map
+description: Install source-verified chunks alongside the checked-in city entry and attribution.
+runs:
+  using: composite
+  steps:
+    - name: Restore generated city files
+      id: city-cache
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/daejeon-pages-source
+        key: daejeon-1bead1e4679fa0e8941d913acea26faf318873a3-65e8ae787166909bc82e50c3695ea7812ad87707-${{ hashFiles('tools/prepare_daejeon_pages.py', '.github/actions/build-daejeon-pages/action.yml') }}
+    - name: Fetch the verified source decoder
+      if: steps.city-cache.outputs.cache-hit != 'true'
+      uses: actions/checkout@v4
+      with:
+        ref: 65e8ae787166909bc82e50c3695ea7812ad87707
+        path: .daejeon-build/decoder
+        sparse-checkout: |
+          /tools/import_daejeon_chunks.py
+          /tools/audit_daejeon_chunks.py
+        sparse-checkout-cone-mode: false
+        persist-credentials: false
+    - name: Fetch the 18 Korean source macros
+      if: steps.city-cache.outputs.cache-hit != 'true'
+      uses: actions/checkout@v4
+      with:
+        repository: yj-yu/koreaworld-rpg
+        ref: 1bead1e4679fa0e8941d913acea26faf318873a3
+        path: .daejeon-build/source
+        sparse-checkout: |
+          /public/korea/m_[123]_[789].bin
+          /public/korea/r_[123]_[789].bin
+        sparse-checkout-cone-mode: false
+        persist-credentials: false
+    - name: Generate and audit the full dataset on a cache miss
+      if: steps.city-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        decoded="$RUNNER_TEMP/daejeon-pages-source"
+        python .daejeon-build/decoder/tools/import_daejeon_chunks.py .daejeon-build/source --workers 12 --output "$decoded"
+        python .daejeon-build/decoder/tools/audit_daejeon_chunks.py "$decoded"
+    - name: Verify the archive fingerprint and install static files
+      shell: bash
+      run: |
+        python tools/prepare_daejeon_pages.py "$RUNNER_TEMP/daejeon-pages-source" content/daejeon
+        node tests/daejeon-terrain.test.cjs
+    - name: Exclude source checkouts from the public site
+      if: always()
+      shell: bash
+      run: rm -rf .daejeon-build

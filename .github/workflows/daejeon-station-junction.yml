@@ -1,0 +1,43 @@
+name: Daejeon Station junction walk
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/daejeon-station-junction.yml'
+      - 'data/daejeon/station-junction-walk.json'
+      - 'data/daejeon/priority-regions.geojson'
+      - 'content/daejeon/chunks/**'
+      - 'content/daejeon/manifest.json'
+      - 'content/city/daejeon-dem.bin.gz'
+      - 'tools/build_daejeon_destinations.py'
+      - 'tools/check_daejeon_route_ground.cjs'
+      - 'tools/check_daejeon_station_junction.py'
+      - 'tests/daejeon-station-junction.js'
+      - 'tests/daejeon-destination-walks.js'
+      - 'daejeon-city-*.js'
+      - 'daejeon-terrain.js'
+      - 'player.js'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild both turns from the source preview
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-gdal
+          /usr/bin/python3 tools/check_daejeon_station_junction.py content/daejeon > "$RUNNER_TEMP/junction.json"
+          diff -u data/daejeon/station-junction-walk.json "$RUNNER_TEMP/junction.json"
+      - name: Walk both turns in Chromium
+        env:
+          DAEJEON_CITY_DATA: content/daejeon
+        run: |
+          npm install --no-save playwright@1.58.2
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
+          node tests/run.js tests/daejeon-station-junction.js "$RUNNER_TEMP/junction-walk"

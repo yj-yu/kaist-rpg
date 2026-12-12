@@ -1,0 +1,28 @@
+{
+  "clubs": [
+    { "id": "astro", "ic": "🔭", "n": "별바라기", "en": "Stargazers", "d": ["천체 관측 동아리. 맑은 밤이면 노천극장 쪽으로 망원경을 메고 간다.", "Astronomy club. On clear nights they haul telescopes toward the open-air theater."], "b": "N13", "wd": 2, "h": 20, "act": "stargaze", "mt": "daedeok-songchon",
+      "mates": [["망원경 담당 서윤", "Telescope keeper Seoyun"], ["성도 외우는 도현", "Star-chart memorizer Dohyun"], ["졸린 회계 하람", "Sleepy treasurer Haram"]],
+      "lines": [["오늘 구름 예보 봤어? 우리 동아리는 기상청보다 하늘을 더 자주 봐.", "Did you check the cloud forecast? We look at the sky more than the weather service does."], ["렌즈 닦는 천은 절대 옷소매가 아니야. 신입 때 다들 한 번씩 혼나.", "The lens cloth is never your sleeve. Every newbie gets scolded once."], ["별은 안 보여도 모임은 한다. 그게 우리 전통이야.", "No stars? We still meet. That's tradition."]],
+      "mtStory": [["송촌 쪽 언덕에서 밤새 별을 봤다. 새벽에 누가 끓인 라면이 그날 제일 밝게 빛났다.", "We watched stars all night on a hill near Songchon. At dawn, someone's cup ramen shone brightest of all."]] },
+    { "id": "band", "ic": "🎸", "n": "소리샘", "en": "Soundspring", "d": ["밴드 동아리. 합주실 문틈으로 늘 드럼 소리가 샌다.", "Band club. Drum beats always leak through the practice-room door."], "b": "N13-1", "wd": 4, "h": 19, "act": "busk", "mt": "dunsan-tanbang",
+      "mates": [["드럼 치는 지후", "Drummer Jihu"], ["가사 쓰는 윤서", "Lyricist Yunseo"], ["앰프 고치는 태오", "Amp fixer Taeo"]],
+      "lines": [["박자 놓쳐도 괜찮아. 다 같이 틀리면 그게 편곡이야.", "Lost the beat? Fine. If we all miss it together, it's an arrangement."], ["축제 무대까지 몇 주 남았지? 아, 세지 말자.", "How many weeks till the festival stage? Actually, don't count."], ["합주실 예약표가 우리 동아리 최고 권력이야.", "The practice-room booking sheet holds all the real power here."]],
+      "mtStory": [["둔산동 연습실을 빌려 밤새 합주했다. 마지막 곡에서 처음으로 다 같이 끝이 맞았다.", "We rented a studio in Dunsan and jammed all night. On the last song, we finally ended together."]] },
+    { "id": "robot", "ic": "🤖", "n": "로봇공방", "en": "Robot Workshop", "d": ["로봇 만드는 동아리. 대회 전날 납땜 냄새가 복도까지 난다.", "Robot-building club. The night before a competition, the hallway smells of solder."], "b": "N12", "wd": 3, "h": 18, "act": "labGame", "mt": "doryong-sinseong",
+      "mates": [["납땜 장인 민재", "Solder master Minjae"], ["코드 고치는 소율", "Debugger Soyul"], ["부품 모으는 건우", "Parts hoarder Gunwoo"]],
+      "lines": [["로봇이 안 움직이면 일단 전원부터. 이게 우리 동아리 첫 번째 계명이야.", "If the robot won't move, check the power first. That's our first commandment."], ["부품 상자는 정리하면 오히려 못 찾아.", "Organize the parts box and nobody can find anything."], ["대회는 떨어져도 만든 건 남잖아.", "Even if we lose, what we built stays."]],
+      "mtStory": [["연구단지 과학관 견학을 갔다. 전시된 로봇 앞에서 다들 '우리 것도 저 정도는...'이라며 한참 서 있었다.", "We toured the science center in the research park. Everyone stood in front of the robots muttering, 'ours could almost...'"]] },
+    { "id": "hike", "ic": "⛰️", "n": "산바람", "en": "Mountain Breeze", "d": ["등산 동아리. 주말 아침 일찍 정문 앞에 등산화들이 모인다.", "Hiking club. Early weekend mornings, hiking boots gather at the main gate."], "b": "N3", "wd": 6, "h": 8, "act": "rallyDone", "mt": "daeheung-eunhaeng-seonhwa",
+      "mates": [["앞장서는 하진", "Trail leader Hajin"], ["간식 챙기는 예린", "Snack keeper Yerin"], ["늘 맨 뒤 은호", "Always-last Eunho"]],
+      "lines": [["정상은 덤이야. 진짜는 내려와서 먹는 국밥.", "The summit is a bonus. The real goal is the soup afterward."], ["물은 생각보다 두 배 챙겨.", "Pack twice the water you think you need."], ["맨 뒤에서 걸으면 경치가 제일 오래 보여.", "Walk at the back and you get the view the longest."]],
+      "mtStory": [["대흥동에서 보문산 쪽으로 걸었다. 내려와서 먹은 칼국수가 등산보다 더 오래 기억에 남았다.", "We walked from Daeheung toward Bomunsan. The noodles afterward stuck in memory longer than the hike."]] },
+    { "id": "food", "ic": "🍳", "n": "한솥", "en": "One Pot", "d": ["요리 동아리. 기숙사 공용 부엌에서 냄새로 홍보한다.", "Cooking club. They advertise by smell in the dorm kitchen."], "b": "W2", "wd": 5, "h": 18, "act": "regularMeal", "mt": "station-market",
+      "mates": [["칼질 빠른 수아", "Quick-knife Sua"], ["간 보는 준서", "Taste-tester Junseo"], ["설거지 담당 다온", "Dishwasher Daon"]],
+      "lines": [["레시피는 참고용이야. 소금은 마음으로 넣어.", "Recipes are a suggestion. Salt goes in by feel."], ["오늘 메뉴는 냉장고가 정해.", "Tonight the fridge decides the menu."], ["설거지까지가 요리야. 다온이가 늘 하는 말.", "Washing up is part of cooking. Daon always says that."]],
+      "mtStory": [["대전역 앞 시장에서 장을 보고 다 같이 칼국수를 끓였다. 육수 비율로 한 시간 토론했다.", "We shopped at the market by Daejeon Station and made noodle soup together. We debated broth ratios for an hour."]] },
+    { "id": "board", "ic": "🎲", "n": "주사위굴림", "en": "Dice Rollers", "d": ["보드게임 동아리. 규칙 설명이 게임보다 길 때가 많다.", "Board game club. The rules explanation often outlasts the game."], "b": "E9", "wd": 1, "h": 19, "act": "chosung", "mt": "yuseong-center",
+      "mates": [["규칙 읽어 주는 시온", "Rule-reader Sion"], ["늘 지는 라온", "Always-loses Raon"], ["새 게임 사 오는 채원", "New-game buyer Chaewon"]],
+      "lines": [["이번 판은 진짜 짧아. 규칙만 20분이야.", "This one's really short. The rules are only twenty minutes."], ["진 사람이 다음 게임 고르기. 그래서 라온이가 늘 고른다.", "Loser picks the next game. That's why Raon always picks."], ["주사위 운도 실력이야. 아니 그건 아니다.", "Dice luck is skill too. No, wait, it isn't."]],
+      "mtStory": [["유성 보드게임 카페를 하루 빌렸다. 마지막 판은 새벽 두 시에 끝났고 승자는 아무도 기억하지 못했다.", "We rented a board game cafe in Yuseong for a day. The last game ended at 2am and nobody remembers who won."]] }
+  ]
+}

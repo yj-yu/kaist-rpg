@@ -1,0 +1,33 @@
+name: Campus police vehicle theft controls
+on:
+  pull_request:
+    paths:
+      - 'vehicles.js'
+      - 'wanted.js'
+      - 'player.js'
+      - 'fleet-adapter.js'
+      - 'tests/police-theft-controls.js'
+      - '.github/workflows/campus-police-theft.yml'
+permissions:
+  contents: read
+jobs:
+  controls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.58.2
+      - name: Steal an occupied patrol car with keyboard and touch controls
+        run: |
+          export PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH="$(command -v google-chrome)"
+          test -x "$PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"
+          node tests/run.js tests/police-theft-controls.js /tmp/police-theft
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: police-theft-controls
+          path: /tmp/police-theft/*.png
+          retention-days: 7

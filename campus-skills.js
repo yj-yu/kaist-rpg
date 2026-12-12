@@ -1,0 +1,104 @@
+/* campus-skills.js: 📊 능력치와 스킬. 하는 일에 따라 네 능력치가 자라고, 레벨업으로 받은 스킬 포인트로 스킬을 배운다.
+   - 🧠 지력(강의, 쪽지시험, 연구실 놀이, 초성 퀴즈, 알바), 💪 체력(낚시, 랠리, 나들이, 걸은 거리), 💬 매력(대화, 선물, 밥 약속, 길 안내), 🎨 감성(사진, 별, 버스킹, 괴담, 라디오, 기념품).
+     능력치 단계 = floor(sqrt(점수 / 10)).
+   - 스킬 포인트 = 레벨 - 1 - 쓴 포인트. 스킬 12개(가지마다 셋), 배우려면 그 능력치 단계(1, 3, 6)가 필요하다.
+   - 효과는 bonus(key)로 낸다. K.bag.bonus가 이것을 더한다(xp, gig, bond, fare, shop). regen(체력 회복)과 fam(단골 친숙도)은 여기서 직접.
+   저장 localStorage "kaist.skills.v1" {st:{int,str,cha,art}, learned:{}, walk}
+   이벤트 "statUp" {k, lv}, "skillLearn" {id}.  API: KRPG.skills = {open, stat(k), statLv(k), points(), learn(id), has(id), bonus(key), SKILLS, state}  끄기: ?skills=0 */
+(function () {
+  "use strict";
+  if (/[?&]skills=0\b/.test(location.search)) return;
+  const K = window.KRPG, L = (a, b) => I18N.L(a, b), P = a => L(a[0], a[1]);
+  const KEY = "kaist.skills.v1";
+  let S = { st: { int: 0, str: 0, cha: 0, art: 0 }, learned: {}, walk: 0 };
+  try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) S = { ...S, ...s, st: { ...S.st, ...(s.st || {}) }, learned: s.learned || {} }; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const STATS = { int: ["🧠", ["지력", "Intellect"], "#6fb3d1"], str: ["💪", ["체력", "Stamina"], "#e07a5f"], cha: ["💬", ["매력", "Charm"], "#f2cc8f"], art: ["🎨", ["감성", "Sensibility"], "#b388eb"] };
+  const GAIN = {
+    lecture: ["int", 4], lectureQuiz: ["int", 10], exam: ["int", 12], labGame: ["int", 6], chosungRight: ["int", 2], gig: ["int", 3],
+    fishCatch: ["str", 3], rallyDone: ["str", 12], viewStamp: ["str", 8], bikeRide: ["str", 4], rivalDuel: ["str", 4], outingStep: ["str", 3], busk: ["art", 5],
+    pedTalk: ["cha", 2], specialTalk: ["cha", 2], bondGift: ["cha", 4], regularMeal: ["cha", 6], askWay: ["cha", 3], bondScene: ["cha", 8], busScene: ["cha", 3], weekendMeet: ["cha", 4], textReply: ["cha", 1], textHelp: ["cha", 5], clubMeet: ["cha", 5], roommateNight: ["cha", 2], townfolkIntro: ["cha", 10], spatResolved: ["cha", 6], friendStory: ["art", 10], townVisit: ["cha", 4], cityFest: ["art", 6], taxiTalk: ["cha", 2], escort: ["cha", 5], mentee: ["int", 3], gathering: ["cha", 8], noteDelivered: ["cha", 3], cardDuel: ["int", 3], bookChapter: ["int", 2], teamProject: ["cha", 8], busRally: ["str", 10], roomVisit: ["cha", 4], roomBuy: ["art", 2], urpPoster: ["int", 15], bookTalk: ["cha", 4], friendWeb: ["cha", 8], sosDone: ["str", 6], courierDone: ["str", 4], dropBy: ["cha", 2], reconcile: ["cha", 10], meetupJoin: ["cha", 3], menteeEnd: ["cha", 20], roommateChapter: ["art", 8], clubMT: ["str", 10], marketBuy: ["cha", 2], shopVisit: ["cha", 1], birthdayWish: ["cha", 5], townfolk: ["cha", 5], hangout: ["cha", 8],
+    photoContest: ["art", 6], stargaze: ["art", 5], legend: ["art", 5], radioRead: ["art", 4], souvenir: ["art", 4], foodStamp: ["art", 3], tourStop: ["art", 3], sitcomEnd: ["art", 2]
+  };
+  const SKILLS = [
+    { id: "speedread", k: "int", need: 1, ic: "📖", n: ["속독", "Speed Reading"], fx: { xp: 0.05 }, d: ["모든 XP +5%", "+5% all XP"] },
+    { id: "scholar", k: "int", need: 3, ic: "🎓", n: ["장학생", "Scholar"], fx: { gig: 0.1 }, d: ["알바 수입 +10%", "+10% job pay"] },
+    { id: "polymath", k: "int", need: 6, ic: "🧩", n: ["박학다식", "Polymath"], fx: { xp: 0.05 }, d: ["모든 XP +5% 더", "Another +5% all XP"] },
+    { id: "recover", k: "str", need: 1, ic: "❤️‍🩹", n: ["회복력", "Recovery"], fx: { regen: 1 }, d: ["싸우지 않을 때 체력이 천천히 찬다", "Slowly regain HP out of combat"] },
+    { id: "rider", k: "str", need: 3, ic: "🚌", n: ["버스 손잡이 달인", "Bus Pro"], fx: { fare: 0.1 }, d: ["버스 요금 -10%", "-10% bus fare"] },
+    { id: "ironman", k: "str", need: 6, ic: "🏅", n: ["철인", "Iron Body"], fx: { regen: 2 }, d: ["체력이 더 빨리 찬다", "Regain HP faster"] },
+    { id: "smalltalk", k: "cha", need: 1, ic: "🗨️", n: ["말솜씨", "Small Talk"], fx: { bond: 2 }, d: ["선물할 때 우정 +2", "+2 friendship per gift"] },
+    { id: "insider", k: "cha", need: 3, ic: "🌟", n: ["인싸", "Social Butterfly"], fx: { fam: 1 }, d: ["단골 얼굴과 하루 첫 대화에 친숙도 +1 더", "+1 extra familiarity on the day's first chat"] },
+    { id: "moodmaker", k: "cha", need: 6, ic: "🎉", n: ["분위기 메이커", "Mood Maker"], fx: { bond: 3 }, d: ["선물할 때 우정 +3 더", "Another +3 friendship per gift"] },
+    { id: "haggle", k: "art", need: 1, ic: "🏷️", n: ["흥정", "Haggling"], fx: { shop: 0.1 }, d: ["가게 물건 10% 싸게", "10% off at shops"] },
+    { id: "traveler", k: "art", need: 3, ic: "🧭", n: ["여행가", "Traveler"], fx: { fare: 0.2 }, d: ["버스 요금 -20%", "-20% bus fare"] },
+    { id: "romantic", k: "art", need: 6, ic: "🌙", n: ["낭만파", "Romantic"], fx: { xp: 0.05 }, d: ["모든 XP +5%", "+5% all XP"] }
+  ];
+
+  K.onBuilt(function () {
+    const statLv = k => Math.floor(Math.sqrt((S.st[k] || 0) / 10));
+    const lvNow = () => K.rpg?.levelOf ? K.rpg.levelOf(K.rpg.state.xp) : 1;
+    const spent = () => Object.keys(S.learned).length;
+    const points = () => Math.max(0, lvNow() - 1 - spent());
+    const has = id => !!S.learned[id];
+    function bonus(key) { let b = 0; for (const s of SKILLS) if (S.learned[s.id] && s.fx[key]) b += s.fx[key]; return b; }
+    function gain(k, n) {
+      const lv0 = statLv(k); S.st[k] = (S.st[k] || 0) + n; save();
+      const lv = statLv(k);
+      if (lv > lv0) { K.toast?.(`${STATS[k][0]} ` + L(`${STATS[k][1][0]} ${lv}단계!`, `${STATS[k][1][1]} level ${lv}!`) + (SKILLS.some(s => s.k === k && s.need === lv) ? L(" 새 스킬을 배울 수 있어요 (📊)", " A new skill is available (📊)") : "")); K.emit("statUp", { k, lv }); }
+    }
+    for (const [ev, [k, n]] of Object.entries(GAIN)) K.on(ev, e => { if (ev === "labGame" && !e?.pass) return gain(k, 2); if (ev === "askWay" && !e?.ok) return; gain(k, n); });
+    K.on("levelup", () => { if (points() > 0) K.toast?.("📊 " + L(`스킬 포인트 ${points()}개가 있어요.`, `You have ${points()} skill point(s).`)); });
+    // 걸은 거리: 200m마다 체력 +1
+    let last = null, wAcc = 0, regenAcc = 0;
+    K.onFrame(dt => {
+      const p = K.player?.pos; if (!p) return;
+      if ((wAcc += dt) >= 1) {
+        wAcc = 0;
+        if (last && !K.vehicles?.active) { const d = Math.hypot(p.x - last.x, p.z - last.z); if (d < 30) { S.walk += d; if (S.walk >= 200) { S.walk -= 200; gain("str", 1); } } }
+        last = { x: p.x, z: p.z };
+      }
+      const rg = bonus("regen"); const C = K.combat;
+      if (rg && C && C.hp > 0 && C.hp < (C.maxHp || 100) && !C.reacting && (regenAcc += dt) >= 4) { regenAcc = 0; C.applyHealth(Math.min(C.maxHp || 100, C.hp + 2 * rg)); }
+    });
+    function learn(id) {
+      const s = SKILLS.find(x => x.id === id); if (!s || has(id)) return false;
+      if (points() < 1 || statLv(s.k) < s.need) return false;
+      S.learned[id] = Date.now(); save();
+      K.toast?.(`${s.ic} ` + L(`스킬 습득: ${s.n[0]}. ${s.d[0]}`, `Skill learned: ${s.n[1]}. ${s.d[1]}`), true);
+      K.emit("skillLearn", { id }); return true;
+    }
+
+    let dialog = null;
+    const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+    const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; return b; };
+    const css = document.createElement("style");
+    css.textContent = "#skills .sub{color:#9fb3c8;font-size:13px;margin:4px 0}#skills .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#skills .stat{background:#0f1724;border-radius:10px;padding:8px 10px;font-size:14px}#skills .bar{height:6px;border-radius:3px;background:#33415c;margin-top:5px;overflow:hidden}#skills .bar i{display:block;height:100%}#skills .tree{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#skills .tree div{background:#1d2a3e;border-radius:10px;padding:7px;font-size:12px;line-height:1.4;display:flex;flex-direction:column;gap:4px}#skills .tree div.on{outline:2px solid #f6c453}#skills .tree div.lock{opacity:.5}#skills .tree b{font-size:13px}#skills .tree button{font-size:12px;padding:3px 6px}@media(max-width:600px){#skills .tree{grid-template-columns:1fr 1fr}}";
+    document.head.append(css);
+    function open() {
+      if (!dialog) { dialog = el("dialog", "album"); dialog.id = "skills"; dialog.setAttribute("aria-labelledby", "skills-title"); dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); }); document.body.append(dialog); }
+      const h = el("h2", null, "📊 " + L("능력치와 스킬", "Stats and Skills")); h.id = "skills-title";
+      const parts = [h, el("p", "sub", L(`레벨 ${lvNow()}, 스킬 포인트 ${points()}. 레벨이 오를 때마다 1점. 능력치는 하는 일에 따라 자라요.`, `Level ${lvNow()}, ${points()} skill point(s). One per level up. Stats grow with what you do.`))];
+      const st = el("div", "stats");
+      for (const [k, s] of Object.entries(STATS)) {
+        const lv = statLv(k), lo = lv * lv * 10, hi = (lv + 1) * (lv + 1) * 10, d = el("div", "stat"), bar = el("div", "bar"), f = el("i");
+        f.style.width = Math.min(100, ((S.st[k] || 0) - lo) / (hi - lo) * 100) + "%"; f.style.background = s[2]; bar.append(f);
+        d.append(el("div", null, `${s[0]} ${P(s[1])} ${lv}${L("단계", "")}`), bar, el("small", "sub", `${S.st[k] || 0}/${hi}`)); st.append(d);
+      }
+      parts.push(st);
+      const tree = el("div", "tree");
+      for (const k of Object.keys(STATS)) for (const s of SKILLS.filter(x => x.k === k)) {
+        const ok = statLv(k) >= s.need, d = el("div", has(s.id) ? "on" : ok ? null : "lock");
+        d.append(el("b", null, `${s.ic} ${P(s.n)}`), el("span", null, P(s.d)), el("small", "sub", L(`${STATS[k][1][0]} ${s.need}단계`, `${STATS[k][1][1]} ${s.need}`)));
+        if (!has(s.id)) { const b = btn(L("배우기", "Learn"), () => { learn(s.id); open(); }); b.disabled = !ok || points() < 1; b.dataset.skill = s.id; d.append(b); }
+        tree.append(d);
+      }
+      parts.push(tree);
+      const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
+      dialog.replaceChildren(...parts); dialog.scrollTop = 0; if (!dialog.open) dialog.showModal();
+    }
+    if (K.addButton) K.addButton("skills", "📊", L("능력치", "Stats"), () => open());
+    try { K.dock?.assign?.("skills", "me"); } catch (e) {}
+    K.skills = { open, stat: k => S.st[k] || 0, statLv, points, learn, has, bonus, gain, SKILLS, STATS, get state() { return S; } };
+  });
+})();
