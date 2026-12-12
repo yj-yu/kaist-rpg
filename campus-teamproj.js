@@ -18,7 +18,9 @@
   const TOPICS = [
     ["캠퍼스 거위 이동 경로 분석", "Mapping campus goose routes"], ["학식 대기 줄 줄이는 앱", "An app to shorten cafeteria lines"],
     ["기숙사 빨래 건조대 공유 시스템", "A dorm drying rack sharing system"], ["밤 산책길 가로등 밝기 조사", "Surveying lamp brightness on night walks"],
-    ["셔틀 도착 시간 예측", "Predicting shuttle arrivals"], ["연구실 커피 소비량과 마감의 관계", "Lab coffee use versus deadlines"]
+    ["셔틀 도착 시간 예측", "Predicting shuttle arrivals"], ["연구실 커피 소비량과 마감의 관계", "Lab coffee use versus deadlines"],
+    ["캠퍼스 고양이 급식소 지도", "A map of campus cat feeding spots"], ["자전거 거치대 빈자리 알림", "Bike rack vacancy alerts"],
+    ["도서관 자리 맡기 문화 조사", "A study of library seat saving"], ["연못 오리 개체 수 세기", "Counting the pond ducks"]
   ];
   // 말썽: [상황], 고르기 [글, 점수, 능력치]
   const PROBLEMS = [
@@ -33,7 +35,15 @@
     { t: ["자료 조사 중 {m} 엉뚱한 논문에 빠져 한 시간째 읽고 있다. 재밌긴 하다.", "During research {m} fell into an unrelated paper for an hour. It is fun, though."],
       o: [[["그 논문에서 쓸 만한 한 줄을 같이 찾는다", "Find one usable line from it together"], 3, "int"], [["타이머를 맞춰 20분씩 번갈아 하자고 한다", "Suggest 20-minute timed turns"], 2, "str"], [["나도 같이 빠진다", "Fall in with them"], 1, "art"]] },
     { t: ["{m} 맡은 부분을 '거의 다 했다'고 한다. 열어 보니 제목만 있다.", "{m} says their part is 'almost done'. You open it: just a title."],
-      o: [[["오늘 밤 같이 한 시간만 하자고 한다", "Offer to work on it together for an hour tonight"], 3, "cha"], [["뼈대 목차를 써서 건네준다", "Hand them an outline to fill in"], 2, "int"], [["말없이 내가 다 채운다", "Silently fill it in yourself"], 1, "str"]] }
+      o: [[["오늘 밤 같이 한 시간만 하자고 한다", "Offer to work on it together for an hour tonight"], 3, "cha"], [["뼈대 목차를 써서 건네준다", "Hand them an outline to fill in"], 2, "int"], [["말없이 내가 다 채운다", "Silently fill it in yourself"], 1, "str"]] },
+    { t: ["{m} 회의 내내 노트북으로 다른 과목 과제를 하고 있다. 안경에 화면이 다 비친다.", "{m} is doing another class's homework all meeting. You can see it reflected in their glasses."],
+      o: [[["오늘 회의는 30분만 하고 끝내자고 한다", "Suggest wrapping up in 30 minutes"], 3, "cha"], [["{m}에게 지금 정할 것 하나만 묻는다", "Ask them just one decision right now"], 2, "int"], [["나도 내 과제를 꺼낸다", "Pull out your own homework too"], 0, null]] },
+    { t: ["{m} 자료를 엄청 많이 모아 왔다. 120쪽이다. 발표는 10분이다.", "{m} gathered a huge pile of material. 120 pages. The talk is 10 minutes."],
+      o: [[["핵심 세 장만 같이 고른다", "Pick the three key pages together"], 3, "int"], [["부록으로 다 넣자고 한다", "Suggest putting it all in an appendix"], 2, "cha"], [["10분 안에 다 말해 보자고 한다", "Try to say all of it in 10 minutes"], 0, "str"]] },
+    { t: ["{m} 발표 연습만 하면 목소리가 작아진다. 마지막 줄에선 거의 속삭인다.", "{m} goes quiet whenever you rehearse. By the last line it's a whisper."],
+      o: [[["빈 강의실에서 둘이 먼저 연습해 본다", "Rehearse together in an empty room first"], 3, "cha"], [["대본에 숨 쉴 곳을 표시해 준다", "Mark breathing spots in their script"], 2, "art"], [["그 부분을 내가 맡는다", "Take over that part yourself"], 1, null]] },
+    { t: ["마감 전날 밤, {m} 울상으로 왔다. 노트북이 꺼졌고 마지막 저장은 사흘 전이다.", "The night before the deadline, {m}'s laptop died. Last save: three days ago."],
+      o: [[["같이 기억나는 것부터 적어 다시 만든다", "Rebuild together from what you both remember"], 3, "str"], [["공유 문서로 옮기고 자동 저장을 켠다", "Move to a shared doc with autosave on"], 2, "int"], [["전원 버튼을 계속 눌러 본다", "Keep pressing the power button"], 0, null]] }
   ];
   const STEPS = [null, { k: "library", ic: "📚", n: ["도서관에서 자료 조사", "Research at the library"] }, { k: "food", ic: "🍱", n: ["식당에서 중간 회의", "Midpoint meeting at a cafeteria"] }, { k: "home", ic: "🎤", n: ["발표하러 강의동으로", "Present at the lecture hall"] }];
   const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };

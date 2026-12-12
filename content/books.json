@@ -446,5 +446,229 @@
     "Afterword: 'Don't fight the wind, follow its path.' It sounds like a lecture you once sat through."
    ]
   ]
+ },
+ {
+  "id": "menuprophecy",
+  "ic": "🍱",
+  "n": [
+   "학식 메뉴로 보는 요일의 철학",
+   "Weekday Philosophy Through Cafeteria Menus"
+  ],
+  "a": [
+   "식판 지음",
+   "by Tray"
+  ],
+  "k": "cha",
+  "fan": "oracle",
+  "ch": [
+   [
+    "월요일 메뉴가 가장 든든한 이유: 다들 주말에 대충 먹었기 때문이라는 가설.",
+    "Why Monday's menu is the heartiest: the theory that everyone ate badly over the weekend."
+   ],
+   [
+    "수요일엔 특식이 나온다. 저자는 이것을 '한 주의 반환점 보상'이라 부른다.",
+    "Wednesday brings a special dish. The author calls it 'the halfway reward'."
+   ],
+   [
+    "금요일 저녁 식당은 조용하다. 마지막 쪽엔 '그래도 누군가는 먹고 있다'는 한 줄.",
+    "Friday dinner is quiet. The last page says: 'Still, someone is eating.'"
+   ]
+  ]
+ },
+ {
+  "id": "thesisforever",
+  "ic": "📜",
+  "n": [
+   "졸업 논문, 언젠가는",
+   "The Thesis, Someday"
+  ],
+  "a": [
+   "칠 년 차 지음",
+   "by Year Seven"
+  ],
+  "k": "int",
+  "fan": "grad7",
+  "ch": [
+   [
+    "목차가 열두 번 바뀐 기록이 부록처럼 실려 있다. 판본마다 날짜가 다르다.",
+    "The twelve versions of the table of contents are included like an appendix. Each one is dated."
+   ],
+   [
+    "지도 교수와의 면담 장. '좋은데, 조금만 더'라는 말이 일곱 번 나온다.",
+    "The advisor meeting chapter. 'Good, just a bit more' appears seven times."
+   ],
+   [
+    "마지막 장 제목이 '감사의 글'이다. 아직 다 안 썼는데 감사부터 썼다고 한다.",
+    "The last chapter is the acknowledgments. The author wrote those first, before finishing."
+   ]
+  ]
+ },
+ {
+  "id": "cramscience",
+  "ic": "⚗️",
+  "n": [
+   "벼락치기의 화학",
+   "The Chemistry of Cramming"
+  ],
+  "a": [
+   "밤샘 연구회",
+   "All-Nighter Society"
+  ],
+  "k": "int",
+  "fan": "alchemist",
+  "ch": [
+   [
+    "시험 전날 밤 집중력이 오르는 이유를 '공포 촉매' 반응으로 설명한다. 각주에 '농담입니다'.",
+    "Explains last-night focus as a 'fear catalyst' reaction. Footnote: 'This is a joke.'"
+   ],
+   [
+    "실험 결과: 잠을 줄인 날보다 잔 날 점수가 높았다. 저자는 이 결과를 무시하기로 했다.",
+    "Result: scores were higher after sleep. The author chose to ignore this."
+   ],
+   [
+    "맺음말: '다음 학기엔 미리 하겠다.' 이 책이 3판이라는 사실이 모든 걸 말해 준다.",
+    "Afterword: 'Next semester I'll start early.' That this is the third edition says it all."
+   ]
+  ]
+ },
+ {
+  "id": "exchange",
+  "ic": "✈️",
+  "n": [
+   "처음 온 나라에서 장 보는 법",
+   "How to Grocery Shop in a New Country"
+  ],
+  "a": [
+   "버디 모임 엮음",
+   "ed. Buddy Circle"
+  ],
+  "k": "cha",
+  "fan": "buddy",
+  "ch": [
+   [
+    "첫 장은 몸짓 언어. 손가락으로 숫자를 세는 방법이 나라마다 다르다는 걸 배운다.",
+    "Chapter one is gestures. Counting on fingers differs by country, you learn."
+   ],
+   [
+    "마트에서 두부와 치즈를 헷갈린 이야기가 세 편이나 실렸다. 다 다른 사람이다.",
+    "Three separate stories about confusing tofu with cheese. All different people."
+   ],
+   [
+    "'모르는 건 물어보면 된다. 대부분 웃으며 알려 준다.' 이 문장에 형광펜이 칠해져 있다.",
+    "'If you don't know, ask. Most people will smile and tell you.' It's highlighted."
+   ]
+  ]
+ },
+ {
+  "id": "dawnrun",
+  "ic": "🌅",
+  "n": [
+   "새벽 다섯 시의 운동장",
+   "The Track at 5 A.M."
+  ],
+  "a": [
+   "새벽바람 지음",
+   "by Dawn Breeze"
+  ],
+  "k": "str",
+  "fan": "jogger",
+  "ch": [
+   [
+    "알람을 끄고 다시 눕는 데 걸리는 시간은 평균 4초. 일어나는 데는 평균 '다음 주'.",
+    "Average time to snooze and lie back down: 4 seconds. To actually get up: 'next week'."
+   ],
+   [
+    "처음 1km가 가장 힘들고, 그다음은 2km가 가장 힘들다고 한다. 정직한 책이다.",
+    "The first kilometer is hardest, then the second one is. An honest book."
+   ],
+   [
+    "마지막 장은 해 뜨는 사진 한 장뿐이다. 그걸 보려고 일어나는 거라고.",
+    "The last chapter is just one sunrise photo. That's why you get up, it says."
+   ]
+  ]
+ },
+ {
+  "id": "hackathon",
+  "ic": "💻",
+  "n": [
+   "마흔여덟 시간의 코드",
+   "Forty-Eight Hours of Code"
+  ],
+  "a": [
+   "밤샘 개발자들",
+   "The Night Coders"
+  ],
+  "k": "int",
+  "fan": "hacker",
+  "ch": [
+   [
+    "0시간 차: 아이디어가 열 개. 12시간 차: 아이디어가 한 개. 24시간 차: 아이디어가 뭐였더라.",
+    "Hour 0: ten ideas. Hour 12: one idea. Hour 24: what was the idea again."
+   ],
+   [
+    "발표 10분 전에 터진 버그를 고친 방법이 나온다. '그 기능을 지웠다.'",
+    "How they fixed a bug ten minutes before the demo: 'We deleted the feature.'"
+   ],
+   [
+    "상은 못 받았지만 끝나고 먹은 국밥이 제일 맛있었다고 적혀 있다.",
+    "They didn't win, but the soup afterward was the best thing they ever ate, it says."
+   ]
+  ]
+ },
+ {
+  "id": "lostitems",
+  "ic": "🧤",
+  "n": [
+   "주인을 기다리는 물건들",
+   "Things Waiting for Their Owners"
+  ],
+  "a": [
+   "분실물 상자 엮음",
+   "ed. The Lost Box"
+  ],
+  "k": "art",
+  "fan": "lostkeeper",
+  "ch": [
+   [
+    "한 학기 동안 모인 우산이 마흔두 개. 그중 서른 개가 검은색 장우산이다.",
+    "Forty-two umbrellas in one semester. Thirty are black long umbrellas."
+   ],
+   [
+    "한 짝만 남은 장갑들의 사진이 이어진다. 다른 한 짝은 어디서 무엇을 하고 있을까.",
+    "Photos of single gloves. Where is the other one, and what is it doing?"
+   ],
+   [
+    "마지막 쪽에 '찾아가 주셔서 고맙습니다' 스티커가 붙어 있다. 누군가는 찾아갔나 보다.",
+    "A 'thanks for picking it up' sticker on the last page. Someone did, apparently."
+   ]
+  ]
+ },
+ {
+  "id": "guitarchords",
+  "ic": "🎸",
+  "n": [
+   "코드 세 개로 부르는 노래",
+   "Songs With Three Chords"
+  ],
+  "a": [
+   "통기타 동아리",
+   "Acoustic Club"
+  ],
+  "k": "art",
+  "fan": "busker",
+  "ch": [
+   [
+    "G, C, D만 알면 노래 백 곡을 칠 수 있다고 한다. F는 나중에 마음의 준비가 되면.",
+    "Know G, C and D and you can play a hundred songs. F can wait until you're emotionally ready."
+   ],
+   [
+    "손끝에 굳은살이 생기기까지 2주. 그동안 아픈 건 정상이라는 위로가 두 쪽에 걸쳐 있다.",
+    "Two weeks until calluses. Two pages of reassurance that the pain is normal."
+   ],
+   [
+    "마지막 곡 악보 옆에 연필로 '이건 꼭 같이 부르기'라고 적혀 있다.",
+    "Next to the last song, someone penciled 'sing this one together'."
+   ]
+  ]
  }
 ]
