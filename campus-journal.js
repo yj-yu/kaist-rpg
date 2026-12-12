@@ -96,6 +96,7 @@
       const prntj = K.parents?.state; if (prntj?.n) out.push(["👨‍👩‍👧", L("부모님 대전 나들이", "Parents' visits"), L(`${prntj.n}번`, `${prntj.n} visits`), null]);
       const ctznj = K.citizen; if (ctznj && (ctznj.state.done || ctznj.stories().length)) out.push(["🏙️", L("시내 이야기", "City stories"), ctznj.state.done ? L("명예 대전 시민", "Honorary Daejeon citizen") : L(`${ctznj.stories().length}/4 끝냄`, `${ctznj.stories().length}/4 done`), null]);
       const fnsj = K.fountainShow?.state; if (fnsj?.n) out.push(["⛲", L("엑스포 음악분수", "Music fountain"), L(`${fnsj.n}번, 같이 본 친구 ${Object.keys(fnsj.with || {}).length}명`, `${fnsj.n} shows, with ${Object.keys(fnsj.with || {}).length} friends`), null]);
+      const hwnj = K.halloween?.state; if (hwnj?.n) out.push(["🎃", L("핼러윈 분장 밤", "Halloween night"), L(`${hwnj.n}번, 1등 ${hwnj.wins}번`, `${hwnj.n} times, ${hwnj.wins} wins`), null]);
       const hglj = K.hangeul?.state; if (hglj?.n) out.push(["🔤", L("한글날 우리말 겨루기", "Hangeul Day contest"), L(`${hglj.n}번, 최고 ${hglj.best}/5`, `${hglj.n} times, best ${hglj.best}/5`), null]);
       const nyj = K.newYear?.state; if (nyj?.n) out.push(["🌅", L("새해 해돋이", "New Year sunrise"), L(`${nyj.n}번, 다짐 지킴 ${nyj.kept}번`, `${nyj.n} times, ${nyj.kept} resolutions kept`), null]);
       const bsbdj = K.busBuddy?.state; if (bsbdj?.step) out.push(["🚌", L("같은 버스 그 사람", "The person on the bus"), bsbdj.done ? L("윤서 합격", "Yunseo passed") : L(`${bsbdj.step}/6장`, `Chapter ${bsbdj.step}/6`), null]);
