@@ -89,6 +89,7 @@
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
+    ["lastbus1", "u", ["첫차 동지", "First-Bus Comrade"], ["찜질방에서 첫차 세 번 기다리기", "Wait for the first bus at a jjimjilbang three times"], "sauna", 3],
     ["invite1", "u", ["부르면 가는 친구", "Always Shows Up"], ["친구 초대에 열 번 응하기", "Accept ten friend invites"], "inviteDone", 10],
     ["film1", "u", ["시간 여행 사진사", "Time-Travel Photographer"], ["서른 해 묵은 필름 이야기 끝내기", "Finish the thirty-year-old film story"], "filmDone", 1],
     ["bake1", "u", ["딸기 시루 사냥꾼", "Strawberry Cake Hunter"], ["달빛제과 딸기 시루 세 번 사기", "Buy the strawberry cake three times"], "bakeCake", 3],
@@ -207,6 +208,7 @@
     K.on("gukbapDone", () => bump("gukbap"));
     K.on("patrol", () => bump("patrol"));
     K.on("lostDogFound", () => bump("lostDog"));
+    K.on("lastBus", e => { if (e?.how === "sauna") bump("sauna"); });
     K.on("inviteDone", () => bump("inviteDone"));
     K.on("filmDone", () => bump("filmDone"));
     K.on("bakery", e => { if (e?.cake) bump("bakeCake"); });
