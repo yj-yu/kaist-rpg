@@ -79,6 +79,7 @@
     ["tour1", "u", ["투어 완주러", "Tour Finisher"], ["시티 투어 코스 3개 완주", "Finish 3 city tours"], "tourDone", 3],
     ["market1", "r", ["흥정의 달인", "Haggling Master"], ["장터에서 10번 사기", "Buy 10 times at markets"], "marketBuy", 10],
     ["pass1", "r", ["대전 교통 패스", "Daejeon Transit Pass"], ["탈것 여섯 중 다섯 타 보기", "Ride five of six transit modes"], "passDone", 1],
+    ["rep1", "r", ["캠퍼스 셀럽", "Campus Celebrity"], ["평판 5단계(캠퍼스 셀럽)", "Reach reputation tier 5 (Campus Celebrity)"], "repTier", 4],
     ["drop1", "u", ["반가운 얼굴", "A Welcome Face"], ["친구가 먼저 찾아오기 10번", "Have friends drop by 10 times"], "dropBy", 10],
     ["cour1", "u", ["대전 퀵서비스", "Daejeon Express"], ["시내 배달 10건", "Make 10 city deliveries"], "courierDone", 10],
     ["gb1", "u", ["받는 기쁨", "The Joy of Receiving"], ["친구에게 선물 10번 받기", "Receive 10 gifts from friends"], "giftBack", 10],
@@ -140,6 +141,7 @@
     K.on("clubMeet", () => bump("clubMeet"));
     K.on("townfolkIntro", () => bump("townIntro"));
     K.on("friendStory", () => bump("friendStory"));
+    K.on("repTier", e => setMax("repTier", e?.tier || 0));
     K.on("dropBy", () => bump("dropBy"));
     K.on("courierDone", () => bump("courierDone"));
     K.on("giftBack", () => bump("giftBack"));

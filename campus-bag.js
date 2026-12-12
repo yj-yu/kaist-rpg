@@ -42,6 +42,7 @@
       for (const id of Object.values(S.eq)) { const f = ITEMS[id]?.fx; if (f && f[key]) b += f[key]; }
       if (key === "xp" && buffOn()) b += 0.1;
       b += K.skills?.bonus?.(key) || 0;
+      b += K.reputation?.bonus?.(key) || 0; // 캠퍼스 평판 단계 혜택(campus-reputation.js)
       return b;
     }
     // XP 보너스

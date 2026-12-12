@@ -1,0 +1,46 @@
+/* 캠퍼스 평판: 여러 관계 활동을 한 줄 점수로 모아 단계(6)로 보여 준다. 단계가 오르면 XP와 작은 혜택.
+   점수 = 특수 인물 우정 점수 합 / 5 + 얻은 칭호 x3 + 관계 활동 횟수 x2(모임, 같이 걷기, 쪽지, SOS, 이어 준 인연, 멘토링, 선물 받기, 찾아온 친구, 약속, 다툼 중재, 문자 부탁, 카드 대결)
+   단계 혜택(K.bag.bonus로 합산): 2단계 버스 요금 -5%, 3단계 가게 -5%와 요금 -10%, 4단계 선물 우정 +1, 5단계 XP +3%.
+   이벤트 repTier {tier}
+   API: KRPG.reputation = {score(), tier(), bonus(key), TIERS, state}  저장 localStorage "kaist.reputation.v1" {acts, tier} */
+(() => {
+  "use strict";
+  const K = window.KRPG; if (!K || /[?&]reputation=0\b/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  const KEY = "kaist.reputation.v1";
+  let S = { acts: 0, tier: 0 };
+  try { S = { ...S, ...(JSON.parse(localStorage.getItem(KEY) || "null") || {}) }; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const TIERS = [
+    [0, "🌱", ["처음 보는 얼굴", "A New Face"]],
+    [40, "🙂", ["아는 얼굴", "A Familiar Face"]],
+    [100, "😊", ["인기인", "Well Liked"]],
+    [200, "🤝", ["캠퍼스 마당발", "Campus Connector"]],
+    [350, "🌟", ["캠퍼스 셀럽", "Campus Celebrity"]],
+    [550, "👑", ["살아 있는 전설", "A Living Legend"]]
+  ];
+  const PERK = [{}, { fare: .05 }, { fare: .1, shop: .05 }, { fare: .1, shop: .05, bond: 1 }, { fare: .1, shop: .05, bond: 1 }, { fare: .1, shop: .05, bond: 1, xp: .03 }];
+  const PERK_TXT = [["", ""], ["버스 요금 -5%", "Bus fare -5%"], ["가게 -5%, 버스 요금 -10%", "Shops -5%, bus fare -10%"], ["선물 우정 +1", "Gifts +1 friendship"], ["단골들이 먼저 인사해요", "Regulars greet you first"], ["XP +3%", "XP +3%"]];
+  const ACTS = ["gathering", "escort", "noteDelivered", "sosDone", "friendWeb", "mentee", "giftBack", "dropBy", "hangout", "spatResolved", "textHelp", "cardDuel"];
+  K.onBuilt(() => {
+    const bondSum = () => Object.values(K.bonds?.state?.pts || {}).reduce((a, b) => a + (+b || 0), 0);
+    const titles = () => Object.keys(K.titles?.state?.got || {}).length;
+    const score = () => Math.round(bondSum() / 5 + titles() * 3 + S.acts * 2);
+    const tierOf = s => { let t = 0; TIERS.forEach((x, i) => { if (s >= x[0]) t = i; }); return t; };
+    const tier = () => S.tier;
+    const bonus = key => PERK[S.tier]?.[key] || 0;
+    function check(silent) {
+      const t = tierOf(score()); if (t <= S.tier) return;
+      S.tier = t; save(); if (silent) return;
+      const T = TIERS[t], xp = 50 * t;
+      K.rpg?.addXP?.(xp, L("캠퍼스 평판", "Campus reputation"));
+      K.toast?.(`${T[1]} ` + L(`평판이 올랐어요: ${T[2][0]}! +${xp} XP, ${PERK_TXT[t][0]}`, `Reputation up: ${T[2][1]}! +${xp} XP, ${PERK_TXT[t][1]}`), true);
+      K.emit("repTier", { tier: t });
+    }
+    for (const ev of ACTS) K.on(ev, () => { S.acts++; save(); check(); });
+    K.on("bondPts", () => check());
+    setTimeout(() => check(true), 3000);
+    const P = v => L(v[0], v[1]);
+    K.reputation = { score, tier, bonus, TIERS, label: () => `${TIERS[S.tier][1]} ${P(TIERS[S.tier][2])}`, next: () => TIERS[S.tier + 1]?.[0] ?? null, perk: () => P(PERK_TXT[S.tier]), get state() { return S; } };
+  });
+})();

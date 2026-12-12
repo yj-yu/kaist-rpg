@@ -51,6 +51,7 @@
       const og = K.outings; if (og) out.push(["🗺️", L("나들이 이야기", "Outings"), `${Object.keys(og.state.done).length}/${og.list().length || 8}`, () => og.open()]);
       const tr = K.transit; if (tr) out.push(["🚌", L("대전 동네", "Daejeon neighborhoods"), L(`${Object.keys(tr.state.seen).length}/12곳, 지갑 ${K.wallet ? K.wallet.won(K.wallet.balance()) : "-"}`, `${Object.keys(tr.state.seen).length}/12, wallet ${K.wallet ? K.wallet.won(K.wallet.balance()) : "-"}`), () => tr.open()]);
       const gg = K.gigs?.state; if (gg) out.push(["💼", L("캠퍼스 알바", "Campus jobs"), L(`${gg.cnt | 0}번, ${(gg.total | 0).toLocaleString()}원`, `${gg.cnt | 0} shifts, ₩${(gg.total | 0).toLocaleString()}`), () => K.gigs.open()]);
+      const rpj = K.reputation; if (rpj) { const nx = rpj.next(); out.push(["🏅", L("캠퍼스 평판", "Campus reputation"), rpj.label() + ` (${rpj.score()}${nx != null ? "/" + nx : ""})` + (rpj.perk() ? ", " + rpj.perk() : ""), null]); }
       const crj = K.courier?.state; if (crj?.total) out.push(["📦", L("시내 배달", "City deliveries"), L(`${crj.total}건, ${(crj.won | 0).toLocaleString()}원`, `${crj.total} jobs, ₩${(crj.won | 0).toLocaleString()}`), null]);
       const sosj = K.sos?.state; if (sosj?.total) out.push(["🆘", L("친구 SOS", "Friend SOS"), L(`${sosj.total}번 달려감`, `Answered ${sosj.total}`), null]);
       const cdj = K.cards?.state; if (cdj && Object.keys(cdj.got).length) out.push(["🃏", L("인물 카드", "Cards"), L(`${Object.keys(cdj.got).length}장, ${cdj.win}승 ${cdj.lose}패`, `${Object.keys(cdj.got).length} cards, ${cdj.win}W ${cdj.lose}L`), () => K.cards.open()]);
