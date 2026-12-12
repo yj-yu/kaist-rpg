@@ -67,6 +67,7 @@
       const sfcj = K.sundayFC?.state; if (sfcj?.n) out.push(["⚽", L("관평 조기축구", "Gwanpyeong Sunday football"), L(`${sfcj.n}경기 ${sfcj.w}승${sfcj.member ? ", 정식 회원" : ""}`, `${sfcj.n} matches, ${sfcj.w} wins${sfcj.member ? ", full member" : ""}`), null]);
       const fsnj = K.firstSnow?.state; if (fsnj?.n) out.push(["❄️", L("첫눈 약속", "First-snow promise"), L(`${fsnj.n}번`, `${fsnj.n} times`), null]);
       const pkpj = K.pickup?.state; if (pkpj?.fetched) out.push(["🌙", L("막차 놓친 친구 데리러 가기", "Late-night pickups"), L(`${pkpj.fetched}번`, `${pkpj.fetched} times`), null]);
+      const mkij = K.mockInterview?.state; if (mkij?.n) out.push(["💼", L("친구 모의 면접", "Mock interviews"), L(`${mkij.n}번 도움, ${mkij.pass}명 합격`, `${mkij.n} coached, ${mkij.pass} hired`), null]);
       const scfj = K.sciFest?.state; if (scfj?.n) out.push(["🧪", L("과학 축제 부스", "Science festival booth"), L(`${scfj.n}번, 최고 ${scfj.best}/4`, `${scfj.n} shifts, best ${scfj.best}/4`), null]);
       const ftbj = K.football?.state; if (ftbj?.games) out.push(["⚽", L("축구 직관", "Football matches"), L(`${ftbj.games}경기, ${ftbj.wins}승`, `${ftbj.games} matches, ${ftbj.wins} wins`), null]);
       const ptryj = K.pottery?.state; if (ptryj?.n) out.push(["🏺", L("도자기 공방", "Pottery studio"), L(`${ptryj.n}번 빚음, 완성 ${ptryj.made}개`, `${ptryj.n} thrown, ${ptryj.made} finished`), null]);

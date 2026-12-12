@@ -99,6 +99,7 @@
     ["terminal1", "u", ["배웅 전문", "Send-off Specialist"], ["터미널 배웅에서 친구가 좋아하는 간식을 세 번 맞히기", "Pick a friend's favorite snack at three terminal send-offs"], "terminalLiked", 3],
     ["sundayfc1", "c", ["새벽 FC 회원", "Dawn FC Member"], ["관평 조기축구에 세 번 나가 형광 조끼 받기", "Play three Sunday shootouts in Gwanpyeong and earn the neon vest"], "fcMember", 1],
     ["pickup1", "r", ["한밤의 구조대", "Midnight Rescue"], ["막차 놓친 친구를 데리러 가기", "Pick up a friend who missed the last bus"], "pickups", 1],
+    ["coach1", "r", ["면접 코치", "Interview Coach"], ["연습을 도와준 친구가 면접에 붙기", "A friend you coached gets the job"], "coachPass", 1],
     ["explain1", "r", ["설명왕", "Master Explainer"], ["과학 축제 부스에서 좋은 대답 셋 이상", "Give three good answers at the science festival booth"], "sciStar", 1],
     ["ultra1", "r", ["서포터즈", "Ultras"], ["축구 직관에서 응원 세 번 다 성공하기", "Nail all three chants at a football match"], "chantPerfect", 1],
     ["fnote1", "r", ["취향 탐정", "Taste Detective"], ["친구 하나의 취향 노트 다 채우기", "Fill in one friend's taste notes"], "noteFull", 1],
@@ -267,6 +268,7 @@
     K.on("rainbow", () => bump("rainbows"));
     K.on("examCare", () => bump("examCares"));
     K.on("pickup", e => { if (e?.how === "fetch") bump("pickups"); });
+    K.on("interviewResult", e => { if (e?.pass) bump("coachPass"); });
     K.on("sciFest", e => { if (e?.star) bump("sciStar"); });
     K.on("football", e => { if (e?.chant >= 3) bump("chantPerfect"); });
     K.on("friendNoteFull", () => bump("noteFull"));

@@ -73,6 +73,7 @@
     ON("sickVisit", e => e.id, () => "아파 누웠는데 병문안 와 줬다. 감동", () => "Was sick in bed and someone visited. So touched", "🤒");
     ON("pingpong", e => e.id, e => e.win ? "탁구 졌다. 다음엔 안 봐준다" : "탁구 이겼다. 서브 연습한 보람", e => e.win ? "Lost at ping pong. No mercy next time" : "Won at ping pong. Serve practice paid off", "🏓");
     ON("pickup", e => e.how === "fetch" ? e.id : null, () => "막차 놓쳤는데 친구가 데리러 왔다. 평생 갚을게", () => "Missed the last bus and a friend came to get me. I owe you forever", "🌙");
+    ON("interviewResult", e => e.id, e => e.pass ? "합격!!! 같이 연습해 준 사람 고마워 진짜" : "이번 면접은 아쉽게. 연습한 건 남는다", e => e.pass ? "I GOT THE JOB!!! Huge thanks to my practice partner" : "Missed this one. The practice stays with me", "💼"),
     ON("sciFest", e => e.mate, () => "과학 축제 부스 지킴. 아이들 질문 공격에 탈탈 털림", () => "Staffed the science festival booth. Got grilled by small children", "🧪"),
     ON("hoodMeet", e => e.pick !== "hi" ? e.id : null, e => e.pick === "coffee" ? "우리 동네에서 친구 만나서 커피 마심. 이런 우연 좋다" : "동네 산책하다 친구 만남. 내 단골집 소개해 줬다", e => e.pick === "coffee" ? "Ran into a friend in my neighborhood and got coffee. Love these coincidences" : "Bumped into a friend on a walk and showed them my favorite spot", "🏘️"),
     ON("football", e => e.mate, e => e.win ? "직관 승리! 응원가가 아직 귀에서 맴돈다" : "졌지만 응원은 우리가 이겼다", e => e.win ? "We won! The chants are still ringing in my ears" : "Lost the match, won the stands", "⚽"),
