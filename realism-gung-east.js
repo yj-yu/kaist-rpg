@@ -1128,6 +1128,37 @@
   // 행: [osm, 종류(s 상가, h 주택), 지상 층수, 길 쪽 방위(첫 글자가 주 정면), 맞벽 방위, 벽색, 마감,
   //      1층 점포 [[왼쪽 비율, 오른쪽 비율, 간판색, 상호]], 위층 임차 {층: 상호}, 주차층 관측, 건물명, 층수 근거(1이면 건축물대장)]
   // 벽색, 마감, 점포 구간은 street-elevations.js(거리뷰 자동 판독), 상호는 map.json, 맞벽은 이웃 윤곽과의 거리로 정했다.
+  // 궁동로 47, kYUxxKGwN3RZIeX5VziZTw. The upper windows are
+  // registered to the south wall. The depth behind the glass is estimated.
+  area['osm:addr-3020012200103930000009267']=commercial({
+    floors:3,ground:5.18,story:3.65,parapet:.57,wall:'#fff5dc',fin:'paint',
+    belt:'#f2e9d6',streets:{S:{base:'#ece4d6',floorBy:{2:'wall',3:'wall'},
+      stores:[[.11,.62,{name:false,interiorName:'카페',fh:1.32,depth:2.7,
+        room:interiorFor('카페'),door:'r',frame:'#716c61'}]]}},
+    extra({E:{S:e},G,S}){
+      const u=m=>e.len-m;
+      for(const y of [G+.16,G+S+.16]){
+        const m=u(9.44);
+        block(e,m,y,.034,1.81,2.59,.04,'#625f56');
+        e.quad(m-.86,m+.86,y+.055,y+2.54,.052,'#546e71','glass');
+        block(e,m,y-.05,.13,1.89,.065,.14,'#e4ddd0');
+      }
+      block(e,u(2.07),0,.36,.95,G+2*S,.37,'#ede5d2');
+      block(e,u(7.79),3.53,.62,12.32,1.66,.65,'#f7efdc');
+      block(e,u(11.99),3.96,.76,3.23,.85,.15,'#e2cba5');
+      text(e,'RIM STUDY',u(11.99),4.38,2.87,.54,'#242321',null,.78);
+      for(let j=0;j<14;j++)
+        block(e,u(4.51+j*.079),.09,.096,.076,3.44,.1,['#714328','#885635','#784a2c'][j%3]);
+      block(e,u(10.86),0,.07,4.73,3.54,.09,'#292828');
+      for(let j=0;j<7;j++)for(let i=0;i<5;i++){
+        const x=u(8.86+j*.664),y=.06+i*.68;
+        block(e,x,y,.103,.649,.665,.035,'#474443');
+        block(e,x+.21,y+.34,.126,.087,.05,.027,'#c1a372');
+      }
+      block(e,u(7.62),0,.13,.24,3.54,.15,'#d7d1c2');
+      block(e,u(13.4),0,.45,.82,3.56,.46,'#e0dacf');
+    }
+  });
   // <auto-table>
   // 대학로151번길 13, 0SodoJl2YOZWuGIZ5YiSqA (2026-11-11).
   area['osm:addr-3020012200104220005010918'] = commercial({
