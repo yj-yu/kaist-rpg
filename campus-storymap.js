@@ -1,0 +1,87 @@
+/* campus-storymap.js: 🗺️ 대전 이야기 지도. 📱 휴대폰 앱. 시내 이야기(명예 시민 잔치에 세는 것들)를 동네별로 한눈에.
+   - 이야기마다 아이콘, 이름, 동네, 끝냈는지. 시작한 이야기는 '열기', 동네가 정해진 이야기는 '🚌 버스'(노선 창).
+   - 끝낸 이야기 8개, 12개, 16개에 한 번씩 보상(XP, 칭호용 이벤트). 16개면 '대전 이야기꾼 수첩'(가방).
+   이벤트 storyMap {n}
+   API: KRPG.storyMap = {open(), list(), done(), TIERS, state}  저장 "kaist.storymap.v1"  끄기 ?storymap=0 */
+(() => {
+  "use strict";
+  const K = window.KRPG; if (!K || /[?&]storymap=0\b/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  const P = a => L(a[0], a[1]);
+  const KEY = "kaist.storymap.v1", TIERS = [8, 12, 16];
+  let S = { got: {} };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { got: o.got || {} }; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+  const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; b.style.color = "#eef2ff"; return b; };
+
+  K.onBuilt(() => {
+    // [시민 이야기 id, 아이콘, 이름, 동네 id(없으면 null), 동네 글(동네 id 없을 때), 시작했나, 창 열기]
+    const ROWS = () => [
+      ["gukbap", "🍲", ["국밥집 솥", "The soup pot"], "station-market", null, () => (K.gukbap?.state?.step || 0) > 0, () => K.gukbap?.open?.()],
+      ["lostdog", "🐕", ["콩이 찾기", "Finding Kong-i"], "noeun", null, () => (K.lostDog?.state?.step || 0) > 0, () => K.lostDog?.open?.()],
+      ["film", "🎞️", ["옛 필름 사진", "The old film photos"], null, ["여러 동네", "Several districts"], () => !!K.film?.state?.step || !!K.film?.state?.done, () => K.film?.open?.()],
+      ["driver", "🚌", ["버스 기사님", "The bus driver"], null, ["버스 안", "On the bus"], () => !!K.busDriver?.state?.done || (K.busDriver?.state?.ch || 0) > 0, null],
+      ["letters", "✉️", ["다리 밑 편지", "Letters under the bridge"], null, ["갑천 다리들", "Gapcheon bridges"], () => (K.bridgeLetters?.state?.step || 0) > 0, () => K.bridgeLetters?.open?.()],
+      ["buddy", "🧑‍🎓", ["버스 그 사람", "The bus regular"], null, ["버스 안", "On the bus"], () => (K.busBuddy?.state?.step || 0) > 0, () => K.busBuddy?.open?.()],
+      ["bookshop", "📚", ["헌책방", "The secondhand bookshop"], "daeheung-eunhaeng-seonhwa", null, () => !!K.bookshop?.state?.ch || !!K.bookshop?.state?.done, () => K.bookshop?.open?.()],
+      ["robot", "🤖", ["작은별 로봇", "The Little Star robot"], "daedeok-songchon", null, () => (K.roboPilot?.state?.tries || 0) > 0 || !!K.roboPilot?.state?.done, () => K.roboPilot?.open?.()],
+      ["studio", "🏺", ["공방 전시회", "The studio show"], "yongjeon-gayang", null, () => !!K.studioShow?.state?.ch, () => K.studioShow?.open?.()],
+      ["uam", "🏯", ["우암 사적공원", "Uam historic park"], "yongjeon-gayang", null, () => !!K.uam?.state?.good, () => K.uam?.open?.()],
+      ["otter", "🦦", ["갑천 수달", "Gapcheon otters"], "wolpyeong-galma", null, () => !!K.otter?.state?.ch, () => K.otter?.open?.()],
+      ["mural", "🎨", ["골목 벽화", "The alley mural"], "station-market", null, () => !!K.mural?.state?.ch, () => K.mural?.open?.()],
+      ["storytime", "🧸", ["그림책 시간", "Storytime"], "gwanpyeong-jeonmin", null, () => !!K.storytime?.state?.ch, () => K.storytime?.open?.()],
+      ["puffer", "🍿", ["장날 뻥튀기", "Market-day puffed rice"], "yuseong-center", null, () => !!K.puffer?.state?.ch, () => K.puffer?.open?.()],
+      ["recipe", "📓", ["반찬가게 공책", "The side-dish notebook"], "junggu-south", null, () => !!K.recipeBook?.state?.ch, () => K.recipeBook?.open?.()],
+      ["auction", "🍎", ["새벽 경매", "The dawn auction"], "noeun", null, () => !!K.auction?.state?.ch, () => K.auction?.open?.()],
+      ["concert", "🎻", ["호숫가 음악회", "The lakeside concert"], "doan-gwanjeo", null, () => !!K.lakeConcert?.state?.ch, () => K.lakeConcert?.open?.()],
+      ["taste", "🍜", ["맛 도장 여덟", "Eight taste stamps"], null, ["여러 동네", "Several districts"], () => Object.keys(K.tastes?.state?.got || {}).length > 0, () => K.tastes?.open?.()],
+      ["blood", "🩸", ["헌혈 세 번", "Three blood donations"], null, ["헌혈의 집", "Blood donation center"], () => (K.blood?.state?.n || 0) > 0, () => K.blood?.open?.()],
+      ["bakery", "🥐", ["빵집 알바 다섯 번", "Five bakery shifts"], "daeheung-eunhaeng-seonhwa", null, () => (K.bakeryJob?.state?.shifts || 0) > 0, () => K.bakeryJob?.open?.()]
+    ];
+    const doneIds = () => K.citizen?.stories?.() || [];
+    function list() {
+      const dn = new Set(doneIds());
+      return ROWS().map(r => { let st = false; try { st = !!r[5](); } catch (e) {} return { id: r[0], ic: r[1], n: r[2], hood: r[3], where: r[4], done: dn.has(r[0]), started: st || dn.has(r[0]), open: r[6] }; });
+    }
+    const done = () => list().filter(r => r.done).length;
+    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.story_notebook) K.bag.ITEMS.story_notebook = { ic: "📒", n: ["대전 이야기꾼 수첩", "Daejeon storyteller's notebook"], price: 0, buff: 15, d: ["시내 이야기 열여섯을 적은 수첩. 넘겨 보면 10분 동안 XP +15%.", "A notebook of sixteen city stories. Flip through it for +15% XP for 10 min."] }; };
+    setTimeout(reg, 0);
+    function award() {
+      const n = done();
+      for (const t of TIERS) {
+        if (n >= t && !S.got[t]) {
+          S.got[t] = 1; save();
+          K.rpg?.addXP?.(t * 15, L("대전 이야기 지도", "Daejeon story map"));
+          if (t === 16) { reg(); K.bag?.add?.("story_notebook", 1); }
+          K.toast?.(L(`🗺️ 시내 이야기 ${t}개를 끝냈어요!${t === 16 ? " 📒 이야기꾼 수첩을 받았어요." : ""}`, `🗺️ ${t} city stories finished!${t === 16 ? " 📒 You got the storyteller's notebook." : ""}`));
+          K.emit("storyMap", { n: t });
+        }
+      }
+    }
+    setInterval(() => { try { award(); } catch (e) {} }, 5000);
+    // 화면
+    let dialog = null;
+    function open() {
+      award();
+      if (!dialog) { dialog = el("dialog", "album"); dialog.id = "storymap"; document.body.append(dialog); }
+      const rows = list(), n = rows.filter(r => r.done).length, next = TIERS.find(t => n < t);
+      const parts = [el("h2", null, L("🗺️ 대전 이야기 지도", "🗺️ Daejeon story map")), el("p", "sub", next ? L(`끝낸 이야기 ${n}/${rows.length}. 다음 보상까지 ${next - n}개.`, `${n}/${rows.length} stories finished. ${next - n} more to the next reward.`) : L(`끝낸 이야기 ${n}/${rows.length}. 모든 보상을 받았어요.`, `${n}/${rows.length} stories finished. All rewards collected.`))];
+      const byHood = {};
+      for (const r of rows) { const k = r.hood ? (K.transit?.nameOf?.(r.hood) || r.hood) : P(r.where); (byHood[k] = byHood[k] || []).push(r); }
+      for (const k of Object.keys(byHood).sort()) {
+        parts.push(el("h3", null, `📍 ${k}`));
+        for (const r of byHood[k]) {
+          const row = el("div", "fact"); row.dataset.story = r.id; row.style.cssText = "display:flex;gap:6px;align-items:center;justify-content:space-between";
+          row.append(el("span", null, `${r.done ? "✅" : r.started ? "⏳" : "▫️"} ${r.ic} ${P(r.n)}`));
+          if (!r.done && r.started && r.open) row.append(btn(L("열기", "Open"), () => { dialog.close(); r.open(); }));
+          else if (!r.done && r.hood && K.transit?.open) row.append(btn(L("🚌 버스", "🚌 Bus"), () => { dialog.close(); K.transit.open(); }));
+          parts.push(row);
+        }
+      }
+      const c = el("div", "row"); c.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(c);
+      dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
+    }
+    K.storyMap = { open, list, done, award, TIERS, get state() { return S; } };
+  });
+})();
