@@ -1175,9 +1175,27 @@
   observedShop(484476109,'#b5b2b1',[
     ['s',.1,6.8,'엉클 부대찌개','#302c33','#ffffff','#ad3039',1.2],['s',7,10.2,'곱창기획','#faf8f2','#34302c']],
     [[.33,3.3],[3.56,6.41],[7.58,9.38,.12,.93]],{glass:'#879498',extra:({e,U},g)=>condenser(e,U(7.85),g.gh+.13)});
+  // QHdCmW3IcxK9BgblPtyU6Q. Narrow windows set into graphite returns.
+  observedShop(476612789,'#acabb2',[
+    ['w',0,2.28],['s',2.43,12.38,'가배로스터스','#363232','#cba581',null,1.1]],
+    [[2.36,4.66],[9.06,10.99]],{gh:4.03,type:'pun',sill:.29,head:.75,base:'#504d4d',
+      extra({e,U,span},g){
+        for(const [a,b] of [[.3,5.16],[7.84,12.58]]){
+          for(let i=0;i<2;i++){
+            const y=g.gh+i*g.st;
+            for(const h of [.02,2.22])e.quad(...span(a,b),y+h,y+h+.57,.04,'#5e5e66','metal');
+            const [l,r]=a<1?[2.36,4.66]:[9.06,10.99];
+            for(const [start,end] of [[a,l],[r,b]])e.quad(...span(start,end),y+.59,y+2.22,.04,'#5e5e66','metal');
+          }
+        }
+        for(const x of [3.6,6.3,9.25]){
+          e.box(U(x),.61,.62,1.48,.1,.6,'#8e6543','timber');
+          for(const side of [-.5,.5])e.box(U(x+side),0,.42,.075,.61,.085,'#242421','metal');
+        }
+      }});
   observedShop(476612787,'#a7a4a4',[
-    ['s',1.83,6.27,'MAMMOTH COFFEE','#f4f0ec','#483679','#b28469',1.44],['s',6.36,10.24,'よしだ','#f4f2ee','#231d1c',null,1.51]],
-    [[2.05,6.2],[6.6,9.95]],{gh:4.33,pane:1.58,sill:.12,vs:[[9.91,1,3,"よしだ","#f5f3f2","#1c1a19"]]});
+    ['s',2.09,6.3,'MAMMOTH COFFEE','#f4f0ec','#483679','#b28469',1.44],['s',6.36,9.94,'よしだ','#f4f2ee','#231d1c',null,1.51]],
+    [[2.05,6.2],[6.6,9.95]],{gh:4.66,pane:1.38,sill:.09,head:.69,vs:[[9.91,1,3,"よしだ","#f5f3f2","#1c1a19"]]});
   observedShop(520985059,'#bcaea7',[
     ['s',1.38,12.28,'Aqua    셀프빨래방','#83b9dd','#222237',null,1.48]],
     [[1.44,4.63],[4.76,8.68],[8.78,12.18]],{gh:4.92,sill:.11,head:.78,pane:1.22,glass:'#83a5a3',extra({e,U},g){
