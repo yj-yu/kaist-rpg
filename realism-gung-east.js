@@ -1052,6 +1052,22 @@
       band(e,.473,.584,G+.04,1.25,'','#899ea4',null,.12,.14);
       for(let j=0;j<=4;j++)block(e,V(e,.473+.02775*j),G+.04,.15,.054,1.25,.05,'#464643','metal');
       band(e,.47,.587,G+1.29,.11,'','#555054',null,.15,.15);
+      // The projected shop span stays fixed. Estimate the lightbox trim,
+      // small round seal and dishes without reproducing the printed artwork.
+      for(const [a,b] of [[.35,.466],[.593,.69]]){
+        for(const u of [a,b])block(e,V(e,u),G+.05,.2,.045,1.21,.09,'#433c3b','metal');
+        for(const y of [.05,1.22])strip(a,b,G+y,.041,'#c7b6a7',.196);
+      }
+      const seal=(j,r,d=.162)=>e.at(V(e,.467)+r*Math.cos(j*Math.PI/8),G+1.81+r*Math.sin(j*Math.PI/8),d);
+      for(let j=0;j<16;j++){
+        c.face([seal(j,0),seal(j,.19),seal(j+1,.19)],'#ebe2c8','paint');
+        if(j>=8)c.face([seal(j,0,.17),seal(j,.13,.17),seal(j+1,.13,.17)],'#af6f46','paint');
+      }
+      // Reflections lie inside the sash. Mullions and the sill stay in front.
+      c.shopGlass?.([e.at(V(e,.584),G+.06,.133),e.at(V(e,.473),G+.06,.133),
+        e.at(V(e,.473),G+1.28,.133),e.at(V(e,.584),G+1.28,.133)]);
+      strip(.473,.584,G+1.01,.038,'#4c4a48',.155);
+      block(e,V(e,.5285),G+.02,.225,.112*e.len,.076,.24,'#69625f','metal');
       // Horizontal cladding joints above the two restaurant menu boards.
       for(let j=0;j<6;j++)band(e,.34,.693,G+1.42+j*.18,.022,'','#968e88',null,.04,.02);
       for(const u of [.314,.714])block(e,V(e,u),G,.21,.42,5.92,.25,'#898382','stone');
@@ -1402,6 +1418,25 @@
       }
       block(e,e.len-12.38,0,.12,.086,1.24,.12,'#865048','metal');
       block(e,e.len-12.99,1.2,.12,1.31,.087,.12,'#865048','metal');
+      // Estimated collars, shutoff and gate hardware on the visible wall.
+      const pipe=e.len-12.38;
+      for(const y of [.32,.98])block(e,pipe,y,.148,.15,.052,.15,'#665754','metal');
+      block(e,pipe,.62,.161,.134,.16,.125,'#926c4b','metal');
+      block(e,pipe,.69,.19,.32,.045,.046,'#ab4036','metal');
+      for(const u of [gate-.98,gate+.98])block(e,u,.03,.135,.065,2.97,.113,'#746d68','metal');
+      block(e,gate-.79,1.07,.143,.31,.19,.055,'#605855','metal');
+      block(e,gate-.76,1.16,.193,.23,.036,.055,'#c4b8a8','metal');
+      // Low growth obscures the foot of the wall in the survey. Preserve
+      // the signs and gate opening. Individual leaf clusters are inferred.
+      for(let i=0;i<30;i++){
+        const u=e.len-6.21-i*.165, h=.36+.62*hash('leaf'+i);
+        const base=e.at(u,0,.23),tip=e.at(u+.15*Math.sin(i),h,.29);
+        for(const side of [-1,1]){
+          const outer=e.at(u+.26*side,h*.56,.15),ridge=e.at(u,h*.44,.44);
+          e.c.face([base,ridge,outer],i%2?'#495338':'#505538','paint');
+          e.c.face([outer,ridge,tip],['#788354','#666f46','#687940'][i%3],'paint');
+        }
+      }
     }
   });
   // 농대로 10, evmo_DedquCDkLFsyRFYxw. Both sign rows, entry and
