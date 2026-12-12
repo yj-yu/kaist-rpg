@@ -246,18 +246,24 @@
   // Shared scan channels are brick luminance, mortar coverage and granite grain.
   // Keep the procedural finish while the optional close-up map is in flight.
   const masonryScan = {value:null}, masonryReady = {value:0};
-  let masonryRequested=false;
+  let masonryPromise;
   function loadMasonry(renderer) {
-    if(masonryRequested || !/^https?:/.test(document.baseURI))return;
-    masonryRequested=true;
-    const load=()=>new T.TextureLoader().load("content/facades/masonry.jpg",texture=>{
-      texture.wrapS=texture.wrapT=T.RepeatWrapping;
-      texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-      masonryScan.value=texture;
-      masonryReady.value=1;
+    if(masonryPromise)return masonryPromise;
+    if(!/^https?:/.test(document.baseURI))return Promise.resolve(false);
+    // Gameplay can use the procedural fallback immediately. A fixed-camera
+    // survey instead waits for the same texture before its very first frame.
+    masonryPromise=new Promise(resolve=>{
+      const load=()=>new T.TextureLoader().load("content/facades/masonry.jpg",texture=>{
+        texture.wrapS=texture.wrapT=T.RepeatWrapping;
+        texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+        masonryScan.value=texture;
+        masonryReady.value=1;
+        resolve(true);
+      },undefined,()=>resolve(false));
+      if(window.requestIdleCallback)window.requestIdleCallback(load,{timeout:1200});
+      else setTimeout(load,0);
     });
-    if(window.requestIdleCallback)window.requestIdleCallback(load,{timeout:1200});
-    else setTimeout(load,0);
+    return masonryPromise;
   }
   const wallNight = { get value() { return window.KRPG?.liveEnvironment?.night ? 1 : 0; } };
   function wallMaterial(tier, sky, roofs) {
@@ -718,6 +724,7 @@
       return ground+height;
     }
     function finish() {
+      K.prepareMasonry=()=>loadMasonry(K.renderer);
       const roofs=reflectionRoofMap(K,groups);
       // Share the local skyline with transparent storefront panes. Keep the
       // opaque fittings in their original batches and skip this pass on low.

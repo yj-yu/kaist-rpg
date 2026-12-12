@@ -57,6 +57,7 @@ module.exports=async ({browser,base,out})=>{
       const k=__g;
       await k.ground.userData.ready;
       await document.fonts.ready;
+      if(!await k.prepareMasonry())throw Error("Facade masonry missing");
       if(k.tier!=="low" && (!await k.districtPaneReady||!await k.districtSkyReady))throw Error("Street textures missing");
       if(!(await k.districtPhotosReady).every(Boolean))throw Error("Landmark textures missing");
       return k.districtSurfaceReady;
