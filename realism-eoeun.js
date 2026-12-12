@@ -1126,6 +1126,22 @@
         pil:opts.pil,vs:opts.vs,sg:opts.sg,fl:opts.fl}]});
   }
   // November 2026. The side returns and interiors remain estimates.
+  // 어은로42번길 21-16. The tan stone, green Sand Brunch fascia, white
+  // 두발네발 fascia and broad upper windows are observed. The glass corner
+  // return and the unseen rear wall remain estimated.
+  observedShop(476612780,'#c7b49a',[
+    ['s',.12,3.28,'Sand Brunch','#47685d','#f4f0e7',null,.72],
+    ['s',3.38,6.82,'두발네발','#f2efea','#24211f',null,.72]],
+    [[.18,3.02,.18,.84],[3.22,6.78,.18,.84]],
+    {gh:3.62,fin:'stone',base:'#746a5f',glass:'#69878b',sill:.18,head:.84,pane:1.35,
+      extra({e,U,span},g){
+        for(const y of [g.gh,g.gh+g.st]){
+          ledge(e,...span(.12,6.86),y+.08,.08,.11,'#6f655d');
+          e.box(U(6.88),y,.16,.22,g.st,.25,'#567d7c','metal');
+        }
+        wallSign(e,...span(.12,3.28),2.84,.64,'Sand Brunch','#47685d','#f4f0e7',.24);
+        wallSign(e,...span(3.38,6.82),2.84,.64,'두발네발','#f2efea','#24211f',.24);
+      }});
   observedShop(476612790,'#ac6754',[
     ['s',.48,6.72,false,'#484650',null,null,1.52],
     ['s',6.78,11.46,false,'#cec5de',null,null,1.52]],
