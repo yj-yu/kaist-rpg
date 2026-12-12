@@ -1358,6 +1358,9 @@
         // Turn the coping around both corners. Infer the condenser spacing
         // and cable route below the left windows from the frontage review.
         ledge(e,0,e.len,4.41,.1,.27,'#323237');
+        e.quad(0,e.len,3.318,3.37,.217,'#4e4848','metal');
+        for(const edge of [.05,4.35])
+          e.quad(...span(edge-.023,edge+.023),3.37,4.41,.217,'#544f50','metal');
         for(const ends of returns){
           const side=frontOf(c,ends);
           ledge(side.e,0,side.e.len,4.41,.1,.27,'#323237');
@@ -1378,7 +1381,16 @@
         }
         // Recessed threshold and pull rail. Depth behind the cars is inferred.
         ledge(e,...span(.64,3.79),.025,.085,.14,'#918986');
-        e.box(U(2.23),.77,.11,.034,1.03,.09,'#aba79e','metal');
+        // Estimated brushed-metal push plates, door sweep and closer.
+        // Leave the upper panes and the two side lights unobstructed.
+        for(const [u0,u1] of [[1.28,2.13],[2.23,3.22]]){
+          e.quad(...span(u0,u1),.11,.29,.051,'#656363','metal');
+          e.quad(...span(u0,u1),.26,.283,.054,'#a8a49e','metal');
+          e.quad(...span(u0,u1),.108,.146,.059,'#25252a','paint');
+        }
+        e.box(U(2.98),2.395,.102,.41,.099,.092,'#756e68','metal');
+        for(const y of [.825,1.703])e.box(U(2.255),y,.142,.083,.051,.137,'#82796f','metal');
+        e.box(U(2.255),.77,.162,.034,1.03,.045,'#c2b6a6','metal');
         for(const u of [.69,1.23,2.18,3.27,3.71])e.quad(...span(u-.042,u+.042),0,3.28,.02,'#1d1e21','metal');
         e.quad(...span(.65,3.73),2.51,2.6,.04,'#231f22','metal');
         for(const y of [g.gh,g.gh+g.st]){
@@ -1409,6 +1421,12 @@
         label('theVenti',1.79,3.65,2.63,.56,'#fff9fd',.3);
         label('COFFEE',3.72,3.61,1.03,.3,'#fff9fd',.3);
         e.box(U(2.32),4.41,.16,3.09,2.68,.19,'#69646a','paint');
+        // Edge strips around the upper panel stand proud of the backing
+        // without touching the projected logo or sign on the lower floor.
+        for(const u of [.786,3.854])
+          e.quad(...span(u-.015,u+.015),4.415,7.08,.17,'#48404e','metal');
+        for(const h of [4.413,7.048])
+          ledge(e,...span(.77,3.87),h,.039,.192,'#968e91');
         label('RA-ON',2.32,5.4,2.72,.67,'#fffbf5',.18);
         label('TABLE TENNIS CLUB',2.32,4.89,2.56,.16,'#ffffff',.18);
         for(const h of [5.9,6.07,6.24])e.quad(...span(1.15,3.47),h,h+.07,.18,'#90bb59','paint');
@@ -1432,11 +1450,20 @@
         for(let j=0;j<4;j++){
           const u=1.29+j*.69;
           e.quad(...span(u-.294,u+.294),1.33,2.23,.02,j%2?'#a3a3ca':'#9cb1cb','paint');
+          // Shallow frames and caption lines, inferred from the panel
+          // layout. Use no product artwork, prices or invented lettering.
+          for(const h of [1.308,2.23])
+            e.quad(...span(u-.308,u+.308),h,h+.021,.046,'#d7d1cc','metal');
+          for(const dx of [-.306,.294])
+            e.quad(...span(u+dx,u+dx+.012),1.329,2.23,.046,'#514253','metal');
           // Abstract drink illustrations on the four menu cards.
           const cup=['#76513f','#ba8260','#65453b','#bf9c68'][j];
           c.face([[-.096,1.58],[.096,1.58],[.132,1.98],[-.132,1.98]].map(([x,y])=>e.at(U(u+x),y,.031)),cup,'paint');
           e.quad(...span(u-.15,u+.15),1.98,2.04,.04,'#ede6dc','paint');
           e.quad(...span(u-.19,u+.19),1.4,1.48,.04,'#f0e9d9','paint');
+          e.quad(...span(u-.152,u+.152),1.94,1.971,.043,'#51434c','paint');
+          e.quad(...span(u-.061,u-.038),1.654,1.899,.044,'#dfbca2','paint');
+          e.quad(...span(u-.136,u+.113),1.433,1.453,.045,'#695b62','paint');
         }
         // Retain the surveyed widths and existing panel joints. Infer the
         // mounting rails and metal jambs on the two piers.
