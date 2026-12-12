@@ -14,7 +14,9 @@
     const inH = (a, b) => { const x = h(); return a < b ? x >= a && x < b : x >= a || x < b; };
     const wkend = () => wd() === 0 || wd() === 6, wkday = () => !wkend();
     // [id, 아이콘, 이름, 동네, 시간 글, 지금 열림?, 오늘 함?, 창 열기, 보일까]
+    const swk = () => { const k = K.seasonWalk?.now?.(); return k ? K.seasonWalk.WALKS[k] : null; };
     const ACTS = () => [
+      ["seasonwalk", swk()?.ic || "🌸", swk()?.n || ["철 산책", "Seasonal walk"], swk()?.place || "yuseong-center", [`지금 철, ${swk()?.hours?.[0] ?? 0}~${swk()?.hours?.[1] ?? 0}시, 친구와`, `In season, ${swk()?.hours?.[0] ?? 0}:00-${swk()?.hours?.[1] ?? 0}:00, with a friend`], () => !!swk() && inH(swk().hours[0], swk().hours[1] % 24), () => false, () => K.seasonWalk?.open?.(), !!swk()],
       ["karaoke", "🎤", ["유성 코인 노래방", "Yuseong coin karaoke"], "yuseong-center", ["매일 18~03시, 친구와", "Daily 18:00-03:00, with friends"], () => inH(18, 3), () => K.karaoke?.state?.day === d(), () => K.karaoke?.open?.(), !!K.karaoke],
       ["bakery", "🥐", ["달빛제과 빵집", "Dalbit Bakery"], "daeheung-eunhaeng-seonhwa", ["매일 8~20시, 딸기 시루는 11시 전", "Daily 8:00-20:00, cake before 11"], () => inH(8, 20), () => K.bakery?.state?.day === d(), () => K.bakery?.open?.(), !!K.bakery],
       ["bakeryJob", "🧑‍🍳", ["달빛제과 아침 알바", "Bakery morning shift"], "daeheung-eunhaeng-seonhwa", ["평일 6~9시", "Weekdays 6:00-9:00"], () => wkday() && inH(6, 9), () => K.bakeryJob?.state?.day === d(), () => K.bakeryJob?.open?.(), !!K.bakeryJob],
