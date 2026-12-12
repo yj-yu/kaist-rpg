@@ -88,6 +88,7 @@
     ["city1", "u", ["대전 길잡이", "Daejeon Guide"], ["시내 여행자에게 길 10번 맞게 알려 주기", "Give 10 travelers the right directions"], "cityAskOk", 10],
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
+    ["langex1", "u", ["Nähdään", "Nähdään"], ["교환학생 엘리를 대전역에서 배웅", "See Elli off at Daejeon Station"], "langExBye", 1],
     ["mt1", "u", ["MT 총무", "Trip Treasurer"], ["친구들과 MT 두 번", "Go on two MT trips with friends"], "mt", 2],
     ["schol1", "u", ["장학생", "Scholarship Student"], ["전액 장학금 받기", "Win a full scholarship"], "scholarFull", 1],
     ["case1", "u", ["대전 탐정", "Daejeon Detective"], ["시내 사건 4개 모두 해결", "Solve all four city cases"], "cityCase", 4],
@@ -175,6 +176,7 @@
     K.on("cityAsk", e => { if (e?.ok) bump("cityAskOk"); });
     K.on("baseball", e => { if (e?.win) bump("baseballWin"); });
     K.on("catLevel", e => { if (e?.lv === 4) bump("catBest"); });
+    K.on("langExBye", e => { if (!e?.missed) bump("langExBye"); });
     K.on("mt", () => bump("mt"));
     K.on("scholarship", e => { if (e?.amt >= 50000) bump("scholarFull"); });
     K.on("cityCase", () => bump("cityCase"));

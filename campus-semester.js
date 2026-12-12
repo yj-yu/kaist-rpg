@@ -53,6 +53,7 @@
     market: { ev: "marketBuy", pts: 6, ic: "🧺", n: ["장날, 야시장 장보기", "Shop at markets"] },
     baseball: { ev: "baseball", pts: 20, ic: "⚾", n: ["야구 직관", "Ballpark visits"] },
     cats: { ev: "catPet", pts: 4, ic: "🐈", n: ["급식소 고양이 쓰다듬기", "Petting station cats"] },
+    langex: { ev: "langEx", pts: 8, ic: "🌍", n: ["언어 교환", "Language exchanges"] },
     mt: { ev: "mt", pts: 30, ic: "🏕️", n: ["MT", "MT trips"] },
     scholar: { ev: "scholarship", pts: 30, ic: "🏅", n: ["장학금", "Scholarships"] },
     citycase: { ev: "cityCase", pts: 25, ic: "🔍", n: ["시내 사건 해결", "City cases solved"] },
