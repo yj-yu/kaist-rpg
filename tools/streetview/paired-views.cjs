@@ -37,13 +37,36 @@ function panel(targets,files,estimate=false){
       return gameView({...t,kind:'map-estimate',name:'estimate-'+t.name,panoId:null,
         fov:100,pitch,excludeFromVerifiedComparison:true});
     }
-    const rows=files.get(String(id))||[];
-    if(rows.length!==1)throw Error('Need one original for '+id+', found '+rows.length);
-    const s=rows[0].shot;
-    if(s.name!==t.name||s.pano!==s.panoId||s.fovAxis!=='vertical'||s.excludeFromVerifiedComparison||
-      ['reverse','map-estimate','synthetic-wall'].includes(s.kind)||
-      ![s.x,s.z,s.eye,s.bearing,s.pitch,s.fov].every(Number.isFinite))throw Error('Invalid camera '+id);
-    return s;
+    return original(t,files);
+  });
+  return {shots};
+}
+function original(t,files){
+  const id=t.osm;
+  const rows=files.get(String(id))||[];
+  if(rows.length!==1)throw Error('Need one original for '+id+', found '+rows.length);
+  const s=rows[0].shot;
+  if(s.name!==t.name||s.pano!==s.panoId||s.fovAxis!=='vertical'||s.excludeFromVerifiedComparison||
+    ['reverse','map-estimate','synthetic-wall'].includes(s.kind)||
+    ![s.x,s.z,s.eye,s.bearing,s.pitch,s.fov].every(Number.isFinite))throw Error('Invalid camera '+id);
+  return s;
+}
+// Independent, complete inventory. The historical 13-camera panel is
+// always the prefix and continues to be scored separately by default.
+function allPanel(targets,files){
+  const fixed=cohorts.flat(),first=new Set(fixed.map(String));
+  const byId=new Map(targets.map(t=>[String(t.osm),t]));
+  const rest=[...byId.keys()].filter(id=>!first.has(id)).sort();
+  if(targets.length!==1208||byId.size!==1208||rest.length+fixed.length!==1208)
+    throw Error("Expected the complete 1208-building inventory");
+  const shots=[...fixed.map(String),...rest].map(id=>{
+    const t=byId.get(id),s=original(t,files);
+    if(s.osm!==t.osm||s.district!==t.district||!s.panoId||
+        !(s.fov>0&&s.fov<180&&s.eye>0&&Math.abs(s.pitch)<=90))
+      throw Error('Invalid full-panel camera '+id);
+    const referenceSha256=require('node:crypto').createHash('sha256')
+      .update(fs.readFileSync(files.get(id)[0].jpg)).digest('hex');
+    return {...s,referenceSha256};
   });
   return {shots};
 }
@@ -85,6 +108,8 @@ function verifyRenders(dir,shots){
     if(!ref||s.osm!==ref.osm||s.panoId!==ref.panoId||s.insideBuilding!==false||!Number.isFinite(s.y)||
       s.excludeFromVerifiedComparison||['map-estimate','reverse','synthetic-wall'].includes(s.kind))
       throw Error('Not a verified render: '+s.name);
+    if(ref.referenceSha256&&s.referenceSha256!==ref.referenceSha256)
+      throw Error('Changed full-panel source: '+s.name);
     refs.delete(s.name);
   }
 }
@@ -93,19 +118,27 @@ if(require.main===module){
   const {counts,total,union}=data;
   console.error(JSON.stringify({counts,total,union}));
   const args=process.argv.slice(2);
+  if(args.indexOf('--all')>0)throw Error('--all must come first');
+  const all=args[0]==='--all';
+  if(all){
+    args.shift();
+    if(args.length&&args[0]!=='--compare')throw Error('--all requires actual photographs');
+    if(union!==1208)throw Error('Incomplete full panel: '+union+'/1208 original file IDs');
+  }
+  const build=all?allPanel:panel;
   if(args[0]==='--compare'){
     if(args.length!==3)throw Error('Expected --compare BEFORE_DIR AFTER_DIR');
-    const {shots}=panel(targets,data.files);
+    const {shots}=build(targets,data.files);
     for(const dir of args.slice(1))verifyRenders(dir,shots);
     const child=withReferences(shots,data.files,root=>require('node:child_process').spawnSync(
       process.env.PYTHON||'python',[path.join(__dirname,'../compare-district-runs.py'),
-        ...args.slice(1),root,'--fixed-panel'],{stdio:'inherit'}));
+        ...args.slice(1),root,all?'--all-buildings':'--fixed-panel'],{stdio:'inherit'}));
     if(child.error)throw child.error;
     process.exitCode=child.status??1;
   }else{
     if(args.includes('--walk')&&!args.includes('--estimate'))throw Error('--walk requires --estimate');
-    const result=args.includes('--walk') ? walkPanel(targets) : panel(targets,data.files,args.includes('--estimate'));
+    const result=args.includes('--walk') ? walkPanel(targets) : build(targets,data.files,args.includes('--estimate'));
     process.stdout.write(JSON.stringify(result)+'\n');
   }
 }
-module.exports={inventory,panel,walkPanel,cohorts,withReferences,verifyRenders};
+module.exports={inventory,panel,allPanel,walkPanel,cohorts,withReferences,verifyRenders};

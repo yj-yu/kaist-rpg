@@ -1,5 +1,6 @@
 """Paired comparison of baseline and revised game frames against the same photographs."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import runpy
@@ -17,14 +18,35 @@ def exact_change(before, after, key):
     return Fraction(*after["counts"][key]) - Fraction(*before["counts"][key])
 
 
-def paired(before, after, references, *, fixed_panel=False):
+def paired(before, after, references, *, fixed_panel=False, all_buildings=False):
     groups = {}
     shots = [rodeo["manifest"](folder) for folder in (before, after, references)]
     if not shots[0].keys() == shots[1].keys() == shots[2].keys():
         raise ValueError("Camera sets differ")
-    if fixed_panel and (len(shots[0]) != 13 or before.resolve() == after.resolve()):
-        raise ValueError("Expected 13 views in distinct render directories")
+    strict = fixed_panel or all_buildings
+    expected = 1208 if all_buildings else 13
+    if strict and (len(shots[0]) != expected or before.resolve() == after.resolve()):
+        raise ValueError(f"Expected {expected} views in distinct render directories")
+    if all_buildings:
+        ids = {str(s["osm"]) for s in shots[2].values()}
+        if len(ids) != expected:
+            raise ValueError("Duplicate building IDs")
+        buildings = json.loads((Path(__file__).resolve().parents[1] / "content/districts/map.json").read_text())["b"]
+        if ids != {str(b["osm"]) for b in buildings}:
+            raise ValueError("Wrong building inventory")
     for name, original in shots[0].items():
+        if all_buildings:
+            ref = shots[2][name]
+            digest = hashlib.sha256((references / (name + ".jpg")).read_bytes()).hexdigest()
+            with Image.open(references / (name + ".jpg")) as photo:
+                if ImageOps.exif_transpose(photo).size != (1280, 720):
+                    raise ValueError(f"{name} changed source resolution")
+            for group in shots:
+                s = group[name]
+                if s.get("referenceSha256") != digest or s.get("osm") != ref["osm"]:
+                    raise ValueError(f"{name} changed building or source photograph")
+                if s.get("excludeFromVerifiedComparison") or s.get("kind") in ("reverse", "map-estimate", "synthetic-wall"):
+                    raise ValueError(f"{name} is not a verified view")
         for other in (shots[1][name], shots[2][name]):
             for field in ("x", "z", "fovAxis", "district", "bearing", "pitch", "eye", "fov", "pano"):
                 if original.get(field) != other.get(field):
@@ -32,12 +54,12 @@ def paired(before, after, references, *, fixed_panel=False):
         if shots[0][name].get("y") != shots[1][name].get("y"):
             raise ValueError(f"{name} changed camera elevation")
         if original.get("kind") == "reverse" or original.get("excludeFromVerifiedComparison"):
-            if fixed_panel:
+            if strict:
                 raise ValueError(f"Cannot exclude {name} from the fixed panel")
             continue
         with Image.open(before / (name + ".jpg")) as a, Image.open(after / (name + ".jpg")) as b:
             size = ImageOps.exif_transpose(a).size
-            if fixed_panel and (size != (960, 540) or (before / (name + ".jpg")).samefile(after / (name + ".jpg"))):
+            if strict and (size != (960, 540) or (before / (name + ".jpg")).samefile(after / (name + ".jpg"))):
                 raise ValueError(f"{name} requires separate 960x540 renders")
             if size != ImageOps.exif_transpose(b).size:
                 raise ValueError(f"{name} changed render resolution")
@@ -47,6 +69,12 @@ def paired(before, after, references, *, fixed_panel=False):
         if report["metadata_matched"] != report["eligible"] or not report["eligible"]:
             raise ValueError(f"Missing, invalid or unregistered views in {folder}")
         results.append({row["name"]: row for row in report["review"]})
+        if strict and results[-1].keys() != shots[0].keys():
+            raise ValueError("Incomplete comparison")
+    if all_buildings:
+        for name, ref in shots[2].items():
+            if hashlib.sha256((references / (name + ".jpg")).read_bytes()).hexdigest() != ref["referenceSha256"]:
+                raise ValueError(f"{name} source changed during comparison")
     if results[0].keys() != results[1].keys():
         raise ValueError("Exclusion sets differ")
     for name, row in results[0].items():
@@ -78,6 +106,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("before", "after", "references"):
         parser.add_argument(arg, type=Path)
-    parser.add_argument("--fixed-panel", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--fixed-panel", action="store_true")
+    mode.add_argument("--all-buildings", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(paired(args.before, args.after, args.references, fixed_panel=args.fixed_panel), ensure_ascii=False, indent=2, allow_nan=False))
+    print(json.dumps(paired(args.before, args.after, args.references, fixed_panel=args.fixed_panel,
+                            all_buildings=args.all_buildings), ensure_ascii=False, indent=2, allow_nan=False))

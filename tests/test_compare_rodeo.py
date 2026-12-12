@@ -168,6 +168,23 @@ class RodeoComparison(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "13 views"):
             paired(self.captures, revised, self.refs, fixed_panel=True)
 
+    def test_all_buildings_requires_the_actual_inventory_and_matching_source(self):
+        paired = runpy.run_path(str(SCRIPT.with_name("compare-district-runs.py")))["paired"]
+        buildings = json.loads((SCRIPT.parents[1] / "content/districts/map.json").read_text())["b"]
+        revised = self.captures.parent / "after"
+        revised.mkdir()
+        rows = [dict(self.shot, osm=b["osm"], name=f"shot-{i}") for i, b in enumerate(buildings)]
+        def check(shots, message):
+            for folder in (self.captures, revised, self.refs):
+                self.write(folder, shots)
+            with self.assertRaisesRegex(ValueError, message):
+                paired(self.captures, revised, self.refs, all_buildings=True)
+        check(rows[:13], "1208")
+        check([*rows[:-1], dict(rows[-1], osm=rows[0]["osm"])], "Duplicate building")
+        check([*rows[:-1], dict(rows[-1], osm="foreign")], "Wrong building")
+        Image.new("RGB", (1280, 720)).save(self.refs / "shot-0.jpg")
+        check(rows, "changed building or source photograph")
+
     def test_bad_manifest(self):
         for shots in [[self.shot, self.shot], [dict(self.shot, name="../escape")], [dict(self.shot, pano="")]]:
             self.write(self.captures, shots)

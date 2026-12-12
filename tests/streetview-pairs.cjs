@@ -95,3 +95,32 @@ test('supplementary low-angle street views cannot replace any fixed frame',()=>{
     assert(!s.pano && s.excludeFromVerifiedComparison);
   }
 });
+
+test('complete panel preserves the 13-camera prefix and pins every source digest',t=>{
+  const {allPanel,verifyRenders}=require('../tools/streetview/paired-views.cjs');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'district-full-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const jpg=path.join(root,'fixture.jpg');
+  fs.writeFileSync(jpg,'synthetic fixture');
+  const files=new Map(targets.map(s=>[String(s.osm),[{jpg,shot:{
+    ...s,panoId:s.name,pano:s.name,fovAxis:'vertical'
+  }}]]));
+  const {shots}=allPanel(targets,files);
+  assert.equal(shots.length,1208);
+  assert.equal(new Set(shots.map(s=>s.osm)).size,1208);
+  assert.deepEqual(shots.slice(0,13).map(({referenceSha256,...s})=>s),panel(targets,files).shots);
+  assert.deepEqual(allPanel([...targets].reverse(),files).shots,shots);
+  const render=shots.map(s=>({...s,insideBuilding:false,y:1.75}));
+  fs.writeFileSync(path.join(root,'summary.json'),JSON.stringify({gfx:'high',shots:render}));
+  verifyRenders(root,shots);
+  const last=String(shots.at(-1).osm),[original]=files.get(last);
+  const other=path.join(root,'changed.jpg');
+  fs.writeFileSync(other,'different fixture');
+  files.set(last,[{...original,jpg:other}]);
+  assert.throws(()=>verifyRenders(root,allPanel(targets,files).shots),/Changed full-panel source/);
+  files.set(last,[original,original]);
+  assert.throws(()=>allPanel(targets,files),/found 2/);
+  files.delete(last);
+  assert.throws(()=>allPanel(targets,files),/found 0/);
+  assert.throws(()=>allPanel(targets.slice(0,-1),files),/1208/);
+});

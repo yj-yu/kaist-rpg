@@ -103,3 +103,20 @@ remaining 수집기는 기본 투영 영역에 대한 지도 시선 11개 중 �
 ### 사진 오차 기록
 
 고정 표본 대조 시 각 방향의 before와 after 아래 counts에 [분자, 분모]를 보존한다. RGB는 크기 정규화 후 채널별 절대 차이의 합과 전체 채널 값 개수, 경계선은 각각 미대응 경계 픽셀 수와 해당 방향의 전체 경계 픽셀 수다. 분모가 0인 경계선은 정의되지 않으며 대조가 실패한다. 기존 단일 지표의 출력 정밀도는 유지한다. changes와 개선 및 악화 판정은 정수 비율끼리 비교한 차이를 사용하므로 표시값의 차이와 다를 수 있다. 고정 표본의 일치는 전체 거리 검증과 별개다.
+
+### 별도 전체 건물 검사
+
+기존 13개 표본은 계속 기본 명령으로 검사한다. 1,208채의 원본이 모두 준비되면 별도 목록을 생성한다. 첫 13개는 기존 순서, 나머지는 ID 문자열 순서다. 이 파일과 원본, 결과 JSON은 공개하지 않는다. 전후 버전에서 동일한 목록을 사용해 서로 다른 새 디렉터리에 각각 렌더한다.
+
+```sh
+set -e
+work=$(mktemp -d)
+node tools/streetview/paired-views.cjs --all > "$work/views.json"
+# 수정 전
+GFX=high STILL=1 NAVER_VIEWS="$work/views.json" node tests/run.js tests/district-survey-views.js "$work/before"
+# 같은 카메라 목록으로 수정 후
+GFX=high STILL=1 NAVER_VIEWS="$work/views.json" node tests/run.js tests/district-survey-views.js "$work/after"
+node tools/streetview/paired-views.cjs --all --compare "$work/before" "$work/after" > "$work/results.json"
+```
+
+대상별 원본 한 장을 요구하며 중복이나 누락을 자동 선택으로 해결하지 않는다. 원본 SHA-256, OSM ID, 카메라, 원본 1280×720과 렌더 960×540 해상도를 검사한다. 13개만 있는 경우 전체 결과는 발행하지 않는다. 건물당 한 시점의 수치이며 건물 전체 면의 관측, 가림 검토, 개별 모델링 완료를 보장하지 않는다.
