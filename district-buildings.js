@@ -402,7 +402,7 @@ window.KaistDistrictBuildings = function(K) {
       const bays=Math.max(1,Math.round(len/(style==="tower"?3.35:style==="civic"?4.3:3.0)));
       const id=style==="tower"?(end?faces.end:faces.balcony):style==="utility"?faces.plain:
         style==="civic"?(hall&&front?faces.glass:faces.civic):len<2?faces.plain:brick?faces.brick:faces.stone;
-      quad(bucket.far,at(0,base),at(len,base),at(len,eave),at(0,eave),id,survey?wallColors[survey.wall]:tint,bays,floors);
+      quad(bucket.far,at(0,base),at(len,base),at(len,eave),at(0,eave),id,survey?(survey.wallTint??wallColors[survey.wall]):tint,bays,floors);
       face(0,len,base,ground,0,faces.plain,"#aaa59c");
       function panel(s,y,w,h,text,bg,fg,depth=.16){
         signs.push({where:at(s,y,depth),tx,tz,w,h,text,bg,fg});
@@ -536,7 +536,7 @@ window.KaistDistrictBuildings = function(K) {
       const shop=style==="shop"&&front&&len>2;
       const first=shop?Math.min(eave,ground+floorHeight):ground;
       if(survey){
-        const wall=wallColors[survey.wall],span=eave-ground;
+        const wall=survey.wallTint??wallColors[survey.wall],span=eave-ground;
         const surface=survey.brick?skin.brick:survey.finish==="stucco"?skin.stucco:survey.finish==="ribbed"?skin.metal:skin.stone;
         const garageTop=ground+floorHeight*.77;
         const fasciaPercent=survey.fascia||scan?.[0];
@@ -637,8 +637,12 @@ window.KaistDistrictBuildings = function(K) {
                 trim(u-.11,u+.11,fasciaY+.015,fasciaY+.1,.49,.59,"#d6d3c8");
               }
               // The drain bends below the second-floor windows.
-              along(0,32,level(43),level(43)+.055,.13,faces.plain,"#9d9997");
-              along(31.5,32,level(43),level(54),.13,faces.plain,"#9d9997");
+              along(0,43,level(43),level(43)+.055,.13,faces.plain,"#9d9997");
+              along(42.3,43,level(43),level(54),.13,faces.plain,"#9d9997");
+              // Drain stack and service conduit between the upper windows.
+              trim(len*.565,len*.59,level(51),level(52),.02,.15,"#847f7c");
+              along(43,44,level(51),eave,.09,faces.plain,"#bfb6b5");
+              along(97,98,fasciaY,eave,.09,faces.plain,"#b2a6a4");
             }
             const w=.54,x=left+.04,loY=fasciaY+.15,hiY=Math.min(eave-.1,loY+2.9);
             if(hiY>loY+.65){
@@ -776,7 +780,10 @@ window.KaistDistrictBuildings = function(K) {
           const left=len*(1-hi/100),right=len*(1-lo/100);
           if(plaque>=left && plaque<=right)plaque=left>.33?left-.25:Math.min(len-.26,right+.24);
         }
-        if(/^\d+[\d-]*$/.test(num))signs.push({where:at(plaque,ground+2.05,.19),
+        // On narrow party piers the plaque would float across a display.
+        const clear=!survey?.openings || !(stores||[]).some(([lo,hi])=>
+          plaque+.24>len*(1-hi/100) && plaque-.24<len*(1-lo/100));
+        if(clear && /^\d+[\d-]*$/.test(num))signs.push({where:at(plaque,ground+2.05,.19),
           tx,tz,w:.48,h:.28,text:num,bg:"#25467a",fg:"#faf8eb"});
       }
       const retailStrip=style==="shop" && b.address?.startsWith("대학로151번길 ") && z>=780 && z<=925;

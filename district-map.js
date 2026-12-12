@@ -16,6 +16,12 @@ window.KaistDistrictMap = function (D, town) {
       b.elevation=elevation;
       if(elevation.levels){b.fl=elevation.levels;b.h=elevation.height;b.hs="streetview-estimate";}
     }
+    // elEPxH584ZQU3QQc6tgw9g. The shop corner projects 7.75 m from
+    // the east jamb. Keep the rear wall and estimate the alley taper.
+    if(b.osm==="04ebc37c-99b8-4416-949f-3dbc96a1bf41"){
+      b.p[3]=[-1165.85,801.8];
+      b.footprintSource="streetview-estimate";
+    }
     // Rodeo 19 faces a shop about five metres west of the panorama.
     // Keep the rear vertices and saved ID. Street line and storeys are estimates.
     if(b.osm==="6bbe93e2-e5f0-4cfd-abd2-d8ee594d2b66"){
