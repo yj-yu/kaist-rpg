@@ -1013,6 +1013,15 @@
         block(e,V(e,(a+b)/2),0,.12,(b-a)*e.len,3.21,.21,'#48494b','stone');
       strip(.311,.716,3.27,.09,'#b8354a',.342);
       strip(.31,.717,2.78,.038,'#b09585',.556);
+      // Estimated rolled fascia edging and hanging door pulls. The logo,
+      // printed panels and awning remain at their surveyed offsets.
+      strip(.31,.717,4.373,.049,'#9f948d',.344);
+      strip(.31,.717,4.342,.031,'#efe5da',.345);
+      for(const f of [.487,.526]){
+        const x=V(e,f);
+        for(const y of [.86,1.31])block(e,x,y,.167,.054,.042,.104,'#6e645a','metal');
+        block(e,x,.81,.193,.038,.613,.043,'#c7b8a7','metal');
+      }
       text(e,'貢茶',V(e,.582),3.88,.49,.27,'#8a2028',null,.35);
       // Door rails, counter lights, stools and the menu sheets beside the entry.
       for(const u of [.484,.529])strip(u-.001,u+.001,.15,2.16,'#bbb5a5');
@@ -1328,7 +1337,16 @@
       block(e,V(e,.262),0,.2,.43,8.42,.26,'#d8d5d0','stone');
       block(e,V(e,.137),3.41,.46,2.94,.86,.16,'#60616b');
       text(e,'Space Gravity',V(e,.137),3.84,2.18,.36,'#ccc8bd',null,.48);
+      // A shallow sign cassette. Keep the outer face clear of the
+      // lettering and graphic and return its lower edge to the window.
       plate(.273,.997,2.56,2.82,'#7187ea',.35);
+      const soffit=(f,d)=>e.at(V(e,f),2.56,d);
+      e.c.face([soffit(.273,.04),soffit(.997,.04),soffit(.997,.35),soffit(.273,.35)],'#464966','metal');
+      for(const f of [.273,.997]){
+        e.c.face([soffit(f,.04),soffit(f,.35),e.at(V(e,f),5.38,.35),e.at(V(e,f),5.38,.04)],'#555979','metal');
+      }
+      plate(.273,.997,2.565,.055,'#acaeba',.367);
+      plate(.468,.471,2.62,2.75,'#626783',.368);
       for(const y of [2.54,5.37])plate(.273,.997,y,.036,'#4d5062',.364);
       // The stair door has a solid bottom rail and a second glazed leaf.
       e.quad(V(e,.247),V(e,.025),.05,2.52,.059,'#7b7879','glass');
@@ -1370,8 +1388,10 @@
       for(const [row,y] of [.23,.87,1.51].entries()){
         block(e,V(e,.5035),y-.06,.129,.319*e.len,.055,.21,'#414044','metal');
         for(let j=0;j<5;j++){
-          const u=.347+j*.063,seed=hash('carton'+row+'-'+j);
-          const front=.071+seed*.035,top=y+.47+.079*seed;
+          // Mix the column before the suffix: adjacent FNV inputs differing
+          // only in the last digit gave almost identical silhouettes.
+          const u=.347+j*.063,seed=hash(j+'-carton-'+row+'-height');
+          const front=.071+seed*.035,top=y+.37+.171*seed;
           block(e,V(e,u+.0305),y,front,.059*e.len,top-y,.15,
             ['#bf8841','#dba456','#d09a52'][(j+row)%3]);
           plate(u+.028,u+.033,y,top-y,'#b3844f',front+.004);

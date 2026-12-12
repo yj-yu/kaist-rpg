@@ -694,6 +694,16 @@ window.KaistDistrictBuildings = function(K) {
               trim(len*.565,len*.59,level(51),level(52),.02,.15,"#847f7c");
               along(43,44,level(51),eave,.09,faces.plain,"#bfb6b5");
               along(97,98,fasciaY,eave,.09,faces.plain,"#b2a6a4");
+              // Infer clamps and slim side returns on the two visible runs.
+              // Stop above the sign so the tenant lettering stays legible.
+              for(const [percent,start] of [[43.5,level(54)],[97.5,fasciaY]]){
+                const u=len*(1-percent/100),half=len*.005;
+                if(start>=eave)continue;
+                face(u-half,u-half*.51,start,eave,.097,faces.plain,"#938882");
+                face(u+half*.46,u+half,start,eave,.097,faces.plain,"#d7cfc6");
+                for(let h=start+.33;h<eave-.1;h+=1.65)
+                  trim(u-half-.027,u+half+.027,h,h+.058,.01,.15,"#716966");
+              }
             }
             const w=.54,x=left+.04,loY=fasciaY+.15,hiY=Math.min(eave-.1,loY+2.9);
             if(hiY>loY+.65){
