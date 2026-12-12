@@ -257,3 +257,28 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
   assert.equal(spokes.length,16);
   assert(spokes.every(f=>f.points.every(p=>p[1]>1.5&&p[1]<2.2)));
 });
+
+test("Surveyed awning labels fit the hems and return condensers clear the sill",()=>{
+  const noop=()=>{};
+  function inspect(osm){
+    const b=city.b.find(b=>b.osm===osm),spec=window.KAIST_REALISM.eoeun["osm:"+osm];
+    const labels=new Map(),grille=[];
+    spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+      groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
+      display:noop,glazing:noop,shopGlass:noop,
+      sign(s,x,y,z,w,h){labels.set(s,[y-h/2,y+h/2]);},
+      face(points,tint){
+        assert(points.flat().every(Number.isFinite));
+        if(tint==="#a6a7a7")grille.push(points);
+      }});
+    return {labels,grille};
+  }
+  const {labels}=inspect(484476105);
+  for(const [text,top] of [["SiLab",3.03],["솥뚜껑김치삼겹살",3.13]]){
+    const [bottom,head]=labels.get(text);
+    assert(bottom>=top-.22 && head<=top);
+  }
+  const {grille}=inspect(484476111);
+  assert.equal(grille.length,24);
+  for(const [,y] of grille.flat())assert(y>4.51 && y<4.51+3.28*.3);
+});
