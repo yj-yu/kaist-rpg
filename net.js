@@ -100,7 +100,11 @@
         if(stamp && stamp!==peer.doorStamp && !p.vehicle && p.hp>0)K.interiors?.receiveDoor(p,sample);
         peer.doorStamp=stamp;
         // Do not resume an unfinished punch after a death, respawn or vehicle entry.
-        if (p.hp <= 0 || peer.hp <= 0 || p.vehicle || peer.pose.vehicle) peer.swingTime = 0;
+        if (p.hp <= 0 || peer.hp <= 0 || p.vehicle || peer.pose.vehicle) {
+          peer.swingTime = 0;
+          // The avatar can be hidden or undressed for the entire transition.
+          if (peer.mesh?.userData) peer.mesh.userData.avatarWave = 0;
+        }
         // Health snapshots and hit events can report the same damage. Only a new loss starts a reaction.
         if (p.hp <= 0 || peer.hp <= 0 || p.vehicle || peer.pose.vehicle) peer.hurtTime = 0;
         else if (Number.isFinite(p.hp) && p.hp < peer.hp) peer.hurtTime = .24;
@@ -325,7 +329,10 @@
         }
         const peer = peers.get(who);
         if (peer) {
-          if (message.hp <= 0 || peer.hp <= 0) peer.swingTime = 0;
+          if (message.hp <= 0 || peer.hp <= 0) {
+            peer.swingTime = 0;
+            if (peer.mesh?.userData) peer.mesh.userData.avatarWave = 0;
+          }
           if (message.hp <= 0 || peer.hp <= 0 || peer.pose.vehicle) peer.hurtTime = 0;
           else if (Number.isFinite(message.hp) && message.hp < peer.hp) peer.hurtTime = .24;
           if (peer.hp <= 0 && message.hp > 0) peer.respawnPending = true;

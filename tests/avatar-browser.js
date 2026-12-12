@@ -1276,6 +1276,7 @@ checkCrowdGreeting(avatarSource);
 checkCrowdReaction(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../combat.js"),"utf8"));
 checkPeerLocomotion(avatarSource);
 checkPeerMotionReset(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
+checkPeerWaveTransitions(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"),assert);
 checkVehicleReleasePose(require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
 checkAvatarIntro(avatarSource);
 checkVehicleControlCapture(require("node:fs").readFileSync(require("node:path").join(__dirname,"../player.js"),"utf8"));
@@ -2883,6 +2884,50 @@ async function checkPortraitHint(browser){
    assert(centered,"the larger goose mission hint keeps its existing central layout");
   }finally{await page.close();}
  }
+}
+
+function checkPeerWaveTransitions(avatarSource,netSource,assert){
+ const a=avatarSource.indexOf('  K.on?.("peerEmote"'),b=avatarSource.indexOf("  const css=",a);
+ const n=netSource.indexOf("    function updatePeers("),m=netSource.indexOf("    function separateSpawn(",n);
+ const h=netSource.indexOf("    function receive("),j=netSource.indexOf("    function connect(",h);
+ if([a,b,n,m,h,j].some(i=>i<0))throw Error("peer wave transition functions not found");
+ const run=new Function("assert",`
+  const id="local",state="online",handlers={},peers=new Map();
+  let now=1000;
+  const performance={now:()=>now},K={net:{peers},vehicles:{},on(k,f){handlers[k]=f;},emit(){}};
+  const updateCabSeats=()=>{},status=()=>({});
+  const pos={x:0,y:0,z:0,set(x,y,z){Object.assign(this,{x,y,z});}};
+  const peer={id:"peer",name:"Peer",mesh:{userData:{}},position:pos,hp:100,pose:{},swingTime:0};
+  peers.set(peer.id,peer);
+ `+avatarSource.slice(a,b)+netSource.slice(n,m)+netSource.slice(h,j)+`
+  const wave=()=>peer.mesh.userData.avatarWave;
+  const emote=(e=0,id="peer")=>handlers.peerEmote({e,id});
+  const pose=(hp=100,extra={})=>updatePeers([{id:"peer",name:"Peer",x:0,y:0,z:0,yaw:0,speed:0,hp,...extra}]);
+  const health=hp=>receive({t:"health",id:"peer",hp});
+  pose();emote();assert.equal(wave(),2600,"normal on-foot greeting");
+  now+=50;emote(1);assert.equal(wave(),2600,"other emotes do not change greeting");
+  emote(0,"unknown");assert.equal(wave(),2600);
+  pose(90);assert.equal(wave(),2600,"ordinary pose retains greeting until the animation processes it");
+  for(const vehicle of [{vehicle:"sedan",vehicleId:1},{vehicle:"cybercab",rideId:"car-1",vehicleId:null},{vehicle:"shuttle"}]){
+   pose();emote();assert.equal(wave(),now+1600);
+   pose(100,vehicle);assert.equal(wave(),0,"boarding cancels a greeting even without a rendered frame");
+   emote();assert.equal(wave(),0,"a seated peer cannot start a pedestrian greeting");
+   pose();assert.equal(wave(),0,"exit must not resurrect a greeting");
+   now+=50;emote();assert.equal(wave(),now+1600,"fresh greeting after dismount");
+   pose(100,vehicle);peer.mesh.userData.avatarWave=now+1600;
+   pose();assert.equal(wave(),0,"dismount defensively clears any residual greeting");
+  }
+  emote();pose(0);assert.equal(wave(),0,"dead pose cancels greeting");
+  emote();assert.equal(wave(),0,"dead peer cannot greet");
+  pose();assert.equal(wave(),0,"respawn pose must not replay greeting");
+  emote();assert.equal(wave(),now+1600);
+  health(0);assert.equal(wave(),0,"death notification before next frame cancels greeting");
+  emote();assert.equal(wave(),0);
+  health(100);emote();assert.equal(wave(),0,"wait for the replacement pose after respawn");
+  pose();assert.equal(wave(),0);
+  emote();assert.equal(wave(),now+1600,"fresh greeting after replacement pose");
+ `);
+ run(assert);
 }
 
 function checkBenchInterruption(source,assert){
