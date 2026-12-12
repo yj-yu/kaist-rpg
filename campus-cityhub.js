@@ -43,7 +43,7 @@
         const box = el("div", "fact"); box.dataset.out = a[0]; box.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px" + (on && !done ? "" : ";opacity:.7");
         const t = el("div"); t.append(el("strong", null, `${a[1]} ${L(a[2][0], a[2][1])}`), el("div", "sub", `${K.transit?.nameOf?.(a[3]) || a[3]}, ${L(a[4][0], a[4][1])}`), el("div", "sub", done ? L("✅ 오늘 했어요", "✅ Done today") : on ? L("🟢 지금 열림", "🟢 Open now") : L("⚪ 지금은 닫힘", "⚪ Closed now")));
         const b = near(a[3]) ? btn(L("열기", "Open"), () => { dialog.close(); a[7](); }) : btn(L("🚌 버스", "🚌 Bus"), () => { dialog.close(); K.transit?.open?.(); });
-        box.append(t, b); parts.push(box);
+        t.style.wordBreak = "keep-all"; b.style.whiteSpace = "nowrap"; b.style.flex = "0 0 auto"; box.append(t, b); parts.push(box);
       }
       const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
       dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
