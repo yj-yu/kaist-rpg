@@ -23,6 +23,7 @@
       ["baseball", "⚾", ["야구 직관", "Ball game"], "daeheung-eunhaeng-seonhwa", ["금, 토 18~22시, 일 14~18시", "Fri, Sat 18:00-22:00, Sun 14:00-18:00"], () => !!K.baseball?.gameOn?.(), () => false, () => K.baseball?.open?.(), !!K.baseball],
       ["yuseong5", "🧺", ["유성 장날", "Yuseong market day"], "yuseong-center", ["4, 9로 끝나는 날 8~18시", "Dates ending in 4 or 9, 8:00-18:00"], () => !!K.markets?.isOn?.("yuseong5"), () => false, () => K.markets?.open?.("yuseong5"), !!K.markets],
       ["night", "🏮", ["원도심 야시장", "Old Town night market"], "daeheung-eunhaeng-seonhwa", ["금, 토 18~23시", "Fri, Sat 18:00-23:00"], () => !!K.markets?.isOn?.("night"), () => false, () => K.markets?.open?.("night"), !!K.markets],
+      ["booth", "📷", ["둔산 네 컷 사진관", "Dunsan photo booth"], "dunsan-tanbang", ["매일 10~23시, 친구와", "Daily 10:00-23:00, with friends"], () => inH(10, 23), () => K.photoBooth?.state?.day === d(), () => K.photoBooth?.open?.(), !!K.photoBooth],
       ["gukbap", "🍲", ["역전 국밥집", "Station soup shop"], "station-market", ["레벨 3부터 이야기, 끝나면 하루 한 그릇", "Story from level 3, then a bowl a day"], () => true, () => false, () => K.gukbap?.open?.(), !!K.gukbap],
       ["film", "🎞️", ["옛 필름 이야기", "The old film"], "doryong-sinseong", ["낮, 도룡 동네 할머니", "Daytime, the woman in Doryong"], () => inH(9, 18), () => !!K.film?.state?.done, () => K.film?.open?.(), !!K.film && (K.film.state.step !== 0)]
     ].filter(a => a[8]);
