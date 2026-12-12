@@ -1,4 +1,5 @@
 /* campus-barefoot.js: 🦶 계족산 황톳길 맨발 걷기. 대덕 송촌 동네(daedeok-songchon, 400m)에서 게임 9~17시, 비나 눈이 오지 않는 날 하루 한 번.
+   - 그늘 구간(둘째, 다섯째)에서는 황토와 웅덩이가 똑같이 어둑해 보이고, 웅덩이 쪽에서만 찰랑 소리가 난다.
    - 여섯 구간마다 왼쪽, 가운데, 오른쪽 길바닥을 보고 디딜 곳을 고른다. 짙고 촉촉한 황토(+2), 밝고 갈라진 흙(0), 물웅덩이(-1, 친구가 있으면 물장난), 반짝이는 자갈(-2).
    - 점수 8 이상이면 "발바닥이 개운하다": XP 50, 같이 간 친구 우정 +3(아니면 +1). 끝나면 세족장에서 발을 씻는다.
    - 4~10월 토, 일 14~17시에 끝내면 숲속 음악회를 들을 수 있다(놀이 +20, XP 20).
@@ -18,6 +19,8 @@
     puddle: [-1, ["💧 하늘이 비치는 자리", "💧 A patch reflecting the sky"], ["철벅! 물웅덩이에 발목까지 빠졌다.", "Splash! Ankle-deep in a puddle."]],
     pebble: [-2, ["✨ 반짝이는 알갱이", "✨ Glittering grains"], ["아야, 자갈이다. 발바닥이 얼얼하다.", "Ouch, gravel. Your soles sting."]]
   };
+  // 그늘 구간(1, 4)에서는 짙은 황토와 웅덩이가 비슷해 보인다. 웅덩이 쪽에서만 물소리가 난다.
+  const SHADE = { 1: true, 4: true }, SHADE_LOOK = { soft: ["🌑 그늘져 어둑한 흙", "🌑 Dim soil in the shade"], puddle: ["🌑 그늘져 어둑한 흙, 찰랑 소리", "🌑 Dim soil in the shade, a faint slosh"] };
   const SCENE = [
     ["임도 입구. 신발을 벗어 신발장에 넣었다.", "The forest road entrance. You leave your shoes on the rack."],
     ["참나무 그늘이 길게 드리운 구간.", "A long stretch shaded by oaks."],
@@ -50,6 +53,7 @@
       const kinds = ["soft", "dry", "puddle", "pebble"], r = mix(d() + ":bf:" + seg);
       const out = ["soft"], rest = kinds.slice(1);
       out.push(rest.splice(r % 3, 1)[0]); out.push(rest[(r >>> 3) % 2]);
+      if (SHADE[seg] && !out.includes("puddle")) out[2] = "puddle";
       for (let i = 2; i > 0; i--) { const j = (r >>> (5 + i)) % (i + 1); [out[i], out[j]] = [out[j], out[i]]; }
       return out;
     }
@@ -99,7 +103,7 @@
         parts.push(el("p", "sub", L(`${R.seg + 1}/${SEGS} 구간, 발바닥 점수 ${R.score}`, `Section ${R.seg + 1}/${SEGS}, sole score ${R.score}`)));
         parts.push(el("p", null, P(SCENE[R.seg])));
         const ls = lanes(R.seg), names = [["왼쪽", "Left"], ["가운데", "Middle"], ["오른쪽", "Right"]];
-        ls.forEach((g, i) => { const b = btn(`${P(names[i])}: ${P(GROUND[g][1])}`, () => { const r = step(i); if (!r) return; const p = el("p", "say", r.say); p.id = "bf-step"; open(p); }); b.dataset.lane = i; b.style.cssText += ";display:block;margin:4px 0;text-align:left"; parts.push(b); });
+        ls.forEach((g, i) => { const look = SHADE[R.seg] && SHADE_LOOK[g] ? SHADE_LOOK[g] : GROUND[g][1]; const b = btn(`${P(names[i])}: ${P(look)}`, () => { const r = step(i); if (!r) return; const p = el("p", "say", r.say); p.id = "bf-step"; open(p); }); b.dataset.lane = i; b.style.cssText += ";display:block;margin:4px 0;text-align:left"; parts.push(b); });
       } else if (R) {
         const good = R.score >= GOOD;
         parts.push(el("p", null, good ? L(`세족장에서 발을 씻었다. 발바닥이 개운하다. (점수 ${R.score})`, `You rinse your feet at the wash station. Your soles feel great. (score ${R.score})`) : L(`세족장에서 발을 씻었다. 다음엔 디딜 곳을 더 잘 골라 보자. (점수 ${R.score})`, `You rinse your feet. Pick your steps better next time. (score ${R.score})`)));
