@@ -51,7 +51,7 @@
     // 부탁 만들기
     function maybeAsk() {
       if (S.cur || S.ask || (!NOW && d() < S.next)) return;
-      const cand = (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 2 && !S.helped[s.id]).map(s => s.id);
+      const cand = (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 2 && S.helped[s.id] == null).map(s => s.id);
       if (!cand.length) { if (!NOW) S.next = d() + 2; save(); return; }
       const id = cand[hash("mv" + d()) % cand.length], keys = Object.keys(DEST), dest = keys[hash(id + d()) % keys.length];
       S.ask = { id, dest, day: d() }; save();
