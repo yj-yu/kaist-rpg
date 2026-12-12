@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const spdj = K.sportsDay?.state; if (spdj?.games) out.push(["🏅", L("학과 리그", "Department league"), L(`${spdj.games}경기 ${spdj.wins}승${spdj.trophy ? ", 우승" : ""}`, `${spdj.games} matches, ${spdj.wins} wins${spdj.trophy ? ", champions" : ""}`), null]);
       const volj = K.volunteer?.state; if (volj?.n) out.push(["🤲", L("봉사 활동", "Volunteering"), L(`${volj.n}번, ${volj.hours}시간`, `${volj.n} visits, ${volj.hours} hours`), null]);
       const bbj = K.baseball?.state; if (bbj?.games) out.push(["⚾", L("야구 직관", "Ball games"), L(`${bbj.games}경기 ${bbj.wins}승`, `${bbj.games} games, ${bbj.wins} wins`), null]);
       const catj = K.catDex?.state; if (catj && Object.keys(catj.c).length) out.push(["🐈", L("고양이 도감", "Cat log"), `${Object.keys(catj.c).length}/${K.catStations?.spots?.length || 14}`, () => K.catDex.open()]);

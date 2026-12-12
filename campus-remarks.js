@@ -46,3 +46,7 @@
 (K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   (K.remarkHooks = K.remarkHooks || []).push(id => { const v = K.volunteer?.state?.last, d = K.clock?.day ?? 0; if (!v || v.mate !== id || d - v.day > 10) return null; return L("지난번 봉사 다녀오고 나서 엄마한테 전화했어. 괜히 그러고 싶더라.", "After we volunteered, I called my mom. Just felt like it."); });
 })(window.KRPG);
+// 학과 리그 같은 팀
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  (K.remarkHooks = K.remarkHooks || []).push(id => { const v = K.sportsDay?.state?.last, d = K.clock?.day ?? 0; if (!v || !v.mates?.includes(id) || d - v.day > 7) return null; return v.win ? L("토요일 경기 아직도 생각나. 마지막에 네가 한 거 진짜 멋있었어.", "I keep replaying Saturday's match. That last bit you did was amazing.") : L("토요일엔 졌지만 다음 주엔 이긴다. 나 요즘 아침에 뛰어.", "We lost Saturday, but next week's ours. I've started running mornings."); });
+})(window.KRPG);
