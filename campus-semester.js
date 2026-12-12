@@ -54,6 +54,7 @@
     baseball: { ev: "baseball", pts: 20, ic: "⚾", n: ["야구 직관", "Ballpark visits"] },
     cats: { ev: "catPet", pts: 4, ic: "🐈", n: ["급식소 고양이 쓰다듬기", "Petting station cats"] },
     surprise: { ev: "surpriseParty", pts: 25, ic: "🎉", n: ["깜짝 생일 파티", "Surprise parties"] },
+    pong: { ev: "pingpong", pts: 3, ic: "🏓", n: ["탁구", "Ping-pong"] },
     lostdog: { ev: "lostDogFound", pts: 40, ic: "🐕", n: ["콩이를 찾아서", "Found Kong-i"] },
     cupid: { ev: "cupid", pts: 15, ic: "💘", n: ["다리 놓아 주기", "Matchmaking"] },
     pot: { ev: "plantHarvest", pts: 10, ic: "🌱", n: ["화분 수확", "Pot harvests"] },

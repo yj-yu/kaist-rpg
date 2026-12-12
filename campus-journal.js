@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const pngj = K.pingpong?.state; if (pngj?.n) out.push(["🏓", L("탁구", "Ping-pong"), L(`${pngj.n}판 ${pngj.w}승`, `${pngj.w} wins in ${pngj.n}`), null]);
       const ldgj = K.lostDog?.state; if (ldgj?.step === 5) out.push(["🐕", L("콩이를 찾아서", "Finding Kong-i"), L(`찾았다! 호숫가에서 ${ldgj.tries}번 만에`, `Found! ${ldgj.tries} tries at the lake`), null]);
       const cpdj = K.cupid?.state; if (cpdj?.n) out.push(["💘", L("다리 놓아 주기", "Matchmaking"), L(`${cpdj.n}번, 이어진 커플 ${cpdj.couples.length}쌍`, `${cpdj.n} tries, ${cpdj.couples.length} couples`), null]);
       const potj = K.pot?.state; if (potj?.n) out.push(["🌱", L("창가 화분", "Windowsill pot"), L(`수확 ${potj.n}번, 꽃다발 선물 ${potj.gifts}번`, `${potj.n} harvests, ${potj.gifts} bouquets given`), null]);
