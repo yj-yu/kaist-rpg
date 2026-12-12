@@ -309,6 +309,52 @@ window.KaistDistrictBuildings = function(K) {
   const wallColors=["#e5e1d8","#c7c2b7","#a7a59e","#706f70","#393c41","#d8c8ac","#c5ae94",
     "#b99279","#a27b6b","#896b61","#c9cdd1","#a9b1b5","#939ea7","#8aafad","#ccaaaa","#ae4752","#47676a","#3c536b","#9f9b85"];
   const glassColors=["#849399","#7596a0","#819a8e","#9f908c","#9296a2"];
+  // Work in the original footprint order even when the custom facade has
+  // merged collinear edges. The five distances are measured along this edge.
+  function apron(b,p) {
+    const scan=b.elevation;
+    if(!scan?.apronDepths || !p[scan.edge])return;
+    const [x,z]=p[scan.edge], [x1,z1]=p[(scan.edge+1)%p.length];
+    const len=Math.hypot(x1-x,z1-z);
+    if(len<.5)return;
+    const tx=(x1-x)/len,tz=(z1-z)/len,bucket=chunk(...b.c);
+    function at(u,d,lift) {
+      const px=x+u*tx+d*tz,pz=z+u*tz-d*tx;
+      return [px,K.hAt(px,pz)+lift,pz];
+    }
+    const offsets=[.035,.25,.5,.75,.965];
+    const depths=offsets.map((t,i)=>{
+      const end=scan.apronDepths[i]||0;
+      if(end<=0 || !K.surveyedCarriageway)return end;
+      for(let d=0;d<end+.25;d+=.25){
+        const [px,,pz]=at(t*len,Math.min(d,end),0);
+        if(K.surveyedCarriageway(px,pz))return Math.max(0,d-.25);
+      }
+      return end;
+    });
+    for(let j=1;j<offsets.length;j++){
+      const l=offsets[j-1]*len,r=offsets[j]*len,dl=depths[j-1],dr=depths[j];
+      if(Math.min(dl,dr)<.15)continue;
+      // Anchor joints in metres so different depths never stretch the slabs.
+      const i=bucket.pos.length/3;
+      for(const [u,d] of [[l,dl],[r,dr]]){
+        point(bucket,at(u,.02,.085),[u/2,.01],"#928f89",faces.apronSlabs);
+        point(bucket,at(u,Math.min(.62,d*.65),.08),[u/2,Math.min(.62,d*.65)/2],"#dfdcd4",faces.apronSlabs);
+        point(bucket,at(u,d,.065),[u/2,d/2],"#e6e3db",faces.apronSlabs);
+      }
+      for(const k of [i,i+1])bucket.index.push(k,k+3,k+4,k,k+4,k+1);
+      // Close exposed sides at the ends and where a driveway interrupts the paving.
+      for(const [u,d,open] of [[l,dl,j===1 || depths[j-2]<.15],[r,dr,j===4 || depths[j+1]<.15]]){
+        if(open)quad(bucket,at(u,.02,.005),at(u,d,.005),at(u,d,.065),at(u,.02,.085),skin.stone,"#97988f");
+      }
+      quad(bucket,at(l,dl,.065),at(r,dr,.065),at(r,dr,.005),at(l,dl,.005),skin.stone,"#97988f");
+      if(j===2 && Math.min(dl,dr)>1.7 && r-l>1.4){
+        const mid=(l+r)/2,dist=Math.min(dl,dr)-.28;
+        quad(bucket,at(mid-.29,dist-.10,.105),at(mid+.29,dist-.10,.105),
+          at(mid+.29,dist+.10,.105),at(mid-.29,dist+.10,.105),faces.drain,"#a8aba4");
+      }
+    }
+  }
   function add(b,p,holes,base,ground,top){
     const [x,z]=b.c, bucket=chunk(x,z),seed=hash(b.osm||b.n),style=b.style;
     const hanbit=b.district===0 && /^1\d\d(?:;|$)/.test(b.n);
@@ -470,32 +516,6 @@ window.KaistDistrictBuildings = function(K) {
         const wall=wallColors[survey.wall],span=eave-ground;
         const surface=survey.brick?skin.brick:survey.finish==="stucco"?skin.stucco:survey.finish==="ribbed"?skin.metal:skin.stone;
         const garageTop=ground+floorHeight*.77;
-        if(survey.apronDepths){
-          const offsets=[.035,.25,.50,.75,.965];
-          const groundPoint=(s,d,lift)=>{const v=at(s,0,d);v[1]=K.hAt(v[0],v[2])+lift;return v;};
-          // Stop each shop apron at the observed carriageway, including its shifted centreline.
-          const depths=offsets.map((offset,i)=>{
-            const end=survey.apronDepths[i];
-            if(!end || !K.surveyedCarriageway)return end;
-            for(let d=0;d<=end+.45;d+=.45){
-              const v=at(offset*len,0,Math.min(d,end));
-              if(K.surveyedCarriageway(v[0],v[2]))return Math.max(0,d-.45);
-            }
-            return end;
-          });
-          for(let j=1;j<offsets.length;j++){
-            const l=offsets[j-1]*len,r=offsets[j]*len,dl=depths[j-1],dr=depths[j];
-            if(dl<=0 || dr<=0)continue;
-            const a=groundPoint(l,.04,.11),b=groundPoint(r,.04,.11),c=groundPoint(r,dr,.065),d=groundPoint(l,dl,.065);
-            quad(bucket,a,b,c,d,faces.apronSlabs,"#c9c5ba",(r-l)/2,(dl+dr)/4,l/2);
-            quad(bucket,d,c,groundPoint(r,dr,.015),groundPoint(l,dl,.015),skin.stone,"#97988f");
-            if(j===2 && dl>1.7 && dr>1.7 && r-l>1.4){
-              const mid=(l+r)/2,dist=(dl+dr)/2-.28;
-              quad(bucket,groundPoint(mid-.29,dist-.10,.105),groundPoint(mid+.29,dist-.10,.105),
-                groundPoint(mid+.29,dist+.10,.105),groundPoint(mid-.29,dist+.10,.105),faces.drain,"#a8aba4");
-            }
-          }
-        }
         const fasciaPercent=survey.fascia||scan?.[0];
         const fasciaY=fasciaPercent?ground+span*fasciaPercent/100:ground+Math.min(span*.82,floorHeight*.97);
         const openings=[...(stores||[]).map(([lo,hi])=>[lo,hi,fasciaY]),
@@ -992,7 +1012,7 @@ window.KaistDistrictBuildings = function(K) {
       const mesh=new T.Mesh(geom(b),material);mesh.name="district-buildings-"+key;
       // Opaque street walls fill depth before the much larger campus scene behind them.
       mesh.renderOrder=-2;
-      mesh.receiveShadow=K.renderer.shadowMap.enabled;
+      mesh.castShadow=mesh.receiveShadow=K.renderer.shadowMap.enabled;
       const far=new T.Mesh(geom(b.far),material);
       far.receiveShadow=mesh.receiveShadow;far.renderOrder=mesh.renderOrder;
       const sector=new T.LOD(),center=mesh.geometry.boundingSphere.center;
@@ -1012,5 +1032,5 @@ window.KaistDistrictBuildings = function(K) {
     const length=Math.hypot(b[0]-a[0],b[2]-a[2]);
     quad(bucket,a,b,c,d,interior(name),tint,Math.max(1,Math.round(length/4.5)));
   }
-  return {add,finish,display};
+  return {add,finish,display,apron};
 };

@@ -67,7 +67,18 @@
     c.face([P(u0, gt, 0), P(u1, gt, 0), P(u1, gt, -D), P(u0, gt, -D)], room.ceil, 'paint');
     for (const u of [u0, u1]) c.face([P(u, 0, 0), P(u, 0, -D), P(u, gt, -D), P(u, gt, 0)], room.side || room.back, 'paint');
     for (let k = 0; k < 2; k++) c.face([P(u0 + .3, gt - .02, -.5 - k * 1.1), P(u1 - .3, gt - .02, -.5 - k * 1.1), P(u1 - .3, gt - .02, -.7 - k * 1.1), P(u0 + .3, gt - .02, -.7 - k * 1.1)], '#fbfaf2', 'paint');
-    if (room.kind === 'shelf') {
+    if (s.roundDecals) {
+      // Low display case with thin illuminated shelves, leaving the rear wall visible.
+      const margin=Math.min(.32,w*.12);
+      block(e,(u0+u1)/2,.03,-D+.72,w-2*margin,.62,.57,'#373b3e');
+      for (const y of [.66,.95,1.24]) {
+        block(e,(u0+u1)/2,y,-D+.75,w-2*margin,.035,.5,'#e2ddd1');
+        for(let u=u0+margin+.2;u<u1-margin-.12;u+=.36) {
+          for(const k of [-.053,.053]) e.quad(u+k-.046,u+k+.046,y+.05,y+.11,-D+.69,'#303437','paint');
+          e.quad(u-.018,u+.018,y+.084,y+.096,-D+.69,'#303437','paint');
+        }
+      }
+    } else if (room.kind === 'shelf') {
       block(e, (u0 + u1) / 2, 0, -D + .5, w - .4, 1.9, .45, '#c4c4be');
       const m = Math.max(1, Math.round((w - .5) / .9));
       room.goods.forEach((g, k) => { for (let j = 0; j < m; j++) if ((j + k) % 3) e.quad(u0 + .25 + (w - .5) * j / m + .05, u0 + .25 + (w - .5) * (j + 1) / m - .05, .35 + k * .42, .62 + k * .42, -D + .51, room.goods[(j + k) % room.goods.length], 'paint'); });
@@ -235,7 +246,11 @@
     }
     for (const a of [w + .01, -w - .01]) c.face([at(.84, a, -1.5), at(.84, a, 1.5), at(1.0, a, 0)], '#ec7a2a', 'paint');
     c.face([at(.9, w + .02, -.35), at(.9, w + .02, .35), at(.97, w + .02, 0)], '#222222', 'paint');
-    const chars = [...words]; chars.forEach((ch, k) => { const t = .8 - k * (.42 / chars.length); const [x, y, z] = at(t, w + .03, 0); c.sign(ch, x, y, z, .7, .55, { paper: null, ink: '#2a1a10' }, n); });
+    const chars = [...words], step = .42 / chars.length;
+    chars.forEach((ch, k) => {
+      const [x,y,z] = at(.8-k*step, w+.03, 0);
+      c.sign(ch,x,y,z,.7,Math.min(.55,H*step*1.1),{paper:null,ink:'#2a1a10'},n);
+    });
     if (sub) { const [x, y, z] = at(.86, w + .03, 0); c.sign(sub, x, y + .1, z, 1.2, .25, { paper: null, ink: '#ffffff' }, n); }
   }
 

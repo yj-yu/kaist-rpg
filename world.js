@@ -90,6 +90,7 @@
       let gmin = Infinity, gmax = -Infinity; for (const q of p) { const h = hAt(q[0], q[1]); gmin = Math.min(gmin, h); gmax = Math.max(gmax, h); }
       const y0 = gmin - 0.5;
       let top = gmax + (b.h || 8);
+      if (b.district != null) streetscape.apron(b,p);
       if (campusFacades.applies(b)) {
         top = campusFacades.add(b, p, y0, holes, streetscape.display);
       } else if (b.district != null) {

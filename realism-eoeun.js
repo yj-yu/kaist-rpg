@@ -644,7 +644,6 @@
         }
         kit.roof(c, roofY, pick(ROOFS, seed));
         rooftop(c, F, roofY, stairU ?? F.len*.2, seed, wall, fin, r.f);
-        if (r.ap) apron(c, F, r.ap, span);
         // 이름만 있고 점포 구간이 없는 건물(1층 출입구 위 작은 간판)
         if (r.nm && !stores.length) {
           const u = stairU ?? F.len/2, [x,,z] = F.at(u, 0, .05);
@@ -713,19 +712,6 @@
       kit.tank(c, tx, roofY+.2, tz, .75, 1.3, seed % 2 ? '#d9d5c7' : '#4a7fb3');
     }
   }
-  function apron(c, F, depths, span) {
-    // 점포 앞 보도블록(거리뷰 판독 깊이). 변의 5개 지점 깊이를 이어 붙인다.
-    const at = [.035, .25, .5, .75, .965];
-    for (let j = 1; j < at.length; j++) {
-      const dl = depths[j-1], dr = depths[j];
-      if (!(dl > .3 && dr > .3)) continue;
-      const [a, b] = span(at[j-1]*F.len, at[j]*F.len);
-      const P = (u, o) => { const p = F.at(u, 0, o); p[1] = c.groundAt(p[0], p[2]) + .07; return p; };
-      const ua = a, ub = b;
-      c.face([P(ua, .05), P(ub, .05), P(ub, Math.min(dr, 3.5)), P(ua, Math.min(dl, 3.5))], '#c4bfb3', 'stone');
-    }
-  }
-
   // ---------- 이름 있는 공공건물, 교회, 경비실 ----------
   // o: floors, gh(1층 높이), story, wall, stone(기단, 띠), glass, bay, win:[폭비], front(지도 정면 변 두 끝점), name,
   //    entry:{u(정면 가운데 기준 m), w}, cross(교회 탑 [u, 높이]), slit(세로로 긴 창), canopy
