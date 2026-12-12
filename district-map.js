@@ -16,6 +16,14 @@ window.KaistDistrictMap = function (D, town) {
       b.elevation=elevation;
       if(elevation.levels){b.fl=elevation.levels;b.h=elevation.height;b.hs="streetview-estimate";}
     }
+    // Rodeo 19 faces a shop about five metres west of the panorama.
+    // Keep the rear vertices and saved ID. Street line and storeys are estimates.
+    if(b.osm==="6bbe93e2-e5f0-4cfd-abd2-d8ee594d2b66"){
+      b.p=[b.p[0],b.p[1],[-977.2,856.2],[-977.2,867.2]];
+      b.c=[-986,862];b.style="shop";b.fl=3;b.h=11.6;
+      b.hs=b.footprintSource="streetview-estimate";
+      b.shops=["올리브영"];
+    }
     const old=b.legacyIndex!=null ? D.b[b.legacyIndex] : buildings.get(b.osm);
     if (old && !old.in) {
       const id=old.osm;

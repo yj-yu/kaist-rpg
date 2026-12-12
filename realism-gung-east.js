@@ -1147,6 +1147,21 @@
       for(let i=0;i<6;i++)block(e,V(e,.25+.102*i),4.1,.48,.16,.065,.36,'#403c35','metal');
     }
   });
+  // sSHU1zUevs1BfOnrz-S1bg. The view includes the pharmacy-style display
+  // shelves and karaoke banner. Upper storeys outside the view are estimated.
+  area['osm:6bbe93e2-e5f0-4cfd-abd2-d8ee594d2b66']=commercial({
+    floors:3, ground:3.95,story:3.4,parapet:.85,wall:'#aaa59e',fin:'stone',glass:'#526865',
+    upper:{sill:.26,win:2.7,pier:.48,pane:1.2},party:['W'],
+    streets:{E:{stores:[[.07,.95,{name:'',paper:'#c5c1bd',fh:1.28,frame:'#83827c',
+      room:interiorFor('약국'),posters:['#ddd5bf','#c84548','#d6c68b','#c73947','#e2dacf','#c83947']}]],tenants:false}},
+    extra({E:{E:e}}){
+      flutes(e,.12,.62,2.59,1.18);
+      text(e,'OLIVE  YOUNG',V(e,.37),3.2,3.7,.51,'#ffffff',null,.39);
+      band(e,.13,.79,5.02,.72,'킹카돌노래방    주간 3천원','#975d66','#ffd645',.24);
+      band(e,.135,.245,4.38,.51,'노래방','#ad3f46','#ffe765',.24);
+      for(let j=0;j<7;j++)block(e,V(e,.145+j*.074),2.28,.16,.055,.28,.19,'#68665d','metal');
+    }
+  });
   const auto = [
     ["0127e5ec-c097-4cef-b451-91f563a57d64", "h", 3, "NSW", "", "#706f70", "stone", [[0.04, 0.92, "#4c5051", ""]], {}, 0, "헤르메스", 0, "W"],
     ["02dda700-c71a-4061-bac6-c094ed37d93d", "h", 3, "WN", "S", "", "stone", [], {}, 0, "", 0, ""],
