@@ -59,7 +59,7 @@ class RodeoComparison(unittest.TestCase):
             im.putpixel((15, 15), (1, 0, 0))
             im.save(target, format="PNG")
         result = compare(self.captures, self.refs)["review"][0]
-        self.assertEqual(result["srgb_mae_8bit"], 0)
+        self.assertAlmostEqual(result["srgb_mae_8bit"], 1 / (480*270*3), places=11)
         self.assertEqual(result["different_pixels"], 1)
         self.assertEqual(result["comparison_pixels"], 480*270)
 
@@ -114,6 +114,17 @@ class RodeoComparison(unittest.TestCase):
             self.write(revised, [{**shot, **mutation}])
             with self.assertRaises(ValueError):
                 paired(self.captures, revised, self.refs)
+
+    def test_render_resolution(self):
+        paired = runpy.run_path(str(SCRIPT.with_name("compare-district-runs.py")))["paired"]
+        revised = self.captures.parent / "revised"
+        revised.mkdir()
+        for folder in (self.captures, revised, self.refs):
+            self.write(folder, [self.shot])
+            self.pattern(folder)
+        Image.new("RGB", (960, 540)).save(revised / "test-01.jpg")
+        with self.assertRaisesRegex(ValueError, "resolution"):
+            paired(self.captures, revised, self.refs)
 
     def test_bad_manifest(self):
         for shots in [[self.shot, self.shot], [dict(self.shot, name="../escape")], [dict(self.shot, pano="")]]:

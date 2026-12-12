@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import runpy
 from statistics import mean
+from PIL import Image, ImageOps
 
 rodeo = runpy.run_path(str(Path(__file__).with_name("compare-rodeo.py")))
 FIELDS = ("srgb_mae_8bit", "unmatched_photo_edge_fraction", "unmatched_game_edge_fraction")
@@ -16,9 +17,16 @@ def paired(before, after, references):
         raise ValueError("Camera sets differ")
     for name, original in shots[0].items():
         for other in (shots[1][name], shots[2][name]):
-            for field in ("x", "z", "fovAxis", "district"):
+            for field in ("x", "z", "fovAxis", "district", "bearing", "pitch", "eye", "fov", "pano"):
                 if original.get(field) != other.get(field):
                     raise ValueError(f"{name} changed {field}")
+        if shots[0][name].get("y") != shots[1][name].get("y"):
+            raise ValueError(f"{name} changed camera elevation")
+        if original.get("kind") == "reverse" or original.get("excludeFromVerifiedComparison"):
+            continue
+        with Image.open(before / (name + ".jpg")) as a, Image.open(after / (name + ".jpg")) as b:
+            if ImageOps.exif_transpose(a).size != ImageOps.exif_transpose(b).size:
+                raise ValueError(f"{name} changed render resolution")
     results = []
     for folder in (before, after):
         report = rodeo["compare"](folder, references)
