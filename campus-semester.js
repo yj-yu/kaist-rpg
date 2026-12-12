@@ -53,6 +53,7 @@
     market: { ev: "marketBuy", pts: 6, ic: "🧺", n: ["장날, 야시장 장보기", "Shop at markets"] },
     baseball: { ev: "baseball", pts: 20, ic: "⚾", n: ["야구 직관", "Ballpark visits"] },
     cats: { ev: "catPet", pts: 4, ic: "🐈", n: ["급식소 고양이 쓰다듬기", "Petting station cats"] },
+    hometown: { ev: "hometownVisit", pts: 15, ic: "🚆", n: ["고향 친구 만남", "Hometown friend visits"] },
     sports: { ev: "sportsDay", pts: 20, ic: "🏅", n: ["학과 리그 경기", "League matches"] },
     volunteer: { ev: "volunteer", pts: 20, ic: "🤲", n: ["봉사 활동", "Volunteer visits"] },
     escape: { ev: "escapeDone", pts: 12, ic: "🗝️", n: ["방탈출 미궁 도전", "Escape maze runs"] },
