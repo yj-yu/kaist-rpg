@@ -15,7 +15,7 @@ module.exports = async ({ browser, base, out }) => {
     return { n: ls.length, rows, mural: mural.done, puffStarted: puff.started && !puff.done, done: KRPG.storyMap.done(), openBtn: !!document.querySelector('#storymap [data-story="puffer"] button') };
   });
   await page.screenshot({ path: `${out}/storymap.png` });
-  if (r.n !== 20 || r.rows !== 20 || !r.mural || !r.puffStarted || r.done !== 2 || !r.openBtn) throw Error("list " + JSON.stringify(r));
+  if (r.n < 21 || r.rows !== r.n || !r.mural || !r.puffStarted || r.done !== 2 || !r.openBtn) throw Error("list " + JSON.stringify(r));
   // 시민 이야기 id 가운데 지도에 없는 것이 없어야 한다
   const miss = await page.evaluate(() => { const src = [...document.scripts].map(s => s.src).find(s => /campus-citizen/.test(s)); return fetch(src).then(x => x.text()).then(t => { const ids = [...t.matchAll(/^    \["([a-z0-9]+)", /gm)].map(m => m[1]); const have = new Set(KRPG.storyMap.list().map(x => x.id)); return ids.filter(i => !have.has(i)); }); });
   if (miss.length) throw Error("missing in map " + miss);

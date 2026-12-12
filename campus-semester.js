@@ -86,6 +86,7 @@
     uam: { ev: "uamTour", pts: 10, ic: "🏯", n: ["우암사적공원 해설", "Uam park guiding"] },
     brush: { ev: "brush", pts: 10, ic: "🖌️", n: ["붓글씨 교실", "Calligraphy class"] },
     studio: { ev: "studioDone", pts: 20, ic: "🏺", n: ["공방 전시회", "Studio show"] },
+    docent: { ev: "docentDone", pts: 20, ic: "🖼️", n: ["미술관 도슨트", "Museum docent"] },
     lakeconcert: { ev: "concertDone", pts: 20, ic: "🎻", n: ["호숫가 음악회", "Lakeside concert"] },
     auction: { ev: "auctionDone", pts: 20, ic: "🍎", n: ["새벽 경매 이야기", "Dawn auction story"] },
     recipebook: { ev: "recipeDone", pts: 20, ic: "📓", n: ["반찬 공책 이야기", "Side-dish notebook story"] },

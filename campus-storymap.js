@@ -34,6 +34,7 @@
       ["puffer", "🍿", ["장날 뻥튀기", "Market-day puffed rice"], "yuseong-center", null, () => !!K.puffer?.state?.ch, () => K.puffer?.open?.()],
       ["recipe", "📓", ["반찬가게 공책", "The side-dish notebook"], "junggu-south", null, () => !!K.recipeBook?.state?.ch, () => K.recipeBook?.open?.()],
       ["auction", "🍎", ["새벽 경매", "The dawn auction"], "noeun", null, () => !!K.auction?.state?.ch, () => K.auction?.open?.()],
+      ["docent", "🖼️", ["미술관 도슨트", "The museum docent"], "dunsan-tanbang", null, () => !!K.docent?.state?.ch, () => K.docent?.open?.()],
       ["concert", "🎻", ["호숫가 음악회", "The lakeside concert"], "doan-gwanjeo", null, () => !!K.lakeConcert?.state?.ch, () => K.lakeConcert?.open?.()],
       ["taste", "🍜", ["맛 도장 여덟", "Eight taste stamps"], null, ["여러 동네", "Several districts"], () => Object.keys(K.tastes?.state?.got || {}).length > 0, () => K.tastes?.open?.()],
       ["blood", "🩸", ["헌혈 세 번", "Three blood donations"], null, ["헌혈의 집", "Blood donation center"], () => (K.blood?.state?.n || 0) > 0, () => K.blood?.open?.()],

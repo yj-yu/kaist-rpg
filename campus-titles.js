@@ -138,6 +138,7 @@
     ["mural1", "u", ["골목 화가", "Alley Painter"], ["언덕 골목 벽화를 주민들과 다시 칠하기", "Repaint the hillside alley mural with the neighbors"], "muralDone", 1],
     ["otter1", "u", ["수달 지킴이", "Otter Keeper"], ["갑천 수달 가족을 세고 산책로 조명을 바꾸기", "Count the Gapcheon otter family and change the path lights"], "otterSaved", 1],
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
+    ["docent1", "u", ["대학생 도슨트", "Student Docent"], ["둔산 미술관에서 그림 해설 하기", "Give a gallery tour at the Dunsan museum"], "docentDone", 1],
     ["concert1", "u", ["이웃 사중주 매니저", "Neighborhood Quartet Manager"], ["호숫가 아파트 이웃 넷으로 음악회 열기", "Put on a concert with four lakeside neighbors"], "concertDone", 1],
     ["auction1", "u", ["새벽 경매 손짓", "Dawn Auction Hands"], ["노은 새벽 경매에서 과일가게 대신 사과 받아 오기", "Win apples for the fruit stall at the Noeun dawn auction"], "auctionDone", 1],
     ["recipe1", "u", ["할머니 맛 받아쓰기", "Grandma's Taste, Transcribed"], ["반찬가게 할머니의 젖은 공책을 새로 쓰고 반찬 나누기", "Rewrite the side-dish grandma's notebook and share the dishes"], "recipeDone", 1],
@@ -332,6 +333,7 @@
     K.on("recipeDone", () => bump("recipeDone"));
     K.on("auctionDone", () => bump("auctionDone"));
     K.on("concertDone", () => bump("concertDone"));
+    K.on("docentDone", () => bump("docentDone"));
     K.on("storyMap", e => { if (e?.n >= 16) bump("storyMap16"); });
     K.on("muralDone", () => bump("muralDone"));
     K.on("busBuddy", e => { if (e?.done) bump("buddyDone"); });
