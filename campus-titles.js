@@ -93,6 +93,7 @@
     ["snowman1", "r", ["눈사람 장인", "Snowman Artisan"], ["오리연못에 눈사람 세우기", "Build a snowman by the duck pond"], "snowmen", 1],
     ["busdawn1", "r", ["첫차와 막차 사이", "Between First and Last Bus"], ["첫차, 출근길, 막차 버스 장면 다섯 가지 보기", "See five dawn, rush-hour and late-night bus scenes"], "busTimes", 5],
     ["baggift1", "u", ["나눔 부자", "Generous Pockets"], ["가방 물건을 친구들에게 열 번 건네기", "Give friends things from your bag ten times"], "bagGifts", 10],
+    ["resolve1", "u", ["작심삼일 졸업", "Past Day Three"], ["새해 다짐 하나를 30일 안에 지켜 내기", "Keep a New Year's resolution within 30 days"], "resKept", 1],
     ["holiday1", "u", ["기념일 챙기미", "Holiday Keeper"], ["스승의 날, 추석, 크리스마스를 모두 친구들과 보내기", "Spend Teachers' Day, Chuseok and Christmas with friends"], "holidayKinds", 3],
     ["seasons1", "u", ["사계절 산책가", "Four-Season Walker"], ["봄, 여름, 가을, 겨울 철 산책을 모두 친구와 걷기", "Take a friend on the spring, summer, autumn and winter walks"], "walkSeasons", 4],
     ["omok1", "c", ["족욕장 고수", "Foot-Bath Master"], ["유성 족욕장 할아버지에게 오목 다섯 번 이기기", "Beat the Yuseong foot-bath grandpa at omok five times"], "omokWin", 5],
@@ -265,6 +266,7 @@
     K.on("busSceneTimes", () => bump("busTimes"));
     K.on("snowman", () => bump("snowmen"));
     K.on("firstSnow", e => { if (!e?.late) bump("firstSnowOk"); });
+    K.on("resolution", e => { if (e?.done) bump("resKept"); });
     K.on("holiday", e => { if (e?.id && !(S.hk || {})[e.id]) { S.hk = { ...(S.hk || {}), [e.id]: 1 }; bump("holidayKinds"); } });
     K.on("seasonWalk", e => { if (e?.firstSeason) bump("walkSeasons"); });
     K.on("omok", e => { if (e?.win) bump("omokWin"); });
