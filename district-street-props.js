@@ -42,6 +42,11 @@ window.KRPG.onBuilt(K => {
           if (!road) { const fx = x + nx * .3, fz = z + nz * .3; if (P.free(K, fx, fz) && !K.roadAt(fx, fz)) at = [fx, fz]; break; }
         }
         if (!at) { prev = null; continue; }
+        // Nongdae-ro 19 (SjvdRIDqP0JqraLvuBjBpQ): the wall centre is clear.
+        // Estimate the support near the east corner, retaining the pole index
+        // used by adjacent props and the same location for wires and collision.
+        if (Math.hypot(at[0]+722.29,at[1]-838.52)<.45 &&
+            P.free(K,-714.7,842.05) && !K.roadAt(-714.7,842.05)) at=[-714.7,842.05];
         const pole = { x: at[0], y: P.ground(K, at[0], at[1]), z: at[1], yaw: Math.atan2(ux, uz), tr: (Math.round(at[0] * 13 + at[1] * 7) & 3) === 0 };
         poles.push(pole);
         if (prev && Math.hypot(prev.x - pole.x, prev.z - pole.z) < 45) wires.push([prev, pole]);
