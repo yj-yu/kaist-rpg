@@ -1,5 +1,7 @@
 # 궁동과 어은동 거리 렌더링 전후 비교
 
+[30개 도로 순회, 건물별 시야 검사와 10개 보행 시점 비교](street-circuit.md)
+
 2026년 12월 12일 [기준 버전](https://github.com/yj-yu/kaist-rpg/commit/13159fea6123c19334d2f393896617746e64e838)과 수정 버전을 같은 좌표에서 촬영했다. 상가 52개 방향은 [상가 수정본](https://github.com/yj-yu/kaist-rpg/commit/e7e08e27aecc0ca939884fd3147a789f11c0ff29), 로데오거리 30개 방향은 [올리브영 수정본](https://github.com/yj-yu/kaist-rpg/commit/2eae8e0312b597253ebbeaffa17eaf91665ec92a)까지 반영했다. 두 세트는 일부 장소가 겹치므로 합산하지 않았다.
 
 ## 결과
