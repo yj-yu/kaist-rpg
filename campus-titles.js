@@ -98,6 +98,7 @@
     ["omok1", "c", ["족욕장 고수", "Foot-Bath Master"], ["유성 족욕장 할아버지에게 오목 다섯 번 이기기", "Beat the Yuseong foot-bath grandpa at omok five times"], "omokWin", 5],
     ["terminal1", "u", ["배웅 전문", "Send-off Specialist"], ["터미널 배웅에서 친구가 좋아하는 간식을 세 번 맞히기", "Pick a friend's favorite snack at three terminal send-offs"], "terminalLiked", 3],
     ["sundayfc1", "c", ["새벽 FC 회원", "Dawn FC Member"], ["관평 조기축구에 세 번 나가 형광 조끼 받기", "Play three Sunday shootouts in Gwanpyeong and earn the neon vest"], "fcMember", 1],
+    ["yut1", "r", ["윷놀이 고수", "Yut Master"], ["설날 윷놀이에서 이기기", "Win a New Year yut game"], "yutWins", 1],
     ["care1", "r", ["밤샘 지원군", "All-Nighter Backup"], ["시험 전날 밤 친구에게 야식 세 번 갖다주기", "Bring friends snacks on three exam eves"], "examCares", 3],
     ["rainbow1", "r", ["무지개 사냥꾼", "Rainbow Hunter"], ["비 갠 뒤 무지개 사진 찍기", "Photograph a rainbow after the rain"], "rainbows", 1],
     ["dbook1", "r", ["사람 잇는 사람", "The Connector"], ["겹친 약속에서 셋이 놀기 세 번", "Turn three double bookings into a threesome"], "dbBoth", 3],
@@ -252,6 +253,7 @@
     K.on("homeDinner", () => bump("homeDinners"));
     K.on("rainbow", () => bump("rainbows"));
     K.on("examCare", () => bump("examCares"));
+    K.on("seollal", e => { if (e?.win) bump("yutWins"); });
     K.on("doubleBook", e => { if (e?.pick === "both") bump("dbBoth"); });
     K.on("zeroFest", e => { if (e?.all) bump("zeroAll"); });
     K.on("roboPilot", e => { if (e?.done) bump("roboDone"); });

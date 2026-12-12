@@ -1,5 +1,5 @@
 /* campus-friendfeed.js: 📸 친구 스토리. 휴대폰 앱 하나. 만난 친구들(특수 인물)이 짧은 글을 올린다.
-   - 나와 함께한 일(노래방, 빵집, 조기축구, 김장, 철 산책, 터미널 배웅, 비 오는 날 전, 친구네 저녁, 약속 겹침, 0시 축제, 첫눈, 시험 야식, 무지개, 절친 여행, 사진관, 보드게임, 분수, 산행)이 끝나면 함께한 친구가 그 이야기를 올린다.
+   - 나와 함께한 일(노래방, 빵집, 조기축구, 김장, 철 산책, 터미널 배웅, 비 오는 날 전, 친구네 저녁, 약속 겹침, 0시 축제, 첫눈, 시험 야식, 무지개, 절친 여행, 사진관, 보드게임, 분수, 산행, 설날 윷놀이, 우암 해설)이 끝나면 함께한 친구가 그 이야기를 올린다.
    - 그 밖에 하루 한두 개, 만난 친구의 평범한 하루 글(시간대마다 다름).
    - ❤️ 누르면 하루 세 번까지 그 친구 우정 +1. 💬 댓글(셋 중 하나)은 친구마다 하루 한 번 +2. 최근 30개만 남긴다.
    이벤트 feedLike {id}, feedComment {id, k}
@@ -62,6 +62,8 @@
     ON("diceCafe", e => e.ids, e => e.yacht ? "보드게임에서 요트 나옴. 소리 질렀다" : "보드게임 카페에서 주사위만 굴리다 왔다", e => e.yacht ? "Rolled a Yacht at the board game cafe. I screamed" : "Spent the night rolling dice at the board game cafe", "🎲");
     ON("fountainShow", e => e.mate, () => "음악분수 앞에서 멍하니 30분. 힐링 끝", () => "Thirty minutes zoning out at the music fountain. Fully healed", "⛲");
     ON("hike", e => e.ok ? e.mate : null, e => e.sunrise ? "보문산 일출 봤다. 새벽 다섯 시 기상 가치 있음" : "보문산 정상! 다리가 내 것이 아니다", e => e.sunrise ? "Saw the sunrise on Bomunsan. Worth the 5 a.m. alarm" : "Top of Bomunsan! My legs are not my own", "⛰️");
+    ON("seollal", e => e.id, e => e.win ? "설날 윷놀이 졌다. 모가 안 나온다 모가" : "설날 윷놀이 이겼다! 떡국 두 그릇 먹음", e => e.win ? "Lost at New Year yut. I just couldn't roll a Mo" : "Won New Year yut! Had two bowls of rice cake soup", "🧧");
+    ON("uamTour", e => e.ok ? e.mate : null, () => "친구 해설 따라 우암사적공원 한 바퀴. 생각보다 재밌음", () => "Followed a friend's tour of Uam park. More fun than expected", "🏯");
     // 평범한 하루 글: 게임 시각 세 시간마다 한 번 굴려 하루 한두 개
     let lastSlot = -1;
     K.onFrame?.(() => {
