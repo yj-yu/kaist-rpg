@@ -62,6 +62,7 @@
     ON("diceCafe", e => e.ids, e => e.yacht ? "보드게임에서 요트 나옴. 소리 질렀다" : "보드게임 카페에서 주사위만 굴리다 왔다", e => e.yacht ? "Rolled a Yacht at the board game cafe. I screamed" : "Spent the night rolling dice at the board game cafe", "🎲");
     ON("fountainShow", e => e.mate, () => "음악분수 앞에서 멍하니 30분. 힐링 끝", () => "Thirty minutes zoning out at the music fountain. Fully healed", "⛲");
     ON("hike", e => e.ok ? e.mate : null, e => e.sunrise ? "보문산 일출 봤다. 새벽 다섯 시 기상 가치 있음" : "보문산 정상! 다리가 내 것이 아니다", e => e.sunrise ? "Saw the sunrise on Bomunsan. Worth the 5 a.m. alarm" : "Top of Bomunsan! My legs are not my own", "⛰️");
+    ON("pickup", e => e.how === "fetch" ? e.id : null, () => "막차 놓쳤는데 친구가 데리러 왔다. 평생 갚을게", () => "Missed the last bus and a friend came to get me. I owe you forever", "🌙");
     ON("seollal", e => e.id, e => e.win ? "설날 윷놀이 졌다. 모가 안 나온다 모가" : "설날 윷놀이 이겼다! 떡국 두 그릇 먹음", e => e.win ? "Lost at New Year yut. I just couldn't roll a Mo" : "Won New Year yut! Had two bowls of rice cake soup", "🧧");
     ON("uamTour", e => e.ok ? e.mate : null, () => "친구 해설 따라 우암사적공원 한 바퀴. 생각보다 재밌음", () => "Followed a friend's tour of Uam park. More fun than expected", "🏯");
     // 평범한 하루 글: 게임 시각 세 시간마다 한 번 굴려 하루 한두 개
