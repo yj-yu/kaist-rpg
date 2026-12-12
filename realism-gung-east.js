@@ -1779,6 +1779,34 @@
       text(e,'TIPS TOWN',V(e,.865),roofY-.23,8.1,.86,'#454458','#e6e7e6',1.22);
     }
   });
+  // 궁동로18번길 96. November 2026 panorama: pale square tile, a nearly
+  // continuous second-floor window, blue chicken-shop fascia and the white
+  // M.J hair fascia with its yellow entrance. Side and rear faces inferred.
+  area['osm:17b47cbc-8290-4f90-9d78-258d408e78ec']=commercial({
+    floors:3,ground:3.9,story:3.1,wall:'#ddd8d0',fin:'stone',glass:'#77959d',
+    party:['E','S'],base:'#d6d0c8',baseFin:'stone',
+    upper:{bay:3.2,ratio:.44,sill:.94,win:1.45,sash:'pair',trim:'#c8c2b9'},
+    streets:{
+      N:{stores:[
+        [.02,.4,{name:'에꿍이치킨',paper:'#86cfe0',ink:'#d94e43',frame:'#343536',fh:1.12,ts:.56,posters:['#f4d54c',null,'#d94e43'],room:{kind:'eat',back:'#ece5d9',floor:'#66635d',ceil:'#f2f0e9',menu:'#d94e43'}}],
+        [.43,.82,{name:'M.J 라트 헤어',paper:'#f4f2ed',ink:'#3b332f',frame:'#363434',fh:1.12,ts:.53,door:'l',posters:[null,'#e0bd35',null]}],
+        [.84,.98,{name:'',paper:'#e5e0d8',frame:'#5e5a55',door:'r'}]
+      ],tenants:false,floorBy:{
+        2:{type:'curtain',spandrel:'#d5d0c8',glass:'#789aa3'},
+        3:{type:'punched',bay:3.4,ratio:.4,wall:'#ddd8d0',fin:'stone'}
+      }},
+      S:{floor:'punched',tenants:false}
+    },
+    extra({E,G}){
+      const e=E.N;if(!e)return;
+      band(e,.02,.4,2.72,1.03,'에꿍이치킨','#86cfe0','#d9473f',.2,.16,.52);
+      band(e,.43,.82,2.72,1.03,'M.J 라트 헤어','#f4f2ed','#3b332f',.2,.16,.5);
+      // Yellow salon door and the narrow tiled pier between the two shops.
+      block(e,V(e,.462),0,.09,V(e,.43)-V(e,.49),2.63,.22,'#d8ac24','paint');
+      block(e,V(e,.415),0,.1,.17,G,.2,'#cec7bc','stone');
+      for(const a of [.02,.4,.43,.82])block(e,V(e,a),0,.11,.12,G,.21,'#bdb6ac','stone');
+    }
+  });
   for (const [osm, kind0, F, streets, party, wall0, fin0, stores, tenants, park, name, known, front2] of auto) {
     if (area['osm:' + osm] || (!AUTO_ALL && !known)) continue; // 손으로 쓴 기록이 있으면 그것을 쓴다
     const kind = known && F >= 4 ? 's' : kind0;
