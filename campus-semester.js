@@ -51,6 +51,7 @@
     tour: { ev: "tourStop", pts: 10, ic: "🎫", n: ["시티 투어 정류장", "City tour stops"] },
     food: { ev: "foodStamp", pts: 10, ic: "🍲", n: ["동네 음식 맛보기", "Taste local food"] },
     market: { ev: "marketBuy", pts: 6, ic: "🧺", n: ["장날, 야시장 장보기", "Shop at markets"] },
+    books: { ev: "bookRead", pts: 20, ic: "📚", n: ["도서관 책 읽기", "Library books read"] },
     courier: { ev: "courierDone", pts: 15, ic: "📦", n: ["시내 배달 알바", "City courier jobs"] },
     sos: { ev: "sosDone", pts: 25, ic: "🆘", n: ["친구 SOS 달려가기", "Answering friend SOS"] },
     friendweb: { ev: "friendWeb", pts: 30, ic: "🫂", n: ["이어 준 인연", "Friendships you started"] },
