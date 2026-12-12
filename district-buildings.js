@@ -780,11 +780,11 @@ window.KaistDistrictBuildings = function(K) {
           const left=len*(1-hi/100),right=len*(1-lo/100);
           if(plaque>=left && plaque<=right)plaque=left>.33?left-.25:Math.min(len-.26,right+.24);
         }
-        // On narrow party piers the plaque would float across a display.
-        const clear=!survey?.openings || !(stores||[]).some(([lo,hi])=>
-          plaque+.24>len*(1-hi/100) && plaque-.24<len*(1-lo/100));
-        if(clear && /^\d+[\d-]*$/.test(num))signs.push({where:at(plaque,ground+2.05,.19),
-          tx,tz,w:.48,h:.28,text:num,bg:"#25467a",fg:"#faf8eb"});
+        // Keep a plaque on the pier instead of floating over the shop glass.
+        const jamb=survey?.numberPier;
+        if(jamb)plaque=len*(1-(jamb[0]+jamb[1])/200);
+        if(/^\d+[\d-]*$/.test(num))signs.push({where:at(plaque,ground+2.05,.19),
+          tx,tz,w:jamb?Math.min(.48,len*(jamb[1]-jamb[0])/100):.48,h:jamb ? .16 : .28,text:num,bg:"#25467a",fg:"#faf8eb"});
       }
       const retailStrip=style==="shop" && b.address?.startsWith("대학로151번길 ") && z>=780 && z<=925;
       if(!survey && retailStrip && len>4 && !cornerFace){
