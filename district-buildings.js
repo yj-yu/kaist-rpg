@@ -190,7 +190,8 @@ window.KaistDistrictBuildings = function(K) {
     if(/피자|버거|써브웨이|떡볶이|분식|케밥|레스토랑|곱창|족발|통닭|초밥|키친|라멘|카츠|텐동|맥주|비어|국시|파스타|주점|펍|피쉬|타코|참치|꼬치|닭|고기|치킨|포차|식당|국수|밥|갈비|탕|스시|대패|삼겹|찌개|호프|화 통|왕비성|굴내음|Mori Mori|Korean Pub|EAT MY THAI|Margarita|よしだ/i.test(name))return room.grill;
     if(/마트|편의점|씨유|이마트|세븐일레븐|미니스톱|슈퍼|상회|올리브영|GS ?25|^CU|emart|약국|잡화|다이소/i.test(name))return room.retail;
     // Unidentified tenants and offices should not inherit convenience-store aisles.
-    return room.lobby;
+    if(/은행|부동산|사무소|빌딩|빌라|아파트/.test(name))return room.lobby;
+    return room.blinds;
   }
   const detailLoaded={value:0},detailTexture=new T.Texture();
   detailTexture.colorSpace=T.SRGBColorSpace;detailTexture.anisotropy=texture.anisotropy;
@@ -373,6 +374,7 @@ window.KaistDistrictBuildings = function(K) {
   }
   function add(b,p,holes,base,ground,top){
     const [x,z]=b.c, bucket=chunk(x,z),seed=hash(b.osm||b.n),style=b.style;
+    const firstWall=bucket.pos.length;
     const hanbit=b.district===0 && /^1\d\d(?:;|$)/.test(b.n);
     const office=b.n==="유성구청", hall=b.n==="정심화국제문화회관";
     const palette=palettes[style],tint=mappedColor(b.col,palette[seed%palette.length]);
@@ -816,6 +818,16 @@ window.KaistDistrictBuildings = function(K) {
       const tris=T.ShapeUtils.triangulateShape(toVec(p),holes.map(toVec)),all=p.concat(...holes),start=bucket.pos.length/3;
       for(const q of all)point(bucket,[q[0],top,q[1]],[q[0]/6,q[1]/6],roof,faces.roof);
       for(const [a,c,d] of tris)bucket.index.push(start+a,start+d,start+c);
+    }
+    // Use the same ground datum as the facade, not a global altitude.
+    // Tint the foot of street walls in the existing vertex colour buffer.
+    for(let k=firstWall;k<bucket.pos.length;k+=3){
+      const lift=bucket.pos[k+1]-ground;
+      if(lift>=.86 || bucket.tile[k/3]===faces.roof)continue;
+      const base=1-Math.max(0,lift)/.86;
+      bucket.rgb[k]*=1-.21*base;
+      bucket.rgb[k+1]*=1-.23*base;
+      bucket.rgb[k+2]*=1-.26*base;
     }
     // Reuse the detailed roof triangles without duplicating the triangulation.
     const remap=new Map(),far=bucket.far;
