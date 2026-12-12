@@ -113,10 +113,10 @@
         box.append(el("span", "tm", m.t), el("div", "who", `${emo(m.id)} ${nm(m.id)}`));
         const msg = m.k === "thanks" ? m.msg : t?.msg; if (msg) box.append(el("div", "say", P(msg)));
         if (m.r == null && t) {
-          if (m.k === "chat") t.re.forEach((re, j) => { const b = el("button", "r", L(re[0], re[1])); b.onclick = () => { reply(n, j); render(); }; box.append(b); });
+          if (m.k === "chat") t.re.forEach((re, j) => { const b = el("button", "r", L(re[0], re[1])); b.onclick = () => { reply(S.box.indexOf(m), j); render(); }; box.append(b); });
           else if (m.k === "ask") {
             box.append(el("div", "ask", NEEDS[t.need] ? P(NEEDS[t.need]) : ""));
-            [["그래, 해 줄게", "Sure, I'll do it"], ["이번엔 어려워", "Can't this time"]].forEach((a, j) => { const b = el("button", "r", P(a)); b.disabled = j === 0 && !!S.ask; b.onclick = () => { reply(n, j); render(); }; box.append(b); });
+            [["그래, 해 줄게", "Sure, I'll do it"], ["이번엔 어려워", "Can't this time"]].forEach((a, j) => { const b = el("button", "r", P(a)); b.disabled = j === 0 && !!S.ask; b.onclick = () => { reply(S.box.indexOf(m), j); render(); }; box.append(b); });
           }
         } else if (m.r != null && m.r >= 0 && t) {
           const mine = m.k === "chat" ? (t.re[m.r] && L(t.re[m.r][0], t.re[m.r][1])) : P(m.r === 0 ? ["그래, 해 줄게", "Sure, I'll do it"] : ["이번엔 어려워", "Can't this time"]);
