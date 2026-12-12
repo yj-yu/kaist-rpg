@@ -1,6 +1,7 @@
 /* campus-hoods.js: 🏘️ 단골 동네. 대전 시내 동네마다 정이 쌓인다. 휴대폰 🏡 "동네 정" 앱에서 본다.
    - 버스, 지하철, 타슈로 그 동네에 내리면 +1(동네마다 하루 한 번), 그 동네(400m 안)에서 놀거리를 하면 +2(맛 도장, 영화, 빙상장, 헌혈, 황톳길, 천문대, 공방, 수목원, 텃밭, 축구, 수달 조사, 응원, 과학 축제, 동네 마주침 등).
    - 단계: 5 익숙한 동네, 15 단골 동네, 30 우리 동네. 오를 때마다 XP(40, 80, 150). 우리 동네가 되면 그 동네 이름이 새겨진 열쇠고리(가방).
+   - 단골 할인: 그 동네(400m 안)에서 지갑으로 내는 돈이 단골 동네 10%, 우리 동네 15% 싸진다(교통비 빼고). K.wallet.spend를 감싼다.
    이벤트 hoodLevel {id, lv}
    API: KRPG.hoods = {open(), add(id, n, why), level(id), near(), LV, state}  저장 "kaist.hoods.v1"  끄기 ?hoods=0 */
 (() => {
@@ -48,6 +49,22 @@
     }
     K.on("busRide", e => { const id = e?.to; if (!id || id === "kaist") return; const k = id + ":" + d(); if (S.rode[k]) return; S.rode = Object.fromEntries(Object.entries(S.rode).filter(([x]) => +x.split(":")[1] >= d() - 1)); S.rode[k] = 1; add(id, 1, "ride"); });
     for (const ev of ACTS) K.on(ev, () => { const id = near(); if (id) add(id, 2, ev); });
+    // 단골 할인: 단골 동네 10%, 우리 동네 15%. 교통비는 빼고, 100원 단위로.
+    const RIDE = /버스|지하철|택시|타슈|요금|교통|fare|bus|subway|taxi|tashu|transit/i;
+    let told = "";
+    const off = () => { const id = near(); const k = id ? level(id) : 0; return k >= 3 ? [id, 0.15] : k >= 2 ? [id, 0.1] : null; };
+    setTimeout(() => {
+      const W = K.wallet; if (!W?.spend || W.spend.hood) return;
+      const orig = W.spend.bind(W);
+      const spend = (n, why) => {
+        const o = n > 0 && !RIDE.test(String(why || "")) ? off() : null;
+        if (!o) return orig(n, why);
+        const m = Math.max(0, Math.round(n * (1 - o[1]) / 100) * 100), ok = orig(m, why);
+        if (ok && m < n) { const k = o[0] + ":" + d(); if (told !== k) { told = k; K.toast?.(`🏘️ ${pname(o[0])}: ` + L(`단골 할인 ${Math.round(o[1] * 100)}%`, `${Math.round(o[1] * 100)}% regular's discount`)); } }
+        return ok;
+      };
+      spend.hood = true; W.spend = spend;
+    }, 0);
     // 화면
     let dialog = null;
     function open() {

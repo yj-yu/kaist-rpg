@@ -21,6 +21,11 @@ module.exports = async ({ browser, base, out }) => {
     return { a, nr, b, lv1, c, lv3, key, away, after: H.state.pts[q.id] };
   });
   if (r.a !== 1 || r.nr !== "dunsan-tanbang" || r.b !== 5 || r.lv1 !== 1 || r.c !== 31 || r.lv3 !== 3 || r.key !== 1 || r.away || r.after !== 31) throw Error("pts " + JSON.stringify(r));
+  // 우리 동네 15% 할인(교통비는 제외), 동네 밖은 정가
+  const w = await page.evaluate(() => { const W = KRPG.wallet, q = KRPG.transit.places().find(p => p.id === "dunsan-tanbang"); W.earn(100000, "test"); KRPG.player.pos.x = q.x; KRPG.player.pos.z = q.z;
+    const b0 = W.balance(); W.spend(14000, "영화표"); const b1 = W.balance(); W.spend(1500, "버스 요금"); const b2 = W.balance();
+    KRPG.player.pos.x = 168; KRPG.player.pos.z = 540; W.spend(14000, "영화표"); return [b0 - b1, b1 - b2, b2 - W.balance()]; });
+  if (w[0] !== 11900 || w[1] !== 1500 || w[2] !== 14000) throw Error("discount " + JSON.stringify(w));
   await page.evaluate(() => KRPG.hoods.open());
   await page.waitForFunction(() => document.querySelector('#hoods [data-hood="dunsan-tanbang"]'), null, { timeout: 5000 });
   await page.screenshot({ path: `${out}/hoods.png` });
