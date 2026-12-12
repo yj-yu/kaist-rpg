@@ -1252,6 +1252,62 @@
       for(let i=0;i<6;i++)block(e,V(e,.25+.102*i),4.1,.48,.16,.065,.36,'#403c35','metal');
     }
   });
+  // 농대로 10, evmo_DedquCDkLFsyRFYxw. Both sign rows, entry and
+  // stair glazing are visible. Rear, depth and occluded bays are estimates.
+  area['osm:1531059559']={
+    custom:true,style:'stone',floors:4,height:13.97,wall:'#b6b1ac',glass:'#47656a',
+    detail(c){
+      const edges=kit.edges(c),e=edges.find(edge=>compass(c,edge)==='W');
+      const G=4.13,wall='#bab5b2',stone='#928a81',panel='#476e6c';
+      const P=(f,y,d)=>e.at(V(e,f),y,d);
+      // First storey uses the full footprint. Pull the tower off the ramp.
+      for(const edge of edges)if(edge!==e)edge.quad(0,edge.len,0,G,0,wall,'stone');
+      kit.roof(c,G,'#85827e');
+      const rear=edges.find(edge=>compass(c,edge)==='E');
+      const corners=[P(.46,G,0),P(1,G,0),rear.at(rear.len,G),rear.at(rear.len*.46,G)];
+      const top={...c,polygon:corners.map(([x,,z])=>[x,z])};
+      for(const side of kit.edges(top)){
+        if(side.index===0)continue;
+        side.quad(0,side.len,G,13.97,0,wall,'stone');
+      }
+      kit.roof(top,13.97,'#81796e');
+      // Leave the glazing open through the wall. Stair lights run
+      // continuously past the floor slabs, unlike the classroom windows.
+      const tower=V(e,.46), stair=V(e,.61), jamb=V(e,.98);
+      e.quad(0,jamb,G,13.97,0,wall,'stone');
+      e.quad(stair,tower,G+9.28,13.97,0,wall,'stone');
+      const w=(stair-jamb)/4;
+      let sill=G;
+      for(const y of [4.45,7.89,11.21]){
+        e.quad(jamb,stair,sill,y,0,wall,'stone');
+        for(let j=0;j<4;j++)glassAt(e,jamb+w*(j+.5),y,w,1.57,0,'#73939b','single',false);
+        for(const h of [y-.12,y+1.57])band(e,.61,.993,h,.11,'',stone,null,.11,.15);
+        sill=y+1.57;
+      }
+      e.quad(jamb,stair,sill,13.97,0,wall,'stone');
+      for(let i=0;i<4;i++)glassAt(e,(stair+tower)/2,G+2.32*i,tower-stair,2.32,0,'#66868c','triple',false);
+      for(const f of [.465,.61,.994])block(e,V(e,f),G,.17,.12,9.84,.22,stone,'stone');
+      // Recess the garage lining instead of painting a door on the front.
+      const L=V(e,.474),R=V(e,.135);
+      e.quad(R,e.len,0,G,0,wall,'stone');
+      e.quad(L,R,0,3.04,-4.3,'#4b4945','paint');
+      for(const u of [L,R])c.face([e.at(u,0,0),e.at(u,0,-4.3),e.at(u,3.04,-4.3),e.at(u,3.04,0)],'#827974','stone');
+      c.face([P(.135,3.04,0),P(.474,3.04,0),P(.474,3.04,-4.3),P(.135,3.04,-4.3)],'#63605d','stone');
+      for(let j=0;j<9;j++)block(e,V(e,.54),j*.18,-j*.25,.99,.18,.26,'#66625d','stone');
+      e.quad(V(e,.605),L,0,G,-2.3,'#343333','paint');
+      storefront(e,0,V(e,.605),G,{name:'삼천리자전거',paper:'#e2dbd9',ink:'#33323a',fh:1.07,ts:.54,door:'l'});
+      for(const f of [.13,.475,.605,.81,.989])block(e,V(e,f),0,.16,.22,G,.22,stone,'stone');
+      band(e,.132,.602,3.07,1.03,'플라워디자인학원',panel,'#f3f3ea',.31,.34,.67);
+      band(e,.613,.995,6.35,1.12,'플라워디자인학원','#385758','#f2f1ec',.27,.29,.68);
+      const peak=P(.37,6.49,.24);
+      c.face([P(.61,G,.24),P(.13,G,.24),peak],'#72989c','glass');
+      for(const f of [.13,.61])c.face([P(f,G,.26),P(f,G+.23,.26),P(.37,6.72,.26),peak],stone,'stone');
+      for(let i=-2;i<=2;i++)block(e,V(e,.37+i*.07),G,.28,.056,2.33-.69*Math.abs(i),.07,'#48494b');
+      band(e,.21,.53,4.86,.075,'','#45494b',null,.3,.08);
+      band(e,.82,.986,.34,.81,'자 전 거','#dce2e4','#33333c',.07,.1);
+      vtext(e,'삼천리자전거',V(e,.97),3.8,7.01,.63,'#44383b','#f0dfdc',.83,.16);
+    }
+  };
   // 농대로 9, CUyTZJzbbFmmqVU_zGCX_Q. The unobserved rear and shop depth are estimates.
   area['osm:99e0ecdc-239d-46f2-9a00-85344c6da5b3']=commercial({
     // The observed lettering and tiled bands are aligned to the projected
