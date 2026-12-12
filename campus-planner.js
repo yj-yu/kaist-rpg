@@ -79,6 +79,7 @@
         const c = calAt(k); if (!c) break;
         const box = el("div", "d" + (k === 0 ? " today" : ""));
         box.append(el("b", null, (k === 0 ? L("오늘 ", "Today ") : k === 1 ? L("내일 ", "Tomorrow ") : "") + L(`${c.month}월 ${c.date}일 ${WD[c.weekday][0]}`, `${WD[c.weekday][1]} ${c.month}/${c.date}`)));
+        if (K.weather?.at) { const ic = { clear: "☀️", cloudy: "☁️", rain: "🌧️", snow: "🌨️" }, f = [9, 15, 21].map(h => ic[K.weather.at(day() + k, h)] || ""); box.firstChild.append(el("span", "wx", " " + f.join(" "))); }
         const it = items(k);
         if (!it.length) box.append(el("div", "e", L("비어 있어요", "Nothing planned")));
         for (const x of it) box.append(el("div", "i", `${x.ic} ${x.t}`));
