@@ -1,4 +1,4 @@
-/* campus-hike.js: ⛰️ 보문산 산행. 중구 남쪽 동네(junggu-south, 260m)에서 게임 7~15시에 출발해 해 지기(17시) 전에 정상 보문산성까지 오른다. 하루 한 번.
+/* campus-hike.js: ⛰️ 보문산 산행. 중구 남쪽 동네(junggu-south, 260m)에서 게임 7~15시에 출발해(5~7시에 나서면 오르는 길에 일출, XP +20) 해 지기(17시) 전에 정상 보문산성까지 오른다. 하루 한 번.
    - 체력 = 60 + 체력 능력치 단계 x 10 + 기운(K.life energy)/2. 다섯 구간마다 걸음을 고른다: 천천히(체력 8, 50분), 보통(14, 35분), 빠르게(22, 25분).
    - 구간마다 갈림길, 약수터, 다람쥐 같은 일이 있어 체력과 시간을 바꾼다. 체력이 바닥나거나 17시를 넘기면 내려온다.
    - 정상에 오르면 XP 60, 대전 시내가 내려다보이는 장면, 같이 간 친구 우정 +3. 등산 동호회장(동네 이웃)이 인사한다.
@@ -34,10 +34,10 @@
     const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     let R = null;
     function start(mate) {
-      if (R || S.day === d() || !near() || (!ANY && (h() < 7 || h() >= 15))) return null;
+      if (R || S.day === d() || !near() || (!ANY && (h() < 5 || h() >= 15))) return null;
       if (mate && !friends().includes(mate)) mate = null;
       const sta = 60 + (K.skills?.statLv?.("str") || 0) * 10 + Math.round((K.life?.need?.("energy") ?? 60) / 2);
-      R = { mate, sta, max: sta, i: 0, phase: "pace", min: 0, log: [] }; S.day = d(); save();
+      R = { mate, sta, max: sta, i: 0, phase: "pace", min: 0, log: [], dawn: h() < 7 }; S.day = d(); save();
       return R;
     }
     const clock = () => h();
@@ -56,12 +56,13 @@
       if (R.sta <= 0) return fail("tired");
       R.i++; R.phase = "pace";
       if (R.i >= EVENTS.length) {
-        const r = R; R = null; S.n++; S.top++; if (!S.best || r.min < S.best) S.best = r.min; save();
+        const r = R; R = null; S.n++; S.top++; if (r.dawn) S.sunrise = (S.sunrise || 0) + 1; if (!S.best || r.min < S.best) S.best = r.min; save();
         K.rpg?.addXP?.(60, L("보문산 정상", "Bomunsan summit"));
         if (r.mate) K.bonds?.add?.(r.mate, 3, "hike");
         K.life?.add?.("fun", 20); K.life?.add?.("energy", -30);
-        K.emit("hike", { ok: true, mate: r.mate, min: r.min, why: null });
-        return { end: true, ok: true, min: r.min, mate: r.mate };
+        if (r.dawn) K.rpg?.addXP?.(20, L("보문산 일출", "Bomunsan sunrise"));
+        K.emit("hike", { ok: true, mate: r.mate, min: r.min, why: null, sunrise: r.dawn });
+        return { end: true, ok: true, min: r.min, mate: r.mate, dawn: r.dawn };
       }
       return { sta: R.sta };
     }
@@ -80,7 +81,7 @@
     }
     function endView(r) {
       const parts = [title()];
-      if (r.ok) { parts.push(el("h3", null, L("🏯 보문산성 정상!", "🏯 Bomunsan Fortress summit!")), el("p", null, L("성벽 너머로 대전 시내가 한눈에 들어온다. 저 멀리 갑천 너머 어딘가에 캠퍼스가 있다. ⛰️ 등산 동호회장이 엄지를 들었다. \"학생, 다리 튼튼하네! 다음엔 새벽에 와서 해 뜨는 것도 봐.\"", "Past the fortress wall, all of Daejeon spreads out. Somewhere beyond the Gapcheon is campus. ⛰️ The hiking club leader gives a thumbs-up: \"Strong legs, student! Come at dawn next time for the sunrise.\"")), el("p", "sub", L(`오른 시간 ${r.min}분, XP +60` + (r.mate ? `, ${nm(r.mate)} 우정 +3` : ""), `${r.min} min climb, +60 XP` + (r.mate ? `, ${nm(r.mate)} +3 friendship` : "")))); }
+      if (r.ok) { if (r.dawn) parts.push(el("p", "say", L("🌅 오르는 길에 해가 떴다. 첫차 타고 온 보람이 있다. 동호회장이 '새벽에 오라던 말 들었구먼!' 하며 웃는다. XP +20", "🌅 The sun rose on the way up. Worth catching the first bus. The club leader laughs: 'You listened about coming at dawn!' +20 XP"))); parts.push(el("h3", null, L("🏯 보문산성 정상!", "🏯 Bomunsan Fortress summit!")), el("p", null, L("성벽 너머로 대전 시내가 한눈에 들어온다. 저 멀리 갑천 너머 어딘가에 캠퍼스가 있다. ⛰️ 등산 동호회장이 엄지를 들었다. \"학생, 다리 튼튼하네! 다음엔 새벽에 와서 해 뜨는 것도 봐.\"", "Past the fortress wall, all of Daejeon spreads out. Somewhere beyond the Gapcheon is campus. ⛰️ The hiking club leader gives a thumbs-up: \"Strong legs, student! Come at dawn next time for the sunrise.\"")), el("p", "sub", L(`오른 시간 ${r.min}분, XP +60` + (r.mate ? `, ${nm(r.mate)} 우정 +3` : ""), `${r.min} min climb, +60 XP` + (r.mate ? `, ${nm(r.mate)} +3 friendship` : "")))); }
       else parts.push(el("h3", null, r.why === "sunset" ? L("🌇 해가 지고 있다", "🌇 The sun is setting") : L("😮‍💨 다리가 풀렸다", "😮‍💨 Your legs gave out")), el("p", null, r.why === "sunset" ? L("어두워지기 전에 내려가는 게 맞다. 다음엔 조금 일찍 출발하자.", "Better head down before dark. Start earlier next time.") : L("벤치에 앉아 숨을 고르다 천천히 내려왔다. 다음엔 걸음을 아껴 보자.", "You catch your breath on a bench and slowly head down. Pace yourself next time.")));
       frame(parts); dialog.querySelector("h3").id = "hike-done";
     }
@@ -101,7 +102,7 @@
       const parts = [title()];
       if (S.day === d()) { parts.push(el("p", null, L("오늘 산행은 끝났어요. 다리 좀 쉬어요.", "Done hiking for today. Rest those legs."))); return frame(parts); }
       if (!near()) { parts.push(el("p", null, L(`${pname()} 동네에서 출발해요. 버스로 갈 수 있어요.`, `Trailhead in ${pname()}. Take a bus.`))); const t = btn(L("🚌 버스 노선 보기", "🚌 Bus routes"), () => { dialog.close(); K.transit?.open?.(); }); parts.push(t); return frame(parts); }
-      if (!ANY && (h() < 7 || h() >= 15)) { parts.push(el("p", null, L("아침 7시부터 오후 3시 사이에 출발해야 해 지기 전에 내려와요.", "Start between 7 a.m. and 3 p.m. to beat the sunset."))); return frame(parts); }
+      if (!ANY && (h() < 5 || h() >= 15)) { parts.push(el("p", null, L("새벽 5시부터 오후 3시 사이에 출발해야 해 지기 전에 내려와요.", "Start between 5 a.m. and 3 p.m. to beat the sunset."))); return frame(parts); }
       parts.push(el("p", null, L(`정상 보문산성까지 다섯 구간. 해 지기(17시) 전에 올라요. 지금까지 정상 ${S.top}번.`, `Five sections to Bomunsan Fortress. Summit before sunset (17:00). Summits so far: ${S.top}.`)));
       let mate = null; const fs = friends();
       if (fs.length) { const box = el("div"); box.style.cssText = "display:flex;flex-wrap:wrap;gap:4px"; for (const id of fs.slice(0, 8)) { const b = btn(`${emo(id)} ${nm(id)}`, () => { mate = mate === id ? null : id; box.querySelectorAll("button").forEach(x => x.style.outline = x.dataset.mate === mate ? "2px solid #f2cc8f" : ""); }); b.dataset.mate = id; box.append(b); } parts.push(el("p", "sub", L("같이 갈 친구(골라도 되고 안 골라도 돼요)", "Bring a friend (optional)")), box); }
@@ -110,7 +111,7 @@
     }
     (K.goalHooks = K.goalHooks || []).push(() => {
       if (R) return { ic: "⛰️", color: "#7a9a4a", t: L("보문산 산행 중", "Hiking Bomunsan"), m: L(`구간 ${R.i + 1}/${EVENTS.length}, 체력 ${R.sta}`, `Section ${R.i + 1}/${EVENTS.length}, stamina ${R.sta}`), go: () => open() };
-      if (ANY || S.day === d() || h() < 7 || h() >= 15) return null;
+      if (ANY || S.day === d() || h() < 5 || h() >= 15) return null;
       if (near()) return { ic: "⛰️", color: "#7a9a4a", t: L("보문산 산행", "Bomunsan hike"), m: L("해 지기 전에 정상까지", "Summit before sunset"), go: () => open() };
       const q = place(); if (!q || S.n > 0 || (K.rpg?.level?.() ?? 1) < 2) return null;
       return { ic: "⛰️", color: "#7a9a4a", t: L("보문산에 올라 볼까", "Try climbing Bomunsan"), m: L(`${pname()}에서 오전에 출발`, `Morning start from ${pname()}`), x: q.x, z: q.z, place: pname() };

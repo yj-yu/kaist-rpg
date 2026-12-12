@@ -20,6 +20,9 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForFunction(() => document.querySelector("#hike-done"), null, { timeout: 5000 });
   const st = await page.evaluate(() => ({ s: KRPG.hike.state, run: KRPG.hike.run, ta: KRPG.bonds.score("ta"), again: KRPG.hike.start(null), h: KRPG.clock.hour }));
   if (st.s.top !== 1 || st.s.n !== 1 || st.run || st.again || st.ta - b0 !== 3) throw Error("state " + JSON.stringify(st) + " b0 " + b0);
+  // 새벽 출발: 일출
+  const dawn = await page.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.clock.advance(60 * 24); KRPG.clock.setTime(5, 30); const r = KRPG.hike.start(null); if (!r) return { r }; let e = null; for (let i = 0; i < 5; i++) { KRPG.hike.step("slow"); e = KRPG.hike.event(1); } return { dawn: r.dawn, e, sun: KRPG.hike.state.sunrise }; });
+  if (!dawn.dawn || !dawn.e?.ok || dawn.sun !== 1) throw Error("dawn " + JSON.stringify(dawn));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true, min: st.s.best, hour: st.h };
 };

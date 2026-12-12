@@ -101,6 +101,7 @@
     ["film1", "u", ["시간 여행 사진사", "Time-Travel Photographer"], ["서른 해 묵은 필름 이야기 끝내기", "Finish the thirty-year-old film story"], "filmDone", 1],
     ["bake1", "u", ["딸기 시루 사냥꾼", "Strawberry Cake Hunter"], ["달빛제과 딸기 시루 세 번 사기", "Buy the strawberry cake three times"], "bakeCake", 3],
     ["kara1", "u", ["노래방 팡파르", "Karaoke Fanfare"], ["노래방 90점 이상 다섯 번", "Score 90+ at karaoke five times"], "karaHi", 5],
+    ["hikesun1", "u", ["보문산 일출", "Bomunsan Sunrise"], ["새벽에 출발해 보문산에서 해돋이 보기", "Start at dawn and watch the sunrise on Bomunsan"], "hikeSun", 1],
     ["hike1", "u", ["보문산 단골", "Bomunsan Regular"], ["보문산 정상 세 번", "Summit Bomunsan three times"], "hikeTop", 3],
     ["pong1", "u", ["탁구 고수", "Ping-pong Ace"], ["탁구 열 번 이기기", "Win ten ping-pong matches"], "pongWin", 10],
     ["dog1", "u", ["강아지 탐정", "Puppy Detective"], ["잃어버린 강아지 콩이 찾기", "Find the lost dog Kong-i"], "lostDog", 1],
@@ -227,7 +228,7 @@
     K.on("filmDone", () => bump("filmDone"));
     K.on("bakery", e => { if (e?.cake) bump("bakeCake"); });
     K.on("karaoke", e => { if (e?.score >= 90) bump("karaHi"); });
-    K.on("hike", e => { if (e?.ok) bump("hikeTop"); });
+    K.on("hike", e => { if (e?.ok) bump("hikeTop"); if (e?.ok && e.sunrise) bump("hikeSun"); });
     K.on("pingpong", e => { if (e?.win) bump("pongWin"); });
     K.on("cupid", e => { if (e?.ok) bump("cupidOk"); });
     { const seen = new Set(JSON.parse(localStorage.getItem("kaist.pot.kinds") || "[]")); K.on("plantHarvest", e => { if (!e?.kind || seen.has(e.kind)) return; seen.add(e.kind); try { localStorage.setItem("kaist.pot.kinds", JSON.stringify([...seen])); } catch (x) {} bump("potKinds"); }); }
