@@ -286,13 +286,24 @@
           diffuseColor.rgb*=1.-band*.42;
           diffuseColor.rgb*=1.+grit*.27;
         } else if(surface>34.5) {
-          float asphalt=texture2D(asphaltPhoto,groundXZ/2.55).r-.5;
-          diffuseColor.rgb*=1.+asphalt*.72+grit*.32+mottling*.23;
+          // Orthogonal samples avoid a single repeating grain direction.
+          vec2 rot=mat2(.6,-.8,.8,.6)*groundXZ;
+          vec2 aggregate=mix(texture2D(asphaltPhoto,groundXZ/2.55).rg,
+                             texture2D(asphaltPhoto,rot/3.71).rg,
+                             smoothstep(-.19,.19,mottling))-.5;
+          float seal=texture2D(roadGrain,rot/11.4).a;
+          diffuseColor.rgb*=(1.+aggregate.r*.92+aggregate.g*.29+grit*.29+mottling*.27)*(.8+.2*seal);
+          float fromEdge=alongRoad.y-abs(alongRoad.x);
+          float wear=1.-smoothstep(.04,.38,abs(fromEdge-.93+aggregate.g*.13));
+          diffuseColor.rgb*=1.-wear*.078;
+          float dust=1.-smoothstep(.18,.52,fromEdge+.13*grit);
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.205,.17),dust*.21);
           float edgeDistance=alongRoad.y-abs(alongRoad.x);
           float channel=1.-smoothstep(.14,.19,edgeDistance);
           float joint=1.-smoothstep(.013,.027,abs(edgeDistance-.17));
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.325,.31)*(1.+grit*.26),channel);
           diffuseColor.rgb*=1.-joint*.41;
+          diffuseColor.rgb*=1.-channel*(.07+.13*smoothstep(-.18,.22,aggregate.r+mottling));
         } else if(surface>28.5) {
           // Bearings and widths are in metres. Derivatives suppress sub-pixel joints in distant streets.
           float u=abs(alongRoad.x),v=alongRoad.y;
@@ -316,7 +327,13 @@
           if(shoulder) diffuseColor.rgb=blue?vec3(.13,.36,.51):vec3(.345,.34,.337);
           float edge=1.-smoothstep(.055,.095,abs(u-halfLane));
           if(red||blue||promenade) diffuseColor.rgb=mix(diffuseColor.rgb,red?vec3(.59,.56,.52):vec3(.61,.435,.12),edge*.82);
-          diffuseColor.rgb*=1.+grit*.18+mottling*.14+fade*(tone*.33-max(joint.x,joint.y)*.31);
+          // A light-catching bevel on one edge and dirt in the recess.
+          vec2 phase=fract(t);
+          float bevel=max(joint.x*(phase.x<.5?1.:-1.),joint.y*(phase.y<.5?1.:-1.));
+          float recess=max(joint.x,joint.y);
+          diffuseColor.rgb*=1.+grit*.24+mottling*.19+fade*(tone*.38-recess*.42+bevel*.13);
+          diffuseColor.rgb*=mix(vec3(.95,.935,.915),vec3(1.03,1.035,1.045),
+            smoothstep(-.23,.21,mottling+tone*.22*fade));
         }
         #else
         if (abs(surface-28.)<.5) {
