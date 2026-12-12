@@ -89,6 +89,7 @@
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
+    ["cupid1", "u", ["캠퍼스 큐피드", "Campus Cupid"], ["커플 둘 이어 주기", "Match two couples"], "cupidOk", 2],
     ["pot1", "u", ["초록 손가락", "Green Thumb"], ["화분 세 가지 모두 키워 수확하기", "Grow and harvest all three plants"], "potKinds", 3],
     ["patrol1", "u", ["캠퍼스 야경꾼", "Campus Night Watch"], ["야간 순찰 다섯 번", "Finish five night patrols"], "patrol", 5],
     ["gukbap1", "u", ["국밥집 은인", "Soup Shop Savior"], ["역전 국밥집 살리기 끝내기", "Finish saving the station soup shop"], "gukbap", 1],
@@ -198,6 +199,7 @@
     K.on("moving", () => bump("moving"));
     K.on("gukbapDone", () => bump("gukbap"));
     K.on("patrol", () => bump("patrol"));
+    K.on("cupid", e => { if (e?.ok) bump("cupidOk"); });
     { const seen = new Set(JSON.parse(localStorage.getItem("kaist.pot.kinds") || "[]")); K.on("plantHarvest", e => { if (!e?.kind || seen.has(e.kind)) return; seen.add(e.kind); try { localStorage.setItem("kaist.pot.kinds", JSON.stringify([...seen])); } catch (x) {} bump("potKinds"); }); }
     K.on("fleaMarket", e => { for (let i = 0; i < (e?.sold || 0); i++) bump("fleaSold"); });
     K.on("advice", e => { if (e?.ok) bump("adviceOk"); });

@@ -1,0 +1,30 @@
+// 다리 놓아 주기: 털어놓기, 상대에게 말 걸어 취향, 장소 고르기, 저녁 장면, 커플
+module.exports = async ({ browser, base, out }) => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
+  page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+  await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); localStorage.removeItem("kaist.cupid.v1"); } catch (_) {} });
+  await page.goto(base + "index.html?gfx=low&daily=0&meetup=0&dropby=0&roommate=0&moving=0&advice=0&cupidnow=1", { waitUntil: "commit" });
+  await page.waitForFunction(() => window.KRPG && KRPG.cupid && KRPG.specials && KRPG.specials.ready && KRPG.bonds && KRPG.bonds.edges && KRPG.bonds.edges().length, null, { timeout: 90000 });
+  const pair = await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.clock.setTime(12, 0); const e = KRPG.bonds.edges().find(e => e[2] === "friend"); const s = KRPG.specials.state; for (const id of [e[0], e[1]]) { s.met[id] = 1; KRPG.bonds.add(id, 50, "test"); } return [e[0], e[1]]; });
+  await page.waitForFunction(() => KRPG.cupid.state.cur, null, { timeout: 30000 });
+  const c = await page.evaluate(() => KRPG.cupid.state.cur);
+  await page.evaluate(() => KRPG.cupid.open());
+  await page.waitForFunction(() => document.querySelector("#cupid-yes"), null, { timeout: 5000 });
+  await page.screenshot({ path: `${out}/cupid-ask.png` });
+  await page.evaluate(() => document.querySelector("#cupid-yes").click());
+  await page.evaluate(b => KRPG.emit("specialTalk", { id: b }), c.b);
+  const want = await page.evaluate(b => KRPG.cupid.likes(b), c.b);
+  await page.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.cupid.open(); });
+  await page.waitForFunction(w => document.querySelector(`#cupid button[data-spot="${w}"]`), want, { timeout: 5000 });
+  await page.evaluate(w => document.querySelector(`#cupid button[data-spot="${w}"]`).click(), want);
+  const b0 = await page.evaluate(a => KRPG.bonds.score(a), c.a);
+  await page.evaluate(w => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.clock.setTime(20, 0); const sp = { quiet: [140, 218], stars: [96.8, 90.9], sweet: [-107, -470] }[w]; KRPG.player.pos.x = sp[0] + 3; KRPG.player.pos.z = sp[1]; KRPG.cupid.open(); }, want);
+  await page.waitForFunction(() => document.querySelector("#cupid-watch"), null, { timeout: 5000 });
+  await page.evaluate(() => document.querySelector("#cupid-watch").click());
+  await page.waitForFunction(() => document.querySelector("#cupid-done"), null, { timeout: 5000 });
+  await page.screenshot({ path: `${out}/cupid-done.png` });
+  const st = await page.evaluate(a => ({ s: KRPG.cupid.state, a: KRPG.bonds.score(a) }), c.a);
+  if (st.s.n !== 1 || st.s.couples.length !== 1 || st.a - b0 !== 6 || st.s.cur) throw Error("state " + JSON.stringify(st) + " b0 " + b0);
+  if (errs.length) throw Error(errs.join("\n"));
+  return { ok: true, pair: [c.a, c.b], want };
+};
