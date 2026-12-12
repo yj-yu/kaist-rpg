@@ -26,6 +26,9 @@ module.exports = async ({ browser, base, out }) => {
   if (!r2.s.finished2 || r2.btn !== false) throw Error("second steps " + JSON.stringify(r2));
   // 세 번째 걸음: 대학 생활
   const r3 = await page.evaluate(() => { for (const ev of ["textReply", "clubJoin", "busRide", "sleep"]) KRPG.emit(ev, {}); const a = KRPG.firststeps.state.finished3; KRPG.emit("exam", { kind: "mock", grade: "B" }); return { a, s: KRPG.firststeps.state, btn: document.getElementById("hx-firststeps")?.hidden }; });
-  if (r3.a || !r3.s.finished3 || r3.btn === false) throw Error("third steps " + JSON.stringify(r3));
+  if (r3.a || !r3.s.finished3 || r3.btn === true) throw Error("third steps " + JSON.stringify(r3));
+  // 네 번째 걸음: 캠퍼스의 낮과 밤
+  const r4 = await page.evaluate(() => { for (const ev of ["cook", "plantWater", "runDone", "patrol"]) KRPG.emit(ev, {}); const a = KRPG.firststeps.state.finished4; KRPG.emit("advice", { id: "ta", style: "ear", ok: true }); return { a, s: KRPG.firststeps.state, btn: document.getElementById("hx-firststeps")?.hidden }; });
+  if (r4.a || !r4.s.finished4 || r4.btn === false) throw Error("fourth steps " + JSON.stringify(r4));
   if (errs.length) throw Error("errors: " + errs.join(" | "));
 };
