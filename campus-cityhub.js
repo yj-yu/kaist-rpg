@@ -36,6 +36,7 @@
       if (!dialog) { dialog = el("dialog", "album"); dialog.id = "cityhub"; document.body.append(dialog); }
       const acts = ACTS().map(a => ({ a, open: !!a[5](), done: !!a[6]() })).sort((x, y) => (y.open && !y.done) - (x.open && !x.done));
       const parts = [el("h2", null, L("🚏 시내 놀거리", "🚏 City Fun")), el("p", "sub", L(`지금 ${Math.floor(h())}시. 열린 곳이 위에 있어요.`, `It's ${Math.floor(h())}:00. Open places are listed first.`))];
+      if (K.citizen) { const n = K.citizen.stories().length; parts.push(el("p", "sub", K.citizen.state.done ? L("🏙️ 명예 대전 시민", "🏙️ Honorary Daejeon citizen") : L(`🏙️ 시내 이야기 ${n}/4 끝냄. 넷이면 대전역에서 잔치가 열려요.`, `🏙️ City stories ${n}/4 done. At four, the station throws you a party.`))); }
       for (const { a, open: on, done } of acts) {
         const box = el("div", "fact"); box.dataset.out = a[0]; box.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px" + (on && !done ? "" : ";opacity:.7");
         const t = el("div"); t.append(el("strong", null, `${a[1]} ${L(a[2][0], a[2][1])}`), el("div", "sub", `${K.transit?.nameOf?.(a[3]) || a[3]}, ${L(a[4][0], a[4][1])}`), el("div", "sub", done ? L("✅ 오늘 했어요", "✅ Done today") : on ? L("🟢 지금 열림", "🟢 Open now") : L("⚪ 지금은 닫힘", "⚪ Closed now")));
