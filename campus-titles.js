@@ -88,6 +88,7 @@
     ["city1", "u", ["대전 길잡이", "Daejeon Guide"], ["시내 여행자에게 길 10번 맞게 알려 주기", "Give 10 travelers the right directions"], "cityAskOk", 10],
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
+    ["schol1", "u", ["장학생", "Scholarship Student"], ["전액 장학금 받기", "Win a full scholarship"], "scholarFull", 1],
     ["case1", "u", ["대전 탐정", "Daejeon Detective"], ["시내 사건 4개 모두 해결", "Solve all four city cases"], "cityCase", 4],
     ["resale1", "u", ["매너 온도 40도", "Warm Trader"], ["중고 장터 매너 온도 40도", "Reach a 40° manner score"], "resaleTemp", 40],
     ["home1", "u", ["대전 안내원", "Daejeon Tour Guide"], ["고향 친구 도윤이를 다섯 번 배웅", "See Doyun off five times"], "hometownDone", 5],
@@ -173,6 +174,7 @@
     K.on("cityAsk", e => { if (e?.ok) bump("cityAskOk"); });
     K.on("baseball", e => { if (e?.win) bump("baseballWin"); });
     K.on("catLevel", e => { if (e?.lv === 4) bump("catBest"); });
+    K.on("scholarship", e => { if (e?.amt >= 50000) bump("scholarFull"); });
     K.on("cityCase", () => bump("cityCase"));
     K.on("secondhand", e => setMax("resaleTemp", Math.floor(e?.temp || 0)));
     K.on("hometownVisit", e => { if (e?.done) bump("hometownDone"); });
