@@ -61,6 +61,7 @@
     omok: { ev: "omok", pts: 5, ic: "⚫", n: ["족욕장 오목", "Foot-bath omok"] },
     terminal: { ev: "terminalBye", pts: 10, ic: "🧳", n: ["터미널 배웅", "Terminal send-offs"] },
     sundayfc: { ev: "sundayFC", pts: 10, ic: "⚽", n: ["조기축구 승부차기", "Sunday football shootout"] },
+    uam: { ev: "uamTour", pts: 10, ic: "🏯", n: ["우암사적공원 해설", "Uam park guiding"] },
     brush: { ev: "brush", pts: 10, ic: "🖌️", n: ["붓글씨 교실", "Calligraphy class"] },
     bookshop: { ev: "bookshopDone", pts: 20, ic: "📚", n: ["헌책방 낭독의 밤", "Bookshop reading night"] },
     kimjang: { ev: "kimjang", pts: 10, ic: "🥬", n: ["김장 품앗이", "Kimchi-making help"] },
