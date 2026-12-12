@@ -92,7 +92,35 @@
     for(const u of [mid-span,mid+span-.22])panel(u,u+.22,0,storey*.78,2.3,
       primary?[300,125,303,154]:[300,5,304,60],2.08);
   }
+  function daehak({panel,width:w}){
+    // UV swatches are perspective-corrected fragments of the same two units.
+    // Skip foreground trees, passers-by and cars. All repeated bays are estimates.
+    const tile=(n,l=0,t=0,r=1,b=1)=>{
+      const x=n%4*200,y=Math.floor(n/4)*200;
+      return [x+2+196*l,y+2+196*t,x+2+196*r,y+2+196*b];
+    };
+    const split=w*.54;
+    for(let f=0;f<3;f++){
+      const y=4+3.2*f;
+      for(let j=0;j<3;j++){
+        const a=split*j/3,b=split*(j+1)/3;
+        panel(a,b,y,y+3.2,.105,tile(0,.054,.045,.99,.82));
+        if(f===0 && j===2)panel(a+.98,b-1.06,y+.82,y+2.09,.122,tile(6));
+      }
+      const unit=(w-split)/3;
+      for(let j=0;j<3;j++){
+        const a=split+j*unit;
+        panel(a,a+unit,y,y+3.2,j===1?.43:.12,j===1?tile(1):tile(2),.02);
+      }
+    }
+    for(let j=0;j<6;j++)panel(j*w/6,(j+1)*w/6,13.6,14.4,.08,tile(4));
+    panel(split-.14,split+.14,4,14.4,.26,tile(4,.1,.2,.22,.96),0);
+    panel(w*.514,w*.533,2.52,5.25,.49,tile(5),.33);
+    panel(w*.519,w*.535,1.9,2.25,.16,tile(7),.04);
+    for(const [a,b] of [[.57,.67],[.83,.895]])panel(a*w,b*w,.28,2.64,.012,tile(3));
+  }
   const specs=[
+    ["9bfacb73-8d92-4d0e-8243-5a5785a61205","daehak",3,2,14.4,512,daehak],
     [481320999,"office",14,13,29.8,640,office],
     [585935651,"law",8,7,24,680,law],
     [1295345289,"primary",0,3,14.4,422,c=>school(c,true)],
@@ -152,5 +180,5 @@
       return true;
     }));
   }
-  window.KaistDistrictPhotos=build;
+  window.KaistDistrictPhotos=Object.assign(build,{count:specs.length});
 })();

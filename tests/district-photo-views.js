@@ -2,6 +2,8 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const views=[
+  ["daehak",-925,1059,-923,1037,1.75,6,45],
+  ["daehak-angle",-950,1055,-925,1037,2,5.5,33],
   ["office",-399,908,-422,862,3,14,42],
   ["law",-1496,-704,-1462,-753,7,18,39],
   ["primary",-655,594,-672,548,3,8,31],
@@ -33,7 +35,7 @@ module.exports=async ({browser,base,out})=>{
       if(!k.districtPhotosReady)throw Error("Facade module missing");
       {
         const ready=await k.districtPhotosReady;
-        if(ready.length!==4||!ready.every(Boolean))throw Error("Missing photo mesh");
+        if(ready.length!==window.KaistDistrictPhotos.count||!ready.every(Boolean))throw Error("Missing photo mesh");
         for(const m of k.scene.children.filter(m=>m.name.startsWith("district-photo-"))){
           const {uv,position}=m.geometry.attributes;
           if(!uv.array.every(t=>t>=0&&t<=1)||!position.array.every(Number.isFinite))

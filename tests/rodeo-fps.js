@@ -56,7 +56,7 @@ async function benchmark({browser,base,out}){
       const k=window.__g,r=k.renderer,gl=r.getContext(),p=k.player;
       await Promise.all([document.fonts.ready,k.ground.userData.ready]);
       const materials=await k.districtSurfaceReady,photos=await k.districtPhotosReady,sky=await k.districtSkyReady;
-      if(k.tier!=="high" || !materials || photos?.length!==4 || !photos.every(Boolean) || !sky || !await k.districtPaneReady)throw Error("High-quality assets not ready");
+      if(k.tier!=="high" || !materials || photos?.length!==window.KaistDistrictPhotos.count || !photos.every(Boolean) || !sky || !await k.districtPaneReady)throw Error("High-quality assets not ready");
       const ext=gl.getExtension("WEBGL_debug_renderer_info");
       const renderer=gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
       let length=0;

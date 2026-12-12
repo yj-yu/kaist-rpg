@@ -1489,6 +1489,17 @@
   // 자동 표 전체를 켜면 하늘에서 본 지붕과 높이는 나아지지만, 거리 눈높이에서는 기존 동네 렌더러(사진 원화 점포)보다
   // 확실히 낫다고 보기 어려운 건물이 섞여 있었다(문서의 비교 참고). 그래서 지금은 건축물대장으로 층수를 확인한 행만 쓴다.
   // 모두 켜려면 AUTO_ALL을 true로.
+  // The map groups 424-3 and 424-4 on one frontage. Keep collision unchanged.
+  // Addresses and store sign from the October 2019 photo, unit split estimated.
+  area['osm:9bfacb73-8d92-4d0e-8243-5a5785a61205'] = commercial({
+    floors:4,ground:4,story:3.2,parapet:.8,wall:'#d2c7bc',fin:'stone',glass:'#65808a',
+    streets:{S:{floor:'punched',bays:6,ratio:.59,win:1.46,sill:.95,stores:[
+      [.02,.515,{name:'COFFEE SALIM',sub:'커피살림팩토리',paper:'#433b37',ink:'#eee9e2',frame:'#413632',fh:1.38,room:interiorFor('카페')}],
+      [.566,.76,{name:'',paper:'#ddd3c7',frame:'#aaa9a2',door:'r'}],
+      [.823,.984,{name:'',paper:'#e5dacc',frame:'#b5aea6',door:'l'}]
+    ],entry:[.765,.816]}},
+    rooftop:{x:.35,z:.4,w:3.5,d:3,h:2.4}
+  });
   const AUTO_ALL = false;
   for (const [osm, kind0, F, streets, party, wall0, fin0, stores, tenants, park, name, known, front2] of auto) {
     if (area['osm:' + osm] || (!AUTO_ALL && !known)) continue; // 손으로 쓴 기록이 있으면 그것을 쓴다

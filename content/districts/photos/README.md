@@ -23,3 +23,16 @@ node tools/build-district-photos.cjs /path/to/originals
 
 - clouds.webp는 hyolee2의 [유성구청 사진](https://commons.wikimedia.org/wiki/File:Yuseong-gu_office.JPG)에서 하늘을 잘라 명암을 조정한 구름 마스크입니다. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)으로 제공합니다. 게임 속 날짜의 실제 하늘이나 HDR 촬영 자료를 나타내지 않습니다.
 - panes.webp는 Deuterium 001의 [N12 사진](https://commons.wikimedia.org/wiki/File:Chungnam_National_University_Law_School_Building_N12.jpg)에서 네 구간의 창을 잘라 만든 재질입니다. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)으로 제공합니다. 다른 건물의 창에 섞는 부분은 추정 표현입니다.
+
+### 대학로 153-1 / 155 (궁동)
+
+[AhmedAlElq, Daejeon, October 2019 13.jpg, 2019-10-04](https://commons.wikimedia.org/wiki/File:Daejeon,_October_2019_13.jpg).
+The modified atlas daehak.webp and comparison daehak-shops.webp are shared under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Rebuild with node tools/build-daehak-shops.cjs ORIGINAL.jpg. Eight selected patches
+were perspective corrected, cropped and resampled, then repeated on modeled bays.
+The address plates identify two fronts within one map footprint. Four floors
+per [153-1](https://heyzip.kr/building/3020012200104240003) and
+[155](https://heyzip.kr/building/3020012200104240004). The 54/46 split, hidden
+areas, storefront layout, signage and interiors are estimates. This historical
+view does not establish current tenants or the side and rear elevations.
