@@ -41,6 +41,7 @@
       if (K.band?.state?.ids && K.band.state.practices >= 3 && c.weekday === 5) out.push({ ic: "🎤", t: L("밴드 공연 19~22시, N12", "Band gig 19:00-22:00, N12"), h: 19 });
       if (K.running && (c.weekday === 2 || c.weekday === 4)) out.push({ ic: "🏃", t: L("러닝 크루 19~21시, N3", "Running crew 19:00-21:00, N3"), h: 19 });
       if (K.bookshop?.state?.ch === 3 && !K.bookshop.state.done && (K.clock?.day ?? 0) > K.bookshop.state.day) out.push({ ic: "📚", t: L("헌책방 낭독의 밤 19~22시, 은행동", "Bookshop reading night 19:00-22:00, Eunhaeng-dong"), h: 19 });
+      if (K.sundayFC && c.weekday === 0) out.push({ ic: "⚽", t: L("관평 조기축구 6~10시", "Gwanpyeong Sunday football 6:00-10:00"), h: 6 });
       if (K.brush && (c.weekday === 0 || c.weekday === 6)) out.push({ ic: "🖌️", t: L("송촌 붓글씨 교실 10~16시", "Songchon calligraphy class 10:00-16:00"), h: 10 });
       if (K.kimjang && (c.weekday === 0 || c.weekday === 6) && K.kimjang.state.wk !== Math.floor((K.clock?.day ?? 0) / 7)) out.push({ ic: "🥬", t: L("노은 시장 김장 품앗이 9~16시", "Kimchi help at Noeun market 9:00-16:00"), h: 9 });
       if (K.hackathon && c.weekday === 6 && (K.rpg?.level?.() ?? 1) >= 3) out.push({ ic: "💻", t: L("주말 해커톤 접수 9~13시, N1", "Hackathon sign-up 9:00-13:00, N1"), h: 9 });
