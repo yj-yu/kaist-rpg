@@ -1,0 +1,24 @@
+// 과학 축제 부스: 쉬운 대답 넷(설명왕), 친구 +3, 하루 한 번, 한 해 세 번 배지
+module.exports = async ({ browser, base, out }) => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
+  page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+  await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); localStorage.removeItem("kaist.scifest.v1"); } catch (_) {} });
+  await page.goto(base + "index.html?gfx=low&daily=0&meetup=0&dropby=0&roommate=0&moving=0&invites=0&scifestany=1", { waitUntil: "commit" });
+  await page.waitForFunction(() => window.KRPG && KRPG.sciFest && KRPG.specials && KRPG.specials.ready && KRPG.bonds, null, { timeout: 90000 });
+  const s0 = await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.specials.state.met.ta = 1; for (let i = 0; i < 6 && KRPG.bonds.level("ta") < 1; i++) KRPG.bonds.add("ta", 5); KRPG.sciFest.open(); return KRPG.bonds.score("ta"); });
+  await page.waitForFunction(() => document.querySelector('#scifest button[data-mate="ta"]'), null, { timeout: 5000 });
+  await page.evaluate(() => document.querySelector('#scifest button[data-mate="ta"]').click());
+  await page.evaluate(() => document.querySelector('#scifest button[data-booth="robot"]').click());
+  for (let q = 0; q < 4; q++) {
+    await page.waitForFunction(() => document.querySelector('#scifest button[data-ans="0"]'), null, { timeout: 5000 });
+    if (q === 0) await page.screenshot({ path: `${out}/scifest.png` });
+    await page.evaluate(() => document.querySelector('#scifest button[data-ans="0"]').click());
+  }
+  await page.waitForFunction(() => document.getElementById("sf-done"), null, { timeout: 5000 });
+  const r = await page.evaluate(() => ({ s: KRPG.sciFest.state, b: KRPG.bonds.score("ta"), again: KRPG.sciFest.start("slime") }));
+  if (r.s.n !== 1 || r.s.best !== 4 || r.b - s0 !== 3 || r.again !== null) throw Error("booth " + JSON.stringify(r) + " " + s0);
+  const r2 = await page.evaluate(() => { const F = KRPG.sciFest; let last; for (let k = 0; k < 2; k++) { F.state.last = -1; F.start("stars"); for (let q = 0; q < 4; q++) last = F.answer(1); } return { e: last.end, badge: KRPG.bag.state.inv.scifest_badge }; });
+  if (!r2.e.badge || r2.e.star || r2.badge !== 1) throw Error("badge " + JSON.stringify(r2));
+  if (errs.length) throw Error(errs.join("\n"));
+  return { ok: true };
+};
