@@ -13,6 +13,7 @@
       ["map", "🗺️", ["지도", "Map"], () => K.gwanakUI?.openMap?.()],
       ["bus", "🚌", ["버스", "Bus"], () => K.transit?.open?.()],
       ["city", "🚏", ["시내 놀거리", "City fun"], () => K.cityHub?.open?.()],
+      ["today", "🎯", ["오늘 뭐 하지", "Today"], () => K.todayPick?.open?.()],
       ["weather", "🌦️", ["날씨", "Weather"], () => K.weather?.open?.()],
       ["chat", "💬", ["단톡", "Chats"], () => K.regulars?.open?.()],
       ["bonds", "🤝", ["인맥", "Friends"], () => K.bonds?.open?.()],
@@ -39,7 +40,7 @@
       ["market", "🥕", ["중고", "Resale"], () => K.secondhand?.open?.()],
       ["album", "📔", ["앨범", "Album"], () => K.scrapbook?.open?.()]
     ].filter(a => {
-      const need = { map: K.gwanakUI?.openMap, bus: K.transit, city: K.cityHub, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
+      const need = { map: K.gwanakUI?.openMap, bus: K.transit, city: K.cityHub, today: K.todayPick, weather: K.weather, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
       return !!need;
     });
     const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };

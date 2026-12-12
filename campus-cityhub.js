@@ -42,7 +42,7 @@
       ["film", "🎞️", ["옛 필름 이야기", "The old film"], "doryong-sinseong", ["낮, 도룡 동네 할머니", "Daytime, the woman in Doryong"], () => inH(9, 18), () => !!K.film?.state?.done, () => K.film?.open?.(), !!K.film && (K.film.state.step !== 0)]
     ].filter(a => a[8]);
     const near = id => { const q = (K.transit?.places?.() || []).find(p => p.id === id), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
-    const list = () => ACTS().map(a => ({ id: a[0], open: !!a[5](), done: !!a[6](), near: near(a[3]) }));
+    const list = () => ACTS().map(a => ({ id: a[0], open: !!a[5](), done: !!a[6](), near: near(a[3]), ic: a[1], n: a[2], place: a[3], hours: a[4], go: a[7] }));
     let dialog = null;
     function open() {
       if (!dialog) { dialog = el("dialog", "album"); dialog.id = "cityhub"; document.body.append(dialog); }
