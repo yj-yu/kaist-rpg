@@ -37,7 +37,8 @@ module.exports=async ({browser,base,out})=>{
   const chosen=views.filter(v=>!only||only.includes(v.name));
   assert(chosen.length && (!only||chosen.length===only.length),"Unknown or duplicate view");
   assert(chosen.every(v=>/^[A-Za-z0-9_-]+$/.test(v.name)));
-  const preview=circuit && gfx==="low";
+  const wallAudit=chosen.every(v=>v.kind==="synthetic-wall");
+  const preview=(circuit||wallAudit) && gfx==="low";
   const page=await browser.newPage({viewport:preview?{width:384,height:216}:{width:960,height:540}});
   const errors=[], shots=[];
   page.on("pageerror",e=>errors.push(e.message));
@@ -61,7 +62,16 @@ module.exports=async ({browser,base,out})=>{
       return k.districtSurfaceReady;
     }));
     if(process.env.REVIEW_WALLS)await require("./preview-street.cjs")(page,process.env.REVIEW_WALLS,chosen);
-    if(circuit)fs.writeFileSync(path.join(out,"frames.jsonl"),"");
+    if(wallAudit){
+      const picks=await page.evaluate(rows=>rows.map(v=>v.options.findIndex(p=>
+        !__g.buildingAt(p.x,p.z) && __g.waterAt(p.x,p.z)===null)),chosen);
+      chosen.forEach((v,i)=>{
+        assert(picks[i]>=0,"No accessible camera for "+v.name);
+        Object.assign(v,v.options[picks[i]]);
+        delete v.options;
+      });
+    }
+    if(circuit||wallAudit)fs.writeFileSync(path.join(out,"frames.jsonl"),"");
     for(const v of chosen){
       const {jpg,...metrics}=await page.evaluate(async ({v,preview})=>{
         const k=__g, {x,z,eye,bearing,pitch,fov}=v;
@@ -87,7 +97,7 @@ module.exports=async ({browser,base,out})=>{
       shots.push({...v,...metrics});
       // A GPU process may exit during a long circuit. Keep completed
       // camera metadata apart from the final report until checks pass.
-      if(circuit)fs.appendFileSync(path.join(out,"frames.jsonl"),JSON.stringify(shots.at(-1))+"\n");
+      if(circuit||wallAudit)fs.appendFileSync(path.join(out,"frames.jsonl"),JSON.stringify(shots.at(-1))+"\n");
       console.log(v.name,v.road,metrics.insideBuilding?"check position":"ok");
     }
     fs.writeFileSync(path.join(out,"summary.json"),JSON.stringify({gfx,shots,errors},null,2));
