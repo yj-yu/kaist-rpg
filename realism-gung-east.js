@@ -1209,6 +1209,43 @@
       }
     }
   });
+  // 대학로163번길 34, pscenyydX6cOpPRBH1mwNA. West wall offsets from
+  // wall-point.cjs. Address footprint extends beyond the observed cladding.
+  area['osm:addr-3020012200104060001010898']=commercial({
+    floors:3,ground:2.68,story:2.4,parapet:.86,wall:'#dfdbe0',fin:'panel',
+    streets:{W:{floorBy:{2:'wall',3:'wall'},base:'#a57554',baseFin:'paint',tenants:false}},
+    extra({E:{W:e},G,S}){
+      const u=m=>e.len-m;
+      for(let j=0;j<96;j++){
+        const x=4.06+j*.12;
+        block(e,u(x),0,.022,.117,G-.13,.023,['#946343','#a37455','#956948','#99694b'][j%4]);
+      }
+      block(e,u(9.14),0,.06,.56,G,.07,'#dfd9d6','panel');
+      block(e,u(9.15),G,.025,3.18,2*S,.03,'#ae9e8d','brick');
+      for(let i=0;i<9;i++)block(e,u(4.36+i*.105),G,.105,.05,2*S,.11,'#d3cfc8');
+      function opening(x,y,w,h,col){
+        block(e,u(x),y,.075,w,h,.06,'#242327');
+        e.quad(u(x)-w/2+.045,u(x)+w/2-.045,y+.055,y+h-.055,.086,col,'glass');
+        if(w>.8){
+          const bar=u(x)+w*.21;
+          block(e,bar,y,.108,.045,h,.026,'#29292d');
+          block(e,bar+w*.134,y+h*.68,.108,w*.27,.046,.026,'#29292d');
+        }
+      }
+      for(let j=0;j<2;j++){
+        opening(7.28,4.09+j*S,.84,1.02,'#7186a1');
+        opening(9.1,3.65+j*S,1.48,1.47,'#7299c4');
+      }
+      opening(8.02,.02,.80,2.27,'#58616a');
+      opening(11.02,.25,1.94,1.95,'#77685c');
+      for(let i=0;i<5;i++)opening(6.12+.26*i,1.74,.245,.34,'#30251d');
+      for(let i=0;i<42;i++)e.quad(u(10.72),u(7.58),G+i*.11,G+i*.11+.012,.028,"#786f62","paint");
+      for(const x of [4.27,5.24,6.21,7.18,10.81,11.78])block(e,u(x),G,.019,.018,2*S,.02,"#958c88");
+      block(e,u(7.72),.98,.17,.035,.43,.08,"#e0dbd4");
+      block(e,u(8.02),2.39,.42,1.58,.14,.43,'#724732');
+      text(e,'우:가',u(8.32),2.71,.51,.23,'#f4efe9','#354563',.14);
+    }
+  });
   const auto = [
     ["0127e5ec-c097-4cef-b451-91f563a57d64", "h", 3, "NSW", "", "#706f70", "stone", [[0.04, 0.92, "#4c5051", ""]], {}, 0, "헤르메스", 0, "W"],
     ["02dda700-c71a-4061-bac6-c094ed37d93d", "h", 3, "WN", "S", "", "stone", [], {}, 0, "", 0, ""],
