@@ -1319,16 +1319,18 @@
   area['osm:99e0ecdc-239d-46f2-9a00-85344c6da5b3']=commercial({
     // The observed lettering and tiled bands are aligned to the projected
     // frontage. Sign depth and the setback of the upper storey are estimates.
-    floors:2,ground:5.96,story:3.55,parapet:1.39,wall:'#cac9c6',fin:'stone',
-    glass:'#4c6e70',upper:{sill:.08,win:2.01,pier:.94,pane:1.55,sash:'single'},
+    floors:2,ground:5.96,story:3.55,parapet:1.39,wall:'#bdc0c4',fin:'stone',
+    glass:'#567d82',upper:{sill:.08,win:2.01,pier:.94,pane:1.55,sash:'single'},
     streets:{E:{stores:[[.035,.69,{name:false,door:'r',fh:2.97,frame:'#b3aea0'}]],
       entry:[.75,.96],tenants:false}},
     extra({E:{E:e}}){
-      const blue='#6289c3',white='#dce4ed';
+      // CUyTZJzbbFmmqVU_zGCX_Q, sparse street tree beside the entrance.
+      kit.streetTree(e,e.len-7.89,2.11,7.82,2.08,.22,false);
+      const blue='#628bcf',white='#dce4ed';
       band(e,.005,.995,3.65,2.33,'',blue,null,.48,.48);
       band(e,.005,.995,3.6,.06,'','#bdbdbc',null,.51,.52);
       for(const f of [.16,.665])block(e,V(e,f),3.67,.51,.039,2.29,.04,'#303a53','metal');
-      band(e,.16,.665,4.12,1.69,'천 마 문 화 사',null,'#f0ce49',.53,.12,.96);
+      band(e,.16,.665,4.12,1.69,'천 마 문 화 사',null,'#d9bc57',.53,.12,.96);
       band(e,.21,.61,3.72,.32,'주문배달',null,white,.53);
       for(const [a,b,top,bottom] of [[.005,.16,'대형','실사출력'],[.68,.99,'제안서제작   칼라복사','보고서   논문 인쇄']]){
         band(e,a,b,4.88,.93,top,null,white,.53);
@@ -1338,15 +1340,15 @@
       const left=V(e,.995),right=V(e,.005);
       e.c.face([e.at(left,3.56,.19),e.at(right,3.56,.19),
         e.at(right,3.04,1.04),e.at(left,3.04,1.04)],'#63524c','paint');
-      band(e,.005,.995,2.83,.22,'','#443938',null,1.04,.055);
+      band(e,.005,.995,2.83,.22,'','#766056',null,1.04,.055);
       for(let j=0;j<48;j++){
         const u=V(e,.015+j*.0202);
-        e.quad(u-.055,u+.055,2.85,3.04,1.05,'#b37963','paint');
+        e.quad(u-.055,u+.055,2.85,3.04,1.05,'#c39176','paint');
       }
       band(e,.005,.995,3.04,.045,'','#a5988d',null,1.07,.08);
       for(const [a,b] of [[.04,.4],[.58,.68]]){
         band(e,a,b,.08,.68,'','#204f44',null,.09,.05);
-        band(e,a,b,.77,1.78,'','#9ca8be',null,.09,.05);
+        band(e,a,b,.77,1.78,'','#8999a9',null,.09,.05);
       }
       for(const [y,words] of [[1.96,'제안서 제작'],[1.49,'보고서'],[1.02,'논문 인쇄']]){
         band(e,.048,.129,y,.32,words,null,'#26395f',.15);
@@ -1363,7 +1365,7 @@
       }
       for(const u of [.23,.4,.57,.69])block(e,V(e,u),0,.16,.074,2.77,.08,'#858983','metal');
       for(const [a,b] of [[.41,.489],[.491,.57]]){
-        e.quad(V(e,b),V(e,a),.08,2.7,.1,'#586569','glass');
+        e.quad(V(e,b),V(e,a),.08,2.7,.1,'#687073','glass');
         band(e,a,b,.05,.075,'','#a2a099',null,.135,.055);
       }
       block(e,V(e,.49),0,.14,.048,2.73,.1,'#9a9890','metal');
@@ -1379,8 +1381,8 @@
         block(e,V(e,f),5.96,.08,.048,2.14,.12,'#8e9290','metal');
       for(const f of [.025,.975])
         block(e,V(e,f),5.96,.09,.27,4.76,.14,'#b1aaa2','stone');
-      block(e,V(e,.5),5.96,.05,1.12,2.14,.12,'#cac9c6','stone');
-      for(const y of [8.14,8.83,10.65])band(e,.01,.99,y,.22,'','#bc9179',null,.09);
+      block(e,V(e,.5),5.96,.05,1.12,2.14,.12,'#bdc0c4','stone');
+      for(const y of [8.14,8.83,10.65])band(e,.01,.99,y,.22,'','#b89383',null,.09);
       band(e,.01,.99,8.52,.13,'','#888178',null,.29,.3);
     }
   });
