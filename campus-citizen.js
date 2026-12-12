@@ -21,6 +21,8 @@
     ["driver", !!K.busDriver?.state?.done, ["🚌 오 기사님: 사복 차림이 낯설다. \"이제 손님으로 버스 타 보니까 학생 마음 알겠더라.\"", "🚌 Driver Oh: Strange to see him out of uniform. \"Riding as a passenger now, I finally get how students feel.\""]],
     ["letters", !!K.bridgeLetters?.state?.done, ["✉️ 편지 쓴 선생님: 졸업생들 단톡방에 초대받았다며 휴대폰을 흔든다. \"서른 명이 다 들어왔어요.\"", "✉️ The letter-writing teacher waves a phone. \"My old class added me to their group chat. All thirty of them.\""]],
     ["bookshop", !!K.bookshop?.state?.done, ["📚 헌책방 윤 사장님: 도장 찍힌 책을 한 아름 안고 왔다. \"잔치에 책 선물이 빠지면 쓰나.\"", "📚 Mr. Yoon from the bookshop arrives with an armful of stamped books. \"Can't have a party without books.\""]],
+    ["robot", !!K.roboPilot?.state?.done, ["🤖 작은별 로보틱스 팀장: 로봇 송이가 뒤따라 들어온다. 송이 머리 위에 꽃다발이 얹혀 있다. \"송촌 주민들이 보냈어요.\"", "🤖 The Small Star Robotics lead walks in with Songi the robot behind, a bouquet balanced on its head. \"From the Songchon residents.\""]],
+    ["uam", (K.uam?.state?.good || 0) >= 3, ["🏯 우암사적공원 관리 선생님: 공원 안내 책자를 한 묶음 들고 왔다. \"다음 판에는 해설 봉사자 이름도 넣을까 해요.\"", "🏯 The Uam park caretaker brings a stack of park brochures. \"We might print the volunteer guides' names in the next edition.\""]],
     ["bakery", (K.bakeryJob?.state?.shifts || 0) >= 5, ["🥐 달빛제과 사장님: 딸기 시루를 통째로 들고 왔다. \"우리 집 식구 잔치에 이게 빠지면 안 되지.\"", "🥐 Dalbit Bakery owner: Brings a whole strawberry cake. \"Can't have a family party without this.\""]]
   ];
   const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
