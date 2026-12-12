@@ -48,9 +48,44 @@ for(const [station,[x,z,bearing]] of views.entries()){
   }
 }
 const rows=[...hit.values()];
+// Optional local join. A photographed edge is evidence for that wall
+// only. Keep camera IDs, coordinates and original images out of the report.
+if(process.env.FRONTAGE_MANIFEST){
+  const byId=new Map(buildings.map(b=>[String(b.osm),b]));
+  if(byId.size!==rows.length)throw Error("Ambiguous building ID");
+  for(const [building,row] of hit){
+    row.edgeCount=building.p.length;
+    row.photoEdges=[];
+  }
+  const {shots:references}=JSON.parse(fs.readFileSync(process.env.FRONTAGE_MANIFEST,"utf8"));
+  for(const ref of references){
+    const building=byId.get(String(ref.osm)), row=hit.get(building);
+    if(!row || ref.district!==["eoeun","gung"][row.district])
+      throw Error("Unmatched building "+ref.osm);
+    if(ref.kind==="synthetic-wall"||ref.kind==="reverse"||ref.excludeFromVerifiedComparison)
+      throw Error("Expected a photograph manifest");
+    const [a,b]=ref.edge;
+    if(!Number.isInteger(a)||a<0||a>=row.edgeCount||b!==(a+1)%row.edgeCount)
+      throw Error("Invalid facade edge "+ref.osm);
+    if(!Array.isArray(ref.mid)||ref.mid.length!==2||!ref.mid.every(Number.isFinite))
+      throw Error("Missing edge midpoint "+ref.osm);
+    const shift=Math.hypot(...ref.mid.map((v,i)=>v-(building.p[a][i]+building.p[b][i])/2));
+    // A corrected footprint can move while the camera must stay fixed.
+    // Flag changes beyond map rounding for manual review, never drop a view.
+    if(shift>.1)(row.registrationReview??=[]).push({edge:a,midpointShiftM:shift});
+    if(!row.photoEdges.includes(a))row.photoEdges.push(a);
+  }
+  for(const row of rows){
+    row.unreferencedEdges=Array.from({length:row.edgeCount},(_,i)=>i)
+      .filter(i=>!row.photoEdges.includes(i));
+  }
+}
 const summary=[0,1].map(d=>{
   const group=rows.filter(b=>b.district===d);
-  return {district:d,total:group.length,forward:group.filter(b=>b.forward).length,
+  return {district:d,total:group.length,
+    withPhoto:process.env.FRONTAGE_MANIFEST?group.filter(b=>b.photoEdges.length).length:undefined,
+    review:process.env.FRONTAGE_MANIFEST?group.filter(b=>b.registrationReview).length:undefined,
+    forward:group.filter(b=>b.forward).length,
     reverseOnly:group.filter(b=>!b.forward&&b.reverse).length,
     unseen:group.filter(b=>!b.forward&&!b.reverse).length};
 });
