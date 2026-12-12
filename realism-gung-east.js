@@ -1131,16 +1131,18 @@
   // 궁동로 47, kYUxxKGwN3RZIeX5VziZTw. The upper windows are
   // registered to the south wall. The depth behind the glass is estimated.
   area['osm:addr-3020012200103930000009267']=commercial({
-    floors:3,ground:5.18,story:3.65,parapet:.57,wall:'#fffbe9',fin:'paint',
+    floors:3,ground:5.18,story:3.65,parapet:.57,wall:'#fffdf4',fin:'paint',
     belt:'#f2e9d6',streets:{S:{base:'#ece4d6',floorBy:{2:'wall',3:'wall'},
       stores:[[.11,.62,{name:false,interiorName:'카페',fh:1.32,depth:2.7,
         room:interiorFor('카페'),door:'r',frame:'#716c61'}]]}},
     extra({E:{S:e},G,S}){
       const u=m=>e.len-m;
       for(const y of [G+.16,G+S+.16]){
-        const m=u(9.44);
+        const m=u(9.62);
         block(e,m,y,.034,1.81,2.59,.04,'#625f56');
-        e.quad(m-.86,m+.86,y+.055,y+2.54,.052,'#546e71','glass');
+        e.quad(m-.86,m+.86,y+.055,y+2.54,.052,'#314748','glass');
+        block(e,m,y+.64,.087,1.73,.044,.035,'#273436','metal');
+        block(e,m+.54,y+.06,.087,.043,2.47,.035,'#293637','metal');
         block(e,m,y-.05,.13,1.89,.065,.14,'#e4ddd0');
         for(const side of [-1,1])block(e,m+side*.904,y,.135,.085,2.61,.14,'#e1d5bd');
         block(e,m,y+2.54,.135,1.87,.09,.14,'#decfb2');
@@ -1149,7 +1151,10 @@
       block(e,u(4.69),G,.026,.028,S*2,.03,'#d6c1a0');
       for(const y of [G+3.21,G+6.86])block(e,u(8.08),y,.024,11.3,.027,.025,'#dccfb8');
       block(e,u(2.07),0,.36,.95,G+2*S,.37,'#ede5d2');
-      block(e,u(7.79),3.14,.62,12.32,2.05,.65,'#fff8e8');
+      block(e,u(7.79),3.14,.62,12.32,2.05,.65,'#fffef5');
+      // Thin coping and recessed joint visible above the fascia.
+      block(e,u(7.79),5.17,.665,12.35,.064,.68,'#beb9aa','metal');
+      block(e,u(5.02),3.02,.615,6.7,.10,.62,'#534d44');
       block(e,u(5.02),3.12,.645,6.7,.082,.65,'#a89c89');
       // Partial-height service pipe and a meter under the left return.
       block(e,u(1.98),0,.51,.086,1.24,.15,'#9e9890','metal');
@@ -1239,8 +1244,21 @@
     streets:{E:{tenants:false,base:'#613b35',
       stores:[[.005,.565,{name:'NH    365 Auto Bank',paper:'#41b59c',ink:'#edf8f3',fh:1.4,awning:'#2bc2b5',awningDepth:1.45,interiorName:'마트',room:interiorFor('마트')}],
         [.6,.87,{name:false,fh:.63,awning:'#2bc8b5',awningDepth:1.65,interiorName:'마트',room:interiorFor('마트')}]],
-      signs:[{f:2,a:.01,b:.56,text:'농협',paper:'#e1cdd4',ink:'#395278',h:1.76}]}
+      signs:[{f:2,a:.01,b:.56,text:'농협',paper:'#f6f4ef',ink:'#395278',h:2.65}]}
     },extra({E:{E:e},G,S}){
+      // The pale board continues over the upper bays. The obscured
+      // advertising copy and contact numbers are not reconstructed.
+      block(e,V(e,.285),G+S,.23,e.len*.55,S,.24,'#eaeff0');
+      block(e,V(e,.285),G+.03,.35,e.len*.55,.88,.16,'#d18bad');
+      for(const x of [.57,.875]){
+        block(e,V(e,x),0,.18,.19,G,.21,'#303438','metal');
+        block(e,V(e,x),G-.39,.29,.26,.39,.32,'#a6a8a2','metal');
+      }
+      for(const y of [G,G+S]){
+        e.quad(V(e,.839),V(e,.681),y+.56,y+2.34,.09,'#314454','glass');
+        for(const x of [.681,.76,.839])block(e,V(e,x),y+.55,.126,.068,1.82,.05,'#2f3942','metal');
+        block(e,V(e,.76),y+2.32,.13,e.len*.16,.085,.15,'#313b44','metal');
+      }
       for(const x of [.59,.66]){
         for(let j=0;j<3;j++){
           block(e,V(e,x),j*.28,.93,.76,.25,.6,'#427345');
@@ -1554,7 +1572,7 @@
     ["addr-3020012200104060011011660", "s", 3, "E", "S", "#a7a59e", "stone", [[0.0, 0.25, "#788e9c", "하나로마트"], [0.5, 0.89, "#668e86", ""]], {}, 0, "", 0, ""],
     ["addr-3020012200104060020011642", "s", 3, "SWE", "N", "#c7c2b7", "stone", [[0.0, 0.71, "#c4beb6", "우주소년단"], [0.86, 1.0, "#79716c", ""]], {}, 0, "", 0, ""],
     ["addr-3020012200104080014011334", "s", 3, "W", "NES", "#706f70", "stone", [[0.21, 0.89, "#aa5b50", "대포꾼"]], {}, 0, "", 1, ""],
-    ["addr-3020012200104080015011399", "s", 2, "WE", "NS", "#706f70", "stone", [[0.04, 1.0, "#a4a2a1", "맛존"]], {}, 0, "", 1, ""],
+    ["addr-3020012200104080015011399", "s", 2, "WE", "NS", "#9a6357", "brick", [[0.04, 0.25, "#e5b44e", ""], [0.26, 1.0, "#ddd9ce", "맛존  닭불고기"]], {}, 0, "", 1, ""],
     ["addr-3020012200104090004011583", "h", 7, "S", "W", "#a7a59e", "stone", [[0.11, 0.91, "#77716b", ""]], {}, 0, "", 1, ""],
     ["addr-3020012200104100004009072", "s", 4, "W", "NES", "#a7a59e", "paint", [[0.18, 0.86, "#b58691", "아저씨"]], {}, 0, "", 1, ""],
     ["addr-3020012200104100007011392", "s", 4, "W", "NES", "", "stone", [[0.05, 0.7, "", "깡소주"]], {}, 0, "", 1, ""],
