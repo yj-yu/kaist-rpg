@@ -66,7 +66,7 @@
         list.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z));
         for (const q of list) {
           const d = Math.hypot(q.x - p.x, q.z - p.z), li = el("li"), info = el("span");
-          info.append(document.createTextNode(`${q.id === "kaist" ? "🏫" : S.seen[q.id] ? "✅" : "🆕"} ${name(q)}`), el("small", null, L(`${(d / 1000).toFixed(1)}km, 약 ${minutes(d)}분, ${transfer() ? "무료 환승" : fare(d).toLocaleString() + "원"}`, `${(d / 1000).toFixed(1)}km, ~${minutes(d)} min, ${transfer() ? "free transfer" : "₩" + fare(d).toLocaleString()}`)));
+          info.append(document.createTextNode(`${q.id === "kaist" ? "🏫" : S.seen[q.id] ? ["✅", "✅", "😊", "🏠"][K.hoods?.level?.(q.id) || 0] : "🆕"} ${name(q)}`), el("small", null, L(`${(d / 1000).toFixed(1)}km, 약 ${minutes(d)}분, ${transfer() ? "무료 환승" : fare(d).toLocaleString() + "원"}`, `${(d / 1000).toFixed(1)}km, ~${minutes(d)} min, ${transfer() ? "free transfer" : "₩" + fare(d).toLocaleString()}`)));
           const b = btn(L("타기", "Ride"), () => ride(q.id)); b.dataset.to = q.id;
           li.append(info, b); ul.append(li);
         }
