@@ -1131,7 +1131,7 @@
   // 궁동로 47, kYUxxKGwN3RZIeX5VziZTw. The upper windows are
   // registered to the south wall. The depth behind the glass is estimated.
   area['osm:addr-3020012200103930000009267']=commercial({
-    floors:3,ground:5.18,story:3.65,parapet:.57,wall:'#fff5dc',fin:'paint',
+    floors:3,ground:5.18,story:3.65,parapet:.57,wall:'#fffbe9',fin:'paint',
     belt:'#f2e9d6',streets:{S:{base:'#ece4d6',floorBy:{2:'wall',3:'wall'},
       stores:[[.11,.62,{name:false,interiorName:'카페',fh:1.32,depth:2.7,
         room:interiorFor('카페'),door:'r',frame:'#716c61'}]]}},
@@ -1149,9 +1149,14 @@
       block(e,u(4.69),G,.026,.028,S*2,.03,'#d6c1a0');
       for(const y of [G+3.21,G+6.86])block(e,u(8.08),y,.024,11.3,.027,.025,'#dccfb8');
       block(e,u(2.07),0,.36,.95,G+2*S,.37,'#ede5d2');
-      block(e,u(7.79),3.28,.62,12.32,1.91,.65,'#f7efdc');
-      block(e,u(11.99),3.56,.76,3.23,.85,.15,'#e2cba5');
-      text(e,'RIM STUDY',u(11.99),3.98,2.87,.54,'#242321',null,.78);
+      block(e,u(7.79),3.14,.62,12.32,2.05,.65,'#fff8e8');
+      block(e,u(5.02),3.12,.645,6.7,.082,.65,'#a89c89');
+      // Partial-height service pipe and a meter under the left return.
+      block(e,u(1.98),0,.51,.086,1.24,.15,'#9e9890','metal');
+      block(e,u(1.98),1.21,.57,.31,.24,.19,'#777674','metal');
+      block(e,u(1.98),1.29,.59,.17,.1,.025,'#b6baae');
+      block(e,u(11.72),3.51,.76,3.23,.85,.15,'#e2cba5');
+      text(e,'RIM STUDY',u(11.72),3.93,2.87,.54,'#242321',null,.78);
       for(let j=0;j<14;j++)
         block(e,u(4.51+j*.079),.09,.096,.076,3.44,.1,['#714328','#885635','#784a2c'][j%3]);
       block(e,u(10.86),0,.07,4.73,3.54,.09,'#292828');
@@ -1229,13 +1234,20 @@
   // 농대로 13, RFFAkIJ8IKoq_YxYh4q5aQ. Geometry behind the awnings
   // and colours of the produce displays are estimates.
   area['osm:addr-3020012200104060011011660']=commercial({
-    floors:3,ground:4.05,story:3.16,parapet:.76,party:['S'],wall:'#5582ae',fin:'panel',
+    floors:3,ground:4.05,story:3.16,parapet:.76,party:['S'],wall:'#709aba',fin:'panel',
     glass:'#466687',floor:'punched',upper:{bays:3,ratio:.56,sill:.55,win:1.8},
     streets:{E:{tenants:false,base:'#613b35',
-      stores:[[.005,.565,{name:'NH    365 Auto Bank',paper:'#279d84',ink:'#edf8f3',fh:1.28,awning:'#13ada0',awningDepth:1.45,interiorName:'마트',room:interiorFor('마트')}],
-        [.6,.87,{name:false,fh:.63,awning:'#20ad9e',awningDepth:1.25,interiorName:'마트',room:interiorFor('마트')}]],
+      stores:[[.005,.565,{name:'NH    365 Auto Bank',paper:'#41b59c',ink:'#edf8f3',fh:1.4,awning:'#2bc2b5',awningDepth:1.45,interiorName:'마트',room:interiorFor('마트')}],
+        [.6,.87,{name:false,fh:.63,awning:'#2bc8b5',awningDepth:1.65,interiorName:'마트',room:interiorFor('마트')}]],
       signs:[{f:2,a:.01,b:.56,text:'농협',paper:'#e1cdd4',ink:'#395278',h:1.76}]}
     },extra({E:{E:e},G,S}){
+      for(const x of [.59,.66]){
+        for(let j=0;j<3;j++){
+          block(e,V(e,x),j*.28,.93,.76,.25,.6,'#427345');
+          block(e,V(e,x),j*.28+.21,.97,.8,.052,.64,'#77a963');
+          block(e,V(e,x),j*.28+.09,.945,.31,.066,.023,'#1c3523');
+        }
+      }
       // Panel joints, stacked crates and three rows of visible stock.
       for(let i=1;i<15;i++)block(e,V(e,i/15),G,.018,.027,S*2,.022,'#394f6c','metal');
       for(let i=1;i<8;i++)block(e,e.len/2,G+S*i/4,.02,e.len,.027,.024,'#405d7d','metal');
