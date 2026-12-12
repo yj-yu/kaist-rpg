@@ -54,3 +54,14 @@
 (K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   (K.remarkHooks = K.remarkHooks || []).push(id => { const m = K.mt?.state?.last, d = K.clock?.day ?? 0; if (!m || m.talk !== id || d - m.day > 14) return null; return L("MT 날 밤에 한 이야기, 아무한테도 안 했지? 고마워. 덕분에 좀 가벼워졌어.", "What I said that night at MT, you kept it to yourself, right? Thanks. I feel lighter."); });
 })(window.KRPG);
+// 최근 큰일(선거, 전공, 장학금, 기차 엽서, 리그 트로피)을 아는 사람들이 가끔 알아본다
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  const day = () => K.clock?.day ?? 0, chance = p => Math.random() < p;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    () => (K.election?.state?.wins || 0) > 0 && chance(.3) ? L("회장님 오셨네! 열람실 24시간 공약은 언제 돼?", "Look who it is, the council president! When do we get 24-hour reading rooms?") : null,
+    () => { const m = K.major?.state, M = m?.id && K.major.MAJORS[m.id]; return M && chance(.2) ? L(`${M[2][0]} 생활은 어때? 과제 많다던데.`, `How's ${M[2][1]}? I hear the workload is wild.`) : null; },
+    () => { const s = K.scholarship?.state?.last; return s && day() - (s.sem * 28 + 27) < 10 && chance(.35) ? L("장학금 받았다며? 이번 밥은 네가 사는 거지?", "Heard you got a scholarship. Dinner's on you, right?") : null; },
+    () => { const t = K.train?.state?.last; return t && day() - t.day <= 5 && chance(.3) ? L("기차 여행 다녀왔다며? 엽서 나도 보여 줘.", "You took a train trip? Show me the postcard.") : null; },
+    () => K.sportsDay?.state?.trophy && chance(.2) ? L("학과 리그 우승 팀이다! 트로피 들어 봤어? 무겁지?", "League champions! Did you get to lift the trophy? Heavy?") : null
+  );
+})(window.KRPG);
