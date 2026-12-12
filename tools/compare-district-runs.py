@@ -33,6 +33,7 @@ def paired(before, after, references):
     summary = {}
     for group, names in groups.items():
         stats = {"directions": len(names), "panoramas": len({shots[2][n]["pano"] for n in names})}
+        stats["pixel_identical_views"] = sum(results[1][n]["different_pixels"] == 0 for n in names)
         for key in FIELDS:
             pairs = [(results[0][n][key], results[1][n][key]) for n in names]
             if any(a is None or b is None for a, b in pairs):
@@ -41,6 +42,7 @@ def paired(before, after, references):
                           "improved": sum(b < a for a, b in pairs), "worse": sum(b > a for a, b in pairs)}
         summary[group] = stats
     rows = [{"name": n, "road": shots[2][n].get("road"),
+             "after": {key: results[1][n][key] for key in (*FIELDS, "different_pixels", "comparison_pixels")},
              "changes": {key: results[1][n][key] - results[0][n][key] for key in FIELDS}}
             for n in results[0]]
     rows.sort(key=lambda r: -r["changes"][FIELDS[1]])

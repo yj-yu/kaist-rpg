@@ -51,6 +51,18 @@ class RodeoComparison(unittest.TestCase):
         self.assertEqual(same["unmatched_game_edge_fraction"], 0)
         self.assertEqual(same["srgb_mae_8bit"], 0)
 
+    def test_zero_rounding_is_not_identity(self):
+        self.pattern(self.captures)
+        self.pattern(self.refs)
+        target = self.refs / "test-01.jpg"
+        with Image.open(target) as im:
+            im.putpixel((15, 15), (1, 0, 0))
+            im.save(target, format="PNG")
+        result = compare(self.captures, self.refs)["review"][0]
+        self.assertEqual(result["srgb_mae_8bit"], 0)
+        self.assertEqual(result["different_pixels"], 1)
+        self.assertEqual(result["comparison_pixels"], 480*270)
+
     def test_missing_and_unverified(self):
         self.pattern(self.captures)
         cmd = [sys.executable, str(SCRIPT), str(self.captures), str(self.refs), "--strict"]

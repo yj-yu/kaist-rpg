@@ -91,6 +91,10 @@ def metrics(capture, reference):
                            dtype=np.float32) for im in (render, photo)]
     game_edges, photo_edges = edges(a), edges(b)
     return {
+        # Count differing pixels before rounding MAE. Only applies to
+        # this normalized comparison frame, never to the entire district.
+        "different_pixels": int(np.count_nonzero(np.any(a != b, axis=2))),
+        "comparison_pixels": int(a.shape[0] * a.shape[1]),
         "srgb_mae_8bit": round(float(np.abs(a-b).mean()), 4),
         "unmatched_photo_edge_fraction": unmatched(photo_edges, game_edges),
         "unmatched_game_edge_fraction": unmatched(game_edges, photo_edges),
