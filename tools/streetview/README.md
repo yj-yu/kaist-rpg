@@ -87,3 +87,9 @@ remaining 수집기는 기본 투영 영역에 대한 지도 시선 11개 중 �
 보조 결과는 private-review/sections에 저장한다. 기존 원본과 기본 투영을 그대로 두며, 보조 영역은 자동 미리보기와 사진 평가에 들어가지 않는다. manualReviewOnly가 참이고 occlusionChecked와 approved가 모두 거짓이다. 나무, 차량, 보행자와 공사 가림은 사람이 원본을 대조해야 한다. 기본 결과의 원본 해시 또는 파노라마 ID가 다르면 check-source로 표시하고 미리보기에서 보류한다.
 
 `node tools/streetview/project.cjs --estimate`는 사진 없이 모든 예정 지점에서 자동 화각을 계산해 JSON을 출력한다. primary와 manualSection은 벽 기준 정규화 좌표다. rays와 cropRays는 전체 벽과 기본 투영의 지도상 시선 통과 개수다. 파노라마에 실제로 연결된 위치는 달라질 수 있다. 이 결과를 복원이나 사진 검증 완료 기록으로 사용하지 않는다.
+
+### 기존 촬영분의 로컬 복구
+
+`node tools/streetview/cap.js review-existing data/raw`는 네트워크 요청 없이 wide와 rest의 summary.json 및 index.jsonl에서 원본을 확인하고 누락된 검토용 정면화를 생성한다. 원본, 수집 기록, 실시간 미리보기 목록은 덮어쓰지 않는다. 수집 중에는 한 건물이 두 번 처리되지 않도록 기존 remaining 수집기가 담당하는 폴더에서 이 명령을 동시에 실행하지 않는다.
+
+표준 출력은 전체 대상별 OSM ID와 촬영 폴더, 투영 상태를 담는다. 같은 ID의 두 폴더 사진을 각각 처리해도 합집합에는 한 번만 센다. captures가 비어 있으면 해당 환경에서 확인한 원본이 없다. projected는 정면화 결과가 있다는 뜻이며 가림 검토, 개별 모델 반영, 사진 검증은 별도다. no-projection은 유효 영역이 없고 check-source는 원본과 기록 또는 생성 결과를 점검해야 한다는 뜻이다.

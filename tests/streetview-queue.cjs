@@ -89,3 +89,39 @@ test('partial wall sections stay private even when all eleven section rays pass'
     assert.deepEqual(read(path.join(folder,'manifest.json')),[]);
   }
 });
+
+test("recover summary-only and index-only images without converting vertical FOV twice",t=>{
+  const {shops,gameView,reviewExisting}=require('../tools/streetview/cap.js');
+  const {execFileSync}=require('node:child_process');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'offline-wall-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const targets=shops(true),source=execFileSync('convert',['-size','1280x720','gradient:white-black','jpeg:-']);
+  const target=targets.find(s=>s.osm===492589301);
+  const raw={...target,panoId:'fixture',fov:75,fovAxis:'horizontal',file:target.name+'.jpg'};
+  const vertical=gameView(raw),wide=path.join(root,'wide'),rest=path.join(root,'rest');
+  const meta=raw.osm+'-'+raw.edge.join('-')+'.webp.json';
+  for(const folder of [wide,rest]){
+    fs.mkdirSync(folder);
+    fs.writeFileSync(path.join(folder,raw.file),source);
+  }
+  const index=path.join(rest,'index.jsonl'),summary=path.join(wide,'summary.json');
+  fs.writeFileSync(index,JSON.stringify(raw)+'\n');
+  fs.writeFileSync(summary,JSON.stringify({shots:[vertical]}));
+  const output=reviewExisting(root,targets);
+  assert.equal(output.rows.length,1208);
+  assert.equal(output.union,1);
+  assert.deepEqual(output.counts,{wide:1,rest:1});
+  const row=output.rows.find(r=>r.osm===target.osm);
+  assert.deepEqual(row.captures.map(c=>c.state),['projected','projected']);
+  for(const folder of [wide,rest]){
+    const read=s=>JSON.parse(fs.readFileSync(path.join(folder,'private-review',s,meta)));
+    assert.deepEqual(read('').corners,require('../tools/streetview/project.cjs')(vertical).corners);
+    assert.equal(read('sections').estimated.manualReviewOnly,true);
+    assert.deepEqual(fs.readFileSync(path.join(folder,raw.file)),source);
+    assert(!fs.existsSync(path.join(folder,'private-review','manifest.json')));
+  }
+  assert.equal(fs.readFileSync(index,'utf8'),JSON.stringify(raw)+'\n');
+  assert.equal(fs.readFileSync(summary,'utf8'),JSON.stringify({shots:[vertical]}));
+  assert(!fs.existsSync(path.join(rest,'summary.json')));
+  assert(!fs.existsSync(path.join(wide,'index.jsonl')));
+});

@@ -78,7 +78,10 @@ function createReview(dir,targets){
     }
     return counts;
   }
-  return {update,save};
+  function reject(shot,state){
+    states.set(shot.name,{state,rays:0});
+  }
+  return {update,save,reject};
 }
 function audit(dir){
   const read=f=>JSON.parse(fs.readFileSync(path.join(dir,f),"utf8"));

@@ -155,7 +155,14 @@ async function retrySdk(capture,wait=ms=>new Promise(resolve=>setTimeout(resolve
 }
 module.exports.retrySdk=retrySdk;
 function review(record,out){
-  const project=require("./project.cjs"), camera=gameView(record);
+  // Raw index records have horizontal FOV. Summary records have already
+  // been calibrated. Do not apply the tangent conversion a second time.
+  const camera=record.fovAxis==="vertical"?record:gameView(record);
+  if(!hasOriginal(out,camera)||!camera.edge.every(Number.isInteger)||
+      ![camera.x,camera.z,camera.eye,camera.bearing,camera.pitch,camera.fov].every(Number.isFinite)||
+      !(camera.fov>0&&camera.fov<180)||camera.pano!==camera.panoId||
+      (camera.file&&camera.file!==camera.name+".jpg"))throw Error("Invalid review camera");
+  const project=require("./project.cjs");
   const job=project(camera);
   if(!job)return false;
   const dir=path.join(out,"private-review");
@@ -179,8 +186,34 @@ function review(record,out){
   return true;
 }
 module.exports.review=review;
+// Local recovery only. Leave source logs, primary manifests and the live
+// collector's queue untouched. Report failures per capture, not as approvals.
+function reviewExisting(root,targets=shops(true)){
+  const {files,total,union,counts}=require("./paired-views.cjs").inventory(root,targets);
+  const rows=targets.map(({osm,district})=>{
+    const captures=(files.get(String(osm))||[]).map(({jpg,shot})=>{
+      const folder=path.dirname(jpg),source=path.basename(folder);
+      try{
+        const ready=review(shot,folder);
+        return {source,state:ready?"projected":"no-projection"};
+      }catch{
+        return {source,state:"check-source"};
+      }
+    });
+    return {osm,district,captures};
+  });
+  return {total,union,counts,rows};
+}
+module.exports.reviewExisting=reviewExisting;
+
 async function main(){
   const [mode="shops",out="data/raw/naver-"+mode]=process.argv.slice(2);
+  if(mode==="review-existing"){
+    const result=reviewExisting(process.argv[3]||"data/raw");
+    console.log(JSON.stringify(result));
+    if(result.rows.some(row=>row.captures.some(c=>c.state==="check-source")))process.exitCode=1;
+    return;
+  }
   if(!["shops","rodeo","gung","eoeun","remaining"].includes(mode))throw Error("Unknown mode");
   let targets=mode==="rodeo"?require("../../tests/rodeo-cameras.cjs").map(({url,...v})=>v):
     mode==="remaining"?remaining(process.env.FRONTAGE_MANIFEST):
@@ -218,17 +251,18 @@ async function main(){
   }
   summarize();
   const queue=mode==="remaining"?require("./review-batch.cjs").createReview(out,allTargets):null;
-  function enqueue(record){
+  function enqueue(shot){
     try{
-      if(fs.existsSync(path.join(out,record.file)))review(record,out);
+      if(review(shot,out))queue.update({...shot,file:shot.name+".jpg"});
+      else queue.reject(shot,"no-projection");
     }catch{
-      console.error(record.name,"projection failed");
+      queue.reject(shot,"check-source");
+      console.error(shot.name,"projection failed");
       process.exitCode=1;
     }
-    queue.update(gameView(record));
   }
   if(queue){
-    for(const record of records.values())if(hasOriginal(out,record))enqueue(record);
+    for(const shot of saved.values())if(hasOriginal(out,shot))enqueue(shot);
     queue.save();
   }
   if(!targets.length)return;
@@ -244,7 +278,7 @@ async function main(){
           fs.writeFileSync(path.join(out,record.file),jpg,{flag:"wx"});
           fs.appendFileSync(index,JSON.stringify(record)+"\n");
           records.set(t.name,record);saved.set(t.name,gameView(record));summarize();
-          if(queue){enqueue(record);queue.save();}
+          if(queue){enqueue(saved.get(t.name));queue.save();}
           console.log(t.name,record.panoId,record.photodate);
         }catch(e){
           console.error(t.name,e.message.replaceAll(process.env.NAVER_CLIENT_ID,"[redacted]").split("\n")[0]);
