@@ -1437,11 +1437,23 @@
           }
         }
         e.box(U(4.51),0,.16,.22,3.33,.27,'#b4a693','stone');
-        e.quad(...span(4.6,9.38),3.28,3.31,.97,'#7b4641','metal');
-        e.sign('SiLab',U(3.73),3.00,.87,.16,{paper:null,ink:'#e2ded1'},.963);
+        // Support the two surveyed shades at their own heights. Inferred
+        // seams and folded side cheeks follow the actual 0.95 m projection.
+        for(const [a,b,h,tint] of [[.27,4.37,3.03,'#305957'],[4.67,9.36,3.13,'#9e3732']]){
+          const cover=(u,d)=>e.at(U(u),h+.35*(1-d)+.004,.95*d);
+          for(const u of [a,b]){
+            e.c.face([cover(u,0),cover(u,1),e.at(U(u),h-.22,.95),e.at(U(u),h-.13,0)],tint,'paint');
+          }
+          for(let i=1;i<4;i++){
+            const u=a+(b-a)*i/4;
+            e.c.face([cover(u,0),cover(u+.018,0),cover(u+.018,1),cover(u,1)],tint,'paint');
+          }
+          e.quad(...span(a,b),h-.22,h-.19,.955,tint,'paint');
+        }
+        e.sign('SiLab',U(3.73),2.92,.87,.16,{paper:null,ink:'#e2ded1'},.963);
         e.sign('16',U(.12),2.34,.23,.18,{paper:'#243750',ink:'#fafafa'},.13);
         e.sign('싹 쓰 리',U(5.38),3.04,1.16,.22,{paper:'#97593e',ink:'#251e1d'},.06);
-        e.sign('솥뚜껑김치삼겹살',U(8.3),3.09,1.82,.16,{paper:null,ink:'#fff6e9'},.966);
+        e.sign('솥뚜껑김치삼겹살',U(8.3),3.02,1.82,.16,{paper:null,ink:'#fff6e9'},.966);
         // Projecting board is also visible looking south from no. 18.
         vsign(e,U(.14),4.98,8.36,'삼겹살','#dcd4e8','#be373e');
         for(const u of [5.09,7.14,8.86]){
@@ -1561,6 +1573,11 @@
         e.sign('EAT-TEN',center,4,.39,.096,{paper:null,ink:'#493936'},.17);
         const [a,b]=span(.1,1.22);
         e.c.face([e.at(a,3.31,.03),e.at(b,3.31,.03),e.at(b,3.1,.74),e.at(a,3.1,.74)],'#dfd6c3','paint');
+        // Inferred folded edge and side arms under the small entry canopy.
+        e.quad(a,b,3.02,3.1,.74,'#baaa96','paint');
+        for(const u of [a+.05,b-.05]){
+          e.c.face([e.at(u,2.84,.015),e.at(u,2.89,.015),e.at(u,3.1,.7),e.at(u,3.05,.7)],'#6b6057','metal');
+        }
         e.quad(...span(1.22,4.73),.15,.89,-.21,'#827f7a','metal');
         e.box(U(3.74),.19,.07,1.07,.68,.11,'#e1ddce','paint');
         e.sign('EAT-TEN',U(3.74),.55,.88,.24,{paper:null,ink:'#813f3e'},.09);
