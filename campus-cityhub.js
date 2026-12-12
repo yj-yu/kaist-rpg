@@ -1,6 +1,6 @@
 /* campus-cityhub.js: 🚏 시내 놀거리 앱. 휴대폰(I)에서 시내 활동을 한눈에: 어디서, 몇 시에, 지금 열렸는지, 오늘 했는지.
    - 그 동네 260m 안이면 '열기'(그 활동 창), 아니면 '🚌 버스'(노선 창). 지금 열린 것을 위로 올린다.
-   - 활동: 노래방, 빵집, 빵집 알바, 보문산, 플리마켓, 야구, 국밥집 이야기, 옛 필름 이야기(시작한 뒤).
+   - 활동: 노래방, 빵집, 빵집 알바, 보문산, 플리마켓, 야구, 유성 장날, 원도심 야시장, 국밥집 이야기, 옛 필름 이야기(시작한 뒤).
    새 메시 없음. API: KRPG.cityHub = {open(), list()}  끄기 ?cityhub=0 */
 (() => {
   "use strict";
@@ -21,6 +21,8 @@
       ["hike", "⛰️", ["보문산 산행", "Bomunsan hike"], "junggu-south", ["매일 7~15시 출발", "Daily, start 7:00-15:00"], () => inH(7, 15), () => K.hike?.state?.day === d(), () => K.hike?.open?.(), !!K.hike],
       ["flea", "🧺", ["호수공원 플리마켓", "Lake park flea market"], "doan-gwanjeo", ["일요일 11~17시", "Sundays 11:00-17:00"], () => wd() === 0 && inH(11, 17), () => false, () => K.flea?.open?.(), !!K.flea],
       ["baseball", "⚾", ["야구 직관", "Ball game"], "daeheung-eunhaeng-seonhwa", ["금, 토 18~22시, 일 14~18시", "Fri, Sat 18:00-22:00, Sun 14:00-18:00"], () => !!K.baseball?.gameOn?.(), () => false, () => K.baseball?.open?.(), !!K.baseball],
+      ["yuseong5", "🧺", ["유성 장날", "Yuseong market day"], "yuseong-center", ["4, 9로 끝나는 날 8~18시", "Dates ending in 4 or 9, 8:00-18:00"], () => !!K.markets?.isOn?.("yuseong5"), () => false, () => K.markets?.open?.("yuseong5"), !!K.markets],
+      ["night", "🏮", ["원도심 야시장", "Old Town night market"], "daeheung-eunhaeng-seonhwa", ["금, 토 18~23시", "Fri, Sat 18:00-23:00"], () => !!K.markets?.isOn?.("night"), () => false, () => K.markets?.open?.("night"), !!K.markets],
       ["gukbap", "🍲", ["역전 국밥집", "Station soup shop"], "station-market", ["레벨 3부터 이야기, 끝나면 하루 한 그릇", "Story from level 3, then a bowl a day"], () => true, () => false, () => K.gukbap?.open?.(), !!K.gukbap],
       ["film", "🎞️", ["옛 필름 이야기", "The old film"], "doryong-sinseong", ["낮, 도룡 동네 할머니", "Daytime, the woman in Doryong"], () => inH(9, 18), () => !!K.film?.state?.done, () => K.film?.open?.(), !!K.film && (K.film.state.step !== 0)]
     ].filter(a => a[8]);
