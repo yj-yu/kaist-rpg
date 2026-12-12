@@ -2,7 +2,7 @@
    - 한 번 20,000원에 한 칸을 빌린다. 철에 맞는 작물(상추, 감자, 방울토마토, 고추, 배추, 무)을 심고, 하루 한 번 들러 돌본다(물 주기나 잡초 뽑기).
    - 다 자랄 때까지 닷새에 한 번꼴로 돌보면 한 바구니(셋), 덜 돌보면 둘이나 하나. 다 자란 뒤 이틀 넘게 두면 하나 줄어든다.
    - 거둔 채소는 가방에 들어간다(먹거나 친구에게 선물, 직접 기른 물건). 친구가 같이 거두면 +3.
-   - 옆 칸 정 할머니(지어낸 인물)가 철마다 한마디 알려 준다.
+   - 옆 칸 정 할머니(지어낸 인물)가 철마다 한마디 알려 준다. 텃밭 배추나 무가 가방에 있을 때 노은 김장 품앗이를 마치면 하나를 쓰고 김치 한 통을 더 받는다.
    이벤트 farm {act: rent|plant|care|harvest, crop, yield, mate}
    API: KRPG.farm = {open(), rent(), plant(crop), care(kind), harvest(mate), ready(), CROPS, state}  저장 "kaist.farm.v1"  끄기 ?farm=0, 시험 ?farmany=1 */
 (() => {
@@ -77,6 +77,16 @@
       K.emit("farm", ev);
       return ev;
     }
+    // 김장 품앗이에 텃밭 배추나 무를 가져가면 한 통 더
+    K.on("kimjang", () => {
+      const inv = K.bag?.state?.inv; if (!inv) return;
+      const v = ["veg_cabbage", "veg_radish"].find(k => inv[k] > 0); if (!v) return;
+      inv[v]--; if (!inv[v]) delete inv[v];
+      try { localStorage.setItem("kaist.bag.v1", JSON.stringify(K.bag.state)); } catch (e) {}
+      K.bag?.add?.("kimchi_jar", 1); K.rpg?.addXP?.(20, L("텃밭 채소로 김장", "Kimchi from your garden"));
+      K.toast?.(L(`🥬 박 할머니: "학생이 직접 기른 ${v === "veg_cabbage" ? "배추" : "무"}로 담갔네! 한 통 더 가져가."`, `🥬 Grandma Park: "Made with ${v === "veg_cabbage" ? "cabbage" : "radish"} you grew yourself! Take an extra jar."`), true);
+      K.emit("farmKimchi", { veg: v });
+    });
     // 다 자라면 알림 한 번
     let acc = 0, told = -1;
     K.onFrame(() => {

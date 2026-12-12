@@ -21,6 +21,8 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForFunction(() => document.getElementById("farm-done"), null, { timeout: 5000 });
   const r = await page.evaluate(() => ({ s: KRPG.farm.state, b: KRPG.bonds.score("ta"), inv: KRPG.bag.state.inv.veg_lettuce, g: KRPG.bagGift.give("ta", "veg_lettuce") }));
   if (r.s.harvests !== 1 || r.s.total !== 3 || r.inv !== 3 || r.b - s0 < 3 || !r.g || !r.g.made) throw Error("harvest " + JSON.stringify(r) + " " + s0);
+  const k = await page.evaluate(() => { KRPG.bag.add("veg_cabbage", 1); const j0 = KRPG.bag.state.inv.kimchi_jar || 0; KRPG.emit("kimjang", { kind: "cabbage", miss: 0, ids: [], n: 1 }); return { j: (KRPG.bag.state.inv.kimchi_jar || 0) - j0, c: KRPG.bag.state.inv.veg_cabbage || 0 }; });
+  if (k.j !== 1 || k.c !== 0) throw Error("kimchi " + JSON.stringify(k));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };
