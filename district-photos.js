@@ -1,0 +1,156 @@
+// Rectified facade sheets, coordinates measured on an 800-unit wide reference.
+// All geometry is anchored to the existing footprint and shares its roof datum.
+(() => {
+  "use strict";
+  function office({panel,width:w}){
+    const {officeBays}=window.KAIST_REALISM.eoeun["osm:481320999"];
+    const x=u=>u*w/800;
+    panel(0,w,26.9,29.8,.105,[1,2,799,75]);
+    let left=0;
+    for(const [i,[a,b]] of officeBays.entries()){
+      // Stone above the wings and narrow reveals between recessed glass strips.
+      for(let j=0;j<5;j++)panel(x(left),x(a),4.4+j*4.5,8.9+j*4.5,.025,[left+1,78,a-1,158]);
+      for(let f=0;f<6;f++){
+        // Substitute unobscured bays on this same wall where the pine or gate overlaps.
+        const donor = f>=3 ? [1,2,3,4,5,2,3][i] : i===0 && f>=1 ? 2 : i===6 && f>=1 ? 5 : i;
+        const [u,v]=officeBays[donor],row=f>=3?[1,0,2][f-3]:f;
+        panel(x(a),x(b),23.15-f*3.75,26.9-f*3.75,-.18,[u+1,94+row*65,v-1,159+row*65]);
+      }
+      left=b;
+    }
+    for(let j=0;j<5;j++)panel(x(left),w,4.4+j*4.5,8.9+j*4.5,.025,[698,79,798,155]);
+  }
+  function wing({panel,width:w}){
+    for(let f=0;f<3;f++){
+      const y=4.4+f*3.75;
+      panel(1.5,w-1.5,y+1.125,y+2.925,.035,[3,397,380,435]);
+    }
+  }
+  function law({panel,width:w}){
+    const x=u=>u*w/800;
+    panel(0,w,0,24,.12,[1,0,799,353]);
+    // The perpendicular wing hides the last two ground-floor bays in the photograph.
+    for(let i=0;i<3;i++)panel(x(551+i*83),x(634+i*83),0,3.9,.14,[217,299,298,352]);
+    panel(x(609),w,3.7,6.45,.15,[8,229,181,269]);
+    for(const [a,b] of [[1,10],[85,103],[180,198],[599,619],[692,713],[790,800]])
+      panel(x(a),x(b),0,24,.38,[a+1,35,b-1,255],.11);
+    for(const [a,b] of [[187,312],[424,551]])
+      panel(x(a),x(b),0,9.8,.74,[a,211,b,353],.12);
+    panel(x(424),x(551),0,4,.76,[187,295,312,352]);
+    panel(x(292),x(428),24,29.2,.18,[680,283,796,349],-2.4);
+    panel(x(704),x(787),6.2,10.6,.16,[713,153,786,211]);
+    panel(x(713),x(786),21.8,24,.16,[105,9,178,30]);
+    for(const u of [290,335,379,420])panel(x(u),x(u+9),9.8,24,.55,[335,12,344,201],.11);
+    panel(x(313),x(424),3.3,4,2.6,[314,291,418,298],.12);
+  }
+  function extension({panel,width:w}){
+    // The courtyard wing is hidden by the foreground annex. Reuse N12 bays.
+    const bay=w/9;
+    for(let i=0;i<9;i++){
+      const u=i*bay;
+      for(let j=0;j<6;j++){
+        const row=(i+j)%3;
+        panel(u,u+bay,j*4,(j+1)*4,.13,[103,37+row*60,180,97+row*60]);
+      }
+      panel(u,u+.38,0,24,.4,[94,12,101,250],.12);
+    }
+  }
+  function school({panel,quad,at,width:w,height:h},primary){
+    const bays=primary?22:26,unit=w/bays,mid=w/2;
+    const samples=primary?[[46,4,96,42],[257,4,304,42],[419,4,465,42],[675,4,727,42]]:
+      [[246,15,305,59],[491,15,552,59],[554,15,614,59],[679,15,739,59]];
+    const storey=h/4;
+    for(let i=0;i<bays;i++){
+      const a=i*unit,b=a+unit;
+      for(let j=0;j<4;j++){
+        const src=samples[(i*3+j)%samples.length];
+        const row=primary?38:44;
+        const offset=(i+j)%3===1 && (primary?i%4===1:i%4===2)?row:0;
+        panel(a,b,j*storey,(j+1)*storey,.22,[src[0],src[1]+offset,src[2],src[3]+offset]);
+      }
+      if(i%2===0)panel(a,a+.24,0,h,.37,primary?[199,16,204,45]:[298,7,303,60],.2);
+    }
+    // Projecting striped covers, split either side of the entry. The posts
+    // and curved returns share the facade batch even when seen obliquely.
+    const span=unit*1.2;
+    for(let i=2;i<bays-2;i++){
+      const a=i*unit,b=a+unit;
+      if(a<mid+span && b>mid-span)continue;
+      const sy=primary?137:141,sx=primary?526:533;
+      const point=(u,t)=>at(u,storey+.28-.84*t*t,.45+3.4*t);
+      for(let k=0;k<5;k++){
+        const s=k/5,t=(k+1)/5;
+        quad([point(a,t),point(b,t),point(b,s),point(a,s)],[sx,sy+21*s,sx+156,sy+21*t]);
+      }
+      panel(a,a+.094,-.8,storey-.56,3.76,primary?[301,132,303,151]:[290,25,292,44],3.66);
+    }
+    panel(mid-span,mid+span,0,h+.18,.78,primary?[303,10,417,158]:[305,1,442,179],.21);
+    panel(mid-span,mid+span,h-.05,h+(primary?.82:2.6),.81,
+      primary?[3,127,157,156]:[2,106,148,154],-1.6);
+    const roof=primary?[298,113,424,128]:[271,116,428,132];
+    panel(mid-span,mid+span,storey*.78,storey*1.18,2.35,roof,.77);
+    for(const u of [mid-span,mid+span-.22])panel(u,u+.22,0,storey*.78,2.3,
+      primary?[300,125,303,154]:[300,5,304,60],2.08);
+  }
+  const specs=[
+    [481320999,"office",14,13,29.8,640,office],
+    [585935651,"law",8,7,24,680,law],
+    [1295345289,"primary",0,3,14.4,422,c=>school(c,true)],
+    [663389323,"middle",3,2,14.4,462,c=>school(c,false)]
+  ];
+  async function build(K){
+    const T=K.T,loader=new T.TextureLoader();
+    return Promise.all(specs.map(async ([id,name,i,j,height,pixels,paint])=>{
+      const B=K.buildings.find(b=>b.b.osm===id);
+      if(!B)return false;
+      let map;
+      try{map=await loader.loadAsync("content/districts/photos/"+name+".webp");}
+      catch{return false;} // Keep the underlying facade on network failure.
+      map.colorSpace=T.SRGBColorSpace;
+      map.anisotropy=Math.min(8,K.renderer.capabilities.getMaxAnisotropy());
+      const pos=[],uv=[],idx=[];
+      function wall(a,b,draw){
+        const width=Math.hypot(b[0]-a[0],b[1]-a[1]);
+        const tx=(b[0]-a[0])/width,tz=(b[1]-a[1])/width;
+        const at=(u,y,d)=>[a[0]+u*tx-d*tz,B.top-height+y,a[1]+u*tz+d*tx];
+        function quad(points,[l,t,r,bottom]){
+          const n=pos.length/3,v=y=>1-y*map.image.width/(800*pixels);
+          for(const point of points)pos.push(...point);
+          uv.push(l/800,v(bottom),r/800,v(bottom),r/800,v(t),l/800,v(t));
+          idx.push(n,n+1,n+2,n,n+2,n+3);
+        }
+        function panel(l,r,y0,y1,d,src,back){
+          const plane=z=>[at(l,y0,z),at(r,y0,z),at(r,y1,z),at(l,y1,z)];
+          const p=plane(d);
+          quad(p,src);
+          if(back==null)return;
+          const q=plane(back),[x,y]=src;
+          for(let k=0;k<4;k++){
+            const next=(k+1)%4;
+            quad([q[k],q[next],p[next],p[k]],[x,y,x+2,y+2]);
+          }
+        }
+        draw({panel,quad,at,width,height});
+      }
+      wall(B.p[i],B.p[j],paint);
+      if(name==="office"){
+        wall(B.p[0],B.p[15],wing);
+        wall(B.p[12],B.p[11],wing);
+      }
+      if(name==="law")wall(B.p[7],B.p[6],extension);
+      const geo=new T.BufferGeometry();
+      geo.setAttribute("position",new T.Float32BufferAttribute(pos,3));
+      geo.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+      geo.setIndex(idx);geo.computeVertexNormals();
+      // Lift the exposure of the backlit office. Keep cast shadows and scene lighting.
+      const gain=name==="office"?1.95:1.16;
+      const material=new T.MeshLambertMaterial({map,side:T.DoubleSide,color:new T.Color().setScalar(gain)});
+      const mesh=new T.Mesh(geo,material);
+      mesh.name="district-photo-"+name;
+      mesh.receiveShadow=true;mesh.castShadow=true;
+      K.scene.add(mesh);
+      return true;
+    }));
+  }
+  window.KaistDistrictPhotos=build;
+})();

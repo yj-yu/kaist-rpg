@@ -89,12 +89,19 @@
       }
       let gmin = Infinity, gmax = -Infinity; for (const q of p) { const h = hAt(q[0], q[1]); gmin = Math.min(gmin, h); gmax = Math.max(gmax, h); }
       const y0 = gmin - 0.5;
+      // Four rows of classrooms are visible on the south elevation of Eoeun Middle School.
+      if(b.osm===663389323){ b.fl=4; b.h=14.4; }
       let top = gmax + (b.h || 8);
       if (b.district != null) streetscape.apron(b,p);
       if (campusFacades.applies(b)) {
         top = campusFacades.add(b, p, y0, holes, streetscape.display);
       } else if (b.district != null) {
         let entryLevel=gmax;
+        // N12 sits on a steep hillside. Its south entrance faces the lower courtyard.
+        if(b.osm===585935651){
+          entryLevel=hAt(-1462,-752);
+          top=entryLevel+b.h;
+        }
         if(b.style==="shop" && Number.isInteger(b.front)){
           const a=p[b.front],c=p[(b.front+1)%p.length];
           const atDoor=b.door||[(a[0]+c[0])/2,(a[1]+c[1])/2];
@@ -161,6 +168,7 @@
     };
 
     K.districtMeshes = streetscape.finish();
+    K.districtPhotosReady = window.KaistDistrictPhotos?.(K);
     window.KaistCampusCanopy(K);
 
     /* 그리기 */

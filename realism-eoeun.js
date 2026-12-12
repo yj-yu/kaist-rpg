@@ -959,13 +959,14 @@
   // ---------- 유성구청(대학로 211) ----------
   // 사진: 남쪽 kaistside-w481320999-0_0(e9OQRc13nZmrENbwGZXleQ, 2026-11-11), 동쪽 -3_270(k_8P8XgDNn0qr__YEfVTLw).
   // 가운데 본관 띠(지도 남쪽 긴 변 47m)는 7개 층, 양쪽 날개(지도 윤곽의 동서 돌출부)는 4개 층에 옥상 소나무.
-  // 본관 정면: 밝은 베이지 석재에 청록 유리 세로 띠 6줄, 꼭대기 난간에 "유 성 구 청" 글자, 현관 앞 짙은 갈색 반원 지붕 캐노피.
+  // 본관 정면: 밝은 베이지 석재에 청록 유리 세로 띠 7줄, 꼭대기 난간에 "유 성 구 청" 글자, 현관 앞 짙은 갈색 반원 지붕 캐노피.
   {
     const MP = [[-454.5,882.8],[-460.8,870.8],[-446.8,863.5],[-450.6,856.5],[-436.5,849.1],[-438.4,845.5],[-422.7,837.3],[-420.8,841.0],
       [-410.1,835.5],[-406.2,842.9],[-393.0,836.0],[-386.4,848.5],[-399.0,855.1],[-401.1,851.1],[-442.7,872.8],[-441.1,875.9]];
     const GH = 4.4, ST = 3.75, WING = GH + ST*3, TOWER = GH + ST*6, WPAR = 1.3, TPAR = 2.9;
     const STONE = '#ddd5c6', WSTONE = '#e2ddd2', GLASS = '#7fb0b2', DARK = '#5b4a40';
-    area['osm:481320999'] = { custom:true, style:'stone', wall:STONE, roof:'#8f938c', glass:GLASS, trim:'#cfc8b9',
+    const officeBays = [[99,165],[184,252],[271,339],[358,427],[446,515],[535,605],[625,695]];
+    area['osm:481320999'] = { officeBays, custom:true, style:'stone', wall:STONE, roof:'#8f938c', glass:GLASS, trim:'#cfc8b9',
       floors:7, height: TOWER + TPAR, front:152, skirt:true,
       detail(c) {
         // 본관 정면 변(지도 p14→p13)을 u축, 안쪽을 v축으로 하는 좌표
@@ -989,8 +990,7 @@
         const center = [L/2, 9];
         // 본관 정면(7층)
         const F = tool(P[14], P[13], center);
-        const strips = [], pitch = 5.5, sw = 3.9;
-        for (let j = 0; j < 6; j++) { const m = 10.6 + pitch*j + sw/2; strips.push([m - sw/2, m + sw/2]); }
+        const strips = officeBays.map(pair=>pair.map(x=>F.len*x/800));
         // 1층: 기둥 사이 유리 로비(캐노피 밑)와 석재 벽
         wallSpan(F, 0, F.len, 0, GH, [{u:25, w:14, sill:.05, head:GH-.6}, {u:8, w:4, sill:.9, head:GH-.8}], STONE, 'stone');
         ribbon(F, 18, 32, .05, GH-.6, '#4f6668', 1.8, .4);
@@ -999,32 +999,28 @@
           const y0 = GH + ST*(f-1);
           // 세로 유리 띠: 층마다 위아래 두 장(띠 사이 얇은 알루미늄 띠)
           const ops = strips.map(([a, b]) => ({u:(a+b)/2, w:b-a, sill:0, head:ST}));
-          ops.push({u:3.2, w:1.6, sill:ST*.32, head:ST*.78}, {u:6.4, w:1.6, sill:ST*.32, head:ST*.78}, {u:F.len-2.4, w:1.2, sill:ST*.32, head:ST*.78});
           kit.wallWithOpenings(F, y0, y0+ST, ops, STONE, 'stone');
           for (const [a, b] of strips) {
             const k = Math.max(1, Math.round((b-a)/1.3)), w = (b-a)/k;
             for (let j = 0; j < k; j++) { const [x,,z] = F.at(a + w*(j+.5), 0, -.35); c.glazing(x, y0 + ST*.62, z, w, ST*.76, GLASS, 'single', F.n, false); c.glazing(x, y0 + ST*.12, z, w, ST*.24, '#5f8a8c', 'single', F.n, false); }
           }
-          for (const u of [3.2, 6.4, F.len-2.4]) opening(F, u-(u > 40 ? .6 : .8), u+(u > 40 ? .6 : .8), y0+ST*.32, y0+ST*.78, {wall:STONE, fin:'stone', glass:'#62787c', sill:false, depth:.16});
         }
         // 유리 띠 옆 석재 문설주(깊이)
         for (const [a, b] of strips) for (const u of [a, b]) F.c.face([F.at(u, GH, 0), F.at(u, GH, -.35), F.at(u, TOWER, -.35), F.at(u, TOWER, 0)], '#cfc6b5', 'stone');
         for (const [a, b] of strips) F.c.face([F.at(a, TOWER, 0), F.at(a, TOWER, -.35), F.at(b, TOWER, -.35), F.at(b, TOWER, 0)], '#cfc6b5', 'stone');
         F.quad(0, F.len, TOWER, TOWER + TPAR, 0, STONE, 'stone');
         ledge(F, -.05, F.len+.05, TOWER + TPAR, .14, .1, '#cbc3b3');
-        F.sign('유 성 구 청', 26.5, TOWER + TPAR*.5, 16, 2.1, {bg:null, fg:'#4a4f58'}, .03);
+        F.sign('유 성 구 청', L/2, TOWER + TPAR*.5, 17, 2.1, {bg:null, fg:'#4a4f58'}, .03);
         // 현관 캐노피: 짙은 갈색 반원 지붕, 기둥 넷
         {
-          const u0 = 19, u1 = 36, dep = 7.5, y = 4.3, r = 2.0, seg = 8;
-          for (let s = 0; s < seg; s++) {
-            const a0 = Math.PI*s/seg, a1 = Math.PI*(s+1)/seg;
-            const o0 = dep/2 - Math.cos(a0)*dep/2, o1 = dep/2 - Math.cos(a1)*dep/2;
-            const h0 = y + Math.sin(a0)*r, h1 = y + Math.sin(a1)*r;
-            c.face([F.at(u0, h0, o0), F.at(u1, h0, o0), F.at(u1, h1, o1), F.at(u0, h1, o1)], DARK, 'panel');
-            c.face([F.at(u1, h0, o0), F.at(u0, h0, o0), F.at(u0, h1, o1), F.at(u1, h1, o1)], '#6f5d52', 'paint');
-            for (const [u, dir] of [[u0, -1], [u1, 1]]) c.face(dir < 0 ? [F.at(u, y, dep/2), F.at(u, h1, o1), F.at(u, h0, o0)] : [F.at(u, y, dep/2), F.at(u, h0, o0), F.at(u, h1, o1)], '#d6d0c4', 'paint');
+          const u0 = 17.2, u1 = 25.6, dep = 7.5, y = 4.3, r = 2.9, seg = 18;
+          const arch = (i,d,dy=0) => F.at(u0+(u1-u0)*(1-Math.cos(i*Math.PI/seg))/2,
+            y+r*Math.sin(i*Math.PI/seg)+dy,d);
+          for(let i=0;i<seg;i++){
+            c.face([arch(i,0),arch(i,dep),arch(i+1,dep),arch(i+1,0)],DARK,'panel');
+            c.face([arch(i,dep,-.38),arch(i,0,-.38),arch(i+1,0,-.38),arch(i+1,dep,-.38)],'#766358','paint');
+            c.face([arch(i,dep,-.38),arch(i+1,dep,-.38),arch(i+1,dep),arch(i,dep)],'#413630','panel');
           }
-          F.quad(u0, u1, y-.45, y, dep, '#d6d0c4', 'paint');
           for (const u of [u0+.4, u1-.4]) for (const o of [dep-.4, 1.2]) F.box(u, 0, o+.25, .5, y-.45, .5, '#e3ded4', 'stone');
           F.box((u0+u1)/2, -.1, 3.2, u1-u0-1, .25, 3.2, '#b9b2a6', 'stone');
         }
