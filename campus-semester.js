@@ -54,6 +54,8 @@
     baseball: { ev: "baseball", pts: 20, ic: "⚾", n: ["야구 직관", "Ballpark visits"] },
     cats: { ev: "catPet", pts: 4, ic: "🐈", n: ["급식소 고양이 쓰다듬기", "Petting station cats"] },
     surprise: { ev: "surpriseParty", pts: 25, ic: "🎉", n: ["깜짝 생일 파티", "Surprise parties"] },
+    rainy: { ev: "rainyPajeon", pts: 5, ic: "☔", n: ["비 오는 날 전", "Rainy-day pancakes"] },
+    snowman: { ev: "snowman", pts: 5, ic: "⛄", n: ["눈사람", "Snowmen"] },
     holidays: { ev: "holiday", pts: 10, ic: "🎉", n: ["기념일", "Holidays"] },
     seasonwalk: { ev: "seasonWalk", pts: 10, ic: "🌸", n: ["철 산책", "Seasonal walks"] },
     omok: { ev: "omok", pts: 5, ic: "⚫", n: ["족욕장 오목", "Foot-bath omok"] },
