@@ -11,7 +11,6 @@
   let S = { met: {}, n: 0 };
   try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) S = { ...S, ...s, met: s.met || {} }; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
-  const hash = s => { let h = 9; for (const c of String(s)) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h; };
 
   K.onBuilt(() => {
     const T = K.T || window.THREE;
@@ -38,7 +37,9 @@
       if (!ready || !isWeekend()) return [];
       const met = (K.specials?.list?.() || []).filter(n => n.met && SP[n.id]).map(n => n.id);
       const d = day();
-      return met.map(id => ({ id, h: hash(id + ":" + d) })).sort((a, b) => a.h - b.h).slice(0, 4).map(o => o.id);
+      // 날짜를 앞에 두고 FNV로 섞어야 주마다 얼굴이 바뀐다(뒤에만 붙이면 순서가 거의 그대로)
+      const mix = x => { let v = 2166136261; for (const c of x) v = Math.imul(v ^ c.charCodeAt(0), 16777619); return v >>> 0; };
+      return met.map(id => ({ id, h: mix(d + ":" + id) })).sort((a, b) => a.h - b.h).slice(0, 4).map(o => o.id);
     }
     function spot(id) {
       const s = SP[id]; if (!s) return null; const p = PL[s[0]]; if (!p) return null;
