@@ -835,6 +835,9 @@
             vColor.xyz = color.xyz * mix(vec3(1.), instanceColor.xyz, pane);
           #endif`);
       };
+      // Long street sectors often pass the sphere test even behind the
+      // viewer. Check their existing bounds before submitting window instances.
+      const frustum=new T.Frustum(),clip=new T.Matrix4();
       for(const [key,chunk] of groups) {
         const mesh=new T.Mesh(geometry(chunk.shell),solid);
         if(roofs)mesh.onBeforeRender=(renderer,scene,camera)=>roofs.update(camera);
@@ -867,6 +870,12 @@
         // A sector shares one draw call for all three levels of detail.
         panes.computeBoundingBox();
         panes.onBeforeRender=(renderer,scene,camera)=>{
+          clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(panes.matrixWorld);
+          frustum.setFromProjectionMatrix(clip);
+          if(!frustum.intersectsBox(panes.boundingBox)){
+            windowFrame.setDrawRange(0,0);
+            return;
+          }
           if(roofs)roofs.update(camera);
           const focalPixels=renderer.domElement.height*camera.projectionMatrix.elements[5]*.5;
           const range=panes.boundingBox.distanceToPoint(camera.position);
@@ -875,7 +884,8 @@
           windowFrame.setDrawRange(start,windowFrame.index.count-start);
         };
         panes.onAfterRender=()=>windowFrame.setDrawRange(0,Infinity);
-        panes.name="campus-windows-"+key;panes.receiveShadow=true;panes.computeBoundingSphere();meshes.push(panes);
+        panes.name="campus-windows-"+key;panes.receiveShadow=true;panes.computeBoundingSphere();
+        meshes.push(panes);
       }
       drawSigns(meshes,signs);K.scene.add(...meshes);groups.clear();signs.length=0;
       return meshes;
