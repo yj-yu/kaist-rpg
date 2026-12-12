@@ -1225,6 +1225,31 @@
   });
   // sSHU1zUevs1BfOnrz-S1bg. The view includes the pharmacy-style display
   // shelves and karaoke banner. Upper storeys outside the view are estimated.
+  // 농대로 9, CUyTZJzbbFmmqVU_zGCX_Q. The unobserved rear and shop depth are estimates.
+  area['osm:99e0ecdc-239d-46f2-9a00-85344c6da5b3']=commercial({
+    floors:2,ground:4.65,story:3.65,parapet:1.34,wall:'#b7b3ae',fin:'stone',
+    glass:'#81949b',upper:{sill:.12,win:2.14,pier:1.12,pane:1.25},
+    streets:{E:{stores:[[.035,.69,{name:false,door:'r',fh:1.66,frame:'#b3aea0'}]],
+      entry:[.75,.96],tenants:false}},
+    extra({E:{E:e}}){
+      band(e,.015,.97,3.17,1.44,'','#7293cd',null,.32);
+      for(const [a,b,label,ink] of [[.02,.17,'대형 실사출력','#ecefe5'],[.17,.67,'천 마 문 화 사','#f7d354'],[.67,.96,'칼라복사  논문 인쇄','#ecefe5']])
+        band(e,a,b,3.29,1.23,label,null,ink,.44,.12,.87);
+      for(const [a,b] of [[.04,.4],[.58,.68]]){
+        band(e,a,b,.06,.68,'','#164b3e',null,.09,.05);
+        band(e,a,b,.77,1.35,'','#98a7bb',null,.09,.05);
+      }
+      band(e,.02,.97,2.68,.32,'','#544441',null,.56,.52);
+      for(let j=0;j<40;j++)block(e,V(e,.03+j*.0235),2.68,.58,.11,.29,.035,'#ae8879');
+      band(e,.04,.4,1.23,.44,'대형 출력   칼라 복사',null,'#26395f',.15);
+      for(const u of [.23,.4,.57,.69])block(e,V(e,u),0,.16,.074,2.66,.08,'#858983','metal');
+      band(e,.41,.57,.08,2.48,'','#576066',null,.1,.05);
+      for(const u of [.48,.5])block(e,V(e,u),.95,.17,.038,.52,.06,'#c3c2ba','metal');
+      band(e,.76,.95,1.21,.09,'','#bd6337',null,.1);
+      block(e,V(e,.5),4.65,.05,1.36,2.38,.12,'#b7b3ae','stone');
+      band(e,.01,.99,7.47,.16,'','#aa8666',null,.1);
+    }
+  });
   area['osm:6bbe93e2-e5f0-4cfd-abd2-d8ee594d2b66']=commercial({
     floors:3, ground:3.95,story:3.4,parapet:.85,wall:'#aaa59e',fin:'stone',glass:'#526865',
     upper:{sill:.26,win:2.7,pier:.48,pane:1.2},party:['W'],
