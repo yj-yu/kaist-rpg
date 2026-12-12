@@ -1968,6 +1968,9 @@ async function checkAuthoredDeathHost(source){
   const a=source.indexOf(" function alignDeathHost("),b=source.indexOf(" // 앉은 자세",a);
   assert(a>=0&&b>a,"death host alignment helper");
   const align=new Function(source.slice(a,b)+"\nreturn alignDeathHost;")();
+  const c=source.indexOf("if(w){let dy=P.yaw"),d=source.indexOf("}\n    }\n   }\n   if((choose",c);
+  assert(c>=0&&d>c,"local post-animation frame");
+  const frame=new Function("player","P","dt","clip","v","w",source.slice(c,d));
   let checks=0;
   for(const body of ["m","f"]){
    const bytes=fs.readFileSync(path.join(root,"avatar-assets","anims-"+body+".glb"));
@@ -1982,7 +1985,9 @@ async function checkAuthoredDeathHost(source){
     ref.host.rotation.set(0,yaw,0,"YXZ");ref.host.scale.setScalar(scale);ref.host.updateMatrixWorld(true);
     inst.host.rotation.set(0,yaw,roll,"YXZ");inst.host.scale.setScalar(scale);
     const lift=.22*roll/1.45;inst.host.position.y=lift;
-    align(inst,inst.host,true,lift);inst.host.updateMatrixWorld(true);
+    align(inst,inst.host,true,lift);
+    frame(inst,{yaw,jumping:false},1/60,"death",0,inst.wrapper);
+    inst.host.updateMatrixWorld(true);
     for(const n of bones){
      const p=inst.model.getObjectByName(n).getWorldPosition(new T.Vector3()),q=ref.model.getObjectByName(n).getWorldPosition(new T.Vector3());
      assert(p.distanceTo(q)<1e-6,body+" authored death double-tilt: "+n);checks++;

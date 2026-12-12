@@ -1110,7 +1110,7 @@
       // 제자리(느린) 점프는 도약 자세가 거의 서 있는 모양이라 두 발을 15cm 끌어올려 무릎을 접는다
       player.lift=(player.lift||0)+((P.jumping&&v<2?.15:0)-(player.lift||0))*Math.min(1,dt*10);
       if(player.land>0){player.land-=dt;const k=Math.max(0,player.land)/.22;player.dip=.07*Math.sin(Math.PI*(1-k));}else player.dip=0;
-      const want=clip==="run"&&!P.jumping?Math.max(-.14,Math.min(.14,-.035*v*dy/Math.max(dt,1e-3))):0;w.rotation.z+=(want-w.rotation.z)*Math.min(1,dt*6);}}
+      const want=clip==="run"&&!P.jumping?Math.max(-.14,Math.min(.14,-.035*v*dy/Math.max(dt,1e-3))):0;/* Death already cancels the classic host roll in alignDeathHost. */if(clip!=="death")w.rotation.z+=(want-w.rotation.z)*Math.min(1,dt*6);}}
     }
    }
    if((choose-=dt)<=0){choose=.4;
