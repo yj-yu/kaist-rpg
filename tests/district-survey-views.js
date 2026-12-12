@@ -12,7 +12,16 @@ const picks = {
   eoeun: {"어은로51번길":[2,9,15,17],"어은로57번길":[0],"어은로42번길":[0,8,15],"어은로48번길":[1,7,13],"어은로52번길":[1,8],"어은로58번길":[2,7]}
 };
 const views = process.env.NAVER_VIEWS?JSON.parse(fs.readFileSync(process.env.NAVER_VIEWS)).shots:process.env.RODEO==="1"?require("./rodeo-cameras.cjs"):[];
-if(!process.env.NAVER_VIEWS && process.env.RODEO!=="1"){
+const circuit=process.env.CIRCUIT==="1";
+if(circuit){
+  assert(!process.env.NAVER_VIEWS && process.env.RODEO!=="1","Use one camera set");
+  for(const [road,points] of Object.entries(streets)){
+    for(const [x,z,bearing,profile,pano,date] of points){
+      views.push({name:"walk-"+String(views.length+1).padStart(3,"0"),road,x,z,bearing,
+        profile,pano,date,eye:1.65,pitch:2,fov:58});
+    }
+  }
+}else if(!process.env.NAVER_VIEWS && process.env.RODEO!=="1"){
   for(const [district,roads] of Object.entries(picks)){
     let i=0;
     for(const [road,indices] of Object.entries(roads)) for(const index of indices){
@@ -28,7 +37,8 @@ module.exports=async ({browser,base,out})=>{
   const chosen=views.filter(v=>!only||only.includes(v.name));
   assert(chosen.length && (!only||chosen.length===only.length),"Unknown or duplicate view");
   assert(chosen.every(v=>/^[A-Za-z0-9_-]+$/.test(v.name)));
-  const page=await browser.newPage({viewport:{width:960,height:540}});
+  const preview=circuit && gfx==="low";
+  const page=await browser.newPage({viewport:preview?{width:384,height:216}:{width:960,height:540}});
   const errors=[], shots=[];
   page.on("pageerror",e=>errors.push(e.message));
   page.on("console",m=>{if(m.type()==="error")errors.push(m.text()+" "+m.location().url);});
@@ -52,18 +62,25 @@ module.exports=async ({browser,base,out})=>{
     }));
     if(process.env.REVIEW_WALLS)await require("./preview-street.cjs")(page,process.env.REVIEW_WALLS,chosen);
     for(const v of chosen){
-      const {jpg,...metrics}=await page.evaluate(async v=>{
+      const {jpg,...metrics}=await page.evaluate(async ({v,preview})=>{
         const k=__g, {x,z,eye,bearing,pitch,fov}=v;
         k.player.pos.x=x;k.player.pos.z=z;
         for(let i=0;i<2;i++)await new Promise(requestAnimationFrame);
-        const c=new k.T.PerspectiveCamera(fov,16/9,.1,2000);
+        const c=new k.T.PerspectiveCamera(fov,16/9,.1,preview?230:2000);
         const h=bearing*Math.PI/180,y=k.hAt(x,z)+eye;
         c.position.set(x,y,z);c.lookAt(x+Math.sin(h),y+Math.tan(pitch*Math.PI/180),z-Math.cos(h));
         k.player.mesh.visible=false;k.followShadow(x,z);
+        let nearbyProps=0;
+        k.scene.traverse(o=>{
+          if(o.userData.refreshForCamera){
+            o.userData.refreshForCamera(c);
+            if(o.name.startsWith("district-"))nearbyProps+=o.count;
+          }
+        });
         const r=k.renderer;r.render(k.scene,c);
         return {jpg:r.domElement.toDataURL("image/jpeg",.95).split(",")[1],y,
-          insideBuilding:!!k.buildingAt(x,z),calls:r.info.render.calls,triangles:r.info.render.triangles};
-      },v);
+          nearbyProps,insideBuilding:!!k.buildingAt(x,z),calls:r.info.render.calls,triangles:r.info.render.triangles};
+      },{v,preview});
       assert(Number.isFinite(metrics.y) && metrics.triangles>0 && jpg.length>1000,v.name);
       fs.writeFileSync(path.join(out,v.name+".jpg"),Buffer.from(jpg,"base64"));
       shots.push({...v,...metrics});
