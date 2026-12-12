@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const dccj = K.diceCafe?.state; if (dccj?.n) out.push(["🎲", L("보드게임 카페", "Board game cafe"), L(`${dccj.n}판 ${dccj.w}승, 최고 ${dccj.best}점`, `${dccj.w} wins in ${dccj.n}, best ${dccj.best}`), null]);
       const phbj = K.photoBooth?.state; if (phbj?.n) out.push(["📷", L("네 컷 사진", "Photo booth"), L(`${phbj.n}번, 최고 ${phbj.best}/4`, `${phbj.n} strips, best ${phbj.best}/4`), null]);
       const bfftj = K.bffTrip?.state; if (bfftj?.n) out.push(["💛", L("절친 기념 여행", "Best-friend trips"), L(`${bfftj.n}번`, `${bfftj.n} trips`), null]);
       const crcj = K.cityRace?.state; if (crcj?.n) out.push(["🏁", L("한결과 시내 경주", "City races"), L(`${crcj.n}번, ${crcj.w}승`, `${crcj.w} wins in ${crcj.n}`), null]);

@@ -54,6 +54,7 @@
     baseball: { ev: "baseball", pts: 20, ic: "⚾", n: ["야구 직관", "Ballpark visits"] },
     cats: { ev: "catPet", pts: 4, ic: "🐈", n: ["급식소 고양이 쓰다듬기", "Petting station cats"] },
     surprise: { ev: "surpriseParty", pts: 25, ic: "🎉", n: ["깜짝 생일 파티", "Surprise parties"] },
+    dice: { ev: "diceCafe", pts: 4, ic: "🎲", n: ["보드게임 카페", "Board game cafe"] },
     booth: { ev: "photoBooth", pts: 4, ic: "📷", n: ["네 컷 사진", "Photo booth strips"] },
     bff: { ev: "bffTrip", pts: 20, ic: "💛", n: ["절친 기념 여행", "Best-friend trips"] },
     cityrace: { ev: "cityRace", pts: 5, ic: "🏁", n: ["한결과 시내 경주", "City races with Hangyeol"] },
