@@ -159,7 +159,7 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
     const [[x,z],[a,d]]=b.p, length=Math.hypot(x-a,z-d);
     const local=([u,y,v])=>[((u-a)*(x-a)+(v-d)*(z-d))/length,y,
       ((u-a)*(z-d)-(v-d)*(x-a))/length];
-    const noop=()=>{},floors=[],shopPanes=[],fabric=[],rim=[];
+    const noop=()=>{},floors=[],shopPanes=[],fabric=[],rim=[],mounts=[];
     spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
       groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
       sign:noop,display:noop,
@@ -174,7 +174,8 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
       },
       face(points,color){
         assert(points.flat().every(Number.isFinite));
-        if(["#a19b92","#b0a99c","#999389","#a9a196","#8c867f","#817b73"].includes(color))
+        if(color==="#595045")mounts.push(points);
+        if(["#a69f94","#87817a"].includes(color))
           fabric.push(points.map(local));
         if(color==="#463c39")rim.push(points.map(local));
         if(points.length!==4 || !points.every(p=>p[1]===0))return;
@@ -195,7 +196,17 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
         assert.deepEqual([d,c],[header[0],header[1]]);
         assert(fabric[i].every(([u,,depth])=>u>5.11&&u<7.39&&Math.abs(depth)>.15));
       }
-      assert(shopPanes.some(p=>Math.abs(local(p[1])[2]-local(p[0])[2])>.75),"open door");
+      const door=shopPanes.find(p=>Math.abs(local(p[1])[2]-local(p[0])[2])>.75);
+      assert(door,"open door");
+      // Two sides at each of two mounting heights, normal to the leaf.
+      assert.equal(mounts.length,4);
+      const [[x,,z],[u,,v]]=door,dx=u-x,dz=v-z;
+      for(const [a,,c,d] of mounts){
+        assert(Math.abs((a[0]-x)*dz-(a[2]-z)*dx)<1e-7);
+        assert(Math.abs((d[0]-a[0])*dx+(d[2]-a[2])*dz)<1e-7);
+        assert(Math.abs(Math.hypot(d[0]-a[0],d[2]-a[2])-.076)<1e-7);
+        assert(Math.abs(d[1]-a[1])<1e-7 && c[1]>d[1]);
+      }
       assert(shopPanes.some(p=>Math.abs(local(p[1])[0]-local(p[0])[0])>2.2),"curtain glazing");
     }
   }
@@ -273,6 +284,18 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
     assert.deepEqual(panels[i][1],panels[i-1][2]);
   }
   const bike=inspect(1531059559);
+  const [left,right,peak]=bike.faces.find(f=>f.tint==="#72989c"&&f.points.length===3).points;
+  const center=peak.map((n,i)=>(left[i]+right[i])/2);
+  const width=Math.hypot(left[0]-right[0],left[2]-right[2]);
+  const posts=bike.faces.filter(f=>f.tint==="#454748");
+  assert.equal(posts.length,5);
+  // Ignore the normal offset and intersect the centre line with the rake.
+  for(const {points:[a,b,c]} of posts){
+    const offset=Math.abs(((a[0]+b[0])/2-center[0])*(right[0]-left[0])+
+      ((a[2]+b[2])/2-center[2])*(right[2]-left[2]))/width;
+    const top=peak[1]-2*offset/width*(peak[1]-left[1]);
+    assert(Math.abs(c[1]-top)<1e-7);
+  }
   const spokes=bike.faces.filter(f=>f.tint==="#a3a6a6");
   assert.equal(spokes.length,16);
   assert(spokes.every(f=>f.points.every(p=>p[1]>1.5&&p[1]<2.2)));
