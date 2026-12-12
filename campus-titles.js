@@ -89,6 +89,7 @@
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
+    ["kara1", "u", ["노래방 팡파르", "Karaoke Fanfare"], ["노래방 90점 이상 다섯 번", "Score 90+ at karaoke five times"], "karaHi", 5],
     ["hike1", "u", ["보문산 단골", "Bomunsan Regular"], ["보문산 정상 세 번", "Summit Bomunsan three times"], "hikeTop", 3],
     ["pong1", "u", ["탁구 고수", "Ping-pong Ace"], ["탁구 열 번 이기기", "Win ten ping-pong matches"], "pongWin", 10],
     ["dog1", "u", ["강아지 탐정", "Puppy Detective"], ["잃어버린 강아지 콩이 찾기", "Find the lost dog Kong-i"], "lostDog", 1],
@@ -203,6 +204,7 @@
     K.on("gukbapDone", () => bump("gukbap"));
     K.on("patrol", () => bump("patrol"));
     K.on("lostDogFound", () => bump("lostDog"));
+    K.on("karaoke", e => { if (e?.score >= 90) bump("karaHi"); });
     K.on("hike", e => { if (e?.ok) bump("hikeTop"); });
     K.on("pingpong", e => { if (e?.win) bump("pongWin"); });
     K.on("cupid", e => { if (e?.ok) bump("cupidOk"); });
