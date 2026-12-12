@@ -1315,6 +1315,74 @@
       }});
   }
   // November 2026. The side returns and interiors remain estimates.
+  // 어은로48번길 30, i31q3ZQWa8141VKw2XE4iA. Narrow chamfer between
+  // the two shop windows. Cars hide the sills and bottom of each column.
+  {
+    const front=[-211.2,733.8,-215.5,732.9];
+    const up={t:'rib',w:[[1.37,2.99]],s:.31,h:.71,pane:.84,glass:'#647f82'};
+    const side={t:'rib',w:[[1.14,2.72],[4.6,6.21],[8.01,9.42]],s:.3,h:.73,pane:.81};
+    handAt(484476111,{az:12,seed:7820,f:3,gh:4.51,st:3.28,par:1,
+      wall:'#c4c5d1',fin:'stone',faces:[
+        {e:front,g:[['s',.64,3.79,'Raon Bricks',false,null,null,1.1]],gw:'#514947',
+          up,fl:{3:{...up,wall:'#6b6d7a'}}},
+        ...[[-215.5,732.9,-224.2,738.5],[-204.9,743.5,-211.2,733.8]].map(e=>({
+          e,up:side,gw:'#554d4b',g:[['l',.29,3.8],['l',4.04,8.86]]} ))
+      ],extra(c,g){
+        const {e,U,span}=frontOf(c,front);
+        e.box(U(2.2),3.32,.21,4.48,1.14,.23,'#23232e','paint');
+        for(const [label,y,w,h] of [['Raon Bricks',3.82,3.54,.52],['Local Craft Beer',4.21,1.46,.14],['Tap House',3.49,.76,.11]])
+          e.sign(label,U(2.2),y,w,h,{paper:null,ink:'#eeeaea'},.23);
+        for(const u of [.19,4.19])e.box(U(u),2.61,.13,.23,.54,.18,'#e6ded1','metal');
+        for(const u of [.69,1.23,2.18,3.27,3.71])e.quad(...span(u-.042,u+.042),0,3.28,.02,'#1d1e21','metal');
+        e.quad(...span(.65,3.73),2.51,2.6,.04,'#231f22','metal');
+        for(const y of [g.gh,g.gh+g.st]){
+          for(const h of [.88,2.42])ledge(e,...span(1.22,3.15),y+h,.102,.19,'#9b9893');
+          for(const u of [1.42,2.91])e.box(U(u),y+.73,.12,.11,.17,.15,'#7d7874','stone');
+        }
+      }});
+  }
+  // 어은로48번길 5, uw6WGEHxdDYuj6pIShl7dA. Front is 4.64 m across.
+  // Side tenant widths and the unseen rear are estimates.
+  {
+    const front=[-310.2,788.5,-309.6,783.9],purple='#8954bc';
+    const side={t:'rib',w:[[.53,6.22]],s:.15,h:.81,pane:1.2};
+    handAt(492168258,{az:97,seed:5686,f:4,gh:4.26,st:3.02,par:.39,wall:'#c6ccd1',
+      faces:[
+        {e:front,g:[['s',.86,3.78,'theVenti',false,null,null,1.15]],gw:purple,
+          up:{t:'rib',w:[[.68,3.96]],s:.04,h:.96,pane:1.14}},
+        {e:[-309.6,783.9,-313.2,778.3],up:side,gw:'#9161b1',
+          g:[['s',.1,4.93,'theVenti',purple,'#f7edff',null,1.05],['d',5.08,6.47]]},
+        {e:[-324.9,797.8,-310.2,788.5],gw:'#54434c',up:{...side,w:[[.71,7.9],[8.31,16.92]]},
+          g:[['l',.17,6.68],['s',6.96,13.58,'',false],['s',13.72,17.33,'theVenti',purple,'#ffffff']]}
+      ],extra(c,g){
+        const {e,U,span}=frontOf(c,front);
+        const label=(word,x,y,w,h,ink,d)=>e.sign(word,U(x),y,w,h,{paper:null,ink},d);
+        e.box(U(2.32),3.14,.28,4.78,1.02,.31,'#71459c','paint');
+        ledge(e,0,e.len,4.16,.096,.41,'#573378');
+        label('theVenti',1.79,3.65,2.63,.56,'#fff9fd',.3);
+        label('COFFEE',3.72,3.61,1.03,.3,'#fff9fd',.3);
+        e.box(U(2.32),4.41,.16,3.09,2.68,.19,'#69646a','paint');
+        label('RA-ON',2.32,5.4,2.72,.67,'#fffbf5',.18);
+        label('TABLE TENNIS CLUB',2.32,4.89,2.56,.16,'#ffffff',.18);
+        for(const h of [5.9,6.07,6.24])e.quad(...span(1.15,3.47),h,h+.07,.18,'#90bb59','paint');
+        const rim=j=>e.at(U(2.36+.43*Math.cos(j*Math.PI/9)),6.29+.43*Math.sin(j*Math.PI/9),.2);
+        for(let j=0;j<18;j++)c.face([rim(j),rim(j+1),e.at(U(2.36),6.29,.2)],'#a4a1ad','paint');
+        for(const [i,words] of [['장풍','체력','다이어트'],['더블','복싱','클럽']].entries()){
+          for(const [j,word] of words.entries()){
+            const u=1.24+j*1.08,y=7.48+i*.61;
+            e.quad(...span(u-.51,u+.51),y-.28,y+.28,.095,'#eee7ea','paint');
+            label(word,u,y,.86,.27,'#955079',.104);
+          }
+        }
+        for(const h of [8.55,9.45,10.35,11.25,12.15,13.05])e.quad(...span(.66,3.98),h,h+.061,.07,'#554649','metal');
+        for(let j=0;j<4;j++){
+          const u=1.29+j*.69;
+          e.quad(...span(u-.294,u+.294),1.33,2.23,.02,j%2?'#a3a3ca':'#9cb1cb','paint');
+          e.quad(...span(u-.19,u+.19),1.4,1.48,.04,'#f0e9d9','paint');
+        }
+        for(const h of [1.07,2.42,2.58,2.74,2.9])e.quad(...span(.86,3.78),h,h+.044,.055,'#ae8ac8','metal');
+      }});
+  }
   // 어은로48번길 16, F9ZRsc4UHMgbvAdf-07Xdg. Two awnings meet at
   // 4.5 m. The west window continues beyond the mapped corner.
   observedShop(484476105,'#cdcbcb',[
