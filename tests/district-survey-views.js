@@ -1,0 +1,65 @@
+// node tests/run.js tests/district-survey-views.js /tmp/neighborhoods
+// GFX=low for a quick rendering pass. ONLY=gung-01,eoeun-01 for selected views.
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const source = {window:{}};
+vm.runInNewContext(fs.readFileSync(path.join(__dirname,"../district-road-survey.js"),"utf8"),source);
+const streets = source.window.KaistDistrictRoadSurvey.streets;
+const picks = {
+  gung: {"대학로151번길":[1,4,11,15,18],"궁동로":[2,9],"궁동로18번길":[0,10,20],"대학로155번길":[2,11],"농대로":[3,12],"궁동로14번길":[1]},
+  eoeun: {"어은로51번길":[2,9,15,17],"어은로57번길":[0],"어은로42번길":[0,8,15],"어은로48번길":[1,7,13],"어은로52번길":[1,8],"어은로58번길":[2,7]}
+};
+const views = [];
+for(const [district,roads] of Object.entries(picks)){
+  let i=0;
+  for(const [road,indices] of Object.entries(roads)) for(const index of indices){
+    const [x,z,bearing,profile,pano,date]=streets[road][index];
+    const name=district+"-"+String(++i).padStart(2,"0");
+    views.push({name,road,x,z,bearing,profile,pano,date,eye:1.75,pitch:Math.atan(.06)*180/Math.PI,fov:51});
+  }
+}
+assert.equal(new Set(views.map(v=>v.pano)).size,30);
+module.exports=async ({browser,base,out})=>{
+  const gfx=process.env.GFX||"high", only=process.env.ONLY?.split(",");
+  const chosen=views.filter(v=>!only||only.includes(v.name));
+  assert(chosen.length && (!only||chosen.length===only.length),"Unknown or duplicate view");
+  const page=await browser.newPage({viewport:{width:960,height:540}});
+  const errors=[], shots=[];
+  page.on("pageerror",e=>errors.push(e.message));
+  page.on("console",m=>{if(m.type()==="error")errors.push(m.text()+" "+m.location().url);});
+  try {
+    await page.addInitScript(()=>localStorage.setItem("kaist.worldLetter.v1","1"));
+    await page.route("https://api.open-meteo.com/**",r=>r.fulfill({json:{current:{weather_code:0,temperature_2m:12}}}));
+    await page.goto(base+"?city=off&play=off&avatar=classic&server=off&gfx="+gfx,{waitUntil:"commit"});
+    await page.waitForFunction(()=>window.__g?.districtMeshes,null,{timeout:180000});
+    assert(await page.evaluate(async()=>{
+      const k=__g;
+      await k.ground.userData.ready;
+      await document.fonts.ready;
+      return k.districtSurfaceReady;
+    }));
+    for(const v of chosen){
+      const {jpg,...metrics}=await page.evaluate(async v=>{
+        const k=__g, {x,z,eye,bearing,pitch,fov}=v;
+        k.player.pos.x=x;k.player.pos.z=z;
+        for(let i=0;i<2;i++)await new Promise(requestAnimationFrame);
+        const c=new k.T.PerspectiveCamera(fov,16/9,.1,2000);
+        const h=bearing*Math.PI/180,y=k.hAt(x,z)+eye;
+        c.position.set(x,y,z);c.lookAt(x+Math.sin(h),y+Math.tan(pitch*Math.PI/180),z-Math.cos(h));
+        k.player.mesh.visible=false;k.followShadow(x,z);
+        const r=k.renderer;r.render(k.scene,c);
+        return {jpg:r.domElement.toDataURL("image/jpeg",.95).split(",")[1],y,
+          insideBuilding:!!k.buildingAt(x,z),calls:r.info.render.calls,triangles:r.info.render.triangles};
+      },v);
+      assert(Number.isFinite(metrics.y) && metrics.triangles>0 && jpg.length>1000,v.name);
+      fs.writeFileSync(path.join(out,v.name+".jpg"),Buffer.from(jpg,"base64"));
+      shots.push({...v,...metrics});
+      console.log(v.name,v.road,metrics.insideBuilding?"check position":"ok");
+    }
+    fs.writeFileSync(path.join(out,"summary.json"),JSON.stringify({gfx,shots,errors},null,2));
+    assert.deepEqual(errors,[]);
+    assert.deepEqual(shots.filter(s=>s.insideBuilding).map(s=>s.name),[]);
+  } finally { await page.close(); }
+};

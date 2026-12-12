@@ -595,6 +595,23 @@
       overviewPen.fill(earthCourt);
       maskPen.fillStyle = "#00ed00";
       maskPen.fill(earthCourt);
+      // Bake soft contact at the district walls into the existing terrain map.
+      // Roads and the separately modelled shop aprons have their own shading.
+      if (D.districtStarts) {
+        const walls = new Path2D();
+        for (const b of D.b) {
+          if (b.district !== 0 && b.district !== 1) continue;
+          walls.addPath(path([b.p,...(b.holes || [])]));
+        }
+        overviewPen.save();
+        overviewPen.lineJoin = "round";
+        for (const [width,alpha] of [[3.8,.045],[1.7,.095],[.7,.16]]) {
+          overviewPen.strokeStyle = "rgba(35,32,30,"+alpha+")";
+          overviewPen.lineWidth = width*sx;
+          overviewPen.stroke(walls);
+        }
+        overviewPen.restore();
+      }
     }
     paint();
     const map = new T.CanvasTexture(overview),
