@@ -103,7 +103,7 @@
       }
     });
     // 같이 버스를 타면 우정 조금 더
-    K.on("busRide", () => { if (cur) { K.bonds?.add?.(cur.id, 2, "escort"); say(cur.id, L("버스 같이 타니까 소풍 가는 기분이다.", "Riding the bus together feels like a field trip.")); } });
+    K.on("busRide", e => { if (!cur) return; K.bonds?.add?.(cur.id, 2, "escort"); const m = e?.mode; say(cur.id, m === "bike" ? L("타슈 나란히 타니까 영화 속 한 장면 같다. 앞에 차 조심!", "Riding Tashu side by side feels like a movie scene. Watch the cars!") : m === "subway" ? L("지하철 같이 타니까 시내 가는 게 금방이네.", "Taking the metro together, the city's right there.") : m === "taxi" ? L("택시비 반반 하자. 아니 내가 낼게. 아니 반반.", "Let's split the fare. No, I'll pay. No, split.") : L("버스 같이 타니까 소풍 가는 기분이다.", "Riding the bus together feels like a field trip.")); });
     // 특수 인물 창에 같이 걷기 줄
     K.on("specialTalk", e => setTimeout(() => row(e?.id), 60));
     function row(id) {
