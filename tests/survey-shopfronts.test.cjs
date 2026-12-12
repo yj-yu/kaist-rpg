@@ -228,3 +228,32 @@ test("Nongdae-ro 3 keeps the rear, neighbouring plot and street clear",()=>{
   }
   assert(Math.min(...building.p.map(p=>p[0]))>Math.max(...neighbour.p.map(p=>p[0])));
 });
+
+test("The print-shop shade stays above the door and the bicycle sits in the display",()=>{
+  function inspect(id){
+    const b=city.b.find(b=>b.osm===id),spec=window.KAIST_REALISM.gungEast["osm:"+id];
+    const noop=()=>{},faces=[],panes=[];
+    spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+      groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
+      sign:noop,glazing:noop,display:noop,shopGlass:points=>panes.push(points),
+      face(points,tint){
+        assert(points.flat().every(Number.isFinite));
+        faces.push({points,tint});
+      }});
+    return {panes,faces};
+  }
+  const print=inspect("99e0ecdc-239d-46f2-9a00-85344c6da5b3");
+  const door=print.panes.find(p=>p[0][1]===.12 && p[2][1]===2.7);
+  assert(door);
+  const panels=print.faces.filter(f=>f.tint==="#71605a").map(f=>f.points);
+  assert(panels.length>1);
+  assert(Math.min(...panels.flat().map(p=>p[1]))>door[2][1]);
+  for(let i=1;i<panels.length;i++){
+    assert.deepEqual(panels[i][0],panels[i-1][3]);
+    assert.deepEqual(panels[i][1],panels[i-1][2]);
+  }
+  const bike=inspect(1531059559);
+  const spokes=bike.faces.filter(f=>f.tint==="#a3a6a6");
+  assert.equal(spokes.length,16);
+  assert(spokes.every(f=>f.points.every(p=>p[1]>1.5&&p[1]<2.2)));
+});
