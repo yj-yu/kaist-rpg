@@ -40,6 +40,7 @@
       if (K.sportsDay && c.weekday === 6) out.push({ ic: "🏅", t: L("학과 리그 10~17시, 동측 운동장", "Department league 10:00-17:00, East Field"), h: 10 });
       if (K.band?.state?.ids && K.band.state.practices >= 3 && c.weekday === 5) out.push({ ic: "🎤", t: L("밴드 공연 19~22시, N12", "Band gig 19:00-22:00, N12"), h: 19 });
       if (K.running && (c.weekday === 2 || c.weekday === 4)) out.push({ ic: "🏃", t: L("러닝 크루 19~21시, N3", "Running crew 19:00-21:00, N3"), h: 19 });
+      if (K.kimjang && (c.weekday === 0 || c.weekday === 6) && K.kimjang.state.wk !== Math.floor((K.clock?.day ?? 0) / 7)) out.push({ ic: "🥬", t: L("노은 시장 김장 품앗이 9~16시", "Kimchi help at Noeun market 9:00-16:00"), h: 9 });
       if (K.hackathon && c.weekday === 6 && (K.rpg?.level?.() ?? 1) >= 3) out.push({ ic: "💻", t: L("주말 해커톤 접수 9~13시, N1", "Hackathon sign-up 9:00-13:00, N1"), h: 9 });
       if (K.goldenBell && c.weekday === 4) out.push({ ic: "🔔", t: L("캠퍼스 골든벨 19~22시, E15", "Campus Golden Bell 19:00-22:00, E15"), h: 19 });
       if (K.hometown && c.weekday === 0) out.push({ ic: "🚆", t: L("도윤이가 대전역에 와요 10~21시", "Doyun arrives at Daejeon Station 10:00-21:00"), h: 10 });

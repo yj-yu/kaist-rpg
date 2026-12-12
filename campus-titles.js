@@ -89,6 +89,7 @@
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
+    ["kimjang1", "c", ["시장 손맛", "Market Hands"], ["노은 시장 품앗이를 한 번도 안 틀리고 끝내기", "Finish a Noeun market kimchi session without a mistake"], "kimjangPerfect", 1],
     ["parents1", "u", ["대전 가이드", "Daejeon Guide"], ["부모님 바람 셋을 다 들어드리고 배웅하기", "Fulfill all three of your parents' wishes and see them off"], "parentsFull", 1],
     ["citizen1", "u", ["명예 대전 시민", "Honorary Daejeon Citizen"], ["시내 이야기 넷을 끝내고 대전역 잔치 받기", "Finish four city stories and get the station party"], "citizen", 1],
     ["fountain1", "u", ["분수 앞 단골", "Fountain Regular"], ["음악분수를 친구 다섯과 각각 보기", "Watch the fountain with five different friends"], "fountainMates", 5],
@@ -220,6 +221,7 @@
     K.on("gukbapDone", () => bump("gukbap"));
     K.on("patrol", () => bump("patrol"));
     K.on("lostDogFound", () => bump("lostDog"));
+    K.on("kimjang", e => { if (e && !e.miss) bump("kimjangPerfect"); });
     K.on("parentsVisit", e => { if (e?.full) bump("parentsFull"); });
     K.on("citizenParty", () => bump("citizen"));
     K.on("fountainShow", e => { if (e?.mate && K.fountainShow?.state?.with?.[e.mate] === 1) bump("fountainMates"); });
