@@ -1249,6 +1249,10 @@
             e.box(U(u),base+.45,rail+.1,.4,.4,.04,'#b4493b','paint');
             e.sign('30',U(u),base+.65,.32,.32,{paper:'#eeeae2',ink:'#292628'},rail+.12);
           }
+          // Trunks sit inside the guard rail. Keep the left estimate
+          // on the sidewalk since its photo foot is obscured by the curb.
+          kit.streetTree(e,U(17.26),rail-.31,5.01,1.35,.62);
+          kit.streetTree(e,U(27.55),9.38,5.02,1.54,1.82);
           const pole=U(18);
           // Low masonry sill and distinct caps over the fence piers.
           e.box(U(24),.42,setback+.15,36,.12,.31,'#ccc6bd','stone');

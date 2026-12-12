@@ -61,6 +61,41 @@
     };
     return e;
   }
+  // Pruned deciduous trees in November surveys. Root positions come from
+  // ground rays. Branch spread, twig angles and remaining leaves are inferred.
+  // Submit to the existing district batch so no tree needs its own draw call.
+  kit.streetTree = (e,u,out,height,spread,seed,leaves=true) => {
+    const [x,,z]=e.at(u,0,out), base=e.c.walkAt(x,z)-.04;
+    const point=(dx,y,d)=>e.at(u+dx*spread,base+y*height,out+d*spread);
+    const wood=leaves?'#857867':'#725e56';
+    function limb(a,b,r,t){
+      for(const axis of [0,2]){
+        const shift=(v,w)=>v.map((s,i)=>i===axis?s+w:s);
+        e.c.face([shift(a,-r),shift(a,r),shift(b,t),shift(b,-t)],wood,'paint');
+      }
+    }
+    const fork=point(.02,.39,0);
+    limb(point(0,0,0),fork,leaves ? .071 : .1,.06);
+    for(let i=0;i<7;i++){
+      const a=seed+i*2.4,dx=Math.cos(a),dz=Math.sin(a);
+      const reach=i===0 ? .15 : .68+.18*Math.sin(i*5);
+      const y=.98-reach*.27;
+      const bend=point(dx*reach*.49,.61,dz*reach*.44);
+      limb(fork,bend,.037,.02);
+      for(const j of [-1,0,1]){
+        const p=dx*reach-j*dz*.21,q=dz*reach+j*dx*.21,h=y-.075*Math.abs(j);
+        const tip=point(p,h,q);
+        limb(bend,tip,.019,.007);
+        if(!leaves)continue;
+        for(let k=0;k<5;k++){
+          const angle=a+k*2.4;
+          const X=p+.15*Math.sin(angle),Z=q+.14*Math.cos(angle),Y=h+.032*Math.sin(2*angle);
+          e.c.face([point(X-.032,Y,Z),point(X,Y+.017,Z+.03),point(X+.031,Y,Z),point(X,Y-.012,Z-.05)],
+            ['#aea047','#c9a642','#907c35'][(k+i)%3],'paint');
+        }
+      }
+    }
+  };
   kit.edgeTool = edgeTool;
   kit.compass = compass;
 
