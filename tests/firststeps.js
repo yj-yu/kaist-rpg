@@ -36,6 +36,8 @@ module.exports = async ({ browser, base, out }) => {
   const t6 = await page.evaluate(() => { KRPG.firststeps.open(); const t = document.getElementById("firststeps-title").textContent; document.getElementById("firststeps").close(); return t; });
   if (!/여섯|Sixth/.test(t6)) throw Error("sixth title " + t6);
   const r6 = await page.evaluate(() => { for (const ev of ["omok", "kimjang", "brush", "bookshopStep"]) KRPG.emit(ev, {}); const a = KRPG.firststeps.state.finished6; KRPG.emit("bagGift", { id: "ta", item: "x" }); return { a, s: KRPG.firststeps.state, btn: document.getElementById("hx-firststeps")?.hidden }; });
-  if (r6.a || !r6.s.finished6 || r6.btn === false) throw Error("sixth steps " + JSON.stringify(r6));
+  if (r6.a || !r6.s.finished6 || r6.btn === true) throw Error("sixth steps " + JSON.stringify(r6));
+  const r7 = await page.evaluate(() => { for (const ev of ["taste", "barefoot", "movie", "observatory"]) KRPG.emit(ev, {}); const a = KRPG.firststeps.state.finished7; KRPG.emit("pottery", {}); return { a, s: KRPG.firststeps.state, btn: document.getElementById("hx-firststeps")?.hidden }; });
+  if (r7.a || !r7.s.finished7 || r7.btn === false) throw Error("seventh steps " + JSON.stringify(r7));
   if (errs.length) throw Error("errors: " + errs.join(" | "));
 };

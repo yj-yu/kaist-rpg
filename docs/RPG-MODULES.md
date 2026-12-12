@@ -139,7 +139,7 @@
 - `campus-daily.js` 오늘의 챌린지
 - `campus-cluehunt.js` 주간 보물찾기
 - `campus-role.js` 역할 고르기와 역할별 이야기
-- `campus-firststeps.js` 첫걸음 안내(세 단계: 첫걸음, 두 번째 걸음, 대학 생활)
+- `campus-firststeps.js` 첫걸음 안내(일곱 단계: 첫걸음, 두 번째 걸음, 대학 생활, 캠퍼스의 낮과 밤, 대전 나들이, 대전 사람들, 대전 취미)
 - `campus-legends.js` + `content/legends.json` 캠퍼스 괴담 24개(건물 둘레 40m, 시각 조건)
 - `campus-lostfound.js` 하루 분실물 셋(줍고 주인 건물에 돌려주기)
 - `campus-mystery.js` 이번 주 캠퍼스 사건(특수 인물 대화로 단서 셋, `K.specials.info`)
