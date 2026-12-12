@@ -181,8 +181,11 @@ function review(record,out){
   }
   saveWall(job,dir);
   // A second, less obstructed view stays outside the preview manifest.
-  const section=project.section(camera,job);
+  const visible=require("./review-batch.cjs").sightline(camera);
+  const section=project.section(camera,job,visible);
   if(section)saveWall(section,path.join(dir,"sections"));
+  const detail=project.detail(camera,job,section,visible);
+  if(detail)saveWall(detail,path.join(dir,"detail-sections"));
   return true;
 }
 module.exports.review=review;

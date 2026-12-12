@@ -2,7 +2,7 @@
 const fs=require("node:fs"),path=require("node:path");
 const buildings=new Map(require("../../content/districts/map.json").b.map(b=>[b.osm,b]));
 function propose(r){return fit(r);}
-function fit(r,visible){
+function fit(r,visible,blocked){
   const {osm,edge,eye,height,width,x,z}=r;
   if(r.fovAxis!=="vertical"||!edge||!buildings.has(osm))return null;
   const [right,left]=edge.map(i=>buildings.get(osm).p[i]);
@@ -36,7 +36,8 @@ function fit(r,visible){
   // grid cell at 1/4 and 3/4 width and count misses with a prefix sum.
   const misses=[0];
   if(visible)for(let i=0;i<steps;i++){
-    const clear=visible((i+.25)/steps)&&visible((i+.75)/steps);
+    const clear=visible((i+.25)/steps)&&visible((i+.75)/steps)&&
+      !blocked?.some(([start,end])=>start<(i+1)/steps&&end>i/steps);
     misses.push(misses[i]+Number(!clear));
   }
   let best=null;
@@ -78,6 +79,24 @@ propose.section=function(r,primary=propose(r),ray){
   Object.assign(job.estimated,{primaryRays,sectionRays:11,manualReviewOnly:true});
   return job;
 };
+// Recover an additional manual-only view when a gap between the
+// original probes concealed a footprint. Keep the first two crops intact.
+propose.detail=function(r,primary,section,visible){
+  if(!primary)return null;
+  const {sightline,visibility}=require("./review-batch.cjs");
+  visible=visible||sightline(r);
+  const spans=visible.blockedSpans?.();
+  if(!spans?.length)return null;
+  const blocked=spans.map(([a,b])=>[1-b,1-a]);
+  const previous=section||primary;
+  const [left,,right]=previous.estimated.rect;
+  if(!blocked.some(([a,b])=>a<right&&b>left))return null;
+  const job=fit(r,u=>visible(1-u),blocked);
+  if(!job||visibility(r,job.estimated.rect,visible)!==11)return null;
+  Object.assign(job.estimated,{manualReviewOnly:true,blocked,sectionRays:11,
+    previousRays:visibility(r,previous.estimated.rect,visible)});
+  return job;
+};
 module.exports=propose;
 function forecast(){
   const {shops,gameView,frameWall}=require("./cap.js");
@@ -87,9 +106,10 @@ function forecast(){
     const r=gameView({...t,bearing,pitch,fov,kind:"map-estimate"});
     const visible=sightline(r),primary=propose(r);
     const section=propose.section(r,primary,visible);
+    const detail=propose.detail(r,primary,section,visible);
     return {osm:t.osm,district:t.district,road:t.road,stationKnown:t.stationKnown,
       rays:visibility(r,null,visible),cropRays:primary?visibility(r,primary.estimated.rect,visible):null,
-      primary:primary?.estimated.rect??null,manualSection:section?.estimated.rect??null};
+      primary:primary?.estimated.rect??null,manualSection:section?.estimated.rect??null,detailSection:detail?.estimated.rect??null};
   });
   return {kind:"map-estimate",excludeFromVerifiedComparison:true,rows};
 }

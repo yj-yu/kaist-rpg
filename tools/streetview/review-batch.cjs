@@ -5,6 +5,39 @@ const walls=buildings.flatMap(b=>b.p.map(([x,z],i)=>{
   const [u,v]=b.p[(i+1)%b.p.length];
   return {osm:b.osm,i,x,z,dx:u-x,dz:v-z,length:Math.hypot(u-x,v-z)};
 }));
+// Project footprint segments into wall coordinates. For a camera at
+// the origin, a ray to wall position t is d * (A + t * edge). Both d
+// and d*t are linear along a blocking segment, so clip d first. Their
+// ratio is monotone at positive depth. This catches slivers between rays.
+// Only a map estimate: the height and real visibility remain unknown.
+function blockedSpans(s,edge,nearby){
+  const ax=edge.x-s.x,az=edge.z-s.z,det=ax*edge.dz-az*edge.dx;
+  if(Math.abs(det)<1e-9)return null;
+  const intervals=[];
+  for(const w of nearby){
+    const x=w.x-s.x,z=w.z-s.z;
+    const d=(x*edge.dz-z*edge.dx)/det,delta=(w.dx*edge.dz-w.dz*edge.dx)/det;
+    let lo=0,hi=1;
+    if(Math.abs(delta)<1e-12){
+      if(d<=.001||d>=.998)continue;
+    }else{
+      const a=(.001-d)/delta,b=(.998-d)/delta;
+      lo=Math.max(0,Math.min(a,b));
+      hi=Math.min(1,Math.max(a,b));
+      if(hi<=lo)continue;
+    }
+    const t=u=>(ax*(z+u*w.dz)-az*(x+u*w.dx))/(det*(d+delta*u));
+    const a=t(lo),b=t(hi),start=Math.max(0,Math.min(a,b)),end=Math.min(1,Math.max(a,b));
+    if(end-start>1e-9)intervals.push([start,end]);
+  }
+  const merged=[];
+  for(const [start,end] of intervals.sort((a,b)=>a[0]-b[0])){
+    const last=merged.at(-1);
+    if(last&&start<=last[1])last[1]=Math.max(last[1],end);
+    else merged.push([start,end]);
+  }
+  return merged;
+}
 // Build once per camera. Use the map segment winding here to keep
 // the original 11-ray calculation identical, including roundoff.
 function sightline(s){
@@ -15,7 +48,7 @@ function sightline(s){
     const dx=w.x-s.x,dz=w.z-s.z,limit=reach+w.length;
     return w!==edge&&Math.abs(dx)<limit&&Math.abs(dz)<limit&&Math.hypot(dx,dz)<limit;
   });
-  return t=>{
+  const visible=t=>{
     const rx=edge.x+t*edge.dx-s.x,rz=edge.z+t*edge.dz-s.z;
     return !nearby.some(w=>{
       const det=rx*w.dz-rz*w.dx;
@@ -25,6 +58,9 @@ function sightline(s){
       return d>.001&&d<.998&&u>=0&&u<=1;
     });
   };
+  // Compute only on demand, leaving the 11-ray queue unchanged.
+  visible.blockedSpans=()=>blockedSpans(s,edge,nearby);
+  return visible;
 }
 function visibility(s,rect,visible=sightline(s)){
   const start=rect ? 1-rect[2] : 0,end=rect ? 1-rect[0] : 1;
@@ -90,4 +126,4 @@ function audit(dir){
   console.log(review.save());
 }
 if(require.main===module)audit(process.argv[2]);
-module.exports={sightline,visibility,audit,createReview};
+module.exports={blockedSpans,sightline,visibility,audit,createReview};
