@@ -1480,7 +1480,18 @@
       e.quad(L,R,0,3.04,-4.3,'#4b4945','paint');
       for(const u of [L,R])c.face([e.at(u,0,0),e.at(u,0,-4.3),e.at(u,3.04,-4.3),e.at(u,3.04,0)],'#827974','stone');
       c.face([P(.135,3.04,0),P(.474,3.04,0),P(.474,3.04,-4.3),P(.135,3.04,-4.3)],'#63605d','stone');
-      for(let j=0;j<9;j++)block(e,V(e,.54),j*.18,-j*.25,.99,.18,.26,'#66625d','stone');
+      // Recessed flight next to the garage. Trim and handrail dimensions
+      // are inferred. Leave the sidewalk and garage opening clear.
+      const flight=V(e,.54);
+      for(let j=0;j<9;j++){
+        const h=(j+1)*.18,d=-j*.25;
+        block(e,flight,h-.18,d,.99,.18,.26,'#66625d','stone');
+        e.quad(flight-.495,flight+.495,h-.024,h,d+.003,'#a59c8d','metal');
+        if(j%4===0)block(e,flight+.45,h,d-.08,.043,.84,.043,'#827d76','metal');
+      }
+      const rail=(j,du,dy)=>e.at(flight+.45+du,1.02+j*.18+dy,-j*.25-.1);
+      for(const du of [-.026,.026])c.face([rail(0,du,0),rail(8,du,0),rail(8,du,.06),rail(0,du,.06)],'#978e81','metal');
+      c.face([rail(0,-.026,.06),rail(8,-.026,.06),rail(8,.026,.06),rail(0,.026,.06)],'#c5c1b5','metal');
       e.quad(V(e,.605),L,0,G,-2.3,'#343333','paint');
       storefront(e,0,V(e,.605),G,{name:'삼천리자전거',paper:'#e8e4eb',ink:'#33323a',fh:1.07,ts:.54,door:'l'});
       for(const f of [.13,.475,.605,.81,.989])block(e,V(e,f),0,.16,.22,G,.22,stone,'stone');
@@ -1634,7 +1645,16 @@
       band(e,.411,.488,1.55,.28,'천마문화사',null,white,.13);
       // Indicate the two contact lines without reproducing phone numbers.
       for(const y of [1.46,1.67])band(e,.499,.562,y,.067,'','#c6aba8',null,.13,.02);
-      for(const u of [.48,.5])block(e,V(e,u),.95,.17,.038,.52,.06,'#c3c2ba','metal');
+      // Brushed metal pulls and a shallow sloped threshold. The grade
+      // and clearances beyond the visible print-shop doors are estimates.
+      for(const u of [.48,.5]){
+        for(const y of [.99,1.4])block(e,V(e,u),y,.192,.036,.036,.09,'#8e897f','metal');
+        block(e,V(e,u),.95,.214,.038,.52,.04,'#c3c2ba','metal');
+      }
+      const ramp=(f,d)=>e.at(V(e,f),.075-.052*d,.14+.45*d);
+      e.c.face([ramp(.41,0),ramp(.57,0),ramp(.57,1),ramp(.41,1)],'#a49d92','stone');
+      for(const f of [.41,.57])e.c.face([ramp(f,0),ramp(f,1),e.at(V(e,f),.023,.14)],'#716c67','stone');
+      e.quad(V(e,.57),V(e,.41),.004,.023,.59,'#6b665f','stone');
       band(e,.75,.865,.14,2.04,'','#929898',null,.055,.03);
       band(e,.76,.95,1.21,.09,'','#bd6337',null,.1);
       band(e,.955,.995,1.83,.38,'9','#284574','#f0efe7',.12,.055);
