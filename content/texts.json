@@ -43,6 +43,10 @@
     { "msg": ["도서관에서 책 한 권 빌려서 읽어 봐. 다 읽으면 얘기하자", "Borrow a library book and finish it. Then let's talk about it"], "need": "bookRead", "thanks": ["무슨 책이었어? 다음엔 나도 빌려 볼래", "What book was it? I'll borrow it next"] },
     { "msg": ["시험 전에 같이 스터디 한 번 하자. 혼자 하면 자꾸 휴대폰 봐", "Study group before the exam? Alone I keep checking my phone"], "need": "studyGroup", "thanks": ["덕분에 한 단원 끝냈다. 진짜로", "Finished a whole chapter thanks to you. For real"] },
     { "msg": ["학생회관 지하 방탈출 해 봤어? 후기 좀 알려 줘", "Tried the escape maze under the student center? Tell me how it was"], "need": "escapeDone", "thanks": ["단서 몇 개 찾았어? 나도 도전해 볼게", "How many clues? I'm going to try it too"] },
-    { "msg": ["타슈 한 번 타 봐. 바람 맞으면서 달리는 거 좋아", "Try a Tashu bike once. Riding in the breeze is great"], "need": "tashuRide", "thanks": ["어땠어? 엉덩이 아프지 않았어?", "How was it? Saddle sore?"] }
+    { "msg": ["타슈 한 번 타 봐. 바람 맞으면서 달리는 거 좋아", "Try a Tashu bike once. Riding in the breeze is great"], "need": "tashuRide", "thanks": ["어땠어? 엉덩이 아프지 않았어?", "How was it? Saddle sore?"] },
+    { "msg": ["시내 봉사 한 번 같이 가 볼래? 목표판에 오늘 봉사처 떠 있더라", "Want to try volunteering in the city? Today's spot is on the goals panel"], "need": "volunteer", "thanks": ["다녀왔구나. 나도 다음엔 꼭 같이 갈게", "You went! I'm definitely coming next time"] },
+    { "msg": ["토요일 학과 리그 나가 봐. 응원하러 갈게", "Play in the Saturday league. I'll come cheer"], "need": "sportsDay", "thanks": ["경기 봤어! 마지막 종목 진짜 떨렸다", "I watched! That last event was so tense"] },
+    { "msg": ["학생식당에 교환학생 엘리 알아? 말 걸어 보면 재밌을걸", "Know Elli, the exchange student at the cafeteria? Talk to her, it's fun"], "need": "langEx", "thanks": ["엘리한테 핀란드어 배웠다며? 나도 하나만 알려 줘", "You learned Finnish from Elli? Teach me one word"] },
+    { "msg": ["중고 장터에 안 쓰는 거 올려 봐. 의외로 금방 팔려", "Put stuff you don't use on the resale app. It sells fast"], "need": "secondhand", "thanks": ["팔았어? 매너 온도 몇 도야?", "Sold it? What's your manner score?"] }
   ]
 }
