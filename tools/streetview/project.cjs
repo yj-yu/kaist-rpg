@@ -66,10 +66,10 @@ function fit(r,visible){
     estimated:{eye,height,rect:best.rect,wallFraction:best.area,occlusionChecked:false}};
 }
 // Manual review only. Never change the primary crop or its occlusion score.
-propose.section=function(r,primary=propose(r)){
+propose.section=function(r,primary=propose(r),ray){
   if(!primary)return null;
   const {sightline,visibility}=require("./review-batch.cjs");
-  const visible=sightline(r);
+  const visible=ray||sightline(r);
   const primaryRays=visibility(r,primary.estimated.rect,visible);
   if(primaryRays===11)return null;
   // Projected horizontal coordinates run opposite the map edge.
@@ -79,7 +79,23 @@ propose.section=function(r,primary=propose(r)){
   return job;
 };
 module.exports=propose;
-if(require.main===module){
+function forecast(){
+  const {shops,gameView,frameWall}=require("./cap.js");
+  const {visibility,sightline}=require("./review-batch.cjs");
+  const rows=shops(true).map(t=>{
+    const {pan:bearing,tilt:pitch,fov}=frameWall(t,t.x,t.z);
+    const r=gameView({...t,bearing,pitch,fov,kind:"map-estimate"});
+    const visible=sightline(r),primary=propose(r);
+    const section=propose.section(r,primary,visible);
+    return {osm:t.osm,district:t.district,road:t.road,stationKnown:t.stationKnown,
+      rays:visibility(r,null,visible),cropRays:primary?visibility(r,primary.estimated.rect,visible):null,
+      primary:primary?.estimated.rect??null,manualSection:section?.estimated.rect??null};
+  });
+  return {kind:"map-estimate",excludeFromVerifiedComparison:true,rows};
+}
+if(require.main===module&&process.argv[2]==="--estimate"){
+  console.log(JSON.stringify(forecast()));
+}else if(require.main===module){
   const dir=process.argv[2],{shots}=JSON.parse(fs.readFileSync(path.join(dir,"summary.json")));
   const jobs=shots.map(propose).filter(Boolean);
   fs.writeFileSync(path.join(dir,"jobs.json"),JSON.stringify(jobs,null,2));

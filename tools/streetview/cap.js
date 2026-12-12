@@ -23,6 +23,18 @@ async function setup(page){
     page.on("response",r=>console.log(new URL(r.url()).hostname,r.status()));
   }
 }
+// Use the snapped panorama position for captures. A map-only dry run
+// supplies the planned position explicitly and never claims a panorama.
+function frameWall(t,x,z){
+  const pov={};
+  const dx=t.mid[0]-x,dz=t.mid[1]-z,d=Math.hypot(dx,dz);
+  pov.pan=(Math.atan2(dx,-dz)/rad+360)%360;
+  const top=Math.atan2(t.height-t.eye,d)/rad,bottom=Math.atan2(-t.eye,d)/rad;
+  pov.tilt=(top+bottom)/2;
+  const vertical=Math.min(110,top-bottom+12);
+  pov.fov=Math.min(120,Math.max(55,2*Math.atan(Math.tan(vertical*rad/2)*16/9)/rad,2*Math.atan2(t.width/2,d)/rad+10));
+  return pov;
+}
 async function snap(page,t){
   for(const shift of [0,40]){
     const {lat,lon}=gps(t.x+shift*Math.cos(t.bearing*rad),t.z+shift*Math.sin(t.bearing*rad));
@@ -35,14 +47,7 @@ async function snap(page,t){
     if(s.error)throw Error(s.error);
     const l=s.location,[x,z]=world(l);
     if(!l.panoId||!Number.isFinite(x+z))throw Error("invalid location");
-    if(t.mid){
-      const dx=t.mid[0]-x,dz=t.mid[1]-z,d=Math.hypot(dx,dz);
-      pov.pan=(Math.atan2(dx,-dz)/rad+360)%360;
-      const top=Math.atan2(t.height-t.eye,d)/rad,bottom=Math.atan2(-t.eye,d)/rad;
-      pov.tilt=(top+bottom)/2;
-      const vertical=Math.min(110,top-bottom+12);
-      pov.fov=Math.min(120,Math.max(55,2*Math.atan(Math.tan(vertical*rad/2)*16/9)/rad,2*Math.atan2(t.width/2,d)/rad+10));
-    }
+    if(t.mid)Object.assign(pov,frameWall(t,x,z));
     await page.evaluate(v=>pano.setPov(v),pov);
     if(await tile===false)throw Error("tile timeout");
     await page.waitForLoadState("networkidle",{timeout:18000}).catch(()=>{});
@@ -63,7 +68,7 @@ async function launch(){
     proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:"localhost,127.0.0.1"}:undefined,
     args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
 }
-module.exports={launch,setup,snap,gps,world};
+module.exports={launch,setup,snap,gps,world,frameWall};
 
 function shops(all=false){
   const context={window:{}};

@@ -85,3 +85,5 @@ GFX=high STILL=1 NAVER_VIEWS=/tmp/street-walk.json node tests/run.js tests/distr
 remaining 수집기는 기본 투영 영역에 대한 지도 시선 11개 중 하나라도 막히면 보조 영역을 찾는다. 벽을 가로 40칸으로 나누고 각 칸 너비의 1/4과 3/4 지점에서 지도상 시선을 검사한다. 연속으로 통과한 칸 안에서 기존 면적, 폭, 높이와 모서리 기준을 만족하는 사각형을 찾고 별도 시선 11개가 모두 통과해야 한다.
 
 보조 결과는 private-review/sections에 저장한다. 기존 원본과 기본 투영을 그대로 두며, 보조 영역은 자동 미리보기와 사진 평가에 들어가지 않는다. manualReviewOnly가 참이고 occlusionChecked와 approved가 모두 거짓이다. 나무, 차량, 보행자와 공사 가림은 사람이 원본을 대조해야 한다. 기본 결과의 원본 해시 또는 파노라마 ID가 다르면 check-source로 표시하고 미리보기에서 보류한다.
+
+`node tools/streetview/project.cjs --estimate`는 사진 없이 모든 예정 지점에서 자동 화각을 계산해 JSON을 출력한다. primary와 manualSection은 벽 기준 정규화 좌표다. rays와 cropRays는 전체 벽과 기본 투영의 지도상 시선 통과 개수다. 파노라마에 실제로 연결된 위치는 달라질 수 있다. 이 결과를 복원이나 사진 검증 완료 기록으로 사용하지 않는다.

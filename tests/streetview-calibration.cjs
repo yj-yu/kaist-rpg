@@ -71,3 +71,12 @@ for(const osm of ["addr-3020012200104200008010455",683038366]){
   }
 }
 console.log("PASS clipped facade crops on both sides of the district boundary");
+
+const {frameWall}=require('../tools/streetview/cap.js');
+const centered={mid:[3,-10],height:5,eye:2.5,width:4};
+const pov=frameWall(centered,3,0);
+assert.equal(pov.pan,0);
+assert.equal(pov.tilt,0);
+assert(pov.fov>55&&pov.fov<120);
+assert.equal(frameWall(centered,-2,-10).pan,90);
+assert.equal(frameWall(centered,3,-9).fov,120);
