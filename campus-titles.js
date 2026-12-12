@@ -89,6 +89,7 @@
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
+    ["hw1", "u", ["집들이 단골손님", "Housewarming Regular"], ["집들이에 직접 만든 요리 들고 가기 두 번", "Bring a home-cooked dish to two housewarmings"], "hwDish", 2],
     ["move1", "u", ["이삿짐 센터", "Moving Crew"], ["친구 이사 세 번 돕기", "Help friends move three times"], "moving", 3],
     ["hack1", "u", ["해커톤 우승팀", "Hackathon Champions"], ["해커톤 대상 받기", "Win a hackathon grand prize"], "hackWin", 1],
     ["cook1", "u", ["기숙사 셰프", "Dorm Chef"], ["요리책 11가지 모두 찾기", "Find all 11 cookbook recipes"], "cookFound", 11],
@@ -189,6 +190,7 @@
     K.on("catLevel", e => { if (e?.lv === 4) bump("catBest"); });
     K.on("surpriseParty", e => { if (!e?.caught) bump("surpriseClean"); });
     K.on("moving", () => bump("moving"));
+    K.on("housewarm", e => { if (e?.gift === "dish") bump("hwDish"); });
     K.on("hackathon", e => { if (e?.rank === 1) bump("hackWin"); });
     K.on("cook", e => { if (e?.first) bump("cookFound"); });
     K.on("bandGig", e => { if (e?.tier >= 3) bump("bandLegend"); });
