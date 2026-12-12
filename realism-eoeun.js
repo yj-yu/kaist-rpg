@@ -805,8 +805,27 @@
   civicAt('470181823', { floors:3, gh:4.0, story:3.6, wall:'#b8936f', fin:'brick', stone:'#d8cfbd', glass:'#5f6f86', bay:2.6, slit:true, band:false,
     front:[-216.30, 648.60, -223.10, 654.60], az:139, entry:{u:0, w:3.0}, canopy:1.8, name:'대덕한빛교회', cross:[-3.0, 14.5], towerWall:'#d8cfbd' });
   // 한빛교회 교육관(유치원 겸용, 어은로58번길 38로 추정): safehomes 기록 지상 4층, 2002년 사용승인. 지도는 2층이라 지도를 따른다(차이는 문서에 적음).
-  civicAt('476612804', { floors:2, gh:3.6, story:3.4, wall:'#cfc7b5', stone:'#a79f8d', glass:'#5d7279', bay:2.8, win:.5,
-    front:[-238.80, 654.20, -226.10, 670.10], az:51, entry:{u:2, w:2.2}, canopy:1.4, name:'교육관' });
+  // 2026-11-11 street view. Roof pitch, pipe offsets and rear slope estimated.
+  civicAt('476612804', { floors:2, gh:3.35, story:3.05, parapet:.15,wall:'#d2ad9d',fin:'brick',stone:'#aca099',glass:'#566064',bay:4.6,win:.39,
+    front:[-238.80, 654.20, -226.10, 670.10],az:51,entry:{u:5,w:2.2},canopy:1.4,
+    extra(c,e,y){
+      const p=e.at,L=e.len;
+      for(const d of [.38,-9.6])
+        c.face([p(-.3,y,d),p(L+.3,y,d),p(L+.3,y+1.85,-4.6),p(-.3,y+1.85,-4.6)],'#736e68','metal');
+      for(const u of [0,L]){
+        const peak=p(u,y+1.85,-4.6);
+        c.face([p(u,y,0),p(u,y,-9.25),peak,peak],'#d2ad9d','brick');
+      }
+      ledge(e,-.31,L+.31,y-.12,.15,.42,'#d2cdc2');
+      for(const f of [.2,.45,.7,.91]){
+        const u=L*f;
+        e.box(u,y+.22,-.85,1.18,.67,1.15,'#bfbcb4','metal');
+        e.quad(u-.49,u+.49,y+.32,y+.82,-.81,'#3e4042','glass');
+        e.box(u,y+.89,-.69,1.4,.13,1.58,'#514e49','metal');
+      }
+      for(const f of [.24,.51,.76])condenser(e,L*f,3.95);
+      for(const f of [.025,.255,.535,.96])e.box(L*f,.08,.22,.105,y-.08,.12,'#d7d4d0','metal');
+    }});
   // KISTI 정문 경비실, 쪽문 경비실: 1층, 사방 창, 처마(추정).
   // 벽색은 거리뷰 판독(정문 경비실 wall 3 짙은 회색, 쪽문 경비실 wall 18 회갈색)을 따른다.
   for (const [osm, name, az, wall, front] of [['1526849364', 'KISTI 정문 경비실', 325, '#6f6e6f', [-125.30, 720.50, -116.80, 714.50]], ['1526849360', '쪽문 경비실', 241, '#9f9b85', [-196.40, 649.40, -199.20, 644.40]]])
