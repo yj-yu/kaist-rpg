@@ -1583,18 +1583,19 @@
         // return glazing and the handle clear of the recessed entrance.
         // Shallow folded fabric. Vary pleat depth rather than painting
         // alternating stripes across the glass. The hidden hem is estimated.
-        const fold=i=>5.12+2.26*i/24;
+        // Avoid a repeating four-tone stripe across the observed
+        // curtain. Vary inferred pleat spacing, and let the folded
+        // normals shade the cloth under the fixed top rail.
         const pleat=(i,y)=>{
           const drop=(3.27-y)/3.1, fullness=Math.sin(i*Math.PI/24);
-          return P(fold(i)+.034*fullness*drop*Math.sin(i*.83),y,
-            -.221+(i%2?1:-1)*(.022+.012*drop)+.021*drop*Math.cos(i*.93));
+          const gather=.019*Math.sin(i*1.15)+.028*drop*Math.sin(i*.83);
+          return P(5.12+2.26*i/24+fullness*gather,y,
+            -.221+(i%2?1:-1)*(.014+.009*drop)+.016*drop*Math.cos(i*.93));
         };
-        // Shade the gathered header under the rail. The slight flare
-        // towards the hem and the spacing of the pleats are inferred.
         for(let i=0;i<24;i++){
           const strip=(a,b,col)=>e.c.face([pleat(i,a),pleat(i+1,a),pleat(i+1,b),pleat(i,b)],col,'paint');
-          strip(.17,3.07,['#a19b92','#b0a99c','#999389','#a9a196'][i%4]);
-          strip(3.07,3.27,i%2?'#8c867f':'#817b73');
+          strip(.17,3.07,'#a69f94');
+          strip(3.07,3.27,'#87817a');
         }
         e.c.shopGlass?.([P(5.12,.17,.014),P(7.38,.17,.014),P(7.38,H,.014),P(5.12,H,.014)]);
         for(const u of [5.12,6.21,7.33])e.quad(...span(u,u+.042),0,H,.032,'#494442','metal');
@@ -1604,9 +1605,21 @@
         for(const y of [.04,2.89])e.c.face([P(hinge,y,.05),P(tip,y,.86),P(tip,y+.05,.86),P(hinge,y+.05,.05)],'#383733','metal');
         for(const [u,d] of [[hinge,.05],[tip,.86]])e.box(U(u),.04,d,.04,2.9,.05,'#383733','metal');
         // Mount the pull on the angled glass with two short standoffs.
-        const grip=tip-.09, depth=.86-.81*.09/(tip-hinge);
-        for(const y of [.95,1.55])e.box(U(grip),y,depth+.07,.03,.03,.09,'#595045','metal');
-        e.box(U(grip),.91,depth+.082,.035,.72,.035,'#887a67','metal');
+        // Work in the door plane. The old wall-normal standoffs
+        // stopped short of the angled pane. Hardware sizes are inferred.
+        const length=Math.hypot(tip-hinge,.81),du=(tip-hinge)/length,dd=.81/length;
+        const pull=(s,y,out)=>P(tip+(s-.14)*du-out*dd,y,.86+(s-.14)*dd+out*du);
+        for(const y of [.95,1.55]){
+          for(const s of [-.016,.016])
+            e.c.face([pull(s,y,0),pull(s,y+.031,0),pull(s,y+.031,.076),pull(s,y,.076)],'#595045','metal');
+          for(const h of [y,y+.031])
+            e.c.face([pull(-.016,h,0),pull(.016,h,0),pull(.016,h,.076),pull(-.016,h,.076)],'#887a67','metal');
+        }
+        const profile=[[-.018,.076],[.018,.076],[.018,.112],[-.018,.112]];
+        const handle=(i,y)=>pull(profile[i%4][0],y,profile[i%4][1]);
+        for(let j=0;j<4;j++)
+          e.c.face([handle(j,.91),handle(j+1,.91),handle(j+1,1.63),handle(j,1.63)],j===2?'#baa687':'#786a59','metal');
+        for(const y of [.91,1.63])e.c.face(profile.map((_,i)=>handle(i,y)),'#91816a','metal');
         // A thin sill seals the curtain bay. Estimate the bottom rail
         // and end shoes on the recessed gate without blocking the drive.
         ledge(e,...span(5.1,7.4),.08,.086,.107,'#716d67',true);
@@ -1689,14 +1702,28 @@
             for(const u of [a,(a+b)/2,b])e.quad(...span(u-.029,u+.029),y+lo*g.st,y+hi*g.st,.03,'#393438','metal');
             for(const h of [lo,hi])e.quad(...span(a,b),y+h*g.st-.035,y+h*g.st+.035,.03,'#393438','metal');
           }
-          for(const h of [1.05,1.58])e.quad(...span(3.8,5.71),y+h,y+h+.045,.13,'#2a292e','metal');
+          // Fold the upper rail back to the jambs. Hidden anchor
+          // dimensions are estimated from the existing railing span.
+          for(const h of [1.05,1.58]){
+            e.quad(...span(3.8,5.71),y+h,y+h+.045,.13,'#2a292e','metal');
+            for(const u of [3.8,5.71]){
+              const end=(d,v)=>P(u,y+h+v,d);
+              e.c.face([end(0,0),end(.13,0),end(.13,.045),end(0,.045)],'#454241','metal');
+            }
+          }
+          e.quad(...span(3.8,5.71),y+1.614,y+1.631,.136,'#938b82','metal');
+          ledge(e,...span(3.76,5.77),y+.91,.081,.18,'#775d56',true);
           for(let i=0;i<=14;i++){
             const t=3.81+i*.134;
             e.quad(...span(t,t+.022),y+1.05,y+1.62,.131,'#343137','metal');
           }
         }
         e.box(U(4.65),.06,.49,.78,.51,.4,'#d1cbc3','metal');
-        for(let i=0;i<8;i++)e.quad(...span(4.34,4.87),.12+i*.05,.141+i*.05,.5,'#756e69','metal');
+        // Estimated service hatch and isolated feet under the unit.
+        e.quad(...span(4.91,5),.11,.51,.505,'#a39990','metal');
+        for(const u of [4.42,4.88])e.box(U(u),0,.463,.094,.063,.29,'#575451','metal');
+        e.quad(...span(4.31,4.89),.092,.523,.495,'#534f4b','metal');
+        for(let i=0;i<8;i++)e.quad(...span(4.34,4.87),.12+i*.05,.141+i*.05,.5,'#b2aba1','metal');
       }});
   // 어은로42번길 21-16. The tan stone, green Sand Brunch fascia, white
   // 두발네발 fascia and broad upper windows are observed. The glass corner
