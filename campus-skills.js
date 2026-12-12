@@ -43,6 +43,7 @@
     const has = id => !!S.learned[id];
     function bonus(key) { let b = 0; for (const s of SKILLS) if (S.learned[s.id] && s.fx[key]) b += s.fx[key]; return b; }
     function gain(k, n) {
+      const mul = K.statBonus?.(k) || 0; if (mul && n > 0) n = Math.max(1, Math.round(n * (1 + mul))); // 전공(campus-major.js) 등
       const lv0 = statLv(k); S.st[k] = (S.st[k] || 0) + n; save();
       const lv = statLv(k);
       if (lv > lv0) { K.toast?.(`${STATS[k][0]} ` + L(`${STATS[k][1][0]} ${lv}단계!`, `${STATS[k][1][1]} level ${lv}!`) + (SKILLS.some(s => s.k === k && s.need === lv) ? L(" 새 스킬을 배울 수 있어요 (📊)", " A new skill is available (📊)") : "")); K.emit("statUp", { k, lv }); }
