@@ -34,6 +34,7 @@
     roomVisit: () => { add("social", 20); add("fun", 10); note("🛏️", "친구가 내 방에 놀러 왔다.", "A friend came over to my room."); },
     escapeDone: e => { add("fun", 20); add("energy", -8); note("🗝️", e?.out ? "방탈출 미궁을 빠져나왔다." : "방탈출 미궁에서 손전등이 꺼졌다.", e?.out ? "Escaped the maze." : "My flashlight died in the maze."); },
     hometownVisit: e => { if (!e?.done) return; add("fun", 25); add("social", 30); add("energy", -15); note("🚆", "고향 친구를 배웅했다. 오늘 하루가 짧았다.", "Saw my hometown friend off. The day flew by."); },
+    mt: () => { add("fun", 40); add("social", 50); add("energy", -25); note("🏕️", "친구들과 MT를 다녀왔다. 목은 쉬었는데 마음은 꽉 찼다.", "Back from MT with friends. Voice gone, heart full."); },
     sportsDay: e => { add("fun", 25); add("social", 15); add("energy", -30); add("clean", -20); note("🏅", e?.win ? "학과 리그에서 이겼다! 목이 다 쉬었다." : "학과 리그에서 졌다. 다리는 후들거려도 재밌었다.", e?.win ? "Won the department league match! Voice is gone." : "Lost the league match. Legs shaking, but fun."); },
     volunteer: e => { add("fun", 10); add("social", 20); add("energy", -20); add("hunger", -10); note("🤲", "봉사를 다녀왔다. 몸은 고단한데 마음이 따뜻하다.", "Back from volunteering. Tired body, warm heart."); },
     baseball: e => { add("fun", 30); add("social", 10); add("energy", -10); note("⚾", e?.win ? "야구장에서 홈팀이 이겼다!" : "야구장에 다녀왔다. 졌지만 재밌었다.", e?.win ? "The home team won at the ballpark!" : "Went to a ball game. Lost, but fun."); },

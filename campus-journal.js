@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const mtripj = K.mt?.state; if (mtripj?.n) out.push(["🏕️", L("MT", "MT trips"), L(`${mtripj.n}번`, `${mtripj.n} trips`), null]);
       const schj = K.scholarship?.state; if (schj?.total) out.push(["🏅", L("장학금", "Scholarships"), L(`${schj.total.toLocaleString()}원`, `₩${schj.total.toLocaleString()}`), null]);
       const ccj = K.cityCase?.state; if (ccj?.solved) out.push(["🔍", L("시내 사건", "City cases"), L(`${ccj.solved}/4 해결, 한 번에 ${ccj.first}`, `${ccj.solved}/4 solved, ${ccj.first} first try`), null]);
       const shj = K.secondhand?.state; if (shj?.sold) out.push(["🥕", L("중고 직거래", "Secondhand deals"), L(`${shj.sold}번, ${shj.earned.toLocaleString()}원, 매너 ${shj.temp.toFixed(1)}도`, `${shj.sold} sales, ₩${shj.earned.toLocaleString()}, manner ${shj.temp.toFixed(1)}°`), null]);

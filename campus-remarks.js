@@ -50,3 +50,7 @@
 (K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   (K.remarkHooks = K.remarkHooks || []).push(id => { const v = K.sportsDay?.state?.last, d = K.clock?.day ?? 0; if (!v || !v.mates?.includes(id) || d - v.day > 7) return null; return v.win ? L("토요일 경기 아직도 생각나. 마지막에 네가 한 거 진짜 멋있었어.", "I keep replaying Saturday's match. That last bit you did was amazing.") : L("토요일엔 졌지만 다음 주엔 이긴다. 나 요즘 아침에 뛰어.", "We lost Saturday, but next week's ours. I've started running mornings."); });
 })(window.KRPG);
+// MT 밤에 이야기 나눈 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  (K.remarkHooks = K.remarkHooks || []).push(id => { const m = K.mt?.state?.last, d = K.clock?.day ?? 0; if (!m || m.talk !== id || d - m.day > 14) return null; return L("MT 날 밤에 한 이야기, 아무한테도 안 했지? 고마워. 덕분에 좀 가벼워졌어.", "What I said that night at MT, you kept it to yourself, right? Thanks. I feel lighter."); });
+})(window.KRPG);
