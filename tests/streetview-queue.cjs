@@ -190,3 +190,25 @@ test("clear ray scores retain their original previews and get separate private e
     assert.deepEqual(read(path.join(folder,"manifest.json")),[primary]);
   }
 });
+
+test("supplemental road stations stay separate from the reference poses",()=>{
+  const {shops}=require("../tools/streetview/cap.js");
+  const {alternateStation}=require("../tools/streetview/project.cjs");
+  const targets=shops(true);
+  for(const [osm,road,index,x,z] of [
+    ["8cc4e6d4-b093-42b6-8990-bc6618076f88","대학로159번길",9,-886.2,816.1],
+    [492589301,"어은로48번길",1,-341,731.5]
+  ]){
+    const t=targets.find(s=>s.osm===osm);
+    const snapshot=JSON.stringify(t);
+    const unusable=[{x:t.x,z:t.z},{x:t.x+100,z:t.z}];
+    assert.equal(alternateStation(t,unusable),null);
+    const result=alternateStation(t,[...unusable,{road,index,x,z}]);
+    assert.equal(result.kind,"map-estimate");
+    assert.equal(result.excludeFromVerifiedComparison,true);
+    assert.equal(result.road,road);
+    assert.equal(result.index,index);
+    assert(result.wallFraction>=.5);
+    assert.equal(JSON.stringify(t),snapshot);
+  }
+});

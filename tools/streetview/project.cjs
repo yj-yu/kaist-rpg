@@ -98,7 +98,39 @@ propose.detail=function(r,primary,section,visible){
   return job;
 };
 module.exports=propose;
-function forecast(){
+// Secondary survey suggestions only. Never replace a capture or the
+// fixed benchmark pose. Search known road stations, not arbitrary offsets.
+function alternateStation(t,stations){
+  const {gameView,frameWall}=require("./cap.js");
+  const {sightline,visibility}=require("./review-batch.cjs");
+  const distance=p=>Math.hypot(p.x-t.mid[0],p.z-t.mid[1]);
+  const nearby=stations.filter(p=>distance(p)<=45&&Math.hypot(p.x-t.x,p.z-t.z)>1)
+    .sort((a,b)=>distance(a)-distance(b)).slice(0,8);
+  let best=null;
+  for(const {x,z,road,index} of nearby){
+    const {pan:bearing,tilt:pitch,fov}=frameWall(t,x,z);
+    const camera=gameView({...t,x,z,bearing,pitch,fov,kind:"map-estimate"});
+    const visible=sightline(camera);
+    if(visibility(camera,null,visible)!==11||visible.blockedSpans()?.length!==0)continue;
+    const job=propose(camera);
+    if(!job||job.estimated.wallFraction<.5)continue;
+    if(!best||best.wallFraction<job.estimated.wallFraction){
+      best={road,index,x,z,bearing,pitch,horizontalFov:fov,wallFraction:job.estimated.wallFraction,
+        kind:"map-estimate",excludeFromVerifiedComparison:true};
+    }
+  }
+  return best;
+}
+propose.alternateStation=alternateStation;
+function forecast(alternates=false){
+  const stations=[];
+  if(alternates){
+    const context={window:{}};
+    require("node:vm").runInNewContext(fs.readFileSync(path.join(__dirname,"../../district-road-survey.js"),"utf8"),context);
+    for(const [road,rows] of Object.entries(context.window.KaistDistrictRoadSurvey.streets)){
+      rows.forEach(([x,z],index)=>stations.push({road,index,x,z}));
+    }
+  }
   const {shops,gameView,frameWall}=require("./cap.js");
   const {visibility,sightline}=require("./review-batch.cjs");
   const rows=shops(true).map(t=>{
@@ -107,14 +139,17 @@ function forecast(){
     const visible=sightline(r),primary=propose(r);
     const section=propose.section(r,primary,visible);
     const detail=propose.detail(r,primary,section,visible);
-    return {osm:t.osm,district:t.district,road:t.road,stationKnown:t.stationKnown,
+    const row={osm:t.osm,district:t.district,road:t.road,stationKnown:t.stationKnown,
       rays:visibility(r,null,visible),cropRays:primary?visibility(r,primary.estimated.rect,visible):null,
       primary:primary?.estimated.rect??null,manualSection:section?.estimated.rect??null,detailSection:detail?.estimated.rect??null};
+    if(alternates&&(!primary||row.rays<8||row.cropRays<8))
+      row.alternate=alternateStation(t,stations);
+    return row;
   });
   return {kind:"map-estimate",excludeFromVerifiedComparison:true,rows};
 }
 if(require.main===module&&process.argv[2]==="--estimate"){
-  console.log(JSON.stringify(forecast()));
+  console.log(JSON.stringify(forecast(process.argv.includes("--alternates"))));
 }else if(require.main===module){
   const dir=process.argv[2],{shots}=JSON.parse(fs.readFileSync(path.join(dir,"summary.json")));
   const jobs=shots.map(propose).filter(Boolean);
