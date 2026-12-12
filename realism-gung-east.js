@@ -1387,6 +1387,7 @@
         block(e,V(e,u),.075,.122,.046,2.01,.15,'#434345','metal');
       for(const [row,y] of [.23,.87,1.51].entries()){
         block(e,V(e,.5035),y-.06,.129,.319*e.len,.055,.21,'#414044','metal');
+        plate(.344,.663,y-.024,.014,'#a29b8c',.133);
         for(let j=0;j<5;j++){
           // Mix the column before the suffix: adjacent FNV inputs differing
           // only in the last digit gave almost identical silhouettes.
@@ -1396,12 +1397,25 @@
             ['#bf8841','#dba456','#d09a52'][(j+row)%3]);
           plate(u+.028,u+.033,y,top-y,'#b3844f',front+.004);
           plate(u+.002,u+.059,top-.03,.022,'#ab783d',front+.005);
+          // Wrap the seam over the lid and add an inset grip to
+          // some cartons. Exact packing details are inferred.
+          const lid=(f,d)=>e.at(V(e,f),top+.003,d);
+          e.c.face([lid(u+.028,front),lid(u+.033,front),lid(u+.033,front-.146),lid(u+.028,front-.146)],'#d8ad6e','paint');
+          plate(u+.002,u+.0036,y+.008,top-y-.04,'#ebbd7a',front+.003);
+          if((j+row)%3===1){
+            plate(u+.042,u+.054,y+.145,.077,'#815634',front+.005);
+            plate(u+.044,u+.052,y+.157,.054,'#b88953',front+.008);
+          }
           if(j%2===0 || seed>.7){
             plate(u+.004,u+.018,y+.09,.094,'#e1d3b1',front+.006);
             for(const dy of [.102,.134])plate(u+.006,u+.015,y+dy,.012,'#887765',front+.009);
           }
         }
       }
+      // A restrained reflection across the frosted stair door. The
+      // transom, lettering and the pull all project in front of this pane.
+      e.c.shopGlass?.([e.at(V(e,.247),.14,.068),e.at(V(e,.025),.14,.068),
+        e.at(V(e,.025),2.18,.068),e.at(V(e,.247),2.18,.068)]);
       // Align the stair door pull with the middle leaf, below the text.
       for(const h of [.76,1.27])block(e,V(e,.202),h,.17,.036,.038,.105,'#766d61','metal');
       block(e,V(e,.202),.72,.19,.042,.64,.041,'#c6bca9','metal');
@@ -1455,10 +1469,33 @@
         e.c.shopGlass?.([e.at(u-.96,y,.07),e.at(u+.96,y,.07),e.at(u+.96,y+h,.07),e.at(u-.96,y+h,.07)]);
         block(e,u,y-.11,.14,2.16,.09,.16,'#8e7974','stone');
       }
+      // Inferred brick rowlocks above the two mapped openings.
+      // The sloped metal cap runs out beyond both ends of the sill.
+      for(const [y,h] of [[3.89,2.06],[8.18,1.87]]){
+        const u=e.len-7.53,lintel=y+h+.083;
+        e.quad(u-1.125,u+1.125,lintel,lintel+.192,.014,'#92776b','stone');
+        for(let i=0;i<25;i++){
+          const start=u-1.125+i*.09;
+          e.quad(start+.004,start+.086,lintel+.006,lintel+.185,.024,
+            ['#895f50','#7d594f','#83594c','#906354'][(i*7+Math.floor(i/4))%4],'paint');
+        }
+        const cap=(side,d)=>e.at(u+1.12*side,y-.032-(d-.14)*.23,d);
+        e.c.face([cap(-1,.14),cap(1,.14),cap(1,.25),cap(-1,.25)],'#aaa19b','metal');
+        e.quad(u-1.12,u+1.12,y-.098,y-.0573,.25,'#70645d','metal');
+        e.quad(u-1.04,u+1.04,y-.17,y-.108,.014,'#6c5148','paint');
+      }
       const gate=e.len-2.46;
       e.quad(gate-1.09,gate+1.09,0,3.03,.04,'#292528','paint');
       for(let j=-6;j<=6;j++)e.quad(gate+j*.16-.015,gate+j*.16+.015,0,3,.11,'#97918b','metal');
       for(const y of [.29,2.4,2.96])e.quad(gate-1.1,gate+1.1,y,y+.054,.12,'#9f9389','metal');
+      // Recessed gate frame with hinge knuckles and a lintel.
+      block(e,gate,3.015,.177,2.29,.088,.19,'#70625b','metal');
+      for(const side of [-1,1]){
+        const x=gate+side*1.064;
+        block(e,x,.04,.168,.076,2.975,.17,'#665957','metal');
+        for(const h of [.46,2.34])
+          block(e,x-side*.05,h,.187,.059,.137,.085,'#a79c8f','metal');
+      }
       for(const u of [5.64,9.59]){
         block(e,e.len-u,1.18,.075,.89,.31,.06,'#c74c36');
         text(e,'주차금지',e.len-u,1.36,.76,.14,'#ffd985',null,.09);
