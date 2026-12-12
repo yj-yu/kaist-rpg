@@ -1,7 +1,8 @@
 // Estimate visible wall rectangles from a calibrated camera. No guessed fill.
 const fs=require("node:fs"),path=require("node:path");
 const buildings=new Map(require("../../content/districts/map.json").b.map(b=>[b.osm,b]));
-function propose(r){
+function propose(r){return fit(r);}
+function fit(r,visible){
   const {osm,edge,eye,height,width,x,z}=r;
   if(r.fovAxis!=="vertical"||!edge||!buildings.has(osm))return null;
   const [right,left]=edge.map(i=>buildings.get(osm).p[i]);
@@ -31,10 +32,18 @@ function propose(r){
     }
     return {bottom,top};
   });
+  // A supplementary crop must not bridge an obstruction. Probe each
+  // grid cell at 1/4 and 3/4 width and count misses with a prefix sum.
+  const misses=[0];
+  if(visible)for(let i=0;i<steps;i++){
+    const clear=visible((i+.25)/steps)&&visible((i+.75)/steps);
+    misses.push(misses[i]+Number(!clear));
+  }
   let best=null;
   // Retain the original 40% width, 20% height and 25% area minima.
   // On ties prefer the crop nearest the centre of the building.
   for(let a=0;a<=24;a++)for(let b=steps;b>=a+16;b--){
+    if(visible&&misses[b]!==misses[a])continue;
     const bottom=Math.max(columns[a].bottom,columns[b].bottom);
     const top=Math.min(columns[a].top,columns[b].top);
     if(top-bottom<8)continue;
@@ -56,6 +65,19 @@ function propose(r){
     observed:{lat:r.lat,lon:r.lon,pan:r.bearing,tilt:r.pitch,horizontalFov:r.horizontalFov},
     estimated:{eye,height,rect:best.rect,wallFraction:best.area,occlusionChecked:false}};
 }
+// Manual review only. Never change the primary crop or its occlusion score.
+propose.section=function(r,primary=propose(r)){
+  if(!primary)return null;
+  const {sightline,visibility}=require("./review-batch.cjs");
+  const visible=sightline(r);
+  const primaryRays=visibility(r,primary.estimated.rect,visible);
+  if(primaryRays===11)return null;
+  // Projected horizontal coordinates run opposite the map edge.
+  const job=fit(r,u=>visible(1-u));
+  if(!job||visibility(r,job.estimated.rect,visible)!==11)return null;
+  Object.assign(job.estimated,{primaryRays,sectionRays:11,manualReviewOnly:true});
+  return job;
+};
 module.exports=propose;
 if(require.main===module){
   const dir=process.argv[2],{shots}=JSON.parse(fs.readFileSync(path.join(dir,"summary.json")));

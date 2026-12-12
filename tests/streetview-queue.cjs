@@ -46,3 +46,46 @@ test("a clear whole-wall score cannot conceal an obstructed crop",t=>{
       state==='candidate'?1:0);
   }
 });
+
+test('partial wall sections stay private even when all eleven section rays pass',t=>{
+  const {review,shops,gameView}=require('../tools/streetview/cap.js');
+  const {execFileSync}=require('node:child_process');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sections-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const targets=shops(true);
+  const source=execFileSync('convert',['-size','1280x720','gradient:gray-black','jpeg:-']);
+  for(const [osm,rays,state] of [['7356f033-29dd-49b7-a416-ad1148dbea8a',9,'candidate'],[492589301,7,'check-occlusion']]){
+    const target=targets.find(s=>s.osm===osm);
+    const shot={...target,panoId:'fixture',file:target.name+'.jpg'};
+    const camera=gameView(shot);
+    const file=path.join(dir,shot.file);
+    fs.writeFileSync(file,source,{flag:'wx'});
+    assert(review(shot,dir));
+    const folder=path.join(dir,'private-review');
+    const name=osm+'-'+shot.edge.join('-')+'.webp';
+    const read=f=>JSON.parse(fs.readFileSync(f,'utf8'));
+    const part=path.join(folder,'sections',name);
+    const section=read(part+'.json'),primary=read(path.join(folder,name+'.json'));
+    assert.equal(section.estimated.primaryRays,rays);
+    assert.equal(section.estimated.sectionRays,11);
+    assert.equal(section.estimated.manualReviewOnly,true);
+    assert.equal(section.estimated.occlusionChecked,false);
+    assert.equal(section.approved,false);
+    assert.equal(section.source.sha256,primary.source.sha256);
+    assert(section.estimated.wallFraction>=.25);
+    assert.notDeepEqual(section.estimated.rect,primary.estimated.rect);
+    assert.equal(fs.readFileSync(part).toString('ascii',8,12),'WEBP');
+    const mtime=fs.statSync(part).mtimeMs;
+    assert(review(shot,dir));
+    assert.equal(fs.statSync(part).mtimeMs,mtime);
+    assert.deepEqual(fs.readFileSync(file),source);
+    const q=createReview(dir,[shot]);
+    q.update(camera);
+    assert.deepEqual(q.save(),{[state]:1});
+    assert.deepEqual(read(path.join(folder,'manifest.json')),rays<8?[]:[primary]);
+    fs.appendFileSync(file,'fixture changed');
+    q.update(camera);
+    assert.deepEqual(q.save(),{'check-source':1});
+    assert.deepEqual(read(path.join(folder,'manifest.json')),[]);
+  }
+});

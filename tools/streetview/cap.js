@@ -150,17 +150,30 @@ async function retrySdk(capture,wait=ms=>new Promise(resolve=>setTimeout(resolve
 }
 module.exports.retrySdk=retrySdk;
 function review(record,out){
-  const job=require("./project.cjs")(gameView(record));
+  const project=require("./project.cjs"), camera=gameView(record);
+  const job=project(camera);
   if(!job)return false;
   const dir=path.join(out,"private-review");
-  fs.mkdirSync(dir,{recursive:true});
-  const {record:wall,bake}=require("../rectify-street.cjs").prepare(job,out);
-  const meta=path.join(dir,wall.filename+".json");
-  if(fs.existsSync(meta))return true;
-  fs.writeFileSync(path.join(dir,wall.filename),bake(),{flag:"wx"});
-  fs.writeFileSync(meta,JSON.stringify(wall),{flag:"wx"});
+  function saveWall(input,folder){
+    fs.mkdirSync(folder,{recursive:true});
+    const {record:wall,bake}=require("../rectify-street.cjs").prepare(input,out);
+    const file=path.join(folder,wall.filename),meta=file+".json";
+    if(fs.existsSync(meta)){
+      const previous=JSON.parse(fs.readFileSync(meta,"utf8"));
+      if(!fs.existsSync(file)||previous.source?.sha256!==wall.source.sha256||
+          previous.source.origin!==wall.source.origin)throw Error("Review source changed");
+      return;
+    }
+    fs.writeFileSync(file,bake(),{flag:"wx"});
+    fs.writeFileSync(meta,JSON.stringify(wall),{flag:"wx"});
+  }
+  saveWall(job,dir);
+  // A second, less obstructed view stays outside the preview manifest.
+  const section=project.section(camera,job);
+  if(section)saveWall(section,path.join(dir,"sections"));
   return true;
 }
+module.exports.review=review;
 async function main(){
   const [mode="shops",out="data/raw/naver-"+mode]=process.argv.slice(2);
   if(!["shops","rodeo","gung","eoeun","remaining"].includes(mode))throw Error("Unknown mode");

@@ -79,3 +79,9 @@ node tools/streetview/paired-views.cjs --compare /tmp/photo-before /tmp/photo-af
 node tools/streetview/paired-views.cjs --estimate --walk > /tmp/street-walk.json
 GFX=high STILL=1 NAVER_VIEWS=/tmp/street-walk.json node tests/run.js tests/district-survey-views.js /tmp/street-walk-before
 ```
+
+### 부분 가림이 있는 외벽
+
+remaining 수집기는 기본 투영 영역에 대한 지도 시선 11개 중 하나라도 막히면 보조 영역을 찾는다. 벽을 가로 40칸으로 나누고 각 칸 너비의 1/4과 3/4 지점에서 지도상 시선을 검사한다. 연속으로 통과한 칸 안에서 기존 면적, 폭, 높이와 모서리 기준을 만족하는 사각형을 찾고 별도 시선 11개가 모두 통과해야 한다.
+
+보조 결과는 private-review/sections에 저장한다. 기존 원본과 기본 투영을 그대로 두며, 보조 영역은 자동 미리보기와 사진 평가에 들어가지 않는다. manualReviewOnly가 참이고 occlusionChecked와 approved가 모두 거짓이다. 나무, 차량, 보행자와 공사 가림은 사람이 원본을 대조해야 한다. 기본 결과의 원본 해시 또는 파노라마 ID가 다르면 check-source로 표시하고 미리보기에서 보류한다.
