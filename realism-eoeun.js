@@ -1314,25 +1314,42 @@
   // November 2026. The side returns and interiors remain estimates.
   // 어은로48번길 18, 3riVEZttX_D-F9H5daMQMQ. The projecting frame
   // ends near 4.83 m. The dark passage and uppermost bays are inferred.
-  observedShop(484476106,'#da8977',[
+  observedShop(484476106,'#ce8176',[
     ['s',.08,4.85,'EAT-TEN',false,null,null,.24],
-    ['l',5.32,7.98]],[[.04,.48,.55,.91],[1.83,2.72,.55,.88],[3.83,5.68,.35,.85]],
-    {gh:3.01,fin:'brick',base:'#b66958',glass:'#485577',pane:.92,
+    ['x',5.32,8.39]],[[.04,.48,.55,.91],[1.83,2.72,.55,.88],[3.83,5.68,.35,.85]],
+    {gh:3.66,fin:'brick',base:'#b66958',glass:'#485577',pane:.92,
       extra({e,U,span},g){
-        e.box(U(2.65),2.69,.32,5.3,.21,.36,'#524849','metal');
-        e.box(U(4.9),3.02,.13,.82,.24,.16,'#29272b','paint');
-        e.sign('GLAD Eoeun',U(4.9),3.14,.68,.15,{paper:null,ink:'#f4eee6'},.15);
+        e.box(U(2.65),3.34,.32,5.3,.21,.36,'#524849','metal');
+        e.box(U(4.9),3.67,.13,.82,.24,.16,'#29272b','paint');
+        e.sign('GLAD Eoeun',U(4.9),3.79,.68,.15,{paper:null,ink:'#f4eee6'},.15);
         // Circular projecting badge and shallow door canopy.
-        const center=U(2.63), disc=(a,r)=>e.at(center+r*Math.cos(a),3.52+r*Math.sin(a),.16);
+        const center=U(2.51), disc=(a,r)=>e.at(center+r*Math.cos(a),4.17+r*Math.sin(a),.16);
         for(let i=0;i<16;i++)e.c.face([disc(0,0),disc(i*Math.PI/8,.38),disc((i+1)*Math.PI/8,.38)],'#eee3db','paint');
-        e.sign('一点',center,3.58,.48,.28,{paper:null,ink:'#923b3f'},.17);
-        e.sign('EAT-TEN',center,3.35,.39,.096,{paper:null,ink:'#493936'},.17);
+        e.sign('一点',center,4.23,.48,.28,{paper:null,ink:'#923b3f'},.17);
+        e.sign('EAT-TEN',center,4,.39,.096,{paper:null,ink:'#493936'},.17);
         const [a,b]=span(.1,1.22);
-        e.c.face([e.at(a,2.66,.03),e.at(b,2.66,.03),e.at(b,2.45,.74),e.at(a,2.45,.74)],'#dfd6c3','paint');
+        e.c.face([e.at(a,3.31,.03),e.at(b,3.31,.03),e.at(b,3.1,.74),e.at(a,3.1,.74)],'#dfd6c3','paint');
         e.quad(...span(1.22,4.73),.15,.89,-.21,'#827f7a','metal');
         e.box(U(3.74),.19,.07,1.07,.68,.11,'#e1ddce','paint');
         e.sign('EAT-TEN',U(3.74),.55,.88,.24,{paper:null,ink:'#813f3e'},.09);
+        // Open passage visible to the right of the brick pier. Its far
+        // end, ceiling depth and floor grade are inferred from one view.
+        const P=(u,y,d)=>e.at(U(u),y,d);
+        const L=5.32,R=8.39,H=3.25,D=-3.3;
+        e.quad(...span(L,R),H,g.gh,0,'#b66958','brick');
+        e.quad(...span(L,R),0,H,D,'#46444a','paint');
+        for(const u of [L,R])e.c.face([P(u,0,0),P(u,H,0),P(u,H,D),P(u,0,D)],'#787477','stone');
+        for(const y of [0,H])e.c.face([P(L,y,0),P(R,y,0),P(R,y,D),P(L,y,D)],y?'#514e51':'#908b86','stone');
+        ledge(e,...span(.01,7.1),3.48,.065,.29,'#504d55');
+        e.sign('18',U(5.09),2.72,.24,.21,{paper:'#273660',ink:'#ffffff'},.06);
+        e.box(U(5.86),.03,.27,.81,1.27,.09,'#635b5c','metal');
+        e.quad(...span(5.48,6.24),.1,1.24,.28,'#e3d9d4','paint');
+        e.sign('EAT-TEN',U(5.86),1.03,.69,.12,{paper:null,ink:'#463634'},.29);
         for(const y of [g.gh,g.gh+g.st]){
+          for(const [a,b,lo,hi] of [[1.83,2.72,.55,.88],[3.83,5.68,.35,.85]]){
+            for(const u of [a,(a+b)/2,b])e.quad(...span(u-.029,u+.029),y+lo*g.st,y+hi*g.st,.03,'#393438','metal');
+            for(const h of [lo,hi])e.quad(...span(a,b),y+h*g.st-.035,y+h*g.st+.035,.03,'#393438','metal');
+          }
           for(const h of [1.05,1.58])e.quad(...span(3.8,5.71),y+h,y+h+.045,.13,'#2a292e','metal');
           for(let i=0;i<=14;i++){
             const t=3.81+i*.134;
