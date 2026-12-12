@@ -46,6 +46,9 @@
       if (K.mt && (c.weekday === 5 || c.weekday === 6) && K.mt.state.sem !== Math.floor(d / 28)) out.push({ ic: "🏕️", t: L("MT 떠날 수 있는 날 15~21시", "MT trip possible 15:00-21:00"), h: 15 });
       { const lx = K.langEx?.state; if (lx && !lx.done && lx.n > 0 && lx.n < 8 && d - lx.day >= 2 && (d - lx.day) % 2 === 0) out.push({ ic: "🌍", t: L("엘리와 언어 교환 17~21시, N11", "Language exchange with Elli 17:00-21:00, N11"), h: 17 }); }
       { const v = k <= 1 && K.volunteer?.siteOn?.(d); if (v) out.push({ ic: v.ic, t: L(`봉사: ${v.n[0]}`, `Volunteer: ${v.n[1]}`), h: 9 }); }
+      if (K.flea && c.weekday === 0) out.push({ ic: "🧺", t: L("호수공원 플리마켓 11~17시, 도안", "Lake park flea market 11:00-17:00, Doan"), h: 11 });
+      { const hw = K.housewarm?.state?.pend; if (hw && hw.day === d) out.push({ ic: "🏠", t: L(`${nm(hw.id)} 집들이 18~22시`, `${nm(hw.id)}'s housewarming 18:00-22:00`), h: 18 }); }
+      { const cp = K.cupid?.state?.cur; if (cp && cp.step === 3 && (cp.date === d || cp.date + 1 === d)) out.push({ ic: "💘", t: L(`${nm(cp.a)}, ${nm(cp.b)} 약속 19~22시`, `${nm(cp.a)} and ${nm(cp.b)} meet 19:00-22:00`), h: 19 }); }
       return out.sort((a, b) => a.h - b.h);
     }
     // 창
