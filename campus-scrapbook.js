@@ -50,6 +50,7 @@
     on("terminalBye", e => ["🧳", e.liked ? "고향 가는 친구를 터미널에서 배웅했다. 간식을 딱 맞혔다." : "고향 가는 친구를 터미널에서 배웅했다.", e.liked ? "Saw a friend off at the terminal. Nailed their favorite snack." : "Saw a friend off at the terminal."]);
     on("sundayFC", e => ["⚽", e.win ? `관평 조기축구 승부차기에서 ${e.me} : ${e.them}로 이겼다. 해장국이 꿀맛.` : `관평 조기축구 승부차기에서 ${e.me} : ${e.them}로 졌다. 해장국은 아저씨들이 샀다.`, e.win ? `Won the Gwanpyeong Sunday shootout ${e.me} : ${e.them}. The soup tasted great.` : `Lost the Gwanpyeong Sunday shootout ${e.me} : ${e.them}. The uncles bought soup.`]);
     on("pickup", e => e.how === "fetch" ? ["🌙", "막차 놓친 친구를 데리러 한밤에 시내까지 갔다.", "Went into town at midnight to pick up a friend who missed the last bus."] : null);
+    on("farm", e => e.act === "harvest" && (K.farm?.state?.harvests || 0) === 1 ? ["🥬", "보문산 아래 텃밭에서 처음으로 내 손으로 기른 채소를 거뒀다.", "Harvested the first vegetables I ever grew, in my plot below Bomunsan."] : null);
     on("arboretum", e => e.first && (e.n === 1 || e.all) ? ["🌷", e.all ? "한밭수목원 사계절 꽃 열두 가지를 다 찍었다." : "한밭수목원에서 처음으로 꽃 사진을 제대로 찍었다.", e.all ? "Photographed all twelve seasonal plants at Hanbat Arboretum." : "Took my first proper flower photo at Hanbat Arboretum."] : null);
     on("rollingPaper", e => ["📜", `종강 날 친구 ${e.n}명이 롤링페이퍼를 써 줬다.`, `On the last day of term, ${e.n} friends wrote me a rolling paper.`]);
     on("interviewResult", e => e.pass ? ["💼", `면접 연습을 도와준 ${K.specials?.info?.(e.id)?.name || "친구"}, 합격 소식을 보냈다.`, `${K.specials?.info?.(e.id)?.name || "A friend"} I coached got the job.`] : null);

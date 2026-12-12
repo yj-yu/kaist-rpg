@@ -99,6 +99,7 @@
     ["terminal1", "u", ["배웅 전문", "Send-off Specialist"], ["터미널 배웅에서 친구가 좋아하는 간식을 세 번 맞히기", "Pick a friend's favorite snack at three terminal send-offs"], "terminalLiked", 3],
     ["sundayfc1", "c", ["새벽 FC 회원", "Dawn FC Member"], ["관평 조기축구에 세 번 나가 형광 조끼 받기", "Play three Sunday shootouts in Gwanpyeong and earn the neon vest"], "fcMember", 1],
     ["pickup1", "r", ["한밤의 구조대", "Midnight Rescue"], ["막차 놓친 친구를 데리러 가기", "Pick up a friend who missed the last bus"], "pickups", 1],
+    ["farm3", "r", ["주말 농부", "Weekend Farmer"], ["텃밭에서 세 번 거두기", "Harvest your plot three times"], "farmHarvests", 3],
     ["arbo6", "r", ["꽃 사진가", "Flower Photographer"], ["수목원 꽃 도감 여섯 칸 채우기", "Log six plants at the arboretum"], "arboLogged", 6],
     ["arbo12", "r", ["사계절 사진가", "Four-Season Photographer"], ["수목원 꽃 도감 열두 칸 다 채우기", "Log all twelve plants at the arboretum"], "arboLogged", 12],
     ["coach1", "r", ["면접 코치", "Interview Coach"], ["연습을 도와준 친구가 면접에 붙기", "A friend you coached gets the job"], "coachPass", 1],
@@ -270,6 +271,7 @@
     K.on("rainbow", () => bump("rainbows"));
     K.on("examCare", () => bump("examCares"));
     K.on("pickup", e => { if (e?.how === "fetch") bump("pickups"); });
+    K.on("farm", e => { if (e?.act === "harvest") bump("farmHarvests"); });
     K.on("arboretum", e => { if (e?.first) bump("arboLogged"); });
     K.on("interviewResult", e => { if (e?.pass) bump("coachPass"); });
     K.on("sciFest", e => { if (e?.star) bump("sciStar"); });
