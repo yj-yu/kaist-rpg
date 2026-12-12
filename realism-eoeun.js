@@ -1319,19 +1319,33 @@
   // the two shop windows. Cars hide the sills and bottom of each column.
   {
     const front=[-211.2,733.8,-215.5,732.9];
+    const returns=[[-215.5,732.9,-224.2,738.5],[-204.9,743.5,-211.2,733.8]];
     const up={t:'rib',w:[[1.37,2.99]],s:.31,h:.71,pane:.84,glass:'#647f82'};
     const side={t:'rib',w:[[1.14,2.72],[4.6,6.21],[8.01,9.42]],s:.3,h:.73,pane:.81};
     handAt(484476111,{az:12,seed:7820,f:3,gh:4.51,st:3.28,par:1,
       wall:'#c4c5d1',fin:'stone',faces:[
         {e:front,g:[['s',.64,3.79,'Raon Bricks',false,null,null,1.1]],gw:'#514947',
           up,fl:{3:{...up,wall:'#6b6d7a'}}},
-        ...[[-215.5,732.9,-224.2,738.5],[-204.9,743.5,-211.2,733.8]].map(e=>({
+        ...returns.map(e=>({
           e,up:side,gw:'#554d4b',g:[['l',.29,3.8],['l',4.04,8.86]]} ))
       ],extra(c,g){
         const {e,U,span}=frontOf(c,front);
         e.box(U(2.2),3.32,.21,4.48,1.14,.23,'#23232e','paint');
         for(const [label,y,w,h] of [['Raon Bricks',3.82,3.54,.52],['Local Craft Beer',4.21,1.46,.14],['Tap House',3.49,.76,.11]])
           e.sign(label,U(2.2),y,w,h,{paper:null,ink:'#eeeaea'},.23);
+        // Turn the coping around both corners. Infer the condenser spacing
+        // and cable route below the left windows from the frontage review.
+        ledge(e,0,e.len,4.41,.1,.27,'#323237');
+        for(const ends of returns){
+          const side=frontOf(c,ends);
+          ledge(side.e,0,side.e.len,4.41,.1,.27,'#323237');
+          if(ends===returns[1]){
+            const edge=side.e;
+            for(const offset of [1.42,2.67])condenser(edge,side.U(edge.len-offset),g.gh+.125);
+            edge.quad(...side.span(edge.len-3.55,edge.len-.85),g.gh+.21,g.gh+.25,.084,'#83786c','metal');
+            edge.box(side.U(edge.len-3.54),g.gh+.2,.087,.058,1.36,.08,'#877f75','metal');
+          }
+        }
         // Dark tiled returns and pale wall fixtures flank the opening.
         for(const [a,b,u] of [[0,.64,.19],[3.79,e.len,4.19]]){
           for(const h of [.58,1.16,1.74,2.32,2.9])
@@ -1476,6 +1490,14 @@
         ledge(e,...span(0,8.14),4.22,.11,.42,'#ada89f');
         e.sign('정직한커피',U(5.36),3.65,1.12,.22,{paper:null,ink:'#393432'},.33);
         e.sign('Roastery Cafe',U(5.48),3.46,.73,.078,{paper:null,ink:'#393432'},.33);
+        // Simple estimated dog outline beside the lettering.
+        const outline=[[0,.13],[.05,.18],[.04,.23],[.1,.2],[.15,.14],[.28,.14],[.33,.21],
+          [.31,.12],[.3,0],[.26,0],[.24,.065],[.15,.065],[.14,0],[.1,0],[.09,.105],[0,.13]];
+        for(let i=1;i<outline.length;i++){
+          const [x,y]=outline[i-1],[a,b]=outline[i],k=.009/Math.hypot(a-x,b-y);
+          const mark=(u,h,t)=>P(6.01+u+t*k*(b-y),3.54+h-t*k*(a-x),.335);
+          e.c.face([mark(x,y,-1),mark(a,b,-1),mark(a,b,1),mark(x,y,1)],'#574d41','paint');
+        }
         e.sign('20',U(7.57),2.57,.27,.18,{paper:'#242b56',ink:'#fafafa'},.07);
         // The curtain sits behind the reflective front pane. Keep the
         // return glazing and the handle clear of the recessed entrance.
@@ -1500,8 +1522,16 @@
         e.box(U(grip),.91,depth+.082,.035,.72,.035,'#887a67','metal');
         e.quad(...span(2.78,4.72),.03,.09,.08,'#746d65','stone');
         for(const u of [2.76,5.27]){
-          e.box(U(u),2.89,.16,.06,.24,.07,'#594634','metal');
-          e.box(U(u),2.83,.19,.115,.13,.12,'#ffe2a5','paint');
+          // Estimated brass mount and frosted shade beside the cafe door.
+          // Keep the pole, fascia lettering and open drive unobstructed.
+          e.box(U(u),2.84,.062,.125,.29,.08,'#594634','metal');
+          e.box(U(u),3.025,.24,.045,.047,.21,'#645449','metal');
+          const rim=(i,r,h)=>P(u+r*Math.cos(i*Math.PI/5),h,.2+r*Math.sin(i*Math.PI/5));
+          for(let i=0;i<10;i++){
+            e.c.face([rim(i,.107,2.96),rim(i+1,.107,2.96),rim(i+1,.05,3.03),rim(i,.05,3.03)],'#705645','metal');
+            e.c.face([rim(i,.065,2.825),rim(i+1,.065,2.825),rim(i+1,.093,2.96),rim(i,.093,2.96)],'#ffdfb0','paint');
+            e.c.face([rim(i,.065,2.825),rim(i+1,.065,2.825),P(u,2.785,.2)],'#d5b997','paint');
+          }
         }
         for(const y of [g.gh,g.gh+g.st]){
           for(const [a,b,h] of [[.69,1.89,.31],[2.94,3.54,.39],[4.88,6.44,.38]]){
@@ -1761,7 +1791,8 @@
   function condenser(e,u,y){
     e.box(u,y,.48,1.08,.73,.45,'#ddd9ce','metal');
     e.box(u+.13,y+.054,.492,.64,.62,.032,'#47484b','metal');
-    for(let j=0;j<12;j++)e.box(u+.13,y+.074+j*.05,.505,.64,.014,.018,'#a6a7a7','metal');
+    // The blades sit against an opaque backing. Only their front is exposed.
+    for(let j=0;j<12;j++)e.quad(u-.19,u+.45,y+.074+j*.05,y+.088+j*.05,.505,'#a6a7a7','metal');
     for(const side of [-1,1])e.box(u+side*.38,y-.08,.54,.064,.08,.55,'#635e57','metal');
     e.box(u-.37,y+.48,.50,.18,.075,.025,'#6e8a9a','paint');
   }
