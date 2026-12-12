@@ -84,6 +84,7 @@
     ["rep1", "r", ["캠퍼스 셀럽", "Campus Celebrity"], ["평판 5단계(캠퍼스 셀럽)", "Reach reputation tier 5 (Campus Celebrity)"], "repTier", 4],
     ["drop1", "u", ["반가운 얼굴", "A Welcome Face"], ["친구가 먼저 찾아오기 10번", "Have friends drop by 10 times"], "dropBy", 10],
     ["brally1", "u", ["환승의 달인", "Transfer Master"], ["대중교통 랠리 금메달", "Win a transit rally gold medal"], "busRallyGold", 1],
+    ["esc1", "u", ["미궁의 열쇠", "Key to the Maze"], ["방탈출 미궁 단서 6개 모두 찾고 탈출", "Escape the maze with all 6 clues"], "escapePerfect", 1],
     ["tashu1", "u", ["두 바퀴 대전", "Daejeon on Two Wheels"], ["타슈로 30km 달리기", "Ride 30 km on Tashu bikes"], "tashuKm", 30],
     ["urp1", "u", ["예비 대학원생", "Grad School Bound"], ["URP 포스터 발표 하기", "Present a URP poster"], "urpPoster", 1],
     ["study1", "u", ["스터디 반장", "Study Group Leader"], ["스터디 모임 10번", "Hold 10 study groups"], "studyGroup", 10],
@@ -159,6 +160,7 @@
     K.on("roomVisit", () => bump("roomVisit"));
     K.on("studyGroup", () => bump("studyGroup"));
     K.on("urpPoster", () => bump("urpPoster"));
+    K.on("escapeDone", e => { if (e?.out && e.clues >= 6) bump("escapePerfect"); });
     K.on("tashuRide", () => setMax("tashuKm", Math.floor(K.tashu?.state?.km || 0)));
     K.on("busRally", e => { if (e?.medal === "gold") bump("busRallyGold"); });
     K.on("teamProject", e => { if (/^A/.test(e?.grade || "")) bump("teamA"); });
