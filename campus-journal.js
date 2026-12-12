@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const bsdrj = K.busDriver?.state; if (bsdrj?.ch) out.push(["🚌", L("오 기사님", "Driver Oh"), bsdrj.done ? L("마지막 운행까지 함께함", "Rode his last shift") : L(`이야기 ${bsdrj.ch}/5장`, `Chapter ${bsdrj.ch}/5`), null]);
       const sckvj = K.sickDay?.state; if (sckvj?.n) out.push(["🤒", L("병문안", "Sick visits"), L(`${sckvj.n}번`, `${sckvj.n} visits`), null]);
       const lstbj = K.lastBus?.state; if (lstbj?.n || lstbj?.taxi) out.push(["🌙", L("막차 놓친 밤", "Missed last buses"), L(`찜질방 ${lstbj.sauna}, 친구 집 ${lstbj.crash}, 산책 ${lstbj.walk}, 택시 ${lstbj.taxi}`, `Sauna ${lstbj.sauna}, at a friend's ${lstbj.crash}, stroll ${lstbj.walk}, taxi ${lstbj.taxi}`), null]);
       const invtj = K.invites?.state; if (invtj?.n) out.push(["📨", L("친구 초대", "Friend invites"), L(`${invtj.n}번 받고 ${invtj.done}번 같이 감`, `${invtj.n} received, ${invtj.done} accepted`), null]);
