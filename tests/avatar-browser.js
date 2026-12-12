@@ -708,9 +708,9 @@ function checkWardrobeWave(source){
  // Actual frame callback, with only movement and mode state mocked.
  const run=new Function("assert",`const player={},playerHost={visible:true,position:{y:0},userData:{figure:{visible:true}}};
  const P={mesh:playerHost,pos:{y:0},speed:0,run:false,jumping:false,hasControlInput:false};
- let wavePending=0,frame,played=null;
+ let wavePending=0,frame,played=null,seated=0;
  const K={combat:{},vehicles:{},waterbirds:{},gooseCinema:{},onFrame(f){frame=f;}};
- const classic=false,parts=new Map([["part",{}]]),wrapNet=()=>{},attachPlayer=()=>{},tick=()=>{},sit=()=>{},seatAmount=()=>0;
+ const classic=false,parts=new Map([["part",{}]]),wrapNet=()=>{},attachPlayer=()=>{},tick=()=>{},sit=(_,s)=>{seated=s;},seatAmount=()=>0;
  ${(source.match(/^ const gaitRate=.*$/m)||[""])[0]}
  const play=(_,name)=>{played=name;};
  `+source.slice(a,b)+source.slice(c,d)+`});
@@ -731,6 +731,11 @@ function checkWardrobeWave(source){
   reset();wavePending=0;assert.equal(step(),"idle");
  }
  reset();for(let i=0;i<33;i++)step();assert.equal(step(),"idle","uninterrupted greeting expires");
+ // A social greeting or wardrobe confirmation must not lift the player off a bench.
+ reset();K.avatar={perch:{y:.46}};player.wrapper={position:{y:0},rotation:{z:0},scale:{y:1}};player.minY=0;player.bones={};
+ assert.equal(step(),"idle","a greeting cannot override a seated player");
+ assert.equal(seated,1,"keep the seated skeletal overlay");assert.equal(player.perched,true);assert.equal(wavePending,0);
+ assert.equal(step(),"idle","do not resume a cancelled greeting on the next frame");assert.equal(seated,1);
  `);
  run(assert);
 }

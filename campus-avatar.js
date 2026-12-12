@@ -862,7 +862,7 @@
   function playerFrameClip(dt,visible){
    const name=playerClip();
    if(!visible||name!=="idle"||P.hasControlInput||K.vehicles?.active||
-    K.waterbirds?.possessed||K.gooseCinema?.active||K.combat?.recovering)wavePending=0;
+    K.waterbirds?.possessed||K.gooseCinema?.active||K.combat?.recovering||K.avatar?.perch)wavePending=0;
    if(wavePending<=0)return name;
    wavePending=Math.max(0,wavePending-dt);return "wave";
   }
