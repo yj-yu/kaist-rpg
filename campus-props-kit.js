@@ -83,8 +83,8 @@
       if (i.color) i.c = new T.Color(i.color);
     }
     let last = null, wait = 0;
-    function refill() {
-      const p = K.camera.position, R2 = range * range;
+    function refill(p = K.camera.position) {
+      const R2 = range * range;
       let n = 0;
       for (const i of items) {
         const dx = i.x - p.x, dz = i.z - p.z;
@@ -102,6 +102,9 @@
       if (last && (p.x - last.x) ** 2 + (p.z - last.z) ** 2 < 64) return;
       last = { x: p.x, z: p.z }; refill();
     });
+    // A still capture may use a separate camera without a game frame.
+    // Retain the default player-camera behaviour for existing refill callers.
+    mesh.userData.refreshForCamera = camera => { refill(camera.position); last = null; wait = 0; };
     return { mesh, refill, count: items.length };
   };
   // 걸어서 통과하지 못하는 소품 상자. K.buildingAt의 보행 판정(pedestrian=true)에만 더한다(design-chairs.js와 같은 방식).
