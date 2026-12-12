@@ -139,3 +139,54 @@ test("recover summary-only and index-only images without converting vertical FOV
   assert(!fs.existsSync(path.join(rest,'summary.json')));
   assert(!fs.existsSync(path.join(wide,'index.jsonl')));
 });
+
+test("clip narrow map blockers to the camera-wall triangle without sampling them away",()=>{
+  const {blockedSpans}=require("../tools/streetview/review-batch.cjs");
+  const camera={x:0,z:0},edge={x:0,z:10,dx:10,dz:0};
+  const blockers=[
+    {x:1,z:5,dx:.05,dz:0},      // [.2,.21], between probes
+    {x:1.03,z:5,dx:.02,dz:0},  // contained
+    {x:2.6,z:4,dx:1.4,dz:4},   // [.5,.65], receding
+    {x:0,z:12,dx:10,dz:0},     // behind wall
+    {x:0,z:-2,dx:2,dz:0},      // behind camera
+    {x:4.5,z:5,dx:4,dz:0}      // clipped to [.9,1]
+  ];
+  const spans=blockedSpans(camera,edge,blockers);
+  assert.equal(spans.length,3);
+  for(const [i,n] of [.2,.21,.5,.65,.9,1].entries())
+    assert(Math.abs(spans.flat()[i]-n)<1e-10);
+  assert.equal(blockedSpans({x:4,z:10},edge,blockers),null);
+});
+
+test("clear ray scores retain their original previews and get separate private edge crops",t=>{
+  const {shops,frameWall,gameView,review}=require("../tools/streetview/cap.js");
+  const {execFileSync}=require("node:child_process");
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),"edge-crop-"));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const bytes=execFileSync("convert",["-size","1280x720","gradient:black-white","jpeg:-"]);
+  const targets=shops(true);
+  for(const osm of ["addr-3020012200104220007011837",492167208]){
+    const target=targets.find(t=>t.osm===osm);
+    const {pan:bearing,tilt:pitch,fov}=frameWall(target,target.x,target.z);
+    const shot=gameView({...target,bearing,pitch,fov,panoId:"fixture",file:target.name+".jpg"});
+    fs.writeFileSync(path.join(root,shot.file),bytes,{flag:"wx"});
+    assert(review(shot,root));
+    const folder=path.join(root,"private-review"),name=osm+"-"+shot.edge.join("-")+".webp";
+    const read=f=>JSON.parse(fs.readFileSync(f,"utf8"));
+    const extra=read(path.join(folder,"detail-sections",name+".json"));
+    const primary=read(path.join(folder,name+".json"));
+    assert.equal(extra.source.sha256,primary.source.sha256);
+    assert.equal(extra.estimated.previousRays,11);
+    assert.equal(extra.estimated.sectionRays,11);
+    assert.equal(extra.approved,false);
+    assert.equal(extra.estimated.manualReviewOnly,true);
+    assert.equal(extra.estimated.occlusionChecked,false);
+    const overlaps=([l,,r])=>extra.estimated.blocked.some(([a,b])=>a<r&&b>l);
+    assert(overlaps(primary.estimated.rect));
+    assert(!overlaps(extra.estimated.rect));
+    const queue=createReview(root,[shot]);
+    queue.update(shot);
+    queue.save();
+    assert.deepEqual(read(path.join(folder,"manifest.json")),[primary]);
+  }
+});
