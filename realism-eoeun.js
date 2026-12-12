@@ -1165,15 +1165,15 @@
   }
   // 어은로48번길 23, T56xEFHr3-UuX0UlV5ehBQ. The projecting sign
   // belongs above the entrance and the awning only covers the dining room.
-  observedShop(476615327,'#bf9688',[
+  observedShop(476615327,'#cea798',[
     ['d',.25,2.62],['s',2.91,10.96,'왕비성',false,null,null,1.26]],
     [[3.08,4.97,.02,.98],[5.23,7.04],[7.47,10.91]],{
       gh:3.84,sill:.12,head:.52,fin:'panel',glass:'#7b979b',pane:1.04,
       extra({e,U,span},g){
-        wallSign(e,...span(2.82,11),3.13,1.18,'','#df4134',null,.31);
-        e.sign('정통중화요리',U(4.04),3.11,1.7,.31,{ink:'#f6efdd'},.337);
-        e.sign('왕 비 성',U(6.24),3.1,2.55,.78,{ink:'#421b14'},.342);
-        e.sign('왕 비 성',U(6.21),3.15,2.55,.78,{ink:'#ffe042'},.373);
+        wallSign(e,...span(2.82,11),3.13,1.18,'','#f24e41',null,.31);
+        e.sign('정통중화요리',U(4.04),3.11,1.7,.31,{paper:null,ink:'#f6efdd'},.337);
+        e.sign('왕 비 성',U(6.24),3.1,2.55,.78,{paper:null,ink:'#421b14'},.342);
+        e.sign('왕 비 성',U(6.21),3.15,2.55,.78,{paper:null,ink:'#ffe042'},.373);
         for(const y of [2.51,3.72])ledge(e,...span(2.77,11.03),y,.056,.34,'#7c473d');
         ledge(e,...span(2.68,11.11),3.78,.38,.26,'#eae4dc');
         vsign(e,U(3.68),4.13,7.57,'왕비성','#db4f3b','#fff5ed');
@@ -1188,14 +1188,14 @@
       }});
   // 어은로48번길 17, 3riVEZttX_D-F9H5daMQMQ. Menu inserts are
   // generic colour fields, not inferred prices or copied photographs.
-  observedShop(476615325,'#aa6552',[
+  observedShop(476615325,'#c27f6a',[
     ['d',.12,2.97],['s',3.19,11.18,'웨스턴 Margarita',false,null,null,1.48]],
     [[3.63,6.63],[6.78,10.89]],{gh:4.03,fin:'brick',glass:'#729599',sill:.025,head:.5,pane:1.05,
       extra({e,U,span},g){
-        wallSign(e,...span(3.37,11.15),3.22,1.43,'','#318acf',null,.33);
-        e.sign('웨 스 턴',U(6.15),3.45,2.51,.61,{ink:'#4a5062'},.35);
-        e.sign('웨 스 턴',U(6.12),3.5,2.51,.61,{ink:'#e3dcd2'},.374);
-        e.sign('Margarita',U(6.81),2.92,1.99,.38,{ink:'#a82233'},.358);
+        wallSign(e,...span(3.56,11.15),3.16,1.37,'','#55a3ed',null,.33);
+        e.sign('웨 스 턴',U(6.15),3.43,2.76,.67,{paper:null,ink:'#4a5062'},.35);
+        e.sign('웨 스 턴',U(6.12),3.48,2.76,.67,{paper:null,ink:'#e3dcd2'},.374);
+        e.sign('Margarita',U(6.81),2.86,2.12,.42,{paper:null,ink:'#a82233'},.358);
         for(const y of [2.46,3.95])ledge(e,...span(3.33,11.17),y,.06,.371,'#312d30');
         clothCanopy(e,span,3.36,11.12,2.44,.48,'#994659');
         for(const x of [3.53,6.62,10.95]){
@@ -1203,11 +1203,11 @@
           for(let j=0;j<12;j++)e.box(U(x),.16+j*.197,.102,.32,.014,.034,'#ccbba7','stone');
         }
         for(const x of [5.17,8.23]){
-          e.box(U(x),.16,-.16,2.48,.96,.065,'#e8d6b7','paint');
-          e.box(U(x),.86,-.14,2.48,.26,.036,'#a12b29','paint');
-          for(let i=-2;i<=2;i++)e.box(U(x+i*.47),.38,-.13,.4,.32,.05,['#ba7338','#9c532d','#ce903f'][Math.abs(i)],'paint');
+          e.box(U(x),.16,-.16,2.48,1.38,.065,'#e8d6b7','paint');
+          e.box(U(x),1.28,-.14,2.48,.26,.036,'#a12b29','paint');
+          for(let i=-2;i<=2;i++)e.box(U(x+i*.47),.69,-.13,.4,.44,.05,['#ba7338','#9c532d','#ce903f'][Math.abs(i)],'paint');
         }
-        e.sign('Set Menus',U(8.23),1,1.51,.18,{ink:'#fff8da'},-.109);
+        e.sign('Set Menus',U(8.23),1.42,1.51,.18,{paper:null,ink:'#fff8da'},-.109);
         for(const x of [3.63,6.69,10.89])
           e.box(U(x),g.gh,.052,.084,1.47,.095,'#e8e3dc','metal');
       }});
