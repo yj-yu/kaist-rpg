@@ -1457,9 +1457,13 @@
         e.sign('20',U(7.57),2.57,.27,.18,{paper:'#242b56',ink:'#fafafa'},.07);
         // The curtain sits behind the reflective front pane. Keep the
         // return glazing and the handle clear of the recessed entrance.
-        for(let j=0;j<24;j++){
-          const a=5.12+j*.094;
-          e.quad(...span(a,a+.094),.17,3.27,-.22,j%2?'#918c87':'#aba69e','paint');
+        // Shallow folded fabric. Vary pleat depth rather than painting
+        // alternating stripes across the glass. The hidden hem is estimated.
+        const fold=i=>5.12+2.26*i/24;
+        const pleat=(i,y)=>P(fold(i),y,i%2?-.195:-.245);
+        for(let i=0;i<24;i++){
+          e.c.face([pleat(i,.17),pleat(i+1,.17),pleat(i+1,3.27),pleat(i,3.27)],
+            i%2?'#a29c93':'#a6a097','paint');
         }
         e.c.shopGlass?.([P(5.12,.17,.014),P(7.38,.17,.014),P(7.38,H,.014),P(5.12,H,.014)]);
         for(const u of [5.12,6.21,7.33])e.quad(...span(u,u+.042),0,H,.032,'#494442','metal');
@@ -1468,7 +1472,11 @@
         e.c.shopGlass?.([P(hinge,.04,.05),P(tip,.04,.86),P(tip,2.94,.86),P(hinge,2.94,.05)]);
         for(const y of [.04,2.89])e.c.face([P(hinge,y,.05),P(tip,y,.86),P(tip,y+.05,.86),P(hinge,y+.05,.05)],'#383733','metal');
         for(const [u,d] of [[hinge,.05],[tip,.86]])e.box(U(u),.04,d,.04,2.9,.05,'#383733','metal');
-        e.box(U(3.32),.91,.78,.035,.72,.04,'#887a67','metal');
+        // Mount the pull on the angled glass with two short standoffs.
+        const grip=tip-.09, depth=.86-.81*.09/(tip-hinge);
+        for(const y of [.95,1.55])e.box(U(grip),y,depth+.07,.03,.03,.09,'#595045','metal');
+        e.box(U(grip),.91,depth+.082,.035,.72,.035,'#887a67','metal');
+        e.quad(...span(2.78,4.72),.03,.09,.08,'#746d65','stone');
         for(const u of [2.76,5.27]){
           e.box(U(u),2.89,.16,.06,.24,.07,'#594634','metal');
           e.box(U(u),2.83,.19,.115,.13,.12,'#ffe2a5','paint');
