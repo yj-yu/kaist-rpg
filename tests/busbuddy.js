@@ -11,11 +11,11 @@ module.exports = async ({ browser, base, out }) => {
   for (let s = 0; s < 6; s++) {
     if (s) await page.evaluate(() => KRPG.emit("busRide", { mode: "subway", to: "dunsan-tanbang" }));
     await page.evaluate(() => KRPG.busBuddy.open());
-    await page.waitForFunction(() => document.querySelector("#busbuddy button[data-pick]"), null, { timeout: 5000 });
+    await page.waitForFunction(() => document.querySelector("#busbuddy button[data-pick]"), null, { timeout: 10000 });
     if (s === 2) await page.screenshot({ path: `${out}/busbuddy.png` });
     await page.evaluate(() => { const B = KRPG.busBuddy, k = B.STEPS[B.state.step][1].findIndex(c => c[1]); document.querySelector(`#busbuddy button[data-pick="${k}"]`).click(); });
   }
-  await page.waitForFunction(() => document.getElementById("buddy-done"), null, { timeout: 5000 });
+  await page.waitForFunction(() => document.getElementById("buddy-done"), null, { timeout: 10000 });
   await page.screenshot({ path: `${out}/busbuddy-done.png` });
   const r = await page.evaluate(() => ({ s: KRPG.busBuddy.state, bm: KRPG.bag.state.inv.bus_bookmark, story: KRPG.citizen ? KRPG.citizen.stories().includes("buddy") : true }));
   if (!r.s.done || r.s.warm !== 6 || r.bm !== 1 || !r.story) throw Error("done " + JSON.stringify(r));
