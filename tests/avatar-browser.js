@@ -815,15 +815,18 @@ function checkPeerLocomotion(source){
  const a=source.indexOf("  function animateRig("),b=source.indexOf("  function animateCrowd(",a);
  if(a<0||b<0)throw Error("peer locomotion function not found");
  const g=source.match(/^ const gaitRate=.*$/m);if(!g)throw Error("gait rate helper not found");
+ const airHelper=source.match(/^ const airPose=.*$/m);if(!airHelper)throw Error("air pose helper not found");
  const run=new Function("assert",`
- const scratch={x:0,z:0},seatAmount=h=>h.seat||0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{};
+ const scratch={x:0,z:0},seatAmount=h=>h.seat||0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=inst=>{played.lift=inst.lift;played.amp=inst.strideAmp;played.airT=inst.airT;},sit=()=>{};
+ const performance={now:()=>0};
  ${g[0]}
+ ${airHelper[0]}
  let played;
  const play=(inst,clip,rate)=>{played={clip,rate};};
  `+source.slice(a,b)+`
- const step=(kind,reported,rendered,{hp=100,seat=0,armR=0,armL=0,punch=null,airborne=false}={})=>{
+ const step=(kind,reported,rendered,{hp=100,seat=0,armR=0,armL=0,punch=null,airborne=false,inst={actions:{run:{time:.1,setEffectiveTimeScale(){}}}}}={})=>{
   const host={seat,userData:{figure:{visible:true},avatarPunch:punch,avatarAirborne:airborne,armR:{rotation:{x:armR}},armL:{rotation:{x:armL}}},getWorldPosition(v){v.x=rendered*.05;v.z=0;}};
-  const rec={host,kind,obj:{hp,pose:{speed:reported}},inst:{},last:{x:0,z:0,copy(v){this.x=v.x;this.z=v.z;}},speed:rendered,first:false,lookKey:"{}"};
+  const rec={host,kind,obj:{hp,pose:{speed:reported}},inst,last:{x:0,z:0,copy(v){this.x=v.x;this.z=v.z;}},speed:rendered,first:false,lookKey:"{}"};
   animateRig(rec,.05);assert.equal(host.userData.figure.visible,false);return played;
  };
  assert.equal(step("peer",7.5,7.5).clip,"run","normal KAIST movement is shown as a jog, matching the local player");
@@ -859,6 +862,22 @@ function checkPeerLocomotion(source){
  assert.equal(step("peer",7.5,7.5).rate,1.35);
  assert.equal(step("peer",14,14).rate,1.7);
  assert.ok(step("peer",1.2,1.2).rate<1.1,"slow peers keep the authored cadence");
+ // Transition from a real airborne overlay on the same remote rig.
+ for(const mode of [{hp:0},{seat:1}]){
+  const inst={actions:{run:{time:.1,setEffectiveTimeScale(){}}}};
+  const frame=opts=>step("peer",0,0,{inst,...opts});
+  assert.equal(frame({airborne:true}).lift,.075);
+  assert.ok(Math.abs(frame({airborne:true}).lift-.1125)<1e-9);
+  assert.ok(inst.airT!==undefined);
+  inst.strideAmp=1.4;
+  const fixed=frame({...mode,airborne:true});
+  assert.equal(fixed.lift,0,"death or seating must clear the jump lift before skeletal sampling");
+  assert.equal(fixed.amp,1,"death or seating must not stretch the legs");
+  assert.equal(fixed.airT,undefined);
+  assert.equal(frame({}).lift,0,"no stale lift on standing up");
+  assert.equal(frame({airborne:true}).lift,.075,"a new jump still lifts the feet");
+  assert.equal(frame({}).lift,.0375,"ordinary landing still decays smoothly");
+ }
  `);
  run(assert);
 }

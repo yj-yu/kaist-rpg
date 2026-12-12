@@ -1039,7 +1039,15 @@
     // Restore the classic proxy after a failed recolor; do not throw out of the frame callback.
     try{paint(r.inst,look);r.lookKey=k;}
     catch(e){undress(host);backOffDress(host,look,e);return;}}}
-   play(r.inst,clip,rate,host,clip==="death"?.22:0);if(r.kind==="peer"&&typeof airPose==="function"){const air=!!host.userData.avatarAirborne&&clip==="run";airPose(r.inst,air);r.inst.lift=(r.inst.lift||0)+((air&&r.speed<2?.15:0)-(r.inst.lift||0))*Math.min(1,dt*10);}tick(r.inst,dt);sit(r.inst,clip==="death"?0:seat);
+   play(r.inst,clip,rate,host,clip==="death"?.22:0);
+   if(r.kind==="peer"&&typeof airPose==="function"){
+    const fixed=clip==="death"||seat>.2,air=!fixed&&!!host.userData.avatarAirborne&&clip==="run";
+    airPose(r.inst,air);
+    // Do not apply a previous jump lift on top of Death or a seated pose.
+    if(fixed){r.inst.lift=0;r.inst.strideAmp=1;}
+    else r.inst.lift=(r.inst.lift||0)+((air&&r.speed<2?.15:0)-(r.inst.lift||0))*Math.min(1,dt*10);
+   }
+   tick(r.inst,dt);sit(r.inst,clip==="death"?0:seat);
   }
   function animateCrowd(r,dt){
    const p=r.obj,w=r.inst.wrapper;
