@@ -998,9 +998,9 @@
     streets: {
       N: { stores: [[0, .145, { name: 'SUBWAY', paper: '#2f3b37', ink: '#f2c230', ts: .6, frame: '#2b2f2e', door: 'l' }],
         [.15, .294, { name: 'MAD BURGER', paper: '#f2b39c', ink: '#d0262c', ts: .6, posters: ['#f2d14c', null, '#e86a4f', null], room: { kind: 'eat', back: '#2a2a2a', floor: '#5a5a5a', ceil: '#f2f2ee', side: '#e8e8e4', counter: '#2a2a2a', menu: '#d0262c', table: '#c9c9c5' } }],
-        [.31, .717, { name: 'Gong cha', fh: 1.23, paper: '#e6d9d3', ink: '#4f3d3e', ts: .56, awning: '#a13442', awningDepth: .54, awningText: 'Gong cha', frame: '#3a2a2a', posters: ['#8f7662', '#8ab07a', null, '#a09893'] }]],
+        [.31, .717, { name: 'Gong cha', fh: 1.23, paper: '#e6d9d3', ink: '#4f3d3e', ts: .56, awning: '#c45562', awningDepth: .54, awningText: 'Gong cha', frame: '#3a2a2a', posters: ['#8f7662', '#8ab07a', null, '#a09893'] }]],
         entry: [.73, .81], tenants: false,
-        signs: [{ f: 2, a: .409, b: .627, h: .52, text: '왕건카레', paper: '#433a36', ink:'#f5f3ec', dy: 1.55 }] },
+        signs: [{ f: 2, a: .409, b: .627, h: .52, text: '왕건카레', paper: '#786f6c', ink:'#f5f3ec', dy: 1.55 }] },
       S: { floor: 'punched', tenants: false },
     },
     extra({ c, E, G }) {
@@ -1010,8 +1010,14 @@
       // The neighbouring unit widths and stairs are estimated in the remaining space.
       for(const [a,b] of [[.35,.466],[.593,.69]]){
         block(e,V(e,(a+b)/2),G+.05,.14,e.len*(b-a),1.21,.16,'#594b49');
-        posters(e,V(e,b),V(e,a),G+.22,G+1.13,['#693d31','#955e49','#6c5344'],.155);
+        posters(e,V(e,b),V(e,a),G+.22,G+1.13,['#936f60','#c39777','#826e61'],.155);
       }
+      // Recessed restaurant window between the two boards at no. 8.
+      band(e,.473,.584,G+.04,1.25,'','#899ea4',null,.12,.14);
+      for(let j=0;j<=4;j++)block(e,V(e,.473+.02775*j),G+.04,.15,.054,1.25,.05,'#464643','metal');
+      band(e,.47,.587,G+1.29,.11,'','#555054',null,.15,.15);
+      // Horizontal cladding joints above the two restaurant menu boards.
+      for(let j=0;j<6;j++)band(e,.34,.693,G+1.42+j*.18,.022,'','#968e88',null,.04,.02);
       for(const u of [.314,.714])block(e,V(e,u),G,.21,.42,5.92,.25,'#898382','stone');
       block(e,V(e,.514),G-.04,.26,e.len*.418,.1,.29,'#e1dad3');
       // East return visible from no. 14. Blue coping and a barred
@@ -1032,6 +1038,7 @@
         text(side,'SUBWAY',1.55,G-1.04,2.74,.64,'#ebd590',null,.18);
         block(side,5.1,G+.42,.05,1.72,1.55,.06,'#484644');
         for(const u of [4.28,5.1,5.92])block(side,u,G+.42,.09,.064,1.55,.08,'#b6aa91');
+        block(side,3.27,2.65,.11,.075,5.52,.12,'#767578','metal');
         block(side,3.96,2.62,.7,1.5,.15,.7,'#4d4948');
         block(side,4.59,0,.68,.08,2.62,.08,'#343638');
         block(side,1.6,0,.12,3.2,G-1.77,.13,'#343738','stone');
