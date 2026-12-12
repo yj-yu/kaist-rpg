@@ -61,6 +61,7 @@ module.exports=async ({browser,base,out})=>{
       return k.districtSurfaceReady;
     }));
     if(process.env.REVIEW_WALLS)await require("./preview-street.cjs")(page,process.env.REVIEW_WALLS,chosen);
+    if(circuit)fs.writeFileSync(path.join(out,"frames.jsonl"),"");
     for(const v of chosen){
       const {jpg,...metrics}=await page.evaluate(async ({v,preview})=>{
         const k=__g, {x,z,eye,bearing,pitch,fov}=v;
@@ -84,6 +85,9 @@ module.exports=async ({browser,base,out})=>{
       assert(Number.isFinite(metrics.y) && metrics.triangles>0 && jpg.length>1000,v.name);
       fs.writeFileSync(path.join(out,v.name+".jpg"),Buffer.from(jpg,"base64"));
       shots.push({...v,...metrics});
+      // A GPU process may exit during a long circuit. Keep completed
+      // camera metadata apart from the final report until checks pass.
+      if(circuit)fs.appendFileSync(path.join(out,"frames.jsonl"),JSON.stringify(shots.at(-1))+"\n");
       console.log(v.name,v.road,metrics.insideBuilding?"check position":"ok");
     }
     fs.writeFileSync(path.join(out,"summary.json"),JSON.stringify({gfx,shots,errors},null,2));
