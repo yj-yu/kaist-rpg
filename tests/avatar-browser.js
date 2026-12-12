@@ -2885,7 +2885,35 @@ async function checkPortraitHint(browser){
  }
 }
 
+function checkBenchInterruption(source,assert){
+ let checks=0;
+ const eq=(a,b,m)=>{assert.equal(a,b,m);checks++;};
+ const fixture=()=>{
+  let now=100,frame,rest,clears=0;
+  const P={pos:{x:0,y:0,z:.5},yaw:0,speed:0,clearInput(){clears++;}};
+  const K={player:P,avatar:{status:"ready",perch:null},vehicles:{},combat:{},waterbirds:{},gooseCinema:{},
+   streetFurniture:{list:{benches:[{x:0,z:0,y:0,yaw:0}]}},
+   onBuilt:f=>f(),on:(name,f)=>{if(name==="propAction")rest=f;},onFrame:f=>{frame=f;}};
+  new Function("window","performance",source)({KRPG:K},{now:()=>now});
+  return {K,P,rest:()=>rest({kind:"rest"}),frame:()=>frame(),advance:n=>{now+=n;},clears:()=>clears};
+ };
+ const cases=[["jump",f=>{f.P.jumping=true;}],["vehicle",f=>{f.K.vehicles.active={};}],["vehicle transition",f=>{f.K.vehicles.transition={};}],
+  ["down",f=>{f.K.combat.down=true;}],["recovering",f=>{f.K.combat.recovering=true;}],
+  ["goose possession",f=>{f.K.waterbirds.possessed=true;}],["goose cinematic",f=>{f.K.gooseCinema.active=true;}]];
+ for(const [name,interrupt] of cases){
+  const f=fixture();f.rest();eq(f.K.avatar.perch?.y,.46,name+" initial seat");f.frame();eq(f.K.avatar.perch?.y,.46,name+" stable seat");
+  interrupt(f);f.frame();eq(f.K.avatar.perch,null,name+" releases seat");
+  const g=fixture();interrupt(g);g.rest();eq(g.K.avatar.perch,null,name+" must not enter a seat");
+  eq(g.P.pos.z,.5,name+" must not teleport");eq(g.clears(),0,name+" must not consume input");
+ }
+ for(const interrupt of [f=>{f.P.hasControlInput=true;},f=>{f.P.pos.x+=1;},f=>f.advance(20001)]){
+  const f=fixture();f.rest();eq(f.K.avatar.perch?.y,.46,"normal seat");interrupt(f);f.frame();eq(f.K.avatar.perch,null,"normal exit");
+ }
+ return checks;
+}
+
 module.exports=async({browser,base,out})=>{
+ console.log("Bench interruption regression:",checkBenchInterruption(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-bench-sit.js"),"utf8"),assert),"checks");
  await checkLandscapeHint(browser);
  await checkPortraitHint(browser);
  checkFriendRoomIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));

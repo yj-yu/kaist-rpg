@@ -5,11 +5,12 @@
   const K = window.KRPG; if (!K) return;
   const SEAT_Y = .46, BACK = -.13;
   let until = 0, spot = null;
+  const interrupted = P => !!(P.jumping || K.vehicles?.active || K.vehicles?.transition || K.combat?.down || K.combat?.recovering || K.waterbirds?.possessed || K.gooseCinema?.active);
   function stand() { if (K.avatar && K.avatar.perch) K.avatar.perch = null; spot = null; until = 0; }
   K.onBuilt(() => {
     const P = K.player;
     K.on("propAction", e => {
-      if (!e || e.kind !== "rest" || !K.avatar || K.avatar.status !== "ready" || K.vehicles?.active) return;
+      if (!e || e.kind !== "rest" || !K.avatar || K.avatar.status !== "ready" || interrupted(P)) return;
       const list = (K.streetFurniture && K.streetFurniture.list.benches) || [];
       let best = null, bd = 1.9;
       for (const b of list) { const d = Math.hypot(b.x - P.pos.x, b.z - P.pos.z); if (d < bd) { bd = d; best = { b, x: b.x, z: b.z, yaw: b.yaw, y: b.y, half: .55, back: BACK, seat: SEAT_Y }; } }
@@ -45,7 +46,7 @@
     K.onFrame(() => {
       if (!spot) return;
       // 몸을 움직이면(입력, 점프, 다른 곳으로 옮겨짐) 일어난다
-      if (P.hasControlInput || P.jumping || K.vehicles?.active || performance.now() > until || Math.hypot(P.pos.x - spot.x, P.pos.z - spot.z) > .3) stand();
+      if (P.hasControlInput || interrupted(P) || performance.now() > until || Math.hypot(P.pos.x - spot.x, P.pos.z - spot.z) > .3) stand();
     });
   });
 })();
