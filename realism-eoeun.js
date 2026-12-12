@@ -1109,7 +1109,7 @@
   // 어은로42번길 25 and 27. One folding canopy under the exposed brick,
   // a graphite plinth and a vertical stair light on the adjacent building.
   observedShop(476612794,'#b5735a',[
-    ['l',.25,3.5],['s',3.7,10.8,'LITTLE TOWN COFFEE','#ece4d6','#49443d','#dfd8c9',.48],['d',11.3,13.55]],
+    ['l',.25,3.5],['s',3.7,10.8,'LITTLE TOWN COFFEE','#ece4d6','#49443d','#dfd8c9',.48],['s',11.3,13.55,'에이원','#393936','#f0ede8',null,.78]],
     [[.7,2.85],[4.35,6.05,.11,.91],[7.55,9.64],[11,11.85],[12.8,13.7,.04,.98]],
     {fin:'brick',base:'#3a3a39',glass:'#414850',pane:1.15});
   observedShop(476612796,'#c1bfbc',[
@@ -1128,7 +1128,7 @@
     ['d',.22,2.08],['s',2.35,10.96,'왕비성','#d23a27','#ffe240','#c84437',1.17]],
     [[.6,2.05,.11,.91],[2.45,7.5],[8,10.7]],{vs:[[2.3,1,3,'중화요리','#c92f23','#ffffff']]});
   observedShop(476615325,'#b6765d',[
-    ['d',.12,1.64],['s',1.87,10.94,'멕시코   Margarita','#2282ce','#ffffff',null,1.32]],
+    ['d',.12,1.64],['s',1.87,10.94,'웨스턴   Margarita','#2282ce','#ffffff',null,1.32]],
     [[.43,1.7,0,1],[2.11,5.83],[6.1,10.89]],{fin:'brick',glass:'#8ca6a4'});
   observedShop(492589306,'#aaa9a6',[
     ['s',.18,3.3,'구노포차','#6d4a51','#fff7ed'],['s',3.45,11.2,'화 통','#342f2e','#f5f0e9',null,1.42]],
@@ -1145,6 +1145,39 @@
   observedShop(683038892,'#c7c4c1',[
     ['s',.22,7.3,'콩사랑 굴내음','#e5dfdb','#302634',null,1.15],['s',7.45,9.93,'콩사랑','#6f462f','#f1e6dc']],
     [[.65,2.94],[3.34,5.82],[7.33,9.7]],{type:'pun',glass:'#839393'});
+  // 어은로51번길, QdQVw8tEaqOtEbzD7-RM3w. Two finishes meet above
+  // the central alley. This address polygon combines both visible frontages.
+  {
+    const id='addr-3020012300101000013011586',e=[-670.4,909,-656,904.1];
+    handAt(id,{f:3,az:161,seed:8510,wall:'#aaaeb4',gh:3.76,st:3.1,faces:[{
+      e,g:[['s',0,3.14,'먹태집','#dddcd7','#342625','#547a77'],
+        ['s',3.2,6.4,'M   잡화','#e5e3db','#2c468a'],['d',6.58,8.28],
+        ['s',8.4,14.98,'HANVIE','#e5e1e7','#423e4a','#2851c4']],
+      up:{t:'rib',w:[[.48,2.76],[2.96,6.03],[7.38,8.53,.02,.98],[8.79,14.8,.14,.92]],pane:1.47,s:.25,h:.82}
+    }],extra(c,g){
+      const {e:F,span,U}=frontOf(c,e);
+      const brick=(a,b,y,h)=>F.quad(...span(a,b),y,y+h,.035,'#a65b49','brick');
+      for(let i=0;i<2;i++){
+        const y=g.gh+i*g.st;
+        brick(0,6.62,y,g.st*.25);brick(0,6.62,y+g.st*.82,g.st*.18);
+        for(const [a,b] of [[0,.48],[2.76,2.96],[6.03,6.62]])brick(a,b,y+g.st*.25,g.st*.57);
+      }
+      brick(0,6.62,g.roofY,g.par);
+      for(const x of [6.63,7.3,8.6])F.box(U(x),.15,.13,.13,g.roofY-.15,.16,'#393a3e','metal');
+    }});
+  }
+  // WH2GSPjZGhQ3RGeUnhfBsA. A thin white lattice screens the upper windows.
+  {
+    const e=[-578,884.3,-588.3,888.4];
+    handAt(520985064,{az:338,f:3,gh:3.6,st:2.9,wall:'#a6a3a0',seed:1395,
+      faces:[{e,g:[['s',.42,8.81,'Korean Pub','#f7f0ed','#312a2a','#c32732'],['d',9.03,10.76]],
+        up:{t:'rib',w:[[.5,10.5]],glass:'#777774',pane:1.24}}],
+      extra(c,g){
+        const {e:F,U}=frontOf(c,e);
+        for(let j=0;j<=10;j++)F.box(U(.25+j*1.05),g.gh,.22,.065,g.roofY+g.par-g.gh,.15,'#dbd7d0','metal');
+        for(let j=0;j<=6;j++)F.box(U(5.5),g.gh+j*1.08,.24,10.55,.06,.14,'#dad7d0','metal');
+      }});
+  }
   // 어은로52번길 30, B7zLwOygWGAuzVyeVSmaSQ (2026-11-11).
   // Two glazed rows below an open roof screen. Heights and occluded bays estimated.
   handAt('476612781', { f:3, gh:3.75, st:3.45, par:2.5, wall:'#b6b8bc', az:330, seed:781,
