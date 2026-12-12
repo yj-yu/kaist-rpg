@@ -97,6 +97,18 @@ propose.detail=function(r,primary,section,visible){
     previousRays:visibility(r,previous.estimated.rect,visible)});
   return job;
 };
+// For a second camera require continuous clearance even when the
+// original eleven rays happen to miss a narrow intervening footprint.
+propose.clearCrop=function(camera){
+  if(!propose(camera))return null;
+  const {sightline,visibility}=require("./review-batch.cjs");
+  const visible=sightline(camera),spans=visible.blockedSpans?.();
+  if(!spans)return null;
+  const job=fit(camera,u=>visible(1-u),spans.map(([a,b])=>[1-b,1-a]));
+  if(!job||visibility(camera,job.estimated.rect,visible)!==11)return null;
+  Object.assign(job.estimated,{manualReviewOnly:true,sectionRays:11});
+  return job;
+};
 module.exports=propose;
 // Secondary survey suggestions only. Never replace a capture or the
 // fixed benchmark pose. Search known road stations, not arbitrary offsets.

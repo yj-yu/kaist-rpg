@@ -126,3 +126,11 @@ node tools/streetview/paired-views.cjs --all --compare "$work/before" "$work/aft
 `node tools/streetview/project.cjs --estimate --alternates`는 기본 투영에 실패하거나 전체 또는 잘린 외벽의 지도 시선이 8개 미만이면 alternate를 계산한다. 기존 위치와 1m 넘게 떨어지고 외벽 중앙에서 45m 이내인 조사 지점 중 가까운 8곳까지 검사한다. 11개 시선이 모두 통과하고 지도상 다른 건물과 겹치는 구간이 없으며 외벽 면적 절반 이상이 들어오는 후보 중 보이는 면적이 가장 큰 지점을 제안한다. 동률이면 가까운 위치를 우선한다.
 
 road와 index는 district-road-survey.js의 도로명과 0부터 시작하는 위치 번호다. null이면 이 조건을 만족하는 후보가 없다. 추정값이므로 실제 촬영 위치와 화각은 현장에서 확인해야 한다. 촬영 대기열 및 고정 평가 시점에는 반영하지 않는다.
+
+### 이웃 건물 사진의 가장자리에서 외벽 찾기
+
+`node tools/streetview/cross-views.cjs --estimate`는 기존 촬영 계획의 카메라로 이웃 외벽이 얼마나 더 보일지 모의 검사한다. 사진이 있는 환경에서는 `node tools/streetview/cross-views.cjs --recover data/raw`로 wide와 rest에 이미 저장된 사진을 대조한다. 네트워크를 사용하지 않는다.
+
+- 외벽 중앙에서 45m 이내인 이웃 사진의 실제 위치, 방위, 상하 각도, 눈높이와 화각을 유지하고 투영 대상 벽만 바꾼다. 새 위치로 이동하거나 사진을 회전해 보이지 않던 부분을 채우지 않는다.
+- 기존 정면화 기준과 지도 가림 검사를 통과한 직사각형을 40×40 격자에서 비교한다. directCells는 직접 촬영 후보 영역의 합집합, extraCells는 그 밖에서 이웃 사진 한 장으로 추가할 수 있는 최대 칸 수다. 지도상 가시 면적이며 실제 사진에 나타나는 사람, 나무, 차량, 촬영 시차는 검토하지 못한다.
+- 결과는 원본 폴더의 private-review/cross-views 아래에 촬영명별로 분리한다. 기존 파일의 원본 해시, 투영 기록 또는 결과 해시가 다르면 check-source를 반환하고 덮어쓰지 않는다. 직접 촬영 합집합, 기본 미리보기, 검증용 원본 및 평가 표본은 그대로 둔다. projected와 existing 모두 수동 검토 대상으로 남는다.
