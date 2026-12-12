@@ -37,6 +37,7 @@
     on("storyChapter", e => ["🌟", "메인 이야기 한 장을 마쳤다. 편지 한 통이 더 쌓였다.", "Finished a main story chapter. One more letter in the pile."]);
     on("baseball", e => e.win ? ["⚾", `야구장에서 홈팀이 이겼다${e.mate ? `, ${wa(nm(e.mate))} 함께` : ""}.`, `The home team won at the ballpark${e.mate ? ` with ${nm(e.mate)}` : ""}.`] : null);
     on("escapeDone", e => e.out ? ["🗝️", `방탈출 미궁을 빠져나왔다(단서 ${e.clues}개).`, `Escaped the maze (${e.clues} clues).`] : null);
+    on("hackathon", e => e.rank <= 3 ? ["💻", `해커톤 ${["", "대상", "최우수상", "우수상"][e.rank]}! 밤새 만든 것이 상을 받았다.`, `Hackathon ${["", "grand prize", "excellence award", "merit award"][e.rank]}! The all-nighter paid off.`] : null);
     on("cook", e => e.first && e.q === 3 ? ["🍳", "처음 만든 요리를 별 셋으로 성공했다.", "Nailed a new recipe on the first try, three stars."] : null);
     on("goldenBell", e => e.bell ? ["🔔", "대강당에서 골든벨을 울렸다.", "Rang the Golden Bell in the auditorium."] : null);
     on("teamProject", e => /^A/.test(e.grade || "") ? ["👥", `팀 프로젝트 ${e.grade}.`, `Team project: ${e.grade}.`] : null);

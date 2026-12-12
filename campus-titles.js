@@ -89,6 +89,7 @@
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
+    ["hack1", "u", ["해커톤 우승팀", "Hackathon Champions"], ["해커톤 대상 받기", "Win a hackathon grand prize"], "hackWin", 1],
     ["cook1", "u", ["기숙사 셰프", "Dorm Chef"], ["요리책 11가지 모두 찾기", "Find all 11 cookbook recipes"], "cookFound", 11],
     ["band1", "u", ["전설의 무대", "Legendary Stage"], ["밴드 공연 무대 점수 82 넘기기", "Score 82+ on a band gig"], "bandLegend", 1],
     ["bell1", "u", ["골든벨", "Golden Bell"], ["캠퍼스 골든벨 열 문제 모두 맞히기", "Ring the campus Golden Bell"], "goldenBell", 1],
@@ -186,6 +187,7 @@
     K.on("baseball", e => { if (e?.win) bump("baseballWin"); });
     K.on("catLevel", e => { if (e?.lv === 4) bump("catBest"); });
     K.on("surpriseParty", e => { if (!e?.caught) bump("surpriseClean"); });
+    K.on("hackathon", e => { if (e?.rank === 1) bump("hackWin"); });
     K.on("cook", e => { if (e?.first) bump("cookFound"); });
     K.on("bandGig", e => { if (e?.tier >= 3) bump("bandLegend"); });
     K.on("goldenBell", e => { if (e?.bell) bump("goldenBell"); });
