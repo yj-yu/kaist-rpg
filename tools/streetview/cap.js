@@ -101,6 +101,18 @@ function remaining(manifest){
   return Array.from({length:Math.max(...groups.map(g=>g.length))},(_,i)=>groups.map(g=>g[i])).flat().filter(Boolean);
 }
 module.exports.remaining=remaining;
+// Retry transient SDK initialization failures on a fresh navigation. Keep
+// authentication failures and file writes outside the retry loop.
+async function retrySdk(capture,wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))){
+  for(let attempt=0;;attempt++){
+    try{return await capture();}
+    catch(error){
+      if(error.message!=="sdk"||attempt>=3)throw error;
+      await wait(2000*2**attempt);
+    }
+  }
+}
+module.exports.retrySdk=retrySdk;
 function review(record,out){
   const job=require("./project.cjs")(gameView(record));
   if(!job)return false;
@@ -122,7 +134,11 @@ async function main(){
   if(process.env.ONLY)targets=targets.filter(t=>process.env.ONLY.split(",").includes(t.name));
   if(!targets.length)throw Error("No matching camera");
   fs.mkdirSync(out,{recursive:true});
-  const save=(key,data)=>fs.writeFileSync(path.join(out,key+".json"),JSON.stringify(data,null,2));
+  const save=(key,data)=>{
+    const file=path.join(out,key+".json"),temp=file+"."+process.pid+".tmp";
+    fs.writeFileSync(temp,JSON.stringify(data,null,2));
+    fs.renameSync(temp,file);
+  };
   save("targets",targets);
   console.log(mode,targets.length,"targets");
   if(process.argv.includes("--plan"))return;
@@ -148,7 +164,7 @@ async function main(){
       while(targets.length){
         const t=targets.shift();
         try{
-          const {jpg,record}=await snap(page,t);
+          const {jpg,record}=await retrySdk(()=>snap(page,t));
           fs.writeFileSync(path.join(out,record.file),jpg,{flag:"wx"});
           fs.appendFileSync(index,JSON.stringify(record)+"\n");
           records.set(t.name,record);summarize();
