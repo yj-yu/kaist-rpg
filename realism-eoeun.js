@@ -1130,17 +1130,19 @@
   for(const id of [663363274,663363275]){
     const gym=id===663363275, {e:[x,z,x1,z1],az,s}=DATA[id];
     const face=[x1,z1,x,z];
-    const bays=gym ? [[10,13.8],[15,18.8],[20,23.8],[25,28.8],[30,33.8],[35,38.8],[40,43]]
+    // o4JHauj40ZAde4WkbOcQgw, Nov 2026. Visible window centres are
+    // about 4.2 m apart on the projected west wall. End bays are inferred.
+    const bays=gym ? Array.from({length:8},(_,i)=>[9.2+i*4.2,12.06+i*4.2])
       : [[2,3.4],[5.7,10.3,.51,.76],[12.3,18.5],[20.4,26.6],[28.5,34.7],[36.6,40.5]];
-    handAt(id,{f:gym ? 2 : 3,gh:gym ? 3.1 : 4.25,st:gym ? 5.05 : 4.25,par:gym ? 1.1 : 1.05,
-      az,seed:s,wall:gym?'#ad9876':'#b39085',fin:'brick',
-      faces:[{e:face,g:gym?[[ 'l',15,28.8],['l',30,34]]:[['x',11,41],['l',43,49]],
-        up:{t:'rib',w:bays,s:gym ? .13 : .23,h:gym ? .88 : .8,pane:gym?1.12:.98,glass:gym?'#293342':'#798d99'}}],
+    handAt(id,{f:gym ? 2 : 3,gh:gym ? 2.12 : 4.25,st:gym ? 4.86 : 4.25,par:gym ? .92 : 1.05,
+      az,seed:s,wall:gym?'#896c60':'#b39085',fin:'brick',
+      faces:[{e:face,g:gym?[]:[['x',11,41],['l',43,49]],
+        up:{t:'rib',w:bays,s:gym ? .06 : .23,h:gym ? .83 : .8,pane:gym ? .72 : .98,glass:gym?'#293342':'#798d99'}}],
       extra(c,g){
         const {e,U,span}=frontOf(c,face);
         const trim=gym?'#ccc7bc':'#dbc4b6';
-        for(const u of (gym?[9.4,14.4,19.4,24.4,29.4,34.4,39.4]:[4.5,11.4,19.5,27.6,35.6,41.7]))
-          e.box(U(u),0,.14,gym ? .68 : .48,g.roofY,.36,trim,'stone');
+        for(const u of (gym?[...bays.map(([a])=>a-.67),42.13]:[4.5,11.4,19.5,27.6,35.6,41.7]))
+          e.box(U(u),0,.14,gym ? .54 : .48,g.roofY,.36,trim,'stone');
         for(let y=g.gh;y<g.roofY;y+=g.st)ledge(e,0,e.len,y,.14,.19,trim);
         if(!gym){
           const windows=bays.slice(2).map(([a,b])=>span(a+.4,b-.4));
@@ -1153,19 +1155,71 @@
           ribbon(e,l,r,1.33,3.24,'#637780',1.18);
         }
         if(gym){
+          e.quad(0,e.len,6.17,g.roofY,.016,'#a48857','paint');
           for(const [a,b] of bays){
-            for(const y of [4.92,6.18])e.quad(...span(a,b),y,y+.09,.035,'#b6b9b9','metal');
+            for(const y of [3.29,4.25,5.19])e.quad(...span(a,b),y,y+.07,.035,'#c3c5c4','metal');
+            for(let k=0;k<=4;k++){
+              const u=a+(b-a)*k/4;
+              e.quad(...span(u-.032,u+.032),2.41,6.16,.032,'#c9cdce','metal');
+            }
+            ledge(e,...span(a-.08,b+.08),2.32,.09,.16,'#afa184');
           }
-          ledge(e,0,e.len,g.roofY-.46,.46,.68,'#6a6d6f');
+          // Grey fascia and curved metal roof. Rise and depth are estimates.
+          ledge(e,0,e.len,g.roofY-.18,1.1,.72,'#77797a',true);
+          const roof=(u,t)=>e.at(u,g.roofY+g.par+2.12*Math.sqrt(4*t*(1-t)),.65-23.8*t);
+          for(let i=0;i<12;i++){
+            const t=i/12,v=(i+1)/12;
+            c.face([roof(0,t),roof(e.len,t),roof(e.len,v),roof(0,v)],'#86b3bc','metal');
+          }
+          for(const u of [0,e.len]){
+            for(let i=1;i<12;i++)
+              c.face([roof(u,0),roof(u,i/12),roof(u,(i+1)/12)],'#728c91','metal');
+          }
+          // Shallow standing seams are visible above the fascia from the road.
+          const rib=(u,t)=>{const p=roof(u,t);p[1]+=.018;return p;};
+          for(let x=.25;x<e.len-.1;x+=.42){
+            c.face([rib(x,0),rib(x+.055,0),rib(x+.055,1/12),rib(x,1/12)],'#598693','metal');
+          }
+          // Covered walkway and its slim posts along the left-hand bays.
+          for(const u of [7,11,15,19,23])e.box(U(u),0,2.36,.11,2.8,.11,'#59606a','metal');
+          e.box(U(15),2.8,2.43,16.3,.13,2.43,'#596879','metal');
+          for(let u=7;u<=23;u+=1)e.box(U(u),2.94,2.43,.045,.045,2.43,'#969ea6','metal');
         }
         // Surveyed street fence, estimated setback and post spacing.
-        const end=gym ? 42 : 41, start=gym ? 10 : 18;
-        const metal=gym ? '#736f69' : '#538577';
-        for(const y of [.46,1.6])e.quad(...span(start,end),y,y+.09,4.5,metal,'metal');
-        e.quad(...span(start,end),0,.45,4.5,'#75736e','stone');
-        for(let u=start;u<end;u+=.24)e.quad(...span(u,u+.047),.44,1.69,4.5,metal,'metal');
-        for(let u=start;u<=end;u+=4)e.box(U(u),0,4.48,.36,1.85,.36,gym?'#876153':'#878780','stone');
-        ledge(e,0,e.len,g.roofY,g.par,.72,gym?'#8cabb2':'#98a7b6');
+        const end=gym ? 42 : 41, start=gym ? 6 : 18, setback=gym ? 7.3 : 4.5;
+        const metal=gym ? '#928f86' : '#538577';
+        for(const y of [.46,1.6])e.quad(...span(start,end),y,y+.09,setback,metal,'metal');
+        e.quad(...span(start,end),0,.45,setback,gym?'#9a877a':'#75736e','stone');
+        for(let u=start;u<end;u+=.24)e.quad(...span(u,u+.047),.44,1.69,setback,metal,'metal');
+        for(let u=start;u<=end;u+=4)e.box(U(u),0,setback-.02,.36,1.85,.36,gym?'#876153':'#878780','stone');
+        if(gym){
+          // Separate sidewalk rail, curb and school-zone panel. Location
+          // inferred from the photograph, not a surveyed collision boundary.
+          const rail=10.1, steel='#a0a29b';
+          e.box(U(24),0,rail+.08,28,.17,.34,'#77736e','stone');
+          for(let u=10;u<=38;u+=2)e.box(U(u),.12,rail,.085,1.06,.09,steel,'metal');
+          for(const y of [.3,.97])e.quad(...span(10,38),y,y+.058,rail+.01,steel,'metal');
+          for(let u=10.5;u<38;u+=1){
+            const diamond=[[0,.98],[.34,.66],[0,.34],[-.34,.66]];
+            for(let k=0;k<4;k++){
+              const [x,y]=diamond[k],[a,b]=diamond[(k+1)%4];
+              const point=(dx,h,scale)=>e.at(U(u+dx*scale),.66+(h-.66)*scale,rail);
+              c.face([point(x,y,1),point(a,b,1),point(a,b,.83),point(x,y,.83)],'#79a3a4','metal');
+            }
+          }
+          const pole=U(17);
+          e.box(pole,0,8.16,.105,4.45,.11,steel,'metal');
+          e.box(pole,2.74,8.28,.86,1.62,.14,'#393838','metal');
+          e.quad(pole-.39,pole+.39,2.8,4.11,8.3,'#e4b52c','paint');
+          c.face([e.at(pole-.32,3.52,8.31),e.at(pole+.32,3.52,8.31),
+            e.at(pole,4.05,8.31)],'#2869a5','paint');
+          e.sign('어린이',pole,3.66,.43,.16,{ink:'#ffffff'},8.32);
+          c.face([e.at(pole-.4,4.37,8.5),e.at(pole+.4,4.37,8.5),
+            e.at(pole+.4,4.61,7.96),e.at(pole-.4,4.61,7.96)],'#4c617b','metal');
+          e.sign('어린이보호구역',pole,4.23,.81,.14,{ink:'#ffe996'},8.31);
+          e.sign('천천히',pole,3.24,.7,.25,{paper:'#b74637',ink:'#ffffff'},8.32);
+        }
+        if(!gym)ledge(e,0,e.len,g.roofY,g.par,.72,'#98a7b6');
       }});
   }
   // November 2026. The side returns and interiors remain estimates.
