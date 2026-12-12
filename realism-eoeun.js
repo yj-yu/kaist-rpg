@@ -417,27 +417,42 @@
     // 옆 벽 두께
     for (const u of [u0, u1]) c.face([e.at(u,0,0), e.at(u,0,-d), e.at(u,top,-d), e.at(u,top,0)], frame, 'paint');
     c.face([e.at(u0,top,0), e.at(u0,top,-d), e.at(u1,top,-d), e.at(u1,top,0)], '#55595a', 'paint');
-    e.quad(u0, u1, 0, .3, -d+.01, s.kick || '#4b4f50', 'paint');
     const bays = Math.max(1, Math.round(w/2.2)), bw = w/bays;
+    const door = Math.min(bays-1, s.doorBay ?? 0);
+    // Keep a continuous interior across panes. This is generic shop artwork,
+    // not an observation of the tenant's inventory.
+    if (s.text) c.display?.([
+      e.at(u0,.04,-d-.12),e.at(u1,.04,-d-.12),e.at(u1,top,-d-.12),e.at(u0,top,-d-.12)
+    ], s.text, '#b6bfc0');
+    const film = s.sign || '#d8d2c4';
     for (let j = 0; j < bays; j++) {
-      const a = u0 + bw*j + .05, b = u0 + bw*(j+1) - .05, [x,,z] = e.at((a+b)/2, 0, -d);
-      c.glazing?.(x, (.3+top)/2, z, b-a, top-.3, s.glass || '#4c5d5f', j === (s.doorBay ?? 0) ? 'transom' : 'single', e.n, false);
+      const a = u0 + bw*j + .04, b = u0 + bw*(j+1) - .04, m = (a+b)/2;
+      const sill = j===door ? .04 : .3;
+      e.quad(a,b,0,sill,-d+.01,s.kick || '#4b4f50','paint');
+      const [x,,z] = e.at(m, 0, -d);
+      c.glazing?.(x, (sill+top)/2, z, b-a, top-sill, s.glass || '#4c5d5f', 'single', e.n, false);
+      e.quad(a,b,1,1.085,-d+.03,film,'paint');
+      if (j===door) {
+        const handle = m+Math.min(.44,bw*.34);
+        e.box(m,2.16,-d+.05,b-a,.055,.08,frame,'paint');
+        e.box(handle,.77,-d+.14,.038,.59,.045,'#c4c6c1','metal');
+        for (const y of [.8,1.28]) e.box(handle,y,-d+.11,.035,.04,.23,frame,'paint');
+        if (bw>1.35) e.box(m+.55,0,-d+.06,.045,2.16,.09,frame,'paint');
+      } else if ((j + (s.seed||0)) % 2 === 1) {
+        const paper = pick(['#f2e6c9','#f6d34a','#e86a4f','#ffffff','#9fd0e6'], (s.seed||0)+j);
+        e.quad(m-.29,m+.29,1.25,2.02,-d+.035,paper,'paint');
+        e.quad(m-.25,m+.25,1.54,1.95,-d+.042,film,'paint');
+        for (const y of [1.36,1.42,1.48]) e.quad(m-.22,m+.18,y,y+.018,-d+.042,frame,'paint');
+      }
     }
     for (let j = 0; j <= bays; j++) e.box(u0 + bw*j, 0, -d+.06, .08, top, .08, frame, 'paint');
-    // 유리에 붙인 시트(색 띠)와 포스터 한두 장. 가게 안이 어두워 보이는 것을 덜어 준다(배치는 추정).
-    const film = s.sign && s.sign !== false ? s.sign : '#d8d2c4';
-    e.quad(u0+.05, u1-.05, 1.0, 1.12, -d+.03, film, 'paint');
-    for (let j = 0; j < bays; j++) if ((j + (s.seed||0)) % 2 === 1 && j !== (s.doorBay ?? 0)) {
-      const m = u0 + bw*(j+.5);
-      e.quad(m-.32, m+.32, 1.25, 2.05, -d+.035, pick(['#f2e6c9','#f6d34a','#e86a4f','#ffffff','#9fd0e6'], (s.seed||0)+j), 'paint');
-    }
     // 간판 상자
     if (s.sign !== false) {
       const bg = s.sign || '#f0eee8', mid = (u0+u1)/2, y = top + .06;
       e.box(mid, y, .3, w-.1, signH, .3, bg, 'paint');
       if (s.text) {
         const [x,,z] = e.at(mid, 0, .315);
-        c.sign(s.text, x, y + signH/2, z, (w-.4)*.92, signH*.62, {paper:bg, ink:s.ink || (lum(bg) > .55 ? '#2a2a2e' : '#fbf6ea')}, e.n);
+        c.sign(s.text, x, y + signH/2, z, (w-.4)*.92, signH*.62, {paper:null, ink:s.ink || (lum(bg) > .55 ? '#2a2a2e' : '#fbf6ea')}, e.n);
       }
     }
     if (s.awning) {
@@ -476,6 +491,27 @@
   function wallOf(r) {
     if (r.w) return r.w;
     return r.s % 5 < 2 ? pick(BRICKS, r.s) : pick(TILES, r.s);
+  }
+  // Survey rows run from the ground floor upwards in footprint edge order.
+  // Reject ambiguous scans rather than stretching a single detection across a floor.
+  function surveyedRow(scan, floor, r, span, stairU) {
+    if (scan?.rows?.length !== r.f || scan.openings) return null;
+    const row = scan.rows[floor], bounds = scan.sills?.[floor];
+    if (!row?.length || row.length%2 || !bounds) return null;
+    const [lo,hi] = bounds;
+    if (!(lo>=4 && hi<=97 && hi-lo>=26 && hi-lo<=82)) return null;
+    const length = Math.hypot(r.e[2]-r.e[0],r.e[3]-r.e[1]);
+    const wins = [];
+    let coverage = 0;
+    for (let i=0;i<row.length;i+=2) {
+      if (row[i]<0 || row[i+1]>100 || (i && row[i]<=row[i-1])) return null;
+      const [a,b] = span(length*row[i]/100,length*row[i+1]/100);
+      if (b-a<.48 || b-a>4.8 || (stairU!=null && a<stairU+.65 && b>stairU-.65)) continue;
+      coverage += b-a;
+      wins.push([a,b]);
+    }
+    if (coverage < length*.12 || coverage > length*.8) return null;
+    return {wins, sill:lo/100, head:hi/100};
   }
   function town(r) {
     const shopBldg = r.k === 's';
@@ -541,8 +577,9 @@
         const stairCut = stairU != null ? fwins.filter(([a, b]) => b < stairU-.8 || a > stairU+.8) : fwins;
         for (let f = 1; f < r.f; f++) {
           const y0 = gh + story*(f-1);
-          const wins = stairCut.slice();
-          storeyWithStair(F, y0, y0+story, wins, story, wall, fin, stairU, shopBldg && r.f >= 4, surround);
+          const observed = surveyedRow(c.elevation, f, r, span, stairU);
+          const wins = observed?.wins || stairCut.slice();
+          storeyWithStair(F, y0, y0+story, wins, story, wall, fin, stairU, shopBldg && r.f >= 4, surround, observed);
           // 정면 실외기(몇 층만)
           if (!shopBldg && (seed+f) % 3 === 0 && wins.length) { const w = wins[(seed+f) % wins.length]; kit.condenser(F, (w[0]+w[1])/2, y0+.12, .4); }
           // 위층 상호(유리창 글씨)
@@ -636,8 +673,9 @@
     ledge(e, u-w/2-.3, u+w/2+.3, 2.45, .1, .7, '#b8b5ac');
   }
   // 위층 한 층: 계단실 자리는 반 층 내려간 세로 유리 띠
-  function storeyWithStair(e, y0, y1, wins, story, wall, fin, stairU, office, surround) {
-    const sill = office ? story*.25 : story*.33, head = office ? story*.85 : story*.8;
+  function storeyWithStair(e, y0, y1, wins, story, wall, fin, stairU, office, surround, observed) {
+    const sill = story*(observed?.sill ?? (office ? .25 : .33));
+    const head = story*(observed?.head ?? (office ? .85 : .8));
     const list = wins.filter(w => w[1]-w[0] > .3).sort((a, b) => a[0]-b[0]);
     const ops = list.map(([a, b]) => ({u:(a+b)/2, w:b-a, sill, head}));
     if (stairU != null) ops.push({u:stairU, w:1.0, sill:story*.15-story*.5 < 0 ? .0 : .0, head:story});
