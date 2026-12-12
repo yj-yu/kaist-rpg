@@ -1,0 +1,76 @@
+/* campus-invites.js: 📨 친구의 놀자는 연락. 하루 한 번쯤(9~20시) 우정 1단계 이상 친구가 같이 하자고 연락한다:
+   노래방(campus-karaoke), 빵집(campus-bakery), 보문산(campus-hike), 탁구(campus-pingpong) 가운데 그날 할 수 있는 것.
+   - 기한(그날 끝, 빵집은 다음 날 아침까지) 안에 그 친구와 그 활동을 하면 우정 +4, XP 30, 고맙다는 말. 못 가도 벌은 없다("다음에 또 가자").
+   - 목표판에 한 줄(장소로 안내). 한 번에 초대 하나.
+   이벤트 invite {id, kind}, inviteDone {id, kind}
+   API: KRPG.invites = {make(id, kind), cur, KINDS, state}  저장 "kaist.invites.v1"  끄기 ?invites=0, 시험 ?invitenow=1(곧바로 하나) */
+(() => {
+  "use strict";
+  const K = window.KRPG; if (!K || /[?&]invites=0\b/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  const P = a => Array.isArray(a) ? L(a[0], a[1]) : a;
+  const KEY = "kaist.invites.v1", NOW = /[?&]invitenow=1\b/.test(location.search);
+  let S = { cur: null, last: -1, done: 0, n: 0 };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { ...S, ...o }; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  // kind: [아이콘, 활동 이름, 초대 말, 고맙다는 말, 장소(동네 id 또는 건물 코드)]
+  const KINDS = {
+    karaoke: ["🎤", ["노래방", "karaoke"], ["오늘 저녁 유성 노래방 콜? 나 목 풀어 놨어", "Yuseong karaoke tonight? My voice is warmed up"], ["어제 노래방 최고였다. 내 탬버린 실력 봤지?", "Karaoke was the best. You saw my tambourine skills, right?"], "yuseong-center"],
+    bakery: ["🥐", ["빵집", "the bakery"], ["달빛제과 같이 줄 설래? 혼자 서면 너무 길어", "Want to line up at Dalbit Bakery together? It's too long alone"], ["빵 봉투 들고 걷는 게 이렇게 행복할 일이야?", "Who knew carrying a bag of bread could feel this good?"], "daeheung-eunhaeng-seonhwa"],
+    hike: ["⛰️", ["보문산", "Bomunsan"], ["보문산 가자! 정상에서 김밥 먹는 게 내 꿈이야", "Let's climb Bomunsan! Eating gimbap at the top is my dream"], ["다리는 아픈데 기분은 좋아. 또 가자", "My legs hurt but I feel great. Let's go again"], "junggu-south"],
+    pingpong: ["🏓", ["탁구", "ping-pong"], ["스포츠 컴플렉스 탁구 한 판? 지는 사람이 음료수", "Ping-pong at the sports complex? Loser buys drinks"], ["다음엔 진짜 안 봐준다", "Next time I'm not going easy on you"], "N3"]
+  };
+  const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
+
+  K.onBuilt(() => {
+    const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12, wd = () => K.clock?.calendar?.weekday ?? 1;
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const avail = () => {
+      const x = h(), out = [];
+      if (K.karaoke && x < 20) out.push("karaoke");
+      if (K.bakery && (x < 17)) out.push("bakery");
+      if (K.hike && x < 12 && (wd() === 0 || wd() === 6)) out.push("hike");
+      if (K.pingpong) out.push("pingpong");
+      return out;
+    };
+    function make(id, kind) {
+      if (S.cur || !KINDS[kind] || !id) return null;
+      const until = kind === "bakery" && h() >= 15 ? d() + 1 : d();
+      S.cur = { id, kind, until }; S.last = d(); S.n++; save();
+      const k = KINDS[kind];
+      K.toast?.(`📨 ${emo(id)} ${nm(id)}: "${P(k[2])}"`, true);
+      K.emit("invite", { id, kind });
+      return S.cur;
+    }
+    function done(kind, ids) {
+      const c = S.cur; if (!c || c.kind !== kind || !ids.includes(c.id)) return;
+      S.cur = null; S.done++; save();
+      K.bonds?.add?.(c.id, 4, "invite"); K.rpg?.addXP?.(30, L("친구 초대", "Friend's invite"));
+      K.toast?.(`${KINDS[kind][0]} ${nm(c.id)}: "${P(KINDS[kind][3])}" ` + L("우정 +4", "+4 friendship"), true);
+      K.emit("inviteDone", { id: c.id, kind });
+    }
+    K.on("karaoke", e => done("karaoke", e?.ids || []));
+    K.on("bakery", e => done("bakery", [e?.mate]));
+    K.on("hike", e => done("hike", [e?.mate]));
+    K.on("pingpong", e => done("pingpong", [e?.id]));
+    let acc = 0;
+    K.onFrame(() => {
+      const now = performance.now(); if (now - acc < 4000) return; acc = now;
+      if (S.cur && d() > S.cur.until) { const c = S.cur; S.cur = null; save(); K.toast?.(`📨 ${nm(c.id)}: ` + L("\"어제 못 갔네. 다음에 또 가자!\"", "\"We missed it yesterday. Next time!\"")); }
+      if (S.cur || S.last === d() || K.finale?.active) return;
+      const x = h(); if (x < 9 || x >= 20) return;
+      if (!NOW && Math.random() > 0.08) return;
+      const fs = friends(), ks = avail(); if (!fs.length || !ks.length) return;
+      make(fs[Math.floor(Math.random() * fs.length)], ks[Math.floor(Math.random() * ks.length)]);
+    });
+    (K.goalHooks = K.goalHooks || []).push(() => {
+      const c = S.cur; if (!c) return null;
+      const k = KINDS[c.kind], t = L(`${nm(c.id)}의 초대: ${k[1][0]}`, `${nm(c.id)}'s invite: ${k[1][1]}`), m = L(`같이 하면 우정 +4` + (c.until > d() ? ", 내일까지" : ", 오늘까지"), `+4 friendship together` + (c.until > d() ? ", until tomorrow" : ", today only"));
+      const q = (K.transit?.places?.() || []).find(p => p.id === k[4]);
+      if (q) return { ic: k[0], color: "#d08ab0", t, m, x: q.x, z: q.z, place: K.transit?.nameOf?.(k[4]) || k[4] };
+      const B = (K.buildings || []).find(b => b?.b?.d === k[4]);
+      return B?.c ? { ic: k[0], color: "#d08ab0", t, m, x: B.c[0], z: B.c[1], place: k[4] } : { ic: k[0], color: "#d08ab0", t, m };
+    });
+    K.invites = { make, KINDS, get cur() { return S.cur; }, get state() { return S; } };
+  });
+})();

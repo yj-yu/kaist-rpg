@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const invtj = K.invites?.state; if (invtj?.n) out.push(["📨", L("친구 초대", "Friend invites"), L(`${invtj.n}번 받고 ${invtj.done}번 같이 감`, `${invtj.n} received, ${invtj.done} accepted`), null]);
       const fl30j = K.film?.state; if (fl30j?.step > 0) out.push(["🎞️", L("서른 해 묵은 필름", "The thirty-year-old film"), fl30j.done ? L("끝냄, 그때와 지금 앨범", "Done, then-and-now album") : L(`진행 중, 다시 찍은 사진 ${fl30j.snap.filter(Boolean).length}/3`, `In progress, ${fl30j.snap.filter(Boolean).length}/3 retaken`), null]);
       const bkyj = K.bakery?.state; if (bkyj?.n) out.push(["🥐", L("달빛제과 원정", "Bakery runs"), L(`${bkyj.n}번, 딸기 시루 ${bkyj.cake}번`, `${bkyj.n} runs, ${bkyj.cake} strawberry cakes`), null]);
       const krkj = K.karaoke?.state; if (krkj?.songs) out.push(["🎤", L("코인 노래방", "Coin karaoke"), L(`${krkj.songs}곡, 최고 ${krkj.best}점`, `${krkj.songs} songs, best ${krkj.best}`), null]);
