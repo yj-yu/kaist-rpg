@@ -64,6 +64,7 @@
     sundayfc: { ev: "sundayFC", pts: 10, ic: "⚽", n: ["조기축구 승부차기", "Sunday football shootout"] },
     pickup: { ev: "pickup", pts: 10, ic: "🌙", n: ["막차 놓친 친구", "Late-night pickups"] },
     farm: { ev: "farm", pts: 4, ic: "🥬", n: ["주말 텃밭", "Weekend garden"] },
+    skate: { ev: "skate", pts: 5, ic: "⛸️", n: ["빙상장", "Ice rink"] },
     arbo: { ev: "arboretum", pts: 5, ic: "🌷", n: ["수목원 꽃 사진", "Arboretum photos"] },
     mock: { ev: "mockInterview", pts: 8, ic: "💼", n: ["친구 모의 면접", "Mock interviews"] },
     scifest: { ev: "sciFest", pts: 10, ic: "🧪", n: ["과학 축제 부스", "Science festival booth"] },

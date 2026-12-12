@@ -30,6 +30,7 @@
     clay: ["🏺", ["도자기 공방", "the pottery studio"], ["가양동 공방에서 물레 돌려 보자. 서로 컵 만들어 주기 어때?", "Let's try the wheel at the Gayang studio. Make each other a cup?"], ["내 컵 좀 기울었는데 매일 쓸 거야", "My cup leans a bit but I'm using it every day"], "yongjeon-gayang"],
     stars: ["🔭", ["천문대", "the observatory"], ["오늘 밤 맑대. 신성동 천문대 가서 망원경 보자", "Clear skies tonight. Let's hit the Sinseong observatory telescopes"], ["어제 본 거 아직도 눈에 선해. 우주 넓다", "Still seeing it when I close my eyes. Space is big"], "doryong-sinseong"],
     taste: ["🍲", ["대전 맛집", "a Daejeon eatery"], ["오늘 대전 맛집 하나 도장 깨러 가자. 배 비워 와", "Let's knock out one Daejeon taste stamp today. Come hungry"], ["거기 또 가고 싶다. 국물 생각난다", "I want to go back. Still thinking about that broth"], "station-market"],
+    skate: ["⛸️", ["빙상장", "the ice rink"], ["탄방 빙상장 갈래? 나 넘어지면 꼭 잡아 줘", "Ice rink in Tanbang? Promise you'll catch me if I fall"], ["엉덩이는 아픈데 또 가고 싶어", "My backside hurts, but I want to go again"]],
     pingpong: ["🏓", ["탁구", "ping-pong"], ["스포츠 컴플렉스 탁구 한 판? 지는 사람이 음료수", "Ping-pong at the sports complex? Loser buys drinks"], ["다음엔 진짜 안 봐준다", "Next time I'm not going easy on you"], "N3"]
   };
   const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
@@ -54,6 +55,7 @@
       if (K.farm?.ready?.() && x >= 7 && x < 17) out.push("farm");
       if (K.arboretum && x >= 9 && x < 16 && (K.arboretum.blooming?.() || []).length) out.push("arbo");
       if (K.football && x >= 9 && x < 18 && (wd() === 0 || wd() === 6) && (K.clock?.calendar?.month ?? 5) >= 3 && (K.clock?.calendar?.month ?? 5) <= 11) out.push("soccer");
+      if (K.skating && x >= 10 && x < 18) out.push("skate");
       if (K.observatory && x >= 15 && x < 21 && wd() !== 1 && (!K.weather || K.weather.kind === "clear")) out.push("stars");
       return out;
     };
@@ -87,6 +89,7 @@
     K.on("arboretum", e => done("arbo", [e?.mate]));
     K.on("farm", e => { if (e?.act === "harvest") done("farm", [e.mate]); });
     K.on("football", e => done("soccer", [e?.mate]));
+    K.on("skate", e => done("skate", [e?.mate]));
     K.on("fountainShow", e => done("fountain", [e?.mate]));
     // 타슈는 같이 탄 사람이 기록되지 않아, 밤(19~24시)에 타면 초대한 친구와 탄 것으로 친다
     K.on("tashuRide", () => { const c = S.cur; if (c?.kind === "tashu" && h() >= 19) done("tashu", [c.id]); });

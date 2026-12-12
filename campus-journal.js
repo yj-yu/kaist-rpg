@@ -67,6 +67,7 @@
       const sfcj = K.sundayFC?.state; if (sfcj?.n) out.push(["⚽", L("관평 조기축구", "Gwanpyeong Sunday football"), L(`${sfcj.n}경기 ${sfcj.w}승${sfcj.member ? ", 정식 회원" : ""}`, `${sfcj.n} matches, ${sfcj.w} wins${sfcj.member ? ", full member" : ""}`), null]);
       const fsnj = K.firstSnow?.state; if (fsnj?.n) out.push(["❄️", L("첫눈 약속", "First-snow promise"), L(`${fsnj.n}번`, `${fsnj.n} times`), null]);
       const pkpj = K.pickup?.state; if (pkpj?.fetched) out.push(["🌙", L("막차 놓친 친구 데리러 가기", "Late-night pickups"), L(`${pkpj.fetched}번`, `${pkpj.fetched} times`), null]);
+      const sktj = K.skating?.state; if (sktj?.n) out.push(["⛸️", L("빙상장", "Ice rink"), L(`${sktj.n}번, ${["벽 잡고 걷기", "혼자 서기", "한 바퀴 돌기", "뒤로 타기"][sktj.lv]}, 넘어짐 ${sktj.falls}번`, `${sktj.n} visits, ${["hugging the wall", "standing alone", "a full lap", "skating backward"][sktj.lv]}, ${sktj.falls} falls`), null]);
       const frmj = K.farm?.state; if (frmj?.harvests) out.push(["🥬", L("주말 텃밭", "Weekend garden"), L(`${frmj.harvests}번 수확, ${frmj.total}개`, `${frmj.harvests} harvests, ${frmj.total} vegetables`), null]);
       const arbj = K.arboretum?.state; if (arbj?.n) out.push(["🌷", L("수목원 꽃 도감", "Arboretum log"), `${Object.keys(arbj.got || {}).length}/12`, null]);
       const mkij = K.mockInterview?.state; if (mkij?.n) out.push(["💼", L("친구 모의 면접", "Mock interviews"), L(`${mkij.n}번 도움, ${mkij.pass}명 합격`, `${mkij.n} coached, ${mkij.pass} hired`), null]);
