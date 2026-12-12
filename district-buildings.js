@@ -1005,5 +1005,12 @@ window.KaistDistrictBuildings = function(K) {
     const firstSign=meshes.length;
     signage();K.scene.add(...meshes.slice(firstSign));return meshes;
   }
-  return {add,finish};
+  // Reuse the lit interior sheet behind custom district shop windows. The
+  // backing wall remains in the building mesh when the near LOD drops out.
+  function display([a,b,c,d],name,tint) {
+    const bucket=chunk(a[0],a[2]);
+    const length=Math.hypot(b[0]-a[0],b[2]-a[2]);
+    quad(bucket,a,b,c,d,interior(name),tint,Math.max(1,Math.round(length/4.5)));
+  }
+  return {add,finish,display};
 };

@@ -91,7 +91,7 @@
       const y0 = gmin - 0.5;
       let top = gmax + (b.h || 8);
       if (campusFacades.applies(b)) {
-        top = campusFacades.add(b, p, y0, holes);
+        top = campusFacades.add(b, p, y0, holes, streetscape.display);
       } else if (b.district != null) {
         let entryLevel=gmax;
         if(b.style==="shop" && Number.isInteger(b.front)){

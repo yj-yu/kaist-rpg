@@ -42,7 +42,7 @@
 
   // 가게 안 색: 상호로 대강 가른다(편의점은 진열대, 음식점은 카운터와 식탁)
   function interiorFor(name = '') {
-    if (/emart|이마트|씨유|CU|세븐|마트|편의|약국|옵티컬|안경|통신|네일|뷰티|헤어/i.test(name))
+    if (/optical|emart|이마트|씨유|CU|세븐|마트|편의|약국|옵티컬|안경|통신|네일|뷰티|헤어/i.test(name))
       return { kind: 'shelf', back: '#c9c8c0', floor: '#8f8d87', ceil: '#d9d8d0', goods: ['#c96a5a', '#7f9cc0', '#d8c27a', '#8fb08a'] };
     if (/커피|카페|빙수|다방|베이커리|와플|디저트|공차/i.test(name))
       return { kind: 'cafe', back: '#a8916f', floor: '#6b5440', ceil: '#3a3532', side: '#9c8566', counter: '#5a4535', menu: '#2c2a28', table: '#7a5a40' };
@@ -59,6 +59,10 @@
     const D = s.depth ?? 2.4, P = e.at, c = e.c, room = s.room || interiorFor(s.name);
     e.quad(u0, u1, 0, .25, .02, s.kick || '#55585a', 'stone');
     e.quad(u0, u1, .02, gt, -D, room.back, 'paint');
+    // A recessed display behind the existing three-dimensional shop fittings.
+    if (s.name && w > 1.5) c.display?.([
+      P(u0,.04,-D+.035), P(u1,.04,-D+.035), P(u1,gt,-D+.035), P(u0,gt,-D+.035)
+    ], s.name, '#cac8c2');
     c.face([P(u0, .03, 0), P(u1, .03, 0), P(u1, .03, -D), P(u0, .03, -D)], room.floor, 'paint');
     c.face([P(u0, gt, 0), P(u1, gt, 0), P(u1, gt, -D), P(u0, gt, -D)], room.ceil, 'paint');
     for (const u of [u0, u1]) c.face([P(u, 0, 0), P(u, 0, -D), P(u, gt, -D), P(u, gt, 0)], room.side || room.back, 'paint');
@@ -100,7 +104,16 @@
       if (s.awningText) text(e, s.awningText, (u0 + u1) / 2, y - .585, w * .8, .2, s.awningInk || '#ffffff', null, d + .01);
     }
     // 유리에 붙인 포스터, 메뉴 사진(사진 대조): 색 칸
-    if (s.posters) posters(e, u0 + .15, u1 - .15, s.posterY?.[0] ?? .55, s.posterY?.[1] ?? Math.min(gt - .5, 2.1), s.posters, .012);
+    // 대학로151번길 46 안경점의 양쪽 유리면에는 분홍 원형 시트가 붙어 있다.
+    if (s.roundDecals) {
+      const r = Math.min(.43, .39*w/n);
+      for (let j=0; j<n; j++) {
+        if (j===di) continue;
+        const u=u0+w*(j+.5)/n, y=1.46;
+        const rim = i => P(u+r*Math.cos(i*Math.PI/10), y+r*Math.sin(i*Math.PI/10), .02);
+        for (let i=0; i<20; i++) c.face([P(u,y,.02),rim(i),rim(i+1)],'#e7a3a8','paint');
+      }
+    } else if (s.posters) posters(e, u0 + .15, u1 - .15, s.posterY?.[0] ?? .55, s.posterY?.[1] ?? Math.min(gt - .5, 2.1), s.posters, .012);
     // 간판 상자 둘레 외장(주황 상자 같은 점포 외장)
     if (s.surround) { e.quad(u0 - .12, u0 + .02, 0, top + .12, .06, s.surround, 'panel'); e.quad(u1 - .02, u1 + .12, 0, top + .12, .06, s.surround, 'panel'); e.quad(u0 - .12, u1 + .12, top - .02, top + .14, .06, s.surround, 'panel'); }
   }
@@ -208,12 +221,18 @@
     const L = (x, z) => c.localPoint(x, z), B = L(wx, wz), T = L(wx + lean[0], wz + lean[1]);
     const o = L(0, 0), f1 = L(face[0], face[1]), n = [f1[0] - o[0], f1[1] - o[1]], side = [n[1], -n[0]];
     const H = 7.2, w = .45, cut = .42;
-    const at = (t, a, b) => [B[0] + (T[0] - B[0]) * t + n[0] * a + side[0] * b, H * t, B[1] + (T[1] - B[1]) * t + n[1] * a + side[1] * b];
-    c.box(B[0], 0, B[1], 1.9, .7, 1.9, '#b9b6ae', 'stone');
+    const grade = c.walkAt(B[0],B[1]);
+    const at = (t, a, b) => [B[0] + (T[0] - B[0]) * t + n[0] * a + side[0] * b, grade + H * t, B[1] + (T[1] - B[1]) * t + n[1] * a + side[1] * b];
+    c.box(B[0], grade-.24, B[1], 1.9, .94, 1.9, '#b9b6ae', 'stone');
     const ring = [[w, w], [w, -w], [-w, -w], [-w, w]];
-    for (const [t0, t1, col] of [[.1, cut, '#d8463c'], [cut, .86, '#ec7a2a']])
+    for (const [t0, t1, col] of [[.69/H, cut, '#d8463c'], [cut, .84, '#ec7a2a']])
       for (let k = 0; k < 4; k++) { const [a0, b0] = ring[k], [a1, b1] = ring[(k + 1) % 4]; c.face([at(t0, a0, b0), at(t0, a1, b1), at(t1, a1, b1), at(t1, a0, b0)], col, 'paint'); }
-    // 꼭대기 화살촉(앞뒤 두 장)
+    // 옆 골목에서 화살촉 너머로 하늘이 보이지 않게 앞뒤 판을 잇는다.
+    const head = [[.84,-1.5],[.84,1.5],[1,0]];
+    for (let i=0;i<3;i++) {
+      const [t,b]=head[i], [u,d]=head[(i+1)%3], a=w+.01;
+      c.face([at(t,a,b),at(u,a,d),at(u,-a,d),at(t,-a,b)],'#dc6822','paint');
+    }
     for (const a of [w + .01, -w - .01]) c.face([at(.84, a, -1.5), at(.84, a, 1.5), at(1.0, a, 0)], '#ec7a2a', 'paint');
     c.face([at(.9, w + .02, -.35), at(.9, w + .02, .35), at(.97, w + .02, 0)], '#222222', 'paint');
     const chars = [...words]; chars.forEach((ch, k) => { const t = .8 - k * (.42 / chars.length); const [x, y, z] = at(t, w + .03, 0); c.sign(ch, x, y, z, .7, .55, { paper: null, ink: '#2a1a10' }, n); });
@@ -398,7 +417,7 @@
     streets: {
       // 북쪽(궁동로18번길): 왼쪽이 동쪽 끝
       N: {
-        stores: [[.42, 1, { name: 'LOOK OPTICAL', paper: '#2e3337', ink: '#d9d6cc', fh: 1.55, ts: .3, frame: '#26292b', door: 'r', kick: '#2e3337', posters: ['#e7a3a8', null, '#e7a3a8', '#f0c9c0', null, '#e7a3a8'] }]],
+        stores: [[.42, 1, { name: 'LOOK OPTICAL', paper: '#2e3337', ink: '#d9d6cc', fh: 1.55, ts: .3, frame: '#26292b', door: 'r', kick: '#2e3337', roundDecals: true }]],
         entry: [.2, .3], tenants: false,
         floorBy: { 2: { type: 'punched', bay: 4.6, ratio: .5, win: 1.3 } },
         signs: [
@@ -408,7 +427,7 @@
       },
       // 서쪽(로데오거리): 왼쪽이 북쪽 모서리
       W: {
-        stores: [[0, .32, { name: 'Optical', paper: '#2e3337', ink: '#d9d6cc', fh: 1.55, ts: .3, frame: '#26292b', door: 'l', kick: '#2e3337', posters: ['#e7a3a8', '#f0c9c0', null, '#e7a3a8'] }],
+        stores: [[0, .32, { name: 'Optical', paper: '#2e3337', ink: '#d9d6cc', fh: 1.55, ts: .3, frame: '#26292b', door: 'l', kick: '#2e3337', roundDecals: true }],
           [.34, .6, { name: '눈꽃빙수집', paper: '#ffffff', ink: '#2c6fb5', posters: ['#9fc6e6', null, '#f3d1dc'] }], [.62, .8, { name: '', paper: '#d9d4c9', door: false, posters: ['#e6e1d4', '#d1c8b8'] }]],
         entry: [.82, .94], tenants: false,
         floorBy: { 2: { type: 'punched', bay: 4.2, ratio: .45, win: 1.3 } },

@@ -499,7 +499,7 @@
       const [u,v]=passage.local(x,z);
       return passage.piers.some(p=>Math.abs(u-p.x)<=p.w/2 && Math.abs(v-p.z)<=p.d/2);
     }
-    function add(b,p,base,holes) {
+    function add(b,p,base,holes,display) {
       const shape=compactOutline(p);
       const area=Math.abs(shape.reduce((s,q,i)=>{const r=shape[(i+1)%shape.length];return s+q[0]*r[1]-r[0]*q[1];},0))/2;
       const baseSpec=profile(b) || anonymous(b,area);
@@ -541,7 +541,10 @@
           c===spec.roof || c===spec.trim ? 0 : glazed ? 4 : 0);
         face(shell,pts.map(v=>world(...v)),c,kind);
       };
-      const ctx={ width:front.len, depth:Math.max(...polygon.map(q=>q[1])), height,floors,polygon,holes:inner.map(h=>h.map(q=>front.local(...q))),localPoint:front.local,
+      const ctx={
+        elevation:b.elevation,
+        display:display && ((points,name,tint)=>display(points.map(p=>world(...p)),name,tint)),
+        width:front.len, depth:Math.max(...polygon.map(q=>q[1])), height,floors,polygon,holes:inner.map(h=>h.map(q=>front.local(...q))),localPoint:front.local,
         portal: K.interiors && (spec=>{
           const [x,y,z]=spec.center,[dx,dz]=spec.outside;
           K.interiors.add(b,spec,world(x,y,z),world(x+dx,y,z+dz));
