@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const hapj = K.happenings?.state; if (hapj?.n) out.push(["⚡", L("돌발 상황", "Happenings"), L(`${hapj.n}번, ${Object.keys(hapj.seen).length}/8가지`, `${hapj.n} times, ${Object.keys(hapj.seen).length}/8 kinds`), null]);
       const majj = K.major?.state, majm = majj?.id && K.major.MAJORS[majj.id]; if (majm) out.push([majm[1], L("전공", "Major"), L(`${majm[2][0]}, 과제 ${majj.n}/5`, `${majm[2][1]}, tasks ${majj.n}/5`), null]);
       const lexj = K.langEx?.state; if (lexj?.n) out.push(["🌍", L("언어 교환", "Language exchange"), L(`엘리와 ${lexj.n}번, 낱말 ${lexj.words.length}개`, `${lexj.n} meetups with Elli, ${lexj.words.length} words`), null]);
       const mtripj = K.mt?.state; if (mtripj?.n) out.push(["🏕️", L("MT", "MT trips"), L(`${mtripj.n}번`, `${mtripj.n} trips`), null]);
