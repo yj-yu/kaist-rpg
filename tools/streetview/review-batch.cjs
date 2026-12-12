@@ -5,14 +5,17 @@ const walls=buildings.flatMap(b=>b.p.map(([x,z],i)=>{
   const [u,v]=b.p[(i+1)%b.p.length];
   return {osm:b.osm,i,x,z,dx:u-x,dz:v-z};
 }));
-function visibility(s){
+function visibility(s,rect){
+  // Projected u runs from edge[1] to edge[0], opposite the map segment.
+  const start=rect ? 1-rect[2] : 0,end=rect ? 1-rect[0] : 1;
+  if(!(start>=0 && start<end && end<=1))return 0;
   const edge=walls.find(w=>w.osm===s.osm&&w.i===s.edge[0]);
   if(!edge)return 0;
   const nearby=walls.filter(w=>w!==edge&&Math.hypot(w.x-s.x,w.z-s.z)<
     Math.hypot(s.mid[0]-s.x,s.mid[1]-s.z)+s.width+Math.hypot(w.dx,w.dz));
   let clear=0;
   for(let j=0;j<11;j++){
-    const t=(j+.5)/11,rx=edge.x+t*edge.dx-s.x,rz=edge.z+t*edge.dz-s.z;
+    const t=start+(end-start)*(j+.5)/11,rx=edge.x+t*edge.dx-s.x,rz=edge.z+t*edge.dz-s.z;
     const blocked=nearby.some(w=>{
       const det=rx*w.dz-rz*w.dx;
       if(Math.abs(det)<1e-9)return false;
@@ -37,15 +40,17 @@ function createReview(dir,targets){
     if(!fs.existsSync(file+".json")||!fs.existsSync(file))return;
     const meta=JSON.parse(fs.readFileSync(file+".json","utf8"));
     row.rays=visibility(s);
-    row.state=row.rays<8?"check-occlusion":"candidate";
+    const rect=meta.estimated?.rect;
+    row.cropRays=rect ? visibility(s,rect) : row.rays;
+    row.state=Math.min(row.rays,row.cropRays)<8?"check-occlusion":"candidate";
     if(row.state==="candidate")row.preview=meta;
   }
   function save(){
     const counts={},rows=[],preview=[];
     for(const {name,osm,district} of targets){
-      const {state="pending",rays=0,preview:wall}=states.get(name)||{};
+      const {state="pending",rays=0,cropRays=null,preview:wall}=states.get(name)||{};
       counts[state]=(counts[state]||0)+1;
-      rows.push({osm,district,state,rays});
+      rows.push({osm,district,state,rays,cropRays});
       if(wall)preview.push(wall);
     }
     // Concurrent renderers must never read half-written JSON.

@@ -15,26 +15,40 @@ function propose(r){
     return [640+f*(dx*Math.cos(pan)+dz*Math.sin(pan))/depth,
       360-f*(dy*Math.cos(tilt)-along*Math.sin(tilt))/depth];
   };
-  // Keep the largest centred, unclipped rectangle. Exclude attribution strip.
-  let best=null;
-  for(let n=20;n>=8;n--){
-    const u=.5-n/40,w=1-u;
-    const valid=[];
-    for(let k=0;k<=40;k++){
-      const v=k/40;
-      if([project(u,v),project(w,v)].every(p=>p&&p[0]>=3&&p[0]<=1277&&p[1]>=3&&p[1]<=690))valid.push(v);
+  // A clipped facade can have a usable shopfront off centre. On the
+  // positive-depth half-plane the image bounds are linear inequalities,
+  // so the valid heights in each column form one interval. Intersect the
+  // two endpoint intervals to get a rectangle entirely inside the frame.
+  const steps=40;
+  const columns=Array.from({length:steps+1},(_,i)=>{
+    let bottom=steps+1,top=-1;
+    for(let j=0;j<=steps;j++){
+      const p=project(i/steps,j/steps);
+      if(p&&p[0]>=3&&p[0]<=1277&&p[1]>=3&&p[1]<=690){
+        bottom=Math.min(bottom,j);
+        top=j;
+      }
     }
-    if(valid.length<9)continue;
-    const low=valid[0],high=valid.at(-1),area=(high-low)*(w-u);
-    if(best&&area<=best.area)continue;
+    return {bottom,top};
+  });
+  let best=null;
+  // Retain the original 40% width, 20% height and 25% area minima.
+  // On ties prefer the crop nearest the centre of the building.
+  for(let a=0;a<=24;a++)for(let b=steps;b>=a+16;b--){
+    const bottom=Math.max(columns[a].bottom,columns[b].bottom);
+    const top=Math.min(columns[a].top,columns[b].top);
+    if(top-bottom<8)continue;
+    const cells=(b-a)*(top-bottom),offset=Math.abs(a+b-steps);
+    if(cells<400||best&&(cells<best.cells||cells===best.cells&&offset>=best.offset))continue;
+    const u=a/steps,w=b/steps,low=bottom/steps,high=top/steps;
     const corners=[project(u,high),project(w,high),project(w,low),project(u,low)];
     if(!corners.every(([a,b],i)=>{
       const [c,d]=corners[(i+1)%4],[e,g]=corners[(i+2)%4];
       return (c-a)*(g-d)-(d-b)*(e-c)>1&&Math.hypot(c-a,d-b)>45;
     }))continue;
-    best={area,corners,rect:[u,low,w,high]};
+    best={cells,offset,area:cells/(steps*steps),corners,rect:[u,low,w,high]};
   }
-  if(!best||best.area<.25)return null;
+  if(!best)return null;
   const {corners,rect:[u,low,w,high]}=best;
   const W=width*(w-u),H=height*(high-low),scale=Math.min(80,1024/Math.max(W,H));
   return {osm,edge,referenceWidth:1280,corners,size:[Math.round(W*scale),Math.round(H*scale)],
