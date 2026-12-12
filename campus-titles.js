@@ -89,6 +89,7 @@
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
+    ["letters1", "u", ["편지 배달부", "Letter Carrier"], ["다리 밑 편지 넷을 찾아 주인에게 건네기", "Find all four bridge letters and return them"], "lettersDone", 1],
     ["dice1", "u", ["주사위의 신", "Dice Deity"], ["보드게임 카페에서 다섯 같음 내기", "Roll five of a kind at the board game cafe"], "yacht", 1],
     ["booth1", "u", ["인생 사진 장인", "Photo-of-the-Year Pro"], ["네 컷 모두 친구가 신난 사진 찍기", "Get a strip where every shot thrills a friend"], "boothBest", 1],
     ["bff1", "u", ["마음을 아는 친구", "Knows Your Heart"], ["절친 여행에서 속마음 세 번 듣기", "Hear a best friend's true feelings on three trips"], "bffDeep", 3],
@@ -216,6 +217,7 @@
     K.on("gukbapDone", () => bump("gukbap"));
     K.on("patrol", () => bump("patrol"));
     K.on("lostDogFound", () => bump("lostDog"));
+    K.on("lettersDone", () => bump("lettersDone"));
     K.on("diceCafe", e => { if (e?.yacht) bump("yacht", e.yacht); });
     K.on("photoBooth", e => { if (e?.best) bump("boothBest"); });
     K.on("bffTrip", e => { if (e?.deep) bump("bffDeep"); });
