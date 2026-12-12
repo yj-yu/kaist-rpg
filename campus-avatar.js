@@ -1089,6 +1089,8 @@
      if(player.seatCar!==car||player.wrapper.parent!==car.mesh){clearDriverSeat(player);car.mesh.add(player.wrapper);fit(player,1.75/Math.max(.001,car.mesh.scale.y));player.seatCar=car;}
      hideDriverProxy(player,car);
      const w=player.wrapper;w.position.set(seat.x,seat.y-1.6-player.minY*w.scale.y,seat.z);w.rotation.set(0,0,0);
+     // Do not carry jump or landing overlays into the seated pose.
+     Object.assign(player,{strideAmp:1,airT:undefined,wasAir:false,land:0,dip:0,lift:0,lastYaw:undefined});
      play(player,"idle",1);tick(player,dt);sit(player,1);
     }else if(player.seatCar){clearDriverSeat(player);attachPlayer(player);}
     const name=playerFrameClip(dt,!!playerHost?.visible);
@@ -1097,7 +1099,7 @@
      const v=Math.abs(P.speed),[clip,speed]=P.jumping?[name,.75]:name==="run"||name==="walk"?gaitOf(player,v,name==="run"):[name,1];
      // 걸터앉기(K.avatar.perch={y: 앉는 면 높이}, 벤치 등): 다리를 접고 골반이 그 높이에 오게 몸을 내린다
      const perch=K.avatar?.perch,w=player.wrapper,base=w?-player.minY*w.scale.y:0;
-     if(perch&&clip==="idle"&&w){player.perched=true;w.position.y=base;w.rotation.z=0;play(player,"idle",1,playerHost);tick(player,dt);sit(player,1);
+     if(perch&&clip==="idle"&&w){Object.assign(player,{strideAmp:1,airT:undefined,wasAir:false,land:0,dip:0,lift:0,lastYaw:undefined});player.perched=true;w.position.y=base;w.rotation.z=0;play(player,"idle",1,playerHost);tick(player,dt);sit(player,1);
       const hip=player.bones.UpperLegL;if(hip){w.updateMatrixWorld(true);const y=hip.getWorldPosition(sv).y;w.position.y=base+(perch.y+.07-y)/Math.max(.001,playerHost.scale.y);}}
      else{if(player.perched){player.perched=false;w.position.y=base;}
      // 서 있거나 천천히 걸을 때 5m 안 사람(입힌 인물, 친구)을 바라본다
@@ -1108,13 +1110,14 @@
       if(idle>5){if(!(idle<player.glanceAt)){player.glanceAt=idle+3+Math.random()*2;player.glance=player.glance?0:(Math.random()<.5?-.75:.75);}
        if(player.glance){const a=P.yaw+player.glance;player.lookAt=lookPlayer.set(P.pos.x+Math.sin(a)*6,P.pos.y+1.55,P.pos.z+Math.cos(a)*6);}}
       else player.glanceAt=0;}
+     if(clip==="death")Object.assign(player,{strideAmp:1,airT:undefined,wasAir:false,land:0,dip:0,lift:0,lastYaw:undefined});
      play(player,clip,speed,playerHost,name==="death"?playerHost.position.y-P.pos.y:0);if(typeof airPose==="function")airPose(player,P.jumping&&clip==="run");tick(player,dt);sit(player,clip==="death"?0:seatAmount(playerHost));
      // 뛰면서 돌면 도는 쪽으로 몸을 살짝 기울인다(발 기준, 최대 약 8도)
      if(w){let dy=P.yaw-(player.lastYaw??P.yaw);dy=Math.atan2(Math.sin(dy),Math.cos(dy));player.lastYaw=P.yaw;
       // 착지: 발은 땅에 둔 채 골반을 7cm 낮췄다가 올린다(.22초, stride()의 두 뼈 IK가 무릎을 굽힘)
-      if(player.wasAir&&!P.jumping)player.land=.22;player.wasAir=P.jumping;
+      const airborne=clip!=="death"&&P.jumping;if(player.wasAir&&!airborne)player.land=.22;player.wasAir=airborne;
       // 제자리(느린) 점프는 도약 자세가 거의 서 있는 모양이라 두 발을 15cm 끌어올려 무릎을 접는다
-      player.lift=(player.lift||0)+((P.jumping&&v<2?.15:0)-(player.lift||0))*Math.min(1,dt*10);
+      player.lift=(player.lift||0)+((airborne&&v<2?.15:0)-(player.lift||0))*Math.min(1,dt*10);
       if(player.land>0){player.land-=dt;const k=Math.max(0,player.land)/.22;player.dip=.07*Math.sin(Math.PI*(1-k));}else player.dip=0;
       const want=clip==="run"&&!P.jumping?Math.max(-.14,Math.min(.14,-.035*v*dy/Math.max(dt,1e-3))):0;/* Death already cancels the classic host roll in alignDeathHost. */if(clip!=="death")w.rotation.z+=(want-w.rotation.z)*Math.min(1,dt*6);}}
     }

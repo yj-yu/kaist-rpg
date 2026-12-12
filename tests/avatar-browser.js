@@ -735,6 +735,36 @@ function checkWardrobeWave(source){
  run(assert);
 }
 
+function checkInterruptedAirMotion(source,assert){
+ const a=source.indexOf("  const playerClip="),b=source.indexOf("  /* 멀티:",a);
+ const c=source.indexOf("  K.onFrame(dt=>{",b),d=source.indexOf("   if((choose-=dt)<=0)",c);
+ if([a,b,c,d].some(i=>i<0))throw Error("avatar frame functions not found");
+ const run=new Function("assert",`
+ let frame,samples=[],checks=0,wavePending=0;
+ const playerHost={visible:true,position:{y:0},scale:{y:1},userData:{figure:{visible:true}}};
+ const P={mesh:playerHost,pos:{x:0,y:0,z:0},speed:0,run:false,jumping:false,yaw:0};
+ const player={bones:{},minY:0,wrapper:{parent:playerHost,scale:{y:1},position:{set(){},y:0},rotation:{set(){},z:0}}};
+ const K={combat:{},vehicles:{},avatar:{},onFrame(f){frame=f;}};
+ const classic=false,parts=new Map([["part",{}]]),wrapNet=()=>{},attachPlayer=p=>{p.wrapper.parent=playerHost;p.seatCar=null;};
+ const fit=()=>{},hideDriverProxy=()=>{},clearDriverSeat=p=>{p.seatCar=null;},seatAmount=()=>0,sit=()=>{};
+ const play=(p,n)=>{p.clip=n;},tick=p=>samples.push({clip:p.clip,lift:p.lift,dip:p.dip,amp:p.strideAmp});
+ ${(source.match(/^ const gaitRate=.*$/m)||[""])[0]}
+ `+source.slice(a,b)+source.slice(c,d)+`});
+ const eq=(a,b,msg)=>{assert.equal(a,b,msg);checks++;};
+ const car={mode:"player",type:"sedan",mesh:{scale:{y:1},userData:{seat:{x:0,y:1.6,z:0}},add(w){w.parent=this;}},occupant:{visible:true}};
+ const reset=()=>{K.combat={};K.vehicles={};K.avatar={};P.jumping=false;P.speed=0;P.run=false;Object.assign(player,{seatCar:null,perched:false,lastYaw:0,strideAmp:1.5,wasAir:true,airT:.2,land:.12,dip:.05,lift:.13});player.wrapper.parent=playerHost;samples=[];};
+ const cleared=label=>{const s=samples.at(-1);eq(s.lift,0,label+" sampled lift");eq(s.dip,0,label+" sampled dip");eq(s.amp,1,label+" sampled stride");eq(player.wasAir,false,label+" air history");eq(player.land,0,label+" landing history");eq(player.airT,undefined,label+" frozen run phase");};
+ reset();P.jumping=true;K.combat.down=true;frame(.05);cleared("death during jump");eq(samples.at(-1).clip,"death");frame(.05);cleared("death held");
+ P.jumping=false;K.combat.down=false;frame(.05);eq(player.land,0,"recovery must not fake a landing");
+ reset();K.vehicles.active=car;playerHost.visible=false;frame(.05);cleared("drive after jump");eq(samples.at(-1).clip,"idle");
+ K.vehicles.active=null;playerHost.visible=true;frame(.05);eq(player.land,0,"exit must not fake a landing");
+ reset();K.avatar.perch={y:.5};frame(.05);cleared("perch after jump");eq(samples.at(-1).clip,"idle");
+ K.avatar.perch=null;frame(.05);eq(player.land,0,"standing must not fake a landing");
+ reset();Object.assign(player,{wasAir:false,land:0,dip:0,lift:0,strideAmp:1});P.jumping=true;frame(.05);eq(player.wasAir,true,"real jump remains tracked");eq(player.lift>0,true);P.jumping=false;frame(.05);eq(player.land>0,true,"real landing remains tracked");eq(player.dip>0,true);return checks;
+ `);
+ return run(assert);
+}
+
 function checkCrowdReaction(source,combatSource){
  const a=source.indexOf("  function animateCrowd("),b=source.indexOf("  K.avatarCrowd=",a);
  const c=combatSource.indexOf("        onHit(amount) {"),d=combatSource.indexOf("\n      };",c);
@@ -1167,6 +1197,7 @@ checkCardInputRelease(...["ui.js","player.js"].map(file=>require("node:fs").read
 checkChatComposition(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
 const avatarSource=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8");
 checkWardrobeWave(avatarSource);
+console.log("Interrupted avatar air motion regression:",checkInterruptedAirMotion(avatarSource,assert),"checks");
 checkLocalReaction(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../combat.js"),"utf8"));
 checkCrowdReaction(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../combat.js"),"utf8"));
 checkPeerLocomotion(avatarSource);
