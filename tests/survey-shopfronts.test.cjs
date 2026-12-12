@@ -36,6 +36,7 @@ test("Surveyed storefronts preserve separate tenants and residential entries",()
   for(const [key,labels] of [
     [id,["OLIVE","YOUNG"]],["addr-3020012200104100012009070",["baskin","BR","robbins"]],
     ["addr-3020012200104220005010918",["크라운","호프"]],
+    ["addr-3020012200104060001010898",["우:가"]],
     ["addr-3020012300101000013011586",["M   잡화","HANVIE"]],
     [476612781,["GS25"]],[476612787,["MAMMOTH COFFEE","よしだ"]],[476612796,["아 람 빌"]]
   ]){
@@ -47,7 +48,7 @@ test("Surveyed storefronts preserve separate tenants and residential entries",()
       groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,face:noop,box:noop,cylinder:noop,
       sign:s=>printed.push(s),display:(p,s)=>displayed.push(s),glazing:noop,shopGlass:noop});
     for(const label of labels)assert(printed.includes(label),label);
-    if(key===476612796)assert.equal(displayed.length,0);
+    if(key===476612796||key==='addr-3020012200104060001010898')assert.equal(displayed.length,0);
     else assert(displayed.length>0,String(key));
   }
 });
