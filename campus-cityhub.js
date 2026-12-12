@@ -36,6 +36,7 @@
       if (!dialog) { dialog = el("dialog", "album"); dialog.id = "cityhub"; document.body.append(dialog); }
       const acts = ACTS().map(a => ({ a, open: !!a[5](), done: !!a[6]() })).sort((x, y) => (y.open && !y.done) - (x.open && !x.done));
       const parts = [el("h2", null, L("🚏 시내 놀거리", "🚏 City Fun")), el("p", "sub", L(`지금 ${Math.floor(h())}시. 열린 곳이 위에 있어요.`, `It's ${Math.floor(h())}:00. Open places are listed first.`))];
+      if (K.parents?.state?.cur) parts.push(el("p", "sub", L("👪 부모님이 대전에 와 계세요. 대전역 동네에서 만나요.", "👪 Your parents are in Daejeon. Meet them around the station.")));
       if (K.citizen) { const n = K.citizen.stories().length; parts.push(el("p", "sub", K.citizen.state.done ? L("🏙️ 명예 대전 시민", "🏙️ Honorary Daejeon citizen") : L(`🏙️ 시내 이야기 ${n}/4 끝냄. 넷이면 대전역에서 잔치가 열려요.`, `🏙️ City stories ${n}/4 done. At four, the station throws you a party.`))); }
       for (const { a, open: on, done } of acts) {
         const box = el("div", "fact"); box.dataset.out = a[0]; box.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px" + (on && !done ? "" : ";opacity:.7");
