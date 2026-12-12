@@ -82,7 +82,7 @@
       if (S.done || S.ch === 0) return null;
       const q = (K.transit?.places?.() || []).find(p => p.id === PLACE);
       const m = [null, L("경매 손짓 배우기, 9~19시", "Learn the auction hand signs, 9:00-19:00"), L("새벽 5~8시 경매장", "Auction hall, 5:00-8:00 a.m."), L("가게로 사과 배달, 9~19시", "Deliver the apples to the shop, 9:00-19:00")][S.ch];
-      return q ? { ic: "🍎", color: "#e76f51", t: L("노은 새벽 경매 대신 서기", "Standing in at the Noeun dawn auction"), m, x: q.x, z: q.z, place: pname() } : null;
+      return q ? { ic: "🍎", color: "#e76f51", later: S.ch === 2 ? !dawnNow() : !dayNow(), t: L("노은 새벽 경매 대신 서기", "Standing in at the Noeun dawn auction"), m, x: q.x, z: q.z, place: pname() } : null;
     });
     // 화면
     let dialog = null, sel = [];

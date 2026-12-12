@@ -76,7 +76,7 @@
       if (S.done || S.ch === 0) return null;
       const q = (K.transit?.places?.() || []).find(p => p.id === PLACE);
       const m = [null, L("반찬 맛보고 번진 재료 맞히기, 9~19시", "Taste and guess the smudged ingredients, 9:00-19:00"), L("공책 다시 쓰기, 9~19시", "Rewrite the notebook, 9:00-19:00"), L(`나눔 날: ${Math.max(0, S.shareDay - d())}일 뒤 일요일 11~15시`, `Sharing day: Sunday in ${Math.max(0, S.shareDay - d())} day(s), 11:00-15:00`)][S.ch];
-      return q ? { ic: "📓", color: "#a7c957", t: L("반찬가게 할머니의 젖은 공책", "The side-dish grandma's soaked notebook"), m, x: q.x, z: q.z, place: pname() } : null;
+      return q ? { ic: "📓", color: "#a7c957", later: S.ch === 3 && !shareNow(), t: L("반찬가게 할머니의 젖은 공책", "The side-dish grandma's soaked notebook"), m, x: q.x, z: q.z, place: pname() } : null;
     });
     // 화면
     let dialog = null, sel = [];

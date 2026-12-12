@@ -102,7 +102,7 @@
       const C = S.cur; if (!C) return null;
       const q = place(C.id), sh = SHOPS[C.kind];
       const m = d() < C.from ? L(`${Math.max(0, C.from - d())}일 뒤 주말 10~17시, ${pname(C.id)}`, `The weekend in ${Math.max(0, C.from - d())} day(s), 10:00-17:00, ${pname(C.id)}`) : L(`오늘 10~17시, ${pname(C.id)}`, `Today 10:00-17:00, ${pname(C.id)}`);
-      return { ic: sh[0], color: "#f6bd60", t: L(`${nm(C.id)}네 ${P(sh[1])} 돕기`, `Help at ${nm(C.id)}'s family ${P(sh[1]).toLowerCase()}`), m, x: q?.x, z: q?.z, place: pname(C.id), go: () => open() };
+      return { ic: sh[0], color: "#f6bd60", later: !openNow(), t: L(`${nm(C.id)}네 ${P(sh[1])} 돕기`, `Help at ${nm(C.id)}'s family ${P(sh[1]).toLowerCase()}`), m, x: q?.x, z: q?.z, place: pname(C.id), go: () => open() };
     });
     // 화면
     let dialog = null;

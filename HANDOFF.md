@@ -127,7 +127,7 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 관악 모듈을 KRPG API로 다시 만든 것. 모두 새 파일, 저장은 각자 localStorage, `?이름=0`으로 끈다. 시험은 `tests/<이름>.js`.
 - `KRPG.interactors`(ui.js): `{prompt(), interact(), priority}`를 넣으면 E 안내와 상호작용에 붙는다. priority 큰 것 먼저(특수 인물 2, 길 묻기 1.5, 보행자 1, 시트콤 0.5, 기본 0, 괴담 -1). 오늘의 KAIST 시험은 `?dailyTasks=id,id,id`로 과제를 고정한다(묶음이 늘면 날짜별 뽑기가 바뀜).
 - 놀이 모듈 170개쯤(사람과 관계, 이야기, 놀거리, 시내 이동, 생활과 성장)의 파일별 한 줄 설명은 `docs/RPG-MODULES.md`. 새 모듈을 만들면 거기 한 줄을 더하고, 새 활동은 이벤트를 내서 semester KINDS, titles, journal(const 이름이 겹치지 않게), skills GAIN, scrapbook에 잇는다. 시내 활동은 휴대폰 🚏 앱(campus-cityhub.js)에도 한 줄, 생활 욕구가 바뀌면 campus-life.js 이벤트 표(모듈이 이미 더한 값은 빼고). 날짜로 무언가 고를 땐 hash(id+day)처럼 끝 글자만 바뀌는 섞기를 쓰지 말 것(순서가 고정됨), FNV로 날짜를 앞에.
-- 🎯 목표판(gwanak-ui-adapter.js)은 `K.goalHooks`에 `() => ({ic,t,m,x,z}) 또는 null`을 넣으면 줄을 더한다. 다시 그리기는 `K.refreshGoals()`. 예: `campus-goals.js`.
+- 🎯 목표판(gwanak-ui-adapter.js)은 `K.goalHooks`에 `() => ({ic,t,m,x,z}) 또는 null`을 넣으면 줄을 더한다. 며칠 기다리는 목표는 `later: true`를 주면 아래로 내려간다. 다시 그리기는 `K.refreshGoals()`. 예: `campus-goals.js`.
 - 길 안내는 `K.gwanakUI.guideToStop({x,z,name,en})`.
 - 실내 여부는 `K.inside`(campus-inside.js, 읽기 전용). 놀거리 이벤트: fishCatch, fishMiss, legend, photoContest, lostReturn, askWay, quirk, festivalPlay, stargaze, pedTalk, specialTalk, specialQuest, roleStory, cluehunt, mysteryClue, mysterySolved, sitcomEnd, radioRead, lecture, semesterTier, busk, worldEvent, chosung, chosungRight, titleGet. 새 활동은 이벤트를 내고 `campus-semester.js` KINDS에 한 줄 더하면 도장판 점수가 된다. 빙고와 오늘의 KAIST 과제는 이 이벤트로 센다(`ok(e)`로 거름).
 

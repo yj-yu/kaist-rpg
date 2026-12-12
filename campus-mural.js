@@ -86,7 +86,7 @@
       if (S.done || S.ch === 0) return null;
       const q = (K.transit?.places?.() || []).find(p => p.id === PLACE);
       const m = [null, L("주민 이야기 듣고 주제 고르기, 10~18시", "Hear the residents and pick a theme, 10:00-18:00"), L("물감 섞기, 10~18시", "Mix the paints, 10:00-18:00"), L(`칠하는 날: ${Math.max(0, S.paintDay - d())}일 뒤 주말 10~16시`, `Painting day: the weekend in ${Math.max(0, S.paintDay - d())} day(s), 10:00-16:00`)][S.ch];
-      return q ? { ic: "🎨", color: "#e9c46a", t: L("골목 벽화 다시 칠하기", "Repainting the alley mural"), m, x: q.x, z: q.z, place: pname() } : null;
+      return q ? { ic: "🎨", color: "#e9c46a", later: S.ch === 3 && !paintNow(), t: L("골목 벽화 다시 칠하기", "Repainting the alley mural"), m, x: q.x, z: q.z, place: pname() } : null;
     });
     // 화면
     let dialog = null, sel = [], pick = [];

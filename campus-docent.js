@@ -90,7 +90,7 @@
       if (S.done || S.ch === 0) return null;
       const q = (K.transit?.places?.() || []).find(p => p.id === PLACE);
       const m = [null, L("그림 설명 카드 읽고 퀴즈, 화~일 10~18시", "Read the work cards and take the quiz, Tue-Sun 10:00-18:00"), L("관람객 질문 연습, 화~일 10~18시", "Practice visitor questions, Tue-Sun 10:00-18:00"), L(`도슨트의 날: ${Math.max(0, S.tourDay - d())}일 뒤 토요일 14~17시`, `Docent day: Saturday in ${Math.max(0, S.tourDay - d())} day(s), 14:00-17:00`)][S.ch];
-      return q ? { ic: "🖼️", color: "#b5838d", t: L("둔산 미술관 꼬마 도슨트", "Rookie docent at the Dunsan museum"), m, x: q.x, z: q.z, place: pname() } : null;
+      return q ? { ic: "🖼️", color: "#b5838d", later: S.ch === 3 && !tourNow(), t: L("둔산 미술관 꼬마 도슨트", "Rookie docent at the Dunsan museum"), m, x: q.x, z: q.z, place: pname() } : null;
     });
     // 화면
     let dialog = null, sel = [];

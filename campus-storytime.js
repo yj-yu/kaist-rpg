@@ -90,7 +90,7 @@
       if (S.done || S.ch === 0) return null;
       const q = (K.transit?.places?.() || []).find(p => p.id === PLACE);
       const m = [null, L("세 인물의 목소리 연습, 10~18시", "Practice three character voices, 10:00-18:00"), L("찢어진 마지막 장 채우기, 10~18시", "Fill in the torn last page, 10:00-18:00"), L(`그림책 시간: ${Math.max(0, S.readDay - d())}일 뒤 토요일 10~13시`, `Storytime: Saturday in ${Math.max(0, S.readDay - d())} day(s), 10:00-13:00`)][S.ch];
-      return q ? { ic: "🧸", color: "#f4a261", t: L("작은도서관 그림책 시간", "Storytime at the little library"), m, x: q.x, z: q.z, place: pname() } : null;
+      return q ? { ic: "🧸", color: "#f4a261", later: S.ch === 3 && !readNow(), t: L("작은도서관 그림책 시간", "Storytime at the little library"), m, x: q.x, z: q.z, place: pname() } : null;
     });
     // 화면
     let dialog = null, sel = [], ans = [];

@@ -77,7 +77,7 @@
       if (S.done || S.ch === 0) return null;
       const q = (K.transit?.places?.() || []).find(p => p.id === PLACE);
       const m = [null, L("장날 8~18시, 뻥튀기 배우기", "Market day 8:00-18:00, learn to pop"), L("장날, 기계를 이을 사람 찾기", "Market day, find a successor"), L("다음 장날, 물려주는 날", "Next market day, the handover")][S.ch];
-      return q ? { ic: "🍿", color: "#e9c46a", t: L("유성 장날 뻥튀기 할아버지", "The puffed-rice grandpa at Yuseong market"), m, x: q.x, z: q.z, place: pname() } : null;
+      return q ? { ic: "🍿", color: "#e9c46a", later: !openNow() || (S.ch === 3 && !handNow()), t: L("유성 장날 뻥튀기 할아버지", "The puffed-rice grandpa at Yuseong market"), m, x: q.x, z: q.z, place: pname() } : null;
     });
     // 화면
     let dialog = null, sel = [];
