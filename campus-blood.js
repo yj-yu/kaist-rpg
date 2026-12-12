@@ -3,7 +3,7 @@
    - 솔직하게 "아니요"라고 하면 오늘은 돌아가라고 한다(다음에 오라는 쪽지, XP 10). 거짓으로 "예"라고 하면 헌혈은 되지만 어지러워 30분 누워 있는다(기운 -30, 보상 XP 없음).
    - 끝나면 헌혈증(가방)과 기념품 하나: 편의점 상품권 5천 원, 영화 관람권(가방), 기부(XP +20). 친구와 같이 가면 우정 +3.
    이벤트 blood {kind, where, gift, mate, honest, n}, bloodSkip {why}
-   API: KRPG.blood = {open(), canNow(), donate(kind, answers, mate), gift(id), busToday(), state}  저장 "kaist.blood.v1"  끄기 ?blood=0, 시험 ?bloodany=1 */
+   API: KRPG.blood = {open(), canNow(), donate(kind, answers, mate), gift(id), busToday(), busOn(day), state}  저장 "kaist.blood.v1"  끄기 ?blood=0, 시험 ?bloodany=1 */
 (() => {
   "use strict";
   const K = window.KRPG; if (!K || /[?&]blood=0\b/.test(location.search)) return;
@@ -35,7 +35,7 @@
       K.bag.ITEMS.movie_ticket ||= { ic: "🎬", n: ["영화 관람권", "Movie ticket"], price: 0, d: ["헌혈 기념품으로 받은 영화 관람권. 친구에게 주면 좋아한다.", "A movie ticket from donating blood. Friends love getting one."] };
     };
     setTimeout(reg, 0);
-    const busToday = () => ANY || (d() % 14 === 3 || d() % 14 === 4);
+    const busOn = dd => dd % 14 === 3 || dd % 14 === 4, busToday = () => ANY || busOn(d());
     const near = id => { const q = (K.transit?.places?.() || []).find(p => p.id === id), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const atCenter = () => ANY ? CENTERS[0] : CENTERS.find(near) || null;
     const where = () => { const c = atCenter(); if (c && (ANY || (h() >= 9 && h() < 18))) return c; return null; };
@@ -125,6 +125,6 @@
       const box = el("div", "fact"); box.id = "blood-card";
       const b = btn(L("🩸 헌혈 버스 왔어요", "🩸 The blood bus is here"), () => { K.closeCard?.(); open(null, true); }); b.style.color = ""; box.append(b); row.before(box);
     });
-    K.blood = { open: (last, bus) => open(last, bus ?? false), canNow, donate, gift, busToday, wait, get state() { return S; } };
+    K.blood = { open: (last, bus) => open(last, bus ?? false), canNow, donate, gift, busToday, busOn, wait, get state() { return S; } };
   });
 })();
