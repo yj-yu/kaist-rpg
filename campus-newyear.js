@@ -86,6 +86,7 @@
     function open(last) {
       const parts = [el("h2", null, L("🌅 새해 첫 해돋이", "🌅 First sunrise of the year"))];
       if (last) parts.push(last);
+      { const lw = K.yearEnd?.lastWish?.(); if (lw) parts.push(el("p", "sub", L(`📅 작년의 나: "${lw}"`, `📅 Last year's me: "${lw}"`))); }
       const y = S.years[yr()];
       if (S.res) { const x = RES[S.res.id]; parts.push(el("p", null, L(`올해 다짐: ${x[0]} ${P(x[1])} (${S.res.n}/${x[3]}, ${Math.max(0, S.res.until - d())}일 남음)`, `This year's resolution: ${x[0]} ${P(x[1])} (${S.res.n}/${x[3]}, ${Math.max(0, S.res.until - d())} days left)`))); }
       else if (y && !y.res && season()) resPick(parts);

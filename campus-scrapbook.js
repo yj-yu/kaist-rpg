@@ -46,6 +46,7 @@
     on("snowman", e => ["⛄", "오리연못 앞에 눈사람을 세웠다. 거위가 코를 쪼았다.", "Built a snowman by the duck pond. A goose pecked its nose."]);
     on("arborPlant", e => { const k = K.arborDay?.KINDS?.[e.kind]; return k ? [k[0], `식목일에 노천극장 옆에 ${k[1][0]}를 심었다${e.ids.length ? ", 친구들과 함께" : ""}.`, `Planted a ${k[1][1].toLowerCase()} by the amphitheater on Arbor Day${e.ids.length ? " with friends" : ""}.`] : null; });
     on("arborBloom", e => ["🌸", "내가 심은 나무에 첫 꽃이 피었다.", "The tree I planted bloomed for the first time."]);
+    on("yearEnd", e => { const w = K.yearEnd?.WISHES?.[e.wish]; return w ? ["📅", `${e.year}년을 마무리했다. 내년엔 "${w[0]}".`, `Closed out ${e.year}. Next year: "${w[1]}".`] : null; });
     on("dongji", e => ["🥣", e.ids.length ? `동짓날 친구 ${e.ids.length}명에게 팥죽을 샀다. 새알심 개수로 한참 웃었다.` : "동짓날 혼자 팥죽 한 그릇. 그래도 속이 따뜻했다.", e.ids.length ? `Treated ${e.ids.length} friend(s) to solstice porridge. We laughed over rice ball counts.` : "A bowl of solstice porridge alone. Still warmed me up."]);
     on("halloween", e => { const c = K.halloween?.COSTUMES?.[e.costume]; return c ? [c[0], `핼러윈에 ${c[1][0]} 분장을 했다${e.win ? ". 분장 대회 1등!" : "."}${e.pairs?.length ? " 친구와 짝꿍 분장이었다." : ""}`, `Went as ${c[1][1]} for Halloween${e.win ? " and won the contest!" : "."}${e.pairs?.length ? " Matched costumes with a friend." : ""}`] : null; });
     on("hangeul", e => ["🔤", `한글날 우리말 겨루기에서 ${e.score}문제를 맞혔다${e.mate ? ", 친구와 한 팀으로" : ""}.`, `Got ${e.score} right in the Hangeul Day word contest${e.mate ? ", teamed up with a friend" : ""}.`]);
