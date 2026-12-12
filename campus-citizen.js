@@ -1,0 +1,83 @@
+/* campus-citizen.js: 🏙️ 명예 대전 시민. 시내 이야기를 넷 이상 끝내면(국밥집, 콩이 찾기, 옛 필름, 버스 기사님, 다리 밑 편지, 빵집 알바 다섯 번 가운데)
+   대전역 동네 사장님들이 고맙다며 잔치를 연다. 대전역 동네(station-market, 260m) 18~21시.
+   - 친구 셋까지 데려가면 각각 우정 +5. 그동안 도운 사람들이 한마디씩 한다(끝낸 이야기만).
+   - 끝나면 XP 200, 칭호, 가방에 '명예 대전 시민증'(카드 칸: 버스 요금 -30%). 한 번뿐.
+   이벤트 citizenParty {ids, stories}
+   API: KRPG.citizen = {stories(), ready(), party(ids), open(), state}  저장 "kaist.citizen.v1"  끄기 ?citizen=0, 시험 ?citizenany=1(자리, 시각 무시) */
+(() => {
+  "use strict";
+  const K = window.KRPG; if (!K || /[?&]citizen=0\b/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  const P = a => Array.isArray(a) ? L(a[0], a[1]) : a;
+  const KEY = "kaist.citizen.v1", ANY = /[?&]citizenany=1\b/.test(location.search), PLACE = "station-market", NEED = 4;
+  let S = { done: 0, told: 0 };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { ...S, ...o }; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  // [id, 끝냈나, 한마디]
+  const STORIES = () => [
+    ["gukbap", K.gukbap?.state?.step === 5, ["🍲 국밥집 사장님: \"학생 아니었으면 그 솥 진작 내려놨어. 오늘 국밥은 무한 리필이야.\"", "🍲 Soup shop owner: \"Without you I'd have retired that pot. Refills are on the house tonight.\""]],
+    ["lostdog", K.lostDog?.state?.step === 5, ["🐕 노은 이모와 콩이: 콩이가 꼬리를 흔들며 무릎에 뛰어오른다. \"얘가 너는 안 잊었네.\"", "🐕 The Noeun aunt and Kong-i: Kong-i leaps into your lap, tail wagging. \"He hasn't forgotten you.\""]],
+    ["film", !!K.film?.state?.done, ["🎞️ 도룡동 할머니: 경로당 친구들까지 데려와 앨범을 돌려 본다. \"이 학생이 그 학생이야.\"", "🎞️ The Doryong grandma: She's brought her seniors' center friends to pass the album around. \"This is the student I told you about.\""]],
+    ["driver", !!K.busDriver?.state?.done, ["🚌 오 기사님: 사복 차림이 낯설다. \"이제 손님으로 버스 타 보니까 학생 마음 알겠더라.\"", "🚌 Driver Oh: Strange to see him out of uniform. \"Riding as a passenger now, I finally get how students feel.\""]],
+    ["letters", !!K.bridgeLetters?.state?.done, ["✉️ 편지 쓴 선생님: 졸업생들 단톡방에 초대받았다며 휴대폰을 흔든다. \"서른 명이 다 들어왔어요.\"", "✉️ The letter-writing teacher waves a phone. \"My old class added me to their group chat. All thirty of them.\""]],
+    ["bakery", (K.bakeryJob?.state?.shifts || 0) >= 5, ["🥐 달빛제과 사장님: 딸기 시루를 통째로 들고 왔다. \"우리 집 식구 잔치에 이게 빠지면 안 되지.\"", "🥐 Dalbit Bakery owner: Brings a whole strawberry cake. \"Can't have a family party without this.\""]]
+  ];
+  const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+  const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; b.style.color = "#eef2ff"; return b; };
+
+  K.onBuilt(() => {
+    const h = () => K.clock?.hour ?? 19;
+    const place = () => (K.transit?.places?.() || []).find(p => p.id === PLACE);
+    const pname = () => K.transit?.nameOf?.(PLACE) || PLACE;
+    const near = () => { if (ANY) return true; const q = place(), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
+    const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const stories = () => STORIES().filter(s => s[1]);
+    const ready = () => !S.done && stories().length >= NEED;
+    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.citizen) K.bag.ITEMS.citizen = { ic: "🏙️", n: ["명예 대전 시민증", "Honorary Daejeon citizen card"], price: 0, slot: "card", fx: { fare: 0.3 }, d: ["카드 칸: 버스 요금 -30%. 대전역 사장님들이 만들어 준 카드", "Card: -30% bus fare. Made by the station shop owners"] }; };
+    setTimeout(reg, 0);
+    function party(ids) {
+      if (!ready() || !near() || (!ANY && (h() < 18 || h() >= 21))) return null;
+      ids = [...new Set(ids || [])].filter(id => friends().includes(id)).slice(0, 3);
+      const st = stories().map(s => s[0]);
+      S.done = 1; save(); reg();
+      K.rpg?.addXP?.(200, L("명예 대전 시민", "Honorary Daejeon citizen"));
+      for (const id of ids) K.bonds?.add?.(id, 5, "citizenParty");
+      const B = K.bag?.state; if (B) { B.inv.citizen = 1; try { localStorage.setItem("kaist.bag.v1", JSON.stringify(B)); } catch (e) {} }
+      K.life?.add?.("fun", 30); K.life?.add?.("social", 40); K.clock?.advance?.(120);
+      K.emit("citizenParty", { ids, stories: st });
+      return { ids, stories: st };
+    }
+    let dialog = null;
+    function frame(parts) {
+      if (!dialog) { dialog = el("dialog", "album"); dialog.id = "citizen"; document.body.append(dialog); }
+      const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
+      dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
+    }
+    const title = () => el("h2", null, L("🏙️ 대전역 앞 고마움 잔치", "🏙️ The Station Thank-You Party"));
+    function open() {
+      const parts = [title()];
+      if (S.done) { parts.push(el("p", null, L("명예 대전 시민증은 가방 카드 칸에 있어요.", "Your honorary citizen card is in your bag's card slot."))); return frame(parts); }
+      const st = stories();
+      if (st.length < NEED) { parts.push(el("p", null, L(`시내 이야기를 ${NEED}개 끝내면 대전역 사장님들이 잔치를 열어 줘요. 지금 ${st.length}/${NEED}.`, `Finish ${NEED} city stories and the station shop owners will throw you a party. ${st.length}/${NEED} so far.`))); return frame(parts); }
+      if (!near() || (!ANY && (h() < 18 || h() >= 21))) { parts.push(el("p", null, L(`${pname()} 동네에서 저녁 6시부터 9시 사이에 열려요. 친구를 데려가도 돼요.`, `It's in ${pname()}, 6 to 9 p.m. Bring friends.`))); return frame(parts); }
+      parts.push(el("p", null, L("국밥집 앞 골목에 상이 길게 놓였다. 누구를 데려왔지?", "Tables stretch down the alley outside the soup shop. Who did you bring?")));
+      const pick = new Set(), box = el("div"); box.style.cssText = "display:flex;flex-wrap:wrap;gap:4px";
+      for (const id of friends().slice(0, 10)) { const b = btn(`${emo(id)} ${nm(id)}`, () => { if (pick.has(id)) pick.delete(id); else if (pick.size < 3) pick.add(id); b.style.outline = pick.has(id) ? "2px solid #f2cc8f" : ""; }); b.dataset.mate = id; box.append(b); }
+      const go = btn(L("🎉 잔치 자리에 앉기", "🎉 Take a seat"), () => { const r = party([...pick]); if (r) endView(r); }); go.id = "citizen-go"; go.style.marginTop = "8px";
+      parts.push(box, go); frame(parts);
+    }
+    function endView(r) {
+      const h3 = el("h3", null, L("🏙️ 명예 대전 시민", "🏙️ Honorary Daejeon Citizen")); h3.id = "citizen-done";
+      const parts = [title()];
+      for (const s of STORIES()) if (r.stories.includes(s[0])) parts.push(el("p", null, P(s[2])));
+      if (r.ids.length) parts.push(el("p", null, L(`${r.ids.map(nm).join(", ")}: "너 대전에서 이런 일을 다 하고 다닌 거야?" 우정 +5`, `${r.ids.map(nm).join(", ")}: "You did all this around Daejeon?" +5 friendship`)));
+      parts.push(h3, el("p", null, L("국밥집 사장님이 코팅한 카드를 내민다. 사장님들 서명이 빼곡하다. \"이걸로 버스 타면 기사님들이 알아봐.\"", "The soup shop owner hands you a laminated card covered in signatures. \"Show this on the bus. The drivers will know.\"")), el("p", "sub", L("XP +200, 가방에 🏙️ 명예 대전 시민증(카드 칸: 버스 요금 -30%)", "+200 XP, 🏙️ honorary citizen card in your bag (card slot: -30% bus fare)")));
+      frame(parts);
+    }
+    let acc = 0;
+    K.onFrame(() => { const now = performance.now(); if (now - acc < 5000) return; acc = now; if (ready() && !S.told) { S.told = 1; save(); K.toast?.(L("🏙️ 대전역 사장님들이 연락을 보냈다. \"학생, 저녁에 대전역 앞으로 와. 잔치 열었어!\"", "🏙️ A message from the station shop owners: \"Come to the station this evening. We're throwing a party!\""), true); } });
+    (K.goalHooks = K.goalHooks || []).push(() => { if (!ready()) return null; const q = place(), here = near(); return { ic: "🏙️", color: "#d0a040", t: L("대전역 고마움 잔치", "Station thank-you party"), m: L(`${pname()}, 18~21시`, `${pname()}, 18:00-21:00`), ...(here || !q ? { go: () => open() } : { x: q.x, z: q.z, place: pname() }) }; });
+    K.citizen = { stories: () => stories().map(s => s[0]), ready, party, open, get state() { return S; } };
+  });
+})();

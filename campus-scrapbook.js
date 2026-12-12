@@ -41,6 +41,7 @@
     on("cupid", e => e.ok ? ["💘", `${K.specials?.info?.(e.a)?.name || "친구"}, ${K.specials?.info?.(e.b)?.name || "친구"} 둘을 이어 줬다.`, `Matched ${K.specials?.info?.(e.a)?.name || "a friend"} and ${K.specials?.info?.(e.b)?.name || "a friend"}.`] : null);
     on("plantGift", e => ["🌻", `직접 키운 해바라기를 ${K.specials?.info?.(e.id)?.name || "친구"}에게 선물했다.`, `Gave home-grown sunflowers to ${K.specials?.info?.(e.id)?.name || "a friend"}.`]);
     on("gukbapDone", e => ["🍲", e.score >= 3 ? "역전 국밥집 앞에 줄이 섰다. 사장님이 울었다." : "역전 국밥집에 단골이 돌아오기 시작했다.", e.score >= 3 ? "A line formed outside the station soup shop. The owner cried." : "Regulars started coming back to the station soup shop."]);
+    on("citizenParty", () => ["🏙️", "대전역 사장님들이 잔치를 열어 명예 대전 시민증을 주었다.", "The station shop owners threw a party and made me an honorary Daejeon citizen."]);
     on("lettersDone", () => ["✉️", "다리 밑 편지 넷을 찾아 졸업생에게 돌려주었다.", "Found the four bridge letters and returned them to a graduate."]);
     on("photoBooth", e => e.best ? ["🎞️", "둔산 사진관에서 인생 네 컷이 나왔다.", "Got the photo strip of the year at the Dunsan booth."] : null);
     on("bffTrip", e => ["💛", `절친과 하루 놀러 가서 사진을 찍었다(${K.specials?.info?.(e.id)?.name || e.id}).`, `Spent a day out with best friend ${K.specials?.info?.(e.id)?.name || e.id} and took a photo.`]);
