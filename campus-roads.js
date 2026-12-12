@@ -298,11 +298,17 @@
           diffuseColor.rgb*=1.-wear*.078;
           float dust=1.-smoothstep(.18,.52,fromEdge+.13*grit);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.205,.17),dust*.21);
-          float edgeDistance=alongRoad.y-abs(alongRoad.x);
+          // Use the mapped carriageway edge. Estimate exposed aggregate
+          // and worn cement without adding another layer of road geometry.
+          float footprint=max(.001,fwidth(fromEdge));
+          float detail=1.-smoothstep(.025,.14,footprint);
+          float edgeDistance=fromEdge+detail*(aggregate.g*.021+grit*.013);
           float channel=1.-smoothstep(.14,.19,edgeDistance);
-          float joint=1.-smoothstep(.013,.027,abs(edgeDistance-.17));
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.325,.31)*(1.+grit*.26),channel);
-          diffuseColor.rgb*=1.-joint*.41;
+          float joint=1.-smoothstep(.008,.023+.45*footprint,abs(edgeDistance-.17));
+          vec3 concrete=vec3(.34,.325,.31)*(1.+grit*.26+aggregate.r*.31);
+          diffuseColor.rgb=mix(diffuseColor.rgb,concrete,channel);
+          float lip=1.-smoothstep(.0,.013+.35*footprint,abs(edgeDistance-.145));
+          diffuseColor.rgb*=1.+detail*(lip*.11-joint*.46);
           diffuseColor.rgb*=1.-channel*(.07+.13*smoothstep(-.18,.22,aggregate.r+mottling));
         } else if(surface>28.5) {
           // Bearings and widths are in metres. Derivatives suppress sub-pixel joints in distant streets.
@@ -313,7 +319,13 @@
           vec2 size=red&&!shoulder?vec2(.205,.10):surface<29.5||blue||shoulder?vec2(.19,.30):vec2(.19,.17);
           vec2 t=alongRoad/size, aa=max(fwidth(t),vec2(.0001));
           t.x+=.5*mod(floor(t.y),2.);
-          vec2 joint=1.-smoothstep(vec2(.0),vec2(.006)/size+aa*.50,abs(fract(t+.5)-.5));
+          // Estimate a small corner radius on each sett. Resolve the
+          // mortar in metres and fade its relief at grazing angles.
+          vec2 seam=abs(fract(t+.5)-.5)*size;
+          float pixel=max(aa.x*size.x,aa.y*size.y);
+          float corner=.012-length(max(vec2(.012)-seam,vec2(0.)));
+          float distanceToJoint=corner+max(0.,min(seam.x,seam.y)-.012);
+          float recess=1.-smoothstep(.0005,.006+.45*pixel,distanceToJoint+.003*grit);
           float fade=1.-smoothstep(.25,1.,max(aa.x,aa.y));
           float tone=texture2D(roadGrain,(mod(floor(t),251.)+.5)/256.).b-.5;
           if(surface>29.5 && surface<30.5){
@@ -328,10 +340,12 @@
           float edge=1.-smoothstep(.055,.095,abs(u-halfLane));
           if(red||blue||promenade) diffuseColor.rgb=mix(diffuseColor.rgb,red?vec3(.59,.56,.52):vec3(.61,.435,.12),edge*.82);
           // A light-catching bevel on one edge and dirt in the recess.
-          vec2 phase=fract(t);
-          float bevel=max(joint.x*(phase.x<.5?1.:-1.),joint.y*(phase.y<.5?1.:-1.));
-          float recess=max(joint.x,joint.y);
-          diffuseColor.rgb*=1.+grit*.24+mottling*.19+fade*(tone*.38-recess*.42+bevel*.13);
+          // The strongest edge may be in shade. Taking max of signed
+          // weights used to discard that shadow against the other axis.
+          float phase=seam.x<seam.y ? fract(t.x) : fract(t.y);
+          float bevel=(phase<.5 ? 1. : -1.)*(1.-smoothstep(.002,.01,distanceToJoint));
+          float rim=(1.-recess)*bevel*(1.-smoothstep(.006,.035,pixel));
+          diffuseColor.rgb*=1.+grit*.24+mottling*.19+fade*(tone*.38-recess*.42+rim*.15);
           diffuseColor.rgb*=mix(vec3(.95,.935,.915),vec3(1.03,1.035,1.045),
             smoothstep(-.23,.21,mottling+tone*.22*fade));
         }
