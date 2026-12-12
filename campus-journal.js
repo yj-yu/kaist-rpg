@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const potj = K.pot?.state; if (potj?.n) out.push(["🌱", L("창가 화분", "Windowsill pot"), L(`수확 ${potj.n}번, 꽃다발 선물 ${potj.gifts}번`, `${potj.n} harvests, ${potj.gifts} bouquets given`), null]);
       const ptlj = K.patrol?.state; if (ptlj?.n) out.push(["🔦", L("야간 순찰", "Night patrols"), L(`${ptlj.n}번, 잘 처리한 사건 ${ptlj.ok}개, ${ptlj.pay.toLocaleString()}원`, `${ptlj.n} nights, ${ptlj.ok} cases handled, ₩${ptlj.pay.toLocaleString()}`), null]);
       const gbpj = K.gukbap?.state; if (gbpj?.step === 5) out.push(["🍲", L("역전 국밥집 살리기", "Saved the soup shop"), L(`잘 해낸 장면 ${gbpj.score}/4`, `${gbpj.score}/4 great scenes`), null]);
       const flmj = K.flea?.state; if (flmj?.n) out.push(["🧺", L("일요 플리마켓", "Sunday flea markets"), L(`${flmj.n}번, ${flmj.sold}개 팔아 ${flmj.earned.toLocaleString()}원`, `${flmj.n} stalls, ${flmj.sold} sold, ₩${flmj.earned.toLocaleString()}`), null]);
