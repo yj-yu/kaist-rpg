@@ -6,7 +6,7 @@ module.exports = async ({ browser, base, out }) => {
   await page.goto(base + "index.html?gfx=low&daily=0&busfast", { waitUntil: "commit" });
   await page.waitForFunction(() => window.KRPG && KRPG.courier && KRPG.shops && KRPG.transit && KRPG.wallet, null, { timeout: 90000 });
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.clock.setTime(11, 0); KRPG.shops.open(KRPG.shops.list().find(s => s.k === "post_office")); });
-  await page.waitForSelector("#courier-row button[data-courier]", { timeout: 4000 });
+  await page.waitForSelector("#courier-row button[data-courier]", { timeout: 8000 }).catch(async e => { console.log(await page.evaluate(() => ({ shop: document.querySelector("#shop")?.innerText, open: [...document.querySelectorAll("dialog[open]")].map(d => d.id), h: KRPG.clock.hour }))); throw e; });
   await page.screenshot({ path: out + "/courier.png" });
   await page.click("#courier-row button[data-courier]");
   await page.waitForFunction(() => KRPG.courier.cur(), null, { timeout: 8000 });

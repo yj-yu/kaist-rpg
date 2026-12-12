@@ -60,9 +60,9 @@
       if (p && q && !K.vehicles?.active && Math.hypot(p.x - q.x, p.z - q.z) < 90) deliver();
     });
     // 우체국 창에 배달 줄
-    K.on("shopVisit", e => { if (e?.kind === "post_office") setTimeout(row, 40); });
-    function row() {
-      const dl = document.getElementById("shop"); if (!dl?.open) return;
+    K.on("shopVisit", e => { if (e?.kind === "post_office") setTimeout(() => row(6), 40); });
+    function row(tries = 0) {
+      const dl = document.getElementById("shop"); if (!dl?.open) { if (tries > 0) setTimeout(() => row(tries - 1), 150); return; }
       dl.querySelector("#courier-row")?.remove();
       const box = document.createElement("div"); box.id = "courier-row"; box.className = "fact";
       const t = document.createElement("div"); box.append(t);
