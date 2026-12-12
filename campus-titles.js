@@ -98,6 +98,7 @@
     ["omok1", "c", ["족욕장 고수", "Foot-Bath Master"], ["유성 족욕장 할아버지에게 오목 다섯 번 이기기", "Beat the Yuseong foot-bath grandpa at omok five times"], "omokWin", 5],
     ["terminal1", "u", ["배웅 전문", "Send-off Specialist"], ["터미널 배웅에서 친구가 좋아하는 간식을 세 번 맞히기", "Pick a friend's favorite snack at three terminal send-offs"], "terminalLiked", 3],
     ["sundayfc1", "c", ["새벽 FC 회원", "Dawn FC Member"], ["관평 조기축구에 세 번 나가 형광 조끼 받기", "Play three Sunday shootouts in Gwanpyeong and earn the neon vest"], "fcMember", 1],
+    ["zerofest1", "c", ["0시 축제 박사", "Midnight Festival Expert"], ["대전 0시 축제 아홉 체험 다 해 보기", "Try all nine experiences at the Daejeon Midnight Festival"], "zeroAll", 1],
     ["robo1", "c", ["송이의 길잡이", "Songi's Navigator"], ["송촌 단지 로봇 시범 운행 세 집 배달", "Finish all three Songchon robot pilot deliveries"], "roboDone", 1],
     ["intern1", "c", ["다음 여름에도 와요", "Come Back Next Summer"], ["관평 로봇 회사 인턴 데모데이에서 제안 받기", "Get an offer at the Gwanpyeong robotics demo day"], "internOffer", 1],
     ["uam1", "c", ["동네 해설사", "Neighborhood Docent"], ["우암사적공원 해설 세 번 잘하기", "Guide three good tours at Uam Historic Park"], "uamGood", 3],
@@ -244,6 +245,7 @@
     K.on("omok", e => { if (e?.win) bump("omokWin"); });
     K.on("terminalBye", e => { if (e?.liked) bump("terminalLiked"); });
     K.on("sundayFC", e => { if (e?.n >= 3) bump("fcMember"); });
+    K.on("zeroFest", e => { if (e?.all) bump("zeroAll"); });
     K.on("roboPilot", e => { if (e?.done) bump("roboDone"); });
     K.on("intern", e => { if (e?.stage === "demo" && e.ok) bump("internOffer"); });
     K.on("uamTour", e => { if (e?.ok) bump("uamGood"); });

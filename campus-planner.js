@@ -28,6 +28,7 @@
       if (K.birthdays) for (const n of K.specials?.list?.() || []) if (n.met && K.birthdays.dayOf(n.id) === d % 28) out.push({ ic: "🎂", t: L(`${nm(n.id)} 생일`, `${nm(n.id)}'s birthday`), h: 0 });
       if (K.myBirthday?.is?.(c)) out.push({ ic: "🎂", t: L("내 생일!", "My birthday!"), h: 0 });
       { const cf = K.cityFest?.now?.(k); if (cf) out.push({ ic: cf[1], t: L(`${cf[2][0]} 11~20시`, `${cf[2][1]} 11:00-20:00`), h: 11 }); }
+      if (K.zeroFest && c.month === 8 && c.date >= 7 && c.date <= 17) out.push({ ic: "🕛", t: L("대전 0시 축제 18~24시, 대전역, 은행동", "Daejeon Midnight Festival 18:00-24:00, Daejeon Stn, Eunhaeng"), h: 18 });
       // 장
       for (const m of K.markets?.MARKETS || []) if (m.on(c)) out.push({ ic: m.ic, t: `${P(m.n)} ${m.hours[0]}~${m.hours[1]}` + L("시", ":00"), h: m.hours[0] });
       // 주말

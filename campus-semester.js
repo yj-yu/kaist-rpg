@@ -62,6 +62,7 @@
     omok: { ev: "omok", pts: 5, ic: "⚫", n: ["족욕장 오목", "Foot-bath omok"] },
     terminal: { ev: "terminalBye", pts: 10, ic: "🧳", n: ["터미널 배웅", "Terminal send-offs"] },
     sundayfc: { ev: "sundayFC", pts: 10, ic: "⚽", n: ["조기축구 승부차기", "Sunday football shootout"] },
+    zerofest: { ev: "zeroFest", pts: 15, ic: "🕛", n: ["대전 0시 축제", "Daejeon Midnight Festival"] },
     robopilot: { ev: "roboPilot", pts: 10, ic: "📦", n: ["로봇 시범 운행", "Robot pilot runs"] },
     intern: { ev: "intern", pts: 10, ic: "🤖", n: ["로봇 회사 인턴", "Robotics internship"] },
     uam: { ev: "uamTour", pts: 10, ic: "🏯", n: ["우암사적공원 해설", "Uam park guiding"] },
