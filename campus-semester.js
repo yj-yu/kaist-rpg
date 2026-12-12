@@ -53,6 +53,7 @@
     market: { ev: "marketBuy", pts: 6, ic: "🧺", n: ["장날, 야시장 장보기", "Shop at markets"] },
     baseball: { ev: "baseball", pts: 20, ic: "⚾", n: ["야구 직관", "Ballpark visits"] },
     cats: { ev: "catPet", pts: 4, ic: "🐈", n: ["급식소 고양이 쓰다듬기", "Petting station cats"] },
+    ladder: { ev: "ladder", pts: 6, ic: "🍗", n: ["야식 사다리", "Late-night ladders"] },
     election: { ev: "election", pts: 30, ic: "🗳️", n: ["학생회 선거", "Council elections"] },
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
