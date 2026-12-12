@@ -1,6 +1,7 @@
 /* campus-running.js: 🏃 캠퍼스 러닝 코스. 스포츠 컴플렉스(N3) 앞 60m 안에서 게임 6~22시에 코스 셋 가운데 하나를 골라 달린다.
    - 체크포인트는 코스 건물 앞 걸을 수 있는 자리에 하나씩 차례로 빛기둥(메시 하나)이 서고, 10m 안에 들어가면 다음으로 넘어간다. 마지막은 N3로 돌아오기.
    - 시간은 실제 시각으로 잰다. 코스 길이로 정한 기준(직선 거리로 완주 8m/s, 금 10.5m/s)보다 빠르면 메달. 차나 자전거를 타면 기록 무효.
+   - 레벨 2부터 라이벌 한결의 기록(직선 9.5m/s)이 코스마다 있고, 완주하면 겨룬 결과로 rivalDuel {kind:"run"}.
    - 화, 목 저녁(19~21시)은 러닝 크루의 날: 만난 친구 둘(우정 1+)이 같이 뛰고, 기준 안에 들어오면 우정 +2씩, XP 덤.
    이벤트 runDone {course, ms, medal, crew, pb}  (medal 0 없음, 1 완주 기준, 2 금)
    API: KRPG.running = {open(), start(id), stop(), COURSES, state}  저장 "kaist.running.v1"  끄기 ?running=0 */
@@ -63,6 +64,7 @@
     chip.style.cssText = "position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:rgba(10,20,40,.82);color:#eaf6ff;padding:6px 14px;border-radius:14px;font-weight:600;z-index:30;pointer-events:none";
     document.body.append(chip);
     let R = null;
+    const rivalMs = len => len / 9.5 * 1000;
     function start(id) {
       const c = COURSES.find(x => x.id === id); if (!c || R || !nearHome() || h() < 6 || h() >= 22) return null;
       if (K.vehicles?.active) { K.toast?.(L("차에서 내려서 달려요.", "Get out of the car to run.")); return null; }
@@ -74,7 +76,7 @@
     }
     function stop() { R = null; chip.hidden = true; if (beam) beam.visible = false; }
     function finish() {
-      const ms = performance.now() - R.t0, c = COURSES.find(x => x.id === R.id), par = R.len / 8 * 1000, gold = R.len / 10.5 * 1000;
+      const len = R.len, ms = performance.now() - R.t0, c = COURSES.find(x => x.id === R.id), par = R.len / 8 * 1000, gold = R.len / 10.5 * 1000;
       const foul = R.foul, medal = foul ? 0 : ms <= gold ? 2 : ms <= par ? 1 : 0, old = S.best[R.id], pb = !foul && (!old || ms < old), crew = R.crew;
       if (pb) S.best[R.id] = Math.round(ms);
       S.n++; if (medal === 2) S.gold++;
@@ -83,6 +85,8 @@
       K.life?.add?.("energy", -15); K.life?.add?.("fun", 10); K.life?.add?.("clean", -15);
       if (!foul) K.rpg?.addXP?.(15 + medal * 10 + (crew.length ? 10 : 0), L("캠퍼스 러닝", "Campus run"));
       K.emit("runDone", { course: R?.id || c.id, ms: Math.round(ms), medal, crew, pb });
+      // 라이벌 한결의 기록(직선 9.5m/s)과 겨루기: 레벨 2부터, 기록 무효면 안 겨룸
+      if (!foul && K.rival && (K.rpg?.level?.() ?? 1) >= 2) { const rv = rivalMs(len), win = ms < rv; setTimeout(() => K.toast?.(win ? L(`😼 한결: "${mmss(rv)}가 내 기록인데... 이번엔 인정. 다음엔 안 져."`, `😼 Hangyeol: "My time was ${mmss(rv)}... fine, you win this one."`) : L(`😼 한결: "내 기록은 ${mmss(rv)}. 아직 멀었네?"`, `😼 Hangyeol: "My record is ${mmss(rv)}. Not even close?"`), true), 1200); K.emit("rivalDuel", { kind: "run", win }); }
       K.toast?.(foul ? L("🏃 완주! 그런데 탈것을 타서 기록은 무효예요.", "🏃 Finished! But you rode something, so no record.") : `🏃 ${P(c.n)} ${mmss(ms)} ` + (medal === 2 ? "🥇" : medal ? "🏅" : "") + (pb ? L(" 새 기록!", " New best!") : "") + (crew.length && medal ? L(` 크루 ${crew.map(nm).join(", ")} 우정 +2`, ` Crew ${crew.map(nm).join(", ")} +2 friendship`) : ""), true);
       return { ms, medal, pb };
     }
@@ -113,7 +117,7 @@
         if (crewNight() && S.crewDay !== d()) parts.push(el("p", "sub", friends().length ? L(`오늘은 러닝 크루의 날! ${friends().slice(0, 2).map(nm).join(", ")}이(가) 같이 뛰어요.`, `Crew night! ${friends().slice(0, 2).map(nm).join(", ")} will run with you.`) : L("오늘은 러닝 크루의 날. 친구를 사귀면 같이 뛰어요.", "Crew night. Make friends and they'll run with you.")));
         for (const c of COURSES) {
           const r = route(c), b = S.best[c.id];
-          const x = btn(`${c.ic} ${P(c.n)}  ${Math.round(r.len)}m  ` + L(`기준 ${mmss(r.len / 8 * 1000)}, 금 ${mmss(r.len / 10.5 * 1000)}`, `par ${mmss(r.len / 8 * 1000)}, gold ${mmss(r.len / 10.5 * 1000)}`) + (b ? L(`  내 최고 ${mmss(b)}`, `  best ${mmss(b)}`) : ""), () => { if (start(c.id)) dialog.close(); });
+          const x = btn(`${c.ic} ${P(c.n)}  ${Math.round(r.len)}m  ` + L(`기준 ${mmss(r.len / 8 * 1000)}, 금 ${mmss(r.len / 10.5 * 1000)}`, `par ${mmss(r.len / 8 * 1000)}, gold ${mmss(r.len / 10.5 * 1000)}`) + (b ? L(`  내 최고 ${mmss(b)}`, `  best ${mmss(b)}`) : "") + (K.rival && (K.rpg?.level?.() ?? 1) >= 2 ? L(`  😼 한결 ${mmss(rivalMs(r.len))}`, `  😼 Hangyeol ${mmss(rivalMs(r.len))}`) : ""), () => { if (start(c.id)) dialog.close(); });
           x.dataset.course = c.id; x.style.cssText += ";display:block;width:100%;text-align:left;margin:4px 0"; parts.push(x);
         }
         parts.push(el("p", "sub", L("달리기 키(Shift)를 눌러요. 차나 자전거를 타면 기록이 남지 않아요.", "Hold the run key (Shift). Rides don't count.")));

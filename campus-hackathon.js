@@ -90,6 +90,7 @@
       K.life?.add?.("energy", -40); K.life?.add?.("fun", 30); K.life?.add?.("social", 25);
       S.n++; S.best = S.best ? Math.min(S.best, rank) : rank; S.prize += R[2]; S.last = { theme: cur.theme, score: sc, rank, mates: cur.mates, day: d() }; S.cur = null; save();
       K.emit("hackathon", { theme: S.last.theme, score: sc, rank, mates: S.last.mates });
+      if (K.rival && rank <= 2) { S.last.rival = rank === 1; save(); K.emit("rivalDuel", { kind: "hack", win: rank === 1 }); }
       return S.last;
     }
     let dialog = null;
@@ -113,6 +114,7 @@
       const parts = [title(), el("p", null, (r.ok ? "✅ " : "💦 ") + P(r.text)), el("h3", null, `${L(R[0], R[1])}  (${L("점수", "Score")} ${e.score})`)];
       parts.push(el("p", null, e.rank === 1 ? L("시상대 위에서 팀원들과 서로 머리를 헝클었다. 피자 상자에 사인을 받았다.", "On stage you all mess up each other's hair. Someone signs the pizza box.") : e.rank <= 3 ? L("이름이 불렸다! 셋이 동시에 일어나다 의자를 넘어뜨렸다.", "Your team is called! All three stand at once and knock over a chair.") : L("상은 못 받았지만 다들 \"다음엔 진짜 된다\"고 했다. 오는 길에 국밥을 먹었다.", "No award, but everyone says \"next time for real.\" Gukbap on the way home.")));
       if (R[2]) parts.push(el("p", "sub", L(`상금 ${R[2].toLocaleString()}원`, `Prize ₩${R[2].toLocaleString()}`)));
+      if (e.rival != null) parts.push(el("p", null, e.rival ? L("😼 한결 팀은 최우수상. 한결: \"대상은 다음에 내가 가져간다.\"", "😼 Hangyeol's team takes the excellence award. \"The grand prize is mine next time.\"") : L("😼 한결 팀이 대상을 받았다. 한결이 시상대에서 너를 보고 씩 웃었다.", "😼 Hangyeol's team wins the grand prize. From the stage, they grin at you.")));
       parts.push(el("p", "sub", L(`팀원 우정 +${e.rank === 1 ? 6 : 4}, 밤을 새서 지쳤다.`, `+${e.rank === 1 ? 6 : 4} friendship each. Exhausted from the all-nighter.`)));
       const res = parts[2]; res.id = "hack-result"; frame(parts);
     }
