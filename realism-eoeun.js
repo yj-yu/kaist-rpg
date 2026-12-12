@@ -1198,6 +1198,13 @@
         e.sign('Margarita',U(6.81),2.86,2.12,.42,{paper:null,ink:'#a82233'},.358);
         for(const y of [2.46,3.95])ledge(e,...span(3.33,11.17),y,.06,.371,'#312d30');
         clothCanopy(e,span,3.36,11.12,2.44,.48,'#994659');
+        // Narrow red directory above the stair bay, and the ribbed
+        // metal flashing that separates the blue fascia from the windows.
+        wallSign(e,...span(2.53,3.33),3.33,1.39,'','#a03238',null,.4);
+        e.box(U(2.93),3.76,.418,.65,.074,.02,'#f3dad3','paint');
+        for(const y of [3.13,3.34,3.56])e.box(U(2.93),y,.417,.52,.032,.02,'#e8c4bb','paint');
+        for(let j=0;j<52;j++)e.box(U(3.43+j*.147),3.98,.386,.042,.108,.05,'#745952','metal');
+        ledge(e,...span(3.36,11.12),2.54,.026,.39,'#ece0c2');
         for(const x of [3.53,6.62,10.95]){
           e.box(U(x),0,.094,.31,2.43,.28,'#ab8271','brick');
           for(let j=0;j<12;j++)e.box(U(x),.16+j*.197,.102,.32,.014,.034,'#ccbba7','stone');
