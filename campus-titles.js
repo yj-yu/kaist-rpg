@@ -99,6 +99,7 @@
     ["terminal1", "u", ["배웅 전문", "Send-off Specialist"], ["터미널 배웅에서 친구가 좋아하는 간식을 세 번 맞히기", "Pick a friend's favorite snack at three terminal send-offs"], "terminalLiked", 3],
     ["sundayfc1", "c", ["새벽 FC 회원", "Dawn FC Member"], ["관평 조기축구에 세 번 나가 형광 조끼 받기", "Play three Sunday shootouts in Gwanpyeong and earn the neon vest"], "fcMember", 1],
     ["pickup1", "r", ["한밤의 구조대", "Midnight Rescue"], ["막차 놓친 친구를 데리러 가기", "Pick up a friend who missed the last bus"], "pickups", 1],
+    ["movie5", "r", ["영화광", "Movie Buff"], ["영화관에서 영화 다섯 편 보기", "Watch five movies at the cinema"], "movies", 5],
     ["donor1", "r", ["첫 헌혈", "First Donation"], ["헌혈 한 번 하기", "Donate blood once"], "donations", 1],
     ["donor5", "r", ["팔뚝의 영웅", "Hero of the Arm"], ["헌혈 다섯 번 하기", "Donate blood five times"], "donations", 5],
     ["barefoot1", "r", ["맨발의 청춘", "Barefoot Youth"], ["계족산 황톳길을 개운하게 걷기", "Have a great barefoot walk on the clay trail"], "barefootGood", 1],
@@ -260,6 +261,7 @@
     K.on("rainbow", () => bump("rainbows"));
     K.on("examCare", () => bump("examCares"));
     K.on("pickup", e => { if (e?.how === "fetch") bump("pickups"); });
+    K.on("movie", () => bump("movies"));
     K.on("blood", () => bump("donations"));
     K.on("barefoot", e => { if (e?.good) bump("barefootGood"); });
     K.on("taste", e => { if (e?.first) bump("tasteStamps"); });

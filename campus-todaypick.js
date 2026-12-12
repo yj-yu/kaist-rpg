@@ -10,7 +10,7 @@
   const P = a => Array.isArray(a) ? L(a[0], a[1]) : String(a);
   const SOCIAL = new Set(["karaoke", "dice", "booth", "fountain", "zerofest", "homedinner", "kimjang", "sundayfc", "seasonwalk", "flea", "uam"]);
   const JOB = new Set(["bakeryJob", "intern", "robo"]);
-  const FOOD = new Set(["gukbap", "bakery", "homedinner", "kimjang", "taste"]), PAID = new Set(["taste", "gukbap"]);
+  const FOOD = new Set(["gukbap", "bakery", "homedinner", "kimjang", "taste"]), PAID = new Set(["taste", "gukbap", "movie"]);
   const mix = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return (h ^ (h >>> 15)) >>> 0; };
   const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; b.style.color = "#eef2ff"; b.style.whiteSpace = "nowrap"; b.style.flex = "0 0 auto"; return b; };

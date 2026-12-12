@@ -63,6 +63,7 @@
     terminal: { ev: "terminalBye", pts: 10, ic: "🧳", n: ["터미널 배웅", "Terminal send-offs"] },
     sundayfc: { ev: "sundayFC", pts: 10, ic: "⚽", n: ["조기축구 승부차기", "Sunday football shootout"] },
     pickup: { ev: "pickup", pts: 10, ic: "🌙", n: ["막차 놓친 친구", "Late-night pickups"] },
+    movie: { ev: "movie", pts: 6, ic: "🎬", n: ["영화 보기", "Movies"] },
     blood: { ev: "blood", pts: 10, ic: "🩸", n: ["헌혈", "Blood donation"] },
     barefoot: { ev: "barefoot", pts: 8, ic: "🦶", n: ["계족산 맨발 걷기", "Barefoot clay trail"] },
     taste: { ev: "taste", pts: 6, ic: "🍲", n: ["대전의 맛 도장", "Daejeon taste stamps"] },
