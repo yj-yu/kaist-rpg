@@ -53,7 +53,8 @@
       ids = [...new Set(ids || [])].filter(id => friends().includes(id)).slice(0, 2);
       const k = kind(), order = STEPS[k].map((_, i) => i);
       const seed = hash("kj" + d());
-      const shuffled = order.slice().sort((a, b) => ((hash(seed + "" + a) % 97) - (hash(seed + "" + b) % 97)) || a - b);
+      const shuffled = order.slice(); let r = seed || 1;
+      for (let i = shuffled.length - 1; i > 0; i--) { r = (Math.imul(r, 1103515245) + 12345) >>> 0; const j = (r >>> 8) % (i + 1); [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]; }
       R = { kind: k, ids, next: 0, miss: 0, shuffled }; S.wk = wk(); save(); return R;
     }
     function step(i) {
