@@ -18,6 +18,9 @@ module.exports = async ({ browser, base, out }) => {
   });
   const talkGain = r.fave === "study" ? 6 : 3;
   if (!r.c || !r.goal || r.st.done !== 1 || r.st.cur || r.b1 - r.b0 !== talkGain + 2 + 4) throw Error("state " + JSON.stringify(r));
+  // 밤 타슈 초대: tashuRide가 19시 넘어 나면 같이 탄 것으로
+  const tz = await page.evaluate(() => { KRPG.invites.state.cur = null; KRPG.clock.setTime(20, 0); KRPG.invites.make("ta", "tashu"); const b = KRPG.bonds.score("ta"); KRPG.emit("tashuRide", { to: "noeun", km: 3 }); return { b, b1: KRPG.bonds.score("ta"), cur: KRPG.invites.cur, done: KRPG.invites.state.done }; });
+  if (tz.cur || tz.done !== 2 || tz.b1 - tz.b !== 4) throw Error("tashu " + JSON.stringify(tz));
   // 기한 지나기
   const exp = await page.evaluate(async () => { KRPG.invites.make("ta", "pingpong"); KRPG.clock.advance(60 * 24); await new Promise(res => setTimeout(res, 5000)); return { cur: KRPG.invites.cur, d: KRPG.clock.day }; });
   if (exp.cur && exp.cur.until < exp.d) throw Error("not expired " + JSON.stringify(exp));
