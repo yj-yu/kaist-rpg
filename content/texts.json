@@ -49,6 +49,9 @@
     { "msg": ["기숙사 주방에서 뭐 하나 만들어 봐. 냄새 나면 내가 갈게", "Cook something in the dorm kitchen. I'll follow the smell"], "need": "cook", "thanks": ["복도에 냄새 퍼졌어. 다음엔 나도 한 숟갈만", "The whole hallway smells great. Save me a spoonful next time"] },
     { "msg": ["이번 토요일 해커톤 나가 볼래? 공짜 피자 나온대", "Want to enter Saturday's hackathon? Free pizza, they say"], "need": "hackathon", "thanks": ["밤샌 얼굴이다! 그래도 재밌었지?", "That's an all-nighter face! Fun though, right?"] },
     { "msg": ["학생식당에 교환학생 엘리 알아? 말 걸어 보면 재밌을걸", "Know Elli, the exchange student at the cafeteria? Talk to her, it's fun"], "need": "langEx", "thanks": ["엘리한테 핀란드어 배웠다며? 나도 하나만 알려 줘", "You learned Finnish from Elli? Teach me one word"] },
+    { "msg": ["유성 온천 거리에 코인 노래방 생겼대. 저녁에 같이 가자", "There's a coin karaoke on the Yuseong hot spring street. Let's go some evening"], "need": "karaoke", "thanks": ["목 괜찮아? 나 아직도 그 노래 귀에 맴돌아", "How's your voice? That song is still stuck in my head"] },
+    { "msg": ["주말에 보문산 한 번 올라 봐. 산성에서 보는 대전 시내가 끝내줘", "Climb Bomunsan some weekend. The view of Daejeon from the fortress is amazing"], "need": "hike", "thanks": ["다리 후들거리지? 그래도 위에서 보니까 좋았지?", "Legs shaking? Worth it for the view, right?"] },
+    { "msg": ["스포츠 컴플렉스에 탁구대 비어 있더라. 한 판 쳐 봐", "The ping-pong tables at the sports complex are free. Go play a game"], "need": "pingpong", "thanks": ["탁구 쳤어? 다음엔 나랑도 붙자", "You played? Next time take me on"] },
     { "msg": ["중고 장터에 안 쓰는 거 올려 봐. 의외로 금방 팔려", "Put stuff you don't use on the resale app. It sells fast"], "need": "secondhand", "thanks": ["팔았어? 매너 온도 몇 도야?", "Sold it? What's your manner score?"] }
   ]
 }
