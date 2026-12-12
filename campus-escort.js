@@ -27,6 +27,14 @@
     ["여기 {b}, 처음 왔을 땐 엄청 커 보였는데.", "{b} looked huge when I first came here."],
     ["{b} 근처 벤치가 낮잠 명당이야. 비밀이야.", "The bench near {b} is the best nap spot. Keep it secret."]
   ];
+  // 캠퍼스 밖(가까운 교내 건물이 200m 넘게 떨어짐)에서 하는 말
+  const CITY = [
+    ["학교 밖으로 같이 나오니까 소풍 온 것 같아.", "Being off campus together feels like a field trip."],
+    ["이 동네 골목은 처음이야. 너는 와 봤어?", "First time in these alleys. Have you been here?"],
+    ["저 국밥집 줄 봐. 맛집인가 봐.", "Look at the line at that gukbap place. Must be good."],
+    ["버스 타고 조금만 나오면 이렇게 다른 동네가 있네.", "A short bus ride and it's a whole different neighborhood."],
+    ["돌아갈 막차 시간은 알지? 난 몰라.", "You know when the last bus is, right? Because I don't."]
+  ];
   const IDLE = [
     ["걷는 거 좋다. 말 안 해도 편하네.", "Walking is nice. It's comfortable even without talking."],
     ["다음에도 불러. 바쁜 척하겠지만 올 거야.", "Call me next time. I'll act busy but I'll come."],
@@ -85,7 +93,9 @@
       if (c.idle > 25) {
         let B = null, bd = 28;
         for (const b of K.buildings || []) { if (!b?.b?.n || c.seen[b.b.d || b.b.n]) continue; const e = Math.hypot(b.c[0] - p.x, b.c[1] - p.z); if (e < bd) { bd = e; B = b; } }
-        if (B) {
+        const far = !(K.buildings || []).some(b => b?.c && Math.hypot(b.c[0] - p.x, b.c[1] - p.z) < 200);
+        if (far && c.idle > 40) { c.idle = 0; say(c.id, P(CITY[(c.city = (c.city || 0) + 1) % CITY.length])); }
+        else if (B) {
           c.seen[B.b.d || B.b.n] = 1; c.idle = 0;
           const name = (I18N?.lang === "en" && B.b.en) || B.b.n, t = PASS[(Object.keys(c.seen).length * 7 + c.id.length) % PASS.length];
           say(c.id, L(t[0].replace("{b}", name), t[1].replace("{b}", name)));
