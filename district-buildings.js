@@ -185,10 +185,12 @@ window.KaistDistrictBuildings = function(K) {
     ["GS25",[48,.74,.755]],["솥뚜껑 감자탕",[49,.66,.77]],["구노포차",[50,.71,.75]],["앞에 있는 그 대패집",[51,.65,.75]]
   ]);
   function interior(name){
-    if(/마라|중식|중국/.test(name))return room.hotpot;
-    if(/카페|커피|cafe|coffee|로스터스|베이커리|디저트|빽다방|한비에|hanvie/i.test(name))return room.cafe;
-    if(/고기|치킨|포차|식당|국수|밥|갈비|탕|스시|대패|삼겹|찌개|호프|화 통|왕비성|굴내음|Mori Mori|Korean Pub|EAT MY THAI|Margarita|よしだ/i.test(name))return room.grill;
-    return room.retail;
+    if(/마라|중식|중국|짜장|짬뽕|딤섬/.test(name))return room.hotpot;
+    if(/카페|커피|cafe|coffee|로스터스|베이커리|디저트|빽다방|한비에|hanvie|공차|에스프레소|스타벅스|투썸|twosome|뚜레쥬르|던킨|도넛|빙수|와플|이디야|tea house/i.test(name))return room.cafe;
+    if(/피자|버거|써브웨이|떡볶이|분식|케밥|레스토랑|곱창|족발|통닭|초밥|키친|라멘|카츠|텐동|맥주|비어|국시|파스타|주점|펍|피쉬|타코|참치|꼬치|닭|고기|치킨|포차|식당|국수|밥|갈비|탕|스시|대패|삼겹|찌개|호프|화 통|왕비성|굴내음|Mori Mori|Korean Pub|EAT MY THAI|Margarita|よしだ/i.test(name))return room.grill;
+    if(/마트|편의점|씨유|이마트|세븐일레븐|미니스톱|슈퍼|상회|올리브영|GS ?25|^CU|emart|약국|잡화|다이소/i.test(name))return room.retail;
+    // Unidentified tenants and offices should not inherit convenience-store aisles.
+    return room.lobby;
   }
   const detailLoaded={value:0},detailTexture=new T.Texture();
   detailTexture.colorSpace=T.SRGBColorSpace;detailTexture.anisotropy=texture.anisotropy;
@@ -244,6 +246,13 @@ window.KaistDistrictBuildings = function(K) {
         float seed=floor(streetUv.x)*.33+photoSeed*.59;
         ink=districtPane(ink,local,seed,.58*(1.-shopNight));
       }`:""}
+      if(streetMode>2.5 && streetMode<3.5){
+        // Shade the interior near its lintel and jambs. Keep the view
+        // through central panes legible at pedestrian height.
+        vec2 st=fract(streetUv);
+        float shade=.28*smoothstep(.66,1.,st.y)+.14*smoothstep(.37,.5,abs(st.x-.5));
+        ink*=1.-shade*(1.-shopNight);
+      }
       diffuseColor.rgb*=ink;`);
     s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`
       outgoingLight+=diffuseColor.rgb*streetLight*shopNight*vec3(.74,.64,.47);
