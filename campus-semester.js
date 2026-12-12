@@ -54,6 +54,7 @@
     baseball: { ev: "baseball", pts: 20, ic: "⚾", n: ["야구 직관", "Ballpark visits"] },
     cats: { ev: "catPet", pts: 4, ic: "🐈", n: ["급식소 고양이 쓰다듬기", "Petting station cats"] },
     surprise: { ev: "surpriseParty", pts: 25, ic: "🎉", n: ["깜짝 생일 파티", "Surprise parties"] },
+    flea: { ev: "fleaMarket", pts: 10, ic: "🧺", n: ["일요 플리마켓", "Sunday flea markets"] },
     advice: { ev: "advice", pts: 6, ic: "💭", n: ["고민 상담", "Heart-to-hearts"] },
     run: { ev: "runDone", pts: 4, ic: "🏃", n: ["캠퍼스 러닝", "Campus runs"] },
     housewarm: { ev: "housewarm", pts: 12, ic: "🏠", n: ["친구 집들이", "Housewarmings"] },

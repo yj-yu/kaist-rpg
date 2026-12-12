@@ -89,6 +89,7 @@
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
+    ["flea1", "u", ["호수공원 장사꾼", "Lake Park Merchant"], ["플리마켓에서 물건 스무 개 팔기", "Sell twenty items at the flea market"], "fleaSold", 20],
     ["adv1", "u", ["캠퍼스 상담소", "Campus Confidant"], ["친구가 바라는 대답 열 번", "Give friends the answer they needed ten times"], "adviceOk", 10],
     ["run1", "u", ["캠퍼스 스프린터", "Campus Sprinter"], ["러닝 코스 금메달 세 번", "Earn three running gold medals"], "runGold", 3],
     ["hw1", "u", ["집들이 단골손님", "Housewarming Regular"], ["집들이에 직접 만든 요리 들고 가기 두 번", "Bring a home-cooked dish to two housewarmings"], "hwDish", 2],
@@ -192,6 +193,7 @@
     K.on("catLevel", e => { if (e?.lv === 4) bump("catBest"); });
     K.on("surpriseParty", e => { if (!e?.caught) bump("surpriseClean"); });
     K.on("moving", () => bump("moving"));
+    K.on("fleaMarket", e => { for (let i = 0; i < (e?.sold || 0); i++) bump("fleaSold"); });
     K.on("advice", e => { if (e?.ok) bump("adviceOk"); });
     K.on("runDone", e => { if (e?.medal === 2) bump("runGold"); });
     K.on("housewarm", e => { if (e?.gift === "dish") bump("hwDish"); });
