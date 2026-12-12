@@ -37,6 +37,7 @@ test("Surveyed storefronts preserve separate tenants and residential entries",()
     [id,["OLIVE","YOUNG"]],["addr-3020012200104100012009070",["baskin","BR","robbins"]],
     ["addr-3020012200104220005010918",["크라운","호프"]],
     ["addr-3020012200104060001010898",["우:가"]],
+    [484476109,["엉클 부대찌개","곱창기획","26"]],
     ["addr-3020012300101000013011586",["M   잡화","HANVIE"]],
     [476612781,["GS25"]],[476612787,["MAMMOTH COFFEE","よしだ"]],[476612796,["아 람 빌"]]
   ]){
@@ -51,4 +52,13 @@ test("Surveyed storefronts preserve separate tenants and residential entries",()
     if(key===476612796||key==='addr-3020012200104060001010898')assert.equal(displayed.length,0);
     else assert(displayed.length>0,String(key));
   }
+});
+
+test("Daehak-ro 163 driveway stays open without moving the south corner",()=>{
+  const b=city.b.find(b=>b.osm==="addr-3020012200104060001010898");
+  assert.equal(b.footprintSource,"streetview-estimate");
+  assert(Math.min(...b.p.map(p=>p[1]))>882);
+  assert.equal(Math.max(...b.p.map(p=>p[1])),893.8);
+  for(let i=0;i<2;i++)
+    assert(Math.abs(b.c[i]-b.p.reduce((sum,p)=>sum+p[i]/4,0))<1e-6);
 });
