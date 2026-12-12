@@ -1157,6 +1157,30 @@
       }
       block(e,u(7.62),0,.13,.24,3.54,.15,'#d7d1c2');
       block(e,u(13.4),0,.45,.82,3.56,.46,'#e0dacf');
+      // Short apron in the photo. Sample terrain at each vertex to
+      // avoid a raised slab across the lane. Bay depths are estimates.
+      function ground(x,z,lift){
+        const [px,,pz]=e.at(u(x),0,z);
+        return [px,e.c.groundAt(px,pz)+lift,pz];
+      }
+      function patch(a,b,z,t,lift,col){
+        e.c.face([ground(a,z,lift),ground(a,t,lift),ground(b,t,lift),ground(b,z,lift)],col,'stone');
+      }
+      for(let i=0;i<6;i++)for(let j=0;j<3;j++)
+        patch(1.4+i*2.06,3.46+i*2.06,.04+1.4*j,1.44+1.4*j,.035,
+          ['#b6ada1','#bdb4a9','#bab0a2'][(i+2*j)%3]);
+      for(const x of [4.47,7.56,10.65,13.68])for(let j=0;j<3;j++)
+        patch(x,x+.072,.24+j*1.3,1.54+j*1.3,.055,'#f2e4cc');
+      patch(4.55,7.56,2.52,2.6,.058,'#d2ad6d');
+      block(e,u(2.98),0,1.13,.7,1.61,.14,'#242128');
+      text(e,'HAND',u(2.98),1.37,.6,.18,'#d6bb94',null,1.15);
+      text(e,'DRIP',u(2.98),1.14,.58,.18,'#d6bb94',null,1.15);
+      for(const x of [6.13,7.04]){
+        e.c.box(...e.at(u(x),.42,.51),.45,.044,.46,'#c2beb3');
+        for(const dx of [-.19,.19])for(const d of [.31,.7])
+          e.c.box(...e.at(u(x)+dx,0,d),.034,d<.4?.89:.42,.034,'#cdc9bb');
+        e.c.box(...e.at(u(x),.7,.31),.42,.2,.04,'#d2cabd');
+      }
     }
   });
   // <auto-table>
