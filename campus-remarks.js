@@ -65,6 +65,10 @@
     () => K.sportsDay?.state?.trophy && chance(.2) ? L("학과 리그 우승 팀이다! 트로피 들어 봤어? 무겁지?", "League champions! Did you get to lift the trophy? Heavy?") : null,
     () => { const h = K.hackathon?.state?.last; return h && day() - h.day <= 4 && chance(.3) ? (h.rank <= 3 ? L("해커톤에서 상 받았다며! 시연 영상 있어?", "Heard you won at the hackathon! Got a demo video?") : L("해커톤 다녀왔구나. 밤샌 티가 아직 나.", "Back from the hackathon? You still look like an all-nighter.")) : null; },
     () => { const c = K.cooking?.state; return c && Object.keys(c.found || {}).length >= 5 && chance(.15) ? L("기숙사 주방 요리사 맞지? 부대찌개 소문 들었어.", "You're the dorm kitchen chef, right? I heard about your army stew.") : null; },
+    () => K.film?.state?.done && chance(.15) ? L("도룡동 할머니 앨범 얘기 들었어. 그 사진 나도 보고 싶다.", "I heard about the album you made for that grandma in Doryong. I want to see those photos.") : null,
+    () => { const s = K.sickDay?.state; return s?.n && chance(.12) ? L("감기 걸리면 너한테 연락하면 된다며? 병문안 맛집이라던데.", "Word is you're the one to call when sick. Best sick visits around.") : null; },
+    () => { const b = K.lastBus?.state; return b?.sauna && chance(.12) ? L("찜질방에서 첫차 기다려 봤다며. 양머리 수건 사진 있어?", "You waited for the first bus at a jjimjilbang? Got a sheep-towel photo?") : null; },
+    () => { const b = K.bakery?.state; return b?.cake && chance(.15) ? L("달빛제과 딸기 시루 성공했다고? 그거 오픈런 아니면 못 사는데.", "You actually got the Dalbit strawberry cake? You can't get it without lining up at opening.") : null; },
     () => { const h = K.hike?.state; return h?.top && day() - h.day <= 3 && chance(.3) ? L("보문산 다녀왔다며? 계단 몇 개였는지 세 봤어?", "You climbed Bomunsan? Did you count the stairs?") : null; },
     () => { const k = K.karaoke?.state; return k?.hundred && day() - k.day <= 3 && chance(.3) ? L("노래방 점수 90 넘었다며. 다음에 나도 불러 줘, 듣기만 할게.", "Heard you scored over 90 at karaoke. Invite me next time, I'll just listen.") : null; },
     () => { const m = K.moving?.state?.last; return m && day() - m.day <= 3 && chance(.3) ? L("이삿짐 나르느라 팔 괜찮아? 친구가 너 덕에 살았대.", "How are your arms after the move? Your friend says you saved the day.") : null; }
