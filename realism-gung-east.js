@@ -1163,6 +1163,27 @@
       for(let j=0;j<7;j++)block(e,V(e,.145+j*.074),2.28,.16,.055,.28,.19,'#68665d','metal');
     }
   });
+  // 농대로 13, RFFAkIJ8IKoq_YxYh4q5aQ. Geometry behind the awnings
+  // and colours of the produce displays are estimates.
+  area['osm:addr-3020012200104060011011660']=commercial({
+    floors:3,ground:4.05,story:3.16,parapet:.76,party:['S'],wall:'#5582ae',fin:'panel',
+    glass:'#466687',floor:'punched',upper:{bays:3,ratio:.56,sill:.55,win:1.8},
+    streets:{E:{tenants:false,base:'#613b35',
+      stores:[[.005,.565,{name:'NH    365 Auto Bank',paper:'#279d84',ink:'#edf8f3',fh:1.28,awning:'#13ada0',awningDepth:1.45,interiorName:'마트',room:interiorFor('마트')}],
+        [.6,.87,{name:false,fh:.63,awning:'#20ad9e',awningDepth:1.25,interiorName:'마트',room:interiorFor('마트')}]],
+      signs:[{f:2,a:.01,b:.56,text:'농협',paper:'#e1cdd4',ink:'#395278',h:1.76}]}
+    },extra({E:{E:e},G,S}){
+      // Panel joints, stacked crates and three rows of visible stock.
+      for(let i=1;i<15;i++)block(e,V(e,i/15),G,.018,.027,S*2,.022,'#394f6c','metal');
+      for(let i=1;i<8;i++)block(e,e.len/2,G+S*i/4,.02,e.len,.027,.024,'#405d7d','metal');
+      for(const [i,col] of ['#cd7142','#a3b056','#e5a641','#cd4c38','#769649','#8fa656'].entries()){
+        const u=V(e,.13+.067*i);
+        block(e,u,0,.48,.91,.62,.72,'#344833','paint');
+        for(let j=0;j<4;j++)block(e,u,.08+j*.14,.51,.93,.04,.055,'#57805b');
+        for(let j=0;j<5;j++)block(e,u+(j-2)*.16,.62,.45,.15,.16+.06*(j%2),.27,col);
+      }
+    }
+  });
   const auto = [
     ["0127e5ec-c097-4cef-b451-91f563a57d64", "h", 3, "NSW", "", "#706f70", "stone", [[0.04, 0.92, "#4c5051", ""]], {}, 0, "헤르메스", 0, "W"],
     ["02dda700-c71a-4061-bac6-c094ed37d93d", "h", 3, "WN", "S", "", "stone", [], {}, 0, "", 0, ""],
