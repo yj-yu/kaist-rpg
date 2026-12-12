@@ -1,5 +1,5 @@
 /* campus-invites.js: 📨 친구의 놀자는 연락. 하루 한 번쯤(9~20시) 우정 1단계 이상 친구가 같이 하자고 연락한다:
-   노래방(campus-karaoke), 빵집(campus-bakery), 보문산(campus-hike), 탁구(campus-pingpong) 가운데 그날 할 수 있는 것.
+   노래방, 빵집, 보문산, 탁구, 네 컷 사진, 보드게임 카페 가운데 그날 할 수 있는 것.
    - 기한(그날 끝, 빵집은 다음 날 아침까지) 안에 그 친구와 그 활동을 하면 우정 +4, XP 30, 고맙다는 말. 못 가도 벌은 없다("다음에 또 가자").
    - 목표판에 한 줄(장소로 안내). 한 번에 초대 하나.
    이벤트 invite {id, kind}, inviteDone {id, kind}
@@ -18,6 +18,8 @@
     karaoke: ["🎤", ["노래방", "karaoke"], ["오늘 저녁 유성 노래방 콜? 나 목 풀어 놨어", "Yuseong karaoke tonight? My voice is warmed up"], ["어제 노래방 최고였다. 내 탬버린 실력 봤지?", "Karaoke was the best. You saw my tambourine skills, right?"], "yuseong-center"],
     bakery: ["🥐", ["빵집", "the bakery"], ["달빛제과 같이 줄 설래? 혼자 서면 너무 길어", "Want to line up at Dalbit Bakery together? It's too long alone"], ["빵 봉투 들고 걷는 게 이렇게 행복할 일이야?", "Who knew carrying a bag of bread could feel this good?"], "daeheung-eunhaeng-seonhwa"],
     hike: ["⛰️", ["보문산", "Bomunsan"], ["보문산 가자! 정상에서 김밥 먹는 게 내 꿈이야", "Let's climb Bomunsan! Eating gimbap at the top is my dream"], ["다리는 아픈데 기분은 좋아. 또 가자", "My legs hurt but I feel great. Let's go again"], "junggu-south"],
+    booth: ["📷", ["네 컷 사진", "the photo booth"], ["둔산 가서 네 컷 찍자. 포즈는 내가 정할게", "Let's do the Dunsan photo booth. I'll pick the poses"], ["사진 잘 나왔다. 프로필 사진 바꿨어", "The photos came out great. Changed my profile pic"], "dunsan-tanbang"],
+    dice: ["🎲", ["보드게임 카페", "the board game cafe"], ["월평 보드게임 카페 갈래? 주사위 운 시험해 보자", "Board game cafe in Wolpyeong? Let's test our dice luck"], ["다음 판은 내가 다섯 같음 낸다. 두고 봐", "Next time I'm rolling five of a kind. Just watch"], "wolpyeong-galma"],
     pingpong: ["🏓", ["탁구", "ping-pong"], ["스포츠 컴플렉스 탁구 한 판? 지는 사람이 음료수", "Ping-pong at the sports complex? Loser buys drinks"], ["다음엔 진짜 안 봐준다", "Next time I'm not going easy on you"], "N3"]
   };
   const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
@@ -31,6 +33,8 @@
       if (K.bakery && (x < 17)) out.push("bakery");
       if (K.hike && x < 12 && (wd() === 0 || wd() === 6)) out.push("hike");
       if (K.pingpong) out.push("pingpong");
+      if (K.photoBooth && x < 21) out.push("booth");
+      if (K.diceCafe && x >= 10) out.push("dice");
       return out;
     };
     function make(id, kind) {
@@ -53,6 +57,8 @@
     K.on("bakery", e => done("bakery", [e?.mate]));
     K.on("hike", e => done("hike", [e?.mate]));
     K.on("pingpong", e => done("pingpong", [e?.id]));
+    K.on("photoBooth", e => done("booth", e?.ids || []));
+    K.on("diceCafe", e => done("dice", e?.ids || []));
     let acc = 0;
     K.onFrame(() => {
       const now = performance.now(); if (now - acc < 4000) return; acc = now;
