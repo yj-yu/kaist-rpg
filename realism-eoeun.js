@@ -1308,6 +1308,36 @@
       }});
   }
   // November 2026. The side returns and interiors remain estimates.
+  // 어은로48번길 18, 3riVEZttX_D-F9H5daMQMQ. The projecting frame
+  // ends near 4.83 m. The dark passage and uppermost bays are inferred.
+  observedShop(484476106,'#da8977',[
+    ['s',.08,4.85,'EAT-TEN',false,null,null,.24],
+    ['l',5.32,7.98]],[[.04,.48,.55,.91],[1.83,2.72,.55,.88],[3.83,5.68,.35,.85]],
+    {gh:3.01,fin:'brick',base:'#b66958',glass:'#485577',pane:.92,
+      extra({e,U,span},g){
+        e.box(U(2.65),2.69,.32,5.3,.21,.36,'#524849','metal');
+        e.box(U(4.9),3.02,.13,.82,.24,.16,'#29272b','paint');
+        e.sign('GLAD Eoeun',U(4.9),3.14,.68,.15,{paper:null,ink:'#f4eee6'},.15);
+        // Circular projecting badge and shallow door canopy.
+        const center=U(2.63), disc=(a,r)=>e.at(center+r*Math.cos(a),3.52+r*Math.sin(a),.16);
+        for(let i=0;i<16;i++)e.c.face([disc(0,0),disc(i*Math.PI/8,.38),disc((i+1)*Math.PI/8,.38)],'#eee3db','paint');
+        e.sign('一点',center,3.58,.48,.28,{paper:null,ink:'#923b3f'},.17);
+        e.sign('EAT-TEN',center,3.35,.39,.096,{paper:null,ink:'#493936'},.17);
+        const [a,b]=span(.1,1.22);
+        e.c.face([e.at(a,2.66,.03),e.at(b,2.66,.03),e.at(b,2.45,.74),e.at(a,2.45,.74)],'#dfd6c3','paint');
+        e.quad(...span(1.22,4.73),.15,.89,-.21,'#827f7a','metal');
+        e.box(U(3.74),.19,.07,1.07,.68,.11,'#e1ddce','paint');
+        e.sign('EAT-TEN',U(3.74),.55,.88,.24,{paper:null,ink:'#813f3e'},.09);
+        for(const y of [g.gh,g.gh+g.st]){
+          for(const h of [1.05,1.58])e.quad(...span(3.8,5.71),y+h,y+h+.045,.13,'#2a292e','metal');
+          for(let i=0;i<=14;i++){
+            const t=3.81+i*.134;
+            e.quad(...span(t,t+.022),y+1.05,y+1.62,.131,'#343137','metal');
+          }
+        }
+        e.box(U(4.65),.06,.49,.78,.51,.4,'#d1cbc3','metal');
+        for(let i=0;i<8;i++)e.quad(...span(4.34,4.87),.12+i*.05,.141+i*.05,.5,'#756e69','metal');
+      }});
   // 어은로42번길 21-16. The tan stone, green Sand Brunch fascia, white
   // 두발네발 fascia and broad upper windows are observed. The glass corner
   // return and the unseen rear wall remain estimated.
