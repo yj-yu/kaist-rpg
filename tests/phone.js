@@ -31,7 +31,7 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForSelector("#phone[open] .app[data-app=life]");
   await page.screenshot({ path: `${out}/phone.png` });
   const apps = await page.evaluate(() => KRPG.phone.apps());
-  for (const a of ["map", "bus", "chat", "bonds", "life", "journal"]) if (!apps.includes(a)) throw Error("app " + a + " " + apps);
+  for (const a of ["map", "bus", "city", "chat", "bonds", "life", "journal"]) if (!apps.includes(a)) throw Error("app " + a + " " + apps);
   const wid = await page.$eval("#phone .wid", e => e.textContent);
   if (!/버스|bus/.test(wid)) throw Error("widget " + wid);
   await page.click("#phone .app[data-app=life]");

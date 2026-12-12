@@ -1,0 +1,45 @@
+/* campus-cityhub.js: 🚏 시내 놀거리 앱. 휴대폰(I)에서 시내 활동을 한눈에: 어디서, 몇 시에, 지금 열렸는지, 오늘 했는지.
+   - 그 동네 260m 안이면 '열기'(그 활동 창), 아니면 '🚌 버스'(노선 창). 지금 열린 것을 위로 올린다.
+   - 활동: 노래방, 빵집, 빵집 알바, 보문산, 플리마켓, 야구, 국밥집 이야기, 옛 필름 이야기(시작한 뒤).
+   새 메시 없음. API: KRPG.cityHub = {open(), list()}  끄기 ?cityhub=0 */
+(() => {
+  "use strict";
+  const K = window.KRPG; if (!K || /[?&]cityhub=0\b/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+  const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; b.style.color = "#eef2ff"; return b; };
+
+  K.onBuilt(() => {
+    const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12, wd = () => K.clock?.calendar?.weekday ?? 1;
+    const inH = (a, b) => { const x = h(); return a < b ? x >= a && x < b : x >= a || x < b; };
+    const wkend = () => wd() === 0 || wd() === 6, wkday = () => !wkend();
+    // [id, 아이콘, 이름, 동네, 시간 글, 지금 열림?, 오늘 함?, 창 열기, 보일까]
+    const ACTS = () => [
+      ["karaoke", "🎤", ["유성 코인 노래방", "Yuseong coin karaoke"], "yuseong-center", ["매일 18~03시, 친구와", "Daily 18:00-03:00, with friends"], () => inH(18, 3), () => K.karaoke?.state?.day === d(), () => K.karaoke?.open?.(), !!K.karaoke],
+      ["bakery", "🥐", ["달빛제과 빵집", "Dalbit Bakery"], "daeheung-eunhaeng-seonhwa", ["매일 8~20시, 딸기 시루는 11시 전", "Daily 8:00-20:00, cake before 11"], () => inH(8, 20), () => K.bakery?.state?.day === d(), () => K.bakery?.open?.(), !!K.bakery],
+      ["bakeryJob", "🧑‍🍳", ["달빛제과 아침 알바", "Bakery morning shift"], "daeheung-eunhaeng-seonhwa", ["평일 6~9시", "Weekdays 6:00-9:00"], () => wkday() && inH(6, 9), () => K.bakeryJob?.state?.day === d(), () => K.bakeryJob?.open?.(), !!K.bakeryJob],
+      ["hike", "⛰️", ["보문산 산행", "Bomunsan hike"], "junggu-south", ["매일 7~15시 출발", "Daily, start 7:00-15:00"], () => inH(7, 15), () => K.hike?.state?.day === d(), () => K.hike?.open?.(), !!K.hike],
+      ["flea", "🧺", ["호수공원 플리마켓", "Lake park flea market"], "doan-gwanjeo", ["일요일 11~17시", "Sundays 11:00-17:00"], () => wd() === 0 && inH(11, 17), () => false, () => K.flea?.open?.(), !!K.flea],
+      ["baseball", "⚾", ["야구 직관", "Ball game"], "daeheung-eunhaeng-seonhwa", ["금, 토 18~22시, 일 14~18시", "Fri, Sat 18:00-22:00, Sun 14:00-18:00"], () => !!K.baseball?.gameOn?.(), () => false, () => K.baseball?.open?.(), !!K.baseball],
+      ["gukbap", "🍲", ["역전 국밥집", "Station soup shop"], "station-market", ["레벨 3부터 이야기, 끝나면 하루 한 그릇", "Story from level 3, then a bowl a day"], () => true, () => false, () => K.gukbap?.open?.(), !!K.gukbap],
+      ["film", "🎞️", ["옛 필름 이야기", "The old film"], "doryong-sinseong", ["낮, 도룡 동네 할머니", "Daytime, the woman in Doryong"], () => inH(9, 18), () => !!K.film?.state?.done, () => K.film?.open?.(), !!K.film && (K.film.state.step !== 0)]
+    ].filter(a => a[8]);
+    const near = id => { const q = (K.transit?.places?.() || []).find(p => p.id === id), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
+    const list = () => ACTS().map(a => ({ id: a[0], open: !!a[5](), done: !!a[6](), near: near(a[3]) }));
+    let dialog = null;
+    function open() {
+      if (!dialog) { dialog = el("dialog", "album"); dialog.id = "cityhub"; document.body.append(dialog); }
+      const acts = ACTS().map(a => ({ a, open: !!a[5](), done: !!a[6]() })).sort((x, y) => (y.open && !y.done) - (x.open && !x.done));
+      const parts = [el("h2", null, L("🚏 시내 놀거리", "🚏 City Fun")), el("p", "sub", L(`지금 ${Math.floor(h())}시. 열린 곳이 위에 있어요.`, `It's ${Math.floor(h())}:00. Open places are listed first.`))];
+      for (const { a, open: on, done } of acts) {
+        const box = el("div", "fact"); box.dataset.out = a[0]; box.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px" + (on && !done ? "" : ";opacity:.7");
+        const t = el("div"); t.append(el("strong", null, `${a[1]} ${L(a[2][0], a[2][1])}`), el("div", "sub", `${K.transit?.nameOf?.(a[3]) || a[3]}, ${L(a[4][0], a[4][1])}`), el("div", "sub", done ? L("✅ 오늘 했어요", "✅ Done today") : on ? L("🟢 지금 열림", "🟢 Open now") : L("⚪ 지금은 닫힘", "⚪ Closed now")));
+        const b = near(a[3]) ? btn(L("열기", "Open"), () => { dialog.close(); a[7](); }) : btn(L("🚌 버스", "🚌 Bus"), () => { dialog.close(); K.transit?.open?.(); });
+        box.append(t, b); parts.push(box);
+      }
+      const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
+      dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
+    }
+    K.cityHub = { open, list };
+  });
+})();
