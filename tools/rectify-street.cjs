@@ -61,6 +61,7 @@ function prepare(job, base) {
   return {record,bake};
 }
 
+module.exports={prepare};
 function main(manifest,output){
   assert(manifest&&output,"Usage: node tools/rectify-street.cjs jobs.json new-directory");
   const rows=JSON.parse(fs.readFileSync(manifest,"utf8"));

@@ -11,7 +11,9 @@ async function setup(page){
     if(u.origin==="http://localhost"&&u.pathname==="/viewer.html")
       return r.fulfill({contentType:"text/html",body:viewer});
     if(u.hostname==="static.naver.net"&&!u.pathname.includes("logo"))return r.abort();
-    if(u.protocol!=="http:")return r.continue();
+    // Use Playwright's Node TLS trust store when Chromium does not have
+    // the configured proxy CA. Keep certificate validation enabled.
+    if(u.protocol!=="http:"&&!(process.env.NODE_EXTRA_CA_CERTS&&u.protocol==="https:"))return r.continue();
     u.protocol="https:";
     try{return await r.fulfill({response:await r.fetch({url:u.href})});}
     catch{return r.abort();}
@@ -63,13 +65,13 @@ async function launch(){
 }
 module.exports={launch,setup,snap,gps,world};
 
-function shops(){
+function shops(all=false){
   const context={window:{}};
   for(const file of ["street-elevations.js","district-road-survey.js"])
     require("node:vm").runInNewContext(fs.readFileSync(path.join(__dirname,"../..",file),"utf8"),context);
   const {KaistStreetElevations:facades,KaistDistrictRoadSurvey:{streets}}=context.window;
   const points=new Map(Object.values(streets).flat().map(s=>[s[4],s]));
-  return require("../../content/districts/map.json").b.filter(b=>b.style==="shop").map(b=>{
+  return require("../../content/districts/map.json").b.filter(b=>all||b.style==="shop").map(b=>{
     const e=facades[b.osm], p=b.p.map((q,i)=>[...q,i]);
     if(p.reduce((s,[x,z],i)=>s+x*p[(i+1)%p.length][1]-z*p[(i+1)%p.length][0],0)<0)p.reverse();
     const i=e?.edge??b.front,a=p[i],c=p[(i+1)%p.length];
@@ -90,10 +92,32 @@ function gameView(r){
 }
 module.exports.shops=shops;
 module.exports.gameView=gameView;
+function remaining(manifest){
+  const {shots}=JSON.parse(fs.readFileSync(manifest,"utf8"));
+  const known=new Set(shots.filter(s=>s.panoId&&s.edge&&s.kind!=="synthetic-wall"&&
+    fs.existsSync(path.join(path.dirname(manifest),s.name+".jpg"))).map(s=>String(s.osm)));
+  const targets=shops(true).filter(t=>!known.has(String(t.osm)));
+  const groups=["gung","eoeun"].map(d=>targets.filter(t=>t.district===d));
+  return Array.from({length:Math.max(...groups.map(g=>g.length))},(_,i)=>groups.map(g=>g[i])).flat().filter(Boolean);
+}
+module.exports.remaining=remaining;
+function review(record,out){
+  const job=require("./project.cjs")(gameView(record));
+  if(!job)return false;
+  const dir=path.join(out,"private-review");
+  fs.mkdirSync(dir,{recursive:true});
+  const {record:wall,bake}=require("../rectify-street.cjs").prepare(job,out);
+  const meta=path.join(dir,wall.filename+".json");
+  if(fs.existsSync(meta))return true;
+  fs.writeFileSync(path.join(dir,wall.filename),bake(),{flag:"wx"});
+  fs.writeFileSync(meta,JSON.stringify(wall),{flag:"wx"});
+  return true;
+}
 async function main(){
   const [mode="shops",out="data/raw/naver-"+mode]=process.argv.slice(2);
-  if(!["shops","rodeo","gung","eoeun"].includes(mode))throw Error("Unknown mode");
+  if(!["shops","rodeo","gung","eoeun","remaining"].includes(mode))throw Error("Unknown mode");
   let targets=mode==="rodeo"?require("../../tests/rodeo-cameras.cjs").map(({url,...v})=>v):
+    mode==="remaining"?remaining(process.env.FRONTAGE_MANIFEST||"data/raw/wide/summary.json"):
     shops().filter(t=>mode==="shops"||t.district===mode);
   if(process.env.ONLY)targets=targets.filter(t=>process.env.ONLY.split(",").includes(t.name));
   if(!targets.length)throw Error("No matching camera");
@@ -112,6 +136,9 @@ async function main(){
     save("summary",{shots});
   }
   summarize();
+  if(mode==="remaining")for(const record of records.values()){
+    if(fs.existsSync(path.join(out,record.file)))review(record,out);
+  }
   if(!targets.length)return;
   const browser=await launch();
   try{
@@ -122,9 +149,10 @@ async function main(){
         const t=targets.shift();
         try{
           const {jpg,record}=await snap(page,t);
-          fs.writeFileSync(path.join(out,record.file),jpg);
+          fs.writeFileSync(path.join(out,record.file),jpg,{flag:"wx"});
           fs.appendFileSync(index,JSON.stringify(record)+"\n");
           records.set(t.name,record);summarize();
+          if(mode==="remaining")review(record,out);
           console.log(t.name,record.panoId,record.photodate);
         }catch(e){
           console.error(t.name,e.message.replaceAll(process.env.NAVER_CLIENT_ID,"[redacted]").split("\n")[0]);
