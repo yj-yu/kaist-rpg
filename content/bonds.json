@@ -2,7 +2,7 @@
  "likes": {
   "oracle": ["meal", "snack"], "grad7": ["coffee", "snack"], "goose": ["snack", "flower"], "olev": ["gadget", "coffee"], "pivot": ["coffee", "book"],
   "nupcollector": ["gadget", "snack"], "alchemist": ["coffee", "book"], "fixer": ["gadget", "meal"], "stargazer": ["book", "coffee"], "buddy": ["meal", "flower"],
-  "jogger": ["meal", "flower"], "freshman": ["snack", "book"], "catkeeper": ["snack", "book"], "safety": ["gadget", "book"], "festprep": ["snack", "flower"], "hacker": ["coffee", "snack"],
+  "jogger": ["meal", "flower"], "freshman": ["snack", "book"], "satellite": ["coffee", "gadget"], "sketcher": ["book", "flower"], "dormhead": ["snack", "meal"], "stagehand": ["coffee", "flower"], "windtunnel": ["gadget", "snack"], "warehouse": ["meal", "book"], "catkeeper": ["snack", "book"], "safety": ["gadget", "book"], "festprep": ["snack", "flower"], "hacker": ["coffee", "snack"],
   "barista": ["book", "flower"], "returner": ["book", "flower"], "swimmer": ["meal", "snack"], "angler": ["meal", "coffee"], "ghostclub": ["book", "snack"],
   "photog": ["gadget", "flower"], "lostkeeper": ["flower", "snack"], "guide": ["meal", "coffee"], "busker": ["coffee", "flower"], "ta": ["coffee", "book"]
  },
@@ -61,7 +61,21 @@
   ["buddy", "barista", "friend", "교류 버디는 새로 온 친구들을 바리스타 선배의 원두 시음회에 데려간다.", "The exchange buddy brings newcomers to the barista's bean tastings."],
   ["swimmer", "lostkeeper", "student", "수영장 물개 선배는 분실물 상자의 단골이다. 수경만 다섯 개째 찾아갔다.", "The pool seal is the lost-and-found's best customer. Five pairs of goggles reclaimed so far."],
   ["busker", "ta", "friend", "조교는 채점하다 막히면 노천극장에 가서 통기타 선배 노래를 한 곡 듣고 온다.", "When grading stalls, the TA goes to the amphitheater for one of the busker's songs."],
-  ["hacker", "nupcollector", "friend", "해커톤 상품이 넙죽이 인형이면 수집가가 응원하러 온다. 상품이 아니면 안 온다.", "If the hackathon prize is a Nupjuki plush, the collector comes to cheer. Otherwise, no."]
+  ["hacker", "nupcollector", "friend", "해커톤 상품이 넙죽이 인형이면 수집가가 응원하러 온다. 상품이 아니면 안 온다.", "If the hackathon prize is a Nupjuki plush, the collector comes to cheer. Otherwise, no."],
+  ["satellite", "olev", "friend", "위성 인턴과 셔틀 덕후는 둘 다 시간표를 외운다. 하나는 하늘의, 하나는 땅의.", "The satellite intern and the shuttle fan both memorize schedules. One for the sky, one for the road."],
+  ["satellite", "stargazer", "club", "별 보는 동아리 관측회 때 위성 인턴이 '저건 별이 아니라 우리 위성'이라고 끼어든다.", "At stargazing nights the intern chimes in: 'That's not a star, that's our satellite.'"],
+  ["sketcher", "photog", "rival", "스케치 선배와 필름 선배는 같은 건물을 놓고 누가 더 잘 담는지 겨룬다.", "The sketcher and the film photographer compete over who captures the same building better."],
+  ["sketcher", "festprep", "team", "축제 포스터 그림은 스케치 선배, 붙이는 건 준비위원 몫이다.", "The sketcher draws the festival posters; the festival crew puts them up."],
+  ["dormhead", "catkeeper", "friend", "사감 조교는 기숙사 앞 고양이도 명부에 올려 둔다. 집사 대학원생이 반겼다.", "The RA lists the dorm cats in the roster too. The cat keeper approves."],
+  ["dormhead", "freshman", "senior", "하람이 첫날 방 열쇠를 잃어버렸을 때 사감 조교가 찾아 줬다. 하람은 그 뒤로 열쇠를 목에 건다.", "When Haram lost their room key on day one, the RA found it. Haram now wears the key around their neck."],
+  ["dormhead", "hacker", "rival", "새벽 두 시 해커톤 불빛과 사감 조교의 순찰은 매주 마주친다.", "The 2 AM hackathon glow and the RA's rounds collide every week."],
+  ["stagehand", "busker", "friend", "무대 감독은 통기타 선배를 대강당 무대에 세우려고 몇 달째 설득 중이다.", "The stage manager has spent months trying to get the busker onto the auditorium stage."],
+  ["stagehand", "ghostclub", "friend", "대강당 괴담의 절반은 무대 감독이 밤에 혼잣말하는 소리라고 한다.", "Half the auditorium ghost stories are reportedly just the stage manager talking to themselves at night."],
+  ["windtunnel", "goose", "student", "풍동 연구원은 거위 통역사에게 거위 날개 각도를 묻는다. 통역사는 '꽉'이라고만 전한다.", "The wind tunnel researcher asks the goose interpreter about wing angles. The answer, translated: 'Honk.'"],
+  ["windtunnel", "fixer", "friend", "자전거 선배는 풍동에서 자전거 자세를 재 보고 싶어 한다. 아직 허락이 안 났다.", "The bike fixer wants to test riding posture in the wind tunnel. Permission pending."],
+  ["warehouse", "lostkeeper", "senior", "분실물 상자에서 1년 지난 물건은 중앙창고로 간다. 지킴이는 창고 지기를 '선배'라 부른다.", "Lost items older than a year go to the warehouse. The lost-and-found keeper calls the warehouse keeper 'senior.'"],
+  ["warehouse", "nupcollector", "friend", "창고의 거대 넙죽이 풍선은 수집가의 오랜 꿈이다.", "The warehouse's giant Nupjuki balloon is the collector's lifelong dream."],
+  ["warehouse", "grad7", "friend", "7년차의 첫 연구실 책상이 창고에 있다. 둘은 가끔 그 책상 앞에서 커피를 마신다.", "The 7th-year's first lab desk is in the warehouse. They sometimes drink coffee in front of it together."]
  ],
  "kinds": {
   "friend": ["친구", "Friends", "🤝"], "rival": ["라이벌", "Rivals", "⚔️"], "senior": ["선후배", "Senior and junior", "🎓"], "lab": ["연구실 동료", "Labmates", "🧪"],

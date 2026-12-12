@@ -1937,6 +1937,431 @@
      "A hand-drawn map from the freshman"
     ]
    }
+  },
+  {
+   "id": "satellite",
+   "emoji": "🛰️",
+   "jacket": "#4a6fa5",
+   "name": [
+    "위성 관제 인턴",
+    "The satellite ops intern"
+   ],
+   "tag": [
+    "위성이 머리 위를 지날 때만 잠깐 쉽니다",
+    "Only rests when the satellite passes overhead"
+   ],
+   "haunts": [
+    {
+     "b": "E13",
+     "h": [
+      20,
+      24
+     ]
+    },
+    {
+     "b": "N7",
+     "h": [
+      13,
+      16
+     ]
+    }
+   ],
+   "hint": [
+    "밤이면 인공위성연구센터 앞에서 하늘을 보며 시계를 맞추는 사람이 있대. 낮엔 기계공학동에서 졸고.",
+    "At night someone outside the Satellite Research Center syncs their watch to the sky. By day they doze in the Mechanical Engineering building."
+   ],
+   "lines": [
+    [
+     "지금 저 위로 우리 위성이 지나가. 손 흔들어 봐. 안 보여도 돼.",
+     "Our satellite is passing overhead right now. Wave. It doesn't matter that you can't see it."
+    ],
+    [
+     "관제실 커피는 궤도처럼 돌고 돌아 다시 내 자리로 와.",
+     "The control room coffee orbits around and lands back at my desk."
+    ],
+    [
+     "신호가 끊기면 심장도 같이 멈추는 것 같아. 다시 잡히면 박수 쳐.",
+     "When the signal drops my heart stops too. When it's back, we applaud."
+    ],
+    [
+     "위성은 혼자 도는 것 같아도 땅에서 백 명이 같이 돌고 있어.",
+     "A satellite seems to orbit alone, but a hundred people orbit with it down here."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 90,
+    "sites": [
+     "E13",
+     "W10",
+     "E16"
+    ],
+    "ask": [
+     "예비 부품 목록을 세 군데에 돌려야 해. 인공위성연구센터, 풍동실험실, 정문술빌딩 순서로 들러 줄래?",
+     "I need to circulate a spare parts list to three places: the Satellite Research Center, the Wind Tunnel, then the Jeong Moon-sool Building. Could you drop by each?"
+    ],
+    "done": [
+     "다 돌았어? 덕분에 오늘 밤 교신 준비 끝. 너 이름을 관제 일지에 적어 둘게.",
+     "All done? Tonight's pass is ready thanks to you. I'm writing your name in the ops log."
+    ],
+    "gift": [
+     "관제 일지 사본",
+     "A copy of the ops log"
+    ]
+   }
+  },
+  {
+   "id": "sketcher",
+   "emoji": "✏️",
+   "jacket": "#c2703d",
+   "name": [
+    "스케치북 든 디자인과 선배",
+    "The sketchbook senior"
+   ],
+   "tag": [
+    "건물을 보면 일단 선부터 긋습니다",
+    "Draws a line the moment they see a building"
+   ],
+   "haunts": [
+    {
+     "b": "N25",
+     "h": [
+      10,
+      14
+     ]
+    },
+    {
+     "b": "E15",
+     "h": [
+      16,
+      19
+     ]
+    }
+   ],
+   "hint": [
+    "산업디자인학과동 앞에 하루 종일 같은 건물을 그리는 사람이 있다던데. 오후엔 대강당 계단에 앉아 있대.",
+    "Someone sits outside the Industrial Design building drawing the same building all day. Afternoons, they're on the Auditorium steps."
+   ],
+   "lines": [
+    [
+     "이 건물 모서리 각도 봐. 누가 일부러 이렇게 했을까, 아니면 예산이 이렇게 했을까.",
+     "Look at the angle of this corner. Did someone design it, or did the budget?"
+    ],
+    [
+     "지우개는 실수 지우는 데 쓰는 게 아니야. 다시 그릴 용기를 주는 거지.",
+     "An eraser isn't for erasing mistakes. It's for the courage to redraw."
+    ],
+    [
+     "너 걷는 자세 좋다. 그려도 돼? 3초만 멈춰 봐.",
+     "Your walking posture is great. Can I sketch you? Freeze for three seconds."
+    ],
+    [
+     "캠퍼스 건물을 다 그리면 졸업하려고. 그래서 졸업이 늦어.",
+     "I'll graduate once I've drawn every building. That's why I'm late."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 90,
+    "sites": [
+     "E15",
+     "N25",
+     "W9"
+    ],
+    "ask": [
+     "그림 자리를 세 군데 찾고 있어. 대강당, 우리 과 건물, 노천극장. 거기 빛이 어떤지 보고 와 줄래?",
+     "I'm scouting three drawing spots: the Auditorium, our department building, the amphitheater. Could you check the light at each?"
+    ],
+    "done": [
+     "빛이 좋았다고? 그럼 내일 아침 노천극장부터다. 첫 장은 너한테 줄게.",
+     "The light was good? Then tomorrow morning, the amphitheater first. The first page is yours."
+    ],
+    "gift": [
+     "노천극장 스케치 한 장",
+     "A sketch of the amphitheater"
+    ]
+   }
+  },
+  {
+   "id": "dormhead",
+   "emoji": "🔑",
+   "jacket": "#5f7d52",
+   "name": [
+    "기숙사 사감 조교",
+    "The dorm RA"
+   ],
+   "tag": [
+    "열쇠 꾸러미 소리로 사람을 깨웁니다",
+    "Wakes people with the jingle of keys"
+   ],
+   "haunts": [
+    {
+     "b": "W6",
+     "h": [
+      19,
+      23
+     ]
+    },
+    {
+     "b": "N14",
+     "h": [
+      8,
+      10
+     ]
+    }
+   ],
+   "hint": [
+    "저녁엔 미르관 로비에서 열쇠를 짤랑이는 조교가 있대. 아침엔 사랑관 앞에서 지각생을 센다던데.",
+    "Evenings, an RA jingles keys in the Mir Hall lobby. Mornings, they count late risers outside Sarang Hall."
+   ],
+   "lines": [
+    [
+     "택배는 이름 크게 써. 지난주에 '나'라고 쓴 상자가 세 개였어.",
+     "Write your name big on parcels. Last week three boxes just said 'me.'"
+    ],
+    [
+     "세탁실 건조기 3번은 마음이 약해. 살살 닫아 줘.",
+     "Dryer number three in the laundry room is sensitive. Close it gently."
+    ],
+    [
+     "자정 넘어 라면 냄새가 나면 난 못 맡은 척해. 한 젓가락만 주면.",
+     "If I smell ramen after midnight, I pretend I didn't. For one bite."
+    ],
+    [
+     "기숙사는 작은 마을이야. 다들 서로 모르는 척하지만 다 알아.",
+     "A dorm is a small village. Everyone pretends not to know each other, but they all do."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 90,
+    "sites": [
+     "W6",
+     "W7",
+     "W4-4"
+    ],
+    "ask": [
+     "오늘 순찰을 대신 돌아 줄 수 있어? 미르관, 나눔관, 희망관 순서로 복도만 한 번씩 보고 와.",
+     "Could you do tonight's rounds for me? Mir, Nanum, then Huimang Hall. Just walk each hallway once."
+    ],
+    "done": [
+     "조용했다고? 다행이다. 너 오늘부터 명예 사감이야. 열쇠는 안 줘.",
+     "Quiet everywhere? Good. You're an honorary RA as of today. No keys, though."
+    ],
+    "gift": [
+     "명예 사감 완장",
+     "An honorary RA armband"
+    ]
+   }
+  },
+  {
+   "id": "stagehand",
+   "emoji": "🎭",
+   "jacket": "#7a4a8c",
+   "name": [
+    "대강당 무대 감독",
+    "The auditorium stage manager"
+   ],
+   "tag": [
+    "검은 옷에 헤드셋, 늘 커튼 뒤",
+    "Black clothes, a headset, always behind the curtain"
+   ],
+   "haunts": [
+    {
+     "b": "E15",
+     "h": [
+      14,
+      18
+     ]
+    },
+    {
+     "b": "W8",
+     "h": [
+      10,
+      12
+     ]
+    }
+   ],
+   "hint": [
+    "대강당 뒷문에 헤드셋 낀 채 혼잣말하는 사람이 있다던데. 오전엔 교육지원동에서 대본을 복사한대.",
+    "Someone in a headset mutters to themselves by the Auditorium's back door. Mornings, they photocopy scripts at the Education Support building."
+   ],
+   "lines": [
+    [
+     "무대 위는 1분이지만 뒤에선 한 시간이야. 다들 앞만 보지.",
+     "Onstage it's one minute; backstage it's an hour. Everyone only sees the front."
+    ],
+    [
+     "큐 사인 놓치면 조명이 배우 대신 빈 의자를 비춰. 그것도 예술이라고 우겨.",
+     "Miss a cue and the spotlight hits an empty chair. I call that art."
+    ],
+    [
+     "박수는 배우가 받고, 나는 안도의 한숨을 받아.",
+     "The actors get applause. I get a sigh of relief."
+    ],
+    [
+     "리허설 때 넘어진 게 본 공연에선 안 넘어져. 그게 리허설의 이유야.",
+     "Whoever trips in rehearsal doesn't trip on opening night. That's what rehearsal is for."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 90,
+    "sites": [
+     "W8",
+     "E8",
+     "E15"
+    ],
+    "ask": [
+     "공연 전에 할 게 셋이야. 교육지원동에서 대본 찾고, 세종관에서 소품 빌리고, 대강당에 갖다 놔 줄래?",
+     "Three things before the show: pick up scripts at the Education Support building, borrow props from Sejong Hall, and bring it all to the Auditorium."
+    ],
+    "done": [
+     "딱 맞춰 왔어! 막 올리기 5분 전. 오늘 크레딧에 네 이름 넣는다. 맨 끝에, 작게.",
+     "Right on time! Five minutes to curtain. Your name goes in tonight's credits. At the very end, small."
+    ],
+    "gift": [
+     "공연 크레딧 사본",
+     "A copy of the show credits"
+    ]
+   }
+  },
+  {
+   "id": "windtunnel",
+   "emoji": "🌬️",
+   "jacket": "#5b8fa8",
+   "name": [
+    "풍동 실험실 연구원",
+    "The wind tunnel researcher"
+   ],
+   "tag": [
+    "머리가 늘 바람 맞은 모양입니다",
+    "Hair permanently windswept"
+   ],
+   "haunts": [
+    {
+     "b": "W10",
+     "h": [
+      10,
+      15
+     ]
+    },
+    {
+     "b": "W1",
+     "h": [
+      16,
+      18
+     ]
+    }
+   ],
+   "hint": [
+    "풍동실험실 앞에서 머리가 한쪽으로 쏠린 사람을 봤대. 해 질 녘엔 응용공학동 쪽으로 간다던데.",
+    "Someone with hair swept to one side was seen outside the Wind Tunnel. Near sunset they head toward the Applied Engineering building."
+   ],
+   "lines": [
+    [
+     "바람은 정직해. 모양이 나쁘면 바로 티가 나.",
+     "Wind is honest. A bad shape shows right away."
+    ],
+    [
+     "오늘 실험 모델은 종이비행기야. 진지하게 하는 종이비행기.",
+     "Today's test model is a paper plane. A very serious paper plane."
+    ],
+    [
+     "헤어스프레이보다 풍동이 머리 고정을 더 잘해.",
+     "The wind tunnel holds a hairstyle better than hairspray."
+    ],
+    [
+     "거위가 날 때 날개 각도 본 적 있어? 저게 정답이야.",
+     "Ever watched a goose's wing angle in flight? That's the answer key."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 90,
+    "sites": [
+     "W10",
+     "N9",
+     "W1"
+    ],
+    "ask": [
+     "실험 모델 조각이 세 군데 흩어져 있어. 풍동실험실, 실습동, 응용공학동. 하나씩 챙겨 와 줄래?",
+     "My test model pieces are scattered across three places: the Wind Tunnel, the Workshop, the Applied Engineering building. Could you collect them?"
+    ],
+    "done": [
+     "다 모였다! 조립해서 바람 넣어 볼게. 날아가면 네 덕, 안 날면 바람 탓.",
+     "All here! Let's assemble and turn on the wind. If it flies, it's thanks to you. If not, blame the wind."
+    ],
+    "gift": [
+     "풍동에서 날아 본 종이비행기",
+     "A paper plane that flew in the wind tunnel"
+    ]
+   }
+  },
+  {
+   "id": "warehouse",
+   "emoji": "📦",
+   "jacket": "#8a7a5a",
+   "name": [
+    "중앙창고 지기",
+    "The central warehouse keeper"
+   ],
+   "tag": [
+    "없는 물건은 없고, 찾는 데 오래 걸릴 뿐",
+    "Has everything. Finding it just takes a while"
+   ],
+   "haunts": [
+    {
+     "b": "E10",
+     "h": [
+      9,
+      17
+     ]
+    }
+   ],
+   "hint": [
+    "중앙창고 문 앞에 목록을 들고 서 있는 사람이 있대. 캠퍼스에서 없어진 물건은 다 거기 있다는 소문.",
+    "Someone stands at the Central Warehouse door with a clipboard. Rumor says every missing thing on campus ends up there."
+   ],
+   "lines": [
+    [
+     "책상 하나가 이십 년째 여기 있어. 주인이 졸업하고 교수가 돼서 찾으러 왔더라.",
+     "One desk has been here twenty years. Its owner graduated, became faculty, and came back for it."
+    ],
+    [
+     "물건마다 이야기가 붙어 있어. 그래서 버리기가 어려워.",
+     "Every object comes with a story. That's why I can't throw anything out."
+    ],
+    [
+     "축제 때 쓰는 거대 넙죽이 풍선도 여기서 겨울잠 자.",
+     "The giant Nupjuki balloon from the festival hibernates here too."
+    ],
+    [
+     "목록은 완벽해. 단지 물건들이 목록을 안 읽을 뿐이야.",
+     "The inventory is perfect. The items just don't read it."
+    ]
+   ],
+   "quest": {
+    "kind": "visit",
+    "xp": 90,
+    "sites": [
+     "E10",
+     "N9",
+     "E1"
+    ],
+    "ask": [
+     "재고 조사를 도와줄래? 창고, 실습동, 정문 경비실에 맡겨 둔 물건이 그대로 있는지 보고 와.",
+     "Help with inventory? Check that the items stored at the warehouse, the Workshop, and the main gate booth are still there."
+    ],
+    "done": [
+     "다 그대로였다고? 이십 년 만에 목록이랑 실제가 맞았네. 기념으로 이거 가져.",
+     "All accounted for? For the first time in twenty years, the list matches reality. Take this as a souvenir."
+    ],
+    "gift": [
+     "창고 재고 꼬리표",
+     "An inventory tag from the warehouse"
+    ]
+   }
   }
  ]
 }
