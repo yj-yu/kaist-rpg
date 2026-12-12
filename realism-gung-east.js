@@ -1421,6 +1421,17 @@
         e.quad(u-.96,u-.04,y,y+h,.061,'#9f9993','paint');
         e.quad(u+.04,u+.96,y,y+h,.061,y>7?'#362f2e':'#665e5b','paint');
         for(const x of [-.42,.46])e.quad(u+x,u+x+.025,y,y+h,.065,'#817872','metal');
+        // Inferred aluminium returns and weather strips around the two
+        // observed openings. Keep the glass behind the raised outer track.
+        for(const side of [-1,1]){
+          const x=u+side*.996;
+          e.c.face([e.at(x,y,.06),e.at(x,y,.157),e.at(x,y+h,.157),e.at(x,y+h,.06)],'#766963','metal');
+          e.quad(x-.031,x+.031,y-.02,y+h+.04,.157,'#ada39b','metal');
+        }
+        e.quad(u-.032,u+.032,y,y+h,.113,'#948d85','metal');
+        e.quad(u-1.03,u+1.03,y+h-.055,y+h+.043,.16,'#a39991','metal');
+        e.quad(u-.96,u+.96,y+h-.145,y+h-.055,.082,'#514a46','paint');
+        e.quad(u-1.06,u+1.06,y-.04,y+.038,.163,'#c3b7aa','metal');
         e.c.shopGlass?.([e.at(u-.96,y,.07),e.at(u+.96,y,.07),e.at(u+.96,y+h,.07),e.at(u-.96,y+h,.07)]);
         block(e,u,y-.11,.14,2.16,.09,.16,'#8e7974','stone');
       }
@@ -1499,10 +1510,28 @@
       c.face([P(.135,3.04,0),P(.474,3.04,0),P(.474,3.04,-4.3),P(.135,3.04,-4.3)],'#63605d','stone');
       // Recessed flight next to the garage. Trim and handrail dimensions
       // are inferred. Leave the sidewalk and garage opening clear.
+      // Estimated jamb protectors and runners, inset within the opening.
+      for(const [edge,sign] of [[L,1],[R,-1]]){
+        const u=edge+sign*.047;
+        e.quad(u-.045,u+.045,.1,2.98,.007,'#605b57','metal');
+        e.quad(u-.045,u+.045,.15,1.03,.015,'#383635','paint');
+        for(const y of [.32,.74])e.quad(u-.045,u+.045,y,y+.092,.019,'#cbab62','paint');
+        const rail=(d,y)=>e.at(u,y,d);
+        c.face([rail(0,2.84),rail(-4.29,2.84),rail(-4.29,2.97),rail(0,2.97)],'#484442','metal');
+      }
+      e.quad(L,R,2.94,3.04,.01,'#797773','metal');
       const flight=V(e,.54);
       for(let j=0;j<9;j++){
         const h=(j+1)*.18,d=-j*.25;
-        block(e,flight,h-.18,d,.99,.18,.26,'#66625d','stone');
+        // The next riser closes the rear of each tread. Omit the buried
+        // underside and light the tread separately from the vertical face.
+        const step=(side,depth)=>e.at(flight+side*.495,h,depth);
+        e.quad(flight-.495,flight+.495,h-.18,h,d,'#524d49','stone');
+        c.face([step(-1,d),step(1,d),step(1,d-.25),step(-1,d-.25)],'#8f8981','stone');
+        for(const side of [-1,1]){
+          const x=flight+side*.495;
+          c.face([step(side,d),step(side,d-.25),e.at(x,h-.18,d-.25),e.at(x,h-.18,d)],'#66625d','stone');
+        }
         e.quad(flight-.495,flight+.495,h-.024,h,d+.003,'#a59c8d','metal');
         if(j%4===0)block(e,flight+.45,h,d-.08,.043,.84,.043,'#827d76','metal');
       }
@@ -1698,6 +1727,16 @@
       band(e,.75,.865,.14,2.04,'','#929898',null,.055,.03);
       band(e,.76,.95,1.21,.09,'','#bd6337',null,.1);
       band(e,.955,.995,1.83,.38,'9','#284574','#f0efe7',.12,.055);
+      // Folded flashing above the sign and a return enclosing the exposed
+      // ends. Dimensions inferred from the existing sign projection.
+      const lip=(f,d)=>e.at(V(e,f),5.995-.045*d,d);
+      e.c.face([lip(.005,.01),lip(.995,.01),lip(.995,.535),lip(.005,.535)],'#8d9096','metal');
+      e.quad(V(e,.995),V(e,.005),5.91,5.98,.535,'#bfc0bd','metal');
+      e.quad(V(e,.995),V(e,.005),5.855,5.91,.487,'#354b7b','paint');
+      for(const f of [.005,.995]){
+        const corner=(d,y)=>e.at(V(e,f)+(f<.5 ? .004 : -.004),y,d);
+        e.c.face([corner(0,3.62),corner(.51,3.62),corner(.51,5.97),corner(0,5.97)],'#555c70','metal');
+      }
       // Inner tracks and return edges visible above the print sign.
       for(const f of [.13,.21,.37,.63,.79,.87])
         block(e,V(e,f),5.96,.08,.048,2.14,.12,'#8e9290','metal');
