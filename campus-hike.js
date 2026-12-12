@@ -33,8 +33,9 @@
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
     const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     let R = null;
+    const wet = () => { const k = K.weather?.kind; return k === "rain" || k === "snow"; };
     function start(mate) {
-      if (R || S.day === d() || !near() || (!ANY && (h() < 5 || h() >= 15))) return null;
+      if (R || S.day === d() || !near() || (!ANY && (h() < 5 || h() >= 15 || wet()))) return null;
       if (mate && !friends().includes(mate)) mate = null;
       const sta = 60 + (K.skills?.statLv?.("str") || 0) * 10 + Math.round((K.life?.need?.("energy") ?? 60) / 2);
       R = { mate, sta, max: sta, i: 0, phase: "pace", min: 0, log: [], dawn: h() < 7 }; S.day = d(); save();
@@ -102,6 +103,7 @@
       const parts = [title()];
       if (S.day === d()) { parts.push(el("p", null, L("오늘 산행은 끝났어요. 다리 좀 쉬어요.", "Done hiking for today. Rest those legs."))); return frame(parts); }
       if (!near()) { parts.push(el("p", null, L(`${pname()} 동네에서 출발해요. 버스로 갈 수 있어요.`, `Trailhead in ${pname()}. Take a bus.`))); const t = btn(L("🚌 버스 노선 보기", "🚌 Bus routes"), () => { dialog.close(); K.transit?.open?.(); }); parts.push(t); return frame(parts); }
+      if (!ANY && wet()) { parts.push(el("p", null, L("오늘은 산길이 미끄러워요. 날이 갠 날 올라요.", "The trail is slippery today. Climb on a clear day."))); return frame(parts); }
       if (!ANY && (h() < 5 || h() >= 15)) { parts.push(el("p", null, L("새벽 5시부터 오후 3시 사이에 출발해야 해 지기 전에 내려와요.", "Start between 5 a.m. and 3 p.m. to beat the sunset."))); return frame(parts); }
       parts.push(el("p", null, L(`정상 보문산성까지 다섯 구간. 해 지기(17시) 전에 올라요. 지금까지 정상 ${S.top}번.`, `Five sections to Bomunsan Fortress. Summit before sunset (17:00). Summits so far: ${S.top}.`)));
       let mate = null; const fs = friends();

@@ -22,7 +22,8 @@
 
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 20, wd = () => K.clock?.calendar?.weekday ?? 5;
-    const on = () => ANY || ((wd() === 5 || wd() === 6 || wd() === 0) && ((h() >= 20 && h() < 20 + 1 / 3) || (h() >= 21 && h() < 21 + 1 / 3)));
+    const wet = () => { const k = K.weather?.kind; return k === "rain" || k === "snow"; };
+    const on = () => ANY || !wet() && ((wd() === 5 || wd() === 6 || wd() === 0) && ((h() >= 20 && h() < 20 + 1 / 3) || (h() >= 21 && h() < 21 + 1 / 3)));
     const place = () => (K.transit?.places?.() || []).find(p => p.id === PLACE);
     const pname = () => K.transit?.nameOf?.(PLACE) || PLACE;
     const near = () => { if (ANY) return true; const q = place(), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
@@ -50,6 +51,7 @@
     function open() {
       const parts = [title()];
       if (S.day === d()) { parts.push(el("p", null, L("오늘 쇼는 이미 봤어요.", "You've seen today's show."))); return frame(parts); }
+      if (!ANY && wet()) { parts.push(el("p", null, L("비, 눈 오는 날엔 분수 쇼를 쉬어요.", "No fountain show on rainy or snowy days."))); return frame(parts); }
       if (!near() || !on()) { parts.push(el("p", null, L(`${pname()} 동네에서 금, 토, 일 저녁 8시와 9시에 20분씩 해요.`, `In ${pname()}, Fri to Sun at 8 and 9 p.m., 20 minutes each.`))); return frame(parts); }
       parts.push(el("p", null, L(`오늘 곡은 ${P(song()[0])}. 누구랑 볼까?`, `Tonight: ${P(song()[0])}. Who are you watching with?`)));
       const box = el("div"); box.style.cssText = "display:flex;flex-wrap:wrap;gap:4px";

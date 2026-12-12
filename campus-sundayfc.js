@@ -30,7 +30,8 @@
 
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 7, wd = () => K.clock?.calendar?.weekday ?? 0;
-    const openNow = () => ANY || (wd() === 0 && h() >= 6 && h() < 10);
+    const wet = () => { const k = K.weather?.kind; return k === "rain" || k === "snow"; };
+    const openNow = () => ANY || (wd() === 0 && h() >= 6 && h() < 10 && !wet());
     const place = () => (K.transit?.places?.() || []).find(p => p.id === PLACE);
     const pname = () => K.transit?.nameOf?.(PLACE) || PLACE;
     const near = () => { if (ANY) return true; const q = place(), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
@@ -125,6 +126,7 @@
       const parts = [title()];
       if (S.day === d()) { parts.push(el("p", null, L("오늘 경기는 끝났어요. 다음 일요일 새벽에 또 와요.", "Today's match is over. Come again next Sunday at dawn."))); return frame(parts); }
       if (!near()) { parts.push(el("p", null, L(`${pname()} 동네 학교 운동장이에요. 첫차로 가요.`, `It's at a school field in ${pname()}. Take the first bus.`))); return frame(parts); }
+      if (!ANY && wet() && wd() === 0) { parts.push(el("p", null, L("회장님 단톡: \"오늘 비 와서 운동장 질척. 축구는 쉽니다. 해장국만 먹을 사람?\"", "The club chat: \"Field's muddy from the rain. No football today. Soup only, anyone?\""))); return frame(parts); }
       if (!openNow()) { parts.push(el("p", null, L("일요일 아침 6시부터 10시까지만 공을 차요.", "They only play Sundays, 6 to 10 a.m."))); return frame(parts); }
       parts.push(el("p", null, S.n ? L("아저씨들이 손을 흔든다. \"왔다, 우리 학생!\"", "The uncles wave. \"Our student's here!\"") : L("운동장에 형광 조끼 아저씨 열 명. 회장님: \"학생, 한 명 모자란데 승부차기 한 판 할래?\"", "Ten men in neon vests on the field. The president: \"We're one short, student. Up for a shootout?\"")));
       const fs = friends(); let mate = null;
