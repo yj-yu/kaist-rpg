@@ -49,6 +49,14 @@ window.KaistDistrictMap = function (D, town) {
   const map=window.KaistRoadData;
   // Thin deciduous planting seen along the front of the Annyeong Center plaza.
   map.planting.push({kind:"tree_row",height:3.45,spacing:7.2,p:[[-476.6,830.5],[-454.9,820.4]]});
+  // Hanbit Naraegwan, NrCS1x_JasnDTFakpJfqsw. Projected trunk bases
+  // assume a 2.5 m eye and level pavement. Height and species are estimates.
+  for(const [x,z,height,widthScale] of [[-721.57,603.15,5.2,.44],[-721.87,604.5,11.2,.5],
+    [-721.96,607.52,5.3,.49],[-720.99,612.89,5.8,.52]]){
+    map.planting.push({kind:"tree_row",height,widthScale,spacing:1,p:[[x,z]]});
+  }
+  map.planting.push({kind:"shrub",height:1.61,p:Array.from({length:10},(_,i)=>
+    [-720.2+.56*i,602.45+1.43*i])});
   function addNodes(list,more){
     const existing=new Set(list.map(n=>n.x+","+n.z));
     for(const item of more)if(!existing.has(item.x+","+item.z))list.push(item);
