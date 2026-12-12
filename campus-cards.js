@@ -14,6 +14,8 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const day = () => K.clock?.day ?? Math.floor(Date.now() / 864e5);
   const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+  // 날마다 섞기용(끝 글자만 다른 문자열도 고르게 흩어지는 FNV)
+  const mix = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   const EL = [["🧠", ["머리", "Mind"]], ["💪", ["몸", "Body"]], ["🎨", ["감성", "Heart"]]];
   const beats = (a, b) => (a + 1) % 3 === b; // 0>1, 1>2, 2>0
   const jo = (w, a, b) => { const c = (w || "").charCodeAt((w || "").length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
@@ -61,8 +63,8 @@
       if (S.played[id] === day()) { d.append(el("p", null, L("오늘은 이미 한판 했어요. 내일 또 해요.", "Already played today. Again tomorrow.")), close()); if (!d.open) d.showModal(); return false; }
       // 상대: 그 사람 카드 + 다른 인물 둘(내 평균 힘에 맞춤)
       const avg = Math.round(m.reduce((a, c) => a + c.pow, 0) / m.length);
-      const others = (K.specials?.list?.() || []).map(x => x.id).filter(x => x !== id).sort((a, b) => hash(a + day()) - hash(b + day())).slice(0, 2);
-      const opp = [card(id), ...others.map(o => ({ ...card(o), pow: Math.max(3, avg - 1 + hash(o + id) % 3) }))].sort((a, b) => hash(a.id + day()) - hash(b.id + day()));
+      const others = (K.specials?.list?.() || []).map(x => x.id).filter(x => x !== id).sort((a, b) => mix(a + day()) - mix(b + day())).slice(0, 2);
+      const opp = [card(id), ...others.map(o => ({ ...card(o), pow: Math.max(3, avg - 1 + hash(o + id) % 3) }))].sort((a, b) => mix(a.id + day()) - mix(b.id + day()));
       game = { id, opp, pick: [] };
       d.append(el("p", "sub", L("상대 카드(순서는 비밀):", "Their cards (order hidden):")));
       const od = el("div", "deck"); [...opp].sort((a, b) => a.pow - b.pow).forEach(c => od.append(face(c))); d.append(od);
