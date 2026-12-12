@@ -38,3 +38,7 @@
 (K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   (K.remarkHooks = K.remarkHooks || []).push(id => { const c = K.urp?.state?.cur, LB = K.urp?.LABS; if (!c || !LB || LB[c.lab].mentor !== id) return null; return c.n >= 8 ? L("포스터 다 됐지? 발표 날 넥타이는 안 매도 돼.", "Poster ready? You don't need a tie on presentation day.") : L(`출근 ${c.n}번째. 요즘 실험 노트 글씨가 늘었더라.`, `Shift ${c.n}. Your lab notebook handwriting's improved.`); });
 })(window.KRPG);
+// 방탈출 같이 간 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  (K.remarkHooks = K.remarkHooks || []).push(id => { const e = K.escape?.state?.last; if (!e || e.mate !== id) return null; return e.out ? L(`미궁에서 단서 ${e.clues}개 찾은 거, 다 내 힌트 덕인 거 알지?`, `Those ${e.clues} clues in the maze? All thanks to my hint, right?`) : L("미궁에서 불 켜졌을 때 네 표정 아직도 생각나.", "I still remember your face when the maze lights came on."); });
+})(window.KRPG);
