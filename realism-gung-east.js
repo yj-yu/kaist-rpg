@@ -60,9 +60,9 @@
     e.quad(u0, u1, 0, .25, .02, s.kick || '#55585a', 'stone');
     e.quad(u0, u1, .02, gt, -D, room.back, 'paint');
     // A recessed display behind the existing three-dimensional shop fittings.
-    if (s.name && w > 1.5) c.display?.([
+    if ((s.name || s.interiorName) && w > 1.5) c.display?.([
       P(u0,.04,-D+.035), P(u1,.04,-D+.035), P(u1,gt,-D+.035), P(u0,gt,-D+.035)
-    ], s.name, '#cac8c2');
+    ], s.name || s.interiorName, '#cac8c2');
     c.face([P(u0, .03, 0), P(u1, .03, 0), P(u1, .03, -D), P(u0, .03, -D)], room.floor, 'paint');
     c.face([P(u0, gt, 0), P(u1, gt, 0), P(u1, gt, -D), P(u0, gt, -D)], room.ceil, 'paint');
     for (const u of [u0, u1]) c.face([P(u, 0, 0), P(u, 0, -D), P(u, gt, -D), P(u, gt, 0)], room.side || room.back, 'paint');
@@ -711,15 +711,16 @@
     floors: 4, wall: '#c7c2b7', fin: 'stone', glass: '#4f666b', partyCol: '#cfcbc1',
     party: ['S', 'W'], upper: { sill: 1.0, win: 1.6 },
     streets: {
-      E: { stores: [[.26,.71,{name:'',paper:'#ddd7ce',frame:'#312c29',fh:1.07,door:'r',room:interiorFor('카페')}],
+      E: { stores: [[.26,.71,{name:'',interiorName:'카페',paper:'#ddd7ce',frame:'#312c29',fh:1.07,door:'r',room:interiorFor('카페')}],
         [.74,.94,{name:'자미&타로',paper:'#f5f3ee',ink:'#382c27'}]],tenants:false,
         floorBy:{2:{sill:.1,win:2.67,pane:1.05}}},
       N: { floor: 'punched', tenants: false }
     },
     extra({E:{E:e},G}){
       flutes(e,.26,.71,G-1.14,.99);
-      text(e,'baskin      robbins',V(e,.485),G-.62,4.65,.55,'#26579b',null,.395);
-      text(e,'BR',V(e,.473),G-.62,.91,.67,'#d54991',null,.41);
+      text(e,'baskin',V(e,.417),G-.62,1.48,.55,'#26579b',null,.395);
+      text(e,'robbins',V(e,.558),G-.62,1.82,.55,'#26579b',null,.395);
+      text(e,'BR',V(e,.484),G-.62,.84,.67,'#d54991',null,.41);
       band(e,.28,.71,G+2.37,.76,'MONOVINO','#322e30','#efece6',.55);
       for(let j=0;j<=10;j++)block(e,V(e,.28+.042*j),G,.49,.044,.86,.045,'#a79e92','metal');
       for(const y of [.24,.48,.85])block(e,V(e,.49),G+y,.49,e.len*.42,.045,.06,'#c3bcaf','metal');
@@ -1132,8 +1133,8 @@
   area['osm:addr-3020012200104220005010918'] = commercial({
     floors:3, ground:4.12, story:3.1, parapet:.8, wall:'#dfb99f', fin:'paint', glass:'#739ca1',
     floor:'punched', party:['N','S'], streets:{E:{
-      stores:[[.23,.48,{name:false,fh:1.07,frame:'#382e29',awning:'#ae7451',awningDepth:.5,door:false}],
-        [.48,.8,{name:false,fh:1.07,frame:'#382e29',awning:'#e15641',awningDepth:.54,door:'r',
+      stores:[[.23,.48,{name:false,interiorName:'포차',fh:1.07,frame:'#382e29',awning:'#ae7451',awningDepth:.5,door:false}],
+        [.48,.8,{name:false,interiorName:'포차',fh:1.07,frame:'#382e29',awning:'#e15641',awningDepth:.54,door:'r',
           posters:[null,'#ded9ce',null,'#96847a']}]],tenants:false,
       floorBy:{2:{bays:2,ratio:.33,sill:.39,win:1.65},3:{bays:1,ratio:.26,sill:.84,win:1.44,centre:.16}}
     }},extra({E:{E:e}}){
@@ -1152,7 +1153,7 @@
   area['osm:6bbe93e2-e5f0-4cfd-abd2-d8ee594d2b66']=commercial({
     floors:3, ground:3.95,story:3.4,parapet:.85,wall:'#aaa59e',fin:'stone',glass:'#526865',
     upper:{sill:.26,win:2.7,pier:.48,pane:1.2},party:['W'],
-    streets:{E:{stores:[[.07,.95,{name:'',paper:'#c5c1bd',fh:1.28,frame:'#83827c',
+    streets:{E:{stores:[[.07,.95,{name:'',interiorName:'올리브영',paper:'#c5c1bd',fh:1.28,frame:'#83827c',
       room:interiorFor('약국'),posters:['#ddd5bf','#c84548','#d6c68b','#c73947','#e2dacf','#c83947']}]],tenants:false}},
     extra({E:{E:e}}){
       flutes(e,.12,.62,2.59,1.18);
