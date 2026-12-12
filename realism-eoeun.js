@@ -1155,9 +1155,37 @@
     [[1,2.8],[4.2,5.8],[7.8,9.45,.04,.9]],{type:'pun',pil:[[7.55,.12,'#ffcb29'],[9.5,.12,'#ffcb29']]});
   // 어은로48번길 and 42번길. Preserve the adjacent entrances rather than
   // stretching a single business sign across the full masonry span.
-  observedShop(476615327,'#bf927b',[
-    ['d',.22,2.08],['s',2.35,10.96,'왕비성','#d23a27','#ffe240','#c84437',1.17]],
-    [[.6,2.05,.11,.91],[2.45,7.5],[8,10.7]],{vs:[[2.3,1,3,'중화요리','#c92f23','#ffffff']]});
+  // Projected awning ends are independent of the shop and sign widths.
+  function clothCanopy(e,span,a,b,y,depth,color){
+    const [l,r]=span(a,b),p=e.at;
+    e.c.face([p(l,y,0),p(r,y,0),p(r,y-.22,depth),p(l,y-.22,depth)],color,'paint');
+    e.quad(l,r,y-.37,y-.22,depth,color,'paint');
+    e.box((l+r)/2,y-.24,depth+.02,r-l,.032,.04,'#c4b5af','metal');
+    for(const x of [l+.12,r-.12])e.box(x,y-.3,depth-.02,.04,.045,depth,'#716a65','metal');
+  }
+  // 어은로48번길 23, T56xEFHr3-UuX0UlV5ehBQ. The projecting sign
+  // belongs above the entrance and the awning only covers the dining room.
+  observedShop(476615327,'#bf9688',[
+    ['d',.25,2.62],['s',2.91,10.96,'왕비성',false,null,null,1.26]],
+    [[3.08,4.97,.02,.98],[5.23,7.04],[7.47,10.91]],{
+      gh:3.84,sill:.12,head:.52,fin:'panel',glass:'#7b979b',pane:1.04,
+      extra({e,U,span},g){
+        wallSign(e,...span(2.82,11),3.13,1.18,'','#df4134',null,.31);
+        e.sign('정통중화요리',U(4.04),3.11,1.7,.31,{ink:'#f6efdd'},.337);
+        e.sign('왕 비 성',U(6.24),3.1,2.55,.78,{ink:'#421b14'},.342);
+        e.sign('왕 비 성',U(6.21),3.15,2.55,.78,{ink:'#ffe042'},.373);
+        for(const y of [2.51,3.72])ledge(e,...span(2.77,11.03),y,.056,.34,'#7c473d');
+        ledge(e,...span(2.68,11.11),3.78,.38,.26,'#eae4dc');
+        vsign(e,U(3.68),4.13,7.57,'왕비성','#db4f3b','#fff5ed');
+        for(const y of [4.43,6.92])e.box(U(3.68),y,.34,.09,.08,.37,'#6f6660','metal');
+        clothCanopy(e,span,4.98,8.55,2.47,.72,'#b1797a');
+        wallSign(e,...span(8.77,9.14),1.9,.23,'23','#25437b','#fff');
+        e.box(U(8.98),.02,.055,.41,2.43,.09,'#cac5bf','stone');
+        for(const y of [g.gh,g.gh+g.st]){
+          for(const x of [5.15,7.25,10.99])e.box(U(x),y,.068,.095,1.63,.09,'#a77d6c','metal');
+          ledge(e,...span(5.12,11.02),y+1.52,.075,.095,'#826858');
+        }
+      }});
   observedShop(476615325,'#b6765d',[
     ['d',.12,1.64],['s',1.87,10.94,'웨스턴   Margarita','#2282ce','#ffffff',null,1.32]],
     [[.43,1.7,0,1],[2.11,5.83],[6.1,10.89]],{fin:'brick',glass:'#8ca6a4'});
