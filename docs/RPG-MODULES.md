@@ -3,7 +3,7 @@
 관악, 코리아월드 모듈을 KRPG API로 다시 만든 것과 새로 만든 놀이 모듈. 모두 새 파일, 저장은 각자 localStorage, `?이름=0`으로 끈다. 시험은 `tests/<이름>.js`. 고리와 규칙은 HANDOFF.md의 "퀘스트, NPC 묶음" 절을 본다.
 
 ## 사람과 관계
-- `campus-specials.js` + `content/special-npcs.json` 특수 인물 25명(시간대 출몰, 친밀도, 부탁 종류 visit/quiz/fish/legend/photo/lost/askway/busk/lecture, 주간 작은 부탁, 엽서 `K.specials.gift`)
+- `campus-specials.js` + `content/special-npcs.json` 특수 인물 32명(시간대 출몰, 친밀도, 부탁 종류 visit/quiz/fish/legend/photo/lost/askway/busk/lecture, 주간 작은 부탁, 엽서 `K.specials.gift`)
 - `campus-chatter.js` 보행자 말 걸기(combat.js `person.chat` 멈춤)
 - `campus-askway.js` 길 묻는 보행자(8방위 맞히기)
 - `campus-bonds.js` + `content/bonds.json` 인맥(우정 점수 = 특수 인물 aff x4 + 선물, 나들이, 장면; 인물끼리 관계 30줄, 소개, 셋이 함께 장면, 라이벌 편들기; 이벤트 bondLevel)
@@ -21,7 +21,7 @@
 - `campus-cityfest.js` 🎪 게임 주마다 대전 동네 하나가 주말 11~20시 작은 축제(지어낸 행사 12개 순환). 하차 지점 90m 안 E로 체험 하나, XP, 동네 도장
 - `campus-mybirthday.js` 🎂 휴대폰에서 게임 달력 생일을 정하면 그날 친한 친구들(최대 8)과 룸메이트가 💌 문자로 축하, 가방에 생일 케이크
 - `campus-townvisits.js` + `content/townvisits.json` 🏘️ 마음 3 이상 대전 이웃이 사흘에 한 번꼴 10~18시 정문 정류장 옆에 놀러 옴, E로 맞이하면 선물, 마음 +1
-- `campus-friendstories.js` + `content/friendstories.json` 💛 특수 인물과 절친(인맥 3단계)이 되면 속 이야기 장면과 기념품, XP 150(25명, 지연 로드)
+- `campus-friendstories.js` + `content/friendstories.json` 💛 특수 인물과 절친(인맥 3단계)이 되면 속 이야기 장면과 기념품, XP 150(32명, 지연 로드)
 - `campus-spats.js` + `content/spats.json` ⚔️ 라이벌 다섯 쌍이 게임 주마다 한 번 다툼. 두 사람 specialTalk로 양쪽 이야기, 해결책 셋(공평 둘 다 +8, 편들기 +12/-4)
 - `campus-townfolk2.js` + `content/townfolk2.json` 🏘️ 이웃 2막: 부탁 해결, 마음 4 이상 이웃이 속 이야기와 함께 캠퍼스 특수 인물 소개를 부탁(specialTalk로 승낙, 다시 가면 만남 장면, 우정 +15)
 - `campus-planner.js` 📅 앞으로 게임 7일 일정(동아리 모임, 시험, 생일, 장날, 주말 시내, 약속, 학기 끝), 휴대폰 앱과 아침 7시 토스트
