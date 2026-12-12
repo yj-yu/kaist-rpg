@@ -65,13 +65,13 @@
       K.clock?.advance?.(120);
       K.life?.add?.("fun", 30); if (mate) K.life?.add?.("social", 15);
       K.rpg?.addXP?.(25, L("영화", "Movie"));
-      R = { genre, title: show.title, mate: mate || null, liked, snackOk, ticket, place: w };
+      R = { genre, title: show.title, mate: mate || null, liked, snack, snackOk, ticket, place: w };
       if (!mate) return finishSolo();
       return R;
     }
     function emitDone(extra) {
       const r = R; R = null;
-      const ev = { genre: r.genre, title: P(r.title), mate: r.mate, liked: r.liked, n: S.n, ticket: r.ticket, ...extra };
+      const ev = { genre: r.genre, title: P(r.title), mate: r.mate, liked: r.liked, snack: r.snack, snackOk: r.snackOk, n: S.n, ticket: r.ticket, ...extra };
       S.last = { genre: r.genre, mate: r.mate }; save();
       K.emit("movie", ev);
       return ev;
