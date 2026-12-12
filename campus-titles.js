@@ -138,6 +138,7 @@
     ["mural1", "u", ["골목 화가", "Alley Painter"], ["언덕 골목 벽화를 주민들과 다시 칠하기", "Repaint the hillside alley mural with the neighbors"], "muralDone", 1],
     ["otter1", "u", ["수달 지킴이", "Otter Keeper"], ["갑천 수달 가족을 세고 산책로 조명을 바꾸기", "Count the Gapcheon otter family and change the path lights"], "otterSaved", 1],
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
+    ["bok3", "u", ["삼복 완주", "All Three Boknal"], ["한 해 초복, 중복, 말복 삼계탕 다 먹기", "Eat samgyetang on all three boknal days in one year"], "bokAll", 1],
     ["doze3", "c", ["종점 여행자", "End-of-the-Line Traveler"], ["졸다가 다른 종점 세 곳까지 가 보기", "Doze off and end up at three different last stops"], "dozeEnds", 3],
     ["heat1", "c", ["더위 장사꾼", "Heat Merchant"], ["정월대보름에 친구에게 더위 팔기", "Sell your summer heat to a friend on Daeboreum"], "heatSold", 1],
     ["pday1", "c", ["효도 문자", "Dutiful Texter"], ["어버이날 집에 안부 전하기", "Send love home on Parents' Day"], "parentsDay", 1],
@@ -338,6 +339,7 @@
     K.on("concertDone", () => bump("concertDone"));
     K.on("docentDone", () => bump("docentDone"));
     K.on("parentsDay", () => bump("parentsDay"));
+    K.on("boknal", e => { if (e?.all) bump("bokAll"); });
     K.on("doze", e => { S.c.dozeEnds = Math.max(S.c.dozeEnds || 0, e?.ends || 0); check(); });
     K.on("daeboreum", e => { if (e?.part === "heat" && e.sold) bump("heatSold"); });
     K.on("storyMap", e => { if (e?.n >= 16) bump("storyMap16"); });
