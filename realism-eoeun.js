@@ -1125,6 +1125,49 @@
           pane:opts.pane||1.35,glass:opts.glass||'#688183'},
         pil:opts.pil,vs:opts.vs,sg:opts.sg,fl:opts.fl}]});
   }
+  // School west elevations. Bay spacing and hidden portions behind trees
+  // are estimates. The gym's tall glazing spans a single undivided hall.
+  for(const id of [663363274,663363275]){
+    const gym=id===663363275, {e:[x,z,x1,z1],az,s}=DATA[id];
+    const face=[x1,z1,x,z];
+    const bays=gym ? [[10,13.8],[15,18.8],[20,23.8],[25,28.8],[30,33.8],[35,38.8],[40,43]]
+      : [[2,3.4],[5.7,10.3,.51,.76],[12.3,18.5],[20.4,26.6],[28.5,34.7],[36.6,40.5]];
+    handAt(id,{f:gym ? 2 : 3,gh:gym ? 3.1 : 4.25,st:gym ? 5.05 : 4.25,par:gym ? 1.1 : 1.05,
+      az,seed:s,wall:gym?'#ad9876':'#b39085',fin:'brick',
+      faces:[{e:face,g:gym?[[ 'l',15,28.8],['l',30,34]]:[['x',11,41],['l',43,49]],
+        up:{t:'rib',w:bays,s:gym ? .13 : .23,h:gym ? .88 : .8,pane:gym?1.12:.98,glass:gym?'#293342':'#798d99'}}],
+      extra(c,g){
+        const {e,U,span}=frontOf(c,face);
+        const trim=gym?'#ccc7bc':'#dbc4b6';
+        for(const u of (gym?[9.4,14.4,19.4,24.4,29.4,34.4,39.4]:[4.5,11.4,19.5,27.6,35.6,41.7]))
+          e.box(U(u),0,.14,gym ? .68 : .48,g.roofY,.36,trim,'stone');
+        for(let y=g.gh;y<g.roofY;y+=g.st)ledge(e,0,e.len,y,.14,.19,trim);
+        if(!gym){
+          const windows=bays.slice(2).map(([a,b])=>span(a+.4,b-.4));
+          wallSpan(e,...span(11,41),0,g.gh,windows.map(([a,b])=>({
+            u:(a+b)/2,w:b-a,sill:1.33,head:3.24
+          })),'#9b827c','brick');
+        }
+        if(!gym)for(const [a,b] of bays.slice(2)){
+          const [l,r]=span(a+.4,b-.4);
+          ribbon(e,l,r,1.33,3.24,'#637780',1.18);
+        }
+        if(gym){
+          for(const [a,b] of bays){
+            for(const y of [4.92,6.18])e.quad(...span(a,b),y,y+.09,.035,'#b6b9b9','metal');
+          }
+          ledge(e,0,e.len,g.roofY-.46,.46,.68,'#6a6d6f');
+        }
+        // Surveyed street fence, estimated setback and post spacing.
+        const end=gym ? 42 : 41, start=gym ? 10 : 18;
+        const metal=gym ? '#736f69' : '#538577';
+        for(const y of [.46,1.6])e.quad(...span(start,end),y,y+.09,4.5,metal,'metal');
+        e.quad(...span(start,end),0,.45,4.5,'#75736e','stone');
+        for(let u=start;u<end;u+=.24)e.quad(...span(u,u+.047),.44,1.69,4.5,metal,'metal');
+        for(let u=start;u<=end;u+=4)e.box(U(u),0,4.48,.36,1.85,.36,gym?'#876153':'#878780','stone');
+        ledge(e,0,e.len,g.roofY,g.par,.72,gym?'#8cabb2':'#98a7b6');
+      }});
+  }
   // November 2026. The side returns and interiors remain estimates.
   // 어은로42번길 21-16. The tan stone, green Sand Brunch fascia, white
   // 두발네발 fascia and broad upper windows are observed. The glass corner
