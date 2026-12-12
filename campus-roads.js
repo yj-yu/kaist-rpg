@@ -305,6 +305,14 @@
           vec2 joint=1.-smoothstep(vec2(.0),vec2(.006)/size+aa*.50,abs(fract(t+.5)-.5));
           float fade=1.-smoothstep(.25,1.,max(aa.x,aa.y));
           float tone=texture2D(roadGrain,(mod(floor(t),251.)+.5)/256.).b-.5;
+          if(surface>29.5 && surface<30.5){
+            // Pale granite courses in the shop alleys. Vary joint darkness
+            // with local wear and break up the repeated aggregate samples.
+            vec2 rot=mat2(.8,-.6,.6,.8)*groundXZ;
+            float aggregate=mix(texture2D(asphaltPhoto,groundXZ/2.2).r,
+              texture2D(asphaltPhoto,rot/3.7).r,smoothstep(-.2,.2,mottling));
+            diffuseColor.rgb=vec3(.52,.50,.49)*(1.+(aggregate-.5)*.53);
+          }
           if(shoulder) diffuseColor.rgb=blue?vec3(.13,.36,.51):vec3(.345,.34,.337);
           float edge=1.-smoothstep(.055,.095,abs(u-halfLane));
           if(red||blue||promenade) diffuseColor.rgb=mix(diffuseColor.rgb,red?vec3(.59,.56,.52):vec3(.61,.435,.12),edge*.82);
@@ -503,7 +511,7 @@
     }
     const survey = window.KaistDistrictRoadSurvey;
     const roadSkins = {
-      promenade: kind.promenade, setts: kind.setts, rose: kind.rose, pale: kind.pale,
+      gold: kind.setts, promenade: kind.promenade, setts: kind.setts, rose: kind.rose, pale: kind.pale,
       redWalk: kind.redWalk, blueWalk: kind.blueWalk, redZone: kind.schoolRoad
     };
     const apronHalf = {promenade: 4.05, redWalk: 3.3, blueWalk: 3.1};
