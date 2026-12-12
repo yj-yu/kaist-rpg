@@ -89,6 +89,7 @@
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
+    ["busdawn1", "r", ["첫차와 막차 사이", "Between First and Last Bus"], ["첫차, 출근길, 막차 버스 장면 다섯 가지 보기", "See five dawn, rush-hour and late-night bus scenes"], "busTimes", 5],
     ["baggift1", "u", ["나눔 부자", "Generous Pockets"], ["가방 물건을 친구들에게 열 번 건네기", "Give friends things from your bag ten times"], "bagGifts", 10],
     ["holiday1", "u", ["기념일 챙기미", "Holiday Keeper"], ["스승의 날, 추석, 크리스마스를 모두 친구들과 보내기", "Spend Teachers' Day, Chuseok and Christmas with friends"], "holidayKinds", 3],
     ["seasons1", "u", ["사계절 산책가", "Four-Season Walker"], ["봄, 여름, 가을, 겨울 철 산책을 모두 친구와 걷기", "Take a friend on the spring, summer, autumn and winter walks"], "walkSeasons", 4],
@@ -230,6 +231,7 @@
     K.on("patrol", () => bump("patrol"));
     K.on("lostDogFound", () => bump("lostDog"));
     K.on("bagGift", () => bump("bagGifts"));
+    K.on("busSceneTimes", () => bump("busTimes"));
     K.on("holiday", e => { if (e?.id && !(S.hk || {})[e.id]) { S.hk = { ...(S.hk || {}), [e.id]: 1 }; bump("holidayKinds"); } });
     K.on("seasonWalk", e => { if (e?.firstSeason) bump("walkSeasons"); });
     K.on("omok", e => { if (e?.win) bump("omokWin"); });

@@ -64,7 +64,11 @@
       dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal(); K.player?.clearInput?.();
     }
     function show(id) {
-      const s = SCENES.find(x => x.id === id) || SCENES[Math.floor(Math.random() * SCENES.length)];
+      // h: [시작, 끝] 시각이 있는 장면은 그 시간에만(밤을 넘으면 끝이 더 작다)
+      const hh = K.clock?.hour ?? 12, fits = x => !x.h || (x.h[0] < x.h[1] ? hh >= x.h[0] && hh < x.h[1] : hh >= x.h[0] || hh < x.h[1]);
+      const pool = SCENES.filter(fits), timed = pool.filter(x => x.h);
+      const from = timed.length && Math.random() < .6 ? timed : pool; // 그 시간 장면이 있으면 더 자주
+      const s = SCENES.find(x => x.id === id) || from[Math.floor(Math.random() * from.length)];
       const parts = [el("h2", null, `${s.ic} ` + L("버스에서 생긴 일", "Something on the bus")), el("p", "say", P(s.t))];
       s.c.forEach((c, i) => {
         const b = btn(P(c[0]), () => pick(s, i)); b.className = "pick"; b.dataset.pick = i;
