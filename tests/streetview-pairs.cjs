@@ -57,3 +57,28 @@ test('temporary panel links are removed even on failure and render exclusions ar
                         {panoId:'other'},{excludeFromVerifiedComparison:true}])
     assert.throws(()=>check({...render,...change}));
 });
+
+test('a fresh remaining run can start without wide and a durable index fills missing summaries',t=>{
+  const {remaining}=require('../tools/streetview/cap.js');
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'resume-panel-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const dir=path.join(root,'wide');
+  assert.equal(remaining(undefined,dir).length,1208);
+  assert.throws(()=>remaining(path.join(dir,'override.json')),/ENOENT/);
+  fs.mkdirSync(dir);
+  const [first,second]=targets;
+  const saved={...first,panoId:'one',pitch:7};
+  fs.writeFileSync(path.join(dir,'summary.json'),JSON.stringify({shots:[saved]}));
+  const index=path.join(dir,'index.jsonl');
+  fs.writeFileSync(index,[{...first,panoId:'one'},{...second,panoId:'two'}].map(s=>JSON.stringify(s)).join('\n')+'\n');
+  for(const target of [first,second])fs.writeFileSync(path.join(dir,target.name+'.jpg'),'fixture');
+  const data=inventory(root,targets);
+  assert.equal(data.union,2);
+  assert.equal(data.files.get(String(first.osm))[0].shot.pitch,7);
+  assert.equal(data.files.get(String(second.osm))[0].shot.pano,'two');
+  assert.equal(remaining(undefined,dir).length,1206);
+  fs.truncateSync(path.join(dir,second.name+'.jpg'));
+  assert.equal(remaining(undefined,dir).length,1207);
+  fs.unlinkSync(path.join(dir,'summary.json'));
+  assert.equal(inventory(root,targets).union,1);
+});

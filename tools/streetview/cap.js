@@ -92,10 +92,46 @@ function gameView(r){
 }
 module.exports.shops=shops;
 module.exports.gameView=gameView;
-function remaining(manifest){
-  const {shots}=JSON.parse(fs.readFileSync(manifest,"utf8"));
-  const known=new Set(shots.filter(s=>s.panoId&&s.edge&&s.kind!=="synthetic-wall"&&
-    fs.existsSync(path.join(path.dirname(manifest),s.name+".jpg"))).map(s=>String(s.osm)));
+// A collector can stop after appending its index but before publishing a
+// summary. Keep both sources read-only and merge by capture name.
+function loadCaptures(dir){
+  const summary=path.join(dir,"summary.json"),index=path.join(dir,"index.jsonl");
+  const saved=new Map(),records=new Map();
+  if(fs.existsSync(summary)){
+    for(const s of JSON.parse(fs.readFileSync(summary,"utf8")).shots){
+      if(saved.has(s.name))throw Error("Duplicate capture: "+s.name);
+      saved.set(s.name,s);
+    }
+  }
+  if(fs.existsSync(index)){
+    for(const line of fs.readFileSync(index,"utf8").split("\n")){
+      if(!line.trim())continue;
+      const r=JSON.parse(line);
+      records.set(r.name,r);
+    }
+    for(const r of records.values()){
+      const prior=saved.get(r.name);
+      if(!prior)saved.set(r.name,gameView(r));
+      else if(prior.panoId!==r.panoId||String(prior.osm)!==String(r.osm))
+        throw Error("Conflicting capture metadata: "+r.name);
+    }
+  }
+  return {saved,records,present:fs.existsSync(summary)||fs.existsSync(index)};
+}
+function hasOriginal(dir,s){
+  if(!s.panoId||!s.edge||s.kind==="synthetic-wall"||s.kind==="map-estimate"||
+      !/^[-_a-zA-Z0-9]+$/.test(s.name))return false;
+  const stat=fs.statSync(path.join(dir,s.name+".jpg"),{throwIfNoEntry:false});
+  return Boolean(stat?.isFile() && stat.size);
+}
+module.exports.loadCaptures=loadCaptures;
+module.exports.hasOriginal=hasOriginal;
+function remaining(manifest,wide="data/raw/wide"){
+  const dir=manifest?path.dirname(manifest):wide;
+  // An explicit override must exist. The default wide set may be absent
+  // on a new machine, in which case all buildings enter the rest queue.
+  const shots=manifest ? JSON.parse(fs.readFileSync(manifest,"utf8")).shots : [...loadCaptures(dir).saved.values()];
+  const known=new Set(shots.filter(s=>hasOriginal(dir,s)).map(s=>String(s.osm)));
   const targets=shops(true).filter(t=>!known.has(String(t.osm)));
   const groups=["gung","eoeun"].map(d=>targets.filter(t=>t.district===d));
   return Array.from({length:Math.max(...groups.map(g=>g.length))},(_,i)=>groups.map(g=>g[i])).flat().filter(Boolean);
@@ -129,7 +165,7 @@ async function main(){
   const [mode="shops",out="data/raw/naver-"+mode]=process.argv.slice(2);
   if(!["shops","rodeo","gung","eoeun","remaining"].includes(mode))throw Error("Unknown mode");
   let targets=mode==="rodeo"?require("../../tests/rodeo-cameras.cjs").map(({url,...v})=>v):
-    mode==="remaining"?remaining(process.env.FRONTAGE_MANIFEST||"data/raw/wide/summary.json"):
+    mode==="remaining"?remaining(process.env.FRONTAGE_MANIFEST):
     shops().filter(t=>mode==="shops"||t.district===mode);
   const allTargets=targets;
   if(process.env.ONLY)targets=targets.filter(t=>process.env.ONLY.split(",").includes(t.name));
@@ -145,11 +181,21 @@ async function main(){
   if(process.argv.includes("--plan"))return;
   if(!process.env.NAVER_CLIENT_ID)throw Error("Set NAVER_CLIENT_ID");
   const index=path.join(out,"index.jsonl");
-  const records=new Map((fs.existsSync(index)?fs.readFileSync(index,"utf8"):"").split("\n").filter(Boolean)
-    .map(line=>{const r=JSON.parse(line);return [r.name,r]}));
-  targets=targets.filter(t=>!records.has(t.name)||!fs.existsSync(path.join(out,t.name+".jpg"))).slice(0,Number(process.env.LIMIT||targets.length));
+  const {saved,records}=loadCaptures(out);
+  const captured=new Set([...saved.values()].filter(s=>hasOriginal(out,s)).map(s=>String(s.osm)));
+  targets=targets.filter(t=>{
+    if(mode==="remaining" && captured.has(String(t.osm)))return false;
+    if(!fs.existsSync(path.join(out,t.name+".jpg")))return true;
+    // Never spend a request on an existing path, even an orphan or empty
+    // file. Report it for manual repair instead of marking it captured.
+    if(!saved.has(t.name)||(mode==="remaining"&&!hasOriginal(out,saved.get(t.name)))){
+      console.error(t.name,"existing file requires review");
+      process.exitCode=1;
+    }
+    return false;
+  }).slice(0,Number(process.env.LIMIT||targets.length));
   function summarize(){
-    const shots=[...records.values()].map(gameView);
+    const shots=[...saved.values()];
     save("summary",{shots});
   }
   summarize();
@@ -164,7 +210,7 @@ async function main(){
     queue.update(gameView(record));
   }
   if(queue){
-    for(const record of records.values())enqueue(record);
+    for(const record of records.values())if(hasOriginal(out,record))enqueue(record);
     queue.save();
   }
   if(!targets.length)return;
@@ -179,7 +225,7 @@ async function main(){
           const {jpg,record}=await retrySdk(()=>snap(page,t));
           fs.writeFileSync(path.join(out,record.file),jpg,{flag:"wx"});
           fs.appendFileSync(index,JSON.stringify(record)+"\n");
-          records.set(t.name,record);summarize();
+          records.set(t.name,record);saved.set(t.name,gameView(record));summarize();
           if(queue){enqueue(record);queue.save();}
           console.log(t.name,record.panoId,record.photodate);
         }catch(e){

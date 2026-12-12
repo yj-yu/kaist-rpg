@@ -50,7 +50,7 @@ offset과 height의 단위는 m이다. inside는 추정 벽 범위 안에 드는
 
 ### 동일 시점 13곳 재검사
 
-저장소 루트에서 다음 명령으로 촬영 자료의 상태를 조회한다. wide와 rest의 summary.json에 등록된 대상 중 비어 있지 않은 JPEG가 있는 OSM ID만 합집합에 넣는다. null은 목록을 읽을 수 없는 경우다. 수량만으로 파일의 디코딩, 가림 검토, 개별 복원 또는 검증 성공을 판단하지 않는다.
+저장소 루트에서 다음 명령으로 촬영 자료의 상태를 조회한다. wide와 rest의 summary.json에 수집기가 먼저 저장한 index.jsonl의 누락 기록을 합친다. 비어 있지 않은 JPEG와 파노라마 기록이 있는 OSM ID만 합집합에 넣는다. null은 두 목록이 모두 없는 경우다. 기본 wide 목록이 없으면 remaining은 전체 건물부터 시작해 rest에서 이미 확보한 ID를 건너뛴다. FRONTAGE_MANIFEST를 따로 지정했다면 잘못된 경로를 무시하지 않는다. 기존 사진 경로에 빈 파일이나 기록 없는 파일이 남으면 원본 보호를 위해 덮어쓰지 않고 점검을 요청한다. 수량만으로 파일의 디코딩, 가림 검토, 개별 복원 또는 검증 성공을 판단하지 않는다.
 
 ```sh
 node tools/streetview/paired-views.cjs > /tmp/paired-cameras.json

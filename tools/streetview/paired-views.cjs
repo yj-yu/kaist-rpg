@@ -1,6 +1,6 @@
 // Rebuild the fixed panel without committing capture files or private poses.
 const fs=require('node:fs'),path=require('node:path');
-const {shops,gameView}=require('./cap.js');
+const {shops,gameView,loadCaptures,hasOriginal}=require('./cap.js');
 const cohorts=[
   ['99e0ecdc-239d-46f2-9a00-85344c6da5b3',663363274,663363275,'04ebc37c-99b8-4416-949f-3dbc96a1bf41'],
   ['0adf9271-2b52-4120-b460-d6bd5be01c21'],
@@ -11,14 +11,13 @@ const cohorts=[
 function inventory(root,targets){
   const ids=new Set(targets.map(t=>String(t.osm))),files=new Map(),counts={};
   for(const dir of ['wide','rest']){
-    const base=path.join(root,dir),file=path.join(base,'summary.json');
-    if(!fs.existsSync(file)){counts[dir]=null;continue;}
+    const base=path.join(root,dir),{saved,present}=loadCaptures(base);
+    if(!present){counts[dir]=null;continue;}
     const found=new Set();
-    for(const s of JSON.parse(fs.readFileSync(file,'utf8')).shots){
+    for(const s of saved.values()){
       const id=String(s.osm);
-      if(!ids.has(id)||!s.panoId||s.kind==='synthetic-wall'||!s.edge||!/^[-_a-zA-Z0-9]+$/.test(s.name))continue;
+      if(!ids.has(id)||!hasOriginal(base,s))continue;
       const jpg=path.join(base,s.name+'.jpg');
-      if(!fs.existsSync(jpg)||!fs.statSync(jpg).isFile()||!fs.statSync(jpg).size)continue;
       found.add(id);
       if(!files.has(id))files.set(id,[]);
       files.get(id).push({shot:s,jpg});
