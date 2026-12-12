@@ -816,6 +816,43 @@ function checkCrowdReaction(source,combatSource){
  run(assert);
 }
 
+
+function checkCrowdGreeting(source){
+ const a=source.indexOf("  function animateCrowd("),b=source.indexOf("  K.avatarCrowd=",a);
+ if(a<0||b<0)throw Error("crowd greeting function not found");
+ const run=new Function("assert",`
+ let now=1000,played,known=true;
+ const performance={now:()=>now},K={regulars:{level:()=>known?2:0},vehicles:{active:null}};
+ const play=(inst,clip)=>{played=clip;},tick=()=>{},gaitRate=()=>1;
+ const vec=(x=0,y=0,z=0)=>({x,y,z,copy(v){this.x=v.x;this.y=v.y;this.z=v.z;return this;},set(x,y,z){this.x=x;this.y=y;this.z=z;return this;}});
+ const P={pos:vec()},lookNpc=vec();
+ `+source.slice(a,b)+`
+ const fresh=()=>({obj:{index:1,position:vec(),stature:1,yaw:0},inst:{height:1.75,minY:0,wrapper:{scale:{setScalar(){}},position:vec(),rotation:{set(){}}}},last:vec(),speed:0,first:true});
+ const frame=r=>{animateCrowd(r,.05);return played;};
+ for(const interruption of ["hit","death","punch","walk","run","ride","distance","unknown"]){
+  const r=fresh();now=1000;P.pos.x=0;K.vehicles.active=null;known=true;
+  assert.equal(frame(r),"wave");now+=50;assert.equal(frame(r),"wave");
+  if(interruption==="hit")r.obj.flinch=.2;
+  if(interruption==="death")r.obj.prone=1;
+  if(interruption==="punch")r.obj.jabbing=true;
+  if(interruption==="walk")r.speed=1;
+  if(interruption==="run")r.speed=6;
+  if(interruption==="ride")K.vehicles.active={};
+  if(interruption==="distance")P.pos.x=8;
+  if(interruption==="unknown")known=false;
+  now+=50;
+  assert.equal(frame(r),({hit:"hit",death:"death",punch:"punchR",walk:"walk",run:"run",ride:"idle",distance:"idle",unknown:"idle"})[interruption],interruption+" interrupts greeting");
+  assert.equal(r.waveUntil,0,interruption+" clears pending greeting");
+  r.obj.flinch=0;r.obj.prone=0;r.obj.jabbing=false;r.speed=0;K.vehicles.active=null;P.pos.x=0;known=true;now+=50;
+  assert.equal(frame(r),"idle",interruption+" must not replay old greeting");
+  P.pos.x=13;assert.equal(frame(r),"idle");P.pos.x=0;
+  assert.equal(frame(r),"wave","new encounter may greet again");
+  now+=1700;assert.equal(frame(r),"idle","normal greeting expires");
+ }
+ `);
+ run(assert);
+}
+
 function checkPeerLocomotion(source){
  const a=source.indexOf("  function animateRig("),b=source.indexOf("  function animateCrowd(",a);
  if(a<0||b<0)throw Error("peer locomotion function not found");
@@ -1233,6 +1270,7 @@ const avatarSource=require("node:fs").readFileSync(require("node:path").join(__d
 checkWardrobeWave(avatarSource);
 console.log("Interrupted avatar air motion regression:",checkInterruptedAirMotion(avatarSource,assert),"checks");
 checkLocalReaction(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../combat.js"),"utf8"));
+checkCrowdGreeting(avatarSource);
 checkCrowdReaction(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../combat.js"),"utf8"));
 checkPeerLocomotion(avatarSource);
 checkPeerMotionReset(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../net.js"),"utf8"));
