@@ -36,6 +36,9 @@ module.exports = async ({ browser, base, out }) => {
   const book = await page.evaluate(() => { document.querySelector("#cooking details").open = true; return document.querySelector("#cooking details").textContent; });
   if (!/귀띔|Hint/.test(book) || !/달걀 라면|Egg ramen/.test(book)) throw Error("book " + book);
   await page.screenshot({ path: `${out}/cooking-book.png` });
+  // 화분 토마토(가방)로 요리
+  const c = await page.evaluate(() => { KRPG.bag.state.inv.tomato = 2; KRPG.cooking.buy("egg"); const r = KRPG.cooking.cook(["tomato", "egg"], 2); return { id: r && r.r.id, left: KRPG.bag.state.inv.tomato, buy: KRPG.cooking.buy("tomato") }; });
+  if (c.id !== "tomatoegg" || c.left !== 1 || c.buy) throw Error("pot " + JSON.stringify(c));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };

@@ -1,5 +1,5 @@
 /* campus-cooking.js: 🍳 기숙사 공용 주방. 기숙사 건물 카드(게임 7~24시)에서 재료를 사고, 두세 가지를 골라 요리한다.
-   - 재료 9가지(지갑으로 산다). 정해진 조합이 맞으면 요리 11가지 중 하나, 아니면 "정체불명 요리".
+   - 재료 11가지(지갑으로 산다)와 창가 화분에서 키운 토마토, 바질. 정해진 조합이 맞으면 요리 16가지 중 하나, 아니면 "정체불명 요리".
    - 불 조절: 바늘이 오가는 막대에서 초록 칸에 "불 끄기"를 누르면 ★3, 가까우면 ★2, 멀면 ★1. 바늘 위치는 누른 순간의 시각으로 계산하므로 화면이 느려도 공정하다.
    - 만든 요리는 가방(K.bag)에 들어가 먹으면 체력, 배부름이 찬다. 하루 한 번 친구와 나눠 먹으면 우정 +3(밥 선물 좋아하는 친구 +5, ★3이면 +1),
      친구가 아직 못 찾은 조합의 재료 하나를 귀띔해 준다.
@@ -17,7 +17,10 @@
   const PANTRY = {
     ramen: ["🍜", ["봉지 라면", "Instant noodles"], 1000], egg: ["🥚", ["달걀", "Egg"], 500], rice: ["🍚", ["즉석밥", "Instant rice"], 1500],
     kimchi: ["🥬", ["김치", "Kimchi"], 1000], tuna: ["🐟", ["참치캔", "Canned tuna"], 2500], cheese: ["🧀", ["슬라이스 치즈", "Cheese slice"], 800],
-    scallion: ["🌿", ["대파", "Scallion"], 1000], tteok: ["🍡", ["떡볶이 떡", "Rice cakes"], 2000], spam: ["🥫", ["햄 통조림", "Canned ham"], 3000]
+    scallion: ["🌿", ["대파", "Scallion"], 1000], tteok: ["🍡", ["떡볶이 떡", "Rice cakes"], 2000], spam: ["🥫", ["햄 통조림", "Canned ham"], 3000],
+    pasta: ["🍝", ["파스타 면", "Pasta"], 1500], bread: ["🍞", ["식빵", "Sliced bread"], 2000],
+    // 사지 못하고 창가 화분(campus-pot)에서 키운 것: 가방에서 꺼내 쓴다
+    tomato: ["🍅", ["방울토마토", "Cherry tomato"], 0, "bag"], basil: ["🌱", ["바질", "Basil"], 0, "bag"]
   };
   const RECIPES = [
     { id: "eggramen", ic: "🍜", ings: ["egg", "ramen"], hp: 70, n: ["달걀 라면", "Egg ramen"], t: ["기숙사의 기본기. 달걀은 풀지 않는 쪽이 이겼다.", "Dorm basics. Team 'don't stir the egg' wins tonight."] },
@@ -30,6 +33,11 @@
     { id: "spamrice", ic: "🍱", ings: ["egg", "rice", "spam"], hp: 85, n: ["햄 달걀밥", "Ham and egg rice"], t: ["자취 요리 책 첫 장에 나올 법한 맛.", "Tastes like page one of a dorm cookbook."] },
     { id: "omelet", ic: "🥚", ings: ["egg", "scallion"], hp: 50, n: ["대파 달걀말이", "Scallion omelet"], t: ["말다가 한 번 찢어졌지만 썰어 놓으니 티가 안 난다.", "It tore once while rolling, but sliced up nobody can tell."] },
     { id: "kimchistew", ic: "🫕", ings: ["kimchi", "tuna"], hp: 80, buff: 10, n: ["참치 김치찌개", "Tuna kimchi stew"], t: ["복도 끝까지 냄새가 퍼져서 옆방이 문을 두드렸다.", "The smell reached the end of the hall. The neighbor knocked."] },
+    { id: "tomatoegg", ic: "🍅", ings: ["egg", "tomato"], hp: 60, n: ["토마토 달걀볶음", "Tomato and egg stir-fry"], t: ["직접 키운 토마토라 그런지 단맛이 다르다.", "Home-grown tomatoes. You can taste the difference."] },
+    { id: "basilpasta", ic: "🍝", ings: ["basil", "cheese", "pasta"], hp: 85, buff: 10, n: ["바질 치즈 파스타", "Basil cheese pasta"], t: ["창가 바질 향이 복도까지 퍼졌다. 옆방이 레시피를 물었다.", "The windowsill basil scent fills the hall. The neighbor asks for the recipe."] },
+    { id: "tomatopasta", ic: "🥫", ings: ["pasta", "tomato"], hp: 75, n: ["토마토 파스타", "Tomato pasta"], t: ["소스 없이 토마토만 으깼는데 꽤 그럴듯하다.", "No sauce, just crushed tomatoes. Surprisingly legit."] },
+    { id: "toast", ic: "🥪", ings: ["bread", "cheese", "egg"], hp: 65, n: ["달걀 치즈 토스트", "Egg and cheese toast"], t: ["아침 수업 전 오 분 만에 완성.", "Done in five minutes before a morning class."] },
+    { id: "bruschetta", ic: "🍞", ings: ["basil", "bread", "tomato"], hp: 55, buff: 10, n: ["토마토 바질 토스트", "Tomato basil toast"], t: ["화분 두 개가 접시 하나가 됐다. 사진부터 찍었다.", "Two pots became one plate. Photo first."] },
     { id: "cheesetteok", ic: "🫠", ings: ["cheese", "scallion", "tteok"], hp: 85, n: ["치즈 떡볶이", "Cheesy tteokbokki"], t: ["치즈가 실처럼 늘어나서 젓가락 두 쌍이 엉켰다.", "The cheese stretched so far two pairs of chopsticks got tangled."] }
   ];
   const MYSTERY = { id: "mystery", ic: "❓", hp: 20, n: ["정체불명 요리", "Mystery dish"], t: ["먹을 수는 있다. 아마도.", "It's edible. Probably."] };
@@ -50,9 +58,10 @@
     const isOpen = () => h() >= 7;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
     const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
-    const have = id => S.pan[id] || 0;
+    const fromBag = id => PANTRY[id]?.[3] === "bag";
+    const have = id => fromBag(id) ? (K.bag?.state?.inv?.[id] || 0) : S.pan[id] || 0;
     function buy(id, n = 1) {
-      const p = PANTRY[id]; if (!p) return false;
+      const p = PANTRY[id]; if (!p || fromBag(id)) return false;
       if (K.wallet && !K.wallet.spend(p[2] * n, L("요리 재료", "Groceries"))) return false;
       S.pan[id] = have(id) + n; save(); return true;
     }
@@ -60,7 +69,8 @@
     function cook(ings, q) {
       ings = [...new Set(ings || [])]; q = Math.max(1, Math.min(3, q | 0 || 1));
       if (ings.length < 2 || ings.length > 3 || ings.some(i => !PANTRY[i] || have(i) < 1)) return null;
-      for (const i of ings) { S.pan[i]--; if (!S.pan[i]) delete S.pan[i]; }
+      for (const i of ings) { const box = fromBag(i) ? K.bag.state.inv : S.pan; box[i]--; if (!box[i]) delete box[i]; }
+      if (ings.some(fromBag)) try { localStorage.setItem("kaist.bag.v1", JSON.stringify(K.bag.state)); } catch (e) {}
       const r = byKey[key(ings)] || MYSTERY, first = r !== MYSTERY && !S.found[r.id];
       if (r !== MYSTERY) S.found[r.id] = Math.max(S.found[r.id] || 0, q);
       delete S.hints[r.id];
@@ -109,6 +119,7 @@
         const c = el("div"); c.style.cssText = "display:flex;gap:4px;align-items:center";
         const b = btn(`${p[0]} ${P(p[1])} x${have(id)}`, () => { const k = pick.indexOf(id); if (k >= 0) pick.splice(k, 1); else if (pick.length < 3 && have(id)) pick.push(id); paint(); });
         b.dataset.ing = id; b.disabled = !have(id); b.style.flex = "1"; b.style.textAlign = "left";
+        if (fromBag(id)) { if (!have(id)) continue; const tag = el("small", null, L("🌱 화분", "🌱 pot")); tag.style.opacity = ".8"; c.append(b, tag); box.append(c); continue; }
         const s = btn("+" + (K.wallet?.won?.(p[2]) || p[2]), () => { if (!buy(id)) return K.toast?.(L("지갑이 비었어요...", "Your wallet is empty..."), true); open(); });
         s.dataset.buyIng = id; s.title = L("사기", "Buy");
         c.append(b, s); box.append(c);
