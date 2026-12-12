@@ -73,6 +73,7 @@
     ON("sickVisit", e => e.id, () => "아파 누웠는데 병문안 와 줬다. 감동", () => "Was sick in bed and someone visited. So touched", "🤒");
     ON("pingpong", e => e.id, e => e.win ? "탁구 졌다. 다음엔 안 봐준다" : "탁구 이겼다. 서브 연습한 보람", e => e.win ? "Lost at ping pong. No mercy next time" : "Won at ping pong. Serve practice paid off", "🏓");
     ON("pickup", e => e.how === "fetch" ? e.id : null, () => "막차 놓쳤는데 친구가 데리러 왔다. 평생 갚을게", () => "Missed the last bus and a friend came to get me. I owe you forever", "🌙");
+    ON("barefoot", e => e.mate, e => e.good ? "계족산 황톳길 맨발로 완주. 발바닥 새로 태어남" : "황톳길 걷다가 자갈 밟음. 아직 얼얼함", e => e.good ? "Finished the clay trail barefoot. Brand new soles" : "Stepped on gravel on the clay trail. Still stings", "🦶"),
     ON("taste", e => e.mate, e => e.liked ? "같이 먹은 집 진짜 내 입맛. 또 가자" : "맛집 따라갔다. 배 터질 듯", e => e.liked ? "That place was exactly my taste. Let's go again" : "Tagged along to a famous spot. So full", "🍲"),
     ON("seollal", e => e.id, e => e.win ? "설날 윷놀이 졌다. 모가 안 나온다 모가" : "설날 윷놀이 이겼다! 떡국 두 그릇 먹음", e => e.win ? "Lost at New Year yut. I just couldn't roll a Mo" : "Won New Year yut! Had two bowls of rice cake soup", "🧧");
     ON("uamTour", e => e.ok ? e.mate : null, () => "친구 해설 따라 우암사적공원 한 바퀴. 생각보다 재밌음", () => "Followed a friend's tour of Uam park. More fun than expected", "🏯");

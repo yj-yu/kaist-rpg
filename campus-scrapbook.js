@@ -50,6 +50,7 @@
     on("terminalBye", e => ["🧳", e.liked ? "고향 가는 친구를 터미널에서 배웅했다. 간식을 딱 맞혔다." : "고향 가는 친구를 터미널에서 배웅했다.", e.liked ? "Saw a friend off at the terminal. Nailed their favorite snack." : "Saw a friend off at the terminal."]);
     on("sundayFC", e => ["⚽", e.win ? `관평 조기축구 승부차기에서 ${e.me} : ${e.them}로 이겼다. 해장국이 꿀맛.` : `관평 조기축구 승부차기에서 ${e.me} : ${e.them}로 졌다. 해장국은 아저씨들이 샀다.`, e.win ? `Won the Gwanpyeong Sunday shootout ${e.me} : ${e.them}. The soup tasted great.` : `Lost the Gwanpyeong Sunday shootout ${e.me} : ${e.them}. The uncles bought soup.`]);
     on("pickup", e => e.how === "fetch" ? ["🌙", "막차 놓친 친구를 데리러 한밤에 시내까지 갔다.", "Went into town at midnight to pick up a friend who missed the last bus."] : null);
+    on("barefoot", e => e.concert ? ["🦶", "계족산 황톳길을 맨발로 걷고 숲속 음악회까지 들었다.", "Walked the Gyejoksan clay trail barefoot and caught the forest concert."] : e.n === 1 ? ["🦶", "처음으로 계족산 황톳길을 맨발로 걸었다.", "Walked the Gyejoksan red clay trail barefoot for the first time."] : null);
     on("taste", e => e.all ? ["🍲", "대전의 맛 도장 여덟 개를 다 찍었다. 이제 대전 사람 입맛이다.", "Stamped all eight Daejeon tastes. My palate is local now."] : null);
     on("seollal", e => ["🧧", e.win ? "설날 기숙사 휴게실 윷놀이에서 이겼다. 떡국도 먹었다." : "설날 기숙사 휴게실에서 윷놀이 한 판. 졌지만 떡국은 맛있었다.", e.win ? "Won the New Year yut game in the dorm lounge. Had rice cake soup too." : "A New Year yut game in the dorm lounge. Lost, but the rice cake soup was good."]);
     on("examCare", e => ["🍙", "시험 전날 밤, 밤새는 친구에게 야식을 갖다줬다.", "On an exam eve I brought a snack to a friend pulling an all-nighter."]);
