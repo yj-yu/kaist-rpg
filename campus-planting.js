@@ -524,13 +524,13 @@
       }
     }
     const free = (x, z) => K.waterAt(x,z) === null && !K.buildingAt(x, z) && !K.roadAt(x, z);
-    function place(kind, height, x, z, nx, nz) {
+    function place(kind, height, x, z, nx, nz, widthScale = 1) {
       // 도로 중심선 폭의 오차가 있을 때만 식재 띠 안에서 1m 안팎으로 옮긴다.
       for (const d of [0, 0.7, -0.7, 1.4, -1.4]) {
         const tx = x + d * nx,
           tz = z + d * nz;
         if (!free(tx, tz)) continue;
-        (kind === "tree_row" ? trees : shrubs).push([tx, tz, height]);
+        (kind === "tree_row" ? trees : shrubs).push([tx, tz, height, widthScale]);
         return;
       }
     }
@@ -555,7 +555,7 @@
     for (const p of data.planting) {
       if (p.kind === "shrub") {
         for (const [x, z] of p.p) place("shrub", p.height, x, z, 0, 0);
-      } else walkLine(p.p, p.spacing, (x, z, nx, nz) => place(p.kind, p.height, x, z, nx, nz));
+      } else walkLine(p.p, p.spacing, (x, z, nx, nz) => place(p.kind, p.height, x, z, nx, nz, p.widthScale));
     }
     function inside(x, z, p) {
       let yes = false;
@@ -657,11 +657,12 @@
       }
       for(const [key,group] of sectors){
         const mesh=new T.InstancedMesh(nearGeometry,material,group.length);
-        group.forEach(([x, z, height], i) => {
+        group.forEach(([x, z, height, widthScale = 1], i) => {
           const rand = Math.abs(Math.sin(x * 37.1 + z * 8.2) * 2131.9) % 1,
             k = (height / (tree ? 6.8 : 1.0)) * (0.91 + 0.16 * rand);
           spin.setFromAxisAngle(up, rand * Math.PI * 2);
-          scale.set(k, k * (0.96 + 0.1 * rand), k);
+          // Trimmed street crowns share the same instance transform at both LODs.
+          scale.set(k * widthScale, k * (0.96 + 0.1 * rand), k * widthScale);
           mesh.setMatrixAt(i, m.compose(v.set(x, K.hAt(x, z) - 0.045, z), spin, scale));
           mesh.setColorAt(i, tint.setRGB(0.9 + rand * 0.12, 0.93 + rand * 0.07, 1 - rand * 0.14));
         });

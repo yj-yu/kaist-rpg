@@ -69,3 +69,26 @@ test("Daehak-ro 163 driveway stays open without moving the south corner",()=>{
   for(let i=0;i<2;i++)
     assert(Math.abs(b.c[i]-b.p.reduce((sum,p)=>sum+p[i]/4,0))<1e-6);
 });
+
+test("Gungdong-ro 18beon-gil 14 separates the two shops and stops yellow trim below the sign",()=>{
+  const b=city.b.find(b=>b.osm==="04ebc37c-99b8-4416-949f-3dbc96a1bf41");
+  const {stores,piers,signHeight,fascia,openings}=b.elevation;
+  const top=b.h*fascia/100;
+  assert.deepEqual(Array.from(stores,s=>s[3]),["TOAST","봉구스 밥버거"]);
+  assert(stores[0][1]<stores[1][0]);
+  assert(Math.abs(top-4.35)<.1 && Math.abs(top-signHeight-2.86)<.1);
+  assert(piers.every(([a,z,,pct])=>a<z && pct*b.h/100<=top-signHeight));
+  assert(openings.every(([a,z,lo,hi])=>a<z && lo>=fascia && hi>lo));
+});
+
+test("Hanbit planting keeps the driveway clear and the taller tree among smaller ones",()=>{
+  const trees=window.KaistRoadData.planting.filter(p=>p.kind==="tree_row" &&
+    p.p[0][0]<-720 && p.p[0][0]>-723 && p.p[0][1]>602 && p.p[0][1]<614);
+  assert.equal(trees.length,4);
+  assert.equal(trees.filter(p=>p.height>8).length,1);
+  for(const {p:[[x,z]],widthScale} of trees){
+    const u=(x+722.5)*.364+(z-579.6)*.931;
+    assert(u>20.5 && u<42.5);
+    assert(widthScale>0 && widthScale<1);
+  }
+});

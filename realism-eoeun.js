@@ -1133,26 +1133,28 @@
     // o4JHauj40ZAde4WkbOcQgw, Nov 2026. Visible window centres are
     // about 4.2 m apart on the projected west wall. End bays are inferred.
     const bays=gym ? Array.from({length:8},(_,i)=>[9.2+i*4.2,12.06+i*4.2])
-      : [[2,3.4],[5.7,10.3,.51,.76],[12.3,18.5],[20.4,26.6],[28.5,34.7],[36.6,40.5]];
-    handAt(id,{f:gym ? 2 : 3,gh:gym ? 2.12 : 4.25,st:gym ? 4.86 : 4.25,par:gym ? .92 : 1.05,
+      : [[4.5,5.3],[8.5,12.3,.53,.76],[14,20.1],[21.5,27.6],[28.7,34.3],[35.2,39.1]];
+    handAt(id,{f:gym ? 2 : 3,gh:gym ? 2.12 : 5.66,st:gym ? 4.86 : 4.8,par:gym ? .92 : 1.05,
       az,seed:s,wall:gym?'#896c60':'#b39085',fin:'brick',
-      faces:[{e:face,g:gym?[]:[['x',11,41],['l',43,49]],
+      faces:[{e:face,g:gym?[]:[['x',7,40],['l',42,48]],
+        fl:gym?undefined:{2:{t:'rib',w:[bays[0],[8.4,9.3,.39,.64],[11.7,12.5,.39,.64],...bays.slice(2)],
+          s:.23,h:.83,pane:1.18,glass:'#788792'}},
         up:{t:'rib',w:bays,s:gym ? .06 : .23,h:gym ? .83 : .8,pane:gym ? .72 : .98,glass:gym?'#293342':'#798d99'}}],
       extra(c,g){
         const {e,U,span}=frontOf(c,face);
         const trim=gym?'#ccc7bc':'#dbc4b6';
-        for(const u of (gym?[...bays.map(([a])=>a-.67),42.13]:[4.5,11.4,19.5,27.6,35.6,41.7]))
+        for(const u of (gym?[...bays.map(([a])=>a-.67),42.13]:[6.7,13.35,20.82,28.2,34.75,39.82]))
           e.box(U(u),0,.14,gym ? .54 : .48,g.roofY,.36,trim,'stone');
         for(let y=g.gh;y<g.roofY;y+=g.st)ledge(e,0,e.len,y,.14,.19,trim);
         if(!gym){
-          const windows=bays.slice(2).map(([a,b])=>span(a+.4,b-.4));
-          wallSpan(e,...span(11,41),0,g.gh,windows.map(([a,b])=>({
-            u:(a+b)/2,w:b-a,sill:1.33,head:3.24
+          const windows=[[8.1,13],...bays.slice(2).map(([a,b])=>[a+.55,b-.55])].map(([a,b])=>span(a,b));
+          wallSpan(e,...span(7,40),0,g.gh,windows.map(([a,b])=>({
+            u:(a+b)/2,w:b-a,sill:2.85,head:4.94
           })),'#9b827c','brick');
-        }
-        if(!gym)for(const [a,b] of bays.slice(2)){
-          const [l,r]=span(a+.4,b-.4);
-          ribbon(e,l,r,1.33,3.24,'#637780',1.18);
+          for(const [l,r] of windows){
+            ribbon(e,l,r,2.85,4.94,'#637780',1.18);
+            ledge(e,l,r,2.79,.06,.1,'#c4c4be');
+          }
         }
         if(gym){
           e.quad(0,e.len,6.17,g.roofY,.016,'#a48857','paint');
@@ -1186,8 +1188,8 @@
           for(let u=7;u<=23;u+=1)e.box(U(u),2.94,2.43,.045,.045,2.43,'#969ea6','metal');
         }
         // Surveyed street fence, estimated setback and post spacing.
-        const end=gym ? 42 : 41, start=gym ? 6 : 18, setback=gym ? 7.3 : 4.5;
-        const metal=gym ? '#928f86' : '#538577';
+        const end=gym ? 42 : 42.5, start=gym ? 6 : 20.5, setback=gym ? 7.3 : 8.8;
+        const metal=gym ? '#928f86' : '#5a957c';
         for(const y of [.46,1.6])e.quad(...span(start,end),y,y+.09,setback,metal,'metal');
         e.quad(...span(start,end),0,.45,setback,gym?'#9a877a':'#75736e','stone');
         for(let u=start;u<end;u+=.24)e.quad(...span(u,u+.047),.44,1.69,setback,metal,'metal');
@@ -1219,7 +1221,43 @@
           e.sign('어린이보호구역',pole,4.23,.81,.14,{ink:'#ffe996'},8.31);
           e.sign('천천히',pole,3.24,.7,.25,{paper:'#b74637',ink:'#ffffff'},8.32);
         }
-        if(!gym)ledge(e,0,e.len,g.roofY,g.par,.72,'#98a7b6');
+        if(!gym){
+          // Stone gateposts and retractable gate, inferred setback from the
+          // same view as the trees. Keep the driveway collision-free.
+          for(const u of [12.9,20.5]){
+            e.box(U(u),0,setback+.19,1.21,3.18,1.21,'#b2afa6','stone');
+            e.box(U(u),3.18,setback+.23,1.3,.14,1.3,'#cac7be','stone');
+            for(let j=1;j<6;j++)
+              e.quad(...span(u-.605,u+.605),.53*j,.53*j+.025,setback+.2,'#77736d','paint');
+            e.box(U(u),.72,setback+.24,.23,1.48,.05,'#606465','metal');
+          }
+          for(let i=0;i<18;i++){
+            const a=13.51+i*.355,b=a+.35;
+            for(const [y,h] of [[.18,1.13],[1.13,.18]]){
+              const point=(u,v)=>e.at(U(u),v,setback);
+              c.face([point(a,y),point(a+.03,y),point(b,h),point(b-.03,h)],'#858680','metal');
+            }
+          }
+          for(const y of [.15,1.11])e.quad(...span(13.5,19.9),y,y+.07,setback,'#a09f99','metal');
+          for(const u of [13.6,15.1,16.7,18.3,19.8])e.box(U(u),0,setback+.02,.09,.19,.08,'#53514d','metal');
+          // Utility pole and cabinet seen in front of the gate. Depth estimated.
+          const pole=U(23.39);
+          e.box(pole,0,13.6,.19,10.4,.19,'#89898e','stone');
+          for(const y of [1.3,2.8,4.7,7.4,9.1])
+            e.box(pole,y,13.62,.27,.07,.27,'#4b4a49','metal');
+          e.box(pole+.18,.85,13.73,.39,.58,.32,'#8a7068','metal');
+          e.box(pole-.14,1.81,13.68,.2,1.42,.24,'#77767b','metal');
+          e.box(pole-.19,3.34,13.82,.52,.08,.36,'#4f657b','metal');
+          // Recessed transoms and downpipes visible between the classroom bays.
+          for(const u of [6.4,13.04,34.47,40.25]){
+            e.box(U(u),0,.21,.095,g.roofY,.12,'#ccc3ac','metal');
+            for(const y of [1.2,4.5,8.75,12])e.box(U(u),y,.23,.14,.055,.16,'#776f66','metal');
+          }
+          for(const [a,b] of bays.slice(2)){
+            for(const y of [3.8,7.72,13.3])e.quad(...span(a+.08,b-.08),y,y+.065,.022,'#c1c1bc','metal');
+          }
+          ledge(e,0,e.len,g.roofY,g.par,.72,'#98a7b6');
+        }
       }});
   }
   // November 2026. The side returns and interiors remain estimates.

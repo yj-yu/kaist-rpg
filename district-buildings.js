@@ -422,10 +422,10 @@ window.KaistDistrictBuildings = function(K) {
         returns(lo,hi,y0,y1,back,front,colour);
       }
       // The display plane sits behind the sill. The doorposts, fascia and awning have independent depths.
-      function shopfront(lo,hi,y0,cap,name,frame,col,art=shopArt.get(name)){
+      function shopfront(lo,hi,y0,cap,name,frame,col,art=shopArt.get(name),signHeight){
         const width=hi-lo,height=cap-y0;
         if(width<.24 || height<.45)return;
-        const depth=-Math.min(.53,width*.12),signH=Math.min(height*.27,.93),head=cap-signH;
+        const depth=-Math.min(.53,width*.12),signH=signHeight==null?Math.min(height*.27,.93):Math.min(signHeight,height-.3),head=cap-signH;
         const front=.065,threshold=y0+Math.min(.1,height*.08);
         const trimColor=frame||"#858880";
         returns(lo,hi,threshold,head,depth,front,trimColor);
@@ -440,9 +440,14 @@ window.KaistDistrictBuildings = function(K) {
             for(const x of [lo,hi])quad(bucket,at(x,head,.12),at(x,bottom,lip),at(x,bottom-.085,lip),at(x,bottom-.12,.12),faces.plain,trimColor);
           }
           returns(lo,hi,head,cap,.02,.17,"#85847c");
-          face(lo,hi,head,cap,.17,tile,"#fffdf7",1,1-signCut,0,signCut);
+          if(signHeight){
+            // Preserve the artwork proportions on the taller measured fascia.
+            face(lo,hi,head,cap,.17,faces.plain,col);
+            const inset=Math.max(0,(signH-.96)/2);
+            face(lo,hi,head+inset,cap-inset,.181,tile,"#fffdf7",1,1-signCut,0,signCut);
+          }else face(lo,hi,head,cap,.17,tile,"#fffdf7",1,1-signCut,0,signCut);
         }else{
-          const tile=!name && width<3?room.lobby:interior(name);
+          const tile=!name && width<3?room.lobby:interior(name==="TOAST"?"카페":name);
           face(lo,hi,threshold,head,depth,tile,"#d5ddda",Math.max(1,Math.round(width/6.5)));
           const count=Math.max(1,Math.round(width/1.75));
           for(let k=1;k<count;k++){
@@ -576,7 +581,7 @@ window.KaistDistrictBuildings = function(K) {
           const width=len*(hi-lo)/100,middle=len*(1-(lo+hi)/200),sill=level(y0),cap=level(y1);
           framedWindow(middle-width/2,middle+width/2,sill,cap,style==="shop" && !survey.ac?room.blinds:room.curtains,panes,paneTint);
         }
-        for(const [lo,hi,col] of survey.piers||[])along(lo,hi,ground,eave,.085,faces.cladding,col);
+        for(const [lo,hi,col,topPct=100] of survey.piers||[])along(lo,hi,ground,level(topPct),.085,faces.cladding,col);
         if(survey.trimScan){
           const [y,col]=survey.trimScan,height=level(y);
           face(0,len,height-.09,height+.09,.08,faces.plain,col);
@@ -598,7 +603,7 @@ window.KaistDistrictBuildings = function(K) {
         for(const [lo,hi,col,label] of stores||[]){
           const width=len*(hi-lo)/100,left=len*(1-hi/100),right=len*(1-lo/100);
           const shopName=label || (width<2.5?"":b.shops?.[0]) || "";
-          shopfront(left,right,ground,fasciaY,shopName,survey.storeFrame,col,shopArt.get(label)||null);
+          shopfront(left,right,ground,fasciaY,shopName,survey.storeFrame,col,shopArt.get(label)||null,survey.signHeight);
           if(label==="다온마라탕"){
             // The orange standing advertisement is beside the glazed entrance in the survey.
             const x=left+.28,depth=.79,radius=.21;
@@ -610,13 +615,37 @@ window.KaistDistrictBuildings = function(K) {
             }
             panel(x,ground+1.12,.37,.18,"다온", "#d98447","#fff1d5",depth+.21);
           }
+          // Gungdong-ro 18beon-gil 14, November 2026. The sign spans
+          // 2.86–4.35 m on the projected wall. Fixture depths are inferred.
+          if(b.osm==="04ebc37c-99b8-4416-949f-3dbc96a1bf41" && label==="TOAST"){
+            awning(left,right,fasciaY-survey.signHeight+.17,.59,"#a52f3b");
+            trim(left,right,fasciaY-.06,fasciaY+.11,.02,.25,"#e6dfda");
+          }
           if(label==="봉구스 밥버거"){
+            if(survey.signHeight){
+              const lintel=fasciaY-survey.signHeight;
+              awning(left+.33,right-.33,lintel+.12,.79,"#514c4b");
+              trim(left+.32,right-.32,lintel-.27,lintel-.24,.76,.81,"#938d80");
+              for(const u of [left+.44,right-.44]){
+                trim(u-.19,u+.19,ground+.04,lintel,.04,.19,"#d3a431");
+                panel(u,ground+1.87,.36,.38,"봉구스","#d3a431","#362d2c",.2);
+                panel(u,ground+1.46,.36,.38,"밥","#d3a431","#362d2c",.2);
+              }
+              for(const t of [.18,.5,.82]){
+                const u=left+width*t;
+                trim(u-.022,u+.022,fasciaY+.03,fasciaY+.08,0,.54,"#716f69");
+                trim(u-.11,u+.11,fasciaY+.015,fasciaY+.1,.49,.59,"#d6d3c8");
+              }
+              // The drain bends below the second-floor windows.
+              along(0,32,level(43),level(43)+.055,.13,faces.plain,"#9d9997");
+              along(31.5,32,level(43),level(54),.13,faces.plain,"#9d9997");
+            }
             const w=.54,x=left+.04,loY=fasciaY+.15,hiY=Math.min(eave-.1,loY+2.9);
             if(hiY>loY+.65){
-              trim(x-.08,x+.08,loY,hiY,.10,.75,"#d6b248");
+              trim(x-.08,x+.08,loY,hiY,0,.75,"#d6b248");
               const letters=[..."봉구스밥버거"],step=(hiY-loY)/letters.length;
               letters.forEach((letter,j)=>signs.push({where:at(x,hiY-step*(j+.5),.46),tx:nx,tz:nz,
-                w,h:step,text:letter,bg:"#dcbf55",fg:"#3c3634",both:true}));
+                w,h:step,text:letter,bg:"#dcbf55",fg:"#3c3634",both:true,halfDepth:.08}));
             }
           }
           if(label==="미나리삼겹살"){
@@ -626,7 +655,8 @@ window.KaistDistrictBuildings = function(K) {
             panel(x,cy-.02,.42,.22,"삼겹살","#e9dbce","#ad534d",.28);
           }
           if(label && !shopArt.has(label)){
-            panel(len*(1-(lo+hi)/200),fasciaY-.38,Math.min(width*.94,label.length*.78),.7,label,col,color(col).getHSL({}).l>.42?"#39373b":"#f3eee3",.16);
+            panel(len*(1-(lo+hi)/200),fasciaY-(survey.signHeight??.76)/2,Math.min(width*.94,label.length*.78),.7,label,col,
+              label==="TOAST"?"#9f2730":color(col).getHSL({}).l>.42?"#39373b":"#f3eee3",.16);
             const sign=signs[signs.length-1];sign.inks=survey.inks;
             if(survey.shopMark){sign.bg=survey.shopMark;sign.fg="#f8e9d9";}
             else sign.inkOnly=true;
@@ -1018,11 +1048,11 @@ window.KaistDistrictBuildings = function(K) {
             ctx.fillText(char,cursor+width/2,top+cellH/2);cursor+=width;
           });
         }else ctx.fillText(s.text,left+cellW/2,top+cellH/2,cellW-9);
-        const [x,y,z]=s.where,a=s.w/2,b=s.h/2;
+        const [x,y,z]=s.where,a=s.w/2,b=s.h/2,offset=(s.halfDepth??0)+.007;
         for(const dir of s.both?[1,-1]:[1]){
           const i=pos.length/3;
           for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
-            pos.push(x+s.tx*u*a*dir+s.tz*dir*.007,y+b*v,z+s.tz*u*a*dir-s.tx*dir*.007);
+            pos.push(x+s.tx*u*a*dir+s.tz*dir*offset,y+b*v,z+s.tz*u*a*dir-s.tx*dir*offset);
             uv.push((left+2+(1-u)*.5*(cellW-4))/page.width,1-(top+2+(1-v)*.5*(cellH-4))/page.height);
           }
           indices.push(i,i+2,i+1,i,i+3,i+2);
