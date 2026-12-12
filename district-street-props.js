@@ -157,17 +157,28 @@ window.KRPG.onBuilt(K => {
       break;
     }
   }
-  // A자 간판: 앞뒤 판(순백, 인스턴스 색) 두 장이 위에서 만나고, 가운데 흰 글자 칸 자리
+  // Both leaves close at the top. Transform each menu in the same
+  // local frame as its board so the back print cannot sink into the wood.
   const boardGeo = P.build(add => {
+    const angle=.18, z=.0125+.45*Math.sin(angle), y=.45*Math.cos(angle)+.003;
     if(!low){
-      P.bar(add,[-.305,.905,0],[.305,.905,0],.023,"#908778");
-      for(const x of [-.25,.25])P.box(add,.02,.02,.28,x,.27,0,"#736e65");
+      P.bar(add,[-.27,.902,0],[.27,.902,0],.022,"#908778");
+      for(const x of [-.238,.238])P.box(add,.018,.02,.23,x,.27,0,"#736e65");
     }
-    for (const s of [-1, 1]) {
-      const g = new T.BoxGeometry(.55, .9, .025); g.rotateX(s * .2); add(g.translate(0, .45, s * .1), "#ffffff");
-      const panel = new T.PlaneGeometry(.42, .5); panel.rotateX(s * .2); if (s < 0) panel.rotateY(Math.PI);
-      add(panel.translate(0, .5, s * (.1 + .016)), "#f4f1e8");
-      for (let i = 0; i < 3; i++) { const l = new T.PlaneGeometry(.3 - i * .06, .04); l.rotateX(s * .2); if (s < 0) l.rotateY(Math.PI); add(l.translate(0, .64 - i * .12, s * (.1 + .02)), "#6b6f72"); }
+    for(const side of [-1,1]){
+      const mount=(g,color)=>{
+        g.rotateX(-angle);
+        if(side<0)g.rotateY(Math.PI);
+        add(g.translate(0,y,side*z),color);
+      };
+      const mark=(w,h,x,v,d,color)=>mount(new T.PlaneGeometry(w,h).translate(x,v,d),color);
+      mount(new T.BoxGeometry(.50,.9,.025),"#ffffff");
+      mark(.406,.59,0,.026,.0155,"#eee6d3");
+      mark(.29,.052,0,.223,.018,"#504941");
+      for(let i=0;i<3;i++){
+        mark(.22-i*.023,.026,-.048,.092-i*.11,.018,"#64594e");
+        if(!low)mark(.062,.026,.128,.092-i*.11,.018,"#9d5f43");
+      }
     }
   });
   const c = boards.length ? P.near(K, boardGeo, boards, { name: "district-aframe-boards", range: 120, lowRange: 70 }) : null;
