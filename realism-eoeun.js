@@ -1172,9 +1172,25 @@
     for(const side of [-1,1])e.box(u+side*.38,y-.08,.54,.064,.08,.55,'#635e57','metal');
     e.box(u-.37,y+.48,.50,.18,.075,.025,'#6e8a9a','paint');
   }
-  observedShop(484476109,'#b5b2b1',[
-    ['s',.1,6.8,'엉클 부대찌개','#302c33','#ffffff','#ad3039',1.2],['s',7,10.2,'곱창기획','#faf8f2','#34302c']],
-    [[.33,3.3],[3.56,6.41],[7.58,9.38,.12,.93]],{glass:'#879498',extra:({e,U},g)=>condenser(e,U(7.85),g.gh+.13)});
+  // 어은로48번길 26, vDXRa6CtjGzT5pMPtldzMg. Projected sign
+  // split at 5.8 m. The unobserved return on the right is estimated.
+  observedShop(484476109,'#b8b8c1',[
+    ['s',.06,5.69,'엉클 부대찌개','#383640','#faf6f0','#c36a7e',1.38],
+    ['s',5.86,8.57,'곱창기획','#e4e3eb','#26232a',null,1.54],
+    ['w',8.57,10.27,'#a19e9d']],
+    [[1,2.63],[2.77,5.04],[6.37,7.73,.02,.99]],{
+      gh:4.39,sill:.06,head:.56,glass:'#6e989e',pane:1.03,fin:'panel',
+      extra({e,U,span},g){
+        condenser(e,U(7.04),g.gh+.07);
+        for(const y of [4.95,5.53,6.12,6.72,7.25])
+          e.box(U(7.05),y,.064,1.37,.064,.09,'#d1ccbe','metal');
+        for(const x of [1,2.66,5.04,6.36,7.75])
+          e.box(U(x),g.gh,.057,.086,1.7,.085,'#e6e2de','metal');
+        wallSign(e,...span(2.11,4.36),3.23,.22,'STYLISH SAUSAGE STEW','#37343c','#e3e4eb',.34);
+        wallSign(e,...span(8.22,8.52),1.91,.22,'26','#33488c','#ffffff');
+        e.box(U(5.78),2.7,.245,.16,1.6,.25,'#a9a7a3','metal');
+        e.box(U(2.88),2.94,.32,5.52,.055,.07,'#c2b3b7','metal');
+      }});
   // QHdCmW3IcxK9BgblPtyU6Q. Narrow windows set into graphite returns.
   observedShop(476612789,'#acabb2',[
     ['w',0,2.28],['s',2.43,12.38,'가배로스터스','#363232','#cba581',null,1.1]],
