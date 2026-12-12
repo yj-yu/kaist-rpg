@@ -20,6 +20,7 @@
     hike: ["⛰️", ["보문산", "Bomunsan"], ["보문산 가자! 정상에서 김밥 먹는 게 내 꿈이야", "Let's climb Bomunsan! Eating gimbap at the top is my dream"], ["다리는 아픈데 기분은 좋아. 또 가자", "My legs hurt but I feel great. Let's go again"], "junggu-south"],
     booth: ["📷", ["네 컷 사진", "the photo booth"], ["둔산 가서 네 컷 찍자. 포즈는 내가 정할게", "Let's do the Dunsan photo booth. I'll pick the poses"], ["사진 잘 나왔다. 프로필 사진 바꿨어", "The photos came out great. Changed my profile pic"], "dunsan-tanbang"],
     dice: ["🎲", ["보드게임 카페", "the board game cafe"], ["월평 보드게임 카페 갈래? 주사위 운 시험해 보자", "Board game cafe in Wolpyeong? Let's test our dice luck"], ["다음 판은 내가 다섯 같음 낸다. 두고 봐", "Next time I'm rolling five of a kind. Just watch"], "wolpyeong-galma"],
+    fountain: ["⛲", ["음악분수", "the music fountain"], ["오늘 밤 엑스포 다리 분수쇼 보러 갈래? 8시나 9시에 한대", "Want to see the Expo bridge fountain show tonight? 8 or 9 p.m."], ["분수 마지막에 제일 높이 솟을 때 소름 돋았어", "Got chills when the last jet went highest"], "doryong-sinseong"],
     tashu: ["🚲", ["갑천 야경 타슈", "a night Tashu ride"], ["오늘 밤 타슈 타고 갑천 따라 달리자. 다리 불빛 예뻐", "Night Tashu ride along the Gapcheon tonight? The bridge lights are pretty"], ["밤바람 최고였다. 다리 위에서 찍은 사진 보낼게", "That night breeze was perfect. Sending you the bridge photo"], "kaist"],
     pingpong: ["🏓", ["탁구", "ping-pong"], ["스포츠 컴플렉스 탁구 한 판? 지는 사람이 음료수", "Ping-pong at the sports complex? Loser buys drinks"], ["다음엔 진짜 안 봐준다", "Next time I'm not going easy on you"], "N3"]
   };
@@ -36,6 +37,7 @@
       if (K.pingpong) out.push("pingpong");
       if (K.photoBooth && x < 21) out.push("booth");
       if (K.tashu && x >= 16 && x < 22) out.push("tashu");
+      if (K.fountainShow && x < 20 && (wd() === 5 || wd() === 6 || wd() === 0)) out.push("fountain");
       if (K.diceCafe && x >= 10) out.push("dice");
       return out;
     };
@@ -61,6 +63,7 @@
     K.on("pingpong", e => done("pingpong", [e?.id]));
     K.on("photoBooth", e => done("booth", e?.ids || []));
     K.on("diceCafe", e => done("dice", e?.ids || []));
+    K.on("fountainShow", e => done("fountain", [e?.mate]));
     // 타슈는 같이 탄 사람이 기록되지 않아, 밤(19~24시)에 타면 초대한 친구와 탄 것으로 친다
     K.on("tashuRide", () => { const c = S.cur; if (c?.kind === "tashu" && h() >= 19) done("tashu", [c.id]); });
     let acc = 0;
