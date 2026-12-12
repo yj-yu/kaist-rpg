@@ -34,6 +34,8 @@ test("Rodeo 19 aligns with the adjacent frontage and leaves the surveyed street 
 test("Surveyed storefronts preserve separate tenants and residential entries",()=>{
   const {gungEast,eoeun}=window.KAIST_REALISM;
   for(const [key,labels] of [
+    [492168258,["theVenti","RA-ON","TABLE TENNIS CLUB"]],[484476111,["Raon Bricks","Tap House"]],
+    ["83ecfb6b-bd25-44fd-997b-965b57a46362",["Space Gravity","킹콩","오토바이","싸띠요가"]],
     [1531059559,["삼천리자전거","플라워디자인학원","10"]],[484476106,["EAT-TEN","GLAD Eoeun","18"]],
     [484476105,["SiLab","김치삼겹살","16"]],[484476107,["정직한커피","Roastery Cafe","20"]],
     ["0adf9271-2b52-4120-b460-d6bd5be01c21",["SUBWAY","MAD BURGER","Gong cha","왕건카레"]],
@@ -157,10 +159,15 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
     const [[x,z],[a,d]]=b.p, length=Math.hypot(x-a,z-d);
     const local=([u,y,v])=>[((u-a)*(x-a)+(v-d)*(z-d))/length,y,
       ((u-a)*(z-d)-(v-d)*(x-a))/length];
-    const noop=()=>{},floors=[];
+    const noop=()=>{},floors=[],shopPanes=[];
     spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
       groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
-      sign:noop,display:noop,shopGlass:noop,
+      sign:noop,display:noop,
+      shopGlass(points){
+        const span=points.map(p=>local(p)[0]);
+        assert(Math.max(...span)<=left+.01 || Math.min(...span)>=right-.01);
+        shopPanes.push(points);
+      },
       glazing(x,y,z,w){
         const [u,,offset]=local([x,y,z]);
         if(y<2.6 && Math.abs(offset)<.6)assert(u+w/2<=left+.01 || u-w/2>=right-.01);
@@ -173,5 +180,51 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
           floors.push(Math.max(...coords.map(p=>Math.abs(p[2]))));
       }});
     assert(floors.some(v=>Math.abs(v-depth)<.001),String(osm));
+    if(osm===484476107){
+      assert(shopPanes.some(p=>Math.abs(local(p[1])[2]-local(p[0])[2])>.75),"open door");
+      assert(shopPanes.some(p=>Math.abs(local(p[1])[0]-local(p[0])[0])>2.2),"curtain glazing");
+    }
   }
+});
+
+test("Nongdae-ro 19 retains its two staggered sash heights and barred gate",()=>{
+  const id="4f2fc6d9-faa7-49ba-8845-474bbe8204ed";
+  const b=city.b.find(b=>b.osm===id);
+  const spec=window.KAIST_REALISM.gungEast["osm:"+id];
+  const panes=[],notices=[],bars=[];
+  const noop=()=>{};
+  spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+    groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,glazing:noop,
+    shopGlass(points){panes.push(points);},
+    sign(label,x,y,z){if(label==="주차금지")notices.push([x,z]);},
+    face(points,color,finish){
+      if(finish!=="metal")return;
+      const [[x,y,z],[a,,c],[,top]]=points;
+      if(y===0 && top===3 && Math.hypot(a-x,c-z)<.04)bars.push(points);
+    }});
+  assert.deepEqual(panes.map(p=>p[0][1]),[3.89,8.18]);
+  assert.equal(bars.length,13);
+  assert.equal(notices.length,2);
+  assert(Math.abs(Math.hypot(notices[0][0]-notices[1][0],notices[0][1]-notices[1][1])-3.95)<1e-5);
+});
+
+test("Nongdae-ro 3 keeps the rear, neighbouring plot and street clear",()=>{
+  const building=city.b.find(b=>b.osm==="83ecfb6b-bd25-44fd-997b-965b57a46362");
+  const source=require("../content/districts/map.json").b.find(b=>b.osm===building.osm);
+  const neighbour=city.b.find(b=>b.osm==="addr-3020012200104330010011901");
+  assert.equal(building.footprintSource,"streetview-estimate");
+  assert.deepEqual(Array.from(building.p.slice(2)),source.p.slice(2));
+  const [[x,z],[a,b]]=source.p;
+  const len=Math.hypot(x-a,z-b);
+  for(const [u,v] of building.p.slice(0,2)){
+    assert(Math.abs((u-a)*(z-b)-(v-b)*(x-a))/len<.01,"same wall plane");
+  }
+  const road=town.r.find(r=>r.n==="궁동로2번길" && r.p.some(([x,z])=>x===-664.4 && z===1012.6));
+  const [start,end]=road.p.slice(1,3);
+  const dx=end[0]-start[0],dz=end[1]-start[1];
+  for(const [u,v] of building.p){
+    assert(((v-start[1])*dx-(u-start[0])*dz)/Math.hypot(dx,dz)>5.7/2+.45);
+    assert(u< -664.8-2.1/2,"corner crossing");
+  }
+  assert(Math.min(...building.p.map(p=>p[0]))>Math.max(...neighbour.p.map(p=>p[0])));
 });
