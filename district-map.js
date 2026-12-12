@@ -24,6 +24,13 @@ window.KaistDistrictMap = function (D, town) {
       b.hs=b.footprintSource="streetview-estimate";
       b.shops=["올리브영"];
     }
+    // Apz7Jma949k5bIL8ciZlKw shows an open drive between 25 and 27.
+    // The corner ray meets the estimated wall 5.5 m along the original edge.
+    // Retain the rear corner and taper the unmeasured part of the setback.
+    if(b.osm===476612796){
+      b.p=[[-172.68,742.64],[-180.12,733.01],...b.p.slice(2)];
+      b.footprintSource="streetview-estimate";
+    }
     const old=b.legacyIndex!=null ? D.b[b.legacyIndex] : buildings.get(b.osm);
     if (old && !old.in) {
       const id=old.osm;
