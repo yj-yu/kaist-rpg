@@ -1104,7 +1104,7 @@
      hideDriverProxy(player,car);
      const w=player.wrapper;w.position.set(seat.x,seat.y-1.6-player.minY*w.scale.y,seat.z);w.rotation.set(0,0,0);
      // Do not carry jump or landing overlays into the seated pose.
-     Object.assign(player,{strideAmp:1,airT:undefined,wasAir:false,land:0,dip:0,lift:0,lastYaw:undefined});
+     Object.assign(player,{strideAmp:1,airT:undefined,wasAir:false,land:0,dip:0,lift:0,lastYaw:undefined,lookAt:null,lookYaw:0,idleT:0,glanceAt:0,glance:0});
      play(player,"idle",1);tick(player,dt);sit(player,1);
     }else if(player.seatCar){clearDriverSeat(player);attachPlayer(player);}
     const name=playerFrameClip(dt,!!playerHost?.visible);
@@ -1113,7 +1113,7 @@
      const v=Math.abs(P.speed),[clip,speed]=P.jumping?[name,.75]:name==="run"||name==="walk"?gaitOf(player,v,name==="run"):[name,1];
      // 걸터앉기(K.avatar.perch={y: 앉는 면 높이}, 벤치 등): 다리를 접고 골반이 그 높이에 오게 몸을 내린다
      const perch=K.avatar?.perch,w=player.wrapper,base=w?-player.minY*w.scale.y:0;
-     if(perch&&clip==="idle"&&w){Object.assign(player,{strideAmp:1,airT:undefined,wasAir:false,land:0,dip:0,lift:0,lastYaw:undefined});player.perched=true;w.position.y=base;w.rotation.z=0;play(player,"idle",1,playerHost);tick(player,dt);sit(player,1);
+     if(perch&&clip==="idle"&&w){Object.assign(player,{strideAmp:1,airT:undefined,wasAir:false,land:0,dip:0,lift:0,lastYaw:undefined,lookAt:null,lookYaw:0,idleT:0,glanceAt:0,glance:0});player.perched=true;w.position.y=base;w.rotation.z=0;play(player,"idle",1,playerHost);tick(player,dt);sit(player,1);
       const hip=player.bones.UpperLegL;if(hip){w.updateMatrixWorld(true);const y=hip.getWorldPosition(sv).y;w.position.y=base+(perch.y+.07-y)/Math.max(.001,playerHost.scale.y);}}
      else{if(player.perched){player.perched=false;w.position.y=base;}
      // 서 있거나 천천히 걸을 때 5m 안 사람(입힌 인물, 친구)을 바라본다

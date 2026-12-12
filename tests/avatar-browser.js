@@ -752,7 +752,7 @@ function checkInterruptedAirMotion(source,assert){
  const K={combat:{},vehicles:{},avatar:{},onFrame(f){frame=f;}};
  const classic=false,parts=new Map([["part",{}]]),wrapNet=()=>{},attachPlayer=p=>{p.wrapper.parent=playerHost;p.seatCar=null;};
  const fit=()=>{},hideDriverProxy=()=>{},clearDriverSeat=p=>{p.seatCar=null;},seatAmount=()=>0,sit=()=>{};
- const play=(p,n)=>{p.clip=n;},tick=p=>samples.push({clip:p.clip,lift:p.lift,dip:p.dip,amp:p.strideAmp});
+ const play=(p,n)=>{p.clip=n;},tick=p=>samples.push({clip:p.clip,lift:p.lift,dip:p.dip,amp:p.strideAmp,lookAt:p.lookAt,lookYaw:p.lookYaw});
  ${(source.match(/^ const gaitRate=.*$/m)||[""])[0]}
  `+source.slice(a,b)+source.slice(c,d)+`});
  const eq=(a,b,msg)=>{assert.equal(a,b,msg);checks++;};
@@ -761,9 +761,11 @@ function checkInterruptedAirMotion(source,assert){
  const cleared=label=>{const s=samples.at(-1);eq(s.lift,0,label+" sampled lift");eq(s.dip,0,label+" sampled dip");eq(s.amp,1,label+" sampled stride");eq(player.wasAir,false,label+" air history");eq(player.land,0,label+" landing history");eq(player.airT,undefined,label+" frozen run phase");};
  reset();P.jumping=true;K.combat.down=true;frame(.05);cleared("death during jump");eq(samples.at(-1).clip,"death");frame(.05);cleared("death held");
  P.jumping=false;K.combat.down=false;frame(.05);eq(player.land,0,"recovery must not fake a landing");
- reset();K.vehicles.active=car;playerHost.visible=false;frame(.05);cleared("drive after jump");eq(samples.at(-1).clip,"idle");
+ reset();Object.assign(player,{lookAt:{x:6,y:1.55,z:0},lookYaw:.8,idleT:8,glanceAt:10,glance:.75});K.vehicles.active=car;playerHost.visible=false;frame(.05);cleared("drive after jump");eq(samples.at(-1).clip,"idle");
+ const neutral=label=>{eq(samples.at(-1).lookAt,null,label+" clears stale target");eq(samples.at(-1).lookYaw,0,label+" clears previous head turn before sampling");eq(player.idleT,0,label+" resets standing idle clock");eq(player.glanceAt,0,label+" clears scheduled glance");eq(player.glance,0,label+" clears glance direction");};
+ neutral("driver");frame(.05);neutral("driver held");
  K.vehicles.active=null;playerHost.visible=true;frame(.05);eq(player.land,0,"exit must not fake a landing");
- reset();K.avatar.perch={y:.5};frame(.05);cleared("perch after jump");eq(samples.at(-1).clip,"idle");
+ reset();Object.assign(player,{lookAt:{x:-6,y:1.55,z:0},lookYaw:-.8,idleT:8,glanceAt:10,glance:-.75});K.avatar.perch={y:.5};frame(.05);cleared("perch after jump");eq(samples.at(-1).clip,"idle");neutral("bench");frame(.05);neutral("bench held");
  K.avatar.perch=null;frame(.05);eq(player.land,0,"standing must not fake a landing");
  reset();Object.assign(player,{wasAir:false,land:0,dip:0,lift:0,strideAmp:1});P.jumping=true;frame(.05);eq(player.wasAir,true,"real jump remains tracked");eq(player.lift>0,true);P.jumping=false;frame(.05);eq(player.land>0,true,"real landing remains tracked");eq(player.dip>0,true);return checks;
  `);
