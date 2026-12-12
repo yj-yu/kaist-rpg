@@ -41,7 +41,7 @@
     const need = () => S.crop ? Math.max(1, Math.ceil(CROPS[S.crop][3] / 5)) : 1;
     const reg = () => {
       if (!K.bag?.ITEMS) return;
-      for (const [k, c] of Object.entries(CROPS)) K.bag.ITEMS["veg_" + k] ||= { ic: c[0], n: [`텃밭 ${c[1][0]}`, `Garden ${c[1][1].toLowerCase()}`], price: 0, hp: 20, d: ["보문산 아래 텃밭에서 직접 기른 채소. 체력 20 회복. 친구에게 주면 좋아한다.", "Grown in your own plot below Bomunsan. Heals 20 HP. Friends love it."] };
+      for (const [k, c] of Object.entries(CROPS)) K.bag.ITEMS["veg_" + k] ||= { ic: c[0], n: [`텃밭 ${c[1][0]}`, `Garden ${c[1][1].toLowerCase()}`], price: 0, hp: 20, d: ["보문산 아래 텃밭에서 직접 기른 채소. 체력 20 회복. 친구에게 주면 좋아하고, 기숙사 주방에서 요리 재료로 쓸 수 있다.", "Grown in your own plot below Bomunsan. Heals 20 HP. Friends love it, and the dorm kitchen can cook with it."] };
     };
     setTimeout(reg, 0);
     function rent() {
@@ -121,7 +121,7 @@
           for (const id of fs.slice(0, 6)) { const b = btn(`${pick === id ? "✅ " : ""}${emo(id)} ${nm(id)}`, () => { pick = pick === id ? null : id; open(); }); b.dataset.mate = id; fb.append(b); }
           parts.push(el("p", "sub", L("같이 거둘 친구", "Harvest with a friend")), fb);
         }
-        const b = btn(L("🧺 거두기", "🧺 Harvest"), () => { const r = harvest(pick); if (!r) return; pick = null; const p = el("p", "say", L(`${CROPS[r.crop][1][0]} ${r.yield}개를 거뒀다!`, `Harvested ${r.yield} ${CROPS[r.crop][1][1].toLowerCase()}!`) + (r.mate ? " " + L(`${nm(r.mate)}: "내가 키운 것도 아닌데 왜 뿌듯하지?"`, `${nm(r.mate)}: "I didn't even grow these, so why am I proud?"`) : "")); p.id = "farm-done"; open(p); });
+        const b = btn(L("🧺 거두기", "🧺 Harvest"), () => { const r = harvest(pick); if (!r) return; pick = null; const p = el("p", "say", L(`${CROPS[r.crop][1][0]} ${r.yield}개를 거뒀다!`, `Harvested ${r.yield} ${CROPS[r.crop][1][1].toLowerCase()}!`) + (r.mate ? " " + L(`${nm(r.mate)}: "내가 키운 것도 아닌데 왜 뿌듯하지?"`, `${nm(r.mate)}: "I didn't even grow these, so why am I proud?"`) : "")); p.id = "farm-done"; p.append(el("br"), el("small", null, L("🍳 기숙사 공용 주방에서 요리 재료로도 쓸 수 있어요.", "🍳 You can also cook with it in the dorm kitchen."))); open(p); });
         b.dataset.act = "harvest"; b.style.marginTop = "6px"; parts.push(b);
       } else {
         const c = CROPS[S.crop], left = grownAt() - d();

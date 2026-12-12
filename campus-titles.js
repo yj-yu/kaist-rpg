@@ -157,7 +157,8 @@
     ["hw1", "u", ["집들이 단골손님", "Housewarming Regular"], ["집들이에 직접 만든 요리 들고 가기 두 번", "Bring a home-cooked dish to two housewarmings"], "hwDish", 2],
     ["move1", "u", ["이삿짐 센터", "Moving Crew"], ["친구 이사 세 번 돕기", "Help friends move three times"], "moving", 3],
     ["hack1", "u", ["해커톤 우승팀", "Hackathon Champions"], ["해커톤 대상 받기", "Win a hackathon grand prize"], "hackWin", 1],
-    ["cook1", "u", ["기숙사 셰프", "Dorm Chef"], ["요리책 16가지 모두 찾기", "Find all 16 cookbook recipes"], "cookFound", 16],
+    ["cook1", "u", ["기숙사 셰프", "Dorm Chef"], ["요리책 요리 16가지 찾기", "Find 16 cookbook recipes"], "cookFound", 16],
+    ["cookfarm", "u", ["밭에서 식탁까지", "Farm to Table"], ["텃밭 채소 요리 7가지 모두 찾기", "Find all 7 garden-vegetable recipes"], "cookFarm", 7],
     ["band1", "u", ["전설의 무대", "Legendary Stage"], ["밴드 공연 무대 점수 82 넘기기", "Score 82+ on a band gig"], "bandLegend", 1],
     ["bell1", "u", ["골든벨", "Golden Bell"], ["캠퍼스 골든벨 열 문제 모두 맞히기", "Ring the campus Golden Bell"], "goldenBell", 1],
     ["ladder1", "u", ["사다리의 저주", "Cursed by the Ladder"], ["야식 사다리에서 세 번 걸리기", "Lose the late-night ladder three times"], "ladderPaid", 3],
@@ -318,7 +319,7 @@
     K.on("runDone", e => { if (e?.medal === 2) bump("runGold"); });
     K.on("housewarm", e => { if (e?.gift === "dish") bump("hwDish"); });
     K.on("hackathon", e => { if (e?.rank === 1) bump("hackWin"); });
-    K.on("cook", e => { if (e?.first) bump("cookFound"); });
+    K.on("cook", e => { if (e?.first) { bump("cookFound"); if (e.farm) bump("cookFarm"); } });
     K.on("bandGig", e => { if (e?.tier >= 3) bump("bandLegend"); });
     K.on("goldenBell", e => { if (e?.bell) bump("goldenBell"); });
     K.on("ladder", e => { if (e?.loser === "me") bump("ladderPaid"); });

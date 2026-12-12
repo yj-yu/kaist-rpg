@@ -39,6 +39,11 @@ module.exports = async ({ browser, base, out }) => {
   // 화분 토마토(가방)로 요리
   const c = await page.evaluate(() => { KRPG.bag.state.inv.tomato = 2; KRPG.cooking.buy("egg"); const r = KRPG.cooking.cook(["tomato", "egg"], 2); return { id: r && r.r.id, left: KRPG.bag.state.inv.tomato, buy: KRPG.cooking.buy("tomato") }; });
   if (c.id !== "tomatoegg" || c.left !== 1 || c.buy) throw Error("pot " + JSON.stringify(c));
+  // 텃밭 채소(가방 veg_*)로 요리, 텃밭 토마토도 토마토로 쓴다
+  const f = await page.evaluate(() => { const inv = KRPG.bag.state.inv; delete inv.tomato; inv.veg_potato = 1; inv.veg_tomato = 1; inv.veg_lettuce = 1; KRPG.cooking.buy("scallion"); KRPG.cooking.buy("cheese");
+    const g = KRPG.cooking.cook(["potato", "scallion"], 3), s = KRPG.cooking.cook(["lettuce", "tomato", "cheese"], 2);
+    return { g: g && g.r.id, s: s && s.r.id, farm: g && g.r.farm, left: [inv.veg_potato, inv.veg_tomato, inv.veg_lettuce] }; });
+  if (f.g !== "gamjajeon" || f.s !== "gardensalad" || f.left.some(Boolean)) throw Error("farm " + JSON.stringify(f));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };

@@ -3,7 +3,8 @@
    - 불 조절: 바늘이 오가는 막대에서 초록 칸에 "불 끄기"를 누르면 ★3, 가까우면 ★2, 멀면 ★1. 바늘 위치는 누른 순간의 시각으로 계산하므로 화면이 느려도 공정하다.
    - 만든 요리는 가방(K.bag)에 들어가 먹으면 체력, 배부름이 찬다. 하루 한 번 친구와 나눠 먹으면 우정 +3(밥 선물 좋아하는 친구 +5, ★3이면 +1),
      친구가 아직 못 찾은 조합의 재료 하나를 귀띔해 준다.
-   이벤트 cook {dish, q, first}, cookShare {id, dish, q}
+   - 텃밭(campus-farm)에서 거둔 상추, 감자, 고추, 배추, 무, 토마토도 재료가 된다(텃밭 요리 7가지).
+   이벤트 cook {dish, q, first, farm}, cookShare {id, dish, q}
    API: KRPG.cooking = {open(), buy(id,n), cook(ings, q), share(id, dish), RECIPES, PANTRY, state}  저장 "kaist.cooking.v1"  끄기 ?cooking=0 */
 (() => {
   "use strict";
@@ -20,7 +21,11 @@
     scallion: ["🌿", ["대파", "Scallion"], 1000], tteok: ["🍡", ["떡볶이 떡", "Rice cakes"], 2000], spam: ["🥫", ["햄 통조림", "Canned ham"], 3000],
     pasta: ["🍝", ["파스타 면", "Pasta"], 1500], bread: ["🍞", ["식빵", "Sliced bread"], 2000],
     // 사지 못하고 창가 화분(campus-pot)에서 키운 것: 가방에서 꺼내 쓴다
-    tomato: ["🍅", ["방울토마토", "Cherry tomato"], 0, "bag"], basil: ["🌱", ["바질", "Basil"], 0, "bag"]
+    tomato: ["🍅", ["방울토마토", "Cherry tomato"], 0, "bag", ["tomato", "veg_tomato"]], basil: ["🌱", ["바질", "Basil"], 0, "bag"],
+    // 보문산 아래 텃밭(campus-farm)에서 거둔 채소
+    lettuce: ["🥬", ["상추", "Lettuce"], 0, "bag", ["veg_lettuce"]], potato: ["🥔", ["감자", "Potato"], 0, "bag", ["veg_potato"]],
+    pepper: ["🌶️", ["고추", "Chili pepper"], 0, "bag", ["veg_pepper"]], cabbage: ["🥬", ["배추", "Napa cabbage"], 0, "bag", ["veg_cabbage"]],
+    radish: ["🤍", ["무", "Radish"], 0, "bag", ["veg_radish"]]
   };
   const RECIPES = [
     { id: "eggramen", ic: "🍜", ings: ["egg", "ramen"], hp: 70, n: ["달걀 라면", "Egg ramen"], t: ["기숙사의 기본기. 달걀은 풀지 않는 쪽이 이겼다.", "Dorm basics. Team 'don't stir the egg' wins tonight."] },
@@ -38,6 +43,13 @@
     { id: "tomatopasta", ic: "🥫", ings: ["pasta", "tomato"], hp: 75, n: ["토마토 파스타", "Tomato pasta"], t: ["소스 없이 토마토만 으깼는데 꽤 그럴듯하다.", "No sauce, just crushed tomatoes. Surprisingly legit."] },
     { id: "toast", ic: "🥪", ings: ["bread", "cheese", "egg"], hp: 65, n: ["달걀 치즈 토스트", "Egg and cheese toast"], t: ["아침 수업 전 오 분 만에 완성.", "Done in five minutes before a morning class."] },
     { id: "bruschetta", ic: "🍞", ings: ["basil", "bread", "tomato"], hp: 55, buff: 10, n: ["토마토 바질 토스트", "Tomato basil toast"], t: ["화분 두 개가 접시 하나가 됐다. 사진부터 찍었다.", "Two pots became one plate. Photo first."] },
+    { id: "ssambap", ic: "🥬", farm: 1, ings: ["lettuce", "rice", "spam"], hp: 90, buff: 10, n: ["상추 쌈밥", "Lettuce wraps"], t: ["한 입에 넣으려다 볼이 터질 뻔했다. 상추가 아직 아삭하다.", "Tried to fit it in one bite and nearly burst. The lettuce is still crisp."] },
+    { id: "gardensalad", ic: "🥗", farm: 1, ings: ["cheese", "lettuce", "tomato"], hp: 55, buff: 10, n: ["텃밭 샐러드", "Garden salad"], t: ["드레싱이 없어서 소금, 후추만 뿌렸는데 다 먹었다.", "No dressing, just salt and pepper. Still cleaned the bowl."] },
+    { id: "gamjajeon", ic: "🥔", farm: 1, ings: ["potato", "scallion"], hp: 70, n: ["감자전", "Potato pancake"], t: ["강판에 갈다가 팔이 아팠다. 가장자리가 바삭해서 용서했다.", "Grating hurt your arm. The crispy edges made up for it."] },
+    { id: "potatocheese", ic: "🧀", farm: 1, ings: ["cheese", "potato"], hp: 65, n: ["감자 치즈구이", "Cheesy baked potato"], t: ["전자레인지 앞에서 셋이 줄을 섰다.", "Three people lined up at the microwave."] },
+    { id: "peppertuna", ic: "🌶️", farm: 1, ings: ["pepper", "rice", "tuna"], hp: 85, buff: 10, n: ["고추 참치 덮밥", "Spicy pepper tuna bowl"], t: ["직접 딴 고추가 생각보다 매웠다. 물을 세 컵 마셨다.", "Your own peppers were hotter than expected. Three glasses of water."] },
+    { id: "radishtuna", ic: "🤍", farm: 1, ings: ["radish", "tuna"], hp: 75, n: ["참치 무조림", "Braised radish with tuna"], t: ["무가 국물을 다 먹어서 밥도둑이 됐다.", "The radish soaked up all the broth. Dangerous with rice."] },
+    { id: "cabbagejeon", ic: "🥞", farm: 1, ings: ["cabbage", "egg"], hp: 60, n: ["배추전", "Napa cabbage pancake"], t: ["배춧잎 한 장을 통째로 부쳤다. 달큰한 맛에 다들 놀랐다.", "One whole leaf, pan-fried. Everyone was surprised how sweet it was."] },
     { id: "cheesetteok", ic: "🫠", ings: ["cheese", "scallion", "tteok"], hp: 85, n: ["치즈 떡볶이", "Cheesy tteokbokki"], t: ["치즈가 실처럼 늘어나서 젓가락 두 쌍이 엉켰다.", "The cheese stretched so far two pairs of chopsticks got tangled."] }
   ];
   const MYSTERY = { id: "mystery", ic: "❓", hp: 20, n: ["정체불명 요리", "Mystery dish"], t: ["먹을 수는 있다. 아마도.", "It's edible. Probably."] };
@@ -59,7 +71,8 @@
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
     const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const fromBag = id => PANTRY[id]?.[3] === "bag";
-    const have = id => fromBag(id) ? (K.bag?.state?.inv?.[id] || 0) : S.pan[id] || 0;
+    const bagIds = id => PANTRY[id]?.[4] || [id];
+    const have = id => fromBag(id) ? bagIds(id).reduce((a, b) => a + (K.bag?.state?.inv?.[b] || 0), 0) : S.pan[id] || 0;
     function buy(id, n = 1) {
       const p = PANTRY[id]; if (!p || fromBag(id)) return false;
       if (K.wallet && !K.wallet.spend(p[2] * n, L("요리 재료", "Groceries"))) return false;
@@ -69,7 +82,7 @@
     function cook(ings, q) {
       ings = [...new Set(ings || [])]; q = Math.max(1, Math.min(3, q | 0 || 1));
       if (ings.length < 2 || ings.length > 3 || ings.some(i => !PANTRY[i] || have(i) < 1)) return null;
-      for (const i of ings) { const box = fromBag(i) ? K.bag.state.inv : S.pan; box[i]--; if (!box[i]) delete box[i]; }
+      for (const i of ings) { const box = fromBag(i) ? K.bag.state.inv : S.pan, k = fromBag(i) ? bagIds(i).find(b => box[b] > 0) : i; box[k]--; if (!box[k]) delete box[k]; }
       if (ings.some(fromBag)) try { localStorage.setItem("kaist.bag.v1", JSON.stringify(K.bag.state)); } catch (e) {}
       const r = byKey[key(ings)] || MYSTERY, first = r !== MYSTERY && !S.found[r.id];
       if (r !== MYSTERY) S.found[r.id] = Math.max(S.found[r.id] || 0, q);
@@ -78,7 +91,7 @@
       reg(); K.bag?.add?.("dish_" + r.id, 1);
       K.life?.add?.("fun", 8);
       K.rpg?.addXP?.((r === MYSTERY ? 4 : 8 + q * 2) + (first ? 30 : 0), first ? L("새 요리 발견", "New recipe") : L("요리", "Cooking"));
-      K.emit("cook", { dish: r.id, q, first });
+      K.emit("cook", { dish: r.id, q, first, farm: !!r.farm });
       return { r, q, first };
     }
     function share(id, dish) {
@@ -119,7 +132,7 @@
         const c = el("div"); c.style.cssText = "display:flex;gap:4px;align-items:center";
         const b = btn(`${p[0]} ${P(p[1])} x${have(id)}`, () => { const k = pick.indexOf(id); if (k >= 0) pick.splice(k, 1); else if (pick.length < 3 && have(id)) pick.push(id); paint(); });
         b.dataset.ing = id; b.disabled = !have(id); b.style.flex = "1"; b.style.textAlign = "left";
-        if (fromBag(id)) { if (!have(id)) continue; const tag = el("small", null, L("🌱 화분", "🌱 pot")); tag.style.opacity = ".8"; c.append(b, tag); box.append(c); continue; }
+        if (fromBag(id)) { if (!have(id)) continue; const tag = el("small", null, PANTRY[id][4] && !PANTRY[id][4].includes(id) ? L("🧺 텃밭", "🧺 garden") : L("🌱 화분", "🌱 pot")); tag.style.opacity = ".8"; c.append(b, tag); box.append(c); continue; }
         const s = btn("+" + (K.wallet?.won?.(p[2]) || p[2]), () => { if (!buy(id)) return K.toast?.(L("지갑이 비었어요...", "Your wallet is empty..."), true); open(); });
         s.dataset.buyIng = id; s.title = L("사기", "Buy");
         c.append(b, s); box.append(c);
