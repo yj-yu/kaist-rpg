@@ -34,6 +34,7 @@ test("Rodeo 19 aligns with the adjacent frontage and leaves the surveyed street 
 test("Surveyed storefronts preserve separate tenants and residential entries",()=>{
   const {gungEast,eoeun}=window.KAIST_REALISM;
   for(const [key,labels] of [
+    [1531059559,["삼천리자전거","플라워디자인학원"]],[484476106,["EAT-TEN","GLAD Eoeun"]],
     ["0adf9271-2b52-4120-b460-d6bd5be01c21",["SUBWAY","MAD BURGER","Gong cha","왕건카레"]],
     [id,["OLIVE","YOUNG"]],["addr-3020012200104100012009070",["baskin","BR","robbins"]],
     ["addr-3020012200104220005010918",["크라운","호프"]],
@@ -127,4 +128,23 @@ test("School forecourt follows the ground and the rail carries both speed notice
   assert.equal(notices.length,2);
   assert.equal(panels.length,14);
   assert(Math.hypot(notices[0][0]-notices[1][0],notices[0][1]-notices[1][1])>8);
+});
+
+test("Pruned street trees follow the local pavement and keep stable silhouettes",()=>{
+  function build(leaves){
+    const faces=[];
+    const e={at:(u,h,d)=>[u,h,d],c:{
+      walkAt:(x,z)=>.2*x-.05*z,
+      face(points,color){faces.push({points,color});}
+    }};
+    window.KaistDistrictKit.streetTree(e,3,4,6,1.8,.62,leaves);
+    return faces;
+  }
+  const bare=build(false),autumn=build(true);
+  assert.deepEqual(autumn,build(true));
+  assert(bare.length<autumn.length && autumn.length<220);
+  const points=autumn.flatMap(f=>f.points);
+  assert(points.flat().every(Number.isFinite));
+  assert(Math.abs(Math.min(...points.map(p=>p[1]))-.36)<1e-6);
+  assert(Math.max(...points.map(p=>p[1]))<6.5);
 });
