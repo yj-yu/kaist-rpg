@@ -62,6 +62,9 @@
     () => { const m = K.major?.state, M = m?.id && K.major.MAJORS[m.id]; return M && chance(.2) ? L(`${M[2][0]} 생활은 어때? 과제 많다던데.`, `How's ${M[2][1]}? I hear the workload is wild.`) : null; },
     () => { const s = K.scholarship?.state?.last; return s && day() - (s.sem * 28 + 27) < 10 && chance(.35) ? L("장학금 받았다며? 이번 밥은 네가 사는 거지?", "Heard you got a scholarship. Dinner's on you, right?") : null; },
     () => { const t = K.train?.state?.last; return t && day() - t.day <= 5 && chance(.3) ? L("기차 여행 다녀왔다며? 엽서 나도 보여 줘.", "You took a train trip? Show me the postcard.") : null; },
-    () => K.sportsDay?.state?.trophy && chance(.2) ? L("학과 리그 우승 팀이다! 트로피 들어 봤어? 무겁지?", "League champions! Did you get to lift the trophy? Heavy?") : null
+    () => K.sportsDay?.state?.trophy && chance(.2) ? L("학과 리그 우승 팀이다! 트로피 들어 봤어? 무겁지?", "League champions! Did you get to lift the trophy? Heavy?") : null,
+    () => { const h = K.hackathon?.state?.last; return h && day() - h.day <= 4 && chance(.3) ? (h.rank <= 3 ? L("해커톤에서 상 받았다며! 시연 영상 있어?", "Heard you won at the hackathon! Got a demo video?") : L("해커톤 다녀왔구나. 밤샌 티가 아직 나.", "Back from the hackathon? You still look like an all-nighter.")) : null; },
+    () => { const c = K.cooking?.state; return c && Object.keys(c.found || {}).length >= 5 && chance(.15) ? L("기숙사 주방 요리사 맞지? 부대찌개 소문 들었어.", "You're the dorm kitchen chef, right? I heard about your army stew.") : null; },
+    () => { const m = K.moving?.state?.last; return m && day() - m.day <= 3 && chance(.3) ? L("이삿짐 나르느라 팔 괜찮아? 친구가 너 덕에 살았대.", "How are your arms after the move? Your friend says you saved the day.") : null; }
   );
 })(window.KRPG);
