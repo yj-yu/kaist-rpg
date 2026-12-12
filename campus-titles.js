@@ -85,6 +85,7 @@
     ["drop1", "u", ["반가운 얼굴", "A Welcome Face"], ["친구가 먼저 찾아오기 10번", "Have friends drop by 10 times"], "dropBy", 10],
     ["brally1", "u", ["환승의 달인", "Transfer Master"], ["대중교통 랠리 금메달", "Win a transit rally gold medal"], "busRallyGold", 1],
     ["grad1", "r", ["KAIST 졸업생", "KAIST Alumni"], ["졸업 요건을 모두 채우고 졸업하기", "Meet every requirement and graduate"], "graduate", 1],
+    ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["esc1", "u", ["미궁의 열쇠", "Key to the Maze"], ["방탈출 미궁 단서 6개 모두 찾고 탈출", "Escape the maze with all 6 clues"], "escapePerfect", 1],
     ["tashu1", "u", ["두 바퀴 대전", "Daejeon on Two Wheels"], ["타슈로 30km 달리기", "Ride 30 km on Tashu bikes"], "tashuKm", 30],
@@ -163,6 +164,7 @@
     K.on("studyGroup", () => bump("studyGroup"));
     K.on("urpPoster", () => bump("urpPoster"));
     K.on("graduate", () => bump("graduate"));
+    K.on("baseball", e => { if (e?.win) bump("baseballWin"); });
     K.on("catLevel", e => { if (e?.lv === 4) bump("catBest"); });
     K.on("escapeDone", e => { if (e?.out && e.clues >= 6) bump("escapePerfect"); });
     K.on("tashuRide", () => setMax("tashuKm", Math.floor(K.tashu?.state?.km || 0)));
