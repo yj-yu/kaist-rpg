@@ -29,6 +29,7 @@
       if (K.myBirthday?.is?.(c)) out.push({ ic: "🎂", t: L("내 생일!", "My birthday!"), h: 0 });
       { const cf = K.cityFest?.now?.(k); if (cf) out.push({ ic: cf[1], t: L(`${cf[2][0]} 11~20시`, `${cf[2][1]} 11:00-20:00`), h: 11 }); }
       { const kl = (K.pottery?.state?.kiln || []).filter(p => p.ready === d); if (kl.length) out.push({ ic: "🏺", t: L("가양 공방 그릇 찾는 날 10~19시", "Pottery pickup at Gayang 10:00-19:00"), h: 10 }); }
+      if (K.football && (c.weekday === 0 || c.weekday === 6) && c.month >= 3 && c.month <= 11) out.push({ ic: "⚽", t: L("한밭 유나이티드 홈경기 16~20시, 노은", "Hanbat United home match 16:00-20:00, Noeun"), h: 16 });
       if (K.blood?.busOn?.(d)) out.push({ ic: "🩸", t: L("헌혈 버스 10~17시, 학생회관 #1 앞", "Blood bus 10:00-17:00, Student Union #1"), h: 10 });
       if (K.barefoot && (c.weekday === 0 || c.weekday === 6) && c.month >= 4 && c.month <= 10) out.push({ ic: "🎻", t: L("계족산 숲속 음악회 14~17시, 송촌", "Gyejoksan forest concert 14:00-17:00, Songchon"), h: 14 });
       if (K.zeroFest && c.month === 8 && c.date >= 7 && c.date <= 17) out.push({ ic: "🕛", t: L("대전 0시 축제 18~24시, 대전역, 은행동", "Daejeon Midnight Festival 18:00-24:00, Daejeon Stn, Eunhaeng"), h: 18 });
