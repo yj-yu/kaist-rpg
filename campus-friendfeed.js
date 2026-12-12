@@ -84,6 +84,7 @@
     ON("newYearSun", e => e.ids, () => "새해 첫 해 같이 봄. 소원 빌어 줬는데 딱 맞았다", () => "Watched the first sunrise of the year together. They wished for exactly the right thing", "🌅"),
     ON("hoodParty", e => e.ids, () => "친구 따라 동네 잔치 감. 할머니들이 계속 밥 더 주심", () => "Tagged along to a block party. The grandmas kept refilling my plate", "🏮"),
     ON("muralDone", e => e.ids, () => "골목 벽화 칠하러 감. 옷에 노란 물감 묻었는데 기분 좋음", () => "Helped paint an alley mural. Yellow paint on my clothes, zero regrets", "🎨"),
+    ON("recipeDone", e => e.ids, () => "반찬 나눔 다녀옴. 어르신이 사탕 세 개 주심", () => "Delivered side dishes to the elders. Got three candies", "📓"),
     ON("puffDone", e => e.ids, () => "유성 장날 뻥튀기 기계 물려주는 날 구경함. 귀 아직도 멍함", () => "Watched a puffed-rice machine get handed down at the Yuseong market. Ears still ringing", "🍿"),
     ON("familyShop", e => [e.id], () => "친구가 우리 가게 일 도와줌. 엄마가 나보다 걔를 더 좋아함", () => "My friend helped at our family shop. Mom likes them more than me now", "🏪"),
     ON("diaryDone", e => [e.id], () => "교환일기 한 권 다 씀. 초등학생 때보다 글씨 더 못 씀", () => "Filled a whole exchange diary. My handwriting is worse than in grade school", "📔"),

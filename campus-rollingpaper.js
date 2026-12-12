@@ -21,6 +21,8 @@
     hoodMeet: ["우리 동네에서 너 마주칠 때마다 반가웠어. 단골집 또 가자.", "Always happy to bump into you in my neighborhood. Let's hit my spot again."],
     dongji: ["동지에 사 준 팥죽 진짜 따뜻했어. 새알심 세던 거 생각난다.", "That solstice porridge was so warming. I still remember us counting rice balls."],
     sticks: ["11월 11일에 준 간식 아직 하나 남겨 뒀어. 아까워서.", "I still have one of those Nov 11 snacks. Too precious to eat."],
+    recipe: ["반찬 나눔 날 같이 골목 돈 거 좋았어. 그 할머니 손 따뜻했지.", "I loved walking the alley with you on sharing day. That grandma's hands were so warm."],
+    puffer: ["장날에 다 같이 뻥이요 외친 거, 귀는 멍했지만 최고였어.", "Shouting \"Pop coming!\" together on market day. Ears ringing, but the best."],
     familyShop: ["우리 가게 도와준 날 엄마가 아직도 네 얘기 해. 다음에 또 오래.", "My mom still talks about the day you helped at our shop. She says come again."],
     diary: ["교환일기 마지막 쪽 아직도 가끔 펴 봐. 네 글씨 알아보는 사람은 나밖에 없을걸.", "I still open the last page of our exchange diary sometimes. I'm probably the only one who can read your handwriting."],
     storytime: ["도서관에서 부엉이 소리 같이 낸 거 잊지 마. 아이들이 아직도 따라 한대.", "Don't forget us hooting together at the library. The kids still do it, apparently."],
