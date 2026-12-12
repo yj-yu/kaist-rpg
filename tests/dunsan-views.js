@@ -22,6 +22,7 @@ module.exports = async ({browser, base, out}) => {
   }, {x: x0, z: z0, yaw: 0});
   await page.route("https://api.open-meteo.com/**", r => r.fulfill({json: {current: {weather_code: 0, temperature_2m: 12}}}));
   page.on("pageerror", e => console.log("pageerror", e.message));
+  page.on("console", m => { if (/error|warn/i.test(m.type())) console.log("console", m.type(), m.text().slice(0, 300)); });
   await page.goto(`${base}?gfx=high&lang=ko&play=off&server=off${process.env.MONTH ? "&month=" + process.env.MONTH : ""}`, {waitUntil: "commit"});
   await page.waitForFunction(() => window.__g?.player && window.__g.daejeon, null, {timeout: 120000});
   if (await page.locator("#c-close").isVisible().catch(() => false)) await page.locator("#c-close").click();

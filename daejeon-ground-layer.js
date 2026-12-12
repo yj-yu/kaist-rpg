@@ -283,6 +283,8 @@
           clipTriangle(tri, step, poly => {
             const cx = poly.reduce((s, q) => s + q[0], 0) / poly.length, cz = poly.reduce((s, q) => s + q[1], 0) / poly.length;
             if (!outside(cx, cz)) return;
+            // 지하차도 홈 위(지형을 판 자리)에는 깔지 않는다.
+            if (K.daejeon?.inTrench && (K.daejeon.inTrench(cx, cz) || poly.some(q => K.daejeon.inTrench(q[0], q[1])))) return;
             for (let i = 1; i + 1 < poly.length; i++) {
               // 지형 면과 같은 쪽으로 감기게(위를 보게) 한다.
               const A = poly[0], B = poly[i], C = poly[i + 1];

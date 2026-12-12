@@ -160,7 +160,11 @@
       const t = sim.tau - k * r.iv * GAME_MINUTE;
       if (t < 0 || t > r.duration) continue;
       pointAt(r, distanceAt(r, t), p);
-      const y = K.hAt(p.x, p.z);
+      // 다리 위, 지하차도 안에서는 노면을 따른다(지난 높이에 가까운 노면을 고른다).
+      const id = r.i * 64 + k, last = (sim.lastY ??= new Map()).get(id);
+      const y = K.roadAt?.(p.x, p.z, last)?.surfaceY ?? K.hAt(p.x, p.z);
+      if (sim.lastY.size > 4000) sim.lastY.clear();
+      sim.lastY.set(id, y);
       q.setFromAxisAngle(up, p.yaw); v.set(p.x, y, p.z);
       m4.compose(v, q, s); body.setMatrixAt(n, m4);
       c.setHex(COLORS[r.tp] || OTHER); body.setColorAt(n, c);

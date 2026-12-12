@@ -172,7 +172,7 @@
     const walks = [], lanes = [];
     for (const s of st.list) {
       const p = s.prof;
-      if (p.bridge || !s.runs.length) continue;
+      if (p.bridge || p.sunk || !s.runs.length) continue;
       const mid = s.runs[Math.floor(s.runs.length / 2)];
       const mx = (mid.a[0] + mid.b[0]) / 2, mz = (mid.a[1] + mid.b[1]) / 2;
       if (!outside(mx, mz)) continue;
