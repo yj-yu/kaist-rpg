@@ -18,3 +18,8 @@ node tools/build-district-photos.cjs /path/to/originals
 ```
 
 원본 사진의 네 점을 기준으로 벽면의 원근을 펴고 유성구청은 역광을 보정했습니다. 가로 800단위의 좌표로 지정한 부재를 district-photos.js에서 실제 지도 윤곽과 건물 높이에 맞춰 배치합니다. 가려진 창, 학교 양쪽 교실, N12의 안뜰 측면은 같은 건물의 다른 구간을 반복해 추정했습니다. 내부와 후면은 촬영 자료로 검증하지 않았습니다. 지붕 돌출부와 차양은 시각용이며 충돌 판정은 기존 건물 윤곽을 따릅니다.
+
+## 거리에서 공유하는 재질
+
+- clouds.webp는 hyolee2의 [유성구청 사진](https://commons.wikimedia.org/wiki/File:Yuseong-gu_office.JPG)에서 하늘을 잘라 명암을 조정한 구름 마스크입니다. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)으로 제공합니다. 게임 속 날짜의 실제 하늘이나 HDR 촬영 자료를 나타내지 않습니다.
+- panes.webp는 Deuterium 001의 [N12 사진](https://commons.wikimedia.org/wiki/File:Chungnam_National_University_Law_School_Building_N12.jpg)에서 네 구간의 창을 잘라 만든 재질입니다. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)으로 제공합니다. 다른 건물의 창에 섞는 부분은 추정 표현입니다.

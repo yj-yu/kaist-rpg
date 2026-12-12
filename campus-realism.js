@@ -727,9 +727,10 @@
       const nightWindow={value:0};
       K.onFrame(()=>{nightWindow.value=K.liveEnvironment?.night?1:0;});
       glassMat.onBeforeCompile=s=>{
+        K.districtGlazing?.(s);
         s.uniforms.kaistNightWindow=nightWindow;
         const interfaces = `varying vec4 opening; varying vec2 paneSize; varying vec3 room;
-          varying float pane; varying vec2 insideOffset;\n`;
+          varying float pane; varying vec2 insideOffset; varying float streetWindow;\n`;
         s.vertexShader = "attribute float surfaceKind; attribute float sash; attribute vec3 roomState;\n" + interfaces + s.vertexShader;
         s.fragmentShader = "uniform float kaistNightWindow;\n" + interfaces + s.fragmentShader;
         s.vertexShader=s.vertexShader.replace("#include <beginnormal_vertex>",`#include <beginnormal_vertex>
@@ -750,6 +751,8 @@
           }
           opening = vec4(position.xy * paneSize, sash, position.y + .5);
           room = roomState;
+          vec2 pXZ=instanceMatrix[3].xz;
+          streetWindow=float(pXZ.x>-1510. && pXZ.x< -170. && pXZ.y>510. && pXZ.y<1150.);
           // Project the line of sight another 18 cm into the room, to the blind.
           vec3 cameraRay = cameraPosition - (instanceMatrix * vec4(position,1.)).xyz;
           vec2 tangent = vec2(dot(cameraRay,instanceMatrix[0].xyz)/paneSize.x,cameraRay.y);
@@ -805,6 +808,12 @@
               roomTint*=lightFalloff*(.70+.30*smoothstep(0.,.07,floorLevel));
               diffuseColor.rgb=mix(diffuseColor.rgb,roomTint,.72*(1.-smoothstep(18.,35.,length(vViewPosition))));
             }
+            ${K.districtGlazing?`if(streetWindow>.5){
+              vec2 st=opening.xy/paneSize+.5;
+              // Crop for narrow panes instead of stretching a whole bank of windows.
+              st.x=.5+(st.x-.5)*clamp(.48*paneSize.x/paneSize.y,.3,1.);
+              diffuseColor.rgb=districtPane(diffuseColor.rgb,st,room.z,.52*(1.-kaistNightWindow));
+            }`:""}
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.39,.39,.33),.69*shadeCover);
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.042,.052,.054),frameCover);
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.27,.30,.30),max(metal.x,metal.y));

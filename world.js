@@ -168,6 +168,7 @@
     };
 
     K.districtMeshes = streetscape.finish();
+    window.KaistDistrictDaylight?.(K);
     K.districtPhotosReady = window.KaistDistrictPhotos?.(K);
     window.KaistCampusCanopy(K);
 

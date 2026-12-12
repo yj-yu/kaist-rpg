@@ -54,7 +54,12 @@
         vec2 tile=(foliagePosition.xz+foliagePosition.y*vec2(.47,.71))*.55;
         float grain=texture2D(leafDetail,tile).r;
         float patchiness=texture2D(leafDetail,tile*.27+vec2(.3,.6)).r;
-        diffuseColor.rgb*=clamp(1.+(grain-.72)*1.72+(patchiness-.72)*.52,.48,1.46);`
+        diffuseColor.rgb*=clamp(1.+(grain-.72)*1.72+(patchiness-.72)*.52,.48,1.46);
+        vec2 locationXZ=foliagePosition.xz;
+        if(locationXZ.x< -160. && locationXZ.x> -1520. && locationXZ.y>350. && locationXZ.y<1130.){
+          float sunlight=smoothstep(.45,.9,patchiness*.6+grain*.4);
+          diffuseColor.rgb*=mix(vec3(.43,.62,.63),vec3(1.22,1.17,.92),sunlight);
+        }`
         );
     };
     return material;
@@ -303,7 +308,7 @@
       if (K.tier==="high" && K.D.districtStarts) {
         const nearby=[];
         sector.forEach(([x,z],i)=>{
-          if(x>=-1350 && x<=-180 && z>=580 && z<=1100)nearby.push(i+offset);
+          if(x>=-1520 && x<=-160 && z>=350 && z<=1130)nearby.push(i+offset);
         });
         if (nearby.length) {
           twigs ||= districtTwigs(T);

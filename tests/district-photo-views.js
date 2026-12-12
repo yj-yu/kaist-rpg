@@ -29,6 +29,7 @@ module.exports=async ({browser,base,out})=>{
       const k=__g;
       await k.ground.userData.ready;
       await document.fonts.ready;
+      if(k.tier!=="low" && !await k.districtSkyReady)throw Error("Sky texture missing");
       if(!k.districtPhotosReady)throw Error("Facade module missing");
       {
         const ready=await k.districtPhotosReady;

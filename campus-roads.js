@@ -345,7 +345,11 @@
             float wheel=abs(abs(fract(alongRoad.x)-.5)-.245);
             float tread=1.-smoothstep(.035,.18,wheel+grit*.10);
             float shoulder=1.-smoothstep(.015,.12,min(alongRoad.x,alongRoad.y-alongRoad.x));
-            diffuseColor.rgb *= 1.-tread*(.09+.07*mottling)-shoulder*.16;
+            float aggregate=texture2D(asphaltPhoto,rotated/6.8).g-.5;
+            float wornMix=smoothstep(.02,.19,aggregate+mottling*.32);
+            diffuseColor.rgb *= 1.-tread*(.13+.08*mottling)-shoulder*.24+aggregate*.72;
+            diffuseColor.rgb *= mix(vec3(.91,.94,.97),vec3(1.06,1.02,.96),wornMix);
+            diffuseColor.rgb += vec3(.023,.016,.009)*shoulder*smoothstep(-.2,.2,grit);
           }
         } else if(abs(surface-1.)<.5 || abs(surface-2.)<.5 || abs(surface-15.)<.5 || abs(surface-16.)<.5 || abs(surface-7.)<.5 || abs(surface-3.)<.5 || abs(surface-6.)<.5 || abs(surface-12.)<.5 || abs(surface-14.)<.5) {
           bool block=abs(surface-1.)<.5 || surface>14.5;
@@ -398,7 +402,10 @@
     });
     if (districtMaterial.isMeshStandardMaterial) districtMaterial.roughness = material.roughness;
     districtMaterial.defines = { DISTRICT_ROAD: 1 };
-    districtMaterial.onBeforeCompile = material.onBeforeCompile;
+    districtMaterial.onBeforeCompile = shader => {
+      material.onBeforeCompile(shader);
+      K.districtShade?.(shader);
+    };
     K.ground.userData.asphalt = material.userData.asphalt;
     K.ground.userData.ready = Promise.all([
       K.ground.userData.ready,

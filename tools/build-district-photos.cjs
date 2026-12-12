@@ -32,3 +32,10 @@ inset("primary","54",5,2048,[325,94,432,110],[2,126,156,31]);
 inset("office","office",2560/900,1080,[684,462,841,476],[1,395,381,42]);
 inset("primary","54",5,2048,[512,227,586,237],[525,136,160,24]);
 inset("middle","53",3880/800,2048,[454,228,530,241],[532,140,160,24]);
+// Isolate cloud luminance and N12 glazing as separate reusable material samples.
+execFileSync("convert",[join(dir,"office.jpg"),"-crop","2370x680+90+44","+repage",
+  "-resize","1536x440!","-colorspace","Gray","-level","48%,94%","-strip","-quality","87","content/districts/photos/clouds.webp"]);
+const law="content/districts/photos/law.webp";
+const tiles=[[105,59],[201,119],[524,59],[432,178]];
+execFileSync("convert", [...tiles.flatMap(([x,y])=>["(",law,"-crop","134x55+"+Math.round(1.92*x)+"+"+Math.round(1.92*y),
+  "+repage","-resize","128x64!",")"]),"+append","-strip","-quality","92","content/districts/photos/panes.webp"]);
