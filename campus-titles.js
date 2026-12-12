@@ -89,6 +89,7 @@
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
+    ["brush1", "c", ["젊은 선비", "Young Scholar"], ["송촌 붓글씨 교실에서 낙관 받기(다섯 번 수업)", "Earn a seal stamp at the Songchon calligraphy class (five classes)"], "brushSeal", 1],
     ["bookshop1", "u", ["책방 지킴이", "Bookshop Keeper"], ["낭독의 밤으로 은행동 헌책방을 1년 더 열게 하기", "Keep the Eunhaeng-dong bookshop open another year with a reading night"], "bookshopSaved", 1],
     ["kimjang1", "c", ["시장 손맛", "Market Hands"], ["노은 시장 품앗이를 한 번도 안 틀리고 끝내기", "Finish a Noeun market kimchi session without a mistake"], "kimjangPerfect", 1],
     ["parents1", "u", ["대전 가이드", "Daejeon Guide"], ["부모님 바람 셋을 다 들어드리고 배웅하기", "Fulfill all three of your parents' wishes and see them off"], "parentsFull", 1],
@@ -222,6 +223,7 @@
     K.on("gukbapDone", () => bump("gukbap"));
     K.on("patrol", () => bump("patrol"));
     K.on("lostDogFound", () => bump("lostDog"));
+    K.on("brush", e => { if (e?.n >= 5) bump("brushSeal"); });
     K.on("bookshopDone", e => { if (e?.saved) bump("bookshopSaved"); });
     K.on("kimjang", e => { if (e && !e.miss) bump("kimjangPerfect"); });
     K.on("parentsVisit", e => { if (e?.full) bump("parentsFull"); });
