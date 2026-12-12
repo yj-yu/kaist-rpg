@@ -88,6 +88,7 @@
     ["city1", "u", ["대전 길잡이", "Daejeon Guide"], ["시내 여행자에게 길 10번 맞게 알려 주기", "Give 10 travelers the right directions"], "cityAskOk", 10],
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
+    ["band1", "u", ["전설의 무대", "Legendary Stage"], ["밴드 공연 무대 점수 82 넘기기", "Score 82+ on a band gig"], "bandLegend", 1],
     ["bell1", "u", ["골든벨", "Golden Bell"], ["캠퍼스 골든벨 열 문제 모두 맞히기", "Ring the campus Golden Bell"], "goldenBell", 1],
     ["ladder1", "u", ["사다리의 저주", "Cursed by the Ladder"], ["야식 사다리에서 세 번 걸리기", "Lose the late-night ladder three times"], "ladderPaid", 3],
     ["elect1", "u", ["학생회장", "Council President"], ["학생회 선거 당선", "Win a student council election"], "electionWin", 1],
@@ -182,6 +183,7 @@
     K.on("cityAsk", e => { if (e?.ok) bump("cityAskOk"); });
     K.on("baseball", e => { if (e?.win) bump("baseballWin"); });
     K.on("catLevel", e => { if (e?.lv === 4) bump("catBest"); });
+    K.on("bandGig", e => { if (e?.tier >= 3) bump("bandLegend"); });
     K.on("goldenBell", e => { if (e?.bell) bump("goldenBell"); });
     K.on("ladder", e => { if (e?.loser === "me") bump("ladderPaid"); });
     K.on("election", e => { if (e?.win) bump("electionWin"); });

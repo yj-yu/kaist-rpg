@@ -53,6 +53,7 @@
     market: { ev: "marketBuy", pts: 6, ic: "🧺", n: ["장날, 야시장 장보기", "Shop at markets"] },
     baseball: { ev: "baseball", pts: 20, ic: "⚾", n: ["야구 직관", "Ballpark visits"] },
     cats: { ev: "catPet", pts: 4, ic: "🐈", n: ["급식소 고양이 쓰다듬기", "Petting station cats"] },
+    band: { ev: "bandGig", pts: 25, ic: "🎸", n: ["밴드 공연", "Band gigs"] },
     bell: { ev: "goldenBell", pts: 15, ic: "🔔", n: ["골든벨 도전", "Golden Bell quizzes"] },
     ladder: { ev: "ladder", pts: 6, ic: "🍗", n: ["야식 사다리", "Late-night ladders"] },
     election: { ev: "election", pts: 30, ic: "🗳️", n: ["학생회 선거", "Council elections"] },

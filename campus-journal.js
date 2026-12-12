@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const bndj = K.band?.state; if (bndj?.ids) out.push(["🎸", L("캠퍼스 밴드", "Campus band"), L(`합 ${bndj.sync}, 공연 ${bndj.gigs}번, 최고 ${bndj.best}`, `sync ${bndj.sync}, ${bndj.gigs} gigs, best ${bndj.best}`), null]);
       const gbj = K.goldenBell?.state; if (gbj?.plays) out.push(["🔔", L("골든벨", "Golden Bell"), L(`${gbj.plays}번, 최고 ${gbj.best}/10${gbj.bells ? `, 골든벨 ${gbj.bells}번` : ""}`, `${gbj.plays} plays, best ${gbj.best}/10${gbj.bells ? `, ${gbj.bells} bells` : ""}`), null]);
       const lddj = K.ladder?.state; if (lddj?.n) out.push(["🍗", L("야식 사다리", "Late-night ladder"), L(`${lddj.n}번, 내가 낸 날 ${lddj.paid}번`, `${lddj.n} nights, paid ${lddj.paid}`), null]);
       const elcj = K.election?.state; if (elcj?.runs) out.push(["🗳️", L("학생회 선거", "Council elections"), L(`출마 ${elcj.runs}번, 당선 ${elcj.wins}번`, `Ran ${elcj.runs}, won ${elcj.wins}`), null]);
