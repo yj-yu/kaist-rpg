@@ -886,5 +886,336 @@
   ],
   "xp": 150,
   "won": 6000
+ },
+ {
+  "id": "firstbus",
+  "npc": "freshman",
+  "ic": "🚌",
+  "n": "하람의 첫 시내버스",
+  "en": "Haram's First City Bus",
+  "intro": "\"선배, 저 아직 혼자 시내버스를 못 타 봤어요. 노은 시장에 가 보고 싶은데 같이 가 주실래요?\" 하람이 교통카드를 꼭 쥐고 있다.",
+  "introEn": "\"I've never ridden a city bus alone. I want to see Noeun Market. Will you come?\" Haram grips their transit card tight.",
+  "steps": [
+   {
+    "k": "go",
+    "to": "noeun",
+    "g": "버스로 노은 가기",
+    "ge": "Take the bus to Noeun",
+    "t": "하람이 정류장 이름이 나올 때마다 벨을 누를 뻔한다. 시장에 내리자 눈이 동그래진다.",
+    "te": "Haram almost presses the bell at every stop. Stepping into the market, their eyes go wide.",
+    "opts": [
+     [
+      "떡집부터 구경",
+      "Start at the rice cake shop",
+      "하람이 무지개떡을 하나 사서 반을 나눠 준다. '첫 시내버스 기념이에요.'",
+      "Haram buys a rainbow rice cake and gives you half. 'To celebrate my first city bus.'"
+     ],
+     [
+      "과일 가게 할머니께 길 묻기",
+      "Ask the fruit vendor for directions",
+      "할머니가 하람에게 귤 두 개를 쥐여 준다. '학생, 버스 타는 거 금방 늘어.'",
+      "The vendor presses two tangerines into Haram's hands. 'You'll get the hang of buses fast.'"
+     ]
+    ]
+   },
+   {
+    "k": "home",
+    "g": "버스로 KAIST에 돌아오기",
+    "ge": "Ride back to KAIST",
+    "t": "돌아오는 버스에서 하람이 혼자 하차 벨을 누른다. 정확한 정류장이다.",
+    "te": "On the way back Haram presses the stop bell alone. The right stop."
+   },
+   {
+    "k": "talk",
+    "npc": "freshman",
+    "g": "하람에게 오늘 소감 듣기",
+    "ge": "Ask Haram how it went",
+    "t": "\"다음엔 제가 선배를 데리고 갈게요. 노선도 외웠어요. 반쯤요.\"",
+    "te": "\"Next time I'll take you. I've memorized the route map. About half of it.\""
+   }
+  ],
+  "xp": 120,
+  "won": 5000
+ },
+ {
+  "id": "towerpass",
+  "npc": "satellite",
+  "ic": "🛰️",
+  "n": "탑 위로 지나가는 위성",
+  "en": "The Satellite Over the Tower",
+  "intro": "\"오늘 밤 우리 위성이 한빛탑 바로 위를 지나가. 탑 앞에서 손 흔들어 줄래? 사진 찍어 관제실에 붙이게.\"",
+  "introEn": "\"Tonight our satellite passes right over Hanbit Tower. Will you wave from the tower? I'll pin the photo in the control room.\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "doryong-sinseong",
+    "g": "버스로 한빛탑 가기",
+    "ge": "Take the bus to Hanbit Tower",
+    "t": "탑 불빛이 바뀌는 사이 작은 빛 하나가 하늘을 가로지른다. 저게 그 위성일까.",
+    "te": "Between the tower's light changes, a small light crosses the sky. Is that the satellite?",
+    "opts": [
+     [
+      "크게 손 흔들기",
+      "Wave big",
+      "옆에 있던 아이도 따라 흔든다. 위성은 대답하지 않지만 다들 웃는다.",
+      "A kid nearby waves too. The satellite doesn't answer, but everyone smiles."
+     ],
+     [
+      "사진 찍기",
+      "Take a photo",
+      "흔들린 빛줄기 하나가 찍혔다. 인턴이 좋아할 것 같다.",
+      "You catch a single shaky streak of light. The intern will love it."
+     ]
+    ]
+   },
+   {
+    "k": "home",
+    "g": "버스로 KAIST에 돌아오기",
+    "ge": "Ride back to KAIST",
+    "t": "버스 창밖으로 탑 불빛이 멀어진다. 하늘 어딘가에서 위성도 집으로 가는 중이다.",
+    "te": "The tower lights fade behind the bus. Somewhere above, the satellite is heading home too."
+   },
+   {
+    "k": "talk",
+    "npc": "satellite",
+    "g": "위성 인턴에게 사진 보여 주기",
+    "ge": "Show the intern the photo",
+    "t": "\"이 줄 하나가 우리 일 년이야.\" 인턴이 사진을 관제실 벽 한가운데 붙인다.",
+    "te": "\"That one streak is our whole year.\" The intern pins it at the center of the control room wall."
+   }
+  ],
+  "xp": 120,
+  "won": 5000
+ },
+ {
+  "id": "oldlines",
+  "npc": "sketcher",
+  "ic": "✏️",
+  "n": "원도심의 선",
+  "en": "Lines of Old Downtown",
+  "intro": "\"원도심 옛 은행 건물을 그려야 하는데 혼자 가면 세 시간 동안 아무도 말을 안 걸어. 같이 가서 말 좀 걸어 줘.\"",
+  "introEn": "\"I need to sketch the old bank building downtown, but alone nobody talks to me for three hours. Come and talk to me.\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "daeheung-eunhaeng-seonhwa",
+    "g": "버스로 은행동 가기",
+    "ge": "Take the bus to Eunhaeng-dong",
+    "t": "옛 건물의 기둥은 반듯하지 않다. 그런데 오래 보니 그게 더 반듯해 보인다.",
+    "te": "The old building's columns aren't quite straight. Stare long enough and that looks straighter.",
+    "opts": [
+     [
+      "옆에서 같이 따라 그리기",
+      "Sketch along beside them",
+      "네 그림은 비뚤지만 선배가 '이게 더 건물 같다'고 한다.",
+      "Your sketch is crooked, but the senior says it looks more like the building."
+     ],
+     [
+      "카페에서 음료 사 오기",
+      "Buy drinks from the cafe",
+      "선배가 컵을 받아 들고 한 시간 더 그린다. 해가 기울어 빛이 딱 좋아진다.",
+      "The senior takes the cup and draws another hour. The light turns just right."
+     ]
+    ],
+    "cost": 6000,
+    "item": "음료 두 잔",
+    "itemEn": "two drinks"
+   },
+   {
+    "k": "home",
+    "g": "버스로 KAIST에 돌아오기",
+    "ge": "Ride back to KAIST",
+    "t": "돌아오는 버스에서 선배가 스케치북을 덮지 않는다. 마지막 선을 긋는 중이다.",
+    "te": "On the bus back the senior keeps the sketchbook open, still drawing the last line."
+   },
+   {
+    "k": "talk",
+    "npc": "sketcher",
+    "g": "스케치 선배에게 완성작 보기",
+    "ge": "See the finished sketch",
+    "t": "\"모서리에 작은 사람 보여? 너야. 건물이 너무 외로워 보여서.\"",
+    "te": "\"See the tiny person in the corner? That's you. The building looked lonely.\""
+   }
+  ],
+  "xp": 120,
+  "won": 5000
+ },
+ {
+  "id": "dormsupply",
+  "npc": "dormhead",
+  "ic": "🔑",
+  "n": "기숙사 장보기",
+  "en": "Dorm Supply Run",
+  "intro": "\"기숙사 공용 세제가 다 떨어졌어. 둔산동 대형마트까지 같이 가서 들어 줄래? 혼자 들면 팔이 두 개 모자라.\"",
+  "introEn": "\"The dorm's shared detergent ran out. Come with me to the big mart in Dunsan and help carry? Alone I'm two arms short.\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "dunsan-tanbang",
+    "g": "버스로 둔산 가기",
+    "ge": "Take the bus to Dunsan",
+    "t": "카트가 금세 가득 찬다. 세제, 휴지, 그리고 사감 조교가 몰래 넣은 과자 한 봉지.",
+    "te": "The cart fills fast: detergent, tissues, and one bag of snacks the RA sneaks in.",
+    "cost": 7000,
+    "item": "공용 세제",
+    "itemEn": "shared detergent"
+   },
+   {
+    "k": "home",
+    "g": "버스로 KAIST에 돌아오기",
+    "ge": "Ride back to KAIST",
+    "t": "버스 안에서 세제 통을 무릎에 안고 간다. 사감 조교가 과자 봉지를 뜯어 반을 준다.",
+    "te": "You ride with the detergent jug on your lap. The RA opens the snacks and gives you half."
+   },
+   {
+    "k": "talk",
+    "npc": "dormhead",
+    "g": "사감 조교에게 짐 넘기기",
+    "ge": "Hand over the supplies",
+    "t": "\"세탁실 건조기 3번이 너한테 고맙대. 그리고 나도.\"",
+    "te": "\"Dryer number three says thanks. So do I.\""
+   }
+  ],
+  "xp": 120,
+  "won": 5000
+ },
+ {
+  "id": "streetstage",
+  "npc": "stagehand",
+  "ic": "🎭",
+  "n": "남의 무대 뒤",
+  "en": "Someone Else's Backstage",
+  "intro": "\"대전역 광장 거리 공연 무대가 궁금해. 무대 뒤가 어떻게 돌아가는지 같이 보러 갈래? 이건 일이 아니라 취미야.\"",
+  "introEn": "\"I'm curious about the street stage at Daejeon Station. Want to see how their backstage runs? It's a hobby, not work.\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "station-market",
+    "g": "버스로 대전역 가기",
+    "ge": "Take the bus to Daejeon Station",
+    "t": "작은 무대 뒤에서 한 사람이 조명, 음향, 진행을 혼자 다 한다. 무대 감독의 눈이 반짝인다.",
+    "te": "Behind the small stage one person runs lights, sound, and cues alone. The stage manager's eyes light up.",
+    "opts": [
+     [
+      "무대 감독과 같이 박수 치기",
+      "Clap along with the stage manager",
+      "공연이 끝나고 혼자 일하던 사람이 고개를 숙인다. 무대 감독이 제일 크게 박수 친다.",
+      "When it ends the solo crew member bows. The stage manager claps the loudest."
+     ],
+     [
+      "케이블 정리 도와주기",
+      "Help coil the cables",
+      "케이블 감는 법을 무대 감독이 알려 준다. 팔꿈치로 감는 게 비결이란다.",
+      "The stage manager shows you how to coil cable. The trick is using your elbow."
+     ]
+    ]
+   },
+   {
+    "k": "home",
+    "g": "버스로 KAIST에 돌아오기",
+    "ge": "Ride back to KAIST",
+    "t": "버스 안에서 무대 감독이 수첩에 '혼자 하는 무대'라고 적는다.",
+    "te": "On the bus the stage manager writes 'one-person stage' in a notebook."
+   },
+   {
+    "k": "talk",
+    "npc": "stagehand",
+    "g": "무대 감독과 이야기하기",
+    "ge": "Talk with the stage manager",
+    "t": "\"다음 대강당 공연에 그 사람을 초대하려고. 무대 뒤는 서로 알아보거든.\"",
+    "te": "\"I'm inviting that person to the next auditorium show. Backstage people recognize each other.\""
+   }
+  ],
+  "xp": 120,
+  "won": 5000
+ },
+ {
+  "id": "windmap",
+  "npc": "windtunnel",
+  "ic": "🌬️",
+  "n": "관평의 바람길",
+  "en": "The Wind Corridors of Gwanpyeong",
+  "intro": "\"관평 쪽 빌딩 사이 바람을 재 보고 싶어. 풍속계 두 개를 들고 서 있을 사람이 필요해.\"",
+  "introEn": "\"I want to measure the wind between buildings in Gwanpyeong. I need someone to hold the second anemometer.\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "gwanpyeong-jeonmin",
+    "g": "버스로 관평 가기",
+    "ge": "Take the bus to Gwanpyeong",
+    "t": "빌딩 모퉁이를 돌자 바람이 갑자기 세진다. 풍속계가 빙글빙글 돈다.",
+    "te": "Around a building corner the wind suddenly picks up. The anemometer spins wildly.",
+    "opts": [
+     [
+      "모퉁이에 서서 버티기",
+      "Hold your ground at the corner",
+      "머리가 연구원처럼 한쪽으로 넘어간다. 연구원이 '이제 우리 팀'이라고 웃는다.",
+      "Your hair sweeps to one side like the researcher's. 'Now you're on the team,' they laugh."
+     ],
+     [
+      "건물 사이 골목에서 재기",
+      "Measure in the alley between buildings",
+      "골목 안은 조용하다. 연구원이 '바람도 쉬는 곳이 있지'라며 기록한다.",
+      "The alley is calm. 'Even wind has places to rest,' the researcher notes."
+     ]
+    ]
+   },
+   {
+    "k": "home",
+    "g": "버스로 KAIST에 돌아오기",
+    "ge": "Ride back to KAIST",
+    "t": "돌아오는 버스 창틈으로 바람이 들어온다. 연구원이 무심코 풍속계를 꺼낸다.",
+    "te": "Wind slips through the bus window. The researcher absentmindedly pulls out the anemometer."
+   },
+   {
+    "k": "talk",
+    "npc": "windtunnel",
+    "g": "풍동 연구원에게 기록 넘기기",
+    "ge": "Hand over the readings",
+    "t": "\"이걸로 관평 바람 지도를 만들 거야. 네 이름은 측정원 2번에 들어가.\"",
+    "te": "\"I'm making a Gwanpyeong wind map with this. You're listed as Observer No. 2.\""
+   }
+  ],
+  "xp": 120,
+  "won": 5000
+ },
+ {
+  "id": "junkshop",
+  "npc": "warehouse",
+  "ic": "📦",
+  "n": "가양동 고물상의 보물",
+  "en": "Treasure at the Gayang Junk Shop",
+  "intro": "\"가양동 고물상에 옛날 실험용 저울이 나왔대. 우리 창고 목록에 빈칸이 하나 있는데 그게 딱 그거야.\"",
+  "introEn": "\"An old lab scale turned up at a Gayang-dong junk shop. There's one blank line in our warehouse inventory, and it's exactly that.\"",
+  "steps": [
+   {
+    "k": "go",
+    "to": "yongjeon-gayang",
+    "g": "버스로 가양동 가기",
+    "ge": "Take the bus to Gayang-dong",
+    "t": "먼지 쌓인 저울 밑에 낡은 꼬리표가 붙어 있다. 'KAIST 중앙창고'. 진짜 돌아갈 곳이 있던 물건이다.",
+    "te": "Under the dusty scale is an old tag: 'KAIST Central Warehouse.' It really did have a home to return to.",
+    "cost": 5000,
+    "item": "옛 실험용 저울",
+    "itemEn": "an old lab scale"
+   },
+   {
+    "k": "home",
+    "g": "버스로 KAIST에 돌아오기",
+    "ge": "Ride back to KAIST",
+    "t": "저울을 안고 버스에 탄다. 기사님이 '뭐 그렇게 소중히 들고 가요?' 하고 묻는다.",
+    "te": "You board with the scale in your arms. The driver asks what you're cradling so carefully."
+   },
+   {
+    "k": "talk",
+    "npc": "warehouse",
+    "g": "창고 지기에게 저울 돌려주기",
+    "ge": "Return the scale to the warehouse keeper",
+    "t": "창고 지기가 목록의 빈칸을 채운다. \"삼십 년 만에 완성이야. 이 줄 옆에 네 이름도 적을게.\"",
+    "te": "The keeper fills the blank line. \"Complete after thirty years. I'm writing your name next to this line.\""
+   }
+  ],
+  "xp": 120,
+  "won": 5000
  }
 ]

@@ -6,7 +6,7 @@
 - `campus-specials.js` + `content/special-npcs.json` 특수 인물 32명(시간대 출몰, 친밀도, 부탁 종류 visit/quiz/fish/legend/photo/lost/askway/busk/lecture, 주간 작은 부탁, 엽서 `K.specials.gift`)
 - `campus-chatter.js` 보행자 말 걸기(combat.js `person.chat` 멈춤)
 - `campus-askway.js` 길 묻는 보행자(8방위 맞히기)
-- `campus-bonds.js` + `content/bonds.json` 인맥(우정 점수 = 특수 인물 aff x4 + 선물, 나들이, 장면; 인물끼리 관계 30줄, 소개, 셋이 함께 장면, 라이벌 편들기; 이벤트 bondLevel)
+- `campus-bonds.js` + `content/bonds.json` 인맥(우정 점수 = 특수 인물 aff x4 + 선물, 나들이, 장면; 인물끼리 관계 69줄, 소개, 셋이 함께 장면, 라이벌 편들기; 이벤트 bondLevel)
 - `campus-regulars.js` 단골 얼굴과 📱 동기 단톡방(보행자 번호별 지어낸 인물, pedTalk idx로 친숙도, chatter가 `K.regulars.line(idx)`를 먼저 물음, 밥 약속)
 - `campus-dropby.js` 👋 단짝 이상 특수 인물이 이틀에 한 번쯤 캠퍼스에서 25m 밖에 나타나 걸어와 인사(우정 +2), 다가오면 E로 특수 인물 창. specials follow 고리 사용
 - `campus-courier.js` 📦 우체국(가게 post_office) 창에서 시내 배달 알바: 대전 동네로 게임 150분 안에(하차 지점 90m), 삯 5,000원+거리, 늦으면 절반. 하루 3건
@@ -46,7 +46,7 @@
 - `campus-mystery.js` 이번 주 캠퍼스 사건(특수 인물 대화로 단서 셋, `K.specials.info`)
 - `campus-sitcom.js` 길에서 마주치는 시트콤 20편
 - `campus-rally.js` 스탬프 랠리 코스 다섯(visit 이벤트로 도장, 시간 기록)
-- `campus-outings.js` + `content/outings.json` 나들이 이야기 16개(특수 인물 부탁으로 버스 타고 동네 다녀오기, 걸음 go/home/talk/visit, 이벤트 outingDone, bond)
+- `campus-outings.js` + `content/outings.json` 나들이 이야기 23개(특수 인물 부탁으로 버스 타고 동네 다녀오기, 걸음 go/home/talk/visit, 이벤트 outingDone, bond)
 - `campus-mainstory.js` + `content/mainstory.json` 🌟 메인 이야기 "학기를 건너온 편지"(레벨로 여는 열두 장, 2부 "답장"은 레벨 7부터 노은, 관평, 도안, 대전역과 문자, 시험, 동아리 모임 걸음, 캠퍼스와 시내, 걸음 talk/visit/go/home/ev, 이벤트 storyChapter)
 - `campus-board.js` 📋 의뢰 게시판(날마다 의뢰 넷, 배달, 심부름, 사진, 마중; 이벤트 boardDone)
 
