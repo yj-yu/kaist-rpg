@@ -86,6 +86,23 @@ class RodeoComparison(unittest.TestCase):
                 self.assertEqual(result["compared"], 0)
                 self.assertEqual(len(result["skipped"]), 1)
 
+    def test_paired_camera_changes_and_regressions(self):
+        paired = runpy.run_path(str(SCRIPT.with_name("compare-district-runs.py")))["paired"]
+        revised = self.captures.parent / "revised"
+        revised.mkdir()
+        shot = dict(self.shot, x=-123, z=321, district="gung", fovAxis="vertical")
+        for folder in (self.captures, revised, self.refs):
+            self.write(folder, [shot])
+            self.pattern(folder, offset=30 if folder == revised else 0)
+        report = paired(self.captures, revised, self.refs)
+        self.assertEqual(report["summary"]["gung"]["srgb_mae_8bit"]["worse"], 1)
+        self.assertEqual(report["views"][0]["changes"]["unmatched_photo_edge_fraction"], 1)
+        for mutation in (dict(x=-100), dict(name="other"), dict(fovAxis="horizontal"),
+                         dict(pano="wrong"), dict(excludeFromVerifiedComparison=True)):
+            self.write(revised, [{**shot, **mutation}])
+            with self.assertRaises(ValueError):
+                paired(self.captures, revised, self.refs)
+
     def test_bad_manifest(self):
         for shots in [[self.shot, self.shot], [dict(self.shot, name="../escape")], [dict(self.shot, pano="")]]:
             self.write(self.captures, shots)
