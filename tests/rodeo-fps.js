@@ -14,7 +14,7 @@ const route = [[-972.3,796.4],[-972.3,803.2],[-972.5,818],[-972.3,828],
   [-973.2,921.8],[-972.6,941.5],[-972.3,946.5],[-972.1,951.4],[-971.5,961.4],
   [-971.2,976.2],[-971.5,1015.8]];
 const duration = Number(process.env.RODEO_SECONDS || 30);
-const warmup = 5;
+const warmup = 5, warmupFrames = 10;
 const distance = 200;
 const viewport = {width:1920,height:1080};
 
@@ -52,7 +52,7 @@ async function benchmark({browser,base,out}){
       json:{current:{weather_code:0,temperature_2m:12,cloud_cover:0}}}));
     await page.goto(base+"?area=gung&gfx=high&server=off",{waitUntil:"commit"});
     await page.waitForFunction(()=>window.__g?.districtMeshes && window.__g.player?.mesh,null,{timeout:180000});
-    const result=await page.evaluate(async ({route,duration,warmup,distance})=>{
+    const result=await page.evaluate(async ({route,duration,warmup,warmupFrames,distance})=>{
       const k=window.__g,r=k.renderer,gl=r.getContext(),p=k.player;
       await Promise.all([document.fonts.ready,k.ground.userData.ready]);
       const materials=await k.districtSurfaceReady,photos=await k.districtPhotosReady,sky=await k.districtSkyReady;
@@ -73,15 +73,15 @@ async function benchmark({browser,base,out}){
         // Shader compilation can overrun the warm-up on software devices.
         // Start the timer only on a frame boundary at the first station.
         const earliest=performance.now()+warmup*1000;
-        let origin;
+        let origin,preFrames=0;
         let previous,done=false;
         const fail=message=>{done=true;reject(Error(message));};
-        const timer=setTimeout(()=>fail("Timed out waiting for frames"),(duration+warmup+90)*1000);
+        const timer=setTimeout(()=>fail("Timed out waiting for frames"),(duration+warmup+200)*1000);
         document.addEventListener("visibilitychange",()=>{if(document.hidden)fail("Keep the tab visible");});
         k.frameHooks.unshift(()=>{
           if(done)return;
           const now=performance.now();
-          if(origin===undefined && now>=earliest)origin=now;
+          if(origin===undefined && now>=earliest && preFrames>=warmupFrames)origin=now;
           const d=origin===undefined?0:Math.min(distance,(now-origin)*distance/(duration*1000));
           const s=segments.find(seg=>seg.end>=d);
           p.pos.x=s.x+s.dx*(d-s.start);p.pos.z=s.z+s.dz*(d-s.start);
@@ -93,7 +93,7 @@ async function benchmark({browser,base,out}){
           if(gl.isContextLost() || document.hidden)return fail("Context lost or tab hidden");
           // Count one interval per actual game render, never one per physics substep.
           const now=performance.now();
-          if(origin===undefined)return;
+          if(origin===undefined){preFrames++;return;}
           if(previous)samples.push({...previous,ms:now-previous.time});
           if(now-origin>=duration*1000 && previous){
             clearTimeout(timer);done=true;
@@ -104,11 +104,11 @@ async function benchmark({browser,base,out}){
             ratio:r.getPixelRatio(),x:p.pos.x,z:p.pos.z};
         });
       });
-    },{route,duration,warmup,distance});
+    },{route,duration,warmup,warmupFrames,distance});
     const summary=summarize(result.samples,result.renderer,errors);
     fs.mkdirSync(out,{recursive:true});
     fs.writeFileSync(path.join(out,"rodeo-fps.json"),JSON.stringify({
-      summary,viewport,duration,warmup,distance,route,browser:browser.version(),errors,...result},null,2));
+      summary,viewport,duration,warmup,warmupFrames,distance,route,browser:browser.version(),errors,...result},null,2));
     console.log(summary);
     assert.deepEqual(errors,[]);
     assert.ok(result.samples.length>=2,"Insufficient frames. Increase RODEO_SECONDS.");
