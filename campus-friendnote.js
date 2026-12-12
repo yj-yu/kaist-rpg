@@ -1,5 +1,6 @@
 /* campus-friendnote.js: 📒 친구 취향 노트(휴대폰 앱). 같이 놀면서 알게 된 친구 취향이 친구마다 한 장씩 쌓인다.
-   - 매운맛(대전의 맛 도장에서 같이 먹으면 알게 됨), 영화 장르, 팝콘 맛, 영화 뒤 수다 주제, 좋아하는 유약 색(그릇 선물), 좋아하는 선물(인연 선물).
+   - 매운맛(대전의 맛 도장에서 같이 먹으면 알게 됨), 영화 장르, 팝콘 맛, 영화 뒤 수다 주제, 좋아하는 유약 색(그릇 선물), 좋아하는 선물(인연 선물),
+     사는 동네(동네 마주침), 새해 소원(해돋이를 같이 보면), 잔치에서 좋아하는 것(동네 잔치에 같이 가면).
    - 알게 된 칸만 보이고 나머지는 "?"로 남는다. 처음 알게 될 때마다 짧은 알림과 XP 5.
    - 다 채운 친구가 생기면 이벤트 friendNoteFull.
    이벤트 friendNote {id, key}, friendNoteFull {id}
@@ -17,7 +18,9 @@
     talk: ["💬", ["영화 뒤 수다", "Post-movie talk"]],
     glaze: ["🏺", ["좋아하는 색", "Favorite color"]],
     gift: ["🎁", ["좋아하는 선물", "Favorite gift"]],
-    home: ["🏘️", ["사는 동네", "Neighborhood"]]
+    home: ["🏘️", ["사는 동네", "Neighborhood"]],
+    wish: ["🌅", ["새해 소원", "New Year wish"]],
+    fun: ["🏮", ["잔치에서 좋아하는 것", "Party favorite"]]
   };
   const KK = Object.keys(KEYS);
   let S = { f: {}, full: {} };
@@ -35,6 +38,8 @@
       talk: v => P(TALK[v] || [v, v]),
       glaze: v => P(GLAZE[v] || [v, v]),
       home: v => K.transit?.nameOf?.(v) || v,
+      wish: v => P([["💪 건강", "💪 Health"], ["📚 시험 잘 보기", "📚 Acing exams"], ["🍀 행복", "🍀 Happiness"]][v] || [String(v), String(v)]),
+      fun: v => P({ yut: ["🎲 윷놀이", "🎲 Yut nori"], song: ["🎤 노래자랑", "🎤 Singing contest"], talk: ["🪑 평상 수다", "🪑 Bench chats"] }[v] || [v, v]),
       gift: v => { const G = K.bonds?.GIFTS?.[v]; return G ? `${G[0]} ${P(G[1])}` : v; }
     };
     const MOVIE_G = { action: ["💥 액션", "💥 Action"], romance: ["💌 로맨스", "💌 Romance"], horror: ["👻 공포", "👻 Horror"], anim: ["🐥 애니메이션", "🐥 Animation"], docu: ["🎥 다큐멘터리", "🎥 Documentary"] };
@@ -57,6 +62,8 @@
       return true;
     }
     // 같이 한 일에서 배우기
+    K.on("newYearSun", e => { for (const id of e?.ids || []) if (K.newYear?.favWish) learn(id, "wish", K.newYear.favWish(id)); });
+    K.on("hoodParty", e => { for (const id of e?.ids || []) if (K.hoodParty?.favFun) learn(id, "fun", K.hoodParty.favFun(id)); });
     K.on("taste", e => { if (!e?.mate || !K.tastes) return; const D = K.tastes.DISHES[e.dish]; if (!D || D[3] <= 0) return; learn(e.mate, "spicy", e.liked ? !!D[4] : !D[4]); });
     K.on("movie", e => {
       if (!e?.mate) return;

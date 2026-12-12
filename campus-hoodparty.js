@@ -87,7 +87,8 @@
       }
       parts.push(el("p", "sub", L("잔치에서 뭐 할까?", "What will you do at the party?")));
       const fr = el("div"); fr.style.cssText = "display:flex;flex-wrap:wrap;gap:4px";
-      for (const [k, f] of Object.entries(FUN)) { const b = btn(`${fun === k ? "✅ " : ""}${f[0]} ${P(f[1])}`, () => { fun = k; open(); }); b.dataset.fun = k; fr.append(b); }
+      const likes = k => sel.filter(f => K.friendNote?.known?.(f)?.fun === k).map(nm);
+      for (const [k, f] of Object.entries(FUN)) { const lk = likes(k); const b = btn(`${fun === k ? "✅ " : ""}${f[0]} ${P(f[1])}${lk.length ? ` 💡 ${lk.join(", ")}` : ""}`, () => { fun = k; open(); }); b.dataset.fun = k; fr.append(b); }
       parts.push(fr);
       const go = btn(L("🏮 잔치 즐기기", "🏮 Join the party"), () => {
         if (!fun) return K.toast?.(L("할 일을 하나 골라요.", "Pick something to do."));

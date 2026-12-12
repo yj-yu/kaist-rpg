@@ -102,7 +102,8 @@
           parts.push(el("p", "sub", L("같이 본 친구(셋까지)", "Friends with you (up to three)")), fb);
           for (const id of sel) {
             const row = el("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px";
-            row.append(el("span", null, L(`${nm(id)}에게 빌어 줄 소원:`, `Wish for ${nm(id)}:`)));
+            const kw = K.friendNote?.known?.(id)?.wish;
+            row.append(el("span", null, L(`${nm(id)}에게 빌어 줄 소원:`, `Wish for ${nm(id)}:`) + (kw != null ? L(` 💡 작년엔 ${P(WISH[kw])}`, ` 💡 last year: ${P(WISH[kw])}`) : "")));
             WISH.forEach((w, i) => { const b = btn(`${wish[id] === i ? "✅ " : ""}${P(w)}`, () => { wish[id] = i; open(); }); b.dataset.wish = id + ":" + i; row.append(b); });
             parts.push(row);
           }
