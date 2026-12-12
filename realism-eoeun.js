@@ -1312,6 +1312,36 @@
       }});
   }
   // November 2026. The side returns and interiors remain estimates.
+  // 어은로48번길 16, F9ZRsc4UHMgbvAdf-07Xdg. Two awnings meet at
+  // 4.5 m. The west window continues beyond the mapped corner.
+  observedShop(484476105,'#cdcbcb',[
+    ['s',.22,4.42,'SiLab',false,null,'#396f6c',1.51],
+    ['s',4.62,9.41,'김치삼겹살','#d1c7e4','#c83238','#d44036',1.41]],
+    [[.04,.64],[1.09,3.78],[4.8,8.2]],
+    {gh:4.74,sill:.13,head:.78,glass:'#778184',pane:.83,
+      extra({e,U,span},g){
+        for(const y of [g.gh,g.gh+g.st]){
+          for(const h of [.06,2.23])ledge(e,0,e.len,y+h,.29,.105,'#988f86');
+          for(const [a,b] of [[1.09,3.78],[4.8,8.2]]){
+            for(let j=0;j<=4;j++){
+              const u=a+(b-a)*j/4;
+              e.quad(...span(u-.037,u+.037),y+.36,y+2.22,.017,'#d5d1c6','metal');
+            }
+          }
+        }
+        e.box(U(4.51),0,.16,.22,3.33,.27,'#b4a693','stone');
+        e.quad(...span(4.6,9.38),3.28,3.31,.97,'#7b4641','metal');
+        e.sign('SiLab',U(3.73),3.00,.87,.16,{paper:null,ink:'#e2ded1'},.963);
+        e.sign('16',U(.12),2.34,.23,.18,{paper:'#243750',ink:'#fafafa'},.13);
+        e.sign('싹 쓰 리',U(5.38),3.04,1.16,.22,{paper:'#97593e',ink:'#251e1d'},.06);
+        e.sign('솥뚜껑김치삼겹살',U(8.3),3.09,1.82,.16,{paper:null,ink:'#fff6e9'},.966);
+        // Projecting board is also visible looking south from no. 18.
+        vsign(e,U(.14),4.98,8.36,'삼겹살','#dcd4e8','#be373e');
+        for(const u of [5.09,7.14,8.86]){
+          e.box(U(u),4.76,.63,.045,.045,.65,'#a29c95','metal');
+          e.box(U(u),4.7,.72,.36,.09,.18,'#dedbd0','metal');
+        }
+      }});
   // 어은로48번길 18, 3riVEZttX_D-F9H5daMQMQ. The projecting frame
   // ends near 4.83 m. The dark passage and uppermost bays are inferred.
   observedShop(484476106,'#ce8176',[
