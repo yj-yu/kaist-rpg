@@ -1,5 +1,5 @@
 /* campus-friendfeed.js: 📸 친구 스토리. 휴대폰 앱 하나. 만난 친구들(특수 인물)이 짧은 글을 올린다.
-   - 나와 함께한 일(노래방, 빵집, 조기축구, 김장, 철 산책, 터미널 배웅, 비 오는 날 전, 친구네 저녁, 약속 겹침, 0시 축제, 첫눈, 시험 야식, 무지개, 절친 여행, 사진관, 보드게임, 분수, 산행, 설날 윷놀이, 우암 해설)이 끝나면 함께한 친구가 그 이야기를 올린다.
+   - 나와 함께한 일(노래방, 빵집, 조기축구, 김장, 철 산책, 터미널 배웅, 비 오는 날 전, 친구네 저녁, 약속 겹침, 0시 축제, 첫눈, 시험 야식, 무지개, 절친 여행, 사진관, 보드게임, 분수, 산행, 설날 윷놀이, 우암 해설, 막차 데리러 가기, 다리 놓기, MT, 모임, 깜짝 파티, 집들이, 고민 상담, 화해, 이사, 병문안, 탁구)이 끝나면 함께한 친구가 그 이야기를 올린다.
    - 그 밖에 하루 한두 개, 만난 친구의 평범한 하루 글(시간대마다 다름).
    - ❤️ 누르면 하루 세 번까지 그 친구 우정 +1. 💬 댓글(셋 중 하나)은 친구마다 하루 한 번 +2. 최근 30개만 남긴다.
    이벤트 feedLike {id}, feedComment {id, k}
@@ -62,6 +62,16 @@
     ON("diceCafe", e => e.ids, e => e.yacht ? "보드게임에서 요트 나옴. 소리 질렀다" : "보드게임 카페에서 주사위만 굴리다 왔다", e => e.yacht ? "Rolled a Yacht at the board game cafe. I screamed" : "Spent the night rolling dice at the board game cafe", "🎲");
     ON("fountainShow", e => e.mate, () => "음악분수 앞에서 멍하니 30분. 힐링 끝", () => "Thirty minutes zoning out at the music fountain. Fully healed", "⛲");
     ON("hike", e => e.ok ? e.mate : null, e => e.sunrise ? "보문산 일출 봤다. 새벽 다섯 시 기상 가치 있음" : "보문산 정상! 다리가 내 것이 아니다", e => e.sunrise ? "Saw the sunrise on Bomunsan. Worth the 5 a.m. alarm" : "Top of Bomunsan! My legs are not my own", "⛰️");
+    ON("cupid", e => e.ok ? [e.a, e.b] : null, () => "누가 다리 놔 줬는지 다 안다. 고마워", () => "I know exactly who set us up. Thank you", "💘");
+    ON("mt", e => e.ids, e => e.talk ? "MT 밤샘 수다. 오늘 동기들이랑 진짜 친해짐" : "MT 다녀옴. 고기 굽는 담당이었음", e => e.talk ? "Talked all night at the MT. Really bonded with everyone" : "Back from the MT. I was on grill duty", "🏕️");
+    ON("gathering", e => e.ids, () => "오늘 모임 사람 조합 최고였다", () => "Today's get-together had the perfect crowd", "🍻");
+    ON("surpriseParty", e => e.id, () => "깜짝 파티 당했다. 다들 언제 준비한 거야", () => "Got surprised with a party. When did you all plan this", "🎉");
+    ON("housewarm", e => e.ok ? e.id : null, () => "집들이 끝! 손님들이 다 맛있게 먹고 감", () => "Housewarming done! Everyone ate well", "🏠");
+    ON("advice", e => e.ok ? e.id : null, () => "고민 들어 준 사람 덕분에 좀 가벼워졌다", () => "Feeling lighter thanks to someone who listened", "💭");
+    ON("reconcile", e => [e.a, e.b], () => "오랜만에 화해했다. 다리 놔 준 사람 고마워", () => "Made up after a long time. Thanks to whoever bridged us", "🤝");
+    ON("moving", e => e.ok ? e.id : null, () => "이사 끝. 도와준 친구 없었으면 아직 박스 속", () => "Moving done. Without my friend's help I'd still be in boxes", "📦");
+    ON("sickVisit", e => e.id, () => "아파 누웠는데 병문안 와 줬다. 감동", () => "Was sick in bed and someone visited. So touched", "🤒");
+    ON("pingpong", e => e.id, e => e.win ? "탁구 졌다. 다음엔 안 봐준다" : "탁구 이겼다. 서브 연습한 보람", e => e.win ? "Lost at ping pong. No mercy next time" : "Won at ping pong. Serve practice paid off", "🏓");
     ON("pickup", e => e.how === "fetch" ? e.id : null, () => "막차 놓쳤는데 친구가 데리러 왔다. 평생 갚을게", () => "Missed the last bus and a friend came to get me. I owe you forever", "🌙");
     ON("seollal", e => e.id, e => e.win ? "설날 윷놀이 졌다. 모가 안 나온다 모가" : "설날 윷놀이 이겼다! 떡국 두 그릇 먹음", e => e.win ? "Lost at New Year yut. I just couldn't roll a Mo" : "Won New Year yut! Had two bowls of rice cake soup", "🧧");
     ON("uamTour", e => e.ok ? e.mate : null, () => "친구 해설 따라 우암사적공원 한 바퀴. 생각보다 재밌음", () => "Followed a friend's tour of Uam park. More fun than expected", "🏯");
