@@ -19,14 +19,17 @@ window.KRPG.onBuilt(K => {
     }
     if (i % 4 === 2) {
       const x = p.x - ax * 1.6, z = p.z - az * 1.6;
-      if (clear(x, z) && clear(x - ax * .9, z - az * .9)) { pots.push({ x, y: P.ground(K, x, z), z, yaw: p.yaw }); solids.push({ x: x - ax * .4, z: z - az * .4, yaw: p.yaw, hw: .4, hd: .95 }); }
+      if ([0,.75,1.45].every(t=>[-.32,0,.32].every(w=>clear(x-ax*t+az*w,z-az*t-ax*w)))) {
+        pots.push({x,y:P.ground(K,x,z),z,yaw:p.yaw});
+        solids.push({x:x-ax*.725,z:z-az*.725,yaw:p.yaw,hw:.33,hd:1.05});
+      }
     }
   });
   // 봉투 더미: 묶은 봉투 셋(납작한 공 + 매듭)
   const bagGeo = P.build(add => {
     for (const [x, z, s, h] of [[0, 0, .32, .5], [.42, .1, .27, .42], [.15, .4, .25, .38]]) {
-      add(new T.SphereGeometry(s, low ? 6 : 8, low ? 4 : 6).scale(1, h / (s * 2) * 1.6, 1).translate(x, h * .48, z), "#ffffff");
-      add(new T.ConeGeometry(.07, .14, 5).translate(x, h * .48 + h * .8, z), "#ffffff");
+      add(new T.SphereGeometry(s, low ? 6 : 8, low ? 4 : 6).scale(1, h / (s * 2), 1).translate(x, h * .5, z), "#ffffff");
+      add(new T.ConeGeometry(.07, .14, 5).translate(x, h + .035, z), "#ffffff");
     }
   });
   // 고무 대야 셋: 검정, 빨강 대야와 흙, 잎
@@ -34,9 +37,14 @@ window.KRPG.onBuilt(K => {
     [[0, "#26282a", .32], [-.75, "#a8322c", .28], [-1.45, "#26282a", .3]].forEach(([z, c, r], k) => {
       add(new T.CylinderGeometry(r, r * .82, .36, low ? 8 : 12, 1, true).translate(0, .18, z), c);
       add(new T.CylinderGeometry(r * .95, r * .95, .02, low ? 8 : 12).translate(0, .32, z), "#5a3f2a");
-      for (let j = 0; j < (low ? 2 : 4); j++) {
-        const a = j * 1.7 + k, d = r * .45;
-        add(new T.IcosahedronGeometry(.13 + (j % 2) * .04, 0).scale(1, .7, 1).translate(Math.cos(a) * d, .42, z + Math.sin(a) * d), k === 1 ? "#4f8a32" : "#5f9e3c");
+      add(new T.CylinderGeometry(r+.014,r+.014,.04,low?8:12,1,true).translate(0,.349,z),c);
+      const leaf=["#486533","#799542","#627d36","#8aa44c"];
+      for(let j=0;j<(low?5:10);j++){
+        const a=j*2.399+k*1.27, stem=.12+(j%3)*.036;
+        const d=r*(.25+.085*(j%5));
+        const blade=new T.OctahedronGeometry(1).scale(.056,stem,.022)
+          .rotateZ(-.55-.2*(j%4)).rotateY(-a);
+        add(blade.translate(Math.cos(a)*d,.36+stem*.49,z+Math.sin(a)*d),leaf[(j+k)%4]);
       }
     });
   });
@@ -60,6 +68,11 @@ window.KRPG.onBuilt(K => {
     mirrors.push({ cx: n.x, cz: n.z, x: at[0], y: P.ground(K, at[0], at[1]), z: at[1], yaw: Math.atan2(n.x - at[0], n.z - at[1]) });
   }
   const mirrorGeo = P.build(add => {
+    if(!low){
+      for(const y of [.65,.86,1.07,2.54])add(new T.CylinderGeometry(.054,.054,.088,8).translate(0,y,0),"#f5e5bd");
+      add(new T.CylinderGeometry(.108,.152,.17,8).translate(0,.085,0),"#85827a");
+      add(new T.TorusGeometry(.374,.026,5,20).translate(0,2.75,.35),"#f18835");
+    }
     add(new T.CylinderGeometry(.05, .05, 2.9, 6).translate(0, 1.45, 0), "#e2702a");
     P.box(add, .1, .1, .3, 0, 2.75, .12, "#e2702a");
     add(new T.CylinderGeometry(.4, .4, .08, low ? 10 : 16).rotateX(Math.PI / 2).translate(0, 2.75, .3), "#e2702a");
