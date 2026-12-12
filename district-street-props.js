@@ -56,7 +56,19 @@ window.KRPG.onBuilt(K => {
     P.box(add, 1.9, .1, .1, 0, 9.3, 0, "#8a8f92");
     for (const x of [-.8, 0, .8]) add(new T.CylinderGeometry(.05, .06, .16, 6).translate(x, 9.43, 0), "#e8e8e0");
     P.box(add, 1.2, .08, .08, 0, 8.4, 0, "#8a8f92");
-    P.box(add, .5, .3, .02, 0, 2.6, .16, "#f2d23a");
+    if(!low){
+      for(const y of [.3,1.56,2.36,3.74,6.84,8.37]){
+        const r=.198-y*.006;
+        add(new T.CylinderGeometry(r,r,.053,seg,1,true).translate(0,y,0),"#696f70");
+      }
+      add(new T.CylinderGeometry(.19,.198,.82,seg,1,true).translate(0,.93,0),"#454748");
+      for(let j=0;j<3;j++)
+        add(new T.CylinderGeometry(.199,.199,.115,seg,1,true).translate(0,.65+.25*j,0),"#d4ac39");
+      P.box(add,.18,.32,.14,.195,2.04,0,"#747979");
+      P.box(add,.14,.22,.02,.195,2.04,.075,"#a7acaa");
+      P.bar(add,[.19,2.2,0],[.15,6.88,0],.018,"#37393b",5);
+    }
+    P.box(add,.22,.3,.026,0,2.6,.18,"#f2d23a");
     if (transformer) {
       add(new T.CylinderGeometry(.3, .3, .9, seg).translate(0, 7.3, -.42), "#9aa1a4");
       add(new T.CylinderGeometry(.32, .32, .06, seg).translate(0, 7.78, -.42), "#7f8689");
@@ -85,6 +97,13 @@ window.KRPG.onBuilt(K => {
   const SHOPS = new Set(["restaurant", "cafe", "bar", "fast_food", "bakery", "convenience", "ice_cream", "pharmacy", "hairdresser", "copyshop"]);
   const BOARD = ["#c8402d", "#1f5f99", "#2f7d4f", "#e2b13c", "#2b2f33", "#f2efe6", "#7b4ba0", "#e07b25"];
   const boards = [];
+  // Keep the whole panel off the vehicle lane, including after the lateral jitter.
+  const roomForBoard=(x,z)=>[[0,0],[.31,0],[-.31,0],[0,.31],[0,-.31]].every(([dx,dz])=>{
+    const r=K.roadAt(x+dx,z+dz);
+    return !ROADS.has(r?.type) && P.free(K,x+dx,z+dz);
+  });
+  const spaced=(x,z)=>!boards.some(b=>Math.hypot(b.x-x,b.z-z)<2.4)
+    && !poles.some(p=>Math.hypot(p.x-x,p.z-z)<.8);
   for (const p of D.poi || []) {
     if (!SHOPS.has(p.t) || !p.c || !outside(p.c[0], p.c[1])) continue;
     const w = P.nearestWay(K, p.c[0], p.c[1], ["residential", "unclassified", "living_street", "tertiary", "secondary", "service", "footway", "pedestrian"]);
@@ -99,11 +118,41 @@ window.KRPG.onBuilt(K => {
     if (!at || boards.some(b => (b.x - at[0]) ** 2 + (b.z - at[1]) ** 2 < 2)) continue;
     const rnd = P.rng(p.c[0], p.c[1]), side = (rnd() - .5) * 2.4;
     const x = at[0] - oz * side, z = at[1] + ox * side;
-    if (!P.free(K, x, z)) continue;
+    if (!roomForBoard(x,z) || !spaced(x,z)) continue;
     boards.push({ x, y: P.ground(K, x, z), z, yaw: Math.atan2(-oz, ox) + (rnd() - .5) * .4, color: BOARD[Math.floor(rnd() * BOARD.length)] });
+  }
+  // Address-linked shops fill gaps between OSM POIs. Locations are estimates.
+  // Offset toward a jamb so that a sign does not sit in the middle of an entry.
+  for(const b of D.b){
+    if(b.district==null || !b.shops?.length || !Number.isInteger(b.front) || !outside(...b.c))continue;
+    const [x0,z0]=b.p[b.front]||[], [x1,z1]=b.p[(b.front+1)%b.p.length];
+    const length=Math.hypot(x1-x0,z1-z0);
+    if(!(length>5))continue;
+    const tx=(x1-x0)/length,tz=(z1-z0)/length;
+    const sign=(b.c[0]-x0)*tz-(b.c[1]-z0)*tx>0?-1:1;
+    const nx=tz*sign,nz=-tx*sign;
+    const rnd=P.rng(...b.c);
+    if(rnd()>.64)continue;
+    const name=b.shops.join(" ");
+    const food=/치킨|버거|삼겹|국수|마라|식당|피자|짬뽕|김밥|포차|곱창|분식|부대찌개|족발|떡볶이|닭|왕비성/.test(name);
+    const tint=food?"#a93826":/카페|커피|베이커리/.test(name)?"#554134":"#2f4848";
+    const first=rnd()<.5?.26:.74;
+    for(const f of [first,1-first]){
+      const x=x0+(x1-x0)*f+nx*.97,z=z0+(z1-z0)*f+nz*.97;
+      if(!roomForBoard(x,z) || !spaced(x,z))continue;
+      const way=P.nearestWay(K,x,z,["residential","unclassified","living_street","tertiary","service","pedestrian"]);
+      if(!way || way.d>14 || (way.px-x)*nx+(way.pz-z)*nz<=0)continue;
+      boards.push({x,z,y:P.ground(K,x,z),yaw:Math.atan2(-nz,nx)+(rnd()-.5)*.45,
+        color:tint,estimatedFor:b.osm,food});
+      break;
+    }
   }
   // A자 간판: 앞뒤 판(순백, 인스턴스 색) 두 장이 위에서 만나고, 가운데 흰 글자 칸 자리
   const boardGeo = P.build(add => {
+    if(!low){
+      P.bar(add,[-.305,.905,0],[.305,.905,0],.023,"#908778");
+      for(const x of [-.25,.25])P.box(add,.02,.02,.28,x,.27,0,"#736e65");
+    }
     for (const s of [-1, 1]) {
       const g = new T.BoxGeometry(.55, .9, .025); g.rotateX(s * .2); add(g.translate(0, .45, s * .1), "#ffffff");
       const panel = new T.PlaneGeometry(.42, .5); panel.rotateX(s * .2); if (s < 0) panel.rotateY(Math.PI);
