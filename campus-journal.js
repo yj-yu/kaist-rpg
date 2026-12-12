@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const bkyj = K.bakery?.state; if (bkyj?.n) out.push(["🥐", L("달빛제과 원정", "Bakery runs"), L(`${bkyj.n}번, 딸기 시루 ${bkyj.cake}번`, `${bkyj.n} runs, ${bkyj.cake} strawberry cakes`), null]);
       const krkj = K.karaoke?.state; if (krkj?.songs) out.push(["🎤", L("코인 노래방", "Coin karaoke"), L(`${krkj.songs}곡, 최고 ${krkj.best}점`, `${krkj.songs} songs, best ${krkj.best}`), null]);
       const hkkj = K.hike?.state; if (hkkj?.n) out.push(["⛰️", L("보문산 산행", "Bomunsan hikes"), L(`${hkkj.n}번, 정상 ${hkkj.top}번` + (hkkj.best ? `, 최단 ${hkkj.best}분` : ""), `${hkkj.n} tries, ${hkkj.top} summits` + (hkkj.best ? `, best ${hkkj.best} min` : "")), null]);
       const pngj = K.pingpong?.state; if (pngj?.n) out.push(["🏓", L("탁구", "Ping-pong"), L(`${pngj.n}판 ${pngj.w}승`, `${pngj.w} wins in ${pngj.n}`), null]);

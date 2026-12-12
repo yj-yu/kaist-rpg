@@ -41,6 +41,7 @@
     on("cupid", e => e.ok ? ["💘", `${K.specials?.info?.(e.a)?.name || "친구"}, ${K.specials?.info?.(e.b)?.name || "친구"} 둘을 이어 줬다.`, `Matched ${K.specials?.info?.(e.a)?.name || "a friend"} and ${K.specials?.info?.(e.b)?.name || "a friend"}.`] : null);
     on("plantGift", e => ["🌻", `직접 키운 해바라기를 ${K.specials?.info?.(e.id)?.name || "친구"}에게 선물했다.`, `Gave home-grown sunflowers to ${K.specials?.info?.(e.id)?.name || "a friend"}.`]);
     on("gukbapDone", e => ["🍲", e.score >= 3 ? "역전 국밥집 앞에 줄이 섰다. 사장님이 울었다." : "역전 국밥집에 단골이 돌아오기 시작했다.", e.score >= 3 ? "A line formed outside the station soup shop. The owner cried." : "Regulars started coming back to the station soup shop."]);
+    on("bakery", e => e.cake ? ["🍓", "은행동 달빛제과에서 딸기 시루 케이크를 샀다.", "Got the strawberry layer cake at Dalbit Bakery."] : null);
     on("karaoke", e => e.score >= 90 && e.fave?.length ? ["🎤", `노래방에서 ${e.score}점, 친구들이 떼창했다.`, `Scored ${e.score} at karaoke while friends sang along.`] : null);
     on("hike", e => e.ok ? ["⛰️", `보문산성 정상에 올랐다(${e.min}분).`, `Reached Bomunsan Fortress summit (${e.min} min).`] : null);
     on("fleaMarket", e => e.sold >= 4 ? ["🧺", `호수공원 플리마켓에서 ${e.sold}개를 팔았다.`, `Sold ${e.sold} items at the lake park flea market.`] : null);
