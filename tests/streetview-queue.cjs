@@ -120,6 +120,20 @@ test("recover summary-only and index-only images without converting vertical FOV
     assert.deepEqual(fs.readFileSync(path.join(folder,raw.file)),source);
     assert(!fs.existsSync(path.join(folder,'private-review','manifest.json')));
   }
+  // Re-running recovery must reuse all four private projections. A
+  // changed source must leave the old result intact and flag only that file.
+  const files=[wide,rest].flatMap(folder=>['','sections'].flatMap(section=>{
+    const file=path.join(folder,'private-review',section,meta);
+    return [file,file.slice(0,-5)];
+  }));
+  const snapshot=()=>files.map(file=>[fs.statSync(file,{bigint:true}).mtimeNs,fs.readFileSync(file)]);
+  const before=snapshot();
+  assert.deepEqual(reviewExisting(root,targets),output);
+  assert.deepEqual(snapshot(),before);
+  fs.appendFileSync(path.join(rest,raw.file),'fixture-change');
+  const changed=reviewExisting(root,targets).rows.find(r=>r.osm===target.osm);
+  assert.deepEqual(changed.captures.map(c=>c.state),['projected','check-source']);
+  assert.deepEqual(snapshot(),before);
   assert.equal(fs.readFileSync(index,'utf8'),JSON.stringify(raw)+'\n');
   assert.equal(fs.readFileSync(summary,'utf8'),JSON.stringify({shots:[vertical]}));
   assert(!fs.existsSync(path.join(rest,'summary.json')));
