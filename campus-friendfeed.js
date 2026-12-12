@@ -84,6 +84,7 @@
     ON("newYearSun", e => e.ids, () => "새해 첫 해 같이 봄. 소원 빌어 줬는데 딱 맞았다", () => "Watched the first sunrise of the year together. They wished for exactly the right thing", "🌅"),
     ON("hoodParty", e => e.ids, () => "친구 따라 동네 잔치 감. 할머니들이 계속 밥 더 주심", () => "Tagged along to a block party. The grandmas kept refilling my plate", "🏮"),
     ON("muralDone", e => e.ids, () => "골목 벽화 칠하러 감. 옷에 노란 물감 묻었는데 기분 좋음", () => "Helped paint an alley mural. Yellow paint on my clothes, zero regrets", "🎨"),
+    ON("parentsDay", e => e.mate ? [e.mate] : [], () => "어버이날 선물 친구가 같이 골라 줌. 엄마가 좋아하심", () => "A friend helped me pick a Parents' Day gift. Mom loved it", "💐"),
     ON("docentDone", e => e.ids, () => "친구 미술관 해설 들으러 감. 생각보다 말 잘해서 놀람", () => "Went to hear my friend's museum tour. Surprisingly good speaker", "🖼️"),
     ON("concertDone", e => e.ids, () => "호숫가 음악회 다녀옴. 아코디언 할아버지 팬 됨", () => "Went to a lakeside concert. Now a fan of the accordion grandpa", "🎻"),
     ON("auctionDone", e => e.ids, () => "친구 따라 노은 시장 사과 배달. 수레 무거움, 사과 맛있음", () => "Helped a friend haul apples at Noeun market. Heavy cart, great apples", "🍎"),
