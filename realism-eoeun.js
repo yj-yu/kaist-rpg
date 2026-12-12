@@ -1493,7 +1493,13 @@
         vsign(e,U(.14),4.98,8.36,'삼겹살','#dcd4e8','#be373e');
         for(const u of [5.09,7.14,8.86]){
           e.box(U(u),4.76,.63,.045,.045,.65,'#a29c95','metal');
-          e.box(U(u),4.7,.72,.36,.09,.18,'#dedbd0','metal');
+          // Estimate a dark housing and aim the diffuser back at the
+          // surveyed fascia. Keep these passive even in the night pass.
+          e.box(U(u),4.7,.72,.36,.09,.18,'#64605d','metal');
+          const lens=(x,d)=>e.at(U(u+x),4.692+.28*(d-.72),d);
+          e.c.face([lens(-.15,.56),lens(.15,.56),lens(.15,.72),lens(-.15,.72)],'#eee7d6','paint');
+          e.quad(...span(u-.18,u+.18),4.701,4.72,.725,'#b8b3a8','metal');
+          e.quad(...span(u-.104,u+.104),4.72,4.849,.035,'#665f59','metal');
         }
       }});
   // 어은로48번길 20, AszOxCY85Oo0EhfsUeXQDQ. The open side drive
@@ -1551,10 +1557,17 @@
         // Shallow folded fabric. Vary pleat depth rather than painting
         // alternating stripes across the glass. The hidden hem is estimated.
         const fold=i=>5.12+2.26*i/24;
-        const pleat=(i,y)=>P(fold(i),y,i%2?-.195:-.245);
+        const pleat=(i,y)=>{
+          const drop=(3.27-y)/3.1, fullness=Math.sin(i*Math.PI/24);
+          return P(fold(i)+.034*fullness*drop*Math.sin(i*.83),y,
+            -.221+(i%2?1:-1)*(.022+.012*drop)+.021*drop*Math.cos(i*.93));
+        };
+        // Shade the gathered header under the rail. The slight flare
+        // towards the hem and the spacing of the pleats are inferred.
         for(let i=0;i<24;i++){
-          e.c.face([pleat(i,.17),pleat(i+1,.17),pleat(i+1,3.27),pleat(i,3.27)],
-            i%2?'#a29c93':'#a6a097','paint');
+          const strip=(a,b,col)=>e.c.face([pleat(i,a),pleat(i+1,a),pleat(i+1,b),pleat(i,b)],col,'paint');
+          strip(.17,3.07,['#a19b92','#b0a99c','#999389','#a9a196'][i%4]);
+          strip(3.07,3.27,i%2?'#8c867f':'#817b73');
         }
         e.c.shopGlass?.([P(5.12,.17,.014),P(7.38,.17,.014),P(7.38,H,.014),P(5.12,H,.014)]);
         for(const u of [5.12,6.21,7.33])e.quad(...span(u,u+.042),0,H,.032,'#494442','metal');
@@ -1610,8 +1623,15 @@
         e.box(U(4.9),3.67,.13,.82,.24,.16,'#29272b','paint');
         e.sign('GLAD Eoeun',U(4.9),3.79,.68,.15,{paper:null,ink:'#f4eee6'},.15);
         // Circular projecting badge and shallow door canopy.
-        const center=U(2.51), disc=(a,r)=>e.at(center+r*Math.cos(a),4.17+r*Math.sin(a),.16);
-        for(let i=0;i<16;i++)e.c.face([disc(0,0),disc(i*Math.PI/8,.38),disc((i+1)*Math.PI/8,.38)],'#eee3db','paint');
+        // Return the projecting disk to the brickwork and wrap its rim.
+        // Radius follows the original badge. Metal thickness is estimated.
+        const center=U(2.51), disc=(i,r,d)=>e.at(center+r*Math.cos(i*Math.PI/8),4.17+r*Math.sin(i*Math.PI/8),d);
+        for(let i=0;i<16;i++){
+          const a=disc(i,.38,.16),b=disc(i+1,.38,.16);
+          e.c.face([disc(0,0,.16),a,b],'#eee3db','paint');
+          e.c.face([a,b,disc(i+1,.407,.16),disc(i,.407,.16)],'#754e40','metal');
+          e.c.face([disc(i,.407,.16),disc(i+1,.407,.16),disc(i+1,.407,0),disc(i,.407,0)],'#463c39','metal');
+        }
         e.sign('一点',center,4.23,.48,.28,{paper:null,ink:'#923b3f'},.17);
         e.sign('EAT-TEN',center,4,.39,.096,{paper:null,ink:'#493936'},.17);
         const [a,b]=span(.1,1.22);
