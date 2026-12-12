@@ -159,7 +159,7 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
     const [[x,z],[a,d]]=b.p, length=Math.hypot(x-a,z-d);
     const local=([u,y,v])=>[((u-a)*(x-a)+(v-d)*(z-d))/length,y,
       ((u-a)*(z-d)-(v-d)*(x-a))/length];
-    const noop=()=>{},floors=[],shopPanes=[];
+    const noop=()=>{},floors=[],shopPanes=[],fabric=[],rim=[];
     spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
       groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
       sign:noop,display:noop,
@@ -172,15 +172,29 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
         const [u,,offset]=local([x,y,z]);
         if(y<2.6 && Math.abs(offset)<.6)assert(u+w/2<=left+.01 || u-w/2>=right-.01);
       },
-      face(points){
+      face(points,color){
         assert(points.flat().every(Number.isFinite));
+        if(["#a19b92","#b0a99c","#999389","#a9a196","#8c867f","#817b73"].includes(color))
+          fabric.push(points.map(local));
+        if(color==="#463c39")rim.push(points.map(local));
         if(points.length!==4 || !points.every(p=>p[1]===0))return;
         const coords=points.map(local);
         if(Math.abs(coords[0][0]-left)<.001 && Math.abs(coords[1][0]-right)<.001)
           floors.push(Math.max(...coords.map(p=>Math.abs(p[2]))));
       }});
     assert(floors.some(v=>Math.abs(v-depth)<.001),String(osm));
+    if(osm===484476106){
+      assert.equal(rim.length,16);
+      for(const strip of rim)assert(Math.abs(Math.abs(strip[0][2]-strip[3][2])-.16)<1e-6);
+    }
     if(osm===484476107){
+      assert.equal(fabric.length,48);
+      for(let i=0;i<fabric.length;i+=2){
+        const [a,b,c,d]=fabric[i],header=fabric[i+1];
+        assert(a[0]<b[0] && d[0]<c[0]);
+        assert.deepEqual([d,c],[header[0],header[1]]);
+        assert(fabric[i].every(([u,,depth])=>u>5.11&&u<7.39&&Math.abs(depth)>.15));
+      }
       assert(shopPanes.some(p=>Math.abs(local(p[1])[2]-local(p[0])[2])>.75),"open door");
       assert(shopPanes.some(p=>Math.abs(local(p[1])[0]-local(p[0])[0])>2.2),"curtain glazing");
     }
@@ -191,7 +205,7 @@ test("Nongdae-ro 19 retains its two staggered sash heights and barred gate",()=>
   const id="4f2fc6d9-faa7-49ba-8845-474bbe8204ed";
   const b=city.b.find(b=>b.osm===id);
   const spec=window.KAIST_REALISM.gungEast["osm:"+id];
-  const panes=[],notices=[],bars=[];
+  const panes=[],notices=[],bars=[],returns=[];
   const noop=()=>{};
   spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
     groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,glazing:noop,
@@ -201,8 +215,14 @@ test("Nongdae-ro 19 retains its two staggered sash heights and barred gate",()=>
       if(finish!=="metal")return;
       const [[x,y,z],[a,,c],[,top]]=points;
       if(y===0 && top===3 && Math.hypot(a-x,c-z)<.04)bars.push(points);
+      if(color==="#766963")returns.push([y,top,Math.hypot(a-x,c-z)]);
     }});
   assert.deepEqual(panes.map(p=>p[0][1]),[3.89,8.18]);
+  assert.equal(returns.length,4);
+  for(const [y,top,depth] of returns){
+    assert(panes.some(p=>p[0][1]===y&&p[2][1]===top));
+    assert(Math.abs(depth-.097)<1e-6);
+  }
   assert.equal(bars.length,13);
   assert.equal(notices.length,2);
   assert(Math.abs(Math.hypot(notices[0][0]-notices[1][0],notices[0][1]-notices[1][1])-3.95)<1e-5);
