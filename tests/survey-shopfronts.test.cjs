@@ -1,0 +1,53 @@
+// Targeted regression checks for surveyed businesses and road clearance.
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
+const window={THREE:require("../three.min.js"),KaistRoadData:{planting:[],crossings:[],humps:[]}};
+for(const file of ["street-elevations","district-map","realism-district-kit","realism-eoeun","realism-gung-east"]){
+  vm.runInNewContext(fs.readFileSync(require.resolve("../"+file+".js"),"utf8"),{window});
+}
+const town=structuredClone(require("../content/districts/map.json"));
+const city=window.KaistDistrictMap(structuredClone(require("../campus.json")),town);
+const id="6bbe93e2-e5f0-4cfd-abd2-d8ee594d2b66";
+
+test("Rodeo 19 aligns with the adjacent frontage and leaves the surveyed street clear",()=>{
+  const matches=city.b.filter(b=>b.osm===id);
+  assert.equal(matches.length,1);
+  const b=matches[0];
+  assert.equal(b.style,"shop");
+  assert.equal(b.footprintSource,"streetview-estimate");
+  assert.equal(b.fl,window.KAIST_REALISM.gungEast["osm:"+id].floors);
+  const cam=require("./rodeo-cameras.cjs").find(v=>v.name==="rodeo-19");
+  const xs=b.p.map(p=>p[0]),zs=b.p.map(p=>p[1]);
+  assert(cam.z>Math.min(...zs)&&cam.z<Math.max(...zs));
+  const setback=cam.x-Math.max(...xs);
+  assert(setback>4.5&&setback<6.5);
+  for(const c of city.b){
+    if(c===b)continue;
+    const px=c.p.map(p=>p[0]),pz=c.p.map(p=>p[1]);
+    if(Math.min(...pz)>=Math.max(...zs)||Math.max(...pz)<=Math.min(...zs))continue;
+    assert(Math.max(...px)<=Math.min(...xs)||Math.min(...px)>=Math.max(...xs),String(c.osm));
+  }
+});
+
+test("Surveyed storefronts preserve separate tenants and residential entries",()=>{
+  const {gungEast,eoeun}=window.KAIST_REALISM;
+  for(const [key,labels] of [
+    [id,["OLIVE  YOUNG"]],["addr-3020012200104100012009070",["baskin","BR","robbins"]],
+    ["addr-3020012200104220005010918",["크라운","호프"]],
+    ["addr-3020012300101000013011586",["M   잡화","HANVIE"]],
+    [476612781,["GS25"]],[476612787,["MAMMOTH COFFEE","よしだ"]],[476612796,["아 람 빌"]]
+  ]){
+    const spec=(gungEast["osm:"+key]||eoeun["osm:"+key]);
+    const b=city.b.find(b=>b.osm===key);
+    const printed=[],displayed=[];
+    const noop=()=>{};
+    spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+      groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,face:noop,box:noop,cylinder:noop,
+      sign:s=>printed.push(s),display:(p,s)=>displayed.push(s),glazing:noop,shopGlass:noop});
+    for(const label of labels)assert(printed.includes(label),label);
+    if(key===476612796)assert.equal(displayed.length,0);
+    else assert(displayed.length>0,String(key));
+  }
+});
