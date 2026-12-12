@@ -74,3 +74,49 @@ test("Eoeun gym keeps the tall west windows above the covered walkway",()=>{
   assert.equal(panes.length,8*4);
   assert(panes.every(([x,y,z,w,h])=>y-h/2>2 && y+h/2<7));
 });
+
+test("apron grates follow both triangles, continuous slabs share vertices and gaps stay open",()=>{
+  const noop=()=>{},pen=new Proxy({createLinearGradient:()=>({addColorStop:noop})},
+    {get:(obj,name)=>obj[name]||noop});
+  const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
+  // Inspect only the apron buffer, before unrelated signs and street furniture are added.
+  const src=fs.readFileSync(require.resolve("../district-buildings.js"),"utf8");
+  vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {apron,chunk};'),env);
+  const build=depths=>{
+    const api=env.window.KaistDistrictBuildings({T:window.THREE,hAt:(x,z)=>.08*x*z+.12*z*z,
+      renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
+    api.apron({c:[5,0],elevation:{edge:0,apronDepths:depths}},[[0,0],[10,0],[10,5],[0,5]]);
+    return api.chunk(5,0);
+  };
+  const mesh=build([2,2,3.4,3,2]);
+  assert.equal(mesh.tile.filter(t=>t===24).length,15);
+  assert(mesh.index.every(i=>i>=0&&i<mesh.tile.length));
+  const drains=[];
+  for(let i=0;i<mesh.tile.length;i++)if(mesh.tile[i]===25){
+    const [x,y,z]=mesh.pos.slice(i*3,i*3+3);
+    drains.push([x,y,z]);
+    assert(mesh.uv.slice(2*i,2*i+2).every(v=>v>=-1e-8&&v<=1+1e-8));
+    // Independent barycentric check against the triangles actually submitted.
+    let found=false;
+    for(let k=0;k<mesh.index.length;k+=3){
+      const ids=mesh.index.slice(k,k+3);
+      if(ids.some(j=>mesh.tile[j]!==24))continue;
+      const [a,b,c]=ids.map(j=>mesh.pos.slice(j*3,j*3+3));
+      const cross=(a,b,c)=>(b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2]);
+      const p=[x,y,z],den=cross(a,b,c);
+      const u=cross(p,b,c)/den,v=cross(a,p,c)/den,w=1-u-v;
+      if(Math.min(u,v,w)<-1e-8)continue;
+      assert(Math.abs(y-u*a[1]-v*b[1]-w*c[1]-.004)<1e-7);
+      found=true;
+    }
+    assert(found);
+  }
+  assert(drains.length>4,"grate crosses the panel diagonal");
+  const split=build([2,2,0,2,2]);
+  assert.equal(split.tile.filter(t=>t===24).length,12);
+  assert(!split.tile.includes(25));
+  for(let k=0;k<split.index.length;k+=3){
+    const xs=split.index.slice(k,k+3).map(j=>split.pos[j*3]);
+    assert(Math.max(...xs)<=2.5||Math.min(...xs)>=7.5);
+  }
+});
