@@ -40,5 +40,11 @@ module.exports = async ({ browser, base, out }) => {
   await page.evaluate(() => document.querySelectorAll("dialog[open]").forEach(d => d.close()));
   await page.keyboard.press("KeyI"); await page.waitForSelector("#phone[open]");
   await page.keyboard.press("KeyI"); await page.waitForFunction(() => !document.querySelector("#phone[open]"));
+  // 안 읽은 문자 알림 숫자
+  await page.evaluate(() => { KRPG.specials.open("oracle"); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
+  await page.waitForFunction(() => KRPG.texts.send("oracle", "chat", 1), null, { timeout: 10000 });
+  await page.evaluate(() => KRPG.phone.open());
+  await page.waitForSelector('#phone[open] button[data-app="texts"] i.badge');
+  await page.waitForFunction(() => document.getElementById("hx-phone")?.classList.contains("dot"), null, { timeout: 6000 });
   if (errs.length) throw Error("errors: " + errs.join(" | "));
 };

@@ -80,6 +80,49 @@
     {"k": "go", "to": "station-market", "after": 17, "g": "저녁 5시 뒤 대전역 가기", "ge": "Go to Daejeon Station after 5 PM", "t": "칼국수집 긴 탁자에 다섯 자리가 차려져 있다. 과일 상자, 톱니 열쇠고리, 알람 시계, 그리고 편지의 선배. 네 사람이 사진을 돌려 보며 동시에 말한다. \"이 후배 덕분이야.\"", "te": "Five places are set at the long table in the kalguksu shop. A box of apples, a gear keychain, an alarm clock, and the letter writer. The four pass the photo around and say at once: \"All thanks to this junior.\"", "opts": [["다섯 번째 자리에 앉기", "Take the fifth seat", "\"너도 이제 우리 기수야. 다음 이십 년 약속에 너도 껴.\"", "\"You're one of our year now. You're in on the next twenty-year promise.\""], ["사진을 한 장 더 찍어 주기", "Take a new photo for them", "새 사진 속 네 사람은 하나도 젖지 않았는데 그때처럼 웃는다. 선배가 그 사진을 너에게 준다. '다음 후배를 위해.'", "In the new photo nobody is soaked, but they laugh exactly the same. The senior hands it to you: 'For the next junior.'"]]},
     {"k": "home", "g": "KAIST로 돌아오기", "ge": "Return to KAIST", "t": "막차 창밖으로 도시 불빛이 흐른다. 이 도시 곳곳에 이제 아는 얼굴이 있다.", "te": "City lights stream past the last bus window. There are familiar faces all over this city now."},
     {"k": "visit", "code": "E14", "g": "본관 앞 깡통에 새 편지 넣기", "ge": "Put a new letter in the tin at the Main Building", "t": "깡통에 사진과 함께 네 편지를 넣는다. '이 편지를 찾은 후배에게. 길을 잃어도 괜찮아. 이 학교와 이 도시엔 너를 기억해 줄 사람이 생길 거야.'", "te": "You put the photo in the tin with a letter of your own: 'To the junior who finds this. It's okay to get lost. In this school and this city, people who'll remember you are waiting.'"}
-   ], "xp": 500, "won": 25000}
+   ], "xp": 500, "won": 25000},
+  {"id": "c13", "lv": 13, "ic": "🥫", "n": "깡통 속 답장", "en": "A Reply in the Tin", "act": 3,
+   "intro": "본관 앞 깡통이 가벼워진 것 같다. 누군가 네 편지를 읽었다.", "introEn": "The tin outside the Main Building feels lighter. Someone has read your letter.",
+   "steps": [
+    {"k": "visit", "code": "E14", "g": "본관 앞 깡통 열어 보기", "ge": "Open the tin at the Main Building (E14)", "t": "네 편지 대신 노란 쪽지 한 장. '편지 잘 받았어요. 저도 길을 잃는 중이에요. 새내기 드림.' 글씨가 지도처럼 삐뚤빼뚤하다.", "te": "Instead of your letter, a yellow note: 'Got your letter. I'm getting lost too. From a freshman.' The handwriting wobbles like a hand-drawn map."},
+    {"k": "talk", "npc": "freshman", "g": "새내기 하람 찾아 이야기하기", "ge": "Find Haram the freshman and talk", "t": "하람이 얼굴이 빨개진다. \"그거 제가 썼어요. 선배 편지 읽고 울었어요. 저도 그 길 걸어 봐도 돼요?\"", "te": "Haram turns red. \"I wrote that. I cried reading your letter. Can I walk that path too?\""},
+    {"k": "ev", "ev": "mentee", "n": 1, "g": "하람의 고민 하나 들어 주기(특수 인물 창)", "ge": "Hear one of Haram's worries (special person window)", "t": "고민을 털어놓고 나니 하람이 말한다. \"편지 속 선배들도 이렇게 서로 들어 줬겠죠?\" 이제 네가 그 선배다.", "te": "After sharing a worry, Haram says, \"The seniors in the letters listened to each other like this, right?\" Now you're that senior."}
+   ], "xp": 400, "won": 15000},
+  {"id": "c14", "lv": 14, "ic": "♨️", "n": "다시 걷는 첫 길", "en": "Walking the First Path Again", "act": 3,
+   "intro": "편지의 첫 길은 학교 밖, 유성의 따뜻한 물이었다. 이번엔 누군가와 함께 걸어 보자.", "introEn": "The letter's first path led off campus to Yuseong's warm water. This time, walk it with someone.",
+   "steps": [
+    {"k": "ev", "ev": "escort", "n": 1, "g": "친구와 같이 걷기(특수 인물 창 🚶)", "ge": "Walk with a friend (special person window 🚶)", "t": "같이 걷던 친구가 묻는다. \"편지 이야기, 하람이 말고 나한테도 해 줄래?\" 이야기가 한 사람씩 번져 간다.", "te": "Your walking companion asks, \"Will you tell me the letter story too, not just Haram?\" The story spreads one person at a time."},
+    {"k": "go", "to": "yuseong-center", "g": "유성 도심 족욕터 가기", "ge": "Go to the foot bath in Central Yuseong", "t": "족욕터 난간에 오래된 낙서. '선배들 다녀감, 다음 후배도 발 담그고 가.' 그 아래 네 이름을 작게 적는다.", "te": "Old graffiti on the foot-bath railing: 'The seniors were here. Next junior, soak your feet too.' You write your name small beneath it.", "opts": [["하람에게 사진 보내기", "Send Haram a photo", "\"우와, 저도 꼭 갈게요! 발 시린 날에요.\"", "\"Wow, I'll go for sure! On a cold-feet day.\""], ["발을 오래 담그기", "Soak your feet a long time", "발끝부터 따뜻해진다. 편지 속 선배가 왜 여기서 마음을 정했는지 알 것 같다.", "Warmth climbs from your toes. You see why the letter writer made up their mind here."]]},
+    {"k": "home", "g": "KAIST로 돌아오기", "ge": "Return to KAIST", "t": "돌아오는 버스에서 하람의 문자. '선배, 다음 길은 어디예요?'", "te": "A text from Haram on the bus back: 'Where's the next path?'"}
+   ], "xp": 420, "won": 16000},
+  {"id": "c15", "lv": 15, "ic": "🗼", "n": "한빛탑의 밤", "en": "Night at Hanbit Tower", "act": 3,
+   "intro": "편지 속 선배는 백한 번째 밤 한빛탑을 보며 다시 시작했다. 이번엔 혼자가 아니게 가자.", "introEn": "The letter writer started over watching Hanbit Tower on the hundred-and-first night. This time, don't go alone.",
+   "steps": [
+    {"k": "ev", "ev": "gathering", "n": 1, "g": "친구들과 모임 열기(휴대폰 🍻)", "ge": "Hold a gathering with friends (phone 🍻)", "t": "모임 끝무렵 누군가 말한다. \"한빛탑 야경 보러 갈 사람?\" 손이 여럿 올라간다.", "te": "As the gathering winds down someone asks, \"Who's up for the Hanbit Tower night view?\" Several hands go up."},
+    {"k": "go", "to": "doryong-sinseong", "after": 19, "g": "저녁 7시 뒤 한빛탑 가기", "ge": "Go to Hanbit Tower after 7 PM", "t": "탑의 불빛이 바뀔 때마다 다들 소원을 하나씩 말한다. 네 차례가 오자 말한다. \"다음 후배가 덜 헤맸으면.\"", "te": "Each time the tower lights change, someone makes a wish. On your turn you say, \"I hope the next junior gets a little less lost.\""},
+    {"k": "home", "g": "KAIST로 돌아오기", "ge": "Return to KAIST", "t": "버스 창에 비친 얼굴이 웃고 있다. 실패한 밤도 이렇게 끝날 수 있다.", "te": "The face reflected in the bus window is smiling. Even failed nights can end like this."}
+   ], "xp": 440, "won": 17000},
+  {"id": "c16", "lv": 16, "ic": "🆘", "n": "도시가 부르는 소리", "en": "The City Calls", "act": 3,
+   "intro": "편지 속 선배들은 서로 부르면 달려갔다고 했다. 이제 너를 부르는 사람들이 있다.", "introEn": "The letter's seniors ran to each other when called. Now there are people who call you.",
+   "steps": [
+    {"k": "ev", "ev": "sosDone", "n": 1, "g": "친구의 SOS에 한 번 달려가기(버스나 택시)", "ge": "Answer one friend's SOS (bus or taxi)", "t": "숨을 몰아쉬며 도착하자 친구가 웃는다. \"진짜 왔네. 편지 속 사람들 같다.\"", "te": "You arrive out of breath and your friend laughs. \"You actually came. Just like the people in the letters.\""},
+    {"k": "ev", "ev": "noteDelivered", "n": 2, "g": "쪽지 심부름 두 번 하기(특수 인물과 이야기)", "ge": "Deliver two notes between friends (talk to special people)", "t": "쪽지를 나르다 보니 알겠다. 편지는 결국 사람 사이를 걷는 일이다.", "te": "Carrying notes, you realize: letters are just a way of walking between people."},
+    {"k": "talk", "npc": "returner", "g": "반납함 지기에게 이야기 전하기", "ge": "Tell the book drop keeper", "t": "반납함 지기가 서랍에서 새 봉투 다발을 꺼낸다. \"요즘 반납함에 편지가 자꾸 들어와. 다 '후배에게'야. 네가 시작한 거지?\"", "te": "The keeper pulls a bundle of new envelopes from a drawer. \"Letters keep turning up in the book drop. All 'to a junior.' You started this, didn't you?\""}
+   ], "xp": 460, "won": 18000},
+  {"id": "c17", "lv": 17, "ic": "🏮", "n": "원도심 골목의 카드", "en": "Cards in the Old Downtown", "act": 3,
+   "intro": "봉투 하나에 '은행동 골목 보드게임 카페, 금요일'이라고 적혀 있다. 누가 누구를 기다리는 걸까.", "introEn": "One envelope reads 'Board game cafe, Eunhaeng-dong alley, Friday.' Who's waiting for whom?",
+   "steps": [
+    {"k": "go", "to": "daeheung-eunhaeng-seonhwa", "g": "원도심 은행동 가기", "ge": "Go to Eunhaeng-dong downtown", "t": "카페 주인이 낡은 카드 한 벌을 내민다. \"이십 년 전 학생들이 맡기고 간 거야. 한판 해야 돌려준대.\" 카드마다 편지의 그 글씨체.", "te": "The owner hands you an old deck. \"Students left this twenty years ago. They said it's returned only after a game.\" Every card bears the letter's handwriting."},
+    {"k": "ev", "ev": "cardDuel", "n": 1, "g": "누구와든 인물 카드 한판(특수 인물 창 🃏)", "ge": "Play one card duel with anyone (special person window 🃏)", "t": "이기든 지든 카드를 섞는 손이 즐겁다. 편지 속 선배들도 시험 전날 이랬겠지.", "te": "Win or lose, shuffling feels good. The letter's seniors probably did this the night before exams."},
+    {"k": "talk", "npc": "freshman", "g": "하람에게 카드 이야기 하기", "ge": "Tell Haram about the cards", "t": "하람이 카드 한 장을 집어 든다. 뒷면에 '이 카드를 뽑은 후배에게: 너는 혼자가 아니야.' 하람이 그 카드를 지갑에 넣는다.", "te": "Haram picks a card. On the back: 'To the junior who draws this: you're not alone.' Haram tucks it into their wallet."}
+   ], "xp": 480, "won": 19000},
+  {"id": "c18", "lv": 18, "ic": "📮", "n": "다음 편지", "en": "The Next Letter", "act": 3,
+   "intro": "이번엔 네가 편지를 쓸 차례다. 하지만 그 전에 처음 편지가 나온 곳들을 한 번 더 들르자.", "introEn": "This time it's your turn to write. But first, visit once more the places where the first letter began.",
+   "steps": [
+    {"k": "visit", "code": "E9", "g": "학술문화관 창가 자리 가기", "ge": "Go to the window seat in the library (E9)", "t": "책상 밑 새김 옆에 누군가 새로 적었다. '찾았다. 하람.' 그 옆에 네 이름을 더한다.", "te": "Beside the old carving someone has added: 'Found it. Haram.' You add your name next to it."},
+    {"k": "go", "to": "station-market", "after": 17, "g": "저녁 5시 뒤 대전역 칼국수집 가기", "ge": "Go to the kalguksu shop at Daejeon Station after 5 PM", "t": "긴 탁자에 이번엔 자리가 더 많다. 선배들, 시내 이웃들, 캠퍼스 친구들, 그리고 하람. 편지의 선배가 잔을 든다. \"다음 이십 년도 부탁해.\"", "te": "This time the long table has more seats: the seniors, city neighbors, campus friends, and Haram. The letter writer raises a glass: \"Take care of the next twenty years too.\"", "opts": [["하람에게 깡통 열쇠 건네기", "Hand Haram the key to the tin", "하람이 열쇠를 두 손으로 받는다. \"제가 다음 후배를 찾을게요.\"", "Haram takes the key with both hands. \"I'll find the next junior.\""], ["모두에게 편지 한 장씩 부탁하기", "Ask everyone to write one letter", "냅킨 위에 열두 장의 편지가 쌓인다. 깡통이 모자랄 것 같다.", "Twelve letters pile up on napkins. The tin won't be big enough."]]},
+    {"k": "home", "g": "KAIST로 돌아오기", "ge": "Return to KAIST", "t": "막차에서 하람이 졸다가 네 어깨에 기댄다. 창밖 도시엔 아는 불빛이 많다.", "te": "On the last bus Haram dozes off against your shoulder. Outside, the city is full of lights you know."},
+    {"k": "visit", "code": "E14", "g": "본관 앞 깡통에 편지 묶음 넣기", "ge": "Put the bundle of letters in the tin at the Main Building", "t": "깡통이 편지로 가득 찬다. 맨 위에 네 편지. '이 편지를 찾은 후배에게. 너를 기다리는 사람이 이렇게 많아.'", "te": "The tin fills with letters. Yours sits on top: 'To the junior who finds this. Look how many people are waiting for you.'"}
+   ], "xp": 600, "won": 30000}
  ]
 }

@@ -34,6 +34,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 | `campus-prop-night.js` | 밤(`K.liveEnvironment.night`)에만 자판기 진열창, 쉼터 등줄과 안내판 뒷불, 바닥 불빛. 빛 안 받는 재질이라 광원 추가 없음, 밤에만 그리기 호출 3번 |
 | `campus-entrance-planters.js` | 교내 건물 출입구(K.interiors 입구, 보행로가 벽에서 끝나는 점) 양옆 화분 약 290개. 꽃 색은 게임 달의 계절, 겨울은 관목만. 그리기 호출 1번 |
 | `campus-map-boards.js` | campus.json으로 그린 캠퍼스 안내도 게시판 17곳(버스 쉼터 옆, E14, E9, N11, W2 앞), 판마다 현 위치 점. 캔버스 한 장, 그리기 호출 1번 |
+| `daejeon-map-layer.js` | M 키 큰 지도를 대전 시내 전체로: 바탕 그림 칸 `content/daejeon/map/`(16, 4 m/px, `tools/build_daejeon_mapraster.py`), 2.2 m/px 안쪽은 시내 타일 JSON 직접 그림, 구, 동네, 역, 명소 이름, 장소 검색(`map/search.json`, 검색창에 처음 칠 때 받음). 타일, green, 건축물대장 이름, 가게가 바뀌면 도구를 다시 돌린다. `?citymap=off` |
 | `campus-scooters-parcels.js` | 자전거 주차 점 옆과 출입구 근처 공유 킥보드 62대(지어낸 색, 상표 없음), 기숙사 출입구 옆 택배 상자 더미. 그리기 호출 2번 |
 | `campus-festival-dressing.js` | 축제 기간(`K.festival.active()`)에만 축제 자리 둘레 천막 셋, 깃발 줄, 축제별 덧붙임(눈사람, 간식 상자, 수박). 끝나면 치움. 그리기 호출 1번 |
 | `campus-flagpoles.js` | 본관(E14) 앞 게양대 셋(가운데 태극기, 양옆 KAIST 깃발). 깃발은 150m 안에서 K.wind 따라 물결. 그리기 호출 2번 |

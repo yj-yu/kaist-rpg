@@ -13,7 +13,7 @@ module.exports = async ({ browser, base, out }) => {
   if (await page.evaluate(() => KRPG.legends.here) === "hoop") throw Error("hoop at noon");
   await page.evaluate(() => KRPG.clock.setTime(22, 30));
   await page.waitForFunction(() => KRPG.legends.here === "hoop", null, { timeout: 5000 });
-  await page.evaluate(() => { KRPG.specials.state.q.ghostclub = 0; });
+  await page.evaluate(() => { KRPG.specials.state.q.ghostclub = 0; const n = KRPG.life?.state?.n; if (n) for (const k in n) n[k] = 80; });
   const xp0 = await page.evaluate(() => KRPG.rpg.state.xp);
   await page.evaluate(() => { KRPG.closeCard(); KRPG.emit("act"); });
   await page.waitForSelector("#legends[open] .opts button");

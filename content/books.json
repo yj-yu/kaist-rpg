@@ -1,0 +1,674 @@
+[
+ {
+  "id": "gradcalc",
+  "ic": "📘",
+  "n": [
+   "대학원생을 위한 미적분 다시 보기",
+   "Calculus Again, for Grad Students"
+  ],
+  "a": [
+   "한서윤 엮음",
+   "ed. Han Seoyun"
+  ],
+  "k": "int",
+  "fan": "ta",
+  "ch": [
+   [
+    "1장은 극한이다. 마감도 극한이다. 저자는 이 둘이 같은 개념이라고 주장한다.",
+    "Chapter 1 is limits. Deadlines are also limits. The author insists these are the same concept."
+   ],
+   [
+    "연습문제 옆에 앞사람이 연필로 써 둔 풀이가 있다. 틀렸다. 조금 기쁘다.",
+    "Next to an exercise, a previous borrower penciled in a solution. It's wrong. You feel a little glad."
+   ],
+   [
+    "마지막 장 제목은 '적분은 결국 쌓는 것'. 덮고 나니 오늘 하루도 조금 쌓인 것 같다.",
+    "The last chapter is titled 'Integration Is Just Piling Up'. Closing it, today feels a little piled up too."
+   ]
+  ]
+ },
+ {
+  "id": "goosebio",
+  "ic": "🪿",
+  "n": [
+   "거위는 왜 화가 났는가",
+   "Why Is the Goose Angry"
+  ],
+  "a": [
+   "오리온 지음",
+   "by Orion"
+  ],
+  "k": "art",
+  "fan": "goose",
+  "ch": [
+   [
+    "서문: 거위는 화난 게 아니다. 원래 표정이 그렇다. 첫 문장부터 반박당한 기분이다.",
+    "Preface: the goose isn't angry. That's just its face. You feel refuted by the first sentence."
+   ],
+   [
+    "거위가 사람을 쫓는 이유 열두 가지. 일곱 번째는 '그냥'이다.",
+    "Twelve reasons geese chase people. Number seven is 'just because'."
+   ],
+   [
+    "마지막 사진 속 거위가 카메라를 노려본다. 책을 덮어도 눈이 마주친 기분이 남는다.",
+    "In the last photo a goose glares at the camera. Even with the book closed, you still feel watched."
+   ]
+  ]
+ },
+ {
+  "id": "shuttlemap",
+  "ic": "🚌",
+  "n": [
+   "노선도로 읽는 도시",
+   "Reading a City by Its Route Maps"
+  ],
+  "a": [
+   "문지혜 지음",
+   "by Moon Jihye"
+  ],
+  "k": "str",
+  "fan": "olev",
+  "ch": [
+   [
+    "버스 노선은 도시의 혈관이라고 한다. 그럼 막차는 뭘까. 각주에 '수면'이라고 적혀 있다.",
+    "Bus routes are a city's blood vessels. Then what's the last bus? A footnote says 'sleep'."
+   ],
+   [
+    "유성에서 대전역까지 노선이 꺾이는 이유가 옛 시장 자리 때문이라는 설명이 나온다.",
+    "It explains a route bends between Yuseong and Daejeon Station because of where an old market used to be."
+   ],
+   [
+    "다 읽고 나니 버스 번호가 숫자가 아니라 동네 이름처럼 보인다.",
+    "Finished. Bus numbers now look less like numbers and more like neighborhood names."
+   ]
+  ]
+ },
+ {
+  "id": "startup17",
+  "ic": "🚀",
+  "n": [
+   "망한 창업 열여섯 번의 기록",
+   "Sixteen Startups That Failed"
+  ],
+  "a": [
+   "익명 지음",
+   "Anonymous"
+  ],
+  "k": "cha",
+  "fan": "pivot",
+  "ch": [
+   [
+    "첫 창업은 기숙사 빨래 알림 앱이었다. 빨래보다 알림이 먼저 지쳤다.",
+    "The first startup was a dorm laundry alert app. The alerts got tired before the laundry did."
+   ],
+   [
+    "아홉 번째 창업 장의 제목은 '이번엔 진짜다'. 열 번째 장 제목도 같다.",
+    "Chapter nine is titled 'This Time It's Real'. So is chapter ten."
+   ],
+   [
+    "맺음말: 열일곱 번째를 준비 중이다. 책 뒤표지에 누가 '화이팅'이라고 적어 두었다.",
+    "Afterword: preparing number seventeen. Someone wrote 'you got this' on the back cover."
+   ]
+  ]
+ },
+ {
+  "id": "nightsky",
+  "ic": "🌌",
+  "n": [
+   "도시에서 별 찾기",
+   "Finding Stars in a City"
+  ],
+  "a": [
+   "강별 지음",
+   "by Kang Byeol"
+  ],
+  "k": "art",
+  "fan": "stargazer",
+  "ch": [
+   [
+    "가로등 불빛 아래서도 보이는 별 다섯 개가 나온다. 그중 하나는 사실 비행기라고 한다.",
+    "It lists five stars you can see even under streetlights. One of them turns out to be a plane."
+   ],
+   [
+    "눈이 어둠에 익는 데 20분이 걸린다. 휴대폰을 한 번 보면 처음부터 다시다.",
+    "Eyes need 20 minutes to adjust to the dark. One glance at your phone and you start over."
+   ],
+   [
+    "마지막 장은 별자리 그림 대신 빈 페이지다. '오늘 밤 직접 그려 보세요.'",
+    "The last chapter is a blank page instead of a star map. 'Draw tonight's sky yourself.'"
+   ]
+  ]
+ },
+ {
+  "id": "bikefix",
+  "ic": "🔧",
+  "n": [
+   "자전거는 스스로 고칠 수 있다",
+   "You Can Fix Your Own Bike"
+  ],
+  "a": [
+   "바퀴살 편집부",
+   "Spokes Editorial"
+  ],
+  "k": "str",
+  "fan": "fixer",
+  "ch": [
+   [
+    "체인이 빠졌을 때는 당황하지 말고 장갑부터. 이미 손이 까맣다면 그냥 계속하면 된다.",
+    "When the chain slips, stay calm and put on gloves. If your hands are already black, just keep going."
+   ],
+   [
+    "펑크 난 튜브를 물에 담그면 거품이 나는 곳이 구멍이다. 인생도 그렇게 찾으면 좋겠다.",
+    "Dunk a flat tube in water and the bubbles show the hole. Wish life worked like that."
+   ],
+   [
+    "부록: 캠퍼스 거치대에 1년 넘게 묶인 자전거 관찰기. 그들도 언젠가 달릴 것이다.",
+    "Appendix: notes on bikes locked to campus racks for over a year. They too will ride again someday."
+   ]
+  ]
+ },
+ {
+  "id": "catdiary",
+  "ic": "🐈",
+  "n": [
+   "캠퍼스 고양이 관찰 일지",
+   "Campus Cat Field Notes"
+  ],
+  "a": [
+   "집사 모임 엮음",
+   "ed. Butler Society"
+  ],
+  "k": "art",
+  "fan": "catkeeper",
+  "ch": [
+   [
+    "고양이마다 출근 시간이 있다. 치즈는 9시, 고등어는 점심 뒤, 삼색이는 기분 따라.",
+    "Each cat has a shift. Cheese at 9, Mackerel after lunch, Calico whenever it feels like it."
+   ],
+   [
+    "고양이가 노트북 위에 앉는 건 따뜻해서가 아니라 관심 때문이라는 학설이 소개된다. 둘 다라고 생각한다.",
+    "It cites a theory that cats sit on laptops for attention, not warmth. You suspect both."
+   ],
+   [
+    "마지막 쪽에 사진 대신 털 한 가닥이 끼워져 있다. 누구 털인지는 모른다.",
+    "Instead of a photo, a single cat hair is pressed into the last page. Nobody knows whose."
+   ]
+  ]
+ },
+ {
+  "id": "labsafe",
+  "ic": "🥽",
+  "n": [
+   "안전 고글을 쓰는 서른 가지 이유",
+   "Thirty Reasons to Wear Safety Goggles"
+  ],
+  "a": [
+   "연구실 안전 연구회",
+   "Lab Safety Circle"
+  ],
+  "k": "int",
+  "fan": "safety",
+  "ch": [
+   [
+    "첫 번째 이유는 눈이 두 개뿐이라서. 설득력이 너무 강해서 더 읽을 필요가 없을 것 같다.",
+    "Reason one: you only have two eyes. So convincing you almost stop reading."
+   ],
+   [
+    "열다섯 번째 이유는 '고글 쓴 사진이 의외로 잘 나온다'. 저자도 지쳤나 보다.",
+    "Reason fifteen: 'you look surprisingly good in goggles'. The author may be tired."
+   ],
+   [
+    "서른 번째 이유 아래 작은 글씨: '이 책을 끝까지 읽은 당신은 이미 안전한 사람입니다.'",
+    "Under reason thirty, in small print: 'If you read this far, you're already a safe person.'"
+   ]
+  ]
+ },
+ {
+  "id": "coffeelab",
+  "ic": "☕",
+  "n": [
+   "원두의 과학, 실험실의 커피",
+   "Bean Science, Lab Coffee"
+  ],
+  "a": [
+   "박로스팅 지음",
+   "by Park Roasting"
+  ],
+  "k": "cha",
+  "fan": "barista",
+  "ch": [
+   [
+    "물 온도 92도와 96도의 차이를 실험한 표가 나온다. 표본 수가 저자 한 명이다.",
+    "A table compares water at 92 and 96 degrees. Sample size: the author."
+   ],
+   [
+    "연구실 커피 머신 청소 주기는 '누군가 참다 참다 할 때'라는 조사 결과가 실렸다.",
+    "A survey finds lab coffee machines get cleaned 'when someone finally can't stand it'."
+   ],
+   [
+    "마지막 장은 커피를 줄이는 법. 페이지 모서리에 커피 얼룩이 있다.",
+    "The last chapter is about cutting back on coffee. There's a coffee stain on the corner."
+   ]
+  ]
+ },
+ {
+  "id": "swimbook",
+  "ic": "🏊",
+  "n": [
+   "물에 뜨는 법부터",
+   "Start by Floating"
+  ],
+  "a": [
+   "물결 지음",
+   "by Mulgyeol"
+  ],
+  "k": "str",
+  "fan": "swimmer",
+  "ch": [
+   [
+    "물에 뜨려면 힘을 빼야 한다. 힘을 빼려고 힘을 주게 된다.",
+    "To float, you have to relax. You end up trying hard to relax."
+   ],
+   [
+    "호흡 연습 장. 읽는 동안 나도 모르게 숨을 참고 있었다.",
+    "The breathing chapter. You catch yourself holding your breath while reading."
+   ],
+   [
+    "'물은 당신을 밀어내지 않는다.' 이 문장에 누가 밑줄을 세 번 그었다.",
+    "'Water doesn't push you away.' Someone underlined this three times."
+   ]
+  ]
+ },
+ {
+  "id": "ghostlib",
+  "ic": "👻",
+  "n": [
+   "도서관 서가의 소문들",
+   "Rumors of the Library Stacks"
+  ],
+  "a": [
+   "괴담 동아리 엮음",
+   "ed. Ghost Story Club"
+  ],
+  "k": "art",
+  "fan": "ghostclub",
+  "ch": [
+   [
+    "밤 11시에 4층 서가 끝에 가면 책이 한 권 튀어나와 있다고 한다. 정리 담당이 바빴던 걸 수도 있다.",
+    "At 11 p.m., a book supposedly sticks out at the end of the 4th-floor stacks. Or the shelver was busy."
+   ],
+   [
+    "반납함에서 들리는 소리 이야기. 대부분 책 떨어지는 소리라고 결론 낸다. 대부분.",
+    "A story about sounds from the book drop. It concludes it's mostly books falling. Mostly."
+   ],
+   [
+    "마지막 괴담: 이 책을 다 읽으면 반납 기한이 하루 줄어든다. 확인해 보니 그대로다. 다행이다.",
+    "Final tale: finish this book and your due date shrinks by a day. You check. It didn't. Phew."
+   ]
+  ]
+ },
+ {
+  "id": "filmbook",
+  "ic": "📷",
+  "n": [
+   "서른여섯 장의 인내",
+   "Thirty-Six Frames of Patience"
+  ],
+  "a": [
+   "노출계 지음",
+   "by Light Meter"
+  ],
+  "k": "art",
+  "fan": "photog",
+  "ch": [
+   [
+    "필름은 서른여섯 장. 그래서 한 장 찍기 전에 세 번 생각하게 된다고 한다.",
+    "A roll has thirty-six frames. So you think three times before each shot, it says."
+   ],
+   [
+    "현상소에서 사진을 찾는 날의 설렘이 두 쪽에 걸쳐 나온다. 반은 흔들린 사진이다.",
+    "Two pages on the thrill of picking up prints. Half of them are blurry."
+   ],
+   [
+    "마지막 사진은 초점이 나갔지만 웃는 얼굴이다. 캡션은 '그래도 이게 제일 좋아.'",
+    "The last photo is out of focus, but it's a smile. Caption: 'Still my favorite.'"
+   ]
+  ]
+ },
+ {
+  "id": "stagebook",
+  "ic": "🎭",
+  "n": [
+   "무대 뒤에서 보낸 백 번의 공연",
+   "A Hundred Shows from Backstage"
+  ],
+  "a": [
+   "어둠속 편집부",
+   "Backstage Editorial"
+  ],
+  "k": "cha",
+  "fan": "stagehand",
+  "ch": [
+   [
+    "조명이 꺼지면 무대 감독이 일하기 시작한다. 관객은 그때 박수를 친다.",
+    "When the lights go out, the stage manager gets to work. That's when the audience claps."
+   ],
+   [
+    "가장 많이 쓴 무전 문장은 '잠깐만요'. 두 번째는 '괜찮아요, 계속 가요'.",
+    "The most used radio line is 'hold on'. Second is 'it's fine, keep going'."
+   ],
+   [
+    "커튼콜 사진에 무대 감독은 없다. 대신 사진 오른쪽 끝에 손 하나가 보인다.",
+    "The stage manager isn't in the curtain call photo. But a hand peeks in at the right edge."
+   ]
+  ]
+ },
+ {
+  "id": "orbit",
+  "ic": "🛰️",
+  "n": [
+   "위성은 오늘도 지나간다",
+   "The Satellite Passes Again Today"
+  ],
+  "a": [
+   "궤도 지음",
+   "by Orbit"
+  ],
+  "k": "int",
+  "fan": "satellite",
+  "ch": [
+   [
+    "저궤도 위성은 90분마다 지구를 돈다. 그사이 나는 과제 한 문제를 못 풀었다.",
+    "A low-orbit satellite circles Earth every 90 minutes. Meanwhile you didn't solve one homework problem."
+   ],
+   [
+    "관제실의 밤 이야기. 위성이 머리 위를 지날 때만 신호가 온다. 연락이 뜸한 친구 같다.",
+    "Night in mission control. The signal only comes when it passes overhead. Like a friend who rarely texts."
+   ],
+   [
+    "마지막 장: '보이지 않아도 계속 돌고 있다.' 위성 이야기인데 다른 이야기 같다.",
+    "Last chapter: 'Even when you can't see it, it keeps going around.' It's about satellites, but not quite."
+   ]
+  ]
+ },
+ {
+  "id": "freshguide",
+  "ic": "🎒",
+  "n": [
+   "새내기를 위한 캠퍼스 생존 안내서",
+   "A Freshman's Survival Guide to Campus"
+  ],
+  "a": [
+   "선배들 엮음",
+   "ed. The Seniors"
+  ],
+  "k": "cha",
+  "fan": "freshman",
+  "ch": [
+   [
+    "1장: 건물 번호는 외우지 말고 냄새로 기억하라. 학식 냄새가 나면 그쪽이 N동이다.",
+    "Chapter 1: don't memorize building codes, remember the smells. Follow the cafeteria smell to the N buildings."
+   ],
+   [
+    "수강 신청 장. 저자는 '실패해도 괜찮다'고 썼다가 지우고 '실패해도 산다'고 고쳤다.",
+    "The registration chapter. The author wrote 'failure is okay', crossed it out, and wrote 'you'll survive failure'."
+   ],
+   [
+    "마지막 쪽에 앞선 새내기들이 남긴 한 줄들이 빼곡하다. 나도 한 줄 보탤까 하다가 참는다. 도서관 책이니까.",
+    "The last page is crowded with notes from earlier freshmen. You almost add one, then don't. It's a library book."
+   ]
+  ]
+ },
+ {
+  "id": "wind",
+  "ic": "🌬️",
+  "n": [
+   "바람의 모양",
+   "The Shape of Wind"
+  ],
+  "a": [
+   "유선형 지음",
+   "by Streamline"
+  ],
+  "k": "int",
+  "fan": "windtunnel",
+  "ch": [
+   [
+    "바람은 보이지 않지만 연기를 피우면 보인다. 풍동 실험실 사진이 의외로 예쁘다.",
+    "Wind is invisible, but smoke shows it. The wind tunnel photos are surprisingly pretty."
+   ],
+   [
+    "자전거 탈 때 몸을 숙이면 빨라지는 이유가 그림 세 장으로 설명된다. 다음에 해 봐야겠다.",
+    "Three diagrams explain why crouching makes a bike faster. Worth trying next time."
+   ],
+   [
+    "맺음말: '바람을 이기려 하지 말고 바람의 길을 따라가라.' 교수님 말투가 떠오른다.",
+    "Afterword: 'Don't fight the wind, follow its path.' It sounds like a lecture you once sat through."
+   ]
+  ]
+ },
+ {
+  "id": "menuprophecy",
+  "ic": "🍱",
+  "n": [
+   "학식 메뉴로 보는 요일의 철학",
+   "Weekday Philosophy Through Cafeteria Menus"
+  ],
+  "a": [
+   "식판 지음",
+   "by Tray"
+  ],
+  "k": "cha",
+  "fan": "oracle",
+  "ch": [
+   [
+    "월요일 메뉴가 가장 든든한 이유: 다들 주말에 대충 먹었기 때문이라는 가설.",
+    "Why Monday's menu is the heartiest: the theory that everyone ate badly over the weekend."
+   ],
+   [
+    "수요일엔 특식이 나온다. 저자는 이것을 '한 주의 반환점 보상'이라 부른다.",
+    "Wednesday brings a special dish. The author calls it 'the halfway reward'."
+   ],
+   [
+    "금요일 저녁 식당은 조용하다. 마지막 쪽엔 '그래도 누군가는 먹고 있다'는 한 줄.",
+    "Friday dinner is quiet. The last page says: 'Still, someone is eating.'"
+   ]
+  ]
+ },
+ {
+  "id": "thesisforever",
+  "ic": "📜",
+  "n": [
+   "졸업 논문, 언젠가는",
+   "The Thesis, Someday"
+  ],
+  "a": [
+   "칠 년 차 지음",
+   "by Year Seven"
+  ],
+  "k": "int",
+  "fan": "grad7",
+  "ch": [
+   [
+    "목차가 열두 번 바뀐 기록이 부록처럼 실려 있다. 판본마다 날짜가 다르다.",
+    "The twelve versions of the table of contents are included like an appendix. Each one is dated."
+   ],
+   [
+    "지도 교수와의 면담 장. '좋은데, 조금만 더'라는 말이 일곱 번 나온다.",
+    "The advisor meeting chapter. 'Good, just a bit more' appears seven times."
+   ],
+   [
+    "마지막 장 제목이 '감사의 글'이다. 아직 다 안 썼는데 감사부터 썼다고 한다.",
+    "The last chapter is the acknowledgments. The author wrote those first, before finishing."
+   ]
+  ]
+ },
+ {
+  "id": "cramscience",
+  "ic": "⚗️",
+  "n": [
+   "벼락치기의 화학",
+   "The Chemistry of Cramming"
+  ],
+  "a": [
+   "밤샘 연구회",
+   "All-Nighter Society"
+  ],
+  "k": "int",
+  "fan": "alchemist",
+  "ch": [
+   [
+    "시험 전날 밤 집중력이 오르는 이유를 '공포 촉매' 반응으로 설명한다. 각주에 '농담입니다'.",
+    "Explains last-night focus as a 'fear catalyst' reaction. Footnote: 'This is a joke.'"
+   ],
+   [
+    "실험 결과: 잠을 줄인 날보다 잔 날 점수가 높았다. 저자는 이 결과를 무시하기로 했다.",
+    "Result: scores were higher after sleep. The author chose to ignore this."
+   ],
+   [
+    "맺음말: '다음 학기엔 미리 하겠다.' 이 책이 3판이라는 사실이 모든 걸 말해 준다.",
+    "Afterword: 'Next semester I'll start early.' That this is the third edition says it all."
+   ]
+  ]
+ },
+ {
+  "id": "exchange",
+  "ic": "✈️",
+  "n": [
+   "처음 온 나라에서 장 보는 법",
+   "How to Grocery Shop in a New Country"
+  ],
+  "a": [
+   "버디 모임 엮음",
+   "ed. Buddy Circle"
+  ],
+  "k": "cha",
+  "fan": "buddy",
+  "ch": [
+   [
+    "첫 장은 몸짓 언어. 손가락으로 숫자를 세는 방법이 나라마다 다르다는 걸 배운다.",
+    "Chapter one is gestures. Counting on fingers differs by country, you learn."
+   ],
+   [
+    "마트에서 두부와 치즈를 헷갈린 이야기가 세 편이나 실렸다. 다 다른 사람이다.",
+    "Three separate stories about confusing tofu with cheese. All different people."
+   ],
+   [
+    "'모르는 건 물어보면 된다. 대부분 웃으며 알려 준다.' 이 문장에 형광펜이 칠해져 있다.",
+    "'If you don't know, ask. Most people will smile and tell you.' It's highlighted."
+   ]
+  ]
+ },
+ {
+  "id": "dawnrun",
+  "ic": "🌅",
+  "n": [
+   "새벽 다섯 시의 운동장",
+   "The Track at 5 A.M."
+  ],
+  "a": [
+   "새벽바람 지음",
+   "by Dawn Breeze"
+  ],
+  "k": "str",
+  "fan": "jogger",
+  "ch": [
+   [
+    "알람을 끄고 다시 눕는 데 걸리는 시간은 평균 4초. 일어나는 데는 평균 '다음 주'.",
+    "Average time to snooze and lie back down: 4 seconds. To actually get up: 'next week'."
+   ],
+   [
+    "처음 1km가 가장 힘들고, 그다음은 2km가 가장 힘들다고 한다. 정직한 책이다.",
+    "The first kilometer is hardest, then the second one is. An honest book."
+   ],
+   [
+    "마지막 장은 해 뜨는 사진 한 장뿐이다. 그걸 보려고 일어나는 거라고.",
+    "The last chapter is just one sunrise photo. That's why you get up, it says."
+   ]
+  ]
+ },
+ {
+  "id": "hackathon",
+  "ic": "💻",
+  "n": [
+   "마흔여덟 시간의 코드",
+   "Forty-Eight Hours of Code"
+  ],
+  "a": [
+   "밤샘 개발자들",
+   "The Night Coders"
+  ],
+  "k": "int",
+  "fan": "hacker",
+  "ch": [
+   [
+    "0시간 차: 아이디어가 열 개. 12시간 차: 아이디어가 한 개. 24시간 차: 아이디어가 뭐였더라.",
+    "Hour 0: ten ideas. Hour 12: one idea. Hour 24: what was the idea again."
+   ],
+   [
+    "발표 10분 전에 터진 버그를 고친 방법이 나온다. '그 기능을 지웠다.'",
+    "How they fixed a bug ten minutes before the demo: 'We deleted the feature.'"
+   ],
+   [
+    "상은 못 받았지만 끝나고 먹은 국밥이 제일 맛있었다고 적혀 있다.",
+    "They didn't win, but the soup afterward was the best thing they ever ate, it says."
+   ]
+  ]
+ },
+ {
+  "id": "lostitems",
+  "ic": "🧤",
+  "n": [
+   "주인을 기다리는 물건들",
+   "Things Waiting for Their Owners"
+  ],
+  "a": [
+   "분실물 상자 엮음",
+   "ed. The Lost Box"
+  ],
+  "k": "art",
+  "fan": "lostkeeper",
+  "ch": [
+   [
+    "한 학기 동안 모인 우산이 마흔두 개. 그중 서른 개가 검은색 장우산이다.",
+    "Forty-two umbrellas in one semester. Thirty are black long umbrellas."
+   ],
+   [
+    "한 짝만 남은 장갑들의 사진이 이어진다. 다른 한 짝은 어디서 무엇을 하고 있을까.",
+    "Photos of single gloves. Where is the other one, and what is it doing?"
+   ],
+   [
+    "마지막 쪽에 '찾아가 주셔서 고맙습니다' 스티커가 붙어 있다. 누군가는 찾아갔나 보다.",
+    "A 'thanks for picking it up' sticker on the last page. Someone did, apparently."
+   ]
+  ]
+ },
+ {
+  "id": "guitarchords",
+  "ic": "🎸",
+  "n": [
+   "코드 세 개로 부르는 노래",
+   "Songs With Three Chords"
+  ],
+  "a": [
+   "통기타 동아리",
+   "Acoustic Club"
+  ],
+  "k": "art",
+  "fan": "busker",
+  "ch": [
+   [
+    "G, C, D만 알면 노래 백 곡을 칠 수 있다고 한다. F는 나중에 마음의 준비가 되면.",
+    "Know G, C and D and you can play a hundred songs. F can wait until you're emotionally ready."
+   ],
+   [
+    "손끝에 굳은살이 생기기까지 2주. 그동안 아픈 건 정상이라는 위로가 두 쪽에 걸쳐 있다.",
+    "Two weeks until calluses. Two pages of reassurance that the pain is normal."
+   ],
+   [
+    "마지막 곡 악보 옆에 연필로 '이건 꼭 같이 부르기'라고 적혀 있다.",
+    "Next to the last song, someone penciled 'sing this one together'."
+   ]
+  ]
+ }
+]

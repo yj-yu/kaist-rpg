@@ -250,7 +250,7 @@ K.onBuilt(()=>{
  $("gk-menu-close").addEventListener("click",closeMenu);menu.addEventListener("click",e=>{if(e.target===menu)closeMenu();});
  // Large map based on the same public campus.json geometry used by the 3D world.
  const map=document.createElement("dialog");map.id="kaist-map";map.setAttribute("aria-label",L("KAIST 캠퍼스 지도","KAIST campus map"));
- map.innerHTML='<div class="map-head"><strong>'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물 이름, 번호, 도로명주소 검색","Search building, code or street address")+'"><button type="button" id="gk-map-interiors" aria-pressed="false">'+L("실내 입장","Enterable")+'</button><button type="button" id="gk-map-close" autofocus aria-label="'+L("지도 닫기","Close map")+'">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("드래그하거나 지도에 초점을 두고 방향키로 이동하세요. 두 손가락이나 휠로 확대할 수 있습니다.","Drag to pan, or focus the map and use the arrow keys. Pinch or scroll to zoom.")+'</p>';
+ map.innerHTML='<div class="map-head"><strong id="gk-map-title">'+L("KAIST 캠퍼스 안내도","KAIST campus map")+'</strong><input id="gk-map-search" type="search" placeholder="'+L("건물, 번호, 주소, 대전 장소, 역, 가게 검색","Search buildings, addresses, Daejeon places, stations, shops")+'"><button type="button" id="gk-map-interiors" aria-pressed="false">'+L("실내 입장","Enterable")+'</button><button type="button" id="gk-map-close" autofocus aria-label="'+L("지도 닫기","Close map")+'">✕</button></div><div class="map-results" id="gk-map-results"></div><canvas id="gk-map-canvas"></canvas><p class="gm-note" id="gk-map-status">'+L("드래그하거나 지도에 초점을 두고 방향키로 이동하세요. 두 손가락이나 휠로 확대할 수 있습니다.","Drag to pan, or focus the map and use the arrow keys. Pinch or scroll to zoom.")+'</p>';
  document.body.append(map);const cv=$("gk-map-canvas"),ctx=cv.getContext("2d"),results=$("gk-map-results"),search=$("gk-map-search");
  const interiorsButton=$("gk-map-interiors");
  const entrances=new Map(K.interiors.entries.map(e=>[e.building,e]));
@@ -259,6 +259,8 @@ K.onBuilt(()=>{
  for(const [sign,factor,label] of [["−",1/1.4,L("지도 축소","Zoom out")],["+",1.4,L("지도 확대","Zoom in")]]){
   const control=button(sign,()=>zoomMap(factor));control.setAttribute("aria-label",label);control.title=label;mapTools.append(control);
  }
+ // 대전 어디서든 지도를 멀리 옮긴 뒤 내 자리로 돌아오는 단추.
+ {const label=L("내 위치로","Centre on me"),control=button("⌖",()=>{if(!view)initView();view.x=K.player.pos.x;view.z=K.player.pos.z;view.s=Math.max(view.s,.35);requestMapDraw();});control.setAttribute("aria-label",label);control.title=label;mapTools.append(control);}
  for(const [type,label] of [["steps",L("계단","Stairs")],["cycle",L("자전거길","Cycleway")]]){
   const key=document.createElement("span");key.className=type;key.textContent=label;mapTools.append(key);
  }
@@ -302,7 +304,7 @@ K.onBuilt(()=>{
  updateGuide();let guideElapsed=0;
  K.onFrame(dt=>{guideElapsed+=dt;if(guideElapsed>=.25){guideElapsed=0;updateGuide();}});
 
- let drawCampusLayer;
+ let drawCampusLayer,cityLayer;
  let mapDrawQueued=false;
  function requestMapDraw(){
   if(!map.open || mapDrawQueued)return;
@@ -312,7 +314,13 @@ K.onBuilt(()=>{
    drawMap();
   });
  }
- function initView(){const b=K.bounds;view={x:(b[0]+b[2])/2,z:(b[1]+b[3])/2,s:Math.min(cv.clientWidth/(b[2]-b[0]),cv.clientHeight/(b[3]-b[1]))*.92};}
+ function outsideCampus(){const b=K.bounds,p=K.player.pos;return K.player.inCity||p.x<b[0]||p.x>b[2]||p.z<b[1]||p.z>b[3];}
+ function initView(){
+  const b=K.bounds,p=K.player.pos;
+  // 시내에 나가 있으면 캠퍼스 대신 내 자리를 가운데에 둔다.
+  if(outsideCampus()){view={x:p.x,z:p.z,s:.35};return;}
+  view={x:(b[0]+b[2])/2,z:(b[1]+b[3])/2,s:Math.min(cv.clientWidth/(b[2]-b[0]),cv.clientHeight/(b[3]-b[1]))*.92};
+ }
  function drawMap(){
   if(!map.open)return;const rect=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.max(1,rect.width),h=Math.max(1,rect.height);
   const bitmapWidth=Math.round(w*dpr),bitmapHeight=Math.round(h*dpr);
@@ -322,15 +330,18 @@ K.onBuilt(()=>{
   ctx.fillStyle="#e3e7da";ctx.fillRect(0,0,w,h);if(!view)initView();
   const X=x=>(x-view.x)*view.s+w/2,Z=z=>(z-view.z)*view.s+h/2;
   const path=pts=>{ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Z(p[1])):ctx.moveTo(X(p[0]),Z(p[1])));};
+  cityLayer ||= K.cityMapLayer ||= window.KaistCityMap?.(K,requestMapDraw);
+  cityLayer?.drawBase(ctx,view,w,h);
   drawCampusLayer ||= window.KaistMapLayer(K.D,K.buildings,{labels:true});
   drawCampusLayer(ctx,view,w,h);
+  cityLayer?.drawLabels(ctx,view,w,h);
   const p=K.player.pos;ctx.fillStyle="#df655f";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(p.x),Z(p.z),6,0,Math.PI*2);ctx.fill();ctx.stroke();
   // 보는 방향 화살표(미니맵과 같은 회전)
   ctx.save();ctx.translate(X(p.x),Z(p.z));ctx.rotate(Math.PI-K.player.yaw);ctx.beginPath();ctx.moveTo(0,-15);ctx.lineTo(5.5,-7);ctx.lineTo(-5.5,-7);ctx.closePath();ctx.fillStyle="#df655f";ctx.fill();ctx.lineWidth=1.5;ctx.stroke();ctx.restore();
   if(selected?.p?.length){ctx.strokeStyle="#f0b33a";ctx.lineWidth=3;for(const ring of [selected.p,...(selected.holes||[])]){path(ring);ctx.closePath();ctx.stroke();}}
   if(selectedPoint){ctx.fillStyle="#f34d75";ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(selectedPoint[0]),Z(selectedPoint[1]),8,0,Math.PI*2);ctx.fill();ctx.stroke();}
  }
- function openMap(){if(!map.open){if(document.querySelector("dialog[open]:not(#gm-menu)"))return;K.player?.clearInput?.();K.closeCard?.();closeMenu();pauseOverlay();map.showModal();view=null;selection=null;selected=null;selectedPoint=null;search.value="";interiorsButton.setAttribute("aria-pressed","false");results.replaceChildren();showGuideOnMap();}requestMapDraw();}
+ function openMap(){if(!map.open){$("gk-map-title").textContent=outsideCampus()?L("대전 시내 지도","Daejeon city map"):L("KAIST 캠퍼스 안내도","KAIST campus map");if(document.querySelector("dialog[open]:not(#gm-menu)"))return;K.player?.clearInput?.();K.closeCard?.();closeMenu();pauseOverlay();map.showModal();view=null;selection=null;selected=null;selectedPoint=null;search.value="";interiorsButton.setAttribute("aria-pressed","false");results.replaceChildren();showGuideOnMap();}requestMapDraw();}
  function focusDestination(B,c,label){openMap();if(map.open&&c)choose(B,c,label);}
  $("gk-map-close").addEventListener("click",()=>map.close());map.addEventListener("close",()=>{if(map.open)return;selected=null;selectedPoint=null;drag=null;if(!menu.open)resumeOverlay();});
  expand.addEventListener("click",openMap);mini.addEventListener("click",openMap);
@@ -386,7 +397,7 @@ K.onBuilt(()=>{
  },{passive:false});
  function zoomMap(factor,fromX,fromY,toX=fromX,toY=fromY){
   if(!view)initView();
-  const next=Math.max(.04,Math.min(8,view.s*factor));
+  const next=Math.max(.012,Math.min(8,view.s*factor));
   if(fromX!==undefined){
    const r=cv.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
    view.x+=(fromX-cx)/view.s-(toX-cx)/next;
@@ -426,8 +437,18 @@ K.onBuilt(()=>{
    const name=entry?.venue ? place+" ("+L(...entry.venue)+")" : place;
    results.append(button(name,()=>choose(B,B.c,entry?name+L(", 현관",", Entrance"):name)));
   }
+  // 대전 시내 장소(동네, 명소, 역, 건물, 정류장, 가게). 목록은 처음 칠 때 받고, 받으면 다시 보여 준다.
+  const cityMap=q && !indoors && (K.cityMapLayer||=globalThis.KaistCityMap?.(K,requestMapDraw));
+  if(!cityMap)return;
+  const room=Math.max(4,12-results.childElementCount),city=cityMap.search(query,room,K.player.pos);
+  if(city===null){cityMap.loadSearch()?.then(()=>{if(search.value.trim()&&mapSearchText(search.value.trim().replace(/^(?:대전광역시|대전)\s+/,"").replace(/^유성구\s+/,""))===q)showMapResults();});return;}
+  for(const c of city){
+   const name=c.name+" ("+c.kind+")";
+   results.append(button(name,()=>choose(null,c.point,c.name)));
+  }
  }
  search.addEventListener("input",showMapResults);
+ search.addEventListener("focus",()=>{(K.cityMapLayer||=window.KaistCityMap?.(K,requestMapDraw))?.loadSearch();});
  interiorsButton.addEventListener("click",()=>{
   interiorsButton.setAttribute("aria-pressed",String(interiorsButton.getAttribute("aria-pressed")!=="true"));
   showMapResults();
@@ -441,7 +462,10 @@ K.onBuilt(()=>{
  const panelHead=document.createElement("div");panelHead.className="gk-status-head";panelHead.textContent="KAIST Online";$("stat").prepend(panelHead);
  const tracker=document.createElement("section");tracker.id="qn-tracker";tracker.className="panel";const qhead=document.createElement("div");qhead.className="qh";const qtitle=document.createElement("b");qtitle.textContent=L("🎯 목표","🎯 Goals");qhead.append(qtitle);tracker.append(qhead);const list=document.createElement("div");tracker.append(list);hud.append(tracker);
  let goalsExpanded=false;
+ let goalsBusy=false,goalsAgain=false;
  function refreshGoals(){
+  // 목표 고리 안에서 다시 refreshGoals가 불리면 줄이 두 번 붙던 문제: 그리는 중이면 끝난 뒤 한 번 더 그린다
+  if(goalsBusy){goalsAgain=true;return;}goalsBusy=true;try{
   list.replaceChildren();const R=K.rpg,event=K.campusEvents?.current(),berry=K.strawberryParty?.status(),research=K.nupzukiResearch?.status(),story=K.campusStories?.status().active,extra=[];for(const h of K.goalHooks||[]){try{const g=h();if(g)extra.push(g);}catch(e){console.error(e);}}const qs=(R.quests||[]).filter(q=>!R.state.done[q.id]).slice(0,Math.max(0,3-(event?1:0)-(berry?.active?1:0)-(research?.active?1:0)-(story?1:0)-extra.length));
   if(story){
    const row=document.createElement("div");row.className="qr on";
@@ -495,6 +519,7 @@ K.onBuilt(()=>{
    const go=button("▶",()=>openMenu("quests"));go.className="go";go.title=L("퀘스트 열기","Open quests");row.append(ic,tx,go);list.append(row);
   }
   if(!list.childElementCount){const p=document.createElement("div");p.className="qempty";p.textContent=L("탐험 목표 완료","Exploration goals complete");list.append(p);}
+  }finally{goalsBusy=false;}if(goalsAgain){goalsAgain=false;refreshGoals();}
  }
  K.refreshGoals=refreshGoals;refreshGoals();K.on("xp",refreshGoals);K.on("quest",refreshGoals);K.on("campusevent",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});
  K.on("strawberry",()=>{refreshGoals();if(menu.open&&currentTab==="quests")showTab("quests");});

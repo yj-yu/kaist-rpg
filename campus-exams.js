@@ -3,6 +3,7 @@
    - 시험지(보스)에는 문제 체력이 있고 나에게는 집중력이 있다. 문제는 content/lectures.json에서, 들은 강의 문제가 먼저 나온다.
      맞히면 피해 18 + 지력 단계 x4(감성 단계만큼 크게 맞힐 확률), 틀리면 집중력 -(25 - 체력 단계 x2), 문제마다 집중력 -4.
      ☕ 커피(가방에 있으면 집중력 +30), 📒 친구 노트(우정 친한 사이 이상인 사람이 있으면 시험마다 한 번, 오답 하나 지우기), 🎲 찍기(맞으면 1.3배).
+   - 스터디 모임(campus-studygroup.js)으로 쌓은 집중력은 중간, 기말 시작 때 더해진다(최대 130).
    - 다 풀면 남은 집중력으로 A+ A B C, 집중력이 바닥나면 D나 F. 학점별 XP, 학기 평점 기록.
    저장 localStorage "kaist.exams.v1" {taken:{"sem:kind":grade}, mock, grades:[{sem,kind,g}]}
    이벤트 exam {kind: mid|final|mock, grade}  API KRPG.exams = {period(), open(kind), answer(i), use(a), gpa(), state}  끄기 ?exams=0 */
@@ -40,7 +41,7 @@
       if (!canTake(kind)) { K.toast?.(kind === "mock" ? L("모의고사는 하루 한 번이에요.", "One practice test a day.") : L("지금은 이 시험을 볼 수 없어요.", "You can't take this exam now.")); return false; }
       const qs = await pool(); if (!qs.length) return false;
       const head = qs.filter((_, i) => i < 8), rest = qs.slice(8).sort(() => Math.random() - .5);
-      B = { kind, hp: KIND[kind].hp, max: KIND[kind].hp, focus: 100, qs: head.concat(rest), i: 0, note: hasFriend() ? 1 : 0, struck: -1, log: [], over: false, dealt: 0 };
+      B = { kind, hp: KIND[kind].hp, max: KIND[kind].hp, focus: 100 + (kind !== "mock" ? (K.studyGroup?.take?.(kind) || 0) : 0), qs: head.concat(rest), i: 0, note: hasFriend() ? 1 : 0, struck: -1, log: [], over: false, dealt: 0 };
       K.emit("examStart", { kind });
       render(); return true;
     }
@@ -103,7 +104,7 @@
       "#exam button:disabled{opacity:.45;cursor:default}#exam .gr{font-size:48px;font-weight:800;text-align:center;margin:10px 0}";
     document.head.append(css);
     const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
-    const bar = (v, m, c) => { const b = el("div", "bar"), i = el("i"); i.style.width = Math.max(0, v / m * 100) + "%"; i.style.background = c; b.append(i); return b; };
+    const bar = (v, m, c) => { const b = el("div", "bar"), i = el("i"); i.style.width = Math.min(100, Math.max(0, v / m * 100)) + "%"; i.style.background = c; b.append(i); return b; };
     function render() {
       if (!B) return;
       if (!dlg) { dlg = el("dialog"); dlg.id = "exam"; document.body.append(dlg); dlg.addEventListener("cancel", e => { if (B && !B.over) e.preventDefault(); }); }

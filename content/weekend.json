@@ -25,6 +25,13 @@
     "lostkeeper": ["yongjeon-gayang", "터미널 분실물 센터를 견학했어. 우산이 산처럼 쌓여 있더라.", "Toured the terminal lost and found. Umbrellas piled like a mountain."],
     "guide": ["noeun", "신입생들한테 알려 줄 노은 맛집 지도를 만드는 중이야.", "Making a Noeun food map for the freshmen."],
     "busker": ["dunsan-tanbang", "둔산 거리 공연 자리를 보러 왔어. 캠퍼스보다 관객이 바빠.", "Scouting a busking spot in Dunsan. The audience here is busier than on campus."],
-    "ta": ["junggu-south", "주말엔 채점 대신 등산. 정상에서 보면 과제 마감도 작아 보여.", "Hiking instead of grading on weekends. Deadlines look small from the top."]
+    "ta": ["junggu-south", "주말엔 채점 대신 등산. 정상에서 보면 과제 마감도 작아 보여.", "Hiking instead of grading on weekends. Deadlines look small from the top."],
+    "freshman": ["noeun", "노은 시장 구경 왔어요. 혼자 버스 탄 거 처음이에요! 내릴 정류장 세 번 확인했어요.", "I came to see the Noeun market. First time riding the bus alone! I checked my stop three times."],
+    "satellite": ["doryong-sinseong", "한빛탑 위로 우리 위성이 지나가는 시각이야. 탑이랑 위성이 같이 보이는 자리를 찾았어.", "Our satellite passes over Hanbit Tower right about now. I found a spot where you can see both."],
+    "sketcher": ["daeheung-eunhaeng-seonhwa", "원도심 옛 건물은 선이 달라. 캠퍼스 건물보다 덜 곧은데 더 다정해.", "Old downtown buildings have different lines. Less straight than campus, but kinder."],
+    "dormhead": ["dunsan-tanbang", "주말엔 사감도 쉬어. 근데 둔산 카페에서 기숙사생을 셋이나 만났어. 쉬는 게 쉽지 않네.", "Even RAs rest on weekends. But I ran into three dorm students at a Dunsan cafe. Resting isn't easy."],
+    "stagehand": ["station-market", "대전역 앞 거리 공연 무대를 보러 왔어. 남의 무대 뒤는 언제 봐도 설레.", "I came to see the street stage by Daejeon Station. Someone else's backstage is always exciting."],
+    "windtunnel": ["gwanpyeong-jeonmin", "관평 쪽은 바람길이 좋아. 빌딩 사이로 부는 바람을 재러 왔어. 주말 취미야.", "The wind corridors around Gwanpyeong are great. I came to measure the gusts between buildings. Weekend hobby."],
+    "warehouse": ["yongjeon-gayang", "가양동 고물상에 옛날 실험 기구가 나왔다는 소문이 있어서. 창고 식구가 될지도.", "Heard an old lab instrument turned up at a Gayang-dong junk shop. It might join the warehouse family."]
   }
 }

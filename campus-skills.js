@@ -15,9 +15,9 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const STATS = { int: ["🧠", ["지력", "Intellect"], "#6fb3d1"], str: ["💪", ["체력", "Stamina"], "#e07a5f"], cha: ["💬", ["매력", "Charm"], "#f2cc8f"], art: ["🎨", ["감성", "Sensibility"], "#b388eb"] };
   const GAIN = {
-    lecture: ["int", 4], lectureQuiz: ["int", 10], exam: ["int", 12], labGame: ["int", 6], chosungRight: ["int", 2], gig: ["int", 3],
+    cook: ["art", 2], cookShare: ["cha", 4], lecture: ["int", 4], lectureQuiz: ["int", 10], exam: ["int", 12], labGame: ["int", 6], chosungRight: ["int", 2], gig: ["int", 3],
     fishCatch: ["str", 3], rallyDone: ["str", 12], viewStamp: ["str", 8], bikeRide: ["str", 4], rivalDuel: ["str", 4], outingStep: ["str", 3], busk: ["art", 5],
-    pedTalk: ["cha", 2], specialTalk: ["cha", 2], bondGift: ["cha", 4], regularMeal: ["cha", 6], askWay: ["cha", 3], bondScene: ["cha", 8], busScene: ["cha", 3], weekendMeet: ["cha", 4], textReply: ["cha", 1], textHelp: ["cha", 5], clubMeet: ["cha", 5], roommateNight: ["cha", 2], townfolkIntro: ["cha", 10], spatResolved: ["cha", 6], friendStory: ["art", 10], townVisit: ["cha", 4], roommateChapter: ["art", 8], clubMT: ["str", 10], marketBuy: ["cha", 2], shopVisit: ["cha", 1], birthdayWish: ["cha", 5], townfolk: ["cha", 5], hangout: ["cha", 8],
+    volunteer: ["cha", 5], sportsDay: ["str", 6], cityCaseClue: ["int", 2], pedTalk: ["cha", 2], specialTalk: ["cha", 2], bondGift: ["cha", 4], regularMeal: ["cha", 6], askWay: ["cha", 3], bondScene: ["cha", 8], busScene: ["cha", 3], weekendMeet: ["cha", 4], textReply: ["cha", 1], textHelp: ["cha", 5], clubMeet: ["cha", 5], roommateNight: ["cha", 2], townfolkIntro: ["cha", 10], spatResolved: ["cha", 6], friendStory: ["art", 10], townVisit: ["cha", 4], cityFest: ["art", 6], taxiTalk: ["cha", 2], escort: ["cha", 5], mentee: ["int", 3], gathering: ["cha", 8], noteDelivered: ["cha", 3], cardDuel: ["int", 3], bookChapter: ["int", 2], teamProject: ["cha", 8], busRally: ["str", 10], roomVisit: ["cha", 4], roomBuy: ["art", 2], urpPoster: ["int", 15], escapeDone: ["int", 5], cityAsk: ["cha", 3], baseball: ["cha", 5], bookTalk: ["cha", 4], friendWeb: ["cha", 8], sosDone: ["str", 6], courierDone: ["str", 4], dropBy: ["cha", 2], reconcile: ["cha", 10], meetupJoin: ["cha", 3], menteeEnd: ["cha", 20], roommateChapter: ["art", 8], clubMT: ["str", 10], marketBuy: ["cha", 2], shopVisit: ["cha", 1], birthdayWish: ["cha", 5], townfolk: ["cha", 5], hangout: ["cha", 8],
     photoContest: ["art", 6], stargaze: ["art", 5], legend: ["art", 5], radioRead: ["art", 4], souvenir: ["art", 4], foodStamp: ["art", 3], tourStop: ["art", 3], sitcomEnd: ["art", 2]
   };
   const SKILLS = [
@@ -43,6 +43,7 @@
     const has = id => !!S.learned[id];
     function bonus(key) { let b = 0; for (const s of SKILLS) if (S.learned[s.id] && s.fx[key]) b += s.fx[key]; return b; }
     function gain(k, n) {
+      const mul = K.statBonus?.(k) || 0; if (mul && n > 0) n = Math.max(1, Math.round(n * (1 + mul))); // 전공(campus-major.js) 등
       const lv0 = statLv(k); S.st[k] = (S.st[k] || 0) + n; save();
       const lv = statLv(k);
       if (lv > lv0) { K.toast?.(`${STATS[k][0]} ` + L(`${STATS[k][1][0]} ${lv}단계!`, `${STATS[k][1][1]} level ${lv}!`) + (SKILLS.some(s => s.k === k && s.need === lv) ? L(" 새 스킬을 배울 수 있어요 (📊)", " A new skill is available (📊)") : "")); K.emit("statUp", { k, lv }); }

@@ -4,6 +4,7 @@
    - 타면 짧은 승차 화면(지나는 정류장, 게임 시간 흐름)이 뜨고, 그 사이 K.daejeon.prepare로 도착지 타일을 불러 내려 준다.
    - 동네 도장: 처음 내린 동네마다 +30 XP. 이벤트 "busRide" {from, to, first}.
    저장 localStorage "kaist.transit.v1" {seen:{}, rides, last:{t, at}}
+   opt.mode: bus(기본), subway, bike(타슈, campus-tashu.js: 버스 도착 연출, 막차, 무료 환승 없음).
    막차 뒤(23:30~5:30) 버스는 못 타고 택시 안내, 이벤트 busMissed. API: KRPG.transit = {open, ride(id), stops(), places(), nearStop(), state, HOME}  끄기: ?transit=0 */
 (function () {
   "use strict";
@@ -88,10 +89,10 @@
       await load().catch(() => null);
       // A second request can pass the first guard while the destination list is loading.
       if (riding) return { ok: false, why: "busy" };
-      const isSub = opt.mode === "subway", IC = isSub ? "🚇" : "🚌";
+      const mode = opt.mode === "subway" || opt.mode === "bike" ? opt.mode : "bus", isSub = mode === "subway", isBike = mode === "bike", IC = isSub ? "🚇" : isBike ? "🚲" : "🚌";
       // 시내버스는 게임 시각 5:30~23:30만 다닌다(도시철도는 자체 시각표). 끊기면 택시를 권한다.
       const hh = K.clock?.hour;
-      if (!isSub && hh != null && (hh >= 23.5 || hh < 5.5) && !/[?&]busnight\b/.test(location.search)) {
+      if (mode === "bus" && hh != null && (hh >= 23.5 || hh < 5.5) && !/[?&]busnight\b/.test(location.search)) {
         K.toast?.("🌙 " + L("막차가 끊겼어요. 첫차는 5시 30분이에요." + (K.taxi ? " 🚕 택시는 지금도 다녀요." : ""), "The last bus has gone. First bus at 5:30." + (K.taxi ? " 🚕 Taxis still run." : "")), true);
         if (K.taxi) setTimeout(() => K.taxi.open(), 300);
         K.emit("busMissed", { id });
@@ -99,13 +100,13 @@
       }
       const st = opt.from || nearStop(); if (!st) { open(L("정류장에서만 탈 수 있어요.", "You can only board at a stop.")); return { ok: false, why: "stop" }; }
       const to = id === "kaist" ? HOME : (PLACES || []).find(q => q.id === id); if (!to) return { ok: false, why: "dest" };
-      const p = K.player.pos, d = Math.hypot(to.x - p.x, to.z - p.z), cost = transfer() ? 0 : (opt.fare ?? fare(d)), mins = opt.minutes ?? minutes(d);
-      if (cost && K.wallet && !K.wallet.spend(cost, L(`${isSub ? "지하철" : "버스"}: ${name(to)}`, `${isSub ? "Metro" : "Bus"}: ${name(to)}`))) { open(L(`잔액이 모자라요(${K.wallet.won(cost)}). 캠퍼스 알바로 벌 수 있어요.`, `Not enough money (${K.wallet.won(cost)}). Earn some with campus jobs.`)); return { ok: false, why: "money" }; }
+      const p = K.player.pos, d = Math.hypot(to.x - p.x, to.z - p.z), cost = transfer() && !isBike ? 0 : (opt.fare ?? fare(d)), mins = opt.minutes ?? minutes(d);
+      if (cost && K.wallet && !K.wallet.spend(cost, L(`${isSub ? "지하철" : isBike ? "타슈" : "버스"}: ${name(to)}`, `${isSub ? "Metro" : isBike ? "Tashu bike" : "Bus"}: ${name(to)}`))) { open(L(`잔액이 모자라요(${K.wallet.won(cost)}). 캠퍼스 알바로 벌 수 있어요.`, `Not enough money (${K.wallet.won(cost)}). Earn some with campus jobs.`)); return { ok: false, why: "money" }; }
       riding = true; dialog?.open && dialog.close();
-      if (!isSub && !/[?&]busfast\b/.test(location.search)) { K.player.clearInput?.(); try { await K.busArrive?.arrive?.(p); } catch (e) {} }
+      if (mode === "bus" && !/[?&]busfast\b/.test(location.search)) { K.player.clearInput?.(); try { await K.busArrive?.arrive?.(p); } catch (e) {} }
       const ov = el("div"); ov.id = "bus-ride";
       const bar = el("i"), line = el("div", "line"), stop = el("div", "stop"), sub = el("small", null, L(`${name(st)} → ${name(to)}, 약 ${mins}분`, `${name(st)} → ${name(to)}, ~${mins} min`));
-      line.append(bar); ov.append(el("div", "bus", IC), el("div", null, isSub ? L("지하철이 달리는 중", "On the metro") : L("버스가 달리는 중", "On the bus")), line, stop, sub); document.body.append(ov);
+      line.append(bar); ov.append(el("div", "bus", IC), el("div", null, isSub ? L("지하철이 달리는 중", "On the metro") : isBike ? L("타슈로 달리는 중", "Riding a Tashu bike") : L("버스가 달리는 중", "On the bus")), line, stop, sub); document.body.append(ov);
       const passing = opt.passing || (PLACES || []).filter(q => q.id !== to.id).map(q => ({ q, t: ((q.x - p.x) * (to.x - p.x) + (q.z - p.z) * (to.z - p.z)) / (d * d) })).filter(o => o.t > 0.1 && o.t < 0.9).sort((a, b) => a.t - b.t).map(o => o.q);
       const fast = /[?&]busfast\b/.test(location.search), t0 = performance.now(), MIN = fast ? 200 : 2600;
       let prog = 0; const tick = setInterval(() => { prog = Math.min(0.95, (performance.now() - t0) / MIN); bar.style.width = (prog * 100) + "%"; const k = Math.floor(prog * (passing.length + 1)); stop.textContent = k < passing.length ? L(`이번 정류장: ${name(passing[k])}`, `Now passing: ${name(passing[k])}`) : L(`다음 정류장: ${name(to)}`, `Next stop: ${name(to)}`); }, 100);
@@ -119,18 +120,18 @@
         K.player.pos.set(spot[0], K.walkHeightAt ? K.walkHeightAt(spot[0], spot[1]) : K.hAt(spot[0], spot[1]), spot[1]);
         K.player.speed = 0;
         K.clock?.advance?.(mins);
-        if (!isSub) try { K.busArrive?.depart?.({ x: spot[0], z: spot[1] }); } catch (e) {}
+        if (mode === "bus") try { K.busArrive?.depart?.({ x: spot[0], z: spot[1] }); } catch (e) {}
       } catch (e) {
         ok = false;
         if (cost) K.wallet?.earn(cost, L("버스 요금 환불", "Bus fare refund"));
       }
       clearInterval(tick); ov.remove(); riding = false;
       if (!ok) { K.toast?.("🚌 " + L("길이 막혀 버스가 못 갔어요. 요금은 돌려받았어요.", "The bus couldn't get through. Fare refunded."), true); return { ok: false, why: "load" }; }
-      S.rides++; S.last = { t: Date.now(), at: to.id };
+      S.rides++; if (!isBike) S.last = { t: Date.now(), at: to.id };
       const first = to.id !== "kaist" && !S.seen[to.id]; if (first) S.seen[to.id] = Date.now(); save();
       if (first) K.rpg?.addXP?.(30, L("새 동네", "New neighborhood"));
-      K.emit("busRide", { from: st.id || st.n, to: to.id, first, mode: isSub ? "subway" : "bus" });
-      K.toast?.((isSub ? "🚇 " : "🚏 ") + L(`${name(to)}에 내렸어요.${first ? " 처음 와 본 동네! +30 XP" : ""}`, `Got off at ${name(to)}.${first ? " A new neighborhood! +30 XP" : ""}`), true);
+      K.emit("busRide", { from: st.id || st.n, to: to.id, first, mode });
+      K.toast?.((isSub ? "🚇 " : isBike ? "🚲 " : "🚏 ") + L(`${name(to)}에 내렸어요.${first ? " 처음 와 본 동네! +30 XP" : ""}`, `Got off at ${name(to)}.${first ? " A new neighborhood! +30 XP" : ""}`), true);
       return { ok: true, first, cost };
     }
 
@@ -146,6 +147,8 @@
     (K.miniHooks = K.miniHooks || []).push((g, pos, k) => {
       try { g.fillStyle = "#f6c453"; for (const s of STOPS) { const x = (s.x - pos.x) * k, z = (s.z - pos.z) * k; if (Math.abs(x) < 200 && Math.abs(z) < 200) g.fillRect(x - 2, z - 2, 4, 4); } } catch (e) {}
     });
-    K.transit = { open, ride, nearStop, stops: () => STOPS, places: () => PLACES, load, HOME, get riding() { return riding; }, get state() { return S; } };
+    // 자료를 받기 전에도 동네 이름을 보여 줄 때(목표판 등). 영어는 받기 전엔 id를 다듬어 쓴다.
+    const nameOf = id => { const q = id === "kaist" ? HOME : (PLACES || []).find(p => p.id === id); if (q) return name(q); return L(KO[id] || id, String(id).split("-").map(w => w[0].toUpperCase() + w.slice(1)).join(" ")); };
+    K.transit = { open, ride, nearStop, nameOf, stops: () => STOPS, places: () => PLACES, load, HOME, get riding() { return riding; }, get state() { return S; } };
   });
 })();

@@ -39,7 +39,7 @@
       if (!K.clock) return;
       if (S.cur && day() - S.cur.day >= 7) { const s = cur(); S.cur = null; save(); if (s) K.toast?.("⚔️ " + L(`${jo(nm(s.a), "과", "와")} ${nm(s.b)}, 결국 둘이 알아서 화해했대요.`, `${nm(s.a)} and ${nm(s.b)} made up on their own.`)); K.refreshGoals?.(); }
       if (S.cur || S.wk === wk() || K.clock.hour < 9) return;
-      const ok = D.map((s, i) => i).filter(i => i !== S.last && met(D[i].a) && met(D[i].b));
+      const ok = D.map((s, i) => i).filter(i => i !== S.last && met(D[i].a) && met(D[i].b) && !K.reconcile?.done?.(D[i].a, D[i].b)); // 화해한 쌍(campus-reconcile.js)은 더 다투지 않음
       if (!ok.length) return;
       start(ok[(wk() * 7 + 3) % ok.length]);
     });

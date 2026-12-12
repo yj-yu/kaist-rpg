@@ -62,6 +62,7 @@
     ["board1", "u", ["해결사", "Fixer"], ["의뢰 10건 해결", "Complete 10 requests"], "board", 10],
     ["story", "l", ["편지의 끝을 찾은 사람", "The One Who Found the Last Letter"], ["메인 이야기 여섯 장 모두", "Finish all six main story chapters"], "story", 6],
     ["story2", "l", ["답장을 이어 준 사람", "The One Who Carried the Reply"], ["메인 이야기 2부까지 열두 장 모두", "Finish all twelve main story chapters"], "story", 12],
+    ["story3", "l", ["다음 편지를 건넨 사람", "The One Who Passed On the Letter"], ["메인 이야기 3부까지 열여덟 장 모두", "Finish all eighteen main story chapters"], "story", 18],
     ["hang1", "r", ["약속 장인", "Plans Keeper"], ["단짝과 시내 약속 5번 지키기", "Keep 5 city hangouts with close friends"], "hangout", 5],
     ["town1", "u", ["대전 이웃사촌", "Daejeon Neighbor"], ["동네 이웃 부탁 6개", "Help 6 Daejeon neighbors"], "townDone", 6],
     ["town2", "l", ["대전 반장님", "Daejeon Block Captain"], ["동네 이웃 열둘 모두 돕기", "Help all 12 Daejeon neighbors"], "townDone", 12],
@@ -78,6 +79,54 @@
     ["tour1", "u", ["투어 완주러", "Tour Finisher"], ["시티 투어 코스 3개 완주", "Finish 3 city tours"], "tourDone", 3],
     ["market1", "r", ["흥정의 달인", "Haggling Master"], ["장터에서 10번 사기", "Buy 10 times at markets"], "marketBuy", 10],
     ["pass1", "r", ["대전 교통 패스", "Daejeon Transit Pass"], ["탈것 여섯 중 다섯 타 보기", "Ride five of six transit modes"], "passDone", 1],
+    ["meet1", "u", ["대화에 끼는 사람", "The One Who Joins In"], ["캠퍼스에서 마주친 두 사람 이야기에 10번 끼기", "Join 10 chats between two people on campus"], "meetupJoin", 10],
+    ["recon1", "r", ["평화의 비둘기", "Dove of Peace"], ["라이벌 두 쌍 화해시키기", "Reconcile two pairs of rivals"], "reconcile", 2],
+    ["rep1", "r", ["캠퍼스 셀럽", "Campus Celebrity"], ["평판 5단계(캠퍼스 셀럽)", "Reach reputation tier 5 (Campus Celebrity)"], "repTier", 4],
+    ["drop1", "u", ["반가운 얼굴", "A Welcome Face"], ["친구가 먼저 찾아오기 10번", "Have friends drop by 10 times"], "dropBy", 10],
+    ["brally1", "u", ["환승의 달인", "Transfer Master"], ["대중교통 랠리 금메달", "Win a transit rally gold medal"], "busRallyGold", 1],
+    ["grad1", "r", ["KAIST 졸업생", "KAIST Alumni"], ["졸업 요건을 모두 채우고 졸업하기", "Meet every requirement and graduate"], "graduate", 1],
+    ["city1", "u", ["대전 길잡이", "Daejeon Guide"], ["시내 여행자에게 길 10번 맞게 알려 주기", "Give 10 travelers the right directions"], "cityAskOk", 10],
+    ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
+    ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
+    ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
+    ["move1", "u", ["이삿짐 센터", "Moving Crew"], ["친구 이사 세 번 돕기", "Help friends move three times"], "moving", 3],
+    ["hack1", "u", ["해커톤 우승팀", "Hackathon Champions"], ["해커톤 대상 받기", "Win a hackathon grand prize"], "hackWin", 1],
+    ["cook1", "u", ["기숙사 셰프", "Dorm Chef"], ["요리책 11가지 모두 찾기", "Find all 11 cookbook recipes"], "cookFound", 11],
+    ["band1", "u", ["전설의 무대", "Legendary Stage"], ["밴드 공연 무대 점수 82 넘기기", "Score 82+ on a band gig"], "bandLegend", 1],
+    ["bell1", "u", ["골든벨", "Golden Bell"], ["캠퍼스 골든벨 열 문제 모두 맞히기", "Ring the campus Golden Bell"], "goldenBell", 1],
+    ["ladder1", "u", ["사다리의 저주", "Cursed by the Ladder"], ["야식 사다리에서 세 번 걸리기", "Lose the late-night ladder three times"], "ladderPaid", 3],
+    ["elect1", "u", ["학생회장", "Council President"], ["학생회 선거 당선", "Win a student council election"], "electionWin", 1],
+    ["train1", "u", ["엽서 수집가", "Postcard Collector"], ["기차로 네 도시 모두 다녀오기", "Visit all four cities by train"], "trainCities", 4],
+    ["happen1", "u", ["무슨 일이든 해결사", "Fixer of Little Things"], ["돌발 상황 여덟 가지 모두 겪기", "Run into all eight campus happenings"], "happenKinds", 8],
+    ["major1", "u", ["캡스톤 발표자", "Capstone Presenter"], ["전공 과제 다섯 걸음과 캡스톤 발표", "Finish five major tasks and the capstone"], "majorDone", 1],
+    ["langex1", "u", ["Nähdään", "Nähdään"], ["교환학생 엘리를 대전역에서 배웅", "See Elli off at Daejeon Station"], "langExBye", 1],
+    ["mt1", "u", ["MT 총무", "Trip Treasurer"], ["친구들과 MT 두 번", "Go on two MT trips with friends"], "mt", 2],
+    ["schol1", "u", ["장학생", "Scholarship Student"], ["전액 장학금 받기", "Win a full scholarship"], "scholarFull", 1],
+    ["case1", "u", ["대전 탐정", "Daejeon Detective"], ["시내 사건 4개 모두 해결", "Solve all four city cases"], "cityCase", 4],
+    ["resale1", "u", ["매너 온도 40도", "Warm Trader"], ["중고 장터 매너 온도 40도", "Reach a 40° manner score"], "resaleTemp", 40],
+    ["home1", "u", ["대전 안내원", "Daejeon Tour Guide"], ["고향 친구 도윤이를 다섯 번 배웅", "See Doyun off five times"], "hometownDone", 5],
+    ["sport1", "u", ["운동장의 주인", "Owner of the Field"], ["토요 학과 리그 우승 트로피", "Win the Saturday league trophy"], "sportsTrophy", 1],
+    ["vol1", "u", ["동네의 손", "Helping Hands"], ["봉사 활동 누적 30시간", "Log 30 volunteer hours"], "volHours", 30],
+    ["esc1", "u", ["미궁의 열쇠", "Key to the Maze"], ["방탈출 미궁 단서 6개 모두 찾고 탈출", "Escape the maze with all 6 clues"], "escapePerfect", 1],
+    ["tashu1", "u", ["두 바퀴 대전", "Daejeon on Two Wheels"], ["타슈로 30km 달리기", "Ride 30 km on Tashu bikes"], "tashuKm", 30],
+    ["urp1", "u", ["예비 대학원생", "Grad School Bound"], ["URP 포스터 발표 하기", "Present a URP poster"], "urpPoster", 1],
+    ["study1", "u", ["스터디 반장", "Study Group Leader"], ["스터디 모임 10번", "Hold 10 study groups"], "studyGroup", 10],
+    ["room1", "u", ["집들이 고수", "Housewarming Pro"], ["내 방에 친구 5번 초대", "Invite friends to your room 5 times"], "roomVisit", 5],
+    ["team1", "u", ["무임승차 없는 조", "No Free Riders"], ["팀 프로젝트 A 이상 3번", "Get an A or better on 3 team projects"], "teamA", 3],
+    ["book1", "u", ["도서관 붙박이", "Library Regular"], ["도서관 책 5권 다 읽기", "Finish 5 library books"], "bookRead", 5],
+    ["cour1", "u", ["대전 퀵서비스", "Daejeon Express"], ["시내 배달 10건", "Make 10 city deliveries"], "courierDone", 10],
+    ["gb1", "u", ["받는 기쁨", "The Joy of Receiving"], ["친구에게 선물 10번 받기", "Receive 10 gifts from friends"], "giftBack", 10],
+    ["sos1", "u", ["오면 오는 친구", "The Friend Who Shows Up"], ["친구 SOS에 5번 달려가기", "Answer 5 friend SOS calls"], "sosDone", 5],
+    ["web1", "r", ["인연 제조기", "Matchmaker of Friends"], ["모임에서 만난 두 사람을 친구로 5쌍", "Turn 5 gathering pairs into friends"], "friendWeb", 5],
+    ["card1", "u", ["카드 수집가", "Card Collector"], ["인물 카드 12장 모으기", "Collect 12 cards"], "cards", 12],
+    ["card2", "r", ["캠퍼스 카드왕", "Campus Card Champ"], ["카드 대결 15번 이기기", "Win 15 card duels"], "cardWin", 15],
+    ["note1", "u", ["캠퍼스 우체부", "Campus Postie"], ["쪽지 심부름 10번", "Deliver 10 notes"], "noteDelivered", 10],
+    ["gat1", "u", ["모임 주최자", "The Host"], ["친구 모임 5번 열기", "Host 5 gatherings"], "gathering", 5],
+    ["gat2", "r", ["인맥의 다리", "Social Bridge"], ["모임에서 서로 처음 만난 친구 10쌍", "Introduce 10 pairs of friends at gatherings"], "gatherPairs", 10],
+    ["men1", "r", ["든든한 선배", "Reliable Senior"], ["새내기 하람 멘토링 끝까지", "Finish mentoring Haram"], "menteeEnd", 1],
+    ["esc1", "u", ["산책 메이트", "Walking Buddy"], ["친구와 같이 걷기 5번", "Walk with friends 5 times"], "escort", 5],
+    ["esc2", "r", ["캠퍼스 산책왕", "Campus Stroll Champion"], ["친구와 함께 3km 걷기", "Walk 3km with friends"], "escortM", 3000],
+    ["cf1", "u", ["대전 축제 순례자", "Daejeon Fest Pilgrim"], ["동네 주말 축제 6곳 도장", "Stamp 6 neighborhood festivals"], "cityFest", 6],
     ["fs1", "u", ["마음을 듣는 사람", "The One They Confide In"], ["절친 이야기 3번 듣기", "Hear 3 best friend stories"], "friendStory", 3],
     ["spat1", "u", ["캠퍼스 중재자", "Campus Mediator"], ["다툼을 공평하게 3번 풀기", "Settle 3 fights fairly"], "spatFair", 3],
     ["tf2", "u", ["다리 놓는 사람", "Bridge Builder"], ["동네 이웃에게 캠퍼스 친구 5명 소개", "Introduce 5 campus friends to neighbors"], "townIntro", 5],
@@ -125,6 +174,52 @@
     K.on("clubMeet", () => bump("clubMeet"));
     K.on("townfolkIntro", () => bump("townIntro"));
     K.on("friendStory", () => bump("friendStory"));
+    K.on("meetupJoin", () => bump("meetupJoin"));
+    K.on("reconcile", () => bump("reconcile"));
+    K.on("repTier", e => setMax("repTier", e?.tier || 0));
+    K.on("dropBy", () => bump("dropBy"));
+    K.on("courierDone", () => bump("courierDone"));
+    K.on("bookRead", () => bump("bookRead"));
+    K.on("roomVisit", () => bump("roomVisit"));
+    K.on("studyGroup", () => bump("studyGroup"));
+    K.on("urpPoster", () => bump("urpPoster"));
+    K.on("graduate", () => bump("graduate"));
+    K.on("cityAsk", e => { if (e?.ok) bump("cityAskOk"); });
+    K.on("baseball", e => { if (e?.win) bump("baseballWin"); });
+    K.on("catLevel", e => { if (e?.lv === 4) bump("catBest"); });
+    K.on("surpriseParty", e => { if (!e?.caught) bump("surpriseClean"); });
+    K.on("moving", () => bump("moving"));
+    K.on("hackathon", e => { if (e?.rank === 1) bump("hackWin"); });
+    K.on("cook", e => { if (e?.first) bump("cookFound"); });
+    K.on("bandGig", e => { if (e?.tier >= 3) bump("bandLegend"); });
+    K.on("goldenBell", e => { if (e?.bell) bump("goldenBell"); });
+    K.on("ladder", e => { if (e?.loser === "me") bump("ladderPaid"); });
+    K.on("election", e => { if (e?.win) bump("electionWin"); });
+    K.on("trainTrip", () => setMax("trainCities", Object.keys(K.train?.state?.cards || {}).length));
+    K.on("happening", () => setMax("happenKinds", Object.keys(K.happenings?.state?.seen || {}).length));
+    K.on("majorDone", () => bump("majorDone"));
+    K.on("langExBye", e => { if (!e?.missed) bump("langExBye"); });
+    K.on("mt", () => bump("mt"));
+    K.on("scholarship", e => { if (e?.amt >= 50000) bump("scholarFull"); });
+    K.on("cityCase", () => bump("cityCase"));
+    K.on("secondhand", e => setMax("resaleTemp", Math.floor(e?.temp || 0)));
+    K.on("hometownVisit", e => { if (e?.done) bump("hometownDone"); });
+    K.on("sportsTrophy", () => bump("sportsTrophy"));
+    K.on("volunteer", e => setMax("volHours", e?.total || 0));
+    K.on("escapeDone", e => { if (e?.out && e.clues >= 6) bump("escapePerfect"); });
+    K.on("tashuRide", () => setMax("tashuKm", Math.floor(K.tashu?.state?.km || 0)));
+    K.on("busRally", e => { if (e?.medal === "gold") bump("busRallyGold"); });
+    K.on("teamProject", e => { if (/^A/.test(e?.grade || "")) bump("teamA"); });
+    K.on("giftBack", () => bump("giftBack"));
+    K.on("sosDone", () => bump("sosDone"));
+    K.on("friendWeb", () => bump("friendWeb"));
+    K.on("cardNew", () => setMax("cards", Object.keys(K.cards?.state?.got || {}).length));
+    K.on("cardDuel", () => setMax("cardWin", K.cards?.state?.win || 0));
+    K.on("noteDelivered", () => bump("noteDelivered"));
+    K.on("gathering", () => { bump("gathering"); setMax("gatherPairs", Object.keys(K.gathering?.state?.met || {}).length); });
+    K.on("menteeEnd", () => bump("menteeEnd"));
+    K.on("escort", () => { bump("escort"); setMax("escortM", K.escort?.state?.m || 0); });
+    K.on("cityFest", () => setMax("cityFest", Object.keys(K.cityFest?.state?.stamps || {}).length));
     K.on("spatResolved", e => { if (e?.how === 0) bump("spatFair"); });
     K.on("roommateChapter", e => { if (e?.ch === 5) bump("roomEnd"); });
     K.on("clubRank", e => { if (e?.rank === 3) bump("clubPres"); });

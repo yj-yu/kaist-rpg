@@ -96,6 +96,9 @@ module.exports = async ({browser, base}) => {
             if(K.player.blocked(x,z)||K.interiors.roomAt(x,z)||K.distToBuilding(B,x,z)>=6)continue;
             K.player.pos.set(x,K.walkHeightAt(x,z),z);
             for(let i=0;i<6;i++)await new Promise(requestAnimationFrame);
+            if(!document.getElementById("hint").textContent.includes(name))continue;
+            // 가게, 표지판 같은 다른 대상은 몇 프레임 늦게 잡히므로 안내가 그대로인지 한 번 더 본다
+            await new Promise(r=>setTimeout(r,900));for(let i=0;i<4;i++)await new Promise(requestAnimationFrame);
             if(document.getElementById("hint").textContent.includes(name))return;
           }
           throw Error("Could not reach building "+code);

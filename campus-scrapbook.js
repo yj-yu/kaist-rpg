@@ -1,0 +1,60 @@
+/* campus-scrapbook.js: 📔 추억 앨범. 큰 순간(MT, 리그 승리, 기차 여행, 배웅, 당선, 졸업, 절친 등)을 날짜와 함께 한 장씩 남긴다.
+   - '나의 기록'(campus-journal)이 숫자를 모은다면 앨범은 장면을 모은다. 휴대폰 📔 앱으로 본다. 최근 80장까지.
+   이벤트 없음(다른 모듈 이벤트를 듣기만 함).
+   API: KRPG.scrapbook = {open(), add(ic, ko, en), list(), state}  저장 "kaist.scrapbook.v1" {pages:[{d, ic, ko, en}]}  끄기 ?scrapbook=0 */
+(() => {
+  "use strict";
+  const K = window.KRPG; if (!K || /[?&]scrapbook=0\b/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  const KEY = "kaist.scrapbook.v1";
+  let S = { pages: [] };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o?.pages) S = o; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+  const jong = w => { const c = (w || "").trim().slice(-1).charCodeAt(0) - 0xac00; return c >= 0 && c <= 11171 ? c % 28 : -1; };
+  const wa = w => w + (jong(w) > 0 ? "과" : jong(w) === 0 ? "와" : "와(과)");
+
+  K.onBuilt(() => {
+    const nm = id => K.specials?.info?.(id)?.name || id;
+    const names = ids => (ids || []).map(nm).join(", ");
+    const stamp = () => { const c = K.clock?.calendar; return c ? `${c.month}/${c.date}` : String(K.clock?.day ?? 0); };
+    function add(ic, ko, en) { S.pages.push({ d: stamp(), ic, ko, en }); S.pages = S.pages.slice(-80); save(); }
+    const on = (ev, fn) => K.on(ev, e => { try { const r = fn(e || {}); if (r) add(...r); } catch (err) { console.warn("scrapbook", ev, err); } });
+    on("mt", e => ["🏕️", `${(e.ids || []).length ? wa(names(e.ids)) + " " : ""}MT. 밤새 이야기하다 ${nm(e.talk)}의 속마음을 들었다.`, `MT with ${names(e.ids)}. Late at night, ${nm(e.talk)} opened up.`]);
+    on("sportsDay", e => e.win ? ["🏆", `학과 리그 승리${e.mates?.length ? `, 팀원 ${names(e.mates)}` : ""}.`, `Won a league match${e.mates?.length ? ` with ${names(e.mates)}` : ""}.`] : null);
+    on("sportsTrophy", () => ["🏆", "학과 리그 우승 트로피를 들어 올렸다.", "Lifted the department league trophy."]);
+    on("hometownVisit", e => e.done ? ["🚆", `고향 친구 도윤이를 대전역에서 배웅했다(${e.n}번째).`, `Saw Doyun off at Daejeon Station (visit ${e.n}).`] : null);
+    on("trainTrip", e => { const c = K.train?.CITIES?.[e.city]; return c ? [c[0], `기차 타고 ${c[1][0]}에 다녀왔다${e.mate ? `, ${wa(nm(e.mate))} 함께` : ""}.`, `Day trip to ${c[1][1]}${e.mate ? ` with ${nm(e.mate)}` : ""}.`] : null; });
+    on("langExBye", e => e.missed ? null : ["🌍", "엘리를 대전역에서 배웅했다. Nähdään.", "Saw Elli off at Daejeon Station. Nähdään."]);
+    on("election", e => e.win ? ["🗳️", `학생회장에 당선됐다(${e.votes}표).`, `Elected council president (${e.votes} votes).`] : ["🗳️", `학생회 선거에 나가 ${e.votes}표를 받았다.`, `Ran for council and got ${e.votes} votes.`]);
+    on("graduate", e => ["🎓", "대강당에서 학위를 받았다.", "Received a degree in the auditorium."]);
+    on("volunteerCert", e => ["📜", `봉사 ${e.hours}시간 인증서를 받았다.`, `Got a certificate for ${e.hours} volunteer hours.`]);
+    on("cityCase", e => { const c = K.cityCase?.CASES?.[e.case]; return c ? ["🕵️", `시내 사건 해결: ${c[1][0]}.`, `Solved a city case: ${c[1][1]}.`] : null; });
+    on("scholarship", e => ["🏅", `장학금 ${Number(e.amt).toLocaleString()}원을 받았다.`, `Received a ₩${Number(e.amt).toLocaleString()} scholarship.`]);
+    on("majorPick", e => { const m = K.major?.MAJORS?.[e.id]; return m ? [m[1], `${m[2][0]} 학생이 됐다.`, `Declared ${m[2][1]}.`] : null; });
+    on("majorDone", e => { const m = K.major?.MAJORS?.[e.id]; return m ? ["🎓", `${m[2][0]} 캡스톤 발표를 마쳤다.`, `Presented the ${m[2][1]} capstone.`] : null; });
+    on("bondLevel", e => e.lv >= 3 ? ["💜", `${wa(nm(e.id))} 절친이 됐다.`, `${nm(e.id)} became a best friend.`] : null);
+    on("storyChapter", e => ["🌟", "메인 이야기 한 장을 마쳤다. 편지 한 통이 더 쌓였다.", "Finished a main story chapter. One more letter in the pile."]);
+    on("baseball", e => e.win ? ["⚾", `야구장에서 홈팀이 이겼다${e.mate ? `, ${wa(nm(e.mate))} 함께` : ""}.`, `The home team won at the ballpark${e.mate ? ` with ${nm(e.mate)}` : ""}.`] : null);
+    on("escapeDone", e => e.out ? ["🗝️", `방탈출 미궁을 빠져나왔다(단서 ${e.clues}개).`, `Escaped the maze (${e.clues} clues).`] : null);
+    on("moving", e => ["📦", `${K.specials?.info?.(e.id)?.name || "친구"}의 이사를 도왔다. 상자 위에서 짜장면을 먹었다.`, `Helped ${K.specials?.info?.(e.id)?.name || "a friend"} move. Jjajangmyeon on a box.`]);
+    on("hackathon", e => e.rank <= 3 ? ["💻", `해커톤 ${["", "대상", "최우수상", "우수상"][e.rank]}! 밤새 만든 것이 상을 받았다.`, `Hackathon ${["", "grand prize", "excellence award", "merit award"][e.rank]}! The all-nighter paid off.`] : null);
+    on("cook", e => e.first && e.q === 3 ? ["🍳", "처음 만든 요리를 별 셋으로 성공했다.", "Nailed a new recipe on the first try, three stars."] : null);
+    on("goldenBell", e => e.bell ? ["🔔", "대강당에서 골든벨을 울렸다.", "Rang the Golden Bell in the auditorium."] : null);
+    on("teamProject", e => /^A/.test(e.grade || "") ? ["👥", `팀 프로젝트 ${e.grade}.`, `Team project: ${e.grade}.`] : null);
+
+    let dialog = null;
+    const css = el("style");
+    css.textContent = "#scrapbook{width:min(460px,94vw);max-height:86vh;overflow:auto;border:0;border-radius:16px;padding:14px;background:#fbf6ec;color:#3a2f22}#scrapbook h2{margin:0 0 8px}#scrapbook .pg{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:10px;padding:8px 10px;margin:6px 0;box-shadow:0 1px 3px #0002;transform:rotate(var(--r))}#scrapbook .pg .ic{font-size:24px}#scrapbook .pg small{color:#8a7a66;display:block}#scrapbook button{font:inherit;color:#3a2f22!important;padding:6px 12px;border-radius:9px;border:1px solid #c9b79a;background:#fff;cursor:pointer;margin-top:8px}";
+    document.head.append(css);
+    function open() {
+      if (!dialog) { dialog = el("dialog"); dialog.id = "scrapbook"; dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); }); document.body.append(dialog); }
+      const parts = [el("h2", null, L("📔 추억 앨범", "📔 Scrapbook"))];
+      if (!S.pages.length) parts.push(el("p", null, L("아직 빈 앨범이에요. MT, 리그 경기, 기차 여행, 배웅 같은 순간이 여기 남아요.", "Still empty. Moments like MT, league wins, train trips and goodbyes land here.")));
+      S.pages.slice().reverse().forEach((p, i) => { const d = el("div", "pg"); d.style.setProperty("--r", `${(i % 3 - 1) * 0.6}deg`); const t = el("div"); t.append(el("small", null, p.d), el("span", null, L(p.ko, p.en))); d.append(el("span", "ic", p.ic), t); parts.push(d); });
+      const c = el("button", null, L("닫기", "Close")); c.type = "button"; c.onclick = () => dialog.close(); parts.push(c);
+      dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
+    }
+    K.scrapbook = { open, add, list: () => S.pages.slice(), get state() { return S; } };
+  });
+})();

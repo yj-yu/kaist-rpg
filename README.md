@@ -71,7 +71,7 @@ An open-world 3D RPG on KAIST's Daejeon campus. Walk around, discover buildings,
 비공식 팬 프로젝트입니다. KAIST와 관련이 없습니다.
 Unofficial fan project, not affiliated with KAIST.
 
-지도: © OpenStreetMap contributors (ODbL 1.0). 고도: Mapzen Terrain Tiles on AWS, Copernicus DEM GLO-30 (© DLR e.V., © Airbus Defence and Space GmbH, provided under COPERNICUS by the European Union and ESA).
+지도: © OpenStreetMap contributors (ODbL 1.0). 고도: Mapzen Terrain Tiles on AWS, Copernicus DEM GLO-30 (© DLR e.V., © Airbus Defence and Space GmbH, provided under COPERNICUS by the European Union and ESA), 국토지리정보원 국가기본공간정보 등고선.
 지면에는 ESA WorldCover와 WRI·Meta 수관 높이 자료를 사용했습니다. [지도와 그래픽 출처](docs/CREDITS.md)
 
 ### 동아리 체험
@@ -81,3 +81,16 @@ Unofficial fan project, not affiliated with KAIST.
 ### 연구실 탐험 도감
 
 메뉴의 **🧪 연구실** 탭에서 19개 학과·대학원 261개 연구실을 학과/분야/건물로 검색하세요. 공개 위치 자료 216개와 학과 안내 거점 45개를 구분합니다. 해당 건물 앞 E 카드에서 각 연구실의 가상 퀘스트와 미니게임을 실행하며, 이전 연구 스토리와 넙죽이 공동연구도 그대로 플레이할 수 있습니다. 교수 이름이나 개인 연락처는 게임에서 표시하지 않습니다. [연구실별 출처 및 위치](docs/RESEARCH_LABS.md)
+
+### 캠퍼스 생활과 사람들
+
+건물 카드(E)와 휴대폰(I), 목표판에서 이어지는 학교생활 RPG입니다. 진행은 브라우저에 저장됩니다.
+
+- **사람들**: 캠퍼스 곳곳의 특수 인물 32명과 말을 걸고 친해지세요. 선물, 약속, 같이 걷기, 스터디, 방 초대로 우정이 오르고, 친해진 사람은 먼저 찾아오거나 함께 한 일을 기억해 말합니다. 서로 다툰 두 사람을 중재하거나, 둘을 이어 줄 수도 있습니다.
+- **학교생활**: 강의와 시험(중간, 기말 보스전), 도서관 책 빌려 읽기, 팀 프로젝트, 학부연구생(URP), 동아리, 알바, 학생회관 지하 방탈출 미궁. 기숙사 카드에서 내 방을 꾸밀 수 있습니다.
+- **대전으로**: 캠퍼스 정류장에서 시내버스, 도시철도, 공영자전거 타슈로 대전 동네에 갑니다. 동네 이웃, 나들이 이야기, 하루 한 번 대중교통 랠리, 마일리지가 있습니다.
+- **주말과 함께하는 일**: 토요일 학과 리그(동측 운동장), 일요일에 놀러 오는 고향 친구 마중, 학기마다 친구들과 MT, 시내 봉사 활동, 야구 직관.
+- **시내 이야기**: 동네 세 곳을 돌며 단서를 모으는 시내 사건 수첩, 휴대폰 중고 장터 직거래, 시험 성적에 따른 장학금.
+- **기록과 엔딩**: 지난주 돌아보기, 학기 성적표와 종강 파티, 칭호와 학기 도장판. 졸업 요건 여덟 가지를 채우면 대강당(E15)에서 졸업식을 하고 갈 길을 고릅니다. 졸업 뒤에도 계속 놀 수 있습니다.
+
+Campus life RPG: befriend 32 characters, take exams, read library books, do team projects and undergrad research, decorate your dorm room, ride buses, the metro and Tashu bikes into Daejeon, and meet eight graduation requirements for the ending. Weekends bring a department sports league, a hometown friend's visits, MT trips, volunteering, city mystery cases and a secondhand market.

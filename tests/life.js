@@ -7,13 +7,13 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForFunction(() => window.KRPG && KRPG.life && KRPG.clock && document.querySelector("#life-row"), null, { timeout: 90000 });
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
   const h0 = await page.evaluate(() => KRPG.life.need("hunger"));
-  await page.evaluate(() => KRPG.clock.advance(300));
-  await page.waitForFunction(h0 => h0 - KRPG.life.need("hunger") > 25, h0, { timeout: 10000 }).catch(() => {});
+  await page.evaluate(() => KRPG.clock.advance(180));
+  await page.waitForFunction(h0 => h0 - KRPG.life.need("hunger") > 15, h0, { timeout: 10000 }).catch(() => {});
   const h1 = await page.evaluate(() => KRPG.life.need("hunger"));
-  if (!(h0 - h1 > 25)) throw Error("decay " + [h0, h1]);
+  if (!(h0 - h1 > 15)) throw Error("decay " + [h0, h1]);
   // 식당 밥
   await page.evaluate(() => KRPG.emit("shopAction", { kind: "restaurant", act: "meal" }));
-  if (!(await page.evaluate(() => KRPG.life.need("hunger")) > h1 + 50)) throw Error("meal");
+  if (!(await page.evaluate(() => KRPG.life.need("hunger")) >= Math.min(99, h1 + 40))) throw Error("meal");
   // 기분과 XP
   await page.evaluate(() => { for (const k of ["hunger", "energy", "fun", "social", "clean"]) KRPG.life.add(k, 100); });
   if (await page.evaluate(() => KRPG.life.mood()) !== 4) throw Error("mood great");

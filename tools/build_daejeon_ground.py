@@ -273,6 +273,69 @@ def overpass_lift(ways, dsm, dtm, b, step, xs, zs):
     return lift, found
 
 
+def contour_points(shp, spacing=8.0, dedup=12.0):
+    """국토지리정보원 국가기본공간정보 1:5000 등고선(NF_L_F01000, 5 m 간격, UTM-K)을 게임 좌표 점으로 바꾼다."""
+    import shapefile
+    from pyproj import Transformer
+    reader = shapefile.Reader(shp, encoding='cp949')
+    names = [f[0] for f in reader.fields[1:]]
+    level = names.index('CONT')
+    X, Y, H = [], [], []
+    for sr in reader.iterShapeRecords():
+        pts = np.asarray(sr.shape.points)
+        if len(pts) < 2:
+            continue
+        d = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(pts, axis=0).T))])
+        t = np.arange(0, d[-1] + 1e-6, spacing)
+        X.append(np.interp(t, d, pts[:, 0])); Y.append(np.interp(t, d, pts[:, 1]))
+        H.append(np.full(len(t), float(sr.record[level])))
+    X, Y, H = np.concatenate(X), np.concatenate(Y), np.concatenate(H)
+    lon, lat = Transformer.from_crs('EPSG:5179', 'EPSG:4326', always_xy=True).transform(X, Y)
+    x, z = (lon - LON0) * KX, (LAT0 - lat) * KZ
+    keep = np.unique(np.stack([np.round(x / dedup), np.round(z / dedup)], 1), axis=0, return_index=True)[1]
+    return x[keep], z[keep], H[keep]
+
+
+def contour_blend(dtm, cover, b, step, shp):
+    """등고선 면(TIN)을 맨땅 추정 면에 섞는다.
+    산과 언덕은 등고선이 촘촘해 수관 높이 추정보다 정확하다(5 m 간격, 1:5000). 평지 시가지는 등고선이
+    드물어 삼각망이 납작한 면이 되므로, 등고선에서 60 m 넘게 떨어진 칸은 맨땅 면을 쓰되 300 m 규모의
+    높이 차만 등고선에 맞춘다. 등고선 밖으로 이어진 긴 삼각형, 잘못 적힌 등고선은 맨땅 면과 15 m 넘게
+    어긋나는 칸을 버려 걸러 낸다."""
+    from scipy.interpolate import LinearNDInterpolator
+    x, z, h = contour_points(shp)
+    rows, cols = dtm.shape
+    inside = (x > b[0] - 500) & (x < b[0] + cols * step + 500) & (z > b[1] - 500) & (z < b[1] + rows * step + 500)
+    x, z, h = x[inside], z[inside], h[inside]
+    gx, gz = np.meshgrid(b[0] + np.arange(cols) * step, b[1] + np.arange(rows) * step)
+    tin = LinearNDInterpolator(np.stack([x, z], 1), h)(gx, gz).astype(np.float32)
+    hit = np.zeros(dtm.shape, bool)
+    i = np.round((x - b[0]) / step).astype(int); j = np.round((z - b[1]) / step).astype(int)
+    ok = (i >= 0) & (i < cols) & (j >= 0) & (j < rows)
+    hit[j[ok], i[ok]] = True
+    dist = ndimage.distance_transform_edt(~hit) * step
+    region = ndimage.binary_fill_holes(ndimage.binary_closing(dist < 400, iterations=8))
+    # 같은 높이 등고선 점끼리 이은 납작한 삼각형(평지, 봉우리, 골짜기 바닥)은 계단을 만들므로 쓰지 않는다.
+    flat = np.isnan(tin) | (ndimage.maximum_filter(np.nan_to_num(tin), 3) - ndimage.minimum_filter(np.nan_to_num(tin), 3) < .01)
+    flat = ndimage.binary_dilation(flat, iterations=1)
+    tin = np.where(np.isnan(tin), dtm, tin)
+    smooth_tin = ndimage.gaussian_filter(tin, .7)
+    near = np.clip((90 - dist) / 40, 0, 1) * region * ~flat
+    agree = np.clip((15 - np.abs(smooth_tin - dtm)) / 5, 0, 1)
+    w = ndimage.gaussian_filter(near * agree, 1.0)
+    # 등고선이 드문 평지는 맨땅 면의 300 m 규모 치우침만 등고선에 맞춘다.
+    trust = (near * agree > .9).astype(np.float32)
+    num = ndimage.gaussian_filter(np.where(trust > 0, smooth_tin - dtm, 0), 12)
+    den = ndimage.gaussian_filter(trust, 12)
+    offset = np.where(den > .05, num / np.maximum(den, 1e-6), 0) * np.clip(den / .15, 0, 1)
+    fade = ndimage.gaussian_filter(region.astype(np.float32), 8)
+    base = dtm + offset * fade
+    out = w * smooth_tin + (1 - w) * base
+    stats = {'contourPoints': int(len(x)), 'contourCells': int((w > .5).sum()), 'regionCells': int(region.sum()),
+             'meanOffset': round(float(np.mean(offset[region])), 2)}
+    return out.astype(np.float32), stats
+
+
 def decode(rgb):
     return ((rgb[..., 0].astype(np.int32) * 256 + rgb[..., 1]) - 32768) / 10.0
 
@@ -298,6 +361,7 @@ def main():
     ap.add_argument('--report')
     ap.add_argument('--save-dsm')
     ap.add_argument('--pct', type=float, default=15)
+    ap.add_argument('--contours', help='NF_L_F01000 등고선 shapefile 경로(확장자 없이). 없으면 등고선을 섞지 않는다.')
     a = ap.parse_args()
     index = json.load(open(os.path.join(DIR, 'index.json')))
     t = index['terrain']
@@ -310,6 +374,10 @@ def main():
     cover = np.array(Image.open(os.path.join(DIR, index['cover'])).convert('RGB'))[..., 0]
     bfrac = building_mask(index, dsm.shape, step, b[0], b[1])
     dtm, canopy, canopy_used, keep = ground(dsm, cover, bfrac, step, pct=a.pct)
+    contour_stats = None
+    if a.contours:
+        dtm, contour_stats = contour_blend(dtm, cover, b, step, a.contours)
+        print('contours', contour_stats)
     report = {'canopyEstimate': round(canopy, 2), 'canopyUsed': canopy_used,
               'groundCells': int(keep.sum()), 'cells': int(dtm.size), 'checks': []}
     for name, lat, lon, real, kind in CHECKS:
@@ -338,6 +406,8 @@ def main():
                         'COPERNICUS by the European Union and ESA; all rights reserved')
     t['ground'] = {'tool': 'tools/build_daejeon_ground.py', 'canopy': canopy_used,
                    'buildings': 'tile footprints grown 2 m', 'cover': index['cover']}
+    if contour_stats:
+        t['ground']['contours'] = {'source': 'NGII 국가기본공간정보 NF_L_F01000 (1:5000, 5 m, 2015)', **contour_stats}
     # 자료 검사(audit_daejeon_storefronts.py)는 지형까지 묶은 index.version을 확인한다.
     h = hashlib.sha256(open(path, 'rb').read())
     h.update(open(os.path.join(DIR, index['cover']), 'rb').read())

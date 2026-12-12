@@ -27,6 +27,21 @@
     shopAction: e => { const a = e?.act; if (a === "meal") { add("hunger", 70); add("social", 4); note("🍚", "든든하게 밥을 먹었다.", "Had a proper meal."); } else if (a === "snack") add("hunger", 45); else if (a === "rest") { add("energy", 15); add("fun", 5); } else if (a === "wash") { add("clean", 70); note("🧺", "빨래를 했다. 옷에서 햇볕 냄새가 났다.", "Did laundry. Clothes smell like sunshine."); } else if (a === "hair") { add("clean", 20); add("fun", 10); note("💇", "머리를 다듬었다.", "Got a haircut."); } },
     regularMeal: () => { add("hunger", 60); add("social", 25); note("🍱", "친구와 밥을 먹었다.", "Ate with a friend."); },
     pedTalk: () => add("social", 3),
+    bookChapter: () => { add("fun", 3); add("energy", -3); },
+    bookRead: () => note("📚", "도서관 책을 한 권 다 읽었다.", "Finished a library book."),
+    studyGroup: () => { add("social", 15); add("energy", -10); note("📖", "친구들과 스터디를 했다.", "Studied with friends."); },
+    teamProject: e => { add("social", 15); note("👥", `팀 프로젝트 발표를 마쳤다(${e?.grade || "?"}).`, `Presented the team project (${e?.grade || "?"}).`); },
+    roomVisit: () => { add("social", 20); add("fun", 10); note("🛏️", "친구가 내 방에 놀러 왔다.", "A friend came over to my room."); },
+    escapeDone: e => { add("fun", 20); add("energy", -8); note("🗝️", e?.out ? "방탈출 미궁을 빠져나왔다." : "방탈출 미궁에서 손전등이 꺼졌다.", e?.out ? "Escaped the maze." : "My flashlight died in the maze."); },
+    hometownVisit: e => { if (!e?.done) return; add("fun", 25); add("social", 30); add("energy", -15); note("🚆", "고향 친구를 배웅했다. 오늘 하루가 짧았다.", "Saw my hometown friend off. The day flew by."); },
+    trainTrip: () => { add("fun", 35); add("energy", -20); note("🚆", "기차 타고 다른 도시에 다녀왔다. 엽서가 한 장 늘었다.", "Took a train to another city. One more postcard."); },
+    mt: () => { add("fun", 40); add("social", 50); add("energy", -25); note("🏕️", "친구들과 MT를 다녀왔다. 목은 쉬었는데 마음은 꽉 찼다.", "Back from MT with friends. Voice gone, heart full."); },
+    sportsDay: e => { add("fun", 25); add("social", 15); add("energy", -30); add("clean", -20); note("🏅", e?.win ? "학과 리그에서 이겼다! 목이 다 쉬었다." : "학과 리그에서 졌다. 다리는 후들거려도 재밌었다.", e?.win ? "Won the department league match! Voice is gone." : "Lost the league match. Legs shaking, but fun."); },
+    volunteer: e => { add("fun", 10); add("social", 20); add("energy", -20); add("hunger", -10); note("🤲", "봉사를 다녀왔다. 몸은 고단한데 마음이 따뜻하다.", "Back from volunteering. Tired body, warm heart."); },
+    baseball: e => { add("fun", 30); add("social", 10); add("energy", -10); note("⚾", e?.win ? "야구장에서 홈팀이 이겼다!" : "야구장에 다녀왔다. 졌지만 재밌었다.", e?.win ? "The home team won at the ballpark!" : "Went to a ball game. Lost, but fun."); },
+    urpShift: () => { add("energy", -10); add("fun", 4); },
+    tashuRide: () => { add("energy", -6); add("fun", 6); add("clean", -3); },
+    catPet: () => add("fun", 4),
     specialTalk: () => add("social", 6),
     bondGift: () => add("social", 6),
     hangout: e => { add("social", 35); add("fun", 25); note("📅", "약속 장소에서 친구를 만났다.", "Met a friend as planned."); },
@@ -66,7 +81,7 @@
     if (S.t == null) S.t = mins();
     K.onFrame(() => {
       const nowR = performance.now(); if (nowR - acc < 1500) return; acc = nowR;
-      const now = mins(), gone = Math.max(0, Math.min(600, now - S.t)); S.t = now;
+      const now = mins(), gone = Math.max(0, Math.min(180, now - S.t)); S.t = now; // 시계를 크게 건너뛰어도(시각 맞추기 등) 3시간어치만 줄어 바로 지치지 않게
       if (gone > 0) for (const [k, , , r] of NEEDS) S.n[k] = cl(S.n[k] - r * gone / 60);
       const p = K.player?.pos;
       if (p && last) { const d = Math.hypot(p.x - last[0], p.z - last[1]); if (d < 40) { walk += d; if (walk > 300) { walk -= 300; add("energy", -1); } } }

@@ -27,6 +27,7 @@
       // 생일
       if (K.birthdays) for (const n of K.specials?.list?.() || []) if (n.met && K.birthdays.dayOf(n.id) === d % 28) out.push({ ic: "🎂", t: L(`${nm(n.id)} 생일`, `${nm(n.id)}'s birthday`), h: 0 });
       if (K.myBirthday?.is?.(c)) out.push({ ic: "🎂", t: L("내 생일!", "My birthday!"), h: 0 });
+      { const cf = K.cityFest?.now?.(k); if (cf) out.push({ ic: cf[1], t: L(`${cf[2][0]} 11~20시`, `${cf[2][1]} 11:00-20:00`), h: 11 }); }
       // 장
       for (const m of K.markets?.MARKETS || []) if (m.on(c)) out.push({ ic: m.ic, t: `${P(m.n)} ${m.hours[0]}~${m.hours[1]}` + L("시", ":00"), h: m.hours[0] });
       // 주말
@@ -34,6 +35,16 @@
       // 약속
       const hc = K.hangouts?.cur?.();
       if (hc && Math.floor(hc.from / 1440) === d) { const mm = hc.from % 1440; out.push({ ic: "🤝", t: L(`${nm(hc.id)}와 약속 ${Math.floor(mm / 60)}:${String(mm % 60).padStart(2, "0")}`, `Plans with ${nm(hc.id)} ${Math.floor(mm / 60)}:${String(mm % 60).padStart(2, "0")}`), h: mm / 60 }); }
+      // 주간 활동(campus-baseball 금~일만, sportsday, hometown, mt, langex 시작한 뒤, volunteer 오늘 내일만)
+      if (K.baseball && (c.weekday === 0 || c.weekday >= 5)) out.push({ ic: "⚾", t: c.weekday === 0 ? L("야구 경기 14~18시, 대흥 쪽", "Ball game 14:00-18:00 near Daeheung") : L("야구 경기 18~22시, 대흥 쪽", "Ball game 18:00-22:00 near Daeheung"), h: c.weekday === 0 ? 14 : 18 });
+      if (K.sportsDay && c.weekday === 6) out.push({ ic: "🏅", t: L("학과 리그 10~17시, 동측 운동장", "Department league 10:00-17:00, East Field"), h: 10 });
+      if (K.band?.state?.ids && K.band.state.practices >= 3 && c.weekday === 5) out.push({ ic: "🎤", t: L("밴드 공연 19~22시, N12", "Band gig 19:00-22:00, N12"), h: 19 });
+      if (K.hackathon && c.weekday === 6 && (K.rpg?.level?.() ?? 1) >= 3) out.push({ ic: "💻", t: L("주말 해커톤 접수 9~13시, N1", "Hackathon sign-up 9:00-13:00, N1"), h: 9 });
+      if (K.goldenBell && c.weekday === 4) out.push({ ic: "🔔", t: L("캠퍼스 골든벨 19~22시, E15", "Campus Golden Bell 19:00-22:00, E15"), h: 19 });
+      if (K.hometown && c.weekday === 0) out.push({ ic: "🚆", t: L("도윤이가 대전역에 와요 10~21시", "Doyun arrives at Daejeon Station 10:00-21:00"), h: 10 });
+      if (K.mt && (c.weekday === 5 || c.weekday === 6) && K.mt.state.sem !== Math.floor(d / 28)) out.push({ ic: "🏕️", t: L("MT 떠날 수 있는 날 15~21시", "MT trip possible 15:00-21:00"), h: 15 });
+      { const lx = K.langEx?.state; if (lx && !lx.done && lx.n > 0 && lx.n < 8 && d - lx.day >= 2 && (d - lx.day) % 2 === 0) out.push({ ic: "🌍", t: L("엘리와 언어 교환 17~21시, N11", "Language exchange with Elli 17:00-21:00, N11"), h: 17 }); }
+      { const v = k <= 1 && K.volunteer?.siteOn?.(d); if (v) out.push({ ic: v.ic, t: L(`봉사: ${v.n[0]}`, `Volunteer: ${v.n[1]}`), h: 9 }); }
       return out.sort((a, b) => a.h - b.h);
     }
     // 창

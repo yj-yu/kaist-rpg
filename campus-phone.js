@@ -31,14 +31,18 @@
       ["clubs", "🎪", ["동아리", "Clubs"], () => K.clubs?.open?.()],
       ["roommate", "🛏️", ["룸메", "Roommate"], () => K.roommate?.open?.()],
       ["planner", "📅", ["일정", "Planner"], () => K.planner?.open?.()],
-      ["mybday", "🎂", ["내 생일", "Birthday"], () => K.myBirthday?.open?.()]
+      ["mybday", "🎂", ["내 생일", "Birthday"], () => K.myBirthday?.open?.()],
+      ["gather", "🍻", ["모임", "Gather"], () => K.gathering?.open?.()],
+      ["cards", "🃏", ["카드", "Cards"], () => K.cards?.open?.()],
+      ["market", "🥕", ["중고", "Resale"], () => K.secondhand?.open?.()],
+      ["album", "📔", ["앨범", "Album"], () => K.scrapbook?.open?.()]
     ].filter(a => {
-      const need = { map: K.gwanakUI?.openMap, bus: K.transit, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
+      const need = { map: K.gwanakUI?.openMap, bus: K.transit, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
       return !!need;
     });
     const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
     const css = document.createElement("style");
-    css.textContent = "#phone{width:min(330px,92vw);max-height:86vh;padding:14px 12px 10px;border-radius:30px;border:6px solid #1b1f27;background:linear-gradient(170deg,#24324a,#141a26);color:#eef2f8}#phone .bar{display:flex;justify-content:space-between;font-size:12px;opacity:.8;margin:0 6px 8px}#phone .wid{background:#ffffff14;border-radius:14px;padding:8px 10px;margin:0 0 6px;font-size:13px;line-height:1.45}#phone .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin:10px 0 8px}#phone .app{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:inherit;font:inherit;font-size:11px;cursor:pointer;padding:0}#phone .app b{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#ffffff1f;font-size:24px}#phone .app:focus-visible b,#phone .app:hover b{background:#ffffff38}#phone .home{display:block;margin:6px auto 0;width:90px;height:5px;border-radius:3px;border:0;background:#ffffff66;cursor:pointer}";
+    css.textContent = "#phone{width:min(330px,92vw);max-height:86vh;padding:14px 12px 10px;border-radius:30px;border:6px solid #1b1f27;background:linear-gradient(170deg,#24324a,#141a26);color:#eef2f8}#phone .bar{display:flex;justify-content:space-between;font-size:12px;opacity:.8;margin:0 6px 8px}#phone .wid{background:#ffffff14;border-radius:14px;padding:8px 10px;margin:0 0 6px;font-size:13px;line-height:1.45}#phone .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin:10px 0 8px}#phone .app{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:inherit;font:inherit;font-size:11px;cursor:pointer;padding:0}#phone .app b{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#ffffff1f;font-size:24px}#phone .app:focus-visible b,#phone .app:hover b{background:#ffffff38}#phone .home{display:block;margin:6px auto 0;width:90px;height:5px;border-radius:3px;border:0;background:#ffffff66;cursor:pointer}#phone .app{position:relative}#phone .app i.badge{position:absolute;top:2px;right:8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px system-ui,sans-serif;font-style:normal;text-align:center}";
     document.head.append(css);
     let dialog = null;
     function widgets() {
@@ -59,6 +63,11 @@
       }
       return out;
     }
+    const BADGE = {
+      texts: () => K.texts?.unread?.() || 0,
+      clubs: () => (K.clubs?.now?.() ? 1 : 0),
+      town: () => Object.values(K.townfolk2?.state?.st || {}).filter(v => v === 1 || v === 2).length
+    };
     const blocked = () => K.play?.asking || K.gooseCinema?.active;
     function open() {
       if (blocked() || (!dialog?.open && document.querySelector("dialog[open]"))) return;
@@ -72,6 +81,9 @@
       for (const [id, ic, n, fn] of APPS()) {
         const b = el("button", "app"); b.type = "button"; b.dataset.app = id;
         b.append(el("b", null, ic), el("span", null, L(n[0], n[1])));
+        // 알림 숫자: 안 읽은 문자, 지금 열린 동아리 모임 등
+        const nb = (() => { try { return BADGE[id]?.() || 0; } catch (e) { return 0; } })();
+        if (nb) { const d = el("i", "badge", nb > 9 ? "9+" : String(nb)); b.append(d); }
         b.onclick = () => { dialog.close(); K.emit("phoneApp", { id }); try { fn(); } catch (e) { console.warn("phone app", id, e); } };
         grid.append(b);
       }
@@ -89,6 +101,14 @@
       e.preventDefault(); open();
     }, true);
     if (K.addButton) K.addButton("phone", "📱", L("휴대폰 (I)", "Phone (I)"), open);
+    // 알림이 있으면 휴대폰 단추(와 그 묶음)에 점
+    let bAcc = 0, lastDot = null;
+    K.onFrame(() => {
+      const t = performance.now(); if (t - bAcc < 2000) return; bAcc = t;
+      let n = 0; for (const f of Object.values(BADGE)) { try { n += f() || 0; } catch (e) {} }
+      const dot = n > 0; if (dot === lastDot) return; lastDot = dot;
+      document.getElementById("hx-phone")?.classList.toggle("dot", dot);
+    });
     try { K.dock?.assign?.("phone", "me"); } catch (e) {}
     (K.helpLines = K.helpLines || []).push(L("📱 I 키로 휴대폰을 꺼내 앱을 열어요", "📱 Press I for your phone and its apps"));
     K.phone = { open, close, apps: () => APPS().map(a => a[0]) };

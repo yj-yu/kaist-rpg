@@ -3,14 +3,66 @@
 관악, 코리아월드 모듈을 KRPG API로 다시 만든 것과 새로 만든 놀이 모듈. 모두 새 파일, 저장은 각자 localStorage, `?이름=0`으로 끈다. 시험은 `tests/<이름>.js`. 고리와 규칙은 HANDOFF.md의 "퀘스트, NPC 묶음" 절을 본다.
 
 ## 사람과 관계
-- `campus-specials.js` + `content/special-npcs.json` 특수 인물 25명(시간대 출몰, 친밀도, 부탁 종류 visit/quiz/fish/legend/photo/lost/askway/busk/lecture, 주간 작은 부탁, 엽서 `K.specials.gift`)
+- `campus-specials.js` + `content/special-npcs.json` 특수 인물 32명(시간대 출몰, 친밀도, 부탁 종류 visit/quiz/fish/legend/photo/lost/askway/busk/lecture, 주간 작은 부탁, 엽서 `K.specials.gift`)
 - `campus-chatter.js` 보행자 말 걸기(combat.js `person.chat` 멈춤)
 - `campus-askway.js` 길 묻는 보행자(8방위 맞히기)
-- `campus-bonds.js` + `content/bonds.json` 인맥(우정 점수 = 특수 인물 aff x4 + 선물, 나들이, 장면; 인물끼리 관계 30줄, 소개, 셋이 함께 장면, 라이벌 편들기; 이벤트 bondLevel)
+- `campus-bonds.js` + `content/bonds.json` 인맥(우정 점수 = 특수 인물 aff x4 + 선물, 나들이, 장면; 인물끼리 관계 69줄, 소개, 셋이 함께 장면, 라이벌 편들기; 이벤트 bondLevel)
 - `campus-regulars.js` 단골 얼굴과 📱 동기 단톡방(보행자 번호별 지어낸 인물, pedTalk idx로 친숙도, chatter가 `K.regulars.line(idx)`를 먼저 물음, 밥 약속)
+- `campus-meetups.js` 💬 서로 아는 특수 인물 둘이 둘 다 나와 있으면 가끔 한쪽이 다른 쪽 자리로 가서 이야기(실제 3분), 4m 안 E로 끼면 관계 이야기와 둘 다 우정 +3. specials follow 고리
+- `campus-reconcile.js` 🕊️ 같은 라이벌 쌍의 다툼을 공평하게 두 번 풀면 화해: K.bonds.edges를 감싸 그 쌍을 친구로(원본 자료는 그대로), 둘 다 우정 +5
+- `campus-reputation.js` 🏅 캠퍼스 평판: 우정 합/5 + 칭호x3 + 관계 활동x2로 6단계, 단계마다 XP와 혜택(K.bag.bonus에 합산: 요금, 가게, 선물 우정, XP). 기록 줄
+- `campus-dropby.js` 👋 단짝 이상 특수 인물이 이틀에 한 번쯤 캠퍼스에서 25m 밖에 나타나 걸어와 인사(우정 +2), 다가오면 E로 특수 인물 창. specials follow 고리 사용
+- `campus-books.js` 📚 도서관(E9, N10) 건물 카드에서 책 빌리기(24권, content/books.json 지연 로드, 기한 7일), 목표판 줄로 한 장씩 읽기(게임 40분, 도서관 근처면 XP 더), 반납하면 책 갈래 능력치. 책 좋아하는 인물과 이야기하면 우정 +4
+- `campus-teamproj.js` 👥 강의동 건물 카드에서 아는 특수 인물 둘과 팀 프로젝트(한 주 하나): 도서관 자료 조사, 식당 중간 회의에서 조원 말썽 풀기(선택), 처음 강의동에서 발표. 답과 우정으로 A+~C, XP와 조원 우정
+- `campus-busrally.js` 🏁 버스 창(transitHooks)에서 하루 한 번 대중교통 랠리: 그날 동네 셋을 버스, 도시철도로 찍고 KAIST로(메달 기준은 그날 최단 순서 버스 시간 +10, +35, +90분, 택시 타면 무효). XP와 교통비 환급
+- `campus-myroom.js` 🛏️ 기숙사 건물 카드의 내 방: 칸 6개에 지갑으로 산 가구(선반은 책, 팀 프로젝트 A, 랠리 금, 칭호 5개로 열림), 벽지. 아늑함이 잘 때 XP 보너스, 하루 한 명 친구 초대(우정 +3~4). 이모지 방이라 그리기 호출 없음
+- `campus-weekly.js` 📮 게임 한 주가 넘어가면 지난주 돌아보기(XP, 이번 주의 친구, 버스, 책, 팀 프로젝트, 랠리, 알바, 손님). 알림과 목표판 줄로만 알리고 열면 XP +20, 8주 보관
+- `campus-studygroup.js` 📖 도서관 카드에서 친한 사람 한두 명과 스터디(하루 한 번, 게임 90분, 우정 +2씩, 지력). 다음 중간, 기말 시작 집중력 +10/+15(최대 +30, campus-exams가 take로 씀). 시험 사흘 전엔 절박한 대사
+- `campus-tashu.js` 🚲 버스 창에 타슈(공영자전거) 칸: 지금 정류장에서 7km 안 동네로 transit.ride(id,{mode:"bike"}), 게임 요금 500원, 버스보다 느림(약 12km/h), 밤에도, 환승 없음. 체력, 새 길 XP
+- `campus-allowance.js` 🏠 게임 14일마다 집에서 용돈 15,000원과 문자, 세 번에 한 번 택배(가방에 우유, 라면, 초콜릿). 처음 켠 날부터 셈
+- `campus-escape.js` 🗝️ 학생회관 N12 카드의 방탈출 동아리 지하 미궁(하루 한 번 글 던전): 방 6개, 고른 길 능력치로 성공 확률, 실패하면 손전등 배터리 감소, 초콜릿 +20, 단짝 동행이면 힌트 한 번. ?escapeluck=1은 시험용 늘 성공
+- `campus-endterm.js` 🎓 학기(28일)가 넘어가면 성적표(중간, 기말, 팀 프로젝트, 책, URP, 대중교통)와 종강 파티(그 학기 가장 친해진 세 사람 한마디, 우정 +3, XP 100). 알림과 목표판 줄만
+- `campus-transitpoints.js` 🎟️ 대중교통 마일리지: 버스, 지하철 10점, 타슈 15점(busRide mode), 버스 창 칸에서 커피, 라면, 교통카드, 감사 편지(XP)로 바꿈
+- `campus-graduate.js` 🎓 졸업 요건 여덟(전공 시험, 책, URP, 팀 프로젝트, 봉사, 절친 3, 시내 8곳, 메인 이야기 1부)을 E15 카드와 나의 기록에서 보고, 다 채우면 졸업식 장면과 갈 길 고르기(대학원, 취업, 창업, 여행), XP 1000. 이 게임의 엔딩, 뒤에도 계속 명예 표창 6개(봉사 30시간, 리그 우승, 사건 넷, 캡스톤, 전액 장학, 엘리 배웅)는 졸업 때 하나에 XP +100. 봉사 요건은 시내 봉사 10시간으로도 채움.
+- `campus-catdex.js` 🐈 급식소 고양이(campus-cat-stations propAction cat)를 쓰다듬은 날을 급식소마다 세는 도감: 3일 별명, 6일 무릎냥 버릇, 10일 단짝냥(XP 50). 집사(catkeeper) 한마디와 우정
+- `campus-baseball.js` ⚾ 경기 날(화~토 18~22시, 일 14~18시 게임 시각) 시내 대흥, 은행동 근처(260m)에서 목표판으로 야구 직관: 표 9,000원, 친구 한 명, 세 장면 응원 고르기로 승률 조금 오름. 팀은 지어낸 이름. ?baseballwin=1 시험용
+- `campus-volunteer.js` 🤲 하루 한 곳 시내 봉사처(8곳, 날짜 해시)가 목표판에 뜸. 그 동네 260m 안에서 두 장면 고르기, 봉사 2~4시간, 게임 3시간 흐름, 담당자 대사는 방문 수로 바뀜, 친구 한 명(우정 +3), 10/30/60시간 인증서. ?volsite=coal 등으로 고정.
+- `campus-sportsday.js` 🏅 토요일 10~17시(게임 시각) 동측 운동장(E17, 110m)에서 학과 리그 한 경기: 여섯 종목 중 셋(날짜 해시), 작전 고르기(기본+능력치+팀원 2명까지 x2+운) 대 상대(7+운+주차), 2선승. 라이벌 한결을 만났으면 상대 주장. 4승이면 트로피. ?sportsluck=1.
+- `campus-hometown.js` 🚆 일요일 10~21시 고향 친구 도윤이 대전역(station-market)에 옴. 마중, 코스 셋 중 하나(캠퍼스 두 곳, 캠퍼스+엑스포, 유성+은행동) 도착 감지(캠퍼스 40m, 시내 260m, 들어설 때만), 대답으로 친밀도, 대전역 배웅. 재수 이야기 5회, 새내기 이야기 4회 더. 22시 넘으면 혼자 감. ?hometownday=1.
+- `campus-secondhand.js` 🥕 휴대폰 '중고' 앱: 가방 물건(장착 장비 빼고)을 정가 50/70/90%로 올림, 1~3시간 뒤 연락, 정문 또는 시내 동네에서 5시간 안 직거래, 사는 사람 셋 중 하나와 대답 고르기, 매너 온도. 못 가면 물건 돌아오고 -1도. ?shnow=1.
+- `campus-citycase.js` 🔍 시내 사건 수첩 4개(마스코트 탈, 빵 레시피, 고양이 방울, 시장 간판). 사건마다 단서 동네 셋(260m 안이면 목표판으로 조사), 용의자 셋 중 지목, 두 번째 기회. 레벨 3부터 목표판에 뜸(단서 동네에 가면 언제든).
+- `campus-scholarship.js` 🏅 기말고사 뒤 그 학기 중간, 기말 평균으로 장학금(4.15 이상 5만, 3.5 이상 3만, 3.0 이상 1.5만 원, 지갑). 목표판 줄, 스터디 친구에게 한턱(5천 원, 우정 +3).
+- `campus-mt.js` 🏕️ 학기마다 한 번 금, 토 15~21시 친구 둘~넷과 MT(회비 2만 원, 중구 남쪽 펜션 260m). 역할, 놀이, 밤 이야기(한 명), 대답 네 장면 뒤 다음 날 9시. 우정 +3, 밤 친구 +6, XP 150. ?mtday=1.
+- `campus-langex.js` 🌍 핀란드 교환학생 엘리와 언어 교환 8번(이틀에 한 번 17~21시, N11 45m). 한국어 표현 뜻 고르기, 핀란드어 낱말 배우기, 끝나면 사흘 안 대전역 배웅(놓치면 잠잘 때 문자). ?langexany=1.
+- `campus-major.js` 🎓 7일째나 레벨 3부터 전공 일곱(N1 전산, N7 기계, E6-2 물리, E6-4 화학, E6-3 생명, N25 산디, N7-2 항공) 중 하나. 전공 능력치 경험 +20%(K.statBonus(k), campus-skills gain이 읽음). 학과 건물 카드에서 하루 한 걸음 과제 5개, 캡스톤 XP 300. 학기마다 전과 한 번.
+- `campus-happenings.js` ⚡ 캠퍼스 돌발 상황 8가지(소나기, 거위 떼, 학생증, 자전거 체인, 사진 부탁, 택배 기사님, 커피 시음, 정전). 실제 12분 뒤부터 8~15분마다(캠퍼스, 탈것 아님, 창 없음) 알림과 목표판 줄, 고르기로 XP, 능력치, 생활, 지갑, 가방. 게임 2시간 지나면 사라짐. 시험에 안 끼도록 첫 발생이 늦음. ?happen=0.
+- `campus-train.js` 🚆 대전역(station-market 260m)에서 7~14시 기차 당일치기(공주 8천, 전주 1.5만, 부산 3만, 강릉 3.5만 원). 글 장면 셋, 엽서 넷 모으기, 저녁 8시 귀환, 친구 한 명(우정 +4). 다른 도시 지형은 없음. ?trainany=1.
+- `campus-election.js` 🗳️ 레벨 4부터 학기 1~12일 학생회 출마(공약 셋). 표: pedTalk +1(하루 10), specialTalk +3/+5(사람마다 하루 한 번), 새 건물 카드 visit +2(하루 5). 토론회 학기 17~19일 공약과 맞는 대답 +15, 21일째 개표(상대 45+학기x10, 한결 만났으면 한결).
+- `campus-ladder.js` 🍗 기숙사 카드에서 밤 21~02시 친구 둘~넷과 야식 사다리(SVG 사다리, 걸리면 18,000원), 모두 우정 +2, 배부름 +40. 밤마다 한 번.
+- `campus-scrapbook.js` 📔 추억 앨범(휴대폰 앱): MT, 리그 승리, 도윤 배웅, 기차 여행, 엘리 배웅, 선거, 졸업, 봉사 인증서, 사건, 장학금, 전공, 절친, 메인 장, 야구 승리, 방탈출, 팀 A 같은 순간을 날짜와 한 장씩(최근 80). K.scrapbook.add(ic, ko, en)으로 다른 모듈도 남길 수 있음.
+- `campus-goldenbell.js` 🔔 목요일 19~22시 대강당(E15 60m) 캠퍼스 골든벨: 강의 자료 문제 10개(열 때만 lectures.json 받음), 틀리면 탈락, 친한 친구 있으면 패자부활 한 번, 문제당 XP 15, 골든벨 XP 400. ?gbany=1.
+- `campus-band.js` 🎸 레벨 3부터 친구 셋과 밴드(N12 카드). 합주는 하루 한 번 리듬 놀이 20초(D F J K, 화면 단추, canvas), 합 += 점수/10+2. 합주 3번 뒤 금요일 19~22시 N12 50m 공연 30초, (합+점수)/2로 반응 네 단계, XP 100~400, 앨범. ?bandany=1.
+- `campus-moving.js` 📦 우정 2+ 친구가 8~12일마다 시내 원룸 이사 부탁(그날, 다음 날 8~20시). 기숙사 앞 짐 싸기(장면), 버스로 새 동네(260m) 가서 짐 풀기(장면), 짜장면, 우정 +5~10, 이사 떡. ?movenow=1 ?moveluck=1.
+- `campus-hackathon.js` 💻 토요일 9~13시 N1 카드에서 레벨 3+, 친구 둘과 24시간 해커톤(주제 셋 중 하나). 고비 다섯마다 능력치 붙은 길 셋, 확률 = 45% + 능력치 단계 x10% + 팀원 우정 x3%. 점수로 대상(10만), 최우수(5만), 우수(2만), 참가상. ?hackluck=1 ?hackany=1.
+- `campus-cooking.js` 🍳 기숙사 카드(7~24시) 공용 주방: 재료 9가지 사서 두세 가지 조합, 요리 11가지(틀리면 정체불명 요리), 바늘 막대 불 조절로 ★1~3. 요리는 가방에 들어가 먹으면 체력, 배부름. 하루 한 번 친구와 나눠 먹기(우정 +3~6), 친구가 못 찾은 조합 귀띔.
+- `campus-surprise.js` 🎉 친한 친구(우정 2+) 생일 전날, 당일에 깜짝 파티 준비: 케이크 15,000원, 도울 친구 둘, 장소 셋(오리연못, 장영실상 잔디, N12). 생일 18~22시 장소에서 파티, 그날 미리 말 걸면 들킬 뻔. 친구마다 학기 한 번, 생일 축하(birthdays.wish)도 같이.
+- `campus-cityask.js` 🧳 시내에 내리면 가끔(34%) 여행자가 명소(한빛탑, 소제동, 동춘당 등 13곳, 동네 이름에 답이 안 보이는 곳) 가는 동네를 물음: 목표판 줄로 열고 세 동네 중 고르기, 맞으면 XP 20. ?cityask=1 시험용
+- `campus-urp.js` 🔬 학부연구생: 인공위성연구센터 E13, 풍동실험실 W10, 기초실험연구동 N5 카드에서 지원(사수: 위성 관제 인턴, 풍동 연구원, 7년차). 하루 한 번 출근(게임 120분) 상황 골라 능력치 단계만큼 성과, 8번 뒤 포스터 발표(우수상, 장려상, 참가)
+- `campus-remarks.js` 💭 K.remarkHooks(campus-specials.js 한마디 고리)로 팀 프로젝트 조원, 스터디 친구, 방 손님, 이번 주의 친구, 랠리 금메달, URP 사수, 방탈출 동행을 인물이 알아보고 말함(게임 10일 안 일만)
+- `campus-courier.js` 📦 우체국(가게 post_office) 창에서 시내 배달 알바: 대전 동네로 게임 150분 안에(하차 지점 90m), 삯 5,000원+거리, 늦으면 절반. 하루 3건
+- `campus-giftback.js` 🎁 단짝 이상 인물이 이야기할 때 가끔(25%, 절친 40%, 하루 한 번) 가방에 소모품을 넣어 줌. 내가 선물했으면 다음 만남에 꼭 답례
+- `campus-sos.js` 🆘 친한 인물이 나흘에 한 번쯤 시내 동네에서 SOS(사정 6가지), 게임 3시간 안에 하차 지점 90m 안에 가면 도움(우정 +10, XP 80, 쓴 돈은 다음 날 갚음). 시내 자료가 이미 받아졌을 때만
+- `campus-friendweb.js` 🫂 친구 모임에서 처음 만난 둘이 가까워짐: 둘 중 하나와 이야기할 때(하루 한 번) 다른 사람 이야기, 3번이면 친구가 됐다는 소식과 둘 다 우정 +5. 인맥 창에 이어 준 쌍
+- `campus-cards.js` 🃏 친한 사이 특수 인물마다 카드(속성 🧠💪🎨 상성 +3, 힘 3~6 + 우정 단계x2). 휴대폰 카드첩, 특수 인물 창에서 하루 한 번 3장 대결
+- `campus-errandnotes.js` ✉️ 친한 특수 인물이 하루 한 번 40%로 다른 인물에게 쪽지 심부름(관계 종류별 쪽지와 답장), 받는 사람과 이야기하면 전달, 둘 다 우정 +3. KRPG.noteErrand (campus-notes.js의 K.notes는 멀티플레이 쪽지라 다른 것)
+- `campus-gathering.js` 🍻 휴대폰 모임 앱: 친한 사이 2~4명과 오늘 18~22시 학생식당, 학생회관, 태울관 앞 모임(25m 안이면 열림). 아는 둘은 bonds edges 이야기, 모르는 둘은 첫 인사. 모두 우정 +6, 사흘에 한 번
+- `campus-mentee.js` 🐣 새내기 하람(특수 인물 freshman) 부탁을 끝내면 게임 하루 한 번 고민 상담(특수 인물 창 줄), 답마다 공부/사람/쉼으로 자라 8번 뒤 끝 셋 중 하나
+- `campus-escort.js` 🚶 친구(우정 1단계 이상) 특수 인물과 같이 걷기: 특수 인물 창 단추, 6분 동안 뒤따라 걸으며 건물 앞 한마디, 100m마다 우정 +1(최대 10), 버스 같이 타면 +2. 하루 한 번. campus-specials.js `follow(id,on)` 사용
+- `campus-taxitalk.js` 🚕 1.5km 넘게 택시 타면 열에 넷꼴 기사님의 대전 이야기(10개), 맞장구치면 한마디 더와 XP 15
+- `campus-cityfest.js` 🎪 게임 주마다 대전 동네 하나가 주말 11~20시 작은 축제(지어낸 행사 12개 순환). 하차 지점 90m 안 E로 체험 하나, XP, 동네 도장
 - `campus-mybirthday.js` 🎂 휴대폰에서 게임 달력 생일을 정하면 그날 친한 친구들(최대 8)과 룸메이트가 💌 문자로 축하, 가방에 생일 케이크
 - `campus-townvisits.js` + `content/townvisits.json` 🏘️ 마음 3 이상 대전 이웃이 사흘에 한 번꼴 10~18시 정문 정류장 옆에 놀러 옴, E로 맞이하면 선물, 마음 +1
-- `campus-friendstories.js` + `content/friendstories.json` 💛 특수 인물과 절친(인맥 3단계)이 되면 속 이야기 장면과 기념품, XP 150(25명, 지연 로드)
+- `campus-friendstories.js` + `content/friendstories.json` 💛 특수 인물과 절친(인맥 3단계)이 되면 속 이야기 장면과 기념품, XP 150(32명, 지연 로드)
 - `campus-spats.js` + `content/spats.json` ⚔️ 라이벌 다섯 쌍이 게임 주마다 한 번 다툼. 두 사람 specialTalk로 양쪽 이야기, 해결책 셋(공평 둘 다 +8, 편들기 +12/-4)
 - `campus-townfolk2.js` + `content/townfolk2.json` 🏘️ 이웃 2막: 부탁 해결, 마음 4 이상 이웃이 속 이야기와 함께 캠퍼스 특수 인물 소개를 부탁(specialTalk로 승낙, 다시 가면 만남 장면, 우정 +15)
 - `campus-planner.js` 📅 앞으로 게임 7일 일정(동아리 모임, 시험, 생일, 장날, 주말 시내, 약속, 학기 끝), 휴대폰 앱과 아침 7시 토스트
@@ -34,7 +86,7 @@
 - `campus-mystery.js` 이번 주 캠퍼스 사건(특수 인물 대화로 단서 셋, `K.specials.info`)
 - `campus-sitcom.js` 길에서 마주치는 시트콤 20편
 - `campus-rally.js` 스탬프 랠리 코스 다섯(visit 이벤트로 도장, 시간 기록)
-- `campus-outings.js` + `content/outings.json` 나들이 이야기 16개(특수 인물 부탁으로 버스 타고 동네 다녀오기, 걸음 go/home/talk/visit, 이벤트 outingDone, bond)
+- `campus-outings.js` + `content/outings.json` 나들이 이야기 23개(특수 인물 부탁으로 버스 타고 동네 다녀오기, 걸음 go/home/talk/visit, 이벤트 outingDone, bond)
 - `campus-mainstory.js` + `content/mainstory.json` 🌟 메인 이야기 "학기를 건너온 편지"(레벨로 여는 열두 장, 2부 "답장"은 레벨 7부터 노은, 관평, 도안, 대전역과 문자, 시험, 동아리 모임 걸음, 캠퍼스와 시내, 걸음 talk/visit/go/home/ev, 이벤트 storyChapter)
 - `campus-board.js` 📋 의뢰 게시판(날마다 의뢰 넷, 배달, 심부름, 사진, 마중; 이벤트 boardDone)
 
@@ -80,5 +132,5 @@
 - `campus-shops.js` 🏪 걸어 들어가는 동네 가게(campus.json OSM 점의 편의점, 카페, 빵집, 약국, 식당, 미용실, 빨래방, 복사집, 우체국, ATM 앞에서 E, 게임 시각 영업시간, 가방 품목 넷 추가; koreaworld city-interact 참고)
 - `campus-pwa.js` + `sw.js` 홈 화면 앱(네트워크 먼저)
 ## 뒤에 더한 이벤트
-gig, labGame, wallet, busRide {from,to,first,mode: bus|subway|taxi}, outingStep, outingDone, bond {id,n}, bondLevel, bondGift, bondScene, bagUse, souvenir, regularMeal, statUp, skillLearn, boardDone, storyChapter, hangout, townfolk {step}, textReply {id,w}, exam {kind,grade}, friendStory {id}, townVisit {id}, myBirthday {friends}, spatResolved {a,b,how}, townfolkIntro {id,who}, roommateNight {w}, roommateChapter {ch}, clubJoin, clubMeet, clubRank {id,rank}, clubMT, examStart, textHelp {id,need}, busScene, rivalDuel {kind,win}, rivalFriend, birthdayWish, shopVisit, shopAction {kind,act}, bikeRide {m,min,fee}, sleep, moodChange, phoneApp, taxiRide, taxiJob, viewStamp, foodStamp, tourStop, tourDone, marketBuy, searchGo, passStamp, passDone, weekendMeet.
+gig, labGame, wallet, busRide {from,to,first,mode: bus|subway|bike|taxi}, volunteer {id,hours,mate,total}, sportsDay {win,wins,mates,events}, sportsTrophy, hometownVisit {n,close,done}, secondhand {item,price,temp}, secondhandMiss, cityCaseClue {case,place}, cityCase {case,first}, scholarship {sem,amt,avg}, scholarTreat {id}, mt {sem,ids,talk}, langEx {n,ok,word}, langExBye {close,missed}, majorPick {id}, majorStep {id,n}, majorDone {id}, happening {id,i}, trainTrip {city,mate,first}, electionRun {sem}, electionDebate {ok}, election {win,votes,foe}, ladder {ids,loser}, goldenBell {score,bell}, bandForm {ids}, bandPractice {score}, bandGig {score,tier}, surpriseParty {id,helpers,caught}, cook {dish,q,first}, hackStep {i,ok,k}, movingAsk {id,dest}, moving {id,dest,ok}, hackathon {theme,score,rank,mates}, cookShare {id,dish,q}, volunteerCert {hours}, outingStep, outingDone, bond {id,n}, bondLevel, bondGift, bondScene, bagUse, souvenir, regularMeal, statUp, skillLearn, boardDone, storyChapter, hangout, townfolk {step}, textReply {id,w}, exam {kind,grade}, friendStory {id}, townVisit {id}, myBirthday {friends}, cityFest {id,pick}, taxiTalk {i}, escort {id,m}, mentee {n,pick}, gathering {ids,place,pairs}, noteDelivered {from,to}, cardNew {id}, cardDuel {id,win}, friendWeb {a,b}, sos {id,to}, sosDone {id,to}, giftBack {id,item}, courierDone {to,pay,late}, bookBorrow {id}, bookChapter {id,ch,lib}, bookRead {id,k,late,first}, bookTalk {id,fan}, teamStart {mates}, teamStep {st,pick}, teamProject {grade,mates,pts}, busRallyStart {ids}, busRallyStop {id,n}, busRally {min,medal}, roomBuy {id,slot}, roomVisit {id,cozy}, weeklyRecap {wk}, studyGroup {ids,bonus}, urpJoin {lab}, urpShift {lab,n,pts}, urpPoster {lab,award}, tashuRide {to,km}, allowance {won,box}, escapeRoom {room,ok}, escapeDone {clues,out,mate}, endTerm {sem,friends}, transitPoints {n,total}, transitRedeem {id}, graduate {path}, catPet {i,n}, catLevel {i,lv}, baseball {win,mate,cheer}, cityAsk {id,ok}, dropBy {id}, repTier {tier}, reconcile {a,b}, meetupJoin {a,b}, menteeEnd {end}, spatResolved {a,b,how}, townfolkIntro {id,who}, roommateNight {w}, roommateChapter {ch}, clubJoin, clubMeet, clubRank {id,rank}, clubMT, examStart, textHelp {id,need}, busScene, rivalDuel {kind,win}, rivalFriend, birthdayWish, shopVisit, shopAction {kind,act}, bikeRide {m,min,fee}, sleep, moodChange, phoneApp, taxiRide, taxiJob, viewStamp, foodStamp, tourStop, tourDone, marketBuy, searchGo, passStamp, passDone, weekendMeet.
 새 활동은 이벤트를 내고 `campus-semester.js` KINDS 한 줄, `campus-titles.js` 칭호, `campus-journal.js` rows() 한 줄(변수 이름이 겹치면 기록 창 전체가 깨진다), 필요하면 `campus-skills.js` 능력치 표에 더한다.

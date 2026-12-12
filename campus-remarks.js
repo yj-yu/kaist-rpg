@@ -1,0 +1,70 @@
+/* campus-remarks.js: 💭 특수 인물이 나와 같이 한 일을 기억하고 말한다. campus-specials.js 대화창의 한마디(remark)에 K.remarkHooks로 붙는다.
+   - 같은 조로 팀 프로젝트를 한 사람은 학점 이야기를, 같이 스터디한 사람은 시험 이야기를, 내 방에 놀러 온 사람은 방 이야기를 한다.
+   - 대중교통 랠리 금메달, 이번 주의 친구(지난주 돌아보기)도 가끔 알아본다. 최근 일(게임 10일 안)만, 대화창 한 번에 한 줄.
+   API 없음. 끄기 ?remarks=0 */
+(() => {
+  "use strict";
+  const K = window.KRPG; if (!K || /[?&]remarks=0\b/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  const day = () => K.clock?.day ?? Math.floor(Date.now() / 864e5);
+  const recent = d => d != null && day() - d <= 10;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => {
+      const t = K.teamProj?.state?.last; if (!t || !t.mates?.includes(id) || !recent(t.day)) return null;
+      return /^A/.test(t.grade) ? L(`우리 조 ${t.grade} 받은 거 아직도 자랑하고 다녀. 다음에도 같은 조 하자.`, `I'm still bragging about our ${t.grade}. Same team next time.`)
+        : L(`팀 프로젝트 ${t.grade}... 그래도 너랑 해서 덜 힘들었어.`, `Team project got a ${t.grade}... still, working with you made it easier.`);
+    },
+    id => {
+      const s = K.studyGroup?.state?.last; if (!s || !s.ids?.includes(id) || !recent(s.day)) return null;
+      return L("지난번 스터디 덕분에 그 부분은 이제 안 헷갈려. 또 하자.", "Thanks to our study session, I finally get that part. Let's do it again.");
+    },
+    id => {
+      const g = K.myRoom?.state?.guests?.[id]; if (!g) return null;
+      return g >= 3 ? L("네 방은 이제 거의 내 방 같아. 이불 그대로 있지?", "Your room's practically mine now. Is the duvet still there?")
+        : L("네 방 생각보다 아늑하더라. 또 놀러 가도 돼?", "Your room was cozier than I expected. Can I come over again?");
+    },
+    id => {
+      const w = K.weekly?.state?.past?.[0]; if (!w || !recent(w.wk * 7 + 7)) return null;
+      const top = Object.entries(w.bond || {}).sort((a, b) => b[1] - a[1])[0];
+      return top && top[0] === id ? L("지난주에 우리 꽤 자주 봤지? 덕분에 한 주가 덜 길었어.", "We saw each other a lot last week, huh? Made the week feel shorter.") : null;
+    },
+    () => {
+      const m = K.busRally?.state?.medals; if (!m?.gold || Math.random() > .25) return null;
+      return L("버스 랠리 금메달 땄다며? 노선도를 외우고 다니는 거야?", "You won gold in the transit rally? Did you memorize the route map?");
+    }
+  );
+})();
+// URP 사수는 연구실 이야기를
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  (K.remarkHooks = K.remarkHooks || []).push(id => { const c = K.urp?.state?.cur, LB = K.urp?.LABS; if (!c || !LB || LB[c.lab].mentor !== id) return null; return c.n >= 8 ? L("포스터 다 됐지? 발표 날 넥타이는 안 매도 돼.", "Poster ready? You don't need a tie on presentation day.") : L(`출근 ${c.n}번째. 요즘 실험 노트 글씨가 늘었더라.`, `Shift ${c.n}. Your lab notebook handwriting's improved.`); });
+})(window.KRPG);
+// 방탈출 같이 간 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  (K.remarkHooks = K.remarkHooks || []).push(id => { const e = K.escape?.state?.last; if (!e || e.mate !== id) return null; return e.out ? L(`미궁에서 단서 ${e.clues}개 찾은 거, 다 내 힌트 덕인 거 알지?`, `Those ${e.clues} clues in the maze? All thanks to my hint, right?`) : L("미궁에서 불 켜졌을 때 네 표정 아직도 생각나.", "I still remember your face when the maze lights came on."); });
+})(window.KRPG);
+// 같이 봉사 간 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  (K.remarkHooks = K.remarkHooks || []).push(id => { const v = K.volunteer?.state?.last, d = K.clock?.day ?? 0; if (!v || v.mate !== id || d - v.day > 10) return null; return L("지난번 봉사 다녀오고 나서 엄마한테 전화했어. 괜히 그러고 싶더라.", "After we volunteered, I called my mom. Just felt like it."); });
+})(window.KRPG);
+// 학과 리그 같은 팀
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  (K.remarkHooks = K.remarkHooks || []).push(id => { const v = K.sportsDay?.state?.last, d = K.clock?.day ?? 0; if (!v || !v.mates?.includes(id) || d - v.day > 7) return null; return v.win ? L("토요일 경기 아직도 생각나. 마지막에 네가 한 거 진짜 멋있었어.", "I keep replaying Saturday's match. That last bit you did was amazing.") : L("토요일엔 졌지만 다음 주엔 이긴다. 나 요즘 아침에 뛰어.", "We lost Saturday, but next week's ours. I've started running mornings."); });
+})(window.KRPG);
+// MT 밤에 이야기 나눈 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  (K.remarkHooks = K.remarkHooks || []).push(id => { const m = K.mt?.state?.last, d = K.clock?.day ?? 0; if (!m || m.talk !== id || d - m.day > 14) return null; return L("MT 날 밤에 한 이야기, 아무한테도 안 했지? 고마워. 덕분에 좀 가벼워졌어.", "What I said that night at MT, you kept it to yourself, right? Thanks. I feel lighter."); });
+})(window.KRPG);
+// 최근 큰일(선거, 전공, 장학금, 기차 엽서, 리그 트로피)을 아는 사람들이 가끔 알아본다
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  const day = () => K.clock?.day ?? 0, chance = p => Math.random() < p;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    () => (K.election?.state?.wins || 0) > 0 && chance(.3) ? L("회장님 오셨네! 열람실 24시간 공약은 언제 돼?", "Look who it is, the council president! When do we get 24-hour reading rooms?") : null,
+    () => { const m = K.major?.state, M = m?.id && K.major.MAJORS[m.id]; return M && chance(.2) ? L(`${M[2][0]} 생활은 어때? 과제 많다던데.`, `How's ${M[2][1]}? I hear the workload is wild.`) : null; },
+    () => { const s = K.scholarship?.state?.last; return s && day() - (s.sem * 28 + 27) < 10 && chance(.35) ? L("장학금 받았다며? 이번 밥은 네가 사는 거지?", "Heard you got a scholarship. Dinner's on you, right?") : null; },
+    () => { const t = K.train?.state?.last; return t && day() - t.day <= 5 && chance(.3) ? L("기차 여행 다녀왔다며? 엽서 나도 보여 줘.", "You took a train trip? Show me the postcard.") : null; },
+    () => K.sportsDay?.state?.trophy && chance(.2) ? L("학과 리그 우승 팀이다! 트로피 들어 봤어? 무겁지?", "League champions! Did you get to lift the trophy? Heavy?") : null,
+    () => { const h = K.hackathon?.state?.last; return h && day() - h.day <= 4 && chance(.3) ? (h.rank <= 3 ? L("해커톤에서 상 받았다며! 시연 영상 있어?", "Heard you won at the hackathon! Got a demo video?") : L("해커톤 다녀왔구나. 밤샌 티가 아직 나.", "Back from the hackathon? You still look like an all-nighter.")) : null; },
+    () => { const c = K.cooking?.state; return c && Object.keys(c.found || {}).length >= 5 && chance(.15) ? L("기숙사 주방 요리사 맞지? 부대찌개 소문 들었어.", "You're the dorm kitchen chef, right? I heard about your army stew.") : null; },
+    () => { const m = K.moving?.state?.last; return m && day() - m.day <= 3 && chance(.3) ? L("이삿짐 나르느라 팔 괜찮아? 친구가 너 덕에 살았대.", "How are your arms after the move? Your friend says you saved the day.") : null; }
+  );
+})(window.KRPG);

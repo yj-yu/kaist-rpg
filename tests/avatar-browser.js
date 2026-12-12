@@ -216,7 +216,7 @@ function checkDriverProxyLifecycle(source){
  const a=source.indexOf("    const V=K.vehicles,car="),b=source.indexOf("    const name=playerFrameClip",a);
  if([start,end,a,b].some(i=>i<0))throw Error("driver seat functions not found");
  const run=new Function("assert",`
- const pool=new Map(),restoreSeat=()=>{},restoreLookHead=()=>{},wearProps=()=>{},dropOwnedAppearance=()=>{},play=()=>{},tick=()=>{},sit=()=>{},dt=.05;
+ const pool=new Map(),restoreSeat=()=>{},restoreStride=()=>{},restoreLookHead=()=>{},wearProps=()=>{},dropOwnedAppearance=()=>{},play=()=>{},tick=()=>{},sit=()=>{},dt=.05;
  const K={vehicles:{}},host={};let player;
  const makeCar=()=>{const mesh={scale:{y:1},userData:{seat:{x:0,y:1.6,z:0}},add(w){w.parent=this;}};
   return {mesh,mode:"player",type:"sedan",occupant:{visible:true,children:[{visible:true},{visible:false}]}};};
@@ -248,7 +248,7 @@ function checkAvatarRelease(source){
  const start=source.indexOf(" function clearDriverSeat(inst){"),end=source.indexOf("\n function play(",start);
  if(start<0||end<0)throw Error("avatar release not found");
  const helper=source.slice(source.indexOf(" function dropOwnedAppearance("),source.indexOf(" function paint("));
- const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("))+source.slice(source.indexOf(" function restoreLookHead("),source.indexOf(" function lookHead("));
+ const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("))+source.slice(source.indexOf(" function restoreLookHead("),source.indexOf(" function lookHead("))+source.slice(source.indexOf(" function restoreStride("),source.indexOf(" function aim("));
  const pool=new Map(),release=new Function("pool","wearProps",helper+restore+source.slice(start,end)+"\nreturn release;")(pool,()=>{});
  let disposed=0,uncached=0;
  const make=(key,withHair)=>({key,clip:"walk",model:{},mixer:{stopAllAction(){},uncacheRoot(){uncached++;}},wrapper:{removeFromParent(){},rotation:{set(){}},position:{set(){}}},pieces:[{mesh:{skeleton:{dispose(){disposed++;}}}},...(withHair?[{mesh:{isMesh:true}}]:[]),{mesh:{skeleton:{dispose(){disposed++;}}}}]});
@@ -291,7 +291,7 @@ function checkOwnedAppearance(source){
  assert.equal(tieDisposed,126);assert.equal(badgeDisposed,42);assert.equal(sharedDisposed,0);
  const releaseStart=source.indexOf(" function clearDriverSeat(inst){"),releaseEnd=source.indexOf("\n function play(",releaseStart);
  const pool=new Map([["same",[{}, {}, {}, {}]]]);
- const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("))+source.slice(source.indexOf(" function restoreLookHead("),source.indexOf(" function lookHead("));
+ const restore=source.slice(source.indexOf(" function restoreSeat("),source.indexOf(" function sit("))+source.slice(source.indexOf(" function restoreLookHead("),source.indexOf(" function lookHead("))+source.slice(source.indexOf(" function restoreStride("),source.indexOf(" function aim("));
  const release=new Function("pool","wearProps",source.slice(helperStart,paintStart)+restore+source.slice(releaseStart,releaseEnd)+"\nreturn release;")(pool,()=>{});
  const spare={...inst,key:"spare",tieObj:tieGroup(),badge:varsityBadge(),mixer:{stopAllAction(){},uncacheRoot(){}},wrapper:{removeFromParent(){},rotation:{set(){}},position:{set(){}}}};
  release(spare);assert.equal(tieDisposed,126,"pooled attachment remains owned by pooled rig");assert.equal(badgeDisposed,42);
@@ -735,6 +735,36 @@ function checkWardrobeWave(source){
  run(assert);
 }
 
+function checkInterruptedAirMotion(source,assert){
+ const a=source.indexOf("  const playerClip="),b=source.indexOf("  /* 멀티:",a);
+ const c=source.indexOf("  K.onFrame(dt=>{",b),d=source.indexOf("   if((choose-=dt)<=0)",c);
+ if([a,b,c,d].some(i=>i<0))throw Error("avatar frame functions not found");
+ const run=new Function("assert",`
+ let frame,samples=[],checks=0,wavePending=0;
+ const playerHost={visible:true,position:{y:0},scale:{y:1},userData:{figure:{visible:true}}};
+ const P={mesh:playerHost,pos:{x:0,y:0,z:0},speed:0,run:false,jumping:false,yaw:0};
+ const player={bones:{},minY:0,wrapper:{parent:playerHost,scale:{y:1},position:{set(){},y:0},rotation:{set(){},z:0}}};
+ const K={combat:{},vehicles:{},avatar:{},onFrame(f){frame=f;}};
+ const classic=false,parts=new Map([["part",{}]]),wrapNet=()=>{},attachPlayer=p=>{p.wrapper.parent=playerHost;p.seatCar=null;};
+ const fit=()=>{},hideDriverProxy=()=>{},clearDriverSeat=p=>{p.seatCar=null;},seatAmount=()=>0,sit=()=>{};
+ const play=(p,n)=>{p.clip=n;},tick=p=>samples.push({clip:p.clip,lift:p.lift,dip:p.dip,amp:p.strideAmp});
+ ${(source.match(/^ const gaitRate=.*$/m)||[""])[0]}
+ `+source.slice(a,b)+source.slice(c,d)+`});
+ const eq=(a,b,msg)=>{assert.equal(a,b,msg);checks++;};
+ const car={mode:"player",type:"sedan",mesh:{scale:{y:1},userData:{seat:{x:0,y:1.6,z:0}},add(w){w.parent=this;}},occupant:{visible:true}};
+ const reset=()=>{K.combat={};K.vehicles={};K.avatar={};P.jumping=false;P.speed=0;P.run=false;Object.assign(player,{seatCar:null,perched:false,lastYaw:0,strideAmp:1.5,wasAir:true,airT:.2,land:.12,dip:.05,lift:.13});player.wrapper.parent=playerHost;samples=[];};
+ const cleared=label=>{const s=samples.at(-1);eq(s.lift,0,label+" sampled lift");eq(s.dip,0,label+" sampled dip");eq(s.amp,1,label+" sampled stride");eq(player.wasAir,false,label+" air history");eq(player.land,0,label+" landing history");eq(player.airT,undefined,label+" frozen run phase");};
+ reset();P.jumping=true;K.combat.down=true;frame(.05);cleared("death during jump");eq(samples.at(-1).clip,"death");frame(.05);cleared("death held");
+ P.jumping=false;K.combat.down=false;frame(.05);eq(player.land,0,"recovery must not fake a landing");
+ reset();K.vehicles.active=car;playerHost.visible=false;frame(.05);cleared("drive after jump");eq(samples.at(-1).clip,"idle");
+ K.vehicles.active=null;playerHost.visible=true;frame(.05);eq(player.land,0,"exit must not fake a landing");
+ reset();K.avatar.perch={y:.5};frame(.05);cleared("perch after jump");eq(samples.at(-1).clip,"idle");
+ K.avatar.perch=null;frame(.05);eq(player.land,0,"standing must not fake a landing");
+ reset();Object.assign(player,{wasAir:false,land:0,dip:0,lift:0,strideAmp:1});P.jumping=true;frame(.05);eq(player.wasAir,true,"real jump remains tracked");eq(player.lift>0,true);P.jumping=false;frame(.05);eq(player.land>0,true,"real landing remains tracked");eq(player.dip>0,true);return checks;
+ `);
+ return run(assert);
+}
+
 function checkCrowdReaction(source,combatSource){
  const a=source.indexOf("  function animateCrowd("),b=source.indexOf("  K.avatarCrowd=",a);
  const c=combatSource.indexOf("        onHit(amount) {"),d=combatSource.indexOf("\n      };",c);
@@ -785,15 +815,18 @@ function checkPeerLocomotion(source){
  const a=source.indexOf("  function animateRig("),b=source.indexOf("  function animateCrowd(",a);
  if(a<0||b<0)throw Error("peer locomotion function not found");
  const g=source.match(/^ const gaitRate=.*$/m);if(!g)throw Error("gait rate helper not found");
+ const airHelper=source.match(/^ const airPose=.*$/m);if(!airHelper)throw Error("air pose helper not found");
  const run=new Function("assert",`
- const scratch={x:0,z:0},seatAmount=h=>h.seat||0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=()=>{},sit=()=>{};
+ const scratch={x:0,z:0},seatAmount=h=>h.seat||0,lookOf=()=>({}),sameParts=()=>true,paint=()=>{},undress=()=>{},tick=inst=>{played.lift=inst.lift;played.amp=inst.strideAmp;played.airT=inst.airT;},sit=()=>{};
+ const performance={now:()=>0};
  ${g[0]}
+ ${airHelper[0]}
  let played;
  const play=(inst,clip,rate)=>{played={clip,rate};};
  `+source.slice(a,b)+`
- const step=(kind,reported,rendered,{hp=100,seat=0,armR=0,armL=0,punch=null,airborne=false}={})=>{
+ const step=(kind,reported,rendered,{hp=100,seat=0,armR=0,armL=0,punch=null,airborne=false,inst={actions:{run:{time:.1,setEffectiveTimeScale(){}}}}}={})=>{
   const host={seat,userData:{figure:{visible:true},avatarPunch:punch,avatarAirborne:airborne,armR:{rotation:{x:armR}},armL:{rotation:{x:armL}}},getWorldPosition(v){v.x=rendered*.05;v.z=0;}};
-  const rec={host,kind,obj:{hp,pose:{speed:reported}},inst:{},last:{x:0,z:0,copy(v){this.x=v.x;this.z=v.z;}},speed:rendered,first:false,lookKey:"{}"};
+  const rec={host,kind,obj:{hp,pose:{speed:reported}},inst,last:{x:0,z:0,copy(v){this.x=v.x;this.z=v.z;}},speed:rendered,first:false,lookKey:"{}"};
   animateRig(rec,.05);assert.equal(host.userData.figure.visible,false);return played;
  };
  assert.equal(step("peer",7.5,7.5).clip,"run","normal KAIST movement is shown as a jog, matching the local player");
@@ -829,6 +862,22 @@ function checkPeerLocomotion(source){
  assert.equal(step("peer",7.5,7.5).rate,1.35);
  assert.equal(step("peer",14,14).rate,1.7);
  assert.ok(step("peer",1.2,1.2).rate<1.1,"slow peers keep the authored cadence");
+ // Transition from a real airborne overlay on the same remote rig.
+ for(const mode of [{hp:0},{seat:1}]){
+  const inst={actions:{run:{time:.1,setEffectiveTimeScale(){}}}};
+  const frame=opts=>step("peer",0,0,{inst,...opts});
+  assert.equal(frame({airborne:true}).lift,.075);
+  assert.ok(Math.abs(frame({airborne:true}).lift-.1125)<1e-9);
+  assert.ok(inst.airT!==undefined);
+  inst.strideAmp=1.4;
+  const fixed=frame({...mode,airborne:true});
+  assert.equal(fixed.lift,0,"death or seating must clear the jump lift before skeletal sampling");
+  assert.equal(fixed.amp,1,"death or seating must not stretch the legs");
+  assert.equal(fixed.airT,undefined);
+  assert.equal(frame({}).lift,0,"no stale lift on standing up");
+  assert.equal(frame({airborne:true}).lift,.075,"a new jump still lifts the feet");
+  assert.equal(frame({}).lift,.0375,"ordinary landing still decays smoothly");
+ }
  `);
  run(assert);
 }
@@ -1167,6 +1216,7 @@ checkCardInputRelease(...["ui.js","player.js"].map(file=>require("node:fs").read
 checkChatComposition(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-chat.js"),"utf8"));
 const avatarSource=require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-avatar.js"),"utf8");
 checkWardrobeWave(avatarSource);
+console.log("Interrupted avatar air motion regression:",checkInterruptedAirMotion(avatarSource,assert),"checks");
 checkLocalReaction(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../combat.js"),"utf8"));
 checkCrowdReaction(avatarSource,require("node:fs").readFileSync(require("node:path").join(__dirname,"../combat.js"),"utf8"));
 checkPeerLocomotion(avatarSource);
@@ -1869,6 +1919,58 @@ function checkHeadLookOverlay(source,T,assert){
  return checks;
 }
 
+// The stride IK stores the sampled animation pose. Returning a running rig
+// must clear that overlay before the mixer restores the original binding.
+function checkStridePoolRelease(source,T,assert){
+ const get=(a,b)=>source.slice(source.indexOf(a),source.indexOf(b,source.indexOf(a)));
+ const pool=new Map(),defs=get(" function clearDriverSeat(inst){","\n function play(")+get(" function restoreSeat("," function sit(")+get(" function restoreLookHead("," function lookHead(")+get(" function restoreStride("," function aim(");
+ const {release,restoreStride}=new Function("pool","wearProps",defs+"\nreturn {release,restoreStride};")(pool,()=>{});
+ let checks=0;
+ for(const [i,sign] of [1,-1,1,-1,1].entries()){
+  const wrapper=new T.Group(),model=new T.Group(),hip=new T.Bone(),foot=new T.Bone(),leg=new T.Bone();
+  hip.name="Hip";foot.name="Foot";leg.name="Leg";model.add(hip,foot,leg);wrapper.add(model);
+  hip.position.y=.5;foot.position.z=.1;const rest=leg.quaternion.clone();
+  const mixer=new T.AnimationMixer(model),q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),.4*sign);
+  const clip=new T.AnimationClip("run",1,[new T.VectorKeyframeTrack("Hip.position",[0,1],[0,1,0,0,1,0]),new T.VectorKeyframeTrack("Foot.position",[0,1],[0,0,.3*sign,0,0,.3*sign]),new T.QuaternionKeyframeTrack("Leg.quaternion",[0,1],[...q.toArray(),...q.toArray()])]);
+  mixer.clipAction(clip).play();mixer.update(.2);
+  const inst={wrapper,model,mixer,key:"stride-"+i,pieces:[],strideAmp:1.5,airT:.6,strideState:{active:true,saved:[[hip,hip.position.clone()],[foot,foot.position.clone()],[leg,leg.quaternion.clone()]]}};
+  hip.position.y-=.2;foot.position.z+=.2;leg.quaternion.identity();
+  release(inst);
+  assert.equal(inst.strideState.active,false,"returned rig has no active stride overlay");checks++;
+  assert.equal(inst.strideAmp,1);checks++;assert.equal(inst.airT,undefined);checks++;
+  assert.equal(pool.get(inst.key).pop(),inst,"same rig reused");checks++;
+  restoreStride(inst); // next tick must not overwrite the restored binding
+  assert.equal(hip.position.y,.5,"rest hip preserved");checks++;
+  assert.equal(foot.position.z,.1,"rest foot preserved");checks++;
+  assert(leg.quaternion.angleTo(rest)<1e-6,"rest leg preserved");checks++;
+ }
+ return checks;
+}
+
+function checkPoolMotionHistory(source,assert){
+ const get=(a,b)=>{const i=source.indexOf(a),j=source.indexOf(b,i);if(i<0||j<0)throw Error("avatar motion functions not found");return source.slice(i,j);};
+ const pool=new Map(),defs=get(" function clearDriverSeat(inst){","\n function play(")+get(" function restoreSeat("," function sit(")+get(" function restoreLookHead("," function lookHead(")+get(" function restoreStride("," function aim(");
+ const release=new Function("pool","wearProps",defs+"\nreturn release;")(pool,()=>{});
+ const frame=new Function("player","P","dt","clip","v","w",get("if(w){let dy=P.yaw","}\n    }\n   }\n   if((choose"));
+ let checks=0;
+ for(const state of [{wasAir:true,land:0},{wasAir:false,land:.14}]){
+  const wrapper={rotation:{z:0,set(x,y,z){this.z=z;}},position:{set(){}},removeFromParent(){}};
+  const player={key:"reuse",pieces:[],wrapper,mixer:{stopAllAction(){}},...state,lastYaw:Math.PI,perched:true,idleT:8,glanceAt:10,glance:.75};
+  release(player);assert.equal(pool.get("reuse").pop(),player);checks++;
+  const P={yaw:0,jumping:false};
+  frame(player,P,.016,"run",10,wrapper);
+  assert.equal(player.dip,0,"reused rig must not land from a previous owner's jump");checks++;
+  assert.equal(wrapper.rotation.z,0,"reused rig must not lean from a previous owner's heading");checks++;
+  assert.equal(player.land,0);checks++;assert.equal(player.perched,false);checks++;
+  assert.equal(player.idleT,0);checks++;assert.equal(player.glance,0);checks++;assert.equal(player.glanceAt,0);checks++;
+  P.jumping=true;frame(player,P,.016,"run",1,wrapper);assert.equal(player.wasAir,true);checks++;
+  P.jumping=false;P.yaw=.1;frame(player,P,.016,"run",10,wrapper);
+  assert(player.dip>0,"new landing still bends the knees");checks++;
+  assert(wrapper.rotation.z<0,"new turn still leans");checks++;
+ }
+ return checks;
+}
+
 async function checkSeatAnimation(source){
  const fs=require("node:fs"),path=require("node:path"),root=path.join(__dirname,".."),T=require(path.join(root,"three.min.js"));
  const priorWindow=global.window,priorProgress=global.ProgressEvent;
@@ -1883,8 +1985,11 @@ async function checkSeatAnimation(source){
    const bytes=fs.readFileSync(path.join(root,"avatar-assets","anims-"+body+".glb"));
    const base=await new Promise((resolve,reject)=>new T.GLTFLoader().parse(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),"",resolve,reject));
    for(const clip of ["Interact","Idle"]){
-    const make=()=>{const model=base.scene.clone(true),wrapper=new T.Group(),bones={};wrapper.add(model);model.traverse(o=>bones[o.name]=o);const mixer=new T.AnimationMixer(model);mixer.clipAction(base.animations.find(c=>c.name===clip)).play();return {wrapper,bones,mixer};};
+    const make=()=>{const model=base.scene.clone(true),wrapper=new T.Group(),bones={};wrapper.add(model);model.traverse(o=>bones[o.name]=o);const mixer=new T.AnimationMixer(model);mixer.clipAction(base.animations.find(c=>c.name===clip)).play();const legRig=Object.fromEntries(["L","R"].map(side=>[side,{u:bones["UpperLeg"+side],l:bones["LowerLeg"+side],f:bones["Foot"+side]}]));return {wrapper,bones,mixer,legRig};};
     const inst=make(),ref=make();
+    const footRelative=rig=>{rig.wrapper.updateMatrixWorld(true);return ["L","R"].map(side=>{const {l,f}=rig.legRig[side];return new T.Matrix4().copy(l.matrixWorld).invert().multiply(f.matrixWorld);});};
+    // Decomposing the slightly nonuniform authored scale can introduce tiny shear error.
+    const compareFeet=(expected,label)=>{const actual=footRelative(inst);for(let j=0;j<2;j++){const d=Math.max(...actual[j].elements.map((v,i)=>Math.abs(v-expected[j].elements[i])));assert(d<1e-4,body+"/"+clip+" "+label+" foot/shin separation "+d);checks++;}};
     const compare=label=>{for(const name of names){
      const q=inst.bones[name].quaternion.toArray(),r=ref.bones[name].quaternion.toArray();
      const d=Math.min(q.reduce((s,v,i)=>s+(v-r[i])**2,0),q.reduce((s,v,i)=>s+(v+r[i])**2,0));
@@ -1893,9 +1998,10 @@ async function checkSeatAnimation(source){
     for(let i=0;i<150;i++){
      const dt=i%17===0?0:1/60,amount=i<120?1:i<135?.4:0;
      tick(inst,dt);ref.mixer.update(dt);compare("base "+i);
-     sit(inst,amount);const saved=names.map(name=>ref.bones[name].quaternion.clone());
+     const expected=footRelative(ref);compareFeet(expected,"base "+i);
+     sit(inst,amount);compareFeet(expected,"seat "+i);const saved=names.map(name=>ref.bones[name].quaternion.clone());
      if(amount>.01){ref.wrapper.updateMatrixWorld(true);for(const side of ["L","R"]){bend(ref.bones["UpperLeg"+side],-1.5*amount,ref);bend(ref.bones["LowerLeg"+side],1.55*amount,ref);}}
-     compare("seat "+i);sit(inst,amount);compare("repeat "+i);
+     compare("seat "+i);sit(inst,amount);compare("repeat "+i);compareFeet(expected,"repeat "+i);
      names.forEach((name,j)=>ref.bones[name].quaternion.copy(saved[j]));
     }
    }
@@ -1916,6 +2022,9 @@ async function checkAuthoredDeathHost(source){
   const a=source.indexOf(" function alignDeathHost("),b=source.indexOf(" // 앉은 자세",a);
   assert(a>=0&&b>a,"death host alignment helper");
   const align=new Function(source.slice(a,b)+"\nreturn alignDeathHost;")();
+  const c=source.indexOf("if(w){let dy=P.yaw"),d=source.indexOf("}\n    }\n   }\n   if((choose",c);
+  assert(c>=0&&d>c,"local post-animation frame");
+  const frame=new Function("player","P","dt","clip","v","w",source.slice(c,d));
   let checks=0;
   for(const body of ["m","f"]){
    const bytes=fs.readFileSync(path.join(root,"avatar-assets","anims-"+body+".glb"));
@@ -1930,7 +2039,9 @@ async function checkAuthoredDeathHost(source){
     ref.host.rotation.set(0,yaw,0,"YXZ");ref.host.scale.setScalar(scale);ref.host.updateMatrixWorld(true);
     inst.host.rotation.set(0,yaw,roll,"YXZ");inst.host.scale.setScalar(scale);
     const lift=.22*roll/1.45;inst.host.position.y=lift;
-    align(inst,inst.host,true,lift);inst.host.updateMatrixWorld(true);
+    align(inst,inst.host,true,lift);
+    frame(inst,{yaw,jumping:false},1/60,"death",0,inst.wrapper);
+    inst.host.updateMatrixWorld(true);
     for(const n of bones){
      const p=inst.model.getObjectByName(n).getWorldPosition(new T.Vector3()),q=ref.model.getObjectByName(n).getWorldPosition(new T.Vector3());
      assert(p.distanceTo(q)<1e-6,body+" authored death double-tilt: "+n);checks++;
@@ -2699,6 +2810,8 @@ module.exports=async({browser,base,out})=>{
  await checkInitialModelRetry(avatarSource);
  await checkInitialManifestRetry(avatarSource);
  console.log("Head look overlay regression:",checkHeadLookOverlay(avatarSource,require("../three.min.js"),assert),"checks");
+ console.log("Stride pool release regression:",checkStridePoolRelease(avatarSource,require("../three.min.js"),assert),"checks");
+ console.log("Pool motion history regression:",checkPoolMotionHistory(avatarSource,assert),"checks");
  await checkSeatAnimation(avatarSource);
  await checkAuthoredDeathHost(avatarSource);
  await checkPunchTiming(avatarSource);

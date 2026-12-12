@@ -23,7 +23,7 @@
     const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
     const byId = id => F.find(f => f.id === id);
     const need = f => f.need?.n || 1;
-    const placeName = id => { const p = (K.transit?.places?.() || []).find(p => p.id === id); return p ? L(p.label, p.en) : id; };
+    const placeName = id => { const p = (K.transit?.places?.() || []).find(p => p.id === id); return p ? L(p.label, p.en) : K.transit?.nameOf?.(id) || id; };
 
     // 길가 자리: 동네 하차 지점에서 길 방향의 옆으로 5.5m
     // 이웃 목록은 바로, 동네 자리(content/daejeon/destinations.json)는 시내 타일이 처음 열릴 때 받는다

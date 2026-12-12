@@ -1,0 +1,33 @@
+// 친구 이사 돕기: 부탁, 기숙사에서 짐 싸기, 버스로 새 동네, 짐 풀기, 이사 떡
+module.exports = async ({ browser, base, out }) => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
+  page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+  await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); localStorage.removeItem("kaist.moving.v1"); } catch (_) {} });
+  await page.goto(base + "index.html?gfx=low&daily=0&busfast&meetup=0&dropby=0&sos=0&roommate=0&movenow=1&moveluck=1", { waitUntil: "commit" });
+  await page.waitForFunction(() => window.KRPG && KRPG.moving && KRPG.transit && KRPG.specials && KRPG.specials.ready && KRPG.bonds && KRPG.buildings && KRPG.buildings.length, null, { timeout: 90000 });
+  await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.clock.setTime(10, 0); const s = KRPG.specials.state; s.met.ta = 1; s.aff.ta = 5; KRPG.bonds.add("ta", 50, "test"); });
+  await page.waitForFunction(() => KRPG.moving.state.ask, null, { timeout: 30000 });
+  await page.evaluate(() => KRPG.moving.open());
+  await page.waitForFunction(() => document.querySelector("#mv-accept"), null, { timeout: 5000 });
+  await page.screenshot({ path: `${out}/moving-ask.png` });
+  await page.evaluate(() => document.querySelector("#mv-accept").click());
+  const who = await page.evaluate(() => KRPG.moving.state.cur && KRPG.moving.state.cur.id);
+  if (!who) throw Error("no cur");
+  if (await page.evaluate(() => KRPG.moving.pack(0))) throw Error("packed far from dorm");
+  const b0 = await page.evaluate(id => KRPG.bonds.score(id), who);
+  await page.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); const B = KRPG.buildings.find(b => b.b.k === "dorm"); KRPG.player.pos.x = B.c[0]; KRPG.player.pos.z = B.c[1] + 2; KRPG.moving.open(); });
+  await page.waitForFunction(() => document.querySelector('#moving button[data-mv="1"]'), null, { timeout: 5000 });
+  await page.evaluate(() => document.querySelector('#moving button[data-mv="1"]').click());
+  await page.waitForFunction(() => KRPG.moving.state.cur.step === 1, null, { timeout: 5000 });
+  const r = await page.evaluate(async () => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); await KRPG.transit.load(); const H = KRPG.transit.HOME; KRPG.player.pos.x = H.x + 3; KRPG.player.pos.z = H.z; return KRPG.transit.ride(KRPG.moving.state.cur.dest); });
+  if (!r.ok) throw Error("ride " + JSON.stringify(r));
+  await page.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.clock.setTime(13, 0); KRPG.moving.open(); });
+  await page.waitForFunction(() => document.querySelector('#moving button[data-mv="0"]'), null, { timeout: 8000 });
+  await page.evaluate(() => document.querySelector('#moving button[data-mv="0"]').click());
+  await page.waitForFunction(() => document.querySelector("#mv-done"), null, { timeout: 5000 });
+  await page.screenshot({ path: `${out}/moving-done.png` });
+  const st = await page.evaluate(id => ({ s: KRPG.moving.state, b: KRPG.bonds.score(id), cake: KRPG.bag.state.inv.movecake }), who);
+  if (st.s.n !== 1 || st.s.cur || st.cake !== 1 || st.b - b0 !== 10 || st.s.last.ok !== 2) throw Error("state " + JSON.stringify(st) + " b0 " + b0);
+  if (errs.length) throw Error(errs.join("\n"));
+  return { ok: true };
+};

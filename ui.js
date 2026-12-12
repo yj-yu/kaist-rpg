@@ -8,13 +8,14 @@
   function toast(msg, gold) {
     const d = document.createElement("div"); d.className = "toast" + (gold ? " gold" : ""); d.textContent = msg;
     $("toasts").appendChild(d); setTimeout(() => d.remove(), gold ? 4200 : 2600);
-    while ($("toasts").children.length > 4) $("toasts").firstChild.remove();
+    // 넘치면 오래된 보통 알림부터 지운다: 레벨 업 같은 금빛 알림이 뒤따르는 잔 알림에 밀려 사라지지 않게
+    while ($("toasts").children.length > 4) { const T = $("toasts"); (T.querySelector(".toast:not(.gold)") || T.firstChild).remove(); }
   }
   K.toast = toast;
 
   function stat() {
     const R = K.rpg, S = R.state, lv = R.level(), a = R.need(lv), b = R.need(lv + 1);
-    $("lvl").textContent = L(`Lv.${lv}  ${S.xp} XP`, `Lv.${lv}  ${S.xp} XP`);
+    $("lvl").textContent = L(`Lv.${lv}\u00a0 ${S.xp} XP`, `Lv.${lv}\u00a0 ${S.xp} XP`); // 공백이 합쳐져 숫자가 붙어 보이지 않게
     $("xpbar").style.width = Math.round((S.xp - a) / (b - a) * 100) + "%";
     $("title").textContent = R.titleOf(lv) + "  " + L(`발견 ${Object.keys(S.seen).length}`, `Found ${Object.keys(S.seen).length}`);
     const q = R.current && R.current();
@@ -287,7 +288,10 @@
     const interactorsByPriority = () => (K.interactors || []).slice().sort((a, b) => (b.priority || 0) - (a.priority || 0));
     K.on("act", () => {
       if (!$("card").hidden) return closeCard();
-      if (K.combat.down || K.combat.recovering || K.shuttleJob.interact() || K.vehicles.interact()) return;
+      if (K.combat.down || K.combat.recovering || K.shuttleJob.interact()) return;
+      // 사람(priority 2 이상: 특수 인물, 찾아온 친구)이 말을 걸 수 있으면 옆에 세워 둔 차보다 먼저(차에 탄 중이면 차가 먼저)
+      if (!K.vehicles.active) for (const it of interactorsByPriority()) { if ((it.priority || 0) < 2) break; try { if (it.prompt?.() && it.interact?.()) return; } catch (e) { console.error(e); } }
+      if (K.vehicles.interact()) return;
       if (K.arcade?.interact()) return;
       // 다른 모듈의 상호작용 고리: KRPG.interactors.push({ prompt(), interact(), priority }) (priority 큰 것 먼저, 기본 0)
       for (const it of interactorsByPriority()) { try { if (it.interact?.()) return; } catch (e) { console.error(e); } }
@@ -316,7 +320,9 @@
           if (shift.querySelector("strong").textContent!==status[0]) shift.querySelector("strong").textContent=status[0];
           if (shift.lastElementChild.textContent!==status[1]) shift.lastElementChild.textContent=status[1];
         }
-        let msg = K.shuttleJob.prompt() || K.vehicles.prompt() || K.arcade?.prompt();
+        let msg = K.shuttleJob.prompt();
+        if (!msg && !K.vehicles.active) for (const it of interactorsByPriority()) { if ((it.priority || 0) < 2) break; try { msg = it.prompt?.(); } catch (e) { msg = null; } if (msg) break; }
+        msg = msg || K.vehicles.prompt() || K.arcade?.prompt();
         if (!msg) for (const it of interactorsByPriority()) { try { msg = it.prompt?.(); } catch (e) { msg = null; } if (msg) break; }
         if (!msg && near) {
           const b = near.b;
