@@ -202,6 +202,9 @@
   let ways = null;
   P.nearestWay = function (K, x, z, types) {
     const list = types ? P.segments(K, types) : (ways || (ways = P.segments(K, ["footway", "pedestrian", "path", "service", "residential", "unclassified", "tertiary", "secondary", "primary", "living_street"])));
+    return P.nearestSegment(list,x,z);
+  };
+  P.nearestSegment = function(list,x,z){
     let best = null, bd = Infinity;
     for (const s of list) {
       const t = Math.max(0, Math.min(s.L, (x - s.ax) * s.ux + (z - s.az) * s.uz));

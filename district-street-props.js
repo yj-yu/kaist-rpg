@@ -97,6 +97,7 @@ window.KRPG.onBuilt(K => {
   const SHOPS = new Set(["restaurant", "cafe", "bar", "fast_food", "bakery", "convenience", "ice_cream", "pharmacy", "hairdresser", "copyshop"]);
   const BOARD = ["#c8402d", "#1f5f99", "#2f7d4f", "#e2b13c", "#2b2f33", "#f2efe6", "#7b4ba0", "#e07b25"];
   const boards = [];
+  const ways=P.segments(K,["residential","unclassified","living_street","tertiary","secondary","service","footway","pedestrian"]);
   // Keep the whole panel off the vehicle lane, including after the lateral jitter.
   const roomForBoard=(x,z)=>[[0,0],[.31,0],[-.31,0],[0,.31],[0,-.31]].every(([dx,dz])=>{
     const r=K.roadAt(x+dx,z+dz);
@@ -106,7 +107,7 @@ window.KRPG.onBuilt(K => {
     && !poles.some(p=>Math.hypot(p.x-x,p.z-z)<.8);
   for (const p of D.poi || []) {
     if (!SHOPS.has(p.t) || !p.c || !outside(p.c[0], p.c[1])) continue;
-    const w = P.nearestWay(K, p.c[0], p.c[1], ["residential", "unclassified", "living_street", "tertiary", "secondary", "service", "footway", "pedestrian"]);
+    const w = P.nearestSegment(ways,...p.c);
     if (!w || w.d > 40) continue;
     let ox = w.px - p.c[0], oz = w.pz - p.c[1]; const L = Math.hypot(ox, oz) || 1; ox /= L; oz /= L;
     let at = null, inB = !!K.buildingAt(p.c[0], p.c[1]);
@@ -140,7 +141,7 @@ window.KRPG.onBuilt(K => {
     for(const f of [first,1-first]){
       const x=x0+(x1-x0)*f+nx*.97,z=z0+(z1-z0)*f+nz*.97;
       if(!roomForBoard(x,z) || !spaced(x,z))continue;
-      const way=P.nearestWay(K,x,z,["residential","unclassified","living_street","tertiary","service","pedestrian"]);
+      const way=P.nearestSegment(ways,x,z);
       if(!way || way.d>14 || (way.px-x)*nx+(way.pz-z)*nz<=0)continue;
       boards.push({x,z,y:P.ground(K,x,z),yaw:Math.atan2(-nz,nx)+(rnd()-.5)*.45,
         color:tint,estimatedFor:b.osm,food});
