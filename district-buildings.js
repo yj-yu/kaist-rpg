@@ -615,11 +615,24 @@ window.KaistDistrictBuildings = function(K) {
             }
             panel(x,ground+1.12,.37,.18,"다온", "#d98447","#fff1d5",depth+.21);
           }
-          // Gungdong-ro 18beon-gil 14, November 2026. The sign spans
-          // 2.86–4.35 m on the projected wall. Fixture depths are inferred.
-          if(b.osm==="04ebc37c-99b8-4416-949f-3dbc96a1bf41" && label==="TOAST"){
-            awning(left,right,fasciaY-survey.signHeight+.17,.59,"#a52f3b");
-            trim(left,right,fasciaY-.06,fasciaY+.11,.02,.25,"#e6dfda");
+          // At no. 14 the measured sign height and tenant split stay
+          // fixed. Infer the fabric returns and support bars under the shade.
+          if(b.osm==="04ebc37c-99b8-4416-949f-3dbc96a1bf41" && (label==="TOAST" || label==="봉구스 밥버거")){
+            const toast=label==="TOAST", inset=toast?0:.33, depth=toast ? .59 : .79;
+            const y=fasciaY-survey.signHeight+(toast ? .17 : .12), lo=left+inset,hi=right-inset;
+            if(toast){
+              awning(lo,hi,y,depth,"#a52f3b");
+              trim(lo,hi,fasciaY-.06,fasciaY+.11,.02,.25,"#e6dfda");
+              face(lo,hi,y-.54,y-.515,depth+.006,faces.plain,"#69272c");
+            }
+            for(const x of [lo,hi]){
+              quad(bucket,at(x,y,.03),at(x,y-.34,depth),at(x,y-.54,depth),at(x,y-.23,.03),
+                faces.plain,toast?"#872835":"#413e3c");
+              const u=x+(x===lo ? .095 : -.095);
+              trim(u-.04,u+.04,y-.77,y-.51,.03,.12,"#645f57");
+              quad(bucket,at(u,y-.75,.11),at(u,y-.69,.11),at(u,y-.38,depth-.04),
+                at(u,y-.44,depth-.04),faces.plain,"#86817a");
+            }
           }
           if(label==="봉구스 밥버거"){
             if(survey.signHeight){

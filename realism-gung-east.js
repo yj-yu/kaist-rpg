@@ -1359,16 +1359,33 @@
         block(e,V(e,u),2.08,.19,.44,.44,.15,'#b2a999','metal');
         const rim=i=>e.at(V(e,u)+.18*Math.cos(i*Math.PI/5),2.3+.18*Math.sin(i*Math.PI/5),.197);
         for(let i=0;i<10;i++)e.c.face([e.at(V(e,u),2.3,.2),rim(i),rim(i+1)],i%2?'#8a8580':'#3f3d3c','metal');
+        block(e,V(e,u),2.258,.223,.084,.084,.032,'#696467','metal');
+        for(const y of [2.21,2.3,2.39])
+          e.quad(V(e,u)-.17,V(e,u)+.17,y,y+.012,.23,'#aca99f','metal');
       }
-      for(const y of [.23,.87,1.51]){
-        plate(.344,.663,y-.06,.055,'#35373b',.082);
+      // Stock is visible through the shop glazing. Box depths, folded
+      // flaps and the shelving behind it are inferred, not inventory data.
+      for(const u of [.344,.503,.663])
+        block(e,V(e,u),.075,.122,.046,2.01,.15,'#434345','metal');
+      for(const [row,y] of [.23,.87,1.51].entries()){
+        block(e,V(e,.5035),y-.06,.129,.319*e.len,.055,.21,'#414044','metal');
         for(let j=0;j<5;j++){
-          const u=.347+j*.063;
-          plate(u,u+.061,y,.55,j%3?'#dba456':'#bb8336',.07);
-          plate(u+.028,u+.033,y,.55,'#bb904e',.074);
-          if(j%2===0)plate(u+.004,u+.014,y+.09,.074,'#cdc1a5',.078);
+          const u=.347+j*.063,seed=hash('carton'+row+'-'+j);
+          const front=.071+seed*.035,top=y+.47+.079*seed;
+          block(e,V(e,u+.0305),y,front,.059*e.len,top-y,.15,
+            ['#bf8841','#dba456','#d09a52'][(j+row)%3]);
+          plate(u+.028,u+.033,y,top-y,'#b3844f',front+.004);
+          plate(u+.002,u+.059,top-.03,.022,'#ab783d',front+.005);
+          if(j%2===0 || seed>.7){
+            plate(u+.004,u+.018,y+.09,.094,'#e1d3b1',front+.006);
+            for(const dy of [.102,.134])plate(u+.006,u+.015,y+dy,.012,'#887765',front+.009);
+          }
         }
       }
+      // Align the stair door pull with the middle leaf, below the text.
+      for(const h of [.76,1.27])block(e,V(e,.202),h,.17,.036,.038,.105,'#766d61','metal');
+      block(e,V(e,.202),.72,.19,.042,.64,.041,'#c6bca9','metal');
+      block(e,V(e,.136),.04,.111,.222*e.len,.095,.1,'#877d76','metal');
       // The dark stairwell separates the upper ribbon from the stone pier.
       e.quad(V(e,.263),0,G,G+3.26,.05,'#bcb7b6','stone');
       plate(.125,.202,G,3.16,'#776e6b',.08);
