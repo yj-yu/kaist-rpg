@@ -150,10 +150,15 @@ window.KaistDistrictBuildings = function(K) {
     if(type==="apronSlabs"){
       rect(0,0,128,128,"#999a96");
       for(let row=0;row<4;row++)for(let col=-1;col<3;col++){
-        const x=col*64+(row%2)*32,y=row*32,t=196+(col*7+row*5+14)%15;
+        // Wrap the half slabs at both texture edges with identical grain.
+        const x=col*64+(row%2)*32,y=row*32,k=(col+2)%2+2*row,t=199+(k*7)%11;
         rect(x+1,y+1,62,30,"rgb("+t+","+(t-1)+","+(t-4)+")");
-        rect(x+1,y+1,61,1,"#d6d4cd");
-        for(let n=0;n<43;n++)rect(x+2+(n*29+row*7)%58,y+3+n*17%26,1,1,"#97989565");
+        rect(x+1,y+1,61,1,"#e1dfd8");rect(x+1,y+2,1,28,"#dbdad4");
+        rect(x+2,y+30,61,1,"#aaa9a3");rect(x+62,y+2,1,28,"#b6b5ae");
+        for(let n=0;n<55;n++){
+          const seed=hash("paving-"+k+"-"+n);
+          rect(x+2+seed%60,y+2+(seed>>>8)%28,1,1,seed&64?"#8e8d8654":"#fffdf54b");
+        }
       }
     }
     if(type==="timber"){
@@ -165,9 +170,16 @@ window.KaistDistrictBuildings = function(K) {
       }
     }
     if(type==="drain"){
-      rect(0,0,128,128,"#696e6c");rect(4,5,120,117,"#8d9691");
-      for(let n=0;n<14;n++)rect(8+n*8,12,4,101,"#4c5352");
-      rect(2,59,124,5,"#989f97");
+      // Cast frame, paired slots and recessed fixings on the shared atlas.
+      rect(0,0,128,128,"#393935");rect(2,5,124,118,"#b8b3a6");
+      rect(3,8,122,110,"#827f76");rect(6,13,116,100,"#9b9a91");
+      for(let n=0;n<14;n++)for(const y of [17,69]){
+        const x=9+n*8;
+        rect(x,y,5,42,"#484a46");rect(x+1,y+4,3,38,"#30332f");
+        rect(x+5,y,1,42,"#c8c4b5");
+      }
+      rect(5,62,118,3,"#c3bfb1");
+      for(const x of [3,122])for(const y of [14,104])rect(x,y,3,8,"#49463e");
     }
     if(type==="roof"){
       rect(0,0,128,128,"#d3d6cb");rect(0,1,128,1,"#b8c1b6");rect(2,0,1,128,"#bdc4b9");
@@ -349,17 +361,23 @@ window.KaistDistrictBuildings = function(K) {
       }
       return end;
     });
+    // Neighbouring panels share positions, UVs and normals. Keep vertical
+    // skirting separate so it cannot round over the walking surface.
+    const strips=[];
+    function strip(j){
+      if(strips[j]!==undefined)return strips[j];
+      const index=bucket.pos.length/3,u=offsets[j]*len,d=depths[j],inner=Math.min(.62,d*.65);
+      point(bucket,at(u,.02,.085),[u/2,.01],"#928f89",faces.apronSlabs);
+      point(bucket,at(u,inner,.08),[u/2,inner/2],"#dfdcd4",faces.apronSlabs);
+      point(bucket,at(u,d,.065),[u/2,d/2],"#e6e3db",faces.apronSlabs);
+      strips[j]=index;
+      return index;
+    }
     for(let j=1;j<offsets.length;j++){
       const l=offsets[j-1]*len,r=offsets[j]*len,dl=depths[j-1],dr=depths[j];
       if(Math.min(dl,dr)<.15)continue;
-      // Anchor joints in metres so different depths never stretch the slabs.
-      const i=bucket.pos.length/3;
-      for(const [u,d] of [[l,dl],[r,dr]]){
-        point(bucket,at(u,.02,.085),[u/2,.01],"#928f89",faces.apronSlabs);
-        point(bucket,at(u,Math.min(.62,d*.65),.08),[u/2,Math.min(.62,d*.65)/2],"#dfdcd4",faces.apronSlabs);
-        point(bucket,at(u,d,.065),[u/2,d/2],"#e6e3db",faces.apronSlabs);
-      }
-      for(const k of [i,i+1])bucket.index.push(k,k+3,k+4,k,k+4,k+1);
+      const left=strip(j-1),right=strip(j);
+      for(const k of [0,1])bucket.index.push(left+k,right+k,right+k+1,left+k,right+k+1,left+k+1);
       // Close exposed sides at the ends and where a driveway interrupts the paving.
       for(const [u,d,open] of [[l,dl,j===1 || depths[j-2]<.15],[r,dr,j===4 || depths[j+1]<.15]]){
         if(open)quad(bucket,at(u,.02,.005),at(u,d,.005),at(u,d,.065),at(u,.02,.085),skin.stone,"#97988f");
@@ -367,8 +385,28 @@ window.KaistDistrictBuildings = function(K) {
       quad(bucket,at(l,dl,.065),at(r,dr,.065),at(r,dr,.005),at(l,dl,.005),skin.stone,"#97988f");
       if(j===2 && Math.min(dl,dr)>1.7 && r-l>1.4){
         const mid=(l+r)/2,dist=Math.min(dl,dr)-.28;
-        quad(bucket,at(mid-.29,dist-.10,.105),at(mid+.29,dist-.10,.105),
-          at(mid+.29,dist+.10,.105),at(mid-.29,dist+.10,.105),faces.drain,"#a8aba4");
+        // Estimated grate position. Clip to the same diagonal as the
+        // apron triangles so an uneven DEM cannot bury or float the frame.
+        const signed=([u,d])=>d-.62-(dr-.62)*(u-l)/(r-l);
+        const bounds=[[mid-.29,dist-.1],[mid+.29,dist-.1],[mid+.29,dist+.1],[mid-.29,dist+.1]];
+        const y=i=>bucket.pos[i*3+1];
+        for(const upper of [false,true]){
+          const polygon=[];
+          bounds.forEach((p,i)=>{
+            const q=bounds[(i+1)%4],a=signed(p),b=signed(q);
+            if(upper?a>=0:a<=0)polygon.push(p);
+            if(a*b<0)polygon.push(p.map((v,k)=>v+(q[k]-v)*a/(a-b)));
+          });
+          if(polygon.length<3)continue;
+          const first=bucket.pos.length/3;
+          for(const [u,d] of polygon){
+            const t=(u-l)/(r-l),h=signed([u,d]);
+            const grade=upper?(y(left+2)-y(left+1))/(dl-.62):(y(right+2)-y(right+1))/(dr-.62);
+            const top=(1-t)*y(left+1)+t*y(right+2)+grade*h+.004;
+            point(bucket,[x+u*tx+d*tz,top,z+u*tz-d*tx],[(u-mid)/.58+.5,(d-dist)/.2+.5],"#c6c6c0",faces.drain);
+          }
+          for(let n=2;n<polygon.length;n++)bucket.index.push(first,first+n,first+n-1);
+        }
       }
     }
   }
