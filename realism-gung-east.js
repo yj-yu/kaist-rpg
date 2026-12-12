@@ -1244,6 +1244,21 @@
       for(const x of [4.27,5.24,6.21,7.18,10.81,11.78])block(e,u(x),G,.019,.018,2*S,.02,"#958c88");
       block(e,u(7.72),.98,.17,.035,.43,.08,"#e0dbd4");
       block(e,u(8.02),2.39,.42,1.58,.14,.43,'#724732');
+      // Two patio chairs and a pedestal table left of the entrance.
+      const ivory='#e6e1d8';
+      for(const m of [4.94,6.28]){
+        const x=u(m);
+        e.c.box(...e.at(x,.42,.43),.49,.05,.45,ivory);
+        for(const dx of [-.2,.2]){
+          for(const d of [.24,.61])e.c.box(...e.at(x+dx,0,d),.044,.43,.044,ivory);
+          e.c.box(...e.at(x+dx,.47,.24),.045,.43,.05,ivory);
+          e.c.box(...e.at(x+dx,.47,.6),.04,.18,.04,ivory);
+          e.c.box(...e.at(x+dx,.65,.43),.05,.04,.41,ivory);
+        }
+        e.c.box(...e.at(x,.79,.24),.46,.14,.06,ivory);
+      }
+      for(const [y,r,h] of [[0,.21,.035],[.035,.04,.68],[.715,.36,.05]])
+        e.c.cylinder(...e.at(u(5.61),y,.63),r,h,ivory,16);
       text(e,'우:가',u(8.32),2.71,.51,.23,'#f4efe9','#354563',.14);
     }
   });
