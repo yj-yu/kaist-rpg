@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const gbpj = K.gukbap?.state; if (gbpj?.step === 5) out.push(["🍲", L("역전 국밥집 살리기", "Saved the soup shop"), L(`잘 해낸 장면 ${gbpj.score}/4`, `${gbpj.score}/4 great scenes`), null]);
       const flmj = K.flea?.state; if (flmj?.n) out.push(["🧺", L("일요 플리마켓", "Sunday flea markets"), L(`${flmj.n}번, ${flmj.sold}개 팔아 ${flmj.earned.toLocaleString()}원`, `${flmj.n} stalls, ${flmj.sold} sold, ₩${flmj.earned.toLocaleString()}`), null]);
       const advj = K.advice?.state; if (advj?.n) out.push(["💭", L("고민 상담", "Heart-to-hearts"), L(`${advj.n}번, 통한 대답 ${advj.ok}번`, `${advj.n}, ${advj.ok} just right`), null]);
       const rnnj = K.running?.state; if (rnnj?.n) out.push(["🏃", L("캠퍼스 러닝", "Campus runs"), L(`${rnnj.n}번, 금메달 ${rnnj.gold}번, 크루 ${rnnj.crew}번`, `${rnnj.n} runs, ${rnnj.gold} gold, ${rnnj.crew} crew nights`), null]);

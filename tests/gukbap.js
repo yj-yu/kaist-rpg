@@ -1,0 +1,37 @@
+// 역전 국밥집 살리기: 대전역 첫 방문, 설문 다섯, N25 메뉴판, 은행동 전단, 주말 행사, 하루 한 번 국밥
+module.exports = async ({ browser, base, out }) => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
+  page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
+  await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); localStorage.removeItem("kaist.gukbap.v1"); } catch (_) {} });
+  await page.goto(base + "index.html?gfx=low&daily=0&busfast&meetup=0&dropby=0&sos=0&roommate=0&moving=0&gukbapluck=1&gukbapany=1&hometown=0", { waitUntil: "commit" });
+  await page.waitForFunction(() => window.KRPG && KRPG.gukbap && KRPG.transit && KRPG.specials && KRPG.specials.ready && KRPG.bonds && KRPG.buildings && KRPG.buildings.length, null, { timeout: 90000 });
+  const home = async () => page.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); const H = KRPG.transit.HOME; KRPG.player.pos.x = H.x + 3; KRPG.player.pos.z = H.z; });
+  const ride = async id => { await home(); const r = await page.evaluate(id => KRPG.transit.ride(id), id); if (!r.ok) throw Error("ride " + id + JSON.stringify(r)); await page.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.clock.setTime(12, 0); }); };
+  await page.evaluate(async () => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.rpg.addXP(600, "test"); KRPG.clock.setTime(12, 0); const s = KRPG.specials.state; for (const id of ["ta", "grad7"]) { s.met[id] = 1; s.aff[id] = 5; KRPG.bonds.add(id, 20, "test"); } await KRPG.transit.load(); });
+  await ride("station-market");
+  await page.waitForFunction(() => KRPG.gukbap.state.step === -1, null, { timeout: 30000 });
+  await page.evaluate(() => KRPG.gukbap.open());
+  await page.waitForFunction(() => document.querySelector("#gb-accept"), null, { timeout: 5000 });
+  await page.evaluate(() => document.querySelector("#gb-accept").click());
+  await page.evaluate(() => { for (let i = 0; i < 5; i++) KRPG.emit("pedTalk", { role: "학생", text: "", idx: i }); });
+  if (await page.evaluate(() => KRPG.gukbap.state.step) !== 2) throw Error("survey");
+  await page.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); const B = KRPG.buildings.find(b => b.b.d === "N25"); KRPG.player.pos.x = B.c[0]; KRPG.player.pos.z = B.c[1] + 30; KRPG.gukbap.open(); });
+  await page.waitForFunction(() => document.querySelector('#gukbap button[data-gb="0"]'), null, { timeout: 5000 });
+  await page.evaluate(() => document.querySelector('#gukbap button[data-gb="0"]').click());
+  if (await page.evaluate(() => KRPG.gukbap.state.step) !== 3) throw Error("menu");
+  await ride("daeheung-eunhaeng-seonhwa");
+  if (!(await page.evaluate(() => KRPG.gukbap.scene(1)))) throw Error("flyer");
+  await ride("station-market");
+  await page.evaluate(() => KRPG.gukbap.open());
+  await page.waitForFunction(() => document.querySelector('#gukbap button[data-mate="ta"]'), null, { timeout: 5000 });
+  const b0 = await page.evaluate(() => KRPG.bonds.score("ta"));
+  await page.evaluate(() => { document.querySelector('#gukbap button[data-mate="ta"]').click(); document.querySelector('#gukbap button[data-mate="grad7"]').click(); document.querySelector('#gukbap button[data-gb="2"]').click(); });
+  await page.waitForFunction(() => document.querySelector("#gb-done"), null, { timeout: 5000 });
+  await page.screenshot({ path: `${out}/gukbap-done.png` });
+  await page.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.clock.setTime(13, 0); });
+  await page.waitForFunction(() => KRPG.gukbap.state.meal === KRPG.clock.day, null, { timeout: 30000 });
+  const st = await page.evaluate(() => ({ s: KRPG.gukbap.state, ta: KRPG.bonds.score("ta") }));
+  if (st.s.step !== 5 || st.s.score !== 4 || st.ta - b0 !== 4) throw Error("state " + JSON.stringify(st) + " b0 " + b0);
+  if (errs.length) throw Error(errs.join("\n"));
+  return { ok: true };
+};

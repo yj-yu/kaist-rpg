@@ -37,6 +37,7 @@
     on("storyChapter", e => ["🌟", "메인 이야기 한 장을 마쳤다. 편지 한 통이 더 쌓였다.", "Finished a main story chapter. One more letter in the pile."]);
     on("baseball", e => e.win ? ["⚾", `야구장에서 홈팀이 이겼다${e.mate ? `, ${wa(nm(e.mate))} 함께` : ""}.`, `The home team won at the ballpark${e.mate ? ` with ${nm(e.mate)}` : ""}.`] : null);
     on("escapeDone", e => e.out ? ["🗝️", `방탈출 미궁을 빠져나왔다(단서 ${e.clues}개).`, `Escaped the maze (${e.clues} clues).`] : null);
+    on("gukbapDone", e => ["🍲", e.score >= 3 ? "역전 국밥집 앞에 줄이 섰다. 사장님이 울었다." : "역전 국밥집에 단골이 돌아오기 시작했다.", e.score >= 3 ? "A line formed outside the station soup shop. The owner cried." : "Regulars started coming back to the station soup shop."]);
     on("fleaMarket", e => e.sold >= 4 ? ["🧺", `호수공원 플리마켓에서 ${e.sold}개를 팔았다.`, `Sold ${e.sold} items at the lake park flea market.`] : null);
     on("runDone", e => e.medal === 2 && e.pb ? ["🏃", "러닝 코스에서 금메달 기록을 세웠다.", "Set a gold-medal record on a running route."] : null);
     on("housewarm", e => ["🏠", `${K.specials?.info?.(e.id)?.name || "친구"}의 새집 집들이에 갔다.`, `Went to ${K.specials?.info?.(e.id)?.name || "a friend"}'s housewarming.`]);
