@@ -1215,7 +1215,8 @@
     floors:3,ground:2.68,story:2.4,parapet:.86,wall:'#dfdbe0',fin:'panel',
     streets:{W:{floorBy:{2:'wall',3:'wall'},base:'#a57554',baseFin:'paint',tenants:false}},
     extra({E:{W:e},G,S}){
-      const u=m=>e.len-m;
+      // Keep measurements relative to the original 15.6 m survey plane.
+      const u=m=>15.6-m;
       for(let j=0;j<96;j++){
         const x=4.06+j*.12;
         block(e,u(x),0,.022,.117,G-.13,.023,['#946343','#a37455','#956948','#99694b'][j%4]);

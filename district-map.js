@@ -31,6 +31,13 @@ window.KaistDistrictMap = function (D, town) {
       b.p=[[-172.68,742.64],[-180.12,733.01],...b.p.slice(2)];
       b.footprintSource="streetview-estimate";
     }
+    // pscenyydX6cOpPRBH1mwNA: the west wall starts 3.96 m south
+    // of the address box. Rear limit inferred from the visible corner.
+    if(b.osm==="addr-3020012200104060001010898"){
+      b.p=[[-833.6,882.16],b.p[1],b.p[2],[-842.2,882.16]];
+      b.c=[-837.9,887.98];
+      b.footprintSource="streetview-estimate";
+    }
     const old=b.legacyIndex!=null ? D.b[b.legacyIndex] : buildings.get(b.osm);
     if (old && !old.in) {
       const id=old.osm;
