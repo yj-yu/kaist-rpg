@@ -77,7 +77,7 @@
         const f = known(id);
         parts.push(el("p", "sub", `${emo(id)} ${nm(id)}`));
         for (const k of KK) { const c = el("div", "fact", `${KEYS[k][0]} ${P(KEYS[k][1])}: ${f[k] != null ? VAL[k](f[k]) : "?"}`); c.dataset.key = k; parts.push(c); }
-        parts.push(el("p", "sub", L("같이 맛집, 영화, 선물을 하다 보면 알게 돼요.", "You'll learn more eating out, seeing movies and giving gifts together.")));
+        parts.push(el("p", "sub", L("같이 맛집, 영화, 선물을 하다 보면 알게 돼요. 아는 취향은 고를 때 💡로 보여요.", "You'll learn more eating out, seeing movies and giving gifts together. Known tastes show as 💡 when you choose.")));
         const back = btn(L("← 목록", "← List"), () => open()); parts.push(back);
       } else {
         if (!met.length) parts.push(el("p", null, L("아직 아는 친구가 없어요.", "You don't know anyone yet.")));

@@ -111,12 +111,13 @@
           parts.push(fb);
         }
         const sb = el("div"); sb.style.cssText = "display:flex;flex-wrap:wrap;gap:4px;margin-top:4px";
-        for (const [k, s] of Object.entries(SNACK)) { const b = btn(`${pick.snack === k ? "✅ " : ""}${P(s)}`, () => { pick.snack = k; open(); }); b.dataset.snack = k; sb.append(b); }
+        for (const [k, s] of Object.entries(SNACK)) { const b = btn(`${pick.snack === k ? "✅ " : ""}${P(s)}${pick.mate && K.friendNote?.known?.(pick.mate)?.snack === k ? " 💡" : ""}`, () => { pick.snack = k; open(); }); b.dataset.snack = k; sb.append(b); }
         parts.push(sb);
         parts.push(el("p", "sub", L("오늘 상영작", "Now showing")));
         for (const x of lineup()) {
           const G = GENRES[x.g];
-          const b = btn(`${G[0]} ${P(x.title)} (${P(G[1])})`, () => {
+          const tip = pick.mate && K.friendNote?.known?.(pick.mate)?.genre === x.g ? " 💡" : "";
+          const b = btn(`${G[0]} ${P(x.title)} (${P(G[1])})${tip}`, () => {
             const r = watch(x.g, pick.mate, pick.snack);
             if (r?.broke) return K.toast?.(L("돈이 모자라요.", "Not enough money."));
             if (!r) return;
