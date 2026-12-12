@@ -93,6 +93,7 @@
     ["snowman1", "r", ["눈사람 장인", "Snowman Artisan"], ["오리연못에 눈사람 세우기", "Build a snowman by the duck pond"], "snowmen", 1],
     ["busdawn1", "r", ["첫차와 막차 사이", "Between First and Last Bus"], ["첫차, 출근길, 막차 버스 장면 다섯 가지 보기", "See five dawn, rush-hour and late-night bus scenes"], "busTimes", 5],
     ["baggift1", "u", ["나눔 부자", "Generous Pockets"], ["가방 물건을 친구들에게 열 번 건네기", "Give friends things from your bag ten times"], "bagGifts", 10],
+    ["party2", "r", ["잔치 단골", "Party Regular"], ["동네 잔치에 두 번 가기", "Go to two block parties"], "partyN", 2],
     ["hood3", "u", ["대전 토박이", "Daejeon Local"], ["시내 동네 세 곳을 우리 동네로 만들기", "Make three city neighborhoods your own"], "hoodHome", 3],
     ["hood1", "r", ["단골손님", "Regular"], ["시내 동네 한 곳을 단골 동네로", "Become a regular in one city neighborhood"], "hoodReg", 1],
     ["cheer3", "r", ["맨 앞줄 응원단", "Front-Row Fan"], ["친구의 큰 날 세 번 응원 가기", "Show up for three of your friends' big days"], "cheerN", 3],
@@ -271,6 +272,7 @@
     K.on("snowman", () => bump("snowmen"));
     K.on("firstSnow", e => { if (!e?.late) bump("firstSnowOk"); });
     K.on("cheer", () => bump("cheerN"));
+    K.on("hoodParty", () => bump("partyN"));
     K.on("hoodLevel", e => { if (e?.lv === 2) bump("hoodReg"); if (e?.lv === 3) bump("hoodHome"); });
     K.on("resolution", e => { if (e?.done) bump("resKept"); });
     K.on("holiday", e => { if (e?.id && !(S.hk || {})[e.id]) { S.hk = { ...(S.hk || {}), [e.id]: 1 }; bump("holidayKinds"); } });

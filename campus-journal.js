@@ -70,6 +70,7 @@
       const sktj = K.skating?.state; if (sktj?.n) out.push(["⛸️", L("빙상장", "Ice rink"), L(`${sktj.n}번, ${["벽 잡고 걷기", "혼자 서기", "한 바퀴 돌기", "뒤로 타기"][sktj.lv]}, 넘어짐 ${sktj.falls}번`, `${sktj.n} visits, ${["hugging the wall", "standing alone", "a full lap", "skating backward"][sktj.lv]}, ${sktj.falls} falls`), null]);
       const frmj = K.farm?.state; if (frmj?.harvests) out.push(["🥬", L("주말 텃밭", "Weekend garden"), L(`${frmj.harvests}번 수확, ${frmj.total}개`, `${frmj.harvests} harvests, ${frmj.total} vegetables`), null]);
       const arbj = K.arboretum?.state; if (arbj?.n) out.push(["🌷", L("수목원 꽃 도감", "Arboretum log"), `${Object.keys(arbj.got || {}).length}/12`, null]);
+      const hpj = K.hoodParty?.state; if (hpj?.n) out.push(["🏮", L("동네 잔치", "Block parties"), L(`${hpj.n}번`, `${hpj.n}`), null]);
       const hdj = K.hoods?.state; if (hdj && Object.keys(hdj.lv || {}).length) { const v = Object.values(hdj.lv); out.push(["🏘️", L("동네 정", "Neighborhood ties"), L(`단골 ${v.filter(x => x >= 2).length}곳, 우리 동네 ${v.filter(x => x >= 3).length}곳`, `${v.filter(x => x >= 2).length} regular, ${v.filter(x => x >= 3).length} home`), null]); }
       const chrj = K.cheer?.state; if (chrj?.n) out.push(["📣", L("친구 응원", "Cheering friends"), L(`${chrj.n}번 갔다`, `Showed up ${chrj.n} times`), null]);
       const mkij = K.mockInterview?.state; if (mkij?.n) out.push(["💼", L("친구 모의 면접", "Mock interviews"), L(`${mkij.n}번 도움, ${mkij.pass}명 합격`, `${mkij.n} coached, ${mkij.pass} hired`), null]);
