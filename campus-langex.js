@@ -105,6 +105,8 @@
       if (byeOpen()) return { ic: "🌍", color: "#4a7fb5", t: L("엘리 배웅", "See Elli off"), m: L(`대전역, ${Math.max(0, S.byeBy - day())}일 안`, `Daejeon Station, within ${Math.max(0, S.byeBy - day())} days`), go: () => open() };
       return null;
     });
+    // 배웅하고 일주일 뒤 핀란드에서 엽서 한 장(추억 앨범에도)
+    K.on("sleep", () => { if (S.done && !S.card && S.byeBy >= 0 && day() >= S.byeBy + 7) { S.card = 1; save(); K.rpg?.addXP?.(30, L("엘리의 엽서", "Elli's postcard")); K.toast?.("📮 " + L('엘리의 엽서: "여긴 벌써 눈이 와. 학식 김치찌개가 그리워. 정 들었나 봐. Nähdään!"', 'Postcard from Elli: "Snow already here. I miss the cafeteria kimchi stew. I caught jeong. Nähdään!"'), true); K.scrapbook?.add?.("📮", "핀란드에서 엘리의 엽서가 왔다. 눈 사진이 붙어 있다.", "A postcard from Elli in Finland, with a snow photo."); } });
     K.langEx = { open, meet, answer, bye, MEETS, get state() { return S; } };
   });
 })();

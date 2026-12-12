@@ -2,7 +2,7 @@
    - 일요일(게임 시각 10~21시)에 목표판에 뜬다. 대전역, 중앙시장(station-market)에 내리면 만남 장면에서 코스를 고른다.
    - 코스 셋: 캠퍼스 구경(오리연못, 장영실상), 과학 도시(정문, 엑스포 과학공원 쪽), 먹방(유성 온천 거리, 은행동 빵집 거리).
      목적지에 닿으면(캠퍼스 40m, 시내 동네 260m) 대화 장면, 대답에 따라 친밀도 +1~+3. 두 곳을 돌고 대전역으로 돌아가면 배웅.
-   - 도윤은 재수 중이다. 방문 다섯 번에 걸쳐 고민, 시험, 결과, 새 출발 이야기가 이어진다. 22시가 넘도록 배웅을 못 하면 혼자 기차를 탄다.
+   - 도윤은 재수 중이다. 방문 다섯 번에 걸쳐 고민, 시험, 결과, 새 출발 이야기가 이어지고, 그 뒤 네 번은 새내기가 된 도윤의 이야기. 22시가 넘도록 배웅을 못 하면 혼자 기차를 탄다.
    이벤트 hometownVisit {n, close, done}
    API: KRPG.hometown = {open(), today(), meet(plan), state, TOURS}  저장 "kaist.hometown.v1"  끄기 ?hometown=0  시험 ?hometownday=1(요일 무시) */
 (() => {
@@ -41,7 +41,11 @@
     [["모의고사 망했어. 너는 그때 어떻게 버텼어?", "Bombed a mock exam. How did you hold up back then?"], ["네 말 듣고 나니까 오답 노트 다시 펴 볼 마음이 생겼어.", "After talking to you, I feel like opening my mistake notebook again."]],
     [["다음 달이 시험이야. 솔직히 무서워.", "The exam is next month. Honestly, I'm scared."], ["시험 끝나면 제일 먼저 너한테 연락할게.", "I'll text you first thing after the exam."]],
     [["시험 끝났어! 결과는 아직이지만 일단 놀자!", "The exam's over! No results yet, but let's just have fun!"], ["결과 나오면 같이 들어 줄래?", "Will you be there when the results come in?"]],
-    [["나 합격했어. 대전에 있는 학교야. 이제 자주 보자!", "I got in. A school here in Daejeon. We'll see each other all the time!"], ["처음 왔을 때 네가 사진 찍어 준 거 아직 갖고 있어. 고마워.", "I still have that first photo you took. Thank you."]]
+    [["나 합격했어. 대전에 있는 학교야. 이제 자주 보자!", "I got in. A school here in Daejeon. We'll see each other all the time!"], ["처음 왔을 때 네가 사진 찍어 준 거 아직 갖고 있어. 고마워.", "I still have that first photo you took. Thank you."]],
+    [["새내기 되니까 알겠어. 너 처음에 왜 그렇게 바빠 보였는지.", "Now that I'm a freshman, I get why you always looked so busy."], ["다음엔 우리 학교 학식도 먹어 봐. 의외로 맛있어.", "Try my school's cafeteria next time. It's surprisingly good."]],
+    [["동아리 들어갔어! 밴드야. 드럼은 아직 박자를 못 맞춰.", "I joined a club! A band. I still can't keep time on the drums."], ["축제 때 공연하면 꼭 보러 와. 앞줄에서 박수 쳐 줘.", "Come to our festival show. Clap from the front row."]],
+    [["첫 시험 망했어. 근데 재수할 때보다 안 무서워. 이상하지?", "Bombed my first exam. But it's less scary than the retake year. Weird, right?"], ["너랑 걸으면서 이야기하니까 다 괜찮아지는 것 같아.", "Walking and talking with you makes everything feel okay."]],
+    [["오늘은 내 동기 둘 데려왔어. 다들 너 얘기 듣고 궁금해했거든.", "I brought two classmates today. They've heard all about you."], ["이제 대전이 고향 같다. 다음엔 내가 안내할게.", "Daejeon feels like home now. Next time, I'll be the guide."]]
   ];
   const AFTER = [["요즘 새 학교 적응 중. 동기들이 너 얘기 듣고 궁금해해.", "Settling into my new school. My classmates want to meet you."], ["다음엔 내가 우리 학교 구경시켜 줄게.", "Next time I'll show you my campus."]];
   const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
