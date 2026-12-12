@@ -310,6 +310,10 @@
           float lip=1.-smoothstep(.0,.013+.35*footprint,abs(edgeDistance-.145));
           diffuseColor.rgb*=1.+detail*(lip*.11-joint*.46);
           diffuseColor.rgb*=1.-channel*(.07+.13*smoothstep(-.18,.22,aggregate.r+mottling));
+          // Irregular sediment at the estimated gutter seam. Keep paint,
+          // intersections without a mapped edge and travel lanes intact.
+          float residue=1.-smoothstep(.01,.068,abs(edgeDistance-.178+aggregate.g*.032));
+          diffuseColor.rgb*=1.-residue*detail*(.07+.18*smoothstep(-.2,.17,mottling+grit));
         } else if(surface>28.5) {
           // Bearings and widths are in metres. Derivatives suppress sub-pixel joints in distant streets.
           float u=abs(alongRoad.x),v=alongRoad.y;
@@ -390,9 +394,22 @@
             diffuseColor.rgb *= mix(vec3(.91,.94,.97),vec3(1.06,1.02,.96),wornMix);
             diffuseColor.rgb += vec3(.023,.016,.009)*shoulder*smoothstep(-.2,.2,grit);
           }
-        } else if(abs(surface-1.)<.5 || abs(surface-2.)<.5 || abs(surface-15.)<.5 || abs(surface-16.)<.5 || abs(surface-7.)<.5 || abs(surface-3.)<.5 || abs(surface-6.)<.5 || abs(surface-12.)<.5 || abs(surface-14.)<.5) {
+        } else if(abs(surface-7.)<.5) {
+          // Estimated dressed granite. Fade joints by their longitudinal
+          // footprint, independent of foreshortening across the narrow cap.
+          float station=alongRoad.y/.93;
+          float width=max(.0001,fwidth(station));
+          float fade=1.-smoothstep(.08,.48,width);
+          float phase=fract(station+.5)-.5;
+          float dist=abs(phase+.003*grit);
+          float joint=1.-smoothstep(.002,.009+.45*width,dist);
+          float bevel=(1.-joint)*(1.-smoothstep(.007,.019+.35*width,dist));
+          float slab=texture2D(roadGrain,vec2((mod(floor(station),251.)+.5)/256.,.5)).b-.5;
+          diffuseColor.rgb*=1.+grit*.36+mottling*.24+
+            fade*(slab*.20-joint*.48+bevel*(phase<0.?-.08:.13));
+        } else if(abs(surface-1.)<.5 || abs(surface-2.)<.5 || abs(surface-15.)<.5 || abs(surface-16.)<.5 || abs(surface-3.)<.5 || abs(surface-6.)<.5 || abs(surface-12.)<.5 || abs(surface-14.)<.5) {
           bool block=abs(surface-1.)<.5 || surface>14.5;
-          vec2 metres=abs(surface-16.)<.5?vec2(.22):block?vec2(.20,.105):(surface<2.5?vec2(.57,.32):(surface<3.5?vec2(1.6,2.1):(surface<6.5?vec2(.14,3.1):(surface<7.5?vec2(12.,.93):vec2(.64,.34)))));
+          vec2 metres=abs(surface-16.)<.5?vec2(.22):block?vec2(.20,.105):(surface<2.5?vec2(.57,.32):(surface<3.5?vec2(1.6,2.1):(surface<6.5?vec2(.14,3.1):vec2(.64,.34))));
           vec2 tile=alongRoad/metres;
           vec2 fw=max(fwidth(tile),vec2(.0001));
           if((block && surface<15.5) || abs(surface-2.)<.5 || abs(surface-14.)<.5)tile.x+=.5*mod(floor(tile.y),2.);
@@ -402,6 +419,14 @@
           float shade=texture2D(roadGrain,(mod(c,251.)+.5)/256.).b-.5;
           if (abs(surface-16.)<.5) shade=shade>.20?.64:(shade<-.17?-.34:shade*.44);
           diffuseColor.rgb*=1.+grit*.37+fade*(shade*(block?.26:.16)-max(mortar.x,mortar.y)*.35);
+          if(abs(surface-1.)<.5) {
+            // Block chamfers and dirt at the joints, no additional sampler.
+            vec2 gap=seam*metres;
+            float nearest=min(gap.x,gap.y);
+            float phase=gap.x<gap.y ? fract(tile.x) : fract(tile.y);
+            float bevel=(1.-smoothstep(.002,.008,nearest))*(1.-max(mortar.x,mortar.y));
+            diffuseColor.rgb*=1.+mottling*.26+fade*bevel*(phase<.5?.18:-.11);
+          }
         } else if(abs(surface-18.)<.5 || abs(surface-19.)<.5){
           float leaf=texture2D(roadGrain,groundXZ/8.).b;
           diffuseColor.rgb*=.75+leaf*.48;
@@ -507,7 +532,7 @@
     function drape(poly, yAt, k, uv = uvWorld) {
       K.drapeGround(ccw(poly), (piece) => write(piece, yAt, k, uv));
     }
-    function wall(a, b, lower, upper, k) {
+    function wall(a, b, lower, upper, k, course) {
       // Split along the terrain to keep the exposed edge attached on a convex grade.
       const dist = length(a, b);
       if (dist < 0.001) return;
@@ -534,7 +559,9 @@
           dest.position.push(pt[0], y, pt[1]);
           dest.normal.push(-dz, 0, dx);
           dest.color.push(col.r, col.g, col.b);
-          dest.course.push(y, dot(pt, [dx, dz]));
+          // Continue the cap's longitudinal station down the riser,
+          // including clipped intervals and terrain subdivisions.
+          dest.course.push(y, course ? course(pt)[1] : dot(pt, [dx, dz]));
           dest.pavement.push(k);
         }
         dest.index.push(start, start + 1, start + 2, start, start + 2, start + 3);
@@ -1226,7 +1253,7 @@
         const inside = edge === piece.left ? 1 : -1;
         drape(band(a, b, 0, inset * inside), (v) => f.height(v) + 0.006, kind.curb, uv);
         const bottom = f.bridge ? (v) => f.deck(v) - 0.26 : flat;
-        wall(a, b, bottom, f.height, kind.curb);
+        wall(a, b, bottom, f.height, kind.curb, uv);
         if (rail && pondBridge && f.adjacentBridge === pondBridge) {
           const planterHeight = (v) => f.height(v) + 0.98;
           drape(band(a, b, -0.15, 0.15), planterHeight, kind.curb);
