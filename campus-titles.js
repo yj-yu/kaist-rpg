@@ -137,6 +137,7 @@
     ["buddy1", "u", ["버스 과외 선생님", "Bus Tutor"], ["버스에서 만난 윤서의 시험을 끝까지 응원하기", "See Yunseo from the bus all the way through their exam"], "buddyDone", 1],
     ["mural1", "u", ["골목 화가", "Alley Painter"], ["언덕 골목 벽화를 주민들과 다시 칠하기", "Repaint the hillside alley mural with the neighbors"], "muralDone", 1],
     ["otter1", "u", ["수달 지킴이", "Otter Keeper"], ["갑천 수달 가족을 세고 산책로 조명을 바꾸기", "Count the Gapcheon otter family and change the path lights"], "otterSaved", 1],
+    ["puff1", "u", ["뻥이요!", "Pop Coming!"], ["유성 장날 뻥튀기 기계를 새 주인에게 이어 주기", "Pass the Yuseong market puffing machine to a new owner"], "puffDone", 1],
     ["shop3", "r", ["친구네 단골 일손", "Family Shop Regular"], ["친구네 가게 세 번 돕기", "Help at friends' family shops three times"], "familyShop", 3],
     ["diary1", "u", ["교환일기 짝꿍", "Diary Pal"], ["친구와 교환일기 한 권 다 채우기", "Fill an exchange diary with a friend"], "diaryDone", 1],
     ["mall5", "r", ["지하상가 길잡이", "Underground Guide"], ["지하상가에서 길 잃은 사람 다섯 번 안내하기", "Guide five lost people through the underground mall"], "underMall", 5],
@@ -323,6 +324,7 @@
     K.on("underMall", () => bump("underMall"));
     K.on("diaryDone", () => bump("diaryDone"));
     K.on("familyShop", () => bump("familyShop"));
+    K.on("puffDone", () => bump("puffDone"));
     K.on("muralDone", () => bump("muralDone"));
     K.on("busBuddy", e => { if (e?.done) bump("buddyDone"); });
     K.on("bookshopDone", e => { if (e?.saved) bump("bookshopSaved"); });
