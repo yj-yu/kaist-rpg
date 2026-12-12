@@ -1,0 +1,93 @@
+/* campus-rollingpaper.js: 📜 학기말 롤링페이퍼. 한 학기 동안 친구와 함께한 일(우정이 오른 까닭)을 모아 두었다가, 종강(endTerm) 때 가장 많이 함께한 친구 여섯까지 한 줄씩 적어 준다.
+   - 한 줄은 그 친구와 가장 많이 한 일에 맞춘다(맛집, 영화, 공방, 축구, 헌혈, 면접 연습, 다툼과 화해 등). 없으면 평범한 인사.
+   - 휴대폰 📜 앱에서 지난 학기 롤링페이퍼를 다시 볼 수 있다.
+   이벤트 rollingPaper {sem, n}
+   API: KRPG.rollingPaper = {open(sem), make(sem), cur, state}  저장 "kaist.rollingpaper.v1"  끄기 ?rollingpaper=0 */
+(() => {
+  "use strict";
+  const K = window.KRPG; if (!K || /[?&]rollingpaper=0\b/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  const P = a => L(a[0], a[1]);
+  const KEY = "kaist.rollingpaper.v1";
+  // 까닭 → 한 줄
+  const LINES = {
+    taste: ["대전 맛집 도장 깨기 같이 한 거 최고였어. 다음 학기엔 남은 칸 다 채우자!", "Hunting Daejeon taste stamps with you was the best. Let's fill the rest next term!"],
+    movie: ["영화보다 끝나고 떠든 게 더 재밌었던 거 알지? 팝콘은 다음에도 반반.", "You know the talks after the movies beat the movies, right? Half and half popcorn again."],
+    pottery: ["공방에서 흙 묻히고 웃던 날 자주 생각나. 네가 만든 그릇 아직 잘 쓰고 있어.", "I think about the muddy days at the studio. Still using the piece you made."],
+    football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
+    barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
+    observatory: ["천문대에서 같이 본 별 기억나? 너 초점 진짜 잘 맞추더라.", "Remember the stars at the observatory? You're great with that focus knob."],
+    hoodMeet: ["우리 동네에서 너 마주칠 때마다 반가웠어. 단골집 또 가자.", "Always happy to bump into you in my neighborhood. Let's hit my spot again."],
+    mockInterview: ["면접 연습 도와준 거 진짜 고마워. 네 조언 아직 메모장에 있어.", "Thanks for the interview practice. Your advice is still in my notes."],
+    interviewResult: ["면접 연습 도와준 거 진짜 고마워. 네 조언 아직 메모장에 있어.", "Thanks for the interview practice. Your advice is still in my notes."],
+    sciFest: ["과학 축제 부스에서 애들한테 둘러싸인 너, 진짜 선생님 같았어.", "Surrounded by kids at the festival booth, you looked like a real teacher."],
+    blood: ["같이 헌혈하고 주스 마신 거, 이상하게 좋은 추억이야.", "Giving blood and sharing juice is a strangely good memory."],
+    invite: ["놀자고 하면 늘 와 줘서 고마워. 다음 학기도 부를게!", "Thanks for always showing up when I asked. I'll keep inviting you!"],
+    bagGift: ["네가 준 선물 아직 책상 위에 있어. 고마워.", "The gift you gave me is still on my desk. Thank you."],
+    gift: ["네가 준 선물 아직 책상 위에 있어. 고마워.", "The gift you gave me is still on my desk. Thank you."],
+    spat: ["한 번 투닥거렸지만 그래서 더 친해진 것 같아.", "We had our spat, but I think it made us closer."],
+    reconcile: ["한 번 투닥거렸지만 그래서 더 친해진 것 같아.", "We had our spat, but I think it made us closer."],
+    team: ["팀플 밤샘 같이 버텨 줘서 고마워. 너 없었으면 못 냈어.", "Thanks for surviving the team project all-nighters with me. Couldn't have done it without you."],
+    study: ["같이 공부한 덕에 시험 버텼다. 다음 학기도 스터디 콜?", "Studying together got me through exams. Study group again next term?"],
+    pickup: ["막차 놓친 날 데리러 와 준 거 절대 안 잊어.", "I'll never forget you coming to get me when I missed the last bus."],
+    homeDinner: ["우리 부모님이 너 또 오래. 반찬 싸 둔대.", "My parents want you back. They're packing side dishes already."],
+    surpriseParty: ["깜짝 파티 준비한 거 들켰지만 그래도 감동이었어.", "I saw the surprise party coming, but I was still moved."],
+    running: ["같이 뛴 저녁들 덕에 이번 학기 버텼어.", "Our evening runs got me through this term."],
+    doubleBook: ["셋이 같이 놀았던 그날 저녁, 의외로 최고였지?", "That evening the three of us hung out turned out to be the best, right?"]
+  };
+  const GENERIC = [["이번 학기도 고마웠어. 다음 학기에도 잘 부탁해!", "Thanks for this term. Here's to the next one!"], ["복도에서 마주칠 때마다 반가웠어. 밥 한번 더 먹자.", "Always nice running into you in the hall. Let's grab another meal."], ["너 덕분에 학교 다닐 맛이 났어.", "You made school worth showing up for."]];
+  let S = { cur: {}, papers: {}, unread: null };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { cur: o.cur || {}, papers: o.papers || {}, unread: o.unread ?? null }; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+  const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; b.style.color = "#eef2ff"; return b; };
+
+  K.onBuilt(() => {
+    const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
+    K.on("bondPts", e => {
+      if (!e?.id || !(e.n > 0)) return;
+      const f = S.cur[e.id] = S.cur[e.id] || {}, w = e.why || "etc";
+      f[w] = (f[w] || 0) + e.n; save();
+    });
+    function make(sem) {
+      const rows = Object.entries(S.cur).map(([id, f]) => {
+        const tot = Object.values(f).reduce((a, b) => a + b, 0);
+        const top = Object.entries(f).filter(([w]) => LINES[w]).sort((a, b) => b[1] - a[1])[0];
+        return { id, tot, key: top ? top[0] : null };
+      }).filter(r => r.tot > 0).sort((a, b) => b.tot - a.tot).slice(0, 6);
+      S.cur = {};
+      if (!rows.length) { save(); return null; }
+      S.papers[sem] = rows.map((r, i) => [r.id, r.key, i]); S.unread = sem; save();
+      K.toast?.(L("📜 친구들이 쓴 학기말 롤링페이퍼가 도착했어요. 휴대폰 📜에서 봐요.", "📜 Your friends' end-of-term rolling paper arrived. Check 📜 on your phone."), true);
+      K.emit("rollingPaper", { sem, n: rows.length });
+      return S.papers[sem];
+    }
+    K.on("endTerm", e => make(e?.sem ?? Object.keys(S.papers).length));
+    let dialog = null;
+    function frame(parts) {
+      if (!dialog) { dialog = el("dialog", "album"); dialog.id = "rollingpaper"; document.body.append(dialog); }
+      const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
+      dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
+    }
+    function open(sem) {
+      const sems = Object.keys(S.papers).map(Number).sort((a, b) => b - a);
+      sem = sem ?? sems[0];
+      const parts = [el("h2", null, L("📜 학기말 롤링페이퍼", "📜 End-of-term rolling paper"))];
+      if (!sems.length) parts.push(el("p", null, L("종강하면 친구들이 한 줄씩 적어 줘요. 이번 학기에 함께한 일이 쌓이는 중!", "At the end of term your friends each write a line. This term's memories are piling up!")));
+      else {
+        if (S.unread === sem) { S.unread = null; save(); }
+        if (sems.length > 1) { const tabs = el("div"); tabs.style.cssText = "display:flex;flex-wrap:wrap;gap:4px"; for (const s of sems) { const b = btn(`${s === sem ? "✅ " : ""}${L(`${s + 1}학기`, `Term ${s + 1}`)}`, () => open(s)); b.dataset.sem = s; tabs.append(b); } parts.push(tabs); }
+        const box = el("div"); box.style.cssText = "background:#f7f1e3;color:#3b3024;border-radius:10px;padding:10px;margin-top:6px";
+        for (const [id, key, i] of S.papers[sem] || []) {
+          const line = key && LINES[key] ? LINES[key] : GENERIC[(i + id.length) % GENERIC.length];
+          const p = el("p", null, `${emo(id)} ${P(line)}`); p.style.cssText = `margin:6px 0;transform:rotate(${(i % 2 ? 1 : -1) * 0.6}deg)`; p.dataset.from = id;
+          const sig = el("div", null, `- ${nm(id)}`); sig.style.cssText = "text-align:right;font-size:12px;color:#7a6a55";
+          box.append(p, sig);
+        }
+        parts.push(box);
+      }
+      frame(parts);
+    }
+    K.rollingPaper = { open, make, get cur() { return S.cur; }, get state() { return S; } };
+  });
+})();

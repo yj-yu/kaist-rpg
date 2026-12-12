@@ -50,6 +50,7 @@
     on("terminalBye", e => ["🧳", e.liked ? "고향 가는 친구를 터미널에서 배웅했다. 간식을 딱 맞혔다." : "고향 가는 친구를 터미널에서 배웅했다.", e.liked ? "Saw a friend off at the terminal. Nailed their favorite snack." : "Saw a friend off at the terminal."]);
     on("sundayFC", e => ["⚽", e.win ? `관평 조기축구 승부차기에서 ${e.me} : ${e.them}로 이겼다. 해장국이 꿀맛.` : `관평 조기축구 승부차기에서 ${e.me} : ${e.them}로 졌다. 해장국은 아저씨들이 샀다.`, e.win ? `Won the Gwanpyeong Sunday shootout ${e.me} : ${e.them}. The soup tasted great.` : `Lost the Gwanpyeong Sunday shootout ${e.me} : ${e.them}. The uncles bought soup.`]);
     on("pickup", e => e.how === "fetch" ? ["🌙", "막차 놓친 친구를 데리러 한밤에 시내까지 갔다.", "Went into town at midnight to pick up a friend who missed the last bus."] : null);
+    on("rollingPaper", e => ["📜", `종강 날 친구 ${e.n}명이 롤링페이퍼를 써 줬다.`, `On the last day of term, ${e.n} friends wrote me a rolling paper.`]);
     on("interviewResult", e => e.pass ? ["💼", `면접 연습을 도와준 ${K.specials?.info?.(e.id)?.name || "친구"}, 합격 소식을 보냈다.`, `${K.specials?.info?.(e.id)?.name || "A friend"} I coached got the job.`] : null);
     on("sciFest", e => e.star ? ["🧪", "과학 축제 부스에서 아이들 질문에 쉬운 말로 답했다. 설명왕 스티커를 받았다.", "Answered kids' questions in plain words at the science festival. Got an Explainer sticker."] : null);
     on("football", e => e.win && e.chant >= 3 ? ["⚽", "서포터석에서 응원을 다 맞췄고 한밭 유나이티드가 이겼다. 목이 쉬었다.", "Nailed every chant in the supporters' end and Hanbat United won. Lost my voice."] : null);

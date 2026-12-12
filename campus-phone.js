@@ -16,6 +16,7 @@
       ["today", "🎯", ["오늘 뭐 하지", "Today"], () => K.todayPick?.open?.()],
       ["feed", "📸", ["친구 스토리", "Stories"], () => K.friendFeed?.open?.()],
       ["fnote", "📒", ["취향 노트", "Taste notes"], () => K.friendNote?.open?.()],
+      ["paper", "📜", ["롤링페이퍼", "Rolling paper"], () => K.rollingPaper?.open?.()],
       ["weather", "🌦️", ["날씨", "Weather"], () => K.weather?.open?.()],
       ["chat", "💬", ["단톡", "Chats"], () => K.regulars?.open?.()],
       ["bonds", "🤝", ["인맥", "Friends"], () => K.bonds?.open?.()],
@@ -42,7 +43,7 @@
       ["market", "🥕", ["중고", "Resale"], () => K.secondhand?.open?.()],
       ["album", "📔", ["앨범", "Album"], () => K.scrapbook?.open?.()]
     ].filter(a => {
-      const need = { map: K.gwanakUI?.openMap, bus: K.transit, city: K.cityHub, today: K.todayPick, weather: K.weather, feed: K.friendFeed, fnote: K.friendNote, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
+      const need = { map: K.gwanakUI?.openMap, bus: K.transit, city: K.cityHub, today: K.todayPick, weather: K.weather, feed: K.friendFeed, fnote: K.friendNote, paper: K.rollingPaper, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
       return !!need;
     });
     const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
@@ -71,6 +72,7 @@
     const BADGE = {
       texts: () => K.texts?.unread?.() || 0,
       feed: () => Math.min(K.friendFeed?.state?.unseen || 0, 9),
+      paper: () => (K.rollingPaper?.state?.unread != null ? 1 : 0),
       today: () => (K.todayPick?.picks?.() || []).some(p => p.id === "sleep" || p.id === "eat") ? 1 : 0,
       clubs: () => (K.clubs?.now?.() ? 1 : 0),
       town: () => Object.values(K.townfolk2?.state?.st || {}).filter(v => v === 1 || v === 2).length
