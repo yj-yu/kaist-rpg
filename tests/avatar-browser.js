@@ -829,10 +829,10 @@ function checkPeerLocomotion(source){
  let played;
  const play=(inst,clip,rate)=>{played={clip,rate};};
  `+source.slice(a,b)+`
- const step=(kind,reported,rendered,{hp=100,seat=0,armR=0,armL=0,punch=null,airborne=false,inst={actions:{run:{time:.1,setEffectiveTimeScale(){}}}}}={})=>{
-  const host={seat,userData:{figure:{visible:true},avatarPunch:punch,avatarAirborne:airborne,armR:{rotation:{x:armR}},armL:{rotation:{x:armL}}},getWorldPosition(v){v.x=rendered*.05;v.z=0;}};
+ const step=(kind,reported,rendered,{hp=100,seat=0,armR=0,armL=0,punch=null,airborne=false,wave=0,inst={actions:{run:{time:.1,setEffectiveTimeScale(){}}}}}={})=>{
+  const host={seat,userData:{figure:{visible:true},avatarPunch:punch,avatarAirborne:airborne,avatarWave:wave,armR:{rotation:{x:armR}},armL:{rotation:{x:armL}}},getWorldPosition(v){v.x=rendered*.05;v.z=0;}};
   const rec={host,kind,obj:{hp,pose:{speed:reported}},inst,last:{x:0,z:0,copy(v){this.x=v.x;this.z=v.z;}},speed:rendered,first:false,lookKey:"{}"};
-  animateRig(rec,.05);assert.equal(host.userData.figure.visible,false);return played;
+  animateRig(rec,.05);assert.equal(host.userData.figure.visible,false);played.wave=host.userData.avatarWave;return played;
  };
  assert.equal(step("peer",7.5,7.5).clip,"run","normal KAIST movement is shown as a jog, matching the local player");
  assert.ok(step("peer",7.5,11).rate<=1.35,"interpolation spikes must not turn a jog into a sprint");
@@ -859,6 +859,16 @@ function checkPeerLocomotion(source){
  }
  assert.equal(step("peer",0,0,{hp:0,airborne:true,punch:"punchL"}).clip,"death");
  assert.equal(step("peer",0,0,{seat:1,airborne:true,punch:"punchR"}).clip,"idle");
+ // A received greeting during an interrupted pose must not play on the next idle frame.
+ for(const [options,speed,expected] of [[{seat:1},0,"idle"],[{hp:0},0,"death"],[{airborne:true},0,"run"],[{punch:"punchR"},0,"punchR"],[{},7.5,"run"]]){
+  const interrupted=step("peer",speed,speed,{...options,wave:1600});
+  assert.equal(interrupted.clip,expected);
+  assert.equal(interrupted.wave,0,"interrupted peer greeting must be discarded");
+  assert.equal(step("peer",0,0,{wave:interrupted.wave}).clip,"idle","no delayed wave after returning to idle");
+ }
+ const greeting=step("peer",0,0,{wave:1600});
+ assert.equal(greeting.clip,"wave");assert.equal(greeting.wave,1600);
+ assert.equal(step("other",0,0,{wave:1600}).clip,"wave","NPC greeting is unchanged");
  assert.equal(step("other",14,14,{armR:2}).clip,"punchR");
  assert.equal(step("other",14,14,{armL:2}).clip,"punchL");
  assert.equal(step("other",7.5,7.5).clip,"run","local NPC behavior must remain unchanged");

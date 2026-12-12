@@ -1034,6 +1034,8 @@
    else if(r.speed>4.2){clip="run";rate=gaitRate(r.inst,"run",r.speed,.85,1.6);}
    else if(r.speed>.35){clip="walk";rate=gaitRate(r.inst,"walk",r.speed,.7,1.9);}
    else if(r.kind!=="peer"&&r.turn>.9){clip="walk";rate=.7;}
+   // As with the local greeting, an interrupted remote wave must not replay after standing up.
+   if(r.kind==="peer"&&(seat>.2||(clip!=="idle"&&clip!=="wave")))host.userData.avatarWave=0;
    if(r.kind==="peer"){const look=lookOf(r),k=JSON.stringify(look);if(k!==r.lookKey){
     if(!sameParts(look,r.inst.parts)){undress(host);return;}
     // Restore the classic proxy after a failed recolor; do not throw out of the frame callback.
