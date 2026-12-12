@@ -62,6 +62,18 @@ class RodeoComparison(unittest.TestCase):
         self.assertAlmostEqual(result["srgb_mae_8bit"], 1 / (480*270*3), places=11)
         self.assertEqual(result["different_pixels"], 1)
         self.assertEqual(result["comparison_pixels"], 480*270)
+        self.assertEqual(result["counts"]["srgb_mae_8bit"], [1, 480*270*3])
+
+    def test_hidden_edge_regression(self):
+        change = runpy.run_path(str(SCRIPT.with_name("compare-district-runs.py")))["exact_change"]
+        key = "unmatched_game_edge_fraction"
+        # Six-decimal display values coincide, but the denominator decreased.
+        before = {key: round(1/100001, 6), "counts": {key: [1, 100001]}}
+        after = {key: round(1/100000, 6), "counts": {key: [1, 100000]}}
+        self.assertEqual(before[key], after[key])
+        self.assertGreater(change(before, after, key), 0)
+        self.assertLess(change(after, before, key), 0)
+        self.assertEqual(change(before, before, key), 0)
 
     def test_missing_and_unverified(self):
         self.pattern(self.captures)
@@ -142,6 +154,13 @@ class RodeoComparison(unittest.TestCase):
         self.assertEqual(len(report["views"]), 13)
         self.assertEqual(report["views"][0]["name"], "view-3")
         self.assertEqual(report["views"][0]["before"]["different_pixels"], 0)
+        row = report["views"][0]
+        for direction in ("photo", "game"):
+            key = f"unmatched_{direction}_edge_fraction"
+            self.assertEqual(row["before"]["counts"][key][0], 0)
+            misses, total = row["after"]["counts"][key]
+            self.assertGreater(total, 0)
+            self.assertEqual(misses, total)
         self.assertEqual(set(report["views"][0]["worse"]), {
             "srgb_mae_8bit", "unmatched_photo_edge_fraction", "unmatched_game_edge_fraction"})
         for folder in (self.captures, revised, self.refs):

@@ -4,10 +4,17 @@ import json
 from pathlib import Path
 import runpy
 from statistics import mean
+from fractions import Fraction
 from PIL import Image, ImageOps
 
 rodeo = runpy.run_path(str(Path(__file__).with_name("compare-rodeo.py")))
 FIELDS = ("srgb_mae_8bit", "unmatched_photo_edge_fraction", "unmatched_game_edge_fraction")
+
+
+def exact_change(before, after, key):
+    # Denominators can change when game geometry changes. Compare ratios,
+    # including improvements or regressions below the display precision.
+    return Fraction(*after["counts"][key]) - Fraction(*before["counts"][key])
 
 
 def paired(before, after, references, *, fixed_panel=False):
@@ -53,14 +60,15 @@ def paired(before, after, references, *, fixed_panel=False):
             pairs = [(results[0][n][key], results[1][n][key]) for n in names]
             if any(a is None or b is None for a, b in pairs):
                 raise ValueError(f"Undefined metric {key} in {group}")
+            delta = [exact_change(results[0][n], results[1][n], key) for n in names]
             stats[key] = {"before": mean(a for a, b in pairs), "after": mean(b for a, b in pairs),
-                          "improved": sum(b < a for a, b in pairs), "worse": sum(b > a for a, b in pairs)}
+                          "improved": sum(d < 0 for d in delta), "worse": sum(d > 0 for d in delta)}
         summary[group] = stats
     rows = [{"name": n, "road": shots[2][n].get("road"),
-             "before": {key: results[0][n][key] for key in (*FIELDS, "different_pixels", "comparison_pixels")},
-             "worse": [key for key in FIELDS if results[1][n][key] > results[0][n][key]],
-             "after": {key: results[1][n][key] for key in (*FIELDS, "different_pixels", "comparison_pixels")},
-             "changes": {key: results[1][n][key] - results[0][n][key] for key in FIELDS}}
+             "before": {key: results[0][n][key] for key in (*FIELDS, "different_pixels", "comparison_pixels", "counts")},
+             "worse": [key for key in FIELDS if exact_change(results[0][n], results[1][n], key) > 0],
+             "after": {key: results[1][n][key] for key in (*FIELDS, "different_pixels", "comparison_pixels", "counts")},
+             "changes": {key: float(exact_change(results[0][n], results[1][n], key)) for key in FIELDS}}
             for n in results[0]]
     rows.sort(key=lambda r: -r["changes"][FIELDS[1]])
     return {"summary": summary, "excluded": sorted(shots[0].keys()-results[0].keys()), "views": rows}
