@@ -76,6 +76,7 @@
     ON("cheer", e => e.id, e => e.won ? "오늘 무대 잘 끝남. 와 준 사람 덕분" : "결과는 아쉽지만 응원 와 준 사람 있어서 괜찮았다", e => e.won ? "Nailed it today. Thanks to the one who came to cheer" : "Didn't go my way, but someone came to cheer, so it's fine", "📣"),
     ON("interviewResult", e => e.id, e => e.pass ? "합격!!! 같이 연습해 준 사람 고마워 진짜" : "이번 면접은 아쉽게. 연습한 건 남는다", e => e.pass ? "I GOT THE JOB!!! Huge thanks to my practice partner" : "Missed this one. The practice stays with me", "💼"),
     ON("newYearSun", e => e.ids, () => "새해 첫 해 같이 봄. 소원 빌어 줬는데 딱 맞았다", () => "Watched the first sunrise of the year together. They wished for exactly the right thing", "🌅"),
+    ON("muralDone", e => e.ids, () => "골목 벽화 칠하러 감. 옷에 노란 물감 묻었는데 기분 좋음", () => "Helped paint an alley mural. Yellow paint on my clothes, zero regrets", "🎨"),
     ON("otterDone", e => e.ids, () => "갑천 수달 설명회 따라감. 친구가 말 잘해서 조명 바뀜", () => "Went to the Gapcheon otter meeting. My friend talked them into changing the lights", "🦦"),
     ON("skate", e => e.mate, e => e.ms === 0 ? "빙상장에서 친구 손 잡고 버팀. 내가 넘어질 뻔" : "빙상장 감. 넘어진 횟수는 비밀", e => e.ms === 0 ? "Held a friend up at the ice rink. Nearly went down myself" : "Went skating. Number of falls: classified", "⛸️"),
     ON("farm", e => e.act === "harvest" ? e.mate : null, () => "친구 텃밭 수확 도우러 감. 흙냄새 최고", () => "Helped a friend harvest their garden. Love the smell of soil", "🥬"),
