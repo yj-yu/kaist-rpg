@@ -12,7 +12,8 @@ module.exports = async ({ browser, base }) => {
     try {
       await page.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1", "1"));
       // 오늘의 챌린지(campus-daily.js)는 차 타기 같은 행동에도 XP를 주므로 이 XP 검사에서는 끈다.
-      await page.goto(base + (mobile ? "?gfx=low&lang=en&daily=0" : "?gfx=mid&daily=0"));
+      // 딴짓 도감(campus-quirks.js)도 '금방 내린 차' 같은 첫 발견에 XP를 주고, 실제 시간으로 세서 결과가 흔들리므로 끈다.
+      await page.goto(base + (mobile ? "?gfx=low&lang=en&daily=0&quirks=0" : "?gfx=mid&daily=0&quirks=0"));
       await page.locator("#c-close").waitFor({ timeout: 90000 });
       // Keep the real input handlers and renderer. Advance the normal game callbacks
       // at a fixed step so frame rate cannot change an attack or a traffic fixture.
