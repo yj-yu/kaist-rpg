@@ -69,6 +69,8 @@
     }
     const BADGE = {
       texts: () => K.texts?.unread?.() || 0,
+      feed: () => Math.min(K.friendFeed?.state?.unseen || 0, 9),
+      today: () => (K.todayPick?.picks?.() || []).some(p => p.id === "sleep" || p.id === "eat") ? 1 : 0,
       clubs: () => (K.clubs?.now?.() ? 1 : 0),
       town: () => Object.values(K.townfolk2?.state?.st || {}).filter(v => v === 1 || v === 2).length
     };
