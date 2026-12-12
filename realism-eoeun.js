@@ -892,7 +892,11 @@
     }
     for (const [f, col, h = .25] of fs.band || []) { const y = g.gh + g.st*(f-2); e.quad(0, e.len, y-h/2, y+h/2, .06, col, 'paint'); }
     // 난간
-    e.quad(0, e.len, g.roofY, g.roofY + g.par, 0, fs.parWall || wall, fin);
+    if(fs.screen)kit.wallWithOpenings(e,g.roofY,g.roofY+g.par,fs.screen.map(w=>{
+      const [a,b]=S(w);
+      return {u:(a+b)/2,w:b-a,sill:.55,head:1.94};
+    }),fs.parWall||wall,fin);
+    else e.quad(0, e.len, g.roofY, g.roofY + g.par, 0, fs.parWall || wall, fin);
     ledge(e, -.04, e.len+.04, g.roofY + g.par, .1, .08, o.trim || '#d8d4ca');
     // 간판
     for (const [f, a, b, t, bg, fg, h] of fs.sg || []) {
@@ -1091,6 +1095,14 @@
       } };
   }
 
+  // 어은로52번길 30, B7zLwOygWGAuzVyeVSmaSQ (2026-11-11).
+  // Two glazed rows below an open roof screen. Heights and occluded bays estimated.
+  handAt('476612781', { f:3, gh:3.75, st:3.45, par:2.5, wall:'#b6b8bc', az:330, seed:781,
+    faces:[{ e:[-202.2,661.2,-216.5,669.5],
+      g:[['s',0,7.7,'GS25','#1362a6','#ffffff'],['d',7.9,10.3],['l',10.6,13],['l',13.3,16.1]],
+      up:{t:'rib',w:[[.5,1.35],[2,7.3],[7.7,10.3,0,1],[10.6,13.3],[13.65,16.1]],s:.21,h:.79,glass:'#485354',pane:1.25},
+      screen:[[2,7.3],[10.6,13.3],[13.65,16.1]]
+    }]});
   // 사진 근거: 동천빌딩 kaistside-011_53, 011_143(Ose79zNrXJSSOWxG--owIA, 2026-11-11). 회색 석재 기둥, 2층부터 큰 유리, 3층 파란 이비인후과 현수 간판.
   handAt('492589309', { f:5, gh:4.0, st:3.4, wall:'#cdc9c0', az:236, rest:'blank', seed:3,
     faces:[{ e:[-387.6,743.7,-386.7,739.1], g:[['s',0.2,4.5,'명근당약국','#d42a2f','#ffffff','#2a8f7e']],

@@ -144,7 +144,7 @@
   function punchedFloor(e, y0, S, o) {
     const bays = o.bays ?? Math.max(1, Math.round(e.len / (o.bay || 3.2))), ratio = o.ratio ?? .5;
     const sill = o.sill ?? 1.0, win = o.win ?? 1.45, ops = [];
-    for (let j = 0; j < bays; j++) ops.push({ u: e.len * (j + .5) / bays, w: e.len / bays * ratio, sill, head: sill + win });
+    for (let j = 0; j < bays; j++) ops.push({ u: e.len * (o.centre ?? ((j + .5) / bays)), w: e.len / bays * ratio, sill, head: sill + win });
     wallRow(e, y0, y0 + S, ops, o.wall, o.fin);
     for (const q of ops) {
       e.glass(q.u, y0 + sill, q.w, win, o.glass, o.sash || 'pair', true);
@@ -1109,6 +1109,15 @@
   //      1층 점포 [[왼쪽 비율, 오른쪽 비율, 간판색, 상호]], 위층 임차 {층: 상호}, 주차층 관측, 건물명, 층수 근거(1이면 건축물대장)]
   // 벽색, 마감, 점포 구간은 street-elevations.js(거리뷰 자동 판독), 상호는 map.json, 맞벽은 이웃 윤곽과의 거리로 정했다.
   // <auto-table>
+  // 대학로151번길 13, 0SodoJl2YOZWuGIZ5YiSqA (2026-11-11).
+  area['osm:addr-3020012200104220005010918'] = commercial({
+    floors:3, ground:3.9, story:3.1, parapet:.8, wall:'#c8a998', fin:'paint', glass:'#628589',
+    floor:'punched', party:['N','S'], streets:{E:{
+      stores:[[.065,.92,{name:'크라운호프',paper:'#f1eeea',ink:'#ad3236',frame:'#382e29',fh:1.12,
+        awning:'#b94232',awningDepth:.85,door:'r'}]],tenants:false,
+      floorBy:{2:{bays:2,ratio:.43,sill:.62,win:1.56},3:{bays:1,ratio:.26,sill:.84,win:1.44,centre:.16}}
+    }}
+  });
   const auto = [
     ["0127e5ec-c097-4cef-b451-91f563a57d64", "h", 3, "NSW", "", "#706f70", "stone", [[0.04, 0.92, "#4c5051", ""]], {}, 0, "헤르메스", 0, "W"],
     ["02dda700-c71a-4061-bac6-c094ed37d93d", "h", 3, "WN", "S", "", "stone", [], {}, 0, "", 0, ""],
