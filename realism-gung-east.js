@@ -1565,9 +1565,30 @@
       band(e,.613,.995,6.35,1.12,'플라워디자인학원','#385758','#f2f1ec',.27,.29,.68);
       const peak=P(.37,6.49,.24);
       c.face([P(.61,G,.24),P(.13,G,.24),peak],'#72989c','glass');
-      for(const f of [.13,.61])c.face([P(f,G,.26),P(f,G+.23,.26),P(.37,6.72,.26),peak],stone,'stone');
-      for(let i=-2;i<=2;i++)block(e,V(e,.37+i*.07),G,.28,.056,2.33-.69*Math.abs(i),.07,'#48494b');
-      band(e,.21,.53,4.86,.075,'','#45494b',null,.3,.08);
+      // Follow both rakes of the observed gable. The frame section
+      // and gasket are estimates. Trim the transom to the inside slopes.
+      const rise=6.49-G;
+      for(const f of [.13,.61]){
+        const inner=P(f,G,.26),tip=P(.37,6.49,.26);
+        c.face([inner,P(f,G+.23,.26),P(.37,6.72,.26),tip],stone,'stone');
+        c.face([inner,tip,peak,P(f,G,.24)],'#6d6660','stone');
+        c.face([P(f,G,.295),P(.37,6.49,.295),P(.37,6.433,.295),P(f,G-.057,.295)],'#454849','metal');
+      }
+      for(let i=-2;i<=2;i++){
+        const u=V(e,.37+i*.07),top=G+rise*(1-Math.abs(i)*.07/.24);
+        // A single dark face and one specular edge per narrow mullion.
+        e.quad(u-.028,u+.028,G,top,.28,'#454748','metal');
+        e.quad(u-.028,u-.011,G,top-.018,.283,'#929897','metal');
+      }
+      const half=.24*(6.49-4.935)/rise;
+      band(e,.37-half,.37+half,4.86,.075,'','#45494b',null,.3,.06);
+      e.quad(V(e,.61),V(e,.13),G,G+.057,.306,'#666768','metal');
+      // Project the shop sign over the glass with a narrow shadow line.
+      e.quad(V(e,.602),V(e,.132),3.02,3.07,.332,'#393b39','metal');
+      for(const f of [.132,.602]){
+        const x=V(e,f);
+        e.quad(x-.018,x+.018,3.07,4.1,.345,'#77776e','metal');
+      }
       band(e,.82,.986,.34,.81,'자 전 거','#dce2e4','#33333c',.07,.1);
       // Van parked in the garage. Hidden body length and setback inferred.
       const van=V(e,.305);
@@ -1746,6 +1767,26 @@
         e.c.face([ramp(.417,t,.003),ramp(.563,t,.003),ramp(.563,t+.046,.003),ramp(.417,t+.046,.003)],'#625e5a','paint');
       band(e,.75,.865,.14,2.04,'','#929898',null,.055,.03);
       band(e,.76,.95,1.21,.09,'','#bd6337',null,.1);
+      // Estimated brushed frames around the opaque entry panel and
+      // its glazed neighbour. Keep the existing safety band in front.
+      for(const f of [.75,.865,.95]){
+        const u=V(e,f);
+        e.quad(u-.026,u+.026,.12,2.24,.074,'#4a5257','metal');
+        e.quad(u-.023,u-.007,.13,2.23,.077,'#bdc0b9','metal');
+      }
+      for(const y of [.13,2.18])
+        e.quad(V(e,.95),V(e,.75),y,y+.052,.081,'#6c7376','metal');
+      for(const y of [.98,1.43])block(e,V(e,.884),y,.155,.039,.044,.119,'#6d6760','metal');
+      block(e,V(e,.884),.94,.177,.037,.578,.036,'#d5cfc0','metal');
+      // Folded lower tracks behind the printed window sheets.
+      for(const [l,r] of [[.04,.4],[.58,.68]]){
+        e.quad(V(e,r),V(e,l),.722,.78,.121,'#374e4b','metal');
+        e.quad(V(e,r),V(e,l),.769,.793,.125,'#b7b5a9','metal');
+        for(const f of [l,r]){
+          const u=V(e,f);
+          e.quad(u-.019,u+.019,.09,2.55,.122,'#545f61','metal');
+        }
+      }
       band(e,.955,.995,1.83,.38,'9','#284574','#f0efe7',.12,.055);
       // Folded flashing above the sign and a return enclosing the exposed
       // ends. Dimensions inferred from the existing sign projection.
