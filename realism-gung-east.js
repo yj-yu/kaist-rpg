@@ -1529,14 +1529,27 @@
         band(e,a,b,4.88,.93,top,null,white,.53);
         band(e,a,b,3.83,.93,bottom,null,white,.53);
       }
-      // Sloped canvas, striped valance and a separate metal rail.
+      // Keep the surveyed projection and hem line. The slight fabric
+      // sag, support arms and stripe spacing are inferred from the valance.
       const left=V(e,.995),right=V(e,.005);
-      e.c.face([e.at(left,3.56,.19),e.at(right,3.56,.19),
-        e.at(right,3.04,1.04),e.at(left,3.04,1.04)],'#71605a','paint');
-      band(e,.005,.995,2.83,.22,'','#766056',null,1.04,.055);
-      for(let j=0;j<48;j++){
-        const u=V(e,.015+j*.0202);
-        e.quad(u-.055,u+.055,2.85,3.04,1.05,'#c39176','paint');
+      const canvas=(u,t)=>e.at(u,3.56-.52*t-.048*Math.sin(t*Math.PI),.19+.85*t);
+      for(let i=0;i<4;i++){
+        const t=i/4,n=(i+1)/4;
+        e.c.face([canvas(left,t),canvas(right,t),canvas(right,n),canvas(left,n)],'#71605a','paint');
+      }
+      // Adjacent strips share endpoints and replace the hidden backing box.
+      for(let j=0;j<96;j++){
+        const u=left+(right-left)*j/96,v=left+(right-left)*(j+1)/96;
+        e.quad(u,v,2.85,3.04,1.05,j%2?'#766056':'#bd9076','paint');
+      }
+      e.quad(left,right,2.83,2.85,1.05,'#5f5149','paint');
+      for(const f of [.04,.4,.69,.96]){
+        const u=V(e,f);
+        for(const side of [-.023,.023]){
+          const arm=(y,d)=>e.at(u+side,y,d);
+          e.c.face([arm(2.66,.12),arm(2.71,.12),arm(3.04,1.04),arm(2.99,1.04)],'#696460','metal');
+        }
+        block(e,u,2.6,.19,.08,.2,.13,'#585854','metal');
       }
       band(e,.005,.995,3.04,.045,'','#a5988d',null,1.07,.08);
       for(const [a,b] of [[.04,.4],[.58,.68]]){
@@ -1563,7 +1576,11 @@
         e.quad(V(e,b),V(e,a),.08,2.7,.1,'#687073','glass');
         band(e,a,b,.05,.075,'','#a2a099',null,.135,.055);
       }
+      // A continuous reflection over both leaves, clear of the lettering.
+      e.c.shopGlass?.([e.at(V(e,.57),.12,.113),e.at(V(e,.41),.12,.113),
+        e.at(V(e,.41),2.7,.113),e.at(V(e,.57),2.7,.113)]);
       block(e,V(e,.49),0,.14,.048,2.73,.1,'#9a9890','metal');
+      block(e,V(e,.49),2.67,.16,e.len*.16,.075,.09,'#938e83','metal');
       band(e,.411,.488,1.55,.28,'천마문화사',null,white,.13);
       // Indicate the two contact lines without reproducing phone numbers.
       for(const y of [1.46,1.67])band(e,.499,.562,y,.067,'','#c6aba8',null,.13,.02);
