@@ -12,8 +12,8 @@ module.exports = async ({ browser, base, out }) => {
   await page.screenshot({ path: out + "/dropby.png" });
   if (await page.evaluate(() => KRPG.bonds.score("barista")) !== b0 + 2) throw Error("bond");
   await page.evaluate(() => document.querySelectorAll("dialog[open]").forEach(d => d.close()));
-  // 시작 자리 옆에 세워 둔 차가 E를 먼저 가져가므로 이 고리를 직접 부른다
-  await page.evaluate(() => { KRPG.closeCard(); const it = KRPG.interactors.find(i => i.priority === 2.5); if (!/이야기|Talk/.test(it.prompt())) throw Error("prompt " + it.prompt()); it.interact(); });
+  // 시작 자리 옆에 차가 세워져 있어도 사람이 먼저(ui.js act)
+  await page.evaluate(() => { KRPG.closeCard(); KRPG.emit("act"); });
   await page.waitForSelector("#specials[open]", { timeout: 4000 });
   if (await page.evaluate(() => KRPG.dropBy.cur())) throw Error("not ended");
   if (errs.length) throw Error(errs.join("\n"));
