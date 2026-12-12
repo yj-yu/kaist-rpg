@@ -1142,25 +1142,20 @@
       }});
   // BURGIZ at 어은로52번길 16 keeps the measured auto footprint and window
   // cadence above; the panorama supplies the observed green fascia and name.
-  // 어은로48번길 28, 형제돌구이 and the neighbouring black shop.
+  // 어은로48번길 28, 형제돌구이 with an estimated stair bay.
   // Main red fascia, awning and second-floor glazing are photo observed.
   observedShop(484476110,'#c7c8c7',[
-    ['s',.08,6.72,false,'#ba3f3f',null,'#b5373b',1.06],
-    ['s',6.78,9.83,false,'#252628',null,'#7f3945',.64]],
-    [[.12,5.96,.1,.91],[7.13,9.67,.16,.82]],
-    {gh:3.68,fin:'panel',base:'#393a3c',glass:'#67838a',sill:.14,head:.86,pane:1.24,
+    ['s',.08,7.28,'형 제 돌 구 이','#c54b4a','#faf4ec','#b5373b',1.25],
+    ['d',7.4,9.82]],
+    [[.18,7.16,.13,.87],[7.48,9.44,.02,.98]],
+    {gh:4.02,fin:'panel',base:'#393a3c',glass:'#67838a',sill:.14,head:.86,pane:2.32,
       extra({e,U,span},g){
-        wallSign(e,...span(.08,6.72),2.62,1.12,'','#c34443',null,.28);
-        e.sign('형 제',U(.27),2.83,U(2.15)-U(.27),.66,{paper:null,ink:'#f2eee7'},.52);
-        e.sign('돌 구 이',U(2.24),2.83,U(6.34)-U(2.24),.66,{paper:null,ink:'#efe9dd'},.52);
-        wallSign(e,...span(6.78,9.83),2.88,.72,'','#252628',null,.25);
-        e.sign('참숯구이',U(7.22),3.03,U(9.38)-U(7.22),.34,{paper:null,ink:'#f1ede6'},.23);
-        ledge(e,...span(.08,6.72),2.48,.13,.83,'#a82f34');
+        ledge(e,...span(.08,7.28),2.65,.075,.18,'#683537');
         for(const y of [g.gh,g.gh+g.st]){
           ledge(e,...span(.07,9.87),y+.13,.09,.13,'#6d6d6d');
           ledge(e,...span(.07,9.87),y+g.st-.13,.08,.11,'#777878');
         }
-        e.box(U(6.77),g.gh,.11,.16,g.st*2,.22,'#477b79','glass');
+        for(const x of [7.37,9.54])e.box(U(x),g.gh,.11,.12,g.st*2,.22,'#477b79','metal');
       }});
   observedShop('addr-3020012300101050005010491','#c6cdd4',[
     ['d',.45,2.82],['s',3.04,15.84,false,null,null,null,.68]],
