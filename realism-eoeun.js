@@ -1342,6 +1342,68 @@
           e.box(U(u),4.7,.72,.36,.09,.18,'#dedbd0','metal');
         }
       }});
+  // 어은로48번길 20, AszOxCY85Oo0EhfsUeXQDQ. The open side drive
+  // and curtains are observed. Its continuation behind the gate is unknown.
+  observedShop(484476107,'#cdceda',[
+    ['x',.04,2.72],['s',2.78,4.72,'정직한커피',false,null,null,1.02],
+    ['l',5.12,7.38]],[[.69,1.89,.31,.73],[2.94,3.54,.39,.86],[4.88,6.44,.38,.86]],
+    {gh:4.26,base:'#e2ddd3',glass:'#6185a1',pane:.76,
+      extra({e,U,span},g){
+        // Utility pole at the edge of the driveway. Setback and cable sag
+        // are estimates, not surveyed utility coordinates.
+        const pole=U(.32),[px,,pz]=e.at(pole,0,1.94);
+        const foot=e.c.walkAt(px,pz)-.08;
+        e.c.cylinder(px,foot,pz,.164,8.92,'#89888a',9);
+        // Open collars wrap around the shaft without hidden end caps.
+        for(const h of [2.5,4.55,5.15,5.32,6.75,7.57]){
+          const rim=(j,y)=>[px+.178*Math.cos(j*2*Math.PI/9),foot+h+y,pz+.178*Math.sin(j*2*Math.PI/9)];
+          for(let j=0;j<9;j++)e.c.face([rim(j,0),rim(j+1,0),rim(j+1,.066),rim(j,.066)],'#48454a','metal');
+        }
+        e.box(pole,foot+7.31,2,1.79,.1,.11,'#625f5f','metal');
+        for(const dx of [-.58,.63])e.c.cylinder(px+dx*e.dir[0],foot+6.43,pz+dx*e.dir[1],.31,.82,'#898787',8);
+        e.box(U(8.12),foot+6.22,.07,.09,1.91,.13,'#696262','metal');
+        e.box(pole,foot+6.4,1.99,1.71,.09,.14,'#4b4845','metal');
+        for(const [h,drop] of [[5.2,.68],[5.34,.74],[6.87,1.09]]){
+          const wire=(j,d)=>e.at(U(.32+j*.78),foot+h+d+1.15*(j/10)-drop*(j/5)*(2-j/5),1.94*(1-(j/10)**4));
+          for(let j=0;j<10;j++)e.c.face([wire(j,0),wire(j+1,0),wire(j+1,.026),wire(j,.026)],'#303033','paint');
+        }
+        // Recess the gate and side walls under the continuous shop fascia.
+        const A=.04,B=2.72,H=3.11,D=-3.7,P=(u,y,d)=>e.at(U(u),y,d);
+        e.quad(...span(A,B),0,H,D,'#706761','paint');
+        for(const u of [A,B])e.c.face([P(u,0,0),P(u,H,0),P(u,H,D),P(u,0,D)],'#aaa19c','stone');
+        for(const y of [0,H])e.c.face([P(A,y,0),P(B,y,0),P(B,y,D),P(A,y,D)],y?'#7b726c':'#c2bcb6','stone');
+        for(let j=0;j<=12;j++){
+          const u=.12+j*.12;
+          e.quad(...span(u,u+.026),.08,1.14,-1.46,'#524c47','metal');
+        }
+        for(const h of [.08,1.14])e.quad(...span(.1,1.6),h,h+.04,-1.46,'#544d47','metal');
+        // Close the hidden soffit above the beam and return the right jamb.
+        e.quad(...span(A,B),H,g.gh,0,'#dcd8d2','stone');
+        e.box(U(4.05),H,.31,8.1,1.12,.34,'#f2ece1','paint');
+        ledge(e,...span(0,8.14),4.22,.11,.42,'#ada89f');
+        e.sign('정직한커피',U(5.36),3.65,1.12,.22,{paper:null,ink:'#393432'},.33);
+        e.sign('Roastery Cafe',U(5.48),3.46,.73,.078,{paper:null,ink:'#393432'},.33);
+        e.sign('20',U(7.57),2.57,.27,.18,{paper:'#242b56',ink:'#fafafa'},.07);
+        for(let j=0;j<24;j++){
+          const a=5.27+j*.081;
+          e.quad(...span(a,a+.081),.17,3.07,-.22,j%2?'#998e80':'#b6a99a','paint');
+        }
+        e.quad(...span(6.21,6.26),0,H,-.16,'#312f2d','metal');
+        for(const u of [2.76,5.27]){
+          e.box(U(u),2.89,.16,.06,.24,.07,'#594634','metal');
+          e.box(U(u),2.83,.19,.115,.13,.12,'#ffe2a5','paint');
+        }
+        for(const y of [g.gh,g.gh+g.st]){
+          for(const [a,b,h] of [[.69,1.89,.31],[2.94,3.54,.39],[4.88,6.44,.38]]){
+            const sill=y+h*g.st;
+            const top=y+(a<1 ? .73 : .86)*g.st;
+            for(const u of [a,(a+b)/2,b])e.quad(...span(u-.034,u+.034),sill,top,.035,'#e0ded7','metal');
+            ledge(e,...span(a-.1,b+.1),top,.08,.1,'#897f77');
+            ledge(e,...span(a-.12,b+.12),sill-.08,.09,.16,'#bbb6b1');
+            for(const u of [a,b])e.box(U(u),sill-.23,.12,.11,.15,.12,'#b3afa8','stone');
+          }
+        }
+      }});
   // 어은로48번길 18, 3riVEZttX_D-F9H5daMQMQ. The projecting frame
   // ends near 4.83 m. The dark passage and uppermost bays are inferred.
   observedShop(484476106,'#ce8176',[
