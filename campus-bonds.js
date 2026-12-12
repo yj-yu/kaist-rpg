@@ -158,6 +158,7 @@
         const bar = el("div", "bar"), fill = el("i"); fill.style.width = Math.min(100, next ? (s - LV[lv][0]) / (next[0] - LV[lv][0]) * 100 : 100) + "%"; bar.append(fill);
         li.append(t, bar);
         const likes = D?.likes?.[id]; if (lv >= 1 && likes) li.append(el("small", null, L("좋아하는 선물: ", "Likes: ") + likes.map(k => GIFTS[k][0] + " " + P(GIFTS[k][1])).join(", ")));
+        const advK = K.advice?.state?.know?.[id]; if (advK) li.append(el("small", null, L("고민엔: ", "When worried: ") + ({ ear: L("👂 들어 주기", "👂 just listen"), fix: L("🛠️ 방법 찾기", "🛠️ find a fix"), joke: L("😄 웃겨 주기", "😄 make them laugh") })[advK]));
         const o = el("div", "opts");
         edges().forEach((e, i) => {
           if (e[0] !== id && e[1] !== id || !known(i)) return;
