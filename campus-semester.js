@@ -54,6 +54,7 @@
     baseball: { ev: "baseball", pts: 20, ic: "⚾", n: ["야구 직관", "Ballpark visits"] },
     cats: { ev: "catPet", pts: 4, ic: "🐈", n: ["급식소 고양이 쓰다듬기", "Petting station cats"] },
     surprise: { ev: "surpriseParty", pts: 25, ic: "🎉", n: ["깜짝 생일 파티", "Surprise parties"] },
+    cook: { ev: "cook", pts: 3, ic: "🍳", n: ["기숙사 요리", "Dorm cooking"] },
     band: { ev: "bandGig", pts: 25, ic: "🎸", n: ["밴드 공연", "Band gigs"] },
     bell: { ev: "goldenBell", pts: 15, ic: "🔔", n: ["골든벨 도전", "Golden Bell quizzes"] },
     ladder: { ev: "ladder", pts: 6, ic: "🍗", n: ["야식 사다리", "Late-night ladders"] },
