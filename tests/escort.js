@@ -3,7 +3,7 @@ module.exports = async ({ browser, base, out }) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); localStorage.removeItem("kaist.escort.v1"); } catch (_) {} });
-  await page.goto(base + "index.html?gfx=low&daily=0", { waitUntil: "commit" });
+  await page.goto(base + "index.html?gfx=low&daily=0&meetup=0&dropby=0", { waitUntil: "commit" });
   await page.waitForFunction(() => window.KRPG && KRPG.escort && KRPG.specials?.ready && KRPG.bonds, null, { timeout: 90000 });
   const id = await page.evaluate(() => {
     KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close());
@@ -16,7 +16,7 @@ module.exports = async ({ browser, base, out }) => {
   // 플레이어를 300m 걸린다(조금씩 옮겨 따라오게)
   for (let k = 0; k < 60; k++) await page.evaluate(() => { const p = KRPG.player.pos; p.x += 5; KRPG.player.yaw = Math.PI / 2; });
   await page.waitForTimeout(300);
-  for (let k = 0; k < 40; k++) { await page.evaluate(() => { const p = KRPG.player.pos; p.x += 2.5; }); await page.waitForTimeout(120); }
+  for (let k = 0; k < 70; k++) { await page.evaluate(() => { const p = KRPG.player.pos; p.x += 2.5; }); await page.waitForTimeout(120); }
   await page.waitForTimeout(800);
   const st = await page.evaluate(() => { const c = KRPG.escort.cur, p = KRPG.player.pos; return { m: c.m, d: Math.hypot(p.x - c.mesh.position.x, p.z - c.mesh.position.z), vis: c.mesh.visible }; });
   if (!st.vis || st.d > 8) throw Error("not close " + JSON.stringify(st));
