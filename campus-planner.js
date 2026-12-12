@@ -38,6 +38,7 @@
       if (K.hangeul && c.month === 10 && c.date === 9) out.push({ ic: "🔤", t: L("한글날 우리말 겨루기, 도서관 9~18시", "Hangeul Day word contest, library 9:00-18:00"), h: 9 });
       if (K.sticks && c.month === 11 && c.date === 11) out.push({ ic: "🥢", t: L("막대과자와 가래떡의 날", "Stick snack day"), h: 0 });
       if (K.newYear && c.month === 1 && c.date <= 3) out.push({ ic: "🌅", t: L("새해 첫 해돋이, 계족산 쪽 5~8시", "First sunrise of the year, Gyejoksan 5:00-8:00"), h: 5 });
+      { const F = K.familyShop?.state?.cur; if (F && d >= F.from && d <= F.to) out.push({ ic: "🏪", t: L(`${K.specials?.info?.(F.id)?.name || F.id}네 가게 돕기 10~17시`, `Help at ${K.specials?.info?.(F.id)?.name || F.id}'s family shop 10:00-17:00`), h: 10 }); }
       { const T = K.storytime?.state; if (T?.ch === 3 && T.readDay === d) out.push({ ic: "🧸", t: L("작은도서관 그림책 시간, 관평 10~13시", "Little library storytime, Gwanpyeong 10:00-13:00"), h: 10 }); }
       { const O = K.otter?.state; if (O?.ch === 3 && O.camAt + 2 === d) out.push({ ic: "🦦", t: L("갑천 수달 카메라 영상 보는 날, 월평 6~9시", "Otter camera footage day, Wolpyeong 6:00-9:00"), h: 6 }); }
       { const F = K.farm?.state; if (F?.crop && K.farm.CROPS[F.crop] && F.at + K.farm.CROPS[F.crop][3] === d) out.push({ ic: "🥬", t: L("텃밭 수확 날, 중구 남쪽", "Garden harvest day, south Jung-gu"), h: 7 }); }

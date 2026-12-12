@@ -86,6 +86,7 @@
     uam: { ev: "uamTour", pts: 10, ic: "🏯", n: ["우암사적공원 해설", "Uam park guiding"] },
     brush: { ev: "brush", pts: 10, ic: "🖌️", n: ["붓글씨 교실", "Calligraphy class"] },
     studio: { ev: "studioDone", pts: 20, ic: "🏺", n: ["공방 전시회", "Studio show"] },
+    familyshop: { ev: "familyShop", pts: 10, ic: "🏪", n: ["친구네 가게 돕기", "Friend's family shop"] },
     diary: { ev: "diaryWrite", pts: 3, ic: "📔", n: ["교환일기 한 쪽", "Exchange diary page"] },
     undermall: { ev: "underMall", pts: 4, ic: "🧭", n: ["지하상가 길 안내", "Underground mall guide"] },
     storytime: { ev: "storytimeDone", pts: 20, ic: "🧸", n: ["그림책 시간", "Storytime"] },

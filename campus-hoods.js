@@ -13,7 +13,7 @@
   const LV = [[0, ["아직 낯선 동네", "Still new"]], [5, ["익숙한 동네", "Familiar"]], [15, ["단골 동네", "Regular haunt"]], [30, ["우리 동네", "My neighborhood"]]];
   const XP = [0, 40, 80, 150];
   // 그 동네에서 하면 +2가 되는 놀거리 이벤트
-  const ACTS = ["taste", "movie", "skate", "blood", "barefoot", "observatory", "pottery", "arboretum", "farm", "football", "otterStep", "storytimeStep", "underMall", "cheer", "sciFest", "hoodMeet", "bakery", "karaoke", "diceCafe", "photoBooth", "hike", "volunteer", "omok", "gukbapMeal", "gukbapStep", "fountainShow", "newYearSun", "muralStep", "hoodParty"];
+  const ACTS = ["taste", "movie", "skate", "blood", "barefoot", "observatory", "pottery", "arboretum", "farm", "football", "otterStep", "storytimeStep", "underMall", "familyShop", "cheer", "sciFest", "hoodMeet", "bakery", "karaoke", "diceCafe", "photoBooth", "hike", "volunteer", "omok", "gukbapMeal", "gukbapStep", "fountainShow", "newYearSun", "muralStep", "hoodParty"];
   let S = { pts: {}, lv: {}, rode: {} };
   try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { ...S, ...o }; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
