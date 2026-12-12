@@ -288,16 +288,18 @@ test("Print shop ramp keeps its rise above sloping paving and stays within the d
   const spec=window.KAIST_REALISM.gungEast["osm:"+osm];
   const building=city.b.find(b=>b.osm===osm),noop=()=>{};
   const slope=(x,z)=>.14+.026*(x+700)-.019*(z-945);
-  const panels=[];
-  spec.detail({...spec,polygon:building.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
-    groundAt:slope,groundOffset:slope,walkAt:slope,box:noop,cylinder:noop,
-    sign:noop,glazing:noop,display:noop,shopGlass:noop,
-    face(points,color){if(color==="#979088")panels.push(points);}});
-  assert.equal(panels.length,1);
-  for(const [i,[x,y,z]] of panels[0].entries())
-    assert(Math.abs(y-slope(x,z)-(i<2?.087:.017))<1e-6);
-  const [[x,,z],[u,,v]]=panels[0];
-  assert(Math.abs(Math.hypot(x-u,z-v)-.16*Math.hypot(...building.p[0].map((a,i)=>a-building.p[1][i])))<1e-6);
+  for(const rise of [0,.16]){
+    const panels=[];
+    spec.detail({...spec,polygon:building.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+      groundAt:slope,groundOffset:slope,walkAt:(x,z)=>slope(x,z)+rise,box:noop,cylinder:noop,
+      sign:noop,glazing:noop,display:noop,shopGlass:noop,
+      face(points,color){if(color==="#979088")panels.push(points);}});
+    assert.equal(panels.length,1);
+    for(const [i,[x,y,z]] of panels[0].entries())
+      assert(Math.abs(y-slope(x,z)-Math.max(.085,rise)-(i<2?.087:.017))<1e-6);
+    const [[x,,z],[u,,v]]=panels[0];
+    assert(Math.abs(Math.hypot(x-u,z-v)-.16*Math.hypot(...building.p[0].map((a,i)=>a-building.p[1][i])))<1e-6);
+  }
 });
 
 test("Sidewalk signs meet at the hinge and carry outward-facing print on both leaves",()=>{

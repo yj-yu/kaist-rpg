@@ -1683,7 +1683,10 @@
       }
       const ramp=(f,t,lift=0)=>{
         const p=e.at(V(e,f),0,.14+.45*t);
-        p[1]=e.c.walkAt(p[0],p[2])+.017+.07*(1-t)+lift;
+        // The surveyed apron in district-buildings sits up to 85 mm
+        // above terrain here, independently of the road surface.
+        const base=Math.max(e.c.walkAt(p[0],p[2]),e.c.groundAt(p[0],p[2])+.085);
+        p[1]=base+.017+.07*(1-t)+lift;
         return p;
       };
       e.c.face([ramp(.41,0),ramp(.57,0),ramp(.57,1),ramp(.41,1)],'#979088','stone');
