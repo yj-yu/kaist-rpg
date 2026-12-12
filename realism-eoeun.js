@@ -1108,10 +1108,21 @@
   }
   // 어은로42번길 25 and 27. One folding canopy under the exposed brick,
   // a graphite plinth and a vertical stair light on the adjacent building.
-  observedShop(476612794,'#b5735a',[
+  observedShop(476612794,'#d89f88',[
     ['l',.25,3.5],['s',3.7,10.8,'LITTLE TOWN COFFEE','#ece4d6','#49443d','#dfd8c9',.48],['s',11.3,13.55,'에이원','#393936','#f0ede8',null,.78]],
-    [[.7,2.85],[4.35,6.05,.11,.91],[7.55,9.64],[11,11.85],[12.8,13.7,.04,.98]],
-    {fin:'brick',base:'#3a3a39',glass:'#414850',pane:1.15});
+    [[.7,2.85],[4.35,6.05,.11,.91],[7.55,9.64],[11,11.55],[12.8,13.7,.01,.99]],
+    {fin:'brick',base:'#3a3a39',glass:'#414850',pane:1.15,
+      extra({e,U,span},g){
+        ledge(e,...span(.2,10.99),g.gh-.06,.14,.33,'#54504c');
+        for(let f=1;f<g.f;f++){
+          const y=g.gh+(f-1)*g.st;
+          for(const [a,b,head] of [[.7,2.85,.82],[4.35,6.05,.91],[7.55,9.64,.82],[11,11.55,.82]]){
+            ledge(e,...span(a-.05,b+.05),y+head*g.st-.08,.09,.15,'#352e2c');
+          }
+          for(const x of [12.77,13.73])e.box(U(x),y,.092,.085,g.st,.118,'#292732','metal');
+          for(const dy of [0,.5])e.box(U(13.25),y+dy*g.st,.102,.96,.07,.11,'#262a32','metal');
+        }
+      }});
   observedShop(476612796,'#bdbec5',[
     ['w',0,8.87],['d',8.87,10.73],['w',10.73,15.7]],
     [[6.29,8.03],[9.03,10.54,0,1],[11.46,13.36]],{gh:3.42,base:'#636265',sill:.34,head:.75,glass:'#758d8e',pane:1.7,
@@ -1165,7 +1176,7 @@
   }
   // 어은로48번길 23, T56xEFHr3-UuX0UlV5ehBQ. The projecting sign
   // belongs above the entrance and the awning only covers the dining room.
-  observedShop(476615327,'#cea798',[
+  observedShop(476615327,'#dfb7a9',[
     ['d',.25,2.62],['s',2.91,10.96,'왕비성',false,null,null,1.26]],
     [[3.08,4.97,.02,.98],[5.23,7.04],[7.47,10.91]],{
       gh:3.84,sill:.12,head:.52,fin:'panel',glass:'#7b979b',pane:1.04,
@@ -1174,11 +1185,19 @@
         e.sign('정통중화요리',U(4.04),3.11,1.7,.31,{paper:null,ink:'#f6efdd'},.337);
         e.sign('왕 비 성',U(6.24),3.1,2.55,.78,{paper:null,ink:'#421b14'},.342);
         e.sign('왕 비 성',U(6.21),3.15,2.55,.78,{paper:null,ink:'#ffe042'},.373);
+        for(const x of [5.25,6.56,7.87,9.18,10.49])
+          e.box(U(x),g.gh+1.62,.045,.022,1.19,.05,'#9a746b','metal');
         for(const y of [2.51,3.72])ledge(e,...span(2.77,11.03),y,.056,.34,'#7c473d');
         ledge(e,...span(2.68,11.11),3.78,.38,.26,'#eae4dc');
         vsign(e,U(3.68),4.13,7.57,'왕비성','#db4f3b','#fff5ed');
         for(const y of [4.43,6.92])e.box(U(3.68),y,.34,.09,.08,.37,'#6f6660','metal');
         clothCanopy(e,span,4.98,8.55,2.47,.72,'#b1797a');
+        // Paired frames and dark lower door with circular decals.
+        e.quad(...span(3.03,4.85),.06,2.48,.16,'#252326','paint');
+        for(const x of [3.05,3.94,4.83])e.box(U(x),.06,.19,.04,2.42,.06,'#948b83','metal');
+        for(const x of [3.43,4.4])for(const y of [.62,1.84])
+          e.sign('○',U(x),y,.35,.35,{paper:null,ink:'#e2e1dd'},.203);
+        for(const y of [2.19,2.28])e.box(U(6.76),y,.755,3.57,.028,.03,'#d2beba','metal');
         wallSign(e,...span(8.77,9.14),1.9,.23,'23','#25437b','#fff');
         e.box(U(8.98),.02,.055,.41,2.43,.09,'#cac5bf','stone');
         for(const y of [g.gh,g.gh+g.st]){
@@ -1188,7 +1207,7 @@
       }});
   // 어은로48번길 17, 3riVEZttX_D-F9H5daMQMQ. Menu inserts are
   // generic colour fields, not inferred prices or copied photographs.
-  observedShop(476615325,'#c27f6a',[
+  observedShop(476615325,'#d19480',[
     ['d',.12,2.97],['s',3.19,11.18,'웨스턴 Margarita',false,null,null,1.48]],
     [[3.63,6.63],[6.78,10.89]],{gh:4.03,fin:'brick',glass:'#729599',sill:.025,head:.5,pane:1.05,
       extra({e,U,span},g){
@@ -1198,6 +1217,10 @@
         e.sign('Margarita',U(6.81),2.86,2.12,.42,{paper:null,ink:'#a82233'},.358);
         for(const y of [2.46,3.95])ledge(e,...span(3.33,11.17),y,.06,.371,'#312d30');
         clothCanopy(e,span,3.36,11.12,2.44,.48,'#994659');
+        for(const x of [4.61,5.85,7.72,9.96]){
+          e.box(U(x),g.gh,.095,.045,1.43,.10,'#e1deda','metal');
+        }
+        ledge(e,...span(3.52,10.96),g.gh+1.43,.09,.14,'#534741');
         // Narrow red directory above the stair bay, and the ribbed
         // metal flashing that separates the blue fascia from the windows.
         wallSign(e,...span(2.53,3.33),3.33,1.39,'','#a03238',null,.4);
@@ -1239,6 +1262,9 @@
       gh:4.39,sill:.06,head:.56,glass:'#6e989e',pane:1.03,fin:'panel',
       extra({e,U,span},g){
         condenser(e,U(7.04),g.gh+.07);
+        for(const y of [g.gh+1.82,g.gh+2.36,g.gh+2.9])
+          e.quad(...span(.1,6.28),y,y+.023,.023,'#86858c','stone');
+        for(const x of [1.89,3.92])e.box(U(x),g.gh+.17,.116,.052,1.42,.108,'#eae7df','metal');
         for(const y of [4.95,5.53,6.12,6.72,7.25])
           e.box(U(7.05),y,.064,1.37,.064,.09,'#d1ccbe','metal');
         for(const x of [1,2.66,5.04,6.36,7.75])
