@@ -1751,6 +1751,34 @@
     rooftop:{x:.35,z:.4,w:3.5,d:3,h:2.4}
   });
   const AUTO_ALL = false;
+  // TIPS타운 east elevation, November 2026. Screen projection and
+  // parapet depth are estimates. Retain the five mapped storeys.
+  area['osm:1283477629']=commercial({
+    floors:5,ground:4.3,story:3.55,wall:'#d3d3d0',fin:'panel',glass:'#91abbf',
+    streets:{E:{stores:[[.38,.62,{name:false,frame:'#596575',fh:.6}]]}},
+    rooftop:{tank:false},
+    extra({c,G,S,roofY}){
+      const e=kit.edges(c).find(side=>side.n[0]>.9 && side.len>45);
+      if(!e)return;
+      for(let i=0;i<4;i++){
+        const y=G+S*i;
+        e.quad(.25,e.len-.25,y+.46,y+S-.25,.29,'#93b2cb','glass');
+        block(e,e.len/2,y-.23,.34,e.len,.69,.36,'#d8d9de','panel');
+      }
+      for(let i=1;i<46;i++)block(e,e.len*i/46,G,.36,.055,4*S,.09,'#718295','metal');
+      for(const a of [.02,.62]){
+        const start=e.len*a,w=e.len*.36,y=G+S;
+        block(e,start+w/2,y-.26,1.18,w,.32,1.2,'#495464','metal');
+        for(let i=0;i<=8;i++){
+          const u=start+w*i/8;
+          block(e,u,y,1.05,i%3===1?1.05:.65,roofY-y+.46,.76,i%3===1?'#c6a269':'#e3e2de','metal');
+          block(e,u,roofY+.44,1.65,.17,.19,1.68,'#798389','metal');
+        }
+        block(e,start+w/2,roofY+.59,1.64,w+.55,.21,.22,'#e0e0dc','metal');
+      }
+      text(e,'TIPS TOWN',V(e,.865),roofY-.23,8.1,.86,'#454458','#e6e7e6',1.22);
+    }
+  });
   for (const [osm, kind0, F, streets, party, wall0, fin0, stores, tenants, park, name, known, front2] of auto) {
     if (area['osm:' + osm] || (!AUTO_ALL && !known)) continue; // 손으로 쓴 기록이 있으면 그것을 쓴다
     const kind = known && F >= 4 ? 's' : kind0;
