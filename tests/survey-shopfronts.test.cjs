@@ -34,7 +34,7 @@ test("Rodeo 19 aligns with the adjacent frontage and leaves the surveyed street 
 test("Surveyed storefronts preserve separate tenants and residential entries",()=>{
   const {gungEast,eoeun}=window.KAIST_REALISM;
   for(const [key,labels] of [
-    [id,["OLIVE  YOUNG"]],["addr-3020012200104100012009070",["baskin","BR","robbins"]],
+    [id,["OLIVE","YOUNG"]],["addr-3020012200104100012009070",["baskin","BR","robbins"]],
     ["addr-3020012200104220005010918",["크라운","호프"]],
     ["addr-3020012300101000013011586",["M   잡화","HANVIE"]],
     [476612781,["GS25"]],[476612787,["MAMMOTH COFFEE","よしだ"]],[476612796,["아 람 빌"]]

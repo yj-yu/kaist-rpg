@@ -1156,10 +1156,13 @@
     streets:{E:{stores:[[.07,.95,{name:'',interiorName:'올리브영',paper:'#c5c1bd',fh:1.28,frame:'#83827c',
       room:interiorFor('약국'),posters:['#ddd5bf','#c84548','#d6c68b','#c73947','#e2dacf','#c83947']}]],tenants:false}},
     extra({E:{E:e}}){
-      flutes(e,.12,.62,2.59,1.18);
-      text(e,'OLIVE  YOUNG',V(e,.37),3.2,3.7,.51,'#ffffff',null,.39);
-      band(e,.13,.79,5.02,.72,'킹카돌노래방    주간 3천원','#975d66','#ffd645',.24);
-      band(e,.135,.245,4.38,.51,'노래방','#ad3f46','#ffe765',.24);
+      flutes(e,.282,.81,2.59,1.18);
+      text(e,'OLIVE',V(e,.487),3.17,1.34,.49,'#ffffff',null,.39);
+      text(e,'YOUNG',V(e,.692),3.17,1.6,.49,'#ffffff',null,.39);
+      const circle=(j,r)=>e.at(V(e,.583)+r*Math.cos(j*Math.PI/12),3.17+r*Math.sin(j*Math.PI/12),.415);
+      for(let j=0;j<24;j++)e.c.face([circle(j,.32),circle(j+1,.32),circle(j+1,.23),circle(j,.23)],j<8?'#c4d647':'#faf8ef','paint');
+      band(e,.05,.68,4.97,.8,'노래방    주간 3천원  5천원','#b7747f','#ffd066',.24);
+      band(e,.586,.666,4.38,.51,'노래방','#ad3f46','#ffe765',.24);
       for(let j=0;j<7;j++)block(e,V(e,.145+j*.074),2.28,.16,.055,.28,.19,'#68665d','metal');
     }
   });
