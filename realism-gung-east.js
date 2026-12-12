@@ -1187,6 +1187,28 @@
       }
     }
   });
+  // 궁동로18번길 79, D496ui_zeogMsyBZi3PfbA. The address rectangle is
+  // approximate. Signs and second-storey bays follow the south frontage.
+  area['osm:addr-3020012200100060011011213']=commercial({
+    floors:3,ground:4.72,story:3.21,parapet:.8,wall:'#ddd8d3',fin:'stone',glass:'#7f9f9b',
+    party:['N','E'],upper:{sill:.24,win:2.48,pier:.4,pane:2.14},
+    streets:{S:{tenants:false,stores:[
+      [.005,.263,{name:'보라',paper:'#54419f',ink:'#f1eeff',fh:1.52,door:'r'}],
+      [.27,.69,{name:'칠구치킨',paper:'#ca4930',ink:'#ffe164',fh:1.53,awning:'#dd5a32',awningDepth:1.15,
+        posters:['#e6bd66','#efbf82',null,'#bb4a37','#e6c9a1']}],
+      [.7,.98,{name:false,interiorName:'치킨',fh:1.53,awning:'#db6134',room:interiorFor('치킨'),posters:['#aa4434',null,'#dda847']}]],
+      floorBy:{3:{type:'punched',bays:3,ratio:.5,sill:.67,win:1.5}}},
+      W:{floor:'punched',tenants:false}},
+    extra({E:{S:e},G}){
+      band(e,.695,.982,G-1.59,1.42,'CHICKEN','#cc5138','#fff6eb',.32,.27,.33);
+      for(const x of [.265,.635,.82])block(e,V(e,x),G,.18,.36,3.2,.2,'#e1dcd4','stone');
+      band(e,.022,.24,G+1.13,.86,'JUYOUNG ART','#ebd7e4','#a55288',.25,.1,.46);
+      for(let j=0;j<22;j++){
+        const u=V(e,.29+j*.031);
+        for(const y of [G-1.49,G-.28])block(e,u,y,.349,.068,.068,.018,'#f4d197');
+      }
+    }
+  });
   const auto = [
     ["0127e5ec-c097-4cef-b451-91f563a57d64", "h", 3, "NSW", "", "#706f70", "stone", [[0.04, 0.92, "#4c5051", ""]], {}, 0, "헤르메스", 0, "W"],
     ["02dda700-c71a-4061-bac6-c094ed37d93d", "h", 3, "WN", "S", "", "stone", [], {}, 0, "", 0, ""],
