@@ -39,9 +39,10 @@
   function shadeBuilding(buf, firstIndex, firstVertex, windows, firstWindow, ground, height, district) {
     if(firstIndex===buf.idx.length)return;
     const {pos,idx,norm,col}=buf;
-    let xmin=Infinity,xmax=-Infinity,zmin=Infinity,zmax=-Infinity;
+    let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity,zmin=Infinity,zmax=-Infinity;
     for(let k=firstVertex;k<pos.length;k+=3){
       xmin=Math.min(xmin,pos[k]);xmax=Math.max(xmax,pos[k]);
+      ymin=Math.min(ymin,pos[k+1]);ymax=Math.max(ymax,pos[k+1]);
       zmin=Math.min(zmin,pos[k+2]);zmax=Math.max(zmax,pos[k+2]);
     }
     const cell=1.15, layer=Math.max(1.25,(height+7)/30);
@@ -89,6 +90,18 @@
     for(let i=firstWindow;i<windows.length;i++){
       const v=windows[i];v[8]*=light(v[0],v[1],v[2],v[3],v[4]);
     }
+    // Include projected signs, awnings and rooftop equipment in the bounds.
+    return new T.Box3(new T.Vector3(xmin,ymin,zmin),new T.Vector3(xmax,ymax,zmax)).expandByScalar(.05);
+  }
+  // Keep a single indexed draw. Hidden buildings between visible ones stay
+  // in the range, preserving order without copying or splitting the batch.
+  function trimShell(geometry,ranges,frustum) {
+    let left=0,right=ranges.length-1;
+    while(left<=right && !frustum.intersectsBox(ranges[left].bounds))left++;
+    if(left>right)return geometry.setDrawRange(0,0);
+    while(right>left && !frustum.intersectsBox(ranges[right].bounds))right--;
+    const start=ranges[left].start;
+    geometry.setDrawRange(start,ranges[right].end-start);
   }
   function geometry(buf) {
     const g = new T.BufferGeometry();
@@ -512,7 +525,7 @@
       const height=spec.height || (spec.floors && spec.floors!==b.fl ? spec.floors*(spec.style==="dorm"?3.1:3.7)+.7 : b.h) || 8;
       const floors=spec.floors || b.fl || Math.max(1,Math.round(height/3.8));
       const key=Math.floor(b.c[0]/165)+","+Math.floor(b.c[1]/165);
-      if(!groups.has(key)) groups.set(key,{shell:buffer(),windows:[]});
+      if(!groups.has(key)) groups.set(key,{shell:buffer(),windows:[],ranges:[]});
       const {shell,windows}=groups.get(key), edges=shape.map((a,i)=>frame(a,shape[(i+1)%shape.length]));
       const firstIndex=shell.idx.length,firstVertex=shell.pos.length,firstWindow=windows.length;
       const front=chooseFront(edges,spec.front), polygon=shape.map(q=>front.local(...q));
@@ -700,7 +713,8 @@
         plate(.46,.51,.88,1.13,.032,"#b8bcaf",0);
         plate(-.60,.60,.07,.21,.026,"#99a3a0",0);
       }
-      shadeBuilding(shell,firstIndex,firstVertex,windows,firstWindow,ground,height,b.district!=null);
+      const bounds=shadeBuilding(shell,firstIndex,firstVertex,windows,firstWindow,ground,height,b.district!=null);
+      if(bounds)groups.get(key).ranges.push({start:firstIndex,end:shell.idx.length,bounds});
       return ground+height;
     }
     function finish() {
@@ -842,7 +856,15 @@
       const frustum=new T.Frustum(),clip=new T.Matrix4();
       for(const [key,chunk] of groups) {
         const mesh=new T.Mesh(geometry(chunk.shell),solid);
-        if(roofs)mesh.onBeforeRender=(renderer,scene,camera)=>roofs.update(camera);
+        const ranges=chunk.ranges;
+        mesh.onBeforeRender=(renderer,scene,camera)=>{
+          clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
+          frustum.setFromProjectionMatrix(clip);
+          trimShell(mesh.geometry,ranges,frustum);
+          if(roofs)roofs.update(camera);
+        };
+        // Other cameras and shadow passes must see the original index range.
+        mesh.onAfterRender=()=>mesh.geometry.setDrawRange(0,Infinity);
         mesh.name="campus-walls-"+key;mesh.receiveShadow=true;mesh.castShadow=K.renderer.shadowMap.enabled;meshes.push(mesh);
         if(chunk.shopGlass) {
           const glass=new T.Mesh(geometry(chunk.shopGlass),storefront);
