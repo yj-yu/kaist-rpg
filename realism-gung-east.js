@@ -1552,6 +1552,19 @@
       }
       for(const y of [.37,.47,.57,.67])e.quad(van-.45,van+.45,y,y+.06,-.71,'#323338','metal');
       e.quad(van-.21,van+.21,.3,.39,-.69,'#c1c0b7','metal');
+      // Inferred gaskets, wipers and slim indicator lamps. Follow the
+      // existing windshield rake, leaving the blank plate untouched.
+      const windshield=(u,t)=>e.at(van+u,1.03+.73*t,-.917-.46*t);
+      for(const k of [-1,1]){
+        const u=k*.384;
+        c.face([windshield(u-.331,.046),windshield(u+.325,.112),
+          windshield(u+.325,.148),windshield(u-.331,.082)],'#272d34','metal');
+        block(e,van+k*.85,.654,-.675,.085,.124,.022,'#c68948','paint');
+        block(e,van+k*.706,.38,-.7,.31,.102,.064,'#524f4d','metal');
+        block(e,van+k*.706,.41,-.689,.18,.05,.025,'#bebcad','metal');
+      }
+      c.face([windshield(-.83,0),windshield(.83,0),windshield(.83,.04),windshield(-.83,.04)],'#33363a','metal');
+      block(e,van,.234,-.662,1.73,.084,.175,'#52545a','metal');
       // Bicycle displayed in the right-hand window. Frame geometry,
       // wheel size and depth of the display are estimates.
       const cx=V(e,.9),cy=1.83;
@@ -1668,10 +1681,17 @@
         for(const y of [.99,1.4])block(e,V(e,u),y,.192,.036,.036,.09,'#8e897f','metal');
         block(e,V(e,u),.95,.214,.038,.52,.04,'#c3c2ba','metal');
       }
-      const ramp=(f,d)=>e.at(V(e,f),.075-.052*d,.14+.45*d);
-      e.c.face([ramp(.41,0),ramp(.57,0),ramp(.57,1),ramp(.41,1)],'#a49d92','stone');
-      for(const f of [.41,.57])e.c.face([ramp(f,0),ramp(f,1),e.at(V(e,f),.023,.14)],'#716c67','stone');
-      e.quad(V(e,.57),V(e,.41),.004,.023,.59,'#6b665f','stone');
+      const ramp=(f,t,lift=0)=>{
+        const p=e.at(V(e,f),0,.14+.45*t);
+        p[1]=e.c.walkAt(p[0],p[2])+.017+.07*(1-t)+lift;
+        return p;
+      };
+      e.c.face([ramp(.41,0),ramp(.57,0),ramp(.57,1),ramp(.41,1)],'#979088','stone');
+      for(const f of [.41,.57])
+        e.c.face([ramp(f,0),ramp(f,1),ramp(f,1,-.022),ramp(f,0,-.09)],'#716c67','stone');
+      e.c.face([ramp(.41,1),ramp(.57,1),ramp(.57,1,-.022),ramp(.41,1,-.022)],'#6b665f','stone');
+      for(const t of [.2,.36,.52])
+        e.c.face([ramp(.417,t,.003),ramp(.563,t,.003),ramp(.563,t+.046,.003),ramp(.417,t+.046,.003)],'#625e5a','paint');
       band(e,.75,.865,.14,2.04,'','#929898',null,.055,.03);
       band(e,.76,.95,1.21,.09,'','#bd6337',null,.1);
       band(e,.955,.995,1.83,.38,'9','#284574','#f0efe7',.12,.055);

@@ -1438,13 +1438,9 @@
           e.quad(...span(u-.15,u+.15),1.98,2.04,.04,'#ede6dc','paint');
           e.quad(...span(u-.19,u+.19),1.4,1.48,.04,'#f0e9d9','paint');
         }
-        // Retain the surveyed widths and legible menu faces. Infer the
-        // mounting rails, metal jambs and panel joints on the two piers.
+        // Retain the surveyed widths and existing panel joints. Infer the
+        // mounting rails and metal jambs on the two piers.
         for(const [a,b] of [[.02,.86],[3.78,4.61]]){
-          for(let i=1;i<=5;i++){
-            const y=i*.52;
-            e.quad(...span(a,b),y,y+.016,.019,'#603677','paint');
-          }
           const x=a<1 ? b : a;
           e.box(U(x),.02,.089,.069,3.12,.16,'#563166','metal');
           ledge(e,...span(a,b),.04,.19,.073,'#514456');
@@ -1571,7 +1567,15 @@
         const grip=tip-.09, depth=.86-.81*.09/(tip-hinge);
         for(const y of [.95,1.55])e.box(U(grip),y,depth+.07,.03,.03,.09,'#595045','metal');
         e.box(U(grip),.91,depth+.082,.035,.72,.035,'#887a67','metal');
-        e.quad(...span(2.78,4.72),.03,.09,.08,'#746d65','stone');
+        // A thin sill seals the curtain bay. Estimate the bottom rail
+        // and end shoes on the recessed gate without blocking the drive.
+        ledge(e,...span(5.1,7.4),.08,.086,.107,'#716d67',true);
+        e.quad(...span(5.12,7.38),.166,.215,.042,'#48423c','metal');
+        for(const u of [.128,1.57]){
+          e.box(U(u),.015,-1.42,.083,1.205,.091,'#4d4844','metal');
+          e.box(U(u),.012,-1.39,.154,.088,.15,'#736d65','metal');
+        }
+        ledge(e,...span(2.78,4.72),.03,.06,.08,'#746d65',true);
         for(const u of [2.76,5.27]){
           // Estimated brass mount and frosted shade beside the cafe door.
           // Keep the pole, fascia lettering and open drive unobstructed.
