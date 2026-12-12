@@ -28,18 +28,27 @@
     function reqs() {
       const g = (K.exams?.state?.grades || []).filter(x => x.kind !== "mock" && ["A+", "A", "B"].includes(x.g)).length;
       const best = met().filter(id => (K.bonds?.level?.(id) || 0) >= 3).length;
-      const ask = K.askway?.state?.total || 0, ment = !!K.mentee?.state?.end;
+      const ask = K.askway?.state?.total || 0, ment = !!K.mentee?.state?.end || (K.volunteer?.state?.hours || 0) >= 10;
       return [
         { id: "major", ic: "📄", n: ["전공: 시험 B 이상 4번", "Major: B or better on 4 exams"], v: g, need: 4 },
         { id: "liberal", ic: "📚", n: ["교양: 도서관 책 5권", "Liberal arts: 5 library books"], v: K.books?.state?.total || 0, need: 5 },
         { id: "research", ic: "🔬", n: ["연구: URP 포스터 발표", "Research: a URP poster"], v: K.urp?.state?.letters || 0, need: 1 },
         { id: "team", ic: "👥", n: ["협업: 팀 프로젝트 2번", "Teamwork: 2 team projects"], v: K.teamProj?.state?.total || 0, need: 2 },
-        { id: "service", ic: "🤲", n: ["봉사: 길 안내 10번이나 멘토링 끝", "Service: guide 10 people or finish mentoring"], v: ment ? 10 : Math.min(10, ask), need: 10 },
+        { id: "service", ic: "🤲", n: ["봉사: 길 안내 10번, 멘토링 끝, 시내 봉사 10시간 중 하나", "Service: guide 10 people, finish mentoring, or volunteer 10 hours"], v: ment ? 10 : Math.min(10, ask), need: 10 },
         { id: "people", ic: "💜", n: ["인간관계: 절친 3명", "People: 3 best friends"], v: best, need: 3 },
         { id: "city", ic: "🚌", n: ["대전 시민: 시내 동네 8곳", "Daejeon local: 8 neighborhoods"], v: Object.keys(K.transit?.state?.seen || {}).length, need: 8 },
         { id: "story", ic: "🌟", n: ["이야기: 메인 이야기 1부 끝", "Story: finish main story part 1"], v: Math.min(6, K.mainstory?.state?.ch || 0), need: 6 }
       ];
     }
+    // 명예 표창: 요건은 아니고, 채운 만큼 졸업 때 XP +100씩
+    const honors = () => [
+      { id: "vol", ic: "🤲", n: ["봉사 30시간", "30 volunteer hours"], ok: (K.volunteer?.state?.hours || 0) >= 30 },
+      { id: "sport", ic: "🏆", n: ["학과 리그 우승", "Department league champion"], ok: !!K.sportsDay?.state?.trophy },
+      { id: "case", ic: "🔍", n: ["시내 사건 넷 해결", "All four city cases"], ok: (K.cityCase?.state?.solved || 0) >= 4 },
+      { id: "cap", ic: "🎓", n: ["전공 캡스톤 발표", "Major capstone"], ok: Object.keys(K.major?.state?.done || {}).length > 0 },
+      { id: "schol", ic: "🏅", n: ["전액 장학금", "Full scholarship"], ok: Object.values(K.scholarship?.state?.got || {}).some(v => v >= 50000) },
+      { id: "elli", ic: "🌍", n: ["엘리 배웅", "Saw Elli off"], ok: !!K.langEx?.state?.done && (K.langEx?.state?.n || 0) >= 8 }
+    ];
     const ready = () => !S.done && reqs().every(r => r.v >= r.need);
     let dialog = null;
     const css = el("style");
@@ -59,6 +68,8 @@
       const ul = el("ul");
       for (const r of rs) { const li = el("li", r.v >= r.need ? "ok" : ""); li.dataset.req = r.id; li.append(el("span", null, `${r.v >= r.need ? "✅" : r.ic} ${P(r.n)}`), el("b", null, `${Math.min(r.v, r.need)}/${r.need}`)); ul.append(li); }
       parts.push(ul);
+      const hs = honors(), hn = hs.filter(h => h.ok).length;
+      parts.push(el("p", "sub", L(`🏅 명예 표창 ${hn}/${hs.length} (졸업 때 하나에 XP +100): `, `🏅 Honors ${hn}/${hs.length} (+100 XP each at graduation): `) + hs.map(h => `${h.ok ? "✅" : h.ic} ${P(h.n)}`).join(", ")));
       if (ready()) { const r = el("div", "row"), b = btn(L("🎓 졸업식 하러 가기", "🎓 Hold the ceremony"), () => ceremony()); b.id = "grad-go"; r.append(b); parts.push(r); }
       frame(parts);
       return n;
@@ -80,6 +91,7 @@
       S.done = true; S.path = path; S.day = K.clock?.day ?? 0; save();
       for (const id of met().filter(id => (K.bonds?.level?.(id) || 0) >= 2)) K.bonds?.add?.(id, 5, "graduate");
       K.rpg?.addXP?.(1000, L("졸업", "Graduation"));
+      const hon = honors().filter(h => h.ok).length; S.honors = hon; save(); if (hon) K.rpg?.addXP?.(hon * 100, L("명예 표창", "Honors"));
       K.emit("graduate", { path }); K.refreshGoals?.();
       const p = PATHS[path];
       frame([el("div", "cap", p.ic), el("h2", null, L(`${P(p.n)}의 길`, `The ${P(p.n)} path`)), el("p", null, P(p.say)), el("p", "sub", L("XP +1000. 졸업생이 되어도 캠퍼스와 대전은 그대로예요. 계속 놀아요.", "+1000 XP. Campus and Daejeon are still here after graduation. Keep playing."))]);
@@ -95,6 +107,6 @@
     let rd = false, acc = 0;
     K.onFrame?.(dt => { acc += dt || 0; if (acc < 8) return; acc = 0; const r = ready(); if (r && !rd) { K.toast?.("🎓 " + L("졸업 요건을 다 채웠어요! 대강당(E15)이나 목표판에서 졸업식을 열어요.", "All graduation requirements met! Hold the ceremony at the auditorium (E15) or from the goals panel."), true); K.refreshGoals?.(); } rd = r; });
     (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🎓", color: "#f2cc8f", t: L("졸업식", "Graduation"), m: L("요건을 다 채웠어요. 눌러서 졸업식", "Requirements met. Tap for the ceremony"), go: () => open() } : null);
-    K.graduate = { reqs, ready, open, ceremony, choose, get state() { return S; }, PATHS };
+    K.graduate = { reqs, honors, ready, open, ceremony, choose, get state() { return S; }, PATHS };
   });
 })();
