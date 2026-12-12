@@ -33,7 +33,7 @@
  const reshape=inst=>{for(const [b,v] of inst.shape)b.scale.copy(v);};
  // 공중: 점프 동작이 없어 달리기를 다리 벌린 순간(한 주기 .8초 중 .2 또는 .6)에 멈춰 도약 자세로 쓴다(허공에서 다리를 젓지 않게)
  const airPose=(inst,on)=>{const a=inst.actions?.run;if(!a)return;if(!on){inst.airT=undefined;return;}inst.airT??=(a.time%.8)<.4?.2:.6;a.time=inst.airT;a.setEffectiveTimeScale(0);};
- const tick=(inst,dt)=>{restoreSeat(inst);restoreStride(inst);restoreLookHead(inst);inst.mixer.update(dt);reshape(inst);stride(inst);if(inst.lookAt!==undefined)lookHead(inst,dt);hatHair(inst);outerShell(inst);};
+ const tick=(inst,dt)=>{restoreSeat(inst);restoreStride(inst);restoreLookHead(inst);inst.mixer.update(dt);reshape(inst);stride(inst);if(inst.clip==="death"){inst.lookYaw=0;}else if(inst.lookAt!==undefined)lookHead(inst,dt);hatHair(inst);outerShell(inst);};
  // 발 미끄러짐 줄이기. 원본 걷기, 달리기 동작은 한 주기에 발이 1.2m/s, 2.8m/s(여자 몸 .94, 2.2)만큼만 땅을 민다.
  // 게임 속도(걷기 7.5, 달리기 14)를 따라가도록 빠르기를 올리고, 빠를수록 허벅지와 무릎 흔들림을 키워 보폭을 늘린다.
  // 보통 이동(7.5m/s)은 사람 걸음의 세 배쯤이라 걷기 동작으로는 끝까지 미끄러진다. 그래서 JOG보다 빠르면 달리기 동작을

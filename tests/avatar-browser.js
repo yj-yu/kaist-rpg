@@ -1910,6 +1910,19 @@ function checkHeadLookOverlay(source,T,assert){
    const expected=base.clone().premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),Math.abs(inst.lookYaw)<1e-3?0:inst.lookYaw));
    equal(head.quaternion,expected,"constant track frame "+i);
   }
+  // A nearby target (or a fading NPC gaze) must never rotate the authored Death pose.
+  assert(Math.abs(inst.lookYaw)>.1,"precondition: gaze active");checks++;
+  inst.clip="death";
+  for(let i=0;i<60;i++){
+   if(i===15)inst.lookAt=null;
+   if(i===30)inst.lookAt=wrapper.localToWorld(new T.Vector3(-2*side,0,3));
+   tick(inst,i%7===0?0:1/60);
+   equal(head.quaternion,base,"death keeps authored head pose "+i);
+   assert.equal(inst.lookYaw,0,"death clears residual gaze");checks++;
+   assert.equal(inst.headPose.active,false,"death has no additive head overlay");checks++;
+  }
+  inst.clip="idle";inst.lookAt=wrapper.localToWorld(new T.Vector3(2*side,0,3));tick(inst,.1);
+  assert(Math.abs(inst.lookYaw)>.1,"gaze resumes after recovery");checks++;
   inst.lookAt=null;for(let i=0;i<180;i++)tick(inst,1/60);
   equal(head.quaternion,base,"return to authored pose");
   inst.lookAt=wrapper.localToWorld(new T.Vector3(2*side,0,3));tick(inst,.1);
