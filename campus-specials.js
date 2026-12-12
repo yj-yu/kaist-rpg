@@ -347,6 +347,7 @@
       if (k === "askway" && aw?.total) return L(`지금까지 ${aw.total}명 길 알려 줬다며? ${aw.right}명은 제대로 도착했고.`, `You've guided ${aw.total} people so far? ${aw.right} got there right.`);
       if (k === "lost" && lf?.total) return L(`분실물 ${lf.total}개를 돌려줬다고 들었어. 상자가 고마워해.`, `Heard you returned ${lf.total} lost items. The box is grateful.`);
       if (n.id === "stargazer" && sg) { const c = Object.keys(sg.seen || {}).length; if (c) return L(`별자리 ${c}개를 이었다며? 다음은 겨울 하늘이야.`, `${c} constellations traced? Winter sky is next.`); }
+      for (const f of K.remarkHooks || []) { try { const x = f(n.id); if (x) return x; } catch (e) {} }
       const r = K.role; if (r?.id && Math.random() < .4) { const k2 = r.step() || 0; if (k2 >= 5) return L(`요즘 ${k2}걸음째 이야기 쓰고 있다며? 캠퍼스가 네 일기장이네.`, `Heard you're ${k2} steps into your story. Campus is your diary now.`); }
       return null;
     }

@@ -1,0 +1,36 @@
+/* campus-remarks.js: 💭 특수 인물이 나와 같이 한 일을 기억하고 말한다. campus-specials.js 대화창의 한마디(remark)에 K.remarkHooks로 붙는다.
+   - 같은 조로 팀 프로젝트를 한 사람은 학점 이야기를, 같이 스터디한 사람은 시험 이야기를, 내 방에 놀러 온 사람은 방 이야기를 한다.
+   - 대중교통 랠리 금메달, 이번 주의 친구(지난주 돌아보기)도 가끔 알아본다. 최근 일(게임 10일 안)만, 대화창 한 번에 한 줄.
+   API 없음. 끄기 ?remarks=0 */
+(() => {
+  "use strict";
+  const K = window.KRPG; if (!K || /[?&]remarks=0\b/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  const day = () => K.clock?.day ?? Math.floor(Date.now() / 864e5);
+  const recent = d => d != null && day() - d <= 10;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => {
+      const t = K.teamProj?.state?.last; if (!t || !t.mates?.includes(id) || !recent(t.day)) return null;
+      return /^A/.test(t.grade) ? L(`우리 조 ${t.grade} 받은 거 아직도 자랑하고 다녀. 다음에도 같은 조 하자.`, `I'm still bragging about our ${t.grade}. Same team next time.`)
+        : L(`팀 프로젝트 ${t.grade}... 그래도 너랑 해서 덜 힘들었어.`, `Team project got a ${t.grade}... still, working with you made it easier.`);
+    },
+    id => {
+      const s = K.studyGroup?.state?.last; if (!s || !s.ids?.includes(id) || !recent(s.day)) return null;
+      return L("지난번 스터디 덕분에 그 부분은 이제 안 헷갈려. 또 하자.", "Thanks to our study session, I finally get that part. Let's do it again.");
+    },
+    id => {
+      const g = K.myRoom?.state?.guests?.[id]; if (!g) return null;
+      return g >= 3 ? L("네 방은 이제 거의 내 방 같아. 이불 그대로 있지?", "Your room's practically mine now. Is the duvet still there?")
+        : L("네 방 생각보다 아늑하더라. 또 놀러 가도 돼?", "Your room was cozier than I expected. Can I come over again?");
+    },
+    id => {
+      const w = K.weekly?.state?.past?.[0]; if (!w || !recent(w.wk * 7 + 7)) return null;
+      const top = Object.entries(w.bond || {}).sort((a, b) => b[1] - a[1])[0];
+      return top && top[0] === id ? L("지난주에 우리 꽤 자주 봤지? 덕분에 한 주가 덜 길었어.", "We saw each other a lot last week, huh? Made the week feel shorter.") : null;
+    },
+    () => {
+      const m = K.busRally?.state?.medals; if (!m?.gold || Math.random() > .25) return null;
+      return L("버스 랠리 금메달 땄다며? 노선도를 외우고 다니는 거야?", "You won gold in the transit rally? Did you memorize the route map?");
+    }
+  );
+})();

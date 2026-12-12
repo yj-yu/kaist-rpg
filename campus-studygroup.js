@@ -39,7 +39,7 @@
       ids = (ids || []).filter(id => friends().includes(id)).slice(0, 2);
       if (!ids.length || S.day === day()) return null;
       const add = ids.length >= 2 ? 15 : 10, panic = toExam() <= 3, pool = panic ? PANIC : CALM;
-      S.day = day(); S.buf = Math.min(CAP, S.buf + add); S.total++; save();
+      S.day = day(); S.buf = Math.min(CAP, S.buf + add); S.total++; S.last = { ids, day: day() }; save();
       K.clock?.advance?.(90);
       for (const id of ids) K.bonds?.add?.(id, 2, "study");
       K.skills?.gain?.("int", 4 * ids.length);

@@ -66,7 +66,7 @@
       const ids = Object.values(S.on); if (!ids.length) return null;
       const top = ids.slice().sort((a, b) => ITEMS[b][4] - ITEMS[a][4] || a.localeCompare(b))[(day() + id.length) % Math.min(2, ids.length)];
       const c = cozy(), n = c >= 10 ? 4 : 3;
-      S.inv = day(); S.visits++; save();
+      S.inv = day(); S.visits++; S.guests = { ...(S.guests || {}), [id]: (S.guests?.[id] || 0) + 1 }; save();
       K.bonds?.add?.(id, n, "room"); K.rpg?.addXP?.(15, L("방에 친구 초대", "Had a friend over"));
       K.emit("roomVisit", { id, cozy: c });
       return { id, item: top, line: P(ITEMS[top][5]), n };

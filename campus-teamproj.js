@@ -132,7 +132,7 @@
       K.rpg?.addXP?.(xp, L(`팀 프로젝트 ${grade}`, `Team project ${grade}`));
       S.total++; S.grades[grade] = (S.grades[grade] || 0) + 1;
       const order = ["C", "B", "B+", "A", "A+"]; if (!S.best || order.indexOf(grade) > order.indexOf(S.best)) S.best = grade;
-      const mates = c.mates, t = TOPICS[c.topic]; S.cur = null; save(); K.refreshGoals?.();
+      const mates = c.mates, t = TOPICS[c.topic]; S.last = { mates, grade, day: day() }; S.cur = null; save(); K.refreshGoals?.();
       const [a, b] = mates;
       const say = grade[0] === "A" ? L(`${emo(a)} ${nm(a)}: "우리 조 최고다. 다음 학기도 같이 하자."\n${emo(b)} ${nm(b)}: "마감 사흘 전엔 못 끝냈지만, 뭐."`, `${emo(a)} ${nm(a)}: "Best team ever. Same team next semester."\n${emo(b)} ${nm(b)}: "We didn't finish three days early, but whatever."`)
         : L(`${emo(a)} ${nm(a)}: "질문 받을 때 심장 멎는 줄."\n${emo(b)} ${nm(b)}: "끝났으니 됐어. 밥 먹으러 가자."`, `${emo(a)} ${nm(a)}: "My heart stopped during Q&A."\n${emo(b)} ${nm(b)}: "It's over, that's what matters. Let's eat."`);
