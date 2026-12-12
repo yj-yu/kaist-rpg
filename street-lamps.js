@@ -62,6 +62,7 @@ window.KaistStreetLamps = function (K, campusSites, districtSites) {
   pools.forceSinglePass=true;
   const group=new T.Group(), glows=new T.Group(), groundGlow=new T.Group(), batches=[];
   K.scene.add(group,glows,groundGlow);
+  glows.visible=groundGlow.visible=false; // Before the first clock update, use the default daylight state.
   const dummy=new T.Object3D(), segments=low?10:16, rings=low?3:5;
   for(const [key,sites] of tiles){
     const pts=[],pos=[],uv=[],index=[],color=[], kinds=new Map();

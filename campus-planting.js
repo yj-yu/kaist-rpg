@@ -54,10 +54,76 @@
         vec2 tile=(foliagePosition.xz+foliagePosition.y*vec2(.47,.71))*.55;
         float grain=texture2D(leafDetail,tile).r;
         float patchiness=texture2D(leafDetail,tile*.27+vec2(.3,.6)).r;
-        diffuseColor.rgb*=clamp(1.+(grain-.72)*1.72+(patchiness-.72)*.52,.48,1.46);`
+        diffuseColor.rgb*=clamp(1.+(grain-.72)*1.72+(patchiness-.72)*.52,.48,1.46);
+        vec2 locationXZ=foliagePosition.xz;
+        if(locationXZ.x< -160. && locationXZ.x> -1520. && locationXZ.y>350. && locationXZ.y<1130.){
+          float sunlight=smoothstep(.45,.9,patchiness*.6+grain*.4);
+          diffuseColor.rgb*=mix(vec3(.43,.62,.63),vec3(1.22,1.17,.92),sunlight);
+        }`
         );
     };
     return material;
+  }
+  // Irregular outer twigs for the mapped crowns by the two shopping streets.
+  // One cutout texture and geometry are shared by all high-quality sectors.
+  function districtTwigs(T) {
+    const canvas=document.createElement("canvas");
+    canvas.width=canvas.height=256;
+    const pen=canvas.getContext("2d");
+    let seed=173;
+    const random=()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296;
+    function stem(x,y,angle,length,level) {
+      const u=x+Math.cos(angle)*length,v=y+Math.sin(angle)*length;
+      pen.strokeStyle="#796841";
+      pen.lineWidth=1+level*.7;
+      pen.beginPath();pen.moveTo(x,y);pen.lineTo(u,v);pen.stroke();
+      if (level) {
+        for (const s of [-1,0,1]) stem(u,v,angle+s*.64+(random()-.5)*.45,length*(.58+.18*random()),level-1);
+      } else {
+        for(let i=0;i<10;i++) {
+          const a=random()*Math.PI*2,d=Math.sqrt(random())*26;
+          const light=49+random()*43;
+          pen.fillStyle='hsl('+(65+random()*22)+',28%,'+light+'%)';
+          pen.beginPath();
+          pen.ellipse(u+d*Math.cos(a),v+d*Math.sin(a),2.5+random()*3.4,1.4+random()*1.5,a+random(),0,Math.PI*2);
+          pen.fill();
+        }
+      }
+    }
+    for(const a of [-2.32,-1.63,-.92])stem(128,242,a,64,3);
+    const map=new T.CanvasTexture(canvas);
+    map.colorSpace=T.SRGBColorSpace;
+    const material=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true,alphaTest:.40});
+    // The two sides of the same twig receive the same radial crown lighting.
+    material.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace("#include <normal_fragment_begin>",
+        "#include <normal_fragment_begin>\nnormal*=faceDirection;");
+    };
+    const positions=[],uv=[],colors=[],indices=[],normals=[];
+    // Fan cards out over a sphere. Rotate each card around its own radial
+    // axis so the same canopy has a broken silhouette from above and below.
+    for(let i=0;i<144;i++) {
+      const y=1-2*(i+.5)/144, radius=Math.sqrt(1-y*y), az=i*2.399963;
+      const dir=new T.Vector3(radius*Math.cos(az),y,radius*Math.sin(az));
+      const across=new T.Vector3(-Math.sin(az),0,Math.cos(az)).applyAxisAngle(dir,random()*Math.PI);
+      const start=.48+random()*.16, end=1.02+random()*.23, width=.16+random()*.12;
+      for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]) {
+        const p=dir.clone().multiplyScalar(b?end:start).addScaledVector(across,width*(2*a-1));
+        positions.push(p.x,p.y,p.z);uv.push(a,b);
+        normals.push(dir.x,dir.y,dir.z);
+        const light=(b?1.12:.53)*(1+.23*y);
+        colors.push(light,light,light);
+      }
+      const q=i*4;
+      indices.push(q,q+1,q+2,q,q+2,q+3);
+    }
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+    geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));
+    geometry.setAttribute("color",new T.Float32BufferAttribute(colors,3));
+    geometry.setIndex(indices);
+    geometry.setAttribute("normal",new T.Float32BufferAttribute(normals,3));
+    return {geometry,material};
   }
   function crownGeometry(T, low, far = false) {
     const positions = [],
@@ -185,12 +251,12 @@
       records.length
     );
     const leaf = new T.InstancedMesh(crownGeometry(T, low), leafMaterial(K), records.length);
-    const distant = K.tier !== "high"
-      ? new Map([
-          [trunk, stemGeometry(T, true, true)],
-          [leaf, crownGeometry(T, true, true)]
-        ])
-      : null;
+    // High keeps every surveyed tree but can simplify distant crowns.
+    const distant = new Map([
+      [trunk, stemGeometry(T, true, true)],
+      [leaf, crownGeometry(T, true, true)]
+    ]);
+    const fullDetailDistance=low?110:K.tier==="high"?350:220;
     const points = [],
       sectors = new Map();
     for (const tree of records) {
@@ -213,6 +279,7 @@
       tree.castShadow = tree.receiveShadow = shade;
       K.scene.add(tree);
     }
+    let twigs;
     for (const [key, sector] of sectors) {
       const offset = points.length;
       for (const [x, z, height, width] of sector) {
@@ -238,6 +305,30 @@
         leaf.setColorAt(i, hues[Math.floor(r * hues.length)]);
         points.push([x, z, height / 6.4, r]);
       }
+      if (K.tier==="high" && K.D.districtStarts) {
+        const nearby=[];
+        sector.forEach(([x,z],i)=>{
+          if(x>=-1520 && x<=-160 && z>=350 && z<=1130)nearby.push(i+offset);
+        });
+        if (nearby.length) {
+          twigs ||= districtTwigs(T);
+          const spray=new T.InstancedMesh(twigs.geometry,twigs.material,nearby.length);
+          const tint=new T.Color();
+          nearby.forEach((id,i)=>{
+            leaf.getMatrixAt(id,matrix);spray.setMatrixAt(i,matrix);
+            leaf.getColorAt(id,tint);spray.setColorAt(i,tint.multiplyScalar(1.6));
+          });
+          spray.name="district-twigs-"+key;
+          spray.receiveShadow=shade;
+          spray.computeBoundingSphere();
+          const lod=new T.LOD();
+          lod.position.copy(spray.boundingSphere.center);
+          spray.position.copy(lod.position).negate();
+          lod.addLevel(spray,0);
+          lod.addLevel(new T.Group(),spray.boundingSphere.radius+95,.1);
+          K.scene.add(lod);
+        }
+      }
       for (const tree of [trunk, leaf]) {
         const mesh = new T.InstancedMesh(tree.geometry, tree.material, 0);
         const view = (attribute) =>
@@ -251,10 +342,6 @@
         mesh.name = tree.name + "-" + key;
         mesh.castShadow = mesh.receiveShadow = shade;
         mesh.computeBoundingSphere();
-        if (!distant) {
-          tree.add(mesh);
-          continue;
-        }
         // At long range a branching stem is subpixel. Both levels retain the same trees,
         // instance colours and transforms; switch using the distance to the near side of the sector.
         const lod = new T.LOD(),
@@ -269,7 +356,7 @@
         mesh.position.copy(lod.position).negate();
         far.position.copy(mesh.position);
         lod.addLevel(mesh, 0);
-        lod.addLevel(far, mesh.boundingSphere.radius + (low ? 110 : 220), 0.12);
+        lod.addLevel(far, mesh.boundingSphere.radius + fullDetailDistance, 0.12);
         tree.add(lod);
       }
     }

@@ -185,10 +185,13 @@ window.KaistDistrictBuildings = function(K) {
     ["GS25",[48,.74,.755]],["솥뚜껑 감자탕",[49,.66,.77]],["구노포차",[50,.71,.75]],["앞에 있는 그 대패집",[51,.65,.75]]
   ]);
   function interior(name){
-    if(/마라|중식|중국/.test(name))return room.hotpot;
-    if(/카페|커피|cafe|베이커리|디저트/i.test(name))return room.cafe;
-    if(/고기|치킨|포차|식당|국수|밥|갈비|탕|스시|대패|삼겹/.test(name))return room.grill;
-    return room.retail;
+    if(/마라|중식|중국|짜장|짬뽕|딤섬/.test(name))return room.hotpot;
+    if(/카페|커피|cafe|coffee|로스터스|베이커리|디저트|빽다방|한비에|hanvie|공차|에스프레소|스타벅스|투썸|twosome|뚜레쥬르|던킨|도넛|빙수|와플|이디야|tea house/i.test(name))return room.cafe;
+    if(/피자|버거|써브웨이|떡볶이|분식|케밥|레스토랑|곱창|족발|통닭|초밥|키친|라멘|카츠|텐동|맥주|비어|국시|파스타|주점|펍|피쉬|타코|참치|꼬치|닭|고기|치킨|포차|식당|국수|밥|갈비|탕|스시|대패|삼겹|찌개|호프|화 통|왕비성|굴내음|Mori Mori|Korean Pub|EAT MY THAI|Margarita|よしだ/i.test(name))return room.grill;
+    if(/마트|편의점|씨유|이마트|세븐일레븐|미니스톱|슈퍼|상회|올리브영|GS ?25|^CU|emart|약국|잡화|다이소/i.test(name))return room.retail;
+    // Unidentified tenants and offices should not inherit convenience-store aisles.
+    if(/은행|부동산|사무소|빌딩|빌라|아파트/.test(name))return room.lobby;
+    return room.blinds;
   }
   const detailLoaded={value:0},detailTexture=new T.Texture();
   detailTexture.colorSpace=T.SRGBColorSpace;detailTexture.anisotropy=texture.anisotropy;
@@ -205,13 +208,15 @@ window.KaistDistrictBuildings = function(K) {
   const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
   material.onBeforeRender=()=>{shopNight.value=1-Math.min(1,K.sun.intensity/.78);};
   material.onBeforeCompile=s=>{
+    K.districtGlazing?.(s);
     s.uniforms.streetAtlas={value:texture};s.uniforms.detailSheet={value:detailTexture};s.uniforms.detailLoaded=detailLoaded;s.uniforms.shopNight=shopNight;
-    const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float glassEdge;varying float streetLight;varying float streetWall;\n";
+    const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float glassEdge;varying float streetLight;varying float streetWall;varying float photoSeed;\n";
     s.vertexShader="attribute float lampSpill;attribute float tileId;uniform float detailLoaded;"+varyings+s.vertexShader;
     s.vertexShader=s.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
       streetUv=uv;glassEdge=0.;streetMode=0.;streetLight=lampSpill;streetWall=1.-abs(normal.y);
       vec2 grid=vec2(8.,4.);
       float tile=tileId;
+      photoSeed=(tileId==38.||tileId==39.)?tileId:0.;
       if(tile>=32. && detailLoaded>.5){
         bool storefront=tile>=44. && tile<52.;
         float slot=storefront?12.+2.*(tile-44.):tile>=52.?28.+tile-52.:tile-32.;
@@ -237,6 +242,18 @@ window.KaistDistrictBuildings = function(K) {
       vec3 ink=streetMode>.5?textureGrad(detailSheet,coord,dx,dy).rgb:textureGrad(streetAtlas,coord,dx,dy).rgb;
       vec3 inkSoft=streetMode>.5?textureGrad(detailSheet,coord,dx*3.,dy*3.).rgb:textureGrad(streetAtlas,coord,dx*3.,dy*3.).rgb;
       if(streetMode>1.5 && streetMode<3.5)ink=mix(ink,vec3(.38,.48,.53),glassEdge);
+      ${K.districtGlazing?`if(photoSeed>.5 && streetMode>1.5){
+        vec2 local=fract(streetUv);
+        float seed=floor(streetUv.x)*.33+photoSeed*.59;
+        ink=districtPane(ink,local,seed,.58*(1.-shopNight));
+      }`:""}
+      if(streetMode>2.5 && streetMode<3.5){
+        // Shade the interior near its lintel and jambs. Keep the view
+        // through central panes legible at pedestrian height.
+        vec2 st=fract(streetUv);
+        float shade=.28*smoothstep(.66,1.,st.y)+.14*smoothstep(.37,.5,abs(st.x-.5));
+        ink*=1.-shade*(1.-shopNight);
+      }
       diffuseColor.rgb*=ink;`);
     s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`
       outgoingLight+=diffuseColor.rgb*streetLight*shopNight*vec3(.74,.64,.47);
@@ -309,8 +326,55 @@ window.KaistDistrictBuildings = function(K) {
   const wallColors=["#e5e1d8","#c7c2b7","#a7a59e","#706f70","#393c41","#d8c8ac","#c5ae94",
     "#b99279","#a27b6b","#896b61","#c9cdd1","#a9b1b5","#939ea7","#8aafad","#ccaaaa","#ae4752","#47676a","#3c536b","#9f9b85"];
   const glassColors=["#849399","#7596a0","#819a8e","#9f908c","#9296a2"];
+  // Work in the original footprint order even when the custom facade has
+  // merged collinear edges. The five distances are measured along this edge.
+  function apron(b,p) {
+    const scan=b.elevation;
+    if(!scan?.apronDepths || !p[scan.edge])return;
+    const [x,z]=p[scan.edge], [x1,z1]=p[(scan.edge+1)%p.length];
+    const len=Math.hypot(x1-x,z1-z);
+    if(len<.5)return;
+    const tx=(x1-x)/len,tz=(z1-z)/len,bucket=chunk(...b.c);
+    function at(u,d,lift) {
+      const px=x+u*tx+d*tz,pz=z+u*tz-d*tx;
+      return [px,K.hAt(px,pz)+lift,pz];
+    }
+    const offsets=[.035,.25,.5,.75,.965];
+    const depths=offsets.map((t,i)=>{
+      const end=scan.apronDepths[i]||0;
+      if(end<=0 || !K.surveyedCarriageway)return end;
+      for(let d=0;d<end+.25;d+=.25){
+        const [px,,pz]=at(t*len,Math.min(d,end),0);
+        if(K.surveyedCarriageway(px,pz))return Math.max(0,d-.25);
+      }
+      return end;
+    });
+    for(let j=1;j<offsets.length;j++){
+      const l=offsets[j-1]*len,r=offsets[j]*len,dl=depths[j-1],dr=depths[j];
+      if(Math.min(dl,dr)<.15)continue;
+      // Anchor joints in metres so different depths never stretch the slabs.
+      const i=bucket.pos.length/3;
+      for(const [u,d] of [[l,dl],[r,dr]]){
+        point(bucket,at(u,.02,.085),[u/2,.01],"#928f89",faces.apronSlabs);
+        point(bucket,at(u,Math.min(.62,d*.65),.08),[u/2,Math.min(.62,d*.65)/2],"#dfdcd4",faces.apronSlabs);
+        point(bucket,at(u,d,.065),[u/2,d/2],"#e6e3db",faces.apronSlabs);
+      }
+      for(const k of [i,i+1])bucket.index.push(k,k+3,k+4,k,k+4,k+1);
+      // Close exposed sides at the ends and where a driveway interrupts the paving.
+      for(const [u,d,open] of [[l,dl,j===1 || depths[j-2]<.15],[r,dr,j===4 || depths[j+1]<.15]]){
+        if(open)quad(bucket,at(u,.02,.005),at(u,d,.005),at(u,d,.065),at(u,.02,.085),skin.stone,"#97988f");
+      }
+      quad(bucket,at(l,dl,.065),at(r,dr,.065),at(r,dr,.005),at(l,dl,.005),skin.stone,"#97988f");
+      if(j===2 && Math.min(dl,dr)>1.7 && r-l>1.4){
+        const mid=(l+r)/2,dist=Math.min(dl,dr)-.28;
+        quad(bucket,at(mid-.29,dist-.10,.105),at(mid+.29,dist-.10,.105),
+          at(mid+.29,dist+.10,.105),at(mid-.29,dist+.10,.105),faces.drain,"#a8aba4");
+      }
+    }
+  }
   function add(b,p,holes,base,ground,top){
     const [x,z]=b.c, bucket=chunk(x,z),seed=hash(b.osm||b.n),style=b.style;
+    const firstWall=bucket.pos.length;
     const hanbit=b.district===0 && /^1\d\d(?:;|$)/.test(b.n);
     const office=b.n==="유성구청", hall=b.n==="정심화국제문화회관";
     const palette=palettes[style],tint=mappedColor(b.col,palette[seed%palette.length]);
@@ -470,32 +534,6 @@ window.KaistDistrictBuildings = function(K) {
         const wall=wallColors[survey.wall],span=eave-ground;
         const surface=survey.brick?skin.brick:survey.finish==="stucco"?skin.stucco:survey.finish==="ribbed"?skin.metal:skin.stone;
         const garageTop=ground+floorHeight*.77;
-        if(survey.apronDepths){
-          const offsets=[.035,.25,.50,.75,.965];
-          const groundPoint=(s,d,lift)=>{const v=at(s,0,d);v[1]=K.hAt(v[0],v[2])+lift;return v;};
-          // Stop each shop apron at the observed carriageway, including its shifted centreline.
-          const depths=offsets.map((offset,i)=>{
-            const end=survey.apronDepths[i];
-            if(!end || !K.surveyedCarriageway)return end;
-            for(let d=0;d<=end+.45;d+=.45){
-              const v=at(offset*len,0,Math.min(d,end));
-              if(K.surveyedCarriageway(v[0],v[2]))return Math.max(0,d-.45);
-            }
-            return end;
-          });
-          for(let j=1;j<offsets.length;j++){
-            const l=offsets[j-1]*len,r=offsets[j]*len,dl=depths[j-1],dr=depths[j];
-            if(dl<=0 || dr<=0)continue;
-            const a=groundPoint(l,.04,.11),b=groundPoint(r,.04,.11),c=groundPoint(r,dr,.065),d=groundPoint(l,dl,.065);
-            quad(bucket,a,b,c,d,faces.apronSlabs,"#c9c5ba",(r-l)/2,(dl+dr)/4,l/2);
-            quad(bucket,d,c,groundPoint(r,dr,.015),groundPoint(l,dl,.015),skin.stone,"#97988f");
-            if(j===2 && dl>1.7 && dr>1.7 && r-l>1.4){
-              const mid=(l+r)/2,dist=(dl+dr)/2-.28;
-              quad(bucket,groundPoint(mid-.29,dist-.10,.105),groundPoint(mid+.29,dist-.10,.105),
-                groundPoint(mid+.29,dist+.10,.105),groundPoint(mid-.29,dist+.10,.105),faces.drain,"#a8aba4");
-            }
-          }
-        }
         const fasciaPercent=survey.fascia||scan?.[0];
         const fasciaY=fasciaPercent?ground+span*fasciaPercent/100:ground+Math.min(span*.82,floorHeight*.97);
         const openings=[...(stores||[]).map(([lo,hi])=>[lo,hi,fasciaY]),
@@ -781,6 +819,16 @@ window.KaistDistrictBuildings = function(K) {
       for(const q of all)point(bucket,[q[0],top,q[1]],[q[0]/6,q[1]/6],roof,faces.roof);
       for(const [a,c,d] of tris)bucket.index.push(start+a,start+d,start+c);
     }
+    // Use the same ground datum as the facade, not a global altitude.
+    // Tint the foot of street walls in the existing vertex colour buffer.
+    for(let k=firstWall;k<bucket.pos.length;k+=3){
+      const lift=bucket.pos[k+1]-ground;
+      if(lift>=.86 || bucket.tile[k/3]===faces.roof)continue;
+      const base=1-Math.max(0,lift)/.86;
+      bucket.rgb[k]*=1-.21*base;
+      bucket.rgb[k+1]*=1-.23*base;
+      bucket.rgb[k+2]*=1-.26*base;
+    }
     // Reuse the detailed roof triangles without duplicating the triangulation.
     const remap=new Map(),far=bucket.far;
     for(let i=roofStart;i<bucket.index.length;i++){
@@ -992,7 +1040,7 @@ window.KaistDistrictBuildings = function(K) {
       const mesh=new T.Mesh(geom(b),material);mesh.name="district-buildings-"+key;
       // Opaque street walls fill depth before the much larger campus scene behind them.
       mesh.renderOrder=-2;
-      mesh.receiveShadow=K.renderer.shadowMap.enabled;
+      mesh.castShadow=mesh.receiveShadow=K.renderer.shadowMap.enabled;
       const far=new T.Mesh(geom(b.far),material);
       far.receiveShadow=mesh.receiveShadow;far.renderOrder=mesh.renderOrder;
       const sector=new T.LOD(),center=mesh.geometry.boundingSphere.center;
@@ -1005,5 +1053,12 @@ window.KaistDistrictBuildings = function(K) {
     const firstSign=meshes.length;
     signage();K.scene.add(...meshes.slice(firstSign));return meshes;
   }
-  return {add,finish};
+  // Reuse the lit interior sheet behind custom district shop windows. The
+  // backing wall remains in the building mesh when the near LOD drops out.
+  function display([a,b,c,d],name,tint) {
+    const bucket=chunk(a[0],a[2]);
+    const length=Math.hypot(b[0]-a[0],b[2]-a[2]);
+    quad(bucket,a,b,c,d,interior(name),tint,Math.max(1,Math.round(length/4.5)));
+  }
+  return {add,finish,display,apron};
 };

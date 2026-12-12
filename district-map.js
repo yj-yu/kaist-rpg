@@ -16,6 +16,28 @@ window.KaistDistrictMap = function (D, town) {
       b.elevation=elevation;
       if(elevation.levels){b.fl=elevation.levels;b.h=elevation.height;b.hs="streetview-estimate";}
     }
+    // Rodeo 19 faces a shop about five metres west of the panorama.
+    // Keep the rear vertices and saved ID. Street line and storeys are estimates.
+    if(b.osm==="6bbe93e2-e5f0-4cfd-abd2-d8ee594d2b66"){
+      b.p=[b.p[0],b.p[1],[-977.2,856.55],[-977.2,867.2]];
+      b.c=[-986,862];b.style="shop";b.fl=3;b.h=11.6;
+      b.hs=b.footprintSource="streetview-estimate";
+      b.shops=["올리브영"];
+    }
+    // Apz7Jma949k5bIL8ciZlKw shows an open drive between 25 and 27.
+    // The corner ray meets the estimated wall 5.5 m along the original edge.
+    // Retain the rear corner and taper the unmeasured part of the setback.
+    if(b.osm===476612796){
+      b.p=[[-172.68,742.64],[-180.12,733.01],...b.p.slice(2)];
+      b.footprintSource="streetview-estimate";
+    }
+    // pscenyydX6cOpPRBH1mwNA: the west wall starts 3.96 m south
+    // of the address box. Rear limit inferred from the visible corner.
+    if(b.osm==="addr-3020012200104060001010898"){
+      b.p=[[-833.6,882.16],b.p[1],b.p[2],[-842.2,882.16]];
+      b.c=[-837.9,887.98];
+      b.footprintSource="streetview-estimate";
+    }
     const old=b.legacyIndex!=null ? D.b[b.legacyIndex] : buildings.get(b.osm);
     if (old && !old.in) {
       const id=old.osm;

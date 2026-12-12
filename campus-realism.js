@@ -36,7 +36,7 @@
   }
   // Bake local shelter from the building's own slabs and canopies. This runs once
   // while building the sector buffer, with no shadow texture or per-frame pass.
-  function shadeBuilding(buf, firstIndex, firstVertex, windows, firstWindow, ground, height) {
+  function shadeBuilding(buf, firstIndex, firstVertex, windows, firstWindow, ground, height, district) {
     if(firstIndex===buf.idx.length)return;
     const {pos,idx,norm,col}=buf;
     let xmin=Infinity,xmax=-Infinity,zmin=Infinity,zmax=-Infinity;
@@ -81,7 +81,10 @@
     for(let k=firstVertex;k<pos.length;k+=3){
       if(Math.abs(norm[k+1])>.82)continue;
       const f=light(pos[k],pos[k+1],pos[k+2],norm[k],norm[k+2]);
-      col[k]*=f;col[k+1]*=f;col[k+2]*=f;
+      // Street-level splash and contact shading. Only vertical faces of
+      // district meshes receive it. Leave campus surfaces and roofs unchanged.
+      const base=district?Math.max(0,1-Math.max(0,pos[k+1]-ground)/.86):0;
+      col[k]*=f*(1-.21*base);col[k+1]*=f*(1-.23*base);col[k+2]*=f*(1-.26*base);
     }
     for(let i=firstWindow;i<windows.length;i++){
       const v=windows[i];v[8]*=light(v[0],v[1],v[2],v[3],v[4]);
@@ -499,7 +502,7 @@
       const [u,v]=passage.local(x,z);
       return passage.piers.some(p=>Math.abs(u-p.x)<=p.w/2 && Math.abs(v-p.z)<=p.d/2);
     }
-    function add(b,p,base,holes) {
+    function add(b,p,base,holes,display) {
       const shape=compactOutline(p);
       const area=Math.abs(shape.reduce((s,q,i)=>{const r=shape[(i+1)%shape.length];return s+q[0]*r[1]-r[0]*q[1];},0))/2;
       const baseSpec=profile(b) || anonymous(b,area);
@@ -541,7 +544,15 @@
           c===spec.roof || c===spec.trim ? 0 : glazed ? 4 : 0);
         face(shell,pts.map(v=>world(...v)),c,kind);
       };
-      const ctx={ width:front.len, depth:Math.max(...polygon.map(q=>q[1])), height,floors,polygon,holes:inner.map(h=>h.map(q=>front.local(...q))),localPoint:front.local,
+      const ctx={
+        elevation:b.elevation,
+        shopGlass(points) {
+          if (K.tier==="low") return;
+          const group=groups.get(key);
+          face(group.shopGlass ||= buffer(),points.map(p=>world(...p)),"#ffffff");
+        },
+        display:display && ((points,name,tint)=>display(points.map(p=>world(...p)),name,tint)),
+        width:front.len, depth:Math.max(...polygon.map(q=>q[1])), height,floors,polygon,holes:inner.map(h=>h.map(q=>front.local(...q))),localPoint:front.local,
         portal: K.interiors && (spec=>{
           const [x,y,z]=spec.center,[dx,dz]=spec.outside;
           K.interiors.add(b,spec,world(x,y,z),world(x+dx,y,z+dz));
@@ -687,11 +698,22 @@
         plate(.46,.51,.88,1.13,.032,"#b8bcaf",0);
         plate(-.60,.60,.07,.21,.026,"#99a3a0",0);
       }
-      shadeBuilding(shell,firstIndex,firstVertex,windows,firstWindow,ground,height);
+      shadeBuilding(shell,firstIndex,firstVertex,windows,firstWindow,ground,height,b.district!=null);
       return ground+height;
     }
     function finish() {
       const roofs=reflectionRoofMap(K,groups);
+      // Share the local skyline with transparent storefront panes. Keep the
+      // opaque fittings in their original batches and skip this pass on low.
+      const storefront = new T.MeshLambertMaterial({
+        color:0x52676b, transparent:true, opacity:.14, depthWrite:false, side:T.DoubleSide
+      });
+      storefront.forceSinglePass=true;
+      storefront.onBeforeCompile=shader=>{
+        glazing(shader,K.scene.background,"1.",roofs);
+        shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",
+          "diffuseColor.a+=.46*pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);\n#include <opaque_fragment>");
+      };
       // Keep the same campus skyline on the operable glass while letting the lobby show through.
       for(const e of K.interiors?.entries || []) {
         e.glaze=material=>{
@@ -708,9 +730,10 @@
       const nightWindow={value:0};
       K.onFrame(()=>{nightWindow.value=K.liveEnvironment?.night?1:0;});
       glassMat.onBeforeCompile=s=>{
+        K.districtGlazing?.(s);
         s.uniforms.kaistNightWindow=nightWindow;
         const interfaces = `varying vec4 opening; varying vec2 paneSize; varying vec3 room;
-          varying float pane; varying vec2 insideOffset;\n`;
+          varying float pane; varying vec2 insideOffset; varying float streetWindow;\n`;
         s.vertexShader = "attribute float surfaceKind; attribute float sash; attribute vec3 roomState;\n" + interfaces + s.vertexShader;
         s.fragmentShader = "uniform float kaistNightWindow;\n" + interfaces + s.fragmentShader;
         s.vertexShader=s.vertexShader.replace("#include <beginnormal_vertex>",`#include <beginnormal_vertex>
@@ -731,6 +754,8 @@
           }
           opening = vec4(position.xy * paneSize, sash, position.y + .5);
           room = roomState;
+          vec2 pXZ=instanceMatrix[3].xz;
+          streetWindow=float(pXZ.x>-1510. && pXZ.x< -170. && pXZ.y>510. && pXZ.y<1150.);
           // Project the line of sight another 18 cm into the room, to the blind.
           vec3 cameraRay = cameraPosition - (instanceMatrix * vec4(position,1.)).xyz;
           vec2 tangent = vec2(dot(cameraRay,instanceMatrix[0].xyz)/paneSize.x,cameraRay.y);
@@ -786,6 +811,17 @@
               roomTint*=lightFalloff*(.70+.30*smoothstep(0.,.07,floorLevel));
               diffuseColor.rgb=mix(diffuseColor.rgb,roomTint,.72*(1.-smoothstep(18.,35.,length(vViewPosition))));
             }
+            ${K.districtGlazing?`if(streetWindow>.5){
+              vec2 st=opening.xy/paneSize+.5;
+              // Crop for narrow panes instead of stretching a whole bank of windows.
+              st.x=.5+(st.x-.5)*clamp(.48*paneSize.x/paneSize.y,.3,1.);
+              float seed=room.z>0.?room.z:fract(room.x*13.71);
+              float paneWeight=mix(.28,.54,fract(seed*7.39));
+              diffuseColor.rgb=districtPane(diffuseColor.rgb,st,seed,paneWeight*(1.-kaistNightWindow));
+              // Keep the daylight tint tied to the room, even across LOD changes.
+              float warm=smoothstep(.32,.78,seed);
+              diffuseColor.rgb*=mix(vec3(.93,.98,1.04),vec3(1.05,1.,.93),warm);
+            }`:""}
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.39,.39,.33),.69*shadeCover);
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.042,.052,.054),frameCover);
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.27,.30,.30),max(metal.x,metal.y));
@@ -803,6 +839,12 @@
         const mesh=new T.Mesh(geometry(chunk.shell),solid);
         if(roofs)mesh.onBeforeRender=(renderer,scene,camera)=>roofs.update(camera);
         mesh.name="campus-walls-"+key;mesh.receiveShadow=true;mesh.castShadow=K.renderer.shadowMap.enabled;meshes.push(mesh);
+        if(chunk.shopGlass) {
+          const glass=new T.Mesh(geometry(chunk.shopGlass),storefront);
+          glass.name="district-glass-"+key;
+          if(roofs)glass.onBeforeRender=(renderer,scene,camera)=>roofs.update(camera);
+          meshes.push(glass);
+        }
         if(!chunk.windows.length) continue;
         const windowFrame=sharedWindow.clone(), sashes=new Uint8Array(chunk.windows.length);
         windowFrame.setAttribute("sash",new T.InstancedBufferAttribute(sashes,1));

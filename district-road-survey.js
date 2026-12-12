@@ -432,7 +432,9 @@ window.KaistDistrictRoadSurvey = {
   },
   junctions: [
     ["medallion",-972.65,796.35,5.9,"XB9f4MuFKkn0cqMHNahpBg"],
-    ["rings",-973.3,914.3,4.35,"iBqV1iVlhkgzBPwcMCd0lQ"],
+    // Match the photographed ring pattern to the shared 대학로151번길 / 농대로15번길
+    // node in campus.json. Its previous estimated centre missed the junction by 4.6 m.
+    ["rings",-973.3,909.7,4.35,"iBqV1iVlhkgzBPwcMCd0lQ"],
     ["brick",-1087.2,796.0,4.25,"70Hqi0Fi6ALM4D5otvfXAw"],
     ["brick",-911.5,659.8,3.75,"jwl_Ivb5rFmwFdqQn-HbRA"],
   ],

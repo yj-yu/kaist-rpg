@@ -42,7 +42,7 @@
 
   // 가게 안 색: 상호로 대강 가른다(편의점은 진열대, 음식점은 카운터와 식탁)
   function interiorFor(name = '') {
-    if (/emart|이마트|씨유|CU|세븐|마트|편의|약국|옵티컬|안경|통신|네일|뷰티|헤어/i.test(name))
+    if (/optical|emart|이마트|씨유|CU|세븐|마트|편의|약국|옵티컬|안경|통신|네일|뷰티|헤어/i.test(name))
       return { kind: 'shelf', back: '#c9c8c0', floor: '#8f8d87', ceil: '#d9d8d0', goods: ['#c96a5a', '#7f9cc0', '#d8c27a', '#8fb08a'] };
     if (/커피|카페|빙수|다방|베이커리|와플|디저트|공차/i.test(name))
       return { kind: 'cafe', back: '#a8916f', floor: '#6b5440', ceil: '#3a3532', side: '#9c8566', counter: '#5a4535', menu: '#2c2a28', table: '#7a5a40' };
@@ -59,11 +59,26 @@
     const D = s.depth ?? 2.4, P = e.at, c = e.c, room = s.room || interiorFor(s.name);
     e.quad(u0, u1, 0, .25, .02, s.kick || '#55585a', 'stone');
     e.quad(u0, u1, .02, gt, -D, room.back, 'paint');
+    // A recessed display behind the existing three-dimensional shop fittings.
+    if ((s.name || s.interiorName) && w > 1.5) c.display?.([
+      P(u0,.04,-D+.035), P(u1,.04,-D+.035), P(u1,gt,-D+.035), P(u0,gt,-D+.035)
+    ], s.name || s.interiorName, '#cac8c2');
     c.face([P(u0, .03, 0), P(u1, .03, 0), P(u1, .03, -D), P(u0, .03, -D)], room.floor, 'paint');
     c.face([P(u0, gt, 0), P(u1, gt, 0), P(u1, gt, -D), P(u0, gt, -D)], room.ceil, 'paint');
     for (const u of [u0, u1]) c.face([P(u, 0, 0), P(u, 0, -D), P(u, gt, -D), P(u, gt, 0)], room.side || room.back, 'paint');
     for (let k = 0; k < 2; k++) c.face([P(u0 + .3, gt - .02, -.5 - k * 1.1), P(u1 - .3, gt - .02, -.5 - k * 1.1), P(u1 - .3, gt - .02, -.7 - k * 1.1), P(u0 + .3, gt - .02, -.7 - k * 1.1)], '#fbfaf2', 'paint');
-    if (room.kind === 'shelf') {
+    if (s.roundDecals) {
+      // Low display case with thin illuminated shelves, leaving the rear wall visible.
+      const margin=Math.min(.32,w*.12);
+      block(e,(u0+u1)/2,.03,-D+.72,w-2*margin,.62,.57,'#373b3e');
+      for (const y of [.66,.95,1.24]) {
+        block(e,(u0+u1)/2,y,-D+.75,w-2*margin,.035,.5,'#e2ddd1');
+        for(let u=u0+margin+.2;u<u1-margin-.12;u+=.36) {
+          for(const k of [-.053,.053]) e.quad(u+k-.046,u+k+.046,y+.05,y+.11,-D+.69,'#303437','paint');
+          e.quad(u-.018,u+.018,y+.084,y+.096,-D+.69,'#303437','paint');
+        }
+      }
+    } else if (room.kind === 'shelf') {
       block(e, (u0 + u1) / 2, 0, -D + .5, w - .4, 1.9, .45, '#c4c4be');
       const m = Math.max(1, Math.round((w - .5) / .9));
       room.goods.forEach((g, k) => { for (let j = 0; j < m; j++) if ((j + k) % 3) e.quad(u0 + .25 + (w - .5) * j / m + .05, u0 + .25 + (w - .5) * (j + 1) / m - .05, .35 + k * .42, .62 + k * .42, -D + .51, room.goods[(j + k) % room.goods.length], 'paint'); });
@@ -72,6 +87,7 @@
       const mw = Math.min(1.6, w * .4); e.quad((u0 + u1) / 2 - mw / 2, (u0 + u1) / 2 + mw / 2, 1.6, 2.15, -D + .01, room.menu, 'paint');
       if (w > 2.4) for (let k = 0; k < Math.floor(w / 1.6); k++) block(e, u0 + .8 + k * 1.6, 0, -.6, .7, .72, .7, room.table);
     }
+    c.shopGlass?.([P(u0,.25,0),P(u1,.25,0),P(u1,gt,0),P(u0,gt,0)]);
     // 유리 윗부분에 비친 간판 그늘(얇은 어두운 띠)
     e.quad(u0, u1, gt - .35, gt, -.03, '#3b4446', 'glass');
     // 창틀(알루미늄 기둥과 가로대), 문
@@ -100,7 +116,16 @@
       if (s.awningText) text(e, s.awningText, (u0 + u1) / 2, y - .585, w * .8, .2, s.awningInk || '#ffffff', null, d + .01);
     }
     // 유리에 붙인 포스터, 메뉴 사진(사진 대조): 색 칸
-    if (s.posters) posters(e, u0 + .15, u1 - .15, s.posterY?.[0] ?? .55, s.posterY?.[1] ?? Math.min(gt - .5, 2.1), s.posters, .012);
+    // 대학로151번길 46 안경점의 양쪽 유리면에는 분홍 원형 시트가 붙어 있다.
+    if (s.roundDecals) {
+      const r = Math.min(.43, .39*w/n);
+      for (let j=0; j<n; j++) {
+        if (j===di) continue;
+        const u=u0+w*(j+.5)/n, y=1.46;
+        const rim = i => P(u+r*Math.cos(i*Math.PI/10), y+r*Math.sin(i*Math.PI/10), .02);
+        for (let i=0; i<20; i++) c.face([P(u,y,.02),rim(i),rim(i+1)],'#e7a3a8','paint');
+      }
+    } else if (s.posters) posters(e, u0 + .15, u1 - .15, s.posterY?.[0] ?? .55, s.posterY?.[1] ?? Math.min(gt - .5, 2.1), s.posters, .012);
     // 간판 상자 둘레 외장(주황 상자 같은 점포 외장)
     if (s.surround) { e.quad(u0 - .12, u0 + .02, 0, top + .12, .06, s.surround, 'panel'); e.quad(u1 - .02, u1 + .12, 0, top + .12, .06, s.surround, 'panel'); e.quad(u0 - .12, u1 + .12, top - .02, top + .14, .06, s.surround, 'panel'); }
   }
@@ -117,9 +142,9 @@
   }
   // 낱창: 같은 간격의 창. bay(칸 폭), ratio(창 폭 비율)
   function punchedFloor(e, y0, S, o) {
-    const bays = Math.max(1, Math.round(e.len / (o.bay || 3.2))), ratio = o.ratio ?? .5;
+    const bays = o.bays ?? Math.max(1, Math.round(e.len / (o.bay || 3.2))), ratio = o.ratio ?? .5;
     const sill = o.sill ?? 1.0, win = o.win ?? 1.45, ops = [];
-    for (let j = 0; j < bays; j++) ops.push({ u: e.len * (j + .5) / bays, w: e.len / bays * ratio, sill, head: sill + win });
+    for (let j = 0; j < bays; j++) ops.push({ u: e.len * (o.centre ?? ((j + .5) / bays)), w: e.len / bays * ratio, sill, head: sill + win });
     wallRow(e, y0, y0 + S, ops, o.wall, o.fin);
     for (const q of ops) {
       e.glass(q.u, y0 + sill, q.w, win, o.glass, o.sash || 'pair', true);
@@ -208,18 +233,38 @@
     const L = (x, z) => c.localPoint(x, z), B = L(wx, wz), T = L(wx + lean[0], wz + lean[1]);
     const o = L(0, 0), f1 = L(face[0], face[1]), n = [f1[0] - o[0], f1[1] - o[1]], side = [n[1], -n[0]];
     const H = 7.2, w = .45, cut = .42;
-    const at = (t, a, b) => [B[0] + (T[0] - B[0]) * t + n[0] * a + side[0] * b, H * t, B[1] + (T[1] - B[1]) * t + n[1] * a + side[1] * b];
-    c.box(B[0], 0, B[1], 1.9, .7, 1.9, '#b9b6ae', 'stone');
+    const grade = c.walkAt(B[0],B[1]);
+    const at = (t, a, b) => [B[0] + (T[0] - B[0]) * t + n[0] * a + side[0] * b, grade + H * t, B[1] + (T[1] - B[1]) * t + n[1] * a + side[1] * b];
+    c.box(B[0], grade-.24, B[1], 1.9, .94, 1.9, '#b9b6ae', 'stone');
     const ring = [[w, w], [w, -w], [-w, -w], [-w, w]];
-    for (const [t0, t1, col] of [[.1, cut, '#d8463c'], [cut, .86, '#ec7a2a']])
+    for (const [t0, t1, col] of [[.69/H, cut, '#d8463c'], [cut, .84, '#ec7a2a']])
       for (let k = 0; k < 4; k++) { const [a0, b0] = ring[k], [a1, b1] = ring[(k + 1) % 4]; c.face([at(t0, a0, b0), at(t0, a1, b1), at(t1, a1, b1), at(t1, a0, b0)], col, 'paint'); }
-    // 꼭대기 화살촉(앞뒤 두 장)
+    // 옆 골목에서 화살촉 너머로 하늘이 보이지 않게 앞뒤 판을 잇는다.
+    const head = [[.84,-1.5],[.84,1.5],[1,0]];
+    for (let i=0;i<3;i++) {
+      const [t,b]=head[i], [u,d]=head[(i+1)%3], a=w+.01;
+      c.face([at(t,a,b),at(u,a,d),at(u,-a,d),at(t,-a,b)],'#dc6822','paint');
+    }
     for (const a of [w + .01, -w - .01]) c.face([at(.84, a, -1.5), at(.84, a, 1.5), at(1.0, a, 0)], '#ec7a2a', 'paint');
     c.face([at(.9, w + .02, -.35), at(.9, w + .02, .35), at(.97, w + .02, 0)], '#222222', 'paint');
-    const chars = [...words]; chars.forEach((ch, k) => { const t = .8 - k * (.42 / chars.length); const [x, y, z] = at(t, w + .03, 0); c.sign(ch, x, y, z, .7, .55, { paper: null, ink: '#2a1a10' }, n); });
+    const chars = [...words], step = .42 / chars.length;
+    chars.forEach((ch, k) => {
+      const [x,y,z] = at(.8-k*step, w+.03, 0);
+      c.sign(ch,x,y,z,.7,Math.min(.55,H*step*1.1),{paper:null,ink:'#2a1a10'},n);
+    });
     if (sub) { const [x, y, z] = at(.86, w + .03, 0); c.sign(sub, x, y + .1, z, 1.2, .25, { paper: null, ink: '#ffffff' }, n); }
   }
 
+  // Thin folded metal flutes, batched with the facade. The sign face sits
+  // just beyond the high points so it remains legible from oblique views.
+  function flutes(e,a,b,y,h){
+    const l=V(e,b),r=V(e,a),P=e.at;
+    for(let u=l+.04;u<r-.05;u+=.092){
+      e.c.face([P(u,y,.324),P(u+.028,y,.35),P(u+.028,y+h,.35),P(u,y+h,.324)],'#8d8987','metal');
+      e.c.face([P(u+.028,y,.35),P(u+.05,y,.324),P(u+.05,y+h,.324),P(u+.028,y+h,.35)],'#e5dfd5','metal');
+    }
+    for(const t of [y,y+h])block(e,(l+r)/2,t,.38,r-l,.05,.22,'#797372','metal');
+  }
   // ---------- 근린생활시설(상가 건물) 한 채 ----------
   // o.streets: {변번호: {stores:[[왼쪽비율0,1,{name,...}]], entry:[0,1], floor:'strip'|'punched'|'curtain', tenants:'band'|'glass', blade:비율}}
   // o.party: 맞벽 변번호 배열(창 없이 칠한 콘크리트), 나머지 변은 뒷면(작은 낱창, 실외기)
@@ -398,7 +443,7 @@
     streets: {
       // 북쪽(궁동로18번길): 왼쪽이 동쪽 끝
       N: {
-        stores: [[.42, 1, { name: 'LOOK OPTICAL', paper: '#2e3337', ink: '#d9d6cc', fh: 1.55, ts: .3, frame: '#26292b', door: 'r', kick: '#2e3337', posters: ['#e7a3a8', null, '#e7a3a8', '#f0c9c0', null, '#e7a3a8'] }]],
+        stores: [[.42, 1, { name: 'LOOK OPTICAL', paper: '#2e3337', ink: '#d9d6cc', fh: 1.55, ts: .3, frame: '#26292b', door: 'r', kick: '#2e3337', roundDecals: true }]],
         entry: [.2, .3], tenants: false,
         floorBy: { 2: { type: 'punched', bay: 4.6, ratio: .5, win: 1.3 } },
         signs: [
@@ -408,7 +453,7 @@
       },
       // 서쪽(로데오거리): 왼쪽이 북쪽 모서리
       W: {
-        stores: [[0, .32, { name: 'Optical', paper: '#2e3337', ink: '#d9d6cc', fh: 1.55, ts: .3, frame: '#26292b', door: 'l', kick: '#2e3337', posters: ['#e7a3a8', '#f0c9c0', null, '#e7a3a8'] }],
+        stores: [[0, .32, { name: 'Optical', paper: '#2e3337', ink: '#d9d6cc', fh: 1.55, ts: .3, frame: '#26292b', door: 'l', kick: '#2e3337', roundDecals: true }],
           [.34, .6, { name: '눈꽃빙수집', paper: '#ffffff', ink: '#2c6fb5', posters: ['#9fc6e6', null, '#f3d1dc'] }], [.62, .8, { name: '', paper: '#d9d4c9', door: false, posters: ['#e6e1d4', '#d1c8b8'] }]],
         entry: [.82, .94], tenants: false,
         floorBy: { 2: { type: 'punched', bay: 4.2, ratio: .45, win: 1.3 } },
@@ -421,15 +466,29 @@
       // 2층 나무 판자 술집: 북쪽 면 서쪽 끝과 서쪽 면 북쪽 끝을 감싸 60cm 나온 상자
       const wood = '#8a5d3b', woodD = '#6f4a2f', roofBlue = '#8fa3b5', o = .6, y0 = G + .05, y1 = G + S - .1;
       const box = (e, u0, u1) => {
-        e.quad(u0, u1, y0, y1, o, wood, 'panel');
+        // ks-rd-01: small windows set into the timber, not hidden behind it.
+        // The common glazing mesh is recessed 146 mm. Cut siding and joints
+        // through the aperture and trim only its perimeter.
+        const n = Math.max(1, Math.round((u1 - u0) / 3));
+        const span = (u1 - u0) / n, w = Math.min(1.6, span * .55);
+        const sill = y0 + .82, head = sill + 1.15;
+        const board = (a, b, bottom, top) => {
+          e.quad(a, b, bottom, top, o, wood, 'panel');
+          for (let y = y0 + .35; y < y1; y += .35)
+            e.quad(a, b, Math.max(y - .025, bottom), Math.min(y, top), o + .005, woodD, 'paint');
+        };
         e.c.face([e.at(u0, y1, o), e.at(u1, y1, o), e.at(u1, y1, 0), e.at(u0, y1, 0)], woodD, 'paint');
         e.c.face([e.at(u0, y0, 0), e.at(u1, y0, 0), e.at(u1, y0, o), e.at(u0, y0, o)], '#3b3430', 'paint');
-        for (let y = y0 + .35; y < y1; y += .35) e.quad(u0, u1, y - .025, y, o + .005, woodD, 'paint');
-        // 창 둘(작은 가로 창)과 그 위 청회색 작은 차양
-        const n = Math.max(1, Math.round((u1 - u0) / 3));
+        board(u0, u1, y0, sill);
+        board(u0, u1, head, y1);
+        let last = u0;
         for (let j = 0; j < n; j++) {
-          const u = u0 + (u1 - u0) * (j + .5) / n, w = Math.min(1.6, (u1 - u0) / n * .55);
-          e.quad(u - w / 2 - .08, u + w / 2 + .08, y0 + .75, y0 + 2.05, o + .01, '#3d332c', 'paint');
+          const u = u0 + span * (j + .5), left = u - w / 2, right = u + w / 2;
+          board(last, left, sill, head);
+          last = right;
+          if (j === n - 1) board(right, u1, sill, head);
+          for (const x of [left - .04, right + .04]) block(e, x, sill, o + .02, .08, head - sill, .025, '#3d332c');
+          for (const y of [sill - .08, head]) block(e, u, y, o + .02, w + .16, .08, .025, '#3d332c');
           glassAt(e, u, y0 + .82, w, 1.15, o + .02, '#55636a', 'pair', true);
           e.c.face([e.at(u - w / 2 - .3, y0 + 2.45, o), e.at(u + w / 2 + .3, y0 + 2.45, o), e.at(u + w / 2 + .3, y0 + 2.15, o + .55), e.at(u - w / 2 - .3, y0 + 2.15, o + .55)], roofBlue, 'corrugated');
         }
@@ -440,6 +499,26 @@
       if (W) { const u1 = W.len, u0 = W.len * .72; box(W, u0, u1);
         W.quad(u0 + .6, u0 + 3.2, y1 - 1.15, y1 - .45, o + .02, '#f5f2ec', 'paint'); text(W, '별빛 맥주', u0 + 1.9, y1 - .8, 2.4, .55, '#d0405a', null, o + .03);
         W.c.face([W.at(u0, y0, 0), W.at(u0, y0, o), W.at(u0, y1, o), W.at(u0, y1, 0)], woodD, 'panel'); }
+      // Join the 60 cm projections at the real footprint vertex. The two
+      // walls meet slightly off square, so intersect their offset lines.
+      if (N && W) {
+        const dot = N.n[0] * W.n[0] + N.n[1] * W.n[1];
+        const rise = o / (1 + dot);
+        const corner = y => {
+          const [x,,z] = N.at(0, y);
+          return [x + rise * (N.n[0] + W.n[0]), y, z + rise * (N.n[1] + W.n[1])];
+        };
+        for (const [edge, u] of [[N, 0], [W, W.len]]) {
+          const outer = y => edge.at(u, y, o);
+          c.face([outer(y0), corner(y0), corner(y1), outer(y1)], wood, 'panel');
+          for (let y = y0 + .35; y < y1; y += .35) {
+            const offset = p => [p[0] + edge.n[0] * .005, p[1], p[2] + edge.n[1] * .005];
+            c.face([outer(y - .025), corner(y - .025), corner(y), outer(y)].map(offset), woodD, 'paint');
+          }
+        }
+        for (const y of [y0, y1])
+          c.face([N.at(0, y), N.at(0, y, o), corner(y), W.at(W.len, y, o)], y === y0 ? '#3b3430' : woodD, 'panel');
+      }
       // 북서 모서리 세로 간판 셋(북쪽 면, 위에서부터 보드게임카페, 청년테라스, COIN)
       if (N) {
         const u = .95, Y = f => G + S * (f - 2);
@@ -611,7 +690,9 @@
     floors: 4, wall: '#e2e0db', fin: 'panel', glass: '#4f6a70', partyCol: '#cfcbc1', ground: 3.8, story: 3.0, floor: 'punched',
     party: ['N'], upper: { bay: 3.6, ratio: .7, sill: .8, win: 1.6, sash: 'transom' },
     streets: {
-      S: { stores: [[0, .82, { name: '탕화쿵푸 마라탕', paper: '#1d1c1d', ink: '#f2f2f2', fh: 1.3, posters: ['#c83a3a', '#e0a040', '#c83a3a', null, '#c83a3a', '#e0a040'] }]], entry: [.85, .97], tenants: false },
+      S: { stores: [[0, .82, { name: '탕화쿵푸 마라탕', paper: '#1d1c1d', ink: '#f2f2f2', fh: 1.3, posters: ['#c83a3a', '#e0a040', '#c83a3a', null, '#c83a3a', '#e0a040'] }]], entry: [.85, .97], tenants: false,
+        // ks-ge-11: three large south-facing windows at level 2. Heights are estimates.
+        floorBy: { 2: { bays: 3, ratio: .82, sill: .55, win: 2.1 } } },
       E: { stores: [[.1, .6, { name: '탕화쿵푸', paper: '#1d1c1d', ink: '#f2f2f2', door: false }]], entry: [.7, .85], tenants: false },
     }
   });
@@ -630,9 +711,19 @@
     floors: 4, wall: '#c7c2b7', fin: 'stone', glass: '#4f666b', partyCol: '#cfcbc1',
     party: ['S', 'W'], upper: { sill: 1.0, win: 1.6 },
     streets: {
-      E: { stores: [[.0, .45, { name: 'baskin robbins', paper: '#f6f2f4', ink: '#2a5ab0', fh: .9, ts: .6, awning: '#a9adb0', posters: ['#f3b6d0', null, '#f3b6d0'] }], [.47, .66, { name: '자미&타로', paper: '#f5f3ee', ink: '#c0302a' }]], entry: [.68, .8], blade: .99, tenants: false,
-        signs: [{ f: 3, a: .0, b: .4, h: .9, text: 'MONOVINO', paper: '#2b2b2b', ink: '#f2f2f2', dy: -.3 }] },
-      N: { floor: 'punched', tenants: false },
+      E: { stores: [[.26,.71,{name:'',interiorName:'카페',paper:'#ddd7ce',frame:'#312c29',fh:1.07,door:'r',room:interiorFor('카페')}],
+        [.74,.94,{name:'자미&타로',paper:'#f5f3ee',ink:'#382c27'}]],tenants:false,
+        floorBy:{2:{sill:.1,win:2.67,pane:1.05}}},
+      N: { floor: 'punched', tenants: false }
+    },
+    extra({E:{E:e},G}){
+      flutes(e,.26,.71,G-1.14,.99);
+      text(e,'baskin',V(e,.417),G-.62,1.48,.55,'#26579b',null,.395);
+      text(e,'robbins',V(e,.558),G-.62,1.82,.55,'#26579b',null,.395);
+      text(e,'BR',V(e,.484),G-.62,.84,.67,'#d54991',null,.41);
+      band(e,.28,.71,G+2.37,.76,'MONOVINO','#322e30','#efece6',.55);
+      for(let j=0;j<=10;j++)block(e,V(e,.28+.042*j),G,.49,.044,.86,.045,'#a79e92','metal');
+      for(const y of [.24,.48,.85])block(e,V(e,.49),G+y,.49,e.len*.42,.045,.06,'#c3bcaf','metal');
     }
   });
   // 대학로145번길 36: 지상 6층(1991). 2회차 ks-ge-14 사진: 서쪽 1층 북쪽 벽돌 외장 식당 Pasta Buono(노란 문, 격자 아치 창),
@@ -682,7 +773,13 @@
       const Sf = E.S; if (!Sf) return;
       const u0 = V(Sf, 1), u1 = V(Sf, .6), y = G + .55;
       Sf.quad(u0, u1, y, y + 2.1, .05, '#2c2b2d', 'paint');
-      for (let k = 0; k < 4; k++) { const u = u0 + (u1 - u0) * (k + .5) / 4; Sf.quad(u - .5, u + .5, y + .9, y + 1.7, .06, ['#d08a3c', '#e6c36a', '#c9643a', '#e7d9b0'][k], 'paint'); }
+      // ks-ge-15: four circular menu decals. The food colours are approximate.
+      for (let k = 0; k < 4; k++) {
+        const u = u0 + (u1 - u0) * (k + .5) / 4;
+        const colour = ['#d08a3c', '#e6c36a', '#c9643a', '#e7d9b0'][k];
+        const rim = i => Sf.at(u + .45 * Math.cos(i * Math.PI / 10), y + 1.3 + .45 * Math.sin(i * Math.PI / 10), .06);
+        for (let i = 0; i < 20; i++) Sf.c.face([Sf.at(u, y + 1.3, .06), rim(i), rim(i + 1)], colour, 'paint');
+      }
       text(Sf, '최애마라샹궈', (u0 + u1) / 2, y + .4, 3, .3, '#f5f2ea', null, .07);
     },
   });
@@ -997,17 +1094,20 @@
       S: { floor: 'punched', tenants: false },
     },
   });
-  // 교차로 남서쪽 둘째(동쪽 길 모서리): 034_180, 034_270. 짙은 회색 판, 1층 검은 띠 'WE VAPE'(흰 글자), 2층 모서리 큰 유리와 흰 글자 '최가동'.
+  // 궁동로18번길 34. November 2026 panorama: pale stone ground floor,
+  // graphite upper cladding, two broad glazed storeys and the restaurant
+  // lettering at the parapet. The narrow east return remains estimated.
   area['osm:c7185b5f-e720-47a2-b9f0-1a170a1ef213'] = commercial({
-    floors: 3, wall: '#4f5357', fin: 'panel', glass: '#2f3d44', partyCol: '#cfcbc1', ground: 3.9, story: 3.0, floor: 'punched',
-    party: ['W'], belt: '#2f3235',
-    upper: { bay: 3.2, ratio: .5, sill: .9, win: 1.5, sash: 'pair', trim: '#3a3d40' },
+    floors: 3, wall: '#36383c', fin: 'panel', glass: '#546a73', partyCol: '#cbc7bd', ground: 3.75, story: 3.1, floor: 'strip',
+    party: ['W'], base: '#d8d2c6', baseFin: 'stone', belt: '#c9c2b6', parapetCol: '#33353a',
+    upper: { pier: .5, sill: .25, win: 2.55, pane: 2.65, sash: 'single', trim: '#34373a' },
     streets: {
-      N: { stores: [[0, .4, { name: 'WE VAPE', paper: '#1d1d1f', ink: '#ffffff', ts: .55, frame: '#1d1d1f' }], [.44, .86, { name: '', paper: '#d9d4c9' }]], entry: [.88, .98], tenants: false,
-        floorBy: { 2: { type: 'curtain', spandrel: '#2b2e31', glass: '#33434a' } },
-        signs: [{ f: 2, a: .02, b: .45, h: .75, text: '최가동', paper: '#2b2e31', ink: '#ffffff', dy: -.05, ts: .6 }] },
-      E: { stores: [[.5, 1, { name: 'WE VAPE', paper: '#1d1d1f', ink: '#ffffff', ts: .55, frame: '#1d1d1f', door: false }]], tenants: false,
-        floorBy: { 2: { type: 'curtain', spandrel: '#2b2e31', glass: '#33434a' } } },
+      N: { stores: [[.03, .61, { name: false, frame: '#303235', posters: ['#a87352', null, '#d5c8ae'], room: { kind: 'shelf', back: '#dfd5c7', floor: '#786b5e', ceil: '#ede9e0', goods: ['#b9895d', '#3e4d5a', '#d2b283'] } }],
+        [.71, .96, { name: false, frame: '#222326', posters: [null, '#aa7139'] }]], entry: [.62, .7], tenants: false,
+        floorBy: { 2: { type: 'strip', pier: .45, sill: .2, win: 2.65, pane: 2.55, glass: '#506a73', wall: '#34363a', fin: 'panel' },
+          3: { type: 'strip', pier: .45, sill: .2, win: 2.65, pane: 2.55, glass: '#506a73', wall: '#34363a', fin: 'panel' } },
+        signs: [{ f: 3, a: .1, b: .7, y: 10.02, h: .7, text: '카구몽 짬뽕', paper: null, ink: '#f1eee8', ts: .72 }] },
+      E: { floor: 'punched', tenants: false },
       S: { floor: 'punched', tenants: false },
     },
   });
@@ -1031,7 +1131,291 @@
   // 행: [osm, 종류(s 상가, h 주택), 지상 층수, 길 쪽 방위(첫 글자가 주 정면), 맞벽 방위, 벽색, 마감,
   //      1층 점포 [[왼쪽 비율, 오른쪽 비율, 간판색, 상호]], 위층 임차 {층: 상호}, 주차층 관측, 건물명, 층수 근거(1이면 건축물대장)]
   // 벽색, 마감, 점포 구간은 street-elevations.js(거리뷰 자동 판독), 상호는 map.json, 맞벽은 이웃 윤곽과의 거리로 정했다.
+  // 궁동로 47, kYUxxKGwN3RZIeX5VziZTw. The upper windows are
+  // registered to the south wall. The depth behind the glass is estimated.
+  area['osm:addr-3020012200103930000009267']=commercial({
+    floors:3,ground:5.18,story:3.65,parapet:.57,wall:'#fffdf4',fin:'paint',
+    belt:'#f2e9d6',streets:{S:{base:'#ece4d6',floorBy:{2:'wall',3:'wall'},
+      stores:[[.11,.62,{name:false,interiorName:'카페',fh:1.32,depth:2.7,
+        room:interiorFor('카페'),door:'r',frame:'#716c61'}]]}},
+    extra({E:{S:e},G,S}){
+      const u=m=>e.len-m;
+      for(const y of [G+.16,G+S+.16]){
+        const m=u(9.44);
+        block(e,m,y,.034,1.81,2.59,.04,'#625f56');
+        e.quad(m-.86,m+.86,y+.055,y+2.54,.052,'#314748','glass');
+        block(e,m,y+.64,.087,1.73,.044,.035,'#273436','metal');
+        block(e,m+.54,y+.06,.087,.043,2.47,.035,'#293637','metal');
+        block(e,m,y-.05,.13,1.89,.065,.14,'#e4ddd0');
+        for(const side of [-1,1])block(e,m+side*.904,y,.135,.085,2.61,.14,'#e1d5bd');
+        block(e,m,y+2.54,.135,1.87,.09,.14,'#decfb2');
+        block(e,m,y+2.41,.067,1.7,.12,.03,'#394445');
+      }
+      block(e,u(4.69),G,.026,.028,S*2,.03,'#d6c1a0');
+      for(const y of [G+3.21,G+6.86])block(e,u(8.08),y,.024,11.3,.027,.025,'#dccfb8');
+      block(e,u(2.07),0,.36,.95,G+2*S,.37,'#ede5d2');
+      block(e,u(7.79),3.14,.62,12.32,2.05,.65,'#fff8e8');
+      // Thin coping and recessed joint visible above the fascia.
+      block(e,u(7.79),5.17,.665,12.35,.064,.68,'#beb9aa','metal');
+      block(e,u(5.02),3.02,.615,6.7,.10,.62,'#534d44');
+      block(e,u(5.02),3.12,.645,6.7,.082,.65,'#a89c89');
+      // Partial-height service pipe and a meter under the left return.
+      block(e,u(1.98),0,.51,.086,1.24,.15,'#9e9890','metal');
+      block(e,u(1.98),1.21,.57,.31,.24,.19,'#777674','metal');
+      block(e,u(1.98),1.29,.59,.17,.1,.025,'#b6baae');
+      block(e,u(11.72),3.51,.76,3.23,.85,.15,'#e2cba5');
+      text(e,'RIM STUDY',u(11.72),3.93,2.87,.54,'#242321',null,.78);
+      for(let j=0;j<14;j++)
+        block(e,u(4.51+j*.079),.09,.096,.076,3.44,.1,['#714328','#885635','#784a2c'][j%3]);
+      block(e,u(10.86),0,.07,4.73,3.54,.09,'#292828');
+      for(let j=0;j<7;j++)for(let i=0;i<5;i++){
+        const x=u(8.86+j*.664),y=.06+i*.68;
+        block(e,x,y,.103,.649,.665,.035,'#474443');
+        block(e,x+.21,y+.34,.126,.087,.05,.027,'#c1a372');
+      }
+      block(e,u(7.62),0,.13,.24,3.54,.15,'#d7d1c2');
+      block(e,u(13.4),0,.45,.82,3.56,.46,'#e0dacf');
+      // Short apron in the photo. Sample terrain at each vertex to
+      // avoid a raised slab across the lane. Bay depths are estimates.
+      function ground(x,z,lift){
+        const [px,,pz]=e.at(u(x),0,z);
+        return [px,e.c.groundAt(px,pz)+lift,pz];
+      }
+      function patch(a,b,z,t,lift,col){
+        e.c.face([ground(a,z,lift),ground(a,t,lift),ground(b,t,lift),ground(b,z,lift)],col,'stone');
+      }
+      // Shaded threshold, worn concrete farther out. Avoid baking
+      // the parked vehicle or its shadow into the apron.
+      for(let i=0;i<6;i++)for(let j=0;j<3;j++)
+        patch(1.4+i*2.06,3.46+i*2.06,.04+1.4*j,1.44+1.4*j,.035,
+          j===0?'#645f58':['#77746c','#847f76','#79766e'][(i+2*j)%3]);
+      for(const x of [4.47,7.56,10.65,13.68])for(let j=0;j<3;j++)
+        patch(x,x+.072,.24+j*1.3,1.54+j*1.3,.055,'#f2e4cc');
+      patch(4.55,7.56,2.52,2.6,.058,'#d2ad6d');
+      block(e,u(2.98),0,1.13,.7,1.61,.14,'#242128');
+      text(e,'HAND',u(2.98),1.37,.6,.18,'#d6bb94',null,1.15);
+      text(e,'DRIP',u(2.98),1.14,.58,.18,'#d6bb94',null,1.15);
+      for(const x of [6.13,7.04]){
+        e.c.box(...e.at(u(x),.42,.51),.45,.044,.46,'#c2beb3');
+        for(const dx of [-.19,.19])for(const d of [.31,.7])
+          e.c.box(...e.at(u(x)+dx,0,d),.034,d<.4?.89:.42,.034,'#cdc9bb');
+        e.c.box(...e.at(u(x),.7,.31),.42,.2,.04,'#d2cabd');
+      }
+    }
+  });
   // <auto-table>
+  // 대학로151번길 13, 0SodoJl2YOZWuGIZ5YiSqA (2026-11-11).
+  area['osm:addr-3020012200104220005010918'] = commercial({
+    floors:3, ground:4.12, story:3.1, parapet:.8, wall:'#dfb99f', fin:'paint', glass:'#739ca1',
+    floor:'punched', party:['N','S'], streets:{E:{
+      stores:[[.23,.48,{name:false,interiorName:'포차',fh:1.07,frame:'#382e29',awning:'#ae7451',awningDepth:.5,door:false}],
+        [.48,.8,{name:false,interiorName:'포차',fh:1.07,frame:'#382e29',awning:'#e15641',awningDepth:.54,door:'r',
+          posters:[null,'#ded9ce',null,'#96847a']}]],tenants:false,
+      floorBy:{2:{bays:2,ratio:.33,sill:.39,win:1.65},3:{bays:1,ratio:.26,sill:.84,win:1.44,centre:.16}}
+    }},extra({E:{E:e}}){
+      band(e,.23,.80,2.94,1.15,'','#362820',null,.34,.31);
+      band(e,.237,.793,3.02,.99,'','#f8f4eb',null,.37,.04);
+      text(e,'크라운',V(e,.453),3.52,1.94,.76,'#bc392e',null,.4);
+      text(e,'호프',V(e,.55),3.52,1.17,.76,'#355295',null,.4);
+      text(e,'ORIGINAL',V(e,.306),3.48,1.19,.21,'#362820',null,.4);
+      text(e,'생맥주 전문점',V(e,.69),3.48,1.52,.24,'#362820',null,.4);
+      for(const h of [3.12,3.87])block(e,V(e,.515),h,.387,e.len*.55,.018,.012,'#856953');
+      for(let i=0;i<6;i++)block(e,V(e,.25+.102*i),4.1,.48,.16,.065,.36,'#403c35','metal');
+    }
+  });
+  // 농대로 9, CUyTZJzbbFmmqVU_zGCX_Q. The unobserved rear and shop depth are estimates.
+  area['osm:99e0ecdc-239d-46f2-9a00-85344c6da5b3']=commercial({
+    // The observed lettering and tiled bands are aligned to the projected
+    // frontage. Sign depth and the setback of the upper storey are estimates.
+    floors:2,ground:5.96,story:3.55,parapet:1.39,wall:'#cac9c6',fin:'stone',
+    glass:'#63777d',upper:{sill:.08,win:2.01,pier:.94,pane:1.55,sash:'single'},
+    streets:{E:{stores:[[.035,.69,{name:false,door:'r',fh:2.97,frame:'#b3aea0'}]],
+      entry:[.75,.96],tenants:false}},
+    extra({E:{E:e}}){
+      const blue='#5a82c2',white='#dce4ed';
+      band(e,.005,.995,3.65,2.33,'',blue,null,.48,.48);
+      band(e,.005,.995,3.6,.06,'','#bdbdbc',null,.51,.52);
+      for(const f of [.16,.665])block(e,V(e,f),3.67,.51,.039,2.29,.04,'#303a53','metal');
+      band(e,.16,.665,4.12,1.69,'천 마 문 화 사',null,'#f0ce49',.53,.12,.96);
+      band(e,.21,.61,3.72,.32,'주문배달',null,white,.53);
+      for(const [a,b,top,bottom] of [[.005,.16,'대형','실사출력'],[.68,.99,'제안서제작   칼라복사','보고서   논문 인쇄']]){
+        band(e,a,b,4.88,.93,top,null,white,.53);
+        band(e,a,b,3.83,.93,bottom,null,white,.53);
+      }
+      // Sloped canvas, striped valance and a separate metal rail.
+      const left=V(e,.995),right=V(e,.005);
+      e.c.face([e.at(left,3.56,.19),e.at(right,3.56,.19),
+        e.at(right,3.04,1.04),e.at(left,3.04,1.04)],'#63524c','paint');
+      band(e,.005,.995,2.83,.22,'','#443938',null,1.04,.055);
+      for(let j=0;j<48;j++){
+        const u=V(e,.015+j*.0202);
+        e.quad(u-.055,u+.055,2.85,3.04,1.05,'#b37963','paint');
+      }
+      band(e,.005,.995,3.04,.045,'','#a5988d',null,1.07,.08);
+      for(const [a,b] of [[.04,.4],[.58,.68]]){
+        band(e,a,b,.08,.68,'','#204f44',null,.09,.05);
+        band(e,a,b,.77,1.78,'','#aabbd1',null,.09,.05);
+      }
+      for(const [y,words] of [[1.96,'제안서 제작'],[1.49,'보고서'],[1.02,'논문 인쇄']]){
+        band(e,.048,.22,y,.36,words,null,'#26395f',.15);
+        band(e,.58,.68,y,.31,words,null,'#26395f',.15);
+      }
+      for(const u of [.23,.4,.57,.69])block(e,V(e,u),0,.16,.074,2.77,.08,'#858983','metal');
+      for(const [a,b] of [[.41,.489],[.491,.57]]){
+        e.quad(V(e,b),V(e,a),.08,2.7,.1,'#6c7b7e','glass');
+        band(e,a,b,.05,.075,'','#a2a099',null,.135,.055);
+      }
+      for(const x of [.265,.325,.373])band(e,x-.018,x+.018,.97,.52,'','#64738c',null,.12,.035);
+      block(e,V(e,.49),0,.14,.048,2.73,.1,'#9a9890','metal');
+      band(e,.41,.57,1.44,.38,'천마문화사',null,white,.13);
+      for(const u of [.48,.5])block(e,V(e,u),.95,.17,.038,.52,.06,'#c3c2ba','metal');
+      band(e,.75,.865,.14,2.04,'','#929898',null,.055,.03);
+      band(e,.76,.95,1.21,.09,'','#bd6337',null,.1);
+      band(e,.955,.995,1.83,.38,'9','#284574','#f0efe7',.12,.055);
+      block(e,V(e,.5),5.96,.05,1.36,2.14,.12,'#cac9c6','stone');
+      for(const y of [8.14,8.83,10.65])band(e,.01,.99,y,.22,'','#bc9179',null,.09);
+      band(e,.01,.99,8.52,.13,'','#888178',null,.29,.3);
+    }
+  });
+  // sSHU1zUevs1BfOnrz-S1bg. The view includes the pharmacy-style display
+  // shelves and karaoke banner. Upper storeys outside the view are estimated.
+  area['osm:6bbe93e2-e5f0-4cfd-abd2-d8ee594d2b66']=commercial({
+    floors:3, ground:3.95,story:3.4,parapet:.85,wall:'#aaa59e',fin:'stone',glass:'#526865',
+    upper:{sill:.26,win:2.7,pier:.48,pane:1.2},party:['W'],
+    streets:{E:{stores:[[.07,.95,{name:'',interiorName:'올리브영',paper:'#c5c1bd',fh:1.28,frame:'#83827c',
+      room:interiorFor('약국'),posters:['#ddd5bf','#c84548','#d6c68b','#c73947','#e2dacf','#c83947']}]],tenants:false}},
+    extra({E:{E:e}}){
+      flutes(e,.282,.81,2.59,1.18);
+      text(e,'OLIVE',V(e,.487),3.17,1.34,.49,'#ffffff',null,.39);
+      text(e,'YOUNG',V(e,.692),3.17,1.6,.49,'#ffffff',null,.39);
+      const circle=(j,r)=>e.at(V(e,.583)+r*Math.cos(j*Math.PI/12),3.17+r*Math.sin(j*Math.PI/12),.415);
+      for(let j=0;j<24;j++)e.c.face([circle(j,.32),circle(j+1,.32),circle(j+1,.23),circle(j,.23)],j<8?'#c4d647':'#faf8ef','paint');
+      band(e,.05,.68,4.97,.8,'노래방    주간 3천원  5천원','#b7747f','#ffd066',.24);
+      band(e,.586,.666,4.38,.51,'노래방','#ad3f46','#ffe765',.24);
+      for(let j=0;j<7;j++)block(e,V(e,.145+j*.074),2.28,.16,.055,.28,.19,'#68665d','metal');
+    }
+  });
+  // 농대로 13, RFFAkIJ8IKoq_YxYh4q5aQ. Geometry behind the awnings
+  // and colours of the produce displays are estimates.
+  area['osm:addr-3020012200104060011011660']=commercial({
+    floors:3,ground:4.05,story:3.16,parapet:.76,party:['S'],wall:'#709aba',fin:'panel',
+    glass:'#466687',floor:'punched',upper:{bays:3,ratio:.56,sill:.55,win:1.8},
+    streets:{E:{tenants:false,base:'#613b35',
+      stores:[[.005,.565,{name:'NH    365 Auto Bank',paper:'#41b59c',ink:'#edf8f3',fh:1.4,awning:'#2bc2b5',awningDepth:1.45,interiorName:'마트',room:interiorFor('마트')}],
+        [.6,.87,{name:false,fh:.63,awning:'#2bc8b5',awningDepth:1.65,interiorName:'마트',room:interiorFor('마트')}]],
+      signs:[{f:2,a:.01,b:.56,text:'농협',paper:'#f6f4ef',ink:'#395278',h:2.65}]}
+    },extra({E:{E:e},G,S}){
+      // The pale board continues over the upper bays. The obscured
+      // advertising copy and contact numbers are not reconstructed.
+      block(e,V(e,.285),G+S,.23,e.len*.55,S,.24,'#f5f9fc');
+      for(const x of [.025,.535])block(e,V(e,x),G+S,.26,.12,S,.065,'#78989c','metal');
+      for(const y of [G+S+.13,G+2*S-.15])
+        block(e,V(e,.285),y,.26,e.len*.53,.06,.07,'#68889b','metal');
+      for(let i=0;i<6;i++)
+        block(e,V(e,.55+i*.006),G+S+.32,.272,.037,2.36,.052,'#5098ba','metal');
+      block(e,V(e,.285),G+.03,.35,e.len*.55,.88,.16,'#d18bad');
+      for(const x of [.57,.875]){
+        block(e,V(e,x),0,.18,.19,G,.21,'#303438','metal');
+        block(e,V(e,x),G-.39,.29,.26,.39,.32,'#a6a8a2','metal');
+      }
+      for(const y of [G,G+S]){
+        e.quad(V(e,.839),V(e,.681),y+.56,y+2.34,.09,'#314454','glass');
+        for(const x of [.681,.76,.839])block(e,V(e,x),y+.55,.126,.068,1.82,.05,'#2f3942','metal');
+        block(e,V(e,.76),y+2.32,.13,e.len*.16,.085,.15,'#313b44','metal');
+      }
+      for(const x of [.59,.66]){
+        for(let j=0;j<3;j++){
+          block(e,V(e,x),j*.28,.93,.76,.25,.6,'#427345');
+          block(e,V(e,x),j*.28+.21,.97,.8,.052,.64,'#77a963');
+          block(e,V(e,x),j*.28+.09,.945,.31,.066,.023,'#1c3523');
+        }
+      }
+      // Panel joints, stacked crates and three rows of visible stock.
+      for(let i=1;i<15;i++)block(e,V(e,i/15),G,.018,.027,S*2,.022,'#394f6c','metal');
+      for(let i=1;i<8;i++)block(e,e.len/2,G+S*i/4,.02,e.len,.027,.024,'#405d7d','metal');
+      for(const [i,col] of ['#cd7142','#a3b056','#e5a641','#cd4c38','#769649','#8fa656'].entries()){
+        const u=V(e,.13+.067*i);
+        block(e,u,0,.48,.91,.62,.72,'#344833','paint');
+        for(let j=0;j<4;j++)block(e,u,.08+j*.14,.51,.93,.04,.055,'#57805b');
+        for(let j=0;j<5;j++)block(e,u+(j-2)*.16,.62,.45,.15,.16+.06*(j%2),.27,col);
+      }
+    }
+  });
+  // 궁동로18번길 79, D496ui_zeogMsyBZi3PfbA. The address rectangle is
+  // approximate. Signs and second-storey bays follow the south frontage.
+  area['osm:addr-3020012200100060011011213']=commercial({
+    floors:3,ground:4.72,story:3.21,parapet:.8,wall:'#ddd8d3',fin:'stone',glass:'#7f9f9b',
+    party:['N','E'],upper:{sill:.24,win:2.48,pier:.4,pane:2.14},
+    streets:{S:{tenants:false,stores:[
+      [.005,.263,{name:'보라',paper:'#54419f',ink:'#f1eeff',fh:1.52,door:'r'}],
+      [.27,.69,{name:'칠구치킨',paper:'#ca4930',ink:'#ffe164',fh:1.53,awning:'#dd5a32',awningDepth:1.15,
+        posters:['#e6bd66','#efbf82',null,'#bb4a37','#e6c9a1']}],
+      [.7,.98,{name:false,interiorName:'치킨',fh:1.53,awning:'#db6134',room:interiorFor('치킨'),posters:['#aa4434',null,'#dda847']}]],
+      floorBy:{3:{type:'punched',bays:3,ratio:.5,sill:.67,win:1.5}}},
+      W:{floor:'punched',tenants:false}},
+    extra({E:{S:e},G}){
+      band(e,.695,.982,G-1.59,1.42,'CHICKEN','#cc5138','#fff6eb',.32,.27,.33);
+      for(const x of [.265,.635,.82])block(e,V(e,x),G,.18,.36,3.2,.2,'#e1dcd4','stone');
+      band(e,.022,.24,G+1.13,.86,'JUYOUNG ART','#ebd7e4','#a55288',.25,.1,.46);
+      for(let j=0;j<22;j++){
+        const u=V(e,.29+j*.031);
+        for(const y of [G-1.49,G-.28])block(e,u,y,.349,.068,.068,.018,'#f4d197');
+      }
+    }
+  });
+  // 대학로163번길 34, pscenyydX6cOpPRBH1mwNA. West wall offsets from
+  // wall-point.cjs. Address footprint extends beyond the observed cladding.
+  area['osm:addr-3020012200104060001010898']=commercial({
+    floors:3,ground:2.68,story:2.4,parapet:.86,wall:'#dfdbe0',fin:'panel',
+    streets:{W:{floorBy:{2:'wall',3:'wall'},base:'#a57554',baseFin:'paint',tenants:false}},
+    extra({E:{W:e},G,S}){
+      // Keep measurements relative to the original 15.6 m survey plane.
+      const u=m=>15.6-m;
+      for(let j=0;j<96;j++){
+        const x=4.06+j*.12;
+        block(e,u(x),0,.022,.117,G-.13,.023,['#946343','#a37455','#956948','#99694b'][j%4]);
+      }
+      block(e,u(9.14),0,.06,.56,G,.07,'#dfd9d6','panel');
+      block(e,u(9.15),G,.025,3.18,2*S,.03,'#ae9e8d','brick');
+      for(let i=0;i<9;i++)block(e,u(4.36+i*.105),G,.105,.05,2*S,.11,'#d3cfc8');
+      function opening(x,y,w,h,col){
+        block(e,u(x),y,.075,w,h,.06,'#242327');
+        e.quad(u(x)-w/2+.045,u(x)+w/2-.045,y+.055,y+h-.055,.086,col,'glass');
+        if(w>.8){
+          const bar=u(x)+w*.21;
+          block(e,bar,y,.108,.045,h,.026,'#29292d');
+          block(e,bar+w*.134,y+h*.68,.108,w*.27,.046,.026,'#29292d');
+        }
+      }
+      for(let j=0;j<2;j++){
+        opening(7.28,4.09+j*S,.84,1.02,'#7186a1');
+        opening(9.1,3.65+j*S,1.48,1.47,'#7299c4');
+      }
+      opening(8.02,.02,.80,2.27,'#58616a');
+      opening(11.02,.25,1.94,1.95,'#77685c');
+      for(let i=0;i<5;i++)opening(6.12+.26*i,1.74,.245,.34,'#30251d');
+      for(let i=0;i<42;i++)e.quad(u(10.72),u(7.58),G+i*.11,G+i*.11+.012,.028,"#786f62","paint");
+      for(const x of [4.27,5.24,6.21,7.18,10.81,11.78])block(e,u(x),G,.019,.018,2*S,.02,"#958c88");
+      block(e,u(7.72),.98,.17,.035,.43,.08,"#e0dbd4");
+      block(e,u(8.02),2.39,.42,1.58,.14,.43,'#724732');
+      // Two patio chairs and a pedestal table left of the entrance.
+      const ivory='#e6e1d8';
+      for(const m of [4.94,6.28]){
+        const x=u(m);
+        e.c.box(...e.at(x,.42,.43),.49,.05,.45,ivory);
+        for(const dx of [-.2,.2]){
+          for(const d of [.24,.61])e.c.box(...e.at(x+dx,0,d),.044,.43,.044,ivory);
+          e.c.box(...e.at(x+dx,.47,.24),.045,.43,.05,ivory);
+          e.c.box(...e.at(x+dx,.47,.6),.04,.18,.04,ivory);
+          e.c.box(...e.at(x+dx,.65,.43),.05,.04,.41,ivory);
+        }
+        e.c.box(...e.at(x,.79,.24),.46,.14,.06,ivory);
+      }
+      for(const [y,r,h] of [[0,.21,.035],[.035,.04,.68],[.715,.36,.05]])
+        e.c.cylinder(...e.at(u(5.61),y,.63),r,h,ivory,16);
+      text(e,'우:가',u(8.32),2.71,.51,.23,'#f4efe9','#354563',.14);
+    }
+  });
   const auto = [
     ["0127e5ec-c097-4cef-b451-91f563a57d64", "h", 3, "NSW", "", "#706f70", "stone", [[0.04, 0.92, "#4c5051", ""]], {}, 0, "헤르메스", 0, "W"],
     ["02dda700-c71a-4061-bac6-c094ed37d93d", "h", 3, "WN", "S", "", "stone", [], {}, 0, "", 0, ""],
@@ -1252,7 +1636,7 @@
     ["addr-3020012200104060011011660", "s", 3, "E", "S", "#a7a59e", "stone", [[0.0, 0.25, "#788e9c", "하나로마트"], [0.5, 0.89, "#668e86", ""]], {}, 0, "", 0, ""],
     ["addr-3020012200104060020011642", "s", 3, "SWE", "N", "#c7c2b7", "stone", [[0.0, 0.71, "#c4beb6", "우주소년단"], [0.86, 1.0, "#79716c", ""]], {}, 0, "", 0, ""],
     ["addr-3020012200104080014011334", "s", 3, "W", "NES", "#706f70", "stone", [[0.21, 0.89, "#aa5b50", "대포꾼"]], {}, 0, "", 1, ""],
-    ["addr-3020012200104080015011399", "s", 2, "WE", "NS", "#706f70", "stone", [[0.04, 1.0, "#a4a2a1", "맛존"]], {}, 0, "", 1, ""],
+    ["addr-3020012200104080015011399", "s", 2, "WE", "NS", "#9a6357", "brick", [[0.04, 0.25, "#e5b44e", ""], [0.26, 1.0, "#ddd9ce", "맛존  닭불고기"]], {}, 0, "", 1, ""],
     ["addr-3020012200104090004011583", "h", 7, "S", "W", "#a7a59e", "stone", [[0.11, 0.91, "#77716b", ""]], {}, 0, "", 1, ""],
     ["addr-3020012200104100004009072", "s", 4, "W", "NES", "#a7a59e", "paint", [[0.18, 0.86, "#b58691", "아저씨"]], {}, 0, "", 1, ""],
     ["addr-3020012200104100007011392", "s", 4, "W", "NES", "", "stone", [[0.05, 0.7, "", "깡소주"]], {}, 0, "", 1, ""],
@@ -1385,7 +1769,7 @@
     ["f054095d-4e5b-4676-92c2-62462dddf8a9", "h", 3, "SNEW", "", "#a9b1b5", "paint", [], {}, 0, "", 0, ""],
     ["f12a5558-6b94-401f-926b-7b3ad91827a6", "h", 3, "ESN", "", "#c9cdd1", "paint", [], {}, 0, "", 0, ""],
     ["f15811ff-a979-4eec-bd7d-b07f5ea8bdbb", "h", 3, "ESN", "", "", "stone", [], {}, 0, "", 0, ""],
-    ["f237ff24-60bf-4ab3-a542-bed9895a5665", "h", 3, "SNEW", "", "#c7c2b7", "stone", [], {}, 0, "", 0, "N"],
+    ["f237ff24-60bf-4ab3-a542-bed9895a5665", "h", 3, "SNEW", "", "#bdb8b4", "stone", [], {}, 0, "", 1, "N"],
     ["f31c339d-1f81-4225-b075-85cf86de3ab2", "h", 3, "WNE", "", "#939ea7", "paint", [], {}, 0, "", 0, ""],
     ["f4447246-ea3b-4690-a2fc-736a3596d53b", "s", 3, "ENW", "S", "#a7a59e", "stone", [[0.0, 0.36, "#52484a", "괜찮아닭은살안쪄"], [0.39, 0.75, "#79716c", ""]], {"2": "치맥맥"}, 0, "", 0, ""],
     ["f4974f1f-6365-494d-8fc5-76f138738b10", "s", 3, "SWN", "", "#b99279", "brick", [[0.64, 0.96, "#788e9c", "글로리데이즈"]], {}, 0, "", 0, ""],
@@ -1412,7 +1796,82 @@
   // 자동 표 전체를 켜면 하늘에서 본 지붕과 높이는 나아지지만, 거리 눈높이에서는 기존 동네 렌더러(사진 원화 점포)보다
   // 확실히 낫다고 보기 어려운 건물이 섞여 있었다(문서의 비교 참고). 그래서 지금은 건축물대장으로 층수를 확인한 행만 쓴다.
   // 모두 켜려면 AUTO_ALL을 true로.
+  // The map groups 424-3 and 424-4 on one frontage. Keep collision unchanged.
+  // Addresses and store sign from the October 2019 photo, unit split estimated.
+  area['osm:9bfacb73-8d92-4d0e-8243-5a5785a61205'] = commercial({
+    floors:4,ground:4,story:3.2,parapet:.8,wall:'#d2c7bc',fin:'stone',glass:'#65808a',
+    streets:{S:{floor:'punched',bays:6,ratio:.59,win:1.46,sill:.95,stores:[
+      [.02,.515,{name:'COFFEE SALIM',sub:'커피살림팩토리',paper:'#433b37',ink:'#eee9e2',frame:'#413632',fh:1.38,room:interiorFor('카페')}],
+      [.566,.76,{name:'',paper:'#ddd3c7',frame:'#aaa9a2',door:'r'}],
+      [.823,.984,{name:'',paper:'#e5dacc',frame:'#b5aea6',door:'l'}]
+    ],entry:[.765,.816]}},
+    rooftop:{x:.35,z:.4,w:3.5,d:3,h:2.4}
+  });
   const AUTO_ALL = false;
+  // TIPS타운 east elevation, November 2026. Screen projection and
+  // parapet depth are estimates. Retain the five mapped storeys.
+  area['osm:1283477629']=commercial({
+    floors:5,ground:4.3,story:3.55,wall:'#d3d3d0',fin:'panel',glass:'#91abbf',
+    streets:{E:{stores:[[.38,.62,{name:false,frame:'#596575',fh:.6}]]}},
+    rooftop:{tank:false},
+    extra({c,G,S,roofY}){
+      const e=kit.edges(c).find(side=>side.n[0]>.9 && side.len>45);
+      if(!e)return;
+      for(let i=0;i<4;i++){
+        const y=G+S*i;
+        e.quad(.25,e.len-.25,y+.46,y+S-.25,.29,'#93b2cb','glass');
+        block(e,e.len/2,y-.23,.34,e.len,.69,.36,'#d8d9de','panel');
+      }
+      for(let i=1;i<46;i++)block(e,e.len*i/46,G,.36,.055,4*S,.09,'#718295','metal');
+      for(const a of [.02,.62]){
+        const start=e.len*a,w=e.len*.36,y=G+S;
+        block(e,start+w/2,y-.26,1.18,w,.32,1.2,'#495464','metal');
+        for(let i=0;i<=8;i++){
+          const u=start+w*i/8;
+          block(e,u,y,1.05,i%3===1?1.05:.65,roofY-y+.46,.76,i%3===1?'#c6a269':'#e3e2de','metal');
+          block(e,u,roofY+.44,1.65,.17,.19,1.68,'#798389','metal');
+        }
+        block(e,start+w/2,roofY+.59,1.64,w+.55,.21,.22,'#e0e0dc','metal');
+      }
+      text(e,'TIPS TOWN',V(e,.865),roofY-.23,8.1,.86,'#454458','#e6e7e6',1.22);
+    }
+  });
+  // 궁동로18번길 96. November 2026 panorama: pale square tile, a nearly
+  // continuous second-floor window, blue chicken-shop fascia and the white
+  // M.J hair fascia with its yellow entrance. Side and rear faces inferred.
+  area['osm:17b47cbc-8290-4f90-9d78-258d408e78ec']=commercial({
+    floors:3,ground:3.9,story:3.1,wall:'#ddd8d0',fin:'stone',glass:'#77959d',
+    party:['E','S'],base:'#d6d0c8',baseFin:'stone',
+    upper:{bay:3.2,ratio:.44,sill:.94,win:1.45,sash:'pair',trim:'#c8c2b9'},
+    streets:{
+      N:{stores:[
+        [.02,.4,{name:'에꿍이치킨',paper:'#86cfe0',ink:'#d94e43',frame:'#343536',fh:1.12,ts:.56,posters:['#f4d54c',null,'#d94e43'],room:interiorFor('치킨')}],
+        [.43,.82,{name:'M.J 라트 헤어',paper:'#f4f2ed',ink:'#3b332f',frame:'#363434',fh:1.12,ts:.53,door:'l',room:interiorFor('헤어')}],
+        [.84,.98,{name:'',paper:'#e5e0d8',frame:'#5e5a55',door:'r'}]
+      ],tenants:false,floorBy:{
+        2:{type:'strip',pier:1.6,pane:2.8,sill:.35,win:1.87,sash:'single',glass:'#789aa3'},
+        3:{type:'punched',bay:3.4,ratio:.4,wall:'#ddd8d0',fin:'stone'}
+      }},
+      S:{floor:'punched',tenants:false}
+    },
+    extra({E,G}){
+      const e=E.N;if(!e)return;
+      // Estimated tile spacing on the opaque courses only.
+      for(const [low,high] of [[G,G+.35],[G+2.22,G+4.04],[G+5.49,G+6.2]]){
+        for(let u=.18;u<e.len-.02;u+=.18)
+          e.quad(u,u+.009,low,high,.013,'#978983','paint');
+        for(let y=low+.18;y<high-.01;y+=.18)
+          e.quad(0,e.len,y,y+.009,.014,'#978983','paint');
+      }
+      // Keep glazing visible between painted stiles and above the kick plate.
+      const left=V(e,.43), width=(left-V(e,.82))/Math.round((left-V(e,.82))/1.75);
+      for(const u of [left-.06,left-width+.06])block(e,u,0,.09,.12,2.26,.1,'#e4b627','paint');
+      for(const [y,h] of [[0,.43],[2.16,.1]])block(e,left-width/2,y,.09,width,h,.1,'#e4b627','paint');
+      block(e,left-width+.21,.93,.14,.04,.51,.06,'#383536','metal');
+      block(e,V(e,.415),0,.1,.17,G,.2,'#cec7bc','stone');
+      for(const a of [.02,.4,.43,.82])block(e,V(e,a),0,.11,.12,G,.21,'#bdb6ac','stone');
+    }
+  });
   for (const [osm, kind0, F, streets, party, wall0, fin0, stores, tenants, park, name, known, front2] of auto) {
     if (area['osm:' + osm] || (!AUTO_ALL && !known)) continue; // 손으로 쓴 기록이 있으면 그것을 쓴다
     const kind = known && F >= 4 ? 's' : kind0;

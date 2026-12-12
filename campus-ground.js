@@ -595,6 +595,23 @@
       overviewPen.fill(earthCourt);
       maskPen.fillStyle = "#00ed00";
       maskPen.fill(earthCourt);
+      // Bake soft contact at the district walls into the existing terrain map.
+      // Roads and the separately modelled shop aprons have their own shading.
+      if (D.districtStarts) {
+        const walls = new Path2D();
+        for (const b of D.b) {
+          if (b.district !== 0 && b.district !== 1) continue;
+          walls.addPath(path([b.p,...(b.holes || [])]));
+        }
+        overviewPen.save();
+        overviewPen.lineJoin = "round";
+        for (const [width,alpha] of [[3.8,.045],[1.7,.095],[.7,.16]]) {
+          overviewPen.strokeStyle = "rgba(35,32,30,"+alpha+")";
+          overviewPen.lineWidth = width*sx;
+          overviewPen.stroke(walls);
+        }
+        overviewPen.restore();
+      }
     }
     paint();
     const map = new T.CanvasTexture(overview),
@@ -704,6 +721,11 @@
         float broad=.5*sin(pos.x*.17+sin(pos.y*.13))+.5*sin(dot(pos,vec2(.077,.085)));
         diffuseColor.rgb *= clamp(vec3(1.)+(grassDetail-1.)*cov.r*.88+(soilDetail-1.)*cov.g*.73
           +vec3((grain-1.)*.17*urban+broad*.092*(cov.r+cov.g)),.44,1.8);
+        if(urban>.1 && pos.x> -1700. && pos.x< -120. && pos.y>325. && pos.y<1150.){
+          float dust=texture2D(soilMap,pos/13.).g-.50;
+          float wash=texture2D(soilMap,turned/36.).r-.63;
+          diffuseColor.rgb*=1.+urban*clamp((grain-1.)*.48+dust*.62+wash*.41,-.34,.24);
+        }
         float rippleScale=1.-smoothstep(.5,2.9,fwidth(dot(pos,vec2(2.3,7.6))));
         float ripples=cov.b>.001 ? rippleScale*sin(dot(pos,vec2(2.3,7.6))+.9*sin(pos.x*2.15))*sin(pos.y*1.83+pos.x*.53) : 0.;
         diffuseColor.rgb*=1.+cov.b*ripples*.065;`
@@ -715,6 +737,7 @@
         outgoingLight=mix(outgoingLight,vec3(.32,.46,.53),cov.b*(.08+.37*grazing+.035*ripples));
         #include <opaque_fragment>`
         );
+        K.districtShade?.(shader);
         K.interiors?.groundCut(shader);
       };
     }

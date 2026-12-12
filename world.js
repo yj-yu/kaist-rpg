@@ -46,7 +46,18 @@
       sun.shadow.normalBias = TIER === "high" ? .16 : .25;
     }
     scene.add(sun, sun.target); K.sun = sun; K.hemi = hemi;
-    K.followShadow = (x, z) => { sun.position.set(x - 180, 260, z + 120); sun.target.position.set(x, 0, z); };
+    const groundBase=hemi.groundColor.clone(),pavingBounce=new T.Color("#eee4dc");
+    const skyBase=hemi.color.clone(),openSky=new T.Color("#f6f8ff");
+    K.followShadow = (x, z) => {
+      // Paving and pale walls return diffuse skylight to the shaded side
+      // of the street. Blend at the district boundary and leave night intact.
+      const edge=Math.min(x+1570,-75-x,z-485,1130-z);
+      const fill=D.districtStarts ? T.MathUtils.smoothstep(edge,0,65)*T.MathUtils.smoothstep(sun.intensity,.4,1.9) : 0;
+      hemi.groundColor.copy(groundBase).lerp(pavingBounce,fill);
+      hemi.color.copy(skyBase).lerp(openSky,fill);
+      sun.position.set(x-180+155*fill,260,z+120+98*fill);
+      sun.target.position.set(x,0,z);
+    };
 
     /* 지형 메시 */
     const surface = terrain.geometry(T);
@@ -89,11 +100,19 @@
       }
       let gmin = Infinity, gmax = -Infinity; for (const q of p) { const h = hAt(q[0], q[1]); gmin = Math.min(gmin, h); gmax = Math.max(gmax, h); }
       const y0 = gmin - 0.5;
+      // Four rows of classrooms are visible on the south elevation of Eoeun Middle School.
+      if(b.osm===663389323){ b.fl=4; b.h=14.4; }
       let top = gmax + (b.h || 8);
+      if (b.district != null) streetscape.apron(b,p);
       if (campusFacades.applies(b)) {
-        top = campusFacades.add(b, p, y0, holes);
+        top = campusFacades.add(b, p, y0, holes, streetscape.display);
       } else if (b.district != null) {
         let entryLevel=gmax;
+        // N12 sits on a steep hillside. Its south entrance faces the lower courtyard.
+        if(b.osm===585935651){
+          entryLevel=hAt(-1462,-752);
+          top=entryLevel+b.h;
+        }
         if(b.style==="shop" && Number.isInteger(b.front)){
           const a=p[b.front],c=p[(b.front+1)%p.length];
           const atDoor=b.door||[(a[0]+c[0])/2,(a[1]+c[1])/2];
@@ -160,6 +179,8 @@
     };
 
     K.districtMeshes = streetscape.finish();
+    window.KaistDistrictDaylight?.(K);
+    K.districtPhotosReady = window.KaistDistrictPhotos?.(K);
     window.KaistCampusCanopy(K);
 
     /* 그리기 */

@@ -1,0 +1,49 @@
+# 궁동과 어은동 거리뷰 비교
+
+## 기존 52채 외 건물의 촬영과 외벽 후보 검토
+
+이전 사진 목록은 기본적으로 `data/raw/wide/summary.json`이다. 다른 목록은 FRONTAGE_MANIFEST로 지정한다. 원본이 남아 있는 건물만 이미 촬영한 것으로 취급한다. 두 동네의 목록을 교대로 처리하고 기존 index.jsonl을 읽어 재개한다.
+
+```sh
+node tools/streetview/cap.js remaining data/raw/rest --plan
+WORKERS=4 node tools/streetview/cap.js remaining data/raw/rest
+node tools/streetview/review-batch.cjs data/raw/rest
+```
+
+remaining 수집기는 시작 시 기존 촬영분을 확인하고, 새 사진이 저장될 때마다 해당 건물의 투영과 가림 검사를 수행해 두 목록을 갱신한다. 마지막 명령은 수집 종료 후 목록을 다시 만들 때 사용한다. review-status.json에는 건물별 촬영 대기, 투영 실패, 가림 확인 필요, 검토 후보 상태를 담는다. 지도에서 외벽으로 향하는 11개 선 중 8개 이상이 다른 외곽선을 통과하지 않는 경우에만 private-review/manifest.json에 포함한다. 높이, 차량과 수목, 촬영 지점 오차, 건물 식별은 별도 확인이 필요하다. 원근 보정 결과는 로컬 검토 전용이며 게임 자산으로 배포하지 않는다.
+
+Node.js, Playwright Chromium, ImageMagick convert, Python NumPy와 Pillow가 필요하다.
+NCP에 http://localhost:80 을 등록하고 실행 환경에 NAVER_CLIENT_ID를 설정한다.
+키와 원본은 커밋하지 않는다. Playwright가 localhost 뷰어 요청에 직접 응답하므로 80번 포트를 열 필요가 없다.
+프록시 환경에서는 Chromium이 신뢰하는 인증서와 HTTPS_PROXY를 설정한다.
+
+```sh
+node tests/streetview-calibration.cjs
+node tools/streetview/cap.js shops data/raw/shops --plan
+WORKERS=2 node tools/streetview/cap.js shops data/raw/shops
+node tools/streetview/project.cjs data/raw/shops
+node tools/rectify-street.cjs data/raw/shops/jobs.json data/raw/review
+NAVER_VIEWS=data/raw/shops/summary.json REVIEW_WALLS=data/raw/review STILL=1 node tests/run.js tests/district-survey-views.js data/raw/preview
+WORKERS=2 node tools/streetview/cap.js rodeo data/raw/rodeo
+NAVER_VIEWS=data/raw/rodeo/summary.json STILL=1 node tests/run.js tests/district-survey-views.js data/raw/game
+python tools/compare-rodeo.py data/raw/game data/raw/rodeo --strict
+```
+
+- shops 대신 gung 또는 eoeun을 지정할 수 있다. LIMIT는 추가 촬영 수, ONLY는 쉼표로 구분한 카메라 이름이다. 재실행 시 같은 폴더에 기록과 사진이 모두 있는 대상은 건너뛴다. 새 조사에는 새 폴더를 사용한다.
+- 촬영 후 index.jsonl에 파노라마 ID, 실제 좌표, 촬영일과 SDK 시야각을 기록한다. 1280 x 720, FOV 80도에서 pan을 15도 바꾸면 중앙 피사체가 약 204 px 이동했다. 따라서 수평 80도를 Three.js 세로 50.534도로 바꿔 summary.json에 기록한다. 카메라 높이 2.5 m는 추정이다.
+- 타일 응답과 pano_changed를 확인한 뒤 기다린다. 상단 25%의 평균 밝기가 14% 미만이면 횡방향으로 40 m 옮겨 한 번 더 시도한다. expectedPano와 panoId, requested.shift를 대조한다. 촬영 위치가 바뀌면 건물 중심 방향도 다시 계산한다.
+- 외벽 끝점과 추정 높이를 투영한다. 최소 25% 면적이 보이는 중앙 직사각형을 찾고 잘린 부분은 채우지 않는다. 가림, 경사, 건물 높이 오차, 하늘이나 차량 혼입을 자동 판별하지 않는다. jobs.json에서 꼭짓점과 제외 영역을 고친 후 새 출력 폴더에 정면화한다.
+- REVIEW_WALLS는 로컬 테스트에만 적용된다. 같은 사진을 투영하고 비교한 수치는 독립 검증에 사용할 수 없다. 사진 사용 조건과 식별 정보 처리를 확인하기 전에는 원본, 파생 텍스처, 검토용 렌더를 공개하지 않는다.
+
+### 창문과 간판 위치 측정
+
+원본 화면에서 선택한 점을 왼쪽 모서리로부터의 수평 거리와 지면 기준 높이로 바꾼다.
+1280 x 720 사진 왼쪽 위에서 시작하는 픽셀 좌표를 쌍으로 입력한다.
+
+```sh
+node tools/streetview/wall-point.cjs data/raw/shops eoeun-476612796 395 430 735 437 916 425
+```
+
+offset과 height의 단위는 m이다. inside는 추정 벽 범위 안에 드는지 표시한다.
+카메라 뒤쪽이거나 평행한 광선이면 null을 반환한다. 카메라 높이와 건물 윤곽은 오차가 있어
+현장 실측으로 취급하지 않는다. 돌출 간판이나 차양은 깊이 차이도 고려한다.

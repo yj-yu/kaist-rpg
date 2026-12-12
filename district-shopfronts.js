@@ -14,14 +14,20 @@ window.KRPG.onBuilt(K => {
   const bikes = [], tables = [];
   const BOX = ["#d8343c", "#2f6fc0", "#f2c230", "#2f9b55", "#f4f4f2"];
   for (const b of boards) {
-    let shop = null, bd = 625;
+    let shop = b.food ? {t:"restaurant"} : null, bd = b.estimatedFor ? 0 : 625;
     for (const p of shops) { const d = (p.c[0] - b.x) ** 2 + (p.c[1] - b.z) ** 2; if (d < bd) { bd = d; shop = p; } }
     if (!shop) continue;
     // 입간판 yaw: 로컬 +x가 길 쪽. 길을 따라가는 방향은 (sin, cos)
     const ax = Math.sin(b.yaw), az = Math.cos(b.yaw), rnd = P.rng(b.x, b.z);
     if (shop.t !== "bar") {
       const x = b.x + ax * 2.2, z = b.z + az * 2.2;
-      if (ok(x, z) && ok(x + ax * .9, z + az * .9)) bikes.push({ x, y: P.ground(K, x, z), z, yaw: b.yaw + Math.PI / 2 + (rnd() - .5) * .3, color: BOX[Math.floor(rnd() * BOX.length)] });
+      // Wheels run along the frontage. Test both ends and the delivery box.
+      const yaw=b.yaw+(rnd()-.5)*.22, sx=Math.sin(yaw), sz=Math.cos(yaw);
+      const free=[-.88,0,.88].every(l=>[-.31,0,.31].every(w=>
+        ok(x+l*sx+w*sz,z+l*sz-w*sx)));
+      if(free && !bikes.some(i=>Math.hypot(x-i.x,z-i.z)<2.1)
+          && !boards.some(i=>Math.hypot(x-i.x,z-i.z)<1.3))
+        bikes.push({x,y:P.ground(K,x,z),z,yaw,color:BOX[Math.floor(rnd()*BOX.length)]});
     }
     if (shop.t === "bar" || shop.t === "bbq" || rnd() < .45) {
       const x = b.x - ax * 2.6, z = b.z - az * 2.6;
@@ -37,6 +43,20 @@ window.KRPG.onBuilt(K => {
     P.box(add, .26, .45, .1, 0, .7, .45, "#6c7378");
     P.bar(add, [0, .9, .5], [0, 1.05, .55], .025, "#2a2c2e");
     P.bar(add, [-.3, 1.05, .55], [.3, 1.05, .55], .02, "#2a2c2e");
+    if(!low){
+      for(const z of [-.62,.62]){
+        add(new T.CylinderGeometry(.145,.145,.093,10).rotateZ(Math.PI/2).translate(0,.29,z),"#828987");
+        for(const side of [-1,1])P.bar(add,[side*.082,.29,z],[side*.082,.65,z*.72],.03,"#373c41",5);
+      }
+      for(const s of [-1,1]){
+        P.bar(add,[s*.22,1.04,.55],[s*.31,1.25,.58],.014,"#515656",4);
+        add(new T.SphereGeometry(.063,7,4).scale(1.25,.82,.41).translate(s*.31,1.25,.58),"#9daeb2");
+        P.box(add,.052,.042,.04,s*.16,.84,.56,"#de9130");
+      }
+      P.box(add,.19,.11,.065,0,.87,.53,"#ece3c6");
+      P.box(add,.34,.06,.024,0,.85,-.68,"#b63c32");
+      P.box(add,.15,.054,.025,0,1.04,-.68,"#494949");
+    }
     P.box(add, .46, .4, .44, 0, .95, -.45, "#ffffff");
     P.box(add, .48, .04, .46, 0, 1.17, -.45, "#2a2c2e");
   });
