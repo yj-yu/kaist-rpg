@@ -47,6 +47,10 @@ window.KRPG.onBuilt(K => {
         // used by adjacent props and the same location for wires and collision.
         if (Math.hypot(at[0]+722.29,at[1]-838.52)<.45 &&
             P.free(K,-714.7,842.05) && !K.roadAt(-714.7,842.05)) at=[-714.7,842.05];
+        // The entire visible shop sign at Nongdae-ro 3 is unobstructed
+        // in GqB6p0KOlFt1bYDmkYiHvw. Estimate a support beyond the east jamb.
+        if (Math.hypot(at[0]+672.47,at[1]-1011.19)<.45 &&
+            P.free(K,-668.25,1009.8) && !K.roadAt(-668.25,1009.8)) at=[-668.25,1009.8];
         const pole = { x: at[0], y: P.ground(K, at[0], at[1]), z: at[1], yaw: Math.atan2(ux, uz), tr: (Math.round(at[0] * 13 + at[1] * 7) & 3) === 0 };
         poles.push(pole);
         if (prev && Math.hypot(prev.x - pole.x, prev.z - pole.z) < 45) wires.push([prev, pole]);

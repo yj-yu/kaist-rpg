@@ -1295,6 +1295,85 @@
       for(let i=0;i<6;i++)block(e,V(e,.25+.102*i),4.1,.48,.16,.065,.36,'#403c35','metal');
     }
   });
+  // 농대로 3, GqB6p0KOlFt1bYDmkYiHvw. The service shop starts at the
+  // projected 3.34 m pier on the source footprint. The right-hand bays continue out of the frame.
+  area['osm:83ecfb6b-bd25-44fd-997b-965b57a46362']=commercial({
+    floors:3,ground:5.41,story:3.29,parapet:.51,wall:'#d0caca',fin:'stone',
+    glass:'#706769',upper:{pier:.52,pane:1.66,sill:.18,win:2.27,sash:'single'},
+    streets:{S:{stores:[
+      [.014,.247,{name:false,interiorName:'Space Gravity',frame:'#969293',fh:2.71,clearDoor:true}],
+      [.273,.988,{name:false,interiorName:'킹콩오토바이',fh:2.71,clearDoor:true,door:'r'}]
+    ],tenants:false}},
+    extra({E:{S:e},G}){
+      // Rebuild the raised sign and stock bins with geometry, not photographs.
+      const plate=(a,b,y,h,col,d)=>e.quad(V(e,b),V(e,a),y,y+h,d,col,'paint');
+      block(e,V(e,.1365),2.56,.32,e.len*.273,G-2.56,.36,'#ede7e1','stone');
+      block(e,V(e,.037),G,.21,.82,3.26,.25,'#cfcac5','stone');
+      block(e,V(e,.262),0,.2,.43,8.42,.26,'#d8d5d0','stone');
+      block(e,V(e,.137),3.41,.46,2.94,.86,.16,'#60616b');
+      text(e,'Space Gravity',V(e,.137),3.84,2.18,.36,'#ccc8bd',null,.48);
+      plate(.273,.997,2.56,2.82,'#7187ea',.35);
+      for(const y of [2.54,5.37])plate(.273,.997,y,.036,'#4d5062',.364);
+      // The stair door has a solid bottom rail and a second glazed leaf.
+      e.quad(V(e,.247),V(e,.025),.05,2.52,.059,'#7b7879','glass');
+      e.quad(V(e,.247),V(e,.025),2.19,2.32,.074,'#bab2a9','metal');
+      for(const x of [.026,.084,.21,.247])block(e,V(e,x),0,.097,.055,2.56,.07,'#918883','metal');
+      text(e,'싸띠요가',V(e,.159),1.48,1.22,.22,'#ddd6cd',null,.104);
+      plate(.273,.47,2.56,2.82,'#c5c2ce',.36);
+      text(e,'킹콩',V(e,.553),4.17,2.26,1.32,'#e8cd37',null,.379);
+      text(e,'오토바이',V(e,.768),4.17,3.74,1.32,'#eff2fb',null,.379);
+      // Grouped marks stand in for the contact line without exposing digits.
+      for(const a of [.604,.683,.774,.862]){
+        for(let j=0;j<4;j++)plate(a+.015*j,a+.015*j+.009,3.08,.28,'#d1daef',.374);
+      }
+      const point=(t,r)=>e.at(V(e,.371)+Math.cos(t)*r,4.1+Math.sin(t)*r,.385);
+      for(let i=0;i<24;i++){
+        const a=i*Math.PI/12,b=(i+1)*Math.PI/12;
+        e.c.face([point(a,.72),point(a,.86),point(b,.86),point(b,.72)],'#343442','paint');
+        if(!(i%2))e.c.face([point(a,.86),point(a,.99),point(b,.99),point(b,.86)],'#343442','paint');
+      }
+      plate(.34,.402,4.04,.17,'#eeb555',.39);
+      // Small service cable between the two fascias.
+      for(let i=0;i<12;i++){
+        const wire=(j,h)=>e.at(V(e,.19+j*.033),G+.04+.41*(1-j/12)**2+h,.379);
+        e.c.face([wire(i,0),wire(i+1,0),wire(i+1,.023),wire(i,.023)],'#413e41','metal');
+      }
+      // Three small extractor fans under the left end of the fascia.
+      for(const u of [.301,.333,.365]){
+        block(e,V(e,u),2.08,.19,.44,.44,.15,'#b2a999','metal');
+        const rim=i=>e.at(V(e,u)+.18*Math.cos(i*Math.PI/5),2.3+.18*Math.sin(i*Math.PI/5),.197);
+        for(let i=0;i<10;i++)e.c.face([e.at(V(e,u),2.3,.2),rim(i),rim(i+1)],i%2?'#8a8580':'#3f3d3c','metal');
+      }
+      for(const y of [.23,.87,1.51]){
+        plate(.344,.663,y-.06,.055,'#35373b',.082);
+        for(let j=0;j<5;j++){
+          const u=.347+j*.063;
+          plate(u,u+.061,y,.55,j%3?'#dba456':'#bb8336',.07);
+          plate(u+.028,u+.033,y,.55,'#bb904e',.074);
+          if(j%2===0)plate(u+.004,u+.014,y+.09,.074,'#cdc1a5',.078);
+        }
+      }
+      // The dark stairwell separates the upper ribbon from the stone pier.
+      e.quad(V(e,.263),0,G,G+3.26,.05,'#bcb7b6','stone');
+      plate(.125,.202,G,3.16,'#776e6b',.08);
+      for(const u of [.121,.199])plate(u,u+.007,G,3.17,'#554d49',.091);
+      text(e,'싸띠요가',V(e,.773),G+2.81,2.65,.44,'#efe3e1','#453e43',.19);
+      for(const y of [.75,1.5,2.18]) {
+        plate(.738,.966,y,.07,'#494843',.087);
+        for(const a of [.741,.819,.897])plate(a,a+.072,y+.08,.29,'#d79c49',.075);
+      }
+      e.quad(V(e,.727),V(e,.672),0,2.55,.12,'#c9c5bd','stone');
+      e.quad(V(e,.99),V(e,.263),G,G+2.31,.058,'#aca5a3','paint');
+      e.c.shopGlass?.([e.at(V(e,.99),G,.062),e.at(V(e,.263),G,.062),
+        e.at(V(e,.263),G+2.31,.062),e.at(V(e,.99),G+2.31,.062)]);
+      for(const h of [G+.04,G+2.25])plate(.263,.99,h,.055,'#655e5e',.082);
+      for(const y of [G+.91,G+2.14])plate(.125,.202,y,.063,'#8b8481',.09);
+      for(const u of [.263,.372,.428,.493,.721,.874]){
+        block(e,V(e,u),G+.06,.085,.069,2.27,.075,'#655958','metal');
+        plate(u+.002,u+.005,G+.06,2.27,'#b1a49d',.088);
+      }
+    }
+  });
   // 농대로 19, SjvdRIDqP0JqraLvuBjBpQ. Blank brick return with two
   // recessed windows and a barred gate. Rear and party walls are inferred.
   area['osm:4f2fc6d9-faa7-49ba-8845-474bbe8204ed']=commercial({

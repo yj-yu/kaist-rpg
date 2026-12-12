@@ -22,6 +22,14 @@ window.KaistDistrictMap = function (D, town) {
       b.p[3]=[-1165.85,801.8];
       b.footprintSource="streetview-estimate";
     }
+    // Nongdae-ro 3 (GqB6p0KOlFt1bYDmkYiHvw). The fascia continues
+    // past the camera crop. Estimate its ends on the existing street line,
+    // keeping the original rear and the pedestrian corner clear.
+    if(b.osm==="83ecfb6b-bd25-44fd-997b-965b57a46362"){
+      b.p=[[-668.94,1008.27],[-682.38,1013.59],...b.p.slice(2)];
+      b.c=[-678.68,1005.715];
+      b.footprintSource="streetview-estimate";
+    }
     // Rodeo 19 faces a shop about five metres west of the panorama.
     // Keep the rear vertices and saved ID. Street line and storeys are estimates.
     if(b.osm==="6bbe93e2-e5f0-4cfd-abd2-d8ee594d2b66"){
