@@ -22,7 +22,7 @@ module.exports = async ({ browser, base, out }) => {
   await page.screenshot({ path: `${out}/friendnote.png` });
   const txt = await page.evaluate(() => document.querySelector('#friendnote [data-key="glaze"]').textContent);
   if (!/\?$/.test(txt)) throw Error("unknown glaze shown " + txt);
-  const full = await page.evaluate(() => { const F = KRPG.friendNote; let ev = 0; KRPG.on("friendNoteFull", () => ev++); for (const [k, v] of [["genre", "action"], ["glaze", "navy"], ["gift", "coffee"]]) F.learn("ta", k, v); return { ev, s: F.state.full.ta }; });
+  const full = await page.evaluate(() => { const F = KRPG.friendNote; let ev = 0; KRPG.on("friendNoteFull", () => ev++); for (const [k, v] of [["genre", "action"], ["glaze", "navy"], ["gift", "coffee"], ["home", "noeun"]]) F.learn("ta", k, v); return { ev, s: F.state.full.ta }; });
   if (full.ev !== 1 || !full.s) throw Error("full " + JSON.stringify(full));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };

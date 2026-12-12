@@ -16,7 +16,8 @@
     snack: ["🍿", ["팝콘", "Popcorn"]],
     talk: ["💬", ["영화 뒤 수다", "Post-movie talk"]],
     glaze: ["🏺", ["좋아하는 색", "Favorite color"]],
-    gift: ["🎁", ["좋아하는 선물", "Favorite gift"]]
+    gift: ["🎁", ["좋아하는 선물", "Favorite gift"]],
+    home: ["🏘️", ["사는 동네", "Neighborhood"]]
   };
   const KK = Object.keys(KEYS);
   let S = { f: {}, full: {} };
@@ -33,6 +34,7 @@
       snack: v => P(SNACK[v] || [v, v]),
       talk: v => P(TALK[v] || [v, v]),
       glaze: v => P(GLAZE[v] || [v, v]),
+      home: v => K.transit?.nameOf?.(v) || v,
       gift: v => { const G = K.bonds?.GIFTS?.[v]; return G ? `${G[0]} ${P(G[1])}` : v; }
     };
     const MOVIE_G = { action: ["💥 액션", "💥 Action"], romance: ["💌 로맨스", "💌 Romance"], horror: ["👻 공포", "👻 Horror"], anim: ["🐥 애니메이션", "🐥 Animation"], docu: ["🎥 다큐멘터리", "🎥 Documentary"] };
