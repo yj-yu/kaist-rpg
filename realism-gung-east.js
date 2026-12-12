@@ -1295,6 +1295,36 @@
       for(let i=0;i<6;i++)block(e,V(e,.25+.102*i),4.1,.48,.16,.065,.36,'#403c35','metal');
     }
   });
+  // 농대로 19, SjvdRIDqP0JqraLvuBjBpQ. Blank brick return with two
+  // recessed windows and a barred gate. Rear and party walls are inferred.
+  area['osm:4f2fc6d9-faa7-49ba-8845-474bbe8204ed']=commercial({
+    floors:3,ground:3.44,story:3.39,parapet:.68,wall:'#a7887c',fin:'limeJointBrick',
+    belt:'#a7887c',backCol:'#ae887c',rooftop:{tank:false},
+    streets:{N:{floorBy:{2:'wall',3:'wall'}}},
+    extra({E:{N:e}}){
+      for(const [y,h] of [[3.89,2.06],[8.18,1.87]]){
+        const u=e.len-7.53;
+        e.quad(u-1.06,u+1.06,y-.07,y+h+.08,.03,'#443e3a','metal');
+        // Two sliding lights, with a partly open left sash upstairs.
+        e.quad(u-.96,u-.04,y,y+h,.061,'#9f9993','paint');
+        e.quad(u+.04,u+.96,y,y+h,.061,y>7?'#362f2e':'#665e5b','paint');
+        for(const x of [-.42,.46])e.quad(u+x,u+x+.025,y,y+h,.065,'#817872','metal');
+        e.c.shopGlass?.([e.at(u-.96,y,.07),e.at(u+.96,y,.07),e.at(u+.96,y+h,.07),e.at(u-.96,y+h,.07)]);
+        block(e,u,y-.11,.14,2.16,.09,.16,'#8e7974','stone');
+      }
+      const gate=e.len-2.46;
+      e.quad(gate-1.09,gate+1.09,0,3.03,.04,'#292528','paint');
+      for(let j=-6;j<=6;j++)e.quad(gate+j*.16-.015,gate+j*.16+.015,0,3,.11,'#97918b','metal');
+      for(const y of [.29,2.4,2.96])e.quad(gate-1.1,gate+1.1,y,y+.054,.12,'#9f9389','metal');
+      for(const u of [5.64,9.59]){
+        block(e,e.len-u,1.18,.075,.89,.31,.06,'#c74c36');
+        text(e,'주차금지',e.len-u,1.36,.76,.14,'#ffd985',null,.09);
+        e.quad(e.len-u-.44,e.len-u+.44,1.18,1.26,.081,'#e7e4df','paint');
+      }
+      block(e,e.len-12.38,0,.12,.086,1.24,.12,'#865048','metal');
+      block(e,e.len-12.99,1.2,.12,1.31,.087,.12,'#865048','metal');
+    }
+  });
   // 농대로 10, evmo_DedquCDkLFsyRFYxw. Both sign rows, entry and
   // stair glazing are visible. Rear, depth and occluded bays are estimates.
   area['osm:1531059559']={
