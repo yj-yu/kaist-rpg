@@ -1142,9 +1142,9 @@
         up:{t:'rib',w:bays,s:gym ? .06 : .23,h:gym ? .83 : .8,pane:gym ? .72 : .98,glass:gym?'#293342':'#798d99'}}],
       extra(c,g){
         const {e,U,span}=frontOf(c,face);
-        const trim=gym?'#ccc7bc':'#dbc4b6';
+        const trim=gym?'#9b9690':'#dbc4b6';
         for(const u of (gym?[...bays.map(([a])=>a-.67),42.13]:[6.7,13.35,20.82,28.2,34.75,39.82]))
-          e.box(U(u),0,.14,gym ? .54 : .48,g.roofY,.36,trim,'stone');
+          e.box(U(u),0,.14,gym ? .39 : .48,g.roofY,.36,trim,'stone');
         for(let y=g.gh;y<g.roofY;y+=g.st)ledge(e,0,e.len,y,.14,.19,trim);
         if(!gym){
           const windows=[[8.1,13],...bays.slice(2).map(([a,b])=>[a+.55,b-.55])].map(([a,b])=>span(a,b));
@@ -1159,6 +1159,11 @@
         if(gym){
           e.quad(0,e.len,6.17,g.roofY,.016,'#a48857','paint');
           for(const [a,b] of bays){
+            // The lower sash is guarded by narrow vertical bars.
+            for(let j=1;j<16;j++){
+              const t=a+(b-a)*j/16;
+              if(j%4)e.quad(...span(t-.014,t+.014),2.4,3.3,.05,'#929894','metal');
+            }
             for(const y of [3.29,4.25,5.19])e.quad(...span(a,b),y,y+.07,.035,'#c3c5c4','metal');
             for(let k=0;k<=4;k++){
               const u=a+(b-a)*k/4;
@@ -1197,19 +1202,61 @@
         if(gym){
           // Separate sidewalk rail, curb and school-zone panel. Location
           // inferred from the photograph, not a surveyed collision boundary.
-          const rail=10.1, steel='#a0a29b';
-          e.box(U(24),0,rail+.08,28,.17,.34,'#77736e','stone');
-          for(let u=10;u<=38;u+=2)e.box(U(u),.12,rail,.085,1.06,.09,steel,'metal');
-          for(const y of [.3,.97])e.quad(...span(10,38),y,y+.058,rail+.01,steel,'metal');
+          // o4JHauj40ZAde4WkbOcQgw. Inferred dark pavers, granite curb
+          // and a pair of wavy guard bars outside the diamond rail.
+          const rail=10.55, steel='#8c8178';
+          // Follow ground level across the school forecourt and pavement.
+          const surface=(u,d,y)=>{
+            const p=e.at(U(u),0,d);
+            p[1]=c.walkAt(p[0],p[2])+y;
+            return p;
+          };
+          const paving=(a,b,d0,d1,y,col)=>c.face([surface(a,d0,y),surface(b,d0,y),
+            surface(b,d1,y),surface(a,d1,y)],col,'stone');
+          for(let u=10;u<38;u+=2){
+            paving(u,u+2,2.4,setback,.065,'#968b7e');
+            paving(u,u+2,setback,rail,.135,'#a29a93');
+            paving(u,u+.03,setback,rail,.139,'#453f3c');
+          }
+          for(const y of [.28,.98]){
+            const h=t=>y+.095*Math.cos(t*Math.PI);
+            for(let u=10;u<38;u+=.25){
+              const bar=(t,offset)=>surface(t,rail+.055,h(t)+offset);
+              c.face([bar(u,0),bar(u+.25,0),bar(u+.25,.04),bar(u,.04)],'#c2c3be','metal');
+            }
+          }
+          // Follow elevation changes with a continuous curb anchored below grade.
+          for(let u=10;u<38;u+=2){
+            const rim=(t,d,y)=>surface(t,d,y);
+            c.face([rim(u,rail+.16,-.24),rim(u+2,rail+.16,-.24),
+              rim(u+2,rail+.16,.164),rim(u,rail+.16,.164)],'#6c655f','stone');
+            c.face([rim(u,rail,.164),rim(u+2,rail,.164),
+              rim(u+2,rail+.16,.164),rim(u,rail+.16,.164)],'#a49e98','stone');
+          }
+          for(let u=10;u<=38;u+=2)e.box(U(u),surface(u,rail,.13)[1],rail,.085,1.02,.09,steel,'metal');
+          for(const y of [.32,.95])for(let u=10;u<38;u+=2)
+            c.face([surface(u,rail,y),surface(u+2,rail,y),surface(u+2,rail,y+.045),surface(u,rail,y+.045)],steel,'metal');
           for(let u=10.5;u<38;u+=1){
             const diamond=[[0,.98],[.34,.66],[0,.34],[-.34,.66]];
             for(let k=0;k<4;k++){
               const [x,y]=diamond[k],[a,b]=diamond[(k+1)%4];
-              const point=(dx,h,scale)=>e.at(U(u+dx*scale),.66+(h-.66)*scale,rail);
-              c.face([point(x,y,1),point(a,b,1),point(a,b,.83),point(x,y,.83)],'#79a3a4','metal');
+              const point=(dx,h,scale)=>surface(u+dx*scale,rail+.02,.66+(h-.66)*scale);
+              c.face([point(x,y,1),point(a,b,1),point(a,b,.83),point(x,y,.83)],'#599fa4','metal');
             }
           }
-          const pole=U(17);
+          for(const u of [17,26]){
+            const base=surface(u,rail,0)[1];
+            e.box(U(u),base+.45,rail+.1,.4,.4,.04,'#b4493b','paint');
+            e.sign('30',U(u),base+.65,.32,.32,{paper:'#eeeae2',ink:'#292628'},rail+.12);
+          }
+          const pole=U(18);
+          // Low masonry sill and distinct caps over the fence piers.
+          e.box(U(24),.42,setback+.15,36,.12,.31,'#ccc6bd','stone');
+          e.quad(...span(start,end),.53,.59,setback+.012,'#59493f','metal');
+          // Sill joints and short cross rails under the top bar.
+          for(let u=start;u<end;u+=1)e.quad(...span(u,u+.032),.02,.45,setback+.02,'#695c56','stone');
+          e.quad(...span(start,end),1.37,1.43,setback+.04,'#776f6a','metal');
+          for(let u=start;u<=end;u+=4)e.box(U(u),1.85,setback+.03,.43,.07,.46,'#968981','stone');
           e.box(pole,0,8.16,.105,4.45,.11,steel,'metal');
           e.box(pole,2.74,8.28,.86,1.62,.14,'#393838','metal');
           e.quad(pole-.39,pole+.39,2.8,4.11,8.3,'#e4b52c','paint');
