@@ -91,6 +91,8 @@ Unofficial fan project, not affiliated with KAIST.
 - **대전으로**: 캠퍼스 정류장에서 시내버스, 도시철도, 공영자전거 타슈로 대전 동네에 갑니다. 동네 이웃, 나들이 이야기, 하루 한 번 대중교통 랠리, 마일리지가 있습니다.
 - **주말과 함께하는 일**: 토요일 학과 리그(동측 운동장), 일요일에 놀러 오는 고향 친구 마중, 학기마다 친구들과 MT, 시내 봉사 활동, 야구 직관.
 - **시내 이야기**: 동네 세 곳을 돌며 단서를 모으는 시내 사건 수첩, 휴대폰 중고 장터 직거래, 시험 성적에 따른 장학금.
+- **밤과 놀이**: 목요일 밤 골든벨 퀴즈, 친구 셋과 밴드 결성과 금요일 공연, 기숙사 공용 주방 요리(조합 11가지), 밤 야식 사다리, 정문 경비실 야간 순찰 알바, 스포츠 컴플렉스(N3)에서 출발하는 러닝 코스(화, 목 저녁 러닝 크루).
+- **더 깊은 우정**: 친구 고민 상담(친구마다 바라는 대답이 달라요), 깜짝 생일 파티, 이사 돕기와 집들이, 토요일 해커톤, 일요일 호수공원 플리마켓, 대전역 앞 국밥집 살리기 이야기.
 - **기록과 엔딩**: 지난주 돌아보기, 학기 성적표와 종강 파티, 칭호와 학기 도장판. 졸업 요건 여덟 가지를 채우면 대강당(E15)에서 졸업식을 하고 갈 길을 고릅니다. 졸업 뒤에도 계속 놀 수 있습니다.
 
-Campus life RPG: befriend 32 characters, take exams, read library books, do team projects and undergrad research, decorate your dorm room, ride buses, the metro and Tashu bikes into Daejeon, and meet eight graduation requirements for the ending. Weekends bring a department sports league, a hometown friend's visits, MT trips, volunteering, city mystery cases and a secondhand market.
+Campus life RPG: befriend 32 characters, take exams, read library books, do team projects and undergrad research, decorate your dorm room, ride buses, the metro and Tashu bikes into Daejeon, and meet eight graduation requirements for the ending. Nights and weekends add a golden-bell quiz, a band, dorm cooking, night patrols, running routes, hackathons, a lake park flea market, surprise parties, helping friends move, heart-to-heart talks and a story about saving a station soup shop. Weekends also bring a department sports league, a hometown friend's visits, MT trips, volunteering, city mystery cases and a secondhand market.
