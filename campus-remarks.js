@@ -66,6 +66,8 @@
     () => { const h = K.hackathon?.state?.last; return h && day() - h.day <= 4 && chance(.3) ? (h.rank <= 3 ? L("해커톤에서 상 받았다며! 시연 영상 있어?", "Heard you won at the hackathon! Got a demo video?") : L("해커톤 다녀왔구나. 밤샌 티가 아직 나.", "Back from the hackathon? You still look like an all-nighter.")) : null; },
     () => { const c = K.cooking?.state; return c && Object.keys(c.found || {}).length >= 5 && chance(.15) ? L("기숙사 주방 요리사 맞지? 부대찌개 소문 들었어.", "You're the dorm kitchen chef, right? I heard about your army stew.") : null; },
     () => { const r = K.cityRace?.state; return r?.w && chance(.15) ? L("한결이 시내 경주에서 너한테 졌다며 노선도를 외우고 다니더라.", "Hangyeol lost a city race to you and now walks around memorizing the transit map.") : null; },
+    () => { const k = K.kimjang?.state; return k?.n && chance(.15) ? (k.perfect ? L("노은 시장 할머니가 너 손맛 좋다고 자랑하시던데?", "The Noeun market grandma's been bragging about your kimchi hands.") : L("너 시장에서 김치 담갔다며. 남은 거 있어?", "Heard you made kimchi at the market. Any left?")) : null; },
+    () => { const p = K.parents?.state; return p?.n && chance(.12) ? L("부모님 오셨었다며? 대전 구경 잘 시켜 드렸어?", "Your parents came down? Did you give them a good tour?") : null; },
     () => { const b = K.photoBooth?.state; return b?.best >= 4 && chance(.15) ? L("너네 네 컷 봤어. 그거 인생 사진이더라.", "I saw your photo strip. That's photo of the year material.") : null; },
     () => { const j = K.bakeryJob?.state; return j?.shifts >= 5 && chance(.12) ? L("달빛제과 사장님이 너 칭찬하던데? 기억력 좋은 알바생이라고.", "The Dalbit Bakery owner was bragging about you. The part-timer with the great memory.") : null; },
     () => K.film?.state?.done && chance(.15) ? L("도룡동 할머니 앨범 얘기 들었어. 그 사진 나도 보고 싶다.", "I heard about the album you made for that grandma in Doryong. I want to see those photos.") : null,
