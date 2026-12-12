@@ -66,6 +66,7 @@
     farm: { ev: "farm", pts: 4, ic: "🥬", n: ["주말 텃밭", "Weekend garden"] },
     skate: { ev: "skate", pts: 5, ic: "⛸️", n: ["빙상장", "Ice rink"] },
     arbo: { ev: "arboretum", pts: 5, ic: "🌷", n: ["수목원 꽃 사진", "Arboretum photos"] },
+    cheer: { ev: "cheer", pts: 8, ic: "📣", n: ["친구 응원", "Cheering friends"] },
     mock: { ev: "mockInterview", pts: 8, ic: "💼", n: ["친구 모의 면접", "Mock interviews"] },
     scifest: { ev: "sciFest", pts: 10, ic: "🧪", n: ["과학 축제 부스", "Science festival booth"] },
     football: { ev: "football", pts: 8, ic: "⚽", n: ["축구 직관", "Football matches"] },
