@@ -125,6 +125,7 @@
     ["intern1", "c", ["다음 여름에도 와요", "Come Back Next Summer"], ["관평 로봇 회사 인턴 데모데이에서 제안 받기", "Get an offer at the Gwanpyeong robotics demo day"], "internOffer", 1],
     ["uam1", "c", ["동네 해설사", "Neighborhood Docent"], ["우암사적공원 해설 세 번 잘하기", "Guide three good tours at Uam Historic Park"], "uamGood", 3],
     ["brush1", "c", ["젊은 선비", "Young Scholar"], ["송촌 붓글씨 교실에서 낙관 받기(다섯 번 수업)", "Earn a seal stamp at the Songchon calligraphy class (five classes)"], "brushSeal", 1],
+    ["otter1", "u", ["수달 지킴이", "Otter Keeper"], ["갑천 수달 가족을 세고 산책로 조명을 바꾸기", "Count the Gapcheon otter family and change the path lights"], "otterSaved", 1],
     ["studio1", "u", ["공방 지킴이", "Studio Keeper"], ["전시회로 가양 도자기 공방 살리기", "Save the Gayang pottery studio with a show"], "studioSaved", 1],
     ["bookshop1", "u", ["책방 지킴이", "Bookshop Keeper"], ["낭독의 밤으로 은행동 헌책방을 1년 더 열게 하기", "Keep the Eunhaeng-dong bookshop open another year with a reading night"], "bookshopSaved", 1],
     ["kimjang1", "c", ["시장 손맛", "Market Hands"], ["노은 시장 품앗이를 한 번도 안 틀리고 끝내기", "Finish a Noeun market kimchi session without a mistake"], "kimjangPerfect", 1],
@@ -294,6 +295,7 @@
     K.on("uamTour", e => { if (e?.ok) bump("uamGood"); });
     K.on("brush", e => { if (e?.n >= 5) bump("brushSeal"); });
     K.on("studioDone", () => bump("studioSaved"));
+    K.on("otterDone", () => bump("otterSaved"));
     K.on("bookshopDone", e => { if (e?.saved) bump("bookshopSaved"); });
     K.on("kimjang", e => { if (e && !e.miss) bump("kimjangPerfect"); });
     K.on("parentsVisit", e => { if (e?.full) bump("parentsFull"); });
