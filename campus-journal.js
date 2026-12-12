@@ -103,6 +103,7 @@
       const nyj = K.newYear?.state; if (nyj?.n) out.push(["🌅", L("새해 해돋이", "New Year sunrise"), L(`${nyj.n}번, 다짐 지킴 ${nyj.kept}번`, `${nyj.n} times, ${nyj.kept} resolutions kept`), null]);
       const bsbdj = K.busBuddy?.state; if (bsbdj?.step) out.push(["🚌", L("같은 버스 그 사람", "The person on the bus"), bsbdj.done ? L("윤서 합격", "Yunseo passed") : L(`${bsbdj.step}/6장`, `Chapter ${bsbdj.step}/6`), null]);
       const mrlj = K.mural?.state; if (mrlj?.ch) out.push(["🎨", L("골목 벽화", "Alley mural"), mrlj.done ? L("다 칠했다", "Finished") : L(`${mrlj.ch}/4장`, `Chapter ${mrlj.ch}/4`), null]);
+      const lkcj = K.lakeConcert?.state; if (lkcj?.ch) out.push(["🎻", L("호숫가 이웃 음악회", "Lakeside concert"), lkcj.done ? L("음악회 끝", "Concert done") : L(`${lkcj.ch}/4장`, `Chapter ${lkcj.ch}/4`), null]);
       const actj = K.auction?.state; if (actj?.ch) out.push(["🍎", L("노은 새벽 경매", "Noeun dawn auction"), actj.done ? L("사과 배달까지 끝", "Apples delivered") : L(`${actj.ch}/4장`, `Chapter ${actj.ch}/4`), null]);
       const rcbj = K.recipeBook?.state; if (rcbj?.ch) out.push(["📓", L("반찬가게 공책", "Side-dish notebook"), rcbj.done ? L("새 공책과 반찬 나눔", "New notebook, dishes shared") : L(`${rcbj.ch}/4장`, `Chapter ${rcbj.ch}/4`), null]);
       const pfrj = K.puffer?.state; if (pfrj?.ch) out.push(["🍿", L("유성 장날 뻥튀기", "Yuseong market puffed rice"), pfrj.done ? L("기계를 새 주인에게 이어 줌", "Passed the machine on") : L(`${pfrj.ch}/4장`, `Chapter ${pfrj.ch}/4`), null]);

@@ -21,6 +21,7 @@
     hoodMeet: ["우리 동네에서 너 마주칠 때마다 반가웠어. 단골집 또 가자.", "Always happy to bump into you in my neighborhood. Let's hit my spot again."],
     dongji: ["동지에 사 준 팥죽 진짜 따뜻했어. 새알심 세던 거 생각난다.", "That solstice porridge was so warming. I still remember us counting rice balls."],
     sticks: ["11월 11일에 준 간식 아직 하나 남겨 뒀어. 아까워서.", "I still have one of those Nov 11 snacks. Too precious to eat."],
+    concert: ["호숫가 돗자리에서 같이 들은 음악회, 그 저녁 바람까지 기억나.", "That concert on the lakeside mat, I even remember the evening breeze."],
     auction: ["노은 시장 수레 같이 끈 날 기억나? 사과 하나씩 들고 걸었잖아.", "Remember hauling that cart at Noeun market? We walked off each holding an apple."],
     recipe: ["반찬 나눔 날 같이 골목 돈 거 좋았어. 그 할머니 손 따뜻했지.", "I loved walking the alley with you on sharing day. That grandma's hands were so warm."],
     puffer: ["장날에 다 같이 뻥이요 외친 거, 귀는 멍했지만 최고였어.", "Shouting \"Pop coming!\" together on market day. Ears ringing, but the best."],

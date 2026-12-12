@@ -137,6 +137,7 @@
     ["buddy1", "u", ["버스 과외 선생님", "Bus Tutor"], ["버스에서 만난 윤서의 시험을 끝까지 응원하기", "See Yunseo from the bus all the way through their exam"], "buddyDone", 1],
     ["mural1", "u", ["골목 화가", "Alley Painter"], ["언덕 골목 벽화를 주민들과 다시 칠하기", "Repaint the hillside alley mural with the neighbors"], "muralDone", 1],
     ["otter1", "u", ["수달 지킴이", "Otter Keeper"], ["갑천 수달 가족을 세고 산책로 조명을 바꾸기", "Count the Gapcheon otter family and change the path lights"], "otterSaved", 1],
+    ["concert1", "u", ["이웃 사중주 매니저", "Neighborhood Quartet Manager"], ["호숫가 아파트 이웃 넷으로 음악회 열기", "Put on a concert with four lakeside neighbors"], "concertDone", 1],
     ["auction1", "u", ["새벽 경매 손짓", "Dawn Auction Hands"], ["노은 새벽 경매에서 과일가게 대신 사과 받아 오기", "Win apples for the fruit stall at the Noeun dawn auction"], "auctionDone", 1],
     ["recipe1", "u", ["할머니 맛 받아쓰기", "Grandma's Taste, Transcribed"], ["반찬가게 할머니의 젖은 공책을 새로 쓰고 반찬 나누기", "Rewrite the side-dish grandma's notebook and share the dishes"], "recipeDone", 1],
     ["puff1", "u", ["뻥이요!", "Pop Coming!"], ["유성 장날 뻥튀기 기계를 새 주인에게 이어 주기", "Pass the Yuseong market puffing machine to a new owner"], "puffDone", 1],
@@ -329,6 +330,7 @@
     K.on("puffDone", () => bump("puffDone"));
     K.on("recipeDone", () => bump("recipeDone"));
     K.on("auctionDone", () => bump("auctionDone"));
+    K.on("concertDone", () => bump("concertDone"));
     K.on("muralDone", () => bump("muralDone"));
     K.on("busBuddy", e => { if (e?.done) bump("buddyDone"); });
     K.on("bookshopDone", e => { if (e?.saved) bump("bookshopSaved"); });
