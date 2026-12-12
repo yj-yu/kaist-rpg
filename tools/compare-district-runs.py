@@ -10,11 +10,13 @@ rodeo = runpy.run_path(str(Path(__file__).with_name("compare-rodeo.py")))
 FIELDS = ("srgb_mae_8bit", "unmatched_photo_edge_fraction", "unmatched_game_edge_fraction")
 
 
-def paired(before, after, references):
+def paired(before, after, references, *, fixed_panel=False):
     groups = {}
     shots = [rodeo["manifest"](folder) for folder in (before, after, references)]
     if not shots[0].keys() == shots[1].keys() == shots[2].keys():
         raise ValueError("Camera sets differ")
+    if fixed_panel and (len(shots[0]) != 13 or before.resolve() == after.resolve()):
+        raise ValueError("Expected 13 views in distinct render directories")
     for name, original in shots[0].items():
         for other in (shots[1][name], shots[2][name]):
             for field in ("x", "z", "fovAxis", "district", "bearing", "pitch", "eye", "fov", "pano"):
@@ -23,9 +25,14 @@ def paired(before, after, references):
         if shots[0][name].get("y") != shots[1][name].get("y"):
             raise ValueError(f"{name} changed camera elevation")
         if original.get("kind") == "reverse" or original.get("excludeFromVerifiedComparison"):
+            if fixed_panel:
+                raise ValueError(f"Cannot exclude {name} from the fixed panel")
             continue
         with Image.open(before / (name + ".jpg")) as a, Image.open(after / (name + ".jpg")) as b:
-            if ImageOps.exif_transpose(a).size != ImageOps.exif_transpose(b).size:
+            size = ImageOps.exif_transpose(a).size
+            if fixed_panel and (size != (960, 540) or (before / (name + ".jpg")).samefile(after / (name + ".jpg"))):
+                raise ValueError(f"{name} requires separate 960x540 renders")
+            if size != ImageOps.exif_transpose(b).size:
                 raise ValueError(f"{name} changed render resolution")
     results = []
     for folder in (before, after):
@@ -50,6 +57,8 @@ def paired(before, after, references):
                           "improved": sum(b < a for a, b in pairs), "worse": sum(b > a for a, b in pairs)}
         summary[group] = stats
     rows = [{"name": n, "road": shots[2][n].get("road"),
+             "before": {key: results[0][n][key] for key in (*FIELDS, "different_pixels", "comparison_pixels")},
+             "worse": [key for key in FIELDS if results[1][n][key] > results[0][n][key]],
              "after": {key: results[1][n][key] for key in (*FIELDS, "different_pixels", "comparison_pixels")},
              "changes": {key: results[1][n][key] - results[0][n][key] for key in FIELDS}}
             for n in results[0]]
@@ -61,5 +70,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("before", "after", "references"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--fixed-panel", action="store_true")
     args = parser.parse_args()
-    print(json.dumps(paired(args.before, args.after, args.references), ensure_ascii=False, indent=2, allow_nan=False))
+    print(json.dumps(paired(args.before, args.after, args.references, fixed_panel=args.fixed_panel), ensure_ascii=False, indent=2, allow_nan=False))

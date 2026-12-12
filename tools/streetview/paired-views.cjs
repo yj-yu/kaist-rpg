@@ -42,16 +42,56 @@ function panel(targets,files,estimate=false){
     if(rows.length!==1)throw Error('Need one original for '+id+', found '+rows.length);
     const s=rows[0].shot;
     if(s.name!==t.name||s.pano!==s.panoId||s.fovAxis!=='vertical'||s.excludeFromVerifiedComparison||
+      ['reverse','map-estimate','synthetic-wall'].includes(s.kind)||
       ![s.x,s.z,s.eye,s.bearing,s.pitch,s.fov].every(Number.isFinite))throw Error('Invalid camera '+id);
     return s;
   });
   return {shots};
 }
+// Use the existing paired scorer on a private, short-lived set of links.
+// No images are copied and neither source directory is written to.
+function withReferences(shots,files,run){
+  const root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'paired-refs-'));
+  try{
+    for(const s of shots){
+      const source=files.get(String(s.osm))[0].jpg;
+      fs.symlinkSync(path.resolve(source),path.join(root,s.name+'.jpg'),'file');
+    }
+    fs.writeFileSync(path.join(root,'summary.json'),JSON.stringify({shots}),{mode:0o600});
+    return run(root);
+  }finally{
+    fs.rmSync(root,{recursive:true,force:true});
+  }
+}
+function verifyRenders(dir,shots){
+  const render=JSON.parse(fs.readFileSync(path.join(dir,'summary.json'),'utf8'));
+  if(render.gfx!=='high'||render.shots.length!==shots.length)throw Error('Expected full high-quality render set');
+  const refs=new Map(shots.map(s=>[s.name,s]));
+  for(const s of render.shots){
+    const ref=refs.get(s.name);
+    if(!ref||s.osm!==ref.osm||s.panoId!==ref.panoId||s.insideBuilding!==false||!Number.isFinite(s.y)||
+      s.excludeFromVerifiedComparison||['map-estimate','reverse','synthetic-wall'].includes(s.kind))
+      throw Error('Not a verified render: '+s.name);
+    refs.delete(s.name);
+  }
+}
 if(require.main===module){
   const targets=shops(true),data=inventory('data/raw',targets);
   const {counts,total,union}=data;
   console.error(JSON.stringify({counts,total,union}));
-  const result=panel(targets,data.files,process.argv.includes('--estimate'));
-  process.stdout.write(JSON.stringify(result)+'\n');
+  const args=process.argv.slice(2);
+  if(args[0]==='--compare'){
+    if(args.length!==3)throw Error('Expected --compare BEFORE_DIR AFTER_DIR');
+    const {shots}=panel(targets,data.files);
+    for(const dir of args.slice(1))verifyRenders(dir,shots);
+    const child=withReferences(shots,data.files,root=>require('node:child_process').spawnSync(
+      process.env.PYTHON||'python',[path.join(__dirname,'../compare-district-runs.py'),
+        ...args.slice(1),root,'--fixed-panel'],{stdio:'inherit'}));
+    if(child.error)throw child.error;
+    process.exitCode=child.status??1;
+  }else{
+    const result=panel(targets,data.files,args.includes('--estimate'));
+    process.stdout.write(JSON.stringify(result)+'\n');
+  }
 }
-module.exports={inventory,panel,cohorts};
+module.exports={inventory,panel,cohorts,withReferences,verifyRenders};

@@ -30,3 +30,30 @@ test('count original IDs once and reject ambiguous or incomplete camera sets',t=
   assert.equal(scan().union,12);
   assert.throws(()=>panel(targets,scan().files),/found 0/);
 });
+
+test('temporary panel links are removed even on failure and render exclusions are rejected',t=>{
+  const {withReferences,verifyRenders}=require('../tools/streetview/paired-views.cjs');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'panel-render-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const jpg=path.join(dir,'source.jpg'),file=path.join(dir,'summary.json');
+  fs.writeFileSync(jpg,'source');
+  const ref={name:'camera',osm:12,panoId:'abc'};
+  const render={...ref,insideBuilding:false,y:3};
+  let tmp;
+  assert.throws(()=>withReferences([ref],new Map([['12',[{jpg}]]]),root=>{
+    tmp=root;
+    assert.equal(fs.realpathSync(path.join(root,'camera.jpg')),fs.realpathSync(jpg));
+    throw Error('scorer failed');
+  }),/scorer failed/);
+  assert(!fs.existsSync(tmp));
+  assert.equal(fs.readFileSync(jpg,'utf8'),'source');
+  const check=(s,gfx='high')=>{
+    fs.writeFileSync(file,JSON.stringify({gfx,shots:[s]}));
+    verifyRenders(dir,[ref]);
+  };
+  check(render);
+  assert.throws(()=>check(render,'low'));
+  for(const change of [{kind:'map-estimate'},{osm:1},{insideBuilding:true},{y:null},
+                        {panoId:'other'},{excludeFromVerifiedComparison:true}])
+    assert.throws(()=>check({...render,...change}));
+});

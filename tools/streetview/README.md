@@ -64,3 +64,11 @@ GFX=high STILL=1 NAVER_VIEWS=/tmp/estimated-cameras.json node tests/run.js tests
 ```
 
 추정 화면은 지도 촬영 지점이나 건물 정면의 대체 좌표, 추정 눈높이 2.5m와 수평 화각 100도를 사용한다. 사진 오차를 계산할 수 없도록 이름과 평가 대상 여부를 구분한다. 출력 경로에는 기존 원본이나 이전 비교 파일을 사용하지 않는다.
+
+wide와 rest에 실제 원본이 나뉘어 있을 때는 같은 paired-cameras.json으로 변경 전후를 각각 high, STILL=1로 렌더링한 다음 아래 명령을 실행한다.
+
+```sh
+node tools/streetview/paired-views.cjs --compare /tmp/photo-before /tmp/photo-after
+```
+
+13개 원본을 임시 디렉터리의 심볼릭 링크로 묶어 기존 compare-district-runs.py에 전달한다. 심볼릭 링크를 만들 수 있고 Python에 Pillow와 NumPy가 설치된 환경이 필요하다. 원본은 복사하거나 수정하지 않는다. 시점 누락, 중복, 추정 카메라, 다른 해상도(게임 기준 960×540), 카메라 불일치가 있으면 전체 비교를 실패 처리한다. 출력의 views에는 시점마다 before, after, changes와 증가한 지표 목록 worse가 있다. 서로 다른 단위의 세 지표는 합산하지 않는다. 카메라 일치는 촬영 높이의 정확성이나 가림 검토를 보증하지 않는다.

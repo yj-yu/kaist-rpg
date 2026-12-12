@@ -126,6 +126,29 @@ class RodeoComparison(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "resolution"):
             paired(self.captures, revised, self.refs)
 
+    def test_fixed_panel_keeps_all_views_and_both_directions(self):
+        paired = runpy.run_path(str(SCRIPT.with_name("compare-district-runs.py")))["paired"]
+        revised = self.captures.parent / "revised"
+        revised.mkdir()
+        shots = [dict(self.shot, name=f"view-{i}") for i in range(13)]
+        for folder in (self.captures, revised, self.refs):
+            self.write(folder, shots)
+            for i, shot in enumerate(shots):
+                image = Image.new("RGB", (960, 540))
+                x = 540 if i == 3 and folder == revised else 480
+                image.paste("white", (x, 0, 960, 540))
+                image.save(folder / (shot["name"]+".jpg"), quality=100)
+        report = paired(self.captures, revised, self.refs, fixed_panel=True)
+        self.assertEqual(len(report["views"]), 13)
+        self.assertEqual(report["views"][0]["name"], "view-3")
+        self.assertEqual(report["views"][0]["before"]["different_pixels"], 0)
+        self.assertEqual(set(report["views"][0]["worse"]), {
+            "srgb_mae_8bit", "unmatched_photo_edge_fraction", "unmatched_game_edge_fraction"})
+        for folder in (self.captures, revised, self.refs):
+            self.write(folder, shots[:-1])
+        with self.assertRaisesRegex(ValueError, "13 views"):
+            paired(self.captures, revised, self.refs, fixed_panel=True)
+
     def test_bad_manifest(self):
         for shots in [[self.shot, self.shot], [dict(self.shot, name="../escape")], [dict(self.shot, pano="")]]:
             self.write(self.captures, shots)
