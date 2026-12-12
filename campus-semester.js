@@ -63,6 +63,7 @@
     terminal: { ev: "terminalBye", pts: 10, ic: "🧳", n: ["터미널 배웅", "Terminal send-offs"] },
     sundayfc: { ev: "sundayFC", pts: 10, ic: "⚽", n: ["조기축구 승부차기", "Sunday football shootout"] },
     pickup: { ev: "pickup", pts: 10, ic: "🌙", n: ["막차 놓친 친구", "Late-night pickups"] },
+    taste: { ev: "taste", pts: 6, ic: "🍲", n: ["대전의 맛 도장", "Daejeon taste stamps"] },
     seollal: { ev: "seollal", pts: 10, ic: "🧧", n: ["설날 윷놀이", "New Year yut nori"] },
     examcare: { ev: "examCare", pts: 5, ic: "🍙", n: ["시험 전날 야식", "Exam-eve snacks"] },
     doublebook: { ev: "doubleBook", pts: 5, ic: "📆", n: ["겹친 약속 풀기", "Double-booked evenings"] },

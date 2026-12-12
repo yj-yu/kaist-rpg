@@ -67,6 +67,7 @@
       const sfcj = K.sundayFC?.state; if (sfcj?.n) out.push(["⚽", L("관평 조기축구", "Gwanpyeong Sunday football"), L(`${sfcj.n}경기 ${sfcj.w}승${sfcj.member ? ", 정식 회원" : ""}`, `${sfcj.n} matches, ${sfcj.w} wins${sfcj.member ? ", full member" : ""}`), null]);
       const fsnj = K.firstSnow?.state; if (fsnj?.n) out.push(["❄️", L("첫눈 약속", "First-snow promise"), L(`${fsnj.n}번`, `${fsnj.n} times`), null]);
       const pkpj = K.pickup?.state; if (pkpj?.fetched) out.push(["🌙", L("막차 놓친 친구 데리러 가기", "Late-night pickups"), L(`${pkpj.fetched}번`, `${pkpj.fetched} times`), null]);
+      const tstj = K.tastes?.state; if (tstj && Object.keys(tstj.got || {}).length) out.push(["🍲", L("대전의 맛 도장", "Daejeon taste stamps"), L(`${Object.keys(tstj.got).length}/8`, `${Object.keys(tstj.got).length}/8`), null]);
       const sllj = K.seollal?.state; if (sllj?.n) out.push(["🧧", L("설날 윷놀이", "New Year yut nori"), L(`${sllj.n}판, ${sllj.wins}승`, `${sllj.n} games, ${sllj.wins} wins`), null]);
       const ecrj = K.examCare?.state; if (ecrj?.n) out.push(["🍙", L("시험 전날 야식", "Exam-eve snacks"), L(`${ecrj.n}번`, `${ecrj.n} times`), null]);
       const dbkj = K.doubleBook?.state; if (dbkj?.n) out.push(["📆", L("겹친 약속", "Double bookings"), L(`${dbkj.n}번, 셋이 논 날 ${dbkj.both}`, `${dbkj.n} times, ${dbkj.both} as a trio`), null]);
