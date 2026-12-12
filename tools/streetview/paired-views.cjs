@@ -47,6 +47,20 @@ function panel(targets,files,estimate=false){
   });
   return {shots};
 }
+// Extra game-only views for thresholds and street furniture below the
+// fixed cameras. Keep all 13 original estimates in their original order.
+function walkPanel(targets){
+  const {shots}=panel(targets,new Map(),true);
+  const byId=new Map(shots.map(s=>[s.osm,s]));
+  const walks=['99e0ecdc-239d-46f2-9a00-85344c6da5b3',1531059559,484476107,
+    '04ebc37c-99b8-4416-949f-3dbc96a1bf41',492168258,'83ecfb6b-bd25-44fd-997b-965b57a46362'];
+  for(const id of walks){
+    const s=byId.get(id);
+    if(!s)throw Error('Missing walking view '+id);
+    shots.push({...s,name:s.name+'-walk',eye:1.62,pitch:-9});
+  }
+  return {shots};
+}
 // Use the existing paired scorer on a private, short-lived set of links.
 // No images are copied and neither source directory is written to.
 function withReferences(shots,files,run){
@@ -89,8 +103,9 @@ if(require.main===module){
     if(child.error)throw child.error;
     process.exitCode=child.status??1;
   }else{
-    const result=panel(targets,data.files,args.includes('--estimate'));
+    if(args.includes('--walk')&&!args.includes('--estimate'))throw Error('--walk requires --estimate');
+    const result=args.includes('--walk') ? walkPanel(targets) : panel(targets,data.files,args.includes('--estimate'));
     process.stdout.write(JSON.stringify(result)+'\n');
   }
 }
-module.exports={inventory,panel,cohorts,withReferences,verifyRenders};
+module.exports={inventory,panel,walkPanel,cohorts,withReferences,verifyRenders};

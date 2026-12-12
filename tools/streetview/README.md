@@ -72,3 +72,10 @@ node tools/streetview/paired-views.cjs --compare /tmp/photo-before /tmp/photo-af
 ```
 
 13개 원본을 임시 디렉터리의 심볼릭 링크로 묶어 기존 compare-district-runs.py에 전달한다. 심볼릭 링크를 만들 수 있고 Python에 Pillow와 NumPy가 설치된 환경이 필요하다. 원본은 복사하거나 수정하지 않는다. 시점 누락, 중복, 추정 카메라, 다른 해상도(게임 기준 960×540), 카메라 불일치가 있으면 전체 비교를 실패 처리한다. 출력의 views에는 시점마다 before, after, changes와 증가한 지표 목록 worse가 있다. 서로 다른 단위의 세 지표는 합산하지 않는다. 카메라 일치는 촬영 높이의 정확성이나 가림 검토를 보증하지 않는다.
+
+문턱과 노면을 확인할 때는 다음 명령으로 기존 추정 시점 13개 뒤에 보행 시점 6개를 붙인다. 보행 시점은 눈높이 1.62m, 상하 각도 -9도이며 별도 집계한다. 이 19개 모두 게임 화면 간 회귀 검사 전용이다.
+
+```sh
+node tools/streetview/paired-views.cjs --estimate --walk > /tmp/street-walk.json
+GFX=high STILL=1 NAVER_VIEWS=/tmp/street-walk.json node tests/run.js tests/district-survey-views.js /tmp/street-walk-before
+```

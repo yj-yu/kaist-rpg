@@ -82,3 +82,16 @@ test('a fresh remaining run can start without wide and a durable index fills mis
   fs.unlinkSync(path.join(dir,'summary.json'));
   assert.equal(inventory(root,targets).union,1);
 });
+
+test('supplementary low-angle street views cannot replace any fixed frame',()=>{
+  const {walkPanel}=require('../tools/streetview/paired-views.cjs');
+  const {shots}=walkPanel(targets);
+  const fixed=panel(targets,new Map(),true).shots;
+  assert.deepEqual(shots.slice(0,13),fixed);
+  assert.equal(new Set(shots.map(s=>s.name)).size,19);
+  for(const s of shots.slice(13)){
+    const parent=fixed.find(f=>f.osm===s.osm);
+    assert.deepEqual(s,{...parent,name:parent.name+'-walk',eye:1.62,pitch:-9});
+    assert(!s.pano && s.excludeFromVerifiedComparison);
+  }
+});
