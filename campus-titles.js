@@ -137,6 +137,7 @@
     ["buddy1", "u", ["버스 과외 선생님", "Bus Tutor"], ["버스에서 만난 윤서의 시험을 끝까지 응원하기", "See Yunseo from the bus all the way through their exam"], "buddyDone", 1],
     ["mural1", "u", ["골목 화가", "Alley Painter"], ["언덕 골목 벽화를 주민들과 다시 칠하기", "Repaint the hillside alley mural with the neighbors"], "muralDone", 1],
     ["otter1", "u", ["수달 지킴이", "Otter Keeper"], ["갑천 수달 가족을 세고 산책로 조명을 바꾸기", "Count the Gapcheon otter family and change the path lights"], "otterSaved", 1],
+    ["story1", "u", ["그림책 이야기꾼", "Picture-Book Storyteller"], ["작은도서관에서 아이들에게 그림책 읽어 주기", "Read a picture book to the kids at the little library"], "storytimeDone", 1],
     ["studio1", "u", ["공방 지킴이", "Studio Keeper"], ["전시회로 가양 도자기 공방 살리기", "Save the Gayang pottery studio with a show"], "studioSaved", 1],
     ["bookshop1", "u", ["책방 지킴이", "Bookshop Keeper"], ["낭독의 밤으로 은행동 헌책방을 1년 더 열게 하기", "Keep the Eunhaeng-dong bookshop open another year with a reading night"], "bookshopSaved", 1],
     ["kimjang1", "c", ["시장 손맛", "Market Hands"], ["노은 시장 품앗이를 한 번도 안 틀리고 끝내기", "Finish a Noeun market kimchi session without a mistake"], "kimjangPerfect", 1],
@@ -315,6 +316,7 @@
     K.on("brush", e => { if (e?.n >= 5) bump("brushSeal"); });
     K.on("studioDone", () => bump("studioSaved"));
     K.on("otterDone", () => bump("otterSaved"));
+    K.on("storytimeDone", () => bump("storytimeDone"));
     K.on("muralDone", () => bump("muralDone"));
     K.on("busBuddy", e => { if (e?.done) bump("buddyDone"); });
     K.on("bookshopDone", e => { if (e?.saved) bump("bookshopSaved"); });
