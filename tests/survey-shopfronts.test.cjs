@@ -37,7 +37,7 @@ test("Surveyed storefronts preserve separate tenants and residential entries",()
     [id,["OLIVE","YOUNG"]],["addr-3020012200104100012009070",["baskin","BR","robbins"]],
     ["addr-3020012200104220005010918",["크라운","호프"]],
     ["addr-3020012200104060001010898",["우:가"]],
-    ["addr-3020012200103930000009267",["RIM STUDY"]],
+    ["addr-3020012200103930000009267",["RIM STUDY","HAND","DRIP"]],
     [476615327,["정통중화요리","왕 비 성","23"]],
     [476615325,["웨 스 턴","Margarita","Set Menus"]],
     [484476109,["엉클 부대찌개","곱창기획","26"]],
@@ -50,7 +50,11 @@ test("Surveyed storefronts preserve separate tenants and residential entries",()
     const noop=()=>{};
     spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
       groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,face:noop,box:noop,cylinder:noop,
-      sign:s=>printed.push(s),display:(p,s)=>displayed.push(s),glazing:noop,shopGlass:noop});
+      sign(s,x,y,z,w,h,colors){
+        printed.push(s);
+        if(["정통중화요리","왕 비 성","웨 스 턴","Margarita","Set Menus"].includes(s))
+          assert.equal(colors.paper,null,s+" should use the underlying fascia");
+      },display:(p,s)=>displayed.push(s),glazing:noop,shopGlass:noop});
     for(const label of labels)assert(printed.includes(label),label);
     if(key===476612796||key==='addr-3020012200104060001010898')assert.equal(displayed.length,0);
     else assert(displayed.length>0,String(key));
