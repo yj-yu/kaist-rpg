@@ -1935,8 +1935,11 @@ async function checkSeatAnimation(source){
    const bytes=fs.readFileSync(path.join(root,"avatar-assets","anims-"+body+".glb"));
    const base=await new Promise((resolve,reject)=>new T.GLTFLoader().parse(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),"",resolve,reject));
    for(const clip of ["Interact","Idle"]){
-    const make=()=>{const model=base.scene.clone(true),wrapper=new T.Group(),bones={};wrapper.add(model);model.traverse(o=>bones[o.name]=o);const mixer=new T.AnimationMixer(model);mixer.clipAction(base.animations.find(c=>c.name===clip)).play();return {wrapper,bones,mixer};};
+    const make=()=>{const model=base.scene.clone(true),wrapper=new T.Group(),bones={};wrapper.add(model);model.traverse(o=>bones[o.name]=o);const mixer=new T.AnimationMixer(model);mixer.clipAction(base.animations.find(c=>c.name===clip)).play();const legRig=Object.fromEntries(["L","R"].map(side=>[side,{u:bones["UpperLeg"+side],l:bones["LowerLeg"+side],f:bones["Foot"+side]}]));return {wrapper,bones,mixer,legRig};};
     const inst=make(),ref=make();
+    const footRelative=rig=>{rig.wrapper.updateMatrixWorld(true);return ["L","R"].map(side=>{const {l,f}=rig.legRig[side];return new T.Matrix4().copy(l.matrixWorld).invert().multiply(f.matrixWorld);});};
+    // Decomposing the slightly nonuniform authored scale can introduce tiny shear error.
+    const compareFeet=(expected,label)=>{const actual=footRelative(inst);for(let j=0;j<2;j++){const d=Math.max(...actual[j].elements.map((v,i)=>Math.abs(v-expected[j].elements[i])));assert(d<1e-4,body+"/"+clip+" "+label+" foot/shin separation "+d);checks++;}};
     const compare=label=>{for(const name of names){
      const q=inst.bones[name].quaternion.toArray(),r=ref.bones[name].quaternion.toArray();
      const d=Math.min(q.reduce((s,v,i)=>s+(v-r[i])**2,0),q.reduce((s,v,i)=>s+(v+r[i])**2,0));
@@ -1945,9 +1948,10 @@ async function checkSeatAnimation(source){
     for(let i=0;i<150;i++){
      const dt=i%17===0?0:1/60,amount=i<120?1:i<135?.4:0;
      tick(inst,dt);ref.mixer.update(dt);compare("base "+i);
-     sit(inst,amount);const saved=names.map(name=>ref.bones[name].quaternion.clone());
+     const expected=footRelative(ref);compareFeet(expected,"base "+i);
+     sit(inst,amount);compareFeet(expected,"seat "+i);const saved=names.map(name=>ref.bones[name].quaternion.clone());
      if(amount>.01){ref.wrapper.updateMatrixWorld(true);for(const side of ["L","R"]){bend(ref.bones["UpperLeg"+side],-1.5*amount,ref);bend(ref.bones["LowerLeg"+side],1.55*amount,ref);}}
-     compare("seat "+i);sit(inst,amount);compare("repeat "+i);
+     compare("seat "+i);sit(inst,amount);compare("repeat "+i);compareFeet(expected,"repeat "+i);
      names.forEach((name,j)=>ref.bones[name].quaternion.copy(saved[j]));
     }
    }

@@ -704,15 +704,21 @@
  function restoreSeat(inst){
   const pose=inst.seatPose;if(!pose?.active)return;
   for(const [bone,q] of pose.bones)bone.quaternion.copy(q);
+  for(const foot of pose.feet||[]){foot.f.position.copy(foot.pos);foot.f.quaternion.copy(foot.q);}
   pose.active=false;
  }
  function sit(inst,s){
   restoreSeat(inst);
   if(s<=.01)return;inst.wrapper.updateMatrixWorld(true);
-  const pose=inst.seatPose??={active:false,bones:["UpperLegL","LowerLegL","UpperLegR","LowerLegR"].map(name=>inst.bones[name]).filter(Boolean).map(bone=>[bone,new T.Quaternion()])};
+  const pose=inst.seatPose??={active:false,bones:["UpperLegL","LowerLegL","UpperLegR","LowerLegR"].map(name=>inst.bones[name]).filter(Boolean).map(bone=>[bone,new T.Quaternion()]),
+   feet:inst.legRig?["L","R"].map(side=>{const {l,f}=inst.legRig[side];return {l,f,pos:new T.Vector3(),q:new T.Quaternion(),relative:new T.Matrix4(),local:new T.Matrix4(),scale:new T.Vector3()};}):[]};
   for(const [bone,q] of pose.bones)q.copy(bone.quaternion);
+  // The authored foot bones are separate root targets, not children of the shins.
+  // Preserve their sampled transform relative to the shin as the knees bend.
+  for(const foot of pose.feet){const {l,f}=foot;foot.pos.copy(f.position);foot.q.copy(f.quaternion);foot.relative.copy(l.matrixWorld).invert().multiply(f.matrixWorld);}
   pose.active=true;
   for(const side of ["L","R"]){bend(inst.bones["UpperLeg"+side],-1.5*s,inst);bend(inst.bones["LowerLeg"+side],1.55*s,inst);}
+  for(const foot of pose.feet){const {l,f}=foot;foot.local.copy(f.parent.matrixWorld).invert().multiply(l.matrixWorld).multiply(foot.relative);foot.local.decompose(f.position,f.quaternion,foot.scale);f.quaternion.normalize();f.updateMatrixWorld(true);}
  }
  // 이 리그의 발 뼈(FootL/R)는 다리 사슬이 아니라 Root에 바로 붙은 목표점이라, 허벅지만 돌리면 발과 정강이가 떨어진다.
  // 그래서 발 목표를 엉덩이 기준 앞뒤로 늘리고, 허벅지와 정강이를 두 뼈 IK로 그 발에 다시 맞춘다.
