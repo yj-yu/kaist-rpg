@@ -3,7 +3,7 @@ module.exports = async ({ browser, base, out }) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error") errs.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); } catch (_) {} });
-  await page.goto(base + "index.html?gfx=low", { waitUntil: "commit" });
+  await page.goto(base + "index.html?gfx=low&meetup=0&dropby=0", { waitUntil: "commit" });
   await page.waitForFunction(() => window.KRPG && KRPG.askway && KRPG.specials?.ready && KRPG.combat?.pedestrians?.length, null, { timeout: 90000 });
   await page.waitForTimeout(3000);
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
