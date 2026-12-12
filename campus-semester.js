@@ -54,6 +54,7 @@
     baseball: { ev: "baseball", pts: 20, ic: "⚾", n: ["야구 직관", "Ballpark visits"] },
     cats: { ev: "catPet", pts: 4, ic: "🐈", n: ["급식소 고양이 쓰다듬기", "Petting station cats"] },
     surprise: { ev: "surpriseParty", pts: 25, ic: "🎉", n: ["깜짝 생일 파티", "Surprise parties"] },
+    cityrace: { ev: "cityRace", pts: 5, ic: "🏁", n: ["한결과 시내 경주", "City races with Hangyeol"] },
     bakejob: { ev: "bakeryJob", pts: 5, ic: "🧑‍🍳", n: ["빵집 아침 알바", "Bakery morning shifts"] },
     driver: { ev: "busDriverDone", pts: 40, ic: "🚌", n: ["오 기사님의 마지막 운행", "Driver Oh's last shift"] },
     sick: { ev: "sickVisit", pts: 6, ic: "🤒", n: ["병문안", "Sick visits"] },

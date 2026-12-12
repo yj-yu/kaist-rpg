@@ -41,6 +41,7 @@
     on("cupid", e => e.ok ? ["💘", `${K.specials?.info?.(e.a)?.name || "친구"}, ${K.specials?.info?.(e.b)?.name || "친구"} 둘을 이어 줬다.`, `Matched ${K.specials?.info?.(e.a)?.name || "a friend"} and ${K.specials?.info?.(e.b)?.name || "a friend"}.`] : null);
     on("plantGift", e => ["🌻", `직접 키운 해바라기를 ${K.specials?.info?.(e.id)?.name || "친구"}에게 선물했다.`, `Gave home-grown sunflowers to ${K.specials?.info?.(e.id)?.name || "a friend"}.`]);
     on("gukbapDone", e => ["🍲", e.score >= 3 ? "역전 국밥집 앞에 줄이 섰다. 사장님이 울었다." : "역전 국밥집에 단골이 돌아오기 시작했다.", e.score >= 3 ? "A line formed outside the station soup shop. The owner cried." : "Regulars started coming back to the station soup shop."]);
+    on("cityRace", e => e.win && !e.taxi ? ["🏁", "대중교통만으로 한결보다 먼저 시내에 도착했다.", "Beat Hangyeol across town on public transit alone."] : null);
     on("busDriverDone", () => ["🚌", "오 기사님의 마지막 운행에 롤링페이퍼를 건넸다.", "Gave Driver Oh a rolling paper on his last shift."]);
     on("lastBus", e => e.how === "crash" ? ["🏠", "막차를 놓쳐 이사 간 친구 집에서 하룻밤 잤다.", "Missed the last bus and crashed at a friend's new place."] : null);
     on("filmDone", e => ["🎞️", "서른 해 묵은 필름을 현상해 그때와 지금 앨범을 만들어 드렸다.", "Developed a thirty-year-old film and made a then-and-now album."]);
