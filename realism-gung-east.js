@@ -1291,7 +1291,7 @@
     custom:true,style:'stone',floors:4,height:13.97,wall:'#b6b1ac',glass:'#47656a',
     detail(c){
       const edges=kit.edges(c),e=edges.find(edge=>compass(c,edge)==='W');
-      const G=4.13,wall='#bab5b2',stone='#928a81',panel='#476e6c';
+      const G=4.13,wall='#c8c6c4',stone='#a59d97',panel='#456665';
       const P=(f,y,d)=>e.at(V(e,f),y,d);
       // First storey uses the full footprint. Pull the tower off the ramp.
       for(const edge of edges)if(edge!==e)edge.quad(0,edge.len,0,G,0,wall,'stone');
@@ -1328,7 +1328,7 @@
       c.face([P(.135,3.04,0),P(.474,3.04,0),P(.474,3.04,-4.3),P(.135,3.04,-4.3)],'#63605d','stone');
       for(let j=0;j<9;j++)block(e,V(e,.54),j*.18,-j*.25,.99,.18,.26,'#66625d','stone');
       e.quad(V(e,.605),L,0,G,-2.3,'#343333','paint');
-      storefront(e,0,V(e,.605),G,{name:'삼천리자전거',paper:'#e2dbd9',ink:'#33323a',fh:1.07,ts:.54,door:'l'});
+      storefront(e,0,V(e,.605),G,{name:'삼천리자전거',paper:'#e8e4eb',ink:'#33323a',fh:1.07,ts:.54,door:'l'});
       for(const f of [.13,.475,.605,.81,.989])block(e,V(e,f),0,.16,.22,G,.22,stone,'stone');
       band(e,.132,.602,3.07,1.03,'플라워디자인학원',panel,'#f3f3ea',.31,.34,.67);
       band(e,.613,.995,6.35,1.12,'플라워디자인학원','#385758','#f2f1ec',.27,.29,.68);
@@ -1338,6 +1338,49 @@
       for(let i=-2;i<=2;i++)block(e,V(e,.37+i*.07),G,.28,.056,2.33-.69*Math.abs(i),.07,'#48494b');
       band(e,.21,.53,4.86,.075,'','#45494b',null,.3,.08);
       band(e,.82,.986,.34,.81,'자 전 거','#dce2e4','#33333c',.07,.1);
+      // Van parked in the garage. Hidden body length and setback inferred.
+      const van=V(e,.305);
+      // Sloping hood, windscreen, roof and bumper share a tapered profile.
+      const rows=[[.16,.81,-.83],[.29,.91,-.73],[.78,.94,-.72],[1.03,.92,-.93],
+        [1.76,.78,-1.39],[1.88,.73,-1.55]];
+      const front=(i,k)=>e.at(van+k*rows[i][1],rows[i][0],rows[i][2]);
+      for(let i=0;i<5;i++){
+        c.face([front(i,-1),front(i,1),front(i+1,1),front(i+1,-1)],
+          ['#383637','#929398','#a1abba','#34445b','#8996aa'][i],'metal');
+        for(const k of [-1,1]){
+          const back=j=>e.at(van+k*rows[j][1],rows[j][0],-3.81);
+          c.face([front(i,k),front(i+1,k),back(i+1),back(i)],i===3?'#323c49':'#79818c','metal');
+        }
+      }
+      c.face([front(5,-1),front(5,1),e.at(van+.73,1.88,-3.81),e.at(van-.73,1.88,-3.81)],'#a4aeb6','metal');
+      for(const k of [-1,1]){
+        block(e,van+k*.79,0,-.94,.27,.52,.49,'#292728');
+        block(e,van+k*.7,.65,-.69,.39,.13,.08,'#dbd3bc');
+        block(e,van+k*1.01,1.21,-1.04,.24,.14,.17,'#57585b');
+        const pillar=(j,f)=>front(j,k*f);
+        c.face([pillar(3,.94),pillar(3,1),pillar(4,1),pillar(4,.94)].map(p=>[p[0]+.01*e.n[0],p[1],p[2]+.01*e.n[1]]),'#858998','metal');
+      }
+      for(const y of [.37,.47,.57,.67])e.quad(van-.45,van+.45,y,y+.06,-.71,'#323338','metal');
+      e.quad(van-.21,van+.21,.3,.39,-.69,'#c1c0b7','metal');
+      // Bicycle displayed in the right-hand window. Frame geometry,
+      // wheel size and depth of the display are estimates.
+      const cx=V(e,.9),cy=1.83;
+      const tube=(u,y,v,h,r,col)=>{
+        const length=Math.hypot(u-v,y-h),dx=(y-h)*r/length,dy=(v-u)*r/length;
+        c.face([e.at(cx+u-dx,cy+y-dy,.103),e.at(cx+v-dx,cy+h-dy,.103),
+          e.at(cx+v+dx,cy+h+dy,.103),e.at(cx+u+dx,cy+y+dy,.103)],col,'metal');
+      };
+      for(const m of [-.52,.52])for(let j=0;j<16;j++){
+        const a=j*Math.PI/8,b=a+Math.PI/8;
+        tube(m+.31*Math.cos(a),.31*Math.sin(a),m+.31*Math.cos(b),.31*Math.sin(b),.022,'#bcb7ad');
+      }
+      for(const [u,y,v,h] of [[-.52,0,-.32,.46],[-.32,.46,.26,.35],[.26,.35,.52,0],
+        [.52,0,.02,0],[.02,0,-.32,.39],[.02,0,.3,.5],[.18,.5,.37,.5],[-.32,.46,-.21,.51]])
+        tube(u,y,v,h,.022,'#e7dfcd');
+      band(e,.825,.98,.97,.15,'자전거 전문점','#d2d4da','#813335',.113,.025);
+      band(e,.966,.999,2.46,.23,'10','#30416d','#eeeef3',.18,.04);
+      // Ground-ray estimate of the small deciduous tree to the left of the ramp.
+      kit.streetTree(e,e.len-.61,3.22,5.35,1.46,.57);
       vtext(e,'삼천리자전거',V(e,.97),3.8,7.01,.63,'#44383b','#f0dfdc',.83,.16);
     }
   };
