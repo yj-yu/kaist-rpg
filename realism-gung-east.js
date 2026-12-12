@@ -1459,6 +1459,14 @@
       band(e,.82,.986,.34,.81,'자 전 거','#dce2e4','#33333c',.07,.1);
       // Van parked in the garage. Hidden body length and setback inferred.
       const van=V(e,.305);
+      // Return the floor into the recessed garage, with contact shade
+      // under the van and an inset strip drain across the threshold.
+      const floor=(a,b,d0,d1,y,col)=>c.face([e.at(a,y,d0),e.at(b,y,d0),
+        e.at(b,y,d1),e.at(a,y,d1)],col,'stone');
+      floor(L,R,-4.3,0,.012,'#96908b');
+      floor(van-.96,van+.96,-3.8,-.8,.021,'#433f3d');
+      floor(L,R,-.22,-.065,.024,'#484948');
+      for(let u=L+.04;u<R-.04;u+=.12)floor(u,u+.031,-.21,-.075,.03,'#969897');
       // Sloping hood, windscreen, roof and bumper share a tapered profile.
       const rows=[[.16,.81,-.83],[.29,.91,-.73],[.78,.94,-.72],[1.03,.92,-.93],
         [1.76,.78,-1.39],[1.88,.73,-1.55]];
@@ -1484,18 +1492,25 @@
       // Bicycle displayed in the right-hand window. Frame geometry,
       // wheel size and depth of the display are estimates.
       const cx=V(e,.9),cy=1.83;
-      const tube=(u,y,v,h,r,col)=>{
+      const tube=(u,y,v,h,r,col,d=.103)=>{
         const length=Math.hypot(u-v,y-h),dx=(y-h)*r/length,dy=(v-u)*r/length;
-        c.face([e.at(cx+u-dx,cy+y-dy,.103),e.at(cx+v-dx,cy+h-dy,.103),
-          e.at(cx+v+dx,cy+h+dy,.103),e.at(cx+u+dx,cy+y+dy,.103)],col,'metal');
+        c.face([e.at(cx+u-dx,cy+y-dy,d),e.at(cx+v-dx,cy+h-dy,d),
+          e.at(cx+v+dx,cy+h+dy,d),e.at(cx+u+dx,cy+y+dy,d)],col,'metal');
       };
       for(const m of [-.52,.52])for(let j=0;j<16;j++){
         const a=j*Math.PI/8,b=a+Math.PI/8;
-        tube(m+.31*Math.cos(a),.31*Math.sin(a),m+.31*Math.cos(b),.31*Math.sin(b),.022,'#bcb7ad');
+        const spoke=(r,t)=>[m+r*Math.cos(t),r*Math.sin(t)];
+        tube(...spoke(.31,a),...spoke(.31,b),.024,'#29292a',.096);
+        tube(...spoke(.287,a),...spoke(.287,b),.009,'#c8c8c2',.101);
+        if(j%2===0)tube(m,0,...spoke(.287,a),.005,'#a3a6a6',.094);
       }
       for(const [u,y,v,h] of [[-.52,0,-.32,.46],[-.32,.46,.26,.35],[.26,.35,.52,0],
         [.52,0,.02,0],[.02,0,-.32,.39],[.02,0,.3,.5],[.18,.5,.37,.5],[-.32,.46,-.21,.51]])
         tube(u,y,v,h,.022,'#e7dfcd');
+      tube(.02,0,.11,-.105,.014,'#bebdbc',.112);
+      tube(.065,-.105,.158,-.105,.013,'#363739',.116);
+      tube(.16,.51,.37,.51,.035,'#262428',.112);
+      tube(-.32,.46,-.41,.51,.019,'#373737',.111);
       band(e,.825,.98,.97,.15,'자전거 전문점','#d2d4da','#813335',.113,.025);
       band(e,.966,.999,2.46,.23,'10','#30416d','#eeeef3',.18,.04);
       // Ground-ray estimate of the small deciduous tree to the left of the ramp.
