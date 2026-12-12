@@ -11,11 +11,17 @@ window.KRPG.onBuilt(K => {
   const clear = (x, z) => P.free(K, x, z) && !K.roadAt(x, z);
   const bags = [], pots = [], solids = [];
   const BAG = ["#f4f1e6", "#eef0f2", "#f3e9b8", "#e6eef6", "#f6f6f2"];
+  const bundle = [[0, 0, .32, .5], [.42, .1, .27, .42], [.15, .4, .25, .38]];
   poles.forEach((p, i) => {
     const ax = Math.sin(p.yaw), az = Math.cos(p.yaw), rnd = P.rng(p.x, p.z);
     if (i % 3 === 1) {
       const x = p.x + ax * .9, z = p.z + az * .9;
-      if (clear(x, z)) bags.push({ x, y: P.ground(K, x, z), z, yaw: rnd() * 6.28, scale: .85 + rnd() * .35, color: BAG[Math.floor(rnd() * BAG.length)] });
+      const yaw=rnd()*6.28, scale=.85+rnd()*.35, cos=Math.cos(yaw), sin=Math.sin(yaw);
+      const fits=bundle.every(([u,v,r])=>{
+        const px=x+scale*(cos*u+sin*v), pz=z+scale*(cos*v-sin*u), d=r*scale;
+        return clear(px,pz)&&clear(px+d,pz)&&clear(px-d,pz)&&clear(px,pz+d)&&clear(px,pz-d);
+      });
+      if (fits) bags.push({ x, y: P.ground(K, x, z), z, yaw, scale, color: BAG[Math.floor(rnd() * BAG.length)] });
     }
     if (i % 4 === 2) {
       const x = p.x - ax * 1.6, z = p.z - az * 1.6;
@@ -27,9 +33,18 @@ window.KRPG.onBuilt(K => {
   });
   // 봉투 더미: 묶은 봉투 셋(납작한 공 + 매듭)
   const bagGeo = P.build(add => {
-    for (const [x, z, s, h] of [[0, 0, .32, .5], [.42, .1, .27, .42], [.15, .4, .25, .38]]) {
-      add(new T.SphereGeometry(s, low ? 6 : 8, low ? 4 : 6).scale(1, h / (s * 2), 1).translate(x, h * .5, z), "#ffffff");
-      add(new T.ConeGeometry(.07, .14, 5).translate(x, h + .035, z), "#ffffff");
+    for (const [x, z, s, h] of bundle) {
+      const body=new T.SphereGeometry(s, low ? 6 : 10, low ? 4 : 7);
+      const pos=body.attributes.position;
+      for(let i=0;i<pos.count;i++){
+        const t=pos.getY(i)/s, a=Math.atan2(pos.getZ(i),pos.getX(i));
+        const w=(1-.22*t)*( .92+.055*Math.cos(5*a+z*7+t));
+        pos.setXYZ(i,pos.getX(i)*w,Math.max(0,(t+.84)*h/1.84),pos.getZ(i)*w);
+      }
+      body.computeVertexNormals();
+      add(body.translate(x,0,z), "#ffffff");
+      add(new T.CylinderGeometry(.08,.027,.095,5).translate(x,h+.03,z), "#edeae4");
+      if(!low)add(new T.CylinderGeometry(.044,.043,.029,6).translate(x,h-.014,z),"#969794");
     }
   });
   // 고무 대야 셋: 검정, 빨강 대야와 흙, 잎
