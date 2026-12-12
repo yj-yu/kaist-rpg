@@ -89,6 +89,7 @@
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
+    ["bff1", "u", ["마음을 아는 친구", "Knows Your Heart"], ["절친 여행에서 속마음 세 번 듣기", "Hear a best friend's true feelings on three trips"], "bffDeep", 3],
     ["cityrace1", "u", ["환승의 달인", "Transfer Master"], ["한결과 시내 경주 세 번 이기기", "Beat Hangyeol in three city races"], "raceWin", 3],
     ["bakejob1", "u", ["달빛제과 식구", "Dalbit Bakery Family"], ["빵집 아침 알바 다섯 번", "Work five bakery morning shifts"], "bakeryJob", 5],
     ["driver1", "u", ["기사님의 단골", "The Driver's Regular"], ["오 기사님 이야기 끝내기", "Finish Driver Oh's story"], "driverDone", 1],
@@ -212,6 +213,7 @@
     K.on("gukbapDone", () => bump("gukbap"));
     K.on("patrol", () => bump("patrol"));
     K.on("lostDogFound", () => bump("lostDog"));
+    K.on("bffTrip", e => { if (e?.deep) bump("bffDeep"); });
     K.on("cityRace", e => { if (e?.win) bump("raceWin"); });
     K.on("bakeryJob", () => bump("bakeryJob"));
     K.on("busDriverDone", () => bump("driverDone"));

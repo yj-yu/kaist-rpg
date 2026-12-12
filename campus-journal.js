@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const bfftj = K.bffTrip?.state; if (bfftj?.n) out.push(["💛", L("절친 기념 여행", "Best-friend trips"), L(`${bfftj.n}번`, `${bfftj.n} trips`), null]);
       const crcj = K.cityRace?.state; if (crcj?.n) out.push(["🏁", L("한결과 시내 경주", "City races"), L(`${crcj.n}번, ${crcj.w}승`, `${crcj.w} wins in ${crcj.n}`), null]);
       const bkjbj = K.bakeryJob?.state; if (bkjbj?.shifts) out.push(["🧑‍🍳", L("빵집 아침 알바", "Bakery shifts"), L(`${bkjbj.shifts}번, ${bkjbj.earned.toLocaleString()}원, 최고 ${bkjbj.best}/5`, `${bkjbj.shifts} shifts, ₩${bkjbj.earned.toLocaleString()}, best ${bkjbj.best}/5`), null]);
       const bsdrj = K.busDriver?.state; if (bsdrj?.ch) out.push(["🚌", L("오 기사님", "Driver Oh"), bsdrj.done ? L("마지막 운행까지 함께함", "Rode his last shift") : L(`이야기 ${bsdrj.ch}/5장`, `Chapter ${bsdrj.ch}/5`), null]);
