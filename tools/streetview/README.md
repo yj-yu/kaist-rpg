@@ -47,3 +47,20 @@ node tools/streetview/wall-point.cjs data/raw/shops eoeun-476612796 395 430 735 
 offset과 height의 단위는 m이다. inside는 추정 벽 범위 안에 드는지 표시한다.
 카메라 뒤쪽이거나 평행한 광선이면 null을 반환한다. 카메라 높이와 건물 윤곽은 오차가 있어
 현장 실측으로 취급하지 않는다. 돌출 간판이나 차양은 깊이 차이도 고려한다.
+
+### 동일 시점 13곳 재검사
+
+저장소 루트에서 다음 명령으로 촬영 자료의 상태를 조회한다. wide와 rest의 summary.json에 등록된 대상 중 비어 있지 않은 JPEG가 있는 OSM ID만 합집합에 넣는다. null은 목록을 읽을 수 없는 경우다. 수량만으로 파일의 디코딩, 가림 검토, 개별 복원 또는 검증 성공을 판단하지 않는다.
+
+```sh
+node tools/streetview/paired-views.cjs > /tmp/paired-cameras.json
+```
+
+원본이 빠졌거나 카메라가 중복되면 명령이 실패한다. 성공한 경우에만 NAVER_VIEWS에 출력 파일 경로를 지정한다. 변경 전후 같은 파일을 사용하고 기존 원본과 대조한다. 측정 자료가 없는 환경에서 화면 회귀만 확인하려면 별도 경로에 다음과 같이 저장한다.
+
+```sh
+node tools/streetview/paired-views.cjs --estimate > /tmp/estimated-cameras.json
+GFX=high STILL=1 NAVER_VIEWS=/tmp/estimated-cameras.json node tests/run.js tests/district-survey-views.js /tmp/map-before
+```
+
+추정 화면은 지도 촬영 지점이나 건물 정면의 대체 좌표, 추정 눈높이 2.5m와 수평 화각 100도를 사용한다. 사진 오차를 계산할 수 없도록 이름과 평가 대상 여부를 구분한다. 출력 경로에는 기존 원본이나 이전 비교 파일을 사용하지 않는다.
