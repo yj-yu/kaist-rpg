@@ -73,6 +73,7 @@
     ON("sickVisit", e => e.id, () => "아파 누웠는데 병문안 와 줬다. 감동", () => "Was sick in bed and someone visited. So touched", "🤒");
     ON("pingpong", e => e.id, e => e.win ? "탁구 졌다. 다음엔 안 봐준다" : "탁구 이겼다. 서브 연습한 보람", e => e.win ? "Lost at ping pong. No mercy next time" : "Won at ping pong. Serve practice paid off", "🏓");
     ON("pickup", e => e.how === "fetch" ? e.id : null, () => "막차 놓쳤는데 친구가 데리러 왔다. 평생 갚을게", () => "Missed the last bus and a friend came to get me. I owe you forever", "🌙");
+    ON("pottery", e => e.mate, () => "공방에서 물레 돌렸다. 손톱에 흙 낌. 그래도 재밌다", () => "Tried the pottery wheel. Clay under my nails. Still fun", "🏺"),
     ON("observatory", e => e.mate, e => e.ok ? "천문대에서 별 봤다. 망원경 초점은 친구가 맞춤" : "천문대 갔는데 초점 맞추다 끝남. 그래도 예뻤다", e => e.ok ? "Saw stars at the observatory. A friend nailed the focus" : "Spent the whole time on the focus knob. Still pretty", "🔭"),
     ON("movie", e => e.mate, e => e.liked ? "오늘 본 영화 인생 영화 될 듯" : "영화는 그냥 그랬는데 팝콘은 맛있었다", e => e.liked ? "Today's movie might be my all-time favorite" : "The movie was meh but the popcorn was great", "🎬"),
     ON("blood", e => e.mate, () => "같이 헌혈하고 왔다. 주스 두 잔 마심", () => "Gave blood together. Had two juices", "🩸"),

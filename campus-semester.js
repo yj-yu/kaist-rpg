@@ -63,6 +63,7 @@
     terminal: { ev: "terminalBye", pts: 10, ic: "🧳", n: ["터미널 배웅", "Terminal send-offs"] },
     sundayfc: { ev: "sundayFC", pts: 10, ic: "⚽", n: ["조기축구 승부차기", "Sunday football shootout"] },
     pickup: { ev: "pickup", pts: 10, ic: "🌙", n: ["막차 놓친 친구", "Late-night pickups"] },
+    pottery: { ev: "pottery", pts: 8, ic: "🏺", n: ["도자기 공방", "Pottery studio"] },
     observatory: { ev: "observatory", pts: 8, ic: "🔭", n: ["천문대 관측", "Observatory nights"] },
     movie: { ev: "movie", pts: 6, ic: "🎬", n: ["영화 보기", "Movies"] },
     blood: { ev: "blood", pts: 10, ic: "🩸", n: ["헌혈", "Blood donation"] },

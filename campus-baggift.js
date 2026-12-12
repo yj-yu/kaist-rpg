@@ -14,7 +14,7 @@
   try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { ...S, ...o }; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   // 직접 만들었거나 사람에게 얻은 것(가게에서 산 것보다 마음이 더 간다)
-  const MADE = /^(dish_|bread_|kimchi_jar|haejang|hometown_|walkphoto_|fourcut|brushwork|oldbook|stonebox)/;
+  const MADE = /^(dish_|bread_|kimchi_jar|haejang|hometown_|walkphoto_|fourcut|brushwork|oldbook|stonebox|pottery_)/;
   const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; b.style.color = "#eef2ff"; return b; };
 
