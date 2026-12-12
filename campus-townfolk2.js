@@ -27,7 +27,7 @@
     const fname = id => { const f = folk(id); return f ? L(f.name, f.en) : id; };
     const sname = id => K.specials?.info?.(id)?.name || id;
     const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
-    const placeName = id => { const p = (K.transit?.places?.() || []).find(p => p.id === id); return p ? L(p.label, p.en) : id; };
+    const placeName = id => { const p = (K.transit?.places?.() || []).find(p => p.id === id); return p ? L(p.label, p.en) : K.transit?.nameOf?.(id) || id; };
     // 2막을 열 수 있는 이웃: 부탁 해결, 마음 4 이상
     const ready = id => { const t = TF()?.state; return !!t && t.st?.[id] === 3 && (t.heart?.[id] || 0) >= 4 && !S.st[id] && !!act(id); };
     const pending = id => S.st[id] === 2;

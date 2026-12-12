@@ -40,7 +40,7 @@
     }
     const open = () => { const f = now(), h = K.clock?.hour; return f && h >= 11 && h < 20 ? f : null; };
     const place = id => (K.transit?.places?.() || []).find(p => p.id === id);
-    const placeName = id => { const p = place(id); return p ? L(p.label, p.en) : id; };
+    const placeName = id => { const p = place(id); return p ? L(p.label, p.en) : K.transit?.nameOf?.(id) || id; };
     const key = () => wk() + ":" + fest()[0];
     let near = null, acc = 0;
     K.onFrame(() => {

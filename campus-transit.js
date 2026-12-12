@@ -147,6 +147,8 @@
     (K.miniHooks = K.miniHooks || []).push((g, pos, k) => {
       try { g.fillStyle = "#f6c453"; for (const s of STOPS) { const x = (s.x - pos.x) * k, z = (s.z - pos.z) * k; if (Math.abs(x) < 200 && Math.abs(z) < 200) g.fillRect(x - 2, z - 2, 4, 4); } } catch (e) {}
     });
-    K.transit = { open, ride, nearStop, stops: () => STOPS, places: () => PLACES, load, HOME, get riding() { return riding; }, get state() { return S; } };
+    // 자료를 받기 전에도 동네 이름을 보여 줄 때(목표판 등). 영어는 받기 전엔 id를 다듬어 쓴다.
+    const nameOf = id => { const q = id === "kaist" ? HOME : (PLACES || []).find(p => p.id === id); if (q) return name(q); return L(KO[id] || id, String(id).split("-").map(w => w[0].toUpperCase() + w.slice(1)).join(" ")); };
+    K.transit = { open, ride, nearStop, nameOf, stops: () => STOPS, places: () => PLACES, load, HOME, get riding() { return riding; }, get state() { return S; } };
   });
 })();

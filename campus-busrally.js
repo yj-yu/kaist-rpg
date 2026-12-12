@@ -20,7 +20,7 @@
   K.onBuilt(() => {
     const T = () => K.transit;
     const places = () => T()?.places?.() || [];
-    const pname = id => { const p = places().find(q => q.id === id); return p ? L(p.label || p.n || id, p.en || p.label || id) : id; };
+    const pname = id => { const p = places().find(q => q.id === id); return p ? L(p.label || p.n || id, p.en || p.label || id) : T()?.nameOf?.(id) || id; };
     function today() {
       const ps = places().map(p => p.id).sort(); if (ps.length < 3) return [];
       const d = day(), h = t => { let x = d * 2654435761 >>> 0; for (const c of t) x = Math.imul(x ^ c.charCodeAt(0), 16777619) >>> 0; return x; };

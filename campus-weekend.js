@@ -33,7 +33,7 @@
     const isWeekend = () => { const c = K.clock?.calendar; const w = c ? c.weekday : new Date().getDay(); return w === 0 || w === 6; };
     const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? a : b); };
     const nm = id => K.specials?.info?.(id)?.name || id;
-    const placeName = id => { const p = (K.transit?.places?.() || []).find(p => p.id === id); return p ? L(p.label, p.en) : id; };
+    const placeName = id => { const p = (K.transit?.places?.() || []).find(p => p.id === id); return p ? L(p.label, p.en) : K.transit?.nameOf?.(id) || id; };
     function today() {
       if (!ready || !isWeekend()) return [];
       const met = (K.specials?.list?.() || []).filter(n => n.met && SP[n.id]).map(n => n.id);

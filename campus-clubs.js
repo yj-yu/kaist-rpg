@@ -128,7 +128,7 @@
         dlg.append(box);
       }
     }
-    const placeName = id => { const p = (K.transit?.places?.() || []).find(p => p.id === id); return p ? L(p.label, p.en) : id; };
+    const placeName = id => { const p = (K.transit?.places?.() || []).find(p => p.id === id); return p ? L(p.label, p.en) : K.transit?.nameOf?.(id) || id; };
     async function open() { await load(); if (!dlg) { dlg = el("dialog"); dlg.id = "clubs"; document.body.append(dlg); } render(); if (!dlg.open) dlg.showModal(); }
 
     (K.goalHooks = K.goalHooks || []).push(() => {
