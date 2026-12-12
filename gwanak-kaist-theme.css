@@ -199,3 +199,8 @@ body.gk-goose-cinema #hud *{pointer-events:none!important}
  #hud #hint{max-width:calc(100vw - 320px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));white-space:normal;overflow-wrap:anywhere;text-align:center}
  #hud #hint.gk-goose-hint{max-width:calc(100vw - 320px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px))}
 }
+
+/* Keep ordinary portrait touch hints beside, rather than over, the avatar. */
+@media (max-width:560px) and (min-height:640px) and (orientation:portrait) and (pointer:coarse){
+ #hud #hint:not(.gk-goose-hint){left:calc(8px + env(safe-area-inset-left,0px));transform:none;box-sizing:border-box;max-width:min(180px,calc(50vw - 40px - env(safe-area-inset-left,0px)));padding:6px 10px;font-size:12px;text-align:left;overflow-wrap:anywhere}
+}

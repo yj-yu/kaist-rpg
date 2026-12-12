@@ -2860,8 +2860,34 @@ async function checkLandscapeHint(browser){
  }
 }
 
+async function checkPortraitHint(browser){
+ const path=require("node:path");
+ for(const viewport of [{width:390,height:844},{width:360,height:640},{width:320,height:680},{width:430,height:932}]){
+  const page=await browser.newPage({viewport,hasTouch:true,isMobile:true});
+  try{
+   await page.setContent('<meta name="viewport" content="width=device-width,initial-scale=1"><div id="hud"><div id="hint"></div><div id="stick"></div><button id="b-act">E</button><button id="b-jump">Jump</button><button id="b-punch">Punch</button></div>');
+   for(const name of ["ui.css","gwanak-menus.css","campus-dock.css","gwanak-hud.css","gwanak-quest-tracker.css","gwanak-kaist-theme.css","campus-arcade.css"])await page.addStyleTag({path:path.join(__dirname,"..",name)});
+   for(const message of ["Ⓔ  현대 이언텍 건너기","Ⓔ KAIST International Research and Education Cooperation Building (new) | 🪿 Goose button: ready","Ⓔ  한국과학기술원 국제연구교육협력센터  (처음) | 🪿 거위 버튼: 빙의 가능","A".repeat(120)]){
+    const layout=await page.evaluate(message=>{
+     const h=document.querySelector("#hint");h.textContent=message;
+     const r=h.getBoundingClientRect();
+     const overlap=["#stick","#b-act","#b-jump","#b-punch"].filter(s=>{const q=document.querySelector(s).getBoundingClientRect();return r.left<q.right&&r.right>q.left&&r.top<q.bottom&&r.bottom>q.top;});
+     return {inside:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,clear:r.right<=innerWidth/2-30,overflow:h.scrollWidth>h.clientWidth,overlap};
+    },message);
+    assert.deepEqual(layout,{inside:true,clear:true,overflow:false,overlap:[]},"portrait hint must leave the central avatar and controls clear: "+JSON.stringify(viewport));
+   }
+   const centered=await page.evaluate(()=>{
+    const h=document.querySelector("#hint");h.className="gk-goose-hint";h.textContent="Flock 5/5 | Captured 10\nF recruit / E mission / G return";
+    const r=h.getBoundingClientRect();return Math.abs((r.left+r.right)/2-innerWidth/2)<1;
+   });
+   assert(centered,"the larger goose mission hint keeps its existing central layout");
+  }finally{await page.close();}
+ }
+}
+
 module.exports=async({browser,base,out})=>{
  await checkLandscapeHint(browser);
+ await checkPortraitHint(browser);
  checkFriendRoomIdentity(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
  await checkFriendTravelRetry(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"));
  await checkFriendTravelFailure(require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-friends.js"),"utf8"),require("node:fs").readFileSync(require("node:path").join(__dirname,"../campus-travel.js"),"utf8"));
