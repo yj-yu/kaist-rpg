@@ -308,6 +308,8 @@
               diffuseColor.rgb=mix(diffuseColor.rgb,mix(clay,mortar,sampleRG.g),scanWeight);
               wallRelief=scanWeight*(.0011*sampleRG.r-.0042*sampleRG.g);
             }
+            // Pale pointing remains visible between the darker clay faces.
+            if(finish>1.125) diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.68,.64,.58),amount*.43);
           }else{
             if(finish<2.5 && scanWeight>0.) {
               float grains=texture2D(masonryScan,metres/.90).b-.5;
@@ -423,7 +425,7 @@
     brick:[.57,.24,.82,1], stone:[.62,.22,.82,2], panel:[.66,.21,.82,3],
     ribbon:[.94,.24,.79,3], glass:[.965,.075,.96,0], dorm:[.54,.25,.79,1],
     hall:[.50,.39,.84,2], utility:[.42,.50,.78,3] };
-  const finishes = { paint:0, brick:1, stone:2, panel:3, glass:4, shelteredGlass:4.25, corrugated:5 };
+  const finishes = { paint:0, brick:1, limeJointBrick:1.25, stone:2, panel:3, glass:4, shelteredGlass:4.25, corrugated:5 };
   const survey = window.KAIST_REALISM || {};
   // 캠퍼스 네 구역 다음에 캠퍼스 밖 구역(궁동, 어은동 등)의 건물별 기록을 붙인다. 밖 건물은 "osm:<id>" 키만 쓴다.
   const campusAreas = ["annex","east","north","west"];
