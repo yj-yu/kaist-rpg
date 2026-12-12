@@ -44,6 +44,7 @@
     kimjang: () => { add("energy", -15); add("clean", -10); add("hunger", 20); note("🥬", "시장에서 김치를 담갔다. 손에서 고춧가루 냄새가 난다.", "Made kimchi at the market. My hands smell of chili."); },
     brush: () => add("energy", -4),
     uamTour: () => add("energy", -5),
+    underMall: () => { note("🧭", "지하상가에서 길을 안내했다.", "Guided someone through the underground mall."); },
     storytimeDone: () => { note("🧸", "작은도서관에서 그림책을 읽어 줬다.", "Read a picture book at the little library."); },
     studioDone: () => { note("🏺", "가양 공방 전시회를 열었다.", "Held the Gayang studio show."); },
     bookshopDone: () => { note("📚", "헌책방 낭독의 밤을 열었다.", "Held a reading night at the used bookshop."); },

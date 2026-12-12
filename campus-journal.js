@@ -103,6 +103,7 @@
       const nyj = K.newYear?.state; if (nyj?.n) out.push(["🌅", L("새해 해돋이", "New Year sunrise"), L(`${nyj.n}번, 다짐 지킴 ${nyj.kept}번`, `${nyj.n} times, ${nyj.kept} resolutions kept`), null]);
       const bsbdj = K.busBuddy?.state; if (bsbdj?.step) out.push(["🚌", L("같은 버스 그 사람", "The person on the bus"), bsbdj.done ? L("윤서 합격", "Yunseo passed") : L(`${bsbdj.step}/6장`, `Chapter ${bsbdj.step}/6`), null]);
       const mrlj = K.mural?.state; if (mrlj?.ch) out.push(["🎨", L("골목 벽화", "Alley mural"), mrlj.done ? L("다 칠했다", "Finished") : L(`${mrlj.ch}/4장`, `Chapter ${mrlj.ch}/4`), null]);
+      const umlj = K.underMall?.state; if (umlj?.n) out.push(["🧭", L("지하상가 길 안내", "Underground mall guide"), L(`${umlj.n}명 안내, 안 헤맨 날 ${umlj.perfect}번`, `${umlj.n} guided, ${umlj.perfect} perfect`), null]);
       const sttj = K.storytime?.state; if (sttj?.ch) out.push(["🧸", L("작은도서관 그림책", "Little library storytime"), sttj.done ? L(`다 읽어 줌, 아이들 반응 ${sttj.score}/3`, `Read it all, kids' reaction ${sttj.score}/3`) : L(`${sttj.ch}/4장`, `Chapter ${sttj.ch}/4`), null]);
       const ottj = K.otter?.state; if (ottj?.ch) out.push(["🦦", L("갑천 수달 지킴이", "Gapcheon otter keeper"), ottj.done ? L("수달 가족 셋, 산책로 불빛 낮춤", "Family of three, path lights dimmed") : L(`${ottj.ch}/4장`, `Chapter ${ottj.ch}/4`), null]);
       const brlj = K.bridgeLetters?.state; if (brlj?.step > 0) out.push(["✉️", L("다리 밑 편지", "Bridge letters"), brlj.done ? L("편지 넷을 주인에게 돌려줌", "All four returned") : L(`편지 ${Math.min(4, brlj.step - 1)}/4 찾음`, `${Math.min(4, brlj.step - 1)}/4 found`), null]);
