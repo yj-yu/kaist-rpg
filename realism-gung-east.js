@@ -1138,7 +1138,7 @@
     extra({E:{S:e},G,S}){
       const u=m=>e.len-m;
       for(const y of [G+.16,G+S+.16]){
-        const m=u(9.62);
+        const m=u(9.44);
         block(e,m,y,.034,1.81,2.59,.04,'#625f56');
         e.quad(m-.86,m+.86,y+.055,y+2.54,.052,'#314748','glass');
         block(e,m,y+.64,.087,1.73,.044,.035,'#273436','metal');
@@ -1151,7 +1151,7 @@
       block(e,u(4.69),G,.026,.028,S*2,.03,'#d6c1a0');
       for(const y of [G+3.21,G+6.86])block(e,u(8.08),y,.024,11.3,.027,.025,'#dccfb8');
       block(e,u(2.07),0,.36,.95,G+2*S,.37,'#ede5d2');
-      block(e,u(7.79),3.14,.62,12.32,2.05,.65,'#fffef5');
+      block(e,u(7.79),3.14,.62,12.32,2.05,.65,'#fff8e8');
       // Thin coping and recessed joint visible above the fascia.
       block(e,u(7.79),5.17,.665,12.35,.064,.68,'#beb9aa','metal');
       block(e,u(5.02),3.02,.615,6.7,.10,.62,'#534d44');
@@ -1181,9 +1181,11 @@
       function patch(a,b,z,t,lift,col){
         e.c.face([ground(a,z,lift),ground(a,t,lift),ground(b,t,lift),ground(b,z,lift)],col,'stone');
       }
+      // Shaded threshold, worn concrete farther out. Avoid baking
+      // the parked vehicle or its shadow into the apron.
       for(let i=0;i<6;i++)for(let j=0;j<3;j++)
         patch(1.4+i*2.06,3.46+i*2.06,.04+1.4*j,1.44+1.4*j,.035,
-          ['#827d74','#8c867b','#857f76'][(i+2*j)%3]);
+          j===0?'#645f58':['#77746c','#847f76','#79766e'][(i+2*j)%3]);
       for(const x of [4.47,7.56,10.65,13.68])for(let j=0;j<3;j++)
         patch(x,x+.072,.24+j*1.3,1.54+j*1.3,.055,'#f2e4cc');
       patch(4.55,7.56,2.52,2.6,.058,'#d2ad6d');
@@ -1248,7 +1250,12 @@
     },extra({E:{E:e},G,S}){
       // The pale board continues over the upper bays. The obscured
       // advertising copy and contact numbers are not reconstructed.
-      block(e,V(e,.285),G+S,.23,e.len*.55,S,.24,'#eaeff0');
+      block(e,V(e,.285),G+S,.23,e.len*.55,S,.24,'#f5f9fc');
+      for(const x of [.025,.535])block(e,V(e,x),G+S,.26,.12,S,.065,'#78989c','metal');
+      for(const y of [G+S+.13,G+2*S-.15])
+        block(e,V(e,.285),y,.26,e.len*.53,.06,.07,'#68889b','metal');
+      for(let i=0;i<6;i++)
+        block(e,V(e,.55+i*.006),G+S+.32,.272,.037,2.36,.052,'#5098ba','metal');
       block(e,V(e,.285),G+.03,.35,e.len*.55,.88,.16,'#d18bad');
       for(const x of [.57,.875]){
         block(e,V(e,x),0,.18,.19,G,.21,'#303438','metal');
