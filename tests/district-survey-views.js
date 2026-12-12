@@ -11,16 +11,18 @@ const picks = {
   gung: {"대학로151번길":[1,4,11,15,18],"궁동로":[2,9],"궁동로18번길":[0,10,20],"대학로155번길":[2,11],"농대로":[3,12],"궁동로14번길":[1]},
   eoeun: {"어은로51번길":[2,9,15,17],"어은로57번길":[0],"어은로42번길":[0,8,15],"어은로48번길":[1,7,13],"어은로52번길":[1,8],"어은로58번길":[2,7]}
 };
-const views = [];
-for(const [district,roads] of Object.entries(picks)){
-  let i=0;
-  for(const [road,indices] of Object.entries(roads)) for(const index of indices){
-    const [x,z,bearing,profile,pano,date]=streets[road][index];
-    const name=district+"-"+String(++i).padStart(2,"0");
-    views.push({name,road,x,z,bearing,profile,pano,date,eye:1.75,pitch:Math.atan(.06)*180/Math.PI,fov:51});
+const views = process.env.RODEO==="1"?require("./rodeo-cameras.cjs"):[];
+if(process.env.RODEO!=="1"){
+  for(const [district,roads] of Object.entries(picks)){
+    let i=0;
+    for(const [road,indices] of Object.entries(roads)) for(const index of indices){
+      const [x,z,bearing,profile,pano,date]=streets[road][index];
+      const name=district+"-"+String(++i).padStart(2,"0");
+      views.push({name,road,x,z,bearing,profile,pano,date,eye:1.75,pitch:Math.atan(.06)*180/Math.PI,fov:51});
+    }
   }
+  assert.equal(new Set(views.map(v=>v.pano)).size,30);
 }
-assert.equal(new Set(views.map(v=>v.pano)).size,30);
 module.exports=async ({browser,base,out})=>{
   const gfx=process.env.GFX||"high", only=process.env.ONLY?.split(",");
   const chosen=views.filter(v=>!only||only.includes(v.name));
@@ -30,14 +32,21 @@ module.exports=async ({browser,base,out})=>{
   page.on("pageerror",e=>errors.push(e.message));
   page.on("console",m=>{if(m.type()==="error")errors.push(m.text()+" "+m.location().url);});
   try {
-    await page.addInitScript(()=>localStorage.setItem("kaist.worldLetter.v1","1"));
+    await page.addInitScript(()=>{
+      localStorage.setItem("kaist.worldLetter.v1","1");
+      if(!location.search.includes("still=1"))return;
+      const raf=requestAnimationFrame;
+      window.requestAnimationFrame=cb=>cb.name==="frame"?0:raf(cb);
+    });
     await page.route("https://api.open-meteo.com/**",r=>r.fulfill({json:{current:{weather_code:0,temperature_2m:12}}}));
-    await page.goto(base+"?city=off&play=off&avatar=classic&server=off&gfx="+gfx,{waitUntil:"commit"});
+    await page.goto(base+"?city=off&play=off&avatar=classic&server=off&gfx="+gfx+(process.env.STILL==="1"?"&still=1":""),{waitUntil:"commit"});
     await page.waitForFunction(()=>window.__g?.districtMeshes,null,{timeout:180000});
     assert(await page.evaluate(async()=>{
       const k=__g;
       await k.ground.userData.ready;
       await document.fonts.ready;
+      if(k.tier!=="low" && (!await k.districtPaneReady||!await k.districtSkyReady))throw Error("Street textures missing");
+      if(!(await k.districtPhotosReady).every(Boolean))throw Error("Landmark textures missing");
       return k.districtSurfaceReady;
     }));
     for(const v of chosen){

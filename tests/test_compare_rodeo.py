@@ -1,0 +1,97 @@
+"""Run with python tests/test_compare_rodeo.py. Uses synthetic patterns only."""
+import json
+from pathlib import Path
+import runpy
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from PIL import Image
+
+SCRIPT = Path(__file__).resolve().parents[1] / "tools" / "compare-rodeo.py"
+compare = runpy.run_path(str(SCRIPT))["compare"]
+
+
+class RodeoComparison(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.captures, self.refs = (Path(self.temp.name) / name for name in ("game", "refs"))
+        self.captures.mkdir()
+        self.refs.mkdir()
+        self.shot = dict(name="test-01", pano="P1", bearing=5, eye=1.75, pitch=2, fov=51)
+        self.write(self.captures, [self.shot])
+
+    @staticmethod
+    def write(folder, shots):
+        (folder / "summary.json").write_text(json.dumps({"shots": shots}), encoding="utf-8")
+
+    @staticmethod
+    def pattern(folder, name="test-01", offset=0, width=480, blank=False):
+        image = Image.new("RGB", (width, 270), "black")
+        if not blank:
+            image.paste("white", (width//2+offset, 0, width, 270))
+        image.save(folder / (name+".jpg"), quality=100)
+
+    def test_identical_and_shifted(self):
+        other = dict(self.shot, name="test-02", bearing=42)
+        self.write(self.captures, [self.shot, other])
+        self.write(self.refs, [dict(self.shot, bearing=365), other])
+        for folder in (self.captures, self.refs):
+            self.pattern(folder)
+            self.pattern(folder, "test-02", offset=40 if folder == self.refs else 0)
+        result = compare(self.captures, self.refs)
+        self.assertEqual(result["metadata_matched"], 2)
+        self.assertEqual(result["unique_panoramas_metadata_matched"], 1)
+        shifted, same = result["review"]
+        self.assertEqual(shifted["name"], "test-02")
+        self.assertGreater(shifted["srgb_mae_8bit"], 0)
+        self.assertEqual(shifted["unmatched_photo_edge_fraction"], 1)
+        self.assertEqual(same["unmatched_game_edge_fraction"], 0)
+        self.assertEqual(same["srgb_mae_8bit"], 0)
+
+    def test_missing_and_unverified(self):
+        self.pattern(self.captures)
+        cmd = [sys.executable, str(SCRIPT), str(self.captures), str(self.refs), "--strict"]
+        missing = subprocess.run(cmd, capture_output=True, text=True)
+        self.assertEqual(missing.returncode, 1)
+        self.assertEqual(json.loads(missing.stdout)["skipped"][0]["reason"], "Missing reference")
+        self.pattern(self.refs, blank=True)
+        result = compare(self.captures, self.refs)
+        self.assertEqual(result["metadata_matched"], 0)
+        self.assertEqual(result["review"][0]["pairing"], "filename_only")
+        self.assertIsNone(result["review"][0]["unmatched_photo_edge_fraction"])
+        self.assertEqual(result["review"][0]["unmatched_game_edge_fraction"], 1)
+
+    def test_reverse_views_are_not_evidence(self):
+        self.write(self.captures, [dict(self.shot, excludeFromVerifiedComparison=True)])
+        self.write(self.refs, [self.shot])
+        for folder in (self.captures, self.refs):
+            self.pattern(folder)
+        report = compare(self.captures, self.refs)
+        self.assertEqual(report["eligible"], 0)
+        self.assertEqual(report["metadata_matched"], 0)
+        self.assertEqual(len(report["excluded"]), 1)
+
+    def test_mismatch(self):
+        self.pattern(self.captures)
+        self.pattern(self.refs, width=270)
+        self.assertIn("Aspect", compare(self.captures, self.refs)["skipped"][0]["reason"])
+        self.pattern(self.refs)
+        for field, value in [("pano", "P2"), ("bearing", 20), ("fov", 0), ("pitch", 4), ("eye", 2)]:
+            with self.subTest(field=field):
+                self.write(self.refs, [{**self.shot, field: value}])
+                result = compare(self.captures, self.refs)
+                self.assertEqual(result["compared"], 0)
+                self.assertEqual(len(result["skipped"]), 1)
+
+    def test_bad_manifest(self):
+        for shots in [[self.shot, self.shot], [dict(self.shot, name="../escape")], [dict(self.shot, pano="")]]:
+            self.write(self.captures, shots)
+            with self.assertRaises(ValueError):
+                compare(self.captures, self.refs)
+
+
+if __name__ == "__main__":
+    unittest.main()
