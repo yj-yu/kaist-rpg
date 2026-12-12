@@ -34,7 +34,8 @@ test("Rodeo 19 aligns with the adjacent frontage and leaves the surveyed street 
 test("Surveyed storefronts preserve separate tenants and residential entries",()=>{
   const {gungEast,eoeun}=window.KAIST_REALISM;
   for(const [key,labels] of [
-    [1531059559,["삼천리자전거","플라워디자인학원"]],[484476106,["EAT-TEN","GLAD Eoeun"]],
+    [1531059559,["삼천리자전거","플라워디자인학원","10"]],[484476106,["EAT-TEN","GLAD Eoeun","18"]],
+    [484476105,["SiLab","김치삼겹살","16"]],[484476107,["정직한커피","Roastery Cafe","20"]],
     ["0adf9271-2b52-4120-b460-d6bd5be01c21",["SUBWAY","MAD BURGER","Gong cha","왕건카레"]],
     [id,["OLIVE","YOUNG"]],["addr-3020012200104100012009070",["baskin","BR","robbins"]],
     ["addr-3020012200104220005010918",["크라운","호프"]],
@@ -147,4 +148,30 @@ test("Pruned street trees follow the local pavement and keep stable silhouettes"
   assert(points.flat().every(Number.isFinite));
   assert(Math.abs(Math.min(...points.map(p=>p[1]))-.36)<1e-6);
   assert(Math.max(...points.map(p=>p[1]))<6.5);
+});
+
+test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=>{
+  for(const [osm,left,right,depth] of [[484476106,5.32,8.39,3.3],[484476107,.04,2.72,3.7]]){
+    const spec=window.KAIST_REALISM.eoeun["osm:"+osm];
+    const b=city.b.find(b=>b.osm===osm);
+    const [[x,z],[a,d]]=b.p, length=Math.hypot(x-a,z-d);
+    const local=([u,y,v])=>[((u-a)*(x-a)+(v-d)*(z-d))/length,y,
+      ((u-a)*(z-d)-(v-d)*(x-a))/length];
+    const noop=()=>{},floors=[];
+    spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+      groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
+      sign:noop,display:noop,shopGlass:noop,
+      glazing(x,y,z,w){
+        const [u,,offset]=local([x,y,z]);
+        if(y<2.6 && Math.abs(offset)<.6)assert(u+w/2<=left+.01 || u-w/2>=right-.01);
+      },
+      face(points){
+        assert(points.flat().every(Number.isFinite));
+        if(points.length!==4 || !points.every(p=>p[1]===0))return;
+        const coords=points.map(local);
+        if(Math.abs(coords[0][0]-left)<.001 && Math.abs(coords[1][0]-right)<.001)
+          floors.push(Math.max(...coords.map(p=>Math.abs(p[2]))));
+      }});
+    assert(floors.some(v=>Math.abs(v-depth)<.001),String(osm));
+  }
 });
