@@ -39,6 +39,10 @@
     { "msg": ["카드 대결 한 번만 해 봐. 상성 표 만들고 있어", "Play one card duel for me. I'm building a matchup chart"], "need": "cardDuel", "thanks": ["오 이 조합은 처음 보네. 표에 넣을게", "Never seen that combo. Adding it to the chart."] },
     { "msg": ["친구랑 같이 걷기 해 봐. 걸음 수 연구 중이야", "Go on a walk with a friend. I'm researching step counts"], "need": "escort", "thanks": ["둘이 걸으면 걸음 수가 더 많대. 가설 성립!", "Walking in pairs means more steps. Hypothesis confirmed!"] },
     { "msg": ["시내 배달 한 건만 대신 해 줄 수 있어? 나 수업이야", "Could you do one city delivery for me? I'm in class"], "need": "courierDone", "thanks": ["받는 분이 너 칭찬하더라. 고마워!", "The recipient praised you. Thanks!"] },
-    { "msg": ["모임 한 번 열어 줘. 사람 좀 만나고 싶어", "Host a gathering? I want to meet some people"], "need": "gathering", "thanks": ["새 친구 생겼어. 모임 최고", "Made a new friend. Gatherings rule."] }
+    { "msg": ["모임 한 번 열어 줘. 사람 좀 만나고 싶어", "Host a gathering? I want to meet some people"], "need": "gathering", "thanks": ["새 친구 생겼어. 모임 최고", "Made a new friend. Gatherings rule."] },
+    { "msg": ["도서관에서 책 한 권 빌려서 읽어 봐. 다 읽으면 얘기하자", "Borrow a library book and finish it. Then let's talk about it"], "need": "bookRead", "thanks": ["무슨 책이었어? 다음엔 나도 빌려 볼래", "What book was it? I'll borrow it next"] },
+    { "msg": ["시험 전에 같이 스터디 한 번 하자. 혼자 하면 자꾸 휴대폰 봐", "Study group before the exam? Alone I keep checking my phone"], "need": "studyGroup", "thanks": ["덕분에 한 단원 끝냈다. 진짜로", "Finished a whole chapter thanks to you. For real"] },
+    { "msg": ["학생회관 지하 방탈출 해 봤어? 후기 좀 알려 줘", "Tried the escape maze under the student center? Tell me how it was"], "need": "escapeDone", "thanks": ["단서 몇 개 찾았어? 나도 도전해 볼게", "How many clues? I'm going to try it too"] },
+    { "msg": ["타슈 한 번 타 봐. 바람 맞으면서 달리는 거 좋아", "Try a Tashu bike once. Riding in the breeze is great"], "need": "tashuRide", "thanks": ["어땠어? 엉덩이 아프지 않았어?", "How was it? Saddle sore?"] }
   ]
 }
