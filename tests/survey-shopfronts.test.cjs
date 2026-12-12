@@ -220,7 +220,7 @@ test("Nongdae-ro 19 retains its two staggered sash heights and barred gate",()=>
   const id="4f2fc6d9-faa7-49ba-8845-474bbe8204ed";
   const b=city.b.find(b=>b.osm===id);
   const spec=window.KAIST_REALISM.gungEast["osm:"+id];
-  const panes=[],notices=[],bars=[],returns=[];
+  const panes=[],notices=[],bars=[],returns=[],caps=[];
   const noop=()=>{};
   spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
     groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,glazing:noop,
@@ -230,9 +230,16 @@ test("Nongdae-ro 19 retains its two staggered sash heights and barred gate",()=>
       if(finish!=="metal")return;
       const [[x,y,z],[a,,c],[,top]]=points;
       if(y===0 && top===3 && Math.hypot(a-x,c-z)<.04)bars.push(points);
+      if(color==="#aaa19b")caps.push(points);
       if(color==="#766963")returns.push([y,top,Math.hypot(a-x,c-z)]);
     }});
   assert.deepEqual(panes.map(p=>p[0][1]),[3.89,8.18]);
+  assert.equal(caps.length,2);
+  for(const [a,b,c,d] of caps){
+    assert(Math.abs(Math.hypot(a[0]-b[0],a[2]-b[2])-2.24)<1e-6);
+    assert(d[1]<a[1] && c[1]<b[1]);
+    assert(Math.abs(d[1]-c[1])<1e-6);
+  }
   assert.equal(returns.length,4);
   for(const [y,top,depth] of returns){
     assert(panes.some(p=>p[0][1]===y&&p[2][1]===top));
@@ -287,6 +294,9 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
     assert.deepEqual(panels[i][0],panels[i-1][3]);
     assert.deepEqual(panels[i][1],panels[i-1][2]);
   }
+  const stock=inspect("83ecfb6b-bd25-44fd-997b-965b57a46362");
+  assert.equal(stock.faces.filter(f=>f.tint==="#d8ad6e").length,15);
+  assert(stock.panes.some(p=>p[0][1]===.14&&p[2][1]===2.18));
   const bike=inspect(1531059559);
   const [left,right,peak]=bike.faces.find(f=>f.tint==="#72989c"&&f.points.length===3).points;
   const center=peak.map((n,i)=>(left[i]+right[i])/2);
@@ -381,4 +391,25 @@ test("Sidewalk signs meet at the hinge and carry outward-facing print on both le
       assert(sheet[0]>Math.max(...bottom)*Math.cos(.18)+.006*Math.sin(.18));
     }
   }
+});
+
+test("Eoeun projecting sign arms bridge the wall gap without covering the lettering",()=>{
+  const osm=484476105,b=city.b.find(b=>b.osm===osm),spec=window.KAIST_REALISM.eoeun["osm:"+osm];
+  const noop=()=>{},mounts=[],trim=[];
+  spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+    groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
+    sign:noop,display:noop,glazing:noop,shopGlass:noop,
+    face(points,color){
+      if(color==='#706c66')mounts.push(points);
+      if(color==='#898482')trim.push(points);
+    }});
+  assert.equal(mounts.length,12);
+  assert.equal(trim.length,4);
+  for(const start of [0,6]){
+    const [[x,y,z]]=mounts[start], [,back]=mounts[start+1];
+    assert(Math.abs(Math.hypot(x-back[0],z-back[2])-.262)<1e-7);
+    assert(y>4.98&&y+.072<8.36);
+  }
+  for(const [[x,,z],[a,,c]] of trim)
+    assert(Math.abs(Math.hypot(x-a,z-c)-.028)<1e-7);
 });

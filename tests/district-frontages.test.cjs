@@ -120,3 +120,34 @@ test("apron grates follow both triangles, continuous slabs share vertices and ga
     assert(Math.max(...xs)<=2.5||Math.min(...xs)>=7.5);
   }
 });
+
+test("clipped and reversed kerbs share the cap station on every vertical segment",()=>{
+  const src=fs.readFileSync(require.resolve('../campus-roads.js'),'utf8')
+    .replace('pavementMaterial(T, K.renderer, K.tier)','new T.MeshLambertMaterial()')
+    .replace('    const survey = window.KaistDistrictRoadSurvey','    return {border,chunks};\n    const survey = window.KaistDistrictRoadSurvey');
+  const env={window:{}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../campus-surface-mesh.js'),'utf8'),env);
+  vm.runInNewContext(src,env);
+  for(const sign of [-1,1]){
+    const {border,chunks}=env.window.KaistCampusRoads({
+      T:window.THREE,ground:{userData:{}},hAt:(x,z)=>x*.03+z*.01,
+      drapeGround:(poly,emit)=>emit(poly)
+    },{bounds:[0,0,40,40]});
+    const edge=[[4,5],[14,5]];
+    if(sign<0)edge.reverse();
+    const uv=([x,z])=>[z-5,32+sign*(x-4)];
+    border({left:edge,feat:{height:([x,z])=>x*.03+z*.01+.15},uv},edge,
+      [{p:[[8,4],[10,4],[10,6],[8,6]]}],false);
+    const buf=[...chunks.values()][0];
+    assert(buf.pavement.length>16);
+    const cap=new Set(),side=new Set();
+    for(let i=0;i<buf.pavement.length;i++){
+      const [x,,z]=buf.position.slice(i*3,i*3+3);
+      assert(x<=8.035001||x>=9.964999); // 35 mm overlap at a clip boundary
+      assert(Math.abs(buf.course[i*2+1]-uv([x,z])[1])<1e-8);
+      (buf.normal[i*3+1]===0?side:cap).add(x);
+    }
+    assert.equal(cap.size,4);
+    for(const x of cap)assert(side.has(x));
+  }
+});
