@@ -251,12 +251,12 @@
       records.length
     );
     const leaf = new T.InstancedMesh(crownGeometry(T, low), leafMaterial(K), records.length);
-    const distant = K.tier !== "high"
-      ? new Map([
-          [trunk, stemGeometry(T, true, true)],
-          [leaf, crownGeometry(T, true, true)]
-        ])
-      : null;
+    // High keeps every surveyed tree but can simplify distant crowns.
+    const distant = new Map([
+      [trunk, stemGeometry(T, true, true)],
+      [leaf, crownGeometry(T, true, true)]
+    ]);
+    const fullDetailDistance=low?110:K.tier==="high"?350:220;
     const points = [],
       sectors = new Map();
     for (const tree of records) {
@@ -342,10 +342,6 @@
         mesh.name = tree.name + "-" + key;
         mesh.castShadow = mesh.receiveShadow = shade;
         mesh.computeBoundingSphere();
-        if (!distant) {
-          tree.add(mesh);
-          continue;
-        }
         // At long range a branching stem is subpixel. Both levels retain the same trees,
         // instance colours and transforms; switch using the distance to the near side of the sector.
         const lod = new T.LOD(),
@@ -360,7 +356,7 @@
         mesh.position.copy(lod.position).negate();
         far.position.copy(mesh.position);
         lod.addLevel(mesh, 0);
-        lod.addLevel(far, mesh.boundingSphere.radius + (low ? 110 : 220), 0.12);
+        lod.addLevel(far, mesh.boundingSphere.radius + fullDetailDistance, 0.12);
         tree.add(lod);
       }
     }

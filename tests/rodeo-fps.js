@@ -45,7 +45,7 @@ async function benchmark({browser,base,out}){
   const page=await browser.newPage({viewport,deviceScaleFactor:1});
   const errors=[];
   page.on("pageerror",e=>errors.push(e.message));
-  page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
+  page.on("console",m=>{if(m.type()==="error")errors.push(m.text()+" "+m.location().url);});
   try{
     await page.addInitScript(()=>localStorage.setItem("kaist.worldLetter.v1","1"));
     await page.route("https://api.open-meteo.com/**",r=>r.fulfill({
@@ -70,14 +70,19 @@ async function benchmark({browser,base,out}){
       // resolution remain active. Only the player's trajectory is prescribed.
       return new Promise((resolve,reject)=>{
         const samples=[];
-        const origin=performance.now()+warmup*1000;
+        // Shader compilation can overrun the warm-up on software devices.
+        // Start the timer only on a frame boundary at the first station.
+        const earliest=performance.now()+warmup*1000;
+        let origin;
         let previous,done=false;
         const fail=message=>{done=true;reject(Error(message));};
         const timer=setTimeout(()=>fail("Timed out waiting for frames"),(duration+warmup+90)*1000);
         document.addEventListener("visibilitychange",()=>{if(document.hidden)fail("Keep the tab visible");});
         k.frameHooks.unshift(()=>{
           if(done)return;
-          const d=Math.max(0,Math.min(distance,(performance.now()-origin)*distance/(duration*1000)));
+          const now=performance.now();
+          if(origin===undefined && now>=earliest)origin=now;
+          const d=origin===undefined?0:Math.min(distance,(now-origin)*distance/(duration*1000));
           const s=segments.find(seg=>seg.end>=d);
           p.pos.x=s.x+s.dx*(d-s.start);p.pos.z=s.z+s.dz*(d-s.start);
           p.yaw=Math.atan2(s.dx,s.dz);p.cam.yaw=p.yaw+Math.PI;
@@ -88,7 +93,7 @@ async function benchmark({browser,base,out}){
           if(gl.isContextLost() || document.hidden)return fail("Context lost or tab hidden");
           // Count one interval per actual game render, never one per physics substep.
           const now=performance.now();
-          if(now<origin)return;
+          if(origin===undefined)return;
           if(previous)samples.push({...previous,ms:now-previous.time});
           if(now-origin>=duration*1000 && previous){
             clearTimeout(timer);done=true;
