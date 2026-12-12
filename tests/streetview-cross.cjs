@@ -69,3 +69,12 @@ test('secondary crops are private, idempotent and cannot increase direct coverag
   assert.equal(run(root,false,targets).rows[0].state,'check-source');
   assert.deepEqual(fs.readFileSync(crop),bytes);
 });
+
+test("a wall crossing the image can have all four original corners out of frame",()=>{
+  const project=require('../tools/streetview/project.cjs');
+  const wall=buildings.get('7b41e3e7-f557-4f09-8995-e561479b511b');
+  const {pan:bearing,tilt:pitch}=frameWall(wall,wall.x,wall.z);
+  const shot=gameView({...wall,pitch,bearing,fov:60});
+  assert.deepEqual(project(shot).estimated.rect,[.175,.1,.8,.9]);
+  assert.equal(project({...shot,bearing:bearing+180}),null);
+});

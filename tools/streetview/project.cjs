@@ -16,6 +16,22 @@ function fit(r,visible,blocked){
     return [640+f*(dx*Math.cos(pan)+dz*Math.sin(pan))/depth,
       360-f*(dy*Math.cos(tilt)-along*Math.sin(tilt))/depth];
   };
+  // Each image boundary is a half-plane on the wall in homogeneous
+  // coordinates. Skip the grid only when all corners fail the SAME
+  // boundary, even when the camera plane cuts through the facade.
+  let reject=31;
+  for(const [px,pz] of [left,right]){
+    const dx=px-x,dz=pz-z;
+    const across=f*(dx*Math.cos(pan)+dz*Math.sin(pan));
+    const along=dx*Math.sin(pan)-dz*Math.cos(pan);
+    for(const dy of [-eye,height-eye]){
+      const depth=along*Math.cos(tilt)+dy*Math.sin(tilt);
+      const up=f*(dy*Math.cos(tilt)-along*Math.sin(tilt));
+      reject&=(depth<.5?1:0)|(across< -637*depth-1e-8?2:0)|(across>637*depth+1e-8?4:0)|
+        (up>357*depth+1e-8?8:0)|(up< -330*depth-1e-8?16:0);
+    }
+  }
+  if(reject)return null;
   // A clipped facade can have a usable shopfront off centre. On the
   // positive-depth half-plane the image bounds are linear inequalities,
   // so the valid heights in each column form one interval. Intersect the
@@ -100,11 +116,12 @@ propose.detail=function(r,primary,section,visible){
 // For a second camera require continuous clearance even when the
 // original eleven rays happen to miss a narrow intervening footprint.
 propose.clearCrop=function(camera){
-  if(!propose(camera))return null;
+  const full=propose(camera);
+  if(!full)return null;
   const {sightline,visibility}=require("./review-batch.cjs");
   const visible=sightline(camera),spans=visible.blockedSpans?.();
   if(!spans)return null;
-  const job=fit(camera,u=>visible(1-u),spans.map(([a,b])=>[1-b,1-a]));
+  const job=spans.length?fit(camera,u=>visible(1-u),spans.map(([a,b])=>[1-b,1-a])):full;
   if(!job||visibility(camera,job.estimated.rect,visible)!==11)return null;
   Object.assign(job.estimated,{manualReviewOnly:true,sectionRays:11});
   return job;
