@@ -1585,7 +1585,9 @@
         // alternating stripes across the glass. The hidden hem is estimated.
         // Avoid a repeating four-tone stripe across the observed
         // curtain. Vary inferred pleat spacing, and let the folded
-        // normals shade the cloth under the fixed top rail.
+        // normals shade the cloth under the fixed top rail. Soft
+        // low-frequency occlusion keeps the folds visible in shade.
+        const fabric=['#9d968c','#a39c91','#a9a296','#ada69a','#b1aa9e'];
         const pleat=(i,y)=>{
           const drop=(3.27-y)/3.1, fullness=Math.sin(i*Math.PI/24);
           const gather=.019*Math.sin(i*1.15)+.028*drop*Math.sin(i*.83);
@@ -1594,7 +1596,8 @@
         };
         for(let i=0;i<24;i++){
           const strip=(a,b,col)=>e.c.face([pleat(i,a),pleat(i+1,a),pleat(i+1,b),pleat(i,b)],col,'paint');
-          strip(.17,3.07,'#a69f94');
+          const light=2+1.4*Math.sin(i*1.27)+.58*Math.sin(i*.76+.41);
+          strip(.17,3.07,fabric[Math.round(light)]);
           strip(3.07,3.27,'#87817a');
         }
         e.c.shopGlass?.([P(5.12,.17,.014),P(7.38,.17,.014),P(7.38,H,.014),P(5.12,H,.014)]);

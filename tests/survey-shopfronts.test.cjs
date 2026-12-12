@@ -159,7 +159,7 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
     const [[x,z],[a,d]]=b.p, length=Math.hypot(x-a,z-d);
     const local=([u,y,v])=>[((u-a)*(x-a)+(v-d)*(z-d))/length,y,
       ((u-a)*(z-d)-(v-d)*(x-a))/length];
-    const noop=()=>{},floors=[],shopPanes=[],fabric=[],rim=[],mounts=[];
+    const noop=()=>{},floors=[],shopPanes=[],fabric=[],tones=[],rim=[],mounts=[];
     spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
       groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
       sign:noop,display:noop,
@@ -175,8 +175,10 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
       face(points,color){
         assert(points.flat().every(Number.isFinite));
         if(color==="#595045")mounts.push(points);
-        if(["#a69f94","#87817a"].includes(color))
+        if(["#9d968c","#a39c91","#a9a296","#ada69a","#b1aa9e","#87817a"].includes(color)){
           fabric.push(points.map(local));
+          if(color!=="#87817a")tones.push(color);
+        }
         if(color==="#463c39")rim.push(points.map(local));
         if(points.length!==4 || !points.every(p=>p[1]===0))return;
         const coords=points.map(local);
@@ -190,6 +192,8 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
     }
     if(osm===484476107){
       assert.equal(fabric.length,48);
+      assert(new Set(tones).size>=4);
+      assert.notDeepEqual(tones.slice(0,8),tones.slice(8,16));
       for(let i=0;i<fabric.length;i+=2){
         const [a,b,c,d]=fabric[i],header=fabric[i+1];
         assert(a[0]<b[0] && d[0]<c[0]);
