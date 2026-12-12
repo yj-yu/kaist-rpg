@@ -1257,11 +1257,11 @@
     // The observed lettering and tiled bands are aligned to the projected
     // frontage. Sign depth and the setback of the upper storey are estimates.
     floors:2,ground:5.96,story:3.55,parapet:1.39,wall:'#cac9c6',fin:'stone',
-    glass:'#63777d',upper:{sill:.08,win:2.01,pier:.94,pane:1.55,sash:'single'},
+    glass:'#4c6e70',upper:{sill:.08,win:2.01,pier:.94,pane:1.55,sash:'single'},
     streets:{E:{stores:[[.035,.69,{name:false,door:'r',fh:2.97,frame:'#b3aea0'}]],
       entry:[.75,.96],tenants:false}},
     extra({E:{E:e}}){
-      const blue='#5a82c2',white='#dce4ed';
+      const blue='#6289c3',white='#dce4ed';
       band(e,.005,.995,3.65,2.33,'',blue,null,.48,.48);
       band(e,.005,.995,3.6,.06,'','#bdbdbc',null,.51,.52);
       for(const f of [.16,.665])block(e,V(e,f),3.67,.51,.039,2.29,.04,'#303a53','metal');
@@ -1283,25 +1283,40 @@
       band(e,.005,.995,3.04,.045,'','#a5988d',null,1.07,.08);
       for(const [a,b] of [[.04,.4],[.58,.68]]){
         band(e,a,b,.08,.68,'','#204f44',null,.09,.05);
-        band(e,a,b,.77,1.78,'','#aabbd1',null,.09,.05);
+        band(e,a,b,.77,1.78,'','#9ca8be',null,.09,.05);
       }
       for(const [y,words] of [[1.96,'제안서 제작'],[1.49,'보고서'],[1.02,'논문 인쇄']]){
-        band(e,.048,.22,y,.36,words,null,'#26395f',.15);
+        band(e,.048,.129,y,.32,words,null,'#26395f',.15);
         band(e,.58,.68,y,.31,words,null,'#26395f',.15);
+      }
+      // Print services and two copier diagrams on the window sheets.
+      for(const [y,words] of [[2.19,'칼라복사 출력'],[1.87,'학회포스터 인쇄'],[1.55,'CAD 출력'],[1.23,'대형 인쇄']])
+        band(e,.133,.224,y,.25,words,null,'#233047',.15,.04,.94);
+      for(const u of [.276,.363]){
+        band(e,u-.034,u+.034,.97,.81,'','#c1c8dc',null,.12,.035);
+        band(e,u-.031,u+.03,1.37,.12,'','#3d4962',null,.135,.02);
+        band(e,u-.021,u+.014,1.77,.23,'','#586782',null,.135,.02);
+        for(const y of [1.04,1.15,1.26])band(e,u-.026,u+.027,y,.03,'','#6a7893',null,.142,.02);
       }
       for(const u of [.23,.4,.57,.69])block(e,V(e,u),0,.16,.074,2.77,.08,'#858983','metal');
       for(const [a,b] of [[.41,.489],[.491,.57]]){
-        e.quad(V(e,b),V(e,a),.08,2.7,.1,'#6c7b7e','glass');
+        e.quad(V(e,b),V(e,a),.08,2.7,.1,'#586569','glass');
         band(e,a,b,.05,.075,'','#a2a099',null,.135,.055);
       }
-      for(const x of [.265,.325,.373])band(e,x-.018,x+.018,.97,.52,'','#64738c',null,.12,.035);
       block(e,V(e,.49),0,.14,.048,2.73,.1,'#9a9890','metal');
-      band(e,.41,.57,1.44,.38,'천마문화사',null,white,.13);
+      band(e,.411,.488,1.55,.28,'천마문화사',null,white,.13);
+      // Indicate the two contact lines without reproducing phone numbers.
+      for(const y of [1.46,1.67])band(e,.499,.562,y,.067,'','#c6aba8',null,.13,.02);
       for(const u of [.48,.5])block(e,V(e,u),.95,.17,.038,.52,.06,'#c3c2ba','metal');
       band(e,.75,.865,.14,2.04,'','#929898',null,.055,.03);
       band(e,.76,.95,1.21,.09,'','#bd6337',null,.1);
       band(e,.955,.995,1.83,.38,'9','#284574','#f0efe7',.12,.055);
-      block(e,V(e,.5),5.96,.05,1.36,2.14,.12,'#cac9c6','stone');
+      // Inner tracks and return edges visible above the print sign.
+      for(const f of [.13,.21,.37,.63,.79,.87])
+        block(e,V(e,f),5.96,.08,.048,2.14,.12,'#8e9290','metal');
+      for(const f of [.025,.975])
+        block(e,V(e,f),5.96,.09,.27,4.76,.14,'#b1aaa2','stone');
+      block(e,V(e,.5),5.96,.05,1.12,2.14,.12,'#cac9c6','stone');
       for(const y of [8.14,8.83,10.65])band(e,.01,.99,y,.22,'','#bc9179',null,.09);
       band(e,.01,.99,8.52,.13,'','#888178',null,.29,.3);
     }
