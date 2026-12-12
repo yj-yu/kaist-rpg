@@ -1,0 +1,108 @@
+/* campus-friendfeed.js: 📸 친구 스토리. 휴대폰 앱 하나. 만난 친구들(특수 인물)이 짧은 글을 올린다.
+   - 나와 함께한 일(노래방, 빵집, 조기축구, 김장, 철 산책, 터미널 배웅, 비 오는 날 전, 친구네 저녁, 약속 겹침, 0시 축제, 첫눈, 시험 야식, 무지개, 절친 여행, 사진관, 보드게임, 분수, 산행)이 끝나면 함께한 친구가 그 이야기를 올린다.
+   - 그 밖에 하루 한두 개, 만난 친구의 평범한 하루 글(시간대마다 다름).
+   - ❤️ 누르면 하루 세 번까지 그 친구 우정 +1. 💬 댓글(셋 중 하나)은 친구마다 하루 한 번 +2. 최근 30개만 남긴다.
+   이벤트 feedLike {id}, feedComment {id, k}
+   API: KRPG.friendFeed = {open(), post(id, ko, en, ic), like(postK), comment(postK, k), list(), state}  글마다 번호 k  저장 "kaist.friendfeed.v1"  끄기 ?friendfeed=0 */
+(() => {
+  "use strict";
+  const K = window.KRPG; if (!K || /[?&]friendfeed=0\b/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  const KEY = "kaist.friendfeed.v1", MAX = 30, LIKES = 3;
+  let S = { seq: 0, posts: [], likeDay: -1, likes: 0, cmt: {}, amb: -1, unseen: 0 };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { ...S, ...o, posts: o.posts || [], cmt: o.cmt || {} }; } catch (e) {}
+  for (const p of S.posts) if (p.k == null) p.k = ++S.seq;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const mix = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return (h ^ (h >>> 15)) >>> 0; };
+  // 평범한 하루 글: [시작 시, 끝 시, ic, ko, en]
+  const AMB = [
+    [6, 10, "☕", "아침 커피 없으면 나는 사람이 아니다", "Without morning coffee I'm not a person"],
+    [7, 11, "🚌", "버스 놓쳐서 뛰었는데 기사님이 기다려 주셨다. 오늘 운 다 썼다", "Ran for the bus and the driver waited. Used up today's luck"],
+    [11, 14, "🍱", "학식 오늘 대박. 줄 서는 보람이 있다", "Cafeteria is amazing today. Worth the line"],
+    [11, 15, "🦆", "오리연못 오리들 오늘 단체로 산책 중", "The pond ducks are out on a group walk today"],
+    [13, 18, "📚", "도서관 창가 자리 잡았다. 오늘은 진짜 집중한다(아마)", "Got a window seat at the library. Real focus today (probably)"],
+    [14, 19, "🌳", "잔디밭에 누우니까 과제가 사라졌다. 기분만", "Lying on the lawn made my assignments disappear. In spirit"],
+    [16, 20, "🏃", "갑천 따라 달렸다. 노을이 반칙이다", "Ran along Gapcheon. The sunset is cheating"],
+    [18, 23, "🍜", "야식 고민 30분째. 결국 라면", "Thirty minutes deciding on a late-night snack. Ramen, obviously"],
+    [20, 24, "🔭", "오늘 별 진짜 많다. 고개 들어 봐", "So many stars tonight. Look up"],
+    [21, 26, "💻", "코드가 돌아간다. 왜 돌아가는지는 모른다", "The code runs. No idea why"],
+    [22, 27, "🌙", "기숙사 복도에서 라면 냄새 나면 다 같이 배고파진다", "When ramen smell hits the dorm hallway, everyone gets hungry"],
+    [9, 17, "🐈", "고양이 급식소에 새 얼굴 등장. 이름 공모합니다", "A new face at the cat feeding station. Name suggestions welcome"]
+  ];
+  const CMT = { cheer: ["👏", ["멋지다!", "Awesome!"]], lol: ["😂", ["ㅋㅋㅋ 이거 나도 알아", "LOL, I know this feeling"]], join: ["🙋", ["다음엔 나도 불러", "Invite me next time"]] };
+  const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+  const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; b.style.color = "#eef2ff"; return b; };
+
+  K.onBuilt(() => {
+    const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12;
+    const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
+    const met = () => (K.specials?.list?.() || []).filter(s => s.met).map(s => s.id);
+    function post(id, ko, en, ic) {
+      if (!id || !K.specials?.info?.(id)) return null;
+      const p = { k: ++S.seq, id, ic: ic || "📸", t: [ko, en], day: d(), h: Math.floor(h()), liked: false, c: null };
+      S.posts.unshift(p); S.posts = S.posts.slice(0, MAX); S.unseen++; save(); return p;
+    }
+    // 함께한 일 → 친구 글
+    const ON = (ev, ids, ko, en, ic) => K.on(ev, e => { if (!e) return; const list = [].concat(ids(e) || []).filter(Boolean).slice(0, 2); for (const id of list) post(id, ko(e), en(e), ic); });
+    ON("karaoke", e => e.ids, () => "코노에서 목 다 쉼. 내일 발표 어쩌지", () => "Lost my voice at coin karaoke. What about tomorrow's presentation", "🎤");
+    ON("bakery", e => e.mate, () => "빵 사려고 줄 선 게 이렇게 재밌을 일인가", () => "Who knew lining up for bread could be this fun", "🥐");
+    ON("sundayFC", e => e.mate, e => e.win ? "새벽 조기축구 승부차기 이겼다. 아저씨들이 또 오래" : "새벽 승부차기 졌다. 다음 주에 복수한다", e => e.win ? "Won the dawn football shootout. The uncles want us back" : "Lost the dawn shootout. Revenge next week", "⚽");
+    ON("kimjang", e => e.ids, () => "김장 품앗이 하고 김치 받아 옴. 손에서 고춧가루 냄새 안 빠짐", () => "Helped with kimchi and got some to take home. My hands still smell of chili", "🥬");
+    ON("seasonWalk", e => e.id, () => "철 바뀌는 길 같이 걸었다. 사진 백 장 찍음", () => "Walked the seasonal path together. Took a hundred photos", "🌸");
+    ON("terminalBye", e => e.id, () => "터미널까지 배웅받았다. 이런 친구 있음?", () => "Got seen off at the terminal. Who has friends like this?", "🧳");
+    ON("rainyPajeon", e => e.id, () => "비 오는 날엔 역시 전. 시장 기름 냄새가 좋았다", () => "Rainy days mean pancakes. Loved the market smell", "☔");
+    ON("homeDinner", e => e.id, () => "오늘 친구가 집에 왔다. 부모님이 나보다 걔를 더 좋아하심", () => "A friend came over today. My parents like them more than me", "🍚");
+    ON("doubleBook", e => e.pick === "both" ? [e.a, e.b] : e.pick === "a" ? e.a : e.pick === "b" ? e.b : null, e => e.pick === "both" ? "셋이 놀았는데 생각보다 훨씬 재밌었다" : "저녁 약속, 수다 세 시간", e => e.pick === "both" ? "Three of us hung out. Way more fun than expected" : "Evening plans. Three hours of chatting", "📆");
+    ON("zeroFest", e => e.ids, e => e.midnight ? "0시 카운트다운 같이 외쳤다. 막차는 놓쳤다" : "0시 축제 과거 구역에서 옛 교복 입어 봄", e => e.midnight ? "Shouted the midnight countdown together. Missed the last bus" : "Tried on an old school uniform at the Midnight Festival", "🕛");
+    ON("firstSnow", e => e.late ? null : e.id, () => "첫눈 약속 지킴. 손 시려도 좋다", () => "Kept our first-snow promise. Cold hands, warm heart", "❄️");
+    ON("examCare", e => e.id, () => "밤새는데 친구가 야식 들고 옴. 시험 잘 볼 것 같다", () => "Pulling an all-nighter and a friend brought snacks. I might ace this", "🍙");
+    ON("rainbow", e => e.id, () => "무지개 사진 받았다. 나도 봤는데 더 예쁘게 찍었네", () => "Got sent a rainbow photo. Saw it too, but theirs is prettier", "🌈");
+    ON("bffTrip", e => e.id, () => "절친이랑 하루 여행. 사진첩 꽉 참", () => "Day trip with my best friend. Camera roll is full", "🧳");
+    ON("photoBooth", e => e.ids, () => "네 컷 사진 표정 다 망함. 그래서 좋다", () => "Every face in the photo strip is a mess. That's why I love it", "📷");
+    ON("diceCafe", e => e.ids, e => e.yacht ? "보드게임에서 요트 나옴. 소리 질렀다" : "보드게임 카페에서 주사위만 굴리다 왔다", e => e.yacht ? "Rolled a Yacht at the board game cafe. I screamed" : "Spent the night rolling dice at the board game cafe", "🎲");
+    ON("fountainShow", e => e.mate, () => "음악분수 앞에서 멍하니 30분. 힐링 끝", () => "Thirty minutes zoning out at the music fountain. Fully healed", "⛲");
+    ON("hike", e => e.ok ? e.mate : null, e => e.sunrise ? "보문산 일출 봤다. 새벽 다섯 시 기상 가치 있음" : "보문산 정상! 다리가 내 것이 아니다", e => e.sunrise ? "Saw the sunrise on Bomunsan. Worth the 5 a.m. alarm" : "Top of Bomunsan! My legs are not my own", "⛰️");
+    // 평범한 하루 글: 게임 시각 세 시간마다 한 번 굴려 하루 한두 개
+    let lastSlot = -1;
+    K.onFrame?.(() => {
+      const slot = Math.floor((d() * 24 + h()) / 3); if (slot === lastSlot) return; lastSlot = slot;
+      const ids = met(); if (!ids.length || mix("amb" + slot) % 4) return;
+      const hh = h(), pool = AMB.filter(a => (hh >= a[0] && hh < a[1]) || (hh + 24 >= a[0] && hh + 24 < a[1])); if (!pool.length) return;
+      const a = pool[mix("amp" + slot) % pool.length], id = ids[mix("ami" + slot) % ids.length];
+      post(id, a[3], a[4], a[2]);
+    });
+    // 글은 번호(k)로 찾는다. 창이 열린 동안 새 글이 위에 붙어도 엉뚱한 글을 누르지 않게
+    const byK = k => S.posts.find(p => p.k === k);
+    function like(k) {
+      const p = byK(k); if (!p || p.liked) return null;
+      p.liked = true; if (S.likeDay !== d()) { S.likeDay = d(); S.likes = 0; }
+      const counts = S.likes < LIKES; if (counts) { S.likes++; K.bonds?.add?.(p.id, 1, "feed"); }
+      save(); K.emit("feedLike", { id: p.id }); return { counts };
+    }
+    function comment(pk, k) {
+      const p = byK(pk); if (!p || p.c || !CMT[k]) return null;
+      p.c = k; const first = S.cmt[p.id] !== d(); if (first) { S.cmt[p.id] = d(); K.bonds?.add?.(p.id, 2, "feed"); }
+      save(); K.emit("feedComment", { id: p.id, k }); return { first };
+    }
+    let dialog = null;
+    const ago = p => { const m = (d() - p.day) * 24 + (Math.floor(h()) - p.h); return m < 1 ? L("방금", "just now") : m < 24 ? L(`${m}시간 전`, `${m}h ago`) : L(`${Math.floor(m / 24)}일 전`, `${Math.floor(m / 24)}d ago`); };
+    function open() {
+      if (!dialog) { dialog = el("dialog", "album"); dialog.id = "friendfeed"; document.body.append(dialog); }
+      S.unseen = 0; save();
+      const parts = [el("h2", null, L("📸 친구 스토리", "📸 Friend stories")), el("p", "sub", L(`❤️는 하루 ${LIKES}번까지 우정 +1, 댓글(👏 멋지다, 😂 공감, 🙋 나도 불러)은 친구마다 하루 한 번 +2`, `❤️ gives +1 friendship up to ${LIKES} times a day. Comments (👏 awesome, 😂 relatable, 🙋 invite me) give +2 once per friend a day`))];
+      if (!S.posts.length) parts.push(el("p", null, L("아직 올라온 글이 없어요. 친구를 만나고 같이 놀아 봐요.", "No posts yet. Meet people and hang out.")));
+      S.posts.forEach((p, i) => {
+        const box = el("div", "fact"); box.dataset.post = i;
+        box.append(el("div", "sub", `${emo(p.id)} ${nm(p.id)}, ${ago(p)}`), el("div", null, `${p.ic} ${L(p.t[0], p.t[1])}`));
+        const row = el("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:4px;margin-top:4px";
+        const lk = btn(p.liked ? "❤️" : "🤍", () => { if (like(p.k)) open(); }); lk.dataset.like = p.k; row.append(lk);
+        if (p.c) row.append(el("span", "sub", `${CMT[p.c][0]} ${L(CMT[p.c][1][0], CMT[p.c][1][1])}`));
+        else for (const [k, c] of Object.entries(CMT)) { const b = btn(c[0], () => { if (comment(p.k, k)) open(); }); b.title = b.ariaLabel = L(c[1][0], c[1][1]); b.dataset.c = p.k + ":" + k; row.append(b); }
+        box.append(row); parts.push(box);
+      });
+      const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
+      dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
+    }
+    K.friendFeed = { open, post, like, comment, list: () => S.posts.slice(), get state() { return S; } };
+  });
+})();
