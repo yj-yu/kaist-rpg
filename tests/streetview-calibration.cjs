@@ -17,3 +17,19 @@ assert(propose(r).corners.every(([x,y])=>x>0&&x<1280&&y>0&&y<720));
 assert.equal(propose({...r,bearing:r.bearing+180}),null);
 assert.equal(propose({...r,fovAxis:"horizontal"}),null);
 console.log("PASS",targets.length,"shop targets, projection, FOV, back-facing wall");
+
+const wallPoint=require("../tools/streetview/wall-point.cjs");
+for(const target of targets){
+  const camera=gameView({...target,fov:105,panoId:"test"});
+  const job=propose(camera);
+  if(!job)continue;
+  const [u,v,w,h]=job.estimated.rect;
+  for(const [index,[px,py]] of job.corners.entries()){
+    const measured=wallPoint(camera,px,py);
+    assert(Math.abs(measured.offset-([u,w,w,u][index]*target.width))<1e-6);
+    assert(Math.abs(measured.height-([h,h,v,v][index]*target.height))<1e-6);
+  }
+}
+assert.equal(wallPoint({...r,bearing:r.bearing+180},640,360),null);
+assert.equal(wallPoint(r,1281,0),null);
+console.log("PASS inverse wall coordinates");
