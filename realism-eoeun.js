@@ -1332,11 +1332,22 @@
         e.box(U(2.2),3.32,.21,4.48,1.14,.23,'#23232e','paint');
         for(const [label,y,w,h] of [['Raon Bricks',3.82,3.54,.52],['Local Craft Beer',4.21,1.46,.14],['Tap House',3.49,.76,.11]])
           e.sign(label,U(2.2),y,w,h,{paper:null,ink:'#eeeaea'},.23);
-        for(const u of [.19,4.19])e.box(U(u),2.61,.13,.23,.54,.18,'#e6ded1','metal');
+        // Dark tiled returns and pale wall fixtures flank the opening.
+        for(const [a,b,u] of [[0,.64,.19],[3.79,e.len,4.19]]){
+          for(const h of [.58,1.16,1.74,2.32,2.9])
+            e.quad(...span(a,b),h,h+.017,.022,'#817878','stone');
+          e.box(U(u),2.58,.115,.26,.6,.14,'#524c4b','metal');
+          e.quad(...span(u-.11,u+.11),2.61,3.15,.122,'#e6ded1','paint');
+          for(const y of [2.7,2.83,2.96])e.quad(...span(u-.074,u+.074),y,y+.018,.13,'#80776b','metal');
+        }
+        // Recessed threshold and pull rail. Depth behind the cars is inferred.
+        ledge(e,...span(.64,3.79),.025,.085,.14,'#918986');
+        e.box(U(2.23),.77,.11,.034,1.03,.09,'#aba79e','metal');
         for(const u of [.69,1.23,2.18,3.27,3.71])e.quad(...span(u-.042,u+.042),0,3.28,.02,'#1d1e21','metal');
         e.quad(...span(.65,3.73),2.51,2.6,.04,'#231f22','metal');
         for(const y of [g.gh,g.gh+g.st]){
-          for(const h of [.88,2.42])ledge(e,...span(1.22,3.15),y+h,.102,.19,'#9b9893');
+          for(const h of [.88,2.42])ledge(e,...span(1.22,3.15),y+h,.102,.19,'#c5c3bd');
+          for(const u of [1.37,2.18,2.99])e.quad(...span(u-.036,u+.036),y+.98,y+2.42,.04,'#d1d1ce','metal');
           for(const u of [1.42,2.91])e.box(U(u),y+.73,.12,.11,.17,.15,'#7d7874','stone');
         }
       }});
@@ -1365,8 +1376,15 @@
         label('RA-ON',2.32,5.4,2.72,.67,'#fffbf5',.18);
         label('TABLE TENNIS CLUB',2.32,4.89,2.56,.16,'#ffffff',.18);
         for(const h of [5.9,6.07,6.24])e.quad(...span(1.15,3.47),h,h+.07,.18,'#90bb59','paint');
-        const rim=j=>e.at(U(2.36+.43*Math.cos(j*Math.PI/9)),6.29+.43*Math.sin(j*Math.PI/9),.2);
-        for(let j=0;j<18;j++)c.face([rim(j),rim(j+1),e.at(U(2.36),6.29,.2)],'#a4a1ad','paint');
+        // Simple paddle and ball, drawn with a hollow rim and angled grip.
+        const ring=(j,r)=>e.at(U(2.36+r*Math.cos(j*Math.PI/10)),6.29+r*Math.sin(j*Math.PI/10),.2);
+        for(let j=0;j<20;j++){
+          c.face([ring(j,.405),ring(j,.445),ring(j+1,.445),ring(j+1,.405)],'#ededef','paint');
+          c.face([ring(j,.405),ring(j+1,.405),ring(j,0)],'#878593','paint');
+        }
+        c.face([[2.05,6.09],[2.17,5.98],[1.79,5.66],[1.72,5.75]].map(([u,y])=>e.at(U(u),y,.21)),'#a2c267','paint');
+        const ball=j=>e.at(U(2.96+.145*Math.cos(j*Math.PI/6)),6.63+.145*Math.sin(j*Math.PI/6),.2);
+        for(let j=1;j<11;j++)c.face([ball(0),ball(j),ball(j+1)],'#a3ce6c','paint');
         for(const [i,words] of [['장풍','체력','다이어트'],['더블','복싱','클럽']].entries()){
           for(const [j,word] of words.entries()){
             const u=1.24+j*1.08,y=7.48+i*.61;
@@ -1378,6 +1396,10 @@
         for(let j=0;j<4;j++){
           const u=1.29+j*.69;
           e.quad(...span(u-.294,u+.294),1.33,2.23,.02,j%2?'#a3a3ca':'#9cb1cb','paint');
+          // Abstract drink illustrations on the four menu cards.
+          const cup=['#76513f','#ba8260','#65453b','#bf9c68'][j];
+          c.face([[-.096,1.58],[.096,1.58],[.132,1.98],[-.132,1.98]].map(([x,y])=>e.at(U(u+x),y,.031)),cup,'paint');
+          e.quad(...span(u-.15,u+.15),1.98,2.04,.04,'#ede6dc','paint');
           e.quad(...span(u-.19,u+.19),1.4,1.48,.04,'#f0e9d9','paint');
         }
         for(const h of [1.07,2.42,2.58,2.74,2.9])e.quad(...span(.86,3.78),h,h+.044,.055,'#ae8ac8','metal');
