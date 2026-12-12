@@ -1400,7 +1400,12 @@
       band(e,.005,.995,3.6,.06,'','#bdbdbc',null,.51,.52);
       for(const f of [.16,.665])block(e,V(e,f),3.67,.51,.039,2.29,.04,'#303a53','metal');
       band(e,.16,.665,4.12,1.69,'천 마 문 화 사',null,'#d9bc57',.53,.12,.96);
-      band(e,.21,.61,3.72,.32,'주문배달',null,white,.53);
+      band(e,.175,.315,3.72,.32,'주문배달',null,white,.53);
+      // The contact line is indicated with small strokes, no phone numbers.
+      for(let j=0;j<20;j++){
+        const u=V(e,.326+j*.016);
+        e.quad(u-.047,u+.047,3.8,3.91,.541,'#bdc6d6','paint');
+      }
       for(const [a,b,top,bottom] of [[.005,.16,'대형','실사출력'],[.68,.99,'제안서제작   칼라복사','보고서   논문 인쇄']]){
         band(e,a,b,4.88,.93,top,null,white,.53);
         band(e,a,b,3.83,.93,bottom,null,white,.53);
@@ -1408,7 +1413,7 @@
       // Sloped canvas, striped valance and a separate metal rail.
       const left=V(e,.995),right=V(e,.005);
       e.c.face([e.at(left,3.56,.19),e.at(right,3.56,.19),
-        e.at(right,3.04,1.04),e.at(left,3.04,1.04)],'#63524c','paint');
+        e.at(right,3.04,1.04),e.at(left,3.04,1.04)],'#71605a','paint');
       band(e,.005,.995,2.83,.22,'','#766056',null,1.04,.055);
       for(let j=0;j<48;j++){
         const u=V(e,.015+j*.0202);
@@ -1426,11 +1431,13 @@
       // Print services and two copier diagrams on the window sheets.
       for(const [y,words] of [[2.19,'칼라복사 출력'],[1.87,'학회포스터 인쇄'],[1.55,'CAD 출력'],[1.23,'대형 인쇄']])
         band(e,.133,.224,y,.25,words,null,'#233047',.15,.04,.94);
+      // Flat ink needs one quad per mark instead of five faces per box.
       for(const u of [.276,.363]){
-        band(e,u-.034,u+.034,.97,.81,'','#c1c8dc',null,.12,.035);
-        band(e,u-.031,u+.03,1.37,.12,'','#3d4962',null,.135,.02);
-        band(e,u-.021,u+.014,1.77,.23,'','#586782',null,.135,.02);
-        for(const y of [1.04,1.15,1.26])band(e,u-.026,u+.027,y,.03,'','#6a7893',null,.142,.02);
+        const ink=(l,r,y,h,col)=>e.quad(V(e,u+r),V(e,u-l),y,y+h,.135,col,'paint');
+        e.quad(V(e,u+.034),V(e,u-.034),.97,1.78,.12,'#c1c8dc','paint');
+        ink(.031,.03,1.37,.12,'#3d4962');
+        ink(.021,.014,1.77,.23,'#586782');
+        for(const y of [1.04,1.15,1.26])ink(.026,.027,y,.03,'#6a7893');
       }
       for(const u of [.23,.4,.57,.69])block(e,V(e,u),0,.16,.074,2.77,.08,'#858983','metal');
       for(const [a,b] of [[.41,.489],[.491,.57]]){
