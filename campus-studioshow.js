@@ -75,7 +75,7 @@
     (K.goalHooks = K.goalHooks || []).push(() => {
       if (S.done || !unlocked()) return null;
       const q = (K.transit?.places?.() || []).find(p => p.id === PLACE);
-      const t = L("🏺 가양 공방의 작은 전시회", "🏺 The Gayang studio show");
+      const t = L("가양 공방의 작은 전시회", "The Gayang studio show");
       const m = [L("한 선생님 이야기 듣기", "Hear Ms. Han out"), L("완성한 그릇 셋 맡기기", "Lend three finished pieces"), L("전시회에 올 친구 고르기", "Invite friends to the show"), L("토요일 14~18시 전시회 열기", "Open the show, Saturday 14:00-18:00")][Math.min(S.ch, 3)];
       return q ? { ic: "🏺", color: "#c8875a", t, m, x: q.x, z: q.z, place: pname() } : null;
     });

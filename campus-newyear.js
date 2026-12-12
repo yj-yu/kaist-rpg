@@ -70,7 +70,7 @@
       if (S.res) { const x = RES[S.res.id]; return { ic: "📝", color: "#d4a373", t: L("새해 다짐", "New Year's resolution"), m: L(`${x[0]} ${P(x[1])}: ${S.res.n}/${x[3]}, ${Math.max(0, S.res.until - d())}일 남음`, `${x[0]} ${P(x[1])}: ${S.res.n}/${x[3]}, ${Math.max(0, S.res.until - d())} days left`), go: () => open() }; }
       if (!today()) return null;
       const q = (K.transit?.places?.() || []).find(p => p.id === PLACE);
-      return q ? { ic: "🌅", color: "#f4a261", t: L("🌅 새해 첫 해돋이", "🌅 First sunrise of the year"), m: L("계족산 쪽, 새벽 5~8시", "Gyejoksan side, 5-8 a.m."), x: q.x, z: q.z, place: pname() } : null;
+      return q ? { ic: "🌅", color: "#f4a261", t: L("새해 첫 해돋이", "First sunrise of the year"), m: L("계족산 쪽, 새벽 5~8시", "Gyejoksan side, 5-8 a.m."), x: q.x, z: q.z, place: pname() } : null;
     });
     // 화면
     let dialog = null, sel = [], wish = {};

@@ -101,7 +101,7 @@
       if (S.done || S.ch === 0) return null;
       const q = (K.transit?.places?.() || []).find(p => p.id === PLACE);
       const m = [null, L("물가에서 수달 흔적 찾기", "Find otter signs by the water"), L("무인 카메라 달기", "Set up the trail camera"), camReady() ? L("카메라 영상 보기", "Check the camera footage") : L("이틀 뒤 영상 확인", "Check the footage in two days"), L("주민 설명회 가기", "Go to the residents' meeting")][S.ch];
-      return q ? { ic: "🦦", color: "#5b8fa8", t: L("🦦 갑천 수달 지킴이", "🦦 Gapcheon otter keeper"), m: m + L(", 새벽 6~9시나 저녁 17~20시", ", 6-9 a.m. or 5-8 p.m."), x: q.x, z: q.z, place: pname() } : null;
+      return q ? { ic: "🦦", color: "#5b8fa8", t: L("갑천 수달 지킴이", "Gapcheon otter keeper"), m: m + L(", 새벽 6~9시나 저녁 17~20시", ", 6-9 a.m. or 5-8 p.m."), x: q.x, z: q.z, place: pname() } : null;
     });
     // 화면
     let dialog = null, sel = [];
