@@ -89,6 +89,7 @@
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
+    ["firstsnow1", "r", ["첫눈의 약속", "First-Snow Promise"], ["첫눈 오는 날 친구와의 약속 제시간에 지키기", "Keep a first-snow promise with a friend on time"], "firstSnowOk", 1],
     ["snowman1", "r", ["눈사람 장인", "Snowman Artisan"], ["오리연못에 눈사람 세우기", "Build a snowman by the duck pond"], "snowmen", 1],
     ["busdawn1", "r", ["첫차와 막차 사이", "Between First and Last Bus"], ["첫차, 출근길, 막차 버스 장면 다섯 가지 보기", "See five dawn, rush-hour and late-night bus scenes"], "busTimes", 5],
     ["baggift1", "u", ["나눔 부자", "Generous Pockets"], ["가방 물건을 친구들에게 열 번 건네기", "Give friends things from your bag ten times"], "bagGifts", 10],
@@ -235,6 +236,7 @@
     K.on("bagGift", () => bump("bagGifts"));
     K.on("busSceneTimes", () => bump("busTimes"));
     K.on("snowman", () => bump("snowmen"));
+    K.on("firstSnow", e => { if (!e?.late) bump("firstSnowOk"); });
     K.on("holiday", e => { if (e?.id && !(S.hk || {})[e.id]) { S.hk = { ...(S.hk || {}), [e.id]: 1 }; bump("holidayKinds"); } });
     K.on("seasonWalk", e => { if (e?.firstSeason) bump("walkSeasons"); });
     K.on("omok", e => { if (e?.win) bump("omokWin"); });

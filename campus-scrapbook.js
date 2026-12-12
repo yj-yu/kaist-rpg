@@ -41,6 +41,7 @@
     on("cupid", e => e.ok ? ["💘", `${K.specials?.info?.(e.a)?.name || "친구"}, ${K.specials?.info?.(e.b)?.name || "친구"} 둘을 이어 줬다.`, `Matched ${K.specials?.info?.(e.a)?.name || "a friend"} and ${K.specials?.info?.(e.b)?.name || "a friend"}.`] : null);
     on("plantGift", e => ["🌻", `직접 키운 해바라기를 ${K.specials?.info?.(e.id)?.name || "친구"}에게 선물했다.`, `Gave home-grown sunflowers to ${K.specials?.info?.(e.id)?.name || "a friend"}.`]);
     on("gukbapDone", e => ["🍲", e.score >= 3 ? "역전 국밥집 앞에 줄이 섰다. 사장님이 울었다." : "역전 국밥집에 단골이 돌아오기 시작했다.", e.score >= 3 ? "A line formed outside the station soup shop. The owner cried." : "Regulars started coming back to the station soup shop."]);
+    on("firstSnow", e => e.late ? ["❄️", "첫눈 약속에 늦었다. 그래도 친구는 기다리고 있었다.", "I was late for the first-snow promise. My friend waited anyway."] : ["❄️", "첫눈 오는 날, 약속한 자리에서 친구를 만났다.", "On the day of the first snow, I met my friend at our spot."]);
     on("rainyPajeon", e => e.id ? ["☔", "비 오는 날 친구와 시장에서 전을 먹었다.", "Had pancakes at the market with a friend on a rainy day."] : null);
     on("snowman", e => ["⛄", "오리연못 앞에 눈사람을 세웠다. 거위가 코를 쪼았다.", "Built a snowman by the duck pond. A goose pecked its nose."]);
     on("holiday", e => ({ teacher: ["💐", "스승의 날, 고마운 사람에게 카드를 건넸다.", "Gave a thank-you card on Teachers' Day."], chuseok: ["🌕", "추석에 기숙사에 남은 친구들과 송편을 빚었다.", "Made songpyeon with the friends who stayed at the dorm for Chuseok."], xmas: ["🎄", "크리스마스 마니또 선물을 주고받았다.", "Swapped Secret Santa gifts at Christmas."] })[e.id] || null);
