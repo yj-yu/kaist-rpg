@@ -32,6 +32,10 @@ module.exports = async ({ browser, base, out }) => {
   if (r4.a || !r4.s.finished4 || r4.btn === true) throw Error("fourth steps " + JSON.stringify(r4));
   // 다섯 번째 걸음: 대전 나들이
   const r5 = await page.evaluate(() => { for (const ev of ["karaoke", "bakery", "hike", "filmStep"]) KRPG.emit(ev, {}); const a = KRPG.firststeps.state.finished5; KRPG.emit("busDriver", { ch: 0, pick: 0 }); return { a, s: KRPG.firststeps.state, btn: document.getElementById("hx-firststeps")?.hidden }; });
-  if (r5.a || !r5.s.finished5 || r5.btn === false) throw Error("fifth steps " + JSON.stringify(r5));
+  if (r5.a || !r5.s.finished5 || r5.btn === true) throw Error("fifth steps " + JSON.stringify(r5));
+  const t6 = await page.evaluate(() => { KRPG.firststeps.open(); const t = document.getElementById("firststeps-title").textContent; document.getElementById("firststeps").close(); return t; });
+  if (!/여섯|Sixth/.test(t6)) throw Error("sixth title " + t6);
+  const r6 = await page.evaluate(() => { for (const ev of ["omok", "kimjang", "brush", "bookshopStep"]) KRPG.emit(ev, {}); const a = KRPG.firststeps.state.finished6; KRPG.emit("bagGift", { id: "ta", item: "x" }); return { a, s: KRPG.firststeps.state, btn: document.getElementById("hx-firststeps")?.hidden }; });
+  if (r6.a || !r6.s.finished6 || r6.btn === false) throw Error("sixth steps " + JSON.stringify(r6));
   if (errs.length) throw Error("errors: " + errs.join(" | "));
 };
