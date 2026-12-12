@@ -857,6 +857,20 @@
     // 벽에서 직각으로 나온 세로 간판(양면). 글자는 한 자씩 위에서 아래로.
     const out = 1.05, d = .8;
     e.box(u, y0, out, .16, y1-y0, d, bg, 'paint');
+    // The existing board starts 25 cm off the masonry. Estimate a pair
+    // of stand-offs and a folded aluminium edge, clear of the type.
+    const rear=out-d;
+    for(const h of [y0+.17,y1-.17]){
+      e.quad(u-.089,u+.089,h-.127,h+.127,.016,'#635e59','metal');
+      e.box(u,h-.036,rear+.012,.088,.072,rear+.012,'#706c66','metal');
+    }
+    for(const side of [-1,1]){
+      const rail=(v,h)=>e.at(u+.085*side,h,v);
+      for(const x of [rear,out-.028])
+        e.c.face([rail(x,y0),rail(x+.028,y0),rail(x+.028,y1),rail(x,y1)],'#898482','metal');
+      for(const y of [y0,y1-.043])
+        e.c.face([rail(rear,y),rail(out,y),rail(out,y+.043),rail(rear,y+.043)],'#6b6763','metal');
+    }
     const chars = [...text].slice(0, Math.max(1, Math.floor((y1-y0)/.62)));
     const step = (y1-y0-.2)/chars.length, sz = Math.min(.56, step*.9);
     for (const side of [-1, 1]) {
@@ -1396,6 +1410,16 @@
         for(const y of [g.gh,g.gh+g.st]){
           for(const h of [.88,2.42])ledge(e,...span(1.22,3.15),y+h,.102,.19,'#c5c3bd');
           for(const u of [1.37,2.18,2.99])e.quad(...span(u-.036,u+.036),y+.98,y+2.42,.04,'#d1d1ce','metal');
+          // Return the pale outer frame to the recessed side walls.
+          // Slim seal inside each jamb, shadow below the sill.
+          for(const [u,dir] of [[1.37,1],[2.99,-1]]){
+            const depth=(v,h)=>e.at(U(u),y+h,v);
+            e.c.face([depth(.04,.982),depth(.155,.982),depth(.155,2.42),depth(.04,2.42)],'#84817d','metal');
+            e.quad(...span(u-.032,u+.032),y+.982,y+2.42,.155,'#e3ded5','metal');
+            const a=u+dir*.044;
+            e.quad(...span(a-.012,a+.012),y+.982,y+2.42,.075,'#494949','metal');
+          }
+          e.quad(...span(1.25,3.12),y+.836,y+.88,.082,'#726d6c','stone');
           for(const u of [1.42,2.91])e.box(U(u),y+.73,.12,.11,.17,.15,'#7d7874','stone');
         }
       }});
@@ -1511,6 +1535,20 @@
             e.c.face([cover(u,0),cover(u+.018,0),cover(u+.018,1),cover(u,1)],tint,'paint');
           }
           e.quad(...span(a,b),h-.22,h-.19,.955,tint,'paint');
+        }
+        // Estimated inner rebates, latches and horizontal lower
+        // tracks within the two existing bands of upper sliding lights.
+        for(const floor of [g.gh,g.gh+g.st]){
+          for(const [a,b] of [[1.09,3.78],[4.8,8.2]]){
+            e.quad(...span(a,b),floor+.358,floor+.416,.026,'#706b63','metal');
+            e.quad(...span(a,b),floor+.409,floor+.442,.032,'#e4dfd4','metal');
+            e.quad(...span(a,b),floor+2.146,floor+2.215,.026,'#665e55','metal');
+            for(const j of [1,3]){
+              const u=a+(b-a)*j/4;
+              e.quad(...span(u+.037,u+.06),floor+.442,floor+2.146,.023,'#68625e','metal');
+              e.quad(...span(u-.021,u+.034),floor+1.054,floor+1.24,.04,'#615e58','metal');
+            }
+          }
         }
         e.sign('SiLab',U(3.73),2.92,.87,.16,{paper:null,ink:'#e2ded1'},.963);
         e.sign('16',U(.12),2.34,.23,.18,{paper:'#243750',ink:'#fafafa'},.13);
