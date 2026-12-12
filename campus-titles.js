@@ -97,6 +97,7 @@
     ["hood3", "u", ["대전 토박이", "Daejeon Local"], ["시내 동네 세 곳을 우리 동네로 만들기", "Make three city neighborhoods your own"], "hoodHome", 3],
     ["hood1", "r", ["단골손님", "Regular"], ["시내 동네 한 곳을 단골 동네로", "Become a regular in one city neighborhood"], "hoodReg", 1],
     ["cheer3", "r", ["맨 앞줄 응원단", "Front-Row Fan"], ["친구의 큰 날 세 번 응원 가기", "Show up for three of your friends' big days"], "cheerN", 3],
+    ["sticks6", "r", ["간식 배달부", "Snack Courier"], ["11월 11일에 친구 여섯에게 막대 간식 나누기", "Share stick snacks with six friends on November 11"], "sticksSix", 1],
     ["resolve1", "u", ["작심삼일 졸업", "Past Day Three"], ["새해 다짐 하나를 30일 안에 지켜 내기", "Keep a New Year's resolution within 30 days"], "resKept", 1],
     ["holiday1", "u", ["기념일 챙기미", "Holiday Keeper"], ["스승의 날, 추석, 크리스마스를 모두 친구들과 보내기", "Spend Teachers' Day, Chuseok and Christmas with friends"], "holidayKinds", 3],
     ["seasons1", "u", ["사계절 산책가", "Four-Season Walker"], ["봄, 여름, 가을, 겨울 철 산책을 모두 친구와 걷기", "Take a friend on the spring, summer, autumn and winter walks"], "walkSeasons", 4],
@@ -275,6 +276,7 @@
     K.on("cheer", () => bump("cheerN"));
     K.on("hoodParty", () => bump("partyN"));
     K.on("hoodLevel", e => { if (e?.lv === 2) bump("hoodReg"); if (e?.lv === 3) bump("hoodHome"); });
+    K.on("sticks", e => { if ((e?.ids || []).length >= 6) bump("sticksSix"); });
     K.on("resolution", e => { if (e?.done) bump("resKept"); });
     K.on("holiday", e => { if (e?.id && !(S.hk || {})[e.id]) { S.hk = { ...(S.hk || {}), [e.id]: 1 }; bump("holidayKinds"); } });
     K.on("seasonWalk", e => { if (e?.firstSeason) bump("walkSeasons"); });

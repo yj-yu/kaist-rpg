@@ -19,6 +19,7 @@
     skate: ["빙상장에서 손 꼭 잡아 준 거 고마워. 넘어질 때도 같이였지.", "Thanks for holding my hand at the ice rink. We even fell together."],
     observatory: ["천문대에서 같이 본 별 기억나? 너 초점 진짜 잘 맞추더라.", "Remember the stars at the observatory? You're great with that focus knob."],
     hoodMeet: ["우리 동네에서 너 마주칠 때마다 반가웠어. 단골집 또 가자.", "Always happy to bump into you in my neighborhood. Let's hit my spot again."],
+    sticks: ["11월 11일에 준 간식 아직 하나 남겨 뒀어. 아까워서.", "I still have one of those Nov 11 snacks. Too precious to eat."],
     cheer: ["그날 응원 와 준 거 아직도 생각나. 객석에서 네 얼굴 찾았어.", "I still think about you coming to cheer that day. I looked for your face in the crowd."],
     mockInterview: ["면접 연습 도와준 거 진짜 고마워. 네 조언 아직 메모장에 있어.", "Thanks for the interview practice. Your advice is still in my notes."],
     interviewResult: ["면접 연습 도와준 거 진짜 고마워. 네 조언 아직 메모장에 있어.", "Thanks for the interview practice. Your advice is still in my notes."],
