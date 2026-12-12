@@ -282,3 +282,54 @@ test("Surveyed awning labels fit the hems and return condensers clear the sill",
   assert.equal(grille.length,24);
   for(const [,y] of grille.flat())assert(y>4.51 && y<4.51+3.28*.3);
 });
+
+test("Print shop ramp keeps its rise above sloping paving and stays within the doorway",()=>{
+  const osm="99e0ecdc-239d-46f2-9a00-85344c6da5b3";
+  const spec=window.KAIST_REALISM.gungEast["osm:"+osm];
+  const building=city.b.find(b=>b.osm===osm),noop=()=>{};
+  const slope=(x,z)=>.14+.026*(x+700)-.019*(z-945);
+  const panels=[];
+  spec.detail({...spec,polygon:building.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+    groundAt:slope,groundOffset:slope,walkAt:slope,box:noop,cylinder:noop,
+    sign:noop,glazing:noop,display:noop,shopGlass:noop,
+    face(points,color){if(color==="#979088")panels.push(points);}});
+  assert.equal(panels.length,1);
+  for(const [i,[x,y,z]] of panels[0].entries())
+    assert(Math.abs(y-slope(x,z)-(i<2?.087:.017))<1e-6);
+  const [[x,,z],[u,,v]]=panels[0];
+  assert(Math.abs(Math.hypot(x-u,z-v)-.16*Math.hypot(...building.p[0].map((a,i)=>a-building.p[1][i])))<1e-6);
+});
+
+test("Sidewalk signs meet at the hinge and carry outward-facing print on both leaves",()=>{
+  const T=window.THREE;
+  for(const tier of ["low","high"]){
+    const K={tier,D:{r:[],b:[],bounds:[-100,-100,100,100]}};
+    const context={window:{THREE:T,KRPG:{onBuilt:fn=>fn(K)}}};
+    vm.runInNewContext(fs.readFileSync(require.resolve("../campus-props-kit.js"),"utf8"),context);
+    const props=context.window.KaistProps,build=props.build;
+    let geo;
+    props.build=fn=>(geo=build(fn));
+    props.near=()=>({});
+    props.solid=null;
+    vm.runInNewContext(fs.readFileSync(require.resolve("../district-street-props.js"),"utf8"),context);
+    const {position:p,normal:n,color:c}=geo.attributes;
+    const paper=new T.Color("#eee6d3");
+    for(const side of [-1,1]){
+      const bottom=[],top=[],sheet=[];
+      for(let i=0;i<p.count;i++){
+        const z=p.getZ(i)*side;
+        if(z<=0)continue;
+        if(c.getX(i)===1)(p.getY(i)>.45?top:bottom).push(z);
+        if(Math.abs(c.getX(i)-paper.r)<1e-6){
+          assert(n.getZ(i)*side>.95);
+          sheet.push(z*Math.cos(.18)+p.getY(i)*Math.sin(.18));
+        }
+      }
+      assert(top.length && bottom.length);
+      assert(Math.max(...top)<.03 && Math.min(...bottom)>.15);
+      assert.equal(sheet.length,6);
+      assert(Math.max(...sheet)-Math.min(...sheet)<1e-6);
+      assert(sheet[0]>Math.max(...bottom)*Math.cos(.18)+.006*Math.sin(.18));
+    }
+  }
+});
