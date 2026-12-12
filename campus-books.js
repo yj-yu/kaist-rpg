@@ -47,7 +47,7 @@
     const title = t => { const h = el("h2", null, t); h.style.margin = "0 0 6px"; return h; };
 
     function offer() {
-      const all = D || [], unread = all.filter(b => !S.done[b.id]), pool = unread.length >= 4 ? unread : all;
+      const all = D || [], unread = all.filter(b => S.done[b.id] == null), pool = unread.length >= 4 ? unread : all;
       const seed = day(); return pool.map((b, i) => [((i + 1) * 7919 + seed * 104729) % 1009, b]).sort((a, b) => a[0] - b[0]).slice(0, 4).map(x => x[1]);
     }
     function openShelf() {
@@ -65,7 +65,7 @@
           const ul = el("ul");
           for (const b of offer()) {
             const li = el("li"), info = el("div"), st = STAT[b.k];
-            info.append(document.createTextNode(`${b.ic} ${P(b.n)}${S.done[b.id] ? " ✅" : ""}`), el("small", null, `${P(b.a)}, ${st[0]} ${L(st[1], st[2])}`));
+            info.append(document.createTextNode(`${b.ic} ${P(b.n)}${S.done[b.id] != null ? " ✅" : ""}`), el("small", null, `${P(b.a)}, ${st[0]} ${L(st[1], st[2])}`));
             const bb = btn(L("빌리기", "Borrow"), () => { borrow(b.id); openRead(); }); bb.dataset.book = b.id;
             li.append(info, bb); ul.append(li);
           }
@@ -113,7 +113,7 @@
       const fin = S.cur.ch >= b.ch.length, late = Math.max(0, -left()); S.cur = null;
       let xp = 0;
       if (fin) {
-        const first = !S.done[b.id]; S.done[b.id] = day(); S.total++; if (b.fan) S.fan[b.fan] = b.id;
+        const first = S.done[b.id] == null; S.done[b.id] = day(); S.total++; if (b.fan) S.fan[b.fan] = b.id;
         xp = (first ? 40 : 15) + (late ? 0 : 10);
         K.rpg?.addXP?.(xp, L(`책 다 읽음: ${b.n[0]}`, `Finished: ${b.n[1]}`));
         K.skills?.gain?.(b.k, 8);
