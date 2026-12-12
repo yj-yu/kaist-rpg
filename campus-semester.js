@@ -54,6 +54,7 @@
     baseball: { ev: "baseball", pts: 20, ic: "⚾", n: ["야구 직관", "Ballpark visits"] },
     cats: { ev: "catPet", pts: 4, ic: "🐈", n: ["급식소 고양이 쓰다듬기", "Petting station cats"] },
     surprise: { ev: "surpriseParty", pts: 25, ic: "🎉", n: ["깜짝 생일 파티", "Surprise parties"] },
+    fountain: { ev: "fountainShow", pts: 3, ic: "⛲", n: ["엑스포 음악분수", "Music fountain shows"] },
     letters: { ev: "lettersDone", pts: 40, ic: "✉️", n: ["다리 밑 편지", "The bridge letters"] },
     dice: { ev: "diceCafe", pts: 4, ic: "🎲", n: ["보드게임 카페", "Board game cafe"] },
     booth: { ev: "photoBooth", pts: 4, ic: "📷", n: ["네 컷 사진", "Photo booth strips"] },

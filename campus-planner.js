@@ -49,6 +49,7 @@
       if (K.flea && c.weekday === 0) out.push({ ic: "🧺", t: L("호수공원 플리마켓 11~17시, 도안", "Lake park flea market 11:00-17:00, Doan"), h: 11 });
       if (K.bakery && c.weekday === 6) out.push({ ic: "🥐", t: L("달빛제과 딸기 시루는 11시 전에, 은행동", "Dalbit Bakery strawberry cake before 11:00, Eunhaeng-dong"), h: 8 });
       if (K.hike && c.weekday === 0) out.push({ ic: "⛰️", t: L("보문산 산행 5~15시 출발(새벽이면 일출), 중구 남쪽", "Bomunsan hike, start 5:00-15:00 (sunrise if early), south Jung-gu"), h: 7 });
+      if (K.fountainShow && (c.weekday === 5 || c.weekday === 6 || c.weekday === 0)) out.push({ ic: "⛲", t: L("엑스포 음악분수 20시, 21시, 도룡", "Expo music fountain 20:00 and 21:00, Doryong"), h: 20 });
       if (K.karaoke && c.weekday === 5) out.push({ ic: "🎤", t: L("불금 코인 노래방 18시부터, 유성", "Friday-night karaoke from 18:00, Yuseong"), h: 18 });
       { const hw = K.housewarm?.state?.pend; if (hw && hw.day === d) out.push({ ic: "🏠", t: L(`${nm(hw.id)} 집들이 18~22시`, `${nm(hw.id)}'s housewarming 18:00-22:00`), h: 18 }); }
       { const cp = K.cupid?.state?.cur; if (cp && cp.step === 3 && (cp.date === d || cp.date + 1 === d)) out.push({ ic: "💘", t: L(`${nm(cp.a)}, ${nm(cp.b)} 약속 19~22시`, `${nm(cp.a)} and ${nm(cp.b)} meet 19:00-22:00`), h: 19 }); }

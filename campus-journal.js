@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const fnsj = K.fountainShow?.state; if (fnsj?.n) out.push(["⛲", L("엑스포 음악분수", "Music fountain"), L(`${fnsj.n}번, 같이 본 친구 ${Object.keys(fnsj.with || {}).length}명`, `${fnsj.n} shows, with ${Object.keys(fnsj.with || {}).length} friends`), null]);
       const brlj = K.bridgeLetters?.state; if (brlj?.step > 0) out.push(["✉️", L("다리 밑 편지", "Bridge letters"), brlj.done ? L("편지 넷을 주인에게 돌려줌", "All four returned") : L(`편지 ${Math.min(4, brlj.step - 1)}/4 찾음`, `${Math.min(4, brlj.step - 1)}/4 found`), null]);
       const dccj = K.diceCafe?.state; if (dccj?.n) out.push(["🎲", L("보드게임 카페", "Board game cafe"), L(`${dccj.n}판 ${dccj.w}승, 최고 ${dccj.best}점`, `${dccj.w} wins in ${dccj.n}, best ${dccj.best}`), null]);
       const phbj = K.photoBooth?.state; if (phbj?.n) out.push(["📷", L("네 컷 사진", "Photo booth"), L(`${phbj.n}번, 최고 ${phbj.best}/4`, `${phbj.n} strips, best ${phbj.best}/4`), null]);
