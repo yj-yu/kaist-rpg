@@ -45,6 +45,7 @@
       { const sk = K.seasonWalk?.now?.(); if (sk) { const w = K.seasonWalk.WALKS[sk]; out.push({ ic: w.ic, t: L(`철 산책: ${w.n[0]} ${w.hours[0]}~${w.hours[1]}시`, `Seasonal walk: ${w.n[1]} ${w.hours[0]}:00-${w.hours[1]}:00`), h: w.hours[0] }); } }
       if (K.terminal?.state?.cur) out.push({ ic: "🧳", t: L("터미널 배웅 17~21시, 용전", "Terminal send-off 17:00-21:00, Yongjeon"), h: 17 });
       if (K.sundayFC && c.weekday === 0) out.push({ ic: "⚽", t: L("관평 조기축구 6~10시", "Gwanpyeong Sunday football 6:00-10:00"), h: 6 });
+      { const it = K.intern?.state; if (it && it.stage >= 1 && it.stage <= 3 && c.weekday >= 1 && c.weekday <= 5) out.push({ ic: "🤖", t: [null, L("로봇 회사 면접 10~17시, 관평", "Robotics interview 10:00-17:00, Gwanpyeong"), L("로봇 회사 출근 10~17시, 관평", "Robotics shift 10:00-17:00, Gwanpyeong"), L("로봇 회사 데모데이, 관평", "Robotics demo day, Gwanpyeong")][it.stage], h: 10 }); }
       if (K.brush && (c.weekday === 0 || c.weekday === 6)) out.push({ ic: "🖌️", t: L("송촌 붓글씨 교실 10~16시", "Songchon calligraphy class 10:00-16:00"), h: 10 });
       if (K.kimjang && (c.weekday === 0 || c.weekday === 6) && K.kimjang.state.wk !== Math.floor((K.clock?.day ?? 0) / 7)) out.push({ ic: "🥬", t: L("노은 시장 김장 품앗이 9~16시", "Kimchi help at Noeun market 9:00-16:00"), h: 9 });
       if (K.hackathon && c.weekday === 6 && (K.rpg?.level?.() ?? 1) >= 3) out.push({ ic: "💻", t: L("주말 해커톤 접수 9~13시, N1", "Hackathon sign-up 9:00-13:00, N1"), h: 9 });
