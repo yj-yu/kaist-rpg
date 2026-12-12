@@ -58,6 +58,7 @@
       const tsj = K.tashu?.state; if (tsj?.n) out.push(["🚲", L("타슈", "Tashu bikes"), L(`${tsj.n}번, ${tsj.km}km, 길 ${Object.keys(tsj.routes).length}개`, `${tsj.n} rides, ${tsj.km} km, ${Object.keys(tsj.routes).length} routes`), null]);
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
+      const catj = K.catDex?.state; if (catj && Object.keys(catj.c).length) out.push(["🐈", L("고양이 도감", "Cat log"), `${Object.keys(catj.c).length}/${K.catStations?.spots?.length || 14}`, () => K.catDex.open()]);
       const grj = K.graduate; if (grj) { const rs = grj.reqs(); out.push(["🎓", L("졸업 요건", "Graduation"), grj.state.done ? L("졸업!", "Graduated!") : `${rs.filter(r => r.v >= r.need).length}/${rs.length}`, () => grj.open()]); }
       const etj = K.endTerm?.state; if (etj?.past?.length) out.push(["🎓", L("학기 성적표", "Report cards"), L(`${etj.past.length}학기`, `${etj.past.length} terms`), () => K.endTerm.open()]);
       const wkj = K.weekly?.state; if (wkj?.past?.length) out.push(["📮", L("지난주 돌아보기", "Weekly reviews"), L(`${wkj.past.length}주 기록`, `${wkj.past.length} weeks`), () => K.weekly.open()]);
