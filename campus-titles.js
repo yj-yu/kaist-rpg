@@ -97,6 +97,7 @@
     ["hood3", "u", ["대전 토박이", "Daejeon Local"], ["시내 동네 세 곳을 우리 동네로 만들기", "Make three city neighborhoods your own"], "hoodHome", 3],
     ["hood1", "r", ["단골손님", "Regular"], ["시내 동네 한 곳을 단골 동네로", "Become a regular in one city neighborhood"], "hoodReg", 1],
     ["cheer3", "r", ["맨 앞줄 응원단", "Front-Row Fan"], ["친구의 큰 날 세 번 응원 가기", "Show up for three of your friends' big days"], "cheerN", 3],
+    ["arbor1", "u", ["나무 한 그루의 주인", "Tree Keeper"], ["식목일에 심은 나무를 자리 잡을 때까지 돌보기", "Care for your Arbor Day tree until it takes root"], "arborGrown", 1],
     ["hallow1", "r", ["분장 대회 1등", "Costume Champ"], ["핼러윈 분장 대회에서 1등 하기", "Win the Halloween costume contest"], "hallowWin", 1],
     ["hangeul5", "r", ["우리말 지킴이", "Word Keeper"], ["한글날 우리말 겨루기 다섯 문제 다 맞히기", "Get all five right in the Hangeul Day word contest"], "hangeulPerfect", 1],
     ["sticks6", "r", ["간식 배달부", "Snack Courier"], ["11월 11일에 친구 여섯에게 막대 간식 나누기", "Share stick snacks with six friends on November 11"], "sticksSix", 1],
@@ -278,6 +279,7 @@
     K.on("cheer", () => bump("cheerN"));
     K.on("hoodParty", () => bump("partyN"));
     K.on("hoodLevel", e => { if (e?.lv === 2) bump("hoodReg"); if (e?.lv === 3) bump("hoodHome"); });
+    K.on("arborWater", e => { if (e?.grown) bump("arborGrown"); });
     K.on("halloween", e => { if (e?.win) bump("hallowWin"); });
     K.on("hangeul", e => { if (e?.score >= 5) bump("hangeulPerfect"); });
     K.on("sticks", e => { if ((e?.ids || []).length >= 6) bump("sticksSix"); });
