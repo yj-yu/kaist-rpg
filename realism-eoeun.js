@@ -1164,7 +1164,7 @@
               const t=a+(b-a)*j/16;
               if(j%4)e.quad(...span(t-.014,t+.014),2.4,3.3,.05,'#929894','metal');
             }
-            for(const y of [3.29,4.25,5.19])e.quad(...span(a,b),y,y+.07,.035,'#c3c5c4','metal');
+            for(const y of [3.29,4.25,5.19])e.quad(...span(a,b),y,y+.085,.035,'#c4c7c5','metal');
             for(let k=0;k<=4;k++){
               const u=a+(b-a)*k/4;
               e.quad(...span(u-.032,u+.032),2.41,6.16,.032,'#c9cdce','metal');
@@ -1190,6 +1190,9 @@
           // Covered walkway and its slim posts along the left-hand bays.
           for(const u of [7,11,15,19,23])e.box(U(u),0,2.36,.11,2.8,.11,'#59606a','metal');
           e.box(U(15),2.8,2.43,16.3,.13,2.43,'#596879','metal');
+          // Rounded leading edge above the access path. Its radius is inferred.
+          const canopy=(u,j)=>e.at(U(u),2.8+.22*Math.sin(j*Math.PI/8),2.43+.24*Math.cos(j*Math.PI/8));
+          for(let j=0;j<4;j++)c.face([canopy(7,j),canopy(23,j),canopy(23,j+1),canopy(7,j+1)],'#637587','metal');
           for(let u=7;u<=23;u+=1)e.box(U(u),2.94,2.43,.045,.045,2.43,'#969ea6','metal');
         }
         // Surveyed street fence, estimated setback and post spacing.
@@ -1229,9 +1232,9 @@
           for(let u=10;u<38;u+=2){
             const rim=(t,d,y)=>surface(t,d,y);
             c.face([rim(u,rail+.16,-.24),rim(u+2,rail+.16,-.24),
-              rim(u+2,rail+.16,.164),rim(u,rail+.16,.164)],'#6c655f','stone');
+              rim(u+2,rail+.16,.164),rim(u,rail+.16,.164)],'#847972','stone');
             c.face([rim(u,rail,.164),rim(u+2,rail,.164),
-              rim(u+2,rail+.16,.164),rim(u,rail+.16,.164)],'#a49e98','stone');
+              rim(u+2,rail+.16,.164),rim(u,rail+.16,.164)],'#ada59b','stone');
           }
           for(let u=10;u<=38;u+=2)e.box(U(u),surface(u,rail,.13)[1],rail,.085,1.02,.09,steel,'metal');
           for(const y of [.32,.95])for(let u=10;u<38;u+=2)
