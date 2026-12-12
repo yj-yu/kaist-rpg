@@ -142,7 +142,7 @@
   }
   // 낱창: 같은 간격의 창. bay(칸 폭), ratio(창 폭 비율)
   function punchedFloor(e, y0, S, o) {
-    const bays = Math.max(1, Math.round(e.len / (o.bay || 3.2))), ratio = o.ratio ?? .5;
+    const bays = o.bays ?? Math.max(1, Math.round(e.len / (o.bay || 3.2))), ratio = o.ratio ?? .5;
     const sill = o.sill ?? 1.0, win = o.win ?? 1.45, ops = [];
     for (let j = 0; j < bays; j++) ops.push({ u: e.len * (j + .5) / bays, w: e.len / bays * ratio, sill, head: sill + win });
     wallRow(e, y0, y0 + S, ops, o.wall, o.fin);
@@ -456,15 +456,29 @@
       // 2층 나무 판자 술집: 북쪽 면 서쪽 끝과 서쪽 면 북쪽 끝을 감싸 60cm 나온 상자
       const wood = '#8a5d3b', woodD = '#6f4a2f', roofBlue = '#8fa3b5', o = .6, y0 = G + .05, y1 = G + S - .1;
       const box = (e, u0, u1) => {
-        e.quad(u0, u1, y0, y1, o, wood, 'panel');
+        // ks-rd-01: small windows set into the timber, not hidden behind it.
+        // The common glazing mesh is recessed 146 mm. Cut siding and joints
+        // through the aperture and trim only its perimeter.
+        const n = Math.max(1, Math.round((u1 - u0) / 3));
+        const span = (u1 - u0) / n, w = Math.min(1.6, span * .55);
+        const sill = y0 + .82, head = sill + 1.15;
+        const board = (a, b, bottom, top) => {
+          e.quad(a, b, bottom, top, o, wood, 'panel');
+          for (let y = y0 + .35; y < y1; y += .35)
+            e.quad(a, b, Math.max(y - .025, bottom), Math.min(y, top), o + .005, woodD, 'paint');
+        };
         e.c.face([e.at(u0, y1, o), e.at(u1, y1, o), e.at(u1, y1, 0), e.at(u0, y1, 0)], woodD, 'paint');
         e.c.face([e.at(u0, y0, 0), e.at(u1, y0, 0), e.at(u1, y0, o), e.at(u0, y0, o)], '#3b3430', 'paint');
-        for (let y = y0 + .35; y < y1; y += .35) e.quad(u0, u1, y - .025, y, o + .005, woodD, 'paint');
-        // 창 둘(작은 가로 창)과 그 위 청회색 작은 차양
-        const n = Math.max(1, Math.round((u1 - u0) / 3));
+        board(u0, u1, y0, sill);
+        board(u0, u1, head, y1);
+        let last = u0;
         for (let j = 0; j < n; j++) {
-          const u = u0 + (u1 - u0) * (j + .5) / n, w = Math.min(1.6, (u1 - u0) / n * .55);
-          e.quad(u - w / 2 - .08, u + w / 2 + .08, y0 + .75, y0 + 2.05, o + .01, '#3d332c', 'paint');
+          const u = u0 + span * (j + .5), left = u - w / 2, right = u + w / 2;
+          board(last, left, sill, head);
+          last = right;
+          if (j === n - 1) board(right, u1, sill, head);
+          for (const x of [left - .04, right + .04]) block(e, x, sill, o + .02, .08, head - sill, .025, '#3d332c');
+          for (const y of [sill - .08, head]) block(e, u, y, o + .02, w + .16, .08, .025, '#3d332c');
           glassAt(e, u, y0 + .82, w, 1.15, o + .02, '#55636a', 'pair', true);
           e.c.face([e.at(u - w / 2 - .3, y0 + 2.45, o), e.at(u + w / 2 + .3, y0 + 2.45, o), e.at(u + w / 2 + .3, y0 + 2.15, o + .55), e.at(u - w / 2 - .3, y0 + 2.15, o + .55)], roofBlue, 'corrugated');
         }
@@ -475,6 +489,26 @@
       if (W) { const u1 = W.len, u0 = W.len * .72; box(W, u0, u1);
         W.quad(u0 + .6, u0 + 3.2, y1 - 1.15, y1 - .45, o + .02, '#f5f2ec', 'paint'); text(W, '별빛 맥주', u0 + 1.9, y1 - .8, 2.4, .55, '#d0405a', null, o + .03);
         W.c.face([W.at(u0, y0, 0), W.at(u0, y0, o), W.at(u0, y1, o), W.at(u0, y1, 0)], woodD, 'panel'); }
+      // Join the 60 cm projections at the real footprint vertex. The two
+      // walls meet slightly off square, so intersect their offset lines.
+      if (N && W) {
+        const dot = N.n[0] * W.n[0] + N.n[1] * W.n[1];
+        const rise = o / (1 + dot);
+        const corner = y => {
+          const [x,,z] = N.at(0, y);
+          return [x + rise * (N.n[0] + W.n[0]), y, z + rise * (N.n[1] + W.n[1])];
+        };
+        for (const [edge, u] of [[N, 0], [W, W.len]]) {
+          const outer = y => edge.at(u, y, o);
+          c.face([outer(y0), corner(y0), corner(y1), outer(y1)], wood, 'panel');
+          for (let y = y0 + .35; y < y1; y += .35) {
+            const offset = p => [p[0] + edge.n[0] * .005, p[1], p[2] + edge.n[1] * .005];
+            c.face([outer(y - .025), corner(y - .025), corner(y), outer(y)].map(offset), woodD, 'paint');
+          }
+        }
+        for (const y of [y0, y1])
+          c.face([N.at(0, y), N.at(0, y, o), corner(y), W.at(W.len, y, o)], y === y0 ? '#3b3430' : woodD, 'panel');
+      }
       // 북서 모서리 세로 간판 셋(북쪽 면, 위에서부터 보드게임카페, 청년테라스, COIN)
       if (N) {
         const u = .95, Y = f => G + S * (f - 2);
@@ -646,7 +680,9 @@
     floors: 4, wall: '#e2e0db', fin: 'panel', glass: '#4f6a70', partyCol: '#cfcbc1', ground: 3.8, story: 3.0, floor: 'punched',
     party: ['N'], upper: { bay: 3.6, ratio: .7, sill: .8, win: 1.6, sash: 'transom' },
     streets: {
-      S: { stores: [[0, .82, { name: '탕화쿵푸 마라탕', paper: '#1d1c1d', ink: '#f2f2f2', fh: 1.3, posters: ['#c83a3a', '#e0a040', '#c83a3a', null, '#c83a3a', '#e0a040'] }]], entry: [.85, .97], tenants: false },
+      S: { stores: [[0, .82, { name: '탕화쿵푸 마라탕', paper: '#1d1c1d', ink: '#f2f2f2', fh: 1.3, posters: ['#c83a3a', '#e0a040', '#c83a3a', null, '#c83a3a', '#e0a040'] }]], entry: [.85, .97], tenants: false,
+        // ks-ge-11: three large south-facing windows at level 2. Heights are estimates.
+        floorBy: { 2: { bays: 3, ratio: .82, sill: .55, win: 2.1 } } },
       E: { stores: [[.1, .6, { name: '탕화쿵푸', paper: '#1d1c1d', ink: '#f2f2f2', door: false }]], entry: [.7, .85], tenants: false },
     }
   });
@@ -717,7 +753,13 @@
       const Sf = E.S; if (!Sf) return;
       const u0 = V(Sf, 1), u1 = V(Sf, .6), y = G + .55;
       Sf.quad(u0, u1, y, y + 2.1, .05, '#2c2b2d', 'paint');
-      for (let k = 0; k < 4; k++) { const u = u0 + (u1 - u0) * (k + .5) / 4; Sf.quad(u - .5, u + .5, y + .9, y + 1.7, .06, ['#d08a3c', '#e6c36a', '#c9643a', '#e7d9b0'][k], 'paint'); }
+      // ks-ge-15: four circular menu decals. The food colours are approximate.
+      for (let k = 0; k < 4; k++) {
+        const u = u0 + (u1 - u0) * (k + .5) / 4;
+        const colour = ['#d08a3c', '#e6c36a', '#c9643a', '#e7d9b0'][k];
+        const rim = i => Sf.at(u + .45 * Math.cos(i * Math.PI / 10), y + 1.3 + .45 * Math.sin(i * Math.PI / 10), .06);
+        for (let i = 0; i < 20; i++) Sf.c.face([Sf.at(u, y + 1.3, .06), rim(i), rim(i + 1)], colour, 'paint');
+      }
       text(Sf, '최애마라샹궈', (u0 + u1) / 2, y + .4, 3, .3, '#f5f2ea', null, .07);
     },
   });
