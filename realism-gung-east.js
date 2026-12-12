@@ -998,7 +998,7 @@
     streets: {
       N: { stores: [[0, .145, { name: 'SUBWAY', paper: '#2f3b37', ink: '#f2c230', ts: .6, frame: '#2b2f2e', door: 'l' }],
         [.15, .294, { name: 'MAD BURGER', paper: '#f2b39c', ink: '#d0262c', ts: .6, posters: ['#f2d14c', null, '#e86a4f', null], room: { kind: 'eat', back: '#2a2a2a', floor: '#5a5a5a', ceil: '#f2f2ee', side: '#e8e8e4', counter: '#2a2a2a', menu: '#d0262c', table: '#c9c9c5' } }],
-        [.31, .717, { name: 'Gong cha', fh: 1.23, paper: '#e6d9d3', ink: '#4f3d3e', ts: .56, awning: '#c45562', awningDepth: .54, awningText: 'Gong cha', frame: '#3a2a2a', posters: ['#8f7662', '#8ab07a', null, '#a09893'] }]],
+        [.31, .717, { name: 'Gong cha', fh: 1.23, paper: '#e6d9d3', ink: '#4f3d3e', ts: .56, awning: '#c45562', awningDepth: .54, awningText: 'Gong cha', frame: '#393333' }]],
         entry: [.73, .81], tenants: false,
         signs: [{ f: 2, a: .409, b: .627, h: .52, text: '왕건카레', paper: '#786f6c', ink:'#f5f3ec', dy: 1.55 }] },
       S: { floor: 'punched', tenants: false },
@@ -1006,6 +1006,32 @@
     extra({ c, E, G }) {
       const e = E.N; if (!e) return;
       chairs(e, V(e, .29), V(e, .16), '#d8262c');
+      // Shopfront offsets from the panorama. Printed shapes and interior
+      // fittings are estimates, without copying the promotional artwork.
+      const strip=(a,b,y,h,color,out=.076)=>e.quad(V(e,b),V(e,a),y,y+h,out,color,'paint');
+      for(const [a,b] of [[.31,.351],[.67,.717]])
+        block(e,V(e,(a+b)/2),0,.12,(b-a)*e.len,3.21,.21,'#48494b','stone');
+      strip(.311,.716,3.27,.09,'#b8354a',.342);
+      strip(.31,.717,2.78,.038,'#b09585',.556);
+      text(e,'貢茶',V(e,.582),3.88,.49,.27,'#8a2028',null,.35);
+      // Door rails, counter lights, stools and the menu sheets beside the entry.
+      for(const u of [.484,.529])strip(u-.001,u+.001,.15,2.16,'#bbb5a5');
+      strip(.483,.53,2.21,.055,'#847e75');
+      for(const u of [.369,.407]){
+        block(e,V(e,u),.61,-.21,.5,.065,.43,'#be9664');
+        for(const d of [-.17,.17])block(e,V(e,u)+d,.03,-.23,.042,.58,.04,'#aa8956');
+      }
+      for(const y of [1.6,1.67])strip(.601,.657,y,.022,'#e8cca1',-.22);
+      for(const [a,b,y,h,bg,ink] of [
+        [.43,.46,.32,2.06,'#6694ac','#cfdbb6'],[.485,.516,1.43,.59,'#ab9cac','#654b5d'],
+        [.535,.561,1.8,.81,'#927c95','#c6b5ab'],[.535,.562,.61,1.12,'#949abc','#535278'],
+        [.566,.601,.27,2.27,'#bcb6a5','#80756c']]){
+        strip(a,b,y,h,bg,.085);
+        for(const t of [.8,.87])strip(a+.003,b-.003,y+t*h,.028,ink,.092);
+        const m=(a+b)/2;
+        strip(m-.006,m+.006,y+.22*h,.42*h,ink,.092);
+        strip(m-.008,m+.008,y+.64*h,.036,'#e1dad3',.094);
+      }
       // fb0engr3b6BkRQi3HxF2Jw: the tea fascia projects to 7.0–16.2 m.
       // The neighbouring unit widths and stairs are estimated in the remaining space.
       for(const [a,b] of [[.35,.466],[.593,.69]]){
