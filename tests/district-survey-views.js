@@ -11,8 +11,8 @@ const picks = {
   gung: {"대학로151번길":[1,4,11,15,18],"궁동로":[2,9],"궁동로18번길":[0,10,20],"대학로155번길":[2,11],"농대로":[3,12],"궁동로14번길":[1]},
   eoeun: {"어은로51번길":[2,9,15,17],"어은로57번길":[0],"어은로42번길":[0,8,15],"어은로48번길":[1,7,13],"어은로52번길":[1,8],"어은로58번길":[2,7]}
 };
-const views = process.env.RODEO==="1"?require("./rodeo-cameras.cjs"):[];
-if(process.env.RODEO!=="1"){
+const views = process.env.NAVER_VIEWS?JSON.parse(fs.readFileSync(process.env.NAVER_VIEWS)).shots:process.env.RODEO==="1"?require("./rodeo-cameras.cjs"):[];
+if(!process.env.NAVER_VIEWS && process.env.RODEO!=="1"){
   for(const [district,roads] of Object.entries(picks)){
     let i=0;
     for(const [road,indices] of Object.entries(roads)) for(const index of indices){
@@ -27,6 +27,7 @@ module.exports=async ({browser,base,out})=>{
   const gfx=process.env.GFX||"high", only=process.env.ONLY?.split(",");
   const chosen=views.filter(v=>!only||only.includes(v.name));
   assert(chosen.length && (!only||chosen.length===only.length),"Unknown or duplicate view");
+  assert(chosen.every(v=>/^[A-Za-z0-9_-]+$/.test(v.name)));
   const page=await browser.newPage({viewport:{width:960,height:540}});
   const errors=[], shots=[];
   page.on("pageerror",e=>errors.push(e.message));
@@ -49,6 +50,7 @@ module.exports=async ({browser,base,out})=>{
       if(!(await k.districtPhotosReady).every(Boolean))throw Error("Landmark textures missing");
       return k.districtSurfaceReady;
     }));
+    if(process.env.REVIEW_WALLS)await require("./preview-street.cjs")(page,process.env.REVIEW_WALLS,chosen);
     for(const v of chosen){
       const {jpg,...metrics}=await page.evaluate(async v=>{
         const k=__g, {x,z,eye,bearing,pitch,fov}=v;

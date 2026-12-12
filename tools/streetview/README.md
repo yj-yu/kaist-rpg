@@ -1,0 +1,24 @@
+# 궁동과 어은동 거리뷰 비교
+
+Node.js, Playwright Chromium, ImageMagick convert, Python NumPy와 Pillow가 필요하다.
+NCP에 http://localhost:80 을 등록하고 실행 환경에 NAVER_CLIENT_ID를 설정한다.
+키와 원본은 커밋하지 않는다. Playwright가 localhost 뷰어 요청에 직접 응답하므로 80번 포트를 열 필요가 없다.
+프록시 환경에서는 Chromium이 신뢰하는 인증서와 HTTPS_PROXY를 설정한다.
+
+```sh
+node tests/streetview-calibration.cjs
+node tools/streetview/cap.js shops data/raw/shops --plan
+WORKERS=2 node tools/streetview/cap.js shops data/raw/shops
+node tools/streetview/project.cjs data/raw/shops
+node tools/rectify-street.cjs data/raw/shops/jobs.json data/raw/review
+NAVER_VIEWS=data/raw/shops/summary.json REVIEW_WALLS=data/raw/review STILL=1 node tests/run.js tests/district-survey-views.js data/raw/preview
+WORKERS=2 node tools/streetview/cap.js rodeo data/raw/rodeo
+NAVER_VIEWS=data/raw/rodeo/summary.json STILL=1 node tests/run.js tests/district-survey-views.js data/raw/game
+python tools/compare-rodeo.py data/raw/game data/raw/rodeo --strict
+```
+
+- shops 대신 gung 또는 eoeun을 지정할 수 있다. LIMIT는 추가 촬영 수, ONLY는 쉼표로 구분한 카메라 이름이다. 재실행 시 같은 폴더에 기록과 사진이 모두 있는 대상은 건너뛴다. 새 조사에는 새 폴더를 사용한다.
+- 촬영 후 index.jsonl에 파노라마 ID, 실제 좌표, 촬영일과 SDK 시야각을 기록한다. 1280 x 720, FOV 80도에서 pan을 15도 바꾸면 중앙 피사체가 약 204 px 이동했다. 따라서 수평 80도를 Three.js 세로 50.534도로 바꿔 summary.json에 기록한다. 카메라 높이 2.5 m는 추정이다.
+- 타일 응답과 pano_changed를 확인한 뒤 기다린다. 상단 25%의 평균 밝기가 14% 미만이면 횡방향으로 40 m 옮겨 한 번 더 시도한다. expectedPano와 panoId, requested.shift를 대조한다. 촬영 위치가 바뀌면 건물 중심 방향도 다시 계산한다.
+- 외벽 끝점과 추정 높이를 투영한다. 최소 25% 면적이 보이는 중앙 직사각형을 찾고 잘린 부분은 채우지 않는다. 가림, 경사, 건물 높이 오차, 하늘이나 차량 혼입을 자동 판별하지 않는다. jobs.json에서 꼭짓점과 제외 영역을 고친 후 새 출력 폴더에 정면화한다.
+- REVIEW_WALLS는 로컬 테스트에만 적용된다. 같은 사진을 투영하고 비교한 수치는 독립 검증에 사용할 수 없다. 사진 사용 조건과 식별 정보 처리를 확인하기 전에는 원본, 파생 텍스처, 검토용 렌더를 공개하지 않는다.

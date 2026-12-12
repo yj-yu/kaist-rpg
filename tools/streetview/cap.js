@@ -1,0 +1,139 @@
+const fs=require("node:fs"), path=require("node:path");
+const {execFileSync}=require("node:child_process");
+const {chromium}=require("playwright");
+const rad=Math.PI/180, kx=111320*Math.cos(36.37*rad);
+const gps=(x,z)=>({lat:36.37-z/110574,lon:127.361+x/kx});
+const world=({lat,lon})=>[(lon-127.361)*kx,(36.37-lat)*110574];
+const viewer=fs.readFileSync(path.join(__dirname,"viewer.html"),"utf8");
+async function setup(page){
+  await page.route("**/*",async r=>{
+    const u=new URL(r.request().url());
+    if(u.origin==="http://localhost"&&u.pathname==="/viewer.html")
+      return r.fulfill({contentType:"text/html",body:viewer});
+    if(u.hostname==="static.naver.net"&&!u.pathname.includes("logo"))return r.abort();
+    if(u.protocol!=="http:")return r.continue();
+    u.protocol="https:";
+    try{return await r.fulfill({response:await r.fetch({url:u.href})});}
+    catch{return r.abort();}
+  });
+  if(process.env.DIAG){
+    page.on("requestfailed",r=>console.log(new URL(r.url()).hostname,r.failure()?.errorText));
+    page.on("response",r=>console.log(new URL(r.url()).hostname,r.status()));
+  }
+}
+async function snap(page,t){
+  for(const shift of [0,40]){
+    const {lat,lon}=gps(t.x+shift*Math.cos(t.bearing*rad),t.z+shift*Math.sin(t.bearing*rad));
+    const pov={pan:t.bearing,tilt:t.pitch,fov:t.horizontalFov??t.fov};
+    const tile=page.waitForResponse(r=>new URL(r.url()).hostname==="panorama.pstatic.net"&&r.ok(),{timeout:80000}).then(r=>r.finished()).catch(()=>false);
+    await page.goto("http://localhost:80/viewer.html");
+    await page.evaluate(a=>start(...a),[process.env.NAVER_CLIENT_ID,lat,lon,pov]);
+    await page.waitForFunction(()=>state.location||state.error,null,{timeout:65000});
+    const s=await page.evaluate(()=>state);
+    if(s.error)throw Error(s.error);
+    const l=s.location,[x,z]=world(l);
+    if(!l.panoId||!Number.isFinite(x+z))throw Error("invalid location");
+    if(t.mid){
+      const dx=t.mid[0]-x,dz=t.mid[1]-z,d=Math.hypot(dx,dz);
+      pov.pan=(Math.atan2(dx,-dz)/rad+360)%360;
+      const top=Math.atan2(t.height-t.eye,d)/rad,bottom=Math.atan2(-t.eye,d)/rad;
+      pov.tilt=(top+bottom)/2;
+      const vertical=Math.min(110,top-bottom+12);
+      pov.fov=Math.min(120,Math.max(55,2*Math.atan(Math.tan(vertical*rad/2)*16/9)/rad,2*Math.atan2(t.width/2,d)/rad+10));
+    }
+    await page.evaluate(v=>pano.setPov(v),pov);
+    if(await tile===false)throw Error("tile timeout");
+    await page.waitForLoadState("networkidle",{timeout:18000}).catch(()=>{});
+    await page.waitForTimeout(1800);
+    const actual=await page.evaluate(()=>pano.getPov());
+    for(const key of ["pan","tilt","fov"])if(Number.isFinite(actual?.[key]))pov[key]=actual[key];
+    const jpg=await page.screenshot({type:"jpeg",quality:94});
+    const mean=+execFileSync("convert",["jpeg:-","-gravity","North","-crop","100%x25%+0+0","-colorspace","Gray","-format","%[fx:mean]","info:"],{input:jpg});
+    if(mean<.14&&!shift)continue;
+    if(mean<.14||mean>.994)throw Error("dark or empty view");
+    return {jpg,record:{...t,requested:{lat,lon,shift},expectedPano:t.pano||null,...l,x,z,
+      pano:{lat:l.lat,lon:l.lon,game:[x,z]},...pov,fovAxis:"horizontal",bearing:pov.pan,pitch:pov.tilt,
+      date:l.photodate,file:t.name+".jpg",source:"NAVER Maps JS v3 Panorama"}};
+  }
+}
+async function launch(){
+  return chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
+    proxy:process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:"localhost,127.0.0.1"}:undefined,
+    args:["--use-angle=swiftshader","--enable-unsafe-swiftshader"]});
+}
+module.exports={launch,setup,snap,gps,world};
+
+function shops(){
+  const context={window:{}};
+  for(const file of ["street-elevations.js","district-road-survey.js"])
+    require("node:vm").runInNewContext(fs.readFileSync(path.join(__dirname,"../..",file),"utf8"),context);
+  const {KaistStreetElevations:facades,KaistDistrictRoadSurvey:{streets}}=context.window;
+  const points=new Map(Object.values(streets).flat().map(s=>[s[4],s]));
+  return require("../../content/districts/map.json").b.filter(b=>b.style==="shop").map(b=>{
+    const e=facades[b.osm], p=b.p.map((q,i)=>[...q,i]);
+    if(p.reduce((s,[x,z],i)=>s+x*p[(i+1)%p.length][1]-z*p[(i+1)%p.length][0],0)<0)p.reverse();
+    const i=e?.edge??b.front,a=p[i],c=p[(i+1)%p.length];
+    const dx=c[0]-a[0],dz=c[1]-a[1],width=Math.hypot(dx,dz);
+    const mid=[a[0]+dx/2,a[1]+dz/2],station=points.get(e?.pano);
+    const [x,z]=station||[mid[0]+10*dz/width,mid[1]-10*dx/width];
+    const bearing=(Math.atan2(mid[0]-x,z-mid[1])/rad+360)%360;
+    const district=b.district===1?"gung":"eoeun";
+    return {name:district+"-"+b.osm,district,osm:b.osm,road:b.address||b.n,edge:[a[2],c[2]],
+      mid,width,height:b.h,x,z,...gps(x,z),bearing,eye:2.5,eyeEstimated:true,fov:75,pitch:10,
+      pano:e?.pano,stationKnown:!!station};
+  }).sort((a,b)=>Number(b.stationKnown)-Number(a.stationKnown)||b.width-a.width);
+}
+// 1280 x 720, SDK fov=80, pan change=15 degrees: measured centre shift 204 px.
+function gameView(r){
+  return {...r,pano:r.panoId,horizontalFov:r.fov,fovAxis:"vertical",
+    fov:2*Math.atan(Math.tan(r.fov*rad/2)*9/16)/rad};
+}
+module.exports.shops=shops;
+module.exports.gameView=gameView;
+async function main(){
+  const [mode="shops",out="data/raw/naver-"+mode]=process.argv.slice(2);
+  if(!["shops","rodeo","gung","eoeun"].includes(mode))throw Error("Unknown mode");
+  let targets=mode==="rodeo"?require("../../tests/rodeo-cameras.cjs").map(({url,...v})=>v):
+    shops().filter(t=>mode==="shops"||t.district===mode);
+  if(process.env.ONLY)targets=targets.filter(t=>process.env.ONLY.split(",").includes(t.name));
+  if(!targets.length)throw Error("No matching camera");
+  fs.mkdirSync(out,{recursive:true});
+  const save=(key,data)=>fs.writeFileSync(path.join(out,key+".json"),JSON.stringify(data,null,2));
+  save("targets",targets);
+  console.log(mode,targets.length,"targets");
+  if(process.argv.includes("--plan"))return;
+  if(!process.env.NAVER_CLIENT_ID)throw Error("Set NAVER_CLIENT_ID");
+  const index=path.join(out,"index.jsonl");
+  const records=new Map((fs.existsSync(index)?fs.readFileSync(index,"utf8"):"").split("\n").filter(Boolean)
+    .map(line=>{const r=JSON.parse(line);return [r.name,r]}));
+  targets=targets.filter(t=>!records.has(t.name)||!fs.existsSync(path.join(out,t.name+".jpg"))).slice(0,Number(process.env.LIMIT||targets.length));
+  function summarize(){
+    const shots=[...records.values()].map(gameView);
+    save("summary",{shots});
+  }
+  summarize();
+  if(!targets.length)return;
+  const browser=await launch();
+  try{
+    async function worker(){
+      const page=await browser.newPage({viewport:{width:1280,height:720}});
+      await setup(page);
+      while(targets.length){
+        const t=targets.shift();
+        try{
+          const {jpg,record}=await snap(page,t);
+          fs.writeFileSync(path.join(out,record.file),jpg);
+          fs.appendFileSync(index,JSON.stringify(record)+"\n");
+          records.set(t.name,record);summarize();
+          console.log(t.name,record.panoId,record.photodate);
+        }catch(e){
+          console.error(t.name,e.message.replaceAll(process.env.NAVER_CLIENT_ID,"[redacted]").split("\n")[0]);
+          process.exitCode=1;
+          if(["authentication","sdk"].includes(e.message))break;
+        }
+      }
+    }
+    await Promise.all(Array.from({length:Math.min(4,targets.length,Math.max(1,Number(process.env.WORKERS)||1))},worker));
+  }finally{await browser.close();}
+}
+if(require.main===module)main().catch(e=>{console.error(e.message.replaceAll(process.env.NAVER_CLIENT_ID||"unused","[redacted]"));process.exitCode=1;});
