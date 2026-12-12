@@ -1100,7 +1100,7 @@
   // in the 2026-11 survey by building, never load the reference photos here.
   function observedShop(id,wall,ground,windows,opts={}){
     const {e:[x,z,x1,z1],az,s,f}=DATA[id];
-    handAt(id,{f,az,seed:s,wall,gh:opts.gh??3.7,st:2.85,fin:opts.fin||'stone',
+    handAt(id,{f,az,seed:s,wall,extra:opts.extra ? (c,g)=>opts.extra(frontOf(c,[x1,z1,x,z]),g) : undefined,gh:opts.gh??3.7,st:2.85,fin:opts.fin||'stone',
       faces:[{e:[x1,z1,x,z],g:ground,gw:opts.base||wall,
         up:{t:opts.type||'rib',w:windows,s:opts.sill??.28,h:opts.head??.82,
           pane:opts.pane||1.35,glass:opts.glass||'#688183'},
@@ -1112,9 +1112,24 @@
     ['l',.25,3.5],['s',3.7,10.8,'LITTLE TOWN COFFEE','#ece4d6','#49443d','#dfd8c9',.48],['s',11.3,13.55,'에이원','#393936','#f0ede8',null,.78]],
     [[.7,2.85],[4.35,6.05,.11,.91],[7.55,9.64],[11,11.85],[12.8,13.7,.04,.98]],
     {fin:'brick',base:'#3a3a39',glass:'#414850',pane:1.15});
-  observedShop(476612796,'#c1bfbc',[
-    ['w',0,5.8],['s',6,9.05,'아람빌','#282828','#e6c376',null,.74],['w',9.25,15.7]],
-    [[.9,5.3],[6.3,8.95,0,1],[9.9,14.6]],{base:'#4b4c4d',glass:'#768387',pane:1.9});
+  observedShop(476612796,'#bdbec5',[
+    ['w',0,6.5],['d',6.5,9.32],['w',9.32,15.7]],
+    [[2.46,5.36],[6.65,8.92,0,1],[10.35,13.54]],{base:'#414144',glass:'#758d8e',pane:1.7,
+      extra({e,U,span},g){
+        wallSign(e,...span(6.5,9.32),2.91,.78,'아 람 빌','#211e1b','#e7c479');
+        for(const x of [6.57,9])e.box(U(x),g.gh,.11,.14,5.7,.18,'#353638','metal');
+        for(const y of [g.gh,g.gh+1.43,g.gh+2.85,g.gh+4.28])
+          e.box(U(7.79),y,.12,2.56,.1,.17,'#313434','metal');
+        for(const [a,b] of [[2.52,5.1],[10.45,11.74]]){
+          e.quad(...span(a,b),1.02,2.27,.028,'#547071','glass');
+          for(let x=a;x<=b;x+=.22)e.box(U(x),1.02,.082,.045,1.25,.055,'#e2e1d9','metal');
+          for(const y of [1,2.24])e.box(U((a+b)/2),y,.13,b-a+.25,.085,.19,'#a8a5a2','stone');
+        }
+        for(const [a,b] of [[2.46,5.36],[10.35,13.54]])for(const y of [g.gh,g.gh+2.85]){
+          e.box(U((a+b)/2),y+2.32,.29,b-a+.38,.08,.3,'#a6a49c','metal');
+          for(const x of [a,b])e.box(U(x),y+.76,.07,.11,1.62,.13,'#f4f3ef','metal');
+        }
+      }});
   // 어은로58번길, timber-framed restaurant frontage and yellow Thai entry.
   observedShop(476612802,'#c6c0b6',[
     ['s',.25,9.6,'Mori Mori','#dfdacf','#35322e',null,.68],['d',9.9,12.2]],
@@ -1133,15 +1148,36 @@
   observedShop(492589306,'#aaa9a6',[
     ['s',.18,3.3,'구노포차','#6d4a51','#fff7ed'],['s',3.45,11.2,'화 통','#342f2e','#f5f0e9',null,1.42]],
     [[.6,3.1],[3.54,10.97]],{sg:[[2,3.5,10.94,'화통    숯불구이','#6c5665','#f6e9ef',.68]]});
+  // The two projecting condensers have a grille, hub and mounting feet.
+  function condenser(e,u,y){
+    e.box(u,y,.48,1.08,.73,.45,'#ddd9ce','metal');
+    e.box(u+.13,y+.054,.492,.64,.62,.032,'#47484b','metal');
+    for(let j=0;j<12;j++)e.box(u+.13,y+.074+j*.05,.505,.64,.014,.018,'#a6a7a7','metal');
+    for(const side of [-1,1])e.box(u+side*.38,y-.08,.54,.064,.08,.55,'#635e57','metal');
+    e.box(u-.37,y+.48,.50,.18,.075,.025,'#6e8a9a','paint');
+  }
   observedShop(484476109,'#b5b2b1',[
-    ['s',.1,6.8,'엉클 부대찌개','#302c33','#ffffff','#ad3039',1.2],['s',7,10.2,'동학집','#faf8f2','#34302c']],
-    [[.33,3.3],[3.56,6.41],[7.58,9.38,.12,.93]],{glass:'#879498'});
+    ['s',.1,6.8,'엉클 부대찌개','#302c33','#ffffff','#ad3039',1.2],['s',7,10.2,'곱창기획','#faf8f2','#34302c']],
+    [[.33,3.3],[3.56,6.41],[7.58,9.38,.12,.93]],{glass:'#879498',extra:({e,U},g)=>condenser(e,U(7.85),g.gh+.13)});
   observedShop(476612787,'#a7a4a4',[
     ['s',.16,5.48,'MAMMOTH COFFEE','#f4f0ec','#483679','#b28469'],['s',5.68,10.24,'よしだ','#f4f2ee','#231d1c']],
     [[.56,4.97],[5.8,9.84]],{pane:1.58});
   observedShop(520985059,'#bcaea7',[
     ['s',.33,11.7,'아쿠아   셀프빨래방','#58b9dd','#f6ffff',null,1.23]],
-    [[.42,4.12],[4.7,8.15],[8.6,11.64]],{pane:1.22,glass:'#83a5a3'});
+    [[.42,4.12],[4.7,8.15],[8.6,11.64]],{pane:1.22,glass:'#83a5a3',extra({e,U},g){
+      condenser(e,U(5.55),g.gh+.15);
+      for(let i=0;i<8;i++){
+        const u=U(1.17+1.32*i);
+        e.box(u,.18,-.44,1.22,1.59,.14,'#d5d6d3','metal');
+        for(let j=0;j<18;j++){
+          const p=(k,r)=>e.at(u+r*Math.cos(k*Math.PI/9),.91+r*Math.sin(k*Math.PI/9),-.415);
+          e.c.face([p(j,.45),p(j+1,.45),p(j+1,.37),p(j,.37)],'#767980','metal');
+          e.c.face([p(j,.37),p(j+1,.37),p(j+1,0)],'#28353c','glass');
+        }
+        e.box(u,1.5,-.41,.72,.11,.035,'#505967','metal');
+      }
+    }});
+
   observedShop(683038892,'#c7c4c1',[
     ['s',.22,7.3,'콩사랑 굴내음','#e5dfdb','#302634',null,1.15],['s',7.45,9.93,'콩사랑','#6f462f','#f1e6dc']],
     [[.65,2.94],[3.34,5.82],[7.33,9.7]],{type:'pun',glass:'#839393'});
