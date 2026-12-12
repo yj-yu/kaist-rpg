@@ -1094,17 +1094,20 @@
       S: { floor: 'punched', tenants: false },
     },
   });
-  // 교차로 남서쪽 둘째(동쪽 길 모서리): 034_180, 034_270. 짙은 회색 판, 1층 검은 띠 'WE VAPE'(흰 글자), 2층 모서리 큰 유리와 흰 글자 '최가동'.
+  // 궁동로18번길 34. November 2026 panorama: pale stone ground floor,
+  // graphite upper cladding, two broad glazed storeys and the restaurant
+  // lettering at the parapet. The narrow east return remains estimated.
   area['osm:c7185b5f-e720-47a2-b9f0-1a170a1ef213'] = commercial({
-    floors: 3, wall: '#4f5357', fin: 'panel', glass: '#2f3d44', partyCol: '#cfcbc1', ground: 3.9, story: 3.0, floor: 'punched',
-    party: ['W'], belt: '#2f3235',
-    upper: { bay: 3.2, ratio: .5, sill: .9, win: 1.5, sash: 'pair', trim: '#3a3d40' },
+    floors: 3, wall: '#36383c', fin: 'panel', glass: '#546a73', partyCol: '#cbc7bd', ground: 3.75, story: 3.1, floor: 'strip',
+    party: ['W'], base: '#d8d2c6', baseFin: 'stone', belt: '#c9c2b6', parapetCol: '#33353a',
+    upper: { pier: .5, sill: .25, win: 2.55, pane: 2.65, sash: 'single', trim: '#34373a' },
     streets: {
-      N: { stores: [[0, .4, { name: 'WE VAPE', paper: '#1d1d1f', ink: '#ffffff', ts: .55, frame: '#1d1d1f' }], [.44, .86, { name: '', paper: '#d9d4c9' }]], entry: [.88, .98], tenants: false,
-        floorBy: { 2: { type: 'curtain', spandrel: '#2b2e31', glass: '#33434a' } },
-        signs: [{ f: 2, a: .02, b: .45, h: .75, text: '최가동', paper: '#2b2e31', ink: '#ffffff', dy: -.05, ts: .6 }] },
-      E: { stores: [[.5, 1, { name: 'WE VAPE', paper: '#1d1d1f', ink: '#ffffff', ts: .55, frame: '#1d1d1f', door: false }]], tenants: false,
-        floorBy: { 2: { type: 'curtain', spandrel: '#2b2e31', glass: '#33434a' } } },
+      N: { stores: [[.03, .61, { name: false, frame: '#303235', posters: ['#a87352', null, '#d5c8ae'], room: { kind: 'shelf', back: '#dfd5c7', floor: '#786b5e', ceil: '#ede9e0', goods: ['#b9895d', '#3e4d5a', '#d2b283'] } }],
+        [.71, .96, { name: false, frame: '#222326', posters: [null, '#aa7139'] }]], entry: [.62, .7], tenants: false,
+        floorBy: { 2: { type: 'strip', pier: .45, sill: .2, win: 2.65, pane: 2.55, glass: '#506a73', wall: '#34363a', fin: 'panel' },
+          3: { type: 'strip', pier: .45, sill: .2, win: 2.65, pane: 2.55, glass: '#506a73', wall: '#34363a', fin: 'panel' } },
+        signs: [{ f: 3, a: .1, b: .7, y: 10.02, h: .7, text: '카구몽 짬뽕', paper: null, ink: '#f1eee8', ts: .72 }] },
+      E: { floor: 'punched', tenants: false },
       S: { floor: 'punched', tenants: false },
     },
   });
