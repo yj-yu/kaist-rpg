@@ -89,6 +89,7 @@
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
+    ["omok1", "c", ["족욕장 고수", "Foot-Bath Master"], ["유성 족욕장 할아버지에게 오목 다섯 번 이기기", "Beat the Yuseong foot-bath grandpa at omok five times"], "omokWin", 5],
     ["terminal1", "u", ["배웅 전문", "Send-off Specialist"], ["터미널 배웅에서 친구가 좋아하는 간식을 세 번 맞히기", "Pick a friend's favorite snack at three terminal send-offs"], "terminalLiked", 3],
     ["sundayfc1", "c", ["새벽 FC 회원", "Dawn FC Member"], ["관평 조기축구에 세 번 나가 형광 조끼 받기", "Play three Sunday shootouts in Gwanpyeong and earn the neon vest"], "fcMember", 1],
     ["brush1", "c", ["젊은 선비", "Young Scholar"], ["송촌 붓글씨 교실에서 낙관 받기(다섯 번 수업)", "Earn a seal stamp at the Songchon calligraphy class (five classes)"], "brushSeal", 1],
@@ -225,6 +226,7 @@
     K.on("gukbapDone", () => bump("gukbap"));
     K.on("patrol", () => bump("patrol"));
     K.on("lostDogFound", () => bump("lostDog"));
+    K.on("omok", e => { if (e?.win) bump("omokWin"); });
     K.on("terminalBye", e => { if (e?.liked) bump("terminalLiked"); });
     K.on("sundayFC", e => { if (e?.n >= 3) bump("fcMember"); });
     K.on("brush", e => { if (e?.n >= 5) bump("brushSeal"); });
