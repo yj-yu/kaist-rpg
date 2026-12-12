@@ -1125,6 +1125,32 @@
           pane:opts.pane||1.35,glass:opts.glass||'#688183'},
         pil:opts.pil,vs:opts.vs,sg:opts.sg,fl:opts.fl}]});
   }
+  // November 2026. The side returns and interiors remain estimates.
+  observedShop(476612790,'#ac6754',[
+    ['s',.48,6.72,false,'#484650',null,null,1.52],
+    ['s',6.78,11.46,false,'#cec5de',null,null,1.52]],
+    [[.89,10.92]],{gh:4.05,fin:'brick',glass:'#33404a',sill:.14,head:.83,pane:1.84,
+      extra({e,U,span},g){
+        wallSign(e,...span(.48,6.72),3.27,1.52,'','#484650',null,.39);
+        for(const [word,y] of [['POMME',3.58],['FRITES',2.99]])
+          e.sign(word,U(4.88),y,2.92,.52,{paper:null,ink:'#eee9e6'},.41);
+        for(const y of [g.gh,g.gh+g.st]){
+          for(const x of [1,3.45,5.9,8.35,10.8])e.box(U(x),y+.4,.14,.085,1.98,.19,'#382c2b','metal');
+          ledge(e,...span(.84,10.97),y+.32,.08,.16,'#643f37');
+        }
+        for(const y of [4.16,4.35])ledge(e,...span(.21,11.48),y,.048,.13,'#393938');
+      }});
+  observedShop('addr-3020012300101050005010491','#c6cdd4',[
+    ['d',.45,2.82],['s',3.04,15.84,false,null,null,null,.68]],
+    [[.54,16.06]],{gh:4.1,fin:'panel',glass:'#527a9b',sill:.29,head:.75,pane:2.2,
+      extra({e,U,span},g){
+        for(const y of [g.gh,g.gh+g.st]){
+          ledge(e,...span(.2,16.35),y+.74,.11,.14,'#616975');
+          ledge(e,...span(.2,16.35),y+2.18,.09,.17,'#444b54');
+          for(let i=0;i<8;i++)e.box(U(.62+i*2.17),y,.083,.036,.73,.098,'#858c90','metal');
+        }
+        ledge(e,...span(.36,16.24),3.92,.16,.44,'#90969a');
+      }});
   // 어은로42번길 25 and 27. One folding canopy under the exposed brick,
   // a graphite plinth and a vertical stair light on the adjacent building.
   observedShop(476612794,'#d89f88',[
