@@ -1095,6 +1095,33 @@
       } };
   }
 
+  // Street-facing spans below are in metres from the LEFT when looking at
+  // the shop. Heights and hidden bays are inferred. Source IDs are recorded
+  // in the 2026-11 survey by building, never load the reference photos here.
+  function observedShop(id,wall,ground,windows,opts={}){
+    const {e:[x,z,x1,z1],az,s,f}=DATA[id];
+    handAt(id,{f,az,seed:s,wall,gh:opts.gh??3.7,st:2.85,fin:opts.fin||'stone',
+      faces:[{e:[x1,z1,x,z],g:ground,gw:opts.base||wall,
+        up:{t:opts.type||'rib',w:windows,s:opts.sill??.28,h:opts.head??.82,
+          pane:opts.pane||1.35,glass:opts.glass||'#688183'},
+        pil:opts.pil,vs:opts.vs,sg:opts.sg,fl:opts.fl}]});
+  }
+  // 어은로42번길 25 and 27. One folding canopy under the exposed brick,
+  // a graphite plinth and a vertical stair light on the adjacent building.
+  observedShop(476612794,'#b5735a',[
+    ['l',.25,3.5],['s',3.7,10.8,'LITTLE TOWN COFFEE','#ece4d6','#49443d','#dfd8c9',.48],['d',11.3,13.55]],
+    [[.7,2.85],[4.35,6.05,.11,.91],[7.55,9.64],[11,11.85],[12.8,13.7,.04,.98]],
+    {fin:'brick',base:'#3a3a39',glass:'#414850',pane:1.15});
+  observedShop(476612796,'#c1bfbc',[
+    ['w',0,5.8],['s',6,9.05,'아람빌','#282828','#e6c376',null,.74],['w',9.25,15.7]],
+    [[.9,5.3],[6.3,8.95,0,1],[9.9,14.6]],{base:'#4b4c4d',glass:'#768387',pane:1.9});
+  // 어은로58번길, timber-framed restaurant frontage and yellow Thai entry.
+  observedShop(476612802,'#c6c0b6',[
+    ['s',.25,9.6,'Mori Mori','#dfdacf','#35322e',null,.68],['d',9.9,12.2]],
+    [[.4,9.65],[10.25,12.2,.05,.94]],{glass:'#819695',pane:2.15,sill:.2,head:.92});
+  observedShop(476612801,'#c3bdb4',[
+    ['s',.28,7.45,'EAT MY THAI','#f4f1ec','#482a2d',null,1.3],['d',7.6,9.45],['l',9.65,11.42]],
+    [[1,2.8],[4.2,5.8],[7.8,9.45,.04,.9]],{type:'pun',pil:[[7.55,.12,'#ffcb29'],[9.5,.12,'#ffcb29']]});
   // 어은로52번길 30, B7zLwOygWGAuzVyeVSmaSQ (2026-11-11).
   // Two glazed rows below an open roof screen. Heights and occluded bays estimated.
   handAt('476612781', { f:3, gh:3.75, st:3.45, par:2.5, wall:'#b6b8bc', az:330, seed:781,
