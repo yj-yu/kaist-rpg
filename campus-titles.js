@@ -88,6 +88,7 @@
     ["city1", "u", ["대전 길잡이", "Daejeon Guide"], ["시내 여행자에게 길 10번 맞게 알려 주기", "Give 10 travelers the right directions"], "cityAskOk", 10],
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
+    ["vol1", "u", ["동네의 손", "Helping Hands"], ["봉사 활동 누적 30시간", "Log 30 volunteer hours"], "volHours", 30],
     ["esc1", "u", ["미궁의 열쇠", "Key to the Maze"], ["방탈출 미궁 단서 6개 모두 찾고 탈출", "Escape the maze with all 6 clues"], "escapePerfect", 1],
     ["tashu1", "u", ["두 바퀴 대전", "Daejeon on Two Wheels"], ["타슈로 30km 달리기", "Ride 30 km on Tashu bikes"], "tashuKm", 30],
     ["urp1", "u", ["예비 대학원생", "Grad School Bound"], ["URP 포스터 발표 하기", "Present a URP poster"], "urpPoster", 1],
@@ -168,6 +169,7 @@
     K.on("cityAsk", e => { if (e?.ok) bump("cityAskOk"); });
     K.on("baseball", e => { if (e?.win) bump("baseballWin"); });
     K.on("catLevel", e => { if (e?.lv === 4) bump("catBest"); });
+    K.on("volunteer", e => setMax("volHours", e?.total || 0));
     K.on("escapeDone", e => { if (e?.out && e.clues >= 6) bump("escapePerfect"); });
     K.on("tashuRide", () => setMax("tashuKm", Math.floor(K.tashu?.state?.km || 0)));
     K.on("busRally", e => { if (e?.medal === "gold") bump("busRallyGold"); });

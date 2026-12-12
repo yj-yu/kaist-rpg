@@ -33,6 +33,7 @@
     teamProject: e => { add("social", 15); note("👥", `팀 프로젝트 발표를 마쳤다(${e?.grade || "?"}).`, `Presented the team project (${e?.grade || "?"}).`); },
     roomVisit: () => { add("social", 20); add("fun", 10); note("🛏️", "친구가 내 방에 놀러 왔다.", "A friend came over to my room."); },
     escapeDone: e => { add("fun", 20); add("energy", -8); note("🗝️", e?.out ? "방탈출 미궁을 빠져나왔다." : "방탈출 미궁에서 손전등이 꺼졌다.", e?.out ? "Escaped the maze." : "My flashlight died in the maze."); },
+    volunteer: e => { add("fun", 10); add("social", 20); add("energy", -20); add("hunger", -10); note("🤲", "봉사를 다녀왔다. 몸은 고단한데 마음이 따뜻하다.", "Back from volunteering. Tired body, warm heart."); },
     baseball: e => { add("fun", 30); add("social", 10); add("energy", -10); note("⚾", e?.win ? "야구장에서 홈팀이 이겼다!" : "야구장에 다녀왔다. 졌지만 재밌었다.", e?.win ? "The home team won at the ballpark!" : "Went to a ball game. Lost, but fun."); },
     urpShift: () => { add("energy", -10); add("fun", 4); },
     tashuRide: () => { add("energy", -6); add("fun", 6); add("clean", -3); },

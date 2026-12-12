@@ -42,3 +42,7 @@
 (K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   (K.remarkHooks = K.remarkHooks || []).push(id => { const e = K.escape?.state?.last; if (!e || e.mate !== id) return null; return e.out ? L(`미궁에서 단서 ${e.clues}개 찾은 거, 다 내 힌트 덕인 거 알지?`, `Those ${e.clues} clues in the maze? All thanks to my hint, right?`) : L("미궁에서 불 켜졌을 때 네 표정 아직도 생각나.", "I still remember your face when the maze lights came on."); });
 })(window.KRPG);
+// 같이 봉사 간 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  (K.remarkHooks = K.remarkHooks || []).push(id => { const v = K.volunteer?.state?.last, d = K.clock?.day ?? 0; if (!v || v.mate !== id || d - v.day > 10) return null; return L("지난번 봉사 다녀오고 나서 엄마한테 전화했어. 괜히 그러고 싶더라.", "After we volunteered, I called my mom. Just felt like it."); });
+})(window.KRPG);
