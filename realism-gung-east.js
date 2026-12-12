@@ -1788,21 +1788,29 @@
     upper:{bay:3.2,ratio:.44,sill:.94,win:1.45,sash:'pair',trim:'#c8c2b9'},
     streets:{
       N:{stores:[
-        [.02,.4,{name:'에꿍이치킨',paper:'#86cfe0',ink:'#d94e43',frame:'#343536',fh:1.12,ts:.56,posters:['#f4d54c',null,'#d94e43'],room:{kind:'eat',back:'#ece5d9',floor:'#66635d',ceil:'#f2f0e9',menu:'#d94e43'}}],
-        [.43,.82,{name:'M.J 라트 헤어',paper:'#f4f2ed',ink:'#3b332f',frame:'#363434',fh:1.12,ts:.53,door:'l',posters:[null,'#e0bd35',null]}],
+        [.02,.4,{name:'에꿍이치킨',paper:'#86cfe0',ink:'#d94e43',frame:'#343536',fh:1.12,ts:.56,posters:['#f4d54c',null,'#d94e43'],room:interiorFor('치킨')}],
+        [.43,.82,{name:'M.J 라트 헤어',paper:'#f4f2ed',ink:'#3b332f',frame:'#363434',fh:1.12,ts:.53,door:'l',room:interiorFor('헤어')}],
         [.84,.98,{name:'',paper:'#e5e0d8',frame:'#5e5a55',door:'r'}]
       ],tenants:false,floorBy:{
-        2:{type:'curtain',spandrel:'#d5d0c8',glass:'#789aa3'},
+        2:{type:'strip',pier:1.6,pane:2.8,sill:.35,win:1.87,sash:'single',glass:'#789aa3'},
         3:{type:'punched',bay:3.4,ratio:.4,wall:'#ddd8d0',fin:'stone'}
       }},
       S:{floor:'punched',tenants:false}
     },
     extra({E,G}){
       const e=E.N;if(!e)return;
-      band(e,.02,.4,2.72,1.03,'에꿍이치킨','#86cfe0','#d9473f',.2,.16,.52);
-      band(e,.43,.82,2.72,1.03,'M.J 라트 헤어','#f4f2ed','#3b332f',.2,.16,.5);
-      // Yellow salon door and the narrow tiled pier between the two shops.
-      block(e,V(e,.462),0,.09,V(e,.43)-V(e,.49),2.63,.22,'#d8ac24','paint');
+      // Estimated tile spacing on the opaque courses only.
+      for(const [low,high] of [[G,G+.35],[G+2.22,G+4.04],[G+5.49,G+6.2]]){
+        for(let u=.18;u<e.len-.02;u+=.18)
+          e.quad(u,u+.009,low,high,.013,'#978983','paint');
+        for(let y=low+.18;y<high-.01;y+=.18)
+          e.quad(0,e.len,y,y+.009,.014,'#978983','paint');
+      }
+      // Keep glazing visible between painted stiles and above the kick plate.
+      const left=V(e,.43), width=(left-V(e,.82))/Math.round((left-V(e,.82))/1.75);
+      for(const u of [left-.06,left-width+.06])block(e,u,0,.09,.12,2.26,.1,'#e4b627','paint');
+      for(const [y,h] of [[0,.43],[2.16,.1]])block(e,left-width/2,y,.09,width,h,.1,'#e4b627','paint');
+      block(e,left-width+.21,.93,.14,.04,.51,.06,'#383536','metal');
       block(e,V(e,.415),0,.1,.17,G,.2,'#cec7bc','stone');
       for(const a of [.02,.4,.43,.82])block(e,V(e,a),0,.11,.12,G,.21,'#bdb6ac','stone');
     }
