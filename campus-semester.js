@@ -79,6 +79,7 @@
     intern: { ev: "intern", pts: 10, ic: "🤖", n: ["로봇 회사 인턴", "Robotics internship"] },
     uam: { ev: "uamTour", pts: 10, ic: "🏯", n: ["우암사적공원 해설", "Uam park guiding"] },
     brush: { ev: "brush", pts: 10, ic: "🖌️", n: ["붓글씨 교실", "Calligraphy class"] },
+    studio: { ev: "studioDone", pts: 20, ic: "🏺", n: ["공방 전시회", "Studio show"] },
     bookshop: { ev: "bookshopDone", pts: 20, ic: "📚", n: ["헌책방 낭독의 밤", "Bookshop reading night"] },
     kimjang: { ev: "kimjang", pts: 10, ic: "🥬", n: ["김장 품앗이", "Kimchi-making help"] },
     parents: { ev: "parentsVisit", pts: 15, ic: "👨‍👩‍👧", n: ["부모님 대전 나들이", "Parents' visits"] },
