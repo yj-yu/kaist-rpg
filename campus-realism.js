@@ -543,6 +543,11 @@
       };
       const ctx={
         elevation:b.elevation,
+        shopGlass(points) {
+          if (K.tier==="low") return;
+          const group=groups.get(key);
+          face(group.shopGlass ||= buffer(),points.map(p=>world(...p)),"#ffffff");
+        },
         display:display && ((points,name,tint)=>display(points.map(p=>world(...p)),name,tint)),
         width:front.len, depth:Math.max(...polygon.map(q=>q[1])), height,floors,polygon,holes:inner.map(h=>h.map(q=>front.local(...q))),localPoint:front.local,
         portal: K.interiors && (spec=>{
@@ -695,6 +700,17 @@
     }
     function finish() {
       const roofs=reflectionRoofMap(K,groups);
+      // Share the local skyline with transparent storefront panes. Keep the
+      // opaque fittings in their original batches and skip this pass on low.
+      const storefront = new T.MeshLambertMaterial({
+        color:0x52676b, transparent:true, opacity:.14, depthWrite:false, side:T.DoubleSide
+      });
+      storefront.forceSinglePass=true;
+      storefront.onBeforeCompile=shader=>{
+        glazing(shader,K.scene.background,"1.",roofs);
+        shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",
+          "diffuseColor.a+=.46*pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);\n#include <opaque_fragment>");
+      };
       // Keep the same campus skyline on the operable glass while letting the lobby show through.
       for(const e of K.interiors?.entries || []) {
         e.glaze=material=>{
@@ -806,6 +822,12 @@
         const mesh=new T.Mesh(geometry(chunk.shell),solid);
         if(roofs)mesh.onBeforeRender=(renderer,scene,camera)=>roofs.update(camera);
         mesh.name="campus-walls-"+key;mesh.receiveShadow=true;mesh.castShadow=K.renderer.shadowMap.enabled;meshes.push(mesh);
+        if(chunk.shopGlass) {
+          const glass=new T.Mesh(geometry(chunk.shopGlass),storefront);
+          glass.name="district-glass-"+key;
+          if(roofs)glass.onBeforeRender=(renderer,scene,camera)=>roofs.update(camera);
+          meshes.push(glass);
+        }
         if(!chunk.windows.length) continue;
         const windowFrame=sharedWindow.clone(), sashes=new Uint8Array(chunk.windows.length);
         windowFrame.setAttribute("sash",new T.InstancedBufferAttribute(sashes,1));

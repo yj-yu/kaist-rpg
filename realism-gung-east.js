@@ -87,6 +87,7 @@
       const mw = Math.min(1.6, w * .4); e.quad((u0 + u1) / 2 - mw / 2, (u0 + u1) / 2 + mw / 2, 1.6, 2.15, -D + .01, room.menu, 'paint');
       if (w > 2.4) for (let k = 0; k < Math.floor(w / 1.6); k++) block(e, u0 + .8 + k * 1.6, 0, -.6, .7, .72, .7, room.table);
     }
+    c.shopGlass?.([P(u0,.25,0),P(u1,.25,0),P(u1,gt,0),P(u0,gt,0)]);
     // 유리 윗부분에 비친 간판 그늘(얇은 어두운 띠)
     e.quad(u0, u1, gt - .35, gt, -.03, '#3b4446', 'glass');
     // 창틀(알루미늄 기둥과 가로대), 문

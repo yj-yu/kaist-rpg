@@ -424,6 +424,9 @@
     if (s.text) c.display?.([
       e.at(u0,.04,-d-.12),e.at(u1,.04,-d-.12),e.at(u1,top,-d-.12),e.at(u0,top,-d-.12)
     ], s.text, '#b6bfc0');
+    if (s.text) c.shopGlass?.([
+      e.at(u0,.04,-d+.015),e.at(u1,.04,-d+.015),e.at(u1,top,-d+.015),e.at(u0,top,-d+.015)
+    ]);
     const film = s.sign || '#d8d2c4';
     for (let j = 0; j < bays; j++) {
       const a = u0 + bw*j + .04, b = u0 + bw*(j+1) - .04, m = (a+b)/2;
