@@ -1,5 +1,17 @@
 # 궁동과 어은동 거리뷰 비교
 
+## 기존 52채 외 건물의 촬영과 외벽 후보 검토
+
+이전 사진 목록은 기본적으로 `data/raw/wide/summary.json`이다. 다른 목록은 FRONTAGE_MANIFEST로 지정한다. 원본이 남아 있는 건물만 이미 촬영한 것으로 취급한다. 두 동네의 목록을 교대로 처리하고 기존 index.jsonl을 읽어 재개한다.
+
+```sh
+node tools/streetview/cap.js remaining data/raw/rest --plan
+WORKERS=4 node tools/streetview/cap.js remaining data/raw/rest
+node tools/streetview/review-batch.cjs data/raw/rest
+```
+
+마지막 명령은 촬영 도중에도 실행할 수 있다. review-status.json에는 건물별 촬영 대기, 투영 실패, 가림 확인 필요, 검토 후보 상태를 담는다. 지도에서 외벽으로 향하는 11개 선 중 8개 이상이 다른 외곽선을 통과하지 않는 경우에만 private-review/manifest.json에 포함한다. 높이, 차량과 수목, 촬영 지점 오차, 건물 식별은 별도 확인이 필요하다. 원근 보정 결과는 로컬 검토 전용이며 게임 자산으로 배포하지 않는다.
+
 Node.js, Playwright Chromium, ImageMagick convert, Python NumPy와 Pillow가 필요하다.
 NCP에 http://localhost:80 을 등록하고 실행 환경에 NAVER_CLIENT_ID를 설정한다.
 키와 원본은 커밋하지 않는다. Playwright가 localhost 뷰어 요청에 직접 응답하므로 80번 포트를 열 필요가 없다.

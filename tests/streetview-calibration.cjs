@@ -2,6 +2,24 @@ const assert=require("node:assert/strict");
 const {shops,gps,world,gameView}=require("../tools/streetview/cap.js");
 const propose=require("../tools/streetview/project.cjs");
 const targets=shops();
+{
+  const fs=require("node:fs"),path=require("node:path");
+  const {remaining}=require("../tools/streetview/cap.js");
+  const folder=fs.mkdtempSync(path.join(require("node:os").tmpdir(),"district-cameras-"));
+  try{
+    const file=path.join(folder,"summary.json"),sample=targets[0];
+    fs.writeFileSync(file,JSON.stringify({shots:[{...sample,panoId:"fixture"}]}));
+    const all=remaining(file);
+    assert.equal(all.length,require("../content/districts/map.json").b.length);
+    assert.equal(new Set(all.map(v=>v.name)).size,all.length);
+    assert(all.every(t=>t.width>0&&t.height>0&&Number.isFinite(t.x+t.z+t.bearing)));
+    fs.writeFileSync(path.join(folder,sample.name+".jpg"),"fixture");
+    const rest=remaining(file);
+    assert.equal(rest.length,all.length-1);
+    assert(!rest.some(t=>t.osm===sample.osm));
+    assert.notEqual(rest[0].district,rest[1].district);
+  }finally{fs.rmSync(folder,{recursive:true});}
+}
 assert.equal(new Set(targets.map(t=>t.name)).size,targets.length);
 for(const t of targets){
   const [x,z]=world(gps(t.x,t.z));
