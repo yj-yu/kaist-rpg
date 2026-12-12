@@ -373,8 +373,8 @@
         const roads = (window.KaistDaejeonStreetRoads || window.KaistDaejeonRoads)(K,data.r,hAt,detail);
         if (land) mesh.add(land);
         mesh.add(buildings.mesh,roads.mesh);
-        const boards = storefronts && signs
-          ? window.KaistDaejeonStorefronts.attach(signs,buildings.buildings,hAt) : [];
+        const boards = storefronts
+          ? window.KaistDaejeonStorefronts.attach(signs || [],buildings.buildings,hAt) : [];
         const spill = current?.spill ?? minimapSpill(tx,tz,buildings.buildings);
         const tile = {tx,tz,data,detail,mesh,buildings,roads,storefronts:boards,mini:current?.mini,spill,layerData,extras:{}};
         for (const layer of layers) {

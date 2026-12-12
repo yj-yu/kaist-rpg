@@ -421,7 +421,9 @@
     // 구역 스레드의 건물별 덮어쓰기 등록부(daejeon-models.js, PR #124): 높이, 층수 고침과 손 모델.
     const models = window.KaistDaejeonModels;
     for (const source of tileBuildings) {
-      const b = models?.find(source) ? models.adjust(source) : registryAdjust(source);
+      const adjusted = models?.find(source) ? models.adjust(source) : registryAdjust(source);
+      const review = window.KaistDaejeonFronts?.review(adjusted);
+      const b = review ? {...adjusted, h:review.profile.height ?? adjusted.h, fl:review.profile.floors ?? adjusted.fl} : adjusted;
       const p = polygon(b.p, true);
       if (!p.length || !Number.isFinite(b.h) || b.h <= 0) continue;
       const holes = (b.holes || []).map(ring => polygon(ring, false)).filter(ring => ring.length);
@@ -446,6 +448,7 @@
       }
       const base = low - .15, top = grade + b.h;
       const building = { b, i: b.id, p, holes, box: [x0, z0, x1, z1], base, y0: base, top, c: b.c || [(x0 + x1) / 2, (z0 + z1) / 2], floors: b.fl };
+      if (review) { building.review = review; building.grade = grade; }
       buildings.push(building);
       sites.push({ building, outer, grade });
       for (let iz = Math.floor(z0 / CELL); iz <= Math.floor(z1 / CELL); iz++) for (let ix = Math.floor(x0 / CELL); ix <= Math.floor(x1 / CELL); ix++) {
@@ -495,7 +498,7 @@
 
     // 2단계: 유형별 외벽, 지붕, 옥상
     // 등록부 모델은 정점마다 색(tint)을 넘긴다. 무늬 없는 단색 칸으로 같은 버퍼에 쌓는다.
-    const modelOut = models && {
+    const modelOut = {
       index: out.index,
       vertex(x, y, z, nx, ny, nz, tint) {
         if (tint) out.style([tint.r, tint.g, tint.b]);
@@ -671,6 +674,13 @@
       if (appearance.roofShape === "hipped") roof = "hip";
       // 박공, 모임 지붕은 거의 직사각형 바닥에만(축에 맞춘 사각형 위)
       if (roof !== "flat" && (holes.length || f.fill < .7 || f.W < 3 || f.L < 4)) roof = "flat";
+      const review = building.review;
+      if (review) {
+        if (review.wall) wallC = color(review.wall);
+        roof = "flat";
+        parapet = 0;
+        window.KaistDaejeonFronts.draw(modelOut, grade, top, review, modelPalette);
+      }
       const seedByte = seed >>> 24;
       const fh = height / floors;
       // koreaworld 방식 층 띠: 상가, 사무, 관공서의 1층은 약 4.2 m(가게 천장고 + 간판 띠), 위층은 남은 높이를 나눈다.
@@ -687,6 +697,11 @@
       const longSides = slab || ty === TY.APT;
       const faces = [];
       for (const e of outer.concat(...holes.map(r => edgesOf(r).map(e => ({ ...e, inner: true }))))) {
+        if (review && !e.inner && review.faces.some(({edge}) => Math.hypot(edge.x-e.x,edge.z-e.z)<.01)) {
+          out.style(wallC);
+          wall(out, e, 0, e.length, base, wallTop, 0);
+          continue;
+        }
         const along = Math.abs(e.ux * f.ux + e.uz * f.uz);
         let role;
         if (ty === TY.APT && !slab) role = e.nz < -.55 ? "back" : "front";
@@ -767,7 +782,7 @@
       building.roof = roof;
       building.roofY = roof === "mansard" ? wallTop + 1.5 : wallTop - (parapetH > 0 ? parapetH - .15 : 0);
       building.frame = f;
-      if (!near) continue;
+      if (!near || review) continue;
       const ux = f.ux, uz = f.uz, vx = -uz, vz = ux;
       const along = (a, w) => [f.cx + ux * a + vx * w, f.cz + uz * a + vz * w];
       const inside = (x, z) => contains(x, z, p);

@@ -76,7 +76,8 @@
   }
 
   // Keep terrain-relative walls and roofs in a single draw. Near roofs use their source contours.
-  function tileMesh(T, chunk, fine, heightAt, material, facades, deck, terrain) {
+  function tileMesh(K, chunk, fine, heightAt, material, facades, deck, terrain) {
+    const T=K.T, reviewed=[];
     const positions=[],colors=[];
     const walls=facades?[]:null;
     const wall=new T.Color(),roof=new T.Color(),roadColor=new T.Color(0x656b70);
@@ -86,6 +87,10 @@
       if(p.length<3 || !(h>0) || (!fine && h<12))continue;
       const base=p.map(([x,z])=>heightAt(x,z));
       if(!base.every(Number.isFinite))continue;
+      if (fine && window.KaistDaejeonBuildings && window.KaistDaejeonFronts?.review(building)) {
+        reviewed.push(building);
+        continue;
+      }
       const top=Math.max(...base)+h;
       roof.setHex(roofColors[building.style] || roofColors.housing);
       wall.copy(roof).multiplyScalar(.8);
@@ -166,7 +171,8 @@
     if(walls)facades.attach(T,geo,walls);
     geo.computeVertexNormals();
     const mesh=new T.Mesh(geo,material);
-    mesh.visible=positions.length>0;
+    if (reviewed.length) mesh.add(window.KaistDaejeonBuildings(K,reviewed,heightAt,false).mesh);
+    mesh.visible=positions.length>0 || reviewed.length>0;
     mesh.receiveShadow=true;
     return mesh;
   }
@@ -320,8 +326,14 @@
       }
       return null;
     }
+    function releaseMesh(mesh) {
+      group.remove(mesh);
+      // The atlas and building materials are shared by the game instance.
+      mesh.traverse(child => child.geometry?.dispose());
+      releases++;
+    }
     function release(id,tile){
-      if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
+      if(tile.mesh)releaseMesh(tile.mesh);
       if(tile.ground)terrain.disposeGround(tile.ground);
       joinsDirty=true;
       index(tile,false);resident.delete(id);
@@ -353,9 +365,9 @@
               if(tile.ground)group.add(tile.ground);
             }
             const fine=lod==="near";
-            const mesh=tileMesh(K.T,tile.chunk,fine,heightAt,fine && near ? near.material : material, fine && facades,tile.deck,terrain);
+            const mesh=tileMesh(K,tile.chunk,fine,heightAt,fine && near ? near.material : material, fine && facades,tile.deck,terrain);
             mesh.name="daejeon-"+tile.id+"-"+lod;
-            if(tile.mesh){group.remove(tile.mesh);tile.mesh.geometry.dispose();releases++;}
+            if(tile.mesh)releaseMesh(tile.mesh);
             tile.mesh=mesh;tile.lod=lod;group.add(mesh);builds++;joinsDirty=true;
           }catch(err){
             release(tile.id,tile);failed(tile.id,err);

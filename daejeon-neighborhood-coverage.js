@@ -40,14 +40,19 @@
         if (disposed) return;
         const named = new Set((data.s || []).map(sign => sign.b));
         const isSupplement = b => b.id.startsWith("osm:") || b.id.startsWith("ov:");
-        const visible = data.b.filter(b => (isSupplement(b) || named.has(b.id)) &&
+        const hasSign = b => window.KaistDaejeonRealism?.[b.id]?.sign || window.KaistDaejeonPhotoFacades?.[b.id]?.sign;
+        const visible = data.b.filter(b => (isSupplement(b) || named.has(b.id) || hasSign(b)) &&
           !city.stream.overlapsLegacyBuilding(b.p));
         const added = visible.filter(b => isSupplement(b) &&
           b.p.every(p => Number.isFinite(city.heightAt(...p))));
         const buildings = window.KaistDaejeonBuildings(K,added,city.heightAt,false);
         group.add(buildings.mesh);
-        const shells = visible.filter(b => named.has(b.id) && Number.isFinite(city.heightAt(...b.c)))
-          .map(b => ({b,top:Math.max(...b.p.map(p=>city.heightAt(...p)))+b.h}));
+        const shells = visible.filter(b => (named.has(b.id) || hasSign(b)) && Number.isFinite(city.heightAt(...b.c)))
+          .map(b => {
+            const review = window.KaistDaejeonFronts?.review(b);
+            const grade = Math.max(...b.p.map(p=>city.heightAt(...p)));
+            return {b, review, grade, top:grade+(review?.profile.height ?? b.h)};
+          });
         const storefronts = signs ? window.KaistDaejeonStorefronts.attach(data.s || [],shells,city.heightAt) : [];
         resident.set(name,{buildings,storefronts});
       }).catch(e => console.warn("Daejeon neighborhood enhancement unavailable",name,e))
@@ -60,7 +65,7 @@
       group.remove(tile.buildings.mesh);
       tile.buildings.mesh.traverse(obj => {
         obj.geometry?.dispose();
-        obj.material?.dispose();
+        if (!obj.material?.userData?.shared) obj.material?.dispose();
       });
       resident.delete(name);
     }

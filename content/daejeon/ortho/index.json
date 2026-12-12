@@ -24,5 +24,9 @@
  "size": 512,
  "tile": 500,
  "source": "국토지리정보원 정사영상(국토정보플랫폼, data.go.kr 15059919), 이용허락범위 제한 없음",
- "tool": "tools/build_daejeon_ortho.py"
+ "tool": "tools/build_daejeon_ortho.py",
+ "sheets": [
+  "36710056"
+ ],
+ "version": "b33859845e"
 }

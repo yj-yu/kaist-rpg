@@ -93,7 +93,7 @@
       };
       let n = 0;
       for (const { sign, y } of boards) {
-        if (K.mobile && sign.f > 1) continue;
+        if (sign.label || (K.mobile && sign.f > 1)) continue;
         const { p, w, name, c, f } = sign, [nx, nz] = sign.n;
         if (!name || !(w > .8)) continue;
         // 바깥에서 본 오른쪽 방향
