@@ -1102,7 +1102,26 @@
       g:[['s',0,7.7,'GS25','#1362a6','#ffffff'],['d',7.9,10.3],['l',10.6,13],['l',13.3,16.1]],
       up:{t:'rib',w:[[.5,1.35],[2,7.3],[7.7,10.3,0,1],[10.6,13.3],[13.65,16.1]],s:.21,h:.79,glass:'#485354',pane:1.25},
       screen:[[2,7.3],[10.6,13.3],[13.65,16.1]]
-    }]});
+    }],extra(c,g){
+      const {e,span,U}=frontOf(c,[-202.2,661.2,-216.5,669.5]);
+      const frame='#34353c';
+      for(const x of [7.64,8.94,10.35])e.box(U(x),g.gh,.31,.13,g.roofY+g.par-g.gh,.36,frame,'metal');
+      for(const y of [g.gh,g.gh+g.st,g.roofY,g.roofY+g.par-.19]){
+        e.box(U(8.98),y,.315,2.89,.16,.37,frame,'metal');
+      }
+      const [l,r]=span(7.7,10.3);
+      ribbon(e,l,r,g.roofY,g.roofY+g.par-.18,'#38414b',1.32);
+      for(const y of [g.gh,g.gh+g.st]){
+        for(const [a,b] of [[2,7.3],[10.6,13.3],[13.65,16.1]]){
+          for(const t of [.19,.78])e.box(U((a+b)/2),y+g.st*t,.09,b-a+.15,.12,.13,frame,'metal');
+        }
+      }
+      for(const x of [1.5,6.15]){
+        e.box(U(x),3.03,.33,2.45,.12,.03,'#49babb','paint');
+        e.box(U(x),3.2,.33,2.45,.08,.03,'#e7f5ea','paint');
+      }
+    }});
+
   // 사진 근거: 동천빌딩 kaistside-011_53, 011_143(Ose79zNrXJSSOWxG--owIA, 2026-11-11). 회색 석재 기둥, 2층부터 큰 유리, 3층 파란 이비인후과 현수 간판.
   handAt('492589309', { f:5, gh:4.0, st:3.4, wall:'#cdc9c0', az:236, rest:'blank', seed:3,
     faces:[{ e:[-387.6,743.7,-386.7,739.1], g:[['s',0.2,4.5,'명근당약국','#d42a2f','#ffffff','#2a8f7e']],
