@@ -16,6 +16,7 @@
     pottery: ["공방에서 흙 묻히고 웃던 날 자주 생각나. 네가 만든 그릇 아직 잘 쓰고 있어.", "I think about the muddy days at the studio. Still using the piece you made."],
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
+    skate: ["빙상장에서 손 꼭 잡아 준 거 고마워. 넘어질 때도 같이였지.", "Thanks for holding my hand at the ice rink. We even fell together."],
     observatory: ["천문대에서 같이 본 별 기억나? 너 초점 진짜 잘 맞추더라.", "Remember the stars at the observatory? You're great with that focus knob."],
     hoodMeet: ["우리 동네에서 너 마주칠 때마다 반가웠어. 단골집 또 가자.", "Always happy to bump into you in my neighborhood. Let's hit my spot again."],
     mockInterview: ["면접 연습 도와준 거 진짜 고마워. 네 조언 아직 메모장에 있어.", "Thanks for the interview practice. Your advice is still in my notes."],
