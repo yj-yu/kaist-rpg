@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const swkj = K.seasonWalk?.state; if (swkj?.n) out.push(["🌸", L("철 산책", "Seasonal walks"), L(`${swkj.n}번, 철 ${Object.keys(swkj.seasons || {}).length}/4`, `${swkj.n} walks, ${Object.keys(swkj.seasons || {}).length}/4 seasons`), null]);
       const omkj = K.omok?.state; if (omkj?.n) out.push(["⚫", L("족욕장 오목", "Foot-bath omok"), L(`${omkj.n}판 ${omkj.wins}승, 할아버지 ${omkj.lv}단`, `${omkj.n} games, ${omkj.wins} wins, grandpa rank ${omkj.lv}`), null]);
       const tmlj = K.terminal?.state; if (tmlj?.n) out.push(["🧳", L("터미널 배웅", "Terminal send-offs"), L(`${tmlj.n}번, 딱 맞춘 간식 ${tmlj.liked}`, `${tmlj.n} times, ${tmlj.liked} perfect snacks`), null]);
       const sfcj = K.sundayFC?.state; if (sfcj?.n) out.push(["⚽", L("관평 조기축구", "Gwanpyeong Sunday football"), L(`${sfcj.n}경기 ${sfcj.w}승${sfcj.member ? ", 정식 회원" : ""}`, `${sfcj.n} matches, ${sfcj.w} wins${sfcj.member ? ", full member" : ""}`), null]);
