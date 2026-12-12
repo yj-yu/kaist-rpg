@@ -1,4 +1,4 @@
-/* campus-citizen.js: 🏙️ 명예 대전 시민. 시내 이야기를 넷 이상 끝내면(국밥집, 콩이 찾기, 옛 필름, 버스 기사님, 다리 밑 편지, 빵집 알바 다섯 번 가운데)
+/* campus-citizen.js: 🏙️ 명예 대전 시민. 시내 이야기를 넷 이상 끝내면(국밥집, 콩이 찾기, 옛 필름, 버스 기사님, 다리 밑 편지, 헌책방, 빵집 알바 다섯 번 가운데)
    대전역 동네 사장님들이 고맙다며 잔치를 연다. 대전역 동네(station-market, 260m) 18~21시.
    - 친구 셋까지 데려가면 각각 우정 +5. 그동안 도운 사람들이 한마디씩 한다(끝낸 이야기만).
    - 끝나면 XP 200, 칭호, 가방에 '명예 대전 시민증'(카드 칸: 버스 요금 -30%). 한 번뿐.
@@ -20,6 +20,7 @@
     ["film", !!K.film?.state?.done, ["🎞️ 도룡동 할머니: 경로당 친구들까지 데려와 앨범을 돌려 본다. \"이 학생이 그 학생이야.\"", "🎞️ The Doryong grandma: She's brought her seniors' center friends to pass the album around. \"This is the student I told you about.\""]],
     ["driver", !!K.busDriver?.state?.done, ["🚌 오 기사님: 사복 차림이 낯설다. \"이제 손님으로 버스 타 보니까 학생 마음 알겠더라.\"", "🚌 Driver Oh: Strange to see him out of uniform. \"Riding as a passenger now, I finally get how students feel.\""]],
     ["letters", !!K.bridgeLetters?.state?.done, ["✉️ 편지 쓴 선생님: 졸업생들 단톡방에 초대받았다며 휴대폰을 흔든다. \"서른 명이 다 들어왔어요.\"", "✉️ The letter-writing teacher waves a phone. \"My old class added me to their group chat. All thirty of them.\""]],
+    ["bookshop", !!K.bookshop?.state?.done, ["📚 헌책방 윤 사장님: 도장 찍힌 책을 한 아름 안고 왔다. \"잔치에 책 선물이 빠지면 쓰나.\"", "📚 Mr. Yoon from the bookshop arrives with an armful of stamped books. \"Can't have a party without books.\""]],
     ["bakery", (K.bakeryJob?.state?.shifts || 0) >= 5, ["🥐 달빛제과 사장님: 딸기 시루를 통째로 들고 왔다. \"우리 집 식구 잔치에 이게 빠지면 안 되지.\"", "🥐 Dalbit Bakery owner: Brings a whole strawberry cake. \"Can't have a family party without this.\""]]
   ];
   const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };

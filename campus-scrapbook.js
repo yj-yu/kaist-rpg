@@ -41,6 +41,7 @@
     on("cupid", e => e.ok ? ["💘", `${K.specials?.info?.(e.a)?.name || "친구"}, ${K.specials?.info?.(e.b)?.name || "친구"} 둘을 이어 줬다.`, `Matched ${K.specials?.info?.(e.a)?.name || "a friend"} and ${K.specials?.info?.(e.b)?.name || "a friend"}.`] : null);
     on("plantGift", e => ["🌻", `직접 키운 해바라기를 ${K.specials?.info?.(e.id)?.name || "친구"}에게 선물했다.`, `Gave home-grown sunflowers to ${K.specials?.info?.(e.id)?.name || "a friend"}.`]);
     on("gukbapDone", e => ["🍲", e.score >= 3 ? "역전 국밥집 앞에 줄이 섰다. 사장님이 울었다." : "역전 국밥집에 단골이 돌아오기 시작했다.", e.score >= 3 ? "A line formed outside the station soup shop. The owner cried." : "Regulars started coming back to the station soup shop."]);
+    on("bookshopDone", e => ["📚", e.saved ? "낭독의 밤 덕분에 은행동 헌책방이 1년 더 문을 연다." : "은행동 헌책방이 골목 안 작은 자리로 옮겨 이어 간다.", e.saved ? "Thanks to the reading night, the Eunhaeng-dong bookshop stays open another year." : "The Eunhaeng-dong bookshop moved to a small spot down the alley and carries on."]);
     on("kimjang", e => ["🥬", e.miss ? "노은 시장에서 박 할머니와 김치를 담갔다. 고무장갑이 빨개졌다." : "노은 시장 박 할머니에게 손맛을 인정받았다.", e.miss ? "Made kimchi with Grandma Park at Noeun market. The rubber gloves turned red." : "Grandma Park at Noeun market approved of my hands."]);
     on("parentsVisit", e => ["👪", e.full ? "부모님 대전 나들이를 하나도 빠짐없이 챙겨 드렸다." : "부모님이 대전에 다녀가셨다.", e.full ? "Showed my parents everything they wanted in Daejeon." : "My parents visited Daejeon."]);
     on("citizenParty", () => ["🏙️", "대전역 사장님들이 잔치를 열어 명예 대전 시민증을 주었다.", "The station shop owners threw a party and made me an honorary Daejeon citizen."]);

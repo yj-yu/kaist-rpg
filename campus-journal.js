@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const bkshj = K.bookshop?.state; if (bkshj?.ch) out.push(["📚", L("은행동 헌책방", "Eunhaeng-dong bookshop"), bkshj.done ? (bkshj.saved ? L("1년 더 연다", "Open one more year") : L("골목 안으로 이사", "Moved down the alley")) : L(`${bkshj.ch}/4장`, `Chapter ${bkshj.ch}/4`), null]);
       const kmjgj = K.kimjang?.state; if (kmjgj?.n) out.push(["🥬", L("김장 품앗이", "Kimchi-making help"), L(`${kmjgj.n}번, 손맛 인정 ${kmjgj.perfect}`, `${kmjgj.n} times, ${kmjgj.perfect} perfect`), null]);
       const prntj = K.parents?.state; if (prntj?.n) out.push(["👨‍👩‍👧", L("부모님 대전 나들이", "Parents' visits"), L(`${prntj.n}번`, `${prntj.n} visits`), null]);
       const ctznj = K.citizen; if (ctznj && (ctznj.state.done || ctznj.stories().length)) out.push(["🏙️", L("시내 이야기", "City stories"), ctznj.state.done ? L("명예 대전 시민", "Honorary Daejeon citizen") : L(`${ctznj.stories().length}/4 끝냄`, `${ctznj.stories().length}/4 done`), null]);
