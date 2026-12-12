@@ -992,25 +992,54 @@
   // 032_180, 032_90, 032_270. 동쪽부터 SUBWAY(짙은 회녹 모서리, 노란 글자, 계단과 난간), MAD BURGER(연어색 띠, 빨간 글자, 빨간 의자),
   // Gong cha(흰 띠, 진홍 글자, 빨간 차양), 2층 위 큰 음식 사진 판. 위층 흰 타일, 1층 짙은 회색 석재 기둥.
   area['osm:0adf9271-2b52-4120-b460-d6bd5be01c21'] = commercial({
-    floors: 3, wall: '#e8e6e0', fin: 'stone', glass: '#4b6067', partyCol: '#d3cfc5', ground: 4.0, story: 3.1, floor: 'punched',
+    floors: 3, wall: '#bcb6b2', fin: 'stone', glass: '#4b6067', partyCol: '#c2c0bb', ground: 4.6, story: 2.96, floor: 'punched',
     party: ['E', 'W'], base: '#4b4e50', baseFin: 'stone', belt: '#4b4e50',
-    upper: { bay: 3.2, ratio: .48, sill: 1.0, win: 1.4, sash: 'pair', trim: '#cfcbc3' },
+    upper: { bay: 4.5, ratio: .56, sill: .12, win: 1.24, sash: 'pair', trim: '#cfcbc3' },
     streets: {
-      N: { stores: [[0, .22, { name: 'SUBWAY', paper: '#2f3b37', ink: '#f2c230', ts: .6, frame: '#2b2f2e', door: 'l' }],
-        [.24, .52, { name: 'MAD BURGER', paper: '#f2b39c', ink: '#d0262c', ts: .6, posters: ['#f2d14c', null, '#e86a4f', null], room: { kind: 'eat', back: '#2a2a2a', floor: '#5a5a5a', ceil: '#f2f2ee', side: '#e8e8e4', counter: '#2a2a2a', menu: '#d0262c', table: '#c9c9c5' } }],
-        [.62, 1, { name: 'Gong cha', paper: '#f4f2ee', ink: '#a01e2a', ts: .6, awning: '#c0282e', awningDepth: 1.0, frame: '#3a2a2a', posters: ['#f0e2c0', '#8ab07a', null, '#f0e2c0'] }]],
-        entry: [.53, .61], tenants: false,
-        signs: [{ f: 2, a: .62, b: 1, h: 1.9, text: '', paper: '#2b2a28', dy: .45 }] },
+      N: { stores: [[0, .145, { name: 'SUBWAY', paper: '#2f3b37', ink: '#f2c230', ts: .6, frame: '#2b2f2e', door: 'l' }],
+        [.15, .294, { name: 'MAD BURGER', paper: '#f2b39c', ink: '#d0262c', ts: .6, posters: ['#f2d14c', null, '#e86a4f', null], room: { kind: 'eat', back: '#2a2a2a', floor: '#5a5a5a', ceil: '#f2f2ee', side: '#e8e8e4', counter: '#2a2a2a', menu: '#d0262c', table: '#c9c9c5' } }],
+        [.31, .717, { name: 'Gong cha', fh: 1.23, paper: '#e6d9d3', ink: '#4f3d3e', ts: .56, awning: '#a13442', awningDepth: .54, awningText: 'Gong cha', frame: '#3a2a2a', posters: ['#8f7662', '#8ab07a', null, '#a09893'] }]],
+        entry: [.73, .81], tenants: false,
+        signs: [{ f: 2, a: .409, b: .627, h: .52, text: '왕건카레', paper: '#433a36', ink:'#f5f3ec', dy: 1.55 }] },
       S: { floor: 'punched', tenants: false },
     },
-    extra({ E, G }) {
+    extra({ c, E, G }) {
       const e = E.N; if (!e) return;
-      chairs(e, V(e, .5), V(e, .27), '#d8262c');
-      // 2층 음식 사진 판(사진 칸 넷)
-      posters(e, V(e, .98), V(e, .64), G + .7, G + 2.15, ['#c9783a', '#e8c06a', '#b8483a', '#d9a35a'], .62);
+      chairs(e, V(e, .29), V(e, .16), '#d8262c');
+      // fb0engr3b6BkRQi3HxF2Jw: the tea fascia projects to 7.0–16.2 m.
+      // The neighbouring unit widths and stairs are estimated in the remaining space.
+      for(const [a,b] of [[.35,.466],[.593,.69]]){
+        block(e,V(e,(a+b)/2),G+.05,.14,e.len*(b-a),1.21,.16,'#594b49');
+        posters(e,V(e,b),V(e,a),G+.22,G+1.13,['#693d31','#955e49','#6c5344'],.155);
+      }
+      for(const u of [.314,.714])block(e,V(e,u),G,.21,.42,5.92,.25,'#898382','stone');
+      block(e,V(e,.514),G-.04,.26,e.len*.418,.1,.29,'#e1dad3');
+      // East return visible from no. 14. Blue coping and a barred
+      // stair window also appear beside the tea shop in fb0engr3b6BkRQi3HxF2Jw.
+      const side=E.E;
+      if(side){
+        const u=1.72;
+        // The existing party wall is opaque. Mount the window in front.
+        const [x,,z]=side.at(u,0,.055);
+        side.quad(u-.93,u+.93,G+.36,G+2.03,.025,'#867d70','metal');
+        c.glazing?.(x,G+1.195,z,1.74,1.55,'#555b5d','pair',side.n,false);
+        for(let j=0;j<5;j++)side.quad(u+.1+j*.15,u+.13+j*.15,G+.39,G+2,.095,'#9d9c99','metal');
+        for(const y of [G+2.38,G+3.74]){
+          block(side,side.len/2,y,.09,side.len,.19,.1,'#7491b0','metal');
+          block(e,V(e,.128),y,.09,e.len*.256,.19,.1,'#7491b0','metal');
+        }
+        block(side,1.6,G-1.77,.16,3.2,1.77,.17,'#354642');
+        text(side,'SUBWAY',1.55,G-1.04,2.74,.64,'#ebd590',null,.18);
+        block(side,5.1,G+.42,.05,1.72,1.55,.06,'#484644');
+        for(const u of [4.28,5.1,5.92])block(side,u,G+.42,.09,.064,1.55,.08,'#b6aa91');
+        block(side,3.96,2.62,.7,1.5,.15,.7,'#4d4948');
+        block(side,4.59,0,.68,.08,2.62,.08,'#343638');
+        block(side,1.6,0,.12,3.2,G-1.77,.13,'#343738','stone');
+        block(side,2.2,1.72,.32,.46,.64,.2,'#95938e','metal');
+      }
       // SUBWAY 앞 계단 세 단과 난간
-      for (let k = 0; k < 3; k++) block(e, V(e, .11), 0, .3 * (3 - k), V(e, 0) - V(e, .22), .18 * (k + 1), .3, '#9b9b96', 'stone');
-      block(e, V(e, .21), .55, .95, .05, .9, .9, '#3a3d3f');
+      for (let k = 0; k < 3; k++) block(e, V(e, .0725), 0, .3 * (3 - k), V(e, 0) - V(e, .145), .18 * (k + 1), .3, '#9b9b96', 'stone');
+      block(e, V(e, .14), .55, .95, .05, .9, .9, '#3a3d3f');
     },
   });
   // zeroSTORE 건물: 033_0(nIRWuR9w99yQP8BR1k7UJg). 남쪽 면 동쪽에 흰 상자 간판 zeroSTORE(검은 글자), 1층 유리,
