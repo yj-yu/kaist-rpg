@@ -1130,12 +1130,22 @@
   // <auto-table>
   // 대학로151번길 13, 0SodoJl2YOZWuGIZ5YiSqA (2026-11-11).
   area['osm:addr-3020012200104220005010918'] = commercial({
-    floors:3, ground:3.9, story:3.1, parapet:.8, wall:'#c8a998', fin:'paint', glass:'#628589',
+    floors:3, ground:4.12, story:3.1, parapet:.8, wall:'#dfb99f', fin:'paint', glass:'#739ca1',
     floor:'punched', party:['N','S'], streets:{E:{
-      stores:[[.065,.92,{name:'크라운호프',paper:'#f1eeea',ink:'#ad3236',frame:'#382e29',fh:1.12,
-        awning:'#b94232',awningDepth:.85,door:'r'}]],tenants:false,
-      floorBy:{2:{bays:2,ratio:.43,sill:.62,win:1.56},3:{bays:1,ratio:.26,sill:.84,win:1.44,centre:.16}}
-    }}
+      stores:[[.23,.48,{name:false,fh:1.07,frame:'#382e29',awning:'#ae7451',awningDepth:.5,door:false}],
+        [.48,.8,{name:false,fh:1.07,frame:'#382e29',awning:'#e15641',awningDepth:.54,door:'r',
+          posters:[null,'#ded9ce',null,'#96847a']}]],tenants:false,
+      floorBy:{2:{bays:2,ratio:.33,sill:.39,win:1.65},3:{bays:1,ratio:.26,sill:.84,win:1.44,centre:.16}}
+    }},extra({E:{E:e}}){
+      band(e,.23,.80,2.94,1.15,'','#362820',null,.34,.31);
+      band(e,.237,.793,3.02,.99,'','#f8f4eb',null,.37,.04);
+      text(e,'크라운',V(e,.453),3.52,1.94,.76,'#bc392e',null,.4);
+      text(e,'호프',V(e,.55),3.52,1.17,.76,'#355295',null,.4);
+      text(e,'ORIGINAL',V(e,.306),3.48,1.19,.21,'#362820',null,.4);
+      text(e,'생맥주 전문점',V(e,.69),3.48,1.52,.24,'#362820',null,.4);
+      for(const h of [3.12,3.87])block(e,V(e,.515),h,.387,e.len*.55,.018,.012,'#856953');
+      for(let i=0;i<6;i++)block(e,V(e,.25+.102*i),4.1,.48,.16,.065,.36,'#403c35','metal');
+    }
   });
   const auto = [
     ["0127e5ec-c097-4cef-b451-91f563a57d64", "h", 3, "NSW", "", "#706f70", "stone", [[0.04, 0.92, "#4c5051", ""]], {}, 0, "헤르메스", 0, "W"],
