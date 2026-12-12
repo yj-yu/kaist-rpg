@@ -1,4 +1,4 @@
-/* campus-texts.js: 💌 인물 문자. 만난 특수 인물이 게임 시각 두세 시간마다 가끔 문자를 보낸다(content/texts.json).
+/* campus-texts.js: 💌 인물 문자. 만난 특수 인물이 게임 시각 두세 시간마다 가끔 문자를 보낸다(content/texts.json). 부탁에 months가 있으면 그달에만 보낸다.
    - 일상 문자는 답장 셋 중 하나를 고른다. 다정한 답 우정 +6, 무난한 답 +3, 장난스러운 답 +1(인맥 K.bonds.add). 답이 오면 그 사람 말투로 한 줄 더 온다.
    - 부탁 문자(우정이 친한 사이 이상일 때만)는 들어주겠다고 하면 목표판에 뜨고, 해당 활동(낚시, 강의, 알바 등)을 한 번 하면 고맙다는 문자와 우정 +12, XP +40.
    - 안 읽은 문자가 있으면 목표판에 한 줄, 휴대폰(I)에 💌 문자 앱.
@@ -13,7 +13,7 @@
   try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (_) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} };
   const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-  const NEEDS = { volunteer: ["🤲 시내 봉사 한 번", "🤲 Volunteer once"], sportsDay: ["🏅 학과 리그 한 경기", "🏅 Play a league match"], langEx: ["🌍 엘리와 언어 교환", "🌍 Language exchange with Elli"], secondhand: ["🥕 중고 거래 한 번", "🥕 Make a resale deal"], cardDuel: ["🃏 인물 카드 한판", "🃏 Play a card duel"], escort: ["🚶 친구와 같이 걷기", "🚶 Walk with a friend"], courierDone: ["📦 시내 배달 한 건", "📦 Make a city delivery"], gathering: ["🍻 친구 모임 열기", "🍻 Host a gathering"], fishCatch: ["🎣 물고기 한 마리", "🎣 Catch a fish"], lecture: ["📚 강의 한 번", "📚 Attend a lecture"], gig: ["💼 알바 한 번", "💼 Work a gig"], labGame: ["🧪 연구실 놀이 한 판", "🧪 Play a lab game"], busRide: ["🚌 시내버스 한 번", "🚌 Ride a city bus"], legend: ["👻 괴담 하나 확인", "👻 Check a legend"], bookRead: ["📚 도서관 책 한 권 다 읽기", "📚 Finish a library book"], studyGroup: ["📖 스터디 모임 한 번", "📖 Hold a study group"], escapeDone: ["🗝️ 방탈출 미궁 한 번", "🗝️ Try the escape maze"], tashuRide: ["🚲 타슈 한 번", "🚲 Ride a Tashu bike"], cook: ["🍳 기숙사 요리 한 번", "🍳 Cook in the dorm kitchen"], hackathon: ["💻 주말 해커톤 한 번", "💻 Enter a weekend hackathon"], karaoke: ["🎤 노래방 한 곡", "🎤 Sing a karaoke song"], hike: ["⛰️ 보문산 산행", "⛰️ Hike Bomunsan"], pingpong: ["🏓 탁구 한 판", "🏓 Play ping-pong"], photoBooth: ["📷 네 컷 사진", "📷 Take a photo strip"], bakeryJob: ["🧑‍🍳 빵집 아침 알바", "🧑‍🍳 Work a bakery shift"], kimjang: ["🥬 노은 시장 김장 품앗이", "🥬 Help make kimchi at Noeun market"], brush: ["🖌️ 송촌 붓글씨 교실", "🖌️ Songchon calligraphy class"], uamTour: ["🏯 우암사적공원 해설 한 번", "🏯 Guide once at Uam park"], intern: ["🤖 관평 로봇 회사 지원", "🤖 Apply at the Gwanpyeong robotics company"], sundayFC: ["⚽ 관평 조기축구 한 판", "⚽ Play Sunday football in Gwanpyeong"], omok: ["⚫ 족욕장 오목 한 판", "⚫ Play omok at the foot bath"] };
+  const NEEDS = { volunteer: ["🤲 시내 봉사 한 번", "🤲 Volunteer once"], sportsDay: ["🏅 학과 리그 한 경기", "🏅 Play a league match"], langEx: ["🌍 엘리와 언어 교환", "🌍 Language exchange with Elli"], secondhand: ["🥕 중고 거래 한 번", "🥕 Make a resale deal"], cardDuel: ["🃏 인물 카드 한판", "🃏 Play a card duel"], escort: ["🚶 친구와 같이 걷기", "🚶 Walk with a friend"], courierDone: ["📦 시내 배달 한 건", "📦 Make a city delivery"], gathering: ["🍻 친구 모임 열기", "🍻 Host a gathering"], fishCatch: ["🎣 물고기 한 마리", "🎣 Catch a fish"], lecture: ["📚 강의 한 번", "📚 Attend a lecture"], gig: ["💼 알바 한 번", "💼 Work a gig"], labGame: ["🧪 연구실 놀이 한 판", "🧪 Play a lab game"], busRide: ["🚌 시내버스 한 번", "🚌 Ride a city bus"], legend: ["👻 괴담 하나 확인", "👻 Check a legend"], bookRead: ["📚 도서관 책 한 권 다 읽기", "📚 Finish a library book"], studyGroup: ["📖 스터디 모임 한 번", "📖 Hold a study group"], escapeDone: ["🗝️ 방탈출 미궁 한 번", "🗝️ Try the escape maze"], tashuRide: ["🚲 타슈 한 번", "🚲 Ride a Tashu bike"], cook: ["🍳 기숙사 요리 한 번", "🍳 Cook in the dorm kitchen"], hackathon: ["💻 주말 해커톤 한 번", "💻 Enter a weekend hackathon"], karaoke: ["🎤 노래방 한 곡", "🎤 Sing a karaoke song"], hike: ["⛰️ 보문산 산행", "⛰️ Hike Bomunsan"], pingpong: ["🏓 탁구 한 판", "🏓 Play ping-pong"], photoBooth: ["📷 네 컷 사진", "📷 Take a photo strip"], bakeryJob: ["🧑‍🍳 빵집 아침 알바", "🧑‍🍳 Work a bakery shift"], kimjang: ["🥬 노은 시장 김장 품앗이", "🥬 Help make kimchi at Noeun market"], brush: ["🖌️ 송촌 붓글씨 교실", "🖌️ Songchon calligraphy class"], uamTour: ["🏯 우암사적공원 해설 한 번", "🏯 Guide once at Uam park"], intern: ["🤖 관평 로봇 회사 지원", "🤖 Apply at the Gwanpyeong robotics company"], zeroFest: ["🕛 0시 축제 한 밤", "🕛 One night at the Midnight Festival"], sundayFC: ["⚽ 관평 조기축구 한 판", "⚽ Play Sunday football in Gwanpyeong"], omok: ["⚫ 족욕장 오목 한 판", "⚫ Play omok at the foot bath"] };
 
   K.onBuilt(() => {
     let D = null;
@@ -32,6 +32,9 @@
       if (!D) { load(); return null; }
       if (!D[kind]?.length) return null;
       if (i == null) i = hash(id + ":" + S.sent) % D[kind].length;
+      // 철이 있는 부탁(months)은 그달에만. 아니면 다음 것으로 넘긴다
+      const mo = K.clock?.calendar?.month, okM = x => !D[kind][x]?.months || D[kind][x].months.includes(mo);
+      for (let k = 0; k < D[kind].length && !okM(i); k++) i = (i + 1) % D[kind].length;
       const m = { k: kind, id, i, day: day(), t: K.clock?.label || "", r: null };
       S.box.unshift(m); S.box = S.box.slice(0, 30); S.sent++; save();
       const t = tmpl(m);
