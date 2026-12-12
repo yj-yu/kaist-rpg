@@ -96,7 +96,7 @@
     for (let j = 0; j < n; j++) if (j !== di) block(e, u0 + w * (j + .5) / n, .25, .03, w / n, .06, .08, frame);
     if (di >= 0) {
       const du = u0 + w * (di + .5) / n;
-      e.quad(du - w / n / 2 + .06, du + w / n / 2 - .06, .02, 2.2, -.04, '#2d3a3d', 'glass');
+      if (!s.clearDoor) e.quad(du - w / n / 2 + .06, du + w / n / 2 - .06, .02, 2.2, -.04, '#2d3a3d', 'glass');
       block(e, du, 2.2, .03, w / n, .07, .08, frame);
       for (const k of [-.09, .09]) block(e, du + k, .95, .05, .035, .55, .04, '#c9cbc6');
     }
@@ -998,7 +998,7 @@
     streets: {
       N: { stores: [[0, .145, { name: 'SUBWAY', paper: '#2f3b37', ink: '#f2c230', ts: .6, frame: '#2b2f2e', door: 'l' }],
         [.15, .294, { name: 'MAD BURGER', paper: '#f2b39c', ink: '#d0262c', ts: .6, posters: ['#f2d14c', null, '#e86a4f', null], room: { kind: 'eat', back: '#2a2a2a', floor: '#5a5a5a', ceil: '#f2f2ee', side: '#e8e8e4', counter: '#2a2a2a', menu: '#d0262c', table: '#c9c9c5' } }],
-        [.31, .717, { name: 'Gong cha', fh: 1.23, paper: '#e6d9d3', ink: '#4f3d3e', ts: .56, awning: '#c45562', awningDepth: .54, awningText: 'Gong cha', frame: '#393333' }]],
+        [.31, .717, { name: 'Gong cha', clearDoor:true, fh: 1.23, paper: '#e6d9d3', ink: '#4f3d3e', ts: .56, awning: '#d66c70', awningDepth: .54, awningText: 'Gong cha', frame: '#393333' }]],
         entry: [.73, .81], tenants: false,
         signs: [{ f: 2, a: .409, b: .627, h: .52, text: '왕건카레', paper: '#786f6c', ink:'#f5f3ec', dy: 1.55 }] },
       S: { floor: 'punched', tenants: false },
@@ -1036,7 +1036,17 @@
       // The neighbouring unit widths and stairs are estimated in the remaining space.
       for(const [a,b] of [[.35,.466],[.593,.69]]){
         block(e,V(e,(a+b)/2),G+.05,.14,e.len*(b-a),1.21,.16,'#594b49');
-        posters(e,V(e,b),V(e,a),G+.22,G+1.13,['#936f60','#c39777','#826e61'],.155);
+        // A four-dish menu at left, a single hero dish at right.
+        strip(a+.002,b-.002,G+.09,1.13,'#807980',.16);
+        const dish=(u,y,r)=>{
+          const point=(i,k)=>e.at(V(e,u)+Math.cos(i*Math.PI/6)*r*k,y+Math.sin(i*Math.PI/6)*r*k,.17);
+          for(let i=0;i<12;i++){
+            c.face([point(i,.82),point(i,1),point(i+1,1),point(i+1,.82)],'#c0ada3','paint');
+            c.face([point(i,0),point(i,.82),point(i+1,.82)],i%3?'#b98667':'#906657','paint');
+          }
+        };
+        if(a<.5)for(const u of [.384,.426])for(const h of [.39,.91])dish(u,G+h,.226);
+        else dish(.644,G+.52,.35);
       }
       // Recessed restaurant window between the two boards at no. 8.
       band(e,.473,.584,G+.04,1.25,'','#899ea4',null,.12,.14);
