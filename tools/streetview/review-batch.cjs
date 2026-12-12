@@ -24,30 +24,46 @@ function visibility(s){
   }
   return clear;
 }
+function createReview(dir,targets){
+  const folder=path.join(dir,"private-review");
+  fs.mkdirSync(folder,{recursive:true});
+  const states=new Map();
+  function update(s){
+    const row={state:"pending",rays:0};
+    states.set(s.name,row);
+    if(!fs.existsSync(path.join(dir,s.file)))return;
+    const file=path.join(folder,s.osm+"-"+s.edge.join("-")+".webp");
+    row.state="no-projection";
+    if(!fs.existsSync(file+".json")||!fs.existsSync(file))return;
+    const meta=JSON.parse(fs.readFileSync(file+".json","utf8"));
+    row.rays=visibility(s);
+    row.state=row.rays<8?"check-occlusion":"candidate";
+    if(row.state==="candidate")row.preview=meta;
+  }
+  function save(){
+    const counts={},rows=[],preview=[];
+    for(const {name,osm,district} of targets){
+      const {state="pending",rays=0,preview:wall}=states.get(name)||{};
+      counts[state]=(counts[state]||0)+1;
+      rows.push({osm,district,state,rays});
+      if(wall)preview.push(wall);
+    }
+    // Concurrent renderers must never read half-written JSON.
+    for(const [file,data] of [[path.join(folder,"manifest.json"),preview],
+      [path.join(dir,"review-status.json"),{counts,rows}]]){
+      const tmp=file+"."+process.pid+".tmp";
+      fs.writeFileSync(tmp,JSON.stringify(data,null,2));
+      fs.renameSync(tmp,file);
+    }
+    return counts;
+  }
+  return {update,save};
+}
 function audit(dir){
   const read=f=>JSON.parse(fs.readFileSync(path.join(dir,f),"utf8"));
-  const {shots}=read("summary.json"),targets=read("targets.json");
-  const byId=new Map(shots.map(s=>[s.name,s])),rows=[],preview=[];
-  const counts={};
-  for(const t of targets){
-    const s=byId.get(t.name);
-    let state="pending",rays=0;
-    if(s&&fs.existsSync(path.join(dir,s.file))){
-      const file="private-review/"+s.osm+"-"+s.edge.join("-")+".webp";
-      state="no-projection";
-      if(fs.existsSync(path.join(dir,file+".json"))&&fs.existsSync(path.join(dir,file))){
-        const r=read(file+".json");
-        rays=visibility(s);
-        state=rays<8?"check-occlusion":"candidate";
-        if(state==="candidate")preview.push(r);
-      }
-    }
-    counts[state]=(counts[state]||0)+1;
-    rows.push({osm:t.osm,district:t.district,state,rays});
-  }
-  fs.writeFileSync(path.join(dir,"review-status.json"),JSON.stringify({counts,rows},null,2));
-  fs.writeFileSync(path.join(dir,"private-review","manifest.json"),JSON.stringify(preview,null,2));
-  console.log(counts);
+  const review=createReview(dir,read("targets.json"));
+  for(const shot of read("summary.json").shots)review.update(shot);
+  console.log(review.save());
 }
 if(require.main===module)audit(process.argv[2]);
-module.exports={visibility,audit};
+module.exports={visibility,audit,createReview};

@@ -131,6 +131,7 @@ async function main(){
   let targets=mode==="rodeo"?require("../../tests/rodeo-cameras.cjs").map(({url,...v})=>v):
     mode==="remaining"?remaining(process.env.FRONTAGE_MANIFEST||"data/raw/wide/summary.json"):
     shops().filter(t=>mode==="shops"||t.district===mode);
+  const allTargets=targets;
   if(process.env.ONLY)targets=targets.filter(t=>process.env.ONLY.split(",").includes(t.name));
   if(!targets.length)throw Error("No matching camera");
   fs.mkdirSync(out,{recursive:true});
@@ -139,7 +140,7 @@ async function main(){
     fs.writeFileSync(temp,JSON.stringify(data,null,2));
     fs.renameSync(temp,file);
   };
-  save("targets",targets);
+  save("targets",mode==="remaining"?allTargets:targets);
   console.log(mode,targets.length,"targets");
   if(process.argv.includes("--plan"))return;
   if(!process.env.NAVER_CLIENT_ID)throw Error("Set NAVER_CLIENT_ID");
@@ -152,8 +153,19 @@ async function main(){
     save("summary",{shots});
   }
   summarize();
-  if(mode==="remaining")for(const record of records.values()){
-    if(fs.existsSync(path.join(out,record.file)))review(record,out);
+  const queue=mode==="remaining"?require("./review-batch.cjs").createReview(out,allTargets):null;
+  function enqueue(record){
+    try{
+      if(fs.existsSync(path.join(out,record.file)))review(record,out);
+    }catch{
+      console.error(record.name,"projection failed");
+      process.exitCode=1;
+    }
+    queue.update(gameView(record));
+  }
+  if(queue){
+    for(const record of records.values())enqueue(record);
+    queue.save();
   }
   if(!targets.length)return;
   const browser=await launch();
@@ -168,7 +180,7 @@ async function main(){
           fs.writeFileSync(path.join(out,record.file),jpg,{flag:"wx"});
           fs.appendFileSync(index,JSON.stringify(record)+"\n");
           records.set(t.name,record);summarize();
-          if(mode==="remaining")review(record,out);
+          if(queue){enqueue(record);queue.save();}
           console.log(t.name,record.panoId,record.photodate);
         }catch(e){
           console.error(t.name,e.message.replaceAll(process.env.NAVER_CLIENT_ID,"[redacted]").split("\n")[0]);

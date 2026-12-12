@@ -10,7 +10,7 @@ WORKERS=4 node tools/streetview/cap.js remaining data/raw/rest
 node tools/streetview/review-batch.cjs data/raw/rest
 ```
 
-마지막 명령은 촬영 도중에도 실행할 수 있다. review-status.json에는 건물별 촬영 대기, 투영 실패, 가림 확인 필요, 검토 후보 상태를 담는다. 지도에서 외벽으로 향하는 11개 선 중 8개 이상이 다른 외곽선을 통과하지 않는 경우에만 private-review/manifest.json에 포함한다. 높이, 차량과 수목, 촬영 지점 오차, 건물 식별은 별도 확인이 필요하다. 원근 보정 결과는 로컬 검토 전용이며 게임 자산으로 배포하지 않는다.
+remaining 수집기는 시작 시 기존 촬영분을 확인하고, 새 사진이 저장될 때마다 해당 건물의 투영과 가림 검사를 수행해 두 목록을 갱신한다. 마지막 명령은 수집 종료 후 목록을 다시 만들 때 사용한다. review-status.json에는 건물별 촬영 대기, 투영 실패, 가림 확인 필요, 검토 후보 상태를 담는다. 지도에서 외벽으로 향하는 11개 선 중 8개 이상이 다른 외곽선을 통과하지 않는 경우에만 private-review/manifest.json에 포함한다. 높이, 차량과 수목, 촬영 지점 오차, 건물 식별은 별도 확인이 필요하다. 원근 보정 결과는 로컬 검토 전용이며 게임 자산으로 배포하지 않는다.
 
 Node.js, Playwright Chromium, ImageMagick convert, Python NumPy와 Pillow가 필요하다.
 NCP에 http://localhost:80 을 등록하고 실행 환경에 NAVER_CLIENT_ID를 설정한다.
