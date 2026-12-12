@@ -84,7 +84,7 @@ for(const [b,row] of hit){
       const x=mx+rx*distance,z=mz+rz*distance;
       options.push({x,z,bearing:Math.atan2(-rx,rz)*180/Math.PI,
         pitch:Math.min(30,Math.atan2(Math.min(6,(b.h||8)*.4)-1.65,distance)*180/Math.PI),
-        edge:index,score:Math.min(12,length)*.4+distance+(index===b.front?6:0)-(f===.5?0:3)});
+        edge:index,score:(distance<2.5?-16:0)+Math.min(12,length)*.4+distance+(index===b.front?6:0)-(f===.5?0:3)});
     }
   }
   options.sort((a,b)=>b.score-a.score);
