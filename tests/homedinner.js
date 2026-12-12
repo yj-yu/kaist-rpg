@@ -12,6 +12,8 @@ module.exports = async ({ browser, base, out }) => {
     KRPG.bag.add("milk"); KRPG.homeDinner.invite("ta"); KRPG.homeDinner.open(); return KRPG.bonds.score("ta");
   });
   await page.waitForFunction(() => document.querySelector('#homedinner button[data-item="milk"]'), null, { timeout: 5000 });
+  const hub = await page.evaluate(() => { const t = KRPG.cityHub ? (KRPG.cityHub.open(), document.querySelector("dialog[open]")?.textContent || "") : "🍚"; document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.homeDinner.open(); return t; });
+  if (!/🍚/.test(hub)) throw Error("cityhub row missing");
   await page.screenshot({ path: `${out}/homedinner.png` });
   await page.evaluate(() => document.querySelector('#homedinner button[data-item="milk"]').click());
   for (const a of [0, 0, 1]) await page.evaluate(a => document.querySelector(`#homedinner button[data-a="${a}"]`).click(), a);
