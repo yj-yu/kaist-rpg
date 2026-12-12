@@ -1,5 +1,6 @@
 /* campus-baggift.js: 🎁 가방 물건 나눠 주기. 가방 창의 먹거리, 기념 물건(장비 말고) 옆에 🎁 단추가 붙는다.
    - 누르면 친구(친한 사이 이상) 목록이 뜨고, 고르면 하나를 건넨다. 친구마다 하루 한 번 우정 +3(직접 만들거나 얻어 온 물건이면 +5).
+   - 그 친구 생일이면 우정 +5 더.
    - 친구 반응은 물건 종류(빵, 요리, 시내 먹을거리, 사진)에 따라 다르다.
    이벤트 bagGift {id, item, made}
    API: KRPG.bagGift = {give(id, item), state}  저장 "kaist.baggift.v1"  끄기 ?baggift=0 */
@@ -33,11 +34,11 @@
       const inv = K.bag?.state?.inv, it = K.bag?.ITEMS?.[item];
       if (!inv || !it || it.slot || !(inv[item] > 0) || !friends().includes(id)) return null;
       inv[item]--; if (!inv[item]) delete inv[item]; saveBag();
-      const made = MADE.test(item), first = S.day[id] !== d();
-      if (first) { K.bonds?.add?.(id, made ? 5 : 3, "bagGift"); S.day[id] = d(); }
+      const made = MADE.test(item), first = S.day[id] !== d(), bday = !!K.birthdays?.today?.()?.includes?.(id);
+      if (first) { K.bonds?.add?.(id, (made ? 5 : 3) + (bday ? 5 : 0), "bagGift"); S.day[id] = d(); }
       S.n++; save(); K.life?.add?.("social", 5);
       K.emit("bagGift", { id, item, made });
-      return { id, item, made, first, say: line(item, id) };
+      return { id, item, made, first, bday, say: bday ? L(`${nm(id)}: "내 생일 기억했어? 이거 생일 선물이야? 감동이다."`, `${nm(id)}: "You remembered my birthday? Is this my present? I'm touched."`) : line(item, id) };
     }
     let pick = null;
     function chooser(item) {
@@ -45,7 +46,7 @@
       const it = K.bag.ITEMS[item], fs = friends(), parts = [el("h2", null, L(`🎁 ${P(it.n)} 건네기`, `🎁 Give ${P(it.n)}`))];
       if (!fs.length) parts.push(el("p", null, L("건넬 친구가 아직 없어요.", "No friends to give it to yet.")));
       const box = el("div"); box.style.cssText = "display:flex;flex-wrap:wrap;gap:4px";
-      for (const id of fs) { const b = btn(`${emo(id)} ${nm(id)}${S.day[id] === d() ? " ✔" : ""}`, () => { const r = give(id, item); if (!r) return; pick.close(); K.toast?.(`🎁 ${r.say}${r.first ? L(` 우정 +${r.made ? 5 : 3}`, ` Bond +${r.made ? 5 : 3}`) : ""}`, true); try { K.bag.open(); } catch (e) {} }); b.dataset.to = id; box.append(b); }
+      for (const id of fs) { const b = btn(`${emo(id)} ${nm(id)}${S.day[id] === d() ? " ✔" : ""}`, () => { const r = give(id, item); if (!r) return; pick.close(); K.toast?.(`🎁 ${r.say}${r.first ? L(` 우정 +${(r.made ? 5 : 3) + (r.bday ? 5 : 0)}`, ` Bond +${(r.made ? 5 : 3) + (r.bday ? 5 : 0)}`) : ""}`, true); try { K.bag.open(); } catch (e) {} }); b.dataset.to = id; box.append(b); }
       const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => pick.close()));
       parts.push(box, r); pick.replaceChildren(...parts); if (!pick.open) pick.showModal();
     }
