@@ -12,8 +12,11 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForFunction(f => document.querySelector(`#karaoke button[data-song="${f}"]`), fave, { timeout: 5000 });
   await page.evaluate(f => document.querySelector(`#karaoke button[data-song="${f}"]`).click(), fave);
   await page.waitForFunction(() => KRPG.karaoke.game && document.querySelector("#karaoke canvas"), null, { timeout: 5000 });
+  // 박자 치기는 페이지 안 타이머로(바깥 폴링은 스크린샷, 부하 때 늦어 놓친다)
+  await page.evaluate(() => { window.__kara = setInterval(() => { const g = KRPG.karaoke.game; if (!g || g.over) return; const t = performance.now() - g.t0; if (g.notes.some(n => !n.r && n.t - t < 70 && t - n.t < 170)) KRPG.karaoke.hit(); }, 15); });
   await page.waitForTimeout(900); await page.screenshot({ path: `${out}/karaoke.png` });
-  await page.waitForFunction(() => { if (document.querySelector("#kara-score")) return true; const g = KRPG.karaoke.game; if (!g || g.over) return false; const t = performance.now() - g.t0; if (g.notes.some(n => !n.r && n.t - t < 70 && t - n.t < 170)) KRPG.karaoke.hit(); return false; }, null, { timeout: 60000, polling: 30 });
+  await page.waitForFunction(() => document.querySelector("#kara-score"), null, { timeout: 60000, polling: 200 });
+  await page.evaluate(() => clearInterval(window.__kara));
   const st = await page.evaluate(() => ({ s: KRPG.karaoke.state, txt: document.querySelector("#kara-score").textContent, ta: KRPG.bonds.score("ta"), next: !!document.querySelector("#kara-next") }));
   if (st.s.songs !== 1 || st.s.best < 50 || st.ta - b0 !== 3 || !st.next) throw Error("state " + JSON.stringify(st) + " b0 " + b0);
   if (errs.length) throw Error(errs.join("\n"));
