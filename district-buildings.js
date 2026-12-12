@@ -186,8 +186,8 @@ window.KaistDistrictBuildings = function(K) {
   ]);
   function interior(name){
     if(/마라|중식|중국/.test(name))return room.hotpot;
-    if(/카페|커피|cafe|베이커리|디저트/i.test(name))return room.cafe;
-    if(/고기|치킨|포차|식당|국수|밥|갈비|탕|스시|대패|삼겹/.test(name))return room.grill;
+    if(/카페|커피|cafe|coffee|베이커리|디저트|빽다방|한비에|hanvie/i.test(name))return room.cafe;
+    if(/고기|치킨|포차|식당|국수|밥|갈비|탕|스시|대패|삼겹|찌개|호프|화 통|왕비성|굴내음|Mori Mori|Korean Pub|EAT MY THAI|Margarita|よしだ/i.test(name))return room.grill;
     return room.retail;
   }
   const detailLoaded={value:0},detailTexture=new T.Texture();
