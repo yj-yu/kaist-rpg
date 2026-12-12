@@ -1416,7 +1416,7 @@
   // 어은로48번길 20, AszOxCY85Oo0EhfsUeXQDQ. The open side drive
   // and curtains are observed. Its continuation behind the gate is unknown.
   observedShop(484476107,'#cdceda',[
-    ['x',.04,2.72],['s',2.78,4.72,'정직한커피',false,null,null,1.02],
+    ['x',.04,2.72],['s',2.78,4.72,'정직한커피',false,null,null,.84],
     ['l',5.12,7.38]],[[.69,1.89,.31,.73],[2.94,3.54,.39,.86],[4.88,6.44,.38,.86]],
     {gh:4.26,base:'#e2ddd3',glass:'#6185a1',pane:.76,
       extra({e,U,span},g){
@@ -1439,7 +1439,7 @@
           for(let j=0;j<10;j++)e.c.face([wire(j,0),wire(j+1,0),wire(j+1,.026),wire(j,.026)],'#303033','paint');
         }
         // Recess the gate and side walls under the continuous shop fascia.
-        const A=.04,B=2.72,H=3.11,D=-3.7,P=(u,y,d)=>e.at(U(u),y,d);
+        const A=.04,B=2.72,H=3.3,D=-3.7,P=(u,y,d)=>e.at(U(u),y,d);
         e.quad(...span(A,B),0,H,D,'#706761','paint');
         for(const u of [A,B])e.c.face([P(u,0,0),P(u,H,0),P(u,H,D),P(u,0,D)],'#aaa19c','stone');
         for(const y of [0,H])e.c.face([P(A,y,0),P(B,y,0),P(B,y,D),P(A,y,D)],y?'#7b726c':'#c2bcb6','stone');
@@ -1450,16 +1450,25 @@
         for(const h of [.08,1.14])e.quad(...span(.1,1.6),h,h+.04,-1.46,'#544d47','metal');
         // Close the hidden soffit above the beam and return the right jamb.
         e.quad(...span(A,B),H,g.gh,0,'#dcd8d2','stone');
-        e.box(U(4.05),H,.31,8.1,1.12,.34,'#f2ece1','paint');
+        e.box(U(4.05),H,.31,8.1,.93,.34,'#dedbd7','paint');
         ledge(e,...span(0,8.14),4.22,.11,.42,'#ada89f');
         e.sign('정직한커피',U(5.36),3.65,1.12,.22,{paper:null,ink:'#393432'},.33);
         e.sign('Roastery Cafe',U(5.48),3.46,.73,.078,{paper:null,ink:'#393432'},.33);
         e.sign('20',U(7.57),2.57,.27,.18,{paper:'#242b56',ink:'#fafafa'},.07);
+        // The curtain sits behind the reflective front pane. Keep the
+        // return glazing and the handle clear of the recessed entrance.
         for(let j=0;j<24;j++){
-          const a=5.27+j*.081;
-          e.quad(...span(a,a+.081),.17,3.07,-.22,j%2?'#998e80':'#b6a99a','paint');
+          const a=5.12+j*.094;
+          e.quad(...span(a,a+.094),.17,3.27,-.22,j%2?'#918c87':'#aba69e','paint');
         }
-        e.quad(...span(6.21,6.26),0,H,-.16,'#312f2d','metal');
+        e.c.shopGlass?.([P(5.12,.17,.014),P(7.38,.17,.014),P(7.38,H,.014),P(5.12,H,.014)]);
+        for(const u of [5.12,6.21,7.33])e.quad(...span(u,u+.042),0,H,.032,'#494442','metal');
+        e.quad(...span(5.12,7.38),3.23,H,.032,'#584f48','metal');
+        const hinge=2.82,tip=3.42;
+        e.c.shopGlass?.([P(hinge,.04,.05),P(tip,.04,.86),P(tip,2.94,.86),P(hinge,2.94,.05)]);
+        for(const y of [.04,2.89])e.c.face([P(hinge,y,.05),P(tip,y,.86),P(tip,y+.05,.86),P(hinge,y+.05,.05)],'#383733','metal');
+        for(const [u,d] of [[hinge,.05],[tip,.86]])e.box(U(u),.04,d,.04,2.9,.05,'#383733','metal');
+        e.box(U(3.32),.91,.78,.035,.72,.04,'#887a67','metal');
         for(const u of [2.76,5.27]){
           e.box(U(u),2.89,.16,.06,.24,.07,'#594634','metal');
           e.box(U(u),2.83,.19,.115,.13,.12,'#ffe2a5','paint');
