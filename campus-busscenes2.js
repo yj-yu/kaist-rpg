@@ -1,6 +1,7 @@
 /* campus-busscenes2.js: 🌅 시간대 버스 장면. campus-busscenes.js 장면 목록(K.busScenes.SCENES)에 시각(h)이 붙은 장면을 더한다.
    - 첫차(5~7시): 새벽 청소 일 마친 분, 시장 가는 상인, 밤 근무 마친 간호사. 출근길(7~9시): 꽉 찬 버스, 졸다가 기대 오는 사람.
    - 밤(22~1시): 막차 안 시험공부, 회식 끝난 직장인, 창밖 야경. 장면 고르기, 판정, 보상은 원래 모듈이 맡는다.
+   - 날씨 장면(w): 비 오는 날 우산 같이 쓰기, 눈 오는 날 느린 버스.
    - 처음 보는 시간대 장면을 다섯 가지 보면 '첫차와 막차 사이' 기록(이벤트 busSceneTimes {n}).
    끄기 ?busscene=0 (원래 모듈과 같이) */
 (() => {
@@ -34,6 +35,15 @@
       [["따라 흥얼거린다", "Hum along"], { k: "art", lv: 1 }, { t: ["후렴에서 셋이 화음이 맞았다. 기사님이 라디오 볼륨을 살짝 올렸다.", "On the chorus the three of you harmonize. The driver nudges up the radio."], xp: 30 }, { t: ["음이 하나 빗나갔다. 둘이 웃으며 박수를 쳐 줬다.", "One note goes off. They laugh and clap anyway."], xp: 15 }],
       [["창밖 야경을 본다", "Watch the night view"], null, { t: ["갑천 위로 다리 불빛이 길게 비친다. 하루가 이렇게 끝난다.", "Bridge lights stretch long across the Gapcheon. That's how the day ends."], xp: 10 }]] }
   ];
+  // 날씨 장면(w)
+  MORE.push(
+    { id: "rain_share", w: "rain", ic: "☂️", t: ["내릴 정류장에 비가 퍼붓는다. 옆에 선 사람이 우산이 없어 발만 동동 구른다.", "Rain is pouring at your stop. The person next to you has no umbrella and hops in place."], c: [
+      [["\"방향 같으면 같이 써요\"", "\"Same way? Share mine\""], null, { t: ["정류장 두 개 거리를 같이 걸었다. 헤어질 때 그 사람이 캔커피를 사 줬다.", "You walk two stops' worth together. At parting, they buy you a canned coffee."], xp: 30 }],
+      [["먼저 뛰어간다", "Make a run for it"], { k: "str", lv: 1 }, { t: ["빗방울 사이로 달렸다. 생각보다 덜 젖었다.", "You dash between the drops. Less wet than expected."], xp: 15 }, { t: ["웅덩이를 밟았다. 양말까지 젖었다.", "You step in a puddle. Socks soaked."], xp: 5 }]] },
+    { id: "snow_slow", w: "snow", ic: "🌨️", t: ["눈 때문에 버스가 기어간다. 기사님이 \"오늘은 천천히 갑니다\" 하고 방송한다.", "The bus crawls through the snow. The driver announces, \"Taking it slow today.\""], c: [
+      [["창에 손가락으로 그림을 그린다", "Draw on the foggy window"], { k: "art", lv: 1 }, { t: ["오리 한 마리를 그렸다. 뒷자리 아이가 거위라고 우긴다.", "You draw a duck. The kid behind insists it's a goose."], xp: 25 }, { t: ["그림이 금방 흘러내렸다. 아이가 깔깔 웃는다.", "The drawing runs right away. The kid giggles."], xp: 10 }],
+      [["\"천천히 가 주셔서 감사합니다\" 하고 내린다", "Thank the driver as you get off"], null, { t: ["기사님이 백미러로 웃었다. 미끄러우니 조심하라고 했다.", "The driver smiles in the mirror and tells you to watch your step."], xp: 15 }]] }
+  );
   K.onBuilt(() => {
     const add = () => { const A = K.busScenes?.SCENES; if (!A) return false; for (const s of MORE) if (!A.some(x => x.id === s.id)) A.push(s); return true; };
     if (!add()) { let n = 0; const t = setInterval(() => { if (add() || ++n > 40) clearInterval(t); }, 250); }
