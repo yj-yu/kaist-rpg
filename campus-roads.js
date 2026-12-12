@@ -1658,6 +1658,12 @@
         paint(at(-1.04,0),at(1.5,0),.095,kind.white,top);
       } else if (type === "grate") {
         drape(rect(.36,.58),top,kind.drain,q=>[0,(q[0]-x)*forward[0]+(q[1]-z)*forward[1]]);
+        // Estimated cast frame and centre rib aligned to the surveyed grate.
+        const rim=q=>top(q)+.004;
+        for(const u of [-.18,0,.18])
+          drape([at(u-.013,-.29),at(u+.013,-.29),at(u+.013,.29),at(u-.013,.29)],rim,kind.steel);
+        for(const v of [-.29,.29])
+          drape([at(-.193,v-.013),at(.193,v-.013),at(.193,v+.013),at(-.193,v+.013)],rim,kind.steel);
       } else {
         const [tile,w,l]=stencils[type];
         drape(rect(w,l),top,kind.stencil,q=>{
