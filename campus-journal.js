@@ -59,6 +59,7 @@
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
+      const rnnj = K.running?.state; if (rnnj?.n) out.push(["🏃", L("캠퍼스 러닝", "Campus runs"), L(`${rnnj.n}번, 금메달 ${rnnj.gold}번, 크루 ${rnnj.crew}번`, `${rnnj.n} runs, ${rnnj.gold} gold, ${rnnj.crew} crew nights`), null]);
       const hwmj = K.housewarm?.state; if (hwmj?.n) out.push(["🏠", L("친구 집들이", "Housewarmings"), L(`${hwmj.n}번`, `${hwmj.n}`), null]);
       const mvgj = K.moving?.state; if (mvgj?.n) out.push(["📦", L("친구 이사 돕기", "Moving help"), L(`${mvgj.n}번`, `${mvgj.n}`), null]);
       const hkj = K.hackathon?.state; if (hkj?.n) out.push(["💻", L("주말 해커톤", "Weekend hackathons"), L(`${hkj.n}번, 최고 ${["", "대상", "최우수상", "우수상", "참가상"][hkj.best]}, 상금 ${hkj.prize.toLocaleString()}원`, `${hkj.n} entered, best ${["", "grand prize", "excellence", "merit", "participation"][hkj.best]}, ₩${hkj.prize.toLocaleString()} won`), null]);
