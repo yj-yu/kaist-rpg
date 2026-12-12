@@ -31,6 +31,7 @@
       { const kl = (K.pottery?.state?.kiln || []).filter(p => p.ready === d); if (kl.length) out.push({ ic: "🏺", t: L("가양 공방 그릇 찾는 날 10~19시", "Pottery pickup at Gayang 10:00-19:00"), h: 10 }); }
       { const C = K.cheer?.state?.cur; if (C && C.day === d) { const k = K.cheer.KINDS[C.kind]; out.push({ ic: k[0], t: L(`${nm(C.id)}의 ${k[1][0]} ${k[3]}~${k[4]}시`, `${nm(C.id)}'s ${k[1][1]} ${k[3]}:00-${k[4]}:00`), h: k[3] }); } }
       { const P2 = K.hoodParty?.state; for (const [id, day] of Object.entries(P2?.due || {})) if (day === d && !P2.done[id]) out.push({ ic: "🏮", t: L(`${K.transit?.nameOf?.(id) || id} 동네 잔치 16~20시`, `${K.transit?.nameOf?.(id) || id} block party 16:00-20:00`), h: 16 }); }
+      if (K.dongji && c.month === 12 && (c.date === 21 || c.date === 22)) out.push({ ic: "🥣", t: L("동짓날 팥죽, 학생식당 11~20시", "Solstice porridge, cafeteria 11:00-20:00"), h: 11 });
       if (K.halloween && c.month === 10 && c.date === 31) out.push({ ic: "🎃", t: L("핼러윈 분장 밤, 장영신 학생회관 18~23시", "Halloween costume night, Student Center 18:00-23:00"), h: 18 });
       if (K.hangeul && c.month === 10 && c.date === 9) out.push({ ic: "🔤", t: L("한글날 우리말 겨루기, 도서관 9~18시", "Hangeul Day word contest, library 9:00-18:00"), h: 9 });
       if (K.sticks && c.month === 11 && c.date === 11) out.push({ ic: "🥢", t: L("막대과자와 가래떡의 날", "Stick snack day"), h: 0 });
