@@ -153,6 +153,7 @@
       const s = today(), here = near(s);
       return { ic: "🤲", color: "#8fb35a", t: L("오늘의 봉사", "Today's volunteering"), m: here || S.cur ? L(`${P(s[3])}, 지금 시작할 수 있어요`, `${P(s[3])}, ready to start`) : L(`${P(s[3])}, ${placeName(s)}`, `${P(s[3])} in ${placeName(s)}`), go: () => open() };
     });
-    K.volunteer = { open, today: () => ({ id: today()[0], place: today()[1] }), start, pick, SITES, get state() { return S; } };
+    const siteOn = d => { const s = SITES[hash("vol" + d) % SITES.length]; return { id: s[0], ic: s[2], n: s[3], place: s[1] }; };
+    K.volunteer = { open, siteOn, today: () => ({ id: today()[0], place: today()[1] }), start, pick, SITES, get state() { return S; } };
   });
 })();
