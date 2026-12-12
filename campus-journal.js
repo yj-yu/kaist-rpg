@@ -66,6 +66,7 @@
       const tmlj = K.terminal?.state; if (tmlj?.n) out.push(["🧳", L("터미널 배웅", "Terminal send-offs"), L(`${tmlj.n}번, 딱 맞춘 간식 ${tmlj.liked}`, `${tmlj.n} times, ${tmlj.liked} perfect snacks`), null]);
       const sfcj = K.sundayFC?.state; if (sfcj?.n) out.push(["⚽", L("관평 조기축구", "Gwanpyeong Sunday football"), L(`${sfcj.n}경기 ${sfcj.w}승${sfcj.member ? ", 정식 회원" : ""}`, `${sfcj.n} matches, ${sfcj.w} wins${sfcj.member ? ", full member" : ""}`), null]);
       const fsnj = K.firstSnow?.state; if (fsnj?.n) out.push(["❄️", L("첫눈 약속", "First-snow promise"), L(`${fsnj.n}번`, `${fsnj.n} times`), null]);
+      const ecrj = K.examCare?.state; if (ecrj?.n) out.push(["🍙", L("시험 전날 야식", "Exam-eve snacks"), L(`${ecrj.n}번`, `${ecrj.n} times`), null]);
       const dbkj = K.doubleBook?.state; if (dbkj?.n) out.push(["📆", L("겹친 약속", "Double bookings"), L(`${dbkj.n}번, 셋이 논 날 ${dbkj.both}`, `${dbkj.n} times, ${dbkj.both} as a trio`), null]);
       const hdnj = K.homeDinner?.state; if (hdnj?.n) out.push(["🍚", L("친구네 저녁", "Dinner at friends' homes"), L(`${hdnj.n}번, 가 본 동네 ${Object.keys(hdnj.homes || {}).length}`, `${hdnj.n} times, ${Object.keys(hdnj.homes || {}).length} neighborhoods`), null]);
       const zfj = K.zeroFest?.state; if (zfj?.n) out.push(["🕛", L("대전 0시 축제", "Daejeon Midnight Festival"), L(`${zfj.n}밤, 체험 ${Object.keys(zfj.tried || {}).length}/9, 0시 ${zfj.midnights}번`, `${zfj.n} nights, ${Object.keys(zfj.tried || {}).length}/9 experiences, ${zfj.midnights} midnights`), null]);

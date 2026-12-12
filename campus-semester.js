@@ -62,6 +62,7 @@
     omok: { ev: "omok", pts: 5, ic: "⚫", n: ["족욕장 오목", "Foot-bath omok"] },
     terminal: { ev: "terminalBye", pts: 10, ic: "🧳", n: ["터미널 배웅", "Terminal send-offs"] },
     sundayfc: { ev: "sundayFC", pts: 10, ic: "⚽", n: ["조기축구 승부차기", "Sunday football shootout"] },
+    examcare: { ev: "examCare", pts: 5, ic: "🍙", n: ["시험 전날 야식", "Exam-eve snacks"] },
     doublebook: { ev: "doubleBook", pts: 5, ic: "📆", n: ["겹친 약속 풀기", "Double-booked evenings"] },
     homedinner: { ev: "homeDinner", pts: 10, ic: "🍚", n: ["친구네 저녁", "Dinner at a friend's"] },
     zerofest: { ev: "zeroFest", pts: 15, ic: "🕛", n: ["대전 0시 축제", "Daejeon Midnight Festival"] },
