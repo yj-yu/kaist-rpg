@@ -25,6 +25,7 @@
     movie: ["🎬", ["영화", "a movie"], ["둔산 영화관 갈래? 팝콘은 내가 살게", "Movie in Dunsan? Popcorn's on me"], ["영화 끝나고 수다 떤 게 영화보다 재밌었어", "Chatting after was even better than the movie"], "dunsan-tanbang"],
     barefoot: ["🦶", ["계족산 황톳길", "the clay trail"], ["주말에 계족산 황톳길 맨발로 걸을래? 발이 시원하대", "Barefoot on the Gyejoksan clay trail this weekend? Supposed to feel great"], ["발바닥이 아직도 개운해. 또 가자", "My soles still feel fresh. Let's go again"], "daedeok-songchon"],
     soccer: ["⚽", ["축구 직관", "a football match"], ["오늘 노은에서 홈경기 한대! 서포터석 가 볼래?", "Home match in Noeun today! Want to try the supporters' end?"], ["응원가 아직도 흥얼거리는 중", "Still humming the chants"], "noeun"],
+    farm: ["🥬", ["텃밭", "the garden"], ["네 텃밭 구경 가도 돼? 수확할 때 나도 불러 줘", "Can I see your garden plot? Call me when it's harvest time"], ["흙 만지니까 머리가 맑아졌어", "Touching soil cleared my head"], "junggu-south"],
     arbo: ["🌷", ["수목원", "the arboretum"], ["수목원 꽃 피었대. 사진 찍어 줄게, 가자", "Flowers are out at the arboretum. I'll take your photo, let's go"], ["네가 찍어 준 사진 프로필로 했어", "Made your photo my profile pic"], "dunsan-tanbang"],
     clay: ["🏺", ["도자기 공방", "the pottery studio"], ["가양동 공방에서 물레 돌려 보자. 서로 컵 만들어 주기 어때?", "Let's try the wheel at the Gayang studio. Make each other a cup?"], ["내 컵 좀 기울었는데 매일 쓸 거야", "My cup leans a bit but I'm using it every day"], "yongjeon-gayang"],
     stars: ["🔭", ["천문대", "the observatory"], ["오늘 밤 맑대. 신성동 천문대 가서 망원경 보자", "Clear skies tonight. Let's hit the Sinseong observatory telescopes"], ["어제 본 거 아직도 눈에 선해. 우주 넓다", "Still seeing it when I close my eyes. Space is big"], "doryong-sinseong"],
@@ -50,6 +51,7 @@
       if (K.barefoot && x >= 9 && x < 14 && (wd() === 0 || wd() === 6) && K.weather?.kind !== "rain") out.push("barefoot");
       if (K.tastes && x >= 11 && x < 19) out.push("taste");
       if (K.pottery && x >= 10 && x < 17) out.push("clay");
+      if (K.farm?.ready?.() && x >= 7 && x < 17) out.push("farm");
       if (K.arboretum && x >= 9 && x < 16 && (K.arboretum.blooming?.() || []).length) out.push("arbo");
       if (K.football && x >= 9 && x < 18 && (wd() === 0 || wd() === 6) && (K.clock?.calendar?.month ?? 5) >= 3 && (K.clock?.calendar?.month ?? 5) <= 11) out.push("soccer");
       if (K.observatory && x >= 15 && x < 21 && wd() !== 1 && (!K.weather || K.weather.kind === "clear")) out.push("stars");
@@ -83,6 +85,7 @@
     K.on("observatory", e => done("stars", [e?.mate]));
     K.on("pottery", e => done("clay", [e?.mate]));
     K.on("arboretum", e => done("arbo", [e?.mate]));
+    K.on("farm", e => { if (e?.act === "harvest") done("farm", [e.mate]); });
     K.on("football", e => done("soccer", [e?.mate]));
     K.on("fountainShow", e => done("fountain", [e?.mate]));
     // 타슈는 같이 탄 사람이 기록되지 않아, 밤(19~24시)에 타면 초대한 친구와 탄 것으로 친다
