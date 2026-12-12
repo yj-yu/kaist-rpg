@@ -34,6 +34,7 @@ test("Rodeo 19 aligns with the adjacent frontage and leaves the surveyed street 
 test("Surveyed storefronts preserve separate tenants and residential entries",()=>{
   const {gungEast,eoeun}=window.KAIST_REALISM;
   for(const [key,labels] of [
+    ["0adf9271-2b52-4120-b460-d6bd5be01c21",["SUBWAY","MAD BURGER","Gong cha","왕건카레"]],
     [id,["OLIVE","YOUNG"]],["addr-3020012200104100012009070",["baskin","BR","robbins"]],
     ["addr-3020012200104220005010918",["크라운","호프"]],
     ["addr-3020012200104060001010898",["우:가"]],
@@ -91,4 +92,39 @@ test("Hanbit planting keeps the driveway clear and the taller tree among smaller
     assert(u>20.5 && u<42.5);
     assert(widthScale>0 && widthScale<1);
   }
+});
+
+test("No. 14 retains the shop widths and opens the alley beside no. 8",()=>{
+  const shop=city.b.find(b=>b.osm==="04ebc37c-99b8-4416-949f-3dbc96a1bf41");
+  const next=city.b.find(b=>b.osm==="0adf9271-2b52-4120-b460-d6bd5be01c21");
+  const {edge,stores,openings,numberPier}=shop.elevation;
+  assert.deepEqual(Array.from(numberPier),Array.from(shop.elevation.piers[0].slice(0,2)));
+  const [x,z]=shop.p[edge], [end,z1]=shop.p[edge+1];
+  assert.equal(shop.footprintSource,"streetview-estimate");
+  assert.equal(z,z1);
+  assert(x-Math.max(...next.p.map(p=>p[0]))>4);
+  assert(end-x>7.7 && end-x<8);
+  const widths=stores.map(([a,b])=>(b-a)*(end-x)/100);
+  assert(Math.abs(widths[0]-1.8)<.05 && Math.abs(widths[1]-5.7)<.1);
+  assert(openings.every(([a,b])=>a>=0 && b<=100));
+});
+
+test("School forecourt follows the ground and the rail carries both speed notices",()=>{
+  const b=city.b.find(b=>b.osm===663363275);
+  const spec=window.KAIST_REALISM.eoeun["osm:"+b.osm];
+  const notices=[],panels=[];
+  const slope=(x,z)=>(x+760)*.016+(z-515)*.006;
+  const noop=()=>{};
+  spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+    groundAt:slope,groundOffset:slope,walkAt:slope,box:noop,cylinder:noop,glazing:noop,
+    sign(label,x,y,z){if(label==="30")notices.push([x,z]);},
+    face(points){
+      // Separate the wide pedestrian panels from their narrow expansion joints.
+      if(points.length!==4 || !points.every(([x,y,z])=>Math.abs(y-slope(x,z)-.135)<1e-6))return;
+      const [[x,,z],[a,,b],[u,,v]]=points;
+      if(Math.hypot(a-x,b-z)>1 && Math.hypot(u-a,v-b)>2)panels.push(points);
+    }});
+  assert.equal(notices.length,2);
+  assert.equal(panels.length,14);
+  assert(Math.hypot(notices[0][0]-notices[1][0],notices[0][1]-notices[1][1])>8);
 });
