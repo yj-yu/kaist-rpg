@@ -34,3 +34,7 @@
     }
   );
 })();
+// URP 사수는 연구실 이야기를
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  (K.remarkHooks = K.remarkHooks || []).push(id => { const c = K.urp?.state?.cur, LB = K.urp?.LABS; if (!c || !LB || LB[c.lab].mentor !== id) return null; return c.n >= 8 ? L("포스터 다 됐지? 발표 날 넥타이는 안 매도 돼.", "Poster ready? You don't need a tie on presentation day.") : L(`출근 ${c.n}번째. 요즘 실험 노트 글씨가 늘었더라.`, `Shift ${c.n}. Your lab notebook handwriting's improved.`); });
+})(window.KRPG);

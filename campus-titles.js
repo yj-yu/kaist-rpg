@@ -84,6 +84,7 @@
     ["rep1", "r", ["캠퍼스 셀럽", "Campus Celebrity"], ["평판 5단계(캠퍼스 셀럽)", "Reach reputation tier 5 (Campus Celebrity)"], "repTier", 4],
     ["drop1", "u", ["반가운 얼굴", "A Welcome Face"], ["친구가 먼저 찾아오기 10번", "Have friends drop by 10 times"], "dropBy", 10],
     ["brally1", "u", ["환승의 달인", "Transfer Master"], ["대중교통 랠리 금메달", "Win a transit rally gold medal"], "busRallyGold", 1],
+    ["urp1", "u", ["예비 대학원생", "Grad School Bound"], ["URP 포스터 발표 하기", "Present a URP poster"], "urpPoster", 1],
     ["study1", "u", ["스터디 반장", "Study Group Leader"], ["스터디 모임 10번", "Hold 10 study groups"], "studyGroup", 10],
     ["room1", "u", ["집들이 고수", "Housewarming Pro"], ["내 방에 친구 5번 초대", "Invite friends to your room 5 times"], "roomVisit", 5],
     ["team1", "u", ["무임승차 없는 조", "No Free Riders"], ["팀 프로젝트 A 이상 3번", "Get an A or better on 3 team projects"], "teamA", 3],
@@ -156,6 +157,7 @@
     K.on("bookRead", () => bump("bookRead"));
     K.on("roomVisit", () => bump("roomVisit"));
     K.on("studyGroup", () => bump("studyGroup"));
+    K.on("urpPoster", () => bump("urpPoster"));
     K.on("busRally", e => { if (e?.medal === "gold") bump("busRallyGold"); });
     K.on("teamProject", e => { if (/^A/.test(e?.grade || "")) bump("teamA"); });
     K.on("giftBack", () => bump("giftBack"));
