@@ -44,6 +44,7 @@
     on("firstSnow", e => e.late ? ["❄️", "첫눈 약속에 늦었다. 그래도 친구는 기다리고 있었다.", "I was late for the first-snow promise. My friend waited anyway."] : ["❄️", "첫눈 오는 날, 약속한 자리에서 친구를 만났다.", "On the day of the first snow, I met my friend at our spot."]);
     on("rainyPajeon", e => e.id ? ["☔", "비 오는 날 친구와 시장에서 전을 먹었다.", "Had pancakes at the market with a friend on a rainy day."] : null);
     on("snowman", e => ["⛄", "오리연못 앞에 눈사람을 세웠다. 거위가 코를 쪼았다.", "Built a snowman by the duck pond. A goose pecked its nose."]);
+    on("hangeul", e => ["🔤", `한글날 우리말 겨루기에서 ${e.score}문제를 맞혔다${e.mate ? ", 친구와 한 팀으로" : ""}.`, `Got ${e.score} right in the Hangeul Day word contest${e.mate ? ", teamed up with a friend" : ""}.`]);
     on("sticks", e => [e.kind === "tteok" ? "🍢" : "🍫", `11월 11일, 친구 ${e.ids.length}명에게 ${e.kind === "tteok" ? "가래떡" : "막대과자"}를 나눠 줬다${e.back ? `. ${e.back}개가 답례로 돌아왔다` : ""}.`, `On November 11 I shared ${e.kind === "tteok" ? "rice cake sticks" : "chocolate sticks"} with ${e.ids.length} friend(s)${e.back ? `, and got ${e.back} back` : ""}.`]);
     on("newYearSun", e => ["🌅", e.ids.length ? `${e.year}년 첫 해를 계족산에서 친구들과 봤다.` : `${e.year}년 첫 해를 계족산에서 혼자 봤다. 그래도 따뜻했다.`, e.ids.length ? `Watched the first sunrise of ${e.year} from Gyejoksan with friends.` : `Watched the first sunrise of ${e.year} from Gyejoksan alone. Still felt warm.`]);
     on("resolution", e => e.done ? ["📝", "새해 다짐을 끝까지 지켰다. 수첩에 동그라미를 크게 쳤다.", "Kept my New Year's resolution to the end. Drew a big circle in the notebook."] : null);

@@ -75,6 +75,7 @@
     ON("pickup", e => e.how === "fetch" ? e.id : null, () => "막차 놓쳤는데 친구가 데리러 왔다. 평생 갚을게", () => "Missed the last bus and a friend came to get me. I owe you forever", "🌙");
     ON("cheer", e => e.id, e => e.won ? "오늘 무대 잘 끝남. 와 준 사람 덕분" : "결과는 아쉽지만 응원 와 준 사람 있어서 괜찮았다", e => e.won ? "Nailed it today. Thanks to the one who came to cheer" : "Didn't go my way, but someone came to cheer, so it's fine", "📣"),
     ON("interviewResult", e => e.id, e => e.pass ? "합격!!! 같이 연습해 준 사람 고마워 진짜" : "이번 면접은 아쉽게. 연습한 건 남는다", e => e.pass ? "I GOT THE JOB!!! Huge thanks to my practice partner" : "Missed this one. The practice stays with me", "💼"),
+    ON("hangeul", e => e.mate, () => "한글날 우리말 겨루기 같은 팀 함. 귀띔 하나 해 줬다", () => "Teamed up for the Hangeul Day word contest. I slipped them one answer", "🔤"),
     ON("sticks", e => e.ids, e => e.kind === "tteok" ? "11월 11일에 가래떡 받음. 센스 무엇" : "막대과자 받았다. 하나만 먹으려 했는데 다 먹음", e => e.kind === "tteok" ? "Got rice cake sticks on Nov 11. Great taste" : "Got chocolate sticks. Meant to eat one, ate them all", "🥢"),
     ON("newYearSun", e => e.ids, () => "새해 첫 해 같이 봄. 소원 빌어 줬는데 딱 맞았다", () => "Watched the first sunrise of the year together. They wished for exactly the right thing", "🌅"),
     ON("hoodParty", e => e.ids, () => "친구 따라 동네 잔치 감. 할머니들이 계속 밥 더 주심", () => "Tagged along to a block party. The grandmas kept refilling my plate", "🏮"),
