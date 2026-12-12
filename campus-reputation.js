@@ -21,7 +21,7 @@
   ];
   const PERK = [{}, { fare: .05 }, { fare: .1, shop: .05 }, { fare: .1, shop: .05, bond: 1 }, { fare: .1, shop: .05, bond: 1 }, { fare: .1, shop: .05, bond: 1, xp: .03 }];
   const PERK_TXT = [["", ""], ["버스 요금 -5%", "Bus fare -5%"], ["가게 -5%, 버스 요금 -10%", "Shops -5%, bus fare -10%"], ["선물 우정 +1", "Gifts +1 friendship"], ["단골들이 먼저 인사해요", "Regulars greet you first"], ["XP +3%", "XP +3%"]];
-  const ACTS = ["gathering", "escort", "noteDelivered", "sosDone", "friendWeb", "mentee", "giftBack", "dropBy", "hangout", "spatResolved", "textHelp", "cardDuel", "reconcile", "meetupJoin"];
+  const ACTS = ["gathering", "escort", "noteDelivered", "sosDone", "friendWeb", "mentee", "giftBack", "dropBy", "hangout", "spatResolved", "textHelp", "cardDuel", "reconcile", "meetupJoin", "teamProject", "bookTalk"];
   K.onBuilt(() => {
     const bondSum = () => Object.values(K.bonds?.state?.pts || {}).reduce((a, b) => a + (+b || 0), 0);
     const titles = () => Object.keys(K.titles?.state?.got || {}).length;

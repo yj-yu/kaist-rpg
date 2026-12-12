@@ -53,6 +53,7 @@
       const gg = K.gigs?.state; if (gg) out.push(["💼", L("캠퍼스 알바", "Campus jobs"), L(`${gg.cnt | 0}번, ${(gg.total | 0).toLocaleString()}원`, `${gg.cnt | 0} shifts, ₩${(gg.total | 0).toLocaleString()}`), () => K.gigs.open()]);
       const rpj = K.reputation; if (rpj) { const nx = rpj.next(); out.push(["🏅", L("캠퍼스 평판", "Campus reputation"), rpj.label() + ` (${rpj.score()}${nx != null ? "/" + nx : ""})` + (rpj.perk() ? ", " + rpj.perk() : ""), null]); }
       const crj = K.courier?.state; if (crj?.total) out.push(["📦", L("시내 배달", "City deliveries"), L(`${crj.total}건, ${(crj.won | 0).toLocaleString()}원`, `${crj.total} jobs, ₩${(crj.won | 0).toLocaleString()}`), null]);
+      const tpj = K.teamProj?.state; if (tpj?.total) out.push(["👥", L("팀 프로젝트", "Team projects"), L(`${tpj.total}번, 최고 ${tpj.best}`, `${tpj.total} done, best ${tpj.best}`), null]);
       const bkj = K.books?.state; if (bkj?.total || bkj?.cur) out.push(["📚", L("도서관 책", "Library books"), L(`${bkj.total}권 읽음${bkj.late ? `, 연체 ${bkj.late}번` : ""}`, `${bkj.total} read${bkj.late ? `, ${bkj.late} late` : ""}`), () => K.books.openShelf()]);
       const sosj = K.sos?.state; if (sosj?.total) out.push(["🆘", L("친구 SOS", "Friend SOS"), L(`${sosj.total}번 달려감`, `Answered ${sosj.total}`), null]);
       const cdj = K.cards?.state; if (cdj && Object.keys(cdj.got).length) out.push(["🃏", L("인물 카드", "Cards"), L(`${Object.keys(cdj.got).length}장, ${cdj.win}승 ${cdj.lose}패`, `${Object.keys(cdj.got).length} cards, ${cdj.win}W ${cdj.lose}L`), () => K.cards.open()]);

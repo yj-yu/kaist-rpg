@@ -83,6 +83,7 @@
     ["recon1", "r", ["평화의 비둘기", "Dove of Peace"], ["라이벌 두 쌍 화해시키기", "Reconcile two pairs of rivals"], "reconcile", 2],
     ["rep1", "r", ["캠퍼스 셀럽", "Campus Celebrity"], ["평판 5단계(캠퍼스 셀럽)", "Reach reputation tier 5 (Campus Celebrity)"], "repTier", 4],
     ["drop1", "u", ["반가운 얼굴", "A Welcome Face"], ["친구가 먼저 찾아오기 10번", "Have friends drop by 10 times"], "dropBy", 10],
+    ["team1", "u", ["무임승차 없는 조", "No Free Riders"], ["팀 프로젝트 A 이상 3번", "Get an A or better on 3 team projects"], "teamA", 3],
     ["book1", "u", ["도서관 붙박이", "Library Regular"], ["도서관 책 5권 다 읽기", "Finish 5 library books"], "bookRead", 5],
     ["cour1", "u", ["대전 퀵서비스", "Daejeon Express"], ["시내 배달 10건", "Make 10 city deliveries"], "courierDone", 10],
     ["gb1", "u", ["받는 기쁨", "The Joy of Receiving"], ["친구에게 선물 10번 받기", "Receive 10 gifts from friends"], "giftBack", 10],
@@ -150,6 +151,7 @@
     K.on("dropBy", () => bump("dropBy"));
     K.on("courierDone", () => bump("courierDone"));
     K.on("bookRead", () => bump("bookRead"));
+    K.on("teamProject", e => { if (/^A/.test(e?.grade || "")) bump("teamA"); });
     K.on("giftBack", () => bump("giftBack"));
     K.on("sosDone", () => bump("sosDone"));
     K.on("friendWeb", () => bump("friendWeb"));
