@@ -255,6 +255,16 @@
     if (sub) { const [x, y, z] = at(.86, w + .03, 0); c.sign(sub, x, y + .1, z, 1.2, .25, { paper: null, ink: '#ffffff' }, n); }
   }
 
+  // Thin folded metal flutes, batched with the facade. The sign face sits
+  // just beyond the high points so it remains legible from oblique views.
+  function flutes(e,a,b,y,h){
+    const l=V(e,b),r=V(e,a),P=e.at;
+    for(let u=l+.04;u<r-.05;u+=.092){
+      e.c.face([P(u,y,.324),P(u+.028,y,.35),P(u+.028,y+h,.35),P(u,y+h,.324)],'#8d8987','metal');
+      e.c.face([P(u+.028,y,.35),P(u+.05,y,.324),P(u+.05,y+h,.324),P(u+.028,y+h,.35)],'#e5dfd5','metal');
+    }
+    for(const t of [y,y+h])block(e,(l+r)/2,t,.38,r-l,.05,.22,'#797372','metal');
+  }
   // ---------- 근린생활시설(상가 건물) 한 채 ----------
   // o.streets: {변번호: {stores:[[왼쪽비율0,1,{name,...}]], entry:[0,1], floor:'strip'|'punched'|'curtain', tenants:'band'|'glass', blade:비율}}
   // o.party: 맞벽 변번호 배열(창 없이 칠한 콘크리트), 나머지 변은 뒷면(작은 낱창, 실외기)
@@ -701,9 +711,18 @@
     floors: 4, wall: '#c7c2b7', fin: 'stone', glass: '#4f666b', partyCol: '#cfcbc1',
     party: ['S', 'W'], upper: { sill: 1.0, win: 1.6 },
     streets: {
-      E: { stores: [[.0, .45, { name: 'baskin robbins', paper: '#f6f2f4', ink: '#2a5ab0', fh: .9, ts: .6, awning: '#a9adb0', posters: ['#f3b6d0', null, '#f3b6d0'] }], [.47, .66, { name: '자미&타로', paper: '#f5f3ee', ink: '#c0302a' }]], entry: [.68, .8], blade: .99, tenants: false,
-        signs: [{ f: 3, a: .0, b: .4, h: .9, text: 'MONOVINO', paper: '#2b2b2b', ink: '#f2f2f2', dy: -.3 }] },
-      N: { floor: 'punched', tenants: false },
+      E: { stores: [[.26,.71,{name:'',paper:'#ddd7ce',frame:'#312c29',fh:1.07,door:'r',room:interiorFor('카페')}],
+        [.74,.94,{name:'자미&타로',paper:'#f5f3ee',ink:'#382c27'}]],tenants:false,
+        floorBy:{2:{sill:.1,win:2.67,pane:1.05}}},
+      N: { floor: 'punched', tenants: false }
+    },
+    extra({E:{E:e},G}){
+      flutes(e,.26,.71,G-1.14,.99);
+      text(e,'baskin      robbins',V(e,.485),G-.62,4.65,.55,'#26579b',null,.395);
+      text(e,'BR',V(e,.473),G-.62,.91,.67,'#d54991',null,.41);
+      band(e,.28,.71,G+2.37,.76,'MONOVINO','#322e30','#efece6',.55);
+      for(let j=0;j<=10;j++)block(e,V(e,.28+.042*j),G,.49,.044,.86,.045,'#a79e92','metal');
+      for(const y of [.24,.48,.85])block(e,V(e,.49),G+y,.49,e.len*.42,.045,.06,'#c3bcaf','metal');
     }
   });
   // 대학로145번길 36: 지상 6층(1991). 2회차 ks-ge-14 사진: 서쪽 1층 북쪽 벽돌 외장 식당 Pasta Buono(노란 문, 격자 아치 창),
