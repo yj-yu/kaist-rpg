@@ -54,6 +54,7 @@
     baseball: { ev: "baseball", pts: 20, ic: "⚾", n: ["야구 직관", "Ballpark visits"] },
     cats: { ev: "catPet", pts: 4, ic: "🐈", n: ["급식소 고양이 쓰다듬기", "Petting station cats"] },
     surprise: { ev: "surpriseParty", pts: 25, ic: "🎉", n: ["깜짝 생일 파티", "Surprise parties"] },
+    film: { ev: "filmDone", pts: 40, ic: "🎞️", n: ["서른 해 묵은 필름", "The thirty-year-old film"] },
     bakery: { ev: "bakery", pts: 5, ic: "🥐", n: ["빵집 원정", "Bakery runs"] },
     kara: { ev: "karaoke", pts: 3, ic: "🎤", n: ["노래방 곡", "Karaoke songs"] },
     hike: { ev: "hike", pts: 8, ic: "⛰️", n: ["보문산 산행", "Bomunsan hikes"] },
