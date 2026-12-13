@@ -994,11 +994,22 @@ window.KaistDistrictBuildings = function(K) {
       if((joined?dw>=.84:len>=1.35) && !inParking && !inDisplay && !shop){
         const door=at(mapped,ground,.06),sill=Math.min(eave-1,K.roadAt?.(door[0]+nx,door[2]+nz)?.surfaceY??K.hAt(door[0]+nx,door[2]+nz));
         const doorTop=sill+Math.min(2.35,height*.8);
-        framedWindow(mapped-dw/2,mapped+dw/2,sill,doorTop,room.lobby,1,"#e9e7dd");
+        const entranceLeft=mapped-dw/2,entranceRight=mapped+dw/2;
+        framedWindow(entranceLeft,entranceRight,sill,doorTop,room.lobby,1,"#e9e7dd");
+        // Estimated Korean low-rise entrance details. A shallow aluminium
+        // weather bar closes the glass leaf at grade and a recessed coarse
+        // mat breaks the otherwise perfectly clean pavement-to-door joint.
+        face(entranceLeft+.07,entranceRight-.07,sill+.012,sill+.072,.215,
+          faces.plain,"#777a76");
+        const matInset=Math.min(.12,dw*.09),matDepth=civic?.62:.48;
+        quad(bucket,at(entranceLeft+matInset,sill+.012,.235),
+          at(entranceRight-matInset,sill+.012,.235),
+          at(entranceRight-matInset,sill+.012,matDepth),
+          at(entranceLeft+matInset,sill+.012,matDepth),faces.plain,"#41423f");
         if(joined){
           // Estimated aluminium reveals, kick plates and a roofed transom.
           // Use the existing terrain sill, never the uphill floor height.
-          const l=mapped-dw/2,r=mapped+dw/2;
+          const l=entranceLeft,r=entranceRight;
           const rise=civic?Math.max(0,Math.min(.52,eave-doorTop-.32)):0;
           const head=doorTop+rise;
           if(rise>.09){
