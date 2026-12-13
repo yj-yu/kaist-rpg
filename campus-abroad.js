@@ -62,7 +62,7 @@
     const away = id => !!S.id && S.id === id && !S.done && d() >= S.dep && d() < S.dep + AWAY;
     const cardDue = () => S.id && !S.done ? Math.min(3, Math.max(0, Math.floor((d() - S.dep) / 7))) : 0;
     const step = (st, n) => K.emit("abroadStep", { id: S.id, step: st, country: S.country, n });
-    const taken = () => [K.popupCafe?.state?.id, K.friendRun?.state?.id, K.citySong?.state?.id].filter(Boolean);
+    const taken = () => [K.popupCafe?.state?.id, K.friendRun?.state?.id, K.citySong?.state?.id, K.bucket?.state?.started >= 0 && !K.bucket.state.done ? "grad7" : null].filter(Boolean);
     function offer(id) {
       if (S.id) return false;
       const ok = (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 2 && !taken().includes(s.id)).map(s => s.id);
