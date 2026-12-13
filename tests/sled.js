@@ -24,6 +24,8 @@ module.exports = async ({ browser, base, out }) => {
   await page.screenshot({ path: `${out}/sled-done.png` });
   const r = await page.evaluate(id => ({ s: KRPG.sled.state, w: KRPG.wallet.balance(), again: KRPG.sled.ride(id, ["back", "back", "back"]), b1: KRPG.bonds.score(id) }), t.id);
   if (r.s.n !== 1 || r.s.wins !== 1 || r.s.best !== 21 || !r.s.board || t.w0 - r.w !== 8000 || r.b1 - t.b0 !== 3 || r.again !== null) throw Error("done " + JSON.stringify({ r, t }));
+  const pl = await page.evaluate(() => [298, 299, 300].map(k => (KRPG.planner?.day?.(k) || []).some(x => x.ic === "🛷")));
+  if (pl.join() !== "false,true,true") throw Error("planner " + pl);
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };
