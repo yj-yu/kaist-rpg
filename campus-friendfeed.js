@@ -110,6 +110,7 @@
     ON("popupOpen", e => e.ids, e => `오늘 하루, 내 가게 사장이었다. 손님 ${e.guests}명! 도와준 친구 평생 고마워`, e => `Today I ran my own shop for a day. ${e.guests} guests! Forever grateful to the friend who helped`, "☕"),
     ON("knitGift", e => e.ids, e => e.fav ? "목도리 선물 받음. 직접 뜬 거래. 내가 제일 좋아하는 색으로" : "직접 뜬 목도리 선물 받음. 오늘부터 매일 두름", e => e.fav ? "Got a hand-knit scarf as a gift, in my favorite color" : "Got a hand-knit scarf as a gift. Wearing it every day from now on", "🧣"),
     ON("hotpot", e => e.ids, () => "친구가 역전시장에서 장 봐 와서 기숙사 전골 파티. 냄비 바닥까지 먹음", () => "A friend shopped at the station market and we had a dorm hotpot party. Scraped the pot clean", "🍲"),
+    ON("firstPage", e => e.step === "drawn" ? ["sketcher"] : null, () => "새 스케치북 첫 장은 내가 그린 게 아니다. 그래서 더 좋다", () => "The first page of my new sketchbook isn't mine. That's why I love it", "✏️"),
     ON("shelfPhoto", e => e.step === "shelf" ? ["nupcollector"] : null, () => "진열장 개편. 맨 앞자리는 비매품", () => "Shelf rearranged. The front spot is not for sale", "🐾"),
     ON("festPoster", e => e.step === "found" ? ["festprep"] : null, () => "새 축제 포스터 붙였다. 숨은 그림 하나 있음. 아는 사람만 앎", () => "New festival poster is up. There's one hidden thing. Only those who know, know", "🎪"),
     ON("taCoffee", e => e.step === "done" ? ["ta"] : null, () => "학위 논문 심사 통과. 커피 넉 잔 동안 고민 들어 준 사람이 있었다", () => "Passed my thesis defense. Someone listened to my worries over four coffees", "🎫"),

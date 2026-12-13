@@ -101,6 +101,7 @@
     on("letterReply", e => e.liked ? ["✉️", "손편지를 받은 친구가 울 뻔했다고 했다. 쓰길 잘했다.", "The friend who got my letter said they almost cried. Glad I wrote it."] : null);
     on("heritageDone", e => ["🏛️", "원도심 근대 건물 다섯 곳을 걸어서 다 둘러봤다. 도청 앞 계단에서 한참 앉아 있었다.", "Walked to all five historic downtown buildings. Sat on the old provincial office steps for a long while."]);
     on("busFriend", e => e.how === "music" && e.liked ? ["🎧", "버스에서 만난 친구와 이어폰 한쪽씩 나눠 들었다. 그 노래가 내 플레이리스트에 들어왔다.", "Shared earbuds with a friend I ran into on the bus. That song is in my playlist now."] : null);
+    on("firstPage", e => e.step === "drawn" ? ["✏️", `스케치하는 선배를 선 ${e.strokes}개로 그렸다. 지우개 없이. 새 스케치북 첫 장이 됐다.`, `Drew the sketcher in ${e.strokes} strokes. No eraser. It became the first page of their new sketchbook.`] : null);
     on("shelfPhoto", e => e.step === "shelf" ? ["🖼️", "넙죽이 굿즈 진열장 맨 앞자리에 내 사진이 들어갔다. 한정판들이 한 줄씩 물러났다.", "My photo went into the front spot of the Nupzuki shelf. The limited editions all moved back a row."] : null);
     on("festPoster", e => e.step === "found" ? ["🎪", e.ok ? `축제 포스터에서 내 이름을 찾았다. ${e.tries}번 만에.` : "축제 포스터 속 내 이름, 끝내 선배가 알려 줬다.", e.ok ? `Found my name in the festival poster, in ${e.tries} ${e.tries === 1 ? "try" : "tries"}.` : "My name in the festival poster: in the end my senior had to show me."] : null);
     on("taCoffee", e => e.step === "done" ? ["🎫", "조교 선배가 커피 넉 잔을 사며 고민을 털어놨다. 마지막 잔에 논문 심사 통과 소식.", "The TA bought four coffees and shared their worries. With the last cup, news of passing the thesis defense."] : null);

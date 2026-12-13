@@ -17,6 +17,7 @@
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
     friendday: ["우리 기념일 챙겨 준 거, 나 진짜 감동했어.", "I was so touched you remembered our anniversary."],
+    firstpage: ["네가 그린 내 얼굴, 스케치북 첫 장에 그대로 있어. 다음 장부터는 내가 이어 갈게.", "The face you drew of me is still on the first page. I'll carry on from the next one."],
     shelfphoto: ["진열장 맨 앞 사진, 매일 아침 먼지 닦아. 굿즈보다 먼저.", "I dust the photo at the front of the shelf every morning. Before the merch."],
     festposter: ["포스터는 떼도 네 이름 자리는 내 마음에 그대로 남겨 둘게.", "Even when the poster comes down, your name's spot stays in my heart."],
     tacoffee: ["커피 사면서 내가 더 많이 배웠어. 도장판 잃어버리지 마.", "Buying you coffee, I learned more than you did. Don't lose the card."],
