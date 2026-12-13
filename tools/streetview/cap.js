@@ -47,7 +47,12 @@ async function snap(page,t){
     if(s.error)throw Error(s.error);
     const l=s.location,[x,z]=world(l);
     if(!l.panoId||!Number.isFinite(x+z))throw Error("invalid location");
-    if(t.mid)Object.assign(pov,frameWall(t,x,z));
+    if(t.mid){
+      const extra=t.kind==='supplement';
+      Object.assign(pov,frameWall(extra?{...t,height:t.aimHeight}:t,x,z));
+      // Preserve the wider planned lens for an oblique door when snapping.
+      if(extra)pov.fov=Math.max(pov.fov,t.fov);
+    }
     await page.evaluate(v=>pano.setPov(v),pov);
     if(await tile===false)throw Error("tile timeout");
     await page.waitForLoadState("networkidle",{timeout:18000}).catch(()=>{});
@@ -210,19 +215,29 @@ function reviewExisting(root,targets=shops(true)){
 module.exports.reviewExisting=reviewExisting;
 
 async function main(){
-  const [mode="shops",out="data/raw/naver-"+mode]=process.argv.slice(2);
+  const [mode="shops",folder]=process.argv.slice(2);
+  const extra=mode==="supplement";
+  const root=folder || "data/raw";
+  const out=extra?path.join(root,"supplement"):(folder || "data/raw/naver-"+mode);
   if(mode==="review-existing"){
     const result=reviewExisting(process.argv[3]||"data/raw");
     console.log(JSON.stringify(result));
     if(result.rows.some(row=>row.captures.some(c=>c.state==="check-source")))process.exitCode=1;
     return;
   }
-  if(!["shops","rodeo","gung","eoeun","remaining"].includes(mode))throw Error("Unknown mode");
-  let targets=mode==="rodeo"?require("../../tests/rodeo-cameras.cjs").map(({url,...v})=>v):
+  if(!["shops","rodeo","gung","eoeun","remaining","supplement"].includes(mode))throw Error("Unknown mode");
+  const follow=extra?require("./supplement.cjs"):null;
+  const baseline=extra?shops(true):[];
+  const originals=extra?follow.primaries(root,baseline):null;
+  let targets=extra?follow.plan().filter(t=>originals.has(String(t.osm))):mode==="rodeo"?require("../../tests/rodeo-cameras.cjs").map(({url,...v})=>v):
     mode==="remaining"?remaining(process.env.FRONTAGE_MANIFEST):
     shops().filter(t=>mode==="shops"||t.district===mode);
   const allTargets=targets;
   if(process.env.ONLY)targets=targets.filter(t=>process.env.ONLY.split(",").includes(t.name));
+  if(extra && !targets.length){
+    console.log("No eligible follow-ups with a unique calibrated primary");
+    return;
+  }
   if(!targets.length)throw Error("No matching camera");
   fs.mkdirSync(out,{recursive:true});
   const save=(key,data)=>{
@@ -239,6 +254,11 @@ async function main(){
   const captured=new Set([...saved.values()].filter(s=>hasOriginal(out,s)).map(s=>String(s.osm)));
   targets=targets.filter(t=>{
     if(mode==="remaining" && captured.has(String(t.osm)))return false;
+    if(extra && saved.has(t.name) && !hasOriginal(out,saved.get(t.name))){
+      console.error(t.name,"saved metadata requires review");
+      process.exitCode=1;
+      return false;
+    }
     if(!fs.existsSync(path.join(out,t.name+".jpg")))return true;
     // Never spend a request on an existing path, even an orphan or empty
     // file. Report it for manual repair instead of marking it captured.
@@ -282,6 +302,13 @@ async function main(){
           fs.appendFileSync(index,JSON.stringify(record)+"\n");
           records.set(t.name,record);saved.set(t.name,gameView(record));summarize();
           if(queue){enqueue(saved.get(t.name));queue.save();}
+          if(extra){
+            // The original is already durable. Review only this facade and
+            // report a snapped duplicate without changing its baseline.
+            const result=follow.review(root,[baseline.find(b=>b.osm===t.osm)],true).rows[0];
+            console.log(t.name,result.state);
+            if(result.state==="check-source")process.exitCode=1;
+          }
           console.log(t.name,record.panoId,record.photodate);
         }catch(e){
           console.error(t.name,e.message.replaceAll(process.env.NAVER_CLIENT_ID,"[redacted]").split("\n")[0]);

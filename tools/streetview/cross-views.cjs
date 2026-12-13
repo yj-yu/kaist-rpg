@@ -8,7 +8,13 @@ const project=require('./project.cjs');
 const {prepare}=require('../rectify-street.cjs');
 
 function calibrated(s){
-  return s.panoId && s.pano===s.panoId && !s.excludeFromVerifiedComparison &&
+  return !s.excludeFromVerifiedComparison && s.kind!=='supplement' && reviewCamera(s);
+}
+function reviewCamera(s){
+  const extra=s.kind==='supplement';
+  if(extra && (s.excludeFromVerifiedComparison!==true ||
+      !/^[-_a-zA-Z0-9]+-extra-(wall-[01]|entrance)$/.test(s.name)))return false;
+  return (extra || !s.excludeFromVerifiedComparison) && s.panoId && s.pano===s.panoId &&
     !['map-estimate','synthetic-wall','reverse'].includes(s.kind) &&
     s.fovAxis==='vertical' && [s.x,s.z,s.bearing,s.pitch,s.fov,s.eye].every(Number.isFinite) &&
     s.fov>0 && s.fov<180 && s.eye>0 && Math.abs(s.pitch)<=90 &&
@@ -122,7 +128,7 @@ function select(target,sources){
 }
 function save(best,folder='cross-views'){
   const {job,source:{jpg,shot}}=best;
-  if(!calibrated(shot)||path.basename(jpg)!==job.source.file)throw Error('Invalid source');
+  if(!reviewCamera(shot)||path.basename(jpg)!==job.source.file)throw Error('Invalid source');
   const {record,bake}=prepare(job,path.dirname(jpg));
   if(record.source.width!==1280||record.source.height!==720)throw Error('Incorrect source resolution');
   const dir=path.join(path.dirname(jpg),'private-review',folder,shot.name);
@@ -180,7 +186,7 @@ function run(root,estimate=false,targets=shops(true)){
   });
   return {originalIds:data?.union??null,manualReviewOnly:true,excludeFromVerifiedComparison:true,rows};
 }
-module.exports={run,select,projectFrom,sampling,calibrated,save,transform,wallPoint};
+module.exports={run,select,projectFrom,sampling,calibrated,reviewCamera,save,transform,wallPoint};
 if(require.main===module){
   const [mode,root='data/raw']=process.argv.slice(2);
   if(!['--estimate','--recover'].includes(mode))throw Error('Use --estimate or --recover');

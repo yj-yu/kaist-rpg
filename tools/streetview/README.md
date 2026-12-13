@@ -174,3 +174,10 @@ road와 index는 district-road-survey.js의 도로명과 0부터 시작하는 �
 ### 세 시점 대조를 위한 추가 조사점
 
 `node tools/streetview/overlap.cjs --estimate --indirect --survey`는 세 시점이 겹치지 않는 대상에서 원래 계획 시점과 별개인 조사점 두 곳을 제안한다. 기존 도로 조사점에서 외벽 중심까지 3~30m, 정면에서 60도 이내, 각 시점 간 2m 이상이면서 세 시점의 지도상 공통 영역이 가장 넓은 조합을 사용한다. survey의 두 카메라는 새로 촬영해야 한다. index는 도로별 0부터 시작하며 horizontalFov는 수평 화각이다. 파노라마가 실제로 붙은 좌표에서 재투영한 뒤 독립성과 가림을 다시 확인한다. 원본 집계나 고정 평가 표본에는 넣지 않는다.
+
+### 보조 시점 수집과 원본 분리
+
+- `node tools/streetview/supplement.cjs --plan`은 촬영하지 않고 후보를 출력한다. 세 시점이 이미 겹치는 계획은 건너뛴다. 나머지 대상은 기존 조사점 두 곳에서 외벽 전체를 볼 수 있으면 두 곳을, 그렇지 않으면 입구 관찰 후보가 있는 경우에만 한 곳을 제안한다.
+- `node tools/streetview/cap.js supplement data/raw --plan`은 wide와 rest에서 보정된 직접 원본이 하나인 대상만 고른다. 여기서 경로 인자는 두 원본 폴더의 상위 디렉터리다. 기본 수집과 별개이며 보조 촬영은 기본 수집이 끝난 후 실행한다.
+- `node tools/streetview/cap.js supplement data/raw`는 NAVER_CLIENT_ID 환경변수를 사용한다. 결과는 data/raw/supplement에만 저장한다. 원래 건물 높이는 유지하고 입구 촬영에서만 아래 3.2m를 향한다. 실제 파노라마와 화각으로 다시 투영하고 각 저장 직후 해당 건물만 대조한다. 파일명과 메타데이터가 충돌하면 원본을 덮어쓰지 않는다.
+- `node tools/streetview/supplement.cjs --review data/raw --align`은 별도 수집 없이 대조를 재실행한다. 같은 파노라마나 2m 이내로 붙은 중복은 독립 시점으로 쓰지 않는다. 검토용 결과는 private-review 안에만 저장한다. 보조 사진은 원본 ID 합집합, 고정 카메라 평가, 가림 검토 완료 집계에 포함하지 않는다.

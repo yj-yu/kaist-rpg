@@ -283,7 +283,7 @@ function run(root,estimate=false,targets=shops(true),stations=null,allowIndirect
   });
   return {originalIds:data?.union??null,manualReviewOnly:true,excludeFromVerifiedComparison:true,rows};
 }
-module.exports={run,pair,compare,entry,roadStations,aligned,thirdView,reviewThree,surveyPlan};
+module.exports={run,largestOverlap,pair,compare,entry,roadStations,aligned,thirdView,reviewThree,surveyPlan};
 if(require.main===module){
   const [mode,root='data/raw']=process.argv.slice(2);
   if(!['--estimate','--review'].includes(mode))throw Error('Use --estimate or --review');
