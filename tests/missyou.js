@@ -23,6 +23,8 @@ module.exports = async ({ browser, base, out }) => {
   // 약속 어기기
   const r2 = await page.evaluate(() => { const S = KRPG.missYou.state; S.asked = {}; S.seen = {}; KRPG.missYou.check(); KRPG.missYou.reply("meal"); const b0 = KRPG.bonds.score("ta"); KRPG.clock.advance(1440 * 6); KRPG.clock.setTime(12, 0); KRPG.missYou.check(); return { drop: KRPG.bonds.score("ta") - b0, broke: S.broke, cur: S.cur }; });
   if (r2.drop !== -2 || r2.broke !== 1 || r2.cur) throw Error("broke " + JSON.stringify(r2));
+  const r3 = await page.evaluate(() => { const S = KRPG.missYou.state; S.asked = {}; S.seen = {}; S.cur = null; KRPG.missYou.check(); const had = !!S.cur; KRPG.emit("specialTalk", { id: "ta" }); const after = S.cur; return { had, after, seen: S.seen.ta === KRPG.clock.day }; });
+  if (!r3.had || r3.after || !r3.seen) throw Error("talk " + JSON.stringify(r3));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };

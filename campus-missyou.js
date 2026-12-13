@@ -1,5 +1,5 @@
 /* campus-missyou.js: 📵 요즘 뜸한 친구. 친한 사이 이상인 친구와 열이틀 넘게 직접 함께한 일이 없으면 그 친구가 먼저 연락한다.
-   - 직접 함께한 일 = 우정 점수가 오른 일 가운데 문자, 친구 스토리, 교환일기, 이 모듈이 아닌 것(같이 놀기, 선물, 나들이 등).
+   - 직접 함께한 일 = 우정 점수가 오른 일 가운데 문자, 친구 스토리, 교환일기, 이 모듈이 아닌 것(같이 놀기, 선물, 나들이 등)과 직접 말 걸기(specialTalk), 부탁(specialQuest).
    - 연락이 오면 답 셋: 이번 주에 밥 먹자(약속, 닷새 안에 그 친구와 뭐든 같이 하면 +5, 못 지키면 -2), 지금 전화하기(+3, 기운 -10), 곧 볼게(+1).
    - 한 번에 한 친구만. 같은 친구는 서른 날에 한 번까지. 첫 판정은 처음 본 날부터 센다.
    이벤트 missYou {id}, missYouReply {id, how}, missYouKept {id, kept}
@@ -34,6 +34,9 @@
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
     const close = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
 
+    // 직접 말을 걸거나 부탁을 들어준 것도 만난 것으로 친다(우정 점수가 안 올라도)
+    const met = e => { if (!e?.id) return; S.seen[e.id] = d(); const c = S.cur; if (c && c.id === e.id && !c.how) { S.cur = null; } save(); };
+    K.on("specialTalk", met); K.on("specialQuest", met);
     K.on("bondPts", e => {
       if (!e?.id || !(e.n > 0) || REMOTE.has(e.why)) return;
       S.seen[e.id] = d();
