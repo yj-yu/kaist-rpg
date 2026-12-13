@@ -380,6 +380,6 @@
     }
     if (K.addButton) K.addButton("semester", "🎫", L("학기 도장판", "Semester card"), () => open());
     try { K.dock?.assign?.("semester", "me"); } catch (e) {}
-    K.semester = { open: () => open(), add, sem: semNo, theme: () => theme().id, titles: () => S.titles.map(titleOf), KINDS: Object.keys(KINDS), get state() { sync(); return S; } };
+    K.semester = { open: () => open(), add, sem: semNo, theme: () => theme().id, titles: () => S.titles.map(titleOf), KINDS: Object.keys(KINDS), DEF: KINDS, get state() { sync(); return S; } };
   });
 })();
