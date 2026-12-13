@@ -57,7 +57,17 @@
     // 진열창 안쪽: 유리 대신 실제 깊이(2.4m)의 가게 안을 만들어 밖에서 보이게 한다.
     // 바닥, 뒷벽, 천장, 옆벽, 천장 조명 띠, 뒷벽 진열대나 주방 카운터. 입면 그늘(shadeBuilding)이 천장 아래를 어둡게 한다.
     const D = s.depth ?? 2.4, P = e.at, c = e.c, room = s.room || interiorFor(s.name);
-    e.quad(u0, u1, 0, .25, .02, s.kick || '#55585a', 'stone');
+    const n = Math.max(1, Math.round(w / 1.75)), door = s.door ?? 'c';
+    const di = door === false ? -1 : door === 'l' ? n - 1 : door === 'r' ? 0 : Math.floor(n / 2);
+    const bay=w/n, left=u0+di*bay, right=left+bay;
+    // Keep the 25 cm display plinth out of the actual doorway.
+    const kick=(a,b)=>{if(b-a>.01)e.quad(a,b,0,.25,.02,s.kick || '#55585a','stone');};
+    if(di<0)kick(u0,u1);
+    else {
+      kick(u0,left);kick(right,u1);
+      e.quad(left,right,0,.105,.033,frame,'metal');
+      c.face([P(left,.105,.033),P(right,.105,.033),P(right,.105,-.052),P(left,.105,-.052)],'#afa99d','metal');
+    }
     e.quad(u0, u1, .02, gt, -D, room.back, 'paint');
     // A recessed display behind the existing three-dimensional shop fittings.
     if ((s.name || s.interiorName) && w > 1.5) c.display?.([
@@ -91,14 +101,24 @@
     // 유리 윗부분에 비친 간판 그늘(얇은 어두운 띠)
     e.quad(u0, u1, gt - .35, gt, -.03, '#3b4446', 'glass');
     // 창틀(알루미늄 기둥과 가로대), 문
-    const n = Math.max(1, Math.round(w / 1.75)), door = s.door ?? 'c';
-    const di = door === false ? -1 : door === 'l' ? n - 1 : door === 'r' ? 0 : Math.floor(n / 2);
-    for (let j = 0; j < n; j++) if (j !== di) block(e, u0 + w * (j + .5) / n, .25, .03, w / n, .06, .08, frame);
+    for (let j = 0; j < n; j++) if (j !== di) block(e, u0 + bay * (j + .5), .25, .03, bay, .06, .08, frame);
     if (di >= 0) {
-      const du = u0 + w * (di + .5) / n;
-      if (!s.clearDoor) e.quad(du - w / n / 2 + .06, du + w / n / 2 - .06, .02, 2.2, -.04, '#2d3a3d', 'glass');
-      block(e, du, 2.2, .03, w / n, .07, .08, frame);
-      for (const k of [-.09, .09]) block(e, du + k, .95, .05, .035, .55, .04, '#c9cbc6');
+      const du=(left+right)/2, head=Math.min(2.2,gt-.07);
+      // Use the existing room behind the glass where one is defined.
+      // Preserve opaque and custom painted panels on unnamed units.
+      if(!s.clearDoor && !s.name && !s.interiorName)
+        e.quad(left+.06,right-.06,.105,head,-.04,'#2d3a3d','glass');
+      else if(gt>.25)
+        c.shopGlass?.([P(left,.105,0),P(right,.105,0),P(right,.25,0),P(left,.25,0)]);
+      block(e,du,head,.03,bay,.07,.08,frame);
+      // Inferred double leaf, anchored pulls and rubber meeting seal.
+      e.quad(du-.018,du+.018,.105,head,.028,'#313434','metal');
+      for(const k of [-.09,.09]){
+        const u=du+k;
+        block(e,u,.95,.087,.035,.55,.04,'#c9cbc6','metal');
+        for(const y of [.982,1.43])c.face([P(u-.016,y,-.04),P(u+.016,y,-.04),
+          P(u+.016,y,.06),P(u-.016,y,.06)],'#797c79','metal');
+      }
     }
     for (let j = 0; j <= n; j++) block(e, u0 + w * j / n, 0, .05, .08, gt, .1, frame);
     e.quad(u0, u1, gt, fb, 0, frame, 'paint');
@@ -1848,7 +1868,7 @@
     // frontage. Sign depth and the setback of the upper storey are estimates.
     floors:2,ground:5.96,story:3.55,parapet:1.39,wall:'#bdc0c4',fin:'stone',
     glass:'#567d82',upper:{sill:.08,win:2.01,pier:.94,pane:1.55,sash:'single'},
-    streets:{E:{stores:[[.035,.69,{name:false,door:'r',fh:2.97,frame:'#b3aea0'}]],
+    streets:{E:{stores:[[.035,.69,{name:false,door:false,fh:2.97,frame:'#b3aea0'}]],
       entry:[.75,.96],tenants:false}},
     extra({E:{E:e}}){
       // CUyTZJzbbFmmqVU_zGCX_Q, sparse street tree beside the entrance.
@@ -2003,6 +2023,17 @@
         e.quad(V(e,.95),V(e,.75),y,y+.052,.081,'#6c7376','metal');
       for(const y of [.98,1.43])block(e,V(e,.884),y,.155,.039,.044,.119,'#6d6760','metal');
       block(e,V(e,.884),.94,.177,.037,.578,.036,'#d5cfc0','metal');
+      // The separate right-hand stair entry has its own toplight.
+      // The narrow cap and meeting rail are estimated within the same bay.
+      const a0=V(e,.95),a1=V(e,.75);
+      e.quad(a0,a1,2.24,2.706,.063,'#657779','glass');
+      e.quad(a0,a1,2.204,2.264,.103,'#444d4f','metal');
+      e.quad(a0,a1,2.25,2.271,.105,'#c2bcae','metal');
+      for(const f of [.75,.865,.95]){
+        const u=V(e,f);
+        e.quad(u-.021,u+.021,2.271,2.706,.09,'#545955','metal');
+      }
+      block(e,(a0+a1)/2,2.706,.126,a1-a0,.068,.13,'#72716c','metal');
       // Folded lower tracks behind the printed window sheets.
       for(const [l,r] of [[.04,.4],[.58,.68]]){
         e.quad(V(e,r),V(e,l),.722,.78,.121,'#374e4b','metal');
