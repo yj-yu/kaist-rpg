@@ -1,4 +1,4 @@
-// 타슈: 캠퍼스 정류장 버스 창의 자전거 칸으로 가까운 동네 가기(500원, mode bike)
+// 타슈: 캠퍼스 정류장 버스 창의 자전거 칸으로 가까운 동네 가기(1시간 무료, mode bike)
 module.exports = async ({ browser, base, out }) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
   page.on("pageerror", e => errs.push(e.message)); page.on("console", m => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errs.push(m.text()); });
@@ -12,7 +12,7 @@ module.exports = async ({ browser, base, out }) => {
   const to = await page.evaluate(() => { const b = document.querySelector("#tashu-row button[data-tashu]"); b.click(); return b.dataset.tashu; });
   await page.waitForFunction(() => KRPG.tashu.state.n === 1, null, { timeout: 30000 });
   const r = await page.evaluate(() => ({ bal: KRPG.wallet.balance(), modes: __modes, last: KRPG.transit.state.last }));
-  if (b0 - r.bal !== 500 || r.modes[0] !== "bike") throw Error("ride " + JSON.stringify(r) + " b0 " + b0);
+  if (b0 - r.bal !== 0 || r.modes[0] !== "bike") throw Error("ride " + JSON.stringify(r) + " b0 " + b0);
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true, to };
 };
