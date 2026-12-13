@@ -101,6 +101,7 @@
     on("letterReply", e => e.liked ? ["✉️", "손편지를 받은 친구가 울 뻔했다고 했다. 쓰길 잘했다.", "The friend who got my letter said they almost cried. Glad I wrote it."] : null);
     on("heritageDone", e => ["🏛️", "원도심 근대 건물 다섯 곳을 걸어서 다 둘러봤다. 도청 앞 계단에서 한참 앉아 있었다.", "Walked to all five historic downtown buildings. Sat on the old provincial office steps for a long while."]);
     on("busFriend", e => e.how === "music" && e.liked ? ["🎧", "버스에서 만난 친구와 이어폰 한쪽씩 나눠 들었다. 그 노래가 내 플레이리스트에 들어왔다.", "Shared earbuds with a friend I ran into on the bus. That song is in my playlist now."] : null);
+    on("menuProphecy", e => e.step === "done" ? ["🔮", `학식 예언가 대신 다음 메뉴를 예언했다. 셋 중 ${e.hits}개 적중.`, `Predicted the next menus in the oracle's place. ${e.hits} of three right.`] : null);
     on("sleepPlan", e => e.step === "result" ? ["🌙", `사흘 밤 연금술사의 잠 계획을 짜 줬다. 시험 성적 ${e.grade}.`, `Planned the alchemist's sleep for three nights. Exam grade: ${e.grade}.`] : null);
     on("hometownDish", e => e.step === "dinner" ? ["🍜", `역전시장에서 장을 봐 버디의 고향 국수를 같이 먹었다. 맞게 고른 재료 ${e.hits}/3.`, `Shopped at Station Market and ate my buddy's hometown noodles together. Right ingredients: ${e.hits}/3.`] : null);
     on("softGhost", e => e.step === "read" ? ["👻", `괴담의 밤, 안 무서운 괴담 \'${e.tale?.[0] || ""}\'. 회장과 같이 읽었다. 따뜻하게 뒤집은 대목 ${e.warm}개.`, `Read the not-scary "${e.tale?.[1] || ""}" together at ghost story night. Warm flips: ${e.warm}.`] : null);

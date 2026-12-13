@@ -30,6 +30,7 @@
     invite: ["📨", ["먼저 놀자고 연락해 줘서 늘 고마워.", "Thanks for always being the one to reach out first."]],
     diary: ["📔", ["교환일기에 네가 쓴 글, 몇 번이나 다시 읽었어.", "I reread what you wrote in our exchange diary so many times."]],
     pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
+    menuprophecy: ["🔮", ["'오늘은 맞았네'를 처음으로 내가 들었던 날, 잊지 않을게.", "The first day I was the one hearing 'Got it right today,' I won't forget it."]],
     sleepplan: ["🌙", ["밤샘 비약 대신 수면 비약을 만들게 해 준 사람, 너야.", "You're the one who got me brewing sleep elixirs instead of all-nighter potions."]],
     hometowndish: ["🍜", ["엄마가 영상 통화로 그 국수 보더니 너한테 고맙다고 전해 달래.", "My mom saw those noodles on a video call and asked me to thank you."]],
     softghost: ["👻", ["요즘 동아리 애들이 안 무서운 괴담만 써 달래. 너 때문이야. 고마워.", "These days the club only wants not-scary stories. Your fault. Thank you."]],
