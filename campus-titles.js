@@ -138,6 +138,7 @@
     ["mural1", "u", ["골목 화가", "Alley Painter"], ["언덕 골목 벽화를 주민들과 다시 칠하기", "Repaint the hillside alley mural with the neighbors"], "muralDone", 1],
     ["otter1", "u", ["수달 지킴이", "Otter Keeper"], ["갑천 수달 가족을 세고 산책로 조명을 바꾸기", "Count the Gapcheon otter family and change the path lights"], "otterSaved", 1],
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
+    ["firstbus5", "u", ["첫차 단골", "First-Bus Regular"], ["새벽 첫차에서 서로 다른 장면 다섯 보기", "See five different scenes on the dawn first bus"], "firstBusSeen", 5],
     ["wallet3", "u", ["지갑 탐정", "Wallet Detective"], ["버스에서 주운 지갑을 단서로 주인 동네까지 찾아가 세 번 돌려주기", "Track down the owners of three wallets found on buses using the clues"], "walletSelf", 3],
     ["meetup5", "u", ["모임 성사 요정", "Plan Maker"], ["단톡방 주말 투표로 정한 모임 다섯 번 성사시키기", "Make five weekend-poll plans actually happen"], "weekendMeetup", 5],
     ["promise3", "u", ["약속 지키는 사람", "Keeps Their Word"], ["뜸했던 친구와 한 밥 약속 세 번 지키기", "Keep three meal promises with friends you drifted from"], "missKept", 3],
@@ -346,6 +347,7 @@
     K.on("concertDone", () => bump("concertDone"));
     K.on("docentDone", () => bump("docentDone"));
     K.on("parentsDay", () => bump("parentsDay"));
+    K.on("firstBus", e => setMax("firstBusSeen", e?.n || 0));
     K.on("walletReturned", e => { if (e?.how === "self") bump("walletSelf"); });
     K.on("weekendMeetup", () => bump("weekendMeetup"));
     K.on("missYouKept", e => { if (e?.kept) bump("missKept"); });
