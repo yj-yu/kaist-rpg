@@ -157,3 +157,11 @@
     id => { const m = K.misread?.state?.lastOk; if (!m || m.id !== id || day() - m.day > 7) return null; return L("그때 먼저 물어봐 줘서 고마웠어. 나 원래 말 잘 안 하는데.", "Thanks for asking me first that time. I don't usually say things."); }
   );
 })(window.KRPG);
+// 학보에 고마운 사람으로 나온 친구, 동생 다녀간 뒤, 밥약 많이 한 선배
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const a = (K.interview?.state?.arts || []).filter(x => x.out && day() - x.day <= 10).pop(); if (!a) return null; if (a.credit === id) return L("기사 잘 봤어. 내 이름 나온 부분만 다섯 번 읽었어.", "Saw the article. I read the part with my name five times."); return a.tone === "funny" && day() - a.day <= 4 ? L("학보에 너 나왔더라? 제목 보고 혼자 웃었어.", "You were in the campus paper! The headline made me laugh out loud.") : null; },
+    id => { const v = K.siblingVisit?.state; if (!v?.n || v.stage !== "none" || day() - v.day < 1 || day() - v.day > 5) return null; return L("동생 왔다 갔다며? 다음엔 나도 불러. 대전 구경 내가 더 잘 시켜.", "Heard your sibling visited? Invite me next time. I give better Daejeon tours."); },
+    id => { const b = K.babyak?.state; if (!b || b.n < 3 || day() % 4 !== 1) return null; return L("요즘 새내기들 밥 다 네가 산다며? 지갑은 괜찮아?", "I hear you're feeding all the freshmen now. How's your wallet?"); }
+  );
+})(window.KRPG);
