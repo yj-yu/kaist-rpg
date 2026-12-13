@@ -455,10 +455,27 @@
       }
     }
     for (let j = 0; j <= bays; j++) e.box(u0 + bw*j, 0, -d+.06, .08, top, .08, frame, 'paint');
-    // 간판 상자
+    // The recessed glass sits 35 cm behind the facade. Close the floor
+    // and land the door on the existing apron without raising the entire shop.
+    const floor=(u,depth,y)=>e.at(u,y,depth);
+    const l=u0+door*bw+.04,r=l+bw-.08;
+    const landing=(a,b)=>c.face([floor(a,-d,.041),floor(b,-d,.041),
+      floor(b,.004,.026),floor(a,.004,.026)],'#89857b','stone');
+    landing(u0,l);
+    landing(r,u1);
+    if(r>l){
+      e.quad(l,r,.037,.128,-d+.07,'#656564','metal');
+      e.quad(l,r,.128,.148,-d+.071,'#bcb7aa','metal');
+      c.face([floor(l,-d,.041),floor(r,-d,.041),floor(r,.004,.026),floor(l,.004,.026)],'#aca79e','metal');
+    }
+    // Estimated folded metal cap and underside. Keep the existing sign face.
     if (s.sign !== false) {
       const bg = s.sign || '#f0eee8', mid = (u0+u1)/2, y = top + .06;
       e.box(mid, y, .3, w-.1, signH, .3, bg, 'paint');
+      const a=u0+.05,b=u1-.05;
+      e.quad(a,b,y+.003,y+.036,.305,'#5b5550','metal');
+      c.face([e.at(a,y-.012,0),e.at(b,y-.012,0),e.at(b,y-.012,.305),e.at(a,y-.012,.305)],'#807a74','metal');
+      e.quad(a,b,y+signH-.024,y+signH,.305,'#b6afa1','metal');
       if (s.text) {
         const [x,,z] = e.at(mid, 0, .315);
         c.sign(s.text, x, y + signH/2, z, (w-.4)*.92, signH*.62, {paper:null, ink:s.ink || (lum(bg) > .55 ? '#2a2a2e' : '#fbf6ea')}, e.n);
@@ -678,7 +695,21 @@
   function doorway(e, u, gh, w = 1.3) {
     opening(e, u-w/2, u+w/2, .02, 2.25, {wall:'#6a6d6c', glass:'#55666a', sash:'transom', blinds:false, sill:false, depth:.25});
     // 출입구 위 작은 캐노피
-    ledge(e, u-w/2-.3, u+w/2+.3, 2.45, .1, .7, '#b8b5ac');
+    ledge(e, u-w/2-.3, u+w/2+.3, 2.45, .1, .7, '#b8b5ac',true);
+    // Shallow jamb-mounted braces and a pull in the existing recess.
+    // Keep the inferred fixings away from the central walking line.
+    for(const x of [u-w/2-.09,u+w/2+.09]){
+      const p=(y,d)=>e.at(x,y,d);
+      e.c.face([p(2.19,0),p(2.45,.59),p(2.45,.48),p(2.244,0)],'#736d65','metal');
+    }
+    if(w>.52){
+      const x=u+w*.29;
+      e.box(x,.83,-.105,.037,.52,.04,'#c2bdb2','metal');
+      for(const y of [.87,1.27])
+        e.c.face([e.at(x-.017,y,-.25),e.at(x+.017,y,-.25),
+          e.at(x+.017,y,-.135),e.at(x-.017,y,-.135)],'#665f55','metal');
+      e.quad(u-w/2+.055,u+w/2-.055,.06,.15,-.147,'#736f69','metal');
+    }
   }
   // 위층 한 층: 계단실 자리는 반 층 내려간 세로 유리 띠
   function storeyWithStair(e, y0, y1, wins, story, wall, fin, stairU, office, surround, observed) {
@@ -1740,6 +1771,15 @@
         }
         e.quad(...span(1.3,1.58),.735,.87,-1.444,'#393732','metal');
         e.box(U(1.48),.779,-1.369,.182,.036,.088,'#9a917d','metal');
+        // Extend the outside paving to the observed gate opening.
+        // Leave the rail and opening free. Deep transverse joints and
+        // the slope of the concrete lip are inferred, not surveyed.
+        for(const d of [-.34,-1.37,-2.46,-3.48])
+          e.c.face([P(A,.007,d),P(B,.007,d),P(B,.007,d-.023),P(A,.007,d-.023)],'#7c736b','stone');
+        for(const u of [A,B]){
+          const stop=u===A?.085:-.085;
+          e.c.face([P(u,.009,0),P(u+stop,.009,0),P(u+stop,.009,D),P(u,.009,D)],'#968d83','stone');
+        }
         // Passive contact shadows taper into the side passage.
         for(const [side,offset] of [[A,.006],[B,-.006]]){
           const point=(y,d)=>P(side+offset,y,d);
