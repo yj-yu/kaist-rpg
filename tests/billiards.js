@@ -12,6 +12,11 @@ module.exports = async ({ browser, base, out }) => {
   await page.click('#billiards button[data-mate=""]');
   const shot = await page.evaluate(() => { for (let p = 0; p < 3; p++) for (let a = 0; a < 360; a++) { const r = KRPG.billiards.sim(a, p); if (r.point) return { a, p }; } return null; });
   if (!shot) throw Error("no scoring shot from the opening layout");
+  // 당구대 오른쪽 끝 가운데를 누르면 대략 오른쪽(0도 근처) 겨냥
+  const box = await page.locator("#billiards canvas").boundingBox();
+  await page.mouse.click(box.x + box.width - 8, box.y + box.height * (0.5 / 1.27 * (box.height - 12) / box.height + 6 / box.height));
+  const tapAim = await page.evaluate(() => +document.querySelector("#billiards-aim").value);
+  if (!(tapAim <= 3 || tapAim >= 357)) throw Error("tap aim " + tapAim);
   await page.click(`#billiards button[data-pow="${shot.p}"]`);
   await page.evaluate(a => { const r = document.querySelector("#billiards-aim"); r.value = a; r.oninput(); }, shot.a);
   await page.screenshot({ path: `${out}/billiards.png` });

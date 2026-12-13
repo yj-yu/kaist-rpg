@@ -118,12 +118,15 @@
       if (msg) { const m = el("p", "say", msg); m.id = "billiards-say"; parts.push(m); }
       if (c) {
         parts.push(el("p", "sub", L(`${Math.min(c.inn, INN)}/${INN}이닝, 나 ${c.me}점`, `Inning ${Math.min(c.inn, INN)}/${INN}, me ${c.me}`) + (c.mate ? L(`, ${nm(c.mate)} ${c.them}점`, `, ${nm(c.mate)} ${c.them}`) : "")));
-        parts.push(el("p", "sub", L("흰 공으로 빨간 공 둘을 맞히세요. 노란 공은 피하기.", "Hit both red balls with the white. Avoid the yellow.")));
+        parts.push(el("p", "sub", L("흰 공으로 빨간 공 둘을 맞히세요. 노란 공은 피하기. 당구대를 누르면 그쪽을 겨냥해요.", "Hit both red balls with the white. Avoid the yellow. Tap the table to aim there.")));
         const cv = el("canvas"); cv.width = 320; cv.height = 166; cv.style.cssText = "display:block;margin:6px auto;max-width:100%;border-radius:6px"; parts.push(cv);
         const rng = el("input"); rng.type = "range"; rng.min = 0; rng.max = 359; rng.value = aim; rng.id = "billiards-aim"; rng.style.width = "100%";
         const lab = el("span", "sub", `${aim}°`);
         rng.oninput = () => { aim = +rng.value; lab.textContent = `${aim}°`; draw(cv, c.balls, aim); };
         parts.push(rng, lab);
+        // 당구대를 누르면 그쪽으로 겨냥(휴대폰에서 편하게)
+        cv.style.touchAction = "none";
+        cv.addEventListener("pointerdown", ev => { const r = cv.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * cv.width, y = (ev.clientY - r.top) / r.height * cv.height, b0 = c.balls[0]; const bx = 6 + b0.x / W * (cv.width - 12), by = 6 + b0.y / H * (cv.height - 12); aim = Math.round((Math.atan2(y - by, x - bx) * 180 / Math.PI + 360) % 360) % 360; rng.value = aim; lab.textContent = `${aim}°`; draw(cv, c.balls, aim); });
         const fine = el("div"); [-5, -1, 1, 5].forEach(k => fine.append(btn((k > 0 ? "+" : "") + k + "°", () => { aim = (aim + k + 360) % 360; rng.value = aim; rng.oninput(); })));
         parts.push(fine);
         const pw = el("div"); [L("약", "Soft"), L("중", "Medium"), L("강", "Hard")].forEach((t, i) => { const b = btn((i === pow ? "● " : "") + t, () => { pow = i; render(); }); b.dataset.pow = i; pw.append(b); }); parts.push(pw);
