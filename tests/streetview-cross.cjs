@@ -78,3 +78,59 @@ test("a wall crossing the image can have all four original corners out of frame"
   assert.deepEqual(project(shot).estimated.rect,[.175,.1,.8,.9]);
   assert.equal(project({...shot,bearing:bearing+180}),null);
 });
+
+test('additional cameras contribute disjoint gains and keep the original first choice',()=>{
+  for(const [osm,neighbors,expected] of [
+    [520985064,[520985065,683038550,520985063],[471,19,17]],
+    ['9b292b43-fa45-43a2-9cd0-20f69a98c6f2',
+     ['c8638c5c-0b9a-48cb-bcbb-e98093b61927','7e254092-1d27-430c-8266-29d5ca7eab49'],[190,95]]
+  ]){
+    const target=buildings.get(osm);
+    const sources=[osm,...neighbors,...neighbors].map(id=>({shot:camera(buildings.get(id))}));
+    const {directRects,direct,selected,best}=select(target,sources);
+    assert.equal(best.source.shot.osm,neighbors[0]);
+    assert.deepEqual(selected.map(s=>s.gain),expected);
+    const covered=new Set();
+    // Test cell centres independently of the rectangular range iterator.
+    const mark=([left,bottom,right,top])=>{
+      for(let i=0;i<1600;i++){
+        const x=(i%40+.5)/40,y=(Math.floor(i/40)+.5)/40;
+        if(x>left && x<right && y>bottom && y<top)covered.add(i);
+      }
+    };
+    directRects.forEach(mark);
+    assert.equal(covered.size,direct);
+    for(const {job,gain} of selected){
+      const old=covered.size;
+      mark(job.estimated.rect);
+      assert.equal(covered.size-old,gain);
+      assert(job.estimated.manualReviewOnly);
+    }
+  }
+});
+
+test('a changed supplementary source is reported without overwriting any sibling crop',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'cross-stack-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const dir=path.join(root,'rest');
+  fs.mkdirSync(dir);
+  const targets=[520985064,520985065,683038550,520985063].map(id=>buildings.get(id));
+  const shots=targets.map(camera);
+  const pixels=execFileSync('convert',['-size','1280x720','gradient:white-black','jpeg:-']);
+  for(const shot of shots)fs.writeFileSync(path.join(dir,shot.file),pixels);
+  fs.writeFileSync(path.join(dir,'summary.json'),JSON.stringify({shots}));
+  const first=run(root,false,targets).rows[0];
+  assert.equal(first.directCells,1089);
+  assert.equal(first.unionCells,1596);
+  assert.deepEqual(first.views.map(v=>v.newCells),[471,19,17]);
+  assert(first.views.every(v=>v.state==='projected'));
+  const [target]=targets;
+  const files=shots.slice(1).map(s=>path.join(dir,'private-review','cross-views',s.name,
+    target.osm+'-'+target.edge.join('-')+'.webp'));
+  const saved=files.map(file=>fs.readFileSync(file));
+  fs.appendFileSync(path.join(dir,shots[2].file),'changed test fixture');
+  const next=run(root,false,targets).rows[0];
+  assert.equal(next.state,'check-source');
+  assert.deepEqual(next.views.map(v=>v.state),['existing','check-source','existing']);
+  files.forEach((file,i)=>assert.deepEqual(fs.readFileSync(file),saved[i]));
+});

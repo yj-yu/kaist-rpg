@@ -26,13 +26,16 @@ function cells(job,visit){
   for(let y=b;y<t;y++)for(let x=l;x<r;x++)visit(y*40+x);
 }
 function select(target,sources){
-  const covered=new Uint8Array(1600);
+  const covered=new Uint8Array(1600),directRects=[];
   for(const {shot} of sources)if(shot.osm===target.osm){
     const job=projectFrom(target,shot);
-    if(job)cells(job,i=>{covered[i]=1;});
+    if(job){
+      directRects.push(job.estimated.rect);
+      cells(job,i=>{covered[i]=1;});
+    }
   }
   const direct=covered.reduce((a,b)=>a+b,0);
-  let best=null;
+  const choices=[];
   if(direct<1600)for(const source of sources){
     const {shot}=source;
     if(shot.osm===target.osm)continue;
@@ -42,11 +45,28 @@ function select(target,sources){
     if(!job)continue;
     let gain=0;
     cells(job,i=>{gain+=1-covered[i];});
-    if(!gain || (best && gain<=best.gain))continue;
+    if(!gain)continue;
     Object.assign(job.estimated,{sourceOsm:shot.osm,additionalWallFraction:gain/1600});
-    best={source,job,gain};
+    // Keep the amount over the direct sources in the immutable crop
+    // metadata. Marginal gain depends on which other images are present.
+    choices.push({source,job,gain});
   }
-  return {direct,best};
+  // Keep the original maximum-gain result first. Select each subsequent
+  // camera only for its still uncovered cells. Never blend the photographs.
+  const selected=[];
+  while(choices.length){
+    let index=-1,gain=0;
+    for(let i=0;i<choices.length;i++){
+      let fresh=0;
+      cells(choices[i].job,k=>{fresh+=1-covered[k];});
+      if(fresh>gain){index=i;gain=fresh;}
+    }
+    if(index<0)break;
+    const [choice]=choices.splice(index,1);
+    cells(choice.job,k=>{covered[k]=1;});
+    selected.push({...choice,gain});
+  }
+  return {direct,directRects,best:selected[0]||null,selected};
 }
 function save(best){
   const {job,source:{jpg,shot}}=best;
@@ -76,13 +96,24 @@ function run(root,estimate=false,targets=shops(true)){
   }):[...data.files.values()].flat().filter(({shot})=>calibrated(shot));
   const rows=targets.map(target=>{
     const {osm,district}=target;
-    const {direct,best}=select(target,sources);
-    const row={osm,district,directCells:direct,extraCells:best?.gain||0,state:'no-candidate'};
-    if(best){
-      row.sourceOsm=best.source.shot.osm;
-      if(estimate)row.state='map-estimate';
-      else try{row.state=save(best);}catch{row.state='check-source';}
+    const {direct,directRects,best,selected}=select(target,sources);
+    const row={osm,district,directCells:direct,extraCells:best?.gain||0,state:'no-candidate',
+      directRects,views:[],unionCells:direct};
+    if(best)row.sourceOsm=best.source.shot.osm;
+    for(const candidate of selected){
+      const view={sourceOsm:candidate.source.shot.osm,rect:candidate.job.estimated.rect,
+        newCells:candidate.gain,state:'map-estimate'};
+      if(!estimate){
+        try{view.state=save(candidate);}
+        catch{view.state='check-source';}
+      }
+      row.views.push(view);
+      row.unionCells+=candidate.gain;
     }
+    // These are geometric counts only. A rejected crop cannot be treated
+    // as recovered simply because it had a nonzero estimated contribution.
+    if(row.views.length)row.state=row.views.some(v=>v.state==='check-source')?
+      'check-source':row.views[0].state;
     return row;
   });
   return {originalIds:data?.union??null,manualReviewOnly:true,excludeFromVerifiedComparison:true,rows};
