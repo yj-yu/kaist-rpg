@@ -58,6 +58,7 @@
     podcast: ["우리 팟캐스트 청취자 1번은 사실 우리 엄마야. 그래도 계속하자.", "Our podcast's first listener is actually my mom. Let's keep going anyway."],
     plant: ["네가 준 화분 아직 살아 있어. 나 원래 화분 다 죽이는 사람인데.", "The plant you gave me is still alive. I usually kill every plant."],
     summer: ["열대야에 갑천 둑에 누워 한 이야기, 아직 아무한테도 안 했어.", "What we talked about lying on the Gapcheon bank that hot night. I haven't told anyone."],
+    skypark: ["대동 언덕에서 벽화 보고 길 찾던 거, 고양이 그림 따라간 건 네 생각이었지. 정답이었어.", "Finding the way up Daedong hill by the murals. Following the painted cats was your idea. It worked."],
     picnic: ["엑스포 잔디에서 먹은 도시락, 사과 토끼 모양이 아직 생각나.", "That lunchbox on the Expo lawn. I still remember the apple bunnies."],
     friendrace: ["회장 선거 때 포스터 같이 붙여 준 거, 당선보다 그게 더 기억나.", "You helping me put up campaign posters. I remember that more than the result."],
     tramwork: ["떡집 소개 글 쓰라고 할 때는 귀찮았는데, 줄 선 거 보니까 뿌듯하더라.", "Writing that rice cake shop post felt like a chore, but seeing the line made me proud."],

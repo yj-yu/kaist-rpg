@@ -10,6 +10,8 @@ module.exports = async ({browser, base}) => {
     await page.evaluate(async () => {
       const K = __g;
       await K.ground.userData.ready;
+      // 건널목 근처 로어 발견 XP(15)가 셈에 섞이지 않게
+      if (K.lore) K.lore.find = () => false;
       const hooks = K.frameHooks.splice(0);
       window.step = n => {
         for (let i = 0; i < n; i++) for (const hook of hooks) hook(1 / 60);
