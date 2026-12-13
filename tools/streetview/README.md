@@ -156,5 +156,5 @@ road와 index는 district-road-survey.js의 도로명과 0부터 시작하는 �
 
 - `node tools/streetview/entrances.cjs --estimate`는 기존 촬영 계획으로 모의 검사한다. `node tools/streetview/entrances.cjs --recover data/raw`는 wide와 rest의 보정된 원본만 읽어 촬영 각도와 화각을 그대로 사용한다. 네트워크를 쓰지 않는다.
 - 건물 전체를 대상으로 찾은 가장 큰 직사각형에서 입구 하단이 잘릴 수 있다. 외벽의 아래 3.2m를 별도 평면 범위로 잡아 다시 투영한다. 하단에서 30cm 이내로 시작하고 2.1m 이상까지 보이는 영역을 찾는다. 이보다 낮은 건물은 실제 모델 높이에서 자른다. 문이 있다는 판정은 아니다.
-- 기존 직접 시점과 이웃 시점, 세부 시점 중 하나라도 일부를 덮는 칸은 제외하고 새 칸이 가장 많이 남는 후보 하나를 고른다. newBandCells와 spans는 하단 범위 안의 40×40 격자다. 전체 외벽 기준의 unionCells와 합산하지 않는다. bandRect는 하단 범위 기준, rect는 전체 외벽 기준이다.
+- 가림이 있는 기본 미리보기를 포함해 기존 직접 시점, 이웃 시점, 세부 시점 중 하나라도 일부를 덮는 칸은 제외하고 새 칸이 가장 많이 남는 후보 하나를 고른다. newBandCells와 spans는 하단 범위 안의 40×40 격자다. 전체 외벽 기준의 unionCells와 합산하지 않는다. bandRect는 하단 범위 기준, rect는 전체 외벽 기준이다.
 - 원본 폴더의 private-review/entrances 아래에 촬영명별로 분리한다. projected와 existing 모두 수동 검토 대상이다. 원본이나 결과 해시가 바뀌면 check-source로 반환하고 덮어쓰지 않는다. 사진 가림 검토, 모델링 완료, 동일 시점 평가에 자동 반영하지 않는다.

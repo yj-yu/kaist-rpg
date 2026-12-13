@@ -1,6 +1,8 @@
 // Re-use calibrated originals. The 40-row grid here covers just the lowest
 // 3.2 m, so its counts must never be added to full-wall coverage.
 const {shops,gameView,frameWall}=require('./cap.js');
+const project=require('./project.cjs');
+const {sightline}=require('./review-batch.cjs');
 const {inventory}=require('./paired-views.cjs');
 const {select,projectFrom,calibrated,save}=require('./cross-views.cjs');
 
@@ -9,6 +11,16 @@ function entrance(target,sources){
   const height=Math.min(3.2,target.height),ratio=height/target.height;
   if(!(height>0))return null;
   const covered=new Uint8Array(1600);
+  // The original preview can be larger than its clearCrop replacement.
+  // Treat even a partly hidden primary rectangle as previously submitted.
+  for(const {shot} of sources)if(String(shot.osm)===String(target.osm)){
+    const camera={...shot,osm:target.osm,edge:target.edge,mid:target.mid,width:target.width,height:target.height};
+    const primary=project(camera);
+    if(!primary)continue;
+    const ray=sightline(camera),section=project.section(camera,primary,ray);
+    const detailSection=project.detail(camera,primary,section,ray);
+    for(const job of [primary,section,detailSection])if(job)directRects.push(job.estimated.rect);
+  }
   // Count only complete cells. Conservatively suppress a proposed gain
   // even if the old crop covered just part of the cell.
   for(const [l,b,r,t] of [...directRects,...selected.map(s=>s.job.estimated.rect),

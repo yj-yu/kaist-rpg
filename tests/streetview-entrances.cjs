@@ -67,3 +67,13 @@ test('private entry previews never replace a primary crop or trust an altered so
   assert.deepEqual(fs.readFileSync(crop),result);
   assert.equal(fs.readFileSync(path.join(out,name),'utf8'),'primary');
 });
+
+test('a blocked primary crop still prevents duplicate entrance work',()=>{
+  const target=targets.get('fc8aaebe-9054-48a5-bece-c28b98a9755c');
+  const other=targets.get('fb33bb7e-1070-4f6a-8359-0815369cc38f');
+  const sources=[target,other].map(t=>({shot:camera(t)}));
+  const primary=require('../tools/streetview/project.cjs')(sources[0].shot);
+  assert.deepEqual(primary.estimated.rect,[0,0,1,1]);
+  assert.equal(select(target,sources).directRects.length,0);
+  assert.equal(entrance(target,sources),null);
+});
