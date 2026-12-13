@@ -66,7 +66,7 @@
       if (p && stops.length) {
         const s = stops.map(s => ({ s, d: Math.hypot(s.x - p.x, s.z - p.z) })).sort((a, b) => a.d - b.d)[0];
         const eta = 8 - Math.floor((K.clock?.minutes ?? 0) % 8);
-        const nm = s.s.n ? L(s.s.n, s.s.en || s.s.n) : L("정류장", "stop");
+        const nm = s.s.n ? L(s.s.n, s.s.en && s.s.en !== s.s.n ? s.s.en : "Bus stop") : L("정류장", "Bus stop");
         out.push(L(`🚏 ${nm} ${Math.round(s.d)}m, 다음 버스 약 ${eta}분`, `🚏 ${nm} ${Math.round(s.d)} m, next bus in ~${eta} min`));
       }
       const docks = K.bikeShare?.spots || [];
