@@ -101,6 +101,7 @@
     on("letterReply", e => e.liked ? ["✉️", "손편지를 받은 친구가 울 뻔했다고 했다. 쓰길 잘했다.", "The friend who got my letter said they almost cried. Glad I wrote it."] : null);
     on("heritageDone", e => ["🏛️", "원도심 근대 건물 다섯 곳을 걸어서 다 둘러봤다. 도청 앞 계단에서 한참 앉아 있었다.", "Walked to all five historic downtown buildings. Sat on the old provincial office steps for a long while."]);
     on("busFriend", e => e.how === "music" && e.liked ? ["🎧", "버스에서 만난 친구와 이어폰 한쪽씩 나눠 들었다. 그 노래가 내 플레이리스트에 들어왔다.", "Shared earbuds with a friend I ran into on the bus. That song is in my playlist now."] : null);
+    on("softGhost", e => e.step === "read" ? ["👻", `괴담의 밤, 안 무서운 괴담 \'${e.tale?.[0] || ""}\'. 회장과 같이 읽었다. 따뜻하게 뒤집은 대목 ${e.warm}개.`, `Read the not-scary "${e.tale?.[1] || ""}" together at ghost story night. Warm flips: ${e.warm}.`] : null);
     on("swimBreath", e => e.step === "try" && e.ok ? ["🏊", `물개 선배에게 물속 숨쉬기를 배워 25m를 끝까지 갔다(숨 ${e.hits}/8).`, `Learned to breathe in water from the seal senior and swam the full 25 m (breaths ${e.hits}/8).`] : null);
     on("noTimetable", e => e.step === "done" ? ["🚌", "배차표 없이 OLEV 선배와 아무 버스나 타고 세 동네에 내렸다. 수첩에 \'오늘: 모름\'.", "Rode any bus with the OLEV senior, no timetable, and got off in three neighborhoods. Notebook: \'Today: no idea.\'"] : null);
     on("favRoute", e => e.step === "done" ? ["🚩", `해 질 녘, 길잡이 선배가 좋아하는 길을 같이 걸었다. 내 길은 '${e.mine?.[0] || ""}'.`, `At sunset, walked the guide's favorite path together. Mine: "${(e.mine?.[1] || "").toLowerCase()}."`] : null);

@@ -110,6 +110,7 @@
     ON("popupOpen", e => e.ids, e => `오늘 하루, 내 가게 사장이었다. 손님 ${e.guests}명! 도와준 친구 평생 고마워`, e => `Today I ran my own shop for a day. ${e.guests} guests! Forever grateful to the friend who helped`, "☕"),
     ON("knitGift", e => e.ids, e => e.fav ? "목도리 선물 받음. 직접 뜬 거래. 내가 제일 좋아하는 색으로" : "직접 뜬 목도리 선물 받음. 오늘부터 매일 두름", e => e.fav ? "Got a hand-knit scarf as a gift, in my favorite color" : "Got a hand-knit scarf as a gift. Wearing it every day from now on", "🧣"),
     ON("hotpot", e => e.ids, () => "친구가 역전시장에서 장 봐 와서 기숙사 전골 파티. 냄비 바닥까지 먹음", () => "A friend shopped at the station market and we had a dorm hotpot party. Scraped the pot clean", "🍲"),
+    ON("softGhost", e => e.step === "read" ? ["ghostclub"] : null, () => "괴담의 밤 역사상 처음으로 웃음소리가 비명보다 컸다. 공동 작가 덕분", () => "For the first time in ghost night history, laughter beat the screams. Thanks to my co-author", "👻"),
     ON("swimBreath", e => e.step === "try" && e.ok ? ["swimmer"] : null, () => "오늘 처음으로 남한테 숨 쉬는 법을 가르쳤다. 물 밖에서 배운 걸 물속에서 갚음", () => "Taught someone to breathe today. Paid back in the water what I learned on land", "🏊"),
     ON("noTimetable", e => e.step === "done" ? ["olev"] : null, () => "오늘 배차표 안 봄. 세 번 갈아탔는데 한 번도 안 늦었다. 늦을 데가 없었으니까", () => "Didn\'t check a timetable today. Three transfers, never late. Nowhere to be late for", "🚌"),
     ON("favRoute", e => e.step === "done" ? ["guide"] : null, () => "오늘은 안내 말고 산책. 내 길을 처음으로 누구한테 보여 줬다", () => "Not a tour today, a walk. Showed someone my path for the first time", "🚩"),

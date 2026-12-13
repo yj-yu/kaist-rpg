@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["softghost", "u", ["괴담 뒤집는 사람", "Ghost Story Flipper"], ["괴담 동아리 회장과 안 무서운 괴담을 써서 읽기", "Write and read a not-scary ghost story with the club president"], "softGhost", 1],
     ["swimbreath", "u", ["숨 쉬는 물개", "A Seal That Breathes"], ["물개 선배에게 물속 숨쉬기 배워 25m 끝까지 가기", "Learn to breathe in water from the seal senior and swim the full 25 m"], "swimBreath", 1],
     ["notimetable", "u", ["다음 차 타면 되지", "There\'s Always the Next Bus"], ["OLEV 선배와 배차표 없이 세 동네 내려 보기", "Get off in three neighborhoods with the OLEV senior, no timetable"], "noTimetable", 1],
     ["favroute", "u", ["길을 묻는 사람", "One Who Asks the Way"], ["길잡이 선배가 좋아하는 길을 끝까지 같이 걷기", "Walk the guide's favorite path to the end"], "favRoute", 1],
@@ -409,6 +410,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("softGhost", e => { if (e?.step === "read") bump("softGhost"); });
     K.on("swimBreath", e => { if (e?.step === "try" && e.ok) bump("swimBreath"); });
     K.on("noTimetable", e => { if (e?.step === "done") bump("noTimetable"); });
     K.on("favRoute", e => { if (e?.step === "done") bump("favRoute"); });

@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    softghost: { ev: "softGhost", pts: 2, ic: "👻", n: ["안 무서운 괴담", "Not-scary ghost story"] },
     swimbreath: { ev: "swimBreath", pts: 2, ic: "🏊", n: ["물속 숨쉬기", "Breathing in water"] },
     notimetable: { ev: "noTimetable", pts: 2, ic: "🚌", n: ["배차표 없는 날", "No-timetable day"] },
     favroute: { ev: "favRoute", pts: 2, ic: "🚩", n: ["길잡이가 좋아하는 길", "The guide's favorite path"] },
