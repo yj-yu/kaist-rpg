@@ -39,6 +39,7 @@
   const reg = () => { const I = K.bag?.ITEMS; if (I && !I.mom_banchan) I.mom_banchan = { ic: "🥡", n: ["엄마 반찬통", "Mom's side-dish container"], price: 0, hp: 50, d: ["집에서 싸 온 반찬. 체력 50 회복.", "Side dishes from home. Restores 50 energy."] }; };
 
   K.onBuilt(() => {
+    setTimeout(reg, 0); // 가방이 뒤에 붙으므로 onBuilt가 다 돈 뒤 등록(다시 불러와도 반찬통이 가방에 보이게)
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12;
     const wd = () => K.clock?.calendar?.weekday ?? (d() % 7);
     const near = () => { if (ANY) return true; const q = (K.transit?.places?.() || []).find(p => p.id === PLACE), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 300); };

@@ -18,7 +18,7 @@
   setTimeout(reg, 0);
 
   K.onBuilt(() => {
-    reg();
+    reg(); setTimeout(reg, 0); // 가방(campus-bag.js)이 이 파일보다 뒤에 붙어서 onBuilt 뒤에 한 번 더
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12;
     const monthAt = day => { const c = K.clock?.calendar; if (!c) return 3; const t = new Date(c.year, c.month - 1, c.date + (day - d())); return t.getMonth() + 1; };
     function grade(day) {

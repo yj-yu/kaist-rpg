@@ -23,7 +23,7 @@
   setTimeout(reg, 0);
 
   K.onBuilt(() => {
-    reg();
+    reg(); setTimeout(reg, 0);
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12;
     const NAME = id => { const j = K.babyak?.JUNIORS?.find(x => x[0] === id); return j ? P(j[1]) : id; };
     K.on("juniorDay", e => { if (!e?.id || e.missed || !NEWS[e.id] || S.at[e.id]) return; S.at[e.id] = { day: d(), best: !!e.best }; save(); });

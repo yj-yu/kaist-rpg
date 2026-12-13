@@ -21,6 +21,7 @@
     ["sibling", ["siblingVisit"], e => !e?.missed, ["지우 데리고 대전 구경시켜 줬어", "Showed Jiwoo around Daejeon"], ["\"걔가 집에 와서 하루 종일 네 얘기만 하더라.\"", "\"Jiwoo came home and talked about you all day.\""]],
     ["tutor", ["siblingTutor"], e => e?.ok, ["지우 숙제 봐 줬어", "Helped Jiwoo with homework"], ["\"그래서 걔가 요즘 수학 시간에 안 잔대. 고맙다.\"", "\"So that's why Jiwoo stays awake in math now. Thank you.\""]],
     ["babyak", ["babyak"], () => true, ["후배 밥 사 줬어", "Treated a freshman to a meal"], ["\"네가 벌써 선배라니. 근데 너 밥 사 줄 돈은 있어?\"", "\"You, a sunbae already? Do you even have money for that?\""]],
+    ["heat", ["heatCheck"], () => true, ["더운 날 동네 어르신께 물 갖다 드렸어", "Brought water to a neighbor on a scorching day"], ["\"잘했다. 너도 물 많이 마시고.\"", "\"Good on you. Drink plenty yourself.\""]],
     ["sejong", ["sejongTrip"], () => true, ["BRT 타고 세종 다녀왔어", "Took the BRT to Sejong for the day"], ["\"세종까지? 거기 호수공원 넓다더라.\"", "\"All the way to Sejong? I hear the lake park is huge.\""]],
     ["yearparty", ["yearParty"], e => !e?.missed, ["친구들 송년회 총무 했어", "I hosted my friends' year-end party"], ["\"총무까지? 돈 계산은 꼼꼼히 했지?\"", "\"You were the host? Did you keep the accounts straight?\""]],
     ["momgift", ["momGift"], () => true, ["엄마 생일 선물 부쳤어", "I mailed your birthday present"], ["\"뭘 그런 걸 보내. 근데 뭔데? 미리 말해 주면 안 돼?\"", "\"You didn't have to. But what is it? Can't you tell me early?\""]],
@@ -34,6 +35,7 @@
   const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; b.style.color = "#eef2ff"; return b; };
 
   K.onBuilt(() => {
+    setTimeout(() => { const I = K.bag?.ITEMS; if (I && !I.mom_banchan) I.mom_banchan = { ic: "🥡", n: ["엄마 반찬통", "Mom's side-dish container"], price: 0, hp: 50, d: ["집에서 싸 온 반찬. 체력 50 회복.", "Side dishes from home. Restores 50 energy."] }; }, 0);
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12, week = () => Math.floor(d() / 7);
     const wd = () => K.clock?.calendar?.weekday ?? (d() % 7);
     const roll = () => { if (S.wk !== week()) { S.wk = week(); S.did = {}; save(); } };
