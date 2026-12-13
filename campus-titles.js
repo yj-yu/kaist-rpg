@@ -154,6 +154,7 @@
     ["tutor8", "u", ["공부방 선생님", "Study-Room Teacher"], ["갈마 공부방에서 하준이 수학을 여덟 번 봐 주기", "Tutor Hajun in math eight times at the Galma study room"], "tutorDone", 1],
     ["strike10", "u", ["스트라이크 열 개", "Ten Strikes"], ["볼링에서 스트라이크를 모두 열 번", "Roll ten strikes in total at bowling"], "bowlStrikes", 10],
     ["perfect5", "r", ["퍼펙트 레인", "Perfect Lane"], ["볼링 한 게임 다섯 프레임 모두 스트라이크", "Strike all five frames in one bowling game"], "bowlPerfect", 1],
+    ["pacer1", "r", ["페이스메이커", "Pacemaker"], ["친구와 연습해서 10km 대회 완주까지 함께하기", "Train with a friend and see them through a 10K"], "runRace", 1],
     ["popup1", "r", ["하루 동업자", "Partner for a Day"], ["친구의 하루 팝업 카페를 끝까지 함께 열기", "Help a friend open their one-day pop-up cafe"], "popupOpen", 1],
     ["knit3", "u", ["뜨개 장인", "Knitting Artisan"], ["직접 뜬 목도리를 친구 셋에게 건네기", "Give hand-knit scarves to three friends"], "knitGift", 3],
     ["hotpot3", "u", ["전골 반장", "Hotpot Captain"], ["친구들 좋아하는 재료를 맞혀 전골 모임에서 셋 다 웃게 하기", "Make all three guests happy with their favorite hotpot ingredients"], "hotpotBest", 3],
@@ -329,6 +330,7 @@
     K.on("pickup", e => { if (e?.how === "fetch") bump("pickups"); });
     K.on("farm", e => { if (e?.act === "harvest") bump("farmHarvests"); });
     K.on("skate", e => { if (e?.up) bump("skateLv"); });
+    K.on("runRace", () => bump("runRace"));
     K.on("popupOpen", () => bump("popupOpen"));
     K.on("knitGift", () => bump("knitGift"));
     K.on("hotpot", e => setMax("hotpotBest", (e?.liked || []).length));

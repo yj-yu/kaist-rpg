@@ -67,6 +67,7 @@
       const sfcj = K.sundayFC?.state; if (sfcj?.n) out.push(["⚽", L("관평 조기축구", "Gwanpyeong Sunday football"), L(`${sfcj.n}경기 ${sfcj.w}승${sfcj.member ? ", 정식 회원" : ""}`, `${sfcj.n} matches, ${sfcj.w} wins${sfcj.member ? ", full member" : ""}`), null]);
       const fsnj = K.firstSnow?.state; if (fsnj?.n) out.push(["❄️", L("첫눈 약속", "First-snow promise"), L(`${fsnj.n}번`, `${fsnj.n} times`), null]);
       const pkpj = K.pickup?.state; if (pkpj?.fetched) out.push(["🌙", L("막차 놓친 친구 데리러 가기", "Late-night pickups"), L(`${pkpj.fetched}번`, `${pkpj.fetched} times`), null]);
+      const frnj = K.friendRun?.state; if (frnj?.id) out.push(["🏃", L("친구의 10km 도전", "Friend's 10K"), frnj.done ? L(`완주 ${frnj.time}분`, `Finished in ${frnj.time} min`) : L(`연습 ${frnj.train.length}/3`, `Practice ${frnj.train.length}/3`), null]);
       const pocj = K.popupCafe?.state; if (pocj?.id) out.push(["☕", L("친구의 팝업 카페", "Friend's pop-up cafe"), pocj.done ? L(`손님 ${pocj.guests}명`, `${pocj.guests} guests`) : L(`${pocj.step + 1}/5단계`, `Step ${pocj.step + 1}/5`), null]);
       const kntj = K.knit?.state; if (kntj?.n || kntj?.cur) out.push(["🧣", L("손뜨개 목도리", "Hand-knit scarves"), L(`건넨 것 ${kntj.n}개${kntj.cur ? `, 뜨는 중 ${kntj.cur.rows.length}/3` : ""}`, `${kntj.n} given${kntj.cur ? `, knitting ${kntj.cur.rows.length}/3` : ""}`), null]);
       const htpj = K.hotpot?.state; if (htpj?.n) out.push(["🍲", L("전골 모임", "Hotpot nights"), L(`${htpj.n}번`, `${htpj.n}`), null]);
