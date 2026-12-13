@@ -17,6 +17,7 @@
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
     friendday: ["우리 기념일 챙겨 준 거, 나 진짜 감동했어.", "I was so touched you remembered our anniversary."],
+    catcensus: ["명부 맨 끝 줄은 매년 옮겨 적어도 안 바뀔 거야. 고양이들도 알아.", "The last line of the roster won't change no matter how often I copy it. The cats know."],
     safetywalk: ["보안경 잘 쓰고 다녀. 네 눈은 하나뿐인 게 아니라 둘뿐이니까.", "Keep wearing those goggles. You don't have spare eyes, just the two."],
     paperplane: ["바람처럼 솔직하게 말해 줘서 고마워. 그 비행기, 아직 실험실 창가에 있어.", "Thanks for being honest like the wind. That plane is still on the lab windowsill."],
     nightround: ["방울 소리 나면 나라고 했지? 나는 복도에서 네 발소리를 알아들어.", "I said the bell is me, right? I know your footsteps in the hallway too."],
