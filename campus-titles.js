@@ -138,6 +138,7 @@
     ["mural1", "u", ["골목 화가", "Alley Painter"], ["언덕 골목 벽화를 주민들과 다시 칠하기", "Repaint the hillside alley mural with the neighbors"], "muralDone", 1],
     ["otter1", "u", ["수달 지킴이", "Otter Keeper"], ["갑천 수달 가족을 세고 산책로 조명을 바꾸기", "Count the Gapcheon otter family and change the path lights"], "otterSaved", 1],
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
+    ["meetup5", "u", ["모임 성사 요정", "Plan Maker"], ["단톡방 주말 투표로 정한 모임 다섯 번 성사시키기", "Make five weekend-poll plans actually happen"], "weekendMeetup", 5],
     ["promise3", "u", ["약속 지키는 사람", "Keeps Their Word"], ["뜸했던 친구와 한 밥 약속 세 번 지키기", "Keep three meal promises with friends you drifted from"], "missKept", 3],
     ["tutor8", "u", ["공부방 선생님", "Study-Room Teacher"], ["갈마 공부방에서 하준이 수학을 여덟 번 봐 주기", "Tutor Hajun in math eight times at the Galma study room"], "tutorDone", 1],
     ["strike10", "u", ["스트라이크 열 개", "Ten Strikes"], ["볼링에서 스트라이크를 모두 열 번", "Roll ten strikes in total at bowling"], "bowlStrikes", 10],
@@ -344,6 +345,7 @@
     K.on("concertDone", () => bump("concertDone"));
     K.on("docentDone", () => bump("docentDone"));
     K.on("parentsDay", () => bump("parentsDay"));
+    K.on("weekendMeetup", () => bump("weekendMeetup"));
     K.on("missYouKept", e => { if (e?.kept) bump("missKept"); });
     K.on("tutorDone", () => bump("tutorDone"));
     K.on("bowling", e => { if (e?.strikes) bump("bowlStrikes", e.strikes); if (e?.perfect) bump("bowlPerfect"); });
