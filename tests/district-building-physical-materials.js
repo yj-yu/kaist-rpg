@@ -67,10 +67,10 @@ module.exports=async({browser,base})=>{
   assert(low.signTriangles<high.signTriangles,{high,low});
   assert(high.signRanges.every(r=>r.count>0&&r.contiguous&&r.aligned),high);
   assert(low.signRanges.every(r=>r.count>0&&r.contiguous&&r.aligned),low);
-  assert(high.signSurfaces.every(s=>s.standard&&!s.basic&&s.key==="district-sign-surfaces-v1"&&
+  assert(high.signSurfaces.every(s=>s.standard&&!s.basic&&s.key==="district-sign-surfaces-v4"&&
     s.bytes===1&&s.normalized&&s.front>0&&s.casing>0),high);
   assert(high.signSurfaces.every(s=>JSON.stringify(s.profile)===JSON.stringify({
-    front:[.61,0],case:[.79,.08],frontEmissive:true,caseEmissive:false})),high);
+    front:[.61,0],case:[.79,.08],caseTone:[.22,.235,.24],emissive:[0,.66],frontEmissive:true,caseEmissive:false})),high);
   assert(low.signSurfaces.every(s=>!s.standard&&s.basic&&s.bytes===0&&!s.normalized&&
     s.front===0&&s.casing===0),low);
   assert.deepEqual(errors,[]);
