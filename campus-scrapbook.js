@@ -108,6 +108,7 @@
     on("bikeFix", e => e.n === 1 ? ["🔧", "자전거 수리 동아리방에서 처음으로 남의 자전거를 고쳤다. 증상만 듣고 맞혔다.", "Fixed someone else's bike for the first time at the repair club. Diagnosed it from the symptoms alone."] : null);
     on("ledgerWeek", e => e.under && e.streak === 4 ? ["📒", "가계부 예산을 네 주 내리 지켰다. 통장이 처음으로 숨을 쉰다.", "Stayed under budget four weeks straight. My bank account can finally breathe."] : null);
     on("balance", e => e.streak === 7 ? ["🆚", "단톡방 밸런스 게임을 이레 내리 풀었다. 민트초코 논쟁은 아직 안 끝났다.", "Answered the group chat balance game seven days straight. The mint chocolate debate rages on."] : null);
+    on("routeAdvice", e => e.ok && (K.routeAdvice?.state?.ok === 1) ? ["🗺️", "친구가 뭐 타고 가냐고 물어서 알려 줬다. 대전 교통에 대해선 이제 내가 물어보는 사람이 아니라 대답하는 사람이다.", "A friend asked how to get somewhere and I told them. Now I answer Daejeon transit questions instead of asking."] : null);
     on("stationQuiz", e => e.score >= 5 ? ["🚇", "지하철에서 친구와 다음 역 맞히기, 다섯 문제 다 맞혔다. 이제 안내 방송보다 내가 빠르다.", "Aced the next-station quiz with a friend on the subway. Now I beat the announcements."] : null);
     on("rootPark", e => e.friend ? ["🌳", `뿌리공원에서 친구와 서로의 성씨 비석을 찾았다. 길 ${e.trips}개를 걸었다.`, `Found each other's surname stones at Ppuri Park. Walked ${e.trips} paths.`] : null);
     on("fogDoodle", e => e.act === "reply" && e.replies === 1 ? ["🌫️", "버스 창에 그려 둔 낙서 옆에 누가 답을 그려 놓았다. 얼굴도 모르는 사람이랑 대화한 기분.", "Someone answered the doodle I left on the bus window. Like talking with a stranger I'll never see."] : null);
