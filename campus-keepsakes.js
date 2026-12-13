@@ -66,7 +66,7 @@
       const x = list().find(k => k.from === id); if (!x) return;
       S.seen[id] = 1; save();
       const it = K.bag?.ITEMS?.[x.item], name = it ? L(it.n[0], it.n[1]) : "";
-      setTimeout(() => K.toast?.(`${emo(id)} ${nm(id)}: ` + L(`"어, 이거 내가 준 ${jo(name, "이잖아", "잖아")}. 아직 갖고 있었구나."`, `"Hey, that's the ${name.toLowerCase()} I gave you. You still have it."`), true), 600);
+      setTimeout(() => K.toast?.(`${emo(id)} ${nm(id)}: ` + L(`"어, 이거 내가 준 ${jo(name, "이잖아", "잖아")}. 아직 갖고 있었구나."`, `"Hey, that's the ${name.toLowerCase().replace(/^(a|an|the) /, "")} I gave you. You still have it."`), true), 600);
       K.bonds?.add?.(id, 2, "keepsake");
       K.emit("keepsakeSeen", { id, item: x.item });
     });
