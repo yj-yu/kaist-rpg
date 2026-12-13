@@ -1,0 +1,47 @@
+// The merged district facade keeps one draw material while assigning a
+// physical response to masonry, coated metal, service metal and glazing.
+const assert=require("node:assert/strict");
+module.exports=async({browser,base})=>{
+  const errors=[];
+  async function inspect(gfx){
+    const page=await browser.newPage({viewport:{width:800,height:450}});
+    page.on("pageerror",e=>errors.push(e.message));
+    page.on("console",m=>{if(m.type()==="error")errors.push(m.text());});
+    try{
+      await page.addInitScript(()=>{
+        localStorage.setItem("kaist.worldLetter.v1","1");
+        const raf=requestAnimationFrame;
+        window.requestAnimationFrame=cb=>cb.name==="frame"?0:raf(cb);
+      });
+      await page.route("https://api.open-meteo.com/**",r=>r.fulfill({json:{current:{weather_code:0,temperature_2m:12}}}));
+      await page.goto(base+`?city=off&play=off&avatar=classic&server=off&gfx=${gfx}&still=1&area=eoeunroad`,{waitUntil:"commit"});
+      await page.waitForFunction(()=>window.__g?.scene.children.some(o=>o.name.startsWith("district-buildings-")),null,{timeout:180000});
+      return await page.evaluate(()=>{
+        const lods=__g.scene.children.filter(o=>o.name.startsWith("district-buildings-")&&o.isLOD);
+        const near=lods.map(o=>o.levels[0].object),materials=[...new Set(near.map(o=>o.material))];
+        const tiles=[...new Set(near.flatMap(o=>Array.from(o.geometry.attributes.tileId.array)))].sort((a,b)=>a-b);
+        return {tier:__g.tier,lods:lods.length,materials:materials.map(m=>({
+          standard:m.isMeshStandardMaterial,lambert:m.isMeshLambertMaterial,
+          key:m.customProgramCacheKey(),profile:m.userData.districtSurfaceProfile
+        })),tiles};
+      });
+    }finally{await page.close();}
+  }
+  const high=await inspect("high"),low=await inspect("low");
+  assert.equal(high.tier,"high");assert.equal(low.tier,"low");
+  assert(high.lods>4&&low.lods===high.lods,{high,low});
+  assert.equal(high.materials.length,1);assert.equal(low.materials.length,1);
+  assert(high.materials[0].standard&&!high.materials[0].lambert,high);
+  assert(low.materials[0].lambert&&!low.materials[0].standard,low);
+  assert.equal(high.materials[0].key,"district-facade-surfaces-v1-high");
+  assert.equal(low.materials[0].key,"district-facade-surfaces-v1-low");
+  assert.deepEqual(high.materials[0].profile,{
+    brick:[.92,0],stone:[.82,0],stucco:[.87,0],coatedMetal:[.48,.34],
+    garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0]
+  });
+  for(const tile of [17,22,26,36,40,41,43,52,53])
+    assert(high.tiles.includes(tile),JSON.stringify({tile,tiles:high.tiles}));
+  assert.deepEqual(high.tiles,low.tiles);
+  assert.deepEqual(errors,[]);
+  console.log({high,low});
+};
