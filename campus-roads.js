@@ -331,6 +331,11 @@
           float lip=1.-smoothstep(.0,.013+.35*footprint,abs(edgeDistance-.145));
           diffuseColor.rgb*=1.+detail*(lip*.11-joint*.46);
           diffuseColor.rgb*=1.-channel*(.07+.13*smoothstep(-.18,.22,aggregate.r+mottling));
+          // Small chips break the concrete lip where the two existing
+          // aggregate fields coincide. Keep the surveyed channel width.
+          float brokenLip=smoothstep(.18,.42,fleck.r-.32*aggregate.g+.35*mottling)
+            *(1.-smoothstep(.003,.024,abs(edgeDistance-.155)))*nearRoad;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.126,.115,.102),brokenLip*.52);
           // Irregular sediment at the estimated gutter seam. Keep paint,
           // intersections without a mapped edge and travel lanes intact.
           float residue=1.-smoothstep(.01,.068,abs(edgeDistance-.178+aggregate.g*.032));
@@ -385,6 +390,13 @@
           if(shoulder) diffuseColor.rgb=blue?vec3(.13,.36,.51):vec3(.345,.34,.337);
           float edge=1.-smoothstep(.055,.095,abs(u-halfLane));
           if(red||blue||promenade) diffuseColor.rgb=mix(diffuseColor.rgb,red?vec3(.59,.56,.52):vec3(.61,.435,.12),edge*.82);
+          // Estimated tracked-in fines at the shoulder. Use the street
+          // edge coordinate and existing noise, leaving paint unchanged.
+          if(red||blue||promenade){
+            float fines=(1.-smoothstep(.025,.31,abs(u-halfLane)+grit*.035))
+              *smoothstep(-.31,.24,mottling+fleck.g*.37)*fade;
+            diffuseColor.rgb*=1.-fines*(.065+.21*recess);
+          }
           // A light-catching bevel on one edge and dirt in the recess.
           // The strongest edge may be in shade. Taking max of signed
           // weights used to discard that shadow against the other axis.
