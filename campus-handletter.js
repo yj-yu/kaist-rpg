@@ -30,6 +30,7 @@
     invite: ["📨", ["먼저 놀자고 연락해 줘서 늘 고마워.", "Thanks for always being the one to reach out first."]],
     diary: ["📔", ["교환일기에 네가 쓴 글, 몇 번이나 다시 읽었어.", "I reread what you wrote in our exchange diary so many times."]],
     pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
+    citysong: ["🎧", ["요즘도 버스 문 열리는 소리 들으면 그 노래 생각나.", "Every time bus doors hiss open, I think of that song."]],
     friendrun: ["🏃", ["갑천에서 숨 차게 뛰던 새벽들, 덕분에 나도 좀 튼튼해진 것 같아.", "All those breathless dawns on the Gapcheon path. I think I got stronger too."]],
     popup: ["☕", ["팝업 카페 문 닫고 남은 음료로 건배하던 거, 내 올해 최고의 날이야.", "Toasting with leftover drinks after the pop-up cafe closed was my best day this year."]],
     knit: ["🧣", ["네가 목도리 두르고 웃던 얼굴, 그거 보려고 밤마다 뜬 거야.", "I knit every night just to see you smile wearing that scarf."]],

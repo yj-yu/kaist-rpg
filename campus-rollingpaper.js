@@ -16,6 +16,7 @@
     pottery: ["공방에서 흙 묻히고 웃던 날 자주 생각나. 네가 만든 그릇 아직 잘 쓰고 있어.", "I think about the muddy days at the studio. Still using the piece you made."],
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
+    citysong: ["버스 탈 때마다 녹음기 들어 준 거 알아. 그 노래 반은 네 거야.", "I know you held up that recorder on every ride. Half that song is yours."],
     friendrun: ["새벽에 같이 뛰어 준 거, 결승선에서 네 목소리 들은 거 잊지 못해.", "I won't forget you running with me at dawn, or hearing your voice at the finish line."],
     popup: ["내 팝업 카페 같이 열어 준 거, 그날 컵 아직도 써. 진짜 고마워.", "Thanks for opening my pop-up cafe with me. I still use the cup from that day."],
     knit: ["네가 떠 준 목도리, 올겨울 내내 하고 다녔어. 진짜 따뜻했어.", "I wore the scarf you knit all winter. It was so warm."],

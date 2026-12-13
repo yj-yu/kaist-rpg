@@ -87,6 +87,7 @@
     brush: { ev: "brush", pts: 10, ic: "🖌️", n: ["붓글씨 교실", "Calligraphy class"] },
     studio: { ev: "studioDone", pts: 20, ic: "🏺", n: ["공방 전시회", "Studio show"] },
     studyroom: { ev: "tutorDone", pts: 20, ic: "📐", n: ["공부방 수학 봉사", "Study-room tutoring"] },
+    citysong: { ev: "songLive", pts: 30, ic: "🎧", n: ["친구의 도시 노래", "A friend's city song"] },
     friendrun: { ev: "runRace", pts: 30, ic: "🏅", n: ["친구의 10km 도전", "A friend's 10K"] },
     popup: { ev: "popupOpen", pts: 30, ic: "☕", n: ["친구의 팝업 카페", "A friend's pop-up cafe"] },
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
