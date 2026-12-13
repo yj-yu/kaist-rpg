@@ -31,6 +31,11 @@
     stars: ["🔭", ["천문대", "the observatory"], ["오늘 밤 맑대. 신성동 천문대 가서 망원경 보자", "Clear skies tonight. Let's hit the Sinseong observatory telescopes"], ["어제 본 거 아직도 눈에 선해. 우주 넓다", "Still seeing it when I close my eyes. Space is big"], "doryong-sinseong"],
     taste: ["🍲", ["대전 맛집", "a Daejeon eatery"], ["오늘 대전 맛집 하나 도장 깨러 가자. 배 비워 와", "Let's knock out one Daejeon taste stamp today. Come hungry"], ["거기 또 가고 싶다. 국물 생각난다", "I want to go back. Still thinking about that broth"], "station-market"],
     skate: ["⛸️", ["빙상장", "the ice rink"], ["탄방 빙상장 갈래? 나 넘어지면 꼭 잡아 줘", "Ice rink in Tanbang? Promise you'll catch me if I fall"], ["엉덩이는 아픈데 또 가고 싶어", "My backside hurts, but I want to go again"], "dunsan-tanbang"],
+    zoo: ["🦒", ["동물원", "the zoo"], ["보문산 아래 동물원 갈래? 기린 먹이 주는 시간 맞춰서", "Zoo below Bomunsan? Let's time it for giraffe feeding"], ["다음엔 내가 좋아하는 코스로 짜 볼게", "Next time I'll plan the route around what I like"], "junggu-south"],
+    climb: ["🧗", ["클라이밍", "climbing"], ["관평 클라이밍장 가자. 베타 알려 줄게", "Climbing gym in Gwanpyeong? I'll give you beta"], ["팔이 아직 후들거려. 다음엔 한 등급 위로", "My arms are still shaking. One grade up next time"], "gwanpyeong-jeonmin"],
+    bath: ["♨️", ["목욕탕", "the bathhouse"], ["송촌 목욕탕 가서 등 밀어 줄래? 바나나우유 내가 살게", "Bathhouse in Songchon? Scrub my back and the banana milk's on me"], ["다음엔 사우나 오래 버티기 내기하자", "Next time, sauna endurance contest"], "daedeok-songchon"],
+    tea: ["🍵", ["찻집", "the tea house"], ["월평 찻집에서 차 우리는 거 해 볼래? 내가 손님 할게", "Want to try brewing at the Wolpyeong tea house? I'll be your guest"], ["네가 우린 차 또 마시고 싶어", "I want your tea again"], "wolpyeong-galma"],
+    lab: ["🔭", ["과학관", "the science museum"], ["도룡 과학관 가자. 헬륨 목소리 해 보고 싶어", "Science museum in Doryong? I want to try the helium voice thing"], ["도장 다 모을 때까지 또 가자", "Let's go back until we get all the stamps"], "doryong-sinseong"],
     bowl: ["🎳", ["볼링", "bowling"], ["용전 볼링장 한 게임 어때? 진 사람이 음료수", "A game at the Yongjeon bowling alley? Loser buys drinks"], ["네 공 휘는 거 어떻게 하는 거야. 다음에 알려 줘", "How do you make the ball curve like that? Teach me next time"], "yongjeon-gayang"],
     sled: ["🛷", ["눈썰매", "sledding"], ["대덕 눈썰매장 가자! 지는 사람이 어묵 사기", "Sled hill in Daedeok! Loser buys the fish cakes"], ["다음엔 내가 이긴다. 자세 연습해 올 거야", "I'm winning next time. I'll practice my posture"], "daedeok-songchon"],
     count: ["🎆", ["새해 카운트다운", "the New Year countdown"], ["올해 마지막 밤에 엑스포 다리에서 같이 새해 셀래?", "Want to count in the new year at the Expo bridge on the last night of the year?"], ["너랑 새해 맞아서 좋았다. 올해도 잘 부탁해", "Glad I rang in the new year with you. Take care of me this year too"], "doryong-sinseong"],
@@ -63,6 +68,11 @@
       if (K.arboretum && x >= 9 && x < 16 && (K.arboretum.blooming?.() || []).length) out.push("arbo");
       if (K.football && x >= 9 && x < 18 && (wd() === 0 || wd() === 6) && (K.clock?.calendar?.month ?? 5) >= 3 && (K.clock?.calendar?.month ?? 5) <= 11) out.push("soccer");
       if (K.skating && x >= 10 && x < 18) out.push("skate");
+      if (K.zooDay && x >= 10 && x < 16 && K.zooDay.state.day !== d()) out.push("zoo");
+      if (K.climbing && x >= 12 && x < 21 && K.climbing.state.day !== d()) out.push("climb");
+      if (K.bathHouse && x >= 6 && x < 18 && K.bathHouse.state.day !== d()) out.push("bath");
+      if (K.teaHouse && x >= 13 && x < 18 && K.teaHouse.state.day !== d()) out.push("tea");
+      if (K.scienceMuseum && x >= 10 && x < 16 && wd() !== 1 && K.scienceMuseum.state.day !== d()) out.push("lab");
       if (K.bowling && x >= 12 && x < 21 && K.bowling.state.day !== d()) out.push("bowl");
       if (K.camping?.season?.() && wd() === 6 && x >= 9 && x < 18) out.push("camp");
       if (K.sled?.season?.() && (wd() === 0 || wd() === 6) && x >= 10 && x < 16 && K.sled.state.day !== d()) out.push("sled");
@@ -105,6 +115,11 @@
     K.on("football", e => done("soccer", [e?.mate]));
     K.on("skate", e => done("skate", [e?.mate]));
     K.on("bowling", e => done("bowl", e?.ids || []));
+    K.on("zooDay", e => { if (e?.step === "done") done("zoo", [e.mate]); });
+    K.on("climb", e => done("climb", [e?.mate]));
+    K.on("bathHouse", e => done("bath", [e?.mate]));
+    K.on("teaHouse", e => done("tea", [e?.mate]));
+    K.on("museum", e => done("lab", [e?.mate]));
     K.on("campTrip", e => done("camp", e?.ids || []));
     K.on("sled", e => done("sled", e?.ids || []));
     K.on("hotpot", e => done("pot", e?.ids || []));
