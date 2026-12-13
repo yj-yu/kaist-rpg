@@ -402,6 +402,9 @@
     };
     const shade = (rgb, k) => [rgb[0] * k, rgb[1] * k, rgb[2] * k];
     const near = detail && !K.mobile;
+    // paintAtlas registers CELL indices. Populate them before encoding the first tile,
+    // regardless of which neighbourhood finishes downloading first.
+    const { material } = Kit.material(K);
     const CE = Kit.CELL;
 
     // 1층 실제 상호(shops)와 위층 실제 상호가 있는 층(upperShops: 건물 id → 층 번호 모음)
@@ -979,7 +982,6 @@
       }
     }
 
-    const { material } = Kit.material(K);
     const solids = out.finish(T, material, "daejeon-building-shells");
     if (solids) {
       solids.receiveShadow = detail && !!K.renderer?.shadowMap.enabled;
