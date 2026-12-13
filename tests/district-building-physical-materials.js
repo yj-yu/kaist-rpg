@@ -29,12 +29,20 @@ module.exports=async({browser,base})=>{
           return {count:ranges.length,contiguous:ranges[0][0]===0&&ranges.at(-1)[1]===mesh.geometry.index.count&&
             ranges.every((r,i)=>!i||ranges[i-1][1]===r[0]),aligned};
         });
+        const signSurfaces=signs.map(mesh=>{
+          const a=mesh.geometry.attributes.signFace;
+          return {standard:mesh.material.isMeshStandardMaterial,basic:mesh.material.isMeshBasicMaterial,
+            key:mesh.material.customProgramCacheKey(),profile:mesh.material.userData.districtSignSurfaceProfile,
+            bytes:a?.array.BYTES_PER_ELEMENT||0,normalized:a?.normalized||false,
+            front:a?Array.from(a.array).filter(v=>v===255).length:0,
+            casing:a?Array.from(a.array).filter(v=>v===0).length:0};
+        });
         const tiles=[...new Set(near.flatMap(o=>Array.from(o.geometry.attributes.tileId.array)))].sort((a,b)=>a-b);
         return {tier:__g.tier,lods:lods.length,materials:materials.map(m=>({
           standard:m.isMeshStandardMaterial,lambert:m.isMeshLambertMaterial,
           key:m.customProgramCacheKey(),profile:m.userData.districtSurfaceProfile
         })),tiles,signPages:signs.length,signShells:signs.reduce((n,m)=>n+m.userData.signShells,0),
-          signTriangles:signs.reduce((n,m)=>n+m.geometry.index.count/3,0),signRanges};
+          signTriangles:signs.reduce((n,m)=>n+m.geometry.index.count/3,0),signRanges,signSurfaces};
       });
     }finally{await page.close();}
   }
@@ -59,6 +67,12 @@ module.exports=async({browser,base})=>{
   assert(low.signTriangles<high.signTriangles,{high,low});
   assert(high.signRanges.every(r=>r.count>0&&r.contiguous&&r.aligned),high);
   assert(low.signRanges.every(r=>r.count>0&&r.contiguous&&r.aligned),low);
+  assert(high.signSurfaces.every(s=>s.standard&&!s.basic&&s.key==="district-sign-surfaces-v1"&&
+    s.bytes===1&&s.normalized&&s.front>0&&s.casing>0),high);
+  assert(high.signSurfaces.every(s=>JSON.stringify(s.profile)===JSON.stringify({
+    front:[.61,0],case:[.79,.08],frontEmissive:true,caseEmissive:false})),high);
+  assert(low.signSurfaces.every(s=>!s.standard&&s.basic&&s.bytes===0&&!s.normalized&&
+    s.front===0&&s.casing===0),low);
   assert.deepEqual(errors,[]);
   console.log({high,low});
 };
