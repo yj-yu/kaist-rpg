@@ -1438,6 +1438,17 @@
         // and cable route below the left windows from the frontage review.
         ledge(e,0,e.len,4.41,.1,.27,'#323237');
         e.quad(0,e.len,3.318,3.37,.217,'#4e4848','metal');
+        // Inferred bottom rail, corner folds and recessed entry head.
+        // Avoid the lettering and leave the full transom visible.
+        const soffit=(u,d)=>e.at(U(u),3.315,d);
+        c.face([soffit(.05,.025),soffit(4.35,.025),soffit(4.35,.22),soffit(.05,.22)],'#353034','metal');
+        e.quad(...span(.05,4.35),3.299,3.32,.223,'#978e82','metal');
+        for(const u of [.69,3.71]){
+          const edge=(y,d)=>e.at(U(u),y,d);
+          c.face([edge(.11,.025),edge(.11,.105),edge(3.31,.105),edge(3.31,.025)],'#302e33','metal');
+          e.quad(...span(u-.036,u+.036),.11,3.31,.106,'#655c55','metal');
+          e.quad(...span(u-.025,u-.009),.11,3.31,.11,'#a09a91','metal');
+        }
         for(const edge of [.05,4.35])
           e.quad(...span(edge-.023,edge+.023),3.37,4.41,.217,'#544f50','metal');
         for(const ends of returns){
@@ -1888,6 +1899,17 @@
         for(const u of [a,b])
           e.c.face([e.at(u,3.31,.03),e.at(u,3.1,.74),e.at(u,3.02,.74),e.at(u,3.02,.03)],'#aa9983','paint');
         e.quad(a,b,3.021,3.041,.744,'#79695a','metal');
+        // Brick reveal below the round badge. Tie each exposed end of
+        // the steel header to the existing jamb, with a darker underside.
+        const header=(u,y,d)=>e.at(U(u),y,d);
+        e.c.face([header(.1,3.34,.305),header(5.18,3.34,.305),
+          header(5.18,3.34,.05),header(.1,3.34,.05)],'#3b3433','metal');
+        e.quad(...span(.08,5.21),3.347,3.377,.326,'#94867b','metal');
+        for(const u of [.22,1.29,4.72,5.08]){
+          e.quad(...span(u-.053,u+.053),3.382,3.514,.33,'#453e3e','metal');
+          for(const y of [3.399,3.467])
+            e.quad(...span(u-.016,u+.016),y,y+.03,.335,'#a6988a','metal');
+        }
         e.quad(...span(1.22,4.73),.84,.913,-.195,'#514e4b','metal');
         e.quad(...span(1.22,4.73),.896,.918,-.186,'#b1a99e','metal');
         for(const u of [2.39,3.56])
