@@ -254,6 +254,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    printRush: { ev: "printRush", ok: e => e?.step === "done" && !e.late, pts: 1, ic: "🖨️", n: ["마감 직전 인쇄", "Last-minute printing"] },
     baekiljang: { ev: "baekiljang", pts: 3, ic: "✍️", n: ["시민 백일장", "Citizens' writing contest"] },
     gyeryong: { ev: "gyeryong", ok: e => e?.seen >= 2, pts: 3, ic: "🍁", n: ["계룡산 단풍 산행", "Gyeryongsan foliage hike"] },
     coldCheck: { ev: "coldCheck", ok: e => e?.id, pts: 2, ic: "🧤", n: ["한파 날 이웃 안부", "Cold-day neighbor check"] },
