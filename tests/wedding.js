@@ -9,10 +9,10 @@ module.exports = async ({ browser, base, out }) => {
     KRPG.closeCard?.(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.wallet.earn(200000, "t");
     const id = KRPG.specials.list()[6].id; KRPG.specials.state.met[id] = 1; while (KRPG.bonds.level(id) < 3) KRPG.bonds.add(id, 3, "t");
     const before = KRPG.wedding.scene(0);
-    const day = KRPG.wedding.offer(id), wd = KRPG.clock.calendar.weekday, dd = KRPG.clock.day;
-    KRPG.wedding.open(); return { id, s0: KRPG.bonds.score(id), w0: KRPG.wallet.balance(), day, dd, wd, before, mate: KRPG.wedding.state.mate };
+    const day = KRPG.wedding.offer(id), wd = KRPG.clock.calendar.weekday, dd = KRPG.clock.day; const plan = (KRPG.planner?.day?.(day - dd) || []).some(x => x.ic === "💐");
+    KRPG.wedding.open(); return { id, s0: KRPG.bonds.score(id), w0: KRPG.wallet.balance(), day, dd, wd, before, plan, mate: KRPG.wedding.state.mate };
   });
-  if (f.mate !== f.id || f.before !== null || f.day - f.dd <= 5 || (f.wd + f.day - f.dd) % 7 !== 6) throw Error("offer " + JSON.stringify(f));
+  if (f.mate !== f.id || !f.plan || f.before !== null || f.day - f.dd <= 5 || (f.wd + f.day - f.dd) % 7 !== 6) throw Error("offer " + JSON.stringify(f));
   await page.click('#wedding button[data-outfit="0"]');
   await page.click('#wedding button[data-gift="2"]');
   await page.waitForSelector("#wedding button[data-scene]");

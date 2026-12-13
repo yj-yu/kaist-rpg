@@ -56,6 +56,11 @@
       if (K.halloween && c.month === 10 && c.date === 31) out.push({ ic: "🎃", t: L("핼러윈 분장 밤, 장영신 학생회관 18~23시", "Halloween costume night, Student Center 18:00-23:00"), h: 18 });
       if (K.hangeul && c.month === 10 && c.date === 9) out.push({ ic: "🔤", t: L("한글날 우리말 겨루기, 도서관 9~18시", "Hangeul Day word contest, library 9:00-18:00"), h: 9 });
       if (K.sticks && c.month === 11 && c.date === 11) out.push({ ic: "🥢", t: L("막대과자와 가래떡의 날", "Stick snack day"), h: 0 });
+      if (K.cityTour && (c.weekday === 0 || c.weekday === 6) && K.cityTour.state.day !== d) out.push({ ic: "🚌", t: L("시티투어 버스, 대전역 9~11시 출발", "City Tour bus, departs Daejeon Station 9:00-11:00"), h: 9 });
+      { const w = K.wedding?.state; if (w?.mate && !w.done && w.day === d) out.push({ ic: "💐", t: L(`${nm(w.mate)}의 사촌 형 결혼식, 둔산 11~14시`, `${nm(w.mate)}'s cousin's wedding, Dunsan 11:00-14:00`), h: 11 }); }
+      { const r = K.friendRace?.state; if (r?.step === "run" && r.day + 3 === d) out.push({ ic: "⚖️", t: L("동아리 회장 투표, 장영신 학생회관 18~21시", "Club president vote, Student Center 18:00-21:00"), h: 18 }); }
+      { const x = K.exhibit?.state?.show; if (x && x.day === d) out.push({ ic: "🖼️", t: L("내 사진전 여는 날, 원도심 14~18시", "My photo show opening, downtown 14:00-18:00"), h: 14 }); }
+      { const sp = K.stopPetition?.state; if (sp?.step === "wait" && sp.buildDay === d) out.push({ ic: "🪑", t: L("정류장 의자 놓이는 날", "Bus stop bench goes in"), h: 0 }); }
       if (K.newYear && c.month === 1 && c.date <= 3) out.push({ ic: "🌅", t: L("새해 첫 해돋이, 계족산 쪽 5~8시", "First sunrise of the year, Gyejoksan 5:00-8:00"), h: 5 });
       { const F = K.familyShop?.state?.cur; if (F && d >= F.from && d <= F.to) out.push({ ic: "🏪", t: L(`${K.specials?.info?.(F.id)?.name || F.id}네 가게 돕기 10~17시`, `Help at ${K.specials?.info?.(F.id)?.name || F.id}'s family shop 10:00-17:00`), h: 10 }); }
       { const V = K.docent?.state; if (V?.ch === 3 && V.tourDay === d) out.push({ ic: "🖼️", t: L("미술관 도슨트의 날, 둔산 14~17시", "Museum docent day, Dunsan 14:00-17:00"), h: 14 }); }
