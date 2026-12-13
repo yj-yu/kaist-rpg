@@ -127,6 +127,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("coldCheck", () => ["🧤", "한파 경보 날 동네 이웃께 핫팩을 건네고 안부를 여쭸다.", "Gave a neighbor a hand warmer on a bitter cold day."]);
     on("heatCheck", () => ["🧊", "폭염 경보 날 동네 이웃께 생수를 갖다 드렸다.", "Brought cold water to a neighbor during a heat wave."]);
     on("sejongTrip", e => e.seen >= 3 ? ["🚌", "BRT 타고 세종에 다녀왔다. 호수, 책, 옥상정원까지 다 봤다.", "Took the BRT to Sejong. Saw the lake, the library, and the rooftop garden."] : null);
     on("jangtae", e => e.told ? ["🌲", "장태산 출렁다리를 발맞춰 건넜다. 내려오는 길에 친구가 높은 데 무섭다고 털어놨다.", "Crossed the Jangtaesan bridge in step. On the way down my friend admitted heights scare them."] : e.score >= 3 ? ["🌲", "장태산 메타세쿼이아 숲을 걸었다. 옷에 숲 냄새가 뱄다.", "Walked the Jangtaesan metasequoia forest. My clothes smelled of trees."] : null);

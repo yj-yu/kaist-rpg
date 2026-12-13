@@ -76,6 +76,7 @@
       if (K.booksDown && d % 28 === 22) out.push({ ic: "📚", t: L("학기 책 정리, 후배에게 물려주기(25일째까지)", "Sort this term's books and pass them down (through day 25)"), h: 12 });
       if (K.sugang && d % 28 === 26) out.push({ ic: "🖱️", t: L("다음 학기 수강신청 열림(27일째까지)", "Registration for next term opens (through day 27)"), h: 10 });
       if (K.typhoon && k <= 3 && K.typhoon.isDay(d)) out.push({ ic: "🌀", t: L("태풍 예보, 창문 단속", "Typhoon forecast. Secure windows"), h: 7 });
+      if (K.cold && k <= 3) { const g = K.cold.grade(d); if (g >= 1) out.push({ ic: K.cold.GRADES[g][0], t: L(`${K.cold.GRADES[g][1][0]} 예보, 핫팩 챙기기`, `${K.cold.GRADES[g][1][1]} forecast. Pack hand warmers`), h: 7 }); }
       if (K.heat && k <= 3) { const g = K.heat.grade(d); if (g >= 1) out.push({ ic: K.heat.GRADES[g][0], t: L(`${K.heat.GRADES[g][1][0]} 예보, 생수 챙기기`, `${K.heat.GRADES[g][1][1]} forecast. Pack water`), h: 11 }); }
       if (K.dust && k <= 3) { const g = K.dust.grade(d); if (g >= 2) out.push({ ic: K.dust.GRADES[g][0], t: L(`미세먼지 ${K.dust.GRADES[g][1][0]} 예보, 마스크 챙기기`, `Fine dust forecast: ${K.dust.GRADES[g][1][1].toLowerCase()}. Pack a mask`), h: 7 }); }
       { const rc = K.routeContest?.state; if (rc && rc.open >= 0 && rc.sent < 0 && rc.open + 14 === d) out.push({ ic: "🗺️", t: L("버스 노선 공모전 마감", "Bus route contest deadline"), h: 0 }); if (rc && rc.sent >= 0 && !rc.prize && rc.sent + 7 === d) out.push({ ic: "🗺️", t: L("노선 공모전 결과 발표", "Route contest results"), h: 0 }); }

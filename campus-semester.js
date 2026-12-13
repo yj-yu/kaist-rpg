@@ -254,6 +254,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    coldCheck: { ev: "coldCheck", ok: e => e?.id, pts: 2, ic: "🧤", n: ["한파 날 이웃 안부", "Cold-day neighbor check"] },
     fireDrill: { ev: "fireDrill", ok: e => e?.step === "done" && e.sec <= 90, pts: 2, ic: "🚨", n: ["화재 대피 훈련", "Fire drill"] },
     santa: { ev: "santa", ok: e => e?.step === "deliver", pts: 5, ic: "🎅", n: ["산타 대행 봉사", "Stand-in Santa"] },
     twentyQ: { ev: "twentyQ", ok: e => e?.step === "win", pts: 2, ic: "❓", n: ["문자 스무고개", "Twenty questions by text"] },
