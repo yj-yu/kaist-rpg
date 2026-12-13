@@ -127,3 +127,39 @@ test('dense windows split once without losing panes or duplicating facade draws'
   }
   assert.equal(unique.size,1028);
 });
+
+test('sign sheets cluster nearby shops and restore the range for the next camera',()=>{
+  const labels=[];
+  const document={createElement:()=>({getContext:()=>({
+    measureText:()=>({width:520}),fillText:t=>labels.push(t),fillRect(){}
+  })})};
+  const spec={style:'stone',custom:true,detail(c){
+    c.face([[-1,0,0],[1,0,0],[1,3,0],[-1,3,0]],'#eee','paint');
+    for(let j=0;j<8;j++)c.sign('text'+j,0,1+j*.2,0,2,.18);
+  }};
+  const window={THREE:T,KAIST_REALISM:{test:{'osm:1':spec}}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../campus-realism.js'),'utf8'),{window,document});
+  const sector=window.KaistCampusFacades({scene:new T.Scene(),renderer:{shadowMap:{enabled:false}},
+    tier:'low',hAt:()=>0,onFrame:()=>{}});
+  // Each sheet fits 17 rows. Alternate east and west in the input.
+  for(const x of [-300,300,-290,290,-280,280]){
+    sector.add({osm:1,c:[x,10],h:5,fl:1},[[x-3,7],[x+3,7],[x+3,13],[x-3,13]],0,[]);
+  }
+  const sheets=sector.finish().filter(m=>m.name==='campus-signs');
+  assert.equal(sheets.length,3);
+  assert.equal(labels.length,48);
+  for(const [i,s] of labels.entries())assert.equal(s,'text'+(i%8));
+  assert.equal(sheets.reduce((n,m)=>n+m.geometry.index.count,0),48*6);
+  const camera=new T.OrthographicCamera(-25,25,10,-10,.1,100);
+  for(const x of [-290,290,-290]){
+    camera.position.set(x,2,50);camera.updateMatrixWorld();
+    let count=0;
+    for(const m of sheets){
+      m.onBeforeRender(null,null,camera);
+      if(m.geometry.drawRange.count)count++;
+      m.onAfterRender();
+      assert.equal(m.geometry.drawRange.count,Infinity);
+    }
+    assert.equal(count,2);
+  }
+});
