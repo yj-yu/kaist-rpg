@@ -144,6 +144,7 @@
     ["nextdoor", "u", ["좋은 이웃", "Good Neighbor"], ["옆방 다온의 곡이 입선하도록 곁에 있어 주기", "Stand by Daon next door until their piece places"], "nextDoorWin", 1],
     ["cellist", "u", ["맨 앞줄 관객", "Front-Row Fan"], ["지하철 첼로 그 사람의 첫 연주회를 맨 앞줄에서 보기", "Watch the subway cellist's first concert from the front row"], "cellistWent", 1],
     ["bikefix", "u", ["캠퍼스 자전거 의사", "Campus Bike Doctor"], ["자전거 스무 대 고치기", "Fix twenty bikes"], "bikeFixed", 20],
+    ["clawgame", "u", ["인형 수집가", "Plush Collector"], ["유성 인형뽑기에서 인형 여섯 가지 다 모으기", "Collect all six plushies from the Yuseong claw machines"], "clawKinds", 6],
     ["bathhouse", "u", ["개운 만점", "Perfectly Refreshed"], ["동네 목욕탕에서 개운함 90 넘기기", "Reach 90 refreshment at the bathhouse"], "bathBest", 90],
     ["teahouse", "u", ["찻잔 장인", "Master of the Cup"], ["월평 찻집에서 세 잔 모두 향긋하게 우리기", "Brew three perfect cups at the Wolpyeong tea house"], "teaPerfect", 1],
     ["museum6", "u", ["과학관 탐구왕", "Museum Explorer"], ["도룡 과학관 전시 도장 여섯 다 모으기", "Collect all six exhibit stamps at the Doryong science museum"], "museumStamps", 6],
@@ -442,6 +443,7 @@
     K.on("nextDoor", e => { if (e?.done && e.warm >= 3) bump("nextDoorWin"); });
     K.on("cellist", e => { if (e?.done && e.went) bump("cellistWent"); });
     K.on("bikeFix", e => setMax("bikeFixed", e?.total || 0));
+    K.on("clawGame", e => setMax("clawKinds", e?.kinds || 0));
     K.on("bathHouse", e => setMax("bathBest", e?.fresh || 0));
     K.on("teaHouse", e => { if (e?.perfect) bump("teaPerfect"); });
     K.on("museum", e => setMax("museumStamps", e?.stamps || 0));
