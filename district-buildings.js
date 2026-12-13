@@ -500,7 +500,12 @@ window.KaistDistrictBuildings = function(K) {
       const id=style==="tower"?(end?faces.end:faces.balcony):style==="utility"?faces.plain:
         style==="civic"?(hall&&front?faces.glass:faces.civic):len<2?faces.plain:brick?faces.brick:faces.stone;
       quad(bucket.far,at(0,base),at(len,base),at(len,eave),at(0,eave),id,survey?(survey.wallTint??wallColors[survey.wall]):tint,bays,floors);
-      face(0,len,base,ground,0,faces.plain,"#aaa59c");
+      // A hillside plinth may expose more than a storey below the uphill
+      // datum. Keep its coursing continuous across split entrance edges.
+      const plinth=style==="civic" && b.door && ground-base>1.6;
+      if(plinth)face(0,len,base,ground,0,skin.stone,"#c8c3b9",len/3.2,(ground-base)/3.2,
+        ((a[0]-b.door[0])*tx+(a[1]-b.door[1])*tz)/3.2);
+      else face(0,len,base,ground,0,faces.plain,"#aaa59c");
       function panel(s,y,w,h,text,bg,fg,depth=.16){
         signs.push({where:at(s,y,depth),tx,tz,w,h,text,bg,fg});
       }
@@ -881,15 +886,47 @@ window.KaistDistrictBuildings = function(K) {
       }
       if(!front)return;
       const mapped=b.door?Math.max(0,Math.min(len,(b.door[0]-a[0])*tx+(b.door[1]-a[1])*tz)):len/2;
-      const dw=Math.min(style==="civic"?2.3:1.25,len*.7);
+      // A mapped entrance node often splits a straight wall at the jamb
+      // centre. A short first segment alone used to suppress the whole door.
+      const civic=style==="civic",next=p[(i+2)%p.length];
+      const sx=next[0]-c[0],sz=next[1]-c[1],run=sx*tx+sz*tz;
+      const joined=b.door && len-mapped<.03 && Math.hypot(b.door[0]-c[0],b.door[1]-c[1])<.03 &&
+        run>.65 && Math.abs(sx*nx+sz*nz)<run*.05;
+      const dw=Math.min(civic?2.3:1.25,joined?2*(Math.min(mapped,run)-.17):len*.7);
       const doorPercent=100*(1-mapped/len);
       const inParking=survey?.parking?.some(([lo,hi])=>doorPercent>=lo && doorPercent<=hi);
       const inDisplay=stores?.some(([lo,hi])=>doorPercent>=lo && doorPercent<=hi);
-      if(len>=1.35 && !inParking && !inDisplay && !shop){
+      if((joined?dw>=.84:len>=1.35) && !inParking && !inDisplay && !shop){
         const door=at(mapped,ground,.06),sill=Math.min(eave-1,K.roadAt?.(door[0]+nx,door[2]+nz)?.surfaceY??K.hAt(door[0]+nx,door[2]+nz));
         const doorTop=sill+Math.min(2.35,height*.8);
         framedWindow(mapped-dw/2,mapped+dw/2,sill,doorTop,room.lobby,1,"#e9e7dd");
-        face(mapped+.19,mapped+.23,sill+.8,sill+1.12,.135,faces.plain,"#bebfb5");
+        if(joined){
+          // Estimated aluminium reveals, kick plates and a roofed transom.
+          // Use the existing terrain sill, never the uphill floor height.
+          const l=mapped-dw/2,r=mapped+dw/2;
+          const rise=civic?Math.max(0,Math.min(.52,eave-doorTop-.32)):0;
+          const head=doorTop+rise;
+          if(rise>.09){
+            face(l,r,doorTop,head,.085,faces.glass,"#889ba0");
+            face(l,r,doorTop-.025,doorTop+.05,.145,faces.plain,"#cccac4");
+          }
+          for(const x of [l-.055,r+.055])
+            trim(x-.055,x+.055,sill-.08,head,.01,.195,"#b9b6ac");
+          trim(l-.11,r+.11,head,head+.105,.01,.205,"#dad6ca");
+          face(l,r,sill+.015,sill+.15,.13,faces.plain,"#92938c");
+          for(const u of (civic?[-.12,.12]:[.23])){
+            const x=mapped+u;
+            face(x-.036,x+.036,sill+.75,sill+1.36,.141,faces.plain,"#515454");
+            trim(x-.018,x+.018,sill+.78,sill+1.33,.14,.205,"#e3dfd4");
+          }
+          if(civic){
+            trim(l-.14,r+.14,head+.105,head+.235,0,.96,"#888b86");
+            face(l-.14,r+.14,head+.105,head+.142,.968,faces.plain,"#494c48");
+            for(const x of [l,r])
+              quad(bucket,at(x,head-.27,.195),at(x,head+.105,.85),
+                at(x,head+.105,.76),at(x,head-.22,.195),faces.plain,"#676a66");
+          }
+        }else face(mapped+.19,mapped+.23,sill+.8,sill+1.12,.135,faces.plain,"#bebfb5");
       }
       if((office||hall) && len>5){
         const width=Math.min(len-1,office?14:19),mid=len/2,cy=ground+Math.min(height*.72,3.8);

@@ -194,3 +194,28 @@ test('district clipping keeps partial index runs, transforms and the full shadow
     }
   }
 });
+
+test('a mapped door splits a straight wall without losing its opening on short edges',()=>{
+  const pen=new Proxy({}, {get:()=>()=>pen});
+  const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
+  const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
+  vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {add,chunk,room};'),env);
+  function lobby(p,style,door){
+    const api=env.window.KaistDistrictBuildings({T:window.THREE,hAt:()=>1.25,
+      renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
+    api.add({c:[4,2],osm:15,district:1,front:0,door,style,fl:3,n:""},p,[],.4,6,16);
+    const {pos,tile}=api.chunk(4,2);
+    assert(pos.every(Number.isFinite));
+    return tile.flatMap((t,i)=>t===api.room.lobby?[pos.slice(i*3,i*3+3)]:[]);
+  }
+  const p=[[0,0],[.9,0],[8,.03],[8,5],[0,5]];
+  const door=lobby(p,'housing',p[1]);
+  assert.equal(door.length,4);
+  assert.equal(Math.min(...door.map(v=>v[1])),1.25);
+  assert(Math.abs((door[0][0]+door[1][0])/2-.9)<1e-6);
+  assert.equal(lobby(p,'housing',undefined).length,0);
+  assert.equal(lobby([[0,0],[.9,0],[.9,5],[0,5]],'housing',p[1]).length,0);
+  const civic=lobby([[0,0],[1.3,0],[4,0],[4,5],[0,5]],'civic',[1.3,0]);
+  assert.equal(civic.length,4);
+  assert(civic[1][0]-civic[0][0]>2);
+});
