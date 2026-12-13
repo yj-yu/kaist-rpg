@@ -59,6 +59,7 @@
       if (K.memorialDay && ((c.month === 3 && c.date === 1) || (c.month === 8 && c.date === 15))) out.push({ ic: "🇰🇷", t: c.month === 3 ? L("삼일절, 기숙사 창문에 태극기", "Independence Movement Day: flag in the dorm window") : L("광복절, 기숙사 창문에 태극기", "Liberation Day: flag in the dorm window"), h: 6 });
       if (K.memorialDay && c.month === 6 && c.date === 6) out.push({ ic: "🕯️", t: L("현충일, 오전 10시 사이렌 묵념", "Memorial Day: siren and silence at 10:00"), h: 10 });
       if (K.chores && c.weekday === 0) { const wk = Math.floor(d / 7); if (K.chores.state.week !== wk) out.push({ ic: "🧹", t: L("이번 주 방 청소 나누기(기숙사)", "Split this week's cleaning (dorm)"), h: 0 }); }
+      if (K.candyDay && c.month === 3 && c.date === 14) out.push({ ic: "🍬", t: L("사탕 나누는 날", "Candy day"), h: 0 });
       if (K.sticks && c.month === 11 && c.date === 11) out.push({ ic: "🥢", t: L("막대과자와 가래떡의 날", "Stick snack day"), h: 0 });
       if (K.cityTour && (c.weekday === 0 || c.weekday === 6) && K.cityTour.state.day !== d) out.push({ ic: "🚌", t: L("시티투어 버스, 대전역 9~11시 출발", "City Tour bus, departs Daejeon Station 9:00-11:00"), h: 9 });
       { const J = K.juniorDay; if (J) for (const id in J.state.plan) if (J.state.plan[id] === d && !J.state.done[id] && J.EVENTS[id]) { const E = J.EVENTS[id]; out.push({ ic: "🎟️", t: P(E[3]).replace(/^\S+ /, "") + L(` ${E[1]}~${E[2]}시`, ` ${E[1]}:00-${E[2]}:00`), h: E[1] }); } }

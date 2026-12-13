@@ -120,6 +120,7 @@
     on("lend", e => e.act === "return" && e.how === "wait" ? ["🤲", "빌려준 걸 재촉하지 않고 기다렸더니, 친구가 미안하다며 먼저 돌려줬다. 기다린 보람이 있었다.", "I didn't chase my friend about what they borrowed. They came back on their own, apologizing. Worth the wait."] : null);
     on("routeContest", e => e.step === "result" ? (e.prize === "grand" ? ["🗺️", "내가 짠 버스 노선이 공모전 대상을 받았다. 이제 진짜 버스가 그 길로 달린다.", "My bus route won the city contest. A real bus will run it now."] : ["🗺️", "버스 노선 공모전에 상을 받았다. 심사평에 \"타 본 사람의 노선\"이라고 쓰여 있었다.", "Got an award in the bus route contest. The judges called it \"a route by someone who rides.\""]) : null);
     on("yearParty", e => e.missed ? null : ["🥂", `송년회 총무를 했다. ${e.n}명이 왔다.`, `Hosted the year-end party. ${e.n} came.`]);
+    on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
     on("heatCheck", () => ["🧊", "폭염 경보 날 동네 이웃께 생수를 갖다 드렸다.", "Brought cold water to a neighbor during a heat wave."]);
     on("sejongTrip", e => e.seen >= 3 ? ["🚌", "BRT 타고 세종에 다녀왔다. 호수, 책, 옥상정원까지 다 봤다.", "Took the BRT to Sejong. Saw the lake, the library, and the rooftop garden."] : null);
     on("jangtae", e => e.told ? ["🌲", "장태산 출렁다리를 발맞춰 건넜다. 내려오는 길에 친구가 높은 데 무섭다고 털어놨다.", "Crossed the Jangtaesan bridge in step. On the way down my friend admitted heights scare them."] : e.score >= 3 ? ["🌲", "장태산 메타세쿼이아 숲을 걸었다. 옷에 숲 냄새가 뱄다.", "Walked the Jangtaesan metasequoia forest. My clothes smelled of trees."] : null);

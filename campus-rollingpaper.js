@@ -100,6 +100,7 @@
     observatory: ["천문대에서 같이 본 별 기억나? 너 초점 진짜 잘 맞추더라.", "Remember the stars at the observatory? You're great with that focus knob."],
     hoodMeet: ["우리 동네에서 너 마주칠 때마다 반가웠어. 단골집 또 가자.", "Always happy to bump into you in my neighborhood. Let's hit my spot again."],
     dongji: ["동지에 사 준 팥죽 진짜 따뜻했어. 새알심 세던 거 생각난다.", "That solstice porridge was so warming. I still remember us counting rice balls."],
+    candy: ["3월에 받은 사탕 꾸러미, 그때 우리 아직 어색했는데 고마웠어.", "That candy pack in March, back when we barely knew each other. It meant a lot."],
     sticks: ["11월 11일에 준 간식 아직 하나 남겨 뒀어. 아까워서.", "I still have one of those Nov 11 snacks. Too precious to eat."],
     handletter: ["네 손편지 책상 앞에 붙여 놨어. 시험 기간마다 읽어.", "Your letter is taped above my desk. I read it every exam period."],
     busfriend: ["버스에서 마주쳤을 때 같이 걸어 줘서 고마워. 그날 기분 꿀꿀했는데 나아졌어.", "Thanks for walking with me when we ran into each other on the bus. I was feeling down that day."],
