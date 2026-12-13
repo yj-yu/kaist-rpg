@@ -55,6 +55,8 @@
         if (!e.acts.length) list.append(el("p", null, L("아직 함께한 일이 없어요.", "Nothing together yet.")));
         parts.push(list);
         const pet = K.friendPet?.state, pn = pet?.id === id ? K.friendPet?.NAMES?.[pet.name] : null; if (pn) parts.push(el("p", "sub", L(`🐈 같이 고른 고양이: ${pn[0]}`, `🐈 The cat we picked: ${pn[1]}`)));
+        const dreams = [[K.popupCafe?.state, "☕", ["하루 팝업 카페", "One-day pop-up cafe"]], [K.friendRun?.state, "🏅", ["10km 도전", "10K challenge"]], [K.citySong?.state, "🎧", ["도시 노래", "City song"]]];
+        for (const [st, ic, nmx] of dreams) if (st?.id === id && st.step > 0) parts.push(el("p", "sub", L(`${ic} 같이 이룬 꿈: ${nmx[0]}${st.done ? "" : " (진행 중)"}`, `${ic} A dream we chased: ${nmx[1]}${st.done ? "" : " (in progress)"}`)));
         const hl = K.handLetter?.state; if (hl?.sent?.[id] != null) parts.push(el("p", "sub", L(`✉️ 마지막 손편지: ${cal(hl.sent[id])}`, `✉️ Last letter: ${cal(hl.sent[id])}`)));
       }
       const r = el("div", "row"); if (id) r.append(btn(L("뒤로", "Back"), () => open())); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
