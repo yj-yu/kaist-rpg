@@ -58,6 +58,7 @@
     podcast: ["우리 팟캐스트 청취자 1번은 사실 우리 엄마야. 그래도 계속하자.", "Our podcast's first listener is actually my mom. Let's keep going anyway."],
     plant: ["네가 준 화분 아직 살아 있어. 나 원래 화분 다 죽이는 사람인데.", "The plant you gave me is still alive. I usually kill every plant."],
     summer: ["열대야에 갑천 둑에 누워 한 이야기, 아직 아무한테도 안 했어.", "What we talked about lying on the Gapcheon bank that hot night. I haven't told anyone."],
+    roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
     seehome: ["늦은 밤에 우리 동네까지 같이 와 준 거 안 잊을게.", "I won't forget you riding all the way to my neighborhood that night."],
     wakecall: ["시험날 아침에 깨워 줘서 고마워. 그 목소리가 알람보다 셌어.", "Thanks for the exam-morning call. Your voice beat any alarm."],
