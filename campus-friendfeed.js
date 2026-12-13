@@ -84,6 +84,7 @@
     ON("newYearSun", e => e.ids, () => "새해 첫 해 같이 봄. 소원 빌어 줬는데 딱 맞았다", () => "Watched the first sunrise of the year together. They wished for exactly the right thing", "🌅"),
     ON("hoodParty", e => e.ids, () => "친구 따라 동네 잔치 감. 할머니들이 계속 밥 더 주심", () => "Tagged along to a block party. The grandmas kept refilling my plate", "🏮"),
     ON("muralDone", e => e.ids, () => "골목 벽화 칠하러 감. 옷에 노란 물감 묻었는데 기분 좋음", () => "Helped paint an alley mural. Yellow paint on my clothes, zero regrets", "🎨"),
+    ON("suneung", e => e.ids, () => "새벽 6시에 수능 응원 다녀옴. 내 수능보다 더 떨렸다", () => "Went to cheer on exam-day test takers at 6 a.m. More nervous than my own exam", "📣"),
     ON("petAdopt", e => e.id, () => "오늘부터 집사. 같이 골라 준 친구 고마워", () => "Officially a cat parent today. Thanks to the friend who helped me choose", "🐈"),
     ON("weekendMeetup", e => e.ids, () => "단톡방 투표로 정한 주말 모임, 이번엔 진짜 모였다", () => "The weekend plan from the group poll actually happened this time", "🗳️"),
     ON("missYouKept", e => e.kept ? e.id : null, () => "오랜만에 만나서 밥 먹음. 역시 얘랑은 할 말이 끝이 없다", () => "Finally caught up over a meal. We never run out of things to say", "🍚"),

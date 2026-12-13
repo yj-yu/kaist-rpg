@@ -138,6 +138,7 @@
     ["mural1", "u", ["골목 화가", "Alley Painter"], ["언덕 골목 벽화를 주민들과 다시 칠하기", "Repaint the hillside alley mural with the neighbors"], "muralDone", 1],
     ["otter1", "u", ["수달 지킴이", "Otter Keeper"], ["갑천 수달 가족을 세고 산책로 조명을 바꾸기", "Count the Gapcheon otter family and change the path lights"], "otterSaved", 1],
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
+    ["suneung1", "c", ["수능 응원단", "Exam-Day Cheer Squad"], ["수능 날 아침 고등학교 앞에서 수험생 응원하기", "Cheer on test takers outside a high school on exam morning"], "suneung", 1],
     ["catmatch", "u", ["고양이 중매쟁이", "Cat Matchmaker"], ["친구 성격에 딱 맞는 고양이를 함께 고르기", "Help a friend pick the cat that fits them perfectly"], "petMatch", 1],
     ["firstbus5", "u", ["첫차 단골", "First-Bus Regular"], ["새벽 첫차에서 서로 다른 장면 다섯 보기", "See five different scenes on the dawn first bus"], "firstBusSeen", 5],
     ["wallet3", "u", ["지갑 탐정", "Wallet Detective"], ["버스에서 주운 지갑을 단서로 주인 동네까지 찾아가 세 번 돌려주기", "Track down the owners of three wallets found on buses using the clues"], "walletSelf", 3],
@@ -348,6 +349,7 @@
     K.on("concertDone", () => bump("concertDone"));
     K.on("docentDone", () => bump("docentDone"));
     K.on("parentsDay", () => bump("parentsDay"));
+    K.on("suneung", () => bump("suneung"));
     K.on("petAdopt", e => { if (e?.match) bump("petMatch"); });
     K.on("firstBus", e => setMax("firstBusSeen", e?.n || 0));
     K.on("walletReturned", e => { if (e?.how === "self") bump("walletSelf"); });
