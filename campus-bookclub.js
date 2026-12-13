@@ -136,7 +136,7 @@
     });
     (K.goalHooks = K.goalHooks || []).push(() => {
       if (!S.n && !K.books?.state?.total) return null;
-      const k = nextMeet(); if (k == null) return null; const b = book();
+      const k = nextMeet(); if (k == null || k > 3) return null; const b = book();
       if (k === 0 && mins() < 1020) return { urgent: mins() >= 780, ic: "📖", color: "#c8a46e", t: L("독서 모임", "Book club"), m: L(`노은 책방 14~17시${b ? `, 『${P(b.n)}』` : ""}`, `Noeun bookshop 14:00-17:00${b ? `, "${P(b.n)}"` : ""}`), go: () => open() };
       return { later: true, ic: "📖", color: "#c8a46e", t: L("독서 모임", "Book club"), m: L(`${k}일 뒤 토요일${b ? `, 『${P(b.n)}』 ${K.books?.state?.done?.[b.id] ? "다 읽음" : "읽기"}` : ""}`, `Saturday in ${k} day(s)${b ? `, "${P(b.n)}" ${K.books?.state?.done?.[b.id] ? "read" : "to read"}` : ""}`), go: () => open() };
     });

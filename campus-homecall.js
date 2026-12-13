@@ -20,6 +20,7 @@
     ["chores", ["chores"], () => true, ["룸메이트랑 방 청소 나눠서 했어", "Split the room cleaning with my roommate"], ["\"집에선 안 하던 걸. 룸메이트한테 잘해.\"", "\"You never did that at home. Be nice to your roommate.\""]],
     ["sibling", ["siblingVisit"], e => !e?.missed, ["지우 데리고 대전 구경시켜 줬어", "Showed Jiwoo around Daejeon"], ["\"걔가 집에 와서 하루 종일 네 얘기만 하더라.\"", "\"Jiwoo came home and talked about you all day.\""]],
     ["tutor", ["siblingTutor"], e => e?.ok, ["지우 숙제 봐 줬어", "Helped Jiwoo with homework"], ["\"그래서 걔가 요즘 수학 시간에 안 잔대. 고맙다.\"", "\"So that's why Jiwoo stays awake in math now. Thank you.\""]],
+    ["dormmove", ["dormMove"], e => e?.step === "done", ["기숙사 방 옮겼어", "Moved dorm rooms"], ["\"새 방은 볕 잘 들어? 이불 한 번 털어서 깔아.\"", "\"Does the new room get sun? Shake out the duvet before you lay it.\""]],
     ["ticket", ["ticketing"], e => e?.step === "show", ["친구랑 공연 보고 왔어", "Went to a concert with a friend"], ["\"재밌었겠다. 그래도 귀 조심해, 스피커 앞에 서지 말고.\"", "\"Sounds fun. Mind your ears, don't stand by the speakers.\""]],
     ["petsit", ["petSit"], e => e?.step === "visit", ["친구 고양이 밥 주러 다녔어", "Fed a friend's cat"], ["\"남의 집 열쇠 맡는 건 믿는다는 뜻이야. 잘했네.\"", "\"Holding someone's house key means they trust you. Good on you.\""]],
     ["bookclub", ["bookClub"], e => e?.step === "meet", ["동네 독서 모임 나갔어", "Went to a neighborhood book club"], ["\"책 읽는 친구들 사귀었구나. 엄마도 다 읽으면 그 책 좀 보내 줘.\"", "\"Making friends who read, good. Send me that book when you're done.\""]],
