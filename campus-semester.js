@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    billiards: { ev: "billiards", pts: 1, ic: "🎱", n: ["노은 당구장", "Noeun billiards"] },
     citytour: { ev: "cityTour", ok: e => e?.stops >= 2, pts: 2, ic: "🚌", n: ["대전 시티투어", "Daejeon City Tour"] },
     wedding: { ev: "wedding", ok: e => e?.went, pts: 3, ic: "💐", n: ["친구 사촌 결혼식", "Friend's cousin's wedding"] },
     nextdoor: { ev: "nextDoor", ok: e => e?.done, pts: 3, ic: "🚪", n: ["옆방 이야기", "Next door story"] },
