@@ -30,6 +30,7 @@
     invite: ["📨", ["먼저 놀자고 연락해 줘서 늘 고마워.", "Thanks for always being the one to reach out first."]],
     diary: ["📔", ["교환일기에 네가 쓴 글, 몇 번이나 다시 읽었어.", "I reread what you wrote in our exchange diary so many times."]],
     pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
+    friendday: ["🎉", ["기념일에 네가 먼저 축하해 줘서 하루 종일 기분 좋았어.", "You celebrating our anniversary made my whole day."]],
     outfit: ["👗", ["탈의실 커튼 열 때마다 네 표정 보고 웃었던 거 생각나.", "I remember laughing at your face every time the fitting-room curtain opened."]],
     endline: ["🎲", ["종점에서 둘이 '여기가 끝이야?' 하던 거 생각나.", "I still think of us at the last stop going, 'This is the end?'"]],
     citysong: ["🎧", ["요즘도 버스 문 열리는 소리 들으면 그 노래 생각나.", "Every time bus doors hiss open, I think of that song."]],

@@ -87,6 +87,7 @@
     brush: { ev: "brush", pts: 10, ic: "🖌️", n: ["붓글씨 교실", "Calligraphy class"] },
     studio: { ev: "studioDone", pts: 20, ic: "🏺", n: ["공방 전시회", "Studio show"] },
     studyroom: { ev: "tutorDone", pts: 20, ic: "📐", n: ["공부방 수학 봉사", "Study-room tutoring"] },
+    friendday: { ev: "friendDay", pts: 5, ic: "🎉", n: ["우정 기념일", "Friendship anniversary"] },
     outfit: { ev: "outfitHelp", pts: 5, ic: "👗", n: ["친구 옷 골라 주기", "Outfit help"] },
     endline: { ev: "endLine", pts: 10, ic: "🎲", n: ["종점 여행", "End-of-the-line trip"] },
     yearcards: { ev: "yearCard", pts: 5, ic: "🎍", n: ["연말 이웃 인사", "Year-end cards"] },
