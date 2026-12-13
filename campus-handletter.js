@@ -62,6 +62,7 @@
     satpass: ["🛰️", ["패스 시각 알려 주면 꼭 나가서 봐 주는 사람, 너 하나야.", "You're the only one who actually goes out to look when I tell you the pass time."]],
     meteor: ["☄️", ["별똥별 지나갈 때마다 네가 \"봤어?\" 하고 물어보던 거, 그게 더 기억나.", "What I remember most is you asking \"did you see it?\" every time one flew by."]],
     bucket: ["🎓", ["보문산 아침 공기, 다리 위 야경, 칼국수 국물. 졸업 선물로 받은 대전이야.", "Bomunsan morning air, the bridge at night, that broth. Daejeon was my graduation present."]],
+    tea: ["🍵", ["네가 우려 준 차, 그 향이 아직 생각나. 다음엔 내가 우려 볼게.", "I still remember the tea you brewed for me. Next time I'll brew one."]],
     museum: ["🔭", ["과학관에서 진자 앞에 한참 서 있던 거, 그날 설명 다 기억나.", "Standing at that pendulum forever at the museum, I still remember everything you explained."]],
     djbooth: ["🎙️", ["라디오에서 내 신청곡 틀어 준 밤, 이어폰 끼고 혼자 웃었어.", "The night you played my request on the radio, I grinned alone with my earbuds in."]],
     meetplan: ["📆", ["다들 바쁜데 셋 다 되는 시간 찾아 준 거, 너 아니면 못 만났을 거야.", "You found a time when all of us were free. We'd never have met otherwise."]],

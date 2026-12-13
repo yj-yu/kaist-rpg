@@ -49,6 +49,7 @@
     satpass: ["위성 지나갈 때마다 밖에서 봐 줘서, 관제실이 덜 외로웠어.", "You watched from outside every time the satellite passed, so the control room felt less lonely."],
     meteor: ["돗자리 펴고 같이 별똥별 센 밤, 내 소원 중 하나는 너랑 관련 있어.", "That night we counted shooting stars on a mat, one of my wishes was about you."],
     bucket: ["칠 년 동안 못 해 본 걸 너랑 다 해 봤어. 졸업해도 대전 오면 연락할게.", "I did everything I missed in seven years with you. I'll call whenever I'm back in Daejeon."],
+    tea: ["찻집에서 나를 손님으로 불러 준 거 좋았어. 차 맛도 좋았고.", "Loved being your guest at the tea house. The tea was great too."],
     museum: ["과학관에서 퀴즈 다 맞히던 너, 옆에서 보는데 웃겼어.", "Watching you ace every museum quiz was hilarious."],
     djbooth: ["수요일 밤 라디오에서 내 신청곡 나온 거, 아직 녹음해 뒀어.", "I still have the recording of my request on your Wednesday night show."],
     meetplan: ["단톡방 약속은 늘 네가 잡아 줬지. 덕분에 주말이 덜 심심했어.", "You always set up our weekend plans. Weekends were way less boring thanks to you."],

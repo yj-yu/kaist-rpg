@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["teahouse", "u", ["찻잔 장인", "Master of the Cup"], ["월평 찻집에서 세 잔 모두 향긋하게 우리기", "Brew three perfect cups at the Wolpyeong tea house"], "teaPerfect", 1],
     ["museum6", "u", ["과학관 탐구왕", "Museum Explorer"], ["도룡 과학관 전시 도장 여섯 다 모으기", "Collect all six exhibit stamps at the Doryong science museum"], "museumStamps", 6],
     ["djbooth", "u", ["수요일 밤의 목소리", "Voice of Wednesday Night"], ["밤 라디오를 청취자 80명 넘게 진행하기", "Host a night radio show with over 80 listeners"], "djBest", 80],
     ["homecoming", "u", ["명절엔 집으로", "Home for the Holidays"], ["귀성 버스로 명절에 집에 다녀오기 두 번", "Ride the holiday bus home twice"], "homeTrips", 2],
@@ -434,6 +435,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("teaHouse", e => { if (e?.perfect) bump("teaPerfect"); });
     K.on("museum", e => setMax("museumStamps", e?.stamps || 0));
     K.on("djShow", e => setMax("djBest", e?.listeners || 0));
     K.on("homecoming", e => { if (e?.step === "home") bump("homeTrips"); });
