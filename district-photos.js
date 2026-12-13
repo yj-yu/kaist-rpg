@@ -99,14 +99,41 @@
     const bays=primary?22:26,unit=w/bays,mid=w/2;
     const samples=primary?[[46,4,96,42],[257,4,304,42],[419,4,465,42],[675,4,727,42]]:
       [[246,15,305,59],[491,15,552,59],[554,15,614,59],[679,15,739,59]];
+    // Opening boundaries in the same 800-unit rectification. The two
+    // sources have different window heights and brick spandrel depths.
+    // Hidden classrooms still repeat donors. Recess depth is inferred.
+    const apertures=primary?[[47,89,15,39],[260,301,16,39],[422,462,16,39],[678,718,16,39]]:
+      [[258,304,24,47],[503,549,24,47],[565,612,24,47],[689,735,24,47]];
     const storey=h/4;
     for(let i=0;i<bays;i++){
       const a=i*unit,b=a+unit;
       for(let j=0;j<4;j++){
-        const src=samples[(i*3+j)%samples.length];
+        const k=(i*3+j)%samples.length;
+        const [x0,y0,x1,y1]=samples[k];
         const row=primary?38:44;
-        const offset=(i+j)%3===1 && (primary?i%4===1:i%4===2)?row:0;
-        panel(a,b,j*storey,(j+1)*storey,.22,[src[0],src[1]+offset,src[2],src[3]+offset]);
+        // The lower-left donor contains foliage at the primary school
+        // and sports netting at the middle school. Choose by donor index,
+        // since the donor also changes with the storey.
+        const clearBelow=k===1||k===3;
+        const offset=(i+j)%3===1 && clearBelow?row:0;
+        const [l,r,t,s]=apertures[k],bottom=j*storey,top=(j+1)*storey;
+        const left=a+(l-x0)*unit/(x1-x0),right=a+(r-x0)*unit/(x1-x0);
+        const head=top-storey*(t-y0)/(y1-y0),sill=top-storey*(s-y0)/(y1-y0);
+        const front=.22,recess=primary?.109:.087;
+        // Keep the surrounding photograph at its original scale and
+        // inset just the glass. No coincident backing under the opening.
+        panel(a,b,head,top,front,[x0,y0+offset,x1,t+offset]);
+        panel(a,b,bottom,sill,front,[x0,s+offset,x1,y1+offset]);
+        panel(a,left,sill,head,front,[x0,t+offset,l,s+offset]);
+        panel(right,b,sill,head,front,[r,t+offset,x1,s+offset]);
+        panel(left,right,sill,head,recess,[l,t+offset,r,s+offset]);
+        for(const [u,px] of [[left,l],[right,r-1]])
+          quad([at(u,sill,recess),at(u,sill,front),at(u,head,front),at(u,head,recess)],
+            [px,t+offset,px+1,s+offset]);
+        for(const [level,py,depth] of [[head,t,front],[sill,s-1,.293]])
+          quad([at(left,level,recess),at(right,level,recess),at(right,level,depth),at(left,level,depth)],
+            [l,py+offset,r,py+1+offset]);
+        panel(left,right,sill-.054,sill,.293,[l,s+offset,r,s+offset+1]);
       }
       if(i%2===0)panel(a,a+.24,0,h,.37,primary?[199,16,204,45]:[298,7,303,60],.2);
     }
@@ -225,7 +252,17 @@
       panel(w*.522,w*.54,y,y+.076,.37,tile(4,.08,.4,.24,.47),.035);
     panel(w*.514,w*.533,2.52,5.25,.49,tile(5),.33);
     panel(w*.519,w*.535,1.9,2.25,.16,tile(7),.04);
-    for(const [a,b] of [[.57,.67],[.83,.895]])panel(a*w,b*w,.28,2.64,.012,tile(3));
+    // Tile 3 contains a wide foreground occlusion across x=668..697.
+    // Keep the two visible panes, omit the obstruction on both units,
+    // and use an estimated aluminium meeting stile between them.
+    for(const [a,b] of [[.57,.67],[.83,.895]]){
+      const l=a*w,r=b*w,mid=l+(r-l)*.377;
+      panel(l,mid-.035,.28,2.64,.012,[603,2,665,198]);
+      panel(mid+.035,r,.28,2.64,.012,[699,2,797,198]);
+      panel(mid-.035,mid+.035,.28,2.64,.103,[783,3,788,190],.012);
+      panel(l,r,.246,.31,.124,[701,190,778,196],.012);
+      panel(l,r,.923,.975,.086,[702,135,779,139],.012);
+    }
   }
   const specs=[
     ["9bfacb73-8d92-4d0e-8243-5a5785a61205","daehak",3,2,14.4,512,daehak],
