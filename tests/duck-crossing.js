@@ -5,7 +5,7 @@ module.exports = async ({browser, base}) => {
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   try {
-    await page.goto(base + "?gfx=mid&lang=en");
+    await page.goto(base + "?gfx=mid&lang=en&daily=0");
     await page.locator("#c-close").click({timeout: 90000});
     await page.evaluate(async () => {
       const K = __g;

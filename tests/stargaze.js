@@ -10,7 +10,7 @@ module.exports = async ({browser, base, out}) => {
     page.on("pageerror", e => errors.push(e.message));
     try {
       await page.addInitScript(() => localStorage.setItem("kaist.worldLetter.v1","1"));
-      await page.goto(base+"?gfx=low&avatar=classic&play=off&lang=ko",{waitUntil:"commit"});
+      await page.goto(base+"?gfx=low&avatar=classic&play=off&lang=ko&daily=0",{waitUntil:"commit"});
       await page.waitForFunction(() => window.__g?.stargaze?.site(), null, {timeout:120000});
       await page.evaluate(() => {
         const K=__g,s=K.stargaze.site();
