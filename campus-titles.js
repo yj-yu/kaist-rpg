@@ -86,6 +86,7 @@
     ["brally1", "u", ["환승의 달인", "Transfer Master"], ["대중교통 랠리 금메달", "Win a transit rally gold medal"], "busRallyGold", 1],
     ["grad1", "r", ["KAIST 졸업생", "KAIST Alumni"], ["졸업 요건을 모두 채우고 졸업하기", "Meet every requirement and graduate"], "graduate", 1],
     ["city1", "u", ["대전 길잡이", "Daejeon Guide"], ["시내 여행자에게 길 10번 맞게 알려 주기", "Give 10 travelers the right directions"], "cityAskOk", 10],
+    ["lift1", "u", ["엘리베이터 길잡이", "Elevator Guide"], ["역에서 엘리베이터 출구 5번 맞게 알려 주기", "Point 5 people to the right elevator exit"], "liftWayOk", 5],
     ["ball1", "u", ["승리 요정", "Lucky Charm"], ["야구 직관 승리 3번", "See your home team win 3 times"], "baseballWin", 3],
     ["cat1", "u", ["캠퍼스 집사", "Campus Cat Butler"], ["단짝냥 3마리", "Become best friends with 3 cats"], "catBest", 3],
     ["surprise1", "u", ["파티 플래너", "Party Planner"], ["들키지 않고 깜짝 파티 두 번", "Pull off two surprise parties undetected"], "surpriseClean", 2],
@@ -407,6 +408,7 @@
     K.on("urpPoster", () => bump("urpPoster"));
     K.on("graduate", () => bump("graduate"));
     K.on("cityAsk", e => { if (e?.ok) bump("cityAskOk"); });
+    K.on("liftWay", e => { if (e?.ok) bump("liftWayOk"); });
     K.on("baseball", e => { if (e?.win) bump("baseballWin"); });
     K.on("catLevel", e => { if (e?.lv === 4) bump("catBest"); });
     K.on("surpriseParty", e => { if (!e?.caught) bump("surpriseClean"); });

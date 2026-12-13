@@ -58,6 +58,7 @@
       const tsj = K.tashu?.state; if (tsj?.n) out.push(["🚲", L("타슈", "Tashu bikes"), L(`${tsj.n}번, ${tsj.km}km, 길 ${Object.keys(tsj.routes).length}개`, `${tsj.n} rides, ${tsj.km} km, ${Object.keys(tsj.routes).length} routes`), null]);
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
+      const lwj = K.liftWay?.state; if (lwj?.n) out.push(["🛗", L("엘리베이터 출구 안내", "Elevator exits"), `${lwj.ok}/${lwj.n}`, null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
       const rdyj = K.rainyDay?.state; if (rdyj?.sm) out.push(["⛄", L("오리연못 눈사람", "Duck pond snowmen"), L(`${rdyj.sm}개`, `${rdyj.sm} built`), null]);
       const hldj = K.holidays?.state; if (hldj?.n) out.push(["🎉", L("기념일", "Holidays"), L(`${hldj.n}번 함께 보냄`, `${hldj.n} spent together`), null]);
