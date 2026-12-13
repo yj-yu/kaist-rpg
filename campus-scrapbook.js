@@ -101,6 +101,7 @@
     on("letterReply", e => e.liked ? ["✉️", "손편지를 받은 친구가 울 뻔했다고 했다. 쓰길 잘했다.", "The friend who got my letter said they almost cried. Glad I wrote it."] : null);
     on("heritageDone", e => ["🏛️", "원도심 근대 건물 다섯 곳을 걸어서 다 둘러봤다. 도청 앞 계단에서 한참 앉아 있었다.", "Walked to all five historic downtown buildings. Sat on the old provincial office steps for a long while."]);
     on("busFriend", e => e.how === "music" && e.liked ? ["🎧", "버스에서 만난 친구와 이어폰 한쪽씩 나눠 들었다. 그 노래가 내 플레이리스트에 들어왔다.", "Shared earbuds with a friend I ran into on the bus. That song is in my playlist now."] : null);
+    on("umbrellaWalk", e => e.step === "done" ? ["☂️", e.dry ? "비 오는 날 친구와 우산을 같이 썼다. 둘 다 하나도 안 젖었다." : "비 오는 날 친구와 우산을 같이 썼다. 친구 어깨가 조금 젖었다.", e.dry ? "Shared an umbrella with a friend in the rain. Neither of us got wet." : "Shared an umbrella with a friend in the rain. Their shoulder got a little wet."] : null);
     on("lostShift", e => e.step === "done" ? ["🧺", `분실물 창구 하루 당번. 다섯 사람 중 ${e.hits}명을 제대로 판단했다.`, `A day on the lost-and-found counter. Judged ${e.hits} of five visitors right.`] : null);
     on("gooseTalk", e => e.step === "done" ? ["🪿", `거위 통역사에게 거위말을 배웠다. 상황 넷 중 ${e.hits}개 통과.`, `Learned goose-speak from the interpreter. Passed ${e.hits} of four scenes.`] : null);
     on("returnSlip", e => e.step === "done" ? ["📮", `반납함 지기와 책 속 물건 넷 중 ${e.hits}개의 주인을 찾았다.`, `With the book drop keeper, found owners for ${e.hits} of four things left in books.`] : null);

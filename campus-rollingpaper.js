@@ -17,6 +17,7 @@
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
     friendday: ["우리 기념일 챙겨 준 거, 나 진짜 감동했어.", "I was so touched you remembered our anniversary."],
+    umbrellawalk: ["비 오는 날마다 그 우산 생각나. 네 쪽으로 기울어 있던 거.", "Every rainy day I think of that umbrella. How it leaned toward me."],
     lostshift: ["열쇠 복사본 잘 갖고 있지? 그 상자, 이제 우리 둘 거야.", "Still have the key copy? That box belongs to both of us now."],
     goosetalk: ["거위말 할 줄 아는 사람이 나 말고 생겼어. 이제 거위들이 둘을 같이 불러.", "Someone besides me speaks goose now. The geese call us both."],
     returnslip: ["반납함 열 때마다 이제 혼자가 아니야. 네가 같이 단서를 읽어 줬으니까.", "Every time I open the book drop I'm not alone anymore. You read the clues with me."],

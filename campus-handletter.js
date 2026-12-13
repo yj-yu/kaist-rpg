@@ -30,6 +30,7 @@
     invite: ["📨", ["먼저 놀자고 연락해 줘서 늘 고마워.", "Thanks for always being the one to reach out first."]],
     diary: ["📔", ["교환일기에 네가 쓴 글, 몇 번이나 다시 읽었어.", "I reread what you wrote in our exchange diary so many times."]],
     pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
+    umbrellawalk: ["☂️", ["비 오던 날 데리러 와 줘서 고마워. 네 어깨만 젖어 있던 거 다 봤어.", "Thanks for coming to get me in the rain. I saw only your shoulder was wet."]],
     lostshift: ["🧺", ["창구에 둘이 앉아 있던 날, 나도 어디 속하는 사람이 된 것 같았어.", "The day we sat at the counter together, I felt like I belonged somewhere too."]],
     goosetalk: ["🪿", ["거위들이 너를 부르는 말, 이제 너도 알지? 꽉꽉 꾹.", "Now you know what the geese call you, right? Honk-honk hoonk."]],
     returnslip: ["📮", ["영수증 하나로 새벽의 공대생을 알아본 너, 나보다 사서 같았어.", "You spotted the dawn engineer from one receipt. You were more of a librarian than me."]],
