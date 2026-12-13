@@ -41,8 +41,13 @@ module.exports=async({browser,base})=>{
       // groups at the ends of sectors. Do not depend on the grouping size.
       const T=k.T, camera=new T.PerspectiveCamera(58,16/9,.1,230);
       const m=new T.Matrix4(),box=new T.Box3(),frustum=new T.Frustum();
-      const sectors=[],shells=[];
+      const sectors=[],shells=[],plants=[];
+      k.scene.updateMatrixWorld(true);
+      let trimmedPlants=0;
       k.scene.traverse(o=>{
+        if(o.isInstancedMesh && o.parent.isLOD &&
+            (o.name.startsWith("terrain-tree-") || o.parent.name.startsWith("roadside-") || o.name.startsWith("district-twigs-")))
+          plants.push(o);
         if(o.isMesh && o.name.startsWith("campus-walls-") && Number.isFinite(o.geometry.drawRange.count))
           shells.push(o);
         if(o.isInstancedMesh && o.name.startsWith("campus-windows-"))sectors.push(o);
@@ -56,6 +61,20 @@ module.exports=async({browser,base})=>{
         camera.lookAt(x+Math.sin(angle),camera.position.y+Math.tan(Math.PI/90),z-Math.cos(angle));
         camera.updateMatrixWorld();
         frustum.setFromProjectionMatrix(m.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+        for(const o of plants){
+          if(!frustum.intersectsObject(o))continue;
+          const total=o.count;
+          o.onBeforeRender(k.renderer,k.scene,camera);
+          const end=o.count;
+          o.onAfterRender();
+          if(o.count!==total || end>total || end<0)throw Error("Tree batch count");
+          for(let i=end;i<total;i++){
+            o.getMatrixAt(i,m);
+            box.copy(o.geometry.boundingBox).applyMatrix4(m.premultiply(o.matrixWorld));
+            if(frustum.intersectsBox(box))throw Error("Missing visible tree "+[x,z,o.name,i]);
+          }
+          trimmedPlants+=total-end;
+        }
         for(const o of shells){
           if(!frustum.intersectsObject(o))continue;
           const g=o.geometry,full=g.drawRange.count;
@@ -89,7 +108,7 @@ module.exports=async({browser,base})=>{
       }
       const placed=boards.filter(b=>b.estimatedFor!=null);
       return {
-        extraIndexBytes,nearDraws,farDraws,clipped,partial,roads:Object.keys(roads).length,points:samples.length,
+        trimmedPlants,extraIndexBytes,nearDraws,farDraws,clipped,partial,roads:Object.keys(roads).length,points:samples.length,
         inside:samples.filter(([x,z])=>k.buildingAt(x,z)).length,
         buildings:[0,1].map(id=>k.buildings.filter(o=>o.b.district===id).length),
         counts:[poles,boards,bikes,mirrors,pots,bags,tables].map(group=>group.length),
@@ -99,6 +118,7 @@ module.exports=async({browser,base})=>{
     });
     console.log(JSON.stringify(result));
     assert.deepEqual(errors,[]);
+    assert(result.trimmedPlants>0);
     assert(result.nearDraws>0 && result.farDraws>0 && result.extraIndexBytes>0);
     assert(result.partial>0 && result.clipped>0);
     assert(result.roads>=30 && result.points>=341);

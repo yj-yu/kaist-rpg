@@ -1,6 +1,47 @@
 /* OSM 가로수 열과 생울타리. 차로나 건물 안에 나무가 생기지 않게 보행면을 함께 검사한다. */
 (() => {
   "use strict";
+  // Trees in each sector share a static instance buffer. A sector sphere
+  // often intersects the camera even when every trunk is behind it.
+  // Only shorten the suffix. Restore the full list for shadows and picking.
+  function trimFoliage(T,near,far) {
+    const count=near.count;
+    if(!count)return;
+    const clip=new T.Matrix4(),frustum=new T.Frustum(),box=new T.Box3();
+    const local=new T.Box3();
+    for(const mesh of far?[near,far]:[near]){
+      const g=mesh.geometry;
+      if(!g.boundingBox)g.computeBoundingBox();
+      local.union(g.boundingBox);
+    }
+    // Include both LODs in one conservative bound. Never modify shared
+    // instance matrices or colours when switching between cameras.
+    const bounds=new Float32Array(count*6);
+    for(let i=0;i<count;i++){
+      near.getMatrixAt(i,clip);
+      box.copy(local).applyMatrix4(clip).expandByScalar(.02);
+      box.min.toArray(bounds,i*6);
+      box.max.toArray(bounds,i*6+3);
+    }
+    function trim(renderer,scene,camera){
+      clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(this.matrixWorld);
+      frustum.setFromProjectionMatrix(clip);
+      let n=count;
+      while(n){
+        const j=(n-1)*6;
+        box.min.fromArray(bounds,j);
+        box.max.fromArray(bounds,j+3);
+        if(frustum.intersectsBox(box))break;
+        n--;
+      }
+      this.count=n;
+    }
+    function restore(){this.count=count;}
+    for(const mesh of far?[near,far]:[near]){
+      mesh.onBeforeRender=trim;
+      mesh.onAfterRender=restore;
+    }
+  }
   function leafMaterial(K) {
     const T = K.T,
       size = 256,
@@ -346,6 +387,7 @@
           spray.name="district-twigs-"+key;
           spray.receiveShadow=shade;
           spray.computeBoundingSphere();
+          trimFoliage(T,spray);
           const lod=new T.LOD();
           lod.position.copy(spray.boundingSphere.center);
           spray.position.copy(lod.position).negate();
@@ -380,6 +422,7 @@
         lod.position.copy(mesh.boundingSphere.center);
         mesh.position.copy(lod.position).negate();
         far.position.copy(mesh.position);
+        trimFoliage(T,mesh,far);
         lod.addLevel(mesh, 0);
         lod.addLevel(far, mesh.boundingSphere.radius + fullDetailDistance, 0.12);
         tree.add(lod);
@@ -699,6 +742,7 @@
         lod.position.copy(mesh.boundingSphere.center);
         mesh.position.copy(lod.position).negate();far.position.copy(mesh.position);
         mesh.castShadow=mesh.receiveShadow=far.castShadow=far.receiveShadow=K.renderer.shadowMap.enabled;
+        trimFoliage(T,mesh,far);
         lod.addLevel(mesh,0);lod.addLevel(far,mesh.boundingSphere.radius+(K.tier==="high"?165:85),.1);
         K.scene.add(lod);
       }
