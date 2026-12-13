@@ -164,3 +164,9 @@ road와 index는 district-road-survey.js의 도로명과 0부터 시작하는 �
 `node tools/streetview/overlap.cjs --estimate --indirect`로 추가 후보를 찾고, 원본이 있으면 `node tools/streetview/overlap.cjs --review data/raw --indirect`로 대조한다. 기존 직접 시점 쌍을 우선 유지한다. 기존 쌍이 없는 대상에 한해 두 이웃 촬영의 교집합을 같은 거리와 면적 기준으로 검사한다. `indirect: true`인 행은 `firstSourceOsm`과 `sourceOsm`이 양쪽 출처다. 대상 건물의 촬영 실적이나 사진 평가 표본에 합산하지 않는다. 불일치 영역은 사람이 확인해야 하며 원본, 정면화 결과, 게임 재질에 자동으로 반영되지 않는다.
 
 `node tools/streetview/overlap.cjs --review data/raw --indirect --align`은 검토할 두 사진에서 동일한 외벽 교집합만 같은 크기로 정면화한다. 각 원본 폴더의 `private-review/overlap/<격자 경계>/<촬영 이름>/`에 비공개 미리보기와 메타데이터를 둔다. 두 원본의 해시와 카메라별 원근 변환을 유지한다. 한 축이 16픽셀 미만이면 생성하지 않는다. 기존 결과와 충돌하거나 원본이 바뀌면 덮어쓰지 않고 `check-source`로 기록한다. 결과는 미승인 상태로 유지하며 저장소에 올리지 않는다.
+
+### 세 시점으로 가림 후보 구분
+
+`node tools/streetview/overlap.cjs --estimate --indirect --third`는 기존 두 시점을 그대로 두고 각각에서 2m 이상 떨어진 세 번째 시점을 찾는다. 대상 중심 45m 이내에서 세 사진의 공통 범위가 40×40 격자 중 최소 80칸, 각 축 4칸 이상이어야 한다.
+
+`node tools/streetview/overlap.cjs --review data/raw --indirect --third --align`은 원본이 있을 때 세 시점의 같은 부분을 각 원본 폴더 아래 private-review/three-views에 정면화한다. 파노라마 ID, 위치, 원본 해시 중 하나라도 중복되면 독립된 세 시점으로 쓰지 않는다. 각 사진 쌍의 공통 영역에서 노출 차이를 보정한 RGB 차이를 계산한다. 두 시점이 일치하고 남은 한 장만 두 장 모두와 다르면 해당 사진의 suspectByView에 기록한다. 그 밖의 불일치는 ambiguous에 따로 센다. 가림, 조명, 반사, 시차를 수동 검토하기 위한 단서이며 자동으로 사진을 합치거나 평가에서 제외하지 않는다.

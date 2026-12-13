@@ -1,5 +1,5 @@
-// Independent occlusion-review hints only. No crops, masks or game metrics
-// are written. A changed shop, shadow or misregistration can also disagree.
+// Independent occlusion-review hints. Optional private crops do not affect
+// scoring. A changed shop, shadow or misregistration can also disagree.
 const fs=require('node:fs');
 const {execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
@@ -62,31 +62,37 @@ function compare(target,{a,b,count}){
   const left=read(a.source.jpg),right=read(b.source.jpg);
   if(left.sha===right.sha)throw Error('duplicate photo');
   const A=colours(a.job,target,left.rgb),B=colours(b.job,target,right.rgb);
+  const suspect=disagreement(A,B,count);
+  return {sourceHashes:[left.sha,right.sha],suspectCells:suspect.length,spans:spansFor(suspect)};
+}
+function disagreement(A,B,count){
   const diff=[];
   for(const [i,p] of A)if(B.has(i))diff.push([i,p.map((v,c)=>v-B.get(i)[c])]);
   if(diff.length!==count)throw Error('incomplete overlap');
   // Estimate only a global exposure offset. Never compensate the photos
   // themselves or feed this diagnostic back into paired-views scoring.
   const median=[0,1,2].map(c=>diff.map(([,d])=>d[c]).sort((a,b)=>a-b)[Math.floor(count/2)]);
-  const suspect=diff.filter(([,d])=>d.reduce((s,v,c)=>s+Math.abs(v-median[c]),0)>3*40);
+  return diff.filter(([,d])=>d.reduce((s,v,c)=>s+Math.abs(v-median[c]),0)>3*40);
+}
+function spansFor(suspect){
   const spans=[];
   for(const [i] of suspect){
     const x=i%40,y=Math.floor(i/40),last=spans.at(-1);
     if(last && last[0]===y && last[2]===x)last[2]++;
     else spans.push([y,x,x+1]);
   }
-  return {sourceHashes:[left.sha,right.sha],suspectCells:suspect.length,spans};
+  return spans;
 }
 // Rectify the exact same physical patch on both sources for side-by-side
 // inspection. Subdivide the projected quad in wall space, not image space.
-function aligned(target,{a,b,rect}){
+function aligned(target,{a,b,c,rect}){
   const [l,lo,r,hi]=rect;
   const w=(r-l)*target.width,h=(hi-lo)*target.height;
   const scale=Math.min(80,1024/Math.max(w,h));
   const size=[Math.round(w*scale),Math.round(h*scale)];
   if(Math.min(...size)<16)return null;
   const corners=[[l,hi],[r,hi],[r,lo],[l,lo]];
-  return [a,b].map(({job,source})=>{
+  return (c?[a,b,c]:[a,b]).map(({job,source})=>{
     const [x,y,X,Y]=job.estimated.rect;
     if(l<x || lo<y || r>X || hi>Y)throw Error('Outside review rectangle');
     const matrix=transform(job);
@@ -98,6 +104,60 @@ function aligned(target,{a,b,rect}){
     return {source,job:{...job,corners:points,size,estimated:{...job.estimated,
       rect,wallFraction:(r-l)*(hi-lo),overlapOnly:true,sourceOsm:source.shot.osm}}};
   });
+}
+// Supplement the selected pair without changing either its crop or score.
+// Require a third independent station observing the same wall cells.
+function thirdView(target,p,sources){
+  let best=null;
+  for(const source of sources){
+    const s=source.shot;
+    if(Math.hypot(target.mid[0]-s.x,target.mid[1]-s.z)>45)continue;
+    if([p.a,p.b].some(({source:{shot:q}})=>
+      (s.panoId && s.panoId===q.panoId)||Math.hypot(s.x-q.x,s.z-q.z)<2))continue;
+    const job=projectFrom(target,s);
+    if(!job)continue;
+    const [l,b,r,t]=job.estimated.rect;
+    const rect=[Math.max(l,p.rect[0]),Math.max(b,p.rect[1]),Math.min(r,p.rect[2]),Math.min(t,p.rect[3])];
+    const nx=Math.round(40*(rect[2]-rect[0])),ny=Math.round(40*(rect[3]-rect[1]));
+    const count=nx*ny;
+    if(nx<4 || ny<4 || count<80 || count<=(best?.count||0))continue;
+    best={a:p.a,b:p.b,c:{source,job},rect,count};
+  }
+  return best;
+}
+function reviewThree(target,triple,hashes,align){
+  const views=aligned(target,triple);
+  if(!views)throw Error('Small overlap');
+  const inputs=views.map(v=>read(v.source.jpg));
+  const digests=inputs.map(v=>v.sha);
+  if(new Set(digests).size!==3 || hashes.some((h,i)=>digests[i]!==h))
+    throw Error('Repeated or changed source');
+  const grids=inputs.map(({rgb},i)=>colours(views[i].job,target,rgb));
+  // Bit i denotes disagreement between the other two cameras. Only
+  // flag a lone outlier when those other cameras agree with each other.
+  const flags=new Uint8Array(1600);
+  for(let i=0;i<3;i++){
+    const conflicts=disagreement(grids[(i+1)%3],grids[(i+2)%3],triple.count);
+    for(const [k] of conflicts)flags[k]|=1<<i;
+  }
+  const outliers=[[],[],[]];
+  let ambiguous=0;
+  for(const [k,mask] of flags.entries()){
+    if(!mask)continue;
+    const i=[6,5,3].indexOf(mask);
+    if(i<0)ambiguous++;
+    else outliers[i].push([k]);
+  }
+  const result={state:'needs-review',hashes:digests,ambiguous,
+    suspectByView:outliers.map(rows=>({cells:rows.length,spans:spansFor(rows)}))};
+  if(align){
+    const folder='three-views/'+triple.rect.map(n=>Math.round(n*40)).join('-');
+    result.previews=views.map((view,i)=>{
+      view.job.source={...view.job.source,sha256:digests[i]};
+      return save(view,folder);
+    });
+  }
+  return result;
 }
 function roadStations(){
   const context={window:{}};
@@ -138,7 +198,7 @@ function entry(target,stations){
   }
   return best;
 }
-function run(root,estimate=false,targets=shops(true),stations=null,allowIndirect=false,align=false){
+function run(root,estimate=false,targets=shops(true),stations=null,allowIndirect=false,align=false,third=false){
   const data=estimate?null:inventory(root,targets);
   const sources=estimate?targets.map(t=>{
     const {pan:bearing,tilt:pitch,fov}=frameWall(t,t.x,t.z);
@@ -169,15 +229,25 @@ function run(root,estimate=false,targets=shops(true),stations=null,allowIndirect
       }
       catch{row.state='check-source';}
     }
+    if(third && row.state!=='check-source'){
+      const q=thirdView(t,p,sources);
+      if(q){
+        row.triple={sourceOsms:[q.a,q.b,q.c].map(v=>v.source.shot.osm),cells:q.count,rect:q.rect,state:'map-estimate'};
+        if(!estimate){
+          try{Object.assign(row.triple,reviewThree(t,q,row.sourceHashes,align));}
+          catch{row.triple.state='check-source';}
+        }
+      }
+    }
     return row;
   });
   return {originalIds:data?.union??null,manualReviewOnly:true,excludeFromVerifiedComparison:true,rows};
 }
-module.exports={run,pair,compare,entry,roadStations,aligned};
+module.exports={run,pair,compare,entry,roadStations,aligned,thirdView,reviewThree};
 if(require.main===module){
   const [mode,root='data/raw']=process.argv.slice(2);
   if(!['--estimate','--review'].includes(mode))throw Error('Use --estimate or --review');
-  const report=run(root,mode==='--estimate',shops(true),mode==='--estimate' && process.argv.includes('--entries')?roadStations():null,process.argv.includes('--indirect'),process.argv.includes('--align'));
+  const report=run(root,mode==='--estimate',shops(true),mode==='--estimate' && process.argv.includes('--entries')?roadStations():null,process.argv.includes('--indirect'),process.argv.includes('--align'),process.argv.includes('--third'));
   console.log(JSON.stringify(report));
-  if(report.rows.some(r=>r.state==='check-source'))process.exitCode=1;
+  if(report.rows.some(r=>r.state==='check-source'||r.triple?.state==='check-source'))process.exitCode=1;
 }

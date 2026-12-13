@@ -118,3 +118,46 @@ test('both rectified previews match the same wall cells and refuse changed input
   fs.writeFileSync(path.join(root,'wide',sources[0].shot.file),jpeg('#444'));
   assert.equal(inspect().state,'check-source');
 });
+
+test('third camera isolates an outlier and labels all-way disagreement ambiguous',t=>{
+  const {reviewThree}=require('../tools/streetview/overlap.cjs');
+  const root=rootFor(t),job={corners:[[100,100],[900,100],[900,700],[100,700]],size:[800,600],estimated:{rect:[0,0,1,1]}};
+  const make=(name,bg,patch)=>{
+    const jpg=path.join(root,name+'.jpg');
+    fs.writeFileSync(jpg,jpeg(bg,'-fill',patch,'-draw','rectangle 100,100 299,249'));
+    return {source:{jpg,shot:{osm:name}},job};
+  };
+  const a=make('a','#888','#888'),b=make('b','#777','#fff'),c=make('c','#999','#999');
+  const triple={a,b,c,count:1600,rect:[0,0,1,1]};
+  const inspect=()=>{
+    const hashes=[a,b].map(v=>require('node:crypto').createHash('sha256').update(fs.readFileSync(v.source.jpg)).digest('hex'));
+    return reviewThree({width:8,height:6},triple,hashes,false);
+  };
+  const r=inspect();
+  assert.deepEqual(r.suspectByView.map(v=>v.cells),[0,100,0]);
+  assert.equal(r.ambiguous,0);
+  make('c','#999','#111');
+  assert.equal(inspect().ambiguous,100);
+  fs.copyFileSync(a.source.jpg,c.source.jpg);
+  assert.throws(inspect,/Repeated/);
+});
+
+test('optional third station preserves the primary pair and private outputs',t=>{
+  const {thirdView}=require('../tools/streetview/overlap.cjs');
+  const targets=[520985064,520985065,520985063].map(get);
+  const sources=targets.map(target=>({shot:shot(target)}));
+  const p=pair(targets[0],sources);
+  const q=thirdView(targets[0],p,sources);
+  assert.equal(q.count,561);
+  assert.equal(thirdView(targets[0],p,[{shot:{...q.c.source.shot,panoId:p.a.source.shot.panoId}}]),null);
+  const root=rootFor(t),dir=path.join(root,'wide');
+  fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir,'summary.json'),JSON.stringify({shots:sources.map(v=>v.shot)}));
+  for(const [i,{shot:s}] of sources.entries())fs.writeFileSync(path.join(dir,s.file),jpeg(['#555','#666','#777'][i]));
+  const read=()=>run(root,false,targets,null,true,true,true).rows[0];
+  const row=read();
+  assert.equal(row.cells,p.count);
+  assert.deepEqual(row.triple.previews,['projected','projected','projected']);
+  assert.deepEqual(read().triple.previews,['existing','existing','existing']);
+  assert.equal(run(root,true,targets,null,true,false,true).rows[0].triple.state,'map-estimate');
+});
