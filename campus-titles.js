@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["sleepplan", "u", ["진짜 연금술", "The Real Alchemy"], ["연금술사가 밤새지 않고 A+를 받게 잠 계획 짜기", "Plan the alchemist's sleep so they get an A+ without all-nighters"], "sleepPlanAp", 1],
     ["hometowndish", "u", ["엄마 맛 탐정", "Mom's-Taste Detective"], ["버디의 고향 국수 재료를 셋 다 맞게 고르기", "Pick all three right ingredients for your buddy's hometown noodles"], "hometownDish", 1],
     ["softghost", "u", ["괴담 뒤집는 사람", "Ghost Story Flipper"], ["괴담 동아리 회장과 안 무서운 괴담을 써서 읽기", "Write and read a not-scary ghost story with the club president"], "softGhost", 1],
     ["swimbreath", "u", ["숨 쉬는 물개", "A Seal That Breathes"], ["물개 선배에게 물속 숨쉬기 배워 25m 끝까지 가기", "Learn to breathe in water from the seal senior and swim the full 25 m"], "swimBreath", 1],
@@ -411,6 +412,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("sleepPlan", e => { if (e?.step === "result" && e.hits === 3) bump("sleepPlanAp"); });
     K.on("hometownDish", e => { if (e?.step === "dinner" && e.hits === 3) bump("hometownDish"); });
     K.on("softGhost", e => { if (e?.step === "read") bump("softGhost"); });
     K.on("swimBreath", e => { if (e?.step === "try" && e.ok) bump("swimBreath"); });

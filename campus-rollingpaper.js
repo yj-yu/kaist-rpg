@@ -17,6 +17,7 @@
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
     friendday: ["우리 기념일 챙겨 준 거, 나 진짜 감동했어.", "I was so touched you remembered our anniversary."],
+    sleepplan: ["요즘 11시만 되면 네 목소리가 들려. \"자고 해.\" 고마워.", "These days at 11 p.m. I hear your voice: \"Sleep first.\" Thank you."],
     hometowndish: ["다음엔 네 고향 음식 알려 줘. 이번엔 내가 시장에서 재료 찾을게.", "Next time teach me a dish from your hometown. I'll hunt the ingredients at the market."],
     softghost: ["네가 뒤집어 준 문장들, 무서운 밤마다 꺼내 읽어.", "The lines you flipped: I read them on every scary night."],
     swimbreath: ["물속에서 네가 고개 돌려 숨 쉬는 거 보고 괜히 뿌듯했어. 다음엔 50m.", "Watching you turn your head and breathe underwater made me weirdly proud. Next time, 50 m."],
