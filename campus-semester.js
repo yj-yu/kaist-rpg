@@ -254,6 +254,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    nbbang: { ev: "nbbang", ok: e => e?.step === "sent" && e.fair, pts: 1, ic: "💸", n: ["공정한 N빵", "Fair splits"] },
     elliVisit: { ev: "elliVisit", ok: e => e?.step === "done", pts: 6, ic: "✈️", n: ["엘리와 대전 하루", "Elli's Daejeon day"] },
     elliCall: { ev: "elliCall", ok: e => e?.ok, pts: 2, ic: "🌍", n: ["엘리와 통화", "Calls with Elli"] },
     langex: { ev: "langEx", pts: 8, ic: "🌍", n: ["언어 교환", "Language exchanges"] },

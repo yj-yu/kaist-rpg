@@ -331,6 +331,7 @@
     ["train1", "u", ["엽서 수집가", "Postcard Collector"], ["기차로 네 도시 모두 다녀오기", "Visit all four cities by train"], "trainCities", 4],
     ["happen1", "u", ["무슨 일이든 해결사", "Fixer of Little Things"], ["돌발 상황 여덟 가지 모두 겪기", "Run into all eight campus happenings"], "happenKinds", 8],
     ["major1", "u", ["캡스톤 발표자", "Capstone Presenter"], ["전공 과제 다섯 걸음과 캡스톤 발표", "Finish five major tasks and the capstone"], "majorDone", 1],
+    ["nbbang", "u", ["정산의 신", "Bill-Split Master"], ["친구들과 쓴 돈을 딱 맞게 다섯 번 나누기", "Split a group bill exactly five times"], "nbbangFair", 5],
     ["ellivisit", "u", ["Nähdään, 또 봐", "Nähdään, See You"], ["다시 온 엘리와 대전에서 하루 보내기", "Spend a Daejeon day with Elli when she returns"], "elliVisitDone", 1],
     ["ellicall", "u", ["시차 계산 장인", "Time Zone Pro"], ["핀란드의 엘리와 영상 통화 세 번 잇기", "Connect three video calls with Elli in Finland"], "elliOk", 3],
     ["langex1", "u", ["Nähdään", "Nähdään"], ["교환학생 엘리를 대전역에서 배웅", "See Elli off at Daejeon Station"], "langExBye", 1],
@@ -656,6 +657,7 @@
     K.on("trainTrip", () => setMax("trainCities", Object.keys(K.train?.state?.cards || {}).length));
     K.on("happening", () => setMax("happenKinds", Object.keys(K.happenings?.state?.seen || {}).length));
     K.on("majorDone", () => bump("majorDone"));
+    K.on("nbbang", e => e?.step === "sent" && e.fair && setMax("nbbangFair", K.nbbang?.state?.fair || 0));
     K.on("elliVisit", e => e?.step === "done" && setMax("elliVisitDone", 1));
     K.on("elliCall", e => e?.ok && setMax("elliOk", K.elliCall?.state?.ok || 0));
     K.on("langExBye", e => { if (!e?.missed) bump("langExBye"); });
