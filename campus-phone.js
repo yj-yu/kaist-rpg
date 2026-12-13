@@ -24,6 +24,7 @@
       ["hoods", "🏡", ["동네 정", "Hood ties"], () => K.hoods?.open?.()],
       ["storymap", "🗺️", ["이야기 지도", "Story map"], () => K.storyMap?.open?.()],
       ["diary", "📔", ["교환일기", "Exchange diary"], () => K.diary?.open?.()],
+      ["vote", "🗳️", ["주말 투표", "Weekend poll"], () => K.weekendVote?.open?.()],
       ["board", "📋", ["의뢰", "Requests"], () => K.board?.open?.()],
       ["life", "🙂", ["생활", "Life"], () => K.life?.open?.()],
       ["bag", "🎒", ["가방", "Bag"], () => K.bag?.open?.()],
@@ -46,7 +47,7 @@
       ["market", "🥕", ["중고", "Resale"], () => K.secondhand?.open?.()],
       ["album", "📔", ["앨범", "Album"], () => K.scrapbook?.open?.()]
     ].filter(a => {
-      const need = { map: K.gwanakUI?.openMap, bus: K.transit, city: K.cityHub, today: K.todayPick, weather: K.weather, feed: K.friendFeed, fnote: K.friendNote, hoods: K.hoods, diary: K.diary, storymap: K.storyMap, paper: K.rollingPaper, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
+      const need = { map: K.gwanakUI?.openMap, bus: K.transit, city: K.cityHub, today: K.todayPick, weather: K.weather, feed: K.friendFeed, fnote: K.friendNote, hoods: K.hoods, diary: K.diary, vote: K.weekendVote, storymap: K.storyMap, paper: K.rollingPaper, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
       return !!need;
     });
     const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
@@ -76,6 +77,7 @@
       texts: () => K.texts?.unread?.() || 0,
       feed: () => Math.min(K.friendFeed?.state?.unseen || 0, 9),
       paper: () => (K.rollingPaper?.state?.unread != null ? 1 : 0),
+      vote: () => (K.weekendVote?.cur && !K.weekendVote.cur.pick ? 1 : 0),
       today: () => (K.todayPick?.picks?.() || []).some(p => p.id === "sleep" || p.id === "eat") ? 1 : 0,
       clubs: () => (K.clubs?.now?.() ? 1 : 0),
       town: () => Object.values(K.townfolk2?.state?.st || {}).filter(v => v === 1 || v === 2).length
