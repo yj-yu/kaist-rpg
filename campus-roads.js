@@ -225,7 +225,7 @@
     grain.generateMipmaps = true;
     grain.anisotropy = Math.min(tier === "low" ? 1 : 8, renderer.capabilities.getMaxAnisotropy());
     grain.needsUpdate = true;
-    const RoadMaterial = tier === "high" ? T.MeshStandardMaterial : T.MeshLambertMaterial;
+    const RoadMaterial = tier === "low" ? T.MeshLambertMaterial : T.MeshStandardMaterial;
     const mat = new RoadMaterial({
       vertexColors: true,
       side: T.DoubleSide,
@@ -249,6 +249,18 @@
     });
     mat.onBeforeCompile = (s) => {
       s.uniforms.roadStencils = stencils;
+      if(mat.isMeshStandardMaterial){
+        // Keep paint, paving, granite, steel and asphalt in the same
+        // batch. The surface code is constant across each triangle.
+        s.fragmentShader=s.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+          if(abs(surface-13.)<.5 || abs(surface-24.)<.5)roughnessFactor=.49;
+          else if((surface>7.5 && surface<9.5) || abs(surface-20.)<.5 || abs(surface-38.)<.5)roughnessFactor=.58;
+          else if(abs(surface-2.)<.5 || abs(surface-7.)<.5 || abs(surface-14.)<.5)roughnessFactor=.72;
+          else if(abs(surface-26.)<.5 || abs(surface-35.)<.5)
+            roughnessFactor=clamp(.84+grit*.13+mottling*.08,.68,.97);`);
+        s.fragmentShader=s.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
+          if(abs(surface-13.)<.5 || abs(surface-24.)<.5)metalnessFactor=.52;`);
+      }
       s.uniforms.roadGrain = { value: grain };
       s.uniforms.asphaltPhoto = asphalt;
       s.vertexShader =

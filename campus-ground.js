@@ -631,7 +631,7 @@
       soilMap = fallback([161, 128, 87]);
     // 같은 지표의 큰 DEM 삼각형과 더 작은 필지 조각 사이에서 깊이 반올림으로 생기는 깜빡임 방지.
     // Dry ground is diffuse. Reserve the full specular model for high quality.
-    const GroundMaterial = K.tier === "high" ? T.MeshStandardMaterial : T.MeshLambertMaterial;
+    const GroundMaterial = K.tier === "low" ? T.MeshLambertMaterial : T.MeshStandardMaterial;
     const mat = new GroundMaterial({
       map,
       polygonOffset: true,

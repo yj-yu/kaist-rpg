@@ -321,7 +321,9 @@
       geo.setIndex(idx);geo.computeVertexNormals();
       // Lift the exposure of the backlit office. Keep cast shadows and scene lighting.
       const gain=name==="office"?1.95:1.16;
-      const material=new T.MeshLambertMaterial({map,side:T.DoubleSide,color:new T.Color().setScalar(gain)});
+      const params={map,side:T.DoubleSide,color:new T.Color().setScalar(gain)};
+      const material=K.tier==="low" ? new T.MeshLambertMaterial(params) :
+        new T.MeshStandardMaterial({...params,roughness:.78,metalness:0});
       const mesh=new T.Mesh(geo,material);
       mesh.name="district-photo-"+name;
       mesh.receiveShadow=true;mesh.castShadow=true;
