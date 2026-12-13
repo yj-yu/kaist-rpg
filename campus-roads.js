@@ -336,6 +336,15 @@
           float asphaltPatch=repair*(1.-channel)*(1.-smoothstep(-.02,.03+footprint,cut));
           float tar=1.-smoothstep(.003,.016+.48*footprint,abs(cut));
           diffuseColor.rgb*=1.-detail*(asphaltPatch*.16+repair*tar*.29);
+          // A shallow channel inside the surveyed concrete strip. The
+          // runoff and sediment are estimates. Reuse the existing samples
+          // and fade the two lips when the channel is narrower than a pixel.
+          float bed=edgeDistance-.082+.009*aggregate.g;
+          float groove=1.-smoothstep(.012,.033,abs(bed));
+          float ridge=1.-smoothstep(.001,.009,abs(bed-.027));
+          float gritBand=smoothstep(-.12,.20,mottling+.41*aggregate.r);
+          diffuseColor.rgb*=1.+channel*(ridge*.13-groove*(.12+.20*gritBand))
+            *(1.-smoothstep(.009,.055,footprint));
         } else if(surface>28.5) {
           // Bearings and widths are in metres. Derivatives suppress sub-pixel joints in distant streets.
           float u=abs(alongRoad.x),v=alongRoad.y;

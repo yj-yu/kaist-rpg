@@ -302,6 +302,19 @@ window.KaistDistrictBuildings = function(K) {
           vec2 inset=.5-abs(fract(uv)-.5);
           float soil=1.-smoothstep(.006,.044,min(inset.x,inset.y*.5));
           ink*=1.+fade*(tone*vec3(.17,.15,.12)-soil*.13);
+          // The apron UV starts at the surveyed facade, not the edge
+          // of each repeated slab. Estimate the narrow ambient shadow
+          // below the threshold and a wider splash zone along the wall.
+          float setback=streetUv.y*2.;
+          float contact=1.-smoothstep(.02,.185+fw.y*.25,setback);
+          float splash=1.-smoothstep(.04,.46+.07*tone,setback);
+          ink*=1.-fade*(contact*.26+splash*(.088+.076*soil));
+          // Keep the chamfer on the stone, away from the mortar line.
+          vec2 side=fract(uv);
+          float lip=inset.x<inset.y*.5 ? side.x : side.y;
+          float gap=min(inset.x,inset.y*.5);
+          float bevel=smoothstep(.003,.008,gap)*(1.-smoothstep(.008,.022,gap));
+          ink*=1.+bevel*(lip<.5?.12:-.13)*(1.-smoothstep(.012,.056,max(fw.x,fw.y*.5)));
         }else{
           vec2 edge=.5-abs(fract(streetUv)-.5);
           float rim=1.-smoothstep(0.,.017,min(edge.x*.58,edge.y*.20));
