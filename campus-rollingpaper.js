@@ -17,6 +17,7 @@
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
     friendday: ["우리 기념일 챙겨 준 거, 나 진짜 감동했어.", "I was so touched you remembered our anniversary."],
+    festposter: ["포스터는 떼도 네 이름 자리는 내 마음에 그대로 남겨 둘게.", "Even when the poster comes down, your name's spot stays in my heart."],
     tacoffee: ["커피 사면서 내가 더 많이 배웠어. 도장판 잃어버리지 마.", "Buying you coffee, I learned more than you did. Don't lose the card."],
     pivot18: ["열여덟 번째는 네 이름이 명함에 있어서 안 바꿨어. 다음 것도 같이.", "I didn't pivot the eighteenth because your name was on the card. The next one too, together."],
     bigfish: ["갑천에서 같이 소리 지른 거 아직도 생각나. 다음 큰 놈도 같이.", "I still think about us yelling at the Gapcheon. The next big one, together too."],
