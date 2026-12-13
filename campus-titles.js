@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["wedding", "u", ["눈치 백단 하객", "Model Wedding Guest"], ["친구 사촌 결혼식에서 옷부터 마지막 한마디까지 다 잘 고르기", "Get everything right at a friend's cousin's wedding, from outfit to the last word"], "weddingPerfect", 1],
     ["nextdoor", "u", ["좋은 이웃", "Good Neighbor"], ["옆방 다온의 곡이 입선하도록 곁에 있어 주기", "Stand by Daon next door until their piece places"], "nextDoorWin", 1],
     ["cellist", "u", ["맨 앞줄 관객", "Front-Row Fan"], ["지하철 첼로 그 사람의 첫 연주회를 맨 앞줄에서 보기", "Watch the subway cellist's first concert from the front row"], "cellistWent", 1],
     ["bikefix", "u", ["캠퍼스 자전거 의사", "Campus Bike Doctor"], ["자전거 스무 대 고치기", "Fix twenty bikes"], "bikeFixed", 20],
@@ -441,6 +442,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("wedding", e => { if (e?.went && e.warm >= 5) bump("weddingPerfect"); });
     K.on("nextDoor", e => { if (e?.done && e.warm >= 3) bump("nextDoorWin"); });
     K.on("cellist", e => { if (e?.done && e.went) bump("cellistWent"); });
     K.on("bikeFix", e => setMax("bikeFixed", e?.total || 0));

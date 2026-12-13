@@ -111,6 +111,7 @@
     ON("knitGift", e => e.ids, e => e.fav ? "목도리 선물 받음. 직접 뜬 거래. 내가 제일 좋아하는 색으로" : "직접 뜬 목도리 선물 받음. 오늘부터 매일 두름", e => e.fav ? "Got a hand-knit scarf as a gift, in my favorite color" : "Got a hand-knit scarf as a gift. Wearing it every day from now on", "🧣"),
     ON("hotpot", e => e.ids, () => "친구가 역전시장에서 장 봐 와서 기숙사 전골 파티. 냄비 바닥까지 먹음", () => "A friend shopped at the station market and we had a dorm hotpot party. Scraped the pot clean", "🍲"),
     ON("bikeFix", e => e.ids?.length ? e.ids.slice(0, 1) : null, e => "자전거 맡겼더니 증상 한 줄 듣고 바로 고쳐 줌. 수리 동아리 실화냐", e => "Dropped off my bike and they fixed it from one line of symptoms. The repair club is real", "🔧"),
+    ON("wedding", e => e.went ? [e.mate] : null, e => "사촌 형 결혼식. 같이 와 준 친구 덕에 뷔페 두 바퀴", e => "Cousin's wedding. Thanks to my friend for coming, two rounds at the buffet", "💐"),
     ON("badminton", e => e.mate ? [e.mate] : null, e => e.win ? "갑천 둔치 동호회 복식 이김. 짝꿍 덕분" : "갑천 둔치 동호회 복식 짐. 그래도 땀 빼니 개운", e => e.win ? "Won doubles with the riverside club. Thanks, partner" : "Lost doubles with the riverside club. Good sweat though", "🏸"),
     ON("bathHouse", e => e.mate ? [e.mate] : null, e => "목욕탕 다녀옴. 등 밀어 주는 사이가 생겼다", e => "Back from the bathhouse. I now have a back-scrub buddy", "♨️"),
     ON("teaHouse", e => e.mate ? [e.mate] : null, e => "월평 찻집에서 손님 역할 함. 차 우리는 손이 꽤 진지했다", e => "Played the guest at a Wolpyeong tea house. The brewer was very serious about it", "🍵"),
