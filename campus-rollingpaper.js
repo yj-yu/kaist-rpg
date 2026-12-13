@@ -21,6 +21,7 @@
     hoodMeet: ["우리 동네에서 너 마주칠 때마다 반가웠어. 단골집 또 가자.", "Always happy to bump into you in my neighborhood. Let's hit my spot again."],
     dongji: ["동지에 사 준 팥죽 진짜 따뜻했어. 새알심 세던 거 생각난다.", "That solstice porridge was so warming. I still remember us counting rice balls."],
     sticks: ["11월 11일에 준 간식 아직 하나 남겨 뒀어. 아까워서.", "I still have one of those Nov 11 snacks. Too precious to eat."],
+    bowling: ["볼링 같이 쳐 줘서 고마워. 네 공 휘는 거 아직도 신기해.", "Thanks for bowling with me. Still amazed how your ball curves."],
     camping: ["캠핑 데려가 줘서 고마워. 그날 모닥불 앞에서 한 얘기 아직 기억해.", "Thanks for taking me camping. I still remember what we talked about by the fire."],
     boknal: ["복날 삼계탕 사 준 거 고마워. 그 집 줄 진짜 길었는데.", "Thanks for the boknal samgyetang. That line was so long."],
     daeboreum: ["대보름에 더위 판 거 아직 안 잊었다. 올여름 진짜 더웠어.", "I haven't forgotten you selling me your heat on Daeboreum. This summer WAS hot."],

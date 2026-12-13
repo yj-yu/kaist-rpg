@@ -104,6 +104,7 @@
       const bsbdj = K.busBuddy?.state; if (bsbdj?.step) out.push(["🚌", L("같은 버스 그 사람", "The person on the bus"), bsbdj.done ? L("윤서 합격", "Yunseo passed") : L(`${bsbdj.step}/6장`, `Chapter ${bsbdj.step}/6`), null]);
       const mrlj = K.mural?.state; if (mrlj?.ch) out.push(["🎨", L("골목 벽화", "Alley mural"), mrlj.done ? L("다 칠했다", "Finished") : L(`${mrlj.ch}/4장`, `Chapter ${mrlj.ch}/4`), null]);
       const dzzj = K.doze?.state; if (dzzj?.n) out.push(["😴", L("졸다가 종점", "Dozed to the last stop"), L(`${dzzj.n}번, 종점 ${Object.keys(dzzj.ends || {}).length}곳`, `${dzzj.n} time(s), ${Object.keys(dzzj.ends || {}).length} last stop(s)`), null]);
+      const bwlj = K.bowling?.state; if (bwlj?.n) out.push(["🎳", L("볼링", "Bowling"), L(`${bwlj.n}게임 ${bwlj.wins}승, 최고 ${bwlj.best}점`, `${bwlj.n} games, ${bwlj.wins} wins, best ${bwlj.best}`), null]);
       const cmpj = K.camping?.state; if (cmpj?.n) out.push(["🏕️", L("호숫가 캠핑", "Lakeside camping"), L(`${cmpj.n}번 다녀옴`, `${cmpj.n} trip(s)`), null]);
       const dcnj = K.docent?.state; if (dcnj?.ch) out.push(["🖼️", L("둔산 미술관 도슨트", "Dunsan museum docent"), dcnj.done ? L("해설 끝", "Tour done") : L(`${dcnj.ch}/4장`, `Chapter ${dcnj.ch}/4`), null]);
       const lkcj = K.lakeConcert?.state; if (lkcj?.ch) out.push(["🎻", L("호숫가 이웃 음악회", "Lakeside concert"), lkcj.done ? L("음악회 끝", "Concert done") : L(`${lkcj.ch}/4장`, `Chapter ${lkcj.ch}/4`), null]);
