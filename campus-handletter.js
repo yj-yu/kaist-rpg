@@ -63,6 +63,7 @@
     meteor: ["☄️", ["별똥별 지나갈 때마다 네가 \"봤어?\" 하고 물어보던 거, 그게 더 기억나.", "What I remember most is you asking \"did you see it?\" every time one flew by."]],
     bucket: ["🎓", ["보문산 아침 공기, 다리 위 야경, 칼국수 국물. 졸업 선물로 받은 대전이야.", "Bomunsan morning air, the bridge at night, that broth. Daejeon was my graduation present."]],
     bikefix: ["🔧", ["네가 고쳐 준 자전거, 브레이크가 아직도 쫀쫀해.", "The bike you fixed still has the snappiest brakes."]],
+    misread: ["🫶", ["그때 서운하다고 말도 안 하고 삐져 있었는데, 네가 먼저 알아봐 줘서 사실 좀 감동이었어.", "Back then I sulked without saying anything, and you noticed first. Honestly, it moved me."]],
     podcast: ["🎙️", ["녹음 버튼 누르기 전에 둘 다 목 가다듬던 거 생각나? 그 소리까지 다 녹음된 거 아직도 웃겨.", "Remember us both clearing our throats before hitting record? It all got recorded. Still funny."]],
     plant: ["🌱", ["네가 준 꺾꽂이, 이제 뿌리가 손가락만큼 났어. 우리 방에서 제일 잘 크는 게 그거야.", "The cutting you gave me has roots as long as a finger now. It's the best-growing thing in my room."]],
     summer: ["🍉", ["열대야에 옥상에서 수박 씨 뱉던 밤, 여름 하면 그게 제일 먼저 떠올라.", "That tropical night spitting watermelon seeds on the roof. It's the first thing I think of when I think of summer."]],
