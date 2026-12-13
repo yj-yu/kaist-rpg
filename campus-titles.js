@@ -154,6 +154,8 @@
     ["citytour", "u", ["대전 해설사 지망생", "Aspiring Daejeon Guide"], ["시티투어 도장 여섯 곳 다 모으기", "Collect all six City Tour stamps"], "tourStamps", 6],
     ["wedding", "u", ["눈치 백단 하객", "Model Wedding Guest"], ["친구 사촌 결혼식에서 옷부터 마지막 한마디까지 다 잘 고르기", "Get everything right at a friend's cousin's wedding, from outfit to the last word"], "weddingPerfect", 1],
     ["nextdoor", "u", ["좋은 이웃", "Good Neighbor"], ["옆방 다온의 곡이 입선하도록 곁에 있어 주기", "Stand by Daon next door until their piece places"], "nextDoorWin", 1],
+    ["plantfull", "u", ["초록 손", "Green Thumb"], ["창가 화분을 새 줄기가 날 때까지 키우기", "Grow your windowsill plant until it sprouts a new stem"], "plantFull", 1],
+    ["plantshare", "u", ["화분 나눔꾼", "Cutting Sharer"], ["친구 셋에게 꺾꽂이 나눠 주기", "Give cuttings to three friends"], "plantShare", 3],
     ["tramwork", "u", ["화살표 선생님", "Arrow Teacher"], ["공사장 옆 떡집 이야기를 끝까지 함께하기", "See the rice cake shop by the construction through to the end"], "tramworkDone", 1],
     ["cellist", "u", ["맨 앞줄 관객", "Front-Row Fan"], ["지하철 첼로 그 사람의 첫 연주회를 맨 앞줄에서 보기", "Watch the subway cellist's first concert from the front row"], "cellistWent", 1],
     ["bikefix", "u", ["캠퍼스 자전거 의사", "Campus Bike Doctor"], ["자전거 스무 대 고치기", "Fix twenty bikes"], "bikeFixed", 20],
@@ -456,6 +458,7 @@
     K.on("satPass", () => bump("satPass"));
     K.on("ledgerWeek", e => setMax("ledgerStreak", e?.best || 0));
     K.on("balance", e => { if (e?.unanimous) bump("balUnan"); });
+    K.on("windowPlant", e => { if (e?.act === "stage" && e.stage >= 4) bump("plantFull"); if (e?.act === "share") bump("plantShare"); });
     K.on("summerNight", e => { if (e?.kind === "seed" && e.win) bump("seedKing"); });
     K.on("lostCard", e => { if (e?.step === "found" && e.tries === 1) bump("cardFirst"); });
     K.on("picnic", e => setMax("picnicBest", e?.best || 0));
