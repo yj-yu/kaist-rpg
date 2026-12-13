@@ -112,10 +112,19 @@
     uniform vec3 djOrigin;
     uniform sampler2D djPlan;
     vec2 djPlanUV(vec3 p){return (p.xz-djOrigin.xz)/256.;}
+    // The footprint map has only level zero. Avoid implicit derivatives when
+    // neighbouring fragments exit the roofline search at different iterations.
+    vec4 djFootprint(vec2 uv){
+      #if __VERSION__ >= 300
+        return textureLod(djPlan,uv,0.);
+      #else
+        return texture2D(djPlan,uv);
+      #endif
+    }
     float djOcclusion(vec3 p){
       vec2 uv=djPlanUV(p);
       float local=1.-smoothstep(.38,.49,max(abs(uv.x-.5),abs(uv.y-.5)));
-      return (1.-texture2D(djPlan,uv).r)*local;
+      return (1.-djFootprint(uv).r)*local;
     }`;
 
   // Use roof elevation relative to the shaded point, not ground-level AO on every floor.
@@ -126,7 +135,7 @@
       for(int i=0;i<3;i++) {
         float d=i==0?3.5:(i==1?11.:29.);
         vec2 uv=djPlanUV(p)+dir*(d/256.);
-        float roof=texture2D(djPlan,uv).g*255.;
+        float roof=djFootprint(uv).g*255.;
         float h=max(0.,roof+djOrigin.y-p.y)*step(.5,roof);
         horizon=max(horizon,h*h/(h*h+d*d));
       }
@@ -194,7 +203,7 @@
         float t=1.6;
         for(int i=0;i<11;i++) {
           vec3 hit=start+ray*t;
-          vec2 heights=texture2D(djPlan,djPlanUV(hit)).gb*255.+djOrigin.y;
+          vec2 heights=djFootprint(djPlanUV(hit)).gb*255.+djOrigin.y;
           if(heights.x>hit.y && heights.y<hit.y+1.) {
             float h=hit.y-heights.y;
             float band=smoothstep(.15,.28,fract(h/3.35))*(1.-smoothstep(.67,.76,fract(h/3.35)));
