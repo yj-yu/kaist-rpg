@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["haram1", "u", ["선배의 선배", "Senior's Senior"], ["하람의 첫 캠퍼스 안내를 지켜보기", "Watch Haram lead a campus tour for the first time"], "haramTour", 1],
     ["film2", "u", ["필름 속 단골 얼굴", "Regular Face on Film"], ["필름 카메라 선배와 롤 두 개 인화하기", "Develop two rolls with the film camera senior"], "filmPrint", 2],
     ["satpass3", "u", ["지상의 관측자", "Ground Observer"], ["인턴이 알려 준 위성 패스를 세 번 보기", "Catch three satellite passes the intern told you about"], "satPass", 3],
     ["meteor10", "u", ["별똥별 세는 사람", "Shooting Star Counter"], ["유성우 밤에 별똥별 열 개 넘게 세기", "Count more than ten shooting stars in one shower night"], "meteorBest", 11],
@@ -390,6 +391,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("haramTour", e => { if (e?.step === "tour") bump("haramTour"); });
     K.on("filmRoll", e => { if (e?.step === "print") bump("filmPrint"); });
     K.on("meteor", e => setMax("meteorBest", e?.n || 0));
     K.on("bucketStep", e => { if (e?.done) bump("bucketDone"); });

@@ -17,6 +17,7 @@
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
     friendday: ["우리 기념일 챙겨 준 거, 나 진짜 감동했어.", "I was so touched you remembered our anniversary."],
+    haramtour: ["선배랑 안내 연습한 날부터 저도 누군가의 선배가 될 수 있겠다 싶었어요.", "Since the day we practiced the tour, I've felt I could be someone's senior too."],
     filmroll: ["내 필름 롤에 제일 많이 찍힌 사람, 앞으로도 그 자리 비워 둘게.", "You're the one most often on my film rolls. I'll keep that spot open for you."],
     satpass: ["위성 지나갈 때마다 밖에서 봐 줘서, 관제실이 덜 외로웠어.", "You watched from outside every time the satellite passed, so the control room felt less lonely."],
     meteor: ["돗자리 펴고 같이 별똥별 센 밤, 내 소원 중 하나는 너랑 관련 있어.", "That night we counted shooting stars on a mat, one of my wishes was about you."],

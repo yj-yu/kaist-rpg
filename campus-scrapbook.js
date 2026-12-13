@@ -101,6 +101,7 @@
     on("letterReply", e => e.liked ? ["✉️", "손편지를 받은 친구가 울 뻔했다고 했다. 쓰길 잘했다.", "The friend who got my letter said they almost cried. Glad I wrote it."] : null);
     on("heritageDone", e => ["🏛️", "원도심 근대 건물 다섯 곳을 걸어서 다 둘러봤다. 도청 앞 계단에서 한참 앉아 있었다.", "Walked to all five historic downtown buildings. Sat on the old provincial office steps for a long while."]);
     on("busFriend", e => e.how === "music" && e.liked ? ["🎧", "버스에서 만난 친구와 이어폰 한쪽씩 나눠 들었다. 그 노래가 내 플레이리스트에 들어왔다.", "Shared earbuds with a friend I ran into on the bus. That song is in my playlist now."] : null);
+    on("haramTour", e => e.step === "tour" ? ["🐣", "길 잃던 새내기 하람이 노란 깃발을 들고 고등학생들 앞에 섰다. 내가 알려 준 길로.", "Haram, the freshman who used to get lost, led high schoolers under a yellow flag. Along the paths I showed them."] : null);
     on("filmRoll", e => e.step === "print" ? ["🎞️", "선배 필름 롤을 인화했다. 내가 모르는 내 표정이 잔뜩 있었다.", "We developed my senior's roll. It was full of expressions I never knew I made."] : null);
     on("satPass", e => e.n === 1 ? ["🛰️", "깜빡이지 않는 별 하나가 캠퍼스 위를 건너갔다. 관제실의 인턴에게 손을 흔들었다.", "A star that didn't blink crossed over campus. I waved to the intern in the control room."] : null);
     on("meteor", e => ["☄️", e.ids?.length ? `물가에 누워 친구들과 별똥별 ${e.n}개를 셌다. 목이 아픈 줄도 몰랐다.` : `혼자 물가에 누워 별똥별 ${e.n}개를 셌다. 조용해서 더 잘 보였다.`, e.ids?.length ? `Lying by the water with friends, we counted ${e.n} shooting stars. Didn't even notice my stiff neck.` : `Alone by the water, I counted ${e.n} shooting stars. The quiet made them easier to see.`]);

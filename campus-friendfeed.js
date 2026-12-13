@@ -110,6 +110,7 @@
     ON("popupOpen", e => e.ids, e => `오늘 하루, 내 가게 사장이었다. 손님 ${e.guests}명! 도와준 친구 평생 고마워`, e => `Today I ran my own shop for a day. ${e.guests} guests! Forever grateful to the friend who helped`, "☕"),
     ON("knitGift", e => e.ids, e => e.fav ? "목도리 선물 받음. 직접 뜬 거래. 내가 제일 좋아하는 색으로" : "직접 뜬 목도리 선물 받음. 오늘부터 매일 두름", e => e.fav ? "Got a hand-knit scarf as a gift, in my favorite color" : "Got a hand-knit scarf as a gift. Wearing it every day from now on", "🧣"),
     ON("hotpot", e => e.ids, () => "친구가 역전시장에서 장 봐 와서 기숙사 전골 파티. 냄비 바닥까지 먹음", () => "A friend shopped at the station market and we had a dorm hotpot party. Scraped the pot clean", "🍲"),
+    ON("haramTour", e => e.step === "tour" ? ["freshman"] : null, () => "오늘 고등학생들 캠퍼스 안내 무사히 끝! 연습 같이 해 준 선배 고마워요", () => "Finished guiding the high schoolers around campus! Thanks to the senior who practiced with me", "🐣"),
     ON("filmRoll", e => e.step === "print" ? ["photog"] : null, () => "이번 롤 인화 완료. 서른여섯 장 중 반이 같은 사람이다. 모델료는 사진으로 대신", () => "Roll developed. Half of the thirty-six frames are the same person. Paid the model in prints", "🎞️"),
     ON("satPass", () => ["satellite"], () => "오늘 패스 신호 깨끗. 누가 밖에서 손 흔들어 준 덕분인 듯", () => "Clean signal on today's pass. Probably because someone was waving from outside", "🛰️"),
     ON("meteor", e => e.ids, e => `물가에 누워서 별똥별 ${e.n}개 봤다. 소원은 비밀`, e => `Lay by the water and saw ${e.n} shooting stars. The wish is a secret`, "☄️"),
