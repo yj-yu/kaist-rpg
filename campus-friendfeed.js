@@ -110,6 +110,7 @@
     ON("popupOpen", e => e.ids, e => `오늘 하루, 내 가게 사장이었다. 손님 ${e.guests}명! 도와준 친구 평생 고마워`, e => `Today I ran my own shop for a day. ${e.guests} guests! Forever grateful to the friend who helped`, "☕"),
     ON("knitGift", e => e.ids, e => e.fav ? "목도리 선물 받음. 직접 뜬 거래. 내가 제일 좋아하는 색으로" : "직접 뜬 목도리 선물 받음. 오늘부터 매일 두름", e => e.fav ? "Got a hand-knit scarf as a gift, in my favorite color" : "Got a hand-knit scarf as a gift. Wearing it every day from now on", "🧣"),
     ON("hotpot", e => e.ids, () => "친구가 역전시장에서 장 봐 와서 기숙사 전골 파티. 냄비 바닥까지 먹음", () => "A friend shopped at the station market and we had a dorm hotpot party. Scraped the pot clean", "🍲"),
+    ON("plog", e => e.ids, () => "토요일 아침 갑천 줍깅. 봉투 두 개 꽉 채웠다. 뛰다 줍다 하니 운동 두 배", () => "Saturday morning plogging on the Gapcheon. Filled two bags. Jogging plus squatting, double workout", "🗑️"),
     ON("sled", e => e.ids, e => e.win ? "눈썰매 시합 졌다. 어묵 두 꼬치 사 줌. 다음엔 안 진다" : "눈썰매 시합 이김! 얻어먹는 어묵이 제일 맛있다", e => e.win ? "Lost the sled race and bought two fish cake skewers. Not losing next time" : "Won the sled race! Fish cakes taste best when someone else pays", "🛷"),
     ON("skate", e => e.mate, e => e.ms === 0 ? "빙상장에서 친구 손 잡고 버팀. 내가 넘어질 뻔" : "빙상장 감. 넘어진 횟수는 비밀", e => e.ms === 0 ? "Held a friend up at the ice rink. Nearly went down myself" : "Went skating. Number of falls: classified", "⛸️"),
     ON("farm", e => e.act === "harvest" ? e.mate : null, () => "친구 텃밭 수확 도우러 감. 흙냄새 최고", () => "Helped a friend harvest their garden. Love the smell of soil", "🥬"),

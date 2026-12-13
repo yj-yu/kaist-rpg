@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    plog: { ev: "plog", pts: 5, ic: "🗑️", n: ["갑천 줍깅", "Gapcheon plogging"] },
     dogwalk: { ev: "dogWalk", pts: 5, ic: "🐕", n: ["강아지 산책 알바", "Dog-walking gig"] },
     camping: { ev: "campTrip", pts: 10, ic: "🏕️", n: ["호숫가 캠핑", "Lakeside camping"] },
     docent: { ev: "docentDone", pts: 20, ic: "🖼️", n: ["미술관 도슨트", "Museum docent"] },

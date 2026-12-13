@@ -17,6 +17,7 @@
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
     friendday: ["우리 기념일 챙겨 준 거, 나 진짜 감동했어.", "I was so touched you remembered our anniversary."],
+    plog: ["토요일 아침에 같이 쓰레기 주우면서 뛴 거, 이상하게 기분 좋더라.", "Jogging and picking up litter with you on Saturday morning felt oddly great."],
     outfit: ["네가 골라 준 옷, 아직도 중요한 날엔 그거 입어.", "I still wear the outfit you picked on big days."],
     endline: ["아무 버스나 타고 종점 간 날, 길 잃은 게 제일 재밌었어.", "The day we rode to the end of the line, getting lost was the best part."],
     citysong: ["버스 탈 때마다 녹음기 들어 준 거 알아. 그 노래 반은 네 거야.", "I know you held up that recorder on every ride. Half that song is yours."],
