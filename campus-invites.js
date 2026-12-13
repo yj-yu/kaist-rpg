@@ -41,6 +41,7 @@
     peak: ["🏔️", ["산 정상 도장", "a summit stamp"], ["주말 아침에 산 하나 오를래? 리본 색은 네가 외워.", "Climb a mountain this weekend morning? You memorize the ribbon color."], ["정상에서 먹은 김밥이 제일 맛있었어", "The gimbap at the summit was the best"], "daedeok-songchon"],
     sejong: ["🚌", ["세종 당일치기", "a Sejong day trip"], ["오늘 BRT 타고 세종 갈래? 순서는 네가 짜.", "BRT to Sejong today? You plan the route."], ["세종 호수공원 바람 또 맞고 싶다", "I miss the wind at Sejong Lake Park"], "noeun"],
     maple: ["🍁", ["계룡산 단풍", "Gyeryongsan foliage"], ["이번 주말 계룡산 단풍 보러 갈래? 동학사 버스 유성에서 타.", "Gyeryongsan foliage this weekend? We catch the Donghaksa bus in Yuseong."], ["삼불봉에서 본 능선 아직도 눈에 선해", "I can still see that ridge from Sambulbong"], "yuseong-center"],
+    hoops: ["🏀", ["3대3 농구", "a 3-on-3 game"], ["저녁에 농구장 갈래? 모르는 팀이랑 한 판 붙자.", "Court tonight? Let's take on some strangers at 3-on-3."], ["그 마지막 패스 아직도 생각나", "Still thinking about that last pass"], "kaist"],
     kayak: ["🛶", ["갑천 카약", "Gapcheon kayak"], ["주말에 갑천 카약 탈래? 2인승으로.", "Gapcheon kayak this weekend? Tandem."], ["카약에서 젖은 바지 아직 안 말랐어", "My pants from the kayak still aren't dry"], "doan-gwanjeo"],
     forest: ["🌲", ["장태산 숲", "Jangtaesan forest"], ["주말에 장태산 갈래? 출렁다리 있대.", "Jangtaesan this weekend? There's a suspension bridge."], ["장태산 숲 냄새 아직 옷에 남아 있어", "My clothes still smell like the Jangtaesan forest"], "doan-gwanjeo"],
     sky: ["🌃", ["하늘공원 야경", "the sky park view"], ["오늘 저녁 대동 하늘공원 갈래? 벽화 골목 길 찾기는 네가 해.", "Daedong Sky Park tonight? You navigate the mural alleys."], ["풍차 앞에서 본 불빛 아직도 생각나", "Still thinking about those lights from the windmill"], "station-market"],
@@ -90,6 +91,7 @@
       if (K.peaks && x >= 7 && x < 11 && (wd() === 0 || wd() === 6) && !/rain|snow/.test(K.weather?.kind || "")) out.push("peak");
       if (K.sejong && x >= 8 && x < 12 && K.sejong.state.day !== d()) out.push("sejong");
       if (K.gyeryong?.season?.() && x >= 7 && x < 10 && (wd() === 0 || wd() === 6) && K.gyeryong.state.day !== d()) out.push("maple");
+      if (K.hoops && x >= 16 && x < 20 && K.hoops.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("hoops");
       if (K.kayak?.season?.() && x >= 10 && x < 15 && (wd() === 0 || wd() === 6) && K.kayak.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("kayak");
       if (K.jangtae && x >= 9 && x < 14 && (wd() === 0 || wd() === 6) && K.jangtae.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("forest");
       if (K.skyPark && x >= 16 && x < 20 && K.skyPark.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("sky");
@@ -140,6 +142,7 @@
     K.on("picnic", e => done("pic", [e?.mate]));
     K.on("skyPark", e => done("sky", [e?.mate]));
     K.on("jangtae", e => done("forest", [e?.mate]));
+    K.on("hoops", e => { if (e?.mates?.length) done("hoops", e.mates); });
     K.on("kayak", e => { if (e?.mate) done("kayak", [e.mate]); });
     K.on("gyeryong", e => { if (e?.mate) done("maple", [e.mate]); });
     K.on("peak", e => { if (e?.mate && e.ok) done("peak", [e.mate]); });
