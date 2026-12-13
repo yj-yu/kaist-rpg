@@ -1460,6 +1460,16 @@
       plate(.125,.202,G,3.16,'#776e6b',.08);
       for(const u of [.121,.199])plate(u,u+.007,G,3.17,'#554d49',.091);
       text(e,'싸띠요가',V(e,.773),G+2.81,2.65,.44,'#efe3e1','#453e43',.19);
+      // Narrow upright channels tie the three observed shelf levels
+      // together. Slots and shelf brackets are inferred.
+      for(const f of [.738,.816,.894,.966]){
+        const u=V(e,f);
+        block(e,u,.07,.113,.041,2.43,.14,'#484746','metal');
+        for(const y of [.75,1.5,2.18]){
+          e.quad(u-.018,u+.018,y-.084,y+.07,.118,'#a19c90','metal');
+          e.quad(u-.01,u+.01,y-.054,y-.028,.123,'#363638','paint');
+        }
+      }
       for(const y of [.75,1.5,2.18]) {
         plate(.738,.966,y,.07,'#494843',.087);
         // Match the right stock bay to the visible shelving. Carton
@@ -1539,6 +1549,15 @@
       for(let j=-6;j<=6;j++)e.quad(gate+j*.16-.015,gate+j*.16+.015,0,3,.11,'#97918b','metal');
       for(const y of [.29,2.4,2.96])e.quad(gate-1.1,gate+1.1,y,y+.054,.12,'#9f9389','metal');
       // Recessed gate frame with hinge knuckles and a lintel.
+      // Inferred depth behind the bars and a shadow line under the lintel.
+      for(let j=-6;j<=6;j++){
+        const x=gate+j*.16;
+        for(const dx of [-.015,.015]){
+          const at=(h,d)=>e.at(x+dx,h,d);
+          e.c.face([at(.008,.068),at(.008,.11),at(2.99,.11),at(2.99,.068)],'#534e4b','metal');
+        }
+      }
+      e.quad(gate-1.04,gate+1.04,2.93,2.965,.127,'#645d55','metal');
       block(e,gate,3.015,.177,2.29,.088,.19,'#70625b','metal');
       for(const side of [-1,1]){
         const x=gate+side*1.064;
@@ -1564,12 +1583,21 @@
       // Low growth obscures the foot of the wall in the survey. Preserve
       // the signs and gate opening. Individual leaf clusters are inferred.
       for(let i=0;i<30;i++){
-        const u=e.len-6.21-i*.165, h=.36+.62*hash('leaf'+i);
-        const base=e.at(u,0,.23),tip=e.at(u+.15*Math.sin(i),h,.29);
+        // Mix the index before the suffix, so consecutive stems do not
+        // collapse to the same height. Seat each clump on local paving.
+        const rnd=k=>hash(i+'-growth-'+k+'-wall');
+        const u=e.len-6.21-i*.165+.06*(rnd(0)-.5),d=.19+.14*rnd(1);
+        const [x,,z]=e.at(u,0,d),y=e.c.walkAt(x,z)-.035;
+        const h=.26+.45*rnd(2)+.14*Math.sin(i*.67);
+        const base=e.at(u,y,d),tip=e.at(u+.32*(rnd(3)-.5),y+h,d+.04);
+        const ridge=e.at(u,y+h*.52,d+.11);
         for(const side of [-1,1]){
-          const outer=e.at(u+.26*side,h*.56,.15),ridge=e.at(u,h*.44,.44);
-          e.c.face([base,ridge,outer],i%2?'#495338':'#505538','paint');
+          const outer=e.at(u+(.13+.14*rnd(4+side))*side,y+h*.58,d-.05);
+          e.c.face([base,ridge,outer],i%2?'#414b30':'#485034','paint');
           e.c.face([outer,ridge,tip],['#788354','#666f46','#687940'][i%3],'paint');
+          const leaf=e.at(u+side*(.08+.13*rnd(7+side)),y+h*(.68+.34*rnd(9+side)),d+.18);
+          e.c.face([base,outer,leaf],side<0?'#647641':'#809058','paint');
+          e.c.face([leaf,ridge,base],'#515e35','paint');
         }
       }
     }
