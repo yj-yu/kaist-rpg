@@ -37,7 +37,7 @@ module.exports=async({browser,base})=>{
   assert.equal(low.materials[0].key,"district-facade-surfaces-v1-low");
   assert.deepEqual(high.materials[0].profile,{
     brick:[.92,0],stone:[.82,0],stucco:[.87,0],coatedMetal:[.48,.34],
-    garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0]
+    aluminumFrame:[.43,.28],garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0]
   });
   for(const tile of [17,22,26,36,40,41,43,52,53])
     assert(high.tiles.includes(tile),JSON.stringify({tile,tiles:high.tiles}));
