@@ -246,6 +246,12 @@ window.KaistDistrictBuildings = function(K) {
       streetUv=uv;glassEdge=0.;streetMode=0.;streetLight=lampSpill;streetWall=1.-abs(normal.y);
       vec2 grid=vec2(8.,4.);
       float tile=tileId;
+      // Restrict window emission to tiles that actually contain glazing.
+      // Dark granite joints, plinths, drains and AC housings stay unlit.
+      bool glazed=(tile>=1. && tile<=4.) || tile==6. || tile==8. || tile==9. ||
+        (tile>=11. && tile<=14.) || (tile>=18. && tile<=20.) || tile==23. ||
+        (tile>=32. && tile<40. && tile!=36.) || tile>=44.;
+      if(!glazed)streetWall=0.;
       // Negative modes select the procedural street atlas, not shop interiors.
       if(tileId==24.)streetMode=-1.;
       if(tileId==25.)streetMode=-2.;
@@ -273,7 +279,6 @@ window.KaistDistrictBuildings = function(K) {
       vec2 coord=streetRect.xy+fract(streetUv)*streetRect.zw;
       vec2 dx=dFdx(streetUv)*streetRect.zw,dy=dFdy(streetUv)*streetRect.zw;
       vec3 ink=streetMode>.5?textureGrad(detailSheet,coord,dx,dy).rgb:textureGrad(streetAtlas,coord,dx,dy).rgb;
-      vec3 inkSoft=streetMode>.5?textureGrad(detailSheet,coord,dx*3.,dy*3.).rgb:textureGrad(streetAtlas,coord,dx*3.,dy*3.).rgb;
       if(streetMode>1.5 && streetMode<3.5)ink=mix(ink,vec3(.38,.48,.53),glassEdge);
       ${K.districtGlazing?`if(photoSeed>.5 && streetMode>1.5){
         vec2 local=fract(streetUv);
@@ -327,6 +332,7 @@ window.KaistDistrictBuildings = function(K) {
       if(streetMode>2.5)outgoingLight+=diffuseColor.rgb*shopNight*vec3(.79,.71,.60);
       // 밤에는 창(어둡고 푸른 유리 픽셀) 몇 칸에 불을 켠다. 칸마다 해시로 정해 깜박이지 않는다.
       if(shopNight>.05 && streetWall>.9 && streetMode<2.5){
+        vec3 inkSoft=streetMode>.5?textureGrad(detailSheet,coord,dx*3.,dy*3.).rgb:textureGrad(streetAtlas,coord,dx*3.,dy*3.).rgb;
         float lum=dot(inkSoft,vec3(.3,.59,.11));
         float glass=(1.-smoothstep(.3,.5,lum))*smoothstep(-.08,.01,inkSoft.b-inkSoft.r);
         vec2 cell=mod(floor(streetUv)+floor(streetRect.xy*64.),97.);
