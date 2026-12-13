@@ -87,3 +87,34 @@ test('indirect overlap checks retain two source identities without claiming a ta
   const withDirect=[{shot:shot(get(484476107))},{shot:shot(get(484476110))}];
   assert.deepEqual(pair(get(484476107),withDirect,true),pair(get(484476107),withDirect));
 });
+
+test('both rectified previews match the same wall cells and refuse changed input',t=>{
+  const {aligned}=require('../tools/streetview/overlap.cjs');
+  const {sampling}=require('../tools/streetview/cross-views.cjs');
+  const targets=[get(484476107),get(484476110)],root=rootFor(t);
+  const sources=targets.map((target,i)=>{
+    const s=shot(target),dir=path.join(root,i?'rest':'wide');
+    fs.mkdirSync(dir);
+    fs.writeFileSync(path.join(dir,'summary.json'),JSON.stringify({shots:[s]}));
+    fs.writeFileSync(path.join(dir,s.file),jpeg(i?'#888':'#777'));
+    return {shot:s};
+  });
+  const p=pair(targets[0],sources),jobs=aligned(targets[0],p);
+  assert.deepEqual(jobs[0].job.size,jobs[1].job.size);
+  for(const [i,{job}] of jobs.entries()){
+    const positions=new Map();
+    sampling([p.a,p.b][i].job,targets[0],(k,d,x,y)=>positions.set(k,[x,y]));
+    let cells=0;
+    sampling(job,targets[0],(k,d,x,y)=>{
+      const [a,b]=positions.get(k);
+      assert(Math.hypot(a-x,b-y)<1e-8);
+      cells++;
+    });
+    assert.equal(cells,p.count);
+  }
+  const inspect=()=>run(root,false,targets,null,false,true).rows[0];
+  assert.deepEqual(inspect().previews,['projected','projected']);
+  assert.deepEqual(inspect().previews,['existing','existing']);
+  fs.writeFileSync(path.join(root,'wide',sources[0].shot.file),jpeg('#444'));
+  assert.equal(inspect().state,'check-source');
+});

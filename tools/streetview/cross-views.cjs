@@ -28,13 +28,25 @@ function cells(job,visit){
 // Estimate worst-axis source pixels per metre at each cell centre. A
 // foreshortened sign can span many pixels vertically but very few across.
 // Map the unit square to TL,TR,BR,BL and differentiate in wall metres.
-function sampling(job,target,visit){
+function transform(job){
   const [[x,y],[a,b],[c,d],[e,f]]=job.corners;
   const det=(a-c)*(f-d)-(e-c)*(b-d);
   if(Math.abs(det)<1e-9)return;
   const sx=x-a+c-e,sy=y-b+d-f;
   const g=(sx*(f-d)-sy*(e-c))/det,h=((a-c)*sy-(b-d)*sx)/det;
   const ax=a-x+g*a,ay=b-y+g*b,bx=e-x+h*e,by=f-y+h*f;
+  return {x,y,ax,ay,bx,by,g,h};
+}
+function wallPoint(t,u,v){
+  if(!t)return null;
+  const {x,y,ax,ay,bx,by,g,h}=t;
+  const z=1+g*u+h*v;
+  return z>0?[(x+ax*u+bx*v)/z,(y+ay*u+by*v)/z]:null;
+}
+function sampling(job,target,visit){
+  const t=transform(job);
+  if(!t)return;
+  const {ax,ay,bx,by,g,h}=t;
   const [l,lo,r,hi]=job.estimated.rect,w=target.width*(r-l),height=target.height*(hi-lo);
   // Do not credit source detail lost when reducing to the review texture.
   const cap=Math.min(job.size[0]/w,job.size[1]/height);
@@ -42,7 +54,7 @@ function sampling(job,target,visit){
     const u=((i%40+.5)/40-l)/(r-l),v=(hi-(Math.floor(i/40)+.5)/40)/(hi-lo);
     const z=1+g*u+h*v;
     if(z<=0)return;
-    const X=(x+ax*u+bx*v)/z,Y=(y+ay*u+by*v)/z;
+    const [X,Y]=wallPoint(t,u,v);
     const A=(ax-g*X)/(z*w),B=(bx-h*X)/(z*height);
     const C=(ay-g*Y)/(z*w),D=(by-h*Y)/(z*height);
     const largest=(Math.hypot(A+D,B-C)+Math.hypot(A-D,B+C))/2;
@@ -168,7 +180,7 @@ function run(root,estimate=false,targets=shops(true)){
   });
   return {originalIds:data?.union??null,manualReviewOnly:true,excludeFromVerifiedComparison:true,rows};
 }
-module.exports={run,select,projectFrom,sampling,calibrated,save};
+module.exports={run,select,projectFrom,sampling,calibrated,save,transform,wallPoint};
 if(require.main===module){
   const [mode,root='data/raw']=process.argv.slice(2);
   if(!['--estimate','--recover'].includes(mode))throw Error('Use --estimate or --recover');

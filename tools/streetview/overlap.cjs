@@ -5,7 +5,7 @@ const {execFileSync}=require('node:child_process');
 const {createHash}=require('node:crypto');
 const {shops,gameView,frameWall,gps}=require('./cap.js');
 const {inventory}=require('./paired-views.cjs');
-const {projectFrom,sampling,calibrated}=require('./cross-views.cjs');
+const {projectFrom,sampling,calibrated,save,transform,wallPoint}=require('./cross-views.cjs');
 
 function pair(target,sources,allowIndirect=false){
   const direct=[],others=[];
@@ -77,6 +77,28 @@ function compare(target,{a,b,count}){
   }
   return {sourceHashes:[left.sha,right.sha],suspectCells:suspect.length,spans};
 }
+// Rectify the exact same physical patch on both sources for side-by-side
+// inspection. Subdivide the projected quad in wall space, not image space.
+function aligned(target,{a,b,rect}){
+  const [l,lo,r,hi]=rect;
+  const w=(r-l)*target.width,h=(hi-lo)*target.height;
+  const scale=Math.min(80,1024/Math.max(w,h));
+  const size=[Math.round(w*scale),Math.round(h*scale)];
+  if(Math.min(...size)<16)return null;
+  const corners=[[l,hi],[r,hi],[r,lo],[l,lo]];
+  return [a,b].map(({job,source})=>{
+    const [x,y,X,Y]=job.estimated.rect;
+    if(l<x || lo<y || r>X || hi>Y)throw Error('Outside review rectangle');
+    const matrix=transform(job);
+    const points=corners.map(([u,v])=>{
+      const point=wallPoint(matrix,(u-x)/(X-x),(Y-v)/(Y-y));
+      if(!point)throw Error('Invalid projection');
+      return point;
+    });
+    return {source,job:{...job,corners:points,size,estimated:{...job.estimated,
+      rect,wallFraction:(r-l)*(hi-lo),overlapOnly:true,sourceOsm:source.shot.osm}}};
+  });
+}
 function roadStations(){
   const context={window:{}};
   require('node:vm').runInNewContext(fs.readFileSync(require.resolve('../../district-road-survey.js'),'utf8'),context);
@@ -116,7 +138,7 @@ function entry(target,stations){
   }
   return best;
 }
-function run(root,estimate=false,targets=shops(true),stations=null,allowIndirect=false){
+function run(root,estimate=false,targets=shops(true),stations=null,allowIndirect=false,align=false){
   const data=estimate?null:inventory(root,targets);
   const sources=estimate?targets.map(t=>{
     const {pan:bearing,tilt:pitch,fov}=frameWall(t,t.x,t.z);
@@ -134,18 +156,28 @@ function run(root,estimate=false,targets=shops(true),stations=null,allowIndirect
     Object.assign(row,{sourceOsm:p.b.source.shot.osm,rect:p.rect,cells:p.count});
     if(estimate)row.state='map-estimate';
     else{
-      try{Object.assign(row,compare(t,p),{state:'needs-review'});}
+      try{
+        Object.assign(row,compare(t,p),{state:'needs-review'});
+        if(align){
+          const jobs=aligned(t,p);
+          row.previews=jobs?jobs.map((view,i)=>{
+            view.job.source={...view.job.source,sha256:row.sourceHashes[i]};
+            const folder='overlap/'+p.rect.map(n=>Math.round(n*40)).join('-');
+            return save(view,folder);
+          }):'too-small';
+        }
+      }
       catch{row.state='check-source';}
     }
     return row;
   });
   return {originalIds:data?.union??null,manualReviewOnly:true,excludeFromVerifiedComparison:true,rows};
 }
-module.exports={run,pair,compare,entry,roadStations};
+module.exports={run,pair,compare,entry,roadStations,aligned};
 if(require.main===module){
   const [mode,root='data/raw']=process.argv.slice(2);
   if(!['--estimate','--review'].includes(mode))throw Error('Use --estimate or --review');
-  const report=run(root,mode==='--estimate',shops(true),mode==='--estimate' && process.argv.includes('--entries')?roadStations():null,process.argv.includes('--indirect'));
+  const report=run(root,mode==='--estimate',shops(true),mode==='--estimate' && process.argv.includes('--entries')?roadStations():null,process.argv.includes('--indirect'),process.argv.includes('--align'));
   console.log(JSON.stringify(report));
   if(report.rows.some(r=>r.state==='check-source'))process.exitCode=1;
 }
