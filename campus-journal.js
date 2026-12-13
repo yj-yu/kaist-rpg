@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const bkjp = K.baekiljang?.state; if (bkjp?.n) out.push(["✍️", L("시민 백일장", "Writing contest"), L(`${bkjp.n}번, 최고 ${bkjp.best}점, 장원 ${bkjp.wins}`, `${bkjp.n} entries, best ${bkjp.best}, grand prizes ${bkjp.wins}`), null]);
       const sjj = K.sejong?.state; if (sjj?.n) out.push(["🚌", L("세종 당일치기", "Sejong day trips"), L(`${sjj.n}번, 최고 ${sjj.best}점`, `${sjj.n} trips, best ${sjj.best}`), null]);
       const bdj = K.booksDown?.state; if (bdj?.n) out.push(["📚", L("후배에게 물려준 책", "Books passed down"), L(`${bdj.n}권`, `${bdj.n}`), null]);
       const sgk = K.sugang?.state; if (sgk?.n) out.push(["🖱️", L("수강신청", "Course registration"), L(`${sgk.n}번`, `${sgk.n} terms`), null]);
