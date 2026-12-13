@@ -108,6 +108,10 @@ module.exports=async({browser,base})=>{
       }
       const placed=boards.filter(b=>b.estimatedFor!=null);
       const wire=k.scene.getObjectByName("district-wires");
+      const lowSurfaceBytes=["district-utility-poles","district-utility-transformers","district-aframe-boards",
+        "district-alley-bags","district-alley-pots","district-alley-mirrors","district-delivery-bikes","district-street-tables"]
+        .map(name=>k.scene.getObjectByName(name)).filter(Boolean)
+        .reduce((n,m)=>n+(m.geometry.attributes.surfaceClass?.array.byteLength||0),0);
       return {
         trimmedPlants,extraIndexBytes,nearDraws,farDraws,clipped,partial,roads:Object.keys(roads).length,points:samples.length,
         inside:samples.filter(([x,z])=>k.buildingAt(x,z)).length,
@@ -116,7 +120,7 @@ module.exports=async({browser,base})=>{
         estimates:placed.length,invalid:invalid.length,conflicts:invalid,
         minPoles:Math.min(...counts),maxPoles:Math.max(...counts),
         wireFallback:wire?.isLineSegments===true,
-        lowMirrorLens:!!k.scene.getObjectByName("district-alley-mirror-lenses")
+        lowMirrorLens:!!k.scene.getObjectByName("district-alley-mirror-lenses"),lowSurfaceBytes
       };
     });
     console.log(JSON.stringify(result));
@@ -131,5 +135,6 @@ module.exports=async({browser,base})=>{
     assert(result.maxPoles>result.minPoles);
     assert(result.estimates>0 && result.counts.slice(0,5).every(n=>n>0));
     assert(result.wireFallback&&!result.lowMirrorLens,result);
+    assert.equal(result.lowSurfaceBytes,0);
   }finally{await page.close();}
 };

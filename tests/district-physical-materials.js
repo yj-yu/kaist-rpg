@@ -27,6 +27,12 @@ module.exports=async({browser,base})=>{
         lens.userData.refreshForCamera(camera);
       }
       const reed=k.scene.getObjectByName("gapcheon-reed-grass");
+      const surfaceProps=["district-utility-poles","district-utility-transformers","district-aframe-boards",
+        "district-alley-bags","district-alley-pots","district-alley-mirrors","district-delivery-bikes","district-street-tables"]
+        .map(name=>k.scene.getObjectByName(name)).filter(Boolean).map(mesh=>({
+          name:mesh.name,key:mesh.material.customProgramCacheKey(),
+          classes:[...new Set(Array.from(mesh.geometry.attributes.surfaceClass?.array||[]))].sort()
+        }));
       return {
         tier:k.tier,wireMesh:wireMeshes.every(m=>m?.isMesh),
         wireLit:wireMeshes.every(m=>m?.material?.isMeshStandardMaterial),wireChunks:wireMeshes.length,
@@ -38,7 +44,8 @@ module.exports=async({browser,base})=>{
         leafKey:k.trees.leaf.material.customProgramCacheKey(),
         reedLit:reed?.material?.isMeshStandardMaterial,reedRoughness:reed?.material?.roughness,
         lensPhysical:lens?.material?.isMeshPhysicalMaterial,lensClearcoat:lens?.material?.clearcoat,
-        housingCount:housing?.count,lensCount:lens?.count,mirrorCount:k.districtAlleyProps.mirrors.length
+        housingCount:housing?.count,lensCount:lens?.count,mirrorCount:k.districtAlleyProps.mirrors.length,
+        surfaceProps
       };
     });
     assert.equal(result.tier,"high");
@@ -49,6 +56,8 @@ module.exports=async({browser,base})=>{
     assert(result.reedLit&&result.reedRoughness===1,result);
     assert(result.lensPhysical&&result.lensClearcoat===1,result);
     assert(result.mirrorCount>0&&result.housingCount===result.lensCount&&result.lensCount>0,result);
+    assert(result.surfaceProps.length===8&&result.surfaceProps.every(p=>
+      p.key.startsWith("kaist-prop-surfaces-v1-")&&p.classes.some(n=>n>0)),result);
     assert.deepEqual(errors,[]);
     console.log(result);
   }finally{await page.close();}
