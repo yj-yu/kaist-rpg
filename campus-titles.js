@@ -138,6 +138,7 @@
     ["mural1", "u", ["골목 화가", "Alley Painter"], ["언덕 골목 벽화를 주민들과 다시 칠하기", "Repaint the hillside alley mural with the neighbors"], "muralDone", 1],
     ["otter1", "u", ["수달 지킴이", "Otter Keeper"], ["갑천 수달 가족을 세고 산책로 조명을 바꾸기", "Count the Gapcheon otter family and change the path lights"], "otterSaved", 1],
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
+    ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
     ["store5", "u", ["편의점 밤 지킴이", "Night Store Keeper"], ["동네 편의점 밤 알바 다섯 번", "Work five convenience store night shifts"], "nightStore", 5],
     ["tweek4", "u", ["대중교통 달인", "Transit Pro"], ["이번 주 교통 미션 셋을 다 해낸 주가 넷", "Finish all three weekly transit missions in four weeks"], "transitWeeks", 4],
     ["kidfound", "c", ["광장의 길잡이", "Plaza Guide"], ["어린이날 길 잃은 아이를 부모에게 데려다주기", "Reunite a lost child with their parent on Children's Day"], "kidFound", 1],
@@ -352,6 +353,7 @@
     K.on("concertDone", () => bump("concertDone"));
     K.on("docentDone", () => bump("docentDone"));
     K.on("parentsDay", () => bump("parentsDay"));
+    K.on("heritageDone", () => bump("heritageDone"));
     K.on("nightStore", () => bump("nightStore"));
     K.on("transitWeek", e => { if (e?.all) bump("transitWeeks"); });
     K.on("kidFound", () => bump("kidFound"));
