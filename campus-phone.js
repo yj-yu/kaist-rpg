@@ -103,6 +103,7 @@
       podcast: () => (K.podcast?.canRecord?.() && K.podcast.state.ep > 0 ? 1 : 0),
       balance: () => (K.balance && !K.balance.today().done && K.balance.today().ids.length ? 1 : 0),
       idcard: () => (K.lostCard?.state?.step === "lost" ? 1 : 0),
+      alerts: () => Math.min(K.toastLog?.unseen?.() || 0, 9),
       town: () => Object.values(K.townfolk2?.state?.st || {}).filter(v => v === 1 || v === 2).length
     };
     // 앱 묶음 탭: 전체, 친구, 시내, 나. 단추는 모두 두고 탭에 없는 것만 숨긴다(시험이 data-app으로 누름).

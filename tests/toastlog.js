@@ -20,6 +20,9 @@ module.exports = async ({ browser, base, out }) => {
   if (c !== 2) throw Error("next day " + c);
   const d = await page.evaluate(() => { document.querySelector("#toastlog-clear").click(); return KRPG.toastLog.list().length; });
   if (d > 2) throw Error("clear " + d);
+  const q = await page.evaluate(() => { KRPG.toastLog.quiet(true); document.querySelectorAll("#toasts .toast").forEach(t => t.remove()); KRPG.toast("조용한 알림"); KRPG.toast("큰 알림", true); const shown = [...document.querySelectorAll("#toasts .toast")].map(t => t.textContent); const un = KRPG.toastLog.unseen(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.toastLog.open(); return { shown, un, after: KRPG.toastLog.unseen(), logged: KRPG.toastLog.list().some(x => x.t === "조용한 알림") }; });
+  if (q.shown.length !== 1 || q.shown[0] !== "큰 알림" || q.un !== 1 || q.after !== 0 || !q.logged) throw Error("quiet " + JSON.stringify(q));
+  await page.evaluate(() => KRPG.toastLog.quiet(false));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };
