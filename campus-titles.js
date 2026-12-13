@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["favroute", "u", ["길을 묻는 사람", "One Who Asks the Way"], ["길잡이 선배가 좋아하는 길을 끝까지 같이 걷기", "Walk the guide's favorite path to the end"], "favRoute", 1],
     ["catcensus", "u", ["명부 속 유일한 사람", "The Only Human on the Roster"], ["번진 고양이 명부를 다섯 마리 다 맞춰 다시 쓰기", "Rewrite the smeared cat roster with all five correct"], "catCensus", 1],
     ["safetywalk", "u", ["서명란의 두 번째 이름", "Second Name on the Sign-off"], ["안전 지킴이 선배와 실험실 점검 돌기", "Do a lab inspection with the safety keeper"], "safetyWalk", 1],
     ["paperplane", "u", ["바람의 말을 듣는 사람", "One Who Hears the Wind"], ["풍동 선배와 종이비행기 32m 날리기", "Fly a paper plane 32 m with the wind tunnel researcher"], "planeBest", 1],
@@ -406,6 +407,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("favRoute", e => { if (e?.step === "done") bump("favRoute"); });
     K.on("catCensus", e => { if (e?.step === "done" && e.hits === 5) bump("catCensus"); });
     K.on("safetyWalk", e => { if (e?.step === "done") bump("safetyWalk"); });
     K.on("paperPlane", e => { if (e?.step === "throw" && e.best) bump("planeBest"); });

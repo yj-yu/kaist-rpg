@@ -101,6 +101,7 @@
     on("letterReply", e => e.liked ? ["✉️", "손편지를 받은 친구가 울 뻔했다고 했다. 쓰길 잘했다.", "The friend who got my letter said they almost cried. Glad I wrote it."] : null);
     on("heritageDone", e => ["🏛️", "원도심 근대 건물 다섯 곳을 걸어서 다 둘러봤다. 도청 앞 계단에서 한참 앉아 있었다.", "Walked to all five historic downtown buildings. Sat on the old provincial office steps for a long while."]);
     on("busFriend", e => e.how === "music" && e.liked ? ["🎧", "버스에서 만난 친구와 이어폰 한쪽씩 나눠 들었다. 그 노래가 내 플레이리스트에 들어왔다.", "Shared earbuds with a friend I ran into on the bus. That song is in my playlist now."] : null);
+    on("favRoute", e => e.step === "done" ? ["🚩", `해 질 녘, 길잡이 선배가 좋아하는 길을 같이 걸었다. 내 길은 '${e.mine?.[0] || ""}'.`, `At sunset, walked the guide's favorite path together. Mine: "${(e.mine?.[1] || "").toLowerCase()}."`] : null);
     on("catCensus", e => e.step === "done" ? ["📜", `번진 고양이 명부를 다시 썼다(${e.hits}/5). 맨 끝 사람 칸에 내 이름.`, `Rewrote the smeared cat roster (${e.hits}/5). My name in the last row, for humans.`] : null);
     on("safetyWalk", e => e.step === "done" ? ["🥽", `안전 지킴이 선배와 실험실 두 곳을 점검했다(${e.score}점). 테에 내 이름이 적힌 보안경을 받았다.`, `Inspected two labs with the safety keeper (score ${e.score}). Got goggles with my name on the rim.`] : null);
     on("paperPlane", e => e.step === "throw" ? ["✈️", `풍동에서 바람에게 물어 가며 접은 종이비행기가 잔디밭에서 ${e.m}m 날았다.`, `The paper plane folded by asking the wind flew ${e.m} m over the lawn.`] : null);
