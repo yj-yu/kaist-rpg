@@ -55,7 +55,7 @@
     });
     const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
     const css = document.createElement("style");
-    css.textContent = "#phone{width:min(330px,92vw);max-height:86vh;padding:14px 12px 10px;border-radius:30px;border:6px solid #1b1f27;background:linear-gradient(170deg,#24324a,#141a26);color:#eef2f8}#phone .bar{display:flex;justify-content:space-between;font-size:12px;opacity:.8;margin:0 6px 8px}#phone .wid{background:#ffffff14;border-radius:14px;padding:8px 10px;margin:0 0 6px;font-size:13px;line-height:1.45}#phone .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin:10px 0 8px}#phone .app{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:inherit;font:inherit;font-size:11px;cursor:pointer;padding:0}#phone .app b{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#ffffff1f;font-size:24px}#phone .app:focus-visible b,#phone .app:hover b{background:#ffffff38}#phone .home{display:block;margin:6px auto 0;width:90px;height:5px;border-radius:3px;border:0;background:#ffffff66;cursor:pointer}#phone .app{position:relative}#phone .app i.badge{position:absolute;top:2px;right:8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px system-ui,sans-serif;font-style:normal;text-align:center}";
+    css.textContent = "#phone{width:min(330px,92vw);max-height:86vh;padding:14px 12px 10px;border-radius:30px;border:6px solid #1b1f27;background:linear-gradient(170deg,#24324a,#141a26);color:#eef2f8}#phone .bar{display:flex;justify-content:space-between;font-size:12px;opacity:.8;margin:0 6px 8px}#phone .wid{background:#ffffff14;border-radius:14px;padding:8px 10px;margin:0 0 6px;font-size:13px;line-height:1.45}#phone .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;margin:10px 0 8px}#phone .app{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:inherit;font:inherit;font-size:11px;cursor:pointer;padding:0}#phone .app b{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:#ffffff1f;font-size:24px}#phone .app:focus-visible b,#phone .app:hover b{background:#ffffff38}#phone .home{display:block;margin:6px auto 0;width:90px;height:5px;border-radius:3px;border:0;background:#ffffff66;cursor:pointer}#phone .app{position:relative}#phone .app[hidden]{display:none}#phone .tabs{display:flex;gap:4px;margin:8px 0 0}#phone .tab{flex:1;background:#1d2a3e;border:0;border-radius:10px;color:#cfd8e6;font:inherit;font-size:12px;padding:5px 0;cursor:pointer}#phone .tab.on{background:#3b5b8a;color:#fff}#phone .app i.badge{position:absolute;top:2px;right:8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px system-ui,sans-serif;font-style:normal;text-align:center}";
     document.head.append(css);
     let dialog = null;
     function widgets() {
@@ -85,6 +85,14 @@
       clubs: () => (K.clubs?.now?.() ? 1 : 0),
       town: () => Object.values(K.townfolk2?.state?.st || {}).filter(v => v === 1 || v === 2).length
     };
+    // 앱 묶음 탭: 전체, 친구, 시내, 나. 단추는 모두 두고 탭에 없는 것만 숨긴다(시험이 data-app으로 누름).
+    const TABS = [["all", ["전체", "All"]], ["friends", ["친구", "Friends"]], ["city", ["시내", "City"]], ["me", ["나", "Me"]]];
+    const GROUP = {
+      friends: "feed fnote paper chat bonds diary flog hletter vote people texts roommate gather mybday",
+      city: "map bus city storymap tweek town hoods tour views taxi trips market weather"
+    };
+    const groupOf = id => Object.keys(GROUP).find(g => GROUP[g].split(" ").includes(id)) || "me";
+    let tab = "all";
     const blocked = () => K.play?.asking || K.gooseCinema?.active;
     function open() {
       if (blocked() || (!dialog?.open && document.querySelector("dialog[open]"))) return;
@@ -94,20 +102,27 @@
       }
       const bar = el("div", "bar"); bar.append(el("span", null, K.clock?.label || ""), el("span", null, "📶 🔋"));
       const wid = el("div", "wid"); for (const t of widgets()) wid.append(el("div", null, t));
-      const grid = el("div", "grid");
-      for (const [id, ic, n, fn] of APPS()) {
+      const grid = el("div", "grid"), tabs = el("div", "tabs"), apps = APPS(), dots = {};
+      for (const [id] of apps) { const nb = (() => { try { return BADGE[id]?.() || 0; } catch (e) { return 0; } })(); if (nb) dots[groupOf(id)] = dots.all = 1; }
+      for (const [k, n] of TABS) {
+        const t = el("button", "tab" + (tab === k ? " on" : ""), L(n[0], n[1]) + (dots[k] && k !== "all" ? " •" : "")); t.type = "button"; t.dataset.tab = k;
+        t.onclick = () => { tab = k; for (const b of grid.children) b.hidden = tab !== "all" && groupOf(b.dataset.app) !== tab; for (const x of tabs.children) x.classList.toggle("on", x.dataset.tab === tab); };
+        tabs.append(t);
+      }
+      for (const [id, ic, n, fn] of apps) {
         const b = el("button", "app"); b.type = "button"; b.dataset.app = id;
         b.append(el("b", null, ic), el("span", null, L(n[0], n[1])));
         // 알림 숫자: 안 읽은 문자, 지금 열린 동아리 모임 등
         const nb = (() => { try { return BADGE[id]?.() || 0; } catch (e) { return 0; } })();
         if (nb) { const d = el("i", "badge", nb > 9 ? "9+" : String(nb)); b.append(d); }
         b.onclick = () => { dialog.close(); K.emit("phoneApp", { id }); try { fn(); } catch (e) { console.warn("phone app", id, e); } };
+        b.hidden = tab !== "all" && groupOf(id) !== tab;
         grid.append(b);
       }
       const home = el("button", "home"); home.type = "button"; home.setAttribute("aria-label", L("닫기", "Close")); home.onclick = () => dialog.close();
-      dialog.replaceChildren(bar, wid, grid, home);
+      dialog.replaceChildren(bar, wid, tabs, grid, home);
       if (!dialog.open) dialog.showModal(); K.player?.clearInput?.();
-      dialog.querySelector(".app")?.focus();
+      dialog.querySelector(".app:not([hidden])")?.focus();
     }
     const close = () => dialog?.close();
     addEventListener("keydown", e => {
@@ -128,6 +143,6 @@
     });
     try { K.dock?.assign?.("phone", "me"); } catch (e) {}
     (K.helpLines = K.helpLines || []).push(L("📱 I 키로 휴대폰을 꺼내 앱을 열어요", "📱 Press I for your phone and its apps"));
-    K.phone = { open, close, apps: () => APPS().map(a => a[0]) };
+    K.phone = { open, close, apps: () => APPS().map(a => a[0]), groupOf };
   });
 })();

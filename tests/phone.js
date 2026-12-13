@@ -46,5 +46,8 @@ module.exports = async ({ browser, base, out }) => {
   await page.evaluate(() => KRPG.phone.open());
   await page.waitForSelector('#phone[open] button[data-app="texts"] i.badge');
   await page.waitForFunction(() => document.getElementById("hx-phone")?.classList.contains("dot"), null, { timeout: 6000 });
+  // 묶음 탭: 친구 탭에 점, 누르면 친구 앱만 보임, 다시 열어도 탭 유지
+  const tabs = await page.evaluate(() => { const t = document.querySelector('#phone button[data-tab="friends"]'); const dot = t.textContent.includes("•"); t.click(); const vis = [...document.querySelectorAll("#phone .app")].filter(b => !b.hidden).map(b => b.dataset.app); KRPG.phone.close(); KRPG.phone.open(); const again = [...document.querySelectorAll("#phone .app")].filter(b => !b.hidden).length; document.querySelector('#phone button[data-tab="all"]').click(); const all = [...document.querySelectorAll("#phone .app")].filter(b => !b.hidden).length; return { dot, vis, again, all }; });
+  if (!tabs.dot || !tabs.vis.includes("texts") || tabs.vis.includes("bus") || tabs.again !== tabs.vis.length || tabs.all <= tabs.vis.length) throw Error("tabs " + JSON.stringify(tabs));
   if (errs.length) throw Error("errors: " + errs.join(" | "));
 };
