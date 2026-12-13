@@ -32,7 +32,19 @@
     pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
     skate: ["⛸️", ["빙상장에서 서로 붙잡고 넘어진 거 생각하면 웃음 나.", "I laugh thinking about us grabbing each other and falling at the rink."]],
     football: ["⚽", ["경기장에서 같이 응원가 부른 거 최고였어.", "Singing the chants together at the stadium was the best."]],
-    cheer: ["💐", ["무대 날 꽃다발 들고 응원 간 거, 나도 떨렸어.", "Bringing flowers to your big day, I was nervous too."]]
+    cheer: ["💐", ["무대 날 꽃다발 들고 응원 간 거, 나도 떨렸어.", "Bringing flowers to your big day, I was nervous too."]],
+    photoBooth: ["📷", ["네 컷 사진 아직 지갑에 넣고 다녀.", "I still carry our photo-booth strip in my wallet."]],
+    diceCafe: ["🎲", ["보드게임 카페에서 주사위 던지던 네 표정, 최고였어.", "Your face rolling dice at the board game cafe was priceless."]],
+    observatory: ["🔭", ["천문대에서 같이 본 토성 고리, 진짜 신기했어.", "Saturn's rings at the observatory with you were unreal."]],
+    arboretum: ["🌷", ["수목원에서 꽃 사진 찍어 준 거 고마워.", "Thanks for taking flower photos with me at the arboretum."]],
+    kimjang: ["🥬", ["김장 품앗이 하고 손에서 고춧가루 냄새 났던 거 기억나?", "Remember our hands smelling of chili after helping with kimchi?"]],
+    homeDinner: ["🍚", ["너희 집에서 먹은 저녁, 오랜만에 집밥 같았어.", "Dinner at your place felt like home cooking for the first time in ages."]],
+    bakery: ["🥐", ["빵집 줄 같이 선 거, 그것도 추억이다.", "Even standing in the bakery line together is a memory now."]],
+    seasonWalk: ["🌸", ["철마다 같이 걸었던 길, 다음 철에도 걷자.", "The seasonal walks we took, let's do the next one too."]],
+    sickVisit: ["🤒", ["네가 아팠던 날 찾아갔던 거, 금방 나아서 다행이야.", "Glad you got better so fast after I visited when you were sick."]],
+    bffTrip: ["🧳", ["둘이 떠난 하루 여행, 내 인생 사진 거기서 나왔어.", "Our day trip gave me the best photo of my life."]],
+    birthday: ["🎂", ["네 생일 같이 축하할 수 있어서 좋았어.", "I was so glad to celebrate your birthday with you."]],
+    surpriseParty: ["🎉", ["깜짝 파티 문 열었을 때 네 표정, 아직도 생각나.", "I still remember your face when you opened the door to that surprise party."]]
   };
   const TONES = { thanks: [["🙏 늘 고마워", "🙏 Thank you, always"], ["늘 고마워. 네가 있어서 학교가 덜 외로워.", "Thank you, always. School feels less lonely with you around."]], cheer: [["💪 응원할게", "💪 I'm rooting for you"], ["요즘 힘든 거 알아. 언제나 네 편이야.", "I know things are hard lately. I'm always on your side."]], again: [["🗓️ 다음에 또 보자", "🗓️ See you again soon"], ["다음엔 내가 먼저 연락할게. 또 놀자!", "Next time I'll reach out first. Let's hang out again!"]] };
   let S = { mem: {}, sent: {}, pending: [], n: 0 };
