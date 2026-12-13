@@ -69,7 +69,7 @@
       const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
       dialog.replaceChildren(el("h2", null, L("🌳 뿌리공원 성씨 비석", "🌳 Ppuri Park surname stones")), ...parts); if (!dialog.open) dialog.showModal();
     }
-    const opt = (parts, label, data, fn) => { const b = btn(label, fn); b.dataset[data[0]] = data[1]; b.style.cssText += ";display:block;margin:4px 0;text-align:left"; parts.push(b); };
+    const opt = (parts, label, data, fn) => { const b = btn(label, fn); b.dataset[data[0]] = data[1]; b.style.cssText += ";display:block;margin:4px 0;text-align:left;white-space:normal;max-width:100%"; parts.push(b); };
     function open(msg) {
       const parts = []; if (msg) { const p = el("div"); p.id = "rootpark-say"; for (const m of [].concat(msg)) p.append(el("p", "say", m)); parts.push(p); }
       if (!S.sur) {

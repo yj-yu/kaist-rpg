@@ -1,0 +1,106 @@
+/* campus-homecall.js: 📞 일요일 저녁 집 전화. 일요일 19~22시에 엄마한테서 전화가 온다(한 주 한 번, 알림과 목표판 줄).
+   - 세 물음: 밥은 잘 먹니(라면으로 버틴다고 하면 이틀 뒤 반찬 택배 mom_banchan 둘), 이번 주에 뭐 했니(그 주에 실제로 한 일 가운데 최대 셋, 없으면 "공부만"), 힘든 건 없니(엄마는 어떠냐고 되물으면 엄마가 반가워함).
+   - 그 주에 한 일은 이벤트로 센다: 버스나 지하철, 친구와 가까워짐, 시험, 시내 이야기, 화분, 팟캐스트, 방 청소, 알바.
+   - 끝나면 기분(fun, social) +, XP.
+   이벤트 homeCall {week, topic, ramen, askBack}
+   API: KRPG.homeCall = {open(), ring(), answer(stage, k), topics(), live(), state}  저장 "kaist.homecall.v1"  끄기 ?homecall=0, 시험 ?homecallany=1 */
+(() => {
+  "use strict";
+  const K = window.KRPG; if (!K || /[?&]homecall=0\b/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), P = a => L(a[0], a[1]);
+  const KEY = "kaist.homecall.v1", ANY = /[?&]homecallany=1\b/.test(location.search);
+  // 그 주 한 일: [이름, 이벤트들, 판정, 말하기, 엄마 반응]
+  const DID = [
+    ["transit", ["busRide"], e => e?.mode !== "taxi", ["버스랑 지하철 타고 대전 여기저기 다녔어", "I rode buses and the subway all over Daejeon"], ["\"벌써 대전 사람 다 됐네. 차 조심하고.\"", "\"Already a local. Watch out for cars.\""]],
+    ["friends", ["bondLevel"], () => true, ["친구랑 더 친해졌어", "Got closer with a friend"], ["\"친구 잘 사귀는 게 제일이야. 언제 한번 데려와.\"", "\"Good friends are everything. Bring them home sometime.\""]],
+    ["exam", ["exam"], () => true, ["시험 봤어", "Took an exam"], ["\"잘 봤든 못 봤든 밥은 먹고 해.\"", "\"Good or bad, eat something.\""]],
+    ["story", ["tramwork", "oldRadio", "pingClub", "lastRoute", "recital", "nightGuard", "kiteMaker", "cellist"], e => e?.done, ["시내에서 만난 분을 도와 드렸어", "I helped someone I met downtown"], ["\"우리 애가 그런 것도 하고. 엄마가 자랑할 데가 없네.\"", "\"Look at you. I have no one to brag to about this.\""]],
+    ["plant", ["windowPlant"], e => e?.act === "stage", ["방에서 키우는 화분이 컸어", "The plant in my room grew"], ["\"너 어릴 때 선인장도 말려 죽였잖아. 사진 보내 봐.\"", "\"You killed a cactus as a kid. Send me a picture.\""]],
+    ["podcast", ["podcast"], () => true, ["친구랑 팟캐스트 녹음했어", "Recorded a podcast with a friend"], ["\"그게 뭔데? 링크 보내, 아빠랑 들어 볼게.\"", "\"What's that? Send the link, Dad and I will listen.\""]],
+    ["chores", ["chores"], () => true, ["룸메이트랑 방 청소 나눠서 했어", "Split the room cleaning with my roommate"], ["\"집에선 안 하던 걸. 룸메이트한테 잘해.\"", "\"You never did that at home. Be nice to your roommate.\""]],
+    ["job", ["gig", "partTime"], () => true, ["알바 했어", "Worked a part-time shift"], ["\"용돈 부족하면 말해. 무리하지 말고.\"", "\"Tell me if you need money. Don't overdo it.\""]]
+  ];
+  let S = { week: -1, did: {}, wk: -1, cur: null, n: 0, parcel: -1 };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { ...S, ...o, did: o.did || {} }; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+  const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; b.style.color = "#eef2ff"; return b; };
+
+  K.onBuilt(() => {
+    const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12, week = () => Math.floor(d() / 7);
+    const wd = () => K.clock?.calendar?.weekday ?? (d() % 7);
+    const roll = () => { if (S.wk !== week()) { S.wk = week(); S.did = {}; save(); } };
+    for (const [k, evs, ok] of DID) for (const ev of evs) K.on(ev, e => { if (!ok(e)) return; roll(); S.did[k] = (S.did[k] || 0) + 1; save(); });
+    const topics = () => { roll(); return DID.filter(x => S.did[x[0]]).sort((a, b) => S.did[b[0]] - S.did[a[0]]).slice(0, 3).map(x => x[0]); };
+    const live = () => !!S.cur && S.cur.week === week();
+    function ring() {
+      if (S.week === week() || live()) return null;
+      S.cur = { week: week(), stage: 0, ramen: false, topic: null, askBack: false }; save();
+      K.toast?.(L("📞 집에서 전화가 왔다. 엄마다.", "📞 A call from home. It's Mom."), true);
+      K.refreshGoals?.();
+      return S.cur;
+    }
+    function answer(stage, k) {
+      const c = S.cur; if (!live() || c.stage !== stage) return null;
+      if (stage === 0) { c.ramen = k === "ramen"; }
+      else if (stage === 1) { if (k !== "study" && !topics().includes(k)) return null; c.topic = k; }
+      else if (stage === 2) { c.askBack = k === "you"; }
+      c.stage++; save();
+      if (c.stage < 3) return { next: c.stage };
+      S.week = week(); S.n++; S.cur = null;
+      if (c.ramen) S.parcel = d() + 2;
+      save();
+      K.life?.add?.("social", 10); K.life?.add?.("fun", c.askBack ? 12 : 6);
+      K.rpg?.addXP?.(15 + (c.askBack ? 10 : 0), L("집 전화", "Call from home"));
+      K.emit("homeCall", { week: c.week, topic: c.topic, ramen: c.ramen, askBack: c.askBack });
+      K.refreshGoals?.();
+      return { end: c };
+    }
+    let tick = 0;
+    K.onFrame(dt => {
+      tick += dt; if (tick < 5) return; tick = 0;
+      if (S.parcel >= 0 && d() >= S.parcel) {
+        S.parcel = -1; save();
+        const I = K.bag?.ITEMS; if (I && !I.mom_banchan) I.mom_banchan = { ic: "🥡", n: ["엄마 반찬통", "Mom's side-dish container"], price: 0, hp: 50, d: ["집에서 싸 온 반찬. 체력 50 회복.", "Side dishes from home. Restores 50 energy."] };
+        K.bag?.add?.("mom_banchan", 2);
+        K.toast?.(L("📦 엄마가 반찬 택배를 보냈다. \"라면 그만 먹어.\" 가방에 반찬통 둘.", "📦 Mom sent a box of side dishes. \"Stop eating ramen.\" Two containers in your bag."), true);
+      }
+      if (!ANY && (wd() !== 0 || h() < 19 || h() >= 22 || S.week === week() || live())) return;
+      if (ANY) return;
+      ring();
+    });
+    (K.goalHooks = K.goalHooks || []).push(() => live() ? { ic: "📞", color: "#d98c5f", t: L("엄마 전화", "Mom's calling"), m: L("일요일 저녁, 받아 보자", "Sunday evening, pick up"), go: () => open() } : null);
+
+    let dialog = null;
+    function frame(parts) {
+      if (!dialog) { dialog = el("dialog", "album"); dialog.id = "homecall"; document.body.append(dialog); }
+      const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
+      dialog.replaceChildren(el("h2", null, L("📞 엄마", "📞 Mom")), ...parts); if (!dialog.open) dialog.showModal();
+    }
+    const opt = (parts, label, k, fn) => { const b = btn(label, fn); b.dataset.k = k; b.style.cssText += ";display:block;margin:4px 0;text-align:left;white-space:normal"; parts.push(b); };
+    function open(msg) {
+      const parts = []; if (msg) { const p = el("div"); p.id = "homecall-say"; for (const m of [].concat(msg)) p.append(el("p", "say", m)); parts.push(p); }
+      if (!live()) { if (!msg) parts.push(el("p", null, L("일요일 저녁이면 집에서 전화가 와요.", "Home calls on Sunday evenings."))); return frame(parts); }
+      const c = S.cur;
+      if (c.stage === 0) {
+        parts.push(el("p", null, L("\"밥은 잘 먹고 다니니?\"", "\"Are you eating properly?\"")));
+        opt(parts, L("\"응, 학식 잘 나와.\"", "\"Yeah, the cafeteria's good.\""), "meal", () => { answer(0, "meal"); open(L("\"다행이다. 고기반찬 나오면 두 번 받아.\"", "\"Good. Get seconds when there's meat.\"")); });
+        opt(parts, L("\"사실 라면으로 버텨.\"", "\"Honestly, mostly ramen.\""), "ramen", () => { answer(0, "ramen"); open(L("\"뭐? 엄마가 반찬 보낼게. 거절 금지.\"", "\"What? I'm sending side dishes. No arguing.\"")); });
+        opt(parts, L("\"가끔 해 먹기도 해.\"", "\"I cook sometimes.\""), "cook", () => { answer(0, "cook"); open(L("\"네가? 사진 찍어서 보내 봐. 증거.\"", "\"You? Send a photo. Proof.\"")); });
+        return frame(parts);
+      }
+      if (c.stage === 1) {
+        parts.push(el("p", null, L("\"이번 주엔 뭐 했어?\"", "\"What did you do this week?\"")));
+        for (const k of topics()) { const x = DID.find(y => y[0] === k); opt(parts, `"${P(x[3])}"`, k, () => { answer(1, k); open(L("엄마: ", "Mom: ") + P(x[4])); }); }
+        opt(parts, L("\"그냥 공부했지 뭐.\"", "\"Just studied, you know.\""), "study", () => { answer(1, "study"); open(L("엄마: \"그래, 그게 제일이지. 근데 가끔은 놀기도 해.\"", "Mom: \"That's the main thing. But play a little sometimes too.\"")); });
+        return frame(parts);
+      }
+      parts.push(el("p", null, L("\"힘든 건 없고?\"", "\"Anything hard lately?\"")));
+      opt(parts, L("\"괜찮아, 걱정 마.\"", "\"I'm fine, don't worry.\""), "fine", () => { answer(2, "fine"); open([L("\"그래. 무슨 일 있으면 바로 전화해.\" 전화가 끊긴다.", "\"Okay. Call me right away if anything happens.\" The call ends.")]); });
+      opt(parts, L("\"사실 좀 지쳐.\"", "\"Honestly, I'm a bit worn out.\""), "tired", () => { answer(2, "tired"); open([L("\"그럴 땐 일찍 자. 다 잘하려고 하지 마.\" 한참 이야기를 들어 준다.", "\"Then sleep early. Don't try to do everything perfectly.\" She listens for a long while.")]); });
+      opt(parts, L("\"엄마는 요즘 어때?\"", "\"How about you, Mom?\""), "you", () => { answer(2, "you"); open([L("\"나? 웬일이래.\" 엄마 목소리가 밝아진다. 동네 수영장 다닌 이야기가 이십 분 이어진다.", "\"Me? Well, look who's asking.\" Her voice brightens. Twenty minutes about her new swimming class follow.")]); });
+      frame(parts);
+    }
+    K.homeCall = { open, ring, answer, topics, live, get state() { return S; } };
+  });
+})();
