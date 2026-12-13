@@ -64,15 +64,16 @@
 
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0, sem = () => Math.floor(d() / 28);
-    const dorms = () => (K.buildings || []).filter(b => b?.b?.k === "dorm" && b.c);
-    const byCode = code => dorms().find(b => b.b.d === code);
+    // 학생이 사는 관만(지원실, 라운지, 기혼자 숙소 빼고). W6에 미르관, 나래관이 같이 있어 이름으로 찾는다
+    const dorms = () => (K.buildings || []).filter(b => b?.b?.k === "dorm" && b.c && b.b.d && /관$/.test(b.b.n || "") && !/지원/.test(b.b.n));
+    const byCode = n => dorms().find(b => b.b.n === n);
     const bname = B => B ? L(B.b.n || B.b.d, B.b.en || B.b.n || B.b.d) : "";
     const near = (B, r) => { const p = K.player?.pos; return !!(B && p && Math.hypot(B.c[0] - p.x, B.c[1] - p.z) < r); };
     function offer() {
       if (S.cur) return null; const ds = dorms(); if (ds.length < 2) return null;
       const from = byCode(S.room) || ds[mix("room" + sem()) % ds.length];
       const others = ds.filter(b => b !== from), to = others[mix("to" + sem()) % others.length];
-      S.cur = { from: from.b.d, to: to.b.d, step: "pack", items: make("dm" + sem() + ":" + S.n), until: d() + 3 }; S.sem = sem(); save();
+      S.cur = { from: from.b.n, to: to.b.n, step: "pack", items: make("dm" + sem() + ":" + S.n), until: d() + 3 }; S.sem = sem(); save();
       K.toast?.(L(`📦 생활관 문자: 이번 학기 호실이 ${ro(bname(to))} 바뀌었어요. 사흘 안에 짐을 옮겨 주세요.`, `📦 Housing office: your room moves to ${bname(to)} this term. Please move within three days.`), true);
       K.refreshGoals?.(); return S.cur;
     }
@@ -162,7 +163,7 @@
       const B = byCode(c.to); return { urgent: true, ic: "🛒", color: "#c9a06a", t: L("방 옮기기: 수레 밀기", "Dorm move: push the cart"), m: bname(B), ...(B ? { x: B.c[0], z: B.c[1], place: bname(B) } : {}) };
     });
     K.on("visit", ({ B } = {}) => {
-      const c = S.cur; if (!c || c.step !== "pack" || B?.b?.d !== c.from) return;
+      const c = S.cur; if (!c || c.step !== "pack" || B?.b?.n !== c.from) return;
       const card = document.getElementById("card"), rw = card?.querySelector(".row"); if (!rw || card.hidden) return;
       card.querySelector("#dormmove-card")?.remove();
       const box = el("div", "fact"); box.id = "dormmove-card";
