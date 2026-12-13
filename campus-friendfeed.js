@@ -110,6 +110,7 @@
     ON("popupOpen", e => e.ids, e => `오늘 하루, 내 가게 사장이었다. 손님 ${e.guests}명! 도와준 친구 평생 고마워`, e => `Today I ran my own shop for a day. ${e.guests} guests! Forever grateful to the friend who helped`, "☕"),
     ON("knitGift", e => e.ids, e => e.fav ? "목도리 선물 받음. 직접 뜬 거래. 내가 제일 좋아하는 색으로" : "직접 뜬 목도리 선물 받음. 오늘부터 매일 두름", e => e.fav ? "Got a hand-knit scarf as a gift, in my favorite color" : "Got a hand-knit scarf as a gift. Wearing it every day from now on", "🧣"),
     ON("hotpot", e => e.ids, () => "친구가 역전시장에서 장 봐 와서 기숙사 전골 파티. 냄비 바닥까지 먹음", () => "A friend shopped at the station market and we had a dorm hotpot party. Scraped the pot clean", "🍲"),
+    ON("bathHouse", e => e.mate ? [e.mate] : null, e => "목욕탕 다녀옴. 등 밀어 주는 사이가 생겼다", e => "Back from the bathhouse. I now have a back-scrub buddy", "♨️"),
     ON("teaHouse", e => e.mate ? [e.mate] : null, e => "월평 찻집에서 손님 역할 함. 차 우리는 손이 꽤 진지했다", e => "Played the guest at a Wolpyeong tea house. The brewer was very serious about it", "🍵"),
     ON("museum", e => e.mate && e.hits >= 3 ? [e.mate] : null, e => "과학관 다녀옴. 헬륨 목소리 내 거 녹음해 둠 (보내 달라 하지 마)", e => "Back from the science museum. Recorded my helium voice (don't ask)", "🔭"),
     ON("djShow", e => e.ids?.length ? e.ids.slice(0, 1) : null, e => "수요일 밤 학교 라디오에서 내 신청곡 나옴. 진행하는 목소리 익숙하더라", e => "My request played on Wednesday night campus radio. The host sounded familiar", "🎙️"),
