@@ -110,6 +110,7 @@
     ON("popupOpen", e => e.ids, e => `오늘 하루, 내 가게 사장이었다. 손님 ${e.guests}명! 도와준 친구 평생 고마워`, e => `Today I ran my own shop for a day. ${e.guests} guests! Forever grateful to the friend who helped`, "☕"),
     ON("knitGift", e => e.ids, e => e.fav ? "목도리 선물 받음. 직접 뜬 거래. 내가 제일 좋아하는 색으로" : "직접 뜬 목도리 선물 받음. 오늘부터 매일 두름", e => e.fav ? "Got a hand-knit scarf as a gift, in my favorite color" : "Got a hand-knit scarf as a gift. Wearing it every day from now on", "🧣"),
     ON("hotpot", e => e.ids, () => "친구가 역전시장에서 장 봐 와서 기숙사 전골 파티. 냄비 바닥까지 먹음", () => "A friend shopped at the station market and we had a dorm hotpot party. Scraped the pot clean", "🍲"),
+    ON("safetyWalk", e => e.step === "done" ? ["safety"] : null, () => "이번 주 점검표 서명란에 이름이 둘. 잔소리도 둘이 하니 덜 무섭다는 후기", () => "Two names on this week's inspection sign-off. Reviews say nagging is less scary in pairs", "🥽"),
     ON("paperPlane", e => e.step === "throw" ? ["windtunnel"] : null, e => `오늘 풍동 실험 대상: 종이비행기. 결과 ${e.m}m. 공동 연구자 있음`, e => `Today's wind tunnel subject: a paper plane. Result: ${e.m} m. One co-researcher`, "✈️"),
     ON("nightRound", e => e.step === "done" ? ["dormhead"] : null, () => "오늘 순찰은 둘이 돌았다. 열쇠 꾸러미가 방울 하나만큼 가벼워졌다", () => "Two of us walked the round tonight. My key ring is one bell lighter", "🔑"),
     ON("stockDay", e => e.step === "done" ? ["warehouse"] : null, () => "올해 재고 조사 끝. 새 목록 맨 위 한 줄은 물건이 아니다", () => "This year's stock check is done. The top line of the new list isn't an item", "📋"),

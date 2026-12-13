@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    safetywalk: { ev: "safetyWalk", pts: 2, ic: "🥽", n: ["같이 도는 안전 점검", "Safety walk together"] },
     paperplane: { ev: "paperPlane", pts: 2, ic: "✈️", n: ["풍동 종이비행기", "Wind tunnel paper plane"] },
     nightround: { ev: "nightRound", pts: 2, ic: "🔑", n: ["밤 복도 순찰", "Night hallway round"] },
     stockday: { ev: "stockDay", pts: 2, ic: "📋", n: ["창고 재고 조사", "Warehouse stock check"] },
