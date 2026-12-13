@@ -99,3 +99,31 @@ test('sill index LOD retains walls, near returns and the original shadow range',
   mesh.position.z=110;
   check(10,125,540,full.slice(0,12));
 });
+
+test('dense windows split once without losing panes or duplicating facade draws',()=>{
+  const document={createElement:()=>({getContext:()=>({})})};
+  const spec={style:'stone',custom:true,detail(c){
+    c.face([[-1,0,0],[1,0,0],[1,3,0],[-1,3,0]],'#eee','paint');
+    c.sillReturn([[-1,1,0],[1,1,0],[1,1,.07],[-1,1,.07]],'#888','paint');
+    for(let j=0;j<257;j++)c.glazing(0,j+1,0,1,.8,'#555','single',[0,-1],true);
+  }};
+  const window={THREE:T,KAIST_REALISM:{test:{'osm:1':spec}}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../campus-realism.js'),'utf8'),{window,document});
+  const sector=window.KaistCampusFacades({scene:new T.Scene(),renderer:{shadowMap:{enabled:false}},
+    tier:'low',hAt:()=>0,onFrame:()=>{}});
+  for(const x of [10,140])for(const z of [10,140]){
+    sector.add({osm:1,c:[x,z],h:260,fl:60},[[x-3,z-3],[x+3,z-3],[x+3,z+3],[x-3,z+3]],0,[]);
+  }
+  const meshes=sector.finish(),panes=meshes.filter(m=>m.name.startsWith('campus-windows-'));
+  assert.equal(meshes.filter(m=>m.name.startsWith('campus-walls-')).length,1);
+  assert.equal(panes.length,4);
+  const unique=new Set(),matrix=new T.Matrix4();
+  for(const mesh of panes){
+    assert.equal(mesh.count,257);
+    for(let i=0;i<mesh.count;i++){
+      mesh.getMatrixAt(i,matrix);
+      unique.add(matrix.elements.slice(12,15).join(','));
+    }
+  }
+  assert.equal(unique.size,1028);
+});
