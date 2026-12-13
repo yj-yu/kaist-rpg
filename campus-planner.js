@@ -60,6 +60,8 @@
       if (K.chores && c.weekday === 0) { const wk = Math.floor(d / 7); if (K.chores.state.week !== wk) out.push({ ic: "🧹", t: L("이번 주 방 청소 나누기(기숙사)", "Split this week's cleaning (dorm)"), h: 0 }); }
       if (K.sticks && c.month === 11 && c.date === 11) out.push({ ic: "🥢", t: L("막대과자와 가래떡의 날", "Stick snack day"), h: 0 });
       if (K.cityTour && (c.weekday === 0 || c.weekday === 6) && K.cityTour.state.day !== d) out.push({ ic: "🚌", t: L("시티투어 버스, 대전역 9~11시 출발", "City Tour bus, departs Daejeon Station 9:00-11:00"), h: 9 });
+      { const J = K.juniorDay; if (J) for (const id in J.state.plan) if (J.state.plan[id] === d && !J.state.done[id] && J.EVENTS[id]) { const E = J.EVENTS[id]; out.push({ ic: "🎟️", t: P(E[3]).replace(/^\S+ /, "") + L(` ${E[1]}~${E[2]}시`, ` ${E[1]}:00-${E[2]}:00`), h: E[1] }); } }
+      if (K.siblingTutor && (K.siblingVisit?.state?.n || 0) > 0 && c.weekday === 3 && K.siblingTutor.state.wk !== Math.floor(d / 7)) out.push({ ic: "✏️", t: L("수요일 밤 지우 숙제 문자 (20~23시)", "Jiwoo's homework text, Wednesday night (20:00-23:00)"), h: 20 });
       { const v = K.siblingVisit?.state; if (v?.stage === "told" && v.day === d) out.push({ ic: "🧳", t: L("동생 지우 마중, 대전역 10~17시", "Meet my sibling Jiwoo, Daejeon Station 10:00-17:00"), h: 10 }); }
       { const w = K.wedding?.state; if (w?.mate && !w.done && w.day === d) out.push({ ic: "💐", t: L(`${nm(w.mate)}의 사촌 형 결혼식, 둔산 11~14시`, `${nm(w.mate)}'s cousin's wedding, Dunsan 11:00-14:00`), h: 11 }); }
       { const r = K.friendRace?.state; if (r?.step === "run" && r.day + 3 === d) out.push({ ic: "⚖️", t: L("동아리 회장 투표, 장영신 학생회관 18~21시", "Club president vote, Student Center 18:00-21:00"), h: 18 }); }

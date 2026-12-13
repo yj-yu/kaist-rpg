@@ -12,6 +12,8 @@ module.exports = async ({ browser, base, out }) => {
   });
   if (Object.values(a.has).some(v => !v) || a.r.lv !== 3) throw Error("setup " + JSON.stringify(a));
   await page.waitForFunction(() => KRPG.juniorDay.state.plan.minjae != null, null, { timeout: 15000 });
+  const pl = await page.evaluate(() => [0, 1, 2, 3, 4, 5, 6].flatMap(k => KRPG.planner.day(k).map(x => x.t)).filter(t => /풋살|futsal/i.test(t)));
+  if (pl.length !== 1) throw Error("planner " + JSON.stringify(pl));
   const f = await page.evaluate(() => {
     KRPG.closeCard?.(); document.querySelectorAll("dialog[open]").forEach(d => d.close());
     const B = KRPG.buildings.find(x => x.b?.d === "N3"); KRPG.openCard(B, {}); KRPG.emit("visit", { B });
