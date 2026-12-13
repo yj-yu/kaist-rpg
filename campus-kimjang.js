@@ -44,7 +44,7 @@
     const near = () => { if (ANY) return true; const q = place(), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const wk = () => Math.floor(d() / 7);
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.kimchi_jar) K.bag.ITEMS.kimchi_jar = { ic: "🫙", n: ["할머니 김치 한 통", "Grandma's kimchi jar"], price: 0, hp: 40, d: ["체력 40 회복 (노은 시장 박 할머니와 담근 김치)", "Heals 40 HP (made with Grandma Park at Noeun market)"] }; };
     setTimeout(reg, 0);
     let R = null, dialog = null;

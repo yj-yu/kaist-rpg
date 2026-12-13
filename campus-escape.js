@@ -117,7 +117,7 @@
       parts.push(el("p", null, L(`동아리가 학생회관 지하에 꾸민 방 ${ROOMS_N}개짜리 미궁. 하루 한 번, 손전등 하나로 출구까지.`, `A ${ROOMS_N}-room maze the club built in the student center basement. Once a day, one flashlight, find the exit.`)));
       parts.push(el("p", "sub", L(`최고 기록 단서 ${S.best}개, 탈출 ${S.outs}/${S.runs}`, `Best ${S.best} clues, escaped ${S.outs}/${S.runs}`)));
       if (S.day === day()) { parts.push(el("p", null, L("오늘 입장은 끝났어요. 내일 새 방 배치로 와요.", "Today's entry is used. Come back tomorrow for a new layout."))); return frame(parts); }
-      const fs = (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
+      const fs = (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
       let mate = null; const box = el("div", "opts");
       if (fs.length) { parts.push(el("p", "sub", L("단짝 이상 친구 한 명을 데려가면 힌트 찬스 한 번.", "Bring a close friend for one free hint."))); for (const id of fs.slice(0, 6)) { const b = btn(`${emo(id)} ${nm(id)}`, () => { mate = mate === id ? null : id; box.querySelectorAll(".pick").forEach(x => x.classList.toggle("on", x.dataset.mate === mate)); }); b.className = "pick"; b.dataset.mate = id; box.append(b); } parts.push(box); }
       const r = el("div", "row"), go = btn(L("입장하기", "Enter"), () => { if (start(mate)) room(); }); go.id = "esc-go"; r.append(go); parts.push(r);

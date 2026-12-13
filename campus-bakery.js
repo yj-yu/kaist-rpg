@@ -40,7 +40,7 @@
     const pname = () => K.transit?.nameOf?.(PLACE) || PLACE;
     const near = () => { if (ANY) return true; const q = place(), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const reg = () => { if (!K.bag?.ITEMS) return; for (const [k, b] of Object.entries(BREADS)) { const id = "bread_" + k; if (!K.bag.ITEMS[id]) K.bag.ITEMS[id] = { ic: b[0], n: b[1], price: 0, hp: b[3], d: [`체력 ${b[3]} 회복 (은행동 달빛제과)`, `Heals ${b[3]} HP (Dalbit Bakery)`] }; } };
     setTimeout(reg, 0);
     const stock = () => Object.keys(BREADS).filter(k => ANY || h() < BREADS[k][4]);

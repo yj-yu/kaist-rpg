@@ -34,7 +34,7 @@
   ];
   K.onBuilt(() => {
     const info = id => K.specials?.info?.(id), nm = id => info(id)?.name || id, emo = id => info(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(x => x.met && (K.bonds?.level?.(x.id) || 0) >= 1).map(x => x.id);
+    const friends = () => (K.specials?.list?.() || []).filter(x => x.met && !K.abroad?.away?.(x.id) && (K.bonds?.level?.(x.id) || 0) >= 1).map(x => x.id);
     const bld = code => (K.buildings || []).find(B => B.b?.d === code);
     const pname = code => { const p = PLACES.find(x => x.id === code), B = bld(code); return (p ? p.ic + " " : "") + (B ? ((I18N?.lang === "en" && B.b.en) || B.b.n) : code); };
     const free = () => !S.cur && day() - S.last >= GAP;

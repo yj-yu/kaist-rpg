@@ -81,7 +81,7 @@
       if (!gameOn()) { parts.push(el("p", null, L("지금은 경기가 없어요. 화~토 저녁 6시~10시, 일요일 오후 2시~6시(게임 시각)에 열려요.", "No game right now. Games run Tue to Sat 6 to 10 p.m., Sun 2 to 6 p.m. (game time)."))); return frame(parts); }
       if (S.day === day()) { parts.push(el("p", null, L("오늘 경기는 이미 봤어요. 내일 또 와요.", "You already caught today's game. Come back tomorrow."))); return frame(parts); }
       parts.push(el("p", null, L(`오늘 경기 표 ${TICKET.toLocaleString()}원. 응원 방법에 따라 분위기가 바뀌어요.`, `Today's ticket: ₩${TICKET.toLocaleString()}. How you cheer changes the mood.`)));
-      const fs = (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+      const fs = (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
       let mate = null;
       if (fs.length) { const box = el("div", "opts"); parts.push(el("p", "sub", L("같이 갈 친구(골라도, 안 골라도 돼요)", "Bring a friend (optional)"))); for (const id of fs.slice(0, 6)) { const b = btn(`${emo(id)} ${nm(id)}`, () => { mate = mate === id ? null : id; box.querySelectorAll(".pick").forEach(x => x.classList.toggle("on", x.dataset.mate === mate)); }); b.className = "pick"; b.dataset.mate = id; box.append(b); } parts.push(box); }
       const r = el("div", "row"), go = btn(L("표 사고 입장", "Buy a ticket and go in"), () => { if (start(mate)) scene(); else open(); }); go.id = "bb-go"; r.append(go); parts.push(r);

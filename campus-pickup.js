@@ -21,7 +21,7 @@
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 23;
     const mins = () => d() * 1440 + h() * 60;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const close = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
+    const close = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
     const place = id => (K.transit?.places?.() || []).find(p => p.id === id);
     const pname = id => K.transit?.nameOf?.(id) || id;
     const near = pid => { if (ANY) return true; const q = place(pid), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };

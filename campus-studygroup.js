@@ -33,7 +33,7 @@
   K.onBuilt(() => {
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
     const toExam = () => { const d = day() % 28; for (let k = 0; k < 28; k++) { const x = (d + k) % 28; if (x === 12 || x === 25) return k; } return 99; };
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const bonus = () => S.buf;
     function study(ids) {
       ids = (ids || []).filter(id => friends().includes(id)).slice(0, 2);

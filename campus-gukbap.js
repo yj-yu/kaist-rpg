@@ -40,7 +40,7 @@
     const pname = id => K.transit?.nameOf?.(id) || id;
     const near = (id, r = 260) => { const q = place(id), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < r); };
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const eventDay = () => ANY || ((wd() === 0 || wd() === 6) && h() >= 11 && h() < 20);
     const chance = k => LUCK ? 1 : Math.min(0.92, 0.5 + (K.skills?.statLv?.(k) || 0) * 0.12);
     const n25 = () => { const B = (K.buildings || []).find(b => b?.b?.d === "N25"); return B?.c ? { x: B.c[0], z: B.c[1] } : null; };

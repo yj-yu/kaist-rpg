@@ -40,7 +40,7 @@
     const openNow = () => ANY || (inWin() && h() >= 18);
     const near = () => { if (ANY) return true; const p = K.player?.pos; if (!p) return false; return (K.transit?.places?.() || []).some(q => PLACES.includes(q.id) && Math.hypot(q.x - p.x, q.z - p.z) < 400); };
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const fave = (id, z) => { const ks = Object.keys(z.opts); return ks[mix("zf" + id + z.id) % ks.length]; };
     let R = null;
     function start(ids = []) {

@@ -38,7 +38,7 @@
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
     const visited = () => (K.parents?.state?.n || 0) > 0;
     const mems = () => Object.keys(MEMS).filter(k => k !== "daejeon" || visited());
-    const mateOf = () => { const fs = (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id); return fs.length ? fs[mix("pday:" + year()) % fs.length] : null; };
+    const mateOf = () => { const fs = (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id); return fs.length ? fs[mix("pday:" + year()) % fs.length] : null; };
     function send(how, memory, mate) {
       if (!today() || done() || !HOWS[how] || !MEMS[memory] || (memory === "daejeon" && !visited())) return null;
       const H = HOWS[how];

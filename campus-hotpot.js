@@ -31,7 +31,7 @@
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 19, week = () => Math.floor(d() / 7);
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const pname = () => K.transit?.nameOf?.(PLACE) || PLACE;
     const fav = id => IK[mix(id + ":potfav") % 6];
     const hate = id => { const f = IK.indexOf(fav(id)); return IK[(f + 1 + mix(id + ":pothate") % 5) % 6]; };

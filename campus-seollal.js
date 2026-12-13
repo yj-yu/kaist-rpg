@@ -25,7 +25,7 @@
     const active = () => { if (ANY) return true; const c = cal(), w = DATES[c.year]; return !!w && c.month === w[0] && c.date >= w[1] && c.date <= w[2]; };
     const yearKey = () => String(cal().year);
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     let G = null;
     function start(id) {
       if (G || !active() || S.done[yearKey()] || !friends().includes(id)) return null;

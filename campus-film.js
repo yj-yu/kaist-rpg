@@ -32,7 +32,7 @@
     const spot = id => id === "pond" ? { x: 140, z: 218, r: 40 } : (q => q ? { x: q.x, z: q.z, r: 260 } : null)(place(id));
     const near = id => { if (ANY) return true; const q = spot(id), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < q.r); };
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.oldphoto) K.bag.ITEMS.oldphoto = { ic: "🖼️", n: ["그때와 지금 사진", "Then-and-now photo"], price: 0, buff: 20, d: ["보고 있으면 힘이 난다. 20분 동안 XP +10%", "Looking at it lifts you up. +10% XP for 20 min"] }; };
     setTimeout(reg, 0);
     const step = (s, i) => { K.emit("filmStep", { step: s, i }); };

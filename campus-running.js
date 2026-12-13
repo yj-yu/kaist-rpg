@@ -30,7 +30,7 @@
     const home = () => { const b = B("N3"); return b ? spot(b, null) : null; };
     const nearHome = () => { const q = home(), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 60); };
     const crewNight = () => (wd() === 2 || wd() === 4) && h() >= 19 && h() < 21;
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id).sort((a, b) => (K.bonds?.score?.(b) || 0) - (K.bonds?.score?.(a) || 0));
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id).sort((a, b) => (K.bonds?.score?.(b) || 0) - (K.bonds?.score?.(a) || 0));
     const nm = id => K.specials?.info?.(id)?.name || id;
     // 건물 둘레에서 걸을 수 있는 자리(앞 자리 기억)
     const spots = {};

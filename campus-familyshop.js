@@ -57,7 +57,7 @@
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12, wd = () => K.clock?.calendar?.weekday ?? 6;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const close = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
+    const close = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
     const home = id => K.homeDinner?.home?.(id) || "noeun";
     const place = id => (K.transit?.places?.() || []).find(p => p.id === home(id));
     const pname = id => K.transit?.nameOf?.(home(id)) || home(id);

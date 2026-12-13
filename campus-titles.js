@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["abroad1", "u", ["기다려 준 친구", "The One Who Waited"], ["교환학생 간 친구를 배웅하고 돌아올 때 마중하기", "See a friend off abroad and welcome them back"], "abroadBack", 1],
     ["plog5", "u", ["갑천 지킴이", "Gapcheon Keeper"], ["갑천 줍깅 다섯 번", "Go plogging on the Gapcheon five times"], "plog", 5],
     ["dogwalk5", "u", ["동네 강아지 산책꾼", "Neighborhood Dog Walker"], ["호숫가 강아지 산책 알바 다섯 번", "Walk the lakeside dogs five times"], "dogWalk", 5],
     ["store5", "u", ["편의점 밤 지킴이", "Night Store Keeper"], ["동네 편의점 밤 알바 다섯 번", "Work five convenience store night shifts"], "nightStore", 5],
@@ -379,6 +380,7 @@
     K.on("nightStore", () => bump("nightStore"));
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
+    K.on("abroadStep", e => { if (e?.step === "back") bump("abroadBack"); });
     K.on("transitWeek", e => { if (e?.all) bump("transitWeeks"); });
     K.on("kidFound", () => bump("kidFound"));
     K.on("suneung", () => bump("suneung"));

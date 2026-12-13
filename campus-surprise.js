@@ -24,7 +24,7 @@
     const LEN = 28;
     const bdayIn = id => { const d = K.birthdays?.dayOf?.(id); if (d == null) return null; return ((d - day() % LEN) + LEN) % LEN; };
     // 준비할 수 있는 대상: 생일이 오늘이나 내일인 친한 친구, 이번 학기에 아직 안 한 사람
-    const target = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 2 && S.done[s.id] !== sem() && [0, 1].includes(bdayIn(s.id))).map(s => s.id)[0] || null;
+    const target = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 2 && S.done[s.id] !== sem() && [0, 1].includes(bdayIn(s.id))).map(s => s.id)[0] || null;
     const posOf = pl => { if (pl.b) { const B = (K.buildings || []).find(b => b?.b?.d === pl.b); return B?.c ? { x: B.c[0], z: B.c[1] } : null; } return pl; };
     const near = pl => { const q = posOf(pl), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < (pl.b ? 50 : 40)); };
     const partyTime = () => { const c = S.cur; if (!c) return false; const h = K.clock?.hour ?? 20; return day() === c.bday && h >= 18 && h < 22; };

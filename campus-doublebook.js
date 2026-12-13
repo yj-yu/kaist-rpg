@@ -23,7 +23,7 @@
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 19;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const spot = id => K.hangouts?.options?.(id)?.[0]?.id || ["yuseong-center", "doryong-sinseong", "wolpyeong-galma"][mix("db" + id) % 3];
     const pname = id => K.transit?.nameOf?.(id) || id;
     const near = pid => { if (ANY) return true; const q = (K.transit?.places?.() || []).find(p => p.id === pid), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 300); };

@@ -35,7 +35,7 @@
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0, week = () => Math.floor(d() / 7);
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const pname = id => K.transit?.nameOf?.(id) || id;
     const dest = () => { const ids = Object.keys(SCENES), fresh = ids.filter(i => !S.got[i]), pool = fresh.length ? fresh : ids; return pool[mix(week() + ":endline") % pool.length]; };
     const showLater = (tries = 0) => { if (document.querySelector("dialog[open]") && tries < 8) return setTimeout(() => showLater(tries + 1), 1500); open(); };

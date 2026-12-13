@@ -29,7 +29,7 @@
     const places = () => K.transit?.places?.() || [];
     const place = id => places().find(p => p.id === id);
     const pname = p => p ? L(p.label, p.en || p.label) : "";
-    const friends = () => (K.specials?.list?.() || []).filter(x => x.met && (K.bonds?.level?.(x.id) || 0) >= 1).map(x => x.id);
+    const friends = () => (K.specials?.list?.() || []).filter(x => x.met && !K.abroad?.away?.(x.id) && (K.bonds?.level?.(x.id) || 0) >= 1).map(x => x.id);
     function start(id, to) {
       if (S.cur) return false;
       const fr = friends(); id = id || fr[Math.floor(Math.random() * fr.length)]; if (!id) return false;

@@ -22,7 +22,7 @@
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 10;
     const cal = () => K.clock?.calendar || { year: 2027, month: 4, date: 5 };
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const plantDay = () => ANY || (cal().month === 4 && cal().date === 5 && h() >= 9 && h() < 17);
     const canPlant = () => plantDay() && !S.kind;
     const canWater = () => !!S.kind && !S.grown && (ANY || d() - S.last >= GAP);

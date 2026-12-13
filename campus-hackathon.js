@@ -55,7 +55,7 @@
     const isReg = () => ANY || (wd() === 6 && h() >= 9 && h() < 13);
     const lv = () => K.rpg?.level?.() ?? 1;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const themes = () => { const w = week(), a = []; for (let i = 0; a.length < 3; i++) { const t = THEMES[(w * 5 + i * 2 + Math.floor(i / 3)) % THEMES.length]; if (!a.includes(t)) a.push(t); } return a; };
     const hall = () => { const B = (K.buildings || []).find(b => b?.b?.d === "N1"); return B?.c ? { x: B.c[0], z: B.c[1] } : null; };
     const near = () => { const p = K.player?.pos, q = hall(); return ANY || !q || !p || Math.hypot(p.x - q.x, p.z - q.z) < 70; };

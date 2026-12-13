@@ -123,7 +123,7 @@
         const done = S.inv === day();
         parts.push(el("p", "sub", done ? L("오늘은 이미 손님이 다녀갔어요. 내일 또 불러요.", "You already had a guest today. Invite someone tomorrow.") : L("하루 한 명, 우정 1단계 이상인 사람을 부를 수 있어요.", "Invite one friend (level 1+) per day.")));
         if (!done) {
-          const ul = el("ul"), ks = (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+          const ul = el("ul"), ks = (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
           if (!ks.length) parts.push(el("p", null, L("아직 부를 만큼 친한 사람이 없어요. 캠퍼스에서 더 이야기해 봐요.", "No one close enough yet. Chat more around campus.")));
           for (const id of ks.slice(0, 10)) {
             const li = el("li"), b = btn(L("초대", "Invite"), () => { const r = invite(id); if (!r) return open("invite", L("방이 텅 비어서 부르기 민망해요. 가구부터 하나.", "The room's too empty to invite anyone. Get some furniture first.")); open("room", `${emo(id)} ${nm(id)}: "${r.line}" ` + L(`(우정 +${r.n})`, `(+${r.n} friendship)`)); });

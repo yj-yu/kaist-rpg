@@ -43,7 +43,7 @@
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const close = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
+    const close = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
     const myTurn = () => !!S.id && d() >= S.back;
     const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.exchange_diary) K.bag.ITEMS.exchange_diary = { ic: "📔", n: ["다 찬 교환일기", "Finished exchange diary"], price: 0, buff: 10, d: ["친구와 다섯 번 주고받은 공책. 넘겨 보면 10분 동안 XP +10%.", "A notebook passed back and forth five times with a friend. Flip through it for +10% XP for 10 min."] }; };
     setTimeout(reg, 0);

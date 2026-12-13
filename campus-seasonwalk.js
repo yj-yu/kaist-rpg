@@ -55,7 +55,7 @@
     const near = id => { if (FORCE) return true; const q = place(id), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const hourOk = w => FORCE || (h() >= w.hours[0] && h() < w.hours[1]);
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const style = id => mix("style" + id) % 2; // 0 장난, 1 다정
     const walked = (k, id) => !!S.done[tag(k)]?.[id];
     const reg = () => { if (!K.bag?.ITEMS) return; for (const [k, w] of Object.entries(WALKS)) { const id = "walkphoto_" + k; if (!K.bag.ITEMS[id]) K.bag.ITEMS[id] = { ic: w.ic, n: [`${w.n[0]} 사진`, `${w.n[1]} photo`], price: 0, buff: 10, d: ["친구와 걸은 철 산책 사진. 보면 10분 동안 XP +10%", "A seasonal walk photo with a friend. +10% XP for 10 min"] }; } };

@@ -21,7 +21,7 @@
   K.onBuilt(() => {
     const cal = () => K.clock?.calendar || { year: 2026, month: 11, date: 11 };
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const yr = () => String(cal().year);
     const isDay = () => ANY || (cal().month === 11 && cal().date === 11);
     const today = () => isDay() && !S.years[yr()];

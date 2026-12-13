@@ -43,7 +43,7 @@
     const openNow = () => ANY || (h() >= 10 && h() < 21);
     const nightNow = () => ANY || (h() >= 19 && h() < 22);
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.oldbook) K.bag.ITEMS.oldbook = { ic: "📖", n: ["헌책방 도장 찍힌 책", "Book with the shop's stamp"], price: 0, buff: 15, d: ["윤 사장님이 준 책. 읽으면 15분 동안 XP +10%", "A gift from Mr. Yoon. Read it for +10% XP for 15 min"] }; };
     setTimeout(reg, 0);
     const step = (ch, ok, xp) => { S.ch = ch; save(); K.rpg?.addXP?.(xp, L("헌책방 이야기", "Bookshop story")); K.emit("bookshopStep", { ch, ok }); };

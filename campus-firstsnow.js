@@ -33,7 +33,7 @@
     const now = () => d() * 24 + h();
     const winter = () => { const c = K.clock?.calendar; if (!c) return 0; return c.month <= 3 ? c.year - 1 : c.year; };
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const best = () => { const fs = (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id); fs.sort((a, b) => (K.bonds?.score?.(b) || 0) - (K.bonds?.score?.(a) || 0)); return fs[0] || null; };
+    const best = () => { const fs = (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id); fs.sort((a, b) => (K.bonds?.score?.(b) || 0) - (K.bonds?.score?.(a) || 0)); return fs[0] || null; };
     const spot = id => SPOTS[mix("snowspot" + id) % SPOTS.length];
     const fave = id => PK[mix("snowpick" + id) % PK.length];
     function ask() {

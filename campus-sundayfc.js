@@ -36,7 +36,7 @@
     const pname = () => K.transit?.nameOf?.(PLACE) || PLACE;
     const near = () => { if (ANY) return true; const q = place(), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const str = () => K.skills?.statLv?.("str") || 0;
     const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.haejang) K.bag.ITEMS.haejang = { ic: "🍲", n: ["조기축구 해장국", "Post-match hangover soup"], price: 0, hp: 50, d: ["체력 50 회복 (관평 새벽 FC 아침)", "Heals 50 HP (Gwanpyeong Dawn FC breakfast)"] }; };
     setTimeout(reg, 0);

@@ -28,7 +28,7 @@
     const today = () => { if (ANY) return true; const c = cal(), w = DATES[c.year]; return !!w && c.month === w[0] && c.date === w[1]; };
     const morning = () => ANY || (h() >= 5 && h() < 12), evening = () => ANY || (h() >= 18 && h() < 23);
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     function nut(k) {
       const y = Y(); if (!today() || !morning() || y.nut || !NUTS[k]) return null;
       y.nut = k; save();

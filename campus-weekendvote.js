@@ -32,7 +32,7 @@
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12, wd = () => K.clock?.calendar?.weekday ?? 4;
     const week = () => Math.floor((d() + 1) / 7);
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     // 이번 주 토요일, 일요일 날짜(게임 day). 일요일은 0, 토요일은 6.
     const satOf = () => d() + ((6 - wd() + 7) % 7);
 

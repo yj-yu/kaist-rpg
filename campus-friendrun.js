@@ -33,7 +33,7 @@
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 7, wd = () => K.clock?.calendar?.weekday ?? 0;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const close2 = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id).filter(id => id !== K.popupCafe?.state?.id && id !== K.citySong?.state?.id);
+    const close2 = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id).filter(id => id !== K.popupCafe?.state?.id && id !== K.citySong?.state?.id);
     const pname = id => K.transit?.nameOf?.(id) || id;
     const nearHood = id => { if (ANY) return true; const q = (K.transit?.places?.() || []).find(p => p.id === id), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const trainOpen = () => ANY || (h() >= 6 && h() < 8) || (h() >= 19 && h() < 21);

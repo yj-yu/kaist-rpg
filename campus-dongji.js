@@ -19,7 +19,7 @@
   K.onBuilt(() => {
     const cal = () => K.clock?.calendar || { year: 2026, month: 12, date: 22 }, h = () => K.clock?.hour ?? 12;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const yr = () => String(cal().year);
     const isDay = () => ANY || (cal().month === 12 && (cal().date === 21 || cal().date === 22) && h() >= 11 && h() < 20);
     const today = () => isDay() && !S.years[yr()];

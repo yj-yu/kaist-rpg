@@ -86,7 +86,7 @@
       if (S.day === day()) { parts.push(el("p", null, L("오늘은 이미 다녀왔어요.", "You already traveled today."))); return frame(parts); }
       if (!near()) { parts.push(el("p", null, L("대전역(대전역, 중앙시장)에서 기차를 탈 수 있어요.", "Trains leave from Daejeon Station (station-market)."))); const r = el("div", "row"); r.append(btn(L("🚌 버스, 지하철", "🚌 Bus, subway"), () => { dialog.close(); K.transit?.open?.(); })); parts.push(r); return frame(parts); }
       if (!timeOk()) { parts.push(el("p", null, L("오늘 당일치기 기차는 끝났어요. 내일 아침에 와요.", "No more day-trip trains today. Come back in the morning."))); return frame(parts); }
-      const fs = (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+      const fs = (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
       let mate = null;
       if (fs.length) { const box = el("div", "opts"); parts.push(el("p", "sub", L("같이 갈 친구(친구 표는 친구가 내요)", "Bring a friend (they pay their own fare)"))); for (const id of fs.slice(0, 6)) { const b = btn(`${emo(id)} ${nm(id)}`, () => { mate = mate === id ? null : id; box.querySelectorAll(".pick").forEach(x => x.classList.toggle("on", x.dataset.mate === mate)); }); b.className = "pick"; b.dataset.mate = id; box.append(b); } parts.push(box); }
       const box = el("div", "opts");

@@ -130,6 +130,7 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 - 🎯 목표판(gwanak-ui-adapter.js)은 `K.goalHooks`에 `() => ({ic,t,m,x,z}) 또는 null`을 넣으면 줄을 더한다. 며칠 기다리는 목표는 `later: true`를 주면 아래로 내려간다. 다시 그리기는 `K.refreshGoals()`. 예: `campus-goals.js`.
 - busRide 이벤트에 붙는 모듈이 많다(교통 미션은 돈을 주고, 첫차, 버스 친구, 지갑은 창을 띄운다). 요금을 정확히 세는 시험(transit, outings, tashu)은 `&transitweek=0`으로 돈다. 새 모듈이 busRide 때 창을 띄우면 다른 창이 열려 있는지 먼저 본다(campus-busfriend.js 참고).
 - 친구 꿈 이야기(popupcafe, friendrun, citysong)는 서로 다른 친구에게 간다. 새 꿈 이야기를 더하면 세 모듈의 친구 거르기와 dreamafter, friendlog 꿈 줄에도 넣는다. 휴대폰 새 앱은 campus-phone.js GROUP(friends, city, 나머지는 나)에 넣는다.
+- 교환학생 간 친구(campus-abroad.js)는 떠나 있는 동안 함께하기, 부탁, 초대에서 빠진다. 새 모듈에서 친구를 고를 땐 `s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= N` 꼴로 거른다.
 - 길 안내는 `K.gwanakUI.guideToStop({x,z,name,en})`.
 - 실내 여부는 `K.inside`(campus-inside.js, 읽기 전용). 놀거리 이벤트: fishCatch, fishMiss, legend, photoContest, lostReturn, askWay, quirk, festivalPlay, stargaze, pedTalk, specialTalk, specialQuest, roleStory, cluehunt, mysteryClue, mysterySolved, sitcomEnd, radioRead, lecture, semesterTier, busk, worldEvent, chosung, chosungRight, titleGet. 새 활동은 이벤트를 내고 `campus-semester.js` KINDS에 한 줄 더하면 도장판 점수가 된다. 빙고와 오늘의 KAIST 과제는 이 이벤트로 센다(`ok(e)`로 거름).
 

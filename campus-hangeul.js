@@ -36,7 +36,7 @@
   K.onBuilt(() => {
     const cal = () => K.clock?.calendar || { year: 2026, month: 10, date: 9 }, h = () => K.clock?.hour ?? 12;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const close2 = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
+    const close2 = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
     const yr = () => String(cal().year);
     const isDay = () => ANY || (cal().month === 10 && cal().date === 9 && h() >= 9 && h() < 18);
     const today = () => isDay() && !S.years[yr()];

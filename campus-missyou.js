@@ -32,7 +32,7 @@
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const close = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const close = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
 
     // 직접 말을 걸거나 부탁을 들어준 것도 만난 것으로 친다(우정 점수가 안 올라도)
     const met = e => { if (!e?.id) return; S.seen[e.id] = d(); const c = S.cur; if (c && c.id === e.id && !c.how) { S.cur = null; } save(); };
@@ -54,7 +54,7 @@
       }
       const today = d(), ids = close();
       for (const id of ids) if (S.seen[id] == null) S.seen[id] = today;
-      const cand = ids.filter(id => today - S.seen[id] >= GAP && (S.asked[id] == null || today - S.asked[id] >= AGAIN));
+      const cand = ids.filter(id => !K.abroad?.away?.(id) && today - S.seen[id] >= GAP && (S.asked[id] == null || today - S.asked[id] >= AGAIN));
       if (!cand.length) { save(); return null; }
       cand.sort((a, b) => (S.seen[a] - S.seen[b]) || (mix(today + ":" + a) - mix(today + ":" + b)));
       const id = cand[0];

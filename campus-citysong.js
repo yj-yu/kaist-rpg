@@ -29,7 +29,7 @@
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 20, wd = () => K.clock?.calendar?.weekday ?? 5;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = lv => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= lv).map(s => s.id);
+    const friends = lv => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= lv).map(s => s.id);
     const taken = () => [K.popupCafe?.state?.id, K.friendRun?.state?.id].filter(Boolean);
     const pname = id => K.transit?.nameOf?.(id) || id;
     const nearHood = id => { if (ANY) return true; const q = (K.transit?.places?.() || []).find(p => p.id === id), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };

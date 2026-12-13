@@ -28,7 +28,7 @@
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 15;
     const openNow = () => ANY || (h() >= 12 && h() < 24);
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const near = () => { if (ANY) return true; const q = (K.transit?.places?.() || []).find(p => p.id === PLACE), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const pname = () => K.transit?.nameOf?.(PLACE) || PLACE;
     const skill = id => 40 + (mix("bowlskill:" + id) % 35) + (mix(d() + ":bowlday:" + id) % 15); // 40~88

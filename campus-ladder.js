@@ -21,7 +21,7 @@
     const h = () => K.clock?.hour ?? 22, d = () => K.clock?.day ?? 0;
     const isNight = () => h() >= 21 || h() < 2;
     const nightId = () => h() < 2 ? d() - 1 : d();
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     // 사다리: cols 줄, rows 칸, 가로 다리 rungs[r] = 왼쪽 줄 번호들(겹치지 않게)
     function build(cols, rnd) {
       const rows = 8, rungs = [];

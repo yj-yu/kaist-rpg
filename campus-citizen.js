@@ -46,7 +46,7 @@
     const pname = () => K.transit?.nameOf?.(PLACE) || PLACE;
     const near = () => { if (ANY) return true; const q = place(), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const stories = () => STORIES().filter(s => s[1]);
     const ready = () => !S.done && stories().length >= NEED;
     const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.citizen) K.bag.ITEMS.citizen = { ic: "🏙️", n: ["명예 대전 시민증", "Honorary Daejeon citizen card"], price: 0, slot: "card", fx: { fare: 0.3 }, d: ["카드 칸: 버스 요금 -30%. 대전역 사장님들이 만들어 준 카드", "Card: -30% bus fare. Made by the station shop owners"] }; };

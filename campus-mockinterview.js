@@ -40,7 +40,7 @@
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 14;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const close2 = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
+    const close2 = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
     const bcode = id => K.specials?.info?.(id)?.haunts?.[0]?.b || "E3";
     const bld = code => (K.buildings || []).find(B => B.b?.d === code);
     const bname = code => { const B = bld(code); return B ? (window.I18N?.lang === "en" && B.b.en) || B.b.n || code : code; };

@@ -141,7 +141,7 @@
         if (K.transit?.open) { const r = el("div", "row"); r.append(btn(L("🚌 버스 정류장 안내", "🚌 Bus info"), () => { dialog.close(); K.transit.open(); })); parts.push(r); }
         return frame(parts);
       }
-      const fs = (K.specials?.list?.() || []).filter(x => x.met && (K.bonds?.level?.(x.id) || 0) >= 1).map(x => x.id);
+      const fs = (K.specials?.list?.() || []).filter(x => x.met && !K.abroad?.away?.(x.id) && (K.bonds?.level?.(x.id) || 0) >= 1).map(x => x.id);
       let mate = null;
       if (fs.length) { const box = el("div", "opts"); parts.push(el("p", "sub", L("같이 할 친구(골라도, 안 골라도 돼요)", "Bring a friend (optional)"))); for (const id of fs.slice(0, 6)) { const b = btn(`${emo(id)} ${nm(id)}`, () => { mate = mate === id ? null : id; box.querySelectorAll(".pick").forEach(x => x.classList.toggle("on", x.dataset.mate === mate)); }); b.className = "pick"; b.dataset.mate = id; box.append(b); } parts.push(box); }
       const r = el("div", "row"), go = btn(L("봉사 시작", "Start volunteering"), () => { if (start(mate)) scene(); else open(); }); go.id = "vol-go"; r.append(go); parts.push(r);

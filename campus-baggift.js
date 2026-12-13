@@ -21,7 +21,7 @@
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const saveBag = () => { try { localStorage.setItem("kaist.bag.v1", JSON.stringify(K.bag.state)); } catch (e) {} };
     const line = (item, id) => {
       if (/^dish_/.test(item)) return L(`${nm(id)}: "네가 만든 거야? 한 입만 먹고 아껴 둘게."`, `${nm(id)}: "You made this? One bite, and I'm saving the rest."`);

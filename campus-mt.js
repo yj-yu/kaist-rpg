@@ -31,7 +31,7 @@
 
   K.onBuilt(() => {
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const timeOk = () => { if (anyDay) return true; const w = K.clock?.calendar?.weekday ?? 5, h = K.clock?.hour ?? 12; return (w === 5 || w === 6) && h >= 15 && h < 21; };
     const near = () => { const q = (K.transit?.places?.() || []).find(p => p.id === PLACE), me = K.player?.pos; return !!(q && me && Math.hypot(q.x - me.x, q.z - me.z) < 260); };
     const canGo = () => !S.cur && S.sem !== sem() && timeOk() && friends().length >= 2;

@@ -90,7 +90,7 @@
         return;
       }
       if (!S.id && !S.cur && (ANY || d() >= 20)) {
-        const fs = (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
+        const fs = (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
         if (fs.length && (ANY || mix(d() + ":petask") % 6 === 0)) ask(fs[mix(d() + ":petwho") % fs.length]);
       }
     });

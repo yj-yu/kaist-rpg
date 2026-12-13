@@ -22,7 +22,7 @@
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const cands = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
+    const cands = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 2).map(s => s.id);
     const inv = () => K.bag?.state?.inv || {};
     const foods = () => Object.keys(inv()).filter(k => inv()[k] > 0 && (k.startsWith("dish_") || k.startsWith("bread_") || STORE.includes(k)));
     const worth = k => SOFT.includes(k) ? 10 : SPICY.includes(k) ? 3 : k.startsWith("dish_") ? 8 : k.startsWith("bread_") ? 6 : k === "med" ? 5 : 4;

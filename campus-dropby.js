@@ -28,7 +28,7 @@
     let cur = null; // {id, mesh, t, arrived}
     function start(id) {
       if (cur || K.escort?.who?.()) return false;
-      const pool = (K.specials?.list?.() || []).filter(x => x.met && (K.bonds?.level?.(x.id) || 0) >= 2).map(x => x.id);
+      const pool = (K.specials?.list?.() || []).filter(x => x.met && !K.abroad?.away?.(x.id) && (K.bonds?.level?.(x.id) || 0) >= 2).map(x => x.id);
       id = id || pool[Math.floor(Math.random() * pool.length)]; if (!id || !pool.includes(id)) return false;
       const mesh = K.specials?.follow?.(id, true); if (!mesh) return false;
       const p = K.player.pos, a = Math.random() * Math.PI * 2;

@@ -30,7 +30,7 @@
     const openNow = () => ANY || (h() >= 9 && h() < 18);
     const near = hood => { if (ANY) return true; const q = (K.transit?.places?.() || []).find(p => p.id === hood), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const n = () => Object.keys(S.got).length;
     const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.heritage_map) K.bag.ITEMS.heritage_map = { ic: "🗺️", n: ["원도심 산책 지도", "Old downtown walking map"], price: 0, buff: 10, d: ["도장 다섯이 다 찍힌 지도. 보면 10분 동안 XP +10%.", "A map with all five stamps. +10% XP for 10 min."] }; };
     setTimeout(reg, 0);

@@ -69,7 +69,7 @@
     const h = () => K.clock?.hour ?? 12, d = () => K.clock?.day ?? 0;
     const isOpen = () => h() >= 7;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const fromBag = id => PANTRY[id]?.[3] === "bag";
     const bagIds = id => PANTRY[id]?.[4] || [id];
     const have = id => fromBag(id) ? bagIds(id).reduce((a, b) => a + (K.bag?.state?.inv?.[b] || 0), 0) : S.pan[id] || 0;

@@ -55,7 +55,7 @@
     const pname = () => K.transit?.nameOf?.(PLACE) || PLACE;
     const near = () => { if (ANY) return true; const q = place(), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 300); };
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.uam_rubbing) K.bag.ITEMS.uam_rubbing = { ic: "📜", n: ["목판 탁본", "Woodblock rubbing"], price: 0, buff: 10, d: ["우암사적공원 관리 선생님이 준 탁본 한 장. 보면 10분 동안 XP +10%", "A rubbing from the Uam park caretaker. +10% XP for 10 min"] }; };
     setTimeout(reg, 0);
     let R = null, dialog = null;

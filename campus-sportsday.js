@@ -105,7 +105,7 @@
       if (S.day === day()) { parts.push(el("p", null, L("오늘 경기는 끝났어요. 다음 토요일에 봐요.", "Today's match is done. See you next Saturday."))); return frame(parts); }
       if (!near()) { parts.push(el("p", null, L("대운동장으로 가면 경기에 나갈 수 있어요.", "Head to the main field to play."))); const r = el("div", "row"); r.append(btn(L("🧭 길 안내", "🧭 Guide me"), () => { dialog.close(); K.gwanakUI?.guideToStop?.({ x: FIELD.x, z: FIELD.z, name: "동측 운동장 (E17)", en: "East Field (E17)" }); })); parts.push(r); return frame(parts); }
       parts.push(el("p", null, L(`오늘 상대: ${P(foe())}. 종목: `, `Today: vs ${P(foe())}. Events: `) + pickEvents().map(k => EVENTS[k][0] + " " + P(EVENTS[k][1])).join(", ")));
-      const fs = (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id), mates = [];
+      const fs = (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id), mates = [];
       if (fs.length) { const box = el("div", "opts"); parts.push(el("p", "sub", L("팀원(두 명까지)", "Teammates (up to two)"))); for (const id of fs.slice(0, 8)) { const b = btn(`${emo(id)} ${nm(id)}`, () => { const k = mates.indexOf(id); if (k >= 0) mates.splice(k, 1); else if (mates.length < 2) mates.push(id); box.querySelectorAll(".pick").forEach(x => x.classList.toggle("on", mates.includes(x.dataset.mate))); }); b.className = "pick"; b.dataset.mate = id; box.append(b); } parts.push(box); }
       const r = el("div", "row"), go = btn(L("경기 시작", "Kick off"), () => { if (start(mates)) scene(); else open(); }); go.id = "sd-go"; r.append(go); parts.push(r);
       frame(parts);

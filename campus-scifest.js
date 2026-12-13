@@ -44,7 +44,7 @@
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 13;
     const cal = () => K.clock?.calendar || { year: 2026, month: 3, date: 2 };
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const pname = () => K.transit?.nameOf?.(PLACE) || PLACE;
     const near = () => { if (ANY) return true; const q = (K.transit?.places?.() || []).find(p => p.id === PLACE), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 400); };
     const inWin = () => { const c = cal(), v = c.month * 100 + c.date; return v >= FROM[0] * 100 + FROM[1] && v <= TO[0] * 100 + TO[1]; };

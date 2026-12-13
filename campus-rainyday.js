@@ -29,7 +29,7 @@
     const raining = () => ANY && /[?&]weather=rain\b/.test(location.search) || W().kind === "rain";
     const snowy = () => (W().snow || 0) >= .3 || (ANY && /[?&]weather=snow\b/.test(location.search));
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const fave = id => JK[mix("jeon" + id) % JK.length];
     const place = id => (K.transit?.places?.() || []).find(p => p.id === id);
     const nearMarket = () => { if (ANY) return true; const q = place(MARKET), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };

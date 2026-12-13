@@ -46,7 +46,7 @@
     const isSat = () => ANY || cal().weekday === 6;
     const openNow = () => ANY || (isSat() && season() && h() >= 14 && h() < 22);
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const near = () => { if (ANY) return true; const q = (K.transit?.places?.() || []).find(p => p.id === PLACE), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const pname = () => K.transit?.nameOf?.(PLACE) || PLACE;
     const favTopic = id => Object.keys(TOPICS)[mix("firetopic:" + id) % 3];

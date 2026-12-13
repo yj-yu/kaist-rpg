@@ -22,7 +22,7 @@
 
   K.onBuilt(() => {
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const hall = () => { const B = (K.buildings || []).find(b => b?.b?.d === "N12"); return B?.c ? { x: B.c[0], z: B.c[1] } : null; };
     const near = () => { const h = hall(), p = K.player?.pos; return !!(h && p && Math.hypot(h.x - p.x, h.z - p.z) < 50); };
     const gigTime = () => any || ((K.clock?.calendar?.weekday ?? 5) === 5 && (K.clock?.hour ?? 20) >= 19 && (K.clock?.hour ?? 20) < 22);

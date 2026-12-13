@@ -25,7 +25,7 @@
     const isEve = () => ANY || EVE.includes(night() % 28);
     const inHours = () => ANY || h() >= 21 || h() < 1;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const fave = id => SK[mix("snack" + id) % SK.length];
     const bcode = id => K.specials?.info?.(id)?.haunts?.[0]?.b || "N11";
     const bld = code => (K.buildings || []).find(B => B.b?.d === code);

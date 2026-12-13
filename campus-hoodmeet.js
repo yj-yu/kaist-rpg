@@ -30,7 +30,7 @@
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 14;
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
     const pname = id => K.transit?.nameOf?.(id) || id;
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const homeOf = id => K.homeDinner?.home?.(id) || null;
     function meet(id, place) {
       if (S.cur || !id) return null;

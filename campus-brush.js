@@ -29,7 +29,7 @@
     const pname = () => K.transit?.nameOf?.(PLACE) || PLACE;
     const near = () => { if (ANY) return true; const q = place(), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.brushwork) K.bag.ITEMS.brushwork = { ic: "🖌️", n: ["붓글씨 한 장", "Brush calligraphy sheet"], price: 0, buff: 10, d: ["송촌 붓글씨 교실에서 쓴 글씨. 보면 10분 동안 XP +10%", "Calligraphy from the Songchon class. +10% XP for 10 min"] }; };
     setTimeout(reg, 0);
     let R = null, dialog = null;

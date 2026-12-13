@@ -33,7 +33,7 @@
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12, wd = () => K.clock?.calendar?.weekday ?? 6;
     const cal = () => K.clock?.calendar || { month: 3, date: 2 };
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const pname = () => K.transit?.nameOf?.(PLACE) || PLACE;
     const season = () => { const c = cal(); return (c.month === 12 && c.date >= 20) || c.month === 1 || (c.month === 2 && c.date <= 15); };
     const openNow = () => ANY || (season() && (wd() === 0 || wd() === 6) && h() >= 10 && h() < 17);

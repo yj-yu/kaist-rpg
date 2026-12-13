@@ -32,7 +32,7 @@
     const near = () => { if (ANY) return true; const q = place(), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const openNow = () => ANY || (h() >= 17 && h() < 21);
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
-    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const town = id => TOWNS[mix("town" + id) % TOWNS.length];
     const reg = () => { if (!K.bag?.ITEMS) return; TOWNS.forEach((t, i) => { const id = "hometown_" + i; if (!K.bag.ITEMS[id]) K.bag.ITEMS[id] = { ic: t[1], n: t[2], price: 0, hp: 35, d: [`체력 35 회복 (친구가 ${t[0][0]}에서 가져온 것)`, `Heals 35 HP (a friend brought it from ${t[0][1]})`] }; }); };
     setTimeout(reg, 0);
