@@ -50,10 +50,11 @@
       ["cards", "🃏", ["카드", "Cards"], () => K.cards?.open?.()],
       ["market", "🥕", ["중고", "Resale"], () => K.secondhand?.open?.()],
       ["album", "📔", ["앨범", "Album"], () => K.scrapbook?.open?.()],
+      ["homebus", "🎫", ["귀성 버스", "Holiday bus"], () => K.homecoming?.open?.()],
       ["meetplan", "📆", ["약속 잡기", "Meetup plan"], () => K.meetPlan?.open?.()],
       ["capsule", "⏳", ["타임캡슐", "Time capsule"], () => K.timeCapsule?.open?.()]
     ].filter(a => {
-      const need = { map: K.gwanakUI?.openMap, bus: K.transit, city: K.cityHub, today: K.todayPick, weather: K.weather, feed: K.friendFeed, fnote: K.friendNote, hoods: K.hoods, diary: K.diary, vote: K.weekendVote, tweek: K.transitWeek, hletter: K.handLetter, flog: K.friendLog, storymap: K.storyMap, bphoto: K.busPhoto, capsule: K.timeCapsule, meetplan: K.meetPlan, paper: K.rollingPaper, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
+      const need = { map: K.gwanakUI?.openMap, bus: K.transit, city: K.cityHub, today: K.todayPick, weather: K.weather, feed: K.friendFeed, fnote: K.friendNote, hoods: K.hoods, diary: K.diary, vote: K.weekendVote, tweek: K.transitWeek, hletter: K.handLetter, flog: K.friendLog, storymap: K.storyMap, bphoto: K.busPhoto, capsule: K.timeCapsule, meetplan: K.meetPlan, homebus: K.homecoming, paper: K.rollingPaper, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
       return !!need;
     });
     const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
@@ -86,6 +87,7 @@
       vote: () => (K.weekendVote?.cur && !K.weekendVote.cur.pick ? 1 : 0),
       today: () => (K.todayPick?.picks?.() || []).some(p => p.id === "sleep" || p.id === "eat") ? 1 : 0,
       clubs: () => (K.clubs?.now?.() ? 1 : 0),
+      homebus: () => (K.homecoming?.isOpen?.() && K.homecoming.state.key !== K.homecoming.next()?.key ? 1 : 0),
       meetplan: () => (K.meetPlan?.state?.cur && !K.meetPlan.state.cur.plan ? 1 : 0),
       capsule: () => (K.timeCapsule?.due?.() ? 1 : 0),
       town: () => Object.values(K.townfolk2?.state?.st || {}).filter(v => v === 1 || v === 2).length
@@ -94,7 +96,7 @@
     const TABS = [["all", ["전체", "All"]], ["friends", ["친구", "Friends"]], ["city", ["시내", "City"]], ["me", ["나", "Me"]]];
     const GROUP = {
       friends: "meetplan feed fnote paper chat bonds diary flog hletter vote people texts roommate gather mybday",
-      city: "map bus city storymap bphoto tweek town hoods tour views taxi trips market weather"
+      city: "homebus map bus city storymap bphoto tweek town hoods tour views taxi trips market weather"
     };
     const groupOf = id => Object.keys(GROUP).find(g => GROUP[g].split(" ").includes(id)) || "me";
     let tab = "all";

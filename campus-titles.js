@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["homecoming", "u", ["명절엔 집으로", "Home for the Holidays"], ["귀성 버스로 명절에 집에 다녀오기 두 번", "Ride the holiday bus home twice"], "homeTrips", 2],
     ["meetplan", "u", ["단톡방 총무", "Group Chat Organizer"], ["주말 약속을 잡아 셋이 다 모이기 다섯 번", "Get all three friends together on five planned weekends"], "meetPlanMet", 5],
     ["gym4", "u", ["넉 주 개근 헬린이", "Four-Week Gym Regular"], ["헬스장에 한 주 세 번씩 넉 주 이어 가기", "Hit the gym three times a week for four weeks straight"], "gymStreak", 4],
     ["climbv4", "u", ["관평 V4 클라이머", "Gwanpyeong V4 Climber"], ["실내 클라이밍장에서 V4 문제 완등하기", "Send a V4 problem at the climbing gym"], "climbBest", 5],
@@ -431,6 +432,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("homecoming", e => { if (e?.step === "home") bump("homeTrips"); });
     K.on("meetPlan", e => { if (e?.step === "meet") bump("meetPlanMet"); });
     K.on("gym", e => setMax("gymStreak", e?.streak || 0));
     K.on("climb", e => { if (e?.sent) setMax("climbBest", (e.best ?? -1) + 1); });
