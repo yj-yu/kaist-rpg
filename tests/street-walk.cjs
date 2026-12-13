@@ -19,6 +19,11 @@ const {chromium}=require("playwright"),{pathToFileURL}=require('url'),assert=req
  assert.equal(await p.evaluate(()=>KRPG.tier),'high');
  await shot('first');
  await p.locator('#place').selectOption('8');await p.waitForFunction(()=>document.querySelector('#heading').textContent==='어은로48번길 20');
+
+ // The selector updates synchronously. The actual pose is applied
+ // on the next frame, which can be later on software WebGL.
+ await p.waitForFunction(()=>KRPG.camera.position.x===walkData.views[8].x &&
+   KRPG.camera.position.z===walkData.views[8].z);
  await shot('cafe');
  const cam=()=>p.evaluate(()=>KRPG.camera.position.toArray());
  const a=await cam();await p.locator('#aerial').click();await p.waitForFunction(()=>KRPG.camera.position.y>85);
@@ -41,6 +46,17 @@ const {chromium}=require("playwright"),{pathToFileURL}=require('url'),assert=req
    await p.click('#'+name);
    await p.waitForFunction(([x,,z])=>KRPG.camera.position.x!==x||KRPG.camera.position.z!==z,prev);
  }
+ const options=await p.locator('#route option:enabled').allTextContents();
+ assert.equal(options.length,30);
+ assert.equal(options.reduce((n,s)=>n+Number(s.match(/\((\d+)\)$/)[1]),0),341);
+ await p.selectOption('#route','궁동로');
+ const station=async i=>p.waitForFunction(index=>{
+   const [x,z]=KaistDistrictRoadSurvey.streets['궁동로'][index];
+   return KRPG.camera.position.x===x && KRPG.camera.position.z===z;
+ },i);
+ await station(0);
+ await p.click('#nextStop');await station(1);
+ await p.click('#backStop');await station(0);
  await p.click('#map');
  await p.click('#toggle');
  assert(await p.locator('#controls').isHidden());

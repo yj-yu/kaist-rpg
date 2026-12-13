@@ -6,7 +6,7 @@
 aside,nav,footer{position:fixed;background:#112329eb;border:1px solid #ffffff35;border-radius:16px;padding:14px;box-shadow:0 5px 24px #0003}
 aside{top:18px;left:18px;width:min(350px,calc(100% - 36px))}h1{font-size:21px;margin:1px 0 10px}small{color:#b6d5d3;font-size:12px;letter-spacing:.035em}
 button,select,input{font:inherit;border:0;border-radius:9px;padding:9px;background:#31464b;color:#fff;cursor:pointer;min-width:0}input{cursor:text}button:hover,button[aria-pressed=true]{color:#142827;background:#96e5c0}
-.row,nav{display:flex;gap:6px}.row+.row{margin-top:8px}.row>*{flex:auto}#place{flex:1;width:0}#prev,#next{flex:0 0 36px}#go{flex:none}#search{flex:1;width:0}#pad{display:none!important}@media(pointer:coarse){#pad{display:grid!important}}
+.row,nav{display:flex;gap:6px}.row+.row{margin-top:8px}.row>*{flex:auto}#place,#route{flex:1;width:0}#prev,#next,#backStop,#nextStop{flex:0 0 36px}#go{flex:none}#search{flex:1;width:0}#pad{display:none!important}@media(pointer:coarse){#pad{display:grid!important}}
 #map{border-radius:12px;display:block;width:100%;height:145px;cursor:crosshair;margin-top:10px;touch-action:none}
 nav{bottom:32px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:8px}footer{right:18px;bottom:30px;max-width:240px;font-size:13px;pointer-events:none}
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(ellipse at 30% 35%,#28484d,#101d26);z-index:9}
@@ -15,20 +15,21 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 system-ui}#pad{po
 #credit{position:fixed;bottom:0;left:0;border-radius:0;background:#10242cd9;padding:3px 8px;font-size:11px}#notice{display:block;margin-top:5px}
 [hidden]{display:none!important}#toggle{float:right;font-size:12px;padding:6px 9px}
 @media(max-width:870px){footer{display:none}aside{top:8px;left:8px;width:min(320px,calc(100% - 16px));padding:10px}h1{font-size:18px}nav{bottom:28px;padding:6px;font-size:13px}nav button{padding:7px}#map{height:102px}}
-@media(max-height:560px){aside{max-height:calc(100vh - 96px);overflow:auto}#map{display:none}footer{display:none}}
+@media(max-height:620px){aside{max-height:calc(100vh - 96px);overflow:auto}#map{display:none}footer{display:none}}
 </style>
 <canvas id="view" aria-label="3D 거리"></canvas>
 <aside><button id="toggle">접기</button><small>대전광역시　/　유성구</small><h1 id="heading">궁동과 어은동</h1>
 <div id="controls"><div class="row"><button id="prev" aria-label="이전 장소">‹</button><select id="place" aria-label="기준 시점"></select><button id="next" aria-label="다음 장소">›</button></div>
 <div class="row"><input id="search" list="names" placeholder="주소, 건물명, OSM ID 검색" aria-label="건물 찾기"><datalist id="names"></datalist><button id="go">찾기</button></div>
 <div class="row"><button id="gung">궁동 길 따라</button><button id="eoeun">어은동 길 따라</button></div>
+<div class="row"><button id="backStop" aria-label="이전 조사점">−</button><select id="route" aria-label="도로 선택"><option value="" disabled selected>도로별 산책</option></select><button id="nextStop" aria-label="다음 조사점">+</button></div>
 <canvas id="map" width="636" height="290" aria-label="지도를 누르면 가까운 길로 이동"></canvas>
 <small id="notice" role="status">지도 기반 추정 모델</small></div></aside>
 <nav><button id="walk">눈높이</button><button id="aerial">상공</button><button id="light">저녁</button><button id="reset">시점 복귀</button><button id="help">도움말</button></nav>
 <footer>드래그로 둘러보기<br>W A S D 또는 방향키로 이동<br>지도에서 길을 눌러 바로 이동</footer>
 <div id="pad"><span></span><button data-code="KeyW">↑</button><span></span><button data-code="KeyA">←</button><button data-code="KeyS">↓</button><button data-code="KeyD">→</button></div>
 <button id="credit">© OpenStreetMap contributors　/　자료 출처</button>
-<dialog id="info"><button id="close">닫기</button><h2>거리 산책</h2><p>13개 기준 장소와 보행 시점 6곳에서 둘러보거나 검색창에서 건물을 찾으세요. 지도에서 가까운 조사 지점으로 이동할 수 있습니다. 상공에서는 건물 위를 지나갈 수 있습니다. 휠로 화각을 조절하고 Shift로 빠르게 이동합니다.</p>
+<dialog id="info"><button id="close">닫기</button><h2>거리 산책</h2><p>13개 기준 장소와 보행 시점 6곳에서 둘러보거나 검색창에서 건물을 찾으세요. 도로별 산책에서 도로를 고르고 −와 +로 조사 지점을 순서대로 이동하세요. 지도에서는 노란 점으로 표시한 경로나 주변 길을 눌러 이동합니다. 상공에서는 건물 위를 지나갈 수 있습니다. 휠로 화각을 조절하고 Shift로 빠르게 이동합니다.</p>
 <p>1,208채의 지도 자료와 프로젝트의 기존 모델을 사용합니다. 위치, 외관과 상호에는 추정 및 과거 기록이 포함됩니다. 건물별 실측을 완료한 지도는 아닙니다. 시간대는 연출이며 실시간 날씨와 다를 수 있습니다.</p>
 <pre id="sources"></pre></dialog>
 <div id="load"><small>DAEJEON　 /　 36°N</small><b>궁동과 어은동</b><p id="progress">지형과 건물 1,208채를 불러오는 중</p></div>

@@ -18,6 +18,13 @@
   const sites=K.buildings.filter(B=>B.b.district===0||B.b.district===1);
   const usable=(x,z)=>!K.buildingAt(x,z,true)&&K.waterAt(x,z)==null;
   const routes=stops.filter(p=>usable(p.x,p.z));
+  const route=$('route'),streets=new Map();
+  for(const v of routes){
+    if(!streets.has(v.road))streets.set(v.road,[]);
+    streets.get(v.road).push(v);
+  }
+  for(const [road,section] of streets)
+    route.add(new Option(road+' ('+section.length+')',road));
   const select=$('place');
   views.forEach((v,i)=>select.add(new Option((v.district==='gung'?'궁동':'어은동')+' / '+v.road+(v.name.endsWith('-walk')?' (보행)':''),i)));
   const placeholder=new Option('기준 시점 선택','');
@@ -46,6 +53,10 @@
       ctx.fillStyle=B.b.osm===origin.osm?'#f0c880':'#829697';
       ctx.beginPath();for(const p of B.p)ctx.lineTo(...p);ctx.fill();
     }
+    ctx.fillStyle='#ffd479';
+    for(const v of streets.get(route.value)||[]){
+      ctx.beginPath();ctx.arc(v.x,v.z,5/mapScale,0,Math.PI*2);ctx.fill();
+    }
     ctx.restore();ctx.save();ctx.translate(w/2,h/2);ctx.rotate(yaw);
     ctx.fillStyle='#a5fbd2';ctx.strokeStyle='#0d3a34';ctx.lineWidth=3;
     ctx.beginPath();ctx.moveTo(0,-22);ctx.lineTo(14,14);ctx.lineTo(0,8);ctx.lineTo(-14,14);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
@@ -58,6 +69,9 @@
     $('notice').textContent='지도 기반 추정  /  '+sites.length.toLocaleString('ko-KR')+'채  /  지도를 눌러 이동';
     const index=views.indexOf(v);
     select.selectedIndex=index<0?views.length:index;
+    const section=streets.get(v.road),i=section?.indexOf(v)??-1;
+    route.value=i<0?'':v.road;
+    if(i>=0)$('notice').textContent='조사점 '+(i+1)+' / '+section.length+'　지도 기반 추정';
     if(v.osm==null)$('search').value='';
     dirty=true;
   }
@@ -95,8 +109,13 @@
   $('search').onkeydown=e=>{if(e.key==='Enter')search();};
   $('go').onclick=search;
   select.onchange=()=>{locate(views[select.selectedIndex]);select.blur();};
+  route.onchange=()=>{locate(streets.get(route.value)[0]);route.blur();};
+  for(const [id,delta] of [['backStop',-1],['nextStop',1]])$(id).onclick=()=>{
+    const current=route.value?origin:nearest(x,z),list=streets.get(current.road);
+    locate(list[(list.indexOf(current)+delta+list.length)%list.length]);
+  };
   for(const [id,road] of [['gung','농대로'],['eoeun','어은로48번길']]){
-    const section=routes.filter(v=>v.road===road);
+    const section=streets.get(road);
     let i=0;
     $(id).onclick=()=>{locate(section[i]);i=(i+1)%section.length;};
   }
@@ -123,8 +142,10 @@
   $('close').onclick=()=>$('info').close();
   map.onclick=e=>{
     const rect=map.getBoundingClientRect();
-    locate(nearest(x+((e.clientX-rect.left)/rect.width-.5)*map.width/mapScale,
-      z+((e.clientY-rect.top)/rect.height-.5)*map.height/mapScale));
+    const a=x+((e.clientX-rect.left)/rect.width-.5)*map.width/mapScale;
+    const b=z+((e.clientY-rect.top)/rect.height-.5)*map.height/mapScale;
+    const hit=streets.get(route.value)?.find(v=>Math.hypot(v.x-a,v.z-b)*mapScale<=7);
+    locate(hit||nearest(a,b));
   };
   let drag;
   canvas.onpointerdown=e=>{drag=e;canvas.setPointerCapture(e.pointerId);};
