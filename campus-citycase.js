@@ -98,7 +98,7 @@
       const here = nearPlace();
       if (here && !S.got[here]) return { ic: "🔍", color: "#8b7fd6", t: L("단서 조사", "Investigate"), m: `${P(c[1])}, ${nameOf(here)}`, go: () => open() };
       if (!nGot() && S.i === 0 && (K.rpg?.level?.() ?? 1) < 3) return null;
-      return { ic: "🔍", color: "#8b7fd6", t: L("시내 사건 수첩", "City casebook"), m: nGot() >= 3 ? L(`${P(c[1])}: 범인 지목하기`, `${P(c[1])}: name the culprit`) : L(`${P(c[1])}: 단서 ${nGot()}/3`, `${P(c[1])}: clues ${nGot()}/3`), go: () => open() };
+      return { later: true, ic: "🔍", color: "#8b7fd6", t: L("시내 사건 수첩", "City casebook"), m: nGot() >= 3 ? L(`${P(c[1])}: 범인 지목하기`, `${P(c[1])}: name the culprit`) : L(`${P(c[1])}: 단서 ${nGot()}/3`, `${P(c[1])}: clues ${nGot()}/3`), go: () => open() };
     });
     K.cityCase = { open, clue, accuse, CASES, get state() { return S; } };
   });

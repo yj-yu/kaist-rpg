@@ -341,7 +341,7 @@
     for (const [id, k] of Object.entries(KINDS)) K.on(k.ev, e => { if (k.ok && !k.ok(e)) return; add(id); });
     const titleOf = x => { const th = THEMES.find(t => t.id === x.theme); return th ? P(th.titles[x.tier / 5 - 1]) : ""; };
     // 목표판: 다음 단계까지
-    (K.goalHooks = K.goalHooks || []).push(() => { sync(); if (S.tier >= TIERS || !S.pts) return null; const th = theme(); return { ic: "🎫", color: "#d17a3d", t: L(`학기 도장판 ${S.tier}/${TIERS}`, `Semester card ${S.tier}/${TIERS}`), m: L(`다음 단계까지 ${(S.tier + 1) * PER - S.pts}점, 주제 ${th.ic}`, `${(S.tier + 1) * PER - S.pts} pts to next, theme ${th.ic}`), go: () => open() }; });
+    (K.goalHooks = K.goalHooks || []).push(() => { sync(); if (S.tier >= TIERS || !S.pts) return null; const th = theme(); return { later: true, ic: "🎫", color: "#d17a3d", t: L(`학기 도장판 ${S.tier}/${TIERS}`, `Semester card ${S.tier}/${TIERS}`), m: L(`다음 단계까지 ${(S.tier + 1) * PER - S.pts}점, 주제 ${th.ic}`, `${(S.tier + 1) * PER - S.pts} pts to next, theme ${th.ic}`), go: () => open() }; });
     // 창
     let dialog = null;
     const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };

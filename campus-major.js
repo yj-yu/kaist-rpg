@@ -109,7 +109,7 @@
     });
     (K.goalHooks = K.goalHooks || []).push(() => {
       if (!ready()) return null;
-      if (!S.id) return { ic: "🎓", color: "#7a5fb5", t: L("전공 고르기", "Declare a major"), m: L("학과 일곱 중 하나", "Pick one of seven departments"), go: () => open() };
+      if (!S.id) return { later: true, ic: "🎓", color: "#7a5fb5", t: L("전공 고르기", "Declare a major"), m: L("학과 일곱 중 하나", "Pick one of seven departments"), go: () => open() };
       const M = MAJORS[S.id]; if (S.n >= STEPS || S.day === day()) return null;
       const B = (K.buildings || []).find(b => b?.b?.d === M[0]);
       return { ic: M[1], color: "#7a5fb5", t: L("전공 과제", "Major task"), m: `${P(M[2])} ${M[0]}, ${S.n}/${STEPS}`, ...(B?.c ? { x: B.c[0], z: B.c[1], place: M[0] } : { go: () => open() }) };
