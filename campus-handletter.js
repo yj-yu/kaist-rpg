@@ -30,6 +30,7 @@
     invite: ["📨", ["먼저 놀자고 연락해 줘서 늘 고마워.", "Thanks for always being the one to reach out first."]],
     diary: ["📔", ["교환일기에 네가 쓴 글, 몇 번이나 다시 읽었어.", "I reread what you wrote in our exchange diary so many times."]],
     pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
+    paperplane: ["✈️", ["풍동 소리 들릴 때마다 네가 \"코가 무겁대!\" 하고 웃던 게 생각나.", "Whenever the tunnel roars, I remember you laughing, \"It says the nose is too heavy!\""]],
     nightround: ["🔑", ["순찰 돌 때마다 네 방 앞에서 잠깐 서. 조용하고 따뜻한 건 그대로야.", "On every round I pause outside your door. Still quiet, still warm."]],
     stockday: ["📋", ["내 이상한 목록을 끝까지 읽어 준 사람은 네가 처음이야.", "You're the first person who read my strange list all the way through."]],
     bughunt: ["🐞", ["그날 네가 짚은 줄, 아직도 주석으로 고맙다고 적어 놨어.", "The lines you pointed at that night still have a thank-you comment next to them."]],

@@ -101,6 +101,7 @@
     on("letterReply", e => e.liked ? ["✉️", "손편지를 받은 친구가 울 뻔했다고 했다. 쓰길 잘했다.", "The friend who got my letter said they almost cried. Glad I wrote it."] : null);
     on("heritageDone", e => ["🏛️", "원도심 근대 건물 다섯 곳을 걸어서 다 둘러봤다. 도청 앞 계단에서 한참 앉아 있었다.", "Walked to all five historic downtown buildings. Sat on the old provincial office steps for a long while."]);
     on("busFriend", e => e.how === "music" && e.liked ? ["🎧", "버스에서 만난 친구와 이어폰 한쪽씩 나눠 들었다. 그 노래가 내 플레이리스트에 들어왔다.", "Shared earbuds with a friend I ran into on the bus. That song is in my playlist now."] : null);
+    on("paperPlane", e => e.step === "throw" ? ["✈️", `풍동에서 바람에게 물어 가며 접은 종이비행기가 잔디밭에서 ${e.m}m 날았다.`, `The paper plane folded by asking the wind flew ${e.m} m over the lawn.`] : null);
     on("nightRound", e => e.step === "done" ? ["🔑", `사감 선배와 밤 복도를 돌았다. 문 다섯 가운데 ${e.good}곳에서 맞는 걸 했다. 열쇠 방울을 받았다.`, `Walked the night hallway with the RA. Did the right thing at ${e.good} of five doors. Got a key-ring bell.`] : null);
     on("stockDay", e => e.step === "done" ? ["📋", `중앙창고 재고 조사를 도왔다. 새 목록 맨 위에 내 이름, "절대 버리지 말 것". 선물은 ${e.take?.[0] || ""}.`, `Helped with the warehouse stock check. Top of the new list: my name, "Never throw away." The gift: ${(e.take?.[1] || "").toLowerCase()}.`] : null);
     on("bugHunt", e => e.step === "done" ? ["🐞", `해커 선배와 밤에 버그 ${e.hits}개를 짚었다. 커밋 메시지: "${e.msg?.[0] || ""}"`, `Spotted ${e.hits} bugs at night with the hacker. Commit message: "${e.msg?.[1] || ""}"`] : null);

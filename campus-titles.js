@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["paperplane", "u", ["바람의 말을 듣는 사람", "One Who Hears the Wind"], ["풍동 선배와 종이비행기 32m 날리기", "Fly a paper plane 32 m with the wind tunnel researcher"], "planeBest", 1],
     ["nightround", "u", ["문 너머를 듣는 사람", "One Who Listens Through Doors"], ["사감 선배와 밤 복도 순찰 돌기", "Walk the night round with the dorm RA"], "nightRound", 1],
     ["stockday", "u", ["절대 버리지 말 것", "Never Throw Away"], ["창고 지기 선배의 재고 조사 돕기", "Help the warehouse keeper with the stock check"], "stockDay", 1],
     ["bughunt", "u", ["커밋 기록 속 이름", "Name in the Commit Log"], ["해커 선배와 버그 넷 찾기", "Hunt four bugs with the hacker"], "bugHunt", 1],
@@ -403,6 +404,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("paperPlane", e => { if (e?.step === "throw" && e.best) bump("planeBest"); });
     K.on("nightRound", e => { if (e?.step === "done") bump("nightRound"); });
     K.on("stockDay", e => { if (e?.step === "done") bump("stockDay"); });
     K.on("bugHunt", e => { if (e?.step === "done") bump("bugHunt"); });
