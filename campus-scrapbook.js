@@ -25,6 +25,7 @@
     on("sportsTrophy", () => ["🏆", "학과 리그 우승 트로피를 들어 올렸다.", "Lifted the department league trophy."]);
     on("hometownVisit", e => e.done ? ["🚆", `고향 친구 도윤이를 대전역에서 배웅했다(${e.n}번째).`, `Saw Doyun off at Daejeon Station (visit ${e.n}).`] : null);
     on("trainTrip", e => { const c = K.train?.CITIES?.[e.city]; return c ? [c[0], `기차 타고 ${c[1][0]}에 다녀왔다${e.mate ? `, ${wa(nm(e.mate))} 함께` : ""}.`, `Day trip to ${c[1][1]}${e.mate ? ` with ${nm(e.mate)}` : ""}.`] : null; });
+    on("elliVisit", e => e.step === "done" ? ["✈️", "엘리가 대전에 다시 왔다. 족욕, 호숫가, 학생식당. 선물받은 핀란드 사탕은 생각보다 짰다.", "Elli came back to Daejeon. Foot bath, lakeside, cafeteria. Her Finnish candy was saltier than expected."] : null);
     on("elliCall", e => e.ok ? ["🌍", `핀란드의 엘리와 영상 통화. 거긴 ${e.fin}시, 여긴 ${e.slot}시. 시차를 맞춰 얼굴을 봤다.`, `Video call with Elli in Finland: ${e.fin}:00 there, ${e.slot}:00 here. We beat the time difference.`] : null);
     on("langExBye", e => e.missed ? null : ["🌍", "엘리를 대전역에서 배웅했다. Nähdään.", "Saw Elli off at Daejeon Station. Nähdään."]);
     on("election", e => e.win ? ["🗳️", `학생회장에 당선됐다(${e.votes}표).`, `Elected council president (${e.votes} votes).`] : ["🗳️", `학생회 선거에 나가 ${e.votes}표를 받았다.`, `Ran for council and got ${e.votes} votes.`]);
