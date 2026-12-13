@@ -20,12 +20,21 @@ module.exports=async({browser,base})=>{
         const lods=__g.scene.children.filter(o=>o.name.startsWith("district-buildings-")&&o.isLOD);
         const near=lods.map(o=>o.levels[0].object),materials=[...new Set(near.map(o=>o.material))];
         const signs=__g.scene.children.filter(o=>o.name==="district-signs");
+        const signRanges=signs.map(mesh=>{
+          const ranges=mesh.userData.signRanges;
+          mesh.onBeforeRender(null,null,__g.camera);
+          const {start,count}=mesh.geometry.drawRange,end=count===Infinity?Infinity:start+count;
+          const aligned=count===0||(ranges.some(r=>r[0]===start)&&ranges.some(r=>r[1]===end));
+          mesh.onAfterRender();
+          return {count:ranges.length,contiguous:ranges[0][0]===0&&ranges.at(-1)[1]===mesh.geometry.index.count&&
+            ranges.every((r,i)=>!i||ranges[i-1][1]===r[0]),aligned};
+        });
         const tiles=[...new Set(near.flatMap(o=>Array.from(o.geometry.attributes.tileId.array)))].sort((a,b)=>a-b);
         return {tier:__g.tier,lods:lods.length,materials:materials.map(m=>({
           standard:m.isMeshStandardMaterial,lambert:m.isMeshLambertMaterial,
           key:m.customProgramCacheKey(),profile:m.userData.districtSurfaceProfile
         })),tiles,signPages:signs.length,signShells:signs.reduce((n,m)=>n+m.userData.signShells,0),
-          signTriangles:signs.reduce((n,m)=>n+m.geometry.index.count/3,0)};
+          signTriangles:signs.reduce((n,m)=>n+m.geometry.index.count/3,0),signRanges};
       });
     }finally{await page.close();}
   }
@@ -46,8 +55,10 @@ module.exports=async({browser,base})=>{
     assert(high.tiles.includes(tile),JSON.stringify({tile,tiles:high.tiles}));
   assert.deepEqual(high.tiles,low.tiles);
   assert(high.signPages>0&&high.signShells>100&&high.signTriangles>high.signShells*10,high);
-  assert.equal(high.signPages,low.signPages);assert.equal(high.signShells,low.signShells);
-  assert.equal(high.signTriangles,low.signTriangles);
+  assert.equal(high.signPages,low.signPages);assert.equal(low.signShells,0);
+  assert(low.signTriangles<high.signTriangles,{high,low});
+  assert(high.signRanges.every(r=>r.count>0&&r.contiguous&&r.aligned),high);
+  assert(low.signRanges.every(r=>r.count>0&&r.contiguous&&r.aligned),low);
   assert.deepEqual(errors,[]);
   console.log({high,low});
 };
