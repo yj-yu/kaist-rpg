@@ -30,6 +30,7 @@
     invite: ["📨", ["먼저 놀자고 연락해 줘서 늘 고마워.", "Thanks for always being the one to reach out first."]],
     diary: ["📔", ["교환일기에 네가 쓴 글, 몇 번이나 다시 읽었어.", "I reread what you wrote in our exchange diary so many times."]],
     pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
+    popup: ["☕", ["팝업 카페 문 닫고 남은 음료로 건배하던 거, 내 올해 최고의 날이야.", "Toasting with leftover drinks after the pop-up cafe closed was my best day this year."]],
     knit: ["🧣", ["네가 목도리 두르고 웃던 얼굴, 그거 보려고 밤마다 뜬 거야.", "I knit every night just to see you smile wearing that scarf."]],
     hotpot: ["🍲", ["기숙사에서 전골 끓이던 밤, 창문에 김 서린 거 기억나?", "Remember the hotpot night in the dorm, with the windows all steamed up?"]],
     sled: ["🛷", ["눈썰매장에서 소리 지르며 내려온 거, 어묵 국물까지 다 기억나.", "I remember us screaming down the sled hill, and the fish cake broth after."]],

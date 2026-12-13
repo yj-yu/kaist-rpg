@@ -103,6 +103,7 @@
     ON("diaryDone", e => [e.id], () => "교환일기 한 권 다 씀. 초등학생 때보다 글씨 더 못 씀", () => "Filled a whole exchange diary. My handwriting is worse than in grade school", "📔"),
     ON("storytimeDone", e => e.ids, () => "작은도서관 그림책 시간 도우미 함. 부엉이 소리 내다 목 쉼", () => "Helped at library storytime. Lost my voice doing owl hoots", "🧸"),
     ON("otterDone", e => e.ids, () => "갑천 수달 설명회 따라감. 친구가 말 잘해서 조명 바뀜", () => "Went to the Gapcheon otter meeting. My friend talked them into changing the lights", "🦦"),
+    ON("popupOpen", e => e.ids, e => `오늘 하루, 내 가게 사장이었다. 손님 ${e.guests}명! 도와준 친구 평생 고마워`, e => `Today I ran my own shop for a day. ${e.guests} guests! Forever grateful to the friend who helped`, "☕"),
     ON("knitGift", e => e.ids, e => e.fav ? "목도리 선물 받음. 직접 뜬 거래. 내가 제일 좋아하는 색으로" : "직접 뜬 목도리 선물 받음. 오늘부터 매일 두름", e => e.fav ? "Got a hand-knit scarf as a gift, in my favorite color" : "Got a hand-knit scarf as a gift. Wearing it every day from now on", "🧣"),
     ON("hotpot", e => e.ids, () => "친구가 역전시장에서 장 봐 와서 기숙사 전골 파티. 냄비 바닥까지 먹음", () => "A friend shopped at the station market and we had a dorm hotpot party. Scraped the pot clean", "🍲"),
     ON("sled", e => e.ids, e => e.win ? "눈썰매 시합 졌다. 어묵 두 꼬치 사 줌. 다음엔 안 진다" : "눈썰매 시합 이김! 얻어먹는 어묵이 제일 맛있다", e => e.win ? "Lost the sled race and bought two fish cake skewers. Not losing next time" : "Won the sled race! Fish cakes taste best when someone else pays", "🛷"),
