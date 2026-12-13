@@ -82,13 +82,24 @@ test("apron grates follow both triangles, continuous slabs share vertices and ga
   // Inspect only the apron buffer, before unrelated signs and street furniture are added.
   const src=fs.readFileSync(require.resolve("../district-buildings.js"),"utf8");
   vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {apron,chunk};'),env);
-  const build=depths=>{
+  const build=(depths,osm)=>{
     const api=env.window.KaistDistrictBuildings({T:window.THREE,hAt:(x,z)=>.08*x*z+.12*z*z,
       renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
-    api.apron({c:[5,0],elevation:{edge:0,apronDepths:depths}},[[0,0],[10,0],[10,5],[0,5]]);
+    api.apron({osm,c:[5,0],elevation:{edge:0,apronDepths:depths}},[[0,0],[10,0],[10,5],[0,5]]);
     return api.chunk(5,0);
   };
-  const mesh=build([2,2,3.4,3,2]);
+  const depths=[2,2,3.4,3,2];
+  const mesh=build(depths,10),other=build(depths,11);
+  assert.deepEqual(mesh.uv,build(depths,10).uv);
+  assert.deepEqual(mesh.pos,other.pos);
+  assert.deepEqual(mesh.index,other.index);
+  const phase=other.uv[0]-mesh.uv[0];
+  assert.notEqual(phase,0);
+  for(let i=0;i<mesh.tile.length;i++){
+    const delta=other.uv[2*i]-mesh.uv[2*i];
+    assert(Math.abs(delta-(mesh.tile[i]===24?phase:0))<1e-8);
+    assert.equal(other.uv[2*i+1],mesh.uv[2*i+1]);
+  }
   assert.equal(mesh.tile.filter(t=>t===24).length,15);
   assert(mesh.index.every(i=>i>=0&&i<mesh.tile.length));
   const drains=[];

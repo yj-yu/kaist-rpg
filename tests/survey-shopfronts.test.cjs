@@ -159,7 +159,7 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
     const [[x,z],[a,d]]=b.p, length=Math.hypot(x-a,z-d);
     const local=([u,y,v])=>[((u-a)*(x-a)+(v-d)*(z-d))/length,y,
       ((u-a)*(z-d)-(v-d)*(x-a))/length];
-    const noop=()=>{},floors=[],shopPanes=[],fabric=[],tones=[],rim=[],mounts=[];
+    const noop=()=>{},floors=[],shopPanes=[],fabric=[],tones=[],rim=[],mounts=[],hems=[],pivots=[];
     spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
       groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
       sign:noop,display:noop,
@@ -174,6 +174,8 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
       },
       face(points,color){
         assert(points.flat().every(Number.isFinite));
+        if(color==="#938c82")hems.push(points.map(local));
+        if(color==="#6e655a")pivots.push(points.map(local));
         if(color==="#595045")mounts.push(points);
         if(["#9d968c","#a39c91","#a9a296","#ada69a","#b1aa9e","#87817a"].includes(color)){
           fabric.push(points.map(local));
@@ -192,6 +194,16 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
     }
     if(osm===484476107){
       assert.equal(fabric.length,48);
+      assert.equal(hems.length,24);
+      for(let j=0;j<hems.length;j++){
+        const [a,b,c,d]=hems[j];
+        assert(a[0]<b[0] && a[1]===.215 && d[1]===.273);
+        // Positive local depth points into this shop.
+        assert(hems[j].every(p=>p[2]>.15));
+        if(j)assert.deepEqual([a,d],[hems[j-1][1],hems[j-1][2]]);
+      }
+      assert.equal(pivots.length,2);
+      assert(pivots.flat().every(([x,y,z])=>x>2.72&&x<3 && y>0 && y<2.94 && z<0));
       assert(new Set(tones).size>=4);
       assert.notDeepEqual(tones.slice(0,8),tones.slice(8,16));
       for(let i=0;i<fabric.length;i+=2){
@@ -287,6 +299,16 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
   const print=inspect("99e0ecdc-239d-46f2-9a00-85344c6da5b3");
   const door=print.panes.find(p=>p[0][1]===.12 && p[2][1]===2.7);
   assert(door);
+  const sheets=print.panes.filter(p=>p[0][1]===.8 && p[2][1]===2.54);
+  assert.equal(sheets.length,3);
+  const axis=([x,,z])=>{
+    const [[a,,b],[c,,d]]=door;
+    return ((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2);
+  };
+  for(const pane of sheets){
+    const u=pane.map(axis);
+    assert(Math.max(...u)<0 || Math.min(...u)>1);
+  }
   const panels=print.faces.filter(f=>f.tint==="#71605a").map(f=>f.points);
   assert(panels.length>1);
   assert(Math.min(...panels.flat().map(p=>p[1]))>door[2][1]);
@@ -319,6 +341,10 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
     const top=peak[1]-2*offset/width*(peak[1]-left[1]);
     assert(Math.abs(c[1]-top)<1e-7);
   }
+  const lining=bike.faces.filter(f=>["#756d65","#645e5a"].includes(f.tint));
+  assert.equal(lining.length,2);
+  const [one,two]=lining.map(f=>f.points[0]);
+  assert(Math.abs(Math.hypot(one[0]-two[0],one[2]-two[2])-1)<1e-6);
   const spokes=bike.faces.filter(f=>f.tint==="#a3a6a6");
   assert.equal(spokes.length,16);
   assert(spokes.every(f=>f.points.every(p=>p[1]>1.5&&p[1]<2.2)));
