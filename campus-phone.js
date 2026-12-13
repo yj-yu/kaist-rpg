@@ -41,6 +41,7 @@
       ["views", "🏔️", ["전망", "Views"], () => K.views?.open?.()],
       ["taxi", "🚕", ["택시", "Taxi"], () => K.taxi?.open?.()],
       ["trips", "🧳", ["이동 기록", "Trips"], () => K.trips?.open?.()],
+      ["sugang", "🖱️", ["수강신청", "Registration"], () => K.sugang?.open?.()],
       ["alerts", "🔔", ["알림 기록", "Notifications"], () => K.toastLog?.open?.()],
       ["texts", "💌", ["문자", "Texts"], () => K.texts?.open?.()],
       ["clubs", "🎪", ["동아리", "Clubs"], () => K.clubs?.open?.()],
@@ -63,7 +64,7 @@
       ["match", "🔗", ["친구 이어 주기", "Introduce friends"], () => K.matchFriends?.open?.()],
       ["idcard", "🪪", ["학생증 찾기", "Lost ID"], () => K.lostCard?.open?.()]
     ].filter(a => {
-      const need = { map: K.gwanakUI?.openMap, bus: K.transit, city: K.cityHub, today: K.todayPick, weather: K.weather, feed: K.friendFeed, fnote: K.friendNote, hoods: K.hoods, diary: K.diary, vote: K.weekendVote, tweek: K.transitWeek, hletter: K.handLetter, flog: K.friendLog, storymap: K.storyMap, bphoto: K.busPhoto, capsule: K.timeCapsule, ledger: K.ledger, balance: K.balance, podcast: K.podcast, match: K.matchFriends, babyak: K.babyak, news: K.interview, family: K.familyChat, idcard: K.lostCard?.state?.step === "lost" ? K.lostCard : null, meetplan: K.meetPlan, homebus: K.homecoming, paper: K.rollingPaper, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips, alerts: K.toastLog }[a[0]];
+      const need = { map: K.gwanakUI?.openMap, bus: K.transit, city: K.cityHub, today: K.todayPick, weather: K.weather, feed: K.friendFeed, fnote: K.friendNote, hoods: K.hoods, diary: K.diary, vote: K.weekendVote, tweek: K.transitWeek, hletter: K.handLetter, flog: K.friendLog, storymap: K.storyMap, bphoto: K.busPhoto, capsule: K.timeCapsule, ledger: K.ledger, balance: K.balance, podcast: K.podcast, match: K.matchFriends, babyak: K.babyak, news: K.interview, family: K.familyChat, idcard: K.lostCard?.state?.step === "lost" ? K.lostCard : null, meetplan: K.meetPlan, homebus: K.homecoming, paper: K.rollingPaper, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips, alerts: K.toastLog, sugang: K.sugang?.isOpen?.() ? K.sugang : null }[a[0]];
       return !!need;
     });
     const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
@@ -103,6 +104,7 @@
       podcast: () => (K.podcast?.canRecord?.() && K.podcast.state.ep > 0 ? 1 : 0),
       balance: () => (K.balance && !K.balance.today().done && K.balance.today().ids.length ? 1 : 0),
       idcard: () => (K.lostCard?.state?.step === "lost" ? 1 : 0),
+      sugang: () => (K.sugang?.isOpen?.() && !K.sugang.state.done ? 1 : 0),
       alerts: () => Math.min(K.toastLog?.unseen?.() || 0, 9),
       town: () => Object.values(K.townfolk2?.state?.st || {}).filter(v => v === 1 || v === 2).length
     };
