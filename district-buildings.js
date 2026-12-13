@@ -243,7 +243,7 @@ window.KaistDistrictBuildings = function(K) {
   // brick, stone, coated metal and service fixtures into extra meshes.
   material.userData.districtSurfaceProfile={
     brick:[.92,0],stone:[.82,0],stucco:[.87,0],coatedMetal:[.48,.34],
-    garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0]
+    aluminumFrame:[.43,.28],garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0]
   };
   material.customProgramCacheKey=()=>"district-facade-surfaces-v1-"+K.tier;
   material.onBeforeRender=()=>{shopNight.value=1-Math.min(1,K.sun.intensity/.78);};
@@ -261,6 +261,8 @@ window.KaistDistrictBuildings = function(K) {
       else if(tileId==2. || tileId==7. || tileId==8. || tileId==41. || tileId==53.)baseRoughness=.82;
       else if(tileId==15.)baseRoughness=.94;
       else if(tileId==17. || tileId==43.){baseRoughness=.48;baseMetalness=.34;}
+      else if(tileId==6. || tileId==9. || tileId==18. || tileId==19. || tileId==20. || tileId==23. ||
+        tileId==37. || tileId==38. || tileId==39.){baseRoughness=.43;baseMetalness=.28;}
       else if(tileId==21. || tileId==36.){baseRoughness=.69;baseMetalness=.18;}
       else if(tileId==22.){baseRoughness=.54;baseMetalness=.52;}
       else if(tileId==25.){baseRoughness=.48;baseMetalness=.62;}
