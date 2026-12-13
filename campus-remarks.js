@@ -165,3 +165,9 @@
     id => { const b = K.babyak?.state; if (!b || b.n < 3 || day() % 4 !== 1) return null; return L("요즘 새내기들 밥 다 네가 산다며? 지갑은 괜찮아?", "I hear you're feeding all the freshmen now. How's your wallet?"); }
   );
 })(window.KRPG);
+// 노선 공모전 대상 뒤 친구 한마디
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const r = K.routeContest?.state; if (!r?.route || r.prize !== "grand" || day() % 3 !== 0) return null; return L(`카이스트 순환 ${r.num}번 네가 짠 거라며? 오늘 그거 타고 왔어.`, `KAIST Loop ${r.num} is your route? I rode it here today.`); }
+  );
+})(window.KRPG);
