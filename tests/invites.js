@@ -23,6 +23,8 @@ module.exports = async ({ browser, base, out }) => {
   if (tz.cur || tz.done !== 2 || tz.b1 - tz.b !== 4) throw Error("tashu " + JSON.stringify(tz));
   const bw = await page.evaluate(() => { KRPG.invites.state.cur = null; KRPG.invites.make("ta", "bowl"); const b = KRPG.bonds.score("ta"); KRPG.emit("bowling", { ids: ["freshman"], score: 50 }); const mid = !!KRPG.invites.cur; KRPG.emit("bowling", { ids: ["ta"], score: 60 }); return { mid, b, b1: KRPG.bonds.score("ta"), cur: KRPG.invites.cur, done: KRPG.invites.state.done }; });
   if (!bw.mid || bw.cur || bw.done !== 3 || bw.b1 - bw.b !== 4) throw Error("bowl " + JSON.stringify(bw));
+  const pt = await page.evaluate(() => { KRPG.invites.state.cur = null; KRPG.invites.make("ta", "pot"); const b = KRPG.bonds.score("ta"); KRPG.emit("hotpot", { ids: ["ta"], liked: [], disliked: [], items: [] }); return { b, b1: KRPG.bonds.score("ta"), cur: KRPG.invites.cur, done: KRPG.invites.state.done }; });
+  if (pt.cur || pt.done !== 4 || pt.b1 - pt.b !== 4) throw Error("pot " + JSON.stringify(pt));
   // 기한 지나기
   const exp = await page.evaluate(async () => { KRPG.invites.make("ta", "pingpong"); KRPG.clock.advance(60 * 24); await new Promise(res => setTimeout(res, 5000)); return { cur: KRPG.invites.cur, d: KRPG.clock.day }; });
   if (exp.cur && exp.cur.until < exp.d) throw Error("not expired " + JSON.stringify(exp));
