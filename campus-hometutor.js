@@ -1,7 +1,7 @@
 /* campus-hometutor.js: ✏️ 시내 과외. 과외 중개 문자로 중학생 한 명을 맡는다(이름은 지어냄). 월, 수 저녁 7시에 그 아이 집 동네까지 버스나 지하철로 간다.
    - 18:30~19:15 도착이면 제때, 19:45까지는 지각(믿음 -1), 그 뒤는 바람맞힘(믿음 -2, 그날 수업료 없음).
    - 수업마다 숙제 오답 하나(진짜 풀이 줄)를 보고 원인을 짚는다: 계산 실수, 개념 구멍, 문제 잘못 읽기. 맞히면 실력 +2, 아니면 +1. 제때 오면 믿음 +1.
-   - 여덟 번 하면 사흘 뒤 중간고사 결과 문자(점수 = 40 + 실력 3배 + 믿음 2배, 100점까지). 90점 넘으면 칭호. 보름 뒤 새 학생 문자.
+   - 여덟 번 하면 사흘 뒤 중간고사 결과 문자(점수 = 44 + 실력 3배 + 믿음, 100점까지). 90점 넘으면 칭호. 보름 뒤 새 학생 문자.
    - 회당 25,000원(wallet.earn).
    이벤트 homeTutor {step: "accept"|"lesson"|"miss"|"exam", kid, hood, ok, late, kind, score}
    API: KRPG.homeTutor = {offer(), accept(), arrive(hood), lesson(key), exam(), open(), WRONG, WAYS, state}  저장 "kaist.hometutor.v1"  끄기 ?hometutor=0, 시험 ?hometutorany=1 */
@@ -82,7 +82,7 @@
     }
     function exam() {
       const c = S.cur; if (!c || c.res == null || (!ANY && d() < c.res)) return null;
-      const score = Math.max(30, Math.min(100, 40 + c.skill * 3 + c.trust * 2));
+      const score = Math.max(30, Math.min(100, 44 + c.skill * 3 + c.trust));
       S.cur = null; S.n++; S.best = Math.max(S.best, score); S.last = { kid: c.kid, score, day: d() }; S.next = d() + 15; save();
       K.emit("homeTutor", { step: "exam", kid: c.kid, score });
       const nm = kidName(c.kid);

@@ -20,7 +20,7 @@ module.exports = async ({ browser, base, out }) => {
   if (s.done !== 8 || s.skill !== 15 || s.trust !== 8 || s.res == null) throw Error("state " + JSON.stringify(s));
   const e = await page.evaluate(() => { const r = KRPG.homeTutor.exam(); return { r, st: KRPG.homeTutor.state, t: KRPG.titles.count("tutorBest") }; });
   await page.waitForTimeout(300);
-  if (e.r?.score !== 100 || e.st.cur || e.st.best !== 100 || e.t !== 100 || evs.filter(x => x.step === "lesson").length !== 8 || evs.filter(x => x.ok === false).length !== 1 || !evs.some(x => x.step === "exam")) throw Error("exam " + JSON.stringify({ e, evs }));
+  if (e.r?.score !== 97 || e.st.cur || e.st.best !== 97 || e.t !== 97 || evs.filter(x => x.step === "lesson").length !== 8 || evs.filter(x => x.ok === false).length !== 1 || !evs.some(x => x.step === "exam")) throw Error("exam " + JSON.stringify({ e, evs }));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };
