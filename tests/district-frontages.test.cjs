@@ -247,6 +247,25 @@ test('a mapped door splits a straight wall without losing its opening on short e
   assert(civic[1][0]-civic[0][0]>2);
 });
 
+test('high quality surveyed awnings gain an underside, closed ends and two support arms',()=>{
+  const pen=new Proxy({}, {get:()=>()=>pen});
+  const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
+  const build=tier=>{
+    const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
+    vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {add,chunk};'),env);
+    const b=town.b.find(b=>String(b.osm)==='1530780651');
+    const survey=window.KaistStreetElevations[b.osm];
+    assert(survey.awning);
+    const api=env.window.KaistDistrictBuildings({T:window.THREE,tier,hAt:()=>0,
+      renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
+    api.add({...b,elevation:survey},b.p,[],0,9,9);
+    const buf=api.chunk(b.c[0],b.c[1]);
+    return {triangles:buf.index.length/3,positions:buf.pos.length/3};
+  };
+  const high=build('high'),low=build('low');
+  assert.deepEqual(high,{triangles:low.triangles+10,positions:low.positions+20});
+});
+
 test('the glass leaf at the Nongdae bicycle shop reaches the metal shoe below the display plinth',()=>{
   const b=town.b.find(b=>b.osm===1531059559);
   const {glass}=build(b,window.KaistStreetElevations[b.osm]);
