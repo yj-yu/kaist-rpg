@@ -2,7 +2,8 @@
    - 친구를 하나에서 셋까지 데려간다. 짐 여덟 가지 가운데 넷을 챙긴다. 꼭 필요한 넷(망치, 랜턴, 침낭, 물통)을 빠뜨리면 그만큼 작은 소동이 생긴다.
    - 모닥불 앞에서 이야깃거리를 고른다(옛날 이야기, 요즘 고민, 십 년 뒤). 밤에는 별 보기 또는 일찍 자기.
    - 자리값 20,000원. 친구마다 +3(짐을 다 맞게 챙기면 +1 더). 첫 캠핑 때 캠핑 머그를 받는다. 한 주에 한 번.
-   이벤트 campTrip {ids, pack, topic, night, n}
+   - 친구마다 모닥불 앞에서 하고 싶은 이야기가 하나 있다(id로 정함). 맞으면 그 친구 +1 더, 취향 노트 "모닥불 이야기" 칸.
+   이벤트 campTrip {ids, pack, topic, night, n, likes}
    API: KRPG.camping = {open(), go(ids, pack, topic, night), season(), state}  저장 "kaist.camping.v1"  끄기 ?camping=0, 시험 ?campany=1 */
 (() => {
   "use strict";
@@ -31,6 +32,7 @@
   };
   let S = { n: 0, last: -99, mug: 0, log: [] };
   try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = Object.assign(S, o); } catch (e) {}
+  const mix = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
   const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; b.style.color = "#eef2ff"; return b; };
@@ -47,6 +49,7 @@
     const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const near = () => { if (ANY) return true; const q = (K.transit?.places?.() || []).find(p => p.id === PLACE), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const pname = () => K.transit?.nameOf?.(PLACE) || PLACE;
+    const favTopic = id => Object.keys(TOPICS)[mix("firetopic:" + id) % 3];
     const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.camp_mug) K.bag.ITEMS.camp_mug = { ic: "☕", n: ["캠핑 머그", "Camping mug"], price: 0, buff: 10, d: ["모닥불 그을음이 살짝 남은 머그. 보면 10분 동안 XP +10%.", "A mug with a faint trace of campfire soot. +10% XP for 10 min."] }; };
     setTimeout(reg, 0);
 
@@ -58,16 +61,16 @@
       if (K.wallet && !K.wallet.spend(FEE, L("호숫가 캠핑장 자리값", "Lakeside campsite fee"))) return { ok: false, why: "money" };
       const hits = GEAR.filter(g => g[3] && pack.includes(g[0])).length;
       const notes = GEAR.filter(g => (g[3] && !pack.includes(g[0])) || (!g[3] && pack.includes(g[0]))).map(g => P(g[4]));
-      const plus = 3 + (hits === 4 ? 1 : 0);
-      for (const id of ids) K.bonds?.add?.(id, plus, "camping");
+      const plus = 3 + (hits === 4 ? 1 : 0), likes = ids.filter(id => favTopic(id) === topic);
+      for (const id of ids) K.bonds?.add?.(id, plus + (likes.includes(id) ? 1 : 0), "camping");
       S.n++; S.last = week(); S.log = [...(S.log || []), { day: d(), ids, hits, topic, night }].slice(-10);
       let mug = false; if (!S.mug) { S.mug = 1; mug = true; reg(); K.bag?.add?.("camp_mug", 1); }
       save();
       K.life?.add?.("social", 25); K.life?.add?.("energy", night === "sleep" ? 50 : 20);
       K.clock?.advance?.(night === "sleep" ? 240 : 300);
       K.rpg?.addXP?.(50 + ids.length * 10 + hits * 5, L("호숫가 캠핑", "Lakeside camping"));
-      K.emit("campTrip", { ids, pack, hits, topic, night, n: S.n });
-      return { ok: true, ids, hits, notes, mug, plus };
+      K.emit("campTrip", { ids, pack, hits, topic, night, n: S.n, likes });
+      return { ok: true, ids, hits, notes, mug, plus, likes };
     }
 
     (K.goalHooks = K.goalHooks || []).push(() => {
@@ -112,7 +115,9 @@
           const p = el("div"); p.id = "camping-done";
           for (const t of r.notes) p.append(el("p", "sub", t));
           if (r.hits === 4) p.append(el("p", "sub", L("짐을 빠짐없이 챙겼다. 다들 네 가방을 믿게 됐다.", "Nothing missing. Everyone trusts your packing now.")));
-          p.append(say(P(TOPICS[topicSel][1])), say(P(NIGHT[k][1])));
+          p.append(say(P(TOPICS[topicSel][1])));
+          for (const id of r.likes) p.append(el("p", "sub", L(`${nm(id)}: "사실 이 얘기 꼭 하고 싶었어."`, `${nm(id)}: "Honestly, I really wanted to talk about this."`)));
+          p.append(say(P(NIGHT[k][1])));
           for (const id of r.ids) p.append(el("p", "sub", L(`${nm(id)}: "다음엔 내가 장작 살게."`, `${nm(id)}: "Next time the firewood's on me."`)));
           if (r.mug) p.append(el("p", "sub", L("☕ 캠핑 머그를 받았다.", "☕ Got a camping mug.")));
           sel = []; packSel = []; topicSel = null; open(p);
@@ -121,6 +126,6 @@
       }
       frame(parts);
     }
-    K.camping = { open, go, season, get state() { return S; } };
+    K.camping = { open, go, season, favTopic, TOPICS, get state() { return S; } };
   });
 })();

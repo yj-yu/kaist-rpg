@@ -15,8 +15,11 @@ module.exports = async ({ browser, base, out }) => {
   await page.screenshot({ path: `${out}/camping.png` });
   await click('#camping button[data-night="stars"]');
   await wait("#camping-done");
+  const lk0 = await page.evaluate(() => KRPG.camping.favTopic("ta"));
   const r = await page.evaluate(() => ({ s: KRPG.camping.state, b: KRPG.bonds.score("ta"), w: KRPG.wallet.balance(), mug: KRPG.bag.count ? KRPG.bag.count("camp_mug") : 1, txt: document.getElementById("camping-done").textContent, again: KRPG.camping.go(["ta"], ["peg", "lamp", "bag", "water"], "past", "sleep") }));
-  if (r.s.n !== 1 || r.s.log[0].hits !== 3 || r.b - r0.b !== 3 || r0.w - r.w < 20000 || r.again !== null || !r.s.mug) throw Error("done " + JSON.stringify({ r, r0 }));
+  if (r.s.n !== 1 || r.s.log[0].hits !== 3 || r.b - r0.b !== (lk0 === "future" ? 4 : 3) || r0.w - r.w < 20000 || r.again !== null || !r.s.mug) throw Error("done " + JSON.stringify({ r, r0 }));
+  const lk = await page.evaluate(() => ({ fav: KRPG.camping.favTopic("ta"), note: KRPG.friendNote ? KRPG.friendNote.known("ta") : null }));
+  if (lk.fav === "future" && lk.note && !JSON.stringify(lk.note).includes("fire")) throw Error("note " + JSON.stringify(lk));
   if (!/물통|water/i.test(r.txt) || !/다리미|iron/i.test(r.txt)) throw Error("notes " + r.txt);
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
