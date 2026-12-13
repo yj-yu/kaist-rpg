@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["zooday", "u", ["취향 저격 가이드", "Taste-Savvy Guide"], ["친구와 동물원에 가서 친구 기분 6 이상으로 하루 보내기", "Spend a zoo day with a friend whose mood reaches 6"], "zooMood", 6],
     ["stationpiano", "u", ["시청역 피아니스트", "City Hall Station Pianist"], ["대합실 피아노에서 세 곡 모두 다섯 마디 끝까지 치기", "Play all three songs to the fifth bar on the station piano"], "pianoSongs", 3],
     ["timecapsule", "u", ["60일 전의 나와 약속", "A Promise to Past Me"], ["타임캡슐을 열었을 때 그때 바라던 나가 되어 있기", "Open a time capsule having become who you hoped to be"], "capsuleMet", 1],
     ["nightorder", "u", ["야식 총무", "Snack Treasurer"], ["단톡방 모두가 당기던 야식을 시켜 다 같이 먹기", "Order the snack everyone in the chat was craving and eat together"], "nightOrderAll", 1],
@@ -427,6 +428,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("zooDay", e => { if (e?.step === "done" && e.mate) setMax("zooMood", e.mood || 0); });
     K.on("stationPiano", e => setMax("pianoSongs", e?.songs || 0));
     K.on("timeCapsule", e => { if (e?.step === "open" && e.met) bump("capsuleMet"); });
     K.on("nightOrder", e => { if (e?.step === "eat" && e.n >= 2 && e.liked === e.n) bump("nightOrderAll"); });
