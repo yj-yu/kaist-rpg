@@ -38,6 +38,7 @@
     tea: ["🍵", ["찻집", "the tea house"], ["월평 찻집에서 차 우리는 거 해 볼래? 내가 손님 할게", "Want to try brewing at the Wolpyeong tea house? I'll be your guest"], ["네가 우린 차 또 마시고 싶어", "I want your tea again"], "wolpyeong-galma"],
     lab: ["🔭", ["과학관", "the science museum"], ["도룡 과학관 가자. 헬륨 목소리 해 보고 싶어", "Science museum in Doryong? I want to try the helium voice thing"], ["도장 다 모을 때까지 또 가자", "Let's go back until we get all the stamps"], "doryong-sinseong"],
     bowl: ["🎳", ["볼링", "bowling"], ["용전 볼링장 한 게임 어때? 진 사람이 음료수", "A game at the Yongjeon bowling alley? Loser buys drinks"], ["네 공 휘는 거 어떻게 하는 거야. 다음에 알려 줘", "How do you make the ball curve like that? Teach me next time"], "yongjeon-gayang"],
+    sejong: ["🚌", ["세종 당일치기", "a Sejong day trip"], ["오늘 BRT 타고 세종 갈래? 순서는 네가 짜.", "BRT to Sejong today? You plan the route."], ["세종 호수공원 바람 또 맞고 싶다", "I miss the wind at Sejong Lake Park"], "noeun"],
     forest: ["🌲", ["장태산 숲", "Jangtaesan forest"], ["주말에 장태산 갈래? 출렁다리 있대.", "Jangtaesan this weekend? There's a suspension bridge."], ["장태산 숲 냄새 아직 옷에 남아 있어", "My clothes still smell like the Jangtaesan forest"], "doan-gwanjeo"],
     sky: ["🌃", ["하늘공원 야경", "the sky park view"], ["오늘 저녁 대동 하늘공원 갈래? 벽화 골목 길 찾기는 네가 해.", "Daedong Sky Park tonight? You navigate the mural alleys."], ["풍차 앞에서 본 불빛 아직도 생각나", "Still thinking about those lights from the windmill"], "station-market"],
     pic: ["🧺", ["도시락 소풍", "a picnic"], ["엑스포 잔디에서 도시락 먹자. 나 좋아하는 거 기억하지?", "Picnic on the Expo lawn? You remember what I like, right?"], ["다음엔 내가 싸 올게. 네 입맛 적어 둠", "I'll pack next time. I wrote down what you like"], "doryong-sinseong"],
@@ -83,6 +84,7 @@
       if (K.scienceMuseum && x >= 10 && x < 16 && wd() !== 1 && K.scienceMuseum.state.day !== d()) out.push("lab");
       if (K.bowling && x >= 12 && x < 21 && K.bowling.state.day !== d()) out.push("bowl");
       if (K.camping?.season?.() && wd() === 6 && x >= 9 && x < 18) out.push("camp");
+      if (K.sejong && x >= 8 && x < 12 && K.sejong.state.day !== d()) out.push("sejong");
       if (K.jangtae && x >= 9 && x < 14 && (wd() === 0 || wd() === 6) && K.jangtae.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("forest");
       if (K.skyPark && x >= 16 && x < 20 && K.skyPark.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("sky");
       if (K.picnic && x >= 10 && x < 15 && K.picnic.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("pic");
@@ -132,6 +134,7 @@
     K.on("picnic", e => done("pic", [e?.mate]));
     K.on("skyPark", e => done("sky", [e?.mate]));
     K.on("jangtae", e => done("forest", [e?.mate]));
+    K.on("sejongTrip", e => { if (e?.mate) done("sejong", [e.mate]); });
     K.on("billiards", e => { if (e?.mate) done("cue", [e.mate]); });
     K.on("comicCafe", e => { if (e?.mate) done("comic", [e.mate]); });
     K.on("badminton", e => { if (e?.mate) done("shuttle", [e.mate]); });
