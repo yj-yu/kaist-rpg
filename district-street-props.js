@@ -107,21 +107,67 @@ window.KRPG.onBuilt(K => {
   const plain = P.build(add => poleParts(add, false)), boxed = P.build(add => poleParts(add, true));
   const a = P.near(K, plain, poles.filter(p => !p.tr), { name: "district-utility-poles", range: 230, lowRange: 140 });
   const b = P.near(K, boxed, poles.filter(p => p.tr), { name: "district-utility-transformers", range: 230, lowRange: 140 });
-  // 전깃줄: 완목 세 자리 사이를 처지게(포물선 6토막)
+  // 전깃줄: 완목 사이의 전력선과 그 아래 통신 묶음을 서로 다른
+  // 높이와 처짐으로 연결한다. 위치와 굵기는 거리 사진이 없는 구간의 추정이다.
   if (wires.length) {
-    const v = [];
-    for (const [p, q] of wires) for (const o of [-.8, 0, .8]) {
-      const pa = [p.x + Math.cos(p.yaw) * o, p.y + 9.5, p.z - Math.sin(p.yaw) * o], qa = [q.x + Math.cos(q.yaw) * o, q.y + 9.5, q.z - Math.sin(q.yaw) * o];
-      let last = pa;
-      for (let k = 1; k <= 6; k++) {
-        const t = k / 6, sag = Math.sin(t * Math.PI) * .55;
-        const pt = [pa[0] + (qa[0] - pa[0]) * t, pa[1] + (qa[1] - pa[1]) * t - sag, pa[2] + (qa[2] - pa[2]) * t];
-        v.push(...last, ...pt); last = pt;
+    const strands=low
+      ? [[-.8,9.5,.55],[0,9.5,.55],[.8,9.5,.55]]
+      : [[-.8,9.5,.55,.012],[0,9.5,.55,.012],[.8,9.5,.55,.012],
+         [-.52,8.42,.76,.017],[.52,8.42,.76,.017],[0,7.76,1.0,.025]];
+    if(low){
+      const v=[];
+      for(const [p,q] of wires)for(const [o,y,sway] of strands){
+        const pa=[p.x+Math.cos(p.yaw)*o,p.y+y,p.z-Math.sin(p.yaw)*o];
+        const qa=[q.x+Math.cos(q.yaw)*o,q.y+y,q.z-Math.sin(q.yaw)*o];
+        let last=pa;
+        for(let k=1;k<=6;k++){
+          const t=k/6,sag=Math.sin(t*Math.PI)*sway;
+          const pt=[pa[0]+(qa[0]-pa[0])*t,pa[1]+(qa[1]-pa[1])*t-sag,pa[2]+(qa[2]-pa[2])*t];
+          v.push(...last,...pt);last=pt;
+        }
       }
+      const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(v,3));
+      const lines=new T.LineSegments(g,new T.LineBasicMaterial({color:"#2a2c2e"}));
+      lines.name="district-wires";K.scene.add(lines);
+    }else{
+      // Share each five-sided ring between adjacent spans. This is about
+      // one tenth of the vertices produced by separate cylinder segments.
+      const positions=[],normals=[],indices=[],sides=5,steps=8;
+      const centre=new T.Vector3(),tangent=new T.Vector3(),side=new T.Vector3(),rim=new T.Vector3(),radial=new T.Vector3();
+      const up=new T.Vector3(0,1,0),points=[];
+      for(const [p,q] of wires)for(const [o,y,sway,radius] of strands){
+        points.length=0;
+        const pa=[p.x+Math.cos(p.yaw)*o,p.y+y,p.z-Math.sin(p.yaw)*o];
+        const qa=[q.x+Math.cos(q.yaw)*o,q.y+y,q.z-Math.sin(q.yaw)*o];
+        for(let k=0;k<=steps;k++){
+          const t=k/steps,sag=Math.sin(t*Math.PI)*sway;
+          points.push(new T.Vector3(pa[0]+(qa[0]-pa[0])*t,pa[1]+(qa[1]-pa[1])*t-sag,pa[2]+(qa[2]-pa[2])*t));
+        }
+        const base=positions.length/3;
+        for(let k=0;k<=steps;k++){
+          centre.copy(points[k]);
+          tangent.subVectors(points[Math.min(steps,k+1)],points[Math.max(0,k-1)]).normalize();
+          side.crossVectors(tangent,up).normalize();
+          rim.crossVectors(side,tangent).normalize();
+          for(let j=0;j<sides;j++){
+            const a=j*Math.PI*2/sides;
+            radial.copy(side).multiplyScalar(Math.cos(a)).addScaledVector(rim,Math.sin(a));
+            positions.push(centre.x+radial.x*radius,centre.y+radial.y*radius,centre.z+radial.z*radius);
+            normals.push(radial.x,radial.y,radial.z);
+          }
+        }
+        for(let k=0;k<steps;k++)for(let j=0;j<sides;j++){
+          const a=base+k*sides+j,b=base+k*sides+(j+1)%sides,c=a+sides,d=b+sides;
+          indices.push(a,c,b,b,c,d);
+        }
+      }
+      const cable=new T.BufferGeometry();
+      cable.setAttribute("position",new T.Float32BufferAttribute(positions,3));
+      cable.setAttribute("normal",new T.Float32BufferAttribute(normals,3));
+      cable.setIndex(indices);cable.computeBoundingSphere();
+      const cables=new T.Mesh(cable,new T.MeshStandardMaterial({color:"#25282a",roughness:.72,metalness:.08}));
+      cables.name="district-wires";cables.castShadow=K.renderer.shadowMap.enabled;K.scene.add(cables);
     }
-    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(v, 3));
-    const lines = new T.LineSegments(g, new T.LineBasicMaterial({ color: "#2a2c2e" }));
-    lines.name = "district-wires"; K.scene.add(lines);
   }
   // 입간판
   const SHOPS = new Set(["restaurant", "cafe", "bar", "fast_food", "bakery", "convenience", "ice_cream", "pharmacy", "hairdresser", "copyshop"]);
