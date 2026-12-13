@@ -11,7 +11,7 @@ module.exports=async({browser,base})=>{
       window.requestAnimationFrame=cb=>cb.name==="frame"?0:raf(cb);
     });
     await page.goto(base+"?gfx=low&city=off&play=off&avatar=classic&server=off",{waitUntil:"commit"});
-    await page.waitForFunction(()=>window.__g?.districtShopfronts,null,{timeout:150000});
+    await page.waitForFunction(()=>window.__g?.districtShopfronts&&__g?.roadCovers?.grates&&__g?.roadCovers?.manholes,null,{timeout:150000});
     const result=await page.evaluate(()=>{
       const k=__g,roads=window.KaistDistrictRoadSurvey.streets;
       const {poles,boards}=k.districtStreetProps.list;
@@ -112,6 +112,10 @@ module.exports=async({browser,base})=>{
         "district-alley-bags","district-alley-pots","district-alley-mirrors","district-delivery-bikes","district-street-tables"]
         .map(name=>k.scene.getObjectByName(name)).filter(Boolean)
         .reduce((n,m)=>n+(m.geometry.attributes.surfaceClass?.array.byteLength||0),0);
+      const lowCovers=[k.roadCovers.grates,k.roadCovers.manholes].map(m=>({
+        count:m.count,lambert:m.material.isMeshLambertMaterial,bump:!!m.material.bumpMap,
+        surface:m.material.userData.coverSurface
+      }));
       return {
         trimmedPlants,extraIndexBytes,nearDraws,farDraws,clipped,partial,roads:Object.keys(roads).length,points:samples.length,
         inside:samples.filter(([x,z])=>k.buildingAt(x,z)).length,
@@ -120,7 +124,7 @@ module.exports=async({browser,base})=>{
         estimates:placed.length,invalid:invalid.length,conflicts:invalid,
         minPoles:Math.min(...counts),maxPoles:Math.max(...counts),
         wireFallback:wire?.isLineSegments===true,
-        lowMirrorLens:!!k.scene.getObjectByName("district-alley-mirror-lenses"),lowSurfaceBytes
+        lowMirrorLens:!!k.scene.getObjectByName("district-alley-mirror-lenses"),lowSurfaceBytes,lowCovers
       };
     });
     console.log(JSON.stringify(result));
@@ -136,5 +140,6 @@ module.exports=async({browser,base})=>{
     assert(result.estimates>0 && result.counts.slice(0,5).every(n=>n>0));
     assert(result.wireFallback&&!result.lowMirrorLens,result);
     assert.equal(result.lowSurfaceBytes,0);
+    assert(result.lowCovers.every(c=>c.count>0&&c.lambert&&!c.bump&&c.surface==="flat-low"),result);
   }finally{await page.close();}
 };
