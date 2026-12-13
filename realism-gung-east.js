@@ -1455,7 +1455,22 @@
       text(e,'싸띠요가',V(e,.773),G+2.81,2.65,.44,'#efe3e1','#453e43',.19);
       for(const y of [.75,1.5,2.18]) {
         plate(.738,.966,y,.07,'#494843',.087);
-        for(const a of [.741,.819,.897])plate(a,a+.072,y+.08,.29,'#d79c49',.075);
+        // Match the right stock bay to the visible shelving. Carton
+        // heights, folded lips and packing tape are estimates.
+        const deck=(u,d)=>e.at(V(e,u),y+.07,d);
+        e.c.face([deck(.738,.087),deck(.966,.087),deck(.966,-.06),deck(.738,-.06)],'#686259','metal');
+        for(const [j,a] of [.741,.819,.897].entries()){
+          const h=.26+.095*hash('rack-'+j+'-'+y),top=y+.07+h;
+          const front=.055+.019*hash('depth-'+y+'-'+j);
+          const corner=(f,d)=>e.at(V(e,f),top,d);
+          const tint=['#be8747','#ce9b5a','#d7a155'][(j+Math.round(4*y))%3];
+          plate(a,a+.072,y+.07,h,tint,front);
+          e.c.face([corner(a,front),corner(a+.072,front),corner(a+.072,-.06),corner(a,-.06)],'#ddba7e','paint');
+          for(const f of [a,a+.072])
+            e.c.face([deck(f,-.06),deck(f,front),corner(f,front),corner(f,-.06)],'#92673b','paint');
+          plate(a+.031,a+.037,y+.072,h-.002,'#ad7b49',front+.004);
+          plate(a+.005,a+.021,top-.123,.082,'#e1d4b7',front+.004);
+        }
       }
       e.quad(V(e,.727),V(e,.672),0,2.55,.12,'#c9c5bd','stone');
       e.quad(V(e,.99),V(e,.263),G,G+2.31,.058,'#aca5a3','paint');
@@ -1660,6 +1675,13 @@
       const half=.24*(6.49-4.935)/rise;
       band(e,.37-half,.37+half,4.86,.075,'','#45494b',null,.3,.06);
       e.quad(V(e,.61),V(e,.13),G,G+.057,.306,'#666768','metal');
+      // Estimated sloping cap over both gable edges. Close the top
+      // back to the glass plane without moving the surveyed peak.
+      for(const f of [.13,.61]){
+        const cap=(u,y,d)=>P(u,y+.23,d);
+        c.face([cap(f,G,.26),cap(.37,6.49,.26),cap(.37,6.49,.025),cap(f,G,.025)],'#847e74','metal');
+        c.face([cap(f,G,.265),cap(.37,6.49,.265),cap(.37,6.54,.265),cap(f,G+.05,.265)],'#ccc7bd','metal');
+      }
       // Project the shop sign over the glass with a narrow shadow line.
       e.quad(V(e,.602),V(e,.132),3.02,3.07,.332,'#393b39','metal');
       for(const f of [.132,.602]){
@@ -1858,6 +1880,16 @@
       for(const [a,b] of [[.41,.489],[.491,.57]]){
         e.quad(V(e,b),V(e,a),.08,2.7,.1,'#687073','glass');
         band(e,a,b,.05,.075,'','#a2a099',null,.135,.055);
+      }
+      // Estimated brush seals and bottom weather shoes on the print
+      // shop's glazed leaves, clear of the contact lettering and ramp.
+      for(const [a,b] of [[.41,.489],[.491,.57]]){
+        const l=V(e,b),r=V(e,a);
+        for(const u of [l+.022,r-.022])
+          e.quad(u-.015,u+.015,.125,2.665,.118,'#383f42','metal');
+        e.quad(l,r,.128,.218,.129,'#757a79','metal');
+        e.quad(l,r,.202,.218,.134,'#bec0b9','metal');
+        e.quad(l,r,2.585,2.665,.125,'#464b4c','metal');
       }
       // A continuous reflection over both leaves, clear of the lettering.
       e.c.shopGlass?.([e.at(V(e,.57),.12,.113),e.at(V(e,.41),.12,.113),
