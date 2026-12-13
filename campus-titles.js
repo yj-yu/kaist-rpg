@@ -333,6 +333,7 @@
     ["major1", "u", ["캡스톤 발표자", "Capstone Presenter"], ["전공 과제 다섯 걸음과 캡스톤 발표", "Finish five major tasks and the capstone"], "majorDone", 1],
     ["langtest6", "u", ["말문이 트였다", "Found My Voice"], ["어학 시험 레벨 6 넘기", "Reach level 6 on the language test"], "langLv", 6],
     ["tutor90", "u", ["우리 쌤 최고", "Best Tutor Ever"], ["과외 학생 중간고사 90점 넘기기", "Get a tutee past 90 on the midterm"], "tutorBest", 90],
+    ["bookhost", "u", ["책방 모임 진행자", "Book Club Host"], ["노은 책방 독서 모임에서 다음 책 고르기", "Pick the next book at the Noeun book club"], "bookHost", 1],
     ["codex50", "u", ["이것저것 다 해 봄", "Tried a Bit of Everything"], ["놀거리 도감 50가지 채우기", "Try 50 activities in the codex"], "codexN", 50],
     ["codex100", "u", ["대전 생활 백과", "Daejeon Life Encyclopedia"], ["놀거리 도감 100가지 채우기", "Try 100 activities in the codex"], "codexN", 100],
     ["codex200", "u", ["안 해 본 게 없는 사람", "Done It All"], ["놀거리 도감 200가지 채우기", "Try 200 activities in the codex"], "codexN", 200],
@@ -664,6 +665,7 @@
     K.on("majorDone", () => bump("majorDone"));
     K.on("langTest", e => e?.step === "result" && setMax("langLv", e.level || 0));
     K.on("homeTutor", e => e?.step === "exam" && setMax("tutorBest", e.score || 0));
+    K.on("bookClub", e => e?.step === "host" && bump("bookHost"));
     K.on("codexNew", e => setMax("codexN", e?.n || 0));
     K.on("nbbang", e => e?.step === "sent" && e.fair && setMax("nbbangFair", K.nbbang?.state?.fair || 0));
     K.on("elliVisit", e => e?.step === "done" && setMax("elliVisitDone", 1));

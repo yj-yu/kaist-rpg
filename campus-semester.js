@@ -254,6 +254,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    bookClub: { ev: "bookClub", ok: e => e?.step === "meet" && e.read, pts: 3, ic: "📖", n: ["독서 모임", "Book club"] },
     homeTutor: { ev: "homeTutor", ok: e => e?.step === "lesson", pts: 3, ic: "✏️", n: ["시내 과외", "Home tutoring"] },
     langTest: { ev: "langTest", ok: e => e?.step === "enter", pts: 4, ic: "📝", n: ["어학 시험", "Language test"] },
     nbbang: { ev: "nbbang", ok: e => e?.step === "sent" && e.fair, pts: 1, ic: "💸", n: ["공정한 N빵", "Fair splits"] },

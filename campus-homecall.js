@@ -20,6 +20,7 @@
     ["chores", ["chores"], () => true, ["룸메이트랑 방 청소 나눠서 했어", "Split the room cleaning with my roommate"], ["\"집에선 안 하던 걸. 룸메이트한테 잘해.\"", "\"You never did that at home. Be nice to your roommate.\""]],
     ["sibling", ["siblingVisit"], e => !e?.missed, ["지우 데리고 대전 구경시켜 줬어", "Showed Jiwoo around Daejeon"], ["\"걔가 집에 와서 하루 종일 네 얘기만 하더라.\"", "\"Jiwoo came home and talked about you all day.\""]],
     ["tutor", ["siblingTutor"], e => e?.ok, ["지우 숙제 봐 줬어", "Helped Jiwoo with homework"], ["\"그래서 걔가 요즘 수학 시간에 안 잔대. 고맙다.\"", "\"So that's why Jiwoo stays awake in math now. Thank you.\""]],
+    ["bookclub", ["bookClub"], e => e?.step === "meet", ["동네 독서 모임 나갔어", "Went to a neighborhood book club"], ["\"책 읽는 친구들 사귀었구나. 엄마도 다 읽으면 그 책 좀 보내 줘.\"", "\"Making friends who read, good. Send me that book when you're done.\""]],
     ["hometutor", ["homeTutor"], e => e?.step === "lesson", ["과외 시작했어", "Started tutoring"], ["\"남 가르치다 보면 너도 공부가 된다. 저녁은 꼭 먹고 가.\"", "\"Teaching others teaches you too. Eat dinner before you go.\""]],
     ["langtest", ["langTest"], e => e?.step === "enter", ["어학 시험 봤어", "Took a language test"], ["\"아침 일찍 고생했네. 결과 나오면 엄마한테 제일 먼저 말해.\"", "\"Early morning, well done. Tell me first when the results come out.\""]],
     ["room", ["roomHunt"], () => true, ["친구 자취방 보러 같이 다녔어", "Went room hunting with a friend"], ["\"너도 나중에 방 구할 때 수압이랑 곰팡이부터 봐. 엄마 말 들어.\"", "\"When you look for a place, check water pressure and mold first. Listen to your mom.\""]],
