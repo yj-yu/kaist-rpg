@@ -20,9 +20,9 @@ module.exports = async ({ browser, base, out }) => {
   for (const x of pick) await page.click(`#picnic button[data-food="${x}"]`);
   await page.screenshot({ path: `${out}/picnic.png` });
   await page.click("#picnic-go");
-  const r = await page.evaluate(id => ({ st: KRPG.picnic.state, s1: KRPG.bonds.score(id), say: document.querySelector("#picnic-say")?.textContent || "", temp: KRPG.weather?.temp }), f.id);
+  const r = await page.evaluate(id => ({ st: KRPG.picnic.state, s1: KRPG.bonds.score(id), say: document.querySelector("#picnic-say")?.textContent || "", temp: KRPG.weather?.temp, rm: (KRPG.remarkHooks || []).map(h => { try { return h(id); } catch (e) { return null; } }).filter(Boolean).some(t => /도시락|소풍/.test(t)) }), f.id);
   const cats = new Set(pick.map(x => f.cats[x])).size;
-  if (r.st.n !== 1 || r.st.best < 4 + cats || !(r.s1 >= f.s0 + 2) || !r.say) throw Error(JSON.stringify({ pick, cats, r, f }));
+  if (r.st.n !== 1 || !r.rm || r.st.best < 4 + cats || !(r.s1 >= f.s0 + 2) || !r.say) throw Error(JSON.stringify({ pick, cats, r, f }));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true, best: r.st.best };
 };

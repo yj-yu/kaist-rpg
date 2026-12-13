@@ -59,7 +59,7 @@
       score += new Set(list.map(f => f[3])).size;
       const tt = temp(), spotOk = (tt > 22 && spot === "shade") || (tt < 12 && spot === "sun") || (tt >= 12 && tt <= 22);
       if (spotOk) score += 1;
-      S.day = d(); S.n++; S.best = Math.max(S.best, score); save();
+      S.day = d(); S.n++; S.best = Math.max(S.best, score); S.last = { mate: id, day: d(), score }; save();
       K.bonds?.add?.(id, score > 5 ? 2 : 1, "picnic");
       K.clock?.advance?.(120);
       K.life?.add?.("hunger", 60); K.life?.add?.("social", 15); K.life?.add?.("fun", 10);

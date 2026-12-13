@@ -52,7 +52,7 @@
       const base = mix(`${S.a}:${S.b}:${S.day}`) % 9 - 4;
       const score = base + ca * 3 - cb * 3 + (who === "a" ? 2 : who === "b" ? -2 : 0);
       const winner = score > 0 ? S.a : score < 0 ? S.b : (mix(S.a + S.b) % 2 ? S.a : S.b), loser = winner === S.a ? S.b : S.a;
-      S.voted = who; S.winner = winner; S.step = "after";
+      S.voted = who; S.winner = winner; S.step = "after"; S.voteDay = d();
       const one = ca && !cb ? S.a : cb && !ca ? S.b : null;
       if (mid >= 2 || !one) { K.bonds?.add?.(S.a, 1, "friendrace"); K.bonds?.add?.(S.b, 1, "friendrace"); S.done = 1; S.step = "done"; }
       else { K.bonds?.add?.(one, 2, "friendrace"); const other = one === S.a ? S.b : S.a; K.bonds?.add?.(other, -1, "friendrace"); S.mendDay = d() + 7; }

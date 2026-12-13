@@ -141,3 +141,11 @@
     () => { const m = K.moving?.state?.last; return m && day() - m.day <= 3 && chance(.3) ? L("이삿짐 나르느라 팔 괜찮아? 친구가 너 덕에 살았대.", "How are your arms after the move? Your friend says you saved the day.") : null; }
   );
 })(window.KRPG);
+// 결혼식 같이 간 친구, 선거 나간 두 친구, 소풍 같이 간 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const w = K.wedding?.state; if (!w || w.mate !== id || !w.done || day() - (w.endDay ?? -99) > 14) return null; return w.went ? L("사촌 형이 결혼식 사진 보내 줬는데, 우리 둘 표정이 제일 진지하더라.", "My cousin sent the wedding photos. We have the most serious faces in all of them.") : L("결혼식 갈비찜, 너 몫까지 내가 먹었어.", "I ate your share of the wedding galbi-jjim too."); },
+    id => { const r = K.friendRace?.state; if (!r || (r.a !== id && r.b !== id) || r.step === "run" || r.step === "none" || day() - (r.voteDay ?? -99) > 14) return null; return r.winner === id ? L("회장 일 생각보다 많아. 부회장이 다 해 주고 있긴 한데.", "Being president is more work than I thought. My VP is doing most of it, honestly.") : L("부회장도 나쁘지 않아. 회의 때 간식 고르는 게 내 일이야.", "Vice president isn't bad. Picking the meeting snacks is my job."); },
+    id => { const p = K.picnic?.state?.last; if (!p || p.mate !== id || day() - p.day > 10) return null; return p.score > 5 ? L("그 도시락 또 먹고 싶어. 다음엔 내가 돗자리 챙길게.", "I want that lunchbox again. I'll bring the mat next time.") : L("소풍 좋았어. 다음엔 내가 반찬 하나 해 갈게.", "The picnic was nice. I'll make a side dish next time."); }
+  );
+})(window.KRPG);

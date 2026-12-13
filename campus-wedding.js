@@ -84,7 +84,7 @@
       return r;
     }
     function finish(went) {
-      S.done = 1; S.went = went ? 1 : 0; save();
+      S.done = 1; S.went = went ? 1 : 0; S.endDay = d(); save();
       if (went) {
         K.bonds?.add?.(S.mate, S.warm >= 4 ? 3 : 2, "wedding");
         K.rpg?.addXP?.(60 + S.warm * 10, L("친구 사촌 결혼식", "Friend's cousin's wedding"));
