@@ -1578,6 +1578,16 @@
       }
       e.quad(L,R,2.94,3.04,.01,'#797773','metal');
       const flight=V(e,.54);
+      // Inferred linings close the daylight gaps between the narrow flight
+      // and the garage. Follow each nosing up to the existing landing.
+      for(const side of [-1,1]){
+        const u=flight+side*.5, edge=side<0?V(e,.605):L;
+        const at=(y,d)=>e.at(u,y,d);
+        c.face([at(0,0),at(G,0),at(G,-2.3),at(0,-2.3)],side<0?'#756d65':'#645e5a','stone');
+        e.quad(Math.min(edge,u),Math.max(edge,u),0,3.07,-.012,'#948c83','stone');
+        const skirt=(depth,y)=>e.at(u-side*.003,y,depth);
+        c.face([skirt(0,.18),skirt(0,.31),skirt(-2.25,1.93),skirt(-2.25,1.8)],'#504a46','stone');
+      }
       for(let j=0;j<9;j++){
         const h=(j+1)*.18,d=-j*.25;
         // The next riser closes the rear of each tread. Omit the buried
@@ -1595,6 +1605,8 @@
       const rail=(j,du,dy)=>e.at(flight+.45+du,1.02+j*.18+dy,-j*.25-.1);
       for(const du of [-.026,.026])c.face([rail(0,du,0),rail(8,du,0),rail(8,du,.06),rail(0,du,.06)],'#978e81','metal');
       c.face([rail(0,-.026,.06),rail(8,-.026,.06),rail(8,.026,.06),rail(0,.026,.06)],'#c5c1b5','metal');
+      for(const j of [0,8])
+        c.face([rail(j,-.026,0),rail(j,.026,0),rail(j,.026,.06),rail(j,-.026,.06)],'#706861','metal');
       e.quad(V(e,.605),L,0,G,-2.3,'#343333','paint');
       storefront(e,0,V(e,.605),G,{name:'삼천리자전거',paper:'#e8e4eb',ink:'#33323a',fh:1.07,ts:.54,door:'l'});
       for(const f of [.13,.475,.605,.81,.989])block(e,V(e,f),0,.16,.22,G,.22,stone,'stone');
@@ -1781,6 +1793,15 @@
       for(const [y,words] of [[1.96,'제안서 제작'],[1.49,'보고서'],[1.02,'논문 인쇄']]){
         band(e,.048,.129,y,.32,words,null,'#26395f',.15);
         band(e,.58,.68,y,.31,words,null,'#26395f',.15);
+      }
+      // Reflections lie over the print, inside the existing edge trims.
+      // The thin seal and stand-off from the sheets are inferred.
+      for(const [a,b] of [[.04,.23],[.23,.4],[.58,.68]]){
+        const l=V(e,b)+.038,r=V(e,a)-.038;
+        e.c.shopGlass?.([e.at(l,.8,.156),e.at(r,.8,.156),
+          e.at(r,2.54,.156),e.at(l,2.54,.156)]);
+        e.quad(l,r,2.506,2.55,.161,'#4c5354','metal');
+        e.quad(l,r,2.535,2.55,.166,'#aaa89d','metal');
       }
       // Print services and two copier diagrams on the window sheets.
       for(const [y,words] of [[2.19,'칼라복사 출력'],[1.87,'학회포스터 인쇄'],[1.55,'CAD 출력'],[1.23,'대형 인쇄']])
