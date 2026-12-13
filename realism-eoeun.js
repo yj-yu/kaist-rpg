@@ -798,6 +798,15 @@
       } };
   }
   const civicAt = (osm, o) => { area['osm:'+osm] = civic(o); };
+  // The south school photograph (middle.webp) shows four classroom rows.
+  // The short west elevation in DATA alone suggested a three-storey house
+  // and placed the entrance about five metres below the courtyard. Use
+  // the 14.4 m estimate shared by world.js and the rectified photo wall.
+  area['osm:663389323'] = {
+    ...civic({floors:4,gh:3.6,story:3.4,parapet:.6,wall:'#d8d9dc',stone:'#aaa9a6',
+      glass:'#456289',front:[-789,469.1,-658.9,421.1],az:160,bay:5.33,win:.81,band:false}),
+    anchor:[-723.25,446.09]
+  };
   // 유성구청(대학로 211). 층수는 거리뷰 판독(2026-11-11, 0z602l-7b5BMyl0Gc61Teg)에서 보인 4개 층, 정면은 대학로 쪽 긴 변(추정).
   civicAt('481320999', { floors:4, gh:4.4, story:3.8, wall:'#d9d5ca', stone:'#a9a59b', glass:'#3f5a64', bay:3.4, win:.72, allReveal:true,
     front:[-401.10, 851.10, -442.70, 872.80], az:152, entry:{u:0, w:5.2}, canopy:4, name:'유성구청', roofName:{u:0} });
