@@ -1773,6 +1773,15 @@
       for(const [u,y,v,h] of [[-.52,0,-.32,.46],[-.32,.46,.26,.35],[.26,.35,.52,0],
         [.52,0,.02,0],[.02,0,-.32,.39],[.02,0,.3,.5],[.18,.5,.37,.5],[-.32,.46,-.21,.51]])
         tube(u,y,v,h,.022,'#e7dfcd');
+      // Estimated drivetrain behind the crank. Join both tangent runs
+      // to the rear hub and leave the front fork unobstructed.
+      for(const sign of [-1,1])
+        tube(.02,.095*sign,.52,.038*sign,.008,'#47403a',.106);
+      for(const [u,r] of [[.02,.095],[.52,.038]]){
+        const rim=t=>[u+r*Math.cos(t),r*Math.sin(t)];
+        for(let j=0;j<12;j++)tube(...rim(j*Math.PI/6),...rim((j+1)*Math.PI/6),.012,'#45403c',.109);
+      }
+      for(const hub of [-.52,.52])tube(hub-.026,0,hub+.026,0,.026,'#928a7b',.114);
       tube(.02,0,.11,-.105,.014,'#bebdbc',.112);
       tube(.065,-.105,.158,-.105,.013,'#363739',.116);
       tube(.16,.51,.37,.51,.035,'#262428',.112);
@@ -1845,7 +1854,16 @@
         const u=left+(right-left)*j/96,v=left+(right-left)*(j+1)/96;
         e.quad(u,v,2.85,3.04,1.05,j%2?'#766056':'#bd9076','paint');
       }
-      e.quad(left,right,2.83,2.85,1.05,'#5f5149','paint');
+      // Inferred rolled hem. Alternate the lit lip with the stitched
+      // seam and return the lower edge to the canopy, above the doors.
+      e.quad(left,right,2.826,2.85,1.058,'#583e35','paint');
+      e.quad(left,right,2.85,2.866,1.058,'#d8b291','paint');
+      e.c.face([e.at(left,2.826,1.058),e.at(right,2.826,1.058),
+        e.at(right,2.85,1.015),e.at(left,2.85,1.015)],'#503e36','paint');
+      for(let j=1;j<96;j+=2){
+        const u=left+(right-left)*j/96;
+        e.quad(u-.009,u+.009,2.866,3.037,1.053,'#57483f','paint');
+      }
       for(const f of [.04,.4,.69,.96]){
         const u=V(e,f);
         for(const side of [-.023,.023]){
