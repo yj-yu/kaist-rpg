@@ -1,8 +1,8 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const views=require("../tools/streetview/landmark-views.cjs");
-module.exports=async ({browser,base,out})=>{
+const landmarks=require("../tools/streetview/landmark-views.cjs");
+module.exports=async ({browser,base,out,views=landmarks,inspect})=>{
   const gfx=process.env.GFX||"high", only=process.env.ONLY?.split(",");
   const chosen=views.filter(v=>!only||only.includes(v.name));
   assert(chosen.length && (!only||chosen.length===only.length),"Unknown or duplicate view");
@@ -48,6 +48,7 @@ module.exports=async ({browser,base,out})=>{
       }
       return k.districtSurfaceReady;
     }));
+    if(inspect)await inspect(page);
     for(const v of chosen){
       const {jpg,...metrics}=await page.evaluate(async v=>{
         const k=__g, {x,z,eye,bearing,pitch,fov}=v;
