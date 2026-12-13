@@ -102,6 +102,7 @@
     on("heritageDone", e => ["🏛️", "원도심 근대 건물 다섯 곳을 걸어서 다 둘러봤다. 도청 앞 계단에서 한참 앉아 있었다.", "Walked to all five historic downtown buildings. Sat on the old provincial office steps for a long while."]);
     on("busFriend", e => e.how === "music" && e.liked ? ["🎧", "버스에서 만난 친구와 이어폰 한쪽씩 나눠 들었다. 그 노래가 내 플레이리스트에 들어왔다.", "Shared earbuds with a friend I ran into on the bus. That song is in my playlist now."] : null);
     on("metroStamp", e => e.n >= e.total && e.new ? ["🚇", `도시철도 1호선 ${e.total}역 도장을 다 모았다.`, `Collected all ${e.total} Line 1 station stamps.`] : null);
+    on("nightOrder", e => e.step === "eat" && e.liked === e.n ? ["🍗", "기숙사 단톡방 친구들과 다들 먹고 싶던 야식을 시켜 출입구 선반에서 받아 먹었다.", "Ordered the late-night food everyone was craving and ate it together from the dorm shelf."] : null);
     on("duckGuard", e => e.n === 1 ? ["🦆", "오리 가족이 횡단보도를 건너는 동안 옆에 서서 지켜 줬다.", "Stood by the crosswalk while the duck family crossed."] : null);
     on("townVisit", e => e.step === "done" ? ["🚌", `시내 이웃이 버스를 타고 캠퍼스에 놀러 왔다. 정문에서 맞아 두 곳을 구경시켜 줬다.`, `A city neighbor took the bus to campus. I met them at the gate and showed them two spots.`] : null);
     on("breadFest", e => e.step === "done" ? ["🥐", `대전 빵축제에서 두 시간 줄 서서 빵 ${e.n}개를 샀다.`, `Queued two hours at the Daejeon bread festival and bought ${e.n} breads.`] : e.step === "roll" ? ["🍥", "빵축제 개막 롤케이크를 다 같이 잘랐다.", "Cut the bread festival's opening roll cake with everyone."] : null);

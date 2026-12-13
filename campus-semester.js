@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    nightorder: { ev: "nightOrder", pts: 1, ic: "🍗", n: ["기숙사 야식", "Dorm late-night snack"] },
     townvisit: { ev: "townVisit", pts: 2, ic: "🚌", n: ["이웃의 캠퍼스 나들이", "A neighbor's campus visit"] },
     breadfest: { ev: "breadFest", pts: 1, ic: "🥐", n: ["대전 빵축제", "Daejeon bread festival"] },
     sciencewar: { ev: "scienceWar", pts: 2, ic: "🏆", n: ["학생대제전", "Science War"] },
