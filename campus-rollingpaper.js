@@ -17,6 +17,7 @@
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
     friendday: ["우리 기념일 챙겨 준 거, 나 진짜 감동했어.", "I was so touched you remembered our anniversary."],
+    busphoto: ["버스 창밖 사진 보내 준 거, 그 동네 지날 때마다 생각나.", "I think of the window photo you sent every time I pass that neighborhood."],
     countdown: ["새해를 너랑 같이 세서, 올해는 시작부터 든든했어.", "Counting in the new year with you made this year feel steady from the start."],
     course: ["네가 짠 나들이 코스, 내가 뭘 좋아하는지 다 알고 짠 것 같았어.", "The outing route you planned felt like you knew exactly what I like."],
     bungeo: ["추운 날 내 취향 붕어빵 사다 준 거, 그 봉지 아직 기억나.", "You brought me my favorite buns on a cold day. I still remember that paper bag."],

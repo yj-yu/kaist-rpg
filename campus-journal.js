@@ -67,6 +67,7 @@
       const sfcj = K.sundayFC?.state; if (sfcj?.n) out.push(["⚽", L("관평 조기축구", "Gwanpyeong Sunday football"), L(`${sfcj.n}경기 ${sfcj.w}승${sfcj.member ? ", 정식 회원" : ""}`, `${sfcj.n} matches, ${sfcj.w} wins${sfcj.member ? ", full member" : ""}`), null]);
       const fsnj = K.firstSnow?.state; if (fsnj?.n) out.push(["❄️", L("첫눈 약속", "First-snow promise"), L(`${fsnj.n}번`, `${fsnj.n} times`), null]);
       const pkpj = K.pickup?.state; if (pkpj?.fetched) out.push(["🌙", L("막차 놓친 친구 데리러 가기", "Late-night pickups"), L(`${pkpj.fetched}번`, `${pkpj.fetched} times`), null]);
+      const bphj = K.busPhoto?.state; if (bphj?.n) out.push(["📷", L("창밖 사진첩", "Window album"), `${bphj.n}/24`, null]);
       const cdnj = K.countdown?.state; if (cdnj?.n) out.push(["🎆", L("새해 카운트다운", "New Year countdowns"), L(`${cdnj.n}번, 딱 0 ${cdnj.perfect}번`, `${cdnj.n}, ${cdnj.perfect} right on zero`), null]);
       const crsj = K.course?.state; if (crsj?.n) out.push(["🧭", L("나들이 코스", "Outing routes"), L(`${crsj.n}번, 최고 만족 ${crsj.best}`, `${crsj.n} routes, best score ${crsj.best}`), null]);
       const bngj = K.bungeo?.state; if (bngj?.n) out.push(["🐟", L("붕어빵 노점", "Bun stall"), L(`${bngj.n}번, 동네 ${Object.keys(bngj.found).length}/12`, `${bngj.n} times, ${Object.keys(bngj.found).length}/12 neighborhoods`), null]);

@@ -30,6 +30,7 @@
     invite: ["📨", ["먼저 놀자고 연락해 줘서 늘 고마워.", "Thanks for always being the one to reach out first."]],
     diary: ["📔", ["교환일기에 네가 쓴 글, 몇 번이나 다시 읽었어.", "I reread what you wrote in our exchange diary so many times."]],
     pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
+    busphoto: ["📷", ["네가 보내 준 버스 창밖 사진, 휴대폰 배경으로 해 뒀어.", "I set the bus window photo you sent as my phone wallpaper."]],
     countdown: ["🎆", ["새해 0시에 너랑 같이 외친 거, 올해 첫 기억이 너라서 좋다.", "Shouting at midnight with you means my first memory of the year is you. I like that."]],
     course: ["🧭", ["너랑 버스 갈아타며 동네 세 곳 돈 날, 다리는 아팠는데 하나도 안 아까웠어.", "The day we hopped buses through three neighborhoods, my legs hurt but it was so worth it."]],
     bungeo: ["🐟", ["네가 준 붕어빵, 아직 따뜻해서 손난로처럼 쥐고 먹었어.", "The buns you gave me were still warm, so I held them like a hand warmer."]],

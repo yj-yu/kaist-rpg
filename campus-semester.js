@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    busphoto: { ev: "busPhoto", pts: 2, ic: "📷", n: ["창밖 사진", "Window photo"] },
     countdown: { ev: "countdown", pts: 5, ic: "🎆", n: ["새해 카운트다운", "New Year countdown"] },
     course: { ev: "courseDone", pts: 5, ic: "🧭", n: ["나들이 코스", "Outing route"] },
     bungeo: { ev: "bungeo", pts: 3, ic: "🐟", n: ["붕어빵 노점 찾기", "Bun stall hunt"] },
