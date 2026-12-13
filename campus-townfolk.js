@@ -168,6 +168,6 @@
       const doneNow = (S.prog[f.id] || 0) >= need(f), s = SP[f.id];
       return { ic: "🏘️", color: "#2e7d6b", t: L(`${nm(f)}의 부탁`, `${f.en}'s request`), m: doneNow ? L(`${placeName(f.id)}에 가서 알리기 (🚌)`, `Go tell them in ${placeName(f.id)} (🚌)`) : P(NEED[f.need.ev] || f.ask) + ` (${S.prog[f.id] || 0}/${need(f)})`, ...(doneNow && s ? { x: s.x, z: s.z, place: placeName(f.id) } : {}) };
     });
-    K.townfolk = { open, talk, spot: id => SP[id], near: () => near, list: () => F, get state() { return S; } };
+    K.townfolk = { open, talk, heartUp: (id, n) => { up(id, n); save(); }, spot: id => SP[id], near: () => near, list: () => F, get state() { return S; } };
   });
 })();
