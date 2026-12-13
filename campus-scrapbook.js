@@ -127,6 +127,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("gyeryong", e => e.seen >= 3 ? ["🍁", e.back ? "계룡산 단풍 능선을 타고 해 지기 전에 동학사로 내려왔다." : "계룡산 단풍 능선을 탔다. 마지막은 휴대폰 손전등으로 내려왔다.", e.back ? "Rode the red ridges of Gyeryongsan and made it down to Donghaksa before sunset." : "Rode the red ridges of Gyeryongsan. The last stretch was by phone flashlight."] : ["🍁", "계룡산 남매탑까지 올라 단풍 골짜기를 내려다봤다.", "Climbed to the Gyeryongsan pagodas and looked down on a red valley."]);
     on("coldCheck", () => ["🧤", "한파 경보 날 동네 이웃께 핫팩을 건네고 안부를 여쭸다.", "Gave a neighbor a hand warmer on a bitter cold day."]);
     on("heatCheck", () => ["🧊", "폭염 경보 날 동네 이웃께 생수를 갖다 드렸다.", "Brought cold water to a neighbor during a heat wave."]);
     on("sejongTrip", e => e.seen >= 3 ? ["🚌", "BRT 타고 세종에 다녀왔다. 호수, 책, 옥상정원까지 다 봤다.", "Took the BRT to Sejong. Saw the lake, the library, and the rooftop garden."] : null);

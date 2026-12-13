@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    gyeryong: ["내년 단풍철에도 계룡산 가자. 이번엔 더 일찍 나서고.", "Gyeryongsan again next fall. Earlier start this time."],
     whereami: ["'나 어디게' 또 하자. 이번엔 진짜 어려운 데 갈 거야.", "Let's play where-am-I again. I'm picking somewhere really hard."],
     ticket: ["8시 정각에 같이 좌석 잡던 거, 우리 둘 다 손 떨렸잖아.", "Grabbing seats at 8:00 sharp together, both our hands were shaking."],
     petsit: ["우리 고양이 사흘 밥 챙겨 준 거, 걔도 너 알아보더라.", "You fed my cat for three days. It recognizes you now."],

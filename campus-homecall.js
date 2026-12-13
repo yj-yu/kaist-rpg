@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["gyeryong", ["gyeryong"], () => true, ["주말에 계룡산 단풍 보러 갔다 왔어", "Went up Gyeryongsan for the fall colors this weekend"], ["\"동학사 쪽? 거기 도토리묵 맛있는데. 무릎 조심하고.\"", "\"Donghaksa side? Their acorn jelly is good. Mind your knees.\""]],
     ["cold", ["coldCheck", "hotpackGive"], () => true, ["한파라서 핫팩 챙겨 다니다가 하나 나눠 줬어", "Gave away a hand warmer in the cold snap"], ["\"착하네. 너도 내복 꼭 입어.\"", "\"Sweet of you. Wear your long johns too.\""]],
     ["heat", ["heatCheck"], () => true, ["더운 날 동네 어르신께 물 갖다 드렸어", "Brought water to a neighbor on a scorching day"], ["\"잘했다. 너도 물 많이 마시고.\"", "\"Good on you. Drink plenty yourself.\""]],
     ["sejong", ["sejongTrip"], () => true, ["BRT 타고 세종 다녀왔어", "Took the BRT to Sejong for the day"], ["\"세종까지? 거기 호수공원 넓다더라.\"", "\"All the way to Sejong? I hear the lake park is huge.\""]],
