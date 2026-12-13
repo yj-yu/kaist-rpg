@@ -1,0 +1,46 @@
+/* campus-storyafter.js: 📬 그 뒤 소식. 끝낸 시내 이야기의 인물이 열흘쯤 뒤 짧은 소식을 보낸다(알림 한 번, 기록장 한 줄). 이야기가 끝나도 동네 사람들의 삶은 이어진다.
+   - 이야기 모듈의 끝 이벤트(done)를 받으면 그날을 적어 두고, 10일 뒤 9~21시에 한 번 알림.
+   - 대상: 떡집(tramwork), 라디오(oldRadio), 탁구(pingClub), 집배원(lastRoute), 발표회(recital), 경비 아저씨(nightGuard), 연(kiteMaker), 첼로(cellist, 연주회에 갔을 때).
+   이벤트 storyAfter {id}
+   API: KRPG.storyAfter = {due(), deliver(id), NEWS, state}  저장 "kaist.storyafter.v1"  끄기 ?storyafter=0, 시험 ?storyafterday=n(기다릴 날) */
+(() => {
+  "use strict";
+  const K = window.KRPG; if (!K || /[?&]storyafter=0\b/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), P = a => L(a[0], a[1]);
+  const KEY = "kaist.storyafter.v1", WAIT = +((location.search.match(/[?&]storyafterday=(\d+)/) || [])[1] ?? 10);
+  // [이벤트, 끝 판정, 이모지, 소식]
+  const NEWS = {
+    tramwork: ["tramwork", e => e?.done, "🍡", ["솔떡방 명순 사장님: \"가림막에 붙인 박스 안내판, 구청에서 사진 찍어 갔어요. 공사장 옆 가게 안내 본보기래요.\"", "Myeongsun from the rice cake shop: \"The district office photographed our cardboard sign. They're using it as an example for shops near construction.\""]],
+    oldradio: ["oldRadio", e => e?.done, "📻", ["전민동 하은: \"할아버지가 라디오 하나 더 고쳤어요. 이번엔 제가 납땜했어요!\" 사진 속 납땜 자리가 조금 울퉁불퉁하다.", "Haeun from Jeonmin-dong: \"Grandpa fixed another radio. I did the soldering this time!\" The joint in the photo is a little lumpy."]],
+    pingclub: ["pingClub", e => e?.done, "🏓", ["송촌 옥순 할머니: \"동호회에 대학생이 둘 더 들어왔어. 네가 소문냈지? 수요일에 와서 막내들 좀 가르쳐.\"", "Oksun from Songchon: \"Two more college kids joined the club. You spread the word, didn't you? Come Wednesday and coach the newbies.\""]],
+    lastroute: ["lastRoute", e => e?.done, "📮", ["강 반장님: 손으로 쓴 엽서가 왔다. \"은퇴하고 처음 받아 보는 편지가 내가 쓴 거라니. 잘 지내요.\" 반장님이 준 우표가 붙어 있다.", "Retired carrier Kang: a handwritten postcard. \"Funny, the first letter I've sent in retirement. Take care.\" It has his stamp on it."]],
+    recital: ["recital", e => e?.done, "🎹", ["갈마동 원장 선생님: \"서준이가 학교 학예회에서 자장가를 쳤어요. 무대에서 귀를 두 번 만지더래요.\"", "The Galma-dong piano teacher: \"Seojun played his lullaby at the school talent show. Apparently he touched his ear twice on stage.\""]],
+    nightguard: ["nightGuard", e => e?.done, "📷", ["탄방동 문 선생님: \"구청에서 내년 달력에 내 사진 쓰고 싶대요. 공동 작가 이름도 넣을까요?\"", "Mr. Moon from Tanbang: \"The district wants my photo for next year's calendar. Should I credit my co-photographer?\""]],
+    kitemaker: ["kiteMaker", e => e?.done, "🪁", ["유등천 박 영감님: 꼬마들이 대신 보낸 사진. 정자에 방패연이 열 개 넘게 걸려 있다. \"할아버지가 연 교실 열었어요!\"", "From the Yudeungcheon kids: a photo of over ten shield kites hanging in the pavilion. \"Grandpa started a kite class!\""]],
+    cellist: ["cellist", e => e?.done && e.went, "🎻", ["한결: \"오케스트라 두 번째 연주회 날짜 나왔어요. 이번엔 첼로 파트 막내가 아니에요. 한 명 더 들어왔거든요.\"", "Hangyeol: \"Our second concert's scheduled. I'm not the youngest cellist anymore, someone new joined.\""]]
+  };
+  let S = { at: {}, sent: {} };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { at: o.at || {}, sent: o.sent || {} }; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+  K.onBuilt(() => {
+    const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12;
+    for (const [id, n] of Object.entries(NEWS)) K.on(n[0], e => { if (n[1](e) && S.at[id] == null) { S.at[id] = d(); save(); } });
+    const due = () => Object.keys(S.at).filter(id => !S.sent[id] && d() - S.at[id] >= WAIT);
+    function deliver(id) {
+      const n = NEWS[id]; if (!n || S.sent[id] || S.at[id] == null) return null;
+      S.sent[id] = d(); save();
+      K.toast?.(`📬 ${n[2]} ` + P(n[3]), true);
+      K.rpg?.addXP?.(10, L("그 뒤 소식", "News from afterward"));
+      K.emit("storyAfter", { id });
+      return { id };
+    }
+    let tick = 0;
+    K.onFrame(dt => {
+      tick += dt; if (tick < 6) return; tick = 0;
+      if (h() < 9 || h() >= 21) return;
+      const id = due()[0]; if (id) deliver(id);
+    });
+    K.storyAfter = { due, deliver, NEWS, get state() { return S; } };
+  });
+})();
