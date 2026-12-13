@@ -29,6 +29,8 @@ module.exports = async ({ browser, base, out }) => {
   if (!c?.end || c.end.score !== 4 || c.end.told) throw Error("brave " + JSON.stringify(c));
   const fn = await page.evaluate(([f, b]) => [KRPG.friendNote?.known?.(f)?.height, KRPG.friendNote?.known?.(b)?.height], [a.fear, a.brave]);
   if (fn[0] !== 1 || fn[1] !== 0) throw Error("note " + JSON.stringify(fn));
+  const rm = await page.evaluate(id => (KRPG.remarkHooks || []).map(h => { try { return h(id); } catch (e) { return null; } }).filter(Boolean).join("|"), a.brave);
+  if (!/장태산/.test(rm)) throw Error("remark " + rm);
   const hub = await page.evaluate(() => JSON.stringify(KRPG.cityHub?.list?.() || "").includes("jangtae"));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true, hub };

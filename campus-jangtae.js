@@ -67,7 +67,7 @@
       const say = fear ? o[3] : o[4];
       if (c.at < 3) return { say };
       const score = Math.max(0, Math.min(4, c.score)), told = fear && score >= 4;
-      S.day = d(); S.n++; S.best = Math.max(S.best, score); S.cur = null; save();
+      S.day = d(); S.n++; S.best = Math.max(S.best, score); S.cur = null; S.last = { mate: c.mate, day: d(), told, fear, score }; save();
       K.bonds?.add?.(c.mate, score >= 3 ? 3 : 2, "jangtae");
       K.life?.add?.("fun", 10); K.life?.add?.("social", 8);
       K.rpg?.addXP?.(25 + score * 5, L("장태산 숲", "Jangtaesan forest"));

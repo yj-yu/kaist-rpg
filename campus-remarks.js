@@ -171,3 +171,10 @@
     id => { const r = K.routeContest?.state; if (!r?.route || r.prize !== "grand" || day() % 3 !== 0) return null; return L(`카이스트 순환 ${r.num}번 네가 짠 거라며? 오늘 그거 타고 왔어.`, `KAIST Loop ${r.num} is your route? I rode it here today.`); }
   );
 })(window.KRPG);
+// 장태산 다녀온 친구, 송년회 온 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const j = K.jangtae?.state?.last; if (!j || j.mate !== id || day() - j.day > 8) return null; return j.told ? L("출렁다리 얘기 아무한테도 안 했지? 다음엔 스카이웨이도 끝까지 걸어 볼래.", "You didn't tell anyone about the bridge, right? Next time I'll walk the whole skyway.") : j.fear ? L("장태산 좋았는데, 다리는 아직도 좀 후들거려.", "Jangtaesan was great, but my legs still feel wobbly.") : L("장태산 또 가자. 이번엔 출렁다리 두 번 건너.", "Let's go back to Jangtaesan. Crossing the bridge twice this time."); },
+    id => { const y = K.yearParty?.state; if (!y?.done || !y.aw?.[id] || day() - (y.date ?? -99) > 10) return null; return y.aw[id].ok ? L("올해의 상장, 사진 찍어서 프로필에 걸어 놨어.", "I took a photo of my award and made it my profile picture.") : L("송년회 재밌었어. 근데 그 상은 아직도 왜 받았는지 모르겠어.", "The party was fun. Still not sure why I got that award, though."); }
+  );
+})(window.KRPG);
