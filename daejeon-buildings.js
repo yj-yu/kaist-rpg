@@ -723,6 +723,12 @@
         faces.push({ e, eg, efh, role, blind, eG, eU });
         if (eg > base + .01) { out.style(shade(wallC, .62)); wall(out, e, 0, e.length, base, eg, 0); }
         const bays = Math.max(1, Math.round(e.length / bay));
+        // Keep the exact projected bay grid, including the slope-adjusted shop level.
+        // The shared camera-local pass only decorates unreviewed outer walls.
+        if (detail && K.citySurfaces?.details && !review && !blind && !e.inner && e.length >= 3) {
+          (building.detailFaces ||= []).push({e,eg,eG,eU,bays,floors,upper:up[role],lower:ground[role],seed,
+            signed:upperShops.get(b.id)});
+        }
         if (blind) {
           out.style(wallC, accC, [ty === TY.VILLA && wallC[0] > wallC[2] * 1.3 ? CE.blankBrick : CE.blank, 0, seedByte, 2 + glassI * 4]);
           wall(out, e, 0, e.length, eg, facadeTop, 0, 0, Math.max(1, e.length / 3.5), 0, (facadeTop - eg) / efh);
@@ -920,6 +926,7 @@
             const w = (rr >>> 18) % signs.words;
             const u0 = (w % 3) * .25 + .002, u1 = (w % 3 + 1) * .25 - .002, v1 = 1 - Math.floor(w / 3) * .0625 - .001, v0 = v1 - .0605;
             sign.wall(e, s0, s0 + wdt, y, y + hgt, .1, u1, u0, v0, v1);
+            if(building.detailFaces)(e.signLevels ||= new Set()).add(k);
           }
           if (!columns || e.length < 6) return;
           const ends = columns >= 2 && e.length >= 10 ? [.7, e.length - .7] : [r(22) < .5 ? .7 : e.length - .7];

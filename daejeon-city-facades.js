@@ -115,11 +115,11 @@
       K?.citySurfaces?.finish(shader,{
         road:"1.-step(-.5,vCityFacade.z)",
         stone:"step(.5,vCityFacade.z)*(1.-pane)",
-        glass:"pane",contact:"djRoadMask",water:true
+        glass:"pane",bay:"vCityFacade.xy",contact:"djRoadMask",water:true
       });
     };
     return {material, dispose(){material.dispose();texture.dispose();}};
   }
 
-  window.KaistCityFacades={attach,create};
+  window.KaistCityFacades={attach,create,baySize:style=>bayWidth[styles[style]]};
 })();

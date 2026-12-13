@@ -67,7 +67,7 @@
   // ----- 모양 -----
   function shapes(T) {
     function builder() {
-      const pos = [], nor = [], col = [], leaf = [], idx = [];
+      const pos = [], nor = [], col = [], leaf = [], idx = [], lobes = [];
       const v = new T.Vector3(), n = new T.Vector3(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
       function push(geo, xf, color, isLeaf, shadeFn) {
         const base = pos.length / 3, p = geo.attributes.position, nn = geo.attributes.normal, c = new T.Color(color);
@@ -102,6 +102,7 @@
           }
         },
         lobe(cx, cy, cz, rx, ry, rz, w = 8, h = 6, top = 0) {
+          lobes.push([cx,cy,cz,rx,ry,rz]);
           if (w >= 8 && !this.noTwigs) this.twigs(cx, cy, cz, rx, ry, rz, 4);
           const geo = new T.SphereGeometry(1, w, h);
           const seed = cx * 3.1 + cz * 1.7 + cy;
@@ -139,6 +140,7 @@
           g.setIndex(idx);
           g.computeBoundingSphere();
           g.userData.shared = true;
+          g.userData.lobes = lobes;
           return g;
         },
       };
@@ -308,7 +310,7 @@
   }
 
   // 잎 재질: 캠퍼스 나무(campus-planting.js)와 같은 잎결 무늬. 줄기(leaf 0)는 인스턴스 색을 받지 않는다.
-  function leafMaterial(T, deciduous, uniforms) {
+  function leafMaterial(T, deciduous, uniforms, detailed) {
     const size = 256, canvas = document.createElement("canvas");
     canvas.width = canvas.height = size;
     const pen = canvas.getContext("2d");
@@ -366,8 +368,27 @@
                 if (bayer >= cover) discard;
               }
             }
-            diffuseColor.rgb *= clamp(1. + (grain - .72) * 1.72 + (patchy - .72) * .52, .48, 1.46);
+            ${detailed?`
+            float closeLeaf=1.-smoothstep(35.,80.,length(vViewPosition));
+            float fleck=texture2D(leafDetail,vec2(vFol.x-vFol.z*.61,vFol.y)*.72).r;
+            if(uBare<.5 && min(fleck,grain)<.61*closeLeaf) discard;
+            grain+=closeLeaf*(fleck-.72)*.86;
+            `:""}
+            diffuseColor.rgb *= clamp(1. + (grain - .72) * 1.72 + (patchy - .72) * .52, .42, 1.52);
+          }else{
+            ${detailed?`
+            vec2 bark=vec2(vFol.x+.69*vFol.z,vFol.y*.16);
+            float ridge=texture2D(leafDetail,bark*.83).r;
+            diffuseColor.rgb*=.97+1.74*(ridge-.72);`:""}
           }`);
+      if(detailed)sh.fragmentShader=sh.fragmentShader.replace("#include <opaque_fragment>",`
+        #if NUM_DIR_LIGHTS > 0
+          if(vLeaf>.5 && uBare<.5){
+            float scatter=pow(max(0.,dot(-normalize(vViewPosition),directionalLights[0].direction)),3.);
+            outgoingLight+=diffuseColor.rgb*directionalLights[0].color*vec3(.32,.30,.12)*scatter;
+          }
+        #endif
+        #include <opaque_fragment>`);
     };
     return m;
   }
@@ -383,7 +404,8 @@
     if (G) return G;
     const T = K.T, sh = shapes(T), uniforms = { bare: { value: 0 }, time: { value: 0 } };
     K.onFrame?.((dt, now) => { uniforms.time.value = (now || performance.now()) / 1000 % 10000; });
-    const deciduous = leafMaterial(T, true, uniforms), evergreen = leafMaterial(T, false, uniforms);
+    const detailed = K.tier !== "low";
+    const deciduous = leafMaterial(T, true, uniforms, detailed), evergreen = leafMaterial(T, false, uniforms, detailed);
     const group = new T.Group();
     group.name = "daejeon-street-trees";
     K.scene.add(group);
@@ -424,7 +446,9 @@
     grateMat.map.colorSpace = T.SRGBColorSpace;
     const grates = mk(grateGeo, grateMat, "daejeon-tree-grates", false, false);
     const distant = mk(sh.blob(), deciduous, "daejeon-trees-distant", false);
-    G = { T, near, far, grates, distant, uniforms, shadow, month: 0, geos, sh };
+    const spray = detailed && window.KaistCrownTwigs?.(T);
+    const twigs = spray && mk(spray.geometry,spray.material,"daejeon-leaf-sprays",false);
+    G = { T, near, far, grates, distant, uniforms, shadow, month: 0, geos, sh, twigs };
     return G;
   }
 
@@ -439,6 +463,40 @@
     parent.remove(mesh); parent.add(fresh);
     mesh.dispose?.();
     return fresh;
+  }
+
+  // Use each species' actual branch clusters, including its rotation and pruning.
+  // A single draw covers nearby foliage. Bare deciduous trees have no cards.
+  function refillTwigs(K, px, pz) {
+    if(!G.twigs)return;
+    const high=K.tier==="high", limit=high?320:96, radius=high?82:49;
+    const list=[],root=new G.T.Matrix4(),local=new G.T.Matrix4(),tint=new G.T.Color();
+    for(let sp=0;sp<NSP;sp++){
+      if(!EVERGREEN[sp] && G.uniforms.bare.value>.5)continue;
+      const mesh=G.near[sp],lobes=mesh.geometry.userData.lobes;
+      if(!lobes?.length)continue;
+      for(let i=0;i<mesh.count;i++){
+        mesh.getMatrixAt(i,root);
+        const d=Math.hypot(root.elements[12]-px,root.elements[14]-pz);
+        if(d<radius)list.push({mesh,i,d,lobes});
+      }
+    }
+    list.sort((a,b)=>a.d-b.d);
+    G.twigs=ensure(G.twigs,Math.min(limit,list.reduce((s,t)=>s+t.lobes.length,0)));
+    const out=G.twigs;
+    out.count=0;
+    for(const {mesh,i,lobes} of list){
+      mesh.getMatrixAt(i,root);mesh.getColorAt(i,tint);
+      tint.multiplyScalar(1.85);
+      for(const [x,y,z,w,h,d] of lobes){
+        if(out.count>=limit)break;
+        local.makeScale(w*1.15,h*1.15,d*1.15).setPosition(x,y,z).premultiply(root);
+        out.setMatrixAt(out.count,local);out.setColorAt(out.count++,tint);
+      }
+      if(out.count>=limit)break;
+    }
+    out.visible=out.count>0;
+    out.instanceMatrix.needsUpdate=true;out.instanceColor.needsUpdate=true;
   }
 
   function refill(K, px, pz) {
@@ -528,6 +586,7 @@
     }
     // 그림자 깊이 재질은 잎 진 수관을 뚫지 못하므로 그 철에는 갈잎나무 그림자를 끈다.
     for (let sp = 0; sp < NSP; sp++) G.near[sp].castShadow = G.shadow && (EVERGREEN[sp] || G.uniforms.bare.value < .5);
+    refillTwigs(K,px,pz);
   }
 
   // ----- 타일 하나의 나무 자리 -----
@@ -819,5 +878,16 @@
       stats.refillMs += performance.now() - t0; stats.refills++;
     },
   });
-  window.KaistDaejeonTrees = { tiles, season, stats, get meshes() { return G; } };
+  function nearbyRoots(x,z,radius,visit){
+    for(let i=Math.floor((x-radius)/500);i<=Math.floor((x+radius)/500);i++){
+      for(let j=Math.floor((z-radius)/500);j<=Math.floor((z+radius)/500);j++){
+        const a=tiles.get(i+"_"+j)?.arr;
+        if(!a)continue;
+        for(let t=0;t<a.length;t+=STRIDE){
+          if(Math.hypot(x-a[t],z-a[t+2])<radius)visit(a[t],a[t+2],Math.min(3.6,.63+a[t+3]*.24));
+        }
+      }
+    }
+  }
+  window.KaistDaejeonTrees = { tiles, season, stats, nearbyRoots, get meshes() { return G; } };
 })();

@@ -54,6 +54,11 @@
         vec2 tile=(foliagePosition.xz+foliagePosition.y*vec2(.47,.71))*.55;
         float grain=texture2D(leafDetail,tile).r;
         float patchiness=texture2D(leafDetail,tile*.27+vec2(.3,.6)).r;
+        ${K.tier==="low"?"":`
+        float closeLeaf=1.-smoothstep(28.,76.,length(vViewPosition));
+        float sideGrain=texture2D(leafDetail,vec2(foliagePosition.x-foliagePosition.z*.61,foliagePosition.y)*.75).r;
+        if(min(sideGrain,grain)<.61*closeLeaf)discard;
+        grain+=closeLeaf*(sideGrain-.72)*.92;`}
         diffuseColor.rgb*=clamp(1.+(grain-.72)*1.72+(patchiness-.72)*.52,.48,1.46);
         vec2 locationXZ=foliagePosition.xz;
         if(locationXZ.x< -160. && locationXZ.x> -1520. && locationXZ.y>350. && locationXZ.y<1130.){
@@ -66,6 +71,11 @@
   }
   // Irregular outer twigs for the mapped crowns by the two shopping streets.
   // One cutout texture and geometry are shared by all high-quality sectors.
+  const crownsByEngine=new WeakMap();
+  window.KaistCrownTwigs = T=>{
+    if(!crownsByEngine.has(T))crownsByEngine.set(T,districtTwigs(T));
+    return crownsByEngine.get(T);
+  };
   function districtTwigs(T) {
     const canvas=document.createElement("canvas");
     canvas.width=canvas.height=256;
@@ -106,7 +116,7 @@
       const y=1-2*(i+.5)/144, radius=Math.sqrt(1-y*y), az=i*2.399963;
       const dir=new T.Vector3(radius*Math.cos(az),y,radius*Math.sin(az));
       const across=new T.Vector3(-Math.sin(az),0,Math.cos(az)).applyAxisAngle(dir,random()*Math.PI);
-      const start=.48+random()*.16, end=1.02+random()*.23, width=.16+random()*.12;
+      const start=.54+random()*.16, end=1.09+random()*.26, width=.21+random()*.13;
       for(const [a,b] of [[0,0],[1,0],[1,1],[0,1]]) {
         const p=dir.clone().multiplyScalar(b?end:start).addScaledVector(across,width*(2*a-1));
         positions.push(p.x,p.y,p.z);uv.push(a,b);
@@ -311,7 +321,7 @@
           if(x>=-1520 && x<=-160 && z>=350 && z<=1130)nearby.push(i+offset);
         });
         if (nearby.length) {
-          twigs ||= districtTwigs(T);
+          twigs ||= window.KaistCrownTwigs(T);
           const spray=new T.InstancedMesh(twigs.geometry,twigs.material,nearby.length);
           const tint=new T.Color();
           nearby.forEach((id,i)=>{

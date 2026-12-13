@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const places = require("../content/daejeon/destinations.json").places;
 const views = places.map(({id,x,z,route})=>{
   const [tx,tz]=route.points[1];
-  return {id,x,z,bearing:Math.atan2(tx-x,z-tz)*180/Math.PI};
+  return {id,x,z,bearing:Math.atan2(tx-x,z-tz)*180/Math.PI,street:process.env.STREET==="1"};
 });
 views.push({id:"dunsan-street",x:2620,z:1817.7,bearing:87,street:true},
   {id:"daeheung-street",x:5522.7,z:5231.8,bearing:-48,street:true},
@@ -77,9 +77,12 @@ module.exports=async({browser,base,out})=>{
         return {png,view:{...v,position:c.position.toArray(),rotation:c.quaternion.toArray(),fov:c.fov,
           width:r.domElement.width,height:r.domElement.height,hour:k.clock.hour,gfx:k.tier,
           calls:r.info.render.calls,triangles:r.info.render.triangles,tiles:v.city?k.cityWalk.stream.stats:k.daejeon.active.size,
-          textures:r.info.memory.textures,loaded:k.citySurfaces?.loaded}};
+          textures:r.info.memory.textures,loaded:k.citySurfaces?.loaded,
+          detail:k.citySurfaces?.details?.stats,sprays:window.KaistDaejeonTrees?.meshes?.twigs?.count,
+          gl:r.getContext().getError()}};
       },v);
       assert.deepEqual(errors,[]);
+      assert.equal(shot.view.gl,0);
       if(shot.view.loaded){
         assert.equal(shot.view.loaded.daylight,true);
         if(GFX!=="low")assert(shot.view.loaded.asphalt && shot.view.loaded.concrete);

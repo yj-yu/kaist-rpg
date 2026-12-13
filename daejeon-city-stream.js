@@ -457,10 +457,22 @@
       forNearbyBuildings(x,z,record){
         for(const tile of resident.values()){
           if(tile.lod!=="near")continue;
-          for(const {p,h,holes} of tile.chunk.b){
+          for(const building of tile.chunk.b){
+            const {p,h,holes}=building;
             if(!p.length || Math.abs(p[0][0]-x)>230 || Math.abs(p[0][1]-z)>230)continue;
             const base=Math.max(...p.map(point=>heightAt(...point)));
-            record(p,holes,base,base+h);
+            record(p,holes,base,base+h,building);
+          }
+        }
+      },
+      forNearbyStreets(x,z,visit){
+        for(const tile of resident.values()){
+          if(tile.lod!=="near")continue;
+          for(const segment of tile.driveSegments){
+            const {ax,az,dx,dz,len2,half,bridge}=segment;
+            if(bridge || half<3 || half>14)continue;
+            const t=Math.min(1,Math.max(0,((x-ax)*dx+(z-az)*dz)/len2));
+            if(Math.hypot(x-ax-t*dx,z-az-t*dz)<105)visit(segment);
           }
         }
       },

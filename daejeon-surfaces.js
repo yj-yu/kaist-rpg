@@ -24,7 +24,7 @@
       ctx.setTransform(2,0,0,2,-2*left,-2*north);
       ctx.fillStyle="#ff0000";ctx.fillRect(left,north,256,256);
       const edges=new Path2D(), shapes=[];
-      function record(p,holes,base,top) {
+      function record(p,holes,base,top,building) {
         if(!Number.isFinite(top+base))return;
         const path=new Path2D();
         function trace(ring) {
@@ -36,19 +36,22 @@
         for(const hole of holes||[])if(hole.length)trace(hole);
         edges.addPath(path);
         shapes.push({path,top,base});
+        if(building)details?.collect(building,base,top);
       }
       function add(list) {
         for(const b of list) {
           const [a,c,d,e]=b.box;
           if(a>left+262||c>north+262||d<left-6||e<north-6)continue;
-          record(b.p,b.holes,b.y0,b.top);
+          record(b.p,b.holes,b.y0,b.top,b);
         }
       }
+      details?.reset(x,z);
       add(K.buildings);
       for(const tile of K.daejeon?.active.values()||[]){
         if(Math.abs(tile.tx*500+250-x)<460 && Math.abs(tile.tz*500+250-z)<460)add(tile.buildings.buildings);
       }
       K.cityWalk?.stream.forNearbyBuildings?.(x,z,record);
+      details?.flush(ctx);
       ctx.lineJoin="round";
       for(const [width,value] of [[14,249],[8,236],[5,217],[3,192],[1.5,150],[.7,116]]){
         ctx.lineWidth=width;ctx.strokeStyle="rgb("+value+",0,0)";ctx.stroke(edges);
@@ -59,7 +62,8 @@
       }
       texture.needsUpdate=true;
     }
-    return {texture,origin,update,invalidate(){revision++;}};
+    const details=window.KaistStreetDetail?.(K);
+    return {texture,origin,update,details,invalidate(){revision++;}};
   }
 
   const skyCode=`
@@ -112,6 +116,71 @@
       vec2 uv=djPlanUV(p);
       float local=1.-smoothstep(.38,.49,max(abs(uv.x-.5),abs(uv.y-.5)));
       return (1.-texture2D(djPlan,uv).r)*local;
+    }`;
+
+  // Use roof elevation relative to the shaded point, not ground-level AO on every floor.
+  // Each sector estimates the elevation of the skyline and the fraction facing the sun.
+  const daylightCode=`
+    vec2 djHorizon(vec3 p,vec2 dir) {
+      float horizon=0.;
+      for(int i=0;i<3;i++) {
+        float d=i==0?3.5:(i==1?11.:29.);
+        vec2 uv=djPlanUV(p)+dir*(d/256.);
+        float roof=texture2D(djPlan,uv).g*255.;
+        float h=max(0.,roof+djOrigin.y-p.y)*step(.5,roof);
+        horizon=max(horizon,h*h/(h*h+d*d));
+      }
+      return horizon*vec2(1.,max(0.,dot(-dir,djSun.xz)));
+    }
+    vec2 djSkyline(vec3 p,vec3 n) {
+      bool wall=abs(n.y)<.6;
+      vec2 a=wall?normalize(n.xz):vec2(.894427,.447214);
+      vec2 b=vec2(-a.y,a.x);
+      vec2 h=djHorizon(p,a);
+      if(wall) {
+        h=.4*h+.3*(djHorizon(p,a*.6+b*.8)+djHorizon(p,a*.6-b*.8));
+      } else {
+        h=.25*(h+djHorizon(p,-a)+djHorizon(p,b)+djHorizon(p,-b));
+      }
+      return h;
+    }
+    void djBounce(inout vec3 indirect,vec3 diffuse,vec3 p,vec3 n,float fade) {
+      if(fade<=0. || djDay<.001)return;
+      vec2 horizon=djSkyline(p,n);
+      // Indirect irradiance from visible sky and sun-facing neighbouring walls.
+      // Leave all direct sun, point lights, glass and emission in their own passes.
+      float shade=clamp(.14+1.2*horizon.x,0.,.89);
+      vec3 bounce=vec3(.19,.135,.087)*horizon.y*(1.-djCover*.8);
+      vec3 sky=indirect*(1.-vec3(1.,.95,.82)*shade);
+      indirect=mix(indirect,sky+diffuse*bounce,fade*djDay);
+    }`;
+
+  // Parallax behind the glass. Intersect a room in bay coordinates, including the
+  // ceiling and side walls, so shelves and light strips move with the viewing angle.
+  const roomCode=`
+    vec3 djRoom(vec2 bay,vec3 n,vec3 eye) {
+      vec2 st=fract(bay);
+      float id=fract(sin(dot(floor(bay),vec2(17.31,73.17))+dot(n.xz,vec2(2.,4.)))*3171.);
+      vec2 slope=vec2(dot(eye.xz,vec2(n.z,-n.x)),-eye.y)/max(.06,dot(n,eye));
+      vec2 t=(mix(st,1.-st,step(vec2(0.),slope)))/max(abs(slope),vec2(.001));
+      float depth=min(.78,min(t.x,t.y));
+      vec2 hit=st+slope*depth;
+      vec2 q=vec2(t.x<depth+.0001?depth:hit.x,hit.y);
+      float shade=.4+.55*smoothstep(.0,.22,depth);
+      vec3 room=mix(vec3(.027,.044,.053),vec3(.16,.129,.092),id);
+      if(t.y<=depth+.0001) {
+        room*=hit.y>.5?1.4:.48;
+        float panel=step(.82,hit.y)*step(.33,hit.x)*step(hit.x,.67)*step(.36,depth)*step(depth,.42);
+        room+=panel*vec3(1.45,1.28,1.03);
+      } else {
+        float cabinet=step(.1,q.x)*step(q.x,.87)*step(q.y,.47);
+        float book=fract(sin(floor(q.x*22.)+id*23.)*362.);
+        room*=mix(1.,.28+.7*book,cabinet);
+        room+=vec3(.1,.08,.06)*cabinet*step(.91,fract(q.y*7.));
+        room*=.52+.48*smoothstep(.0,.24,1.-hit.y);
+      }
+      float reveal=smoothstep(0.,.09,min(st.x,1.-st.x))*smoothstep(.01,.19,1.-st.y);
+      return room*shade*(.5+.5*reveal);
     }`;
 
   // Approximate the first nearby reflected roofline using the actual resident footprints.
@@ -216,13 +285,21 @@
       plan?.update(x,z);
     }
     // Hook after each native shader's atlas/paint logic, before direct lighting.
-    function finish(shader,{road="0.",stone="0.",glass,contact=false,water=false}) {
+    function shadeWall(shader) {
+      if(!high)return;
+      Object.assign(shader.uniforms,uniforms);
+      shader.fragmentShader=planCode+skyCode+daylightCode+"\n"+shader.fragmentShader
+        .replace("#include <aomap_fragment>",`#include <aomap_fragment>
+          djBounce(reflectedLight.indirectDiffuse,diffuseColor.rgb,kaistWorld,
+            inverseTransformDirection(normal,viewMatrix),1.-smoothstep(35.,96.,length(vViewPosition)));`);
+    }
+    function finish(shader,{road="0.",stone="0.",glass,bay,contact=false,water=false,paving=false}) {
       if(low)return;
       Object.assign(shader.uniforms,uniforms);
       shader.vertexShader="varying vec3 djPoint;\n"+shader.vertexShader.replace("#include <project_vertex>",
         "#include <project_vertex>\ndjPoint=(modelMatrix*vec4(transformed,1.)).xyz;");
-      const reflective=glass||water;
-      const head=scanCode+planCode+(reflective?skyCode:"")+(glass?reflectionCode:"");
+      const head=scanCode+planCode+skyCode+(high?daylightCode:"")+
+        (glass?reflectionCode:"")+(high&&bay?roomCode:"");
       shader.fragmentShader=(high?"#define DJ_NEAR_REFLECTIONS\n":"")+head+"\n"+shader.fragmentShader
         .replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
           float djDistance=length(vViewPosition);
@@ -236,8 +313,21 @@
             djRough=roughnessFactor;
           #endif
           djFinish(diffuseColor.rgb,normal,djRough,djRoadMask,djStoneMask,djFade);
+          ${paving?`
+          vec2 slab=djPoint.xz/vec2(.63,.42);
+          slab.x+=.5*mod(floor(slab.y),2.);
+          vec2 seam=abs(fract(slab+.5)-.5);
+          vec2 aa=max(fwidth(djPoint.xz)/vec2(.63,.42),vec2(.001));
+          vec2 gap=clamp((vec2(.007,.011)-seam)/aa+.5,0.,1.)*min(vec2(1.),.028/aa);
+          float tone=fract(sin(dot(floor(slab),vec2(36.73,17.53)))*155.);
+          float pavingFade=(1.-smoothstep(12.,42.,djDistance))*smoothstep(.005,.09,djOcclusion(djPoint));
+          diffuseColor.rgb*=1.-pavingFade*(.10+.13*tone+.46*max(gap.x,gap.y));`:""}
           #ifdef STANDARD
             roughnessFactor=mix(djRough,.19,djGlass);
+          #endif`)
+        .replace("#include <aomap_fragment>",`#include <aomap_fragment>
+          #ifdef DJ_NEAR_REFLECTIONS
+          djBounce(reflectedLight.indirectDiffuse,diffuseColor.rgb,djPoint,djN,djFade);
           #endif`)
         .replace("#include <opaque_fragment>",`
           ${contact?`outgoingLight*=1.-djOcclusion(djPoint)*vec3(.91,.87,.78)*djFade*${contact===true?"1.":contact};`:""}
@@ -246,6 +336,10 @@
             vec3 reflected=inverseTransformDirection(reflect(-eye,normal),viewMatrix);
             float f=pow(1.-clamp(dot(normal,eye),0.,1.),5.);
             float fresnel=.155+.845*f;
+            ${high&&bay?`vec3 worldEye=inverseTransformDirection(eye,viewMatrix);
+            vec3 interior=djRoom(${bay},djN,worldEye);
+            outgoingLight=mix(outgoingLight,interior,.81*djDay*djGlass*djFade);
+            fresnel=.25+.75*f;`:""}
             vec3 view=djReflection(djPoint,reflected,djN,djDistance);
             outgoingLight=mix(outgoingLight,view,djDay*djGlass*djFade*fresnel);
           }`:""}
@@ -257,6 +351,6 @@
           }`:""}
           #include <opaque_fragment>`);
     }
-    return {ready,loaded,skyReady,update,finish,invalidate(){plan?.invalidate();}};
+    return {ready,loaded,skyReady,update,finish,shadeWall,details:plan?.details,invalidate(){plan?.invalidate();}};
   };
 })();

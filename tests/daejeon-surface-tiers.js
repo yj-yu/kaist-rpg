@@ -10,7 +10,11 @@ module.exports=async({browser,base})=>{
     const page=await browser.newPage({viewport:{width:432,height:260},isMobile:tier==="low"});
     const errors=[],files=[];
     page.on("pageerror",err=>errors.push(err.message));
-    page.on("console",m=>{if(/WebGLProgram:|GL_INVALID|INVALID_OPERATION|shader error/i.test(m.text()))errors.push(m.text());});
+    page.on("console",m=>{
+      if(/WebGLProgram:|GL_INVALID|INVALID_OPERATION|shader error/i.test(m.text())){
+        errors.push(m.text());console.error(m.text().slice(0,1700));
+      }
+    });
     page.on("request",r=>{if(r.url().includes("/ground/city/"))files.push(path.basename(r.url()));});
     try{
       if(data)await page.route(/\/content\/daejeon\/(manifest|chunks\/-?\d+_-?\d+)\.json(?:\?|$)/,r=>{
@@ -39,6 +43,8 @@ module.exports=async({browser,base})=>{
           c.position.set(x,y+1.8,z);c.lookAt(x+35,y+3,z);
           k.sun.intensity=2.2;k.followShadow(x,z);
           r.render(k.scene,c);
+          const code=r.getContext().getError();
+          if(code)throw Error("WebGL "+code+" at "+id);
           const near=world.children.filter(m=>m.name.endsWith("-near"));
           const roads=near.reduce((n,m)=>{
             const a=m.geometry.getAttribute("cityFacade");

@@ -356,6 +356,7 @@
           outgoingLight += vec3(1., .7, .38) * lit * (.05 + .15 * (h - .66)) * (.75 + .25 * fy);
         }
         #include <opaque_fragment>`);
+      window.KRPG?.citySurfaces?.shadeWall?.(s);
     };
     return mat;
   }

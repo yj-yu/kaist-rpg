@@ -412,7 +412,7 @@
     totalEmissiveRadiance += diffuseColor.rgb * vec3(0.55, 0.62, 0.7) * (0.08 + 0.35 * fr) * (1.0 - facadeNight)
       + vLitTint * fLit * facadeNight * 0.75;
   }`);
-      K.citySurfaces?.finish(shader,{stone:"(1.-fGlass)*(1.-step(2.5,fMode))*.80",glass:"fGlass"});
+      K.citySurfaces?.finish(shader,{stone:"(1.-fGlass)*(1.-step(2.5,fMode))*.80",glass:"fGlass",bay:"vFacUv"});
     };
     mat.customProgramCacheKey = () => "daejeon-facade-v4";
     // 해 밝기에서 밤 정도를 그릴 때마다 읽는다(onFrame 고리를 따로 쓰지 않음).

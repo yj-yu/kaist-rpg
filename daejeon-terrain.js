@@ -161,7 +161,7 @@
       g.setAttribute("normal",new T.Float32BufferAttribute(normals,3));
       g.setIndex(indices);g.computeBoundingSphere();
       const mat=new T.MeshLambertMaterial({color:0xb4b0a3});
-      mat.onBeforeCompile=s=>K.citySurfaces?.finish(s,{stone:"1.",contact:true});
+      mat.onBeforeCompile=s=>K.citySurfaces?.finish(s,{stone:"1.",contact:true,paving:true});
       const mesh=new T.Mesh(g,mat);
       mesh.name="daejeon-dem-ground";mesh.receiveShadow=true;
       return mesh;
