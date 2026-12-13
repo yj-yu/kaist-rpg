@@ -931,6 +931,15 @@ window.KaistDistrictBuildings = function(K) {
           for(const x of [center-.3,center+.3])trim(x-.035,x+.035,y-.36,y-.28,.015,.34,"#838a87");
           returns(center-.42,center+.42,y-.28,y+.28,.055,.39,"#b7b6ae");
           face(center-.42,center+.42,y-.28,y+.28,.39,faces.condenser,"#e5e0d6");
+          if(K.tier!=="low"){
+            // The surveyed condenser position is observed; the galvanized
+            // triangular brackets and flexible drain route are conservative
+            // estimates. Keep them in the wall batch and clear of the fan.
+            for(const x of [center-.3,center+.3])
+              beam(bucket,at(x,y-.39,.075),at(x,y-.29,.345),.024,"#747a77",4);
+            beam(bucket,at(center+.46,y-.06,.075),at(center+.48,y-.72,.13),
+              .014,"#d5d6ce",4);
+          }
         }
         if(survey.rounded){
           const [lo,hi,col]=survey.rounded;
