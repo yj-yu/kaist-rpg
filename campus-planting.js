@@ -233,12 +233,37 @@
         }
       return false;
     }
+    // Satellite peaks are crown centres. Keep the inferred trunks clear of
+    // mapped approaches, without moving individually surveyed rows or trees.
+    const approaches=[];
+    for(const {b,p} of K.buildings||[]){
+      if(![0,1].includes(b.district) || !b.door || !p[b.front])continue;
+      const [x,z]=p[b.front],end=p[(b.front+1)%p.length];
+      const dx=end[0]-x,dz=end[1]-z,len=Math.hypot(dx,dz);
+      if(len>.1)approaches.push([...b.door,dx/len,dz/len]);
+    }
+    function clearApproach(p) {
+      const [x,z,h,w]=p;
+      for(const [a,b,tx,tz] of approaches){
+        const along=(x-a)*tx+(z-b)*tz,depth=(x-a)*tz-(z-b)*tx;
+        if(depth<=0 || depth>5 || Math.abs(along)>=1.25)continue;
+        // Stay within the detected crown and on the same side of the path.
+        for(const offset of [2.5,2,1.5]){
+          const shift=(along<0?-offset:offset)-along;
+          if(Math.abs(shift)>w*.5)continue;
+          const u=x+shift*tx,v=z+shift*tz;
+          if(K.waterAt(u,v)===null && !surveyed(u,v) && !K.roadAt(u,v) && !K.buildingAt(u,v))
+            return [u,v,h,w];
+        }
+      }
+      return p;
+    }
     for (const p of window.KaistCanopy) {
       const [x, z] = p;
       if (K.waterAt(x,z) !== null || surveyed(x, z) || K.roadAt(x, z) || K.buildingAt(x, z)) continue;
       const k = key(x, z);
       if (!blocks.has(k)) blocks.set(k, []);
-      blocks.get(k).push(p);
+      blocks.get(k).push(clearApproach(p));
     }
     const limit = K.tier === "low" ? 2 : K.tier === "mid" ? 4 : Infinity;
     const records = [];

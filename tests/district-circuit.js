@@ -25,6 +25,12 @@ module.exports=async({browser,base})=>{
             invalid.push({kind,index,x,z});
         });
       }
+      // Both satellite crowns initially put a trunk in a mapped approach.
+      for(const id of [1530567977,1530567981]){
+        const [x,z]=k.buildings.find(({b})=>b.osm===id).b.door;
+        const nearby=k.trees.points.filter(([a,b])=>Math.abs(a-x)<4 && b<z && z-b<5);
+        if(nearby.some(([a])=>Math.abs(a-x)<1.25))throw Error("Blocked entrance "+id);
+      }
       const samples=Object.values(roads).flat();
       const probe=k.scene.getObjectByName("district-utility-poles");
       const counts=samples.map(([x,z])=>{
