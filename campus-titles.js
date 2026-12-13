@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["sciencewar", "u", ["사이언스 워 용사", "Science War Hero"], ["학생대제전에서 직접 나간 종목 다섯 개 이기기", "Win five events you took part in at the Science War"], "scienceWarWin", 5],
     ["umbrellawalk", "u", ["우산 기사", "Umbrella Knight"], ["비 오는 날 친구를 안 젖게 세 번 데려다주기", "Walk friends through the rain three times without getting them wet"], "umbrellaDry", 3],
     ["lostshift", "u", ["주인 찾는 눈", "An Eye for Owners"], ["분실물 창구에서 다섯 사람을 모두 제대로 판단하기", "Judge all five visitors right at the lost-and-found counter"], "lostShiftAll", 1],
     ["goosetalk", "u", ["꽉꽉 꾹", "Honk-honk Hoonk"], ["거위말 상황 넷을 모두 맞히기", "Get all four goose-speak scenes right"], "gooseTalkAll", 1],
@@ -418,6 +419,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("scienceWar", e => { if (e?.step === "play" && e.played && e.win) bump("scienceWarWin"); });
     K.on("umbrellaWalk", e => { if (e?.step === "done" && e.dry) bump("umbrellaDry"); });
     K.on("lostShift", e => { if (e?.step === "done" && e.hits === 5) bump("lostShiftAll"); });
     K.on("gooseTalk", e => { if (e?.step === "done" && e.hits === 4) bump("gooseTalkAll"); });
