@@ -30,6 +30,7 @@
     invite: ["📨", ["먼저 놀자고 연락해 줘서 늘 고마워.", "Thanks for always being the one to reach out first."]],
     diary: ["📔", ["교환일기에 네가 쓴 글, 몇 번이나 다시 읽었어.", "I reread what you wrote in our exchange diary so many times."]],
     pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
+    returnslip: ["📮", ["영수증 하나로 새벽의 공대생을 알아본 너, 나보다 사서 같았어.", "You spotted the dawn engineer from one receipt. You were more of a librarian than me."]],
     talkrun: ["👟", ["천천히 뛰자고 해 준 그 새벽 덕에 하고 싶던 말을 다 했어.", "Thanks to that dawn when you chose to run slow, I got to say everything I wanted."]],
     menuprophecy: ["🔮", ["'오늘은 맞았네'를 처음으로 내가 들었던 날, 잊지 않을게.", "The first day I was the one hearing 'Got it right today,' I won't forget it."]],
     sleepplan: ["🌙", ["밤샘 비약 대신 수면 비약을 만들게 해 준 사람, 너야.", "You're the one who got me brewing sleep elixirs instead of all-nighter potions."]],

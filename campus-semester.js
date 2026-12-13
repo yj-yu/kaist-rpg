@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    returnslip: { ev: "returnSlip", pts: 2, ic: "📮", n: ["책 속에 두고 간 것", "Left between the pages"] },
     talkrun: { ev: "talkRun", pts: 2, ic: "👟", n: ["이야기 5km", "The talking 5K"] },
     menuprophecy: { ev: "menuProphecy", pts: 2, ic: "🔮", n: ["이번엔 내가 예언", "My turn to prophesy"] },
     sleepplan: { ev: "sleepPlan", pts: 2, ic: "🌙", n: ["연금술사의 잠 계획", "The alchemist's sleep plan"] },
