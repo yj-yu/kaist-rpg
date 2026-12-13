@@ -607,6 +607,18 @@ window.KaistDistrictBuildings = function(K) {
       function awning(lo,hi,y,depth,col){
         quad(bucket,at(lo,y,.03),at(hi,y,.03),at(hi,y-.34,depth),at(lo,y-.34,depth),faces.plain,col);
         face(lo,hi,y-.54,y-.34,depth,faces.plain,col);
+        if(K.tier!=="low" && hi-lo>.75){
+          // Give the estimated fabric shade a readable underside instead of
+          // a single infinitely thin sheet. Folded ends close both sides;
+          // two slim wall brackets carry the outer rail without a new draw.
+          quad(bucket,at(lo,y-.018,.045),at(lo,y-.36,depth-.015),
+            at(hi,y-.36,depth-.015),at(hi,y-.018,.045),faces.plain,col);
+          for(const x of [lo,hi])quad(bucket,at(x,y,.03),at(x,y-.34,depth),
+            at(x,y-.54,depth),at(x,y-.14,.03),faces.plain,col);
+          for(const x of [lo+(hi-lo)*.18,lo+(hi-lo)*.82])
+            quad(bucket,at(x,y-.10,.08),at(x,y-.15,.08),
+              at(x,y-.48,depth-.07),at(x,y-.43,depth-.07),faces.plain,"#696b67");
+        }
       }
       function returns(lo,hi,y0,y1,back,front,colour){
         for(const x of [lo,hi])
