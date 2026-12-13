@@ -1775,6 +1775,10 @@
       for(const [t0,t1,col] of [[.68,.865,'#425267'],[.865,.953,'#364558'],[.953,1,'#252a35']])
         c.face([rake(-1,t0),rake(1,t0),rake(1,t1),rake(-1,t1)],col,'glass');
       for(const k of [-1,1]){
+        // Bring the mirror stalk back to the body. The existing mirrors
+        // hung in space beyond the taper. Arm and lens depths are inferred.
+        block(e,van+k*.922,1.198,-1.095,.187,.046,.057,'#3b3e43','metal');
+        block(e,van+k*1.01,1.226,-1.024,.197,.096,.023,'#82919c','glass');
         const lamp=van+k*.677;
         e.quad(lamp-.122,lamp+.122,.732,.759,-.684,'#fff3d1','paint');
         e.quad(lamp-.122,lamp+.122,.658,.679,-.684,'#87837c','metal');
@@ -1783,6 +1787,11 @@
           e.quad(Math.min(x,van),Math.max(x,van),dy+.047,dy+.059,-.704,'#807e7b','metal');
         }
       }
+      // Return the front lip under the bumper. Slatted lower intake and
+      // a dark lip instead of a registration number on the vehicle.
+      e.quad(van-.58,van+.58,.244,.306,-.657,'#292d31','metal');
+      for(const u of [-.4,-.2,0,.2,.4])
+        e.quad(van+u-.014,van+u+.014,.244,.306,-.651,'#666567','metal');
       // Bicycle displayed in the right-hand window. Frame geometry,
       // wheel size and depth of the display are estimates.
       const cx=V(e,.9),cy=1.83;
@@ -2026,6 +2035,15 @@
         const l=V(e,b)+.04,r=V(e,a)-.04;
         e.quad(l,r,.088,.164,.108,'#263534','metal');
         e.quad(l,r,.164,.181,.108,'#80918b','metal');
+      }
+      // Estimated extruded sill behind the top of the print fascia.
+      // End both runs at the solid centre pier. Keep glass in the reveal.
+      for(const [l,r] of [[V(e,.963),V(e,.5)-.56],[V(e,.5)+.56,V(e,.037)]]){
+        const sill=(u,d)=>e.at(u,6.049-.15*d,d);
+        e.c.face([sill(l,.015),sill(r,.015),sill(r,.26),sill(l,.26)],'#bcbab5','metal');
+        e.quad(l,r,5.972,6.01,.26,'#726f69','metal');
+        e.quad(l,r,7.987,8.061,.131,'#494e50','metal');
+        e.c.face([e.at(l,7.987,.01),e.at(r,7.987,.01),e.at(r,7.987,.131),e.at(l,7.987,.131)],'#666868','metal');
       }
       // Inner tracks and return edges visible above the print sign.
       for(const f of [.13,.21,.37,.63,.79,.87])
