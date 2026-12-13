@@ -60,7 +60,7 @@
     }
     function answer(i) {
       const c = S.cur; if (!c || c.step !== "talk" || !(i >= 0 && i < 3)) return null;
-      const ok = i === want(c.id); S.cur = null; S.n++; if (ok) S.good++; S.know[c.id] = 1; save();
+      const ok = i === want(c.id); S.cur = null; S.n++; if (ok) S.good++; S.know[c.id] = 1; S.last = { id: c.id, day: d(), ok, w: c.w }; save();
       K.bonds?.add?.(c.id, ok ? 5 : 2, "seehome");
       K.emit("seeHome", { id: c.id, hood: c.hood, ok, style: i });
       K.refreshGoals?.(); return { ok, react: REACT[want(c.id)] };

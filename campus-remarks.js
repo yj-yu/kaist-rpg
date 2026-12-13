@@ -197,3 +197,9 @@
     id => { const w = K.wakeCall?.state?.last; if (!w || w.id !== id || day() - w.day > 4) return null; return w.ok ? L("그날 네 전화 아니었으면 시험 통째로 날렸어. 다음 시험도 부탁해도 돼?", "Without your call that morning I'd have missed the whole exam. Can I ask again next time?") : w.late ? L("시험장까지 뛰어서 숨 넘어가는 줄. 그래도 깨워 줘서 고마워.", "I sprinted all the way to the exam. Still, thanks for waking me.") : L("나 그날 지각했잖아… 다음엔 알람 세 개 맞출게.", "I was late that day… three alarms next time.") }
   );
 })(window.KRPG);
+// 바래다준 밤에 걱정을 털어놓은 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const s = K.seeHome?.state?.last; if (!s || s.id !== id || day() - s.day < 2 || day() - s.day > 9) return null; return s.ok ? L("그날 버스에서 한 얘기 있잖아. 조금씩 나아지고 있어. 네 덕분이야.", "About what I said on the bus that night. It's slowly getting better. Thanks to you.") : L("그날 밤 데려다줘서 고마웠어. 그 얘기는… 아직 생각 중이야.", "Thanks for riding home with me that night. That thing I mentioned… still thinking it over.") }
+  );
+})(window.KRPG);
