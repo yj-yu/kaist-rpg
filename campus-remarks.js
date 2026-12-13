@@ -185,3 +185,9 @@
     id => { const s = K.sejong?.state?.last; if (!s || s.mate !== id || day() - s.day > 7) return null; return s.seen >= 3 ? L("세종 또 가자. 이번엔 도서관에서 한 권 더 읽을래.", "Let's do Sejong again. I want to finish another book at the library.") : L("세종 일정 다음엔 내가 짜 볼게. 기다리는 거 싫어.", "I'll plan the next Sejong trip. I hate waiting around."); }
   );
 })(window.KRPG);
+// 수강신청에서 같은 수업을 잡은 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const g = K.sugang?.state; if (!g?.done || g.mate !== id || !g.want || day() % 28 < 26) return null; const c = K.sugang.COURSES[g.want]; return g.got.includes(g.want) ? L(`${c[1][0]} 첫 수업 앞자리 맡을게. 늦지 마.`, `I'll grab front seats for ${c[1][1]}. Don't be late.`) : L(`${c[1][0]} 정정 기간에 자리 나면 바로 알려 줄게.`, `If a seat opens in ${c[1][1]} during add/drop, I'll tell you right away.`); }
+  );
+})(window.KRPG);
