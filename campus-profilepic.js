@@ -40,7 +40,8 @@
       const fs = friends(); id = id || fs[mix(d() + ":pic") % (fs.length || 1)]; if (!id || !fs.includes(id)) return null;
       vibe = VIBES[vibe] ? vibe : VK[mix("vibe:" + id + d()) % VK.length];
       S.cur = { id, vibe, day: d(), shots: [], seed: (mix(id) % 70) / 10 }; S.next = d() + GAP; save();
-      K.toast?.(L(`📸 ${nm(id)}: "프로필 사진 새로 찍고 싶은데 찍어 줄래? ${P(VIBES[vibe][4])}"`, `📸 ${nm(id)}: "Want to take my new profile pic? ${P(VIBES[vibe][4])}"`), true);
+      const ask4 = P(VIBES[vibe][4]).replace(/^"|"$/g, "");
+      K.toast?.(L(`📸 ${nm(id)}: "프로필 사진 새로 찍고 싶은데 찍어 줄래? ${ask4}"`, `📸 ${nm(id)}: "Want to take my new profile pic? ${ask4}"`), true);
       K.refreshGoals?.(); return S.cur;
     }
     function here() {
