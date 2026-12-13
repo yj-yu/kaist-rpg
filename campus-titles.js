@@ -164,6 +164,7 @@
     ["podcast10", "u", ["동네 방송인", "Local Broadcaster"], ["팟캐스트 10화까지 녹음하기", "Record 10 podcast episodes"], "podcastEp", 10],
     ["plantfull", "u", ["초록 손", "Green Thumb"], ["창가 화분을 새 줄기가 날 때까지 키우기", "Grow your windowsill plant until it sprouts a new stem"], "plantFull", 1],
     ["plantshare", "u", ["화분 나눔꾼", "Cutting Sharer"], ["친구 셋에게 꺾꽂이 나눠 주기", "Give cuttings to three friends"], "plantShare", 3],
+    ["routecontest", "u", ["노선 설계자", "Route Designer"], ["시민 버스 노선 공모전 대상 받기", "Win the grand prize in the citizen bus route contest"], "routeGrand", 1],
     ["skypark", "u", ["대동 언덕 길잡이", "Daedong Hill Guide"], ["하늘공원을 한 번도 안 헤매고 불빛 셋 다 맞히기", "Reach the sky park without a wrong turn and name all three lights"], "skyPerfect", 1],
     ["momgift", "u", ["엄마 마음 읽는 자식", "Reads Mom's Mind"], ["엄마 생일 선물로 4점 받기", "Score 4 points with Mom's birthday gift"], "momBest", 4],
     ["interview", "u", ["학보 단골 취재원", "Campus Weekly Regular"], ["학보에 기사 세 번 실리기", "Appear in the campus paper three times"], "articles", 3],
@@ -480,6 +481,7 @@
     K.on("satPass", () => bump("satPass"));
     K.on("ledgerWeek", e => setMax("ledgerStreak", e?.best || 0));
     K.on("balance", e => { if (e?.unanimous) bump("balUnan"); });
+    K.on("routeContest", e => { if (e?.prize === "grand") setMax("routeGrand", 1); });
     K.on("skyPark", e => { if (e?.lost === 0 && e?.right === 3) setMax("skyPerfect", 1); });
     K.on("momBirthday", e => setMax("momBest", e?.score || 0));
     K.on("article", e => setMax("articles", e?.n || 0));
