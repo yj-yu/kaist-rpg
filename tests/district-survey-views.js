@@ -89,7 +89,7 @@ module.exports=async ({browser,base,out})=>{
             if(o.name.startsWith("district-"))nearbyProps+=o.count;
           }
         });
-        const r=k.renderer;r.render(k.scene,c);
+        const r=k.renderer;k.renderWorld(c);
         return {jpg:r.domElement.toDataURL("image/jpeg",.95).split(",")[1],y,
           nearbyProps,insideBuilding:!!k.buildingAt(x,z),calls:r.info.render.calls,triangles:r.info.render.triangles};
       },{v,preview});

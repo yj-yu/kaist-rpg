@@ -58,7 +58,7 @@ module.exports=async ({browser,base,out,views=landmarks,inspect})=>{
         const h=bearing*Math.PI/180,y=k.hAt(x,z)+eye;
         c.position.set(x,y,z);c.lookAt(x+Math.sin(h),y+Math.tan(pitch*Math.PI/180),z-Math.cos(h));
         k.player.mesh.visible=false;k.followShadow(x,z);
-        const r=k.renderer;r.render(k.scene,c);
+        const r=k.renderer;k.renderWorld(c);
         return {jpg:r.domElement.toDataURL("image/jpeg",.95).split(",")[1],y,
           insideBuilding:!!k.buildingAt(x,z),calls:r.info.render.calls,triangles:r.info.render.triangles};
       },v);

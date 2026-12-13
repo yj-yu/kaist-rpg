@@ -14,6 +14,79 @@
   K.frameHooks = []; K.onFrame = fn => K.frameHooks.push(fn);
   K.buildHooks = []; K.onBuilt = fn => K.buildHooks.push(fn);
 
+  // Composite the world in scene-linear light. Screenspace UI stays in
+  // the DOM. Offscreen jobs such as the pond mirror keep their own targets.
+  function worldPass(renderer,scene,tier) {
+    const direct=view=>renderer.render(scene,view);
+    const enabled=tier!=="low" && renderer.capabilities.isWebGL2 &&
+      renderer.extensions.has("EXT_color_buffer_float");
+    if(!enabled)return Object.assign(direct,{linearHDR:false});
+    const gl=renderer.getContext();
+    const samples=format=>Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,format,gl.SAMPLES)||[]);
+    const depth=samples(gl.DEPTH_COMPONENT24);
+    const aa=Math.max(0,...samples(gl.RGBA16F).filter(n=>n<=4 && depth.includes(n)));
+    const size=new T.Vector2();
+    const pass=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,1);
+    const surface=new T.ShaderMaterial({
+      uniforms:{radiance:{value:null}},depthTest:false,depthWrite:false,blending:T.NoBlending,
+      vertexShader:`
+        varying vec2 st;
+        void main(){
+          st=position.xy*.5+.5;
+          gl_Position=vec4(position.xy,0.,1.);
+        }`,
+      fragmentShader:`
+        uniform sampler2D radiance;
+        varying vec2 st;
+        void main(){
+          gl_FragColor=texture2D(radiance,st);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`
+    });
+    const triangle=new T.BufferGeometry();
+    triangle.setAttribute("position",new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
+    const quad=new T.Mesh(triangle,surface);
+    quad.frustumCulled=false;
+    pass.add(quad);
+    let target=null;
+    function release(){
+      target?.dispose();
+      target=null;
+      surface.uniforms.radiance.value=null;
+    }
+    function draw(view){
+      if(renderer.getRenderTarget() || renderer.xr.isPresenting)return direct(view);
+      renderer.getDrawingBufferSize(size);
+      const w=size.x,h=size.y;
+      if(!w || !h)return;
+      if(!target || target.width!==w || target.height!==h){
+        release();
+        // Limit multisample storage when the display already supersamples.
+        target=new T.WebGLRenderTarget(w,h,{
+          type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,
+          samples:w*h<=2304000 ? aa : 0,
+          minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false
+        });
+        target.texture.name="world-linear-hdr";
+        surface.uniforms.radiance.value=target.texture;
+      }
+      const reset=renderer.info.autoReset;
+      try{
+        renderer.setRenderTarget(target);
+        direct(view);
+        renderer.setRenderTarget(null);
+        // Count the resolve draw as well as the city.
+        renderer.info.autoReset=false;
+        renderer.render(pass,camera);
+      }finally{
+        renderer.info.autoReset=reset;
+        if(renderer.getRenderTarget())renderer.setRenderTarget(null);
+      }
+    }
+    return Object.assign(draw,{linearHDR:true,dispose(){release();triangle.dispose();surface.dispose();}});
+  }
+
   K.buildWorld = function (D, canvas) {
     const [X0, Z0, X1, Z1] = D.bounds;
     const terrain = window.KaistTerrainGrades(D), hAt = terrain.hAt;
@@ -32,6 +105,7 @@
     scene.background = SKY; scene.fog = new T.Fog(SKY, 250, MOBILE ? 900 : 1500);
     // The low-tier far plane still contains the 1,800 m star sphere and the entire visible fog range.
     const camera = new T.PerspectiveCamera(55, innerWidth / innerHeight, 0.5, TIER === "low" ? 1900 : 4000);
+    K.renderWorld=worldPass(renderer,scene,TIER);
     K.renderer = renderer; K.scene = scene; K.camera = camera;
     addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
@@ -221,7 +295,7 @@
           for (const fn of K.frameHooks) { try { fn(dt, end, wallDt, i === steps); } catch (e) { console.error(e); } }
         }
       }
-      renderer.render(scene, camera);
+      K.renderWorld(camera);
     }
     document.addEventListener("visibilitychange", () => { lastFrame=null;sampleTime=0;samples=0;fastWindows=0; });
     K.start = () => { lastFrame = performance.now(); requestAnimationFrame(frame); };

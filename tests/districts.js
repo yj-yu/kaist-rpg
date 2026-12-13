@@ -58,7 +58,7 @@ module.exports=async ({browser,base,out})=>{
       k.scene.children.find(o=>o.isAmbientLight).intensity=.45;r.toneMappingExposure=1.05;
       k.hemi.intensity=1.2;k.sun.intensity=2.1;k.followShadow(x,z);
       c.position.set(x,k.hAt(x,z)+eye,z);c.lookAt(tx,k.hAt(tx,tz)+look,tz);
-      r.render(k.scene,c);return r.domElement.toDataURL("image/jpeg",.84).split(",")[1];
+      k.renderWorld(c);return r.domElement.toDataURL("image/jpeg",.84).split(",")[1];
     },[x,z,tx,tz,eye,look]);
     fs.writeFileSync(out+"/"+name+".jpg",Buffer.from(jpg,"base64"));
   }

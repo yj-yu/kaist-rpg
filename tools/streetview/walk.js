@@ -193,7 +193,7 @@
       K.followShadow(x,z);
       for(const fn of K.frameHooks)fn(dt,now,dt,true);
       K.scene.traverse(o=>o.userData.refreshForCamera?.(camera));
-      K.renderer.render(K.scene,camera);
+      K.renderWorld(camera);
       minimap();$('aerial').setAttribute('aria-pressed',String(sky));
       dirty=false;
     }
