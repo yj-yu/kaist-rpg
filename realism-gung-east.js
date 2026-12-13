@@ -1742,6 +1742,18 @@
       band(e,.966,.999,2.46,.23,'10','#30416d','#eeeef3',.18,.04);
       // Ground-ray estimate of the small deciduous tree to the left of the ramp.
       kit.streetTree(e,e.len-.61,3.22,5.35,1.46,.57);
+      // Inferred folded returns on the vertical sign. The back of the
+      // existing panel is .67 m from the masonry and has no rear face.
+      const blade=V(e,.97);
+      e.quad(blade-.315,blade+.315,3.8,7.01,.67,'#706c66','metal');
+      for(const h of [4.02,6.78]){
+        block(e,blade,h-.11,.19,.19,.22,.195,'#696862','metal');
+        block(e,blade,h-.039,.672,.085,.078,.49,'#777773','metal');
+      }
+      for(const side of [-1,1]){
+        const x=blade+side*.303;
+        e.quad(x-.012,x+.012,3.8,7.01,.835,'#786f6a','metal');
+      }
       vtext(e,'삼천리자전거',V(e,.97),3.8,7.01,.63,'#44383b','#f0dfdc',.83,.16);
     }
   };
@@ -1897,6 +1909,19 @@
       for(const f of [.005,.995]){
         const corner=(d,y)=>e.at(V(e,f)+(f<.5 ? .004 : -.004),y,d);
         e.c.face([corner(0,3.62),corner(.51,3.62),corner(.51,5.97),corner(0,5.97)],'#555c70','metal');
+      }
+      // Slim folded bottom cap on the projecting sign. Keep the lower
+      // edge above the measured canopy and shade the junction behind it.
+      e.quad(V(e,.995),V(e,.005),3.605,3.637,.517,'#71737a','metal');
+      for(const f of [.16,.665]){
+        const u=V(e,f);
+        e.quad(u-.023,u-.011,3.678,5.90,.518,'#989eaa','metal');
+      }
+      // Lower cover strips follow the three service panels.
+      for(const [a,b] of [[.04,.23],[.23,.4],[.58,.68]]){
+        const l=V(e,b)+.04,r=V(e,a)-.04;
+        e.quad(l,r,.088,.164,.108,'#263534','metal');
+        e.quad(l,r,.164,.181,.108,'#80918b','metal');
       }
       // Inner tracks and return edges visible above the print sign.
       for(const f of [.13,.21,.37,.63,.79,.87])
