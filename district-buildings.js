@@ -245,20 +245,21 @@ window.KaistDistrictBuildings = function(K) {
     brick:[.92,0],stone:[.82,0],stucco:[.87,0],coatedMetal:[.48,.34],
     aluminumFrame:[.43,.28],garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0],
     relief:{brick:.42,stone:.28,stucco:.10,metal:.055,timber:.16},
-    glazingWeather:{edge:.11,foot:.07,storefront:.025,max:.18,roughnessGain:.70}
+    glazingWeather:{edge:.11,foot:.07,storefront:.025,max:.18,roughnessGain:.70},
+    facadeWeather:{ground:.12,runoff:.045,max:.20,roughnessGain:.45}
   };
   material.customProgramCacheKey=()=>"district-facade-surfaces-v2-"+K.tier;
   material.onBeforeRender=()=>{shopNight.value=1-Math.min(1,K.sun.intensity/.78);};
   material.onBeforeCompile=s=>{
     K.districtGlazing?.(s);
     s.uniforms.streetAtlas={value:texture};s.uniforms.detailSheet={value:detailTexture};s.uniforms.detailLoaded=detailLoaded;s.uniforms.shopNight=shopNight;
-    const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float baseRoughness;varying float baseMetalness;varying float surfaceRelief;varying float streetLight;varying float streetWall;varying float photoSeed;\n";
+    const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float baseRoughness;varying float baseMetalness;varying float surfaceRelief;varying float facadeWeatherable;varying float streetLight;varying float streetWall;varying float photoSeed;\n";
     s.vertexShader="attribute float lampSpill;attribute float tileId;uniform float detailLoaded;"+varyings+s.vertexShader;
     s.vertexShader=s.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
       streetUv=uv;
       // Default painted render. Keep the values at vertices so the existing
       // indexed batch and LOD geometry need no additional attribute.
-      baseRoughness=.87;baseMetalness=0.;surfaceRelief=0.;
+      baseRoughness=.87;baseMetalness=0.;surfaceRelief=0.;facadeWeatherable=0.;
       if(tileId==1. || tileId==5. || tileId==16. || tileId==40. || tileId==52.){baseRoughness=.92;surfaceRelief=.42;}
       else if(tileId==2. || tileId==7. || tileId==8. || tileId==41. || tileId==53.){baseRoughness=.82;surfaceRelief=.28;}
       else if(tileId==15.)baseRoughness=.94;
@@ -271,6 +272,12 @@ window.KaistDistrictBuildings = function(K) {
       else if(tileId==26.){baseRoughness=.79;surfaceRelief=.16;}
       else if(tileId==42.)surfaceRelief=.10;
       else if(tileId==10.)baseRoughness=.72;
+      // Only continuous masonry walls receive grade splash and runoff.
+      // Frames, isolated upper bands and service fixtures often restart
+      // their UVs away from the real ground and must remain excluded.
+      ${K.tier!=="low"?`if(tileId==1. || tileId==2. || tileId==5. || tileId==7. || tileId==8. ||
+        tileId==11. || tileId==16. || (tileId>=40. && tileId<=42.) ||
+        tileId==52. || tileId==53.)facadeWeatherable=1.;`:""}
       streetMode=0.;streetLight=lampSpill;streetWall=1.-abs(normal.y);
       vec2 grid=vec2(8.,4.);
       float tile=tileId;
@@ -370,6 +377,17 @@ window.KaistDistrictBuildings = function(K) {
       float paneWeather=paneMask*min(.18,.11*paneEdge+.07*paneFoot+
         (streetMode>2.5?.025:0.)*smoothstep(.72,1.,wipe));
       ink=mix(ink,ink*vec3(.82,.85,.87),paneWeather);
+      // Street-facing masonry in both neighbourhoods is rarely clean at
+      // grade. Keep the strongest splash in the first few decimetres and
+      // break the upper edge with faint rain channels. UV height on these
+      // continuous wall classes starts at the surveyed ground line.
+      float wallWeatherMask=facadeWeatherable*(1.-paneMask);
+      float gradeHeight=max(0.,streetUv.y);
+      float groundSplash=1.-smoothstep(.015,.24,gradeHeight);
+      float flowWave=.5+.5*sin(streetUv.x*17.3+sin(streetUv.x*5.1)*2.3);
+      float runoff=smoothstep(.70,.96,flowWave)*(1.-smoothstep(.08,1.55,gradeHeight));
+      float facadeWeather=wallWeatherMask*min(.20,.12*groundSplash+.045*runoff);
+      ink=mix(ink,ink*vec3(.74,.77,.72),facadeWeather);
       diffuseColor.rgb*=ink;`);
     s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`
       outgoingLight+=diffuseColor.rgb*streetLight*shopNight*vec3(.74,.64,.47);
@@ -400,7 +418,7 @@ window.KaistDistrictBuildings = function(K) {
           return normalize(abs(determinant)*surfNorm-slope);
         }`);
       s.fragmentShader=s.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
-        roughnessFactor=mix(baseRoughness,.21+.70*paneWeather,paneMask);`);
+        roughnessFactor=min(1.,mix(baseRoughness,.21+.70*paneWeather,paneMask)+.45*facadeWeather);`);
       s.fragmentShader=s.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
         metalnessFactor=mix(baseMetalness,0.,paneMask);`);
       s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
