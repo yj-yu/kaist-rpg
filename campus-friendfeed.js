@@ -110,6 +110,7 @@
     ON("popupOpen", e => e.ids, e => `오늘 하루, 내 가게 사장이었다. 손님 ${e.guests}명! 도와준 친구 평생 고마워`, e => `Today I ran my own shop for a day. ${e.guests} guests! Forever grateful to the friend who helped`, "☕"),
     ON("knitGift", e => e.ids, e => e.fav ? "목도리 선물 받음. 직접 뜬 거래. 내가 제일 좋아하는 색으로" : "직접 뜬 목도리 선물 받음. 오늘부터 매일 두름", e => e.fav ? "Got a hand-knit scarf as a gift, in my favorite color" : "Got a hand-knit scarf as a gift. Wearing it every day from now on", "🧣"),
     ON("hotpot", e => e.ids, () => "친구가 역전시장에서 장 봐 와서 기숙사 전골 파티. 냄비 바닥까지 먹음", () => "A friend shopped at the station market and we had a dorm hotpot party. Scraped the pot clean", "🍲"),
+    ON("gooseTalk", e => e.step === "done" ? ["goose"] : null, e => `거위말 제자가 생겼다. 상황 ${e.hits}개 통과. 거위들 반응도 좋음`, e => `I have a goose-speak student now. ${e.hits} scenes passed. The geese approve`, "🪿"),
     ON("returnSlip", e => e.step === "done" ? ["returner"] : null, e => `반납함 옆 상자에 쪽지 ${e.hits}장. 오늘은 책 말고 시간도 돌려줬다`, e => `${e.hits} notes on the box by the book drop. Today we returned time, not just books`, "📮"),
     ON("talkRun", e => e.step === "done" ? ["jogger"] : null, e => `오늘 5km ${e.min}분. 처음으로 뛰면서 하고 싶던 얘기를 ${e.talks}개 했다`, e => `5K today in ${e.min} min. For the first time I said ${e.talks} of the things I wanted to say while running`, "👟"),
     ON("menuProphecy", e => e.step === "done" ? ["oracle"] : null, e => `오늘은 내가 예언을 들었다. ${e.hits}개 적중. 수첩에 남의 글씨가 생겼다`, e => `Today someone else prophesied for me. ${e.hits} right. There's new handwriting in my notebook`, "🔮"),

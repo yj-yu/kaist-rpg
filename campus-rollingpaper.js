@@ -17,6 +17,7 @@
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
     friendday: ["우리 기념일 챙겨 준 거, 나 진짜 감동했어.", "I was so touched you remembered our anniversary."],
+    goosetalk: ["거위말 할 줄 아는 사람이 나 말고 생겼어. 이제 거위들이 둘을 같이 불러.", "Someone besides me speaks goose now. The geese call us both."],
     returnslip: ["반납함 열 때마다 이제 혼자가 아니야. 네가 같이 단서를 읽어 줬으니까.", "Every time I open the book drop I'm not alone anymore. You read the clues with me."],
     talkrun: ["새벽에 혼자 뛰어도 이제 네 숨소리가 옆에 있는 것 같아.", "Even running alone at dawn, it feels like your breathing is beside me now."],
     menuprophecy: ["내 수첩에 네 글씨가 있어. 메뉴 볼 때마다 생각나.", "Your handwriting is in my notebook. I think of you every time I check the menu."],
