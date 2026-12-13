@@ -1049,6 +1049,20 @@
   // 글자는 실제 글꼴 너비로 패킹하고 같은 비율로 월드에 배치한다.
   function drawSigns(meshes,signs) {
     const size=1024, font='600 42px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+    // Keep street signs on neighbouring buildings in the same texture.
+    // Interleave the coordinates of 64 m blocks so a page need not span
+    // the full map. Equal cells retain insertion order (layered lettering).
+    function spread(n){
+      n=(n|(n<<4))&0x0f0f;
+      n=(n|(n<<2))&0x3333;
+      return (n|(n<<1))&0x5555;
+    }
+    for(const s of signs){
+      const [x,,z]=s.world(s.x,s.y,s.z);
+      s.cell=spread(128+Math.floor(x/64))+2*spread(128+Math.floor(z/64));
+    }
+    signs.sort((a,b)=>a.cell-b.cell);
+    const clip=new T.Matrix4(),frustum=new T.Frustum();
     let atlas,pen,buf,x,y;
     function reset() {
       atlas=document.createElement("canvas");atlas.width=atlas.height=size;pen=atlas.getContext("2d");
@@ -1058,7 +1072,17 @@
       if(!buf.idx.length) return;
       const map=new T.CanvasTexture(atlas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
       const mesh=new T.Mesh(geometry(buf),new T.MeshBasicMaterial({map, side:T.DoubleSide,alphaTest:.3}));
-      mesh.name="campus-signs";meshes.push(mesh);
+      mesh.name="campus-signs";
+      // Label sheets are often flat, so the bounding sphere can extend
+      // far past a street corner. Test the actual sheet box as well.
+      mesh.geometry.computeBoundingBox();
+      mesh.onBeforeRender=(_renderer,_scene,camera)=>{
+        clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
+        frustum.setFromProjectionMatrix(clip);
+        if(!frustum.intersectsBox(mesh.geometry.boundingBox))mesh.geometry.setDrawRange(0,0);
+      };
+      mesh.onAfterRender=()=>mesh.geometry.setDrawRange(0,Infinity);
+      meshes.push(mesh);
     }
     reset();
     for(const s of signs) {
