@@ -46,7 +46,7 @@ function sampling(job,target,visit){
     const A=(ax-g*X)/(z*w),B=(bx-h*X)/(z*height);
     const C=(ay-g*Y)/(z*w),D=(by-h*Y)/(z*height);
     const largest=(Math.hypot(A+D,B-C)+Math.hypot(A-D,B+C))/2;
-    if(largest>0)visit(i,Math.min(cap,Math.abs(A*D-B*C)/largest));
+    if(largest>0)visit(i,Math.min(cap,Math.abs(A*D-B*C)/largest),X,Y);
   });
 }
 function select(target,sources){
@@ -168,7 +168,7 @@ function run(root,estimate=false,targets=shops(true)){
   });
   return {originalIds:data?.union??null,manualReviewOnly:true,excludeFromVerifiedComparison:true,rows};
 }
-module.exports={run,select,projectFrom,sampling};
+module.exports={run,select,projectFrom,sampling,calibrated};
 if(require.main===module){
   const [mode,root='data/raw']=process.argv.slice(2);
   if(!['--estimate','--recover'].includes(mode))throw Error('Use --estimate or --recover');

@@ -1,0 +1,65 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {execFileSync}=require('node:child_process');
+const {shops,gameView,frameWall}=require('../tools/streetview/cap.js');
+const {pair,entry,roadStations,compare,run}=require('../tools/streetview/overlap.cjs');
+const targets=shops(true);
+const get=id=>targets.find(t=>t.osm===id);
+const shot=t=>{
+  const {pan:bearing,tilt:pitch,fov}=frameWall(t,t.x,t.z);
+  return gameView({...t,bearing,pitch,fov,panoId:'fixture-'+t.osm,file:t.name+'.jpg'});
+};
+function rootFor(t){
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'overlap-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  return root;
+}
+const jpeg=(color,...opts)=>execFileSync('convert',['-size','1280x720','xc:'+color,...opts,'jpeg:-']);
+test('Eoeun upper-wall overlap is distinct from a proposed view of the door',()=>{
+  const target=get(484476107),a=shot(target),b=shot(get(484476110));
+  const sources=[{shot:a},{shot:b}];
+  const p=pair(target,sources);
+  assert.equal(p.count,279);
+  assert.equal(p.rect[1],.6);
+  assert.equal(pair(target,[{shot:a},{shot:{...b,panoId:a.panoId}}]),null);
+  assert.equal(pair(target,[{shot:a},{shot:{...b,x:a.x,z:a.z}}]),null);
+  const stations=roadStations(),original=structuredClone(target);
+  for(const t of [target,get(1531059559),get('99e0ecdc-239d-46f2-9a00-85344c6da5b3')]){
+    const v=entry(t,stations),[l,lo,r,hi]=v.rect;
+    assert(v.excludeFromVerifiedComparison && v.kind==='map-estimate');
+    assert(Math.hypot(t.x-v.x,t.z-v.z)>=2 && v.minDensity>0);
+    assert(lo*t.height<=.30 && hi*t.height>=3.2 && r-l>=.7);
+    assert(stations.some(s=>s.x===v.x && s.z===v.z && s.index===v.index && s.road===v.road));
+  }
+  assert.deepEqual(target,original);
+});
+test('a synthetic patch appears at the right wall cells despite exposure and reversed image y',t=>{
+  const root=rootFor(t),a=path.join(root,'a.jpg'),b=path.join(root,'b.jpg');
+  fs.writeFileSync(a,jpeg('#888888'));
+  fs.writeFileSync(b,jpeg('#555555','-fill','white','-draw','rectangle 100,100 299,249'));
+  const job={corners:[[100,100],[900,100],[900,700],[100,700]],size:[800,600],estimated:{rect:[0,0,1,1]}};
+  const res=compare({width:8,height:6},{a:{job,source:{jpg:a}},b:{job,source:{jpg:b}},count:1600});
+  assert.equal(res.suspectCells,100);
+  assert.deepEqual(res.spans,Array.from({length:10},(_,i)=>[30+i,0,10]));
+});
+test('two independent sources are read only and repeated bytes never pass review',t=>{
+  const root=rootFor(t),targets=[get(484476107),get(484476110)],paths=[];
+  for(const [i,folder] of ['wide','rest'].entries()){
+    const dir=path.join(root,folder),s=shot(targets[i]);
+    fs.mkdirSync(dir);
+    fs.writeFileSync(path.join(dir,'summary.json'),JSON.stringify({shots:[s]}));
+    paths.push(path.join(dir,s.file));
+    fs.writeFileSync(paths[i],jpeg(i?'#aaaabb':'#888899'));
+  }
+  const bytes=paths.map(file=>fs.readFileSync(file));
+  const report=run(root,false,targets);
+  assert(report.manualReviewOnly && report.excludeFromVerifiedComparison);
+  assert.equal(report.originalIds,2);
+  assert.equal(report.rows[0].state,'needs-review');
+  assert.equal(report.rows[0].suspectCells,0);
+  paths.forEach((file,i)=>assert.deepEqual(fs.readFileSync(file),bytes[i]));
+  fs.writeFileSync(paths[1],bytes[0]);
+  assert.equal(run(root,false,targets).rows[0].state,'check-source');
+  assert.equal(run(root,true,targets).rows[0].suspectCells,undefined);
+});
