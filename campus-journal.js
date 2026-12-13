@@ -67,6 +67,7 @@
       const sfcj = K.sundayFC?.state; if (sfcj?.n) out.push(["⚽", L("관평 조기축구", "Gwanpyeong Sunday football"), L(`${sfcj.n}경기 ${sfcj.w}승${sfcj.member ? ", 정식 회원" : ""}`, `${sfcj.n} matches, ${sfcj.w} wins${sfcj.member ? ", full member" : ""}`), null]);
       const fsnj = K.firstSnow?.state; if (fsnj?.n) out.push(["❄️", L("첫눈 약속", "First-snow promise"), L(`${fsnj.n}번`, `${fsnj.n} times`), null]);
       const pkpj = K.pickup?.state; if (pkpj?.fetched) out.push(["🌙", L("막차 놓친 친구 데리러 가기", "Late-night pickups"), L(`${pkpj.fetched}번`, `${pkpj.fetched} times`), null]);
+      const dafj = K.dreamAfter?.state; if (dafj?.cafeN) out.push(["☕", L("친구 카페 단골", "Friend's cafe regular"), L(`${dafj.cafeN}번 들름`, `${dafj.cafeN} visits`), null]);
       const ycdj = K.yearCards?.state; if (ycdj?.total) out.push(["🎍", L("연말 이웃 카드", "Year-end cards"), L(`모두 ${ycdj.total}장`, `${ycdj.total} in all`), null]);
       const csgj = K.citySong?.state; if (csgj?.id) out.push(["🎧", L("친구의 도시 노래", "Friend's city song"), csgj.done ? L(`첫 공연 관객 ${csgj.crowd}명`, `${csgj.crowd} at the first show`) : L(`${csgj.step + 1}/4단계`, `Step ${csgj.step + 1}/4`), null]);
       const frnj = K.friendRun?.state; if (frnj?.id) out.push(["🏃", L("친구의 10km 도전", "Friend's 10K"), frnj.done ? L(`완주 ${frnj.time}분`, `Finished in ${frnj.time} min`) : L(`연습 ${frnj.train.length}/3`, `Practice ${frnj.train.length}/3`), null]);
