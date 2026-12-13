@@ -193,6 +193,25 @@ test('district clipping keeps partial index runs, transforms and the full shadow
       assert.deepEqual(g.drawRange,{start:0,count:Infinity});
     }
   }
+  // The first coarse run straddles the view, but every 8-triangle
+  // slice in it is outside. Only the middle of the second run is visible.
+  const xPositions=[-50,50,-50,50,-50,50, -50,0,50,50,50,-50, 30];
+  const pos=[],index=[];
+  for(const [i,x] of xPositions.entries()){
+    pos.push(x,0,0,x+1,0,0,x,1,0);
+    for(let j=0;j<(i===12?1:8);j++)index.push(3*i,3*i+1,3*i+2);
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setIndex(index);
+  const mesh=new T.Mesh(g);api.clipStreetRuns(mesh,48);
+  for(const [x,start,count] of [[0,56,8],[30,96,1],[17,0,0],[-50,0,96],[50,8,80]]){
+    const camera=new T.OrthographicCamera(-2,2,2,-2,.1,30);
+    camera.position.set(x,0,10);camera.updateMatrixWorld();
+    mesh.onBeforeRender(null,null,camera);
+    assert.deepEqual(g.drawRange,{start:start*3,count:count*3});
+    mesh.onAfterRender();
+    assert.deepEqual(g.drawRange,{start:0,count:Infinity});
+  }
 });
 
 test('a mapped door splits a straight wall without losing its opening on short edges',()=>{

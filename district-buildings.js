@@ -1250,20 +1250,52 @@ window.KaistDistrictBuildings = function(K) {
     const g=mesh.geometry,p=g.attributes.position,idx=g.index.array;
     if(!idx.length)return;
     const v=new T.Vector3(),runs=[],stride=3*triangles;
+    // Refine only at the visible ends. Keep the long runs for skipping
+    // entire blocks. Pack each smaller bound in six floats, no per-frame
+    // allocations or changes to the opaque triangle order.
+    const step=triangles>8 && triangles%8===0?24:stride;
+    const bounds=step<stride?new Float32Array(6*Math.ceil(idx.length/step)):null;
+    const sub=new T.Box3();
     for(let first=0;first<idx.length;first+=stride){
       const box=new T.Box3(),end=Math.min(first+stride,idx.length);
-      for(let i=first;i<end;i++)box.expandByPoint(v.fromBufferAttribute(p,idx[i]));
+      for(let j=first;j<end;j+=step){
+        sub.makeEmpty();
+        const last=Math.min(end,j+step);
+        for(let i=j;i<last;i++)sub.expandByPoint(v.fromBufferAttribute(p,idx[i]));
+        box.union(sub);
+        if(bounds){
+          const slot=6*j/step;
+          sub.expandByScalar(.025);
+          sub.min.toArray(bounds,slot);
+          sub.max.toArray(bounds,slot+3);
+        }
+      }
       runs.push(box.expandByScalar(.025));
+    }
+    function visible(first){
+      const slot=6*first/step;
+      sub.min.fromArray(bounds,slot);
+      sub.max.fromArray(bounds,slot+3);
+      return frustum.intersectsBox(sub);
+    }
+    function firstVisible(from,stop,dir){
+      for(let run=from;run!==stop;run+=dir){
+        if(!frustum.intersectsBox(runs[run]))continue;
+        const lo=run*stride,hi=Math.min(idx.length,(run+1)*stride);
+        const first=dir>0?lo:Math.floor((hi-1)/step)*step;
+        if(!bounds)return first;
+        // Even a coarse box crossing the frustum can be fully empty.
+        for(let j=first;j>=lo && j<hi;j+=dir*step)if(visible(j))return j;
+      }
+      return -1;
     }
     mesh.onBeforeRender=(_renderer,_scene,camera)=>{
       clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
       frustum.setFromProjectionMatrix(clip);
-      let left=0,right=runs.length-1;
-      while(left<=right && !frustum.intersectsBox(runs[left]))left++;
-      if(left>right){g.setDrawRange(0,0);return;}
-      while(right>left && !frustum.intersectsBox(runs[right]))right--;
-      const start=left*stride;
-      g.setDrawRange(start,Math.min(idx.length,(right+1)*stride)-start);
+      const start=firstVisible(0,runs.length,1);
+      if(start<0){g.setDrawRange(0,0);return;}
+      const last=firstVisible(runs.length-1,Math.floor(start/stride)-1,-1);
+      g.setDrawRange(start,Math.min(idx.length,last+step)-start);
     };
     mesh.onAfterRender=()=>g.setDrawRange(0,Infinity);
   }
