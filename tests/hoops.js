@@ -30,7 +30,8 @@ module.exports = async ({ browser, base, out }) => {
   }
   function KRPG_READ(r) { return { tight: "drive", sag: "shoot", help: "pass" }[r]; }
   await page.waitForTimeout(200);
-  const b = await page.evaluate(id => ({ p1: KRPG.bonds.score(id), again: KRPG.hoops.start(), txt: document.querySelector("#hoops").innerText, st: KRPG.hoops.state }), a.id);
+  const b = await page.evaluate(id => ({ p1: KRPG.bonds.score(id), again: KRPG.hoops.start(), txt: document.querySelector("#hoops").innerText, st: KRPG.hoops.state, rm: KRPG.remarkHooks.map(f => { try { return f(id); } catch (e) { return null; } }).filter(Boolean).join("|") }), a.id);
+  if (!/슛/.test(b.rm)) throw Error("remark " + b.rm);
   if (!ev || !ev.win || ev.us < 7 || ev.mates[0] !== a.id || b.p1 - a.p0 < 3 || b.again !== null || !/이겼다/.test(b.txt) || b.st.wins !== 1) throw Error("game " + JSON.stringify({ ev, b, a }));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true, courts: a.courts, score: ev.us + ":" + ev.them };

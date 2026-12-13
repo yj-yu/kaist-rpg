@@ -223,3 +223,9 @@
     id => { const B = K.baekiljang, p = B?.state?.poems?.slice(-1)[0], t = K.clock?.day ?? 0; if (!p || p.day == null || t - p.day > 20 || (K.bonds?.level?.(id) || 0) < 1) return null; const ln = B.LINES[p.lines[3]]; if (!ln) return null; return L(`네 시 마지막 줄 있잖아, '${ln[0]}'. 그거 자꾸 생각나.`, `That last line of your poem, "${ln[1]}". I keep thinking about it.`); }
   );
 })(window.KRPG);
+// 같이 농구 뛴 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const h = K.hoops?.state?.last; if (!h || !h.mates?.includes(id) || day() - h.day > 5) return null; return h.win ? L("그날 농구 마지막 슛 기억나? 아직도 손끝에 감이 남아 있어.", "Remember that last shot at the court? I can still feel it in my fingertips.") : L("농구 진 거 아직 분해. 이번 주에 한 판 더 하자.", "Still salty about that basketball loss. One more game this week."); }
+  );
+})(window.KRPG);
