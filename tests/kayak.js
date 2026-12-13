@@ -26,7 +26,8 @@ module.exports = async ({ browser, base, out }) => {
     if (i === 8) await page.screenshot({ path: `${out}/kayak.png` });
   }
   await page.waitForTimeout(200);
-  const b = await page.evaluate(id => ({ p1: KRPG.bonds.score(id), w1: KRPG.wallet.balance(), txt: document.querySelector("#kayak").innerText, again: KRPG.kayak.start(), clean: KRPG.kayak.state.clean }), a.id);
+  const b = await page.evaluate(id => ({ p1: KRPG.bonds.score(id), w1: KRPG.wallet.balance(), txt: document.querySelector("#kayak").innerText, again: KRPG.kayak.start(), clean: KRPG.kayak.state.clean, rm: KRPG.remarkHooks.map(f => { try { return f(id); } catch (e) { return null; } }).filter(Boolean).join("|") }), a.id);
+  if (!/바위/.test(b.rm)) throw Error("remark " + b.rm);
   if (!ev || ev.hits !== 0 || ev.mate !== a.id || b.p1 - a.p0 < 3 || a.w0 - b.w1 !== 10000 || b.again !== null || b.clean !== 1 || !/물 한 방울/.test(b.txt)) throw Error("ride " + JSON.stringify({ ev, b, a }));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true, rocks: ok.rocks, push: ok.push };

@@ -229,3 +229,9 @@
     id => { const h = K.hoops?.state?.last; if (!h || !h.mates?.includes(id) || day() - h.day > 5) return null; return h.win ? L("그날 농구 마지막 슛 기억나? 아직도 손끝에 감이 남아 있어.", "Remember that last shot at the court? I can still feel it in my fingertips.") : L("농구 진 거 아직 분해. 이번 주에 한 판 더 하자.", "Still salty about that basketball loss. One more game this week."); }
   );
 })(window.KRPG);
+// 2인승 카약 같이 탄 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const k = K.kayak?.state?.last; if (!k || k.mate !== id || day() - k.day > 5) return null; return k.hits ? L("카약 타고 젖은 운동화 아직도 안 말랐어. 다음엔 내가 뒷자리 할게.", "My sneakers from the kayak still aren't dry. I'll take the back seat next time.") : L("카약에서 우리 노 젓는 박자 딱 맞았지? 바위 하나도 안 박았잖아.", "Our paddling was perfectly in sync, right? Not one rock."); }
+  );
+})(window.KRPG);
