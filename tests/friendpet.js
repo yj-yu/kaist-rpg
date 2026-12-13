@@ -26,6 +26,14 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForFunction(() => KRPG.friendPet.state.news >= 1, null, { timeout: 15000 });
   const r2 = await page.evaluate(() => KRPG.friendFeed.list().filter(p => p.id === "ta").map(p => p.ko || p.t || JSON.stringify(p)));
   if (!r2.length) throw Error("no news");
+  const toy = { calm: "brush", play: "string", shy: "box" }[r0.want];
+  await page.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.friendPet.open(); });
+  await page.waitForFunction(t => document.querySelector(`#friendpet button[data-toy="${t}"]`), toy, { timeout: 8000 });
+  const b3 = await page.evaluate(() => KRPG.bonds.score("ta"));
+  await page.evaluate(t => document.querySelector(`#friendpet button[data-toy="${t}"]`).click(), toy);
+  await page.waitForFunction(() => document.getElementById("friendpet-visit"), null, { timeout: 8000 });
+  const r3 = await page.evaluate(() => ({ b: KRPG.bonds.score("ta"), s: KRPG.friendPet.state, again: KRPG.friendPet.visit("box") }));
+  if (r3.s.warm !== 1 || r3.b - b3 < 3 || r3.again !== null) throw Error("visit " + JSON.stringify(r3));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };

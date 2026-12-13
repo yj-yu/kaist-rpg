@@ -3,7 +3,8 @@
    - 고양이 셋(조용한 아이, 장난꾸러기, 겁 많은 아이). 친구 성격(id로 정함, 집순이, 활동파, 걱정 많은 편)에 맞는 고양이가 있다. 친구가 성격을 한마디로 내비친다.
      맞으면 친구 +7, 아니면 +5(그래도 정든다). 이름은 셋 가운데 고른다.
    - 입양 뒤엔 그 친구가 이레쯤마다 친구 스토리에 고양이 소식을 올린다(여덟 가지 돌아가며). 가방에 고양이 사진.
-   이벤트 petAsk {id}, petAdopt {id, cat, name, match}
+   - 입양 뒤 이레에 한 번, 친구 집 동네(K.homeDinner.home) 17~21시에 고양이를 보러 간다. 고양이 성격에 맞는 놀이(빗질, 낚싯대, 상자)면 +3, 아니면 +1. 세 번 맞히면 무릎에서 잠든다.
+   이벤트 petAsk {id}, petAdopt {id, cat, name, match}, petVisit {id, toy, liked, warm}
    API: KRPG.friendPet = {open(), ask(id), adopt(cat, name), cur, state}  저장 "kaist.friendpet.v1"  끄기 ?friendpet=0, 시험 ?petany=1 */
 (() => {
   "use strict";
@@ -29,7 +30,8 @@
     ["{n}, 창밖 새 보면서 이상한 소리 냄. 채터링이래", "{n} makes weird sounds at birds outside. It's called chattering"],
     ["{n} 데려온 지 벌써 두 달. 그날 같이 가 준 친구한테 아직도 고마움", "Met {n} thanks to the friend who came with me to adopt. Thank you"]
   ];
-  let S = { cur: null, id: null, cat: null, name: null, day: -1, news: 0, lastNews: -99 };
+  const TOYS = { brush: ["🪮", ["빗질해 주기", "Brush it"], "calm"], string: ["🧶", ["낚싯대 장난감 흔들기", "Wave the wand toy"], "play"], box: ["📦", ["빈 상자 놓아 주기", "Set out an empty box"], "shy"] };
+  let S = { cur: null, id: null, cat: null, name: null, day: -1, news: 0, lastNews: -99, visit: -99, warm: 0, visits: 0 };
   try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = Object.assign(S, o); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
@@ -64,6 +66,19 @@
       K.emit("petAdopt", { id: c.id, cat, name: ni, match });
       return { match, name };
     }
+    const homeOf = () => K.homeDinner?.home?.(S.id) || PLACE;
+    const nearHome = () => { if (ANY) return true; const q = (K.transit?.places?.() || []).find(p => p.id === homeOf()), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
+    const visitOpen = () => !!S.id && d() - S.visit >= 7 && (ANY || (h() >= 17 && h() < 21));
+    function visit(toy) {
+      if (!visitOpen() || !nearHome() || !TOYS[toy]) return null;
+      const liked = TOYS[toy][2] === S.cat;
+      S.visit = d(); S.visits++; if (liked) S.warm++; save();
+      K.bonds?.add?.(S.id, liked ? 3 : 1, "friendpet");
+      K.life?.add?.("fun", 12); K.clock?.advance?.(60);
+      K.rpg?.addXP?.(15, L("친구 고양이 보러 가기", "Visiting a friend's cat"));
+      K.emit("petVisit", { id: S.id, toy, liked, warm: S.warm });
+      return { liked, warm: S.warm };
+    }
     let lastT = -1;
     K.onFrame?.(() => {
       const t = d(); if (t === lastT) return; lastT = t;
@@ -81,6 +96,11 @@
     });
 
     (K.goalHooks = K.goalHooks || []).push(() => {
+      if (!S.id || d() - S.visit < 7) return null;
+      const q = (K.transit?.places?.() || []).find(p => p.id === homeOf()), pn = K.transit?.nameOf?.(homeOf()) || homeOf();
+      return { ic: "🧶", color: "#f4acb7", t: L(`${P(NAMES[S.name])} 보러 가기`, `Visit ${P(NAMES[S.name])}`), m: L(`${nm(S.id)}의 집, ${pn} 17~21시`, `${nm(S.id)}'s place, ${pn} 17:00-21:00`), x: q?.x, z: q?.z, place: pn, later: true };
+    });
+    (K.goalHooks = K.goalHooks || []).push(() => {
       const c = S.cur; if (!c) return null;
       const q = (K.transit?.places?.() || []).find(p => p.id === PLACE);
       return { ic: "🐈", color: "#f4acb7", t: L(`${nm(c.id)}, 고양이 입양 같이 가기`, `Adopt a cat with ${nm(c.id)}`), m: L(`${pname()} 고양이 쉼터, 주말 10~17시`, `Cat shelter in ${pname()}, weekends 10:00-17:00`), x: q?.x, z: q?.z, place: pname(), later: !openNow() };
@@ -91,7 +111,13 @@
       if (!dialog) { dialog = el("dialog", "album"); dialog.id = "friendpet"; document.body.append(dialog); }
       const parts = [el("h2", null, L("🐈 고양이 쉼터", "🐈 Cat shelter"))], c = S.cur;
       if (last) parts.push(last);
-      else if (S.id) parts.push(el("p", null, L(`${nm(S.id)}의 고양이 ${P(NAMES[S.name])}, 잘 지내요. 소식은 친구 스토리에 올라와요.`, `${P(NAMES[S.name])} at ${nm(S.id)}'s place is doing well. Updates show up in Stories.`)));
+      else if (S.id) {
+        parts.push(el("p", null, L(`${nm(S.id)}의 고양이 ${P(NAMES[S.name])}, 잘 지내요. 소식은 친구 스토리에 올라와요. 친해진 정도 ${"🐾".repeat(S.warm) || "-"}`, `${P(NAMES[S.name])} at ${nm(S.id)}'s place is doing well. Updates show up in Stories. Bond ${"🐾".repeat(S.warm) || "-"}`)));
+        if (visitOpen() && nearHome()) {
+          parts.push(el("p", "say", `${CATS[S.cat][0]} ${P(CATS[S.cat][2])}`), el("p", "sub", L("뭘 해 줄까?", "What will you do?")));
+          for (const k of Object.keys(TOYS)) { const t = TOYS[k]; const b = btn(`${t[0]} ${P(t[1])}`, () => { const r = visit(k); if (!r) return; const p = el("div"); p.id = "friendpet-visit"; p.append(el("p", "say", r.liked ? L(`${P(NAMES[S.name])}, 신나서 골골송을 부른다.`, `${P(NAMES[S.name])} purrs happily.`) : L(`${P(NAMES[S.name])}, 시큰둥하게 하품만 한다.`, `${P(NAMES[S.name])} just yawns, unimpressed.`))); if (r.liked && r.warm === 3) p.append(el("p", "sub", L("🐾 처음으로 내 무릎에 올라와 잠들었다.", "🐾 It climbed onto my lap and fell asleep for the first time."))); open(p); }); b.dataset.toy = k; b.style.cssText += ";display:block;margin:4px 0;text-align:left"; parts.push(b); }
+        } else if (d() - S.visit >= 7) parts.push(el("p", "sub", L(`보러 가려면 ${nm(S.id)}의 집 동네에서 17~21시에 열어요.`, `To visit, open this near ${nm(S.id)}'s place, 17:00-21:00.`)));
+      }
       else if (!c) parts.push(el("p", null, L("친한 친구가 고양이를 입양하고 싶어 하면 여기서 같이 골라요.", "When a close friend wants to adopt a cat, help them choose here.")));
       else if (!openNow() || !near()) parts.push(el("p", null, L(`${pname()} 고양이 쉼터, 토, 일요일 10~17시에 열어요.`, `Open this at the cat shelter in ${pname()}, Saturdays and Sundays 10:00-17:00.`)));
       else {
@@ -108,6 +134,6 @@
       const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
       dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
     }
-    K.friendPet = { open, ask, adopt, typeOf, CATS, NAMES, get cur() { return S.cur; }, get state() { return S; } };
+    K.friendPet = { open, ask, adopt, visit, TOYS, typeOf, CATS, NAMES, get cur() { return S.cur; }, get state() { return S; } };
   });
 })();
