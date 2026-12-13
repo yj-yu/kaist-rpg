@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["hoops", ["hoops"], () => true, ["저녁에 농구장에서 모르는 사람들이랑 농구 했어", "Played pickup basketball with strangers in the evening"], ["\"발목 조심해라. 파스는 있니?\"", "\"Mind your ankles. Do you have pain patches?\""]],
     ["print", ["printRush"], e => e?.step === "done" && !e.late, ["과제 마감 직전에 프린터 고쳐서 냈어", "Fixed a printer and handed in an assignment just in time"], ["\"그러게 전날 미리 해 두라니까. 그래도 냈으니 됐다.\"", "\"Do it the night before, I keep saying. Still, you made it.\""]],
     ["poem", ["baekiljang"], () => true, ["수목원 백일장에 나가서 시 썼어", "Entered the arboretum writing contest with a poem"], ["\"우리 애가 시를? 그거 사진 찍어서 보내 봐.\"", "\"You wrote a poem? Take a picture and send it to me.\""]],
     ["gyeryong", ["gyeryong"], () => true, ["주말에 계룡산 단풍 보러 갔다 왔어", "Went up Gyeryongsan for the fall colors this weekend"], ["\"동학사 쪽? 거기 도토리묵 맛있는데. 무릎 조심하고.\"", "\"Donghaksa side? Their acorn jelly is good. Mind your knees.\""]],
