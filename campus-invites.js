@@ -31,6 +31,7 @@
     stars: ["🔭", ["천문대", "the observatory"], ["오늘 밤 맑대. 신성동 천문대 가서 망원경 보자", "Clear skies tonight. Let's hit the Sinseong observatory telescopes"], ["어제 본 거 아직도 눈에 선해. 우주 넓다", "Still seeing it when I close my eyes. Space is big"], "doryong-sinseong"],
     taste: ["🍲", ["대전 맛집", "a Daejeon eatery"], ["오늘 대전 맛집 하나 도장 깨러 가자. 배 비워 와", "Let's knock out one Daejeon taste stamp today. Come hungry"], ["거기 또 가고 싶다. 국물 생각난다", "I want to go back. Still thinking about that broth"], "station-market"],
     skate: ["⛸️", ["빙상장", "the ice rink"], ["탄방 빙상장 갈래? 나 넘어지면 꼭 잡아 줘", "Ice rink in Tanbang? Promise you'll catch me if I fall"], ["엉덩이는 아픈데 또 가고 싶어", "My backside hurts, but I want to go again"], "dunsan-tanbang"],
+    roots: ["🌳", ["뿌리공원", "Ppuri Park"], ["뿌리공원 갈래? 서로 성씨 비석 누가 먼저 찾나 내기", "Ppuri Park? Race to find each other's surname stones"], ["다음엔 우리 엄마 쪽 성씨도 찾아보자", "Next time let's find my mom's side's name too"], "junggu-south"],
     zoo: ["🦒", ["동물원", "the zoo"], ["보문산 아래 동물원 갈래? 기린 먹이 주는 시간 맞춰서", "Zoo below Bomunsan? Let's time it for giraffe feeding"], ["다음엔 내가 좋아하는 코스로 짜 볼게", "Next time I'll plan the route around what I like"], "junggu-south"],
     climb: ["🧗", ["클라이밍", "climbing"], ["관평 클라이밍장 가자. 베타 알려 줄게", "Climbing gym in Gwanpyeong? I'll give you beta"], ["팔이 아직 후들거려. 다음엔 한 등급 위로", "My arms are still shaking. One grade up next time"], "gwanpyeong-jeonmin"],
     bath: ["♨️", ["목욕탕", "the bathhouse"], ["송촌 목욕탕 가서 등 밀어 줄래? 바나나우유 내가 살게", "Bathhouse in Songchon? Scrub my back and the banana milk's on me"], ["다음엔 사우나 오래 버티기 내기하자", "Next time, sauna endurance contest"], "daedeok-songchon"],
@@ -72,6 +73,7 @@
       if (K.arboretum && x >= 9 && x < 16 && (K.arboretum.blooming?.() || []).length) out.push("arbo");
       if (K.football && x >= 9 && x < 18 && (wd() === 0 || wd() === 6) && (K.clock?.calendar?.month ?? 5) >= 3 && (K.clock?.calendar?.month ?? 5) <= 11) out.push("soccer");
       if (K.skating && x >= 10 && x < 18) out.push("skate");
+      if (K.rootPark && x >= 10 && x < 16 && K.rootPark.state.sur && K.rootPark.state.day !== d()) out.push("roots");
       if (K.zooDay && x >= 10 && x < 16 && K.zooDay.state.day !== d()) out.push("zoo");
       if (K.climbing && x >= 12 && x < 21 && K.climbing.state.day !== d()) out.push("climb");
       if (K.bathHouse && x >= 6 && x < 18 && K.bathHouse.state.day !== d()) out.push("bath");
@@ -127,6 +129,7 @@
     K.on("billiards", e => { if (e?.mate) done("cue", [e.mate]); });
     K.on("comicCafe", e => { if (e?.mate) done("comic", [e.mate]); });
     K.on("badminton", e => { if (e?.mate) done("shuttle", [e.mate]); });
+    K.on("rootPark", e => { if (e?.friend) done("roots", [e.friend]); });
     K.on("zooDay", e => { if (e?.step === "done") done("zoo", [e.mate]); });
     K.on("climb", e => done("climb", [e?.mate]));
     K.on("bathHouse", e => done("bath", [e?.mate]));

@@ -154,6 +154,7 @@
     ["citytour", "u", ["대전 해설사 지망생", "Aspiring Daejeon Guide"], ["시티투어 도장 여섯 곳 다 모으기", "Collect all six City Tour stamps"], "tourStamps", 6],
     ["wedding", "u", ["눈치 백단 하객", "Model Wedding Guest"], ["친구 사촌 결혼식에서 옷부터 마지막 한마디까지 다 잘 고르기", "Get everything right at a friend's cousin's wedding, from outfit to the last word"], "weddingPerfect", 1],
     ["nextdoor", "u", ["좋은 이웃", "Good Neighbor"], ["옆방 다온의 곡이 입선하도록 곁에 있어 주기", "Stand by Daon next door until their piece places"], "nextDoorWin", 1],
+    ["rootpark", "u", ["뿌리 찾는 사람", "Root Seeker"], ["뿌리공원에서 친구 셋과 성씨 비석 찾기", "Find surname stones with three friends at Ppuri Park"], "rootFriends", 3],
     ["fogpen", "u", ["창문 펜팔", "Window Pen Pal"], ["버스 창 김서림 낙서에 모르는 사람의 답 다섯 받기", "Get five replies from strangers on your foggy bus window doodles"], "fogReply", 5],
     ["misread3", "u", ["눈치 빠른 친구", "Reads the Room"], ["친구와의 오해를 세 번 풀기", "Clear up three misunderstandings with friends"], "misreadOk", 3],
     ["podcast10", "u", ["동네 방송인", "Local Broadcaster"], ["팟캐스트 10화까지 녹음하기", "Record 10 podcast episodes"], "podcastEp", 10],
@@ -461,6 +462,7 @@
     K.on("satPass", () => bump("satPass"));
     K.on("ledgerWeek", e => setMax("ledgerStreak", e?.best || 0));
     K.on("balance", e => { if (e?.unanimous) bump("balUnan"); });
+    K.on("rootPark", e => { if (e?.friend) setMax("rootFriends", Object.keys(K.rootPark?.state?.with || {}).length); });
     K.on("fogDoodle", e => { if (e?.act === "reply") bump("fogReply"); });
     K.on("misread", e => { if (e?.ok) bump("misreadOk"); });
     K.on("podcast", e => { if (e?.ep) setMax("podcastEp", e.ep); });

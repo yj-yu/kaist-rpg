@@ -108,6 +108,7 @@
     on("bikeFix", e => e.n === 1 ? ["🔧", "자전거 수리 동아리방에서 처음으로 남의 자전거를 고쳤다. 증상만 듣고 맞혔다.", "Fixed someone else's bike for the first time at the repair club. Diagnosed it from the symptoms alone."] : null);
     on("ledgerWeek", e => e.under && e.streak === 4 ? ["📒", "가계부 예산을 네 주 내리 지켰다. 통장이 처음으로 숨을 쉰다.", "Stayed under budget four weeks straight. My bank account can finally breathe."] : null);
     on("balance", e => e.streak === 7 ? ["🆚", "단톡방 밸런스 게임을 이레 내리 풀었다. 민트초코 논쟁은 아직 안 끝났다.", "Answered the group chat balance game seven days straight. The mint chocolate debate rages on."] : null);
+    on("rootPark", e => e.friend ? ["🌳", `뿌리공원에서 친구와 서로의 성씨 비석을 찾았다. 길 ${e.trips}개를 걸었다.`, `Found each other's surname stones at Ppuri Park. Walked ${e.trips} paths.`] : null);
     on("fogDoodle", e => e.act === "reply" && e.replies === 1 ? ["🌫️", "버스 창에 그려 둔 낙서 옆에 누가 답을 그려 놓았다. 얼굴도 모르는 사람이랑 대화한 기분.", "Someone answered the doodle I left on the bus window. Like talking with a stranger I'll never see."] : null);
     on("misread", e => e.ok ? ["🫶", "친구가 서운해한 걸 알아채고 풀었다. 말 안 해도 아는 사이는 없고, 물어보는 사이만 있다.", "Noticed a friend was hurt and made it right. Nobody just knows; you have to ask."] : null);
     on("podcast", e => e.ep === 1 ? ["🎙️", "친구와 둘이 팟캐스트 1화를 올렸다. 청취자는 아직 우리 둘의 룸메이트뿐.", "Uploaded episode 1 of our podcast. So far the only listeners are our roommates."] : e.ep === 10 ? ["📻", `팟캐스트 10화. 청취자가 ${e.listeners}명이 됐다.`, `Podcast episode 10. ${e.listeners} listeners now.`] : null);

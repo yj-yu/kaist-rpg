@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    rootpark: { ev: "rootPark", pts: 1, ic: "🌳", n: ["뿌리공원", "Ppuri Park"] },
     fogdoodle: { ev: "fogDoodle", ok: e => e?.act === "reply", pts: 1, ic: "🌫️", n: ["김서림 낙서 답장", "Foggy window reply"] },
     misread: { ev: "misread", ok: e => e?.ok, pts: 2, ic: "🥶", n: ["오해 풀기", "Cleared the air"] },
     podcast: { ev: "podcast", pts: 2, ic: "🎙️", n: ["팟캐스트 녹음", "Podcast episode"] },
