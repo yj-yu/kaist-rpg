@@ -173,6 +173,7 @@
     ["momgift", "u", ["엄마 마음 읽는 자식", "Reads Mom's Mind"], ["엄마 생일 선물로 4점 받기", "Score 4 points with Mom's birthday gift"], "momBest", 4],
     ["interview", "u", ["학보 단골 취재원", "Campus Weekly Regular"], ["학보에 기사 세 번 실리기", "Appear in the campus paper three times"], "articles", 3],
     ["juniorday", "u", ["객석의 선배", "Sunbae in the Audience"], ["후배 셋의 큰날에 꼭 맞는 응원하기", "Cheer three juniors on their big days in just the right way"], "juniorBest", 3],
+    ["wakecall", "u", ["인간 알람", "Human Alarm Clock"], ["시험날 아침 친구를 딱 맞게 다섯 번 깨우기", "Wake a friend right on time five exam mornings"], "wakeOk", 5],
     ["bookpass", "u", ["밑줄 친 선배", "The Sunbae Who Underlines"], ["후배에게 맞는 책 다섯 권 물려주기", "Pass five books to the juniors who need them"], "bookPassN", 5],
     ["babyak", "u", ["밥 잘 사 주는 선배", "The Sunbae Who Feeds Us"], ["밥약 후배 셋과 끝까지 친해지기", "Get fully close with three freshmen over meals"], "babyakClose", 3],
     ["siblingtutor", "u", ["집안 과외 선생", "Family Tutor"], ["동생 모의고사 수학 2등급 만들기", "Get your sibling to grade 2 in mock exam math"], "siblingTop", 1],
@@ -497,6 +498,7 @@
     K.on("momBirthday", e => setMax("momBest", e?.score || 0));
     K.on("article", e => setMax("articles", e?.n || 0));
     K.on("juniorDay", e => { if (e?.best) bump("juniorBest"); });
+    K.on("wakeCall", e => e?.ok && setMax("wakeOk", K.wakeCall?.state?.ok || 0));
     K.on("bookPass", e => e?.ok && setMax("bookPassN", K.booksDown?.state?.n || 0));
     K.on("babyak", () => setMax("babyakClose", Object.values(K.babyak?.state?.lv || {}).filter(v => v >= 3).length));
     K.on("siblingMock", e => { if (e?.grade <= 2) setMax("siblingTop", 1); });

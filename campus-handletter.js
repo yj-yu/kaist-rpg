@@ -73,6 +73,7 @@
     summer: ["🍉", ["열대야에 옥상에서 수박 씨 뱉던 밤, 여름 하면 그게 제일 먼저 떠올라.", "That tropical night spitting watermelon seeds on the roof. It's the first thing I think of when I think of summer."]],
     peaks: ["🏔️", ["리본 색 헷갈려서 같이 20분 헤맨 산길, 그것도 좋았어.", "That trail where we mixed up the ribbon colors and wandered for twenty minutes. Even that was good."]],
     typhoon: ["🌀", ["태풍 밤 손전등 넷으로 천장에 별 만들던 거, 그게 제일 예뻤어.", "Four flashlights making stars on the ceiling that typhoon night. Prettiest thing."]],
+    wakecall: ["📞", ["시험날 아침 전화로 깨워 준 거, 그날 시험 네 덕에 봤어.", "That exam-morning wake-up call. I only made it because of you."]],
     sejong: ["🚌", ["세종 BRT 창가에서 네가 졸던 거, 사진 아직 있어.", "I still have the photo of you dozing by the BRT window to Sejong."]],
     yearparty: ["🥂", ["송년회에서 받은 올해의 상장, 냉장고에 붙여 놨어.", "The award you gave me at the year-end party is on my fridge."]],
     jangtae: ["🌲", ["장태산 출렁다리에서 발 맞춰 하나, 둘 세던 거, 그거 은근히 오래 기억나.", "Counting one, two in step on the Jangtaesan bridge. That one stuck with me."]],

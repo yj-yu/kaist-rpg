@@ -58,6 +58,7 @@
     podcast: ["우리 팟캐스트 청취자 1번은 사실 우리 엄마야. 그래도 계속하자.", "Our podcast's first listener is actually my mom. Let's keep going anyway."],
     plant: ["네가 준 화분 아직 살아 있어. 나 원래 화분 다 죽이는 사람인데.", "The plant you gave me is still alive. I usually kill every plant."],
     summer: ["열대야에 갑천 둑에 누워 한 이야기, 아직 아무한테도 안 했어.", "What we talked about lying on the Gapcheon bank that hot night. I haven't told anyone."],
+    wakecall: ["시험날 아침에 깨워 줘서 고마워. 그 목소리가 알람보다 셌어.", "Thanks for the exam-morning call. Your voice beat any alarm."],
     sejong: ["세종 옥상정원 해설 시간 맞춘 거 네 계획 덕분이야.", "We made the rooftop garden walk because of your plan."],
     yearparty: ["송년회 총무 고생했어. 상장 문구 네가 다 쓴 거 알아.", "Thanks for hosting the year-end party. I know you wrote every award yourself."],
     jangtae: ["장태산 숲에서 김밥 바꿔 먹은 거, 그리고 출렁다리. 너랑 가서 좋았어.", "Swapping gimbap in the Jangtaesan forest, and that bridge. Glad it was with you."],

@@ -108,6 +108,7 @@
     momgift: { ev: "momBirthday", ok: e => e?.score >= 2, pts: 2, ic: "🎂", n: ["엄마 생일", "Mom's birthday"] },
     interview: { ev: "interview", pts: 2, ic: "📰", n: ["학보 인터뷰", "Newspaper interview"] },
     juniorday: { ev: "juniorDay", ok: e => !e?.missed, pts: 2, ic: "🎟️", n: ["후배의 날", "A junior's big day"] },
+    wakeCall: { ev: "wakeCall", ok: e => e?.ok, pts: 1, ic: "📞", n: ["모닝콜", "Wake-up calls"] },
     bookPass: { ev: "bookPass", ok: e => e?.ok, pts: 1, ic: "📚", n: ["책 물려주기", "Books passed down"] },
     babyak: { ev: "babyak", ok: e => e?.score >= 2, pts: 1, ic: "🍚", n: ["밥약", "Sunbae meals"] },
     siblingtutor: { ev: "siblingTutor", ok: e => e?.ok, pts: 1, ic: "✏️", n: ["동생 숙제", "Sibling's homework"] },
