@@ -161,7 +161,11 @@
         const sill=y+3.2*(162.72-125)/151.9;
         panel(a,end,sill-.065,sill+.018,.218,[14,122,160,125],.105);
         panel(a,end,y+2.183,y+2.244,.159,[14,56,160,60],.105);
-        if(f===0 && j===2)panel(a+.98,b-1.06,y+.82,y+2.09,.122,tile(6));
+        // Aluminium meeting stile at x=47. Keep the lower privacy
+        // sheet at the last bay in front of this frame.
+        const stile=a+(b-a)*(47-12.584)/183.456;
+        panel(stile-.036,stile+.036,sill+.018,y+2.183,.15,[45,62,49,121],.105);
+        if(f===0 && j===2)panel(a+.98,b-1.06,y+.82,y+2.09,.162,tile(6));
       }
       const unit=(w-split)/3;
       for(let j=0;j<3;j++){
@@ -172,11 +176,21 @@
         const [l,r,bottom,offset]=j===1?[261,378,151,202]:[437,525,183,402];
         const u=px=>a+unit*(px-offset)/196;
         const h=y+3.2*(198-bottom)/196;
+        // The two bays have different dark metal jambs. Sample their
+        // own edges, continuing the sill up both sides of the opening.
+        const top=j===1?55:73,head=y+3.2*(198-top)/196;
+        for(const px of [l+2,r-2])
+          panel(u(px)-.039,u(px)+.039,h+.025,head,d+.057,[px-2,top,px+2,bottom-3],d);
+        panel(u(l),u(r),head,head+.058,d+.074,[l,top-2,r,top+2],d);
         panel(u(l),u(r),h-.07,h+.025,d+.128,[l,bottom-3,r,bottom],d);
       }
     }
     for(let j=0;j<6;j++)panel(j*w/6,(j+1)*w/6,13.6,14.4,.08,tile(4));
     panel(split-.14,split+.14,4,14.4,.26,tile(4,.1,.2,.22,.96),0);
+    // Return the projecting sign to the stone pier. Previously both
+    // the bracket gap and the space behind the back face were open.
+    for(const y of [2.76,4.93])
+      panel(w*.522,w*.54,y,y+.076,.37,tile(4,.08,.4,.24,.47),.035);
     panel(w*.514,w*.533,2.52,5.25,.49,tile(5),.33);
     panel(w*.519,w*.535,1.9,2.25,.16,tile(7),.04);
     for(const [a,b] of [[.57,.67],[.83,.895]])panel(a*w,b*w,.28,2.64,.012,tile(3));
