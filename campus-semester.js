@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    bigfish: { ev: "bigFish", pts: 2, ic: "🐟", n: ["갑천 큰 놈", "The big one"] },
     blend: { ev: "blend", pts: 2, ic: "☕", n: ["내 이름 블렌드", "My own blend"] },
     thirdstep: { ev: "thirdStep", pts: 3, ic: "🎸", n: ["세 번째 계단", "Third Step"] },
     haramtour: { ev: "haramTour", pts: 3, ic: "🐣", n: ["하람의 첫 안내", "Haram's first tour"] },

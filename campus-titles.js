@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["bigfish1", "u", ["갑천의 뜰채", "The Gapcheon Net"], ["낚시 선배와 갑천 대물 잉어 건지기", "Land a big Gapcheon carp with the angler"], "bigFish", 1],
     ["blend1", "u", ["이름 붙은 원두", "A Blend in My Name"], ["바리스타 선배와 내 이름 블렌드 만들기", "Make a blend in your name with the barista senior"], "blendMade", 1],
     ["third1", "u", ["세 번째 계단의 주인", "Owner of the Third Step"], ["통기타 선배의 새 곡 첫 무대를 세 번째 계단에서 듣기", "Hear the guitar senior's premiere from the third step"], "thirdSeat", 1],
     ["haram1", "u", ["선배의 선배", "Senior's Senior"], ["하람의 첫 캠퍼스 안내를 지켜보기", "Watch Haram lead a campus tour for the first time"], "haramTour", 1],
@@ -393,6 +394,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("bigFish", e => { if (e?.step === "land") bump("bigFish"); });
     K.on("blend", e => { if (e?.step === "made") bump("blendMade"); });
     K.on("thirdStep", e => { if (e?.step === "live" && e.seat === 3) bump("thirdSeat"); });
     K.on("haramTour", e => { if (e?.step === "tour") bump("haramTour"); });
