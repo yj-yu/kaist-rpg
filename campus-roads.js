@@ -264,13 +264,19 @@
       s.fragmentShader = s.fragmentShader.replace(
         "#include <color_fragment>",
         `#include <color_fragment>
-        float grit=texture2D(roadGrain,groundXZ/2.15).r-.50;
+        vec3 fleck=texture2D(roadGrain,groundXZ/2.15).rgb-.5;
+        float grit=fleck.r;
         float mottling=texture2D(roadGrain,groundXZ/59.).g-.5;
         #ifdef DISTRICT_ROAD
         if (abs(surface-38.)<.5) {
+          float nearPaint=1.-smoothstep(.008,.052,length(fwidth(groundXZ)));
           vec4 paint=texture2D(roadStencils,alongRoad);
           if(paint.a<.49) discard;
+          // Estimated paint abrasion. Preserve the stencil alpha test and
+          // use independent aggregate channels already sampled above.
+          float chips=smoothstep(.19,.42,fleck.b+.33*mottling);
           diffuseColor.rgb=pow(paint.rgb,vec3(2.2))*(.96+grit*.35);
+          diffuseColor.rgb*=1.-.53*nearPaint*chips;
         } else if(surface>36.5) {
           float r=length(alongRoad);
           vec2 weave=mat2(.707,-.707,.707,.707)*alongRoad/vec2(.20,.33);
@@ -296,6 +302,12 @@
           float fromEdge=alongRoad.y-abs(alongRoad.x);
           float wear=1.-smoothstep(.04,.38,abs(fromEdge-.93+aggregate.g*.13));
           diffuseColor.rgb*=1.-wear*.078;
+          // The two rolling bands vary across the surveyed road width.
+          // Fade fine pitting in the distance without moving the kerb.
+          float nearRoad=1.-smoothstep(.012,.083,length(fwidth(groundXZ)));
+          float pits=smoothstep(.23,.48,fleck.g-.41*aggregate.r+.21*mottling);
+          float gritLight=smoothstep(.29,.48,fleck.b+aggregate.r*.35);
+          diffuseColor.rgb*=1.+nearRoad*(gritLight*.17-pits*.32)*(1.-wear*.54);
           float dust=1.-smoothstep(.18,.52,fromEdge+.13*grit);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.205,.17),dust*.21);
           // Use the mapped carriageway edge. Estimate exposed aggregate
@@ -307,6 +319,9 @@
           float joint=1.-smoothstep(.008,.023+.45*footprint,abs(edgeDistance-.17));
           vec3 concrete=vec3(.34,.325,.31)*(1.+grit*.26+aggregate.r*.31);
           diffuseColor.rgb=mix(diffuseColor.rgb,concrete,channel);
+          // Leaching and dirt collect beside the mapped asphalt edge.
+          float deposits=smoothstep(-.12,.34,mottling+aggregate.g*.42+fleck.b*.13);
+          diffuseColor.rgb*=1.-channel*nearRoad*(deposits*.17+pits*.23);
           float lip=1.-smoothstep(.0,.013+.35*footprint,abs(edgeDistance-.145));
           diffuseColor.rgb*=1.+detail*(lip*.11-joint*.46);
           diffuseColor.rgb*=1.-channel*(.07+.13*smoothstep(-.18,.22,aggregate.r+mottling));
