@@ -92,9 +92,24 @@
       g.restore();
       g.strokeStyle = "#5e5d57"; g.lineWidth = 4; g.beginPath(); g.arc(c, c, c - 24, 0, Math.PI * 2); g.stroke();
     });
-    function mat(map, alpha) {
-      return new T.MeshStandardMaterial({ map, roughness: .75, metalness: .35, alphaTest: alpha ? .5 : 0, transparent: false,
-        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    function mat(map, alpha, bumpScale) {
+      const base = { map, alphaTest: alpha ? .5 : 0, transparent: false,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
+      if (K.tier === "low") {
+        const m = new T.MeshLambertMaterial(base);
+        m.userData.coverSurface = "flat-low";
+        return m;
+      }
+      // Reuse the procedural casting image as non-colour height data. This
+      // adds recessed bars and a raised manhole grid without another image,
+      // mesh or draw call. The relief is an estimated millimetre-scale cue.
+      const bump = map.clone();
+      bump.colorSpace = T.NoColorSpace;
+      bump.needsUpdate = true;
+      const m = new T.MeshStandardMaterial({ ...base, roughness: .48, metalness: .62,
+        bumpMap: bump, bumpScale });
+      m.userData.coverSurface = "cast-iron-relief";
+      return m;
     }
     const quat = new T.Quaternion(), up = new T.Vector3(0, 1, 0), nrm = new T.Vector3(), q2 = new T.Quaternion(), m4 = new T.Matrix4(), one = new T.Vector3(1, 1, 1), pos = new T.Vector3();
     function instanced(list, geo, material, name) {
@@ -119,8 +134,8 @@
     }
     const gg = new T.PlaneGeometry(.42, .95).rotateX(-Math.PI / 2);
     const hg = new T.CircleGeometry(.36, 16).rotateX(-Math.PI / 2);
-    const gm = instanced(grates, gg, mat(grateTex, false), "road-grates");
-    const hm = instanced(manholes, hg, mat(holeTex, true), "road-manholes");
+    const gm = instanced(grates, gg, mat(grateTex, false, .045), "road-grates");
+    const hm = instanced(manholes, hg, mat(holeTex, true, .026), "road-manholes");
     K.roadCovers = { grates: gm, manholes: hm, stats: { ms: Math.round(performance.now() - t0), grates: gm ? gm.count : 0, manholes: hm ? hm.count : 0, sample: grates.slice(0, 20).concat(manholes.slice(0, 10)) } };
   }
 })();
