@@ -101,15 +101,60 @@
       K.refreshGoals?.(); return { left: c.left };
     }
 
-    let dialog = null, selI = null, msg = "";
+    let dialog = null; const ui = { sel: null, msg: "" };
     const css = el("style");
-    css.textContent = "#dormmove .box{display:grid;grid-template-columns:repeat(5,44px);gap:3px;margin:8px 0;padding:6px;background:#7a5a36;border-radius:8px;width:max-content}#dormmove .cell{width:44px;height:44px;padding:0;border-radius:4px;background:#c9a06a;font-size:10px;line-height:1.1;overflow:hidden}#dormmove .cell.f{color:#fff!important}"
-      + "#dormmove .items{display:flex;flex-wrap:wrap;gap:6px}#dormmove .it{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 7px}#dormmove .it.sel{outline:2px solid #ffd76a}#dormmove .mini{display:grid;gap:1px}#dormmove .mini i{width:12px;height:12px;display:block;border-radius:2px}";
+    css.textContent = ".packui .box{display:grid;grid-template-columns:repeat(5,44px);gap:3px;margin:8px 0;padding:6px;background:#7a5a36;border-radius:8px;width:max-content}.packui .cell{width:44px;height:44px;padding:0;border-radius:4px;background:#c9a06a;font-size:10px;line-height:1.1;overflow:hidden}.packui .cell.f{color:#fff!important}"
+      + ".packui .items{display:flex;flex-wrap:wrap;gap:6px}.packui .it{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 7px}.packui .it.sel{outline:2px solid #ffd76a}.packui .mini{display:grid;gap:1px}.packui .mini i{width:12px;height:12px;display:block;border-radius:2px}";
     document.head.append(css);
     const HUES = [12, 48, 95, 160, 200, 250, 290, 330, 20];
     const col = i => `hsl(${HUES[i % HUES.length]} 55% 45%)`;
+    // 퍼즐판: 상자 칸과 남은 물건 단추. st = {sel, msg}, redraw() 다시 그리기, keep() 저장
+    function board(items, st, redraw, keep) {
+      const out = [];
+      if (st.msg) { out.push(el("p", "say", st.msg)); st.msg = ""; }
+      const grid = Array.from({ length: H }, () => Array(W).fill(-1));
+      items.forEach((it, i) => { if (it.at) it.cells.forEach(([dr, dc]) => { grid[it.at[0] + dr][it.at[1] + dc] = i; }); });
+      const box = el("div", "box");
+      for (let r = 0; r < H; r++) for (let k = 0; k < W; k++) {
+        const i = grid[r][k], b = el("button", "cell" + (i >= 0 ? " f" : ""), i >= 0 && items[i].at[0] === r && items[i].at[1] === k ? P(items[i].n) : "");
+        b.type = "button"; b.dataset.r = r; b.dataset.c = k; if (i >= 0) b.style.background = col(i);
+        b.onclick = () => {
+          if (i >= 0) { items[i].at = null; st.sel = i; keep(); return redraw(); }
+          if (st.sel == null) { st.msg = L("먼저 아래에서 물건을 골라요.", "Pick an item below first."); return redraw(); }
+          if (!fits(items[st.sel], r, k, items)) st.msg = L("거기엔 안 들어가요.", "It doesn't fit there."); else { items[st.sel].at = [r, k]; st.sel = null; keep(); }
+          redraw();
+        };
+        box.append(b);
+      }
+      out.push(box);
+      const its = el("div", "items");
+      items.forEach((it, i) => {
+        if (it.at) return;
+        const b = el("button", "it" + (st.sel === i ? " sel" : "")); b.type = "button"; b.dataset.item = i;
+        const mr = Math.max(...it.cells.map(x => x[0])) + 1, mc = Math.max(...it.cells.map(x => x[1])) + 1, mini = el("span", "mini"); mini.style.gridTemplateColumns = `repeat(${mc},12px)`;
+        for (let r = 0; r < mr; r++) for (let k = 0; k < mc; k++) { const q = el("i"); q.style.background = it.cells.some(x => x[0] === r && x[1] === k) ? col(i) : "transparent"; mini.append(q); }
+        b.append(mini, el("span", null, P(it.n)));
+        b.onclick = () => { if (st.sel === i) { it.cells = rot(it.cells); keep(); } st.sel = i; redraw(); };
+        its.append(b);
+      });
+      out.push(its); return out;
+    }
+    // 다른 모듈(친구 이사)이 빌려 쓰는 퍼즐 창. onDone(left)
+    let pdlg = null;
+    function packPuzzle({ seed, title, intro, onDone }) {
+      const items = make(seed), st = { sel: null, msg: "" };
+      if (!pdlg) { pdlg = el("dialog", "album packui"); pdlg.id = "packpuzzle"; document.body.append(pdlg); }
+      const draw = () => {
+        const parts = [el("h2", null, title || L("📦 짐 싸기", "📦 Packing"))]; if (intro) parts.push(el("p", null, intro));
+        parts.push(...board(items, st, draw, () => {}));
+        const left = items.filter(it => !it.at).length, rw = el("div", "row");
+        const go = btn(left ? L(`이대로 끝내기 (남은 ${left}개)`, `Finish as is (${left} left)`) : L("상자 닫기", "Tape it up"), () => { pdlg.close(); onDone?.(items.filter(it => !it.at).length); }); go.dataset.done = "1"; rw.append(go); parts.push(rw);
+        pdlg.replaceChildren(...parts); if (!pdlg.open) pdlg.showModal();
+      };
+      packPuzzle.last = items; draw(); return { items, dialog: pdlg };
+    }
     function view(note) {
-      if (!dialog) { dialog = el("dialog", "album"); dialog.id = "dormmove"; document.body.append(dialog); }
+      if (!dialog) { dialog = el("dialog", "album packui"); dialog.id = "dormmove"; document.body.append(dialog); }
       const c = S.cur, parts = [el("h2", null, L("📦 기숙사 방 옮기기", "📦 Moving dorm rooms"))];
       if (note) parts.push(el("p", "say", note));
       if (!c) parts.push(el("p", null, S.n ? L(`지금 방: ${bname(byCode(S.room))}. 옮긴 횟수 ${S.n}, 한 수레로 끝낸 날 ${S.perfect}`, `Current room: ${bname(byCode(S.room))}. Moves ${S.n}, one-cart moves ${S.perfect}`) : L("가을 학기 첫 사흘에 호실이 바뀌어요.", "Rooms get reassigned in the first three days of fall term.")));
@@ -118,28 +163,7 @@
         if (!ANY && !near(from, 40)) parts.push(el("p", null, L(`먼저 지금 방이 있는 ${bname(from)} 앞으로 가요.`, `First, go to your current dorm, ${bname(from)}.`)));
         else {
           parts.push(el("p", null, L("상자 하나에 짐을 빈틈없이 넣어 봐요. 물건을 고르고(한 번 더 누르면 돌리기) 상자 칸을 누르면 그 칸이 왼쪽 위가 돼요.", "Fit everything into one box. Pick an item (tap again to rotate), then tap a box cell for its top-left corner.")));
-          if (msg) { parts.push(el("p", "say", msg)); msg = ""; }
-          const grid = Array.from({ length: H }, () => Array(W).fill(-1));
-          c.items.forEach((it, i) => { if (it.at) it.cells.forEach(([dr, dc]) => { grid[it.at[0] + dr][it.at[1] + dc] = i; }); });
-          const box = el("div", "box");
-          for (let r = 0; r < H; r++) for (let k = 0; k < W; k++) {
-            const i = grid[r][k], b = el("button", "cell" + (i >= 0 ? " f" : ""), i >= 0 && c.items[i].at[0] === r && c.items[i].at[1] === k ? P(c.items[i].n) : "");
-            b.type = "button"; b.dataset.r = r; b.dataset.c = k; if (i >= 0) b.style.background = col(i);
-            b.onclick = () => { if (i >= 0) { take(i); selI = i; return view(); } if (selI == null) { msg = L("먼저 아래에서 물건을 골라요.", "Pick an item below first."); return view(); } if (!place(selI, r, k)) msg = L("거기엔 안 들어가요.", "It doesn't fit there."); else selI = null; view(); };
-            box.append(b);
-          }
-          parts.push(box);
-          const its = el("div", "items");
-          c.items.forEach((it, i) => {
-            if (it.at) return;
-            const b = el("button", "it" + (selI === i ? " sel" : "")); b.type = "button"; b.dataset.item = i;
-            const mr = Math.max(...it.cells.map(x => x[0])) + 1, mc = Math.max(...it.cells.map(x => x[1])) + 1, mini = el("span", "mini"); mini.style.gridTemplateColumns = `repeat(${mc},12px)`;
-            for (let r = 0; r < mr; r++) for (let k = 0; k < mc; k++) { const q = el("i"); q.style.background = it.cells.some(x => x[0] === r && x[1] === k) ? col(i) : "transparent"; mini.append(q); }
-            b.append(mini, el("span", null, P(it.n)));
-            b.onclick = () => { if (selI === i) rotate(i); selI = i; view(); };
-            its.append(b);
-          });
-          parts.push(its);
+          parts.push(...board(c.items, ui, view, save));
           const left = c.items.filter(it => !it.at).length, r2 = el("div", "row");
           const go = btn(left ? L(`이대로 옮기기 (남은 ${left}개는 손으로)`, `Move as is (carry ${left} by hand)`) : L("상자 닫고 수레에 싣기", "Tape it up, onto the cart"), () => { const r = packDone(); if (r) view(r.left ? L("남은 짐은 품에 안고 한 번 더 왔다 갔다 해야겠다.", "The rest goes in your arms. That's an extra trip.") : L("빈틈없이 딱 맞았다! 테이프 쭉.", "A perfect fit! Tape, zip.")); });
           go.dataset.done = "1"; r2.append(go); parts.push(r2);
@@ -169,6 +193,7 @@
       const box = el("div", "fact"); box.id = "dormmove-card";
       const b = btn(L("📦 짐 싸기 (방 옮기기)", "📦 Pack up (room move)"), () => { K.closeCard?.(); open(); }); box.append(b); rw.before(box);
     });
-    K.dormMove = { offer, make, place, rotate, take, packDone, arrive, open, fits, get state() { return S; } };
+    K.packPuzzle = packPuzzle;
+    K.dormMove = { offer, make, packPuzzle, place, rotate, take, packDone, arrive, open, fits, get state() { return S; } };
   });
 })();

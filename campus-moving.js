@@ -78,16 +78,17 @@
       S.ask = null; S.cur = null; S.next = d() + 8 + hash("nx" + d()) % 5; save();
     }
     function accept() { if (!S.ask) return false; S.cur = { ...S.ask, step: 0, ok: 0, broke: 0 }; S.ask = null; save(); return true; }
-    function scene(list, i) {
+    function scene(list, i, forced) {
       const o = list[i]; if (!o) return null;
-      const ok = Math.random() < chance(o[0]);
+      const ok = forced != null ? !!forced : Math.random() < chance(o[0]);
       K.skills?.gain?.(o[0], ok ? 3 : 1);
       if (ok) { S.cur.ok++; K.bonds?.add?.(S.cur.id, 2, "moving"); }
       return { ok, text: ok ? o[2] : o[3] };
     }
-    function pack(i) {
+    // forced: 짐 퍼즐(campus-dormmove.js K.packPuzzle)로 싼 결과(다 넣었으면 true)
+    function pack(i, forced) {
       if (!S.cur || S.cur.step !== 0 || !open8() || !nearDorm()) return null;
-      const r = scene(PACK, i); if (!r) return null;
+      const r = scene(PACK, i, forced); if (!r) return null;
       if (!r.ok && i === 0) S.cur.broke = 1;
       S.cur.step = 1; save(); K.clock?.advance?.(60); return r;
     }
@@ -127,7 +128,12 @@
       if (c.step === 0) {
         if (!nearDorm()) { parts.push(el("p", null, L("먼저 기숙사 앞으로 가서 짐을 싸요.", "First, head to the dorm and pack."))); const g = btn(L("🧭 가까운 기숙사로", "🧭 Nearest dorm"), () => { const p = K.player?.pos, b = dorms().sort((a, b2) => Math.hypot(a.c[0] - p.x, a.c[1] - p.z) - Math.hypot(b2.c[0] - p.x, b2.c[1] - p.z))[0]; dialog.close(); if (b) K.gwanakUI?.guideToStop?.({ x: b.c[0], z: b.c[1], name: "기숙사", en: "Dorm" }); }); parts.push(g); return frame(parts); }
         parts.push(el("p", null, L("방 안에 상자가 일곱 개, 이불 보따리가 두 개. 친구가 \"생각보다 많지?\" 하고 웃는다.", "Seven boxes and two bundles of bedding. \"More than you expected, right?\" your friend laughs.")));
-        parts.push(choices(PACK, i => { const r = pack(i); if (!r) return; const out = [title(c.id), el("p", null, (r.ok ? "✅ " : "💦 ") + P(r.text)), el("p", null, L(`짐을 용달 트럭에 실었다. 이제 ${placeName(c.dest)}(으)로 가서 짐을 풀어요. 버스나 택시를 타요.`, `Loaded onto the truck. Now head to ${placeName(c.dest)} to unpack. Take a bus or taxi.`))]; const t = btn(L("🚌 버스 노선 보기", "🚌 Bus routes"), () => { dialog.close(); K.transit?.open?.(); }); t.id = "mv-bus"; out.push(t); frame(out); }));
+        const packed = r => { if (!r) return; const out = [title(c.id), el("p", null, (r.ok ? "✅ " : "💦 ") + P(r.text)), el("p", null, L(`짐을 용달 트럭에 실었다. 이제 ${placeName(c.dest)}(으)로 가서 짐을 풀어요. 버스나 택시를 타요.`, `Loaded onto the truck. Now head to ${placeName(c.dest)} to unpack. Take a bus or taxi.`))]; const t = btn(L("🚌 버스 노선 보기", "🚌 Bus routes"), () => { dialog.close(); K.transit?.open?.(); }); t.id = "mv-bus"; out.push(t); frame(out); };
+        parts.push(choices(PACK, i => {
+          // 테트리스처럼 넣기는 진짜 짐 퍼즐로(퍼즐 모듈이 꺼져 있으면 능력치로)
+          if (i === 1 && K.packPuzzle) { dialog.close(); K.packPuzzle({ seed: "mv" + c.id + c.day, title: L(`📦 ${nm(c.id)}의 짐 싸기`, `📦 Packing for ${nm(c.id)}`), intro: L("상자 하나에 빈틈없이 넣으면 성공. 물건을 고르고(한 번 더 누르면 돌리기) 상자 칸을 눌러요.", "Fill one box with no gaps to succeed. Pick an item (tap again to rotate), then tap a box cell."), onDone: left => packed(pack(1, left === 0)) }); return; }
+          packed(pack(i));
+        }));
         return frame(parts);
       }
       if (!nearDest()) { parts.push(el("p", null, L(`${placeName(c.dest)}(으)로 가요. 친구가 트럭과 먼저 가 있어요.`, `Go to ${placeName(c.dest)}. Your friend went ahead with the truck.`))); const t = btn(L("🚌 버스 노선 보기", "🚌 Bus routes"), () => { dialog.close(); K.transit?.open?.(); }); parts.push(t); return frame(parts); }
