@@ -33,6 +33,7 @@
       { const P2 = K.hoodParty?.state; for (const [id, day] of Object.entries(P2?.due || {})) if (day === d && !P2.done[id]) out.push({ ic: "🏮", t: L(`${K.transit?.nameOf?.(id) || id} 동네 잔치 16~20시`, `${K.transit?.nameOf?.(id) || id} block party 16:00-20:00`), h: 16 }); }
       if (K.arborDay && c.month === 4 && c.date === 5) out.push({ ic: "🌱", t: L("식목일 나무 심기, 노천극장 9~17시", "Arbor Day planting, amphitheater 9:00-17:00"), h: 9 });
       if (K.yearEnd && c.month === 12 && c.date >= 30) out.push({ ic: "📅", t: L("한 해 돌아보기", "Year in review"), h: 0 });
+      if (K.camping?.season?.() && K.clock?.calendar?.weekday === 6 && (K.camping.state.last ?? -99) !== Math.floor(((K.clock?.day ?? 0) + 1) / 7)) out.push({ ic: "🏕️", t: L("호숫가 캠핑, 대덕 14~22시", "Lakeside camping, Daedeok 14:00-22:00"), h: 14 });
       if (K.boknal?.which?.()) out.push({ ic: "🍗", t: L("복날 삼계탕, 유성 11~20시", "Boknal samgyetang, Yuseong 11:00-20:00"), h: 11 });
       if (K.daeboreum?.today?.()) out.push({ ic: "🌕", t: L("정월대보름: 아침 부럼과 더위팔기, 저녁 달맞이", "Daeboreum: nuts and heat-selling in the morning, moon at night"), h: 7 });
       if (K.parentsDay && c.month === 5 && (c.date === 7 || c.date === 8)) out.push({ ic: "💐", t: L("어버이날, 집에 안부 전하기", "Parents' Day: send love home"), h: 9 });
