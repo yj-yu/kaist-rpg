@@ -67,6 +67,7 @@
       const sfcj = K.sundayFC?.state; if (sfcj?.n) out.push(["⚽", L("관평 조기축구", "Gwanpyeong Sunday football"), L(`${sfcj.n}경기 ${sfcj.w}승${sfcj.member ? ", 정식 회원" : ""}`, `${sfcj.n} matches, ${sfcj.w} wins${sfcj.member ? ", full member" : ""}`), null]);
       const fsnj = K.firstSnow?.state; if (fsnj?.n) out.push(["❄️", L("첫눈 약속", "First-snow promise"), L(`${fsnj.n}번`, `${fsnj.n} times`), null]);
       const pkpj = K.pickup?.state; if (pkpj?.fetched) out.push(["🌙", L("막차 놓친 친구 데리러 가기", "Late-night pickups"), L(`${pkpj.fetched}번`, `${pkpj.fetched} times`), null]);
+      const satj = K.satPass?.state; if (satj?.n) out.push(["🛰️", L("위성 패스", "Satellite passes"), L(`${satj.n}번 봄`, `${satj.n} seen`), null]);
       const mtrj = K.meteor?.state; if (mtrj?.n) out.push(["☄️", L("유성우", "Meteor showers"), L(`${mtrj.n}번, 최고 ${mtrj.best}개`, `${mtrj.n} nights, best ${mtrj.best}`), null]);
       const bktj = K.bucket?.state; if (bktj?.started >= 0) out.push(["🎓", L("선배 졸업 버킷리스트", "Senior's bucket list"), bktj.done ? L("학위복 사진까지", "Through the gown photo") : `${Object.keys(bktj.got).length}/4`, null]);
       const bphj = K.busPhoto?.state; if (bphj?.n) out.push(["📷", L("창밖 사진첩", "Window album"), `${bphj.n}/24`, null]);

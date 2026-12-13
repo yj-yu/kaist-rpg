@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    satpass: { ev: "satPass", pts: 3, ic: "🛰️", n: ["위성 지나가는 밤", "Satellite pass"] },
     meteor: { ev: "meteor", pts: 5, ic: "☄️", n: ["유성우 보는 밤", "Meteor shower night"] },
     bucket: { ev: "bucketStep", pts: 3, ic: "🎓", n: ["선배 졸업 버킷리스트", "Senior's bucket list"] },
     busphoto: { ev: "busPhoto", pts: 2, ic: "📷", n: ["창밖 사진", "Window photo"] },
