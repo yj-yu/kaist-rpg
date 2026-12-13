@@ -103,6 +103,14 @@
     const start=ranges[left].start;
     geometry.setDrawRange(start,ranges[right].end-start);
   }
+  // Instance draws always start at zero. Drop only the invisible suffix.
+  // Groups of adjacent windows tend to belong to the same building.
+  const paneBatchSize=16;
+  function visiblePaneCount(boxes,total,frustum) {
+    let end=boxes.length;
+    while(end && !frustum.intersectsBox(boxes[end-1]))end--;
+    return Math.min(total,end*paneBatchSize);
+  }
   function geometry(buf) {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(buf.pos,3));
@@ -918,7 +926,18 @@
         // Keep the projected sash in the glass shader at every distance. The
         // separate aluminium sections matter only within a few dozen metres.
         // A sector shares one draw call for all three levels of detail.
-        panes.computeBoundingBox();
+        const paneBoxes=[],tmpBox=new T.Box3();
+        windowFrame.computeBoundingBox();
+        panes.boundingBox=new T.Box3();
+        for(let i=0;i<panes.count;i++){
+          if(i%paneBatchSize===0)paneBoxes.push(new T.Box3());
+          panes.getMatrixAt(i,m);
+          // Pad for fixed-width sections moved by the vertex shader.
+          tmpBox.copy(windowFrame.boundingBox).applyMatrix4(m);
+          panes.boundingBox.union(tmpBox);
+          paneBoxes[paneBoxes.length-1].union(tmpBox.expandByScalar(.05));
+        }
+        const totalPanes=panes.count;
         panes.onBeforeRender=(renderer,scene,camera)=>{
           clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(panes.matrixWorld);
           frustum.setFromProjectionMatrix(clip);
@@ -926,6 +945,8 @@
             windowFrame.setDrawRange(0,0);
             return;
           }
+          panes.count=visiblePaneCount(paneBoxes,totalPanes,frustum);
+          if(!panes.count)return;
           if(roofs)roofs.update(camera);
           const focalPixels=renderer.domElement.height*camera.projectionMatrix.elements[5]*.5;
           const range=panes.boundingBox.distanceToPoint(camera.position);
@@ -933,7 +954,10 @@
             : range>Math.max(22,.050*focalPixels) ? windowFrame.userData.revealStart : 0;
           windowFrame.setDrawRange(start,windowFrame.index.count-start);
         };
-        panes.onAfterRender=()=>windowFrame.setDrawRange(0,Infinity);
+        panes.onAfterRender=()=>{
+          panes.count=totalPanes;
+          windowFrame.setDrawRange(0,Infinity);
+        };
         panes.name="campus-windows-"+key;panes.receiveShadow=true;panes.computeBoundingSphere();
         meshes.push(panes);
       }
