@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    cellist: { ev: "cellist", ok: e => e?.done && e.went, pts: 3, ic: "🎻", n: ["첼로 연주회", "Cello concert"] },
     bikefix: { ev: "bikeFix", pts: 1, ic: "🔧", n: ["자전거 수리", "Bike repair"] },
     bathhouse: { ev: "bathHouse", pts: 1, ic: "♨️", n: ["동네 목욕탕", "Bathhouse"] },
     teahouse: { ev: "teaHouse", pts: 1, ic: "🍵", n: ["찻집 우리기", "Tea brewing"] },
