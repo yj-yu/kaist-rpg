@@ -14,7 +14,15 @@
         // Substitute unobscured bays on this same wall where the pine or gate overlaps.
         const donor = f>=3 ? [1,2,3,4,5,2,3][i] : i===0 && f>=1 ? 2 : i===6 && f>=1 ? 5 : i;
         const [u,v]=officeBays[donor],row=f>=3?[1,0,2][f-3]:f;
-        panel(x(a),x(b),23.15-f*3.75,26.9-f*3.75,-.18,[u+1,94+row*65,v-1,159+row*65]);
+        const y=23.15-f*3.75,top=94+row*65;
+        panel(x(a),x(b),y,y+3.75,-.18,[u+1,top,v-1,top+65]);
+        // Follow the central joint and dark transom in the office sheet.
+        // Estimated extrusion stays behind the stone jambs. Keep the
+        // original donor and UV phase across both sides of the centre bar.
+        const mid=x((a+b)/2),source=(u+v)/2;
+        panel(mid-.034,mid+.034,y,y+3.75,-.13,[source-1,top,source+1,top+65],-.18);
+        const rail=y+3.75*(1-29/65);
+        panel(x(a),x(b),rail-.038,rail+.038,-.104,[u+1,top+27,v-1,top+29],-.18);
       }
       left=b;
     }
@@ -105,12 +113,25 @@
       for(let j=0;j<3;j++){
         const a=split*j/3,b=split*(j+1)/3;
         panel(a,b,y,y+3.2,.105,tile(0,.054,.045,.99,.82));
+        // Window in tile 0 ends at x=161, y=125 on the 800 px sheet.
+        // The left edge is cropped. Stop at that edge instead of adding
+        // another jamb. The projected sill and upper lip are estimates.
+        const end=a+(b-a)*(161-12.584)/183.456;
+        const sill=y+3.2*(162.72-125)/151.9;
+        panel(a,end,sill-.065,sill+.018,.218,[14,122,160,125],.105);
+        panel(a,end,y+2.183,y+2.244,.159,[14,56,160,60],.105);
         if(f===0 && j===2)panel(a+.98,b-1.06,y+.82,y+2.09,.122,tile(6));
       }
       const unit=(w-split)/3;
       for(let j=0;j<3;j++){
         const a=split+j*unit;
-        panel(a,a+unit,y,y+3.2,j===1?.43:.12,j===1?tile(1):tile(2),.02);
+        const d=j===1?.43:.12;
+        panel(a,a+unit,y,y+3.2,d,j===1?tile(1):tile(2),.02);
+        // Two different photographed opening widths and sill heights.
+        const [l,r,bottom,offset]=j===1?[261,378,151,202]:[437,525,183,402];
+        const u=px=>a+unit*(px-offset)/196;
+        const h=y+3.2*(198-bottom)/196;
+        panel(u(l),u(r),h-.07,h+.025,d+.128,[l,bottom-3,r,bottom],d);
       }
     }
     for(let j=0;j<6;j++)panel(j*w/6,(j+1)*w/6,13.6,14.4,.08,tile(4));
