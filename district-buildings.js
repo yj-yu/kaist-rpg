@@ -328,7 +328,7 @@ window.KaistDistrictBuildings = function(K) {
       // 밤에는 창(어둡고 푸른 유리 픽셀) 몇 칸에 불을 켠다. 칸마다 해시로 정해 깜박이지 않는다.
       if(shopNight>.05 && streetWall>.9 && streetMode<2.5){
         float lum=dot(inkSoft,vec3(.3,.59,.11));
-        float glass=smoothstep(.5,.3,lum)*smoothstep(-.08,.01,inkSoft.b-inkSoft.r);
+        float glass=(1.-smoothstep(.3,.5,lum))*smoothstep(-.08,.01,inkSoft.b-inkSoft.r);
         vec2 cell=mod(floor(streetUv)+floor(streetRect.xy*64.),97.);
         float lit=step(.62,fract(sin(dot(cell,vec2(12.9898,78.233)))*437.5453));
         outgoingLight=mix(outgoingLight,vec3(1.,.74,.42)*(.55+.45*dot(inkSoft,vec3(.33))),glass*lit*shopNight);
@@ -1196,8 +1196,33 @@ window.KaistDistrictBuildings = function(K) {
       }
       const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(indices);
       const tex=new T.CanvasTexture(page);tex.colorSpace=T.SRGBColorSpace;
-      const mesh=new T.Mesh(g,new T.MeshBasicMaterial({map:tex,alphaTest:.32}));mesh.name="district-signs";meshes.push(mesh);
+      const mesh=new T.Mesh(g,new T.MeshBasicMaterial({map:tex,alphaTest:.32}));mesh.name="district-signs";clipStreetRuns(mesh,8);meshes.push(mesh);
     }
+  }
+  // Sphere culling is loose for long, nearly flat street blocks. Store
+  // contiguous runs once, then clip invisible ends of a draw without
+  // reordering triangles, rebuilding buffers or changing the shadow pass.
+  const clip=new T.Matrix4(),frustum=new T.Frustum();
+  function clipStreetRuns(mesh,triangles){
+    const g=mesh.geometry,p=g.attributes.position,idx=g.index.array;
+    if(!idx.length)return;
+    const v=new T.Vector3(),runs=[],stride=3*triangles;
+    for(let first=0;first<idx.length;first+=stride){
+      const box=new T.Box3(),end=Math.min(first+stride,idx.length);
+      for(let i=first;i<end;i++)box.expandByPoint(v.fromBufferAttribute(p,idx[i]));
+      runs.push(box.expandByScalar(.025));
+    }
+    mesh.onBeforeRender=(_renderer,_scene,camera)=>{
+      clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
+      frustum.setFromProjectionMatrix(clip);
+      let left=0,right=runs.length-1;
+      while(left<=right && !frustum.intersectsBox(runs[left]))left++;
+      if(left>right){g.setDrawRange(0,0);return;}
+      while(right>left && !frustum.intersectsBox(runs[right]))right--;
+      const start=left*stride;
+      g.setDrawRange(start,Math.min(idx.length,(right+1)*stride)-start);
+    };
+    mesh.onAfterRender=()=>g.setDrawRange(0,Infinity);
   }
   function finish(){
     streetSigns();rodeoMarker();rodeoUtilities();annyeongPlaza();furniture();
@@ -1207,6 +1232,8 @@ window.KaistDistrictBuildings = function(K) {
       mesh.renderOrder=-2;
       mesh.castShadow=mesh.receiveShadow=K.renderer.shadowMap.enabled;
       const far=new T.Mesh(geom(b.far),material);
+      clipStreetRuns(mesh,48);
+      clipStreetRuns(far,16);
       far.receiveShadow=mesh.receiveShadow;far.renderOrder=mesh.renderOrder;
       const sector=new T.LOD(),center=mesh.geometry.boundingSphere.center;
       sector.position.copy(center);mesh.position.copy(center).negate();far.position.copy(mesh.position);
