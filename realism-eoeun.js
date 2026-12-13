@@ -1496,6 +1496,17 @@
           e.box(U(x),.02,.089,.069,3.12,.16,'#563166','metal');
           ledge(e,...span(a,b),.04,.19,.073,'#514456');
         }
+        // Folded soffit and recessed kick plates under the corner
+        // display. End the panels inside the existing purple jambs.
+        const corner=(u,d)=>e.at(U(u),3.134,d);
+        c.face([corner(.86,.025),corner(3.78,.025),corner(3.78,.272),corner(.86,.272)],'#513063','metal');
+        e.quad(...span(.87,3.77),3.07,3.137,.062,'#462452','metal');
+        e.quad(...span(.91,3.73),.12,.264,.063,'#45374a','metal');
+        e.quad(...span(.91,3.73),.242,.266,.067,'#998695','metal');
+        for(const u of [1.64,2.32,3]){
+          e.quad(...span(u-.012,u+.012),.12,1.06,.066,'#392842','metal');
+          e.quad(...span(u+.012,u+.026),.268,1.06,.067,'#735581','metal');
+        }
         for(const h of [1.24,2.27])ledge(e,...span(.92,3.72),h,.036,.068,'#59465b',true);
         for(let j=0;j<4;j++){
           const u=1.29+j*.69;
@@ -1597,11 +1608,24 @@
         e.quad(...span(A,B),0,H,D,'#706761','paint');
         for(const u of [A,B])e.c.face([P(u,0,0),P(u,H,0),P(u,H,D),P(u,0,D)],'#aaa19c','stone');
         for(const y of [0,H])e.c.face([P(A,y,0),P(B,y,0),P(B,y,D),P(A,y,D)],y?'#7b726c':'#c2bcb6','stone');
+        // Estimated side returns on the gate bars. The bottom rail
+        // used to share a plane with every upright and flicker at a slant.
         for(let j=0;j<=12;j++){
           const u=.12+j*.12;
-          e.quad(...span(u,u+.026),.08,1.14,-1.46,'#524c47','metal');
+          e.quad(...span(u,u+.026),.12,1.14,-1.46,'#524c47','metal');
+          e.c.face([P(u,.12,-1.46),P(u,.12,-1.491),P(u,1.14,-1.491),P(u,1.14,-1.46)],'#3f3936','metal');
         }
-        for(const h of [.08,1.14])e.quad(...span(.1,1.6),h,h+.04,-1.46,'#544d47','metal');
+        for(const h of [.08,1.14]){
+          e.quad(...span(.1,1.6),h,h+.04,-1.452,'#544d47','metal');
+          e.c.face([P(.1,h+.04,-1.49),P(1.6,h+.04,-1.49),P(1.6,h+.04,-1.452),P(.1,h+.04,-1.452)],'#837b70','metal');
+        }
+        // Passive contact shadows taper into the side passage.
+        for(const [side,offset] of [[A,.006],[B,-.006]]){
+          const point=(y,d)=>P(side+offset,y,d);
+          e.c.face([point(.01,0),point(.16,0),point(.16,D),point(.01,D)],'#786f66','stone');
+          e.c.face([point(H-.06,0),point(H,0),point(H,D),point(H-.24,D)],'#716962','stone');
+        }
+        e.quad(...span(A,B),H-.065,H,.012,'#665d55','metal');
         // Close the hidden soffit above the beam and return the right jamb.
         e.quad(...span(A,B),H,g.gh,0,'#dcd8d2','stone');
         e.box(U(4.05),H,.31,8.1,.93,.34,'#dedbd7','paint');
