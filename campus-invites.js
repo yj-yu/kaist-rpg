@@ -1,5 +1,5 @@
 /* campus-invites.js: 📨 친구의 놀자는 연락. 하루 한 번쯤(9~20시) 우정 1단계 이상 친구가 같이 하자고 연락한다:
-   노래방, 빵집, 보문산, 탁구, 네 컷 사진, 보드게임 카페, 영화, 황톳길, 맛집, 천문대, 도자기 공방, 축구 가운데 그날 할 수 있는 것.
+   노래방, 빵집, 보문산, 탁구, 네 컷 사진, 보드게임 카페, 영화, 황톳길, 맛집, 천문대, 도자기 공방, 축구, 빙상장, 볼링, 캠핑 가운데 그날 할 수 있는 것.
    - 기한(그날 끝, 빵집은 다음 날 아침까지) 안에 그 친구와 그 활동을 하면 우정 +4, XP 30, 고맙다는 말. 못 가도 벌은 없다("다음에 또 가자").
    - 목표판에 한 줄(장소로 안내). 한 번에 초대 하나.
    이벤트 invite {id, kind}, inviteDone {id, kind}
@@ -30,7 +30,9 @@
     clay: ["🏺", ["도자기 공방", "the pottery studio"], ["가양동 공방에서 물레 돌려 보자. 서로 컵 만들어 주기 어때?", "Let's try the wheel at the Gayang studio. Make each other a cup?"], ["내 컵 좀 기울었는데 매일 쓸 거야", "My cup leans a bit but I'm using it every day"], "yongjeon-gayang"],
     stars: ["🔭", ["천문대", "the observatory"], ["오늘 밤 맑대. 신성동 천문대 가서 망원경 보자", "Clear skies tonight. Let's hit the Sinseong observatory telescopes"], ["어제 본 거 아직도 눈에 선해. 우주 넓다", "Still seeing it when I close my eyes. Space is big"], "doryong-sinseong"],
     taste: ["🍲", ["대전 맛집", "a Daejeon eatery"], ["오늘 대전 맛집 하나 도장 깨러 가자. 배 비워 와", "Let's knock out one Daejeon taste stamp today. Come hungry"], ["거기 또 가고 싶다. 국물 생각난다", "I want to go back. Still thinking about that broth"], "station-market"],
-    skate: ["⛸️", ["빙상장", "the ice rink"], ["탄방 빙상장 갈래? 나 넘어지면 꼭 잡아 줘", "Ice rink in Tanbang? Promise you'll catch me if I fall"], ["엉덩이는 아픈데 또 가고 싶어", "My backside hurts, but I want to go again"]],
+    skate: ["⛸️", ["빙상장", "the ice rink"], ["탄방 빙상장 갈래? 나 넘어지면 꼭 잡아 줘", "Ice rink in Tanbang? Promise you'll catch me if I fall"], ["엉덩이는 아픈데 또 가고 싶어", "My backside hurts, but I want to go again"], "dunsan-tanbang"],
+    bowl: ["🎳", ["볼링", "bowling"], ["용전 볼링장 한 게임 어때? 진 사람이 음료수", "A game at the Yongjeon bowling alley? Loser buys drinks"], ["네 공 휘는 거 어떻게 하는 거야. 다음에 알려 줘", "How do you make the ball curve like that? Teach me next time"], "yongjeon-gayang"],
+    camp: ["🏕️", ["캠핑", "camping"], ["오늘 대덕 물가 캠핑장 가자! 침낭은 네가 챙겨 줘", "Camping by the water in Daedeok today! You bring the sleeping bags"], ["모닥불 냄새가 아직 머리에 남아 있어. 또 가자", "My hair still smells like campfire. Let's go again"], "daedeok-songchon"],
     pingpong: ["🏓", ["탁구", "ping-pong"], ["스포츠 컴플렉스 탁구 한 판? 지는 사람이 음료수", "Ping-pong at the sports complex? Loser buys drinks"], ["다음엔 진짜 안 봐준다", "Next time I'm not going easy on you"], "N3"]
   };
   const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
@@ -56,6 +58,8 @@
       if (K.arboretum && x >= 9 && x < 16 && (K.arboretum.blooming?.() || []).length) out.push("arbo");
       if (K.football && x >= 9 && x < 18 && (wd() === 0 || wd() === 6) && (K.clock?.calendar?.month ?? 5) >= 3 && (K.clock?.calendar?.month ?? 5) <= 11) out.push("soccer");
       if (K.skating && x >= 10 && x < 18) out.push("skate");
+      if (K.bowling && x >= 12 && x < 21 && K.bowling.state.day !== d()) out.push("bowl");
+      if (K.camping?.season?.() && wd() === 6 && x >= 9 && x < 18) out.push("camp");
       if (K.observatory && x >= 15 && x < 21 && wd() !== 1 && (!K.weather || K.weather.kind === "clear")) out.push("stars");
       return out;
     };
@@ -90,6 +94,8 @@
     K.on("farm", e => { if (e?.act === "harvest") done("farm", [e.mate]); });
     K.on("football", e => done("soccer", [e?.mate]));
     K.on("skate", e => done("skate", [e?.mate]));
+    K.on("bowling", e => done("bowl", e?.ids || []));
+    K.on("campTrip", e => done("camp", e?.ids || []));
     K.on("fountainShow", e => done("fountain", [e?.mate]));
     // 타슈는 같이 탄 사람이 기록되지 않아, 밤(19~24시)에 타면 초대한 친구와 탄 것으로 친다
     K.on("tashuRide", () => { const c = S.cur; if (c?.kind === "tashu" && h() >= 19) done("tashu", [c.id]); });
