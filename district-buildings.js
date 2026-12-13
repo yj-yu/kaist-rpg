@@ -1269,7 +1269,7 @@ window.KaistDistrictBuildings = function(K) {
     const cellH=32;
     for(let n=0;n<signs.length;){
       const page=document.createElement("canvas");page.width=page.height=1024;
-      const ctx=page.getContext("2d"),pos=[],uv=[],indices=[],signRanges=[];
+      const ctx=page.getContext("2d"),pos=[],uv=[],indices=[],signFace=[],signRanges=[];
       const signPoint=new T.Vector3();
       ctx.font='600 23px "Malgun Gothic",sans-serif';ctx.textAlign="center";ctx.textBaseline="middle";
       let left=0,top=0,shells=0;
@@ -1293,6 +1293,7 @@ window.KaistDistrictBuildings = function(K) {
           for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
             pos.push(x+s.tx*u*a*dir+s.tz*dir*offset,y+b*v,z+s.tz*u*a*dir-s.tx*dir*offset);
             uv.push((left+2+(1-u)*.5*(cellW-4))/page.width,1-(top+2+(1-v)*.5*(cellH-4))/page.height);
+            signFace.push(255);
           }
           indices.push(i,i+2,i+1,i,i+3,i+2);
         }
@@ -1306,7 +1307,7 @@ window.KaistDistrictBuildings = function(K) {
           const solid=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
           const emit=points=>{
             const first=pos.length/3;
-            points.forEach((point,j)=>{pos.push(...point);uv.push(...solid[j]);});
+            points.forEach((point,j)=>{pos.push(...point);uv.push(...solid[j]);signFace.push(0);});
             indices.push(first,first+2,first+1,first,first+3,first+2);
           };
           if(!s.both)emit([at(1,-1,back),at(-1,-1,back),at(-1,1,back),at(1,1,back)]);
@@ -1323,9 +1324,26 @@ window.KaistDistrictBuildings = function(K) {
         left+=cellW;
       }
       const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(indices);
+      if(K.tier!=="low")g.setAttribute("signFace",new T.Uint8BufferAttribute(signFace,1,true));
       const tex=new T.CanvasTexture(page);tex.colorSpace=T.SRGBColorSpace;
       const params={map:tex,alphaTest:.32};
-      const mesh=new T.Mesh(g,K.signMaterial?K.signMaterial(params):new T.MeshBasicMaterial(params));
+      const signMaterial=K.signMaterial?K.signMaterial(params):new T.MeshBasicMaterial(params);
+      if(signMaterial.isMeshStandardMaterial){
+        signMaterial.userData.districtSignSurfaceProfile={front:[.61,0],case:[.79,.08],frontEmissive:true,caseEmissive:false};
+        const compile=signMaterial.onBeforeCompile;
+        signMaterial.onBeforeCompile=shader=>{
+          compile?.(shader);
+          const varying="varying float districtSignFace;\n";
+          shader.vertexShader="attribute float signFace;\n"+varying+shader.vertexShader;
+          shader.vertexShader=shader.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>\n            districtSignFace=signFace;`);
+          shader.fragmentShader=varying+shader.fragmentShader;
+          shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>\n            roughnessFactor=mix(.79,roughnessFactor,districtSignFace);`);
+          shader.fragmentShader=shader.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>\n            metalnessFactor=mix(.08,metalnessFactor,districtSignFace);`);
+          shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>\n            totalEmissiveRadiance*=districtSignFace;`);
+        };
+        signMaterial.customProgramCacheKey=()=>"district-sign-surfaces-v1";
+      }
+      const mesh=new T.Mesh(g,signMaterial);
       mesh.userData.signShells=shells;
       mesh.name="district-signs";clipSignRuns(mesh,signRanges);meshes.push(mesh);
     }
