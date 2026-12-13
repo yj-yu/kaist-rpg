@@ -16,6 +16,7 @@
       if (kn.pot && ING?.[kn.pot]) out.push(["🍲", L(`전골엔 ${ING[kn.pot][0]} ${jo(ING[kn.pot][1][0], "을", "를")} 꼭 넣기`, `Put ${P(ING[kn.pot][1]).toLowerCase()} ${ING[kn.pot][0]} in the hotpot`)]);
       if (kn.glaze && COL?.[kn.glaze]) out.push(["🧶", L(`목도리 실은 ${COL[kn.glaze][0]} ${P(COL[kn.glaze][1])}`, `Knit their scarf in ${P(COL[kn.glaze][1]).toLowerCase()} ${COL[kn.glaze][0]}`)]);
       if (kn.gift && G?.[kn.gift]) out.push(["🎁", L(`선물은 ${G[kn.gift][0]} ${P(G[kn.gift][1])}`, `Gift idea: ${G[kn.gift][0]} ${P(G[kn.gift][1])}`)]);
+      if (kn.fday && K.friendDay?.WAYS?.[kn.fday]) { const W = K.friendDay.WAYS[kn.fday]; out.push(["🎉", L(`기념일엔 ${W[0]} ${P(W[1])}`, `On anniversaries: ${W[0]} ${P(W[1]).toLowerCase()}`)]); }
       if (kn.genre) out.push(["🎬", L("영화관에 같이 가면 좋아하는 장르를 이미 알아요", "You already know their movie genre for the cinema")]);
       if (kn.spicy != null) out.push(["🌶️", kn.spicy ? L("맛 도장은 매운 집으로", "Pick the spicy spots for the taste stamps") : L("맛 도장은 순한 집으로", "Pick the mild spots for the taste stamps")]);
       const tips = out.slice(0, 3);

@@ -50,6 +50,7 @@
       K.bonds?.add?.(c.id, fav ? 5 : 3, "friendday");
       K.rpg?.addXP?.(20, L("우정 기념일", "Friendship anniversary"));
       K.life?.add?.("social", 10);
+      K.friendNote?.learn?.(c.id, "fday", favWay(c.id));
       K.emit("friendDay", { id: c.id, ids: [c.id], n: c.n, way, fav });
       return { fav, id: c.id, n: c.n };
     }
@@ -70,11 +71,11 @@
       for (let j = 0; j < 3; j++) { const k = ks[(j + sh) % 3], w = WAYS[k]; const b = btn(`${w[0]} ${P(w[1])}${k === "treat" ? ` (${TREAT.toLocaleString()}${L("원", " won")})` : ""}`, () => {
         const r = celebrate(k); if (!r) return open();
         const p = el("div"); p.id = "friendday-done"; p.append(el("p", "say", P(w[2])));
-        p.append(el("p", "sub", r.fav ? L(`${nm(r.id)}: "딱 내가 좋아하는 거야!"`, `${nm(r.id)}: "Exactly what I love!"`) : L(`${nm(r.id)}: "챙겨 줘서 고마워."`, `${nm(r.id)}: "Thanks for remembering."`)));
+        p.append(el("p", "sub", r.fav ? L(`${nm(r.id)}: "딱 내가 좋아하는 거야!"`, `${nm(r.id)}: "Exactly what I love!"`) : L(`${nm(r.id)}: "챙겨 줘서 고마워. 사실 나는 ${WAYS[favWay(r.id)][0]} ${P(WAYS[favWay(r.id)][1])} 같은 게 제일 좋더라."`, `${nm(r.id)}: "Thanks for remembering. Honestly, my favorite is ${WAYS[favWay(r.id)][0]} ${P(WAYS[favWay(r.id)][1]).toLowerCase()}."`)));
         open(p);
       }); b.dataset.way = k; b.style.cssText += ";display:block;margin:4px 0;text-align:left"; parts.push(b); }
       fin();
     }
-    K.friendDay = { open, celebrate, due, favWay, pending: () => S.cur, get state() { return S; } };
+    K.friendDay = { open, celebrate, due, favWay, WAYS, pending: () => S.cur, get state() { return S; } };
   });
 })();
