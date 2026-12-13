@@ -67,31 +67,53 @@
   kit.streetTree = (e,u,out,height,spread,seed,leaves=true) => {
     const [x,,z]=e.at(u,0,out), base=e.c.walkAt(x,z)-.04;
     const point=(dx,y,d)=>e.at(u+dx*spread,base+y*height,out+d*spread);
-    const wood=leaves?'#857867':'#725e56';
-    function limb(a,b,r,t){
-      for(const axis of [0,2]){
-        const shift=(v,w)=>v.map((s,i)=>i===axis?s+w:s);
-        e.c.face([shift(a,-r),shift(a,r),shift(b,t),shift(b,-t)],wood,'paint');
+    // Tapered rings replace the two intersecting flat trunk cards.
+    // The base, fork and taper use the same local slope and surveyed stem.
+    const bark=leaves?['#65594a','#7a6a57','#83735e']:['#594942','#6d5a51','#78655b'];
+    function ring(p,r,n){
+      return Array.from({length:n},(_,i)=>{
+        const a=seed+i*2*Math.PI/n;
+        return [p[0]+r*Math.cos(a),p[1],p[2]+r*Math.sin(a)];
+      });
+    }
+    function limb(a,b){
+      for(let i=0;i<a.length;i++){
+        const j=(i+1)%a.length;
+        e.c.face([a[i],b[i],b[j],a[j]],bark[i%3],'paint');
       }
     }
-    const fork=point(.02,.39,0);
-    limb(point(0,0,0),fork,leaves ? .071 : .1,.06);
+    const fork=point(.02,.39,0),radius=leaves ? .071 : .1;
+    const root=ring(point(0,0,0),radius*1.46,7);
+    const collar=ring(point(.004,.044,0),radius,7);
+    limb(root,collar);
+    limb(collar,ring(fork,.06,7));
     for(let i=0;i<7;i++){
       const a=seed+i*2.4,dx=Math.cos(a),dz=Math.sin(a);
       const reach=i===0 ? .15 : .68+.18*Math.sin(i*5);
       const y=.98-reach*.27;
-      const bend=point(dx*reach*.49,.61,dz*reach*.44);
-      limb(fork,bend,.037,.02);
+      const bend=point(dx*reach*.49,.61+.036*Math.sin(a*3),dz*reach*.44);
+      limb(ring(fork,.037,4),ring(bend,.021,4));
       for(const j of [-1,0,1]){
         const p=dx*reach-j*dz*.21,q=dz*reach+j*dx*.21,h=y-.075*Math.abs(j);
         const tip=point(p,h,q);
-        limb(bend,tip,.019,.007);
-        if(!leaves)continue;
-        for(let k=0;k<5;k++){
-          const angle=a+k*2.4;
-          const X=p+.15*Math.sin(angle),Z=q+.14*Math.cos(angle),Y=h+.032*Math.sin(2*angle);
-          e.c.face([point(X-.032,Y,Z),point(X,Y+.017,Z+.03),point(X+.031,Y,Z),point(X,Y-.012,Z-.05)],
-            ['#aea047','#c9a642','#907c35'][(k+i)%3],'paint');
+        limb(ring(bend,.018,3),ring(tip,.007,3));
+        // Small two-sided twigs share a tip with the last branch. Each
+        // remaining leaf starts on a twig and hangs at its own angle.
+        for(const side of [-1,1]){
+          const angle=a+side*1.14+j*.48;
+          const X=p+.12*Math.cos(angle),Z=q+.12*Math.sin(angle);
+          const end=point(X,h+.038+.013*Math.sin(3*angle),Z);
+          const offset=(v,r)=>[v[0]-r*Math.sin(angle),v[1],v[2]+r*Math.cos(angle)];
+          e.c.face([offset(tip,-.008),offset(tip,.008),offset(end,.002),offset(end,-.002)],bark[0],'paint');
+          if(!leaves)continue;
+          for(const t of (side<0?[.54,1]:[.82])){
+            const stem=tip.map((v,k)=>v+(end[k]-v)*t);
+            const length=.101+.027*Math.sin(angle*4+t),w=length*.36;
+            const leaf=(along,across)=>[stem[0]+along*.52*Math.cos(angle)-across*Math.sin(angle),
+              stem[1]-along*.84,stem[2]+along*.52*Math.sin(angle)+across*Math.cos(angle)];
+            e.c.face([stem,leaf(.42*length,w),leaf(length,0),leaf(.5*length,-w)],
+              ['#a18a44','#be9b41','#847038'][(i+j+side+3)%3],'paint');
+          }
         }
       }
     }
