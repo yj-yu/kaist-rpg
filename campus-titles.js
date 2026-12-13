@@ -182,6 +182,7 @@
     ["recital", "u", ["맨 뒷줄 응원단", "Back-Row Cheer Squad"], ["갈마동 서준이의 피아노 발표회까지 함께하기", "Stay with Seojun in Galma-dong all the way to his piano recital"], "recitalDone", 1],
     ["lastroute", "u", ["마지막 배달 동행", "Last Route Companion"], ["유성 집배원의 마지막 달을 끝까지 함께하기", "See the Yuseong mail carrier's last month through"], "lastRouteDone", 1],
     ["pingclub", "u", ["옥순 할머니 짝꿍", "Oksun's Partner"], ["송촌 어르신 탁구 동호회와 구 대회까지 함께하기", "See the Songchon seniors' table tennis story through the tournament"], "pingClubDone", 1],
+    ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
     ["oldradio", "u", ["납땜 제자", "Solder Apprentice"], ["전민동 박사님의 라디오를 끝까지 함께 고치기", "Help Dr. Jeong in Jeonmin-dong fix the radio to the end"], "oldRadioDone", 1],
     ["tramwork", "u", ["화살표 선생님", "Arrow Teacher"], ["공사장 옆 떡집 이야기를 끝까지 함께하기", "See the rice cake shop by the construction through to the end"], "tramworkDone", 1],
     ["cellist", "u", ["맨 앞줄 관객", "Front-Row Fan"], ["지하철 첼로 그 사람의 첫 연주회를 맨 앞줄에서 보기", "Watch the subway cellist's first concert from the front row"], "cellistWent", 1],
@@ -524,6 +525,7 @@
     K.on("recital", e => { if (e?.done) bump("recitalDone"); });
     K.on("lastRoute", e => { if (e?.done) bump("lastRouteDone"); });
     K.on("pingClub", e => { if (e?.done) bump("pingClubDone"); });
+    K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
     K.on("oldRadio", e => { if (e?.done) bump("oldRadioDone"); });
     K.on("tramwork", e => { if (e?.done) bump("tramworkDone"); });
     K.on("cellist", e => { if (e?.done && e.went) bump("cellistWent"); });

@@ -28,6 +28,7 @@
     ["recital", !!K.recital?.state?.done, ["🎹 갈마동 서준과 원장 선생님: 서준이 잔치 마당 구석 낡은 피아노에 앉는다. \"사람 많아도 이제 괜찮아요.\"", "🎹 Seojun and his teacher from Galma-dong. Seojun sits at an old piano in the corner. \"Crowds are okay now.\""]],
     ["lastroute", !!K.lastRoute?.state?.done, ["📮 은퇴한 강 반장님: 빨간 오토바이 대신 자전거를 타고 왔다. \"이제 편지는 내가 쓰는 쪽이에요.\"", "📮 Retired carrier Kang arrives by bicycle instead of the red motorbike. \"Now I'm the one writing letters.\""]],
     ["pingclub", !!K.pingClub?.state?.done, ["🏓 송촌 옥순 할머니: 탁구 라켓 두 개를 들고 왔다. \"잔치 끝나고 한 판, 짝꿍.\"", "🏓 Oksun from Songchon brings two paddles. \"One game after the party, partner.\""]],
+    ["expopass", !!K.expoPass?.state?.done, ["🎫 한빛탑의 윤 할머니와 도윤: 새 여권을 들고 왔다. \"잔치 도장은 도윤이가 그려 줄 거예요.\"", "🎫 Grandma Yoon and Doyun from Hanbit Tower bring the new passport. \"Doyun will draw the party stamps.\""]],
     ["oldradio", !!K.oldRadio?.state?.done, ["📻 전민동 정 박사님과 하은: 고친 라디오를 들고 왔다. \"잔치 음악은 우리 라디오가 맡을게요.\"", "📻 Dr. Jeong and Haeun from Jeonmin-dong bring the fixed radio. \"Our radio will handle the party music.\""]],
     ["tramwork", !!K.tramwork?.state?.done, ["🍡 솔떡방 명순 사장님: 떡 상자를 들고 왔다. \"공사 가림막 화살표 선생님 덕에 줄 서는 가게 됐어요.\"", "🍡 Myeongsun from the rice cake shop brings a box. \"Thanks to my arrow teacher, people line up at my shop now.\""]],
     ["docent", !!K.docent?.state?.done, ["🖼️ 시립미술관 한 해설사님: 관람객 엽서 묶음을 건넨다. \"'초록 강 설명해 준 언니 또 와요' 이런 게 열 장도 넘어요.\"", "🖼️ Guide Han from the city art museum hands you a stack of visitor postcards. \"More than ten say 'Please bring back the one who explained the green river.'\""]],

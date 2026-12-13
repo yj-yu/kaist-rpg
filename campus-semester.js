@@ -137,6 +137,7 @@
     recital: { ev: "recital", ok: e => e?.done, pts: 3, ic: "🎹", n: ["서준이의 발표회", "Seojun's recital"] },
     lastroute: { ev: "lastRoute", ok: e => e?.done, pts: 3, ic: "📮", n: ["집배원의 마지막 달", "The carrier's last month"] },
     pingclub: { ev: "pingClub", ok: e => e?.done, pts: 3, ic: "🏓", n: ["송촌 탁구 할머니", "Songchon table tennis"] },
+    expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
     oldradio: { ev: "oldRadio", ok: e => e?.done, pts: 3, ic: "📻", n: ["박사님의 라디오", "Dr. Jeong's radio"] },
     tramwork: { ev: "tramwork", ok: e => e?.done, pts: 3, ic: "🚧", n: ["공사장 옆 떡집", "Rice cake shop by the construction"] },
     cellist: { ev: "cellist", ok: e => e?.done && e.went, pts: 3, ic: "🎻", n: ["첼로 연주회", "Cello concert"] },

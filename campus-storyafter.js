@@ -11,6 +11,7 @@
   // [이벤트, 끝 판정, 이모지, 소식]
   const NEWS = {
     tramwork: ["tramwork", e => e?.done, "🍡", ["솔떡방 명순 사장님: \"가림막에 붙인 박스 안내판, 구청에서 사진 찍어 갔어요. 공사장 옆 가게 안내 본보기래요.\"", "Myeongsun from the rice cake shop: \"The district office photographed our cardboard sign. They're using it as an example for shops near construction.\""]],
+    expopass: ["expoPass", e => e?.done, "🎫", ["도룡 도윤: \"제 여권 열 칸 채웠어요! 할머니가 다음엔 같이 과학관 가재요.\" 사진 속 수첩이 그림으로 빼곡하다.", "Doyun from Doryong: \"I filled ten pages in my passport! Grandma says next time we all go to the science museum.\" The notebook in the photo is packed with drawings."]],
     oldradio: ["oldRadio", e => e?.done, "📻", ["전민동 하은: \"할아버지가 라디오 하나 더 고쳤어요. 이번엔 제가 납땜했어요!\" 사진 속 납땜 자리가 조금 울퉁불퉁하다.", "Haeun from Jeonmin-dong: \"Grandpa fixed another radio. I did the soldering this time!\" The joint in the photo is a little lumpy."]],
     pingclub: ["pingClub", e => e?.done, "🏓", ["송촌 옥순 할머니: \"동호회에 대학생이 둘 더 들어왔어. 네가 소문냈지? 수요일에 와서 막내들 좀 가르쳐.\"", "Oksun from Songchon: \"Two more college kids joined the club. You spread the word, didn't you? Come Wednesday and coach the newbies.\""]],
     lastroute: ["lastRoute", e => e?.done, "📮", ["강 반장님: 손으로 쓴 엽서가 왔다. \"은퇴하고 처음 받아 보는 편지가 내가 쓴 거라니. 잘 지내요.\" 반장님이 준 우표가 붙어 있다.", "Retired carrier Kang: a handwritten postcard. \"Funny, the first letter I've sent in retirement. Take care.\" It has his stamp on it."]],
