@@ -167,6 +167,7 @@
     ["plantshare", "u", ["화분 나눔꾼", "Cutting Sharer"], ["친구 셋에게 꺾꽂이 나눠 주기", "Give cuttings to three friends"], "plantShare", 3],
     ["lend", "u", ["물건 많은 친구", "The Friend With Everything"], ["친구에게 물건을 열 번 빌려주기", "Lend things to friends ten times"], "lendN", 10],
     ["routecontest", "u", ["노선 설계자", "Route Designer"], ["시민 버스 노선 공모전 대상 받기", "Win the grand prize in the citizen bus route contest"], "routeGrand", 1],
+    ["peaks6", "r", ["대전 산 도장 완주", "Daejeon Summit Stamps"], ["보문산과 산 다섯, 정상 도장 여섯 모으기", "Collect all six summit stamps, Bomunsan included"], "peakStamps", 6],
     ["skypark", "u", ["대동 언덕 길잡이", "Daedong Hill Guide"], ["하늘공원을 한 번도 안 헤매고 불빛 셋 다 맞히기", "Reach the sky park without a wrong turn and name all three lights"], "skyPerfect", 1],
     ["momgift", "u", ["엄마 마음 읽는 자식", "Reads Mom's Mind"], ["엄마 생일 선물로 4점 받기", "Score 4 points with Mom's birthday gift"], "momBest", 4],
     ["interview", "u", ["학보 단골 취재원", "Campus Weekly Regular"], ["학보에 기사 세 번 실리기", "Appear in the campus paper three times"], "articles", 3],
@@ -486,6 +487,8 @@
     K.on("balance", e => { if (e?.unanimous) bump("balUnan"); });
     K.on("lend", e => { if (e?.act === "lend") bump("lendN"); });
     K.on("routeContest", e => { if (e?.prize === "grand") setMax("routeGrand", 1); });
+    K.on("peak", () => { const s = K.peaks?.stamps?.(); if (s) setMax("peakStamps", Object.values(s).filter(Boolean).length); });
+    K.on("hike", () => { const s = K.peaks?.stamps?.(); if (s) setMax("peakStamps", Object.values(s).filter(Boolean).length); });
     K.on("skyPark", e => { if (e?.lost === 0 && e?.right === 3) setMax("skyPerfect", 1); });
     K.on("momBirthday", e => setMax("momBest", e?.score || 0));
     K.on("article", e => setMax("articles", e?.n || 0));

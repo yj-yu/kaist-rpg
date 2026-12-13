@@ -120,6 +120,7 @@
     on("lend", e => e.act === "return" && e.how === "wait" ? ["🤲", "빌려준 걸 재촉하지 않고 기다렸더니, 친구가 미안하다며 먼저 돌려줬다. 기다린 보람이 있었다.", "I didn't chase my friend about what they borrowed. They came back on their own, apologizing. Worth the wait."] : null);
     on("routeContest", e => e.step === "result" ? (e.prize === "grand" ? ["🗺️", "내가 짠 버스 노선이 공모전 대상을 받았다. 이제 진짜 버스가 그 길로 달린다.", "My bus route won the city contest. A real bus will run it now."] : ["🗺️", "버스 노선 공모전에 상을 받았다. 심사평에 \"타 본 사람의 노선\"이라고 쓰여 있었다.", "Got an award in the bus route contest. The judges called it \"a route by someone who rides.\""]) : null);
     on("yearParty", e => e.missed ? null : ["🥂", `송년회 총무를 했다. ${e.n}명이 왔다.`, `Hosted the year-end party. ${e.n} came.`]);
+    on("peak", e => e.ok && e.lost === 0 ? ["🏔️", "리본 한 번 안 놓치고 대전 산 정상에 올랐다.", "Reached a Daejeon summit without missing a single ribbon."] : null);
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);

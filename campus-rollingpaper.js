@@ -100,6 +100,7 @@
     observatory: ["천문대에서 같이 본 별 기억나? 너 초점 진짜 잘 맞추더라.", "Remember the stars at the observatory? You're great with that focus knob."],
     hoodMeet: ["우리 동네에서 너 마주칠 때마다 반가웠어. 단골집 또 가자.", "Always happy to bump into you in my neighborhood. Let's hit my spot again."],
     dongji: ["동지에 사 준 팥죽 진짜 따뜻했어. 새알심 세던 거 생각난다.", "That solstice porridge was so warming. I still remember us counting rice balls."],
+    peaks: ["정상에서 네가 찍어 준 사진, 아직도 프로필이야.", "The summit photo you took of me is still my profile picture."],
     typhoon: ["태풍 날 정전됐을 때 네가 한 이야기, 무서워서 아직도 생각나.", "The story you told during the typhoon blackout still creeps me out."],
     candy: ["3월에 받은 사탕 꾸러미, 그때 우리 아직 어색했는데 고마웠어.", "That candy pack in March, back when we barely knew each other. It meant a lot."],
     sticks: ["11월 11일에 준 간식 아직 하나 남겨 뒀어. 아까워서.", "I still have one of those Nov 11 snacks. Too precious to eat."],

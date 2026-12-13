@@ -100,6 +100,7 @@
     memorialday: { ev: "memorialDay", pts: 1, ic: "🇰🇷", n: ["국경일과 현충일", "National days"] },
     lend: { ev: "lend", ok: e => e?.act === "lend", pts: 1, ic: "🤲", n: ["빌려주기", "Lending"] },
     routecontest: { ev: "routeContest", ok: e => e?.step === "result", pts: 3, ic: "🗺️", n: ["노선 공모전", "Route contest"] },
+    peaks: { ev: "peak", pts: 2, ic: "🏔️", n: ["대전 산 정상", "Daejeon summit"], ok: e => e?.ok },
     yearparty: { ev: "yearParty", pts: 3, ic: "🥂", n: ["송년회 총무", "Year-end party host"], ok: e => !e?.missed },
     sejong: { ev: "sejongTrip", pts: 2, ic: "🚌", n: ["세종 당일치기", "Sejong day trip"] },
     jangtae: { ev: "jangtae", pts: 2, ic: "🌲", n: ["장태산 숲", "Jangtaesan forest"] },
