@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    memorialday: { ev: "memorialDay", pts: 1, ic: "🇰🇷", n: ["국경일과 현충일", "National days"] },
     chores: { ev: "chores", ok: e => e?.fair, pts: 1, ic: "🧹", n: ["방 청소 나누기", "Shared cleaning"] },
     matchfriends: { ev: "matchFriends", ok: e => e?.linked, pts: 2, ic: "🔗", n: ["친구 이어 주기", "Introduced friends"] },
     routeadvice: { ev: "routeAdvice", ok: e => e?.ok, pts: 1, ic: "🗺️", n: ["길 알려 주기", "Giving directions"] },
