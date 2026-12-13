@@ -38,7 +38,7 @@
     const posted = () => S.draftAt >= 0 && (ANY || d() >= S.draftAt + 7);
     const can = () => active() && posted() && (ANY || (h() >= 8 && h() < 22)) && onCampus();
     const spot = () => mix(S.at + ":poster:" + S.art + S.color) % SPOTS.length;
-    const reg = () => { const I = K.bag?.ITEMS; if (I && S.done && !I.walkphoto_poster) I.walkphoto_poster = { ic: "🎪", n: ["내 이름 숨은 축제 포스터", "Festival poster with my hidden name"], price: 0, buff: 10, d: [`${P(ARTS[S.art]?.[1] || ARTS[0][1])}, ${P(COLORS[S.color]?.[1] || COLORS[0][1])} 바탕. ${P(SPOTS[spot()][0])}에 내 이름이 깨알같이. 보고 있으면 10분 동안 XP +10%.`, `${P(ARTS[S.art]?.[1] || ARTS[0][1])} on ${P(COLORS[S.color]?.[1] || COLORS[0][1])}. My name, tiny, ${P(SPOTS[spot()][0]).toLowerCase()}. Looking at it gives +10% XP for 10 min.`] }; };
+    const reg = () => { const I = K.bag?.ITEMS; if (I && S.done && !I.walkphoto_poster) I.walkphoto_poster = { ic: "🎪", n: ["내 이름 숨은 축제 포스터", "Festival poster with my hidden name"], price: 0, buff: 10, d: [`${P(ARTS[S.art]?.[1] || ARTS[0][1])}, ${P(COLORS[S.color]?.[1] || COLORS[0][1])} 바탕. ${P(SPOTS[spot()][0])}에 내 이름이 깨알같이. 보고 있으면 10분 동안 XP +10%.`, `${P(ARTS[S.art]?.[1] || ARTS[0][1])} on ${P(COLORS[S.color]?.[1] || COLORS[0][1]).toLowerCase()}. My name, tiny, ${P(SPOTS[spot()][0]).toLowerCase()}. Looking at it gives +10% XP for 10 min.`] }; };
     setTimeout(reg, 0);
     function offer() {
       if (S.at >= 0 || !ready()) return false;

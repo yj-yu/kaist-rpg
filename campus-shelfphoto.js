@@ -32,7 +32,7 @@
     const canShelf = () => active() && printed() && ready() && onCampus() && (ANY || (h() >= 18 && h() < 22));
     // 선배 취향: 좋아하는 곳과 자세(한 번 정해지면 그대로)
     const likes = () => ({ spot: mix(WHO + ":shelf:spot") % 3, pose: mix(WHO + ":shelf:pose") % 3 });
-    const reg = () => { const I = K.bag?.ITEMS; if (I && S.done && !I.walkphoto_shelf) I.walkphoto_shelf = { ic: "🖼️", n: ["진열장 맨 앞 사진", "Photo from the front of the shelf"], price: 0, buff: 10, d: [`${P(SPOTS[S.spot][1])}, ${P(POSES[S.pose][1])}. 선배 진열장 맨 앞에 같은 사진이 있다. 보고 있으면 10분 동안 XP +10%.`, `${P(SPOTS[S.spot][1])}, ${P(POSES[S.pose][1]).toLowerCase()}. The same photo sits at the front of your senior's shelf. Looking at it gives +10% XP for 10 min.`] }; };
+    const reg = () => { const I = K.bag?.ITEMS; if (I && S.done && !I.walkphoto_shelf) I.walkphoto_shelf = { ic: "🖼️", n: ["진열장 맨 앞 사진", "Photo from the front of the shelf"], price: 0, buff: 10, d: [`${P(SPOTS[S.spot][1])}, ${P(POSES[S.pose][1])}. 선배 진열장 맨 앞에 같은 사진이 있다. 보고 있으면 10분 동안 XP +10%.`, `${P(SPOTS[S.spot][1])}, ${P(POSES[S.pose][1])}. The same photo sits at the front of your senior's shelf. Looking at it gives +10% XP for 10 min.`] }; };
     setTimeout(reg, 0);
     function offer() {
       if (S.at >= 0 || !ready()) return false;
@@ -86,7 +86,7 @@
           SPOTS.forEach((s, i) => { const b = btn(`${s[0]} ${P(s[1])}`, () => { pick = i; open(); }); b.dataset.spot = i; parts.push(b); });
           return fin();
         }
-        parts.push(el("p", "sub", `${SPOTS[pick][0]} ${P(SPOTS[pick][1])}`), el("p", null, L("자세는?", "Pose?")), el("p", "sub", L(`선배 휴대폰 배경 화면 속 넙죽이 자세: ${P(POSES[likes().pose][1])}`, `Your senior's phone wallpaper is Nupzuki doing: ${P(POSES[likes().pose][1]).toLowerCase()}.`)));
+        parts.push(el("p", "sub", `${SPOTS[pick][0]} ${P(SPOTS[pick][1])}`), el("p", null, L("자세는?", "Pose?")), el("p", "sub", L(`선배 휴대폰 배경 화면 속 넙죽이 자세: ${P(POSES[likes().pose][1])}`, `Your senior's phone wallpaper is Nupzuki doing: ${P(POSES[likes().pose][1])}.`)));
         POSES.forEach((s, i) => { const b = btn(`${s[0]} ${P(s[1])}`, () => {
           const sp = pick; pick = -1; const r = shoot(sp, i); if (!r) return open();
           const p = el("div"); p.id = "shelfphoto-shot";
