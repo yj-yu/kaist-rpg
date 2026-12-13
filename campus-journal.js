@@ -58,6 +58,10 @@
       const tsj = K.tashu?.state; if (tsj?.n) out.push(["🚲", L("타슈", "Tashu bikes"), L(`${tsj.n}번, ${tsj.km}km, 길 ${Object.keys(tsj.routes).length}개`, `${tsj.n} rides, ${tsj.km} km, ${Object.keys(tsj.routes).length} routes`), null]);
       const urj = K.urp?.state; if (urj && (urj.cur || urj.letters)) out.push(["🔬", L("학부연구생", "Undergrad research"), urj.cur ? L(`${K.urp.LABS[urj.cur.lab].n[0]} 출근 ${urj.cur.n}/8`, `${K.urp.LABS[urj.cur.lab].n[1]} shift ${urj.cur.n}/8`) : L(`추천서 ${urj.letters}장`, `${urj.letters} recommendation letters`), null]);
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
+      const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
+      const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const sjj = K.sejong?.state; if (sjj?.n) out.push(["🚌", L("세종 당일치기", "Sejong day trips"), L(`${sjj.n}번, 최고 ${sjj.best}점`, `${sjj.n} trips, best ${sjj.best}`), null]);
+      const sgk = K.sugang?.state; if (sgk?.n) out.push(["🖱️", L("수강신청", "Course registration"), L(`${sgk.n}번`, `${sgk.n} terms`), null]);
       const lwj = K.liftWay?.state; if (lwj?.n) out.push(["🛗", L("엘리베이터 출구 안내", "Elevator exits"), `${lwj.ok}/${lwj.n}`, null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
       const rdyj = K.rainyDay?.state; if (rdyj?.sm) out.push(["⛄", L("오리연못 눈사람", "Duck pond snowmen"), L(`${rdyj.sm}개`, `${rdyj.sm} built`), null]);
