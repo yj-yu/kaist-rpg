@@ -294,6 +294,15 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
     assert.deepEqual(panels[i][0],panels[i-1][3]);
     assert.deepEqual(panels[i][1],panels[i-1][2]);
   }
+  const ends=print.faces.filter(f=>f.tint==="#785d4d");
+  assert.equal(ends.length,8);
+  for(const [i,face] of ends.entries()){
+    const panel=panels[i%4];
+    const [a,b,c,d]=face.points;
+    assert.deepEqual(a,panel[i<4?0:1]);
+    assert.deepEqual(b,panel[i<4?3:2]);
+    assert(c[1]===2.85 && d[1]===2.85 && c[1]>door[2][1]);
+  }
   const stock=inspect("83ecfb6b-bd25-44fd-997b-965b57a46362");
   assert.equal(stock.faces.filter(f=>f.tint==="#d8ad6e").length,15);
   assert(stock.panes.some(p=>p[0][1]===.14&&p[2][1]===2.18));
@@ -412,4 +421,29 @@ test("Eoeun projecting sign arms bridge the wall gap without covering the letter
   }
   for(const [[x,,z],[a,,c]] of trim)
     assert(Math.abs(Math.hypot(x-a,z-c)-.028)<1e-7);
+});
+
+test("delivery scooters keep both tyre contacts and fit the sidewalk width in both tiers",()=>{
+  const T=window.THREE;
+  for(const tier of ["low","high"]){
+    const K={tier,D:{poi:[]},districtStreetProps:{list:{boards:[]}}};
+    const context={window:{THREE:T,KRPG:{onBuilt:fn=>fn(K)}}};
+    vm.runInNewContext(fs.readFileSync(require.resolve("../campus-props-kit.js"),"utf8"),context);
+    const props=context.window.KaistProps,build=props.build,geos=[];
+    props.build=fn=>{const geo=build(fn);geos.push(geo);return geo;};
+    vm.runInNewContext(fs.readFileSync(require.resolve("../district-shopfronts.js"),"utf8"),context);
+    const [bike]=geos;
+    bike.computeBoundingBox();
+    const {min,max}=bike.boundingBox,p=bike.attributes.position;
+    assert(min.x>=-.31 && max.x<=.31 && min.z>=-.911 && max.z<=.911);
+    assert(min.y>=-1e-6 && max.y<1.31);
+    assert(p.count/3<=(tier==="low"?276:750));
+    for(const sign of [-1,1]){
+      let contact=false;
+      for(let i=0;i<p.count;i++)
+        if(Math.abs(p.getZ(i)-sign*.62)<1e-6&&Math.abs(p.getY(i))<1e-6)contact=true;
+      assert(contact);
+    }
+    for(const a of Object.values(bike.attributes))assert(a.array.every(Number.isFinite));
+  }
 });
