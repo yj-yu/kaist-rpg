@@ -66,6 +66,7 @@
     summer: ["🍉", ["열대야에 옥상에서 수박 씨 뱉던 밤, 여름 하면 그게 제일 먼저 떠올라.", "That tropical night spitting watermelon seeds on the roof. It's the first thing I think of when I think of summer."]],
     picnic: ["🧺", ["소풍 도시락에 내가 좋아하는 것만 들어 있던 거, 그거 감동이었어.", "That picnic lunchbox full of only my favorites. I was touched."]],
     friendrace: ["⚖️", ["선거 때 네가 중간에서 고생한 거 알아. 덕분에 우리 둘 아직 친구야.", "I know how hard you worked in the middle during the election. Thanks to you, we're still friends."]],
+    tramwork: ["🍡", ["네가 부탁한 떡집 글, 아직도 사진 보고 왔다는 사람 있대. 다음엔 같이 꿀떡 먹으러 가자.", "People still say they found that rice cake shop from the post you asked me to write. Let's go eat some together next time."]],
     exhibit: ["🖼️", ["네 사진전 갔던 날, 밤 버스 사진 앞에서 한참 서 있었어. 다음 전시도 꼭 갈게.", "At your photo show I stood in front of the night bus shot forever. I'll be at the next one."]],
     comic: ["📚", ["만화카페에서 네가 추천해 준 거, 결말 안 말해 줘서 진짜 고마웠어.", "Thanks for recommending that comic without spoiling the ending."]],
     billiards: ["🎱", ["당구장에서 진 사람이 짜장면 사기로 한 거, 다음엔 내가 이긴다.", "Loser buys the noodles at the billiards hall. Next time I win."]],

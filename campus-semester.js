@@ -108,6 +108,7 @@
     citytour: { ev: "cityTour", ok: e => e?.stops >= 2, pts: 2, ic: "🚌", n: ["대전 시티투어", "Daejeon City Tour"] },
     wedding: { ev: "wedding", ok: e => e?.went, pts: 3, ic: "💐", n: ["친구 사촌 결혼식", "Friend's cousin's wedding"] },
     nextdoor: { ev: "nextDoor", ok: e => e?.done, pts: 3, ic: "🚪", n: ["옆방 이야기", "Next door story"] },
+    tramwork: { ev: "tramwork", ok: e => e?.done, pts: 3, ic: "🚧", n: ["공사장 옆 떡집", "Rice cake shop by the construction"] },
     cellist: { ev: "cellist", ok: e => e?.done && e.went, pts: 3, ic: "🎻", n: ["첼로 연주회", "Cello concert"] },
     bikefix: { ev: "bikeFix", pts: 1, ic: "🔧", n: ["자전거 수리", "Bike repair"] },
     badminton: { ev: "badminton", pts: 2, ic: "🏸", n: ["갑천 배드민턴", "Riverside badminton"] },

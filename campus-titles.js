@@ -154,6 +154,7 @@
     ["citytour", "u", ["대전 해설사 지망생", "Aspiring Daejeon Guide"], ["시티투어 도장 여섯 곳 다 모으기", "Collect all six City Tour stamps"], "tourStamps", 6],
     ["wedding", "u", ["눈치 백단 하객", "Model Wedding Guest"], ["친구 사촌 결혼식에서 옷부터 마지막 한마디까지 다 잘 고르기", "Get everything right at a friend's cousin's wedding, from outfit to the last word"], "weddingPerfect", 1],
     ["nextdoor", "u", ["좋은 이웃", "Good Neighbor"], ["옆방 다온의 곡이 입선하도록 곁에 있어 주기", "Stand by Daon next door until their piece places"], "nextDoorWin", 1],
+    ["tramwork", "u", ["화살표 선생님", "Arrow Teacher"], ["공사장 옆 떡집 이야기를 끝까지 함께하기", "See the rice cake shop by the construction through to the end"], "tramworkDone", 1],
     ["cellist", "u", ["맨 앞줄 관객", "Front-Row Fan"], ["지하철 첼로 그 사람의 첫 연주회를 맨 앞줄에서 보기", "Watch the subway cellist's first concert from the front row"], "cellistWent", 1],
     ["bikefix", "u", ["캠퍼스 자전거 의사", "Campus Bike Doctor"], ["자전거 스무 대 고치기", "Fix twenty bikes"], "bikeFixed", 20],
     ["badminton", "u", ["둔치의 복식조", "Riverside Doubles"], ["갑천 둔치 동호회 경기에서 다섯 번 이기기", "Win five games with the Gapcheon riverside club"], "badWins", 5],
@@ -466,6 +467,7 @@
     K.on("cityTour", e => setMax("tourStamps", e?.stamps || 0));
     K.on("wedding", e => { if (e?.went && e.warm >= 5) bump("weddingPerfect"); });
     K.on("nextDoor", e => { if (e?.done && e.warm >= 3) bump("nextDoorWin"); });
+    K.on("tramwork", e => { if (e?.done) bump("tramworkDone"); });
     K.on("cellist", e => { if (e?.done && e.went) bump("cellistWent"); });
     K.on("bikeFix", e => setMax("bikeFixed", e?.total || 0));
     K.on("badminton", e => setMax("badWins", e?.wins || 0));

@@ -53,6 +53,7 @@
     summer: ["열대야에 갑천 둑에 누워 한 이야기, 아직 아무한테도 안 했어.", "What we talked about lying on the Gapcheon bank that hot night. I haven't told anyone."],
     picnic: ["엑스포 잔디에서 먹은 도시락, 사과 토끼 모양이 아직 생각나.", "That lunchbox on the Expo lawn. I still remember the apple bunnies."],
     friendrace: ["회장 선거 때 포스터 같이 붙여 준 거, 당선보다 그게 더 기억나.", "You helping me put up campaign posters. I remember that more than the result."],
+    tramwork: ["떡집 소개 글 쓰라고 할 때는 귀찮았는데, 줄 선 거 보니까 뿌듯하더라.", "Writing that rice cake shop post felt like a chore, but seeing the line made me proud."],
     exhibit: ["네 사진전 방명록에 제일 크게 이름 쓴 사람, 나야.", "The biggest name in your photo show guestbook? Mine."],
     comic: ["만화카페 다락에 나란히 누워 각자 읽던 오후, 말 안 해도 편했어.", "That afternoon side by side in the comic cafe loft, reading our own books. Comfortable without words."],
     billiards: ["노은 당구장에서 각도 재느라 한참 서 있던 네 모습, 진지해서 웃겼어.", "You standing forever measuring angles at the Noeun hall. So serious, so funny."],
