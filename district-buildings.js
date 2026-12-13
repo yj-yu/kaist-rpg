@@ -290,7 +290,10 @@ window.KaistDistrictBuildings = function(K) {
         // through central panes legible at pedestrian height.
         vec2 st=fract(streetUv);
         float shade=.28*smoothstep(.66,1.,st.y)+.14*smoothstep(.37,.5,abs(st.x-.5));
-        ink*=1.-shade*(1.-shopNight);
+        // Fade the shadow at dusk, retaining a darker reveal around
+        // illuminated interiors. Shade the floor along the glazing too.
+        float foot=1.-smoothstep(.01,.19,st.y);
+        ink*=1.-shade*(1.-.61*shopNight)-foot*.17;
       }
       if(streetMode<-.5){
         // Keep stone IDs continuous across the atlas repeat. Each row is
@@ -329,7 +332,13 @@ window.KaistDistrictBuildings = function(K) {
       diffuseColor.rgb*=ink;`);
     s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`
       outgoingLight+=diffuseColor.rgb*streetLight*shopNight*vec3(.74,.64,.47);
-      if(streetMode>2.5)outgoingLight+=diffuseColor.rgb*shopNight*vec3(.79,.71,.60);
+      if(streetMode>2.5 && shopNight>0.){
+        // Estimate ceiling spill behind the glass without a point light
+        // per shop. Keep the pavement and door frame out of this pass.
+        float height=fract(streetUv.y);
+        float glow=.57+.43*smoothstep(.06,.70,height);
+        outgoingLight+=diffuseColor.rgb*shopNight*glow*vec3(.79,.71,.60);
+      }
       // 밤에는 창(어둡고 푸른 유리 픽셀) 몇 칸에 불을 켠다. 칸마다 해시로 정해 깜박이지 않는다.
       if(shopNight>.05 && streetWall>.9 && streetMode<2.5){
         vec3 inkSoft=streetMode>.5?textureGrad(detailSheet,coord,dx*3.,dy*3.).rgb:textureGrad(streetAtlas,coord,dx*3.,dy*3.).rgb;
