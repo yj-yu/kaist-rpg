@@ -58,6 +58,7 @@
       detail: new T.SphereGeometry(1,12,8)
     };
     for(const g of Object.values(shapes)){if(!g.getAttribute("color")){const col=new Float32Array(g.getAttribute("position").count*3).fill(1);g.setAttribute("color",new T.BufferAttribute(col,3));}}
+    shapes.shoe.computeBoundingBox();
     const hp=shapes.hair.getAttribute("position");
     for(let i=0;i<hp.count;i++){const z=hp.getZ(i),y=hp.getY(i);if(z>.025&&y<.045)hp.setY(i,y+(.045-y)*Math.min(1,(z-.025)/.075));}
     hp.needsUpdate=true;shapes.hair.computeVertexNormals();shapes.hair.computeBoundingSphere();
@@ -74,12 +75,14 @@
       const body = part("body", jacket); body.position.y = 1.0; body.scale.set(1, 1.18, 1);
       const head = part("head", "#f1c9a5"); head.position.y = 1.65; head.scale.set(1,1,1);
       const hair = part("hair", "#1d1d22"); hair.position.y = 1.69; hair.scale.set(1,1,1);
-      const legL = new T.Group(); legL.position.set(-.115, .36, 0);
+      const legL = new T.Group();
       const hip = new T.Group(); hip.name = "hip"; hip.position.y = .39;
       const thigh = part("legSegment", "#2b3240"); thigh.position.y = -.175;
       const knee = new T.Group(); knee.name = "knee"; knee.position.y = -.35;
-      const shin=thigh.clone(); shin.scale.set(.86,1,.86); knee.add(shin);
+      // Keep the tapered shin inside the shoe and put the actual sole on the walk surface.
+      const shin=thigh.clone(); shin.scale.set(.86,.90,.86); knee.add(shin);
       const shoe=part("shoe","#26292e");shoe.position.set(0,-.35,.035);knee.add(shoe);
+      legL.position.set(-.115, -(hip.position.y + knee.position.y + shoe.position.y + shapes.shoe.boundingBox.min.y), 0);
       hip.add(thigh, knee); legL.add(hip);
       const legR = legL.clone(); legR.position.x = .115;
       const bag = part("bag", "#e8e3d5"); bag.position.set(0, 1.08, -.23);

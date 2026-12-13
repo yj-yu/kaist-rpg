@@ -39,6 +39,7 @@ export async function enter(K, id) {
     await Promise.all([
       import(asset("daejeon-city-mask.js")),
       import(asset("daejeon-city-stream.js")),
+      import(asset("daejeon-city-paint.js")),
       import(asset("daejeon-city-facades.js")),
       import(asset("daejeon-terrain.js"))
     ]);

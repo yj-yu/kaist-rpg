@@ -27,10 +27,17 @@ KAIST 본원과 기존 주변 지역, 500 m 타일로 이어지는 대전 지도
 
 도쿄 역사의 모델, 오디오, 고정 조명 데이터는 포함하지 않았다. 유리창에 비친 건물이나 창 안쪽과 부착물 일부는 추정 표현이다. 이 방식은 지역별로 빛의 차폐와 반사를 근사하므로 다중 반사를 정밀하게 계산하는 오프라인 광선 추적과 차이가 있다.
 
+## 대전 권역 바로가기
+
+권역 바로가기는 일반 이동 지도와 지형 및 도로 자료가 다르다. 중간 및 고품질에서는 먼 건물의 수직면에 창문을 투영하고 가까운 외벽과 점진적으로 섞는다. 가로수의 수관과 잎 재질은 캠퍼스에서 사용하는 메시와 텍스처를 공유한다.
+
+`daejeon-city-paint.js`는 지상 도로의 중심선, 폭, 교차 각도를 바탕으로 차선과 횡단보도, 정지선을 추정한다. 가까운 160 m 사각형만 1024 픽셀 텍스처 한 장으로 갱신한다. 도로 표면의 셰이더가 이 값을 읽어 지형 경사와 비에 따른 반사를 그대로 유지한다. 교량은 기존 전용 모델을 유지한다. 이 표시는 게임 화면용이며 실제 차로 수나 통행 규칙을 확정하지 않는다.
+
 ## 조작과 물리
 
 - 걷는 동안 휠을 가까이 당겨 1인칭에 들어간다. 초당 1.69 m로 걷고 Shift를 누르면 초당 3.12 m로 뛴다. 3인칭 속도는 유지한다. OS의 동작 줄이기나 `&bob=off`는 시점 흔들림을 끈다.
 - 보행 충돌 반경은 0.248 m다. 이동을 최대 0.12 m씩 나눠 검사한다. 출입구와 실내에서는 기존 문과 계단 규칙을 우선한다.
+- 기본 학생의 다리 높이는 신발 밑창의 실제 경계로 맞춘다. 536번 부속동 진입로에서는 계단 보정과 겹쳐 경사가 급해지던 부분을 완화했다.
 - Tokyo Platform의 보행 코드는 자동차를 시뮬레이션하지 않는다. `vehicles.js`의 기존 차축 기반 조향에 속도와 노면 수분에 따른 곡률 제한, 제동력, 차체 쏠림과 충돌 직전 위치 탐색을 추가했다. 기준값은 게임 조작용이다.
 - 활성 차량은 회전할 때 모서리가 이동하는 거리까지 고려한다. 구역을 아직 읽지 못한 경우와 도로 경계는 원래 권역 진입 규칙을 따른다.
 
@@ -44,6 +51,8 @@ node tools/build-three.cjs ../three-build
 node --test tests/city-*.test.cjs tests/player-*.test.cjs tests/daejeon-*.test.* tests/pond-promenade-grade.js
 node tests/run.js tests/world-optics.js
 node tests/run.js tests/daejeon-surface-tiers.js
+node tests/run.js tests/realism.js
+node tests/avatar-contact.cjs
 node tests/run.js tests/pedestrian-camera.js
 node tests/run.js tests/daejeon-city-driving.js
 node tests/run.js tests/daejeon-district-bridge-drive.js

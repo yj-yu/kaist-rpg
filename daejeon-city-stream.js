@@ -249,7 +249,8 @@
           if((road.sourceFlags!==0 && !bridge) || !(road.tags?.width>=3))continue;
           for(let i=1;i<road.p.length;i++){
             const [ax,az]=road.p[i-1],[bx,bz]=road.p[i],dx=bx-ax,dz=bz-az,len2=dx*dx+dz*dz;
-            if(len2)tile.driveSegments.push({tile,bridge,ax,az,dx,dz,len2,half:road.tags.width/2,id:road.id,a:ax+","+az,b:bx+","+bz});
+            if(len2)tile.driveSegments.push({tile,bridge,ax,az,dx,dz,len2,half:road.tags.width/2,
+              type:road.t,id:road.id,a:ax+","+az,b:bx+","+bz});
           }
         }
       }
@@ -465,6 +466,8 @@
           }
         }
       },
+      updatePaint(x,z,version){near?.paint?.update(x,z,this.forNearbyStreets,version);},
+      get paintStats(){return near?.paint?.stats;},
       forNearbyStreets(x,z,visit){
         for(const tile of resident.values()){
           if(tile.lod!=="near")continue;

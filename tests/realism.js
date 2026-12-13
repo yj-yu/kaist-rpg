@@ -19,10 +19,25 @@ module.exports = async ({browser,base}) => {
     const bounds = new THREE.Box3().setFromObject(student,true);
     if (Math.abs(bounds.min.y) > .001 || Math.abs(bounds.max.y - 1.75) > .001)
       throw Error("기본 학생의 발바닥 또는 키가 미터 기준에서 벗어남");
+    for(const knee of student.userData.knees){
+      const [shin,shoe]=knee.children;
+      if(Math.abs(new THREE.Box3().setFromObject(shoe,true).min.y)>.001 ||
+          new THREE.Box3().setFromObject(shin,true).min.y<=0)
+        throw Error("학생의 밑창 접지 또는 정강이 길이 불일치");
+    }
+    const facades = K.scene.children.filter(mesh => /^campus-(?:walls-|windows-|signs$)/.test(mesh.name));
+    const walls = facades.filter(mesh => mesh.name.startsWith("campus-walls-"));
+    if (!walls.length) throw Error("캠퍼스 외벽 메시 누락");
     for (const [code, height] of [["N6",11.8],["N21",16.9]]) {
       const B = buildings.find(B => B.b.d === code), spec = catalog[code];
-      if (Math.abs(B.top - height - K.walkHeightAt(...spec.anchor)) > .02)
-        throw Error(code + " 출입구와 보행면 높이 불일치");
+      // The roof uses the paving datum. Both entrance landings are 4 cm above it.
+      const [x,z]=spec.anchor, paving=K.roadAt(x,z)?.surfaceY ?? K.hAt(x,z);
+      const y=K.walkHeightAt(x,z);
+      if (Math.abs(B.top-height-paving)>.002 || Math.abs(y-paving-.04)>.002)
+        throw Error(code + " 건물 기준 높이 또는 계단참 높이 불일치");
+      const ray=new THREE.Raycaster(new THREE.Vector3(x,y+.06,z),new THREE.Vector3(0,-1,0),0,.12);
+      const hit=ray.intersectObjects(walls,false)[0];
+      if (!hit || Math.abs(hit.point.y-y)>.002) throw Error(code+" 계단참과 발 위치 불일치");
     }
     for (const code of ["N13","N19"]) {
       const B = buildings.find(B => B.b.d === code);
@@ -68,9 +83,12 @@ module.exports = async ({browser,base}) => {
     }
     const approach = K.walkHeightAt(-386,211), threshold = K.walkHeightAt(-370.272,197.056);
     if (Math.abs(threshold-approach)>.8) throw Error("다솜관 서쪽 보행로의 지면이 현관과 단절됨");
-    const foreign = K.buildings.find(B => !B.b.in && B.b.d === "E9");
-    if (foreign.floors !== foreign.b.fl) throw Error("캠퍼스 밖 중복 번호에 KAIST 외관 적용");
-    const facades = K.scene.children.filter(mesh => mesh.name.startsWith("campus-"));
+    // The district import can replace the old duplicate E9 with a surveyed record.
+    // Exercise the real selector with the same code on both sides of the campus.
+    const selector=window.KaistCampusFacades(K);
+    const foreign={osm:0, in:false, fl:7, d:"E9"};
+    if (selector.applies(foreign) || selector.floors(foreign)!==foreign.fl ||
+        !selector.applies({...foreign,in:true})) throw Error("캠퍼스 밖 중복 번호에 KAIST 외관 적용");
     for (const mesh of facades) {
       const sphere = mesh.boundingSphere || mesh.geometry.boundingSphere;
       if (!sphere || !Number.isFinite(sphere.radius) || sphere.radius <= 0)
@@ -78,7 +96,6 @@ module.exports = async ({browser,base}) => {
     }
     // 보도에서 각 단의 중앙을 따라 걸어서 마지막 참과 바깥으로 나간다.
     // 화면에 그린 디딤판의 실제 상면을 쏜 광선과 게임 캐릭터의 발 위치를 비교한다.
-    const walls = facades.filter(mesh => mesh.name.startsWith("campus-walls-"));
     async function checkStaircase(name, approach, steps, landing, side) {
       const baseHeight = ([x,z]) => K.roadAt(x,z)?.surfaceY ?? K.hAt(x,z);
       for (const point of [approach,side]) {
@@ -111,8 +128,8 @@ module.exports = async ({browser,base}) => {
       if (K.walkHeightAt(x,z)-(K.roadAt(x,z)?.surfaceY ?? K.hAt(x,z))<.04)
         throw Error("536번 첫 단 가장자리가 보행면에 잠김");
     }
-    // 계단 앞 도로와 이어지는 14m 구간에서 국소 정지가 짧은 급경사를 만들면 안 된다.
-    for (let m=0;m<14;m++) {
+    // 진입로 14m와 이어지는 도로까지 보정 경계에서 새 급경사가 생기지 않는지 본다.
+    for (let m=0;m<31;m++) {
       const x=-153.4+m*.29, z=-22.8+m*.957;
       if (Math.abs(K.hAt(x+.29,z+.957)-K.hAt(x,z))>.075)
         throw Error("536번 차량 진입로 종단 단절");

@@ -77,8 +77,7 @@
     const twigs=green && window.KaistCrownTwigs?.(T);
     const crowns=twigs && batch("greenery",twigs.geometry,twigs.material,high?135:48,false);
     const leaves=high && twigs && batch("terrain-twigs",twigs.geometry,twigs.material,225,false);
-    const core=green && batch("shrub-core",new T.IcosahedronGeometry(1,1),
-      new T.MeshLambertMaterial(),high?135:48);
+    let core;
     const stats={};
     let x,z,layouts;
     const close=(a,b,c)=>Math.hypot(x-a,(K.player?.pos.y||0)+1.65-b,z-c)<(high?42:23);
@@ -285,21 +284,25 @@
           part(0,.33,0,.28,.055,.28,0xd4b453,pipes);
           stats.lamps++;
         }else if(crowns){
-          // Small evergreen street trees. Three separate sprays form the asymmetrical crown.
-          const h=4.65+Math.abs(Math.sin(a*7+b*3))*.97;
+          // Vary the silhouette in road coordinates so the same tree keeps
+          // its proportions when the camera moves or a tile is reloaded.
+          const shape=Math.sin(a*7+b*3),h=5.15+shape*.67;
+          const spread=1.21+.30*Math.sin(a*1.3-b*1.74);
           part(0,h*.43,0,.205,h*.91,.205,0x594e40,pipes);
           part(0,-.04,0,1.24,.124,1.24,0x48443b);
           for(let i=-4;i<=4;i++)part(i*.126,.026,0,.061,.012,1.17,0x242625);
           for(let j=0;j<3;j++){
-            const s=(j-1)*1.06,d=Math.sin(a+j*2.1)*.54,cy=j===1?h+.90:h-.41+j*.14;
+            const s=(j-1)*spread,d=Math.sin(a+j*2.1)*.69;
+            const cy=j===1?h+.67+.34*shape:h-.47+.32*Math.cos(a+j*2.31);
             const start=y+h*.52,dx=ux*s+uz*d,dz=uz*s-ux*d;
             const span=new T.Vector3(dx,y+cy-start,dz);
             const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),span.clone().normalize());
             matrix.compose(new T.Vector3(a,start,b).addScaledVector(span,.5),q,new T.Vector3(.104,span.length(),.104));
             pipes.setMatrixAt(pipes.count,matrix);
             pipes.setColorAt(pipes.count++,color.setHex(0x594e40));
-            part(s,cy,d,.87,.92,.96,0x415a33,core);
-            part(s,cy,d,1.36,1.50,1.60,j===1?0x88a962:0x6a8849,crowns);
+            const radius=1.08+.18*Math.sin(b*.71+2*j);
+            part(s,cy,d,radius,radius*1.10,radius*1.16,j===1?0x708d44:0x57773a,core);
+            part(s,cy,d,radius*1.25,radius*1.35,radius*1.40,j===1?0x94b95f:0x7fa357,crowns);
           }
           stats.streetTrees++;
         }
@@ -328,6 +331,13 @@
     }
     function flush(ctx) {
       const C=window.KaistDaejeonBuildingKit.CELL;
+      // Planting is built after the materials. Share its irregular lobes and
+      // leaf cutout texture instead of uploading another copy for city trees.
+      if(green && !core){
+        const tree=K.trees?.leaf;
+        core=batch("shrub-core",tree?.geometry || new T.IcosahedronGeometry(1,1),
+          tree?.material || new T.MeshLambertMaterial(),high?135:48);
+      }
       // Select the nearest mapped canopies across sector boundaries. Never draw
       // all the high-detail branches in an entire 240 m square for one tree.
       if(leaves && K.trees?.leaf){

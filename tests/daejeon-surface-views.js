@@ -85,6 +85,7 @@ module.exports=async({browser,base,out})=>{
           width:r.domElement.width,height:r.domElement.height,hour:k.clock.hour,gfx:k.tier,
           calls:r.info.render.calls,triangles:r.info.render.triangles,tiles:v.city?k.cityWalk.stream.stats:k.daejeon.active.size,
           textures:r.info.memory.textures,loaded:k.citySurfaces?.loaded,
+          paint:k.cityWalk?.stream.paintStats,
           detail:k.citySurfaces?.details?.stats,sprays:window.KaistDaejeonTrees?.meshes?.twigs?.count,
           engine:k.T.REVISION,optics:k.renderWorld?.stats,weather:k.weather?.kind,wet:k.weather?.wet,
           pond:k.scene.getObjectByName("water-오리연못")?.material.uniforms.hasReflection.value,

@@ -317,6 +317,7 @@
       uniforms.djWet.value=K.weather?.wet||0;
       sky.visible=!!loaded.daylight && uniforms.djDay.value>.001;
       plan?.update(x,z);
+      if(plan)K.cityWalk?.stream.updatePaint?.(x,z,plan.version());
     }
     // Hook after each native shader's atlas/paint logic, before direct lighting.
     function shadeWall(shader) {

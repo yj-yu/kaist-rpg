@@ -51,7 +51,8 @@ module.exports=async({browser,base})=>{
             for(let i=0;i<a.count;i++)if(a.getZ(i)<0)n++;
             return n;
           },0);
-          stats.push({id,roads,visible:sky.visible,standard:!!near[0]?.material.isMeshStandardMaterial});
+          stats.push({id,roads,visible:sky.visible,standard:!!near[0]?.material.isMeshStandardMaterial,
+            paint:stream.paintStats && {...stream.paintStats}});
         }
         const x=k.player.pos.x,z=k.player.pos.z;
         function draw(){
@@ -68,6 +69,11 @@ module.exports=async({browser,base})=>{
       },tier==="mid"?starts:starts.filter(p=>/station/.test(p.id)));
       assert(results.stats.length>0);
       assert(results.stats.every(s=>s.roads>0 && s.visible===!fallback && s.standard===(tier!=="low")));
+      assert(results.stats.every(s=>tier==="low"?!s.paint:s.paint?.updates>0));
+      if(tier!=="low"){
+        assert(results.stats.some(s=>/station/.test(s.id)&&s.paint.spans>0));
+        if(tier==="mid"&&data)assert(results.stats.some(s=>s.id==="dunsan-tanbang"&&s.paint.crossings>=4));
+      }
       assert(results.nightOff && results.nightChanges);
       if(tier==="mid")assert(results.wetChanges);
       assert.equal(results.gl,0);
