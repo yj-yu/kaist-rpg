@@ -210,3 +210,10 @@
     id => { const t = K.ticketing?.state?.last; if (!t || t.id !== id || day() - t.day > 6) return null; return t.fav ? L("아직도 앙코르 그 곡이 귀에서 안 떠나. 네가 외쳐서 나온 거라니까.", "That encore song is still stuck in my head. They played it because you shouted.") : L("공연 영상 다시 보는데 우리 목소리 들려. 다음 투어도 같이 광클하자.", "Rewatching the concert clip, you can hear us. Let's speed-click the next tour too."); }
   );
 })(window.KRPG);
+// 계룡산 같이 간 친구, 핫팩 받은 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const g = K.gyeryong?.state?.last; if (!g || g.mate !== id || day() - g.day > 6) return null; return g.back ? L("아직 계단 내려갈 때 다리가 후들거려. 그래도 삼불봉 사진 보면 또 가고 싶어.", "My legs still shake going downstairs. But the Sambulbong photos make me want to go again.") : L("그날 손전등 켜고 내려온 거, 지금 생각하면 웃기다. 다음엔 아침 일찍 가자.", "Coming down by flashlight that day is funny now. Let's start early next time."); },
+    id => { const c = K.cold?.state; if (!c || c.gaveTo !== id || c.gave == null || c.gave < 0 || day() - c.gave > 3) return null; return L("그때 준 핫팩 덕에 버스 기다리는 동안 살았어. 다음엔 내가 챙길게.", "That hand warmer saved me at the bus stop. Next time it's on me."); }
+  );
+})(window.KRPG);

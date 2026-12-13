@@ -91,7 +91,7 @@
     const REMOTE = new Set(["text", "feed", "diary", "hletter", "podcast", "twentyq", "hotpack"]);
     K.on("bondPts", e => {
       if (!e?.id || REMOTE.has(e.why) || (e.n || 0) <= 0 || today() < 1 || S.gave === d() || packs() < 2) return;
-      usePack(); S.gave = d(); S.given++; save();
+      usePack(); S.gave = d(); S.gaveTo = e.id; S.given++; save();
       K.bonds?.add?.(e.id, 1, "hotpack");
       const nm = K.specials?.info?.(e.id)?.name || e.id;
       setTimeout(() => K.toast?.(L(`🔥 ${nm}에게 핫팩 하나를 쥐여 줬다. "너 천사야?"`, `🔥 You pressed a hand warmer into ${nm}'s hands. "Are you an angel?"`), true), 1500);

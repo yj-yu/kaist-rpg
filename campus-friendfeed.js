@@ -199,6 +199,8 @@
     ON("ticketing", e => e.step === "show" ? e.id : null, e => e.fav ? "앙코르에 최애곡 나옴. 옆에서 친구가 외쳐 준 덕분" : "공연 다녀옴. 목 쉼. 후회 없음", e => e.fav ? "They played my favorite at the encore. My friend shouted for it" : "Concert done. Voice gone. No regrets", "🎸");
     ON("whereAmI", e => e.step === "found" ? e.id : null, e => e.clues <= 1 ? "힌트 하나 줬는데 바로 찾아옴. 친구가 무서움" : "나 어디게 했는데 결국 찾아옴. 간식 사 줌", e => e.clues <= 1 ? "Gave one clue and they showed up. My friend is scary" : "Played where-am-I. They found me. Bought snacks", "📍");
     ON("twentyQ", e => e.step === "win" && e.used <= 6 ? e.id : null, () => "스무고개 했는데 금방 맞힘. 다음엔 더 어려운 거 낸다", () => "Played twenty questions. Guessed way too fast. Next one's harder", "❓");
+    ON("gyeryong", e => e.mate || null, e => e.back ? "계룡산 단풍 능선 다녀옴. 종아리 내일 아플 예정" : "계룡산 다녀옴. 마지막은 손전등 산행. 그래도 단풍은 최고", e => e.back ? "Did the Gyeryongsan foliage ridge. Calves will hurt tomorrow" : "Gyeryongsan trip. Ended by flashlight. Colors were worth it", "🍁");
+    ON("hotpackGive", e => e.id || null, () => "오늘 한파였는데 친구가 핫팩 쥐여 줌. 천사 실존", () => "Bitter cold today and a friend pressed a hand warmer into my hand. Angels exist", "🔥");
     // 평범한 하루 글: 게임 시각 세 시간마다 한 번 굴려 하루 한두 개
     let lastSlot = -1;
     K.onFrame?.(() => {

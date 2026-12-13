@@ -36,7 +36,8 @@ module.exports = async ({ browser, base, out }) => {
     if (k === "ridge") await page.screenshot({ path: `${out}/gyeryong.png` });
   }
   await page.waitForTimeout(200);
-  const b = await page.evaluate(id => ({ p1: KRPG.bonds.score(id), w1: KRPG.wallet.balance(), txt: document.querySelector("#gyeryong").innerText, again: KRPG.gyeryong.start(), full: KRPG.gyeryong.state.full }), a.id);
+  const b = await page.evaluate(id => ({ p1: KRPG.bonds.score(id), w1: KRPG.wallet.balance(), txt: document.querySelector("#gyeryong").innerText, again: KRPG.gyeryong.start(), full: KRPG.gyeryong.state.full, rm: KRPG.remarkHooks.map(f => { try { return f(id); } catch (e) { return null; } }).filter(Boolean).join("|") }), a.id);
+  if (!/삼불봉|손전등/.test(b.rm)) throw Error("remark " + b.rm);
   if (!ev || ev.mate !== a.id || ev.seen !== 4 || !ev.back || b.p1 - a.p0 < 4 || a.w0 - b.w1 !== 3000 || b.again !== null || !/점수/.test(b.txt) || b.full !== 1) throw Error("hike " + JSON.stringify({ ev, b, a }));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };

@@ -32,9 +32,9 @@ module.exports = async ({ browser, base, out }) => {
     KRPG.bag.add("hotpack", 3);
     KRPG.bonds.add(s.id, 2, "meal");
     KRPG.bonds.add(s.id, 2, "meal");
-    setTimeout(() => res({ left: KRPG.bag.state.inv.hotpack, why, given: KRPG.cold.state.given }), 50);
+    setTimeout(() => res({ left: KRPG.bag.state.inv.hotpack, why, given: KRPG.cold.state.given, rm: KRPG.remarkHooks.map(f => { try { return f(s.id); } catch (e) { return null; } }).filter(Boolean).join("|") }), 50);
   }));
-  if (c.left !== 2 || c.given !== 1 || !c.why.includes("hotpack")) throw Error("give " + JSON.stringify(c));
+  if (c.left !== 2 || c.given !== 1 || !c.why.includes("hotpack") || !/핫팩/.test(c.rm)) throw Error("give " + JSON.stringify(c));
   const pl = await page.evaluate(() => JSON.stringify(KRPG.planner.day(1)));
   if (!/핫팩 챙기기/.test(pl)) throw Error("planner " + pl);
   if (errs.length) throw Error(errs.join("\n"));
