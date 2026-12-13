@@ -1672,6 +1672,20 @@
       }
       c.face([windshield(-.83,0),windshield(.83,0),windshield(.83,.04),windshield(-.83,.04)],'#33363a','metal');
       block(e,van,.234,-.662,1.73,.084,.175,'#52545a','metal');
+      // Estimated windshield sky band and black ceramic edge. Respect the
+      // tapered A-pillars and leave both blades clear above the grille.
+      const rake=(k,t)=>windshield(k*(.92-.14*t)*.937,t);
+      for(const [t0,t1,col] of [[.68,.865,'#425267'],[.865,.953,'#364558'],[.953,1,'#252a35']])
+        c.face([rake(-1,t0),rake(1,t0),rake(1,t1),rake(-1,t1)],col,'glass');
+      for(const k of [-1,1]){
+        const lamp=van+k*.677;
+        e.quad(lamp-.122,lamp+.122,.732,.759,-.684,'#fff3d1','paint');
+        e.quad(lamp-.122,lamp+.122,.658,.679,-.684,'#87837c','metal');
+        for(const dy of [.47,.57,.67]){
+          const x=van+k*.45;
+          e.quad(Math.min(x,van),Math.max(x,van),dy+.047,dy+.059,-.704,'#807e7b','metal');
+        }
+      }
       // Bicycle displayed in the right-hand window. Frame geometry,
       // wheel size and depth of the display are estimates.
       const cx=V(e,.9),cy=1.83;
@@ -1735,6 +1749,16 @@
         const t=i/4,n=(i+1)/4;
         e.c.face([canvas(left,t),canvas(right,t),canvas(right,n),canvas(left,n)],'#71605a','paint');
       }
+      // Close the underside at the returns of the measured shade.
+      // Inferred fabric folds share the four sloped sections of the canopy.
+      for(const u of [left,right]){
+        const hem=t=>e.at(u,2.85,.19+.85*t);
+        for(let j=0;j<4;j++){
+          const t=j/4,n=(j+1)/4;
+          e.c.face([canvas(u,t),canvas(u,n),hem(n),hem(t)],'#785d4d','paint');
+        }
+      }
+      e.quad(left,right,2.785,2.836,.22,'#544d46','metal');
       // Adjacent strips share endpoints and replace the hidden backing box.
       for(let j=0;j<96;j++){
         const u=left+(right-left)*j/96,v=left+(right-left)*(j+1)/96;
