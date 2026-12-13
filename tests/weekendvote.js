@@ -20,8 +20,8 @@ module.exports = async ({ browser, base, out }) => {
   await page.screenshot({ path: `${out}/weekendvote.png` });
   await page.evaluate(k => document.querySelector(`#weekendvote button[data-pick="${k}"]`).click(), r0.lone);
   await page.waitForFunction(() => document.getElementById("weekendvote-done"), null, { timeout: 8000 });
-  const ev = { karaoke: "karaoke", bowl: "bowling", camp: "campTrip", dice: "diceCafe", booth: "photoBooth" }[r0.lone];
-  const r = await page.evaluate(([ev, who]) => { const b1 = KRPG.bonds.score(who); KRPG.emit(ev, { ids: ["nobody"] }); const mid = !!KRPG.weekendVote.cur; KRPG.emit(ev, { ids: [who] }); return { mid, b1, b2: KRPG.bonds.score(who), cur: KRPG.weekendVote.cur, s: KRPG.weekendVote.state }; }, [ev, r0.who]);
+  const ev = { karaoke: "karaoke", bowl: "bowling", camp: "campTrip", dice: "diceCafe", booth: "photoBooth", movie: "movie", walk: "heritageStamp" }[r0.lone];
+  const r = await page.evaluate(([ev, who]) => { const b1 = KRPG.bonds.score(who); KRPG.emit(ev, { ids: ["nobody"], mate: "nobody" }); const mid = !!KRPG.weekendVote.cur; KRPG.emit(ev, { ids: [who], mate: who }); return { mid, b1, b2: KRPG.bonds.score(who), cur: KRPG.weekendVote.cur, s: KRPG.weekendVote.state }; }, [ev, r0.who]);
   if (r.b1 - r0.b !== 4 || !r.mid || r.cur || r.s.met !== 1 || r.s.under !== 1 || r.b2 - r.b1 < 3) throw Error("done " + JSON.stringify({ r, r0 }));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };

@@ -1,5 +1,5 @@
 /* campus-weekendvote.js: 🗳️ 단톡방 주말 투표. 친한 사이 이상 친구가 셋 넘으면 목, 금요일(12~22시)에 친구들 단톡방에 주말 모임 투표가 올라온다.
-   - 후보 셋(노래방, 볼링, 캠핑(철 맞을 때), 보드게임 카페, 네 컷 사진 가운데). 친구마다 한 표씩 던지고 한마디 한다(id와 주로 섞음).
+   - 후보 셋(노래방, 볼링, 캠핑(철 맞을 때), 보드게임 카페, 네 컷 사진, 영화, 원도심 산책(다 찍기 전) 가운데). 친구마다 한 표씩 던지고 한마디 한다(id와 주로 섞음).
    - 마지막 한 표는 나. 고른 후보에 표를 던진 친구는 +2. 한 표뿐이던 후보를 고르면 그 친구는 +4("내 의견이 처음 뽑혔어").
    - 토, 일요일 안에 그 놀거리를 투표한 친구 하나 이상과 하면 모임 성사: 함께한 친구 +3, XP 40. 못 하면 단톡방이 조용해질 뿐(벌 없음).
    - 한 주에 한 번.
@@ -18,7 +18,9 @@
     bowl: ["🎳", ["용전 볼링", "Yongjeon bowling"], "bowling", e => e.ids || [], () => !!K.bowling, [["지난번 진 거 갚아야 돼.", "I owe someone a rematch."], ["볼링화 신으면 사람이 달라져.", "I become someone else in bowling shoes."]]],
     camp: ["🏕️", ["대덕 캠핑", "Daedeok camping"], "campTrip", e => e.ids || [], () => !!K.camping?.season?.(), [["별 보러 가자. 진짜로.", "Let's go see the stars. For real."], ["모닥불 앞에서만 나오는 얘기가 있어.", "Some talks only happen by a campfire."]]],
     dice: ["🎲", ["월평 보드게임", "Wolpyeong board games"], "diceCafe", e => e.ids || [], () => !!K.diceCafe, [["머리 쓰는 게 제일 재밌어.", "Brain games are the most fun."], ["이번엔 주사위가 내 편일 거야.", "The dice are on my side this time."]]],
-    booth: ["📷", ["둔산 네 컷 사진", "Dunsan photo booth"], "photoBooth", e => e.ids || [], () => !!K.photoBooth, [["우리 단체 사진 하나도 없잖아.", "We don't have a single group photo."], ["새 소품 들어왔대. 머리띠.", "They got new props. Headbands."]]]
+    booth: ["📷", ["둔산 네 컷 사진", "Dunsan photo booth"], "photoBooth", e => e.ids || [], () => !!K.photoBooth, [["우리 단체 사진 하나도 없잖아.", "We don't have a single group photo."], ["새 소품 들어왔대. 머리띠.", "They got new props. Headbands."]]],
+    movie: ["🎬", ["둔산 영화관", "Dunsan cinema"], "movie", e => [e.mate], () => !!K.movie, [["요즘 볼 만한 거 많대.", "Apparently there's a lot worth watching."], ["팝콘은 큰 걸로.", "Large popcorn, obviously."]]],
+    walk: ["🏛️", ["원도심 산책", "Old downtown walk"], "heritageStamp", e => [e.mate], () => !!K.heritageWalk && !K.heritageWalk.state.done, [["옛 도청 앞 계단에 앉아 보고 싶어.", "I want to sit on the old provincial office steps."], ["걷는 게 제일 좋아. 돈도 안 들고.", "Walking is the best. And it's free."]]]
   };
   let S = { wk: -1, cur: null, n: 0, met: 0, under: 0 };
   try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = Object.assign(S, o); } catch (e) {}
