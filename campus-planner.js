@@ -64,6 +64,7 @@
       if (K.cityTour && (c.weekday === 0 || c.weekday === 6) && K.cityTour.state.day !== d) out.push({ ic: "🚌", t: L("시티투어 버스, 대전역 9~11시 출발", "City Tour bus, departs Daejeon Station 9:00-11:00"), h: 9 });
       { const J = K.juniorDay; if (J) for (const id in J.state.plan) if (J.state.plan[id] === d && !J.state.done[id] && J.EVENTS[id]) { const E = J.EVENTS[id]; out.push({ ic: "🎟️", t: P(E[3]).replace(/^\S+ /, "") + L(` ${E[1]}~${E[2]}시`, ` ${E[1]}:00-${E[2]}:00`), h: E[1] }); } }
       if (K.siblingTutor && (K.siblingVisit?.state?.n || 0) > 0 && c.weekday === 3 && K.siblingTutor.state.wk !== Math.floor(d / 7)) out.push({ ic: "✏️", t: L("수요일 밤 지우 숙제 문자 (20~23시)", "Jiwoo's homework text, Wednesday night (20:00-23:00)"), h: 20 });
+      if (K.booksDown && d % 28 === 22) out.push({ ic: "📚", t: L("학기 책 정리, 후배에게 물려주기(25일째까지)", "Sort this term's books and pass them down (through day 25)"), h: 12 });
       if (K.sugang && d % 28 === 26) out.push({ ic: "🖱️", t: L("다음 학기 수강신청 열림(27일째까지)", "Registration for next term opens (through day 27)"), h: 10 });
       if (K.typhoon && k <= 3 && K.typhoon.isDay(d)) out.push({ ic: "🌀", t: L("태풍 예보, 창문 단속", "Typhoon forecast. Secure windows"), h: 7 });
       if (K.heat && k <= 3) { const g = K.heat.grade(d); if (g >= 1) out.push({ ic: K.heat.GRADES[g][0], t: L(`${K.heat.GRADES[g][1][0]} 예보, 생수 챙기기`, `${K.heat.GRADES[g][1][1]} forecast. Pack water`), h: 11 }); }

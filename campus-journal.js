@@ -61,6 +61,7 @@
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
       const sjj = K.sejong?.state; if (sjj?.n) out.push(["🚌", L("세종 당일치기", "Sejong day trips"), L(`${sjj.n}번, 최고 ${sjj.best}점`, `${sjj.n} trips, best ${sjj.best}`), null]);
+      const bdj = K.booksDown?.state; if (bdj?.n) out.push(["📚", L("후배에게 물려준 책", "Books passed down"), L(`${bdj.n}권`, `${bdj.n}`), null]);
       const sgk = K.sugang?.state; if (sgk?.n) out.push(["🖱️", L("수강신청", "Course registration"), L(`${sgk.n}번`, `${sgk.n} terms`), null]);
       const lwj = K.liftWay?.state; if (lwj?.n) out.push(["🛗", L("엘리베이터 출구 안내", "Elevator exits"), `${lwj.ok}/${lwj.n}`, null]);
       const caj = K.cityAsk?.state; if (caj?.n) out.push(["🧳", L("시내 길 안내", "City directions"), `${caj.ok}/${caj.n}`, null]);
