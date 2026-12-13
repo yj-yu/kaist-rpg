@@ -164,11 +164,48 @@ window.KRPG.onBuilt(K => {
       const cable=new T.BufferGeometry();
       cable.setAttribute("position",new T.Float32BufferAttribute(positions,3));
       cable.setAttribute("normal",new T.Float32BufferAttribute(normals,3));
-      cable.setIndex(indices);cable.computeBoundingSphere();
-      const cables=new T.Mesh(cable,new T.MeshStandardMaterial({color:"#25282a",roughness:.72,metalness:.08}));
-      // A 12-25 mm cable is below one texel in the 180 m shadow window.
-      // Keep the lit silhouette and skip an unresolved full-network shadow pass.
-      cables.name="district-wires";cables.castShadow=false;K.scene.add(cables);
+      cable.setIndex(indices);
+      const material=new T.MeshStandardMaterial({color:"#25282a",roughness:.72,metalness:.08});
+      const cells=new Map(),cellSize=240;
+      // Remap shared rings within each spatial cell. Native frustum culling
+      // then rejects the rest of the district without duplicating every face.
+      for(let i=0;i<indices.length;i+=3){
+        const ia=indices[i],ib=indices[i+1],ic=indices[i+2];
+        const cx=(positions[ia*3]+positions[ib*3]+positions[ic*3])/3;
+        const cz=(positions[ia*3+2]+positions[ib*3+2]+positions[ic*3+2])/3;
+        const key=Math.floor(cx/cellSize)+","+Math.floor(cz/cellSize);
+        let c=cells.get(key);
+        if(!c)cells.set(key,c={map:new Map(),position:[],normal:[],index:[]});
+        for(const old of [ia,ib,ic]){
+          let local=c.map.get(old);
+          if(local==null){
+            local=c.position.length/3;c.map.set(old,local);
+            c.position.push(positions[old*3],positions[old*3+1],positions[old*3+2]);
+            c.normal.push(normals[old*3],normals[old*3+1],normals[old*3+2]);
+          }
+          c.index.push(local);
+        }
+      }
+      const cables=new T.Group();cables.name="district-wires";
+      for(const [key,c] of cells){
+        const g=new T.BufferGeometry();
+        g.setAttribute("position",new T.Float32BufferAttribute(c.position,3));
+        g.setAttribute("normal",new T.Float32BufferAttribute(c.normal,3));
+        g.setIndex(c.index);g.computeBoundingSphere();
+        const mesh=new T.Mesh(g,material);mesh.name="district-wire-cell-"+key;
+        // A 12-25 mm cable is below one texel in the 180 m shadow window.
+        mesh.castShadow=false;cables.add(mesh);
+      }
+      cable.dispose();K.scene.add(cables);
+      const update=camera=>{
+        const p=camera.position;
+        for(const mesh of cables.children){
+          const s=mesh.geometry.boundingSphere;
+          mesh.visible=Math.hypot(p.x-s.center.x,p.z-s.center.z)<360+s.radius;
+        }
+      };
+      let wait=0;K.onFrame(dt=>{wait-=dt||.016;if(wait<=0){wait=.4;update(K.camera);}});
+      cables.userData.refreshForCamera=update;update(K.camera);
     }
   }
   // 입간판
