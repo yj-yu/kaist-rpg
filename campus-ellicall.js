@@ -15,9 +15,9 @@
   // 엘리가 편한 때(핀란드 시각 [시작, 끝))
   const WANTS = [
     [[7, 9], ["아침 수업 가기 전", "before my morning class"]],
-    [[12, 14], ["점심시간", "at lunch"]],
-    [[18, 20], ["저녁 먹고 나서", "after dinner"]],
-    [[20, 22], ["사우나 다녀와서", "after the sauna"]]
+    [[12, 14], ["점심", "at lunch"]],
+    [[18, 20], ["저녁 먹고 난 뒤", "after dinner"]],
+    [[20, 22], ["사우나 다녀온 뒤", "after the sauna"]]
   ];
   let S = { cur: null, next: 0, n: 0, ok: 0, last: null };
   try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { ...S, ...o }; } catch (e) {}
@@ -41,7 +41,7 @@
       if (!away() || S.cur) return null;
       const w = mix("elli:" + d()) % WANTS.length;
       S.cur = { w, day: d(), slot: null, q: mix("elliq:" + d()), rang: false }; S.next = d() + GAP; save();
-      K.toast?.(L(`🌍 엘리: "이번에 영상 통화 할래? 나는 ${P(WANTS[w][1])}가 편해! (핀란드 시간으로)"`, `🌍 Elli: "Video call soon? ${P(WANTS[w][1])} works for me! (Finnish time)"`), true);
+      K.toast?.(L(`🌍 엘리: "이번에 영상 통화 할래? 나는 핀란드 시간으로 ${P(WANTS[w][1])} 시간이 편해!"`, `🌍 Elli: "Video call soon? I'm free ${P(WANTS[w][1])}, Finnish time!"`), true);
       K.refreshGoals?.(); return S.cur;
     }
     // 고를 한국 시각 여섯: 맞는 것 하나 이상, 나머지는 섞음
@@ -64,7 +64,7 @@
         const f = fin(c.slot, mon());
         S.cur = null; S.n++; S.last = { ok: false, day: d() }; save();
         K.emit("elliCall", { ok: false, slot: c.slot, fin: f });
-        setTimeout(() => K.toast?.(f < 7 || f >= 23 ? L(`🌍 엘리: "미안, 그때 핀란드는 새벽 ${f}시라 자고 있었어 😴"`, `🌍 Elli: "Sorry, it was ${f} a.m. here, I was asleep 😴"`) : L(`🌍 엘리: "미안, 그때 핀란드는 ${f}시라 바빴어. 다음엔 꼭!"`, `🌍 Elli: "Sorry, it was ${f}:00 here and I was busy. Next time for sure!"`)), 1500);
+        setTimeout(() => K.toast?.(f < 7 || f >= 23 ? L(`🌍 엘리: "미안, 그때 핀란드는 ${f ? "새벽 " + f : "밤 12"}시라 자고 있었어 😴"`, `🌍 Elli: "Sorry, it was ${f || 12} a.m. here, I was asleep 😴"`) : L(`🌍 엘리: "미안, 그때 핀란드는 ${f}시라 바빴어. 다음엔 꼭!"`, `🌍 Elli: "Sorry, it was ${f}:00 here and I was busy. Next time for sure!"`)), 1500);
         K.refreshGoals?.();
       }
     }
@@ -89,7 +89,7 @@
         const order = [0, 1, 2].sort((a, b) => mix(c.day + Q[0] + a) - mix(c.day + Q[0] + b));
         for (const i of order) { const b = btn(P(Q[1][i]), () => { const r = answer(i); show(r?.right ? L(`엘리: "맞아! 한국 가면 또 언어 교환하자."`, `Elli: "Right! Let's do language exchange again when I visit."`) : L(`엘리: "아깝다! 정답은 '${P(Q[1][0])}'. 다음 통화 때 또 물어볼 거야."`, `Elli: "So close! It's '${P(Q[1][0])}'. I'll quiz you again next call."`)); }); b.dataset.ans = i; b.style.cssText += ";display:block;margin:4px 0"; parts.push(b); }
       } else if (c && c.slot == null) {
-        parts.push(el("p", null, L(`엘리가 편한 때: 핀란드 시간 ${P(WANTS[c.w][1])} (${WANTS[c.w][0][0]}~${WANTS[c.w][0][1]}시)`, `Elli prefers: ${P(WANTS[c.w][1])}, Finnish time (${WANTS[c.w][0][0]}:00-${WANTS[c.w][0][1]}:00)`)));
+        parts.push(el("p", null, L(`엘리가 편한 때: 핀란드 시간 ${P(WANTS[c.w][1])} (${WANTS[c.w][0][0]}~${WANTS[c.w][0][1]}시)`, `Elli is free ${P(WANTS[c.w][1])}, Finnish time (${WANTS[c.w][0][0]}:00-${WANTS[c.w][0][1]}:00)`)));
         parts.push(el("p", null, L(`지금 한국 ${kh}:${km}, 핀란드는 한국보다 ${lag(mon())}시간 늦어요.`, `It's ${kh}:${km} in Korea now. Finland is ${lag(mon())} hours behind.`)));
         parts.push(el("p", null, L("한국 시각으로 언제 통화할까?", "When should you call, Korea time?")));
         const r = el("div", "row"); for (const s of slots()) { const b = btn(`${s}:00`, () => { const p = pick(s); show(L(`${p.at > d() ? "내일" : "오늘"} ${s}시에 통화하기로 했어요.`, `Call set for ${s}:00 ${p.at > d() ? "tomorrow" : "today"}.`)); }); b.dataset.slot = s; r.append(b); } parts.push(r);
