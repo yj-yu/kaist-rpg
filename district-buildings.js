@@ -244,7 +244,8 @@ window.KaistDistrictBuildings = function(K) {
   material.userData.districtSurfaceProfile={
     brick:[.92,0],stone:[.82,0],stucco:[.87,0],coatedMetal:[.48,.34],
     aluminumFrame:[.43,.28],garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0],
-    relief:{brick:.42,stone:.28,stucco:.10,metal:.055,timber:.16}
+    relief:{brick:.42,stone:.28,stucco:.10,metal:.055,timber:.16},
+    glazingWeather:{edge:.11,foot:.07,storefront:.025,max:.18,roughnessGain:.70}
   };
   material.customProgramCacheKey=()=>"district-facade-surfaces-v2-"+K.tier;
   material.onBeforeRender=()=>{shopNight.value=1-Math.min(1,K.sun.intensity/.78);};
@@ -358,6 +359,17 @@ window.KaistDistrictBuildings = function(K) {
           ink*=1.-.30*rim*fade;
         }
       }
+      // Glazing is clearest at its centre. Dust gathers against gaskets and
+      // the lower rail; pedestrian-height shop panes retain faint wiping
+      // bands. All terms stay inside detected glass pixels.
+      vec2 paneLocal=fract(streetUv);
+      vec2 paneInset=min(paneLocal,1.-paneLocal);
+      float paneEdge=1.-smoothstep(.018,.105,min(paneInset.x,paneInset.y));
+      float paneFoot=1.-smoothstep(.025,.24,paneLocal.y);
+      float wipe=.5+.5*sin(paneLocal.x*31.4159+paneLocal.y*5.73);
+      float paneWeather=paneMask*min(.18,.11*paneEdge+.07*paneFoot+
+        (streetMode>2.5?.025:0.)*smoothstep(.72,1.,wipe));
+      ink=mix(ink,ink*vec3(.82,.85,.87),paneWeather);
       diffuseColor.rgb*=ink;`);
     s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`
       outgoingLight+=diffuseColor.rgb*streetLight*shopNight*vec3(.74,.64,.47);
@@ -388,7 +400,7 @@ window.KaistDistrictBuildings = function(K) {
           return normalize(abs(determinant)*surfNorm-slope);
         }`);
       s.fragmentShader=s.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
-        roughnessFactor=mix(baseRoughness,.21,paneMask);`);
+        roughnessFactor=mix(baseRoughness,.21+.70*paneWeather,paneMask);`);
       s.fragmentShader=s.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
         metalnessFactor=mix(baseMetalness,0.,paneMask);`);
       s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
