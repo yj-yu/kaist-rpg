@@ -336,6 +336,7 @@
     ["bookhost", "u", ["책방 모임 진행자", "Book Club Host"], ["노은 책방 독서 모임에서 다음 책 고르기", "Pick the next book at the Noeun book club"], "bookHost", 1],
     ["tixwin", "u", ["광클의 신", "Speed-Click Legend"], ["티켓팅으로 공연 표 세 번 잡기", "Snag concert tickets three times"], "tixWin", 3],
     ["dormpack", "u", ["테트리스 장인", "Packing Master"], ["기숙사 방 옮길 때 상자 하나에 짐 다 넣기", "Fit everything into one box on a dorm move"], "dormPerfect", 1],
+    ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["codex50", "u", ["이것저것 다 해 봄", "Tried a Bit of Everything"], ["놀거리 도감 50가지 채우기", "Try 50 activities in the codex"], "codexN", 50],
     ["codex100", "u", ["대전 생활 백과", "Daejeon Life Encyclopedia"], ["놀거리 도감 100가지 채우기", "Try 100 activities in the codex"], "codexN", 100],
     ["codex200", "u", ["안 해 본 게 없는 사람", "Done It All"], ["놀거리 도감 200가지 채우기", "Try 200 activities in the codex"], "codexN", 200],
@@ -670,6 +671,7 @@
     K.on("bookClub", e => e?.step === "host" && bump("bookHost"));
     K.on("ticketing", e => e?.step === "win" && bump("tixWin"));
     K.on("dormMove", e => e?.step === "done" && !e.left && bump("dormPerfect"));
+    K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("codexNew", e => setMax("codexN", e?.n || 0));
     K.on("nbbang", e => e?.step === "sent" && e.fair && setMax("nbbangFair", K.nbbang?.state?.fair || 0));
     K.on("elliVisit", e => e?.step === "done" && setMax("elliVisitDone", 1));
