@@ -30,6 +30,7 @@
     invite: ["📨", ["먼저 놀자고 연락해 줘서 늘 고마워.", "Thanks for always being the one to reach out first."]],
     diary: ["📔", ["교환일기에 네가 쓴 글, 몇 번이나 다시 읽었어.", "I reread what you wrote in our exchange diary so many times."]],
     pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
+    notimetable: ["🚌", ["그날 놓친 버스 세 대, 하나도 안 아까웠어.", "The three buses we missed that day, I didn\'t mind a single one."]],
     favroute: ["🚩", ["오리연못에 노을 두 개 뜨는 날이면 네 생각 나. 그날 같이 봤잖아.", "On days with two sunsets on the pond, I think of you. We saw it together."]],
     catcensus: ["📜", ["장화가 요즘 네 이름 부르면 돌아봐. 진짜야.", "Boots turns around when I say your name these days. Really."]],
     safetywalk: ["🥽", ["점검 돌 때마다 서명란 옆자리가 비어 보여. 또 와.", "Every inspection, the space next to my signature looks empty. Come again."]],
