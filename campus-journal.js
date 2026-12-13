@@ -105,6 +105,7 @@
       const mrlj = K.mural?.state; if (mrlj?.ch) out.push(["🎨", L("골목 벽화", "Alley mural"), mrlj.done ? L("다 칠했다", "Finished") : L(`${mrlj.ch}/4장`, `Chapter ${mrlj.ch}/4`), null]);
       const dzzj = K.doze?.state; if (dzzj?.n) out.push(["😴", L("졸다가 종점", "Dozed to the last stop"), L(`${dzzj.n}번, 종점 ${Object.keys(dzzj.ends || {}).length}곳`, `${dzzj.n} time(s), ${Object.keys(dzzj.ends || {}).length} last stop(s)`), null]);
       const herj = K.heritageWalk?.state; if (herj && Object.keys(herj.got || {}).length) out.push(["🏛️", L("원도심 근대 건축 산책", "Heritage walk"), herj.done ? L("완주", "Complete") : L(`${Object.keys(herj.got).length}/5`, `${Object.keys(herj.got).length}/5`), null]);
+      const dwkj = K.dogWalk?.state; if (dwkj?.n) out.push(["🐕", L("강아지 산책 알바", "Dog walks"), L(`${dwkj.n}번, 완벽 ${dwkj.perfect}번`, `${dwkj.n} walks, ${dwkj.perfect} perfect`), null]);
       const nstj = K.nightStore?.state; if (nstj?.n) out.push(["🏪", L("편의점 밤 알바", "Night store shifts"), L(`${nstj.n}번, ${nstj.earned.toLocaleString()}원`, `${nstj.n} shifts, ${nstj.earned.toLocaleString()} won`), null]);
       const fbsj = K.firstBus; if (fbsj?.seen?.()) out.push(["🌅", L("첫차 사람들", "First-bus people"), L(`${fbsj.seen()}/8 장면`, `${fbsj.seen()}/8 scenes`), null]);
       const walj = K.busWallet?.state; if (walj?.found) out.push(["👛", L("버스에서 주운 지갑", "Wallets from the bus"), L(`${walj.found}개 주움, ${walj.n}개 돌려줌`, `${walj.found} found, ${walj.n} returned`), null]);
