@@ -102,6 +102,7 @@
     on("heritageDone", e => ["🏛️", "원도심 근대 건물 다섯 곳을 걸어서 다 둘러봤다. 도청 앞 계단에서 한참 앉아 있었다.", "Walked to all five historic downtown buildings. Sat on the old provincial office steps for a long while."]);
     on("busFriend", e => e.how === "music" && e.liked ? ["🎧", "버스에서 만난 친구와 이어폰 한쪽씩 나눠 들었다. 그 노래가 내 플레이리스트에 들어왔다.", "Shared earbuds with a friend I ran into on the bus. That song is in my playlist now."] : null);
     on("metroStamp", e => e.n >= e.total && e.new ? ["🚇", `도시철도 1호선 ${e.total}역 도장을 다 모았다.`, `Collected all ${e.total} Line 1 station stamps.`] : null);
+    on("museum", e => e.all ? ["🔭", "도룡 과학관 여섯 전시 도장을 다 모았다. 헬륨 목소리 전시 앞에서 제일 오래 웃었다.", "Collected all six exhibit stamps at the Doryong science museum. Laughed longest at the helium voice exhibit."] : null);
     on("djShow", e => e.n === 1 ? ["🎙️", "학생 방송국 부스에서 처음으로 한 시간 방송을 진행했다. 온에어 불이 생각보다 빨갰다.", "Hosted my first hour on student radio. The on-air light was redder than I expected."] : null);
     on("homecoming", e => e.step === "home" && e.n === 1 ? ["🧳", "귀성 버스를 타고 집에 다녀왔다. 아빠가 친구 이름을 하나하나 따라 말했다.", "Rode the holiday bus home. Dad repeated each of my friends' names."] : e.step === "miss" ? ["📱", "귀성 버스를 놓쳤다. 엄마와 영상 통화로 차례상을 봤다.", "Missed the holiday bus. Watched the family table over a video call with Mom."] : null);
     on("meetPlan", e => e.step === "meet" && e.best ? ["📆", "셋 다 되는 시간을 찾고, 모두에게 딱 중간인 동네에서 만났다. 단톡방에 '총무 최고'가 올라왔다.", "Found a time that worked for all three and a spot right in the middle. Someone posted 'best organizer' in the chat."] : null);

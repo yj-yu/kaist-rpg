@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    museum: { ev: "museum", pts: 1, ic: "🔭", n: ["과학관", "Science museum"] },
     djbooth: { ev: "djShow", pts: 2, ic: "🎙️", n: ["밤 라디오 진행", "Night radio host"] },
     homecoming: { ev: "homecoming", ok: e => e?.step === "home", pts: 3, ic: "🧳", n: ["명절 귀성", "Holiday trip home"] },
     meetplan: { ev: "meetPlan", pts: 3, ic: "📆", n: ["주말 약속", "Weekend meetup"], ok: e => e?.step === "meet" },
