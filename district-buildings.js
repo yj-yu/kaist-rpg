@@ -243,30 +243,32 @@ window.KaistDistrictBuildings = function(K) {
   // brick, stone, coated metal and service fixtures into extra meshes.
   material.userData.districtSurfaceProfile={
     brick:[.92,0],stone:[.82,0],stucco:[.87,0],coatedMetal:[.48,.34],
-    aluminumFrame:[.43,.28],garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0]
+    aluminumFrame:[.43,.28],garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0],
+    relief:{brick:.42,stone:.28,stucco:.10,metal:.055,timber:.16}
   };
-  material.customProgramCacheKey=()=>"district-facade-surfaces-v1-"+K.tier;
+  material.customProgramCacheKey=()=>"district-facade-surfaces-v2-"+K.tier;
   material.onBeforeRender=()=>{shopNight.value=1-Math.min(1,K.sun.intensity/.78);};
   material.onBeforeCompile=s=>{
     K.districtGlazing?.(s);
     s.uniforms.streetAtlas={value:texture};s.uniforms.detailSheet={value:detailTexture};s.uniforms.detailLoaded=detailLoaded;s.uniforms.shopNight=shopNight;
-    const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float baseRoughness;varying float baseMetalness;varying float streetLight;varying float streetWall;varying float photoSeed;\n";
+    const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float baseRoughness;varying float baseMetalness;varying float surfaceRelief;varying float streetLight;varying float streetWall;varying float photoSeed;\n";
     s.vertexShader="attribute float lampSpill;attribute float tileId;uniform float detailLoaded;"+varyings+s.vertexShader;
     s.vertexShader=s.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
       streetUv=uv;
       // Default painted render. Keep the values at vertices so the existing
       // indexed batch and LOD geometry need no additional attribute.
-      baseRoughness=.87;baseMetalness=0.;
-      if(tileId==1. || tileId==5. || tileId==16. || tileId==40. || tileId==52.)baseRoughness=.92;
-      else if(tileId==2. || tileId==7. || tileId==8. || tileId==41. || tileId==53.)baseRoughness=.82;
+      baseRoughness=.87;baseMetalness=0.;surfaceRelief=0.;
+      if(tileId==1. || tileId==5. || tileId==16. || tileId==40. || tileId==52.){baseRoughness=.92;surfaceRelief=.42;}
+      else if(tileId==2. || tileId==7. || tileId==8. || tileId==41. || tileId==53.){baseRoughness=.82;surfaceRelief=.28;}
       else if(tileId==15.)baseRoughness=.94;
-      else if(tileId==17. || tileId==43.){baseRoughness=.48;baseMetalness=.34;}
+      else if(tileId==17. || tileId==43.){baseRoughness=.48;baseMetalness=.34;surfaceRelief=.055;}
       else if(tileId==6. || tileId==9. || tileId==18. || tileId==19. || tileId==20. || tileId==23. ||
         tileId==37. || tileId==38. || tileId==39.){baseRoughness=.43;baseMetalness=.28;}
       else if(tileId==21. || tileId==36.){baseRoughness=.69;baseMetalness=.18;}
       else if(tileId==22.){baseRoughness=.54;baseMetalness=.52;}
       else if(tileId==25.){baseRoughness=.48;baseMetalness=.62;}
-      else if(tileId==26.)baseRoughness=.79;
+      else if(tileId==26.){baseRoughness=.79;surfaceRelief=.16;}
+      else if(tileId==42.)surfaceRelief=.10;
       else if(tileId==10.)baseRoughness=.72;
       streetMode=0.;streetLight=lampSpill;streetWall=1.-abs(normal.y);
       vec2 grid=vec2(8.,4.);
@@ -377,10 +379,24 @@ window.KaistDistrictBuildings = function(K) {
       }
       #include <opaque_fragment>`);
     if(material.isMeshStandardMaterial){
+      s.fragmentShader=s.fragmentShader.replace("#include <normal_pars_fragment>",`#include <normal_pars_fragment>
+        vec3 districtReliefNormal(vec3 surfPos,vec3 surfNorm,vec2 gradient,float facing){
+          vec3 sx=normalize(dFdx(surfPos)),sy=normalize(dFdy(surfPos));
+          vec3 r1=cross(sy,surfNorm),r2=cross(surfNorm,sx);
+          float determinant=dot(sx,r1)*facing;
+          vec3 slope=sign(determinant)*(gradient.x*r1+gradient.y*r2);
+          return normalize(abs(determinant)*surfNorm-slope);
+        }`);
       s.fragmentShader=s.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
         roughnessFactor=mix(baseRoughness,.21,paneMask);`);
       s.fragmentShader=s.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
         metalnessFactor=mix(baseMetalness,0.,paneMask);`);
+      s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+        if(surfaceRelief>.001 && paneMask<.99){
+          float reliefHeight=dot(ink,vec3(.2126,.7152,.0722));
+          vec2 reliefGradient=vec2(dFdx(reliefHeight),dFdy(reliefHeight))*surfaceRelief*(1.-paneMask);
+          normal=districtReliefNormal(-vViewPosition,normal,reliefGradient,faceDirection);
+        }`);
       K.glazeDistrictWall?.(s);
     }
   };
@@ -1255,7 +1271,7 @@ window.KaistDistrictBuildings = function(K) {
       const page=document.createElement("canvas");page.width=page.height=1024;
       const ctx=page.getContext("2d"),pos=[],uv=[],indices=[];
       ctx.font='600 23px "Malgun Gothic",sans-serif';ctx.textAlign="center";ctx.textBaseline="middle";
-      let left=0,top=0;
+      let left=0,top=0,shells=0;
       for(;n<signs.length;n++){
         const s=signs[n],cellW=Math.min(264,Math.max(32,Math.ceil(ctx.measureText(s.text).width)+9));
         if(left+cellW>page.width){left=0;top+=cellH;}
@@ -1278,12 +1294,33 @@ window.KaistDistrictBuildings = function(K) {
           }
           indices.push(i,i+2,i+1,i,i+3,i+2);
         }
+        // Give opaque boards a shallow back and four returns. All pieces
+        // remain in this atlas page and draw call; letter-only signs stay flat.
+        if(!s.inkOnly){
+          const front=offset,back=s.both?-offset:offset-.032;
+          const at=(u,v,d)=>[x+s.tx*u*a+s.tz*d,y+b*v,z+s.tz*u*a-s.tx*d];
+          const u0=(left+3)/page.width,v0=1-(top+3)/page.height;
+          const u1=(left+4)/page.width,v1=1-(top+4)/page.height;
+          const solid=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
+          const emit=points=>{
+            const first=pos.length/3;
+            points.forEach((point,j)=>{pos.push(...point);uv.push(...solid[j]);});
+            indices.push(first,first+2,first+1,first,first+3,first+2);
+          };
+          if(!s.both)emit([at(1,-1,back),at(-1,-1,back),at(-1,1,back),at(1,1,back)]);
+          emit([at(-1,-1,back),at(-1,-1,front),at(-1,1,front),at(-1,1,back)]);
+          emit([at(1,-1,front),at(1,-1,back),at(1,1,back),at(1,1,front)]);
+          emit([at(-1,1,front),at(1,1,front),at(1,1,back),at(-1,1,back)]);
+          emit([at(-1,-1,back),at(1,-1,back),at(1,-1,front),at(-1,-1,front)]);
+          shells++;
+        }
         left+=cellW;
       }
       const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(indices);
       const tex=new T.CanvasTexture(page);tex.colorSpace=T.SRGBColorSpace;
       const params={map:tex,alphaTest:.32};
       const mesh=new T.Mesh(g,K.signMaterial?K.signMaterial(params):new T.MeshBasicMaterial(params));
+      mesh.userData.signShells=shells;
       mesh.name="district-signs";clipStreetRuns(mesh,8);meshes.push(mesh);
     }
   }
