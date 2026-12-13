@@ -127,7 +127,7 @@ Node 서버는 게임 파일과 `/ws`를 같은 주소에서 제공합니다. Gi
 관악 모듈을 KRPG API로 다시 만든 것. 모두 새 파일, 저장은 각자 localStorage, `?이름=0`으로 끈다. 시험은 `tests/<이름>.js`.
 - `KRPG.interactors`(ui.js): `{prompt(), interact(), priority}`를 넣으면 E 안내와 상호작용에 붙는다. priority 큰 것 먼저(특수 인물 2, 길 묻기 1.5, 보행자 1, 시트콤 0.5, 기본 0, 괴담 -1). 오늘의 KAIST 시험은 `?dailyTasks=id,id,id`로 과제를 고정한다(묶음이 늘면 날짜별 뽑기가 바뀜).
 - 놀이 모듈 250개쯤(사람과 관계, 이야기, 놀거리, 시내 이동, 생활과 성장)의 파일별 한 줄 설명은 `docs/RPG-MODULES.md`. 새 모듈을 만들면 거기 한 줄을 더하고, 새 활동은 이벤트를 내서 semester KINDS, titles, journal(const 이름이 겹치지 않게), skills GAIN, scrapbook에 잇는다. 시내 활동은 휴대폰 🚏 앱(campus-cityhub.js)에도 한 줄, 생활 욕구가 바뀌면 campus-life.js 이벤트 표(모듈이 이미 더한 값은 빼고). 날짜로 무언가 고를 땐 hash(id+day)처럼 끝 글자만 바뀌는 섞기를 쓰지 말 것(순서가 고정됨), FNV로 날짜를 앞에.
-- 🎯 목표판(gwanak-ui-adapter.js)은 `K.goalHooks`에 `() => ({ic,t,m,x,z}) 또는 null`을 넣으면 줄을 더한다. 며칠 기다리는 목표는 `later: true`를 주면 아래로 내려간다. 다시 그리기는 `K.refreshGoals()`. 예: `campus-goals.js`.
+- 🎯 목표판(gwanak-ui-adapter.js)은 `K.goalHooks`에 `() => ({ic,t,m,x,z}) 또는 null`을 넣으면 줄을 더한다. 며칠 기다리는 목표는 `later: true`를 주면 아래로 내려가고, 몇 시간 안에 놓치는 일(데리러 가기, 모닝콜 등)은 `urgent: true`로 메인 이야기 바로 아래에 둔다(목표판은 다섯 줄만 보이고 나머지는 접힘). 다시 그리기는 `K.refreshGoals()`. 예: `campus-goals.js`.
 - busRide 이벤트에 붙는 모듈이 많다(교통 미션은 돈을 주고, 첫차, 버스 친구, 지갑은 창을 띄운다). 요금을 정확히 세는 시험(transit, outings, tashu)은 `&transitweek=0`으로 돈다. 새 모듈이 busRide 때 창을 띄우면 다른 창이 열려 있는지 먼저 본다(campus-busfriend.js 참고).
 - 친구 꿈 이야기(popupcafe, friendrun, citysong)는 서로 다른 친구에게 간다. 새 꿈 이야기를 더하면 세 모듈의 친구 거르기와 dreamafter, friendlog 꿈 줄에도 넣는다. 휴대폰 새 앱은 campus-phone.js GROUP(friends, city, 나머지는 나)에 넣는다.
 - 교환학생 간 친구(campus-abroad.js)는 떠나 있는 동안 함께하기, 부탁, 초대에서 빠진다. 새 모듈에서 친구를 고를 땐 `s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= N` 꼴로 거른다.

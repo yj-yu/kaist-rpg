@@ -61,7 +61,7 @@
     (K.goalHooks = K.goalHooks || []).push(() => {
       const q = S.req; if (!q) return null;
       const today = d() === q.day, diff = mod() - q.at;
-      return { ic: "📞", color: "#7fb3e6", t: L("모닝콜", "Wake-up call"), m: L(`${jo(nm(q.id), "을", "를")} ${hm(q.at)}에 깨우기`, `Wake ${nm(q.id)} at ${hm(q.at)}`), go: () => { if (today) call(); else K.toast?.(L(`내일 아침 ${hm(q.at)}에 전화해요.`, `Call tomorrow morning at ${hm(q.at)}.`)); }, later: !today || diff < -30 };
+      return { ic: "📞", color: "#7fb3e6", t: L("모닝콜", "Wake-up call"), m: L(`${jo(nm(q.id), "을", "를")} ${hm(q.at)}에 깨우기`, `Wake ${nm(q.id)} at ${hm(q.at)}`), go: () => { if (today) call(); else K.toast?.(L(`내일 아침 ${hm(q.at)}에 전화해요.`, `Call tomorrow morning at ${hm(q.at)}.`)); }, later: !today || diff < -30, urgent: today && diff >= -30 };
     });
     K.wakeCall = { ask, call, cur: () => S.req, TIMES, get state() { return S; } };
   });

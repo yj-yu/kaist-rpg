@@ -99,7 +99,7 @@
       const go = btn(L("🚕 같이 택시 타고 캠퍼스로", "🚕 Taxi back to campus together"), async () => { go.disabled = true; const r = await meet(); if (r?.ok) frame([title(), (() => { const h3 = el("h3", null, L("🌙 무사 귀환", "🌙 Home safe")); h3.id = "pickup-done"; return h3; })(), el("p", null, L(`택시 뒷자리에서 ${nm(r.id)}, 꾸벅꾸벅 존다. 내리면서 택시비 반을 보내 왔다.`, `${nm(r.id)} dozes off in the back seat, then sends you half the fare as you get out.`)), el("p", "sub", L(`우정 +${r.late ? 4 : 7}`, `Friendship +${r.late ? 4 : 7}`))]); else go.disabled = false; });
       go.id = "pickup-go"; parts.push(go); frame(parts);
     }
-    (K.goalHooks = K.goalHooks || []).push(() => { const c = S.cur; if (!c) return null; const q = place(c.place); return { ic: "🌙", color: "#34495e", t: c.how ? L(`${nm(c.id)} 데리러 가기`, `Pick up ${nm(c.id)}`) : L(`${nm(c.id)}: 막차 놓침`, `${nm(c.id)} missed the bus`), m: pname(c.place), ...(c.how && q ? { x: q.x, z: q.z, place: c.place } : { go: () => open() }) }; });
+    (K.goalHooks = K.goalHooks || []).push(() => { const c = S.cur; if (!c) return null; const q = place(c.place); return { urgent: true, ic: "🌙", color: "#34495e", t: c.how ? L(`${nm(c.id)} 데리러 가기`, `Pick up ${nm(c.id)}`) : L(`${nm(c.id)}: 막차 놓침`, `${nm(c.id)} missed the bus`), m: pname(c.place), ...(c.how && q ? { x: q.x, z: q.z, place: c.place } : { go: () => open() }) }; });
     K.pickup = { open, ask, reply, meet, get state() { return S; }, get cur() { return S.cur; } };
   });
 })();

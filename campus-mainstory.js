@@ -117,9 +117,9 @@
     (K.goalHooks = K.goalHooks || []).unshift(() => {
       if (!D || finished()) return null;
       const c = chap(); if (!c) return null;
-      if (!S.started) return lvNow() >= c.lv ? { ic: "🌟", color: "#d4a017", t: L(`메인: ${c.n}`, `Main: ${c.en}`), m: L("🌟 창에서 시작하기", "Start it from 🌟"), go: () => open() } : null;
+      if (!S.started) return lvNow() >= c.lv ? { main: true, ic: "🌟", color: "#d4a017", t: L(`메인: ${c.n}`, `Main: ${c.en}`), m: L("🌟 창에서 시작하기", "Start it from 🌟"), go: () => open() } : null;
       const st = step(), t = target();
-      return { ic: "🌟", color: "#d4a017", t: L(`메인: ${c.n} ${S.i + 1}/${c.steps.length}`, `Main: ${c.en} ${S.i + 1}/${c.steps.length}`), m: T(st, "g") + (st.k === "ev" && st.n > 1 ? ` (${S.cnt}/${st.n})` : ""), ...(t ? { x: t.x, z: t.z, place: t.name } : {}) };
+      return { main: true, ic: "🌟", color: "#d4a017", t: L(`메인: ${c.n} ${S.i + 1}/${c.steps.length}`, `Main: ${c.en} ${S.i + 1}/${c.steps.length}`), m: T(st, "g") + (st.k === "ev" && st.n > 1 ? ` (${S.cnt}/${st.n})` : ""), ...(t ? { x: t.x, z: t.z, place: t.name } : {}) };
     });
     if (K.addButton) K.addButton("mainstory", "🌟", L("메인 이야기", "Main story"), () => open());
     try { K.dock?.assign?.("mainstory", "play"); } catch (e) {}

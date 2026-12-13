@@ -73,7 +73,7 @@
       S.day = d(); save(); offer();
     });
     (K.goalHooks = K.goalHooks || []).push(() => {
-      if (S.step === 1) return { ic: "☂️", color: "#4fc3f7", t: L(`${nm(S.who)} 데리러 가기`, `Pick up ${nm(S.who)}`), m: L(`${bname(S.from)} 앞, 우산 들고`, `In front of ${bname(S.from)}, with your umbrella`) };
+      if (S.step === 1) return { urgent: true, ic: "☂️", color: "#4fc3f7", t: L(`${nm(S.who)} 데리러 가기`, `Pick up ${nm(S.who)}`), m: L(`${bname(S.from)} 앞, 우산 들고`, `In front of ${bname(S.from)}, with your umbrella`) };
       if (S.step === 2) return { ic: "🌂", color: "#4fc3f7", t: L(`${bname(S.to)}까지 같이 걷기`, `Walk together to ${bname(S.to)}`), m: L("뛰면 친구 어깨가 젖어요", "Running gets your friend wet") };
       return null;
     });

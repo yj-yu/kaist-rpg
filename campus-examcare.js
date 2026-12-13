@@ -77,7 +77,7 @@
       const row = el("div", "row"); row.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(row);
       dialog.replaceChildren(...parts);
     }
-    (K.goalHooks = K.goalHooks || []).push(() => { const c = S.cur; if (!c) return null; const B = bld(c.b); return { ic: "🍙", color: "#2980b9", t: L(`${nm(c.id)}에게 야식`, `Snack for ${nm(c.id)}`), m: L(`${bname(c.b)}, 새벽 1시까지`, `${bname(c.b)}, until 1 a.m.`), ...(B ? { x: B.c[0], z: B.c[1] } : { go: () => open() }) }; });
+    (K.goalHooks = K.goalHooks || []).push(() => { const c = S.cur; if (!c) return null; const B = bld(c.b); return { urgent: true, ic: "🍙", color: "#2980b9", t: L(`${nm(c.id)}에게 야식`, `Snack for ${nm(c.id)}`), m: L(`${bname(c.b)}, 새벽 1시까지`, `${bname(c.b)}, until 1 a.m.`), ...(B ? { x: B.c[0], z: B.c[1] } : { go: () => open() }) }; });
     K.examCare = { ask, give, open, fave, get state() { return S; }, get cur() { return S.cur; } };
   });
 })();

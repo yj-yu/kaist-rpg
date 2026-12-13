@@ -98,7 +98,7 @@
     });
     (K.goalHooks = K.goalHooks || []).push(() => {
       const c = S.cur; if (!c) return null;
-      return { ic: "🌙", color: "#8f9bd8", t: L("바래다주기", "See a friend home"), m: c.step === "ask" ? L(`${jo(nm(c.id), "이", "가")} 같이 가 달래요`, `${nm(c.id)} asked you to come along`) : L(`${jo(nm(c.id), "과", "와")} ${pname(c.hood)}까지 버스나 지하철`, `Bus or subway to ${pname(c.hood)} with ${nm(c.id)}`), go: () => show() };
+      return { urgent: true, ic: "🌙", color: "#8f9bd8", t: L("바래다주기", "See a friend home"), m: c.step === "ask" ? L(`${jo(nm(c.id), "이", "가")} 같이 가 달래요`, `${nm(c.id)} asked you to come along`) : L(`${jo(nm(c.id), "과", "와")} ${pname(c.hood)}까지 버스나 지하철`, `Bus or subway to ${pname(c.hood)} with ${nm(c.id)}`), go: () => show() };
     });
     K.seeHome = { offer, accept, decline, arrive, answer, open: () => show(), want, cur: () => S.cur, get state() { return S; } };
   });

@@ -466,7 +466,7 @@ K.onBuilt(()=>{
  function refreshGoals(){
   // 목표 고리 안에서 다시 refreshGoals가 불리면 줄이 두 번 붙던 문제: 그리는 중이면 끝난 뒤 한 번 더 그린다
   if(goalsBusy){goalsAgain=true;return;}goalsBusy=true;try{
-  list.replaceChildren();const R=K.rpg,event=K.campusEvents?.current(),berry=K.strawberryParty?.status(),research=K.nupzukiResearch?.status(),story=K.campusStories?.status().active,extra=[];for(const h of K.goalHooks||[]){try{const g=h();if(g)extra.push(g);}catch(e){console.error(e);}}extra.sort((a,b)=>(a.later?1:0)-(b.later?1:0));const qs=(R.quests||[]).filter(q=>!R.state.done[q.id]).slice(0,Math.max(0,3-(event?1:0)-(berry?.active?1:0)-(research?.active?1:0)-(story?1:0)-extra.length));
+  list.replaceChildren();const R=K.rpg,event=K.campusEvents?.current(),berry=K.strawberryParty?.status(),research=K.nupzukiResearch?.status(),story=K.campusStories?.status().active,extra=[];for(const h of K.goalHooks||[]){try{const g=h();if(g)extra.push(g);}catch(e){console.error(e);}}const rank=g=>g.main?-1:g.urgent?0:g.later?2:1;extra.sort((a,b)=>rank(a)-rank(b));/* 메인 이야기, 급한 일(urgent), 보통, 나중(later) 순 */const qs=(R.quests||[]).filter(q=>!R.state.done[q.id]).slice(0,Math.max(0,3-(event?1:0)-(berry?.active?1:0)-(research?.active?1:0)-(story?1:0)-extra.length));
   if(story){
    const row=document.createElement("div");row.className="qr on";
    const ic=document.createElement("span");ic.className="ic";ic.textContent="📚";
