@@ -63,3 +63,27 @@ test('two independent sources are read only and repeated bytes never pass review
   assert.equal(run(root,false,targets).rows[0].state,'check-source');
   assert.equal(run(root,true,targets).rows[0].suspectCells,undefined);
 });
+
+test('indirect overlap checks retain two source identities without claiming a target capture',t=>{
+  const target=get(476615324),near=[get(476615325),get(476615322)];
+  const sources=near.map(n=>({shot:shot(n)}));
+  assert.equal(pair(target,sources),null);
+  assert.equal(pair(target,sources,true).count,1560);
+  const [a,b]=sources.map(s=>s.shot);
+  assert.equal(pair(target,[{shot:a},{shot:{...b,panoId:a.panoId}}],true),null);
+  const root=rootFor(t),dir=path.join(root,'wide');
+  fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir,'summary.json'),JSON.stringify({shots:[a,b]}));
+  fs.writeFileSync(path.join(dir,a.file),jpeg('#999'));
+  fs.writeFileSync(path.join(dir,b.file),jpeg('#777'));
+  const result=run(root,false,[target,...near],null,true);
+  assert.equal(result.originalIds,2);
+  assert(result.manualReviewOnly && result.excludeFromVerifiedComparison);
+  const r=result.rows[0];
+  assert.equal(r.state,'needs-review');
+  assert(r.indirect);
+  assert.deepEqual([r.firstSourceOsm,r.sourceOsm],near.map(n=>n.osm));
+  assert.equal(r.suspectCells,0);
+  const withDirect=[{shot:shot(get(484476107))},{shot:shot(get(484476110))}];
+  assert.deepEqual(pair(get(484476107),withDirect,true),pair(get(484476107),withDirect));
+});

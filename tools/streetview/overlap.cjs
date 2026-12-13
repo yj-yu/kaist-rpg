@@ -7,7 +7,7 @@ const {shops,gameView,frameWall,gps}=require('./cap.js');
 const {inventory}=require('./paired-views.cjs');
 const {projectFrom,sampling,calibrated}=require('./cross-views.cjs');
 
-function pair(target,sources){
+function pair(target,sources,allowIndirect=false){
   const direct=[],others=[];
   for(const source of sources){
     const s=source.shot,isDirect=String(s.osm)===String(target.osm);
@@ -15,8 +15,15 @@ function pair(target,sources){
     const job=projectFrom(target,s);
     if(job)(isDirect?direct:others).push({source,job});
   }
+  // Preserve the primary pair even when a different overlap is larger.
+  // Two off-target views can support manual checks where it is absent.
+  const primary=largestOverlap(direct,others);
+  return primary || (allowIndirect ? largestOverlap(others,others) : null);
+}
+function largestOverlap(left,right){
   let best=null;
-  for(const a of direct)for(const b of others){
+  for(const [i,a] of left.entries())for(const [j,b] of right.entries()){
+    if(left===right && j<=i)continue;
     const p=a.source.shot,q=b.source.shot;
     if((p.panoId && p.panoId===q.panoId)||Math.hypot(p.x-q.x,p.z-q.z)<2)continue;
     const [l,u,r,v]=a.job.estimated.rect,[x,y,w,h]=b.job.estimated.rect;
@@ -109,7 +116,7 @@ function entry(target,stations){
   }
   return best;
 }
-function run(root,estimate=false,targets=shops(true),stations=null){
+function run(root,estimate=false,targets=shops(true),stations=null,allowIndirect=false){
   const data=estimate?null:inventory(root,targets);
   const sources=estimate?targets.map(t=>{
     const {pan:bearing,tilt:pitch,fov}=frameWall(t,t.x,t.z);
@@ -118,8 +125,12 @@ function run(root,estimate=false,targets=shops(true),stations=null){
   const rows=targets.map(t=>{
     const row={osm:t.osm,district:t.district,state:'no-pair'};
     if(estimate && stations)row.entry=entry(t,stations);
-    const p=pair(t,sources);
+    const p=pair(t,sources,allowIndirect);
     if(!p)return row;
+    if(String(p.a.source.shot.osm)!==String(t.osm)){
+      row.indirect=true;
+      row.firstSourceOsm=p.a.source.shot.osm;
+    }
     Object.assign(row,{sourceOsm:p.b.source.shot.osm,rect:p.rect,cells:p.count});
     if(estimate)row.state='map-estimate';
     else{
@@ -134,7 +145,7 @@ module.exports={run,pair,compare,entry,roadStations};
 if(require.main===module){
   const [mode,root='data/raw']=process.argv.slice(2);
   if(!['--estimate','--review'].includes(mode))throw Error('Use --estimate or --review');
-  const report=run(root,mode==='--estimate',shops(true),mode==='--estimate' && process.argv.includes('--entries')?roadStations():null);
+  const report=run(root,mode==='--estimate',shops(true),mode==='--estimate' && process.argv.includes('--entries')?roadStations():null,process.argv.includes('--indirect'));
   console.log(JSON.stringify(report));
   if(report.rows.some(r=>r.state==='check-source'))process.exitCode=1;
 }

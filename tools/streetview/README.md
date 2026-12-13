@@ -158,3 +158,7 @@ road와 index는 district-road-survey.js의 도로명과 0부터 시작하는 �
 - 건물 전체를 대상으로 찾은 가장 큰 직사각형에서 입구 하단이 잘릴 수 있다. 외벽의 아래 3.2m를 별도 평면 범위로 잡아 다시 투영한다. 하단에서 30cm 이내로 시작하고 2.1m 이상까지 보이는 영역을 찾는다. 이보다 낮은 건물은 실제 모델 높이에서 자른다. 문이 있다는 판정은 아니다.
 - 가림이 있는 기본 미리보기를 포함해 기존 직접 시점, 이웃 시점, 세부 시점 중 하나라도 일부를 덮는 칸은 제외하고 새 칸이 가장 많이 남는 후보 하나를 고른다. newBandCells와 spans는 하단 범위 안의 40×40 격자다. 전체 외벽 기준의 unionCells와 합산하지 않는다. bandRect는 하단 범위 기준, rect는 전체 외벽 기준이다.
 - 원본 폴더의 private-review/entrances 아래에 촬영명별로 분리한다. projected와 existing 모두 수동 검토 대상이다. 원본이나 결과 해시가 바뀌면 check-source로 반환하고 덮어쓰지 않는다. 사진 가림 검토, 모델링 완료, 동일 시점 평가에 자동 반영하지 않는다.
+
+### 두 이웃 시점으로 가림 검토 보완
+
+`node tools/streetview/overlap.cjs --estimate --indirect`로 추가 후보를 찾고, 원본이 있으면 `node tools/streetview/overlap.cjs --review data/raw --indirect`로 대조한다. 기존 직접 시점 쌍을 우선 유지한다. 기존 쌍이 없는 대상에 한해 두 이웃 촬영의 교집합을 같은 거리와 면적 기준으로 검사한다. `indirect: true`인 행은 `firstSourceOsm`과 `sourceOsm`이 양쪽 출처다. 대상 건물의 촬영 실적이나 사진 평가 표본에 합산하지 않는다. 불일치 영역은 사람이 확인해야 하며 원본, 정면화 결과, 게임 재질에 자동으로 반영되지 않는다.
