@@ -65,3 +65,37 @@ test("window suffix clipping retains every visible pane and resets between camer
   }
   assert(cuts>=3);
 });
+
+test('sill index LOD retains walls, near returns and the original shadow range',()=>{
+  const document={createElement:()=>({getContext:()=>({})})};
+  const spec={style:'stone',custom:true,detail(c){
+    c.face([[-1,0,0],[1,0,0],[1,3,0],[-1,3,0]],'#eee','paint');
+    c.sillReturn([[-1,1,0],[1,1,0],[1,1,.07],[-1,1,.07]],'#888','paint');
+  }};
+  const window={THREE:T,KAIST_REALISM:{test:{'osm:1':spec}}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../campus-realism.js'),'utf8'),{window,document});
+  const renderer={shadowMap:{enabled:true},domElement:{height:540}};
+  const sector=window.KaistCampusFacades({scene:new T.Scene(),renderer,tier:'low',hAt:()=>0,onFrame:()=>{}});
+  for(const x of [10,140])sector.add({osm:1,c:[x,10],h:6,fl:1},[[x-3,7],[x+3,7],[x+3,13],[x-3,13]],0,[]);
+  const mesh=sector.finish().find(m=>m.name==='campus-walls-0,0');
+  const g=mesh.geometry,camera=new T.PerspectiveCamera(40,1,.1,300);
+  const check=(x,z,height,indices)=>{
+    camera.position.set(x,2,z);
+    camera.updateMatrixWorld();
+    renderer.domElement.height=height;
+    mesh.updateMatrixWorld();
+    mesh.onBeforeRender(renderer,null,camera);
+    const {start,count}=g.drawRange;
+    assert.deepEqual(Array.from(g.index.array.slice(start,start+count)),indices);
+    mesh.onAfterRender();
+    assert.deepEqual(g.drawRange,{start:0,count:24});
+  };
+  const full=Array.from(g.index.array.slice(0,24));
+  check(10,20,540,full.slice(0,12));
+  check(140,125,540,full.slice(12,18));
+  check(10,125,2160,full.slice(0,12));
+  check(75,20,540,[]);
+  check(75,230,540,[...full.slice(0,6),...full.slice(12,18)]);
+  mesh.position.z=110;
+  check(10,125,540,full.slice(0,12));
+});
