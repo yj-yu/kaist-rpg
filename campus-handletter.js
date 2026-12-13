@@ -62,6 +62,7 @@
     satpass: ["🛰️", ["패스 시각 알려 주면 꼭 나가서 봐 주는 사람, 너 하나야.", "You're the only one who actually goes out to look when I tell you the pass time."]],
     meteor: ["☄️", ["별똥별 지나갈 때마다 네가 \"봤어?\" 하고 물어보던 거, 그게 더 기억나.", "What I remember most is you asking \"did you see it?\" every time one flew by."]],
     bucket: ["🎓", ["보문산 아침 공기, 다리 위 야경, 칼국수 국물. 졸업 선물로 받은 대전이야.", "Bomunsan morning air, the bridge at night, that broth. Daejeon was my graduation present."]],
+    climb: ["🧗", ["네가 아래서 나이스 외쳐 준 그 문제, 아직도 손이 기억해.", "That problem you cheered me up from below, my hands still remember it."]],
     zoo: ["🦒", ["동물원에서 같이 줄 서던 거, 그 긴 줄도 너랑이라 짧았어.", "Waiting in those zoo lines with you, even the long ones felt short."]],
     piano: ["🎹", ["시청역에서 네 피아노 들은 날, 그 노래가 하루 종일 맴돌았어.", "The day I heard you play at City Hall Station, that tune stuck with me all day."]],
     timecapsule: ["⏳", ["연못가에 같이 묻은 타임캡슐, 열 날 꼭 같이 가자.", "The time capsule we buried by the pond. Let's open it together."]],

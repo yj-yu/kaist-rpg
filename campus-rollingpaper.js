@@ -49,6 +49,7 @@
     satpass: ["위성 지나갈 때마다 밖에서 봐 줘서, 관제실이 덜 외로웠어.", "You watched from outside every time the satellite passed, so the control room felt less lonely."],
     meteor: ["돗자리 펴고 같이 별똥별 센 밤, 내 소원 중 하나는 너랑 관련 있어.", "That night we counted shooting stars on a mat, one of my wishes was about you."],
     bucket: ["칠 년 동안 못 해 본 걸 너랑 다 해 봤어. 졸업해도 대전 오면 연락할게.", "I did everything I missed in seven years with you. I'll call whenever I'm back in Daejeon."],
+    climb: ["클라이밍장에서 베타 알려 준 거 고마워. 다음 등급도 같이 깨자.", "Thanks for the beta at the climbing gym. Let's crack the next grade together."],
     zoo: ["동물원에서 내 취향 딱 맞춰 준 거 아직도 고마워. 다음엔 내가 코스 짤게.", "Thanks for planning that zoo day around what I like. Next time I'll plan."],
     piano: ["역에서 피아노 치던 사람이 너라니. 다음엔 내가 옆에서 넘겨 줄게.", "That was you on the station piano? Next time I'll turn the pages."],
     timecapsule: ["벚나무 아래 타임캡슐에 넣은 쪽지, 그때 뭐라고 썼는지 벌써 궁금해.", "I already wonder what I wrote in that note under the cherry tree."],
