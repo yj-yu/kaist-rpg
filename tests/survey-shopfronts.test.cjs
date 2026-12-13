@@ -560,3 +560,25 @@ test('utility assemblies keep their wire seats, sleeve fit and triangle budgets'
     }
   }
 });
+
+test('projecting window aprons close back to the wall and meet both ends',()=>{
+  for(const [osm,tint,depth] of [['99e0ecdc-239d-46f2-9a00-85344c6da5b3','#767570',.1],[484476107,'#797772',.06]]){
+    const b=city.b.find(b=>b.osm===osm);
+    const spec=window.KAIST_REALISM[b.district?'gungEast':'eoeun']['osm:'+osm];
+    const faces=[],noop=()=>{};
+    spec.detail({...spec,polygon:b.p,elevation:b.elevation,localPoint:(x,z)=>[x,z],width:18,depth:18,
+      groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,sign:noop,
+      glazing:noop,display:noop,shopGlass:noop,face(points,color){faces.push({points,color});}});
+    const same=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1e-6);
+    const bottoms=faces.filter(f=>f.color===tint && f.points[0][1]>4 &&
+      Math.abs(Math.hypot(...f.points[0].map((x,i)=>x-f.points[3][i]))-depth)<1e-6);
+    assert(bottoms.length>0,String(osm));
+    for(const {points:p} of bottoms){
+      assert(p.every(v=>v[1]===p[0][1]));
+      for(const [a,b] of [[0,3],[1,2],[2,3]]){
+        assert(faces.some(({points:q})=>q!==p && q.some(v=>same(v,p[a])) &&
+          q.some(v=>same(v,p[b])) && q.some(v=>v[1]>p[0][1])),String(osm));
+      }
+    }
+  }
+});
