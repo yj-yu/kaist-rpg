@@ -98,6 +98,7 @@
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
     memorialday: { ev: "memorialDay", pts: 1, ic: "🇰🇷", n: ["국경일과 현충일", "National days"] },
+    interview: { ev: "interview", pts: 2, ic: "📰", n: ["학보 인터뷰", "Newspaper interview"] },
     juniorday: { ev: "juniorDay", ok: e => !e?.missed, pts: 2, ic: "🎟️", n: ["후배의 날", "A junior's big day"] },
     babyak: { ev: "babyak", ok: e => e?.score >= 2, pts: 1, ic: "🍚", n: ["밥약", "Sunbae meals"] },
     siblingtutor: { ev: "siblingTutor", ok: e => e?.ok, pts: 1, ic: "✏️", n: ["동생 숙제", "Sibling's homework"] },

@@ -67,6 +67,7 @@
     stationquiz: ["🚇", ["요즘 지하철 탈 때마다 다음 역 먼저 말해 보는 버릇이 생겼어. 네 탓이야.", "Now every time I ride the subway I guess the next stop out loud. Your fault."]],
     rootpark: ["🌳", ["뿌리공원에서 서로 비석 찾아 준 날, 집에 가서 엄마한테 우리 성씨 이야기 물어봤어. 생각보다 길더라.", "After we found each other's stones at Ppuri Park, I asked my mom about our family name. Longer story than I expected."]],
     misread: ["🫶", ["그때 서운하다고 말도 안 하고 삐져 있었는데, 네가 먼저 알아봐 줘서 사실 좀 감동이었어.", "Back then I sulked without saying anything, and you noticed first. Honestly, it moved me."]],
+    interview: ["📰", ["학보 인터뷰에서 내 이름 말해 준 거, 아직 그 기사 저장해 놨어.", "You said my name in that newspaper interview. I still have the article saved."]],
     podcast: ["🎙️", ["녹음 버튼 누르기 전에 둘 다 목 가다듬던 거 생각나? 그 소리까지 다 녹음된 거 아직도 웃겨.", "Remember us both clearing our throats before hitting record? It all got recorded. Still funny."]],
     plant: ["🌱", ["네가 준 꺾꽂이, 이제 뿌리가 손가락만큼 났어. 우리 방에서 제일 잘 크는 게 그거야.", "The cutting you gave me has roots as long as a finger now. It's the best-growing thing in my room."]],
     summer: ["🍉", ["열대야에 옥상에서 수박 씨 뱉던 밤, 여름 하면 그게 제일 먼저 떠올라.", "That tropical night spitting watermelon seeds on the roof. It's the first thing I think of when I think of summer."]],

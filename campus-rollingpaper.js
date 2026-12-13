@@ -54,6 +54,7 @@
     stationquiz: ["다음 역 맞히기 리턴 매치 아직 안 끝났다. 노선도 외우는 중.", "Our next-station rematch isn't over. I'm memorizing the map."],
     rootpark: ["뿌리공원에서 네 비석 내가 먼저 찾은 거 잊지 마.", "Don't forget I found your stone first at Ppuri Park."],
     misread: ["혼자 삐졌을 때 먼저 와 줘서 고마웠어. 다음엔 내가 먼저 말할게.", "Thanks for coming to me when I was sulking. Next time I'll speak up first."],
+    interview: ["학보에 내 이름 나온 거 캡처해서 엄마한테 보냈어. 엄마가 너 누구냐고 물어보더라.", "I screenshotted my name in the campus paper and sent it to my mom. She asked who you are."],
     podcast: ["우리 팟캐스트 청취자 1번은 사실 우리 엄마야. 그래도 계속하자.", "Our podcast's first listener is actually my mom. Let's keep going anyway."],
     plant: ["네가 준 화분 아직 살아 있어. 나 원래 화분 다 죽이는 사람인데.", "The plant you gave me is still alive. I usually kill every plant."],
     summer: ["열대야에 갑천 둑에 누워 한 이야기, 아직 아무한테도 안 했어.", "What we talked about lying on the Gapcheon bank that hot night. I haven't told anyone."],
