@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    petsit: ["🐾", ["내가 집 비운 사이 우리 고양이 챙겨 준 거, 사진 받을 때마다 마음 놓였어.", "When you looked after my cat while I was away, every photo put me at ease."]],
     seehome: ["🌙", ["밤 버스 창가에서 네가 내 얘기 들어 준 거, 그날 많이 위로됐어.", "That night on the bus when you listened to me. It helped more than you know."]],
     wakecall: ["📞", ["시험날 아침 전화로 깨워 준 거, 그날 시험 네 덕에 봤어.", "That exam-morning wake-up call. I only made it because of you."]],
     sejong: ["🚌", ["세종 BRT 창가에서 네가 졸던 거, 사진 아직 있어.", "I still have the photo of you dozing by the BRT window to Sejong."]],

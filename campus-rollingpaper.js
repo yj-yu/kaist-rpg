@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    petsit: ["우리 고양이 사흘 밥 챙겨 준 거, 걔도 너 알아보더라.", "You fed my cat for three days. It recognizes you now."],
     seehome: ["늦은 밤에 우리 동네까지 같이 와 준 거 안 잊을게.", "I won't forget you riding all the way to my neighborhood that night."],
     wakecall: ["시험날 아침에 깨워 줘서 고마워. 그 목소리가 알람보다 셌어.", "Thanks for the exam-morning call. Your voice beat any alarm."],
     sejong: ["세종 옥상정원 해설 시간 맞춘 거 네 계획 덕분이야.", "We made the rooftop garden walk because of your plan."],
