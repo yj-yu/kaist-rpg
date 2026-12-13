@@ -329,6 +329,13 @@
           // intersections without a mapped edge and travel lanes intact.
           float residue=1.-smoothstep(.01,.068,abs(edgeDistance-.178+aggregate.g*.032));
           diffuseColor.rgb*=1.-residue*detail*(.07+.18*smoothstep(-.2,.17,mottling+grit));
+          // Estimated asphalt repairs along the concrete edge. Vary the
+          // width with world grain and fade the cut at grazing angles.
+          float repair=smoothstep(-.04,.12,mottling+.29*aggregate.g);
+          float cut=edgeDistance-.34-.075*mottling-.021*aggregate.r;
+          float asphaltPatch=repair*(1.-channel)*(1.-smoothstep(-.02,.03+footprint,cut));
+          float tar=1.-smoothstep(.003,.016+.48*footprint,abs(cut));
+          diffuseColor.rgb*=1.-detail*(asphaltPatch*.16+repair*tar*.29);
         } else if(surface>28.5) {
           // Bearings and widths are in metres. Derivatives suppress sub-pixel joints in distant streets.
           float u=abs(alongRoad.x),v=alongRoad.y;
@@ -452,8 +459,14 @@
           diffuseColor.rgb=mix(vec3(.68,.47,.085),vec3(.79,.77,.68),band)*(1.+grit*.7);
         } else if(abs(surface-24.)<.5) {
           float slot=alongRoad.y/.08,aa=fwidth(slot);
-          float grooves=smoothstep(.11,.29,abs(fract(slot)-.5));
-          diffuseColor.rgb*=1.-.59*grooves*(1.-smoothstep(.2,1.,aa));
+          float phase=fract(slot)-.5;
+          float grooves=smoothstep(.11,.29,abs(phase));
+          float edge=1.-smoothstep(.015,.083,abs(phase+.17));
+          float closeUp=1.-smoothstep(.2,1.,aa);
+          // Raised casting lip and slight oxide variation on drain bars.
+          diffuseColor.rgb*=1.+closeUp*(.19*edge-.59*grooves+grit*.27);
+          diffuseColor.rgb*=mix(vec3(1.),vec3(1.,.87,.76),
+            closeUp*smoothstep(.04,.26,mottling+.35*fleck.g));
         } else if(abs(surface-25.)<.5) {
           vec2 pin=mod(alongRoad+vec2(.04,.22),vec2(.135,.44))-vec2(.0675,.22);
           float fade=1.-smoothstep(.01,.04,fwidth(alongRoad.y));
