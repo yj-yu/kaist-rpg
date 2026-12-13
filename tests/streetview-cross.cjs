@@ -134,3 +134,60 @@ test('a changed supplementary source is reported without overwriting any sibling
   assert.deepEqual(next.views.map(v=>v.state),['existing','check-source','existing']);
   files.forEach((file,i)=>assert.deepEqual(fs.readFileSync(file),saved[i]));
 });
+
+test('sampling measures the short axis in metres and caps it at the preview pixel pitch',()=>{
+  const {sampling}=require('../tools/streetview/cross-views.cjs');
+  const job={estimated:{rect:[0,0,1,1]},size:[800,400],
+    corners:[[0,0],[1000,0],[1000,300],[0,300]]};
+  const values=()=>{
+    const out=[];
+    sampling(job,{width:10,height:5},(i,v)=>{out[i]=v;});
+    assert.equal(out.length,1600);
+    return out;
+  };
+  assert(values().every(v=>v===60));
+  job.size=[500,400];
+  assert(values().every(v=>v===50));
+  // Trapezoid x=1000*u/(1+v), y=600*v/(1+v). At its left
+  // edge horizontal density halves and vertical density quarters.
+  job.size=[1600,800];
+  job.corners=[[0,0],[1000,0],[500,300],[0,300]];
+  const trapezoid=values();
+  assert(trapezoid[0]>30 && trapezoid[0]<31);
+  assert(trapezoid[1560]>98 && trapezoid[1560]<100);
+});
+
+test('a sharper overlapping crop is private and adds no coverage or verified photo',t=>{
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'detail-review-'));
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const dir=path.join(root,'wide');
+  fs.mkdirSync(dir);
+  const targets=['f5e39394-612d-4863-a2bc-b86be07479c0','e73e1c61-e820-4841-ad5a-c8fd6610409f']
+    .map(id=>buildings.get(id));
+  const shots=targets.map(camera);
+  const pixels=execFileSync('convert',['-size','1280x720','gradient:white-black','jpeg:-']);
+  for(const shot of shots)fs.writeFileSync(path.join(dir,shot.file),pixels);
+  fs.writeFileSync(path.join(dir,'summary.json'),JSON.stringify({shots}));
+  const result=run(root,false,targets),row=result.rows[0];
+  assert.equal(result.originalIds,2);
+  assert(result.manualReviewOnly && result.excludeFromVerifiedComparison);
+  assert.equal(row.unionCells,row.directCells);
+  assert.equal(row.views.length,0);
+  assert.equal(row.detail.state,'projected');
+  assert.equal(row.detail.sourceOsm,shots[1].osm);
+  const visited=new Set();
+  for(const [y,a,b] of row.detail.spans)for(let x=a;x<b;x++){
+    assert(x>=0 && x<40 && y>=0 && y<40);
+    visited.add(y*40+x);
+  }
+  assert.equal(visited.size,535);
+  assert.equal(visited.size,row.detail.improvedCells);
+  const file=path.join(dir,'private-review','cross-detail',shots[1].name,
+    targets[0].osm+'-'+targets[0].edge.join('-')+'.webp');
+  assert.equal(JSON.parse(fs.readFileSync(file+'.json')).approved,false);
+  const initial=fs.readFileSync(file);
+  assert.equal(run(root,false,targets).rows[0].detail.state,'existing');
+  fs.appendFileSync(path.join(dir,shots[1].file),'test');
+  assert.equal(run(root,false,targets).rows[0].state,'check-source');
+  assert.deepEqual(fs.readFileSync(file),initial);
+});
