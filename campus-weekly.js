@@ -41,6 +41,7 @@
     K.on("gig", () => { C().gigs++; save(); });
     K.on("roomVisit", () => { C().guests++; save(); });
     K.on("specialTalk", () => { C().talks++; save(); });
+    K.on("codexNew", e => { const c = C(); (c.firsts = c.firsts || []).push(e?.kind); save(); });
     // 시간이 흘러 주가 넘어가는지 가끔 본다
     let acc = 0; K.onFrame?.(dt => { acc += dt || 0; if (acc < 5) return; acc = 0; if (!document.querySelector("dialog[open]")) roll(); });
 
@@ -65,6 +66,7 @@
       if (r.team) row("👥", L(`팀 프로젝트 ${r.team}`, `Team project: ${r.team}`));
       if (r.medal) row(MEDAL[r.medal] || "🏁", L("대중교통 랠리 메달", "Transit rally medal"));
       if (r.gigs) row("💼", L(`알바 ${r.gigs}번`, `${r.gigs} job shifts`));
+      if (r.firsts?.length) { const D = K.semester?.DEF || {}, names = r.firsts.filter(k => D[k]).slice(0, 4).map(k => `${D[k].ic} ${L(D[k].n[0], D[k].n[1])}`); row("🗂️", L(`처음 해 본 놀거리 ${r.firsts.length}가지: ${names.join(", ")}${r.firsts.length > 4 ? " 등" : ""}`, `${r.firsts.length} first-time activities: ${names.join(", ")}${r.firsts.length > 4 ? ", and more" : ""}`)); }
       if (r.guests) row("🛏️", L(`내 방 손님 ${r.guests}번`, `${r.guests} room guests`));
       parts.push(ul);
       const e = ENDS[(r.wk * 3 + r.rides) % ENDS.length]; parts.push(el("p", "end", L(e[0], e[1])));

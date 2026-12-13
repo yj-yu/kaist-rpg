@@ -15,6 +15,8 @@ module.exports = async ({ browser, base, out }) => {
   await page.evaluate(() => document.querySelector("#codex button[data-more]").click());
   const c = await page.evaluate(() => document.querySelectorAll("#codex span[data-kind]").length);
   if (c < a.total) throw Error("more " + c);
+  const w = await page.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); const f = KRPG.weekly?.cur?.()?.firsts || []; KRPG.weekly.open(KRPG.weekly.cur().wk); return { f, txt: document.querySelector("#weekly")?.innerText || "" }; });
+  if (!w.f.includes("dano") || !/처음 해 본 놀거리/.test(w.txt)) throw Error("weekly " + JSON.stringify(w));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };
