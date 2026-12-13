@@ -1901,7 +1901,7 @@
         e.quad(a,b,3.021,3.041,.744,'#79695a','metal');
         // Brick reveal below the round badge. Tie each exposed end of
         // the steel header to the existing jamb, with a darker underside.
-        const header=(u,y,d)=>e.at(U(u),y,d);
+        const header=(u,y,d)=>e.at(U(u),y-.006,d);
         e.c.face([header(.1,3.34,.305),header(5.18,3.34,.305),
           header(5.18,3.34,.05),header(.1,3.34,.05)],'#3b3433','metal');
         e.quad(...span(.08,5.21),3.347,3.377,.326,'#94867b','metal');

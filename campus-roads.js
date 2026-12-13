@@ -308,6 +308,12 @@
           float pits=smoothstep(.23,.48,fleck.g-.41*aggregate.r+.21*mottling);
           float gritLight=smoothstep(.29,.48,fleck.b+aggregate.r*.35);
           diffuseColor.rgb*=1.+nearRoad*(gritLight*.17-pits*.32)*(1.-wear*.54);
+          // Fines settle between light chips on the less travelled
+          // shoulder. Retain mapped paint and fade out below pixel scale.
+          float shoulderDust=(1.-smoothstep(.4,1.55,fromEdge))*(1.-wear);
+          float gritPocket=smoothstep(.09,.37,fleck.g-grit*.35);
+          vec3 mineral=mix(vec3(.052,.043,.04),vec3(.26,.24,.20),gritLight);
+          diffuseColor.rgb=mix(diffuseColor.rgb,mineral,nearRoad*shoulderDust*gritPocket*.31);
           float dust=1.-smoothstep(.18,.52,fromEdge+.13*grit);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.205,.17),dust*.21);
           // Use the mapped carriageway edge. Estimate exposed aggregate
@@ -360,6 +366,11 @@
           float pixel=max(aa.x*size.x,aa.y*size.y);
           float corner=.012-length(max(vec2(.012)-seam,vec2(0.)));
           float distanceToJoint=corner+max(0.,min(seam.x,seam.y)-.012);
+          // Worn corners expose mortar. Break up just the outer 16 mm
+          // using the existing noise field, with no extra texture fetch.
+          float chipped=(1.-smoothstep(.004,.016,max(seam.x,seam.y)))
+            *smoothstep(-.1,.36,fleck.b+mottling)*(1.-smoothstep(.004,.025,pixel));
+          distanceToJoint-=.008*chipped;
           float recess=1.-smoothstep(.0005,.006+.45*pixel,distanceToJoint+.003*grit);
           float fade=1.-smoothstep(.25,1.,max(aa.x,aa.y));
           float tone=texture2D(roadGrain,(mod(floor(t),251.)+.5)/256.).b-.5;
