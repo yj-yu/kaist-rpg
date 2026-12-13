@@ -1,0 +1,101 @@
+/* campus-handletter.js: ✉️ 손편지. 휴대폰 앱에서 친한 사이 이상 친구에게 손편지를 쓴다. 같은 친구에게는 스무 날에 한 번.
+   - 편지에 넣을 추억은 그 친구와 실제로 함께한 일(우정이 오른 까닭)에서 고른다(셋까지). 아는 까닭만 문장이 있다.
+   - 끝맺음 셋(고마워, 응원해, 다음에 또 보자) 가운데 하나. 친구마다 좋아하는 끝맺음이 있다(id로 정함).
+   - 이틀 뒤 답장이 온다: 추억마다 +2, 끝맺음이 맞으면 +2 더. 친구 스토리에도 편지 받았다는 글.
+   이벤트 letterSent {id, mems, tone}, letterReply {id, n, liked}
+   API: KRPG.handLetter = {open(id), write(id, mems, tone), memories(id), state}  저장 "kaist.handletter.v1"  끄기 ?handletter=0, 시험 ?letterfast=1(답장 바로) */
+(() => {
+  "use strict";
+  const K = window.KRPG; if (!K || /[?&]handletter=0\b/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  const P = a => L(a[0], a[1]);
+  const KEY = "kaist.handletter.v1", FAST = /[?&]letterfast=1\b/.test(location.search), AGAIN = 20;
+  const mix = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  // 까닭(bonds.add why) → 편지 한 줄(내 말투)
+  const MEM = {
+    camping: ["🏕️", ["모닥불 앞에서 했던 이야기, 아직 생각나.", "I still think about what we talked about by the campfire."]],
+    bowling: ["🎳", ["볼링장에서 네 공 휘는 거 보고 진짜 놀랐어.", "I was honestly amazed watching your ball curve at the bowling alley."]],
+    boknal: ["🍗", ["복날 삼계탕 줄 서면서 땀 흘린 거 웃겼다.", "Sweating in the samgyetang line on boknal was hilarious."]],
+    karaoke: ["🎤", ["노래방에서 네 18번 듣고 반했어.", "I fell for your signature song at karaoke."]],
+    movie: ["🎬", ["영화 끝나고 수다 떤 게 영화보다 재밌었어.", "Chatting after the movie was better than the movie."]],
+    taste: ["🍲", ["같이 대전 맛집 다닌 거, 내 위장이 기억해.", "My stomach remembers all those Daejeon eateries we tried."]],
+    hike: ["⛰️", ["보문산 정상에서 먹은 김밥 맛 못 잊어.", "I can't forget the gimbap at the top of Bomunsan."]],
+    friendpet: ["🐈", ["고양이 고르러 같이 간 날, 나도 설렜어.", "The day we picked out your cat, I was excited too."]],
+    suneung: ["📣", ["새벽에 수능 응원 같이 간 거, 추웠는데 뿌듯했다.", "Cheering at dawn on exam day was cold but so worth it."]],
+    weekendvote: ["🗳️", ["단톡방 투표로 정한 주말, 진짜 재밌었어.", "That weekend we picked in the group poll was so fun."]],
+    busfriend: ["🚌", ["버스에서 우연히 만나서 같이 걸은 거 좋았어.", "Running into you on the bus and walking together was nice."]],
+    missyou: ["🍚", ["한동안 못 보다가 밥 먹은 날, 할 말이 끝이 없었지.", "When we finally ate together after so long, we never ran out of things to say."]],
+    heritage: ["🏛️", ["원도심 옛 건물 같이 걸어 다닌 거 기억나?", "Remember walking around the old downtown buildings together?"]],
+    gift: ["🎁", ["내 선물 좋아해 줘서 고마웠어.", "Thanks for liking my gift."]],
+    invite: ["📨", ["먼저 놀자고 연락해 줘서 늘 고마워.", "Thanks for always being the one to reach out first."]],
+    diary: ["📔", ["교환일기에 네가 쓴 글, 몇 번이나 다시 읽었어.", "I reread what you wrote in our exchange diary so many times."]],
+    pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
+    skate: ["⛸️", ["빙상장에서 서로 붙잡고 넘어진 거 생각하면 웃음 나.", "I laugh thinking about us grabbing each other and falling at the rink."]],
+    football: ["⚽", ["경기장에서 같이 응원가 부른 거 최고였어.", "Singing the chants together at the stadium was the best."]],
+    cheer: ["💐", ["무대 날 꽃다발 들고 응원 간 거, 나도 떨렸어.", "Bringing flowers to your big day, I was nervous too."]]
+  };
+  const TONES = { thanks: [["🙏 늘 고마워", "🙏 Thank you, always"], ["늘 고마워. 네가 있어서 학교가 덜 외로워.", "Thank you, always. School feels less lonely with you around."]], cheer: [["💪 응원할게", "💪 I'm rooting for you"], ["요즘 힘든 거 알아. 언제나 네 편이야.", "I know things are hard lately. I'm always on your side."]], again: [["🗓️ 다음에 또 보자", "🗓️ See you again soon"], ["다음엔 내가 먼저 연락할게. 또 놀자!", "Next time I'll reach out first. Let's hang out again!"]] };
+  let S = { mem: {}, sent: {}, pending: [], n: 0 };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = Object.assign(S, o); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+  const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; b.style.color = "#eef2ff"; return b; };
+
+  K.onBuilt(() => {
+    const d = () => K.clock?.day ?? 0;
+    const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
+    const friends = () => (K.specials?.list?.() || []).filter(s => s.met && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
+    const favTone = id => Object.keys(TONES)[mix("tone:" + id) % 3];
+    K.on("bondPts", e => { if (!e?.id || !(e.n > 0) || !MEM[e.why]) return; const m = S.mem[e.id] = S.mem[e.id] || []; if (!m.includes(e.why)) { m.push(e.why); save(); } });
+    const memories = id => (S.mem[id] || []).filter(w => MEM[w]);
+    const canWrite = id => friends().includes(id) && (S.sent[id] == null || d() - S.sent[id] >= AGAIN);
+    function write(id, mems, tone) {
+      if (!canWrite(id) || !TONES[tone]) return null;
+      const known = memories(id); mems = [...new Set(mems || [])].filter(w => known.includes(w)).slice(0, 3);
+      if (!mems.length) return null;
+      S.sent[id] = d(); S.n++; S.pending.push({ id, mems, tone, at: d() + (FAST ? 0 : 2) }); save();
+      K.rpg?.addXP?.(15, L("손편지", "Handwritten letter"));
+      K.emit("letterSent", { id, mems, tone });
+      if (FAST) deliver();
+      return { ok: true };
+    }
+    function deliver() {
+      const now = d(), keep = [];
+      for (const p of S.pending) {
+        if (p.at > now) { keep.push(p); continue; }
+        const liked = favTone(p.id) === p.tone, n = p.mems.length * 2 + (liked ? 2 : 0);
+        K.bonds?.add?.(p.id, n, "handletter");
+        K.toast?.(`✉️ ${emo(p.id)} ${nm(p.id)}: ` + (liked ? L("\"편지 읽다가 울 뻔했잖아. 나도 답장 썼어, 직접 줄게.\"", "\"I almost cried reading your letter. I wrote back, I'll hand it to you.\"") : L("\"손편지 진짜 오랜만에 받아 봐. 고마워!\"", "\"I haven't gotten a handwritten letter in ages. Thank you!\"")), true);
+        K.friendFeed?.post?.(p.id, "손편지 받았다. 요즘 이런 거 받으면 하루가 다름", "Got a handwritten letter. Makes the whole day different", "✉️");
+        K.emit("letterReply", { id: p.id, n, liked });
+      }
+      if (keep.length !== S.pending.length) { S.pending = keep; save(); }
+    }
+    let lastT = -1;
+    K.onFrame?.(() => { const t = d(); if (t === lastT) return; lastT = t; if (S.pending.length) deliver(); });
+
+    let dialog = null, who = null, sel = [], toneSel = null;
+    function open(id, last) {
+      if (!dialog) { dialog = el("dialog", "album"); dialog.id = "handletter"; document.body.append(dialog); }
+      if (id !== undefined) { who = id; sel = []; toneSel = null; }
+      const parts = [el("h2", null, L("✉️ 손편지", "✉️ Handwritten letter"))];
+      if (last) parts.push(last);
+      else if (!who) {
+        parts.push(el("p", null, L(`함께한 추억을 골라 친구에게 편지를 써요. 보낸 편지 ${S.n}통`, `Pick shared memories and write a friend a letter. Letters sent: ${S.n}`)));
+        for (const f of friends()) { const ok = canWrite(f), m = memories(f).length; const b = btn(`${emo(f)} ${nm(f)}  ${ok ? (m ? L(`추억 ${m}`, `${m} memories`) : L("아직 쓸 추억이 없어요", "No memories yet")) : L("얼마 전에 보냄", "Sent recently")}`, () => { if (ok && m) open(f); }); b.dataset.to = f; b.style.cssText += ";display:block;margin:4px 0;text-align:left"; if (!ok || !m) b.style.opacity = ".55"; parts.push(b); }
+      } else {
+        parts.push(el("p", "say", L(`${nm(who)}에게`, `To ${nm(who)}`)), el("p", "sub", L("넣을 추억(셋까지)", "Memories to include (up to three)")));
+        for (const w of memories(who)) { const on = sel.includes(w); const b = btn(`${on ? "✅ " : ""}${MEM[w][0]} ${P(MEM[w][1])}`, () => { sel = on ? sel.filter(x => x !== w) : sel.length < 3 ? [...sel, w] : sel; open(); }); b.dataset.mem = w; b.style.cssText += ";display:block;margin:4px 0;text-align:left"; parts.push(b); }
+        if (sel.length) {
+          parts.push(el("p", "sub", L("끝맺음", "Closing")));
+          const w = el("div"); w.style.cssText = "display:flex;flex-wrap:wrap;gap:4px";
+          for (const k of Object.keys(TONES)) { const b = btn(P(TONES[k][0]), () => { const r = write(who, sel, k); if (!r) return; const p = el("div"); p.id = "handletter-done"; for (const m of sel) p.append(el("p", "say", P(MEM[m][1]))); p.append(el("p", "say", P(TONES[k][1])), el("p", "sub", L("우체통에 넣었다. 이틀쯤 뒤에 닿을 거다.", "Dropped it in the mailbox. It should arrive in about two days."))); who = null; open(undefined, p); }); b.dataset.tone = k; w.append(b); }
+          parts.push(w);
+        }
+      }
+      const r = el("div", "row"); if (who && !last) r.append(btn(L("뒤로", "Back"), () => open(null))); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
+      dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
+    }
+    K.handLetter = { open: id => open(id ?? null), write, memories, favTone, get state() { return S; } };
+  });
+})();

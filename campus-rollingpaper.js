@@ -21,6 +21,7 @@
     hoodMeet: ["우리 동네에서 너 마주칠 때마다 반가웠어. 단골집 또 가자.", "Always happy to bump into you in my neighborhood. Let's hit my spot again."],
     dongji: ["동지에 사 준 팥죽 진짜 따뜻했어. 새알심 세던 거 생각난다.", "That solstice porridge was so warming. I still remember us counting rice balls."],
     sticks: ["11월 11일에 준 간식 아직 하나 남겨 뒀어. 아까워서.", "I still have one of those Nov 11 snacks. Too precious to eat."],
+    handletter: ["네 손편지 책상 앞에 붙여 놨어. 시험 기간마다 읽어.", "Your letter is taped above my desk. I read it every exam period."],
     busfriend: ["버스에서 마주쳤을 때 같이 걸어 줘서 고마워. 그날 기분 꿀꿀했는데 나아졌어.", "Thanks for walking with me when we ran into each other on the bus. I was feeling down that day."],
     suneung: ["새벽 수능 응원 같이 가 줘서 고마워. 추웠는데 이상하게 뿌듯했어.", "Thanks for coming to the dawn exam cheer. It was cold, but weirdly satisfying."],
     missyou: ["바빠도 약속 지켜 줘서 고마워. 그날 밥 진짜 맛있었다.", "Thanks for keeping our meal promise even when you were busy. That meal was great."],
