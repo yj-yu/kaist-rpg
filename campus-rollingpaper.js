@@ -50,6 +50,7 @@
     meteor: ["돗자리 펴고 같이 별똥별 센 밤, 내 소원 중 하나는 너랑 관련 있어.", "That night we counted shooting stars on a mat, one of my wishes was about you."],
     bucket: ["칠 년 동안 못 해 본 걸 너랑 다 해 봤어. 졸업해도 대전 오면 연락할게.", "I did everything I missed in seven years with you. I'll call whenever I'm back in Daejeon."],
     bikefix: ["끼긱거리던 내 자전거 고쳐 준 거 고마워. 이제 조용히 등교해.", "Thanks for fixing my squeaky bike. My commute is silent now."],
+    comic: ["만화카페 다락에 나란히 누워 각자 읽던 오후, 말 안 해도 편했어.", "That afternoon side by side in the comic cafe loft, reading our own books. Comfortable without words."],
     billiards: ["노은 당구장에서 각도 재느라 한참 서 있던 네 모습, 진지해서 웃겼어.", "You standing forever measuring angles at the Noeun hall. So serious, so funny."],
     citytour: ["시티투어 버스 2층 맨 앞자리, 우리 둘이 관광객 같았지.", "Front seats on the top deck of the tour bus. We looked like total tourists."],
     wedding: ["사촌 형 결혼식에 같이 와 준 거, 혼자였으면 진짜 어색했을 거야.", "Thanks for coming to my cousin's wedding. Alone it would've been so awkward."],

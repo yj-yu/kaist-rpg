@@ -111,6 +111,7 @@
     ON("knitGift", e => e.ids, e => e.fav ? "목도리 선물 받음. 직접 뜬 거래. 내가 제일 좋아하는 색으로" : "직접 뜬 목도리 선물 받음. 오늘부터 매일 두름", e => e.fav ? "Got a hand-knit scarf as a gift, in my favorite color" : "Got a hand-knit scarf as a gift. Wearing it every day from now on", "🧣"),
     ON("hotpot", e => e.ids, () => "친구가 역전시장에서 장 봐 와서 기숙사 전골 파티. 냄비 바닥까지 먹음", () => "A friend shopped at the station market and we had a dorm hotpot party. Scraped the pot clean", "🍲"),
     ON("bikeFix", e => e.ids?.length ? e.ids.slice(0, 1) : null, e => "자전거 맡겼더니 증상 한 줄 듣고 바로 고쳐 줌. 수리 동아리 실화냐", e => "Dropped off my bike and they fixed it from one line of symptoms. The repair club is real", "🔧"),
+    ON("comicCafe", e => e.mate ? [e.mate] : null, e => e.spoil ? "만화카페 갔다가 결말 스포 당함. 용서 못 해" : "만화카페에서 추천받은 거 다음에 꼭 읽을 거", e => e.spoil ? "Got the ending spoiled at the comic cafe. Unforgivable" : "Got a great comic rec at the cafe. Reading it next time", "📚"),
     ON("billiards", e => e.mate ? [e.mate] : null, e => e.win ? "당구 졌다. 짜장면 삼" : "당구 이김. 오늘 짜장면은 공짜", e => e.win ? "Lost at billiards. Buying the noodles" : "Won at billiards. Free noodles tonight", "🎱"),
     ON("cityTour", e => e.mate ? [e.mate] : null, e => `대전 살면서 시티투어 처음 타 봄. ${e.stops}곳 찍고 옴`, e => `First City Tour ride despite living in Daejeon. Hit ${e.stops} stops`, "🚌"),
     ON("wedding", e => e.went ? [e.mate] : null, e => "사촌 형 결혼식. 같이 와 준 친구 덕에 뷔페 두 바퀴", e => "Cousin's wedding. Thanks to my friend for coming, two rounds at the buffet", "💐"),
