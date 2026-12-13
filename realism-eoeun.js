@@ -1706,6 +1706,9 @@
           e.c.face([P(x,.172,.012),P(x,3.23,.012),P(x,3.23,-.30),P(x,.172,-.30)],'#494644','metal');
           e.quad(...span(u-.011,u+.011),.215,3.23,.046,'#817b71','metal');
         }
+        // Estimated folded plate and rim behind the recorded number.
+        e.box(U(7.57),2.456,.056,.316,.228,.064,'#4a4541','metal');
+        e.quad(...span(7.42,7.72),2.47,2.67,.062,'#c5c1b3','metal');
         e.sign('20',U(7.57),2.57,.27,.18,{paper:'#242b56',ink:'#fafafa'},.07);
         // The curtain sits behind the reflective front pane. Keep the
         // return glazing and the handle clear of the recessed entrance.
@@ -1796,7 +1799,13 @@
             const sill=y+h*g.st;
             const top=y+(a<1 ? .73 : .86)*g.st;
             for(const u of [a,(a+b)/2,b])e.quad(...span(u-.034,u+.034),sill,top,.035,'#e0ded7','metal');
-            ledge(e,...span(a-.1,b+.1),top,.08,.1,'#897f77');
+            // Inferred back edges of the white cafe mullions. Close
+            // the reveal to the recessed ribbon at the two jambs.
+            for(const u of [a+.033,b-.033]){
+              e.c.face([P(u,sill,.035),P(u,sill,-.115),P(u,top,-.115),P(u,top,.035)],'#a6a199','metal');
+            }
+            e.quad(...span(a+.034,b-.034),top-.06,top,.012,'#726f6b','metal');
+            ledge(e,...span(a-.1,b+.1),top,.08,.1,'#897f77',true);
             ledge(e,...span(a-.12,b+.12),sill-.08,.09,.16,'#bbb6b1');
             for(const u of [a,b])e.box(U(u),sill-.23,.12,.11,.15,.12,'#b3afa8','stone');
           }
@@ -1855,6 +1864,17 @@
         e.sign('18',U(5.09),2.72,.24,.21,{paper:'#273660',ink:'#ffffff'},.06);
         e.box(U(5.86),.03,.27,.81,1.27,.09,'#635b5c','metal');
         e.quad(...span(5.48,6.24),.1,1.24,.28,'#e3d9d4','paint');
+        // Return both edges of the passage sign to the pier. Menu
+        // rows are estimated graphic marks, with no inferred text.
+        for(const u of [5.48,6.24])
+          e.c.face([P(u,.1,.28),P(u,1.24,.28),P(u,1.24,.035),P(u,.1,.035)],'#776b62','metal');
+        e.c.face([P(5.48,1.24,.28),P(6.24,1.24,.28),P(6.24,1.24,.035),P(5.48,1.24,.035)],'#a99d8b','metal');
+        e.quad(...span(5.53,6.19),.881,.908,.295,'#905346','paint');
+        for(let j=0;j<5;j++){
+          const y=.75-.118*j;
+          e.quad(...span(5.56,5.91+.056*(j%3)),y,y+.03,.294,'#776960','paint');
+          e.quad(...span(6.07,6.16),y,y+.03,.294,'#975f49','paint');
+        }
         e.sign('EAT-TEN',U(5.86),1.03,.69,.12,{paper:null,ink:'#463634'},.29);
         for(const y of [g.gh,g.gh+g.st]){
           for(const [a,b,lo,hi] of [[1.83,2.72,.55,.88],[3.83,5.68,.35,.85]]){
