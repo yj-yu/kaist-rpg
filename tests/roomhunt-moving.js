@@ -10,6 +10,8 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForFunction(() => !!KRPG.moving.state.ask, null, { timeout: 30000, polling: 300 });
   const b = await page.evaluate(() => KRPG.moving.state.ask);
   if (b.id !== a.id || b.dest !== a.hood) throw Error("ask " + JSON.stringify({ a, b }));
+  const c = await page.evaluate(id => { KRPG.emit("moving", { id, dest: "junggu-south", ok: 2 }); return { note: KRPG.friendNote?.known?.(id)?.home }; }, a.id);
+  if (c.note !== "junggu-south") throw Error("note " + JSON.stringify(c));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };

@@ -112,6 +112,8 @@
       dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
     }
     K.on("busRide", e => arrive(e?.to));
+    // 이사를 도와주면 취향 노트의 사는 동네도 새 동네로
+    K.on("moving", e => { if (e?.id && e.dest) K.friendNote?.learn?.(e.id, "home", e.dest); });
     let tick = 0;
     K.onFrame?.(dt => {
       tick += dt || 0; if (tick < 1) return; tick = 0;
