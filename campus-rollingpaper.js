@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    kayak: ["여름에 또 카약 타자. 이번엔 내가 앞자리.", "Kayak again next summer. I get the front seat."],
     hoops: ["농구 또 하자. 이번엔 내가 슛 쏠게.", "Let's run hoops again. I'm taking the shots this time."],
     gyeryong: ["내년 단풍철에도 계룡산 가자. 이번엔 더 일찍 나서고.", "Gyeryongsan again next fall. Earlier start this time."],
     whereami: ["'나 어디게' 또 하자. 이번엔 진짜 어려운 데 갈 거야.", "Let's play where-am-I again. I'm picking somewhere really hard."],

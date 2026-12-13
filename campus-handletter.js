@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    kayak: ["🛶", ["카약에서 네가 일부러 물 튀긴 거, 나 아직 안 잊었다.", "I haven't forgotten you splashing me on purpose in the kayak."]],
     hoops: ["🏀", ["농구장에서 네가 내 눈빛만 보고 패스 준 거, 아직도 신기해.", "You passed to me just from a look on the court. Still amazes me."]],
     gyeryong: ["🍁", ["삼불봉 철계단에서 네가 먼저 손 내밀어 준 거 기억해.", "I remember you reaching back for me on the Sambulbong stairs."]],
     whereami: ["📍", ["힌트 하나 보고 날 찾아왔을 때 진짜 소름 돋았어.", "When you found me from one clue, I actually got chills."]],

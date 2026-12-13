@@ -339,6 +339,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["kayak0", "c", ["물 위의 붓질", "Brushstroke on Water"], ["갑천 카약에서 바위에 한 번도 안 부딪히고 내려오기", "Kayak the Gapcheon without bumping a single rock"], "kayakClean", 1],
     ["hoops5", "u", ["코트의 눈", "Court Vision"], ["3대3 길거리 농구 다섯 번 이기기", "Win five 3-on-3 pickup games"], "hoopsWin", 5],
     ["print5", "u", ["마감 전 출력 장인", "Deadline Printer"], ["마감 직전 인쇄에서 다섯 번 제때 내기", "Hand in five last-minute printouts on time"], "printOnTime", 5],
     ["poet1", "c", ["장원 시인", "Prize Poet"], ["시민 백일장에서 장원 받기", "Win the grand prize at the citizens' writing contest"], "poetWin", 1],
@@ -682,6 +683,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("kayak", e => { if (e && !e.hits) bump("kayakClean"); });
     K.on("hoops", e => { if (e?.win) bump("hoopsWin"); });
     K.on("printRush", e => { if (e?.step === "done" && !e.late) bump("printOnTime"); });
     K.on("baekiljang", e => { if (e?.prize === 3) bump("poetWin"); });
