@@ -103,6 +103,7 @@
     ON("diaryDone", e => [e.id], () => "교환일기 한 권 다 씀. 초등학생 때보다 글씨 더 못 씀", () => "Filled a whole exchange diary. My handwriting is worse than in grade school", "📔"),
     ON("storytimeDone", e => e.ids, () => "작은도서관 그림책 시간 도우미 함. 부엉이 소리 내다 목 쉼", () => "Helped at library storytime. Lost my voice doing owl hoots", "🧸"),
     ON("otterDone", e => e.ids, () => "갑천 수달 설명회 따라감. 친구가 말 잘해서 조명 바뀜", () => "Went to the Gapcheon otter meeting. My friend talked them into changing the lights", "🦦"),
+    ON("sled", e => e.ids, e => e.win ? "눈썰매 시합 이김. 어묵은 친구가 쏨" : "눈썰매 시합 짐. 어묵 값은 내가 냈지만 재밌었다", e => e.win ? "Won the sled race. My friend bought the fish cakes" : "Lost the sled race and paid for the fish cakes. Still fun", "🛷"),
     ON("skate", e => e.mate, e => e.ms === 0 ? "빙상장에서 친구 손 잡고 버팀. 내가 넘어질 뻔" : "빙상장 감. 넘어진 횟수는 비밀", e => e.ms === 0 ? "Held a friend up at the ice rink. Nearly went down myself" : "Went skating. Number of falls: classified", "⛸️"),
     ON("farm", e => e.act === "harvest" ? e.mate : null, () => "친구 텃밭 수확 도우러 감. 흙냄새 최고", () => "Helped a friend harvest their garden. Love the smell of soil", "🥬"),
     ON("arboretum", e => e.mate, e => e.stars >= 2 ? "수목원에서 친구가 찍어 준 사진 인생샷 됨" : "수목원 꽃보다 내가 더 흔들려 나옴", e => e.stars >= 2 ? "A friend took my best photo ever at the arboretum" : "At the arboretum I came out blurrier than the flowers", "🌷"),
