@@ -162,3 +162,35 @@ test("clipped and reversed kerbs share the cap station on every vertical segment
     for(const x of cap)assert(side.has(x));
   }
 });
+
+test('district clipping keeps partial index runs, transforms and the full shadow range',()=>{
+  const T=window.THREE;
+  const pen=new Proxy({}, {get:()=>()=>pen});
+  const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
+  const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
+  vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {clipStreetRuns};'),env);
+  const api=env.window.KaistDistrictBuildings({T,renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
+  for(const stride of [8,16,48]){
+    const pos=[],index=[];
+    for(const [x,n] of [[0,stride],[100,stride],[50,1]]){
+      const v=pos.length/3;
+      pos.push(x,0,0,x+1,0,0,x,1,0);
+      for(let j=0;j<n;j++)index.push(v,v+1,v+2);
+    }
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    g.setIndex(index);
+    const mesh=new T.Mesh(g);
+    mesh.position.x=12;mesh.updateMatrixWorld();
+    api.clipStreetRuns(mesh,stride);
+    for(const [x,half,start,count] of [[62,3,stride*2,1],[112,2,stride,stride],
+      [37,28,0,2*stride+1],[150,2,0,0],[12,2,0,stride]]){
+      const camera=new T.OrthographicCamera(-half,half,3,-3,.1,50);
+      camera.position.set(x,0,10);camera.updateMatrixWorld();
+      mesh.onBeforeRender(null,null,camera);
+      assert.deepEqual(g.drawRange,{start:start*3,count:count*3});
+      mesh.onAfterRender();
+      assert.deepEqual(g.drawRange,{start:0,count:Infinity});
+    }
+  }
+});

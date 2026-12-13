@@ -28,6 +28,14 @@ module.exports=async ({browser,base,out})=>{
       {
         const ready=await k.districtPhotosReady;
         if(ready.length!==window.KaistDistrictPhotos.count||!ready.every(Boolean))throw Error("Missing photo mesh");
+        // A 3-storey residential fallback once buried the middle school
+        // entry by about 5 m despite its four photographed rows of windows.
+        const school=k.buildings.find(o=>o.b.osm===663389323);
+        const [a,b]=[school.p[3],school.p[2]],w=Math.hypot(b[0]-a[0],b[1]-a[1]);
+        const x=(a[0]+b[0])/2-(b[1]-a[1])/w,z=(a[1]+b[1])/2+(b[0]-a[0])/w;
+        const delta=school.top-14.4-k.hAt(x,z);
+        if(school.floors!==4 || !Number.isFinite(delta) || Math.abs(delta)>.1)
+          throw Error("Middle school entry level mismatch "+delta);
         for(const m of k.scene.children.filter(m=>m.name.startsWith("district-photo-"))){
           const {uv,position}=m.geometry.attributes;
           if(!uv.array.every(t=>t>=0&&t<=1)||!position.array.every(Number.isFinite))
