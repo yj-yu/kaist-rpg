@@ -46,9 +46,9 @@
       sun.shadow.normalBias = TIER === "high" ? .16 : .25;
     }
     scene.add(sun, sun.target); K.sun = sun; K.hemi = hemi;
-    K.citySurfaces=window.KaistCitySurfaces?.(K);
     const groundBase=hemi.groundColor.clone(),pavingBounce=new T.Color("#eee4dc");
     const skyBase=hemi.color.clone(),openSky=new T.Color("#f6f8ff");
+    K.citySurfaces=window.KaistCitySurfaces?.(K);
     K.followShadow = (x, z) => {
       // Paving and pale walls return diffuse skylight to the shaded side
       // of the street. Blend at the district boundary and leave night intact.

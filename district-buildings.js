@@ -209,6 +209,11 @@ window.KaistDistrictBuildings = function(K) {
   material.onBeforeRender=()=>{shopNight.value=1-Math.min(1,K.sun.intensity/.78);};
   material.onBeforeCompile=s=>{
     K.districtGlazing?.(s);
+    // A dedicated district reflection probe, when installed, owns this wall's glass.
+    if(!K.glazeDistrictWall)K.citySurfaces?.finish(s,{
+      stone:"streetMode==1. ? .27 : 0.",
+      glass:"(streetMode>1.5 && streetMode<3.5) ? .70 : 0."
+    });
     s.uniforms.streetAtlas={value:texture};s.uniforms.detailSheet={value:detailTexture};s.uniforms.detailLoaded=detailLoaded;s.uniforms.shopNight=shopNight;
     const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float glassEdge;varying float streetLight;varying float streetWall;varying float photoSeed;\n";
     s.vertexShader="attribute float lampSpill;attribute float tileId;uniform float detailLoaded;"+varyings+s.vertexShader;
@@ -267,7 +272,6 @@ window.KaistDistrictBuildings = function(K) {
         outgoingLight=mix(outgoingLight,vec3(1.,.74,.42)*(.55+.45*dot(inkSoft,vec3(.33))),glass*lit*shopNight);
       }
       #include <opaque_fragment>`);
-    K.citySurfaces?.finish(s,{stone:"(streetMode==1.?.27:0.)",glass:"(streetMode>1.5&&streetMode<3.5)?.70:0."});
   };
   function buf(){return {pos:[],uv:[],rgb:[],tile:[],index:[]};}
   function chunk(x,z){
