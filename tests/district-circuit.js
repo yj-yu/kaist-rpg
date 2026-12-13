@@ -31,9 +31,41 @@ module.exports=async({browser,base})=>{
         probe.userData.refreshForCamera({position:{x,z}});
         return probe.count;
       });
+      // Check actual window instances at every station, including partial
+      // groups at the ends of sectors. Do not depend on the grouping size.
+      const T=k.T, camera=new T.PerspectiveCamera(58,16/9,.1,230);
+      const m=new T.Matrix4(),box=new T.Box3(),frustum=new T.Frustum();
+      const sectors=[];
+      k.scene.traverse(o=>{
+        if(o.isInstancedMesh && o.name.startsWith("campus-windows-"))sectors.push(o);
+      });
+      let clipped=0,partial=0;
+      for(const [x,z,bearing] of samples){
+        const angle=bearing*Math.PI/180;
+        camera.position.set(x,k.hAt(x,z)+1.65,z);
+        camera.lookAt(x+Math.sin(angle),camera.position.y+Math.tan(Math.PI/90),z-Math.cos(angle));
+        camera.updateMatrixWorld();
+        frustum.setFromProjectionMatrix(m.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+        for(const o of sectors){
+          if(!frustum.intersectsObject(o))continue;
+          const n=o.count,g=o.geometry;
+          o.onBeforeRender(k.renderer,k.scene,camera);
+          const drawn=g.drawRange.count===0?0:o.count;
+          if(drawn>0 && drawn<n)partial++;
+          clipped+=n-drawn;
+          o.onAfterRender();
+          if(n!==o.count || g.drawRange.start!==0 || g.drawRange.count!==Infinity)
+            throw Error('Window draw not restored '+o.name);
+          for(let i=drawn;i<n;i++){
+            o.getMatrixAt(i,m);
+            box.copy(g.boundingBox).applyMatrix4(m.premultiply(o.matrixWorld));
+            if(frustum.intersectsBox(box))throw Error('Visible pane dropped '+[x,z,bearing,o.name,i]);
+          }
+        }
+      }
       const placed=boards.filter(b=>b.estimatedFor!=null);
       return {
-        roads:Object.keys(roads).length,points:samples.length,
+        clipped,partial,roads:Object.keys(roads).length,points:samples.length,
         inside:samples.filter(([x,z])=>k.buildingAt(x,z)).length,
         buildings:[0,1].map(id=>k.buildings.filter(o=>o.b.district===id).length),
         counts:[poles,boards,bikes,mirrors,pots,bags,tables].map(group=>group.length),
@@ -43,6 +75,7 @@ module.exports=async({browser,base})=>{
     });
     console.log(JSON.stringify(result));
     assert.deepEqual(errors,[]);
+    assert(result.partial>0 && result.clipped>0);
     assert(result.roads>=30 && result.points>=341);
     assert(result.buildings.every(n=>n>0));
     assert.equal(result.inside,0);
