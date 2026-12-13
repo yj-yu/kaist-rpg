@@ -186,7 +186,17 @@ window.KaistDistrictBuildings = function(K) {
         rect(x,y,5,42,"#484a46");rect(x+1,y+4,3,38,"#30332f");
         rect(x+5,y,1,42,"#c8c4b5");
       }
+      // Estimated wear lives inside the existing grate footprint.
+      // The frame abrades at the edges and dirt settles in the two banks.
+      for(let i=0;i<14;i++){
+        const x=9+i*8;
+        rect(x,17,5,4,"#2a2a26");rect(x,69,5,4,"#2a2a26");
+        rect(x,56,5,3,"#746451");rect(x,108,5,3,"#70614f");
+        if(i%3===1)rect(x+4,23+i*2,2,9,"#b783526e");
+      }
       rect(5,62,118,3,"#c3bfb1");
+      rect(5,65,118,2,"#565149");
+      rect(7,10,114,2,"#c9c6ba");rect(7,114,114,3,"#514a40");
       for(const x of [3,122])for(const y of [14,104])rect(x,y,3,8,"#49463e");
     }
     if(type==="roof"){
@@ -236,6 +246,9 @@ window.KaistDistrictBuildings = function(K) {
       streetUv=uv;glassEdge=0.;streetMode=0.;streetLight=lampSpill;streetWall=1.-abs(normal.y);
       vec2 grid=vec2(8.,4.);
       float tile=tileId;
+      // Negative modes select the procedural street atlas, not shop interiors.
+      if(tileId==24.)streetMode=-1.;
+      if(tileId==25.)streetMode=-2.;
       photoSeed=(tileId==38.||tileId==39.)?tileId:0.;
       if(tile>=32. && detailLoaded>.5){
         bool storefront=tile>=44. && tile<52.;
@@ -273,6 +286,27 @@ window.KaistDistrictBuildings = function(K) {
         vec2 st=fract(streetUv);
         float shade=.28*smoothstep(.66,1.,st.y)+.14*smoothstep(.37,.5,abs(st.x-.5));
         ink*=1.-shade*(1.-shopNight);
+      }
+      if(streetMode<-.5){
+        // Keep stone IDs continuous across the atlas repeat. Each row is
+        // 0.5 m deep and alternates by half a metre in the running bond.
+        vec2 uv=streetUv*vec2(2.,4.);
+        vec2 fw=max(fwidth(uv),vec2(.0001));
+        float fade=1.-smoothstep(.13,.68,max(fw.x,fw.y));
+        if(streetMode>-1.5){
+          uv.x-=.5*mod(floor(uv.y)+1.,2.);
+          vec2 slab=floor(uv);
+          vec3 hash3=fract(slab.xyx*vec3(.1031,.11369,.13787));
+          hash3+=dot(hash3,hash3.yzx+19.19);
+          float tone=fract((hash3.x+hash3.y)*hash3.z)-.5;
+          vec2 inset=.5-abs(fract(uv)-.5);
+          float soil=1.-smoothstep(.006,.044,min(inset.x,inset.y*.5));
+          ink*=1.+fade*(tone*vec3(.17,.15,.12)-soil*.13);
+        }else{
+          vec2 edge=.5-abs(fract(streetUv)-.5);
+          float rim=1.-smoothstep(0.,.017,min(edge.x*.58,edge.y*.20));
+          ink*=1.-.30*rim*fade;
+        }
       }
       diffuseColor.rgb*=ink;`);
     s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`
