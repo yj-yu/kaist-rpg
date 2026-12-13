@@ -1329,7 +1329,12 @@ window.KaistDistrictBuildings = function(K) {
       const params={map:tex,alphaTest:.32};
       const signMaterial=K.signMaterial?K.signMaterial(params):new T.MeshBasicMaterial(params);
       if(signMaterial.isMeshStandardMaterial){
-        signMaterial.userData.districtSignSurfaceProfile={front:[.61,0],case:[.79,.08],frontEmissive:true,caseEmissive:false};
+        signMaterial.userData.districtSignSurfaceProfile={front:[.61,0],case:[.79,.08],caseTone:[.22,.235,.24],emissive:[0,.66],frontEmissive:true,caseEmissive:false};
+        // Printed boards should not glow in daylight. At dusk only the
+        // painted face receives the estimated internal illumination below.
+        signMaterial.onBeforeRender=()=>{
+          signMaterial.emissiveIntensity=.66*(1-T.MathUtils.smoothstep(K.sun.intensity,.12,1.35));
+        };
         const compile=signMaterial.onBeforeCompile;
         signMaterial.onBeforeCompile=shader=>{
           compile?.(shader);
@@ -1337,11 +1342,12 @@ window.KaistDistrictBuildings = function(K) {
           shader.vertexShader="attribute float signFace;\n"+varying+shader.vertexShader;
           shader.vertexShader=shader.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>\n            districtSignFace=signFace;`);
           shader.fragmentShader=varying+shader.fragmentShader;
+          shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>\n            diffuseColor.rgb=mix(vec3(.22,.235,.24),diffuseColor.rgb,districtSignFace);`);
           shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>\n            roughnessFactor=mix(.79,roughnessFactor,districtSignFace);`);
           shader.fragmentShader=shader.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>\n            metalnessFactor=mix(.08,metalnessFactor,districtSignFace);`);
           shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>\n            totalEmissiveRadiance*=districtSignFace;`);
         };
-        signMaterial.customProgramCacheKey=()=>"district-sign-surfaces-v1";
+        signMaterial.customProgramCacheKey=()=>"district-sign-surfaces-v4";
       }
       const mesh=new T.Mesh(g,signMaterial);
       mesh.userData.signShells=shells;
