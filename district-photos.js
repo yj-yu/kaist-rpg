@@ -63,7 +63,7 @@
       panel(u,u+.38,0,24,.4,[94,12,101,250],.12);
     }
   }
-  function school({panel,quad,at,width:w,height:h},primary){
+  function school({panel,quad,at,grade,width:w,height:h},primary){
     const bays=primary?22:26,unit=w/bays,mid=w/2;
     const samples=primary?[[46,4,96,42],[257,4,304,42],[419,4,465,42],[675,4,727,42]]:
       [[246,15,305,59],[491,15,552,59],[554,15,614,59],[679,15,739,59]];
@@ -90,15 +90,56 @@
         const s=k/5,t=(k+1)/5;
         quad([point(a,t),point(b,t),point(b,s),point(a,s)],[sx,sy+21*s,sx+156,sy+21*t]);
       }
-      panel(a,a+.094,-.8,storey-.56,3.76,primary?[301,132,303,151]:[290,25,292,44],3.66);
+      const post=primary?[301,132,303,151]:[290,25,292,44];
+      panel(a,a+.094,grade(a,3.76)-.08,storey-.56,3.76,post,3.66);
+      // The last span of each run also needs a support on its open end.
+      if(i===bays-3 || (b+unit>mid-span && b<=mid-span))
+        panel(b-.094,b,grade(b,3.76)-.08,storey-.56,3.76,post,3.66);
     }
-    panel(mid-span,mid+span,0,h+.18,.78,primary?[303,10,417,158]:[305,1,442,179],.21);
+    // Trace the two different canopy profiles on the 800-unit sheets.
+    // Keep the source continuous over the curved face and surrounding
+    // wall. Depth, underside and the steps below the crop are inferred.
+    const [left,top,right,bottom]=primary?[303,10,417,158]:[305,1,442,179];
+    const y=px=>(bottom-px)*(h+.18)/(bottom-top);
+    const profile=i=>{
+      const t=i/20,r=2*t-1,u=mid+span*r;
+      // Middle school is photographed off axis. Its crest is
+      // near x=355, to the left of the panel midpoint at x=373.5.
+      const crown=primary?69+17*r*r:109+28*((left+(right-left)*t-355)/87)**2;
+      return {u,x:left+(right-left)*t,crown,lip:crown+(primary?21:10)};
+    };
+    const trim=primary?[301,132,303,151]:[290,25,292,44];
+    const front=2.35;
+    for(let i=0;i<20;i++){
+      const a=profile(i),b=profile(i+1);
+      const slice=(lo,hi,d)=>quad([at(a.u,y(lo[0]),d),at(b.u,y(lo[1]),d),
+        at(b.u,y(hi[1]),d),at(a.u,y(hi[0]),d)],[a.x,hi[0],b.x,lo[0],hi[1],lo[1]]);
+      const arch=[a.crown,b.crown],lip=[a.lip,b.lip];
+      slice(arch,[top,top],.78);
+      slice(lip,arch,front);
+      slice([bottom,bottom],lip,.78);
+      for(const edge of [arch,lip])
+        quad([at(a.u,y(edge[0]),.78),at(b.u,y(edge[1]),.78),
+          at(b.u,y(edge[1]),front),at(a.u,y(edge[0]),front)],trim);
+    }
+    for(const i of [0,20]){
+      const {u,lip,crown}=profile(i);
+      quad([at(u,y(lip),.78),at(u,y(lip),front),at(u,y(crown),front),at(u,y(crown),.78)],trim);
+      panel(u+(i?-.22:0),u+(i?0:.22),Math.min(-.05,grade(u,front)-.06),y(lip),front,trim,front-.22);
+      quad([at(u,0,.21),at(u,0,.78),at(u,h+.18,.78),at(u,h+.18,.21)],trim);
+    }
+    const drop=-grade(mid,front);
+    if(drop>.1){
+      const n=Math.ceil(drop/.16),rise=drop/n;
+      for(let j=0;j<n;j++){
+        const depth=front+.33*j;
+        panel(mid-span,mid+span,j===n-1?-drop-.5:-(j+1)*rise,-j*rise,
+          depth,primary?[149,137,154,142]:[273,133,277,138],j?depth-.33:.77);
+      }
+    }
     panel(mid-span,mid+span,h-.05,h+(primary?.82:2.6),.81,
       primary?[3,127,157,156]:[2,106,148,154],-1.6);
-    const roof=primary?[298,113,424,128]:[271,116,428,132];
-    panel(mid-span,mid+span,storey*.78,storey*1.18,2.35,roof,.77);
-    for(const u of [mid-span,mid+span-.22])panel(u,u+.22,0,storey*.78,2.3,
-      primary?[300,125,303,154]:[300,5,304,60],2.08);
+    if(primary)panel(mid-span,mid+span,y(128),y(113),front+.02,[298,113,424,128],.77);
   }
   function daehak({panel,width:w}){
     // UV swatches are perspective-corrected fragments of the same two units.
@@ -162,10 +203,10 @@
         const width=Math.hypot(b[0]-a[0],b[1]-a[1]);
         const tx=(b[0]-a[0])/width,tz=(b[1]-a[1])/width;
         const at=(u,y,d)=>[a[0]+u*tx-d*tz,B.top-height+y,a[1]+u*tz+d*tx];
-        function quad(points,[l,t,r,bottom]){
+        function quad(points,[l,t,r,bottom,rightTop=t,rightBottom=bottom]){
           const n=pos.length/3,v=y=>1-y*map.image.width/(800*pixels);
           for(const point of points)pos.push(...point);
-          uv.push(l/800,v(bottom),r/800,v(bottom),r/800,v(t),l/800,v(t));
+          uv.push(l/800,v(bottom),r/800,v(rightBottom),r/800,v(rightTop),l/800,v(t));
           idx.push(n,n+1,n+2,n,n+2,n+3);
         }
         function panel(l,r,y0,y1,d,src,back){
@@ -179,7 +220,11 @@
             quad([q[k],q[next],p[next],p[k]],[x,y,x+2,y+2]);
           }
         }
-        draw({panel,quad,at,width,height});
+        const grade=(u,d)=>{
+          const [x,y,z]=at(u,0,d);
+          return K.hAt(x,z)-y;
+        };
+        draw({panel,quad,at,grade,width,height});
       }
       wall(B.p[i],B.p[j],paint);
       if(name==="office"){
