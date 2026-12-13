@@ -102,7 +102,19 @@
           diffuseColor.rgb*=mix(vec3(.43,.62,.63),vec3(1.22,1.17,.92),sunlight);
         }`
         );
+      // Thin leaves transmit warm sunlight through their shaded side.
+      // Use the existing directional light in view space so the effect
+      // follows the sun without another texture or per-tree light.
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <lights_fragment_begin>",
+        `#include <lights_fragment_begin>
+#if NUM_DIR_LIGHTS > 0
+        float leafBacklight=pow(max(0.,-dot(geometryNormal,directionalLights[0].direction)),2.);
+        reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.13,.19,.055)*leafBacklight;
+#endif`
+      );
     };
+    material.customProgramCacheKey = () => "foliage-transmission-v1";
     return material;
   }
   // Irregular outer twigs for the mapped crowns by the two shopping streets.
@@ -476,7 +488,9 @@
     const reeds = new T.BufferGeometry();
     reeds.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
     reeds.setAttribute("color", new T.Float32BufferAttribute(colors, 3));
-    const grassMaterial = new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+    const grassMaterial = low
+      ? new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+      : new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1,metalness:0});
     const matrix = new T.Object3D(), color = new T.Color();
     function submit(list, geometry, material, wooded) {
       // Sector spheres keep the off-campus floodplain out of ordinary campus views.
