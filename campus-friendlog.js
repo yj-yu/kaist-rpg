@@ -1,0 +1,65 @@
+/* campus-friendlog.js: 📖 우정 연대기(휴대폰 앱). 친구마다 한 장: 처음 가까워진 날, 단계가 오른 날, 함께한 일 횟수(많은 순), 마지막으로 직접 본 날, 그 밖의 인연(고양이, 손편지).
+   - 기록은 이 모듈이 켜진 뒤부터 쌓인다(bondPts, bondLevel). 함께한 일 이름은 손편지(campus-handletter.js) MEM과 아래 NAMES에서 찾고, 없으면 "그 밖의 일"로 묶는다.
+   이벤트 없음. API: KRPG.friendLog = {open(id), entry(id), state}  저장 "kaist.friendlog.v1"  끄기 ?friendlog=0 */
+(() => {
+  "use strict";
+  const K = window.KRPG; if (!K || /[?&]friendlog=0\b/.test(location.search)) return;
+  const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  const P = a => L(a[0], a[1]);
+  const KEY = "kaist.friendlog.v1";
+  const REMOTE = new Set(["text", "feed", "diary", "textHelp", "missyou"]);
+  const NAMES = {
+    camping: ["🏕️", ["캠핑", "Camping"]], bowling: ["🎳", ["볼링", "Bowling"]], boknal: ["🍗", ["복날 삼계탕", "Boknal samgyetang"]], karaoke: ["🎤", ["노래방", "Karaoke"]], movie: ["🎬", ["영화", "Movies"]],
+    taste: ["🍲", ["맛집", "Eateries"]], hike: ["⛰️", ["산행", "Hiking"]], friendpet: ["🐈", ["고양이", "The cat"]], suneung: ["📣", ["수능 응원", "Exam-day cheer"]], weekendvote: ["🗳️", ["주말 모임", "Weekend plans"]],
+    busfriend: ["🚌", ["버스에서 마주침", "Bus run-ins"]], heritage: ["🏛️", ["원도심 산책", "Heritage walk"]], gift: ["🎁", ["선물", "Gifts"]], invite: ["📨", ["놀자는 연락", "Invites"]], pottery: ["🏺", ["공방", "Pottery"]],
+    skate: ["⛸️", ["빙상장", "Ice rink"]], football: ["⚽", ["축구", "Football"]], cheer: ["💐", ["무대 응원", "Stage cheer"]], photoBooth: ["📷", ["네 컷 사진", "Photo booth"]], diceCafe: ["🎲", ["보드게임", "Board games"]],
+    observatory: ["🔭", ["천문대", "Observatory"]], arboretum: ["🌷", ["수목원", "Arboretum"]], kimjang: ["🥬", ["김장", "Kimjang"]], homeDinner: ["🍚", ["집밥", "Home dinner"]], bakery: ["🥐", ["빵집", "Bakery"]],
+    seasonWalk: ["🌸", ["철 산책", "Seasonal walks"]], sickVisit: ["🤒", ["병문안", "Sick visits"]], bffTrip: ["🧳", ["하루 여행", "Day trip"]], birthday: ["🎂", ["생일", "Birthdays"]], surpriseParty: ["🎉", ["깜짝 파티", "Surprise party"]],
+    handletter: ["✉️", ["손편지", "Letters"]], gathering: ["🍻", ["모임", "Get-togethers"]], hangout: ["🙌", ["같이 놀기", "Hanging out"]], studio: ["🖼️", ["전시회", "Exhibition"]], volunteer: ["🤲", ["봉사", "Volunteering"]]
+  };
+  let S = { f: {} };
+  try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { f: o.f || {} }; } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+  const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; b.style.color = "#eef2ff"; return b; };
+
+  K.onBuilt(() => {
+    const d = () => K.clock?.day ?? 0;
+    const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
+    const cal = k => { const t = new Date(2026, 2, 2 + k); return L(`${t.getFullYear()}년 ${t.getMonth() + 1}월 ${t.getDate()}일`, `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`); };
+    const F = id => (S.f[id] = S.f[id] || { first: d(), lv: {}, w: {}, seen: null });
+    K.on("bondPts", e => { if (!e?.id || !(e.n > 0)) return; const f = F(e.id); if (!REMOTE.has(e.why)) { const w = NAMES[e.why] ? e.why : "etc"; f.w[w] = (f.w[w] || 0) + 1; f.seen = d(); } save(); });
+    K.on("bondLevel", e => { if (!e?.id) return; F(e.id).lv[e.lv] = d(); save(); });
+    const LV = [["아는 사이", "Acquaintance"], ["친한 사이", "Close friend"], ["단짝", "Best buddy"], ["절친", "Best friend"]];
+    function entry(id) {
+      const f = S.f[id]; if (!f) return null;
+      const acts = Object.entries(f.w).sort((a, b) => b[1] - a[1]);
+      return { first: f.first, lv: f.lv, acts, seen: f.seen };
+    }
+    let dialog = null;
+    function open(id) {
+      if (!dialog) { dialog = el("dialog", "album"); dialog.id = "friendlog"; document.body.append(dialog); }
+      const parts = [el("h2", null, L("📖 우정 연대기", "📖 Friendship log"))];
+      if (!id) {
+        const ids = Object.keys(S.f).filter(i => K.specials?.state?.met?.[i]).sort((a, b) => (K.bonds?.score?.(b) || 0) - (K.bonds?.score?.(a) || 0));
+        if (!ids.length) parts.push(el("p", null, L("친구와 함께한 일이 생기면 여기 쌓여요.", "Your time with friends will be recorded here.")));
+        for (const i of ids) { const lv = K.bonds?.level?.(i) || 0; const b = btn(`${emo(i)} ${nm(i)}  ${P(LV[lv] || LV[0])}`, () => open(i)); b.dataset.friend = i; b.style.cssText += ";display:block;margin:4px 0;text-align:left"; parts.push(b); }
+      } else {
+        const e = entry(id) || { first: d(), lv: {}, acts: [], seen: null };
+        parts.push(el("p", "say", `${emo(id)} ${nm(id)}`));
+        parts.push(el("p", "sub", L(`기록 시작: ${cal(e.first)}`, `Since: ${cal(e.first)}`)));
+        for (const k of Object.keys(e.lv).sort()) parts.push(el("p", "sub", `🔼 ${cal(+e.lv[k])} ${P(LV[k] || LV[0])}`));
+        if (e.seen != null) parts.push(el("p", "sub", L(`마지막으로 같이 한 날: ${d() - e.seen === 0 ? "오늘" : `${d() - e.seen}일 전`}`, `Last time together: ${d() - e.seen === 0 ? "today" : `${d() - e.seen} day(s) ago`}`)));
+        const list = el("div"); list.id = "friendlog-acts";
+        for (const [w, n] of e.acts.slice(0, 12)) { const nmw = NAMES[w]; list.append(el("p", null, `${nmw ? nmw[0] : "✨"} ${nmw ? P(nmw[1]) : L("그 밖의 일", "Other times")}  ×${n}`)); }
+        if (!e.acts.length) list.append(el("p", null, L("아직 함께한 일이 없어요.", "Nothing together yet.")));
+        parts.push(list);
+        const pet = K.friendPet?.state, pn = pet?.id === id ? K.friendPet?.NAMES?.[pet.name] : null; if (pn) parts.push(el("p", "sub", L(`🐈 같이 고른 고양이: ${pn[0]}`, `🐈 The cat we picked: ${pn[1]}`)));
+        const hl = K.handLetter?.state; if (hl?.sent?.[id] != null) parts.push(el("p", "sub", L(`✉️ 마지막 손편지: ${cal(hl.sent[id])}`, `✉️ Last letter: ${cal(hl.sent[id])}`)));
+      }
+      const r = el("div", "row"); if (id) r.append(btn(L("뒤로", "Back"), () => open())); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
+      dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
+    }
+    K.friendLog = { open, entry, get state() { return S; } };
+  });
+})();
