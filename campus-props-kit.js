@@ -7,16 +7,19 @@
    - season(K): 게임 날짜(K.clock.calendar) {month, date}와 철 이름 spring/summer/autumn/winter. 철 소품은 이것만 읽는다
    - crowded(K, x, z, r): 먼저 놓인 다른 소품 목록(K.streetFurniture, cafeTerraces, entrancePlanters, roadFixtures, lawnSigns, deicingBoxes 등)에 r m 안 것이 있는가
    - chunks(K, geo, opts): 합친 메시를 cell(m) 칸으로 나눠 카메라에서 range(m) 안의 칸만 그린다.
-   - shared material: 정점색 Lambert 하나를 모든 소품이 같이 쓴다. */
+   - shared material: 정점색 재질 하나를 모든 소품이 같이 쓴다. */
 (function () {
   "use strict";
   let mat = null;
   const P = window.KaistProps = {};
-  P.material = T => mat || (mat = new T.MeshLambertMaterial({ vertexColors: true }));
+  const shared = T => window.KRPG?.tier === "low" ?
+    new T.MeshLambertMaterial({vertexColors:true}) :
+    new T.MeshStandardMaterial({vertexColors:true,roughness:.76,metalness:0});
+  P.material = T => mat || (mat = shared(T));
   // 인스턴스 색을 순백 정점색 부분에만 묻히는 재질. 의자, 다리, 바퀴 같은 다른 부품은 제 색을 지킨다.
   let tint = null;
   P.tintMaterial = T => tint || (tint = (() => {
-    const m = new T.MeshLambertMaterial({ vertexColors: true });
+    const m = shared(T);
     m.onBeforeCompile = sh => {
       sh.vertexShader = sh.vertexShader.replace("#include <color_vertex>", `#include <color_vertex>
 #if defined( USE_INSTANCING_COLOR ) && defined( USE_COLOR )

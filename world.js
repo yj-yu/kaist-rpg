@@ -120,6 +120,17 @@
       sun.shadow.normalBias = TIER === "high" ? .16 : .25;
     }
     scene.add(sun, sun.target); K.sun = sun; K.hemi = hemi;
+    // Painted lettering receives daylight. At dusk an estimated internal
+    // light keeps it legible without adding a point light for each shop.
+    K.signMaterial=params=>{
+      if(TIER==="low")return new T.MeshBasicMaterial(params);
+      const mat=new T.MeshStandardMaterial({...params,roughness:.61,metalness:0,
+        emissive:0xffffff,emissiveMap:params.map,emissiveIntensity:.14});
+      mat.onBeforeRender=()=>{
+        mat.emissiveIntensity=.14+.57*(1.-T.MathUtils.smoothstep(sun.intensity,.12,1.7));
+      };
+      return mat;
+    };
     const groundBase=hemi.groundColor.clone(),pavingBounce=new T.Color("#eee4dc");
     const skyBase=hemi.color.clone(),openSky=new T.Color("#f6f8ff");
     K.followShadow = (x, z) => {

@@ -134,7 +134,7 @@
     for(const a of [-2.32,-1.63,-.92])stem(128,242,a,64,3);
     const map=new T.CanvasTexture(canvas);
     map.colorSpace=T.SRGBColorSpace;
-    const material=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true,alphaTest:.40});
+    const material=new T.MeshStandardMaterial({map,roughness:.9,side:T.DoubleSide,vertexColors:true,alphaTest:.40});
     // The two sides of the same twig receive the same radial crown lighting.
     material.onBeforeCompile=shader=>{
       shader.fragmentShader=shader.fragmentShader.replace("#include <normal_fragment_begin>",

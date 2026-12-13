@@ -1257,7 +1257,9 @@ window.KaistDistrictBuildings = function(K) {
       }
       const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(indices);
       const tex=new T.CanvasTexture(page);tex.colorSpace=T.SRGBColorSpace;
-      const mesh=new T.Mesh(g,new T.MeshBasicMaterial({map:tex,alphaTest:.32}));mesh.name="district-signs";clipStreetRuns(mesh,8);meshes.push(mesh);
+      const params={map:tex,alphaTest:.32};
+      const mesh=new T.Mesh(g,K.signMaterial?K.signMaterial(params):new T.MeshBasicMaterial(params));
+      mesh.name="district-signs";clipStreetRuns(mesh,8);meshes.push(mesh);
     }
   }
   // Sphere culling is loose for long, nearly flat street blocks. Store

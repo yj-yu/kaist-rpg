@@ -1074,13 +1074,13 @@
         panes.name="campus-windows-"+key;panes.receiveShadow=true;panes.computeBoundingSphere();
         meshes.push(panes);
       }
-      drawSigns(meshes,signs);K.scene.add(...meshes);groups.clear();signs.length=0;
+      drawSigns(meshes,signs,K.signMaterial);K.scene.add(...meshes);groups.clear();signs.length=0;
       return meshes;
     }
     return { floors:b=>profile(b)?.floors || b.fl, footprint:b=>profile(b)?.footprint, applies:b=>b.in || Boolean(profiles["osm:"+b.osm]), add,finish,walkHeightAt,blocksWalk };
   };
   // 글자는 실제 글꼴 너비로 패킹하고 같은 비율로 월드에 배치한다.
-  function drawSigns(meshes,signs) {
+  function drawSigns(meshes,signs,signMaterial) {
     const size=1024, font='600 42px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
     // Keep street signs on neighbouring buildings in the same texture.
     // Interleave the coordinates of 64 m blocks so a page need not span
@@ -1104,7 +1104,8 @@
     function flush() {
       if(!buf.idx.length) return;
       const map=new T.CanvasTexture(atlas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
-      const mesh=new T.Mesh(geometry(buf),new T.MeshBasicMaterial({map, side:T.DoubleSide,alphaTest:.3}));
+      const params={map,side:T.DoubleSide,alphaTest:.3};
+      const mesh=new T.Mesh(geometry(buf),signMaterial?signMaterial(params):new T.MeshBasicMaterial(params));
       mesh.name="campus-signs";
       // Label sheets are often flat, so the bounding sphere can extend
       // far past a street corner. Test runs of four printed quads.
