@@ -12,6 +12,8 @@ module.exports = async ({ browser, base, out }) => {
     return KRPG.ledger.week();
   });
   if (a.spent.transit !== 5500 || a.spent.food !== 12000 || a.spent.fun !== 15000 || a.total !== 32500 || a.earn < 100000 || a.top[0][0] !== "클라이밍장") throw Error("week " + JSON.stringify(a));
+  const g = await page.evaluate(() => { KRPG.wallet.spend(10000, "노래방"); return (KRPG.goalHooks || []).map(f => { try { return f(); } catch (e) { return null; } }).filter(x => x && x.ic === "📒").map(x => x.t); });
+  if (g.length !== 1) throw Error("goal " + JSON.stringify(g));
   await page.evaluate(() => KRPG.phone.open());
   await page.click('#phone [data-app="ledger"]');
   await page.waitForSelector("#ledger[open] #ledger-left");
@@ -21,7 +23,7 @@ module.exports = async ({ browser, base, out }) => {
   if (b.budget !== 50000 || b.next !== 30000) throw Error("budget " + JSON.stringify(b));
   // 다음 주로: 32500 <= 50000 알뜰 1주, 새 예산 30000
   const c = await page.evaluate(() => new Promise(res => { let ev = null; KRPG.on("ledgerWeek", e => { ev = e; }); KRPG.clock.advance(7 * 1440); KRPG.ledger.open(); setTimeout(() => res({ ev, st: KRPG.ledger.state, w: KRPG.ledger.week() }), 300); }));
-  if (!c.ev || !c.ev.under || c.ev.spent !== 32500 || c.st.streak !== 1 || c.st.budget !== 30000 || c.w.total !== 0) throw Error("roll " + JSON.stringify(c));
+  if (!c.ev || !c.ev.under || c.ev.spent !== 42500 || c.st.streak !== 1 || c.st.budget !== 30000 || c.w.total !== 0) throw Error("roll " + JSON.stringify(c));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };

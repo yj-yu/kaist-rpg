@@ -1,7 +1,7 @@
 /* campus-ledger.js: 📒 가계부. 지갑에서 돈이 나가고 들어올 때마다(이벤트 wallet) 이번 주(게임 7일) 가계부에 적는다.
    - 쓴 돈을 교통, 밥, 놀거리로 나눠 보여 주고, 많이 쓴 곳 셋을 짚는다. 들어온 돈도 따로.
    - 주 예산(3만, 5만, 8만 원)을 고르면 다음 주부터 적용. 주가 끝날 때 예산 안이면 알뜰 주간(XP 30 + 연속×10), 연속 기록.
-   - 휴대폰 📒 앱(나 탭).
+   - 휴대폰 📒 앱(나 탭). 예산의 8할을 넘기면 목표판에 한 줄.
    이벤트 ledgerWeek {under, spent, budget, streak, best}
    API: KRPG.ledger = {open(), week(), setBudget(n), cat(why), BUDGETS, state}  저장 "kaist.ledger.v1"  끄기 ?ledger=0 */
 (() => {
@@ -49,6 +49,13 @@
     let tick = 0;
     K.onFrame(dt => { tick += dt; if (tick < 5) return; tick = 0; roll(); });
     const setBudget = n => { if (!BUDGETS.includes(n)) return null; if (S.week < 0) { S.budget = n; } else S.next = n; save(); return n; };
+    // 예산의 8할을 넘기면 목표판에 한 줄(주 중반 이전이면 더 눈에 띄게)
+    (K.goalHooks = K.goalHooks || []).push(() => {
+      if (S.week !== wk()) return null;
+      const t = total(); if (t < S.budget * 0.8) return null;
+      const over = t > S.budget;
+      return { ic: "📒", color: over ? "#e76f51" : "#e9c46a", t: over ? L("가계부: 이번 주 예산 넘음", "Budget: over this week") : L("가계부: 예산 거의 다 씀", "Budget: almost spent"), m: L(`${won(t)} / ${won(S.budget)}, 남은 ${7 - d() % 7}일`, `${won(t)} / ${won(S.budget)}, ${7 - d() % 7} days left`), go: () => open(), later: d() % 7 >= 5 };
+    });
     const week = () => ({ spent: { ...S.spent }, total: total(), earn: S.earn, budget: S.budget, top: Object.entries(S.top).sort((a, b) => b[1] - a[1]).slice(0, 3) });
 
     let dialog = null;
