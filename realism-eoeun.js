@@ -1656,10 +1656,23 @@
           return P(5.12+2.26*i/24+fullness*gather,y,
             -.221+(i%2?1:-1)*(.014+.009*drop)+.016*drop*Math.cos(i*.93));
         };
+        // Close the two ends of the folded cloth behind the mullions.
+        // Inferred returns stop behind the glass, without crossing the door.
+        for(const i of [0,24]){
+          const u=i?7.38:5.12;
+          e.c.face([pleat(i,.17),pleat(i,3.27),P(u,3.27,-.31),P(u,.17,-.31)],'#777169','paint');
+        }
         for(let i=0;i<24;i++){
           const strip=(a,b,col)=>e.c.face([pleat(i,a),pleat(i+1,a),pleat(i+1,b),pleat(i,b)],col,'paint');
           const light=2+1.4*Math.sin(i*1.27)+.58*Math.sin(i*.76+.41);
           strip(.17,3.07,fabric[Math.round(light)]);
+          // A single sewn hem follows the existing folds. No extra panes.
+          const hem=y=>[i,i+1].map(k=>{
+            const v=pleat(k,.17),t=(y-.17)/2.9,w=pleat(k,3.07);
+            return [v[0]*(1-t)+w[0]*t+.006*e.n[0],y,v[2]*(1-t)+w[2]*t+.006*e.n[1]];
+          });
+          const [a,b]=hem(.215),[c,d]=hem(.273);
+          e.c.face([a,b,d,c],'#938c82','paint');
           strip(3.07,3.27,'#87817a');
         }
         e.c.shopGlass?.([P(5.12,.17,.014),P(7.38,.17,.014),P(7.38,H,.014),P(5.12,H,.014)]);
@@ -1679,6 +1692,12 @@
             e.c.face([pull(s,y,0),pull(s,y+.031,0),pull(s,y+.031,.076),pull(s,y,.076)],'#595045','metal');
           for(const h of [y,y+.031])
             e.c.face([pull(-.016,h,0),pull(.016,h,0),pull(.016,h,.076),pull(-.016,h,.076)],'#887a67','metal');
+        }
+        // Recessed pivots attached to the hinge stile of the open door.
+        for(const h of [.16,2.72]){
+          const pin=(s,y,d)=>pull(s-length+.14,y,d);
+          e.c.face([pin(0,h,.032),pin(.13,h,.032),pin(.13,h+.09,.032),pin(0,h+.09,.032)],'#6e655a','metal');
+          e.c.face([pin(0,h+.09,0),pin(.13,h+.09,0),pin(.13,h+.09,.032),pin(0,h+.09,.032)],'#c5baaa','metal');
         }
         const profile=[[-.018,.076],[.018,.076],[.018,.112],[-.018,.112]];
         const handle=(i,y)=>pull(profile[i%4][0],y,profile[i%4][1]);
@@ -1746,6 +1765,15 @@
         for(const u of [a+.05,b-.05]){
           e.c.face([e.at(u,2.84,.015),e.at(u,2.89,.015),e.at(u,3.1,.7),e.at(u,3.05,.7)],'#6b6057','metal');
         }
+        // Estimated folded canopy returns and header reveal. Share both
+        // slope endpoints and leave the EAT-TEN lettering clear.
+        for(const u of [a,b])
+          e.c.face([e.at(u,3.31,.03),e.at(u,3.1,.74),e.at(u,3.02,.74),e.at(u,3.02,.03)],'#aa9983','paint');
+        e.quad(a,b,3.021,3.041,.744,'#79695a','metal');
+        e.quad(...span(1.22,4.73),.84,.913,-.195,'#514e4b','metal');
+        e.quad(...span(1.22,4.73),.896,.918,-.186,'#b1a99e','metal');
+        for(const u of [2.39,3.56])
+          e.quad(...span(u-.014,u+.014),.16,.84,-.203,'#605c57','metal');
         e.quad(...span(1.22,4.73),.15,.89,-.21,'#827f7a','metal');
         e.box(U(3.74),.19,.07,1.07,.68,.11,'#e1ddce','paint');
         e.sign('EAT-TEN',U(3.74),.55,.88,.24,{paper:null,ink:'#813f3e'},.09);
