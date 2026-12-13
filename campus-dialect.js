@@ -27,6 +27,9 @@
     kkeum: ["많구먼유", ["많네요", "That's quite a lot"], ["장바구니를 들여다보며", "Peeking into your shopping bag"]],
     sigeum: ["천천히 혀", ["천천히 해", "Take it slow"], ["서두르는 너를 보고", "Watching you rush"]]
   };
+  const ROM = {"gwaen": "gwaenchanayu", "geuryeo": "geuryeo", "naepdwo": "naepdwoyu", "mwoyeo": "mwoyeo", "gyeo": "gyeo", "yokbwa": "yokbwasseoyu", "eolleung": "eolleung wa", "wodi": "wodi ga", "gaegal": "gaegal an na", "waegeurya": "wae geurya", "kkeum": "mangumeonyu", "sigeum": "cheoncheonhi hyeo"};
+  // 영어 화면에선 말 옆에 소리 나는 대로 로마자
+  const say = k => L(PHRASES[k][0], `${PHRASES[k][0]} (${ROM[k]})`);
   const PK = Object.keys(PHRASES);
   let S = { heard: {}, know: {}, praised: {}, n: 0 };
   try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { ...S, ...o, heard: o.heard || {}, know: o.know || {}, praised: o.praised || {} }; } catch (e) {}
@@ -39,7 +42,7 @@
       if (!PHRASES[k] || S.heard[k] != null) return false;
       S.heard[k] = d(); save();
       const p = PHRASES[k];
-      K.toast?.(L(`📗 ${p[2][0]} "${p[0]}". 수첩에 적어 뒀다. 무슨 뜻일까?`, `📗 ${p[2][1]}: "${p[0]}." Jotted it in your notebook. What could it mean?`));
+      K.toast?.(L(`📗 ${p[2][0]} "${p[0]}". 수첩에 적어 뒀다. 무슨 뜻일까?`, `📗 ${p[2][1]}: "${say(k)}." Jotted it in your notebook. What could it mean?`));
       return true;
     }
     // 뜻 보기 셋(정답 하나): 순서는 말마다 고정
@@ -55,7 +58,7 @@
       // 익힌 말이 셋 넘으면 이웃마다 한 번 알아챈다
       if (e.step === "chat" && known().length >= 3 && !S.praised[e.id]) {
         S.praised[e.id] = 1; save(); K.townfolk?.heartUp?.(e.id, 1);
-        setTimeout(() => K.toast?.(L(`📗 "${PHRASES[known()[0]][0]}" 하고 말했더니 이웃이 웃었다. "말 배웠네유!"`, `📗 You said "${PHRASES[known()[0]][0]}" and your neighbor laughed. "Look who's learning our talk!"`), true), 1600);
+        setTimeout(() => K.toast?.(L(`📗 "${PHRASES[known()[0]][0]}" 하고 말했더니 이웃이 웃었다. "말 배웠네유!"`, `📗 You said "${say(known()[0])}" and your neighbor laughed. "Look who's learning our talk!"`), true), 1600);
       }
       // 아직 못 들은 말 하나를 들을 수도 있다(이웃과 날에 따라 둘에 하나)
       const left = PK.filter(k => S.heard[k] == null); if (!left.length) return;
@@ -72,11 +75,11 @@
       parts.push(el("p", "sub", L(`들은 말 ${heard.length}/${PK.length}, 익힌 말 ${known().length}. 동네 이웃과 이야기하면 들을 수 있어요.`, `Heard ${heard.length}/${PK.length}, learned ${known().length}. Chat with neighbors downtown to hear more.`)));
       for (const k of heard) {
         const p = PHRASES[k], box = el("div", "fact"); box.dataset.k = k;
-        if (S.know[k]) { box.append(el("p", null, `✅ "${p[0]}" = ${P(p[1])}`)); }
+        if (S.know[k]) { box.append(el("p", null, `✅ "${say(k)}" = ${P(p[1])}`)); }
         else {
-          box.append(el("p", null, L(`❓ "${p[0]}" (${p[2][0]})`, `❓ "${p[0]}" (${p[2][1]})`)));
+          box.append(el("p", null, L(`❓ "${p[0]}" (${p[2][0]})`, `❓ "${say(k)}" (${p[2][1]})`)));
           const row = el("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:4px";
-          for (const c of choices(k)) { const b = btn(P(PHRASES[c][1]), () => { const r = guess(k, c); open(r?.ok ? L(`맞아요! "${p[0]}"는 "${PHRASES[k][1][0]}".`, `Right! "${p[0]}" means "${PHRASES[k][1][1]}".`) : L("음, 아닌 것 같아요. 다음에 또 들어 봐요.", "Hmm, probably not. Listen again next time.")); }); b.dataset.pick = c; row.append(b); }
+          for (const c of choices(k)) { const b = btn(P(PHRASES[c][1]), () => { const r = guess(k, c); open(r?.ok ? L(`맞아요! "${p[0]}"는 "${PHRASES[k][1][0]}".`, `Right! "${say(k)}" means "${PHRASES[k][1][1]}".`) : L("음, 아닌 것 같아요. 다음에 또 들어 봐요.", "Hmm, probably not. Listen again next time.")); }); b.dataset.pick = c; row.append(b); }
           box.append(row);
         }
         parts.push(box);
