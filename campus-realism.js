@@ -319,11 +319,15 @@
   let masonryPromise;
   function loadMasonry(renderer) {
     if(masonryPromise)return masonryPromise;
-    if(!/^https?:/.test(document.baseURI))return Promise.resolve(false);
+    // Offline walks install an embedded image via the loading manager.
+    // Never attempt a relative file fetch in an unpacked file:// page.
+    const src="content/facades/masonry.jpg";
+    if(!/^https?:/.test(document.baseURI) &&
+      !T.DefaultLoadingManager.resolveURL(src).startsWith("data:image/"))return Promise.resolve(false);
     // Gameplay can use the procedural fallback immediately. A fixed-camera
     // survey instead waits for the same texture before its very first frame.
     masonryPromise=new Promise(resolve=>{
-      const load=()=>new T.TextureLoader().load("content/facades/masonry.jpg",texture=>{
+      const load=()=>new T.TextureLoader().load(src,texture=>{
         texture.wrapS=texture.wrapT=T.RepeatWrapping;
         texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
         masonryScan.value=texture;

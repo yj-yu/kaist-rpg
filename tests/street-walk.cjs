@@ -17,6 +17,7 @@ const {chromium}=require("playwright"),{pathToFileURL}=require('url'),assert=req
  console.log(await p.evaluate(()=>[document.querySelector('#progress').textContent,document.querySelector('#notice').textContent,window.KRPG?.buildings?.length]));
  assert(await p.locator('#load').isHidden());
  assert.equal(await p.evaluate(()=>KRPG.tier),'high');
+ assert(await p.evaluate(()=>KRPG.prepareMasonry()));
  await shot('first');
  await p.locator('#place').selectOption('8');await p.waitForFunction(()=>document.querySelector('#heading').textContent==='어은로48번길 20');
 
