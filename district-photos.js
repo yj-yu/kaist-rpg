@@ -2,7 +2,7 @@
 // All geometry is anchored to the existing footprint and shares its roof datum.
 (() => {
   "use strict";
-  function office({panel,width:w}){
+  function office({panel,at,quad,width:w}){
     const {officeBays}=window.KAIST_REALISM.eoeun["osm:481320999"];
     const x=u=>u*w/800;
     panel(0,w,26.9,29.8,.105,[1,2,799,75]);
@@ -24,6 +24,14 @@
         const rail=y+3.75*(1-29/65);
         panel(x(a),x(b),rail-.038,rail+.038,-.104,[u+1,top+27,v-1,top+29],-.18);
       }
+      // The seven slots begin at row 76, above the glass at row 94.
+      // Return the photographic lintel to the recessed window plane,
+      // and carry the bottom seam out over the stone spandrel.
+      const head=26.9;
+      panel(x(a),x(b),head,head+1.025,.116,[a+1,76,b-1,94]);
+      quad([at(x(a),head,-.18),at(x(b),head,-.18),
+        at(x(b),head,.116),at(x(a),head,.116)],[a+1,92,b-1,95]);
+      panel(x(a),x(b),4.34,4.412,.092,[a+1,155,b-1,158],-.18);
       left=b;
     }
     for(let j=0;j<5;j++)panel(x(left),w,4.4+j*4.5,8.9+j*4.5,.025,[698,79,798,155]);
@@ -31,7 +39,13 @@
   function wing({panel,width:w}){
     for(let f=0;f<3;f++){
       const y=4.4+f*3.75;
-      panel(1.5,w-1.5,y+1.125,y+2.925,.035,[3,397,380,435]);
+      const bottom=y+1.125,top=y+2.925;
+      panel(1.5,w-1.5,bottom,top,.035,[3,397,380,435]);
+      // The wing swatch includes an uneven mullion pitch and a bottom rail.
+      const x=px=>1.5+(w-3)*(px-3)/377;
+      for(const px of [29,65,99,137,173,211,248,283,317,354])
+        panel(x(px)-.033,x(px)+.033,bottom+.09,top,.093,[px-1,397,px+1,431],.035);
+      panel(1.5,w-1.5,bottom,bottom+.09,.142,[3,432,380,435],.035);
     }
   }
   function law({panel,width:w}){
@@ -49,7 +63,25 @@
     panel(x(704),x(787),6.2,10.6,.16,[713,153,786,211]);
     panel(x(713),x(786),21.8,24,.16,[105,9,178,30]);
     for(const u of [290,335,379,420])panel(x(u),x(u+9),9.8,24,.55,[335,12,344,201],.11);
+    // N12 vertical fins frame three recessed glass columns. Row positions
+    // come from the rectified photo. Shelf projection is an estimate.
+    for(const [left,right] of [[299,335],[344,379],[388,420]]){
+      for(const v of [39,100,162,224]){
+        const y=24*(353-v)/353;
+        panel(x(left),x(right),y-.094,y+.105,.521,[left,v-2,right,v+2],.12);
+      }
+    }
+    // Visible supports and fascia below the entrance canopy. The
+    // concealed depth and base of the support are estimates.
     panel(x(313),x(424),3.3,4,2.6,[314,291,418,298],.12);
+    panel(x(313),x(424),3.27,3.38,2.665,[316,301,418,303],2.59);
+    panel(x(352),x(361),-.12,3.3,2.35,[353,309,360,350],1.94);
+    for(const u of [322,347,380])
+      panel(x(u)-.051,x(u)+.051,4,8.69,.228,[u-1,228,u+1,284],.12);
+    for(const v of [245,256,283]){
+      const y=24*(353-v)/353;
+      panel(x(313),x(414),y-.046,y+.046,.275,[314,v-1,413,v+1],.12);
+    }
   }
   function extension({panel,width:w}){
     // The courtyard wing is hidden by the foreground annex. Reuse N12 bays.
