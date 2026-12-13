@@ -155,8 +155,16 @@ window.KaistDistrictBuildings = function(K) {
         rect(x+1,y+1,62,30,"rgb("+t+","+(t-1)+","+(t-4)+")");
         rect(x+1,y+1,61,1,"#e1dfd8");rect(x+1,y+2,1,28,"#dbdad4");
         rect(x+2,y+30,61,1,"#aaa9a3");rect(x+62,y+2,1,28,"#b6b5ae");
-        for(let n=0;n<55;n++){
-          const seed=hash("paving-"+k+"-"+n);
+        // Small exposed aggregate and a few worn arrises, generated once.
+        // k belongs to the slab, including its wrapped half on the next row.
+        for(let n=0;n<5;n++){
+          const seed=hash("edge-"+n+"-"+k);
+          const px=x+3+seed%53,py=y+(n%2?29:1);
+          rect(px,py,2+(seed>>>7)%4,2,"#89888150");
+          rect(px,py+1,2,1,"#64646055");
+        }
+        for(let n=0;n<125;n++){
+          const seed=Math.imul(hash("paving-"+k+"-"+n),2654435761)>>>0;
           rect(x+2+seed%60,y+2+(seed>>>8)%28,1,1,seed&64?"#8e8d8654":"#fffdf54b");
         }
       }
@@ -363,13 +371,17 @@ window.KaistDistrictBuildings = function(K) {
     });
     // Neighbouring panels share positions, UVs and normals. Keep vertical
     // skirting separate so it cannot round over the walking surface.
+    // Keep the surveyed boundary. A stable phase per frontage breaks up
+    // repeating slabs without sliding the joints at segment boundaries.
+    const seed=hash(String(b.osm??b.c)),phase=(seed%8)/8;
+    const edgeTints=["#d3d0c9","#dedbd4","#d9d6ce","#e3e0da"];
     const strips=[];
     function strip(j){
       if(strips[j]!==undefined)return strips[j];
       const index=bucket.pos.length/3,u=offsets[j]*len,d=depths[j],inner=Math.min(.62,d*.65);
-      point(bucket,at(u,.02,.085),[u/2,.01],"#928f89",faces.apronSlabs);
-      point(bucket,at(u,inner,.08),[u/2,inner/2],"#dfdcd4",faces.apronSlabs);
-      point(bucket,at(u,d,.065),[u/2,d/2],"#e6e3db",faces.apronSlabs);
+      point(bucket,at(u,.02,.085),[phase+u/2,.01],"#89847e",faces.apronSlabs);
+      point(bucket,at(u,inner,.08),[phase+u/2,inner/2],"#dfdcd4",faces.apronSlabs);
+      point(bucket,at(u,d,.065),[phase+u/2,d/2],edgeTints[(seed>>>j*2)&3],faces.apronSlabs);
       strips[j]=index;
       return index;
     }
