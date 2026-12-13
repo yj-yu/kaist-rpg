@@ -55,6 +55,9 @@
       if (K.scienceWar?.isDay?.(c)) out.push({ ic: "🏆", t: c.weekday === 5 ? L("학생대제전 첫날: 퀴즈, 인공지능, 해킹", "Science War day 1: quiz, AI, hacking") : L("학생대제전 둘째 날: 축구, 농구, 야구, e스포츠", "Science War day 2: soccer, basketball, baseball, esports"), h: c.weekday === 5 ? 13 : 10 });
       if (K.halloween && c.month === 10 && c.date === 31) out.push({ ic: "🎃", t: L("핼러윈 분장 밤, 장영신 학생회관 18~23시", "Halloween costume night, Student Center 18:00-23:00"), h: 18 });
       if (K.hangeul && c.month === 10 && c.date === 9) out.push({ ic: "🔤", t: L("한글날 우리말 겨루기, 도서관 9~18시", "Hangeul Day word contest, library 9:00-18:00"), h: 9 });
+      if (K.memorialDay && ((c.month === 3 && c.date === 1) || (c.month === 8 && c.date === 15))) out.push({ ic: "🇰🇷", t: c.month === 3 ? L("삼일절, 기숙사 창문에 태극기", "Independence Movement Day: flag in the dorm window") : L("광복절, 기숙사 창문에 태극기", "Liberation Day: flag in the dorm window"), h: 6 });
+      if (K.memorialDay && c.month === 6 && c.date === 6) out.push({ ic: "🕯️", t: L("현충일, 오전 10시 사이렌 묵념", "Memorial Day: siren and silence at 10:00"), h: 10 });
+      if (K.chores && c.weekday === 0) { const wk = Math.floor(d / 7); if (K.chores.state.week !== wk) out.push({ ic: "🧹", t: L("이번 주 방 청소 나누기(기숙사)", "Split this week's cleaning (dorm)"), h: 0 }); }
       if (K.sticks && c.month === 11 && c.date === 11) out.push({ ic: "🥢", t: L("막대과자와 가래떡의 날", "Stick snack day"), h: 0 });
       if (K.cityTour && (c.weekday === 0 || c.weekday === 6) && K.cityTour.state.day !== d) out.push({ ic: "🚌", t: L("시티투어 버스, 대전역 9~11시 출발", "City Tour bus, departs Daejeon Station 9:00-11:00"), h: 9 });
       { const w = K.wedding?.state; if (w?.mate && !w.done && w.day === d) out.push({ ic: "💐", t: L(`${nm(w.mate)}의 사촌 형 결혼식, 둔산 11~14시`, `${nm(w.mate)}'s cousin's wedding, Dunsan 11:00-14:00`), h: 11 }); }
