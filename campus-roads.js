@@ -429,6 +429,14 @@
           float near=1.-smoothstep(.25,1.,max(fw.x,fw.y));
           float side=abs(alongRoad.x);
           diffuseColor.rgb*=1.+grit*.15+near*(tone*.28-max(joint.x,joint.y)*.3);
+          // A shallow bevel follows the alternating bond on Rodeo Street.
+          // Resolve the two edge directions before the cream strip is drawn.
+          vec2 inset=seam*vec2(.22,.44);
+          float depth=min(inset.x,inset.y);
+          float phase=inset.x<inset.y?fract(tile.x):fract(tile.y);
+          float lip=(1.-max(joint.x,joint.y))*(1.-smoothstep(.004,.015,depth));
+          float fade=1.-smoothstep(.004,.025,max(fw.x*.22,fw.y*.44));
+          diffuseColor.rgb*=1.+fade*(lip*(phase<.5?.22:-.19)-.18*max(joint.x,joint.y)*smoothstep(-.16,.23,mottling+grit*.26));
           diffuseColor.rgb*=mix(.86,1.13,smoothstep(1.55,1.76,side));
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.61,.48,.26),.78*(1.-smoothstep(.07,.10,abs(side-1.68))));
         } else if (surface>25.5 || surface<.5 || abs(surface-4.)<.5 || abs(surface-17.)<.5 || (surface>20.5 && surface<22.5)) {
@@ -443,6 +451,11 @@
             float tread=1.-smoothstep(.035,.18,wheel+grit*.10);
             float shoulder=1.-smoothstep(.015,.12,min(alongRoad.x,alongRoad.y-alongRoad.x));
             float aggregate=texture2D(asphaltPhoto,rotated/6.8).g-.5;
+            // Coarse chips and the finer wheel-polished strip share
+            // the same mapped lane UV and fade before the distant LOD.
+            float detail=1.-smoothstep(.014,.08,length(fwidth(groundXZ)));
+            float chips=smoothstep(.19,.44,fleck.g-aggregate*.45);
+            diffuseColor.rgb*=1.+detail*(chips*(.22-.15*tread)-.14*shoulder*smoothstep(.04,.35,fleck.b+mottling));
             float wornMix=smoothstep(.02,.19,aggregate+mottling*.32);
             diffuseColor.rgb *= 1.-tread*(.13+.08*mottling)-shoulder*.24+aggregate*.72;
             diffuseColor.rgb *= mix(vec3(.91,.94,.97),vec3(1.06,1.02,.96),wornMix);
@@ -507,7 +520,12 @@
           vec2 q=alongRoad/.059,aa=fwidth(q);float bump=1.-smoothstep(.18,.29,length(fract(q)-.5));
           diffuseColor.rgb*=1.+bump*.23*(1.-smoothstep(.15,1.,max(aa.x,aa.y)))+grit*.23;
         } else if(surface>7.5 && surface<9.5){
+          // Paint wears over the high points of the aggregate. Keep
+          // every mapped line in place and filter the chips at distance.
+          float fade=1.-smoothstep(.008,.052,length(fwidth(groundXZ)));
+          float loss=smoothstep(.215,.46,fleck.b+.37*mottling-.19*grit);
           diffuseColor.rgb*=1.+grit*.42+mottling*.10;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.151,.146,.143),loss*.64*fade);
         } else diffuseColor.rgb*=1.+grit*.64+mottling*.12;
         #endif
       `
