@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["meteor10", "u", ["별똥별 세는 사람", "Shooting Star Counter"], ["유성우 밤에 별똥별 열 개 넘게 세기", "Count more than ten shooting stars in one shower night"], "meteorBest", 11],
     ["bucket1", "u", ["졸업 동행", "Graduation Companion"], ["칠 년 차 선배의 졸업 버킷리스트를 끝까지 함께하기", "See the seventh-year senior's bucket list through to the end"], "bucketDone", 1],
     ["bphoto12", "u", ["창가 자리 단골", "Window Seat Regular"], ["창밖 사진 열두 장 모으기", "Collect twelve window photos"], "busPhotoN", 12],
     ["bphoto24", "u", ["대전 창밖 사진가", "Daejeon Window Photographer"], ["창밖 사진 스물네 장 다 모으기", "Collect all twenty-four window photos"], "busPhotoN", 24],
@@ -386,6 +387,7 @@
     K.on("nightStore", () => bump("nightStore"));
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
+    K.on("meteor", e => setMax("meteorBest", e?.n || 0));
     K.on("bucketStep", e => { if (e?.done) bump("bucketDone"); });
     K.on("busPhoto", e => setMax("busPhotoN", e?.n || 0));
     K.on("countdown", e => { if (e?.timing === 0) bump("countPerfect"); });

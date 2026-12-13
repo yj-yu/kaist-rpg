@@ -17,6 +17,7 @@
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
     friendday: ["우리 기념일 챙겨 준 거, 나 진짜 감동했어.", "I was so touched you remembered our anniversary."],
+    meteor: ["돗자리 펴고 같이 별똥별 센 밤, 내 소원 중 하나는 너랑 관련 있어.", "That night we counted shooting stars on a mat, one of my wishes was about you."],
     bucket: ["칠 년 동안 못 해 본 걸 너랑 다 해 봤어. 졸업해도 대전 오면 연락할게.", "I did everything I missed in seven years with you. I'll call whenever I'm back in Daejeon."],
     busphoto: ["버스 창밖 사진 보내 준 거, 그 동네 지날 때마다 생각나.", "I think of the window photo you sent every time I pass that neighborhood."],
     countdown: ["새해를 너랑 같이 세서, 올해는 시작부터 든든했어.", "Counting in the new year with you made this year feel steady from the start."],

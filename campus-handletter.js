@@ -30,6 +30,7 @@
     invite: ["📨", ["먼저 놀자고 연락해 줘서 늘 고마워.", "Thanks for always being the one to reach out first."]],
     diary: ["📔", ["교환일기에 네가 쓴 글, 몇 번이나 다시 읽었어.", "I reread what you wrote in our exchange diary so many times."]],
     pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
+    meteor: ["☄️", ["별똥별 지나갈 때마다 네가 \"봤어?\" 하고 물어보던 거, 그게 더 기억나.", "What I remember most is you asking \"did you see it?\" every time one flew by."]],
     bucket: ["🎓", ["보문산 아침 공기, 다리 위 야경, 칼국수 국물. 졸업 선물로 받은 대전이야.", "Bomunsan morning air, the bridge at night, that broth. Daejeon was my graduation present."]],
     busphoto: ["📷", ["네가 보내 준 버스 창밖 사진, 휴대폰 배경으로 해 뒀어.", "I set the bus window photo you sent as my phone wallpaper."]],
     countdown: ["🎆", ["새해 0시에 너랑 같이 외친 거, 올해 첫 기억이 너라서 좋다.", "Shouting at midnight with you means my first memory of the year is you. I like that."]],

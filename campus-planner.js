@@ -39,6 +39,7 @@
       { const fr = K.friendRun?.state; if (fr?.step === 2 && c.weekday === 0 && d > fr.trainDay) out.push({ ic: "🏅", t: L(`${nm(fr.id)}의 10km 대회, 도안 8~11시`, `${nm(fr.id)}'s 10K race, Doan 8:00-11:00`), h: 8 }); }
       if (K.abroad?.state?.id && !K.abroad.state.done && d === K.abroad.state.dep) out.push({ ic: "✈️", t: L("친구 출국, 유성 공항버스 6~11시", "Friend flies out, Yuseong airport bus 6:00-11:00"), h: 6 });
       if (K.abroad?.state?.id && !K.abroad.state.done && d === K.abroad.state.dep + 28) out.push({ ic: "🛬", t: L("친구 귀국, 유성 마중 15~21시", "Friend returns, meet in Yuseong 15:00-21:00"), h: 15 });
+      if (K.meteor && Object.values(K.meteor.SHOWERS).some(s => c.month === s[0] && c.date === s[1])) out.push({ ic: "☄️", t: L("유성우 밤, 대덕 물가 22시부터", "Meteor shower night, Daedeok waterside from 22:00"), h: 22 });
       if (K.countdown && c.month === 12 && c.date === 31 && K.countdown.state.year !== c.year) out.push({ ic: "🎆", t: L("새해 카운트다운, 도룡 22~24시", "New Year countdown, Doryong 22:00-24:00"), h: 22 });
       if (K.xmasEve && c.month === 12 && c.date === 24 && K.xmasEve.state.year !== c.year) out.push({ ic: "🎄", t: L("크리스마스이브, 원도심 17~23시", "Christmas Eve, downtown 17:00-23:00"), h: 17 });
       if (K.plogging && c.weekday === 6 && K.plogging.state.week !== Math.floor(d / 7)) out.push({ ic: "🗑️", t: L("갑천 줍깅, 월평 7~11시", "Gapcheon plogging, Wolpyeong 7:00-11:00"), h: 7 });
