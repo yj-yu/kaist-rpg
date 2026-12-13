@@ -996,9 +996,19 @@
           if(!panes.count)return;
           if(roofs)roofs.update(camera);
           const focalPixels=renderer.domElement.height*camera.projectionMatrix.elements[5]*.5;
-          const range=panes.boundingBox.distanceToPoint(camera.position);
+          // A 165 m sector can contain the camera while the only visible
+          // windows are across the street or further away. Keep the finest
+          // level required by any visible group, including its padded sill.
+          eye.setFromMatrixPosition(camera.matrixWorld);
+          panes.worldToLocal(eye);
+          let range=Infinity;
+          const near=Math.max(22,.050*focalPixels);
+          for(let i=0;i<panes.count && range>near;i+=paneBatchSize){
+            const box=paneBoxes[i/paneBatchSize];
+            if(frustum.intersectsBox(box))range=Math.min(range,box.distanceToPoint(eye));
+          }
           const start=range>Math.max(100,.24*focalPixels) ? windowFrame.userData.glassStart
-            : range>Math.max(22,.050*focalPixels) ? windowFrame.userData.revealStart : 0;
+            : range>near ? windowFrame.userData.revealStart : 0;
           windowFrame.setDrawRange(start,windowFrame.index.count-start);
         };
         panes.onAfterRender=()=>{
