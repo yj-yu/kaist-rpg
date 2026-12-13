@@ -203,3 +203,10 @@
     id => { const s = K.seeHome?.state?.last; if (!s || s.id !== id || day() - s.day < 2 || day() - s.day > 9) return null; return s.ok ? L("그날 버스에서 한 얘기 있잖아. 조금씩 나아지고 있어. 네 덕분이야.", "About what I said on the bus that night. It's slowly getting better. Thanks to you.") : L("그날 밤 데려다줘서 고마웠어. 그 얘기는… 아직 생각 중이야.", "Thanks for riding home with me that night. That thing I mentioned… still thinking it over.") }
   );
 })(window.KRPG);
+// 고양이 맡긴 친구, 같이 공연 간 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const p = K.petSit?.state?.done; if (!p || p.id !== id || day() - p.day > 6) return null; return p.days >= 3 ? L("요즘 고양이가 현관만 보면 너 기다리는 것 같아. 또 놀러 와.", "My cat keeps staring at the door like it's waiting for you. Come by again.") : L("고양이 봐 줘서 고마웠어. 화분은 진짜 괜찮아.", "Thanks for checking on the cat. The plant really is fine."); },
+    id => { const t = K.ticketing?.state?.last; if (!t || t.id !== id || day() - t.day > 6) return null; return t.fav ? L("아직도 앙코르 그 곡이 귀에서 안 떠나. 네가 외쳐서 나온 거라니까.", "That encore song is still stuck in my head. They played it because you shouted.") : L("공연 영상 다시 보는데 우리 목소리 들려. 다음 투어도 같이 광클하자.", "Rewatching the concert clip, you can hear us. Let's speed-click the next tour too."); }
+  );
+})(window.KRPG);

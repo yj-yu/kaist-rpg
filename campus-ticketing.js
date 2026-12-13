@@ -90,7 +90,7 @@
     function show(song) {
       const c = S.cur; if (!c || c.step !== "show" || !(ANY || (d() === c.show && mins() >= 1080 && mins() <= 1170))) return null;
       const liked = song === c.fav;
-      S.cur = null; S.next = d() + 25; S.n++; if (!S.best || c.row < S.best) S.best = c.row; save();
+      S.cur = null; S.next = d() + 25; S.n++; if (S.best == null || c.row < S.best) S.best = c.row; S.last = { id: c.id, day: d(), fav: liked }; save();
       K.bonds?.add?.(c.id, liked ? 6 : 4, "ticket");
       K.rpg?.addXP?.(60 + (ROWS - c.row) * 10, L("공연", "Concert"));
       K.life?.add?.("fun", 25);

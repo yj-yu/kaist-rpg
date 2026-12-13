@@ -77,7 +77,7 @@
     function finish() {
       const c = S.cur; if (!c) return null;
       const days = Object.keys(c.seen).length, all = days >= 3, pts = c.pts + (all ? 2 : 0);
-      S.cur = null; S.n++; S.best = Math.max(S.best, pts); save();
+      S.cur = null; S.n++; S.best = Math.max(S.best, pts); S.done = { id: c.id, day: d(), days, pts }; save();
       if (pts > 0) K.bonds?.add?.(c.id, pts, "petsit");
       K.emit("petSit", { step: "done", id: c.id, pts, days });
       K.toast?.(`🐾 ${emo(c.id)} ${nm(c.id)}: ` + (all ? L(`"나 왔어! ${catName()} 살 오른 것 같은데? 사흘 내내 와 줘서 고마워. 본가에서 귤 한 봉지 들고 왔어."`, `"I'm back! Did ${catName()} gain weight? Thanks for coming all three days. I brought you a bag of tangerines."`)
