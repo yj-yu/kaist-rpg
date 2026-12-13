@@ -41,6 +41,7 @@
       ["views", "🏔️", ["전망", "Views"], () => K.views?.open?.()],
       ["taxi", "🚕", ["택시", "Taxi"], () => K.taxi?.open?.()],
       ["trips", "🧳", ["이동 기록", "Trips"], () => K.trips?.open?.()],
+      ["dialect", "📗", ["충청 말 수첩", "Local speech"], () => K.dialect?.open?.()],
       ["sugang", "🖱️", ["수강신청", "Registration"], () => K.sugang?.open?.()],
       ["alerts", "🔔", ["알림 기록", "Notifications"], () => K.toastLog?.open?.()],
       ["texts", "💌", ["문자", "Texts"], () => K.texts?.open?.()],
@@ -64,7 +65,7 @@
       ["match", "🔗", ["친구 이어 주기", "Introduce friends"], () => K.matchFriends?.open?.()],
       ["idcard", "🪪", ["학생증 찾기", "Lost ID"], () => K.lostCard?.open?.()]
     ].filter(a => {
-      const need = { map: K.gwanakUI?.openMap, bus: K.transit, city: K.cityHub, today: K.todayPick, weather: K.weather, feed: K.friendFeed, fnote: K.friendNote, hoods: K.hoods, diary: K.diary, vote: K.weekendVote, tweek: K.transitWeek, hletter: K.handLetter, flog: K.friendLog, storymap: K.storyMap, bphoto: K.busPhoto, capsule: K.timeCapsule, ledger: K.ledger, balance: K.balance, podcast: K.podcast, match: K.matchFriends, babyak: K.babyak, news: K.interview, family: K.familyChat, idcard: K.lostCard?.state?.step === "lost" ? K.lostCard : null, meetplan: K.meetPlan, homebus: K.homecoming, paper: K.rollingPaper, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips, alerts: K.toastLog, sugang: K.sugang?.isOpen?.() ? K.sugang : null }[a[0]];
+      const need = { map: K.gwanakUI?.openMap, bus: K.transit, city: K.cityHub, today: K.todayPick, weather: K.weather, feed: K.friendFeed, fnote: K.friendNote, hoods: K.hoods, diary: K.diary, vote: K.weekendVote, tweek: K.transitWeek, hletter: K.handLetter, flog: K.friendLog, storymap: K.storyMap, bphoto: K.busPhoto, capsule: K.timeCapsule, ledger: K.ledger, balance: K.balance, podcast: K.podcast, match: K.matchFriends, babyak: K.babyak, news: K.interview, family: K.familyChat, idcard: K.lostCard?.state?.step === "lost" ? K.lostCard : null, meetplan: K.meetPlan, homebus: K.homecoming, paper: K.rollingPaper, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips, alerts: K.toastLog, dialect: Object.keys(K.dialect?.state?.heard || {}).length ? K.dialect : null, sugang: K.sugang?.isOpen?.() ? K.sugang : null }[a[0]];
       return !!need;
     });
     const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
@@ -112,7 +113,7 @@
     const TABS = [["all", ["전체", "All"]], ["friends", ["친구", "Friends"]], ["city", ["시내", "City"]], ["me", ["나", "Me"]]];
     const GROUP = {
       friends: "babyak balance podcast match meetplan feed fnote paper chat bonds diary flog hletter vote people texts roommate gather mybday",
-      city: "homebus map bus city storymap bphoto tweek town hoods tour views taxi trips market weather"
+      city: "dialect homebus map bus city storymap bphoto tweek town hoods tour views taxi trips market weather"
     };
     const groupOf = id => Object.keys(GROUP).find(g => GROUP[g].split(" ").includes(id)) || "me";
     let tab = "all";
