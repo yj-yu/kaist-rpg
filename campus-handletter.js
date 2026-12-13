@@ -63,6 +63,7 @@
     meteor: ["☄️", ["별똥별 지나갈 때마다 네가 \"봤어?\" 하고 물어보던 거, 그게 더 기억나.", "What I remember most is you asking \"did you see it?\" every time one flew by."]],
     bucket: ["🎓", ["보문산 아침 공기, 다리 위 야경, 칼국수 국물. 졸업 선물로 받은 대전이야.", "Bomunsan morning air, the bridge at night, that broth. Daejeon was my graduation present."]],
     bikefix: ["🔧", ["네가 고쳐 준 자전거, 브레이크가 아직도 쫀쫀해.", "The bike you fixed still has the snappiest brakes."]],
+    exhibit: ["🖼️", ["네 사진전 갔던 날, 밤 버스 사진 앞에서 한참 서 있었어. 다음 전시도 꼭 갈게.", "At your photo show I stood in front of the night bus shot forever. I'll be at the next one."]],
     comic: ["📚", ["만화카페에서 네가 추천해 준 거, 결말 안 말해 줘서 진짜 고마웠어.", "Thanks for recommending that comic without spoiling the ending."]],
     billiards: ["🎱", ["당구장에서 진 사람이 짜장면 사기로 한 거, 다음엔 내가 이긴다.", "Loser buys the noodles at the billiards hall. Next time I win."]],
     citytour: ["🚌", ["시티투어 버스에서 이어폰 한쪽 나눠 낀 거, 그 노래 들으면 대청호가 생각나.", "Sharing earbuds on the City Tour bus. That song still brings back the lake."]],
