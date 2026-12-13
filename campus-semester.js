@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    stockday: { ev: "stockDay", pts: 2, ic: "📋", n: ["창고 재고 조사", "Warehouse stock check"] },
     bughunt: { ev: "bugHunt", pts: 2, ic: "🐞", n: ["친구가 버그 찾아 줌", "A friend found the bugs"] },
     cuesheet: { ev: "cueSheet", pts: 2, ic: "🎭", n: ["조명 큐 시트", "Lighting cue sheet"] },
     firstpage: { ev: "firstPage", pts: 2, ic: "✏️", n: ["새 스케치북 첫 장", "First page"] },

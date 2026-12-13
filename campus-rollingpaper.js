@@ -17,6 +17,7 @@
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
     friendday: ["우리 기념일 챙겨 준 거, 나 진짜 감동했어.", "I was so touched you remembered our anniversary."],
+    stockday: ["내 목록 맨 위 그 줄, 내년 재고 조사 때도 그대로 옮겨 적을게.", "That top line on my list: I'll copy it over again at next year's stock check."],
     bughunt: ["다음 버그도 네가 먼저 보게 될 거야. 내 커밋 기록에 네 자리 있어.", "You'll spot the next bug first too. There's a place for you in my commit log."],
     cuesheet: ["조명실 옆자리 비워 둘게. 다음 공연 큐도 네 목소리로 듣고 싶어.", "I'll keep the seat beside me in the booth free. I want to hear the next show's cues in your voice."],
     firstpage: ["네가 그린 내 얼굴, 스케치북 첫 장에 그대로 있어. 다음 장부터는 내가 이어 갈게.", "The face you drew of me is still on the first page. I'll carry on from the next one."],
