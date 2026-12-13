@@ -58,6 +58,7 @@
       if (r.books) row(L("📚 다 읽은 책", "📚 Books finished"), String(r.books));
       if (r.urp) row(L("🔬 연구실 출근", "🔬 Lab shifts"), String(r.urp));
       if (r.rides) row(L("🚌 대중교통", "🚌 Rides"), String(r.rides));
+      { const ks = (K.keepsakes?.list?.() || []).filter(x => Math.floor(x.day / 28) === r.sem); if (ks.length) row(L("📦 추억 상자에 넣은 물건", "📦 Keepsakes added"), ks.map(x => K.bag?.ITEMS?.[x.item]?.ic || "🎁").join(" ")); }
       parts.push(tb);
       const top = Object.entries(r.bond).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
       if (top.length) parts.push(el("p", null, L(`이번 학기 가장 가까워진 사람: ${top.map(id => emo(id) + " " + nm(id)).join(", ")}`, `Closest this term: ${top.map(id => emo(id) + " " + nm(id)).join(", ")}`)));
