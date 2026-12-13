@@ -26,11 +26,11 @@
   for(const [road,section] of streets)
     route.add(new Option(road+' ('+section.length+')',road));
   const select=$('place');
-  views.forEach((v,i)=>select.add(new Option((v.district==='gung'?'궁동':'어은동')+' / '+v.road+(v.photoWall?' (사진 외벽)':v.name.endsWith('-walk')?' (보행)':''),i)));
+  views.forEach((v,i)=>select.add(new Option((v.district==='gung'?'궁동':'어은동')+' / '+v.road+(v.entrance?' (출입구)':v.photoWall?' (사진 외벽)':v.name.endsWith('-walk')?' (보행)':''),i)));
   const placeholder=new Option('기준 시점 선택','');
   placeholder.disabled=true;select.add(placeholder);
   for(const B of sites){
-    const b=B.b, landmark=views.find(v=>v.photoWall&&v.osm===b.osm);
+    const b=B.b, landmark=views.find(v=>(v.photoWall||v.entrance)&&v.osm===b.osm);
     const label=(landmark?.road||b.address||b.n||b.shops?.[0]||'건물')+' / '+b.osm;
     catalog.push({B,label,match:[label,...(b.shops||[]),b.n].join(' ').toLowerCase()});
     $('names').append(new Option(label,label));
@@ -68,6 +68,7 @@
     sky=false;camera.fov=v.fov;camera.updateProjectionMatrix();
     $('heading').textContent=v.road||'거리 산책';
     $('notice').textContent='지도 기반 추정  /  '+sites.length.toLocaleString('ko-KR')+'채  /  지도를 눌러 이동';
+    if(v.entrance)$('notice').textContent='지도에 기록된 출입구  /  문 폭, 마감과 시점은 추정';
     if(v.photoWall)$('notice').textContent='공개 사진 기반 외벽  /  깊이와 시점은 추정';
     const index=views.indexOf(v);
     select.selectedIndex=index<0?views.length:index;
@@ -105,7 +106,7 @@
       // Inspect off-road and occluded parcels from above.
       if(distance>30){x=a;z=c;overhead();pitch=-1.56;}
     }
-    if(!ref?.photoWall)$('notice').textContent='지도에서 선택한 건물은 금색입니다.';
+    if(!ref?.photoWall && !ref?.entrance)$('notice').textContent='지도에서 선택한 건물은 금색입니다.';
     $('search').blur();
   }
   $('search').onkeydown=e=>{if(e.key==='Enter')search();};

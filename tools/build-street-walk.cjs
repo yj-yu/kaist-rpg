@@ -40,6 +40,12 @@ for(const v of require('./streetview/landmark-views.cjs')){
   if(!b)throw Error('Unmapped inspection view '+v.name);
   data.views.push({...v,osm,road,district:b.district?'gung':'eoeun',photoWall:true});
 }
+for(const v of require('./streetview/entrance-views.cjs')){
+  const b=data.town.b.find(b=>b.osm===v.osm);
+  if(!b?.door)throw Error('Missing mapped entrance '+v.name);
+  data.views.push({...v,road:b.address||b.n||'주택 '+b.osm,
+    district:b.district?'gung':'eoeun',entrance:true});
+}
 const pack=src=>'<script>'+src.replace(/<\/script/gi,'<\\/script')+'</script>';
 let html=read('tools/streetview/walk.html');
 const code=[pack('const walkData='+json(data))];
