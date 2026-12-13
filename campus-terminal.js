@@ -97,7 +97,7 @@
       const parts = [title(), h3, el("p", null, r.liked ? L(`${nm(r.id)}: "어떻게 알았어? 버스에서 아껴 먹을게." 창가 자리에서 버스가 떠날 때까지 손을 흔든다.`, `${nm(r.id)}: "How did you know? I'll savor it on the bus." They wave from the window seat until the bus pulls out.`) : L(`${nm(r.id)}: "고마워, 잘 먹을게." 버스 뒷유리 너머로 손이 작아진다.`, `${nm(r.id)}: "Thanks, I'll enjoy it." Their hand grows small through the rear window.`)), el("p", "sub", L(`우정 +${r.liked ? 8 : 4}. 사흘 뒤 돌아와요.`, `Bond +${r.liked ? 8 : 4}. Back in three days.`))];
       frame(parts);
     }
-    (K.goalHooks = K.goalHooks || []).push(() => valid() ? { ic: "🧳", color: "#7f8c8d", t: L("터미널 배웅", "Terminal send-off"), m: L(`${nm(S.cur.id)}, 17~21시`, `${nm(S.cur.id)}, 17:00-21:00`), go: () => open() } : null);
+    (K.goalHooks = K.goalHooks || []).push(() => valid() ? { urgent: h() >= 15 && h() < 21, ic: "🧳", color: "#7f8c8d", t: L("터미널 배웅", "Terminal send-off"), m: L(`${nm(S.cur.id)}, 17~21시`, `${nm(S.cur.id)}, 17:00-21:00`), go: () => open() } : null);
     K.terminal = { open, ask, see, back, town, get state() { return S; } };
   });
 })();

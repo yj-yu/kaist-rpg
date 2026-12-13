@@ -117,7 +117,7 @@
       if (ready()) { const r = meet(); if (r) return endView(r); }
       frame([title(), el("p", null, L(`오늘 19~22시, ${pname(c.place)}에서 만나요.`, `Tonight 19:00-22:00 in ${pname(c.place)}.`))]);
     }
-    (K.goalHooks = K.goalHooks || []).push(() => { const c = S.cur; if (!c) return null; return { ic: "📆", color: "#16a085", t: c.pick ? L("저녁 약속", "Evening plans") : L("약속이 겹쳤다", "Double-booked"), m: c.pick ? L(`19~22시, ${pname(c.place)}`, `19:00-22:00, ${pname(c.place)}`) : L(`${nm(c.a)}, ${nm(c.b)}`, `${nm(c.a)}, ${nm(c.b)}`), go: () => open() }; });
+    (K.goalHooks = K.goalHooks || []).push(() => { const c = S.cur; if (!c) return null; return { urgent: !!c.pick && h() >= 17 && h() < 22, ic: "📆", color: "#16a085", t: c.pick ? L("저녁 약속", "Evening plans") : L("약속이 겹쳤다", "Double-booked"), m: c.pick ? L(`19~22시, ${pname(c.place)}`, `19:00-22:00, ${pname(c.place)}`) : L(`${nm(c.a)}, ${nm(c.b)}`, `${nm(c.a)}, ${nm(c.b)}`), go: () => open() }; });
     K.doubleBook = { open, ask, choose, bridge, meet, tie, shared, get state() { return S; }, get cur() { return S.cur; } };
   });
 })();

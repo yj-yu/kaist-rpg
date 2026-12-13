@@ -136,7 +136,7 @@
       if (!ready()) { parts.push(el("p", null, L(`${emo(c.id)} ${nm(c.id)}네 집: ${pname(c.place)}. 토요일부터 사흘 동안 18~21시에 가면 돼요.`, `${emo(c.id)} ${nm(c.id)}'s place: ${pname(c.place)}. Any day for three days from Saturday, 18:00-21:00.`))); return frame(parts); }
       return c.step === 0 ? giftView() : c.step === 1 ? tableView() : afterView();
     }
-    (K.goalHooks = K.goalHooks || []).push(() => { const c = S.cur; if (!c) return null; return { ic: "🍚", color: "#d35400", t: L(`${nm(c.id)}네 저녁 초대`, `Dinner at ${nm(c.id)}'s`), m: d() < c.from ? L(`토요일 18~21시, ${pname(c.place)}`, `Saturday 18:00-21:00, ${pname(c.place)}`) : L(`18~21시, ${pname(c.place)}`, `18:00-21:00, ${pname(c.place)}`), go: () => open() }; });
+    (K.goalHooks = K.goalHooks || []).push(() => { const c = S.cur; if (!c) return null; return { urgent: d() >= c.from && h() >= 16 && h() < 21, ic: "🍚", color: "#d35400", t: L(`${nm(c.id)}네 저녁 초대`, `Dinner at ${nm(c.id)}'s`), m: d() < c.from ? L(`토요일 18~21시, ${pname(c.place)}`, `Saturday 18:00-21:00, ${pname(c.place)}`) : L(`18~21시, ${pname(c.place)}`, `18:00-21:00, ${pname(c.place)}`), go: () => open() }; });
     K.homeDinner = { open, invite, bring, answer, after, home, get state() { return S; }, get cur() { return S.cur; } };
   });
 })();
