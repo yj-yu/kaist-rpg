@@ -67,6 +67,7 @@
       const sfcj = K.sundayFC?.state; if (sfcj?.n) out.push(["⚽", L("관평 조기축구", "Gwanpyeong Sunday football"), L(`${sfcj.n}경기 ${sfcj.w}승${sfcj.member ? ", 정식 회원" : ""}`, `${sfcj.n} matches, ${sfcj.w} wins${sfcj.member ? ", full member" : ""}`), null]);
       const fsnj = K.firstSnow?.state; if (fsnj?.n) out.push(["❄️", L("첫눈 약속", "First-snow promise"), L(`${fsnj.n}번`, `${fsnj.n} times`), null]);
       const pkpj = K.pickup?.state; if (pkpj?.fetched) out.push(["🌙", L("막차 놓친 친구 데리러 가기", "Late-night pickups"), L(`${pkpj.fetched}번`, `${pkpj.fetched} times`), null]);
+      const ofj = K.outfit?.state; if (ofj?.n) out.push(["👗", L("친구 옷 골라 주기", "Outfit help"), L(`${ofj.n}번, 딱 맞음 ${ofj.perfect}번`, `${ofj.n} times, ${ofj.perfect} perfect`), null]);
       const endj = K.endLine?.state; if (endj?.n) out.push(["🎲", L("종점 여행", "End-of-the-line trips"), L(`종점 도장 ${Object.keys(endj.got).length}/12`, `Stamps ${Object.keys(endj.got).length}/12`), null]);
       const dafj = K.dreamAfter?.state; if (dafj?.cafeN) out.push(["☕", L("친구 카페 단골", "Friend's cafe regular"), L(`${dafj.cafeN}번 들름`, `${dafj.cafeN} visits`), null]);
       const ycdj = K.yearCards?.state; if (ycdj?.total) out.push(["🎍", L("연말 이웃 카드", "Year-end cards"), L(`모두 ${ycdj.total}장`, `${ycdj.total} in all`), null]);

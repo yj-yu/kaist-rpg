@@ -103,6 +103,7 @@
     ON("diaryDone", e => [e.id], () => "교환일기 한 권 다 씀. 초등학생 때보다 글씨 더 못 씀", () => "Filled a whole exchange diary. My handwriting is worse than in grade school", "📔"),
     ON("storytimeDone", e => e.ids, () => "작은도서관 그림책 시간 도우미 함. 부엉이 소리 내다 목 쉼", () => "Helped at library storytime. Lost my voice doing owl hoots", "🧸"),
     ON("otterDone", e => e.ids, () => "갑천 수달 설명회 따라감. 친구가 말 잘해서 조명 바뀜", () => "Went to the Gapcheon otter meeting. My friend talked them into changing the lights", "🦦"),
+    ON("outfitHelp", e => e.ids, e => e.score === 3 ? "친구가 골라 준 옷 입고 나감. 오늘 칭찬 세 번 들음" : "친구랑 지하상가에서 옷 고르기. 탈의실 앞이 제일 웃겼다", e => e.score === 3 ? "Wore the outfit my friend picked. Got three compliments today" : "Clothes shopping with a friend in the underground mall. The fitting room was the funniest part", "👗"),
     ON("endLine", e => e.ids, () => "친구랑 아무 버스나 타고 종점까지 감. 여기가 어디지? 근데 좋다", () => "Rode a random bus to the last stop with a friend. Where even are we? Love it though", "🎲"),
     ON("songLive", e => e.ids, e => `첫 공연 끝! 관객 ${e.crowd}명. 대전 소리로 만든 노래, 녹음은 내 친구가 다 했다`, e => `First show done! ${e.crowd} people. A song made of Daejeon sounds, all recorded by my friend`, "🎧"),
     ON("runRace", e => e.ids, e => `10km 완주 ${e.time}분! 같이 연습해 준 친구 덕분`, e => `Finished the 10K in ${e.time} min! All thanks to the friend who trained with me`, "🏅"),

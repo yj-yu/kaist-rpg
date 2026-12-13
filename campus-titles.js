@@ -147,6 +147,7 @@
     ["kidfound", "c", ["광장의 길잡이", "Plaza Guide"], ["어린이날 길 잃은 아이를 부모에게 데려다주기", "Reunite a lost child with their parent on Children's Day"], "kidFound", 1],
     ["suneung1", "c", ["수능 응원단", "Exam-Day Cheer Squad"], ["수능 날 아침 고등학교 앞에서 수험생 응원하기", "Cheer on test takers outside a high school on exam morning"], "suneung", 1],
     ["catmatch", "u", ["고양이 중매쟁이", "Cat Matchmaker"], ["친구 성격에 딱 맞는 고양이를 함께 고르기", "Help a friend pick the cat that fits them perfectly"], "petMatch", 1],
+    ["stylist3", "u", ["친구 전속 코디", "Personal Stylist"], ["친구 옷을 자리에 딱 맞게 세 번 골라 주기", "Pick a perfect outfit for a friend three times"], "outfitPerfect", 3],
     ["endline5", "u", ["종점 수집가", "End-of-the-Line Collector"], ["친구와 서로 다른 종점 다섯 곳까지 버스 타고 가 보기", "Ride to five different last stops with a friend"], "endLineN", 5],
     ["snowbus4", "u", ["눈길 승객", "Snow-Day Rider"], ["눈 오는 날 버스에서 서로 다른 장면 넷 다 보기", "See all four snow-day bus scenes"], "snowBusSeen", 4],
     ["firstbus5", "u", ["첫차 단골", "First-Bus Regular"], ["새벽 첫차에서 서로 다른 장면 다섯 보기", "See five different scenes on the dawn first bus"], "firstBusSeen", 5],
@@ -380,6 +381,7 @@
     K.on("suneung", () => bump("suneung"));
     K.on("petAdopt", e => { if (e?.match) bump("petMatch"); });
     K.on("firstBus", e => setMax("firstBusSeen", e?.n || 0));
+    K.on("outfitHelp", e => { if (e?.score === 3) bump("outfitPerfect"); });
     K.on("endLine", e => setMax("endLineN", e?.n || 0));
     K.on("snowBus", e => setMax("snowBusSeen", e?.n || 0));
     K.on("walletReturned", e => { if (e?.how === "self") bump("walletSelf"); });
