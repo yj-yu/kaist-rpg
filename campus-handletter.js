@@ -73,6 +73,7 @@
     summer: ["🍉", ["열대야에 옥상에서 수박 씨 뱉던 밤, 여름 하면 그게 제일 먼저 떠올라.", "That tropical night spitting watermelon seeds on the roof. It's the first thing I think of when I think of summer."]],
     peaks: ["🏔️", ["리본 색 헷갈려서 같이 20분 헤맨 산길, 그것도 좋았어.", "That trail where we mixed up the ribbon colors and wandered for twenty minutes. Even that was good."]],
     typhoon: ["🌀", ["태풍 밤 손전등 넷으로 천장에 별 만들던 거, 그게 제일 예뻤어.", "Four flashlights making stars on the ceiling that typhoon night. Prettiest thing."]],
+    profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
     seehome: ["🌙", ["밤 버스 창가에서 네가 내 얘기 들어 준 거, 그날 많이 위로됐어.", "That night on the bus when you listened to me. It helped more than you know."]],

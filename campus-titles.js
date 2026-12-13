@@ -173,6 +173,7 @@
     ["momgift", "u", ["엄마 마음 읽는 자식", "Reads Mom's Mind"], ["엄마 생일 선물로 4점 받기", "Score 4 points with Mom's birthday gift"], "momBest", 4],
     ["interview", "u", ["학보 단골 취재원", "Campus Weekly Regular"], ["학보에 기사 세 번 실리기", "Appear in the campus paper three times"], "articles", 3],
     ["juniorday", "u", ["객석의 선배", "Sunbae in the Audience"], ["후배 셋의 큰날에 꼭 맞는 응원하기", "Cheer three juniors on their big days in just the right way"], "juniorBest", 3],
+    ["profilepic", "u", ["인생 사진 장인", "Portrait Pro"], ["친구 인생 사진 세 장 찍어 주기", "Take three perfect profile pics for friends"], "picBest", 3],
     ["roomhunt", "u", ["발품 파는 친구", "The Legwork Friend"], ["친구에게 꼭 맞는 방 세 번 권하기", "Recommend the right room to friends three times"], "roomHuntOk", 3],
     ["dano", "u", ["단오 장사", "Dano Champion"], ["단옷날 씨름에서 두 판 이기기", "Win two rounds of Dano ssireum"], "danoChamp", 1],
     ["seehome", "u", ["막차 동무", "Last-Bus Companion"], ["친구를 동네까지 바래다주며 걱정에 맞게 대답하기 다섯 번", "See friends home and answer their worries the right way five times"], "seeHomeOk", 5],
@@ -501,6 +502,7 @@
     K.on("momBirthday", e => setMax("momBest", e?.score || 0));
     K.on("article", e => setMax("articles", e?.n || 0));
     K.on("juniorDay", e => { if (e?.best) bump("juniorBest"); });
+    K.on("profilePic", e => e?.grade === 2 && setMax("picBest", K.profilePic?.state?.best || 0));
     K.on("roomHunt", e => e?.ok && setMax("roomHuntOk", K.roomHunt?.state?.good || 0));
     K.on("dano", e => e?.part === "ssireum" && e.wins >= 2 && setMax("danoChamp", 1));
     K.on("seeHome", e => e?.ok && setMax("seeHomeOk", K.seeHome?.state?.good || 0));

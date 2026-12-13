@@ -108,6 +108,7 @@
     momgift: { ev: "momBirthday", ok: e => e?.score >= 2, pts: 2, ic: "🎂", n: ["엄마 생일", "Mom's birthday"] },
     interview: { ev: "interview", pts: 2, ic: "📰", n: ["학보 인터뷰", "Newspaper interview"] },
     juniorday: { ev: "juniorDay", ok: e => !e?.missed, pts: 2, ic: "🎟️", n: ["후배의 날", "A junior's big day"] },
+    profilePic: { ev: "profilePic", ok: e => e?.grade >= 1, pts: 1, ic: "📸", n: ["프로필 사진", "Profile pics"] },
     roomHunt: { ev: "roomHunt", ok: e => e?.ok, pts: 1, ic: "🏠", n: ["방 보러 가기", "Room hunting"] },
     dano: { ev: "dano", ok: e => e?.part !== "hair", pts: 1, ic: "🪭", n: ["단옷날", "Dano Day"] },
     seeHome: { ev: "seeHome", ok: e => e?.ok, pts: 1, ic: "🌙", n: ["바래다주기", "Seeing friends home"] },
