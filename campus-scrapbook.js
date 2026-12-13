@@ -102,6 +102,7 @@
     on("heritageDone", e => ["🏛️", "원도심 근대 건물 다섯 곳을 걸어서 다 둘러봤다. 도청 앞 계단에서 한참 앉아 있었다.", "Walked to all five historic downtown buildings. Sat on the old provincial office steps for a long while."]);
     on("busFriend", e => e.how === "music" && e.liked ? ["🎧", "버스에서 만난 친구와 이어폰 한쪽씩 나눠 들었다. 그 노래가 내 플레이리스트에 들어왔다.", "Shared earbuds with a friend I ran into on the bus. That song is in my playlist now."] : null);
     on("metroStamp", e => e.n >= e.total && e.new ? ["🚇", `도시철도 1호선 ${e.total}역 도장을 다 모았다.`, `Collected all ${e.total} Line 1 station stamps.`] : null);
+    on("bikeFix", e => e.n === 1 ? ["🔧", "자전거 수리 동아리방에서 처음으로 남의 자전거를 고쳤다. 증상만 듣고 맞혔다.", "Fixed someone else's bike for the first time at the repair club. Diagnosed it from the symptoms alone."] : null);
     on("bathHouse", e => e.n === 1 ? ["♨️", "송촌 동네 목욕탕에 다녀왔다. 끝은 역시 바나나우유.", "Went to the Songchon neighborhood bathhouse. Finished, of course, with banana milk."] : null);
     on("teaHouse", e => e.n === 1 ? ["🍵", "월평 골목 찻집에서 처음 차를 우려 손님에게 냈다. 물 온도가 맛을 이렇게 바꿀 줄이야.", "Brewed tea for guests at a Wolpyeong side-street tea house. Who knew water temperature mattered so much."] : null);
     on("museum", e => e.all ? ["🔭", "도룡 과학관 여섯 전시 도장을 다 모았다. 헬륨 목소리 전시 앞에서 제일 오래 웃었다.", "Collected all six exhibit stamps at the Doryong science museum. Laughed longest at the helium voice exhibit."] : null);

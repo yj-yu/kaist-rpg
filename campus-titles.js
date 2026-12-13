@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["bikefix", "u", ["캠퍼스 자전거 의사", "Campus Bike Doctor"], ["자전거 스무 대 고치기", "Fix twenty bikes"], "bikeFixed", 20],
     ["bathhouse", "u", ["개운 만점", "Perfectly Refreshed"], ["동네 목욕탕에서 개운함 90 넘기기", "Reach 90 refreshment at the bathhouse"], "bathBest", 90],
     ["teahouse", "u", ["찻잔 장인", "Master of the Cup"], ["월평 찻집에서 세 잔 모두 향긋하게 우리기", "Brew three perfect cups at the Wolpyeong tea house"], "teaPerfect", 1],
     ["museum6", "u", ["과학관 탐구왕", "Museum Explorer"], ["도룡 과학관 전시 도장 여섯 다 모으기", "Collect all six exhibit stamps at the Doryong science museum"], "museumStamps", 6],
@@ -436,6 +437,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("bikeFix", e => setMax("bikeFixed", e?.total || 0));
     K.on("bathHouse", e => setMax("bathBest", e?.fresh || 0));
     K.on("teaHouse", e => { if (e?.perfect) bump("teaPerfect"); });
     K.on("museum", e => setMax("museumStamps", e?.stamps || 0));
