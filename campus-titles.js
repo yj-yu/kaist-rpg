@@ -331,6 +331,7 @@
     ["train1", "u", ["엽서 수집가", "Postcard Collector"], ["기차로 네 도시 모두 다녀오기", "Visit all four cities by train"], "trainCities", 4],
     ["happen1", "u", ["무슨 일이든 해결사", "Fixer of Little Things"], ["돌발 상황 여덟 가지 모두 겪기", "Run into all eight campus happenings"], "happenKinds", 8],
     ["major1", "u", ["캡스톤 발표자", "Capstone Presenter"], ["전공 과제 다섯 걸음과 캡스톤 발표", "Finish five major tasks and the capstone"], "majorDone", 1],
+    ["langtest6", "u", ["말문이 트였다", "Found My Voice"], ["어학 시험 레벨 6 넘기", "Reach level 6 on the language test"], "langLv", 6],
     ["codex50", "u", ["이것저것 다 해 봄", "Tried a Bit of Everything"], ["놀거리 도감 50가지 채우기", "Try 50 activities in the codex"], "codexN", 50],
     ["codex100", "u", ["대전 생활 백과", "Daejeon Life Encyclopedia"], ["놀거리 도감 100가지 채우기", "Try 100 activities in the codex"], "codexN", 100],
     ["codex200", "u", ["안 해 본 게 없는 사람", "Done It All"], ["놀거리 도감 200가지 채우기", "Try 200 activities in the codex"], "codexN", 200],
@@ -660,6 +661,7 @@
     K.on("trainTrip", () => setMax("trainCities", Object.keys(K.train?.state?.cards || {}).length));
     K.on("happening", () => setMax("happenKinds", Object.keys(K.happenings?.state?.seen || {}).length));
     K.on("majorDone", () => bump("majorDone"));
+    K.on("langTest", e => e?.step === "result" && setMax("langLv", e.level || 0));
     K.on("codexNew", e => setMax("codexN", e?.n || 0));
     K.on("nbbang", e => e?.step === "sent" && e.fair && setMax("nbbangFair", K.nbbang?.state?.fair || 0));
     K.on("elliVisit", e => e?.step === "done" && setMax("elliVisitDone", 1));
