@@ -120,7 +120,7 @@
       const c = S.cur;
       if (c && !ANY && d() > c.day + 3) { K.toast?.(L(`🏠 ${nm(c.id)}: "주말에 혼자 보고 계약했어. 다음에 놀러 와!"`, `🏠 ${nm(c.id)}: "Saw a place alone this weekend and signed. Come visit!"`)); S.cur = null; save(); K.refreshGoals?.(); }
       if (!S.cur && !ANY && d() >= S.next && wd() === 5 && h() >= 18 && h() < 22) ask();
-      if (pending && !document.querySelector("dialog[open]")) { const k = pending; pending = null; show(k, L(`${pname(k)} 매물에 도착했다. ${jo(nm(S.cur?.id), "이", "가")} 벌써 신발을 벗고 있다.`, `You reach the ${pname(k)} listing. ${nm(S.cur?.id)} is already taking off their shoes.`)); }
+      if (pending && !document.querySelector("dialog[open]:not(#roomhunt)")) { const k = pending; pending = null; show(k, L(`${pname(k)} 매물에 도착했다. ${jo(nm(S.cur?.id), "이", "가")} 벌써 신발을 벗고 있다.`, `You reach the ${pname(k)} listing. ${nm(S.cur?.id)} is already taking off their shoes.`)); }
     });
     (K.goalHooks = K.goalHooks || []).push(() => {
       const c = S.cur; if (!c) return null; const n = c.hoods.filter(x => c.seen[x]).length;

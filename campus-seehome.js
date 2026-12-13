@@ -94,7 +94,7 @@
     K.onFrame?.(dt => {
       tick += dt || 0; if (tick < 1) return; tick = 0;
       if (S.cur && S.cur.step !== "talk" && expired(S.cur)) { if (S.cur.step === "ride") K.toast?.(L(`🌙 ${nm(S.cur.id)}: "어제 혼자 잘 들어왔어. 다음엔 꼭 같이 가자."`, `🌙 ${nm(S.cur.id)}: "Got home fine on my own. Next time, come with me."`)); S.cur = null; save(); K.refreshGoals?.(); }
-      if (pending && !document.querySelector("dialog[open]")) { pending = false; show(); }
+      if (pending && !document.querySelector("dialog[open]:not(#seehome)")) { pending = false; show(); }
     });
     (K.goalHooks = K.goalHooks || []).push(() => {
       const c = S.cur; if (!c) return null;
