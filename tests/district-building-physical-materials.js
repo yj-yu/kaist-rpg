@@ -19,11 +19,13 @@ module.exports=async({browser,base})=>{
       return await page.evaluate(()=>{
         const lods=__g.scene.children.filter(o=>o.name.startsWith("district-buildings-")&&o.isLOD);
         const near=lods.map(o=>o.levels[0].object),materials=[...new Set(near.map(o=>o.material))];
+        const signs=__g.scene.children.filter(o=>o.name==="district-signs");
         const tiles=[...new Set(near.flatMap(o=>Array.from(o.geometry.attributes.tileId.array)))].sort((a,b)=>a-b);
         return {tier:__g.tier,lods:lods.length,materials:materials.map(m=>({
           standard:m.isMeshStandardMaterial,lambert:m.isMeshLambertMaterial,
           key:m.customProgramCacheKey(),profile:m.userData.districtSurfaceProfile
-        })),tiles};
+        })),tiles,signPages:signs.length,signShells:signs.reduce((n,m)=>n+m.userData.signShells,0),
+          signTriangles:signs.reduce((n,m)=>n+m.geometry.index.count/3,0)};
       });
     }finally{await page.close();}
   }
@@ -33,15 +35,19 @@ module.exports=async({browser,base})=>{
   assert.equal(high.materials.length,1);assert.equal(low.materials.length,1);
   assert(high.materials[0].standard&&!high.materials[0].lambert,high);
   assert(low.materials[0].lambert&&!low.materials[0].standard,low);
-  assert.equal(high.materials[0].key,"district-facade-surfaces-v1-high");
-  assert.equal(low.materials[0].key,"district-facade-surfaces-v1-low");
+  assert.equal(high.materials[0].key,"district-facade-surfaces-v2-high");
+  assert.equal(low.materials[0].key,"district-facade-surfaces-v2-low");
   assert.deepEqual(high.materials[0].profile,{
     brick:[.92,0],stone:[.82,0],stucco:[.87,0],coatedMetal:[.48,.34],
-    aluminumFrame:[.43,.28],garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0]
+    aluminumFrame:[.43,.28],garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0],
+    relief:{brick:.42,stone:.28,stucco:.10,metal:.055,timber:.16}
   });
   for(const tile of [17,22,26,36,40,41,43,52,53])
     assert(high.tiles.includes(tile),JSON.stringify({tile,tiles:high.tiles}));
   assert.deepEqual(high.tiles,low.tiles);
+  assert(high.signPages>0&&high.signShells>100&&high.signTriangles>high.signShells*10,high);
+  assert.equal(high.signPages,low.signPages);assert.equal(high.signShells,low.signShells);
+  assert.equal(high.signTriangles,low.signTriangles);
   assert.deepEqual(errors,[]);
   console.log({high,low});
 };
