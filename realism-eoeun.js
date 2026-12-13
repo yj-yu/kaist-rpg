@@ -847,6 +847,11 @@
     e.c.face([P(u0,y0,0), P(u0,y0,-depth), P(u0,y1,-depth), P(u0,y1,0)], reveal, 'paint');
     e.c.face([P(u1,y0,-depth), P(u1,y0,0), P(u1,y1,0), P(u1,y1,-depth)], reveal, 'paint');
     e.c.face([P(u0,y1,0), P(u0,y1,-depth), P(u1,y1,-depth), P(u1,y1,0)], reveal, 'paint');
+    // The external sill ends at the masonry plane. Bridge the remaining
+    // reveal to the glass, without extending over the outer ledge.
+    if(depth>0){
+      e.c.face([P(u0,y0,0),P(u1,y0,0),P(u1,y0,-depth),P(u0,y0,-depth)],reveal,'paint');
+    }
     const n = Math.max(1, Math.round((u1-u0)/pane)), w = (u1-u0)/n;
     for (let j = 0; j < n; j++) {
       const [x,,z] = e.at(u0 + w*(j+.5), 0, -depth);
@@ -1148,10 +1153,11 @@
     // about 4.2 m apart on the projected west wall. End bays are inferred.
     const bays=gym ? Array.from({length:8},(_,i)=>[9.2+i*4.2,12.06+i*4.2])
       : [[4.5,5.3],[8.5,12.3,.53,.76],[14,20.1],[21.5,27.6],[28.7,34.3],[35.2,39.1]];
+    const second=gym?null:[bays[0],[8.4,9.3,.39,.64],[11.7,12.5,.39,.64],...bays.slice(2)];
     handAt(id,{f:gym ? 2 : 3,gh:gym ? 2.12 : 5.66,st:gym ? 4.86 : 4.8,par:gym ? .92 : 1.05,
       az,seed:s,wall:gym?'#896c60':'#b39085',fin:'brick',
       faces:[{e:face,g:gym?[]:[['x',7,40],['l',42,48]],
-        fl:gym?undefined:{2:{t:'rib',w:[bays[0],[8.4,9.3,.39,.64],[11.7,12.5,.39,.64],...bays.slice(2)],
+        fl:gym?undefined:{2:{t:'rib',w:second,
           s:.23,h:.83,pane:1.18,glass:'#788792'}},
         up:{t:'rib',w:bays,s:gym ? .06 : .23,h:gym ? .83 : .8,pane:gym ? .72 : .98,glass:gym?'#293342':'#798d99'}}],
       extra(c,g){
@@ -1168,11 +1174,40 @@
           for(const [l,r] of windows){
             ribbon(e,l,r,2.85,4.94,'#637780',1.18);
             ledge(e,l,r,2.79,.06,.1,'#c4c4be');
+            // Estimated drip and head shadow inside the ground floor bays.
+            e.quad(l,r,2.765,2.792,.094,'#696663','metal');
+            e.quad(l,r,4.858,4.94,-.094,'#4c504e','metal');
+          }
+        }
+        if(!gym){
+          // Follow the recorded bay breaks, including the narrow stair
+          // windows on level two. The folded sill profile is estimated.
+          for(const floor of [2,3]){
+            const row=floor===2?second:bays;
+            for(const [a,b,lo=.23,hi=floor===2?.83:.8] of row){
+              const y=g.gh+(floor-2)*g.st;
+              const sill=y+lo*g.st,head=y+hi*g.st;
+              const [l,r]=span(a,b);
+              e.quad(l,r,head-.083,head,-.09,'#535653','metal');
+              e.quad(l,r,sill-.085,sill-.05,.04,'#786962','stone');
+              for(const u of [l,r]){
+                const inset=u===l?.043:-.043;
+                e.quad(Math.min(u,u+inset),Math.max(u,u+inset),sill,head-.083,-.087,'#67615d','metal');
+              }
+            }
           }
         }
         if(gym){
           e.quad(0,e.len,6.17,g.roofY,.016,'#a48857','paint');
           for(const [a,b] of bays){
+            // Close the exposed undersides of the three transoms. Their
+            // front projections follow the surveyed grid above the walkway.
+            const [l,r]=span(a,b);
+            for(const y of [3.29,4.25,5.19]){
+              c.face([e.at(l,y,.035),e.at(r,y,.035),e.at(r,y,-.12),e.at(l,y,-.12)],'#646867','metal');
+              e.quad(l,r,y+.06,y+.085,.039,'#e1dfd5','metal');
+            }
+            e.quad(l,r,2.265,2.319,.079,'#63594f','stone');
             // The lower sash is guarded by narrow vertical bars.
             for(let j=1;j<16;j++){
               const t=a+(b-a)*j/16;
@@ -1187,6 +1222,14 @@
           }
           // Grey fascia and curved metal roof. Rise and depth are estimates.
           ledge(e,0,e.len,g.roofY-.18,1.1,.72,'#77797a',true);
+          // The long folded edge returns to the wall under the fascia.
+          const lip=(u,d)=>e.at(u,g.roofY-.18,d);
+          c.face([lip(0,0),lip(e.len,0),lip(e.len,.72),lip(0,.72)],'#515358','metal');
+          e.quad(0,e.len,g.roofY-.18,g.roofY-.129,.726,'#515358','metal');
+          for(const [a] of bays){
+            const u=U(a-.67);
+            e.quad(u-.017,u+.017,g.roofY-.129,g.roofY+.92,.725,'#585b5d','metal');
+          }
           const roof=(u,t)=>e.at(u,g.roofY+g.par+2.12*Math.sqrt(4*t*(1-t)),.65-23.8*t);
           for(let i=0;i<12;i++){
             const t=i/12,v=(i+1)/12;
