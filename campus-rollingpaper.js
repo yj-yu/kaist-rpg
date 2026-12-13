@@ -49,6 +49,7 @@
     satpass: ["위성 지나갈 때마다 밖에서 봐 줘서, 관제실이 덜 외로웠어.", "You watched from outside every time the satellite passed, so the control room felt less lonely."],
     meteor: ["돗자리 펴고 같이 별똥별 센 밤, 내 소원 중 하나는 너랑 관련 있어.", "That night we counted shooting stars on a mat, one of my wishes was about you."],
     bucket: ["칠 년 동안 못 해 본 걸 너랑 다 해 봤어. 졸업해도 대전 오면 연락할게.", "I did everything I missed in seven years with you. I'll call whenever I'm back in Daejeon."],
+    timecapsule: ["벚나무 아래 타임캡슐에 넣은 쪽지, 그때 뭐라고 썼는지 벌써 궁금해.", "I already wonder what I wrote in that note under the cherry tree."],
     busphoto: ["버스 창밖 사진 보내 준 거, 그 동네 지날 때마다 생각나.", "I think of the window photo you sent every time I pass that neighborhood."],
     countdown: ["새해를 너랑 같이 세서, 올해는 시작부터 든든했어.", "Counting in the new year with you made this year feel steady from the start."],
     course: ["네가 짠 나들이 코스, 내가 뭘 좋아하는지 다 알고 짠 것 같았어.", "The outing route you planned felt like you knew exactly what I like."],

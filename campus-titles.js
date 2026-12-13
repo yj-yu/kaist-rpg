@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["timecapsule", "u", ["60일 전의 나와 약속", "A Promise to Past Me"], ["타임캡슐을 열었을 때 그때 바라던 나가 되어 있기", "Open a time capsule having become who you hoped to be"], "capsuleMet", 1],
     ["nightorder", "u", ["야식 총무", "Snack Treasurer"], ["단톡방 모두가 당기던 야식을 시켜 다 같이 먹기", "Order the snack everyone in the chat was craving and eat together"], "nightOrderAll", 1],
     ["dormlaundry", "u", ["세탁실 매너왕", "Laundry Room Gentle Soul"], ["남의 빨래를 곱게 꺼내 주고 고맙다는 쪽지 받기", "Move someone's laundry gently and get a thank-you note"], "laundryThanks", 1],
     ["metrostamps", "u", ["1호선 완주", "Line 1 Complete"], ["도시철도 1호선 노은~대전역 역 도장을 다 모으기", "Stamp every Line 1 station from Noeun to Daejeon Station"], "metroFull", 1],
@@ -425,6 +426,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("timeCapsule", e => { if (e?.step === "open" && e.met) bump("capsuleMet"); });
     K.on("nightOrder", e => { if (e?.step === "eat" && e.n >= 2 && e.liked === e.n) bump("nightOrderAll"); });
     K.on("dormLaundry", e => { if (e?.kind === "done" && e.pick === 1) bump("laundryThanks"); });
     K.on("metroStamp", e => { if (e && e.n >= e.total) bump("metroFull"); });
