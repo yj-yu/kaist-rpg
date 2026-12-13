@@ -338,6 +338,7 @@
     ["dormpack", "u", ["테트리스 장인", "Packing Master"], ["기숙사 방 옮길 때 상자 하나에 짐 다 넣기", "Fit everything into one box on a dorm move"], "dormPerfect", 1],
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
+    ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
     ["codex50", "u", ["이것저것 다 해 봄", "Tried a Bit of Everything"], ["놀거리 도감 50가지 채우기", "Try 50 activities in the codex"], "codexN", 50],
     ["codex100", "u", ["대전 생활 백과", "Daejeon Life Encyclopedia"], ["놀거리 도감 100가지 채우기", "Try 100 activities in the codex"], "codexN", 100],
     ["codex200", "u", ["안 해 본 게 없는 사람", "Done It All"], ["놀거리 도감 200가지 채우기", "Try 200 activities in the codex"], "codexN", 200],
@@ -674,6 +675,7 @@
     K.on("dormMove", e => e?.step === "done" && !e.left && bump("dormPerfect"));
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
+    K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
     K.on("codexNew", e => setMax("codexN", e?.n || 0));
     K.on("nbbang", e => e?.step === "sent" && e.fair && setMax("nbbangFair", K.nbbang?.state?.fair || 0));
     K.on("elliVisit", e => e?.step === "done" && setMax("elliVisitDone", 1));
