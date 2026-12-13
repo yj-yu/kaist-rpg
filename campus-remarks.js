@@ -178,3 +178,10 @@
     id => { const y = K.yearParty?.state; if (!y?.done || !y.aw?.[id] || day() - (y.date ?? -99) > 10) return null; return y.aw[id].ok ? L("올해의 상장, 사진 찍어서 프로필에 걸어 놨어.", "I took a photo of my award and made it my profile picture.") : L("송년회 재밌었어. 근데 그 상은 아직도 왜 받았는지 모르겠어.", "The party was fun. Still not sure why I got that award, though."); }
   );
 })(window.KRPG);
+// 태풍 밤 같이 보낸 친구, 세종 같이 다녀온 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const t = K.typhoon?.state?.last; if (!t || !t.ids?.includes(id) || day() - t.day > 5) return null; return t.safe ? L("태풍 날 휴게실, 정전돼서 오히려 재밌었어. 또 그러면 안 되겠지만.", "That typhoon night in the lounge was fun because of the blackout. Not that I want another.") : L("사감 선생님이 아직도 나 보면 촛불 얘기하셔.", "The dorm supervisor still brings up the candle whenever they see me."); },
+    id => { const s = K.sejong?.state?.last; if (!s || s.mate !== id || day() - s.day > 7) return null; return s.seen >= 3 ? L("세종 또 가자. 이번엔 도서관에서 한 권 더 읽을래.", "Let's do Sejong again. I want to finish another book at the library.") : L("세종 일정 다음엔 내가 짜 볼게. 기다리는 거 싫어.", "I'll plan the next Sejong trip. I hate waiting around."); }
+  );
+})(window.KRPG);

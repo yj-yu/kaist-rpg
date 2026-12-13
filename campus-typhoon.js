@@ -66,7 +66,7 @@
       const c = S.cur, x = DARK[pick]; if (!c || !x) return null;
       const safe = !!x[1];
       for (const id of c.ids) K.bonds?.add?.(id, safe ? 3 : 1, "typhoon");
-      S.cur = null; S.day = d(); S.n++; save();
+      S.cur = null; S.day = d(); S.n++; S.last = { day: d(), ids: c.ids, safe }; save();
       K.life?.add?.("social", 10 + c.ids.length * 3); K.life?.add?.("fun", safe ? 10 : 3);
       K.clock?.advance?.(90);
       K.rpg?.addXP?.(safe ? 40 : 15, L("태풍 밤", "Typhoon night"));
