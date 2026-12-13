@@ -113,6 +113,14 @@
       const y = fb - .02, d = s.awningDepth || 1.1, P = e.at;
       e.c.face([P(u0, y, .05), P(u1, y, .05), P(u1, y - .45, d), P(u0, y - .45, d)], s.awning, 'paint');
       e.quad(u0, u1, y - .72, y - .45, d, s.awning, 'paint');
+      // Inferred folded ends of the awning and the seam under the
+      // valance. Keep the old projection, fabric tint and lettering.
+      for(const u of [u0,u1]){
+        e.c.face([P(u,y,.05),P(u,y-.45,d),P(u,y-.72,d),P(u,y-.72,.05)],s.awning,'paint');
+        const x=u+(u===u0?.075:-.075);
+        e.c.face([P(x,y-.86,.05),P(x,y-.81,.05),P(x,y-.55,d-.032),P(x,y-.60,d-.032)],'#655e58','metal');
+      }
+      e.quad(u0,u1,y-.719,y-.696,d+.004,'#524541','paint');
       if (s.awningText) text(e, s.awningText, (u0 + u1) / 2, y - .585, w * .8, .2, s.awningInk || '#ffffff', null, d + .01);
     }
     // 유리에 붙인 포스터, 메뉴 사진(사진 대조): 색 칸
@@ -1023,6 +1031,16 @@
         block(e,x,.81,.193,.038,.613,.043,'#c7b8a7','metal');
       }
       text(e,'貢茶',V(e,.582),3.88,.49,.27,'#8a2028',null,.35);
+      // Recessed frame on the two existing grey piers. Keep the original
+      // mullions, tenant extents and sign face. Joint spacing is inferred.
+      for(const [a,b] of [[.31,.351],[.67,.717]]){
+        for(const h of [.35,1.04,1.73,2.42]){
+          strip(a,b,h,.019,'#302f30',.128);
+          strip(a,b,h+.019,.012,'#686668',.128);
+        }
+        strip(a,b,.055,.13,'#37373a',.129);
+      }
+      strip(.351,.67,.23,.035,'#928982',.072);
       // Door rails, counter lights, stools and the menu sheets beside the entry.
       for(const u of [.484,.529])strip(u-.001,u+.001,.15,2.16,'#bbb5a5');
       strip(.483,.53,2.21,.055,'#847e75');

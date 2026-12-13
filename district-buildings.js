@@ -691,6 +691,14 @@ window.KaistDistrictBuildings = function(K) {
               trim(left+.32,right-.32,lintel-.27,lintel-.24,.76,.81,"#938d80");
               for(const u of [left+.44,right-.44]){
                 trim(u-.19,u+.19,ground+.04,lintel,.04,.19,"#d3a431");
+                // Folded edge strips and a dark toe guard on the two
+                // yellow casings. The existing menu text stays in front.
+                for(const side of [-1,1]){
+                  const x=u+side*.179;
+                  face(x-.01,x+.01,ground+.175,lintel-.41,.196,faces.plain,side<0?"#8a6225":"#f1ca62");
+                }
+                face(u-.19,u+.19,ground+.04,ground+.175,.196,faces.plain,"#715538");
+                face(u-.19,u+.19,ground+.165,ground+.187,.199,faces.plain,"#c3ab79");
                 panel(u,ground+1.87,.36,.38,"봉구스","#d3a431","#362d2c",.2);
                 panel(u,ground+1.46,.36,.38,"밥","#d3a431","#362d2c",.2);
               }
