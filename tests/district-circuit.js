@@ -107,13 +107,16 @@ module.exports=async({browser,base})=>{
         }
       }
       const placed=boards.filter(b=>b.estimatedFor!=null);
+      const wire=k.scene.getObjectByName("district-wires");
       return {
         trimmedPlants,extraIndexBytes,nearDraws,farDraws,clipped,partial,roads:Object.keys(roads).length,points:samples.length,
         inside:samples.filter(([x,z])=>k.buildingAt(x,z)).length,
         buildings:[0,1].map(id=>k.buildings.filter(o=>o.b.district===id).length),
         counts:[poles,boards,bikes,mirrors,pots,bags,tables].map(group=>group.length),
         estimates:placed.length,invalid:invalid.length,conflicts:invalid,
-        minPoles:Math.min(...counts),maxPoles:Math.max(...counts)
+        minPoles:Math.min(...counts),maxPoles:Math.max(...counts),
+        wireFallback:wire?.isLineSegments===true,
+        lowMirrorLens:!!k.scene.getObjectByName("district-alley-mirror-lenses")
       };
     });
     console.log(JSON.stringify(result));
@@ -127,5 +130,6 @@ module.exports=async({browser,base})=>{
     assert.deepEqual(result.conflicts,[]);
     assert(result.maxPoles>result.minPoles);
     assert(result.estimates>0 && result.counts.slice(0,5).every(n=>n>0));
+    assert(result.wireFallback&&!result.lowMirrorLens,result);
   }finally{await page.close();}
 };

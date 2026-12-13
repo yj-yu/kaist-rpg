@@ -166,7 +166,9 @@ window.KRPG.onBuilt(K => {
       cable.setAttribute("normal",new T.Float32BufferAttribute(normals,3));
       cable.setIndex(indices);cable.computeBoundingSphere();
       const cables=new T.Mesh(cable,new T.MeshStandardMaterial({color:"#25282a",roughness:.72,metalness:.08}));
-      cables.name="district-wires";cables.castShadow=K.renderer.shadowMap.enabled;K.scene.add(cables);
+      // A 12-25 mm cable is below one texel in the 180 m shadow window.
+      // Keep the lit silhouette and skip an unresolved full-network shadow pass.
+      cables.name="district-wires";cables.castShadow=false;K.scene.add(cables);
     }
   }
   // 입간판

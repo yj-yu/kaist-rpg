@@ -28,6 +28,7 @@ module.exports=async({browser,base})=>{
       return {
         tier:k.tier,wireMesh:wire?.isMesh,wireLit:wire?.material?.isMeshStandardMaterial,
         wireNormals:wire?.geometry?.attributes?.normal?.count||0,wireVertices:wire?.geometry?.attributes?.position?.count||0,
+        wireShadow:wire?.castShadow,
         leafLit:k.trees.leaf.material.isMeshStandardMaterial,
         leafKey:k.trees.leaf.material.customProgramCacheKey(),
         reedLit:reed?.material?.isMeshStandardMaterial,reedRoughness:reed?.material?.roughness,
@@ -36,7 +37,8 @@ module.exports=async({browser,base})=>{
       };
     });
     assert.equal(result.tier,"high");
-    assert(result.wireMesh&&result.wireLit&&result.wireNormals===result.wireVertices&&result.wireVertices>1000,result);
+    assert(result.wireMesh&&result.wireLit&&result.wireNormals===result.wireVertices&&
+      result.wireVertices>1000&&result.wireVertices<100000&&!result.wireShadow,result);
     assert(result.leafLit&&result.leafKey==="foliage-transmission-v1",result);
     assert(result.reedLit&&result.reedRoughness===1,result);
     assert(result.lensPhysical&&result.lensClearcoat===1,result);
