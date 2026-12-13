@@ -110,6 +110,7 @@
     ON("popupOpen", e => e.ids, e => `오늘 하루, 내 가게 사장이었다. 손님 ${e.guests}명! 도와준 친구 평생 고마워`, e => `Today I ran my own shop for a day. ${e.guests} guests! Forever grateful to the friend who helped`, "☕"),
     ON("knitGift", e => e.ids, e => e.fav ? "목도리 선물 받음. 직접 뜬 거래. 내가 제일 좋아하는 색으로" : "직접 뜬 목도리 선물 받음. 오늘부터 매일 두름", e => e.fav ? "Got a hand-knit scarf as a gift, in my favorite color" : "Got a hand-knit scarf as a gift. Wearing it every day from now on", "🧣"),
     ON("hotpot", e => e.ids, () => "친구가 역전시장에서 장 봐 와서 기숙사 전골 파티. 냄비 바닥까지 먹음", () => "A friend shopped at the station market and we had a dorm hotpot party. Scraped the pot clean", "🍲"),
+    ON("bugHunt", e => e.step === "done" ? ["hacker"] : null, e => `git log 한 줄: "${e.msg?.[0] || ""}"`, e => `One line from git log: "${e.msg?.[1] || ""}"`, "🐞"),
     ON("cueSheet", e => e.step === "show" ? ["stagehand"] : null, e => e.note ? "오늘 커튼콜에 내 이름이 불렸다. 누가 쪽지 건넸는지 안다" : "오늘 조명실엔 큐 불러 주는 사람이 있었다. 둘이 치는 박수도 크다", e => e.note ? "My name got called at curtain call tonight. I know who passed the note" : "Tonight someone called cues beside me in the booth. Two people clapping is loud too", "🎭"),
     ON("firstPage", e => e.step === "drawn" ? ["sketcher"] : null, () => "새 스케치북 첫 장은 내가 그린 게 아니다. 그래서 더 좋다", () => "The first page of my new sketchbook isn't mine. That's why I love it", "✏️"),
     ON("shelfPhoto", e => e.step === "shelf" ? ["nupcollector"] : null, () => "진열장 개편. 맨 앞자리는 비매품", () => "Shelf rearranged. The front spot is not for sale", "🐾"),

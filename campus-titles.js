@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["bughunt", "u", ["커밋 기록 속 이름", "Name in the Commit Log"], ["해커 선배와 버그 넷 찾기", "Hunt four bugs with the hacker"], "bugHunt", 1],
     ["cuesheet", "u", ["조명실의 목소리", "Voice in the Booth"], ["조명 담당 선배와 토요일 연극 큐 부르기", "Call the cues for Saturday's play with the stagehand"], "cueSheet", 1],
     ["firstpage", "u", ["지우개 없는 화가", "Artist Without an Eraser"], ["스케치하는 선배를 새 스케치북 첫 장에 그리기", "Draw the sketcher on the first page of their new sketchbook"], "firstPage", 1],
     ["shelfphoto", "u", ["비매품", "Not for Sale"], ["수집가 선배 진열장 맨 앞에 내 사진 넣기", "Put your photo at the front of the collector's shelf"], "shelfPhoto", 1],
@@ -400,6 +401,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("bugHunt", e => { if (e?.step === "done") bump("bugHunt"); });
     K.on("cueSheet", e => { if (e?.step === "show") bump("cueSheet"); });
     K.on("firstPage", e => { if (e?.step === "drawn") bump("firstPage"); });
     K.on("shelfPhoto", e => { if (e?.step === "shelf") bump("shelfPhoto"); });

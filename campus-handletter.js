@@ -30,6 +30,7 @@
     invite: ["📨", ["먼저 놀자고 연락해 줘서 늘 고마워.", "Thanks for always being the one to reach out first."]],
     diary: ["📔", ["교환일기에 네가 쓴 글, 몇 번이나 다시 읽었어.", "I reread what you wrote in our exchange diary so many times."]],
     pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
+    bughunt: ["🐞", ["그날 네가 짚은 줄, 아직도 주석으로 고맙다고 적어 놨어.", "The lines you pointed at that night still have a thank-you comment next to them."]],
     cuesheet: ["🎭", ["네가 \"암전!\" 부르던 목소리, 아직도 조명실에서 들리는 것 같아.", "Your voice calling \"Blackout!\" still seems to echo in the booth."]],
     firstpage: ["✏️", ["지우개 없이 그려 준 내 얼굴, 내가 그린 어떤 그림보다 오래 들여다봐.", "The face you drew of me with no eraser: I look at it longer than anything I've drawn."]],
     shelfphoto: ["🖼️", ["손님이 오면 굿즈보다 네 사진부터 자랑해. 다들 그게 제일 희귀하대.", "When guests come I show off your photo before the merch. Everyone says it's the rarest."]],
