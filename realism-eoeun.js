@@ -1602,6 +1602,16 @@
             e.c.face([cover(u,0),cover(u+.018,0),cover(u+.018,1),cover(u,1)],tint,'paint');
           }
           e.quad(...span(a,b),h-.22,h-.19,.955,tint,'paint');
+          // Estimated fabric roll and folding stays under each canopy.
+          // Keep both arms inside the end cheeks, away from the lettering.
+          const shade=(u,y,d)=>e.at(U(u),h+y,d);
+          e.c.face([shade(a,-.22,.95),shade(b,-.22,.95),shade(b,-.22,.872),shade(a,-.22,.872)],'#504440','metal');
+          for(const u of [a+.095,b-.095]){
+            const arm=(v,y,d)=>shade(u+v,y,d);
+            for(const side of [-.018,.018])
+              e.c.face([arm(side,-.45,.03),arm(side,-.39,.03),arm(side,-.111,.929),arm(side,-.171,.929)],'#716961','metal');
+            e.c.face([arm(-.018,-.45,.03),arm(.018,-.45,.03),arm(.018,-.171,.929),arm(-.018,-.171,.929)],'#494441','metal');
+          }
         }
         // Estimated inner rebates, latches and horizontal lower
         // tracks within the two existing bands of upper sliding lights.
@@ -1618,6 +1628,7 @@
           }
         }
         e.sign('SiLab',U(3.73),2.92,.87,.16,{paper:null,ink:'#e2ded1'},.963);
+        e.box(U(.12),2.23,.116,.27,.22,.118,'#b8b5af','metal');
         e.sign('16',U(.12),2.34,.23,.18,{paper:'#243750',ink:'#fafafa'},.13);
         e.sign('싹 쓰 리',U(5.38),3.04,1.16,.22,{paper:'#97593e',ink:'#251e1d'},.06);
         e.sign('솥뚜껑김치삼겹살',U(8.3),3.02,1.82,.16,{paper:null,ink:'#fff6e9'},.966);
@@ -1784,6 +1795,10 @@
         ledge(e,...span(2.78,4.72),.03,.06,.08,'#746d65',true);
         for(const u of [2.76,5.27]){
           // Estimated brass mount and frosted shade beside the cafe door.
+          // Backplate, mounting screws and a dark lower retaining ring.
+          e.quad(...span(u-.082,u+.082),2.821,3.147,.026,'#403831','metal');
+          for(const h of [2.858,3.095])
+            e.quad(...span(u-.008,u+.008),h,h+.016,.066,'#c1b497','metal');
           // Keep the pole, fascia lettering and open drive unobstructed.
           e.box(U(u),2.84,.062,.125,.29,.08,'#594634','metal');
           e.box(U(u),3.025,.24,.045,.047,.21,'#645449','metal');
@@ -1792,6 +1807,7 @@
             e.c.face([rim(i,.107,2.96),rim(i+1,.107,2.96),rim(i+1,.05,3.03),rim(i,.05,3.03)],'#705645','metal');
             e.c.face([rim(i,.065,2.825),rim(i+1,.065,2.825),rim(i+1,.093,2.96),rim(i,.093,2.96)],'#ffdfb0','paint');
             e.c.face([rim(i,.065,2.825),rim(i+1,.065,2.825),P(u,2.785,.2)],'#d5b997','paint');
+            e.c.face([rim(i,.068,2.819),rim(i+1,.068,2.819),rim(i+1,.073,2.849),rim(i,.073,2.849)],'#785e43','metal');
           }
         }
         for(const y of [g.gh,g.gh+g.st]){
