@@ -164,6 +164,7 @@
     ["podcast10", "u", ["동네 방송인", "Local Broadcaster"], ["팟캐스트 10화까지 녹음하기", "Record 10 podcast episodes"], "podcastEp", 10],
     ["plantfull", "u", ["초록 손", "Green Thumb"], ["창가 화분을 새 줄기가 날 때까지 키우기", "Grow your windowsill plant until it sprouts a new stem"], "plantFull", 1],
     ["plantshare", "u", ["화분 나눔꾼", "Cutting Sharer"], ["친구 셋에게 꺾꽂이 나눠 주기", "Give cuttings to three friends"], "plantShare", 3],
+    ["juniorday", "u", ["객석의 선배", "Sunbae in the Audience"], ["후배 셋의 큰날에 꼭 맞는 응원하기", "Cheer three juniors on their big days in just the right way"], "juniorBest", 3],
     ["babyak", "u", ["밥 잘 사 주는 선배", "The Sunbae Who Feeds Us"], ["밥약 후배 셋과 끝까지 친해지기", "Get fully close with three freshmen over meals"], "babyakClose", 3],
     ["siblingtutor", "u", ["집안 과외 선생", "Family Tutor"], ["동생 모의고사 수학 2등급 만들기", "Get your sibling to grade 2 in mock exam math"], "siblingTop", 1],
     ["siblingtour", "u", ["동생 전담 가이드", "Sibling Tour Guide"], ["놀러 온 동생의 하루 코스를 6점 넘게 짜기", "Plan a 6-point day for your visiting sibling"], "siblingBest", 6],
@@ -476,6 +477,7 @@
     K.on("satPass", () => bump("satPass"));
     K.on("ledgerWeek", e => setMax("ledgerStreak", e?.best || 0));
     K.on("balance", e => { if (e?.unanimous) bump("balUnan"); });
+    K.on("juniorDay", e => { if (e?.best) bump("juniorBest"); });
     K.on("babyak", () => setMax("babyakClose", Object.values(K.babyak?.state?.lv || {}).filter(v => v >= 3).length));
     K.on("siblingMock", e => { if (e?.grade <= 2) setMax("siblingTop", 1); });
     K.on("siblingVisit", e => { if (!e?.missed) setMax("siblingBest", e?.score || 0); });
