@@ -111,6 +111,7 @@
     ON("knitGift", e => e.ids, e => e.fav ? "목도리 선물 받음. 직접 뜬 거래. 내가 제일 좋아하는 색으로" : "직접 뜬 목도리 선물 받음. 오늘부터 매일 두름", e => e.fav ? "Got a hand-knit scarf as a gift, in my favorite color" : "Got a hand-knit scarf as a gift. Wearing it every day from now on", "🧣"),
     ON("hotpot", e => e.ids, () => "친구가 역전시장에서 장 봐 와서 기숙사 전골 파티. 냄비 바닥까지 먹음", () => "A friend shopped at the station market and we had a dorm hotpot party. Scraped the pot clean", "🍲"),
     ON("bikeFix", e => e.ids?.length ? e.ids.slice(0, 1) : null, e => "자전거 맡겼더니 증상 한 줄 듣고 바로 고쳐 줌. 수리 동아리 실화냐", e => "Dropped off my bike and they fixed it from one line of symptoms. The repair club is real", "🔧"),
+    ON("matchFriends", e => e.linked ? [e.a] : null, e => "소개받은 친구랑 이야기가 너무 잘 통함. 주선자한테 밥 사야 할 듯", e => "Clicked so well with the friend I just got introduced to. I owe the matchmaker a meal", "🔗");
     ON("stationQuiz", e => e.score >= 4 ? [e.friend] : null, () => "지하철에서 역 맞히기 했는데 졌다. 노선도 외우고 다니는 사람 처음 봄", () => "Played a station guessing game on the subway and lost. Never met someone who memorized the line map", "🚇");
     ON("rootPark", e => e.friend ? [e.friend] : null, () => "뿌리공원에서 내 성씨 비석 찾음. 조상님 생각보다 멋있으셨음", () => "Found my family name stone at Ppuri Park. My ancestors were cooler than I thought", "🌳");
     ON("misread", e => e.ok ? [e.id] : null, () => "혼자 삐져 있었는데 먼저 와 줘서 고마움. 앞으로 말로 할게", () => "I was sulking on my own and they came to me first. Grateful. I'll just say things next time", "🫶");

@@ -154,6 +154,7 @@
     ["citytour", "u", ["대전 해설사 지망생", "Aspiring Daejeon Guide"], ["시티투어 도장 여섯 곳 다 모으기", "Collect all six City Tour stamps"], "tourStamps", 6],
     ["wedding", "u", ["눈치 백단 하객", "Model Wedding Guest"], ["친구 사촌 결혼식에서 옷부터 마지막 한마디까지 다 잘 고르기", "Get everything right at a friend's cousin's wedding, from outfit to the last word"], "weddingPerfect", 1],
     ["nextdoor", "u", ["좋은 이웃", "Good Neighbor"], ["옆방 다온의 곡이 입선하도록 곁에 있어 주기", "Stand by Daon next door until their piece places"], "nextDoorWin", 1],
+    ["matchmaker", "u", ["다리 놓는 사람", "Bridge Builder"], ["서로 모르던 친구 셋을 이어 주기", "Introduce three pairs of friends who hit it off"], "matchLinks", 3],
     ["routeguru", "u", ["걸어 다니는 노선도", "Walking Route Map"], ["친구에게 딱 맞는 교통수단 열 번 알려 주기", "Tell friends the right way to travel ten times"], "routeOk", 10],
     ["metroace", "u", ["1호선 박사", "Line 1 Expert"], ["다음 역 맞히기로 1호선 역 스무 곳 외우기", "Learn 20 Line 1 stations in the next-station quiz"], "stationLearned", 20],
     ["rootpark", "u", ["뿌리 찾는 사람", "Root Seeker"], ["뿌리공원에서 친구 셋과 성씨 비석 찾기", "Find surname stones with three friends at Ppuri Park"], "rootFriends", 3],
@@ -464,6 +465,7 @@
     K.on("satPass", () => bump("satPass"));
     K.on("ledgerWeek", e => setMax("ledgerStreak", e?.best || 0));
     K.on("balance", e => { if (e?.unanimous) bump("balUnan"); });
+    K.on("matchFriends", e => { if (e?.linked) bump("matchLinks"); });
     K.on("routeAdvice", e => { if (e?.ok) bump("routeOk"); });
     K.on("stationQuiz", e => { if (e?.learned) setMax("stationLearned", e.learned); });
     K.on("rootPark", e => { if (e?.friend) setMax("rootFriends", Object.keys(K.rootPark?.state?.with || {}).length); });

@@ -56,9 +56,10 @@
       ["ledger", "📒", ["가계부", "Budget"], () => K.ledger?.open?.()],
       ["balance", "🆚", ["밸런스 게임", "Would you rather"], () => K.balance?.open?.()],
       ["podcast", "🎙️", ["팟캐스트", "Podcast"], () => K.podcast?.open?.()],
+      ["match", "🔗", ["친구 이어 주기", "Introduce friends"], () => K.matchFriends?.open?.()],
       ["idcard", "🪪", ["학생증 찾기", "Lost ID"], () => K.lostCard?.open?.()]
     ].filter(a => {
-      const need = { map: K.gwanakUI?.openMap, bus: K.transit, city: K.cityHub, today: K.todayPick, weather: K.weather, feed: K.friendFeed, fnote: K.friendNote, hoods: K.hoods, diary: K.diary, vote: K.weekendVote, tweek: K.transitWeek, hletter: K.handLetter, flog: K.friendLog, storymap: K.storyMap, bphoto: K.busPhoto, capsule: K.timeCapsule, ledger: K.ledger, balance: K.balance, podcast: K.podcast, idcard: K.lostCard?.state?.step === "lost" ? K.lostCard : null, meetplan: K.meetPlan, homebus: K.homecoming, paper: K.rollingPaper, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
+      const need = { map: K.gwanakUI?.openMap, bus: K.transit, city: K.cityHub, today: K.todayPick, weather: K.weather, feed: K.friendFeed, fnote: K.friendNote, hoods: K.hoods, diary: K.diary, vote: K.weekendVote, tweek: K.transitWeek, hletter: K.handLetter, flog: K.friendLog, storymap: K.storyMap, bphoto: K.busPhoto, capsule: K.timeCapsule, ledger: K.ledger, balance: K.balance, podcast: K.podcast, match: K.matchFriends, idcard: K.lostCard?.state?.step === "lost" ? K.lostCard : null, meetplan: K.meetPlan, homebus: K.homecoming, paper: K.rollingPaper, texts: K.texts, clubs: K.clubs, roommate: K.roommate, planner: K.planner, mybday: K.myBirthday, gather: K.gathering, cards: K.cards, market: K.secondhand, album: K.scrapbook, chat: K.regulars, bonds: K.bonds, town: K.townfolk, board: K.board, life: K.life, bag: K.bag, skills: K.skills, journal: K.journal, people: K.specials?.book, story: K.mainstory, search: K.search, tour: K.tours, views: K.views, taxi: K.taxi, trips: K.trips }[a[0]];
       return !!need;
     });
     const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
@@ -102,7 +103,7 @@
     // 앱 묶음 탭: 전체, 친구, 시내, 나. 단추는 모두 두고 탭에 없는 것만 숨긴다(시험이 data-app으로 누름).
     const TABS = [["all", ["전체", "All"]], ["friends", ["친구", "Friends"]], ["city", ["시내", "City"]], ["me", ["나", "Me"]]];
     const GROUP = {
-      friends: "balance podcast meetplan feed fnote paper chat bonds diary flog hletter vote people texts roommate gather mybday",
+      friends: "balance podcast match meetplan feed fnote paper chat bonds diary flog hletter vote people texts roommate gather mybday",
       city: "homebus map bus city storymap bphoto tweek town hoods tour views taxi trips market weather"
     };
     const groupOf = id => Object.keys(GROUP).find(g => GROUP[g].split(" ").includes(id)) || "me";
