@@ -326,6 +326,11 @@ float rdN(vec2 p) {
   }
   diffuseColor.rgb = c;
 }`);
+      K.citySurfaces?.finish(shader,{
+        road:"1.-step(.5,vSurf)",
+        stone:"(step(.5,vSurf)-step(2.5,vSurf)+step(5.5,vSurf)-step(6.5,vSurf))",
+        contact:true,water:true
+      });
     };
     materials.set(K, m);
     return m;

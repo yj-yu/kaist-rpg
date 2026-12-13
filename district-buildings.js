@@ -267,6 +267,7 @@ window.KaistDistrictBuildings = function(K) {
         outgoingLight=mix(outgoingLight,vec3(1.,.74,.42)*(.55+.45*dot(inkSoft,vec3(.33))),glass*lit*shopNight);
       }
       #include <opaque_fragment>`);
+    K.citySurfaces?.finish(s,{stone:"(streetMode==1.?.27:0.)",glass:"(streetMode>1.5&&streetMode<3.5)?.70:0."});
   };
   function buf(){return {pos:[],uv:[],rgb:[],tile:[],index:[]};}
   function chunk(x,z){

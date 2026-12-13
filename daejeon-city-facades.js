@@ -17,6 +17,7 @@
         for (let j=y; j<y+h; j++) for (let i=x; i<x+w; i++) {
           const at = ((row*tile+j)*tile+i)*4;
           pixels[at]=rgb[0]; pixels[at+1]=rgb[1]; pixels[at+2]=rgb[2];
+          pixels[at+3]=(rgb===glass || rgb===sky)?0:255;
         }
       }
       function windowBay(x,y,w,h) {
@@ -50,7 +51,7 @@
     return texture;
   }
 
-  function attach(T,geometry,walls) {
+  function attach(T,geometry,walls,roadStart=0,roadEnd=0) {
     const pos=geometry.getAttribute("position");
     // Signed fixed point packs three values into 6 bytes per vertex, near tiles only.
     const data=new Int16Array(pos.count*3);
@@ -72,11 +73,15 @@
         }
       }
     }
+    // Negative style marks only road ribbons. Roofs and bridge markings stay unclassified.
+    for(let i=roadStart;i<roadEnd;i++)data[3*i+2]=-1;
     geometry.setAttribute("cityFacade",new T.BufferAttribute(data,3));
   }
 
-  function create(T,baseMaterial) {
-    const texture=atlas(T), material=baseMaterial.clone();
+  function create(T,baseMaterial,K) {
+    const texture=atlas(T);
+    const pbr=K?.citySurfaces && K.tier!=="low";
+    const material=pbr ? new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88}) : baseMaterial.clone();
     material.onBeforeCompile=shader=>{
       shader.uniforms.cityWindowAtlas={value:texture};
       shader.vertexShader=shader.vertexShader.replace("#include <common>",
@@ -86,14 +91,32 @@
       shader.fragmentShader=shader.fragmentShader.replace("#include <common>",
         "#include <common>\nuniform sampler2D cityWindowAtlas;\nvarying vec4 vCityFacade;")
         .replace("#include <color_fragment>", `#include <color_fragment>
+          // Use continuous gradients, not the jump from one atlas row to the next.
+          vec2 fullUV=vCityFacade.xy*vec2(.9375,-.9375/16.);
+          vec2 gx=dFdx(fullUV),gy=dFdy(fullUV);
+          float pane=0.;
           if (vCityFacade.z>0.5 && vCityFacade.y>=0.0 && vCityFacade.w<110.0) {
             vec2 bay=fract(vCityFacade.xy);
             float row=(floor(vCityFacade.z+0.5)-1.0)*2.0+step(1.0,vCityFacade.y);
             if (row==2.0 && mod(floor(vCityFacade.x),3.0)>0.5) row=10.0;
             vec2 uv=vec2((bay.x*30.0+1.0)/32.0, (row+(1.0-bay.y)*0.9375+0.03125)/16.0);
-            vec3 ink=texture2D(cityWindowAtlas,uv).rgb;
+            vec4 pixel=textureGrad(cityWindowAtlas,uv,gx,gy);
+            vec3 ink=pixel.rgb;
+            ${pbr?`
+            pane=(1.-pixel.a)*(1.-smoothstep(60.,98.,vCityFacade.w));
+            vec2 cell=floor(vCityFacade.xy);
+            float blind=fract(sin(dot(cell,vec2(12.9898,78.233)))*4235.);
+            float reveal=smoothstep(.02,.19,min(bay.x,1.-bay.x))*smoothstep(.03,.25,1.-bay.y);
+            vec3 tint=mix(vec3(.25,.43,.58),vec3(.74,.80,.81),blind*blind);
+            ink=mix(ink,ink*tint*(.53+.42*reveal),pane);
+            ink*=.8+.2*smoothstep(.0,.52,vCityFacade.y);`:""}
             diffuseColor.rgb*=mix(ink,vec3(1.0),smoothstep(65.0,110.0,vCityFacade.w));
           }`);
+      K?.citySurfaces?.finish(shader,{
+        road:"1.-step(-.5,vCityFacade.z)",
+        stone:"step(.5,vCityFacade.z)*(1.-pane)",
+        glass:"pane",contact:"djRoadMask",water:true
+      });
     };
     return {material, dispose(){material.dispose();texture.dispose();}};
   }

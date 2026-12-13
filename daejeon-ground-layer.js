@@ -124,6 +124,11 @@
           }
           diffuseColor.rgb=c;
         }`).replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nif(vGk>3.5&&vGk<4.5)roughnessFactor=.62;");
+      K.citySurfaces?.finish(sh,{
+        road:"1.-step(.5,abs(vGk-1.))",
+        stone:"(1.-vLawn)*(1.-step(.5,min(abs(vGk-2.),abs(vGk-8.))))",
+        contact:true,water:true
+      });
     };
     return mat;
   }

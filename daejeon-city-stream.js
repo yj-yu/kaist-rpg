@@ -107,6 +107,7 @@
         vertex(p[i][0],top,p[i][1],roof);vertex(p[k][0],top,p[k][1],roof);vertex(p[j][0],top,p[j][1],roof);
       }
     }
+    const roadStart=positions.length/3;
     for(const road of chunk.r){
       if(!roadVisible(road,fine) || (deck && deck.ids.has(road.id)))continue;
       const half=road.tags.width/2;
@@ -161,6 +162,7 @@
         }
       }
     }
+    const roadEnd=positions.length/3;
     if(deck){
       for(const value of deck.positions)positions.push(value);
       for(const value of deck.colors)colors.push(value);
@@ -168,11 +170,12 @@
     const geo=new T.BufferGeometry();
     geo.setAttribute("position",new T.Float32BufferAttribute(positions,3));
     geo.setAttribute("color",new T.Float32BufferAttribute(colors,3));
-    if(walls)facades.attach(T,geo,walls);
+    if(walls)facades.attach(T,geo,walls,roadStart,roadEnd);
     geo.computeVertexNormals();
     const mesh=new T.Mesh(geo,material);
     if (reviewed.length) mesh.add(window.KaistDaejeonBuildings(K,reviewed,heightAt,false).mesh);
     mesh.visible=positions.length>0 || reviewed.length>0;
+    mesh.castShadow=fine && K.tier==="high" && chunk.b.length>0;
     mesh.receiveShadow=true;
     return mesh;
   }
@@ -208,7 +211,12 @@
     const radius=K.tier==="low"?1:2, concurrent=2;
     const group=new K.T.Group();group.name="daejeon-city-stream";K.scene.add(group);
     const material=new K.T.MeshLambertMaterial({vertexColors:true,side:K.T.DoubleSide});
-    const near=facades?.create(K.T,material);
+    const near=facades?.create(K.T,material,K);
+    const jointMaterial=K.citySurfaces && K.tier!=="low"
+      ? new K.T.MeshStandardMaterial({vertexColors:true,side:K.T.DoubleSide,roughness:.9}) : material;
+    if(jointMaterial!==material){
+      jointMaterial.onBeforeCompile=s=>K.citySurfaces.finish(s,{road:"1.",contact:true,water:true});
+    }
     const resident=new Map(),loading=new Map(),errors=new Map(),cells=new Map();
     const waiters=[];
     let desired=new Map(),lastX=NaN,lastZ=NaN,lastCell,stopped=false,building=false;
@@ -377,7 +385,8 @@
           const since=performance.now();
           clearJoins();
           try{
-            joins=roadJoins(K.T,resident.values(),heightAt,mask,material,terrain);
+            joins=roadJoins(K.T,resident.values(),heightAt,mask,jointMaterial,terrain);
+            K.citySurfaces?.invalidate();
             if(joins)group.add(joins);
           }catch(err){console.warn("City road joins",err);}
           joinBuildMs=performance.now()-since;joinsDirty=false;
@@ -445,6 +454,16 @@
         for(const b of cells.get(cellKey(x,z))||[])if(contains(b.p,x,z))return b;
         return null;
       },
+      forNearbyBuildings(x,z,record){
+        for(const tile of resident.values()){
+          if(tile.lod!=="near")continue;
+          for(const {p,h,holes} of tile.chunk.b){
+            if(!p.length || Math.abs(p[0][0]-x)>230 || Math.abs(p[0][1]-z)>230)continue;
+            const base=Math.max(...p.map(point=>heightAt(...point)));
+            record(p,holes,base,base+h);
+          }
+        }
+      },
       get stats(){
         return {resident:resident.size,loading:loading.size,near:[...resident.values()].filter(t=>t.lod==="near").length,
           geometry:group.children.length,joinBuildMs,junctionTriangles:joins?joins.geometry.getAttribute("position").count/3:0,downloads,builds,releases,failed:errors.size,limit:(radius*2+1)**2};
@@ -454,6 +473,8 @@
         stopped=true;desired.clear();errors.clear();
         for(const c of loading.values())c.abort();
         for(const [id,tile] of resident)release(id,tile);
+        if(jointMaterial!==material)jointMaterial.dispose();
+        K.citySurfaces?.invalidate();
         clearJoins();K.scene.remove(group);near?.dispose();material.dispose();signalIdle();
       }
     };
