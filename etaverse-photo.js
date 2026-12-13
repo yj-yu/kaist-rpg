@@ -31,7 +31,13 @@ function controls(shot,school,place){const box=el("div");box.className="etav-pho
  const row=el("div");row.className="etav-photo-row";row.append(go,a);
  box.append(note,fields,msg,row);return box;}
 function mount(panel,canvas,school,place){try{const shot=prepare(canvas);const actions=panel.querySelector(".acts");const box=controls(shot,school,place);if(actions)panel.insertBefore(box,actions);else panel.append(box);}catch(e){const p=el("p",failure(e));panel.append(p);}}
-function open(renderer,scene,camera,school,place){if(!renderer||!scene||!camera)return;let shot;try{renderer.render(scene,camera);shot=prepare(renderer.domElement);}catch(e){return;}
+function open(renderer,scene,camera,school,place){if(!renderer||!scene||!camera)return;let shot;
+ try{
+   const world=window.KRPG;
+   if(world?.renderer===renderer && world.scene===scene && world.renderWorld)world.renderWorld(camera);
+   else renderer.render(scene,camera);
+   shot=prepare(renderer.domElement);
+ }catch(e){return;}
  let d=document.getElementById("etav-photo-dialog");if(!d){d=el("dialog");d.id="etav-photo-dialog";document.body.append(d);d.addEventListener("keydown",e=>{if(e.key!=="Escape")e.stopPropagation();});}if(d.open)return;
  const h=el("h2",L("캠퍼스 사진","Campus photo")),im=el("img");im.src=shot.img;im.alt=L("방금 촬영한 게임 화면","Your game capture");
  const dl=el("a",L("내려받기","Download"));dl.href=shot.img;dl.download=school+"-"+Date.now()+".jpg";

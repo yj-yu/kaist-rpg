@@ -60,16 +60,16 @@
         if(min(sideGrain,grain)<.61*closeLeaf)discard;
         grain+=closeLeaf*(sideGrain-.72)*.92;`}
         diffuseColor.rgb*=clamp(1.+(grain-.72)*1.72+(patchiness-.72)*.52,.48,1.46);
-        vec2 locationXZ=foliagePosition.xz;
-        if(locationXZ.x< -160. && locationXZ.x> -1520. && locationXZ.y>350. && locationXZ.y<1130.){
+        if(length(vViewPosition)<130.){
           float sunlight=smoothstep(.45,.9,patchiness*.6+grain*.4);
-          diffuseColor.rgb*=mix(vec3(.43,.62,.63),vec3(1.22,1.17,.92),sunlight);
+          diffuseColor.rgb*=mix(mix(vec3(.43,.62,.63),vec3(1.22,1.17,.92),sunlight),vec3(1.),
+                                 smoothstep(75.,130.,length(vViewPosition)));
         }`
         );
     };
     return material;
   }
-  // Irregular outer twigs for the mapped crowns by the two shopping streets.
+  // Irregular outer twigs for the mapped trees, city roads and window boxes.
   // One cutout texture and geometry are shared by all high-quality sectors.
   const crownsByEngine=new WeakMap();
   window.KaistCrownTwigs = T=>{
@@ -106,8 +106,24 @@
     const material=new T.MeshLambertMaterial({map,side:T.DoubleSide,vertexColors:true,alphaTest:.40});
     // The two sides of the same twig receive the same radial crown lighting.
     material.onBeforeCompile=shader=>{
+      // Thin-sheet transport adapted from norio's Tokyo Platform src/foliage.ts.
+      // MIT notice in TOKYO-PLATFORM-LICENSE.txt. Keep stems opaque to backlight.
       shader.fragmentShader=shader.fragmentShader.replace("#include <normal_fragment_begin>",
-        "#include <normal_fragment_begin>\nnormal*=faceDirection;");
+        "#include <normal_fragment_begin>\nnormal*=faceDirection;")
+        .replace("#include <lights_fragment_end>",`#include <lights_fragment_end>
+        #if NUM_DIR_LIGHTS > 0 && defined(USE_MAP)
+          float leaf=smoothstep(-.005,.04,sampledDiffuseColor.g-sampledDiffuseColor.r);
+          float thickness=1.04-.51*smoothstep(.04,.45,sampledDiffuseColor.g)+4.*(1.-leaf);
+          vec3 pigment=clamp(diffuseColor.rgb,0.,1.);
+          vec3 depth=vec3(.82,.73,1.95)*thickness;
+          vec3 transmission=mix(pigment,sqrt(pigment),.54)*exp(-depth);
+          float back=-dot(geometryNormal,directLight.direction);
+          float alignment=-dot(geometryViewDir,directLight.direction);
+          float phase=.7296*pow(max(.01,1.2704-1.04*alignment),-1.5);
+          float wrap=max(0.,(back+.24)/1.24);
+          vec3 filtered=transmission*exp(-depth*.42*(1.-abs(back)));
+          reflectedLight.directDiffuse+=RECIPROCAL_PI*directLight.color*filtered*wrap*(.55+.28*phase);
+        #endif`);
     };
     const positions=[],uv=[],colors=[],indices=[],normals=[];
     // Fan cards out over a sphere. Rotate each card around its own radial
@@ -315,7 +331,8 @@
         leaf.setColorAt(i, hues[Math.floor(r * hues.length)]);
         points.push([x, z, height / 6.4, r]);
       }
-      if (K.tier==="high" && K.D.districtStarts) {
+      // Standalone district previews may omit the camera-local detail layer.
+      if (K.tier==="high" && K.D.districtStarts && !K.citySurfaces?.details) {
         const nearby=[];
         sector.forEach(([x,z],i)=>{
           if(x>=-1520 && x<=-160 && z>=350 && z<=1130)nearby.push(i+offset);

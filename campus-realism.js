@@ -204,6 +204,11 @@
       shader.fragmentShader="uniform sampler2D campusReflection; uniform vec3 campusProbe;\n"+shader.fragmentShader;
     }
     shader.uniforms.campusSky = {value:sky};
+    const trace=window.KRPG?.citySurfaces?.probeSource?.uniforms.djTrace;
+    if(trace){
+      shader.uniforms.campusTrace=trace;
+      shader.fragmentShader="uniform float campusTrace;\n"+shader.fragmentShader;
+    }
     shader.fragmentShader = "uniform vec3 campusSky;\n" + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `float glassCoverage = ${coverage};
       if (glassCoverage > 0.) {
@@ -228,7 +233,10 @@
         float reflectance = .22 + .58*grazing*grazing*grazing;
         outgoingLight = mix(outgoingLight,environment,glassCoverage*reflectance);
       }
-      #include <opaque_fragment>`);
+      #include <opaque_fragment>
+      ${trace?`#ifdef OPAQUE
+        if(campusTrace>.5)gl_FragColor.a=1.-.34*glassCoverage;
+      #endif`:""}`);
   }
   // Shared scan channels are brick luminance, mortar coverage and granite grain.
   // Keep the procedural finish while the optional close-up map is in flight.

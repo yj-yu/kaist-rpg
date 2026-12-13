@@ -54,7 +54,7 @@
     function batch(name,geometry,material,capacity,cast=true) {
       const m=new T.InstancedMesh(geometry,material,capacity);
       m.name="daejeon-"+name;
-      m.count=0;m.frustumCulled=false;
+      m.count=0;
       m.instanceMatrix.setUsage(T.DynamicDrawUsage);
       m.castShadow=cast && high;m.receiveShadow=true;
       group.add(m);batches.push(m);
@@ -64,12 +64,24 @@
     const boxes=batch("relief",new T.BoxGeometry(),enamel,high?6000:1750);
     const pipes=batch("hardware",new T.CylinderGeometry(.5,.5,1,8),enamel,high?720:240);
     const fans=batch("fans",new T.PlaneGeometry(),grille(T),high?160:48,false);
+    const kit=clutter && window.KaistCityHardware(T);
+    const units=kit && batch("condensers",kit.condenser,kit.material,high?52:14);
+    const canopies=kit && batch("canopies",kit.canopy,kit.material,high?40:12);
+    const rails=kit && batch("rails",kit.barrier,kit.material,high?110:30);
+    const fixtures=new WeakMap();
+    function mount(building,type,where,ux,uz,width) {
+      if(!kit)return;
+      if(!fixtures.has(building))fixtures.set(building,[]);
+      fixtures.get(building).push({type,where,ux,uz,width});
+    }
     const twigs=green && window.KaistCrownTwigs?.(T);
     const crowns=twigs && batch("greenery",twigs.geometry,twigs.material,high?135:48,false);
+    const leaves=high && twigs && batch("terrain-twigs",twigs.geometry,twigs.material,225,false);
     const core=green && batch("shrub-core",new T.IcosahedronGeometry(1,1),
       new T.MeshLambertMaterial(),high?135:48);
     const stats={};
     let x,z,layouts;
+    const close=(a,b,c)=>Math.hypot(x-a,(K.player?.pos.y||0)+1.65-b,z-c)<(high?42:23);
     // Local +Z is the outside normal. Local +X runs opposite the outline.
     function put(mesh,X,Y,Z,ux,uz,w,h,d,tint) {
       if(!mesh || mesh.count>=mesh.instanceMatrix.count || !(w>0 && h>0 && d>0))return;
@@ -80,7 +92,8 @@
     function reset(px,pz) {
       x=px;z=pz;faces.length=contacts.length=0;
       for(const m of batches)m.count=0;
-      Object.assign(stats,{walls:0,units:0,awnings:0,planters:0,streetTrees:0,lamps:0});
+      Object.assign(stats,{walls:0,units:0,awnings:0,planters:0,streetTrees:0,lamps:0,
+        detailedUnits:0,detailedAwnings:0,rails:0});
     }
     function consider(f) {
       const {e,eg,eG,eU,floors,bays}=f;
@@ -90,6 +103,15 @@
       if(front>=-32 && distance<range)faces.push({...f,along,distance,priority:distance+(front<0?24:0)});
     }
     function collect(b,base,top) {
+      // District survey coordinates keep their original elevation and bay alignment.
+      for(const f of fixtures.get(b.b)||[]){
+        const [a,y,c]=f.where;
+        if(!close(a,y,c))continue;
+        if(f.type==="ac"){
+          put(units,a,y,c,f.ux,f.uz,.92,.93,.95,0xffffff);
+          stats.units++;
+        }else put(rails,a,y,c,f.ux,f.uz,f.width,1,1,0xffffff);
+      }
       if(b.detailFaces){
         for(const face of b.detailFaces)consider(face);
         return;
@@ -148,10 +170,14 @@
           piece(mid,y,.102,pitch,.105,.22,dark);
           if(clutter && fine && y>eg+2.39 && (r>>>8)%5<2){
             const tint=cloth[(seed>>>4)%cloth.length];
-            piece(mid,y-.075,.51,pitch-.08,.095,1.04,tint);
-            piece(mid,y-.18,1.01,pitch-.08,.17,.055,tint);
-            piece(mid,y-.251,1.044,pitch-.08,.025,.012,0xe0d6b9);
-            for(const side of [-1,1])piece(mid+side*pitch*.39,y-.147,.48,.048,.06,.86,dark);
+            if(canopies.count<canopies.instanceMatrix.count && close(X(mid,0),y,Z(mid,0))){
+              piece(mid,y,.02,pitch-.08,1,1,tint,canopies);
+            }else{
+              piece(mid,y-.075,.51,pitch-.08,.095,1.04,tint);
+              piece(mid,y-.18,1.01,pitch-.08,.17,.055,tint);
+              piece(mid,y-.251,1.044,pitch-.08,.025,.012,0xe0d6b9);
+              for(const side of [-1,1])piece(mid+side*pitch*.39,y-.147,.48,.048,.06,.86,dark);
+            }
             stats.awnings++;
           }
           if(green && clutter && fine && (r>>>12)%4===0 && pitch>2.4){
@@ -179,24 +205,35 @@
             [[17,k?26:34,style==="shop"?94:68,k?60:56]];
           if(!panes)continue;
           const edge=continuous || tall;
+          const room=style==="housing" || style==="apartment" ||
+            cell===C.villaWin || cell===C.aptFront || cell===C.aptFrontOld;
+          const bare=!e.signLevels?.has(k) && !f.signed?.has(k+1);
+          const unit=clutter && fine && !edge && k && k<6 && h>=2.55 && (r+13*k)%7===0 && bare;
           for(const [a,b,w,l] of panes){
             const m=s+pitch*(a+w*.5)/128,span=pitch*w/128;
             const head=y+h*(1-b/128),sill=y+h*(1-(b+l)/128);
             piece(m,sill-.038,.092,span+(continuous?0:.13),.084,.21,trim);
             if(!fine)continue;
+            if(clutter && room && k && bare && !unit && span>1.2 && span<4.7 &&
+                (seed%3 || style==="apartment") && close(X(m,0),sill,Z(m,0))){
+              piece(m,sill-.04,.035,span+.07,1,1,0xffffff,rails);
+            }
             piece(m,head-.008,.067,span+(continuous?0:.1),.07,.16,edge?alloy:trim);
             if(k<5 || edge){
               piece(m-span/2+.019,(head+sill)/2,.05,.062,head-sill,.113,edge?dark:trim);
               if(!continuous)piece(m+span/2-.019,(head+sill)/2,.05,.062,head-sill,.113,trim);
             }
           }
-          if(clutter && fine && !edge && k && k<6 && h>=2.55 && (r+13*k)%7===0 &&
-              !e.signLevels?.has(k) && !f.signed?.has(k+1)){
+          if(unit){
             const m=s+pitch*.69;
-            piece(m,y+.065,.23,1.01,.067,.48,dark);
-            piece(m,y+.403,.235,.91,.60,.375,pale);
-            piece(m+.116,y+.403,.427,.515,.515,1,0xffffff,fans);
-            for(let row=0;row<5;row++)piece(m-.303,y+.30+row*.051,.427,.155,.018,.014,alloy);
+            if(units.count<units.instanceMatrix.count && close(X(m,0),y,Z(m,0))){
+              piece(m,y,.005,1,1,1,0xffffff,units);
+            }else{
+              piece(m,y+.065,.23,1.01,.067,.48,dark);
+              piece(m,y+.403,.235,.91,.60,.375,pale);
+              piece(m+.116,y+.403,.427,.515,.515,1,0xffffff,fans);
+              for(let row=0;row<5;row++)piece(m-.303,y+.30+row*.051,.427,.155,.018,.014,alloy);
+            }
             stats.units++;
           }
         }
@@ -291,6 +328,22 @@
     }
     function flush(ctx) {
       const C=window.KaistDaejeonBuildingKit.CELL;
+      // Select the nearest mapped canopies across sector boundaries. Never draw
+      // all the high-detail branches in an entire 240 m square for one tree.
+      if(leaves && K.trees?.leaf){
+        const {points,leaf}=K.trees,candidates=[];
+        for(let i=0;i<points.length;i++){
+          const [a,b]=points[i],d=(a-x)**2+(b-z)**2;
+          if(d<range*range)candidates.push({i,d});
+        }
+        candidates.sort((a,b)=>a.d-b.d);
+        for(const {i} of candidates){
+          if(leaves.count>=leaves.instanceMatrix.count)break;
+          leaf.getMatrixAt(i,matrix);leaves.setMatrixAt(leaves.count,matrix);
+          leaf.getColorAt(i,color);leaves.setColorAt(leaves.count++,color.multiplyScalar(1.6));
+        }
+      }
+      stats.canopies=leaves?.count||0;
       if(C.shopPair!==undefined)layouts ||= windows(C);
       if(K.cityWalk?.stream.forNearbyStreets)streets(K.cityWalk);
       faces.sort((a,b)=>a.priority-b.priority||a.seed-b.seed);
@@ -300,13 +353,17 @@
       }
       // Red is ground visibility. Draw before the plan records roof heights.
       if(ctx)contactStamps(ctx);
+      stats.detailedUnits=units?.count||0;
+      stats.detailedAwnings=canopies?.count||0;
+      stats.rails=rails?.count||0;
       for(const m of batches){
         m.visible=m.count>0;
         if(m.visible){
+          m.computeBoundingSphere();
           m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true;
         }
       }
     }
-    return {reset,collect,flush,stats};
+    return {reset,collect,flush,stats,mount};
   };
 })();

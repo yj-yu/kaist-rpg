@@ -64,7 +64,7 @@ module.exports=async({browser,base,out})=>{
         for(let x=edge-1;x<target;x+=.1){
           if(!city.blocked(x,z) && city.stream.buildingAt(x+.1,z)?.id===b.id && !city.blocked(x-1,z) && K.player.enterCity(x-1,z)){
             K.player.cam.yaw=0;
-            return {id:b.id,z,boundary:x+.05,start:x-1};
+            return {id:b.id,z,boundary:x+.05,start:x-1,outline:b.p};
           }
         }
       }
@@ -79,7 +79,16 @@ module.exports=async({browser,base,out})=>{
       return {x:p.x,z:p.z,inside:K.cityWalk.blocked(p.x,p.z),saved:JSON.parse(localStorage.getItem("kaist.pos")),
         calls:K.renderer.info.render.calls,triangles:K.renderer.info.render.triangles};
     });
-    assert.equal(blocked.inside,false);assert.ok(Math.abs(blocked.z-wall.z)<.08);
+    assert.equal(blocked.inside,false);
+    // This approach meets a slanted wall. Check the actual body clearance after
+    // sliding into its corner, including when the centre is outside both walls.
+    const clearance=Math.min(...wall.outline.map(([x,z],i,p)=>{
+      const [a,b]=p[(i+1)%p.length],dx=a-x,dz=b-z;
+      const t=Math.max(0,Math.min(1,((blocked.x-x)*dx+(blocked.z-z)*dz)/(dx*dx+dz*dz||1)));
+      return Math.hypot(blocked.x-x-dx*t,blocked.z-z-dz*t);
+    }));
+    assert.ok(Math.abs(clearance-.248)<.008,JSON.stringify({clearance,blocked}));
+    assert.ok(Math.abs(blocked.z-wall.z)<.5);
     assert.ok(Math.abs(blocked.x-wall.boundary)<.26,JSON.stringify({blocked,wall}));
     assert.deepEqual(place(blocked.saved),saved);
     // Exercise the source road across a 500 m boundary with the real player hooks.

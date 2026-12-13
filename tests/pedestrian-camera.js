@@ -83,7 +83,13 @@ module.exports = async ({browser,base}) => {
     await touch("touchEnd",[]);
     assert.ok((await state()).up>.50,"a one-finger drag looks up");
 
-    await page.keyboard.down("w"); await page.evaluate(()=>stepCamera(90)); await page.keyboard.up("w");
+    const beforeWalk=await state();
+    await page.keyboard.down("w"); await page.evaluate(()=>stepCamera(60));
+    const walking=await state();
+    const travel=Math.hypot(...walking.player.map((v,i)=>v-beforeWalk.player[i]));
+    assert.ok(travel>1.3 && travel<1.85,"first-person acceleration reaches walking pace");
+    // At 1.69 m/s the back wall three metres away takes about two seconds to reach.
+    await page.evaluate(()=>stepCamera(105)); await page.keyboard.up("w");
     const door=await state();
     assert.ok(!door.blocked && Math.hypot(door.eye[0]-door.player[0],door.eye[1]-door.player[1])>.15,
       "near plane is held clear when walking into the alcove wall");

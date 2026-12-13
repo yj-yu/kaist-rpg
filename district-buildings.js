@@ -671,6 +671,7 @@ window.KaistDistrictBuildings = function(K) {
           for(const x of [center-.3,center+.3])trim(x-.035,x+.035,y-.36,y-.28,.015,.34,"#838a87");
           returns(center-.42,center+.42,y-.28,y+.28,.055,.39,"#b7b6ae");
           face(center-.42,center+.42,y-.28,y+.28,.39,faces.condenser,"#e5e0d6");
+          K.citySurfaces?.details?.mount(b,"ac",at(center,y-.36,.016),tx,tz);
         }
         if(survey.rounded){
           const [lo,hi,col]=survey.rounded;
@@ -719,6 +720,10 @@ window.KaistDistrictBuildings = function(K) {
           const y=ground+height*f/floors;
           quad(bucket,at(0,y,.04),at(len,y,.04),at(len,y,.32),at(0,y,.32),faces.plain,"#e1e1d4");
           face(0,len,y-.13,y,.32,faces.plain,"#d3d5c9");
+          if(f<floors && f<=9 && K.citySurfaces?.details){
+            const span=len/bays;
+            for(let j=0;j<bays;j++)K.citySurfaces.details.mount(b,"rail",at(span*(j+.5),y,.018),tx,tz,span-.04);
+          }
         }
       }
       if(hanbit && end){

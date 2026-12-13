@@ -75,6 +75,9 @@ window.KaistDistrictDaylight=function(K){
         void main(){
           direction=position;
           gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;
+          #ifdef USE_REVERSED_DEPTH_BUFFER
+            gl_Position.z=0.;
+          #endif
         }`,
       fragmentShader:`
         varying vec3 direction;

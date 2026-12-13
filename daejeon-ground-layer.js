@@ -127,7 +127,7 @@
       K.citySurfaces?.finish(sh,{
         road:"1.-step(.5,abs(vGk-1.))",
         stone:"(1.-vLawn)*(1.-step(.5,min(abs(vGk-2.),abs(vGk-8.))))",
-        contact:true,water:true
+        contact:true,water:true,river:"1.-step(.5,abs(vGk-4.))"
       });
     };
     return mat;

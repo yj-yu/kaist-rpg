@@ -4,7 +4,7 @@ KAIST 대전 본원 3D 오픈월드 RPG. 관악 RPG(yj-yu/gwanak-rpg, 서울대)
 
 ## 지금 상태
 - 공개 주소: https://yj-yu.github.io/kaist-rpg/ (main push → `.github/workflows/pages.yml` 배포)
-- three.js r160 UMD(`three.min.js`), 빌드 도구 없음, 모듈은 `<script>`로 붙는 순수 JS.
+- Three.js r187(`three.min.js`), 게임은 빌드 없이 `<script>`로 실행한다. [렌더러와 이동 코드](docs/realism/daejeon-engine.md)에 라이브러리 재생성 방법이 있다.
 - 들어 있는 것: 지형(고도 161x161), 바닥 그림(OSM 면, 길), 건물 675채(캠퍼스 안 171, 번호 97), 나무 InstancedMesh, 걷기/달리기/충돌, 3인칭 카메라, 휴대폰 막대, 건물 카드(E), 경험치와 레벨, 칭호, 탐험 퀘스트 10개, 알쓸신잡, 미니맵, 영어판(`?lang=en`), 품질 단계(`?gfx=low|mid|high`). 그리기 호출 약 12번.
 
 ## 파일

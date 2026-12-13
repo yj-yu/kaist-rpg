@@ -42,7 +42,7 @@ module.exports=async({browser,base})=>{
           k.player.pos.set(x,y,z);
           c.position.set(x,y+1.8,z);c.lookAt(x+35,y+3,z);
           k.sun.intensity=2.2;k.followShadow(x,z);
-          r.render(k.scene,c);
+          k.renderWorld(c);
           const code=r.getContext().getError();
           if(code)throw Error("WebGL "+code+" at "+id);
           const near=world.children.filter(m=>m.name.endsWith("-near"));
@@ -55,7 +55,7 @@ module.exports=async({browser,base})=>{
         }
         const x=k.player.pos.x,z=k.player.pos.z;
         function draw(){
-          k.followShadow(x,z);r.render(k.scene,c);
+          k.followShadow(x,z);k.renderWorld(c);
           return r.domElement.toDataURL();
         }
         const dry=draw();

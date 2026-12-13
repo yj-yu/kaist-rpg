@@ -80,7 +80,7 @@
     }
     function thumb() {
       try {
-        K.renderer.render(K.scene, K.camera);
+        K.renderWorld(K.camera);
         const src = K.renderer.domElement, c = document.createElement("canvas"); c.width = 160; c.height = 90;
         const r = src.width / src.height, sw = r > 16 / 9 ? src.height * 16 / 9 : src.width, sh = r > 16 / 9 ? src.height : src.width * 9 / 16;
         c.getContext("2d").drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, 0, 0, 160, 90);

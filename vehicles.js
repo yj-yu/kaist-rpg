@@ -148,6 +148,7 @@
     const olev=K.createShuttleRoute(K.D.r,makeRoute), stops=olev.stops;
     const fleet = [];
     let active=null, passenger=null, transition=null, olevTemplate;
+    const motion=window.KaistMotion;
     const shuttleDoorTime=.48;
     const wheelPose=new T.Object3D();
     wheelPose.rotation.order="YXZ";
@@ -190,13 +191,20 @@
       return {x:v.x,z:v.z,y:rearY+(frontY-rearY)*(-rear/wheelbase)+.035,
         pitch:-Math.atan2(frontY-rearY,wheelbase),roll:half ? Math.atan2(fr+rr-fl-rl,4*half) : 0};
     }
+    const tyreOrientation=new T.Quaternion(),roadOrientation=new T.Quaternion(),roadAngles=new T.Euler();
     function place(v) {
       if (!v.alt && !v.impact && (v.city || v===active || v.dutyShuttle || v.mode==="patrol")) {
         const pose=roadPose(v);
         v.mesh.position.set(v.x,pose.y+(v.recoil?.height || 0),v.z);
-        v.mesh.rotation.set(pose.pitch,v.yaw,pose.roll+(v.lean || 0),"YXZ");
+        v.mesh.rotation.set(pose.pitch+(v.bodyPitch||0),v.yaw,pose.roll+(v.lean||0)+(v.bodyRoll||0),"YXZ");
+        if(v.suspension){
+          roadOrientation.setFromEuler(roadAngles.set(pose.pitch,v.yaw,pose.roll,"YXZ"));
+          tyreOrientation.copy(v.mesh.quaternion).invert().multiply(roadOrientation);
+          for(const {wheel,mount} of v.suspension)wheel.position.copy(mount).applyQuaternion(tyreOrientation);
+        }
         return;
       }
+      if(v.suspension)for(const {wheel,mount} of v.suspension)wheel.position.copy(mount);
       v.mesh.position.set(v.x,groundAt(v,v.x,v.z)+.035+v.alt+(v.recoil?.height || 0),v.z);
       v.mesh.rotation.set(0,v.yaw,0,"YXZ");
     }
@@ -295,7 +303,9 @@
       let clear=0, blocked=1;
       for (let i=0;i<6;i++) {
         const t=(clear+blocked)/2;
-        if (intersects(v,v.x+dx*t,v.z+dz*t,v.yaw+turn*t,other,0)) blocked=t;
+        const a=v.x+dx*t,b=v.z+dz*t,angle=v.yaw+turn*t;
+        if (other ? intersects(v,a,b,angle,other,0) :
+            !clearGround(v,a,b,angle) || fleet.some(o=>o!==v && intersects(v,a,b,angle,o,0))) blocked=t;
         else clear=t;
       }
       v.x+=dx*clear; v.z+=dz*clear; v.yaw+=turn*clear;
@@ -323,6 +333,7 @@
       }
       const halfWidth=v.spec.width*.49, halfLength=v.spec.length*.49;
       if(v.city?.stream.footprintBuildingAt(x,z,yaw,halfWidth,halfLength))return false;
+      if(!v.city && (v===active || v.impact) && motion.hitsBuilding(K,x,z,yaw,halfWidth,halfLength))return false;
       for (const along of [-halfLength,0,halfLength]) {
         for (const side of [-halfWidth,0,halfWidth]) {
           const p=local(x,z,yaw,side,along);
@@ -1201,6 +1212,7 @@
         return;
       }
       transition=t; active=null; special.lift=special.boost=false;
+      v.steering=v.bodyPitch=v.bodyRoll=0;
       if (v.impact) v.impact.resume="parked";
       else if (t.stepOff) v.mode="boarding";
       else { v.mode="coasting"; coasting.add(v); }
@@ -1324,36 +1336,50 @@
       if (!v) return;
       if (!v.hp || v.impact || (K.shuttleJob?.servicing && K.shuttleJob.vehicle===v)) { syncPlayer(v); return; }
       steer=clamp(steer,-1,1); throttle=clamp(throttle,-1,1);
-      v.driverSteer=-steer*v.spec.steer;
+      const previous=v.speed;
+      steer=v.steering=motion.approach(v.steering||0,steer,steer ? 17 : 25,dt);
+      const grip=motion.grip(previous,v.alt ? 0 : K.weather?.wet,steer,v.spec.wheelbase,v.spec.steer);
+      v.driverSteer=-Math.atan(grip.curvature*v.spec.wheelbase);
       v.driverBraking=!!brake || throttle*v.speed<0;
       if (v.modelId==="pcx") {
         v.lean=towards(v.lean || 0,-steer*Math.min(1,Math.abs(v.speed)/15)*.35,dt*2);
       }
-      if (brake) v.speed=towards(v.speed,0,dt*v.spec.brake);
+      if (brake) v.speed=towards(v.speed,0,dt*v.spec.brake*grip.brake);
       else if (Math.abs(throttle)>.04) {
         const opposing = throttle*v.speed < 0;
         const power=.58+.42*v.hp/v.maxHp;
         const gearing=v.boost ? 2 : 1;
-        v.speed += throttle*(opposing ? 10 : v.spec.accel*power*gearing)*dt;
+        v.speed += throttle*(opposing ? 10*grip.brake : v.spec.accel*power*gearing)*dt;
         v.speed=clamp(v.speed,-5.5,v.spec.max*power*gearing);
       } else v.speed = towards(v.speed,0,(1.4+.035*Math.abs(v.speed))*dt);
-      moveVehicle(v,dt,steer);
-      if (!v.speed && v.modelId==="pcx") place(v);
+      // Keep tyre contact on the road profile, with damped weight transfer on the body.
+      if(v.modelId!=="pcx" && v.type!=="shuttle" && !v.alt){
+        v.suspension??=K.getFleetWheels(v.mesh).map(wheel=>({wheel,mount:wheel.position.clone()}));
+        const acceleration=(v.speed-previous)/Math.max(.001,dt);
+        v.bodyPitch=motion.approach(v.bodyPitch||0,clamp(-acceleration*.0017,-.023,.023),10,dt);
+        v.bodyRoll=motion.approach(v.bodyRoll||0,clamp(-grip.curvature*v.speed*v.speed*.002,-.028,.028),10,dt);
+      }
+      moveVehicle(v,dt,steer,0,grip.curvature);
+      if (!v.speed && !v.impact) place(v);
       if (active===v) syncPlayer(v);
     }
-    function moveVehicle(v,dt,steer,headingChange=0) {
+    function moveVehicle(v,dt,steer,headingChange=0,curvature=Math.tan(steer*v.spec.steer)/v.spec.wheelbase) {
       // Bicycle steering with a bounded turn rate and small swept steps. At
       // walking speed it pivots gradually, and reversing inverts the turn.
       const fromX=v.x,fromZ=v.z,startSpeed=v.speed;
       const distance=v.speed*dt;
-      const steps=Math.max(1,Math.ceil((Math.abs(distance)+Math.abs(headingChange)*v.spec.length/2)/.36));
-      const curvature=Math.tan(steer*v.spec.steer)/v.spec.wheelbase;
-      const rotation=(headingChange+clamp(-distance*curvature,-1.55*dt,1.55*dt))/steps;
+      const turn=headingChange+clamp(-distance*curvature,-1.55*dt,1.55*dt);
+      const swept=Math.abs(distance)+Math.abs(turn)*Math.hypot(v.spec.length,v.spec.width)/2;
+      const steps=Math.max(1,Math.ceil(swept/.36)), rotation=turn/steps;
       for (let i=0; i<steps && v.speed; i++) {
         const facing=v.yaw+rotation*.5, yaw=v.yaw+rotation;
         const x=v.x+Math.sin(facing)*distance/steps, z=v.z+Math.cos(facing)*distance/steps;
         if (!clearGround(v,x,z,yaw)) {
           const sign=Math.sign(v.speed);
+          if(v===active && !v.alt){
+            advanceToContact(v,x,z,yaw,null);
+            place(v);
+          }
           // A streaming boundary or the end of the surveyed road is not a crash.
           if(!v.city || v.city.stream.footprintBuildingAt(x,z,yaw,v.spec.width*.49,v.spec.length*.49))
             loseCondition(v,impactSeverity(Math.abs(v.speed)),sign*Math.sin(facing),sign*Math.cos(facing));

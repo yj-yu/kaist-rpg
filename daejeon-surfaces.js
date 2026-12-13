@@ -14,7 +14,7 @@
     texture.flipY=false;
     texture.generateMipmaps=false;
     texture.minFilter=T.LinearFilter;
-    let lastX=Infinity,lastZ=Infinity,revision=0,drawn=-1;
+    let lastX=Infinity,lastZ=Infinity,revision=0,drawn=-1,version=0;
     function update(x,z) {
       if(Math.hypot(x-lastX,z-lastZ)<32 && drawn===revision)return;
       lastX=x;lastZ=z;drawn=revision;
@@ -61,9 +61,10 @@
         ctx.fill(path,"evenodd");
       }
       texture.needsUpdate=true;
+      version++;
     }
     const details=window.KaistStreetDetail?.(K);
-    return {texture,origin,update,details,invalidate(){revision++;}};
+    return {texture,origin,update,details,version:()=>version,invalidate(){revision++;}};
   }
 
   const skyCode=`
@@ -94,6 +95,9 @@
         void main(){
           djRay=position;
           gl_Position=(projectionMatrix*vec4(mat3(viewMatrix)*position,1.)).xyww;
+          #ifdef USE_REVERSED_DEPTH_BUFFER
+            gl_Position.z=0.;
+          #endif
         }`,
       fragmentShader:skyCode+`
         varying vec3 djRay;
@@ -130,6 +134,9 @@
   // Use roof elevation relative to the shaded point, not ground-level AO on every floor.
   // Each sector estimates the elevation of the skyline and the fraction facing the sun.
   const daylightCode=`
+    uniform highp sampler3D djField;
+    uniform float djFieldReady;
+    uniform float djTrace;
     vec2 djHorizon(vec3 p,vec2 dir) {
       float horizon=0.;
       for(int i=0;i<3;i++) {
@@ -155,7 +162,16 @@
     }
     void djBounce(inout vec3 indirect,vec3 diffuse,vec3 p,vec3 n,float fade) {
       if(fade<=0. || djDay<.001)return;
-      vec2 horizon=djSkyline(p,n);
+      vec2 horizon;
+      vec3 grid=vec3((djPlanUV(p+n*2.4)-.125)/.75,(p.y-djOrigin.y-38.)/40.);
+      if(djFieldReady>.5 && all(greaterThan(grid,vec3(.01))) && all(lessThan(grid,vec3(.99)))){
+        vec4 v=textureLod(djField,grid,0.);
+        vec4 axis=vec4(n.xz,-n.xz);
+        vec4 weight=max(vec4(0.),axis)+.18+.56*abs(n.y);
+        weight/=dot(weight,vec4(1.));
+        vec4 light=max(vec4(0.),vec4(-djSun.xz,djSun.xz));
+        horizon=vec2(dot(v,weight),dot(v*light,weight));
+      }else horizon=djSkyline(p,n);
       // Indirect irradiance from visible sky and sun-facing neighbouring walls.
       // Leave all direct sun, point lights, glass and emission in their own passes.
       float shade=clamp(.14+1.2*horizon.x,0.,.89);
@@ -226,7 +242,7 @@
     uniform vec2 djReady;
     uniform float djWet;
     varying vec3 djPoint;
-    void djFinish(inout vec3 albedo,inout vec3 n,inout float rough,float asphalt,float concrete,float fade){
+    float djFinish(inout vec3 albedo,inout vec3 n,inout float rough,float asphalt,float concrete,float fade){
       vec3 N=normalize(n*mat3(viewMatrix));
       vec3 tangent=abs(N.y)>.72 ? normalize(cross(vec3(0.,0.,-1.),N)) : normalize(cross(vec3(0.,1.,0.),N));
       vec3 bitangent=cross(N,tangent);
@@ -242,12 +258,20 @@
       float grain=clamp((road.r-.349)*3.20,-.57,.49);
       float pores=clamp((tile.r-.543)*2.95,-.41,.39);
       albedo*=1.+a*(grain-.095)+b*(pores-.026);
-      float film=djWet*smoothstep(.0,.9,N.y);
+      // Water sits in depressions first. The scanned surface and its lower
+      // frequencies stay fixed in metres while the player and camera move.
+      float coverage=1.;
+      if(djWet>.001 && a>.01){
+        float relief=textureLod(djRoad,uv/19.,4.).r;
+        coverage=clamp(.72-.52*grain-2.7*(relief-.349)+.17*phase,.18,1.);
+      }
+      float film=djWet*smoothstep(.0,.9,N.y)*coverage;
       albedo*=1.-(.39*a+.19*b)*film;
       rough=mix(rough,clamp(road.a-.075-.49*film,.13,.98),a);
       rough=mix(rough,clamp(tile.a-.04-.28*film,.22,.98),b);
       vec2 slope=((road.gb-.5)*a*1.48+(tile.gb-.5)*b*1.68)*(1.-film*.68);
       n=normalize(n+mat3(viewMatrix)*(tangent*slope.x+bitangent*slope.y));
+      return film;
     }`;
 
   window.KaistCitySurfaces=function(K) {
@@ -258,7 +282,8 @@
       djSun:{value:new T.Vector3()},djSky:{value:K.scene.background},djClouds:{value:null},
       djCover:{value:0},djDay:{value:0},djSkyLoaded:{value:0},djWet:{value:0},
       djRoad:{value:null},djStone:{value:null},djReady:{value:new T.Vector2()},
-      djPlan:{value:plan?.texture},djOrigin:{value:plan?.origin}
+      djPlan:{value:plan?.texture},djOrigin:{value:plan?.origin},
+      djField:{value:null},djFieldReady:{value:0},djTrace:{value:0}
     };
     const sky=dome(K,uniforms);
     sky.visible=false;
@@ -302,7 +327,7 @@
           djBounce(reflectedLight.indirectDiffuse,diffuseColor.rgb,kaistWorld,
             inverseTransformDirection(normal,viewMatrix),1.-smoothstep(35.,96.,length(vViewPosition)));`);
     }
-    function finish(shader,{road="0.",stone="0.",glass,bay,contact=false,water=false,paving=false}) {
+    function finish(shader,{road="0.",stone="0.",glass,bay,contact=false,water=false,paving=false,river="0."}) {
       if(low)return;
       Object.assign(shader.uniforms,uniforms);
       shader.vertexShader="varying vec3 djPoint;\n"+shader.vertexShader.replace("#include <project_vertex>",
@@ -321,7 +346,7 @@
           #ifdef STANDARD
             djRough=roughnessFactor;
           #endif
-          djFinish(diffuseColor.rgb,normal,djRough,djRoadMask,djStoneMask,djFade);
+          float djFilm=djFinish(diffuseColor.rgb,normal,djRough,djRoadMask,djStoneMask,djFade);
           ${paving?`
           vec2 slab=djPoint.xz/vec2(.63,.42);
           slab.x+=.5*mod(floor(slab.y),2.);
@@ -356,10 +381,18 @@
             vec3 eye=normalize(vViewPosition);
             vec3 dir=inverseTransformDirection(reflect(-eye,normal),viewMatrix);
             float edge=pow(1.-clamp(dot(normal,eye),0.,1.),5.);
-            outgoingLight=mix(outgoingLight,djEnvironment(dir),(.025+.53*edge)*djFade*djRoadMask*djWet*djDay);
+            outgoingLight=mix(outgoingLight,djEnvironment(dir),(.025+.53*edge)*djFade*djRoadMask*djFilm*djDay);
           }`:""}
-          #include <opaque_fragment>`);
+          #include <opaque_fragment>
+          #ifdef DJ_NEAR_REFLECTIONS
+            // Only the offscreen HDR buffer uses alpha for surface classification.
+            if(djTrace>.5){
+              float spec=max(djGlass*.38,max((${river})*.60,djFilm*djRoadMask*.50));
+              if(spec>.012)gl_FragColor.a=1.-min(.72,spec);
+            }
+          #endif`);
     }
-    return {ready,loaded,skyReady,update,finish,shadeWall,details:plan?.details,invalidate(){plan?.invalidate();}};
+    const probeSource=high?{uniforms,skyCode,planCode,version:plan.version}:null;
+    return {ready,loaded,skyReady,update,finish,shadeWall,probeSource,details:plan?.details,invalidate(){plan?.invalidate();}};
   };
 })();

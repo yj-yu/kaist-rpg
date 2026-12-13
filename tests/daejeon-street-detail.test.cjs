@@ -9,6 +9,7 @@ global.document={createElement(){return {getContext:()=>new Proxy({
 },{get:(o,k)=>o[k]||(()=>{})})};}};
 const T=require("../three.min.js");
 require("../daejeon-city-facades.js");
+require("../city-hardware.js");
 require("../daejeon-street-detail.js");
 const C=window.KaistDaejeonBuildingKit={CELL:{shopPair:0,store:1,store2:2,shutter:3,houseWin:4}};
 window.KaistCrownTwigs=()=>({geometry:new T.PlaneGeometry(),material:new T.MeshLambertMaterial()});
@@ -56,6 +57,35 @@ test("a dense street is bounded and preserves reviewed facades",()=>{
     detail.flush();validate(meshes);
     assert(meshes[0].count>=meshes[0].instanceMatrix.count-25);
   }
+});
+test("indexed hardware uses separate paint and metal finishes, with a cheaper distance level",()=>{
+  const {detail,meshes}=world();
+  const fan=meshes.find(m=>m.name==="daejeon-condensers");
+  const canopy=meshes.find(m=>m.name==="daejeon-canopies");
+  assert.equal(fan.material,canopy.material);
+  for(const m of [fan,canopy,meshes.find(m=>m.name==="daejeon-rails")]){
+    const g=m.geometry,{position,normal,color,paint}=g.attributes;
+    assert(normal.array instanceof Int16Array && normal.normalized);
+    assert(color.array instanceof Uint16Array && color.normalized);
+    assert(paint.array instanceof Uint8Array && paint.normalized);
+    assert(g.index.array.every(i=>i<position.count));
+    assert.equal(paint.count,position.count);
+    assert(new Set(Array.from({length:paint.count},(_,i)=>paint.getX(i))).size>=2);
+    assert(position.array.every(Number.isFinite));
+    assert(Number.isFinite(g.boundingSphere.radius));
+  }
+  const block={detailFaces:[face({bays:8,floors:6,e:{x:0,z:0,ux:1,uz:0,nx:0,nz:-1,length:28}})]};
+  function run(z){
+    detail.reset(10,z);detail.collect(block,0,20);detail.flush();
+    validate(meshes);
+    for(const m of meshes)if(m.count)assert(Number.isFinite(m.boundingSphere.radius));
+    return {...detail.stats};
+  }
+  const near=run(-6),middle=run(-45),far=run(-160);
+  assert(near.detailedUnits>0 && near.detailedAwnings>0);
+  assert(middle.units===near.units && middle.detailedUnits===0 && middle.detailedAwnings===0);
+  assert.equal(far.walls,0);
+  assert.deepEqual(run(-6),near);
 });
 test("alternate route skips occupied verges and keeps hardware outside roads",()=>{
   const {K,detail,meshes}=world();

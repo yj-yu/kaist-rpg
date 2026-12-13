@@ -380,8 +380,8 @@
       if (tx.a < 0.5) discard;
     } else {
       float a = tx.a;
-      vec3 c = a > 0.83 ? tx.rgb * vColor : a > 0.5 ? tx.rgb * signC : tx.rgb;
-      if (pier > 0.5) { c = vColor * 0.86; a = 1.0; }
+      vec3 c = a > 0.83 ? tx.rgb * vColor.rgb : a > 0.5 ? tx.rgb * signC : tx.rgb;
+      if (pier > 0.5) { c = vColor.rgb * 0.86; a = 1.0; }
       // 빗물 자국과 밑동 때: 벽 칸에만 살짝(창 아래 세로 줄, 1층 아래쪽)
       if (a > 0.83) {
         float col = floor(fuv.x * 5.0) + vFacInfo.z * 3.1;

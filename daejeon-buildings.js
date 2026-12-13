@@ -997,7 +997,13 @@
     }
     const boards = sign.finish(T, signs.material, "daejeon-upper-signs");
     if (boards) mesh.add(boards);
-    return { mesh, at, buildings };
+    function someNear(x,z,r,test) {
+      for(let i=Math.floor((x-r)/CELL);i<=Math.floor((x+r)/CELL);i++)
+        for(let j=Math.floor((z-r)/CELL);j<=Math.floor((z+r)/CELL);j++)
+          if(grid.get(gridKey(i,j))?.some(test))return true;
+      return false;
+    }
+    return { mesh, at, buildings, someNear };
   };
   window.KaistDaejeonBuildings.TYPES = TY;
 })();

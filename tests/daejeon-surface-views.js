@@ -14,6 +14,11 @@ views.push({id:"dunsan-street",x:2620,z:1817.7,bearing:87,street:true},
   {id:"eoeun",x:-468,z:834,bearing:66,campus:true},
   {id:"station-entry",x:6659.5,z:4192.1,bearing:91,city:"daejeon-station"},
   {id:"dunsan-entry",x:2620,z:1817.7,bearing:90.29,city:"dunsan-tanbang"});
+if(process.env.ENGINE_VIEWS)views.push(
+  {id:"pond",x:110.4,z:230.8,bearing:103,campus:true,pitch:-4},
+  {id:"dunsan-wet",x:2620,z:1817.7,bearing:87,street:true,wet:1,pitch:-4},
+  {id:"daeheung-night",x:5522.7,z:5231.8,bearing:-48,street:true,wet:1,hour:21,pitch:0},
+  {id:"gung-close",x:-1162,z:796,bearing:46,campus:true,pitch:18,fov:52});
 module.exports=async({browser,base,out})=>{
   const {DAEJEON_DATA,ONLY,GFX="high",WIDTH="1280",HOUR="15",WEATHER="clear"}=process.env;
   const selected=views.filter(v=>ONLY?ONLY.split(",").includes(v.id):!v.city||v.city==="daejeon-station"||DAEJEON_DATA);
@@ -24,7 +29,7 @@ module.exports=async({browser,base,out})=>{
     if(process.env.DEBUG_CITY){console.log(v.id,"start");page.on("console",m=>{if(m.type()!=="log")console.log(m.text().slice(0,330))});page.on("pageerror",e=>console.log(e.message));}
     page.on("pageerror",e=>errors.push(e.message));
     page.on("console",m=>{
-      if(/shader error|GL_INVALID|invalid_operation|Daejeon tile failed|WebGLProgram:|Failed to compile/i.test(m.text())){
+      if(/shader error|GL_INVALID|invalid_operation|Daejeon tile failed|WebGLProgram:|Failed to compile|city model failed|Daejeon layer failed/i.test(m.text())){
         errors.push(m.text()); console.error(m.text().slice(0,1100));
       }
     });
@@ -40,7 +45,7 @@ module.exports=async({browser,base,out})=>{
         Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
         const raf=requestAnimationFrame;
         window.requestAnimationFrame=cb=>cb.name==="frame"?0:raf(cb);
-      },+HOUR);
+      },v.hour??+HOUR);
       const month=v.street?"&month=6":"";
       await page.goto(base+"?server=off&avatar=classic&play=off&weather="+WEATHER+"&gfx="+GFX+month+(v.city?"&city="+v.city:""),{waitUntil:"commit"});
       if(process.env.DEBUG_CITY)console.log("navigated",await page.title());
@@ -61,6 +66,8 @@ module.exports=async({browser,base,out})=>{
         const light=k.frameHooks.find(fn=>String(fn).includes("duskFactor"));
         if(!light)throw Error("Missing daylight hook");
         light(.3,1000,.3);
+        // Hold the same residual water film after rain in both builds.
+        if(v.wet!==undefined)k.weather.wet=v.wet;
         k.followShadow(x,z);
         k.streamTick?.();
         if(v.street){
@@ -72,13 +79,15 @@ module.exports=async({browser,base,out})=>{
           }
         }
         for(const fn of k.frameHooks)if(fn.name==="updateNightLighting")fn(.016,1000,.016);
-        r.render(k.scene,c);
+        if(k.renderWorld)k.renderWorld(c);else r.render(k.scene,c);
         const png=r.domElement.toDataURL("image/png").split(",")[1];
         return {png,view:{...v,position:c.position.toArray(),rotation:c.quaternion.toArray(),fov:c.fov,
           width:r.domElement.width,height:r.domElement.height,hour:k.clock.hour,gfx:k.tier,
           calls:r.info.render.calls,triangles:r.info.render.triangles,tiles:v.city?k.cityWalk.stream.stats:k.daejeon.active.size,
           textures:r.info.memory.textures,loaded:k.citySurfaces?.loaded,
           detail:k.citySurfaces?.details?.stats,sprays:window.KaistDaejeonTrees?.meshes?.twigs?.count,
+          engine:k.T.REVISION,optics:k.renderWorld?.stats,weather:k.weather?.kind,wet:k.weather?.wet,
+          pond:k.scene.getObjectByName("water-오리연못")?.material.uniforms.hasReflection.value,
           gl:r.getContext().getError()}};
       },v);
       assert.deepEqual(errors,[]);

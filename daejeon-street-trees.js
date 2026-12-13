@@ -335,9 +335,9 @@
       sh.uniforms.uBare = deciduous ? uniforms.bare : { value: 0 };
       sh.uniforms.uTime = uniforms.time;
       sh.vertexShader = "attribute float leaf; uniform float uTime; varying float vLeaf; varying vec3 vFol;\n" + sh.vertexShader
-        .replace("#include <color_vertex>", `vColor = color;
+        .replace("#include <color_vertex>", `#include <color_vertex>
           #ifdef USE_INSTANCING_COLOR
-            vColor = mix(color, color * instanceColor, leaf);
+            vColor.rgb = mix(color.rgb, color.rgb * instanceColor.rgb, leaf);
           #endif`)
         .replace("#include <begin_vertex>", `#include <begin_vertex>
           vLeaf=leaf;
