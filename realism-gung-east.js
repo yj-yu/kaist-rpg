@@ -140,12 +140,21 @@
 
   // ---------- 층 입면 유형 ----------
   // 띠창: 90년대 근생의 가로로 긴 알루미늄 창. 양끝 기둥 pier, 창대 높이 sill, 창 높이 win.
+  // Estimated folded apron below the existing 10 cm frame lip. Keep the
+  // top clear of the shared window mesh and leave the buried back open.
+  function sillApron(e, a, b, y, color) {
+    const lip=u=>e.at(u,y-.032,.1), toe=u=>e.at(u,y-.08,.1), back=u=>e.at(u,y-.08,0);
+    e.quad(a,b,y-.08,y-.032,.1,color,'paint');
+    e.c.face([back(a),back(b),toe(b),toe(a)],'#767570','paint');
+    for(const u of [a,b])e.c.face([back(u),toe(u),lip(u),e.at(u,y-.032,0)],color,'paint');
+  }
   function stripFloor(e, y0, S, o) {
     const pier = o.pier ?? .7, sill = o.sill ?? 1.0, win = o.win ?? 1.75;
     const a = pier, b = e.len - pier; if (b - a < 1) return punchedFloor(e, y0, S, o);
     wallRow(e, y0, y0 + S, [{ u: (a + b) / 2, w: b - a, sill, head: sill + win }], o.wall, o.fin);
     const n = Math.max(1, Math.round((b - a) / (o.pane || 1.45)));
     for (let j = 0; j < n; j++) e.glass(a + (b - a) * (j + .5) / n, y0 + sill, (b - a) / n, win, o.glass, o.sash || 'pair', true);
+    if (sill >= .08) sillApron(e,a,b,y0+sill,o.trim || '#bdb9b0');
     if (o.spandrel) e.quad(0, e.len, y0 - .02, y0 + sill, .03, o.spandrel, o.spandrelFin || 'panel');
   }
   // 낱창: 같은 간격의 창. bay(칸 폭), ratio(창 폭 비율)
@@ -156,7 +165,7 @@
     wallRow(e, y0, y0 + S, ops, o.wall, o.fin);
     for (const q of ops) {
       e.glass(q.u, y0 + sill, q.w, win, o.glass, o.sash || 'pair', true);
-      e.quad(q.u - q.w / 2 - .05, q.u + q.w / 2 + .05, y0 + sill - .08, y0 + sill, .06, o.trim || '#c9c6bd', 'paint');
+      if (sill >= .08) sillApron(e,q.u-q.w/2,q.u+q.w/2,y0+sill,o.trim || '#c9c6bd');
     }
   }
   // 유리 커튼월(2010년대 근생): 층마다 통유리와 알루미늄 패널 띠
