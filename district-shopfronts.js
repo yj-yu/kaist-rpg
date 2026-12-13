@@ -37,23 +37,46 @@ window.KRPG.onBuilt(K => {
   const seg = low ? 8 : 12;
   // 배달 오토바이: 회색 차체, 검은 바퀴, 뒤 배달통(흰 정점색이라 인스턴스 색)
   const bikeGeo = P.build(add => {
-    for (const z of [-.62, .62]) add(new T.TorusGeometry(.22, .07, 6, seg).rotateY(Math.PI / 2).translate(0, .29, z), "#1e2022");
-    P.box(add, .3, .25, 1.0, 0, .45, 0, "#6c7378");
-    P.box(add, .34, .14, .55, 0, .66, -.15, "#2a2c2e");
-    P.box(add, .26, .45, .1, 0, .7, .45, "#6c7378");
+    // Close the tyre at ground level. Spend fewer segments on its
+    // cross section so the side fairings still fit this instance batch.
+    for (const z of [-.62, .62]) add(new T.TorusGeometry(.22, .07, 4, seg).rotateY(Math.PI / 2).translate(0, .29, z), "#1e2022");
+    // Estimated step-through scooter outline, in longitudinal metres
+    // and height above the pavement. The shared extrusion runs across x.
+    function shell(points,w,tint){
+      const shape=new T.Shape(points.map(([z,y])=>new T.Vector2(-z,y)));
+      const geo=new T.ExtrudeGeometry(shape,{depth:w,bevelEnabled:false});
+      add(geo.translate(0,0,-w/2).rotateY(Math.PI/2),tint);
+    }
+    shell([[-.7,.61],[-.47,.36],[-.26,.29],[.29,.29],[.43,.43],[.36,.47],
+      [.24,.39],[-.06,.39],[-.16,.625],[-.41,.68]],.31,"#505960");
+    shell([[-.51,.66],[-.47,.74],[-.29,.76],[.055,.72],[.09,.64],[-.14,.606]],.34,"#2a292a");
+    shell([[.23,.38],[.45,.93],[.55,.92],[.62,.72],[.41,.515],[.34,.38]],.29,"#838c91");
+    P.box(add,.4,.045,.49,0,.729,-.45,"#46494a");
     P.bar(add, [0, .9, .5], [0, 1.05, .55], .025, "#2a2c2e");
     P.bar(add, [-.3, 1.05, .55], [.3, 1.05, .55], .02, "#2a2c2e");
     if(!low){
       for(const z of [-.62,.62]){
         add(new T.CylinderGeometry(.145,.145,.093,10).rotateZ(Math.PI/2).translate(0,.29,z),"#828987");
-        for(const side of [-1,1])P.bar(add,[side*.082,.29,z],[side*.082,.65,z*.72],.03,"#373c41",5);
+        for(const side of [-1,1]){
+          P.bar(add,[side*.082,.29,z],[side*.082,.65,z*.72],.03,"#373c41",5);
+          add(new T.CircleGeometry(.066,8).rotateY(side*Math.PI/2).translate(side*.05,.29,z),"#373b40");
+        }
       }
+      // Side panels, reflectors, fender and stand. Keep all rigid
+      // additions within the existing wheel and handlebar envelope.
+      shell([[.415,.53],[.56,.61],[.71,.603],[.836,.535],[.736,.627],[.558,.646]],.184,"#616970");
+      P.bar(add,[-.11,.34,-.17],[-.235,.016,-.26],.016,"#393535",4);
+      P.box(add,.078,.03,.106,-.235,.015,-.26,"#36383a");
       for(const s of [-1,1]){
-        P.bar(add,[s*.22,1.04,.55],[s*.31,1.25,.58],.014,"#515656",4);
-        add(new T.SphereGeometry(.063,7,4).scale(1.25,.82,.41).translate(s*.31,1.25,.58),"#9daeb2");
+        add(new T.BoxGeometry(.018,.108,.423).rotateX(-.14).translate(s*.157,.526,-.331),"#949995");
+        P.box(add,.018,.063,.395,s*.232,.92,-.45,"#e5dfc9");
+        P.box(add,.019,.043,.078,s*.233,.92,-.604,"#b33732");
+        P.box(add,.022,.083,.046,s*.233,1.116,-.44,"#393d40");
+        P.bar(add,[s*.22,1.04,.55],[s*.245,1.25,.58],.014,"#515656",4);
+        add(new T.SphereGeometry(.061,6,3).scale(1.04,.82,.41).translate(s*.245,1.25,.58),"#9daeb2");
         P.box(add,.052,.042,.04,s*.16,.84,.56,"#de9130");
       }
-      P.box(add,.19,.11,.065,0,.87,.53,"#ece3c6");
+      P.box(add,.19,.11,.069,0,.87,.573,"#ece3c6");
       P.box(add,.34,.06,.024,0,.85,-.68,"#b63c32");
       P.box(add,.15,.054,.025,0,1.04,-.68,"#494949");
     }
