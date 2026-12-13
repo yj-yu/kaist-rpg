@@ -22,6 +22,8 @@ module.exports = async ({ browser, base, out }) => {
   }
   const mid = await page.evaluate(() => ({ step: KRPG.friendRun.state.step, hits: KRPG.friendRun.state.hits }));
   if (mid.step !== 2 || mid.hits !== 5) throw Error("train " + JSON.stringify(mid));
+  const pl = await page.evaluate(() => { const c = KRPG.clock.calendar, k = (7 - c.weekday) % 7 || 7; return (KRPG.planner?.day?.(k) || []).some(x => x.ic === "🏅"); });
+  if (!pl) throw Error("planner");
   await reopen(); await page.screenshot({ path: `${out}/friendrun-race.png` });
   for (let i = 0; i < 3; i++) await click('#friendrun button[data-pick="0"]');
   await page.waitForFunction(() => document.getElementById("friendrun-done"), null, { timeout: 8000 });

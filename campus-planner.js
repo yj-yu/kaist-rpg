@@ -34,6 +34,8 @@
       if (K.arborDay && c.month === 4 && c.date === 5) out.push({ ic: "🌱", t: L("식목일 나무 심기, 노천극장 9~17시", "Arbor Day planting, amphitheater 9:00-17:00"), h: 9 });
       if (K.yearEnd && c.month === 12 && c.date >= 30) out.push({ ic: "📅", t: L("한 해 돌아보기", "Year in review"), h: 0 });
       if (K.studyRoom && !K.studyRoom.state.done && (c.weekday === 2 || c.weekday === 4)) out.push({ ic: "📐", t: L("꿈터 공부방 하준이 수학, 월평 16~19시", "Hajun's math at the study room, Wolpyeong 16:00-19:00"), h: 16 });
+      { const pc = K.popupCafe?.state; if (pc?.step === 4 && c.weekday === 6 && d > (pc.openDay ?? -1)) out.push({ ic: "☕", t: L(`${nm(pc.id)}의 팝업 카페 여는 날, 11~17시`, `${nm(pc.id)}'s pop-up cafe opens, 11:00-17:00`), h: 11 }); }
+      { const fr = K.friendRun?.state; if (fr?.step === 2 && c.weekday === 0 && d > fr.trainDay) out.push({ ic: "🏅", t: L(`${nm(fr.id)}의 10km 대회, 도안 8~11시`, `${nm(fr.id)}'s 10K race, Doan 8:00-11:00`), h: 8 }); }
       if (K.sled && ((c.month === 12 && c.date >= 20) || c.month === 1 || (c.month === 2 && c.date <= 15)) && (c.weekday === 0 || c.weekday === 6) && K.sled.state.day !== d) out.push({ ic: "🛷", t: L("눈썰매장, 대덕 10~17시", "Sled hill, Daedeok 10:00-17:00"), h: 10 });
       if (K.camping && ((c.month >= 4 && c.month <= 6) || c.month === 9 || c.month === 10) && c.weekday === 6 && (K.camping.state.last ?? -99) !== Math.floor((d + 1) / 7)) out.push({ ic: "🏕️", t: L("호숫가 캠핑, 대덕 14~22시", "Lakeside camping, Daedeok 14:00-22:00"), h: 14 });
       if (K.childrensDay && c.month === 5 && c.date === 5) out.push({ ic: "🎈", t: L("어린이날 광장 잔치, 도룡 10~17시", "Children's Day plaza festival, Doryong 10:00-17:00"), h: 10 });
