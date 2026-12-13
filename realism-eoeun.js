@@ -371,6 +371,8 @@
     e.quad(u0, u1, y, y+h, out, col, 'paint');
     const P = (u, o) => e.at(u, y+h, o);
     e.c.face([P(u0, out), P(u1, out), P(u1, 0), P(u0, 0)], col, 'paint');
+    // Estimated shadowed underside, visible to pedestrians below a sill.
+    if (ends) e.c.face([e.at(u0,y,0),e.at(u1,y,0),e.at(u1,y,out),e.at(u0,y,out)],'#797772','paint');
     if (ends) for (const u of [u0, u1]) e.c.face([e.at(u, y, 0), e.at(u, y, out), e.at(u, y+h, out), e.at(u, y+h, 0)], col, 'paint');
   }
   // 벽 구멍 하나에 창: 유리는 벽에서 depth만큼 들어가고 네 옆면(문설주, 인방, 창대 안쪽)을 세운다.
@@ -382,7 +384,10 @@
     c.face([P(u0,y1,0), P(u0,y1,-d), P(u1,y1,-d), P(u1,y1,0)], reveal, o.fin || 'paint');
     const [x,,z] = e.at((u0+u1)/2, 0, -d);
     c.glazing?.(x, (y0+y1)/2, z, u1-u0, y1-y0, o.glass || '#5d7379', o.sash || 'pair', e.n, o.blinds ?? true);
-    if (o.sill !== false) ledge(e, u0-.06, u1+.06, y0-.06, .06, .07, o.sillCol || '#cfcbc0');
+    // The inset frame projects 10 cm, less than the standard 14 cm
+    // recess. Close the gap even on deep stair landings without a ledge.
+    if (d>0) c.face([P(u0,y0,0),P(u1,y0,0),P(u1,y0,-d),P(u0,y0,-d)], reveal, o.fin || 'paint');
+    if (o.sill !== false) ledge(e, u0-.06, u1+.06, y0-.06, .06, .07, o.sillCol || '#cfcbc0',true);
   }
   // 변의 일부 구간 [u0,u1]에만 벽을 채우고 구멍을 남긴다(kit.wallWithOpenings는 변 전체를 채운다).
   function wallSpan(e, u0, u1, y0, y1, ops, wall, fin) {
@@ -924,7 +929,7 @@
       kit.wallWithOpenings(e, y0, y1, wins.map(w => { const [sill, head] = SH(w); return { u: (w[0]+w[1])/2, w: w[1]-w[0], sill, head }; }), fw, fin);
       for (const w of wins) {
         const [a, b] = w, [sill, head] = SH(w);
-        if (T.t === 'rib' || w[2] != null) { ribbon(e, a, b, y0+sill, y0+head, T.glass || '#6d9aa0', T.pane || 1.6); if (sill > .2) ledge(e, a-.04, b+.04, y0+sill-.05, .05, .06, T.sill || '#c9c6bd'); }
+        if (T.t === 'rib' || w[2] != null) { ribbon(e, a, b, y0+sill, y0+head, T.glass || '#6d9aa0', T.pane || 1.6); if (sill > .2) ledge(e, a-.04, b+.04, y0+sill-.05, .05, .06, T.sill || '#c9c6bd',true); }
         else opening(e, a, b, y0+sill, y0+head, { wall: fw, sash: b-a > 2.4 ? 'triple' : 'pair', glass: T.glass || '#5d7379', sillCol: T.sill || '#d9d5ca' });
       }
     }
