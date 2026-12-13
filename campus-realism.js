@@ -135,6 +135,17 @@
     const start=ranges[left].start;
     geometry.setDrawRange(start,ranges[right].end-start);
   }
+  // Tight runs for thin glass and sign sheets. Only trim whole triangles
+  // from the ends so overlapping panes retain their original blend order.
+  function sheetRanges(g) {
+    const ranges=[],p=g.attributes.position,idx=g.index.array,v=new T.Vector3();
+    for(let start=0;start<idx.length;start+=24){
+      const end=Math.min(idx.length,start+24),bounds=new T.Box3();
+      for(let i=start;i<end;i++)bounds.expandByPoint(v.fromBufferAttribute(p,idx[i]));
+      ranges.push({start,end,bounds:bounds.expandByScalar(.01)});
+    }
+    return ranges;
+  }
   // Instance draws always start at zero. Drop only the invisible suffix.
   // Groups of adjacent windows tend to belong to the same building.
   const paneBatchSize=8;
@@ -970,7 +981,14 @@
         if(chunk.shopGlass) {
           const glass=new T.Mesh(geometry(chunk.shopGlass),storefront);
           glass.name="district-glass-"+key;
-          if(roofs)glass.onBeforeRender=(renderer,scene,camera)=>roofs.update(camera);
+          const runs=sheetRanges(glass.geometry);
+          glass.onBeforeRender=(_renderer,_scene,camera)=>{
+            clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(glass.matrixWorld);
+            frustum.setFromProjectionMatrix(clip);
+            trimShell(glass.geometry,runs,frustum);
+            if(roofs && glass.geometry.drawRange.count)roofs.update(camera);
+          };
+          glass.onAfterRender=()=>glass.geometry.setDrawRange(0,Infinity);
           meshes.push(glass);
         }
         if(chunk.windows.length)windowDraws.push(...windowGroups(key,chunk));
@@ -1074,12 +1092,12 @@
       const mesh=new T.Mesh(geometry(buf),new T.MeshBasicMaterial({map, side:T.DoubleSide,alphaTest:.3}));
       mesh.name="campus-signs";
       // Label sheets are often flat, so the bounding sphere can extend
-      // far past a street corner. Test the actual sheet box as well.
-      mesh.geometry.computeBoundingBox();
+      // far past a street corner. Test runs of four printed quads.
+      const runs=sheetRanges(mesh.geometry);
       mesh.onBeforeRender=(_renderer,_scene,camera)=>{
         clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
         frustum.setFromProjectionMatrix(clip);
-        if(!frustum.intersectsBox(mesh.geometry.boundingBox))mesh.geometry.setDrawRange(0,0);
+        trimShell(mesh.geometry,runs,frustum);
       };
       mesh.onAfterRender=()=>mesh.geometry.setDrawRange(0,Infinity);
       meshes.push(mesh);

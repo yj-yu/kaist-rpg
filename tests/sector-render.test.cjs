@@ -163,3 +163,28 @@ test('sign sheets cluster nearby shops and restore the range for the next camera
     assert.equal(count,2);
   }
 });
+
+test('storefront runs trim only the invisible prefix and suffix in mesh space',()=>{
+  const document={createElement:()=>({getContext:()=>({})})};
+  const spec={style:'stone',custom:true,detail(c){
+    const panel=[[-1,0,0],[1,0,0],[1,3,0],[-1,3,0]];
+    c.face(panel,'#eee','paint');
+    for(let j=0;j<4;j++)c.shopGlass(panel.map(([x,y,z])=>[x,y,z+.02*j]));
+  }};
+  const window={THREE:T,KAIST_REALISM:{test:{'osm:1':spec}}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../campus-realism.js'),'utf8'),{window,document});
+  const sector=window.KaistCampusFacades({scene:new T.Scene(),renderer:{shadowMap:{enabled:false}},
+    tier:'high',hAt:()=>0,onFrame:()=>{}});
+  for(const x of [10,110,60])sector.add({osm:1,c:[x,10],h:5,fl:1},
+    [[x-3,7],[x+3,7],[x+3,13],[x-3,13]],0,[]);
+  const glass=sector.finish().find(m=>m.name==='district-glass-0,0');
+  glass.position.x=8;glass.updateMatrixWorld();
+  for(const [x,width,start,count] of [[118,5,24,24],[43,30,0,72],[180,5,0,0],[68,5,48,24]]){
+    const camera=new T.OrthographicCamera(-width,width,8,-8,.1,100);
+    camera.position.set(x,2,50);camera.updateMatrixWorld();
+    glass.onBeforeRender(null,null,camera);
+    assert.deepEqual(glass.geometry.drawRange,{start,count});
+    glass.onAfterRender();
+    assert.deepEqual(glass.geometry.drawRange,{start:0,count:Infinity});
+  }
+});
