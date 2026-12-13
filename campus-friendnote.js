@@ -1,6 +1,6 @@
 /* campus-friendnote.js: 📒 친구 취향 노트(휴대폰 앱). 같이 놀면서 알게 된 친구 취향이 친구마다 한 장씩 쌓인다.
    - 매운맛(대전의 맛 도장에서 같이 먹으면 알게 됨), 영화 장르, 팝콘 맛, 영화 뒤 수다 주제, 좋아하는 유약 색(그릇 선물), 좋아하는 선물(인연 선물),
-     사는 동네(동네 마주침), 새해 소원(해돋이를 같이 보면), 잔치에서 좋아하는 것(동네 잔치에 같이 가면), 일기 주제, 모닥불 이야기(캠핑).
+     사는 동네(동네 마주침), 새해 소원(해돋이를 같이 보면), 잔치에서 좋아하는 것(동네 잔치에 같이 가면), 일기 주제, 모닥불 이야기(캠핑), 전골 재료(전골 모임).
    - 알게 된 칸만 보이고 나머지는 "?"로 남는다. 처음 알게 될 때마다 짧은 알림과 XP 5.
    - 다 채운 친구가 생기면 이벤트 friendNoteFull.
    이벤트 friendNote {id, key}, friendNoteFull {id}
@@ -22,7 +22,8 @@
     wish: ["🌅", ["새해 소원", "New Year wish"]],
     fun: ["🏮", ["잔치에서 좋아하는 것", "Party favorite"]],
     diary: ["📔", ["일기 주제", "Diary topic"]],
-    fire: ["🔥", ["모닥불 이야기", "Campfire talk"]]
+    fire: ["🔥", ["모닥불 이야기", "Campfire talk"]],
+    pot: ["🍲", ["전골 재료", "Hotpot pick"]]
   };
   const KK = Object.keys(KEYS);
   let S = { f: {}, full: {} };
@@ -42,6 +43,7 @@
       home: v => K.transit?.nameOf?.(v) || v,
       wish: v => P([["💪 건강", "💪 Health"], ["📚 시험 잘 보기", "📚 Acing exams"], ["🍀 행복", "🍀 Happiness"]][v] || [String(v), String(v)]),
       fun: v => P({ yut: ["🎲 윷놀이", "🎲 Yut nori"], song: ["🎤 노래자랑", "🎤 Singing contest"], talk: ["🪑 평상 수다", "🪑 Bench chats"] }[v] || [v, v]),
+      pot: v => { const I = K.hotpot?.ING?.[v]; return I ? `${I[0]} ${P(I[1])}` : String(v); },
       fire: v => { const T = K.camping?.TOPICS?.[v]; return T ? P(T[0]) : String(v); },
       diary: v => { const T = K.diary?.TOPICS?.[v]; return T ? `${T[0]} ${P(T[1])}` : String(v); },
       gift: v => { const G = K.bonds?.GIFTS?.[v]; return G ? `${G[0]} ${P(G[1])}` : v; }

@@ -16,6 +16,7 @@
     pottery: ["공방에서 흙 묻히고 웃던 날 자주 생각나. 네가 만든 그릇 아직 잘 쓰고 있어.", "I think about the muddy days at the studio. Still using the piece you made."],
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
+    hotpot: ["그날 전골 진짜 맛있었어. 내 취향 재료 넣어 준 거 다 알아.", "That hotpot was so good. I know you added my favorite on purpose."],
     sled: ["눈썰매 시합 또 하자. 다음엔 어묵 내가 살 일 없을 거야.", "Let's race sleds again. Next time I won't be the one buying fish cakes."],
     skate: ["빙상장에서 손 꼭 잡아 준 거 고마워. 넘어질 때도 같이였지.", "Thanks for holding my hand at the ice rink. We even fell together."],
     observatory: ["천문대에서 같이 본 별 기억나? 너 초점 진짜 잘 맞추더라.", "Remember the stars at the observatory? You're great with that focus knob."],
