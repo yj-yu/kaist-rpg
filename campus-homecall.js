@@ -21,6 +21,7 @@
     ["sibling", ["siblingVisit"], e => !e?.missed, ["지우 데리고 대전 구경시켜 줬어", "Showed Jiwoo around Daejeon"], ["\"걔가 집에 와서 하루 종일 네 얘기만 하더라.\"", "\"Jiwoo came home and talked about you all day.\""]],
     ["tutor", ["siblingTutor"], e => e?.ok, ["지우 숙제 봐 줬어", "Helped Jiwoo with homework"], ["\"그래서 걔가 요즘 수학 시간에 안 잔대. 고맙다.\"", "\"So that's why Jiwoo stays awake in math now. Thank you.\""]],
     ["babyak", ["babyak"], () => true, ["후배 밥 사 줬어", "Treated a freshman to a meal"], ["\"네가 벌써 선배라니. 근데 너 밥 사 줄 돈은 있어?\"", "\"You, a sunbae already? Do you even have money for that?\""]],
+    ["sejong", ["sejongTrip"], () => true, ["BRT 타고 세종 다녀왔어", "Took the BRT to Sejong for the day"], ["\"세종까지? 거기 호수공원 넓다더라.\"", "\"All the way to Sejong? I hear the lake park is huge.\""]],
     ["yearparty", ["yearParty"], e => !e?.missed, ["친구들 송년회 총무 했어", "I hosted my friends' year-end party"], ["\"총무까지? 돈 계산은 꼼꼼히 했지?\"", "\"You were the host? Did you keep the accounts straight?\""]],
     ["momgift", ["momGift"], () => true, ["엄마 생일 선물 부쳤어", "I mailed your birthday present"], ["\"뭘 그런 걸 보내. 근데 뭔데? 미리 말해 주면 안 돼?\"", "\"You didn't have to. But what is it? Can't you tell me early?\""]],
     ["route", ["routeContest"], e => e?.step === "result", ["시청 버스 노선 공모전에서 상 받았어", "Won an award in the city bus route contest"], ["\"우리 애가 대전 버스 노선을 짰다고? 동네방네 자랑해야겠다.\"", "\"My kid designed a Daejeon bus route? I'm telling the whole neighborhood.\""]],

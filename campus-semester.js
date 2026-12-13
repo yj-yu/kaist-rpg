@@ -101,6 +101,7 @@
     lend: { ev: "lend", ok: e => e?.act === "lend", pts: 1, ic: "🤲", n: ["빌려주기", "Lending"] },
     routecontest: { ev: "routeContest", ok: e => e?.step === "result", pts: 3, ic: "🗺️", n: ["노선 공모전", "Route contest"] },
     yearparty: { ev: "yearParty", pts: 3, ic: "🥂", n: ["송년회 총무", "Year-end party host"], ok: e => !e?.missed },
+    sejong: { ev: "sejongTrip", pts: 2, ic: "🚌", n: ["세종 당일치기", "Sejong day trip"] },
     jangtae: { ev: "jangtae", pts: 2, ic: "🌲", n: ["장태산 숲", "Jangtaesan forest"] },
     skypark: { ev: "skyPark", pts: 2, ic: "🌃", n: ["하늘공원 야경", "Sky park night view"] },
     momgift: { ev: "momBirthday", ok: e => e?.score >= 2, pts: 2, ic: "🎂", n: ["엄마 생일", "Mom's birthday"] },

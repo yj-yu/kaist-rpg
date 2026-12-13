@@ -71,6 +71,7 @@
     podcast: ["🎙️", ["녹음 버튼 누르기 전에 둘 다 목 가다듬던 거 생각나? 그 소리까지 다 녹음된 거 아직도 웃겨.", "Remember us both clearing our throats before hitting record? It all got recorded. Still funny."]],
     plant: ["🌱", ["네가 준 꺾꽂이, 이제 뿌리가 손가락만큼 났어. 우리 방에서 제일 잘 크는 게 그거야.", "The cutting you gave me has roots as long as a finger now. It's the best-growing thing in my room."]],
     summer: ["🍉", ["열대야에 옥상에서 수박 씨 뱉던 밤, 여름 하면 그게 제일 먼저 떠올라.", "That tropical night spitting watermelon seeds on the roof. It's the first thing I think of when I think of summer."]],
+    sejong: ["🚌", ["세종 BRT 창가에서 네가 졸던 거, 사진 아직 있어.", "I still have the photo of you dozing by the BRT window to Sejong."]],
     yearparty: ["🥂", ["송년회에서 받은 올해의 상장, 냉장고에 붙여 놨어.", "The award you gave me at the year-end party is on my fridge."]],
     jangtae: ["🌲", ["장태산 출렁다리에서 발 맞춰 하나, 둘 세던 거, 그거 은근히 오래 기억나.", "Counting one, two in step on the Jangtaesan bridge. That one stuck with me."]],
     skypark: ["🌃", ["풍차 앞에서 저 불빛 뭐냐고 서로 맞히던 밤, 대전이 그렇게 넓은 줄 몰랐어.", "That night at the windmill guessing the lights, I never knew Daejeon was that big."]],
