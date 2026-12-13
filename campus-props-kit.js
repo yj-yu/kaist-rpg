@@ -16,6 +16,34 @@
     new T.MeshLambertMaterial({vertexColors:true}) :
     new T.MeshStandardMaterial({vertexColors:true,roughness:.76,metalness:0});
   P.material = T => mat || (mat = shared(T));
+  // Selected close street props carry a compact per-vertex surface class.
+  // 0 painted/mixed, 1 metal, 2 rubber, 3 ceramic/glass, 4 plastic.
+  let physical=null,physicalTint=null;
+  const physicalShared=(T,colored)=>{
+    if(window.KRPG?.tier==="low")return new T.MeshLambertMaterial({vertexColors:true});
+    const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.76,metalness:0});
+    m.onBeforeCompile=sh=>{
+      sh.vertexShader="attribute float surfaceClass; varying float propSurface;\n"+sh.vertexShader;
+      sh.vertexShader=sh.vertexShader.replace("#include <begin_vertex>",
+        "#include <begin_vertex>\npropSurface=surfaceClass;");
+      sh.fragmentShader="varying float propSurface;\n"+sh.fragmentShader;
+      sh.fragmentShader=sh.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+        if(propSurface>.5&&propSurface<1.5)roughnessFactor=.38;
+        else if(propSurface<2.5&&propSurface>1.5)roughnessFactor=.94;
+        else if(propSurface<3.5&&propSurface>2.5)roughnessFactor=.18;
+        else if(propSurface>3.5)roughnessFactor=.48;`);
+      sh.fragmentShader=sh.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
+        if(propSurface>.5&&propSurface<1.5)metalnessFactor=.58;`);
+      if(colored)sh.vertexShader=sh.vertexShader.replace("#include <color_vertex>",`#include <color_vertex>
+#if defined( USE_INSTANCING_COLOR ) && defined( USE_COLOR )
+  if (min(color.r, min(color.g, color.b)) < 0.99) vColor.xyz = color.xyz;
+#endif`);
+    };
+    m.customProgramCacheKey=()=>"kaist-prop-surfaces-v1-"+(colored?"tint":"plain");
+    return m;
+  };
+  P.surfaceMaterial=T=>physical||(physical=physicalShared(T,false));
+  P.surfaceTintMaterial=T=>physicalTint||(physicalTint=physicalShared(T,true));
   // 인스턴스 색을 순백 정점색 부분에만 묻히는 재질. 의자, 다리, 바퀴 같은 다른 부품은 제 색을 지킨다.
   let tint = null;
   P.tintMaterial = T => tint || (tint = (() => {
@@ -30,26 +58,33 @@
     return m;
   })());
   P.build = function (fn) {
-    const T = window.THREE, pos = [], nor = [], col = [], c = new T.Color();
-    fn((g, color) => {
+    const T = window.THREE, pos = [], nor = [], col = [], surface = [], c = new T.Color();
+    let hasSurface=false;
+    fn((g, color, surfaceClass=0) => {
       const n = g.index ? g.toNonIndexed() : g;
       pos.push(...n.attributes.position.array); nor.push(...n.attributes.normal.array);
-      c.set(color); for (let i = 0; i < n.attributes.position.count; i++) col.push(c.r, c.g, c.b);
+      c.set(color);surfaceClass=Math.max(0,Math.min(4,surfaceClass|0));hasSurface||=surfaceClass>0;
+      for (let i = 0; i < n.attributes.position.count; i++){
+        col.push(c.r,c.g,c.b);surface.push(surfaceClass);
+      }
       if (n !== g) n.dispose(); g.dispose();
     });
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
     g.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));
     g.setAttribute("color", new T.Float32BufferAttribute(col, 3));
+    if(hasSurface&&window.KRPG?.tier!=="low")
+      g.setAttribute("surfaceClass",new T.Float32BufferAttribute(surface,1));
     return g;
   };
-  P.bar = function (add, a, b, r, color, seg = 6) {
+  P.bar = function (add, a, b, r, color, seg = 6, surfaceClass = 0) {
     const T = window.THREE, A = new T.Vector3(...a), B = new T.Vector3(...b), axis = B.clone().sub(A);
     const g = new T.CylinderGeometry(r, r, axis.length(), seg, 1, true);
     g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), axis.normalize()));
-    A.lerp(B, .5); add(g.translate(A.x, A.y, A.z), color);
+    A.lerp(B, .5); add(g.translate(A.x, A.y, A.z), color, surfaceClass);
   };
-  P.box = (add, w, h, d, x, y, z, color) => add(new window.THREE.BoxGeometry(w, h, d).translate(x, y, z), color);
+  P.box = (add, w, h, d, x, y, z, color, surfaceClass = 0) =>
+    add(new window.THREE.BoxGeometry(w, h, d).translate(x, y, z), color, surfaceClass);
   P.inside = function (poly, x, z) {
     let hit = false;
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
