@@ -21,6 +21,8 @@
     hoodMeet: ["우리 동네에서 너 마주칠 때마다 반가웠어. 단골집 또 가자.", "Always happy to bump into you in my neighborhood. Let's hit my spot again."],
     dongji: ["동지에 사 준 팥죽 진짜 따뜻했어. 새알심 세던 거 생각난다.", "That solstice porridge was so warming. I still remember us counting rice balls."],
     sticks: ["11월 11일에 준 간식 아직 하나 남겨 뒀어. 아까워서.", "I still have one of those Nov 11 snacks. Too precious to eat."],
+    suneung: ["새벽 수능 응원 같이 가 줘서 고마워. 추웠는데 이상하게 뿌듯했어.", "Thanks for coming to the dawn exam cheer. It was cold, but weirdly satisfying."],
+    missyou: ["바빠도 약속 지켜 줘서 고마워. 그날 밥 진짜 맛있었다.", "Thanks for keeping our meal promise even when you were busy. That meal was great."],
     friendpet: ["고양이 입양 같이 가 준 거 평생 기억할게. 걔도 너 좋아해.", "I'll never forget you coming with me to adopt. The cat likes you too."],
     weekendvote: ["단톡방 투표에서 내 편 들어 줘서 고마워. 그 주말 진짜 재밌었다.", "Thanks for backing my pick in the group poll. That weekend was great."],
     bowling: ["볼링 같이 쳐 줘서 고마워. 네 공 휘는 거 아직도 신기해.", "Thanks for bowling with me. Still amazed how your ball curves."],
