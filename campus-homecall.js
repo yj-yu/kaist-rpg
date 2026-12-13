@@ -21,6 +21,7 @@
     ["sibling", ["siblingVisit"], e => !e?.missed, ["지우 데리고 대전 구경시켜 줬어", "Showed Jiwoo around Daejeon"], ["\"걔가 집에 와서 하루 종일 네 얘기만 하더라.\"", "\"Jiwoo came home and talked about you all day.\""]],
     ["tutor", ["siblingTutor"], e => e?.ok, ["지우 숙제 봐 줬어", "Helped Jiwoo with homework"], ["\"그래서 걔가 요즘 수학 시간에 안 잔대. 고맙다.\"", "\"So that's why Jiwoo stays awake in math now. Thank you.\""]],
     ["babyak", ["babyak"], () => true, ["후배 밥 사 줬어", "Treated a freshman to a meal"], ["\"네가 벌써 선배라니. 근데 너 밥 사 줄 돈은 있어?\"", "\"You, a sunbae already? Do you even have money for that?\""]],
+    ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
     ["heat", ["heatCheck"], () => true, ["더운 날 동네 어르신께 물 갖다 드렸어", "Brought water to a neighbor on a scorching day"], ["\"잘했다. 너도 물 많이 마시고.\"", "\"Good on you. Drink plenty yourself.\""]],
     ["sejong", ["sejongTrip"], () => true, ["BRT 타고 세종 다녀왔어", "Took the BRT to Sejong for the day"], ["\"세종까지? 거기 호수공원 넓다더라.\"", "\"All the way to Sejong? I hear the lake park is huge.\""]],
     ["yearparty", ["yearParty"], e => !e?.missed, ["친구들 송년회 총무 했어", "I hosted my friends' year-end party"], ["\"총무까지? 돈 계산은 꼼꼼히 했지?\"", "\"You were the host? Did you keep the accounts straight?\""]],

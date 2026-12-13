@@ -80,6 +80,7 @@
     ON("dongji", e => e.ids, () => "동지라고 친구가 팥죽 사 줌. 새알심 세다 웃음 터짐", () => "A friend treated me to solstice porridge. We lost it counting rice balls", "🥣"),
     ON("halloween", e => e.ids, e => e.pairs?.length ? "핼러윈에 친구랑 분장이 겹침. 이건 운명" : "핼러윈 분장 밤 다녀옴. 사탕 득템", e => e.pairs?.length ? "Same Halloween costume as my friend. It's fate" : "Halloween costume night. Scored candy", "🎃"),
     ON("hangeul", e => e.mate, () => "한글날 우리말 겨루기 같은 팀 함. 귀띔 하나 해 줬다", () => "Teamed up for the Hangeul Day word contest. I slipped them one answer", "🔤"),
+    ON("typhoonNight", e => e.ids, e => e.safe ? "태풍 밤 정전. 손전등 켜고 수다 떨다 새벽 됨" : "태풍 밤 정전에 촛불 켰다가 사감 선생님께 혼남. 다들 반성 중", e => e.safe ? "Typhoon blackout. Flashlights on, talked till dawn" : "Lit a candle in the typhoon blackout, got scolded by the supervisor. We are all reflecting", "🌀"),
     ON("candyDay", e => e.ids, () => "사탕 꾸러미 받음. 내 취향 어떻게 알았지", () => "Got a candy pack. How did they know my taste?", "🍬"),
     ON("sticks", e => e.ids, e => e.kind === "tteok" ? "11월 11일에 가래떡 받음. 센스 무엇" : "막대과자 받았다. 하나만 먹으려 했는데 다 먹음", e => e.kind === "tteok" ? "Got rice cake sticks on Nov 11. Great taste" : "Got chocolate sticks. Meant to eat one, ate them all", "🥢"),
     ON("newYearSun", e => e.ids, () => "새해 첫 해 같이 봄. 소원 빌어 줬는데 딱 맞았다", () => "Watched the first sunrise of the year together. They wished for exactly the right thing", "🌅"),
