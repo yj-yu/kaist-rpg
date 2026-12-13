@@ -234,6 +234,7 @@
       polygonOffsetUnits: -2
     });
     if (mat.isMeshStandardMaterial) mat.roughness = 0.96;
+    mat.customProgramCacheKey = () => mat.isMeshStandardMaterial ? "campus-pavement-pbr-v4" : "campus-pavement-flat-v4";
     // Grayscale aggregate keeps the measured texture while retaining each road's mapped colour.
     const asphalt = { value: grain };
     mat.userData.asphalt = asphalt;
@@ -253,13 +254,30 @@
         // Keep paint, paving, granite, steel and asphalt in the same
         // batch. The surface code is constant across each triangle.
         s.fragmentShader=s.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
-          if(abs(surface-13.)<.5 || abs(surface-24.)<.5)roughnessFactor=.49;
-          else if((surface>7.5 && surface<9.5) || abs(surface-20.)<.5 || abs(surface-38.)<.5)roughnessFactor=.58;
-          else if(abs(surface-2.)<.5 || abs(surface-7.)<.5 || abs(surface-14.)<.5)roughnessFactor=.72;
-          else if(abs(surface-26.)<.5 || abs(surface-35.)<.5)
-            roughnessFactor=clamp(.84+grit*.13+mottling*.08,.68,.97);`);
+          bool surveyedLid=abs(surface-38.)<.5 && alongRoad.x>.25 && alongRoad.x<.5 && alongRoad.y<.5;
+          bool asphaltFamily=surface<.5 || abs(surface-4.)<.5 || abs(surface-17.)<.5 ||
+            (surface>20.5 && surface<22.5) || abs(surface-26.)<.5 ||
+            abs(surface-35.)<.5 || abs(surface-36.)<.5;
+          bool pavingFamily=abs(surface-1.)<.5 || abs(surface-15.)<.5 || abs(surface-16.)<.5 ||
+            abs(surface-27.)<.5 || (surface>28.5 && surface<34.5) ||
+            abs(surface-37.)<.5 || abs(surface-39.)<.5;
+          if(abs(surface-13.)<.5 || abs(surface-24.)<.5 || surveyedLid)
+            roughnessFactor=clamp(.43+grit*.08+mottling*.06,.32,.57);
+          else if((surface>7.5 && surface<9.5) || abs(surface-20.)<.5 || abs(surface-38.)<.5)
+            roughnessFactor=clamp(.57+grit*.09+mottling*.06,.46,.71);
+          else if(abs(surface-2.)<.5 || abs(surface-7.)<.5 || abs(surface-14.)<.5)
+            roughnessFactor=clamp(.72+grit*.08+mottling*.05,.62,.84);
+          else if(pavingFamily)
+            roughnessFactor=clamp(.82+grit*.08+mottling*.07,.68,.94);
+          else if(asphaltFamily)
+            roughnessFactor=clamp(.88+grit*.10+mottling*.07,.72,.98);
+          else if(abs(surface-10.)<.5)
+            roughnessFactor=clamp(.76+grit*.07,.67,.86);
+          else if(abs(surface-3.)<.5 || abs(surface-6.)<.5 || abs(surface-12.)<.5)
+            roughnessFactor=clamp(.84+grit*.07+mottling*.04,.72,.94);`);
         s.fragmentShader=s.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
-          if(abs(surface-13.)<.5 || abs(surface-24.)<.5)metalnessFactor=.52;`);
+          if(abs(surface-13.)<.5 || abs(surface-24.)<.5 || surveyedLid)
+            metalnessFactor=.62;`);
       }
       s.uniforms.roadGrain = { value: grain };
       s.uniforms.asphaltPhoto = asphalt;
@@ -556,6 +574,7 @@
     });
     if (districtMaterial.isMeshStandardMaterial) districtMaterial.roughness = material.roughness;
     districtMaterial.defines = { DISTRICT_ROAD: 1 };
+    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v4" : "district-pavement-flat-v4";
     districtMaterial.onBeforeCompile = shader => {
       material.onBeforeCompile(shader);
       K.districtShade?.(shader);
