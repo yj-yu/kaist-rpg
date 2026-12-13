@@ -19,7 +19,8 @@ module.exports = async ({ browser, base, out }) => {
   await page.evaluate(k => document.querySelector(`#misread button[data-mend="${k}"]`).click(), fit);
   await page.waitForSelector("#misread-say");
   await page.screenshot({ path: `${out}/misread.png` });
-  const a = await page.evaluate(id => ({ st: { ...KRPG.misread.state }, s1: KRPG.bonds.score(id) }), f.id);
+  const a = await page.evaluate(id => ({ st: { ...KRPG.misread.state }, s1: KRPG.bonds.score(id), rm: KRPG.remarkHooks.map(h => { try { return h(id); } catch (e) { return null; } }).filter(Boolean).some(x => x.includes("먼저 물어봐")) }), f.id);
+  if (!a.rm) throw Error("remark");
   if (a.st.cur || a.st.ok !== 1 || !(a.s1 >= f.s0 + 2)) throw Error("ok " + JSON.stringify({ a, f }));
   // 두 번 틀리면 실패
   const b = await page.evaluate(id => { const M = KRPG.misread; M.begin(id); M.ask("direct"); const c = M.cur().cause; const w = Object.keys(M.CAUSES).filter(k => k !== c); M.guess(w[0]); const r = M.guess(w[1]); return { r, st: { ...M.state } }; }, f.id);

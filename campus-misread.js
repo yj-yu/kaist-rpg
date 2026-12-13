@@ -52,7 +52,7 @@
       const c = S.cur; if (!c) return null;
       const gain = ok === true ? 2 : ok === false ? -1 : 0;
       if (gain) K.bonds?.add?.(c.id, gain, "misread");
-      if (ok === true) { S.ok++; K.rpg?.addXP?.(50, L("오해 풀기", "Clearing up a misunderstanding")); K.life?.add?.("social", 15); }
+      if (ok === true) { S.ok++; S.lastOk = { id: c.id, day: d(), cause: c.cause }; K.rpg?.addXP?.(50, L("오해 풀기", "Clearing up a misunderstanding")); K.life?.add?.("social", 15); }
       S.n++; S.last = d(); S.cur = null; save();
       K.emit("misread", { id: c.id, cause: c.cause, ok: ok === true, tries: c.miss.length + 1, how: how || null });
       K.refreshGoals?.();

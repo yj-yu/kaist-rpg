@@ -149,3 +149,11 @@
     id => { const p = K.picnic?.state?.last; if (!p || p.mate !== id || day() - p.day > 10) return null; return p.score > 5 ? L("그 도시락 또 먹고 싶어. 다음엔 내가 돗자리 챙길게.", "I want that lunchbox again. I'll bring the mat next time.") : L("소풍 좋았어. 다음엔 내가 반찬 하나 해 갈게.", "The picnic was nice. I'll make a side dish next time."); }
   );
 })(window.KRPG);
+// 팟캐스트 공동 진행자, 꺾꽂이 받은 친구, 오해 푼 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const p = K.podcast?.state; if (!p || p.host !== id || !p.ep) return null; return K.podcast.canRecord?.() ? L("이번 주 녹음 언제 해? 주제 하나 생각해 놨어.", "When are we recording this week? I've got a topic.") : L(`우리 팟캐스트 청취자 ${p.listeners}명이래. 엄마 빼고도 꽤 되는 듯.`, `Our podcast has ${p.listeners} listeners. Quite a few even without my mom.`); },
+    id => { const t = K.windowPlant?.state?.shared?.[id]; if (t == null || day() - t < 4 || day() - t > 20) return null; return L("네가 준 꺾꽂이, 물컵에서 뿌리 났어! 이제 화분으로 옮겨 줄 거야.", "The cutting you gave me grew roots in the cup! Moving it to a pot soon."); },
+    id => { const m = K.misread?.state?.lastOk; if (!m || m.id !== id || day() - m.day > 7) return null; return L("그때 먼저 물어봐 줘서 고마웠어. 나 원래 말 잘 안 하는데.", "Thanks for asking me first that time. I don't usually say things."); }
+  );
+})(window.KRPG);
