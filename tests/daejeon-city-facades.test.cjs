@@ -31,3 +31,26 @@ test("atlas, extra material and mipmaps are owned by the near renderer",()=>{
   near.dispose();
   assert.deepEqual(disposed,["near","atlas"]);
 });
+
+test("road metadata uses only the ribbon interval and preserves the roof and bridge deck",()=>{
+  const geo=new T.BufferGeometry();
+  geo.setAttribute("position",new T.Float32BufferAttribute(new Float32Array(12*3),3));
+  facades.attach(T,geo,[],3,9);
+  const a=geo.getAttribute("cityFacade");
+  assert.deepEqual(Array.from({length:12},(_,i)=>a.getZ(i)),[0,0,0,-1,-1,-1,-1,-1,-1,0,0,0]);
+  assert.equal(a.array.byteLength,12*6);
+});
+
+test("near pane mask separates glass and frames without changing the distant material",()=>{
+  const far=new T.MeshLambertMaterial({vertexColors:true});
+  const near=facades.create(T,far,{tier:"high",citySurfaces:{finish(){}}});
+  const shader={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};
+  near.material.onBeforeCompile(shader);
+  const alpha=(x,y)=>shader.uniforms.cityWindowAtlas.value.image.data[(y*32+x)*4+3];
+  assert.equal(alpha(5,9),0);
+  assert.equal(alpha(4,9),255);
+  assert.equal(alpha(13,10),255);
+  assert.equal(near.material.isMeshStandardMaterial,true);
+  assert.equal(far.isMeshLambertMaterial,true);
+  near.dispose();far.dispose();
+});

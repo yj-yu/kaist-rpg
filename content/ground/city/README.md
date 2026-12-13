@@ -13,3 +13,5 @@ Poly Haven의 [CC0 원본](https://polyhaven.com/license)을 [norio/tokyo-platfo
 ```sh
 bash tools/pack-city-surfaces.sh ../tokyo-platform
 ```
+
+구현 참고 자료는 norio의 [surface.ts](https://github.com/norio/tokyo-platform/blob/77e10dba6e52ea762614c1d0130e032cb2667e5c/src/surface.ts), [daylight.ts](https://github.com/norio/tokyo-platform/blob/77e10dba6e52ea762614c1d0130e032cb2667e5c/src/daylight.ts), [illumination.ts](https://github.com/norio/tokyo-platform/blob/77e10dba6e52ea762614c1d0130e032cb2667e5c/src/illumination.ts)다. 월드 좌표의 미터 단위 투영과 태양 방향을 기준으로 잡는 파노라마 정렬을 대전 엔진에 맞췄다. 원작 코드에 대한 [MIT 고지](TOKYO-LICENSE.txt)를 함께 제공한다.
