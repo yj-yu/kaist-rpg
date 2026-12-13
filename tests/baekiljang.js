@@ -31,7 +31,8 @@ module.exports = async ({ browser, base, out }) => {
   let ev = null; await page.exposeFunction("bkEv", e => { ev = e; });
   await page.evaluate(() => { KRPG.on("baekiljang", e => window.bkEv(e)); document.querySelector('#baekiljang button[data-submit]').click(); });
   await page.waitForTimeout(200);
-  const b = await page.evaluate(() => ({ w1: KRPG.wallet.balance(), txt: document.querySelector("#baekiljang").innerText, again: KRPG.baekiljang.begin(), poems: KRPG.baekiljang.state.poems.length }));
+  const b = await page.evaluate(() => ({ w1: KRPG.wallet.balance(), txt: document.querySelector("#baekiljang").innerText, again: KRPG.baekiljang.begin(), poems: KRPG.baekiljang.state.poems.length, rm: (() => { const id = KRPG.specials.list()[1].id; KRPG.specials.state.met[id] = 1; KRPG.bonds.add(id, 20, "test"); return KRPG.remarkHooks.map(f => { try { return f(id); } catch (e) { return null; } }).filter(Boolean).join("|"); })() }));
+  if (!/마지막 줄/.test(b.rm)) throw Error("remark " + b.rm);
   const money = [0, 30000, 50000, 100000][best.r.prize];
   if (!ev || ev.score !== best.r.total || b.w1 - a.w0 !== money || b.again !== null || b.poems !== 1 || !/시제/.test(b.txt)) throw Error("submit " + JSON.stringify({ ev, best, b, a }));
   if (errs.length) throw Error(errs.join("\n"));

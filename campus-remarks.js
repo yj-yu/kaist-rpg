@@ -217,3 +217,9 @@
     id => { const c = K.cold?.state; if (!c || c.gaveTo !== id || c.gave == null || c.gave < 0 || day() - c.gave > 3) return null; return L("그때 준 핫팩 덕에 버스 기다리는 동안 살았어. 다음엔 내가 챙길게.", "That hand warmer saved me at the bus stop. Next time it's on me."); }
   );
 })(window.KRPG);
+// 백일장 시를 읽은 친구: 마지막 줄을 기억한다
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const B = K.baekiljang, p = B?.state?.poems?.slice(-1)[0], t = K.clock?.day ?? 0; if (!p || p.day == null || t - p.day > 20 || (K.bonds?.level?.(id) || 0) < 1) return null; const ln = B.LINES[p.lines[3]]; if (!ln) return null; return L(`네 시 마지막 줄 있잖아, '${ln[0]}'. 그거 자꾸 생각나.`, `That last line of your poem, "${ln[1]}". I keep thinking about it.`); }
+  );
+})(window.KRPG);

@@ -92,7 +92,7 @@
       const c = S.cur; if (!c || c.lines.length !== 4) return null;
       const r = judge(c.lines, c.theme);
       S.cur = null; S.year = year(); S.n++; S.best = Math.max(S.best, r.total); if (r.prize === 3) S.wins++;
-      S.poems.push({ y: year(), theme: c.theme, lines: c.lines, total: r.total, prize: r.prize }); S.poems = S.poems.slice(-5); save();
+      S.poems.push({ y: year(), day: d(), theme: c.theme, lines: c.lines, total: r.total, prize: r.prize }); S.poems = S.poems.slice(-5); save();
       const money = PRIZE[r.prize][1]; if (money) K.wallet?.earn?.(money, L("백일장 상금", "Writing contest prize"));
       K.rpg?.addXP?.(40 + r.total * 6, L("시민 백일장", "Citizens' writing contest"));
       K.life?.add?.("fun", 10 + r.prize * 4);
