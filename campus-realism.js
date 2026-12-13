@@ -137,7 +137,26 @@
   }
   // Instance draws always start at zero. Drop only the invisible suffix.
   // Groups of adjacent windows tend to belong to the same building.
-  const paneBatchSize=16;
+  const paneBatchSize=8;
+  // On dense residential blocks a single nearby window otherwise forces
+  // close-up geometry on thousands of distant panes. Partition only the
+  // window instances, leaving opaque walls and shop glazing in their draws.
+  function windowGroups(key,chunk) {
+    const {windows}=chunk;
+    if(!chunk.shell.returns || windows.length<=1024)return [[key,chunk]];
+    let left=Infinity,right=-Infinity,back=Infinity,front=-Infinity;
+    for(const [x,,z] of windows){
+      left=Math.min(left,x);right=Math.max(right,x);
+      back=Math.min(back,z);front=Math.max(front,z);
+    }
+    const cx=(left+right)*.5,cz=(front+back)*.5;
+    const cells=Array.from({length:4},(_,i)=>[key+"-"+i,{windows:[]}]);
+    for(const pane of windows){
+      const cell=(pane[0]>=cx?1:0)+(pane[2]>=cz?2:0);
+      cells[cell][1].windows.push(pane);
+    }
+    return cells.filter(([,cell])=>cell.windows.length);
+  }
   function visiblePaneCount(boxes,total,frustum) {
     let end=boxes.length;
     while(end && !frustum.intersectsBox(boxes[end-1]))end--;
@@ -925,6 +944,7 @@
       // Long street sectors often pass the sphere test even behind the
       // viewer. Check their existing bounds before submitting window instances.
       const frustum=new T.Frustum(),clip=new T.Matrix4();
+      const windowDraws=[];
       for(const [key,chunk] of groups) {
         const ranges=chunk.ranges,fullCount=shellRanges(chunk.shell,ranges);
         const mesh=new T.Mesh(geometry(chunk.shell),solid);
@@ -953,7 +973,10 @@
           if(roofs)glass.onBeforeRender=(renderer,scene,camera)=>roofs.update(camera);
           meshes.push(glass);
         }
-        if(!chunk.windows.length) continue;
+        if(chunk.windows.length)windowDraws.push(...windowGroups(key,chunk));
+      }
+      for(const [key,chunk] of windowDraws){
+        const eye=new T.Vector3();
         const windowFrame=sharedWindow.clone(), sashes=new Uint8Array(chunk.windows.length);
         windowFrame.setAttribute("sash",new T.InstancedBufferAttribute(sashes,1));
         const rooms=new Float32Array(chunk.windows.length*3);
