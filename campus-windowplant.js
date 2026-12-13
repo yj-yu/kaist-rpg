@@ -60,7 +60,7 @@
     }
     const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1);
     function share(id) {
-      if (!S.kind || stage() < 3 || S.shared[id] || !friends().some(s => s.id === id)) return null;
+      if (!S.kind || stage() < 3 || S.shared[id] != null || !friends().some(s => s.id === id)) return null;
       S.shared[id] = d(); save();
       K.bonds?.add?.(id, 1, "plant");
       K.rpg?.addXP?.(20, L("꺾꽂이 나눔", "Sharing a cutting"));
@@ -113,7 +113,7 @@
       w.id = "windowplant-water"; w.disabled = S.waterDay === d(); parts.push(w);
       if (S.kind === "basil" && sg >= 3) { const h = btn(L("✂️ 잎 몇 장 따기", "✂️ Pick a few leaves"), () => { const r = harvest(); open(r ? L("향이 방에 퍼진다. 가방에 넣었다.", "The scent fills the room. Into your bag.") : L("오늘은 이미 땄거나 잎이 힘이 없다.", "Already picked today, or the leaves are too weak.")); }); h.id = "windowplant-pick"; parts.push(h); }
       if (sg >= 3) {
-        const fs = friends().filter(s => !S.shared[s.id]).slice(0, 4);
+        const fs = friends().filter(s => S.shared[s.id] == null).slice(0, 4);
         if (fs.length) parts.push(el("p", "sub", L("줄기를 잘라 물컵에 꽂아 친구에게 나눠 줄 수 있다.", "You can snip a stem into a cup of water for a friend.")));
         for (const s of fs) { const b = btn(L(`🌱 꺾꽂이 나눠 주기: ${nm(s.id)}`, `🌱 Give a cutting: ${nm(s.id)}`), () => { share(s.id); open(L(`${nm(s.id)}: "우리 방에서 뿌리 내리면 사진 보낼게."`, `${nm(s.id)}: "I'll send a photo when it roots in my room."`)); }); b.dataset.share = s.id; b.style.cssText += ";display:block;margin:4px 0"; parts.push(b); }
       } else parts.push(el("p", "sub", L("무성해지면 꺾꽂이로 친구에게 나눠 줄 수 있다.", "Once it's lush, you can share cuttings with friends.")));

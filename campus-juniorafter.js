@@ -27,9 +27,9 @@
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12;
     const NAME = id => { const j = K.babyak?.JUNIORS?.find(x => x[0] === id); return j ? P(j[1]) : id; };
     K.on("juniorDay", e => { if (!e?.id || e.missed || !NEWS[e.id] || S.at[e.id]) return; S.at[e.id] = { day: d(), best: !!e.best }; save(); });
-    const due = () => Object.keys(S.at).filter(id => !S.sent[id] && d() - S.at[id].day >= WAIT);
+    const due = () => Object.keys(S.at).filter(id => S.sent[id] == null && d() - S.at[id].day >= WAIT);
     function deliver(id) {
-      const a = S.at[id], n = NEWS[id]; if (!a || !n || S.sent[id]) return null;
+      const a = S.at[id], n = NEWS[id]; if (!a || !n || S.sent[id] != null) return null;
       S.sent[id] = d(); save();
       K.toast?.(`💌 ${NAME(id)}: "${P(a.best ? n[0] : n[1])}"`, true);
       if (a.best) { reg(); K.bag?.add?.(n[2], 1); setTimeout(() => K.toast?.(`${n[3][0]} ` + P(n[3][2]), true), 2200); }

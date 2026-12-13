@@ -26,9 +26,9 @@
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12;
     for (const [id, n] of Object.entries(NEWS)) K.on(n[0], e => { if (n[1](e) && S.at[id] == null) { S.at[id] = d(); save(); } });
-    const due = () => Object.keys(S.at).filter(id => !S.sent[id] && d() - S.at[id] >= WAIT);
+    const due = () => Object.keys(S.at).filter(id => S.sent[id] == null && d() - S.at[id] >= WAIT);
     function deliver(id) {
-      const n = NEWS[id]; if (!n || S.sent[id] || S.at[id] == null) return null;
+      const n = NEWS[id]; if (!n || S.sent[id] != null || S.at[id] == null) return null;
       S.sent[id] = d(); save();
       K.toast?.(`📬 ${n[2]} ` + P(n[3]), true);
       K.rpg?.addXP?.(10, L("그 뒤 소식", "News from afterward"));

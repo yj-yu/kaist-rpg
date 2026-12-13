@@ -64,7 +64,7 @@
       const c = S.cur, e = EXHIBITS.find(x => x[0] === id); if (!c || !e || !c.ids.includes(id) || id in c.done) return null;
       const ok = i === e[5]; c.done[id] = ok ? 1 : 0;
       let fresh = false;
-      if (ok) { c.hits++; if (!S.stamps[id]) { S.stamps[id] = d(); fresh = true; } K.rpg?.addXP?.(10, L("과학관 전시", "Museum exhibit")); }
+      if (ok) { c.hits++; if (S.stamps[id] == null) { S.stamps[id] = d(); fresh = true; } K.rpg?.addXP?.(10, L("과학관 전시", "Museum exhibit")); }
       save();
       if (Object.keys(c.done).length >= c.ids.length) finish();
       return { ok, fresh, why: P(e[6]) };
