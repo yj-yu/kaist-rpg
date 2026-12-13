@@ -832,6 +832,15 @@
               roomTint=mix(roomTint,vec3(.13,.145,.154)*(.75+.35*room.z),ontoBack);
               float lightFalloff=mix(1.,.70,along/depth)*mix(.79,1.05,floorLevel);
               roomTint*=lightFalloff*(.70+.30*smoothstep(0.,.07,floorLevel));
+              // The ceiling meets the back and side walls at a darker seam.
+              // Anchor it in room coordinates so it stays put when walking.
+              if(streetWindow>.5) {
+                // Only count the other plane, never the hit plane itself.
+                float adjacent=travel.y < min(depth,travel.x)
+                  ? min(depth-along,min(hit.x-lo.x,hi.x-hit.x))
+                  : min(hi.y-hit.y,hit.y-lo.y);
+                roomTint*=.69+.31*smoothstep(0.,.19,max(0.,adjacent));
+              }
               diffuseColor.rgb=mix(diffuseColor.rgb,roomTint,.72*(1.-smoothstep(18.,35.,length(vViewPosition))));
             }
             ${K.districtGlazing?`if(streetWindow>.5){
@@ -845,7 +854,17 @@
               float warm=smoothstep(.32,.78,seed);
               diffuseColor.rgb*=mix(vec3(.93,.98,1.04),vec3(1.05,1.,.93),warm);
             }`:""}
-            diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.39,.39,.33),.69*shadeCover);
+            vec3 fabric=vec3(.39,.39,.33);
+            if(streetWindow>.5 && room.y>0.){
+              // Estimated roller shade. Include the projected head and jamb
+              // shadows after the room and sky tint, with a filtered 24 mm hem.
+              float hem=clamp((.024-(behindY-shadeBottom))/aa.y+.5,0.,1.)
+                * min(1.,.024/aa.y);
+              float sideLight=.72+.28*headShadow*jambShadow;
+              fabric*=sideLight*(1.-.32*hem);
+              fabric*=mix(vec3(.96,.99,1.06),vec3(1.06,1.,.95),room.z);
+            }
+            diffuseColor.rgb = mix(diffuseColor.rgb,fabric,.69*shadeCover);
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.042,.052,.054),frameCover);
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.27,.30,.30),max(metal.x,metal.y));
           }`);
