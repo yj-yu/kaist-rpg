@@ -38,6 +38,7 @@
     tea: ["🍵", ["찻집", "the tea house"], ["월평 찻집에서 차 우리는 거 해 볼래? 내가 손님 할게", "Want to try brewing at the Wolpyeong tea house? I'll be your guest"], ["네가 우린 차 또 마시고 싶어", "I want your tea again"], "wolpyeong-galma"],
     lab: ["🔭", ["과학관", "the science museum"], ["도룡 과학관 가자. 헬륨 목소리 해 보고 싶어", "Science museum in Doryong? I want to try the helium voice thing"], ["도장 다 모을 때까지 또 가자", "Let's go back until we get all the stamps"], "doryong-sinseong"],
     bowl: ["🎳", ["볼링", "bowling"], ["용전 볼링장 한 게임 어때? 진 사람이 음료수", "A game at the Yongjeon bowling alley? Loser buys drinks"], ["네 공 휘는 거 어떻게 하는 거야. 다음에 알려 줘", "How do you make the ball curve like that? Teach me next time"], "yongjeon-gayang"],
+    sky: ["🌃", ["하늘공원 야경", "the sky park view"], ["오늘 저녁 대동 하늘공원 갈래? 벽화 골목 길 찾기는 네가 해.", "Daedong Sky Park tonight? You navigate the mural alleys."], ["풍차 앞에서 본 불빛 아직도 생각나", "Still thinking about those lights from the windmill"], "station-market"],
     pic: ["🧺", ["도시락 소풍", "a picnic"], ["엑스포 잔디에서 도시락 먹자. 나 좋아하는 거 기억하지?", "Picnic on the Expo lawn? You remember what I like, right?"], ["다음엔 내가 싸 올게. 네 입맛 적어 둠", "I'll pack next time. I wrote down what you like"], "doryong-sinseong"],
     cue: ["🎱", ["당구", "billiards"], ["노은 당구장 한 게임? 진 사람이 짜장면", "A game at the Noeun billiards hall? Loser buys noodles"], ["다음엔 각도 재는 법 좀 알려 줘", "Teach me how you read the angles next time"], "noeun"],
     comic: ["📚", ["만화카페", "the comic cafe"], ["은행동 만화카페 가자. 스포 금지 약속하고", "Comic cafe in Eunhaeng-dong? Promise no spoilers"], ["네가 추천한 거 다음에 이어 볼게", "I'll keep reading the one you recommended"], "daeheung-eunhaeng-seonhwa"],
@@ -81,6 +82,7 @@
       if (K.scienceMuseum && x >= 10 && x < 16 && wd() !== 1 && K.scienceMuseum.state.day !== d()) out.push("lab");
       if (K.bowling && x >= 12 && x < 21 && K.bowling.state.day !== d()) out.push("bowl");
       if (K.camping?.season?.() && wd() === 6 && x >= 9 && x < 18) out.push("camp");
+      if (K.skyPark && x >= 16 && x < 20 && K.skyPark.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("sky");
       if (K.picnic && x >= 10 && x < 15 && K.picnic.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("pic");
       if (K.billiards && x >= 18 && x < 23 && K.billiards.state.day !== d()) out.push("cue");
       if (K.comicCafe && x >= 11 && x < 21 && K.comicCafe.state.day !== d()) out.push("comic");
@@ -126,6 +128,7 @@
     K.on("skate", e => done("skate", [e?.mate]));
     K.on("bowling", e => done("bowl", e?.ids || []));
     K.on("picnic", e => done("pic", [e?.mate]));
+    K.on("skyPark", e => done("sky", [e?.mate]));
     K.on("billiards", e => { if (e?.mate) done("cue", [e.mate]); });
     K.on("comicCafe", e => { if (e?.mate) done("comic", [e.mate]); });
     K.on("badminton", e => { if (e?.mate) done("shuttle", [e.mate]); });
