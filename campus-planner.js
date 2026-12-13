@@ -44,6 +44,7 @@
       if (K.xmasEve && c.month === 12 && c.date === 24 && K.xmasEve.state.year !== c.year) out.push({ ic: "🎄", t: L("크리스마스이브, 원도심 17~23시", "Christmas Eve, downtown 17:00-23:00"), h: 17 });
       if (K.plogging && c.weekday === 6 && K.plogging.state.week !== Math.floor(d / 7)) out.push({ ic: "🗑️", t: L("갑천 줍깅, 월평 7~11시", "Gapcheon plogging, Wolpyeong 7:00-11:00"), h: 7 });
       if (K.sled && ((c.month === 12 && c.date >= 20) || c.month === 1 || (c.month === 2 && c.date <= 15)) && (c.weekday === 0 || c.weekday === 6) && K.sled.state.day !== d) out.push({ ic: "🛷", t: L("눈썰매장, 대덕 10~17시", "Sled hill, Daedeok 10:00-17:00"), h: 10 });
+      if (K.jangtae && c.weekday === 0 && K.jangtae.state.day !== d) out.push({ ic: "🌲", t: L("장태산 숲 나들이, 관저 9~16시", "Jangtaesan forest day, Gwanjeo 9:00-16:00"), h: 9 });
       if (K.camping && ((c.month >= 4 && c.month <= 6) || c.month === 9 || c.month === 10) && c.weekday === 6 && (K.camping.state.last ?? -99) !== Math.floor((d + 1) / 7)) out.push({ ic: "🏕️", t: L("호숫가 캠핑, 대덕 14~22시", "Lakeside camping, Daedeok 14:00-22:00"), h: 14 });
       if (K.childrensDay && c.month === 5 && c.date === 5) out.push({ ic: "🎈", t: L("어린이날 광장 잔치, 도룡 10~17시", "Children's Day plaza festival, Doryong 10:00-17:00"), h: 10 });
       if (K.suneung) { const t = K.suneung.date(c.year); if (c.month === t[0] && c.date === t[1]) out.push({ ic: "📣", t: L("수능 아침 응원, 노은 6~8시", "Exam-day cheer, Noeun 6:00-8:00"), h: 6 }); }
