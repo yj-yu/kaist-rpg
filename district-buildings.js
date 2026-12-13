@@ -238,14 +238,35 @@ window.KaistDistrictBuildings = function(K) {
   const material=K.tier==="low"
     ? new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
     : new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.87,metalness:0});
+  // One merged wall draw still carries the tile id for every facade quad.
+  // Reuse it as a compact physical-material class rather than splitting
+  // brick, stone, coated metal and service fixtures into extra meshes.
+  material.userData.districtSurfaceProfile={
+    brick:[.92,0],stone:[.82,0],stucco:[.87,0],coatedMetal:[.48,.34],
+    garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0]
+  };
+  material.customProgramCacheKey=()=>"district-facade-surfaces-v1-"+K.tier;
   material.onBeforeRender=()=>{shopNight.value=1-Math.min(1,K.sun.intensity/.78);};
   material.onBeforeCompile=s=>{
     K.districtGlazing?.(s);
     s.uniforms.streetAtlas={value:texture};s.uniforms.detailSheet={value:detailTexture};s.uniforms.detailLoaded=detailLoaded;s.uniforms.shopNight=shopNight;
-    const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float baseRoughness;varying float streetLight;varying float streetWall;varying float photoSeed;\n";
+    const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float baseRoughness;varying float baseMetalness;varying float streetLight;varying float streetWall;varying float photoSeed;\n";
     s.vertexShader="attribute float lampSpill;attribute float tileId;uniform float detailLoaded;"+varyings+s.vertexShader;
     s.vertexShader=s.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
-      streetUv=uv;baseRoughness=tileId==25.?.48:tileId==24.?.82:.87;streetMode=0.;streetLight=lampSpill;streetWall=1.-abs(normal.y);
+      streetUv=uv;
+      // Default painted render. Keep the values at vertices so the existing
+      // indexed batch and LOD geometry need no additional attribute.
+      baseRoughness=.87;baseMetalness=0.;
+      if(tileId==1. || tileId==5. || tileId==16. || tileId==40. || tileId==52.)baseRoughness=.92;
+      else if(tileId==2. || tileId==7. || tileId==8. || tileId==41. || tileId==53.)baseRoughness=.82;
+      else if(tileId==15.)baseRoughness=.94;
+      else if(tileId==17. || tileId==43.){baseRoughness=.48;baseMetalness=.34;}
+      else if(tileId==21. || tileId==36.){baseRoughness=.69;baseMetalness=.18;}
+      else if(tileId==22.){baseRoughness=.54;baseMetalness=.52;}
+      else if(tileId==25.){baseRoughness=.48;baseMetalness=.62;}
+      else if(tileId==26.)baseRoughness=.79;
+      else if(tileId==10.)baseRoughness=.72;
+      streetMode=0.;streetLight=lampSpill;streetWall=1.-abs(normal.y);
       vec2 grid=vec2(8.,4.);
       float tile=tileId;
       // Restrict window emission to tiles that actually contain glazing.
@@ -356,6 +377,8 @@ window.KaistDistrictBuildings = function(K) {
     if(material.isMeshStandardMaterial){
       s.fragmentShader=s.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
         roughnessFactor=mix(baseRoughness,.21,paneMask);`);
+      s.fragmentShader=s.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
+        metalnessFactor=mix(baseMetalness,0.,paneMask);`);
       K.glazeDistrictWall?.(s);
     }
   };
