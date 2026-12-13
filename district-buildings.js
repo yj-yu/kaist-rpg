@@ -235,15 +235,17 @@ window.KaistDistrictBuildings = function(K) {
     sheet.src="content/districts/street-materials.webp";
   });
   const shopNight={value:0};
-  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+  const material=K.tier==="low"
+    ? new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+    : new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.87,metalness:0});
   material.onBeforeRender=()=>{shopNight.value=1-Math.min(1,K.sun.intensity/.78);};
   material.onBeforeCompile=s=>{
     K.districtGlazing?.(s);
     s.uniforms.streetAtlas={value:texture};s.uniforms.detailSheet={value:detailTexture};s.uniforms.detailLoaded=detailLoaded;s.uniforms.shopNight=shopNight;
-    const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float glassEdge;varying float streetLight;varying float streetWall;varying float photoSeed;\n";
+    const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float baseRoughness;varying float streetLight;varying float streetWall;varying float photoSeed;\n";
     s.vertexShader="attribute float lampSpill;attribute float tileId;uniform float detailLoaded;"+varyings+s.vertexShader;
     s.vertexShader=s.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
-      streetUv=uv;glassEdge=0.;streetMode=0.;streetLight=lampSpill;streetWall=1.-abs(normal.y);
+      streetUv=uv;baseRoughness=tileId==25.?.48:tileId==24.?.82:.87;streetMode=0.;streetLight=lampSpill;streetWall=1.-abs(normal.y);
       vec2 grid=vec2(8.,4.);
       float tile=tileId;
       // Restrict window emission to tiles that actually contain glazing.
@@ -266,8 +268,6 @@ window.KaistDistrictBuildings = function(K) {
         streetUv.x=1.-uv.x;streetMode=storefront?4.:1.;
         if(tile<40.){
           streetMode=tile<36.?3.:2.;
-          float grazing=1.-abs(dot(normalize(normalMatrix*normal),normalize(mvPosition.xyz)));
-          glassEdge=.13*grazing*grazing;
         }
       }else{
         if(tile>=32.)tile=tile<36.?20.:tile<37.?21.:tile<38.?6.:tile<40.?23.:tile<41.?16.:tile<44.?17.:tile<52.?20.:tile<53.?1.:tile<54.?2.:tile<55.?3.:8.;
@@ -279,7 +279,11 @@ window.KaistDistrictBuildings = function(K) {
       vec2 coord=streetRect.xy+fract(streetUv)*streetRect.zw;
       vec2 dx=dFdx(streetUv)*streetRect.zw,dy=dFdy(streetUv)*streetRect.zw;
       vec3 ink=streetMode>.5?textureGrad(detailSheet,coord,dx,dy).rgb:textureGrad(streetAtlas,coord,dx,dy).rgb;
-      if(streetMode>1.5 && streetMode<3.5)ink=mix(ink,vec3(.38,.48,.53),glassEdge);
+      // Estimate pane coverage only within registered glazed tiles.
+      // A shop display is glazed across its whole opening. For mixed
+      // tiles retain the roughness of the masonry and painted dividers.
+      float paneMask=streetWall*clamp(streetMode>2.5 ? 1. :
+        (1.-smoothstep(.23,.52,dot(ink,vec3(.3,.59,.11))))*smoothstep(-.035,.035,ink.b-ink.r),0.,1.);
       ${K.districtGlazing?`if(photoSeed>.5 && streetMode>1.5){
         vec2 local=fract(streetUv);
         float seed=floor(streetUv.x)*.33+photoSeed*.59;
@@ -349,6 +353,11 @@ window.KaistDistrictBuildings = function(K) {
         outgoingLight=mix(outgoingLight,vec3(1.,.74,.42)*(.55+.45*dot(inkSoft,vec3(.33))),glass*lit*shopNight);
       }
       #include <opaque_fragment>`);
+    if(material.isMeshStandardMaterial){
+      s.fragmentShader=s.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+        roughnessFactor=mix(baseRoughness,.21,paneMask);`);
+      K.glazeDistrictWall?.(s);
+    }
   };
   function buf(){return {pos:[],uv:[],rgb:[],tile:[],index:[]};}
   function chunk(x,z){

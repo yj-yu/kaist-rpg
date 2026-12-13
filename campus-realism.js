@@ -280,7 +280,7 @@
     }
     return {texture,origin,update};
   }
-  function glazing(shader, sky, coverage, roofs) {
+  function glazing(shader, sky, coverage, roofs, transparent=false) {
     if(roofs){
       shader.uniforms.campusReflection={value:roofs.texture};
       shader.uniforms.campusProbe={value:roofs.origin};
@@ -307,9 +307,25 @@
           vec4 local=texture2D(campusReflection,uv);
           environment=mix(environment,campusSky*local.rgb/max(local.a,.004),local.a*(1.-smoothstep(20.,50.,cameraDistance)));
         }` : ""}
-        float grazing = 1. - clamp(dot(viewRay,normal),0.,1.);
-        float reflectance = .22 + .58*grazing*grazing*grazing;
-        outgoingLight = mix(outgoingLight,environment,glassCoverage*reflectance);
+        // Unpolarized air/glass Fresnel, n=1.50. Approximate a thin
+        // parallel sheet with two interfaces and incoherent internal bounces.
+        float cosI=clamp(abs(dot(normal,viewRay)),0.,1.);
+        float cosT=sqrt(1.-(1.-cosI*cosI)/2.25);
+        float rs=(cosI-1.5*cosT)/(cosI+1.5*cosT);
+        float rp=(1.5*cosI-cosT)/(1.5*cosI+cosT);
+        float f=.5*(rs*rs+rp*rp);
+        float reflection=glassCoverage*2.*f/(1.+f);
+        ${transparent ? `
+        // Let the framebuffer supply the transmitted indoor radiance.
+        // Normalize straight alpha once, avoiding a second attenuation of
+        // the reflection when blending over an opaque shop interior.
+        float tint=1.-pow(max(1.-opacity,.001),1./cosT);
+        float scatter=(1.-reflection)*tint;
+        diffuseColor.a=reflection+scatter;
+        outgoingLight=(environment*reflection+outgoingLight*scatter)/max(diffuseColor.a,.001);
+        ` : `
+        outgoingLight=mix(outgoingLight,environment,reflection);
+        `}
       }
       #include <opaque_fragment>`);
   }
@@ -341,7 +357,7 @@
   }
   const wallNight = { get value() { return window.KRPG?.liveEnvironment?.night ? 1 : 0; } };
   function wallMaterial(tier, sky, roofs) {
-    const WallMaterial = tier === "high" ? T.MeshStandardMaterial : T.MeshLambertMaterial;
+    const WallMaterial = tier === "low" ? T.MeshLambertMaterial : T.MeshStandardMaterial;
     const mat = new WallMaterial({ vertexColors: true, side: T.DoubleSide });
     if (mat.isMeshStandardMaterial) mat.roughness = .86;
     mat.onBeforeRender=loadMasonry;
@@ -805,30 +821,23 @@
     function finish() {
       K.prepareMasonry=()=>loadMasonry(K.renderer);
       const roofs=reflectionRoofMap(K,groups);
+      // The procedural facade atlas uses the same sky and local probe.
+      K.glazeDistrictWall=shader=>glazing(shader,K.scene.background,"paneMask",roofs);
       // Share the local skyline with transparent storefront panes. Keep the
       // opaque fittings in their original batches and skip this pass on low.
-      const storefront = new T.MeshLambertMaterial({
-        color:0x52676b, transparent:true, opacity:.14, depthWrite:false, side:T.DoubleSide
+      const storefront = new T.MeshStandardMaterial({
+        roughness:.16, metalness:0, color:0x52676b, transparent:true, opacity:.14, depthWrite:false, side:T.DoubleSide
       });
       storefront.forceSinglePass=true;
-      storefront.onBeforeCompile=shader=>{
-        glazing(shader,K.scene.background,"1.",roofs);
-        shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",
-          "diffuseColor.a+=.46*pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);\n#include <opaque_fragment>");
-      };
-      // Keep the same campus skyline on the operable glass while letting the lobby show through.
+      const glazePane=shader=>glazing(shader,K.scene.background,"1.",roofs,true);
+      storefront.onBeforeCompile=glazePane;
+      // Use the same optical model for a closed door and an open leaf.
       for(const e of K.interiors?.entries || []) {
-        e.glaze=material=>{
-          material.onBeforeCompile=shader=>{
-            glazing(shader,K.scene.background,"1.",roofs);
-            shader.fragmentShader=shader.fragmentShader.replace("#include <opaque_fragment>",
-              "diffuseColor.a+=.43*pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);\n#include <opaque_fragment>");
-          };
-        };
+        e.glaze=material=>{material.onBeforeCompile=glazePane;};
         for(const {door} of e.openings)door.group.traverse(o=>{if(o.name==="door-glass")e.glaze(o.material);});
       }
       const meshes=[], solid=wallMaterial(K.tier,K.scene.background,roofs), sharedWindow=windowGeometry();
-      const glassMat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.48,metalness:.1});
+      const glassMat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.48,metalness:0});
       const nightWindow={value:0};
       K.onFrame(()=>{nightWindow.value=K.liveEnvironment?.night?1:0;});
       glassMat.onBeforeCompile=s=>{
@@ -947,6 +956,8 @@
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.042,.052,.054),frameCover);
             diffuseColor.rgb = mix(diffuseColor.rgb,vec3(.27,.30,.30),max(metal.x,metal.y));
           }`);
+        s.fragmentShader=s.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+          if(pane>.5)roughnessFactor=mix(.19,.49,frameCover);`);
         glazing(s,K.scene.background,"pane * (1.-frameCover)",roofs);
         s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`if(pane>.5) outgoingLight+=vec3(1.0,.63,.28)*room.x*kaistNightWindow*(1.-frameCover)*(1.-.65*shadeCover)*.95;
           #include <opaque_fragment>`);
