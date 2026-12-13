@@ -63,6 +63,7 @@
     meteor: ["☄️", ["별똥별 지나갈 때마다 네가 \"봤어?\" 하고 물어보던 거, 그게 더 기억나.", "What I remember most is you asking \"did you see it?\" every time one flew by."]],
     bucket: ["🎓", ["보문산 아침 공기, 다리 위 야경, 칼국수 국물. 졸업 선물로 받은 대전이야.", "Bomunsan morning air, the bridge at night, that broth. Daejeon was my graduation present."]],
     bikefix: ["🔧", ["네가 고쳐 준 자전거, 브레이크가 아직도 쫀쫀해.", "The bike you fixed still has the snappiest brakes."]],
+    stationquiz: ["🚇", ["요즘 지하철 탈 때마다 다음 역 먼저 말해 보는 버릇이 생겼어. 네 탓이야.", "Now every time I ride the subway I guess the next stop out loud. Your fault."]],
     rootpark: ["🌳", ["뿌리공원에서 서로 비석 찾아 준 날, 집에 가서 엄마한테 우리 성씨 이야기 물어봤어. 생각보다 길더라.", "After we found each other's stones at Ppuri Park, I asked my mom about our family name. Longer story than I expected."]],
     misread: ["🫶", ["그때 서운하다고 말도 안 하고 삐져 있었는데, 네가 먼저 알아봐 줘서 사실 좀 감동이었어.", "Back then I sulked without saying anything, and you noticed first. Honestly, it moved me."]],
     podcast: ["🎙️", ["녹음 버튼 누르기 전에 둘 다 목 가다듬던 거 생각나? 그 소리까지 다 녹음된 거 아직도 웃겨.", "Remember us both clearing our throats before hitting record? It all got recorded. Still funny."]],
