@@ -51,6 +51,7 @@
       if (K.daeboreum?.today?.()) out.push({ ic: "🌕", t: L("정월대보름: 아침 부럼과 더위팔기, 저녁 달맞이", "Daeboreum: nuts and heat-selling in the morning, moon at night"), h: 7 });
       if (K.parentsDay && c.month === 5 && (c.date === 7 || c.date === 8)) out.push({ ic: "💐", t: L("어버이날, 집에 안부 전하기", "Parents' Day: send love home"), h: 9 });
       if (K.dongji && c.month === 12 && (c.date === 21 || c.date === 22)) out.push({ ic: "🥣", t: L("동짓날 팥죽, 학생식당 11~20시", "Solstice porridge, cafeteria 11:00-20:00"), h: 11 });
+      if (K.breadFest?.isDay?.(c)) out.push({ ic: "🥐", t: L("대전 빵축제, 도룡 10~20시", "Daejeon bread festival, Doryong 10:00-20:00"), h: 10 });
       if (K.scienceWar?.isDay?.(c)) out.push({ ic: "🏆", t: c.weekday === 5 ? L("학생대제전 첫날: 퀴즈, 인공지능, 해킹", "Science War day 1: quiz, AI, hacking") : L("학생대제전 둘째 날: 축구, 농구, 야구, e스포츠", "Science War day 2: soccer, basketball, baseball, esports"), h: c.weekday === 5 ? 13 : 10 });
       if (K.halloween && c.month === 10 && c.date === 31) out.push({ ic: "🎃", t: L("핼러윈 분장 밤, 장영신 학생회관 18~23시", "Halloween costume night, Student Center 18:00-23:00"), h: 18 });
       if (K.hangeul && c.month === 10 && c.date === 9) out.push({ ic: "🔤", t: L("한글날 우리말 겨루기, 도서관 9~18시", "Hangeul Day word contest, library 9:00-18:00"), h: 9 });
