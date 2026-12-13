@@ -26,6 +26,8 @@ module.exports = async ({ browser, base, out }) => {
   });
   if (b.h1 !== b.h0 + 1 || b.left !== 0 || b.again !== null || !b.drank) throw Error("check " + JSON.stringify(b));
   // 철 아닌 날(고정 해제는 못 하므로 grade 함수만): 3월 초 날짜는 고정값이 이김 → 범위는 소스 규칙으로 확인
+  const pl = await page.evaluate(() => JSON.stringify(KRPG.planner.day(1)));
+  if (!/생수 챙기기/.test(pl)) throw Error("planner " + pl);
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };
