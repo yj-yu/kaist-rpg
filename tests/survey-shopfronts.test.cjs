@@ -473,3 +473,32 @@ test("delivery scooters keep both tyre contacts and fit the sidewalk width in bo
     for(const a of Object.values(bike.attributes))assert(a.array.every(Number.isFinite));
   }
 });
+
+test('Gung awning folds meet the shade and each gym transom reaches the glazing plane',()=>{
+  function inspect(id){
+    const b=city.b.find(b=>b.osm===id),key='osm:'+id;
+    const spec=window.KAIST_REALISM.gungEast[key]||window.KAIST_REALISM.eoeun[key];
+    const noop=()=>{},faces=[];
+    spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+      groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
+      sign:noop,glazing:noop,display:noop,shopGlass:noop,
+      face(points,color){faces.push({points,color});}});
+    return color=>faces.filter(f=>f.color===color).map(f=>f.points);
+  }
+  const tea=inspect("0adf9271-2b52-4120-b460-d6bd5be01c21");
+  const [roof,hem,left,right]=tea('#d66c70');
+  for(const [i,end] of [left,right].entries()){
+    assert.deepEqual(end[0],roof[i]);
+    assert.deepEqual(end[1],roof[3-i]);
+    assert.deepEqual(end[2],hem[i]);
+    assert.equal(end[2][1],end[3][1]);
+  }
+  const gym=inspect(663363275),under=gym('#646867');
+  assert.equal(under.length,24);
+  for(const [a,b,c,d] of under){
+    assert([3.29,4.25,5.19].includes(a[1]));
+    assert([b,c,d].every(p=>p[1]===a[1]));
+    assert(Math.abs(Math.hypot(a[0]-d[0],a[2]-d[2])-.155)<1e-6);
+    assert(Math.abs(Math.hypot(a[0]-b[0],a[2]-b[2])-2.86)<1e-6);
+  }
+});
