@@ -164,6 +164,7 @@
     ["podcast10", "u", ["동네 방송인", "Local Broadcaster"], ["팟캐스트 10화까지 녹음하기", "Record 10 podcast episodes"], "podcastEp", 10],
     ["plantfull", "u", ["초록 손", "Green Thumb"], ["창가 화분을 새 줄기가 날 때까지 키우기", "Grow your windowsill plant until it sprouts a new stem"], "plantFull", 1],
     ["plantshare", "u", ["화분 나눔꾼", "Cutting Sharer"], ["친구 셋에게 꺾꽂이 나눠 주기", "Give cuttings to three friends"], "plantShare", 3],
+    ["oldradio", "u", ["납땜 제자", "Solder Apprentice"], ["전민동 박사님의 라디오를 끝까지 함께 고치기", "Help Dr. Jeong in Jeonmin-dong fix the radio to the end"], "oldRadioDone", 1],
     ["tramwork", "u", ["화살표 선생님", "Arrow Teacher"], ["공사장 옆 떡집 이야기를 끝까지 함께하기", "See the rice cake shop by the construction through to the end"], "tramworkDone", 1],
     ["cellist", "u", ["맨 앞줄 관객", "Front-Row Fan"], ["지하철 첼로 그 사람의 첫 연주회를 맨 앞줄에서 보기", "Watch the subway cellist's first concert from the front row"], "cellistWent", 1],
     ["bikefix", "u", ["캠퍼스 자전거 의사", "Campus Bike Doctor"], ["자전거 스무 대 고치기", "Fix twenty bikes"], "bikeFixed", 20],
@@ -486,6 +487,7 @@
     K.on("cityTour", e => setMax("tourStamps", e?.stamps || 0));
     K.on("wedding", e => { if (e?.went && e.warm >= 5) bump("weddingPerfect"); });
     K.on("nextDoor", e => { if (e?.done && e.warm >= 3) bump("nextDoorWin"); });
+    K.on("oldRadio", e => { if (e?.done) bump("oldRadioDone"); });
     K.on("tramwork", e => { if (e?.done) bump("tramworkDone"); });
     K.on("cellist", e => { if (e?.done && e.went) bump("cellistWent"); });
     K.on("bikeFix", e => setMax("bikeFixed", e?.total || 0));
