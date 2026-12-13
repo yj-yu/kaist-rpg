@@ -21,6 +21,7 @@
     ["sibling", ["siblingVisit"], e => !e?.missed, ["지우 데리고 대전 구경시켜 줬어", "Showed Jiwoo around Daejeon"], ["\"걔가 집에 와서 하루 종일 네 얘기만 하더라.\"", "\"Jiwoo came home and talked about you all day.\""]],
     ["tutor", ["siblingTutor"], e => e?.ok, ["지우 숙제 봐 줬어", "Helped Jiwoo with homework"], ["\"그래서 걔가 요즘 수학 시간에 안 잔대. 고맙다.\"", "\"So that's why Jiwoo stays awake in math now. Thank you.\""]],
     ["babyak", ["babyak"], () => true, ["후배 밥 사 줬어", "Treated a freshman to a meal"], ["\"네가 벌써 선배라니. 근데 너 밥 사 줄 돈은 있어?\"", "\"You, a sunbae already? Do you even have money for that?\""]],
+    ["momgift", ["momGift"], () => true, ["엄마 생일 선물 부쳤어", "I mailed your birthday present"], ["\"뭘 그런 걸 보내. 근데 뭔데? 미리 말해 주면 안 돼?\"", "\"You didn't have to. But what is it? Can't you tell me early?\""]],
     ["job", ["gig", "partTime"], () => true, ["알바 했어", "Worked a part-time shift"], ["\"용돈 부족하면 말해. 무리하지 말고.\"", "\"Tell me if you need money. Don't overdo it.\""]]
   ];
   let S = { week: -1, did: {}, wk: -1, cur: null, n: 0, parcel: -1 };
