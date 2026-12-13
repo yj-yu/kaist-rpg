@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["lostshift", "u", ["주인 찾는 눈", "An Eye for Owners"], ["분실물 창구에서 다섯 사람을 모두 제대로 판단하기", "Judge all five visitors right at the lost-and-found counter"], "lostShiftAll", 1],
     ["goosetalk", "u", ["꽉꽉 꾹", "Honk-honk Hoonk"], ["거위말 상황 넷을 모두 맞히기", "Get all four goose-speak scenes right"], "gooseTalkAll", 1],
     ["returnslip", "u", ["분실물 사서", "Lost-Page Librarian"], ["반납된 책 속 물건 넷의 주인을 모두 찾기", "Find the owners of all four things left in returned books"], "returnSlipAll", 1],
     ["talkrun", "u", ["기록도 얘기도", "Time and Talk"], ["조깅러와 30분 안에 5km를 뛰며 얘기 둘 이상 듣기", "Run 5K with the jogger under 30 min and hear at least two stories"], "talkRunBoth", 1],
@@ -416,6 +417,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("lostShift", e => { if (e?.step === "done" && e.hits === 5) bump("lostShiftAll"); });
     K.on("gooseTalk", e => { if (e?.step === "done" && e.hits === 4) bump("gooseTalkAll"); });
     K.on("returnSlip", e => { if (e?.step === "done" && e.hits === 4) bump("returnSlipAll"); });
     K.on("talkRun", e => { if (e?.step === "done" && e.ok === 2) bump("talkRunBoth"); });
