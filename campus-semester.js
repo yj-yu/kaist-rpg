@@ -87,6 +87,7 @@
     brush: { ev: "brush", pts: 10, ic: "🖌️", n: ["붓글씨 교실", "Calligraphy class"] },
     studio: { ev: "studioDone", pts: 20, ic: "🏺", n: ["공방 전시회", "Studio show"] },
     studyroom: { ev: "tutorDone", pts: 20, ic: "📐", n: ["공부방 수학 봉사", "Study-room tutoring"] },
+    knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
     dogwalk: { ev: "dogWalk", pts: 5, ic: "🐕", n: ["강아지 산책 알바", "Dog-walking gig"] },
