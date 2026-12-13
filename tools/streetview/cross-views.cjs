@@ -168,7 +168,7 @@ function run(root,estimate=false,targets=shops(true)){
   });
   return {originalIds:data?.union??null,manualReviewOnly:true,excludeFromVerifiedComparison:true,rows};
 }
-module.exports={run,select,projectFrom,sampling,calibrated};
+module.exports={run,select,projectFrom,sampling,calibrated,save};
 if(require.main===module){
   const [mode,root='data/raw']=process.argv.slice(2);
   if(!['--estimate','--recover'].includes(mode))throw Error('Use --estimate or --recover');
