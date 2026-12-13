@@ -81,7 +81,7 @@
             const id = rounds.id, i = rounds.length, op = plan(id);
             parts.push(el("p", null, L(`${jo(nm(id), "과", "와")} 샅바를 잡았다. ${i + 1}판째.`, `You grip belts with ${nm(id)}. Round ${i + 1}.`)));
             parts.push(el("p", "say", P(TELL[op[i]])));
-            const row = el("div", "row"); for (const m of [0, 1, 2]) { const b = btn(P(MOVES[m]), () => { rounds.push(m); if (rounds.length < 3) return open(BEAT[m] === op[i] ? L("모래판에 친구가 눕는다!", "Your friend hits the sand!") : L("이번 판은 내줬다.", "You lose this round.")); const r = ssireum(id, rounds.slice()); rounds = []; open([r.champ ? L(`🏆 ${r.wins}판 이겨 단오 장사! 친구가 모래를 털며 웃는다.`, `🏆 ${r.wins} wins. Dano champion! Your friend laughs, dusting off sand.`) : L(`${r.wins}판 이겼다. 다음 단오엔 꼭.`, `${r.wins} wins. Next Dano for sure.`)]); }); b.dataset.move = m; row.append(b); } parts.push(row);
+            const row = el("div", "row"); for (const m of [0, 1, 2]) { const b = btn(P(MOVES[m]), () => { rounds.push(m); if (rounds.length < 3) return open(BEAT[m] === op[i] ? L("모래판에 친구가 눕는다!", "Your friend hits the sand!") : m === op[i] ? L("둘 다 버티다 같이 주저앉았다. 비긴 판.", "You both strain and sit down together. A draw.") : L("이번 판은 내줬다.", "You lose this round.")); const r = ssireum(id, rounds.slice()); rounds = []; open([r.champ ? L(`🏆 세 판 가운데 ${r.wins}판 이겨 단오 장사! 친구가 모래를 털며 웃는다.`, `🏆 Won ${r.wins} of 3. Dano champion! Your friend laughs, dusting off sand.`) : L(`세 판 가운데 ${r.wins}판 이겼다. 다음 단오엔 꼭.`, `Won ${r.wins} of 3. Next Dano for sure.`)]); }); b.dataset.move = m; row.append(b); } parts.push(row);
           }
         }
       }
