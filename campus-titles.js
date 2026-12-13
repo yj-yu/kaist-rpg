@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["talkrun", "u", ["기록도 얘기도", "Time and Talk"], ["조깅러와 30분 안에 5km를 뛰며 얘기 둘 이상 듣기", "Run 5K with the jogger under 30 min and hear at least two stories"], "talkRunBoth", 1],
     ["menuprophecy", "u", ["예언가의 예언가", "Oracle's Oracle"], ["학식 예언가 앞에서 세 메뉴 모두 맞히기", "Predict all three menus in front of the menu oracle"], "menuProphecyAll", 1],
     ["sleepplan", "u", ["진짜 연금술", "The Real Alchemy"], ["연금술사가 밤새지 않고 A+를 받게 잠 계획 짜기", "Plan the alchemist's sleep so they get an A+ without all-nighters"], "sleepPlanAp", 1],
     ["hometowndish", "u", ["엄마 맛 탐정", "Mom's-Taste Detective"], ["버디의 고향 국수 재료를 셋 다 맞게 고르기", "Pick all three right ingredients for your buddy's hometown noodles"], "hometownDish", 1],
@@ -413,6 +414,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("talkRun", e => { if (e?.step === "done" && e.ok === 2) bump("talkRunBoth"); });
     K.on("menuProphecy", e => { if (e?.step === "done" && e.hits === 3) bump("menuProphecyAll"); });
     K.on("sleepPlan", e => { if (e?.step === "result" && e.hits === 3) bump("sleepPlanAp"); });
     K.on("hometownDish", e => { if (e?.step === "dinner" && e.hits === 3) bump("hometownDish"); });

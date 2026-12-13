@@ -17,6 +17,7 @@
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
     friendday: ["우리 기념일 챙겨 준 거, 나 진짜 감동했어.", "I was so touched you remembered our anniversary."],
+    talkrun: ["새벽에 혼자 뛰어도 이제 네 숨소리가 옆에 있는 것 같아.", "Even running alone at dawn, it feels like your breathing is beside me now."],
     menuprophecy: ["내 수첩에 네 글씨가 있어. 메뉴 볼 때마다 생각나.", "Your handwriting is in my notebook. I think of you every time I check the menu."],
     sleepplan: ["요즘 11시만 되면 네 목소리가 들려. \"자고 해.\" 고마워.", "These days at 11 p.m. I hear your voice: \"Sleep first.\" Thank you."],
     hometowndish: ["다음엔 네 고향 음식 알려 줘. 이번엔 내가 시장에서 재료 찾을게.", "Next time teach me a dish from your hometown. I'll hunt the ingredients at the market."],
