@@ -33,6 +33,7 @@
     skate: ["⛸️", ["빙상장", "the ice rink"], ["탄방 빙상장 갈래? 나 넘어지면 꼭 잡아 줘", "Ice rink in Tanbang? Promise you'll catch me if I fall"], ["엉덩이는 아픈데 또 가고 싶어", "My backside hurts, but I want to go again"], "dunsan-tanbang"],
     bowl: ["🎳", ["볼링", "bowling"], ["용전 볼링장 한 게임 어때? 진 사람이 음료수", "A game at the Yongjeon bowling alley? Loser buys drinks"], ["네 공 휘는 거 어떻게 하는 거야. 다음에 알려 줘", "How do you make the ball curve like that? Teach me next time"], "yongjeon-gayang"],
     sled: ["🛷", ["눈썰매", "sledding"], ["대덕 눈썰매장 가자! 지는 사람이 어묵 사기", "Sled hill in Daedeok! Loser buys the fish cakes"], ["다음엔 내가 이긴다. 자세 연습해 올 거야", "I'm winning next time. I'll practice my posture"], "daedeok-songchon"],
+    plog: ["🗑️", ["갑천 줍깅", "plogging"], ["토요일 아침에 갑천 줍깅 같이 할래? 뛰면서 쓰레기 줍는 거", "Plogging on the Gapcheon Saturday morning? We jog and pick up litter"], ["봉투 채우면서 뛰니까 시간 가는 줄 몰랐어", "Filling bags while jogging, time just flew"], "wolpyeong-galma"],
     pot: ["🍲", ["전골", "hotpot"], ["이번 주에 기숙사에서 전골 해 먹을래? 장은 역전시장에서 같이 보자", "Hotpot in the dorm this week? Let's shop at the station market together"], ["냄비 하나에 다 같이 먹으니까 더 맛있더라", "It tastes better when we all eat from one pot"], "station-market"],
     camp: ["🏕️", ["캠핑", "camping"], ["오늘 대덕 물가 캠핑장 가자! 침낭은 네가 챙겨 줘", "Camping by the water in Daedeok today! You bring the sleeping bags"], ["모닥불 냄새가 아직 머리에 남아 있어. 또 가자", "My hair still smells like campfire. Let's go again"], "daedeok-songchon"],
     pingpong: ["🏓", ["탁구", "ping-pong"], ["스포츠 컴플렉스 탁구 한 판? 지는 사람이 음료수", "Ping-pong at the sports complex? Loser buys drinks"], ["다음엔 진짜 안 봐준다", "Next time I'm not going easy on you"], "N3"]
@@ -63,6 +64,7 @@
       if (K.bowling && x >= 12 && x < 21 && K.bowling.state.day !== d()) out.push("bowl");
       if (K.camping?.season?.() && wd() === 6 && x >= 9 && x < 18) out.push("camp");
       if (K.sled?.season?.() && (wd() === 0 || wd() === 6) && x >= 10 && x < 16 && K.sled.state.day !== d()) out.push("sled");
+      if (K.plogging && wd() === 6 && x >= 6 && x < 10 && K.plogging.state.week !== Math.floor(d() / 7)) out.push("plog");
       if (K.hotpot && x >= 9 && x < 18 && K.hotpot.state.week !== Math.floor(d() / 7)) out.push("pot");
       if (K.observatory && x >= 15 && x < 21 && wd() !== 1 && (!K.weather || K.weather.kind === "clear")) out.push("stars");
       return out;
@@ -102,6 +104,7 @@
     K.on("campTrip", e => done("camp", e?.ids || []));
     K.on("sled", e => done("sled", e?.ids || []));
     K.on("hotpot", e => done("pot", e?.ids || []));
+    K.on("plog", e => done("plog", e?.ids || []));
     K.on("fountainShow", e => done("fountain", [e?.mate]));
     // 타슈는 같이 탄 사람이 기록되지 않아, 밤(19~24시)에 타면 초대한 친구와 탄 것으로 친다
     K.on("tashuRide", () => { const c = S.cur; if (c?.kind === "tashu" && h() >= 19) done("tashu", [c.id]); });
