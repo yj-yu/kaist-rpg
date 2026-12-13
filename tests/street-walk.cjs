@@ -36,8 +36,16 @@ const {chromium}=require("playwright"),{pathToFileURL}=require('url'),assert=req
  await shot('dusk');
  const ready=await p.evaluate(async()=>({photos:await KRPG.districtPhotosReady,sky:await KRPG.districtSkyReady,buildings:KRPG.buildings.filter(t=>[0,1].includes(t.b.district)).length}));
  assert.deepEqual(ready,{photos:Array(5).fill(true),sky:true,buildings:1208});
- assert.equal(await p.locator('#place option:enabled').count(),19);
+ assert.equal(await p.locator('#place option:enabled').count(),25);
  await p.click('#light');
+ for(const [school,name] of [['어은중','middle'],['어은초','primary']]){
+   await p.fill('#search',school);await p.click('#go');
+   const pose=require('../tools/streetview/landmark-views.cjs').find(v=>v.name===name);
+   await p.waitForFunction(v=>KRPG.camera.position.x===v.x && KRPG.camera.position.z===v.z &&
+     KRPG.camera.fov===v.fov,pose);
+   assert.match(await p.locator('#notice').textContent(),/공개 사진/);
+   await shot(name);
+ }
  for(const [name,road] of [['gung','농대로'],['eoeun','어은로48번길']]){
    await p.click('#'+name);
    assert.equal(await p.locator('#heading').textContent(),road);

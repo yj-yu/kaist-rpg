@@ -26,6 +26,20 @@ const data={assets,base:JSON.parse(read('campus.json')),town:JSON.parse(read('co
   parking:JSON.parse(read('content/ground/parking-rows.json')),views:walkPanel(targets).shots,
   credits:['docs/CREDITS.md','content/districts/photos/README.md','avatar-assets/LICENSE-THREE.txt'].map(read).join('\n\n')};
 if(data.views.length!==19||targets.length!==1208)throw Error('Check comparison cameras and district scope');
+// Append inspection views without changing the indices of the 19
+// baseline viewpoints or adding them to the photo comparison sample.
+const landmarks={
+  daehak:['9bfacb73-8d92-4d0e-8243-5a5785a61205','대학로 155'],
+  'daehak-angle':['9bfacb73-8d92-4d0e-8243-5a5785a61205','대학로 155 측면'],
+  office:[481320999,'유성구청'],law:[585935651,'충남대 법학전문대학원'],
+  primary:[1295345289,'대전어은초등학교'],middle:[663389323,'대전어은중학교']
+};
+for(const v of require('./streetview/landmark-views.cjs')){
+  const [osm,road]=landmarks[v.name];
+  const b=data.town.b.find(b=>b.osm===osm);
+  if(!b)throw Error('Unmapped inspection view '+v.name);
+  data.views.push({...v,osm,road,district:b.district?'gung':'eoeun',photoWall:true});
+}
 const pack=src=>'<script>'+src.replace(/<\/script/gi,'<\\/script')+'</script>';
 let html=read('tools/streetview/walk.html');
 const code=[pack('const walkData='+json(data))];
