@@ -142,6 +142,7 @@
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
     ["ledger", "u", ["알뜰 대학생", "Thrifty Student"], ["가계부 예산을 네 주 잇달아 지키기", "Stay under your weekly budget four weeks in a row"], "ledgerStreak", 4],
+    ["picnic", "u", ["입맛 기억 장인", "Taste Memory Master"], ["도시락 소풍에서 9점 넘기기", "Score over 9 on a lunchbox picnic"], "picnicBest", 10],
     ["friendrace", "u", ["공정한 친구", "Fair Friend"], ["두 친구가 맞붙은 선거에서 두 번 넘게 말을 전해 둘 다 지키기", "Mediate more than once when two friends run against each other"], "raceFair", 1],
     ["exhibit", "u", ["골목 사진가", "Alley Photographer"], ["골목 갤러리 사진전에서 80점 넘기기", "Score over 80 at the alley gallery photo show"], "exhibitBest", 80],
     ["comiccafe", "u", ["만화카페 정주행러", "Comic Binger"], ["만화카페에서 여섯 편을 모두 완결까지 읽기", "Finish all six series at the comic cafe"], "comicDone", 6],
@@ -450,6 +451,7 @@
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
     K.on("ledgerWeek", e => setMax("ledgerStreak", e?.best || 0));
+    K.on("picnic", e => setMax("picnicBest", e?.best || 0));
     K.on("friendRace", e => { if (e?.step === "vote" && e.mediate >= 2) bump("raceFair"); });
     K.on("exhibit", e => { if (e?.step === "open") setMax("exhibitBest", e.score || 0); });
     K.on("comicCafe", e => setMax("comicDone", e?.done || 0));

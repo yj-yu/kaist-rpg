@@ -50,6 +50,7 @@
     meteor: ["돗자리 펴고 같이 별똥별 센 밤, 내 소원 중 하나는 너랑 관련 있어.", "That night we counted shooting stars on a mat, one of my wishes was about you."],
     bucket: ["칠 년 동안 못 해 본 걸 너랑 다 해 봤어. 졸업해도 대전 오면 연락할게.", "I did everything I missed in seven years with you. I'll call whenever I'm back in Daejeon."],
     bikefix: ["끼긱거리던 내 자전거 고쳐 준 거 고마워. 이제 조용히 등교해.", "Thanks for fixing my squeaky bike. My commute is silent now."],
+    picnic: ["엑스포 잔디에서 먹은 도시락, 사과 토끼 모양이 아직 생각나.", "That lunchbox on the Expo lawn. I still remember the apple bunnies."],
     friendrace: ["회장 선거 때 포스터 같이 붙여 준 거, 당선보다 그게 더 기억나.", "You helping me put up campaign posters. I remember that more than the result."],
     exhibit: ["네 사진전 방명록에 제일 크게 이름 쓴 사람, 나야.", "The biggest name in your photo show guestbook? Mine."],
     comic: ["만화카페 다락에 나란히 누워 각자 읽던 오후, 말 안 해도 편했어.", "That afternoon side by side in the comic cafe loft, reading our own books. Comfortable without words."],

@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    picnic: { ev: "picnic", pts: 2, ic: "🧺", n: ["도시락 소풍", "Lunchbox picnic"] },
     friendrace: { ev: "friendRace", ok: e => e?.step === "vote", pts: 3, ic: "⚖️", n: ["두 친구의 선거", "Two friends' election"] },
     exhibit: { ev: "exhibit", ok: e => e?.step === "open", pts: 4, ic: "🖼️", n: ["골목 갤러리 사진전", "Alley gallery photo show"] },
     comiccafe: { ev: "comicCafe", pts: 1, ic: "📚", n: ["만화카페", "Comic cafe"] },
