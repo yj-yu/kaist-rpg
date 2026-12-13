@@ -1068,6 +1068,13 @@
         const m=(a+b)/2;
         strip(m-.006,m+.006,y+.22*h,.42*h,ink,.092);
         strip(m-.008,m+.008,y+.64*h,.036,'#e1dad3',.094);
+        // Estimated sleeve borders and fine diagram lines. Keep the
+        // measured poster sizes and the door pull in front of the paper.
+        strip(a,b,y,.018,'#524f51',.096);
+        strip(a,a+.0009,y,h,'#deddd2',.096);
+        strip(m-.005,m+.005,y+.52*h,.064*h,'#eadacc',.097);
+        strip(m-.001,m+.001,y+.663*h,.09*h,ink,.097);
+        for(let j=0;j<3;j++)strip(a+.003,b-.003-.002*j,y+h*(.061+.046*j),.012,ink,.097);
       }
       // fb0engr3b6BkRQi3HxF2Jw: the tea fascia projects to 7.0–16.2 m.
       // The neighbouring unit widths and stairs are estimated in the remaining space.
@@ -1874,6 +1881,15 @@
         e.quad(V(e,u+.034),V(e,u-.034),.97,1.78,.12,'#c1c8dc','paint');
         ink(.031,.03,1.37,.12,'#3d4962');
         ink(.021,.014,1.77,.23,'#586782');
+        // Inferred lid, scanner bed and feed tray inside the existing
+        // copier silhouettes. Do not project ink through the glass.
+        const print=(a,b,y,h,col)=>e.quad(V(e,u+b),V(e,u+a),y,y+h,.142,col,'paint');
+        print(-.027,.025,1.692,.044,'#7685a0');
+        print(-.025,.019,1.549,.09,'#828ea4');
+        print(-.018,.011,1.558,.052,'#38445b');
+        print(-.022,.018,1.96,.044,'#adb8cc');
+        print(.016,.026,1.401,.043,'#b7c8c8');
+        for(const y of [1.087,1.197,1.307])print(-.008,.008,y,.016,'#53607b');
         for(const y of [1.04,1.15,1.26])ink(.026,.027,y,.03,'#6a7893');
       }
       for(const u of [.23,.4,.57,.69])block(e,V(e,u),0,.16,.074,2.77,.08,'#858983','metal');
