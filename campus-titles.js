@@ -164,6 +164,7 @@
     ["podcast10", "u", ["동네 방송인", "Local Broadcaster"], ["팟캐스트 10화까지 녹음하기", "Record 10 podcast episodes"], "podcastEp", 10],
     ["plantfull", "u", ["초록 손", "Green Thumb"], ["창가 화분을 새 줄기가 날 때까지 키우기", "Grow your windowsill plant until it sprouts a new stem"], "plantFull", 1],
     ["plantshare", "u", ["화분 나눔꾼", "Cutting Sharer"], ["친구 셋에게 꺾꽂이 나눠 주기", "Give cuttings to three friends"], "plantShare", 3],
+    ["kitemaker", "u", ["방패연 제자", "Kite Apprentice"], ["유등천 연 할아버지와 방패연을 만들어 띄우기", "Build and fly a shield kite with the Yudeungcheon kite maker"], "kiteMakerDone", 1],
     ["nightguard", "u", ["공동 작가", "Co-Photographer"], ["탄방동 경비 아저씨의 사진 공모전을 끝까지 돕기", "Help the Tanbang-dong night guard all the way through the photo contest"], "nightGuardDone", 1],
     ["recital", "u", ["맨 뒷줄 응원단", "Back-Row Cheer Squad"], ["갈마동 서준이의 피아노 발표회까지 함께하기", "Stay with Seojun in Galma-dong all the way to his piano recital"], "recitalDone", 1],
     ["lastroute", "u", ["마지막 배달 동행", "Last Route Companion"], ["유성 집배원의 마지막 달을 끝까지 함께하기", "See the Yuseong mail carrier's last month through"], "lastRouteDone", 1],
@@ -491,6 +492,7 @@
     K.on("cityTour", e => setMax("tourStamps", e?.stamps || 0));
     K.on("wedding", e => { if (e?.went && e.warm >= 5) bump("weddingPerfect"); });
     K.on("nextDoor", e => { if (e?.done && e.warm >= 3) bump("nextDoorWin"); });
+    K.on("kiteMaker", e => { if (e?.done) bump("kiteMakerDone"); });
     K.on("nightGuard", e => { if (e?.done) bump("nightGuardDone"); });
     K.on("recital", e => { if (e?.done) bump("recitalDone"); });
     K.on("lastRoute", e => { if (e?.done) bump("lastRouteDone"); });

@@ -23,6 +23,7 @@
     ["buddy", !!K.busBuddy?.state?.done && (K.busBuddy.state.warm || 0) >= 4, ["🚌 버스에서 만난 윤서: 합격 떡을 한 상자 들고 왔다. \"버스 과외 선생님 덕분이에요.\"", "🚌 Yunseo from the bus brings a box of celebration rice cakes. \"All thanks to my bus tutor.\""]],
     ["mural", !!K.mural?.state?.done, ["🎨 언덕 골목 오 할머니: 벽화 앞에서 찍은 사진을 액자에 넣어 왔다. \"골목에 사람이 다시 다녀. 학생 덕이야.\"", "🎨 Grandma Oh from the hillside alley brings a framed photo of the mural. \"People walk our alley again. That's thanks to you.\""]],
     ["cellist", !!K.cellist?.state?.went, ["🎻 지하철 첼로 한결: 첼로 케이스를 메고 왔다. \"잔치에 배경 음악 하나 깔아 드릴게요.\"", "🎻 Hangyeol the subway cellist arrives with the cello case. \"Let me play some background music for the party.\""]],
+    ["kitemaker", !!K.kiteMaker?.state?.done, ["🪁 유등천 박 영감님: 꼬마들 몫까지 방패연을 한 아름 들고 왔다. \"잔치엔 하늘도 꾸며야지.\"", "🪁 Old Mr. Park from the Yudeungcheon brings an armful of shield kites for the kids. \"A party needs a decorated sky too.\""]],
     ["nightguard", !!K.nightGuard?.state?.done, ["📷 탄방동 문 선생님: 비번 날 카메라를 메고 왔다. \"오늘은 내가 잔치 사진사예요.\"", "📷 Mr. Moon from Tanbang-dong, camera on his day off. \"Today I'm the party photographer.\""]],
     ["recital", !!K.recital?.state?.done, ["🎹 갈마동 서준과 원장 선생님: 서준이 잔치 마당 구석 낡은 피아노에 앉는다. \"사람 많아도 이제 괜찮아요.\"", "🎹 Seojun and his teacher from Galma-dong. Seojun sits at an old piano in the corner. \"Crowds are okay now.\""]],
     ["lastroute", !!K.lastRoute?.state?.done, ["📮 은퇴한 강 반장님: 빨간 오토바이 대신 자전거를 타고 왔다. \"이제 편지는 내가 쓰는 쪽이에요.\"", "📮 Retired carrier Kang arrives by bicycle instead of the red motorbike. \"Now I'm the one writing letters.\""]],
