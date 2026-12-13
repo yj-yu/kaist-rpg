@@ -37,6 +37,10 @@
     tea: ["🍵", ["찻집", "the tea house"], ["월평 찻집에서 차 우리는 거 해 볼래? 내가 손님 할게", "Want to try brewing at the Wolpyeong tea house? I'll be your guest"], ["네가 우린 차 또 마시고 싶어", "I want your tea again"], "wolpyeong-galma"],
     lab: ["🔭", ["과학관", "the science museum"], ["도룡 과학관 가자. 헬륨 목소리 해 보고 싶어", "Science museum in Doryong? I want to try the helium voice thing"], ["도장 다 모을 때까지 또 가자", "Let's go back until we get all the stamps"], "doryong-sinseong"],
     bowl: ["🎳", ["볼링", "bowling"], ["용전 볼링장 한 게임 어때? 진 사람이 음료수", "A game at the Yongjeon bowling alley? Loser buys drinks"], ["네 공 휘는 거 어떻게 하는 거야. 다음에 알려 줘", "How do you make the ball curve like that? Teach me next time"], "yongjeon-gayang"],
+    pic: ["🧺", ["도시락 소풍", "a picnic"], ["엑스포 잔디에서 도시락 먹자. 나 좋아하는 거 기억하지?", "Picnic on the Expo lawn? You remember what I like, right?"], ["다음엔 내가 싸 올게. 네 입맛 적어 둠", "I'll pack next time. I wrote down what you like"], "doryong-sinseong"],
+    cue: ["🎱", ["당구", "billiards"], ["노은 당구장 한 게임? 진 사람이 짜장면", "A game at the Noeun billiards hall? Loser buys noodles"], ["다음엔 각도 재는 법 좀 알려 줘", "Teach me how you read the angles next time"], "noeun"],
+    comic: ["📚", ["만화카페", "the comic cafe"], ["은행동 만화카페 가자. 스포 금지 약속하고", "Comic cafe in Eunhaeng-dong? Promise no spoilers"], ["네가 추천한 거 다음에 이어 볼게", "I'll keep reading the one you recommended"], "daeheung-eunhaeng-seonhwa"],
+    shuttle: ["🏸", ["배드민턴", "badminton"], ["갑천 둔치 동호회에 복식 자리 났대. 짝 할래?", "The riverside badminton club needs a doubles pair. Partner up?"], ["다음엔 스매시 받는 법 알려 줄게", "Next time I'll show you how to return a smash"], "doan-gwanjeo"],
     sled: ["🛷", ["눈썰매", "sledding"], ["대덕 눈썰매장 가자! 지는 사람이 어묵 사기", "Sled hill in Daedeok! Loser buys the fish cakes"], ["다음엔 내가 이긴다. 자세 연습해 올 거야", "I'm winning next time. I'll practice my posture"], "daedeok-songchon"],
     count: ["🎆", ["새해 카운트다운", "the New Year countdown"], ["올해 마지막 밤에 엑스포 다리에서 같이 새해 셀래?", "Want to count in the new year at the Expo bridge on the last night of the year?"], ["너랑 새해 맞아서 좋았다. 올해도 잘 부탁해", "Glad I rang in the new year with you. Take care of me this year too"], "doryong-sinseong"],
     xmas: ["🎄", ["크리스마스이브", "Christmas Eve"], ["이브 저녁에 원도심 불빛 보러 갈래? 트리 앞에서 캐럴 공연도 한대", "Want to see the downtown lights on Christmas Eve? There's a carol show by the tree"], ["이브에 같이 걸어서 좋았어. 내년에도 가자", "Loved walking together on Christmas Eve. Let's go again next year"], "daeheung-eunhaeng-seonhwa"],
@@ -75,6 +79,10 @@
       if (K.scienceMuseum && x >= 10 && x < 16 && wd() !== 1 && K.scienceMuseum.state.day !== d()) out.push("lab");
       if (K.bowling && x >= 12 && x < 21 && K.bowling.state.day !== d()) out.push("bowl");
       if (K.camping?.season?.() && wd() === 6 && x >= 9 && x < 18) out.push("camp");
+      if (K.picnic && x >= 10 && x < 15 && K.picnic.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("pic");
+      if (K.billiards && x >= 18 && x < 23 && K.billiards.state.day !== d()) out.push("cue");
+      if (K.comicCafe && x >= 11 && x < 21 && K.comicCafe.state.day !== d()) out.push("comic");
+      if (K.badminton && ((x >= 6 && x < 8) || (x >= 18 && x < 20)) && K.badminton.state.day !== d()) out.push("shuttle");
       if (K.sled?.season?.() && (wd() === 0 || wd() === 6) && x >= 10 && x < 16 && K.sled.state.day !== d()) out.push("sled");
       if (K.countdown && K.clock?.calendar?.month === 12 && K.clock?.calendar?.date === 31 && x >= 12 && x < 22 && K.countdown.state.year !== K.clock?.calendar?.year) out.push("count");
       if (K.xmasEve && K.clock?.calendar?.month === 12 && K.clock?.calendar?.date === 24 && x >= 12 && x < 21 && K.xmasEve.state.year !== K.clock?.calendar?.year) out.push("xmas");
@@ -115,6 +123,10 @@
     K.on("football", e => done("soccer", [e?.mate]));
     K.on("skate", e => done("skate", [e?.mate]));
     K.on("bowling", e => done("bowl", e?.ids || []));
+    K.on("picnic", e => done("pic", [e?.mate]));
+    K.on("billiards", e => { if (e?.mate) done("cue", [e.mate]); });
+    K.on("comicCafe", e => { if (e?.mate) done("comic", [e.mate]); });
+    K.on("badminton", e => { if (e?.mate) done("shuttle", [e.mate]); });
     K.on("zooDay", e => { if (e?.step === "done") done("zoo", [e.mate]); });
     K.on("climb", e => done("climb", [e?.mate]));
     K.on("bathHouse", e => done("bath", [e?.mate]));
