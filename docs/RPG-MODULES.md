@@ -122,6 +122,7 @@
 - `campus-plannermonth.js` 🗓️ 할 일 달력 "앞으로 한 달"(K.planner.open 감싸 단추, 8~35일 뒤 planner.day(k)에서 세 날 넘게 되풀이되는 일 빼고 큰날만)
 - `campus-dust.js` 😷 미세먼지(날마다 등급 넷, 봄에 잦음, 비 오면 좋음. 나쁨 이상 날 7시 알림, busRide(택시, 캠퍼스행 빼고) 내릴 때 마스크 있으면 하나 쓰고 없으면 fun -4 energy -5, 편의점 약국 마트 shopVisit 창에 마스크 1,000원, 가방 mask. ?dustgrade=N 고정)
 - `campus-juniorafter.js` 💌 후배 그 뒤(juniorDay 20일 뒤 9~21시 근황 문자 한 번, best면 좋은 소식과 가방 선물 junior_*, 아니면 담담한 소식)
+- `campus-toastlog.js`: 🔔 알림 기록 앱. K.toast를 감싸 최근 40개(같은 알림 ×n), 큰 소식만 보기.
 - `campus-chores.js` 🧹 이번 주 방 청소(기숙사 카드, 한 주 한 번, 일 넷을 나와 서하에게, 고르게 +2, 서하 좋아하는 일 +1 싫어하는 분리수거 -2, 몰면 -3, 점수만큼 K.roommate.state.trust 올리고 kaist.roommate.v1 저장)
 - `campus-matchfriends.js` 🔗 친구 이어 주기(📱 친구 탭, 한 주 한 번, 우정 2 친구 둘 중 관계망 줄 없는 쌍, 만날 곳과 첫 이야기, bonds.likes로 점수, 2점 넘으면 links와 정 +1 둘, why matchfriends, remarkHooks로 서로 이야기)
 - `campus-routeadvice.js` 🗺️ 뭐 타고 가?(우정 1 친구 문자 9~22시 사흘 넘게 셋에 하나, 조건 cheap/fast/budget, 밤 11시 반 넘으면 버스 타슈 없음, 비면 타슈 없음, plan(req)로 버스 도시철도 타슈 택시 어림, 맞히면 정 +1 why routeadvice, 그날 안)
