@@ -112,7 +112,7 @@
           parts.push(el("p", null, L(`동호회 회장님이 손짓한다. "복식 한 자리 비는데, 같이 칠래요? 하루 회비 ${FEE}원."`, `The club president waves you over: "We're one short for doubles. Join us? ₩${FEE} for the day."`)));
           parts.push(el("p", "sub", L("상대 몸짓을 보고 받으세요. 틀리면 무슨 공이었는지 알려 줘요.", "Read your opponent's body language. Miss, and you'll learn what the shot was.")));
           const go = btn(L("🏸 총무님과 짝", "🏸 Partner with the club treasurer"), () => { if (start(null)) render(); }); go.dataset.mate = ""; parts.push(go);
-          friends().forEach(id => { const b = btn(L(`🏸 ${nm(id)}와 짝`, `🏸 Partner with ${nm(id)}`), () => { if (start(id)) render(); }); b.dataset.mate = id; parts.push(b); });
+          friends().forEach(id => { const b = btn(L(`🏸 짝: ${nm(id)}`, `🏸 Partner with ${nm(id)}`), () => { if (start(id)) render(); }); b.dataset.mate = id; parts.push(b); });
         }
         parts.push(el("p", "sub", L(`${S.n}경기 ${S.wins}승`, `${S.n} games, ${S.wins} wins`)));
       }
