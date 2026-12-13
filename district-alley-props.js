@@ -91,11 +91,19 @@ window.KRPG.onBuilt(K => {
     add(new T.CylinderGeometry(.05, .05, 2.9, 6).translate(0, 1.45, 0), "#e2702a");
     P.box(add, .1, .1, .3, 0, 2.75, .12, "#e2702a");
     add(new T.CylinderGeometry(.4, .4, .08, low ? 10 : 16).rotateX(Math.PI / 2).translate(0, 2.75, .3), "#e2702a");
-    add(new T.SphereGeometry(.37, low ? 10 : 14, 4, 0, Math.PI * 2, 0, .55).rotateX(Math.PI / 2).translate(0, 2.75, .02), "#c9d6de");
+    if(low)add(new T.SphereGeometry(.37,10,4,0,Math.PI*2,0,.55).rotateX(Math.PI/2).translate(0,2.75,.02),"#c9d6de");
   });
+  // Give the convex lens its own smooth dielectric surface. The orange
+  // housing remains in the shared rough prop batch. Curvature is estimated.
+  const mirrorLensGeo=low?null:new T.SphereGeometry(.37,18,7,0,Math.PI*2,0,.55)
+    .rotateX(Math.PI/2).translate(0,2.75,.02);
+  const mirrorLensMat=low?null:new T.MeshPhysicalMaterial({color:"#bfd0d5",roughness:.13,
+    metalness:.18,clearcoat:1,clearcoatRoughness:.045,ior:1.5});
   P.near(K, bagGeo, bags, { name: "district-alley-bags", range: 150, lowRange: 90 });
   P.near(K, potGeo, pots, { name: "district-alley-pots", range: 150, lowRange: 90 });
   P.near(K, mirrorGeo, mirrors, { name: "district-alley-mirrors", range: 200, lowRange: 120 });
+  if(!low)P.near(K, mirrorLensGeo, mirrors, { name: "district-alley-mirror-lenses",
+    range:200,material:mirrorLensMat });
   for (const m of mirrors) solids.push({ x: m.x, z: m.z, yaw: m.yaw, hw: .12, hd: .12 });
   if (P.solid) P.solid(K, solids);
   K.districtAlleyProps = { bags, pots, mirrors };
