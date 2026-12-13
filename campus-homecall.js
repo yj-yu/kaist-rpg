@@ -18,6 +18,7 @@
     ["plant", ["windowPlant"], e => e?.act === "stage", ["방에서 키우는 화분이 컸어", "The plant in my room grew"], ["\"너 어릴 때 선인장도 말려 죽였잖아. 사진 보내 봐.\"", "\"You killed a cactus as a kid. Send me a picture.\""]],
     ["podcast", ["podcast"], () => true, ["친구랑 팟캐스트 녹음했어", "Recorded a podcast with a friend"], ["\"그게 뭔데? 링크 보내, 아빠랑 들어 볼게.\"", "\"What's that? Send the link, Dad and I will listen.\""]],
     ["chores", ["chores"], () => true, ["룸메이트랑 방 청소 나눠서 했어", "Split the room cleaning with my roommate"], ["\"집에선 안 하던 걸. 룸메이트한테 잘해.\"", "\"You never did that at home. Be nice to your roommate.\""]],
+    ["sibling", ["siblingVisit"], e => !e?.missed, ["지우 데리고 대전 구경시켜 줬어", "Showed Jiwoo around Daejeon"], ["\"걔가 집에 와서 하루 종일 네 얘기만 하더라.\"", "\"Jiwoo came home and talked about you all day.\""]],
     ["job", ["gig", "partTime"], () => true, ["알바 했어", "Worked a part-time shift"], ["\"용돈 부족하면 말해. 무리하지 말고.\"", "\"Tell me if you need money. Don't overdo it.\""]]
   ];
   let S = { week: -1, did: {}, wk: -1, cur: null, n: 0, parcel: -1 };

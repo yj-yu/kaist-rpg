@@ -1,0 +1,30 @@
+// 동생 방문: 엄마 전화 두 번 뒤 알림, 토요일 대전역, 좋아하는 것 맞히기, 세 곳 코스 점수, 돈, 엄마 전화 주제
+module.exports = async ({ browser, base, out }) => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
+  page.on("pageerror", e => errs.push(e.message));
+  await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); localStorage.removeItem("kaist.siblingvisit.v1"); localStorage.removeItem("kaist.homecall.v1"); } catch (_) {} });
+  await page.goto(base + "index.html?gfx=low&daily=0&meetup=0&dropby=0&roommate=0&moving=0&invites=0&busdriver=0&homecallany=1&siblingany=1", { waitUntil: "commit" });
+  await page.waitForFunction(() => window.KRPG && KRPG.siblingVisit && KRPG.homeCall && KRPG.wallet, null, { timeout: 90000 });
+  await page.evaluate(() => { KRPG.emit("homeCall", {}); KRPG.emit("homeCall", {}); });
+  await page.waitForFunction(() => KRPG.siblingVisit.state.stage === "told", null, { timeout: 10000 });
+  const a = await page.evaluate(() => { const s = KRPG.siblingVisit.state; KRPG.wallet.earn(20000, "test"); KRPG.clock.advance(1440 * (s.day - KRPG.clock.day)); return { day: s.day, now: KRPG.clock.day, wd: KRPG.clock.calendar.weekday, interest: s.interest, b0: KRPG.wallet.balance() }; });
+  if (a.now !== a.day || a.wd !== 6) throw Error("day " + JSON.stringify(a));
+  const best = { science: ["museum", "hanbit", "campus"], food: ["market", "bread", "campus"], comics: ["comic", "campus", "arcade"], nature: ["arboretum", "tashu", "campus"] }[a.interest];
+  const want = { science: 6, food: 6, comics: 6, nature: 6 }[a.interest];
+  await page.evaluate(() => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.siblingVisit.open(); });
+  await page.evaluate(k => document.querySelector(`#siblingvisit-guess button[data-k="${k}"]`).click(), a.interest);
+  if (!(await page.evaluate(() => document.querySelector("#siblingvisit-go").disabled))) throw Error("go early");
+  for (const id of best) await page.evaluate(id => document.querySelector(`#siblingvisit-spots button[data-id="${id}"]`).click(), id);
+  await page.screenshot({ path: `${out}/siblingvisit-plan.png` });
+  let got = null; await page.exposeFunction("sbEv", e => { got = e; });
+  await page.evaluate(() => { KRPG.on("siblingVisit", e => window.sbEv(e)); document.querySelector("#siblingvisit-go").click(); });
+  for (let i = 0; i < 3; i++) await page.evaluate(() => document.querySelector("#siblingvisit-next").click());
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: `${out}/siblingvisit-end.png` });
+  if (!got || got.score !== want || got.missed) throw Error("event " + JSON.stringify({ got, a }));
+  const z = await page.evaluate(() => ({ b1: KRPG.wallet.balance(), st: { ...KRPG.siblingVisit.state }, t: KRPG.homeCall.topics(), banchan: KRPG.bag.state.inv.mom_banchan || 0, again: KRPG.siblingVisit.announce() }));
+  const cost = { science: 6000, food: 19000, comics: 13000, nature: 5000 }[a.interest];
+  if (a.b0 - z.b1 !== cost || z.st.stage !== "none" || z.st.n !== 1 || !z.t.includes("sibling") || z.banchan < 1 || z.again !== null) throw Error("after " + JSON.stringify({ z, a }));
+  if (errs.length) throw Error(errs.join("\n"));
+  return { ok: true };
+};

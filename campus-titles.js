@@ -164,6 +164,7 @@
     ["podcast10", "u", ["동네 방송인", "Local Broadcaster"], ["팟캐스트 10화까지 녹음하기", "Record 10 podcast episodes"], "podcastEp", 10],
     ["plantfull", "u", ["초록 손", "Green Thumb"], ["창가 화분을 새 줄기가 날 때까지 키우기", "Grow your windowsill plant until it sprouts a new stem"], "plantFull", 1],
     ["plantshare", "u", ["화분 나눔꾼", "Cutting Sharer"], ["친구 셋에게 꺾꽂이 나눠 주기", "Give cuttings to three friends"], "plantShare", 3],
+    ["siblingtour", "u", ["동생 전담 가이드", "Sibling Tour Guide"], ["놀러 온 동생의 하루 코스를 6점 넘게 짜기", "Plan a 6-point day for your visiting sibling"], "siblingBest", 6],
     ["homecall", "u", ["효자 효녀 연습생", "Good Kid in Training"], ["일요일 엄마 전화에서 엄마 안부를 다섯 번 되묻기", "Ask how Mom is doing on five Sunday calls"], "homeAskBack", 5],
     ["kitemaker", "u", ["방패연 제자", "Kite Apprentice"], ["유등천 연 할아버지와 방패연을 만들어 띄우기", "Build and fly a shield kite with the Yudeungcheon kite maker"], "kiteMakerDone", 1],
     ["nightguard", "u", ["공동 작가", "Co-Photographer"], ["탄방동 경비 아저씨의 사진 공모전을 끝까지 돕기", "Help the Tanbang-dong night guard all the way through the photo contest"], "nightGuardDone", 1],
@@ -473,6 +474,7 @@
     K.on("satPass", () => bump("satPass"));
     K.on("ledgerWeek", e => setMax("ledgerStreak", e?.best || 0));
     K.on("balance", e => { if (e?.unanimous) bump("balUnan"); });
+    K.on("siblingVisit", e => { if (!e?.missed) setMax("siblingBest", e?.score || 0); });
     K.on("homeCall", e => { if (e?.askBack) bump("homeAskBack"); });
     K.on("chores", e => { if (e?.fair) bump("choresFair"); });
     K.on("matchFriends", e => { if (e?.linked) bump("matchLinks"); });
