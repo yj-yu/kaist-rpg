@@ -63,23 +63,44 @@ window.KRPG.onBuilt(K => {
   const poleParts = (add, transformer) => {
     add(new T.CylinderGeometry(.13, .19, 10, seg).translate(0, 5, 0), "#b6b2a8");
     P.box(add, 1.9, .1, .1, 0, 9.3, 0, "#8a8f92");
-    for (const x of [-.8, 0, .8]) add(new T.CylinderGeometry(.05, .06, .16, 6).translate(x, 9.43, 0), "#e8e8e0");
+    // The centre line passes inside the shaft. Only the two outside
+    // insulators are exposed. Their feet rest on the existing arm.
+    for(const x of [-.8,.8]){
+      add(new T.CylinderGeometry(.05,.06,.16,low?4:6,1,true).translate(x,9.43,0),"#e8e8e0");
+      add(new T.CircleGeometry(.05,low?4:6).rotateX(-Math.PI/2).translate(x,9.51,0),"#d3cec1");
+    }
     P.box(add, 1.2, .08, .08, 0, 8.4, 0, "#8a8f92");
     if(!low){
       for(const y of [.3,1.56,2.36,3.74,6.84,8.37]){
         const r=.198-y*.006;
         add(new T.CylinderGeometry(r,r,.053,seg,1,true).translate(0,y,0),"#696f70");
       }
-      add(new T.CylinderGeometry(.19,.198,.82,seg,1,true).translate(0,.93,0),"#454748");
-      for(let j=0;j<3;j++)
-        add(new T.CylinderGeometry(.199,.199,.115,seg,1,true).translate(0,.65+.25*j,0),"#d4ac39");
+      // One fitted sleeve. The alternating angled strips share boundaries
+      // rather than floating over the tapered shaft. Dimensions inferred.
+      const levels=[.52,.66,.85,1.01,1.20,1.34];
+      for(let j=1;j<levels.length;j++){
+        const strip=new T.CylinderGeometry(1,1,1,seg,1,true);
+        const p=strip.attributes.position;
+        for(let i=0;i<p.count;i++){
+          const row=p.getY(i)>0?j:j-1;
+          const h=levels[row]+(row>0 && row<levels.length-1 ? .085*p.getX(i) : 0);
+          const r=.197-.006*h;
+          p.setXYZ(i,p.getX(i)*r,h,p.getZ(i)*r);
+        }
+        add(strip,j%2?"#424445":"#d2a534");
+      }
       P.box(add,.18,.32,.14,.195,2.04,0,"#747979");
-      P.box(add,.14,.22,.02,.195,2.04,.075,"#a7acaa");
+      add(new T.PlaneGeometry(.14,.22).translate(.195,2.04,.085),"#a7acaa");
       P.bar(add,[.19,2.2,0],[.15,6.88,0],.018,"#37393b",5);
     }
     P.box(add,.22,.3,.026,0,2.6,.18,"#f2d23a");
     if (transformer) {
-      add(new T.CylinderGeometry(.3, .3, .9, seg).translate(0, 7.3, -.42), "#9aa1a4");
+      add(new T.CylinderGeometry(.3,.3,.9,seg,1,true).translate(0,7.3,-.42),"#9aa1a4");
+      add(new T.CircleGeometry(.3,seg).rotateX(Math.PI/2).translate(0,6.85,-.42),"#656869");
+      if(!low){
+        P.box(add,.4,.08,.62,0,6.81,-.32,"#646765");
+        P.bar(add,[0,6.47,-.14],[0,6.78,-.55],.029,"#666968",4);
+      }
       add(new T.CylinderGeometry(.32, .32, .06, seg).translate(0, 7.78, -.42), "#7f8689");
     }
   };
