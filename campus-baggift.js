@@ -26,6 +26,7 @@
     const line = (item, id) => {
       if (/^dish_/.test(item)) return L(`${nm(id)}: "네가 만든 거야? 한 입만 먹고 아껴 둘게."`, `${nm(id)}: "You made this? One bite, and I'm saving the rest."`);
       if (/^bread_/.test(item)) return L(`${nm(id)}: "그 줄 서는 빵집 거? 나 주려고 줄 선 거야?"`, `${nm(id)}: "From that bakery with the line? You queued for me?"`);
+      if (/^bungeo_/.test(item)) return L(`${nm(id)}: "붕어빵이다! 아직 따끈해."`, `${nm(id)}: "Fish buns! Still warm."`);
       if (/^(walkphoto_|fourcut)/.test(item)) return L(`${nm(id)}: "이거 내 휴대폰 케이스에 끼울래."`, `${nm(id)}: "I'm putting this in my phone case."`);
       if (/^(kimchi_jar|haejang|hometown_)/.test(item)) return L(`${nm(id)}: "와, 이런 건 어디서 났어? 엄마 반찬 생각난다."`, `${nm(id)}: "Whoa, where'd you get this? Reminds me of home cooking."`);
       return L(`${nm(id)}: "나 주는 거야? 고마워!"`, `${nm(id)}: "For me? Thanks!"`);

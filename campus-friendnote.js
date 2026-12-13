@@ -25,7 +25,8 @@
     fire: ["🔥", ["모닥불 이야기", "Campfire talk"]],
     pot: ["🍲", ["전골 재료", "Hotpot pick"]],
     fday: ["🎉", ["기념일 축하", "Anniversary style"]],
-    carol: ["🎄", ["좋아하는 캐럴", "Favorite carol"]]
+    carol: ["🎄", ["좋아하는 캐럴", "Favorite carol"]],
+    bungeo: ["🐟", ["붕어빵 맛", "Bun filling"]]
   };
   const KK = Object.keys(KEYS);
   let S = { f: {}, full: {} };
@@ -45,6 +46,7 @@
       home: v => K.transit?.nameOf?.(v) || v,
       wish: v => P([["💪 건강", "💪 Health"], ["📚 시험 잘 보기", "📚 Acing exams"], ["🍀 행복", "🍀 Happiness"]][v] || [String(v), String(v)]),
       fun: v => P({ yut: ["🎲 윷놀이", "🎲 Yut nori"], song: ["🎤 노래자랑", "🎤 Singing contest"], talk: ["🪑 평상 수다", "🪑 Bench chats"] }[v] || [v, v]),
+      bungeo: v => { const F = K.bungeo?.FILLS?.[v]; return F ? `${F[0]} ${P(F[1])}` : String(v); },
       carol: v => { const C = K.xmasEve?.CAROLS?.[v]; return C ? `${C[0]} ${P(C[1])}` : String(v); },
       fday: v => { const W = K.friendDay?.WAYS?.[v]; return W ? `${W[0]} ${P(W[1])}` : String(v); },
       pot: v => { const I = K.hotpot?.ING?.[v]; return I ? `${I[0]} ${P(I[1])}` : String(v); },

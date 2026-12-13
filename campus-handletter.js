@@ -30,6 +30,7 @@
     invite: ["📨", ["먼저 놀자고 연락해 줘서 늘 고마워.", "Thanks for always being the one to reach out first."]],
     diary: ["📔", ["교환일기에 네가 쓴 글, 몇 번이나 다시 읽었어.", "I reread what you wrote in our exchange diary so many times."]],
     pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
+    bungeo: ["🐟", ["네가 준 붕어빵, 아직 따뜻해서 손난로처럼 쥐고 먹었어.", "The buns you gave me were still warm, so I held them like a hand warmer."]],
     abroad: ["✈️", ["공항버스 앞에서 손 흔들어 준 거, 비행기 안에서 계속 생각났어.", "You waving at the airport bus stayed on my mind the whole flight."]],
     xmaseve: ["🎄", ["이브에 같이 들은 캐럴, 아직도 귀에 맴돌아.", "The carol we heard on Christmas Eve is still stuck in my head."]],
     plog: ["🗑️", ["갑천에서 같이 줍깅한 아침, 너랑이면 쓰레기 줍는 것도 놀이 같았어.", "That plogging morning on the Gapcheon, even picking up litter felt like play with you."]],
