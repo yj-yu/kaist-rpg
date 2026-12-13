@@ -1542,6 +1542,14 @@
           e.quad(...span(u-.15,u+.15),1.98,2.04,.04,'#ede6dc','paint');
           e.quad(...span(u-.19,u+.19),1.4,1.48,.04,'#f0e9d9','paint');
           e.quad(...span(u-.152,u+.152),1.94,1.971,.043,'#51434c','paint');
+          // Estimate the cup rim, tapered sleeve and ice in the existing
+          // four cards. Leave the surrounding glazing and print size intact.
+          const mark=(points,col)=>c.face(points.map(([x,y])=>e.at(U(u+x),y,.042)),col,'paint');
+          mark([[-.11,1.72],[.11,1.72],[.119,1.84],[-.119,1.84]],
+            ['#b79170','#906345','#af896c','#96845a'][j]);
+          const top=[1.93,1.884,1.92,1.898][j];
+          e.quad(...span(u-.11,u+.11),top-.024,top,.042,'#dfcab3','paint');
+          e.quad(...span(u-.092,u+.092),1.575,1.608,.042,'#413638','paint');
           e.quad(...span(u-.061,u-.038),1.654,1.899,.044,'#dfbca2','paint');
           e.quad(...span(u-.136,u+.113),1.433,1.453,.045,'#695b62','paint');
         }
@@ -1686,6 +1694,16 @@
           e.quad(...span(.1,1.6),h,h+.04,-1.452,'#544d47','metal');
           e.c.face([P(.1,h+.04,-1.49),P(1.6,h+.04,-1.49),P(1.6,h+.04,-1.452),P(.1,h+.04,-1.452)],'#837b70','metal');
         }
+        // Estimated gate hardware sits entirely within the existing
+        // leaf. Attach the two hinge straps to the left post and finish
+        // the latch at the other end without narrowing the drive.
+        for(const h of [.27,.94]){
+          e.quad(...span(.12,.48),h,h+.064,-1.439,'#655c50','metal');
+          e.box(U(.165),h-.04,-1.375,.058,.14,.083,'#373332','metal');
+          for(const u of [.26,.38])e.quad(...span(u-.014,u+.014),h+.02,h+.048,-1.432,'#aaa094','metal');
+        }
+        e.quad(...span(1.3,1.58),.735,.87,-1.444,'#393732','metal');
+        e.box(U(1.48),.779,-1.369,.182,.036,.088,'#9a917d','metal');
         // Passive contact shadows taper into the side passage.
         for(const [side,offset] of [[A,.006],[B,-.006]]){
           const point=(y,d)=>P(side+offset,y,d);
