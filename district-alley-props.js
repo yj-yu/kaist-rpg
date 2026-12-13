@@ -42,17 +42,17 @@ window.KRPG.onBuilt(K => {
         pos.setXYZ(i,pos.getX(i)*w,Math.max(0,(t+.84)*h/1.84),pos.getZ(i)*w);
       }
       body.computeVertexNormals();
-      add(body.translate(x,0,z), "#ffffff");
-      add(new T.CylinderGeometry(.08,.027,.095,5).translate(x,h+.03,z), "#edeae4");
-      if(!low)add(new T.CylinderGeometry(.044,.043,.029,6).translate(x,h-.014,z),"#969794");
+      add(body.translate(x,0,z), "#ffffff",4);
+      add(new T.CylinderGeometry(.08,.027,.095,5).translate(x,h+.03,z), "#edeae4",4);
+      if(!low)add(new T.CylinderGeometry(.044,.043,.029,6).translate(x,h-.014,z),"#969794",1);
     }
   });
   // 고무 대야 셋: 검정, 빨강 대야와 흙, 잎
   const potGeo = P.build(add => {
     [[0, "#26282a", .32], [-.75, "#a8322c", .28], [-1.45, "#26282a", .3]].forEach(([z, c, r], k) => {
-      add(new T.CylinderGeometry(r, r * .82, .36, low ? 8 : 12, 1, true).translate(0, .18, z), c);
+      add(new T.CylinderGeometry(r, r * .82, .36, low ? 8 : 12, 1, true).translate(0, .18, z), c,4);
       add(new T.CylinderGeometry(r * .95, r * .95, .02, low ? 8 : 12).translate(0, .32, z), "#5a3f2a");
-      add(new T.CylinderGeometry(r+.014,r+.014,.04,low?8:12,1,true).translate(0,.349,z),c);
+      add(new T.CylinderGeometry(r+.014,r+.014,.04,low?8:12,1,true).translate(0,.349,z),c,4);
       const leaf=["#486533","#799542","#627d36","#8aa44c"];
       for(let j=0;j<(low?5:10);j++){
         const a=j*2.399+k*1.27, stem=.12+(j%3)*.036;
@@ -84,13 +84,13 @@ window.KRPG.onBuilt(K => {
   }
   const mirrorGeo = P.build(add => {
     if(!low){
-      for(const y of [.65,.86,1.07,2.54])add(new T.CylinderGeometry(.054,.054,.088,8).translate(0,y,0),"#f5e5bd");
-      add(new T.CylinderGeometry(.108,.152,.17,8).translate(0,.085,0),"#85827a");
-      add(new T.TorusGeometry(.374,.026,5,20).translate(0,2.75,.35),"#f18835");
+      for(const y of [.65,.86,1.07,2.54])add(new T.CylinderGeometry(.054,.054,.088,8).translate(0,y,0),"#f5e5bd",1);
+      add(new T.CylinderGeometry(.108,.152,.17,8).translate(0,.085,0),"#85827a",1);
+      add(new T.TorusGeometry(.374,.026,5,20).translate(0,2.75,.35),"#f18835",1);
     }
-    add(new T.CylinderGeometry(.05, .05, 2.9, 6).translate(0, 1.45, 0), "#e2702a");
-    P.box(add, .1, .1, .3, 0, 2.75, .12, "#e2702a");
-    add(new T.CylinderGeometry(.4, .4, .08, low ? 10 : 16).rotateX(Math.PI / 2).translate(0, 2.75, .3), "#e2702a");
+    add(new T.CylinderGeometry(.05, .05, 2.9, 6).translate(0, 1.45, 0), "#e2702a",1);
+    P.box(add, .1, .1, .3, 0, 2.75, .12, "#e2702a",1);
+    add(new T.CylinderGeometry(.4, .4, .08, low ? 10 : 16).rotateX(Math.PI / 2).translate(0, 2.75, .3), "#e2702a",1);
     if(low)add(new T.SphereGeometry(.37,10,4,0,Math.PI*2,0,.55).rotateX(Math.PI/2).translate(0,2.75,.02),"#c9d6de");
   });
   // Give the convex lens its own smooth dielectric surface. The orange
@@ -99,9 +99,12 @@ window.KRPG.onBuilt(K => {
     .rotateX(Math.PI/2).translate(0,2.75,.02);
   const mirrorLensMat=low?null:new T.MeshPhysicalMaterial({color:"#bfd0d5",roughness:.13,
     metalness:.18,clearcoat:1,clearcoatRoughness:.045,ior:1.5});
-  P.near(K, bagGeo, bags, { name: "district-alley-bags", range: 150, lowRange: 90 });
-  P.near(K, potGeo, pots, { name: "district-alley-pots", range: 150, lowRange: 90 });
-  P.near(K, mirrorGeo, mirrors, { name: "district-alley-mirrors", range: 200, lowRange: 120 });
+  P.near(K, bagGeo, bags, { name: "district-alley-bags", range: 150, lowRange: 90,
+    material:low?null:P.surfaceTintMaterial(T) });
+  P.near(K, potGeo, pots, { name: "district-alley-pots", range: 150, lowRange: 90,
+    material:low?null:P.surfaceMaterial(T) });
+  P.near(K, mirrorGeo, mirrors, { name: "district-alley-mirrors", range: 200, lowRange: 120,
+    material:low?null:P.surfaceMaterial(T) });
   if(!low)P.near(K, mirrorLensGeo, mirrors, { name: "district-alley-mirror-lenses",
     range:200,material:mirrorLensMat });
   for (const m of mirrors) solids.push({ x: m.x, z: m.z, yaw: m.yaw, hw: .12, hd: .12 });
