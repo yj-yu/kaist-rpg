@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["duckguard", "u", ["오리 건널목 지킴이", "Duck Crossing Guard"], ["오리 가족이 건너는 동안 건널목에 서서 열 번 지켜 주기", "Stand guard at the crossing ten times while the duck family crosses"], "duckGuard", 10],
     ["townvisit", "u", ["캠퍼스 안내인", "Campus Host"], ["시내 이웃 셋에게 캠퍼스 구경시켜 주기", "Show three city neighbors around campus"], "townVisitDone", 3],
     ["breadfest", "u", ["빵지순례 완주", "Bread Pilgrim"], ["빵축제 다섯 부스 빵을 모두 사 보기", "Buy bread from all five festival booths"], "breadFestAll", 1],
     ["sciencewar", "u", ["사이언스 워 용사", "Science War Hero"], ["학생대제전에서 직접 나간 종목 다섯 개 이기기", "Win five events you took part in at the Science War"], "scienceWarWin", 5],
@@ -421,6 +422,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("duckGuard", () => bump("duckGuard"));
     K.on("townVisit", e => { if (e?.step === "done") bump("townVisitDone"); });
     K.on("breadFest", e => { if (e?.step === "buy" && e.n === 5) bump("breadFestAll"); });
     K.on("scienceWar", e => { if (e?.step === "play" && e.played && e.win) bump("scienceWarWin"); });
