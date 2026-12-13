@@ -141,6 +141,7 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["ledger", "u", ["알뜰 대학생", "Thrifty Student"], ["가계부 예산을 네 주 잇달아 지키기", "Stay under your weekly budget four weeks in a row"], "ledgerStreak", 4],
     ["exhibit", "u", ["골목 사진가", "Alley Photographer"], ["골목 갤러리 사진전에서 80점 넘기기", "Score over 80 at the alley gallery photo show"], "exhibitBest", 80],
     ["comiccafe", "u", ["만화카페 정주행러", "Comic Binger"], ["만화카페에서 여섯 편을 모두 완결까지 읽기", "Finish all six series at the comic cafe"], "comicDone", 6],
     ["stoppetition", "u", ["정류장 의자 장인", "Bench Builder"], ["서명을 모아 단골 정류장에 의자 놓기", "Gather signatures and get a bench at your regular stop"], "stopBench", 1],
@@ -447,6 +448,7 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("ledgerWeek", e => setMax("ledgerStreak", e?.best || 0));
     K.on("exhibit", e => { if (e?.step === "open") setMax("exhibitBest", e.score || 0); });
     K.on("comicCafe", e => setMax("comicDone", e?.done || 0));
     K.on("stopPetition", e => { if (e?.step === "built") bump("stopBench"); });
