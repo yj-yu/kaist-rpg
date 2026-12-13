@@ -35,17 +35,35 @@ module.exports=async({browser,base})=>{
       // groups at the ends of sectors. Do not depend on the grouping size.
       const T=k.T, camera=new T.PerspectiveCamera(58,16/9,.1,230);
       const m=new T.Matrix4(),box=new T.Box3(),frustum=new T.Frustum();
-      const sectors=[];
+      const sectors=[],shells=[];
       k.scene.traverse(o=>{
+        if(o.isMesh && o.name.startsWith("campus-walls-") && Number.isFinite(o.geometry.drawRange.count))
+          shells.push(o);
         if(o.isInstancedMesh && o.name.startsWith("campus-windows-"))sectors.push(o);
       });
-      let clipped=0,partial=0;
+      const extraIndexBytes=shells.reduce((n,{geometry:g})=>
+        n+(g.index.count-g.drawRange.count)*g.index.array.BYTES_PER_ELEMENT,0);
+      let clipped=0,partial=0,farDraws=0,nearDraws=0;
       for(const [x,z,bearing] of samples){
         const angle=bearing*Math.PI/180;
         camera.position.set(x,k.hAt(x,z)+1.65,z);
         camera.lookAt(x+Math.sin(angle),camera.position.y+Math.tan(Math.PI/90),z-Math.cos(angle));
         camera.updateMatrixWorld();
         frustum.setFromProjectionMatrix(m.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+        for(const o of shells){
+          if(!frustum.intersectsObject(o))continue;
+          const g=o.geometry,full=g.drawRange.count;
+          o.onBeforeRender(k.renderer,k.scene,camera);
+          const {start,count}=g.drawRange;
+          if(start+count>g.index.count || (start<full && start+count>full))
+            throw Error('Mixed sill LOD ranges '+o.name);
+          if(count>0){
+            if(start>=full)farDraws++;
+            else nearDraws++;
+          }
+          o.onAfterRender();
+          if(g.drawRange.start!==0 || g.drawRange.count!==full)throw Error('Wrong shadow indices '+o.name);
+        }
         for(const o of sectors){
           if(!frustum.intersectsObject(o))continue;
           const n=o.count,g=o.geometry;
@@ -65,7 +83,7 @@ module.exports=async({browser,base})=>{
       }
       const placed=boards.filter(b=>b.estimatedFor!=null);
       return {
-        clipped,partial,roads:Object.keys(roads).length,points:samples.length,
+        extraIndexBytes,nearDraws,farDraws,clipped,partial,roads:Object.keys(roads).length,points:samples.length,
         inside:samples.filter(([x,z])=>k.buildingAt(x,z)).length,
         buildings:[0,1].map(id=>k.buildings.filter(o=>o.b.district===id).length),
         counts:[poles,boards,bikes,mirrors,pots,bags,tables].map(group=>group.length),
@@ -75,6 +93,7 @@ module.exports=async({browser,base})=>{
     });
     console.log(JSON.stringify(result));
     assert.deepEqual(errors,[]);
+    assert(result.nearDraws>0 && result.farDraws>0 && result.extraIndexBytes>0);
     assert(result.partial>0 && result.clipped>0);
     assert(result.roads>=30 && result.points>=341);
     assert(result.buildings.every(n=>n>0));
