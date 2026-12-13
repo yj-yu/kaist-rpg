@@ -1349,6 +1349,13 @@
           c.face([e.at(pole-.32,3.52,8.31),e.at(pole+.32,3.52,8.31),
             e.at(pole,4.05,8.31)],'#2869a5','paint');
           e.sign('어린이',pole,3.66,.43,.16,{ink:'#ffffff'},8.32);
+          // Shallow folded frame and two tabs under the existing sloped
+          // school sign cap. Stay clear of the three lettering panels.
+          for(const dx of [-.31,.31]){
+            const u=pole+dx;
+            c.face([e.at(u,4.35,8.16),e.at(u,4.35,8.25),e.at(u,4.46,8.2975),e.at(u,4.50,8.2075)],steel,'metal');
+          }
+          e.quad(pole-.4,pole+.4,4.335,4.37,8.5,'#303e4a','metal');
           c.face([e.at(pole-.4,4.37,8.5),e.at(pole+.4,4.37,8.5),
             e.at(pole+.4,4.61,7.96),e.at(pole-.4,4.61,7.96)],'#4c617b','metal');
           e.sign('어린이보호구역',pole,4.23,.81,.14,{ink:'#ffe996'},8.31);
@@ -1682,6 +1689,16 @@
           const [x,y]=outline[i-1],[a,b]=outline[i],k=.009/Math.hypot(a-x,b-y);
           const mark=(u,h,t)=>P(6.01+u+t*k*(b-y),3.54+h-t*k*(a-x),.335);
           e.c.face([mark(x,y,-1),mark(a,b,-1),mark(a,b,1),mark(x,y,1)],'#574d41','paint');
+        }
+        // Estimated thin drip edge under the white fascia, leaving the
+        // lettering and open side drive at their recorded locations.
+        e.quad(...span(.02,8.08),3.302,3.333,.318,'#b3aaa0','metal');
+        e.c.face([P(.02,3.294,.32),P(8.08,3.294,.32),P(8.08,3.294,.035),P(.02,3.294,.035)],'#847d74','metal');
+        // Finish the recessed glazing at the sides of the curtain.
+        for(const [u,direction] of [[5.12,1],[7.38,-1]]){
+          const x=u+.006*direction;
+          e.c.face([P(x,.172,.012),P(x,3.23,.012),P(x,3.23,-.30),P(x,.172,-.30)],'#494644','metal');
+          e.quad(...span(u-.011,u+.011),.215,3.23,.046,'#817b71','metal');
         }
         e.sign('20',U(7.57),2.57,.27,.18,{paper:'#242b56',ink:'#fafafa'},.07);
         // The curtain sits behind the reflective front pane. Keep the
