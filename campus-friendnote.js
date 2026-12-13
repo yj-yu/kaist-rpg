@@ -1,6 +1,6 @@
 /* campus-friendnote.js: 📒 친구 취향 노트(휴대폰 앱). 같이 놀면서 알게 된 친구 취향이 친구마다 한 장씩 쌓인다.
    - 매운맛(대전의 맛 도장에서 같이 먹으면 알게 됨), 영화 장르, 팝콘 맛, 영화 뒤 수다 주제, 좋아하는 유약 색(그릇 선물), 좋아하는 선물(인연 선물),
-     사는 동네(동네 마주침), 새해 소원(해돋이를 같이 보면), 잔치에서 좋아하는 것(동네 잔치에 같이 가면), 일기 주제, 모닥불 이야기(캠핑), 전골 재료(전골 모임), 기념일 축하(우정 기념일).
+     사는 동네(동네 마주침), 새해 소원(해돋이를 같이 보면), 잔치에서 좋아하는 것(동네 잔치에 같이 가면), 일기 주제, 모닥불 이야기(캠핑), 전골 재료(전골 모임), 기념일 축하(우정 기념일), 높은 곳(장태산).
    - 알게 된 칸만 보이고 나머지는 "?"로 남는다. 처음 알게 될 때마다 짧은 알림과 XP 5.
    - 다 채운 친구가 생기면 이벤트 friendNoteFull.
    이벤트 friendNote {id, key}, friendNoteFull {id}
@@ -27,7 +27,8 @@
     fday: ["🎉", ["기념일 축하", "Anniversary style"]],
     carol: ["🎄", ["좋아하는 캐럴", "Favorite carol"]],
     bungeo: ["🐟", ["붕어빵 맛", "Bun filling"]],
-    zoo: ["🦒", ["놀이공원 취향", "Theme park pick"]]
+    zoo: ["🦒", ["놀이공원 취향", "Theme park pick"]],
+    height: ["🌲", ["높은 곳", "Heights"]]
   };
   const KK = Object.keys(KEYS);
   let S = { f: {}, full: {} };
@@ -50,6 +51,7 @@
       bungeo: v => { const F = K.bungeo?.FILLS?.[v]; return F ? `${F[0]} ${P(F[1])}` : String(v); },
       carol: v => { const C = K.xmasEve?.CAROLS?.[v]; return C ? `${C[0]} ${P(C[1])}` : String(v); },
       fday: v => { const W = K.friendDay?.WAYS?.[v]; return W ? `${W[0]} ${P(W[1])}` : String(v); },
+      height: v => +v ? L("높은 곳 무서워함", "Scared of heights") : L("높을수록 신남", "The higher the better"),
       zoo: v => { const Z = K.zooDay?.KINDS?.[v]; return Z ? P(Z) : String(v); },
       pot: v => { const I = K.hotpot?.ING?.[v]; return I ? `${I[0]} ${P(I[1])}` : String(v); },
       fire: v => { const T = K.camping?.TOPICS?.[v]; return T ? P(T[0]) : String(v); },

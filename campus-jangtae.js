@@ -71,6 +71,8 @@
       K.bonds?.add?.(c.mate, score >= 3 ? 3 : 2, "jangtae");
       K.life?.add?.("fun", 10); K.life?.add?.("social", 8);
       K.rpg?.addXP?.(25 + score * 5, L("장태산 숲", "Jangtaesan forest"));
+      // 무서운 친구는 털어놓아야 알게 되고, 신난 친구는 티가 나서 바로 안다
+      if (told || !fear) K.friendNote?.learn?.(c.mate, "height", fear ? 1 : 0);
       K.emit("jangtae", { mate: c.mate, afraid: fear, score, told });
       K.refreshGoals?.();
       return { say, end: { score, told, fear } };
@@ -92,7 +94,8 @@
         const fs = friends();
         if (!fs.length) { parts.push(el("p", null, L("같이 갈 친구가 있어야 해요(우정 1단계 이상).", "You need a friend to go with (friendship 1+)."))); return frame(parts); }
         parts.push(el("p", null, L("누구랑 숲에 갈까?", "Who's coming to the forest?")));
-        for (const id of fs) opt(parts, nm(id), "mate", id, () => {
+        const known = id => { const v = K.friendNote?.known?.(id)?.height; return v == null ? "" : +v ? L("  📒 높은 곳 무서워함", "  📒 scared of heights") : L("  📒 높을수록 신남", "  📒 loves heights"); };
+        for (const id of fs) opt(parts, nm(id) + known(id), "mate", id, () => {
           go(id);
           open([L(`${jo(nm(id), "과", "와")} 관저에서 버스를 갈아타고 장태산 입구에 내렸다.`, `You and ${nm(id)} change buses at Gwanjeo and get off at the Jangtaesan gate.`),
             afraid(id) ? L(`${nm(id)}: "높은 데 걷는 길도 있다던데… 어, 좋지 뭐."`, `${nm(id)}: "I heard there's a high walkway... uh, sounds great."`) : L(`${nm(id)}: "출렁다리 있대! 가운데서 흔들어 봐야지."`, `${nm(id)}: "There's a suspension bridge! Gotta bounce it in the middle."`)]);

@@ -27,6 +27,8 @@ module.exports = async ({ browser, base, out }) => {
   await page.evaluate(() => KRPG.clock.advance(1440));
   const c = await page.evaluate(id => { KRPG.jangtae.go(id); KRPG.jangtae.rest(2); KRPG.jangtae.step(0, 0); return KRPG.jangtae.step(1, 0); }, a.brave);
   if (!c?.end || c.end.score !== 4 || c.end.told) throw Error("brave " + JSON.stringify(c));
+  const fn = await page.evaluate(([f, b]) => [KRPG.friendNote?.known?.(f)?.height, KRPG.friendNote?.known?.(b)?.height], [a.fear, a.brave]);
+  if (fn[0] !== 1 || fn[1] !== 0) throw Error("note " + JSON.stringify(fn));
   const hub = await page.evaluate(() => JSON.stringify(KRPG.cityHub?.list?.() || "").includes("jangtae"));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true, hub };
