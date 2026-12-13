@@ -62,18 +62,18 @@ window.KRPG.onBuilt(K => {
   const seg = low ? 6 : 8;
   const poleParts = (add, transformer) => {
     add(new T.CylinderGeometry(.13, .19, 10, seg).translate(0, 5, 0), "#b6b2a8");
-    P.box(add, 1.9, .1, .1, 0, 9.3, 0, "#8a8f92");
+    P.box(add, 1.9, .1, .1, 0, 9.3, 0, "#8a8f92",1);
     // The centre line passes inside the shaft. Only the two outside
     // insulators are exposed. Their feet rest on the existing arm.
     for(const x of [-.8,.8]){
-      add(new T.CylinderGeometry(.05,.06,.16,low?4:6,1,true).translate(x,9.43,0),"#e8e8e0");
-      add(new T.CircleGeometry(.05,low?4:6).rotateX(-Math.PI/2).translate(x,9.51,0),"#d3cec1");
+      add(new T.CylinderGeometry(.05,.06,.16,low?4:6,1,true).translate(x,9.43,0),"#e8e8e0",3);
+      add(new T.CircleGeometry(.05,low?4:6).rotateX(-Math.PI/2).translate(x,9.51,0),"#d3cec1",3);
     }
-    P.box(add, 1.2, .08, .08, 0, 8.4, 0, "#8a8f92");
+    P.box(add, 1.2, .08, .08, 0, 8.4, 0, "#8a8f92",1);
     if(!low){
       for(const y of [.3,1.56,2.36,3.74,6.84,8.37]){
         const r=.198-y*.006;
-        add(new T.CylinderGeometry(r,r,.053,seg,1,true).translate(0,y,0),"#696f70");
+        add(new T.CylinderGeometry(r,r,.053,seg,1,true).translate(0,y,0),"#696f70",1);
       }
       // One fitted sleeve. The alternating angled strips share boundaries
       // rather than floating over the tapered shaft. Dimensions inferred.
@@ -87,26 +87,27 @@ window.KRPG.onBuilt(K => {
           const r=.197-.006*h;
           p.setXYZ(i,p.getX(i)*r,h,p.getZ(i)*r);
         }
-        add(strip,j%2?"#424445":"#d2a534");
+        add(strip,j%2?"#424445":"#d2a534",1);
       }
-      P.box(add,.18,.32,.14,.195,2.04,0,"#747979");
-      add(new T.PlaneGeometry(.14,.22).translate(.195,2.04,.085),"#a7acaa");
-      P.bar(add,[.19,2.2,0],[.15,6.88,0],.018,"#37393b",5);
+      P.box(add,.18,.32,.14,.195,2.04,0,"#747979",1);
+      add(new T.PlaneGeometry(.14,.22).translate(.195,2.04,.085),"#a7acaa",1);
+      P.bar(add,[.19,2.2,0],[.15,6.88,0],.018,"#37393b",5,1);
     }
-    P.box(add,.22,.3,.026,0,2.6,.18,"#f2d23a");
+    P.box(add,.22,.3,.026,0,2.6,.18,"#f2d23a",4);
     if (transformer) {
-      add(new T.CylinderGeometry(.3,.3,.9,seg,1,true).translate(0,7.3,-.42),"#9aa1a4");
-      add(new T.CircleGeometry(.3,seg).rotateX(Math.PI/2).translate(0,6.85,-.42),"#656869");
+      add(new T.CylinderGeometry(.3,.3,.9,seg,1,true).translate(0,7.3,-.42),"#9aa1a4",1);
+      add(new T.CircleGeometry(.3,seg).rotateX(Math.PI/2).translate(0,6.85,-.42),"#656869",1);
       if(!low){
-        P.box(add,.4,.08,.62,0,6.81,-.32,"#646765");
-        P.bar(add,[0,6.47,-.14],[0,6.78,-.55],.029,"#666968",4);
+        P.box(add,.4,.08,.62,0,6.81,-.32,"#646765",1);
+        P.bar(add,[0,6.47,-.14],[0,6.78,-.55],.029,"#666968",4,1);
       }
-      add(new T.CylinderGeometry(.32, .32, .06, seg).translate(0, 7.78, -.42), "#7f8689");
+      add(new T.CylinderGeometry(.32, .32, .06, seg).translate(0, 7.78, -.42), "#7f8689",1);
     }
   };
   const plain = P.build(add => poleParts(add, false)), boxed = P.build(add => poleParts(add, true));
-  const a = P.near(K, plain, poles.filter(p => !p.tr), { name: "district-utility-poles", range: 230, lowRange: 140 });
-  const b = P.near(K, boxed, poles.filter(p => p.tr), { name: "district-utility-transformers", range: 230, lowRange: 140 });
+  const poleMaterial=low?null:P.surfaceMaterial(T);
+  const a = P.near(K, plain, poles.filter(p => !p.tr), { name: "district-utility-poles", range: 230, lowRange: 140, material:poleMaterial });
+  const b = P.near(K, boxed, poles.filter(p => p.tr), { name: "district-utility-transformers", range: 230, lowRange: 140, material:poleMaterial });
   // 전깃줄: 완목 사이의 전력선과 그 아래 통신 묶음을 서로 다른
   // 높이와 처짐으로 연결한다. 위치와 굵기는 거리 사진이 없는 구간의 추정이다.
   if (wires.length) {
@@ -268,23 +269,24 @@ window.KRPG.onBuilt(K => {
   const boardGeo = P.build(add => {
     const angle=.18, z=.0125+.45*Math.sin(angle), y=.45*Math.cos(angle)+.003;
     if(!low){
-      P.bar(add,[-.27,.902,0],[.27,.902,0],.022,"#908778");
-      for(const x of [-.238,.238])P.box(add,.018,.02,.23,x,.27,0,"#736e65");
+      P.bar(add,[-.27,.902,0],[.27,.902,0],.022,"#908778",6,1);
+      for(const x of [-.238,.238])P.box(add,.018,.02,.23,x,.27,0,"#736e65",1);
     }
     for(const side of [-1,1]){
-      const mount=(g,color)=>{
+      const mount=(g,color,surfaceClass=0)=>{
         g.rotateX(-angle);
         if(side<0)g.rotateY(Math.PI);
-        add(g.translate(0,y,side*z),color);
+        add(g.translate(0,y,side*z),color,surfaceClass);
       };
-      const mark=(w,h,x,v,d,color)=>mount(new T.PlaneGeometry(w,h).translate(x,v,d),color);
-      mount(new T.BoxGeometry(.50,.9,.025),"#ffffff");
+      const mark=(w,h,x,v,d,color,surfaceClass=0)=>
+        mount(new T.PlaneGeometry(w,h).translate(x,v,d),color,surfaceClass);
+      mount(new T.BoxGeometry(.50,.9,.025),"#ffffff",4);
       if(!low){
         // Estimated inset rebate, narrow cap and scuffed kick strip.
         // All layers follow the leaf, with the original hinge untouched.
         mark(.437,.632,0,.02,.0138,"#423d37");
         mark(.414,.019,0,.325,.0162,"#bcb09c");
-        mark(.475,.046,0,-.415,.0157,"#403f3b");
+        mark(.475,.046,0,-.415,.0157,"#403f3b",1);
         mark(.45,.008,0,-.392,.0168,"#b1a694");
       }
       mark(.406,.59,0,.026,.0155,"#eee6d3");
@@ -300,7 +302,8 @@ window.KRPG.onBuilt(K => {
       }
     }
   });
-  const c = boards.length ? P.near(K, boardGeo, boards, { name: "district-aframe-boards", range: 120, lowRange: 70 }) : null;
+  const c = boards.length ? P.near(K, boardGeo, boards, { name: "district-aframe-boards", range: 120, lowRange: 70,
+    material:low?null:P.surfaceTintMaterial(T) }) : null;
   if (P.solid) P.solid(K, poles.map(p => ({ x: p.x, z: p.z, yaw: 0, hw: .2, hd: .2 })));
   K.districtStreetProps = { poles: poles.length, wires: wires.length, boards: boards.length, list: { poles, boards }, refill() { a.refill(); b.refill(); c && c.refill(); } };
 });
