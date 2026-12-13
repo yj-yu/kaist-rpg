@@ -37,6 +37,7 @@
       { const pc = K.popupCafe?.state; if (pc?.step === 4 && c.weekday === 6 && d > (pc.openDay ?? -1)) out.push({ ic: "☕", t: L(`${nm(pc.id)}의 팝업 카페 여는 날, 11~17시`, `${nm(pc.id)}'s pop-up cafe opens, 11:00-17:00`), h: 11 }); }
       { const cs = K.citySong?.state; if (cs?.step === 3 && c.weekday === 5 && d > cs.arrDay) out.push({ ic: "🎤", t: L(`${nm(cs.id)}의 첫 공연, 원도심 19~22시`, `${nm(cs.id)}'s first show, old town 19:00-22:00`), h: 19 }); }
       { const fr = K.friendRun?.state; if (fr?.step === 2 && c.weekday === 0 && d > fr.trainDay) out.push({ ic: "🏅", t: L(`${nm(fr.id)}의 10km 대회, 도안 8~11시`, `${nm(fr.id)}'s 10K race, Doan 8:00-11:00`), h: 8 }); }
+      if (K.xmasEve && c.month === 12 && c.date === 24 && K.xmasEve.state.year !== c.year) out.push({ ic: "🎄", t: L("크리스마스이브, 원도심 17~23시", "Christmas Eve, downtown 17:00-23:00"), h: 17 });
       if (K.plogging && c.weekday === 6 && K.plogging.state.week !== Math.floor(d / 7)) out.push({ ic: "🗑️", t: L("갑천 줍깅, 월평 7~11시", "Gapcheon plogging, Wolpyeong 7:00-11:00"), h: 7 });
       if (K.sled && ((c.month === 12 && c.date >= 20) || c.month === 1 || (c.month === 2 && c.date <= 15)) && (c.weekday === 0 || c.weekday === 6) && K.sled.state.day !== d) out.push({ ic: "🛷", t: L("눈썰매장, 대덕 10~17시", "Sled hill, Daedeok 10:00-17:00"), h: 10 });
       if (K.camping && ((c.month >= 4 && c.month <= 6) || c.month === 9 || c.month === 10) && c.weekday === 6 && (K.camping.state.last ?? -99) !== Math.floor((d + 1) / 7)) out.push({ ic: "🏕️", t: L("호숫가 캠핑, 대덕 14~22시", "Lakeside camping, Daedeok 14:00-22:00"), h: 14 });
