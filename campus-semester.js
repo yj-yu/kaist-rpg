@@ -100,6 +100,7 @@
     nextdoor: { ev: "nextDoor", ok: e => e?.done, pts: 3, ic: "🚪", n: ["옆방 이야기", "Next door story"] },
     cellist: { ev: "cellist", ok: e => e?.done && e.went, pts: 3, ic: "🎻", n: ["첼로 연주회", "Cello concert"] },
     bikefix: { ev: "bikeFix", pts: 1, ic: "🔧", n: ["자전거 수리", "Bike repair"] },
+    badminton: { ev: "badminton", pts: 2, ic: "🏸", n: ["갑천 배드민턴", "Riverside badminton"] },
     clawgame: { ev: "clawGame", ok: e => e?.got, pts: 1, ic: "🧸", n: ["인형뽑기", "Claw machine"] },
     bathhouse: { ev: "bathHouse", pts: 1, ic: "♨️", n: ["동네 목욕탕", "Bathhouse"] },
     teahouse: { ev: "teaHouse", pts: 1, ic: "🍵", n: ["찻집 우리기", "Tea brewing"] },
