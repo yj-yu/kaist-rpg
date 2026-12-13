@@ -502,3 +502,61 @@ test('Gung awning folds meet the shade and each gym transom reaches the glazing 
     assert(Math.abs(Math.hypot(a[0]-b[0],a[2]-b[2])-2.86)<1e-6);
   }
 });
+
+test('every hanging leaf starts on a pruned twig, with a connected lower trunk',()=>{
+  const faces=[];
+  const edge={at:(u,h,d)=>[u,h,d],c:{walkAt:()=>0,face(points,color){faces.push({points,color});}}};
+  window.KaistDistrictKit.streetTree(edge,0,0,5.35,1.46,.57,true);
+  const mid=(a,b)=>a.map((s,i)=>(s+b[i])/2);
+  const twigs=faces.filter(f=>{
+    const [a,b]=f.points;
+    return Math.abs(Math.hypot(a[0]-b[0],a[2]-b[2])-.016)<1e-6;
+  }).map(({points:[a,b,c,d]})=>[mid(a,b),mid(c,d)]);
+  assert.equal(twigs.length,42);
+  const leaves=faces.filter(f=>['#a18a44','#be9b41','#847038'].includes(f.color));
+  assert.equal(leaves.length,63);
+  for(const {points:[stem,,tip]} of leaves){
+    assert(tip[1]<stem[1]);
+    assert(twigs.some(([a,b])=>{
+      const t=(stem[1]-a[1])/(b[1]-a[1]);
+      return t>=0 && t<=1+1e-7 && a.every((s,i)=>Math.abs(s+t*(b[i]-s)-stem[i])<1e-7);
+    }));
+  }
+  for(let i=0;i<7;i++){
+    const [a,b,c,d]=faces[i].points;
+    assert.deepEqual(d,faces[(i+1)%7].points[0]);
+    assert.deepEqual(b,faces[i+7].points[0]);
+    assert.deepEqual(c,faces[i+7].points[3]);
+    assert(a[1]<0);
+  }
+});
+
+test('utility assemblies keep their wire seats, sleeve fit and triangle budgets',()=>{
+  const T=window.THREE;
+  for(const tier of ['low','high']){
+    const K={tier,D:{r:[],b:[],bounds:[-100,-100,100,100]},onFrame:()=>{}};
+    const ctx={window:{THREE:T,KRPG:{onBuilt:fn=>fn(K)}}};
+    const load=file=>vm.runInNewContext(fs.readFileSync(require.resolve('../'+file),'utf8'),ctx);
+    load('campus-props-kit.js');
+    const P=ctx.window.KaistProps,build=P.build,parts=[];
+    P.near=()=>({});P.solid=null;
+    P.build=fn=>{const mesh=build(fn);parts.push(mesh);return mesh;};
+    load('district-street-props.js');
+    for(const [i,mesh] of parts.slice(0,2).entries()){
+      const p=mesh.attributes.position;
+      assert(p.count/3<=(tier==='low'?[84,126]:[304,380])[i]);
+      for(const a of Object.values(mesh.attributes))assert(a.array.every(Number.isFinite));
+      const tips=new Set(),levels=new Map();
+      for(let j=0;j<p.count;j++){
+        const x=p.getX(j),y=p.getY(j),z=p.getZ(j);
+        if(Math.abs(y-9.51)<1e-6&&Math.abs(z)<1e-6&&Math.abs(Math.abs(x)-.8)<1e-6)tips.add(Math.sign(x));
+        if(y>.5&&y<1.36){
+          assert(Math.abs(Math.hypot(x,z)-(.197-.006*y))<1e-6);
+          if(z>.17)levels.set(y,(levels.get(y)||0)+1);
+        }
+      }
+      assert.equal(tips.size,2);
+      if(tier==='high')assert.equal(levels.size,6);
+    }
+  }
+});
