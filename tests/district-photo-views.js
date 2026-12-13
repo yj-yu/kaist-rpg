@@ -23,6 +23,10 @@ module.exports=async ({browser,base,out})=>{
       const k=__g;
       await k.ground.userData.ready;
       await document.fonts.ready;
+      // Request the optional wall scan before rendering the first camera.
+      // Its idle callback used to race the second (oblique) shot.
+      if(!await k.prepareMasonry())throw Error("Missing masonry");
+      if(k.tier!=="low" && !await k.districtPaneReady)throw Error("Missing pane swatches");
       if(k.tier!=="low" && !await k.districtSkyReady)throw Error("Sky texture missing");
       if(!k.districtPhotosReady)throw Error("Facade module missing");
       {
