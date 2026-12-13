@@ -66,7 +66,7 @@
       K.emit("petAdopt", { id: c.id, cat, name: ni, match });
       return { match, name };
     }
-    const homeOf = () => K.homeDinner?.home?.(S.id) || PLACE;
+    const homeOf = () => K.friendHome?.(S.id) || K.homeDinner?.home?.(S.id) || PLACE;
     const nearHome = () => { if (ANY) return true; const q = (K.transit?.places?.() || []).find(p => p.id === homeOf()), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const visitOpen = () => !!S.id && d() - S.visit >= 7 && (ANY || (h() >= 17 && h() < 21));
     function visit(toy) {

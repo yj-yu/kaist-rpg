@@ -99,7 +99,7 @@
       reg(); K.bag?.add?.("movecake", 1);
       K.life?.add?.("hunger", 50); K.life?.add?.("energy", -20); K.life?.add?.("social", 20);
       K.rpg?.addXP?.(40 + c.ok * 10, L("친구 이사 돕기", "Helped a friend move"));
-      S.helped[c.id] = d(); S.n++; S.last = { id: c.id, dest: c.dest, ok: c.ok, broke: c.broke, day: d() }; S.cur = null; S.next = d() + 8 + hash("nx" + d()) % 5; save();
+      S.helped[c.id] = d(); (S.homes = S.homes || {})[c.id] = c.dest; S.n++; S.last = { id: c.id, dest: c.dest, ok: c.ok, broke: c.broke, day: d() }; S.cur = null; S.next = d() + 8 + hash("nx" + d()) % 5; save();
       K.emit("moving", { id: c.id, dest: c.dest, ok: S.last.ok });
       return { ...r, end: S.last };
     }

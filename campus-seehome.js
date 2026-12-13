@@ -41,7 +41,7 @@
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0, h = () => K.clock?.hour ?? 12;
     const nm = id => K.specials?.info?.(id)?.name || id;
-    const hood = id => K.homeDinner?.home?.(id);
+    const hood = id => K.friendHome?.(id) || K.homeDinner?.home?.(id);
     const pname = id => K.transit?.nameOf?.(id) || id;
     const want = id => mix("seehome:" + id) % 3;
     const night = () => ANY || h() >= 21;

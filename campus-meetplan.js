@@ -29,7 +29,7 @@
     const pname = id => K.transit?.nameOf?.(id) || id;
     const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
     const wd = () => K.clock?.calendar?.weekday ?? (d() % 7);
-    const home = id => K.homeDinner?.home?.(id) || PLACES[mix("mh" + id) % PLACES.length];
+    const home = id => K.friendHome?.(id) || K.homeDinner?.home?.(id) || PLACES[mix("mh" + id) % PLACES.length];
     const pl = id => (K.transit?.places?.() || []).find(p => p.id === id);
     setTimeout(() => { try { K.transit?.load?.()?.catch?.(() => null); } catch (e) {} }, 4000);
     function travel(id, place) {

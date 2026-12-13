@@ -124,6 +124,8 @@
       const c = S.cur; if (!c) return null; const n = c.hoods.filter(x => c.seen[x]).length;
       return { later: !open_(), ic: "🏠", color: "#c49a6c", t: L(`${jo(nm(c.id), "과", "와")} 방 보러 가기 ${n}/3`, `Room hunting with ${nm(c.id)} ${n}/3`), m: n < 3 ? c.hoods.filter(x => !c.seen[x]).map(pname).join(", ") : L("어디를 권할지 고르기", "Pick one to recommend"), go: () => show() };
     });
+    // 친구가 지금 사는 동네: 이사를 도왔으면 그 동네, 같이 방을 골랐으면 그 동네, 아니면 본가(campus-homedinner.js)
+    K.friendHome = id => K.moving?.state?.homes?.[id] || S.moved[id] || K.homeDinner?.home?.(id) || null;
     K.roomHunt = { ask, arrive, inspect, recommend, best, open: () => show(), cur: () => S.cur, LISTING, get state() { return S; } };
   });
 })();
