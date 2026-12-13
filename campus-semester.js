@@ -97,6 +97,7 @@
     knit: { ev: "knitGift", pts: 15, ic: "🧣", n: ["손뜨개 목도리", "Hand-knit scarf"] },
     hotpot: { ev: "hotpot", pts: 10, ic: "🍲", n: ["기숙사 전골 모임", "Dorm hotpot night"] },
     sled: { ev: "sled", pts: 5, ic: "🛷", n: ["눈썰매장", "Sled hill"] },
+    shelfphoto: { ev: "shelfPhoto", pts: 2, ic: "🐾", n: ["진열장 맨 앞자리", "Front of the shelf"] },
     festposter: { ev: "festPoster", pts: 2, ic: "🎪", n: ["포스터 속 내 이름", "My name in the poster"] },
     tacoffee: { ev: "taCoffee", pts: 1, ic: "🎫", n: ["조교 선배의 커피", "The TA's coffee"] },
     pivot18: { ev: "pivot18", pts: 2, ic: "💡", n: ["열여덟 번째 피벗", "The eighteenth pivot"] },
