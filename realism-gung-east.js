@@ -145,8 +145,9 @@
   function sillApron(e, a, b, y, color) {
     const lip=u=>e.at(u,y-.032,.1), toe=u=>e.at(u,y-.08,.1), back=u=>e.at(u,y-.08,0);
     e.quad(a,b,y-.08,y-.032,.1,color,'paint');
-    e.c.face([back(a),back(b),toe(b),toe(a)],'#767570','paint');
-    for(const u of [a,b])e.c.face([back(u),toe(u),lip(u),e.at(u,y-.032,0)],color,'paint');
+    const side=e.c.sillReturn || e.c.face;
+    side([back(a),back(b),toe(b),toe(a)],'#767570','paint');
+    for(const u of [a,b])side([back(u),toe(u),lip(u),e.at(u,y-.032,0)],color,'paint');
   }
   function stripFloor(e, y0, S, o) {
     const pier = o.pier ?? .7, sill = o.sill ?? 1.0, win = o.win ?? 1.75;

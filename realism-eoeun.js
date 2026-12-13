@@ -372,8 +372,9 @@
     const P = (u, o) => e.at(u, y+h, o);
     e.c.face([P(u0, out), P(u1, out), P(u1, 0), P(u0, 0)], col, 'paint');
     // Estimated shadowed underside, visible to pedestrians below a sill.
-    if (ends) e.c.face([e.at(u0,y,0),e.at(u1,y,0),e.at(u1,y,out),e.at(u0,y,out)],'#797772','paint');
-    if (ends) for (const u of [u0, u1]) e.c.face([e.at(u, y, 0), e.at(u, y, out), e.at(u, y+h, out), e.at(u, y+h, 0)], col, 'paint');
+    const side=out<=.10 && h<=.08 ? e.c.sillReturn || e.c.face : e.c.face;
+    if (ends) side([e.at(u0,y,0),e.at(u1,y,0),e.at(u1,y,out),e.at(u0,y,out)],'#797772','paint');
+    if (ends) for (const u of [u0, u1]) side([e.at(u, y, 0), e.at(u, y, out), e.at(u, y+h, out), e.at(u, y+h, 0)], col, 'paint');
   }
   // 벽 구멍 하나에 창: 유리는 벽에서 depth만큼 들어가고 네 옆면(문설주, 인방, 창대 안쪽)을 세운다.
   function opening(e, u0, u1, y0, y1, o = {}) {

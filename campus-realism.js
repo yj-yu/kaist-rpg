@@ -95,11 +95,43 @@
   }
   // Keep a single indexed draw. Hidden buildings between visible ones stay
   // in the range, preserving order without copying or splitting the batch.
-  function trimShell(geometry,ranges,frustum) {
+  // Share all vertex attributes. Only sectors with tagged sill returns get
+  // a second, compact index run. Keep contiguous building spans for both.
+  function shellRanges(shell,ranges) {
+    const full=shell.idx.length;
+    if(!shell.returns?.length)return Infinity;
+    let skip=0;
+    for(const range of ranges){
+      range.farStart=shell.idx.length;
+      for(let i=range.start;i<range.end;){
+        const hidden=shell.returns[skip];
+        if(hidden && i===hidden[0]){
+          i=hidden[1];
+          skip++;
+        } else shell.idx.push(shell.idx[i++]);
+      }
+      range.farEnd=shell.idx.length;
+    }
+    return full;
+  }
+  function trimShell(geometry,ranges,frustum,eye,cutoff) {
     let left=0,right=ranges.length-1;
     while(left<=right && !frustum.intersectsBox(ranges[left].bounds))left++;
     if(left>right)return geometry.setDrawRange(0,0);
     while(right>left && !frustum.intersectsBox(ranges[right].bounds))right--;
+    if(ranges[left].farStart!==undefined){
+      // Local-space boxes include projecting geometry. Always draw the
+      // complete span if any potentially visible building is close.
+      let distant=true;
+      for(let i=left;i<=right;i++){
+        const bounds=ranges[i].bounds;
+        if(bounds.distanceToPoint(eye)<=cutoff && frustum.intersectsBox(bounds)){
+          distant=false;
+          break;
+        }
+      }
+      if(distant)return geometry.setDrawRange(ranges[left].farStart,ranges[right].farEnd-ranges[left].farStart);
+    }
     const start=ranges[left].start;
     geometry.setDrawRange(start,ranges[right].end-start);
   }
@@ -601,6 +633,11 @@
           registerTread({x:wx,z:wz,top:y,halfWidth,halfDepth,nx:front.nx,nz:front.nz});
         },
         face:draw,
+        sillReturn(points,tint,finish) {
+          const start=shell.idx.length;
+          draw(points,tint,finish);
+          if(shell.idx.length>start)(shell.returns ||= []).push([start,shell.idx.length]);
+        },
         pier(x,y,z,w,h,d,c,finish) {
           passages.get(b).piers.push({x,z,w,d});
           this.box(x,y,z,w,h,d,c,finish);
@@ -889,16 +926,26 @@
       // viewer. Check their existing bounds before submitting window instances.
       const frustum=new T.Frustum(),clip=new T.Matrix4();
       for(const [key,chunk] of groups) {
+        const ranges=chunk.ranges,fullCount=shellRanges(chunk.shell,ranges);
         const mesh=new T.Mesh(geometry(chunk.shell),solid);
-        const ranges=chunk.ranges;
+        const restore=()=>mesh.geometry.setDrawRange(0,fullCount);
+        restore();
+        const eye=new T.Vector3();
         mesh.onBeforeRender=(renderer,scene,camera)=>{
           clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
           frustum.setFromProjectionMatrix(clip);
-          trimShell(mesh.geometry,ranges,frustum);
+          let cutoff=Infinity;
+          if(fullCount!==Infinity && camera.isPerspectiveCamera){
+            eye.setFromMatrixPosition(camera.matrixWorld);
+            mesh.worldToLocal(eye);
+            // Keep a 10 cm return until it projects below roughly one pixel.
+            cutoff=Math.max(50,.05*renderer.domElement.height*camera.projectionMatrix.elements[5]);
+          }
+          trimShell(mesh.geometry,ranges,frustum,eye,cutoff);
           if(roofs)roofs.update(camera);
         };
         // Other cameras and shadow passes must see the original index range.
-        mesh.onAfterRender=()=>mesh.geometry.setDrawRange(0,Infinity);
+        mesh.onAfterRender=restore;
         mesh.name="campus-walls-"+key;mesh.receiveShadow=true;mesh.castShadow=K.renderer.shadowMap.enabled;meshes.push(mesh);
         if(chunk.shopGlass) {
           const glass=new T.Mesh(geometry(chunk.shopGlass),storefront);
