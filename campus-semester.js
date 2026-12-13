@@ -100,6 +100,7 @@
     memorialday: { ev: "memorialDay", pts: 1, ic: "🇰🇷", n: ["국경일과 현충일", "National days"] },
     lend: { ev: "lend", ok: e => e?.act === "lend", pts: 1, ic: "🤲", n: ["빌려주기", "Lending"] },
     routecontest: { ev: "routeContest", ok: e => e?.step === "result", pts: 3, ic: "🗺️", n: ["노선 공모전", "Route contest"] },
+    jangtae: { ev: "jangtae", pts: 2, ic: "🌲", n: ["장태산 숲", "Jangtaesan forest"] },
     skypark: { ev: "skyPark", pts: 2, ic: "🌃", n: ["하늘공원 야경", "Sky park night view"] },
     momgift: { ev: "momBirthday", ok: e => e?.score >= 2, pts: 2, ic: "🎂", n: ["엄마 생일", "Mom's birthday"] },
     interview: { ev: "interview", pts: 2, ic: "📰", n: ["학보 인터뷰", "Newspaper interview"] },

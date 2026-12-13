@@ -8,7 +8,7 @@
   const K = window.KRPG; if (!K || /[?&]todaypick=0\b/.test(location.search)) return;
   const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   const P = a => Array.isArray(a) ? L(a[0], a[1]) : String(a);
-  const SOCIAL = new Set(["skypark", "rootpark", "karaoke", "dice", "booth", "fountain", "zerofest", "homedinner", "kimjang", "sundayfc", "seasonwalk", "flea", "uam", "storytime", "undermall", "heritage", "bowling", "camping", "zooday", "climbing", "sciencemuseum", "teahouse", "bathhouse", "badminton", "picnic", "billiards", "comiccafe", "citytour"]);
+  const SOCIAL = new Set(["jangtae", "skypark", "rootpark", "karaoke", "dice", "booth", "fountain", "zerofest", "homedinner", "kimjang", "sundayfc", "seasonwalk", "flea", "uam", "storytime", "undermall", "heritage", "bowling", "camping", "zooday", "climbing", "sciencemuseum", "teahouse", "bathhouse", "badminton", "picnic", "billiards", "comiccafe", "citytour"]);
   const JOB = new Set(["bakeryJob", "intern", "robo", "nightstore", "dogwalk"]);
   const FOOD = new Set(["picnic", "hotpot", "gukbap", "bakery", "homedinner", "kimjang", "taste"]), PAID = new Set(["taste", "gukbap", "movie", "pottery", "football", "skating", "bowling", "camping", "zooday", "climbing", "teahouse", "bathhouse", "clawgame", "badminton", "billiards", "comiccafe", "citytour", "picnic"]), LIMITED = new Set(["scifest", "zerofest", "homedinner", "breadfest"]);
   const mix = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return (h ^ (h >>> 15)) >>> 0; };
