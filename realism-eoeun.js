@@ -1564,14 +1564,22 @@
           e.quad(...span(u-.152,u+.152),1.94,1.971,.043,'#51434c','paint');
           // Estimate the cup rim, tapered sleeve and ice in the existing
           // four cards. Leave the surrounding glazing and print size intact.
-          const mark=(points,col)=>c.face(points.map(([x,y])=>e.at(U(u+x),y,.042)),col,'paint');
+          // Share the near-detail index range with sill returns. The
+          // silhouettes and menu frames remain in the distant mesh.
+          const mark=(points,col,d=.042)=>(c.sillReturn||c.face)(points.map(([x,y])=>e.at(U(u+x),y,d)),col,'paint');
+          const line=(l,r,b,t,col,d)=>mark([[l,b],[r,b],[r,t],[l,t]],col,d);
           mark([[-.11,1.72],[.11,1.72],[.119,1.84],[-.119,1.84]],
             ['#b79170','#906345','#af896c','#96845a'][j]);
           const top=[1.93,1.884,1.92,1.898][j];
-          e.quad(...span(u-.11,u+.11),top-.024,top,.042,'#dfcab3','paint');
-          e.quad(...span(u-.092,u+.092),1.575,1.608,.042,'#413638','paint');
-          e.quad(...span(u-.061,u-.038),1.654,1.899,.044,'#dfbca2','paint');
-          e.quad(...span(u-.136,u+.113),1.433,1.453,.045,'#695b62','paint');
+          line(-.11,.11,top-.024,top,'#dfcab3');
+          line(-.092,.092,1.575,1.608,'#413638');
+          line(-.061,-.038,1.654,1.899,'#dfbca2',.044);
+          line(-.136,.113,1.433,1.453,'#695b62',.045);
+          // Fold the top edge of the card into the existing metal clip.
+          for(const h of [1.329,2.251]){
+            const lip=(x,d)=>e.at(U(u+x),h,d);
+            c.face([lip(-.308,.015),lip(.308,.015),lip(.308,.046),lip(-.308,.046)],'#847782','metal');
+          }
         }
         // Retain the surveyed widths and existing panel joints. Infer the
         // mounting rails and metal jambs on the two piers.
@@ -1697,6 +1705,14 @@
         for(const [h,drop] of [[5.2,.68],[5.34,.74],[6.87,1.09]]){
           const wire=(j,d)=>e.at(U(.32+j*.78),foot+h+d+1.15*(j/10)-drop*(j/5)*(2-j/5),1.94*(1-(j/10)**4));
           for(let j=0;j<10;j++)e.c.face([wire(j,0),wire(j+1,0),wire(j+1,.026),wire(j,.026)],'#303033','paint');
+        }
+        // Infer narrow rolled rims and a central seam on each cylinder
+        // from the existing octagonal equipment. Keep the same pole base.
+        for(const dx of [-.58,.63]){
+          const ring=(j,y)=>e.at(pole+dx+.322*Math.cos(j*Math.PI/4),foot+y,1.94+.322*Math.sin(j*Math.PI/4));
+          for(const h of [6.46,7.18])for(let j=0;j<8;j++)
+            e.c.face([ring(j,h),ring(j+1,h),ring(j+1,h+.046),ring(j,h+.046)],'#525354','metal');
+          e.quad(pole+dx-.029,pole+dx+.029,foot+6.506,foot+7.18,2.252,'#73777a','metal');
         }
         // Recess the gate and side walls under the continuous shop fascia.
         const A=.04,B=2.72,H=3.3,D=-3.7,P=(u,y,d)=>e.at(U(u),y,d);
