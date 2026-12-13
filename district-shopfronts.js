@@ -39,61 +39,63 @@ window.KRPG.onBuilt(K => {
   const bikeGeo = P.build(add => {
     // Close the tyre at ground level. Spend fewer segments on its
     // cross section so the side fairings still fit this instance batch.
-    for (const z of [-.62, .62]) add(new T.TorusGeometry(.22, .07, 4, seg).rotateY(Math.PI / 2).translate(0, .29, z), "#1e2022");
+    for (const z of [-.62, .62]) add(new T.TorusGeometry(.22, .07, 4, seg).rotateY(Math.PI / 2).translate(0, .29, z), "#1e2022",2);
     // Estimated step-through scooter outline, in longitudinal metres
     // and height above the pavement. The shared extrusion runs across x.
     function shell(points,w,tint){
       const shape=new T.Shape(points.map(([z,y])=>new T.Vector2(-z,y)));
       const geo=new T.ExtrudeGeometry(shape,{depth:w,bevelEnabled:false});
-      add(geo.translate(0,0,-w/2).rotateY(Math.PI/2),tint);
+      add(geo.translate(0,0,-w/2).rotateY(Math.PI/2),tint,4);
     }
     shell([[-.7,.61],[-.47,.36],[-.26,.29],[.29,.29],[.43,.43],[.36,.47],
       [.24,.39],[-.06,.39],[-.16,.625],[-.41,.68]],.31,"#505960");
     shell([[-.51,.66],[-.47,.74],[-.29,.76],[.055,.72],[.09,.64],[-.14,.606]],.34,"#2a292a");
     shell([[.23,.38],[.45,.93],[.55,.92],[.62,.72],[.41,.515],[.34,.38]],.29,"#838c91");
-    P.box(add,.4,.045,.49,0,.729,-.45,"#46494a");
-    P.bar(add, [0, .9, .5], [0, 1.05, .55], .025, "#2a2c2e");
-    P.bar(add, [-.3, 1.05, .55], [.3, 1.05, .55], .02, "#2a2c2e");
+    P.box(add,.4,.045,.49,0,.729,-.45,"#46494a",2);
+    P.bar(add, [0, .9, .5], [0, 1.05, .55], .025, "#2a2c2e",6,1);
+    P.bar(add, [-.3, 1.05, .55], [.3, 1.05, .55], .02, "#2a2c2e",6,1);
     if(!low){
       for(const z of [-.62,.62]){
-        add(new T.CylinderGeometry(.145,.145,.093,10).rotateZ(Math.PI/2).translate(0,.29,z),"#828987");
+        add(new T.CylinderGeometry(.145,.145,.093,10).rotateZ(Math.PI/2).translate(0,.29,z),"#828987",1);
         for(const side of [-1,1]){
-          P.bar(add,[side*.082,.29,z],[side*.082,.65,z*.72],.03,"#373c41",5);
-          add(new T.CircleGeometry(.066,8).rotateY(side*Math.PI/2).translate(side*.05,.29,z),"#373b40");
+          P.bar(add,[side*.082,.29,z],[side*.082,.65,z*.72],.03,"#373c41",5,1);
+          add(new T.CircleGeometry(.066,8).rotateY(side*Math.PI/2).translate(side*.05,.29,z),"#373b40",1);
         }
       }
       // Side panels, reflectors, fender and stand. Keep all rigid
       // additions within the existing wheel and handlebar envelope.
       shell([[.415,.53],[.56,.61],[.71,.603],[.836,.535],[.736,.627],[.558,.646]],.184,"#616970");
-      P.bar(add,[-.11,.34,-.17],[-.235,.016,-.26],.016,"#393535",4);
-      P.box(add,.078,.03,.106,-.235,.015,-.26,"#36383a");
+      P.bar(add,[-.11,.34,-.17],[-.235,.016,-.26],.016,"#393535",4,1);
+      P.box(add,.078,.03,.106,-.235,.015,-.26,"#36383a",1);
       for(const s of [-1,1]){
-        add(new T.BoxGeometry(.018,.108,.423).rotateX(-.14).translate(s*.157,.526,-.331),"#949995");
+        add(new T.BoxGeometry(.018,.108,.423).rotateX(-.14).translate(s*.157,.526,-.331),"#949995",1);
         P.box(add,.018,.063,.395,s*.232,.92,-.45,"#e5dfc9");
         P.box(add,.019,.043,.078,s*.233,.92,-.604,"#b33732");
         P.box(add,.022,.083,.046,s*.233,1.116,-.44,"#393d40");
-        P.bar(add,[s*.22,1.04,.55],[s*.245,1.25,.58],.014,"#515656",4);
-        add(new T.SphereGeometry(.061,6,3).scale(1.04,.82,.41).translate(s*.245,1.25,.58),"#9daeb2");
+        P.bar(add,[s*.22,1.04,.55],[s*.245,1.25,.58],.014,"#515656",4,1);
+        add(new T.SphereGeometry(.061,6,3).scale(1.04,.82,.41).translate(s*.245,1.25,.58),"#9daeb2",3);
         P.box(add,.052,.042,.04,s*.16,.84,.56,"#de9130");
       }
-      P.box(add,.19,.11,.069,0,.87,.573,"#ece3c6");
+      P.box(add,.19,.11,.069,0,.87,.573,"#ece3c6",3);
       P.box(add,.34,.06,.024,0,.85,-.68,"#b63c32");
       P.box(add,.15,.054,.025,0,1.04,-.68,"#494949");
     }
-    P.box(add, .46, .4, .44, 0, .95, -.45, "#ffffff");
-    P.box(add, .48, .04, .46, 0, 1.17, -.45, "#2a2c2e");
+    P.box(add, .46, .4, .44, 0, .95, -.45, "#ffffff",4);
+    P.box(add, .48, .04, .46, 0, 1.17, -.45, "#2a2c2e",2);
   });
   // 플라스틱 탁자와 둥근 의자
   const tableGeo = P.build(add => {
-    P.box(add, .8, .04, .8, 0, .7, 0, "#e9e9e4");
-    for (const [x, z] of [[-.34, -.34], [.34, -.34], [-.34, .34], [.34, .34]]) P.bar(add, [x, 0, z], [x * .9, .7, z * .9], .025, "#e9e9e4", 5);
+    P.box(add, .8, .04, .8, 0, .7, 0, "#e9e9e4",4);
+    for (const [x, z] of [[-.34, -.34], [.34, -.34], [-.34, .34], [.34, .34]]) P.bar(add, [x, 0, z], [x * .9, .7, z * .9], .025, "#e9e9e4", 5,1);
     [[0, -.75, "#d8343c"], [0, .75, "#2f6fc0"], [-.75, 0, "#d8343c"], [.75, 0, "#2f6fc0"]].forEach(([x, z, c]) => {
-      add(new T.CylinderGeometry(.17, .2, .42, seg).translate(x, .21, z), c);
+      add(new T.CylinderGeometry(.17, .2, .42, seg).translate(x, .21, z), c,4);
     });
     P.box(add, .1, .2, .1, .15, .82, .1, "#3d8a3a"); P.box(add, .1, .2, .1, -.1, .82, -.12, "#3d8a3a");
   });
-  const nb = bikes.length ? P.near(K, bikeGeo, bikes, { name: "district-delivery-bikes", range: 140, lowRange: 80 }) : null;
-  const nt = tables.length ? P.near(K, tableGeo, tables, { name: "district-street-tables", range: 120, lowRange: 70 }) : null;
+  const nb = bikes.length ? P.near(K, bikeGeo, bikes, { name: "district-delivery-bikes", range: 140, lowRange: 80,
+    material:low?null:P.surfaceTintMaterial(T) }) : null;
+  const nt = tables.length ? P.near(K, tableGeo, tables, { name: "district-street-tables", range: 120, lowRange: 70,
+    material:low?null:P.surfaceMaterial(T) }) : null;
   if (nt) K.onFrame(() => { const h = K.clock ? K.clock.hour : 12; nt.mesh.visible = h >= 18 || h < 1; });
   K.districtShopfronts = { bikes, tables };
 });
