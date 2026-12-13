@@ -74,9 +74,9 @@
       if (!openNow() || !near()) { parts.push(el("p", null, L(`${pname()} 볼링장에서 12~24시에 열어요.`, `Open this at the bowling alley in ${pname()}, 12:00-24:00.`))); return frame(parts); }
       if (!friends().length) { parts.push(el("p", null, L("같이 칠 친구가 아직 없어요.", "No one to bowl with yet."))); return frame(parts); }
       if (picks.length === 0 && aimSel == null) {
-        parts.push(el("p", null, L(`한 게임 ${FEE.toLocaleString()}원(신발 포함). 같이 칠 친구를 셋까지 골라요. 앞 레인 공을 잘 보면 길이 보여요.`, `${FEE.toLocaleString()} won a game, shoes included. Pick up to three friends. Watch the next lane and you'll read the oil.`)));
+        parts.push(el("p", null, L(`한 게임 ${FEE.toLocaleString()}원(신발 포함). 같이 칠 친구를 셋까지 골라요. 앞 레인 공을 잘 보면 길이 보여요.`, `${FEE.toLocaleString()} won a game, shoes included. Pick up to three friends. Watch the next lane and you'll read the oil.`)), el("p", "sub", L("★은 친구 볼링 솜씨(날마다 조금씩 달라요).", "★ shows a friend's bowling skill (varies a bit day to day).")));
         const fb = wrap();
-        for (const id of friends().slice(0, 8)) { const on = sel.includes(id); const b = btn(`${on ? "✅ " : ""}${emo(id)} ${nm(id)}`, () => { sel = on ? sel.filter(x => x !== id) : sel.length < 3 ? [...sel, id] : sel; open(); }); b.dataset.mate = id; fb.append(b); }
+        for (const id of friends().slice(0, 8)) { const on = sel.includes(id); const stars = "★".repeat(1 + Math.floor((mix("bowlskill:" + id) % 35) / 12)); const b = btn(`${on ? "✅ " : ""}${emo(id)} ${nm(id)} ${stars}`, () => { sel = on ? sel.filter(x => x !== id) : sel.length < 3 ? [...sel, id] : sel; open(); }); b.dataset.mate = id; fb.append(b); }
         parts.push(fb);
         if (!sel.length) return frame(parts);
       }
