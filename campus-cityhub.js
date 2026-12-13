@@ -1,7 +1,8 @@
 /* campus-cityhub.js: 🚏 시내 놀거리 앱. 휴대폰(I)에서 시내 활동을 한눈에: 어디서, 몇 시에, 지금 열렸는지, 오늘 했는지.
    - 그 동네 260m 안이면 '열기'(그 활동 창), 아니면 '🚌 버스'(노선 창). 지금 열린 것을 위로 올린다.
    - 활동: 노래방, 빵집, 빵집 알바, 보문산, 플리마켓, 야구, 유성 장날, 원도심 야시장, 국밥집 이야기, 옛 필름 이야기(시작한 뒤).
-   새 메시 없음. API: KRPG.cityHub = {open(), list()}  끄기 ?cityhub=0 */
+   - 위쪽 칸: 전체 / 지금 할 수 있는 것만, 동네 고르기(가까운 동네 순). 같은 줄 안에서는 가까운 동네가 먼저.
+   새 메시 없음. API: KRPG.cityHub = {open(), list(), filter(only, hood)}  끄기 ?cityhub=0 */
 (() => {
   "use strict";
   const K = window.KRPG; if (!K || /[?&]cityhub=0\b/.test(location.search)) return;
@@ -90,11 +91,23 @@
     ].filter(a => a[8]);
     const near = id => { const q = (K.transit?.places?.() || []).find(p => p.id === id), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const list = () => ACTS().map(a => ({ id: a[0], open: !!a[5](), done: !!a[6](), near: near(a[3]), ic: a[1], n: a[2], place: a[3], hours: a[4], go: a[7] }));
-    let dialog = null;
+    let dialog = null, only = "all", hood = "";
+    const dist = id => { const q = (K.transit?.places?.() || []).find(p => p.id === id), p = K.player?.pos; return q && p ? Math.hypot(q.x - p.x, q.z - p.z) : 1e9; };
     function open() {
       if (!dialog) { dialog = el("dialog", "album"); dialog.id = "cityhub"; document.body.append(dialog); }
-      const acts = ACTS().map(a => ({ a, open: !!a[5](), done: !!a[6]() })).sort((x, y) => (y.open && !y.done) - (x.open && !x.done));
+      const all = ACTS().map(a => ({ a, open: !!a[5](), done: !!a[6](), far: dist(a[3]) }));
+      // 지금 할 수 있는 것 먼저, 그 안에선 가까운 동네 먼저
+      const acts = all.filter(x => (only !== "open" || (x.open && !x.done)) && (!hood || x.a[3] === hood)).sort((x, y) => ((y.open && !y.done) - (x.open && !x.done)) || (x.far - y.far));
       const parts = [el("h2", null, L("🚏 시내 놀거리", "🚏 City Fun")), el("p", "sub", L(`지금 ${Math.floor(h())}시. 열린 곳이 위에 있어요.`, `It's ${Math.floor(h())}:00. Open places are listed first.`))];
+      const fr = el("div"); fr.id = "cityhub-filter"; fr.style.cssText = "display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:4px 0 8px";
+      const chip = (key, t) => { const b = btn((only === key ? "● " : "") + t, () => { only = key; open(); }); b.dataset.only = key; return b; };
+      fr.append(chip("all", L("전체", "All")), chip("open", L("🟢 지금 할 수 있는 것", "🟢 Doable now")));
+      const sel = el("select"); sel.id = "cityhub-hood"; sel.style.cssText = "background:#1c2340;color:#eef2ff;border:1px solid #3a4470;border-radius:6px;padding:3px";
+      const hoods = [...new Set(all.map(x => x.a[3]))].sort((a, b) => dist(a) - dist(b));
+      [["", L("📍 모든 동네", "📍 All neighborhoods")], ...hoods.map(id => [id, `${K.transit?.nameOf?.(id) || id} (${all.filter(x => x.a[3] === id).length})`])].forEach(([v, t]) => { const o = el("option", null, t); o.value = v; if (v === hood) o.selected = true; sel.append(o); });
+      sel.onchange = () => { hood = sel.value; open(); };
+      fr.append(sel); parts.push(fr);
+      if (!acts.length) parts.push(el("p", "sub", L("조건에 맞는 놀거리가 지금은 없어요.", "Nothing matches right now.")));
       if (K.parents?.state?.cur) parts.push(el("p", "sub", L("👪 부모님이 대전에 와 계세요. 대전역 동네에서 만나요.", "👪 Your parents are in Daejeon. Meet them around the station.")));
       if (K.citizen) { const n = K.citizen.stories().length; parts.push(el("p", "sub", K.citizen.state.done ? L("🏙️ 명예 대전 시민", "🏙️ Honorary Daejeon citizen") : L(`🏙️ 시내 이야기 ${n}/4 끝냄. 넷이면 대전역에서 잔치가 열려요.`, `🏙️ City stories ${n}/4 done. At four, the station throws you a party.`))); }
       for (const { a, open: on, done } of acts) {
@@ -106,6 +119,6 @@
       const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
       dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
     }
-    K.cityHub = { open, list };
+    K.cityHub = { open, list, filter(o, h) { only = o || "all"; hood = h || ""; } };
   });
 })();
