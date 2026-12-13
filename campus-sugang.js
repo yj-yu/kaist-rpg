@@ -30,7 +30,7 @@
     const isOpen = () => ANY || (d() % 28 >= 26);
     const nm = id => K.specials?.info?.(id)?.name || id;
     const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
-    const fresh = () => { if (S.sem !== sem()) { S = { ...S, sem: sem(), basket: [], got: [], want: null, mate: null, done: false, t: {} }; save(); } };
+    const fresh = () => { if (S.sem !== sem()) { const prev = S.done ? { sem: S.sem, got: S.got.slice(), want: S.want, mate: S.mate } : S.prev || null; S = { ...S, sem: sem(), basket: [], got: [], want: null, mate: null, done: false, t: {}, prev }; save(); } }; // 지난 학기 결과(prev)는 첫 수업(campus-firstclass.js)이 쓴다
     // 이번 학기 과목 여섯(인기 둘, 보통 둘, 여유 둘)과 친구가 같이 듣자는 과목
     function offer() {
       fresh();
