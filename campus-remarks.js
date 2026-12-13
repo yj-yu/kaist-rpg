@@ -191,3 +191,9 @@
     id => { const g = K.sugang?.state; if (!g?.done || g.mate !== id || !g.want || day() % 28 < 26) return null; const c = K.sugang.COURSES[g.want]; return g.got.includes(g.want) ? L(`${c[1][0]} 첫 수업 앞자리 맡을게. 늦지 마.`, `I'll grab front seats for ${c[1][1]}. Don't be late.`) : L(`${c[1][0]} 정정 기간에 자리 나면 바로 알려 줄게.`, `If a seat opens in ${c[1][1]} during add/drop, I'll tell you right away.`); }
   );
 })(window.KRPG);
+// 시험날 아침 깨워 준 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const w = K.wakeCall?.state?.last; if (!w || w.id !== id || day() - w.day > 4) return null; return w.ok ? L("그날 네 전화 아니었으면 시험 통째로 날렸어. 다음 시험도 부탁해도 돼?", "Without your call that morning I'd have missed the whole exam. Can I ask again next time?") : w.late ? L("시험장까지 뛰어서 숨 넘어가는 줄. 그래도 깨워 줘서 고마워.", "I sprinted all the way to the exam. Still, thanks for waking me.") : L("나 그날 지각했잖아… 다음엔 알람 세 개 맞출게.", "I was late that day… three alarms next time.") }
+  );
+})(window.KRPG);
