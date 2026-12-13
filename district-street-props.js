@@ -173,7 +173,20 @@ window.KRPG.onBuilt(K => {
       };
       const mark=(w,h,x,v,d,color)=>mount(new T.PlaneGeometry(w,h).translate(x,v,d),color);
       mount(new T.BoxGeometry(.50,.9,.025),"#ffffff");
+      if(!low){
+        // Estimated inset rebate, narrow cap and scuffed kick strip.
+        // All layers follow the leaf, with the original hinge untouched.
+        mark(.437,.632,0,.02,.0138,"#423d37");
+        mark(.414,.019,0,.325,.0162,"#bcb09c");
+        mark(.475,.046,0,-.415,.0157,"#403f3b");
+        mark(.45,.008,0,-.392,.0168,"#b1a694");
+      }
       mark(.406,.59,0,.026,.0155,"#eee6d3");
+      if(!low){
+        mark(.348,.008,0,.16,.018,"#aa835d");
+        mark(.34,.039,0,-.211,.018,"#974e39");
+        for(const x of [-.159,.159])mark(.026,.026,x,.258,.018,"#bf9966");
+      }
       mark(.29,.052,0,.223,.018,"#504941");
       for(let i=0;i<3;i++){
         mark(.22-i*.023,.026,-.048,.092-i*.11,.018,"#64594e");
