@@ -57,7 +57,8 @@ module.exports=async({browser,base})=>{
   assert.deepEqual(high.materials[0].profile,{
     brick:[.92,0],stone:[.82,0],stucco:[.87,0],coatedMetal:[.48,.34],
     aluminumFrame:[.43,.28],garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0],
-    relief:{brick:.42,stone:.28,stucco:.10,metal:.055,timber:.16}
+    relief:{brick:.42,stone:.28,stucco:.10,metal:.055,timber:.16},
+    glazingWeather:{edge:.11,foot:.07,storefront:.025,max:.18,roughnessGain:.70}
   });
   for(const tile of [17,22,26,36,40,41,43,52,53])
     assert(high.tiles.includes(tile),JSON.stringify({tile,tiles:high.tiles}));
