@@ -35,6 +35,7 @@
       ["recipe", "📓", ["반찬가게 공책", "The side-dish notebook"], "junggu-south", null, () => !!K.recipeBook?.state?.ch, () => K.recipeBook?.open?.()],
       ["auction", "🍎", ["새벽 경매", "The dawn auction"], "noeun", null, () => !!K.auction?.state?.ch, () => K.auction?.open?.()],
       ["cellist", "🎻", ["지하철 첼로 그 사람", "The subway cellist"], null, ["도시철도 안", "On the subway"], () => (K.cellist?.state?.step || 0) > 0, () => K.cellist?.open?.()],
+      ["lastroute", "📮", ["집배원의 마지막 달", "The mail carrier's last month"], "yuseong-center", null, () => (K.lastRoute?.state?.step || 0) > 0, () => K.lastRoute?.open?.()],
       ["pingclub", "🏓", ["송촌 탁구 할머니", "The Songchon table tennis grandma"], "daedeok-songchon", null, () => (K.pingClub?.state?.step || 0) > 0, () => K.pingClub?.open?.()],
       ["oldradio", "📻", ["박사님의 라디오", "Dr. Jeong's radio"], "gwanpyeong-jeonmin", null, () => (K.oldRadio?.state?.step || 0) > 0, () => K.oldRadio?.open?.()],
       ["tramwork", "🚧", ["공사장 옆 떡집", "The rice cake shop by the construction"], "doan-gwanjeo", null, () => (K.tramwork?.state?.step || 0) > 0, () => K.tramwork?.open?.()],
