@@ -1269,7 +1269,8 @@ window.KaistDistrictBuildings = function(K) {
     const cellH=32;
     for(let n=0;n<signs.length;){
       const page=document.createElement("canvas");page.width=page.height=1024;
-      const ctx=page.getContext("2d"),pos=[],uv=[],indices=[];
+      const ctx=page.getContext("2d"),pos=[],uv=[],indices=[],signRanges=[];
+      const signPoint=new T.Vector3();
       ctx.font='600 23px "Malgun Gothic",sans-serif';ctx.textAlign="center";ctx.textBaseline="middle";
       let left=0,top=0,shells=0;
       for(;n<signs.length;n++){
@@ -1285,6 +1286,7 @@ window.KaistDistrictBuildings = function(K) {
             ctx.fillText(char,cursor+width/2,top+cellH/2);cursor+=width;
           });
         }else ctx.fillText(s.text,left+cellW/2,top+cellH/2,cellW-9);
+        const rangeStart=indices.length,vertexStart=pos.length/3;
         const [x,y,z]=s.where,a=s.w/2,b=s.h/2,offset=(s.halfDepth??0)+.007;
         for(const dir of s.both?[1,-1]:[1]){
           const i=pos.length/3;
@@ -1296,7 +1298,7 @@ window.KaistDistrictBuildings = function(K) {
         }
         // Give opaque boards a shallow back and four returns. All pieces
         // remain in this atlas page and draw call; letter-only signs stay flat.
-        if(!s.inkOnly){
+        if(K.tier!=="low"&&!s.inkOnly){
           const front=offset,back=s.both?-offset:offset-.032;
           const at=(u,v,d)=>[x+s.tx*u*a+s.tz*d,y+b*v,z+s.tz*u*a-s.tx*d];
           const u0=(left+3)/page.width,v0=1-(top+3)/page.height;
@@ -1314,6 +1316,10 @@ window.KaistDistrictBuildings = function(K) {
           emit([at(-1,-1,back),at(1,-1,back),at(1,-1,front),at(-1,-1,front)]);
           shells++;
         }
+        const box=new T.Box3();
+        for(let i=vertexStart*3;i<pos.length;i+=3)
+          box.expandByPoint(signPoint.set(pos[i],pos[i+1],pos[i+2]));
+        signRanges.push({start:rangeStart,end:indices.length,box:box.expandByScalar(.025)});
         left+=cellW;
       }
       const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(indices);
@@ -1321,13 +1327,40 @@ window.KaistDistrictBuildings = function(K) {
       const params={map:tex,alphaTest:.32};
       const mesh=new T.Mesh(g,K.signMaterial?K.signMaterial(params):new T.MeshBasicMaterial(params));
       mesh.userData.signShells=shells;
-      mesh.name="district-signs";clipStreetRuns(mesh,8);meshes.push(mesh);
+      mesh.name="district-signs";clipSignRuns(mesh,signRanges);meshes.push(mesh);
     }
   }
   // Sphere culling is loose for long, nearly flat street blocks. Store
   // contiguous runs once, then clip invisible ends of a draw without
   // reordering triangles, rebuilding buffers or changing the shadow pass.
   const clip=new T.Matrix4(),frustum=new T.Frustum();
+  function clipSignRuns(mesh,ranges){
+    const g=mesh.geometry,blockSize=16,blocks=[];
+    for(let first=0;first<ranges.length;first+=blockSize){
+      const box=new T.Box3();
+      for(let i=first;i<Math.min(ranges.length,first+blockSize);i++)box.union(ranges[i].box);
+      blocks.push(box);
+    }
+    function firstVisible(from,stop,dir){
+      for(let block=from;block!==stop;block+=dir){
+        if(!frustum.intersectsBox(blocks[block]))continue;
+        const lo=block*blockSize,hi=Math.min(ranges.length,lo+blockSize);
+        for(let i=dir>0?lo:hi-1;i>=lo&&i<hi;i+=dir)
+          if(frustum.intersectsBox(ranges[i].box))return i;
+      }
+      return -1;
+    }
+    mesh.userData.signRanges=ranges.map(r=>[r.start,r.end]);
+    mesh.onBeforeRender=(_renderer,_scene,camera)=>{
+      clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
+      frustum.setFromProjectionMatrix(clip);
+      const first=firstVisible(0,blocks.length,1);
+      if(first<0){g.setDrawRange(0,0);return;}
+      const last=firstVisible(blocks.length-1,Math.floor(first/blockSize)-1,-1);
+      g.setDrawRange(ranges[first].start,ranges[last].end-ranges[first].start);
+    };
+    mesh.onAfterRender=()=>g.setDrawRange(0,Infinity);
+  }
   function clipStreetRuns(mesh,triangles){
     const g=mesh.geometry,p=g.attributes.position,idx=g.index.array;
     if(!idx.length)return;
