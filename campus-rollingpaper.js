@@ -17,6 +17,7 @@
     football: ["서포터석에서 목 쉬도록 소리 지른 거 평생 기억할 듯.", "I'll remember yelling ourselves hoarse in the supporters' end forever."],
     barefoot: ["황톳길 맨발로 걸은 날, 발바닥보다 마음이 더 개운했어.", "That barefoot day on the clay trail cleared my head more than my feet."],
     friendday: ["우리 기념일 챙겨 준 거, 나 진짜 감동했어.", "I was so touched you remembered our anniversary."],
+    pivot18: ["열여덟 번째는 네 이름이 명함에 있어서 안 바꿨어. 다음 것도 같이.", "I didn't pivot the eighteenth because your name was on the card. The next one too, together."],
     bigfish: ["갑천에서 같이 소리 지른 거 아직도 생각나. 다음 큰 놈도 같이.", "I still think about us yelling at the Gapcheon. The next big one, together too."],
     blend: ["원두 고를 때마다 네 블렌드부터 챙겨. 다음 학기에도 마셔 줘.", "Whenever I pick beans, your blend comes first. Keep drinking it next semester."],
     thirdstep: ["노천극장 세 번째 계단, 거기 앉아 있으면 노래가 더 잘 나와.", "When you're on the third step of the amphitheater, I sing better."],

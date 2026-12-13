@@ -30,6 +30,7 @@
     invite: ["📨", ["먼저 놀자고 연락해 줘서 늘 고마워.", "Thanks for always being the one to reach out first."]],
     diary: ["📔", ["교환일기에 네가 쓴 글, 몇 번이나 다시 읽었어.", "I reread what you wrote in our exchange diary so many times."]],
     pottery: ["🏺", ["공방에서 만든 컵, 아직 매일 써.", "I still use the cup we made at the studio every day."]],
+    pivot18: ["💡", ["발표회 날 심사위원 질문을 네가 다 받아 줬지. 그 명함, 아직 지갑에 있어.", "On pitch day you took every judge question. That card is still in my wallet."]],
     bigfish: ["🐟", ["갑천 둑에서 네가 \"지금 채요!\" 하던 목소리, 아직 귀에 남아 있어.", "Your \"Strike now!\" on the Gapcheon bank still rings in my ears."]],
     blend: ["☕", ["네가 고른 맛으로 섞은 원두, 우리 카페 메뉴에도 몰래 올렸어.", "I secretly put the blend you picked on our cafe menu too."]],
     thirdstep: ["🎸", ["그날 계단에서 들은 노래, 아직도 혼자 흥얼거려.", "I still hum the song we heard on the steps that night."]],
