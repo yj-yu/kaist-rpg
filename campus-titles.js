@@ -142,6 +142,7 @@
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
     ["ledger", "u", ["알뜰 대학생", "Thrifty Student"], ["가계부 예산을 네 주 잇달아 지키기", "Stay under your weekly budget four weeks in a row"], "ledgerStreak", 4],
+    ["balance", "u", ["단톡방 대통합", "Group Chat Unifier"], ["밸런스 게임에서 친구들과 다 같은 쪽을 세 번 고르기", "Agree with everyone in the balance game three times"], "balUnan", 3],
     ["summernight", "u", ["씨 뱉기 왕", "Seed-Spitting Champion"], ["열대야 옥상에서 친구 둘보다 수박 씨 멀리 뱉기", "Out-spit two friends on a tropical-night rooftop"], "seedKing", 1],
     ["lostcard", "u", ["되짚기 탐정", "Retrace Detective"], ["잃어버린 학생증을 첫 번째로 물어본 곳에서 찾기", "Find your lost student ID at the first place you ask"], "cardFirst", 1],
     ["picnic", "u", ["입맛 기억 장인", "Taste Memory Master"], ["도시락 소풍에서 9점 넘기기", "Score over 9 on a lunchbox picnic"], "picnicBest", 10],
@@ -453,6 +454,7 @@
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
     K.on("ledgerWeek", e => setMax("ledgerStreak", e?.best || 0));
+    K.on("balance", e => { if (e?.unanimous) bump("balUnan"); });
     K.on("summerNight", e => { if (e?.kind === "seed" && e.win) bump("seedKing"); });
     K.on("lostCard", e => { if (e?.step === "found" && e.tries === 1) bump("cardFirst"); });
     K.on("picnic", e => setMax("picnicBest", e?.best || 0));
