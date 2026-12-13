@@ -20,6 +20,7 @@
     ["chores", ["chores"], () => true, ["룸메이트랑 방 청소 나눠서 했어", "Split the room cleaning with my roommate"], ["\"집에선 안 하던 걸. 룸메이트한테 잘해.\"", "\"You never did that at home. Be nice to your roommate.\""]],
     ["sibling", ["siblingVisit"], e => !e?.missed, ["지우 데리고 대전 구경시켜 줬어", "Showed Jiwoo around Daejeon"], ["\"걔가 집에 와서 하루 종일 네 얘기만 하더라.\"", "\"Jiwoo came home and talked about you all day.\""]],
     ["tutor", ["siblingTutor"], e => e?.ok, ["지우 숙제 봐 줬어", "Helped Jiwoo with homework"], ["\"그래서 걔가 요즘 수학 시간에 안 잔대. 고맙다.\"", "\"So that's why Jiwoo stays awake in math now. Thank you.\""]],
+    ["dano", ["dano"], e => e?.part === "ssireum", ["단옷날에 친구랑 씨름했어", "Wrestled a friend on Dano"], ["\"허리 조심해라. 할아버지가 젊을 때 마을 씨름 장사였던 거 알지?\"", "\"Mind your back. You know Grandpa was the village ssireum champ, right?\""]],
     ["seehome", ["seeHome"], () => true, ["밤에 친구 동네까지 바래다줬어", "Saw a friend home late at night"], ["\"착하네. 근데 너는 어떻게 왔어? 늦게 다니지 마.\"", "\"Sweet of you. But how did YOU get back? Don't stay out so late.\""]],
     ["wake", ["wakeCall"], e => e?.ok, ["시험날 친구 모닝콜 해 줬어", "Gave a friend a wake-up call on exam day"], ["\"너는 알람 잘 듣고 다니지? 엄마가 전화해 줄까?\"", "\"And you hear your own alarm, right? Want me to call you?\""]],
     ["books", ["bookPass"], e => e?.ok, ["후배한테 책 물려줬어", "Gave my old textbook to a junior"], ["\"잘했네. 너도 형, 누나들한테 책 많이 얻었잖아.\"", "\"Good. You got plenty of books from your seniors too.\""]],
