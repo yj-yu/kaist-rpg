@@ -58,9 +58,14 @@ window.KaistDistrictDaylight=function(K){
         #include <opaque_fragment>`);
   };
 
+  // Retain the old district cloud field if the common panorama is unavailable.
+  if(K.citySurfaces){
+    K.districtSkyReady=K.citySurfaces.skyReady.then(ok=>ok || fallbackSky());
+  }else K.districtSkyReady=fallbackSky();
+  function fallbackSky(){
   // A camera-relative sky samples a real cloud field. Fade to scene sky at
   // the horizon, outside the district, under heavy fog and after sunset.
-  K.districtSkyReady=new T.TextureLoader().loadAsync("content/districts/photos/clouds.webp").then(clouds=>{
+  return new T.TextureLoader().loadAsync("content/districts/photos/clouds.webp").then(clouds=>{
     clouds.wrapS=T.MirroredRepeatWrapping;
     const uniforms={sky:{value:K.scene.background},clouds:{value:clouds},amount:{value:0},overcast:{value:0}};
     const material=new T.ShaderMaterial({
@@ -101,4 +106,5 @@ window.KaistDistrictDaylight=function(K){
     K.scene.add(sky);
     return true;
   }).catch(()=>false);
+  }
 };

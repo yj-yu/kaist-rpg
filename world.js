@@ -46,6 +46,7 @@
       sun.shadow.normalBias = TIER === "high" ? .16 : .25;
     }
     scene.add(sun, sun.target); K.sun = sun; K.hemi = hemi;
+    K.citySurfaces=window.KaistCitySurfaces?.(K);
     const groundBase=hemi.groundColor.clone(),pavingBounce=new T.Color("#eee4dc");
     const skyBase=hemi.color.clone(),openSky=new T.Color("#f6f8ff");
     K.followShadow = (x, z) => {
@@ -57,6 +58,18 @@
       hemi.color.copy(skyBase).lerp(openSky,fill);
       sun.position.set(x-180+155*fill,260,z+120+98*fill);
       sun.target.position.set(x,0,z);
+      if(K.citySurfaces){
+        // Follow the local grade even on the hills outside the campus DEM.
+        const grade=K.player?.pos.y??0;
+        sun.position.y+=grade;
+        sun.target.position.y=grade;
+        if(TIER!=="low"){
+          const daylight=T.MathUtils.smoothstep(sun.intensity,.3,1.9);
+          hemi.groundColor.lerp(pavingBounce,.40*daylight);
+          hemi.color.lerp(openSky,.14*daylight);
+        }
+        K.citySurfaces.update(x,z);
+      }
     };
 
     /* 지형 메시 */
