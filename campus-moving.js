@@ -20,7 +20,13 @@
     "wolpyeong-galma": ["지하철역 바로 앞이야. 알람을 오 분 늦게 맞춰도 돼.", "Right by the subway. I can set my alarm five minutes later."],
     "dunsan-tanbang": ["창문으로 공원이 보여. 그거 하나 보고 계약했어.", "I can see the park from the window. Signed for that alone."],
     "doan-gwanjeo": ["호수 공원 산책길이 있어. 운동하겠다는 다짐은 아직 박스 안에 있어.", "There's a lake park trail. My resolution to exercise is still in a box."],
-    "gwanpyeong-jeonmin": ["인턴 하는 회사까지 걸어서 십 분이야.", "Ten minutes' walk to my internship."]
+    "gwanpyeong-jeonmin": ["인턴 하는 회사까지 걸어서 십 분이야.", "Ten minutes' walk to my internship."],
+    "doryong-sinseong": ["연구단지 옆이라 밤에도 조용해. 한빛탑이 창으로 보여.", "Next to the research park, quiet at night. Hanbit Tower from the window."],
+    "daeheung-eunhaeng-seonhwa": ["원도심 옥탑이야. 밤마다 거리 공연이 들려.", "A downtown rooftop room. Street music every night."],
+    "station-market": ["역전시장 위층이야. 반찬 사러 계단만 내려가면 돼.", "Above the station market. Side dishes are one flight down."],
+    "yongjeon-gayang": ["터미널이 가까워서 고향 가기 편해.", "Close to the terminal. Easy trips home."],
+    "daedeok-songchon": ["조용한 단지야. 버스는 한 번 갈아타지만.", "A quiet complex. One bus transfer, though."],
+    "junggu-south": ["보문산 아래야. 아침마다 새소리에 깨.", "Right under Bomunsan. Birdsong every morning."],
   };
   const PACK = [
     ["str", ["상자 두 개씩 한 번에 들기", "Carry two boxes at a time"], ["팔이 떨렸지만 계단 세 층을 한 번에 끝냈다.", "Arms shaking, but three flights done in one go."], ["두 번째 상자가 미끄러졌다. 머그컵 하나가 깨졌다.", "The second box slipped. One mug didn't make it."]],
@@ -50,7 +56,15 @@
     const chance = k => LUCK ? 1 : Math.min(0.92, 0.5 + (K.skills?.statLv?.(k) || 0) * 0.12);
     // 부탁 만들기
     function maybeAsk() {
-      if (S.cur || S.ask || (!NOW && d() < S.next)) return;
+      // 방 보러 가기(campus-roomhunt.js)로 방을 정한 친구는 사흘 뒤 그 동네로 이사한다며 부른다
+      const rh = K.roomHunt?.state?.last, rhOk = rh && S.helped[rh.id] == null && S.ask?.id !== rh.id && d() - rh.day >= 3 && d() - rh.day <= 12 && !K.abroad?.away?.(rh.id);
+      if (S.cur || S.ask || (!NOW && !rhOk && d() < S.next)) return;
+      if (rhOk) {
+        const dest = DEST[rh.hood] ? rh.hood : Object.keys(DEST)[hash(rh.id + d()) % Object.keys(DEST).length];
+        S.ask = { id: rh.id, dest, day: d() }; save();
+        K.toast?.(`📦 ${L(`${nm(rh.id)}: "같이 본 그 방으로 이사해! 짐 좀 같이 날라 줄래? 짜장면 살게."`, `${nm(rh.id)}: "Moving into the place we picked! Help me carry boxes? Jjajangmyeon's on me."`)}`);
+        K.emit("movingAsk", { id: rh.id, dest }); return;
+      }
       const cand = (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 2 && S.helped[s.id] == null).map(s => s.id);
       if (!cand.length) { if (!NOW) S.next = d() + 2; save(); return; }
       const id = cand[hash("mv" + d()) % cand.length], keys = Object.keys(DEST), dest = keys[hash(id + d()) % keys.length];
