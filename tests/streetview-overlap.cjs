@@ -161,3 +161,22 @@ test('optional third station preserves the primary pair and private outputs',t=>
   assert.deepEqual(read().triple.previews,['existing','existing','existing']);
   assert.equal(run(root,true,targets,null,true,false,true).rows[0].triple.state,'map-estimate');
 });
+
+test('proposed third-angle surveys use two independent existing stations without replacing the target',()=>{
+  const {surveyPlan}=require('../tools/streetview/overlap.cjs');
+  const stations=roadStations();
+  for(const id of [1531059559,'99e0ecdc-239d-46f2-9a00-85344c6da5b3',484476111]){
+    const target=get(id),original=structuredClone(target);
+    const {cameras,rect,cells}=surveyPlan(target,stations);
+    assert.deepEqual(target,original);
+    assert.equal(cameras.length,2);
+    assert.equal(cells,Math.round((rect[2]-rect[0])*(rect[3]-rect[1])*1600));
+    for(const v of cameras){
+      assert(v.kind==='map-estimate' && v.excludeFromVerifiedComparison);
+      assert(stations.some(s=>s.road===v.road && s.index===v.index && s.x===v.x && s.z===v.z));
+      assert(Math.hypot(target.x-v.x,target.z-v.z)>=2);
+    }
+    assert.equal(surveyPlan(target,[cameras[0],cameras[0]]),null);
+  }
+  assert.equal(surveyPlan(get(484476107),stations),null);
+});

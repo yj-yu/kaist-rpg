@@ -170,3 +170,7 @@ road와 index는 district-road-survey.js의 도로명과 0부터 시작하는 �
 `node tools/streetview/overlap.cjs --estimate --indirect --third`는 기존 두 시점을 그대로 두고 각각에서 2m 이상 떨어진 세 번째 시점을 찾는다. 대상 중심 45m 이내에서 세 사진의 공통 범위가 40×40 격자 중 최소 80칸, 각 축 4칸 이상이어야 한다.
 
 `node tools/streetview/overlap.cjs --review data/raw --indirect --third --align`은 원본이 있을 때 세 시점의 같은 부분을 각 원본 폴더 아래 private-review/three-views에 정면화한다. 파노라마 ID, 위치, 원본 해시 중 하나라도 중복되면 독립된 세 시점으로 쓰지 않는다. 각 사진 쌍의 공통 영역에서 노출 차이를 보정한 RGB 차이를 계산한다. 두 시점이 일치하고 남은 한 장만 두 장 모두와 다르면 해당 사진의 suspectByView에 기록한다. 그 밖의 불일치는 ambiguous에 따로 센다. 가림, 조명, 반사, 시차를 수동 검토하기 위한 단서이며 자동으로 사진을 합치거나 평가에서 제외하지 않는다.
+
+### 세 시점 대조를 위한 추가 조사점
+
+`node tools/streetview/overlap.cjs --estimate --indirect --survey`는 세 시점이 겹치지 않는 대상에서 원래 계획 시점과 별개인 조사점 두 곳을 제안한다. 기존 도로 조사점에서 외벽 중심까지 3~30m, 정면에서 60도 이내, 각 시점 간 2m 이상이면서 세 시점의 지도상 공통 영역이 가장 넓은 조합을 사용한다. survey의 두 카메라는 새로 촬영해야 한다. index는 도로별 0부터 시작하며 horizontalFov는 수평 화각이다. 파노라마가 실제로 붙은 좌표에서 재투영한 뒤 독립성과 가림을 다시 확인한다. 원본 집계나 고정 평가 표본에는 넣지 않는다.

@@ -20,18 +20,20 @@ function pair(target,sources,allowIndirect=false){
   const primary=largestOverlap(direct,others);
   return primary || (allowIndirect ? largestOverlap(others,others) : null);
 }
+function overlapArea([l,u,r,v],[x,y,w,h]){
+  const rect=[Math.max(l,x),Math.max(u,y),Math.min(r,w),Math.min(v,h)];
+  const cols=Math.round(40*(rect[2]-rect[0])),rows=Math.round(40*(rect[3]-rect[1]));
+  const count=cols*rows;
+  return cols>=4 && rows>=4 && count>=80 ? {rect,count} : null;
+}
 function largestOverlap(left,right){
   let best=null;
   for(const [i,a] of left.entries())for(const [j,b] of right.entries()){
     if(left===right && j<=i)continue;
     const p=a.source.shot,q=b.source.shot;
     if((p.panoId && p.panoId===q.panoId)||Math.hypot(p.x-q.x,p.z-q.z)<2)continue;
-    const [l,u,r,v]=a.job.estimated.rect,[x,y,w,h]=b.job.estimated.rect;
-    const rect=[Math.max(l,x),Math.max(u,y),Math.min(r,w),Math.min(v,h)];
-    const cols=Math.round(40*(rect[2]-rect[0])),rows=Math.round(40*(rect[3]-rect[1]));
-    const count=cols*rows;
-    if(cols<4 || rows<4 || count<80 || count<=(best?.count||0))continue;
-    best={a,b,rect,count};
+    const area=overlapArea(a.job.estimated.rect,b.job.estimated.rect);
+    if(area && area.count>(best?.count||0))best={a,b,...area};
   }
   return best;
 }
@@ -116,12 +118,8 @@ function thirdView(target,p,sources){
       (s.panoId && s.panoId===q.panoId)||Math.hypot(s.x-q.x,s.z-q.z)<2))continue;
     const job=projectFrom(target,s);
     if(!job)continue;
-    const [l,b,r,t]=job.estimated.rect;
-    const rect=[Math.max(l,p.rect[0]),Math.max(b,p.rect[1]),Math.min(r,p.rect[2]),Math.min(t,p.rect[3])];
-    const nx=Math.round(40*(rect[2]-rect[0])),ny=Math.round(40*(rect[3]-rect[1]));
-    const count=nx*ny;
-    if(nx<4 || ny<4 || count<80 || count<=(best?.count||0))continue;
-    best={a:p.a,b:p.b,c:{source,job},rect,count};
+    const area=overlapArea(p.rect,job.estimated.rect);
+    if(area && area.count>(best?.count||0))best={a:p.a,b:p.b,c:{source,job},...area};
   }
   return best;
 }
@@ -168,6 +166,44 @@ function roadStations(){
 // Re-aim a NEW survey from a different known road station. Never treat
 // this pose as the one recorded in a neighbouring photograph.
 const footprints=new Map(require('../../content/districts/map.json').b.map(b=>[b.osm,b.p]));
+// Separate prospective shots for walls lacking three aligned sources.
+// Use the original planned target as the first pose. Each other camera
+// must be re-aimed and captured separately, never relabel a neighbour.
+function surveyPlan(target,stations){
+  const [a,b]=target.edge.map(i=>footprints.get(target.osm)[i]);
+  const pose=(x,z)=>{
+    const {pan:bearing,tilt:pitch,fov}=frameWall(target,x,z);
+    const shot=gameView({...target,x,z,...gps(x,z),bearing,pitch,fov,
+      kind:'map-estimate',excludeFromVerifiedComparison:true});
+    const job=projectFrom(target,shot);
+    return job && {source:{shot},job};
+  };
+  const primary=pose(target.x,target.z);
+  if(!primary)return null;
+  const nx=(b[1]-a[1])/target.width,nz=(a[0]-b[0])/target.width;
+  const options=[];
+  for(const {x,z,road,index} of stations){
+    const dx=x-target.mid[0],dz=z-target.mid[1],d=Math.hypot(dx,dz);
+    if(d<3 || d>30 || dx*nx+dz*nz<.5*d || Math.hypot(x-target.x,z-target.z)<2)continue;
+    const v=pose(x,z);
+    if(v)options.push({...v,road,index});
+  }
+  let best=null;
+  for(let i=0;i<options.length;i++)for(let j=i+1;j<options.length;j++){
+    const u=options[i],v=options[j];
+    const common=overlapArea(primary.job.estimated.rect,u.job.estimated.rect);
+    if(!common)continue;
+    const q=overlapArea(common.rect,v.job.estimated.rect);
+    const d=Math.hypot(v.source.shot.x-u.source.shot.x,v.source.shot.z-u.source.shot.z);
+    if(d<2 || !q || q.count<=(best?.cells||0))continue;
+    const cameras=[u,v].map(({source:{shot:s},road,index})=>({
+      road,index,x:s.x,z:s.z,bearing:s.bearing,pitch:s.pitch,horizontalFov:s.horizontalFov,
+      eye:s.eye,kind:s.kind,excludeFromVerifiedComparison:true
+    }));
+    best={cameras,rect:q.rect,cells:q.count};
+  }
+  return best;
+}
 function entry(target,stations){
   const [a,b]=target.edge.map(i=>footprints.get(target.osm)[i]);
   const nx=(b[1]-a[1])/target.width,nz=(a[0]-b[0])/target.width;
@@ -198,7 +234,7 @@ function entry(target,stations){
   }
   return best;
 }
-function run(root,estimate=false,targets=shops(true),stations=null,allowIndirect=false,align=false,third=false){
+function run(root,estimate=false,targets=shops(true),stations=null,allowIndirect=false,align=false,third=false,plan=false){
   const data=estimate?null:inventory(root,targets);
   const sources=estimate?targets.map(t=>{
     const {pan:bearing,tilt:pitch,fov}=frameWall(t,t.x,t.z);
@@ -208,7 +244,10 @@ function run(root,estimate=false,targets=shops(true),stations=null,allowIndirect
     const row={osm:t.osm,district:t.district,state:'no-pair'};
     if(estimate && stations)row.entry=entry(t,stations);
     const p=pair(t,sources,allowIndirect);
-    if(!p)return row;
+    if(!p){
+      if(estimate && stations && plan)row.survey=surveyPlan(t,stations);
+      return row;
+    }
     if(String(p.a.source.shot.osm)!==String(t.osm)){
       row.indirect=true;
       row.firstSourceOsm=p.a.source.shot.osm;
@@ -239,15 +278,17 @@ function run(root,estimate=false,targets=shops(true),stations=null,allowIndirect
         }
       }
     }
+    if(estimate && stations && plan && !row.triple)row.survey=surveyPlan(t,stations);
     return row;
   });
   return {originalIds:data?.union??null,manualReviewOnly:true,excludeFromVerifiedComparison:true,rows};
 }
-module.exports={run,pair,compare,entry,roadStations,aligned,thirdView,reviewThree};
+module.exports={run,pair,compare,entry,roadStations,aligned,thirdView,reviewThree,surveyPlan};
 if(require.main===module){
   const [mode,root='data/raw']=process.argv.slice(2);
   if(!['--estimate','--review'].includes(mode))throw Error('Use --estimate or --review');
-  const report=run(root,mode==='--estimate',shops(true),mode==='--estimate' && process.argv.includes('--entries')?roadStations():null,process.argv.includes('--indirect'),process.argv.includes('--align'),process.argv.includes('--third'));
+  const survey=mode==="--estimate" && process.argv.includes("--survey");
+  const report=run(root,mode==='--estimate',shops(true),mode==='--estimate' && (survey || process.argv.includes('--entries'))?roadStations():null,process.argv.includes('--indirect'),process.argv.includes('--align'),survey || process.argv.includes('--third'),survey);
   console.log(JSON.stringify(report));
   if(report.rows.some(r=>r.state==='check-source'||r.triple?.state==='check-source'))process.exitCode=1;
 }
