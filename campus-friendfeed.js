@@ -111,6 +111,7 @@
     ON("knitGift", e => e.ids, e => e.fav ? "목도리 선물 받음. 직접 뜬 거래. 내가 제일 좋아하는 색으로" : "직접 뜬 목도리 선물 받음. 오늘부터 매일 두름", e => e.fav ? "Got a hand-knit scarf as a gift, in my favorite color" : "Got a hand-knit scarf as a gift. Wearing it every day from now on", "🧣"),
     ON("hotpot", e => e.ids, () => "친구가 역전시장에서 장 봐 와서 기숙사 전골 파티. 냄비 바닥까지 먹음", () => "A friend shopped at the station market and we had a dorm hotpot party. Scraped the pot clean", "🍲"),
     ON("bikeFix", e => e.ids?.length ? e.ids.slice(0, 1) : null, e => "자전거 맡겼더니 증상 한 줄 듣고 바로 고쳐 줌. 수리 동아리 실화냐", e => "Dropped off my bike and they fixed it from one line of symptoms. The repair club is real", "🔧"),
+    ON("friendRace", e => e.step === "vote" && e.winner ? [e.winner] : null, e => "동아리 회장 됐다. 부회장은 어제까지 경쟁자", e => "Became club president. My VP was my rival until yesterday", "⚖️"),
     ON("exhibit", e => e.step === "open" && e.ids?.length ? e.ids.slice(0, 1) : null, e => "친구 사진전 다녀옴. 버스 창밖이 이렇게 예쁜 줄 몰랐네", e => "Went to my friend's photo show. Never knew the view from the bus was this pretty", "🖼️"),
     ON("comicCafe", e => e.mate ? [e.mate] : null, e => e.spoil ? "만화카페 갔다가 결말 스포 당함. 용서 못 해" : "만화카페에서 추천받은 거 다음에 꼭 읽을 거", e => e.spoil ? "Got the ending spoiled at the comic cafe. Unforgivable" : "Got a great comic rec at the cafe. Reading it next time", "📚"),
     ON("billiards", e => e.mate ? [e.mate] : null, e => e.win ? "당구 졌다. 짜장면 삼" : "당구 이김. 오늘 짜장면은 공짜", e => e.win ? "Lost at billiards. Buying the noodles" : "Won at billiards. Free noodles tonight", "🎱"),
