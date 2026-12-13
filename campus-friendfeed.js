@@ -194,6 +194,11 @@
     ON("taste", e => e.mate, e => e.liked ? "같이 먹은 집 진짜 내 입맛. 또 가자" : "맛집 따라갔다. 배 터질 듯", e => e.liked ? "That place was exactly my taste. Let's go again" : "Tagged along to a famous spot. So full", "🍲"),
     ON("seollal", e => e.id, e => e.win ? "설날 윷놀이 졌다. 모가 안 나온다 모가" : "설날 윷놀이 이겼다! 떡국 두 그릇 먹음", e => e.win ? "Lost at New Year yut. I just couldn't roll a Mo" : "Won New Year yut! Had two bowls of rice cake soup", "🧧");
     ON("uamTour", e => e.ok ? e.mate : null, () => "친구 해설 따라 우암사적공원 한 바퀴. 생각보다 재밌음", () => "Followed a friend's tour of Uam park. More fun than expected", "🏯");
+    // 친구가 직접 올리는 글(R605): 고양이 맡긴 주말, 공연, 나 어디게, 스무고개
+    ON("petSit", e => e.step === "done" && e.days ? e.id : null, e => e.days >= 3 ? "본가 다녀옴. 고양이가 나보다 친구를 더 반김. 서운함" : "본가 다녀옴. 고양이 밥 챙겨 준 친구 고마워", e => e.days >= 3 ? "Back from home. My cat greeted my friend more warmly than me. Hurt" : "Back from home. Thanks to the friend who fed my cat", "🐾");
+    ON("ticketing", e => e.step === "show" ? e.id : null, e => e.fav ? "앙코르에 최애곡 나옴. 옆에서 친구가 외쳐 준 덕분" : "공연 다녀옴. 목 쉼. 후회 없음", e => e.fav ? "They played my favorite at the encore. My friend shouted for it" : "Concert done. Voice gone. No regrets", "🎸");
+    ON("whereAmI", e => e.step === "found" ? e.id : null, e => e.clues <= 1 ? "힌트 하나 줬는데 바로 찾아옴. 친구가 무서움" : "나 어디게 했는데 결국 찾아옴. 간식 사 줌", e => e.clues <= 1 ? "Gave one clue and they showed up. My friend is scary" : "Played where-am-I. They found me. Bought snacks", "📍");
+    ON("twentyQ", e => e.step === "win" && e.used <= 6 ? e.id : null, () => "스무고개 했는데 금방 맞힘. 다음엔 더 어려운 거 낸다", () => "Played twenty questions. Guessed way too fast. Next one's harder", "❓");
     // 평범한 하루 글: 게임 시각 세 시간마다 한 번 굴려 하루 한두 개
     let lastSlot = -1;
     K.onFrame?.(() => {
