@@ -98,7 +98,7 @@
           box.append(el("b", null, `${c.seen[x] ? "✔ " : ""}${pname(x)}`));
           if (!c.seen[x]) box.append(el("p", null, L("아직 안 가 봤어요. 주말 10~19시에 그 동네로.", "Not seen yet. Go there on the weekend, 10:00-19:00.")));
           else {
-            box.append(el("p", null, P(Lx[3])), el("p", null, L(`월세 ${Lx[1]}만 원, 학교까지 버스 ${Lx[0]}분, 소음: ${c.chk[x] === "knock" ? P(QUIET[Lx[2]]) : "?"}`, `Rent ${Lx[1] * 10000} won/mo, ${Lx[0]} min to campus by bus, noise: ${c.chk[x] === "knock" ? P(QUIET[Lx[2]]) : "?"}`)));
+            box.append(el("p", null, P(Lx[3])), el("p", null, L(`월세 ${Lx[1]}만 원, 학교까지 버스 ${Lx[0]}분, 소음: ${c.chk[x] === "knock" ? P(QUIET[Lx[2]]) : "?"}`, `Rent ${(Lx[1] * 10000).toLocaleString("en-US")} won/mo, ${Lx[0]} min to campus by bus, noise: ${c.chk[x] === "knock" ? P(QUIET[Lx[2]]) : "?"}`)));
             if (!c.chk[x]) { const r = el("div", "row"); for (const w of Object.keys(CHECKS)) { const b = btn(P(CHECKS[w][0]), () => show(x, inspect(x, w))); b.dataset.check = w; b.dataset.hood = x; r.append(b); } box.append(r); }
           }
           parts.push(box);
