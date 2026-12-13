@@ -991,6 +991,7 @@
 
     const solids = out.finish(T, material, "daejeon-building-shells");
     if (solids) {
+      window.KaistDrawRanges?.(T,solids);
       solids.receiveShadow = detail && !!K.renderer?.shadowMap.enabled;
       solids.castShadow = near && K.tier === "high";
       mesh.add(solids);

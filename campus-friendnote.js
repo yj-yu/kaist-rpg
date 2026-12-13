@@ -26,7 +26,8 @@
     pot: ["🍲", ["전골 재료", "Hotpot pick"]],
     fday: ["🎉", ["기념일 축하", "Anniversary style"]],
     carol: ["🎄", ["좋아하는 캐럴", "Favorite carol"]],
-    bungeo: ["🐟", ["붕어빵 맛", "Bun filling"]]
+    bungeo: ["🐟", ["붕어빵 맛", "Bun filling"]],
+    zoo: ["🦒", ["놀이공원 취향", "Theme park pick"]]
   };
   const KK = Object.keys(KEYS);
   let S = { f: {}, full: {} };
@@ -49,6 +50,7 @@
       bungeo: v => { const F = K.bungeo?.FILLS?.[v]; return F ? `${F[0]} ${P(F[1])}` : String(v); },
       carol: v => { const C = K.xmasEve?.CAROLS?.[v]; return C ? `${C[0]} ${P(C[1])}` : String(v); },
       fday: v => { const W = K.friendDay?.WAYS?.[v]; return W ? `${W[0]} ${P(W[1])}` : String(v); },
+      zoo: v => { const Z = K.zooDay?.KINDS?.[v]; return Z ? P(Z) : String(v); },
       pot: v => { const I = K.hotpot?.ING?.[v]; return I ? `${I[0]} ${P(I[1])}` : String(v); },
       fire: v => { const T = K.camping?.TOPICS?.[v]; return T ? P(T[0]) : String(v); },
       diary: v => { const T = K.diary?.TOPICS?.[v]; return T ? `${T[0]} ${P(T[1])}` : String(v); },

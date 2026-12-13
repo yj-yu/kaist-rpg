@@ -1308,6 +1308,7 @@
       g.computeBoundingSphere();
       const body = new T.Mesh(g, S.body);
       body.name = "daejeon-street-props-body";
+      window.KaistDrawRanges?.(T,body);
       body.castShadow = fine && K.tier === "high" && !!K.renderer?.shadowMap?.enabled;
       group.add(body);
     }

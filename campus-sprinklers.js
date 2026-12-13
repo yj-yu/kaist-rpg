@@ -1,7 +1,7 @@
 /* campus-sprinklers.js: 여름(게임 달력 6~9월) 이른 아침 5시 반~7시 반과 저녁 6~7시, 큰 잔디밭에서 도는 스프링클러 물줄기.
    자리: 교내 OSM grass 면(© OpenStreetMap contributors, ODbL) 가운데 넓은 것(1500m² 넘음)부터, 면 가운데 근처 빈 땅에 하나씩 최대 12개(휴대폰 6개).
    물줄기는 머리에서 포물선으로 뻗는 물방울 점들이 천천히 돈다. 땅에 낮은 머리 소품(KaistProps.near)과 물방울 Points 하나(그리기 호출 2번).
-   충돌 없음. 시험: ?sprinkler=on */
+   비, 눈이 오거나 비 그친 뒤 땅이 아직 젖어 있으면(K.weather.wet > 0.3) 쉰다. 충돌 없음. 시험: ?sprinkler=on */
 window.KRPG.onBuilt(K => {
   "use strict";
   const T = window.THREE, P = window.KaistProps, D = K.D, low = K.tier === "low";
@@ -36,6 +36,7 @@ window.KRPG.onBuilt(K => {
   const on = () => {
     if (force) return true;
     const m = P.season(K).month, h = K.clock ? K.clock.hour : 12;
+    const w = K.weather; if (w && (w.kind === "rain" || w.kind === "snow" || w.wet > .3)) return false; // 비 오거나 땅이 젖어 있으면 쉰다
     return m >= 6 && m <= 9 && (h >= 5.5 && h < 7.5 || h >= 18 && h < 19);
   };
   let t = 0, wait = 0, active = false;

@@ -21,6 +21,7 @@ KAIST 본원과 기존 주변 지역, 500 m 타일로 이어지는 대전 지도
 | `optics.ts`, `water.ts` | `world-optics.js`에서 색과 깊이를 읽고 반사 광선을 추적한다. 화면 경계와 깊이 단절에서는 원래 재질 반사를 유지한다. 오리연못은 수면 아래를 잘라내는 거울 카메라도 사용한다. |
 | `illumination.ts` | `daejeon-light-field.js`가 주변 건물 외곽선과 높이를 48 × 48 × 10개의 4방향 차폐 표본으로 변환한다. 인접 표본을 보간해 가려진 하늘과 벽에서 반사되는 빛을 근사한다. 하늘과 주변 건물로 만든 64 px 큐브맵을 PMREM으로 필터링한다. |
 | `batch.ts` | `city-hardware.js`가 실외기, 난간, 차양 부품을 인덱스 메시로 합친다. 법선과 색, 거칠기와 금속성을 정점에 저장하고 같은 형상은 인스턴스로 그린다. `daejeon-street-detail.js`에서 거리에 따라 간략화한다. |
+| `visibility.ts` | `city-visibility.js`에서 정적 건물과 거리 소품, 옥상 설비의 인덱스를 구간별로 모은다. 구간과 카메라의 시야가 겹치는 부분만 선택하고 렌더링 후에는 충돌과 광선 검사를 위해 전체 범위를 복원한다. 캠퍼스의 작은 부착물은 700 m 밖에서만 생략한다. `&ranges=off`로 비교할 수 있다. |
 | `foliage.ts` | `campus-planting.js`에서 잎의 색과 두께로 역광 투과량을 계산한다. 플레이어 근처의 수관만 골라 잔가지를 그린다. |
 | `walk.ts` | `city-motion.js`에서 1인칭 가속과 감속을 시간에 따라 적분하고 실제로 이동한 거리로 시점 흔들림을 계산한다. 원형 몸체와 건물 외곽선을 대조해 벽을 따라 움직이고 오목한 모서리에서는 여러 면에 동시에 걸리도록 한다. |
 
@@ -40,7 +41,7 @@ KAIST 본원과 기존 주변 지역, 500 m 타일로 이어지는 대전 지도
 ```sh
 npm install --prefix ../three-build --no-save three@0.187.0 esbuild@0.25.11
 node tools/build-three.cjs ../three-build
-node --test tests/city-motion.test.cjs tests/player-*.test.cjs tests/daejeon-*.test.* tests/pond-promenade-grade.js
+node --test tests/city-*.test.cjs tests/player-*.test.cjs tests/daejeon-*.test.* tests/pond-promenade-grade.js
 node tests/run.js tests/world-optics.js
 node tests/run.js tests/daejeon-surface-tiers.js
 node tests/run.js tests/pedestrian-camera.js

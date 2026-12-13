@@ -141,6 +141,26 @@
     ["storyteller", "l", ["대전 이야기꾼", "Daejeon Storyteller"], ["시내 이야기 열여섯 끝내기", "Finish sixteen city stories"], "storyMap16", 1],
     ["letter5", "u", ["손편지 쓰는 사람", "Letter Writer"], ["친구에게 손편지 다섯 통 보내기", "Send five handwritten letters to friends"], "letterSent", 5],
     ["heritage5", "u", ["원도심 산책가", "Old Downtown Walker"], ["원도심 근대 건축 다섯 곳 도장 찍기", "Stamp all five historic downtown buildings"], "heritageDone", 1],
+    ["homecoming", "u", ["명절엔 집으로", "Home for the Holidays"], ["귀성 버스로 명절에 집에 다녀오기 두 번", "Ride the holiday bus home twice"], "homeTrips", 2],
+    ["meetplan", "u", ["단톡방 총무", "Group Chat Organizer"], ["주말 약속을 잡아 셋이 다 모이기 다섯 번", "Get all three friends together on five planned weekends"], "meetPlanMet", 5],
+    ["gym4", "u", ["넉 주 개근 헬린이", "Four-Week Gym Regular"], ["헬스장에 한 주 세 번씩 넉 주 이어 가기", "Hit the gym three times a week for four weeks straight"], "gymStreak", 4],
+    ["climbv4", "u", ["관평 V4 클라이머", "Gwanpyeong V4 Climber"], ["실내 클라이밍장에서 V4 문제 완등하기", "Send a V4 problem at the climbing gym"], "climbBest", 5],
+    ["zooday", "u", ["취향 저격 가이드", "Taste-Savvy Guide"], ["친구와 동물원에 가서 친구 기분 6 이상으로 하루 보내기", "Spend a zoo day with a friend whose mood reaches 6"], "zooMood", 6],
+    ["stationpiano", "u", ["시청역 피아니스트", "City Hall Station Pianist"], ["대합실 피아노에서 세 곡 모두 다섯 마디 끝까지 치기", "Play all three songs to the fifth bar on the station piano"], "pianoSongs", 3],
+    ["timecapsule", "u", ["60일 전의 나와 약속", "A Promise to Past Me"], ["타임캡슐을 열었을 때 그때 바라던 나가 되어 있기", "Open a time capsule having become who you hoped to be"], "capsuleMet", 1],
+    ["nightorder", "u", ["야식 총무", "Snack Treasurer"], ["단톡방 모두가 당기던 야식을 시켜 다 같이 먹기", "Order the snack everyone in the chat was craving and eat together"], "nightOrderAll", 1],
+    ["dormlaundry", "u", ["세탁실 매너왕", "Laundry Room Gentle Soul"], ["남의 빨래를 곱게 꺼내 주고 고맙다는 쪽지 받기", "Move someone's laundry gently and get a thank-you note"], "laundryThanks", 1],
+    ["metrostamps", "u", ["1호선 완주", "Line 1 Complete"], ["도시철도 1호선 노은~대전역 역 도장을 다 모으기", "Stamp every Line 1 station from Noeun to Daejeon Station"], "metroFull", 1],
+    ["duckguard", "u", ["오리 건널목 지킴이", "Duck Crossing Guard"], ["오리 가족이 건너는 동안 건널목에 서서 열 번 지켜 주기", "Stand guard at the crossing ten times while the duck family crosses"], "duckGuard", 10],
+    ["townvisit", "u", ["캠퍼스 안내인", "Campus Host"], ["시내 이웃 셋에게 캠퍼스 구경시켜 주기", "Show three city neighbors around campus"], "townVisitDone", 3],
+    ["breadfest", "u", ["빵지순례 완주", "Bread Pilgrim"], ["빵축제 다섯 부스 빵을 모두 사 보기", "Buy bread from all five festival booths"], "breadFestAll", 1],
+    ["sciencewar", "u", ["사이언스 워 용사", "Science War Hero"], ["학생대제전에서 직접 나간 종목 다섯 개 이기기", "Win five events you took part in at the Science War"], "scienceWarWin", 5],
+    ["umbrellawalk", "u", ["우산 기사", "Umbrella Knight"], ["비 오는 날 친구를 안 젖게 세 번 데려다주기", "Walk friends through the rain three times without getting them wet"], "umbrellaDry", 3],
+    ["lostshift", "u", ["주인 찾는 눈", "An Eye for Owners"], ["분실물 창구에서 다섯 사람을 모두 제대로 판단하기", "Judge all five visitors right at the lost-and-found counter"], "lostShiftAll", 1],
+    ["goosetalk", "u", ["꽉꽉 꾹", "Honk-honk Hoonk"], ["거위말 상황 넷을 모두 맞히기", "Get all four goose-speak scenes right"], "gooseTalkAll", 1],
+    ["returnslip", "u", ["분실물 사서", "Lost-Page Librarian"], ["반납된 책 속 물건 넷의 주인을 모두 찾기", "Find the owners of all four things left in returned books"], "returnSlipAll", 1],
+    ["talkrun", "u", ["기록도 얘기도", "Time and Talk"], ["조깅러와 30분 안에 5km를 뛰며 얘기 둘 이상 듣기", "Run 5K with the jogger under 30 min and hear at least two stories"], "talkRunBoth", 1],
+    ["menuprophecy", "u", ["예언가의 예언가", "Oracle's Oracle"], ["학식 예언가 앞에서 세 메뉴 모두 맞히기", "Predict all three menus in front of the menu oracle"], "menuProphecyAll", 1],
     ["sleepplan", "u", ["진짜 연금술", "The Real Alchemy"], ["연금술사가 밤새지 않고 A+를 받게 잠 계획 짜기", "Plan the alchemist's sleep so they get an A+ without all-nighters"], "sleepPlanAp", 1],
     ["hometowndish", "u", ["엄마 맛 탐정", "Mom's-Taste Detective"], ["버디의 고향 국수 재료를 셋 다 맞게 고르기", "Pick all three right ingredients for your buddy's hometown noodles"], "hometownDish", 1],
     ["softghost", "u", ["괴담 뒤집는 사람", "Ghost Story Flipper"], ["괴담 동아리 회장과 안 무서운 괴담을 써서 읽기", "Write and read a not-scary ghost story with the club president"], "softGhost", 1],
@@ -412,6 +432,26 @@
     K.on("dogWalk", () => bump("dogWalk"));
     K.on("plog", () => bump("plog"));
     K.on("satPass", () => bump("satPass"));
+    K.on("homecoming", e => { if (e?.step === "home") bump("homeTrips"); });
+    K.on("meetPlan", e => { if (e?.step === "meet") bump("meetPlanMet"); });
+    K.on("gym", e => setMax("gymStreak", e?.streak || 0));
+    K.on("climb", e => { if (e?.sent) setMax("climbBest", (e.best ?? -1) + 1); });
+    K.on("zooDay", e => { if (e?.step === "done" && e.mate) setMax("zooMood", e.mood || 0); });
+    K.on("stationPiano", e => setMax("pianoSongs", e?.songs || 0));
+    K.on("timeCapsule", e => { if (e?.step === "open" && e.met) bump("capsuleMet"); });
+    K.on("nightOrder", e => { if (e?.step === "eat" && e.n >= 2 && e.liked === e.n) bump("nightOrderAll"); });
+    K.on("dormLaundry", e => { if (e?.kind === "done" && e.pick === 1) bump("laundryThanks"); });
+    K.on("metroStamp", e => { if (e && e.n >= e.total) bump("metroFull"); });
+    K.on("duckGuard", () => bump("duckGuard"));
+    K.on("townVisit", e => { if (e?.step === "done") bump("townVisitDone"); });
+    K.on("breadFest", e => { if (e?.step === "buy" && e.n === 5) bump("breadFestAll"); });
+    K.on("scienceWar", e => { if (e?.step === "play" && e.played && e.win) bump("scienceWarWin"); });
+    K.on("umbrellaWalk", e => { if (e?.step === "done" && e.dry) bump("umbrellaDry"); });
+    K.on("lostShift", e => { if (e?.step === "done" && e.hits === 5) bump("lostShiftAll"); });
+    K.on("gooseTalk", e => { if (e?.step === "done" && e.hits === 4) bump("gooseTalkAll"); });
+    K.on("returnSlip", e => { if (e?.step === "done" && e.hits === 4) bump("returnSlipAll"); });
+    K.on("talkRun", e => { if (e?.step === "done" && e.ok === 2) bump("talkRunBoth"); });
+    K.on("menuProphecy", e => { if (e?.step === "done" && e.hits === 3) bump("menuProphecyAll"); });
     K.on("sleepPlan", e => { if (e?.step === "result" && e.hits === 3) bump("sleepPlanAp"); });
     K.on("hometownDish", e => { if (e?.step === "dinner" && e.hits === 3) bump("hometownDish"); });
     K.on("softGhost", e => { if (e?.step === "read") bump("softGhost"); });

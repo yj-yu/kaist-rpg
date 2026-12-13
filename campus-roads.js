@@ -1890,7 +1890,7 @@
         )
       );
       let coarseCount = b.index.length;
-      if (K.tier === "low") {
+      if (K.tier === "low" || window.KaistDrawRanges) {
         // Keep broad road surfaces first in the same index buffer. Subpixel paint and kerb
         // details can then be skipped on distant sectors without a second mesh or draw.
         const base = [], fine = [];
@@ -1906,7 +1906,8 @@
       const mesh = new T.Mesh(g, sector.startsWith("district-") ? districtMaterial : material);
       if (coarseCount < b.index.length) {
         mesh.onBeforeRender = (renderer,scene,camera) => {
-          const limit = Math.max(140,renderer.domElement.height*camera.projectionMatrix.elements[5]*.13);
+          const focal=renderer.domElement.height*camera.projectionMatrix.elements[5];
+          const limit = K.tier==="low" ? Math.max(140,focal*.13) : Math.max(700,focal*.50);
           if (g.boundingBox.distanceToPoint(camera.position)>limit) g.setDrawRange(0,coarseCount);
         };
         // Spatial queries outside the render pass still see the entire mapped surface.

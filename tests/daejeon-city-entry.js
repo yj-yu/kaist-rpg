@@ -11,7 +11,7 @@ module.exports=async({browser,base,out})=>{
     const url=new URL("?gfx=low&lang=ko",base);
     const boot=()=>page.waitForFunction(()=>window.__g?.player,null,{timeout:120000});
     await page.goto(url.href,{waitUntil:"commit"});await boot();
-    assert.equal(cityRequests.length,0,"ordinary campus should not request the city");
+    assert.equal(cityRequests.length,0,"ordinary campus should not request the city "+cityRequests.join(", "));
     // The game stamps its own saves with t (when it was saved); compare the place only.
     const place=s=>s&&{x:s.x,z:s.z,yaw:s.yaw};
     const saved=await page.evaluate(()=>{

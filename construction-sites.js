@@ -2,7 +2,7 @@
    큰 현장에는 타워크레인을 세운다. 이름 있는 현장은 출입구 옆에 공사 안내판을 단다.
    - 울타리는 외곽선을 따라 2m 판으로 세우고, 건물 안이나 차도 위에 걸리는 판은 뺀다. 차도에 가장 가까운 변 가운데를 7m 비워 출입구로 둔다.
    - 크레인 지브는 천천히 돈다. 정점색 메시 하나(울타리, 컨테이너, 크레인 몸통) + 돌아가는 지브 메시 + 안내판 메시.
-   - 울타리, 컨테이너, 크레인 받침은 걸어서 못 지나간다(KaistProps.solid). 길 위에는 울타리를 세우지 않는다. ?sites=0 으로 끈다. API: KRPG.constructionSites = { group, sites } */
+   - 울타리, 컨테이너, 크레인 받침은 걸어서 못 지나간다(KaistProps.solid). 길 위에는 울타리를 세우지 않는다. ?sites=0 으로 끈다. 크레인 지브는 일요일, 7시 전과 18시 뒤, 비나 눈, 33도 넘는 한낮(14~17시)에는 멈춘다(idle()). API: KRPG.constructionSites = { group, sites, idle } */
 (function () {
   "use strict";
   const K = window.KRPG, T = window.THREE;
@@ -28,6 +28,8 @@
       steel: rgb("#e0b21f"), weight: rgb("#8c9091"), cab: rgb("#f1f1ec"), pile: rgb("#a7a39a"), rebar: rgb("#7a4a2e"), net: rgb("#3c6e47")
     };
     const sites = [], signs = [], jibs = [], solids = [], marks = [], beacons = [];
+    // 크레인이 쉬는 때: 일요일, 7시 전과 18시 뒤, 비나 눈, 33도 넘는 한낮(14~17시)
+    const idle = () => { const c = K.clock, w = K.weather, h = c?.hour ?? 12; return c?.calendar?.weekday === 0 || h < 7 || h >= 18 || w?.kind === "rain" || w?.kind === "snow" || ((w?.temp ?? 0) >= 33 && h >= 14 && h < 17); };
     const ground = (x, z) => K.hAt(x, z);
     const onBuilding = (x, z) => !!(K.buildingAt && K.buildingAt(x, z));
     const onDrive = (x, z) => { const r = K.roadAt(x, z); return !!(r && DRIVE.has(r.type)); };
@@ -146,7 +148,7 @@
       const pose = () => { jibs.forEach((j, i) => { q.setFromAxisAngle(up, j.a); m.compose(v.set(j.x, j.y, j.z), q, one); inst.setMatrixAt(i, m); }); inst.instanceMatrix.needsUpdate = true; };
       pose(); inst.computeBoundingSphere(); group.add(inst);
       let acc = 0;
-      K.onFrame(dt => { acc += dt; if (acc < .1) return; jibs.forEach(j => { j.a += j.s * acc; }); acc = 0; pose(); });
+      K.onFrame(dt => { acc += dt; if (acc < .1) return; if (idle()) { acc = 0; return; } jibs.forEach(j => { j.a += j.s * acc; }); acc = 0; pose(); });
     }
     if (signs.length || marks.length) group.add(signMesh(signs, marks));
     K.scene.add(group);
@@ -163,7 +165,7 @@
     }
     // 크레인 꼭대기 항공 장애등(roof-beacons.js, 밤에만 깜빡임)
     if (beacons.length) { if (K.roofBeacons && K.roofBeacons.add) K.roofBeacons.add(beacons); else K.pendingBeacons = (K.pendingBeacons || []).concat(beacons); }
-    K.constructionSites = { group, sites };
+    K.constructionSites = { group, sites, idle };
   }
 
   // 공사 안내판: 출입구 오른쪽 울타리 바깥 면에 붙는 흰 판(위 파란 띠, 공사 이름).
