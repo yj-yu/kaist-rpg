@@ -32,3 +32,36 @@ test("shell draws trim invisible ends only and restore the full range for shadow
   mesh.updateMatrixWorld();
   check(80,6,2,1);
 });
+
+test("window suffix clipping retains every visible pane and resets between cameras",()=>{
+  const window={THREE:T},document={createElement:()=>({getContext:()=>({})})};
+  vm.runInNewContext(fs.readFileSync(require.resolve("../campus-realism.js"),"utf8"),{window,document});
+  const sector=window.KaistCampusFacades({scene:new T.Scene(),renderer:{shadowMap:{enabled:true}},
+    tier:"low",hAt:()=>0,onFrame:()=>{}});
+  for(const x of [10,110,60,150]){
+    sector.add({c:[x,10],h:14,fl:4,hs:"levels"},[[x-6,4],[x+6,4],[x+6,16],[x-6,16]],0,[]);
+  }
+  const panes=sector.finish().find(m=>m.name==="campus-windows-0,0");
+  const total=panes.count,g=panes.geometry;
+  assert(total>32);
+  const camera=new T.OrthographicCamera(-8,8,20,-20,.1,100);
+  let cuts=0;
+  for(const x of [10,60,150,110,83,220,10]){
+    camera.position.set(x,6,50);
+    camera.updateMatrixWorld();
+    const frustum=new T.Frustum().setFromProjectionMatrix(new T.Matrix4()
+      .multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    panes.onBeforeRender({domElement:{height:540}},null,camera);
+    const drawn=g.drawRange.count===0?0:panes.count;
+    if(drawn>0 && drawn<total)cuts++;
+    const m=new T.Matrix4();
+    for(let i=drawn;i<total;i++){
+      panes.getMatrixAt(i,m);
+      assert(!frustum.intersectsBox(g.boundingBox.clone().applyMatrix4(m)));
+    }
+    panes.onAfterRender();
+    assert.equal(panes.count,total);
+    assert.deepEqual(g.drawRange,{start:0,count:Infinity});
+  }
+  assert(cuts>=3);
+});
