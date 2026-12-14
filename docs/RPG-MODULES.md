@@ -148,6 +148,7 @@
 - `campus-yearparty.js`: 🥂 송년회 총무(12/8~27, 친구 셋 이상, 해마다). 단톡방 실마리로 날짜(금토 셋, 친구마다 안 되는 날), 장소 셋(바라는 것), 그날 올해의 상(friendLog.entry 가장 많이 한 일). why "yearparty". friendLog API에 NAMES 내보냄.
 - `campus-sejong.js`: 🚌 세종 BRT 당일치기(노은 9~13). 세 곳 순서 짜기(도서관 월요일 쉼, 옥상정원 11, 14시만), simulate()로 기다림과 늦음 점수. why "sejong", wallet why "버스:".
 - `campus-campustour.js` 🚩 견학 고등학생 캠퍼스 안내 알바(수 10~12 E14 150m, 본관 카드 단추, 한 주 한 번). 선생님 쪽지로 좋아하는 것 둘(LIKES 일곱), 들를 곳 STOPS 아홉(건물 코드 B.c 좌표, 오리연못은 [140,218]) 중 넷까지 순서. plan(order, likes) 순수: 분당 60m, 들른 곳 14분, 식당 끝, 60분, 1.2km 넘으면 지침(연못 -500m). 7점 만점, 알바비 2만+3천x점수. ?campustourany=1.
+- `campus-volunteerhours.js` 🤲 다른 봉사 놀거리 이벤트를 봉사 시간으로(repairCafe 3 고친 게 있으면, kioskClass 2, plog 2, storytimeDone 2). RULES 표에 줄 더하기. K.volunteer.addHours가 인증서까지.
 - `campus-briquette.js` 🧱 대동 연탄 나눔(station-market 300m, 12~2월 토 9~13, 한 주 한 번). SEGS 다섯(종류 평지/계단/굽은 길, 가파름), 사람 다섯(me, f=친구나 동네 청년, gran, teen, boss; 힘, 버릇 곱). rate(order, who) 순수 = 구간 최솟값, 친구가 me 옆이면 1.1배. 300장 50분(분당 6장)이면 성공. 봉사 시간은 K.volunteer.addHours(새 API, volunteer 이벤트 안 냄). ?briquetteany=1.
 - `campus-prompter.js` 🎭 둔산 동네 극단 프롬프터(dunsan-tanbang 300m, 토 18~21, 한 주 한 번). PLAYS 셋(여덟 줄), 막힌 곳 셋(2~7번째 줄), choices(p,line,seed) 순수(맞는 줄 + 둘 이상 떨어진 줄 둘, 앞 줄 제외). 엿보기는 막마다 한 번, 맞혀도 0.5. 친구는 CAST 배역, 그 배역 줄 하나 꼭 막힘(why prompter). ?prompterany=1.
 - `campus-repaircafe.js` 🛠️ 관평 수리 카페(gwanpyeong-jeonmin 300m, 둘째 일 13~17, 달마다 한 번). ITEMS 여섯 중 넷, 고장 후보 셋(seed), 점검 셋(보이는 후보 목록), 점검 둘(친구와면 셋). shows(it,k,f), left(it,seen) 순수, 어느 물건이든 점검 둘로 가려짐(시험 검사). 넷 다면 master. why repaircafe. ?repaircafeany=1.
