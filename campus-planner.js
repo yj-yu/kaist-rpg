@@ -79,6 +79,7 @@
       if (K.seniorGrad && c.month === 2 && c.date === 20 && K.seniorGrad.who()) out.push({ ic: "💐", t: L("선배 졸업식 10~15시, 대강당", "Senior's graduation 10:00-15:00, auditorium"), h: 10 });
       if (K.routeHearing?.state?.cur && c.weekday >= 1 && c.weekday <= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from >= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from <= 12) out.push({ ic: "🚏", t: L("노선 공청회 14~17시, 둔산 시청", "Route hearing 14:00-17:00, Dunsan City Hall"), h: 14 });
       if (K.kioskClass && (c.weekday === 2 || c.weekday === 4) && k > 0 && K.kioskClass.state.n > 0 && K.kioskClass.state.grads < 5) out.push({ ic: "📲", t: L("복지관 키오스크 교실 14~17시, 월평", "Kiosk class 14:00-17:00, Wolpyeong"), h: 14 });
+      if (K.paperBridge && c.weekday === 4) out.push({ ic: "🌉", t: L("기계공학동 종이 다리 대회 16~19시", "Paper bridge contest, Mech. Eng. 16:00-19:00"), h: 16 });
       if (K.eggDrop && c.month === 4 && c.date === 18) out.push({ ic: "🪂", t: L("과학의 달 달걀 낙하 대회(24일까지) 10~17시", "Science Month egg drop (through the 24th) 10:00-17:00"), h: 10 });
       if (K.tashuFix && c.weekday === 1) out.push({ ic: "🛻", t: L("둔산 타슈 재배치 알바 평일 6~9시", "Dunsan bike rebalancing, weekdays 6:00-9:00"), h: 6 });
       if (K.jegi && c.weekday === 0) out.push({ ic: "🎐", t: L("둔산 공원 제기차기 9~12시", "Dunsan park jegi 9:00-12:00"), h: 9 });

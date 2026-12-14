@@ -355,6 +355,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["bridgeBuilder", "u", ["2킬로그램의 다리", "The Two-Kilo Bridge"], ["종이 다리 대회에서 2.0kg 버티기", "Hold 2.0 kg at the paper bridge contest"], "bridge2kg", 1],
     ["eggSaver", "u", ["달걀을 지킨 쌤", "The Teacher Who Saved the Egg"], ["과학의 달 달걀 낙하 대회 1등", "Win the Science Month egg drop"], "eggWin", 1],
     ["bikeBalancer", "u", ["새벽의 자전거 저울", "Dawn Bike Balancer"], ["타슈 재배치에서 여섯 곳을 다 맞춘 날 세 번", "Balance all six stations on three dawn shifts"], "tashuPerfect", 3],
     ["lineHopper", "u", ["노선 수집가", "Bus Line Collector"], ["서로 다른 버스 노선 15개 타 보기", "Ride 15 different bus lines"], "busLines", 15],
@@ -758,6 +759,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("paperBridge", e => { if ((e?.kg || 0) >= 2) bump("bridge2kg"); });
     K.on("eggDrop", e => { if (e?.rank === 1) bump("eggWin"); });
     K.on("tashuFix", e => { if (e && e.ok === e.of) bump("tashuPerfect"); });
     K.on("busLine", e => { if (e?.first) bump("busLines"); });
