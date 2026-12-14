@@ -1,5 +1,5 @@
 /* campus-volunteerhours.js: 🤲 다른 봉사 놀거리도 봉사 시간으로 친다. 볼일은 K.volunteer.addHours에 맡긴다.
-   - 수리 카페 3시간(물건 하나라도 고쳤을 때), 키오스크 교실 2시간, 플로깅 2시간, 그림책 시간 2시간. 연탄 나눔은 자기 모듈이 직접 더한다.
+   - 수리 카페 3시간(물건 하나라도 고쳤을 때), 키오스크 교실 2시간, 플로깅 2시간, 그림책 시간 2시간, 마라톤 급수대 3시간. 연탄 나눔은 자기 모듈이 직접 더한다.
    - 더할 때마다 짧은 알림. 졸업 요건(봉사 10시간)과 인증서(10, 30, 60시간)에 같이 반영된다.
    API: KRPG.volunteerHours = {RULES}  끄기 ?volhours=0 */
 (() => {
@@ -11,7 +11,8 @@
     ["repairCafe", 3, e => (e?.fixed || 0) >= 1, ["수리 카페", "Repair café"]],
     ["kioskClass", 2, () => true, ["키오스크 교실", "Kiosk class"]],
     ["plog", 2, () => true, ["플로깅", "Plogging"]],
-    ["storytimeDone", 2, () => true, ["그림책 시간", "Story time"]]
+    ["storytimeDone", 2, () => true, ["그림책 시간", "Story time"]],
+    ["waterStation", 3, () => true, ["마라톤 급수대", "Marathon water station"]]
   ];
   K.onBuilt(() => {
     for (const [ev, h, ok, n] of RULES) K.on(ev, e => {
