@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    scopebuild: ["같이 올려다보자고 먼저 말해 주는 사람.", "You're the one who says \"let's look up together.\""],
     marketlunch: ["남의 부탁을 자기 일처럼 꼼꼼히 챙기는 사람.", "You handle other people's requests as carefully as your own."],
     chiptest: ["막혀도 하나씩 바꿔 보며 끝까지 원인을 찾는 사람.", "You find the root cause by changing one thing at a time."],
     turtlebug: ["답을 바로 주지 않고 같이 찾아 주는 사람.", "You help people find the answer instead of just handing it over."],
