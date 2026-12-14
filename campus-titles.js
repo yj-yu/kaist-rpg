@@ -348,6 +348,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["potatoBoss", "u", ["드럼통 사장님", "Drum Barrel Boss"], ["군고구마 노점에서 이만 원 넘게 남기기", "Clear ₩20,000 profit at the sweet potato stall"], "potatoRich", 1],
     ["pitchCoach", "u", ["포스트잇 코치", "Sticky-Note Coach"], ["친구 발표 연습을 들어 주고 세 번 잘 끝나게 돕기", "Help three friends' talks go well"], "pitchGood", 3],
     ["altoVoice", "u", ["빈 음 채우는 알토", "The Alto Who Fills the Gap"], ["동네 합창단 정기 공연에 서기", "Sing at the neighborhood choir concert"], "choirConcert", 1],
     ["woodworker", "u", ["두 번 재는 목수", "Measure-Twice Carpenter"], ["목공 공방에서 한 번에 딱 맞게 세 번 자르기", "Get a first-try fit at the woodshop three times"], "woodPerfect", 3],
@@ -735,6 +736,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("sweetPotato", e => { if (e?.profit >= 20000) bump("potatoRich"); });
     K.on("friendPitch", e => { if (e && e.got * 3 >= e.best * 2) bump("pitchGood"); });
     K.on("choir", e => { if (e?.concert) bump("choirConcert"); });
     K.on("woodshop", e => { if (e?.perfect) bump("woodPerfect"); });

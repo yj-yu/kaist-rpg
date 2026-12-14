@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    sweetpotato: ["🍠", ["네가 \"군고구마 왔어요오\" 외치던 목소리, 겨울만 되면 생각나.", "Every winter I remember you yelling \"Hot sweet potatoes heeere.\""]],
     friendpitch: ["📊", ["발표 전날 밤 네가 붙여 준 포스트잇, 아직 노트북에 붙어 있어.", "The sticky notes you gave me the night before my talk are still on my laptop."]],
     choir: ["🎵", ["합창단에서 네가 고개 저어 준 덕에 틀린 음 하나 피했잖아. 그 화음 아직 귀에 있어.", "You shook your head at choir and saved me from a wrong note. That chord is still in my ears."]],
     woodshop: ["🪚", ["목공 공방에서 네가 줄자 들고 \"이건 B야\" 하던 목소리, 그 책꽂이 볼 때마다 들려.", "Every time I see that shelf I hear you holding the tape: \"This one goes on B.\""]],

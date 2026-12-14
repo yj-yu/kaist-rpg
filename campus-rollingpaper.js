@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    sweetpotato: ["드럼통 앞에서 손 녹이며 같이 웃던 겨울 저녁, 그게 제일 따뜻했어.", "Warming our hands at the drum and laughing on that winter evening, that was the warmest I've been."],
     friendpitch: ["내가 떨 때마다 솔직하게, 근데 아프지 않게 말해 줘서 고마웠어.", "Thanks for always being honest when I was nervous, without making it hurt."],
     choir: ["네 옆에서 노래하면 내 음도 제자리를 찾는 것 같았어.", "Singing next to you, my notes always seemed to find their place."],
     woodshop: ["같이 두 번 재고 한 번 자른 날처럼, 너랑은 서두르지 않아도 돼서 좋았어.", "Like that day we measured twice and cut once, I never had to rush with you."],
