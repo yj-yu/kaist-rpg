@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["seatLedger", ["seatLedger"], () => true, ["소극장에서 젖은 예매 장부를 되살리는 봉사를 했어", "I volunteered restoring a soaked ticket ledger at a small theater"], ["\"연극 보면 나도 좀 데려가\"", "\"Take me along to a play sometime\""]],
     ["kmapCover", ["kmapCover"], () => true, ["논리 회로 실습 조교 알바를 했어", "I worked as a logic circuits lab TA"], ["\"그럼 집에 고장 난 리모컨도 좀 봐라\"", "\"Then fix the broken remote at home\""]],
     ["plotSplit", ["plotSplit"], () => true, ["동네 주민 텃밭을 나눠 주는 봉사를 했어", "I volunteered dividing a neighborhood community garden"], ["\"그럼 내년엔 우리 집 마당도 좀 갈아라\"", "\"Then come dig our yard next year\""]],
     ["readMerge", ["readMerge"], () => true, ["유전체 실습 조교 알바를 했어. DNA 조각을 이어 붙이는 거야", "I worked as a genomics lab TA, piecing DNA reads together"], ["\"그럼 우리 집안 내력도 좀 읽어 봐라\"", "\"Then read our family history while you are at it\""]],
