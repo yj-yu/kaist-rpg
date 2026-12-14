@@ -41,6 +41,7 @@
     peak: ["🏔️", ["산 정상 도장", "a summit stamp"], ["주말 아침에 산 하나 오를래? 리본 색은 네가 외워.", "Climb a mountain this weekend morning? You memorize the ribbon color."], ["정상에서 먹은 김밥이 제일 맛있었어", "The gimbap at the summit was the best"], "daedeok-songchon"],
     sejong: ["🚌", ["세종 당일치기", "a Sejong day trip"], ["오늘 BRT 타고 세종 갈래? 순서는 네가 짜.", "BRT to Sejong today? You plan the route."], ["세종 호수공원 바람 또 맞고 싶다", "I miss the wind at Sejong Lake Park"], "noeun"],
     maple: ["🍁", ["계룡산 단풍", "Gyeryongsan foliage"], ["이번 주말 계룡산 단풍 보러 갈래? 동학사 버스 유성에서 타.", "Gyeryongsan foliage this weekend? We catch the Donghaksa bus in Yuseong."], ["삼불봉에서 본 능선 아직도 눈에 선해", "I can still see that ridge from Sambulbong"], "yuseong-center"],
+    drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
     hoops: ["🏀", ["3대3 농구", "a 3-on-3 game"], ["저녁에 농구장 갈래? 모르는 팀이랑 한 판 붙자.", "Court tonight? Let's take on some strangers at 3-on-3."], ["그 마지막 패스 아직도 생각나", "Still thinking about that last pass"], "kaist"],
     kayak: ["🛶", ["갑천 카약", "Gapcheon kayak"], ["주말에 갑천 카약 탈래? 2인승으로.", "Gapcheon kayak this weekend? Tandem."], ["카약에서 젖은 바지 아직 안 말랐어", "My pants from the kayak still aren't dry"], "doan-gwanjeo"],
@@ -92,6 +93,7 @@
       if (K.peaks && x >= 7 && x < 11 && (wd() === 0 || wd() === 6) && !/rain|snow/.test(K.weather?.kind || "")) out.push("peak");
       if (K.sejong && x >= 8 && x < 12 && K.sejong.state.day !== d()) out.push("sejong");
       if (K.gyeryong?.season?.() && x >= 7 && x < 10 && (wd() === 0 || wd() === 6) && K.gyeryong.state.day !== d()) out.push("maple");
+      if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
       if (K.hoops && x >= 16 && x < 20 && K.hoops.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("hoops");
       if (K.kayak?.season?.() && x >= 10 && x < 15 && (wd() === 0 || wd() === 6) && K.kayak.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("kayak");
@@ -144,6 +146,7 @@
     K.on("picnic", e => done("pic", [e?.mate]));
     K.on("skyPark", e => done("sky", [e?.mate]));
     K.on("jangtae", e => done("forest", [e?.mate]));
+    K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
     K.on("hoops", e => { if (e?.mates?.length) done("hoops", e.mates); });
     K.on("kayak", e => { if (e?.mate) done("kayak", [e.mate]); });

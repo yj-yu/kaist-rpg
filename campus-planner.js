@@ -76,6 +76,7 @@
       if (K.booksDown && d % 28 === 22) out.push({ ic: "📚", t: L("학기 책 정리, 후배에게 물려주기(25일째까지)", "Sort this term's books and pass them down (through day 25)"), h: 12 });
       if (K.sugang && d % 28 === 26) out.push({ ic: "🖱️", t: L("다음 학기 수강신청 열림(27일째까지)", "Registration for next term opens (through day 27)"), h: 10 });
       if (K.typhoon && k <= 3 && K.typhoon.isDay(d)) out.push({ ic: "🌀", t: L("태풍 예보, 창문 단속", "Typhoon forecast. Secure windows"), h: 7 });
+      if (K.drive && K.license?.state?.road != null && c.weekday === 6 && k > 0 && K.drive.state.week !== Math.floor((d) / 7)) out.push({ ic: "🚙", t: L("주말 드라이브 가능, 나눔카 9~17시 출발", "Weekend drive possible, car share leaves 9:00-17:00"), h: 9 });
       if (K.haircut?.state?.n && c.weekday !== 1 && (d - K.haircut.state.day === 12 || (d - K.haircut.state.day === 13 && c.weekday === 2))) out.push({ ic: "💇", t: L("머리 자를 때, 유성 동네 미용실 10~20시", "Haircut time, Yuseong salon 10:00-20:00"), h: 10 });
       if (K.birding && c.weekday === 0 && c.month >= 3 && c.month <= 11 && k > 0) out.push({ ic: "🐦", t: L("일요일 아침 탐조, 관평천이나 갑천 6~9시", "Sunday morning birdwatching, Gwanpyeongcheon or Gapcheon 6:00-9:00"), h: 6 });
       if (K.officeHours && (c.weekday === 2 || c.weekday === 4) && K.officeHours.state.week !== Math.floor(d / 7)) { const B = K.officeHours.hall(); if (B) out.push({ ic: "🚪", t: L(`교수님 면담 15~17시, ${B.b.n}`, `Office hours 15:00-17:00, ${B.b.en || B.b.n}`), h: 15 }); }

@@ -11,6 +11,7 @@ module.exports = async ({ browser, base, out }) => {
     const no = KRPG.drive.start(id, "lake");
     KRPG.license.state.road = 0;
     // 버릇별 말: 또박또박은 늘 맞게, 다른 버릇도 표지판(ok)은 늘 있음
+    const pl = [1, 2, 3, 4, 5, 6, 7].some(k => (KRPG.planner?.day?.(k) || []).some(x => x.ic === "🚙")); if (!pl) throw Error("planner");
     const st = KRPG.specials.list().map(s => KRPG.drive.style(s.id));
     document.querySelectorAll("dialog[open]").forEach(d => d.close()); KRPG.drive.open();
     return { id, no, st: [0, 1, 2].map(k => st.filter(x => x === k).length), w0: KRPG.wallet.balance(), p0: KRPG.bonds.score(id), t0: KRPG.clock.day * 1440 + KRPG.clock.minutes };
