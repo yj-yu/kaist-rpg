@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    huffZip: { ev: "huffZip", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🗜️", n: ["동아리 압축 챌린지", "Compression challenge"] },
     tentPlot: { ev: "tentPlot", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "⛺", n: ["캠핑장 텐트 배정", "Campsite tent plots"] },
     sweepRoute: { ev: "sweepRoute", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🚜", n: ["시설팀 새벽 청소", "Facilities dawn sweep"] },
     boxPush: { ev: "boxPush", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🗄️", n: ["이삿짐 창고 상자 밀기", "Moving warehouse boxes"] },

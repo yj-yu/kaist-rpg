@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["huffZip", ["huffZip"], () => true, ["코딩 동아리 압축 챌린지에 나갔어", "I entered the coding club compression challenge"], ["\"무슨 말인지 모르겠지만 잘했다.\"", "\"No idea what that means, but well done.\""]],
     ["tentPlot", ["tentPlot"], () => true, ["갑천 캠핑장에서 텐트 자리 배정 알바를 했어", "I assigned tent plots at the Gapcheon campsite"], ["\"우리도 언제 한번 캠핑 가자.\"", "\"We should go camping together sometime.\""]],
     ["sweepRoute", ["sweepRoute"], () => true, ["새벽에 학교 시설팀 청소차를 몰았어", "I drove the campus sweeper at dawn"], ["\"새벽에 일어나긴 하는구나. 운전 조심해.\"", "\"So you can wake up early. Drive safe.\""]],
     ["boxPush", ["boxPush"], () => true, ["둔산동 이삿짐 창고에서 상자 정리 알바를 했어", "I arranged boxes at a moving warehouse in Dunsan"], ["\"허리 조심해라. 무릎 굽히고 들어.\"", "\"Mind your back. Bend your knees when you lift.\""]],
