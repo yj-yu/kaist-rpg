@@ -355,6 +355,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["tenBeats", "u", ["열 박 장단", "Ten-Beat Rhythm"], ["사물놀이 교실에서 열 박 마디를 끝까지 치기", "Play a full ten-beat phrase at samul nori class"], "samulTen", 1],
     ["codeBreaker", "u", ["번호 해독가", "Code Breaker"], ["친구 사물함을 다섯 번 안에 연 날 세 번", "Open a friend's locker within five tries, three times"], "lockerFast", 3],
     ["timetableSage", "u", ["시간표 박사", "Timetable Sage"], ["터미널 안내 창구에서 손님 여섯을 모두 맞게 보낸 날 두 번", "Send all six terminal customers on the right bus, twice"], "deskStar", 2],
     ["beamBender", "u", ["빛길 내는 사람", "Beam Bender"], ["레이저 거울 미로에서 별 세 개", "Earn three stars in the laser mirror maze"], "laserStar", 3],
@@ -770,6 +771,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("samul", e => { if (e?.best >= 10) bump("samulTen"); });
     K.on("lockerCode", e => { if (e?.ok && e.tries <= 5) bump("lockerFast"); });
     K.on("terminalDesk", e => { if (e?.star) bump("deskStar"); });
     K.on("laserMaze", e => { if (e?.star) bump("laserStar"); });

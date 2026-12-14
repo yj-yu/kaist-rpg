@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["samul", ["samul"], () => true, ["동네 문화센터에서 사물놀이 배웠어", "I learned samul nori at a community center"], ["\"할아버지가 꽹과리 치셨던 거 알아? 피는 못 속인다.\"", "\"Did you know Grandpa played the kkwaenggwari? It runs in the family.\""]],
     ["lockerCode", ["lockerCode"], e => e?.ok, ["친구 사물함 번호를 추리해서 열어 줬어", "I deduced a friend's locker code and opened it"], ["\"너 어릴 때 엄마 자전거 자물쇠도 그렇게 열었지. 기억나?\"", "\"You opened my bike lock like that when you were little. Remember?\""]],
     ["terminalDesk", ["terminalDesk"], () => true, ["터미널 안내 창구에서 알바했어", "I worked a shift at the bus terminal info desk"], ["\"그럼 이제 집 오는 버스는 네가 제일 잘 알겠네. 언제 올 거야?\"", "\"Then you know the bus home better than anyone. When are you coming?\""]],
     ["laserMaze", ["laserMaze"], () => true, ["거울로 레이저 길 내는 실험 했어", "I steered a laser with mirrors in lab"], ["\"눈은 괜찮고? 보안경 꼭 써.\"", "\"Are your eyes okay? Always wear the goggles.\""]],
