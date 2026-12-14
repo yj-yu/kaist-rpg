@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    pvArray: { ev: "pvArray", ok: e => (e?.stars || 0) >= 3, pts: 2, ic: "☀️", n: ["옥상 태양광 배선", "Rooftop solar wiring"] },
     centrifuge: { ev: "centrifuge", ok: e => (e?.stars || 0) >= 4, pts: 2, ic: "🎡", n: ["지오센트리퓨지 실험 보조", "Geo-centrifuge lab job"] },
     abTest: { ev: "abTest", ok: e => (e?.right || 0) >= 3, pts: 2, ic: "📈", n: ["A/B 실험 읽기 알바", "A/B test reading job"] },
     mediate: { ev: "mediate", ok: () => true, pts: 2, ic: "🕊️", n: ["이웃 조정 모임", "Neighbor mediation"] },
