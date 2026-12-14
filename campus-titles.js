@@ -355,6 +355,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["pegSage", "u", ["바둑알 고수", "Peg Sage"], ["바둑알 뛰어넘기 별 둘 두 번", "Earn both peg jumping stars twice"], "pgjPerfect", 2],
     ["strandFolder", "u", ["가닥 접기 장인", "Strand Folder"], ["RNA 접힘 별 둘 두 번", "Earn both RNA folding stars twice"], "rnfPerfect", 2],
     ["floodGuard", "u", ["물막이 반장", "Flood Guard"], ["물길 모래주머니 별 둘 두 번", "Earn both sandbag stars twice"], "fgdPerfect", 2],
     ["rosterSmith", "u", ["배정의 달인", "Roster Smith"], ["조교 배정 별 둘 두 번", "Earn both TA assignment stars twice"], "asgPerfect", 2],
@@ -863,6 +864,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("pegJump", e => { if (e?.stars === 2) bump("pgjPerfect"); });
     K.on("rnaFold", e => { if (e?.stars === 2) bump("rnfPerfect"); });
     K.on("sandBag", e => { if (e?.stars === 2) bump("fgdPerfect"); });
     K.on("taAssign", e => { if (e?.stars === 2) bump("asgPerfect"); });

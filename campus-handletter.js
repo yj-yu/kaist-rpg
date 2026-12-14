@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    pegjump: ["🔘", ["경로당에서 같이 바둑알 넘기던 날, 할아버지보다 네가 더 신나 보였어.", "That day jumping pegs at the seniors' center, you looked even more excited than Grandpa."]],
     rnafold: ["🎗️", ["엇갈리지 않게 짝 짓던 그 가닥처럼, 우리도 잘 맞물려 있는 것 같아.", "Like that strand we paired without crossings, I think we fit together well."]],
     sandbag: ["🛡️", ["갑천에서 같이 모래주머니 나르던 날, 흙투성이 네 얼굴이 제일 든든했어.", "That day hauling sandbags at Gapcheon, your mud-covered face was the most reassuring thing."]],
     taassign: ["🗃️", ["배정표 짜던 날, 너는 늘 남이 덜 힘든 쪽을 먼저 보더라.", "Doing that TA sheet, you always looked first at who'd have it hardest."]],
