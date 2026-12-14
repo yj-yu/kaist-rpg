@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    lockerspot: ["가장 먼 사람부터 챙기는 사람.", "You look after the farthest person first."],
     seatledger: ["지워진 것도 끝까지 되살려 내는 사람.", "You bring back even what was washed away."],
     kmapcover: ["군더더기 없이 꼭 필요한 것만 남기는 사람.", "You keep only what is truly needed."],
     plotsplit: ["모두가 서운하지 않게 몫을 나누는 사람.", "You divide things so no one feels shortchanged."],

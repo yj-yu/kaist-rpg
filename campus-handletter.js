@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    lockerspot: ["📫", ["보관함 자리 정하던 밤, 네가 끝방 걸음 수 세러 복도를 몇 번이나 왕복했는지 몰라.", "That night picking locker spots, you paced the hall counting steps to the end rooms over and over."]],
     seatledger: ["🎦", ["소극장 장부 되살리고 받은 초대권, 같이 본 그 연극 아직도 생각나.", "I still think about the play we saw on that ledger ticket."]],
     kmapcover: ["🟪", ["브레드보드 LED가 처음 켜졌을 때 네가 박수 친 거, 실습실 사람들 다 봤어.", "Everyone in the lab saw you clap when the breadboard LED first lit up."]],
     plotsplit: ["🫛", ["텃밭에서 받은 상추로 같이 쌈 싸 먹은 거, 올해 제일 맛있는 저녁이었어.", "The lettuce wraps from that garden were the best dinner of my year."]],
