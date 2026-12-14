@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    rankvote: ["한 표 한 표 끝까지 공정하게 세는 사람.", "You count every vote, fairly, to the end."],
     streambugs: ["작은 것도 허투루 보지 않는 사람.", "You never overlook the small things."],
     ciphernight: ["엉킨 것도 한 올씩 풀어내는 끈기 있는 사람.", "You untangle anything, one thread at a time."],
     groupslot: ["모두의 사정을 하나하나 챙기는 사람.", "You remember everyone's little constraints."],

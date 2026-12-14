@@ -355,6 +355,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["fairCounter", "u", ["공정한 개표원", "Fair Counter"], ["순위 투표 개표 별 넷 두 번", "Four stars on ranked-vote counts twice"], "rvPerfect", 2],
     ["streamWatcher", "u", ["하천 지킴이", "Stream Watcher"], ["물속 생물 조사 별 셋 두 번", "Three stars on the stream survey twice"], "sbugPerfect", 2],
     ["flagHunter", "u", ["플래그 사냥꾼", "Flag Hunter"], ["암호 입문 밤 세 문제 모두 한 번에 두 번", "Solve all three cipher-night problems first try twice"], "cnPerfect", 2],
     ["slotMaster", "u", ["시간 맞춤의 달인", "Schedule Whisperer"], ["모두 만족하는 모임 시간 세 번", "Find a time everyone likes three times"], "gsPerfect", 3],
@@ -806,6 +807,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("rankVote", e => { if (e?.stars === 4) bump("rvPerfect"); });
     K.on("streamBugs", e => { if (e?.stars === 3) bump("sbugPerfect"); });
     K.on("cipherNight", e => { if (e?.stars === 3) bump("cnPerfect"); });
     K.on("groupSlot", e => { if (e?.stars === 2) bump("gsPerfect"); });
