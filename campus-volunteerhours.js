@@ -8,6 +8,7 @@
   const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   // [이벤트, 시간, 셈할지, 이름]
   const RULES = [
+    ["muralWalk", 2, () => true, ["용전 가양 벽화 골목 지도", "Yongjeon-Gayang mural walk map"]],
     ["choirPhoto", 2, () => true, ["도룡동 어린이 합창단 사진", "Doryong kids' choir photo"]],
     ["stampRoute", 2, () => true, ["관평동 마을 축제 스탬프 투어", "Gwanpyeong festival stamp tour"]],
     ["stepBridge", 2, () => true, ["도안 호수공원 습지 데크", "Doan lake park wetland decks"]],

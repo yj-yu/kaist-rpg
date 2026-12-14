@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    muralwalk: ["🖼️", ["벽화 골목 봉사", "Mural walk volunteering"], ["내일 오후에 가양동 벽화 골목 지도 같이 만들자.", "Make the Gayang mural walk map with me tomorrow afternoon?"], ["다음엔 한 번에", "First try next time"], "yongjeon-gayang"],
     downlink: ["🛰️", ["교신 복구 알바", "Downlink shift"], ["내일 오전에 인공위성연구센터 교신 복구 알바 같이 하자.", "Do the satellite downlink shift at E13 with me tomorrow morning?"], ["다음엔 한 번에", "First try next time"], "kaist"],
     choirphoto: ["🎶", ["합창단 사진 봉사", "Choir photo volunteering"], ["내일 오후에 도룡동 합창단 단체 사진 줄 같이 세우자.", "Help me line up the Doryong choir for their photo tomorrow afternoon?"], ["다음엔 한 번에", "First try next time"], "doryong-sinseong"],
     seqalign: ["🧬", ["서열 정렬 알바", "Gene alignment shift"], ["내일 오후에 의과학연구센터 서열 정렬 알바 같이 하자.", "Do the gene alignment shift at E7 with me tomorrow afternoon?"], ["다음엔 최고점", "Top score next time"], "kaist"],
@@ -206,6 +207,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.muralWalk && x >= 18 && x < 23 && wd() === 1 && K.muralWalk.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("muralwalk");
       if (K.downLink && x >= 18 && x < 23 && wd() === 1 && K.downLink.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("downlink");
       if (K.choirPhoto && x >= 18 && x < 23 && wd() === 2 && K.choirPhoto.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("choirphoto");
       if (K.seqAlign && x >= 18 && x < 23 && wd() === 2 && K.seqAlign.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("seqalign");
@@ -361,6 +363,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("muralWalk", e => { if (e?.friend) done("muralwalk", [e.friend]); });
     K.on("downLink", e => { if (e?.friend) done("downlink", [e.friend]); });
     K.on("choirPhoto", e => { if (e?.friend) done("choirphoto", [e.friend]); });
     K.on("seqAlign", e => { if (e?.friend) done("seqalign", [e.friend]); });
