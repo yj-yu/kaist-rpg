@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    boxpush: ["🗄️", ["이삿짐 창고", "Moving warehouse"], ["내일 오후에 둔산동 이삿짐 창고 알바 같이 하자.", "Join the Dunsan moving warehouse job tomorrow afternoon?"], ["다음엔 별 둘", "Two stars next time"], "dunsan-tanbang"],
     bazaarchange: ["🪙", ["나눔 바자회 거스름", "Charity bazaar change"], ["내일 점심에 인터내셔널센터 나눔 바자회 봉사 같이 하자.", "Volunteer at the International Center bazaar tomorrow at lunch?"], ["다음엔 별 둘", "Two stars next time"], "kaist"],
     slidetoy: ["🪀", ["장난감 수리점 퍼즐", "Toy shop puzzles"], ["토요일 오후에 월평동 장난감 수리점 퍼즐 정리 같이 하자.", "Reset puzzles at the Wolpyeong toy shop Saturday afternoon?"], ["다음엔 별 둘", "Two stars next time"], "wolpyeong-galma"],
     pourlab: ["🧴", ["화학과 용액 준비", "Chemistry solution prep"], ["내일 오전에 화학과 조교실 용액 준비 같이 하자.", "Help with chemistry solution prep tomorrow morning?"], ["다음엔 별 둘", "Two stars next time"], "kaist"],
@@ -180,6 +181,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.boxPush && x >= 18 && x < 23 && wd() === 2 && K.boxPush.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("boxpush");
       if (K.bazaarChange && x >= 18 && x < 23 && wd() === 4 && K.bazaarChange.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("bazaarchange");
       if (K.slideToy && x >= 18 && x < 23 && wd() === 5 && K.slideToy.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("slidetoy");
       if (K.pourLab && x >= 18 && x < 23 && wd() === 3 && K.pourLab.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("pourlab");
@@ -309,6 +311,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("boxPush", e => { if (e?.friend) done("boxpush", [e.friend]); });
     K.on("bazaarChange", e => { if (e?.friend) done("bazaarchange", [e.friend]); });
     K.on("slideToy", e => { if (e?.friend) done("slidetoy", [e.friend]); });
     K.on("pourLab", e => { if (e?.friend) done("pourlab", [e.friend]); });

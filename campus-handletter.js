@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    boxpush: ["🗄️", ["창고에서 같이 상자 밀던 거, 팔은 아팠는데 재밌었어. 밀기 전에 한 번 멈추는 법은 너한테 배웠다.", "Pushing boxes with you in the warehouse hurt my arms but it was fun. You taught me to pause before every push."]],
     bazaarchange: ["🪙", ["바자회 계산대에서 뒷사람 몫까지 남겨 두던 너, 그런 마음이 좋더라.", "At the bazaar counter you saved some for the people behind. I like that about you."]],
     slidetoy: ["🪀", ["수리점에서 같이 퍼즐 밀던 거 생각나. 막히면 한 발 물러서는 너를 보고 많이 배웠어.", "I think of sliding puzzles with you at the shop. Watching you step back when stuck taught me a lot."]],
     pourlab: ["🧴", ["조교실에서 병 셋 들고 끙끙대던 거 기억나? 네가 말없이 한 번 부어 준 덕에 길이 보였어.", "Remember struggling with three bottles in the TA room? The one pour you did for me showed me the way."]],
