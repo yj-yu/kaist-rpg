@@ -302,7 +302,7 @@
       polygonOffsetUnits: -2
     });
     if (mat.isMeshStandardMaterial) mat.roughness = 0.96;
-    mat.customProgramCacheKey = () => mat.isMeshStandardMaterial ? "campus-pavement-pbr-v4" : "campus-pavement-flat-v4";
+    mat.customProgramCacheKey = () => mat.isMeshStandardMaterial ? "campus-pavement-pbr-v5" : "campus-pavement-flat-v5";
     // Grayscale aggregate keeps the measured texture while retaining each road's mapped colour.
     const asphalt = { value: grain };
     mat.userData.asphalt = asphalt;
@@ -370,11 +370,29 @@
           float nearPaint=1.-smoothstep(.008,.052,length(fwidth(groundXZ)));
           vec4 paint=texture2D(roadStencils,alongRoad);
           if(paint.a<.49) discard;
-          // Estimated paint abrasion. Preserve the stencil alpha test and
-          // use independent aggregate channels already sampled above.
-          float chips=smoothstep(.19,.42,fleck.b+.33*mottling);
-          diffuseColor.rgb=pow(paint.rgb,vec3(2.2))*(.96+grit*.35);
-          diffuseColor.rgb*=1.-.53*nearPaint*chips;
+          bool lidStencil=alongRoad.x>.25 && alongRoad.x<.5 && alongRoad.y<.5;
+          if(lidStencil){
+            // The lid tile is cast iron, not white traffic paint. Preserve
+            // its atlas relief while matching the raised surveyed rings.
+            float casting=dot(pow(paint.rgb,vec3(2.2)),vec3(.299,.587,.114));
+            diffuseColor.rgb=vec3(.205,.215,.218)*(.74+.42*casting+.18*grit);
+          }else{
+            // Estimated paint abrasion. Erode only the atlas boundary in
+            // StandardMaterial; low quality keeps the original silhouette.
+            #ifdef STANDARD
+            vec2 stencilTexel=vec2(.001953125);
+            float neighborAlpha=min(min(texture2D(roadStencils,alongRoad+vec2(stencilTexel.x,0.)).a,
+              texture2D(roadStencils,alongRoad-vec2(stencilTexel.x,0.)).a),
+              min(texture2D(roadStencils,alongRoad+vec2(0.,stencilTexel.y)).a,
+              texture2D(roadStencils,alongRoad-vec2(0.,stencilTexel.y)).a));
+            float paintRim=1.-smoothstep(.49,.92,neighborAlpha);
+            float edgeLoss=paintRim*smoothstep(.10,.38,fleck.g+.31*mottling);
+            if(edgeLoss>.62) discard;
+            #endif
+            float chips=smoothstep(.19,.42,fleck.b+.33*mottling);
+            diffuseColor.rgb=pow(paint.rgb,vec3(2.2))*(.96+grit*.35);
+            diffuseColor.rgb*=1.-.53*nearPaint*chips;
+          }
         } else if(surface>36.5) {
           float r=length(alongRoad);
           vec2 weave=mat2(.707,-.707,.707,.707)*alongRoad/vec2(.20,.33);
