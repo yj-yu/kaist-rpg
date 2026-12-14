@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    playlist: ["내 하루에 배경음악을 깔아 준 사람.", "You put a soundtrack under my days."],
     sikhye: ["좋은 건 늘 반으로 나눠 주던 너, 고마워.", "Thanks for always splitting the good stuff half and half."],
     kenken: ["복잡해 보여도 너랑 하나씩 지워 가면 답이 나왔어.", "However tangled it looked, crossing things out with you always led to the answer."],
     samul: ["너랑은 말 안 해도 장단이 맞았어.", "With you, we kept the rhythm without a word."],
