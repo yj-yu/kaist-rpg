@@ -264,6 +264,29 @@ test("surveyed district drain grates and stone stops gain physical depth above l
   assert.match(src,/K\.tier==="low"[\s\S]*surveyedGrate\(at,top,drape,\{recess:kind\.asphalt,steel:kind\.steel\}\)/);
 });
 
+test("surveyed Gung and Eoeun parking dividers gain T-shaped end caps above low quality",()=>{
+  const src=fs.readFileSync(require.resolve('../campus-roads.js'),'utf8');
+  const start=src.indexOf('  function surveyedBayCaps('),end=src.indexOf('\n  const dot =',start);
+  assert(start>=0&&end>start);
+  const caps=new Function(src.slice(start,end)+'; return surveyedBayCaps;')();
+  const lines=[],at=(u,v)=>[u,v],top=()=>3;
+  const emitted=caps(at,(a,b,width,material,height)=>lines.push({a,b,width,material,height}),8,top);
+  assert.equal(emitted,2);
+  assert.deepEqual(lines.map(({a,b})=>[a,b]),[
+    [[-1.04,-.18],[-1.04,.18]],
+    [[1.5,-.18],[1.5,.18]]
+  ]);
+  assert(lines.every(({width,material,height})=>width===.095&&material===8&&height===top));
+
+  const context={window:{}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../district-road-survey.js'),'utf8'),context);
+  const bays=context.window.KaistDistrictRoadSurvey.marks.filter(mark=>mark[0]==='bay');
+  assert.deepEqual([bays.length,bays.filter(([,x])=>x< -700).length,
+    bays.filter(([,x])=>x>=-700).length],[4,1,3]);
+  assert.match(src,/paint\(at\(-1\.04,0\),at\(1\.5,0\),\.095,kind\.white,top\);/);
+  assert.match(src,/if\(K\.tier!=="low"\)surveyedBayCaps\(at,paint,kind\.white,top\);/);
+});
+
 test('district clipping keeps partial index runs, transforms and the full shadow range',()=>{
   const T=window.THREE;
   const pen=new Proxy({}, {get:()=>()=>pen});
