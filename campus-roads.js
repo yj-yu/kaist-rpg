@@ -95,6 +95,21 @@
     "#787783", "#99959a", "#af8578", "#aaa3a1", "#9f6661", "#958e95",
     "#78777c", "#b27370", "#b49c95", "#ffffff", "#aaa3a1"
   ];
+  function surveyedLidRings(at, top, drape, material) {
+    const segments = 16,
+      rings = [[0.345, 0.298], [0.225, 0.205]];
+    let emitted = 0;
+    for (const [outer, inner] of rings) {
+      for (let i = 0; i < segments; i++) {
+        const a = i * Math.PI * 2 / segments,
+          b = (i + 1) * Math.PI * 2 / segments,
+          point = (radius, angle) => at(radius * Math.cos(angle), radius * Math.sin(angle));
+        drape([point(outer, a), point(outer, b), point(inner, b), point(inner, a)], top, material);
+        emitted++;
+      }
+    }
+    return emitted;
+  }
   const dot = (p, q) => p[0] * q[0] + p[1] * q[1];
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const length = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -1799,7 +1814,15 @@
       const at=(u,v)=>[x+right[0]*u+forward[0]*v,z+right[1]*u+forward[1]*v];
       const rect=(w,l)=>[at(-w/2,-l/2),at(w/2,-l/2),at(w/2,l/2),at(-w/2,l/2)];
       const top=q=>flat(q)+pad+.023;
-      if (type === "stone") {
+      if (type === "lid") {
+        const [tile,w,l]=stencils[type];
+        drape(rect(w,l),top,kind.stencil,q=>{
+          const d=[q[0]-x,q[1]-z];
+          return [(tile%4+.5+dot(d,right)/w)/4,
+            1-(Math.floor(tile/4)*256+128-dot(d,forward)/l*192)/512];
+        });
+        if(K.tier!=="low")surveyedLidRings(at,q=>top(q)+.004,drape,kind.steel);
+      } else if (type === "stone") {
         const shape=rect(.43,1.34), stoneTop=q=>top(q)+.34;
         drape(shape,stoneTop,kind.steel);
         shape.forEach((q,i)=>wall(q,shape[(i+1)%4],top,stoneTop,kind.steel));
