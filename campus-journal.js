@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const snbj = K.snowball?.state; if (snbj?.n) out.push(["❄️", L("눈싸움", "Snowball fights"), L(`${snbj.n}번, 최다 명중 ${snbj.best}`, `${snbj.n} fights, best ${snbj.best} hits`), null]);
       const kayj = K.kayak?.state; if (kayj?.n) out.push(["🛶", L("갑천 카약", "Gapcheon kayak"), L(`${kayj.n}번, 안 부딪힌 날 ${kayj.clean}`, `${kayj.n} rides, clean runs ${kayj.clean}`), null]);
       const hoopj = K.hoops?.state; if (hoopj?.n) out.push(["🏀", L("3대3 농구", "3-on-3 basketball"), L(`${hoopj.n}판, ${hoopj.wins}승, 최다 연승 ${hoopj.best}`, `${hoopj.n} games, ${hoopj.wins} wins, best streak ${hoopj.best}`), null]);
       const prj = K.printRush?.state; if (prj?.n) out.push(["🖨️", L("마감 직전 인쇄", "Last-minute printing"), L(`${prj.n}번, 제때 ${prj.onTime}`, `${prj.n} times, on time ${prj.onTime}`), null]);
