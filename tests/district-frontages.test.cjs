@@ -299,7 +299,7 @@ test('surveyed parking bays gain threshold drains and ceiling panels only at hig
       const observed=window.KaistStreetElevations[b.osm];
       const api=env.window.KaistDistrictBuildings({T:window.THREE,tier,hAt:()=>0,
         renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
-      api.add({...b,elevation:{...observed,awning:null,ac:[],glass:null}},b.p,[],0,9,9);
+      api.add({...b,elevation:{...observed,awning:null,ac:[],glass:null,piers:[],bands:[]}},b.p,[],0,9,9);
       const buf=api.chunk(b.c[0],b.c[1]);
       triangles+=buf.index.length/3;positions+=buf.pos.length/3;
     }
@@ -323,7 +323,7 @@ test('surveyed glass walls gain perimeter rails and lower drip edges only at hig
       const observed=window.KaistStreetElevations[b.osm];
       const api=env.window.KaistDistrictBuildings({T:window.THREE,tier,hAt:()=>0,
         renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
-      api.add({...b,elevation:{...observed,awning:null,ac:[],parking:null}},b.p,[],0,9,9);
+      api.add({...b,elevation:{...observed,awning:null,ac:[],parking:null,piers:[],bands:[]}},b.p,[],0,9,9);
       const buf=api.chunk(b.c[0],b.c[1]);
       triangles+=buf.index.length/3;positions+=buf.pos.length/3;
     }
@@ -346,7 +346,8 @@ test('surveyed window openings gain reveals and finished sill ends only at high 
       const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
       vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {add,chunk};'),env);
       const observed=window.KaistStreetElevations[b.osm];
-      const elevation={...observed,awning:null,ac:[],parking:null,glass:null,stores:[],fasciaScan:null};
+      const elevation={...observed,awning:null,ac:[],parking:null,glass:null,stores:[],fasciaScan:null,
+        piers:[],bands:[]};
       const api=env.window.KaistDistrictBuildings({T:window.THREE,tier,hAt:()=>0,
         renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
       api.add({...b,elevation},b.p,[],0,0,9);
@@ -357,6 +358,39 @@ test('surveyed window openings gain reveals and finished sill ends only at high 
   };
   const high=build('high'),low=build('low');
   assert.deepEqual(high,{triangles:low.triangles+640,positions:low.positions+1280});
+});
+
+test('surveyed facade piers and bands gain closed returns only at high quality',()=>{
+  const pen=new Proxy({}, {get:()=>()=>pen});
+  const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
+  const surveyed=town.b.filter(b=>{
+    const s=window.KaistStreetElevations[b.osm];
+    return s?.piers?.length || s?.bands?.length;
+  });
+  const items=surveyed.reduce((n,b)=>{
+    const s=window.KaistStreetElevations[b.osm];
+    return n+(s.piers?.length||0)+(s.bands?.length||0);
+  },0);
+  assert.equal(items,47);
+  assert(surveyed.some(b=>b.district===0) && surveyed.some(b=>b.district===1));
+  const build=tier=>{
+    let triangles=0,positions=0;
+    for(const b of surveyed){
+      const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
+      vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {add,chunk};'),env);
+      const observed=window.KaistStreetElevations[b.osm];
+      const elevation={...observed,awning:null,ac:[],parking:null,glass:null,openings:null,
+        stores:[],fasciaScan:null};
+      const api=env.window.KaistDistrictBuildings({T:window.THREE,tier,hAt:()=>0,
+        renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
+      api.add({...b,elevation},b.p,[],0,0,9);
+      const buf=api.chunk(b.c[0],b.c[1]);
+      triangles+=buf.index.length/3;positions+=buf.pos.length/3;
+    }
+    return {triangles,positions};
+  };
+  const high=build('high'),low=build('low');
+  assert.deepEqual(high,{triangles:low.triangles+376,positions:low.positions+752});
 });
 
 test('the glass leaf at the Nongdae bicycle shop reaches the metal shoe below the display plinth',()=>{
