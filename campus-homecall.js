@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["seqAlign", ["seqAlign"], () => true, ["연구센터에서 유전자 서열 맞추는 알바를 했어", "I worked a shift lining up gene sequences at a research center"], ["\"그게 무슨 말인지 몰라도 대단하네.\"", "\"No idea what that means, but impressive.\""]],
     ["stampRoute", ["stampRoute"], () => true, ["동네 축제 스탬프 투어 길 짜는 봉사를 했어", "I planned a stamp tour route for a neighborhood festival"], ["\"너 어릴 때 도장 다 모은다고 한나절 걸었잖아.\"", "\"You walked half a day collecting every stamp as a kid.\""]],
     ["proctorSeat", ["proctorSeat"], () => true, ["학사팀에서 시험 감독 자리 정하는 알바를 했어", "I helped place exam proctors at the academic office"], ["\"감독 자리 말고 네 시험 자리도 챙겨.\"", "\"Mind your own exam seat too, not just the proctors'.\""]],
     ["busCharge", ["busCharge"], () => true, ["새벽에 전기 마을버스 충전 계획 짜는 알바를 했어", "I planned e-shuttle charging on a dawn shift"], ["\"새벽 알바는 몸 상해. 잠은 꼭 자.\"", "\"Dawn shifts wear you down. Get your sleep.\""]],
