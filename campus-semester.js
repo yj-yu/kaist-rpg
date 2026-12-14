@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    taAssign: { ev: "taAssign", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🗃️", n: ["조교 배정 알바", "TA assignment shift"] },
     careVisit: { ev: "careVisit", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🫓", n: ["안부 방문 봉사", "Check-in visit volunteering"] },
     dicing: { ev: "dicing", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "💠", n: ["웨이퍼 다이싱", "Wafer dicing"] },
     guardPost: { ev: "guardPost", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🧑‍✈️", n: ["안심 귀갓길 봉사", "Safe-walk volunteering"] },

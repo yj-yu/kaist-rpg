@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    taassign: ["🗃️", ["배정표 짜던 날, 너는 늘 남이 덜 힘든 쪽을 먼저 보더라.", "Doing that TA sheet, you always looked first at who'd have it hardest."]],
     carevisit: ["🫓", ["어르신 댁 돌던 날, 너한테 귤 나눠 주던 할머니 웃음이 아직 생각나.", "I still remember the grandmother smiling as she shared tangerines with you."]],
     dicing: ["💠", ["클린룸 앞에서 같이 칩 자르던 날, 자투리 하나 없이 딱 맞았던 것처럼 우리도 잘 맞아.", "Like those chips we cut without a single scrap, we just fit."]],
     guardpost: ["🧑‍✈️", ["골목 지도 같이 보던 밤, 너랑 있으면 어디든 안심이 돼.", "That night over the alley map, I realized anywhere feels safe with you."]],

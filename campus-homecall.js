@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["taAssign", ["taAssign"], () => true, ["학과 사무실에서 조교 배정표 짜는 알바를 했어", "I worked a shift building a TA assignment sheet"], ["\"벌써 조교 걱정하는 학년이 됐어?\"", "\"Already old enough to worry about TAs?\""]],
     ["careVisit", ["careVisit"], () => true, ["동네 어르신들께 반찬 들고 안부 방문 다녀왔어", "I visited seniors in a neighborhood with side dishes"], ["\"할머니한테도 전화 좀 드려.\"", "\"Call your grandma too.\""]],
     ["dicing", ["dicing"], () => true, ["반도체 시편을 칩으로 자르는 알바를 했어", "I worked a shift dicing semiconductor coupons into chips"], ["\"손 다치지 않게 조심해.\"", "\"Careful with your hands.\""]],
     ["guardPost", ["guardPost"], () => true, ["동네 안심 귀갓길 지킴이 자리 정하는 봉사를 했어", "I helped place safe-walk guards in a neighborhood"], ["\"너도 밤늦게 다닐 땐 큰길로 와.\"", "\"You stick to the main roads at night too.\""]],
