@@ -484,7 +484,7 @@ test('surveyed storefront fascias gain top and end returns only at high quality'
   assert.deepEqual(low,baseLow);
 });
 
-test('surveyed upper window rows gain projecting sills only above low quality',()=>{
+test('surveyed upper window rows gain closed reveals and projecting sills above low quality',()=>{
   const pen=new Proxy({}, {get:()=>()=>pen});
   const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
   const surveyed=town.b.filter(b=>{
@@ -523,7 +523,7 @@ test('surveyed upper window rows gain projecting sills only above low quality',(
     return {triangles,positions};
   };
   const high=build('high'),withoutSills=build('high',false),low=build('low'),baseLow=build('low',false);
-  assert.deepEqual(high,{triangles:withoutSills.triangles+spans*4,positions:withoutSills.positions+spans*8});
+  assert.deepEqual(high,{triangles:withoutSills.triangles+spans*10,positions:withoutSills.positions+spans*20});
   assert.deepEqual(low,baseLow);
 });
 
