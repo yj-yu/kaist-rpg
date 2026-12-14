@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    langbuddy: ["🛂", ["아마라 볼일 따라갔던 날, 네가 안내문을 쉬운 말로 바꿔 주는 거 보고 놀랐어. 나도 처음 듣는 설명이었거든.", "The day I tagged along on Amara's errand, I was amazed how you turned those notices into plain words. Even I learned something."]],
     scopebuild: ["🪐", ["N5 옥상에서 같이 토성 본 밤 기억나? 네가 접안렌즈 바꿔 끼우면서 \"이번엔 진짜 보인다\" 하던 목소리, 별보다 더 기억에 남아.", "Remember the night we saw Saturn on the N5 roof? Your voice saying \"this time it's really there\" as you swapped eyepieces stuck with me more than the stars."]],
     marketlunch: ["🥦", ["노은 시장에서 나눠 돌던 날, 네가 정육점 쪽 맡고 내가 반찬가게 맡았잖아. 그날 어르신들이 국 더 달라고 하신 거, 아직도 뿌듯해.", "That day at the Noeun market we split up, you took the butcher and I took the deli. The elders asking for more soup still makes me proud."]],
     chiptest: ["🔲", ["반도체동에서 칩 고장 찾던 날, 네가 \"이번엔 a만 켜 보자\" 할 때 다 풀리던 거 기억나. 그 뒤로 막히면 하나만 바꿔 보는 버릇이 생겼어.", "Remember the chip testing day, when you said \"let's just turn on a\" and it all clicked? Now when I'm stuck I change one thing at a time."]],
