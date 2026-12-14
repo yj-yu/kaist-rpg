@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const ctj = K.campusTour?.state; if (ctj?.n) out.push(["🚩", L("캠퍼스 안내 알바", "Campus tour job"), L(`안내 ${ctj.n}번, 최고 ${ctj.best}/7점`, `${ctj.n} tours, best ${ctj.best}/7`), null]);
       const bkpj = K.bikePath?.state; if (bkpj?.n) out.push(["🚲", L("갑천 자전거길", "Gapcheon bike path"), L(`${bkpj.n}번, 가장 빠른 기록 ${bkpj.best}분`, `${bkpj.n} rides, best ${bkpj.best} min`), null]);
       const sgrj = K.seniorGrad?.state; if (sgrj?.n) out.push(["💐", L("선배 졸업식", "Senior graduations"), L(`축하한 선배 ${sgrj.n}명`, `${sgrj.n} seniors celebrated`), null]);
       const ucj = K.urpConf?.state; if (ucj?.n) out.push(["🪧", L("학술대회", "Conferences"), L(`포스터 ${ucj.n}번, 발표상 ${ucj.awards}, 명함 ${ucj.cards}`, `${ucj.n} posters, ${ucj.awards} awards, ${ucj.cards} cards`), null]);
