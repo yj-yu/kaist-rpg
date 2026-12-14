@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    markerpanel: ["🧷", ["실습실에서 균주 A랑 B가 끝까지 안 갈려서 둘이 같이 머리 싸맸던 거 기억나?", "Remember strains A and B refusing to split, and us both holding our heads?"]],
     ineqgrid: ["🔺", ["과학관에서 아이들이 너를 선생님이라고 부르던 거, 나 아직도 웃겨.", "The kids at the science museum calling you teacher still makes me laugh."]],
     shipplan: ["🚛", ["실습실에서 운송비 표 붙잡고 있던 날, 네가 답 찾고 소리 지른 거 아직도 웃겨.", "That day stuck on the shipping table, you shouting when you found the answer still makes me laugh."]],
     passplan: ["🎫", ["노은역에서 학생들 표 골라 주던 날, 계산기 두드리는 네 손이 제일 빨랐어.", "That day at Noeun Station picking passes, your fingers on the calculator were the fastest."]],

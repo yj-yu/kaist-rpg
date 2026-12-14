@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    markerpanel: ["비슷해 보이는 것들 사이에서 다른 점을 꼭 찾아내는 사람.", "You always find what sets look-alikes apart."],
     ineqgrid: ["막힌 데서 실마리 하나를 먼저 찾아 주는 사람.", "You find the first loose thread when everyone is stuck."],
     shipplan: ["모두에게 골고루, 가장 덜 들게 나누는 사람.", "You share things out fairly, at the least cost to all."],
     passplan: ["남의 지갑까지 내 것처럼 아껴 주는 사람.", "You guard other people's wallets like your own."],
