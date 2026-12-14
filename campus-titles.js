@@ -63,6 +63,7 @@
     ["story", "l", ["편지의 끝을 찾은 사람", "The One Who Found the Last Letter"], ["메인 이야기 여섯 장 모두", "Finish all six main story chapters"], "story", 6],
     ["story2", "l", ["답장을 이어 준 사람", "The One Who Carried the Reply"], ["메인 이야기 2부까지 열두 장 모두", "Finish all twelve main story chapters"], "story", 12],
     ["story3", "l", ["다음 편지를 건넨 사람", "The One Who Passed On the Letter"], ["메인 이야기 3부까지 열여덟 장 모두", "Finish all eighteen main story chapters"], "story", 18],
+    ["story4", "l", ["도시에 편지를 남긴 사람", "The One Who Left a Letter to the City"], ["메인 이야기 4부까지 스물네 장 모두", "Finish all twenty-four main story chapters"], "story", 24],
     ["hang1", "r", ["약속 장인", "Plans Keeper"], ["단짝과 시내 약속 5번 지키기", "Keep 5 city hangouts with close friends"], "hangout", 5],
     ["town1", "u", ["대전 이웃사촌", "Daejeon Neighbor"], ["동네 이웃 부탁 6개", "Help 6 Daejeon neighbors"], "townDone", 6],
     ["town2", "l", ["대전 반장님", "Daejeon Block Captain"], ["동네 이웃 열둘 모두 돕기", "Help all 12 Daejeon neighbors"], "townDone", 12],
