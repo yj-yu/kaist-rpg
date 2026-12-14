@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    anchovybox: ["🦐", ["중앙시장에서 멸치 상자 달던 날, 내가 셋으로 나누라고 했는데 네가 더 잘하더라. 그날 받은 멸치로 볶음 해 먹었어.", "That day weighing anchovy boxes at the market, I told you to split in threes and you did it better than me. I made stir-fried anchovies with the bag we got."]],
     maker3d: ["⚙️", ["메이커 스페이스에서 네가 뽑아 준 부품, 아직 책상에 붙어 있어. 눕히는 방향 하나로 그렇게 달라지는 줄 몰랐어.", "The part you printed at the makerspace is still on my desk. I never knew the angle you lay it down could change so much."]],
     folkgames: ["🪃", ["노은 놀이 마당에서 투호 하던 날, 둘 다 꼬마 대장한테 딱지로 탈탈 털렸잖아. 다 커서 그렇게 진지하게 논 거 오랜만이었어.", "That day of tuho at Noeun, the kid champ beat us both at ddakji. I hadn't played that seriously since I was little."]],
     lunchrush: ["🧾", ["김밥집 점심 러시 때 나는 계산대에서 허둥대는데 넌 주문서를 척척 넘기더라. 이모님이 싸 준 김밥, 버스에서 반 나눠 먹은 거 기억나?", "During the lunch rush I fumbled at the register while you flipped tickets like a pro. Remember splitting Auntie's gimbap on the bus home?"]],

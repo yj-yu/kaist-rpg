@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    anchovybox: ["🦐", ["건어물 가게 저울", "Market balance scale"], ["금요일 아침에 중앙시장 건어물 가게 같이 가자. 양팔 저울로 상자 찾는 일이래.", "Central market fish shop Friday morning? We find the odd box with a balance scale."], ["다음엔 열두 상자까지", "All the way to twelve boxes next time"], "station-market"],
     maker3d: ["⚙️", ["메이커 스페이스", "Makerspace"], ["토요일에 관평 메이커 스페이스 갈래? 네 부품 하나 뽑아 줄게.", "Makerspace in Gwanpyeong on Saturday? I'll print you a part."], ["다음엔 받침 없이", "No supports next time"], "gwanpyeong-jeonmin"],
     folkgames: ["🪃", ["전통 놀이 마당", "Folk games"], ["일요일에 노은 공원 놀이 마당 가자. 투호, 딱지, 비석치기 내기래.", "Folk games at a Noeun park on Sunday? Tuho, ddakji and biseok, with bets."], ["다음엔 꼬마 대장 이기기", "Beat the kid champ next time"], "noeun"],
     lunchrush: ["🧾", ["김밥집 점심 러시", "Gimbap lunch rush"], ["중구 시장 김밥집 점심 알바 같이 할래? 넌 계산대, 난 포장.", "Want to work the lunch rush at a Jung-gu gimbap shop? You take the register, I'll pack."], ["다음엔 줄 더 빨리", "Faster lines next time"], "junggu-south"],
@@ -140,6 +141,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.anchovyBox && x >= 7 && x < 11 && wd() === 5 && K.anchovyBox.state.week !== "w" + Math.floor(d() / 7)) out.push("anchovybox");
       if (K.maker3d && x >= 10 && x < 15 && wd() === 6 && K.maker3d.state.week !== "w" + Math.floor(d() / 7)) out.push("maker3d");
       if (K.folkGames && x >= 10 && x < 15 && wd() === 0 && K.folkGames.state.week !== "w" + Math.floor(d() / 7)) out.push("folkgames");
       if (K.lunchRush && x >= 8 && x < 12 && [1, 4].includes(wd()) && K.lunchRush.state.day !== "d" + d()) out.push("lunchrush");
@@ -229,6 +231,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("anchovyBox", e => { if (e?.friend) done("anchovybox", [e.friend]); });
     K.on("maker3d", e => { if (e?.friend) done("maker3d", [e.friend]); });
     K.on("folkGames", e => { if (e?.friend) done("folkgames", [e.friend]); });
     K.on("lunchRush", e => { if (e?.friend) done("lunchrush", [e.friend]); });
