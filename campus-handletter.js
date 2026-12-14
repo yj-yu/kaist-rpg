@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    pancakesort: ["🔃", ["팬케이크 뒤집다가 \"위에서 다섯 장!\" 하고 외쳤던 거, 요즘도 뭐가 꼬이면 그 말이 떠올라. 한 번에 뒤집으면 되겠지 하고.", "Shouting \"top five!\" while flipping pancakes. Whenever things get tangled, I think of that. One good flip and it sorts itself out."]],
     titration: ["⚗️", ["뷰렛 앞에서 둘이 \"한 방울만, 한 방울만\" 하던 거. 요즘도 뭘 조금씩 더할 때 그 말이 나와.", "At the burette we kept saying \"just one more drop.\" I still say it whenever I add a little of anything."]],
     waterrocket: ["💦", ["물로켓 펌프질하다 둘 다 물벼락 맞은 거, 그날 운동장에서 제일 크게 웃은 사람 우리였을 거야.", "Both of us soaked from pumping the water rocket. We were the loudest laughers on that field."]],
     ledbadge: ["🔋", ["납땜의 밤에 네가 계산하는 동안 나는 색띠만 읽었잖아. 그 배지 아직 켜지지? 내 몫 불빛도 하나 있는 거다.", "At soldering night you did the math and I just read the color bands. Does that badge still light up? One of those lights is mine."]],

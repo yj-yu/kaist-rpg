@@ -355,6 +355,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["flipMaster", "u", ["가장 적은 뒤집기", "Fewest Flips"], ["팬케이크 정렬의 밤에서 별 아홉 개", "Earn all nine stars at pancake sorting night"], "pancakePerfect", 1],
     ["onePinkDrop", "u", ["분홍빛 한 방울", "One Pink Drop"], ["적정 실험 만점 두 번", "Score a perfect titration twice"], "titrPerfect", 2],
     ["rocketEye", "u", ["과녁 한가운데 물벼락", "Bullseye Splash"], ["물로켓 대회에서 과녁 1m 안에 떨어뜨리기", "Land a water rocket within 1 m of the target"], "rocketBull", 1],
     ["ohmsLaw", "u", ["옴의 법칙 장인", "Ohm's Law Artisan"], ["납땜의 밤 LED 배지 만점 세 번", "Three perfect LED badges at soldering night"], "ledPerfect", 3],
@@ -762,6 +763,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("pancakeSort", e => { if (e?.stars === 9) bump("pancakePerfect"); });
     K.on("titration", e => { if (e?.pts === 3) bump("titrPerfect"); });
     K.on("waterRocket", e => { if (e?.bull) bump("rocketBull"); });
     K.on("ledBadge", e => { if (e?.pts === 10) bump("ledPerfect"); });
