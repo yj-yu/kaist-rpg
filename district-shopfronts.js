@@ -89,8 +89,28 @@ window.KRPG.onBuilt(K => {
     for (const [x, z] of [[-.34, -.34], [.34, -.34], [-.34, .34], [.34, .34]]) P.bar(add, [x, 0, z], [x * .9, .7, z * .9], .025, "#e9e9e4", 5,1);
     [[0, -.75, "#d8343c"], [0, .75, "#2f6fc0"], [-.75, 0, "#d8343c"], [.75, 0, "#2f6fc0"]].forEach(([x, z, c]) => {
       add(new T.CylinderGeometry(.17, .2, .42, seg).translate(x, .21, z), c,4);
+      if(!low){
+        add(new T.TorusGeometry(.184,.014,4,10).rotateX(Math.PI/2).translate(x,.417,z),c,4);
+        add(new T.TorusGeometry(.145,.01,3,10).rotateX(Math.PI/2).translate(x,.045,z),c,4);
+      }
     });
-    P.box(add, .1, .2, .1, .15, .82, .1, "#3d8a3a"); P.box(add, .1, .2, .1, -.1, .82, -.12, "#3d8a3a");
+    if(low){
+      P.box(add,.1,.2,.1,.15,.82,.1,"#3d8a3a");
+      P.box(add,.1,.2,.1,-.1,.82,-.12,"#3d8a3a");
+    }else{
+      // Molded apron and diagonal braces keep the thin tabletop from floating.
+      P.box(add,.8,.085,.035,0,.647,-.382,"#dfdfda",4);
+      P.box(add,.8,.085,.035,0,.647,.382,"#dfdfda",4);
+      P.box(add,.035,.085,.73,-.382,.647,0,"#dfdfda",4);
+      P.box(add,.035,.085,.73,.382,.647,0,"#dfdfda",4);
+      P.bar(add,[-.31,.36,-.31],[.31,.36,.31],.012,"#d7d7d2",5,1);
+      P.bar(add,[-.31,.36,.31],[.31,.36,-.31],.012,"#d7d7d2",5,1);
+      // Two unbranded squeeze bottles replace the former solid green cubes.
+      for(const [x,z,c] of [[.15,.1,"#b94739"],[-.1,-.12,"#d3a72c"]]){
+        add(new T.CylinderGeometry(.038,.044,.11,8).translate(x,.78,z),c,4);
+        add(new T.ConeGeometry(.023,.052,8).translate(x,.861,z),"#eee7d4",4);
+      }
+    }
   });
   const nb = bikes.length ? P.near(K, bikeGeo, bikes, { name: "district-delivery-bikes", range: 140, lowRange: 80,
     material:low?null:P.surfaceTintMaterial(T) }) : null;
