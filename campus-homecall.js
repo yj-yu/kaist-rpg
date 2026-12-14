@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["lunchRush", ["lunchRush"], () => true, ["시장 김밥집에서 점심 알바했어", "I worked the lunch rush at a market gimbap shop"], ["\"그럼 명절에 김밥은 네가 썰어라.\"", "\"Then you're slicing the gimbap at the holidays.\""]],
     ["malbeot", ["malbeot"], () => true, ["송촌 할머니 댁에 말벗 봉사 다녀왔어", "I visited a grandmother in Songchon as a companion volunteer"], ["\"잘했다. 외할머니한테도 전화 한 통 드려라.\"", "\"Good for you. Give your grandma a call too.\""]],
     ["mineral", ["mineral"], () => true, ["돌 긁어서 무슨 광물인지 맞히는 실험 했어", "I identified minerals by scratching them"], ["\"집 화단 돌도 한번 봐 줘라. 아빠가 옥이라고 우기셔.\"", "\"Check the rocks in our garden then. Dad insists one is jade.\""]],
     ["liarGame", ["liarGame"], () => true, ["기숙사에서 친구들이랑 라이어 게임 했어", "I played the liar game with friends in the dorm"], ["\"너 거짓말하면 귀 빨개지는 거 친구들도 알아?\"", "\"Do your friends know your ears go red when you lie?\""]],
