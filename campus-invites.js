@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    lightsout: ["🟡", ["과학관 체험 부스", "Science museum booth"], ["일요일 오후에 과학관 체험 부스 봉사 같이 하자.", "Volunteer at the science booth Sunday afternoon?"], ["다음엔 별 둘", "Two stars next time"], "doryong-sinseong"],
     dotsbox: ["🔳", ["휴게실 땅따먹기", "Lounge dots and boxes"], ["내일 밤에 휴게실에서 땅따먹기 한 판 하자. 볼펜은 내가 챙길게.", "Dots and boxes in the lounge tomorrow night? I'll bring the pen."], ["다음 판도 하자", "Rematch soon"], "kaist"],
     washrun: ["🫧", ["빨래방 대행", "Laundromat run"], ["일요일 아침에 가양동 빨래방 대행 알바 같이 하자.", "Laundromat run in Gayang Sunday morning?"], ["다음엔 별 둘", "Two stars next time"], "yongjeon-gayang"],
     rampmap: ["♿", ["무장애 길 지도", "Barrier-free map"], ["토요일 오후에 산성동 무장애 길 지도 봉사 같이 하자.", "Barrier-free mapping in Sanseong Saturday afternoon?"], ["다음엔 별 둘", "Two stars next time"], "junggu-south"],
@@ -176,6 +177,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.lightsOut && x >= 18 && x < 23 && wd() === 6 && K.lightsOut.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("lightsout");
       if (K.dotsBox && x >= 18 && x < 23 && (wd() === 1 || wd() === 2) && K.dotsBox.state.day !== d() + 1) out.push("dotsbox");
       if (K.washRun && x >= 18 && x < 23 && wd() === 6 && K.washRun.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("washrun");
       if (K.rampMap && x >= 18 && x < 23 && wd() === 5 && K.rampMap.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("rampmap");
@@ -301,6 +303,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("lightsOut", e => { if (e?.friend) done("lightsout", [e.friend]); });
     K.on("dotsBox", e => { if (e?.friend) done("dotsbox", [e.friend]); });
     K.on("washRun", e => { if (e?.friend) done("washrun", [e.friend]); });
     K.on("rampMap", e => { if (e?.friend) done("rampmap", [e.friend]); });
