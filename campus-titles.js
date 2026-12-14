@@ -339,6 +339,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["stone7", "u", ["돌탑 장인", "Cairn Builder"], ["상소동에서 돌 일곱 개를 무너뜨리지 않고 쌓기", "Stack seven stones at Sangso without a collapse"], "stoneSeven", 1],
     ["booth100", "u", ["부스 대박", "Booth Boom"], ["축제 학과 부스에서 이익 10만 원 넘기기", "Make over 100,000 won profit at the festival booth"], "boothRich", 1],
     ["jacket6", "u", ["치수 감별사", "Size Whisperer"], ["과잠 단체 주문에서 받은 사람 모두 치수 딱 맞히기", "Get every size right on the jacket group order"], "jacketAll", 1],
     ["drive0", "u", ["길 박사", "Human GPS"], ["드라이브에서 한 번도 안 헤매고 도착하기", "Reach a drive destination without a wrong turn"], "drivePerfect", 1],
@@ -692,6 +693,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("stoneTower", e => { if (!e?.fell && e.n >= 7) setMax("stoneSeven", 1); });
     K.on("foodBooth", e => { if (e?.profit >= 100000) setMax("boothRich", 1); });
     K.on("jacket", e => { if (e?.stage === "arrive" && e.n > 0 && e.fit === e.n) setMax("jacketAll", 1); });
     K.on("drive", e => { if (e?.wrong === 0) setMax("drivePerfect", 1); });

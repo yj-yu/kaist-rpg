@@ -283,3 +283,9 @@
     id => { const s = K.foodBooth?.state?.last; if (!s || !s.ids?.includes(id) || day() - s.day > 4) return null; return s.lost > s.sold / 2 ? L("부스 때 줄 너무 길어서 손님 다 갔잖아. 내년엔 사람 더 부르자.", "The line was so long at the booth, people left. Let's get more hands next year.") : L("팔 아직도 아파. 전 몇 장 뒤집은 거야 우리.", "My arm still hurts. How many pancakes did we flip?"); }
   );
 })(window.KRPG);
+// 돌탑 같이 쌓은 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const s = K.stoneTower?.state?.last; if (!s || s.mate !== id || day() - s.day > 5) return null; return s.fell ? L("돌탑 무너질 때 너 표정, 아직도 생각하면 웃겨.", "Your face when the tower fell. Still makes me laugh.") : L("우리 돌탑 아직 서 있을까? 바람 많이 불던데.", "Think our stone tower's still standing? It's been windy."); }
+  );
+})(window.KRPG);
