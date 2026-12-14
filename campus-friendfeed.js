@@ -199,6 +199,7 @@
     ON("ticketing", e => e.step === "show" ? e.id : null, e => e.fav ? "앙코르에 최애곡 나옴. 옆에서 친구가 외쳐 준 덕분" : "공연 다녀옴. 목 쉼. 후회 없음", e => e.fav ? "They played my favorite at the encore. My friend shouted for it" : "Concert done. Voice gone. No regrets", "🎸");
     ON("whereAmI", e => e.step === "found" ? e.id : null, e => e.clues <= 1 ? "힌트 하나 줬는데 바로 찾아옴. 친구가 무서움" : "나 어디게 했는데 결국 찾아옴. 간식 사 줌", e => e.clues <= 1 ? "Gave one clue and they showed up. My friend is scary" : "Played where-am-I. They found me. Bought snacks", "📍");
     ON("twentyQ", e => e.step === "win" && e.used <= 6 ? e.id : null, () => "스무고개 했는데 금방 맞힘. 다음엔 더 어려운 거 낸다", () => "Played twenty questions. Guessed way too fast. Next one's harder", "❓");
+    ON("festMC", e => e.friend, e => "장기자랑 무대 올라감. 사회자가 소개를 너무 잘해 줌", e => "Played the talent show. The MC's intro was perfect", "🎤");
     ON("seatSave", e => e.mates, e => "친구가 도서관 자리 맡아 줌. 시험은 몰라도 자리는 A+", e => "A friend saved me a library seat. Not sure about the exam, but the seat gets an A+", "🪑");
     ON("grill", e => e.mates, e => "고기는 남이 구워 주는 게 제일 맛있다", e => "Meat tastes best when someone else grills it", "🥓");
     ON("bikePath", e => e.mate, e => "타슈로 갑천 따라 11km. 엉덩이가 아직 얼얼함", e => "11 km along the Gapcheon on a Tashu. Still sore", "🚲");

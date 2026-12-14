@@ -255,6 +255,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    festMC: { ev: "festMC", ok: e => e?.energy >= 60, pts: 3, ic: "🎤", n: ["축제 장기자랑 사회", "Festival talent show MC"] },
     seatSave: { ev: "seatSave", ok: e => e?.met >= 1, pts: 2, ic: "🪑", n: ["시험 전날 도서관 자리 맡기", "Saving library seats before exams"] },
     grill: { ev: "grill", ok: e => e?.good >= 3 && !e.burnt, pts: 2, ic: "🥓", n: ["고깃집 굽기 담당", "BBQ grill duty"] },
     campusTour: { ev: "campusTour", ok: e => e?.score >= 5, pts: 2, ic: "🚩", n: ["고등학생 캠퍼스 안내", "High school campus tour"] },
