@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    volley: ["🔢", ["동네 배구 대회 기록", "Neighborhood volleyball scoring"], ["토요일에 배구 기록원 한대. 옆에서 서브 순서 같이 세 줄래?", "I'm scoring volleyball Saturday. Sit next to me and count the serve order?"], ["다음엔 직접 뛰어 보자", "Let's play next time"], "junggu-south"],
     potato: ["🍠", ["유성 군고구마 노점", "Yuseong sweet potato stall"], ["주말 저녁에 군고구마 팔아 볼래? 호객은 내가 할게.", "Want to sell sweet potatoes this weekend evening? I'll do the shouting."], ["다음 주는 더 많이 사 가자", "Let's buy more next week"], "yuseong-center"],
     choir: ["🎵", ["갈마 동네 합창단", "Galma neighborhood choir"], ["목요일 저녁에 동네 합창단 같이 갈래? 옆에서 흥얼거려 줘.", "Neighborhood choir Thursday evening? Hum along next to me."], ["다음 주도 옆자리 맡아 둘게", "I'll save you the seat next to me next week"], "wolpyeong-galma"],
     wood: ["🪚", ["도안 목공 공방", "Doan woodshop"], ["토요일에 목공 공방 갈래? 줄자 들어 줄 사람 필요해.", "Woodshop Saturday? I need someone to hold the tape measure."], ["다음엔 의자 만들자", "Let's make a chair next time"], "doan-gwanjeo"],
@@ -117,6 +118,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.volleyScore && x >= 8 && x < 14 && wd() === 6 && K.volleyScore.state.day !== d()) out.push("volley");
       if (K.sweetPotato && x >= 11 && x < 17 && [0, 6].includes(wd()) && [12, 1, 2].includes(K.clock?.calendar?.month) && K.sweetPotato.state.key !== "w" + Math.floor(d() / 7)) out.push("potato");
       if (K.choir && x >= 12 && x < 18 && wd() === 4 && K.choir.state.key !== "w" + Math.floor(d() / 7)) out.push("choir");
       if (K.woodshop && x >= 9 && x < 15 && wd() === 6 && K.woodshop.state.key !== "w" + Math.floor(d() / 7)) out.push("wood");
@@ -183,6 +185,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("volleyScore", e => { if (e?.friend) done("volley", [e.friend]); });
     K.on("sweetPotato", e => { if (e?.friend) done("potato", [e.friend]); });
     K.on("choir", e => { if (e?.friend) done("choir", [e.friend]); });
     K.on("woodshop", e => { if (e?.friend) done("wood", [e.friend]); });
