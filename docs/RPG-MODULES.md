@@ -192,6 +192,7 @@
 - `campus-podcast.js` 🎙️ 둘이 하는 팟캐스트(휴대폰 친구 탭, 우정 2 친구 공동 진행, 한 주 한 편, 이번 주 한 일 주제 ✨, 세 마디 맞장구/반대/썰 중 진행자 취향 맞추기, 호흡으로 청취자, 5화부터 사연, 정 +1~2 why podcast)
 - `campus-windowplant.js` 🪴 창가 화분(기숙사 카드, 나눔 선반 셋 중 하나, 물 주기 날 수와 목마름, 시듦, 과습, 자람 단계 넷, 3단계부터 친구 꺾꽂이 정 +1 why plant, 바질 잎 가방 basil_leaf, 목표판 줄)
 - `campus-storyafter.js` 📬 그 뒤 소식(끝낸 시내 이야기 여덟의 done 이벤트 뒤 10일, 9~21시 알림 한 번과 기록장 줄. 새 시내 이야기를 만들면 NEWS 표에 한 줄 더하기)
+- `campus-postcards.js` ✉️ 부치지 못한 엽서(시내 이야기, 도룡 신성 버스 도착 둘에 하나, oldradio 틀, 다섯 장: 문방구 엽서 상자, 주소, 우체국 창구(친구 부탁), 엑스포 다리 연구원, 다시 쓰는 엽서). 정 3 이상이면 가방 expo_postcard. 이벤트 postcards {step,good,done,warm}. ?postcardsany=1.
 - `campus-expopass.js` 🎫 1993년 엑스포 여권(시내 이야기, 버스로 doryong-sinseong 내릴 때 둘에 하나, 다섯 장, 정 3이면 가방 expo_passport. citizen, storymap, storyafter 줄. oldradio 틀). 이제 열두 동네 모두 storymap 줄 있음.
 - `campus-kitemaker.js` 🪁 연 할아버지(시내 이야기, 버스로 junggu-south 내릴 때 둘에 하나, 다섯 장 고르기, 정 3이면 가방 shield_kite. citizen, storymap 줄. oldradio 틀)
 - `campus-nightguard.js` 📷 경비 아저씨의 밤 사진(시내 이야기, 버스로 dunsan-tanbang 내릴 때 둘에 하나, 다섯 장 고르기, 정 3이면 가방 night_print. citizen, storymap 줄. oldradio 틀)
