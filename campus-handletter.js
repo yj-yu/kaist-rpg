@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    tentplot: ["⛺", ["갑천에서 나무 그늘 세던 일요일 아침, 네가 박은 말뚝 하나로 다 풀렸잖아. 다음엔 우리가 텐트 치러 가자.", "That Sunday morning counting tree shade at Gapcheon, your one stake solved it all. Next time let us go pitch a tent ourselves."]],
     sweeproute: ["🚜", ["새벽에 청소차 옆자리에서 졸던 너, 그래도 길은 네가 다 골랐지. 그 새벽 공기 아직 기억나.", "You dozed in the passenger seat of the sweeper, but you picked every turn. I still remember that dawn air."]],
     boxpush: ["🗄️", ["창고에서 같이 상자 밀던 거, 팔은 아팠는데 재밌었어. 밀기 전에 한 번 멈추는 법은 너한테 배웠다.", "Pushing boxes with you in the warehouse hurt my arms but it was fun. You taught me to pause before every push."]],
     bazaarchange: ["🪙", ["바자회 계산대에서 뒷사람 몫까지 남겨 두던 너, 그런 마음이 좋더라.", "At the bazaar counter you saved some for the people behind. I like that about you."]],
