@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["midpoint", ["midpoint"], () => true, ["친구 셋이랑 중간쯤 동네에서 만났어", "I met three friends halfway across town"], ["\"사람 모으는 것도 재주다. 버스에서 졸지 말고.\"", "\"Getting people together is a skill too. Don't doze off on the bus.\""]],
     ["snowShovel", ["snowShovel"], () => true, ["눈 온 날 동네 어르신 집 앞 눈 치웠어", "I cleared snow outside older neighbors' homes"], ["\"잘했다. 우리 동네 할머니들 생각나네. 허리 조심하고.\"", "\"Good on you. Reminds me of the grannies here. Watch your back.\""]],
     ["sweetPotato", ["sweetPotato"], () => true, ["유성에서 군고구마 장사 해 봤어", "I ran a sweet potato stall in Yuseong"], ["\"장사가 쉬운 줄 알았지? 남은 거 있으면 택배로 보내.\"", "\"Thought selling was easy? Mail me any leftovers.\""]],
     ["friendPitch", ["friendPitch"], () => true, ["친구 발표 연습 들어 줬어", "I helped a friend rehearse a talk"], ["\"남 얘기 잘 들어 주는 건 아빠 닮았네. 네 발표 때도 누가 들어 줘?\"", "\"You listen well, like your dad. Does someone listen to your talks too?\""]],

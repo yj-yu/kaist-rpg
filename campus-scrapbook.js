@@ -136,6 +136,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("midpoint", e => e.fair ? ["📌", "사는 동네가 다 다른 친구 셋, 모두 버스로 비슷하게 걸리는 동네에서 만났다. 아무도 투덜대지 않았다.", "Three friends from three different neighborhoods met where the bus ride was about even for all. Nobody grumbled."] : null);
     on("snowShovel", e => e.first ? ["🪏", "눈 온 날 대전역 뒤 비탈 마을 골목을 치웠다. 할머니들이 정류장까지 조심조심 내려가셨다.", "Cleared the hillside alleys behind Daejeon Station on a snow day. The grannies made it down to the bus stop."] : null);
     on("sweetPotato", e => e.first || e.profit >= 20000 ? ["🍠", "유성 온천 거리에서 군고구마 드럼통을 지켰다. 손끝에 숯 냄새가 며칠 갔다.", "Minded the sweet potato drum on the Yuseong spa street. The charcoal smell stayed on your fingers for days."] : null);
     on("haramNote", e => e.done ? ["🗝️", "하람의 열쇠 일지 여섯 통을 다 받았다. 반납함 보조 열쇠 하나가 내 몫이 됐다.", "All six of Haram's key logs arrived. One spare return-box key is mine now."] : null);
