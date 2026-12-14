@@ -899,6 +899,19 @@ window.KaistDistrictBuildings = function(K) {
           const shopName=label || (width<2.5?"":b.shops?.[0]) || "";
           const fasciaArt=shopArt.get(label)||null;
           shopfront(left,right,ground,fasciaY,shopName,survey.storeFrame,col,fasciaArt,survey.signHeight);
+          if(K.tier!=="low" && width>=.24){
+            // The photographed tenant split fixes this horizontal extent.
+            // A shallow aluminium shoe and its closed ends are estimated so
+            // the glazing meets the pavement as a framed opening, not a decal.
+            const threshold=ground+Math.min(.1,(fasciaY-ground)*.08);
+            const bottom=threshold-.025,cap=threshold+.045,back=.07,front=.155;
+            face(left,right,bottom,cap,front,faces.plain,"#747b79");
+            quad(bucket,at(left,cap,back),at(right,cap,back),
+              at(right,cap,front),at(left,cap,front),faces.plain,"#a6aaa5");
+            for(const x of [left,right])quad(bucket,at(x,bottom,back),
+              at(x,cap,back),at(x,cap,front),at(x,bottom,front),
+              faces.plain,"#626866");
+          }
           if(K.tier!=="low" && scan && !fasciaArt && width>=.24 && fasciaY-ground>=.45){
             // The scan fixes each storefront's horizontal extent, height and
             // colour. Close the estimated shallow sign box at its top and
