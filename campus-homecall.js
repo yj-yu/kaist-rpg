@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["titration", ["titration"], () => true, ["화학 실험실에서 적정 실험 해 봤어", "I did a titration at the chemistry lab"], ["\"엄마도 고등학교 때 그거 했다. 분홍색 나오면 끝이지? 아직 기억나네.\"", "\"I did that in high school. You stop when it turns pink, right? Still remember.\""]],
     ["waterRocket", ["waterRocket"], () => true, ["물로켓 쏘는 대회 나갔어", "I entered a water rocket contest"], ["\"대학 가서 페트병 쏘는구나. 재밌으면 됐다. 감기 조심하고.\"", "\"College and you're launching bottles. If it's fun, that's enough. Don't catch a cold.\""]],
     ["ledBadge", ["ledBadge"], () => true, ["납땜해서 LED 배지 만들었어", "I soldered an LED badge"], ["\"납땜? 손 데지 마라. 그거 아빠 라디오도 좀 고쳐 줄 수 있냐?\"", "\"Soldering? Don't burn your hands. Think you could fix Dad's radio too?\""]],
     ["paperBridge", ["paperBridge"], () => true, ["종이로 다리 만들어서 2킬로 버텼어", "I built a paper bridge that held two kilos"], ["\"종이로? 우리 집 선반보다 낫네. 방학에 와서 선반이나 고쳐.\"", "\"From paper? Better than our shelf. Come fix it over break.\""]],
