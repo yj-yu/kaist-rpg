@@ -51,8 +51,21 @@ window.KRPG.onBuilt(K => {
   const potGeo = P.build(add => {
     [[0, "#26282a", .32], [-.75, "#a8322c", .28], [-1.45, "#26282a", .3]].forEach(([z, c, r], k) => {
       add(new T.CylinderGeometry(r, r * .82, .36, low ? 8 : 12, 1, true).translate(0, .18, z), c,4);
-      add(new T.CylinderGeometry(r * .95, r * .95, .02, low ? 8 : 12).translate(0, .32, z), "#5a3f2a");
+      add(new T.CylinderGeometry(r * .95, r * .95, .02, low ? 8 : 12)
+        .translate(0,low?.32:.3,z), "#5a3f2a");
       add(new T.CylinderGeometry(r+.014,r+.014,.04,low?8:12,1,true).translate(0,.349,z),c,4);
+      if(!low){
+        // The street basins have a rolled top lip and a reinforced foot.
+        // Recess the soil behind an inner wall so the vessel reads as hollow.
+        // Keep all three in the existing rubber batch: this adds silhouette
+        // and wall thickness without another material or draw call.
+        add(new T.CylinderGeometry(r*.93,r*.89,.055,12,1,true)
+          .translate(0,.327,z),c,4);
+        add(new T.TorusGeometry(r-.004,.019,4,12).rotateX(Math.PI/2)
+          .translate(0,.366,z),c,4);
+        add(new T.CylinderGeometry(r*.76,r*.72,.045,12,1,true)
+          .translate(0,.023,z),c,4);
+      }
       const leaf=["#486533","#799542","#627d36","#8aa44c"];
       for(let j=0;j<(low?5:10);j++){
         const a=j*2.399+k*1.27, stem=.12+(j%3)*.036;
