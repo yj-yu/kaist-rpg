@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    guardpost: ["모두가 무사히 집에 가길 챙기는 사람.", "You make sure everyone gets home safe."],
     bindery: ["흩어진 것을 차곡차곡 묶어 주는 사람.", "You gather loose pieces neatly together."],
     muralwalk: ["돌아가지 않고 좋은 것만 골라 보여 주는 사람.", "You show the best without the detours."],
     downlink: ["끊긴 말도 끝까지 이어 듣는 사람.", "You piece together even broken words."],
