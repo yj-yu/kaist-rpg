@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    spectro: ["💫", ["분광 맞히기", "Spectrum ID"], ["화요일 오후에 중앙분석센터 불꽃 분광 체험 같이 갈래? 숨은 원소 찾기래.", "Flame spectroscopy at the Central Analysis Center Tuesday afternoon? We find hidden elements."], ["다음엔 셋 다 첫눈에", "All three on the first try next time"], "kaist"],
     janggi: ["♟️", ["공원 박보 장기", "Park janggi puzzles"], ["공원 정자에서 장기 어르신이 박보 내 주신대. 같이 가서 풀어 볼래? 훈수는 조용히.", "An elder at the park pavilion sets janggi puzzles. Want to go try? Whisper any tips."], ["다음엔 세 판 다", "All three next time"], "junggu-south"],
     pipes: ["🪠", ["집수리 봉사", "Home repair volunteering"], ["일요일 아침에 가양동 집수리 봉사 같이 갈래? 할머니 댁 수도관 잇는 거래.", "Home repair volunteering in Gayang Sunday morning? We're fixing a grandmother's pipes."], ["다음엔 두 집 다 한 번에", "Next time, both houses cleanly"], "yongjeon-gayang"],
     fly: ["🧬", ["초파리 실험", "Fruit fly lab"], ["금요일 오전에 생명과학과 초파리 교배 실험 같이 할래? 유전자형 맞히기래.", "Fruit fly lab at Biology Friday morning? We guess genotypes."], ["다음엔 둘 다 한 번에", "Next time, both in one cross"], "kaist"],
@@ -135,6 +136,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.spectro && x >= 10 && x < 15 && wd() === 2 && K.spectro.state.week !== "w" + Math.floor(d() / 7)) out.push("spectro");
       if (K.janggi && x >= 10 && x < 15 && [2, 4, 6].includes(wd()) && K.janggi.state.day !== "d" + d()) out.push("janggi");
       if (K.pipeFix && x >= 6 && x < 12 && wd() === 0 && K.pipeFix.state.week !== "w" + Math.floor(d() / 7)) out.push("pipes");
       if (K.flyCross && x >= 7 && x < 12 && wd() === 5 && K.flyCross.state.week !== "w" + Math.floor(d() / 7)) out.push("fly");
@@ -219,6 +221,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("spectro", e => { if (e?.friend) done("spectro", [e.friend]); });
     K.on("janggi", e => { if (e?.friend) done("janggi", [e.friend]); });
     K.on("pipeFix", e => { if (e?.friend) done("pipes", [e.friend]); });
     K.on("flyCross", e => { if (e?.friend) done("fly", [e.friend]); });

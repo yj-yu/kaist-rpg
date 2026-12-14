@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    spectro: ["💫", ["분석센터에서 불꽃 색 보던 날, 겹친 칸 하나를 자세히 보자고 한 게 너였지. 숨은 선 찾았을 때 둘이 동시에 소리 질렀잖아.", "That day at the analysis center, you were the one who said to zoom into that crowded bin. We both yelled when we found the hidden line."]],
     janggi: ["♟️", ["공원 정자에서 내가 몰래 훈수 뒀다가 어르신한테 같이 혼났잖아. 그래도 네가 외통 찾았을 때 어르신 표정 기억나? 그날 보리차 진짜 맛있었어.", "Remember when I whispered a tip at the park pavilion and we both got scolded? But the old player's face when you found the mate! That barley tea was so good."]],
     pipefix: ["🪠", ["가양동 마당에서 수도관 이을 때, 모서리부터 보라던 내 말에 네가 금방 감을 잡았지. 할머니 수도꼭지에서 물 나오던 순간, 같이 있어서 좋았어.", "Fixing pipes in that Gayang yard, you caught on fast when I said start from the edges. I'm glad we were together when water finally came out of the grandmother's tap."]],
     flycross: ["🧬", ["초파리 마흔 마리 세던 금요일, \"열성끼리 붙여 봐\"라는 말에 네가 무릎을 쳤지. 그때 표정이 아직 생생해.", "That Friday counting forty fruit flies, when I said \"cross it with the recessive one\" and you slapped your knee. I can still see your face."]],
