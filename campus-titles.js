@@ -339,6 +339,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["candle10", "c", ["향의 기억", "Scent Memory"], ["친구 취향에 꼭 맞는 향초(10점)를 만들어 건네기", "Give a friend a candle that matches their taste perfectly (10/10)"], "candlePerfect", 1],
     ["snow10", "c", ["백발백중 눈뭉치", "Never-Miss Snowball"], ["눈싸움에서 눈뭉치 열 개를 다 맞히기", "Hit with all ten snowballs in a snowball fight"], "snowPerfect", 1],
     ["kayak0", "c", ["물 위의 붓질", "Brushstroke on Water"], ["갑천 카약에서 바위에 한 번도 안 부딪히고 내려오기", "Kayak the Gapcheon without bumping a single rock"], "kayakClean", 1],
     ["hoops5", "u", ["코트의 눈", "Court Vision"], ["3대3 길거리 농구 다섯 번 이기기", "Win five 3-on-3 pickup games"], "hoopsWin", 5],
@@ -684,6 +685,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("candle", e => { if (e?.step === "give" && e.score >= 10) bump("candlePerfect"); });
     K.on("snowball", e => { if (e?.hits >= 10) bump("snowPerfect"); });
     K.on("kayak", e => { if (e && !e.hits) bump("kayakClean"); });
     K.on("hoops", e => { if (e?.win) bump("hoopsWin"); });
