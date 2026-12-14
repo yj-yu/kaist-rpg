@@ -254,6 +254,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    profMail: { ev: "profMail", ok: e => e?.score >= 8, pts: 2, ic: "✉️", n: ["교수님께 정중한 메일", "Polite email to a professor"] },
     stoneTower: { ev: "stoneTower", ok: e => !e?.fell && e.n >= 4, pts: 2, ic: "🪨", n: ["돌탑 쌓기", "Stone tower"] },
     foodBooth: { ev: "foodBooth", ok: e => e?.profit > 0, pts: 3, ic: "🍢", n: ["축제 학과 부스", "Festival food booth"] },
     jacket: { ev: "jacket", ok: e => e?.stage === "arrive" && e.fit >= 4, pts: 3, ic: "🧥", n: ["과잠 총무", "Jacket organizer"] },
