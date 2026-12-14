@@ -339,6 +339,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["jacket6", "u", ["치수 감별사", "Size Whisperer"], ["과잠 단체 주문에서 받은 사람 모두 치수 딱 맞히기", "Get every size right on the jacket group order"], "jacketAll", 1],
     ["drive0", "u", ["길 박사", "Human GPS"], ["드라이브에서 한 번도 안 헤매고 도착하기", "Reach a drive destination without a wrong turn"], "drivePerfect", 1],
     ["license1", "u", ["초보 운전", "Fresh Driver"], ["송촌 학원에서 운전면허 따기", "Earn your driver's license in Songchon"], "licensed", 1],
     ["hair4", "u", ["말 통하는 단골", "Understood at Last"], ["미용실에서 머릿속 그림 그대로 잘리기", "Get exactly the haircut you pictured"], "hairBest", 4],
@@ -690,6 +691,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("jacket", e => { if (e?.stage === "arrive" && e.n > 0 && e.fit === e.n) setMax("jacketAll", 1); });
     K.on("drive", e => { if (e?.wrong === 0) setMax("drivePerfect", 1); });
     K.on("license", e => { if (e?.stage === "road" && e.ok) setMax("licensed", 1); });
     K.on("haircut", e => setMax("hairBest", e?.score || 0));

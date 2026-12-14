@@ -271,3 +271,9 @@
     id => { const s = K.drive?.state?.last; if (!s || s.id !== id || day() - s.day > 5) return null; return s.wrong >= 2 ? L("그날 내 길 안내, 반은 맞았잖아. 반은.", "My navigating that day was half right. Half.") : s.safe === 0 ? L("다음 드라이브 땐 내가 브레이크 밟는 시늉 안 하게 해 줘.", "Next drive, don't make me stomp an imaginary brake.") : L("다음엔 어디 갈까? 기름값은 내가 낼게.", "Where to next time? I'll cover fuel."); }
   );
 })(window.KRPG);
+// 과잠 받은 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const s = K.jacket?.state; if (!s?.last || day() - s.last.day > 5) return null; const i = (s.ppl || []).findIndex(p => p.id === id); if (i < 0 || !s.paid?.[i]) return null; return s.size[i] === K.jacket.SAY[s.ppl[i].say][1] ? L("과잠 딱 맞아. 총무님 감사합니다.", "The jacket fits perfectly. Thank you, treasurer.") : L("과잠 좀... 소매가 손을 다 덮어. 그래도 따뜻해.", "The jacket's a bit... the sleeves swallow my hands. Still warm though."); }
+  );
+})(window.KRPG);

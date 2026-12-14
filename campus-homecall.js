@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["jacket", ["jacket"], e => e?.stage === "arrive", ["과잠 단체 주문 내가 맡아서 했어", "I ran the department jacket order"], ["\"우리 애가 총무를? 돈 계산 꼼꼼히 했지?\"", "\"You were the treasurer? You kept the money straight, right?\""]],
     ["drive", ["drive"], e => e?.safe !== 0, ["친구랑 차 빌려서 드라이브 갔어", "Rented a car and went for a drive with a friend"], ["\"벌써? 천천히 다녀. 졸리면 꼭 쉬었다 가고.\"", "\"Already? Take it slow. Rest if you get sleepy.\""]],
     ["license", ["license"], e => e?.stage === "road" && e?.ok, ["운전면허 땄어!", "I got my driver's license!"], ["\"축하해! 근데 당분간은 아빠 차 말고 버스 타.\"", "\"Congrats! But stick to the bus for a while, not Dad's car.\""]],
     ["cold", ["myCold"], e => e?.stage === "start", ["감기 걸렸었어. 이제 좀 괜찮아", "I had a cold. Feeling a bit better now"], ["\"약은 밥 먹고 먹었지? 엄마가 생강차 부칠게.\"", "\"You took the medicine after eating, right? I'll mail you ginger tea.\""]],

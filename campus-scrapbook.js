@@ -127,6 +127,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("jacket", e => e.stage === "arrive" ? ["🧥", `과잠 총무를 맡았다. ${e.n}벌 가운데 ${e.fit}벌이 딱 맞았다. 과방에서 다 같이 입고 사진.`, `Ran the jacket order. ${e.fit} of ${e.n} fit perfectly. Group photo in the lounge, all wearing them.`] : null);
     on("drive", e => e.wrong >= 3 ? ["🚙", "드라이브 가서 세 번 넘게 헤맸다. 도착보다 헤맨 얘기를 더 오래 했다.", "Got lost more than three times on a drive. We talked about getting lost longer than about getting there."] : null);
     on("license", e => e.stage === "road" && e.ok ? ["🚗", `도로 주행 ${e.score}점, 운전면허 합격. 사진 찍을 때 표정 관리 못 했다.`, `Road test ${e.score}, license passed. Couldn't keep a straight face for the photo.`] : null);
     on("myCold", e => e.stage === "visit" && e.ids?.length >= 2 ? ["🥣", `감기 걸린 날 저녁, 친구 ${e.ids.length}명이 먹을 걸 들고 왔다. 아픈데 좀 웃었다.`, `The evening I had a cold, ${e.ids.length} friends showed up with food. Sick, but I laughed a little.`] : null);
