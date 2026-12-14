@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const ucj = K.urpConf?.state; if (ucj?.n) out.push(["🪧", L("학술대회", "Conferences"), L(`포스터 ${ucj.n}번, 발표상 ${ucj.awards}, 명함 ${ucj.cards}`, `${ucj.n} posters, ${ucj.awards} awards, ${ucj.cards} cards`), null]);
       const frj = K.dormFridge?.state; if (frj?.n) out.push(["🧊", L("공용 냉장고", "Shared fridge"), L(`층 대표 ${frj.n}번, 가장 많이 반긴 이웃 ${frj.best}`, `${frj.n} turns as rep, best ${frj.best} pleased`), null]);
       const rhj = K.routeHearing?.state; if (rhj?.n) out.push(["🚏", L("노선 공청회", "Route hearing"), L(`공청회 ${rhj.n}번, 가장 많이 고친 항목 ${rhj.best}개`, `${rhj.n} hearings, best ${rhj.best} amended`), null]);
       const kcj = K.kioskClass?.state; if (kcj?.n) out.push(["📲", L("키오스크 교실", "Kiosk class"), L(`수업 ${kcj.n}번, 혼자 해내신 분 ${kcj.grads}/5`, `${kcj.n} classes, ${kcj.grads}/5 on their own`), null]);

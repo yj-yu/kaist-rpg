@@ -127,6 +127,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("urpConf", e => e.score >= 6 ? ["🪧", e.award ? "학술대회 학부생 세션에서 발표상을 받았다. 상장보다 \"오, 재밌네요!\" 소리가 더 오래 남는다." : `학술대회 포스터 앞에 섰다. 다섯 사람에게 설명하고 ${e.score}점.`, e.award ? "Won the undergrad presentation award at the conference. The \"Oh, that's interesting!\" lingers longer than the certificate." : `Stood by my poster at the conference. Explained it to five people, ${e.score} points.`] : null);
     on("dormFridge", e => e.happy >= 4 && !e.upset ? ["🧊", "층 냉장고 규칙을 정했다. 쪽지 다섯 장이 엄지 이모티콘 다섯 개가 됐다.", "Set the floor fridge rules. Five notes turned into five thumbs-up."] : null);
     on("routeHearing", e => e.amended >= 2 ? ["🚏", `노선 공청회에서 버스에서 들은 이야기를 전했다. 개편안 ${e.amended}개 항목이 고쳐졌다.`, `At the route hearing I passed on what riders told me. ${e.amended} items of the plan were amended.`] : null);
     on("kioskClass", e => e.grad ? ["📲", "복지관 어르신이 이제 혼자서도 할 수 있다며 수첩을 덮으셨다. 귤 한 봉지를 받았다.", "A learner at the community center closed the notebook: they can do it alone now. I got a bag of tangerines."] : null);
