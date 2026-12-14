@@ -28,6 +28,7 @@
     ["recital", !!K.recital?.state?.done, ["🎹 갈마동 서준과 원장 선생님: 서준이 잔치 마당 구석 낡은 피아노에 앉는다. \"사람 많아도 이제 괜찮아요.\"", "🎹 Seojun and his teacher from Galma-dong. Seojun sits at an old piano in the corner. \"Crowds are okay now.\""]],
     ["lastroute", !!K.lastRoute?.state?.done, ["📮 은퇴한 강 반장님: 빨간 오토바이 대신 자전거를 타고 왔다. \"이제 편지는 내가 쓰는 쪽이에요.\"", "📮 Retired carrier Kang arrives by bicycle instead of the red motorbike. \"Now I'm the one writing letters.\""]],
     ["pingclub", !!K.pingClub?.state?.done, ["🏓 송촌 옥순 할머니: 탁구 라켓 두 개를 들고 왔다. \"잔치 끝나고 한 판, 짝꿍.\"", "🏓 Oksun from Songchon brings two paddles. \"One game after the party, partner.\""]],
+    ["morningclub", !!K.morningClub?.state?.done, ["🤸 약수터 회장 할아버지와 할머니: 둘이 번갈아 구령을 붙인다. \"잔치 끝나면 다 같이 체조 한 번!\"", "🤸 The spring club's president and the grandma take turns counting. \"After the party, everyone does one round!\""]],
     ["rooftopbees", !!K.rooftopBees?.state?.done, ["🐝 노은 꽃집 사장님과 학원 원장님: 꿀 병을 나란히 들고 왔다. \"이제 둘이 같이 정원 당번이에요.\"", "🐝 The Noeun florist and the academy director arrive with honey jars side by side. \"We take garden duty together now.\""]],
     ["laundrysuit", !!K.laundrySuit?.state?.done, ["👔 가양동 세탁소 사장님: 창에 붙은 종이가 \"면접 정장 빌려 드립니다\"에서 \"두 벌\"로 바뀌었다.", "👔 The Gayang laundry owner: the sign in the window now says \"Interview suits to lend: two.\""]],
     ["oilmill", !!K.oilMill?.state?.done, ["🫙 송촌 방앗간 손녀: 참기름 병 두 개를 들고 왔다. \"할아버지가 잔치엔 꼭 우리 기름으로 전 부치래요.\"", "🫙 The Songchon mill's granddaughter brings two bottles of sesame oil. \"Grandpa says the party pancakes must be fried in our oil.\""]],

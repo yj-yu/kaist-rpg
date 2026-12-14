@@ -1,6 +1,6 @@
 /* campus-storyafter.js: 📬 그 뒤 소식. 끝낸 시내 이야기의 인물이 열흘쯤 뒤 짧은 소식을 보낸다(알림 한 번, 기록장 한 줄). 이야기가 끝나도 동네 사람들의 삶은 이어진다.
    - 이야기 모듈의 끝 이벤트(done)를 받으면 그날을 적어 두고, 10일 뒤 9~21시에 한 번 알림.
-   - 대상: 떡집(tramwork), 라디오(oldRadio), 엽서(postcards), 구두 부스(shoeBooth), 방앗간(oilMill), 세탁소(laundrySuit), 옥상 꿀벌(rooftopBees), 탁구(pingClub), 집배원(lastRoute), 발표회(recital), 경비 아저씨(nightGuard), 연(kiteMaker), 첼로(cellist, 연주회에 갔을 때).
+   - 대상: 떡집(tramwork), 라디오(oldRadio), 엽서(postcards), 구두 부스(shoeBooth), 방앗간(oilMill), 세탁소(laundrySuit), 옥상 꿀벌(rooftopBees), 약수터(morningClub), 탁구(pingClub), 집배원(lastRoute), 발표회(recital), 경비 아저씨(nightGuard), 연(kiteMaker), 첼로(cellist, 연주회에 갔을 때).
    이벤트 storyAfter {id}
    API: KRPG.storyAfter = {due(), deliver(id), NEWS, state}  저장 "kaist.storyafter.v1"  끄기 ?storyafter=0, 시험 ?storyafterday=n(기다릴 날) */
 (() => {
@@ -11,6 +11,7 @@
   // [이벤트, 끝 판정, 이모지, 소식]
   const NEWS = {
     tramwork: ["tramwork", e => e?.done, "🍡", ["솔떡방 명순 사장님: \"가림막에 붙인 박스 안내판, 구청에서 사진 찍어 갔어요. 공사장 옆 가게 안내 본보기래요.\"", "Myeongsun from the rice cake shop: \"The district office photographed our cardboard sign. They're using it as an example for shops near construction.\""]],
+    morningclub: ["morningClub", e => e?.done, "🤸", ["약수터 회장 할아버지: \"요즘 출석 수첩이 모자라. 새로 한 권 샀어. 학생 이름 맨 앞에 적어 놨다.\"", "The spring club president: \"The attendance book ran out. Bought a new one. Your name's on the first line.\""]],
     rooftopbees: ["rooftopBees", e => e?.done, "🐝", ["노은 꽃집 사장님: \"학원 애들이 이제 벌 이름을 지어 줘요. 여왕벌은 원장님 이름이래.\"", "The Noeun florist: \"The academy kids name the bees now. The queen is named after the director.\""]],
     laundrysuit: ["laundrySuit", e => e?.done, "👔", ["가양동 세탁소 사장님: \"정장 빌려 간 학생이 붙었대. 떨어져도 웃으랬더니 붙어서 웃더라.\"", "The Gayang laundry owner: \"The student who borrowed the suit got in. Told them to smile if they failed, they came back smiling anyway.\""]],
     oilmill: ["oilMill", e => e?.done, "🫙", ["송촌 방앗간 손녀: \"할아버지가 매일 출근해요. 은퇴하신 거 맞나 몰라. 학생 병, 비면 들고 와요.\"", "The Songchon mill's granddaughter: \"Grandpa still comes in every day. Not sure he really retired. Bring your bottle when it's empty.\""]],
