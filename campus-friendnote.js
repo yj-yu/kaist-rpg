@@ -28,7 +28,8 @@
     carol: ["🎄", ["좋아하는 캐럴", "Favorite carol"]],
     bungeo: ["🐟", ["붕어빵 맛", "Bun filling"]],
     zoo: ["🦒", ["놀이공원 취향", "Theme park pick"]],
-    height: ["🌲", ["높은 곳", "Heights"]]
+    height: ["🌲", ["높은 곳", "Heights"]],
+    scent: ["🕯️", ["좋아하는 향", "Favorite scent"]]
   };
   const KK = Object.keys(KEYS);
   let S = { f: {}, full: {} };
@@ -51,6 +52,7 @@
       bungeo: v => { const F = K.bungeo?.FILLS?.[v]; return F ? `${F[0]} ${P(F[1])}` : String(v); },
       carol: v => { const C = K.xmasEve?.CAROLS?.[v]; return C ? `${C[0]} ${P(C[1])}` : String(v); },
       fday: v => { const W = K.friendDay?.WAYS?.[v]; return W ? `${W[0]} ${P(W[1])}` : String(v); },
+      scent: v => { const N = K.candle?.NOTES?.[v]; return N ? `${N[0]} ${P(N[1])}` : String(v); },
       height: v => +v ? L("높은 곳 무서워함", "Scared of heights") : L("높을수록 신남", "The higher the better"),
       zoo: v => { const Z = K.zooDay?.KINDS?.[v]; return Z ? P(Z) : String(v); },
       pot: v => { const I = K.hotpot?.ING?.[v]; return I ? `${I[0]} ${P(I[1])}` : String(v); },
@@ -79,6 +81,7 @@
     }
     // 같이 한 일에서 배우기
     K.on("campTrip", e => { for (const id of e?.likes || []) learn(id, "fire", e.topic); });
+    K.on("candle", e => { if (e?.step === "give" && e.score >= 6 && K.candle) { const w = K.candle.friendLike(e.id); learn(e.id, "scent", w.indexOf(Math.max(...w))); } });
     K.on("diaryWrite", e => { if (e?.fav) learn(e.id, "diary", e.topic); });
     K.on("newYearSun", e => { for (const id of e?.ids || []) if (K.newYear?.favWish) learn(id, "wish", K.newYear.favWish(id)); });
     K.on("hoodParty", e => { for (const id of e?.ids || []) if (K.hoodParty?.favFun) learn(id, "fun", K.hoodParty.favFun(id)); });

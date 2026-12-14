@@ -23,8 +23,8 @@ module.exports = async ({ browser, base, out }) => {
   await page.evaluate(() => document.querySelector('#candle button[data-make]').click());
   const b = await page.evaluate(() => ({ s: KRPG.candle.state.last, inv: KRPG.bag.state.inv.candle, w1: KRPG.wallet.balance(), again: KRPG.candle.make(KRPG.candle.state.last.id, [4, 2, 2, 2]) }));
   if (b.s.score !== 10 || b.inv !== 1 || a.w0 - b.w1 !== 15000 || b.again !== null) throw Error("make " + JSON.stringify({ a, b }));
-  const c = await page.evaluate(id => new Promise(res => { const p0 = KRPG.bonds.score(id); KRPG.bonds.add(id, 1, "meal"); setTimeout(() => res({ d: KRPG.bonds.score(id) - p0, inv: KRPG.bag.state.inv.candle, given: KRPG.candle.state.given }), 100); }), a.id);
-  if (c.d < 7 || c.inv !== 0 || c.given !== 1) throw Error("give " + JSON.stringify(c));
+  const c = await page.evaluate(id => new Promise(res => { const p0 = KRPG.bonds.score(id); KRPG.bonds.add(id, 1, "meal"); setTimeout(() => res({ d: KRPG.bonds.score(id) - p0, inv: KRPG.bag.state.inv.candle, given: KRPG.candle.state.given, note: KRPG.friendNote?.known?.(id)?.scent }), 100); }), a.id);
+  if (c.d < 7 || c.inv !== 0 || c.given !== 1 || c.note == null) throw Error("give " + JSON.stringify(c));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };
