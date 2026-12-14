@@ -48,8 +48,9 @@ K.onBuilt(()=>{
      }
    }
  }
- const districtSites=(window.KaistDistrictLamps||[]).map(([x,z,heading,height,kind])=>({
-   x,z,y:K.hAt(x,z),yaw:heading*Math.PI/180,height,kind
+ const observedLampCount=window.KaistObservedDistrictLampCount||0;
+ const districtSites=(window.KaistDistrictLamps||[]).map(([x,z,heading,height,kind],index)=>({
+   x,z,y:K.hAt(x,z),yaw:heading*Math.PI/180,height,kind,surveyed:index<observedLampCount
  }));
  const lamps=window.KaistStreetLamps(K,sites,districtSites),low=K.tier==="low";
  const beamBudget=low?2:K.tier==="high"?6:4;
