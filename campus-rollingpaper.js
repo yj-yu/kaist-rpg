@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    clothswap: ["옷 고르는 눈은 네가 최고야. 다음 장터도 같이 가자.", "You've got the best eye for clothes. Let's hit the next swap together."],
     festmc: ["축제 사회 볼 때 너 진짜 다른 사람 같았어. 멋있더라.", "You were like a different person MCing the festival. So cool."],
     seatsave: ["시험 전날 아침 일곱 시에 도서관 자리 맡아 준 거 평생 기억할게.", "I'll never forget you saving me a library seat at 7 a.m. before the exam."],
     grill: ["고깃집에서 늘 집게 잡아 줘서 고마워. 다음엔 내가 구울게. 아마도.", "Thanks for always taking the tongs at BBQ. Next time I'll grill. Probably."],

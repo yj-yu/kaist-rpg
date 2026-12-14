@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const cswj = K.clothSwap?.state; if (cswj?.n) out.push(["👕", L("옷 바꿔 입기", "Clothing swap"), L(`${cswj.n}번, 옷 찾아 준 손님 ${cswj.happy}명, 데려온 옷 ${cswj.got.length}벌`, `${cswj.n} times, ${cswj.happy} happy guests, ${cswj.got.length} items`), null]);
       const fmcj = K.festMC?.state; if (fmcj?.n) out.push(["🎤", L("축제 사회", "Festival MC"), L(`${fmcj.n}번, 최고 열기 ${fmcj.best}, 전설 ${fmcj.legend}번`, `${fmcj.n} shows, best ${fmcj.best}, ${fmcj.legend} legendary`), null]);
       const sstj = K.seatSave?.state; if (sstj?.n) out.push(["🪑", L("도서관 자리 맡기", "Library seat-saving"), L(`${sstj.n}번, 최고 ${sstj.best}점`, `${sstj.n} times, best ${sstj.best}`), null]);
       const grlj = K.grill?.state; if (grlj?.n) out.push(["🥓", L("고깃집 굽기 담당", "BBQ grill duty"), L(`${grlj.n}번, 최고 점수 ${grlj.best}`, `${grlj.n} times, best score ${grlj.best}`), null]);
