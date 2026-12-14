@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    flycross: ["겉으로 안 보이는 것까지 알아봐 준 사람, 너야.", "You saw what didn't show on the surface."],
     stoneskip: ["가라앉을 것 같은 날에도 너랑이면 한 번 더 튀어 올랐어.", "Even on sinking days, with you I bounced back one more time."],
     playlist: ["내 하루에 배경음악을 깔아 준 사람.", "You put a soundtrack under my days."],
     sikhye: ["좋은 건 늘 반으로 나눠 주던 너, 고마워.", "Thanks for always splitting the good stuff half and half."],

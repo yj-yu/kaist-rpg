@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["flyCross", ["flyCross"], () => true, ["초파리 교배로 유전자형 맞히는 실험 했어", "I worked out genotypes with fruit fly crosses"], ["\"엄마 쌍꺼풀은 누구 닮은 건지 알 수 있어?\"", "\"So can you tell who I got my double eyelids from?\""]],
     ["stoneSkip", ["stoneSkip"], () => true, ["갑천에서 물수제비 떴어", "I skipped stones on the Gapcheon"], ["\"너 어릴 때 냇가에서 세 번 튀기고 엄청 좋아했는데.\"", "\"When you were little, three skips at the creek made your whole day.\""]],
     ["playlist", ["playlist"], () => true, ["친구한테 노래 골라 줬어", "I made a playlist for a friend"], ["\"엄마 것도 하나 만들어 줘. 요즘 걷기 할 때 들을 게 없어.\"", "\"Make one for me too. I have nothing to listen to on my walks.\""]],
     ["sikhye", ["sikhye"], () => true, ["시장 할머니 식혜 나누는 거 도와드렸어", "I helped a market grandmother split her sikhye"], ["\"잘했네. 엄마 식혜는 언제 먹으러 올 거야?\"", "\"Good for you. When are you coming home for my sikhye?\""]],
