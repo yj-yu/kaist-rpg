@@ -8,6 +8,7 @@
   const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   // [이벤트, 시간, 셈할지, 이름]
   const RULES = [
+    ["careVisit", 2, () => true, ["대덕 송촌 어르신 안부 방문", "Daedeok-Songchon senior check-ins"]],
     ["guardPost", 2, () => true, ["중구 남쪽 안심 귀갓길", "South Jung-gu safe-walk"]],
     ["muralWalk", 2, () => true, ["용전 가양 벽화 골목 지도", "Yongjeon-Gayang mural walk map"]],
     ["choirPhoto", 2, () => true, ["도룡동 어린이 합창단 사진", "Doryong kids' choir photo"]],
