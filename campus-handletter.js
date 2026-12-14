@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    drive: ["🚙", ["네가 운전하고 내가 길 안내하던 날, 나 지도 거꾸로 들고 있었던 거 이제 고백한다.", "The day you drove and I navigated: I confess now, I was holding the map upside down."]],
     mycold: ["🥣", ["나 감기 걸렸을 때 죽 들고 와 준 거, 그 죽 맛 아직 기억나.", "When I had that cold and you brought porridge. I still remember how it tasted."]],
     birding: ["🐦", ["쌍안경 하나로 둘이 번갈아 새 보던 아침, 나 그때 새보다 네 표정 보는 게 더 웃겼어.", "That morning we passed one pair of binoculars back and forth, your face was funnier than the birds."]],
     candle: ["🕯️", ["네가 만들어 준 향초, 아까워서 아직 한 번밖에 못 켰어.", "The candle you made me? Too precious. I've only lit it once."]],

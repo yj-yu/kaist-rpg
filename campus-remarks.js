@@ -265,3 +265,9 @@
     id => { const s = K.license?.state; if (!s) return null; if (s.road != null && day() - s.road <= 6 && (K.bonds?.level?.(id) || 0) >= 1) return L("면허 땄다며? 첫 드라이브는 대청호다. 나 조수석 예약.", "Heard you got your license? First drive is the lake. I call shotgun."); if (s.reg && s.road == null && s.skill == null && s.tries > 0 && (K.bonds?.level?.(id) || 0) >= 1) return L("기능 시험 떨어졌어? 나도 경사로에서 한 번 밀렸어. 다들 그래.", "Failed the skills test? I rolled back on the hill once too. Everyone does."); return null; }
   );
 })(window.KRPG);
+// 드라이브 같이 간 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const s = K.drive?.state?.last; if (!s || s.id !== id || day() - s.day > 5) return null; return s.wrong >= 2 ? L("그날 내 길 안내, 반은 맞았잖아. 반은.", "My navigating that day was half right. Half.") : s.safe === 0 ? L("다음 드라이브 땐 내가 브레이크 밟는 시늉 안 하게 해 줘.", "Next drive, don't make me stomp an imaginary brake.") : L("다음엔 어디 갈까? 기름값은 내가 낼게.", "Where to next time? I'll cover fuel."); }
+  );
+})(window.KRPG);

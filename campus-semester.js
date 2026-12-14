@@ -254,6 +254,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    drive: { ev: "drive", ok: e => e?.safe !== 0, pts: 2, ic: "🚙", n: ["주말 드라이브", "Weekend drive"] },
     license: { ev: "license", ok: e => e?.ok && e.stage !== "practice", pts: 3, ic: "🚗", n: ["운전면허 시험 합격", "Driving test passed"] },
     haircut: { ev: "haircut", ok: e => e?.score >= 3, pts: 2, ic: "💇", n: ["단골 미용실", "Your salon"] },
     birding: { ev: "birding", ok: e => e?.ok, pts: 2, ic: "🐦", n: ["하천 탐조", "Birdwatching"] },

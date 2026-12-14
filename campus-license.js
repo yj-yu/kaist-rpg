@@ -143,7 +143,7 @@
         for (const i of shuf([0, 1, 2], "o" + r.ids[r.i] + r.i)) { const b = btn(P(sc[1][i][0]), () => after(pick(i))); b.dataset.opt = i; b.style.cssText += ";display:block;margin:4px 0;white-space:normal"; parts.push(b); }
         return frame(parts);
       }
-      if (S.road != null) { parts.push(el("p", null, L(`면허 있음. 기능 연습 ${S.lessons}번, 가장 높은 점수 ${S.best}.`, `Licensed. ${S.lessons} practice runs, best score ${S.best}.`))); return frame(parts); }
+      if (S.road != null) { parts.push(el("p", null, L(`면허 있음. 기능 연습 ${S.lessons}번, 가장 높은 점수 ${S.best}.`, `Licensed. ${S.lessons} practice runs, best score ${S.best}.`))); if (K.drive) { const b = btn(L("🚙 주말 나눔카 드라이브", "🚙 Weekend car-share drive"), () => { dialog.close(); K.drive.open(); }); b.dataset.drive = "1"; parts.push(b); } return frame(parts); }
       if (!near()) { parts.push(el("p", null, L("송촌 정류장 근처에 운전면허 학원이 있어요. 월~금 9~18시, 토 9~13시.", "There's a driving school near the Songchon stop. Mon-Fri 9:00-18:00, Sat 9:00-13:00."))); return frame(parts); }
       if (!isOpen()) { parts.push(el("p", null, L("학원 문이 닫혀 있어요. 월~금 9~18시, 토 9~13시.", "The school is closed. Mon-Fri 9:00-18:00, Sat 9:00-13:00."))); return frame(parts); }
       if (!S.reg) {
