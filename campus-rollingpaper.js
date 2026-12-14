@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    droptest: ["실패해도 다음 걸음을 꼼꼼히 재는 사람.", "Even after a miss, you measure the next step carefully."],
     gardenhose: ["멀리 있는 사람들까지 한 줄기로 이어 주는 사람.", "You link even faraway people into one line."],
     gpupack: ["남는 자리 없이 딱 맞춰 채워 주는 사람.", "You fit everything in with nothing wasted."],
     pegjump: ["한 수 앞을 보고 아무도 혼자 남겨 두지 않는 사람.", "You think a move ahead and never leave anyone stranded."],

@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["dropTest", ["dropTest"], () => true, ["재료 시험실에서 시편 떨어뜨리는 알바를 했어", "I worked a shift dropping test specimens in a materials lab"], ["\"뭘 떨어뜨려도 너는 다치지 마라.\"", "\"Drop whatever you like, just don\'t get hurt.\""]],
     ["gardenHose", ["gardenHose"], () => true, ["마을 텃밭에서 호스 까는 봉사를 했어", "I volunteered laying hose at a community garden"], ["\"상추 얻어 오면 쌈 싸 먹자.\"", "\"Bring home some lettuce and we\'ll make wraps.\""]],
     ["gpuPack", ["gpuPack"], () => true, ["연구소 서버에 학습 작업 나눠 싣는 알바를 했어", "I worked a shift packing training jobs onto lab servers"], ["\"컴퓨터 일이면 집 공유기도 좀 봐 줘.\"", "\"If it\'s computer work, take a look at our router too.\""]],
     ["pegJump", ["pegJump"], () => true, ["경로당에서 할아버지랑 바둑알 놀이 봉사를 했어", "I volunteered playing a peg game with a grandpa at a seniors' center"], ["\"잘했네. 할아버지 집에 가면 너도 한 판 해 드려.\"", "\"Good for you. Play a round with your own grandpa next visit.\""]],
