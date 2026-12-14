@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    coursePlan: { ev: "coursePlan", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "📑", n: ["수강 계획 상담", "Course planning desk"] },
     flyerRoute: { ev: "flyerRoute", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🗞️", n: ["중앙시장 전단지", "Market flyers"] },
     roomBook: { ev: "roomBook", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🛎️", n: ["세미나실 예약표", "Seminar room schedule"] },
     saltSort: { ev: "saltSort", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🛁", n: ["입욕 소금 공방", "Bath salt workshop"] },

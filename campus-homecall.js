@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["coursePlan", ["coursePlan"], () => true, ["학사 상담실에서 새내기 수강 계획을 도와줬어", "I helped freshmen plan their courses at the advising office"], ["\"벌써 후배를 챙기는구나. 너 졸업은 제때 하고?\"", "\"Already looking after juniors. Are you graduating on time yourself?\""]],
     ["flyerRoute", ["flyerRoute"], () => true, ["대전역 중앙시장에서 전단지 돌리는 알바를 했어", "I handed out flyers at Daejeon Central Market"], ["\"시장 가면 떡 좀 사 와라.\"", "\"Pick up some rice cakes if you go to the market.\""]],
     ["roomBook", ["roomBook"], () => true, ["학과 행정실에서 세미나실 예약표 짜는 조교를 했어", "I built the seminar room schedule at a department office"], ["\"사람들 사이 조율하는 일, 그게 제일 어렵다.\"", "\"Coordinating people is the hardest job there is.\""]],
     ["saltSort", ["saltSort"], () => true, ["유성 입욕 소금 공방에서 병 정리 알바를 했어", "I sorted salt jars at a bath salt workshop in Yuseong"], ["\"그 소금 하나 사 와라. 엄마 족욕하게.\"", "\"Bring some of that salt home. Mom wants a foot bath.\""]],

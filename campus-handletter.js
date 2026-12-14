@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    courseplan: ["📑", ["새내기들한테 줄줄이 달린 과목부터 들으라고 설명하던 너, 진짜 좋은 선배 같았어.", "Explaining to the freshmen to take the long-chain courses first, you looked like a really good senior."]],
     flyerroute: ["🗞️", ["시장 골목에서 막다른 가게는 먼저 들르라던 네 말, 덕분에 식혜 얻어 마셨지. 다음에 또 가자.", "Your tip about hitting the dead-end shops first got us that sikhye. Let us go again."]],
     roombook: ["🛎️", ["예약표 앞에서 인원 수만 보지 말라던 네 말, 요즘 시간표 짤 때도 떠올라.", "Your line about not just looking at headcount comes back to me every time I plan my week."]],
     saltsort: ["🛁", ["유성 공방에서 받은 라벤더 소금, 아직 반 남았어. 쓸 때마다 그 토요일이 생각나.", "Half of the lavender salt from the Yuseong workshop is still left. I think of that Saturday every time I use it."]],
