@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    wifiplan: ["📶", ["메타융합관 지날 때마다 우리가 놓은 공유기 생각나. 거기 와이파이 잘 터지는 거 우리 덕이야.", "Every time I pass Meta-Convergence Hall I think of the routers we placed. The good Wi-Fi there is our doing."]],
     truckload: ["🚚", ["새벽 물류센터에서 같이 마신 캔커피 맛 아직 기억나. 네가 순서표 읽어 줘서 버텼어.", "I still remember that canned coffee at the depot at dawn. I made it through because you read out the order sheet."]],
     hangshow: ["🪝", ["텅 빈 미술관에서 둘이 줄자 들고 서 있던 월요일. 다음 날 관람객들이 우리가 건 그림 앞에 서 있었대.", "That Monday in the empty museum, the two of us with a tape measure. The next day visitors stood in front of the paintings we hung."]],
     pcrprimer: ["🧫", ["젤에 띠 하나 딱 떴을 때 우리 둘 다 소리 질렀잖아. 너랑은 짝이 잘 맞아. 프라이머처럼.", "When that single band appeared on the gel, we both shouted. We pair up well. Like primers."]],

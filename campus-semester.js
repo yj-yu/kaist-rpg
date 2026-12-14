@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    wifiPlan: { ev: "wifiPlan", ok: e => (e?.stars || 0) >= 2, pts: 2, ic: "📶", n: ["와이파이 자리 잡기", "Wi-Fi planning"] },
     truckLoad: { ev: "truckLoad", ok: e => (e?.stars || 0) >= 2, pts: 2, ic: "🚚", n: ["택배 상차", "Parcel loading"] },
     hangShow: { ev: "hangShow", ok: e => (e?.stars || 0) >= 2, pts: 2, ic: "🪝", n: ["미술관 그림 걸기", "Gallery hanging"] },
     pcrPrimer: { ev: "pcrPrimer", ok: e => (e?.stars || 0) >= 3, pts: 2, ic: "🧫", n: ["PCR 프라이머 고르기", "PCR primer picking"] },

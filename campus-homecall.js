@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["wifiPlan", ["wifiPlan"], () => true, ["새 건물에 와이파이 공유기 자리를 잡았어", "I planned where the Wi-Fi routers go in a new building"], ["\"그럼 우리 집 안방 와이파이 안 터지는 것도 고쳐 줄 수 있니?\"", "\"So can you fix the dead Wi-Fi in our bedroom too?\""]],
     ["truckLoad", ["truckLoad"], () => true, ["금요일 밤에 물류센터에서 택배 싣는 알바를 했어", "I loaded parcel trucks at a depot on Friday night"], ["\"밤일은 몸 상한다. 밥은 꼭 챙겨 먹고 해.\"", "\"Night work wears you down. Eat properly before you go.\""]],
     ["hangShow", ["hangShow"], () => true, ["미술관 쉬는 날 그림 거는 알바를 했어", "I hung paintings at the museum on its closed day"], ["\"우리 집 거실 액자도 좀 다시 걸어 줄래?\"", "\"Could you rehang the frames in our living room too?\""]],
     ["pcrPrimer", ["pcrPrimer"], () => true, ["유전자 늘리는 실험에서 프라이머를 골랐어", "I picked primers for a DNA copying experiment"], ["\"코로나 검사할 때 그 PCR? 우리 애가 그걸 한다니.\"", "\"The PCR from the COVID tests? My kid does that now.\""]],
