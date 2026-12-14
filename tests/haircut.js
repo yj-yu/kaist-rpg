@@ -19,6 +19,8 @@ module.exports = async ({ browser, base, out }) => {
   await page.evaluate(() => document.querySelector("#haircut button[data-cut]").click());
   const b = await page.evaluate(() => ({ s: KRPG.haircut.state, m1: KRPG.wallet.balance(), txt: document.querySelector("#haircut").innerText, again: KRPG.haircut.cut([0, 0, 0, 0]) }));
   if (b.s.last.score !== 4 || a.m0 - b.m1 !== 13000 || !b.txt.includes("그대로") || b.again !== null) throw Error("cut " + JSON.stringify({ a, b }));
+  const pl = await page.evaluate(() => [11, 12, 13].map(k => (KRPG.planner.day(k) || []).some(x => x.ic === "💇")));
+  if (pl[0] || !(pl[1] || pl[2])) throw Error("planner " + pl);
   const rm = await page.evaluate(() => { const id = KRPG.specials.list()[2].id; KRPG.specials.state.met[id] = 1; KRPG.bonds.add(id, 20, "t"); return KRPG.remarkHooks.map(h => { try { return h(id); } catch (e) { return null; } }).filter(Boolean).join("|"); });
   if (!rm.includes("어울린다")) throw Error("remark " + rm);
   const c = await page.evaluate(() => { KRPG.clock.advance(1440 * 12); const H = KRPG.haircut, w = H.wish();
