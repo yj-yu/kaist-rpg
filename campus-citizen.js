@@ -28,6 +28,7 @@
     ["recital", !!K.recital?.state?.done, ["🎹 갈마동 서준과 원장 선생님: 서준이 잔치 마당 구석 낡은 피아노에 앉는다. \"사람 많아도 이제 괜찮아요.\"", "🎹 Seojun and his teacher from Galma-dong. Seojun sits at an old piano in the corner. \"Crowds are okay now.\""]],
     ["lastroute", !!K.lastRoute?.state?.done, ["📮 은퇴한 강 반장님: 빨간 오토바이 대신 자전거를 타고 왔다. \"이제 편지는 내가 쓰는 쪽이에요.\"", "📮 Retired carrier Kang arrives by bicycle instead of the red motorbike. \"Now I'm the one writing letters.\""]],
     ["pingclub", !!K.pingClub?.state?.done, ["🏓 송촌 옥순 할머니: 탁구 라켓 두 개를 들고 왔다. \"잔치 끝나고 한 판, 짝꿍.\"", "🏓 Oksun from Songchon brings two paddles. \"One game after the party, partner.\""]],
+    ["oldseeds", !!K.oldSeeds?.state?.done, ["🫘 신성동 은퇴 연구원 할아버지: 딸네서 버스 타고 왔다. 보라색 논둑꽃 화분을 잔치 마당에 놓는다.", "🫘 The retired Sinseong-dong researcher came by bus from his daughter's, and set a pot of purple dike flowers at the party."]],
     ["bookbus", !!K.bookBus?.state?.done, ["🚐 관저동 책 버스 기사님: 새 버스를 잔치 마당에 세웠다. 아이들이 줄을 서서 책을 빌린다.", "🚐 The Gwanjeo-dong book bus driver parked the new bus at the party. Kids line up to borrow books."]],
     ["blinklight", !!K.blinkLight?.state?.done, ["🪔 갈마동 아이와 할머니: 손전등 둘을 들고 왔다. 잔치 마당 한가운데서 동그라미를 그린다.", "🪔 The Galma-dong kid and Grandma came with two flashlights and draw circles in the middle of the party."]],
     ["footbath", !!K.footBath?.state?.done, ["🩴 유성 족욕장 할아버지와 손녀: 완주 메달을 목에 걸고 왔다. \"잔치 끝나면 다 같이 족욕하러 가세.\"", "🩴 The Yuseong foot bath grandpa and his granddaughter came wearing finisher medals. \"After the party, everyone to the foot bath.\""]],
