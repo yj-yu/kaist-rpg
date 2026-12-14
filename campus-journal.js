@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const fgj = K.folkGames?.state; if (fgj?.n) out.push(["🪃", L("노은 전통 놀이 마당", "Noeun folk games"), L(`${fgj.n}번, ${fgj.wins}승, 최고 ${fgj.best}점`, `${fgj.n} visits, ${fgj.wins} wins, best ${fgj.best}`), null]);
       const lrj = K.lunchRush?.state; if (lrj?.n) out.push(["🧾", L("중구 김밥집 점심 알바", "Jung-gu gimbap lunch shift"), L(`${lrj.n}번, 별 ${lrj.stars}개`, `${lrj.n} shifts, ${lrj.stars} stars`), null]);
       const mbj = K.malbeot?.state; if (mbj?.n) out.push(["🫖", L("송촌 말벗 봉사", "Songchon companion visits"), L(`${mbj.n}번, 이야기 ${Math.min(mbj.ch, 6)}/6`, `${mbj.n} visits, story ${Math.min(mbj.ch, 6)}/6`), null]);
       const mnj = K.mineral?.state; if (mnj?.n) out.push(["💎", L("광물 감정", "Mineral ID"), L(`${mnj.n}번, 시료 ${mnj.solved}개, 별 ${mnj.stars}개`, `${mnj.n} sessions, ${mnj.solved} samples, ${mnj.stars} stars`), null]);

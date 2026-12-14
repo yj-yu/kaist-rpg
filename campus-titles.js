@@ -355,6 +355,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["playgroundKing", "u", ["놀이 마당 대장", "Playground Champ"], ["전통 놀이 마당에서 세 번 이기기", "Win the folk games three times"], "folkWin", 3],
     ["rushMaster", "u", ["점심 러시 지휘자", "Rush Conductor"], ["김밥집 점심 러시에서 별 스무 개", "Earn twenty stars in the gimbap lunch rush"], "rushStar", 20],
     ["goodListener", "u", ["들어 주는 사람", "Good Listener"], ["봉례 할머니 이야기 여섯 장 다 듣기", "Hear all six of Grandma Bongrye's stories"], "malbeotDone", 1],
     ["rockReader", "u", ["돌 읽는 사람", "Rock Reader"], ["광물 감정에서 별 여섯 개", "Earn six stars at Mineral ID"], "mineralStar", 6],
@@ -784,6 +785,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("folkGames", e => { if (e?.win) bump("folkWin"); });
     K.on("lunchRush", e => { for (let i = 0; i < (e?.stars || 0); i++) bump("rushStar"); });
     K.on("malbeot", e => { if (e?.done) bump("malbeotDone"); });
     K.on("mineral", e => { for (let i = 0; i < (e?.stars || 0); i++) bump("mineralStar"); });

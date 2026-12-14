@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    folkgames: ["어른이 돼서도 놀 줄 아는 사람. 너랑 있으면 마당이 넓어져.", "Still knows how to play. Around you, any yard feels bigger."],
     lunchrush: ["정신없을 때 순서부터 정하는 사람. 너랑 있으면 줄이 줄어.", "In chaos, you sort out the order first. Lines get shorter around you."],
     mineral: ["겉만 보지 않고 속까지 긁어 보는 사람. 그래서 믿음이 가.", "You scratch past the surface. That's why I trust you."],
     liargame: ["거짓말은 서툰데 사람 마음은 잘 읽는 너.", "Bad at lying, great at reading people."],
