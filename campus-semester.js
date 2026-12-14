@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    busCharge: { ev: "busCharge", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🚎", n: ["마을버스 충전 계획", "E-shuttle charging plan"] },
     dueBoard: { ev: "dueBoard", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "📥", n: ["외주 접수 알바", "Startup job intake"] },
     stepBridge: { ev: "stepBridge", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🌉", n: ["습지 데크 봉사", "Wetland deck volunteering"] },
     bitGrid: { ev: "bitGrid", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🎛️", n: ["메모리 셀 시험 패턴", "Memory test pattern"] },

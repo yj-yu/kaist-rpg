@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    buscharge: ["🚎", ["새벽 차고지에서 같이 김밥 먹으며 충전표 짜던 거, 졸린데도 재밌었어.", "Eating gimbap at the dawn depot while planning charging. Sleepy, but fun."]],
     dueboard: ["📥", ["창업관에서 선배 일정표 같이 짜던 금요일, 너 진짜 사장님 같았어.", "That Friday planning a senior's schedule, you looked like a real CEO."]],
     stepbridge: ["🌉", ["습지에서 같이 놓은 데크, 지나갈 때마다 우리 생각 나.", "Every time I cross the decks we laid in that wetland, I think of us."]],
     bitgrid: ["🎛️", ["주말 아침 연구센터에서 0이랑 1만 보다가 둘이 동시에 \"아!\" 했던 거 기억나?", "Remember us staring at 0s and 1s on that weekend morning and both going \"Oh!\" at once?"]],

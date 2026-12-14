@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    buscharge: ["🚎", ["마을버스 충전 계획", "E-shuttle charging plan"], ["내일 새벽에 둔산 마을버스 충전 계획 알바 같이 하자.", "Plan e-shuttle charging in Dunsan with me tomorrow at dawn?"], ["다음엔 최저로", "Lowest cost next time"], "dunsan-tanbang"],
     dueboard: ["📥", ["외주 접수 알바", "Startup job intake"], ["내일 오전에 동문창업관 외주 접수 알바 같이 하자.", "Help sort startup job requests at N22 with me tomorrow morning?"], ["다음엔 꽉 채우기", "Fill the week next time"], "kaist"],
     stepbridge: ["🌉", ["습지 데크 봉사", "Wetland deck volunteering"], ["내일 오전에 도안 호수공원 습지 데크 봉사 같이 하자.", "Lay wetland decks at Doan lake park with me tomorrow morning?"], ["다음엔 한 번에", "First try next time"], "doan-gwanjeo"],
     bitgrid: ["🎛️", ["메모리 시험 패턴 알바", "Memory pattern shift"], ["내일 오전에 N26 메모리 시험 패턴 알바 같이 하자.", "Do the N26 memory pattern shift with me tomorrow morning?"], ["다음엔 한 번에", "First try next time"], "kaist"],
@@ -200,6 +201,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.busCharge && x >= 18 && x < 23 && wd() === 3 && K.busCharge.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("buscharge");
       if (K.dueBoard && x >= 18 && x < 23 && wd() === 4 && K.dueBoard.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("dueboard");
       if (K.stepBridge && x >= 18 && x < 23 && wd() === 5 && K.stepBridge.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("stepbridge");
       if (K.bitGrid && x >= 18 && x < 23 && wd() === 5 && K.bitGrid.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("bitgrid");
@@ -349,6 +351,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("busCharge", e => { if (e?.friend) done("buscharge", [e.friend]); });
     K.on("dueBoard", e => { if (e?.friend) done("dueboard", [e.friend]); });
     K.on("stepBridge", e => { if (e?.friend) done("stepbridge", [e.friend]); });
     K.on("bitGrid", e => { if (e?.friend) done("bitgrid", [e.friend]); });

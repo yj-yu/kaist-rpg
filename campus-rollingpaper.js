@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    buscharge: ["아낄 데와 쓸 데를 아는 사람.", "You know where to save and where to spend."],
     dueboard: ["할 일도 사람도 제때 챙기는 사람.", "You make time for tasks and people alike."],
     stepbridge: ["떨어진 사람들 사이에 다리를 놓는 사람.", "You build bridges between people."],
     bitgrid: ["복잡한 것도 반반 공평하게 나누는 사람.", "You split even complicated things fairly."],
