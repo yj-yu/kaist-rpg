@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    plotsplit: ["🫛", ["텃밭에서 받은 상추로 같이 쌈 싸 먹은 거, 올해 제일 맛있는 저녁이었어.", "The lettuce wraps from that garden were the best dinner of my year."]],
     readmerge: ["🔗", ["ACGT만 한 시간 보다가 둘이 눈 비비던 거, 그래도 재밌었어.", "Staring at ACGT for an hour until we both rubbed our eyes was still fun."]],
     cartsplit: ["🛞", ["장터에서 손수레 밀던 날, 할머니가 너한테만 사탕 두 개 주신 거 봤어.", "That day pushing carts at the market, I saw a grandma slip you two candies."]],
     markerpanel: ["🧷", ["실습실에서 균주 A랑 B가 끝까지 안 갈려서 둘이 같이 머리 싸맸던 거 기억나?", "Remember strains A and B refusing to split, and us both holding our heads?"]],
