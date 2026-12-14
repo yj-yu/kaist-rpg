@@ -20,7 +20,7 @@
     const hour = () => K.clock?.hour ?? new Date().getHours();
     const chap = () => D?.chapters?.[S.ch] || null;
     const step = () => S.started ? chap()?.steps?.[S.i] || null : null;
-    const T = (o, k) => L(o[k], o[k + "e"] ?? o[k + "En"] ?? o[k]);
+    const T = (o, k) => L(o[k], o[k + "e"] ?? o[k + "En"] ?? (k === "n" ? o.en : null) ?? o[k]);
     const place = id => (K.transit?.places?.() || []).find(p => p.id === id);
     const npc = id => K.specials?.info?.(id);
     const finished = () => D && S.ch >= D.chapters.length;
