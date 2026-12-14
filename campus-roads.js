@@ -144,6 +144,11 @@
     }
     return 9;
   }
+  function surveyedBayCaps(at, paint, material, top) {
+    // Surveyed dividers terminate in short T-caps; the 0.36 m cap length is estimated.
+    for (const u of [-1.04, 1.5]) paint(at(u, -.18), at(u, .18), .095, material, top);
+    return 2;
+  }
   const dot = (p, q) => p[0] * q[0] + p[1] * q[1];
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const length = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -1865,6 +1870,7 @@
       } else if (type === "bay") {
         // The ends of the transverse parking dividers meet the painted edge of the alley.
         paint(at(-1.04,0),at(1.5,0),.095,kind.white,top);
+        if(K.tier!=="low")surveyedBayCaps(at,paint,kind.white,top);
       } else if (type === "grate") {
         if(K.tier==="low"){
           drape(rect(.36,.58),top,kind.drain,q=>[0,(q[0]-x)*forward[0]+(q[1]-z)*forward[1]]);
