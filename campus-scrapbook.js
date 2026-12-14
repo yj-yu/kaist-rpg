@@ -140,6 +140,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("mediate", e => e.first ? ["🕊️", "목요일 저녁 가양동 행정복지센터 이웃 조정 모임. 화난 말 뒤에 저마다 사정이 있었다. 질문 세 개가 그걸 찾는 데 충분할 때도 있었다.", "Thursday evening at the Gayang community center mediation group. Behind every angry word was a reason. Sometimes three questions were enough to find it."] : null);
     on("orienteer", e => e.first ? ["🎽", "일요일 아침 도안 호수공원, 동네 러닝 크루와 깃발 찾기. 다리보다 지도가 먼저 지쳤다. 끝나고 마신 바나나 우유가 최고였다.", "Sunday morning at Doan lake park, flag hunting with a neighborhood running crew. My map reading tired before my legs. The banana milk after was the best."] : null);
     on("lineBalance", e => e.first ? ["🧰", "수요일 산업경영학동 라인 밸런싱 실습. 긴 작업부터 넣는 게 늘 정답은 아니라는 걸 장난감 자동차 조립으로 배웠다.", "Wednesday line balancing lab in the Industrial Management building. Assembling toy cars taught me that longest-first isn't always right."] : null);
     on("langBuddy", e => e.done ? ["🛂", "유학생 아마라와 여섯 번 대전 시내 볼일을 봤다. 휴대폰, 은행, 병원, 출입국 사무소, 시장, 이사. 마지막 날 손으로 떼어 먹은 우갈리 맛이 아직 생각난다.", "Six errands around Daejeon with Amara: phone, bank, clinic, immigration, market, moving. I still remember the ugali we ate by hand on the last day."] : null);

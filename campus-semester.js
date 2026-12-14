@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    mediate: { ev: "mediate", ok: () => true, pts: 2, ic: "🕊️", n: ["이웃 조정 모임", "Neighbor mediation"] },
     orienteer: { ev: "orienteer", ok: e => (e?.stars || 0) >= 2, pts: 2, ic: "🎽", n: ["러닝 크루 오리엔티어링", "Running crew orienteering"] },
     lineBalance: { ev: "lineBalance", ok: e => (e?.stars || 0) >= 2, pts: 2, ic: "🧰", n: ["라인 밸런싱 실습", "Line balancing lab"] },
     langBuddy: { ev: "langBuddy", ok: () => true, pts: 2, ic: "🛂", n: ["유학생 생활 도우미", "International student buddy"] },
