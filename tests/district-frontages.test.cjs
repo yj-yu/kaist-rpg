@@ -313,6 +313,23 @@ test("surveyed Eoeun corner patches and Gung junction inlays retain only perimet
   assert.match(src,/surveyedBoundaryJoints\(surveyedJunctions,paint,kind\.joint,q=>flat\(q\)\+pad\+\.020\)/);
 });
 
+test("surveyed road paint erodes separately from cast-iron lid centres",()=>{
+  const src=fs.readFileSync(require.resolve('../campus-roads.js'),'utf8');
+  const context={window:{}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../district-road-survey.js'),'utf8'),context);
+  const marks=context.window.KaistDistrictRoadSurvey.marks;
+  const painted=marks.filter(([type])=>['30','outline30','elder','child','hatch','arrow'].includes(type));
+  const lids=marks.filter(([type])=>type==='lid');
+  assert.deepEqual([painted.length,painted.filter(([,x])=>x< -700).length,
+    painted.filter(([,x])=>x>=-700).length],[9,8,1]);
+  assert.deepEqual([lids.length,lids.filter(([,x])=>x< -700).length,
+    lids.filter(([,x])=>x>=-700).length],[6,2,4]);
+  assert.match(src,/campus-pavement-pbr-v5/);
+  assert.match(src,/bool lidStencil=alongRoad\.x>\.25 && alongRoad\.x<\.5 && alongRoad\.y<\.5;/);
+  assert.match(src,/if\(lidStencil\)\{[\s\S]*float casting=dot[\s\S]*vec3\(\.205,\.215,\.218\)/);
+  assert.match(src,/#ifdef STANDARD[\s\S]*float neighborAlpha=[\s\S]*float paintRim=[\s\S]*if\(edgeLoss>\.62\) discard;/);
+});
+
 test('district clipping keeps partial index runs, transforms and the full shadow range',()=>{
   const T=window.THREE;
   const pen=new Proxy({}, {get:()=>()=>pen});
