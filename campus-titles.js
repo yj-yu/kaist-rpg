@@ -340,6 +340,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["fridgeRep", "u", ["냉장고 평화 협정", "Fridge Peace Accord"], ["공용 냉장고 규칙으로 이웃 넷 이상이 반기고 아무도 언짢지 않게", "Set fridge rules that please four neighbors and annoy none"], "fridgeAll", 1],
     ["hearingVoice", "u", ["버스 타는 사람들의 목소리", "Voice of the Bus Riders"], ["노선 공청회에서 개편안 세 항목을 모두 고치기", "Get all three items of a route plan amended at a hearing"], "hearingBest", 3],
     ["kioskTeacher", "u", ["동네 디지털 선생님", "Neighborhood Digital Teacher"], ["복지관 어르신 다섯 분 모두 혼자 해내시도록 돕기", "Help all five learners at the community center do it on their own"], "kioskGrad", 5],
     ["molgi", "u", ["몰기", "Perfect Five"], ["활터에서 한 순 다섯 발 모두 맞히기", "Hit with all five arrows in a round"], "molgi", 1],
@@ -700,6 +701,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("dormFridge", e => { if (e?.happy >= 4 && !e.upset) setMax("fridgeAll", 1); });
     K.on("routeHearing", e => setMax("hearingBest", e?.amended || 0));
     K.on("kioskClass", e => { if (e?.grad) setMax("kioskGrad", K.kioskClass?.state?.grads || 0); });
     K.on("archery", e => { if (e?.hits === 5) setMax("molgi", 1); });
