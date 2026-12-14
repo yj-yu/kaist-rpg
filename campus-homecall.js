@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["chipTest", ["chipTest"], () => true, ["반도체동에서 칩 고장 찾는 알바 했어", "I did a chip fault-finding job in the semiconductor building"], ["\"그럼 집 전자레인지 고장 난 것도 좀 봐 줄 수 있어?\"", "\"So can you look at our broken microwave?\""]],
     ["turtleBug", ["turtleBug"], () => true, ["동네 어린이 코딩 교실에서 도우미 했어", "I helped at a neighborhood kids' coding class"], ["\"네가 쌤이라니. 어릴 때 숙제 하기 싫다고 울던 애가.\"", "\"You, a teacher. The kid who used to cry over homework.\""]],
     ["inkNote", ["inkNote"], () => true, ["연구실 냉장고 쪽지를 잉크로 누가 썼는지 찾았어", "I figured out who wrote the lab fridge notes from the ink"], ["\"그 실력으로 냉장고 반찬통 주인도 좀 찾아 줘라.\"", "\"Use that skill to find who owns the containers in our fridge.\""]],
     ["journalClub", ["journalClub"], () => true, ["과학 기사 허점 찾는 모임 다녀왔어", "I went to a club that finds flaws in science articles"], ["\"그럼 내가 보내 준 그 건강 기사도 한번 봐 줘.\"", "\"Then take a look at that health article I sent you.\""]],
