@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    pcrPrimer: { ev: "pcrPrimer", ok: e => (e?.stars || 0) >= 3, pts: 2, ic: "🧫", n: ["PCR 프라이머 고르기", "PCR primer picking"] },
     foodBank: { ev: "foodBank", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🥫", n: ["푸드뱅크 꾸러미 나누기", "Food bank packing"] },
     logicGate: { ev: "logicGate", ok: e => (e?.stars || 0) >= 2, pts: 2, ic: "🔀", n: ["논리 회로 실습", "Logic circuit lab"] },
     robotArm: { ev: "robotArm", ok: e => (e?.stars || 0) >= 2, pts: 2, ic: "🦾", n: ["로봇 팔 실습 조교", "Robot arm lab assistant"] },

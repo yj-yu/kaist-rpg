@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    pcrprimer: ["🧫", ["젤에 띠 하나 딱 떴을 때 우리 둘 다 소리 질렀잖아. 너랑은 짝이 잘 맞아. 프라이머처럼.", "When that single band appeared on the gel, we both shouted. We pair up well. Like primers."]],
     foodbank: ["🥫", ["푸드뱅크에서 할머니 꾸러미에 사과를 슬쩍 하나 더 넣던 네 손, 기억해. 그런 마음이 좋아.", "I remember your hand slipping one more apple into grandma's box at the food bank. I love that about you."]],
     logicgate: ["🔀", ["실습실에서 LED 불 들어왔을 때 우리 하이파이브 한 거 기억나? 너랑 하면 어려운 것도 참이 돼.", "Remember our high five when the LEDs lit up in the lab? With you, even hard things evaluate to true."]],
     robotarm: ["🦾", ["로봇 팔 실습실에서 네가 \"팔꿈치를 반대로!\" 외친 거, 요즘 길 막힐 때마다 생각나. 돌아가는 길도 있다는 거.", "When you shouted \"bend the elbow the other way!\" in the robot lab, I think of it whenever I'm stuck. There's always another way around."]],

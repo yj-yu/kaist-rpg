@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    pcrprimer: ["작은 차이까지 꼼꼼히 맞춰 보는 사람.", "You check even the tiniest differences."],
     foodbank: ["모두가 굶지 않게 끝까지 챙기는 사람.", "You make sure no one goes without."],
     logicgate: ["복잡한 것도 참, 거짓으로 차분히 나눠 보는 사람.", "You calmly break even messy things into true and false."],
     robotarm: ["막히면 다른 각도로 돌아가는 사람.", "When blocked, you find another angle."],
