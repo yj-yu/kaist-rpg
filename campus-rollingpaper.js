@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    numbershade: ["겹친 것 사이에서도 꼭 남길 것을 아는 사람.", "Among repeats, you know just what to keep."],
     stallmap: ["흐려진 것도 끝까지 다시 그려 내는 사람.", "You redraw even what has blurred away."],
     labmove: ["자주 만나야 할 것들을 가까이 두는 사람.", "You keep close what needs to meet often."],
     expovan: ["끝나는 곳과 시작하는 곳을 잘 이어 주는 사람.", "You connect where things end with where they begin."],

@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    numbershade: ["⬛", ["기초과학동에서 엽서 퍼즐 풀던 날, 네가 동그라미 치는 속도에 감탄했어.", "That day solving postcard puzzles, I was amazed how fast you circled cells."]],
     stallmap: ["⛱️", ["유성 장터에서 젖은 지도 들여다보던 날, 너 연필 끝 씹는 버릇 처음 알았어.", "That day squinting at the soggy map in Yuseong, I learned you chew your pencil."]],
     labmove: ["🧲", ["유레카관에서 같이 장비 자리 정하던 날, 냉동고 밀다가 둘 다 웃음 터진 거 기억나.", "That day placing lab gear at Eureka Hall, we both cracked up pushing the freezer."]],
     expovan: ["🚐", ["엑스포에서 같이 배차표 짜던 날, 승합차 다 떠나고 둘이 하이파이브한 거 기억나.", "That day planning shuttles at the Expo, I remember our high five after every van left."]],
