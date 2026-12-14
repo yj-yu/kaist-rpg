@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    marketlunch: ["🥦", ["경로당 점심 장보기", "Senior center lunch shopping"], ["화요일 아침에 노은 시장 경로당 장보기 봉사 같이 가자. 둘이면 가게 셋 다 돌 수 있대.", "Senior center shopping at the Noeun market Tuesday morning? With two of us we can hit all three shops."], ["다음엔 예산 더 남기기", "Save more of the budget next time"], "noeun"],
     chiptest: ["🔲", ["칩 검사 알바", "Chip testing job"], ["목요일 오후에 반도체동 칩 검사 알바 같이 하자. 고장 난 선 찾는 거래.", "Chip testing job at the semiconductor building Thursday afternoon? We find the stuck wire."], ["다음엔 셋 다", "All three next time"], "kaist"],
     turtlebug: ["🐢", ["어린이 코딩 교실", "Kids' coding class"], ["토요일 아침에 전민동 어린이 코딩 교실 도우미 같이 갈래? 거북이 그림 고쳐 주는 거래.", "Help at the Jeonmin kids' coding class Saturday morning? We fix turtle drawings."], ["다음엔 셋 다 별", "Three stars next time"], "gwanpyeong-jeonmin"],
     inknote: ["🖋️", ["냉장고 쪽지 주인 찾기", "Fridge note detective"], ["수요일 오후에 W1-3 연구실 가자. 냉장고 쪽지를 잉크로 누가 썼는지 찾는대.", "W1-3 lab Wednesday afternoon? We find who wrote the fridge notes from the ink."], ["다음엔 셋 다 찾기", "All three next time"], "kaist"],
@@ -145,6 +146,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.marketLunch && x >= 6 && x < 9 && wd() === 2 && K.marketLunch.state.week !== "w" + Math.floor(d() / 7)) out.push("marketlunch");
       if (K.chipTest && x >= 9 && x < 14 && wd() === 4 && K.chipTest.state.week !== "w" + Math.floor(d() / 7)) out.push("chiptest");
       if (K.turtleBug && x >= 6 && x < 10 && wd() === 6 && K.turtleBug.state.week !== "w" + Math.floor(d() / 7)) out.push("turtlebug");
       if (K.inkNote && x >= 8 && x < 13 && wd() === 3 && K.inkNote.state.week !== "w" + Math.floor(d() / 7)) out.push("inknote");
@@ -239,6 +241,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("marketLunch", e => { if (e?.friend) done("marketlunch", [e.friend]); });
     K.on("chipTest", e => { if (e?.friend) done("chiptest", [e.friend]); });
     K.on("turtleBug", e => { if (e?.friend) done("turtlebug", [e.friend]); });
     K.on("inkNote", e => { if (e?.friend) done("inknote", [e.friend]); });
