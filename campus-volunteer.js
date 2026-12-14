@@ -4,7 +4,8 @@
    - 같은 곳에 자주 가면 담당 선생님(지어낸 인물)이 알아보고 대사가 바뀐다(1, 3, 5번째).
    - 우정 1단계 이상 친구 한 명과 같이 갈 수 있다(우정 +3). 봉사 시간 10, 30, 60시간마다 봉사 인증서(XP).
    이벤트 volunteer {id, hours, mate, total}, volunteerCert {hours}
-   API: KRPG.volunteer = {open(), today(), start(mate), pick(i), state}  저장 "kaist.volunteer.v1"  끄기 ?volunteer=0 */
+   - addHours(h, why): 다른 봉사 모듈이 봉사 시간만 더한다(인증서는 같이).
+   API: KRPG.volunteer = {open(), today(), start(mate), pick(i), addHours(h, why), state}  저장 "kaist.volunteer.v1"  끄기 ?volunteer=0 */
 (() => {
   "use strict";
   const K = window.KRPG; if (!K || /[?&]volunteer=0\b/.test(location.search)) return;
@@ -94,14 +95,20 @@
       K.rpg?.addXP?.(xp, L("봉사 활동", "Volunteering"));
       if (mate) K.bonds?.add?.(mate, 3, "volunteer");
       K.emit("volunteer", { id: c.id, hours, mate, total: S.hours });
+      const cert = certs();
+      return { pts, end: { hours, mate, xp, cert, site: s } };
+    }
+    function certs() {
       let cert = null;
       while (S.cert < CERTS.length && S.hours >= CERTS[S.cert]) {
         cert = CERTS[S.cert++]; save();
         K.rpg?.addXP?.(cert * 5, L("봉사 인증서", "Volunteer certificate"));
         K.emit("volunteerCert", { hours: cert });
       }
-      return { pts, end: { hours, mate, xp, cert, site: s } };
+      return cert;
     }
+    // 다른 모듈의 봉사(연탄 나눔 등)도 봉사 시간으로 친다. volunteer 이벤트는 내지 않는다(학기 점수 겹침 막기).
+    function addHours(h, why) { if (!(h > 0)) return null; S.hours += h; S.other = (S.other || 0) + h; save(); return { total: S.hours, cert: certs(), why }; }
 
     let dialog = null;
     const css = el("style");
@@ -154,6 +161,6 @@
       return { later: !(here || S.cur), ic: "🤲", color: "#8fb35a", t: L("오늘의 봉사", "Today's volunteering"), m: here || S.cur ? L(`${P(s[3])}, 지금 시작할 수 있어요`, `${P(s[3])}, ready to start`) : L(`${P(s[3])}, ${placeName(s)}`, `${P(s[3])} in ${placeName(s)}`), go: () => open() };
     });
     const siteOn = d => { const s = SITES[hash("vol" + d) % SITES.length]; return { id: s[0], ic: s[2], n: s[3], place: s[1] }; };
-    K.volunteer = { open, siteOn, today: () => ({ id: today()[0], place: today()[1] }), start, pick, SITES, get state() { return S; } };
+    K.volunteer = { open, siteOn, addHours, today: () => ({ id: today()[0], place: today()[1] }), start, pick, SITES, get state() { return S; } };
   });
 })();

@@ -27,6 +27,7 @@ module.exports = async ({ browser, base, out }) => {
   if (ord !== best.join()) throw Error("swap " + ord + " vs " + best);
   await click("#briquette button[data-go]");
   const r = await page.evaluate(id => { const B = KRPG.briquette; return { s: B.state, ev: __bq.slice(), p: KRPG.bonds.score(id) }; }, a.id);
+  const vh = await page.evaluate(() => KRPG.volunteer?.state?.hours); if (vh !== 3) throw Error("vol " + vh);
   if (!r.s.last.ok || r.s.total !== 300 || r.ev.length !== 1 || !r.ev[0].first || r.ev[0].friend !== a.id || r.p < a.p0 + 2 || r.s.cur) throw Error("end " + JSON.stringify({ a, r }));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true, last: r.s.last };

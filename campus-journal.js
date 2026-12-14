@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const bqj = K.briquette?.state; if (bqj?.n) out.push(["🧱", L("연탄 나눔", "Briquette delivery"), L(`${bqj.n}번, 올린 연탄 ${bqj.total}장`, `${bqj.n} days, ${bqj.total} briquettes`), null]);
       const prmj = K.prompter?.state; if (prmj?.n) out.push(["🎭", L("극단 프롬프터", "Theater prompter"), L(`${prmj.n}번, 완벽한 막 ${prmj.perfect}번`, `${prmj.n} shows, ${prmj.perfect} perfect`), null]);
       const rcfj = K.repairCafe?.state; if (rcfj?.n) out.push(["🛠️", L("수리 카페", "Repair café"), L(`${rcfj.n}번, 고친 물건 ${rcfj.fixed}개`, `${rcfj.n} sessions, ${rcfj.fixed} items fixed`), null]);
       const cswj = K.clothSwap?.state; if (cswj?.n) out.push(["👕", L("옷 바꿔 입기", "Clothing swap"), L(`${cswj.n}번, 옷 찾아 준 손님 ${cswj.happy}명, 데려온 옷 ${cswj.got.length}벌`, `${cswj.n} times, ${cswj.happy} happy guests, ${cswj.got.length} items`), null]);

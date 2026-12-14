@@ -3,7 +3,7 @@
    - 줄에 설 사람 다섯: 나, 같이 간 친구(없으면 동네 청년), 봉사자 셋. 사람마다 힘과 구간 버릇(곱하기)이 있다.
    - 내가 자리를 정한다. 구간 속도 = 힘 x 버릇 / 가파름. 줄 전체 속도는 가장 느린 구간이 정한다(rate 순수 함수).
    - 친구가 내 바로 옆이면 수다로 둘 다 1.1배. 연탄 300장을 트럭이 다음 동네로 떠나기 전(50분, 분당 6장)에 올리면 성공.
-   - 성공하면 집주인 할머니가 믹스커피를 타 주신다. 친구와 가면 우정 +2(성공) 또는 +1(why briquette).
+   - 봉사 시간 3시간(못 다 올리면 2시간)이 K.volunteer.addHours로 쌓인다. 성공하면 집주인 할머니가 믹스커피를 타 주신다. 친구와 가면 우정 +2(성공) 또는 +1(why briquette).
    이벤트 briquette {rate, ok, friend, first}
    API: KRPG.briquette = {open(), start(friend), place(order), cur(), rate, SEGS, PEOPLE, state}  저장 "kaist.briquette.v1"  끄기 ?briquette=0, 시험 ?briquetteany=1 */
 (() => {
@@ -64,6 +64,7 @@
       K.clock?.advance?.(Math.min(mins, MIN) + 40);
       K.rpg?.addXP?.(40 + (ok ? 60 : 0), L("연탄 나눔", "Briquette delivery"));
       K.life?.add?.("energy", -15);
+      K.volunteer?.addHours?.(ok ? 3 : 2, "briquette");
       K.emit("briquette", { rate: S.last.rate, ok, friend: c.friend, first: S.n === 1 });
       return S.last;
     }

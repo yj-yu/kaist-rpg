@@ -128,6 +128,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("briquette", e => e.ok ? ["🧱", "대동 산동네에 연탄을 올렸다. 할머니가 타 주신 믹스커피가 유난히 달았다.", "Carried briquettes up Daedong hill. Grandma's instant coffee tasted extra sweet."] : null);
     on("prompter", e => e.hits >= 2 ? ["🎭", "둔산 동네 극단 막 뒤에서 대사를 속삭였다. 객석은 끝까지 아무것도 몰랐다.", "Whispered lines from the wings at the Dunsan community theater. The audience never knew."] : null);
     on("repairCafe", e => e.fixed >= 2 ? ["🛠️", "관평 수리 카페에서 고장 난 물건을 고쳤다. 다시 켜지는 순간 주인 얼굴이 환해졌다.", "Fixed broken things at the Gwanpyeong repair café. The owners lit up when they worked again."] : null);
     on("clothSwap", e => e.happy >= 3 ? ["👕", "은행동 옷 바꿔 입기 장터. 내 옛 옷을 입고 웃으며 가는 사람을 봤다.", "The Eunhaeng-dong clothing swap. Saw someone walk off smiling in my old clothes."] : null);
