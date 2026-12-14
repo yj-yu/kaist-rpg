@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    saltsort: ["🛁", ["유성 공방에서 받은 라벤더 소금, 아직 반 남았어. 쓸 때마다 그 토요일이 생각나.", "Half of the lavender salt from the Yuseong workshop is still left. I think of that Saturday every time I use it."]],
     huffzip: ["🗜️", ["동아리 방에서 비트 세던 목요일 밤, 네 말이 맞았어. 드문 건 깊이 묻어도 돼. 고마워.", "That Thursday night counting bits in the club room, you were right. Rare things can go deep. Thanks."]],
     tentplot: ["⛺", ["갑천에서 나무 그늘 세던 일요일 아침, 네가 박은 말뚝 하나로 다 풀렸잖아. 다음엔 우리가 텐트 치러 가자.", "That Sunday morning counting tree shade at Gapcheon, your one stake solved it all. Next time let us go pitch a tent ourselves."]],
     sweeproute: ["🚜", ["새벽에 청소차 옆자리에서 졸던 너, 그래도 길은 네가 다 골랐지. 그 새벽 공기 아직 기억나.", "You dozed in the passenger seat of the sweeper, but you picked every turn. I still remember that dawn air."]],
