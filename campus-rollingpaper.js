@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    waterfilter: ["흐린 날 같은 마음도 너랑 있으면 한 층씩 맑아졌어.", "Even my murkiest days cleared up a layer at a time around you."],
     pancakesort: ["뒤죽박죽인 날에도 네가 한 번 뒤집어 주면 다 제자리였어.", "Even on jumbled days, one flip from you put everything back in place."],
     titration: ["너랑 있으면 딱 한 방울만큼 더 좋아져. 넘치지 않게.", "Every time with you is better by exactly one drop. Never overflowing."],
     waterrocket: ["물로켓처럼 네가 쏘아 올리면 나는 펌프 들고 따라갈게.", "Like that water rocket: you launch, I'll be right behind with the pump."],

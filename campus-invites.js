@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    filter: ["🪣", ["물 거르기 실습", "Water filter lab"], ["금요일 오후에 건설환경 물 거르기 실습 같이 갈래? 흙탕물 맑게 만들기래.", "Water filter lab at Civil and Environmental on Friday afternoon? We make muddy water clear."], ["다음엔 숯을 더 쌓아 보자", "Next time, more charcoal"], "kaist"],
     flip: ["🔃", ["팬케이크 정렬의 밤", "Pancake sorting night"], ["월요일 밤에 알고리즘 동아리 팬케이크 정렬 갈래? 끝나면 진짜 팬케이크 준대.", "Pancake sorting night at the algorithms club Monday? Real pancakes after."], ["다음엔 내가 최소 수로 풀 거야", "Next time I'm getting the minimum"], "kaist"],
     lab2: ["⚗️", ["화학과 열린 실험실", "Chemistry open lab"], ["수요일 오후 화학과 열린 실험실 갈래? 보안경 쓴 네 얼굴 보고 싶다.", "Chemistry open lab Wednesday afternoon? I want to see you in goggles."], ["다음엔 내가 뷰렛 잡을게", "I'll take the burette next time"], "kaist"],
     rocket: ["💦", ["물로켓 대회", "Water rocket contest"], ["토요일 오전에 물로켓 쏘러 갈래? 펌프는 내가 할게. 젖어도 되는 옷 입고 와.", "Water rockets Saturday morning? I'll pump. Wear clothes that can get wet."], ["다음엔 낙하산 단 로켓 만들자", "Next time let's add a parachute"], "kaist"],
@@ -124,6 +125,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.waterFilter && x >= 10 && x < 16 && wd() === 5 && K.waterFilter.state.week !== "w" + Math.floor(d() / 7)) out.push("filter");
       if (K.pancakeSort && x >= 14 && x < 20 && wd() === 1 && K.pancakeSort.state.week !== "w" + Math.floor(d() / 7)) out.push("flip");
       if (K.titration && x >= 11 && x < 17 && wd() === 3 && K.titration.state.week !== "w" + Math.floor(d() / 7)) out.push("lab2");
       if (K.waterRocket && x >= 8 && x < 12 && wd() === 6 && K.waterRocket.state.week !== "w" + Math.floor(d() / 7)) out.push("rocket");
@@ -197,6 +199,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("waterFilter", e => { if (e?.friend) done("filter", [e.friend]); });
     K.on("pancakeSort", e => { if (e?.friend) done("flip", [e.friend]); });
     K.on("titration", e => { if (e?.friend) done("lab2", [e.friend]); });
     K.on("waterRocket", e => { if (e?.friend) done("rocket", [e.friend]); });

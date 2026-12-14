@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const wfj = K.waterFilter?.state; if (wfj?.n) out.push(["🪣", L("물 거르기 실습", "Water filter lab"), L(`${wfj.n}번, 별 ${wfj.stars}개`, `${wfj.n} labs, ${wfj.stars} stars`), null]);
       const pksj = K.pancakeSort?.state; if (pksj?.n) out.push(["🔃", L("팬케이크 정렬의 밤", "Pancake sorting night"), L(`${pksj.n}번, 별 ${pksj.stars}개`, `${pksj.n} nights, ${pksj.stars} stars`), null]);
       const titj = K.titration?.state; if (titj?.n) out.push(["⚗️", L("화학과 열린 실험실", "Chemistry open lab"), L(`${titj.n}번, 만점 ${titj.perfect}번`, `${titj.n} times, ${titj.perfect} perfect`), null]);
       const wrkj = K.waterRocket?.state; if (wrkj?.n) out.push(["💦", L("물로켓 대회", "Water rocket contest"), L(`${wrkj.n}번, 명중 ${wrkj.hits}번, 한가운데 ${wrkj.bulls}번`, `${wrkj.n} times, ${wrkj.hits} hits, ${wrkj.bulls} bullseyes`), null]);

@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["waterFilter", ["waterFilter"], () => true, ["페트병으로 흙탕물 거르는 실습 했어", "I made a bottle filter for muddy water"], ["\"그래서 그 물 마셨어? 마시지 마.\"", "\"Did you drink it? Don't drink it.\""]],
     ["pancakeSort", ["pancakeSort"], () => true, ["팬케이크 뒤집기로 알고리즘 문제 풀었어", "I solved an algorithm puzzle with pancake flips"], ["\"그거 먹는 거니 푸는 거니? 둘 다면 좋겠다.\"", "\"Is that for eating or solving? Hopefully both.\""]],
     ["titration", ["titration"], () => true, ["화학 실험실에서 적정 실험 해 봤어", "I did a titration at the chemistry lab"], ["\"엄마도 고등학교 때 그거 했다. 분홍색 나오면 끝이지? 아직 기억나네.\"", "\"I did that in high school. You stop when it turns pink, right? Still remember.\""]],
     ["waterRocket", ["waterRocket"], () => true, ["물로켓 쏘는 대회 나갔어", "I entered a water rocket contest"], ["\"대학 가서 페트병 쏘는구나. 재밌으면 됐다. 감기 조심하고.\"", "\"College and you're launching bottles. If it's fun, that's enough. Don't catch a cold.\""]],

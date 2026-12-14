@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    waterfilter: ["🪣", ["페트병 거름통에서 처음 맑은 물이 떨어졌을 때 둘이 동시에 소리 질렀던 거 기억나? 굵은 것부터 걸러야 안 막힌다는 거, 요즘 다른 데서도 자주 생각해.", "Remember when the first clear drop came out of our bottle filter and we both yelled? Filter the coarse stuff first or it clogs. I think about that a lot lately, and not just about water."]],
     pancakesort: ["🔃", ["팬케이크 뒤집다가 \"위에서 다섯 장!\" 하고 외쳤던 거, 요즘도 뭐가 꼬이면 그 말이 떠올라. 한 번에 뒤집으면 되겠지 하고.", "Shouting \"top five!\" while flipping pancakes. Whenever things get tangled, I think of that. One good flip and it sorts itself out."]],
     titration: ["⚗️", ["뷰렛 앞에서 둘이 \"한 방울만, 한 방울만\" 하던 거. 요즘도 뭘 조금씩 더할 때 그 말이 나와.", "At the burette we kept saying \"just one more drop.\" I still say it whenever I add a little of anything."]],
     waterrocket: ["💦", ["물로켓 펌프질하다 둘 다 물벼락 맞은 거, 그날 운동장에서 제일 크게 웃은 사람 우리였을 거야.", "Both of us soaked from pumping the water rocket. We were the loudest laughers on that field."]],
