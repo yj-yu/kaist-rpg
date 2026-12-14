@@ -93,6 +93,7 @@
     function open(lab) {
       const c = S.cur;
       if (!c) {
+        if (!LABS[lab]) lab = Object.keys(LABS)[0];
         const Lb = LABS[lab], m = Lb.mentor, parts = [h2(`🔬 ${Lb.ic} ${P(Lb.n)}`)];
         parts.push(el("div", "say", `${emo(m)} ${nm(m)}: ` + L(`"학부연구생 해 볼래? 주제는 '${Lb.topic[0]}'. 하루 한 번 출근해서 ${SHIFTS}번 채우면 포스터 발표야."`, `"Want to be an undergrad researcher? The topic is '${Lb.topic[1]}'. Come in once a day; after ${SHIFTS} shifts you present a poster."`)));
         if (S.done[lab]) parts.push(el("p", "sub", L("이 연구실에선 이미 발표까지 마쳤어요. 다시 해도 돼요.", "You've already presented here. You can do it again.")));
