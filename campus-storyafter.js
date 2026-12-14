@@ -1,6 +1,6 @@
 /* campus-storyafter.js: 📬 그 뒤 소식. 끝낸 시내 이야기의 인물이 열흘쯤 뒤 짧은 소식을 보낸다(알림 한 번, 기록장 한 줄). 이야기가 끝나도 동네 사람들의 삶은 이어진다.
    - 이야기 모듈의 끝 이벤트(done)를 받으면 그날을 적어 두고, 10일 뒤 9~21시에 한 번 알림.
-   - 대상: 떡집(tramwork), 라디오(oldRadio), 엽서(postcards), 구두 부스(shoeBooth), 방앗간(oilMill), 세탁소(laundrySuit), 옥상 꿀벌(rooftopBees), 약수터(morningClub), 시계방(watchShop), 공단 식당(canteen), 탁구(pingClub), 집배원(lastRoute), 발표회(recital), 경비 아저씨(nightGuard), 연(kiteMaker), 첼로(cellist, 연주회에 갔을 때).
+   - 대상: 떡집(tramwork), 라디오(oldRadio), 엽서(postcards), 구두 부스(shoeBooth), 방앗간(oilMill), 세탁소(laundrySuit), 옥상 꿀벌(rooftopBees), 약수터(morningClub), 시계방(watchShop), 공단 식당(canteen), 극장 간판(cinemaSign), 탁구(pingClub), 집배원(lastRoute), 발표회(recital), 경비 아저씨(nightGuard), 연(kiteMaker), 첼로(cellist, 연주회에 갔을 때).
    이벤트 storyAfter {id}
    API: KRPG.storyAfter = {due(), deliver(id), NEWS, state}  저장 "kaist.storyafter.v1"  끄기 ?storyafter=0, 시험 ?storyafterday=n(기다릴 날) */
 (() => {
@@ -11,6 +11,7 @@
   // [이벤트, 끝 판정, 이모지, 소식]
   const NEWS = {
     tramwork: ["tramwork", e => e?.done, "🍡", ["솔떡방 명순 사장님: \"가림막에 붙인 박스 안내판, 구청에서 사진 찍어 갔어요. 공사장 옆 가게 안내 본보기래요.\"", "Myeongsun from the rice cake shop: \"The district office photographed our cardboard sign. They're using it as an example for shops near construction.\""]],
+    cinemasign: ["cinemaSign", e => e?.done, "🪜", ["간판 화가 할아버지: \"붓 놓는다더니 동네 떡볶이집 간판을 또 그렸어. 손이 심심해서.\"", "The sign painter: \"Said I'd put the brush down, but I painted the tteokbokki shop's sign. Idle hands.\""]],
     canteen: ["canteen", e => e?.done, "🍛", ["공단 식당 사장님: \"모두의 반찬이 제육보다 먼저 떨어져. 반장님이 제일 많이 먹어.\"", "The canteen owner: \"Everyone's side dish runs out before the spicy pork now. The foreman eats the most.\""]],
     watchshop: ["watchShop", e => e?.done, "🕰️", ["시계방 할아버지: \"제자가 이제 나보다 빨라. 나는 커피 담당이야. 들르면 한 잔 줄게.\"", "The watchmaker: \"The apprentice is faster than me now. I'm on coffee duty. Stop by for a cup.\""]],
     morningclub: ["morningClub", e => e?.done, "🤸", ["약수터 회장 할아버지: \"요즘 출석 수첩이 모자라. 새로 한 권 샀어. 학생 이름 맨 앞에 적어 놨다.\"", "The spring club president: \"The attendance book ran out. Bought a new one. Your name's on the first line.\""]],
