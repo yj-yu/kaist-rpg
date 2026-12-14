@@ -145,6 +145,6 @@
       }
       return null;
     });
-    K.clubs = { open, load, join, leave, meet, list: () => C, now: nearMeet, get state() { return S; } };
+    K.clubs = { open, load, join, leave, meet, addRep, list: () => C, now: nearMeet, get state() { return S; } };
   });
 })();
