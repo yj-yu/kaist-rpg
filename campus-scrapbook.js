@@ -136,6 +136,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("jegi", e => e.first ? ["🎐", "일요일 아침 둔산 공원, 어르신들 제기 모임에 끼었다. 톡, 톡, 소리가 생각보다 맑았다.", "Sunday morning in the Dunsan park, I joined the elders' jegi circle. The tick, tick sound was clearer than I expected."] : null);
     on("volleyScore", e => e.first ? ["🔢", "중구 시민 체육관에서 처음으로 배구 기록지를 썼다. 받은 팀이 이기면 한 칸 돈다, 그거 하나로 한 세트를 버텼다.", "Kept my first volleyball score sheet at the Jung-gu civic gym. One rule got me through the set: the receiving team wins, they rotate."] : null);
     on("midpoint", e => e.fair ? ["📌", "사는 동네가 다 다른 친구 셋, 모두 버스로 비슷하게 걸리는 동네에서 만났다. 아무도 투덜대지 않았다.", "Three friends from three different neighborhoods met where the bus ride was about even for all. Nobody grumbled."] : null);
     on("snowShovel", e => e.first ? ["🪏", "눈 온 날 대전역 뒤 비탈 마을 골목을 치웠다. 할머니들이 정류장까지 조심조심 내려가셨다.", "Cleared the hillside alleys behind Daejeon Station on a snow day. The grannies made it down to the bus stop."] : null);
