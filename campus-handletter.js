@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    ferrycross: ["🚣", ["대청호에서 네가 고양이를 도로 데려오자고 했을 때 다들 웃었는데, 그게 정답이었지.", "Everyone laughed when you said to row the cat back at the lake. You were right."]],
     fibernet: ["🧵", ["기계실에서 도면 펴 놓고 같이 선 긋던 아침, 가까운 데끼리 이으면 된다는 네 말이 오래 남아.", "That morning drawing lines on the plans at the plant, your line about linking neighbors stuck with me."]],
     mathkids: ["➗", ["아동센터에서 아이들이랑 숫자 카드 들고 웃던 너, 그 얼굴이 좋았어.", "You laughing with the kids over number cards at the center. I liked that look on you."]],
     courseplan: ["📑", ["새내기들한테 줄줄이 달린 과목부터 들으라고 설명하던 너, 진짜 좋은 선배 같았어.", "Explaining to the freshmen to take the long-chain courses first, you looked like a really good senior."]],
