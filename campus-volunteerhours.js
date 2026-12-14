@@ -8,6 +8,7 @@
   const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   // [이벤트, 시간, 셈할지, 이름]
   const RULES = [
+    ["mathKids", 2, () => true, ["관평동 아동센터 수학 놀이", "Gwanpyeong kids' math play"]],
     ["bazaarChange", 2, () => true, ["인터내셔널센터 나눔 바자회", "International Center charity bazaar"]],
     ["lightsOut", 2, () => true, ["도룡동 과학관 체험 부스", "Doryong science museum booth"]],
     ["rampMap", 2, () => true, ["산성동 무장애 길 지도", "Sanseong barrier-free map"]],
