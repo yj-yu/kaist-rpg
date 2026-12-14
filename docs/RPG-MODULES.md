@@ -405,7 +405,7 @@
 - `campus-choir.js` 🎵 갈마 동네 합창단(월평 갈마 300m, 목 19~21, 주마다 한 번). 알토로 화음 여섯: 빈 음을 채우고 다 차면 으뜸음을 겹치기, 앞 음에서 가까우면 2점, 옥타브 건너면 1점, 화음 밖 0점. parts/score 순수. 친구는 허밍으로 틀린 음 하나를 지움. 네 번째 연습부터 정기 공연(concert). 이벤트 choir {song,pts,of,concert,friend,first}. ?choirany=1.
 - `campus-friendpitch.js` 📊 친구 발표 들어 주기(우정2 친구가 16일쯤마다 저녁 19~23시 부탁, 그날 지나면 사라짐). 장 여섯 중 넷에 고칠 점(FLAWS 무게 1~3, 결론 없음은 마지막 장만, 순서는 셋째 넷째만), 포스트잇 셋, 말투 셋 중 친구 편한 것 tone(id). 다음 날 9시 뒤 결과 문자. deck/hit 순수. 이벤트 friendPitch {id,got,best,tone,fit,first}. ?friendpitchany=1(자동 부탁 없음, offer(id)로).
 - `campus-cityreplies.js` 📬 메인 이야기 뒤(c30 done) E9 반납함 답장 여덟 통, 이레(GAP)마다 하나, E9 카드 단추(#cityreply-card)와 목표판, 답 둘 중 고르기(picks). 이벤트 cityReply {k,n}. ?cityrepliesany=1.
-- `campus-mainstory.js` + `content/mainstory.json` 🌟 메인 이야기 "학기를 건너온 편지"(레벨로 여는 열두 장, 2부 "답장"은 레벨 7부터, 3부는 13부터, 4부 "도시에 남기는 편지"는 19부터 24장까지(새 걸음: birding, stoneTower, archery, haircut, 칭호 story4), 5부 "도시가 쓴 편지"는 25부터 30장까지(답장 다섯, 새 걸음: windowBingo n3, prompter, labGame, magicShow, droneShot, 칭호 story5) 노은, 관평, 도안, 대전역과 문자, 시험, 동아리 모임 걸음, 캠퍼스와 시내, 걸음 talk/visit/go/home/ev, 이벤트 storyChapter)
+- `campus-mainstory.js` + `content/mainstory.json` 🌟 메인 이야기 "학기를 건너온 편지"(레벨로 여는 열두 장, 2부 "답장"은 레벨 7부터, 3부는 13부터, 4부 "도시에 남기는 편지"는 19부터 24장까지(새 걸음: birding, stoneTower, archery, haircut, 칭호 story4), 5부 "도시가 쓴 편지"는 25부터 30장까지(답장 다섯, 새 걸음: windowBingo n3, prompter, labGame, magicShow, droneShot, 칭호 story5), 6부 "다음 봄의 편지"는 31부터 36장까지(하람에게 반납함 열쇠, 새 걸음: woodshop, choir, magicShow, droneShot, grill, 칭호 story6, 시험 tests/mainstory6.js; 7부를 만들면 6부 시험의 goal after end 줄 지우기) 노은, 관평, 도안, 대전역과 문자, 시험, 동아리 모임 걸음, 캠퍼스와 시내, 걸음 talk/visit/go/home/ev, 이벤트 storyChapter)
 - `campus-board.js` 📋 의뢰 게시판(날마다 의뢰 넷, 배달, 심부름, 사진, 마중; 이벤트 boardDone)
 
 ## 놀거리
