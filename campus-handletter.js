@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    grill: ["🥓", ["고깃집에서 내 접시에 딱 내 입맛대로 익힌 고기 올려 준 거, 그런 게 감동이야.", "At the BBQ place you put meat cooked exactly my way on my plate. That kind of thing gets me."]],
     bikepath: ["🚲", ["갑천 자전거길에서 네가 내 속도에 맞춰 준 거 다 알아. 덕분에 수다 떨면서 갔지.", "I noticed you matched my pace on the Gapcheon path. That's why we could talk the whole way."]],
     seniorgrad: ["💐", ["졸업식 날 그 자리로 데려가 준 거, 학사모보다 그 사진이 더 좋아.", "Taking me back to our spot on graduation day. I like that photo more than the cap."]],
     urpconf: ["🪧", ["학술대회에서 네가 심사 교수님 질문에 눈 반짝이며 대답하던 거, 사수로서 제일 뿌듯했어.", "Watching you light up answering the judge at the conference. Proudest moment as your mentor."]],

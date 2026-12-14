@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    grill: ["고깃집에서 늘 집게 잡아 줘서 고마워. 다음엔 내가 구울게. 아마도.", "Thanks for always taking the tongs at BBQ. Next time I'll grill. Probably."],
     bikepath: ["갑천 자전거길 또 가자. 이번엔 습지에서 오래 쉬자.", "Let's ride the Gapcheon path again. Longer break at the wetland this time."],
     seniorgrad: ["졸업식에 와 준 거, 꽃까지 딱 내 취향이라 놀랐어.", "You came to my graduation, and the flowers were exactly my taste. I was amazed."],
     urpconf: ["학술대회 포스터 앞에서 떨지 않고 설명하던 너, 진짜 연구자 같았어.", "At the conference poster you explained it all without shaking. You looked like a real researcher."],

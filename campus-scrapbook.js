@@ -128,6 +128,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("grill", e => e.good >= 4 && !e.burnt ? ["🥓", "유성 고깃집에서 집게를 잡았다. 한 점도 안 태웠다고 친구들이 박수를 쳤다.", "Took the tongs at a Yuseong BBQ place. Friends applauded: not a single burnt piece."] : null);
     on("campusTour", e => e.score >= 6 ? ["🚩", "견학 온 고등학생들을 안내했다. 헤어질 때 한 명이 \"저 여기 올게요\" 했다.", "Guided visiting high schoolers. At goodbye, one said, \"I'm coming here.\""] : null);
     on("bikePath", e => e.mate && e.together >= 4 ? ["🚲", `타슈로 갑천 자전거길 11km를 ${e.min}분에 달렸다. 친구와 나란히, 강바람 맞으며.`, `Rode the 11 km Gapcheon path on a Tashu in ${e.min} min, side by side with a friend in the river breeze.`] : null);
     on("seniorGrad", e => ["💐", e.mem ? `${K.specials?.info?.(e.who)?.name || ""} 졸업식. 같이 다니던 자리 ${e.mem}곳에서 학사모 사진을 찍었다.` : `${K.specials?.info?.(e.who)?.name || ""} 졸업식에 꽃을 들고 갔다.`, e.mem ? `${K.specials?.info?.(e.who)?.name || ""} graduated. We took cap-and-gown photos at ${e.mem} of our old spots.` : `Brought flowers to ${K.specials?.info?.(e.who)?.name || ""}'s graduation.`]);

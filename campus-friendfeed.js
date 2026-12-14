@@ -199,6 +199,7 @@
     ON("ticketing", e => e.step === "show" ? e.id : null, e => e.fav ? "앙코르에 최애곡 나옴. 옆에서 친구가 외쳐 준 덕분" : "공연 다녀옴. 목 쉼. 후회 없음", e => e.fav ? "They played my favorite at the encore. My friend shouted for it" : "Concert done. Voice gone. No regrets", "🎸");
     ON("whereAmI", e => e.step === "found" ? e.id : null, e => e.clues <= 1 ? "힌트 하나 줬는데 바로 찾아옴. 친구가 무서움" : "나 어디게 했는데 결국 찾아옴. 간식 사 줌", e => e.clues <= 1 ? "Gave one clue and they showed up. My friend is scary" : "Played where-am-I. They found me. Bought snacks", "📍");
     ON("twentyQ", e => e.step === "win" && e.used <= 6 ? e.id : null, () => "스무고개 했는데 금방 맞힘. 다음엔 더 어려운 거 낸다", () => "Played twenty questions. Guessed way too fast. Next one's harder", "❓");
+    ON("grill", e => e.mates, e => "고기는 남이 구워 주는 게 제일 맛있다", e => "Meat tastes best when someone else grills it", "🥓");
     ON("bikePath", e => e.mate, e => "타슈로 갑천 따라 11km. 엉덩이가 아직 얼얼함", e => "11 km along the Gapcheon on a Tashu. Still sore", "🚲");
     ON("seniorGrad", e => e.who, e => "드디어 졸업. 후배가 꽃 들고 와서 울 뻔", e => "Finally graduated. Nearly cried when my junior showed up with flowers", "💐");
     ON("archery", e => e.mate, e => "활터 가서 국궁 쏨. 145m 진짜 멀다", e => "Tried Korean archery. 145 meters is really far", "🏹");

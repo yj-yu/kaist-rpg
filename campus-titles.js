@@ -341,6 +341,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["grillMaster", "u", ["집게의 달인", "Master of the Tongs"], ["고깃집에서 여섯 점 모두 알맞게, 하나도 안 태우고", "Grill all six pieces just right without burning any"], "grillAll", 6],
     ["tourGuide", "u", ["명예 캠퍼스 안내원", "Honorary Campus Guide"], ["견학 온 고등학생 안내에서 7점 만점", "Score a perfect 7 guiding visiting high schoolers"], "tourBest", 7],
     ["sideBySide", "u", ["나란히 페달", "Side by Side"], ["갑천 자전거길을 친구와 여섯 구간 내내 같은 속도로, 1시간 안에", "Ride the Gapcheon path with a friend at the same pace all six stretches, under an hour"], "sideBySide", 1],
     ["gradBouquet", "u", ["꽃 고르는 후배", "The Junior Who Picks the Right Flowers"], ["선배 졸업식에 딱 맞는 꽃을 들고 추억 자리 둘 이상에서 사진 찍기", "Bring the perfect bouquet to a senior's graduation and take photos at two or more memory spots"], "gradBouquet", 1],
@@ -707,6 +708,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("grill", e => { if (!e?.burnt) setMax("grillAll", e?.good || 0); });
     K.on("campusTour", e => setMax("tourBest", e?.score || 0));
     K.on("bikePath", e => { if (e?.mate && e.together === 6 && !e.fee) setMax("sideBySide", 1); });
     K.on("seniorGrad", e => { if (e?.flowerOk && e.mem >= 2) setMax("gradBouquet", 1); });
