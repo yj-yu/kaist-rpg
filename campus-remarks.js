@@ -307,3 +307,11 @@
     id => { const s = K.archery?.state?.last; if (!s || s.mate !== id || day() - s.day > 5) return null; return s.hits > (s.mateHits ?? 0) ? L("활터에서 네가 이긴 거 인정. 다음엔 바람 읽는 법 좀 알려 줘.", "Fine, you won at the range. Teach me to read the wind next time.") : L("활터에서 내가 이겼지? 팔 근육통은 같이 왔지만.", "I won at the range, right? We both got the sore arms though."); }
   );
 })(window.KRPG);
+// 갑천 자전거길, 선배 졸업식, 학술대회 사수
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const s = K.bikePath?.state?.last; if (!s || s.mate !== id || day() - s.day > 4) return null; return s.together >= 4 ? L("갑천 습지에서 본 백로 아직도 생각나. 또 나란히 달리자.", "I still think about the heron at the wetland. Let's ride side by side again.") : L("자전거길에서 네 뒷모습만 보고 달렸어. 다음엔 좀 기다려 줘!", "All I saw on the bike path was your back. Wait up next time!"); },
+    id => { const s = K.seniorGrad?.state?.last; if (!s || s.who !== id || day() - s.day > 10) return null; return s.flowerOk ? L("졸업식 꽃, 아직 책상에 있어. 볼 때마다 네 생각 나.", "The graduation flowers are still on my desk. They remind me of you every time.") : L("졸업식 와 줘서 고마웠어. 사진 보면 학사모가 좀 삐뚤더라.", "Thanks for coming to my graduation. My cap is a little crooked in every photo."); },
+    id => { const s = K.urpConf?.state?.last; if (!s || K.urp?.LABS?.[s.lab]?.mentor !== id || day() - s.day > 7) return null; return s.award ? L("발표상 받은 날 연구실 단톡방 난리 났던 거 알지? 다들 네 포스터 출력해서 붙였어.", "You know the lab chat exploded the day you won? Everyone printed your poster and put it up.") : L("학술대회 질문 받는 거, 처음엔 다 떨려. 다음엔 더 잘할 거야.", "Everyone's nervous taking questions at their first conference. You'll do even better next time."); }
+  );
+})(window.KRPG);
