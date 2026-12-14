@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["fiberNet", ["fiberNet"], () => true, ["학교 기계실에서 광케이블 도면을 도왔어", "I helped design the campus fiber layout"], ["\"인터넷 빨라지면 엄마한테 영상 통화 자주 해.\"", "\"When the internet gets faster, video call Mom more.\""]],
     ["mathKids", ["mathKids"], () => true, ["지역아동센터에서 아이들이랑 수학 놀이를 했어", "I played math games with kids at a community center"], ["\"너 어릴 때 구구단 외우던 거 생각난다.\"", "\"Reminds me of you learning your times tables.\""]],
     ["coursePlan", ["coursePlan"], () => true, ["학사 상담실에서 새내기 수강 계획을 도와줬어", "I helped freshmen plan their courses at the advising office"], ["\"벌써 후배를 챙기는구나. 너 졸업은 제때 하고?\"", "\"Already looking after juniors. Are you graduating on time yourself?\""]],
     ["flyerRoute", ["flyerRoute"], () => true, ["대전역 중앙시장에서 전단지 돌리는 알바를 했어", "I handed out flyers at Daejeon Central Market"], ["\"시장 가면 떡 좀 사 와라.\"", "\"Pick up some rice cakes if you go to the market.\""]],
