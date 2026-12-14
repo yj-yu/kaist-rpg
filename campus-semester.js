@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    thinning: { ev: "thinning", ok: e => (e?.stars || 0) >= 3, pts: 2, ic: "🌲", n: ["보문산 숲 가꾸기 조사", "Bomunsan forest survey"] },
     counterBal: { ev: "counterBal", ok: e => (e?.stars || 0) >= 3, pts: 2, ic: "🧠", n: ["fMRI 실험 순서 짜기", "fMRI order design"] },
     pvArray: { ev: "pvArray", ok: e => (e?.stars || 0) >= 3, pts: 2, ic: "☀️", n: ["옥상 태양광 배선", "Rooftop solar wiring"] },
     centrifuge: { ev: "centrifuge", ok: e => (e?.stars || 0) >= 4, pts: 2, ic: "🎡", n: ["지오센트리퓨지 실험 보조", "Geo-centrifuge lab job"] },

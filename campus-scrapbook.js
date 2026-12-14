@@ -140,6 +140,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("thinning", e => e.first ? ["🌲", "일요일 보문산. 나무에 분홍 끈을 다는데 손이 떨렸다. 큰 나무를 남기는 게 늘 답은 아니었다. 빈자리가 있어야 옆 나무가 굵어진다고.", "Sunday on Bomunsan. My hands shook tying pink ribbons on trees. Keeping the big ones wasn't always right. The neighbors need room to thicken."] : null);
     on("counterBal", e => e.first ? ["🧠", "금요일 fMRI 센터. 얼굴 다음 집, 집 다음 소리. 누가 무엇 바로 다음에 무엇을 보는지까지 맞추는 표를 짰다. 스도쿠보다 까다로웠다.", "Friday at the fMRI center. Face then house, house then sound. I built a table that evens out who sees what right after what. Trickier than sudoku."] : null);
     on("pvArray", e => e.first ? ["☀️", "토요일 에너지환경연구센터. 판을 많이 이으면 좋은 줄 알았는데, 겨울 새벽 한 번에 인버터가 탈 수도 있단다. 추위도 설계 조건이었다.", "Saturday at the energy research center. I thought more panels in a row was better, but one winter dawn could fry the inverter. Cold is a design spec too."] : null);
     on("centrifuge", e => e.first ? ["🎡", "월요일 W16 지오센트리퓨지 실험동. 50g로 돌리니 손바닥만 한 흙 둑이 진짜 제방처럼 무너졌다. 실물 20년이 모형에선 사흘.", "Monday at the W16 geo-centrifuge. At 50g, a palm-sized soil bank failed like a real levee. Twenty real years in three model days."] : null);

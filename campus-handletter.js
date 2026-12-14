@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    thinning: ["🌲", ["보문산에서 나무 사이로 햇빛 들어오던 거 기억나? 우리가 끈 단 자리, 몇 해 지나면 같이 보러 가자.", "Remember the sunlight coming through the trees on Bomunsan? Let's go see the spots we ribboned in a few years."]],
     counterbal: ["🧠", ["fMRI 센터에서 둘이 머리 맞대고 순서표 채우던 거 생각나. 너랑은 생각하는 순서도 잘 맞았어.", "I think of us filling order tables head to head at the fMRI center. Even our trains of thought lined up."]],
     pvarray: ["☀️", ["토요일 아침 연구센터에서 같이 태양광 판 세던 거 기억나? 해가 쨍하면 가끔 그 숫자들이 떠올라.", "Remember counting solar panels together at the research center on a Saturday morning? Those numbers come back to me on sunny days."]],
     centrifuge: ["🎡", ["W16에서 원심기 웅웅 도는 소리 들으며 같이 균형추 달던 날, 기억나? 그 소리가 가끔 생각나.", "Remember hanging counterweights together at W16 while the centrifuge hummed? I think of that sound sometimes."]],
