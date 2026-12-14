@@ -339,6 +339,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["birds10", "u", ["탐조 수첩 완성", "Full Notebook"], ["하천에서 새 열 종 모두 알아보기", "Identify all ten river birds"], "birdKinds", 10],
     ["office5", "u", ["좋은 질문", "Good Question"], ["교수님 면담에서 좋은 질문 다섯 번 하기", "Ask five good questions at office hours"], "officeGood", 5],
     ["candle10", "c", ["향의 기억", "Scent Memory"], ["친구 취향에 꼭 맞는 향초(10점)를 만들어 건네기", "Give a friend a candle that matches their taste perfectly (10/10)"], "candlePerfect", 1],
     ["snow10", "c", ["백발백중 눈뭉치", "Never-Miss Snowball"], ["눈싸움에서 눈뭉치 열 개를 다 맞히기", "Hit with all ten snowballs in a snowball fight"], "snowPerfect", 1],
@@ -686,6 +687,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("birding", () => setMax("birdKinds", Object.keys(K.birding?.state?.got || {}).length));
     K.on("officeHours", e => { if (e?.kind === "specific" || e?.kind === "curious") bump("officeGood"); });
     K.on("candle", e => { if (e?.step === "give" && e.score >= 10) bump("candlePerfect"); });
     K.on("snowball", e => { if (e?.hits >= 10) bump("snowPerfect"); });
