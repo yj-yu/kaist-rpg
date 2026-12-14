@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    peermatch: ["🪢", ["멘토링 짝짓기 봉사", "Mentoring match"], ["내일 오후에 중구 청소년 문화의집 멘토링 짝짓기 봉사 같이 하자.", "Help match mentors at the Jung-gu youth center tomorrow afternoon?"], ["다음엔 한 번에", "First try next time"], "junggu-south"],
     toolbench: ["🧰", ["실습동 공구실 알바", "Machine shop tool desk"], ["내일 오후에 실습동 공구실 알바 같이 하자.", "Work the machine shop tool desk with me tomorrow afternoon?"], ["다음엔 덜 걷기", "Fewer trips next time"], "kaist"],
     ferrycross: ["🚣", ["대청호 나룻배 봉사", "Lake ferry volunteering"], ["내일 오후에 대청호 나루 체험장 나룻배 봉사 같이 하자.", "Row the ferry at Daecheong Lake with me tomorrow afternoon?"], ["다음엔 더 적게", "Fewer trips next time"], "yongjeon-gayang"],
     fibernet: ["🧵", ["광케이블 잇기", "Fiber network"], ["내일 오전에 중앙기계실 광케이블 도면 같이 돕자.", "Help with the fiber plans at the central plant tomorrow morning?"], ["다음엔 별 둘", "Two stars next time"], "kaist"],
@@ -192,6 +193,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.peerMatch && x >= 18 && x < 23 && wd() === 4 && K.peerMatch.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("peermatch");
       if (K.toolBench && x >= 18 && x < 23 && wd() === 1 && K.toolBench.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("toolbench");
       if (K.ferryCross && x >= 18 && x < 23 && wd() === 6 && K.ferryCross.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("ferrycross");
       if (K.fiberNet && x >= 18 && x < 23 && wd() === 3 && K.fiberNet.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("fibernet");
@@ -333,6 +335,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("peerMatch", e => { if (e?.friend) done("peermatch", [e.friend]); });
     K.on("toolBench", e => { if (e?.friend) done("toolbench", [e.friend]); });
     K.on("ferryCross", e => { if (e?.friend) done("ferrycross", [e.friend]); });
     K.on("fiberNet", e => { if (e?.friend) done("fibernet", [e.friend]); });
