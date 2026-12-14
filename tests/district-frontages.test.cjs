@@ -346,7 +346,7 @@ test('surveyed window openings gain reveals and finished sill ends only at high 
       const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
       vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {add,chunk};'),env);
       const observed=window.KaistStreetElevations[b.osm];
-      const elevation={...observed,awning:null,ac:[],parking:null,glass:null,stores:[],fasciaScan:null,
+      const elevation={...observed,rows:[],awning:null,ac:[],parking:null,glass:null,stores:[],fasciaScan:null,
         trimScan:null,piers:[],bands:[]};
       const api=env.window.KaistDistrictBuildings({T:window.THREE,tier,hAt:()=>0,
         renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
@@ -489,6 +489,67 @@ test('surveyed upper window rows gain projecting sills only above low quality',(
   };
   const high=build('high'),withoutSills=build('high',false),low=build('low'),baseLow=build('low',false);
   assert.deepEqual(high,{triangles:withoutSills.triangles+spans*4,positions:withoutSills.positions+spans*8});
+  assert.deepEqual(low,baseLow);
+});
+
+test('surveyed lower window rows gain closed reveals and sill ends only above low quality',()=>{
+  const pen=new Proxy({}, {get:()=>()=>pen});
+  const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
+  const surveyed=town.b.filter(b=>{
+    const s=window.KaistStreetElevations[b.osm];
+    if(!s?.rows)return false;
+    const edge=s.edge,a=b.p[edge],c=b.p[(edge+1)%b.p.length],len=Math.hypot(c[0]-a[0],c[1]-a[1]);
+    for(let f=0;f<Math.min(2,s.rows.length);f++){
+      if((s.openings&&f>0)||(s.parking&&f===0))continue;
+      for(let n=0;n<s.rows[f].length;n+=2){
+        const x0=len*s.rows[f][n]/100,x1=len*s.rows[f][n+1]/100;
+        if(f===0&&(s.stores||s.fasciaScan?.[1])?.some(([start,end])=>
+          x1>len*(1-end/100)&&x0<len*(1-start/100)))continue;
+        if(f===1 || f===0&&b.style==='shop'&&edge===b.front&&len>2)return true;
+      }
+    }
+    return false;
+  });
+  const counts=[0,0],buildings=[new Set(),new Set()];
+  for(const b of surveyed){
+    const s=window.KaistStreetElevations[b.osm],edge=s.edge,a=b.p[edge],c=b.p[(edge+1)%b.p.length];
+    const len=Math.hypot(c[0]-a[0],c[1]-a[1]);
+    for(let f=0;f<Math.min(2,s.rows.length);f++){
+      if((s.openings&&f>0)||(s.parking&&f===0))continue;
+      for(let n=0;n<s.rows[f].length;n+=2){
+        const x0=len*s.rows[f][n]/100,x1=len*s.rows[f][n+1]/100;
+        if(f===0&&(s.stores||s.fasciaScan?.[1])?.some(([start,end])=>
+          x1>len*(1-end/100)&&x0<len*(1-start/100)))continue;
+        if(f===1 || f===0&&b.style==='shop'&&edge===b.front&&len>2){
+          counts[b.district]++;buildings[b.district].add(b.osm);
+        }
+      }
+    }
+  }
+  assert.deepEqual(buildings.map(s=>s.size),[175,546]);
+  assert.deepEqual(counts,[390,1371]);
+  const build=(tier,reveals=true)=>{
+    const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
+    const code=reveals?src:src.replace('if(observedRow && K.tier!=="low"){',
+      'if(false && K.tier!=="low"){');
+    vm.runInNewContext(code.replace('return {add,finish,display,apron};','return {add,chunks};'),env);
+    const api=env.window.KaistDistrictBuildings({T:window.THREE,tier,hAt:()=>0,
+      renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
+    for(const b of surveyed){
+      const observed=window.KaistStreetElevations[b.osm];
+      const elevation={...observed,awning:null,ac:[],parking:observed.parking,glass:null,
+        piers:[],bands:[],trimScan:null,stores:observed.stores,fasciaScan:observed.fasciaScan};
+      api.add({...b,door:null,streetModel:null,elevation},b.p,[],0,0,9);
+    }
+    let triangles=0,positions=0;
+    for(const chunk of api.chunks.values()){
+      triangles+=chunk.index.length/3;positions+=chunk.pos.length/3;
+    }
+    return {triangles,positions};
+  };
+  const spans=counts[0]+counts[1],high=build('high'),without=build('high',false);
+  const low=build('low'),baseLow=build('low',false);
+  assert.deepEqual(high,{triangles:without.triangles+spans*10,positions:without.positions+spans*20});
   assert.deepEqual(low,baseLow);
 });
 
