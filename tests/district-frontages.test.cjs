@@ -198,6 +198,27 @@ test("clipped and reversed kerbs share the cap station on every vertical segment
   }
 });
 
+test("surveyed Gung and Eoeun manholes gain two raised rings above low quality",()=>{
+  const src=fs.readFileSync(require.resolve('../campus-roads.js'),'utf8');
+  const start=src.indexOf('  function surveyedLidRings('),end=src.indexOf('\n  const dot =',start);
+  assert(start>=0&&end>start);
+  const rings=new Function(src.slice(start,end)+'; return surveyedLidRings;')();
+  const polygons=[],at=(u,v)=>[u,v];
+  const emitted=rings(at,()=>1,(poly,height,material)=>polygons.push({poly,height,material}),13);
+  assert.equal(emitted,32);
+  assert.equal(polygons.length,32);
+  assert(polygons.every(({poly,height,material})=>poly.length===4&&height()===1&&material===13));
+  const radii=[...new Set(polygons.flatMap(({poly})=>poly.map(([x,z])=>
+    Math.round(Math.hypot(x,z)*1000)/1000)))].sort((a,b)=>a-b);
+  assert.deepEqual(radii,[.205,.225,.298,.345]);
+  const context={window:{}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../district-road-survey.js'),'utf8'),context);
+  const lids=context.window.KaistDistrictRoadSurvey.marks.filter(mark=>mark[0]==='lid');
+  assert.equal(lids.length,6);
+  assert.deepEqual([lids.filter(([,x])=>x< -700).length,lids.filter(([,x])=>x>=-700).length],[2,4]);
+  assert.match(src,/if\(K\.tier!=="low"\)surveyedLidRings/);
+});
+
 test('district clipping keeps partial index runs, transforms and the full shadow range',()=>{
   const T=window.THREE;
   const pen=new Proxy({}, {get:()=>()=>pen});
