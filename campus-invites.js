@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    solder: ["🔋", ["납땜의 밤", "Soldering night"], ["화요일 저녁에 전자 동아리 납땜의 밤 갈래? 계산은 네가, 색띠는 내가.", "Soldering night at the electronics club Tuesday? You do the math, I'll read the bands."], ["다음엔 깜빡이는 걸로 만들자", "Let's make a blinking one next time"], "kaist"],
     bridge: ["🌉", ["종이 다리 대회", "Paper bridge contest"], ["목요일에 기계공학동 종이 다리 대회 같이 나갈래? 풀칠은 내가 할게.", "Paper bridge contest at Mech. Eng. on Thursday? I'll handle the glue."], ["다음엔 I자로만 만들어 보자", "Next time let's go all I-beams"], "kaist"],
     jegi: ["🎐", ["둔산 공원 제기차기", "Jegi in the Dunsan park"], ["일요일 아침에 공원 제기 모임 가 볼래? 진 사람이 식혜 사기.", "Sunday morning jegi in the park? Loser buys sikhye."], ["다음 주엔 헐랭이 연습해 올게", "I'll practice the free-leg kick for next week"], "dunsan-tanbang"],
     volley: ["🔢", ["동네 배구 대회 기록", "Neighborhood volleyball scoring"], ["토요일에 배구 기록원 한대. 옆에서 서브 순서 같이 세 줄래?", "I'm scoring volleyball Saturday. Sit next to me and count the serve order?"], ["다음엔 직접 뛰어 보자", "Let's play next time"], "junggu-south"],
@@ -120,6 +121,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.ledBadge && x >= 14 && x < 21 && wd() === 2 && K.ledBadge.state.week !== "w" + Math.floor(d() / 7)) out.push("solder");
       if (K.paperBridge && x >= 12 && x < 18 && wd() === 4 && K.paperBridge.state.week !== "w" + Math.floor(d() / 7)) out.push("bridge");
       if (K.jegi && x >= 7 && x < 11 && wd() === 0 && K.jegi.state.week !== "w" + Math.floor(d() / 7)) out.push("jegi");
       if (K.volleyScore && x >= 8 && x < 14 && wd() === 6 && K.volleyScore.state.day !== d()) out.push("volley");
@@ -189,6 +191,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("ledBadge", e => { if (e?.friend) done("solder", [e.friend]); });
     K.on("paperBridge", e => { if (e?.friend) done("bridge", [e.friend]); });
     K.on("jegi", e => { if (e?.friend) done("jegi", [e.friend]); });
     K.on("volleyScore", e => { if (e?.friend) done("volley", [e.friend]); });

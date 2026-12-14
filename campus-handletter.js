@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    ledbadge: ["🔋", ["납땜의 밤에 네가 계산하는 동안 나는 색띠만 읽었잖아. 그 배지 아직 켜지지? 내 몫 불빛도 하나 있는 거다.", "At soldering night you did the math and I just read the color bands. Does that badge still light up? One of those lights is mine."]],
     paperbridge: ["🌉", ["종이 다리에 추 올릴 때 우리 둘 다 숨 참았던 거 기억나? 그때부터 너랑 뭘 만들면 안 무너질 것 같았어.", "Remember holding our breath as the weights went on the paper bridge? Since then, anything I build with you feels like it'll hold."]],
     eggdrop: ["🪂", ["과학공원에서 풍선 두 개랑 비닐봉지로 달걀 지키던 날, 우리 둘 다 초등학생보다 더 떨었잖아.", "The day we guarded an egg with two balloons and a plastic bag at the science park, we were more nervous than the kids."]],
     jegi: ["🎐", ["일요일 아침 공원에서 어르신들 사이에 끼어 제기 차던 거, 우리 둘만 종아리 붙잡고 내려왔잖아. 그 계단 아직도 웃겨.", "That Sunday we kicked jegi with the elders and then limped down the stairs holding our calves. Still makes me laugh."]],
