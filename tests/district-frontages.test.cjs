@@ -419,6 +419,36 @@ test('surveyed horizontal mouldings gain undersides and end caps only at high qu
   assert.deepEqual(high,{triangles:low.triangles+192,positions:low.positions+384});
 });
 
+test('surveyed storefront fascias gain top and end returns only at high quality',()=>{
+  const pen=new Proxy({}, {get:()=>()=>pen});
+  const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
+  const surveyed=town.b.filter(b=>window.KaistStreetElevations[b.osm]?.fasciaScan);
+  assert.equal(surveyed.filter(b=>b.district===0).length,67);
+  assert.equal(surveyed.filter(b=>b.district===1).length,141);
+  assert.equal(surveyed.reduce((n,b)=>n+window.KaistStreetElevations[b.osm].fasciaScan[1].length,0),381);
+  const build=(tier,caps=true)=>{
+    let triangles=0,positions=0;
+    for(const b of surveyed){
+      const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
+      const code=caps?src:src.replace('if(K.tier!=="low" && scan && !fasciaArt && width>=.24 && fasciaY-ground>=.45){',
+        'if(false && scan && !fasciaArt && width>=.24 && fasciaY-ground>=.45){');
+      vm.runInNewContext(code.replace('return {add,finish,display,apron};','return {add,chunk};'),env);
+      const observed=window.KaistStreetElevations[b.osm];
+      const elevation={...observed,awning:null,ac:[],parking:null,glass:null,openings:null,
+        piers:[],bands:[],trimScan:null};
+      const api=env.window.KaistDistrictBuildings({T:window.THREE,tier,hAt:()=>0,
+        renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
+      api.add({...b,door:null,streetModel:null,elevation},b.p,[],0,0,9);
+      const buf=api.chunk(b.c[0],b.c[1]);
+      triangles+=buf.index.length/3;positions+=buf.pos.length/3;
+    }
+    return {triangles,positions};
+  };
+  const high=build('high'),withoutCaps=build('high',false),low=build('low'),baseLow=build('low',false);
+  assert.deepEqual(high,{triangles:withoutCaps.triangles+2286,positions:withoutCaps.positions+4572});
+  assert.deepEqual(low,baseLow);
+});
+
 test('the glass leaf at the Nongdae bicycle shop reaches the metal shoe below the display plinth',()=>{
   const b=town.b.find(b=>b.osm===1531059559);
   const {glass}=build(b,window.KaistStreetElevations[b.osm]);
