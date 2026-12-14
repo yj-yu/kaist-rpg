@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    outingguide: ["🦯", ["어르신 나들이 길동무", "Seniors' outing guide"], ["내일 오전에 대전역 경로당 나들이 길동무 봉사 같이 하자.", "Guide seniors on an outing near Daejeon Station with me tomorrow morning?"], ["다음엔 더 빠르게", "Faster next time"], "station-market"],
     doublepark: ["🅿️", ["이중 주차 빼기 알바", "Double parking shift"], ["내일 아침에 교직원회관 주차 알바 같이 하자.", "Do the faculty club parking shift with me tomorrow morning?"], ["다음엔 더 적게", "Fewer moves next time"], "kaist"],
     alleylamp: ["🏮", ["골목 정원등 봉사", "Alley lamps"], ["내일 저녁에 갈마동 골목 정원등 달기 봉사 같이 하자.", "Hang alley lamps in Galma with me tomorrow evening?"], ["다음엔 한 번에", "First try next time"], "wolpyeong-galma"],
     inkflood: ["🎏", ["마블링 체험 조교", "Marbling workshop TA"], ["내일 오전에 산디동 마블링 체험 조교 같이 하자.", "Be a marbling workshop TA with me tomorrow morning?"], ["다음엔 물감 아끼기", "Save paint next time"], "kaist"],
@@ -196,6 +197,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.outingGuide && x >= 18 && x < 23 && wd() === 0 && K.outingGuide.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("outingguide");
       if (K.doublePark && x >= 18 && x < 23 && wd() === 2 && K.doublePark.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("doublepark");
       if (K.alleyLamp && x >= 18 && x < 23 && wd() === 3 && K.alleyLamp.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("alleylamp");
       if (K.inkFlood && x >= 18 && x < 23 && wd() === 0 && K.inkFlood.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("inkflood");
@@ -341,6 +343,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("outingGuide", e => { if (e?.friend) done("outingguide", [e.friend]); });
     K.on("doublePark", e => { if (e?.friend) done("doublepark", [e.friend]); });
     K.on("alleyLamp", e => { if (e?.friend) done("alleylamp", [e.friend]); });
     K.on("inkFlood", e => { if (e?.friend) done("inkflood", [e.friend]); });
