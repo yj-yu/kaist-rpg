@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    dicing: ["💠", ["클린룸 앞에서 같이 칩 자르던 날, 자투리 하나 없이 딱 맞았던 것처럼 우리도 잘 맞아.", "Like those chips we cut without a single scrap, we just fit."]],
     guardpost: ["🧑‍✈️", ["골목 지도 같이 보던 밤, 너랑 있으면 어디든 안심이 돼.", "That night over the alley map, I realized anywhere feels safe with you."]],
     bindery: ["📚", ["교양분관에서 같이 묶은 합본, 꺼낼 때마다 그날 풀 냄새가 나.", "Every time I pull out the volumes we bound, I smell that day's glue."]],
     muralwalk: ["🖼️", ["벽화 골목에서 같이 찍은 사진, 아직 배경화면이야.", "The photo we took in the mural alley is still my wallpaper."]],
