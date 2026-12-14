@@ -40,7 +40,7 @@
     const nm = id => K.specials?.info?.(id)?.name || id;
     const prep = () => ANY || (cal().month === 2 && cal().date >= 14 && cal().date <= 20);
     const today = () => ANY || (cal().month === 2 && cal().date === 20 && h() >= 10 && h() < 15);
-    const near = () => { if (ANY) return true; const p = K.player?.pos, B = (K.buildings || []).find(B => B.b?.d === "E15"); return !!p && !!B && Math.hypot(B.c.x - p.x, B.c.z - p.z) < 200; };
+    const near = () => { if (ANY) return true; const p = K.player?.pos, B = (K.buildings || []).find(B => B.b?.d === "E15"); return !!p && !!B && Math.hypot(B.c[0] - p.x, B.c[1] - p.z) < 200; };
     function who() {
       if (S.cur) return S.cur.who;
       const yr = cal().year || 0;
