@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    proctorseat: ["👁️", ["학사팀에서 감독 자리 정하던 저녁, \"작은 구역부터!\" 하던 네 목소리가 아직 들려.", "That evening placing proctors, I can still hear you saying \"Small sections first!\""]],
     buscharge: ["🚎", ["새벽 차고지에서 같이 김밥 먹으며 충전표 짜던 거, 졸린데도 재밌었어.", "Eating gimbap at the dawn depot while planning charging. Sleepy, but fun."]],
     dueboard: ["📥", ["창업관에서 선배 일정표 같이 짜던 금요일, 너 진짜 사장님 같았어.", "That Friday planning a senior's schedule, you looked like a real CEO."]],
     stepbridge: ["🌉", ["습지에서 같이 놓은 데크, 지나갈 때마다 우리 생각 나.", "Every time I cross the decks we laid in that wetland, I think of us."]],
