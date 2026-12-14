@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    centrifuge: ["🎡", ["W16에서 원심기 웅웅 도는 소리 들으며 같이 균형추 달던 날, 기억나? 그 소리가 가끔 생각나.", "Remember hanging counterweights together at W16 while the centrifuge hummed? I think of that sound sometimes."]],
     abtest: ["📈", ["A/B 실험 알바에서 같이 표준오차 계산하던 거 기억나? 그날 이후로 \"사람 수는?\" 하고 묻는 게 버릇이 됐어.", "Remember working out the standard error together at the A/B job? Since then I always ask \"how many people?\""]],
     mediate: ["🕊️", ["가양동 조정 모임에서 네가 화난 할머니한테 \"봉지는 어떻게 돼 있어요?\" 하고 차분히 묻던 거 기억나. 그 뒤로 나도 싸우기 전에 한 번 더 물어봐.", "I remember you calmly asking the upset grandma \"what do the bags look like?\" at the Gayang mediation. Now I ask one more question before I argue."]],
     orienteer: ["🎽", ["호수공원에서 같이 깃발 찾던 일요일 아침 기억나? 숨차서 말도 못 하면서 지도는 끝까지 같이 봤잖아.", "Remember that Sunday morning hunting flags at the lake park? Too out of breath to talk, but we read the map together the whole way."]],

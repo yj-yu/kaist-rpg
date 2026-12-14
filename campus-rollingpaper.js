@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    centrifuge: ["무거운 일도 균형 잡아 차분히 해내는 사람.", "You keep things balanced even when they get heavy."],
     abtest: ["좋아 보이는 숫자 앞에서도 한 번 더 따져 보는 사람.", "You double-check even the numbers that look good."],
     mediate: ["누가 옳은지보다 왜 그런지를 먼저 듣는 사람.", "You listen for why before deciding who's right."],
     orienteer: ["돌아가는 길도 끝까지 같이 뛰어 주는 사람.", "You run the long way around with people, all the way."],

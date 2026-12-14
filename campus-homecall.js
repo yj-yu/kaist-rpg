@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["centrifuge", ["centrifuge"], () => true, ["흙을 원심기로 돌리는 실험 보조했어", "I assisted with spinning soil models in a centrifuge"], ["\"흙을 돌려? 빨래도 아니고. 아무튼 안 다치게 해.\"", "\"Spinning dirt? It's not laundry. Anyway, stay safe.\""]],
     ["abTest", ["abTest"], () => true, ["앱 실험 결과 읽는 알바 했어", "I did a job reading app experiment results"], ["\"그게 무슨 일인지 모르겠지만, 돈 받았으면 됐다.\"", "\"No idea what that is, but if you got paid, good.\""]],
     ["mediate", ["mediate"], () => true, ["동네 이웃 싸움 조정하는 모임에서 봉사했어", "I volunteered at a group that mediates neighbor disputes"], ["\"그럼 다음 명절에 큰아빠랑 작은아빠 좀 말려 줘라.\"", "\"Then come mediate between your uncles next holiday.\""]],
     ["orienteer", ["orienteer"], () => true, ["일요일 아침에 러닝 크루랑 호수공원 뛰었어", "I ran around the lake park with a running crew Sunday morning"], ["\"일요일 아침에 일어났다고? 대학 가더니 사람 됐네.\"", "\"You got up early on a Sunday? College changed you.\""]],
