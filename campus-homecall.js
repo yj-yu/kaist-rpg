@@ -123,7 +123,7 @@
     ["print", ["printRush"], e => e?.step === "done" && !e.late, ["과제 마감 직전에 프린터 고쳐서 냈어", "Fixed a printer and handed in an assignment just in time"], ["\"그러게 전날 미리 해 두라니까. 그래도 냈으니 됐다.\"", "\"Do it the night before, I keep saying. Still, you made it.\""]],
     ["poem", ["baekiljang"], () => true, ["수목원 백일장에 나가서 시 썼어", "Entered the arboretum writing contest with a poem"], ["\"우리 애가 시를? 그거 사진 찍어서 보내 봐.\"", "\"You wrote a poem? Take a picture and send it to me.\""]],
     ["gyeryong", ["gyeryong"], () => true, ["주말에 계룡산 단풍 보러 갔다 왔어", "Went up Gyeryongsan for the fall colors this weekend"], ["\"동학사 쪽? 거기 도토리묵 맛있는데. 무릎 조심하고.\"", "\"Donghaksa side? Their acorn jelly is good. Mind your knees.\""]],
-    ["cold", ["coldCheck", "hotpackGive"], () => true, ["한파라서 핫팩 챙겨 다니다가 하나 나눠 줬어", "Gave away a hand warmer in the cold snap"], ["\"착하네. 너도 내복 꼭 입어.\"", "\"Sweet of you. Wear your long johns too.\""]],
+    ["hotpack", ["coldCheck", "hotpackGive"], () => true, ["한파라서 핫팩 챙겨 다니다가 하나 나눠 줬어", "Gave away a hand warmer in the cold snap"], ["\"착하네. 너도 내복 꼭 입어.\"", "\"Sweet of you. Wear your long johns too.\""]],
     ["heat", ["heatCheck"], () => true, ["더운 날 동네 어르신께 물 갖다 드렸어", "Brought water to a neighbor on a scorching day"], ["\"잘했다. 너도 물 많이 마시고.\"", "\"Good on you. Drink plenty yourself.\""]],
     ["sejong", ["sejongTrip"], () => true, ["BRT 타고 세종 다녀왔어", "Took the BRT to Sejong for the day"], ["\"세종까지? 거기 호수공원 넓다더라.\"", "\"All the way to Sejong? I hear the lake park is huge.\""]],
     ["yearparty", ["yearParty"], e => !e?.missed, ["친구들 송년회 총무 했어", "I hosted my friends' year-end party"], ["\"총무까지? 돈 계산은 꼼꼼히 했지?\"", "\"You were the host? Did you keep the accounts straight?\""]],
