@@ -71,7 +71,7 @@
     for (const k in catBtn) { catBtn[k].classList.remove("on"); catBtn[k].setAttribute("aria-expanded", "false"); }
   }
   function open(cat) {
-    if (!panel) return;
+    if (!panel || !CATS.some(c => c[0] === cat)) return; // 모르는 갈래(인자 없이 부름)는 무시
     if (cur === cat) return close();
     cur = cat; K.player?.clearInput?.();
     for (const k in catBtn) { const on = k === cat; catBtn[k].classList.toggle("on", on); catBtn[k].setAttribute("aria-expanded", String(on)); }
