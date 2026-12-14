@@ -267,6 +267,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    mineral: { ev: "mineral", ok: e => (e?.solved || 0) >= 1, pts: 2, ic: "💎", n: ["광물 감정", "Mineral ID"] },
     liarGame: { ev: "liarGame", ok: () => true, pts: 2, ic: "🤥", n: ["라이어 게임", "Liar game"] },
     spectro: { ev: "spectro", ok: e => (e?.solved || 0) >= 1, pts: 2, ic: "💫", n: ["분광 맞히기", "Spectrum ID"] },
     florist: { ev: "florist", ok: () => true, pts: 2, ic: "🌹", n: ["꽃집 알바", "Flower shop job"] },
