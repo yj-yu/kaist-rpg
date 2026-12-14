@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    blockTown: { ev: "blockTown", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🏗️", n: ["어린이 블록 도시 봉사", "Kids' block town volunteering"] },
     dropTest: { ev: "dropTest", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🔩", n: ["시편 낙하 시험 알바", "Specimen drop test shift"] },
     gardenHose: { ev: "gardenHose", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🚿", n: ["마을 텃밭 호스 봉사", "Community garden hose volunteering"] },
     gpuPack: { ev: "gpuPack", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🖥️", n: ["GPU 서버 배치 알바", "GPU server packing shift"] },
