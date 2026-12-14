@@ -17,6 +17,8 @@ module.exports = async ({ browser, base, out }) => {
   // 시험 시작: 집중력 100 + 20 (모의고사는 안 씀)
   const e = await page.evaluate(() => { const before = KRPG.officeHours.take("mock"); const v = KRPG.examFocusHooks.reduce((a, f) => a + (+f("mid") || 0), 0); return { before, v, after: KRPG.officeHours.state.bank }; });
   if (e.before !== 0 || e.v !== 20 || e.after !== 0) throw Error("exam " + JSON.stringify(e));
+  const pl = await page.evaluate(() => { const out = []; for (let k = 1; k <= 14; k++) out.push(JSON.stringify(KRPG.planner.day(k))); return out.join(""); });
+  if (!/교수님 면담/.test(pl)) throw Error("planner " + pl.slice(0, 300));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };
 };

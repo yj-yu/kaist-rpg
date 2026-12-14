@@ -76,6 +76,7 @@
       if (K.booksDown && d % 28 === 22) out.push({ ic: "📚", t: L("학기 책 정리, 후배에게 물려주기(25일째까지)", "Sort this term's books and pass them down (through day 25)"), h: 12 });
       if (K.sugang && d % 28 === 26) out.push({ ic: "🖱️", t: L("다음 학기 수강신청 열림(27일째까지)", "Registration for next term opens (through day 27)"), h: 10 });
       if (K.typhoon && k <= 3 && K.typhoon.isDay(d)) out.push({ ic: "🌀", t: L("태풍 예보, 창문 단속", "Typhoon forecast. Secure windows"), h: 7 });
+      if (K.officeHours && (c.weekday === 2 || c.weekday === 4) && K.officeHours.state.week !== Math.floor(d / 7)) { const B = K.officeHours.hall(); if (B) out.push({ ic: "🚪", t: L(`교수님 면담 15~17시, ${B.b.n}`, `Office hours 15:00-17:00, ${B.b.en || B.b.n}`), h: 15 }); }
       if (K.kayak && (c.weekday === 0 || c.weekday === 6) && c.month >= 6 && c.month <= 9 && k > 0) out.push({ ic: "🛶", t: L("갑천 카약, 도안 둔치 10~17시", "Gapcheon kayak, Doan riverbank 10:00-17:00"), h: 10 });
       if (K.baekiljang?.isDay?.(c) && K.baekiljang.state.year !== c.year) out.push({ ic: "✍️", t: L("시민 백일장, 둔산 수목원 10~13시", "Citizens' writing contest, Dunsan arboretum 10:00-13:00"), h: 10 });
       if (K.gyeryong?.season && (c.weekday === 0 || c.weekday === 6) && ((c.month === 10 && c.date >= 20) || (c.month === 11 && c.date <= 15))) out.push({ ic: "🍁", t: L("계룡산 단풍 산행, 유성 7~11시 출발", "Gyeryongsan foliage hike, leave Yuseong 7:00-11:00"), h: 7 });
