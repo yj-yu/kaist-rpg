@@ -394,7 +394,7 @@ test("Print shop ramp keeps its rise above sloping paving and stays within the d
   }
 });
 
-test("Sidewalk signs meet at the hinge and carry outward-facing print on both leaves",()=>{
+test("Sidewalk signs meet at the hinge, brace their spread and carry outward-facing print",()=>{
   const T=window.THREE;
   for(const tier of ["low","high"]){
     const K={tier,D:{r:[],b:[],bounds:[-100,-100,100,100]}};
@@ -406,8 +406,25 @@ test("Sidewalk signs meet at the hinge and carry outward-facing print on both le
     props.near=()=>({});
     props.solid=null;
     vm.runInNewContext(fs.readFileSync(require.resolve("../district-street-props.js"),"utf8"),context);
-    const {position:p,normal:n,color:c}=geo.attributes;
+    const {position:p,normal:n,color:c,surfaceClass}=geo.attributes;
     const paper=new T.Color("#eee6d3");
+    assert.equal(p.count/3,tier==="low"?44:244);
+    if(tier==="high"){
+      const rubber=[];
+      for(let i=0;i<p.count;i++)if(surfaceClass.getX(i)===2)rubber.push([p.getX(i),p.getY(i),p.getZ(i)]);
+      assert.equal(rubber.length,216);
+      // The restraining webbing crosses the inner gap while the four shoes
+      // remain at the two outward bottom edges.
+      assert(rubber.some(([x,y,z])=>Math.abs(x)>.2&&y>.33&&y<.37&&z<-.09));
+      assert(rubber.some(([x,y,z])=>Math.abs(x)>.2&&y>.33&&y<.37&&z>.09));
+      assert(rubber.filter(([,y,z])=>y<.08&&Math.abs(z)>.12).length>=48);
+      let leftCap=false,rightCap=false;
+      for(let i=0;i<p.count;i++){
+        if(Math.abs(p.getY(i)-.902)>.032)continue;
+        leftCap||=p.getX(i)<-.27;rightCap||=p.getX(i)>.27;
+      }
+      assert(leftCap&&rightCap);
+    }
     for(const side of [-1,1]){
       const bottom=[],top=[],sheet=[];
       for(let i=0;i<p.count;i++){
