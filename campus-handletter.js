@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    shelfsort: ["📗", ["도서관에서 네가 꽂아 준 책갈피, 그 책 빌려서 읽었어. 재밌더라.", "I borrowed the book you bookmarked at the library. It was good."]],
     oldsafe: ["🔒", ["금고 열리던 순간 할머니 눈 기억나? 너랑 같이라서 그 이야기를 들을 수 있었어.", "Remember grandma's eyes when the safe opened? I got to hear that story because you were there."]],
     sangaji: ["🀄", ["경로당에서 네가 귓속말해 준 그 한 수, 할아버지 표정 아직도 생각나. 우리 다음 주에 또 가자.", "That one move you whispered at the seniors' center. I still remember grandpa's face. Let's go again next week."]],
     centerslots: ["🏢", ["주민센터 어르신이 쥐여 준 사탕, 반 쪼개 먹었던 거 기억나? 너랑 하면 복잡한 일도 금방 풀려.", "Remember splitting that candy from the community center? Messy jobs untangle fast with you."]],
