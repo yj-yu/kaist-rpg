@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    drone: ["다음엔 네 드론으로 우리 둘 사진도 위에서 찍어 줘.", "Next time, shoot the two of us from above with your drone."],
     briquette: ["추운 날 새벽에 같이 연탄 나르던 거, 그게 제일 따뜻한 기억이야.", "Hauling briquettes together on that freezing morning is my warmest memory."],
     prompter: ["다음 공연도 막 뒤에 네가 있으면 좋겠어.", "I hope you're in the wings for the next show too."],
     repaircafe: ["너랑 공구 들고 있으면 못 고칠 게 없을 것 같아.", "With you and a toolbox, I feel like nothing's unfixable."],

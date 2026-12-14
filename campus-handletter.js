@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    drone: ["🚁", ["드론 날릴 때 내가 바람 불러 주던 거, 우리 꽤 손발 잘 맞았지?", "Me calling out the wind while you flew the drone, we made a good team, right?"]],
     briquette: ["🧱", ["연탄 줄에서 네가 옆에서 계속 떠들어 줘서 하나도 안 힘들었어. 코에 묻은 검댕은 아직 웃겨.", "You chatting beside me in the briquette line made it easy. The soot on your nose still cracks me up."]],
     prompter: ["🎭", ["무대에서 머리가 하얘졌을 때 막 뒤에서 들리던 네 목소리, 진짜 구명줄이었어.", "When my mind went blank on stage, your voice from the wings was a lifeline."]],
     repaircafe: ["🛠️", ["수리 카페에서 라디오 다시 켜졌을 때 할머니 우시던 거, 나 아직도 생각나.", "I still think about the grandma tearing up when that radio came back on at the repair café."]],

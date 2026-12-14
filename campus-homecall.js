@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["droneShot", ["droneShot"], () => true, ["갑천에서 드론으로 사진 찍었어", "I took drone photos at Gapcheon"], ["\"그거 위험한 거 아니지? 사진은 가족방에 올려 줘.\"", "\"That's not dangerous, right? Post the photos in the family chat.\""]],
     ["briquette", ["briquette"], () => true, ["연탄 나눔 봉사 다녀왔어", "I helped deliver coal briquettes"], ["\"옛날엔 우리 집도 연탄 땠는데. 장갑 꼭 끼고, 허리 조심해.\"", "\"We used briquettes too, back in the day. Wear gloves and mind your back.\""]],
     ["prompter", ["prompter"], () => true, ["동네 연극에서 대사 알려 주는 일 했어", "I was the prompter for a community play"], ["\"너 어릴 때 학예회에서 대사 까먹고 울었던 거 기억나? 이젠 알려 주는 쪽이네.\"", "\"Remember crying at the school play when you forgot your line? Now you're the one helping.\""]],
     ["repairCafe", ["repairCafe"], () => true, ["동네 수리 카페에서 물건 고쳤어", "I fixed things at a neighborhood repair café"], ["\"집에 안 되는 믹서기 있는데, 명절에 오면 좀 봐 줘.\"", "\"Our blender is broken. Take a look when you're home for the holidays.\""]],

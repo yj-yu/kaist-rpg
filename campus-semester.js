@@ -255,6 +255,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    droneShot: { ev: "droneShot", ok: e => !!e?.safe && e?.photos >= 2, pts: 2, ic: "🚁", n: ["드론 사진", "Drone photos"] },
     briquette: { ev: "briquette", ok: e => !!e?.ok, pts: 3, ic: "🧱", n: ["연탄 나눔", "Briquette delivery"] },
     prompter: { ev: "prompter", ok: e => e?.hits >= 2, pts: 2, ic: "🎭", n: ["동네 극단 프롬프터", "Theater prompter"] },
     repairCafe: { ev: "repairCafe", ok: e => e?.fixed >= 2, pts: 2, ic: "🛠️", n: ["수리 카페", "Repair café"] },
