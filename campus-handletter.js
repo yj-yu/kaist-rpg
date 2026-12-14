@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    ciphernight: ["🏴", ["이 편지도 암호로 쓸까 하다 말았어. 너라면 금방 풀 테니까. 수요일 밤 FLAG 찾던 거 재밌었어.", "I almost wrote this letter in cipher, then didn't. You'd crack it in no time. Hunting flags on Wednesday nights was fun."]],
     groupslot: ["🕐", ["바쁜 와중에 꼭 다 같이 모이는 시간을 찾아 주던 너. 그 두 시간이 한 주에서 제일 좋았어.", "You always found a time when we could all meet, however busy we were. Those two hours were the best part of the week."]],
     thinning: ["🌲", ["보문산에서 나무 사이로 햇빛 들어오던 거 기억나? 우리가 끈 단 자리, 몇 해 지나면 같이 보러 가자.", "Remember the sunlight coming through the trees on Bomunsan? Let's go see the spots we ribboned in a few years."]],
     counterbal: ["🧠", ["fMRI 센터에서 둘이 머리 맞대고 순서표 채우던 거 생각나. 너랑은 생각하는 순서도 잘 맞았어.", "I think of us filling order tables head to head at the fMRI center. Even our trains of thought lined up."]],
