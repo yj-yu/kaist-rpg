@@ -41,6 +41,7 @@
     peak: ["🏔️", ["산 정상 도장", "a summit stamp"], ["주말 아침에 산 하나 오를래? 리본 색은 네가 외워.", "Climb a mountain this weekend morning? You memorize the ribbon color."], ["정상에서 먹은 김밥이 제일 맛있었어", "The gimbap at the summit was the best"], "daedeok-songchon"],
     sejong: ["🚌", ["세종 당일치기", "a Sejong day trip"], ["오늘 BRT 타고 세종 갈래? 순서는 네가 짜.", "BRT to Sejong today? You plan the route."], ["세종 호수공원 바람 또 맞고 싶다", "I miss the wind at Sejong Lake Park"], "noeun"],
     maple: ["🍁", ["계룡산 단풍", "Gyeryongsan foliage"], ["이번 주말 계룡산 단풍 보러 갈래? 동학사 버스 유성에서 타.", "Gyeryongsan foliage this weekend? We catch the Donghaksa bus in Yuseong."], ["삼불봉에서 본 능선 아직도 눈에 선해", "I can still see that ridge from Sambulbong"], "yuseong-center"],
+    fix: ["🛠️", ["수리 카페", "Repair café"], ["일요일에 관평 수리 카페 같이 갈래? 점검은 내가 도울게.", "Repair café in Gwanpyeong on Sunday? I'll help with the checks."], ["다음 달에도 공구 챙겨 갈게", "I'll bring tools next month too"], "gwanpyeong-jeonmin"],
     swap: ["👕", ["옷 바꿔 입기 장터", "Clothing swap"], ["토요일에 은행동 옷 장터 갈래? 내 옷 좀 골라 줘.", "Clothing swap in Eunhaeng-dong Saturday? Pick something for me."], ["네가 골라 준 옷 잘 입을게", "I'll wear what you picked"], "daeheung-eunhaeng-seonhwa"],
     grill: ["🥓", ["유성 고깃집", "BBQ in Yuseong"], ["금요일 저녁에 유성에서 고기 먹을래? 굽는 건 네가 잘하잖아.", "BBQ in Yuseong Friday night? You're the better griller anyway."], ["다음에도 집게는 너한테 맡길게", "The tongs are yours next time too"], "yuseong-center"],
     bike: ["🚲", ["갑천 자전거길", "the Gapcheon bike path"], ["주말에 타슈 빌려서 갑천 따라 도안까지 달려 볼래?", "Want to rent Tashus this weekend and ride the Gapcheon to Doan?"], ["다음엔 습지에서 더 쉬자", "Longer break at the wetland next time"], "doryong-sinseong"],
@@ -98,6 +99,7 @@
       if (K.peaks && x >= 7 && x < 11 && (wd() === 0 || wd() === 6) && !/rain|snow/.test(K.weather?.kind || "")) out.push("peak");
       if (K.sejong && x >= 8 && x < 12 && K.sejong.state.day !== d()) out.push("sejong");
       if (K.gyeryong?.season?.() && x >= 7 && x < 10 && (wd() === 0 || wd() === 6) && K.gyeryong.state.day !== d()) out.push("maple");
+      if (K.repairCafe && x >= 9 && x < 15 && wd() === 0 && (K.clock?.calendar?.date || 0) >= 8 && (K.clock?.calendar?.date || 0) <= 14 && K.repairCafe.state.key !== `${K.clock?.calendar?.year}-${K.clock?.calendar?.month}`) out.push("fix");
       if (K.clothSwap && x >= 9 && x < 15 && wd() === 6 && (K.clock?.calendar?.date || 9) <= 7 && !K.clothSwap.state.key?.startsWith?.(`${K.clock?.calendar?.year}-${K.clock?.calendar?.month}`)) out.push("swap");
       if (K.grill && x >= 15 && x < 21 && (wd() === 5 || wd() === 6) && K.grill.state.week !== Math.floor(d() / 7)) out.push("grill");
       if (K.bikePath && x >= 9 && x < 16 && (wd() === 0 || wd() === 6) && K.bikePath.state.day !== d()) out.push("bike");
@@ -156,6 +158,7 @@
     K.on("picnic", e => done("pic", [e?.mate]));
     K.on("skyPark", e => done("sky", [e?.mate]));
     K.on("jangtae", e => done("forest", [e?.mate]));
+    K.on("repairCafe", e => { if (e?.friend) done("fix", [e.friend]); });
     K.on("clothSwap", e => { if (e?.friend) done("swap", [e.friend]); });
     K.on("grill", e => { if (e?.mates?.length) done("grill", e.mates); });
     K.on("bikePath", e => { if (e?.mate) done("bike", [e.mate]); });

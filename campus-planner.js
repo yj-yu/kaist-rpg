@@ -79,6 +79,7 @@
       if (K.seniorGrad && c.month === 2 && c.date === 20 && K.seniorGrad.who()) out.push({ ic: "💐", t: L("선배 졸업식 10~15시, 대강당", "Senior's graduation 10:00-15:00, auditorium"), h: 10 });
       if (K.routeHearing?.state?.cur && c.weekday >= 1 && c.weekday <= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from >= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from <= 12) out.push({ ic: "🚏", t: L("노선 공청회 14~17시, 둔산 시청", "Route hearing 14:00-17:00, Dunsan City Hall"), h: 14 });
       if (K.kioskClass && (c.weekday === 2 || c.weekday === 4) && k > 0 && K.kioskClass.state.n > 0 && K.kioskClass.state.grads < 5) out.push({ ic: "📲", t: L("복지관 키오스크 교실 14~17시, 월평", "Kiosk class 14:00-17:00, Wolpyeong"), h: 14 });
+      if (K.repairCafe && c.weekday === 0 && c.date >= 8 && c.date <= 14) out.push({ ic: "🛠️", t: L("관평 수리 카페 13~17시", "Gwanpyeong repair café 13:00-17:00"), h: 13 });
       if (K.clothSwap && c.weekday === 6 && c.date <= 7) out.push({ ic: "👕", t: L("은행동 옷 바꿔 입기 장터 13~17시", "Eunhaeng-dong clothing swap 13:00-17:00"), h: 13 });
       if (K.festMC && ((c.month === 5 && c.date === 21) || (c.month === 10 && c.date === 8))) out.push({ ic: "🎤", t: L("축제 장기자랑 사회 19~21시, 대강당", "Festival talent show MC 19:00-21:00, auditorium"), h: 19 });
       if (K.seatSave && [11, 24].includes((K.clock.day + k) % 28) && K.specials?.list?.().some(s => s.met)) out.push({ ic: "🪑", t: L("시험 전날, 친구들 도서관 자리 부탁이 올지도(7~9시)", "Exam eve: friends may ask you to save library seats (7:00-9:00)"), h: 7 });

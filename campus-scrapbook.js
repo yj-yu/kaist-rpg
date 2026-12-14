@@ -128,6 +128,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("repairCafe", e => e.fixed >= 2 ? ["🛠️", "관평 수리 카페에서 고장 난 물건을 고쳤다. 다시 켜지는 순간 주인 얼굴이 환해졌다.", "Fixed broken things at the Gwanpyeong repair café. The owners lit up when they worked again."] : null);
     on("clothSwap", e => e.happy >= 3 ? ["👕", "은행동 옷 바꿔 입기 장터. 내 옛 옷을 입고 웃으며 가는 사람을 봤다.", "The Eunhaeng-dong clothing swap. Saw someone walk off smiling in my old clothes."] : null);
     on("festMC", e => e.energy >= 60 ? ["🎤", e.energy >= 80 ? "축제 장기자랑 사회를 봤다. 마지막엔 객석이 내 이름을 불렀다." : "축제 장기자랑 사회를 봤다. 목은 쉬었지만 무대는 무사히 끝났다.", e.energy >= 80 ? "MC'd the festival talent show. At the end the crowd chanted my name." : "MC'd the festival talent show. Lost my voice, but the show went fine."] : null);
     on("seatSave", e => e.met >= 2 ? ["🪑", "시험 전날 아침 일곱 시, 열람실에 가방을 줄줄이 올려 두었다. 친구들이 커피를 사 왔다.", "7 a.m. the day before the exam, I lined up bags on reading-room desks. My friends brought coffee."] : null);

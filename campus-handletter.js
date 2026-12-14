@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    repaircafe: ["🛠️", ["수리 카페에서 라디오 다시 켜졌을 때 할머니 우시던 거, 나 아직도 생각나.", "I still think about the grandma tearing up when that radio came back on at the repair café."]],
     clothswap: ["👕", ["장터에서 네가 골라 준 옷, 요즘 제일 자주 입어. 다들 어디서 샀냐고 물어봐.", "That piece you picked at the swap is my go-to now. Everyone asks where I got it."]],
     festmc: ["🎤", ["장기자랑 때 네가 우리 팀 소개해 준 말 덕분에 떨리던 게 싹 가라앉았어.", "The way you introduced our team at the talent show made my nerves vanish."]],
     seatsave: ["🪑", ["시험 전날 아침에 콘센트 자리 맡아 둔 거, 그날 노트북 안 꺼진 건 다 네 덕이야.", "You saved me an outlet seat the morning before the exam. My laptop survived thanks to you."]],
