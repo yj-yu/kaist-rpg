@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    seniorgrad: ["💐", ["졸업식 날 그 자리로 데려가 준 거, 학사모보다 그 사진이 더 좋아.", "Taking me back to our spot on graduation day. I like that photo more than the cap."]],
     urpconf: ["🪧", ["학술대회에서 네가 심사 교수님 질문에 눈 반짝이며 대답하던 거, 사수로서 제일 뿌듯했어.", "Watching you light up answering the judge at the conference. Proudest moment as your mentor."]],
     archery: ["🏹", ["활터에서 네가 바람 보고 좌우 맞추던 진지한 얼굴, 그게 제일 웃겼어.", "Your dead-serious face reading the wind at the range. Funniest thing all day."]],
     gapyear: ["🤔", ["휴학 고민할 때 정답 대신 질문해 줘서 고마웠어. 그 질문 덕에 내 마음을 알았어.", "When I was thinking about a leave, you asked instead of answering. That question showed me what I wanted."]],

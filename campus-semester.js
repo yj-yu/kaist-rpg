@@ -254,6 +254,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    seniorGrad: { ev: "seniorGrad", pts: 3, ic: "💐", n: ["선배 졸업식", "Senior's graduation"] },
     urpConf: { ev: "urpConf", ok: e => e?.score >= 6, pts: 3, ic: "🪧", n: ["학술대회 포스터 세션", "Conference poster session"] },
     dormFridge: { ev: "dormFridge", ok: e => !e?.upset, pts: 2, ic: "🧊", n: ["공용 냉장고 정리", "Shared fridge cleanup"] },
     routeHearing: { ev: "routeHearing", ok: e => e?.amended >= 1, pts: 3, ic: "🚏", n: ["노선 공청회 발언", "Spoke at the route hearing"] },

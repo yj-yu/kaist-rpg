@@ -340,6 +340,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["gradBouquet", "u", ["꽃 고르는 후배", "The Junior Who Picks the Right Flowers"], ["선배 졸업식에 딱 맞는 꽃을 들고 추억 자리 둘 이상에서 사진 찍기", "Bring the perfect bouquet to a senior's graduation and take photos at two or more memory spots"], "gradBouquet", 1],
     ["confAward", "r", ["학부생 발표상", "Undergrad Presentation Award"], ["학술대회 포스터 세션에서 발표상 받기", "Win the presentation award at a conference poster session"], "confAward", 1],
     ["fridgeRep", "u", ["냉장고 평화 협정", "Fridge Peace Accord"], ["공용 냉장고 규칙으로 이웃 넷 이상이 반기고 아무도 언짢지 않게", "Set fridge rules that please four neighbors and annoy none"], "fridgeAll", 1],
     ["hearingVoice", "u", ["버스 타는 사람들의 목소리", "Voice of the Bus Riders"], ["노선 공청회에서 개편안 세 항목을 모두 고치기", "Get all three items of a route plan amended at a hearing"], "hearingBest", 3],
@@ -702,6 +703,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("seniorGrad", e => { if (e?.flowerOk && e.mem >= 2) setMax("gradBouquet", 1); });
     K.on("urpConf", e => { if (e?.award) setMax("confAward", 1); });
     K.on("dormFridge", e => { if (e?.happy >= 4 && !e.upset) setMax("fridgeAll", 1); });
     K.on("routeHearing", e => setMax("hearingBest", e?.amended || 0));
