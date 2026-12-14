@@ -40,6 +40,7 @@
       ["recital", "🎹", ["서준이의 발표회", "Seojun's recital"], "wolpyeong-galma", null, () => (K.recital?.state?.step || 0) > 0, () => K.recital?.open?.()],
       ["lastroute", "📮", ["집배원의 마지막 달", "The mail carrier's last month"], "yuseong-center", null, () => (K.lastRoute?.state?.step || 0) > 0, () => K.lastRoute?.open?.()],
       ["pingclub", "🏓", ["송촌 탁구 할머니", "The Songchon table tennis grandma"], "daedeok-songchon", null, () => (K.pingClub?.state?.step || 0) > 0, () => K.pingClub?.open?.()],
+      ["bookbus", "🚐", ["이동 도서관 버스의 마지막 노선", "The library bus's last route"], "doan-gwanjeo", null, () => (K.bookBus?.state?.step || 0) > 0, () => K.bookBus?.open?.()],
       ["blinklight", "🪔", ["건너편 베란다의 불빛 신호", "Signals across the balconies"], "wolpyeong-galma", null, () => (K.blinkLight?.state?.step || 0) > 0, () => K.blinkLight?.open?.()],
       ["footbath", "🩴", ["족욕장의 마지막 완주", "The foot bath grandpa's last race"], "yuseong-center", null, () => (K.footBath?.state?.step || 0) > 0, () => K.footBath?.open?.()],
       ["cinemasign", "🪜", ["극장 간판의 마지막 그림", "The cinema sign's last painting"], "daeheung-eunhaeng-seonhwa", null, () => (K.cinemaSign?.state?.step || 0) > 0, () => K.cinemaSign?.open?.()],

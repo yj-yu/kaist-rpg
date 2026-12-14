@@ -191,6 +191,7 @@
     ["recital", "u", ["맨 뒷줄 응원단", "Back-Row Cheer Squad"], ["갈마동 서준이의 피아노 발표회까지 함께하기", "Stay with Seojun in Galma-dong all the way to his piano recital"], "recitalDone", 1],
     ["lastroute", "u", ["마지막 배달 동행", "Last Route Companion"], ["유성 집배원의 마지막 달을 끝까지 함께하기", "See the Yuseong mail carrier's last month through"], "lastRouteDone", 1],
     ["pingclub", "u", ["옥순 할머니 짝꿍", "Oksun's Partner"], ["송촌 어르신 탁구 동호회와 구 대회까지 함께하기", "See the Songchon seniors' table tennis story through the tournament"], "pingClubDone", 1],
+    ["bookbus", "u", ["책 버스 이름 지은 사람", "Named the Book Bus"], ["관저동 이동 도서관 버스의 마지막 노선 함께하기", "Ride along on the Gwanjeo-dong library bus's last route"], "bookBusDone", 1],
     ["blinklight", "u", ["동그라미 신호를 아는 사람", "Knows the Circle Signal"], ["갈마동 아이와 할머니의 불빛 신호를 끝까지 돕기", "Help the Galma-dong kid and grandma's light signals to the end"], "blinkDone", 1],
     ["footbath", "u", ["여든의 결승선 증인", "Witness at the Finish"], ["유성 족욕장 할아버지의 마지막 완주 함께하기", "See the Yuseong foot bath grandpa through his last race"], "footDone", 1],
     ["cinemasign", "u", ["간판 속 사다리 학생", "The Student on the Sign"], ["은행동 옛 극장의 마지막 손 간판 함께 그리기", "Help paint the old Eunhaeng-dong cinema's last hand-painted sign"], "signDone", 1],
@@ -616,6 +617,7 @@
     K.on("recital", e => { if (e?.done) bump("recitalDone"); });
     K.on("lastRoute", e => { if (e?.done) bump("lastRouteDone"); });
     K.on("pingClub", e => { if (e?.done) bump("pingClubDone"); });
+    K.on("bookBus", e => { if (e?.done) bump("bookBusDone"); });
     K.on("blinkLight", e => { if (e?.done) bump("blinkDone"); });
     K.on("footBath", e => { if (e?.done) bump("footDone"); });
     K.on("cinemaSign", e => { if (e?.done) bump("signDone"); });
