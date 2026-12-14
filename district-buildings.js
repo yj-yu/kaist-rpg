@@ -919,6 +919,19 @@ window.KaistDistrictBuildings = function(K) {
             for(const x of [left,right])quad(bucket,at(x,ground),at(x,ground,depth),at(x,garageTop,depth),at(x,garageTop),faces.plain,"#a6a499");
             quad(bucket,at(left,garageTop),at(right,garageTop),at(right,garageTop,depth),at(left,garageTop,depth),faces.plain,"#8d8a82");
             quad(bucket,at(left,ground+.025,depth),at(right,ground+.025,depth),at(right,ground+.025,.18),at(left,ground+.025,.18),skin.stone,"#a09b90",1,1);
+            if(K.tier!=="low"){
+              // The opening widths come from the street survey. Drain and
+              // ceiling-fixture dimensions are conservative estimates, kept
+              // out of the low tier and folded into the existing wall batch.
+              const inset=Math.min(.16,(right-left)*.06),mid=(left+right)/2;
+              quad(bucket,at(left+inset,ground+.032,.10),at(right-inset,ground+.032,.10),
+                at(right-inset,ground+.032,.24),at(left+inset,ground+.032,.24),
+                faces.drain,"#676964",Math.max(1,(right-left-2*inset)/.45),1);
+              const half=Math.min(.55,(right-left)*.18),front=depth*.38,back=depth*.62;
+              quad(bucket,at(mid-half,garageTop-.075,front),at(mid+half,garageTop-.075,front),
+                at(mid+half,garageTop-.075,back),at(mid-half,garageTop-.075,back),
+                faces.plain,"#e4e3d8");
+            }
             if(survey.parkingBase && right-left>3.2){
               const post=left+.23;
               beam(bucket,at(post,ground+.02,.48),at(post,ground+.64,.48),.074,"#ce713b",6);
