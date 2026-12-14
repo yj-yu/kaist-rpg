@@ -128,6 +128,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("jokgu", e => e.win ? ["🦶", `학과 족구에서 ${e.us} 대 ${e.them}으로 이겼다. 진 팀이 음료수를 샀다.`, `Won department jokgu ${e.us}-${e.them}. The losers bought drinks.`] : null);
     on("cityReply", e => e.n === 8 ? ["📬", "반납함의 답장 여덟 통을 다 읽었다. 이십 년 전 편지의 주인에게서도 답장이 왔다.", "Read all eight replies from the return box. Even the writer of the letter from twenty years ago wrote back."] : null);
     on("windowBingo", e => e.full ? ["🪟", "창밖 빙고 한 판을 다 채웠다. 이번 달엔 대전 구석구석을 버스 창으로 봤다.", "Filled a whole window bingo card. Saw every corner of Daejeon through bus windows this month."] : null);
     on("waterStation", e => e.rate >= 70 ? ["🥤", "갑천 마라톤 급수대에 섰다. 컵을 낚아채며 고맙다고 외치고 가는 주자들이 멋있었다.", "Staffed a Gapcheon marathon water table. The runners shouting thanks as they grabbed cups were awesome."] : null);

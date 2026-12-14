@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    jokgu: ["🦶", ["족구 때 네가 몸 날려서 살려 낸 공, 그거 아직도 학과에서 얘기해.", "That ball you dove to save at jokgu? The department still talks about it."]],
     water: ["🥤", ["급수대에서 네가 이온 음료 통 들고 뛰어다니던 거, 주자보다 네가 더 많이 뛴 것 같아.", "You ran around with that sports drink jug more than the runners did."]],
     magic: ["🃏", ["광장에서 바람잡이 하면서 진짜로 놀란 척 아니고 진짜 놀랐던 거 알지?", "Playing your shill at the plaza, I wasn't pretending to be amazed. I really was."]],
     drone: ["🚁", ["드론 날릴 때 내가 바람 불러 주던 거, 우리 꽤 손발 잘 맞았지?", "Me calling out the wind while you flew the drone, we made a good team, right?"]],

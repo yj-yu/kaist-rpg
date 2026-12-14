@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const jgkj = K.jokgu?.state; if (jgkj?.n) out.push(["🦶", L("학과 족구", "Department jokgu"), L(`${jgkj.n}판 ${jgkj.wins}승`, `${jgkj.n} matches, ${jgkj.wins} wins`), null]);
       const crpj = K.cityReplies?.state; if (crpj?.start != null) out.push(["📬", L("반납함의 답장", "Replies in the return box"), L(`${Object.keys(crpj.read).length}/8통 읽음`, `${Object.keys(crpj.read).length}/8 read`), null]);
       const wbj = K.windowBingo?.state; if (wbj?.total) out.push(["🪟", L("창밖 빙고", "Window bingo"), L(`찍은 칸 ${wbj.total}, 이번 달 줄 ${wbj.lines}/10, 판 완성 ${wbj.full}번`, `${wbj.total} squares, ${wbj.lines}/10 lines this month, ${wbj.full} cards`), null]);
       const wstj = K.waterStation?.state; if (wstj?.n) out.push(["🥤", L("마라톤 급수대", "Marathon water station"), L(`${wstj.n}번, 최고 ${wstj.best}%`, `${wstj.n} races, best ${wstj.best}%`), null]);
