@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    passplan: ["🎫", ["교통 상담 봉사", "Transit desk volunteering"], ["내일 오후에 노은역 교통 상담 봉사 같이 가자.", "Help at the Noeun Station transit desk with me tomorrow afternoon?"], ["다음엔 최저가로", "Cheapest next time"], "noeun"],
     numbershade: ["⬛", ["퍼즐 엽서 검수 알바", "Puzzle postcard checking"], ["내일 오후에 기초과학동 퍼즐 엽서 검수 알바 같이 하자.", "Test-solve puzzle postcards at the Basic Science building with me tomorrow afternoon?"], ["다음엔 한 번에", "First try next time"], "kaist"],
     stallmap: ["⛱️", ["천막 지도 봉사", "Tent map volunteering"], ["내일 오전에 유성 장터 천막 지도 봉사 같이 가자.", "Help redraw the Yuseong market tent map with me tomorrow morning?"], ["다음엔 한 번에", "First try next time"], "yuseong-center"],
     labmove: ["🧲", ["연구실 장비 배치 알바", "Lab layout shift"], ["내일 오전에 유레카관 장비 배치 알바 같이 하자.", "Do the lab layout shift at Eureka Hall with me tomorrow morning?"], ["다음엔 한 번에", "First try next time"], "kaist"],
@@ -224,6 +225,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.passPlan && x >= 18 && x < 23 && wd() === 1 && K.passPlan.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("passplan");
       if (K.numberShade && x >= 18 && x < 23 && wd() === 4 && K.numberShade.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("numbershade");
       if (K.stallMap && x >= 18 && x < 23 && wd() === 3 && K.stallMap.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("stallmap");
       if (K.labMove && x >= 18 && x < 23 && wd() === 0 && K.labMove.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("labmove");
@@ -397,6 +399,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("passPlan", e => { if (e?.friend) done("passplan", [e.friend]); });
     K.on("numberShade", e => { if (e?.friend) done("numbershade", [e.friend]); });
     K.on("stallMap", e => { if (e?.friend) done("stallmap", [e.friend]); });
     K.on("labMove", e => { if (e?.friend) done("labmove", [e.friend]); });
