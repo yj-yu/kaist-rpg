@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const sstj = K.seatSave?.state; if (sstj?.n) out.push(["🪑", L("도서관 자리 맡기", "Library seat-saving"), L(`${sstj.n}번, 최고 ${sstj.best}점`, `${sstj.n} times, best ${sstj.best}`), null]);
       const grlj = K.grill?.state; if (grlj?.n) out.push(["🥓", L("고깃집 굽기 담당", "BBQ grill duty"), L(`${grlj.n}번, 최고 점수 ${grlj.best}`, `${grlj.n} times, best score ${grlj.best}`), null]);
       const ctj = K.campusTour?.state; if (ctj?.n) out.push(["🚩", L("캠퍼스 안내 알바", "Campus tour job"), L(`안내 ${ctj.n}번, 최고 ${ctj.best}/7점`, `${ctj.n} tours, best ${ctj.best}/7`), null]);
       const bkpj = K.bikePath?.state; if (bkpj?.n) out.push(["🚲", L("갑천 자전거길", "Gapcheon bike path"), L(`${bkpj.n}번, 가장 빠른 기록 ${bkpj.best}분`, `${bkpj.n} rides, best ${bkpj.best} min`), null]);
