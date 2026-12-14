@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    banquet: ["모두가 지루하지 않게 흐름을 읽는 사람.", "You read the room so no one gets bored."],
     wifiplan: ["구석에 있는 사람까지 빠짐없이 챙기는 사람.", "You make sure no one in the corner gets left out."],
     truckload: ["다음 사람 수고까지 생각해서 쌓는 사람.", "You stack things with the next person in mind."],
     hangshow: ["빈 벽을 보면 뭐가 어울릴지 먼저 그려 보는 사람.", "You see what belongs on an empty wall before anyone else."],
