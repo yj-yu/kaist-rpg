@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["bindery", ["bindery"], () => true, ["도서관에서 잡지 합본 제본 알바를 했어", "I worked a magazine binding shift at the library"], ["\"책 냄새 맡으면서 돈도 벌고 좋네.\"", "\"Getting paid to smell books, nice.\""]],
     ["muralWalk", ["muralWalk"], () => true, ["동네 벽화 골목 산책 지도 만드는 봉사를 했어", "I made a mural alley walk map as a volunteer"], ["\"사진 찍으면 보내 줘. 엄마도 가 보게.\"", "\"Send photos. I want to go too.\""]],
     ["downLink", ["downLink"], () => true, ["인공위성 교신 데이터 복구하는 알바를 했어", "I worked a shift recovering satellite downlink data"], ["\"우리 아들딸이 우주랑 통화를 하네.\"", "\"Our kid is on the phone with space.\""]],
     ["choirPhoto", ["choirPhoto"], () => true, ["동네 어린이 합창단 단체 사진 줄을 세워 줬어", "I lined up a kids' choir for their group photo"], ["\"너 어릴 때 사진 찍을 때마다 눈 감았잖아.\"", "\"You closed your eyes in every photo as a kid.\""]],
