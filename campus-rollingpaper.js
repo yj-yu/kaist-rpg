@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    ledcanopy: ["깜깜한 칸에 불 켜 주는 사람, 너는 늘 그랬어.", "You were always the one lighting up the dark squares."],
     geiger: ["어디 있는지 몰라 헤맬 때 네가 늘 방향을 짚어 줬어.", "Whenever I didn't know where to look, you pointed the way."],
     waterfilter: ["흐린 날 같은 마음도 너랑 있으면 한 층씩 맑아졌어.", "Even my murkiest days cleared up a layer at a time around you."],
     pancakesort: ["뒤죽박죽인 날에도 네가 한 번 뒤집어 주면 다 제자리였어.", "Even on jumbled days, one flip from you put everything back in place."],

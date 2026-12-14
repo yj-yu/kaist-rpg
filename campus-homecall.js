@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["ledCanopy", ["ledCanopy"], () => true, ["은행동 LED 천장 그림 고치는 일 도왔어", "I helped fix the pictures on the Eunhaeng-dong LED canopy"], ["\"그 큰 화면? 다음에 엄마 가면 네가 켠 거 보여 줘.\"", "\"That huge screen? Show me yours when I visit.\""]],
     ["geiger", ["geiger"], () => true, ["계수기로 숨은 선원 찾는 실습 했어", "I did a lab finding a hidden source with a Geiger counter"], ["\"괜찮은 거지? 아주 약한 거라고? 그래도 손 잘 씻어.\"", "\"You're fine, right? Very weak, you said? Wash your hands anyway.\""]],
     ["waterFilter", ["waterFilter"], () => true, ["페트병으로 흙탕물 거르는 실습 했어", "I made a bottle filter for muddy water"], ["\"그래서 그 물 마셨어? 마시지 마.\"", "\"Did you drink it? Don't drink it.\""]],
     ["pancakeSort", ["pancakeSort"], () => true, ["팬케이크 뒤집기로 알고리즘 문제 풀었어", "I solved an algorithm puzzle with pancake flips"], ["\"그거 먹는 거니 푸는 거니? 둘 다면 좋겠다.\"", "\"Is that for eating or solving? Hopefully both.\""]],

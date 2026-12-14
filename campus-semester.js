@@ -267,6 +267,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    ledCanopy: { ev: "ledCanopy", ok: () => true, pts: 2, ic: "🔆", n: ["LED 천장 거리 일손", "LED canopy street gig"] },
     geiger: { ev: "geiger", ok: () => true, pts: 2, ic: "📟", n: ["계수기 실습", "Geiger counter lab"] },
     waterFilter: { ev: "waterFilter", ok: () => true, pts: 2, ic: "🪣", n: ["물 거르기 실습", "Water filter lab"] },
     pancakeSort: { ev: "pancakeSort", ok: () => true, pts: 2, ic: "🔃", n: ["팬케이크 정렬의 밤", "Pancake sorting night"] },
