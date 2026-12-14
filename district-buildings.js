@@ -803,7 +803,15 @@ window.KaistDistrictBuildings = function(K) {
           framedWindow(middle-width/2,middle+width/2,sill,cap,
             style==="shop" && !survey.ac?room.blinds:room.curtains,panes,paneTint,true);
         }
-        for(const [lo,hi,col,topPct=100] of survey.piers||[])along(lo,hi,ground,level(topPct),.085,faces.cladding,col);
+        for(const [lo,hi,col,topPct=100] of survey.piers||[]){
+          const left=len*(1-hi/100),right=len*(1-lo/100),cap=level(topPct);
+          along(lo,hi,ground,cap,.085,faces.cladding,col);
+          if(K.tier!=="low"){
+            // The pier span and colour are surveyed; the shallow return
+            // depth is estimated so the observed strip reads as masonry.
+            returns(left,right,ground,cap,.015,.085,col);
+          }
+        }
         if(survey.trimScan){
           const [y,col]=survey.trimScan,height=level(y);
           face(0,len,height-.09,height+.09,.08,faces.plain,col);
@@ -811,7 +819,13 @@ window.KaistDistrictBuildings = function(K) {
         }
         for(const [lo,hi,col] of survey.bands||[]){
           const timber=survey.gable && hi-lo>15;
-          face(0,len,level(lo),level(hi),.10,timber?faces.timber:faces.plain,col,timber?Math.max(1,len/3):1);
+          const bottom=level(lo),cap=level(hi);
+          face(0,len,bottom,cap,.10,timber?faces.timber:faces.plain,col,timber?Math.max(1,len/3):1);
+          if(K.tier!=="low"){
+            // Keep the surveyed band face fixed and close its four exposed
+            // edges back to the wall without another material or draw call.
+            returns(0,len,bottom,cap,.02,.10,col);
+          }
         }
         for(const [lo,hi,y0,y1] of survey.glass||[]){
           const left=len*(1-hi/100),right=len*(1-lo/100),bottom=level(y0),cap=level(y1);
