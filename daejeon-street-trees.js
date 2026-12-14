@@ -44,6 +44,20 @@
   };
   const SCATTER = { apartments: 6.5, park: 7, school: 7, campus: 8, residential: 13, grass: 15, cemetery: 26, garden: 5,
     wood: 6, scrub: 8 };
+  // 트인 면: [둘레 띠 너비 m, 이 값보다 큰 잡음 자리만 안쪽에 나무 무리]. 시청 잔디, 보라매공원처럼 가운데가 트인 곳.
+  const OPEN = { park: [8, .56], grass: [6, .68], school: [7, .8], campus: [7, .52], apartments: [10, .3] };
+  const grove = (x, z) => window.KaistDaejeonGround?.vn ? window.KaistDaejeonGround.vn(x / 46 + 17.3, z / 46 - 4.1) : 1;
+  // 다각형 둘레까지 거리(lim보다 멀면 lim).
+  function edgeDist(r, x, z, lim) {
+    let best = lim * lim;
+    for (let i = 0, n = r.length; i < n; i += 2) {
+      const ax = r[i], az = r[i + 1], bx = r[(i + 2) % n], bz = r[(i + 3) % n], dx = bx - ax, dz = bz - az;
+      const L = dx * dx + dz * dz, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L)) : 0;
+      const ex = ax + dx * t - x, ez = az + dz * t - z, d = ex * ex + ez * ez;
+      if (d < best) best = d;
+    }
+    return Math.sqrt(best);
+  }
   const pick = (mix, r) => { for (const [sp, w] of mix) { if (r < w) return sp; r -= w; } return mix[0][0]; };
 
   // 철 색. bare: 잎 진 정도(0~1).
@@ -55,17 +69,24 @@
     if (m === 3) return { c: sp === 5 ? "#7d6046" : "#72695a", bare: .9 };
     if (m === 4) return sp === 3 ? { c: r < .5 ? "#f2d8e2" : "#f8eaf0", bare: 0 } : { c: "#8fae58", bare: sp === 1 || sp === 6 ? .35 : 0 };
     if (m === 5) return sp === 7 ? { c: r < .6 ? "#eef0e6" : "#e3e8d8", bare: 0 } : { c: "#76a04a", bare: 0 };
-    if (m === 10) return { c: ({ 1: "#b8b343", 4: "#9a8a3e", 3: "#a2683f", 8: "#b5502f", 5: "#8f7d3c", 6: "#8f8b45" })[sp] ||
-      (r < .4 ? "#8f8a40" : GREEN[sp]), bare: 0 };
-    // 11월 거리뷰(둔산, 문정로, 엑스포로): 은행 샛노랑, 느티 주황 갈색, 벚 붉은 주황, 단풍 진홍, 양버즘 누런 갈색.
-    if (m === 11) return { c: ({ 1: r < .7 ? "#ecc22c" : "#e2b62a", 4: r < .5 ? "#b8743a" : "#c0863e", 3: r < .5 ? "#b4492e" : "#c2643a",
-      8: r < .5 ? "#c4382a" : "#d0602e", 5: "#bc6a2e", 6: "#a89048", 7: "#a89a4a" })[sp] || ["#c58a3a", "#b85a2e", "#a8963e"][Math.floor(r * 3)], bare: sp === 6 || sp === 4 || sp === 3 ? .25 : 0 };
+    // 가을 색은 거리뷰 낮 사진의 실제 색(그늘과 햇빛 평균)에 맞춰 채도를 낮췄다. 같은 길에서도 물드는 때가 달라
+    // 갈잎나무 몇 그루(r 높은 쪽)는 아직 누런 녹색이다.
+    if (m === 10) return { c: ({ 1: r < .5 ? "#a3a24a" : "#8c9444", 4: "#8a8048", 3: "#946a46", 8: r < .5 ? "#a0583a" : "#7f7a44", 5: "#837a46",
+      6: "#868447" })[sp] || (r < .4 ? "#878245" : GREEN[sp]), bare: 0 };
+    // 11월 거리뷰(둔산, 문정로, 엑스포로, 시청): 은행 노랑, 느티 주황 갈색, 벚 붉은 갈색, 단풍 붉은색, 양버즘 누런 갈색.
+    if (m === 11) {
+      if (sp !== 1 && r >= .75) return { c: r >= .875 ? "#7a8048" : "#958544", bare: 0 };
+      return { c: ({ 1: r < .5 ? "#dcb540" : r < .875 ? "#cfa942" : "#a99a46", 4: r < .5 ? "#a8743f" : "#b28647", 3: r < .5 ? "#a8583a" : "#b06c3f",
+        8: r < .5 ? "#bb4630" : "#c26637", 5: "#b07038", 6: "#a38f4b", 7: "#a39752" })[sp] || ["#b0894a", "#a5623c", "#998f4a"][Math.floor(r * 3)],
+        bare: sp === 6 || sp === 4 || sp === 3 ? .25 : 0 };
+    }
     if (m === 9) return { c: sp === 1 ? "#7f913c" : GREEN[sp], bare: 0 };
     return { c: GREEN[sp], bare: 0 };
   }
 
   // ----- 모양 -----
-  function shapes(T) {
+  // low: 휴대폰 단계. 가까운 수관의 잎 뭉치 수를 줄인다(삼각형 수 예산).
+  function shapes(T, low) {
     function builder() {
       const pos = [], nor = [], col = [], leaf = [], idx = [];
       const v = new T.Vector3(), n = new T.Vector3(), q = new T.Quaternion(), up = new T.Vector3(0, 1, 0);
@@ -101,20 +122,45 @@
             this.limb(from, to, .055, .012, "#5a4e45", 3);
           }
         },
-        lobe(cx, cy, cz, rx, ry, rz, w = 8, h = 6, top = 0) {
+        // env: 수관 전체 [중심 x, y, z, 가로, 세로 반지름]. 주면 법선을 수관 겉면 쪽으로 기울이고 밝기도 수관 높이로 매겨
+        // 잎 뭉치 하나하나가 공처럼 따로 빛나지 않고 한 덩어리 수관으로 보이게 한다.
+        lobe(cx, cy, cz, rx, ry, rz, w = 8, h = 6, top = 0, env = null) {
           if (w >= 8 && !this.noTwigs) this.twigs(cx, cy, cz, rx, ry, rz, 4);
           const geo = new T.SphereGeometry(1, w, h);
           const seed = cx * 3.1 + cz * 1.7 + cy;
+          const e = new T.Vector3();
           push(geo, (p, nn) => {
             // 두 겹 물결: 큰 혹(잎 뭉치)과 잔 들쭉날쭉(가장자리가 매끈한 공처럼 보이지 않게).
             const ripple = Math.sin(p.x * 9 + p.y * 5 + seed) * Math.cos(p.z * 8 - p.y * 6 + seed * 2);
             const fine = Math.sin(p.x * 23 + p.z * 17 + seed * 3) * Math.sin(p.y * 19 - p.x * 11 + seed);
             const k = 1 + .13 * ripple + .07 * fine;
-            const y = p.y;
+            let y = p.y;
             p.set(p.x * rx * k + cx, p.y * ry * k + cy, p.z * rz * k + cz);
             nn.set(nn.x / rx, nn.y / ry, nn.z / rz).normalize();
+            if (env) {
+              e.set((p.x - env[0]) / env[3], (p.y - env[1]) / env[4], (p.z - env[2]) / env[3]);
+              const out = Math.min(1, e.length());
+              nn.lerp(e.normalize(), .62).normalize();
+              // 수관 속(중심 가까이)은 그늘이 진다.
+              y = Math.max(-1, Math.min(1, (p.y - env[1]) / env[4])) - (1 - out) * .9;
+            }
             return { y, ripple };
-          }, "#ffffff", true, (p, s) => .72 + .2 * (s.y * .5 + .5) + .1 * s.ripple + top);
+          }, "#ffffff", true, (p, s) => .7 + .24 * (s.y * .5 + .5) + .08 * s.ripple + top);
+        },
+        // 잎 뭉치 여러 개로 된 수관: 가운데 덩어리 하나 + 겉껍데기 둘레에 크기와 납작함이 제각각인 뭉치 n개.
+        // 겉 윤곽이 들쭉날쭉하고 뭉치 사이로 하늘이 조금 비친다(롤리팝 공 모양을 피한다).
+        crown(cy, rx, ry, rz, n, far, seed) {
+          let q = seed >>> 0 || 1;
+          const rr = () => (q = (Math.imul(q, 1664525) + 1013904223) >>> 0) / 4294967296;
+          const env = [0, cy, 0, (rx + rz) / 2, ry], W = far ? 5 : 7, H = far ? 3 : 5;
+          this.lobe(0, cy - ry * .12, 0, rx * .7, ry * .62, rz * .7, far ? 5 : 8, far ? 3 : 6, -.06, env);
+          const m = far ? Math.max(3, Math.round(n * .4)) : low ? Math.round(n * .55) : n, size = far ? .58 : low ? .5 : .42;
+          for (let i = 0; i < m; i++) {
+            const t = (i + .5) / m, u = .95 - 1.55 * t, rad = Math.sqrt(Math.max(0, 1 - u * u)), a = i * 2.39996 + rr() * .7;
+            const d = .55 + .3 * rr(), s = Math.min(rx, rz) * (size + .16 * rr()) * (1.05 - .25 * Math.max(0, -u));
+            this.lobe(Math.cos(a) * rad * rx * d, cy + u * ry * d * .8 + (rr() - .5) * .3, Math.sin(a) * rad * rz * d,
+              s * (.9 + .25 * rr()), s * (.62 + .25 * rr()), s * (.9 + .25 * rr()), W, H, u * .05, env);
+          }
         },
         custom(geo, xf) {
           push(geo, xf, "#ffffff", true, (p, s) => .74 + .22 * (s.y * .5 + .5) + .1 * s.ripple);
@@ -158,14 +204,14 @@
             // 작은 잎 뭉치를 좁은 달걀꼴 부피 안에 흩어 붙인다(가운데가 가장 넓다).
             let q = 41;
             const rr = () => (q = (Math.imul(q, 1664525) + 1013904223) >>> 0) / 4294967296;
-            const n = far ? 6 : 18;
+            const n = far ? 6 : 26;
             for (let i = 0; i < n; i++) {
               const t = (i + .5) / n, y = 4.9 + t * 5.8, wid = 1.75 * Math.sin(Math.PI * (.15 + .8 * t)) + .25;
               const a = i * 2.4 + rr() * .8, d = wid * (.3 + .55 * rr());
-              const r = (far ? 1.25 : .84) * (1.15 - .45 * t) * (.8 + .4 * rr());
+              const r = (far ? 1.25 : .7) * (1.15 - .45 * t) * (.8 + .4 * rr());
               // 크기와 납작함이 제각각인 뭉치(쌓은 공이나 접시처럼 고르게 보이지 않게).
               b.lobe(Math.cos(a) * d, y + (rr() - .5) * .5, Math.sin(a) * d, r, r * (far ? 1.1 : .7 + .25 * rr()), r * (.85 + .2 * rr()),
-                far ? 5 : 7, far ? 3 : 5, (t - .5) * .12 + (rr() - .5) * .12);
+                far ? 5 : 7, far ? 3 : 5, (t - .5) * .12 + (rr() - .5) * .12, [0, 7.8, 0, 1.6, 3.1]);
             }
           }
           break;
@@ -180,16 +226,12 @@
         case 3: // 벚: 짙은 줄기, 낮고 넓게 퍼진 수관
           b.limb([0, 0, 0], [0, 2.8, 0], .2, .17, "#4b3e37");
           branches(2.7, [[1.8, 4.9, .6], [-1.7, 5, -.4], [.2, 5.3, -1.8], [-.4, 5.4, 1.6]], .09);
-          b.lobe(0, 6.1, 0, 2.9, 1.7, 2.7, W, H);
-          b.lobe(-1.7, 5.5, .6, 1.9, 1.2, 1.9, W, H);
-          if (!far) b.lobe(1.8, 5.6, -.4, 1.9, 1.2, 1.9, W, H);
+          b.crown(5.5, 3.3, 1.9, 3.1, 12, far, 303);
           break;
         case 4: // 느티: 꽃병꼴 가지, 넓은 우산 수관
           b.limb([0, 0, 0], [0, 2.5, 0], .3, .24, "#62574b");
           branches(2.4, [[1.9, 6.4, .5], [-1.8, 6.5, -.6], [.4, 6.6, -1.9], [-.5, 6.8, 1.8]], .13);
-          b.lobe(0, 8, 0, 4, 2.4, 3.8, W, H);
-          b.lobe(-2.3, 7, .8, 2.4, 2, 2.4, W, H);
-          if (!far) { b.lobe(2.4, 7.2, -.6, 2.5, 2, 2.4, W, H); b.lobe(.3, 7, -2.3, 2.3, 1.9, 2.3, W, H); }
+          b.crown(7.4, 4.4, 2.6, 4.2, 15, far, 404);
           break;
         case 5: // 메타세쿼이아: 곧고 긴 원뿔
           b.limb([0, 0, 0], [0, 16.2, 0], .34, .05, "#6e4c3a");
@@ -198,24 +240,17 @@
         case 6: // 양버즘: 밝은 얼룩 줄기, 크고 둥근 수관
           b.limb([0, 0, 0], [0, 3.6, 0], .27, .22, "#8b8476");
           branches(3.4, [[2.2, 7, .5], [-2.1, 7.2, -.5], [.3, 7.4, -2.2], [0, 8.6, 1.4]], .15);
-          b.lobe(0, 9, 0, 3.7, 3.3, 3.5, W, H);
-          b.lobe(-2.5, 7.4, .7, 2.7, 2.5, 2.7, W, H);
-          if (!far) { b.lobe(2.6, 7.6, -.6, 2.7, 2.6, 2.6, W, H); b.lobe(.3, 7.2, 2.4, 2.5, 2.4, 2.5, W, H); }
-          b.lobe(0, 11, 0, 2.3, 1.7, 2.3, W, H, .05);
+          b.crown(8.8, 4.2, 3.4, 4, 15, far, 606);
           break;
         case 7: // 이팝: 둥근 수관
           b.limb([0, 0, 0], [0, 3.6, 0], .16, .12, "#5c5249");
           branches(3.5, [[1.1, 5.5, .4], [-1, 5.7, -.4], [.1, 5.9, 1]], .07);
-          b.lobe(0, 6.4, 0, 2.2, 2, 2.1, W, H);
-          b.lobe(-1.1, 5.7, .5, 1.6, 1.3, 1.6, W, H);
-          if (!far) b.lobe(1.2, 5.8, -.4, 1.6, 1.3, 1.5, W, H);
+          b.crown(6, 2.6, 2.1, 2.5, 10, far, 707);
           break;
         case 8: // 단풍: 작은 키, 넓은 수관
           b.limb([0, 0, 0], [0, 1.8, 0], .14, .11, "#55493f");
           branches(1.7, [[1.2, 3.6, .3], [-1.1, 3.7, -.5]], .07);
-          b.lobe(0, 4.4, 0, 2.6, 1.9, 2.5, W, H);
-          b.lobe(1.3, 3.8, .6, 1.6, 1.3, 1.6, W, H);
-          if (!far) b.lobe(-1.2, 4, -.5, 1.7, 1.4, 1.6, W, H);
+          b.crown(4.1, 2.9, 1.8, 2.8, 10, far, 808);
           break;
         case 10: { // 네모나게 깎은 생울타리 토막: 윗면이 살짝 둥글고 옆면이 울퉁불퉁하다.
           const geo = new T.BoxGeometry(1.62, .75, .85, far ? 2 : 6, far ? 1 : 3, far ? 1 : 3);
@@ -235,9 +270,7 @@
         default: // 일반 활엽
           b.limb([0, 0, 0], [0, 3.2, 0], .17, .12, bark);
           branches(3, [[1.3, 5.2, .4], [-1.3, 5.4, -.3], [.2, 5.6, 1.3]], .08);
-          b.lobe(0, 6.2, 0, 2.4, 2.2, 2.3, W, H);
-          b.lobe(-1.3, 5.2, .4, 1.8, 1.6, 1.8, W, H);
-          if (!far) { b.lobe(1.4, 5.4, -.3, 1.8, 1.7, 1.7, W, H); b.lobe(.2, 5, 1.4, 1.6, 1.5, 1.6, W, H); }
+          b.crown(5.7, 2.9, 2.3, 2.8, 11, far, 101);
       }
       return b.geometry();
     }
@@ -381,7 +414,7 @@
 
   function setup(K) {
     if (G) return G;
-    const T = K.T, sh = shapes(T), uniforms = { bare: { value: 0 }, time: { value: 0 } };
+    const T = K.T, sh = shapes(T, K.tier === "low"), uniforms = { bare: { value: 0 }, time: { value: 0 } };
     K.onFrame?.((dt, now) => { uniforms.time.value = (now || performance.now()) / 1000 % 10000; });
     const deciduous = leafMaterial(T, true, uniforms), evergreen = leafMaterial(T, false, uniforms);
     const group = new T.Group();
@@ -733,13 +766,20 @@
           const lawn = ground.lawn(px, pz);
           const need = p.name === "park" ? (window.KaistDaejeonGround?.vn(px / 38, pz / 38) > .42 ? .5 : 2) : p.name === "wood" || p.name === "scrub" ? -1 : .6;
           if (lawn < need) continue;
+          // 공원, 잔디밭, 학교, 단지 가운데는 트인 잔디가 많다: 둘레 띠와 몇 군데 나무 무리(큰 잡음 무늬)에만 심는다.
+          const open = OPEN[p.name];
+          if (open && !(edgeDist(r, px, pz, open[0]) < open[0] && j1 < .8) && grove(px, pz) < open[1]) continue;
           scatter.push([px, pz, p.name, S.hash(px, pz, 7)]);
         }
       }
     }
     const f = ground?.data?.f;
     if (f) {
-      const n = 20, cell = size / n, step = SCATTER.wood * stretch;
+      const n = 20, cell = size / n;
+      // 나무 덮개 칸이 타일의 절반을 못 넘으면 시내다: 덮개 칸은 숲이 아니라 길가, 공터의 나무 몇 그루다.
+      let cover = 0;
+      for (let k = 0; k < n * n; k++) if ((parseInt(f[k >> 2], 16) >> (3 - (k & 3))) & 1) cover++;
+      const urban = cover < n * n * .5, step = SCATTER.wood * stretch * (urban ? 1.45 : 1);
       for (let k = 0; k < n * n; k++) {
         const nib = parseInt(f[k >> 2], 16);
         if (!((nib >> (3 - (k & 3))) & 1)) continue;
@@ -747,6 +787,7 @@
         for (let z = cz; z < cz + cell; z += step) for (let x = cx; x < cx + cell; x += step) {
           const px = x + S.hash(x, z, 5) * step * .9, pz = z + S.hash(x, z, 6) * step * .9;
           if (ground.poly(px, pz)) continue;
+          if (urban && grove(px, pz) < .4) continue;
           scatter.push([px, pz, "wood", S.hash(px, pz, 7)]);
         }
       }
