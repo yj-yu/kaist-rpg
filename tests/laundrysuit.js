@@ -15,7 +15,7 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForSelector("#laundrysuit-done", { timeout: 8000 });
   await page.screenshot({ path: `${out}/laundrysuit.png` });
   const r = await page.evaluate(id => ({ st: { ...KRPG.laundrySuit.state }, tt: KRPG.bag.state.inv.lucky_tie, b: KRPG.bonds.pts?.(id) ?? KRPG.bonds.level(id), row: KRPG.storyMap.list().find(x => x.id === "laundrysuit"), cit: (KRPG.citizen?.stories?.() || []).includes("laundrysuit") }), fid);
-  if (!r.st.done || r.st.warm !== 5 || r.tt !== 1 || !r.row?.started) throw Error("end " + JSON.stringify(r));
+  if (!r.st.done || r.st.warm !== 5 || r.st.friend !== fid || r.tt !== 1 || !r.row?.started) throw Error("end " + JSON.stringify(r));
   if (!(r.b >= b0)) throw Error("bond " + b0 + " " + r.b);
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true, cit: r.cit };

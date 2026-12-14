@@ -15,7 +15,7 @@ module.exports = async ({ browser, base, out }) => {
   await page.waitForSelector("#oilmill-done", { timeout: 8000 });
   await page.screenshot({ path: `${out}/oilmill.png` });
   const r = await page.evaluate(id => ({ st: { ...KRPG.oilMill.state }, tt: KRPG.bag.state.inv.sesame_oil, b: KRPG.bonds.pts?.(id) ?? KRPG.bonds.level(id), row: KRPG.storyMap.list().find(x => x.id === "oilmill"), cit: (KRPG.citizen?.stories?.() || []).includes("oilmill") }), fid);
-  if (!r.st.done || r.st.warm !== 5 || r.tt !== 1 || !r.row?.started) throw Error("end " + JSON.stringify(r));
+  if (!r.st.done || r.st.warm !== 5 || r.st.friend !== fid || r.tt !== 1 || !r.row?.started) throw Error("end " + JSON.stringify(r));
   if (!(r.b >= b0)) throw Error("bond " + b0 + " " + r.b);
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true, cit: r.cit };

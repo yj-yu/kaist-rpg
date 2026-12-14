@@ -22,7 +22,7 @@
        [["\"병 관리가 번거롭겠네요.\"", "\"Managing all these must be a pain.\""], 0, ["손녀가 웃는다. \"번거로운 게 이 집 맛이에요.\"", "She laughs. \"The hassle is this place's flavor.\""]]]],
     [["손녀가 새 상표를 그리고 있다. 할아버지는 옛 글씨체를 고집한다. \"간판 글씨는 내가 직접 쓴 거야.\" 둘이 종이 한 장을 사이에 두고 말이 없다.", "The granddaughter is sketching a new label. Grandpa insists on the old lettering. \"I painted that sign myself.\" They sit in silence over a single sheet of paper."],
       [[["\"할아버지 글씨를 그대로 상표에 넣어요\"", "\"Put Grandpa's handwriting right on the label\""], 1, ["손녀가 연필을 멈춘다. 할아버지 글씨를 따라 그리니, 둘 다 마음에 드는 상표가 된다.", "She stops her pencil and traces his handwriting. A label they both like."]],
-       [["friend", 1, ["친구가 할아버지 손글씨를 휴대폰으로 찍어 상표 시안을 만든다. 할아버지가 안경을 고쳐 쓰고 한참 본다.", "Your friend photographs his handwriting and mocks up a label. Grandpa adjusts his glasses and stares a long while."]]],
+       ["friend", 1, ["친구가 할아버지 손글씨를 휴대폰으로 찍어 상표 시안을 만든다. 할아버지가 안경을 고쳐 쓰고 한참 본다.", "Your friend photographs his handwriting and mocks up a label. Grandpa adjusts his glasses and stares a long while."]],
        [["\"요즘 감성으로 확 바꿔요\"", "\"Go fully modern\""], 0, ["할아버지가 종이를 밀어 둔다. 손녀가 한숨을 쉰다.", "Grandpa pushes the paper away. The granddaughter sighs."]]]],
     [["다시 여는 날. 셔터에 새 상표가 붙었다. 할아버지가 시루떡을 쪄 놓고 말한다. \"단골 집에 돌려야지.\" 떡 접시가 스무 개다.", "Reopening day. The new label is on the shutter. Grandpa has steamed rice cake. \"Got to take some to the regulars.\" Twenty plates."],
       [[["병 이름표 순서대로 집집마다 돌린다", "Deliver in the order of the bottle labels"], 1, ["307호 할머니가 문을 열자마자 운다. \"닫는 줄 알았어.\" 떡 접시가 빈 병과 함께 돌아온다.", "The grandma in 307 tears up as she opens the door. \"I thought it was closing.\" The plate comes back with an empty bottle."]],

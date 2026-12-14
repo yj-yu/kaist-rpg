@@ -22,7 +22,7 @@
        [["기차표를 쓰레기통에 넣으려 한다", "Go to throw the ticket away"], 0, ["사장님이 손을 막는다. \"그것도 주인 거야.\"", "The owner stops your hand. \"That's theirs too.\""]]]],
     [["학교 동문 게시판에 글을 올려 보기로 한다. '가양동 세탁소에 삼 년 전 맡긴 면접 정장을 찾습니다.' 어떻게 써야 사람들이 읽어 줄까?", "You decide to post on the alumni board: 'Looking for the owner of an interview suit left at a Gayang-dong laundry three years ago.' How do you get people to read it?"],
       [[["기차표 뒷면 글씨 사진을 함께 올린다", "Include the photo of the ticket's message"], 1, ["하루 만에 댓글이 서른 개. '떨어져도 웃기, 이거 우리 과 선배 말버릇이에요!'", "Thirty comments in a day. 'Smile even if you fail, that was my senior's catchphrase!'"]],
-       [["friend", 1, ["친구가 동아리 단톡방마다 글을 퍼 나른다. 저녁에 모르는 번호로 문자가 온다. '그 정장, 제 것 같아요.'", "Your friend shares it in every club chat. That evening a text from an unknown number: 'I think that suit is mine.'"]]],
+       ["friend", 1, ["친구가 동아리 단톡방마다 글을 퍼 나른다. 저녁에 모르는 번호로 문자가 온다. '그 정장, 제 것 같아요.'", "Your friend shares it in every club chat. That evening a text from an unknown number: 'I think that suit is mine.'"]],
        [["이름 성만 적어 짧게 올린다", "Post just the surname, short"], 0, ["'김 씨 찾습니다.' 댓글이 '저요', '저도요'로 도배된다.", "'Looking for a Kim.' The comments flood with 'Me', 'Me too.'"]]]],
     [["세탁소에 들어온 사람은 작업복 차림의 청년이다. \"그날 면접 떨어지고 창피해서 못 찾으러 왔어요. 지금은 친구들이랑 작은 회사 해요.\" 정장을 보자 웃음이 터진다.", "In walks a young man in work clothes. \"I failed that interview and was too embarrassed to come back. Now I run a small company with friends.\" He bursts out laughing at the suit."],
       [[["기차표를 건네며 뒷면을 보여 준다", "Hand him the ticket, message side up"], 1, ["\"떨어져도 웃기. 제가 썼네요.\" 청년이 한참 웃다가 눈가를 훔친다. \"그래도 웃으면서 살았어요.\"", "\"Smile even if you fail. I wrote that.\" He laughs a long time, then wipes his eyes. \"I did keep smiling.\""]],
