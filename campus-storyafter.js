@@ -1,6 +1,6 @@
 /* campus-storyafter.js: 📬 그 뒤 소식. 끝낸 시내 이야기의 인물이 열흘쯤 뒤 짧은 소식을 보낸다(알림 한 번, 기록장 한 줄). 이야기가 끝나도 동네 사람들의 삶은 이어진다.
    - 이야기 모듈의 끝 이벤트(done)를 받으면 그날을 적어 두고, 10일 뒤 9~21시에 한 번 알림.
-   - 대상: 떡집(tramwork), 라디오(oldRadio), 엽서(postcards), 구두 부스(shoeBooth), 방앗간(oilMill), 탁구(pingClub), 집배원(lastRoute), 발표회(recital), 경비 아저씨(nightGuard), 연(kiteMaker), 첼로(cellist, 연주회에 갔을 때).
+   - 대상: 떡집(tramwork), 라디오(oldRadio), 엽서(postcards), 구두 부스(shoeBooth), 방앗간(oilMill), 세탁소(laundrySuit), 탁구(pingClub), 집배원(lastRoute), 발표회(recital), 경비 아저씨(nightGuard), 연(kiteMaker), 첼로(cellist, 연주회에 갔을 때).
    이벤트 storyAfter {id}
    API: KRPG.storyAfter = {due(), deliver(id), NEWS, state}  저장 "kaist.storyafter.v1"  끄기 ?storyafter=0, 시험 ?storyafterday=n(기다릴 날) */
 (() => {
@@ -11,6 +11,7 @@
   // [이벤트, 끝 판정, 이모지, 소식]
   const NEWS = {
     tramwork: ["tramwork", e => e?.done, "🍡", ["솔떡방 명순 사장님: \"가림막에 붙인 박스 안내판, 구청에서 사진 찍어 갔어요. 공사장 옆 가게 안내 본보기래요.\"", "Myeongsun from the rice cake shop: \"The district office photographed our cardboard sign. They're using it as an example for shops near construction.\""]],
+    laundrysuit: ["laundrySuit", e => e?.done, "👔", ["가양동 세탁소 사장님: \"정장 빌려 간 학생이 붙었대. 떨어져도 웃으랬더니 붙어서 웃더라.\"", "The Gayang laundry owner: \"The student who borrowed the suit got in. Told them to smile if they failed, they came back smiling anyway.\""]],
     oilmill: ["oilMill", e => e?.done, "🫙", ["송촌 방앗간 손녀: \"할아버지가 매일 출근해요. 은퇴하신 거 맞나 몰라. 학생 병, 비면 들고 와요.\"", "The Songchon mill's granddaughter: \"Grandpa still comes in every day. Not sure he really retired. Bring your bottle when it's empty.\""]],
     shoebooth: ["shoeBooth", e => e?.done, "👞", ["시청역 구두 수선 아저씨: \"새 부스에 손님이 두 배야. 구청 직원도 구두 고치러 왔어. 학생 운동화는 아직 멀쩡해?\"", "The City Hall shoe repairman: \"Twice the customers at the new booth. Even the district clerk came in. Your sneakers holding up?\""]],
     postcards: ["postcards", e => e?.done, "✉️", ["신성동 문방구 할머니: \"은지가 답장을 보냈대. 다음 달에 셋이 과학 공원 열차 탄다네. 학생 엽서는 부쳤어?\"", "The Sinseong-dong shop owner: \"Eunji wrote back. The three of them are riding the science park train next month. Did you mail your card yet?\""]],

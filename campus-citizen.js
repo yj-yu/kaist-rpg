@@ -28,6 +28,7 @@
     ["recital", !!K.recital?.state?.done, ["🎹 갈마동 서준과 원장 선생님: 서준이 잔치 마당 구석 낡은 피아노에 앉는다. \"사람 많아도 이제 괜찮아요.\"", "🎹 Seojun and his teacher from Galma-dong. Seojun sits at an old piano in the corner. \"Crowds are okay now.\""]],
     ["lastroute", !!K.lastRoute?.state?.done, ["📮 은퇴한 강 반장님: 빨간 오토바이 대신 자전거를 타고 왔다. \"이제 편지는 내가 쓰는 쪽이에요.\"", "📮 Retired carrier Kang arrives by bicycle instead of the red motorbike. \"Now I'm the one writing letters.\""]],
     ["pingclub", !!K.pingClub?.state?.done, ["🏓 송촌 옥순 할머니: 탁구 라켓 두 개를 들고 왔다. \"잔치 끝나고 한 판, 짝꿍.\"", "🏓 Oksun from Songchon brings two paddles. \"One game after the party, partner.\""]],
+    ["laundrysuit", !!K.laundrySuit?.state?.done, ["👔 가양동 세탁소 사장님: 창에 붙은 종이가 \"면접 정장 빌려 드립니다\"에서 \"두 벌\"로 바뀌었다.", "👔 The Gayang laundry owner: the sign in the window now says \"Interview suits to lend: two.\""]],
     ["oilmill", !!K.oilMill?.state?.done, ["🫙 송촌 방앗간 손녀: 참기름 병 두 개를 들고 왔다. \"할아버지가 잔치엔 꼭 우리 기름으로 전 부치래요.\"", "🫙 The Songchon mill's granddaughter brings two bottles of sesame oil. \"Grandpa says the party pancakes must be fried in our oil.\""]],
     ["shoebooth", !!K.shoeBooth?.state?.done, ["👞 시청역 구두 수선 아저씨: 새 부스 유리에 붙인 단골 신발 사진을 가리킨다. \"학생 운동화 자리도 비워 놨어.\"", "👞 The City Hall shoe repairman points to the regulars' shoe photos on his new booth. \"Saved a spot for your sneakers.\""]],
     ["postcards", !!K.postcards?.state?.done, ["✉️ 신성동 문방구 할머니와 민호 연구원: \"은지한테 답장이 왔어요! 잔치에 같이 오재요.\"", "✉️ The Sinseong-dong shop owner and researcher Minho: \"Eunji wrote back! She wants to come to the party too.\""]],
