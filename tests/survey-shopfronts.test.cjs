@@ -449,7 +449,7 @@ test("Eoeun projecting sign arms bridge the wall gap without covering the letter
     assert(Math.abs(Math.hypot(x-a,z-c)-.028)<1e-7);
 });
 
-test("delivery scooters keep both tyre contacts and fit the sidewalk width in both tiers",()=>{
+test("delivery scooters and street tables keep their contacts and detail budgets",()=>{
   const T=window.THREE;
   for(const tier of ["low","high"]){
     const K={tier,D:{poi:[]},districtStreetProps:{list:{boards:[]}}};
@@ -458,7 +458,7 @@ test("delivery scooters keep both tyre contacts and fit the sidewalk width in bo
     const props=context.window.KaistProps,build=props.build,geos=[];
     props.build=fn=>{const geo=build(fn);geos.push(geo);return geo;};
     vm.runInNewContext(fs.readFileSync(require.resolve("../district-shopfronts.js"),"utf8"),context);
-    const [bike]=geos;
+    const [bike,table]=geos;
     bike.computeBoundingBox();
     const {min,max}=bike.boundingBox,p=bike.attributes.position;
     assert(min.x>=-.31 && max.x<=.31 && min.z>=-.911 && max.z<=.911);
@@ -471,6 +471,24 @@ test("delivery scooters keep both tyre contacts and fit the sidewalk width in bo
       assert(contact);
     }
     for(const a of Object.values(bike.attributes))assert(a.array.every(Number.isFinite));
+    table.computeBoundingBox();
+    const q=table.attributes.position,box=table.boundingBox;
+    assert(box.min.x>=-.951&&box.max.x<=.951&&box.min.z>=-.951&&box.max.z<=.951);
+    assert(box.min.y>=-.026&&box.max.y<.93,{min:box.min.y,max:box.max.y});
+    assert.equal(q.count,tier==="low"?612:2952);
+    if(tier==="high"){
+      let apron=0,seatRim=0,footRing=0,bottles=0;
+      for(let i=0;i<q.count;i++){
+        const x=q.getX(i),y=q.getY(i),z=q.getZ(i),radial=Math.hypot(x,z);
+        if(y>.6&&y<.7&&(Math.abs(x)>.35||Math.abs(z)>.35))apron++;
+        if(y>.398&&y<.438&&radial>.55)seatRim++;
+        if(y>.03&&y<.06&&radial>.55)footRing++;
+        if(y>.72&&y<.89&&Math.abs(x)<.23&&Math.abs(z)<.2)bottles++;
+      }
+      assert(apron>100&&seatRim>200&&footRing>150&&bottles>100,
+        {apron,seatRim,footRing,bottles});
+      assert.equal(table.attributes.surfaceClass.count,q.count);
+    }
   }
 });
 
