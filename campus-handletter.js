@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    dumplingrun: ["🥟", ["기숙사 층마다 만두 들고 뛰던 밤, 마지막에 식은 만두 나눠 먹은 게 제일 맛있었어.", "That night running dumplings up every dorm floor, the cold ones we shared at the end tasted best."]],
     blocktown: ["🏗️", ["도서관에서 아이들이랑 블록 도시 세우던 날, 네가 제일 진지했던 거 알아?", "That day rebuilding the block town with the kids, did you know you were the most serious one there?"]],
     droptest: ["🔩", ["시험실에서 시편 깨질 때마다 같이 움찔하던 거, 나만 그런 줄 알았어.", "Flinching together every time a specimen cracked in the lab. I thought it was just me."]],
     gardenhose: ["🚿", ["텃밭에서 같이 호스 깔던 날, 물 튼 순간 네가 제일 크게 웃었어.", "That day laying hose in the garden, you laughed loudest when the water came on."]],
