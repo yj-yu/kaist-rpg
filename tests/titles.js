@@ -6,6 +6,8 @@ module.exports = async ({ browser, base, out }) => {
   await page.goto(base + "index.html?gfx=low", { waitUntil: "commit" });
   await page.waitForFunction(() => window.KRPG && KRPG.titles, null, { timeout: 90000 });
   await page.evaluate(() => { KRPG.closeCard(); document.querySelectorAll("dialog[open]").forEach(d => d.close()); });
+  const dup = await page.evaluate(() => { const ids = KRPG.titles.list().map(t => t.id), seen = new Set(), d = []; ids.forEach(i => { if (seen.has(i)) d.push(i); seen.add(i); }); return d; });
+  if (dup.length) throw Error("duplicate title ids " + dup.join(","));
   const r = await page.evaluate(() => {
     for (let i = 0; i < 10; i++) KRPG.emit("fishCatch", { id: "carp", size: 30 });
     KRPG.emit("askWay", { ok: false });

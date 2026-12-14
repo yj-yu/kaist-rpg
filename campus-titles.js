@@ -69,7 +69,7 @@
     ["hang1", "r", ["약속 장인", "Plans Keeper"], ["단짝과 시내 약속 5번 지키기", "Keep 5 city hangouts with close friends"], "hangout", 5],
     ["town1", "u", ["대전 이웃사촌", "Daejeon Neighbor"], ["동네 이웃 부탁 6개", "Help 6 Daejeon neighbors"], "townDone", 6],
     ["town2", "l", ["대전 반장님", "Daejeon Block Captain"], ["동네 이웃 열둘 모두 돕기", "Help all 12 Daejeon neighbors"], "townDone", 12],
-    ["bus1", "u", ["버스 위의 철학자", "Bus Philosopher"], ["버스에서 생긴 일 10번", "Live through 10 bus moments"], "busScene", 10],
+    ["busPhil", "u", ["버스 위의 철학자", "Bus Philosopher"], ["버스에서 생긴 일 10번", "Live through 10 bus moments"], "busScene", 10],
     ["rival1", "r", ["좋은 라이벌", "Worthy Rival"], ["한결에게 5번 이기기", "Beat Hangyeol 5 times"], "rivalWin", 5],
     ["rival2", "u", ["라이벌이자 친구", "Rival and Friend"], ["한결과 친구 되기", "Become friends with Hangyeol"], "rivalFriend", 1],
     ["bday1", "r", ["생일 요정", "Birthday Fairy"], ["특수 인물 생일 5번 축하", "Celebrate 5 birthdays"], "bday", 5],
@@ -355,8 +355,8 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
-    ["lineMaster", "u", ["라인 장인", "Line Master"], ["라인 밸런싱 실습 별 셋 두 번", "Three stars at the line balancing lab twice"], "linePerfect", 2],
-    ["cityBuddy", "u", ["든든한 도우미", "Dependable Buddy"], ["아마라와 여섯 볼일 다 마치기", "Finish all six errands with Amara"], "buddyDone", 1],
+    ["lineBalancer", "u", ["라인 장인", "Line Master"], ["라인 밸런싱 실습 별 셋 두 번", "Three stars at the line balancing lab twice"], "linePerfect", 2],
+    ["cityBuddy", "u", ["든든한 도우미", "Dependable Buddy"], ["아마라와 여섯 볼일 다 마치기", "Finish all six errands with Amara"], "langBuddyDone", 1],
     ["ringSpotter", "u", ["고리 사냥꾼", "Ring Spotter"], ["천문 동아리 관측 별 셋 두 번", "Three stars at the astronomy club twice"], "scopePerfect", 2],
     ["marketRunner", "u", ["시장 해결사", "Market Fixer"], ["경로당 점심 장보기 별 셋 두 번", "Three stars on the senior center shopping twice"], "marketPerfect", 2],
     ["faultFinder", "u", ["고장 탐정", "Fault Finder"], ["칩 검사 알바에서 셋 다 짚기 두 번", "Diagnose all three chips twice"], "chipPerfect", 2],
@@ -477,13 +477,13 @@
     ["gat1", "u", ["모임 주최자", "The Host"], ["친구 모임 5번 열기", "Host 5 gatherings"], "gathering", 5],
     ["gat2", "r", ["인맥의 다리", "Social Bridge"], ["모임에서 서로 처음 만난 친구 10쌍", "Introduce 10 pairs of friends at gatherings"], "gatherPairs", 10],
     ["men1", "r", ["든든한 선배", "Reliable Senior"], ["새내기 하람 멘토링 끝까지", "Finish mentoring Haram"], "menteeEnd", 1],
-    ["esc1", "u", ["산책 메이트", "Walking Buddy"], ["친구와 같이 걷기 5번", "Walk with friends 5 times"], "escort", 5],
+    ["walkMate", "u", ["산책 메이트", "Walking Buddy"], ["친구와 같이 걷기 5번", "Walk with friends 5 times"], "escort", 5],
     ["esc2", "r", ["캠퍼스 산책왕", "Campus Stroll Champion"], ["친구와 함께 3km 걷기", "Walk 3km with friends"], "escortM", 3000],
     ["cf1", "u", ["대전 축제 순례자", "Daejeon Fest Pilgrim"], ["동네 주말 축제 6곳 도장", "Stamp 6 neighborhood festivals"], "cityFest", 6],
     ["fs1", "u", ["마음을 듣는 사람", "The One They Confide In"], ["절친 이야기 3번 듣기", "Hear 3 best friend stories"], "friendStory", 3],
     ["spat1", "u", ["캠퍼스 중재자", "Campus Mediator"], ["다툼을 공평하게 3번 풀기", "Settle 3 fights fairly"], "spatFair", 3],
     ["tf2", "u", ["다리 놓는 사람", "Bridge Builder"], ["동네 이웃에게 캠퍼스 친구 5명 소개", "Introduce 5 campus friends to neighbors"], "townIntro", 5],
-    ["room1", "u", ["한 방 식구", "Roomies"], ["룸메이트 이야기 끝까지", "Finish your roommate's story"], "roomEnd", 1],
+    ["roomies", "u", ["한 방 식구", "Roomies"], ["룸메이트 이야기 끝까지", "Finish your roommate's story"], "roomEnd", 1],
     ["club1", "u", ["동아리 사람", "Club Regular"], ["동아리 모임 8번", "Attend 8 club meetings"], "clubMeet", 8],
     ["club2", "u", ["회장님", "Club President"], ["동아리 회장 되기", "Become a club president"], "clubPres", 1],
     ["exm1", "u", ["시험 생존자", "Exam Survivor"], ["중간, 기말고사 4번 보기", "Sit 4 midterms or finals"], "examReal", 4],
@@ -797,7 +797,7 @@
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
     K.on("lineBalance", e => { if (e?.stars === 3) bump("linePerfect"); });
-    K.on("langBuddy", e => { if (e?.done) bump("buddyDone"); });
+    K.on("langBuddy", e => { if (e?.done) bump("langBuddyDone"); });
     K.on("scopeBuild", e => { if (e?.stars === 3) bump("scopePerfect"); });
     K.on("marketLunch", e => { if (e?.stars === 3) bump("marketPerfect"); });
     K.on("chipTest", e => { if (e?.right === 3) bump("chipPerfect"); });
