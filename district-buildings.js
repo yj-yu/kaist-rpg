@@ -674,7 +674,7 @@ window.KaistDistrictBuildings = function(K) {
         }
         face(lo,hi,y0,threshold,.09,skin.stone,"#b9b7af",Math.max(1,width/2));
       }
-      function framedWindow(lo,hi,sill,head,kind,panes,tint){
+      function framedWindow(lo,hi,sill,head,kind,panes,tint,deep=false){
         const width=hi-lo,height=head-sill;
         if(width<.12 || height<.12)return;
         const rim=Math.min(.065,width*.06,height*.07);
@@ -688,6 +688,18 @@ window.KaistDistrictBuildings = function(K) {
           }
         }
         quad(bucket,at(lo-.06,sill,.08),at(hi+.06,sill,.08),at(hi+.06,sill-.035,.19),at(lo-.06,sill-.035,.19),skin.stone,"#d5d1c3");
+        if(deep && K.tier!=="low"){
+          // The opening and pane count are surveyed. Reveal depth and sill
+          // end thickness are conservative estimates for close-range views.
+          for(const x of [lo-rim,hi+rim])quad(bucket,at(x,sill-rim,.045),
+            at(x,head+rim,.045),at(x,head+rim,.135),at(x,sill-rim,.135),
+            faces.plain,"#918f87");
+          quad(bucket,at(lo-rim,head+rim,.045),at(hi+rim,head+rim,.045),
+            at(hi+rim,head+rim,.135),at(lo-rim,head+rim,.135),faces.plain,"#918f87");
+          for(const x of [lo-.06,hi+.06])quad(bucket,at(x,sill,.08),
+            at(x,sill-.035,.19),at(x,sill-.075,.19),at(x,sill-.04,.08),
+            skin.stone,"#bbb8ae");
+        }
       }
       if(annyeong && front){
         // The plaza-facing wall has a projecting glazed middle bay above the recessed entrance.
@@ -788,7 +800,8 @@ window.KaistDistrictBuildings = function(K) {
         });
         for(const [lo,hi,y0,y1,panes] of survey.openings||[]){
           const width=len*(hi-lo)/100,middle=len*(1-(lo+hi)/200),sill=level(y0),cap=level(y1);
-          framedWindow(middle-width/2,middle+width/2,sill,cap,style==="shop" && !survey.ac?room.blinds:room.curtains,panes,paneTint);
+          framedWindow(middle-width/2,middle+width/2,sill,cap,
+            style==="shop" && !survey.ac?room.blinds:room.curtains,panes,paneTint,true);
         }
         for(const [lo,hi,col,topPct=100] of survey.piers||[])along(lo,hi,ground,level(topPct),.085,faces.cladding,col);
         if(survey.trimScan){
