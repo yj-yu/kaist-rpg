@@ -93,9 +93,16 @@ module.exports = async ({browser,base,out}) => {
       for(let x=wall.box[0]-2;x<interior[0];x+=.1){
         if(!P.blocked(x,z) && K.buildingAt(x+.1,z,true)?.b.osm===1524295087 && P.enterCity(x-.5,z)){
           P.cam.yaw=-Math.PI/2;key('keydown');
-          for(let i=0;i<60;i++)frame();
+          let nearest=Infinity;
+          for(let i=0;i<60;i++){
+            frame();
+            nearest=Math.min(nearest,K.distToBuilding(wall,P.pos.x,P.pos.z));
+          }
           key('keyup');frame();
-          walkedWall={travel:P.pos.x-(x-.5),wallGap:x+.05-P.pos.x,blocked:P.blocked(P.pos.x,P.pos.z)};break;
+          // The avatar slides along the sloping facade. Its original X intercept
+          // ceases to represent the wall after the first tangential motion.
+          walkedWall={travel:P.pos.x-(x-.5),wallGap:K.distToBuilding(wall,P.pos.x,P.pos.z),
+            nearest,blocked:P.blocked(P.pos.x,P.pos.z)};break;
         }
       }
       const room=K.interiors.entries.find(e=>e.id==='admin');
@@ -120,7 +127,8 @@ module.exports = async ({browser,base,out}) => {
     assert(result.high.clearance<.2 && result.high.travel>100);
     assert.equal(result.waterBlocked,true);
     assert.deepEqual(result.footprint,{streamHit:false,legacyHit:true,blocked:true,spawnRejected:true});
-    assert(result.walkedWall && result.walkedWall.travel>.2 && Math.abs(result.walkedWall.wallGap)<.2 && !result.walkedWall.blocked);
+    assert(result.walkedWall && result.walkedWall.travel>.2 && !result.walkedWall.blocked);
+    assert(result.walkedWall.nearest>=.247 && Math.abs(result.walkedWall.wallGap-.248)<.008);
     assert(result.lobby.open && result.lobby.floorGap<.02 && result.lobby.jamb && result.lobby.blocked,JSON.stringify(result.lobby));
     assert.deepEqual(errors,[]);
   } finally {await page.close();}

@@ -194,12 +194,16 @@
       // Make the horizontal water plane the reflected camera's near plane.
       plane.set(up, -stage - 0.015).applyMatrix4(mirror.matrixWorldInverse);
       clip.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
-      corner.set(Math.sign(clip.x), Math.sign(clip.y), 1, 1).applyMatrix4(camera.projectionMatrixInverse);
-      clip.multiplyScalar(2 / clip.dot(corner));
+      const reversed=!!camera.reversedDepth;
+      // r187 otherwise regenerates the perspective matrix during the first
+      // material upload, overwriting the water-plane clip row below.
+      mirror._reversedDepth=reversed;
+      corner.set(Math.sign(clip.x), Math.sign(clip.y), reversed?0:1, 1).applyMatrix4(camera.projectionMatrixInverse);
+      clip.multiplyScalar((reversed?-1:2) / clip.dot(corner));
       const e = mirror.projectionMatrix.elements;
       e[2] = clip.x;
       e[6] = clip.y;
-      e[10] = clip.z + 1;
+      e[10] = clip.z + (reversed?-1:1);
       e[14] = clip.w;
       mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert();
       const previous = renderer.getRenderTarget(),
@@ -225,6 +229,7 @@
       uniforms: {
         ...T.UniformsUtils.clone(T.UniformsLib.fog),
         time,
+        traceWater:K.citySurfaces?.probeSource?.uniforms.djTrace || {value:0},
         reflectionMap: { value: null },
         mirrorView: { value: new T.Matrix4() },
         hasReflection: { value: 0 }
@@ -240,7 +245,7 @@
         }`,
       fragmentShader: `
         #include <fog_pars_fragment>
-        uniform float time,hasReflection;
+        uniform float time,hasReflection,traceWater;
         uniform mat4 mirrorView;
         uniform sampler2D reflectionMap;
         varying vec3 shorePos;
@@ -281,6 +286,7 @@
           float sun=pow(max(0.,dot(reflect(-normalize(vec3(-.57,.75,.33)),n),view)),170.);
           vec3 color=mix(bed,reflection,.23+.39*grazing)+vec3(.78,.73,.57)*sun*.5;
           gl_FragColor=vec4(color,1.);
+          if(traceWater>.5)gl_FragColor.a=hasReflection>.5?.76:.40;
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
           #include <fog_fragment>

@@ -37,6 +37,24 @@ module.exports=async({browser,base})=>{
       interact();
       for(let i=0;i<600 && V.active!==car;i++)frame();
       if(V.active!==car)throw Error("Station car did not board");
+      const wetness=K.weather.wet;
+      function stop(wet){
+        K.weather.wet=wet;
+        car.x=start[0];car.z=start[1];car.speed=10;
+        let peakPitch=0,mountError=0;
+        for(let i=0;i<120 && car.speed;i++){
+          V.drive(1/60,0,0,true);
+          peakPitch=Math.max(peakPitch,Math.abs(car.bodyPitch));
+          for(const {wheel,mount} of car.suspension){
+            mountError=Math.max(mountError,Math.abs(wheel.position.length()-mount.length()));
+          }
+        }
+        return {distance:Math.hypot(car.x-start[0],car.z-start[1]),speed:car.speed,peakPitch,mountError};
+      }
+      const dry=stop(0),wet=stop(1);
+      K.weather.wet=wetness;
+      car.x=start[0];car.z=start[1];car.bodyPitch=0;
+      V.drive(0,0,0,false);
       const startTile=city.stream.manifest.regions.flatMap(r=>r.chunks).find(c=>start[0]>=c.bounds[0] && start[0]<c.bounds[2] && start[1]>=c.bounds[1] && start[1]<c.bounds[3]);
       // Follow the two actual centreline vertices with only the normal driving keys.
       const missed=[];let steer=0,peak=0,maxGroundError=0;
@@ -95,11 +113,14 @@ module.exports=async({browser,base})=>{
         }
       }
       dispatchEvent(new Event("pagehide"));
-      return {prompt,overlapping,missed,peak,maxGroundError,distance,crossedTile,movingExitBlocked,boundary,
+      return {prompt,overlapping,dry,wet,missed,peak,maxGroundError,distance,crossedTile,movingExitBlocked,boundary,
         noLanding,exited,exitError,legacyHeightError,offroad,corner,savePreserved:initialSave===localStorage.getItem("kaist.pos")};
     });
     console.log("Station drive",result);
     assert.match(result.prompt,/아반떼|Avante/i);assert(!result.overlapping);
+    assert.equal(result.dry.speed,0);assert.equal(result.wet.speed,0);
+    assert(result.dry.distance>3 && result.wet.distance>1.30*result.dry.distance);
+    assert(result.dry.peakPitch>.01 && result.dry.peakPitch<.03 && result.dry.mountError<1e-6);
     assert(result.missed.every(d=>d<2.5));assert(result.crossedTile && result.distance>275 && result.peak>10);
     assert(result.maxGroundError<.12 && result.legacyHeightError>2);
     assert(result.movingExitBlocked && result.noLanding && result.exited && result.exitError<.05 && result.savePreserved);

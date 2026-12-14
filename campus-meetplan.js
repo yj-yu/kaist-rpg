@@ -31,7 +31,9 @@
     const wd = () => K.clock?.calendar?.weekday ?? (d() % 7);
     const home = id => K.friendHome?.(id) || K.homeDinner?.home?.(id) || PLACES[mix("mh" + id) % PLACES.length];
     const pl = id => (K.transit?.places?.() || []).find(p => p.id === id);
-    setTimeout(() => { try { K.transit?.load?.()?.catch?.(() => null); } catch (e) {} }, 4000);
+    // 캠퍼스 첫 화면에서는 시내 자료를 받지 않는다. 약속이 생기거나 저장된 약속을 이어갈 때만 필요하다.
+    const loadPlaces = () => K.transit?.load?.()?.catch(() => null);
+    if (S.cur) queueMicrotask(loadPlaces);
     function travel(id, place) {
       const a = pl(home(id)), b = pl(place); if (!a || !b) return 20 + mix(id + place) % 30;
       return a === b ? 10 : Math.round(10 + Math.hypot(a.x - b.x, a.z - b.z) / 250);
@@ -42,6 +44,7 @@
     function ask() {
       const fs = friends();
       if (S.cur || fs.length < 3 || (!ANY && d() - S.last < 4) || (!ANY && (wd() === 0 || wd() === 6))) return null;
+      loadPlaces();
       const pick = fs.slice().sort((a, b) => mix(d() + a) - mix(d() + b)).slice(0, 3);
       const sat = d() + ((6 - wd() + 7) % 7 || 7);
       let seed = d() * 7, c;

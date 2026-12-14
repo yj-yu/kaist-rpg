@@ -380,8 +380,8 @@
       if (tx.a < 0.5) discard;
     } else {
       float a = tx.a;
-      vec3 c = a > 0.83 ? tx.rgb * vColor : a > 0.5 ? tx.rgb * signC : tx.rgb;
-      if (pier > 0.5) { c = vColor * 0.86; a = 1.0; }
+      vec3 c = a > 0.83 ? tx.rgb * vColor.rgb : a > 0.5 ? tx.rgb * signC : tx.rgb;
+      if (pier > 0.5) { c = vColor.rgb * 0.86; a = 1.0; }
       // 빗물 자국과 밑동 때: 벽 칸에만 살짝(창 아래 세로 줄, 1층 아래쪽)
       if (a > 0.83) {
         float col = floor(fuv.x * 5.0) + vFacInfo.z * 3.1;
@@ -412,8 +412,9 @@
     totalEmissiveRadiance += diffuseColor.rgb * vec3(0.55, 0.62, 0.7) * (0.08 + 0.35 * fr) * (1.0 - facadeNight)
       + vLitTint * fLit * facadeNight * 0.75;
   }`);
+      K.citySurfaces?.finish(shader,{stone:"(1.-fGlass)*(1.-step(2.5,fMode))*.80",glass:"fGlass",bay:"vFacUv"});
     };
-    mat.customProgramCacheKey = () => "daejeon-facade-v3";
+    mat.customProgramCacheKey = () => "daejeon-facade-v4";
     // 해 밝기에서 밤 정도를 그릴 때마다 읽는다(onFrame 고리를 따로 쓰지 않음).
     Object.defineProperty(night, "value", { get: () => { const s = K.sun ? K.sun.intensity : 1; return Math.max(0, 1 - Math.min(1, s / .78)); }, set() {} });
     const result = { material: mat, texture, night };

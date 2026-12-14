@@ -20,13 +20,14 @@
     K.D = D; K.hAt = hAt; K.bounds = D.bounds; K.BASE = terrain.base;
 
     /* 렌더러, 장면, 카메라 */
-    const renderer = new T.WebGLRenderer({ canvas, antialias: TIER !== "low", powerPreference: "high-performance" });
+    const renderer = new T.WebGLRenderer({ canvas, antialias: TIER !== "low", powerPreference: "high-performance",
+      reversedDepthBuffer:TIER==="high" && QS.get("depth")!=="standard" });
     const fullRatio=Math.min(devicePixelRatio || 1, TIER === "high" ? 2 : TIER === "mid" ? 1.5 : 1);
     renderer.setPixelRatio(fullRatio);
     renderer.setSize(innerWidth, innerHeight, false);
     renderer.outputColorSpace = T.SRGBColorSpace;
     renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-    renderer.shadowMap.enabled = TIER !== "low"; renderer.shadowMap.type = T.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = TIER !== "low"; renderer.shadowMap.type = T.PCFShadowMap;
     const scene = new T.Scene();
     const SKY = new T.Color("#bcd7ee");
     scene.background = SKY; scene.fog = new T.Fog(SKY, 250, MOBILE ? 900 : 1500);
@@ -48,6 +49,9 @@
     scene.add(sun, sun.target); K.sun = sun; K.hemi = hemi;
     const groundBase=hemi.groundColor.clone(),pavingBounce=new T.Color("#eee4dc");
     const skyBase=hemi.color.clone(),openSky=new T.Color("#f6f8ff");
+    K.citySurfaces=window.KaistCitySurfaces?.(K);
+    K.renderWorld?.dispose?.();
+    K.renderWorld=window.KaistOptics?.(K) || (view=>renderer.render(scene,view));
     K.followShadow = (x, z) => {
       // Paving and pale walls return diffuse skylight to the shaded side
       // of the street. Blend at the district boundary and leave night intact.
@@ -57,6 +61,18 @@
       hemi.color.copy(skyBase).lerp(openSky,fill);
       sun.position.set(x-180+155*fill,260,z+120+98*fill);
       sun.target.position.set(x,0,z);
+      if(K.citySurfaces){
+        // Follow the local grade even on the hills outside the campus DEM.
+        const grade=K.player?.pos.y??0;
+        sun.position.y+=grade;
+        sun.target.position.y=grade;
+        if(TIER!=="low"){
+          const daylight=T.MathUtils.smoothstep(sun.intensity,.3,1.9);
+          hemi.groundColor.lerp(pavingBounce,.40*daylight);
+          hemi.color.lerp(openSky,.14*daylight);
+        }
+        K.citySurfaces.update(x,z);
+      }
     };
 
     /* 지형 메시 */
@@ -221,7 +237,7 @@
           for (const fn of K.frameHooks) { try { fn(dt, end, wallDt, i === steps); } catch (e) { console.error(e); } }
         }
       }
-      renderer.render(scene, camera);
+      K.renderWorld(camera);
     }
     document.addEventListener("visibilitychange", () => { lastFrame=null;sampleTime=0;samples=0;fastWindows=0; });
     K.start = () => { lastFrame = performance.now(); requestAnimationFrame(frame); };

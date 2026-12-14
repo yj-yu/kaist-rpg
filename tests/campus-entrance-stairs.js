@@ -39,8 +39,10 @@ module.exports = async ({ browser, base }) => {
             P.cam.yaw = direction * Math.PI / 2;
             frame();
             const {x, y, z} = P.pos;
-            ray.set(new K.T.Vector3(x, 27.2, z), down);
+            // Keep the same 2.8 m search span around the feet. The fixed 27.2 m
+            // origin stopped above the current N20 landing at approximately 23.8 m.
             ray.far = 2.8;
+            ray.set(new K.T.Vector3(x, y + ray.far / 2, z), down);
             const hit = ray.intersectObjects(walls, false).find(h => {
               const col = h.object.geometry.attributes.color, j = h.face.a;
               return Math.abs(h.face.normal.y) > .999 && paints.some(p =>

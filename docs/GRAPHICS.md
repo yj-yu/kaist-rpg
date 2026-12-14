@@ -12,7 +12,8 @@
 ## 고리
 ```js
 KRPG.onBuilt(K => {          // 세계가 다 세워진 직후 한 번
-  K.scene, K.camera, K.renderer, K.sun, K.hemi   // three.js r160 객체(UMD, window.THREE)
+  K.scene, K.camera, K.renderer, K.sun, K.hemi   // Three.js r187, window.THREE
+  K.renderWorld    // 게임 화면과 사진의 공통 렌더 함수. K.renderWorld(K.camera)로 호출
   K.ground          // 지형 메시, K.groundCanvas/K.groundTexture 바닥 그림(캔버스)
   K.buildingMeshes  // { walls, roofs, facade } 캠퍼스 밖 건물의 벽과 지붕, 창문 재질
   K.buildingMeshes.campus // 교내 외벽, 인스턴스 창호, 간판 메시 목록

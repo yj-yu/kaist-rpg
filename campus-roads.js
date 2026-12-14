@@ -184,7 +184,7 @@
     return runs;
   }
 
-  function pavementMaterial(T, renderer, tier) {
+  function pavementMaterial(T, renderer, tier, citySurfaces) {
     // Seamless aggregate, with mipmaps for long, shallow views of the road.
     const size = 256,
       bytes = new Uint8Array(size * size * 4);
@@ -413,6 +413,12 @@
         #endif
       `
       );
+      // Keep lettering, tactile paving and road paint on their existing materials.
+      citySurfaces?.finish(s,{
+        road:"(surface<.5||abs(surface-4.)<.5||abs(surface-17.)<.5||(surface>20.5&&surface<22.5)||abs(surface-26.)<.5||(surface>34.5&&surface<36.5))?.66:0.",
+        stone:"((surface>.5&&surface<3.5)||(surface>26.5&&surface<34.5))?.72:0.",
+        water:true
+      });
     };
     return mat;
   }
@@ -420,7 +426,7 @@
   window.KaistCampusRoads = function (K, D) {
     const T = K.T,
       map = window.KaistRoadData,
-      material = pavementMaterial(T, K.renderer, K.tier),
+      material = pavementMaterial(T, K.renderer, K.tier, K.citySurfaces),
       colors = palette.map((c) => new T.Color(c));
     const districtMaterial = new material.constructor({
       vertexColors:true, side:T.DoubleSide, polygonOffset:true, polygonOffsetFactor:-1, polygonOffsetUnits:-2
@@ -1884,7 +1890,7 @@
         )
       );
       let coarseCount = b.index.length;
-      if (K.tier === "low") {
+      if (K.tier === "low" || window.KaistDrawRanges) {
         // Keep broad road surfaces first in the same index buffer. Subpixel paint and kerb
         // details can then be skipped on distant sectors without a second mesh or draw.
         const base = [], fine = [];
@@ -1900,7 +1906,8 @@
       const mesh = new T.Mesh(g, sector.startsWith("district-") ? districtMaterial : material);
       if (coarseCount < b.index.length) {
         mesh.onBeforeRender = (renderer,scene,camera) => {
-          const limit = Math.max(140,renderer.domElement.height*camera.projectionMatrix.elements[5]*.13);
+          const focal=renderer.domElement.height*camera.projectionMatrix.elements[5];
+          const limit = K.tier==="low" ? Math.max(140,focal*.13) : Math.max(700,focal*.50);
           if (g.boundingBox.distanceToPoint(camera.position)>limit) g.setDrawRange(0,coarseCount);
         };
         // Spatial queries outside the render pass still see the entire mapped surface.

@@ -117,7 +117,7 @@
 
     // 수목에 붙은 도로의 DEM 단면은 보도 폭 안에서 1 m 넘게 치솟기도 한다.
     // 거리뷰에서 평탄하게 보이는 두 직선 구간만 양쪽 도로 접속점의 지표로 잇는다.
-    function roadSection(start, end, halfWidth, feather = 14) {
+    function roadSection(start, end, halfWidth, feather = 14, maxGrade = Infinity) {
       const vx = end[0] - start[0],
         vz = end[1] - start[1],
         len = Math.hypot(vx, vz);
@@ -133,7 +133,7 @@
         offset(start, -halfWidth)
       ];
       const h = raw(...start),
-        slope = (raw(...end) - h) / len;
+        slope = clip((raw(...end) - h) / len, -maxGrade, maxGrade);
       grade(
         [ring],
         (x, z) => {
@@ -198,7 +198,9 @@
     }
 
     // 마당 남쪽 차량 진입로의 DEM 종단을 먼저 연결해, 계단 보정의 끝에 골이 생기지 않게 한다.
-    roadSection([-153.4, -22.8], [-149.34, -9.40], 2.8, 5);
+    // 계단참 쪽 격자가 뒤에서 다시 올라간다. 진입로의 기준 경사를 5% 이내로 두어
+    // 격자 사이에서 최종 경사가 10%를 넘던 구간을 옆 도로까지 완만히 잇는다.
+    roadSection([-153.4, -22.8], [-149.34, -9.40], 2.8, 5, .05);
     // 교육지원동 서쪽 부속동의 도로에서 네 단짜리 현관까지는 폭 7m의 한 마당이다.
     // 도로 접점의 높이를 유지하고 건물 쪽으로 1.7%만 올려, 넓은 첫 단을 지표가 덮지 않게 한다.
     const stairApron = [[-159.4,-24.9],[-156.8,-21.2],[-150.7,-25.4],[-153.3,-29.2]];

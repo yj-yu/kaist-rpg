@@ -209,6 +209,11 @@ window.KaistDistrictBuildings = function(K) {
   material.onBeforeRender=()=>{shopNight.value=1-Math.min(1,K.sun.intensity/.78);};
   material.onBeforeCompile=s=>{
     K.districtGlazing?.(s);
+    // A dedicated district reflection probe, when installed, owns this wall's glass.
+    if(!K.glazeDistrictWall)K.citySurfaces?.finish(s,{
+      stone:"streetMode==1. ? .27 : 0.",
+      glass:"(streetMode>1.5 && streetMode<3.5) ? .70 : 0."
+    });
     s.uniforms.streetAtlas={value:texture};s.uniforms.detailSheet={value:detailTexture};s.uniforms.detailLoaded=detailLoaded;s.uniforms.shopNight=shopNight;
     const varyings="varying vec2 streetUv;varying vec4 streetRect;varying float streetMode;varying float glassEdge;varying float streetLight;varying float streetWall;varying float photoSeed;\n";
     s.vertexShader="attribute float lampSpill;attribute float tileId;uniform float detailLoaded;"+varyings+s.vertexShader;
@@ -447,10 +452,12 @@ window.KaistDistrictBuildings = function(K) {
           const count=Math.max(1,Math.round(width/1.75));
           for(let k=1;k<count;k++){
             const pos=lo+width*k/count;
-            face(pos-.028,pos+.028,threshold,head,front,faces.plain,trimColor);
+            if(K.tier==="high")trim(pos-.028,pos+.028,threshold,head,front-.085,front,trimColor);
+            else face(pos-.028,pos+.028,threshold,head,front,faces.plain,trimColor);
           }
           const transom=head-Math.min(.45,height*.14);
-          face(lo,hi,transom-.025,transom+.025,front,faces.plain,trimColor);
+          if(K.tier==="high")trim(lo,hi,transom-.025,transom+.025,front-.07,front+.007,trimColor);
+          else face(lo,hi,transom-.025,transom+.025,front,faces.plain,trimColor);
           if(width>2){
             const door=lo+width/count*.78;
             face(door-.023,door+.023,threshold+.76,threshold+1.10,front+.05,faces.plain,"#d4d0c3");
@@ -465,15 +472,22 @@ window.KaistDistrictBuildings = function(K) {
         if(width<.12 || height<.12)return;
         const rim=Math.min(.065,width*.06,height*.07);
         face(lo-rim,hi+rim,sill-rim,head+rim,.065,faces.plain,"#a29f94");
+        // Recess the glass behind the outer trim, keeping the surveyed opening intact.
+        const relief=K.tier==="high" && width>1.2;
+        if(relief)returns(lo,hi,sill,head,.08,.16,"#827f77");
         face(lo,hi,sill,head,.08,kind,tint,Math.max(1,Math.round(panes/2)));
         if(width>1.25){
           const count=Math.max(2,Math.min(7,panes));
           for(let k=1;k<count;k++){
             const pos=lo+width*k/count;
-            face(pos-.021,pos+.021,sill,head,.115,faces.plain,"#c0c0b7");
+            if(relief)trim(pos-.024,pos+.024,sill,head,.081,.145,"#b3b4ae");
+            else face(pos-.021,pos+.021,sill,head,.115,faces.plain,"#c0c0b7");
           }
         }
-        quad(bucket,at(lo-.06,sill,.08),at(hi+.06,sill,.08),at(hi+.06,sill-.035,.19),at(lo-.06,sill-.035,.19),skin.stone,"#d5d1c3");
+        if(relief){
+          trim(lo-.055,hi+.055,sill-.071,sill,.068,.224,"#bebcb1");
+          trim(lo-.05,hi+.05,head,head+.055,.065,.165,"#9a9991");
+        }else quad(bucket,at(lo-.06,sill,.08),at(hi+.06,sill,.08),at(hi+.06,sill-.035,.19),at(lo-.06,sill-.035,.19),skin.stone,"#d5d1c3");
       }
       if(annyeong && front){
         // The plaza-facing wall has a projecting glazed middle bay above the recessed entrance.
@@ -657,6 +671,7 @@ window.KaistDistrictBuildings = function(K) {
           for(const x of [center-.3,center+.3])trim(x-.035,x+.035,y-.36,y-.28,.015,.34,"#838a87");
           returns(center-.42,center+.42,y-.28,y+.28,.055,.39,"#b7b6ae");
           face(center-.42,center+.42,y-.28,y+.28,.39,faces.condenser,"#e5e0d6");
+          K.citySurfaces?.details?.mount(b,"ac",at(center,y-.36,.016),tx,tz);
         }
         if(survey.rounded){
           const [lo,hi,col]=survey.rounded;
@@ -705,6 +720,10 @@ window.KaistDistrictBuildings = function(K) {
           const y=ground+height*f/floors;
           quad(bucket,at(0,y,.04),at(len,y,.04),at(len,y,.32),at(0,y,.32),faces.plain,"#e1e1d4");
           face(0,len,y-.13,y,.32,faces.plain,"#d3d5c9");
+          if(f<floors && f<=9 && K.citySurfaces?.details){
+            const span=len/bays;
+            for(let j=0;j<bays;j++)K.citySurfaces.details.mount(b,"rail",at(span*(j+.5),y,.018),tx,tz,span-.04);
+          }
         }
       }
       if(hanbit && end){

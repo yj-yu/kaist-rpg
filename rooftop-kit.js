@@ -207,6 +207,7 @@
         g.computeBoundingSphere();
         const mesh = new T.Mesh(g, mat);
         mesh.name = "rooftop-kit-" + k;
+        window.KaistDrawRanges?.(T,mesh);
         mesh.matrixAutoUpdate = false;
         mesh.castShadow = K.tier === "high"; mesh.receiveShadow = K.tier !== "low";
         group.add(mesh); triangles += tw.pos.length / 9;

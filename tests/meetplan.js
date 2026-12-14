@@ -4,12 +4,16 @@ module.exports = async ({ browser, base, out }) => {
   page.on("pageerror", e => errs.push(e.message));
   await page.addInitScript(() => { try { localStorage.setItem("kaist.worldLetter.v1", "1"); localStorage.removeItem("kaist.meetplan.v1"); } catch (_) {} });
   await page.goto(base + "index.html?gfx=low&daily=0&meetup=0&dropby=0&roommate=0&moving=0&invites=0&meetplanany=1", { waitUntil: "commit" });
-  await page.waitForFunction(() => window.KRPG && KRPG.meetPlan && KRPG.specials?.list?.().length > 5 && (KRPG.transit?.load?.(), KRPG.transit?.places?.()?.length), null, { timeout: 90000 });
-  const f = await page.evaluate(() => {
+  await page.waitForFunction(() => window.KRPG && KRPG.meetPlan && KRPG.specials?.list?.().length > 5 && KRPG.transit, null, { timeout: 90000 });
+  await page.evaluate(() => {
     KRPG.closeCard?.(); document.querySelectorAll("dialog[open]").forEach(d => d.close());
     const ids = KRPG.specials.list().slice(4, 7).map(s => s.id);
     for (const id of ids) { KRPG.specials.state.met[id] = 1; while (KRPG.bonds.level(id) < 1) KRPG.bonds.add(id, 3, "t"); }
-    const c = KRPG.meetPlan.ask() || KRPG.meetPlan.state.cur;
+    KRPG.meetPlan.ask();
+  });
+  await page.waitForFunction(() => KRPG.meetPlan.state.cur && KRPG.transit.places()?.length, null, {timeout:15000});
+  const f = await page.evaluate(() => {
+    const c = KRPG.meetPlan.state.cur;
     const free = KRPG.meetPlan.free(), best = c.places.slice().sort((a, b) => KRPG.meetPlan.worst(a) - KRPG.meetPlan.worst(b))[0];
     const s0 = Object.fromEntries(c.ids.map(id => [id, KRPG.bonds.score(id)]));
     KRPG.meetPlan.open();

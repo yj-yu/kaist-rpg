@@ -123,7 +123,8 @@
       shader.uniforms.lifeTime = clockRef;
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nattribute float tintMask;\nattribute float legSide;\nattribute float walkPhase;\nuniform float lifeTime;")
-        .replace("#include <color_vertex>", `vColor.xyz = color.xyz;
+        .replace("#include <color_vertex>", `#include <color_vertex>
+          vColor.xyz = color.xyz;
 #ifdef USE_INSTANCING_COLOR
   vColor.xyz *= mix(vec3(1.0), instanceColor.xyz, tintMask);
 #endif`)

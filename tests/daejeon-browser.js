@@ -75,7 +75,10 @@ module.exports = async ({browser, base, out}) => {
       assert.ok(result.tiles >= 9 && result.buildings > 50 && result.roads > 30, JSON.stringify(result));
       assert.ok(result.collision && result.sourceRoad && result.accessibleRoad, JSON.stringify(result));
       assert.ok(result.ground && Number.isFinite(result.height) && result.player.every(Number.isFinite), JSON.stringify(result));
-      await page.screenshot({path:`${out}/${name}.png`});
+      // A full SwiftShader readback can queue behind city tile draws. Allow the
+      // same capture budget as startup, without changing any gameplay deadlines.
+      const capture = path => page.screenshot({path,timeout:90000});
+      await capture(`${out}/${name}.png`);
       if (cityIndex.storefronts) {
         const front = await page.evaluate(() => {
           const K = window.__g, P = K.player;
@@ -106,7 +109,7 @@ module.exports = async ({browser, base, out}) => {
           return mesh?.visible && mesh.userData.names.includes(name) &&
             (!hasFont || [...document.fonts].some(f => f.family==="DaejeonSigns" && f.status==="loaded"));
         }, {name:front.name,hasFont:!!cityIndex.storefronts.font}, {timeout:40000});
-        await page.screenshot({path:`${out}/${name}-storefront.png`});
+        await capture(`${out}/${name}-storefront.png`);
         testedNewFootprint ||= !!front.supplemental;
         console.log(name,"storefront",JSON.stringify({name:front.name,supplemental:front.supplemental}));
         await page.evaluate(before => {

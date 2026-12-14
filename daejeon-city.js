@@ -238,6 +238,7 @@
             sh.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
             float nearG=1.-smoothstep(60.,240.,length(vViewPosition));
             diffuseColor.rgb*=.88+.2*dgn(vGroundW*.07)+.1*dgn(vGroundW*.45)*nearG+.06*(dgn(vGroundW*3.1)-.5)*nearG;`);
+          K.citySurfaces?.finish(sh,{stone:"(1.-smoothstep(.01,.06,vColor.g-vColor.r))*.7",contact:true});
         };
       }
       const mesh = new T.Mesh(geo, ground.material);
@@ -378,6 +379,7 @@
         const spill = current?.spill ?? minimapSpill(tx,tz,buildings.buildings);
         const tile = {tx,tz,data,detail,mesh,buildings,roads,storefronts:boards,mini:current?.mini,spill,layerData,extras:{}};
         for (const layer of layers) {
+          if (!layer.build) continue; // e.g. place signs only have a per-frame update
           await breathe();
           try {
             const built = layer.build({K,T,tile,tx,tz,data,detail,hAt,roads,buildings,extra:layerData[layer.name],
@@ -390,6 +392,7 @@
         // 옛 타일(상세가 아니던 것)은 새 타일이 다 지어질 때까지 보이게 둔다.
         if (active.has(name)) dispose(active.get(name));
         active.set(name,tile);
+        if(detail)K.citySurfaces?.invalidate();
         if (!current) invalidateSpill(spill);
         failures.delete(name);
         group.add(mesh);
@@ -498,6 +501,7 @@
       const keep = new Set(wanted.map(tile => tile.key));
       for (const [name,tile] of active) if (!keep.has(name) && !preloading.has(name)) {
         dispose(tile);
+        if(tile.detail)K.citySurfaces?.invalidate();
         active.delete(name);
         invalidateSpill(tile.spill);
       }

@@ -202,7 +202,7 @@
     name: "호텔스카이파크 대전1호점", en: "Hotel Skypark Daejeon 1", at: [36.424779, 127.398152], minHeight: 6, floors: 11, height: 40,
     build(c) {
       const r = fitRect(c.p), f = c.frame(r.cx, r.cz, r.a), W = r.w / 2, D = r.d / 2;
-      const cream = 0xe4ddcf, fin = 0xf1ece2, glass = 0x7193c0, dark = 0x67635f, darkGlass = 0x4a5763, roof = 0x8f918e;
+      const cream = 0xe4ddcf, finColor = 0xf1ece2, glass = 0x7193c0, dark = 0x67635f, darkGlass = 0x4a5763, roof = 0x8f918e;
       // 호텔 탑은 서쪽 절반, 북쪽 쪽에 붙는다.
       const cu = Math.cos(r.a), su = Math.sin(r.a);
       const westU = cu > 0 ? -1 : 1;            // +u가 동쪽이면 서쪽은 -u
@@ -225,7 +225,7 @@
         f.grid(s.side, s.plane, s.s0, s.s1, lobby, top - .3, cols, rows, .8, .84, .04, glass);
         for (let i = 0; i <= cols; i++) {
           const x = s.s0 + span * i / cols;
-          fin(f, s.side, s.plane, x - .24, x + .24, lobby - .3, top + 2.2, .55, fin);
+          fin(f, s.side, s.plane, x - .24, x + .24, lobby - .3, top + 2.2, .55, finColor);
         }
         f.panel(s.side, s.plane, s.s0, s.s1, lobby - .5, lobby, .3, cream);
       }

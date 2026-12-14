@@ -58,6 +58,7 @@
       detail: new T.SphereGeometry(1,12,8)
     };
     for(const g of Object.values(shapes)){if(!g.getAttribute("color")){const col=new Float32Array(g.getAttribute("position").count*3).fill(1);g.setAttribute("color",new T.BufferAttribute(col,3));}}
+    shapes.shoe.computeBoundingBox();
     const hp=shapes.hair.getAttribute("position");
     for(let i=0;i<hp.count;i++){const z=hp.getZ(i),y=hp.getY(i);if(z>.025&&y<.045)hp.setY(i,y+(.045-y)*Math.min(1,(z-.025)/.075));}
     hp.needsUpdate=true;shapes.hair.computeVertexNormals();shapes.hair.computeBoundingSphere();
@@ -74,12 +75,14 @@
       const body = part("body", jacket); body.position.y = 1.0; body.scale.set(1, 1.18, 1);
       const head = part("head", "#f1c9a5"); head.position.y = 1.65; head.scale.set(1,1,1);
       const hair = part("hair", "#1d1d22"); hair.position.y = 1.69; hair.scale.set(1,1,1);
-      const legL = new T.Group(); legL.position.set(-.115, .36, 0);
+      const legL = new T.Group();
       const hip = new T.Group(); hip.name = "hip"; hip.position.y = .39;
       const thigh = part("legSegment", "#2b3240"); thigh.position.y = -.175;
       const knee = new T.Group(); knee.name = "knee"; knee.position.y = -.35;
-      const shin=thigh.clone(); shin.scale.set(.86,1,.86); knee.add(shin);
+      // Keep the tapered shin inside the shoe and put the actual sole on the walk surface.
+      const shin=thigh.clone(); shin.scale.set(.86,.90,.86); knee.add(shin);
       const shoe=part("shoe","#26292e");shoe.position.set(0,-.35,.035);knee.add(shoe);
+      legL.position.set(-.115, -(hip.position.y + knee.position.y + shoe.position.y + shapes.shoe.boundingBox.min.y), 0);
       hip.add(thigh, knee); legL.add(hip);
       const legR = legL.clone(); legR.position.x = .115;
       const bag = part("bag", "#e8e3d5"); bag.position.set(0, 1.08, -.23);
@@ -152,6 +155,9 @@
     const start = K.buildings.find(B => B.b.d === "E14") || K.buildings.find(B => B.b.in) || { c: [0, 0] };
     const P = K.player = { pos: new T.Vector3(start.c[0], 0, start.c[1] + 40), yaw: Math.PI, speed: 0, run: false, mesh: null, cam: { yaw: 0, pitch: .32, dist: 14 } };
     const minChaseDistance = 4, chaseNear = camera.near;
+    const motion=window.KaistMotion, stride=P.stride=motion.stride();
+    const useSway=new URLSearchParams(location.search).get("bob")!=="off";
+    const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
     let eyeLevel = false, eyePitch = 0, lobbyEye = 0;
     const chasePosition=new T.Vector3(),chaseRotation=new T.Quaternion();
     // Reuse static campus footprints when orbiting or walking within a 20 m grid cell.
@@ -581,6 +587,7 @@
     cv.addEventListener("touchend", endTouch, { passive: true });
     cv.addEventListener("touchcancel", endTouch, { passive: true });
     function clearInput() {
+      K.player?.stride?.reset();
       // Cancel a queued takeoff, but let a jump already in the air land normally.
       if (jumpHeight === 0 && jumpVelocity > 0) jumpVelocity = 0;
       for (const code of Object.keys(keys)) delete keys[code];
@@ -649,21 +656,28 @@
     const footBlocked = (x,z) => blocked(x,z,!!K.waterbirds?.possessed,P.pos.y-jumpHeight) ||
       (cityOrigin && K.vehicles.cityOccupiedAt?.(x,z)) ||
       ((!cityOrigin || inLegacyTerrain(x,z)) && K.vehicles.occupiedAt(x,z));
+    const wallAt=(x,z)=>(cityOrigin && K.cityWalk?.stream?.buildingAt?.(x,z)) || K.buildingAt(x,z,true);
     function walk(input, seconds) {
       const length = Math.hypot(input.x, input.z);
-      if (length <= .05 || seconds <= 0) return;
+      if (seconds <= 0 || (!eyeLevel && length <= .05)) return;
       const c = Math.cos(P.cam.yaw), s = Math.sin(P.cam.yaw);
-      const dx = (input.x * c + input.z * s) / Math.max(1, length);
-      const dz = (-input.x * s + input.z * c) / Math.max(1, length);
-      // Walking stays just below a charging duck (7.6 m/s).
-      const speed = (K.waterbirds?.possessed ? (openWater(P.pos.x,P.pos.z) ? 3.5 : input.run ? 7 : 4) : input.run ? 14 : 7.5) * (K.speedMul || 1);
+      const norm=length>.05 ? 1/Math.max(1,length) : 0;
+      const dx = (input.x * c + input.z * s) * norm;
+      const dz = (-input.x * s + input.z * c) * norm;
+      // Tokyo walking pace at eye level. Preserve normal RPG traversal speeds.
+      const speed = (K.waterbirds?.possessed ? (openWater(P.pos.x,P.pos.z) ? 3.5 : input.run ? 7 : 4) :
+        eyeLevel ? (input.run ? 3.12 : 1.69) : input.run ? 14 : 7.5) * (K.speedMul || 1);
+      const [mx,mz]=eyeLevel ? stride.advance(dx*speed,dz*speed,seconds) : [dx*speed*seconds,dz*speed*seconds];
+      const travel=Math.hypot(mx,mz);
+      if(travel<1e-8)return;
       const oldX = P.pos.x, oldZ = P.pos.z;
       const campusWalk=!cityOrigin || inLegacyTerrain(oldX,oldZ);
       const entry=campusWalk && K.interiors.nearRoom(oldX,oldZ);
-      const steps=(entry || cityOrigin) ? Math.max(1,Math.ceil(speed*seconds/.13)) : 1;
-      const travel=speed*seconds/steps;
+      const steps=Math.max(1,Math.ceil(travel/.12));
       for(let i=0;i<steps;i++) {
-        const x=P.pos.x,z=P.pos.z,nx=x+dx*travel,nz=z+dz*travel;
+        const x=P.pos.x,z=P.pos.z;
+        const [nx,nz]=entry || K.waterbirds?.possessed ? [x+mx/steps,z+mz/steps]
+          : motion.slide(x,z,mx/steps,mz/steps,wallAt);
         if(entry && !K.waterbirds?.possessed)K.interiors.push(entry,x,z,nx,nz,seconds/steps);
         const free=(a,b)=>!footBlocked(a,b) && (!campusWalk || !K.propBlocksStep?.(x,z,a,b)) &&
           (!entry || !K.interiors.blockedMove(entry,x,z,a,b));
@@ -671,7 +685,7 @@
         else if(nx!==x && free(nx,z))P.pos.x=nx;
         else if(nz!==z && free(x,nz))P.pos.z=nz;
       }
-      const angle = Math.atan2(dx, dz) - P.yaw;
+      const angle = Math.atan2(mx, mz) - P.yaw;
       P.yaw += Math.atan2(Math.sin(angle), Math.cos(angle)) * Math.min(1, seconds * 12);
       const distance = Math.hypot(P.pos.x - oldX, P.pos.z - oldZ);
       if(distance>1e-6)pendingIndoorRestore=pendingCityRestore=null;
@@ -691,13 +705,13 @@
       if (used) changes.splice(0, used);
       walk(footInput, (end - from) * secondsPerMs);
     }
-    // Movement tests the player's centre. Give the eye and its near plane clearance even when
+    // Give the eye and its near plane clearance even when
     // the player stops directly against a door or in a concave corner of a pedestrian footprint.
-    const eyeRadius = .32;
+    const eyeRadius = .43;
     const eyeProbes = Array.from({length:8}, (_,i) => [Math.cos(i*Math.PI/4), Math.sin(i*Math.PI/4)]);
     const eyeObstructed=(x,z)=>(cityOrigin && streamBlocked(x,z)) || K.buildingAt(x,z,true) ||
       ((!cityOrigin || inLegacyTerrain(x,z)) && K.interiors.doorAt(x,z,0));
-    function placeEye() {
+    function placeEye(dt) {
       const {x,y,z} = P.pos;
       let shiftX = 0, shiftZ = 0;
       for (const [dx,dz] of eyeProbes) {
@@ -714,7 +728,13 @@
       const cx = x+shiftX*scale, cz = z+shiftZ*scale;
       camera.position.set(x,y+1.62,z);
       if ((shiftX || shiftZ) && !eyeObstructed(cx,cz)) { camera.position.x = cx; camera.position.z = cz; }
-      camera.rotation.set(eyePitch,P.cam.yaw,0,"YXZ");
+      const pose=eyeLevel && useSway && !reduceMotion.matches && !P.jumping && stride.pose(P.speed*dt,dt);
+      if(pose){
+        const a=camera.position.x+Math.cos(P.cam.yaw)*pose.side;
+        const b=camera.position.z-Math.sin(P.cam.yaw)*pose.side;
+        if(!eyeObstructed(a,b))camera.position.set(a,y+1.62+pose.up,b);
+      }
+      camera.rotation.set(eyePitch+(pose?.pitch||0),P.cam.yaw,pose?.roll||0,"YXZ");
     }
     K.onFrame((dt, end = performance.now(), wallDt = dt) => {
       if (checkSpawn) {
@@ -733,6 +753,7 @@
       freeLook = Math.max(0, freeLook - dt);
       K.vehicles.update(dt);
       if (eyeLevel && !canUseEyeLevel()) eyeLevel = false;
+      if (!eyeLevel || entry || driving || K.gooseCinema?.active) stride.reset();
       if (entry || driving || K.combat.down || K.combat.recovering || K.waterbirds?.possessed) resetJump();
       if (entry || driving || K.combat.down || K.combat.recovering) {
         changes.length = 0; footInput = input;
@@ -779,7 +800,7 @@
       const near = eyeLevel || lobbyEye>0 ? .04 : chaseNear;
       if (camera.near !== near) { camera.near = near; camera.updateProjectionMatrix(); }
       if (eyeLevel || lobbyEye===1) {
-        placeEye();
+        placeEye(dt);
       } else {
         const wide = driving ? Math.max(cp.dist, vehicle.spec.length + 4) : cp.dist;
         if (entry) doorDistance = subject.spec.width + (entry.exiting ? 6.8 : 3.2);
@@ -802,7 +823,7 @@
         }
         if(lobbyEye>0) {
           chasePosition.copy(camera.position);chaseRotation.copy(camera.quaternion);
-          placeEye();
+          placeEye(dt);
           camera.position.lerp(chasePosition,1-lobbyEye);
           camera.quaternion.slerp(chaseRotation,1-lobbyEye);
         }

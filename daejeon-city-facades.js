@@ -17,6 +17,7 @@
         for (let j=y; j<y+h; j++) for (let i=x; i<x+w; i++) {
           const at = ((row*tile+j)*tile+i)*4;
           pixels[at]=rgb[0]; pixels[at+1]=rgb[1]; pixels[at+2]=rgb[2];
+          pixels[at+3]=(rgb===glass || rgb===sky)?0:255;
         }
       }
       function windowBay(x,y,w,h) {
@@ -50,7 +51,7 @@
     return texture;
   }
 
-  function attach(T,geometry,walls) {
+  function attach(T,geometry,walls,roadStart=0,roadEnd=0) {
     const pos=geometry.getAttribute("position");
     // Signed fixed point packs three values into 6 bytes per vertex, near tiles only.
     const data=new Int16Array(pos.count*3);
@@ -72,11 +73,37 @@
         }
       }
     }
+    // Negative style marks only road ribbons. Roofs and bridge markings stay unclassified.
+    for(let i=roadStart;i<roadEnd;i++)data[3*i+2]=-1;
     geometry.setAttribute("cityFacade",new T.BufferAttribute(data,3));
   }
 
-  function create(T,baseMaterial) {
-    const texture=atlas(T), material=baseMaterial.clone();
+  // The far mesh has neither UVs nor a facade attribute. Project a filtered
+  // grid onto vertical faces only and blend to this same pattern on near tiles
+  // before their 180 m switch. Roofs and roads retain their own vertex colours.
+  function distantWalls(shader,near){
+    shader.vertexShader="varying vec4 districtWall;\n"+shader.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>
+      districtWall=vec4(dot(position.xz,vec2(normal.z,-normal.x)),position.y,abs(normal.y),-mvPosition.z);`);
+    shader.fragmentShader="varying vec4 districtWall;\n"+shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
+      vec2 grid=districtWall.xy/vec2(3.62,3.31);
+      vec2 texel=max(vec2(.001),fwidth(grid));
+      float band=(1.-step(.09,districtWall.z))*(1.-smoothstep(320.,650.,districtWall.w));
+      ${near?"band*=smoothstep(92.,164.,districtWall.w)*step(.5,vCityFacade.z);":""}
+      if(band>0.){
+        vec2 opening=clamp((vec2(.342,.285)-abs(fract(grid)-.5))/texel+.5,0.,1.);
+        float level=fract(sin(dot(floor(grid),vec2(62.89,7.271)))*5391.6);
+        float windowMask=mix(opening.x*opening.y,.39,smoothstep(.43,.9,max(texel.x,texel.y)));
+        vec3 windowColour=mix(vec3(.27,.38,.46),vec3(.58,.69,.73),level);
+        diffuseColor.rgb*=mix(vec3(1.),windowColour,band*windowMask);
+      }`);
+  }
+
+  function create(T,baseMaterial,K) {
+    const texture=atlas(T);
+    const pbr=K?.citySurfaces && K.tier!=="low";
+    const paint=pbr && window.KaistCityPaint?.create(T,K.tier==="high");
+    if(pbr)baseMaterial.onBeforeCompile=shader=>distantWalls(shader,false);
+    const material=pbr ? new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88}) : baseMaterial.clone();
     material.onBeforeCompile=shader=>{
       shader.uniforms.cityWindowAtlas={value:texture};
       shader.vertexShader=shader.vertexShader.replace("#include <common>",
@@ -86,17 +113,51 @@
       shader.fragmentShader=shader.fragmentShader.replace("#include <common>",
         "#include <common>\nuniform sampler2D cityWindowAtlas;\nvarying vec4 vCityFacade;")
         .replace("#include <color_fragment>", `#include <color_fragment>
-          if (vCityFacade.z>0.5 && vCityFacade.y>=0.0 && vCityFacade.w<110.0) {
+          // Use continuous gradients, not the jump from one atlas row to the next.
+          vec2 fullUV=vCityFacade.xy*vec2(.9375,-.9375/16.);
+          vec2 gx=dFdx(fullUV),gy=dFdy(fullUV);
+          float pane=0.;
+          if (vCityFacade.z>0.5 && vCityFacade.y>=0.0 && vCityFacade.w<${pbr?"164.0":"110.0"}) {
             vec2 bay=fract(vCityFacade.xy);
             float row=(floor(vCityFacade.z+0.5)-1.0)*2.0+step(1.0,vCityFacade.y);
             if (row==2.0 && mod(floor(vCityFacade.x),3.0)>0.5) row=10.0;
             vec2 uv=vec2((bay.x*30.0+1.0)/32.0, (row+(1.0-bay.y)*0.9375+0.03125)/16.0);
-            vec3 ink=texture2D(cityWindowAtlas,uv).rgb;
-            diffuseColor.rgb*=mix(ink,vec3(1.0),smoothstep(65.0,110.0,vCityFacade.w));
+            vec4 pixel=textureGrad(cityWindowAtlas,uv,gx,gy);
+            vec3 ink=pixel.rgb;
+            ${pbr?`
+            pane=(1.-pixel.a)*(1.-smoothstep(60.,98.,vCityFacade.w));
+            vec2 cell=floor(vCityFacade.xy);
+            float blind=fract(sin(dot(cell,vec2(12.9898,78.233)))*4235.);
+            float reveal=smoothstep(.02,.19,min(bay.x,1.-bay.x))*smoothstep(.03,.25,1.-bay.y);
+            vec3 tint=mix(vec3(.25,.43,.58),vec3(.74,.80,.81),blind*blind);
+            ink=mix(ink,ink*tint*(.53+.42*reveal),pane);
+            ink*=.8+.2*smoothstep(.0,.52,vCityFacade.y);`:""}
+            diffuseColor.rgb*=mix(ink,vec3(1.0),smoothstep(${pbr?"92.0,164.0":"65.0,110.0"},vCityFacade.w));
           }`);
+      if(pbr)distantWalls(shader,true);
+      if(paint){
+        shader.uniforms.districtPaint={value:paint.texture};
+        shader.uniforms.districtOrigin={value:paint.origin};
+        shader.fragmentShader="uniform sampler2D districtPaint;\nuniform vec2 districtOrigin;\n"+shader.fragmentShader
+          .replace("#include <color_fragment>",`#include <color_fragment>
+            vec2 roadUV=(djPoint.xz-districtOrigin)/${paint.span.toFixed(1)};
+            vec2 paintDX=dFdx(roadUV),paintDY=dFdy(roadUV);
+            if(vCityFacade.z<-.5 && vCityFacade.w<64.){
+              vec2 ink=textureGrad(districtPaint,roadUV,paintDX,paintDY).rg;
+              ink=mix(smoothstep(vec2(.105),vec2(.78),ink),ink,smoothstep(8.,28.,vCityFacade.w));
+              float wear=.86*(1.-smoothstep(45.,63.,length(vViewPosition)));
+              diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.76,.74,.64),ink.r*wear);
+              diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.89,.51,.055),ink.g*wear);
+            }`);
+      }
+      K?.citySurfaces?.finish(shader,{
+        road:"1.-step(-.5,vCityFacade.z)",
+        stone:"step(.5,vCityFacade.z)*(1.-pane)",
+        glass:"pane",bay:"vCityFacade.xy",contact:"djRoadMask",water:true
+      });
     };
-    return {material, dispose(){material.dispose();texture.dispose();}};
+    return {material,paint,dispose(){material.dispose();texture.dispose();if(paint)paint.dispose();}};
   }
 
-  window.KaistCityFacades={attach,create};
+  window.KaistCityFacades={attach,create,baySize:style=>bayWidth[styles[style]]};
 })();

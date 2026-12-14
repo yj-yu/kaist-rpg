@@ -204,6 +204,11 @@
       shader.fragmentShader="uniform sampler2D campusReflection; uniform vec3 campusProbe;\n"+shader.fragmentShader;
     }
     shader.uniforms.campusSky = {value:sky};
+    const trace=window.KRPG?.citySurfaces?.probeSource?.uniforms.djTrace;
+    if(trace){
+      shader.uniforms.campusTrace=trace;
+      shader.fragmentShader="uniform float campusTrace;\n"+shader.fragmentShader;
+    }
     shader.fragmentShader = "uniform vec3 campusSky;\n" + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `float glassCoverage = ${coverage};
       if (glassCoverage > 0.) {
@@ -228,7 +233,10 @@
         float reflectance = .22 + .58*grazing*grazing*grazing;
         outgoingLight = mix(outgoingLight,environment,glassCoverage*reflectance);
       }
-      #include <opaque_fragment>`);
+      #include <opaque_fragment>
+      ${trace?`#ifdef OPAQUE
+        if(campusTrace>.5)gl_FragColor.a=1.-.34*glassCoverage;
+      #endif`:""}`);
   }
   // Shared scan channels are brick luminance, mortar coverage and granite grain.
   // Keep the procedural finish while the optional close-up map is in flight.
@@ -356,6 +364,7 @@
           outgoingLight += vec3(1., .7, .38) * lit * (.05 + .15 * (h - .66)) * (.75 + .25 * fy);
         }
         #include <opaque_fragment>`);
+      window.KRPG?.citySurfaces?.shadeWall?.(s);
     };
     return mat;
   }
@@ -578,10 +587,14 @@
         },
         box(x,y,z,w,h,d,c,finish) {
           if (w<=0||h<=0||d<=0) return;
+          const first=shell.idx.length;
           const a=x-w/2,b=x+w/2,l=z-d/2,r=z+d/2,t=y+h;
           draw([[a,y,l],[b,y,l],[b,t,l],[a,t,l]],c,finish); draw([[b,y,r],[a,y,r],[a,t,r],[b,t,r]],c,finish);
           draw([[b,y,l],[b,y,r],[b,t,r],[b,t,l]],c,finish); draw([[a,y,r],[a,y,l],[a,t,l],[a,t,r]],c,finish);
           draw([[a,t,l],[b,t,l],[b,t,r],[a,t,r]],c,finish); draw([[a,y,r],[b,y,r],[b,y,l],[a,y,l]],c,finish);
+          // Only small applied trim can drop out beyond the campus view.
+          // Continuous walls, panes and broad slabs keep all their triangles.
+          if((w<.24)+(h<.24)+(d<.24)>=2)(shell.trim??=[]).push(first,shell.idx.length);
         },
         // Surveyed pairs of eave points across each OSM building part. Each bend
         // shares its section with the next span, including the continuous upper pitch.
@@ -839,6 +852,7 @@
         const mesh=new T.Mesh(geometry(chunk.shell),solid);
         if(roofs)mesh.onBeforeRender=(renderer,scene,camera)=>roofs.update(camera);
         mesh.name="campus-walls-"+key;mesh.receiveShadow=true;mesh.castShadow=K.renderer.shadowMap.enabled;meshes.push(mesh);
+        window.KaistDrawRanges?.(T,mesh,chunk.shell.trim);
         if(chunk.shopGlass) {
           const glass=new T.Mesh(geometry(chunk.shopGlass),storefront);
           glass.name="district-glass-"+key;
