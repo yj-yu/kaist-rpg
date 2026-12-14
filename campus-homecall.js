@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["dueBoard", ["dueBoard"], () => true, ["선배 스타트업에서 외주 일정 짜는 알바를 했어", "I scheduled jobs for a senior's startup"], ["\"창업은 나중에, 졸업 먼저.\"", "\"Startups later, graduation first.\""]],
     ["stepBridge", ["stepBridge"], () => true, ["호수공원 습지에 나무 데크 놓는 봉사를 했어", "I laid wooden decks in a lake park wetland"], ["\"물가에서 미끄러지지 않게 조심해.\"", "\"Careful not to slip by the water.\""]],
     ["bitGrid", ["bitGrid"], () => true, ["연구센터에서 메모리 칩 시험 패턴 짜는 알바를 했어", "I wrote memory chip test patterns at a research center"], ["\"주말에도 연구실이야? 밥은 먹고 해.\"", "\"At the lab on weekends too? Eat something.\""]],
     ["outingGuide", ["outingGuide"], () => true, ["경로당 어르신들 나들이 길동무를 했어", "I guided seniors from a senior hall on an outing"], ["\"할머니 할아버지 생각나서 그랬지? 잘했다.\"", "\"Thinking of your grandparents? Good on you.\""]],
