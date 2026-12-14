@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["archery", ["archery"], e => e?.hits >= 2, ["활터에서 국궁 쏴 봤어", "Tried traditional archery at a range"], ["\"활을? 우리 애가 별걸 다 해 보네.\"", "\"Archery? You're trying everything out there.\""]],
     ["gapyear", ["gapYear"], e => e?.stage === "decide", ["친구가 휴학할까 고민해서 이야기 들어 줬어", "A friend was thinking about a leave, so I listened"], ["\"잘했다. 그럴 땐 들어 주는 게 제일이야.\"", "\"Good. Listening is the best thing you can do.\""]],
     ["recruit", ["clubRecruit"], e => e?.n >= 3, ["동아리 박람회에서 신입 부원 모았어", "Recruited new members at the club fair"], ["\"벌써 선배 노릇을 하네.\"", "\"Already acting like a senior.\""]],
     ["mail", ["profMail"], e => e?.up, ["교수님께 메일 드렸더니 학점이 정정됐어", "Emailed my professor and my grade got corrected"], ["\"예의 바르게 썼지? 잘했다.\"", "\"You wrote politely, right? Well done.\""]],

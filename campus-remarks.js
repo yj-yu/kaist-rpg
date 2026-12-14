@@ -301,3 +301,9 @@
     id => { const s = K.gapYear?.state?.last; if (!s || s.id !== id) return null; if (s.backDay != null && day() - s.backDay <= 5) return L("쉬고 오니까 강의실 냄새도 반갑더라.", "After the break, even the lecture hall smell feels welcoming."); if (s.go || day() - s.day > 10) return null; return s.good ? L("남기로 한 거, 잘한 것 같아. 그날 물어봐 줘서 고마워.", "Staying was the right call, I think. Thanks for asking me that day.") : L("남길 잘한 거겠지? 가끔 그 얘기 다시 생각나.", "Staying was right, wasn't it? I keep thinking about it."); }
   );
 })(window.KRPG);
+// 활터 같이 간 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const s = K.archery?.state?.last; if (!s || s.mate !== id || day() - s.day > 5) return null; return s.hits > (s.mateHits ?? 0) ? L("활터에서 네가 이긴 거 인정. 다음엔 바람 읽는 법 좀 알려 줘.", "Fine, you won at the range. Teach me to read the wind next time.") : L("활터에서 내가 이겼지? 팔 근육통은 같이 왔지만.", "I won at the range, right? We both got the sore arms though."); }
+  );
+})(window.KRPG);
