@@ -319,6 +319,8 @@
 (K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
   (K.remarkHooks = K.remarkHooks || []).push(
     id => { const s = K.grill?.state?.last; if (!s || !s.mates?.includes(id) || day() - s.day > 4) return null; return s.burnt ? L("고깃집에서 탄 거 내 접시에 온 거, 일부러 그런 거 아니지?", "That burnt piece on my plate at the BBQ place wasn't on purpose, right?") : L("너 고기 굽는 거 진짜 잘해. 다음 모임도 집게는 네 거야.", "You're seriously good at grilling. The tongs are yours next time too."); },
+    id => { const s = K.festMC?.state?.last; if (!s || s.friend !== id || day() - s.day > 5) return null; return s.fhit ? L("네가 우리 팀 소개할 때 객석이 먼저 웃어 줘서 하나도 안 떨렸어.", "When you introduced us, the crowd laughed first, so I wasn't nervous at all.") : L("장기자랑 소개 말투가 좀 우리랑 안 맞았던 것 같은데, 그래도 고마워.", "Your intro didn't quite fit our act, but thanks anyway."); },
+    id => { const s = K.clothSwap?.state?.last; if (!s || s.friend !== id || day() - s.day > 6) return null; return s.fhit ? L("장터에서 골라 준 옷 오늘도 입었어. 어때?", "Wearing the piece you picked at the swap again today. How's it look?") : L("장터 옷은 고마운데 아직 옷장에서 못 꺼냈어. 용기가 좀 필요해.", "Thanks for the swap pick, but it's still in my closet. Need some courage."); },
     id => { const s = K.seatSave?.state?.last; if (!s || !s.mates?.includes(id) || day() - s.day > 3) return null; const ok = s.need?.[id] && s.seat?.[id] != null && K.seatSave?.attrs?.(s.seat[id])?.[s.need[id]]; return ok ? L("그날 자리 진짜 명당이었어. 시험 끝나면 밥 살게.", "That seat was perfect. Lunch is on me after exams.") : L("자리 맡아 준 건 고마운데, 다음엔 내 말 좀 기억해 줘.", "Thanks for the seat, but remember what I asked for next time."); }
   );
 })(window.KRPG);
