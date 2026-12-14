@@ -263,6 +263,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    volleyScore: { ev: "volleyScore", ok: () => true, pts: 2, ic: "🔢", n: ["동네 배구 기록원", "Volleyball scorer"] },
     midpoint: { ev: "midpoint", ok: () => true, pts: 2, ic: "📌", n: ["중간에서 만나", "Meet in the middle"] },
     snowShovel: { ev: "snowShovel", ok: () => true, pts: 2, ic: "🪏", n: ["비탈 마을 눈 치우기", "Hillside snow clearing"] },
     sweetPotato: { ev: "sweetPotato", ok: e => e?.profit > 0, pts: 2, ic: "🍠", n: ["군고구마 노점", "Sweet potato stall"] },

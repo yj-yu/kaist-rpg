@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const vlsj = K.volleyScore?.state; if (vlsj?.n) out.push(["🔢", L("동네 배구 기록원", "Volleyball scorer"), L(`${vlsj.n}세트, 맞힌 서브 ${vlsj.right}/${vlsj.of}`, `${vlsj.n} sets, ${vlsj.right}/${vlsj.of} serves right`), null]);
       const mdpj = K.midpoint?.state; if (mdpj?.met) out.push(["📌", L("중간에서 만나", "Meet in the middle"), L(`${mdpj.met}번 만남, 딱 중간 ${mdpj.fair}번`, `${mdpj.met} meetups, ${mdpj.fair} right in the middle`), null]);
       const snsj = K.snowShovel?.state; if (snsj?.n) out.push(["🪏", L("비탈 마을 눈 치우기", "Hillside snow clearing"), L(`${snsj.n}번, 봉사 ${snsj.hours}시간`, `${snsj.n} times, ${snsj.hours} volunteer hours`), null]);
       const swpj = K.sweetPotato?.state; if (swpj?.n) out.push(["🍠", L("군고구마 노점", "Sweet potato stall"), L(`${swpj.n}번, ${swpj.total}개 팔았다`, `${swpj.n} nights, ${swpj.total} sold`), null]);
