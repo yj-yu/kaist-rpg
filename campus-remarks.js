@@ -315,3 +315,10 @@
     id => { const s = K.urpConf?.state?.last; if (!s || K.urp?.LABS?.[s.lab]?.mentor !== id || day() - s.day > 7) return null; return s.award ? L("발표상 받은 날 연구실 단톡방 난리 났던 거 알지? 다들 네 포스터 출력해서 붙였어.", "You know the lab chat exploded the day you won? Everyone printed your poster and put it up.") : L("학술대회 질문 받는 거, 처음엔 다 떨려. 다음엔 더 잘할 거야.", "Everyone's nervous taking questions at their first conference. You'll do even better next time."); }
   );
 })(window.KRPG);
+// 고깃집, 도서관 자리
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const s = K.grill?.state?.last; if (!s || !s.mates?.includes(id) || day() - s.day > 4) return null; return s.burnt ? L("고깃집에서 탄 거 내 접시에 온 거, 일부러 그런 거 아니지?", "That burnt piece on my plate at the BBQ place wasn't on purpose, right?") : L("너 고기 굽는 거 진짜 잘해. 다음 모임도 집게는 네 거야.", "You're seriously good at grilling. The tongs are yours next time too."); },
+    id => { const s = K.seatSave?.state?.last; if (!s || !s.mates?.includes(id) || day() - s.day > 3) return null; const ok = s.need?.[id] && s.seat?.[id] != null && K.seatSave?.attrs?.(s.seat[id])?.[s.need[id]]; return ok ? L("그날 자리 진짜 명당이었어. 시험 끝나면 밥 살게.", "That seat was perfect. Lunch is on me after exams.") : L("자리 맡아 준 건 고마운데, 다음엔 내 말 좀 기억해 줘.", "Thanks for the seat, but remember what I asked for next time."); }
+  );
+})(window.KRPG);
