@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const mgcj = K.magic?.state; if (mgcj?.n) out.push(["🃏", L("카드 마술", "Card magic"), L(`${mgcj.n}번, 맞힌 판 ${mgcj.hits}, 팁 ${mgcj.tips.toLocaleString()}원`, `${mgcj.n} shows, ${mgcj.hits} hits, ₩${mgcj.tips.toLocaleString()} tips`), null]);
       const drnj = K.drone?.state; if (drnj?.n) out.push(["🚁", L("드론 사진", "Drone photos"), L(`${drnj.n}번, 최고 ${drnj.best}점, 사진 ${drnj.photos}장`, `${drnj.n} flights, best ${drnj.best}, ${drnj.photos} photos`), null]);
       const bqj = K.briquette?.state; if (bqj?.n) out.push(["🧱", L("연탄 나눔", "Briquette delivery"), L(`${bqj.n}번, 올린 연탄 ${bqj.total}장`, `${bqj.n} days, ${bqj.total} briquettes`), null]);
       const prmj = K.prompter?.state; if (prmj?.n) out.push(["🎭", L("극단 프롬프터", "Theater prompter"), L(`${prmj.n}번, 완벽한 막 ${prmj.perfect}번`, `${prmj.n} shows, ${prmj.perfect} perfect`), null]);
