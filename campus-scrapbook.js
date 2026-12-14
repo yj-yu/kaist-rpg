@@ -132,6 +132,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("choir", e => e.first || e.concert ? (e.concert ? ["🎵", "갈마 동네 합창단 정기 공연에 알토로 섰다. 접이식 의자에서 박수가 쏟아졌다.", "Sang alto at the Galma choir concert. Applause rose from the folding chairs."] : ["🎵", "갈마 동네 합창단에 처음 나갔다. 알토는 빈 음을 채우는 자리였다.", "First night with the Galma choir. The alto fills in what's missing."]) : null);
     on("woodshop", e => e.first || e.perfect ? ["🪚", "도안 목공 공방에서 판재 두 장으로 가구를 만들었다. 두 번 재고 한 번 잘랐다.", "Built furniture from two boards at the Doan woodshop. Measured twice, cut once."] : null);
     on("jokgu", e => e.win ? ["🦶", `학과 족구에서 ${e.us} 대 ${e.them}으로 이겼다. 진 팀이 음료수를 샀다.`, `Won department jokgu ${e.us}-${e.them}. The losers bought drinks.`] : null);
     on("cityReply", e => e.n === 8 ? ["📬", "반납함의 답장 여덟 통을 다 읽었다. 이십 년 전 편지의 주인에게서도 답장이 왔다.", "Read all eight replies from the return box. Even the writer of the letter from twenty years ago wrote back."] : null);

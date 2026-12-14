@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const chorj = K.choir?.state; if (chorj?.n) out.push(["🎵", L("동네 합창단", "Neighborhood choir"), L(`연습 ${chorj.n}번, 최고 ${chorj.best}점, 공연 ${chorj.concerts}번`, `${chorj.n} rehearsals, best ${chorj.best}, ${chorj.concerts} concerts`), null]);
       const wdsj = K.woodshop?.state; if (wdsj?.n) out.push(["🪚", L("목공 공방", "Woodshop"), L(`${wdsj.n}번, 한 번에 맞힌 날 ${wdsj.perfect}번`, `${wdsj.n} sessions, ${wdsj.perfect} first-try fits`), null]);
       const jgkj = K.jokgu?.state; if (jgkj?.n) out.push(["🦶", L("학과 족구", "Department jokgu"), L(`${jgkj.n}판 ${jgkj.wins}승`, `${jgkj.n} matches, ${jgkj.wins} wins`), null]);
       const crpj = K.cityReplies?.state; if (crpj?.start != null) out.push(["📬", L("반납함의 답장", "Replies in the return box"), L(`${Object.keys(crpj.read).length}/8통 읽음`, `${Object.keys(crpj.read).length}/8 read`), null]);

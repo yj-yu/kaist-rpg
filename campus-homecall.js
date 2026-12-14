@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["choir", ["choir"], () => true, ["동네 합창단에서 알토 해", "I sing alto in a neighborhood choir"], ["\"너 유치원 발표회 때 노래하다 운 거 기억나? 공연하면 영상 찍어 보내.\"", "\"Remember crying mid-song at your kindergarten recital? Send me a video of the concert.\""]],
     ["woodshop", ["woodshop"], () => true, ["목공 공방에서 가구 만들었어", "I built furniture at a woodshop"], ["\"할아버지가 목수셨던 거 알지? 피는 못 속인다더니.\"", "\"You know Grandpa was a carpenter, right? It runs in the family.\""]],
     ["jokgu", ["jokgu"], () => true, ["학과 사람들이랑 족구 했어", "I played jokgu with my department"], ["\"아빠가 군대에서 족구 에이스였던 거 알아? 명절에 한 판 하자.\"", "\"Did you know Dad was a jokgu ace in the army? Let's play over the holidays.\""]],
     ["waterStation", ["waterStation"], () => true, ["마라톤 급수대 봉사했어", "I volunteered at a marathon water station"], ["\"다음엔 너도 뛰어 봐. 10킬로부터.\"", "\"Next time, run it yourself. Start with the 10K.\""]],
