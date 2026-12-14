@@ -84,7 +84,7 @@
       for (const [k, s] of Object.entries(STATS)) {
         const lv = statLv(k), lo = lv * lv * 10, hi = (lv + 1) * (lv + 1) * 10, d = el("div", "stat"), bar = el("div", "bar"), f = el("i");
         f.style.width = Math.min(100, ((S.st[k] || 0) - lo) / (hi - lo) * 100) + "%"; f.style.background = s[2]; bar.append(f);
-        d.append(el("div", null, `${s[0]} ${P(s[1])} ${lv}${L("단계", "")}`), bar, el("small", "sub", `${S.st[k] || 0}/${hi}`)); st.append(d);
+        d.append(el("div", null, `${s[0]} ${P(s[1])} ` + L(`${lv}단계`, `Lv ${lv}`)), bar, el("small", "sub", `${S.st[k] || 0}/${hi}`)); st.append(d);
       }
       parts.push(st);
       const tree = el("div", "tree");

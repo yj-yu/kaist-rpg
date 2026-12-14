@@ -59,7 +59,7 @@
       if (!st) {
         const c = closestStop();
         parts.push(el("p", "say", L("정류장 앞에서 탈 수 있어요. 시내에서는 내린 정류장 근처에서 다시 타요.", "Board at a bus stop. In the city, board again near where you got off.")));
-        if (c && onCampusMap(K.player.pos)) { const r = el("div", "row"); r.append(btn("📍 " + L(`가까운 정류장: ${c.n}`, `Nearest stop: ${c.en}`), () => { dialog.close(); K.gwanakUI?.guideToStop?.({ x: c.x, z: c.z, name: c.n, en: c.en }); })); parts.push(r); }
+        if (c && onCampusMap(K.player.pos)) { const r = el("div", "row"); r.append(btn("📍 " + L(`가까운 정류장: ${c.n}`, `Nearest stop: ${/[가-힣]/.test(c.en || "") ? Math.round(Math.hypot(c.x - K.player.pos.x, c.z - K.player.pos.z)) + " m" : c.en}`), () => { dialog.close(); K.gwanakUI?.guideToStop?.({ x: c.x, z: c.z, name: c.n, en: c.en }); })); parts.push(r); }
       } else {
         parts.push(el("p", "say", "🚏 " + L(`${name(st)} 정류장. 어디로 갈까요?`, `${name(st)} stop. Where to?`)));
         const ul = el("ul"), p = K.player.pos, list = [...(st.home ? [] : [HOME]), ...(PLACES || []).filter(q => q.id !== st.id)];

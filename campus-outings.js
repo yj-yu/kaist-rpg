@@ -24,7 +24,7 @@
     const place = id => (K.transit?.places?.() || []).find(p => p.id === id);
     const hour = () => K.clock?.hour ?? new Date().getHours();
     const wa = w => { const c = (w || "").charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c < 11172 && c % 28 ? "과" : "와"); };
-    const T = (o, k) => L(o[k], o[k + "e"] ?? o[k + "En"] ?? o[k]);
+    const T = (o, k) => L(o[k], o[k + "e"] ?? o[k + "En"] ?? (k === "n" ? o.en : null) ?? o[k]);
 
     let dialog = null;
     const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
