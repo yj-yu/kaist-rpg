@@ -199,6 +199,7 @@
     ON("ticketing", e => e.step === "show" ? e.id : null, e => e.fav ? "앙코르에 최애곡 나옴. 옆에서 친구가 외쳐 준 덕분" : "공연 다녀옴. 목 쉼. 후회 없음", e => e.fav ? "They played my favorite at the encore. My friend shouted for it" : "Concert done. Voice gone. No regrets", "🎸");
     ON("whereAmI", e => e.step === "found" ? e.id : null, e => e.clues <= 1 ? "힌트 하나 줬는데 바로 찾아옴. 친구가 무서움" : "나 어디게 했는데 결국 찾아옴. 간식 사 줌", e => e.clues <= 1 ? "Gave one clue and they showed up. My friend is scary" : "Played where-am-I. They found me. Bought snacks", "📍");
     ON("twentyQ", e => e.step === "win" && e.used <= 6 ? e.id : null, () => "스무고개 했는데 금방 맞힘. 다음엔 더 어려운 거 낸다", () => "Played twenty questions. Guessed way too fast. Next one's harder", "❓");
+    ON("woodshop", e => e.friend, e => e.perfect ? "목공 공방에서 책꽂이 같은 거 만듦. 한 번에 딱 맞음" : "목공 공방 다녀옴. 줄자 들어 주는 것도 일이더라", e => e.perfect ? "Built furniture at the woodshop. Fit on the first try" : "Woodshop day. Holding the tape measure is real work", "🪚");
     ON("jokgu", e => e.mates?.[0], e => e.win ? "학과 족구 이김. 음료수 얻어먹음" : "학과 족구 짐. 음료수 삼. 다음 주 복수전", e => e.win ? "Won department jokgu. Free drinks" : "Lost department jokgu. Bought the drinks. Rematch next week", "🦶");
     ON("waterStation", e => e.friend, e => "갑천 마라톤 급수대 봉사. 신발 다 젖음", e => "Volunteered at the Gapcheon marathon water table. Shoes soaked", "🥤");
     ON("magicShow", e => e.friend, e => "노은역 광장 마술 공연 바람잡이 함. 아직도 어떻게 한 건지 모름", e => "Played the shill at a magic show at Noeun Station. Still don't know how it works", "🃏");

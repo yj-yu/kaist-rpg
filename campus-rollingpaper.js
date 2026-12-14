@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    woodshop: ["같이 두 번 재고 한 번 자른 날처럼, 너랑은 서두르지 않아도 돼서 좋았어.", "Like that day we measured twice and cut once, I never had to rush with you."],
     jokgu: ["족구장에서 눈빛만 봐도 통하던 거, 졸업해도 안 잊을 거야.", "How we read each other with one look on the jokgu court, I won't forget it."],
     water: ["다음 마라톤은 우리가 뛰고, 급수대에서 서로 컵 건네주자.", "Next marathon, let's run it and hand each other cups."],
     magic: ["그 카드 마술 비밀, 언젠가는 알려 줄 거지?", "You'll tell me the secret of that card trick someday, right?"],

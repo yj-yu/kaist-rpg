@@ -346,6 +346,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["woodworker", "u", ["두 번 재는 목수", "Measure-Twice Carpenter"], ["목공 공방에서 한 번에 딱 맞게 세 번 자르기", "Get a first-try fit at the woodshop three times"], "woodPerfect", 3],
     ["jokguAce", "u", ["족구장의 눈치왕", "Jokgu court mind reader"], ["학과 족구에서 세 번 이기기", "Win three department jokgu matches"], "jokguWin", 3],
     ["cityPenpal", "l", ["도시의 펜팔", "Pen pal of the city"], ["반납함에 온 도시의 답장 여덟 통 모두 읽기", "Read all eight replies from the city in the return box"], "cityReply", 8],
     ["windowSeat", "u", ["창가 자리 단골", "Window seat regular"], ["창밖 빙고 판 하나를 다 채우기", "Fill a whole window bingo card"], "bingoFull", 1],
@@ -729,6 +730,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("woodshop", e => { if (e?.perfect) bump("woodPerfect"); });
     K.on("jokgu", e => { if (e?.win) bump("jokguWin"); });
     K.on("cityReply", e => { if (e?.n) setMax("cityReply", e.n); });
     K.on("windowBingo", e => { if (e?.full) setMax("bingoFull", 1); });
