@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    roombook: ["작은 모임 자리까지 챙겨 주는 사람.", "You make room for the small groups too."],
     saltsort: ["섞인 것도 차근차근 제자리로 돌려놓는 사람.", "You put mixed-up things back in place, one by one."],
     huffzip: ["작은 것부터 차근차근 묶을 줄 아는 사람.", "You know to start small and build up."],
     tentplot: ["누구에게나 그늘 한 자리씩 챙겨 주는 사람.", "You make sure everyone gets a spot in the shade."],
