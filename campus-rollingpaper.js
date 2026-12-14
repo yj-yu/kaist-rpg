@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    dotsbox: ["질 때도 웃으면서 한 판 더 하자는 사람.", "You smile and ask for another round even when you lose."],
     washrun: ["누구도 기다리게 두지 않게 일을 짜는 사람.", "You plan things so no one is left waiting."],
     rampmap: ["다른 사람 눈높이에서 길을 보는 사람.", "You see the road from someone else's eye level."],
     shelfsort: ["괜히 다 뒤엎지 않고 필요한 것만 고치는 사람.", "You fix only what needs fixing instead of tearing it all up."],

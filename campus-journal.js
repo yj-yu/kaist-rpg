@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const dotj = K.dotsBox?.state; if (dotj?.n) out.push(["🔳", L("휴게실 땅따먹기", "Lounge dots and boxes"), L(`${dotj.n}판, 이긴 판 ${dotj.wins}`, `${dotj.n} games, ${dotj.wins} won`), null]);
       const washj = K.washRun?.state; if (washj?.n) out.push(["🫧", L("빨래방 대행", "Laundromat run"), L(`${washj.n}주, 별 ${washj.stars}개, ${washj.earned.toLocaleString()}원`, `${washj.n} weeks, ${washj.stars} stars, ₩${washj.earned.toLocaleString()}`), null]);
       const rampj = K.rampMap?.state; if (rampj?.n) out.push(["♿", L("무장애 길 지도", "Barrier-free map"), L(`${rampj.n}주, 별 ${rampj.stars}개`, `${rampj.n} weeks, ${rampj.stars} stars`), null]);
       const shsj = K.shelfSort?.state; if (shsj?.n) out.push(["📗", L("도서관 서가 정리", "Library shelving"), L(`${shsj.n}주, 별 ${shsj.stars}개`, `${shsj.n} weeks, ${shsj.stars} stars`), null]);
