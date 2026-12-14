@@ -816,6 +816,15 @@ window.KaistDistrictBuildings = function(K) {
           const [y,col]=survey.trimScan,height=level(y);
           face(0,len,height-.09,height+.09,.08,faces.plain,col);
           quad(bucket,at(0,height+.09),at(len,height+.09),at(len,height+.09,.10),at(0,height+.09,.10),faces.plain,col);
+          if(K.tier!=="low"){
+            // The moulding height and colour are surveyed. Close the
+            // estimated underside and both ends back to the wall.
+            quad(bucket,at(0,height-.09,.02),at(len,height-.09,.02),
+              at(len,height-.09,.10),at(0,height-.09,.10),faces.plain,col);
+            for(const x of [0,len])quad(bucket,at(x,height-.09,.02),
+              at(x,height+.09,.02),at(x,height+.09,.10),at(x,height-.09,.10),
+              faces.plain,col);
+          }
         }
         for(const [lo,hi,col] of survey.bands||[]){
           const timber=survey.gable && hi-lo>15;
