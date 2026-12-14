@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const wrkj = K.waterRocket?.state; if (wrkj?.n) out.push(["💦", L("물로켓 대회", "Water rocket contest"), L(`${wrkj.n}번, 명중 ${wrkj.hits}번, 한가운데 ${wrkj.bulls}번`, `${wrkj.n} times, ${wrkj.hits} hits, ${wrkj.bulls} bullseyes`), null]);
       const ledj = K.ledBadge?.state; if (ledj?.n) out.push(["🔋", L("납땜의 밤", "Soldering night"), L(`${ledj.n}번, 만점 ${ledj.perfect}번`, `${ledj.n} nights, ${ledj.perfect} perfect`), null]);
       const pbrj = K.paperBridge?.state; if (pbrj?.n) out.push(["🌉", L("종이 다리 대회", "Paper bridge contest"), L(`${pbrj.n}번, 우승 ${pbrj.wins}번, 최고 ${pbrj.best}kg`, `${pbrj.n} times, ${pbrj.wins} wins, best ${pbrj.best} kg`), null]);
       const egdj = K.eggDrop?.state; if (egdj?.n) out.push(["🪂", L("달걀 낙하 대회", "Egg drop contest"), L(`${egdj.n}번, 1등 ${egdj.wins}번`, `${egdj.n} contests, ${egdj.wins} wins`), null]);

@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    waterrocket: ["물로켓처럼 네가 쏘아 올리면 나는 펌프 들고 따라갈게.", "Like that water rocket: you launch, I'll be right behind with the pump."],
     ledbadge: ["너는 딱 맞는 저항 같아. 넘치지도 모자라지도 않게 곁에 있어 줘.", "You're like the right resistor: never too much, never too little, just there."],
     paperbridge: ["가운데에 힘을 몰아 주던 다리처럼, 힘들 때 네가 가운데 있어 줬어.", "Like that bridge with its strength in the middle, you were there in the middle when things got heavy."],
     eggdrop: ["달걀 하나 지키려고 그렇게 진지했던 너라서, 나도 너한테 뭐든 맡길 수 있어.", "You were that serious about protecting one egg, so I'd trust you with anything."],
