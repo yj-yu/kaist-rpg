@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    foodbank: ["🥫", ["푸드뱅크 꾸러미 나누기", "Food bank packing"], ["수요일 오전에 노은 푸드뱅크 봉사 같이 가자.", "Food bank volunteering in Noeun Wednesday morning?"], ["다음엔 최고 점수로", "Best split next time"], "noeun"],
     logicgate: ["🔀", ["논리 회로 실습", "Logic circuit lab"], ["월요일 오후에 정보전자공학동 논리 회로 실습 도우미 같이 하자.", "Logic circuit lab helper Monday afternoon?"], ["다음엔 별 셋", "Three stars next time"], "kaist"],
     robotarm: ["🦾", ["로봇 팔 실습 조교", "Robot arm lab assistant"], ["금요일 오후에 기계공학과 로봇 팔 실습 조교 같이 하자.", "Robot arm lab assistant gig Friday afternoon?"], ["다음엔 최소 수로", "Fewest moves next time"], "kaist"],
     quakefind: ["🌋", ["지진 진앙 찾기", "Find the epicenter"], ["화요일 오후에 관평 연구단지 지진 관측소 시민 교실 같이 가자. 진앙 찾는 거래.", "Seismic station class in Gwanpyeong Tuesday afternoon? We find epicenters."], ["다음엔 별 넷", "Four stars next time"], "gwanpyeong-jeonmin"],
@@ -161,6 +162,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.foodBank && x >= 18 && x < 23 && wd() === 2 && K.foodBank.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("foodbank");
       if (K.logicGate && x >= 9 && x < 14 && wd() === 1 && K.logicGate.state.week !== "w" + Math.floor(d() / 7)) out.push("logicgate");
       if (K.robotArm && x >= 9 && x < 13 && wd() === 5 && K.robotArm.state.week !== "w" + Math.floor(d() / 7)) out.push("robotarm");
       if (K.quakeFind && x >= 18 && x < 23 && wd() === 1 && K.quakeFind.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("quakefind");
@@ -271,6 +273,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("foodBank", e => { if (e?.friend) done("foodbank", [e.friend]); });
     K.on("logicGate", e => { if (e?.friend) done("logicgate", [e.friend]); });
     K.on("robotArm", e => { if (e?.friend) done("robotarm", [e.friend]); });
     K.on("quakeFind", e => { if (e?.friend) done("quakefind", [e.friend]); });

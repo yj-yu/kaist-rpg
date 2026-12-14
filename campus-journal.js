@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const fbkj = K.foodBank?.state; if (fbkj?.n) out.push(["🥫", L("푸드뱅크 꾸러미 나누기", "Food bank packing"), L(`${fbkj.n}번, 별 ${fbkj.stars}개`, `${fbkj.n} times, ${fbkj.stars} stars`), null]);
       const lgcj = K.logicGate?.state; if (lgcj?.n) out.push(["🔀", L("논리 회로 실습", "Logic circuit lab"), L(`${lgcj.n}주, 별 ${lgcj.stars}개`, `${lgcj.n} weeks, ${lgcj.stars} stars`), null]);
       const raj = K.robotArm?.state; if (raj?.n) out.push(["🦾", L("로봇 팔 실습 조교", "Robot arm lab assistant"), L(`${raj.n}주, 별 ${raj.stars}개, ${raj.earned.toLocaleString()}원`, `${raj.n} weeks, ${raj.stars} stars, ₩${raj.earned.toLocaleString()}`), null]);
       const qfj = K.quakeFind?.state; if (qfj?.n) out.push(["🌋", L("지진 진앙 찾기", "Find the epicenter"), L(`${qfj.n}번, 별 ${qfj.stars}개`, `${qfj.n} classes, ${qfj.stars} stars`), null]);
