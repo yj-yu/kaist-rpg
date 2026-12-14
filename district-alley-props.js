@@ -38,13 +38,24 @@ window.KRPG.onBuilt(K => {
       const pos=body.attributes.position;
       for(let i=0;i<pos.count;i++){
         const t=pos.getY(i)/s, a=Math.atan2(pos.getZ(i),pos.getX(i));
-        const w=(1-.22*t)*( .92+.055*Math.cos(5*a+z*7+t));
+        const fold=low?.055:.085;
+        const w=(1-.22*t)*( .92+fold*Math.cos(5*a+z*7+t));
         pos.setXYZ(i,pos.getX(i)*w,Math.max(0,(t+.84)*h/1.84),pos.getZ(i)*w);
       }
       body.computeVertexNormals();
       add(body.translate(x,0,z), "#ffffff",4);
       add(new T.CylinderGeometry(.08,.027,.095,5).translate(x,h+.03,z), "#edeae4",4);
-      if(!low)add(new T.CylinderGeometry(.044,.043,.029,6).translate(x,h-.014,z),"#969794",1);
+      if(!low){
+        // Gathered shoulders, a heat-sealed contact seam and two tied loops
+        // keep the bags from reading as smooth spheres. All stay in the
+        // existing plastic batch and do not add a draw call.
+        add(new T.ConeGeometry(.088,.11,8,1,true).translate(x,h-.035,z),"#ffffff",4);
+        add(new T.TorusGeometry(s*.48,.008,3,12).rotateX(Math.PI/2)
+          .translate(x,.018,z),"#ffffff",4);
+        for(const side of [-1,1])add(new T.TorusGeometry(.052,.009,3,8,Math.PI*1.55)
+          .rotateZ(side*.48).translate(x+side*.035,h+.065,z),"#ffffff",4);
+        add(new T.CylinderGeometry(.044,.043,.029,6).translate(x,h-.014,z),"#969794",1);
+      }
     }
   });
   // 고무 대야 셋: 검정, 빨강 대야와 흙, 잎
