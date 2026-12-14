@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    logicGate: { ev: "logicGate", ok: e => (e?.stars || 0) >= 2, pts: 2, ic: "🔀", n: ["논리 회로 실습", "Logic circuit lab"] },
     robotArm: { ev: "robotArm", ok: e => (e?.stars || 0) >= 2, pts: 2, ic: "🦾", n: ["로봇 팔 실습 조교", "Robot arm lab assistant"] },
     quakeFind: { ev: "quakeFind", ok: e => (e?.stars || 0) >= 3, pts: 2, ic: "🌋", n: ["지진 진앙 찾기", "Find the epicenter"] },
     rankVote: { ev: "rankVote", ok: e => (e?.stars || 0) >= 3, pts: 2, ic: "🗂️", n: ["순위 투표 개표", "Ranked-vote count"] },
