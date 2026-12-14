@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    lasermaze: ["🪞", ["레이저 미로에서 내가 거울 하나 맞춰 두고 나머지는 너한테 맡겼던 날. 빛이 검출기에 닿을 때 네 얼굴이 더 환했어.", "The day I set one mirror in the laser maze and left the rest to you. When the beam hit the detector, your face lit up brighter."]],
     seatplan: ["🍽️", ["네가 연 원탁 저녁, 나 낯가리는 거 알고 네 옆자리 줬잖아. 그날 처음 본 사람들이랑 지금도 연락해.", "At your round-table dinner, you knew I was shy and sat me next to you. I still keep in touch with people I met that night."]],
     ledcanopy: ["🔆", ["은행동 천장에 우리가 켠 그림이 떴을 때, 둘이 한참 고개 들고 서 있었잖아. 숫자 몇 개로 그림이 되는 게 아직도 신기해.", "When our picture lit up on the Eunhaeng-dong canopy, we just stood there looking up. Still amazes me that a few numbers make a picture."]],
     geiger: ["📟", ["계수기 딸깍 소리가 빨라지던 칸 기억나? 멀리서 셋 재고 좁혀 가자던 네 말, 길 잃었을 때마다 떠올라.", "Remember the square where the clicks sped up? You said measure three far apart, then close in. I think of that every time I feel lost."]],

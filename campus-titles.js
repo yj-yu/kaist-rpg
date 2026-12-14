@@ -355,6 +355,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["beamBender", "u", ["빛길 내는 사람", "Beam Bender"], ["레이저 거울 미로에서 별 세 개", "Earn three stars in the laser mirror maze"], "laserStar", 3],
     ["tableHost", "u", ["자리 짜는 사람", "Table Whisperer"], ["원탁 저녁 자리를 가장 좋게 짠 날 세 번", "Seat a round-table dinner perfectly three times"], "seatPerfect", 3],
     ["canopyLight", "u", ["천장의 불빛", "Canopy Light"], ["LED 천장 거리 그림을 모두 첫 켜 보기에 살린 밤 두 번", "Fix every LED canopy picture on the first try, twice"], "canopyStar", 2],
     ["sourceHunter", "u", ["선원 사냥꾼", "Source Hunter"], ["계수기 실습에서 별 세 개", "Earn three stars at the Geiger counter lab"], "geigerStar", 3],
@@ -767,6 +768,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("laserMaze", e => { if (e?.star) bump("laserStar"); });
     K.on("seatPlan", e => { if (e?.stars === 3) bump("seatPerfect"); });
     K.on("ledCanopy", e => { if (e?.star) bump("canopyStar"); });
     K.on("geiger", e => { if (e?.star) bump("geigerStar"); });

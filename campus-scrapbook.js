@@ -140,6 +140,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("laserMaze", e => e.first ? ["🪞", "목요일 오후 광학 실험실. 거울 몇 장으로 빨간 빛을 이리저리 꺾어 검출기에 넣었다. 삐 소리가 날 때마다 작게 주먹을 쥐었다.", "Thursday afternoon in the optics lab. I bent a red beam around with a few mirrors into the detector. Every beep got a tiny fist pump."] : null);
     on("seatPlan", e => e.first ? ["🍽️", "처음으로 내가 연 저녁. 원탁에 친구 넷, 누가 누구 옆에 앉을지 버스 안에서 내내 고민했다. 고민한 보람이 있었다.", "The first dinner I ever hosted. Four friends at a round table. I spent the whole bus ride planning who sits where, and it paid off."] : null);
     on("ledCanopy", e => e.first ? ["🔆", "은행동 LED 천장 거리, 깨진 그림 파일을 숫자 표만 보고 되살렸다. 내가 켠 그림이 머리 위에 뜨자 지나가던 아이가 손가락으로 가리켰다.", "On the LED canopy street in Eunhaeng-dong, I rebuilt broken pictures from a sheet of numbers. When mine lit up overhead, a passing kid pointed at it."] : null);
     on("geiger", e => e.first ? ["📟", "화요일 오전, 계수기를 들고 실습실 바닥을 칸칸이 쟀다. 숫자가 확 뛰는 칸에서 다들 \"여기다!\" 했다. 선량계는 끝까지 0이었다.", "Tuesday morning, I swept the lab floor square by square with a Geiger counter. When the number jumped, everyone said \"there!\" My dosimeter stayed at zero."] : null);

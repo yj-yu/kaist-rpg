@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    lasermaze: ["길이 막혀 보일 때도 너는 꼭 꺾어 갈 데를 찾더라.", "Even when the path looked blocked, you always found where to turn."],
     seatplan: ["어느 자리에 앉아도 네 옆이면 편했어.", "Wherever I sat, next to you was always comfortable."],
     ledcanopy: ["깜깜한 칸에 불 켜 주는 사람, 너는 늘 그랬어.", "You were always the one lighting up the dark squares."],
     geiger: ["어디 있는지 몰라 헤맬 때 네가 늘 방향을 짚어 줬어.", "Whenever I didn't know where to look, you pointed the way."],

@@ -267,6 +267,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    laserMaze: { ev: "laserMaze", ok: () => true, pts: 2, ic: "🪞", n: ["레이저 거울 미로", "Laser mirror maze"] },
     seatPlan: { ev: "seatPlan", ok: () => true, pts: 2, ic: "🍽️", n: ["원탁 저녁 열기", "Hosting a round-table dinner"] },
     ledCanopy: { ev: "ledCanopy", ok: () => true, pts: 2, ic: "🔆", n: ["LED 천장 거리 일손", "LED canopy street gig"] },
     geiger: { ev: "geiger", ok: () => true, pts: 2, ic: "📟", n: ["계수기 실습", "Geiger counter lab"] },
