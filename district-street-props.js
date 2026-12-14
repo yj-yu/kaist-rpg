@@ -276,6 +276,13 @@ window.KRPG.onBuilt(K => {
     const angle=.18, z=.0125+.45*Math.sin(angle), y=.45*Math.cos(angle)+.003;
     if(!low){
       P.bar(add,[-.27,.902,0],[.27,.902,0],.022,"#908778",6,1);
+      // The hinge pin projects beyond the plastic leaves and carries a
+      // closed collar at each end. Dimensions are representative estimates.
+      for(const x of [-.293,.293])
+        add(new T.CylinderGeometry(.028,.028,.046,6).rotateZ(Math.PI/2).translate(x,.902,0),"#555957",1);
+      // Two short webbing straps limit the spread. Keeping them inside the
+      // A-frame avoids widening its surveyed placement footprint.
+      for(const x of [-.22,.22])P.box(add,.034,.024,.205,x,.35,0,"#373936",2);
       for(const x of [-.238,.238])P.box(add,.018,.02,.23,x,.27,0,"#736e65",1);
     }
     for(const side of [-1,1]){
@@ -288,6 +295,9 @@ window.KRPG.onBuilt(K => {
         mount(new T.PlaneGeometry(w,h).translate(x,v,d),color,surfaceClass);
       mount(new T.BoxGeometry(.50,.9,.025),"#ffffff",4);
       if(!low){
+        // Four fitted rubber shoes keep the thin leaf edges off wet paving.
+        for(const x of [-.21,.21])
+          mount(new T.BoxGeometry(.075,.055,.045).translate(x,-.416,0),"#2f3130",2);
         // Estimated inset rebate, narrow cap and scuffed kick strip.
         // All layers follow the leaf, with the original hinge untouched.
         mark(.437,.632,0,.02,.0138,"#423d37");
