@@ -28,20 +28,24 @@ test("high quality alley basins keep their rolled lip and reinforced foot in one
   assert.equal(low.items.length,2);
   assert.equal(high.items.length,low.items.length);
   assert.equal(low.geometry.attributes.position.count,936);
-  assert.equal(high.geometry.attributes.position.count,2880);
+  assert.equal(high.geometry.attributes.position.count,4680);
   assert(high.geometry.attributes.position.count>low.geometry.attributes.position.count);
   assert.equal(high.geometry.attributes.surfaceClass.count,high.geometry.attributes.position.count);
   const p=high.geometry.attributes.position;
-  let rolled=0,inner=0,foot=0;
+  let rolled=0,inner=0,foot=0,stems=0,curvedLeaves=0;
   for(let i=0;i<p.count;i++){
     const y=p.getY(i),radius=Math.hypot(p.getX(i),p.getZ(i));
     if(y>.345&&y<.39&&radius>.25&&radius<.35)rolled++;
     if(y>.299&&y<.355&&radius>.27&&radius<.31)inner++;
     if(y>=0&&y<.047&&radius>.2&&radius<.27)foot++;
+    if(y>.305&&y<.43&&radius<.25)stems++;
+    if(y>.39&&y<.53&&radius<.33)curvedLeaves++;
   }
   assert(rolled>100,"rolled top lip vertices");
   assert(inner>50,"recessed inner wall vertices");
   assert(foot>50,"reinforced foot vertices");
+  assert(stems>100,`soil-connected stem vertices: ${stems}`);
+  assert(curvedLeaves>350,`curved leaf vertices: ${curvedLeaves}`);
 });
 
 test("high quality refuse bags retain gathered necks, tied loops and ground seams",()=>{
