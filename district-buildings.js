@@ -808,6 +808,17 @@ window.KaistDistrictBuildings = function(K) {
             const x=left+(right-left)*j/bays;face(x-.032,x+.032,bottom,cap,.16,faces.plain,"#9aa7a7");
           }
           for(let h=bottom+floorHeight;h<cap-.3;h+=floorHeight)face(left,right,h-.045,h+.045,.16,faces.plain,"#8e9a9a");
+          if(K.tier!=="low"){
+            // The glass-wall extent is surveyed. Perimeter rail thickness
+            // and the shallow lower drip edge are conservative estimates.
+            const frame=Math.min(.065,(right-left)*.07,(cap-bottom)*.045),front=.175;
+            face(left,left+frame,bottom,cap,front,faces.plain,"#7d8988");
+            face(right-frame,right,bottom,cap,front,faces.plain,"#7d8988");
+            face(left+frame,right-frame,bottom,bottom+frame,front,faces.plain,"#7d8988");
+            face(left+frame,right-frame,cap-frame,cap,front,faces.plain,"#7d8988");
+            quad(bucket,at(left,bottom-.018,.10),at(right,bottom-.018,.10),
+              at(right,bottom-.018,.265),at(left,bottom-.018,.265),faces.plain,"#858c89");
+          }
         }
         for(const [lo,hi,col,label] of stores||[]){
           const width=len*(hi-lo)/100,left=len*(1-hi/100),right=len*(1-lo/100);
