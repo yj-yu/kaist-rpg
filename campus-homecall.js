@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["sangaji", ["sangaji"], () => true, ["경로당 할아버지랑 산가지 놀이를 했어", "I played sangaji with a grandpa at a seniors' center"], ["\"우리 아버지도 그거 잘하셨는데. 할아버지께 인사 잘 드려라.\"", "\"Your grandfather was good at that too. Be polite to him.\""]],
     ["centerSlots", ["centerSlots"], () => true, ["주민센터 동아리 요일표를 짰어", "I made the club schedule at a community center"], ["\"우리 동네 노래교실도 요일 좀 바꿔 달라고 해야겠다.\"", "\"Our neighborhood singing class needs its day changed too.\""]],
     ["boxNet", ["boxNet"], () => true, ["디자인센터에서 상자 전개도를 검수했어", "I checked box nets at the Design Center"], ["\"그럼 이번 명절 선물 상자도 네가 접어라.\"", "\"Then you can fold the holiday gift boxes this year.\""]],
     ["kidShuttle", ["kidShuttle"], () => true, ["학원 차에 동승 보호자로 탔어", "I rode an academy van as the kids' escort"], ["\"너 어릴 때 학원 차 기다리며 울던 거 기억나니?\"", "\"Remember crying while you waited for the academy van as a kid?\""]],
