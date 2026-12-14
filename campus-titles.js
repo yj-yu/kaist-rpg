@@ -191,6 +191,7 @@
     ["recital", "u", ["맨 뒷줄 응원단", "Back-Row Cheer Squad"], ["갈마동 서준이의 피아노 발표회까지 함께하기", "Stay with Seojun in Galma-dong all the way to his piano recital"], "recitalDone", 1],
     ["lastroute", "u", ["마지막 배달 동행", "Last Route Companion"], ["유성 집배원의 마지막 달을 끝까지 함께하기", "See the Yuseong mail carrier's last month through"], "lastRouteDone", 1],
     ["pingclub", "u", ["옥순 할머니 짝꿍", "Oksun's Partner"], ["송촌 어르신 탁구 동호회와 구 대회까지 함께하기", "See the Songchon seniors' table tennis story through the tournament"], "pingClubDone", 1],
+    ["canteen", "u", ["모두의 반찬 담당", "Keeper of Everyone's Side Dish"], ["공단 식당 차림표에 모두가 먹을 반찬 올리기", "Get a dish everyone can eat onto the canteen menu"], "canteenDone", 1],
     ["watchshop", "u", ["태엽 감는 사람", "The One Who Winds"], ["지하상가 시계방에 제자를 이어 주기", "Find the arcade watchmaker an apprentice"], "watchDone", 1],
     ["morningclub", "u", ["약수터 구령 반장", "Spring-Side Count Leader"], ["흩어지려던 아침 체조 모임을 백 번째 아침까지 잇기", "Keep the morning exercise club going to its hundredth morning"], "clubDone", 1],
     ["rooftopbees", "u", ["벌통 이삿짐꾼", "Hive Mover"], ["노은 옥상 벌통을 민원 없이 반석천으로 옮기기", "Move the Noeun rooftop hives to Banseokcheon with everyone on board"], "beeDone", 1],
@@ -607,6 +608,7 @@
     K.on("recital", e => { if (e?.done) bump("recitalDone"); });
     K.on("lastRoute", e => { if (e?.done) bump("lastRouteDone"); });
     K.on("pingClub", e => { if (e?.done) bump("pingClubDone"); });
+    K.on("canteen", e => { if (e?.done) bump("canteenDone"); });
     K.on("watchShop", e => { if (e?.done) bump("watchDone"); });
     K.on("morningClub", e => { if (e?.done) bump("clubDone"); });
     K.on("rooftopBees", e => { if (e?.done) bump("beeDone"); });

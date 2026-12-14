@@ -143,6 +143,7 @@
     recital: { ev: "recital", ok: e => e?.done, pts: 3, ic: "🎹", n: ["서준이의 발표회", "Seojun's recital"] },
     lastroute: { ev: "lastRoute", ok: e => e?.done, pts: 3, ic: "📮", n: ["집배원의 마지막 달", "The carrier's last month"] },
     pingclub: { ev: "pingClub", ok: e => e?.done, pts: 3, ic: "🏓", n: ["송촌 탁구 할머니", "Songchon table tennis"] },
+    canteen: { ev: "canteen", ok: e => e?.done, pts: 3, ic: "🍛", n: ["공단 식당", "The industrial canteen"] },
     watchShop: { ev: "watchShop", ok: e => e?.done, pts: 3, ic: "🕰️", n: ["지하상가 시계방", "The arcade watch shop"] },
     morningClub: { ev: "morningClub", ok: e => e?.done, pts: 3, ic: "🤸", n: ["약수터 체조 모임", "The spring-side club"] },
     rooftopBees: { ev: "rooftopBees", ok: e => e?.done, pts: 3, ic: "🐝", n: ["노은 옥상 꿀벌", "The Noeun rooftop bees"] },

@@ -40,6 +40,7 @@
       ["recital", "🎹", ["서준이의 발표회", "Seojun's recital"], "wolpyeong-galma", null, () => (K.recital?.state?.step || 0) > 0, () => K.recital?.open?.()],
       ["lastroute", "📮", ["집배원의 마지막 달", "The mail carrier's last month"], "yuseong-center", null, () => (K.lastRoute?.state?.step || 0) > 0, () => K.lastRoute?.open?.()],
       ["pingclub", "🏓", ["송촌 탁구 할머니", "The Songchon table tennis grandma"], "daedeok-songchon", null, () => (K.pingClub?.state?.step || 0) > 0, () => K.pingClub?.open?.()],
+      ["canteen", "🍛", ["공단 식당의 모두의 반찬", "Everyone's side dish at the canteen"], "gwanpyeong-jeonmin", null, () => (K.canteen?.state?.step || 0) > 0, () => K.canteen?.open?.()],
       ["watchshop", "🕰️", ["지하상가 시계방의 제자", "The watchmaker's apprentice"], "station-market", null, () => (K.watchShop?.state?.step || 0) > 0, () => K.watchShop?.open?.()],
       ["morningclub", "🤸", ["약수터 아침 체조 모임", "The spring-side morning club"], "junggu-south", null, () => (K.morningClub?.state?.step || 0) > 0, () => K.morningClub?.open?.()],
       ["rooftopbees", "🐝", ["상가 옥상의 꿀벌", "Bees on the arcade roof"], "noeun", null, () => (K.rooftopBees?.state?.step || 0) > 0, () => K.rooftopBees?.open?.()],
