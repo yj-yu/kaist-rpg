@@ -128,6 +128,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("waterStation", e => e.rate >= 70 ? ["🥤", "갑천 마라톤 급수대에 섰다. 컵을 낚아채며 고맙다고 외치고 가는 주자들이 멋있었다.", "Staffed a Gapcheon marathon water table. The runners shouting thanks as they grabbed cups were awesome."] : null);
     on("magicShow", e => e.hits >= 2 ? ["🃏", "노은역 광장에서 카드 마술을 했다. 초등학생이 비밀을 알려 달라고 끝까지 따라왔다.", "Did card magic at Noeun Station plaza. A kid followed me begging for the secret."] : null);
     on("droneShot", e => e.photos >= 2 ? ["🚁", "갑천 둔치 위로 드론을 띄웠다. 위에서 본 강은 생각보다 구불구불했다.", "Flew a drone over the Gapcheon riverside. From above, the river curved more than I thought."] : null);
     on("briquette", e => e.ok ? ["🧱", "대동 산동네에 연탄을 올렸다. 할머니가 타 주신 믹스커피가 유난히 달았다.", "Carried briquettes up Daedong hill. Grandma's instant coffee tasted extra sweet."] : null);

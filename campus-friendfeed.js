@@ -199,6 +199,7 @@
     ON("ticketing", e => e.step === "show" ? e.id : null, e => e.fav ? "앙코르에 최애곡 나옴. 옆에서 친구가 외쳐 준 덕분" : "공연 다녀옴. 목 쉼. 후회 없음", e => e.fav ? "They played my favorite at the encore. My friend shouted for it" : "Concert done. Voice gone. No regrets", "🎸");
     ON("whereAmI", e => e.step === "found" ? e.id : null, e => e.clues <= 1 ? "힌트 하나 줬는데 바로 찾아옴. 친구가 무서움" : "나 어디게 했는데 결국 찾아옴. 간식 사 줌", e => e.clues <= 1 ? "Gave one clue and they showed up. My friend is scary" : "Played where-am-I. They found me. Bought snacks", "📍");
     ON("twentyQ", e => e.step === "win" && e.used <= 6 ? e.id : null, () => "스무고개 했는데 금방 맞힘. 다음엔 더 어려운 거 낸다", () => "Played twenty questions. Guessed way too fast. Next one's harder", "❓");
+    ON("waterStation", e => e.friend, e => "갑천 마라톤 급수대 봉사. 신발 다 젖음", e => "Volunteered at the Gapcheon marathon water table. Shoes soaked", "🥤");
     ON("magicShow", e => e.friend, e => "노은역 광장 마술 공연 바람잡이 함. 아직도 어떻게 한 건지 모름", e => "Played the shill at a magic show at Noeun Station. Still don't know how it works", "🃏");
     ON("droneShot", e => e.friend, e => e.safe ? "갑천에서 드론 바람 봐 줌. 사진 잘 나옴" : "갑천에서 드론 찾느라 풀숲을 한 시간 뒤짐", e => e.safe ? "Spotted wind for a drone at Gapcheon. Great shots" : "Spent an hour in the riverside grass looking for a drone", "🚁");
     ON("briquette", e => e.friend, e => e.ok ? "연탄 300장 올림. 팔이 내 팔이 아님" : "연탄 나눔 다녀옴. 내년엔 더 빨리 올린다", e => e.ok ? "Carried 300 briquettes. My arms are not my arms" : "Briquette delivery done. Faster next year", "🧱");

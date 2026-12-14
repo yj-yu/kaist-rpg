@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["waterStation", ["waterStation"], () => true, ["마라톤 급수대 봉사했어", "I volunteered at a marathon water station"], ["\"다음엔 너도 뛰어 봐. 10킬로부터.\"", "\"Next time, run it yourself. Start with the 10K.\""]],
     ["magicShow", ["magicShow"], () => true, ["역 광장에서 카드 마술 공연했어", "I did a card magic show at the station plaza"], ["\"설 때 와서 할머니한테도 보여 드려. 엄청 좋아하시겠다.\"", "\"Show Grandma when you're home for New Year. She'll love it.\""]],
     ["droneShot", ["droneShot"], () => true, ["갑천에서 드론으로 사진 찍었어", "I took drone photos at Gapcheon"], ["\"그거 위험한 거 아니지? 사진은 가족방에 올려 줘.\"", "\"That's not dangerous, right? Post the photos in the family chat.\""]],
     ["briquette", ["briquette"], () => true, ["연탄 나눔 봉사 다녀왔어", "I helped deliver coal briquettes"], ["\"옛날엔 우리 집도 연탄 땠는데. 장갑 꼭 끼고, 허리 조심해.\"", "\"We used briquettes too, back in the day. Wear gloves and mind your back.\""]],
