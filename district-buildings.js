@@ -537,6 +537,15 @@ window.KaistDistrictBuildings = function(K) {
         if(open)quad(bucket,at(u,.02,.005),at(u,d,.005),at(u,d,.065),at(u,.02,.085),skin.stone,"#97988f");
       }
       quad(bucket,at(l,dl,.065),at(r,dr,.065),at(r,dr,.005),at(l,dl,.005),skin.stone,"#97988f");
+      if(K.tier!=="low"){
+        // Apron depths and the road-facing boundary are surveyed. A shallow
+        // estimated chamfer softens the otherwise razor-sharp slab edge while
+        // staying just inside that measured boundary.
+        const bevel=Math.min(.065,Math.min(dl,dr)*.12);
+        quad(bucket,at(l,Math.max(.02,dl-bevel),.071),at(r,Math.max(.02,dr-bevel),.071),
+          at(r,dr,.066),at(l,dl,.066),faces.apronSlabs,"#d1cec6",
+          (r-l)/2,bevel/2,phase+l/2,Math.min(dl,dr)/2);
+      }
       if(j===2 && Math.min(dl,dr)>1.7 && r-l>1.4){
         const mid=(l+r)/2,dist=Math.min(dl,dr)-.28;
         // Estimated grate position. Clip to the same diagonal as the
