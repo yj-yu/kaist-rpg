@@ -140,6 +140,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("turtleBug", e => e.first ? ["🐢", "토요일 아침 전민동 어린이 코딩 교실. 거북이가 계단 대신 이상한 걸 그리면 꼬마랑 한 줄씩 따라가 봤다. \"대학생 쌤\" 소리를 처음 들었다.", "Saturday morning at a kids' coding class in Jeonmin. When a turtle drew something odd, I traced it line by line with the kid. First time anyone called me teacher."] : null);
     on("inkNote", e => e.first ? ["🖋️", "생명화학공학과동 연구실 냉장고에 이름 없는 고맙다는 쪽지. 잉크를 크로마토그래피로 펼쳐 누가 썼는지 찾아 줬다. 답장 쪽지가 줄줄이 붙었다.", "Unsigned thank-you notes on a lab fridge in the chemical engineering building. I spread the ink with chromatography to find the writers. Reply notes piled up."] : null);
     on("journalClub", e => e.first ? ["🧐", "월요일 저녁 N4 과학 기사 허점 찾기 모임. 커피가 학점을 올린다는 기사부터 의심하는 법을 배웠다.", "Monday evening at the N4 fact-check club. I learned to doubt headlines, starting with 'coffee raises grades.'"] : null);
     on("roomMatch", e => e.first ? ["🏷️", "층장으로 새 학생 여덟의 방을 배정했다. 코 고는 학생과 잠귀 밝은 학생은 꼭 떨어뜨려 놓으라는 사감 선생님 말을 기억하며.", "As floor rep I matched rooms for eight new students, remembering the supervisor's warning: never put a snorer with a light sleeper."] : null);

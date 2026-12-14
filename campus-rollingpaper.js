@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    turtlebug: ["답을 바로 주지 않고 같이 찾아 주는 사람.", "You help people find the answer instead of just handing it over."],
     inknote: ["작은 고마움도 끝까지 찾아가 전해 주는 사람.", "You make sure even small thanks reach the right person."],
     journalclub: ["그럴듯한 말 앞에서 한 번 더 묻는 사람.", "You ask one more question when something sounds too neat."],
     anchovybox: ["헷갈릴 때 셋으로 나눠 차근차근 좁히는 사람.", "When things blur, you split them in three and narrow it down."],
