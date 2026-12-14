@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["janggi", ["janggi"], () => true, ["공원에서 어르신이랑 장기 박보 풀었어", "I solved janggi puzzles with an elder at the park"], ["\"아빠가 좋아하겠네. 명절에 한 판 둬 드려.\"", "\"Dad would love that. Play him a game over the holidays.\""]],
     ["pipeFix", ["pipeFix"], () => true, ["동네 할머니 댁 수도관 고치는 봉사 했어", "I volunteered fixing pipes at a grandmother's house"], ["\"착하다. 우리 집 싱크대도 좀 봐 줄래? 물이 잘 안 내려가.\"", "\"That's my kid. Can you look at our sink too? It drains slowly.\""]],
     ["flyCross", ["flyCross"], () => true, ["초파리 교배로 유전자형 맞히는 실험 했어", "I worked out genotypes with fruit fly crosses"], ["\"엄마 쌍꺼풀은 누구 닮은 건지 알 수 있어?\"", "\"So can you tell who I got my double eyelids from?\""]],
     ["stoneSkip", ["stoneSkip"], () => true, ["갑천에서 물수제비 떴어", "I skipped stones on the Gapcheon"], ["\"너 어릴 때 냇가에서 세 번 튀기고 엄청 좋아했는데.\"", "\"When you were little, three skips at the creek made your whole day.\""]],

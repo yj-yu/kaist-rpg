@@ -140,6 +140,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("janggi", e => e.first ? ["♟️", "중구 공원 정자에서 장기 두는 어르신이 박보를 내 주셨다. 한 수로 외통 장군. 틀린 장군엔 \"멍군!\"이 바로 돌아왔다. 보온병 보리차가 따뜻했다.", "At a park pavilion in Jung-gu, an old janggi player set me some puzzles. Checkmate in one. Every wrong check got an instant block. The thermos barley tea was warm."] : null);
     on("pipeFix", e => e.first ? ["🪠", "일요일 아침 가양동 집수리 봉사. 마당 밑 수도관 조각을 하나씩 돌려 이었다. 할머니가 수도꼭지를 틀자 물이 콸콸, 다 같이 박수.", "Sunday morning home repair in Gayang. We rotated the pipe pieces under the yard one by one. When the grandmother turned the tap and water gushed, everyone clapped."] : null);
     on("flyCross", e => e.first ? ["🧬", "금요일 오전 생명과학과 실험실. 초파리 마흔 마리 눈 색을 세다가 눈이 빨개질 뻔했다. 흰 눈이 하나라도 나오면 답이 보인다.", "Friday morning in the Biology lab. Counting forty fruit flies' eye colors nearly made mine red. One white-eyed fly and the answer jumps out."] : null);
     on("stoneSkip", e => e.first ? ["🌊", "해 질 녘 갑천에서 물수제비. 납작한 돌을 찾느라 던진 시간보다 고른 시간이 길었다. 퐁퐁퐁, 그 소리가 좋다.", "Stone skipping on the Gapcheon at sunset. I spent longer hunting for flat stones than throwing them. I love that plip-plip sound."] : null);

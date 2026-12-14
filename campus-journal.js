@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const jngj = K.janggi?.state; if (jngj?.n) out.push(["♟️", L("공원 박보 장기", "Park janggi puzzles"), L(`${jngj.n}번, ${jngj.solved}판 풀이, 별 ${jngj.stars}개`, `${jngj.n} visits, ${jngj.solved} solved, ${jngj.stars} stars`), null]);
       const pfj = K.pipeFix?.state; if (pfj?.n) out.push(["🪠", L("집수리 봉사", "Home repair volunteering"), L(`${pfj.n}번, 별 ${pfj.stars}개`, `${pfj.n} Sundays, ${pfj.stars} stars`), null]);
       const fcj = K.flyCross?.state; if (fcj?.n) out.push(["🧬", L("초파리 교배 실험", "Fruit fly crosses"), L(`${fcj.n}번, 별 ${fcj.stars}개`, `${fcj.n} labs, ${fcj.stars} stars`), null]);
       const ssj = K.stoneSkip?.state; if (ssj?.n) out.push(["🌊", L("갑천 물수제비", "Gapcheon stone skipping"), L(`${ssj.n}번, 최고 ${ssj.best}번 튐`, `${ssj.n} days, best ${ssj.best} skips`), null]);
