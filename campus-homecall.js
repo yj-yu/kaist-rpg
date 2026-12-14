@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["bazaarChange", ["bazaarChange"], () => true, ["나눔 바자회에서 거스름 봉사를 했어", "I volunteered at a charity bazaar counter"], ["\"돈 만지는 일은 꼼꼼해야 한다.\"", "\"Handling money takes care.\""]],
     ["slideToy", ["slideToy"], () => true, ["월평동 장난감 수리점에서 퍼즐 맞추는 알바를 했어", "I reset puzzles at a toy repair shop in Wolpyeong"], ["\"너 어릴 때 그런 퍼즐 다 뜯어서 맞췄잖아.\"", "\"You used to pull those puzzles apart and rebuild them as a kid.\""]],
     ["pourLab", ["pourLab"], () => true, ["화학과 조교실에서 용액 준비 알바를 했어", "I did a solution prep job in the chemistry TA room"], ["\"약품 만질 땐 장갑 꼭 껴라.\"", "\"Always wear gloves around chemicals.\""]],
     ["lightsOut", ["lightsOut"], () => true, ["과학관에서 아이들한테 전구 퍼즐 설명했어", "I explained a light puzzle to kids at the science museum"], ["\"너 어릴 때도 과학관 가면 안 나오려고 했는데.\"", "\"You never wanted to leave the science museum when you were little.\""]],
