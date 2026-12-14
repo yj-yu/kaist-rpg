@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const hsj = K.hangShow?.state; if (hsj?.n) out.push(["🪝", L("미술관 그림 걸기", "Gallery hanging"), L(`${hsj.n}주, 별 ${hsj.stars}개, ${hsj.earned.toLocaleString()}원`, `${hsj.n} weeks, ${hsj.stars} stars, ₩${hsj.earned.toLocaleString()}`), null]);
       const pcrj = K.pcrPrimer?.state; if (pcrj?.n) out.push(["🧫", L("PCR 프라이머 고르기", "PCR primer picking"), L(`${pcrj.n}주, 별 ${pcrj.stars}개`, `${pcrj.n} weeks, ${pcrj.stars} stars`), null]);
       const fbkj = K.foodBank?.state; if (fbkj?.n) out.push(["🥫", L("푸드뱅크 꾸러미 나누기", "Food bank packing"), L(`${fbkj.n}번, 별 ${fbkj.stars}개`, `${fbkj.n} times, ${fbkj.stars} stars`), null]);
       const lgcj = K.logicGate?.state; if (lgcj?.n) out.push(["🔀", L("논리 회로 실습", "Logic circuit lab"), L(`${lgcj.n}주, 별 ${lgcj.stars}개`, `${lgcj.n} weeks, ${lgcj.stars} stars`), null]);
