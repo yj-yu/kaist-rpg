@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    sandbag: ["필요한 곳만 딱 막아 주는 든든한 사람.", "You hold the line exactly where it matters."],
     taassign: ["모두에게 맞는 자리를 찾아 주는 사람.", "You find the right place for everyone."],
     carevisit: ["외로운 사람 문을 먼저 두드리는 사람.", "You knock first on lonely doors."],
     dicing: ["군더더기 없이 깔끔하게 나누는 사람.", "You divide things cleanly, no waste."],
