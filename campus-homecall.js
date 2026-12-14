@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["labMove", ["labMove"], () => true, ["연구실 이사 때 장비 자리 정하는 알바를 했어", "I planned the equipment layout for a lab move"], ["\"우리 집 가구 배치도 좀 봐 줘.\"", "\"Come rearrange our furniture too.\""]],
     ["expoVan", ["expoVan"], () => true, ["엑스포 행사장 셔틀 배차표 짜는 알바를 했어", "I planned the shuttle schedule at an Expo event"], ["\"너는 어릴 때부터 줄 세우는 건 잘했지.\"", "\"You were always good at lining things up.\""]],
     ["dumplingRun", ["dumplingRun"], () => true, ["기숙사에서 시험 기간 야식 나눠 주는 알바를 했어", "I worked handing out finals-week snacks in the dorm"], ["\"남 챙기느라 너는 굶지 말고.\"", "\"Don\'t go hungry yourself while feeding everyone.\""]],
     ["blockTown", ["blockTown"], () => true, ["도서관에서 아이들 블록 놀이 봉사를 했어", "I volunteered at kids' block play in a library"], ["\"너 어릴 때도 블록 무너지면 울었는데.\"", "\"You used to cry when your blocks fell over.\""]],
