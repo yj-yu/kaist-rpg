@@ -267,6 +267,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    florist: { ev: "florist", ok: () => true, pts: 2, ic: "🌹", n: ["꽃집 알바", "Flower shop job"] },
     janggi: { ev: "janggi", ok: e => (e?.solved || 0) >= 1, pts: 2, ic: "♟️", n: ["공원 박보 장기", "Park janggi puzzles"] },
     pipeFix: { ev: "pipeFix", ok: () => true, pts: 2, ic: "🪠", n: ["집수리 봉사", "Home repair volunteering"] },
     flyCross: { ev: "flyCross", ok: () => true, pts: 2, ic: "🧬", n: ["초파리 교배 실험", "Fruit fly crosses"] },
