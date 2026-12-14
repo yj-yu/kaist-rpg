@@ -859,7 +859,21 @@ window.KaistDistrictBuildings = function(K) {
         for(const [lo,hi,col,label] of stores||[]){
           const width=len*(hi-lo)/100,left=len*(1-hi/100),right=len*(1-lo/100);
           const shopName=label || (width<2.5?"":b.shops?.[0]) || "";
-          shopfront(left,right,ground,fasciaY,shopName,survey.storeFrame,col,shopArt.get(label)||null,survey.signHeight);
+          const fasciaArt=shopArt.get(label)||null;
+          shopfront(left,right,ground,fasciaY,shopName,survey.storeFrame,col,fasciaArt,survey.signHeight);
+          if(K.tier!=="low" && scan && !fasciaArt && width>=.24 && fasciaY-ground>=.45){
+            // The scan fixes each storefront's horizontal extent, height and
+            // colour. Close the estimated shallow sign box at its top and
+            // both ends so oblique street views do not expose a paper-thin
+            // plane. The existing lower return remains unchanged.
+            const height=fasciaY-ground;
+            const signH=survey.signHeight==null?Math.min(height*.27,.93):Math.min(survey.signHeight,height-.3);
+            const head=fasciaY-signH,back=.02,front=.14,colour=col||"#696c67";
+            for(const x of [left,right])
+              quad(bucket,at(x,head,back),at(x,head,front),at(x,fasciaY,front),at(x,fasciaY,back),faces.plain,colour);
+            quad(bucket,at(left,fasciaY,back),at(right,fasciaY,back),
+              at(right,fasciaY,front),at(left,fasciaY,front),faces.plain,colour);
+          }
           if(label==="다온마라탕"){
             // The orange standing advertisement is beside the glazed entrance in the survey.
             const x=left+.28,depth=.79,radius=.21;
