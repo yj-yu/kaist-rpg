@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    gapyear: ["🤔", ["휴학 고민할 때 정답 대신 질문해 줘서 고마웠어. 그 질문 덕에 내 마음을 알았어.", "When I was thinking about a leave, you asked instead of answering. That question showed me what I wanted."]],
     stonetower: ["🪨", ["상소동에서 같이 쌓은 돌탑, 맨 위에 둔 작은 돌 내가 고른 거 기억해?", "The stone tower at Sangso, remember I picked the little one on top?"]],
     foodbooth: ["🍢", ["축제 부스에서 나 국물 자리 맡겨 준 거, 내가 잘하는 거 알아봐 줘서 고마웠어.", "At the festival booth you put me on soup. Thanks for noticing what I'm good at."]],
     jacket: ["🧥", ["네가 정해 준 과잠 치수, 소매 길이까지 딱이야. 어떻게 안 거야?", "The jacket size you picked for me is perfect, even the sleeves. How did you know?"]],

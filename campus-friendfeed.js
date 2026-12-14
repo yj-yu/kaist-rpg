@@ -199,6 +199,7 @@
     ON("ticketing", e => e.step === "show" ? e.id : null, e => e.fav ? "앙코르에 최애곡 나옴. 옆에서 친구가 외쳐 준 덕분" : "공연 다녀옴. 목 쉼. 후회 없음", e => e.fav ? "They played my favorite at the encore. My friend shouted for it" : "Concert done. Voice gone. No regrets", "🎸");
     ON("whereAmI", e => e.step === "found" ? e.id : null, e => e.clues <= 1 ? "힌트 하나 줬는데 바로 찾아옴. 친구가 무서움" : "나 어디게 했는데 결국 찾아옴. 간식 사 줌", e => e.clues <= 1 ? "Gave one clue and they showed up. My friend is scary" : "Played where-am-I. They found me. Bought snacks", "📍");
     ON("twentyQ", e => e.step === "win" && e.used <= 6 ? e.id : null, () => "스무고개 했는데 금방 맞힘. 다음엔 더 어려운 거 낸다", () => "Played twenty questions. Guessed way too fast. Next one's harder", "❓");
+    ON("gapYear", e => e.stage === "back" ? e.id : null, e => "복학 신청 완료. 다시 학생이다", e => "Re-enrolled. A student again", "🎒");
     ON("stoneTower", e => e.mate, e => e.fell ? "상소동 돌탑 쌓다 와르르. 돌 굴러가는 소리에 둘 다 웃음 터짐" : "상소동 숲에서 돌탑 쌓음. 소원은 비밀", e => e.fell ? "Our stone tower at Sangso came crashing down. We cracked up at the rolling stones" : "Stacked a stone tower in the Sangso forest. The wish is a secret", "🪨");
     ON("foodBooth", e => e.ids?.length ? e.ids : null, e => "축제 학과 부스 알바 완료. 파전 냄새 아직도 남", e => "Done with the festival booth shift. Still smell like pancakes", "🍢");
     ON("jacket", e => e.stage === "arrive" && e.ids?.length ? e.ids : null, e => "과잠 왔다! 총무 덕에 치수 딱 맞음", e => "Department jackets arrived! Perfect fit thanks to our organizer", "🧥");

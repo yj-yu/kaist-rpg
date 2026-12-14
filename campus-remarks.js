@@ -295,3 +295,9 @@
     id => { if ((K.bonds?.level?.(id) || 0) < 1) return null; const w = K.profMail?.state?.wait; if (w) return L("교수님 답장 왔어? 메일 제목에 학번 썼지?", "Did the professor reply? You put your student ID in the subject, right?"); const r = K.clubRecruit?.state?.last; if (r && day() - r.day <= 2) return r.got >= 5 ? L("박람회 천막 앞에 줄 선 거 봤어. 너 홍보 체질이다.", "Saw the line at your fair tent. You're a natural at this.") : L("박람회 천막 지나가다 봤어. 목 괜찮아?", "Saw you at the fair tent. How's your voice?"); return null; }
   );
 })(window.KRPG);
+// 휴학 고민 뒤 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const s = K.gapYear?.state?.last; if (!s || s.id !== id) return null; if (s.backDay != null && day() - s.backDay <= 5) return L("쉬고 오니까 강의실 냄새도 반갑더라.", "After the break, even the lecture hall smell feels welcoming."); if (s.go || day() - s.day > 10) return null; return s.good ? L("남기로 한 거, 잘한 것 같아. 그날 물어봐 줘서 고마워.", "Staying was the right call, I think. Thanks for asking me that day.") : L("남길 잘한 거겠지? 가끔 그 얘기 다시 생각나.", "Staying was right, wasn't it? I keep thinking about it."); }
+  );
+})(window.KRPG);

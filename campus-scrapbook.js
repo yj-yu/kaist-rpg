@@ -127,6 +127,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("gapYear", e => e.stage === "decide" && e.good ? ["🤔", e.go ? "휴학을 고민하던 친구가 한 학기 쉬기로 했다. 말리지 않고 끝까지 들어 준 게 잘한 일 같다." : "휴학을 고민하던 친구가 남기로 했다. 정답을 말해 준 게 아니라 같이 찾았다.", e.go ? "A friend decided to take a term off. Listening instead of arguing felt right." : "A friend decided to stay. We didn't hand them an answer; we found it together."] : null);
     on("clubRecruit", e => e.n >= 6 ? ["📣", `동아리 박람회 천막에서 신입 ${e.n}명을 모았다. 작년엔 내가 저 자리에서 사탕만 받아 갔는데.`, `Recruited ${e.n} freshers at the club fair tent. Last year I was the one just taking candy.`] : null);
     on("profMail", e => e.up ? ["✉️", "교수님께 정중하게 메일을 보냈더니 채점 실수가 바로잡혔다. 제목에 학번 쓰길 잘했다.", "A polite email to the professor got a grading slip corrected. Good thing I put my student ID in the subject."] : null);
     on("stoneTower", e => !e.fell && e.n >= 6 ? ["🪨", `상소동 숲에 돌 ${e.n}개짜리 탑을 쌓았다. 다음에 와도 서 있을까.`, `Stacked a ${e.n}-stone tower in the Sangso forest. Will it still stand next time?`] : null);
