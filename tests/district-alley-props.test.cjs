@@ -18,11 +18,12 @@ function build(tier){
   const K={tier,D:{r:[],bounds:[-100,-100,100,100]},districtStreetProps:{list:{poles}},
     hAt:()=>0,roadAt:()=>null,buildingAt:()=>null,waterAt:()=>null};
   hooks[0](K);
-  return captures.find(c=>c.opts.name==="district-alley-pots");
+  return Object.fromEntries(captures.map(c=>[c.opts.name,c]));
 }
 
 test("high quality alley basins keep their rolled lip and reinforced foot in one batch",()=>{
-  const low=build("low"),high=build("high");
+  const low=build("low")["district-alley-pots"];
+  const high=build("high")["district-alley-pots"];
   assert(low&&high);
   assert.equal(low.items.length,2);
   assert.equal(high.items.length,low.items.length);
@@ -41,4 +42,26 @@ test("high quality alley basins keep their rolled lip and reinforced foot in one
   assert(rolled>100,"rolled top lip vertices");
   assert(inner>50,"recessed inner wall vertices");
   assert(foot>50,"reinforced foot vertices");
+});
+
+test("high quality refuse bags retain gathered necks, tied loops and ground seams",()=>{
+  const low=build("low")["district-alley-bags"];
+  const high=build("high")["district-alley-bags"];
+  assert(low&&high);
+  assert.equal(low.items.length,3);
+  assert.equal(high.items.length,low.items.length);
+  assert.equal(low.geometry.attributes.position.count,504);
+  assert.equal(high.geometry.attributes.position.count,3132);
+  assert.equal(high.geometry.attributes.surfaceClass.count,high.geometry.attributes.position.count);
+  const p=high.geometry.attributes.position;
+  let seam=0,gather=0,loops=0;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i),radius=Math.hypot(x,z);
+    if(y>.007&&y<.03&&radius>.13&&radius<.17)seam++;
+    if(y>.405&&y<.525&&radius<.1)gather++;
+    if(y>.5&&y<.64&&Math.abs(x)<.13&&Math.abs(z)<.02)loops++;
+  }
+  assert(seam>50,"sealed contact seam vertices");
+  assert(gather>40,"gathered neck vertices");
+  assert(loops>40,"tied loop vertices");
 });
