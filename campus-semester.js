@@ -259,6 +259,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    friendPitch: { ev: "friendPitch", ok: () => true, pts: 2, ic: "📊", n: ["친구 발표 들어 주기", "Friend's practice talk"] },
     choir: { ev: "choir", ok: e => e?.pts >= 8, pts: 2, ic: "🎵", n: ["동네 합창단", "Neighborhood choir"] },
     woodshop: { ev: "woodshop", ok: () => true, pts: 2, ic: "🪚", n: ["목공 공방", "Woodshop"] },
     jokgu: { ev: "jokgu", ok: e => !!e?.win, pts: 2, ic: "🦶", n: ["학과 족구 승리", "Department jokgu win"] },
