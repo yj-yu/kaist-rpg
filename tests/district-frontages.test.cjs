@@ -219,6 +219,51 @@ test("surveyed Gung and Eoeun manholes gain two raised rings above low quality",
   assert.match(src,/if\(K\.tier!=="low"\)surveyedLidRings/);
 });
 
+test("surveyed district drain grates and stone stops gain physical depth above low quality",()=>{
+  const src=fs.readFileSync(require.resolve('../campus-roads.js'),'utf8');
+  const start=src.indexOf('  function surveyedGrate('),end=src.indexOf('\n  const dot =',start);
+  assert(start>=0&&end>start);
+  const helpers=new Function(src.slice(start,end)+'; return {surveyedGrate,surveyedStoneStop};')();
+  const panels=[],at=(u,v)=>[u,v],top=()=>2;
+  const grateCount=helpers.surveyedGrate(at,top,
+    (poly,height,material)=>panels.push({poly,height,material}),{recess:0,steel:13});
+  assert.equal(grateCount,13);
+  assert.equal(panels.length,13);
+  assert.equal(panels.filter(p=>p.material===0&&p.height()===1.994).length,1);
+  assert.equal(panels.filter(p=>p.material===13&&p.height()===2.004).length,12);
+  const transverse=panels.filter(({poly})=>{
+    const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]);
+    return Math.max(...xs)-Math.min(...xs)>.33&&Math.max(...zs)-Math.min(...zs)<.02;
+  });
+  assert.equal(transverse.length,7);
+
+  const caps=[],walls=[];
+  const stoneCount=helpers.surveyedStoneStop(at,top,
+    (poly,height,material)=>caps.push({poly,height,material}),
+    (a,b,lower,upper,material)=>walls.push({a,b,lower,upper,material}),14);
+  assert.equal(stoneCount,9);
+  assert.equal(caps.length,5);
+  assert.equal(walls.length,4);
+  assert(caps.every(p=>p.material===14)&&walls.every(p=>p.material===14));
+  const topPanel=caps[0];
+  assert.deepEqual([Math.min(...topPanel.poly.map(p=>p[0])),Math.max(...topPanel.poly.map(p=>p[0])),
+    Math.min(...topPanel.poly.map(p=>p[1])),Math.max(...topPanel.poly.map(p=>p[1]))],[-.185,.185,-.62,.62]);
+  assert.equal(topPanel.height(),2.34);
+  assert.equal(walls[0].lower(),2);
+  assert.equal(walls[0].upper(),2.06);
+  assert.equal(caps[1].height(caps[1].poly[0]),2.06);
+  assert.equal(caps[1].height(caps[1].poly[3]),2.34);
+
+  const context={window:{}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../district-road-survey.js'),'utf8'),context);
+  const marks=context.window.KaistDistrictRoadSurvey.marks;
+  const grates=marks.filter(mark=>mark[0]==='grate'),stones=marks.filter(mark=>mark[0]==='stone');
+  assert.deepEqual([grates.length,grates.filter(([,x])=>x>=-700).length],[2,2]);
+  assert.deepEqual([stones.length,stones.filter(([,x])=>x< -700).length],[5,5]);
+  assert.match(src,/K\.tier==="low"[\s\S]*surveyedStoneStop\(at,top,drape,wall,kind\.stone\)/);
+  assert.match(src,/K\.tier==="low"[\s\S]*surveyedGrate\(at,top,drape,\{recess:kind\.asphalt,steel:kind\.steel\}\)/);
+});
+
 test('district clipping keeps partial index runs, transforms and the full shadow range',()=>{
   const T=window.THREE;
   const pen=new Proxy({}, {get:()=>()=>pen});
