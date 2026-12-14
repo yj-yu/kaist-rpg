@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    pipefix: ["🪠", ["가양동 마당에서 수도관 이을 때, 모서리부터 보라던 내 말에 네가 금방 감을 잡았지. 할머니 수도꼭지에서 물 나오던 순간, 같이 있어서 좋았어.", "Fixing pipes in that Gayang yard, you caught on fast when I said start from the edges. I'm glad we were together when water finally came out of the grandmother's tap."]],
     flycross: ["🧬", ["초파리 마흔 마리 세던 금요일, \"열성끼리 붙여 봐\"라는 말에 네가 무릎을 쳤지. 그때 표정이 아직 생생해.", "That Friday counting forty fruit flies, when I said \"cross it with the recessive one\" and you slapped your knee. I can still see your face."]],
     stoneskip: ["🌊", ["갑천에서 물수제비 뜨던 저녁, 납작한 돌 찾는다고 둘이 쪼그려 앉아 한참 뒤졌잖아. 그 노을 아래서 한 얘기들 아직 기억해.", "The evening we skipped stones on the Gapcheon, crouching forever to find flat ones. I still remember what we talked about under that sunset."]],
     playlist: ["🎧", ["네가 골라 준 다섯 곡, 아직도 그 순서대로 들어. 셋째 곡 나올 때마다 그 주가 생각나.", "I still listen to your five songs in that exact order. Every time the third one plays, I remember that week."]],

@@ -8,6 +8,7 @@
   const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   // [이벤트, 시간, 셈할지, 이름]
   const RULES = [
+    ["pipeFix", 3, () => true, ["집수리 봉사", "Home repair volunteering"]],
     ["repairCafe", 3, e => (e?.fixed || 0) >= 1, ["수리 카페", "Repair café"]],
     ["kioskClass", 2, () => true, ["키오스크 교실", "Kiosk class"]],
     ["plog", 2, () => true, ["플로깅", "Plogging"]],
