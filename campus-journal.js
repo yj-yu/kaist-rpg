@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const inj = K.inkNote?.state; if (inj?.n) out.push(["🖋️", L("냉장고 쪽지 주인 찾기", "Fridge note detective"), L(`${inj.n}주, 찾은 주인 ${inj.right}명`, `${inj.n} weeks, ${inj.right} writers found`), null]);
       const jcj = K.journalClub?.state; if (jcj?.n) out.push(["🧐", L("과학 기사 허점 찾기", "Science fact-check club"), L(`${jcj.n}번, 짚은 허점 ${jcj.right}개`, `${jcj.n} meetings, ${jcj.right} flaws caught`), null]);
       const rmj = K.roomMatch?.state; if (rmj?.n) out.push(["🏷️", L("층장 방 배정", "Floor rep room matching"), L(`${rmj.n}학기, 별 ${rmj.stars}개`, `${rmj.n} semesters, ${rmj.stars} stars`), null]);
       const abj = K.anchovyBox?.state; if (abj?.n) out.push(["🦐", L("중앙시장 건어물 가게", "Central market dried-fish shop"), L(`${abj.n}번, 맞힌 판 ${abj.solved}, 별 ${abj.stars}개`, `${abj.n} shifts, ${abj.solved} solved, ${abj.stars} stars`), null]);

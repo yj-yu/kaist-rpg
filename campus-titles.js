@@ -355,6 +355,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["inkSleuth", "u", ["잉크 탐정", "Ink Sleuth"], ["냉장고 쪽지 셋 다 주인 찾기 두 번", "Match all three fridge notes twice"], "inkPerfect", 2],
     ["skepticEye", "u", ["의심하는 눈", "Skeptic's Eye"], ["허점 찾기 모임에서 기사 셋 다 맞히기 세 번", "Catch all three flaws at the fact-check club three times"], "jcPerfect", 3],
     ["matchmakerRep", "u", ["짝 맞춤 층장", "Matchmaker Rep"], ["층장 방 배정 별 셋 두 번", "Get three stars on room matching twice"], "roomPerfect", 2],
     ["balanceEye", "u", ["저울눈", "Balance Eye"], ["건어물 가게 저울에서 열두 상자 판 맞히기", "Solve the twelve-box round at the market scale"], "anchovyHard", 1],
@@ -789,6 +790,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("inkNote", e => { if (e?.right === 3) bump("inkPerfect"); });
     K.on("journalClub", e => { if (e?.right === 3) bump("jcPerfect"); });
     K.on("roomMatch", e => { if (e?.stars === 3) bump("roomPerfect"); });
     K.on("anchovyBox", e => { if ((e?.solved || 0) >= 3) bump("anchovyHard"); });

@@ -140,6 +140,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("inkNote", e => e.first ? ["🖋️", "생명화학공학과동 연구실 냉장고에 이름 없는 고맙다는 쪽지. 잉크를 크로마토그래피로 펼쳐 누가 썼는지 찾아 줬다. 답장 쪽지가 줄줄이 붙었다.", "Unsigned thank-you notes on a lab fridge in the chemical engineering building. I spread the ink with chromatography to find the writers. Reply notes piled up."] : null);
     on("journalClub", e => e.first ? ["🧐", "월요일 저녁 N4 과학 기사 허점 찾기 모임. 커피가 학점을 올린다는 기사부터 의심하는 법을 배웠다.", "Monday evening at the N4 fact-check club. I learned to doubt headlines, starting with 'coffee raises grades.'"] : null);
     on("roomMatch", e => e.first ? ["🏷️", "층장으로 새 학생 여덟의 방을 배정했다. 코 고는 학생과 잠귀 밝은 학생은 꼭 떨어뜨려 놓으라는 사감 선생님 말을 기억하며.", "As floor rep I matched rooms for eight new students, remembering the supervisor's warning: never put a snorer with a light sleeper."] : null);
     on("anchovyBox", e => e.first ? ["🦐", "금요일 아침 중앙시장 건어물 가게. 전자저울이 고장 나 양팔 저울로 덜 담긴 멸치 상자를 찾았다. 셋으로 나눠 다는 게 요령.", "Friday morning at a dried-fish shop in the central market. The digital scale was broken, so I found the underfilled anchovy box with a balance. The trick is splitting into threes."] : null);

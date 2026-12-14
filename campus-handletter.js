@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    inknote: ["🖋️", ["냉장고 쪽지 잉크 펼치던 날 기억나? 그 뒤로 나도 고마운 일 있으면 쪽지 써. 이름은 꼭 쓰고.", "Remember spreading the ink from those fridge notes? Since then I write notes when I'm grateful too. With my name on them."]],
     journalclub: ["🧐", ["허점 찾기 모임에서 내가 보기 하나 지워 줬던 거 기억나? 요즘 기사 볼 때마다 네가 \"비교군은?\" 하던 목소리가 들려.", "Remember when I crossed out an option for you at the fact-check club? Every article I read now, I hear you asking \"where's the control group?\""]],
     anchovybox: ["🦐", ["중앙시장에서 멸치 상자 달던 날, 내가 셋으로 나누라고 했는데 네가 더 잘하더라. 그날 받은 멸치로 볶음 해 먹었어.", "That day weighing anchovy boxes at the market, I told you to split in threes and you did it better than me. I made stir-fried anchovies with the bag we got."]],
     maker3d: ["⚙️", ["메이커 스페이스에서 네가 뽑아 준 부품, 아직 책상에 붙어 있어. 눕히는 방향 하나로 그렇게 달라지는 줄 몰랐어.", "The part you printed at the makerspace is still on my desk. I never knew the angle you lay it down could change so much."]],
