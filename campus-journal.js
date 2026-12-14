@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const egdj = K.eggDrop?.state; if (egdj?.n) out.push(["🪂", L("달걀 낙하 대회", "Egg drop contest"), L(`${egdj.n}번, 1등 ${egdj.wins}번`, `${egdj.n} contests, ${egdj.wins} wins`), null]);
       const tfxj = K.tashuFix?.state; if (tfxj?.n) out.push(["🛻", L("타슈 재배치 알바", "Bike rebalancing shift"), L(`${tfxj.n}번, 다 맞춘 날 ${tfxj.perfect}번`, `${tfxj.n} shifts, ${tfxj.perfect} perfect`), null]);
       const blnj = K.busLine?.state; if (blnj && Object.keys(blnj.got).length) out.push(["🚏", L("버스 노선 수첩", "Bus line notebook"), L(`${Object.keys(blnj.got).length}/78 노선`, `${Object.keys(blnj.got).length}/78 lines`), null]);
       const jgj = K.jegi?.state; if (jgj?.n) out.push(["🎐", L("공원 제기차기", "Jegi in the park"), L(`${jgj.n}번, 최고 ${jgj.best}점`, `${jgj.n} times, best ${jgj.best}`), null]);

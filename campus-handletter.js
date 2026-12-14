@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    eggdrop: ["🪂", ["과학공원에서 풍선 두 개랑 비닐봉지로 달걀 지키던 날, 우리 둘 다 초등학생보다 더 떨었잖아.", "The day we guarded an egg with two balloons and a plastic bag at the science park, we were more nervous than the kids."]],
     jegi: ["🎐", ["일요일 아침 공원에서 어르신들 사이에 끼어 제기 차던 거, 우리 둘만 종아리 붙잡고 내려왔잖아. 그 계단 아직도 웃겨.", "That Sunday we kicked jegi with the elders and then limped down the stairs holding our calves. Still makes me laugh."]],
     volleyscore: ["🔢", ["체육관에서 네가 기록지 들고 진지하게 서브 순서 세던 얼굴, 아직도 생각나면 웃겨. 손가락 신호는 내가 평생 해 줄게.", "Your serious face counting the serve order at the gym still makes me laugh. I'll do the finger signals for life."]],
     midpoint: ["📌", ["셋이 사는 데가 다 다른데 네가 늘 \"여기면 다들 이십 분\" 하고 딱 정해 줬잖아. 그거 은근 고마웠어.", "We all lived in different places, and you always said \"here it's twenty minutes for everyone.\" I quietly appreciated that."]],
