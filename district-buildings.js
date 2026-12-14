@@ -820,9 +820,15 @@ window.KaistDistrictBuildings = function(K) {
               face(x0,x1,floorBottom,floorTop,.07,tile,paneTint,Math.max(1,Math.round(count/2)));
               if(K.tier!=="low" && f>=2 && x1-x0>.35){
                 // Window spans and sill heights are surveyed. The shallow
-                // projection is estimated, but keeps upper panes from reading
-                // as decals and sheds a narrow, stable shadow down the wall.
+                // reveal and projection are estimated, but keep upper panes
+                // from reading as decals and shed stable shadows down the wall.
                 const l=x0-.045,r=x1+.045,front=.18,lip=floorBottom-.052;
+                for(const x of [l,r])quad(bucket,at(x,floorBottom-.018,.045),
+                  at(x,floorTop+.04,.045),at(x,floorTop+.04,.135),
+                  at(x,floorBottom-.018,.135),faces.plain,"#918f87");
+                quad(bucket,at(l,floorTop+.04,.045),at(r,floorTop+.04,.045),
+                  at(r,floorTop+.04,.135),at(l,floorTop+.04,.135),
+                  faces.plain,"#918f87");
                 quad(bucket,at(l,floorBottom-.018,.055),at(r,floorBottom-.018,.055),
                   at(r,lip,front),at(l,lip,front),faces.plain,"#c8c5ba");
                 face(l,r,lip-.02,lip,front,faces.plain,"#aaa79f");
