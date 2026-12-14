@@ -277,3 +277,9 @@
     id => { const s = K.jacket?.state; if (!s?.last || day() - s.last.day > 5) return null; const i = (s.ppl || []).findIndex(p => p.id === id); if (i < 0 || !s.paid?.[i]) return null; return s.size[i] === K.jacket.SAY[s.ppl[i].say][1] ? L("과잠 딱 맞아. 총무님 감사합니다.", "The jacket fits perfectly. Thank you, treasurer.") : L("과잠 좀... 소매가 손을 다 덮어. 그래도 따뜻해.", "The jacket's a bit... the sleeves swallow my hands. Still warm though."); }
   );
 })(window.KRPG);
+// 축제 부스 같이 본 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const s = K.foodBooth?.state?.last; if (!s || !s.ids?.includes(id) || day() - s.day > 4) return null; return s.lost > s.sold / 2 ? L("부스 때 줄 너무 길어서 손님 다 갔잖아. 내년엔 사람 더 부르자.", "The line was so long at the booth, people left. Let's get more hands next year.") : L("팔 아직도 아파. 전 몇 장 뒤집은 거야 우리.", "My arm still hurts. How many pancakes did we flip?"); }
+  );
+})(window.KRPG);

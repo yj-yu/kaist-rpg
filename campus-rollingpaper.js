@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    foodbooth: ["축제 부스 마감하고 남은 떡볶이 나눠 먹던 거, 그게 축제 제일 맛있는 순간.", "Splitting leftover tteokbokki after closing the booth. Best moment of the festival."],
     jacket: ["과잠 입을 때마다 네가 단톡에서 치수 물어보던 거 생각나.", "Every time I wear the jacket I remember you asking sizes in the group chat."],
     drive: ["조수석에서 본 너는 생각보다 진지하더라. 핸들 잡으면 사람이 바뀌어.", "From the passenger seat you looked so serious. Hands on the wheel, a different person."],
     mycold: ["아플 때 와 준 사람은 잊히지가 않더라.", "You never forget who showed up when you were sick."],
