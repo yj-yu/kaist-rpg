@@ -241,3 +241,9 @@
     id => { const s = K.snowball?.state?.last; if (!s || !s.ids?.includes(id) || day() - s.day > 4) return null; return s.hits >= 6 ? L("눈싸움 때 너 바람까지 계산했지? 다음엔 나도 각도기 들고 간다.", "You calculated the wind in that snowball fight, didn't you? I'm bringing a protractor next time.") : L("눈싸움 하고 나서 장갑 아직도 라디에이터 위에서 말리는 중이야.", "My gloves from the snowball fight are still drying on the radiator."); }
   );
 })(window.KRPG);
+// 탐조 같이 간 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const s = K.birding?.state?.last; if (!s || s.mate !== id || day() - s.day > 4) return null; if (s.flew) return L("그날 새 날아간 거 솔직히 내 재채기 때문이었어. 미안.", "Honestly, that bird flew off because I sneezed. Sorry."); const B = K.birding.BIRDS[s.id]; return s.ok ? L(`요즘 물가 지나가면 자꾸 ${B[0][0]} 찾게 돼.`, `Every time I pass the water I look for a ${B[0][1]} now.`) : L("도감 다시 봤는데 그 새 진짜 헷갈리게 생겼더라. 우리 잘못 아님.", "I checked the guide again. That bird is honestly confusing. Not our fault."); }
+  );
+})(window.KRPG);

@@ -20,6 +20,8 @@ module.exports = async ({ browser, base, out }) => {
   await page.evaluate(id => document.querySelector(`#birding button[data-bird="${id}"]`).click(), c.cur.id);
   const b = await page.evaluate(id => ({ got: KRPG.birding.state.got, ok: KRPG.birding.state.ok, cur: KRPG.birding.state.cur, d: KRPG.bonds.score(id), txt: document.querySelector("#birding").innerText }), a.id);
   if (!b.got[c.cur.id] || b.ok !== 1 || b.cur || b.d - a.p0 < 2 || !b.txt.includes("수첩")) throw Error("guess " + JSON.stringify(b));
+  const rm = await page.evaluate(id => (KRPG.remarkHooks || []).map(h => { try { return h(id); } catch (e) { return null; } }).filter(Boolean).join("|"), a.id);
+  if (!/물가|도감|재채기/.test(rm)) throw Error("remark " + rm);
   // 두 번째: 끝까지 지켜보기
   const w = await page.evaluate(() => {
     const s = KRPG.birding.spot("gwanpyeong-jeonmin"); if (!s) return { err: "spot2" };
