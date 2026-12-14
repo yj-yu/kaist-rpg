@@ -79,6 +79,7 @@
       if (K.seniorGrad && c.month === 2 && c.date === 20 && K.seniorGrad.who()) out.push({ ic: "💐", t: L("선배 졸업식 10~15시, 대강당", "Senior's graduation 10:00-15:00, auditorium"), h: 10 });
       if (K.routeHearing?.state?.cur && c.weekday >= 1 && c.weekday <= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from >= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from <= 12) out.push({ ic: "🚏", t: L("노선 공청회 14~17시, 둔산 시청", "Route hearing 14:00-17:00, Dunsan City Hall"), h: 14 });
       if (K.kioskClass && (c.weekday === 2 || c.weekday === 4) && k > 0 && K.kioskClass.state.n > 0 && K.kioskClass.state.grads < 5) out.push({ ic: "📲", t: L("복지관 키오스크 교실 14~17시, 월평", "Kiosk class 14:00-17:00, Wolpyeong"), h: 14 });
+      if (K.streamBugs && c.weekday === 6) out.push({ ic: "🪲", t: L("대전천 물속 생물 조사 9~12시", "Daejeoncheon stream survey 9:00-12:00"), h: 9 });
       if (K.cipherNight && c.weekday === 3) out.push({ ic: "🏴", t: L("보안 동아리 암호 입문 밤 19~22시", "Security club cipher night 19:00-22:00"), h: 19 });
       if (K.groupSlot && c.weekday === 0) out.push({ ic: "🕐", t: L("단톡방 모임 시간 잡기 19~23시", "Group chat scheduling 19:00-23:00"), h: 19 });
       if (K.thinning && c.weekday === 0) out.push({ ic: "🌲", t: L("보문산 숲 가꾸기 조사 13~17시", "Bomunsan forest survey 13:00-17:00"), h: 13 });
