@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const spj = K.seatPlan?.state; if (spj?.n) out.push(["🍽️", L("원탁 저녁", "Round-table dinners"), L(`${spj.n}번, 꼭 맞은 자리 ${spj.perfect}번`, `${spj.n} dinners, ${spj.perfect} perfect`), null]);
       const lcj = K.ledCanopy?.state; if (lcj?.n) out.push(["🔆", L("LED 천장 거리", "LED canopy street"), L(`${lcj.n}밤, 별 ${lcj.stars}개`, `${lcj.n} nights, ${lcj.stars} stars`), null]);
       const ggj = K.geiger?.state; if (ggj?.n) out.push(["📟", L("계수기 실습", "Geiger counter lab"), L(`${ggj.n}번, 별 ${ggj.stars}개`, `${ggj.n} labs, ${ggj.stars} stars`), null]);
       const wfj = K.waterFilter?.state; if (wfj?.n) out.push(["🪣", L("물 거르기 실습", "Water filter lab"), L(`${wfj.n}번, 별 ${wfj.stars}개`, `${wfj.n} labs, ${wfj.stars} stars`), null]);

@@ -140,6 +140,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("seatPlan", e => e.first ? ["🍽️", "처음으로 내가 연 저녁. 원탁에 친구 넷, 누가 누구 옆에 앉을지 버스 안에서 내내 고민했다. 고민한 보람이 있었다.", "The first dinner I ever hosted. Four friends at a round table. I spent the whole bus ride planning who sits where, and it paid off."] : null);
     on("ledCanopy", e => e.first ? ["🔆", "은행동 LED 천장 거리, 깨진 그림 파일을 숫자 표만 보고 되살렸다. 내가 켠 그림이 머리 위에 뜨자 지나가던 아이가 손가락으로 가리켰다.", "On the LED canopy street in Eunhaeng-dong, I rebuilt broken pictures from a sheet of numbers. When mine lit up overhead, a passing kid pointed at it."] : null);
     on("geiger", e => e.first ? ["📟", "화요일 오전, 계수기를 들고 실습실 바닥을 칸칸이 쟀다. 숫자가 확 뛰는 칸에서 다들 \"여기다!\" 했다. 선량계는 끝까지 0이었다.", "Tuesday morning, I swept the lab floor square by square with a Geiger counter. When the number jumped, everyone said \"there!\" My dosimeter stayed at zero."] : null);
     on("waterFilter", e => e.first ? ["🪣", "금요일 오후, 페트병에 자갈이랑 숯을 쌓아 흙탕물을 걸렀다. 맑은 물이 똑똑 떨어질 때 다들 박수를 쳤다. 마시진 않았다.", "Friday afternoon, I stacked gravel and charcoal in a bottle and filtered muddy water. Everyone clapped when clear drops came out. Nobody drank it."] : null);
