@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    orienteer: ["🎽", ["러닝 크루 오리엔티어링", "Running crew orienteering"], ["일요일 아침에 도안 호수공원 러닝 크루 같이 가자. 지도 보고 깃발 찾는 거래.", "Running crew at Doan lake park Sunday morning? We find flags with a map."], ["다음엔 두 코스 다 최단", "Shortest on both courses next time"], "doan-gwanjeo"],
     linebalance: ["🧰", ["라인 밸런싱 실습", "Line balancing lab"], ["수요일 오후에 산업경영학동 라인 밸런싱 실습 같이 가자. 장난감 자동차 조립 라인 짜는 거래.", "Line balancing lab at the Industrial Management building Wednesday afternoon? We design a toy car assembly line."], ["다음엔 셋 다 최소로", "Minimum stations on all three next time"], "kaist"],
     scopebuild: ["🪐", ["천문 동아리 관측", "Astronomy club night"], ["금요일 밤에 N5 옥상 천문 동아리 관측 같이 가자. 망원경 직접 짜서 토성 본대.", "Astronomy club on the N5 roof Friday night? We build the telescope ourselves and look at Saturn."], ["다음엔 고리 틈까지", "The ring gap next time"], "kaist"],
     marketlunch: ["🥦", ["경로당 점심 장보기", "Senior center lunch shopping"], ["화요일 아침에 노은 시장 경로당 장보기 봉사 같이 가자. 둘이면 가게 셋 다 돌 수 있대.", "Senior center shopping at the Noeun market Tuesday morning? With two of us we can hit all three shops."], ["다음엔 예산 더 남기기", "Save more of the budget next time"], "noeun"],
@@ -148,6 +149,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.orienteer && x >= 19 && x < 23 && wd() === 6 && !/rain|snow/.test(K.weather?.kind || "") && K.orienteer.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("orienteer");
       if (K.lineBalance && x >= 10 && x < 15 && wd() === 3 && K.lineBalance.state.week !== "w" + Math.floor(d() / 7)) out.push("linebalance");
       if (K.scopeBuild && x >= 15 && x < 20 && wd() === 5 && !/rain|snow/.test(K.weather?.kind || "") && K.scopeBuild.state.week !== "w" + Math.floor(d() / 7)) out.push("scopebuild");
       if (K.marketLunch && x >= 6 && x < 9 && wd() === 2 && K.marketLunch.state.week !== "w" + Math.floor(d() / 7)) out.push("marketlunch");
@@ -245,6 +247,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("orienteer", e => { if (e?.friend) done("orienteer", [e.friend]); });
     K.on("lineBalance", e => { if (e?.friend) done("linebalance", [e.friend]); });
     K.on("scopeBuild", e => { if (e?.friend) done("scopebuild", [e.friend]); });
     K.on("marketLunch", e => { if (e?.friend) done("marketlunch", [e.friend]); });

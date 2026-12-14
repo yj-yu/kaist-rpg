@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    orienteer: ["🎽", ["호수공원에서 같이 깃발 찾던 일요일 아침 기억나? 숨차서 말도 못 하면서 지도는 끝까지 같이 봤잖아.", "Remember that Sunday morning hunting flags at the lake park? Too out of breath to talk, but we read the map together the whole way."]],
     linebalance: ["🧰", ["라인 밸런싱 실습에서 네가 \"잠깐, 무르자\" 했던 거 기억나. 그 한마디 덕에 한 자리 아꼈잖아. 요즘도 일 순서 정할 때 그 생각 해.", "Remember at the line balancing lab when you said \"wait, let's undo\"? That saved us a station. I still think of it when I plan my work."]],
     langbuddy: ["🛂", ["아마라 볼일 따라갔던 날, 네가 안내문을 쉬운 말로 바꿔 주는 거 보고 놀랐어. 나도 처음 듣는 설명이었거든.", "The day I tagged along on Amara's errand, I was amazed how you turned those notices into plain words. Even I learned something."]],
     scopebuild: ["🪐", ["N5 옥상에서 같이 토성 본 밤 기억나? 네가 접안렌즈 바꿔 끼우면서 \"이번엔 진짜 보인다\" 하던 목소리, 별보다 더 기억에 남아.", "Remember the night we saw Saturn on the N5 roof? Your voice saying \"this time it's really there\" as you swapped eyepieces stuck with me more than the stars."]],
