@@ -267,6 +267,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    kenken: { ev: "kenken", ok: () => true, pts: 2, ic: "🧮", n: ["수학 카페 숫자 상자", "Math cafe number cages"] },
     samul: { ev: "samul", ok: () => true, pts: 2, ic: "🪘", n: ["사물놀이 교실", "Samul nori class"] },
     lockerCode: { ev: "lockerCode", ok: e => e.ok, pts: 2, ic: "🔓", n: ["친구 사물함 열어 주기", "Opening a friend's locker"] },
     terminalDesk: { ev: "terminalDesk", ok: () => true, pts: 2, ic: "🚍", n: ["터미널 안내 창구 알바", "Terminal info desk shift"] },

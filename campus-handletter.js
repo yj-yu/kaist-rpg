@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    kenken: ["🧮", ["수학 카페에서 내가 한 칸 채워 주고 네가 나머지를 풀었지. 안 되는 걸 하나씩 지우던 네 연필 소리가 듣기 좋았어.", "At the math cafe I filled one square and you solved the rest. I liked the sound of your pencil crossing things out."]],
     samul: ["🪘", ["사물놀이 교실에서 나는 징, 너는 나머지 셋. 장단이 맞아떨어질 때 바닥이 울리는 것 같았어. 그 울림이 아직 가슴에 남아 있어.", "At samul nori class I took the jing and you took the rest. When the rhythm locked in, the floor seemed to shake. I can still feel it."]],
     lockercode: ["🔓", ["사물함 번호 날아갔던 날, 네가 불빛만 보고 하나씩 맞혀 갔잖아. 그 뒤로 번호를 바꿨어. 이번엔 너랑 처음 만난 날로.", "The day my locker code vanished, you worked it out from the little lights. I changed it after. This time it's the day we met."]],
     lasermaze: ["🪞", ["레이저 미로에서 내가 거울 하나 맞춰 두고 나머지는 너한테 맡겼던 날. 빛이 검출기에 닿을 때 네 얼굴이 더 환했어.", "The day I set one mirror in the laser maze and left the rest to you. When the beam hit the detector, your face lit up brighter."]],

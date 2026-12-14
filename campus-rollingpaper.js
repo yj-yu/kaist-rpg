@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    kenken: ["복잡해 보여도 너랑 하나씩 지워 가면 답이 나왔어.", "However tangled it looked, crossing things out with you always led to the answer."],
     samul: ["너랑은 말 안 해도 장단이 맞았어.", "With you, we kept the rhythm without a word."],
     lockercode: ["내가 까먹은 것도 너는 같이 찾아 줬어.", "Even the things I forgot, you helped me find."],
     lasermaze: ["길이 막혀 보일 때도 너는 꼭 꺾어 갈 데를 찾더라.", "Even when the path looked blocked, you always found where to turn."],

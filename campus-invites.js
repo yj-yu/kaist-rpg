@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    mathcafe: ["🧮", ["수학 카페", "Math cafe"], ["월요일 오후에 수리과학과 수학 카페 갈래? 숫자 퍼즐에 커피 공짜래.", "Math cafe at Math Sciences Monday afternoon? Number puzzles and free coffee."], ["다음엔 세 판 다 한 번에", "Next time, all three first try"], "kaist"],
     samul: ["🪘", ["사물놀이 교실", "Samul nori class"], ["수요일 밤에 보문산 아래 문화센터 사물놀이 교실 같이 갈래? 징은 내가 칠게.", "Samul nori class below Bomunsan Wednesday night? I'll take the jing."], ["다음엔 열 박까지 가자", "Next time, all ten beats"], "junggu-south"],
     optics: ["🪞", ["레이저 거울 미로", "Laser mirror maze"], ["목요일 오후에 물리학과 레이저 거울 미로 같이 할래? 거울로 빛길 내는 거래.", "Laser mirror maze at Physics Thursday afternoon? We bend a beam with mirrors."], ["다음엔 첫 쏘기에 다 맞히자", "Next time, every board first shot"], "kaist"],
     canopy: ["🔆", ["LED 천장 거리 일손", "LED canopy street gig"], ["금요일 밤에 은행동 LED 천장 거리 그림 고치는 일 같이 할래? 수고비도 준대.", "Want to help fix the LED canopy pictures in Eunhaeng-dong Friday night? It pays."], ["다음엔 한 번에 다 켜자", "Next time, all three first try"], "daeheung-eunhaeng-seonhwa"],
@@ -129,6 +130,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.kenken && x >= 9 && x < 15 && wd() === 1 && K.kenken.state.week !== "w" + Math.floor(d() / 7)) out.push("mathcafe");
       if (K.samul && x >= 14 && x < 19 && wd() === 3 && K.samul.state.week !== "w" + Math.floor(d() / 7)) out.push("samul");
       if (K.laserMaze && x >= 9 && x < 15 && wd() === 4 && K.laserMaze.state.week !== "w" + Math.floor(d() / 7)) out.push("optics");
       if (K.ledCanopy && x >= 14 && x < 20 && (wd() === 5 || wd() === 6) && K.ledCanopy.state.week !== "w" + Math.floor(d() / 7)) out.push("canopy");
@@ -207,6 +209,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("kenken", e => { if (e?.friend) done("mathcafe", [e.friend]); });
     K.on("samul", e => { if (e?.friend) done("samul", [e.friend]); });
     K.on("laserMaze", e => { if (e?.friend) done("optics", [e.friend]); });
     K.on("ledCanopy", e => { if (e?.friend) done("canopy", [e.friend]); });

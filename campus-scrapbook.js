@@ -140,6 +140,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("kenken", e => e.first ? ["🧮", "월요일 오후 수학 카페. 커피는 공짜, 퍼즐은 답이 하나뿐. 찍지 말고 안 되는 걸 지우라는 말이 오래 남았다.", "Monday afternoon at the math cafe. Free coffee, puzzles with exactly one answer. \"Don't guess, rule things out\" stuck with me."] : null);
     on("samul", e => e.first ? ["🪘", "수요일 밤, 보문산 아래 문화센터 사물놀이 교실. 꽹과리가 번개, 징이 바람이라는데 내 손은 소나기였다. 그래도 끝나고 다 같이 박수.", "Wednesday night, samul nori class at the community center below Bomunsan. Kkwaenggwari is lightning, jing is wind, and my hands were a downpour. Everyone clapped at the end anyway."] : null);
     on("lockerCode", e => e.first && e.ok ? ["🔓", "친구가 사물함 번호를 까먹어서 불빛 단서만 보고 같이 맞혔다. 딸깍 소리에 둘이 동시에 소리를 질렀다. 탈의실이라 좀 민망했다.", "A friend forgot their locker code, so we cracked it from the little lights. When it clicked, we both yelled. In a locker room. A bit embarrassing."] : null);
     on("terminalDesk", e => e.first ? ["🚍", "용전 터미널 안내 창구 첫 출근. 보따리 든 할머니한테 싼 일반 버스를 찾아 드렸더니 사탕을 두 개 주셨다.", "First shift at the Yongjeon terminal info desk. I found a cheap standard bus for a grandmother with a cloth bundle, and she gave me two candies."] : null);
