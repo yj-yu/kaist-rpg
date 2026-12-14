@@ -1,6 +1,6 @@
 /* campus-myroom.js: 🛏️ 내 기숙사 방 꾸미기. 기숙사 건물 카드의 '내 방' 단추로 연다.
    - 방은 칸 여섯(책상, 침대, 벽, 바닥, 창가, 선반). 칸마다 지갑 돈으로 산 가구 하나를 둔다. 벽지 색은 공짜로 바꾼다.
-   - 선반 물건 몇은 돈이 아니라 기록으로 열린다(책 3권, 팀 프로젝트 A, 대중교통 랠리 금메달, 칭호 5개).
+   - 선반 물건 몇은 돈이 아니라 기록으로 열린다(책 3권, 팀 프로젝트 A, 대중교통 랠리 금메달, 칭호 5개, 목공 공방 가구, 합창단 공연 악보).
    - 가구마다 아늑함 점수. 아늑할수록 잠잘 때(life의 sleep 이벤트) 'XP 푹 잤다' 보너스가 붙는다.
    - 하루 한 번 아는 사람(우정 1단계 이상)을 방에 초대할 수 있다. 방에서 눈에 띄는 물건 이야기를 하고 우정 +3(아늑하면 +4).
    그리기 호출 없음(창 안에 이모지로 그린 방).
@@ -34,6 +34,8 @@
     books: ["shelf", "📚", ["읽은 책 무더기", "Stack of books you read"], 0, 2, ["이거 다 읽은 거야? 한 권 추천해 줘.", "You read all these? Recommend me one."], ["도서관 책 3권 읽기", "Read 3 library books"]],
     trophy: ["shelf", "🏆", ["발표 트로피", "Presentation trophy"], 0, 3, ["팀 프로젝트 A? 같은 조 하고 싶다.", "An A on the team project? Put me on your team."], ["팀 프로젝트 A 이상", "Get an A on a team project"]],
     medal: ["shelf", "🥇", ["랠리 금메달", "Rally gold medal"], 0, 3, ["버스로 금메달 딴 사람 처음 봐.", "First time I've met a bus gold medalist."], ["대중교통 랠리 금메달", "Win a transit rally gold"]],
+    woodmade: ["floor", "🪵", ["직접 짠 원목 가구", "Furniture you built"], 0, 3, ["이거 네가 만든 거야? 모서리까지 매끈하네.", "You built this? Even the edges are smooth."], ["도안 목공 공방에서 하나 만들기", "Build something at the Doan woodshop"]],
+    score: ["wall", "🎼", ["공연 악보 액자", "Framed concert score"], 0, 2, ["알토 줄에 연필 표시가 빼곡하네. 공연 어땠어?", "Your alto line is covered in pencil marks. How was the concert?"], ["동네 합창단 정기 공연 서기", "Sing at the neighborhood choir concert"]],
     badges: ["shelf", "🎖️", ["칭호 배지 모음", "Title badge collection"], 0, 2, ["배지가 이렇게 많아? 캠퍼스 유명인이네.", "So many badges? You're campus famous."], ["칭호 5개", "Earn 5 titles"]]
   };
   const unlocked = id => {
@@ -41,6 +43,8 @@
     if (id === "books") return (K.books?.state?.total || 0) >= 3;
     if (id === "trophy") return Object.keys(K.teamProj?.state?.grades || {}).some(g => g[0] === "A");
     if (id === "medal") return !!K.busRally?.state?.medals?.gold;
+    if (id === "woodmade") return (K.woodshop?.state?.n || 0) >= 1;
+    if (id === "score") return (K.choir?.state?.concerts || 0) >= 1;
     if (id === "badges") return Object.keys(K.titles?.state?.got || {}).length >= 5;
     return false;
   };

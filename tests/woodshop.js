@@ -45,6 +45,7 @@ module.exports = async ({ browser, base, out }) => {
   await click('#woodshop button[data-oil="2"]');
   const r2 = await page.evaluate(() => KRPG.woodshop.state);
   if (r2.n !== 2 || r2.cur) throw Error("end2 " + JSON.stringify(r2));
+  if (!(await page.evaluate(() => !KRPG.myRoom || (KRPG.myRoom.unlocked("woodmade") && KRPG.myRoom.buy("woodmade"))))) throw Error("myroom woodmade");
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true, last: r2.last };
 };

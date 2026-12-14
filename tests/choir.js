@@ -41,6 +41,7 @@ module.exports = async ({ browser, base, out }) => {
   }
   const r2 = await page.evaluate(() => ({ s: KRPG.choir.state, ev: __ch.slice(-1)[0] }));
   if (r2.s.n !== 4 || r2.s.concerts !== 1 || !r2.ev.concert) throw Error("concert " + JSON.stringify(r2));
+  if (!(await page.evaluate(() => !KRPG.myRoom || (KRPG.myRoom.unlocked("score") && KRPG.myRoom.buy("score"))))) throw Error("myroom score");
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true, last: r2.s.last };
 };
