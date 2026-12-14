@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["toolBench", ["toolBench"], () => true, ["학교 실습동 공구실에서 알바했어", "I worked the tool desk at the campus machine shop"], ["\"손 다치지 않게 장갑 꼭 끼고.\"", "\"Wear gloves, don't hurt your hands.\""]],
     ["ferryCross", ["ferryCross"], () => true, ["대청호에서 나룻배 저어 주는 봉사를 했어", "I rowed a ferry boat as a volunteer at Daecheong Lake"], ["\"물가에선 구명조끼 꼭 입어라.\"", "\"Always wear a life jacket near the water.\""]],
     ["fiberNet", ["fiberNet"], () => true, ["학교 기계실에서 광케이블 도면을 도왔어", "I helped design the campus fiber layout"], ["\"인터넷 빨라지면 엄마한테 영상 통화 자주 해.\"", "\"When the internet gets faster, video call Mom more.\""]],
     ["mathKids", ["mathKids"], () => true, ["지역아동센터에서 아이들이랑 수학 놀이를 했어", "I played math games with kids at a community center"], ["\"너 어릴 때 구구단 외우던 거 생각난다.\"", "\"Reminds me of you learning your times tables.\""]],
