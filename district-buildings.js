@@ -795,7 +795,18 @@ window.KaistDistrictBuildings = function(K) {
             const tile=shopWindow?interior(b.shops?.[0]||""):style==="housing"||survey.glazing===3?room.curtains:room.blinds;
             const count=Math.max(1,Math.round((x1-x0)/1.4));
             if(shopWindow || f===1)framedWindow(x0,x1,floorBottom,floorTop,tile,count,paneTint);
-            else face(x0,x1,floorBottom,floorTop,.07,tile,paneTint,Math.max(1,Math.round(count/2)));
+            else{
+              face(x0,x1,floorBottom,floorTop,.07,tile,paneTint,Math.max(1,Math.round(count/2)));
+              if(K.tier!=="low" && f>=2 && x1-x0>.35){
+                // Window spans and sill heights are surveyed. The shallow
+                // projection is estimated, but keeps upper panes from reading
+                // as decals and sheds a narrow, stable shadow down the wall.
+                const l=x0-.045,r=x1+.045,front=.18,lip=floorBottom-.052;
+                quad(bucket,at(l,floorBottom-.018,.055),at(r,floorBottom-.018,.055),
+                  at(r,lip,front),at(l,lip,front),faces.plain,"#c8c5ba");
+                face(l,r,lip-.02,lip,front,faces.plain,"#aaa79f");
+              }
+            }
           }
         });
         for(const [lo,hi,y0,y1,panes] of survey.openings||[]){
