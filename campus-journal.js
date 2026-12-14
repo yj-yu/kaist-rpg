@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const skj = K.sikhye?.state; if (skj?.n) out.push(["🍶", L("시장 식혜 나누기", "Market sikhye sharing"), L(`${skj.n}번, 별 다 받은 날 ${skj.perfect}번`, `${skj.n} Saturdays, ${skj.perfect} perfect`), null]);
       const kkj = K.kenken?.state; if (kkj?.n) out.push(["🧮", L("수학 카페", "Math cafe"), L(`${kkj.n}번, 별 ${kkj.stars}개`, `${kkj.n} visits, ${kkj.stars} stars`), null]);
       const smj = K.samul?.state; if (smj?.n) out.push(["🪘", L("사물놀이 교실", "Samul nori class"), L(`${smj.n}번, 가장 긴 마디 ${smj.best}박`, `${smj.n} classes, longest ${smj.best} beats`), null]);
       const lkj = K.lockerCode?.state; if (lkj?.n) out.push(["🔓", L("친구 사물함", "Friends' lockers"), L(`${lkj.n}번 도움, ${lkj.opened}번 직접 엶`, `${lkj.n} helped, ${lkj.opened} opened`), null]);
