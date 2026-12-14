@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    rnafold: ["🎗️", ["RNA 접힘 알바", "RNA folding shift"], ["내일 오전에 정문술빌딩 RNA 접힘 알바 같이 하자.", "Do the RNA folding shift at E16 with me tomorrow morning?"], ["다음엔 최대로", "Max next time"], "kaist"],
     sandbag: ["🛡️", ["모래주머니 봉사", "Sandbag volunteering"], ["내일 오전에 도안 갑천 모래주머니 봉사 같이 하자.", "Stack sandbags at Doan Gapcheon with me tomorrow morning?"], ["다음엔 최소로", "Minimum next time"], "doan-gwanjeo"],
     taassign: ["🗃️", ["조교 배정 알바", "TA assignment shift"], ["내일 오후에 산업경영학동 조교 배정 알바 같이 하자.", "Do the TA assignment shift at E2 with me tomorrow afternoon?"], ["다음엔 최소로", "Minimum next time"], "kaist"],
     carevisit: ["🫓", ["안부 방문 봉사", "Check-in visit volunteering"], ["내일 오전에 송촌 어르신 안부 방문 길 같이 짜자.", "Plan Songchon senior check-ins with me tomorrow morning?"], ["다음엔 최단으로", "Shortest next time"], "daedeok-songchon"],
@@ -213,6 +214,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.rnaFold && x >= 18 && x < 23 && wd() === 2 && K.rnaFold.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("rnafold");
       if (K.sandBag && x >= 18 && x < 23 && wd() === 1 && K.sandBag.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("sandbag");
       if (K.taAssign && x >= 18 && x < 23 && wd() === 0 && K.taAssign.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("taassign");
       if (K.careVisit && x >= 18 && x < 23 && wd() === 3 && K.careVisit.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("carevisit");
@@ -375,6 +377,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("rnaFold", e => { if (e?.friend) done("rnafold", [e.friend]); });
     K.on("sandBag", e => { if (e?.friend) done("sandbag", [e.friend]); });
     K.on("taAssign", e => { if (e?.friend) done("taassign", [e.friend]); });
     K.on("careVisit", e => { if (e?.friend) done("carevisit", [e.friend]); });
