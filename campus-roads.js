@@ -149,6 +149,20 @@
     for (const u of [-1.04, 1.5]) paint(at(u, -.18), at(u, .18), .095, material, top);
     return 2;
   }
+  function surveyedBoundaryJoints(outlines, paint, material, top) {
+    const key = p => `${p[0].toFixed(3)},${p[1].toFixed(3)}`, edges = new Map();
+    for (const outline of outlines) for (let i = 0; i < outline.length; i++) {
+      const a = outline[i], b = outline[(i + 1) % outline.length],
+        id = [key(a), key(b)].sort().join("|");
+      if (edges.has(id)) edges.get(id).count++;
+      else edges.set(id, { a, b, count: 1 });
+    }
+    let emitted = 0;
+    for (const { a, b, count } of edges.values()) if (count === 1) {
+      paint(a, b, .035, material, top); emitted++;
+    }
+    return emitted;
+  }
   const dot = (p, q) => p[0] * q[0] + p[1] * q[1];
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const length = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -1838,11 +1852,14 @@
     }
     // Original stencil atlas, shared by every road sector. Source positions and bearings are
     // estimated on the ground plane of each panorama; only the surveyed spots receive decals.
+    const surveyedCorners = [];
     for (const [surface, outline] of survey?.corners || []) {
       const finish = surface === "asphalt" ? kind.localRoad : kind.setts;
       const uv = surface === "asphalt" ? () => [0,3] : uvWorld;
       drape(outline,q=>flat(q)+pad+.011,finish,uv);
+      surveyedCorners.push(outline);
     }
+    if(K.tier!=="low")surveyedBoundaryJoints(surveyedCorners,paint,kind.joint,q=>flat(q)+pad+.012);
     const stencils = {
       "30": [0,1.45,2.7], outline30: [1,1.55,2.8], elder: [2,2.12,4.0],
       child: [3,2.12,4.0], hatch: [4,3.05,2.8], lid: [5,.69,.69], arrow: [6,.85,2.5]
@@ -1889,6 +1906,7 @@
         });
       }
     }
+    const surveyedJunctions = [];
     for (const [pattern,x,z,r] of survey?.junctions || []) {
       const brick = pattern === "brick";
       const outline = brick ? [[x-r,z-r],[x+r,z-r],[x+r,z+r],[x-r,z+r]] :
@@ -1896,7 +1914,9 @@
           const angle=i*Math.PI/16;return [x+r*Math.cos(angle),z+r*Math.sin(angle)];
         });
       drape(outline,q=>flat(q)+pad+.019,brick ? kind.rose : pattern === "rings" ? kind.rings : kind.plaza,q=>[q[0]-x,q[1]-z]);
+      surveyedJunctions.push(outline);
     }
+    if(K.tier!=="low")surveyedBoundaryJoints(surveyedJunctions,paint,kind.joint,q=>flat(q)+pad+.020);
     for (const h of humpList) {
       const { half, w, corner } = h;
       for (let i = 0; i < 8; i++) {
