@@ -110,6 +110,40 @@
     }
     return emitted;
   }
+  function surveyedGrate(at, top, drape, material) {
+    const panel = (u0, v0, u1, v1, height, finish) => {
+      drape([at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], height, finish);
+    };
+    const recess = q => top(q) - .006,
+      casting = q => top(q) + .004;
+    let emitted = 0;
+    panel(-.18, -.29, .18, .29, recess, material.recess); emitted++;
+    for (const u of [-.18, 0, .18]) {
+      panel(u - .013, -.29, u + .013, .29, casting, material.steel); emitted++;
+    }
+    for (const v of [-.29, .29]) {
+      panel(-.193, v - .013, .193, v + .013, casting, material.steel); emitted++;
+    }
+    for (const v of [-.2175, -.145, -.0725, 0, .0725, .145, .2175]) {
+      panel(-.167, v - .008, .167, v + .008, casting, material.steel); emitted++;
+    }
+    return emitted;
+  }
+  function surveyedStoneStop(at, top, drape, wall, material) {
+    const outer = [at(-.215, -.67), at(.215, -.67), at(.215, .67), at(-.215, .67)],
+      inner = [at(-.185, -.62), at(.185, -.62), at(.185, .62), at(-.185, .62)],
+      base = q => top(q), shoulder = q => top(q) + .06, cap = q => top(q) + .34;
+    drape(inner, cap, material);
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4, a = outer[i], b = outer[j], c = inner[j], d = inner[i],
+        step = [d[0] - a[0], d[1] - a[1]], den = step[0] * step[0] + step[1] * step[1],
+        slope = q => top(q) + .06 + .28 * Math.max(0, Math.min(1,
+          ((q[0] - a[0]) * step[0] + (q[1] - a[1]) * step[1]) / den));
+      wall(a, b, base, shoulder, material);
+      drape([a, b, c, d], slope, material);
+    }
+    return 9;
+  }
   const dot = (p, q) => p[0] * q[0] + p[1] * q[1];
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const length = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -1823,20 +1857,23 @@
         });
         if(K.tier!=="low")surveyedLidRings(at,q=>top(q)+.004,drape,kind.steel);
       } else if (type === "stone") {
-        const shape=rect(.43,1.34), stoneTop=q=>top(q)+.34;
-        drape(shape,stoneTop,kind.steel);
-        shape.forEach((q,i)=>wall(q,shape[(i+1)%4],top,stoneTop,kind.steel));
+        if(K.tier==="low"){
+          const shape=rect(.43,1.34), stoneTop=q=>top(q)+.34;
+          drape(shape,stoneTop,kind.steel);
+          shape.forEach((q,i)=>wall(q,shape[(i+1)%4],top,stoneTop,kind.steel));
+        }else surveyedStoneStop(at,top,drape,wall,kind.stone);
       } else if (type === "bay") {
         // The ends of the transverse parking dividers meet the painted edge of the alley.
         paint(at(-1.04,0),at(1.5,0),.095,kind.white,top);
       } else if (type === "grate") {
-        drape(rect(.36,.58),top,kind.drain,q=>[0,(q[0]-x)*forward[0]+(q[1]-z)*forward[1]]);
-        // Estimated cast frame and centre rib aligned to the surveyed grate.
-        const rim=q=>top(q)+.004;
-        for(const u of [-.18,0,.18])
-          drape([at(u-.013,-.29),at(u+.013,-.29),at(u+.013,.29),at(u-.013,.29)],rim,kind.steel);
-        for(const v of [-.29,.29])
-          drape([at(-.193,v-.013),at(.193,v-.013),at(.193,v+.013),at(-.193,v+.013)],rim,kind.steel);
+        if(K.tier==="low"){
+          drape(rect(.36,.58),top,kind.drain,q=>[0,(q[0]-x)*forward[0]+(q[1]-z)*forward[1]]);
+          const rim=q=>top(q)+.004;
+          for(const u of [-.18,0,.18])
+            drape([at(u-.013,-.29),at(u+.013,-.29),at(u+.013,.29),at(u-.013,.29)],rim,kind.steel);
+          for(const v of [-.29,.29])
+            drape([at(-.193,v-.013),at(.193,v-.013),at(.193,v+.013),at(-.193,v+.013)],rim,kind.steel);
+        }else surveyedGrate(at,top,drape,{recess:kind.asphalt,steel:kind.steel});
       } else {
         const [tile,w,l]=stencils[type];
         drape(rect(w,l),top,kind.stencil,q=>{
