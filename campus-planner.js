@@ -79,6 +79,7 @@
       if (K.seniorGrad && c.month === 2 && c.date === 20 && K.seniorGrad.who()) out.push({ ic: "💐", t: L("선배 졸업식 10~15시, 대강당", "Senior's graduation 10:00-15:00, auditorium"), h: 10 });
       if (K.routeHearing?.state?.cur && c.weekday >= 1 && c.weekday <= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from >= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from <= 12) out.push({ ic: "🚏", t: L("노선 공청회 14~17시, 둔산 시청", "Route hearing 14:00-17:00, Dunsan City Hall"), h: 14 });
       if (K.kioskClass && (c.weekday === 2 || c.weekday === 4) && k > 0 && K.kioskClass.state.n > 0 && K.kioskClass.state.grads < 5) out.push({ ic: "📲", t: L("복지관 키오스크 교실 14~17시, 월평", "Kiosk class 14:00-17:00, Wolpyeong"), h: 14 });
+      if (K.stampRoute && c.weekday === 5) out.push({ ic: "👣", t: L("스탬프 투어 봉사 14~17시", "Stamp tour 14:00-17:00"), h: 14 });
       if (K.proctorSeat && c.weekday === 1) out.push({ ic: "👁️", t: L("감독 자리 배치 18~21시", "Proctor seating 18:00-21:00"), h: 18 });
       if (K.busCharge && c.weekday === 4) out.push({ ic: "🚎", t: L("마을버스 충전 계획 6~9시", "Shuttle charging 06:00-09:00"), h: 6 });
       if (K.dueBoard && c.weekday === 5) out.push({ ic: "📥", t: L("외주 접수 9~12시", "Job intake 09:00-12:00"), h: 9 });
