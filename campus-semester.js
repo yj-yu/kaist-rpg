@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    boxNet: { ev: "boxNet", ok: e => (e?.stars || 0) >= 2, pts: 2, ic: "✂️", n: ["상자 전개도 검수", "Box net check"] },
     kidShuttle: { ev: "kidShuttle", ok: e => (e?.stars || 0) >= 2, pts: 2, ic: "🚸", n: ["학원 차 동승", "Academy van escort"] },
     banquetOrder: { ev: "banquetOrder", ok: e => (e?.stars || 0) >= 2, pts: 2, ic: "🗒️", n: ["연회장 큐시트", "Banquet cue sheet"] },
     wifiPlan: { ev: "wifiPlan", ok: e => (e?.stars || 0) >= 2, pts: 2, ic: "📶", n: ["와이파이 자리 잡기", "Wi-Fi planning"] },

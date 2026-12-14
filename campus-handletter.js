@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    boxnet: ["✂️", ["디자인센터에서 같이 오려 접던 상자, 아직 내 책상 위에 있어. 별 무늬가 위로 오게.", "The box we cut and folded at the Design Center is still on my desk. Star side up."]],
     kidshuttle: ["🚸", ["노란 차에서 애들한테 끝말잇기 져 주던 너, 진짜 좋은 어른 같았어.", "You losing word chain on purpose to the kids in the yellow van. You looked like a real good grown-up."]],
     banquet: ["🗒️", ["행사 끝나고 연회장 뒤에서 남은 떡 나눠 먹던 거 생각나. 너랑 짠 순서가 제일 재밌었어.", "I remember sharing leftover rice cakes behind the banquet hall. The order we planned together was the best one."]],
     wifiplan: ["📶", ["메타융합관 지날 때마다 우리가 놓은 공유기 생각나. 거기 와이파이 잘 터지는 거 우리 덕이야.", "Every time I pass Meta-Convergence Hall I think of the routers we placed. The good Wi-Fi there is our doing."]],

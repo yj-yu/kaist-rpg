@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["boxNet", ["boxNet"], () => true, ["디자인센터에서 상자 전개도를 검수했어", "I checked box nets at the Design Center"], ["\"그럼 이번 명절 선물 상자도 네가 접어라.\"", "\"Then you can fold the holiday gift boxes this year.\""]],
     ["kidShuttle", ["kidShuttle"], () => true, ["학원 차에 동승 보호자로 탔어", "I rode an academy van as the kids' escort"], ["\"너 어릴 때 학원 차 기다리며 울던 거 기억나니?\"", "\"Remember crying while you waited for the academy van as a kid?\""]],
     ["banquetOrder", ["banquetOrder"], () => true, ["교수회관 행사 순서를 내가 짰어", "I planned the program for an event at the Faculty Club"], ["\"그럼 할머니 팔순 잔치 순서도 네가 짜라.\"", "\"Then you plan Grandma's eightieth birthday party.\""]],
     ["wifiPlan", ["wifiPlan"], () => true, ["새 건물에 와이파이 공유기 자리를 잡았어", "I planned where the Wi-Fi routers go in a new building"], ["\"그럼 우리 집 안방 와이파이 안 터지는 것도 고쳐 줄 수 있니?\"", "\"So can you fix the dead Wi-Fi in our bedroom too?\""]],

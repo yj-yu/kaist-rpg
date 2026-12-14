@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    boxnet: ["✂️", ["상자 전개도 검수", "Box net check"], ["목요일 오후에 디자인센터 상자 전개도 검수 같이 하자.", "Check box nets at the Design Center Thursday afternoon?"], ["다음엔 별 둘", "Two stars next time"], "kaist"],
     kidshuttle: ["🚸", ["학원 차 동승", "Academy van escort"], ["수요일 오후에 도안 학원 차 동승 알바 같이 하자.", "Ride the Doan academy van as escorts Wednesday afternoon?"], ["다음엔 별 둘", "Two stars next time"], "doan-gwanjeo"],
     banquet: ["🗒️", ["연회장 큐시트", "Banquet cue sheet"], ["금요일 오후에 교수회관 행사 순서 짜는 거 같이 하자.", "Plan an event order at the Faculty Club Friday afternoon?"], ["다음엔 별 둘", "Two stars next time"], "kaist"],
     wifiplan: ["📶", ["와이파이 자리 잡기", "Wi-Fi planning"], ["화요일 오후에 메타융합관2 새 층 와이파이 자리 같이 잡자.", "Plan Wi-Fi for the new floor of Meta-Convergence Hall 2 on Tuesday afternoon?"], ["다음엔 별 둘", "Two stars next time"], "kaist"],
@@ -168,6 +169,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.boxNet && x >= 18 && x < 23 && wd() === 3 && K.boxNet.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("boxnet");
       if (K.kidShuttle && x >= 18 && x < 23 && wd() === 2 && K.kidShuttle.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("kidshuttle");
       if (K.banquetOrder && x >= 18 && x < 23 && wd() === 4 && K.banquetOrder.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("banquet");
       if (K.wifiPlan && x >= 18 && x < 23 && wd() === 1 && K.wifiPlan.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("wifiplan");
@@ -285,6 +287,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("boxNet", e => { if (e?.friend) done("boxnet", [e.friend]); });
     K.on("kidShuttle", e => { if (e?.friend) done("kidshuttle", [e.friend]); });
     K.on("banquetOrder", e => { if (e?.friend) done("banquet", [e.friend]); });
     K.on("wifiPlan", e => { if (e?.friend) done("wifiplan", [e.friend]); });
