@@ -79,6 +79,7 @@
       if (K.seniorGrad && c.month === 2 && c.date === 20 && K.seniorGrad.who()) out.push({ ic: "💐", t: L("선배 졸업식 10~15시, 대강당", "Senior's graduation 10:00-15:00, auditorium"), h: 10 });
       if (K.routeHearing?.state?.cur && c.weekday >= 1 && c.weekday <= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from >= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from <= 12) out.push({ ic: "🚏", t: L("노선 공청회 14~17시, 둔산 시청", "Route hearing 14:00-17:00, Dunsan City Hall"), h: 14 });
       if (K.kioskClass && (c.weekday === 2 || c.weekday === 4) && k > 0 && K.kioskClass.state.n > 0 && K.kioskClass.state.grads < 5) out.push({ ic: "📲", t: L("복지관 키오스크 교실 14~17시, 월평", "Kiosk class 14:00-17:00, Wolpyeong"), h: 14 });
+      if (K.bikePath && c.weekday === 6 && k > 0 && K.bikePath.state.n > 0) out.push({ ic: "🚲", t: L("토요일 갑천 자전거길 9~18시, 엑스포", "Saturday Gapcheon bike path 9:00-18:00, Expo"), h: 9 });
       if (K.archery && c.weekday === 0 && k > 0 && K.archery.state.n > 0) out.push({ ic: "🏹", t: L("일요일 활터 10~17시, 용전 가양", "Sunday archery 10:00-17:00, Yongjeon-Gayang"), h: 10 });
       if (K.clubRecruit && c.month === 3 && c.date >= 3 && c.date <= 13 && c.weekday >= 1 && c.weekday <= 5 && Object.values(K.clubs?.state?.in || {}).some(m => (m.rank || 0) >= 1)) out.push({ ic: "📣", t: L("동아리 박람회 천막 당번 10~17시", "Club fair tent duty 10:00-17:00"), h: 10 });
       if (K.foodBooth && c.month === 5 && c.date >= 20 && c.date <= 22) out.push({ ic: "🍢", t: L("봄 축제 학과 부스 17~22시", "Spring festival booth 17:00-22:00"), h: 17 });

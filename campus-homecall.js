@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["bikePath", ["bikePath"], () => true, ["타슈 타고 갑천 따라 11km 달렸어", "Rode 11 km along the Gapcheon on a Tashu"], ["\"11킬로? 다리 괜찮아? 스트레칭은 했고?\"", "\"Eleven kilometers? Are your legs okay? Did you stretch?\""]],
     ["seniorGrad", ["seniorGrad"], () => true, ["친한 선배 졸업식에 꽃 들고 갔어", "Took flowers to a close senior's graduation"], ["\"벌써 네가 꽃을 들고 가는 쪽이구나.\"", "\"So now you're the one bringing the flowers.\""]],
     ["urpConf", ["urpConf"], e => e?.score >= 6, ["학술대회에서 포스터 발표했어", "Presented a poster at a conference"], ["\"학술대회? 엄마가 친구들한테 자랑해도 돼?\"", "\"A conference? Can I brag to my friends?\""]],
     ["dormFridge", ["dormFridge"], e => e?.sorted >= 5, ["층 냉장고 대청소 했어. 두 달 된 케이크가 나왔어", "Cleaned out the floor fridge. Found a two-month-old cake"], ["\"그러니까 집 냉장고도 좀 열어 보고 살아.\"", "\"See? Now you know how I feel about the fridge at home.\""]],
