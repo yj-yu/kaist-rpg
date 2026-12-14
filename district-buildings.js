@@ -674,7 +674,7 @@ window.KaistDistrictBuildings = function(K) {
         }
         face(lo,hi,y0,threshold,.09,skin.stone,"#b9b7af",Math.max(1,width/2));
       }
-      function framedWindow(lo,hi,sill,head,kind,panes,tint,deep=false){
+      function framedWindow(lo,hi,sill,head,kind,panes,tint,deep=false,observedRow=false){
         const width=hi-lo,height=head-sill;
         if(width<.12 || height<.12)return;
         const rim=Math.min(.065,width*.06,height*.07);
@@ -688,6 +688,18 @@ window.KaistDistrictBuildings = function(K) {
           }
         }
         quad(bucket,at(lo-.06,sill,.08),at(hi+.06,sill,.08),at(hi+.06,sill-.035,.19),at(lo-.06,sill-.035,.19),skin.stone,"#d5d1c3");
+        if(observedRow && K.tier!=="low"){
+          // Row span and sill/head heights are surveyed. Close the shallow
+          // recess and sill ends so near windows read as openings, not decals.
+          for(const x of [lo-rim,hi+rim])quad(bucket,at(x,sill-rim,.045),
+            at(x,head+rim,.045),at(x,head+rim,.135),at(x,sill-rim,.135),
+            faces.plain,"#918f87");
+          quad(bucket,at(lo-rim,head+rim,.045),at(hi+rim,head+rim,.045),
+            at(hi+rim,head+rim,.135),at(lo-rim,head+rim,.135),faces.plain,"#918f87");
+          for(const x of [lo-.06,hi+.06])quad(bucket,at(x,sill,.08),
+            at(x,sill-.035,.19),at(x,sill-.075,.19),at(x,sill-.04,.08),
+            skin.stone,"#bbb8ae");
+        }
         if(deep && K.tier!=="low"){
           // The opening and pane count are surveyed. Reveal depth and sill
           // end thickness are conservative estimates for close-range views.
@@ -794,7 +806,7 @@ window.KaistDistrictBuildings = function(K) {
             const shopWindow=f===0 && shop;
             const tile=shopWindow?interior(b.shops?.[0]||""):style==="housing"||survey.glazing===3?room.curtains:room.blinds;
             const count=Math.max(1,Math.round((x1-x0)/1.4));
-            if(shopWindow || f===1)framedWindow(x0,x1,floorBottom,floorTop,tile,count,paneTint);
+            if(shopWindow || f===1)framedWindow(x0,x1,floorBottom,floorTop,tile,count,paneTint,false,true);
             else{
               face(x0,x1,floorBottom,floorTop,.07,tile,paneTint,Math.max(1,Math.round(count/2)));
               if(K.tier!=="low" && f>=2 && x1-x0>.35){
