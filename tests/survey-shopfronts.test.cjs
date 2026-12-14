@@ -533,6 +533,13 @@ test('every hanging leaf starts on a pruned twig, with a connected lower trunk',
 
 test('utility assemblies keep their wire seats, sleeve fit and triangle budgets',()=>{
   const T=window.THREE;
+  const source=fs.readFileSync(require.resolve('../district-street-props.js'),'utf8');
+  const seatStart=source.indexOf('  function utilityWireSeats(');
+  const seatEnd=source.indexOf('\n  const STEP =',seatStart);
+  assert(seatStart>=0&&seatEnd>seatStart);
+  const wireSeats=new Function(source.slice(seatStart,seatEnd)+'; return utilityWireSeats;')();
+  assert.deepEqual(wireSeats(true),[[-.8,9.51,.55],[0,10.18,.62],[.8,9.51,.55]]);
+  assert.deepEqual(wireSeats(false).slice(0,3).map(a=>a.slice(0,3)),wireSeats(true));
   for(const tier of ['low','high']){
     const K={tier,D:{r:[],b:[],bounds:[-100,-100,100,100]},onFrame:()=>{}};
     const ctx={window:{THREE:T,KRPG:{onBuilt:fn=>fn(K)}}};
@@ -544,19 +551,25 @@ test('utility assemblies keep their wire seats, sleeve fit and triangle budgets'
     load('district-street-props.js');
     for(const [i,mesh] of parts.slice(0,2).entries()){
       const p=mesh.attributes.position;
-      assert(p.count/3<=(tier==='low'?[84,126]:[304,380])[i]);
+      assert.equal(p.count/3,(tier==='low'?[96,138]:[394,470])[i]);
       for(const a of Object.values(mesh.attributes))assert(a.array.every(Number.isFinite));
-      const tips=new Set(),levels=new Map();
+      const tips=new Set(),levels=new Map(),skirts=[];
       for(let j=0;j<p.count;j++){
         const x=p.getX(j),y=p.getY(j),z=p.getZ(j);
-        if(Math.abs(y-9.51)<1e-6&&Math.abs(z)<1e-6&&Math.abs(Math.abs(x)-.8)<1e-6)tips.add(Math.sign(x));
+        if(Math.abs(z)<1e-6&&((Math.abs(y-9.51)<1e-6&&Math.abs(Math.abs(x)-.8)<1e-6)||
+          (Math.abs(y-10.18)<1e-6&&Math.abs(x)<1e-6)))tips.add(x+':'+y);
+        const radial=Math.min(...[-.8,0,.8].map(cx=>Math.hypot(x-cx,z)));
+        if(y>9.39&&y<10.14&&radial>.053&&radial<.075)skirts.push([x,y,z]);
         if(y>.5&&y<1.36){
           assert(Math.abs(Math.hypot(x,z)-(.197-.006*y))<1e-6);
           if(z>.17)levels.set(y,(levels.get(y)||0)+1);
         }
       }
-      assert.equal(tips.size,2);
-      if(tier==='high')assert.equal(levels.size,6);
+      assert.equal(tips.size,3);
+      if(tier==='high'){
+        assert.equal(levels.size,6);
+        assert(skirts.length>20);
+      }
     }
   }
 });
