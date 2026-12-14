@@ -83,7 +83,7 @@ test("apron grates follow both triangles, continuous slabs share vertices and ga
   const src=fs.readFileSync(require.resolve("../district-buildings.js"),"utf8");
   vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {apron,chunk};'),env);
   const build=(depths,osm)=>{
-    const api=env.window.KaistDistrictBuildings({T:window.THREE,hAt:(x,z)=>.08*x*z+.12*z*z,
+    const api=env.window.KaistDistrictBuildings({T:window.THREE,tier:"low",hAt:(x,z)=>.08*x*z+.12*z*z,
       renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
     api.apron({osm,c:[5,0],elevation:{edge:0,apronDepths:depths}},[[0,0],[10,0],[10,5],[0,5]]);
     return api.chunk(5,0);
@@ -130,6 +130,41 @@ test("apron grates follow both triangles, continuous slabs share vertices and ga
     const xs=split.index.slice(k,k+3).map(j=>split.pos[j*3]);
     assert(Math.max(...xs)<=2.5||Math.min(...xs)>=7.5);
   }
+});
+
+test('surveyed apron edges gain an inward chamfer only above low quality',()=>{
+  const pen=new Proxy({}, {get:()=>()=>pen});
+  const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
+  const surveyed=town.b.filter(b=>{
+    const depths=window.KaistStreetElevations[b.osm]?.apronDepths;
+    return depths?.some((d,j)=>j&&Math.min(depths[j-1]||0,d||0)>=.15);
+  });
+  const panels=[0,0],buildings=[0,0];
+  for(const b of surveyed){
+    buildings[b.district]++;
+    const depths=window.KaistStreetElevations[b.osm].apronDepths;
+    for(let j=1;j<5;j++)if(Math.min(depths[j-1]||0,depths[j]||0)>=.15)panels[b.district]++;
+  }
+  assert.deepEqual(buildings,[93,165]);
+  assert.deepEqual(panels,[357,621]);
+  const build=(tier,chamfers=true)=>{
+    const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
+    const code=chamfers?src:src.replace('if(K.tier!=="low"){\n        // Apron depths and the road-facing boundary are surveyed.',
+      'if(false){\n        // Apron depths and the road-facing boundary are surveyed.');
+    vm.runInNewContext(code.replace('return {add,finish,display,apron};','return {apron,chunks};'),env);
+    const api=env.window.KaistDistrictBuildings({T:window.THREE,tier,hAt:(x,z)=>x*.003+z*.002,
+      renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
+    for(const b of surveyed)api.apron({...b,elevation:window.KaistStreetElevations[b.osm]},b.p);
+    let triangles=0,positions=0;
+    for(const chunk of api.chunks.values()){
+      triangles+=chunk.index.length/3;positions+=chunk.pos.length/3;
+    }
+    return {triangles,positions};
+  };
+  const count=panels[0]+panels[1],high=build('high'),without=build('high',false);
+  const low=build('low'),baseLow=build('low',false);
+  assert.deepEqual(high,{triangles:without.triangles+count*2,positions:without.positions+count*4});
+  assert.deepEqual(low,baseLow);
 });
 
 test("clipped and reversed kerbs share the cap station on every vertical segment",()=>{
