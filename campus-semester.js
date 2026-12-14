@@ -255,6 +255,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    prompter: { ev: "prompter", ok: e => e?.hits >= 2, pts: 2, ic: "🎭", n: ["동네 극단 프롬프터", "Theater prompter"] },
     repairCafe: { ev: "repairCafe", ok: e => e?.fixed >= 2, pts: 2, ic: "🛠️", n: ["수리 카페", "Repair café"] },
     clothSwap: { ev: "clothSwap", ok: e => e?.happy >= 3, pts: 2, ic: "👕", n: ["옷 바꿔 입기 장터", "Clothing swap"] },
     festMC: { ev: "festMC", ok: e => e?.energy >= 60, pts: 3, ic: "🎤", n: ["축제 장기자랑 사회", "Festival talent show MC"] },

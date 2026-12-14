@@ -341,6 +341,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["wingsVoice", "u", ["막 뒤의 목소리", "Voice in the wings"], ["엿보지 않고 동네 극단 막힌 곳 셋을 모두 살리기", "Save all three freezes at the community theater without peeking"], "promptAll", 1],
     ["fixMaster", "u", ["동네 수리 명인", "Neighborhood fix-it master"], ["수리 카페에서 하루에 물건 넷을 모두 고치기", "Fix all four items in one repair café session"], "fixAll", 1],
     ["swapStylist", "u", ["장터 코디네이터", "Swap stylist"], ["옷 바꿔 입기 장터에서 손님 다섯 모두에게 맞는 옷 찾아 주기", "Find a fit for all five guests at a clothing swap"], "swapAll", 1],
     ["festLegend", "r", ["전설의 사회자", "Legendary MC"], ["축제 장기자랑 객석 열기 80 이상으로 마치기", "End a festival talent show with crowd energy 80 or higher"], "mcLegend", 1],
@@ -712,6 +713,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("prompter", e => { if (e?.hits >= 3) setMax("promptAll", 1); });
     K.on("repairCafe", e => { if (e?.fixed >= 4) setMax("fixAll", 1); });
     K.on("clothSwap", e => { if (e?.happy >= 5) setMax("swapAll", 1); });
     K.on("festMC", e => { if (e?.energy >= 80) setMax("mcLegend", 1); });
