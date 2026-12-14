@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    robotarm: ["🦾", ["로봇 팔 실습실에서 네가 \"팔꿈치를 반대로!\" 외친 거, 요즘 길 막힐 때마다 생각나. 돌아가는 길도 있다는 거.", "When you shouted \"bend the elbow the other way!\" in the robot lab, I think of it whenever I'm stuck. There's always another way around."]],
     quakefind: ["🌋", ["지진 관측소에서 우리 원 세 개가 딱 한 점에서 만났을 때, 괜히 마음이 맞은 것 같았어.", "When our three rings met at one point at the seismic station, it felt like we were in sync."]],
     rankvote: ["🗂️", ["개표하다 네가 \"이거 1등이 진다고?\" 하던 표정 아직 기억나. 그날 우리 둘 다 투표를 다시 배운 것 같아.", "I still remember your face when you said \"the front-runner loses?\" during the count. I think we both relearned voting that night."]],
     streambugs: ["🪲", ["대전천에서 쟁반 위 하루살이 유충 보고 같이 소리 질렀던 거 기억나? 냇가만 보면 그날 생각이 나.", "Remember us squealing at the mayfly nymph on the tray at Daejeoncheon? Every stream reminds me of that day."]],
