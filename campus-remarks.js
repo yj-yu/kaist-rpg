@@ -289,3 +289,9 @@
     id => { const s = K.stoneTower?.state?.last; if (!s || s.mate !== id || day() - s.day > 5) return null; return s.fell ? L("돌탑 무너질 때 너 표정, 아직도 생각하면 웃겨.", "Your face when the tower fell. Still makes me laugh.") : L("우리 돌탑 아직 서 있을까? 바람 많이 불던데.", "Think our stone tower's still standing? It's been windy."); }
   );
 })(window.KRPG);
+// 교수님 메일 기다리는 중, 박람회 천막 본 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { if ((K.bonds?.level?.(id) || 0) < 1) return null; const w = K.profMail?.state?.wait; if (w) return L("교수님 답장 왔어? 메일 제목에 학번 썼지?", "Did the professor reply? You put your student ID in the subject, right?"); const r = K.clubRecruit?.state?.last; if (r && day() - r.day <= 2) return r.got >= 5 ? L("박람회 천막 앞에 줄 선 거 봤어. 너 홍보 체질이다.", "Saw the line at your fair tent. You're a natural at this.") : L("박람회 천막 지나가다 봤어. 목 괜찮아?", "Saw you at the fair tent. How's your voice?"); return null; }
+  );
+})(window.KRPG);
