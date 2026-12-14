@@ -259,3 +259,9 @@
     id => { const c = K.myCold?.state; if (c?.cur) return (K.bonds?.level?.(id) || 0) >= 1 ? L("너 목소리 왜 그래. 오늘은 일찍 들어가.", "What's with your voice? Go home early today.") : null; const s = c?.hist; if (!s || day() - s.day > 3 || (K.bonds?.level?.(id) || 0) < 1) return null; return L("감기 다 나았어? 목소리 돌아왔네.", "Over the cold? Your voice is back."); }
   );
 })(window.KRPG);
+// 운전면허 딴 친구에게
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const s = K.license?.state; if (!s) return null; if (s.road != null && day() - s.road <= 6 && (K.bonds?.level?.(id) || 0) >= 1) return L("면허 땄다며? 첫 드라이브는 대청호다. 나 조수석 예약.", "Heard you got your license? First drive is the lake. I call shotgun."); if (s.reg && s.road == null && s.skill == null && s.tries > 0 && (K.bonds?.level?.(id) || 0) >= 1) return L("기능 시험 떨어졌어? 나도 경사로에서 한 번 밀렸어. 다들 그래.", "Failed the skills test? I rolled back on the hill once too. Everyone does."); return null; }
+  );
+})(window.KRPG);
