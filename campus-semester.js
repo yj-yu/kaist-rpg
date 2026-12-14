@@ -267,6 +267,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    tashuFix: { ev: "tashuFix", ok: () => true, pts: 2, ic: "🛻", n: ["타슈 재배치 알바", "Bike rebalancing shift"] },
     jegi: { ev: "jegi", ok: () => true, pts: 2, ic: "🎐", n: ["공원 제기차기", "Jegi in the park"] },
     volleyScore: { ev: "volleyScore", ok: () => true, pts: 2, ic: "🔢", n: ["동네 배구 기록원", "Volleyball scorer"] },
     midpoint: { ev: "midpoint", ok: () => true, pts: 2, ic: "📌", n: ["중간에서 만나", "Meet in the middle"] },

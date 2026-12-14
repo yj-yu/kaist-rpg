@@ -355,6 +355,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["bikeBalancer", "u", ["새벽의 자전거 저울", "Dawn Bike Balancer"], ["타슈 재배치에서 여섯 곳을 다 맞춘 날 세 번", "Balance all six stations on three dawn shifts"], "tashuPerfect", 3],
     ["lineHopper", "u", ["노선 수집가", "Bus Line Collector"], ["서로 다른 버스 노선 15개 타 보기", "Ride 15 different bus lines"], "busLines", 15],
     ["lineMaster", "u", ["대전 버스 박사", "Daejeon Bus Scholar"], ["서로 다른 버스 노선 50개 타 보기", "Ride 50 different bus lines"], "busLines", 50],
     ["jegiElder", "u", ["어르신 기록을 넘은 발", "Beat the Elder's Record"], ["공원 제기차기에서 30점 넘기기", "Score over 30 at jegi in the park"], "jegiHigh", 1],
@@ -756,6 +757,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("tashuFix", e => { if (e && e.ok === e.of) bump("tashuPerfect"); });
     K.on("busLine", e => { if (e?.first) bump("busLines"); });
     K.on("jegi", e => { if ((e?.score || 0) > 30) bump("jegiHigh"); });
     K.on("volleyScore", e => { if (e && e.right === e.of) bump("volleyPerfect"); });
