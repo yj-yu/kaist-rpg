@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    groupslot: ["모두의 사정을 하나하나 챙기는 사람.", "You remember everyone's little constraints."],
     thinning: ["한발 물러서서 전체가 잘 자라게 하는 사람.", "You step back so everything around you can grow."],
     counterbal: ["모두에게 공평하게 돌아가게 끝까지 맞춰 보는 사람.", "You keep adjusting until it's fair for everyone."],
     pvarray: ["욕심내기 전에 한계부터 살피는 사람. 그래서 믿음이 가.", "You check the limits before you push. That's why people trust you."],

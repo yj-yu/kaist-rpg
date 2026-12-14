@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const gsj = K.groupSlot?.state; if (gsj?.n) out.push(["🕐", L("단톡방 모임 시간 잡기", "Group chat scheduling"), L(`${gsj.n}번, 별 ${gsj.stars}개`, `${gsj.n} times, ${gsj.stars} stars`), null]);
       const thj = K.thinning?.state; if (thj?.n) out.push(["🌲", L("보문산 숲 가꾸기 조사", "Bomunsan forest survey"), L(`${thj.n}번, 별 ${thj.stars}개`, `${thj.n} times, ${thj.stars} stars`), null]);
       const cbj = K.counterBal?.state; if (cbj?.n) out.push(["🧠", L("fMRI 실험 순서 짜기", "fMRI order design"), L(`${cbj.n}주, 별 ${cbj.stars}개, ${cbj.earned.toLocaleString()}원`, `${cbj.n} weeks, ${cbj.stars} stars, ₩${cbj.earned.toLocaleString()}`), null]);
       const pvj = K.pvArray?.state; if (pvj?.n) out.push(["☀️", L("옥상 태양광 배선", "Rooftop solar wiring"), L(`${pvj.n}주, 별 ${pvj.stars}개, ${pvj.kw}kW 설계`, `${pvj.n} weeks, ${pvj.stars} stars, ${pvj.kw}kW designed`), null]);
