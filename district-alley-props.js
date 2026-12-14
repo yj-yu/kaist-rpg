@@ -81,9 +81,15 @@ window.KRPG.onBuilt(K => {
       for(let j=0;j<(low?5:10);j++){
         const a=j*2.399+k*1.27, stem=.12+(j%3)*.036;
         const d=r*(.25+.085*(j%5));
-        const blade=new T.OctahedronGeometry(1).scale(.056,stem,.022)
+        const lx=Math.cos(a)*d,lz=Math.sin(a)*d,cy=.36+stem*.49;
+        if(!low)P.bar(add,[lx*.28,.307,z+lz*.28],[lx*.86,cy-stem*.31,z+lz*.86],
+          .0065,"#3f642f",4);
+        // High quality uses a softly curved, flattened leaf. Low quality
+        // keeps the eight-face silhouette to protect the distance budget.
+        const blade=(low?new T.OctahedronGeometry(1):new T.SphereGeometry(1,5,3))
+          .scale(.056,stem,low?.022:.017)
           .rotateZ(-.55-.2*(j%4)).rotateY(-a);
-        add(blade.translate(Math.cos(a)*d,.36+stem*.49,z+Math.sin(a)*d),leaf[(j+k)%4]);
+        add(blade.translate(lx,cy,z+lz),leaf[(j+k)%4]);
       }
     });
   });
