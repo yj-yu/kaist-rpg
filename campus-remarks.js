@@ -247,3 +247,9 @@
     id => { const s = K.birding?.state?.last; if (!s || s.mate !== id || day() - s.day > 4) return null; if (s.flew) return L("그날 새 날아간 거 솔직히 내 재채기 때문이었어. 미안.", "Honestly, that bird flew off because I sneezed. Sorry."); const B = K.birding.BIRDS[s.id]; return s.ok ? L(`요즘 물가 지나가면 자꾸 ${B[0][0]} 찾게 돼.`, `Every time I pass the water I look for a ${B[0][1]} now.`) : L("도감 다시 봤는데 그 새 진짜 헷갈리게 생겼더라. 우리 잘못 아님.", "I checked the guide again. That bird is honestly confusing. Not our fault."); }
   );
 })(window.KRPG);
+// 머리 자른 걸 알아보는 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const s = K.haircut?.state?.last; if (!s || day() - s.day > 3 || (K.bonds?.level?.(id) || 0) < 1) return null; return s.score >= 3 ? L("어? 머리 잘랐네. 잘 어울린다, 진짜로.", "Oh? You got a haircut. It really suits you.") : s.score === 2 ? L("머리 잘랐구나. 음, 괜찮아. 사흘 지나면 더 괜찮아질 거야.", "New haircut, huh. It's fine. It'll look even better in three days.") : L("머리... 아, 그 미용실 원장님이랑 말이 좀 안 통했구나. 모자 빌려줄까?", "Your hair... ah, you and the salon owner didn't quite connect. Want to borrow a hat?"); }
+  );
+})(window.KRPG);
