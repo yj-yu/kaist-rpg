@@ -127,6 +127,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("officeHours", e => e.rapport === 3 && e.kind === "curious" ? ["🚪", "교수님이 학부연구생 해 볼 생각 있냐고 물으셨다. 추천해 주신단다.", "The professor asked if I'd like to try undergrad research. They'll recommend me."] : null);
     on("candle", e => e.step !== "give" ? null : ["🕯️", `${K.specials?.info?.(e.id)?.name || e.id}에게 손수 만든 향초를 건넸다.` + (e.score >= 9 ? " \"이거 완전 내 냄새야!\"" : ""), `Gave ${K.specials?.info?.(e.id)?.name || e.id} a handmade candle.` + (e.score >= 9 ? " \"This is so me!\"" : "")]);
     on("snowball", e => ["❄️", e.hits >= 6 ? `오리연못 눈싸움에서 눈뭉치 ${e.hits}개를 명중시켰다.` : "오리연못에서 친구들과 눈싸움. 장갑이 다 젖었다.", e.hits >= 6 ? `Landed ${e.hits} snowballs in the duck pond fight.` : "Snowball fight with friends at the duck pond. Soaked gloves."]);
     on("kayak", e => ["🛶", !e.hits ? "갑천 카약을 물 한 방울 안 튀기고 내려왔다." : "갑천에서 카약을 탔다. 바위에 부딪혀 흠뻑 젖었다.", !e.hits ? "Kayaked the Gapcheon without a single splash." : "Kayaked the Gapcheon. Bumped rocks, got soaked."]);

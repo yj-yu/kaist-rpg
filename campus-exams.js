@@ -41,7 +41,7 @@
       if (!canTake(kind)) { K.toast?.(kind === "mock" ? L("모의고사는 하루 한 번이에요.", "One practice test a day.") : L("지금은 이 시험을 볼 수 없어요.", "You can't take this exam now.")); return false; }
       const qs = await pool(); if (!qs.length) return false;
       const head = qs.filter((_, i) => i < 8), rest = qs.slice(8).sort(() => Math.random() - .5);
-      B = { kind, hp: KIND[kind].hp, max: KIND[kind].hp, focus: 100 + (kind !== "mock" ? (K.studyGroup?.take?.(kind) || 0) : 0), qs: head.concat(rest), i: 0, note: hasFriend() ? 1 : 0, struck: -1, log: [], over: false, dealt: 0 };
+      B = { kind, hp: KIND[kind].hp, max: KIND[kind].hp, focus: 100 + (kind !== "mock" ? (K.studyGroup?.take?.(kind) || 0) + (K.examFocusHooks || []).reduce((a, f) => { try { return a + (+f(kind) || 0); } catch (e) { return a; } }, 0) : 0), qs: head.concat(rest), i: 0, note: hasFriend() ? 1 : 0, struck: -1, log: [], over: false, dealt: 0 };
       K.emit("examStart", { kind });
       render(); return true;
     }

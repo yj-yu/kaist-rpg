@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["office", ["officeHours"], e => e?.kind === "specific" || e?.kind === "curious", ["교수님 찾아가서 질문했어", "Went to office hours and asked a question"], ["\"모르는 건 물어보는 게 제일이야. 잘했네.\"", "\"Asking is always best when you don't know. Good job.\""]],
     ["candle", ["candle"], e => e?.step === "give", ["친구 주려고 향초를 직접 만들었어", "Made a candle myself as a gift for a friend"], ["\"손재주는 누구 닮았나 몰라. 엄마 것도 하나 만들어 줘.\"", "\"Wonder where you got those hands. Make one for me too.\""]],
     ["snowball", ["snowball"], () => true, ["눈 와서 친구들이랑 눈싸움했어", "It snowed, so we had a snowball fight"], ["\"감기 걸린다. 젖은 양말은 바로 갈아 신어.\"", "\"You'll catch a cold. Change those wet socks right away.\""]],
     ["kayak", ["kayak"], () => true, ["갑천에서 카약 탔어", "Went kayaking on the Gapcheon"], ["\"구명조끼는 입었지? 물가에선 장난치지 마.\"", "\"You wore a life vest, right? No messing around by the water.\""]],

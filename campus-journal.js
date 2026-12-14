@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const ohj = K.officeHours?.state; if (ohj?.n) out.push(["🚪", L("교수님 면담", "Office hours"), L(`${ohj.n}번, 좋은 질문 ${ohj.good}, 쌓인 집중력 +${ohj.bank}`, `${ohj.n} visits, good questions ${ohj.good}, banked focus +${ohj.bank}`), null]);
       const cndj = K.candle?.state; if (cndj?.n) out.push(["🕯️", L("향초 공방", "Candle workshop"), L(`${cndj.n}개 만듦, 건넨 것 ${cndj.given}`, `${cndj.n} made, ${cndj.given} given`), null]);
       const snbj = K.snowball?.state; if (snbj?.n) out.push(["❄️", L("눈싸움", "Snowball fights"), L(`${snbj.n}번, 최다 명중 ${snbj.best}`, `${snbj.n} fights, best ${snbj.best} hits`), null]);
       const kayj = K.kayak?.state; if (kayj?.n) out.push(["🛶", L("갑천 카약", "Gapcheon kayak"), L(`${kayj.n}번, 안 부딪힌 날 ${kayj.clean}`, `${kayj.n} rides, clean runs ${kayj.clean}`), null]);

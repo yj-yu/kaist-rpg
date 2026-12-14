@@ -254,6 +254,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    officeHours: { ev: "officeHours", ok: e => e?.kind === "specific" || e?.kind === "curious", pts: 2, ic: "🚪", n: ["교수님 면담", "Office hours"] },
     candle: { ev: "candle", ok: e => e?.step === "give", pts: 2, ic: "🕯️", n: ["손수 만든 향초 선물", "Handmade candle gift"] },
     snowball: { ev: "snowball", pts: 2, ic: "❄️", n: ["눈싸움", "Snowball fight"] },
     kayak: { ev: "kayak", pts: 2, ic: "🛶", n: ["갑천 카약", "Gapcheon kayak"] },
