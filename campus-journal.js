@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const rhj = K.routeHearing?.state; if (rhj?.n) out.push(["🚏", L("노선 공청회", "Route hearing"), L(`공청회 ${rhj.n}번, 가장 많이 고친 항목 ${rhj.best}개`, `${rhj.n} hearings, best ${rhj.best} amended`), null]);
       const kcj = K.kioskClass?.state; if (kcj?.n) out.push(["📲", L("키오스크 교실", "Kiosk class"), L(`수업 ${kcj.n}번, 혼자 해내신 분 ${kcj.grads}/5`, `${kcj.n} classes, ${kcj.grads}/5 on their own`), null]);
       const arj = K.archery?.state; if (arj?.n) out.push(["🏹", L("국궁", "Archery"), L(`${arj.n}순, 관중 ${arj.hits}발, 몰기 ${arj.molgi}번`, `${arj.n} rounds, ${arj.hits} hits, ${arj.molgi} perfect`), null]);
       const gapj = K.gapYear?.state; if (gapj?.n) out.push(["🤔", L("친구 고민 들어 주기", "Hearing friends out"), L(`${gapj.n}번` + (gapj.away ? ", 휴학한 친구 기다리는 중" : ""), `${gapj.n} times` + (gapj.away ? ", waiting for a friend on leave" : "")), null]);

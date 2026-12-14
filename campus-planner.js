@@ -76,6 +76,7 @@
       if (K.booksDown && d % 28 === 22) out.push({ ic: "📚", t: L("학기 책 정리, 후배에게 물려주기(25일째까지)", "Sort this term's books and pass them down (through day 25)"), h: 12 });
       if (K.sugang && d % 28 === 26) out.push({ ic: "🖱️", t: L("다음 학기 수강신청 열림(27일째까지)", "Registration for next term opens (through day 27)"), h: 10 });
       if (K.typhoon && k <= 3 && K.typhoon.isDay(d)) out.push({ ic: "🌀", t: L("태풍 예보, 창문 단속", "Typhoon forecast. Secure windows"), h: 7 });
+      if (K.routeHearing?.state?.cur && c.weekday >= 1 && c.weekday <= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from >= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from <= 12) out.push({ ic: "🚏", t: L("노선 공청회 14~17시, 둔산 시청", "Route hearing 14:00-17:00, Dunsan City Hall"), h: 14 });
       if (K.kioskClass && (c.weekday === 2 || c.weekday === 4) && k > 0 && K.kioskClass.state.n > 0 && K.kioskClass.state.grads < 5) out.push({ ic: "📲", t: L("복지관 키오스크 교실 14~17시, 월평", "Kiosk class 14:00-17:00, Wolpyeong"), h: 14 });
       if (K.archery && c.weekday === 0 && k > 0 && K.archery.state.n > 0) out.push({ ic: "🏹", t: L("일요일 활터 10~17시, 용전 가양", "Sunday archery 10:00-17:00, Yongjeon-Gayang"), h: 10 });
       if (K.clubRecruit && c.month === 3 && c.date >= 3 && c.date <= 13 && c.weekday >= 1 && c.weekday <= 5 && Object.values(K.clubs?.state?.in || {}).some(m => (m.rank || 0) >= 1)) out.push({ ic: "📣", t: L("동아리 박람회 천막 당번 10~17시", "Club fair tent duty 10:00-17:00"), h: 10 });

@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["routeHearing", ["routeHearing"], e => e?.amended >= 1, ["시청 공청회에서 버스 노선 얘기하고 왔어", "Spoke about bus routes at a city hall hearing"], ["\"네가? 마이크 잡고? 떨리진 않았고?\"", "\"You? With a mic? Weren't you nervous?\""]],
     ["kioskClass", ["kioskClass"], e => e?.ok, ["복지관에서 어르신들 키오스크 쓰는 거 도와드렸어", "Helped older folks with kiosks at the community center"], ["\"그럼 다음에 엄마도 기차표 끊는 거 알려 줘.\"", "\"Then teach me how to book train tickets next time.\""]],
     ["archery", ["archery"], e => e?.hits >= 2, ["활터에서 국궁 쏴 봤어", "Tried traditional archery at a range"], ["\"활을? 우리 애가 별걸 다 해 보네.\"", "\"Archery? You're trying everything out there.\""]],
     ["gapyear", ["gapYear"], e => e?.stage === "decide", ["친구가 휴학할까 고민해서 이야기 들어 줬어", "A friend was thinking about a leave, so I listened"], ["\"잘했다. 그럴 땐 들어 주는 게 제일이야.\"", "\"Good. Listening is the best thing you can do.\""]],

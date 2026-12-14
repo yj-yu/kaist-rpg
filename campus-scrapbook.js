@@ -127,6 +127,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("routeHearing", e => e.amended >= 2 ? ["🚏", `노선 공청회에서 버스에서 들은 이야기를 전했다. 개편안 ${e.amended}개 항목이 고쳐졌다.`, `At the route hearing I passed on what riders told me. ${e.amended} items of the plan were amended.`] : null);
     on("kioskClass", e => e.grad ? ["📲", "복지관 어르신이 이제 혼자서도 할 수 있다며 수첩을 덮으셨다. 귤 한 봉지를 받았다.", "A learner at the community center closed the notebook: they can do it alone now. I got a bag of tangerines."] : null);
     on("archery", e => e.hits >= 4 ? ["🏹", `동네 활터에서 다섯 발 가운데 ${e.hits}발 관중. 과녁 맞는 소리가 아직 귀에 남았다.`, `Hit ${e.hits} of 5 at the neighborhood range. The thwack still rings in my ears.`] : null);
     on("gapYear", e => e.stage === "decide" && e.good ? ["🤔", e.go ? "휴학을 고민하던 친구가 한 학기 쉬기로 했다. 말리지 않고 끝까지 들어 준 게 잘한 일 같다." : "휴학을 고민하던 친구가 남기로 했다. 정답을 말해 준 게 아니라 같이 찾았다.", e.go ? "A friend decided to take a term off. Listening instead of arguing felt right." : "A friend decided to stay. We didn't hand them an answer; we found it together."] : null);
