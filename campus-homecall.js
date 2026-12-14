@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["journalClub", ["journalClub"], () => true, ["과학 기사 허점 찾는 모임 다녀왔어", "I went to a club that finds flaws in science articles"], ["\"그럼 내가 보내 준 그 건강 기사도 한번 봐 줘.\"", "\"Then take a look at that health article I sent you.\""]],
     ["roomMatch", ["roomMatch"], () => true, ["층장으로 신입생 방 배정했어", "I matched rooms for the new students as floor rep"], ["\"네 룸메는 누가 정해 줬는데? 그분한테 고맙다고 해.\"", "\"Who matched you with your roommate? Thank them.\""]],
     ["anchovyBox", ["anchovyBox"], () => true, ["중앙시장 건어물 가게에서 양팔 저울로 상자 찾았어", "I found the odd box with a balance scale at a market shop"], ["\"멸치 좋은 거면 한 박스 보내 줘라. 육수 낼 때 쓰게.\"", "\"If the anchovies are good, send a box. For soup stock.\""]],
     ["maker3d", ["maker3d"], () => true, ["메이커 스페이스에서 3D 프린터 당번 했어", "I did 3D printer duty at a makerspace"], ["\"그걸로 리모컨 뚜껑도 만들 수 있니? 잃어버렸거든.\"", "\"Can you make a remote control cover with it? I lost ours.\""]],
