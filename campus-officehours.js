@@ -1,7 +1,7 @@
 /* campus-officehours.js: 🚪 교수님 면담 시간. 화, 목 15~17시, 이번 학기 전공 강의동(40m)에서 담당 교수님(이름 없는 인물) 면담. 한 주에 한 번.
    - 질문 셋 가운데 하나를 고른다: 콕 집은 질문(어느 단계가 왜 막히는지), 궁금한 질문(실제로 어떻게 쓰이는지), 막연한 질문이나 강의 계획서에 있는 질문.
    - 콕 집은 질문: 다음 시험 집중력 +8, 지력. 궁금한 질문: +4, 교수님 기억 +1, 지력. 막연한 질문: +2. 계획서 질문: 0(교수님 한숨).
-   - 쌓은 집중력은 그 학기 다음 중간, 기말 시험 시작 때 더해진다(최대 +20, K.examFocusHooks). 교수님 기억이 3이 되면 학부연구생 이야기를 꺼내신다(한 번).
+   - 쌓은 집중력은 그 학기 다음 중간, 기말 시험 시작 때 더해진다(최대 +20, K.examFocusHooks). 교수님 기억이 3이 되면 학부연구생 이야기를 꺼내신다(한 번). 그 뒤 학부연구생을 시작하면 추천 덕에 첫 성과 +3(한 번).
    이벤트 officeHours {kind, bank, rapport}
    API: KRPG.officeHours = {open(), ask(k), hall(), take(kind), Q, state}  저장 "kaist.officehours.v1"  끄기 ?officehours=0, 시험 ?officeany=1 */
 (() => {
@@ -104,6 +104,12 @@
       if (S.week === week() || !openNow() || ANY) return null;
       const B = hall(); if (!B) return null;
       return { ic: "🚪", color: "#b5c7e8", t: L("교수님 면담 시간", "Office hours"), m: L(`${bname(B)}, 17시까지`, `${bname(B)}, until 17:00`), x: B.c[0], z: B.c[1], go: near() ? open : undefined, later: true };
+    });
+    // 교수님 추천: 학부연구생을 시작하면 첫 성과 +3(한 번)
+    K.on("urpJoin", () => {
+      if (!S.told || S.rec) return; const c = K.urp?.state?.cur; if (!c) return;
+      c.pts += 3; S.rec = 1; save(); try { localStorage.setItem("kaist.urp.v1", JSON.stringify(K.urp.state)); } catch (e) {}
+      setTimeout(() => K.toast?.(L("✉️ 교수님 추천 메일이 먼저 와 있었다. 사수가 반갑게 맞아 준다. (연구 성과 +3)", "✉️ The professor's recommendation email got there first. Your mentor greets you warmly. (Research +3)"), true), 1200);
     });
     K.officeHours = { open, ask, hall, take, choices, Q, get state() { return S; } };
   });
