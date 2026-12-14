@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["inkFlood", ["inkFlood"], () => true, ["디자인과 마블링 체험에서 조교를 했어", "I was a TA at the design department's marbling workshop"], ["\"그 종이 하나 집에 보내 줘. 액자 하게.\"", "\"Send one of those prints home. We'll frame it.\""]],
     ["peerMatch", ["peerMatch"], () => true, ["청소년 문화의집에서 멘토링 짝을 지어 주는 봉사를 했어", "I matched mentors and kids at a youth center"], ["\"남 짝 지어 주는 재주가 있었네.\"", "\"So you have a knack for matching people.\""]],
     ["toolBench", ["toolBench"], () => true, ["학교 실습동 공구실에서 알바했어", "I worked the tool desk at the campus machine shop"], ["\"손 다치지 않게 장갑 꼭 끼고.\"", "\"Wear gloves, don't hurt your hands.\""]],
     ["ferryCross", ["ferryCross"], () => true, ["대청호에서 나룻배 저어 주는 봉사를 했어", "I rowed a ferry boat as a volunteer at Daecheong Lake"], ["\"물가에선 구명조끼 꼭 입어라.\"", "\"Always wear a life jacket near the water.\""]],

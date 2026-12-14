@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    inkflood: ["🎏", ["마블링 물판 앞에서 물감 묻은 손으로 다음 색을 가리키던 너, 그날 무늬 아직 갖고 있어.", "You pointing at the next color with paint on your hands. I still have that print."]],
     peermatch: ["🪢", ["문화의집에서 아이들 짝 지어 주던 날, 넌 누구 하나 서운하지 않게 끝까지 따져 보더라.", "At the youth center you kept checking until no kid would feel left out."]],
     toolbench: ["🧰", ["실습동에서 순서표 끝까지 읽어 보자던 너 덕분에 복도를 덜 걸었어.", "Thanks to you reading the job sheet to the end, we walked that hallway a lot less."]],
     ferrycross: ["🚣", ["대청호에서 네가 고양이를 도로 데려오자고 했을 때 다들 웃었는데, 그게 정답이었지.", "Everyone laughed when you said to row the cat back at the lake. You were right."]],

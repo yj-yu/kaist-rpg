@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    inkflood: ["한 방울로 판 전체를 물들이는 사람.", "One drop from you colors the whole room."],
     peermatch: ["사람 사이의 마음을 잘 묶어 주는 사람.", "You tie people together just right."],
     toolbench: ["앞을 내다보고 손을 비우는 사람.", "You look ahead and know what to put down."],
     ferrycross: ["돌아가는 길도 길이라는 걸 아는 사람.", "You know a step back can be a step forward."],
