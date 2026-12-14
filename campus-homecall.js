@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["counterBal", ["counterBal"], () => true, ["뇌 영상 실험 순서표 짜는 일 도왔어", "I helped design the order tables for a brain-scan study"], ["\"뇌를 찍는다고? 네 뇌도 한번 찍어 봐라, 뭐 들었나.\"", "\"They photograph brains? Get yours scanned, see what's in there.\""]],
     ["pvArray", ["pvArray"], () => true, ["학교 옥상 태양광 배선 설계를 도왔어", "I helped design rooftop solar wiring for campus"], ["\"우리 집 옥상에도 하나 놓을까? 전기세 좀 줄게.\"", "\"Should we put some on our roof too? Cut the power bill a bit.\""]],
     ["centrifuge", ["centrifuge"], () => true, ["흙을 원심기로 돌리는 실험 보조했어", "I assisted with spinning soil models in a centrifuge"], ["\"흙을 돌려? 빨래도 아니고. 아무튼 안 다치게 해.\"", "\"Spinning dirt? It's not laundry. Anyway, stay safe.\""]],
     ["abTest", ["abTest"], () => true, ["앱 실험 결과 읽는 알바 했어", "I did a job reading app experiment results"], ["\"그게 무슨 일인지 모르겠지만, 돈 받았으면 됐다.\"", "\"No idea what that is, but if you got paid, good.\""]],

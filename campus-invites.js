@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    counterbal: ["🧠", ["fMRI 실험 순서 짜기", "fMRI order design"], ["금요일 오전에 fMRI 센터 순서표 짜기 같이 하자. 퍼즐 같대.", "Order-table job at the fMRI center Friday morning? Supposedly it's like a puzzle."], ["다음엔 별 넷", "Four stars next time"], "kaist"],
     pvarray: ["☀️", ["옥상 태양광 배선", "Rooftop solar wiring"], ["토요일 오전에 N28 태양광 배선 설계 알바 같이 하자. 계산 하나 맡아 줘.", "Rooftop solar design gig at N28 Saturday morning? Take one of the calculations."], ["다음엔 별 넷", "Four stars next time"], "kaist"],
     centrifuge: ["🎡", ["지오센트리퓨지 실험 보조", "Geo-centrifuge lab job"], ["월요일 오후에 W16 원심기 실험 보조 같이 하자. 흙 모형 돌리는 거래.", "Geo-centrifuge job at W16 Monday afternoon? We spin soil models."], ["다음엔 별 여섯", "Six stars next time"], "kaist"],
     abtest: ["📈", ["A/B 실험 읽기 알바", "A/B test reading job"], ["화요일 오전에 E2-1 A/B 실험 알바 같이 하자. 앱 실험 숫자 보고 판단하는 거래.", "A/B test job at E2-1 Tuesday morning? We read app experiment numbers and decide."], ["다음엔 넷 다", "All four next time"], "kaist"],
@@ -153,6 +154,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.counterBal && x >= 18 && x < 23 && wd() === 4 && K.counterBal.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("counterbal");
       if (K.pvArray && x >= 18 && x < 23 && wd() === 5 && K.pvArray.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("pvarray");
       if (K.centrifuge && x >= 9 && x < 13 && wd() === 1 && K.centrifuge.state.week !== "w" + Math.floor(d() / 7)) out.push("centrifuge");
       if (K.abTest && x >= 7 && x < 10 && wd() === 2 && K.abTest.state.week !== "w" + Math.floor(d() / 7)) out.push("abtest");
@@ -255,6 +257,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("counterBal", e => { if (e?.friend) done("counterbal", [e.friend]); });
     K.on("pvArray", e => { if (e?.friend) done("pvarray", [e.friend]); });
     K.on("centrifuge", e => { if (e?.friend) done("centrifuge", [e.friend]); });
     K.on("abTest", e => { if (e?.friend) done("abtest", [e.friend]); });
