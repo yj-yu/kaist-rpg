@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    choirPhoto: { ev: "choirPhoto", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🎶", n: ["합창단 사진 봉사", "Choir photo volunteering"] },
     seqAlign: { ev: "seqAlign", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🔡", n: ["서열 정렬 알바", "Gene alignment shift"] },
     stampRoute: { ev: "stampRoute", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "👣", n: ["스탬프 투어 봉사", "Stamp tour volunteering"] },
     proctorSeat: { ev: "proctorSeat", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "👁️", n: ["시험 감독 자리 배치", "Proctor seating"] },

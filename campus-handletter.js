@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    choirphoto: ["🎶", ["합창단 애들 줄 세우던 날, 네가 제일 신나 보였어.", "The day we lined up the choir kids, you looked the happiest of all."]],
     seqalign: ["🧬", ["어긋난 줄 사이에 빈칸 하나 넣으면 다 맞는다던 너, 사람 사이도 그렇더라.", "You said one gap lines everything up. Turns out that works for people too."]],
     stamproute: ["👣", ["축제 날 아이들이 우리가 짠 길대로 도장 찍는 거 보고 뿌듯했어.", "Watching kids stamp their way along the route we planned made me proud."]],
     proctorseat: ["👁️", ["학사팀에서 감독 자리 정하던 저녁, \"작은 구역부터!\" 하던 네 목소리가 아직 들려.", "That evening placing proctors, I can still hear you saying \"Small sections first!\""]],
