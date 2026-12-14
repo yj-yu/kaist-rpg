@@ -267,6 +267,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    stoneSkip: { ev: "stoneSkip", ok: () => true, pts: 1, ic: "🌊", n: ["갑천 물수제비", "Gapcheon stone skipping"] },
     playlist: { ev: "playlist", ok: () => true, pts: 2, ic: "🎧", n: ["친구 플레이리스트", "Playlist for a friend"] },
     sikhye: { ev: "sikhye", ok: () => true, pts: 2, ic: "🍶", n: ["시장 식혜 나누기", "Market sikhye sharing"] },
     kenken: { ev: "kenken", ok: () => true, pts: 2, ic: "🧮", n: ["수학 카페 숫자 상자", "Math cafe number cages"] },
