@@ -134,6 +134,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("snowShovel", e => e.first ? ["🪏", "눈 온 날 대전역 뒤 비탈 마을 골목을 치웠다. 할머니들이 정류장까지 조심조심 내려가셨다.", "Cleared the hillside alleys behind Daejeon Station on a snow day. The grannies made it down to the bus stop."] : null);
     on("sweetPotato", e => e.first || e.profit >= 20000 ? ["🍠", "유성 온천 거리에서 군고구마 드럼통을 지켰다. 손끝에 숯 냄새가 며칠 갔다.", "Minded the sweet potato drum on the Yuseong spa street. The charcoal smell stayed on your fingers for days."] : null);
     on("haramNote", e => e.done ? ["🗝️", "하람의 열쇠 일지 여섯 통을 다 받았다. 반납함 보조 열쇠 하나가 내 몫이 됐다.", "All six of Haram's key logs arrived. One spare return-box key is mine now."] : null);
     on("friendPitch", e => e.first ? ["📊", "친구 발표 연습을 화면 공유로 들어 줬다. 포스트잇 세 장이 다음 날 발표를 살렸다.", "Watched a friend's practice talk over screen share. Three sticky notes saved the next day's talk."] : null);

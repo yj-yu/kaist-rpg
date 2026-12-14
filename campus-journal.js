@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const snsj = K.snowShovel?.state; if (snsj?.n) out.push(["🪏", L("비탈 마을 눈 치우기", "Hillside snow clearing"), L(`${snsj.n}번, 봉사 ${snsj.hours}시간`, `${snsj.n} times, ${snsj.hours} volunteer hours`), null]);
       const swpj = K.sweetPotato?.state; if (swpj?.n) out.push(["🍠", L("군고구마 노점", "Sweet potato stall"), L(`${swpj.n}번, ${swpj.total}개 팔았다`, `${swpj.n} nights, ${swpj.total} sold`), null]);
       const hrkj = K.haramKeeper?.state; if (hrkj?.start != null) out.push(["🗝️", L("하람의 열쇠 일지", "Haram's key log"), L(`${Object.keys(hrkj.read || {}).length}/6`, `${Object.keys(hrkj.read || {}).length}/6`), () => K.haramKeeper.open()]);
       const fpj = K.friendPitch?.state; if (fpj?.n) out.push(["📊", L("친구 발표 들어 주기", "Friends' practice talks"), L(`${fpj.n}번, 잘 끝난 발표 ${fpj.good}번`, `${fpj.n} heard, ${fpj.good} went well`), null]);

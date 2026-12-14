@@ -261,6 +261,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    snowShovel: { ev: "snowShovel", ok: () => true, pts: 2, ic: "🪏", n: ["비탈 마을 눈 치우기", "Hillside snow clearing"] },
     sweetPotato: { ev: "sweetPotato", ok: e => e?.profit > 0, pts: 2, ic: "🍠", n: ["군고구마 노점", "Sweet potato stall"] },
     friendPitch: { ev: "friendPitch", ok: () => true, pts: 2, ic: "📊", n: ["친구 발표 들어 주기", "Friend's practice talk"] },
     choir: { ev: "choir", ok: e => e?.pts >= 8, pts: 2, ic: "🎵", n: ["동네 합창단", "Neighborhood choir"] },
