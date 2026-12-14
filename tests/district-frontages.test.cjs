@@ -287,6 +287,32 @@ test("surveyed Gung and Eoeun parking dividers gain T-shaped end caps above low 
   assert.match(src,/if\(K\.tier!=="low"\)surveyedBayCaps\(at,paint,kind\.white,top\);/);
 });
 
+test("surveyed Eoeun corner patches and Gung junction inlays retain only perimeter joints",()=>{
+  const src=fs.readFileSync(require.resolve('../campus-roads.js'),'utf8');
+  const start=src.indexOf('  function surveyedBoundaryJoints('),end=src.indexOf('\n  const dot =',start);
+  assert(start>=0&&end>start);
+  const joints=new Function(src.slice(start,end)+'; return surveyedBoundaryJoints;')();
+  const lines=[],top=()=>2;
+  const twoTriangles=[[[0,0],[2,0],[2,2]],[[0,0],[2,2],[0,2]]];
+  assert.equal(joints(twoTriangles,(a,b,width,material,height)=>lines.push({a,b,width,material,height}),25,top),4);
+  assert.equal(lines.length,4);
+  assert(lines.every(({width,material,height})=>width===.035&&material===25&&height===top));
+  assert(!lines.some(({a,b})=>[a,b].every(([x,z])=>x===z)));
+
+  const context={window:{}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../district-road-survey.js'),'utf8'),context);
+  const survey=context.window.KaistDistrictRoadSurvey;
+  assert.equal(joints(survey.corners.map(([,outline])=>outline),()=>{},25,top),16);
+  assert(survey.corners.every(([,outline])=>outline.every(([x])=>x>=-700)));
+  const junctions=survey.junctions.map(([pattern,x,z,r])=>pattern==='brick'
+    ? [[x-r,z-r],[x+r,z-r],[x+r,z+r],[x-r,z+r]]
+    : Array.from({length:32},(_,i)=>[x+r*Math.cos(i*Math.PI/16),z+r*Math.sin(i*Math.PI/16)]));
+  assert.equal(joints(junctions,()=>{},25,top),72);
+  assert(survey.junctions.every(([,x])=>x< -700));
+  assert.match(src,/surveyedBoundaryJoints\(surveyedCorners,paint,kind\.joint,q=>flat\(q\)\+pad\+\.012\)/);
+  assert.match(src,/surveyedBoundaryJoints\(surveyedJunctions,paint,kind\.joint,q=>flat\(q\)\+pad\+\.020\)/);
+});
+
 test('district clipping keeps partial index runs, transforms and the full shadow range',()=>{
   const T=window.THREE;
   const pen=new Proxy({}, {get:()=>()=>pen});
