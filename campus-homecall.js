@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["readMerge", ["readMerge"], () => true, ["유전체 실습 조교 알바를 했어. DNA 조각을 이어 붙이는 거야", "I worked as a genomics lab TA, piecing DNA reads together"], ["\"그럼 우리 집안 내력도 좀 읽어 봐라\"", "\"Then read our family history while you are at it\""]],
     ["cartSplit", ["cartSplit"], () => true, ["장터에서 어르신들 장바구니 배달 봉사를 했어", "I volunteered carting seniors' shopping home from the market"], ["\"할머니 댁에도 좀 그렇게 와 봐라\"", "\"Come visit Grandma like that too\""]],
     ["markerPanel", ["markerPanel"], () => true, ["생명과학과 미생물 실습 조교 알바를 했어", "I worked as a microbiology lab TA"], ["\"손은 꼭 씻고 밥 먹어라\"", "\"Wash your hands before you eat\""]],
     ["ineqGrid", ["ineqGrid"], () => true, ["과학관에서 아이들한테 숫자 퍼즐 가르치는 봉사를 했어", "I volunteered teaching number puzzles to kids at a science museum"], ["\"네가 어릴 땐 숙제도 안 했잖아\"", "\"You never even did your homework as a kid\""]],

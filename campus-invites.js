@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    readmerge: ["🔗", ["유전체 실습 조교 알바", "Genomics lab TA shift"], ["내일 오후에 양분순빌딩 유전체 실습 조교 알바 같이 하자.", "Do the genomics lab TA shift with me tomorrow afternoon?"], ["다음엔 한 번에", "First try next time"], "kaist"],
     cartsplit: ["🛞", ["장터 배달 봉사", "Market delivery volunteering"], ["내일 오전에 유성 장터 장바구니 배달 봉사 같이 가자.", "Help cart seniors' shopping at the Yuseong market with me tomorrow morning?"], ["다음엔 같이 도착", "Back together next time"], "yuseong-center"],
     markerpanel: ["🧷", ["미생물 실습 조교 알바", "Microbiology lab TA shift"], ["내일 오전에 생명과학과 미생물 실습 조교 알바 같이 하자.", "Do the microbiology lab TA shift with me tomorrow morning?"], ["다음엔 시약 최소로", "Fewest reagents next time"], "kaist"],
     ineqgrid: ["🔺", ["과학관 퍼즐 봉사", "Science museum puzzles"], ["내일 오후에 도룡 과학관 부등호 퍼즐 봉사 같이 가자.", "Help kids with puzzles at the Doryong science museum tomorrow afternoon?"], ["다음엔 별 둘", "Two stars next time"], "doryong-sinseong"],
@@ -229,6 +230,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.readMerge && x >= 18 && x < 23 && wd() === 0 && K.readMerge.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("readmerge");
       if (K.cartSplit && x >= 18 && x < 23 && wd() === 6 && K.cartSplit.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("cartsplit");
       if (K.markerPanel && x >= 18 && x < 23 && wd() === 1 && K.markerPanel.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("markerpanel");
       if (K.ineqGrid && x >= 18 && x < 23 && wd() === 4 && K.ineqGrid.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("ineqgrid");
@@ -407,6 +409,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("readMerge", e => { if (e?.friend) done("readmerge", [e.friend]); });
     K.on("cartSplit", e => { if (e?.friend) done("cartsplit", [e.friend]); });
     K.on("markerPanel", e => { if (e?.friend) done("markerpanel", [e.friend]); });
     K.on("ineqGrid", e => { if (e?.friend) done("ineqgrid", [e.friend]); });
