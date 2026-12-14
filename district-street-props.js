@@ -21,6 +21,12 @@ window.KRPG.onBuilt(K => {
     return false;
   };
   const poles = [], wires = [];
+  function utilityWireSeats(lowQuality){
+    const phase=[[-.8,9.51,.55],[0,10.18,.62],[.8,9.51,.55]];
+    return lowQuality?phase:phase.map(a=>[...a,.012]).concat([
+      [-.52,8.42,.76,.017],[.52,8.42,.76,.017],[0,7.76,1.0,.025]
+    ]);
+  }
   const STEP = 32;
   for (const r of D.r) {
     if (!LANES.includes(r.t) || !r.p || r.p.length < 2 || r.tu) continue;
@@ -63,11 +69,14 @@ window.KRPG.onBuilt(K => {
   const poleParts = (add, transformer) => {
     add(new T.CylinderGeometry(.13, .19, 10, seg).translate(0, 5, 0), "#b6b2a8");
     P.box(add, 1.9, .1, .1, 0, 9.3, 0, "#8a8f92",1);
-    // The centre line passes inside the shaft. Only the two outside
-    // insulators are exposed. Their feet rest on the existing arm.
-    for(const x of [-.8,.8]){
-      add(new T.CylinderGeometry(.05,.06,.16,low?4:6,1,true).translate(x,9.43,0),"#e8e8e0",3);
-      add(new T.CircleGeometry(.05,low?4:6).rotateX(-Math.PI/2).translate(x,9.51,0),"#d3cec1",3);
+    // Outer phases sit on the crossarm while the centre phase clears the
+    // concrete shaft on a top pin. Wire endpoints below use these exact seats.
+    for(const [x,base,top] of [[-.8,9.35,9.51],[0,10,10.18],[.8,9.35,9.51]]){
+      const h=top-base;
+      add(new T.CylinderGeometry(.05,.06,h,low?4:6,1,true).translate(x,base+h/2,0),"#e8e8e0",3);
+      add(new T.CircleGeometry(.05,low?4:6).rotateX(-Math.PI/2).translate(x,top,0),"#d3cec1",3);
+      if(!low)for(const y of [base+h*.38,base+h*.68])
+        add(new T.CylinderGeometry(.074,.054,.028,6,1,true).translate(x,y,0),"#d7d4cb",3);
     }
     P.box(add, 1.2, .08, .08, 0, 8.4, 0, "#8a8f92",1);
     if(!low){
@@ -111,10 +120,7 @@ window.KRPG.onBuilt(K => {
   // 전깃줄: 완목 사이의 전력선과 그 아래 통신 묶음을 서로 다른
   // 높이와 처짐으로 연결한다. 위치와 굵기는 거리 사진이 없는 구간의 추정이다.
   if (wires.length) {
-    const strands=low
-      ? [[-.8,9.5,.55],[0,9.5,.55],[.8,9.5,.55]]
-      : [[-.8,9.5,.55,.012],[0,9.5,.55,.012],[.8,9.5,.55,.012],
-         [-.52,8.42,.76,.017],[.52,8.42,.76,.017],[0,7.76,1.0,.025]];
+    const strands=utilityWireSeats(low);
     if(low){
       const v=[];
       for(const [p,q] of wires)for(const [o,y,sway] of strands){
