@@ -28,6 +28,7 @@
     ["recital", !!K.recital?.state?.done, ["🎹 갈마동 서준과 원장 선생님: 서준이 잔치 마당 구석 낡은 피아노에 앉는다. \"사람 많아도 이제 괜찮아요.\"", "🎹 Seojun and his teacher from Galma-dong. Seojun sits at an old piano in the corner. \"Crowds are okay now.\""]],
     ["lastroute", !!K.lastRoute?.state?.done, ["📮 은퇴한 강 반장님: 빨간 오토바이 대신 자전거를 타고 왔다. \"이제 편지는 내가 쓰는 쪽이에요.\"", "📮 Retired carrier Kang arrives by bicycle instead of the red motorbike. \"Now I'm the one writing letters.\""]],
     ["pingclub", !!K.pingClub?.state?.done, ["🏓 송촌 옥순 할머니: 탁구 라켓 두 개를 들고 왔다. \"잔치 끝나고 한 판, 짝꿍.\"", "🏓 Oksun from Songchon brings two paddles. \"One game after the party, partner.\""]],
+    ["shoebooth", !!K.shoeBooth?.state?.done, ["👞 시청역 구두 수선 아저씨: 새 부스 유리에 붙인 단골 신발 사진을 가리킨다. \"학생 운동화 자리도 비워 놨어.\"", "👞 The City Hall shoe repairman points to the regulars' shoe photos on his new booth. \"Saved a spot for your sneakers.\""]],
     ["postcards", !!K.postcards?.state?.done, ["✉️ 신성동 문방구 할머니와 민호 연구원: \"은지한테 답장이 왔어요! 잔치에 같이 오재요.\"", "✉️ The Sinseong-dong shop owner and researcher Minho: \"Eunji wrote back! She wants to come to the party too.\""]],
     ["expopass", !!K.expoPass?.state?.done, ["🎫 한빛탑의 윤 할머니와 도윤: 새 여권을 들고 왔다. \"잔치 도장은 도윤이가 그려 줄 거예요.\"", "🎫 Grandma Yoon and Doyun from Hanbit Tower bring the new passport. \"Doyun will draw the party stamps.\""]],
     ["oldradio", !!K.oldRadio?.state?.done, ["📻 전민동 정 박사님과 하은: 고친 라디오를 들고 왔다. \"잔치 음악은 우리 라디오가 맡을게요.\"", "📻 Dr. Jeong and Haeun from Jeonmin-dong bring the fixed radio. \"Our radio will handle the party music.\""]],

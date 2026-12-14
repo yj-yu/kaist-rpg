@@ -40,6 +40,7 @@
       ["recital", "🎹", ["서준이의 발표회", "Seojun's recital"], "wolpyeong-galma", null, () => (K.recital?.state?.step || 0) > 0, () => K.recital?.open?.()],
       ["lastroute", "📮", ["집배원의 마지막 달", "The mail carrier's last month"], "yuseong-center", null, () => (K.lastRoute?.state?.step || 0) > 0, () => K.lastRoute?.open?.()],
       ["pingclub", "🏓", ["송촌 탁구 할머니", "The Songchon table tennis grandma"], "daedeok-songchon", null, () => (K.pingClub?.state?.step || 0) > 0, () => K.pingClub?.open?.()],
+      ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
       ["oldradio", "📻", ["박사님의 라디오", "Dr. Jeong's radio"], "gwanpyeong-jeonmin", null, () => (K.oldRadio?.state?.step || 0) > 0, () => K.oldRadio?.open?.()],
