@@ -340,6 +340,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["kioskTeacher", "u", ["동네 디지털 선생님", "Neighborhood Digital Teacher"], ["복지관 어르신 다섯 분 모두 혼자 해내시도록 돕기", "Help all five learners at the community center do it on their own"], "kioskGrad", 5],
     ["molgi", "u", ["몰기", "Perfect Five"], ["활터에서 한 순 다섯 발 모두 맞히기", "Hit with all five arrows in a round"], "molgi", 1],
     ["listener", "u", ["좋은 귀", "Good Listener"], ["휴학을 고민하는 친구가 스스로 마음을 정하도록 들어 주기", "Help a friend decide about a leave by truly listening"], "gapGood", 1],
     ["recruit20", "u", ["모집의 달인", "Master Recruiter"], ["동아리 박람회에서 신입 부원 스무 명 모으기", "Recruit twenty freshers at club fairs"], "recruitTotal", 20],
@@ -698,6 +699,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("kioskClass", e => { if (e?.grad) setMax("kioskGrad", K.kioskClass?.state?.grads || 0); });
     K.on("archery", e => { if (e?.hits === 5) setMax("molgi", 1); });
     K.on("gapYear", e => { if (e?.stage === "decide" && e.good) setMax("gapGood", 1); });
     K.on("clubRecruit", () => setMax("recruitTotal", K.clubRecruit?.state?.total || 0));

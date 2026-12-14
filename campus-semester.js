@@ -254,6 +254,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    kioskClass: { ev: "kioskClass", ok: e => e?.ok, pts: 3, ic: "📲", n: ["복지관 키오스크 교실", "Kiosk class"] },
     archery: { ev: "archery", ok: e => e?.hits >= 3, pts: 2, ic: "🏹", n: ["국궁 체험", "Korean archery"] },
     gapYear: { ev: "gapYear", ok: e => e?.stage === "decide" && e.good, pts: 3, ic: "🤔", n: ["친구 고민 들어 주기", "Hearing a friend out"] },
     clubRecruit: { ev: "clubRecruit", ok: e => e?.n >= 4, pts: 2, ic: "📣", n: ["동아리 신입 모집", "Club recruiting"] },
