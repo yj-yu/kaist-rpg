@@ -25,7 +25,8 @@ module.exports = async ({ browser, base, out }) => {
     if (k === 2) await page.screenshot({ path: `${out}/snowball.png` });
   }
   await page.waitForTimeout(200);
-  const b = await page.evaluate(ids => ({ p1: ids.map(id => KRPG.bonds.score(id)), again: KRPG.snowball.start(ids), txt: document.querySelector("#snowball").innerText }), a.ids);
+  const b = await page.evaluate(ids => ({ p1: ids.map(id => KRPG.bonds.score(id)), again: KRPG.snowball.start(ids), txt: document.querySelector("#snowball").innerText, rm: KRPG.remarkHooks.map(f => { try { return f(ids[0]); } catch (e) { return null; } }).filter(Boolean).join("|") }), a.ids);
+  if (!/각도기|장갑/.test(b.rm)) throw Error("remark " + b.rm);
   if (!ev || ev.hits !== 10 || ev.ids.length !== 2 || b.p1.some((p, i) => p - a.p0[i] < 2) || b.again !== null || !/명중/.test(b.txt)) throw Error("fight " + JSON.stringify({ ev, b, a }));
   if (errs.length) throw Error(errs.join("\n"));
   return { ok: true };

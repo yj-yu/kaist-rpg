@@ -235,3 +235,9 @@
     id => { const k = K.kayak?.state?.last; if (!k || k.mate !== id || day() - k.day > 5) return null; return k.hits ? L("카약 타고 젖은 운동화 아직도 안 말랐어. 다음엔 내가 뒷자리 할게.", "My sneakers from the kayak still aren't dry. I'll take the back seat next time.") : L("카약에서 우리 노 젓는 박자 딱 맞았지? 바위 하나도 안 박았잖아.", "Our paddling was perfectly in sync, right? Not one rock."); }
   );
 })(window.KRPG);
+// 눈싸움 같이 한 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const s = K.snowball?.state?.last; if (!s || !s.ids?.includes(id) || day() - s.day > 4) return null; return s.hits >= 6 ? L("눈싸움 때 너 바람까지 계산했지? 다음엔 나도 각도기 들고 간다.", "You calculated the wind in that snowball fight, didn't you? I'm bringing a protractor next time.") : L("눈싸움 하고 나서 장갑 아직도 라디에이터 위에서 말리는 중이야.", "My gloves from the snowball fight are still drying on the radiator."); }
+  );
+})(window.KRPG);
