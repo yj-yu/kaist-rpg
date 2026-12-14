@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const oldsj = K.oldSafe?.state; if (oldsj?.n) out.push(["🔒", L("철물점 옛 금고", "The old safe"), L(`${oldsj.n}주, 연 금고 ${oldsj.opened}`, `${oldsj.n} weeks, ${oldsj.opened} opened`), null]);
       const sangj = K.sangaji?.state; if (sangj?.n) out.push(["🀄", L("경로당 산가지 놀이", "Sangaji at the seniors' center"), L(`${sangj.n}주, 이긴 판 ${sangj.wins}`, `${sangj.n} weeks, ${sangj.wins} games won`), null]);
       const cslj = K.centerSlots?.state; if (cslj?.n) out.push(["🏢", L("주민센터 동아리 요일", "Community center clubs"), L(`${cslj.n}주, 별 ${cslj.stars}개`, `${cslj.n} weeks, ${cslj.stars} stars`), null]);
       const bnetj = K.boxNet?.state; if (bnetj?.n) out.push(["✂️", L("상자 전개도 검수", "Box net check"), L(`${bnetj.n}주, 별 ${bnetj.stars}개`, `${bnetj.n} weeks, ${bnetj.stars} stars`), null]);

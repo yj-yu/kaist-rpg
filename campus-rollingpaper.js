@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    oldsafe: ["작은 소리도 놓치지 않고 들어 주는 사람.", "You catch even the quietest sounds."],
     sangaji: ["한 수 앞을 조용히 내다보는 사람.", "You quietly see one move ahead."],
     centerslots: ["모두의 사정을 한 번에 들여다보는 사람.", "You see everyone's situation at once."],
     boxnet: ["겉만 보지 않고 한 번 더 뒤집어 보는 사람.", "You flip things over once more instead of judging the surface."],

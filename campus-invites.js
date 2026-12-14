@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    oldsafe: ["🔒", ["철물점 옛 금고", "The old safe"], ["토요일 오전에 중앙시장 철물점 할머니 금고 같이 열러 가자.", "Help crack the old safe at the market hardware store Saturday morning?"], ["다음엔 여섯 번 안에", "Within six tries next time"], "station-market"],
     sangaji: ["🀄", ["경로당 산가지 놀이", "Sangaji at the seniors' center"], ["목요일 오후에 전민동 경로당 할아버지한테 산가지 배우러 가자.", "Learn sangaji from the grandpa at the Jeonmin seniors' center Thursday afternoon?"], ["다음엔 세 판 다", "All three next time"], "gwanpyeong-jeonmin"],
     centerslots: ["🏢", ["주민센터 동아리 요일", "Community center clubs"], ["월요일 오후에 신성동 주민센터 요일표 짜는 거 같이 하자.", "Plan club nights at the Sinseong community center Monday afternoon?"], ["다음엔 별 둘", "Two stars next time"], "doryong-sinseong"],
     boxnet: ["✂️", ["상자 전개도 검수", "Box net check"], ["목요일 오후에 디자인센터 상자 전개도 검수 같이 하자.", "Check box nets at the Design Center Thursday afternoon?"], ["다음엔 별 둘", "Two stars next time"], "kaist"],
@@ -171,6 +172,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.oldSafe && x >= 18 && x < 23 && wd() === 5 && K.oldSafe.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("oldsafe");
       if (K.sangaji && x >= 18 && x < 23 && wd() === 3 && K.sangaji.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("sangaji");
       if (K.centerSlots && x >= 18 && x < 23 && wd() === 0 && K.centerSlots.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("centerslots");
       if (K.boxNet && x >= 18 && x < 23 && wd() === 3 && K.boxNet.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("boxnet");
@@ -291,6 +293,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("oldSafe", e => { if (e?.friend) done("oldsafe", [e.friend]); });
     K.on("sangaji", e => { if (e?.friend) done("sangaji", [e.friend]); });
     K.on("centerSlots", e => { if (e?.friend) done("centerslots", [e.friend]); });
     K.on("boxNet", e => { if (e?.friend) done("boxnet", [e.friend]); });
