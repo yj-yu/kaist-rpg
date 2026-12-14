@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    mycold: ["아플 때 와 준 사람은 잊히지가 않더라.", "You never forget who showed up when you were sick."],
     birding: ["물가에서 새 보면서 소곤소곤 얘기하던 거, 그게 제일 조용한 수다였어.", "Whispering by the water while we watched birds. Quietest chat we ever had."],
     candle: ["향초 냄새 맡을 때마다 네 생각 나. 진짜로.", "Every time I smell that candle I think of you. Really."],
     snowball: ["눈 오면 또 연못에서 붙자. 이번엔 내가 이긴다.", "Next snow, pond rematch. I'm winning this time."],

@@ -253,3 +253,9 @@
     id => { const s = K.haircut?.state?.last; if (!s || day() - s.day > 3 || (K.bonds?.level?.(id) || 0) < 1) return null; return s.score >= 3 ? L("어? 머리 잘랐네. 잘 어울린다, 진짜로.", "Oh? You got a haircut. It really suits you.") : s.score === 2 ? L("머리 잘랐구나. 음, 괜찮아. 사흘 지나면 더 괜찮아질 거야.", "New haircut, huh. It's fine. It'll look even better in three days.") : L("머리... 아, 그 미용실 원장님이랑 말이 좀 안 통했구나. 모자 빌려줄까?", "Your hair... ah, you and the salon owner didn't quite connect. Want to borrow a hat?"); }
   );
 })(window.KRPG);
+// 감기 나은 뒤 친구
+(K => { if (!K || /[?&]remarks=0\b/.test(location.search)) return; const L = (k, e) => (window.I18N ? I18N.L(k, e) : k), day = () => K.clock?.day ?? 0;
+  (K.remarkHooks = K.remarkHooks || []).push(
+    id => { const c = K.myCold?.state; if (c?.cur) return (K.bonds?.level?.(id) || 0) >= 1 ? L("너 목소리 왜 그래. 오늘은 일찍 들어가.", "What's with your voice? Go home early today.") : null; const s = c?.hist; if (!s || day() - s.day > 3 || (K.bonds?.level?.(id) || 0) < 1) return null; return L("감기 다 나았어? 목소리 돌아왔네.", "Over the cold? Your voice is back."); }
+  );
+})(window.KRPG);

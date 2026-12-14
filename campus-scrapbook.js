@@ -127,6 +127,7 @@
     on("sugang", e => e.got?.length === 3 ? ["🖱️", "수강신청 성공. 세 과목 다 잡았다.", "Registration win: got all three courses."] : null);
     on("typhoonNight", e => e.safe ? ["🌀", "태풍 밤, 정전된 휴게실에서 친구들과 손전등을 켜고 버텼다.", "Typhoon night: rode out the blackout in the lounge with friends and flashlights."] : null);
     on("candyDay", e => e.right >= 2 ? ["🍬", "3월 14일, 처음 사귄 사람들에게 사탕 꾸러미를 나눴다.", "Mar 14: shared candy packs with my first new friends."] : null);
+    on("myCold", e => e.stage === "visit" && e.ids?.length >= 2 ? ["🥣", `감기 걸린 날 저녁, 친구 ${e.ids.length}명이 먹을 걸 들고 왔다. 아픈데 좀 웃었다.`, `The evening I had a cold, ${e.ids.length} friends showed up with food. Sick, but I laughed a little.`] : null);
     on("haircut", e => e.score === 4 && !e.photo ? ["💇", "사진 없이 말로만 설명했는데 머릿속 그림 그대로 잘렸다. 원장님과 말이 통하기 시작했다.", "Described it in words alone and got exactly the cut I pictured. The owner and I finally speak the same language."] : null);
     on("birding", e => e.isNew && e.clues === 1 ? ["🐦", "실마리 하나만 보고 새 이름을 맞혔다. 쌍안경이 손에 익었다.", "Named a bird from a single clue. The binoculars feel at home in my hands now."] : null);
     on("officeHours", e => e.rapport === 3 && e.kind === "curious" ? ["🚪", "교수님이 학부연구생 해 볼 생각 있냐고 물으셨다. 추천해 주신단다.", "The professor asked if I'd like to try undergrad research. They'll recommend me."] : null);
