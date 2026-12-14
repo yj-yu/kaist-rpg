@@ -8,6 +8,7 @@
   const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   // [이벤트, 시간, 셈할지, 이름]
   const RULES = [
+    ["gardenHose", 2, () => true, ["관평 전민 마을 텃밭 호스", "Gwanpyeong-Jeonmin garden hoses"]],
     ["pegJump", 2, () => true, ["월평 갈마 경로당 바둑알 놀이", "Wolpyeong-Galma seniors' peg game"]],
     ["sandBag", 2, () => true, ["도안 갑천 물길 모래주머니", "Doan Gapcheon sandbags"]],
     ["careVisit", 2, () => true, ["대덕 송촌 어르신 안부 방문", "Daedeok-Songchon senior check-ins"]],

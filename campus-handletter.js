@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    gardenhose: ["🚿", ["텃밭에서 같이 호스 깔던 날, 물 튼 순간 네가 제일 크게 웃었어.", "That day laying hose in the garden, you laughed loudest when the water came on."]],
     gpupack: ["🖥️", ["서버실에서 같이 작업 싣던 날, 2GB 하나 남았다고 같이 한숨 쉰 게 웃겨.", "That day loading jobs in the server room, sighing together over one leftover 2 GB job still makes me laugh."]],
     pegjump: ["🔘", ["경로당에서 같이 바둑알 넘기던 날, 할아버지보다 네가 더 신나 보였어.", "That day jumping pegs at the seniors' center, you looked even more excited than Grandpa."]],
     rnafold: ["🎗️", ["엇갈리지 않게 짝 짓던 그 가닥처럼, 우리도 잘 맞물려 있는 것 같아.", "Like that strand we paired without crossings, I think we fit together well."]],
