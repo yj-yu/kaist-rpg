@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    bitgrid: ["복잡한 것도 반반 공평하게 나누는 사람.", "You split even complicated things fairly."],
     outingguide: ["남의 걸음에 맞춰 걸어 주는 사람.", "You walk at other people's pace."],
     doublepark: ["꽉 막힌 일도 거꾸로 풀어내는 사람.", "You untangle jams by working backward."],
     alleylamp: ["어두운 골목에 불을 켜 주는 사람.", "You light up dark alleys."],

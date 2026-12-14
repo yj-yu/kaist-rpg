@@ -79,6 +79,7 @@
       if (K.seniorGrad && c.month === 2 && c.date === 20 && K.seniorGrad.who()) out.push({ ic: "💐", t: L("선배 졸업식 10~15시, 대강당", "Senior's graduation 10:00-15:00, auditorium"), h: 10 });
       if (K.routeHearing?.state?.cur && c.weekday >= 1 && c.weekday <= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from >= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from <= 12) out.push({ ic: "🚏", t: L("노선 공청회 14~17시, 둔산 시청", "Route hearing 14:00-17:00, Dunsan City Hall"), h: 14 });
       if (K.kioskClass && (c.weekday === 2 || c.weekday === 4) && k > 0 && K.kioskClass.state.n > 0 && K.kioskClass.state.grads < 5) out.push({ ic: "📲", t: L("복지관 키오스크 교실 14~17시, 월평", "Kiosk class 14:00-17:00, Wolpyeong"), h: 14 });
+      if (K.bitGrid && c.weekday === 6) out.push({ ic: "🎛️", t: L("메모리 시험 패턴 10~13시", "Memory patterns 10:00-13:00"), h: 10 });
       if (K.outingGuide && c.weekday === 1) out.push({ ic: "🦯", t: L("어르신 나들이 10~13시", "Seniors' outing 10:00-13:00"), h: 10 });
       if (K.doublePark && c.weekday === 3) out.push({ ic: "🅿️", t: L("교직원회관 주차 알바 8~11시", "Faculty club parking 08:00-11:00"), h: 8 });
       if (K.alleyLamp && c.weekday === 4) out.push({ ic: "🏮", t: L("골목 정원등 18~21시", "Alley lamps 18:00-21:00"), h: 18 });

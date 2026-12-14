@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    bitgrid: ["🎛️", ["주말 아침 연구센터에서 0이랑 1만 보다가 둘이 동시에 \"아!\" 했던 거 기억나?", "Remember us staring at 0s and 1s on that weekend morning and both going \"Oh!\" at once?"]],
     outingguide: ["🦯", ["어르신 팔짱 끼고 버스 계단 같이 오르던 너, 그 모습이 오래 기억나.", "You helping a grandmother up the bus steps, arm in arm. I keep remembering that."]],
     doublepark: ["🅿️", ["주차장에서 열쇠 꾸러미 들고 \"이 차부터!\" 외치던 너, 꽤 믿음직했어.", "You holding the key ring and shouting \"This one first!\" in the lot. Very reassuring."]],
     alleylamp: ["🏮", ["갈마동 골목에 같이 등 달던 저녁, 불이 다 켜지던 순간 네가 제일 먼저 웃었어.", "That evening in Galma when the last lamp came on, you were the first to smile."]],
