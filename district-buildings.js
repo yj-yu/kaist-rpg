@@ -1275,6 +1275,27 @@ window.KaistDistrictBuildings = function(K) {
       }
       far.index.push(remap.get(k));
     }
+    if(K.tier!=="low" && b.elevation && b.elevation.roofline!==false && !gabled){
+      // The photographed facade selects the edge and its measured width.
+      // Parapet height and thickness are conservative estimates; keep this
+      // detail out of the far roof LOD and allow explicit no-parapet surveys.
+      const edge=b.elevation.edge,a=p[edge],c=p[(edge+1)%p.length];
+      const dx=c[0]-a[0],dz=c[1]-a[1],len=Math.hypot(dx,dz);
+      if(len>.8){
+        const tx=dx/len,tz=dz/len,area=p.reduce((sum,q,i)=>{
+          const r=p[(i+1)%p.length];return sum+q[0]*r[1]-r[0]*q[1];
+        },0);
+        const nx=area>=0?-tz:tz,nz=area>=0?tx:-tx;
+        const atRoof=(s,h,d)=>[a[0]+tx*s+nx*d,top+h,a[1]+tz*s+nz*d];
+        const depth=Math.min(.14,len*.025),cap=.29;
+        const wall=b.elevation.wallTint??wallColors[b.elevation.wall];
+        quad(bucket,atRoof(0,0,0),atRoof(len,0,0),atRoof(len,cap,0),atRoof(0,cap,0),skin.stone,wall);
+        quad(bucket,atRoof(len,0,depth),atRoof(0,0,depth),atRoof(0,cap,depth),atRoof(len,cap,depth),faces.plain,wall);
+        quad(bucket,atRoof(0,cap,0),atRoof(len,cap,0),atRoof(len,cap,depth),atRoof(0,cap,depth),skin.stone,"#c7c6bd");
+        for(const s of [0,len])quad(bucket,atRoof(s,0,0),atRoof(s,cap,0),
+          atRoof(s,cap,depth),atRoof(s,0,depth),faces.plain,wall);
+      }
+    }
   }
 
   // The orange marker at the university shopping street, by the mapped 151beon-gil junction.
