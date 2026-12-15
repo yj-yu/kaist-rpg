@@ -224,6 +224,7 @@
 - `campus-lastroute.js` 📮 집배원의 마지막 달(시내 이야기, 버스로 yuseong-center 내릴 때 둘에 하나, 다섯 장 고르기, 정 3이면 가방 post_stamp. citizen, storymap 줄. oldradio 틀)
 - `campus-pingclub.js` 🏓 송촌 탁구 할머니(시내 이야기, 버스로 daedeok-songchon 내릴 때 둘에 하나, 다섯 장 고르기, 정 3이면 가방 club_ball. citizen, storymap 줄. oldradio 틀 복사)
 - `campus-oldradio.js` 📻 박사님의 라디오(시내 이야기, 버스로 gwanpyeong-jeonmin 내릴 때 둘에 하나, 다섯 장 고르기, 정 3이면 가방 radio_tube. citizen, storymap 줄. tramwork 틀 복사)
+- `campus-recordshop.js` 📀 레코드 가게의 마지막 신청곡(시내 이야기, 버스로 daeheung-eunhaeng-seonhwa 내릴 때 둘에 하나, 다섯 장). 서른두 해 된 은행동 지하 레코드 가게가 문을 닫기 전, 벽에 붙은 신청곡 쪽지로 "신청곡의 밤"을 열고 늘어진 턴테이블 벨트를 갈고 1994년 토요일 손님을 찾는다. 2장은 친구에게 부탁하기도 좋음. 정 3 이상이면 가방 record_note(XP 버프). 이벤트 recordShop. 이야기 지도, 시민 잔치, 그 뒤 소식, 학기 목표, 칭호 recordshop, 스크랩북에 연결.
 - `campus-tramwork.js` 🚧 공사장 옆 떡집(시내 이야기, 버스로 doan-gwanjeo 내릴 때 둘에 하나, 다섯 장 고르기, 4장 친구 부탁 정 +1 why tramwork, 끝에 정 3이면 가방 tram_tteok. citizen, storymap 줄)
 - `campus-cellist.js` 🎻 지하철 첼로 그 사람(시내 이야기, busRide subway 셋에 하나, 버스 그 사람이 기다리면 미룸, 다섯 장 고르기와 정, 다음 토요일 18~21시 dunsan-tanbang 300m 연주회, 정 4면 가방 rosin, 못 가면 문자로 끝. citizen, storymap 줄)
 - `campus-bikefix.js` 🔧 자전거 수리 동아리방(기숙사 카드 토, 일 10~18시 하루 한 번, 자전거 셋 증상 듣고 손질 여섯 중 고르기, 두 번까지, 친구 자전거면 +1 아니면 3000원. why "bikefix")
