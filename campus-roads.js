@@ -1868,6 +1868,17 @@
         for (let j = 0; j < 4; j++) paint(lozenge[j], lozenge[(j + 1) % 4], 0.13, kind.white, pondBridge.height);
       }
     }
+    // Close exposed terrain only where independent road and sidewalk
+    // outlines leave a gap. Keep paint, crossings and walk heights intact.
+    for(const strip of survey?.vergeStrips || []){
+      const box=bounds(strip);
+      if(!overlaps(box,D.bounds))continue;
+      const surfaces=[...grid.near(box),...crossingGrid.near(box)].filter(o=>o.feat.layer===0);
+      if(!surfaces.some(o=>o.profile==="main") ||
+         !surfaces.some(o=>o.feat.tag.footway==="sidewalk" && !o.feat.synthetic))continue;
+      for(const patch of cut(ccw(strip.slice()),surfaces))
+        drape(patch,q=>flat(q)+pad,kind.localRoad,()=>[0,3]);
+    }
     // Original stencil atlas, shared by every road sector. Source positions and bearings are
     // estimated on the ground plane of each panorama; only the surveyed spots receive decals.
     const surveyedCorners = [];
