@@ -83,9 +83,9 @@
     }
   }
   const lawDonor=[[57,79.9,88.8],[117,139.8,150.3],[179,200.8,209.6],[239,261.7,272.7]];
-  function law({panel,width:w,detail}){
+  function law({panel,pane=panel,width:w,detail}){
     const x=u=>u*w/800;
-    panel(0,w,0,24,.12,[1,0,799,353]);
+    if(!detail)panel(0,w,0,24,.12,[1,0,799,353]);
     // Both top corners contain the background roof and sky above the
     // brickwork. Continue the adjacent unobstructed spandrel up to the
     // model roof. This is an inferred fill, not a photographed window.
@@ -130,6 +130,27 @@
         620:[[625.5,637.5,651.0,664.1,676.0],[627.1,638.5,652.1,665.6,677.6],[628.1,640.1,653.6,666.7,679.2]],
         715:[[718.8,730.2,743.8,756.2,768.2],[720.3,731.8,744.8,757.8,769.8],[721.9,733.3,746.9,759.9,771.4]],
       };
+      // Split the original sheet in place, preserving its one-unit
+      // texture margin. No coplanar glazing over a second brick backing.
+      // Read the clear part of each stair light between the deep fins.
+      const stairs=[301,344,389].map((l,i)=>[l,[325,370,412][i],
+        [41,97],[102,159],[164,221]]);
+      const yAt=v=>24*(353-v)/353,src=u=>1+798*u/800;
+      const piece=(draw,a,b,t,s)=>draw(x(a),x(b),yAt(s),yAt(t),.12,[src(a),t,src(b),s]);
+      let cursor=0;
+      for(const [l,r,...rows] of [...bays,...stairs].sort((a,b)=>a[0]-b[0])){
+        piece(panel,cursor,l,0,353);
+        let top=0;
+        for(const row of rows){
+          const bottom=row.at(-1);
+          piece(panel,l,r,top,row[0]);
+          piece(pane,l,r,row[0],bottom);
+          top=bottom;
+        }
+        piece(panel,l,r,top,353);
+        cursor=r;
+      }
+      piece(panel,cursor,800,0,353);
       for(const [l,r,...rows] of bays){
         for(const [row,[v,rail,bottom]] of rows.entries()){
           const y=24*(353-v)/353;

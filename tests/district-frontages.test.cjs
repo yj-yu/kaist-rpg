@@ -1144,6 +1144,27 @@ test('N12 lintels follow each photographed row without crossing the entry or ann
   }
 });
 
+test('N12 glass and masonry partition the original photo without gaps or overlaps',()=>{
+  const source=fs.readFileSync(require.resolve('../district-photos.js'),'utf8');
+  const env={window:{}};
+  vm.runInNewContext(source.replace('  const specs=[','  window.law=law; const specs=['),env);
+  for(const detail of [false,true]){
+    const faces=[],glass=[];
+    env.window.law({width:80,detail,panel:(...p)=>{if(p[4]===.12)faces.push(p);},
+      pane:(...p)=>{glass.push(p);faces.push(p);}});
+    assert.equal(glass.length,detail?32:0);
+    let area=0;
+    for(const [i,[a,b,y,z,d,uv]] of faces.entries()){
+      assert(a>=0 && a<b && b<=80 && y>=0 && y<z && z<=24 && d===.12);
+      assert([1+a*798/80,353-z*353/24,1+b*798/80,353-y*353/24]
+        .every((v,k)=>Math.abs(v-uv[k])<1e-6));
+      assert(!faces.slice(0,i).some(([l,r,lo,hi])=>l<b && r>a && lo<z && hi>y));
+      area+=(b-a)*(z-y);
+    }
+    assert(Math.abs(area-80*24)<1e-6);
+  }
+});
+
 test('N12 courtyard trim follows each reused crop and clears the piers',()=>{
   for(const detail of [false,true]){
     const {panels}=photoWall('extension',36.88,detail);
