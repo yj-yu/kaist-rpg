@@ -156,7 +156,7 @@ test("apron grates follow both triangles, continuous slabs share vertices and ga
   assert(mesh.index.every(i=>i>=0&&i<mesh.tile.length));
   function checkDrain(mesh){
     const drains=[];
-    for(let i=0;i<mesh.tile.length;i++)if(mesh.tile[i]===25){
+    for(let i=0;i<mesh.tile.length;i++)if([25,27].includes(mesh.tile[i])){
       const [x,y,z]=mesh.pos.slice(i*3,i*3+3);
       drains.push([x,y,z]);
       assert(mesh.uv.slice(2*i,2*i+2).every(v=>v>=-1e-8&&v<=1+1e-8));
@@ -170,15 +170,20 @@ test("apron grates follow both triangles, continuous slabs share vertices and ga
         const p=[x,y,z],den=cross(a,b,c);
         const u=cross(p,b,c)/den,v=cross(a,p,c)/den,w=1-u-v;
         if(Math.min(u,v,w)<-1e-8)continue;
-        assert(Math.abs(y-u*a[1]-v*b[1]-w*c[1]-.004)<1e-7);
+        const lift=y-u*a[1]-v*b[1]-w*c[1];
+        if(mesh.tile[i]===25)assert(Math.abs(lift-.004)<1e-7);
+        else assert([.008,.009,.011].some(h=>Math.abs(lift-h)<1e-7));
         found=true;
       }
       assert(found);
-  }
-  assert(drains.length>4,"grate crosses the panel diagonal");
+    }
+    assert(drains.length>4,"grate crosses the panel diagonal");
   }
   checkDrain(mesh);
-  checkDrain(build(depths,10,"high"));
+  const detailed=build(depths,10,"high");
+  checkDrain(detailed);
+  assert(detailed.tile.filter(t=>t===27).length>=80);
+  assert(!mesh.tile.includes(27) && !build(depths,10,"mid").tile.includes(27));
   for(const tier of ["mid","high"]){
     const m=build([.15,2,0,3,.25],10,tier);
     const vertices=new Set();

@@ -8,7 +8,7 @@ window.KaistDistrictBuildings = function(K) {
   }
   const size=128, atlas=document.createElement("canvas");atlas.width=8*size;atlas.height=4*size;
   const pen=atlas.getContext("2d");
-  const faces={plain:0,brick:1,stone:2,balcony:3,shop:4,side:5,door:6,tile:7,civic:8,glass:9,roof:10,end:11,display:12,ribbon:13,curtain:14,pavers:15,blockwork:16,cladding:17,sash:18,picture:19,storeglass:20,garage:21,condenser:22,curtained:23,apronSlabs:24,drain:25,timber:26};
+  const faces={plain:0,brick:1,stone:2,balcony:3,shop:4,side:5,door:6,tile:7,civic:8,glass:9,roof:10,end:11,display:12,ribbon:13,curtain:14,pavers:15,blockwork:16,cladding:17,sash:18,picture:19,storeglass:20,garage:21,condenser:22,curtained:23,apronSlabs:24,drain:25,timber:26,grateBar:27};
   function rect(x,y,w,h,c){pen.fillStyle=c;pen.fillRect(x,y,w,h);}
   function windowPane(x,y,w,h,columns,glass){
     rect(x-2,y-2,w+4,h+5,"#9c9a92");rect(x,y,w,h,"#414e51");
@@ -268,7 +268,7 @@ window.KaistDistrictBuildings = function(K) {
         tileId==37. || tileId==38. || tileId==39.){baseRoughness=.43;baseMetalness=.28;}
       else if(tileId==21. || tileId==36.){baseRoughness=.69;baseMetalness=.18;}
       else if(tileId==22.){baseRoughness=.54;baseMetalness=.52;}
-      else if(tileId==25.){baseRoughness=.48;baseMetalness=.62;}
+      else if(tileId==25. || tileId==27.){baseRoughness=.48;baseMetalness=.62;}
       else if(tileId==26.){baseRoughness=.79;surfaceRelief=.16;}
       else if(tileId==42.)surfaceRelief=.10;
       else if(tileId==10.)baseRoughness=.72;
@@ -611,24 +611,44 @@ window.KaistDistrictBuildings = function(K) {
         // Estimated grate position. Clip to the same diagonal as the
         // apron triangles so an uneven DEM cannot bury or float the frame.
         const signed=([u,d])=>d-.62-(shoulder[j]-.62)*(u-l)/(r-l);
-        const bounds=[[mid-.29,dist-.1],[mid+.29,dist-.1],[mid+.29,dist+.1],[mid-.29,dist+.1]];
         const y=i=>bucket.pos[i*3+1];
-        for(const upper of [false,true]){
-          const polygon=[];
-          bounds.forEach((p,i)=>{
-            const q=bounds[(i+1)%4],a=signed(p),b=signed(q);
-            if(upper?a>=0:a<=0)polygon.push(p);
-            if(a*b<0)polygon.push(p.map((v,k)=>v+(q[k]-v)*a/(a-b)));
-          });
-          if(polygon.length<3)continue;
-          const first=bucket.pos.length/3;
-          for(const [u,d] of polygon){
-            const t=(u-l)/(r-l),h=signed([u,d]);
-            const grade=upper?(y(left+2)-y(left+1))/(shoulder[j-1]-.62):(y(right+2)-y(right+1))/(shoulder[j]-.62);
-            const top=(1-t)*y(left+1)+t*y(right+2)+grade*h+.004;
-            point(bucket,[x+u*tx+d*tz,top,z+u*tz-d*tx],[(u-mid)/.58+.5,(d-dist)/.2+.5],"#c6c6c0",faces.drain);
+        // Keep the two banks of slots in the existing texture. In high
+        // quality, lift the iron frame and ridges in the same mesh. Each
+        // strip follows both triangles, even across a steep grade break.
+        function plate(a,b,c,e,lift,tint,tile){
+          const bounds=[[a,c],[b,c],[b,e],[a,e]];
+          for(const upper of [false,true]){
+            const polygon=[];
+            bounds.forEach((p,i)=>{
+              const q=bounds[(i+1)%4],a=signed(p),b=signed(q);
+              if(upper?a>=0:a<=0)polygon.push(p);
+              if(a*b<0)polygon.push(p.map((v,k)=>v+(q[k]-v)*a/(a-b)));
+            });
+            if(polygon.length<3)continue;
+            const first=bucket.pos.length/3;
+            for(const [u,d] of polygon){
+              const t=(u-l)/(r-l),h=signed([u,d]);
+              const grade=upper?(y(left+2)-y(left+1))/(shoulder[j-1]-.62):(y(right+2)-y(right+1))/(shoulder[j]-.62);
+              const top=(1-t)*y(left+1)+t*y(right+2)+grade*h+lift;
+              point(bucket,[x+u*tx+d*tz,top,z+u*tz-d*tx],[(u-mid)/.58+.5,(d-dist)/.2+.5],tint,tile);
+            }
+            for(let n=2;n<polygon.length;n++)bucket.index.push(first,first+n-1,first+n);
           }
-          for(let n=2;n<polygon.length;n++)bucket.index.push(first,first+n,first+n-1);
+        }
+        plate(mid-.29,mid+.29,dist-.1,dist+.1,.004,"#c6c6c0",faces.drain);
+        if(K.tier==="high"){
+          // Estimated casting dimensions. Keep both rims and the central
+          // support inside the surveyed paving and off the walking plane.
+          for(const side of [-1,1]){
+            const end=mid+side*.277,lip=dist+side*.088;
+            plate(end-.009,end+.009,dist-.096,dist+.096,.009,"#898880",faces.grateBar);
+            plate(mid-.268,mid+.268,lip-.007,lip+.007,.009,"#9d9a92",faces.grateBar);
+          }
+          for(let i=0;i<=14;i++){
+            const u=mid+(i-7)*.58/16;
+            plate(u-.005,u+.005,dist-.081,dist+.081,.008,"#868780",faces.grateBar);
+          }
+          plate(mid-.268,mid+.268,dist-.006,dist+.006,.011,"#aaa89f",faces.grateBar);
         }
       }
     }
