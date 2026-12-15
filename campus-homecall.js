@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["pebblePath", ["pebblePath"], () => true, ["기숙사 안뜰에 자갈 정원 깔았어", "I laid a pebble garden in the dorm courtyard"], ["\"허리 조심해, 쪼그려 앉아 일하면 금방 아파\"", "\"Mind your back. Squatting all day wears you out\""]],
     ["petVan", ["petVan"], () => true, ["입양 행사에서 쉼터 동물들 승합차로 옮겼어", "I drove shelter animals to an adoption fair"], ["\"사진 있으면 보내 봐, 한 마리 데려올까\"", "\"Send photos. Maybe we adopt one\""]],
     ["targetNum", ["targetNum"], () => true, ["기숙사 보드게임 밤에서 숫자 카드 판을 진행했어", "I ran the number card table at the dorm board game night"], ["\"명절에 사촌들이랑 해 봐\"", "\"Try it with your cousins at the holidays\""]],
     ["patchQuilt", ["patchQuilt"], () => true, ["복지관 조각보 교실에서 천 고르는 걸 도왔어", "I helped choose fabrics at a welfare center patchwork class"], ["\"집에 있는 자투리 천도 갖다 드려\"", "\"Bring them our leftover fabric scraps too\""]],
