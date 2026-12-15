@@ -1280,8 +1280,10 @@ window.KaistDistrictBuildings = function(K) {
         else if(id===faces.civic)near=skin.office;
         else if(id===faces.brick||id===faces.stone)near=(b.elevation?.brick??brick)?skin.brickWindows:skin.stoneWindows;
         const wallColor=b.elevation?wallColors[b.elevation.wall]:tint;
+        // A survey on a different wall does not describe this entrance.
+        // Never reflow surveyed openings or a surveyed front's continuation.
         if(!inner && jointWidth>=.84 && (front || i===following) &&
-           (style==="housing" || civic) && !b.elevation && !plinth){
+           (style==="housing" || civic) && b.elevation?.edge!==b.front && !plinth){
           // Reserve masonry around the opening instead of projecting a
           // window across the jamb. Keep upstairs bays at their old pitch.
           const h=first+(eave-first)/floors;
