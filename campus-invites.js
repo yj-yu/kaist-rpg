@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    piecut: ["🥧", ["파이 나누기 알바", "Pie cutting shift"], ["내일 오후에 아름관 생일 파티 파이 나누기 알바 같이 가자.", "Join me tomorrow afternoon cutting pies at the N19 birthday party?"], ["다음엔 단번에", "First try next time"], "kaist"],
     darkexit: ["🪫", ["정전 대피 봉사", "Blackout evacuation"], ["내일 밤에 원도심 근대 건물 야간 개방 대피 안내 봉사 같이 가자.", "Join me tomorrow night guiding the evacuation drill at the downtown heritage night opening?"], ["다음엔 배터리 남기기", "Battery to spare next time"], "daeheung-eunhaeng-seonhwa"],
     dormleague: ["🥅", ["리그 일정 알바", "League scheduling"], ["내일 저녁에 사랑관 풋살 리그 일정 짜는 알바 같이 가자.", "Join me tomorrow evening scheduling the N14 futsal league?"], ["다음엔 밤 하나 덜", "One night fewer next time"], "kaist"],
     lightstrand: ["🎇", ["전구 봉사", "Light stringing"], ["내일 저녁에 도안 호수공원 전구 줄 봉사 같이 가자.", "Join me tomorrow evening stringing lights at Doan Lake Park?"], ["다음엔 단번에", "First try next time"], "doan-gwanjeo"],
@@ -251,6 +252,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.pieCut && x >= 18 && x < 23 && wd() === 2 && K.pieCut.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("piecut");
       if (K.darkExit && x >= 18 && x < 23 && wd() === 4 && K.darkExit.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("darkexit");
       if (K.dormLeague && x >= 18 && x < 23 && wd() === 1 && K.dormLeague.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("dormleague");
       if (K.lightStrand && x >= 18 && x < 23 && wd() === 3 && K.lightStrand.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("lightstrand");
@@ -451,6 +453,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("pieCut", e => { if (e?.friend) done("piecut", [e.friend]); });
     K.on("darkExit", e => { if (e?.friend) done("darkexit", [e.friend]); });
     K.on("dormLeague", e => { if (e?.friend) done("dormleague", [e.friend]); });
     K.on("lightStrand", e => { if (e?.friend) done("lightstrand", [e.friend]); });
