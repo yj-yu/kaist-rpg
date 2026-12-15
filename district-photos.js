@@ -114,8 +114,21 @@
         [620,689,[56,78.9,89.3],[116,138.8,149.2],[177,199.7,209.6]],
         [715,781,[57,79.4,87.8],[116,138.8,148.7],[177,198.7,209.1]]
       ];
+      // Five vertical light peaks per unobstructed opening in law.webp.
+      // Average luminance in 17-unit strips from y=60+60*row, then
+      // compare with the two columns 5 source pixels to either side.
+      // Key by left edge so the hidden entry never receives a donor.
+      const stiles={
+        12:[[22.9,34.9,47.9,60.9,72.9],[21.4,33.3,46.9,59.9,71.9],[20.3,32.3,45.3,58.9,70.8],[19.8,31.8,44.8,58.3,70.3]],
+        106:[[115.6,127.6,141.1,154.7,166.1],[114.6,126.6,140.1,153.6,165.6],[114.1,126.0,139.6,153.1,165.1],[114.1,126.0,140.1,153.1,165.1]],
+        201:[[209.9,221.9,235.4,249.0,261.5],[209.4,221.4,235.4,249.0,260.9],[209.4,221.4,235.4,249.0,261.5]],
+        431:[[437.0,449.0,462.5,476.0,488.0],[437.5,449.5,463.5,477.1,489.1],[438.0,450.0,464.1,477.6,489.6]],
+        525:[[531.8,543.8,557.3,570.8,582.8],[532.8,544.8,558.3,571.9,583.9],[533.3,545.8,559.4,572.9,584.9]],
+        620:[[625.5,637.5,651.0,664.1,676.0],[627.1,638.5,652.1,665.6,677.6],[628.1,640.1,653.6,666.7,679.2]],
+        715:[[718.8,730.2,743.8,756.2,768.2],[720.3,731.8,744.8,757.8,769.8],[721.9,733.3,746.9,759.9,771.4]],
+      };
       for(const [l,r,...rows] of bays){
-        for(const [v,rail,bottom] of rows){
+        for(const [row,[v,rail,bottom]] of rows.entries()){
           const y=24*(353-v)/353;
           panel(x(l),x(r),y-.063,y+.063,.305,[l,v-1,r,v+1],.12);
           // Lower frame and horizontal rail in this same donor. Keep
@@ -123,6 +136,10 @@
           const sill=24*(353-bottom)/353,bar=24*(353-rail)/353;
           panel(x(l),x(r),sill-.067,sill+.045,.235,[l,bottom-1,r,bottom+1],.12);
           panel(x(l),x(r),bar-.035,bar+.035,.171,[l,rail-1,r,rail+1],.12);
+          // Estimated metal thickness. One face behind the projecting
+          // rail, with no overlap at the head or the sill.
+          for(const u of stiles[l][row])
+            panel(x(u)-.034,x(u)+.034,sill+.045,y-.063,.158,[u-.42,v+.927,u+.42,bottom-.662]);
         }
       }
     }
