@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    firelane: ["🚒", ["보문산에서 소방 헬멧 쓴 네 모습, 사진 아직 갖고 있어.", "I still have that photo of you in a fire helmet on Bomunsan."]],
     jointstage: ["🫂", ["합동 무대 명단 짜다가 우리 둘도 같이 무대에 서 볼까 했던 말, 아직 유효해.", "That idea of the two of us sharing a stage while we built the roster still stands."]],
     trailsplit: ["🚮", ["관평천에서 집게 들고 나란히 걷던 아침, 물소리 좋았지.", "That morning walking the stream with grabbers side by side, the water sounded lovely."]],
     lockerspot: ["📫", ["보관함 자리 정하던 밤, 네가 끝방 걸음 수 세러 복도를 몇 번이나 왕복했는지 몰라.", "That night picking locker spots, you paced the hall counting steps to the end rooms over and over."]],
