@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    lightbox: ["🧿", ["숨은 구슬", "Hidden marbles"], ["내일 오후에 갈릴레이관 과학 부스 알바 같이 하자.", "Join me tomorrow afternoon at the W3 science booth?"], ["다음엔 한 번에", "First try next time"], "kaist"],
     toyturn: ["🎠", ["장난감 도서관", "Toy library"], ["내일 오후에 용전 장난감 도서관 봉사 같이 가자.", "Join me tomorrow afternoon at the Yongjeon toy library?"], ["다음엔 한 번에", "First try next time"], "yongjeon-gayang"],
     pebblepath: ["⚪", ["자갈 정원", "Pebble garden"], ["내일 오전에 아름관 안뜰 자갈 정원 알바 같이 하자.", "Join me tomorrow morning laying the N19 pebble garden?"], ["다음엔 한 번에", "First try next time"], "kaist"],
     petvan: ["🦮", ["입양 행사", "Adoption fair"], ["내일 오후에 둔산 입양 행사 승합차 봉사 같이 가자.", "Join me tomorrow afternoon driving animals to the Dunsan adoption fair?"], ["다음엔 한 번에", "First try next time"], "dunsan-tanbang"],
@@ -306,6 +307,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.lightBox && x >= 18 && x < 23 && wd() === 1 && K.lightBox.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("lightbox");
       if (K.toyTurn && x >= 18 && x < 23 && wd() === 3 && K.toyTurn.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("toyturn");
       if (K.pebblePath && x >= 18 && x < 23 && wd() === 6 && K.pebblePath.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("pebblepath");
       if (K.petVan && x >= 18 && x < 23 && wd() === 5 && K.petVan.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("petvan");
@@ -561,6 +563,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("lightBox", e => { if (e?.friend) done("lightbox", [e.friend]); });
     K.on("toyTurn", e => { if (e?.friend) done("toyturn", [e.friend]); });
     K.on("pebblePath", e => { if (e?.friend) done("pebblepath", [e.friend]); });
     K.on("petVan", e => { if (e?.friend) done("petvan", [e.friend]); });
