@@ -1890,8 +1890,9 @@
     // frontage. Sign depth and the setback of the upper storey are estimates.
     floors:2,ground:5.96,story:3.55,parapet:1.39,wall:'#bdc0c4',fin:'stone',
     glass:'#567d82',upper:{sill:.08,win:2.01,pier:.94,pane:1.55,sash:'single'},
-    streets:{E:{stores:[[.035,.69,{name:false,door:false,fh:2.97,frame:'#b3aea0'}]],
-      entry:[.75,.96],tenants:false}},
+    // The printed panels and paired leaves below already model the whole
+    // shop. Keep a solid backing instead of a second glazed restaurant.
+    streets:{E:{entry:[.75,.96],tenants:false}},
     extra({E:{E:e}}){
       // CUyTZJzbbFmmqVU_zGCX_Q, sparse street tree beside the entrance.
       kit.streetTree(e,e.len-7.89,2.11,7.82,2.08,.22,false);
@@ -1952,6 +1953,21 @@
         block(e,u,2.6,.19,.08,.2,.13,'#585854','metal');
       }
       band(e,.005,.995,3.04,.045,'','#a5988d',null,1.07,.08);
+      // Inferred recessed toplights follow the sheet edges. The returns
+      // stop at the actual door posts instead of crossing the paired leaves.
+      e.quad(V(e,.69),V(e,.035),0,2.79,.012,'#3a4347','metal');
+      for(const [a,b] of [[.04,.23],[.23,.4],[.58,.68]]){
+        const l=V(e,b),r=V(e,a);
+        e.quad(l,r,2.55,2.752,.046,'#48575d','glass');
+        e.c.shopGlass?.([e.at(l,2.55,.052),e.at(r,2.55,.052),
+          e.at(r,2.752,.052),e.at(l,2.752,.052)]);
+        e.c.face([e.at(l,2.752,.046),e.at(r,2.752,.046),
+          e.at(r,2.752,.16),e.at(l,2.752,.16)],'#343b3c','metal');
+        e.quad(l,r,2.532,2.571,.129,'#989d95','metal');
+      }
+      block(e,V(e,.3625),2.752,.164,e.len*.655,.041,.16,'#757975','metal');
+      for(const f of [.04,.58,.68])
+        block(e,V(e,f),2.55,.125,.04,.202,.09,'#727970','metal');
       for(const [a,b] of [[.04,.4],[.58,.68]]){
         band(e,a,b,.08,.68,'','#204f44',null,.09,.05);
         band(e,a,b,.77,1.78,'','#8999a9',null,.09,.05);

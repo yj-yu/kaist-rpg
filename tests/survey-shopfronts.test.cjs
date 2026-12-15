@@ -323,11 +323,15 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
   assert(door);
   const sheets=print.panes.filter(p=>p[0][1]===.8 && p[2][1]===2.54);
   assert.equal(sheets.length,3);
+  const lights=print.panes.filter(p=>p[0][1]===2.55 && p[2][1]===2.752);
+  assert.equal(lights.length,3);
+  assert(!print.panes.some(p=>p[0][1]===.25 && p[2][1]>2.7),"no full shop pane behind the doors");
+  assert(!print.faces.some(f=>f.tint==="#a07a55"),"no restaurant tables behind the printed panels");
   const axis=([x,,z])=>{
     const [[a,,b],[c,,d]]=door;
     return ((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2);
   };
-  for(const pane of sheets){
+  for(const pane of [...sheets,...lights]){
     const u=pane.map(axis);
     assert(Math.max(...u)<0 || Math.min(...u)>1);
   }
