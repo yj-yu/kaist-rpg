@@ -172,7 +172,10 @@
     const ROOFC = ["#8a8f93", "#7d8a7b", "#9a9488", "#6f7c86"];
     const wp = [], wn = [], wu = [], wc = [], rp = [], rn = [], rc = [];
     const streetscape = window.KaistDistrictBuildings(K);
-    if(K.tier==="high")K.districtLightRanges=[];
+    if(K.tier==="high"){
+      K.districtLightRanges=[];
+      K.districtRoofRanges=[];
+    }
     const blds = []; K.buildings = blds;
     const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
     const col = new T.Color();
@@ -230,6 +233,7 @@
     window.KaistBakeStreetLight?.(K,K.districtLightRanges);
     delete K.districtLightRanges;
     const campusMeshes = campusFacades.finish();
+    delete K.districtRoofRanges;
     function bufGeo(pos, nor, colr, uv) {
       const ge = new T.BufferGeometry(); ge.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); ge.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));
       ge.setAttribute("color", new T.Float32BufferAttribute(colr, 3)); if (uv) ge.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); ge.computeBoundingSphere(); return ge;

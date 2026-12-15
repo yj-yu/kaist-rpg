@@ -284,7 +284,10 @@ window.KaistDistrictBuildings = function(K) {
     facadeWeather:{ground:.12,runoff:.045,max:.20,roughnessGain:.45}
   };
   material.customProgramCacheKey=()=>"district-facade-surfaces-v4-"+K.tier;
-  material.onBeforeRender=()=>{shopNight.value=1-Math.min(1,K.sun.intensity/.78);};
+  material.onBeforeRender=(_renderer,_scene,camera)=>{
+    shopNight.value=1-Math.min(1,K.sun.intensity/.78);
+    K.refreshDistrictProbe?.(camera);
+  };
   material.onBeforeCompile=s=>{
     K.districtGlazing?.(s);
     s.uniforms.streetAtlas={value:texture};s.uniforms.detailSheet={value:detailTexture};s.uniforms.detailLoaded=detailLoaded;s.uniforms.shopNight=shopNight;
@@ -1616,6 +1619,10 @@ window.KaistDistrictBuildings = function(K) {
       for(const q of all)point(bucket,[q[0],top,q[1]],[q[0]/6,q[1]/6],roof,faces.roof);
       for(const [a,c,d] of tris)bucket.index.push(start+a,start+d,start+c);
     }
+    // Reuse the actual roof mesh for the skyline. Only the first two
+    // quads of a gable are roof slopes. The remaining faces are walls.
+    K.districtRoofRanges?.push({pos:bucket.pos,col:bucket.rgb,idx:bucket.index,
+      start:roofStart,end:gabled?roofStart+12:bucket.index.length});
     // Use the same ground datum as the facade, not a global altitude.
     // Tint the foot of street walls in the existing vertex colour buffer.
     for(let k=firstWall;k<bucket.pos.length;k+=3){

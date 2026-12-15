@@ -549,6 +549,7 @@
         for(const start of glassStarts)mask.fill(1,start,start+4);
         geo.setAttribute("photoGlass",new T.BufferAttribute(mask,1));
         material.customProgramCacheKey=()=>"district-photo-glass-v1";
+        material.onBeforeRender=(_renderer,_scene,camera)=>K.refreshDistrictProbe?.(camera);
         material.onBeforeCompile=s=>{
           s.vertexShader="attribute float photoGlass; varying float photoPane;\n"+
             s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nphotoPane=photoGlass;");

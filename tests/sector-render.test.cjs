@@ -21,6 +21,34 @@ test("the Yuseong entrance roof excludes only the crown peak over the lobby appr
   assert(!inside(-399,908));
 });
 
+test("off-campus roofs refresh the shared glass probe without a visible campus mesh",()=>{
+  const window={THREE:T},document={createElement:()=>({getContext:()=>({})})};
+  vm.runInNewContext(fs.readFileSync(require.resolve("../campus-realism.js"),"utf8"),{window,document});
+  for(const district of [0,1]){
+    const x=district?-1400:-300,z=970;
+    const site={b:{district},box:[x-10,z-10,x+10,z+14],top:12,y0:0};
+    const roof={pos:[x-8,12,z+6,x+8,12,z+6,x+8,12,z+14,x-8,12,z+14],
+      idx:[0,1,2,0,2,3],col:Array(12).fill(.6),start:0,end:6};
+    const k={buildings:[site],districtRoofRanges:[roof],scene:new T.Scene(),hAt:()=>0,
+      renderer:{shadowMap:{enabled:false}},tier:"high",onFrame:()=>{}};
+    window.KaistCampusFacades(k).finish();
+    const shader={fragmentShader:"#include <opaque_fragment>",uniforms:{}};
+    k.glazeDistrictWall(shader);
+    const tex=shader.uniforms.campusReflection.value,camera=new T.PerspectiveCamera();
+    camera.position.set(x,2,z);
+    k.refreshDistrictProbe(camera);
+    const alpha=i=>tex.image.data[4*(64*256+i)+3];
+    assert(alpha(0)>0 && alpha(128)===0);
+    const version=tex.version;
+    camera.position.x+=3;
+    k.refreshDistrictProbe(camera);
+    assert.equal(tex.version,version);
+    camera.position.x+=1;
+    k.refreshDistrictProbe(camera);
+    assert.equal(tex.version,version+1);
+  }
+});
+
 test("district metal stays opaque even in the exact tint of neighbouring glass",()=>{
   const spec={style:"stone",front:"N",custom:true,glass:"#486371",detail(c){
     for(const [i,finish] of ["metal","glass","corrugated","paint"].entries())

@@ -180,7 +180,7 @@
   // A plan of the actual modeled roof surfaces gives nearby glass its own skyline.
   // One static texel holds the highest surface in a 2 m square and its linear colour.
   function reflectionRoofMap(K, groups) {
-    const sites=K.buildings?.filter(site=>site.b.in);
+    const sites=K.buildings?.filter(site=>site.b.in || (K.tier==="high" && site.b.district!=null));
     if(!sites?.length)return null;
     const cell=2;
     const left=Math.floor(Math.min(...sites.map(b=>b.box[0]))/cell)*cell-cell;
@@ -190,10 +190,10 @@
     const bottom=Math.floor(Math.min(...sites.map(b=>b.y0)))-1;
     const span=Math.max(1,Math.ceil(Math.max(...sites.map(b=>b.top)))+24-bottom);
     const layer=width*height*4,pixels=new Uint8Array(layer*2);
-    for(const {shell:{pos,norm,col,idx}} of groups.values()){
-      for(let i=0;i<idx.length;i+=3){
+    function rasterize({pos,norm,col,idx,start=0,end=idx.length}){
+      for(let i=start;i<end;i+=3){
         const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;
-        if(Math.abs(norm[a+1])<.4)continue;
+        if(norm && Math.abs(norm[a+1])<.4)continue;
         const ax=(pos[a]-left)/cell,az=(pos[a+2]-back)/cell;
         const bx=(pos[b]-left)/cell,bz=(pos[b+2]-back)/cell;
         const cx=(pos[c]-left)/cell,cz=(pos[c+2]-back)/cell;
@@ -213,6 +213,8 @@
         }
       }
     }
+    for(const {shell} of groups.values())rasterize(shell);
+    for(const run of K.districtRoofRanges||[])rasterize(run);
     // The lower half records where the opposite façade actually has windows.
     // Its four bytes mark one-metre height intervals below the roof in that cell.
     for(const {windows} of groups.values())for(const [x,y,z,nx,nz,w,h] of windows){
@@ -908,6 +910,9 @@
     function finish() {
       K.prepareMasonry=()=>loadMasonry(K.renderer);
       const roofs=reflectionRoofMap(K,groups);
+      // District meshes may render before the first visible campus shell.
+      // All consumers share the same four-metre refresh threshold.
+      if(K.tier==="high" && roofs)K.refreshDistrictProbe=roofs.update;
       // The procedural facade atlas uses the same sky and local probe.
       K.glazeDistrictWall=shader=>glazing(shader,K.scene.background,"paneMask",roofs);
       // Share the local skyline with transparent storefront panes. Keep the
