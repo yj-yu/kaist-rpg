@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    wintercamp: ["빈자리를 꼭 맞는 사람으로 채워 주는 사람.", "You fill every gap with exactly the right person."],
     wirebond: ["서로 부딪히지 않게 가장 많이 이어 주는 사람.", "You connect the most people without anyone bumping into each other."],
     fairbooths: ["혼자선 안 되는 걸 묶어서 되게 만드는 사람.", "You make things work by bundling what can't stand alone."],
     deadlock: ["꼬인 걸 가장 적게 건드려서 푸는 사람.", "You untangle things by touching as little as possible."],
