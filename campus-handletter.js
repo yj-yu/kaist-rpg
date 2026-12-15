@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    gardenrope: ["🏵️", ["로프 끝 잡고 둘이 화단 한 바퀴 돌던 거, 꽃 피면 그 앞에서 사진 찍자.", "Walking the rope around the beds together. Let's take a photo there once the flowers bloom."]],
     playmat: ["🛝", ["매트 다 깔고 둘이 미끄럼틀 한 번씩 탄 거, 어른 둘이 제일 신났지.", "Taking a turn on the slide after the mats were down. The two grown-ups had the most fun."]],
     spintile: ["☯️", ["도안 거꾸로 들고 둘이 맞다 아니다 하던 거, 그 타일 깔리면 같이 밟으러 가자.", "Holding the design upside down and arguing whether it matched. Let's go walk on it once the tiles are laid."]],
     fleamat: ["🪆", ["자리 다 잡고 둘이 천 원짜리 인형 하나씩 산 거, 책상에 아직 있어.", "The thousand-won dolls we each bought after setting up. Mine's still on my desk."]],
