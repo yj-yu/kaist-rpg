@@ -1759,7 +1759,12 @@ window.KaistDistrictBuildings = function(K) {
         left+=cellW;
       }
       const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(indices);
-      if(K.tier!=="low")g.setAttribute("signFace",new T.Uint8BufferAttribute(signFace,1,true));
+      if(K.tier!=="low"){
+        g.setAttribute("signFace",new T.Uint8BufferAttribute(signFace,1,true));
+        // Standard materials need normals even on unlit-looking print.
+        // Each quad owns its corners, so the returns keep crisp edges.
+        g.computeVertexNormals();
+      }
       const tex=new T.CanvasTexture(page);tex.colorSpace=T.SRGBColorSpace;
       const params={map:tex,alphaTest:.32};
       const signMaterial=K.signMaterial?K.signMaterial(params):new T.MeshBasicMaterial(params);

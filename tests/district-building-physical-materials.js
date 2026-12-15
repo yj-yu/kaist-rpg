@@ -31,6 +31,14 @@ module.exports=async({browser,base})=>{
         });
         const signSurfaces=signs.map(mesh=>{
           const a=mesh.geometry.attributes.signFace;
+          const {normal,position}=mesh.geometry.attributes;
+          if(mesh.material.isMeshStandardMaterial){
+            if(normal?.count!==position.count)throw Error("Missing lit sign normals");
+            for(let i=0;i<normal.count;i++){
+              const n=Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i));
+              if(!(Math.abs(n-1)<1e-5))throw Error("Degenerate sign normal at "+i);
+            }
+          }else if(normal)throw Error("Unlit signs need no normal buffer");
           return {standard:mesh.material.isMeshStandardMaterial,basic:mesh.material.isMeshBasicMaterial,
             key:mesh.material.customProgramCacheKey(),profile:mesh.material.userData.districtSignSurfaceProfile,
             bytes:a?.array.BYTES_PER_ELEMENT||0,normalized:a?.normalized||false,
@@ -63,7 +71,9 @@ module.exports=async({browser,base})=>{
   });
   for(const tile of [17,22,26,36,40,41,43,52,53])
     assert(high.tiles.includes(tile),JSON.stringify({tile,tiles:high.tiles}));
-  assert.deepEqual(high.tiles,low.tiles);
+  // The real grate bars (tile 27) sit above the printed drain only on high.
+  assert(high.tiles.includes(27) && !low.tiles.includes(27));
+  assert.deepEqual(high.tiles.filter(id=>id!==27),low.tiles);
   assert(high.signPages>0&&high.signShells>100&&high.signTriangles>high.signShells*10,high);
   assert.equal(high.signPages,low.signPages);assert.equal(low.signShells,0);
   assert(low.signTriangles<high.signTriangles,{high,low});
