@@ -77,7 +77,15 @@
     c.face([P(u0, gt, 0), P(u1, gt, 0), P(u1, gt, -D), P(u0, gt, -D)], room.ceil, 'paint');
     for (const u of [u0, u1]) c.face([P(u, 0, 0), P(u, 0, -D), P(u, gt, -D), P(u, gt, 0)], room.side || room.back, 'paint');
     for (let k = 0; k < 2; k++) c.face([P(u0 + .3, gt - .02, -.5 - k * 1.1), P(u1 - .3, gt - .02, -.5 - k * 1.1), P(u1 - .3, gt - .02, -.7 - k * 1.1), P(u0 + .3, gt - .02, -.7 - k * 1.1)], '#fbfaf2', 'paint');
-    if (s.roundDecals) {
+    if (room.kind === 'bicycle') {
+      // Estimated slat wall and work bench behind the bike. Leave the
+      // door bay clear of the restaurant tables used by the fallback.
+      const mid=u0+bay/2;
+      block(e,mid,.03,-D+.53,bay-.22,.81,.48,'#464747','metal');
+      block(e,mid,.84,-D+.58,bay-.16,.048,.55,'#aa9075');
+      for(let i=0;i<7;i++)
+        e.quad(u0+.11,u0+bay-.11,1+i*.21,1.04+i*.21,-D+.083,'#868482','metal');
+    } else if (s.roundDecals) {
       // Low display case with thin illuminated shelves, leaving the rear wall visible.
       const margin=Math.min(.32,w*.12);
       block(e,(u0+u1)/2,.03,-D+.72,w-2*margin,.62,.57,'#373b3e');
@@ -1706,7 +1714,8 @@
       for(const j of [0,8])
         c.face([rail(j,-.026,0),rail(j,.026,0),rail(j,.026,.06),rail(j,-.026,.06)],'#706861','metal');
       e.quad(V(e,.605),L,0,G,-2.3,'#343333','paint');
-      storefront(e,0,V(e,.605),G,{name:'삼천리자전거',paper:'#e8e4eb',ink:'#33323a',fh:1.07,ts:.54,door:'l'});
+      storefront(e,0,V(e,.605),G,{name:'삼천리자전거',paper:'#e8e4eb',ink:'#33323a',fh:1.07,ts:.54,door:'l',
+        room:{kind:'bicycle',back:'#bcb9b1',floor:'#88857e',ceil:'#c6c4bf',side:'#a39d94'}});
       for(const f of [.13,.475,.605,.81,.989])block(e,V(e,f),0,.16,.22,G,.22,stone,'stone');
       band(e,.132,.602,3.07,1.03,'플라워디자인학원',panel,'#f3f3ea',.31,.34,.67);
       band(e,.613,.995,6.35,1.12,'플라워디자인학원','#385758','#f2f1ec',.27,.29,.68);
@@ -1814,18 +1823,31 @@
         e.quad(van+u-.014,van+u+.014,.244,.306,-.651,'#666567','metal');
       // Bicycle displayed in the right-hand window. Frame geometry,
       // wheel size and depth of the display are estimates.
-      const cx=V(e,.9),cy=1.83;
-      const tube=(u,y,v,h,r,col,d=.103)=>{
+      const cx=V(e,.9),cy=1.83,axle=-.39;
+      // The glass is at zero. Estimate an indoor steel rack with its
+      // channel tangent to both tyres and posts down to the shop floor.
+      const tyre=.334,seat=cy-tyre;
+      block(e,cx,seat-.064,axle+.098,1.8,.064,.196,'#787774','metal');
+      for(const m of [-.52,.52]){
+        block(e,cx+m,.03,axle+.035,.06,seat-.094,.07,'#535455','metal');
+        block(e,cx+m,.03,axle+.22,.075,.05,.44,'#505254','metal');
+      }
+      const tube=(u,y,v,h,r,col,offset=.007)=>{
         const length=Math.hypot(u-v,y-h),dx=(y-h)*r/length,dy=(v-u)*r/length;
+        const d=axle+offset;
         c.face([e.at(cx+u-dx,cy+y-dy,d),e.at(cx+v-dx,cy+h-dy,d),
           e.at(cx+v+dx,cy+h+dy,d),e.at(cx+u+dx,cy+y+dy,d)],col,'metal');
       };
       for(const m of [-.52,.52])for(let j=0;j<16;j++){
         const a=j*Math.PI/8,b=a+Math.PI/8;
         const spoke=(r,t)=>[m+r*Math.cos(t),r*Math.sin(t)];
-        tube(...spoke(.31,a),...spoke(.31,b),.024,'#29292a',.096);
-        tube(...spoke(.287,a),...spoke(.287,b),.009,'#c8c8c2',.101);
-        if(j%2===0)tube(m,0,...spoke(.287,a),.005,'#a3a6a6',.094);
+        // Share radial endpoints across segments so the tread meets both walls.
+        const rim=(t,r,d)=>e.at(cx+m+r*Math.cos(t),cy+r*Math.sin(t),axle+d);
+        for(const d of [0,-.042])
+          c.face([rim(a,tyre,d),rim(b,tyre,d),rim(b,.286,d),rim(a,.286,d)],'#29292a','paint');
+        c.face([rim(a,tyre,0),rim(b,tyre,0),rim(b,tyre,-.042),rim(a,tyre,-.042)],'#222326','paint');
+        tube(...spoke(.287,a),...spoke(.287,b),.009,'#c8c8c2',.005);
+        if(j%2===0)tube(m,0,...spoke(.287,a),.005,'#a3a6a6',-.002);
       }
       for(const [u,y,v,h] of [[-.52,0,-.32,.46],[-.32,.46,.26,.35],[.26,.35,.52,0],
         [.52,0,.02,0],[.02,0,-.32,.39],[.02,0,.3,.5],[.18,.5,.37,.5],[-.32,.46,-.21,.51]])
@@ -1833,16 +1855,16 @@
       // Estimated drivetrain behind the crank. Join both tangent runs
       // to the rear hub and leave the front fork unobstructed.
       for(const sign of [-1,1])
-        tube(.02,.095*sign,.52,.038*sign,.008,'#47403a',.106);
+        tube(.02,.095*sign,.52,.038*sign,.008,'#47403a',.010);
       for(const [u,r] of [[.02,.095],[.52,.038]]){
         const rim=t=>[u+r*Math.cos(t),r*Math.sin(t)];
-        for(let j=0;j<12;j++)tube(...rim(j*Math.PI/6),...rim((j+1)*Math.PI/6),.012,'#45403c',.109);
+        for(let j=0;j<12;j++)tube(...rim(j*Math.PI/6),...rim((j+1)*Math.PI/6),.012,'#45403c',.013);
       }
-      for(const hub of [-.52,.52])tube(hub-.026,0,hub+.026,0,.026,'#928a7b',.114);
-      tube(.02,0,.11,-.105,.014,'#bebdbc',.112);
-      tube(.065,-.105,.158,-.105,.013,'#363739',.116);
-      tube(.16,.51,.37,.51,.035,'#262428',.112);
-      tube(-.32,.46,-.41,.51,.019,'#373737',.111);
+      for(const hub of [-.52,.52])tube(hub-.026,0,hub+.026,0,.026,'#928a7b',.018);
+      tube(.02,0,.11,-.105,.014,'#bebdbc',.016);
+      tube(.065,-.105,.158,-.105,.013,'#363739',.020);
+      tube(.16,.51,.37,.51,.035,'#262428',.016);
+      tube(-.32,.46,-.41,.51,.019,'#373737',.015);
       band(e,.825,.98,.97,.15,'자전거 전문점','#d2d4da','#813335',.113,.025);
       band(e,.966,.999,2.46,.23,'10','#30416d','#eeeef3',.18,.04);
       // Ground-ray estimate of the small deciduous tree to the left of the ramp.
