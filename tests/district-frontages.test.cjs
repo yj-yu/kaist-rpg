@@ -1075,6 +1075,16 @@ test('school glazing stays behind the original wall with both reveals and a proj
       panel:(...args)=>panels.push(args),quad:(p,uv)=>faces.push({p,uv})},primary);
     const glass=panels.filter(([,,,,d])=>d===(primary ? .109 : .087));
     assert.equal(glass.length,4*count);
+    const stiles=panels.filter(p=>p[4]===glass[0][4]+.032);
+    assert.equal(stiles.length,(count-2)*4*3);
+    for(const [a,b,y0,y1,,src] of stiles){
+      const pane=glass.find(([l,r,sill,head])=>l<a && b<r && sill===y0 && y1<head);
+      assert(pane);
+      const [l,r,,,,uv]=pane;
+      assert.equal(src[3],uv[3]);
+      assert(Math.abs((a+b-2*l)/(r-l)-(src[0]+src[2]-2*uv[0])/(uv[2]-uv[0]))<1e-6);
+    }
+    assert.equal(panels.filter(p=>p[4]===2.35+.052).length,primary?2:0);
     for(const [l,r,sill,head,d,uv] of glass){
       assert(l<r && head>sill && sill>0 && head<14.4);
       assert(uv[0]<uv[2] && uv[1]<uv[3]);

@@ -159,6 +159,12 @@
     // Hidden classrooms still repeat donors. Recess depth is inferred.
     const apertures=primary?[[47,89,15,39],[260,301,16,39],[422,462,16,39],[678,718,16,39]]:
       [[258,304,24,47],[503,549,24,47],[565,612,24,47],[689,735,24,47]];
+    // Column peaks below the transom in each rectified classroom crop.
+    // Adjacent rows differ, especially the last primary school donor.
+    const stiles=primary?[[58.4,68.2,78.7],[271.3,280.7,290.8],[431.1,440.4,450.6],[688.1,698.2,708]]:
+      [[270.1,282.2,293.9],[514.6,525.6,538.5],[576,588.5,600.2],[699.8,712.7,724.4]];
+    const lower=primary?{1:[271.3,281.1,291.2],3:[691.6,701.8,711.9]}:
+      {1:[513.9,524.8,537.7],3:[699.4,710.7,723.6]};
     const storey=h/4;
     for(let i=0;i<bays;i++){
       const a=i*unit,b=a+unit;
@@ -196,6 +202,15 @@
           const y=top-storey*(rail-y0)/(y1-y0);
           panel(left,right,y-.038,y+.038,recess+.046,
             [l,rail+offset,r,rail+offset+1],recess);
+          // One face per bar, stopping under the rail. Skip the central
+          // pair of bays concealed behind the entrance projection.
+          if(b<=mid-unit+.001 || a>=mid+unit-.001){
+            for(const px of (offset?lower[k]:stiles[k])){
+              const u=a+(px-x0)*unit/(x1-x0);
+              panel(u-.031,u+.031,sill,y-.038,recess+.032,
+                [px-.4,rail+offset+1,px+.4,s+offset]);
+            }
+          }
           // Return just the exposed sill projection to the brickwork.
           const lip=(u,z)=>at(u,sill-.054,z);
           quad([lip(left,front),lip(right,front),lip(right,.293),lip(left,.293)],
@@ -205,7 +220,10 @@
               [px,s+offset,px+1,s+offset+1]);
         }
       }
-      if(i%2===0)panel(a,a+.24,0,h,.37,primary?[199,16,204,45]:[298,7,303,60],.2);
+      // Sample masonry rather than stretching the flagpole or glazing
+      // vertically. The narrowest left reveal is only 1/50 of a bay.
+      if(i%2===0)panel(a,a+Math.min(.24,unit*(primary?.019:.15)),0,h,.37,
+        primary?[304,19,309,54]:[491,19,499,54],.2);
     }
     // Projecting striped covers, split either side of the entry. The posts
     // and curved returns share the facade batch even when seen obliquely.
@@ -268,7 +286,16 @@
     }
     panel(mid-span,mid+span,h-.05,h+(primary?.82:2.6),.81,
       primary?[3,127,157,156]:[2,106,148,154],-1.6);
-    if(primary)panel(mid-span,mid+span,y(128),y(113),front+.02,[298,113,424,128],.77);
+    if(primary){
+      // Use the visible sign between the two posts. Its left end is
+      // already occluded in the source. Do not reconstruct hidden text.
+      panel(mid-span,mid+span,y(127),y(113),front+.02,[300,113,417,127],front-.13);
+      for(const side of [-1,1]){
+        const u=mid+side*span;
+        panel(u-.075,u+.075,y(157),y(113),front+.052,
+          side<0?[294,112,297,154]:[419,112,422,154],front-.09);
+      }
+    }
   }
   function daehak({panel,quad,at,width:w,detail}){
     // UV swatches are perspective-corrected fragments of the same two units.
