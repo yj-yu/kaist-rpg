@@ -117,6 +117,16 @@ window.KRPG.onBuilt(K => {
       for(const y of [.65,.86,1.07,2.54])add(new T.CylinderGeometry(.054,.054,.088,8).translate(0,y,0),"#f5e5bd",1);
       add(new T.CylinderGeometry(.108,.152,.17,8).translate(0,.085,0),"#85827a",1);
       add(new T.TorusGeometry(.374,.026,5,20).translate(0,2.75,.35),"#f18835",1);
+      // A shallow upper hood keeps runoff off the lens. Twin diagonal stays
+      // and capped bolts close the otherwise floating rear mount. These are
+      // representative dimensions for unphotographed intersections.
+      add(new T.TorusGeometry(.395,.038,4,20,Math.PI)
+        .scale(1,1,1.8).translate(0,2.75,.365),"#e97c28",1);
+      for(const side of [-1,1]){
+        P.bar(add,[side*.025,2.43,.015],[side*.245,2.62,.265],.016,"#c76422",5,1);
+        add(new T.CylinderGeometry(.024,.024,.027,6).rotateX(Math.PI/2)
+          .translate(side*.205,2.63,.282),"#727674",1);
+      }
     }
     add(new T.CylinderGeometry(.05, .05, 2.9, 6).translate(0, 1.45, 0), "#e2702a",1);
     P.box(add, .1, .1, .3, 0, 2.75, .12, "#e2702a",1);
