@@ -72,8 +72,8 @@ test("high-quality alley cars add local detail without another draw mesh", () =>
   assert.equal(mid.name, "daejeon-clutter");
   assert.equal(high.name, "daejeon-clutter");
   assert.equal(mid.geometry.index.count / 3, 50);
-  assert.equal(high.geometry.index.count / 3, 200);
-  assert.equal(high.geometry.attributes.position.count, 400);
+  assert.equal(high.geometry.index.count / 3, 370);
+  assert.equal(high.geometry.attributes.position.count, 740);
   assert.equal(high.castShadow, true);
 });
 
