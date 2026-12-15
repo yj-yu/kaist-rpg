@@ -9,6 +9,7 @@ window.KaistDistrictBuildings = function(K) {
   const size=128, atlas=document.createElement("canvas");atlas.width=8*size;atlas.height=4*size;
   const pen=atlas.getContext("2d");
   const faces={plain:0,brick:1,stone:2,balcony:3,shop:4,side:5,door:6,tile:7,civic:8,glass:9,roof:10,end:11,display:12,ribbon:13,curtain:14,pavers:15,blockwork:16,cladding:17,sash:18,picture:19,storeglass:20,garage:21,condenser:22,curtained:23,apronSlabs:24,drain:25,timber:26,grateBar:27};
+  faces.entryMat=28;
   function rect(x,y,w,h,c){pen.fillStyle=c;pen.fillRect(x,y,w,h);}
   function windowPane(x,y,w,h,columns,glass){
     rect(x-2,y-2,w+4,h+5,"#9c9a92");rect(x,y,w,h,"#414e51");
@@ -198,6 +199,21 @@ window.KaistDistrictBuildings = function(K) {
       rect(5,65,118,2,"#565149");
       rect(7,10,114,2,"#c9c6ba");rect(7,114,114,3,"#514a40");
       for(const x of [3,122])for(const y of [14,104])rect(x,y,3,8,"#49463e");
+    }
+    if(type==="entryMat"){
+      // Ribbed rubber and a recessed dirt channel. One atlas cell per
+      // mat keeps the dark rim continuous across double doors.
+      rect(0,0,128,128,"#292a28");
+      rect(3,8,122,112,"#565650");
+      rect(4,11,120,106,"#343632");
+      for(let y=14;y<116;y+=9){
+        rect(5,y,118,6,"#52534e");
+        rect(5,y,118,2,"#696961");
+        for(let i=0;i<15;i++){
+          const n=hash("rubber-"+y+"-"+i);
+          rect(6+n%111,y+(n>>>9)%5,2,1,"#b2a38a88");
+        }
+      }
     }
     if(type==="roof"){
       rect(0,0,128,128,"#d3d6cb");rect(0,1,128,1,"#b8c1b6");rect(2,0,1,128,"#bdc4b9");
@@ -1363,10 +1379,27 @@ window.KaistDistrictBuildings = function(K) {
         face(entranceLeft+.07,entranceRight-.07,sill+.012,sill+.072,.215,
           faces.plain,"#777a76");
         const matInset=Math.min(.12,dw*.09),matDepth=civic?.62:.48;
-        quad(bucket,at(entranceLeft+matInset,sill+.012,.235),
-          at(entranceRight-matInset,sill+.012,.235),
-          at(entranceRight-matInset,sill+.012,matDepth),
-          at(entranceLeft+matInset,sill+.012,matDepth),faces.plain,"#41423f");
+        // The sill samples the approach a metre out. A level mat at that
+        // height cuts diagonally through sloping paths. Follow the actual
+        // surface at all four corners without moving the mapped opening.
+        const matCorner=(u,d)=>{
+          const p=at(u,sill,d),[x,,z]=p;
+          const grade=K.walkHeightAt?.(x,z)??K.roadAt?.(x,z)?.surfaceY??K.hAt(x,z);
+          p[1]=grade+.012;
+          return p;
+        };
+        const ml=entranceLeft+matInset,mr=entranceRight-matInset;
+        const mat=[matCorner(ml,.235),matCorner(mr,.235),matCorner(mr,matDepth),matCorner(ml,matDepth)];
+        quad(bucket,...mat,faces.entryMat,"#f4f1e8");
+        if(K.tier==="high"){
+          // Roll the exposed edges into the paving. Never register
+          // decorative rubber as a new player step.
+          const down=([x,y,z])=>[x,y-.014,z];
+          for(let i=0;i<4;i++){
+            const a=mat[i],b=mat[(i+1)%4];
+            quad(bucket,a,b,down(b),down(a),faces.plain,"#343530");
+          }
+        }
         if(joined){
           // Estimated aluminium reveals, kick plates and a roofed transom.
           // Use the existing terrain sill, never the uphill floor height.

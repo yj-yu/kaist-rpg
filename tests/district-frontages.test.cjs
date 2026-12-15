@@ -489,15 +489,14 @@ test('a mapped door splits a straight wall without losing its opening on short e
   const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
   const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
   vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {add,chunk,room,faces};'),env);
-  function lobby(p,style,door){
-    const api=env.window.KaistDistrictBuildings({T:window.THREE,hAt:()=>1.25,
+  function lobby(p,style,door,walkHeightAt){
+    const api=env.window.KaistDistrictBuildings({T:window.THREE,hAt:()=>1.25,walkHeightAt,
       renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
     api.add({c:[4,2],osm:15,district:1,front:0,door,style,fl:3,n:""},p,[],.4,6,16);
     const {pos,tile}=api.chunk(4,2);
     assert(pos.every(Number.isFinite));
     const panes=tile.flatMap((t,i)=>t===api.room.lobby?[pos.slice(i*3,i*3+3)]:[]);
-    panes.entryFloor=tile.flatMap((t,i)=>t===api.faces.plain && Math.abs(pos[i*3+1]-1.262)<1e-7 &&
-      Math.abs(pos[i*3+2])>=.234?
+    panes.entryFloor=tile.flatMap((t,i)=>t===api.faces.entryMat?
       [pos.slice(i*3,i*3+3)]:[]);
     return panes;
   }
@@ -508,6 +507,12 @@ test('a mapped door splits a straight wall without losing its opening on short e
   assert(Math.abs((door[0][0]+door[1][0])/2-.9)<1e-6);
   assert.equal(door.entryFloor.length,4);
   assert.equal(new Set(door.entryFloor.map(v=>v[1])).size,1);
+  assert(door.entryFloor.every(p=>Math.abs(p[1]-1.262)<1e-7));
+  const grade=(x,z)=>1.25+.05*x-.03*z;
+  const ramp=lobby(p,'housing',p[1],grade);
+  assert.equal(ramp.entryFloor.length,4);
+  for(const [x,h,z] of ramp.entryFloor)assert(Math.abs(h-grade(x,z)-.012)<1e-7);
+  assert.deepEqual([...ramp],[...door]);
   assert(Math.max(...door.entryFloor.map(v=>Math.abs(v[2])))-
     Math.min(...door.entryFloor.map(v=>Math.abs(v[2])))>.2);
   assert.equal(lobby(p,'housing',undefined).length,0);
