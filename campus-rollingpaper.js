@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    patchquilt: ["서로 다른 것들을 곱게 이어 주는 사람.", "You stitch different pieces together beautifully."],
     lockcipher: ["잠긴 걸 차근차근 푸는 사람.", "You unlock things one careful step at a time."],
     spongecube: ["한 번 더 굴려서라도 깨끗하게 마무리하는 사람.", "You will roll it one more time to finish clean."],
     mirrorhouse: ["안 보이는 쪽까지 챙겨 보는 사람.", "You look out for the side nobody sees."],
