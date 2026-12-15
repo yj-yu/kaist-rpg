@@ -168,11 +168,6 @@
     }
     return cells.filter(([,cell])=>cell.windows.length);
   }
-  function visiblePaneCount(boxes,total,frustum) {
-    let end=boxes.length;
-    while(end && !frustum.intersectsBox(boxes[end-1]))end--;
-    return Math.min(total,end*paneBatchSize);
-  }
   function geometry(buf) {
     const g = new T.BufferGeometry();
     g.setAttribute("position", new T.Float32BufferAttribute(buf.pos,3));
@@ -1134,25 +1129,36 @@
             windowFrame.setDrawRange(0,0);
             return;
           }
-          panes.count=visiblePaneCount(paneBoxes,totalPanes,frustum);
-          if(!panes.count)return;
-          if(roofs)roofs.update(camera);
           const focalPixels=renderer.domElement.height*camera.projectionMatrix.elements[5]*.5;
-          // A 165 m sector can contain the camera while the only visible
-          // windows are across the street or further away. Keep the finest
-          // level required by any visible group, including its padded sill.
           eye.setFromMatrixPosition(camera.matrixWorld);
           panes.worldToLocal(eye);
-          let range=Infinity;
+          const far=Math.max(100,.24*focalPixels);
           const near=Math.max(22,.050*focalPixels);
           const bead=windowFrame.userData.mullionStart ? Math.max(8,.019*focalPixels) : near;
-          for(let i=0;i<panes.count && range>bead;i+=paneBatchSize){
-            const box=paneBoxes[i/paneBatchSize];
-            if(frustum.intersectsBox(box))range=Math.min(range,box.distanceToPoint(eye));
+          // A batch may straddle a street or the camera. Refine only the
+          // trailing batch and batches that could require a finer profile.
+          // Work backwards so the first visible pane fixes the draw count.
+          let count=0,cutoff=far,start=windowFrame.userData.glassStart;
+          for(let i=paneBoxes.length-1;i>=0 && cutoff>0;i--){
+            const box=paneBoxes[i];
+            if(count && box.distanceToPoint(eye)>cutoff)continue;
+            if(!frustum.intersectsBox(box))continue;
+            const first=i*paneBatchSize,end=Math.min(totalPanes,first+paneBatchSize);
+            for(let j=end-1;j>=first && cutoff>0;j--){
+              panes.getMatrixAt(j,m);
+              tmpBox.copy(windowFrame.boundingBox).applyMatrix4(m).expandByScalar(.05);
+              if(!frustum.intersectsBox(tmpBox))continue;
+              if(!count)count=j+1;
+              const range=tmpBox.distanceToPoint(eye);
+              if(range>cutoff)continue;
+              if(range<=bead){start=0;cutoff=0;}
+              else if(range<=near){start=windowFrame.userData.mullionStart;cutoff=bead;}
+              else {start=windowFrame.userData.revealStart;cutoff=near;}
+            }
           }
-          const start=range>Math.max(100,.24*focalPixels) ? windowFrame.userData.glassStart
-            : range>near ? windowFrame.userData.revealStart
-            : range>bead ? windowFrame.userData.mullionStart : 0;
+          panes.count=count;
+          if(!count){windowFrame.setDrawRange(0,0);return;}
+          if(roofs)roofs.update(camera);
           windowFrame.setDrawRange(start,windowFrame.index.count-start);
         };
         panes.onAfterRender=()=>{

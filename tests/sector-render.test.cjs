@@ -111,6 +111,33 @@ test("window suffix clipping retains every visible pane and resets between camer
   assert(cuts>=3);
 });
 
+test("an off-screen pane in the last visible batch cannot force close profiles",()=>{
+  const spec={style:"stone",front:"N",custom:true,detail(c){
+    c.face([[-1,0,0],[1,0,0],[1,3,0],[-1,3,0]],"#eee","paint");
+    c.glazing(0,2,0,1,1);
+    c.glazing(-5,2,38,1,1);
+  }};
+  const window={THREE:T,KAIST_REALISM:{test:{"osm:1":spec}}};
+  const document={createElement:()=>({getContext:()=>({})})};
+  vm.runInNewContext(fs.readFileSync(require.resolve("../campus-realism.js"),"utf8"),{window,document});
+  const sector=window.KaistCampusFacades({scene:new T.Scene(),renderer:{shadowMap:{enabled:false}},
+    tier:"high",hAt:()=>0,onFrame:()=>{}});
+  sector.add({osm:1,c:[0,0],h:5,fl:1,district:0},[[-7,0],[7,0],[7,40],[-7,40]],0,[]);
+  const mesh=sector.finish().find(m=>m.name.startsWith("campus-windows"));
+  const camera=new T.OrthographicCamera(-1,1,3,-3,.1,80);
+  const g=mesh.geometry;
+  for(const [x,n,start] of [[0,1,g.userData.revealStart],[5,2,0],[2.5,0,0],[0,1,g.userData.revealStart]]){
+    camera.position.set(x,2,40);
+    camera.updateMatrixWorld();
+    mesh.onBeforeRender({domElement:{height:540}},null,camera);
+    assert.equal(mesh.count,n);
+    assert.equal(g.drawRange.start,start);
+    mesh.onAfterRender();
+    assert.equal(mesh.count,2);
+    assert.deepEqual(g.drawRange,{start:0,count:Infinity});
+  }
+});
+
 test('sill index LOD retains walls, near returns and the original shadow range',()=>{
   const document={createElement:()=>({getContext:()=>({})})};
   const spec={style:'stone',custom:true,detail(c){
