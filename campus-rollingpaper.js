@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    shutterdots: ["작은 점 하나하나로 큰 그림을 만드는 사람.", "You build the big picture one small dot at a time."],
     coraltank: ["넘치지도 모자라지도 않게 채워 주는 사람.", "You fill things just right, never too much or too little."],
     medalcase: ["모두의 자리를 하나하나 기억해 주는 사람.", "You remember where every single person belongs."],
     bulbmap: ["보이지 않는 것까지 아껴 주는 사람.", "You care even for the things no one can see."],

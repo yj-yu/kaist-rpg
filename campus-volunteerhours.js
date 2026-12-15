@@ -8,6 +8,7 @@
   const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   // [이벤트, 시간, 셈할지, 이름]
   const RULES = [
+    ["shutterDots", 2, () => true, ["중앙시장 셔터 그림", "Central market shutter art"]],
     ["medalCase", 2, () => true, ["관평 전민 메달 진열장", "Gwanpyeong Jeonmin medal case"]],
     ["blockTray", 2, () => true, ["도안 관저 어린이집 블록", "Doan Gwanjeo daycare blocks"]],
     ["parkDeck", 2, () => true, ["송촌동 공원 평상", "Songchon park platforms"]],
