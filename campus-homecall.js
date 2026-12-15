@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["deadLock", ["deadLock"], () => true, ["운영체제 실습 서버 멈춘 걸 풀어 주는 조교 알바를 했어", "I worked as a TA unfreezing the OS lab server"], ["\"그거 우리 집 공유기도 고칠 수 있냐\"", "\"So can you fix our home router too?\""]],
     ["thermoRoom", ["thermoRoom"], () => true, ["가양동 경로당에서 난방 기록 정리하는 봉사를 했어", "I helped a Gayang senior center sort out its heating logs"], ["\"할머니 댁 보일러도 좀 봐 드려라\"", "\"Check Grandma's boiler while you're at it\""]],
     ["railLight", ["railLight"], () => true, ["디자인학과 졸업 전시 조명 맞추는 알바를 했어", "I worked setting up lights for a design grad show"], ["\"전시 사진 좀 보내 봐\"", "\"Send me photos of the show\""]],
     ["fireLane", ["fireLane"], () => true, ["보문산 의용소방대 훈련 봉사를 했어", "I volunteered at a Bomunsan fire brigade drill"], ["\"위험한 데는 가지 마라\"", "\"Stay away from the dangerous parts\""]],
