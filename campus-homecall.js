@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["potBot", ["potBot"], () => true, ["기숙사 화단 물 주는 로봇 길을 짜는 알바를 했어", "I programmed a garden watering robot at the dorm"], ["\"집 화분에도 물 좀 주러 와\"", "\"Come water the plants at home too\""]],
     ["tteokEnds", ["tteokEnds"], () => true, ["경로당 할머니랑 떡 집기 놀이를 했어", "I played a rice cake game with a grandma at the senior center"], ["\"우리 엄마한테도 전화 좀 드려라\"", "\"Give your grandma a call too\""]],
     ["heavySwap", ["heavySwap"], () => true, ["기숙사 짐 보관실 상자 정리 알바를 했어", "I sorted boxes in the dorm storage room"], ["\"허리 조심해, 파스 보내 줄까?\"", "\"Watch your back. Want me to send pain patches?\""]],
     ["snowLink", ["snowLink"], () => true, ["유성 주민센터에서 눈길 골목 샛길 정하는 봉사를 했어", "I helped plan snowy alley shortcuts at a Yuseong community center"], ["\"우리 동네도 눈 오면 큰일인데\"", "\"Our street is a mess when it snows too\""]],
