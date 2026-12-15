@@ -8,6 +8,7 @@
   const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   // [이벤트, 시간, 셈할지, 이름]
   const RULES = [
+    ["puckSlide", 2, () => true, ["관평 빙상장 하키 교실", "Gwanpyeong rink hockey class"]],
     ["waffleBite", 2, () => true, ["노은 나눔터 와플 놀이", "Noeun waffle game"]],
     ["spinShelf", 2, () => true, ["중앙시장 나눔 장터 진열", "Central Market sharing display"]],
     ["mealRun", 2, () => true, ["둔산 탄방 도시락 배달", "Dunsan-Tanbang meal delivery"]],
