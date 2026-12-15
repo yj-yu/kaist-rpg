@@ -12,6 +12,14 @@
       [null,[19,28],[20,29],[21,30],[21,30],[22,31]],
       [null,[19,28],[20,29],[21,30],[22,31],[23,32]]
     ];
+    // Darkest vertical profile within six source pixels of each
+    // centre, averaged over rows 2..59 of the 1080px office crop.
+    // Coordinates here are in the shared 800-unit reference.
+    const seams=[
+      [131.9,217.8,304.4,393.3,480.7,569.6,659.3],
+      [null,217,304.4,392.6,480.7,570.4],
+      [null,217,304.4,392.6,481.5,570.4]
+    ];
     panel(0,w,26.9,29.8,.105,[1,2,799,75]);
     let left=0;
     for(const [i,[a,b]] of officeBays.entries()){
@@ -26,7 +34,8 @@
         // Follow the central joint and dark transom in the office sheet.
         // Estimated extrusion stays behind the stone jambs. Keep the
         // original donor and UV phase across both sides of the centre bar.
-        const mid=x((a+b)/2),source=(u+v)/2;
+        const source=seams[row][donor];
+        const mid=x(a+(source-u-1)*(b-a)/(v-u-2));
         panel(mid-.034,mid+.034,y,y+3.75,-.13,[source-1,top,source+1,top+65],-.18);
         const [upper,lower]=bands[row][donor];
         const bar=(line,depth)=>{

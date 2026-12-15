@@ -1072,6 +1072,11 @@ test('office transoms follow both edges of each donor band, including substitute
     const panes=panels.filter(p=>p[4]===-.18);
     assert.equal(panes.length,42);
     for(const [l,r,y,head,,uv] of panes){
+      const joints=panels.filter(p=>p[4]===-.13 && p[0]>l && p[1]<r && p[2]===y);
+      assert.equal(joints.length,1);
+      const [a,b,,,,src]=joints[0];
+      assert(Math.abs(((a+b)/2-l)/(r-l)-(src[0]+1-uv[0])/(uv[2]-uv[0]))<1e-7);
+      if(uv[0]===359 && uv[1]===94)assert.equal(src[0]+1,393.3);
       const rails=panels.filter(p=>p[0]===l && p[1]===r && p[4]>-.13 && p[4]<0 && p[2]>y && p[3]<head);
       assert.equal(rails.length,detail?2:1);
       for(const [,,bottom,top,,src] of rails){
