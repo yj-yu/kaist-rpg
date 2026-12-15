@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    fairbooths: ["🛖", ["중앙시장 장터에서 같이 붕어빵 나눠 먹은 거, 올겨울 제일 따뜻한 기억이야.", "Sharing fish-shaped buns at the market fair is my warmest memory this winter."]],
     deadlock: ["⛓️", ["실습실 터미널이 다시 돌아가던 순간, 너랑 같이 소리 질렀던 거 기억나.", "I remember us both cheering when the lab terminals came back to life."]],
     thermoroom: ["🌡️", ["경로당 어르신들이 준 귤, 아직도 그 맛이 생각나.", "I still remember the taste of those tangerines from the seniors."]],
     raillight: ["🎑", ["전시장 불 켜지던 순간, 네 얼굴도 같이 환해졌던 거 기억해.", "When the exhibit lights came on, your face lit up too. I remember."]],
