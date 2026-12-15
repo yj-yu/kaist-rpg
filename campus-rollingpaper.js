@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    signshift: ["뒤죽박죽인 것도 차근차근 제자리로 돌려놓는 사람.", "You patiently put even total jumbles back in order."],
     botdock: ["혼자 안 될 땐 다른 걸 받침 삼을 줄 아는 사람.", "When something won't work alone, you find something to lean on."],
     crateclear: ["작은 것부터 차근차근 치워 결국 다 해내는 사람.", "You clear the small things first and somehow finish everything."],
     stallplan: ["누구도 서운하지 않게 공평하게 나누는 사람.", "You divide things so fairly nobody feels shortchanged."],
