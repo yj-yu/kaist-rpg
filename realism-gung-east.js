@@ -133,7 +133,17 @@
     // 간판: 벽에서 30cm 나온 상자 간판과 글자
     if (s.name !== false) {
       const paper = s.paper || '#f2f0ea', ink = s.ink || '#222';
+      // The sign box stops short of the piers and the floor above. Seal
+      // that daylight gap without extending the observed printed panel.
+      e.quad(u0,u1,fb,G,0,'#777770','stone');
       block(e, (u0 + u1) / 2, fb + .04, .32, w - .06, fh - .08, .3, paper, 'paint');
+      // Estimated folded flashing. Return to the wall and project a
+      // narrow drip edge clear of the lettering at the top of the fascia.
+      const a=u0+.023,b=u1-.023;
+      c.face([P(a,top,0),P(b,top,0),P(b,top-.034,.34),P(a,top-.034,.34)],'#a9a8a1','metal');
+      e.quad(a,b,top-.063,top-.034,.34,'#646762','metal');
+      for(const u of [a,b])
+        c.face([P(u,top,0),P(u,top-.034,.34),P(u,top-.063,.34),P(u,top-.063,0)],'#777972','metal');
       if (s.name) text(e, s.name, (u0 + u1) / 2, fb + fh / 2, Math.min(w * .86, s.name.length * fh * .95), fh * (s.ts ?? .72), ink, null, .335);
       if (s.sub) text(e, s.sub, (u0 + u1) / 2, gt - .32, Math.min(w * .7, s.sub.length * .32), .34, '#f5f3ee', null, .06);
     }

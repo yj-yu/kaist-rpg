@@ -327,6 +327,22 @@ test("Nongdae-ro 3 keeps the rear, neighbouring plot and street clear",()=>{
   assert(Math.min(...building.p.map(p=>p[0]))>Math.max(...neighbour.p.map(p=>p[0])));
 });
 
+test("Nongdae 10 closes the gap above its shop sign and sheds water past its face",()=>{
+  const b=city.b.find(b=>b.osm===1531059559),spec=window.KAIST_REALISM.gungEast["osm:"+b.osm];
+  const noop=()=>{},faces=[];
+  spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+    groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
+    sign:noop,display:noop,shopGlass:noop,glazing:noop,face:(p,c)=>faces.push([c,p])});
+  const panel=faces.find(([c,p])=>c==="#e8e4eb" && p[2][1]>p[0][1])[1];
+  const backing=faces.find(([c])=>c==="#777770")[1];
+  const cap=faces.find(([c])=>c==="#a9a8a1")[1];
+  const width=([a,b])=>Math.hypot(a[0]-b[0],a[2]-b[2]);
+  assert(backing[0][1]<panel[0][1] && backing[2][1]===4.13);
+  assert(width(backing)>width(cap) && width(cap)>width(panel));
+  assert(cap[0][1]>cap[3][1] && cap[3][1]>panel[2][1]);
+  assert(width([cap[0],cap[3]])>.32);
+});
+
 test("The print-shop shade stays above the door and the bicycle sits in the display",()=>{
   function inspect(id){
     const b=city.b.find(b=>b.osm===id),spec=window.KAIST_REALISM.gungEast["osm:"+id];
