@@ -138,12 +138,14 @@ test("Tree grates sit on finished paving without adding steps or raising the wal
   const faces=[];
   const c={apronAt:slope,walkAt:()=>0,sillReturn(points){faces.push(points);}};
   window.KaistDistrictKit.treeWell({at:(u,h,d)=>[d,h,-u],c},2,5,.46);
-  assert.equal(faces.filter(p=>p.length===3).length,16);
+  assert.equal(faces.filter(p=>p.length===3).length,12);
   for(const [a,b,d] of faces)
     assert((b[2]-a[2])*(d[0]-a[0])>(b[0]-a[0])*(d[2]-a[2]));
   for(const [x,y,z] of faces.flat()){
-    assert(Math.hypot(x-5,z+2)<=.460001);
-    assert(y-slope(x,z)>.008 && y-slope(x,z)<.015);
+    const radius=Math.hypot(x-5,z+2),gap=y-slope(x,z);
+    assert(radius<=.460001);
+    if(radius>.459)assert(Math.abs(gap-.003)<1e-6);
+    else assert(gap>.035 && gap<.042);
   }
 });
 
