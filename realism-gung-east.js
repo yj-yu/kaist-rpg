@@ -1643,6 +1643,9 @@
   // 농대로 10, evmo_DedquCDkLFsyRFYxw. Both sign rows, entry and
   // stair glazing are visible. Rear, depth and occluded bays are estimates.
   area['osm:1531059559']={
+    // Centre of the left door bay within the surveyed .605–1 shop.
+    // Anchor to the street grade here, not the lower rear perimeter.
+    anchor:[-678.033125,946.356],
     custom:true,style:'stone',floors:4,height:13.97,wall:'#b6b1ac',glass:'#47656a',
     detail(c){
       const edges=kit.edges(c),e=edges.find(edge=>compass(c,edge)==='W');
@@ -1896,6 +1899,8 @@
   };
   // 농대로 9, CUyTZJzbbFmmqVU_zGCX_Q. The unobserved rear and shop depth are estimates.
   area['osm:99e0ecdc-239d-46f2-9a00-85344c6da5b3']=commercial({
+    // Midpoint of the paired leaves (.41–.57) on edge zero.
+    anchor:[-699.887,945.441],
     // The observed lettering and tiled bands are aligned to the projected
     // frontage. Sign depth and the setback of the upper storey are estimates.
     floors:2,ground:5.96,story:3.55,parapet:1.39,wall:'#bdc0c4',fin:'stone',

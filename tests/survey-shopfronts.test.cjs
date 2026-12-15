@@ -343,6 +343,15 @@ test("Nongdae-ro 3 keeps the rear, neighbouring plot and street clear",()=>{
   assert(Math.min(...building.p.map(p=>p[0]))>Math.max(...neighbour.p.map(p=>p[0])));
 });
 
+test("Nongdae shop grades are sampled at the mapped doors on opposite sides of the road",()=>{
+  for(const [id,edge,f] of [[1531059559,3,1-.395*.75],["99e0ecdc-239d-46f2-9a00-85344c6da5b3",0,.49]]){
+    const {p}=city.b.find(b=>b.osm===id);
+    const {anchor}=window.KAIST_REALISM.gungEast["osm:"+id];
+    const a=p[(edge+1)%p.length],b=p[edge];
+    assert(Math.hypot(...a.map((v,i)=>v+f*(b[i]-v)-anchor[i]))<.001);
+  }
+});
+
 test("Nongdae 10 closes the gap above its shop sign and sheds water past its face",()=>{
   const b=city.b.find(b=>b.osm===1531059559),spec=window.KAIST_REALISM.gungEast["osm:"+b.osm];
   const noop=()=>{},faces=[];
