@@ -233,15 +233,31 @@
       if(a<mid+span && b>mid-span)continue;
       const sy=primary?137:141,sx=primary?526:533;
       const point=(u,t)=>at(u,storey+.28-.84*t*t,.45+3.4*t);
+      const first=i===2 || (a-unit<mid+span && a>=mid+span);
+      const last=i===bays-3 || (b+unit>mid-span && b<=mid-span);
+      const post=primary?[301,132,303,151]:[290,25,292,44];
+      // Carry the striped swatch back to the masonry. The former
+      // 23 cm gap and open eaves were visible from the schoolyard.
+      // Thickness and the return behind the posts are estimated.
+      const back=u=>at(u,storey+.28,.22);
+      quad([point(a,0),point(b,0),back(b),back(a)],[sx,sy,sx+156,sy+1]);
+      const lip=storey-.56;
+      quad([at(a,lip-.09,3.85),at(b,lip-.09,3.85),point(b,1),point(a,1)],
+        [sx,sy+20,sx+156,sy+21]);
+      quad([at(a,lip-.09,3.66),at(b,lip-.09,3.66),
+        at(b,lip-.09,3.85),at(a,lip-.09,3.85)],post);
       for(let k=0;k<5;k++){
         const s=k/5,t=(k+1)/5;
         quad([point(a,t),point(b,t),point(b,s),point(a,s)],[sx,sy+21*s,sx+156,sy+21*t]);
+        if(detail && (first || last)){
+          const u=first?a:b;
+          const under=v=>at(u,storey+.19-.84*v*v,.45+3.4*v);
+          quad([under(s),under(t),point(u,t),point(u,s)],post);
+        }
       }
-      const post=primary?[301,132,303,151]:[290,25,292,44];
-      panel(a,a+.094,grade(a,3.76)-.08,storey-.56,3.76,post,3.66);
+      panel(a,a+.094,grade(a,3.76)-.08,lip-.09,3.76,post,3.66);
       // The last span of each run also needs a support on its open end.
-      if(i===bays-3 || (b+unit>mid-span && b<=mid-span))
-        panel(b-.094,b,grade(b,3.76)-.08,storey-.56,3.76,post,3.66);
+      if(last)panel(b-.094,b,grade(b,3.76)-.08,lip-.09,3.76,post,3.66);
     }
     // Trace the two different canopy profiles on the 800-unit sheets.
     // Keep the source continuous over the curved face and surrounding
