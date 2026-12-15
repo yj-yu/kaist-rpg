@@ -243,8 +243,10 @@
           // fragment, including its alternate row. Only its depth is inferred.
           const rail=primary ? (k===0?21:22) : 31;
           const y=top-storey*(rail-y0)/(y1-y0);
+          // Both ends of the transom meet the solid reveals. Avoid two
+          // coplanar end faces per opening, retaining the top and underside.
           panel(left,right,y-.038,y+.038,recess+.046,
-            [l,rail+offset,r,rail+offset+1],recess);
+            [l,rail+offset,r,rail+offset+1],recess,true);
           // One face per bar, stopping under the rail. Skip the central
           // pair of bays concealed behind the entrance projection.
           if(b<=mid-unit+.001 || a>=mid+unit-.001){
@@ -502,13 +504,13 @@
           uv.push(l/800,v(bottom),r/800,v(rightBottom),r/800,v(rightTop),l/800,v(t));
           idx.push(n,n+1,n+2,n,n+2,n+3);
         }
-        function panel(l,r,y0,y1,d,src,back){
+        function panel(l,r,y0,y1,d,src,back,openEnds=false){
           const plane=z=>[at(l,y0,z),at(r,y0,z),at(r,y1,z),at(l,y1,z)];
           const p=plane(d);
           quad(p,src);
           if(back==null)return;
           const q=plane(back),[x,y]=src;
-          for(let k=0;k<4;k++){
+          for(let k=0;k<4;k+=openEnds?2:1){
             const next=(k+1)%4;
             quad([q[k],q[next],p[next],p[k]],[x,y,x+2,y+2]);
           }

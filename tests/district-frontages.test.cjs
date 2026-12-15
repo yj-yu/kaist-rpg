@@ -1207,7 +1207,8 @@ test('school glazing stays behind the original wall with both reveals and a proj
       assert(uv[0]<uv[2] && uv[1]<uv[3]);
       const rails=panels.filter(p=>p[6]===d && p[0]===l && p[1]===r && p[2]>sill && p[3]<head);
       assert.equal(rails.length,1);
-      const [,,y0,y1,,src]=rails[0];
+      const [,,y0,y1,front,src,,openEnds]=rails[0];
+      assert(openEnds && front<.22);
       assert(Math.abs((head-(y0+y1)/2)/(head-sill)-(src[1]-uv[1])/(uv[3]-uv[1]))<1e-7);
       assert(src[0]===uv[0] && src[2]===uv[2]);
       const edges=faces.filter(({p})=>p[0][2]===d && p[0][1]===sill && (p[0][0]===l || p[0][0]===r));
