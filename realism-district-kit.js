@@ -135,14 +135,33 @@
     limb(collar,ring(fork,.06,7));
     for(let i=0;i<7;i++){
       const a=seed+i*2.4,dx=Math.cos(a),dz=Math.sin(a);
-      const reach=i===0 ? .15 : .68+.18*Math.sin(i*5);
+      const reach=i===0 ? .15 : .68+.18*Math.sin(i*5+seed*3);
       const y=.98-reach*.27;
       const bend=point(dx*reach*.49,.61+.036*Math.sin(a*3),dz*reach*.44);
       limb(ring(fork,.037,4),ring(bend,.021,4));
       for(const j of [-1,0,1]){
-        const p=dx*reach-j*dz*.21,q=dz*reach+j*dx*.21,h=y-.075*Math.abs(j);
+        // Vary the pruned crown without moving the recorded stem or
+        // extending the leader. Keep the seed stable across chunk loads.
+        const split=j*(.205+.062*Math.sin(a*5+j));
+        const p=dx*reach-dz*split,q=dz*reach+dx*split;
+        const h=y-Math.abs(j)*(.069+.033*Math.cos(a*4+j));
         const tip=point(p,h,q);
         limb(ring(bend,.018,3),ring(tip,.007,3));
+        // One angled shoot forks partway along each exposed winter limb.
+        // Both segments use the existing two-sided bark batch.
+        if(!leaves){
+          const t=.48+.19*Math.sin(a+j*3);
+          const start=bend.map((v,k)=>v+(tip[k]-v)*t);
+          const side=j||((i%2)?-1:1);
+          const spur=(d,r,y)=>[start[0]+spread*(d*dx-r*dz),start[1]+height*y,
+            start[2]+spread*(d*dz+r*dx)];
+          const elbow=spur(.073,side*.123,.046);
+          const end=spur(.19,side*.172,.082+.022*Math.sin(a));
+          const edge=(v,w)=>[v[0]+w*dx,v[1],v[2]+w*dz];
+          const left=edge(elbow,-.007),right=edge(elbow,.007);
+          e.c.face([edge(start,-.012),edge(start,.012),right,left],bark[1],'paint');
+          e.c.face([left,right,edge(end,.002),edge(end,-.002)],bark[0],'paint');
+        }
         // Small two-sided twigs share a tip with the last branch. Each
         // remaining leaf starts on a twig and hangs at its own angle.
         for(const side of [-1,1]){

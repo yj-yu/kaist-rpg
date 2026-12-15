@@ -134,16 +134,22 @@ test("School forecourt follows the ground and the rail carries both speed notice
 });
 
 test("Pruned street trees follow the local pavement and keep stable silhouettes",()=>{
-  function build(leaves){
+  function build(leaves,seed=.62){
     const faces=[];
     const e={at:(u,h,d)=>[u,h,d],c:{
       walkAt:(x,z)=>.2*x-.05*z,
       face(points,color){faces.push({points,color});}
     }};
-    window.KaistDistrictKit.streetTree(e,3,4,6,1.8,.62,leaves);
+    window.KaistDistrictKit.streetTree(e,3,4,6,1.8,seed,leaves);
     return faces;
   }
   const bare=build(false),autumn=build(true);
+  assert.deepEqual(bare,build(false));
+  assert.notDeepEqual(bare,build(false,1.82));
+  const shoots=bare.filter(({points:[a,b]})=>Math.abs(Math.hypot(a[0]-b[0],a[2]-b[2])-.024)<1e-7);
+  assert.equal(shoots.length,21);
+  for(const {points:[,,c,d]} of shoots)
+    assert(bare.some(({points:[p,q]})=>p===d && q===c));
   assert.deepEqual(autumn,build(true));
   assert(bare.length<autumn.length && autumn.length<220);
   const points=autumn.flatMap(f=>f.points);
