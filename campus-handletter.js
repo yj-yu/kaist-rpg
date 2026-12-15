@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    debatesplit: ["🆚", ["토론 대회 끝나고 학생들보다 우리가 더 열띠게 떠들었던 거 기억나?", "Remember how we argued more than the students after the debate?"]],
     stagecheck: ["🔊", ["노천극장에서 핫팩 나눠 쥐고 첫 곡 듣던 거, 오래 기억할 거야.", "I'll remember sharing hand warmers at the outdoor theater when the first song started."]],
     wintercamp: ["🏫", ["센터 아이들이 우리 이름 불러 주던 거, 그게 올겨울 제일 좋았어.", "The kids at the center calling our names was the best part of this winter."]],
     wirebond: ["〰️", ["방진복 입고 서로 못 알아봐서 웃었던 거, 아직도 생각나.", "I still laugh about not recognizing each other in clean suits."]],

@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    debatesplit: ["🆚", ["토론 대회 봉사", "Debate volunteering"], ["내일 오후에 엑스포 과학공원 토론 대회 봉사 같이 가자.", "Join me tomorrow afternoon at the Expo Science Park debate?"], ["다음엔 단번에", "First try next time"], "doryong-sinseong"],
     stagecheck: ["🔊", ["음향 점검 알바", "Sound check shift"], ["내일 오후에 노천극장 버스킹 음향 점검 알바 같이 가자.", "Join me tomorrow afternoon for sound checks at the outdoor theater?"], ["다음엔 단번에", "First try next time"], "kaist"],
     wintercamp: ["🏫", ["아동센터 봉사", "Kids' center volunteering"], ["내일 오후에 노은 지역아동센터 겨울 교실 봉사 같이 가자.", "Join me tomorrow afternoon at the Noeun kids' center to plan winter classes?"], ["다음엔 단번에", "First try next time"], "noeun"],
     wirebond: ["〰️", ["금선 본딩 알바", "Wire bonding shift"], ["내일 오전에 나노종합기술원 금선 본딩 알바 같이 가자.", "Join me tomorrow morning for the NanoFab wire bonding shift?"], ["다음엔 단번에", "First try next time"], "kaist"],
@@ -244,6 +245,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.debateSplit && x >= 18 && x < 23 && wd() === 3 && K.debateSplit.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("debatesplit");
       if (K.stageCheck && x >= 18 && x < 23 && wd() === 5 && K.stageCheck.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("stagecheck");
       if (K.winterCamp && x >= 18 && x < 23 && wd() === 0 && K.winterCamp.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("wintercamp");
       if (K.wireBond && x >= 18 && x < 23 && wd() === 4 && K.wireBond.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("wirebond");
@@ -437,6 +439,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("debateSplit", e => { if (e?.friend) done("debatesplit", [e.friend]); });
     K.on("stageCheck", e => { if (e?.friend) done("stagecheck", [e.friend]); });
     K.on("winterCamp", e => { if (e?.friend) done("wintercamp", [e.friend]); });
     K.on("wireBond", e => { if (e?.friend) done("wirebond", [e.friend]); });
