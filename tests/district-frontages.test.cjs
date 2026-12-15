@@ -125,6 +125,19 @@ test("paving follows raised paths, ignores a bridge and clears a corner between 
     assert(!corner(x,z));
   }
   assert(lifted && nearCorner);
+  // A wide panel spanning a sharp grade break must not bridge the hollow.
+  const ground=x=>Math.max(0,15-x)*.38;
+  const hill=env.window.KaistDistrictBuildings({T:window.THREE,tier:"high",hAt:ground,
+    renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
+  hill.apron({osm:43,c:[20,0],elevation:{edge:0,apronDepths:[0,1,1,0,0]}},[[0,0],[40,0],[40,8],[0,8]]);
+  const slope=hill.chunk(20,0);
+  assert(slope.tile.includes(24));
+  for(let i=0;i<slope.index.length;i+=3){
+    const ids=slope.index.slice(i,i+3);
+    if(slope.tile[ids[0]]!==24)continue;
+    const mean=k=>ids.reduce((sum,id)=>sum+slope.pos[3*id+k]/3,0);
+    assert(mean(1)-ground(mean(0))<.13);
+  }
 });
 
 test("apron grates follow both triangles, continuous slabs share vertices and gaps stay open",()=>{

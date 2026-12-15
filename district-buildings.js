@@ -520,11 +520,17 @@ window.KaistDistrictBuildings = function(K) {
     // interval where the chord would run into the mapped carriageway.
     for(let j=0;j<stations.length;j++){
       const t=stations[j],d=limit(t,scan.apronDepths[j]||0);
-      if(j && K.surveyedCarriageway && d>=.15 && depths.at(-1)>=.15){
+      if(j && d>=.15 && depths.at(-1)>=.15){
         const start=stations[j-1],depth=depths.at(-1),n=Math.ceil((t-start)*len/.4);
+        // A long bay can straddle a change in DEM slope. Interpolating
+        // its two heights alone left the slab suspended over the street.
+        const height=(f,v)=>K.hAt(x+f*len*tx+v*tz,z+f*len*tz-v*tx);
+        const bends=(a,b)=>Math.abs(height((start+t)/2,(a+b)/2)-
+          (height(start,a)+height(t,b))/2)>.10;
+        const refine=(t-start)*len>4 && (bends(.02,.02)||bends(depth,d));
         for(let i=1;i<n;i++){
           const u=start+(t-start)*i/n,end=depth+(d-depth)*i/n;
-          if(inRoad(u,end)){
+          if(refine || (K.surveyedCarriageway && inRoad(u,end))){
             offsets.push(u);
             depths.push(limit(u,end));
           }
