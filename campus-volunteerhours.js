@@ -8,6 +8,7 @@
   const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   // [이벤트, 시간, 셈할지, 이름]
   const RULES = [
+    ["petVan", 2, () => true, ["둔산 입양 행사 승합차", "Dunsan adoption fair van"]],
     ["patchQuilt", 2, () => true, ["송촌 조각보 교실", "Songchon patchwork class"]],
     ["spongeCube", 2, () => true, ["갈마 물감 놀이터", "Galma paint playground"]],
     ["horsePath", 2, () => true, ["경로당 마 길 번호표", "Senior center horse path sheet"]],
