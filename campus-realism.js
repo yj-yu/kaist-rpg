@@ -815,6 +815,8 @@
         plate(-.60,.60,.07,.21,.026,"#99a3a0",0);
       }
       const bounds=shadeBuilding(shell,firstIndex,firstVertex,windows,firstWindow,ground,height,b.district!=null);
+      if(b.district!=null)K.districtLightRanges?.push({b,pos:shell.pos,col:shell.col,norm:shell.norm,
+        start:firstVertex,end:shell.pos.length,ground});
       if(bounds)groups.get(key).ranges.push({start:firstIndex,end:shell.idx.length,bounds});
       return ground+height;
     }

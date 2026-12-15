@@ -1,3 +1,75 @@
+// Static estimate of sky loss and diffuse colour returned by nearby walls.
+// Use the finished footprint and roof height, including custom profiles.
+// Only the existing linear vertex colours survive construction.
+window.KaistBakeStreetLight=function(K,ranges){
+  if(K.tier!=="high" || !ranges?.length)return;
+  const radius=24,step=6,cells=new Map();
+  const walls=new Map(ranges.map(r=>[r.b,r.wall]));
+  const key=(x,z)=>x*65536+z;
+  const rays=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)]);
+  for(const {b,p,holes=[],top} of K.buildings){
+    if(b.district==null || !Number.isFinite(top))continue;
+    const tint=walls.get(b) ?? b.elevation?.wallTint ?? window.KaistRealismProfile?.(b)?.wall ?? "#bab7b1";
+    const albedo=new K.T.Color(tint);
+    for(const ring of [p,...holes])for(let i=0;i<ring.length;i++){
+      const [x,z]=ring[i],[u,v]=ring[(i+1)%ring.length];
+      const edge={b,x,z,dx:u-x,dz:v-z,top,albedo};
+      for(let a=Math.floor((Math.min(x,u)-radius)/radius);a<=Math.floor((Math.max(x,u)+radius)/radius);a++)
+        for(let c=Math.floor((Math.min(z,v)-radius)/radius);c<=Math.floor((Math.max(z,v)+radius)/radius);c++){
+          const id=key(a,c);
+          if(!cells.has(id))cells.set(id,[]);
+          cells.get(id).push(edge);
+        }
+    }
+  }
+  // Cache sky visibility at pedestrian height on a sparse grid per receiver.
+  // The wall colour and height fade are estimates, not measured irradiance.
+  const cache=new Map();
+  let previous;
+  for(const {b,pos,col,norm,start,end,ground} of ranges){
+    if(previous!==b)cache.clear();
+    previous=b;
+    function sample(i,j){
+      const id=key(i,j);
+      if(cache.has(id))return cache.get(id);
+      const x=i*step,z=j*step;
+      const edges=cells.get(key(Math.floor(x/radius),Math.floor(z/radius)))||[];
+      const loss=[0,0,0];
+      for(const [ux,uz] of rays){
+        let distance=radius,hit=null;
+        for(const e of edges){
+          if(e.b===b || e.top<=ground+1.6)continue;
+          const det=ux*e.dz-uz*e.dx;
+          if(Math.abs(det)<1e-7)continue;
+          const dx=e.x-x,dz=e.z-z,t=(dx*e.dz-dz*e.dx)/det;
+          if(t<=0 || t>=distance)continue;
+          const s=(dx*uz-dz*ux)/det;
+          if(s>=0 && s<=1){distance=t;hit=e;}
+        }
+        if(!hit)continue;
+        const h=hit.top-ground-1.6;
+        const weight=(1-distance/radius)*h*h/(h*h+distance*distance)/rays.length;
+        loss[0]+=weight*(.32-.15*hit.albedo.r);
+        loss[1]+=weight*(.31-.15*hit.albedo.g);
+        loss[2]+=weight*(.29-.15*hit.albedo.b);
+      }
+      cache.set(id,loss);
+      return loss;
+    }
+    for(let k=start;k<end;k+=3){
+      const lift=pos[k+1]-ground;
+      if(lift>=12 || (norm && Math.abs(norm[k+1])>.82))continue;
+      const x=pos[k]/step,z=pos[k+2]/step,i=Math.floor(x),j=Math.floor(z);
+      const a=sample(i,j),c=sample(i+1,j),d=sample(i,j+1),e=sample(i+1,j+1);
+      const u=x-i,v=z-j,amount=1-Math.max(0,lift)/12;
+      for(let n=0;n<3;n++){
+        const l=a[n]+(c[n]-a[n])*u,r=d[n]+(e[n]-d[n])*u;
+        col[k+n]*=1-amount*(l+(r-l)*v);
+      }
+    }
+  }
+};
+
 // Shared contact shading for the street surface and the ground underneath it.
 // The map records distance to built edges, independent of the sun shadow cascade.
 window.KaistDistrictDaylight=function(K){

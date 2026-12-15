@@ -9,6 +9,35 @@ function load(file,window,document){
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),{window,document});
 }
 
+test("district sky shelter respects range boundaries, height, neighbour tint and LOD",()=>{
+  const window={};
+  load("district-daylight.js",window);
+  function shade({x=5,h=10,ground=0,tint="#ff0000",tier="high",reverse=false}={}){
+    const b={district:0}, other={district:1,elevation:{wallTint:tint}};
+    const ring=x=>[[x,-10],[x+3,-10],[x+3,10],[x,10]];
+    const buildings=[{b,p:ring(-3),top:ground+10},
+      {b:other,p:reverse?ring(x).reverse():ring(x),top:ground+h}];
+    const pos=[-1,ground,0, 0,ground,0, 0,ground+6,0, 0,ground+12,0, 0,ground,0, 0,ground,0];
+    const norm=Array(pos.length).fill(0);
+    norm[13]=1;
+    const col=pos.map(()=>1),far=[1,1,1];
+    window.KaistBakeStreetLight({T,tier,buildings},[
+      {b,pos,col,norm,start:3,end:15,ground},
+      {b,pos:pos.slice(3,6),col:far,start:0,end:3,ground}
+    ]);
+    assert.deepEqual(col.slice(3,6),far);
+    assert(col.slice(0,3).concat(col.slice(9)).every(v=>v===1));
+    return col.slice(3,9);
+  }
+  const red=shade(),blue=shade({tint:"#0000ff"});
+  assert(red[0]>blue[0] && red[2]<blue[2]);
+  assert(red[0]>0 && red[0]<red[3] && red[3]<1);
+  assert(shade({h:4})[0]>red[0]);
+  assert.deepEqual(red,shade({ground:70,reverse:true}));
+  for(const setting of [{x:40},{h:1},{tier:"low"},{tier:"mid"}])
+    assert(shade(setting).every(v=>v===1));
+});
+
 test("the panorama-backed lamp prefix remains explicit in both neighborhoods",()=>{
   const window={};
   load("district-lamps.js",window);

@@ -576,6 +576,7 @@ window.KaistDistrictBuildings = function(K) {
   function add(b,p,holes,base,ground,top){
     const [x,z]=b.c, bucket=chunk(x,z),seed=hash(b.osm||b.n),style=b.style;
     const firstWall=bucket.pos.length;
+    const firstFar=bucket.far.pos.length;
     const hanbit=b.district===0 && /^1\d\d(?:;|$)/.test(b.n);
     const office=b.n==="유성구청", hall=b.n==="정심화국제문화회관";
     const palette=palettes[style],tint=mappedColor(b.col,palette[seed%palette.length]);
@@ -1258,6 +1259,13 @@ window.KaistDistrictBuildings = function(K) {
         corners.forEach(([u,d],j)=>{const [uu,dd]=corners[(j+1)%4];quad(bucket,v(u,0,d),v(uu,0,dd),v(uu,1.9,dd),v(u,1.9,d),faces.plain,"#dfdfd8");});
         quad(bucket,...corners.map(([u,d])=>v(u,1.9,d)),faces.plain,"#a4aaa6");
       }
+    }
+    // Keep near and distant walls on the same lighting field. Exclude roofs,
+    // the preceding apron and any adjacent building sharing these arrays.
+    if(K.districtLightRanges){
+      const wall=b.elevation?.wallTint??wallColors[b.elevation?.wall]??tint;
+      for(const [buf,start] of [[bucket,firstWall],[bucket.far,firstFar]])
+        K.districtLightRanges.push({b,pos:buf.pos,col:buf.rgb,start,end:buf.pos.length,ground,wall});
     }
     const roofStart=bucket.index.length;
     if(gabled){
