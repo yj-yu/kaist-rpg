@@ -1799,10 +1799,26 @@
         const pole=U(.32),[px,,pz]=e.at(pole,0,1.94);
         const foot=e.c.walkAt(px,pz)-.08;
         e.c.cylinder(px,foot,pz,.164,8.92,'#89888a',9);
-        // Open collars wrap around the shaft without hidden end caps.
-        for(const h of [2.5,4.55,5.15,5.32,6.75,7.57]){
-          const rim=(j,y)=>[px+.178*Math.cos(j*2*Math.PI/9),foot+h+y,pz+.178*Math.sin(j*2*Math.PI/9)];
-          for(let j=0;j<9;j++)e.c.face([rim(j,0),rim(j+1,0),rim(j+1,.066),rim(j,.066)],'#48454a','metal');
+        // Follow the nine sides of the recorded pole. The weathered
+        // concrete socket and strapped riser are inferred. Keep the wire
+        // anchors on the original datum even where the apron is raised.
+        const sleeve=(a,b,r,s,tint,finish)=>{
+          const rim=(j,y,w)=>[px+w*Math.cos(j*2*Math.PI/9),foot+y,pz+w*Math.sin(j*2*Math.PI/9)];
+          for(let j=0;j<9;j++)
+            e.c.face([rim(j,a,r),rim(j,b,s),rim(j+1,b,s),rim(j+1,a,r)],tint,finish);
+        };
+        const grade=(e.c.apronAt?.(px,pz)??e.c.walkAt(px,pz))-foot;
+        sleeve(grade-.09,grade+.09,.222,.222,'#69635d','stone');
+        sleeve(grade+.09,grade+.145,.222,.169,'#a29b8e','stone');
+        sleeve(grade+.145,grade+.34,.169,.167,'#797571','stone');
+        for(const h of [2.5,4.55,5.15,5.32,6.75,7.57])
+          sleeve(h,h+.066,.178,.178,'#48454a','metal');
+        const conduit=pole+.073;
+        e.box(conduit,foot+grade+.105,2.123,.045,2.53-grade,.061,'#65625e','metal');
+        e.quad(conduit-.017,conduit-.008,foot+grade+.105,foot+2.635,2.126,'#aaa496','metal');
+        for(const h of [.52,1.36,2.18]){
+          sleeve(h,h+.034,.177,.177,'#494846','metal');
+          e.box(conduit,foot+h,2.133,.079,.034,.062,'#aba79f','metal');
         }
         e.box(pole,foot+7.31,2,1.79,.1,.11,'#625f5f','metal');
         e.box(U(8.12),foot+6.22,.07,.09,1.91,.13,'#696262','metal');

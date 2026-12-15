@@ -224,12 +224,13 @@ test("Eoeun 16 pairs both sliding frames with four equal panes on each floor",()
 test("Eoeun 20 service cables finish inside the three wall sockets above the drive",()=>{
   const b=city.b.find(b=>b.osm===484476107),spec=window.KAIST_REALISM.eoeun["osm:"+b.osm];
   const e=window.KaistDistrictKit.edges({polygon:b.p})[0];
-  const noop=()=>{},ends=[],bases=[];
+  const noop=()=>{},ends=[],bases=[],socket=[];
   spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
-    groundAt:()=>0,groundOffset:()=>0,walkAt:()=>.18,box:noop,cylinder:noop,
+    groundAt:()=>0,groundOffset:()=>0,walkAt:()=>.18,apronAt:()=>.235,box:noop,cylinder:noop,
     sign:noop,display:noop,shopGlass:noop,glazing:noop,
     face(points,tint){
       if(tint==="#575655")bases.push(points);
+      if(tint==="#a29b8e")socket.push(points);
       if(tint!=="#303033")return;
       const [x,y,z]=points[1],dx=x-b.p[1][0],dz=z-b.p[1][1];
       if(Math.abs(dx*e.dir[0]+dz*e.dir[1]+8.12)<.001){
@@ -238,6 +239,12 @@ test("Eoeun 20 service cables finish inside the three wall sockets above the dri
       }
     }});
   assert.equal(bases.length,16);
+  assert.equal(socket.length,9);
+  socket.forEach(([a,b,c,d],i)=>{
+    assert(Math.abs(a[1]-.325)<1e-7 && Math.abs(b[1]-.38)<1e-7);
+    for(const [p,q] of [[d,socket[(i+1)%9][0]],[c,socket[(i+1)%9][1]]])
+      assert(p.every((v,k)=>Math.abs(v-q[k])<1e-7));
+  });
   assert.equal(ends.length,3);
   for(const [i,h] of [5.2,5.34,6.87].entries())
     assert(Math.abs(ends[i]-(.18-.08+h+1.15))<.045);
