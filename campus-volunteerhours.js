@@ -8,6 +8,7 @@
   const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   // [이벤트, 시간, 셈할지, 이름]
   const RULES = [
+    ["tteokEnds", 2, () => true, ["송촌 경로당 말벗", "Songchon senior center visit"]],
     ["snowLink", 2, () => true, ["유성 골목 눈길 샛길", "Yuseong snowy alley shortcuts"]],
     ["bookStack", 2, () => true, ["갈마 작은도서관 책 수레", "Galma library book carts"]],
     ["darkExit", 2, () => true, ["원도심 정전 대피 안내", "Downtown blackout evacuation"]],

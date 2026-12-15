@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    tteokends: ["🥮", ["경로당 할머니가 너한테만 떡 하나 더 쥐여 주신 거, 다 봤다.", "I saw Grandma slip you an extra rice cake."]],
     heavyswap: ["💪", ["상자 옮기다 둘이 동시에 \"아이고\" 한 거, 생각만 해도 웃겨.", "Us both groaning at the same time while moving boxes still cracks me up."]],
     snowlink: ["🛣️", ["눈 쌓인 골목에서 같이 쪽문 찾아 헤맨 거, 은근 모험 같았어.", "Hunting for side gates with you in the snowy alleys felt like a little adventure."]],
     sampletray: ["🥼", ["실험실 가운 빌려 입고 둘이 연구원 흉내 낸 거, 사진 아직 있어.", "I still have the photo of us playing researcher in borrowed lab coats."]],
