@@ -48,7 +48,9 @@
       canvas = document.createElement("canvas");
     canvas.width = canvas.height = size;
     const pen = canvas.getContext("2d");
-    pen.fillStyle = "#a8a8a8";
+    // Red retains the original lighting noise. Store fine leaf coverage
+    // in green so a near crown needs neither another map nor a blend pass.
+    pen.fillStyle = "#a80000";
     pen.fillRect(0, 0, size, size);
     let seed = 19;
     const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -64,7 +66,7 @@
           r = radius * (0.42 + random()),
           angle = random() * Math.PI;
         const light = Math.round(139 + random() * 95);
-        pen.fillStyle = "rgb(" + light + "," + light + "," + light + ")";
+        pen.fillStyle = "rgb(" + light + "," + (radius>3?58:255) + ",0)";
         // 텍스처의 양 끝에 걸친 잎은 반대쪽에도 그린다.
         const dx = x < r ? size : x > size - r ? -size : 0,
           dy = y < r ? size : y > size - r ? -size : 0;
@@ -79,25 +81,39 @@
     const texture = new T.CanvasTexture(canvas);
     texture.wrapS = texture.wrapT = T.RepeatWrapping;
     const material = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
+    const perforate=K.tier==="high" && !!K.D.districtStarts;
     material.onBeforeCompile = (shader) => {
       shader.uniforms.leafDetail = { value: texture };
-      shader.vertexShader =
+      const mask=perforate?"varying float leafMask;\n":"";
+      shader.vertexShader = mask+
         "varying vec3 foliagePosition;\n" +
         shader.vertexShader.replace(
           "#include <begin_vertex>",
-          "#include <begin_vertex>\nfoliagePosition=(instanceMatrix*vec4(position,1.)).xyz;"
+          "#include <begin_vertex>\nfoliagePosition=(instanceMatrix*vec4(position,1.)).xyz;"+
+          // Local colours are neutral on satellite crowns, green on
+          // roadside foliage and red-dominant on the integrated stems.
+          (perforate?"\nleafMask=step(color.r,color.g);":"")
         );
-      shader.fragmentShader =
+      shader.fragmentShader = mask+
         "varying vec3 foliagePosition; uniform sampler2D leafDetail;\n" +
         shader.fragmentShader.replace(
           "#include <color_fragment>",
           `#include <color_fragment>
         vec2 tile=(foliagePosition.xz+foliagePosition.y*vec2(.47,.71))*.55;
-        float grain=texture2D(leafDetail,tile).r;
+        vec2 detail=texture2D(leafDetail,tile).rg;
+        float grain=detail.r;
         float patchiness=texture2D(leafDetail,tile*.27+vec2(.3,.6)).r;
         diffuseColor.rgb*=clamp(1.+(grain-.72)*1.72+(patchiness-.72)*.52,.48,1.46);
         vec2 locationXZ=foliagePosition.xz;
         if(locationXZ.x< -160. && locationXZ.x> -1520. && locationXZ.y>350. && locationXZ.y<1130.){
+          ${perforate?`
+          // Open small gaps between clumps without punching through
+          // bark. Close them as the leaf texture minifies.
+          float nearLeaf=leafMask*(1.-smoothstep(7.,24.,length(vViewPosition)));
+          float cover=detail.g+.35*(patchiness-.68);
+          if(nearLeaf>0. && cover<mix(-.1,.13,nearLeaf))discard;
+          diffuseColor.rgb*=mix(1.,.82+.46*detail.g,nearLeaf);
+          `:""}
           float sunlight=smoothstep(.45,.9,patchiness*.6+grain*.4);
           diffuseColor.rgb*=mix(vec3(.43,.62,.63),vec3(1.22,1.17,.92),sunlight);
         }`
@@ -114,7 +130,8 @@
 #endif`
       );
     };
-    material.customProgramCacheKey = () => "foliage-transmission-v1";
+    material.customProgramCacheKey = () => perforate?
+      "foliage-near-leaves-v2":"foliage-transmission-v1";
     return material;
   }
   // Irregular outer twigs for the mapped crowns by the two shopping streets.
@@ -710,7 +727,9 @@
             new T.Quaternion().setFromUnitVectors(up, dir.clone().normalize()),
             new T.Vector3(1, 1, 1)
           );
-          add(new T.CylinderGeometry(tip, foot, dir.length(), 7), m, "#706455", false);
+          // Branch ends are buried in the trunk and crown. Preserve the
+          // visible upper trunk cap in the simplified distant mesh.
+          add(new T.CylinderGeometry(tip, foot, dir.length(), 7, 1, lo[1]>0), m, "#706455", false);
         }
         lobe(0.04, 4.92, 0, 1.72, 1.88, 1.55, "#637743");
         lobe(-0.9, 4.05, 0.23, 1.48, 1.51, 1.55, "#647943");

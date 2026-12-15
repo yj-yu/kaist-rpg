@@ -52,7 +52,7 @@ module.exports=async({browser,base})=>{
     assert(result.wireMesh&&result.wireLit&&result.wireChunks>4&&result.wireNormals===result.wireVertices&&
       result.wireVertices>1000&&result.wireVertices<100000&&!result.wireShadow,result);
     assert(result.visibleWireChunks>0&&result.visibleWireChunks<result.wireChunks,result);
-    assert(result.leafLit&&result.leafKey==="foliage-transmission-v1",result);
+    assert(result.leafLit&&result.leafKey==="foliage-near-leaves-v2",result);
     assert(result.reedLit&&result.reedRoughness===1,result);
     assert(result.lensPhysical&&result.lensClearcoat===1,result);
     assert(result.mirrorCount>0&&result.housingCount===result.lensCount&&result.lensCount>0,result);
