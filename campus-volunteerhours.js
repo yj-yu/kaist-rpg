@@ -8,6 +8,7 @@
   const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   // [이벤트, 시간, 셈할지, 이름]
   const RULES = [
+    ["playMat", 2, () => true, ["갈마동 놀이터 매트", "Galma playground mats"]],
     ["fleaMat", 2, () => true, ["유등천 벼룩시장 자리", "Yudeungcheon flea market"]],
     ["lilyRipple", 2, () => true, ["가양동 연못 수련", "Gayang pond lilies"]],
     ["magnetBox", 2, () => true, ["노은 도서관 자석 교실", "Noeun library magnet class"]],

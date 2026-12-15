@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    playMat: { ev: "playMat", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🛝", n: ["놀이터 매트 봉사", "Playground mat volunteering"] },
     spinTile: { ev: "spinTile", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "☯️", n: ["대칭 타일 알바", "Symmetric tile shift"] },
     fleaMat: { ev: "fleaMat", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🪆", n: ["벼룩시장 자리 봉사", "Flea market layout volunteering"] },
     soilCreek: { ev: "soilCreek", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🏜️", n: ["지반 모형 알바", "Soil model shift"] },

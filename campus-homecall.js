@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["playMat", ["playMat"], () => true, ["아파트 놀이터에 매트 까는 봉사를 했어", "I laid playground mats at an apartment complex"], ["\"너 어릴 때 놀이터 생각난다\"", "\"Reminds me of you at the playground as a kid\""]],
     ["spinTile", ["spinTile"], () => true, ["학교 디자인센터에서 타일 무늬 칠하는 알바를 했어", "I colored tile patterns at the campus design center"], ["\"우리 욕실 타일도 좀 골라 줘\"", "\"Help us pick bathroom tiles then\""]],
     ["fleaMat", ["fleaMat"], () => true, ["동네 벼룩시장 자리 잡는 봉사를 했어", "I laid out a neighborhood flea market"], ["\"쓸데없는 거 사 오진 않았지?\"", "\"You didn't buy junk, did you?\""]],
     ["soilCreek", ["soilCreek"], () => true, ["학교 원심기 실험실에서 흙 모형 채우는 알바를 했어", "I filled soil models at a campus centrifuge lab"], ["\"흙장난으로 돈도 버네\"", "\"Getting paid to play in the dirt, huh\""]],
