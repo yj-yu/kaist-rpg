@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    mirrorhouse: ["🧛", ["불 끄고 구멍 들여다보다가 거울에 비친 서로 얼굴 보고 둘 다 소리 지른 거, 그게 제일 무서웠어.", "Peeking through the holes in the dark and screaming at each other's faces in the mirror. Scariest part of the night."]],
     horsepath: ["🐴", ["번호표 다 만들고 어르신이랑 장기 한 판 두다가 둘 다 마만 잔뜩 움직였던 거, 생각하면 아직 웃겨.", "After the sheets, we played the elder a round of janggi and both of us kept moving only horses. Still makes me laugh."]],
     cableduct: ["🩻", ["덕트 다 깔고 촬영기 소리 들어 보겠다고 조종실 유리에 귀 대고 있던 거, 연구원님이 그 소리 엄청 크다고 웃으셨지.", "Ears pressed to the console window to hear the scanner once the ducts were in. The researcher laughed and said it gets very loud."]],
     lanternpost: ["↗️", ["다 잇고 나서 등불 행렬 맨 뒤에 붙어 온천거리 한 바퀴 걷던 거, 발이 따뜻했던 게 족욕 때문만은 아니었어.", "Tagging onto the back of the lantern parade once the route was linked. My feet stayed warm, and not just from the footbath."]],

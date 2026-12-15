@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    mirrorhouse: ["🧛", ["거울방", "Mirror room"], ["내일 저녁에 나눔관 축제 거울방 같이 꾸미자.", "Join me tomorrow evening setting up the Nanum hall festival mirror room?"], ["다음엔 한 번에", "First try next time"], "kaist"],
     horsepath: ["🐴", ["마 길 번호표", "Horse path sheet"], ["내일 오전에 경로당 장기 교실 마 길 번호표 같이 만들자.", "Join me tomorrow morning making horse path sheets for the senior center janggi class?"], ["다음엔 한 번에", "First try next time"], "junggu-south"],
     cableduct: ["🩻", ["케이블 덕트", "Cable ducts"], ["내일 오후에 fMRI 센터 바닥 덕트 같이 깔자.", "Join me tomorrow afternoon laying floor ducts at the fMRI center?"], ["다음엔 한 번에", "First try next time"], "kaist"],
     lanternpost: ["↗️", ["등불 행렬 길", "Lantern route"], ["내일 저녁에 유성 온천거리 등불 길 같이 잇자.", "Join me tomorrow evening linking the lantern route on the Yuseong spa street?"], ["다음엔 한 번에", "First try next time"], "yuseong-center"],
@@ -298,6 +299,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.mirrorHouse && x >= 18 && x < 23 && wd() === 3 && K.mirrorHouse.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("mirrorhouse");
       if (K.horsePath && x >= 18 && x < 23 && wd() === 2 && K.horsePath.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("horsepath");
       if (K.cableDuct && x >= 18 && x < 23 && wd() === 0 && K.cableDuct.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("cableduct");
       if (K.lanternPost && x >= 18 && x < 23 && wd() === 1 && K.lanternPost.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("lanternpost");
@@ -545,6 +547,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("mirrorHouse", e => { if (e?.friend) done("mirrorhouse", [e.friend]); });
     K.on("horsePath", e => { if (e?.friend) done("horsepath", [e.friend]); });
     K.on("cableDuct", e => { if (e?.friend) done("cableduct", [e.friend]); });
     K.on("lanternPost", e => { if (e?.friend) done("lanternpost", [e.friend]); });

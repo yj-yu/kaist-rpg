@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["mirrorHouse", ["mirrorHouse"], () => true, ["기숙사 축제 거울방 꾸미는 알바를 했어", "I set up a mirror room for the dorm festival"], ["\"무서운 거 잘 못 보면서\"", "\"You, who can't even watch scary movies?\""]],
     ["horsePath", ["horsePath"], () => true, ["경로당 장기 교실에서 마 길 번호표 만드는 봉사를 했어", "I made horse path sheets for a senior center janggi class"], ["\"할아버지 장기 상대 좀 해 드려\"", "\"Play a round of janggi with your grandpa sometime\""]],
     ["cableDuct", ["cableDuct"], () => true, ["학교 fMRI 센터 바닥에 케이블 덕트 까는 알바를 했어", "I laid cable ducts on the floor at the campus fMRI center"], ["\"뇌 사진도 찍어 봤어?\"", "\"Did you get a brain scan too?\""]],
     ["lanternPost", ["lanternPost"], () => true, ["유성 온천거리 등불 행렬 길 잇는 봉사를 했어", "I volunteered linking a lantern parade route on the Yuseong spa street"], ["\"사진 찍었으면 보내 줘\"", "\"Send pictures if you took any\""]],
