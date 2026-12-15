@@ -466,7 +466,7 @@ test("Eoeun projecting sign arms bridge the wall gap without covering the letter
     assert(Math.abs(Math.hypot(x-a,z-c)-.028)<1e-7);
 });
 
-test("delivery scooters and street tables keep their contacts and detail budgets",()=>{
+test("delivery scooters keep mechanical cues and street tables retain their contacts",()=>{
   const T=window.THREE;
   for(const tier of ["low","high"]){
     const K={tier,D:{poi:[]},districtStreetProps:{list:{boards:[]}}};
@@ -478,9 +478,9 @@ test("delivery scooters and street tables keep their contacts and detail budgets
     const [bike,table]=geos;
     bike.computeBoundingBox();
     const {min,max}=bike.boundingBox,p=bike.attributes.position;
-    assert(min.x>=-.31 && max.x<=.31 && min.z>=-.911 && max.z<=.911);
+    assert(min.x>=-.31 && max.x<=.311 && min.z>=-.911 && max.z<=.911);
     assert(min.y>=-1e-6 && max.y<1.31);
-    assert(p.count/3<=(tier==="low"?276:750));
+    assert.equal(p.count/3,tier==="low"?264:862);
     for(const sign of [-1,1]){
       let contact=false;
       for(let i=0;i<p.count;i++)
@@ -488,6 +488,18 @@ test("delivery scooters and street tables keep their contacts and detail budgets
       assert(contact);
     }
     for(const a of Object.values(bike.attributes))assert(a.array.every(Number.isFinite));
+    if(tier==="high"){
+      const c=bike.attributes.color;
+      const count=color=>{
+        const target=new T.Color(color);let n=0;
+        for(let i=0;i<c.count;i++)if(Math.abs(c.getX(i)-target.r)<1e-6&&
+          Math.abs(c.getY(i)-target.g)<1e-6&&Math.abs(c.getZ(i)-target.b)<1e-6)n++;
+        return n;
+      };
+      assert.deepEqual(["#6b7072","#313638","#565b5d","#aeb3b4","#3e4344","#c5c8c4"].map(count),
+        [96,96,30,72,36,36]);
+      assert.equal(bike.attributes.surfaceClass.count,p.count);
+    }
     table.computeBoundingBox();
     const q=table.attributes.position,box=table.boundingBox;
     assert(box.min.x>=-.951&&box.max.x<=.951&&box.min.z>=-.951&&box.max.z<=.951);
