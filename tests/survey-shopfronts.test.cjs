@@ -497,6 +497,9 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
     assert(Math.max(...u)<0 || Math.min(...u)>1);
   }
   const panels=print.faces.filter(f=>f.tint==="#71605a").map(f=>f.points);
+  const braces=print.faces.filter(f=>f.tint==='#433f39');
+  assert.equal(braces.length,4);
+  for(const {points:[p,,q]} of braces)assert(Math.abs(q[1]-p[1]-.33)<1e-7);
   assert(panels.length>1);
   assert(Math.min(...panels.flat().map(p=>p[1]))>door[2][1]);
   for(let i=1;i<panels.length;i++){
@@ -536,6 +539,10 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
   assert(beads.every(f=>f.points.every(p=>p[1]<=4.86 || p[1]>=4.935)));
   const slats=bike.faces.filter(f=>f.tint==="#97948c");
   assert.equal(slats.length,6);
+  const lips=bike.faces.filter(f=>f.tint==='#bcb8ac');
+  assert.equal(lips.length,slats.length);
+  for(const [i,{points:[a,b]}] of lips.entries())
+    assert.deepEqual([a,b],[slats[i].points[3],slats[i].points[2]]);
   assert(slats.every(f=>f.points.every(p=>p[1]>=2.56 && p[1]<=3.04)));
   const [left,right,peak]=bike.faces.find(f=>f.tint==="#72989c"&&f.points.length===3).points;
   const center=peak.map((n,i)=>(left[i]+right[i])/2);

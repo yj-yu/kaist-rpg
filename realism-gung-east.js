@@ -1707,8 +1707,13 @@
       const lintelL=L+.085,lintelR=R-.085;
       for(let j=0;j<6;j++){
         const y=2.56+j*.08;
-        e.quad(lintelL,lintelR,y,y+.066,-.14,'#97948c','metal');
-        e.quad(lintelL,lintelR,y+.066,y+.08,-.14,'#5c5954','metal');
+        // Inferred rolled edges of the raised slats, held within
+        // the existing lintel depth and above the same clearance.
+        const fold=(lo,d,hi,back,col)=>c.face([e.at(lintelL,lo,d),e.at(lintelR,lo,d),
+          e.at(lintelR,hi,back),e.at(lintelL,hi,back)],col,'metal');
+        fold(y,-.14,y+.014,-.123,'#5c5954');
+        fold(y+.014,-.123,y+.066,-.123,'#97948c');
+        fold(y+.066,-.123,y+.08,-.14,'#bcb8ac');
       }
       block(e,(L+R)/2,2.51,-.106,lintelR-lintelL,.05,.087,'#48494a','metal');
       // Recessed flight next to the garage. Trim and handrail dimensions
@@ -1721,6 +1726,7 @@
         for(const y of [.32,.74])e.quad(u-.045,u+.045,y,y+.092,.019,'#cbab62','paint');
         const rail=(d,y)=>e.at(u,y,d);
         c.face([rail(0,2.84),rail(-4.29,2.84),rail(-4.29,2.97),rail(0,2.97)],'#484442','metal');
+        c.face([rail(0,2.84),rail(-4.29,2.84),e.at(edge,2.84,-4.29),e.at(edge,2.84,0)],'#66635d','metal');
       }
       e.quad(L,R,2.94,3.04,.01,'#797773','metal');
       const flight=V(e,.54);
@@ -2045,6 +2051,11 @@
           const arm=(y,d)=>e.at(u+side,y,d);
           e.c.face([arm(2.66,.12),arm(2.71,.12),arm(3.04,1.04),arm(2.99,1.04)],'#696460','metal');
         }
+        // Close the open strips beneath the awning. Both sides of
+        // each tube land in the fascia rail and the wall bracket.
+        for(const y of [2.66,2.71])
+          e.c.face([e.at(u-.023,y,.12),e.at(u+.023,y,.12),
+            e.at(u+.023,y+.33,1.04),e.at(u-.023,y+.33,1.04)],y===2.66?'#433f39':'#8c8980','metal');
         block(e,u,2.6,.19,.08,.2,.13,'#585854','metal');
       }
       band(e,.005,.995,3.04,.045,'','#a5988d',null,1.07,.08);
