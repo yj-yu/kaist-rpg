@@ -1017,7 +1017,7 @@
     const roofY = gh + st*(f-1), height = roofY + par, g = { f, gh, st, par, roofY };
     o.seed = o.seed ?? 7;
     return { custom: true, style: o.fin === 'brick' ? 'brick' : 'stone', wall: o.wall, roof: o.roof || '#8b918b', glass: '#5d7379', trim: o.trim || '#d8d4ca',
-      floors: f, height, front: o.az, skirt: true,
+      floors: f, height, front: o.az, skirt: true, anchor:o.anchor,
       detail(c) {
         const done = new Set();
         for (const fs of o.faces) done.add(handFace(c, fs, o, g).index);
@@ -1184,7 +1184,7 @@
   // in the 2026-11 survey by building, never load the reference photos here.
   function observedShop(id,wall,ground,windows,opts={}){
     const {e:[x,z,x1,z1],az,s,f}=DATA[id];
-    handAt(id,{f,az,seed:s,wall,extra:opts.extra ? (c,g)=>opts.extra(frontOf(c,[x1,z1,x,z]),g) : undefined,gh:opts.gh??3.7,st:2.85,fin:opts.fin||'stone',
+    handAt(id,{f,az,seed:s,wall,anchor:opts.anchor,extra:opts.extra ? (c,g)=>opts.extra(frontOf(c,[x1,z1,x,z]),g) : undefined,gh:opts.gh??3.7,st:2.85,fin:opts.fin||'stone',
       faces:[{e:[x1,z1,x,z],g:ground,gw:opts.base||wall,
         up:{t:opts.type||'rib',w:windows,s:opts.sill??.28,h:opts.head??.82,
           pane:opts.pane||1.35,glass:opts.glass||'#688183'},
@@ -1717,7 +1717,9 @@
   observedShop(484476107,'#cdceda',[
     ['x',.04,2.72],['x',2.78,4.72],
     ['x',5.12,7.38]],[[.69,1.89,.31,.73],[2.94,3.54,.39,.86],[4.88,6.44,.38,.86]],
-    {gh:4.26,base:'#e2ddd3',glass:'#6185a1',pane:.76,
+    // 3.32 m along the scanned wall from its eastern end, at the cafe
+    // threshold. Use local paving height rather than the low rear yard.
+    {gh:4.26,base:'#e2ddd3',glass:'#6185a1',pane:.76,anchor:[-255.957,761.750],
       extra({e,U,span},g){
         // Utility pole at the edge of the driveway. Setback and cable sag
         // are estimates, not surveyed utility coordinates.
@@ -1898,9 +1900,33 @@
           e.box(U(u),.04,.042,.04,H-.04,.09,frame,'metal');
         e.box(U(3.75),2.94,.042,1.94,.05,.09,frame,'metal');
         e.box(U((jamb+4.68)/2),.04,.042,4.68-jamb,.05,.09,frame,'metal');
-        e.c.shopGlass?.([P(hinge,.04,.05),P(tip,.04,.86),P(tip,2.94,.86),P(hinge,2.94,.05)]);
-        for(const y of [.04,2.89])e.c.face([P(hinge,y,.05),P(tip,y,.86),P(tip,y+.05,.86),P(hinge,y+.05,.05)],'#383733','metal');
-        for(const [u,d] of [[hinge,.05],[tip,.86]])e.box(U(u),.04,d,.04,2.9,.05,'#383733','metal');
+        // Clear the 90 mm sill and the surveyed apron beneath the open
+        // door. The shoe remains level even when the pavement slopes.
+        const leaf=(s,y,out=0)=>P(hinge+s*du-out*dd,y,.05+s*dd+out*du);
+        let bottom=.101;
+        for(const t of [0,.25,.5,.75,1]){
+          const [x,,z]=leaf(t*length,0);
+          bottom=Math.max(bottom,Math.max(e.c.groundAt(x,z)+.085,e.c.walkAt(x,z))+.011);
+        }
+        const panel=(a,b,d)=>[leaf(0,a,d),leaf(length,a,d),leaf(length,b,d),leaf(0,b,d)];
+        e.c.shopGlass?.(panel(bottom+.05,2.89,0));
+        for(const y of [bottom,2.89]){
+          for(const d of [-.02,.02])e.c.face(panel(y,y+.05,d),frame,'metal');
+          for(const h of [y,y+.05])
+            e.c.face([leaf(0,h,-.02),leaf(length,h,-.02),leaf(length,h,.02),leaf(0,h,.02)],
+              h===y?'#27282a':'#878278','metal');
+        }
+        for(const s of [0,length]){
+          // Align both jambs with the angled pane, including the visible
+          // free end. The aluminium profile and seal widths are inferred.
+          const a=s===0 ? 0 : length-.04,b=s===0 ? .04 : length;
+          for(const d of [-.02,.02])
+            e.c.face([leaf(a,bottom+.05,d),leaf(b,bottom+.05,d),leaf(b,2.89,d),leaf(a,2.89,d)],frame,'metal');
+          for(const t of [a,b]){
+            const lo=t===s?bottom:bottom+.05,hi=t===s?2.94:2.89;
+            e.c.face([leaf(t,lo,-.02),leaf(t,lo,.02),leaf(t,hi,.02),leaf(t,hi,-.02)],'#605e56','metal');
+          }
+        }
         // Mount the pull on the angled glass with two short standoffs.
         // Work in the door plane. The old wall-normal standoffs
         // stopped short of the angled pane. Hardware sizes are inferred.
@@ -1912,7 +1938,7 @@
             e.c.face([pull(-.016,h,0),pull(.016,h,0),pull(.016,h,.076),pull(-.016,h,.076)],'#887a67','metal');
         }
         // Recessed pivots attached to the hinge stile of the open door.
-        for(const h of [.16,2.72]){
+        for(const h of [Math.max(.16,bottom+.06),2.72]){
           const pin=(s,y,d)=>pull(s-length+.14,y,d);
           e.c.face([pin(0,h,.032),pin(.13,h,.032),pin(.13,h+.09,.032),pin(0,h+.09,.032)],'#6e655a','metal');
           e.c.face([pin(0,h+.09,0),pin(.13,h+.09,0),pin(.13,h+.09,.032),pin(0,h+.09,.032)],'#c5baaa','metal');

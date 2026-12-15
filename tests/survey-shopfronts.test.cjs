@@ -196,6 +196,22 @@ test("Eoeun 20 has a clear entrance and no second window behind the curtain",()=
   assert(Math.abs(Math.min(...fixed.flat().map(p=>p[0]))-closedEnd)<1e-6);
 });
 
+test("Eoeun 20 door shoe clears the apron at the rising outer end",()=>{
+  const b=city.b.find(b=>b.osm===484476107),spec=window.KAIST_REALISM.eoeun["osm:"+b.osm];
+  const e=window.KaistDistrictKit.edges({polygon:b.p})[0],noop=()=>{};
+  const depth=(x,z)=>(x-b.p[0][0])*e.n[0]+(z-b.p[0][1])*e.n[1];
+  const panes=[];
+  const slope=(x,z)=>.08*depth(x,z);
+  spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+    groundAt:slope,groundOffset:slope,walkAt:slope,box:noop,cylinder:noop,
+    sign:noop,display:noop,face:noop,shopGlass:p=>panes.push(p),glazing:noop});
+  const [a,r]=panes.find(([a,b])=>depth(b[0],b[2])-depth(a[0],a[2])>.75);
+  assert.equal(a[1],r[1]);
+  assert(Math.abs(r[1]-.05-slope(r[0],r[2])-.085-.011)<1e-7);
+  assert(Math.abs(depth(...spec.anchor))<.001);
+  assert(Math.abs(Math.hypot(...b.p[1].map((v,i)=>v-spec.anchor[i]))-3.32)<.001);
+});
+
 test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=>{
   for(const [osm,left,right,depth] of [[484476106,5.32,8.39,3.3],[484476107,.04,2.72,3.7]]){
     const spec=window.KAIST_REALISM.eoeun["osm:"+osm];
