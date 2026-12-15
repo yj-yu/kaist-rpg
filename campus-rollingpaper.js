@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    cupgrid: ["가운데부터 단단히 잡아 두면 나머지는 따라온다는 걸 아는 사람.", "You know that once the middle is settled, the rest follows."],
     dicebox: ["앞을 내다보고 아낄 줄 아는 사람.", "You look ahead and know what to save for later."],
     signshift: ["뒤죽박죽인 것도 차근차근 제자리로 돌려놓는 사람.", "You patiently put even total jumbles back in order."],
     botdock: ["혼자 안 될 땐 다른 걸 받침 삼을 줄 아는 사람.", "When something won't work alone, you find something to lean on."],

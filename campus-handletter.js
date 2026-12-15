@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    cupgrid: ["🧁", ["환영회 끝나고 남은 컵케이크 하나씩 들고 성실관 계단에 앉아 먹었던 거 기억나.", "Remember eating the leftover cupcakes on the N17 stairs after the party?"]],
     dicebox: ["⚅", ["어르신들이 우리 둘 이름 적힌 기록표를 경로당 벽에 붙여 두셨대. 다음에 같이 보러 가자.", "The elders pinned a score sheet with our names on the senior center wall. Let's go see it together."]],
     signshift: ["🔠", ["글자판 맞추다가 일부러 웃긴 말 만들어 놓고 사진 찍었던 거, 그 사진 아직 있어.", "We spelled something silly on the sign on purpose and took a photo. I still have it."]],
     botdock: ["🕹️", ["시연 끝나고 꼬마가 우리한테 로봇 박사님이라고 불러서 둘 다 괜히 어깨 펴고 다녔던 거 생각나.", "A kid called us robot doctors after the demo, and we both walked around a little taller."]],
