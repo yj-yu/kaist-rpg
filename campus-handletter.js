@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    lightstrand: ["🎇", ["호수에 비친 전구 보면서 한참 말없이 서 있던 거, 좋았어.", "Standing quietly by the lake watching our lights was really nice."]],
     carpettile: ["🟧", ["새 카펫 위에서 둘이 대자로 누워 쉬었던 거, 또 하고 싶다.", "I want to sprawl out on that new carpet with you again."]],
     shuntyard: ["🚃", ["조차장에서 기적 소리 듣고 애들보다 우리가 더 신났던 거, 잊지 마.", "Don't forget how we got more excited than the kids at the rail yard horn."]],
     eqbalance: ["⚛️", ["실험실에서 산소 원자 세다가 둘 다 머리 싸맸던 거, 그립다.", "I miss us clutching our heads counting oxygen atoms in the lab."]],
