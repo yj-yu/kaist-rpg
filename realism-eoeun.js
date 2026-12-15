@@ -2042,6 +2042,14 @@
         for(const u of [4.12,4.38]){
           e.box(U(u),1.252,-.687,.076,.075,.056,'#a99e8a','metal');
           e.quad(...span(u-.037,u+.037),1.353,1.38,-.674,'#52463c','paint');
+          // Estimated ceramic cups rest on the machine tray, inside
+          // its 6 cm depth. Stop below the spouts and leave the tops open.
+          const lip=(i,h,r)=>P(u+r*Math.cos(i*Math.PI/4),h,-.696+r*Math.sin(i*Math.PI/4));
+          for(let i=0;i<8;i++){
+            const a=lip(i,1.184,.028),b=lip(i+1,1.184,.028);
+            e.c.face([lip(i,1.11,.021),lip(i+1,1.11,.021),b,a],'#e4d6bf','paint');
+            e.c.face([a,b,lip(i+1,1.177,.024),lip(i,1.177,.024)],'#fcf0d6','paint');
+          }
         }
         e.c.display?.(bay(jamb,4.68,.09,2.94,inner+.035),'정직한커피','#b6bfc0');
         e.c.shopGlass?.(bay(jamb,4.68,.09,2.94,.014));

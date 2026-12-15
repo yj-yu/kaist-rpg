@@ -1848,10 +1848,11 @@
       const front=(i,k)=>e.at(van+k*rows[i][1],rows[i][0],rows[i][2]);
       for(let i=0;i<5;i++){
         c.face([front(i,-1),front(i,1),front(i+1,1),front(i+1,-1)],
-          ['#383637','#929398','#a1abba','#34445b','#8996aa'][i],'metal');
+          ['#383637','#929398','#a1abba','#34445b','#8996aa'][i],i===3?'shelteredGlass':'metal');
         for(const k of [-1,1]){
           const back=j=>e.at(van+k*rows[j][1],rows[j][0],-3.81);
-          c.face([front(i,k),front(i+1,k),back(i+1),back(i)],i===3?'#323c49':'#79818c','metal');
+          c.face([front(i,k),front(i+1,k),back(i+1),back(i)],i===3?'#323c49':'#79818c',
+            i===3?'shelteredGlass':'metal');
         }
       }
       c.face([front(5,-1),front(5,1),e.at(van+.73,1.88,-3.81),e.at(van-.73,1.88,-3.81)],'#a4aeb6','metal');
@@ -1893,12 +1894,12 @@
       // tapered A-pillars and leave both blades clear above the grille.
       const rake=(k,t)=>windshield(k*(.92-.14*t)*.937,t);
       for(const [t0,t1,col] of [[.68,.865,'#425267'],[.865,.953,'#364558'],[.953,1,'#252a35']])
-        c.face([rake(-1,t0),rake(1,t0),rake(1,t1),rake(-1,t1)],col,'glass');
+        c.face([rake(-1,t0),rake(1,t0),rake(1,t1),rake(-1,t1)],col,'shelteredGlass');
       for(const k of [-1,1]){
         // Bring the mirror stalk back to the body. The existing mirrors
         // hung in space beyond the taper. Arm and lens depths are inferred.
         block(e,van+k*.922,1.198,-1.095,.187,.046,.057,'#3b3e43','metal');
-        block(e,van+k*1.01,1.226,-1.024,.197,.096,.023,'#82919c','glass');
+        block(e,van+k*1.01,1.226,-1.024,.197,.096,.023,'#82919c','shelteredGlass');
         const lamp=van+k*.677;
         e.quad(lamp-.122,lamp+.122,.732,.759,-.684,'#fff3d1','paint');
         e.quad(lamp-.122,lamp+.122,.658,.679,-.684,'#87837c','metal');
@@ -2069,7 +2070,9 @@
       e.quad(V(e,.69),V(e,.035),0,2.79,.012,'#3a4347','metal');
       for(const [a,b] of [[.04,.23],[.23,.4],[.58,.68]]){
         const l=V(e,b),r=V(e,a);
-        e.quad(l,r,2.55,2.752,.046,'#48575d','glass');
+        // The transparent pane already reflects the roof probe. Keep
+        // its dark backing diffuse to avoid a second sky and night light.
+        e.quad(l,r,2.55,2.752,.046,'#48575d','paint');
         e.c.shopGlass?.([e.at(l,2.55,.052),e.at(r,2.55,.052),
           e.at(r,2.752,.052),e.at(l,2.752,.052)]);
         e.c.face([e.at(l,2.752,.046),e.at(r,2.752,.046),
@@ -2126,7 +2129,7 @@
       }
       for(const u of [.23,.4,.57,.69])block(e,V(e,u),0,.16,.074,2.77,.08,'#858983','metal');
       for(const [a,b] of [[.41,.489],[.491,.57]]){
-        e.quad(V(e,b),V(e,a),.08,2.7,.1,'#687073','glass');
+        e.quad(V(e,b),V(e,a),.08,2.7,.1,'#687073','paint');
         band(e,a,b,.05,.075,'','#a2a099',null,.135,.055);
       }
       // Estimated brush seals and bottom weather shoes on the print
