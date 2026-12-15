@@ -79,6 +79,7 @@
       if (K.seniorGrad && c.month === 2 && c.date === 20 && K.seniorGrad.who()) out.push({ ic: "💐", t: L("선배 졸업식 10~15시, 대강당", "Senior's graduation 10:00-15:00, auditorium"), h: 10 });
       if (K.routeHearing?.state?.cur && c.weekday >= 1 && c.weekday <= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from >= 5 && (K.clock.day + k) - K.routeHearing.state.cur.from <= 12) out.push({ ic: "🚏", t: L("노선 공청회 14~17시, 둔산 시청", "Route hearing 14:00-17:00, Dunsan City Hall"), h: 14 });
       if (K.kioskClass && (c.weekday === 2 || c.weekday === 4) && k > 0 && K.kioskClass.state.n > 0 && K.kioskClass.state.grads < 5) out.push({ ic: "📲", t: L("복지관 키오스크 교실 14~17시, 월평", "Kiosk class 14:00-17:00, Wolpyeong"), h: 14 });
+      if (K.spinTile && c.weekday === 1) out.push({ ic: "☯️", t: L("타일 알바 15~18시", "Tile shift 15:00-18:00"), h: 15 });
       if (K.fleaMat && c.weekday === 2) out.push({ ic: "🪆", t: L("벼룩시장 봉사 15~18시", "Flea market 15:00-18:00"), h: 15 });
       if (K.soilCreek && c.weekday === 6) out.push({ ic: "🏜️", t: L("지반 모형 알바 13~16시", "Soil model shift 13:00-16:00"), h: 13 });
       if (K.lilyRipple && c.weekday === 1) out.push({ ic: "🐸", t: L("연못 봉사 10~13시", "Pond lilies 10:00-13:00"), h: 10 });

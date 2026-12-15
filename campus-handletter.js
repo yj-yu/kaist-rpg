@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    spintile: ["☯️", ["도안 거꾸로 들고 둘이 맞다 아니다 하던 거, 그 타일 깔리면 같이 밟으러 가자.", "Holding the design upside down and arguing whether it matched. Let's go walk on it once the tiles are laid."]],
     fleamat: ["🪆", ["자리 다 잡고 둘이 천 원짜리 인형 하나씩 산 거, 책상에 아직 있어.", "The thousand-won dolls we each bought after setting up. Mine's still on my desk."]],
     soilcreek: ["🏜️", ["원심기 돌 때 둘이 숨죽이고 보던 거, 그 웅웅 소리가 아직 들려.", "Holding our breath while the centrifuge spun. I can still hear that hum."]],
     lilyripple: ["🐸", ["연못가에서 개구리 소리 들으며 번호 달던 거, 여름에 꽃 피면 꼭 같이 가자.", "Tagging pots to the sound of frogs by the pond. We have to go back when they bloom."]],
