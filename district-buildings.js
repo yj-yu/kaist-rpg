@@ -538,7 +538,12 @@ window.KaistDistrictBuildings = function(K) {
       const l=offsets[j-1]*len,r=offsets[j]*len,dl=depths[j-1],dr=depths[j];
       if(Math.min(dl,dr)<.15)continue;
       const left=strip(j-1),right=strip(j);
-      for(let k=0;k<(bevel?3:2);k++)bucket.index.push(left+k,right+k,right+k+1,left+k,right+k+1,left+k+1);
+      for(let k=0;k<(bevel?3:2);k++){
+        const a=left+k,b=right+k;
+        bucket.index.push(a,b,b+1,a,b+1,a+1);
+        K.registerApronTriangle?.(bucket.pos,a,b,b+1);
+        K.registerApronTriangle?.(bucket.pos,a,b+1,a+1);
+      }
       // Close exposed sides at the ends and where a driveway interrupts the paving.
       for(const [u,d,open,start] of [[l,dl,j===1 || depths[j-2]<.15,left],[r,dr,j===4 || depths[j+1]<.15,right]]){
         if(!open)continue;

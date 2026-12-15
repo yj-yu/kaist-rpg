@@ -572,24 +572,44 @@
     const groups=new Map(), signs=[], treadCells=new Map();
     const treadCell=value=>Math.floor(value/12);
     const treadKey=(i,j)=>i*100000+j;
-    function registerTread(step) {
-      // Include every cell touched by the rotated step, including both sides of a cell boundary.
-      const rx=Math.abs(step.nz)*step.halfWidth+Math.abs(step.nx)*step.halfDepth+1e-6;
-      const rz=Math.abs(step.nx)*step.halfWidth+Math.abs(step.nz)*step.halfDepth+1e-6;
-      for(let i=treadCell(step.x-rx);i<=treadCell(step.x+rx);i++){
-        for(let j=treadCell(step.z-rz);j<=treadCell(step.z+rz);j++){
+    function registerSurface(step,x0,z0,x1,z1) {
+      for(let i=treadCell(x0-1e-6);i<=treadCell(x1+1e-6);i++){
+        for(let j=treadCell(z0-1e-6);j<=treadCell(z1+1e-6);j++){
           const key=treadKey(i,j);
           if(!treadCells.has(key))treadCells.set(key,[]);
           treadCells.get(key).push(step);
         }
       }
     }
+    function registerTread(step) {
+      const rx=Math.abs(step.nz)*step.halfWidth+Math.abs(step.nx)*step.halfDepth;
+      const rz=Math.abs(step.nx)*step.halfWidth+Math.abs(step.nz)*step.halfDepth;
+      registerSurface(step,step.x-rx,step.z-rz,step.x+rx,step.z+rz);
+    }
+    // Store only the local plane and inverse horizontal basis. Retaining
+    // the mesh arrays here would keep entire sector buffers alive.
+    K.registerApronTriangle=(pos,i,j,k)=>{
+      i*=3;j*=3;k*=3;
+      const x=pos[i],z=pos[i+2],top=pos[i+1];
+      const ax=pos[j]-x,az=pos[j+2]-z,bx=pos[k]-x,bz=pos[k+2]-z;
+      const det=ax*bz-az*bx;
+      if(Math.abs(det)<1e-9)return;
+      registerSurface({x,z,top,apron:true,ux:bz/det,uz:-bx/det,vx:-az/det,vz:ax/det,
+        ay:pos[j+1]-top,by:pos[k+1]-top},
+        x+Math.min(0,ax,bx),z+Math.min(0,az,bz),x+Math.max(0,ax,bx),z+Math.max(0,az,bz));
+    };
     const pavingAt=(x,z,previousGroundY)=>K.roadAt?.(x,z,previousGroundY)?.surfaceY ?? K.hAt(x,z);
     function walkHeightAt(x,z,previousGroundY) {
       let y=pavingAt(x,z,previousGroundY);
       const nearby=treadCells.get(treadKey(treadCell(x),treadCell(z)));
       if (nearby) for (const step of nearby) {
         const dx=x-step.x, dz=z-step.z;
+        if(step.apron){
+          const u=dx*step.ux+dz*step.uz,v=dx*step.vx+dz*step.vz;
+          if(u>=-1e-8 && v>=-1e-8 && u+v<=1+1e-8)
+            y=Math.max(y,step.top+step.ay*u+step.by*v);
+          continue;
+        }
         if (Math.abs(dx*step.nz-dz*step.nx)<=step.halfWidth+1e-6 &&
             Math.abs(dx*step.nx+dz*step.nz)<=step.halfDepth+1e-6) y=Math.max(y,step.top);
       }

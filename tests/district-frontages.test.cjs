@@ -75,6 +75,36 @@ test("Eoeun gym keeps the tall west windows above the covered walkway",()=>{
   assert(panes.every(([x,y,z,w,h])=>y-h/2>2 && y+h/2<7));
 });
 
+test("walk height follows the rendered apron across grid lines but leaves the driveway and higher paths alone",()=>{
+  const pen=new Proxy({}, {get:()=>()=>pen});
+  const env={window:{THREE:window.THREE},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
+  for(const file of ["campus-realism","district-buildings"]){
+    const src=fs.readFileSync(require.resolve("../"+file+".js"),"utf8");
+    vm.runInNewContext(src.replace("return {add,finish,display,apron};","return {apron,chunk};"),env);
+  }
+  for(const tier of ["low","mid","high"]){
+    const K={T:window.THREE,tier,hAt:(x,z)=>x*z*.004,
+      renderer:{capabilities:{getMaxAnisotropy:()=>1}}};
+    const {walkHeightAt}=env.window.KaistCampusFacades(K);
+    const api=env.window.KaistDistrictBuildings(K);
+    api.apron({osm:1,c:[12,1],elevation:{edge:0,apronDepths:[2,3,0,2,1]}},[[6,1],[16,1],[16,6],[6,6]]);
+    const m=api.chunk(12,1);
+    let checked=0;
+    for(let i=0;i<m.index.length;i+=3){
+      const ids=m.index.slice(i,i+3);
+      if(m.tile[ids[0]]!==24)continue;
+      const [x,y,z]=[0,1,2].map(k=>ids.reduce((sum,id)=>sum+m.pos[3*id+k]/3,0));
+      assert(Math.abs(walkHeightAt(x,z)-y)<1e-8);
+      checked++;
+    }
+    assert.equal(checked,tier==="low"?8:12);
+    assert.equal(walkHeightAt(11,-1),K.hAt(11,-1));
+    assert.equal(walkHeightAt(7,1.01),K.hAt(7,1.01));
+    K.roadAt=()=>({surfaceY:4});
+    assert.equal(walkHeightAt(7,0),4);
+  }
+});
+
 test("apron grates follow both triangles, continuous slabs share vertices and gaps stay open",()=>{
   const noop=()=>{},pen=new Proxy({createLinearGradient:()=>({addColorStop:noop})},
     {get:(obj,name)=>obj[name]||noop});
