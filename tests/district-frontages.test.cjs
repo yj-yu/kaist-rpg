@@ -529,6 +529,10 @@ test('both sides of a split housing entrance reserve masonry only at street leve
     if(front===4)p.push(p.shift());
     api.add({c:[5,3],osm:15,district:1,front,door:[4,0],style:'housing',mat:'brick',fl:3,n:''},p,[],0,0,9);
     const {pos,tile}=api.chunk(5,3),rows=[];
+    // The phone projects 28 mm at the stationary jamb. It must never
+    // overlap the clear width of the leaf, even across the closing edge.
+    const button=tile.flatMap((_,i)=>pos[3*i+2]===-.228?[pos[3*i]]:[]);
+    assert(button.length>0 && button.every(x=>x<4-.625 && x>4-.625-.11));
     for(let i=0;i<tile.length;i+=4){
       if(tile[i]!==api.skin.brickWindows || pos[i*3+2]!==0 || pos[i*3+5]!==0)continue;
       rows.push([pos[i*3],pos[i*3+3],pos[i*3+1],pos[i*3+7]]);

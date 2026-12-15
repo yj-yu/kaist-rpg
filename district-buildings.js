@@ -1359,6 +1359,31 @@ window.KaistDistrictBuildings = function(K) {
             trim(x-.055,x+.055,sill-.08,head,.01,.195,"#b9b6ac");
           trim(l-.11,r+.11,head,head+.105,.01,.205,"#dad6ca");
           face(l,r,sill+.015,sill+.15,.13,faces.plain,"#92938c");
+          if(K.tier==="high"){
+            // Estimated seals and weather strip. Retain the single lobby
+            // texture, but return the door leaf to its projecting frame.
+            for(const [a,b] of [[l,l+.039],[r-.039,r]])
+              trim(a,b,sill+.15,doorTop-.055,.08,.142,"#4a504e");
+            trim(l,r,doorTop-.055,doorTop,.08,.142,"#626965");
+            quad(bucket,at(l+.07,sill+.072,.215),at(r-.07,sill+.072,.215),
+              at(r-.07,sill+.098,.13),at(l+.07,sill+.098,.13),faces.plain,"#bcbeb9");
+            if(civic){
+              // Align the two leaves with the split in the transom.
+              trim(mapped-.027,mapped+.027,sill+.15,doorTop-.055,.08,.149,"#88918f");
+              for(const [a,b] of [[l+.04,mapped-.03],[mapped+.03,r-.04]])
+                face(a,b,sill+1.04,sill+1.087,.12,faces.plain,"#aabfc3");
+            }else if(style==="housing"){
+              // Recess a narrow entry phone into the stationary jamb,
+              // opposite the pull. All parts share the wall draw call.
+              const x=l-.055,y=sill+1.29;
+              trim(x-.045,x+.045,y-.128,y+.128,.195,.218,"#34393a");
+              face(x-.039,x+.039,y-.118,y+.117,.22,faces.plain,"#a6aaa7");
+              face(x-.032,x+.032,y+.042,y+.108,.223,faces.plain,"#242c30");
+              for(const dy of [-.003,.009,.021])
+                face(x-.025,x+.025,y+dy,y+dy+.005,.223,faces.plain,"#484847");
+              trim(x-.021,x+.021,y-.091,y-.049,.22,.228,"#596664");
+            }
+          }
           for(const u of (civic?[-.12,.12]:[.23])){
             const x=mapped+u;
             face(x-.036,x+.036,sill+.75,sill+1.36,.141,faces.plain,"#515454");
