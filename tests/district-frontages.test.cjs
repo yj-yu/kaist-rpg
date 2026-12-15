@@ -105,6 +105,28 @@ test("walk height follows the rendered apron across grid lines but leaves the dr
   }
 });
 
+test("paving follows raised paths, ignores a bridge and clears a corner between two measured depths",()=>{
+  const pen=new Proxy({}, {get:()=>()=>pen});
+  const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
+  const src=fs.readFileSync(require.resolve("../district-buildings.js"),"utf8");
+  vm.runInNewContext(src.replace("return {add,finish,display,apron};","return {apron,chunk};"),env);
+  const corner=(x,z)=>z< -1.5-Math.abs(x-12)*.25;
+  const api=env.window.KaistDistrictBuildings({T:window.THREE,tier:"high",hAt:()=>0,
+    roadAt:(x,z)=>z<-.35?{type:"footway",surfaceY:x<6?.15:4,bridge:x>=6}:null,
+    surveyedCarriageway:corner,renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
+  api.apron({osm:42,c:[20,0],elevation:{edge:0,apronDepths:[1,2,2,2,2]}},[[0,0],[40,0],[40,8],[0,8]]);
+  const m=api.chunk(20,0);
+  let lifted=false,nearCorner=false;
+  for(let i=0;i<m.tile.length;i++)if(m.tile[i]===24){
+    const [x,y,z]=m.pos.slice(3*i,3*i+3);
+    if(x<6 && z<-.35){assert(y>.15);lifted=true;}
+    if(x>=6)assert(y<=.085);
+    if(Math.abs(x-12)<.21)nearCorner=true;
+    assert(!corner(x,z));
+  }
+  assert(lifted && nearCorner);
+});
+
 test("apron grates follow both triangles, continuous slabs share vertices and gaps stay open",()=>{
   const noop=()=>{},pen=new Proxy({createLinearGradient:()=>({addColorStop:noop})},
     {get:(obj,name)=>obj[name]||noop});

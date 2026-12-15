@@ -499,18 +499,40 @@ window.KaistDistrictBuildings = function(K) {
     const tx=(x1-x)/len,tz=(z1-z)/len,bucket=chunk(...b.c);
     function at(u,d,lift) {
       const px=x+u*tx+d*tz,pz=z+u*tz-d*tx;
-      return [px,K.hAt(px,pz)+lift,pz];
+      const ground=K.hAt(px,pz);
+      if(lift<=.005)return [px,ground+lift,pz];
+      const road=K.roadAt?.(px,pz);
+      // Where an existing raised footway reaches the facade, dress its
+      // top instead of burying the finish (or lifting it onto a bridge).
+      const path=road?.type==="footway" && !road.bridge ? road.surfaceY : ground;
+      return [px,Math.max(ground+lift,path+.008),pz];
     }
-    const offsets=[.035,.25,.5,.75,.965];
-    const depths=offsets.map((t,i)=>{
-      const end=scan.apronDepths[i]||0;
+    const stations=[.035,.25,.5,.75,.965];
+    const inRoad=(t,d)=>K.surveyedCarriageway(x+t*len*tx+d*tz,z+t*len*tz-d*tx);
+    function limit(t,end){
       if(end<=0 || !K.surveyedCarriageway)return end;
-      for(let d=0;d<end+.25;d+=.25){
-        const [px,,pz]=at(t*len,Math.min(d,end),0);
-        if(K.surveyedCarriageway(px,pz))return Math.max(0,d-.25);
-      }
+      for(let d=0;d<end+.25;d+=.25)
+        if(inRoad(t,Math.min(d,end)))return Math.max(0,d-.25);
       return end;
-    });
+    }
+    const offsets=[],depths=[];
+    // A corner can project between two survey stations. Only split the
+    // interval where the chord would run into the mapped carriageway.
+    for(let j=0;j<stations.length;j++){
+      const t=stations[j],d=limit(t,scan.apronDepths[j]||0);
+      if(j && K.surveyedCarriageway && d>=.15 && depths.at(-1)>=.15){
+        const start=stations[j-1],depth=depths.at(-1),n=Math.ceil((t-start)*len/.4);
+        for(let i=1;i<n;i++){
+          const u=start+(t-start)*i/n,end=depth+(d-depth)*i/n;
+          if(inRoad(u,end)){
+            offsets.push(u);
+            depths.push(limit(u,end));
+          }
+        }
+      }
+      offsets.push(t);
+      depths.push(d);
+    }
     // Neighbouring panels share positions, UVs and normals. Keep vertical
     // skirting separate so it cannot round over the walking surface.
     // Keep the surveyed boundary. A stable phase per frontage breaks up
@@ -527,7 +549,20 @@ window.KaistDistrictBuildings = function(K) {
       if(strips[j]!==undefined)return strips[j];
       const index=bucket.pos.length/3,u=offsets[j]*len,d=depths[j],inner=Math.min(.62,d*.65);
       point(bucket,at(u,.02,.085),[phase+u/2,.01],"#89847e",faces.apronSlabs);
-      point(bucket,at(u,inner,.08),[phase+u/2,inner/2],"#dfdcd4",faces.apronSlabs);
+      let junction=at(u,inner,.08);
+      // On narrow aprons finish the transition at the start of the raised
+      // walkway. Do not change the diagonal used by grates on wider slabs.
+      if(d<=1.7 && K.roadAt){
+        for(let v=.12;v<inner;v+=.06){
+          const p=at(u,v,.08);
+          if(p[1]>K.hAt(p[0],p[2])+.081){
+            junction=p;
+            break;
+          }
+        }
+      }
+      const setback=(junction[0]-x)*tz-(junction[2]-z)*tx;
+      point(bucket,junction,[phase+u/2,setback/2],"#dfdcd4",faces.apronSlabs);
       const edge=edgeTints[(seed>>>j*2)&3];
       if(bevel)point(bucket,at(u,shoulder[j],.071),[phase+u/2,shoulder[j]/2],edge,faces.apronSlabs);
       point(bucket,at(u,d,.065),[phase+u/2,d/2],bevel?"#bab6ae":edge,faces.apronSlabs);
@@ -545,7 +580,7 @@ window.KaistDistrictBuildings = function(K) {
         K.registerApronTriangle?.(bucket.pos,a,b+1,a+1);
       }
       // Close exposed sides at the ends and where a driveway interrupts the paving.
-      for(const [u,d,open,start] of [[l,dl,j===1 || depths[j-2]<.15,left],[r,dr,j===4 || depths[j+1]<.15,right]]){
+      for(const [u,d,open,start] of [[l,dl,j===1 || depths[j-2]<.15,left],[r,dr,j===offsets.length-1 || depths[j+1]<.15,right]]){
         if(!open)continue;
         if(!bevel){
           quad(bucket,at(u,.02,.005),at(u,d,.005),at(u,d,.065),at(u,.02,.085),skin.stone,"#97988f");
@@ -570,8 +605,9 @@ window.KaistDistrictBuildings = function(K) {
         }
         bucket.index.push(n,n+2,n+1,n+1,n+2,n+3);
       }else quad(bucket,at(l,dl,.065),at(r,dr,.065),at(r,dr,.005),at(l,dl,.005),skin.stone,"#97988f");
-      if(j===2 && Math.min(dl,dr)>1.7 && r-l>1.4){
-        const mid=(l+r)/2,dist=Math.min(dl,dr)-.28;
+      const mid=.375*len;
+      if(mid-l>.29 && r-mid>.29 && Math.min(dl,dr)>1.7 && len*.25>1.4){
+        const dist=Math.min(dl,dr)-.28;
         // Estimated grate position. Clip to the same diagonal as the
         // apron triangles so an uneven DEM cannot bury or float the frame.
         const signed=([u,d])=>d-.62-(shoulder[j]-.62)*(u-l)/(r-l);
