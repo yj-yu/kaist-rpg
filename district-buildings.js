@@ -1419,17 +1419,35 @@ window.KaistDistrictBuildings = function(K) {
         // The rendered footpath extends past its roadAt centreline
         // lookup at some mapped door nodes. Carry the paving lift
         // across that small gap, not the absolute uphill elevation.
+        let paving=0;
         if(joined && K.roadAt){
           const approach=sill-K.hAt(door[0]+nx,door[2]+nz);
           const terrain=mat.map(([x,,z])=>K.hAt(x,z));
-          const lift=Math.max(0,...[approach,...mat.map(([x,,z],i)=>K.roadAt(x,z)?.surfaceY-terrain[i])]
+          paving=Math.max(0,...[approach,...mat.map(([x,,z],i)=>K.roadAt(x,z)?.surfaceY-terrain[i])]
             .filter(h=>h>=.06 && h<=.151));
-          if(lift)mat.forEach((p,i)=>{p[1]=Math.max(p[1],terrain[i]+lift);});
+          if(paving)mat.forEach((p,i)=>{p[1]=Math.max(p[1],terrain[i]+paving);});
         }
         for(const p of mat)p[1]+=.012;
         // Keep the border in the atlas on every tier. The four thin
         // vertical sides would cost eight extra triangles per entrance.
-        quad(bucket,...mat,faces.entryMat,"#f4f1e8");
+        // A broad sloping path can cross a terrain diagonal under the
+        // mat. Split only these entries on the path's existing triangles.
+        // Allow for the road material's slope bias at grazing angles.
+        let split=false;
+        const heights=mat.map(p=>p[1]);
+        if(paving && K.drapeGround && Math.max(...heights)-Math.min(...heights)>.07){
+          K.drapeGround(mat.map(([x,,z])=>[x,z]),poly=>{
+            const start=bucket.tile.length;
+            for(const [x,z] of poly){
+              const u=((x-a[0])*tx+(z-a[1])*tz-ml)/(mr-ml);
+              const v=((x-a[0])*nx+(z-a[1])*nz-.235)/(matDepth-.235);
+              point(bucket,[x,K.hAt(x,z)+paving+.028,z],[u,v],"#f4f1e8",faces.entryMat);
+            }
+            for(let i=2;i<poly.length;i++)bucket.index.push(start,start+i,start+i-1);
+            split=true;
+          });
+        }
+        if(!split)quad(bucket,...mat,faces.entryMat,"#f4f1e8");
         if(joined){
           // Estimated aluminium reveals, kick plates and a roofed transom.
           // Use the existing terrain sill, never the uphill floor height.
