@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["stageCheck", ["stageCheck"], () => true, ["노천극장 버스킹 음향 점검 알바를 했어", "I worked sound checks for busking at the outdoor theater"], ["\"추운데 공연은 무슨, 따뜻하게 입어\"", "\"Concerts in this cold? Bundle up\""]],
     ["winterCamp", ["winterCamp"], () => true, ["노은 지역아동센터 겨울 교실 선생님 모으는 봉사를 했어", "I helped line up winter class teachers at the Noeun kids' center"], ["\"너 어릴 때 방학 숙제 생각난다\"", "\"Reminds me of your vacation homework days\""]],
     ["wireBond", ["wireBond"], () => true, ["나노종합기술원에서 칩에 금선 붙이는 알바를 했어", "I worked bonding gold wires onto chips at the NanoFab"], ["\"금이면 좀 떼어 오지\"", "\"Gold? Bring a bit home\""]],
     ["fairBooths", ["fairBooths"], () => true, ["중앙시장 연말 나눔 장터 준비 봉사를 했어", "I helped plan the Central Market year-end charity fair"], ["\"시장 가면 붕어빵 사 먹고 와라\"", "\"Grab some fish-shaped buns while you're at the market\""]],
