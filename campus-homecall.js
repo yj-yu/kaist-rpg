@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["parkDeck", ["parkDeck"], () => true, ["동네 쉼터 공원에 평상 놓는 봉사를 했어", "I laid wooden platforms at a neighborhood rest park"], ["\"허리 조심하고, 무거운 건 둘이 들어\"", "\"Mind your back, lift the heavy ones together\""]],
     ["scooterCourse", ["scooterCourse"], () => true, ["동네 아이들 킥보드 교실 코스 그리는 봉사를 했어", "I chalked a scooter course for a kids' class"], ["\"헬멧은 꼭 씌웠지?\"", "\"Helmets on everyone, right?\""]],
     ["gardenRope", ["gardenRope"], () => true, ["학교 정원에 화단 울타리 치는 알바를 했어", "I roped off flower beds in a campus garden"], ["\"우리 텃밭도 좀 둘러 줘\"", "\"Come rope off our vegetable patch too\""]],
     ["playMat", ["playMat"], () => true, ["아파트 놀이터에 매트 까는 봉사를 했어", "I laid playground mats at an apartment complex"], ["\"너 어릴 때 놀이터 생각난다\"", "\"Reminds me of you at the playground as a kid\""]],

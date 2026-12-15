@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    parkdeck: ["🏞️", ["평상 다 놓고 어르신들 옆에 끼어 앉아 귤 얻어먹은 거, 그게 제일 좋았어.", "Squeezing in beside the elders on the platform we just laid and getting handed tangerines. Best part."]],
     scootercourse: ["🛴", ["분필 들고 쭈그려 앉아 코스 그리다 둘 다 무릎 하얘진 거, 아이들이 더 웃었지.", "Crouching with chalk until both our knees went white. The kids laughed harder than we did."]],
     gardenrope: ["🏵️", ["로프 끝 잡고 둘이 화단 한 바퀴 돌던 거, 꽃 피면 그 앞에서 사진 찍자.", "Walking the rope around the beds together. Let's take a photo there once the flowers bloom."]],
     playmat: ["🛝", ["매트 다 깔고 둘이 미끄럼틀 한 번씩 탄 거, 어른 둘이 제일 신났지.", "Taking a turn on the slide after the mats were down. The two grown-ups had the most fun."]],

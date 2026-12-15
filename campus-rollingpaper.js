@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    parkdeck: ["모두에게 앉을 자리와 지나갈 틈을 같이 챙기는 사람.", "You make room for everyone to sit and still leave a way through."],
     scootercourse: ["꺾일 때마다 곧은 길을 먼저 내어 주는 사람.", "You always leave a straight stretch before the turns."],
     gardenrope: ["끝까지 이어서 꼭 처음으로 돌아오는 사람.", "You see things through and always come back around."],
     playmat: ["저마다 맞는 자리를 이어 주는 사람.", "You link everyone up in the spot that fits them."],
