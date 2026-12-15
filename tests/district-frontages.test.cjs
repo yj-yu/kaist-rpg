@@ -911,19 +911,42 @@ test('the glass leaf at the Nongdae bicycle shop reaches the metal shoe below th
   }
 });
 
+test('N12 lintels follow each photographed row without crossing the entry or annex',()=>{
+  const source=fs.readFileSync(require.resolve('../district-photos.js'),'utf8');
+  const env={window:{}};
+  vm.runInNewContext(source.replace('  const specs=[','  window.law=law; const specs=['),env);
+  for(const detail of [false,true]){
+    const panels=[];
+    env.window.law({width:80,detail,panel:(...args)=>panels.push(args)});
+    const heads=panels.filter(p=>p[4]===.305);
+    assert.equal(heads.length,detail?23:0);
+    for(const [l,r,b,t,,uv,back] of heads){
+      assert(back===.12 && (r<29 || l>42));
+      assert(Math.abs((b+t)/2-24*(1-(uv[1]+1)/353))<1e-7);
+      assert(Math.abs(l*10-uv[0])<1e-7 && Math.abs(r*10-uv[2])<1e-7);
+      if(l>20)assert(b>10);
+    }
+  }
+});
+
 test('school glazing stays behind the original wall with both reveals and a projecting sill',()=>{
   const source=fs.readFileSync(require.resolve('../district-photos.js'),'utf8');
   const env={window:{}};
   vm.runInNewContext(source.replace('  const specs=[','  window.school=school; const specs=['),env);
   for(const primary of [true,false]){
     const count=primary?22:26,panels=[],faces=[];
-    env.window.school({width:count*4,height:14.4,at:(...p)=>p,grade:()=>0,
+    env.window.school({width:count*4,height:14.4,detail:true,at:(...p)=>p,grade:()=>0,
       panel:(...args)=>panels.push(args),quad:(p,uv)=>faces.push({p,uv})},primary);
     const glass=panels.filter(([,,,,d])=>d===(primary ? .109 : .087));
     assert.equal(glass.length,4*count);
     for(const [l,r,sill,head,d,uv] of glass){
       assert(l<r && head>sill && sill>0 && head<14.4);
       assert(uv[0]<uv[2] && uv[1]<uv[3]);
+      const rails=panels.filter(p=>p[6]===d && p[0]===l && p[1]===r && p[2]>sill && p[3]<head);
+      assert.equal(rails.length,1);
+      const [,,y0,y1,,src]=rails[0];
+      assert(Math.abs((head-(y0+y1)/2)/(head-sill)-(src[1]-uv[1])/(uv[3]-uv[1]))<1e-7);
+      assert(src[0]===uv[0] && src[2]===uv[2]);
       const edges=faces.filter(({p})=>p[0][2]===d && p[0][1]===sill && (p[0][0]===l || p[0][0]===r));
       assert.equal(edges.filter(({p})=>p[1][2]===.22 && p[2][1]===head).length,2);
       assert(edges.some(({p})=>p[1][0]===r && p[2][2]>.22));

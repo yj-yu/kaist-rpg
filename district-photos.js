@@ -48,7 +48,7 @@
       panel(1.5,w-1.5,bottom,bottom+.09,.142,[3,432,380,435],.035);
     }
   }
-  function law({panel,width:w}){
+  function law({panel,width:w,detail}){
     const x=u=>u*w/800;
     panel(0,w,0,24,.12,[1,0,799,353]);
     // The perpendicular wing hides the last two ground-floor bays in the photograph.
@@ -62,6 +62,22 @@
     panel(x(292),x(428),24,29.2,.18,[680,283,796,349],-2.4);
     panel(x(704),x(787),6.2,10.6,.16,[713,153,786,211]);
     panel(x(713),x(786),21.8,24,.16,[105,9,178,30]);
+    if(detail){
+      // Bright lintel centrelines from the 800-wide law sheet. Follow
+      // the slight drift across bays. Skip obscured rows at the entry
+      // and right wing. Projection and section thickness are inferred.
+      const bays=[
+        [12,84,58,118,179,239],[106,178,57,117,179,239],
+        [201,273,57,117,179],[431,500,57,117,178],
+        [525,595,57,117,178],[620,689,56,116,177],[715,781,57,116,177]
+      ];
+      for(const [l,r,...rows] of bays){
+        for(const v of rows){
+          const y=24*(353-v)/353;
+          panel(x(l),x(r),y-.063,y+.063,.305,[l,v-1,r,v+1],.12);
+        }
+      }
+    }
     for(const u of [290,335,379,420])panel(x(u),x(u+9),9.8,24,.55,[335,12,344,201],.11);
     // N12 vertical fins frame three recessed glass columns. Row positions
     // come from the rectified photo. Shelf projection is an estimate.
@@ -95,7 +111,7 @@
       panel(u,u+.38,0,24,.4,[94,12,101,250],.12);
     }
   }
-  function school({panel,quad,at,grade,width:w,height:h},primary){
+  function school({panel,quad,at,grade,width:w,height:h,detail},primary){
     const bays=primary?22:26,unit=w/bays,mid=w/2;
     const samples=primary?[[46,4,96,42],[257,4,304,42],[419,4,465,42],[675,4,727,42]]:
       [[246,15,305,59],[491,15,552,59],[554,15,614,59],[679,15,739,59]];
@@ -134,6 +150,21 @@
           quad([at(left,level,recess),at(right,level,recess),at(right,level,depth),at(left,level,depth)],
             [l,py+offset,r,py+1+offset]);
         panel(left,right,sill-.054,sill,.293,[l,s+offset,r,s+offset+1]);
+        if(detail){
+          // Keep the horizontal sash registered with the selected photo
+          // fragment, including its alternate row. Only its depth is inferred.
+          const rail=primary ? (k===0?21:22) : 31;
+          const y=top-storey*(rail-y0)/(y1-y0);
+          panel(left,right,y-.038,y+.038,recess+.046,
+            [l,rail+offset,r,rail+offset+1],recess);
+          // Return just the exposed sill projection to the brickwork.
+          const lip=(u,z)=>at(u,sill-.054,z);
+          quad([lip(left,front),lip(right,front),lip(right,.293),lip(left,.293)],
+            [l,s+offset,r,s+offset+1]);
+          for(const [u,px] of [[left,l],[right,r-1]])
+            quad([lip(u,front),lip(u,.293),at(u,sill,.293),at(u,sill,front)],
+              [px,s+offset,px+1,s+offset+1]);
+        }
       }
       if(i%2===0)panel(a,a+.24,0,h,.37,primary?[199,16,204,45]:[298,7,303,60],.2);
     }
@@ -307,7 +338,7 @@
           const [x,y,z]=at(u,0,d);
           return K.hAt(x,z)-y;
         };
-        draw({panel,quad,at,grade,width,height});
+        draw({panel,quad,at,grade,width,height,detail:K.tier==="high"});
       }
       wall(B.p[i],B.p[j],paint);
       if(name==="office"){
