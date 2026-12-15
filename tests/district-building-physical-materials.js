@@ -60,16 +60,16 @@ module.exports=async({browser,base})=>{
   assert.equal(high.materials.length,1);assert.equal(low.materials.length,1);
   assert(high.materials[0].standard&&!high.materials[0].lambert,high);
   assert(low.materials[0].lambert&&!low.materials[0].standard,low);
-  assert.equal(high.materials[0].key,"district-facade-surfaces-v2-high");
-  assert.equal(low.materials[0].key,"district-facade-surfaces-v2-low");
+  assert.equal(high.materials[0].key,"district-facade-surfaces-v3-high");
+  assert.equal(low.materials[0].key,"district-facade-surfaces-v3-low");
   assert.deepEqual(high.materials[0].profile,{
     brick:[.92,0],stone:[.82,0],stucco:[.87,0],coatedMetal:[.48,.34],
     aluminumFrame:[.43,.28],garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0],
-    relief:{brick:.42,stone:.28,stucco:.10,metal:.055,timber:.16},
+    apronSlabs:[.84,0],relief:{brick:.42,stone:.28,stucco:.10,metal:.055,timber:.16,apronSlabs:.24},
     glazingWeather:{edge:.11,foot:.07,storefront:.025,max:.18,roughnessGain:.70},
     facadeWeather:{ground:.12,runoff:.045,max:.20,roughnessGain:.45}
   });
-  for(const tile of [17,22,26,36,40,41,43,52,53])
+  for(const tile of [17,22,24,25,26,36,40,41,43,52,53])
     assert(high.tiles.includes(tile),JSON.stringify({tile,tiles:high.tiles}));
   // The real grate bars (tile 27) sit above the printed drain only on high.
   assert(high.tiles.includes(27) && !low.tiles.includes(27));

@@ -244,11 +244,11 @@ window.KaistDistrictBuildings = function(K) {
   material.userData.districtSurfaceProfile={
     brick:[.92,0],stone:[.82,0],stucco:[.87,0],coatedMetal:[.48,.34],
     aluminumFrame:[.43,.28],garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0],
-    relief:{brick:.42,stone:.28,stucco:.10,metal:.055,timber:.16},
+    apronSlabs:[.84,0],relief:{brick:.42,stone:.28,stucco:.10,metal:.055,timber:.16,apronSlabs:.24},
     glazingWeather:{edge:.11,foot:.07,storefront:.025,max:.18,roughnessGain:.70},
     facadeWeather:{ground:.12,runoff:.045,max:.20,roughnessGain:.45}
   };
-  material.customProgramCacheKey=()=>"district-facade-surfaces-v2-"+K.tier;
+  material.customProgramCacheKey=()=>"district-facade-surfaces-v3-"+K.tier;
   material.onBeforeRender=()=>{shopNight.value=1-Math.min(1,K.sun.intensity/.78);};
   material.onBeforeCompile=s=>{
     K.districtGlazing?.(s);
@@ -288,7 +288,7 @@ window.KaistDistrictBuildings = function(K) {
         (tile>=32. && tile<40. && tile!=36.) || tile>=44.;
       if(!glazed)streetWall=0.;
       // Negative modes select the procedural street atlas, not shop interiors.
-      if(tileId==24.)streetMode=-1.;
+      if(tileId==24.){streetMode=-1.;baseRoughness=.84;surfaceRelief=.24;}
       if(tileId==25.)streetMode=-2.;
       photoSeed=(tileId==38.||tileId==39.)?tileId:0.;
       if(tile>=32. && detailLoaded>.5){
@@ -332,6 +332,7 @@ window.KaistDistrictBuildings = function(K) {
         float foot=1.-smoothstep(.01,.19,st.y);
         ink*=1.-shade*(1.-.61*shopNight)-foot*.17;
       }
+      float pavingWear=0.;
       if(streetMode<-.5){
         // Keep stone IDs continuous across the atlas repeat. Each row is
         // 0.5 m deep and alternates by half a metre in the running bond.
@@ -358,6 +359,21 @@ window.KaistDistrictBuildings = function(K) {
           vec2 side=fract(uv);
           float lip=inset.x<inset.y*.5 ? side.x : side.y;
           float gap=min(inset.x,inset.y*.5);
+          ${K.tier==="high"?`
+          // Estimated aggregate on 1 x 0.5 m slabs. Hash continuous
+          // frontage coordinates so adjacent atlas repeats do not share
+          // speckles. Fade out as cells approach pixel size.
+          vec2 metres=streetUv*2.;
+          float footprint=max(fw.x,.5*fw.y);
+          float nearGrain=1.-smoothstep(.005,.021,footprint);
+          vec3 seed=fract(floor(metres.xyx*71.)*vec3(.1031,.11369,.13787));
+          seed+=dot(seed,seed.yzx+31.32);
+          float grit=fract((seed.x+seed.y)*seed.z)-.5;
+          float stain=sin(metres.x*11.+tone*8.)*sin(metres.y*13.+metres.x*4.);
+          float dirt=soil*smoothstep(-.48,.64,stain+grit*nearGrain);
+          ink*=1.+grit*nearGrain*.21+fade*(.037*stain-.16*dirt);
+          pavingWear=fade*(.065*dirt+.046*tone-.074*smoothstep(.07,.2,gap));
+          `:""}
           float bevel=smoothstep(.003,.008,gap)*(1.-smoothstep(.008,.022,gap));
           ink*=1.+bevel*(lip<.5?.12:-.13)*(1.-smoothstep(.012,.056,max(fw.x,fw.y*.5)));
         }else{
@@ -418,7 +434,7 @@ window.KaistDistrictBuildings = function(K) {
           return normalize(abs(determinant)*surfNorm-slope);
         }`);
       s.fragmentShader=s.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
-        roughnessFactor=min(1.,mix(baseRoughness,.21+.70*paneWeather,paneMask)+.45*facadeWeather);`);
+        roughnessFactor=min(1.,mix(baseRoughness,.21+.70*paneWeather,paneMask)+.45*facadeWeather+pavingWear);`);
       s.fragmentShader=s.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
         metalnessFactor=mix(baseMetalness,0.,paneMask);`);
       s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
