@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    mealrun: ["⏲️", ["보온 가방 메고 골목 뛰어다닌 거, 다리는 아팠어도 뿌듯했어.", "Running the street with those insulated bags hurt my legs but felt so good."]],
     potbot: ["🌼", ["로봇이 삑 하고 멈출 때마다 둘이 같이 한숨 쉰 거, 웃겼어.", "Us both sighing every time the robot beeped and stopped was hilarious."]],
     tteokends: ["🥮", ["경로당 할머니가 너한테만 떡 하나 더 쥐여 주신 거, 다 봤다.", "I saw Grandma slip you an extra rice cake."]],
     heavyswap: ["💪", ["상자 옮기다 둘이 동시에 \"아이고\" 한 거, 생각만 해도 웃겨.", "Us both groaning at the same time while moving boxes still cracks me up."]],
