@@ -1266,6 +1266,12 @@
       if(x+w>size-2){x=2;y+=h+4;}
       if(y+h>size-2){flush();reset();}
       if(s.colors.paper!==null){pen.fillStyle=s.colors.paper || "#253538";pen.fillRect(x,y,w,h);}
+      // Estimated depth cue on selected raised letters. Keep the relief
+      // within the existing six-pixel gutter and leave printed copy flat.
+      if(high && s.colors.reliefInk && s.colors.paper===null){
+        pen.fillStyle=s.colors.reliefInk;
+        pen.fillText(s.text,x+7,y+h/2+2);
+      }
       pen.fillStyle=s.colors.ink || "#f9f8ed";pen.fillText(s.text,x+6,y+h/2);
       const scale=Math.min(s.maxWidth/w,s.h/h), half=w*scale/2, b=s.y-h*scale/2,t=s.y+h*scale/2;
       const [nx,nz]=s.normal;

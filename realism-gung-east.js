@@ -272,10 +272,11 @@
 
   // ---------- 2회차: 사진 대조용 도구 ----------
   // 왼쪽 비율 a..b 구간(길에서 볼 때)의 가로 간판 띠. y는 띠 아래 끝, h 높이, out 벽에서 나온 정도.
-  function band(e, a, b, y, h, words, paper, ink, out = .14, d = .14, textScale = .72) {
+  function band(e, a, b, y, h, words, paper, ink, out = .14, d = .14, textScale = .72, reliefInk) {
     const u0 = V(e, b), u1 = V(e, a), w = u1 - u0;
     if (paper) block(e, (u0 + u1) / 2, y, out, w, h, d, paper);
-    if (words) text(e, words, (u0 + u1) / 2, y + h / 2, w * .9, h * textScale, ink, null, out + .012);
+    if (words) e.sign(words, (u0 + u1) / 2, y + h / 2, w * .9, h * textScale,
+      {ink,paper:null,reliefInk},out+.012);
   }
   // 세로 글자(한 자씩 위에서 아래로). 판 없이 글자만, 또는 paper 바탕 판.
   function vtext(e, words, u, y0, y1, w, ink, paper = null, out = .2, d = .12) {
@@ -1778,8 +1779,8 @@
       storefront(e,0,V(e,.605),G,{name:'삼천리자전거',paper:'#e8e4eb',ink:'#33323a',fh:1.07,ts:.54,door:'l',
         room:{kind:'bicycle',back:'#bcb9b1',floor:'#88857e',ceil:'#c6c4bf',side:'#a39d94'}});
       for(const f of [.13,.475,.605,.81,.989])block(e,V(e,f),0,.16,.22,G,.22,stone,'stone');
-      band(e,.132,.602,3.07,1.03,'플라워디자인학원',panel,'#f3f3ea',.31,.34,.67);
-      band(e,.613,.995,6.35,1.12,'플라워디자인학원','#385758','#f2f1ec',.27,.29,.68);
+      band(e,.132,.602,3.07,1.03,'플라워디자인학원',panel,'#f3f3ea',.31,.34,.67,'#253837');
+      band(e,.613,.995,6.35,1.12,'플라워디자인학원','#385758','#f2f1ec',.27,.29,.68,'#223638');
       const peak=P(.37,6.49,.24);
       c.face([P(.61,G,.24),P(.13,G,.24),peak],'#72989c','glass');
       // Follow both rakes of the observed gable. The frame section
@@ -1828,6 +1829,9 @@
       }
       // Project the shop sign over the glass with a narrow shadow line.
       e.quad(V(e,.602),V(e,.132),3.02,3.07,.332,'#393b39','metal');
+      // Fold the estimated lower trim back to the housing.
+      c.face([P(.602,3.02,.332),P(.132,3.02,.332),
+        P(.132,3.07,.255),P(.602,3.07,.255)],'#666963','metal');
       for(const f of [.132,.602]){
         const x=V(e,f);
         e.quad(x-.018,x+.018,3.07,4.1,.345,'#77776e','metal');
@@ -2000,12 +2004,14 @@
       const edgeL=V(e,.995),edgeR=V(e,.005);
       e.quad(edgeL,edgeR,5.914,5.98,.504,'#354d70','metal');
       e.quad(edgeL,edgeR,5.952,5.98,.508,'#a4b2bf','metal');
+      e.c.face([e.at(edgeL,5.98,.508),e.at(edgeR,5.98,.508),
+        e.at(edgeR,5.98,.48),e.at(edgeL,5.98,.48)],'#939eaa','metal');
       for(const u of [edgeL,edgeR-.039]){
         e.quad(u,u+.039,3.66,5.914,.504,'#374867','metal');
         e.quad(u,u+.012,3.66,5.914,.508,'#879eb4','metal');
       }
       for(const f of [.16,.665])block(e,V(e,f),3.67,.51,.039,2.29,.04,'#303a53','metal');
-      band(e,.16,.665,4.12,1.69,'천 마 문 화 사',null,'#d9bc57',.53,.12,.96);
+      band(e,.16,.665,4.12,1.69,'천 마 문 화 사',null,'#d9bc57',.53,.12,.96,'#384870');
       band(e,.175,.315,3.72,.32,'주문배달',null,white,.53);
       // The contact line is indicated with small strokes, no phone numbers.
       for(let j=0;j<20;j++){

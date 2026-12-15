@@ -312,12 +312,14 @@ test('sign sheets cluster nearby shops and restore the range for the next camera
 });
 
 test('high sign sheets follow the current sample count and retain the single-sample cutout',()=>{
+  const ink=[];
   const document={createElement:()=>({getContext:()=>({
-    measureText:()=>({width:80}),fillText(){},fillRect(){}
+    measureText:()=>({width:80}),fillText(t,x,y){ink.push([this.fillStyle,x,y]);},fillRect(){}
   })})};
   const spec={style:'stone',custom:true,detail(c){
     c.face([[-1,0,0],[1,0,0],[1,3,0],[-1,3,0]],'#eee','paint');
-    c.sign('정직한커피',0,2,0,1.12,.22,{paper:null});
+    c.sign('정직한커피',0,2,0,1.12,.22,{paper:null,ink:'#393432',reliefInk:'#907f70'});
+    c.sign('Roastery Cafe',0,1.8,0,.73,.078,{paper:null,ink:'#393432'});
   }};
   const window={THREE:T,KAIST_REALISM:{test:{'osm:1':spec}}};
   vm.runInNewContext(fs.readFileSync(require.resolve('../campus-realism.js'),'utf8'),{window,document});
@@ -325,6 +327,8 @@ test('high sign sheets follow the current sample count and retain the single-sam
     tier:'high',signMaterial:params=>new T.MeshStandardMaterial(params),hAt:()=>0,onFrame:()=>{}});
   sector.add({osm:1,c:[0,0],h:5,fl:1},[[-3,-3],[3,-3],[3,3],[-3,3]],0,[]);
   const sheet=sector.finish().find(m=>m.name==='campus-signs');
+  assert.deepEqual(ink,[['#907f70',9,32],['#393432',8,30],['#393432',104,30]]);
+  assert.equal(sheet.geometry.index.count,12);
   const shader={uniforms:{},fragmentShader:T.ShaderLib.standard.fragmentShader};
   sheet.material.onBeforeCompile(shader);
   assert.match(shader.fragmentShader,/if \(signCoverage\) gl_FragColor.a = inkCoverage/);

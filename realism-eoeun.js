@@ -1913,15 +1913,18 @@
         }
         e.quad(...span(0,8.1),4.185,4.22,.315,'#92897f','metal');
         ledge(e,...span(0,8.14),4.22,.11,.42,'#ada89f',true);
-        e.sign('정직한커피',U(5.36),3.65,1.12,.22,{paper:null,ink:'#393432'},.33);
+        e.sign('정직한커피',U(5.36),3.65,1.12,.22,{paper:null,ink:'#393432',reliefInk:'#907f70'},.33);
         e.sign('Roastery Cafe',U(5.48),3.46,.73,.078,{paper:null,ink:'#393432'},.33);
         // Simple estimated dog outline beside the lettering.
         const outline=[[0,.13],[.05,.18],[.04,.23],[.1,.2],[.15,.14],[.28,.14],[.33,.21],
           [.31,.12],[.3,0],[.26,0],[.24,.065],[.15,.065],[.14,0],[.1,0],[.09,.105],[0,.13]];
         for(let i=1;i<outline.length;i++){
           const [x,y]=outline[i-1],[a,b]=outline[i],k=.009/Math.hypot(a-x,b-y);
-          const mark=(u,h,t)=>P(6.01+u+t*k*(b-y),3.54+h-t*k*(a-x),.335);
+          const mark=(u,h,t,d=.335)=>P(6.01+u+t*k*(b-y),3.54+h-t*k*(a-x),d);
           e.c.face([mark(x,y,-1),mark(a,b,-1),mark(a,b,1),mark(x,y,1)],'#574d41','paint');
+          // Return the thin outline to the fascia at oblique angles.
+          for(const t of [-1,1])e.c.face([mark(x,y,t),mark(a,b,t),
+            mark(a,b,t,.31),mark(x,y,t,.31)],'#453c36','metal');
         }
         // Estimated thin drip edge under the white fascia, leaving the
         // lettering and open side drive at their recorded locations.
