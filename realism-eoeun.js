@@ -1107,6 +1107,8 @@
         // 현관 캐노피: 짙은 갈색 반원 지붕, 기둥 넷
         {
           const u0 = 17.2, u1 = 25.6, dep = 7.5, y = 4.3, r = 2.9, seg = 18;
+          // The 4 m satellite peak falls inside the photographed arcade.
+          c.coveredEntry?.(F.at(u0,0,0),F.at(u1,0,0),F.at(u0,0,dep));
           const arch = (i,d,dy=0) => F.at(u0+(u1-u0)*(1-Math.cos(i*Math.PI/seg))/2,
             y+r*Math.sin(i*Math.PI/seg)+dy,d);
           for(let i=0;i<seg;i++){
@@ -1114,7 +1116,27 @@
             c.face([arch(i,dep,-.38),arch(i,0,-.38),arch(i+1,0,-.38),arch(i+1,dep,-.38)],'#766358','paint');
             c.face([arch(i,dep,-.38),arch(i+1,dep,-.38),arch(i+1,dep),arch(i,dep)],'#413630','panel');
           }
-          for (const u of [u0+.4, u1-.4]) for (const o of [dep-.4, 1.2]) F.box(u, 0, o+.25, .5, y-.45, .5, '#e3ded4', 'stone');
+          // Estimated spring beams under the arch. Extend the end posts
+          // to their bearing plates instead of leaving daylight above them.
+          for(const side of [-1,1]){
+            const edge=side<0?u0:u1,u=edge-side*.4;
+            F.box(edge-side*.28,y-.52,dep,.68,.54,dep,'#55463f','metal');
+            for(const o of [dep-.4,1.2]){
+              F.box(u,0,o+.25,.5,y-.64,.5,'#e3ded4','stone');
+              F.box(u,y-.64,o+.31,.62,.12,.62,'#9b9285','stone');
+              F.box(u,0,o+.29,.58,.29,.58,'#948b83','stone');
+            }
+          }
+          // Pair of inferred sliding doors in the second lobby bay.
+          const centre=18+1.75*1.5;
+          for(const u of [centre-.875,centre,centre+.875])
+            F.box(u,.05,-.26,.065,2.62,.14,'#777d7a','metal');
+          F.box(centre,2.67,-.23,1.82,.14,.17,'#b3b7af','metal');
+          for(const side of [-1,1]){
+            const u=centre+side*.436;
+            F.box(u,.06,-.25,.8,.16,.15,'#7e8482','metal');
+            F.box(u,1.03,-.28,.8,.056,.02,'#c4cec8','paint');
+          }
           F.box((u0+u1)/2, -.1, 3.2, u1-u0-1, .25, 3.2, '#b9b2a6', 'stone');
         }
         // 나머지 변: 본관(높이 TOWER)과 날개(높이 WING)

@@ -316,7 +316,9 @@
       if (K.waterAt(x,z) !== null || surveyed(x, z) || K.roadAt(x, z) || K.buildingAt(x, z)) continue;
       const k = key(x, z);
       if (!blocks.has(k)) blocks.set(k, []);
-      blocks.get(k).push(clearApproach(p));
+      const inferred=clearApproach(p);
+      if(K.coveredEntries?.some(inside=>inside(inferred[0],inferred[1])))continue;
+      blocks.get(k).push(inferred);
     }
     const limit = K.tier === "low" ? 2 : K.tier === "mid" ? 4 : Infinity;
     const records = [];

@@ -713,6 +713,18 @@
       };
       const ctx={
         elevation:b.elevation,
+        // Project two perpendicular edges of an entrance roof into the
+        // planting pass. The covered floor remains walkable.
+        coveredEntry(origin,end,outer) {
+          const [x,,z]=world(...origin),[u,,v]=world(...end),[a,,b]=world(...outer);
+          const dx=u-x,dz=v-z,px=a-x,pz=b-z;
+          const width2=dx*dx+dz*dz,depth2=px*px+pz*pz;
+          if(!width2||!depth2)return;
+          (K.coveredEntries??=[]).push((cx,cz)=>{
+            const along=(cx-x)*dx+(cz-z)*dz,across=(cx-x)*px+(cz-z)*pz;
+            return along>=0 && along<=width2 && across>=0 && across<=depth2;
+          });
+        },
         shopGlass(points) {
           if (K.tier==="low") return;
           const group=groups.get(key);

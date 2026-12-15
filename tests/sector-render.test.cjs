@@ -4,6 +4,23 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const T=require("../three.min.js");
 
+test("the Yuseong entrance roof excludes only the crown peak over the lobby approach",()=>{
+  const window={THREE:T};
+  for(const file of ["realism-district-kit","realism-eoeun","campus-realism","content/ground/canopy"])
+    vm.runInNewContext(fs.readFileSync(require.resolve("../"+file+".js"),"utf8"),{window});
+  const k={scene:new T.Scene(),renderer:{shadowMap:{enabled:false}},tier:"high",hAt:()=>0,onFrame:()=>{}};
+  const b=require("../content/districts/map.json").b.find(b=>b.osm===481320999);
+  const sector=window.KaistCampusFacades(k);
+  sector.add(b,b.p,0,[]);
+  assert.equal(k.coveredEntries.length,1);
+  const [inside]=k.coveredEntries;
+  const blocked=window.KaistCanopy.filter(([x,z])=>inside(x,z));
+  assert.equal(blocked.length,1);
+  assert.deepEqual(Array.from(blocked[0]),[-424,864,4,6]);
+  assert(!inside(-430,867));
+  assert(!inside(-399,908));
+});
+
 test("street glass class only tints the surveyed upper facade in either winding",()=>{
   const spec={style:"stone",front:"N",custom:true,detail(c){
     c.face([[-5,0,0],[5,0,0],[5,7,0],[-5,7,0]],"#eee","paint");
