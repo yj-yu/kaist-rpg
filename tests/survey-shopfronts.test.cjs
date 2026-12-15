@@ -434,6 +434,9 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
     return {panes,faces};
   }
   const print=inspect("99e0ecdc-239d-46f2-9a00-85344c6da5b3");
+  const stairGlass=print.faces.filter(f=>f.tint==='#54758b');
+  assert.deepEqual(stairGlass.map(f=>[f.points[0][1],f.points[2][1]]),[[.14,2.18],[2.24,2.706]]);
+  assert(!print.faces.some(f=>f.tint==='#d8d6cf' && f.points[0][1]===2.5));
   const door=print.panes.find(p=>p[0][1]===.12 && p[2][1]===2.7);
   assert(door);
   const sheets=print.panes.filter(p=>p[0][1]===.8 && p[2][1]===2.54);
@@ -473,6 +476,12 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
   assert.equal(stock.faces.filter(f=>f.tint==="#d8ad6e").length,15);
   assert(stock.panes.some(p=>p[0][1]===.14&&p[2][1]===2.18));
   const bike=inspect(1531059559);
+  const landing=bike.faces.find(f=>f.tint==='#887f74').points;
+  assert(landing.every(p=>Math.abs(p[1]-9*.18)<1e-8));
+  assert(Math.abs(Math.hypot(landing[0][0]-landing[3][0],landing[0][2]-landing[3][2])-.05)<1e-8);
+  const beads=bike.faces.filter(f=>f.tint==='#a9aaa4');
+  assert.equal(beads.length,4);
+  assert(beads.every(f=>f.points.every(p=>p[1]<=4.86 || p[1]>=4.935)));
   const slats=bike.faces.filter(f=>f.tint==="#97948c");
   assert.equal(slats.length,6);
   assert(slats.every(f=>f.points.every(p=>p[1]>=2.56 && p[1]<=3.04)));

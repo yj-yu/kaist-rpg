@@ -1754,6 +1754,16 @@
       for(const j of [0,8])
         c.face([rail(j,-.026,0),rail(j,.026,0),rail(j,.026,.06),rail(j,-.026,.06)],'#706861','metal');
       e.quad(V(e,.605),L,0,G,-2.3,'#343333','paint');
+      // Finish the last 5 cm behind the ninth tread. The landing wall,
+      // dado and recessed fixture are inferred within the measured flight.
+      const landing=(u,d)=>e.at(flight+u,1.62,d);
+      c.face([landing(-.495,-2.25),landing(.495,-2.25),
+        landing(.495,-2.3),landing(-.495,-2.3)],'#887f74','stone');
+      e.quad(flight-.5,flight+.5,1.62,2.34,-2.29,'#74695f','stone');
+      e.quad(flight-.5,flight+.5,2.34,G,-2.29,'#aba18f','paint');
+      block(e,flight,2.33,-2.26,1,.04,.032,'#5d554e','metal');
+      block(e,flight,2.8,-2.22,.43,.115,.075,'#6b6356','metal');
+      e.quad(flight-.185,flight+.185,2.82,2.893,-2.217,'#f5e4be','paint');
       storefront(e,0,V(e,.605),G,{name:'삼천리자전거',paper:'#e8e4eb',ink:'#33323a',fh:1.07,ts:.54,door:'l',
         room:{kind:'bicycle',back:'#bcb9b1',floor:'#88857e',ceil:'#c6c4bf',side:'#a39d94'}});
       for(const f of [.13,.475,.605,.81,.989])block(e,V(e,f),0,.16,.22,G,.22,stone,'stone');
@@ -1784,6 +1794,18 @@
       }
       const half=.24*(6.49-4.935)/rise;
       band(e,.37-half,.37+half,4.86,.075,'','#45494b',null,.3,.06);
+      // Two short segments of each rake meet the transom rather than
+      // crossing it. The pale aluminium bead follows the existing glass
+      // triangle, with a dark inner return against the pane.
+      for(const side of [-1,1]){
+        const bead=(y,inset,d)=>P(.37+side*(.24*(6.49-y)/rise-inset/e.len),y,d);
+        for(const [lo,hi] of [[G+.057,4.86],[4.935,6.35]]){
+          const edge=(u,d,v,z,col)=>c.face([bead(lo,u,d),bead(hi,u,d),
+            bead(hi,v,z),bead(lo,v,z)],col,'metal');
+          edge(.073,.297,.113,.297,'#a9aaa4');
+          edge(.113,.297,.113,.241,'#424949');
+        }
+      }
       e.quad(V(e,.37+half),V(e,.37-half),4.914,4.935,.303,'#a6aba5','metal');
       e.quad(V(e,.61),V(e,.13),G,G+.057,.306,'#666768','metal');
       // Estimated sloping cap over both gable edges. Close the top
@@ -1940,7 +1962,7 @@
     glass:'#567d82',upper:{sill:.08,win:2.01,pier:.94,pane:1.55,sash:'single'},
     // The printed panels and paired leaves below already model the whole
     // shop. Keep a solid backing instead of a second glazed restaurant.
-    streets:{E:{entry:[.75,.96],tenants:false}},
+    streets:{E:{tenants:false}},
     extra({E:{E:e}}){
       // CUyTZJzbbFmmqVU_zGCX_Q, sparse street tree beside the entrance.
       kit.streetTree(e,e.len-7.89,2.11,7.82,2.08,.22,false);
@@ -2118,7 +2140,18 @@
       // Register last, after all dependent trim has sampled the same paving.
       if(e.c.walkFace)e.c.walkFace(rampTop,'#979088','stone');
       else e.c.face(rampTop,'#979088','stone');
-      band(e,.75,.865,.14,2.04,'','#929898',null,.055,.03);
+      // CUyTZJzbbFmmqVU_zGCX_Q: the second observed colour run
+      // covers this entrance. Keep the opaque leaf and orange stripe.
+      // The generic double-door rail previously cut across the toplight.
+      const entryRun=e.c.elevation?.stores?.find(([l,r])=>l<=75 && r>=95);
+      const entryTint=entryRun?.[2]||'#54758b';
+      band(e,.75,.865,.14,2.04,'','#929898',null,.055,.055);
+      e.quad(V(e,.95),V(e,.865),.14,2.18,.043,entryTint,'glass');
+      // Estimated recessed rubber seals, sill and aluminium kick plate.
+      for(const u of [V(e,.95)+.028,V(e,.865)-.044])
+        e.quad(u,u+.016,.182,2.18,.059,'#343e40','metal');
+      block(e,V(e,.9075),.18,.082,e.len*.085-.056,.106,.04,'#646c6c','metal');
+      block(e,V(e,.85),.085,.136,e.len*.2,.046,.136,'#a49f98','stone');
       band(e,.76,.95,1.21,.09,'','#bd6337',null,.1);
       // Estimated brushed frames around the opaque entry panel and
       // its glazed neighbour. Keep the existing safety band in front.
@@ -2134,7 +2167,7 @@
       // The separate right-hand stair entry has its own toplight.
       // The narrow cap and meeting rail are estimated within the same bay.
       const a0=V(e,.95),a1=V(e,.75);
-      e.quad(a0,a1,2.24,2.706,.063,'#657779','glass');
+      e.quad(a0,a1,2.24,2.706,.063,entryTint,'glass');
       e.quad(a0,a1,2.204,2.264,.103,'#444d4f','metal');
       e.quad(a0,a1,2.25,2.271,.105,'#c2bcae','metal');
       for(const f of [.75,.865,.95]){
