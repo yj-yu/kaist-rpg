@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    dominobox: ["🎴", ["상자 다 맞추고 그 도미노로 한 판 한 거, 네가 졌지만 재밌었어.", "After we sorted the box we played a round with those dominoes. You lost, but it was fun."]],
     wafflebite: ["🧇", ["매운 칸 먹고 둘이 물 한 통 다 비운 거, 아직도 웃겨.", "We both downed a whole bottle of water after that spicy square. Still makes me laugh."]],
     untangle: ["🕸️", ["케이블 다 풀리고 초록불 켜질 때, 둘이 하이파이브한 거 기억나.", "Remember the high five when the cables came loose and the lights went green?"]],
     spinshelf: ["🍑", ["시장 아주머니가 쥐여 준 복숭아, 둘이 나눠 먹은 거 기억나?", "Remember splitting that peach the market lady gave us?"]],
