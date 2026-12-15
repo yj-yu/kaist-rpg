@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    snowlink: ["누구도 혼자 고립되지 않게 길을 이어 주는 사람.", "You make sure nobody gets cut off."],
     sampletray: ["작은 것부터 꼼꼼히 맞춰 가는 사람.", "You get the small details right first."],
     bookstack: ["엉킨 것도 몇 수 앞을 보고 차근차근 푸는 사람.", "You untangle messes by thinking a few moves ahead."],
     piecut: ["누구도 서운하지 않게 딱 맞게 나눠 주는 사람.", "You share things so exactly that nobody feels shortchanged."],
