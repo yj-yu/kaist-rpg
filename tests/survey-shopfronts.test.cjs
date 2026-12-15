@@ -158,6 +158,23 @@ test("Pruned street trees follow the local pavement and keep stable silhouettes"
   assert(Math.max(...points.map(p=>p[1]))<6.5);
 });
 
+test("Eoeun 5 uses the upper board scan without repainting the coffee sign",()=>{
+  const b=city.b.find(b=>b.osm===492168258),spec=window.KAIST_REALISM.eoeun["osm:"+b.osm];
+  const noop=()=>{},boards=[],rails=[];
+  spec.detail({...spec,elevation:b.elevation,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+    groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
+    sign:noop,display:noop,shopGlass:noop,glazing:noop,
+    face(p,tint){
+      if(tint==="#453f42")rails.push(p);
+      if(p[0][1]===3.14 || p[0][1]===4.41)boards.push([p[0][1],tint]);
+    }});
+  assert(boards.some(([h,c])=>h===4.41 && c===b.elevation.fasciaScan[1][0][2]));
+  assert(boards.some(([h,c])=>h===3.14 && c==="#71459c"));
+  assert.equal(rails.length,6);
+  for(const [a,,,d] of rails)
+    assert(Math.abs(Math.hypot(d[0]-a[0],d[2]-a[2])-(a[1]===10.35?.07:.19))<1e-6);
+});
+
 test("Eoeun 16 pairs both sliding frames with four equal panes on each floor",()=>{
   const b=city.b.find(b=>b.osm===484476105),spec=window.KAIST_REALISM.eoeun["osm:"+b.osm];
   const noop=()=>{},panes=[];

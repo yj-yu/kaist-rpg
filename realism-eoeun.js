@@ -1553,10 +1553,19 @@
         const {e,U,span}=frontOf(c,front);
         const label=(word,x,y,w,h,ink,d)=>e.sign(word,U(x),y,w,h,{paper:null,ink},d);
         e.box(U(2.32),3.14,.28,4.78,1.02,.31,'#71459c','paint');
-        ledge(e,0,e.len,4.16,.096,.41,'#573378');
+        ledge(e,0,e.len,4.16,.096,.41,'#573378',true);
+        // Estimated head shadow and lower folded lip. Preserve both
+        // tenant labels and follow the measured 4.64 m corner frontage.
+        e.quad(...span(0,4.64),4.077,4.16,.284,'#55346e','metal');
+        e.quad(...span(0,4.64),3.14,3.185,.286,'#4b2b64','metal');
+        e.quad(...span(0,4.64),3.185,3.207,.288,'#ae91c1','metal');
         label('theVenti',1.79,3.65,2.63,.56,'#fff9fd',.3);
         label('COFFEE',3.72,3.61,1.03,.3,'#fff9fd',.3);
-        e.box(U(2.32),4.41,.16,3.09,2.68,.19,'#69646a','paint');
+        // The 35% scan crosses the lower part of the upper sign. Keep
+        // the hand-read purple shop fascia below it and the logo in front.
+        const scan=c.elevation?.fasciaScan;
+        const board=scan?.[0]===35 && scan[1]?.length===1 ? scan[1][0][2] : '#69646a';
+        e.box(U(2.32),4.41,.16,3.09,2.68,.19,board,'paint');
         // Edge strips around the upper panel stand proud of the backing
         // without touching the projected logo or sign on the lower floor.
         for(const u of [.786,3.854])
@@ -1582,7 +1591,16 @@
             label(word,u,y,.86,.27,'#955079',.104);
           }
         }
-        for(const h of [8.55,9.45,10.35,11.25,12.15,13.05])e.quad(...span(.66,3.98),h,h+.061,.07,'#554649','metal');
+        // Give the rails a return to the glass. Bridge only the window
+        // opening, leaving the painted spandrels and club lettering clear.
+        for(const h of [8.55,9.45,10.35,11.25,12.15,13.05]){
+          const edge=(u,y,d)=>e.at(U(u),y,d);
+          e.quad(...span(.66,3.98),h,h+.061,.07,'#554649','metal');
+          const back=h===10.35?0:-.12;
+          for(const y of [h,h+.061])
+            c.face([edge(.68,y,.07),edge(3.96,y,.07),edge(3.96,y,back),edge(.68,y,back)],
+              y===h?'#453f42':'#a89fa3','metal');
+        }
         for(let j=0;j<4;j++){
           const u=1.29+j*.69;
           e.quad(...span(u-.294,u+.294),1.33,2.23,.02,j%2?'#a3a3ca':'#9cb1cb','paint');
@@ -1623,6 +1641,12 @@
           const x=a<1 ? b : a;
           e.box(U(x),.02,.089,.069,3.12,.16,'#563166','metal');
           ledge(e,...span(a,b),.04,.19,.073,'#514456');
+          // Folded cladding on either side of the menu display. The
+          // joint heights and the shadow at the foot are inferred.
+          for(const y of [.33,1.25,2.29]){
+            e.quad(...span(a+.035,b-.035),y,y+.018,.009,'#583971','metal');
+            e.quad(...span(a+.035,b-.035),y+.018,y+.027,.01,'#ad84cf','metal');
+          }
         }
         // Folded soffit and recessed kick plates under the corner
         // display. End the panels inside the existing purple jambs.
