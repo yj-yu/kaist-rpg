@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    raillight: ["구석에 있는 것까지 빛을 비춰 주는 사람.", "You shine a light even on what sits in the corner."],
     firelane: ["가장 좁은 고비를 먼저 보는 사람.", "You spot the tightest squeeze before anyone else."],
     jointstage: ["서로 어울리는 사람들을 한데 모으는 사람.", "You bring together people who fit."],
     trailsplit: ["한 사람에게 몰리지 않게 일을 고르게 나누는 사람.", "You spread the work so no one gets buried."],
