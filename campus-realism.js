@@ -376,8 +376,13 @@
       \n` + s.fragmentShader;
       if (mat.isMeshStandardMaterial) {
         s.fragmentShader = s.fragmentShader.replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
-          if (finish > 3.5 && finish < 4.5) roughnessFactor = .31;
+          if (finish > 5.5) roughnessFactor = .48;
+          else if (finish > 3.5 && finish < 4.5) roughnessFactor = .31;
           else if (finish > 2.5) roughnessFactor = .57;`);
+        // Mixed painted and exposed metal on street hardware. Keep it in
+        // the opaque shell, separate from the glass probe and sheet ribs.
+        s.fragmentShader=s.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
+          if (finish > 5.5) metalnessFactor = .22;`);
       }
       s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
         float wallRelief=0.;
@@ -426,7 +431,7 @@
             diffuseColor.rgb*=1.-amount*(finish<2.5?.32:.43)
               +max(bevel.x,bevel.y)*.10*(1.-smoothstep(.035,.25,max(aa.x,aa.y)));
           }
-        } else if (finish > 4.5) {
+        } else if (finish > 4.5 && finish < 5.5) {
           float angle=metres.x*81.;
           diffuseColor.rgb *= 1.+.085*cos(angle)*(1.-smoothstep(.3,2.8,fwidth(angle)));
         }`);
@@ -706,7 +711,9 @@
       const draw=(pts,c,finish)=>{
         const rgb=color(c);
         const glazed=c===spec.glass || (rgb.g>rgb.r*1.23 && rgb.b>rgb.r*1.22 && rgb.r<.39);
-        const kind=finishes[finish] ?? (c===spec.glass ? 4 :
+        // District metal has an explicit finish even when its blue-grey
+        // paint would otherwise match the fallback glazing heuristic.
+        const kind=b.district!=null && finish==="metal" ? 6 : finishes[finish] ?? (c===spec.glass ? 4 :
           c===spec.wall ? (finishes[spec.finish] ?? formats[spec.style]?.[3] ?? 0) :
           c===spec.roof || c===spec.trim ? 0 : glazed ? 4 : 0);
         face(shell,pts.map(v=>world(...v)),c,kind);

@@ -21,6 +21,28 @@ test("the Yuseong entrance roof excludes only the crown peak over the lobby appr
   assert(!inside(-399,908));
 });
 
+test("district metal stays opaque even in the exact tint of neighbouring glass",()=>{
+  const spec={style:"stone",front:"N",custom:true,glass:"#486371",detail(c){
+    for(const [i,finish] of ["metal","glass","corrugated","paint"].entries())
+      c.face([[i,0,0],[i+1,0,0],[i+1,1,0],[i,1,0]],"#486371",finish);
+  }};
+  const window={THREE:T,KAIST_REALISM:{test:{"osm:1":spec}}};
+  vm.runInNewContext(fs.readFileSync(require.resolve("../campus-realism.js"),"utf8"),
+    {window,document:{createElement:()=>({getContext:()=>({})})}});
+  for(const district of [0,1]){
+    const sector=window.KaistCampusFacades({scene:new T.Scene(),renderer:{shadowMap:{enabled:false}},
+      tier:"high",hAt:()=>0,onFrame:()=>{}});
+    const p=[[0,0],[10,0],[10,8],[0,8]];
+    sector.add({osm:1,p,c:[5,4],h:7,fl:2,district},p,0,[]);
+    const mesh=sector.finish().find(m=>m.name.startsWith("campus-walls"));
+    assert.deepEqual(Array.from(mesh.geometry.attributes.surfaceKind.array),[6,4,5,0].flatMap(k=>[k,k,k,k]));
+    const shader={...T.ShaderLib.standard,uniforms:{}};
+    mesh.material.onBeforeCompile(shader);
+    assert.match(shader.fragmentShader,/finish > 5\.5\) metalnessFactor = \.22/);
+    assert.match(shader.fragmentShader,/finish > 4\.5 && finish < 5\.5/);
+  }
+});
+
 test("street glass class only tints the surveyed upper facade in either winding",()=>{
   const spec={style:"stone",front:"N",custom:true,detail(c){
     c.face([[-5,0,0],[5,0,0],[5,7,0],[-5,7,0]],"#eee","paint");
