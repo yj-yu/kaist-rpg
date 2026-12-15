@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["waffleBite", ["waffleBite"], () => true, ["동네 나눔터에서 꼬마들이랑 와플 놀이를 했어", "I played a waffle game with kids at a neighborhood center"], ["\"너 어릴 때도 지면 울었는데\"", "\"You used to cry when you lost, too\""]],
     ["untangle", ["untangle"], () => true, ["기숙사 통신실 케이블 정리 알바를 했어", "I untangled the cables in a dorm network room"], ["\"집 공유기 선도 좀 봐 줘\"", "\"Come look at our router cables too\""]],
     ["spinShelf", ["spinShelf"], () => true, ["중앙시장 나눔 장터에서 진열 봉사를 했어", "I set up displays at the Central Market sharing stall"], ["\"시장 가면 과일 좀 사 와\"", "\"Grab some fruit while you're at the market\""]],
     ["ringLock", ["ringLock"], () => true, ["기숙사 분실물 사물함 고리 자물쇠를 풀었어", "I opened an old ring puzzle lock on the dorm lost-and-found"], ["\"할아버지가 그런 거 잘 푸셨는데\"", "\"Your grandpa used to be great at those\""]],

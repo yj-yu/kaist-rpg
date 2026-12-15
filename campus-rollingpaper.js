@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    wafflebite: ["져 주는 척하다가도 끝까지 따져 보는 사람.", "You play along, but you always think it through to the end."],
     untangle: ["엉킨 것도 한 발 물러서서 보면 풀어내는 사람.", "You step back from a tangle and see how it comes apart."],
     spinshelf: ["뒤죽박죽도 차례차례 제자리를 찾아 주는 사람.", "You put every jumble back in order, one turn at a time."],
     ringlock: ["엉킨 문제도 거꾸로 차근차근 풀어내는 사람.", "You untangle problems by working backward, step by step."],
