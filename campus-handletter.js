@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    toyturn: ["🎠", ["퍼즐 맞추는데 옆에서 꼬마가 훈수 둬서 둘이 쩔쩔맸던 거, 결국 꼬마 말이 맞았지.", "A little kid coached us through a puzzle while we fumbled. In the end, the kid was right."]],
     pebblepath: ["⚪", ["자갈 다 깔고 각자 다른 색 길로 걸어서 끝에서 만나기 했던 거, 왜 그렇게 웃겼는지 모르겠어.", "After the pebbles, we each took a different color path and met at the end. No idea why that was so funny."]],
     petvan: ["🦮", ["행사 끝나고 그 고슴도치 입양 갔다는 문자 받았을 때, 둘이 승합차 안에서 소리 질렀던 거 기억나.", "Remember yelling in the van when we got the text that the hedgehog found a home?"]],
     targetnum: ["🔟", ["진행하다 말고 둘이 계산 붙어서 휴게실 사람들이 다 구경했던 거, 결국 무승부였지.", "We started racing each other mid-demo and the whole lounge gathered to watch. It ended in a tie."]],
