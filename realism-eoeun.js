@@ -424,7 +424,7 @@
     for (const u of [u0, u1]) c.face([e.at(u,0,0), e.at(u,0,-d), e.at(u,top,-d), e.at(u,top,0)], frame, 'paint');
     c.face([e.at(u0,top,0), e.at(u0,top,-d), e.at(u1,top,-d), e.at(u1,top,0)], '#55595a', 'paint');
     const bays = Math.max(1, Math.round(w/2.2)), bw = w/bays;
-    const door = Math.min(bays-1, s.doorBay ?? 0);
+    const door = s.displayOnly ? -1 : Math.min(bays-1, s.doorBay ?? 0);
     // Keep a continuous interior across panes. This is generic shop artwork,
     // not an observation of the tenant's inventory.
     if (s.text) c.display?.([
@@ -447,7 +447,7 @@
         e.box(handle,.77,-d+.14,.038,.59,.045,'#c4c6c1','metal');
         for (const y of [.8,1.28]) e.box(handle,y,-d+.11,.035,.04,.23,frame,'paint');
         if (bw>1.35) e.box(m+.55,0,-d+.06,.045,2.16,.09,frame,'paint');
-      } else if ((j + (s.seed||0)) % 2 === 1) {
+      } else if (!s.displayOnly && (j + (s.seed||0)) % 2 === 1) {
         const paper = pick(['#f2e6c9','#f6d34a','#e86a4f','#ffffff','#9fd0e6'], (s.seed||0)+j);
         e.quad(m-.29,m+.29,1.25,2.02,-d+.035,paper,'paint');
         e.quad(m-.25,m+.25,1.54,1.95,-d+.042,film,'paint');
@@ -461,9 +461,16 @@
     const l=u0+door*bw+.04,r=l+bw-.08;
     const landing=(a,b)=>c.face([floor(a,-d,.041),floor(b,-d,.041),
       floor(b,.004,.026),floor(a,.004,.026)],'#89857b','stone');
-    landing(u0,l);
-    landing(r,u1);
-    if(r>l){
+    if(s.displayOnly){
+      // Continuous sill behind a fixed menu window, instead of a door
+      // threshold and a pull protruding between the cards.
+      landing(u0,u1);
+      c.face([floor(u0,-d,.3),floor(u1,-d,.3),floor(u1,.063,.266),floor(u0,.063,.266)],'#817781','metal');
+    }else{
+      landing(u0,l);
+      landing(r,u1);
+    }
+    if(!s.displayOnly && r>l){
       e.quad(l,r,.037,.128,-d+.07,'#656564','metal');
       e.quad(l,r,.128,.148,-d+.071,'#bcb7aa','metal');
       c.face([floor(l,-d,.041),floor(r,-d,.041),floor(r,.004,.026),floor(l,.004,.026)],'#aca79e','metal');
@@ -947,7 +954,7 @@
       if (q.b - q.a < .3) return;
       e.quad(last, q.a, 0, g.gh, 0, gw, fin);
       const [k, , , t, bg, fg, aw, sh] = q.it;
-      if (k === 's') shop(e, q.a, q.b, g.gh, { wall: gw, fin, sign: bg ?? false, ink: fg, text: t, fixed: true, seed: i + o.seed, awning: aw, signH: sh ?? 1.15, doorBay: i % 2, glass: '#7f8f8b' });
+      if (k === 's') shop(e, q.a, q.b, g.gh, { wall: gw, fin, sign: bg ?? false, ink: fg, text: t, fixed: true, seed: i + o.seed, awning: aw, signH: sh ?? 1.15, doorBay: i % 2, displayOnly:fs.displayOnly, glass: '#7f8f8b' });
       else if (k === 'd') entrance(e, q.a, q.b, g.gh, gw, fin);
       else if (k === 'l') {
         wallSpan(e, q.a, q.b, 0, g.gh, [{ u: (q.a+q.b)/2, w: q.b-q.a-.3, sill: .02, head: g.gh-.5 }], gw, fin);
@@ -1565,7 +1572,9 @@
     const side={t:'rib',w:[[.53,6.22]],s:.15,h:.81,pane:1.2};
     handAt(492168258,{az:97,seed:5686,f:4,gh:4.26,st:3.02,par:.39,wall:'#c6ccd1',
       faces:[
-        {e:front,g:[['s',.86,3.78,'theVenti',false,null,null,1.15]],gw:purple,
+        // Four observed cards span the corner. Infer a fixed display
+        // here and keep the two adjoining entrance layouts unchanged.
+        {e:front,displayOnly:true,g:[['s',.86,3.78,'theVenti',false,null,null,1.15]],gw:purple,
           up:{t:'rib',w:[[.68,3.96]],s:.04,h:.96,pane:1.14}},
         {e:[-309.6,783.9,-313.2,778.3],up:side,gw:'#9161b1',
           g:[['s',.1,4.93,'theVenti',purple,'#f7edff',null,1.05],['d',5.08,6.47]]},
@@ -1678,6 +1687,11 @@
         e.quad(...span(.91,3.73),.12,.264,.063,'#45374a','metal');
         e.quad(...span(.91,3.73),.242,.266,.067,'#998695','metal');
         for(const u of [1.64,2.32,3]){
+          // Bridge the menu frame to the recessed glazing. Metal depth
+          // is inferred, and stops short of the existing glass plane.
+          for(const x of [u-.012,u+.012])
+            c.face([e.at(U(x),.268,.066),e.at(U(x),1.06,.066),
+              e.at(U(x),1.06,-.334),e.at(U(x),.3,-.334)],'#473d47','metal');
           e.quad(...span(u-.012,u+.012),.12,1.06,.066,'#392842','metal');
           e.quad(...span(u+.012,u+.026),.268,1.06,.067,'#735581','metal');
         }

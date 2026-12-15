@@ -160,17 +160,26 @@ test("Pruned street trees follow the local pavement and keep stable silhouettes"
 
 test("Eoeun 5 uses the upper board scan without repainting the coffee sign",()=>{
   const b=city.b.find(b=>b.osm===492168258),spec=window.KAIST_REALISM.eoeun["osm:"+b.osm];
-  const noop=()=>{},boards=[],rails=[];
+  const noop=()=>{},boards=[],rails=[],returns=[],pulls=[],sills=[];
   spec.detail({...spec,elevation:b.elevation,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
     groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
     sign:noop,display:noop,shopGlass:noop,glazing:noop,
     face(p,tint){
       if(tint==="#453f42")rails.push(p);
+      if(tint==="#473d47")returns.push(p);
+      if(tint==="#817781")sills.push(p);
+      if(tint==="#c4c6c1" && p[0][1]===.77)pulls.push(p);
       if(p[0][1]===3.14 || p[0][1]===4.41)boards.push([p[0][1],tint]);
     }});
   assert(boards.some(([h,c])=>h===4.41 && c===b.elevation.fasciaScan[1][0][2]));
   assert(boards.some(([h,c])=>h===3.14 && c==="#71459c"));
   assert.equal(rails.length,6);
+  assert.equal(returns.length,6);
+  assert.equal(sills.length,1);
+  assert(Math.abs(Math.hypot(sills[0][0][0]-sills[0][1][0],sills[0][0][2]-sills[0][1][2])-2.92)<1e-6);
+  assert(pulls.length>0);
+  for(const [[x,,z]] of pulls)
+    assert(Math.abs((x+310.2)*4.6+(z-788.5)*.6)>.35*4.64,"pull behind menu");
   for(const [a,,,d] of rails)
     assert(Math.abs(Math.hypot(d[0]-a[0],d[2]-a[2])-(a[1]===10.35?.07:.19))<1e-6);
 });
