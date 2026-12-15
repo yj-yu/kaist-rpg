@@ -1,6 +1,7 @@
 /* 대전 골목과 가게 앞 살림살이(koreaworld sidewalk-boards, alley-pots, roof-life 방식).
    - 입간판: 상가정보 가게(타일 data.s) 앞 보도에 A자 입간판(가게 넷 중 하나 꼴, 차도에 걸리면 뺀다).
    - 골목 화분: 단독, 다세대 주택이 좁은 길(주거, 기타 도로)에 붙은 벽 앞에 고무 화분, 스티로폼 상자 무더기.
+     고품질 스티로폼 텃밭은 흰 윗테, 안쪽 흙, 개별 줄기와 잎 군집으로 나눈다.
    - 옥상 살림: 평지붕 단독, 다세대 주택 옥상에 빨래 건조대와 장독대(장독 3~6개).
      고품질에서는 건조대의 네 지지점과 발, 빨래집게, 화분 및 장독의 윗테와 뚜껑 손잡이를 더한다.
    - 골목 주차: 폭 5 m 넘는 주거 도로 한쪽에 줄지어 선 차(교차로, 건물 앞 입구 자리는 비운다).
@@ -145,7 +146,26 @@
             const y = hAt(x, z), q = hash(x, z, 45);
             if (q < .3) { // 스티로폼 상자 텃밭
               out.set(0xeeeeea); out.box(x, z, e.ux, e.uz, .32, .22, y, .28, 0x6a5a40);
-              out.set(PLANT[k % PLANT.length]); out.box(x, z, e.ux, e.uz, .26, .16, y + .28, .18, PLANT[(k + 1) % PLANT.length]);
+              if (highDetail) {
+                const vx = -e.uz, vz = e.ux;
+                // 네 개의 흰 테와 안쪽 흙을 분리해 꽉 찬 흰 상자로 보이지 않게 한다.
+                out.set(0xf3f3ee);
+                for (const side of [-1, 1]) {
+                  out.box(x + vx * .2 * side, z + vz * .2 * side, e.ux, e.uz, .32, .035, y + .27, .07);
+                  out.box(x + e.ux * .285 * side, z + e.uz * .285 * side, vx, vz, .145, .035, y + .27, .07);
+                }
+                out.set(0x5c4930); out.box(x, z, e.ux, e.uz, .27, .16, y + .282, .025, 0x5c4930);
+                // 한 덩어리 녹색 블록 대신 세 포기의 줄기와 팔각 잎 군집을 둔다.
+                for (let j = -1; j <= 1; j++) {
+                  const px = x + e.ux * j * .17 + vx * (j ? .035 : -.025);
+                  const pz = z + e.uz * j * .17 + vz * (j ? .035 : -.025);
+                  const ph = .13 + .035 * (j + 1), col = PLANT[(k + j + PLANT.length) % PLANT.length];
+                  out.set(0x456c32); out.box(px, pz, e.ux, e.uz, .018, .018, y + .3, ph);
+                  out.set(col); out.jar(px, pz, y + .3 + ph * .72, .075 + .012 * (j + 1), .16 + .025 * (1 - Math.abs(j)), PLANT[(k + j + 2 + PLANT.length) % PLANT.length]);
+                }
+              } else {
+                out.set(PLANT[k % PLANT.length]); out.box(x, z, e.ux, e.uz, .26, .16, y + .28, .18, PLANT[(k + 1) % PLANT.length]);
+              }
             } else { // 고무, 플라스틱 화분과 화초
               const rr = .18 + q * .14;
               out.set(POT[Math.floor(q * 97) % POT.length]); out.jar(x, z, y, rr, .4 + q * .2, 0x4a3a2c);
