@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    gutterslant: ["막힐 길을 미리 보고 비껴 가는 사람.", "You see the dead ends coming and steer around them."],
     magnetbox: ["서로 밀어내는 사람들도 나란히 앉히는 사람.", "You get even people who repel each other to sit side by side."],
     sortnet: ["뒤죽박죽인 것도 차분히 제자리로 보내는 사람.", "You calmly send every jumbled thing back where it belongs."],
     truckglow: ["다들 설 자리를 비춰 주는 사람.", "You light up a place for everyone to stand."],
