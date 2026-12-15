@@ -3,6 +3,7 @@
    - 골목 화분: 단독, 다세대 주택이 좁은 길(주거, 기타 도로)에 붙은 벽 앞에 고무 화분, 스티로폼 상자 무더기.
    - 옥상 살림: 평지붕 단독, 다세대 주택 옥상에 빨래 건조대와 장독대(장독 3~6개).
    - 골목 주차: 폭 5 m 넘는 주거 도로 한쪽에 줄지어 선 차(교차로, 건물 앞 입구 자리는 비운다).
+     고품질에서는 네 바퀴, 유리, 범퍼, 등화류, 번호판과 거울을 같은 배치 메시지에 넣는다.
    개수와 자리는 거리뷰에서 흔히 보이는 모습을 흉내 낸 추정이다. 가까운 타일만, 타일당 정점색 메시 하나(그리기 호출 1).
    ?clutter=off로 끈다. */
 (function () {
@@ -86,6 +87,7 @@
       const out = batch(T);
       const hash = (x, z, k) => S.hash(x, z, k);
       const onRoad = (x, z, pad) => st && st.onCarriageway(x, z, pad);
+      const vehicleDetail = K.tier === "high";
       let n = 0;
 
       // 1) 입간판
@@ -192,12 +194,55 @@
           if (buildings.at(x, z) || buildings.at(x + dx * 2.3, z + dz * 2.3) || buildings.at(x - dx * 2.3, z - dz * 2.3)) return;
           if (st.onCarriageway(x, z, 0, s.road)) return; // 다른 길 위
           const y = hAt(x, z);
-          out.set(CAR[Math.floor(hash(x, z, 53) * CAR.length)]);
+          const vx = -dz, vz = dx;
+          const at = (a, b) => [x + dx * a + vx * b, z + dz * a + vz * b];
+          const paint = CAR[Math.floor(hash(x, z, 53) * CAR.length)];
+          out.set(paint);
           out.box(x, z, dx, dz, 2.2, .86, y + .25, .7);
           out.box(x - dx * .2, z - dz * .2, dx, dz, 1.15, .78, y + .95, .52);
-          out.set(0x2a3138); out.box(x - dx * .2, z - dz * .2, dx, dz, 1.0, .8, y + 1.0, .38);
-          out.set(0x1a1a1a);
-          for (const a of [-1.45, 1.45]) out.box(x + dx * a, z + dz * a, dx, dz, .32, .9, y, .4);
+          if (!vehicleDetail) {
+            out.set(0x2a3138); out.box(x - dx * .2, z - dz * .2, dx, dz, 1.0, .8, y + 1.0, .38);
+            out.set(0x1a1a1a);
+            for (const a of [-1.45, 1.45]) out.box(x + dx * a, z + dz * a, dx, dz, .32, .9, y, .4);
+          } else {
+            // 차폭 전체를 가로지르던 두 바퀴 블록 대신 네 개의 독립 타이어를 둔다.
+            out.set(0x17191b);
+            for (const a of [-1.45, 1.45]) for (const b of [-.86, .86]) {
+              const [wx, wz] = at(a, b);
+              out.box(wx, wz, dx, dz, .34, .13, y + .05, .42);
+            }
+
+            // 낮은 캐빈 몸체 위에 실제 창 위치만 어둡게 남겨 상자형 검은 지붕을 없앤다.
+            out.set(0x26333a);
+            for (const a of [-1.1, .72]) {
+              const [gx, gz] = at(a, 0);
+              out.box(gx, gz, dx, dz, .055, .7, y + 1.02, .34);
+            }
+            for (const b of [-.785, .785]) {
+              const [gx, gz] = at(-.2, b);
+              out.box(gx, gz, dx, dz, .83, .025, y + 1.03, .31);
+            }
+
+            out.set(0x35383a);
+            for (const a of [-2.2, 2.2]) {
+              const [bx, bz] = at(a, 0);
+              out.box(bx, bz, dx, dz, .06, .78, y + .27, .16);
+            }
+            // 앞 흰 전조등, 뒤 붉은 후미등과 중앙 번호판.
+            for (const b of [-.55, .55]) {
+              let [lx, lz] = at(2.21, b); out.set(0xe8e1c1); out.box(lx, lz, dx, dz, .035, .17, y + .53, .18);
+              [lx, lz] = at(-2.21, b); out.set(0xa82220); out.box(lx, lz, dx, dz, .035, .16, y + .51, .2);
+            }
+            out.set(0xf2f1e8);
+            for (const a of [-2.23, 2.23]) {
+              const [px, pz] = at(a, 0); out.box(px, pz, dx, dz, .025, .2, y + .36, .13);
+            }
+            // 문 옆 거울은 차체색 스테이와 검은 거울면을 한 덩어리로 단순화한다.
+            out.set(0x202426);
+            for (const b of [-.96, .96]) {
+              const [mx, mz] = at(.63, b); out.box(mx, mz, dx, dz, .16, .09, y + .92, .18);
+            }
+          }
           n++;
         }, { phase: 3 });
       }
