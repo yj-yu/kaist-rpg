@@ -1845,7 +1845,19 @@
       }
       c.face([front(5,-1),front(5,1),e.at(van+.73,1.88,-3.81),e.at(van-.73,1.88,-3.81)],'#a4aeb6','metal');
       for(const k of [-1,1]){
-        block(e,van+k*.79,0,-.94,.27,.52,.49,'#292728');
+        // Estimated tyre profile. The contact patch sits on the
+        // garage shadow plane. Hide the upper arc inside the body.
+        const wheel=(j,side)=>{
+          const t=j*Math.PI/6;
+          return e.at(van+k*(.79+.125*side),.281-.26*Math.cos(t),-1.185+.26*Math.sin(t));
+        };
+        for(let j=-3;j<3;j++){
+          c.face([wheel(j,-1),wheel(j,1),wheel(j+1,1),wheel(j+1,-1)],
+            Math.abs(j+.5)<1?'#242223':'#323133','paint');
+          for(const side of [-1,1])
+            c.face([wheel(j,side),wheel(j+1,side),e.at(van+k*(.79+.125*side),.281,-1.185)],
+              '#292728','paint');
+        }
         block(e,van+k*.7,.65,-.69,.39,.13,.08,'#dbd3bc');
         block(e,van+k*1.01,1.21,-1.04,.24,.14,.17,'#57585b');
         const pillar=(j,f)=>front(j,k*f);
