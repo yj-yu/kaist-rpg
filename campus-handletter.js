@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    magnetbox: ["🔴", ["아이가 우리한테 자석 블록 선물로 준 거, 아직 필통에 붙어 있어.", "That magnet block a kid gave us is still stuck to my pencil case."]],
     sortnet: ["⏬", ["칩 하나 줄일 때마다 둘이 하이파이브한 거, 손바닥 아직 얼얼해.", "High-fiving every time we cut a chip. My palm still stings."]],
     truckglow: ["🌯", ["트럭 다 세우고 둘이 등불 밑에서 사 먹은 거, 그게 제일 맛있었어.", "Eating under the lanterns after we parked every truck. Best snack I've had."]],
     bitmend: ["📠", ["모뎀 등 보면서 둘이 이진수 세던 거, 이제 신호등만 봐도 그 생각 나.", "Counting binary off the modem lamps together. Now every traffic light reminds me."]],
