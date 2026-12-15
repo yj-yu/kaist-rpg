@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    coraltank: ["🪸", ["산호 수조", "Coral tanks"], ["내일 오전에 궁리실험관 산호 수조 같이 맞추자.", "Join me tomorrow morning setting the coral tanks at the Gungni lab?"], ["다음엔 한 번에", "First try next time"], "kaist"],
     medalcase: ["🥇", ["메달 봉사", "Medal case"], ["내일 오전에 관평 전민 메달 진열장 같이 정리하자.", "Join me tomorrow morning arranging the medal case in Gwanpyeong Jeonmin?"], ["다음엔 한 번에", "First try next time"], "gwanpyeong-jeonmin"],
     bulbmap: ["🧅", ["구근 지도", "Bulb map"], ["내일 오후에 세종관 화단 구근 지도 같이 그리자.", "Join me tomorrow afternoon mapping bulbs at the Sejong hall bed?"], ["다음엔 한 번에", "First try next time"], "kaist"],
     blocktray: ["🟨", ["블록 봉사", "Block trays"], ["내일 오전에 도안 관저 어린이집 블록 정리 같이 하자.", "Join me tomorrow morning sorting blocks at a Doan Gwanjeo daycare?"], ["다음엔 한 번에", "First try next time"], "doan-gwanjeo"],
@@ -290,6 +291,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.coralTank && x >= 18 && x < 23 && wd() === 3 && K.coralTank.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("coraltank");
       if (K.medalCase && x >= 18 && x < 23 && wd() === 4 && K.medalCase.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("medalcase");
       if (K.bulbMap && x >= 18 && x < 23 && wd() === 4 && K.bulbMap.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("bulbmap");
       if (K.blockTray && x >= 18 && x < 23 && wd() === 0 && K.blockTray.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("blocktray");
@@ -529,6 +531,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("coralTank", e => { if (e?.friend) done("coraltank", [e.friend]); });
     K.on("medalCase", e => { if (e?.friend) done("medalcase", [e.friend]); });
     K.on("bulbMap", e => { if (e?.friend) done("bulbmap", [e.friend]); });
     K.on("blockTray", e => { if (e?.friend) done("blocktray", [e.friend]); });
