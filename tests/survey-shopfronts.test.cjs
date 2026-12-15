@@ -152,6 +152,28 @@ test("Pruned street trees follow the local pavement and keep stable silhouettes"
   assert(Math.max(...points.map(p=>p[1]))<6.5);
 });
 
+test("Eoeun 20 has a clear entrance and no second window behind the curtain",()=>{
+  const b=city.b.find(b=>b.osm===484476107),spec=window.KAIST_REALISM.eoeun["osm:"+b.osm];
+  const e=window.KaistDistrictKit.edges({polygon:b.p})[0];
+  const project=([x,y,z])=>{
+    const dx=x-b.p[1][0],dz=z-b.p[1][1];
+    return [-dx*e.dir[0]-dz*e.dir[1],y,dx*e.n[0]+dz*e.n[1]];
+  };
+  const panes=[],noop=()=>{};
+  spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+    groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
+    sign:noop,display:noop,face:noop,shopGlass:p=>panes.push(p.map(project)),
+    glazing(x,y,z){
+      const [u,,depth]=project([x,y,z]);
+      assert(y>3.3 || u<2.78 || u>7.38 || Math.abs(depth)>.5,"duplicate pane");
+    }});
+  const [a,bp]=panes.find(([a,b])=>Math.abs(a[2]-b[2])>.75);
+  const closedEnd=a[0]+Math.hypot(bp[0]-a[0],bp[2]-a[2]);
+  const fixed=panes.filter(([a,b])=>Math.abs(a[2]-b[2])<1e-6 && a[1]<2.94);
+  assert.equal(fixed.length,2);
+  assert(Math.abs(Math.min(...fixed.flat().map(p=>p[0]))-closedEnd)<1e-6);
+});
+
 test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=>{
   for(const [osm,left,right,depth] of [[484476106,5.32,8.39,3.3],[484476107,.04,2.72,3.7]]){
     const spec=window.KAIST_REALISM.eoeun["osm:"+osm];
@@ -348,6 +370,18 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
   const spokes=bike.faces.filter(f=>f.tint==="#a3a6a6");
   assert.equal(spokes.length,16);
   assert(spokes.every(f=>f.points.every(p=>p[1]>1.5&&p[1]<2.2)));
+  const [a,b]=bike.panes.find(([p,q])=>p[1]===.25&&q[1]===.25);
+  const dx=b[0]-a[0],dz=b[2]-a[2],len=Math.hypot(dx,dz);
+  const depth=([x,,z])=>((x-a[0])*dz-(z-a[2])*dx)/len;
+  const tread=bike.faces.filter(f=>f.tint==='#222326').flatMap(f=>f.points);
+  const rack=bike.faces.filter(f=>f.tint==='#787774').flatMap(f=>f.points);
+  assert.equal(tread.length,128);
+  assert([...tread,...rack,...spokes.flatMap(f=>f.points)].every(p=>depth(p)<-.28));
+  const seat=Math.max(...rack.map(p=>p[1]));
+  const feet=tread.filter(p=>Math.abs(p[1]-seat)<1e-6);
+  assert.equal(feet.length,8);
+  assert(tread.every(p=>p[1]>=seat-1e-6));
+  assert(!bike.faces.some(f=>f.tint==='#a07a55'),"restaurant tables in the shop");
 });
 
 test("Surveyed awning labels fit the hems and return condensers clear the sill",()=>{
