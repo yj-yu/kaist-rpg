@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["bloomPlot", ["bloomPlot"], () => true, ["아파트 단지 꽃밭 심기 봉사를 했어", "I helped plant flower beds at an apartment complex"], ["\"우리 베란다 화분도 좀 봐 줘\"", "\"Come look at our balcony plants too\""]],
     ["roomRoster", ["roomRoster"], () => true, ["교직원 숙소에서 택배 명단 정리 알바를 했어", "I sorted the parcel roster at the staff housing"], ["\"우리 집 택배도 좀 찾아 줘\"", "\"Find our missing parcel too, then\""]],
     ["stickMath", ["stickMath"], () => true, ["동네 어린이 도서관에서 수학 놀이 봉사를 했어", "I volunteered for math play at a children's library"], ["\"너 어릴 때 수학 싫어했잖아\"", "\"You used to hate math as a kid\""]],
     ["feedCart", ["feedCart"], () => true, ["학교 동물센터에서 사료 보급 알바를 했어", "I did a feed run shift at the campus animal center"], ["\"손은 잘 씻고 다녀\"", "\"Make sure you wash your hands\""]],
