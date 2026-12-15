@@ -1089,7 +1089,14 @@
       }
       for(const [key,chunk] of windowDraws){
         const eye=new T.Vector3();
-        const windowFrame=(chunk.district?streetWindow:sharedWindow).clone(), sashes=new Uint8Array(chunk.windows.length);
+        // Sector draw ranges and instance state are independent. Reuse
+        // immutable frame buffers rather than uploading a copy per sector.
+        const model=chunk.district?streetWindow:sharedWindow;
+        const windowFrame=new T.BufferGeometry(),sashes=new Uint8Array(chunk.windows.length);
+        windowFrame.setIndex(model.index);
+        for(const [name,attribute] of Object.entries(model.attributes))
+          windowFrame.setAttribute(name,attribute);
+        windowFrame.userData={...model.userData};
         windowFrame.setAttribute("sash",new T.InstancedBufferAttribute(sashes,1));
         const rooms=new Float32Array(chunk.windows.length*3);
         windowFrame.setAttribute("roomState",new T.InstancedBufferAttribute(rooms,3));

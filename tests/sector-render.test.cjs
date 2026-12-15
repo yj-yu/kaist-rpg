@@ -162,6 +162,14 @@ test('dense windows split once without losing panes or duplicating facade draws'
   const meshes=sector.finish(),panes=meshes.filter(m=>m.name.startsWith('campus-windows-'));
   assert.equal(meshes.filter(m=>m.name.startsWith('campus-walls-')).length,1);
   assert.equal(panes.length,4);
+  for(const mesh of panes.slice(1)){
+    const a=panes[0].geometry,b=mesh.geometry;
+    assert.equal(a.index,b.index);
+    assert.equal(a.attributes.position,b.attributes.position);
+    assert.notEqual(a.attributes.sash,b.attributes.sash);
+    assert.notEqual(a.attributes.roomState,b.attributes.roomState);
+    assert.notEqual(a.drawRange,b.drawRange);
+  }
   const unique=new Set(),matrix=new T.Matrix4();
   for(const mesh of panes){
     assert.equal(mesh.count,257);
