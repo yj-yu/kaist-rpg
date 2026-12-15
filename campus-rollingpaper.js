@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    sortnet: ["뒤죽박죽인 것도 차분히 제자리로 보내는 사람.", "You calmly send every jumbled thing back where it belongs."],
     truckglow: ["다들 설 자리를 비춰 주는 사람.", "You light up a place for everyone to stand."],
     bitmend: ["시끄러운 데서도 내 말을 정확히 알아듣는 사람.", "You catch exactly what I mean, even through the noise."],
     fieldditch: ["막힌 데를 찾아 물꼬를 터 주는 사람.", "You find where things are stuck and get them flowing."],
