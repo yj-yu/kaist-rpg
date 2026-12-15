@@ -10,6 +10,7 @@ window.KaistDistrictBuildings = function(K) {
   const pen=atlas.getContext("2d");
   const faces={plain:0,brick:1,stone:2,balcony:3,shop:4,side:5,door:6,tile:7,civic:8,glass:9,roof:10,end:11,display:12,ribbon:13,curtain:14,pavers:15,blockwork:16,cladding:17,sash:18,picture:19,storeglass:20,garage:21,condenser:22,curtained:23,apronSlabs:24,drain:25,timber:26,grateBar:27};
   faces.entryMat=28;
+  faces.concreteBase=29;
   function rect(x,y,w,h,c){pen.fillStyle=c;pen.fillRect(x,y,w,h);}
   function windowPane(x,y,w,h,columns,glass){
     rect(x-2,y-2,w+4,h+5,"#9c9a92");rect(x,y,w,h,"#414e51");
@@ -200,6 +201,24 @@ window.KaistDistrictBuildings = function(K) {
       rect(7,10,114,2,"#c9c6ba");rect(7,114,114,3,"#514a40");
       for(const x of [3,122])for(const y of [14,104])rect(x,y,3,8,"#49463e");
     }
+    if(type==="concreteBase"){
+      // Inferred formwork joints, aggregate and tie holes. One repeat
+      // covers 2.4 by 1.2 m, including on exposed downhill foundations.
+      rect(0,0,128,128,"#c5c3ba");
+      for(const x of [0,64])for(const y of [0,64]){
+        rect(x,y,64,64,"#98968d");
+        rect(x+1,y+1,63,63,x===y?"#c5c3ba":"#bfbbb3");
+        rect(x+1,y+1,63,1,"#d9d7cd");
+        for(const dx of [12,51])for(const dy of [12,51]){
+          rect(x+dx,y+dy,2,4,"#dedacf");
+          rect(x+dx,y+dy,2,3,"#89867e");
+        }
+      }
+      for(let i=0;i<2300;i++){
+        const n=Math.imul(i+17,2654435761)>>>0;
+        rect(n%128,(n>>>12)%128,1,2,n&256?"#605c5430":"#eeeada52");
+      }
+    }
     if(type==="entryMat"){
       // Ribbed rubber and a recessed dirt channel. One atlas cell per
       // mat keeps the dark rim continuous across double doors.
@@ -278,7 +297,8 @@ window.KaistDistrictBuildings = function(K) {
       baseRoughness=.87;baseMetalness=0.;surfaceRelief=0.;facadeWeatherable=0.;
       if(tileId==1. || tileId==5. || tileId==16. || tileId==40. || tileId==52.){baseRoughness=.92;surfaceRelief=.42;}
       else if(tileId==2. || tileId==7. || tileId==8. || tileId==41. || tileId==53.){baseRoughness=.82;surfaceRelief=.28;}
-      else if(tileId==15.)baseRoughness=.94;
+      else if(tileId==15. || tileId==28.)baseRoughness=.94;
+      else if(tileId==29.){baseRoughness=.9;surfaceRelief=.18;}
       else if(tileId==17. || tileId==43.){baseRoughness=.48;baseMetalness=.34;surfaceRelief=.055;}
       else if(tileId==6. || tileId==9. || tileId==18. || tileId==19. || tileId==20. || tileId==23. ||
         tileId==37. || tileId==38. || tileId==39.){baseRoughness=.43;baseMetalness=.28;}
@@ -772,7 +792,13 @@ window.KaistDistrictBuildings = function(K) {
       const plinth=style==="civic" && b.door && ground-base>1.6;
       if(plinth)face(0,len,base,ground,0,skin.stone,"#c8c3b9",len/3.2,(ground-base)/3.2,
         ((a[0]-b.door[0])*tx+(a[1]-b.door[1])*tz)/3.2);
-      else face(0,len,base,ground,0,faces.plain,"#aaa59c");
+      else if(!inner && ground>base && (style==="housing" || civic)){
+        // Project onto the wall tangent so a door splitting a straight
+        // facade does not restart the concrete pattern at the jamb.
+        const origin=b.door||b.c;
+        const phase=((a[0]-origin[0])*tx+(a[1]-origin[1])*tz)/2.4;
+        face(0,len,base,ground,0,faces.concreteBase,"#cecac2",len/2.4,(ground-base)/1.2,phase);
+      }else face(0,len,base,ground,0,faces.plain,"#aaa59c");
       function panel(s,y,w,h,text,bg,fg,depth=.16){
         signs.push({where:at(s,y,depth),tx,tz,w,h,text,bg,fg});
       }

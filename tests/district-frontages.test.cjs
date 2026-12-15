@@ -534,8 +534,11 @@ test('both sides of a split housing entrance reserve masonry only at street leve
     if(front===4)p.push(p.shift());
     // A survey on a side wall must not suppress the entrance treatment.
     const elevation=front===0?window.KaistStreetElevations[1530567977]:undefined;
-    api.add({c:[5,3],osm:15,district:1,front,door:[4,0],style:'housing',mat:'brick',fl:3,n:'',elevation},p,[],0,0,9);
-    const {pos,tile}=api.chunk(5,3),rows=[];
+    api.add({c:[5,3],osm:15,district:1,front,door:[4,0],style:'housing',mat:'brick',fl:3,n:'',elevation},p,[],-.5,0,9);
+    const {pos,tile,uv}=api.chunk(5,3),rows=[];
+    const seam=tile.flatMap((t,i)=>t===29 && pos[3*i]===4 && pos[3*i+2]===0?[uv[2*i]]:[]);
+    assert.equal(seam.length,4);
+    assert(seam.every(u=>Math.abs(u)<1e-6));
     // The phone projects 28 mm at the stationary jamb. It must never
     // overlap the clear width of the leaf, even across the closing edge.
     const button=tile.flatMap((_,i)=>pos[3*i+2]===-.228?[pos[3*i]]:[]);
