@@ -220,7 +220,8 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
     const local=([u,y,v])=>[((u-a)*(x-a)+(v-d)*(z-d))/length,y,
       ((u-a)*(z-d)-(v-d)*(x-a))/length];
     const noop=()=>{},floors=[],shopPanes=[],fabric=[],tones=[],rim=[],mounts=[],hems=[],pivots=[];
-    spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+    const sign=[],equipment=[];
+    spec.detail({...spec,elevation:b.elevation,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
       groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
       sign:noop,display:noop,
       shopGlass(points){
@@ -235,6 +236,8 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
       face(points,color){
         assert(points.flat().every(Number.isFinite));
         if(color==="#938c82")hems.push(points.map(local));
+        if(color===b.elevation?.fasciaScan?.[1][0][2])sign.push(points.map(local));
+        if(color==="#685b50"||color==="#332e29")equipment.push(...points.map(local));
         if(color==="#6e655a")pivots.push(points.map(local));
         if(color==="#595045")mounts.push(points);
         if(["#9d968c","#a39c91","#a9a296","#ada69a","#b1aa9e","#87817a"].includes(color)){
@@ -253,6 +256,9 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
       for(const strip of rim)assert(Math.abs(Math.abs(strip[0][2]-strip[3][2])-.16)<1e-6);
     }
     if(osm===484476107){
+      assert(sign.some(p=>Math.abs(p[0][0]-p[1][0])>8 && p[0][1]===3.3));
+      assert(equipment.length>0);
+      assert(equipment.every(([x,y,z])=>x>=3.8 && x<=4.7 && y>=1.015 && z>.62));
       assert.equal(fabric.length,48);
       assert.equal(hems.length,24);
       for(let j=0;j<hems.length;j++){

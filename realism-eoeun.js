@@ -1810,8 +1810,20 @@
         e.quad(...span(A,B),H-.065,H,.012,'#665d55','metal');
         // Close the hidden soffit above the beam and return the right jamb.
         e.quad(...span(A,B),H,g.gh,0,'#dcd8d2','stone');
-        e.box(U(4.05),H,.31,8.1,.93,.34,'#dedbd7','paint');
-        ledge(e,...span(0,8.14),4.22,.11,.42,'#ada89f');
+        // The cafe has a single colour run in the November elevation.
+        // Retain the hand-read lettering and width. The panel joints and
+        // head shadow are inferred, clear of both the name and the dog.
+        const runs=e.c.elevation?.fasciaScan?.[1];
+        const finish=runs?.length===1 ? runs[0][2] : DATA[484476107].st[0][2];
+        e.quad(...span(0,8.1),H,4.23,.31,finish,'paint');
+        for(const u of [0,8.1])
+          e.c.face([P(u,H,0),P(u,H,.31),P(u,4.23,.31),P(u,4.23,0)],'#9f998f','metal');
+        for(const u of [2.16,4.32,6.48]){
+          e.quad(...span(u-.009,u+.009),3.333,4.2,.314,'#8c857d','metal');
+          e.quad(...span(u+.009,u+.018),3.333,4.2,.314,'#e5dfd5','metal');
+        }
+        e.quad(...span(0,8.1),4.185,4.22,.315,'#92897f','metal');
+        ledge(e,...span(0,8.14),4.22,.11,.42,'#ada89f',true);
         e.sign('정직한커피',U(5.36),3.65,1.12,.22,{paper:null,ink:'#393432'},.33);
         e.sign('Roastery Cafe',U(5.48),3.46,.73,.078,{paper:null,ink:'#393432'},.33);
         // Simple estimated dog outline beside the lettering.
@@ -1825,7 +1837,7 @@
         // Estimated thin drip edge under the white fascia, leaving the
         // lettering and open side drive at their recorded locations.
         e.quad(...span(.02,8.08),3.302,3.333,.318,'#b3aaa0','metal');
-        e.c.face([P(.02,3.294,.32),P(8.08,3.294,.32),P(8.08,3.294,.035),P(.02,3.294,.035)],'#847d74','metal');
+        e.c.face([P(0,H,.32),P(8.1,H,.32),P(8.1,H,0),P(0,H,0)],'#847d74','metal');
         // The folded curtain and dedicated pane replace the lobby window.
         // Seal the recess without a second reflective pane behind the cloth.
         e.quad(...span(5.12,7.38),0,.17,0,'#e2ddd3','stone');
@@ -1894,6 +1906,18 @@
           e.c.face([P(3.1,H-.012,d),P(4.4,H-.012,d),P(4.4,H-.012,d-.09),P(3.1,H-.012,d-.09)],'#fff2cd','paint');
         e.box(U(4.25),.04,-.66,.84,.91,.56,'#584336','paint');
         e.box(U(4.25),.95,-.62,.9,.065,.64,'#c5aa85','paint');
+        // Estimated counter equipment behind the fixed pane. Keep the
+        // door swing free and put the machine feet on the worktop.
+        for(const u of [4.01,4.49])
+          e.box(U(u),1.015,-.76,.065,.05,.34,'#332e29','paint');
+        e.box(U(4.25),1.065,-.73,.62,.36,.41,'#685b50','metal');
+        e.quad(...span(4,4.5),1.126,1.32,-.725,'#292522','paint');
+        e.box(U(4.25),1.065,-.67,.56,.045,.06,'#999186','metal');
+        e.box(U(4.25),1.327,-.68,.64,.082,.08,'#c1b7a5','metal');
+        for(const u of [4.12,4.38]){
+          e.box(U(u),1.252,-.687,.076,.075,.056,'#a99e8a','metal');
+          e.quad(...span(u-.037,u+.037),1.353,1.38,-.674,'#52463c','paint');
+        }
         e.c.display?.(bay(jamb,4.68,.09,2.94,inner+.035),'정직한커피','#b6bfc0');
         e.c.shopGlass?.(bay(jamb,4.68,.09,2.94,.014));
         e.c.shopGlass?.(bay(hinge,4.68,2.99,H,.014));
