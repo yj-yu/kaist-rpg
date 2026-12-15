@@ -1089,7 +1089,8 @@ test('office transoms follow both edges of each donor band, including substitute
       if(uv[0]===359 && uv[1]===94)assert.equal(src[0]+1,393.3);
       const rails=panels.filter(p=>p[0]===l && p[1]===r && p[4]>-.13 && p[4]<0 && p[2]>y && p[3]<head);
       assert.equal(rails.length,detail?2:1);
-      for(const [,,bottom,top,,src] of rails){
+      for(const [,,bottom,top,front,src,back,openEnds] of rails){
+        assert(openEnds && front<0 && back===-.18 && back<front);
         assert.equal(src[0],uv[0]);assert.equal(src[2],uv[2]);
         assert(Math.abs((head-(bottom+top)/2)*65/3.75-(src[1]+1-uv[1]))<1e-7);
       }

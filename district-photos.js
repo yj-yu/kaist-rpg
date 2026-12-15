@@ -40,7 +40,9 @@
         const [upper,lower]=bands[row][donor];
         const bar=(line,depth)=>{
           const rail=y+3.75*(1-line/65);
-          panel(x(a),x(b),rail-.038,rail+.038,depth,[u+1,top+line-1,v-1,top+line+1],-.18);
+          // The stone returns run from 0 to -.35 on both sides of
+          // the strip. The ends would be coplanar with those faces.
+          panel(x(a),x(b),rail-.038,rail+.038,depth,[u+1,top+line-1,v-1,top+line+1],-.18,true);
         };
         bar(lower,-.104);
         if(detail)bar(upper,-.116);
