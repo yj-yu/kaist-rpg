@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["botDock", ["botDock"], () => true, ["과학관에서 아이들한테 로봇 시범 보였어", "I ran robot demos for kids at a science museum"], ["\"너도 어릴 때 그 과학관 좋아했잖아\"", "\"You loved that science museum as a kid\""]],
     ["crateClear", ["crateClear"], () => true, ["학교 식당 창고 정리 알바했어", "I worked a shift clearing the campus dining storeroom"], ["\"무거운 건 허리 말고 다리로 들어\"", "\"Lift with your legs, not your back\""]],
     ["stallPlan", ["stallPlan"], () => true, ["대전역 시장 야시장 매대 자리 나누는 거 도왔어", "I helped lay out stalls at the Daejeon Station night market"], ["\"시장 가면 떡볶이 하나 사 먹고 와\"", "\"Grab some tteokbokki while you're at the market\""]],
     ["lightBox", ["lightBox"], () => true, ["기숙사 과학 부스에서 숨은 구슬 찾기 시범 보였어", "I demoed a hidden marble game at a dorm science booth"], ["\"너 어릴 때 과학관 가면 안 나오려고 했잖아\"", "\"As a kid you never wanted to leave the science museum\""]],

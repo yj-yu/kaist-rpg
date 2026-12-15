@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    botdock: ["🕹️", ["시연 끝나고 꼬마가 우리한테 로봇 박사님이라고 불러서 둘 다 괜히 어깨 펴고 다녔던 거 생각나.", "A kid called us robot doctors after the demo, and we both walked around a little taller."]],
     crateclear: ["🧋", ["창고 다 비우고 조리장님이 남은 우유 하나씩 주셔서 빈 창고 바닥에 앉아 마셨던 거 기억나.", "Remember sitting on the empty storeroom floor drinking the spare milk the head cook gave us?"]],
     stallplan: ["🍤", ["다 끝나고 상인분이 튀김 한 봉지 쥐여 주셔서 둘이 시장 계단에 앉아 먹었던 거, 그게 제일 맛있었어.", "After we finished, a vendor handed us a bag of fritters and we ate them on the market steps. Best thing I ate all year."]],
     lightbox: ["🧿", ["체험하러 온 꼬마가 우리보다 빨리 구슬 찾아서 둘 다 할 말 잃었던 거, 아직도 생각나.", "A kid at the booth found the marbles faster than both of us. We were speechless."]],
