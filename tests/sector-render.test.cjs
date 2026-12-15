@@ -4,6 +4,33 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const T=require("../three.min.js");
 
+test("street glass class only tints the surveyed upper facade in either winding",()=>{
+  const spec={style:"stone",front:"N",custom:true,detail(c){
+    c.face([[-5,0,0],[5,0,0],[5,7,0],[-5,7,0]],"#eee","paint");
+    const add=(x,y,z,n=[0,-1])=>c.glazing(x,y,z,1,1,"#486371","single",n);
+    add(0,5,.14);
+    add(0,1.5,0); // Shop
+    add(0,5,1);  // Setback
+    add(0,5,0,[1,0]);
+    add(5,5,0);   // Extends beyond the scan
+  }};
+  const window={THREE:T,KAIST_REALISM:{test:{"osm:1":spec}}};
+  for(const file of ["campus-realism","district-buildings"])
+    vm.runInNewContext(fs.readFileSync(require.resolve("../"+file+".js"),"utf8"),{window,document:{createElement:()=>({getContext:()=>({})})}});
+  const sector=window.KaistCampusFacades({scene:new T.Scene(),renderer:{shadowMap:{enabled:false}},
+    tier:"high",hAt:()=>0,onFrame:()=>{}});
+  const p=[[0,0],[10,0],[10,8],[0,8]];
+  for(const [ring,edge,glazing] of [[p,0,3],[p.slice().reverse(),2,3],[p,0,99]])
+    sector.add({osm:1,p:ring,c:[5,4],h:7,fl:2,district:0,elevation:{edge,glazing}},p,0,[]);
+  const mesh=sector.finish().find(m=>m.name.startsWith("campus-windows"));
+  const read=i=>new T.Color().fromBufferAttribute(mesh.instanceColor,i).getHex();
+  assert.equal(mesh.count,15);
+  assert.equal(read(0),new T.Color("#486371").lerp(new T.Color("#9f908c"),.35).getHex());
+  assert.equal(read(5),read(0));
+  assert.notEqual(read(0),read(10));
+  for(let i=1;i<5;i++)assert.equal(read(i),read(i+10));
+});
+
 test("shell draws trim invisible ends only and restore the full range for shadows",()=>{
   const window={THREE:T},document={createElement:()=>({getContext:()=>({})})};
   vm.runInNewContext(fs.readFileSync(require.resolve("../campus-realism.js"),"utf8"),{window,document});

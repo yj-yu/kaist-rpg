@@ -487,7 +487,7 @@ window.KaistDistrictBuildings = function(K) {
     civic:["#ece9df","#deddd2","#e8e4d9"],tower:["#f1eee0","#e4e5db"],utility:["#cecfc5","#c3c0b8"]};
   const wallColors=["#e5e1d8","#c7c2b7","#a7a59e","#706f70","#393c41","#d8c8ac","#c5ae94",
     "#b99279","#a27b6b","#896b61","#c9cdd1","#a9b1b5","#939ea7","#8aafad","#ccaaaa","#ae4752","#47676a","#3c536b","#9f9b85"];
-  const glassColors=["#849399","#7596a0","#819a8e","#9f908c","#9296a2"];
+  const glassColors=window.KaistDistrictBuildings.glassColors;
   // Work in the original footprint order even when the custom facade has
   // merged collinear edges. The five distances are measured along this edge.
   function apron(b,p) {
@@ -1802,3 +1802,5 @@ window.KaistDistrictBuildings = function(K) {
   }
   return {add,finish,display,apron};
 };
+// The atlas and the instanced sash renderer read the same survey classes.
+window.KaistDistrictBuildings.glassColors=Object.freeze(["#849399","#7596a0","#819a8e","#9f908c","#9296a2"]);

@@ -510,6 +510,33 @@
       world(x,y,z) { return [midX + nz*x - nx*z, y, midZ - nx*x - nz*z]; },
       local(x,z) {return [(x-midX)*nz-(z-midZ)*nx,-(x-midX)*nx-(z-midZ)*nz];} };
   }
+  // Only tint upper panes facing the scanned edge. The colour class is
+  // observed, the mixing weight and plane tolerance are estimates. Keep
+  // authored glass on shop doors, setbacks, side walls and courtyards.
+  function tintStreetPanes(b,ground,windows,first){
+    const scan=b.elevation;
+    if(b.district==null || !Number.isInteger(scan?.glazing) || !b.p?.[scan.edge])return;
+    const tone=window.KaistDistrictBuildings?.glassColors?.[scan.glazing];
+    if(!tone)return;
+    const p=b.p,a=p[scan.edge],end=p[(scan.edge+1)%p.length];
+    const length=Math.hypot(end[0]-a[0],end[1]-a[1]);
+    if(length<.5)return;
+    // Survey indices predate winding normalization and collinear merging.
+    const ccw=p.reduce((sum,[x,z],i)=>{
+      const [u,v]=p[(i+1)%p.length];
+      return sum+x*v-z*u;
+    },0)>0;
+    const edge=ccw?frame(a,end):frame(end,a);
+    const target=color(tone),mixed=new T.Color();
+    for(let i=first;i<windows.length;i++){
+      const pane=windows[i],[x,y,z,nx,nz,w,h,glass]=pane;
+      if(y-h/2<ground+2.5 || nx*edge.nx+nz*edge.nz<.995)continue;
+      const dx=x-edge.midX,dz=z-edge.midZ;
+      if(Math.abs(dx*edge.nx+dz*edge.nz)>.25 ||
+         Math.abs(dx*edge.nz-dz*edge.nx)+w/2>length/2+.02)continue;
+      pane[7]=mixed.copy(color(glass)).lerp(target,.35).getHex();
+    }
+  }
   function compactOutline(points) {
     const p = points.filter((a,i) => Math.hypot(a[0]-points[(i+1)%points.length][0],a[1]-points[(i+1)%points.length][1])>.02);
     for (let i=p.length-1;i>=0 && p.length>3;i--) {
@@ -843,6 +870,7 @@
         plate(.46,.51,.88,1.13,.032,"#b8bcaf",0);
         plate(-.60,.60,.07,.21,.026,"#99a3a0",0);
       }
+      if(windows.length>firstWindow)tintStreetPanes(b,ground,windows,firstWindow);
       const bounds=shadeBuilding(shell,firstIndex,firstVertex,windows,firstWindow,ground,height,b.district!=null);
       if(b.district!=null)K.districtLightRanges?.push({b,pos:shell.pos,col:shell.col,norm:shell.norm,
         start:firstVertex,end:shell.pos.length,ground});
