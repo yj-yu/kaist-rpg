@@ -516,6 +516,18 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
   assert.equal(stock.faces.filter(f=>f.tint==="#d8ad6e").length,15);
   assert(stock.panes.some(p=>p[0][1]===.14&&p[2][1]===2.18));
   const bike=inspect(1531059559);
+  const shadow=bike.faces.find(f=>f.tint==='#433f3d').points[0][1];
+  const tyres=bike.faces.filter(f=>f.tint==='#292728' && f.points.length===3);
+  assert.equal(tyres.length,24);
+  const contacts=new Set();
+  for(const {points:[p,q,hub]} of tyres){
+    for(const v of [p,q]){
+      assert(Math.abs(Math.hypot(...v.map((x,i)=>x-hub[i]))-.26)<1e-6);
+      assert(v[1]>=shadow-1e-6);
+      if(Math.abs(v[1]-shadow)<1e-6)contacts.add(v.join(','));
+    }
+  }
+  assert.equal(contacts.size,4);
   const landing=bike.faces.find(f=>f.tint==='#887f74').points;
   assert(landing.every(p=>Math.abs(p[1]-9*.18)<1e-8));
   assert(Math.abs(Math.hypot(landing[0][0]-landing[3][0],landing[0][2]-landing[3][2])-.05)<1e-8);

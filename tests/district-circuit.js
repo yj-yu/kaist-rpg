@@ -52,6 +52,19 @@ module.exports=async({browser,base})=>{
           shells.push(o);
         if(o.isInstancedMesh && o.name.startsWith("campus-windows-"))sectors.push(o);
       });
+      // Geometry on the synthetic sidewalk at Nongdae 10 must clear
+      // the road material's slope bias, yet stay close to the walk.
+      // Probe the actual batched casting on both sides of the trunk.
+      const bike=k.buildings.find(({b})=>b.osm===1531059559);
+      const west=window.KaistDistrictKit.edges({polygon:bike.p}).find(e=>e.index===3);
+      const [rootX,,rootZ]=west.at(west.len-.61,0,3.22);
+      const grateClearance=[-.26,.26].map(delta=>{
+        const x=rootX+delta,z=rootZ,h=k.walkHeightAt(x,z);
+        const ray=new T.Raycaster(new T.Vector3(x,h+.1,z),new T.Vector3(0,-1,0),0,.2);
+        const hit=ray.intersectObjects(shells,false)[0];
+        if(!hit)throw Error('Missing tree grate at Nongdae 10');
+        return hit.point.y-h;
+      });
       const extraIndexBytes=shells.reduce((n,{geometry:g})=>
         n+(g.index.count-g.drawRange.count)*g.index.array.BYTES_PER_ELEMENT,0);
       let clipped=0,partial=0,farDraws=0,nearDraws=0;
@@ -117,7 +130,7 @@ module.exports=async({browser,base})=>{
         surface:m.material.userData.coverSurface
       }));
       return {
-        trimmedPlants,extraIndexBytes,nearDraws,farDraws,clipped,partial,roads:Object.keys(roads).length,points:samples.length,
+        grateClearance,trimmedPlants,extraIndexBytes,nearDraws,farDraws,clipped,partial,roads:Object.keys(roads).length,points:samples.length,
         inside:samples.filter(([x,z])=>k.buildingAt(x,z)).length,
         buildings:[0,1].map(id=>k.buildings.filter(o=>o.b.district===id).length),
         counts:[poles,boards,bikes,mirrors,pots,bags,tables].map(group=>group.length),
@@ -130,6 +143,7 @@ module.exports=async({browser,base})=>{
     console.log(JSON.stringify(result));
     assert.deepEqual(errors,[]);
     assert(result.trimmedPlants>0);
+    assert(result.grateClearance.every(h=>h>.025 && h<.05));
     assert(result.nearDraws>0 && result.farDraws>0 && result.extraIndexBytes>0);
     assert(result.partial>0 && result.clipped>0);
     assert(result.roads>=30 && result.points>=341);
