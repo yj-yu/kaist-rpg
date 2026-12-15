@@ -74,6 +74,11 @@
   function law({panel,width:w,detail}){
     const x=u=>u*w/800;
     panel(0,w,0,24,.12,[1,0,799,353]);
+    // Both top corners contain the background roof and sky above the
+    // brickwork. Continue the adjacent unobstructed spandrel up to the
+    // model roof. This is an inferred fill, not a photographed window.
+    for(const [a,b] of [[1,87],[710,800]])
+      panel(x(a),x(b),24*(353-26)/353,24,.155,[15,31,83,55]);
     // The perpendicular wing hides the last two ground-floor bays in the photograph.
     for(let i=0;i<3;i++)panel(x(551+i*83),x(634+i*83),0,3.9,.14,[217,299,298,352]);
     panel(x(609),w,3.7,6.45,.15,[8,229,181,269]);
@@ -84,20 +89,31 @@
     panel(x(424),x(551),0,4,.76,[187,295,312,352]);
     panel(x(292),x(428),24,29.2,.18,[680,283,796,349],-2.4);
     panel(x(704),x(787),6.2,10.6,.16,[713,153,786,211]);
-    panel(x(713),x(786),21.8,24,.16,[105,9,178,30]);
     if(detail){
       // Bright lintel centrelines from the 800-wide law sheet. Follow
       // the slight drift across bays. Skip obscured rows at the entry
       // and right wing. Projection and section thickness are inferred.
+      // Each triple gives lintel, rail and sill. The last two are
+      // horizontal brightness peaks in the 18–25 and 28–34 unit bands
+      // below the lintel, measured separately in each bay of law.webp.
       const bays=[
-        [12,84,58,118,179,239],[106,178,57,117,179,239],
-        [201,273,57,117,179],[431,500,57,117,178],
-        [525,595,57,117,178],[620,689,56,116,177],[715,781,57,116,177]
+        [12,84,[58,80.5,90.4],[118,139.8,150.3],[179,200.3,211.2],[239,261.2,272.1]],
+        [106,178,[57,79.9,88.8],[117,139.8,150.3],[179,200.8,209.6],[239,261.7,272.7]],
+        [201,273,[57,79.4,89.8],[117,139.8,150.3],[179,200.8,209.6]],
+        [431,500,[57,79.4,87.8],[117,139.3,149.7],[178,200.3,209.6]],
+        [525,595,[57,78.9,87.2],[117,139.3,149.7],[178,199.7,209.1]],
+        [620,689,[56,78.9,89.3],[116,138.8,149.2],[177,199.7,209.6]],
+        [715,781,[57,79.4,87.8],[116,138.8,148.7],[177,198.7,209.1]]
       ];
       for(const [l,r,...rows] of bays){
-        for(const v of rows){
+        for(const [v,rail,bottom] of rows){
           const y=24*(353-v)/353;
           panel(x(l),x(r),y-.063,y+.063,.305,[l,v-1,r,v+1],.12);
+          // Lower frame and horizontal rail in this same donor. Keep
+          // the projection smaller than the sunshade above the glass.
+          const sill=24*(353-bottom)/353,bar=24*(353-rail)/353;
+          panel(x(l),x(r),sill-.067,sill+.045,.235,[l,bottom-1,r,bottom+1],.12);
+          panel(x(l),x(r),bar-.035,bar+.035,.171,[l,rail-1,r,rail+1],.12);
         }
       }
     }

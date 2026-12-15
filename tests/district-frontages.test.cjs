@@ -1042,6 +1042,20 @@ test('N12 lintels follow each photographed row without crossing the entry or ann
     env.window.law({width:80,detail,panel:(...args)=>panels.push(args)});
     const heads=panels.filter(p=>p[4]===.305);
     assert.equal(heads.length,detail?23:0);
+    const caps=panels.filter(p=>p[4]===.155);
+    assert.deepEqual(caps.map(p=>p.slice(0,2)),[[.1,8.7],[71,80]]);
+    assert(caps.every(p=>p[3]===24 && p[5][1]>26 && p[5][3]<57));
+    for(const d of [.235,.171]){
+      const bars=panels.filter(p=>p[4]===d);
+      assert.equal(bars.length,heads.length);
+      bars.forEach(([l,r,b,t,,uv,back],i)=>{
+        const head=heads[i];
+        assert(l===head[0] && r===head[1] && t<head[2] && b<t && back===.12);
+        const dy=uv[1]-head[5][1];
+        assert(d===.235 ? dy>=28 && dy<=34 : dy>=18 && dy<=25);
+        assert(Math.abs((d===.235?b+.067:b+.035)-24*(353-uv[1]-1)/353)<1e-6);
+      });
+    }
     for(const [l,r,b,t,,uv,back] of heads){
       assert(back===.12 && (r<29 || l>42));
       assert(Math.abs((b+t)/2-24*(1-(uv[1]+1)/353))<1e-7);
