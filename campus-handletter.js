@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    gearbox: ["🏎️", ["시운전 때 둘이 귀 막고 기다린 거, 그 소리 아직도 생생해.", "We covered our ears waiting for the test run. I can still hear that sound."]],
     bloomplot: ["🪻", ["흙 묻은 장갑 끼고 둘이 사진 찍은 거, 봄 되면 꽃 핀 거 보러 가자.", "That photo of us in muddy gloves. Let's go see the flowers in spring."]],
     roomroster: ["🏡", ["경비 아저씨가 준 귤, 명단 맞히면서 둘이 다 까먹었잖아.", "We ate every tangerine the guard gave us while solving that roster."]],
     stickmath: ["➕", ["꼬마가 우리보다 먼저 막대 셈 푼 거, 그 표정 잊을 수가 없어.", "That kid solving the stick sum before us. I'll never forget the look on their face."]],
