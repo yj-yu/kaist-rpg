@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    thermoRoom: { ev: "thermoRoom", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🌡️", n: ["경로당 난방 기록 봉사", "Senior center heating log volunteering"] },
     railLight: { ev: "railLight", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🎑", n: ["졸업 전시 조명 알바", "Grad show lighting shift"] },
     fireLane: { ev: "fireLane", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🚒", n: ["의용소방대 진입로 봉사", "Volunteer fire lane planning"] },
     jointStage: { ev: "jointStage", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🫂", n: ["동아리 합동 무대 알바", "Joint club stage shift"] },

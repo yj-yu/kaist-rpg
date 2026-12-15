@@ -8,6 +8,7 @@
   const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   // [이벤트, 시간, 셈할지, 이름]
   const RULES = [
+    ["thermoRoom", 2, () => true, ["가양동 경로당 난방 기록", "Gayang senior center heating log"]],
     ["fireLane", 2, () => true, ["보문산 의용소방대 훈련", "Bomunsan volunteer fire drill"]],
     ["trailSplit", 2, () => true, ["관평천 둘레길 정화", "Gwanpyeong stream trail cleanup"]],
     ["seatLedger", 2, () => true, ["대흥동 소극장 예매 장부", "Daeheung-dong theater ledger"]],
