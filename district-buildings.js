@@ -283,7 +283,7 @@ window.KaistDistrictBuildings = function(K) {
     glazingWeather:{edge:.11,foot:.07,storefront:.025,max:.18,roughnessGain:.70},
     facadeWeather:{ground:.12,runoff:.045,max:.20,roughnessGain:.45}
   };
-  material.customProgramCacheKey=()=>"district-facade-surfaces-v3-"+K.tier;
+  material.customProgramCacheKey=()=>"district-facade-surfaces-v4-"+K.tier;
   material.onBeforeRender=()=>{shopNight.value=1-Math.min(1,K.sun.intensity/.78);};
   material.onBeforeCompile=s=>{
     K.districtGlazing?.(s);
@@ -409,6 +409,21 @@ window.KaistDistrictBuildings = function(K) {
           float dirt=soil*smoothstep(-.48,.64,stain+grit*nearGrain);
           ink*=1.+grit*nearGrain*.21+fade*(.037*stain-.16*dirt);
           pavingWear=fade*(.065*dirt+.046*tone-.074*smoothstep(.07,.2,gap));
+          // Use the continuous frontage coordinates, including on bends.
+          // Estimated 2 cm corner rounding exposes more bedding material
+          // where three stones meet. Reuse the existing grit for small chips.
+          vec2 corner=max(vec2(.021)-inset*vec2(1.,.5),vec2(0.));
+          float radius=.021-length(corner);
+          float chip=1.-smoothstep(.002,.014+.25*footprint,radius+.006*grit*nearGrain);
+          float cornerLoss=chip*smoothstep(.001,.012,min(corner.x,corner.y))
+            *(1.-smoothstep(.01,.045,footprint));
+          ink*=1.-.38*cornerLoss;
+          // Foot traffic polishes the middle of the exposed sill path.
+          // Quiet joints retain coarser dust. Never apply this to grates.
+          float polish=smoothstep(.25,.8,setback)*(1.-smoothstep(1.1,1.85,setback))
+            *smoothstep(.012,.085,gap)*fade;
+          ink*=1.-.065*polish;
+          pavingWear+=.09*cornerLoss-.105*polish;
           `:""}
           float bevel=smoothstep(.003,.008,gap)*(1.-smoothstep(.008,.022,gap));
           ink*=1.+bevel*(lip<.5?.12:-.13)*(1.-smoothstep(.012,.056,max(fw.x,fw.y*.5)));
