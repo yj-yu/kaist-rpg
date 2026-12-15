@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    spinshelf: ["🍑", ["장터 진열 봉사", "Market display"], ["내일 오전에 중앙시장 나눔 장터 진열 봉사 같이 가자.", "Join me tomorrow morning setting up the Central Market sharing stall?"], ["다음엔 덜 돌리기", "Fewer turns next time"], "station-market"],
     ringlock: ["➰", ["사물함 알바", "Locker shift"], ["내일 오후에 다솜관 분실물 사물함 고리 자물쇠 풀러 같이 가자.", "Join me tomorrow afternoon opening the W4-3 lost-and-found ring locks?"], ["다음엔 한 번에", "First try next time"], "kaist"],
     mealrun: ["⏲️", ["도시락 배달 봉사", "Meal delivery"], ["내일 점심에 둔산 복지관 도시락 배달 봉사 같이 가자.", "Join me tomorrow at lunch delivering meals from the Dunsan welfare center?"], ["다음엔 하나도 안 식게", "Nothing cold next time"], "dunsan-tanbang"],
     potbot: ["🌼", ["화단 로봇 알바", "Garden robot shift"], ["내일 오전에 나들관 화단 로봇 길 짜기 알바 같이 가자.", "Join me tomorrow morning routing the W4-2 garden robot?"], ["다음엔 한 번에", "First try next time"], "kaist"],
@@ -260,6 +261,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.spinShelf && x >= 18 && x < 23 && wd() === 5 && K.spinShelf.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("spinshelf");
       if (K.ringLock && x >= 18 && x < 23 && wd() === 6 && K.ringLock.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("ringlock");
       if (K.mealRun && x >= 18 && x < 23 && wd() === 4 && K.mealRun.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("mealrun");
       if (K.potBot && x >= 18 && x < 23 && wd() === 0 && K.potBot.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("potbot");
@@ -469,6 +471,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("spinShelf", e => { if (e?.friend) done("spinshelf", [e.friend]); });
     K.on("ringLock", e => { if (e?.friend) done("ringlock", [e.friend]); });
     K.on("mealRun", e => { if (e?.friend) done("mealrun", [e.friend]); });
     K.on("potBot", e => { if (e?.friend) done("potbot", [e.friend]); });

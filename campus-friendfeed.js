@@ -199,6 +199,7 @@
     ON("ticketing", e => e.step === "show" ? e.id : null, e => e.fav ? "앙코르에 최애곡 나옴. 옆에서 친구가 외쳐 준 덕분" : "공연 다녀옴. 목 쉼. 후회 없음", e => e.fav ? "They played my favorite at the encore. My friend shouted for it" : "Concert done. Voice gone. No regrets", "🎸");
     ON("whereAmI", e => e.step === "found" ? e.id : null, e => e.clues <= 1 ? "힌트 하나 줬는데 바로 찾아옴. 친구가 무서움" : "나 어디게 했는데 결국 찾아옴. 간식 사 줌", e => e.clues <= 1 ? "Gave one clue and they showed up. My friend is scary" : "Played where-am-I. They found me. Bought snacks", "📍");
     ON("twentyQ", e => e.step === "win" && e.used <= 6 ? e.id : null, () => "스무고개 했는데 금방 맞힘. 다음엔 더 어려운 거 낸다", () => "Played twenty questions. Guessed way too fast. Next one's harder", "❓");
+    ON("spinShelf", e => e.friend, e => e.stars === 2 ? "중앙시장 회전 진열대. 딱딱 맞춤" : "중앙시장 회전 진열대. 팔 저림", e => e.stars === 2 ? "Central market shelf. Snapped into place" : "Central market shelf. Arms went numb", "🍑");
     ON("ringLock", e => e.friend, e => e.stars === 2 ? "다솜관 고리 자물쇠. 군더더기 없이 풂" : "다솜관 고리 자물쇠. 손 몇 번 꼬임", e => e.stars === 2 ? "W4-3 ring lock. Opened cleanly" : "W4-3 ring lock. Fingers tangled a few times", "➰");
     ON("mealRun", e => e.friend, e => e.stars === 2 ? "둔산 도시락 배달. 다 따끈하게" : "둔산 도시락 배달. 한 번 데우러 돌아감", e => e.stars === 2 ? "Dunsan meal delivery. All still warm" : "Dunsan meal delivery. Went back to reheat once", "⏲️");
     ON("potBot", e => e.friend, e => e.stars === 2 ? "나들관 화단 로봇. 한 번에 한 바퀴" : "나들관 화단 로봇. 몇 번 멈춤", e => e.stars === 2 ? "W4-2 garden robot. One clean loop" : "W4-2 garden robot. Stalled a few times", "🌼");
