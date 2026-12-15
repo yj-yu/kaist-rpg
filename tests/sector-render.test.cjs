@@ -261,6 +261,34 @@ test('sign sheets cluster nearby shops and restore the range for the next camera
   }
 });
 
+test('high sign sheets follow the current sample count and retain the single-sample cutout',()=>{
+  const document={createElement:()=>({getContext:()=>({
+    measureText:()=>({width:80}),fillText(){},fillRect(){}
+  })})};
+  const spec={style:'stone',custom:true,detail(c){
+    c.face([[-1,0,0],[1,0,0],[1,3,0],[-1,3,0]],'#eee','paint');
+    c.sign('정직한커피',0,2,0,1.12,.22,{paper:null});
+  }};
+  const window={THREE:T,KAIST_REALISM:{test:{'osm:1':spec}}};
+  vm.runInNewContext(fs.readFileSync(require.resolve('../campus-realism.js'),'utf8'),{window,document});
+  const sector=window.KaistCampusFacades({scene:new T.Scene(),renderer:{shadowMap:{enabled:false}},
+    tier:'high',signMaterial:params=>new T.MeshStandardMaterial(params),hAt:()=>0,onFrame:()=>{}});
+  sector.add({osm:1,c:[0,0],h:5,fl:1},[[-3,-3],[3,-3],[3,3],[-3,3]],0,[]);
+  const sheet=sector.finish().find(m=>m.name==='campus-signs');
+  const shader={uniforms:{},fragmentShader:T.ShaderLib.standard.fragmentShader};
+  sheet.material.onBeforeCompile(shader);
+  assert.match(shader.fragmentShader,/if \(signCoverage\) gl_FragColor.a = inkCoverage/);
+  assert.match(shader.fragmentShader,/#include <alphatest_fragment>/);
+  const camera=new T.PerspectiveCamera();
+  for(const target of [{samples:4},{samples:0},null,{samples:2}]){
+    sheet.onBeforeRender({getRenderTarget:()=>target},null,camera);
+    assert.equal(sheet.material.alphaToCoverage,target?.samples>1);
+    assert.equal(shader.uniforms.signCoverage.value,target?.samples>1);
+    assert.equal(sheet.material.transparent,false);
+    sheet.onAfterRender();
+  }
+});
+
 test('storefront runs trim only the invisible prefix and suffix in mesh space',()=>{
   const document={createElement:()=>({getContext:()=>({})})};
   const spec={style:'stone',custom:true,detail(c){

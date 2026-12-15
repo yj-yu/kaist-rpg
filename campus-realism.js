@@ -1180,13 +1180,13 @@
         panes.name="campus-windows-"+key;panes.receiveShadow=true;panes.computeBoundingSphere();
         meshes.push(panes);
       }
-      drawSigns(meshes,signs,K.signMaterial);K.scene.add(...meshes);groups.clear();signs.length=0;
+      drawSigns(meshes,signs,K.signMaterial,K.tier==="high");K.scene.add(...meshes);groups.clear();signs.length=0;
       return meshes;
     }
     return { floors:b=>profile(b)?.floors || b.fl, footprint:b=>profile(b)?.footprint, applies:b=>b.in || Boolean(profiles["osm:"+b.osm]), add,finish,walkHeightAt,blocksWalk };
   };
   // 글자는 실제 글꼴 너비로 패킹하고 같은 비율로 월드에 배치한다.
-  function drawSigns(meshes,signs,signMaterial) {
+  function drawSigns(meshes,signs,signMaterial,high) {
     const size=1024, font='600 42px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
     // Keep street signs on neighbouring buildings in the same texture.
     // Interleave the coordinates of 64 m blocks so a page need not span
@@ -1213,10 +1213,33 @@
       const params={map,side:T.DoubleSide,alphaTest:.3};
       const mesh=new T.Mesh(geometry(buf),signMaterial?signMaterial(params):new T.MeshBasicMaterial(params));
       mesh.name="campus-signs";
+      // The HDR target can lose MSAA on resize. Retain the original
+      // cutout on single-sample targets and when drawing directly.
+      const mat=mesh.material,coverage=high && mat.isMeshStandardMaterial ? {value:false} : null;
+      if(coverage){
+        mat.onBeforeCompile=shader=>{
+          shader.uniforms.signCoverage=coverage;
+          shader.fragmentShader="uniform bool signCoverage;\n"+shader.fragmentShader
+            .replace("#include <alphatest_fragment>",`
+              if (signCoverage) {
+                // Preserve fine strokes while discarding empty atlas gutters.
+                if (diffuseColor.a < .1) discard;
+                diffuseColor.a = smoothstep(.08, .72, diffuseColor.a);
+              } else {
+                #include <alphatest_fragment>
+              }`)
+            // Three r160 forces alpha to one on opaque materials.
+            .replace("#include <opaque_fragment>",`
+              float inkCoverage = diffuseColor.a;
+              #include <opaque_fragment>
+              if (signCoverage) gl_FragColor.a = inkCoverage;`);
+        };
+      }
       // Label sheets are often flat, so the bounding sphere can extend
       // far past a street corner. Test runs of four printed quads.
       const runs=sheetRanges(mesh.geometry);
       mesh.onBeforeRender=(_renderer,_scene,camera)=>{
+        if(coverage)mat.alphaToCoverage=coverage.value=_renderer.getRenderTarget()?.samples>1;
         clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
         frustum.setFromProjectionMatrix(clip);
         trimShell(mesh.geometry,runs,frustum);
