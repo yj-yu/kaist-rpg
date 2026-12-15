@@ -60,6 +60,7 @@
       const sgj = K.studyGroup?.state; if (sgj?.total) out.push(["📖", L("스터디 모임", "Study groups"), L(`${sgj.total}번, 쌓인 집중력 +${sgj.buf}`, `${sgj.total} sessions, stored focus +${sgj.buf}`), null]);
       const pkj = K.peaks?.stamps?.(); if (pkj && Object.values(pkj).some(Boolean)) out.push(["🏔️", L("대전 산 도장", "Daejeon summit stamps"), `${Object.values(pkj).filter(Boolean).length}/6`, () => K.peaks.open()]);
       const dlj = K.dialect?.state; if (dlj && Object.keys(dlj.heard).length) out.push(["📗", L("충청 말 수첩", "Local speech notebook"), L(`들은 말 ${Object.keys(dlj.heard).length}, 익힌 말 ${K.dialect.known().length}`, `heard ${Object.keys(dlj.heard).length}, learned ${K.dialect.known().length}`), () => K.dialect.open()]);
+      const btrj = K.blockTray?.state; if (btrj?.n) out.push(["🟨", L("어린이집 블록 봉사", "Daycare block volunteering"), L(`${btrj.n}주, 별 ${btrj.stars}개`, `${btrj.n} weeks, ${btrj.stars} stars`), null]);
       const mzj = K.mouseMaze?.state; if (mzj?.n) out.push(["🐭", L("생쥐 터널 알바", "Mouse tunnel shift"), L(`${mzj.n}주, 별 ${mzj.stars}개, ${mzj.earned.toLocaleString()}원`, `${mzj.n} weeks, ${mzj.stars} stars, ${mzj.earned.toLocaleString()} won`), null]);
       const pdkj = K.parkDeck?.state; if (pdkj?.n) out.push(["🏞️", L("공원 평상 봉사", "Park platform volunteering"), L(`${pdkj.n}주, 별 ${pdkj.stars}개`, `${pdkj.n} weeks, ${pdkj.stars} stars`), null]);
       const scoj = K.scooterCourse?.state; if (scoj?.n) out.push(["🛴", L("킥보드 교실 봉사", "Scooter class volunteering"), L(`${scoj.n}주, 별 ${scoj.stars}개`, `${scoj.n} weeks, ${scoj.stars} stars`), null]);

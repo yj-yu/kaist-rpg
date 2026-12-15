@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    blocktray: ["저마다 다른 색이 한자리에 어울리게 하는 사람.", "You help every different color find its place together."],
     mousemaze: ["작은 존재가 길을 잃지 않게 이어 주는 사람.", "You make sure even the smallest ones never lose their way."],
     parkdeck: ["모두에게 앉을 자리와 지나갈 틈을 같이 챙기는 사람.", "You make room for everyone to sit and still leave a way through."],
     scootercourse: ["꺾일 때마다 곧은 길을 먼저 내어 주는 사람.", "You always leave a straight stretch before the turns."],
