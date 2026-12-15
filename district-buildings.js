@@ -1411,21 +1411,25 @@ window.KaistDistrictBuildings = function(K) {
         const matCorner=(u,d)=>{
           const p=at(u,sill,d),[x,,z]=p;
           const grade=K.walkHeightAt?.(x,z)??K.roadAt?.(x,z)?.surfaceY??K.hAt(x,z);
-          p[1]=grade+.012;
+          p[1]=grade;
           return p;
         };
         const ml=entranceLeft+matInset,mr=entranceRight-matInset;
         const mat=[matCorner(ml,.235),matCorner(mr,.235),matCorner(mr,matDepth),matCorner(ml,matDepth)];
-        quad(bucket,...mat,faces.entryMat,"#f4f1e8");
-        if(K.tier==="high"){
-          // Roll the exposed edges into the paving. Never register
-          // decorative rubber as a new player step.
-          const down=([x,y,z])=>[x,y-.014,z];
-          for(let i=0;i<4;i++){
-            const a=mat[i],b=mat[(i+1)%4];
-            quad(bucket,a,b,down(b),down(a),faces.plain,"#343530");
-          }
+        // The rendered footpath extends past its roadAt centreline
+        // lookup at some mapped door nodes. Carry the paving lift
+        // across that small gap, not the absolute uphill elevation.
+        if(joined && K.roadAt){
+          const approach=sill-K.hAt(door[0]+nx,door[2]+nz);
+          const terrain=mat.map(([x,,z])=>K.hAt(x,z));
+          const lift=Math.max(0,...[approach,...mat.map(([x,,z],i)=>K.roadAt(x,z)?.surfaceY-terrain[i])]
+            .filter(h=>h>=.06 && h<=.151));
+          if(lift)mat.forEach((p,i)=>{p[1]=Math.max(p[1],terrain[i]+lift);});
         }
+        for(const p of mat)p[1]+=.012;
+        // Keep the border in the atlas on every tier. The four thin
+        // vertical sides would cost eight extra triangles per entrance.
+        quad(bucket,...mat,faces.entryMat,"#f4f1e8");
         if(joined){
           // Estimated aluminium reveals, kick plates and a roofed transom.
           // Use the existing terrain sill, never the uphill floor height.

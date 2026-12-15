@@ -489,8 +489,8 @@ test('a mapped door splits a straight wall without losing its opening on short e
   const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
   const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
   vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {add,chunk,room,faces};'),env);
-  function lobby(p,style,door,walkHeightAt){
-    const api=env.window.KaistDistrictBuildings({T:window.THREE,hAt:()=>1.25,walkHeightAt,
+  function lobby(p,style,door,walkHeightAt,roadAt,hAt=()=>1.25){
+    const api=env.window.KaistDistrictBuildings({T:window.THREE,hAt,walkHeightAt,roadAt,
       renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
     api.add({c:[4,2],osm:15,district:1,front:0,door,style,fl:3,n:""},p,[],.4,6,16);
     const {pos,tile}=api.chunk(4,2);
@@ -513,6 +513,11 @@ test('a mapped door splits a straight wall without losing its opening on short e
   assert.equal(ramp.entryFloor.length,4);
   for(const [x,h,z] of ramp.entryFloor)assert(Math.abs(h-grade(x,z)-.012)<1e-7);
   assert.deepEqual([...ramp],[...door]);
+  const path=(x,z)=>z<-.7?{surfaceY:grade(x,z)+.082}:null;
+  const paved=lobby(p,'housing',p[1],grade,path,grade);
+  for(const [x,h,z] of paved.entryFloor)assert(Math.abs(h-grade(x,z)-.094)<1e-7);
+  const bridge=lobby(p,'housing',p[1],grade,()=>({surfaceY:4}),grade);
+  assert.deepEqual(bridge.entryFloor,ramp.entryFloor);
   assert(Math.max(...door.entryFloor.map(v=>Math.abs(v[2])))-
     Math.min(...door.entryFloor.map(v=>Math.abs(v[2])))>.2);
   assert.equal(lobby(p,'housing',undefined).length,0);
