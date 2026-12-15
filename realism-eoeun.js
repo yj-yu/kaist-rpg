@@ -2102,6 +2102,15 @@
         // and end shoes on the recessed gate without blocking the drive.
         ledge(e,...span(5.1,7.4),.08,.086,.107,'#716d67',true);
         e.quad(...span(5.12,7.38),.166,.215,.042,'#48423c','metal');
+        // Fold the shoe back to the fixed glass. Estimated drainage
+        // slots sit between the existing uprights.
+        e.c.face([P(5.12,.215,.042),P(7.38,.215,.042),
+          P(7.38,.215,.014),P(5.12,.215,.014)],'#9d9589','metal');
+        for(const [a,b] of [[5.162,6.21],[6.252,7.33]]){
+          e.quad(...span(a,b),.202,.215,.044,'#827970','metal');
+          for(const u of [a+.12,b-.12])
+            e.quad(...span(u-.036,u+.036),.18,.194,.045,'#211f1e','metal');
+        }
         for(const u of [.128,1.57]){
           e.box(U(u),.015,-1.42,.083,1.205,.091,'#4d4844','metal');
           e.box(U(u),.012,-1.39,.154,.088,.15,'#736d65','metal');

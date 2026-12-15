@@ -259,12 +259,13 @@ test("Eoeun 20 has a clear entrance and no second window behind the curtain",()=
     const dx=x-b.p[1][0],dz=z-b.p[1][1];
     return [-dx*e.dir[0]-dz*e.dir[1],y,dx*e.n[0]+dz*e.n[1]];
   };
-  const panes=[],lids=[],mat=[],noop=()=>{};
+  const panes=[],lids=[],mat=[],slots=[],noop=()=>{};
   spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
     groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
     sign:noop,display:noop,shopGlass:p=>panes.push(p.map(project)),
     face(p,tint){
       if(tint==='#49392e')lids.push(p.map(project));
+      if(tint==='#211f1e')slots.push(p.map(project));
       if(tint==='#37332e')mat.push(p.map(project));
     },
     glazing(x,y,z){
@@ -277,6 +278,8 @@ test("Eoeun 20 has a clear entrance and no second window behind the curtain",()=
   assert.equal(fixed.length,2);
   assert(Math.abs(Math.min(...fixed.flat().map(p=>p[0]))-closedEnd)<1e-6);
   assert.equal(lids.length,7);
+  assert.equal(slots.length,4);
+  assert(slots.flat().every(([u,y,d])=>u>5.162 && u<7.33 && y>.166 && y<.215 && d>.042));
   assert(lids.flat().every(([u,y,d])=>u>2.87 && u<3.85 && y>1.3 && y<2.1 && d> -1.85 && d< -1.605));
   assert.equal(mat.length,1);
   assert(mat[0].every(([u,y,d])=>u>2.82 && u<closedEnd && y<.09 && d<0));
@@ -476,6 +479,9 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
     return {panes,faces};
   }
   const print=inspect("99e0ecdc-239d-46f2-9a00-85344c6da5b3");
+  const pulls=print.faces.filter(f=>f.tint==='#625f5a' && f.points[0][1]===.95);
+  assert.equal(pulls.length,2);
+  assert(pulls.every(f=>f.points[2][1]===1.47));
   const stairGlass=print.faces.filter(f=>f.tint==='#54758b');
   assert.deepEqual(stairGlass.map(f=>[f.points[0][1],f.points[2][1]]),[[.14,2.18],[2.24,2.706]]);
   assert(!print.faces.some(f=>f.tint==='#d8d6cf' && f.points[0][1]===2.5));
@@ -521,6 +527,9 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
   assert.equal(stock.faces.filter(f=>f.tint==="#d8ad6e").length,15);
   assert(stock.panes.some(p=>p[0][1]===.14&&p[2][1]===2.18));
   const bike=inspect(1531059559);
+  const inserts=bike.faces.filter(({points:[p,q],tint})=>tint==='#454440' && Math.abs(Math.hypot(p[0]-q[0],p[2]-q[2])-.99)<1e-6);
+  assert.equal(inserts.length,9);
+  inserts.forEach(({points},i)=>assert(points.every(p=>Math.abs(p[1]-(i+1)*.18-.003)<1e-7)));
   const shadow=bike.faces.find(f=>f.tint==='#433f3d').points[0][1];
   const tyres=bike.faces.filter(f=>f.tint==='#292728' && f.points.length===3);
   assert.equal(tyres.length,24);

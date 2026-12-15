@@ -1744,7 +1744,7 @@
         const h=(j+1)*.18,d=-j*.25;
         // The next riser closes the rear of each tread. Omit the buried
         // underside and light the tread separately from the vertical face.
-        const step=(side,depth)=>e.at(flight+side*.495,h,depth);
+        const step=(side,depth,lift=0)=>e.at(flight+side*.495,h+lift,depth);
         e.quad(flight-.495,flight+.495,h-.18,h,d,'#524d49','stone');
         c.face([step(-1,d),step(1,d),step(1,d-.25),step(-1,d-.25)],'#8f8981','stone');
         for(const side of [-1,1]){
@@ -1752,11 +1752,16 @@
           c.face([step(side,d),step(side,d-.25),e.at(x,h-.18,d-.25),e.at(x,h-.18,d)],'#66625d','stone');
         }
         e.quad(flight-.495,flight+.495,h-.024,h,d+.003,'#a59c8d','metal');
-        if(j%4===0)block(e,flight+.45,h,d-.08,.043,.84,.043,'#827d76','metal');
+        // Estimated anti-slip strip behind the metal nosing.
+        c.face([step(-1,d-.027,.003),step(1,d-.027,.003),
+          step(1,d-.084,.003),step(-1,d-.084,.003)],'#454440','paint');
+        // Inset the uphill edge of each post into the inclined rail.
+        if(j%4===0)block(e,flight+.45,h,d-.0785,.043,.858,.043,'#827d76','metal');
       }
       const rail=(j,du,dy)=>e.at(flight+.45+du,1.02+j*.18+dy,-j*.25-.1);
       for(const du of [-.026,.026])c.face([rail(0,du,0),rail(8,du,0),rail(8,du,.06),rail(0,du,.06)],'#978e81','metal');
       c.face([rail(0,-.026,.06),rail(8,-.026,.06),rail(8,.026,.06),rail(0,.026,.06)],'#c5c1b5','metal');
+      c.face([rail(0,.026,0),rail(8,.026,0),rail(8,-.026,0),rail(0,-.026,0)],'#4b4743','metal');
       for(const j of [0,8])
         c.face([rail(j,-.026,0),rail(j,.026,0),rail(j,.026,.06),rail(j,-.026,.06)],'#706861','metal');
       e.quad(V(e,.605),L,0,G,-2.3,'#343333','paint');
@@ -2147,6 +2152,10 @@
       for(const u of [.48,.5]){
         for(const y of [.99,1.4])block(e,V(e,u),y,.192,.036,.036,.09,'#8e897f','metal');
         block(e,V(e,u),.95,.214,.038,.52,.04,'#c3c2ba','metal');
+        // The pulls stand free of the glass between the brackets.
+        const x=V(e,u);
+        e.quad(x-.019,x+.019,.95,1.47,.174,'#625f5a','metal');
+        e.quad(x-.018,x-.009,.95,1.47,.216,'#ebe5d6','metal');
       }
       const ramp=(f,t,lift=0)=>{
         const p=e.at(V(e,f),0,.14+.45*t);
