@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    ringlock: ["엉킨 문제도 거꾸로 차근차근 풀어내는 사람.", "You untangle problems by working backward, step by step."],
     mealrun: ["누군가의 밥이 식지 않게 마음 쓰는 사람.", "You care enough to keep someone's meal warm."],
     potbot: ["빠뜨리는 것 없이 다 챙기는 사람.", "You never miss a single one."],
     tteokends: ["어른들 앞에서도 한 수 앞을 내다보는 사람.", "You think a move ahead, even against the masters."],

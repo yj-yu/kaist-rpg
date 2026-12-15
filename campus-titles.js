@@ -355,6 +355,7 @@
     ["whereami1", "u", ["한 방에 찾음", "Found in One"], ["'나 어디게' 실마리 하나만 보고 친구 찾기", "Find a friend from just one where-am-I clue"], "whereOne", 1],
     ["twentyq4", "u", ["질문 설계자", "Question Architect"], ["스무고개를 질문 넷 이하로 맞히기", "Win twenty questions in four or fewer"], "tqFast", 1],
     ["santa10", "u", ["편지 읽는 산타", "Santa Who Reads Letters"], ["산타 봉사에서 아이 다섯 모두 딱 맞는 선물", "Give all five kids the perfect gift as Santa"], "santaPerfect", 1],
+    ["ringUndoer", "u", ["고리 푸는 손", "Ring Undoer"], ["고리 자물쇠 별 둘 두 번", "Earn both ring lock stars twice"], "rlkPerfect", 2],
     ["warmRunner", "u", ["온기 배달부", "Warm Courier"], ["도시락 배달 별 둘 두 번", "Earn both meal delivery stars twice"], "mrnPerfect", 2],
     ["potPilot", "u", ["화단 로봇 조종사", "Garden Bot Pilot"], ["화단 로봇 별 둘 두 번", "Earn both garden robot stars twice"], "pbtPerfect", 2],
     ["endGamer", "u", ["할머니의 맞수", "Grandma's Rival"], ["양 끝 떡 집기 별 둘 두 번", "Earn both rice cake game stars twice"], "tkePerfect", 2],
@@ -908,6 +909,7 @@
     K.on("whereAmI", e => e?.step === "found" && e.clues <= 1 && bump("whereOne"));
     K.on("twentyQ", e => e?.step === "win" && e.used <= 4 && bump("tqFast"));
     K.on("santa", e => e?.step === "deliver" && e.score >= 10 && bump("santaPerfect"));
+    K.on("ringLock", e => { if (e?.stars === 2) bump("rlkPerfect"); });
     K.on("mealRun", e => { if (e?.stars === 2) bump("mrnPerfect"); });
     K.on("potBot", e => { if (e?.stars === 2) bump("pbtPerfect"); });
     K.on("tteokEnds", e => { if (e?.stars === 2) bump("tkePerfect"); });
