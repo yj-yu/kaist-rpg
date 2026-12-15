@@ -939,6 +939,34 @@ test('the glass leaf at the Nongdae bicycle shop reaches the metal shoe below th
   }
 });
 
+function photoWall(name,width,detail){
+  const source=fs.readFileSync(require.resolve('../district-photos.js'),'utf8');
+  const env={window:{KAIST_REALISM:window.KAIST_REALISM}};
+  vm.runInNewContext(source.replace('  const specs=[','  window.paint='+name+'; const specs=['),env);
+  const panels=[],faces=[];
+  env.window.paint({width,detail,at:(...p)=>p,panel:(...p)=>panels.push(p),quad:(p,uv)=>faces.push({p,uv})});
+  return {panels,faces};
+}
+
+test('office transoms follow both edges of each donor band, including substituted rows',()=>{
+  for(const detail of [true,false]){
+    const {panels,faces}=photoWall('office',46.92,detail);
+    const panes=panels.filter(p=>p[4]===-.18);
+    assert.equal(panes.length,42);
+    for(const [l,r,y,head,,uv] of panes){
+      const rails=panels.filter(p=>p[0]===l && p[1]===r && p[4]>-.13 && p[4]<0 && p[2]>y && p[3]<head);
+      assert.equal(rails.length,detail?2:1);
+      for(const [,,bottom,top,,src] of rails){
+        assert.equal(src[0],uv[0]);assert.equal(src[2],uv[2]);
+        assert(Math.abs((head-(bottom+top)/2)*65/3.75-(src[1]+1-uv[1]))<1e-7);
+      }
+      if(detail)assert(rails[0][3]<rails[1][2]);
+    }
+    assert.equal(faces.filter(({p})=>p[0][2]===0 && p[1][2]===.025).length,detail?14:0);
+    assert.equal(faces.filter(({p})=>p[0][2]===.025 && p[2][2]===.105).length,detail?8:0);
+  }
+});
+
 test('N12 lintels follow each photographed row without crossing the entry or annex',()=>{
   const source=fs.readFileSync(require.resolve('../district-photos.js'),'utf8');
   const env={window:{}};

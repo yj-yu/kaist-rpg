@@ -2,9 +2,16 @@
 // All geometry is anchored to the existing footprint and shares its roof datum.
 (() => {
   "use strict";
-  function office({panel,at,quad,width:w}){
+  function office({panel,at,quad,width:w,detail}){
     const {officeBays}=window.KAIST_REALISM.eoeun["osm:481320999"];
     const x=u=>u*w/800;
+    // Upper and lower edges of the dark band in each donor, relative
+    // to rows 94, 159 and 224. The outer tree-covered crops aren't used.
+    const bands=[
+      [[20,28],[21,29],[21,29],[21,30],[21,30],[22,31],[23,31]],
+      [null,[19,28],[20,29],[21,30],[21,30],[22,31]],
+      [null,[19,28],[20,29],[21,30],[22,31],[23,32]]
+    ];
     panel(0,w,26.9,29.8,.105,[1,2,799,75]);
     let left=0;
     for(const [i,[a,b]] of officeBays.entries()){
@@ -21,8 +28,13 @@
         // original donor and UV phase across both sides of the centre bar.
         const mid=x((a+b)/2),source=(u+v)/2;
         panel(mid-.034,mid+.034,y,y+3.75,-.13,[source-1,top,source+1,top+65],-.18);
-        const rail=y+3.75*(1-29/65);
-        panel(x(a),x(b),rail-.038,rail+.038,-.104,[u+1,top+27,v-1,top+29],-.18);
+        const [upper,lower]=bands[row][donor];
+        const bar=(line,depth)=>{
+          const rail=y+3.75*(1-line/65);
+          panel(x(a),x(b),rail-.038,rail+.038,depth,[u+1,top+line-1,v-1,top+line+1],-.18);
+        };
+        bar(lower,-.104);
+        if(detail)bar(upper,-.116);
       }
       // The seven slots begin at row 76, above the glass at row 94.
       // Return the photographic lintel to the recessed window plane,
@@ -31,10 +43,21 @@
       panel(x(a),x(b),head,head+1.025,.116,[a+1,76,b-1,94]);
       quad([at(x(a),head,-.18),at(x(b),head,-.18),
         at(x(b),head,.116),at(x(a),head,.116)],[a+1,92,b-1,95]);
+      if(detail){
+        // The existing stone model ends at depth zero. Bridge only
+        // the thickness of the photo overlay to avoid coplanar jambs.
+        for(const [px,src] of [[a,a-3],[b,b+1]])
+          quad([at(x(px),4.4,0),at(x(px),4.4,.025),
+            at(x(px),head,.025),at(x(px),head,0)],[src,78,src+2,157]);
+        quad([at(x(left),head,.025),at(x(a),head,.025),
+          at(x(a),head,.105),at(x(left),head,.105)],[left+1,73,a-1,75]);
+      }
       panel(x(a),x(b),4.34,4.412,.092,[a+1,155,b-1,158],-.18);
       left=b;
     }
     for(let j=0;j<5;j++)panel(x(left),w,4.4+j*4.5,8.9+j*4.5,.025,[698,79,798,155]);
+    if(detail)quad([at(x(left),26.9,.025),at(w,26.9,.025),
+      at(w,26.9,.105),at(x(left),26.9,.105)],[left+1,73,799,75]);
   }
   function wing({panel,width:w}){
     for(let f=0;f<3;f++){
