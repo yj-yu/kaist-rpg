@@ -1954,8 +1954,11 @@
         const pleat=(i,y)=>{
           const drop=(3.27-y)/3.1, fullness=Math.sin(i*Math.PI/24);
           const gather=.019*Math.sin(i*1.15)+.028*drop*Math.sin(i*.83);
+          // The middle of the cloth hangs away from the backing.
+          // Keep the outer edges straight and close against the jambs.
+          const bow=.042*fullness*Math.sin(Math.PI*drop);
           return P(5.12+2.26*i/24+fullness*gather,y,
-            -.221+(i%2?1:-1)*(.014+.009*drop)+.016*drop*Math.cos(i*.93));
+            -.221+bow+(i%2?1:-1)*(.014+.009*drop)+.016*drop*Math.cos(i*.93));
         };
         // Close the two ends of the folded cloth behind the mullions.
         // Inferred returns stop behind the glass, without crossing the door.
@@ -1966,10 +1969,12 @@
         for(let i=0;i<24;i++){
           const strip=(a,b,col)=>e.c.face([pleat(i,a),pleat(i+1,a),pleat(i+1,b),pleat(i,b)],col,'paint');
           const light=2+1.4*Math.sin(i*1.27)+.58*Math.sin(i*.76+.41);
-          strip(.17,3.07,fabric[Math.round(light)]);
+          const tone=fabric[Math.round(light)];
+          strip(.17,1.48,tone);
+          strip(1.48,3.07,tone);
           // A single sewn hem follows the existing folds. No extra panes.
           const hem=y=>[i,i+1].map(k=>{
-            const v=pleat(k,.17),t=(y-.17)/2.9,w=pleat(k,3.07);
+            const v=pleat(k,.17),t=(y-.17)/(1.48-.17),w=pleat(k,1.48);
             return [v[0]*(1-t)+w[0]*t+.006*e.n[0],y,v[2]*(1-t)+w[2]*t+.006*e.n[1]];
           });
           const [a,b]=hem(.215),[c,d]=hem(.273);

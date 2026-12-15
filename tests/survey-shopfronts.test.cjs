@@ -345,7 +345,7 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
       assert(sign.some(p=>Math.abs(p[0][0]-p[1][0])>8 && p[0][1]===3.3));
       assert(equipment.length>0);
       assert(equipment.every(([x,y,z])=>x>=3.8 && x<=4.7 && y>=1.015 && z>.62));
-      assert.equal(fabric.length,48);
+      assert.equal(fabric.length,72);
       assert.equal(hems.length,24);
       for(let j=0;j<hems.length;j++){
         const [a,b,c,d]=hems[j];
@@ -358,11 +358,13 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
       assert(pivots.flat().every(([x,y,z])=>x>2.72&&x<3 && y>0 && y<2.94 && z<0));
       assert(new Set(tones).size>=4);
       assert.notDeepEqual(tones.slice(0,8),tones.slice(8,16));
-      for(let i=0;i<fabric.length;i+=2){
-        const [a,b,c,d]=fabric[i],header=fabric[i+1];
+      for(let i=0;i<fabric.length;i+=3){
+        const [a,b,c,d]=fabric[i],upper=fabric[i+1],header=fabric[i+2];
         assert(a[0]<b[0] && d[0]<c[0]);
-        assert.deepEqual([d,c],[header[0],header[1]]);
-        assert(fabric[i].every(([u,,depth])=>u>5.11&&u<7.39&&Math.abs(depth)>.15));
+        assert.deepEqual([d,c],[upper[0],upper[1]]);
+        assert.deepEqual([upper[3],upper[2]],[header[0],header[1]]);
+        assert([...fabric[i],...upper,...header].every(([u,,depth])=>u>5.11&&u<7.39&&depth>.12&&depth<.31));
+        if(i===36)assert(d[2]<a[2]-.015 && d[2]<upper[3][2]-.015);
       }
       const door=shopPanes.find(p=>Math.abs(local(p[1])[2]-local(p[0])[2])>.75);
       assert(door,"open door");
