@@ -325,14 +325,35 @@
       const y=4+3.2*f;
       for(let j=0;j<3;j++){
         const a=split*j/3,b=split*(j+1)/3;
-        panel(a,b,y,y+3.2,.105,tile(0,.054,.045,.99,.82));
         // Window in tile 0 ends at x=161, y=125 on the 800 px sheet.
         // The left edge is cropped. Stop at that edge instead of adding
         // another jamb. The projected sill and upper lip are estimates.
         const end=a+(b-a)*(161-12.584)/183.456;
         const sill=y+3.2*(162.72-125)/151.9;
+        const stone=detail?.18:.105;
+        if(detail){
+          // Split the photographed stone at the window edges (rows
+          // 59 and 125). Keep the glass above the fallback's 10 cm
+          // sill. Estimated relief is entirely outside the original wall.
+          const [l,t,r,s]=tile(0,.054,.045,.99,.82);
+          const head=y+3.2*(s-59)/(s-t);
+          panel(a,b,head,y+3.2,stone,[l,t,r,59]);
+          panel(a,b,y,sill,stone,[l,125,r,s]);
+          panel(end,b,sill,head,stone,[161,59,r,125]);
+          panel(a,end,sill,head,.105,[l,59,161,125]);
+          for(const [u,px] of [[a,l],[end,161]])
+            quad([at(u,sill,.105),at(u,sill,stone),at(u,head,stone),at(u,head,.105)],
+              [px,59,px+1,125]);
+          if(j===0)quad([at(a,y,0),at(a,y,.105),at(a,y+3.2,.105),at(a,y+3.2,0)],[l,t,l+2,s]);
+          if(j===0)for(const [lo,hi] of [[y,sill],[head,y+3.2]])
+            quad([at(a,lo,.105),at(a,lo,stone),at(a,hi,stone),at(a,hi,.105)],[l,t,l+2,s]);
+          if(f!==1){
+            const edge=f===0?y:y+3.2;
+            quad([at(a,edge,.02),at(b,edge,.02),at(b,edge,stone),at(a,edge,stone)],[l,t,r,t+2]);
+          }
+        }else panel(a,b,y,y+3.2,.105,tile(0,.054,.045,.99,.82));
         panel(a,end,sill-.065,sill+.018,.218,[14,122,160,125],.105);
-        panel(a,end,y+2.183,y+2.244,.159,[14,56,160,60],.105);
+        panel(a,end,y+2.183,y+2.244,stone+.054,[14,56,160,60],.105);
         // Aluminium meeting stile at x=47. Keep the lower privacy
         // sheet at the last bay in front of this frame.
         const stile=a+(b-a)*(47-12.584)/183.456;

@@ -1032,6 +1032,15 @@ test('Daehak keeps all nine openings registered with their stone cutouts and pro
     }
   }
   const {panels,faces}=photoWall('daehak',24.12,true);
+  const cafe=panels.filter(p=>p[4]===.105 && p[5][1]===59 && p[5][2]===161);
+  assert.equal(cafe.length,9);
+  for(const [a,b,lo,hi,d,uv] of cafe){
+    assert.equal(uv[3],125);
+    assert(Math.abs((hi-lo)/3.2-66/151.9)<1e-7);
+    for(const u of [a,b])assert(faces.some(({p})=>p[0][0]===u && p[0][1]===lo &&
+      p[0][2]===d && p[1][2]===.18 && p[2][1]===hi));
+    assert(panels.some(p=>p[0]===b && p[2]===lo && p[3]===hi && p[5][0]===uv[2]));
+  }
   const panes=panels.filter(([,,,,,uv])=>uv.join(',')==='261,55,378,151' || uv.join(',')==='437,73,525,183');
   assert.equal(panes.length,9);
   for(const [l,r,b,t,d,uv] of panes){
