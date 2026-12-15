@@ -121,7 +121,23 @@ window.KRPG.onBuilt(K => {
       for(const [x,z,c] of [[.15,.1,"#b94739"],[-.1,-.12,"#d3a72c"]]){
         add(new T.CylinderGeometry(.038,.044,.11,8).translate(x,.78,z),c,4);
         add(new T.ConeGeometry(.023,.052,8).translate(x,.861,z),"#eee7d4",4);
+        add(new T.CylinderGeometry(.024,.024,.018,8).translate(x,.895,z),"#eee7d4",4);
       }
+      // Korean alley tables usually carry more than two floating condiment
+      // bottles. A weighted tissue dispenser, its exposed sheet and a slim
+      // utensil cup give the tabletop recognisable scale at walking distance.
+      // These are representative estimates because the placement has no
+      // redistributable street photograph.
+      P.box(add,.19,.105,.115,.205,.777,-.17,"#d7d4cc",1);
+      P.box(add,.082,.006,.016,.205,.833,-.17,"#4b4a47",1);
+      add(new T.BoxGeometry(.095,.045,.008).rotateZ(-.18)
+        .translate(.205,.864,-.17),"#f4f1e9",4);
+      add(new T.CylinderGeometry(.047,.052,.115,10,1,true)
+        .translate(-.215,.778,.145),"#a9afb0",1);
+      add(new T.TorusGeometry(.049,.007,3,10).rotateX(Math.PI/2)
+        .translate(-.215,.838,.145),"#9ca2a3",1);
+      for(const x of [-.235,-.222,-.207,-.192])
+        P.bar(add,[x,.792,.145],[x+.014,.952,.145],.0045,"#b89463",4,1);
     }
   });
   const nb = bikes.length ? P.near(K, bikeGeo, bikes, { name: "district-delivery-bikes", range: 140, lowRange: 80,
