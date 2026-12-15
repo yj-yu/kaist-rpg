@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    spongeCube: { ev: "spongeCube", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🧽", n: ["물감 놀이터 정리 봉사", "Paint playground cleanup"] },
     mirrorHouse: { ev: "mirrorHouse", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🧛", n: ["거울방 알바", "Mirror room shift"] },
     horsePath: { ev: "horsePath", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🐴", n: ["장기 교실 마 길 봉사", "Janggi class horse path volunteering"] },
     cableDuct: { ev: "cableDuct", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🩻", n: ["케이블 덕트 알바", "Cable duct shift"] },
