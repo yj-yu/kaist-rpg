@@ -8,6 +8,7 @@
   const L = (k, e) => (window.I18N ? I18N.L(k, e) : k);
   // [이벤트, 시간, 셈할지, 이름]
   const RULES = [
+    ["trailSplit", 2, () => true, ["관평천 둘레길 정화", "Gwanpyeong stream trail cleanup"]],
     ["seatLedger", 2, () => true, ["대흥동 소극장 예매 장부", "Daeheung-dong theater ledger"]],
     ["plotSplit", 2, () => true, ["탄방동 주민 텃밭 나누기", "Tanbang community garden plots"]],
     ["cartSplit", 2, () => true, ["유성 장터 장바구니 배달", "Yuseong market basket delivery"]],
