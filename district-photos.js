@@ -191,6 +191,13 @@
       [[270.1,282.2,293.9],[514.6,525.6,538.5],[576,588.5,600.2],[699.8,712.7,724.4]];
     const lower=primary?{1:[271.3,281.1,291.2],3:[691.6,701.8,711.9]}:
       {1:[513.9,524.8,537.7],3:[699.4,710.7,723.6]};
+    // Peak mean luminance in [t+1,t+5) near each quarter of the
+    // opening. Above the rail the peaks shift independently of the
+    // sliding panes below. The second donor row has its own offsets.
+    const upper=primary?[[58.8,68.9,79.1],[270.9,280.7,291.2],[430.3,440.4,450.2],[686.9,697.1,707.6]]:
+      [[270.5,281.4,294.3],[514.6,527.1,538.5],[576.4,587.3,600.2],[700.6,713.1,724.4]];
+    const upperAlt=primary?{1:[270.9,281.1,291.2],3:[690.4,701.4,711.5]}:
+      {1:[513.9,525.2,538.1],3:[699.4,710.7,724]};
     const storey=h/4;
     for(let i=0;i<bays;i++){
       const a=i*unit,b=a+unit;
@@ -231,6 +238,11 @@
           // One face per bar, stopping under the rail. Skip the central
           // pair of bays concealed behind the entrance projection.
           if(b<=mid-unit+.001 || a>=mid+unit-.001){
+            for(const px of (offset?upperAlt[k]:upper[k])){
+              const u=a+(px-x0)*unit/(x1-x0);
+              panel(u-.026,u+.026,y+.038,head,recess+.029,
+                [px-.4,t+offset,px+.4,rail+offset-.4]);
+            }
             for(const px of (offset?lower[k]:stiles[k])){
               const u=a+(px-x0)*unit/(x1-x0);
               panel(u-.031,u+.031,sill,y-.038,recess+.032,
