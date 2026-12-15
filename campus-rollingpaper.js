@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    shuntyard: ["엉킨 순서를 차근차근 제자리로 돌려놓는 사람.", "You put tangled orders back in place, one step at a time."],
     eqbalance: ["양쪽이 꼭 맞을 때까지 차분히 세어 보는 사람.", "You count patiently until both sides match exactly."],
     debatesplit: ["누구 편도 아니면서 모두가 제자리를 찾게 해 주는 사람.", "You take no side yet help everyone find theirs."],
     stagecheck: ["떠나기 전에 꼭 한 번 챙겨 주는 사람.", "You always check in before anyone has to leave."],
