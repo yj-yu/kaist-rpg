@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["soilCreek", ["soilCreek"], () => true, ["학교 원심기 실험실에서 흙 모형 채우는 알바를 했어", "I filled soil models at a campus centrifuge lab"], ["\"흙장난으로 돈도 버네\"", "\"Getting paid to play in the dirt, huh\""]],
     ["lilyRipple", ["lilyRipple"], () => true, ["동네 공원 연못에 수련 화분 띄우는 봉사를 했어", "I floated lily pots at a neighborhood park pond"], ["\"여름에 사진 보내 줘\"", "\"Send me a photo in summer\""]],
     ["gutterSlant", ["gutterSlant"], () => true, ["학교 연구센터 옥상에서 빗물 홈통 놓는 알바를 했어", "I laid rain gutters on a campus research roof"], ["\"높은 데선 조심해라\"", "\"Be careful up high\""]],
     ["magnetBox", ["magnetBox"], () => true, ["동네 도서관 어린이 자석 교실에서 봉사했어", "I volunteered at a library kids' magnet class"], ["\"애들 보는 게 제일 힘든데 대견하다\"", "\"Looking after kids is the hardest job. Proud of you\""]],

@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    soilcreek: ["🏜️", ["원심기 돌 때 둘이 숨죽이고 보던 거, 그 웅웅 소리가 아직 들려.", "Holding our breath while the centrifuge spun. I can still hear that hum."]],
     lilyripple: ["🐸", ["연못가에서 개구리 소리 들으며 번호 달던 거, 여름에 꽃 피면 꼭 같이 가자.", "Tagging pots to the sound of frogs by the pond. We have to go back when they bloom."]],
     gutterslant: ["🌧️", ["호스 물 맞고 둘이 옥상에서 웃던 거, 다음엔 진짜 비 올 때 보러 가자.", "Getting splashed by the hose on that roof. Let's go watch it in real rain sometime."]],
     magnetbox: ["🔴", ["아이가 우리한테 자석 블록 선물로 준 거, 아직 필통에 붙어 있어.", "That magnet block a kid gave us is still stuck to my pencil case."]],
