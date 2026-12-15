@@ -552,7 +552,17 @@ K.onBuilt(()=>{
   document.documentElement.style.setProperty("--gk-map-bottom",defaultTop+"px");
  };
  addEventListener("resize",syncTracker);
- if(window.ResizeObserver)new ResizeObserver(syncTracker).observe(miniPanel);window.Panels?.on("change",syncTracker);syncTracker();
+ // The tracker is observed too. Changing its max-height during the
+ // minimap's resize delivery can leave a notification undelivered.
+ if(window.ResizeObserver){
+  let pending=false;
+  new ResizeObserver(()=>{
+   if(pending)return;
+   pending=true;
+   requestAnimationFrame(()=>{pending=false;syncTracker();});
+  }).observe(miniPanel);
+ }
+ window.Panels?.on("change",syncTracker);syncTracker();
 
  // Legacy controls remain available through the Gwanak-style "more" page.
  addEventListener("keydown",e=>{
