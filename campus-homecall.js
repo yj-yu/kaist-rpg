@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["darkExit", ["darkExit"], () => true, ["원도심 건물 야간 개방에서 정전 대피 안내를 했어", "I guided an evacuation during a blackout at a downtown heritage building"], ["\"집에 손전등 배터리 있나 봐야겠다\"", "\"I should check our flashlight batteries\""]],
     ["dormLeague", ["dormLeague"], () => true, ["기숙사 층별 풋살 리그 일정을 짜는 알바를 했어", "I scheduled the dorm floor futsal league"], ["\"너는 뛰지는 않고?\"", "\"And you don\'t play?\""]],
     ["lightStrand", ["lightStrand"], () => true, ["도안 호수공원에 겨울 전구 다는 봉사를 했어", "I helped string winter lights at Doan Lake Park"], ["\"사진 찍어서 보내 봐\"", "\"Send me a photo\""]],
     ["carpetTile", ["carpetTile"], () => true, ["새 건물 라운지 카펫 까는 알바를 했어", "I laid carpet tiles in a new building lounge"], ["\"집 장판도 좀 깔아 주라\"", "\"Come redo our floor too\""]],
