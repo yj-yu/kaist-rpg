@@ -1730,19 +1730,37 @@
           for(let j=0;j<9;j++)e.c.face([rim(j,0),rim(j+1,0),rim(j+1,.066),rim(j,.066)],'#48454a','metal');
         }
         e.box(pole,foot+7.31,2,1.79,.1,.11,'#625f5f','metal');
-        for(const dx of [-.58,.63])e.c.cylinder(px+dx*e.dir[0],foot+6.43,pz+dx*e.dir[1],.31,.82,'#898787',8);
         e.box(U(8.12),foot+6.22,.07,.09,1.91,.13,'#696262','metal');
         e.box(pole,foot+6.4,1.99,1.71,.09,.14,'#4b4845','metal');
         for(const [h,drop] of [[5.2,.68],[5.34,.74],[6.87,1.09]]){
-          const wire=(j,d)=>e.at(U(.32+j*.78),foot+h+d+1.15*(j/10)-drop*(j/5)*(2-j/5),1.94*(1-(j/10)**4));
-          for(let j=0;j<10;j++)e.c.face([wire(j,0),wire(j+1,0),wire(j+1,.026),wire(j,.026)],'#303033','paint');
+          // Estimated wall sockets. End each cable outside the plaster.
+          const end=foot+h+1.15;
+          e.box(U(8.12),end-.045,.194,.104,.09,.13,'#49484a','metal');
+          e.box(U(8.12),end-.052,.215,.118,.104,.035,'#a8a397','paint');
+          const wire=(j,k)=>{
+            const t=j/10;
+            return e.at(U(.32+7.8*t),foot+h+1.15*t-4*drop*t*(1-t)+(k===0 ? .014 : -.012),
+              1.94-1.74*t**4+(k===0 ? 0 : k===1 ? .012 : -.012));
+          };
+          // A triangular section keeps the sag visible from underneath.
+          for(let j=0;j<10;j++)for(let k=0;k<3;k++){
+            const next=(k+1)%3;
+            e.c.face([wire(j,k),wire(j+1,k),wire(j+1,next),wire(j,next)],k===1?'#303033':'#464646','paint');
+          }
         }
-        // Infer narrow rolled rims and a central seam on each cylinder
-        // from the existing octagonal equipment. Keep the same pole base.
+        // Use the same local axes for the octagonal shells and rolled rims.
+        // Close their undersides facing the street. Depths are inferred.
         for(const dx of [-.58,.63]){
-          const ring=(j,y)=>e.at(pole+dx+.322*Math.cos(j*Math.PI/4),foot+y,1.94+.322*Math.sin(j*Math.PI/4));
-          for(const h of [6.46,7.18])for(let j=0;j<8;j++)
-            e.c.face([ring(j,h),ring(j+1,h),ring(j+1,h+.046),ring(j,h+.046)],'#525354','metal');
+          const ring=(j,y,r)=>e.at(pole+dx+r*Math.cos(j*Math.PI/4),foot+y,1.94+r*Math.sin(j*Math.PI/4));
+          const rims=[[6.43,.31],[6.46,.322],[6.506,.322],[6.506,.31],[7.18,.31],[7.18,.322],[7.226,.322],[7.25,.31]];
+          for(let j=0;j<8;j++){
+            for(let i=1;i<rims.length;i++){
+              const a=rims[i-1],b=rims[i];
+              e.c.face([ring(j,...a),ring(j+1,...a),ring(j+1,...b),ring(j,...b)],i===4?'#898787':'#525354','metal');
+            }
+            e.c.face([ring(0,6.43,0),ring(j+1,6.43,.31),ring(j,6.43,.31)],'#575655','metal');
+            e.c.face([ring(0,7.25,0),ring(j,7.25,.31),ring(j+1,7.25,.31)],'#999897','metal');
+          }
           e.quad(pole+dx-.029,pole+dx+.029,foot+6.506,foot+7.18,2.252,'#73777a','metal');
         }
         // Recess the gate and side walls under the continuous shop fascia.

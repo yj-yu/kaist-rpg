@@ -152,6 +152,28 @@ test("Pruned street trees follow the local pavement and keep stable silhouettes"
   assert(Math.max(...points.map(p=>p[1]))<6.5);
 });
 
+test("Eoeun 20 service cables finish inside the three wall sockets above the drive",()=>{
+  const b=city.b.find(b=>b.osm===484476107),spec=window.KAIST_REALISM.eoeun["osm:"+b.osm];
+  const e=window.KaistDistrictKit.edges({polygon:b.p})[0];
+  const noop=()=>{},ends=[],bases=[];
+  spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+    groundAt:()=>0,groundOffset:()=>0,walkAt:()=>.18,box:noop,cylinder:noop,
+    sign:noop,display:noop,shopGlass:noop,glazing:noop,
+    face(points,tint){
+      if(tint==="#575655")bases.push(points);
+      if(tint!=="#303033")return;
+      const [x,y,z]=points[1],dx=x-b.p[1][0],dz=z-b.p[1][1];
+      if(Math.abs(dx*e.dir[0]+dz*e.dir[1]+8.12)<.001){
+        assert(Math.abs(dx*e.n[0]+dz*e.n[1]-.2)<.015);
+        ends.push(y);
+      }
+    }});
+  assert.equal(bases.length,16);
+  assert.equal(ends.length,3);
+  for(const [i,h] of [5.2,5.34,6.87].entries())
+    assert(Math.abs(ends[i]-(.18-.08+h+1.15))<.045);
+});
+
 test("Eoeun 20 has a clear entrance and no second window behind the curtain",()=>{
   const b=city.b.find(b=>b.osm===484476107),spec=window.KAIST_REALISM.eoeun["osm:"+b.osm];
   const e=window.KaistDistrictKit.edges({polygon:b.p})[0];
