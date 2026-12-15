@@ -82,8 +82,8 @@ test("apron grates follow both triangles, continuous slabs share vertices and ga
   // Inspect only the apron buffer, before unrelated signs and street furniture are added.
   const src=fs.readFileSync(require.resolve("../district-buildings.js"),"utf8");
   vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {apron,chunk};'),env);
-  const build=(depths,osm)=>{
-    const api=env.window.KaistDistrictBuildings({T:window.THREE,tier:"low",hAt:(x,z)=>.08*x*z+.12*z*z,
+  const build=(depths,osm,tier="low")=>{
+    const api=env.window.KaistDistrictBuildings({T:window.THREE,tier,hAt:(x,z)=>.08*x*z+.12*z*z,
       renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
     api.apron({osm,c:[5,0],elevation:{edge:0,apronDepths:depths}},[[0,0],[10,0],[10,5],[0,5]]);
     return api.chunk(5,0);
@@ -102,27 +102,48 @@ test("apron grates follow both triangles, continuous slabs share vertices and ga
   }
   assert.equal(mesh.tile.filter(t=>t===24).length,15);
   assert(mesh.index.every(i=>i>=0&&i<mesh.tile.length));
-  const drains=[];
-  for(let i=0;i<mesh.tile.length;i++)if(mesh.tile[i]===25){
-    const [x,y,z]=mesh.pos.slice(i*3,i*3+3);
-    drains.push([x,y,z]);
-    assert(mesh.uv.slice(2*i,2*i+2).every(v=>v>=-1e-8&&v<=1+1e-8));
-    // Independent barycentric check against the triangles actually submitted.
-    let found=false;
-    for(let k=0;k<mesh.index.length;k+=3){
-      const ids=mesh.index.slice(k,k+3);
-      if(ids.some(j=>mesh.tile[j]!==24))continue;
-      const [a,b,c]=ids.map(j=>mesh.pos.slice(j*3,j*3+3));
-      const cross=(a,b,c)=>(b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2]);
-      const p=[x,y,z],den=cross(a,b,c);
-      const u=cross(p,b,c)/den,v=cross(a,p,c)/den,w=1-u-v;
-      if(Math.min(u,v,w)<-1e-8)continue;
-      assert(Math.abs(y-u*a[1]-v*b[1]-w*c[1]-.004)<1e-7);
-      found=true;
-    }
-    assert(found);
+  function checkDrain(mesh){
+    const drains=[];
+    for(let i=0;i<mesh.tile.length;i++)if(mesh.tile[i]===25){
+      const [x,y,z]=mesh.pos.slice(i*3,i*3+3);
+      drains.push([x,y,z]);
+      assert(mesh.uv.slice(2*i,2*i+2).every(v=>v>=-1e-8&&v<=1+1e-8));
+      // Independent barycentric check against the triangles actually submitted.
+      let found=false;
+      for(let k=0;k<mesh.index.length;k+=3){
+        const ids=mesh.index.slice(k,k+3);
+        if(ids.some(j=>mesh.tile[j]!==24))continue;
+        const [a,b,c]=ids.map(j=>mesh.pos.slice(j*3,j*3+3));
+        const cross=(a,b,c)=>(b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2]);
+        const p=[x,y,z],den=cross(a,b,c);
+        const u=cross(p,b,c)/den,v=cross(a,p,c)/den,w=1-u-v;
+        if(Math.min(u,v,w)<-1e-8)continue;
+        assert(Math.abs(y-u*a[1]-v*b[1]-w*c[1]-.004)<1e-7);
+        found=true;
+      }
+      assert(found);
   }
   assert(drains.length>4,"grate crosses the panel diagonal");
+  }
+  checkDrain(mesh);
+  checkDrain(build(depths,10,"high"));
+  for(const tier of ["mid","high"]){
+    const m=build([.15,2,0,3,.25],10,tier);
+    const vertices=new Set();
+    for(let i=0;i<m.tile.length;i++)if(m.tile[i]===24){
+      const [x,y,z]=m.pos.slice(3*i,3*i+3);
+      assert(Math.abs(m.uv[2*i+1]+z/2)<1e-9);
+      assert(x<=2.5||x>=7.5);
+      vertices.add([x,y,z].join());
+    }
+    assert.equal(vertices.size,16);
+    // Every point on the exposed ends has a matching skirting vertex,
+    // including the grade break and both ends of the bevel.
+    const skirt=new Set();
+    for(let i=0;i<m.tile.length;i++)if(m.tile[i]===41)
+      skirt.add(m.pos.slice(3*i,3*i+3).join());
+    for(const p of vertices)assert(skirt.has(p));
+  }
   const split=build([2,2,0,2,2]);
   assert.equal(split.tile.filter(t=>t===24).length,12);
   assert(!split.tile.includes(25));
@@ -147,24 +168,25 @@ test('surveyed apron edges gain an inward chamfer only above low quality',()=>{
   }
   assert.deepEqual(buildings,[93,165]);
   assert.deepEqual(panels,[357,621]);
-  const build=(tier,chamfers=true)=>{
+  const build=tier=>{
     const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
-    const code=chamfers?src:src.replace('if(K.tier!=="low"){\n        // Apron depths and the road-facing boundary are surveyed.',
-      'if(false){\n        // Apron depths and the road-facing boundary are surveyed.');
-    vm.runInNewContext(code.replace('return {add,finish,display,apron};','return {apron,chunks};'),env);
+    vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {apron,chunks};'),env);
     const api=env.window.KaistDistrictBuildings({T:window.THREE,tier,hAt:(x,z)=>x*.003+z*.002,
       renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
     for(const b of surveyed)api.apron({...b,elevation:window.KaistStreetElevations[b.osm]},b.p);
     let triangles=0,positions=0;
     for(const chunk of api.chunks.values()){
-      triangles+=chunk.index.length/3;positions+=chunk.pos.length/3;
+      triangles+=chunk.index.filter(i=>chunk.tile[i]===24).length/3;
+      positions+=chunk.tile.filter(t=>t===24).length;
     }
     return {triangles,positions};
   };
-  const count=panels[0]+panels[1],high=build('high'),without=build('high',false);
-  const low=build('low'),baseLow=build('low',false);
-  assert.deepEqual(high,{triangles:without.triangles+count*2,positions:without.positions+count*4});
-  assert.deepEqual(low,baseLow);
+  const count=panels[0]+panels[1],high=build('high'),low=build('low');
+  assert.equal(low.triangles,4*count);
+  assert.equal(high.triangles,6*count);
+  assert.equal(high.positions,low.positions/3*4);
+  assert(high.positions<low.positions+count*4,"no duplicate bevel quads");
+  assert.deepEqual(build('mid'),high);
 });
 
 test("clipped and reversed kerbs share the cap station on every vertical segment",()=>{

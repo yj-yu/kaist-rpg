@@ -517,13 +517,20 @@ window.KaistDistrictBuildings = function(K) {
     // repeating slabs without sliding the joints at segment boundaries.
     const seed=hash(String(b.osm??b.c)),phase=(seed%8)/8;
     const edgeTints=["#d3d0c9","#dedbd4","#d9d6ce","#e3e0da"];
+    // The bevel is part of the slab, not a second surface above it.
+    // One setback per survey station keeps adjacent panels welded even
+    // where the measured width changes abruptly at a driveway.
+    const bevel=K.tier!=="low";
+    const shoulder=depths.map(d=>bevel?d-Math.min(.065,d*.12):d);
     const strips=[];
     function strip(j){
       if(strips[j]!==undefined)return strips[j];
       const index=bucket.pos.length/3,u=offsets[j]*len,d=depths[j],inner=Math.min(.62,d*.65);
       point(bucket,at(u,.02,.085),[phase+u/2,.01],"#89847e",faces.apronSlabs);
       point(bucket,at(u,inner,.08),[phase+u/2,inner/2],"#dfdcd4",faces.apronSlabs);
-      point(bucket,at(u,d,.065),[phase+u/2,d/2],edgeTints[(seed>>>j*2)&3],faces.apronSlabs);
+      const edge=edgeTints[(seed>>>j*2)&3];
+      if(bevel)point(bucket,at(u,shoulder[j],.071),[phase+u/2,shoulder[j]/2],edge,faces.apronSlabs);
+      point(bucket,at(u,d,.065),[phase+u/2,d/2],bevel?"#bab6ae":edge,faces.apronSlabs);
       strips[j]=index;
       return index;
     }
@@ -531,26 +538,38 @@ window.KaistDistrictBuildings = function(K) {
       const l=offsets[j-1]*len,r=offsets[j]*len,dl=depths[j-1],dr=depths[j];
       if(Math.min(dl,dr)<.15)continue;
       const left=strip(j-1),right=strip(j);
-      for(const k of [0,1])bucket.index.push(left+k,right+k,right+k+1,left+k,right+k+1,left+k+1);
+      for(let k=0;k<(bevel?3:2);k++)bucket.index.push(left+k,right+k,right+k+1,left+k,right+k+1,left+k+1);
       // Close exposed sides at the ends and where a driveway interrupts the paving.
-      for(const [u,d,open] of [[l,dl,j===1 || depths[j-2]<.15],[r,dr,j===4 || depths[j+1]<.15]]){
-        if(open)quad(bucket,at(u,.02,.005),at(u,d,.005),at(u,d,.065),at(u,.02,.085),skin.stone,"#97988f");
+      for(const [u,d,open,start] of [[l,dl,j===1 || depths[j-2]<.15,left],[r,dr,j===4 || depths[j+1]<.15,right]]){
+        if(!open)continue;
+        if(!bevel){
+          quad(bucket,at(u,.02,.005),at(u,d,.005),at(u,d,.065),at(u,.02,.085),skin.stone,"#97988f");
+          continue;
+        }
+        // Follow every grade break in the top, with a darker foot at ground
+        // contact. Separate vertices keep the end normals out of the slab.
+        for(let k=0;k<4;k++){
+          const i=start+k,top=bucket.pos.slice(i*3,i*3+3),v=bucket.uv[2*i+1];
+          const n=bucket.pos.length/3;
+          point(bucket,[top[0],K.hAt(top[0],top[2])+.005,top[2]],[v,0],"#68665f",skin.stone);
+          point(bucket,top,[v,.04],"#aaa79f",skin.stone);
+          if(k && start===left)bucket.index.push(n-2,n-1,n,n,n-1,n+1);
+          if(k && start===right)bucket.index.push(n-2,n,n-1,n,n+1,n-1);
+        }
       }
-      quad(bucket,at(l,dl,.065),at(r,dr,.065),at(r,dr,.005),at(l,dl,.005),skin.stone,"#97988f");
-      if(K.tier!=="low"){
-        // Apron depths and the road-facing boundary are surveyed. A shallow
-        // estimated chamfer softens the otherwise razor-sharp slab edge while
-        // staying just inside that measured boundary.
-        const bevel=Math.min(.065,Math.min(dl,dr)*.12);
-        quad(bucket,at(l,Math.max(.02,dl-bevel),.071),at(r,Math.max(.02,dr-bevel),.071),
-          at(r,dr,.066),at(l,dl,.066),faces.apronSlabs,"#d1cec6",
-          (r-l)/2,bevel/2,phase+l/2,Math.min(dl,dr)/2);
-      }
+      if(bevel){
+        const n=bucket.pos.length/3;
+        for(const [u,d] of [[l,dl],[r,dr]]){
+          point(bucket,at(u,d,.065),[phase+u/2,.03],"#afaaa1",skin.stone);
+          point(bucket,at(u,d,.005),[phase+u/2,0],"#645f59",skin.stone);
+        }
+        bucket.index.push(n,n+2,n+1,n+1,n+2,n+3);
+      }else quad(bucket,at(l,dl,.065),at(r,dr,.065),at(r,dr,.005),at(l,dl,.005),skin.stone,"#97988f");
       if(j===2 && Math.min(dl,dr)>1.7 && r-l>1.4){
         const mid=(l+r)/2,dist=Math.min(dl,dr)-.28;
         // Estimated grate position. Clip to the same diagonal as the
         // apron triangles so an uneven DEM cannot bury or float the frame.
-        const signed=([u,d])=>d-.62-(dr-.62)*(u-l)/(r-l);
+        const signed=([u,d])=>d-.62-(shoulder[j]-.62)*(u-l)/(r-l);
         const bounds=[[mid-.29,dist-.1],[mid+.29,dist-.1],[mid+.29,dist+.1],[mid-.29,dist+.1]];
         const y=i=>bucket.pos[i*3+1];
         for(const upper of [false,true]){
@@ -564,7 +583,7 @@ window.KaistDistrictBuildings = function(K) {
           const first=bucket.pos.length/3;
           for(const [u,d] of polygon){
             const t=(u-l)/(r-l),h=signed([u,d]);
-            const grade=upper?(y(left+2)-y(left+1))/(dl-.62):(y(right+2)-y(right+1))/(dr-.62);
+            const grade=upper?(y(left+2)-y(left+1))/(shoulder[j-1]-.62):(y(right+2)-y(right+1))/(shoulder[j]-.62);
             const top=(1-t)*y(left+1)+t*y(right+2)+grade*h+.004;
             point(bucket,[x+u*tx+d*tz,top,z+u*tz-d*tx],[(u-mid)/.58+.5,(d-dist)/.2+.5],"#c6c6c0",faces.drain);
           }
