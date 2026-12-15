@@ -511,11 +511,38 @@ window.KaistDistrictBuildings = function(K) {
     const inRoad=(t,d)=>K.surveyedCarriageway(x+t*len*tx+d*tz,z+t*len*tz-d*tx);
     function limit(t,end){
       if(end<=0 || !K.surveyedCarriageway)return end;
-      for(let d=0;d<end+.25;d+=.25)
-        if(inRoad(t,Math.min(d,end)))return Math.max(0,d-.25);
+      // Bracket the first traffic edge, including short final intervals.
+      // Refine only a hit, so uncut survey depths remain exact.
+      for(let d=0;d<end+.25;d+=.25){
+        let hit=Math.min(d,end);
+        if(!inRoad(t,hit))continue;
+        if(!d)return 0;
+        let clear=d-.25;
+        for(let i=0;i<6;i++){
+          const mid=(clear+hit)/2;
+          if(inRoad(t,mid))hit=mid;
+          else clear=mid;
+        }
+        return Math.max(0,clear-.02);
+      }
       return end;
     }
     const offsets=[],depths=[];
+    // When a clipped chord still crosses a bend, split only the affected
+    // edge down to about 2.5 cm. Never bridge a break in the survey.
+    function append(t,d,level=0){
+      const a=offsets.at(-1),b=depths.at(-1);
+      if(level<4 && K.surveyedCarriageway && b>=.15 && d>=.15 && (t-a)*len<=.401){
+        const mid=(a+t)/2,depth=(b+d)/2;
+        if(inRoad(mid,depth)){
+          append(mid,limit(mid,depth),level+1);
+          append(t,d,level+1);
+          return;
+        }
+      }
+      offsets.push(t);
+      depths.push(d);
+    }
     // A corner can project between two survey stations. Only split the
     // interval where the chord would run into the mapped carriageway.
     for(let j=0;j<stations.length;j++){
@@ -528,16 +555,21 @@ window.KaistDistrictBuildings = function(K) {
         const bends=(a,b)=>Math.abs(height((start+t)/2,(a+b)/2)-
           (height(start,a)+height(t,b))/2)>.10;
         const refine=(t-start)*len>4 && (bends(.02,.02)||bends(depth,d));
+        let cut=false,previous;
         for(let i=1;i<n;i++){
           const u=start+(t-start)*i/n,end=depth+(d-depth)*i/n;
-          if(refine || (K.surveyedCarriageway && inRoad(u,end))){
-            offsets.push(u);
-            depths.push(limit(u,end));
-          }
+          const inside=K.surveyedCarriageway && inRoad(u,end);
+          // Keep the last clear point on either side of a corner. Without
+          // these shoulders a single notch trims the entire storefront.
+          if(inside && previous)append(...previous);
+          if(refine || inside || cut){
+            append(u,limit(u,end));
+            previous=null;
+          }else previous=[u,end];
+          cut=inside;
         }
       }
-      offsets.push(t);
-      depths.push(d);
+      append(t,d);
     }
     // Neighbouring panels share positions, UVs and normals. Keep vertical
     // skirting separate so it cannot round over the walking surface.

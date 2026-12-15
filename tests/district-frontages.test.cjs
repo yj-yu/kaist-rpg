@@ -125,6 +125,17 @@ test("paving follows raised paths, ignores a bridge and clears a corner between 
     assert(!corner(x,z));
   }
   assert(lifted && nearCorner);
+  // The last 23 cm of a coarse query cell are clear. Recover that paving
+  // to within 2–2.4 cm of the road, without duplicate strips or overshoot.
+  const curb=env.window.KaistDistrictBuildings({T:window.THREE,tier:"high",hAt:()=>0,
+    surveyedCarriageway:(x,z)=>z<=-1.98,renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
+  curb.apron({osm:52,c:[5,0],elevation:{edge:0,apronDepths:[2,2,2,2,2]}},[[0,0],[10,0],[10,8],[0,8]]);
+  const slab=curb.chunk(5,0),outer=[];
+  slab.tile.forEach((tile,i)=>{
+    if(tile===24 && slab.pos[3*i+2]<-1.92)outer.push(-slab.pos[3*i+2]);
+  });
+  assert.equal(outer.length,5);
+  assert(outer.every(d=>d>1.956 && d<=1.96));
   // A wide panel spanning a sharp grade break must not bridge the hollow.
   const ground=x=>Math.max(0,15-x)*.38;
   const hill=env.window.KaistDistrictBuildings({T:window.THREE,tier:"high",hAt:ground,
