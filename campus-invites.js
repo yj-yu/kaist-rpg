@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    wirebond: ["〰️", ["금선 본딩 알바", "Wire bonding shift"], ["내일 오전에 나노종합기술원 금선 본딩 알바 같이 가자.", "Join me tomorrow morning for the NanoFab wire bonding shift?"], ["다음엔 단번에", "First try next time"], "kaist"],
     fairbooths: ["🛖", ["나눔 장터 봉사", "Charity fair volunteering"], ["내일 오전에 중앙시장 나눔 장터 준비 봉사 같이 가자.", "Join me tomorrow morning to plan the Central Market charity fair?"], ["다음엔 단번에", "First try next time"], "station-market"],
     deadlock: ["⛓️", ["실습 조교 알바", "Lab TA shift"], ["내일 오후에 운영체제 실습 서버 교착 푸는 알바 같이 가자.", "Join me tomorrow afternoon to unfreeze the OS lab server?"], ["다음엔 단번에", "First try next time"], "kaist"],
     thermoroom: ["🌡️", ["경로당 봉사", "Senior center volunteering"], ["내일 오전에 가양동 경로당 난방 기록 봉사 같이 가자.", "Join me tomorrow morning at the Gayang senior center to fix their heating logs?"], ["다음엔 단번에", "First try next time"], "yongjeon-gayang"],
@@ -241,6 +242,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.wireBond && x >= 18 && x < 23 && wd() === 4 && K.wireBond.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("wirebond");
       if (K.fairBooths && x >= 18 && x < 23 && wd() === 6 && K.fairBooths.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("fairbooths");
       if (K.deadLock && x >= 18 && x < 23 && wd() === 3 && K.deadLock.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("deadlock");
       if (K.thermoRoom && x >= 18 && x < 23 && wd() === 2 && K.thermoRoom.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("thermoroom");
@@ -431,6 +433,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("wireBond", e => { if (e?.friend) done("wirebond", [e.friend]); });
     K.on("fairBooths", e => { if (e?.friend) done("fairbooths", [e.friend]); });
     K.on("deadLock", e => { if (e?.friend) done("deadlock", [e.friend]); });
     K.on("thermoRoom", e => { if (e?.friend) done("thermoroom", [e.friend]); });
