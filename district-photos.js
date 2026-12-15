@@ -2,7 +2,7 @@
 // All geometry is anchored to the existing footprint and shares its roof datum.
 (() => {
   "use strict";
-  function office({panel,at,quad,width:w,detail}){
+  function office({panel,pane=panel,at,quad,width:w,detail}){
     const {officeBays}=window.KAIST_REALISM.eoeun["osm:481320999"];
     const x=u=>u*w/800;
     // Upper and lower edges of the dark band in each donor, relative
@@ -30,7 +30,7 @@
         const donor = f>=3 ? [1,2,3,4,5,2,3][i] : i===0 && f>=1 ? 2 : i===6 && f>=1 ? 5 : i;
         const [u,v]=officeBays[donor],row=f>=3?[1,0,2][f-3]:f;
         const y=23.15-f*3.75,top=94+row*65;
-        panel(x(a),x(b),y,y+3.75,-.18,[u+1,top,v-1,top+65]);
+        pane(x(a),x(b),y,y+3.75,-.18,[u+1,top,v-1,top+65]);
         // Follow the central joint and dark transom in the office sheet.
         // Estimated extrusion stays behind the stone jambs. Keep the
         // original donor and UV phase across both sides of the centre bar.
@@ -68,11 +68,11 @@
     if(detail)quad([at(x(left),26.9,.025),at(w,26.9,.025),
       at(w,26.9,.105),at(x(left),26.9,.105)],[left+1,73,799,75]);
   }
-  function wing({panel,width:w}){
+  function wing({panel,pane=panel,width:w}){
     for(let f=0;f<3;f++){
       const y=4.4+f*3.75;
       const bottom=y+1.125,top=y+2.925;
-      panel(1.5,w-1.5,bottom,top,.035,[3,397,380,435]);
+      pane(1.5,w-1.5,bottom,top,.035,[3,397,380,435]);
       // The wing swatch includes an uneven mullion pitch and a bottom rail.
       const x=px=>1.5+(w-3)*(px-3)/377;
       for(const px of [29,65,99,137,173,211,248,283,317,354])
@@ -186,7 +186,7 @@
       panel(u,u+.38,0,24,.4,[94,12,101,250],.12);
     }
   }
-  function school({panel,quad,at,grade,width:w,height:h,detail},primary){
+  function school({panel,pane=panel,quad,at,grade,width:w,height:h,detail},primary){
     const bays=primary?22:26,unit=w/bays,mid=w/2;
     const samples=primary?[[46,4,96,42],[257,4,304,42],[419,4,465,42],[675,4,727,42]]:
       [[246,15,305,59],[491,15,552,59],[554,15,614,59],[679,15,739,59]];
@@ -230,7 +230,7 @@
         panel(a,b,bottom,sill,front,[x0,s+offset,x1,y1+offset]);
         panel(a,left,sill,head,front,[x0,t+offset,l,s+offset]);
         panel(right,b,sill,head,front,[r,t+offset,x1,s+offset]);
-        panel(left,right,sill,head,recess,[l,t+offset,r,s+offset]);
+        pane(left,right,sill,head,recess,[l,t+offset,r,s+offset]);
         for(const [u,px] of [[left,l],[right,r-1]])
           quad([at(u,sill,recess),at(u,sill,front),at(u,head,front),at(u,head,recess)],
             [px,t+offset,px+1,s+offset]);
@@ -363,7 +363,7 @@
       }
     }
   }
-  function daehak({panel,quad,at,width:w,detail}){
+  function daehak({panel,pane=panel,quad,at,width:w,detail}){
     // UV swatches are perspective-corrected fragments of the same two units.
     // Skip foreground trees, passers-by and cars. All repeated bays are estimates.
     const tile=(n,l=0,t=0,r=1,b=1)=>{
@@ -390,7 +390,7 @@
           panel(a,b,head,y+3.2,stone,[l,t,r,59]);
           panel(a,b,y,sill,stone,[l,125,r,s]);
           panel(end,b,sill,head,stone,[161,59,r,125]);
-          panel(a,end,sill,head,.105,[l,59,161,125]);
+          pane(a,end,sill,head,.105,[l,59,161,125]);
           for(const [u,px] of [[a,l],[end,161]])
             quad([at(u,sill,.105),at(u,sill,stone),at(u,head,stone),at(u,head,.105)],
               [px,59,px+1,125]);
@@ -429,7 +429,7 @@
           panel(a,a+unit,y,h,d,[start,bottom,end,198]);
           panel(a,u(l),h,head,d,[start,top,l,bottom]);
           panel(u(r),a+unit,h,head,d,[r,top,end,bottom]);
-          panel(u(l),u(r),h,head,glass,[l,top,r,bottom]);
+          pane(u(l),u(r),h,head,glass,[l,top,r,bottom]);
           for(const px of [l,r])
             quad([at(u(px),h,glass),at(u(px),h,d),at(u(px),head,d),at(u(px),head,glass)],
               [px-1,top,px+1,bottom]);
@@ -469,8 +469,8 @@
     // and use an estimated aluminium meeting stile between them.
     for(const [a,b] of [[.57,.67],[.83,.895]]){
       const l=a*w,r=b*w,mid=l+(r-l)*.377;
-      panel(l,mid-.035,.28,2.64,.012,[603,2,665,198]);
-      panel(mid+.035,r,.28,2.64,.012,[699,2,797,198]);
+      pane(l,mid-.035,.28,2.64,.012,[603,2,665,198]);
+      pane(mid+.035,r,.28,2.64,.012,[699,2,797,198]);
       panel(mid-.035,mid+.035,.28,2.64,.103,[783,3,788,190],.012);
       panel(l,r,.246,.31,.124,[701,190,778,196],.012);
       panel(l,r,.923,.975,.086,[702,135,779,139],.012);
@@ -493,7 +493,7 @@
       catch{return false;} // Keep the underlying facade on network failure.
       map.colorSpace=T.SRGBColorSpace;
       map.anisotropy=Math.min(8,K.renderer.capabilities.getMaxAnisotropy());
-      const pos=[],uv=[],idx=[];
+      const pos=[],uv=[],idx=[],glassStarts=[];
       function wall(a,b,draw){
         const width=Math.hypot(b[0]-a[0],b[1]-a[1]);
         const tx=(b[0]-a[0])/width,tz=(b[1]-a[1])/width;
@@ -519,7 +519,13 @@
           const [x,y,z]=at(u,0,d);
           return K.hAt(x,z)-y;
         };
-        draw({panel,quad,at,grade,width,height,detail:K.tier==="high"});
+        // Each quad owns four vertices. Tag only the photographed pane,
+        // never the frame, return, or a whole mixed brick/glass crop.
+        function pane(...args){
+          if(K.tier==="high")glassStarts.push(pos.length/3);
+          panel(...args);
+        }
+        draw({panel,pane,quad,at,grade,width,height,detail:K.tier==="high"});
       }
       wall(B.p[i],B.p[j],paint);
       if(name==="office"){
@@ -536,6 +542,23 @@
       const params={map,side:T.DoubleSide,color:new T.Color().setScalar(gain)};
       const material=K.tier==="low" ? new T.MeshLambertMaterial(params) :
         new T.MeshStandardMaterial({...params,roughness:.78,metalness:0});
+      if(glassStarts.length){
+        const mask=new Uint8Array(pos.length/3);
+        for(const start of glassStarts)mask.fill(1,start,start+4);
+        geo.setAttribute("photoGlass",new T.BufferAttribute(mask,1));
+        material.customProgramCacheKey=()=>"district-photo-glass-v1";
+        material.onBeforeCompile=s=>{
+          s.vertexShader="attribute float photoGlass; varying float photoPane;\n"+
+            s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nphotoPane=photoGlass;");
+          // The source already contains some reflected light. Blend in
+          // a partial view-dependent sky and local skyline on glass only.
+          s.fragmentShader="varying float photoPane;\n"+s.fragmentShader.replace(
+            "#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+              float paneMask=.55*photoPane;
+              roughnessFactor=mix(roughnessFactor,.26,photoPane);`);
+          K.glazeDistrictWall?.(s);
+        };
+      }
       const mesh=new T.Mesh(geo,material);
       mesh.name="district-photo-"+name;
       mesh.receiveShadow=true;mesh.castShadow=true;

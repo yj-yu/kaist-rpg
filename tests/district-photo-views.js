@@ -42,6 +42,17 @@ module.exports=async ({browser,base,out,views=landmarks,inspect})=>{
           throw Error("Middle school entry level mismatch "+delta);
         for(const m of k.scene.children.filter(m=>m.name.startsWith("district-photo-"))){
           const {uv,position}=m.geometry.attributes;
+          const mask=m.geometry.attributes.photoGlass;
+          const panes=k.tier==="high"?({"district-photo-daehak":22,"district-photo-primary":88,
+            "district-photo-middle":104,"district-photo-office":48}[m.name]||0):0;
+          if(panes){
+            if(!mask || mask.count!==position.count || mask.array.BYTES_PER_ELEMENT!==1 ||
+              mask.array.reduce((n,v)=>n+v,0)!==panes*4 ||
+              m.material.customProgramCacheKey()!=="district-photo-glass-v1")
+              throw Error("Missing photo glass "+m.name);
+            for(let i=0;i<mask.count;i++)
+              if(mask.getX(i)!==mask.getX(i-i%4))throw Error("Partial glass face "+m.name);
+          }else if(mask)throw Error("Unexpected glass mask "+m.name);
           if(!uv.array.every(t=>t>=0&&t<=1)||!position.array.every(Number.isFinite))
             throw Error("Invalid geometry "+m.name);
         }
