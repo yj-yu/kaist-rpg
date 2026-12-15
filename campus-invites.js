@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    dormleague: ["🥅", ["리그 일정 알바", "League scheduling"], ["내일 저녁에 사랑관 풋살 리그 일정 짜는 알바 같이 가자.", "Join me tomorrow evening scheduling the N14 futsal league?"], ["다음엔 밤 하나 덜", "One night fewer next time"], "kaist"],
     lightstrand: ["🎇", ["전구 봉사", "Light stringing"], ["내일 저녁에 도안 호수공원 전구 줄 봉사 같이 가자.", "Join me tomorrow evening stringing lights at Doan Lake Park?"], ["다음엔 단번에", "First try next time"], "doan-gwanjeo"],
     carpettile: ["🟧", ["카펫 깔기 알바", "Carpet tiling shift"], ["내일 오전에 메타융합관 라운지 카펫 깔기 알바 같이 가자.", "Join me tomorrow morning laying carpet in the W13 lounge?"], ["다음엔 단번에", "First try next time"], "kaist"],
     shuntyard: ["🚃", ["철도 체험 봉사", "Railway open day"], ["내일 오후에 대전조차장 철도 체험의 날 봉사 같이 가자.", "Join me tomorrow afternoon at the Daejeon rail yard open day?"], ["다음엔 단번에", "First try next time"], "daedeok-songchon"],
@@ -249,6 +250,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.dormLeague && x >= 18 && x < 23 && wd() === 1 && K.dormLeague.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("dormleague");
       if (K.lightStrand && x >= 18 && x < 23 && wd() === 3 && K.lightStrand.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("lightstrand");
       if (K.carpetTile && x >= 18 && x < 23 && wd() === 2 && K.carpetTile.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("carpettile");
       if (K.shuntYard && x >= 18 && x < 23 && wd() === 6 && K.shuntYard.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("shuntyard");
@@ -447,6 +449,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("dormLeague", e => { if (e?.friend) done("dormleague", [e.friend]); });
     K.on("lightStrand", e => { if (e?.friend) done("lightstrand", [e.friend]); });
     K.on("carpetTile", e => { if (e?.friend) done("carpettile", [e.friend]); });
     K.on("shuntYard", e => { if (e?.friend) done("shuntyard", [e.friend]); });

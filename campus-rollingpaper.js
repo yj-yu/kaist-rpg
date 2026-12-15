@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    dormleague: ["모두가 지치지 않게 순서를 짜 주는 사람.", "You plan things so nobody burns out."],
     lightstrand: ["어두운 구석 하나 없이 다 밝혀 주는 사람.", "You light up every last dark corner."],
     carpettile: ["남는 조각 하나도 버리지 않고 제자리를 찾아 주는 사람.", "You find a place for every leftover piece."],
     shuntyard: ["엉킨 순서를 차근차근 제자리로 돌려놓는 사람.", "You put tangled orders back in place, one step at a time."],
