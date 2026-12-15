@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    truckglow: ["🌯", ["트럭 다 세우고 둘이 등불 밑에서 사 먹은 거, 그게 제일 맛있었어.", "Eating under the lanterns after we parked every truck. Best snack I've had."]],
     bitmend: ["📠", ["모뎀 등 보면서 둘이 이진수 세던 거, 이제 신호등만 봐도 그 생각 나.", "Counting binary off the modem lamps together. Now every traffic light reminds me."]],
     fieldditch: ["🥒", ["장화에 진흙 잔뜩 묻히고 둘이 물길 판 거, 여름에 오이 따러 또 가자.", "Digging ditches with you in muddy boots. Let's go back in summer to pick cucumbers."]],
     gearbox: ["🏎️", ["시운전 때 둘이 귀 막고 기다린 거, 그 소리 아직도 생생해.", "We covered our ears waiting for the test run. I can still hear that sound."]],

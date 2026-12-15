@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["truckGlow", ["truckGlow"], () => true, ["동네 야시장에서 푸드트럭 자리 잡는 봉사를 했어", "I helped park food trucks at a neighborhood night market"], ["\"맛있는 거 사 먹었어?\"", "\"Did you at least eat something good?\""]],
     ["bitMend", ["bitMend"], () => true, ["학교 모뎀 시험실에서 비트 고치는 알바를 했어", "I fixed flipped bits at a campus modem lab"], ["\"그래서 우리 집 와이파이는 왜 끊기니\"", "\"So why does our home wifi keep dropping?\""]],
     ["fieldDitch", ["fieldDitch"], () => true, ["주말농장에서 물길 파는 봉사를 했어", "I dug irrigation ditches at an allotment garden"], ["\"할아버지 논에 물 대던 거랑 똑같네\"", "\"Just like watering Grandpa's rice paddy\""]],
     ["gearBox", ["gearBox"], () => true, ["자동차 실험동에서 기어 조립 알바를 했어", "I assembled gearboxes at the automotive lab"], ["\"손가락 조심해\"", "\"Watch your fingers\""]],
