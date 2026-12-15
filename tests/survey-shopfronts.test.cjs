@@ -378,7 +378,7 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
   function inspect(id){
     const b=city.b.find(b=>b.osm===id),spec=window.KAIST_REALISM.gungEast["osm:"+id];
     const noop=()=>{},faces=[],panes=[];
-    spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+    spec.detail({...spec,elevation:b.elevation,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
       groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
       sign:noop,glazing:noop,display:noop,shopGlass:points=>panes.push(points),
       face(points,tint){
@@ -391,6 +391,9 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
   const door=print.panes.find(p=>p[0][1]===.12 && p[2][1]===2.7);
   assert(door);
   const sheets=print.panes.filter(p=>p[0][1]===.8 && p[2][1]===2.54);
+  const backing=print.faces.filter(({tint,points:[a,b,c]})=>tint==="#577e95" &&
+    a[1]===.77 && c[1]===2.55 && Math.hypot(a[0]-b[0],a[2]-b[2])>.5);
+  assert.equal(backing.length,2);
   assert.equal(sheets.length,3);
   const lights=print.panes.filter(p=>p[0][1]===2.55 && p[2][1]===2.752);
   assert.equal(lights.length,3);
@@ -424,6 +427,9 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
   assert.equal(stock.faces.filter(f=>f.tint==="#d8ad6e").length,15);
   assert(stock.panes.some(p=>p[0][1]===.14&&p[2][1]===2.18));
   const bike=inspect(1531059559);
+  const slats=bike.faces.filter(f=>f.tint==="#97948c");
+  assert.equal(slats.length,6);
+  assert(slats.every(f=>f.points.every(p=>p[1]>=2.56 && p[1]<=3.04)));
   const [left,right,peak]=bike.faces.find(f=>f.tint==="#72989c"&&f.points.length===3).points;
   const center=peak.map((n,i)=>(left[i]+right[i])/2);
   const width=Math.hypot(left[0]-right[0],left[2]-right[2]);

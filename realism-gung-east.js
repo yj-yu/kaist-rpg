@@ -1684,6 +1684,15 @@
       e.quad(L,R,0,3.04,-4.3,'#4b4945','paint');
       for(const u of [L,R])c.face([e.at(u,0,0),e.at(u,0,-4.3),e.at(u,3.04,-4.3),e.at(u,3.04,0)],'#827974','stone');
       c.face([P(.135,3.04,0),P(.474,3.04,0),P(.474,3.04,-4.3),P(.135,3.04,-4.3)],'#63605d','stone');
+      // Inferred raised shutter behind the overhead runners. Keep over
+      // 2.5 m clear, with the folded lower rail above the parked vehicle.
+      const lintelL=L+.085,lintelR=R-.085;
+      for(let j=0;j<6;j++){
+        const y=2.56+j*.08;
+        e.quad(lintelL,lintelR,y,y+.066,-.14,'#97948c','metal');
+        e.quad(lintelL,lintelR,y+.066,y+.08,-.14,'#5c5954','metal');
+      }
+      block(e,(L+R)/2,2.51,-.106,lintelR-lintelL,.05,.087,'#48494a','metal');
       // Recessed flight next to the garage. Trim and handrail dimensions
       // are inferred. Leave the sidewalk and garage opening clear.
       // Estimated jamb protectors and runners, inset within the opening.
@@ -1745,12 +1754,19 @@
       }
       for(let i=-2;i<=2;i++){
         const u=V(e,.37+i*.07),top=G+rise*(1-Math.abs(i)*.07/.24);
-        // A single dark face and one specular edge per narrow mullion.
+        // Inferred extrusion back to the glass. Stop the two returns
+        // below the rake seal even on the downhill side of the post.
+        for(const dx of [-.028,.028]){
+          const side=(y,d)=>e.at(u+dx,y,d);
+          c.face([side(G,.24),side(G,.28),side(top-.044,.28),side(top-.044,.24)],
+            dx<0?'#363b3c':'#737978','metal');
+        }
         e.quad(u-.028,u+.028,G,top,.28,'#454748','metal');
         e.quad(u-.028,u-.011,G,top-.018,.283,'#929897','metal');
       }
       const half=.24*(6.49-4.935)/rise;
       band(e,.37-half,.37+half,4.86,.075,'','#45494b',null,.3,.06);
+      e.quad(V(e,.37+half),V(e,.37-half),4.914,4.935,.303,'#a6aba5','metal');
       e.quad(V(e,.61),V(e,.13),G,G+.057,.306,'#666768','metal');
       // Estimated sloping cap over both gable edges. Close the top
       // back to the glass plane without moving the surveyed peak.
@@ -1913,6 +1929,15 @@
       const blue='#628bcf',white='#dce4ed';
       band(e,.005,.995,3.65,2.33,'',blue,null,.48,.48);
       band(e,.005,.995,3.6,.06,'','#bdbdbc',null,.51,.52);
+      // Inferred folded aluminium surround, outside all printed lines.
+      // Turn the lower edge back to the head of the canvas at the wall.
+      const edgeL=V(e,.995),edgeR=V(e,.005);
+      e.quad(edgeL,edgeR,5.914,5.98,.504,'#354d70','metal');
+      e.quad(edgeL,edgeR,5.952,5.98,.508,'#a4b2bf','metal');
+      for(const u of [edgeL,edgeR-.039]){
+        e.quad(u,u+.039,3.66,5.914,.504,'#374867','metal');
+        e.quad(u,u+.012,3.66,5.914,.508,'#879eb4','metal');
+      }
       for(const f of [.16,.665])block(e,V(e,f),3.67,.51,.039,2.29,.04,'#303a53','metal');
       band(e,.16,.665,4.12,1.69,'천 마 문 화 사',null,'#d9bc57',.53,.12,.96);
       band(e,.175,.315,3.72,.32,'주문배달',null,white,.53);
@@ -1927,7 +1952,9 @@
       }
       // Keep the surveyed projection and hem line. The slight fabric
       // sag, support arms and stripe spacing are inferred from the valance.
-      const left=V(e,.995),right=V(e,.005);
+      const left=edgeL,right=edgeR;
+      e.c.face([e.at(left,3.6,0),e.at(right,3.6,0),
+        e.at(right,3.56,.19),e.at(left,3.56,.19)],'#584f49','metal');
       const canvas=(u,t)=>e.at(u,3.56-.52*t-.048*Math.sin(t*Math.PI),.19+.85*t);
       for(let i=0;i<4;i++){
         const t=i/4,n=(i+1)/4;
@@ -1984,7 +2011,15 @@
         block(e,V(e,f),2.55,.125,.04,.202,.09,'#727970','metal');
       for(const [a,b] of [[.04,.4],[.58,.68]]){
         band(e,a,b,.08,.68,'','#204f44',null,.09,.05);
-        band(e,a,b,.77,1.78,'','#8999a9',null,.09,.05);
+        // Use the existing street-view colour only when one observed run
+        // spans the whole bay. Do not project it over the doors or posters.
+        const run=e.c.elevation?.stores?.find(([l,r])=>l<=a*100 && r>=b*100);
+        band(e,a,b,.77,1.78,'',run?.[2]||'#8999a9',null,.09,.05);
+        const l=V(e,b),r=V(e,a);
+        e.quad(l,r,.733,.77,.112,'#303f40','metal');
+        e.quad(l,r,.77,.796,.113,'#a0a7a1','metal');
+        e.c.face([e.at(l,.796,.113),e.at(r,.796,.113),
+          e.at(r,.796,.09),e.at(l,.796,.09)],'#babdb6','metal');
       }
       for(const [y,words] of [[1.96,'제안서 제작'],[1.49,'보고서'],[1.02,'논문 인쇄']]){
         band(e,.048,.129,y,.32,words,null,'#26395f',.15);
