@@ -125,3 +125,53 @@ test("high-quality roof life closes rack feet and jar rims in the existing batch
   assert.equal(high.geometry.attributes.position.count, 1248);
   assert.equal(high.castShadow, true);
 });
+
+function buildPlanters(tier) {
+  const layers = [];
+  const street = {
+    hash(_x, z, key) {
+      if (key === 43) return z < 41 ? .1 : .9;
+      if (key === 45) return .1;
+      return .5;
+    },
+    streets() {
+      return {
+        list: [], junctions: [],
+        onCarriageway(_x, z) { return z < 38 ? { prof: { rank: 1 } } : null; },
+      };
+    },
+  };
+  const window = {
+    KaistDaejeonStreet: street,
+    KaistDaejeonLayers: layers,
+    KaistDaejeonBuildings: { TYPES: { HOUSE: 1, VILLA: 2, SHOP: 3 } },
+  };
+  vm.runInNewContext(fs.readFileSync("daejeon-street-clutter.js", "utf8"), {
+    window, location: { search: "" }, URLSearchParams, console,
+  });
+  const home = {
+    ty: 1, c: [45, 45], p: [[40, 40], [50, 40], [50, 50], [40, 50]],
+    roof: "gable", roofY: 9,
+  };
+  const at = (x, z) => x >= 40 && x <= 50 && z >= 40 && z <= 50 ? home : null;
+  return layers[0].build({
+    K: { tier, mobile: false },
+    T: {
+      Color, BufferGeometry, Float32BufferAttribute: Attribute,
+      Uint16BufferAttribute: Attribute, Uint32BufferAttribute: Attribute,
+      MeshStandardMaterial, Mesh,
+    },
+    tx: 0, tz: 0, size: 100, data: { r: [{}], s: [] }, detail: true,
+    hAt: () => 0, buildings: { buildings: [home], at }, outside: () => true,
+  }).mesh;
+}
+
+test("high-quality foam planters expose soil, rims and individual plants in one batch", () => {
+  const mid = buildPlanters("mid"), high = buildPlanters("high");
+  assert.equal(mid.name, "daejeon-clutter");
+  assert.equal(high.name, "daejeon-clutter");
+  assert.equal(mid.geometry.index.count / 3, 60);
+  assert.equal(high.geometry.index.count / 3, 630);
+  assert.equal(high.geometry.attributes.position.count, 1260);
+  assert.equal(high.castShadow, true);
+});
