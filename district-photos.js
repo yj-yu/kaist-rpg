@@ -80,6 +80,7 @@
       panel(1.5,w-1.5,bottom,bottom+.09,.142,[3,432,380,435],.035);
     }
   }
+  const lawDonor=[[57,79.9,88.8],[117,139.8,150.3],[179,200.8,209.6],[239,261.7,272.7]];
   function law({panel,width:w,detail}){
     const x=u=>u*w/800;
     panel(0,w,0,24,.12,[1,0,799,353]);
@@ -107,7 +108,7 @@
       // below the lintel, measured separately in each bay of law.webp.
       const bays=[
         [12,84,[58,80.5,90.4],[118,139.8,150.3],[179,200.3,211.2],[239,261.2,272.1]],
-        [106,178,[57,79.9,88.8],[117,139.8,150.3],[179,200.8,209.6],[239,261.7,272.7]],
+        [106,178,...lawDonor],
         [201,273,[57,79.4,89.8],[117,139.8,150.3],[179,200.8,209.6]],
         [431,500,[57,79.4,87.8],[117,139.3,149.7],[178,200.3,209.6]],
         [525,595,[57,78.9,87.2],[117,139.3,149.7],[178,199.7,209.1]],
@@ -164,14 +165,23 @@
       panel(x(313),x(414),y-.046,y+.046,.275,[314,v-1,413,v+1],.12);
     }
   }
-  function extension({panel,width:w}){
+  function extension({panel,width:w,detail}){
     // The courtyard wing is hidden by the foreground annex. Reuse N12 bays.
     const bay=w/9;
     for(let i=0;i<9;i++){
       const u=i*bay;
       for(let j=0;j<6;j++){
-        const row=(i+j)%3;
-        panel(u,u+bay,j*4,(j+1)*4,.13,[103,37+row*60,180,97+row*60]);
+        const row=(i+j)%3,top=37+row*60;
+        panel(u,u+bay,j*4,(j+1)*4,.13,[103,top,180,top+60]);
+        if(!detail)continue;
+        // A four-metre storey represents just 60 units of the donor.
+        // Start outside the projecting pier even on the narrower wing.
+        const l=Math.max(106,103+.38*77/bay),r=178;
+        const x=p=>u+(p-103)*bay/77,y=p=>(j+1)*4-(p-top)/15;
+        const [head,rail,sill]=lawDonor[row];
+        panel(x(l),x(r),y(head)-.063,y(head)+.063,.305,[l,head-1,r,head+1],.13);
+        panel(x(l),x(r),y(sill)-.067,y(sill)+.045,.235,[l,sill-1,r,sill+1],.13);
+        panel(x(l),x(r),y(rail)-.035,y(rail)+.035,.171,[l,rail-1,r,rail+1]);
       }
       panel(u,u+.38,0,24,.4,[94,12,101,250],.12);
     }

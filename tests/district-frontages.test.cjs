@@ -1143,6 +1143,25 @@ test('N12 lintels follow each photographed row without crossing the entry or ann
   }
 });
 
+test('N12 courtyard trim follows each reused crop and clears the piers',()=>{
+  for(const detail of [false,true]){
+    const {panels}=photoWall('extension',36.88,detail);
+    const bays=panels.filter(p=>p[4]===.13);
+    assert.equal(bays.length,54);
+    for(const [l,r,b,t,,uv] of bays){
+      const trim=panels.filter(([left,right,low,high])=>
+        left>=l+.38-1e-6 && right<r && low>b && high<t);
+      assert.equal(trim.length,detail?3:0);
+      for(const [left,right,low,high,d,src] of trim){
+        assert(left<right && low<high && d<.4);
+        assert(Math.abs((left-l)/(r-l)-(src[0]-103)/77)<1e-6);
+        const centre=low+({[.305]:.063,[.235]:.067,[.171]:.035})[d];
+        assert(Math.abs(t-centre-(src[1]+1-uv[1])/15)<1e-6);
+      }
+    }
+  }
+});
+
 test('school glazing stays behind the original wall with both reveals and a projecting sill',()=>{
   const source=fs.readFileSync(require.resolve('../district-photos.js'),'utf8');
   const env={window:{}};
