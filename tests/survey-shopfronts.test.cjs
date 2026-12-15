@@ -133,6 +133,20 @@ test("School forecourt follows the ground and the rail carries both speed notice
   assert(Math.hypot(notices[0][0]-notices[1][0],notices[0][1]-notices[1][1])>8);
 });
 
+test("Tree grates sit on finished paving without adding steps or raising the walk",()=>{
+  const slope=(x,z)=>.07*x-.035*z;
+  const faces=[];
+  const c={apronAt:slope,walkAt:()=>0,sillReturn(points){faces.push(points);}};
+  window.KaistDistrictKit.treeWell({at:(u,h,d)=>[d,h,-u],c},2,5,.46);
+  assert.equal(faces.filter(p=>p.length===3).length,16);
+  for(const [a,b,d] of faces)
+    assert((b[2]-a[2])*(d[0]-a[0])>(b[0]-a[0])*(d[2]-a[2]));
+  for(const [x,y,z] of faces.flat()){
+    assert(Math.hypot(x-5,z+2)<=.460001);
+    assert(y-slope(x,z)>.008 && y-slope(x,z)<.015);
+  }
+});
+
 test("Pruned street trees follow the local pavement and keep stable silhouettes",()=>{
   function build(leaves,seed=.62){
     const faces=[];

@@ -107,6 +107,29 @@
       band(last,-.012);
     }
   };
+  // Inferred flush cast-iron grid. Sample the finished slope once per
+  // sector. These are decorative surfaces, never new walk triangles.
+  kit.treeWell=(e,u,out,r)=>{
+    const [x,,z]=e.at(u,0,out),c=e.c;
+    const surface=(a,b)=>c.apronAt?.(a,b)??c.walkAt(a,b);
+    const center=[x,surface(x,z)+.009,z];
+    const spokes=Array.from({length:16},(_,i)=>{
+      const a=i*Math.PI/8,dx=r*Math.cos(a),dz=r*Math.sin(a);
+      const rise=surface(x+dx,z+dz)+.009-center[1];
+      return t=>[x+t*dx,center[1]+t*rise,z+t*dz];
+    });
+    const draw=(points,color,finish='metal')=>(c.sillReturn||c.face).call(c,points,color,finish);
+    spokes.forEach((p,i)=>{
+      const q=spokes[(i+1)%spokes.length];
+      const band=(a,b,color)=>draw([p(a),q(a),q(b),p(b)],color);
+      draw([center,q(.46),p(.46)],i%3?'#594739':'#665140','stone');
+      band(.46,.53,'#494641');
+      band(.53,.89,'#292826');
+      band(.89,1,'#5f5b53');
+      const rib=t=>p(t).map((v,k)=>v*.72+q(t)[k]*.28);
+      draw([p(.53),rib(.53),rib(.89),p(.89)].map(([a,h,b])=>[a,h+.005,b]),'#67635b');
+    });
+  };
   // Pruned deciduous trees in November surveys. Root positions come from
   // ground rays. Branch spread, twig angles and remaining leaves are inferred.
   // Submit to the existing district batch so no tree needs its own draw call.

@@ -1937,6 +1937,7 @@
       band(e,.966,.999,2.46,.23,'10','#30416d','#eeeef3',.18,.04);
       // Ground-ray estimate of the small deciduous tree to the left of the ramp.
       kit.streetTree(e,e.len-.61,3.22,5.35,1.46,.57);
+      kit.treeWell(e,e.len-.61,3.22,.43);
       // Inferred folded returns on the vertical sign. The back of the
       // existing panel is .67 m from the masonry and has no rear face.
       const blade=V(e,.97);
@@ -1966,6 +1967,7 @@
     extra({E:{E:e}}){
       // CUyTZJzbbFmmqVU_zGCX_Q, sparse street tree beside the entrance.
       kit.streetTree(e,e.len-7.89,2.11,7.82,2.08,.22,false);
+      kit.treeWell(e,e.len-7.89,2.11,.46);
       const blue='#628bcf',white='#dce4ed';
       band(e,.005,.995,3.65,2.33,'',blue,null,.48,.48);
       band(e,.005,.995,3.6,.06,'','#bdbdbc',null,.51,.52);
