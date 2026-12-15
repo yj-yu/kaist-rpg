@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    fruitstall: ["🍏", ["좌판 다 놓고 상인회장님이 덤으로 주신 귤 나눠 먹던 거, 아직 손에서 귤 냄새 나는 것 같아.", "Sharing the tangerines the market head slipped us after the stall was set. My hands still smell of them."]],
     starceiling: ["⭐", ["불 켜고 로비 바닥에 같이 누워서 천장 별 세던 거, 경비원님이 웃으셨지.", "Lying on the lobby floor counting ceiling stars after the switch. The guard laughed at us."]],
     shutterdots: ["🔵", ["셔터 내리고 둘이 한참 뒤로 물러서서 그림 보던 거, 시장 사장님이 떡 주셨지.", "Stepping way back together to see the shutter art, and the shop owner handing us rice cakes."]],
     coraltank: ["🪸", ["수조 유리에 코 박고 작은 물고기 세던 거, 연구원님이 웃으셨지.", "Noses to the tank glass counting little fish. The researcher laughed at us."]],
