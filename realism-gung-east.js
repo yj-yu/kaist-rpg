@@ -151,6 +151,21 @@
       const y = fb - .02, d = s.awningDepth || 1.1, P = e.at;
       e.c.face([P(u0, y, .05), P(u1, y, .05), P(u1, y - .45, d), P(u0, y - .45, d)], s.awning, 'paint');
       e.quad(u0, u1, y - .72, y - .45, d, s.awning, 'paint');
+      if(s.awningSeam){
+        // Follow the recorded canopy slope. Seam pitch, folded tube and
+        // brackets at the two existing support arms are inferred.
+        const seam=(u,t)=>P(u,y-.45*t+.005,.05+(d-.05)*t);
+        const sections=Math.max(2,Math.round(w/1.45));
+        for(let j=1;j<sections;j++){
+          const u=u0+w*j/sections;
+          c.face([seam(u-.012,0),seam(u+.012,0),seam(u+.012,1),seam(u-.012,1)],s.awningSeam,'paint');
+        }
+        block(e,(u0+u1)/2,y-.72,d-.001,w,.043,.067,'#744844','metal');
+        for(const x of [u0+.075,u1-.075]){
+          block(e,x,y-.91,.17,.081,.29,.06,'#554744','metal');
+          block(e,x,y-.7,d-.012,.052,.157,.047,'#907771','metal');
+        }
+      }
       // Inferred folded ends of the awning and the seam under the
       // valance. Keep the old projection, fabric tint and lettering.
       for(const u of [u0,u1]){
@@ -1054,7 +1069,7 @@
     streets: {
       N: { stores: [[0, .145, { name: 'SUBWAY', paper: '#2f3b37', ink: '#f2c230', ts: .6, frame: '#2b2f2e', door: 'l' }],
         [.15, .294, { name: 'MAD BURGER', paper: '#f2b39c', ink: '#d0262c', ts: .6, posters: ['#f2d14c', null, '#e86a4f', null], room: { kind: 'eat', back: '#2a2a2a', floor: '#5a5a5a', ceil: '#f2f2ee', side: '#e8e8e4', counter: '#2a2a2a', menu: '#d0262c', table: '#c9c9c5' } }],
-        [.31, .717, { name: 'Gong cha', clearDoor:true, fh: 1.23, paper: '#e6d9d3', ink: '#4f3d3e', ts: .56, awning: '#d66c70', awningDepth: .54, awningText: 'Gong cha', frame: '#393333' }]],
+        [.31, .717, { name: 'Gong cha', clearDoor:true, fh: 1.23, paper: '#e6d9d3', ink: '#4f3d3e', ts: .56, awning: '#d66c70', awningDepth: .54, awningSeam: '#ae5154', awningText: 'Gong cha', frame: '#393333' }]],
         entry: [.73, .81], tenants: false,
         signs: [{ f: 2, a: .409, b: .627, h: .52, text: '왕건카레', paper: '#786f6c', ink:'#f5f3ec', dy: 1.55 }] },
       S: { floor: 'punched', tenants: false },

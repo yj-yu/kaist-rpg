@@ -965,12 +965,17 @@
       const fw = T.wall || wall;
       if (T.t === 'none') { e.quad(0, e.len, y0, y1, 0, fw, fin); continue; }
       // 창 항목 [u0,u1,창대 비,창머리 비]: 뒤의 둘이 있으면 그 창만 높이가 다르다(계단실 유리 같은 것).
-      const wins = (T.w ? T.w.map(w => [...S(w), w[2], w[3]]) : defaultWins(e.len, o.seed)).filter(([a, b]) => b - a > .3);
+      const wins = (T.w ? T.w.map(w => [...S(w), w[2], w[3], w[4]]) : defaultWins(e.len, o.seed)).filter(([a, b]) => b - a > .3);
       const SH = w => [g.st*(w[2] ?? T.s ?? .3), g.st*(w[3] ?? T.h ?? .8)];
       kit.wallWithOpenings(e, y0, y1, wins.map(w => { const [sill, head] = SH(w); return { u: (w[0]+w[1])/2, w: w[1]-w[0], sill, head }; }), fw, fin);
       for (const w of wins) {
         const [a, b] = w, [sill, head] = SH(w);
-        if (T.t === 'rib' || w[2] != null) { ribbon(e, a, b, y0+sill, y0+head, T.glass || '#6d9aa0', T.pane || 1.6); if (sill > .2) ledge(e, a-.04, b+.04, y0+sill-.05, .05, .06, T.sill || '#c9c6bd',true); }
+        if (T.t === 'rib' || w[2] != null) {
+          // Optional light count follows the actual span after corner clipping.
+          const pitch=Number.isInteger(w[4]) && w[4]>0 ? (b-a)/w[4] : T.pane || 1.6;
+          ribbon(e,a,b,y0+sill,y0+head,T.glass || '#6d9aa0',pitch);
+          if(sill>.2)ledge(e,a-.04,b+.04,y0+sill-.05,.05,.06,T.sill || '#c9c6bd',true);
+        }
         else opening(e, a, b, y0+sill, y0+head, { wall: fw, sash: b-a > 2.4 ? 'triple' : 'pair', glass: T.glass || '#5d7379', sillCol: T.sill || '#d9d5ca' });
       }
     }
@@ -1644,7 +1649,7 @@
   observedShop(484476105,'#cdcbcb',[
     ['s',.22,4.42,'SiLab',false,null,'#396f6c',1.51],
     ['s',4.62,9.41,'김치삼겹살','#d1c7e4','#c83238','#d44036',1.41]],
-    [[.04,.64],[1.09,3.78],[4.8,8.2]],
+    [[.04,.64],[1.09,3.78,.13,.78,4],[4.8,8.2,.13,.78,4]],
     {gh:4.74,sill:.13,head:.78,glass:'#778184',pane:.83,
       extra({e,U,span},g){
         for(const y of [g.gh,g.gh+g.st]){
@@ -1653,6 +1658,14 @@
             for(let j=0;j<=4;j++){
               const u=a+(b-a)*j/4;
               e.quad(...span(u-.037,u+.037),y+.36,y+2.22,.017,'#d5d1c6','metal');
+              // Match the four-light outer frame to the ribbon behind it.
+              // Estimated channel depth ends at the inset frame mouth.
+              for(const side of [-1,1]){
+                if((!j && side<0)||(j===4 && side>0))continue;
+                const rail=(h,d)=>e.at(U(u+side*.037),y+h,d);
+                e.c.face([rail(.442,.017),rail(2.146,.017),rail(2.146,-.12),rail(.442,-.12)],
+                  side<0?'#7d7972':'#99948a','metal');
+              }
             }
           }
         }

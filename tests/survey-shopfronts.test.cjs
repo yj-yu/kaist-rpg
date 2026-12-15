@@ -158,6 +158,29 @@ test("Pruned street trees follow the local pavement and keep stable silhouettes"
   assert(Math.max(...points.map(p=>p[1]))<6.5);
 });
 
+test("Eoeun 16 pairs both sliding frames with four equal panes on each floor",()=>{
+  const b=city.b.find(b=>b.osm===484476105),spec=window.KAIST_REALISM.eoeun["osm:"+b.osm];
+  const noop=()=>{},panes=[];
+  const [[x,z],[a,d]]=b.p,len=Math.hypot(x-a,z-d);
+  spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+    groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
+    sign:noop,display:noop,shopGlass:noop,face:noop,
+    glazing(u,y,v,w){
+      if(y>4.74 && Math.abs((u-a)*(z-d)-(v-d)*(x-a))<len*.15)
+        panes.push({s:((u-a)*(x-a)+(v-d)*(z-d))/len,y,w});
+    }});
+  for(const [l,r] of [[1.09,3.78],[4.8,8.2]]){
+    const set=panes.filter(p=>p.s>l && p.s<r);
+    assert.equal(set.length,8);
+    assert.equal(new Set(set.map(p=>p.y)).size,2);
+    for(const p of set){
+      assert(Math.abs(p.w-(r-l)/4)<1e-7);
+      const i=(p.s-l)/p.w-.5;
+      assert(Math.abs(i-Math.round(i))<1e-7);
+    }
+  }
+});
+
 test("Eoeun 20 service cables finish inside the three wall sockets above the drive",()=>{
   const b=city.b.find(b=>b.osm===484476107),spec=window.KAIST_REALISM.eoeun["osm:"+b.osm];
   const e=window.KaistDistrictKit.edges({polygon:b.p})[0];
@@ -685,6 +708,13 @@ test('Gung awning folds meet the shade and each gym transom reaches the glazing 
   }
   const tea=inspect("0adf9271-2b52-4120-b460-d6bd5be01c21");
   const [roof,hem,left,right]=tea('#d66c70');
+  const seams=tea('#ae5154');
+  assert(seams.length>=2);
+  for(const [start,,,end] of seams){
+    assert(Math.abs(start[1]-roof[0][1]-.005)<1e-7);
+    assert(Math.abs(end[1]-roof[3][1]-.005)<1e-7);
+    assert(Math.abs(Math.hypot(start[0]-end[0],start[2]-end[2])-.49)<1e-7);
+  }
   for(const [i,end] of [left,right].entries()){
     assert.deepEqual(end[0],roof[i]);
     assert.deepEqual(end[1],roof[3-i]);
