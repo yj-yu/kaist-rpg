@@ -1715,7 +1715,7 @@
   // 어은로48번길 20, AszOxCY85Oo0EhfsUeXQDQ. The open side drive
   // and curtains are observed. Its continuation behind the gate is unknown.
   observedShop(484476107,'#cdceda',[
-    ['x',.04,2.72],['s',2.78,4.72,'정직한커피',false,null,null,.84],
+    ['x',.04,2.72],['x',2.78,4.72],
     ['l',5.12,7.38]],[[.69,1.89,.31,.73],[2.94,3.54,.39,.86],[4.88,6.44,.38,.86]],
     {gh:4.26,base:'#e2ddd3',glass:'#6185a1',pane:.76,
       extra({e,U,span},g){
@@ -1852,14 +1852,35 @@
         e.c.shopGlass?.([P(5.12,.17,.014),P(7.38,.17,.014),P(7.38,H,.014),P(5.12,H,.014)]);
         for(const u of [5.12,6.21,7.33])e.quad(...span(u,u+.042),0,H,.032,'#494442','metal');
         e.quad(...span(5.12,7.38),3.23,H,.032,'#584f48','metal');
+        // The generic one-bay shop added a second, closed door across
+        // the open leaf. Infer the clear width from the leaf itself.
         const hinge=2.82,tip=3.42;
+        const length=Math.hypot(tip-hinge,.81),du=(tip-hinge)/length,dd=.81/length;
+        const jamb=hinge+length, inner=-1.85, frame='#383733';
+        const bay=(a,b,y,h,d)=>[P(b,y,d),P(a,y,d),P(a,h,d),P(b,h,d)];
+        // Interior depth, timber counter and ceiling lights are estimates.
+        e.quad(...span(2.78,4.72),.04,H,inner,'#79614d','paint');
+        for(const u of [2.78,4.72])
+          e.c.face([P(u,.04,0),P(u,H,0),P(u,H,inner),P(u,.04,inner)],'#897569','paint');
+        for(const y of [.04,H])
+          e.c.face([P(2.78,y,0),P(4.72,y,0),P(4.72,y,inner),P(2.78,y,inner)],y===H?'#51473f':'#9c8773','stone');
+        for(const d of [-.6,-1.47])
+          e.c.face([P(3.1,H-.012,d),P(4.4,H-.012,d),P(4.4,H-.012,d-.09),P(3.1,H-.012,d-.09)],'#fff2cd','paint');
+        e.box(U(4.25),.04,-.66,.84,.91,.56,'#584336','paint');
+        e.box(U(4.25),.95,-.62,.9,.065,.64,'#c5aa85','paint');
+        e.c.display?.(bay(jamb,4.68,.09,2.94,inner+.035),'정직한커피','#b6bfc0');
+        e.c.shopGlass?.(bay(jamb,4.68,.09,2.94,.014));
+        e.c.shopGlass?.(bay(hinge,4.68,2.99,H,.014));
+        for(const u of [hinge-.02,jamb,4.7])
+          e.box(U(u),.04,.042,.04,H-.04,.09,frame,'metal');
+        e.box(U(3.75),2.94,.042,1.94,.05,.09,frame,'metal');
+        e.box(U((jamb+4.68)/2),.04,.042,4.68-jamb,.05,.09,frame,'metal');
         e.c.shopGlass?.([P(hinge,.04,.05),P(tip,.04,.86),P(tip,2.94,.86),P(hinge,2.94,.05)]);
         for(const y of [.04,2.89])e.c.face([P(hinge,y,.05),P(tip,y,.86),P(tip,y+.05,.86),P(hinge,y+.05,.05)],'#383733','metal');
         for(const [u,d] of [[hinge,.05],[tip,.86]])e.box(U(u),.04,d,.04,2.9,.05,'#383733','metal');
         // Mount the pull on the angled glass with two short standoffs.
         // Work in the door plane. The old wall-normal standoffs
         // stopped short of the angled pane. Hardware sizes are inferred.
-        const length=Math.hypot(tip-hinge,.81),du=(tip-hinge)/length,dd=.81/length;
         const pull=(s,y,out)=>P(tip+(s-.14)*du-out*dd,y,.86+(s-.14)*dd+out*du);
         for(const y of [.95,1.55]){
           for(const s of [-.016,.016])
