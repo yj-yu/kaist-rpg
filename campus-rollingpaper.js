@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    medalcase: ["모두의 자리를 하나하나 기억해 주는 사람.", "You remember where every single person belongs."],
     bulbmap: ["보이지 않는 것까지 아껴 주는 사람.", "You care even for the things no one can see."],
     blocktray: ["저마다 다른 색이 한자리에 어울리게 하는 사람.", "You help every different color find its place together."],
     mousemaze: ["작은 존재가 길을 잃지 않게 이어 주는 사람.", "You make sure even the smallest ones never lose their way."],

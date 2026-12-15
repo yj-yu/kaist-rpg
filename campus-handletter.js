@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    medalcase: ["🥇", ["메달 다 걸고 어르신이 자기 금메달 자랑하실 때 둘이 박수 친 거, 진짜 따뜻했어.", "Clapping together while an elder showed off their gold medal. That was really warm."]],
     bulbmap: ["🧅", ["봄에 세종관 앞 튤립 피면 우리가 찾은 자리인지 같이 확인하러 가자.", "When the tulips by Sejong hall bloom, let's go check if they came up where we said."]],
     blocktray: ["🟨", ["꼬마가 우리 정리함 보고 무지개라고 한 거, 그 말 아직도 기억나.", "A little one called our tray a rainbow. I still remember that."]],
     mousemaze: ["🐭", ["터널 끝에서 생쥐가 고개 내밀 때 둘이 동시에 숨 참은 거, 아직도 웃겨.", "We both held our breath when a mouse poked its head out of the tunnel. Still makes me laugh."]],
