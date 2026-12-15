@@ -215,11 +215,14 @@
   function punchedFloor(e, y0, S, o) {
     const bays = o.bays ?? Math.max(1, Math.round(e.len / (o.bay || 3.2))), ratio = o.ratio ?? .5;
     const sill = o.sill ?? 1.0, win = o.win ?? 1.45, ops = [];
-    for (let j = 0; j < bays; j++) ops.push({ u: e.len * (o.centre ?? ((j + .5) / bays)), w: e.len / bays * ratio, sill, head: sill + win });
+    for (let j = 0; j < bays; j++) {
+      const bottom=o.baySills?.[j] ?? sill;
+      ops.push({ u: e.len * (o.centre ?? ((j + .5) / bays)), w: e.len / bays * ratio, sill:bottom, head: sill + win });
+    }
     wallRow(e, y0, y0 + S, ops, o.wall, o.fin);
     for (const q of ops) {
-      e.glass(q.u, y0 + sill, q.w, win, o.glass, o.sash || 'pair', true);
-      if (sill >= .08) sillApron(e,q.u-q.w/2,q.u+q.w/2,y0+sill,o.trim || '#c9c6bd');
+      e.glass(q.u, y0 + q.sill, q.w, o.baySills ? q.head-q.sill : win, o.glass, o.sash || 'pair', true);
+      if (q.sill >= .08) sillApron(e,q.u-q.w/2,q.u+q.w/2,y0+q.sill,o.trim || '#c9c6bd');
     }
   }
   // 유리 커튼월(2010년대 근생): 층마다 통유리와 알루미늄 패널 띠
@@ -2714,7 +2717,10 @@
   // Addresses and store sign from the October 2019 photo, unit split estimated.
   area['osm:9bfacb73-8d92-4d0e-8243-5a5785a61205'] = commercial({
     floors:4,ground:4,story:3.2,parapet:.8,wall:'#d2c7bc',fin:'stone',glass:'#65808a',
-    streets:{S:{floor:'punched',bays:6,ratio:.59,win:1.46,sill:.95,stores:[
+    // The fallback's 10 cm sill must not cross the inset photograph.
+    // Match the bottom of each opening on the 196-unit Daehak crops.
+    streets:{S:{floor:'punched',bays:6,ratio:.59,win:1.46,sill:.95,
+      baySills:[183,151,183].map(row=>3.2*(198-row)/196),stores:[
       [.02,.515,{name:'COFFEE SALIM',sub:'커피살림팩토리',paper:'#433b37',ink:'#eee9e2',frame:'#413632',fh:1.38,room:interiorFor('카페')}],
       [.566,.76,{name:'',paper:'#ddd3c7',frame:'#aaa9a2',door:'r'}],
       [.823,.984,{name:'',paper:'#e5dacc',frame:'#b5aea6',door:'l'}]

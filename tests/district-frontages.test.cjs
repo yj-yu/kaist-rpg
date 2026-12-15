@@ -986,6 +986,16 @@ function photoWall(name,width,detail){
 }
 
 test('Daehak keeps all nine openings registered with their stone cutouts and projecting stack',()=>{
+  const b=town.b.find(b=>b.osm==='9bfacb73-8d92-4d0e-8243-5a5785a61205');
+  const windows=build(b).windows;
+  // The shared frame projects 10 cm. Its lip must finish below the
+  // photograph, including when the texture loads after the building.
+  for(let level=0;level<3;level++){
+    for(const [row,count] of [[183,2],[151,1]]){
+      const sill=4+level*3.2+3.2*(198-row)/196;
+      assert.equal(windows.filter(([,y,,,h])=>Math.abs(y-h/2-sill)<1e-6).length,count);
+    }
+  }
   const {panels,faces}=photoWall('daehak',24.12,true);
   const panes=panels.filter(([,,,,,uv])=>uv.join(',')==='261,55,378,151' || uv.join(',')==='437,73,525,183');
   assert.equal(panes.length,9);
