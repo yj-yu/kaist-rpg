@@ -67,6 +67,18 @@ window.KRPG.onBuilt(K => {
       shell([[.415,.53],[.56,.61],[.71,.603],[.836,.535],[.736,.627],[.558,.646]],.184,"#616970");
       P.bar(add,[-.11,.34,-.17],[-.235,.016,-.26],.016,"#393535",4,1);
       P.box(add,.078,.03,.106,-.235,.015,-.26,"#36383a",1);
+      // Close-range mechanical cues: a rear muffler with a separate outlet,
+      // one visible front brake rotor and caliper, and a rear damper. Their
+      // dimensions are representative estimates for unphotographed bikes.
+      add(new T.CylinderGeometry(.055,.065,.42,8).rotateX(Math.PI/2)
+        .translate(.245,.35,-.49),"#6b7072",1);
+      add(new T.CylinderGeometry(.03,.03,.06,8).rotateX(Math.PI/2)
+        .translate(.245,.35,-.73),"#313638",1);
+      P.bar(add,[.235,.38,-.32],[.16,.54,-.27],.014,"#565b5d",5,1);
+      add(new T.RingGeometry(.055,.118,12).rotateY(Math.PI/2)
+        .translate(.061,.29,.62),"#aeb3b4",1);
+      P.box(add,.032,.105,.045,.085,.355,.62,"#3e4344",1);
+      P.bar(add,[.17,.43,-.54],[.17,.68,-.37],.028,"#c5c8c4",6,1);
       for(const s of [-1,1]){
         add(new T.BoxGeometry(.018,.108,.423).rotateX(-.14).translate(s*.157,.526,-.331),"#949995",1);
         P.box(add,.018,.063,.395,s*.232,.92,-.45,"#e5dfc9");
