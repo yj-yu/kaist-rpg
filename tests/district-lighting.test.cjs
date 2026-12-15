@@ -38,6 +38,20 @@ test("district sky shelter respects range boundaries, height, neighbour tint and
     assert(shade(setting).every(v=>v===1));
 });
 
+test("apron strips inherit the final wall grade and share its sky shelter across a slope",()=>{
+  const window={};
+  load("district-daylight.js",window);
+  const b={district:1},other={district:0},col=Array(12).fill(1),wall=[1,1,1];
+  const buildings=[{b,p:[[-5,0],[0,0],[0,9],[-5,9]],top:48},
+    {b:other,p:[[4,-8],[6,-8],[6,12],[4,12]],top:39}];
+  window.KaistBakeStreetLight({T,tier:"high",buildings},[
+    {b,pos:[0,30,0,0,28,0,0,31,0,0,30,0],col,start:3,end:9,apron:true},
+    {b,pos:[0,30,0],col:wall,start:0,end:3,ground:30}
+  ]);
+  assert(wall.every(c=>c>0 && c<1));
+  assert.deepEqual(col,[1,1,1,...wall,...wall,1,1,1]);
+});
+
 test("the panorama-backed lamp prefix remains explicit in both neighborhoods",()=>{
   const window={};
   load("district-lamps.js",window);

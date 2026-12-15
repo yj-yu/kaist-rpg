@@ -567,6 +567,7 @@ window.KaistDistrictBuildings = function(K) {
     const len=Math.hypot(x1-x,z1-z);
     if(len<.5)return;
     const tx=(x1-x)/len,tz=(z1-z)/len,bucket=chunk(...b.c);
+    const apronStart=bucket.pos.length;
     function at(u,d,lift) {
       const px=x+u*tx+d*tz,pz=z+u*tz-d*tx;
       const ground=K.hAt(px,pz);
@@ -760,6 +761,11 @@ window.KaistDistrictBuildings = function(K) {
         }
       }
     }
+    // Paving precedes the custom facade, whose final threshold height
+    // becomes available only when the street lighting pass runs.
+    if(K.districtLightRanges && bucket.pos.length>apronStart)
+      K.districtLightRanges.push({b,pos:bucket.pos,col:bucket.rgb,start:apronStart,
+        end:bucket.pos.length,apron:true});
   }
   function add(b,p,holes,base,ground,top){
     const [x,z]=b.c, bucket=chunk(x,z),seed=hash(b.osm||b.n),style=b.style;

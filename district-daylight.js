@@ -4,12 +4,13 @@
 window.KaistBakeStreetLight=function(K,ranges){
   if(K.tier!=="high" || !ranges?.length)return;
   const radius=24,step=6,cells=new Map();
-  const walls=new Map(ranges.map(r=>[r.b,r.wall]));
+  const walls=new Map();
+  for(const r of ranges)if(!r.apron)walls.set(r.b,r);
   const key=(x,z)=>x*65536+z;
   const rays=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)]);
   for(const {b,p,holes=[],top} of K.buildings){
     if(b.district==null || !Number.isFinite(top))continue;
-    const tint=walls.get(b) ?? b.elevation?.wallTint ?? window.KaistRealismProfile?.(b)?.wall ?? "#bab7b1";
+    const tint=walls.get(b)?.wall ?? b.elevation?.wallTint ?? window.KaistRealismProfile?.(b)?.wall ?? "#bab7b1";
     const albedo=new K.T.Color(tint);
     for(const ring of [p,...holes])for(let i=0;i<ring.length;i++){
       const [x,z]=ring[i],[u,v]=ring[(i+1)%ring.length];
@@ -25,10 +26,11 @@ window.KaistBakeStreetLight=function(K,ranges){
   // Cache sky visibility at pedestrian height on a sparse grid per receiver.
   // The wall colour and height fade are estimates, not measured irradiance.
   const cache=new Map();
-  let previous;
-  for(const {b,pos,col,norm,start,end,ground} of ranges){
-    if(previous!==b)cache.clear();
-    previous=b;
+  let previous,previousGrade;
+  for(const {b,pos,col,norm,start,end,apron,ground=walls.get(b)?.ground} of ranges){
+    if(!Number.isFinite(ground))continue;
+    if(previous!==b || ground!==previousGrade)cache.clear();
+    previous=b;previousGrade=ground;
     function sample(i,j){
       const id=key(i,j);
       if(cache.has(id))return cache.get(id);
@@ -57,7 +59,9 @@ window.KaistBakeStreetLight=function(K,ranges){
       return loss;
     }
     for(let k=start;k<end;k+=3){
-      const lift=pos[k+1]-ground;
+      // Follow sloping apron strips and embedded drain lips at ground
+      // level. Interpolate the same sky visibility as the wall foot.
+      const lift=apron?0:pos[k+1]-ground;
       if(lift>=12 || (norm && Math.abs(norm[k+1])>.82))continue;
       const x=pos[k]/step,z=pos[k+2]/step,i=Math.floor(x),j=Math.floor(z);
       const a=sample(i,j),c=sample(i+1,j),d=sample(i,j+1),e=sample(i+1,j+1);
