@@ -76,3 +76,52 @@ test("high-quality alley cars add local detail without another draw mesh", () =>
   assert.equal(high.geometry.attributes.position.count, 400);
   assert.equal(high.castShadow, true);
 });
+
+function buildRoofLife(tier) {
+  const layers = [];
+  const street = {
+    hash(x, _z, key) {
+      if (key === 46) return x < 45 ? .1 : .8;
+      return .5;
+    },
+    streets() { throw new Error("roof fixture has no roads"); },
+  };
+  const window = {
+    KaistDaejeonStreet: street,
+    KaistDaejeonLayers: layers,
+    KaistDaejeonBuildings: { TYPES: { HOUSE: 1, VILLA: 2, SHOP: 3 } },
+  };
+  vm.runInNewContext(fs.readFileSync("daejeon-street-clutter.js", "utf8"), {
+    window, location: { search: "" }, URLSearchParams, console,
+  });
+  const rack = {
+    ty: 1, c: [30, 30], p: [[25, 26], [35, 26], [35, 34], [25, 34]],
+    roof: "flat", roofY: 10, frame: { cx: 30, cz: 30, L: 10, W: 8, ux: 1, uz: 0 },
+  };
+  const jars = {
+    ty: 2, c: [60, 60], p: [[55, 56], [65, 56], [65, 64], [55, 64]],
+    roof: "flat", roofY: 12, frame: { cx: 60, cz: 60, L: 10, W: 8, ux: 1, uz: 0 },
+  };
+  const at = (x, z) => x >= 25 && x <= 35 && z >= 26 && z <= 34 ? rack :
+    x >= 55 && x <= 65 && z >= 56 && z <= 64 ? jars : null;
+  return layers[0].build({
+    K: { tier, mobile: false },
+    T: {
+      Color, BufferGeometry, Float32BufferAttribute: Attribute,
+      Uint16BufferAttribute: Attribute, Uint32BufferAttribute: Attribute,
+      MeshStandardMaterial, Mesh,
+    },
+    tx: 0, tz: 0, size: 100, data: { r: [], s: [] }, detail: true,
+    hAt: () => 0, buildings: { buildings: [rack, jars], at }, outside: () => true,
+  }).mesh;
+}
+
+test("high-quality roof life closes rack feet and jar rims in the existing batch", () => {
+  const mid = buildRoofLife("mid"), high = buildRoofLife("high");
+  assert.equal(mid.name, "daejeon-clutter");
+  assert.equal(high.name, "daejeon-clutter");
+  assert.equal(mid.geometry.index.count / 3, 250);
+  assert.equal(high.geometry.index.count / 3, 624);
+  assert.equal(high.geometry.attributes.position.count, 1248);
+  assert.equal(high.castShadow, true);
+});
