@@ -1716,7 +1716,7 @@
   // and curtains are observed. Its continuation behind the gate is unknown.
   observedShop(484476107,'#cdceda',[
     ['x',.04,2.72],['x',2.78,4.72],
-    ['l',5.12,7.38]],[[.69,1.89,.31,.73],[2.94,3.54,.39,.86],[4.88,6.44,.38,.86]],
+    ['x',5.12,7.38]],[[.69,1.89,.31,.73],[2.94,3.54,.39,.86],[4.88,6.44,.38,.86]],
     {gh:4.26,base:'#e2ddd3',glass:'#6185a1',pane:.76,
       extra({e,U,span},g){
         // Utility pole at the edge of the driveway. Setback and cable sag
@@ -1805,7 +1805,12 @@
         // lettering and open side drive at their recorded locations.
         e.quad(...span(.02,8.08),3.302,3.333,.318,'#b3aaa0','metal');
         e.c.face([P(.02,3.294,.32),P(8.08,3.294,.32),P(8.08,3.294,.035),P(.02,3.294,.035)],'#847d74','metal');
-        // Finish the recessed glazing at the sides of the curtain.
+        // The folded curtain and dedicated pane replace the lobby window.
+        // Seal the recess without a second reflective pane behind the cloth.
+        e.quad(...span(5.12,7.38),0,.17,0,'#e2ddd3','stone');
+        e.quad(...span(5.12,7.38),.17,H,-.315,'#6d655b','paint');
+        for(const y of [.17,H])
+          e.c.face([P(5.12,y,0),P(7.38,y,0),P(7.38,y,-.315),P(5.12,y,-.315)],'#655f57','metal');
         for(const [u,direction] of [[5.12,1],[7.38,-1]]){
           const x=u+.006*direction;
           e.c.face([P(x,.172,.012),P(x,3.23,.012),P(x,3.23,-.30),P(x,.172,-.30)],'#494644','metal');
