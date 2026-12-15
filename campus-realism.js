@@ -161,7 +161,7 @@
       back=Math.min(back,z);front=Math.max(front,z);
     }
     const cx=(left+right)*.5,cz=(front+back)*.5;
-    const cells=Array.from({length:4},(_,i)=>[key+"-"+i,{windows:[]}]);
+    const cells=Array.from({length:4},(_,i)=>[key+"-"+i,{windows:[],district:chunk.district}]);
     for(const pane of windows){
       const cell=(pane[0]>=cx?1:0)+(pane[2]>=cz?2:0);
       cells[cell][1].windows.push(pane);
@@ -472,14 +472,24 @@
   }
   // 벽에서 약 15cm 들어간 유리면과 벽 앞으로 10cm 돌출한 창턱.
   const sashIndex = { pair: 0, transom: 1, single: 2, triple: 3 };
-  function windowGeometry() {
+  function windowGeometry(detailed=false) {
     const b = buffer();
     const quad = (x0,y0,x1,y1,z,tint,glass=0) => face(b,[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]],tint,glass);
-    const ring = (x0,y0,x1,y1,z0,z1,tint) => {
+    const ring = (x0,y0,x1,y1,z0,z1,tint,kind=0) => {
       const outer=[[-.5,-.5], [.5,-.5], [.5,.5], [-.5,.5]];
       const inner=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
-      for(let i=0;i<4;i++) {const j=(i+1)%4;face(b,[[...outer[i],z0],[...outer[j],z0],[...inner[j],z1],[...inner[i],z1]],tint);}
+      for(let i=0;i<4;i++) {
+        const j=(i+1)%4;
+        face(b,[[...outer[i],z0],[...outer[j],z0],[...inner[j],z1],[...inner[i],z1]],
+          Array.isArray(tint)?tint[i]:tint,kind);
+      }
     };
+    // An estimated mitred glazing bead slopes back to the 40 mm gasket.
+    // Only the nearest street sectors draw it. The jamb, sill and lintel
+    // use distinct finishes to retain the overhang shadow in diffuse light.
+    if(detailed)ring(-.46,-.46,.46,.46,-.082,-.146,
+      ["#c0c3be","#899092","#616b6e","#899092"],6);
+    const mullionStart=b.idx.length;
     // Close profiles use lateral coordinates in metres. In the vertex shader only
     // their span stretches with the opening, preserving a 46 mm face on a wide bay.
     function mullion(kind) {
@@ -494,12 +504,15 @@
     mullion(2); // Centred upright, or the first upright of a three-light sash.
     mullion(3); // The second section is either another upright or a horizontal rail.
     const revealStart=b.idx.length;
-    ring(-.498,-.498,.498,.498,.004,-.142,"#90958e");
+    // Finish at the glass plane. A gap between the frame and glass was
+    // visible as a sliver of sky along the jamb at grazing angles.
+    ring(-.498,-.498,.498,.498,.004,detailed?-.146:-.142,"#90958e");
     face(b,[[-.5,-.50,.10],[.5,-.50,.10],[.5,-.47,-.13],[-.5,-.47,-.13]],"#b2b7b0");
     face(b,[[-.5,-.032,.10],[.5,-.032,.10],[.5,0,.10],[-.5,0,.10]],"#89918c",5);
     const glassStart=b.idx.length;
     quad(-.5,-.5,.5,.5,-.146,"#eff6fc",1);
     const g=geometry(b);
+    g.userData.mullionStart=mullionStart;
     g.userData.revealStart=revealStart; g.userData.glassStart=glassStart;
     return g;
   }
@@ -669,6 +682,7 @@
       const floors=spec.floors || b.fl || Math.max(1,Math.round(height/3.8));
       const key=Math.floor(b.c[0]/165)+","+Math.floor(b.c[1]/165);
       if(!groups.has(key)) groups.set(key,{shell:buffer(),windows:[],ranges:[]});
+      if(b.district!=null)groups.get(key).district=true;
       const {shell,windows}=groups.get(key), edges=shape.map((a,i)=>frame(a,shape[(i+1)%shape.length]));
       const firstIndex=shell.idx.length,firstVertex=shell.pos.length,firstWindow=windows.length;
       const front=chooseFront(edges,spec.front), polygon=shape.map(q=>front.local(...q));
@@ -896,6 +910,7 @@
         for(const {door} of e.openings)door.group.traverse(o=>{if(o.name==="door-glass")e.glaze(o.material);});
       }
       const meshes=[], solid=wallMaterial(K.tier,K.scene.background,roofs), sharedWindow=windowGeometry();
+      const streetWindow=K.tier==="high" ? windowGeometry(true) : sharedWindow;
       const glassMat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.48,metalness:0});
       const nightWindow={value:0};
       K.onFrame(()=>{nightWindow.value=K.liveEnvironment?.night?1:0;});
@@ -919,6 +934,11 @@
             float centre = triple ? (surfaceKind == 2. ? -1./6. : 1./6.) : 0.;
             transformed.x = centre + position.x/paneSize.x;
             if (!visible) transformed=vec3(0.,0.,-.146);
+          } else if (surfaceKind == 6.) {
+            // Preserve the 40 mm profile on wide windows, limiting the
+            // inset to a fifth of the span on small ventilation lights.
+            vec2 inset = min(vec2(.2),.04/paneSize);
+            transformed.xy=sign(position.xy)*(.5-inset*(1.-step(vec2(.49),abs(position.xy))));
           } else if (surfaceKind == 5.) {
             transformed.y = -.5 + position.y/paneSize.y;
           }
@@ -1069,7 +1089,7 @@
       }
       for(const [key,chunk] of windowDraws){
         const eye=new T.Vector3();
-        const windowFrame=sharedWindow.clone(), sashes=new Uint8Array(chunk.windows.length);
+        const windowFrame=(chunk.district?streetWindow:sharedWindow).clone(), sashes=new Uint8Array(chunk.windows.length);
         windowFrame.setAttribute("sash",new T.InstancedBufferAttribute(sashes,1));
         const rooms=new Float32Array(chunk.windows.length*3);
         windowFrame.setAttribute("roomState",new T.InstancedBufferAttribute(rooms,3));
@@ -1118,12 +1138,14 @@
           panes.worldToLocal(eye);
           let range=Infinity;
           const near=Math.max(22,.050*focalPixels);
-          for(let i=0;i<panes.count && range>near;i+=paneBatchSize){
+          const bead=windowFrame.userData.mullionStart ? Math.max(8,.019*focalPixels) : near;
+          for(let i=0;i<panes.count && range>bead;i+=paneBatchSize){
             const box=paneBoxes[i/paneBatchSize];
             if(frustum.intersectsBox(box))range=Math.min(range,box.distanceToPoint(eye));
           }
           const start=range>Math.max(100,.24*focalPixels) ? windowFrame.userData.glassStart
-            : range>near ? windowFrame.userData.revealStart : 0;
+            : range>near ? windowFrame.userData.revealStart
+            : range>bead ? windowFrame.userData.mullionStart : 0;
           windowFrame.setDrawRange(start,windowFrame.index.count-start);
         };
         panes.onAfterRender=()=>{

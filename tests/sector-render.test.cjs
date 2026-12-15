@@ -29,6 +29,24 @@ test("street glass class only tints the surveyed upper facade in either winding"
   assert.equal(read(5),read(0));
   assert.notEqual(read(0),read(10));
   for(let i=1;i<5;i++)assert.equal(read(i),read(i+10));
+  const camera=new T.PerspectiveCamera(60,1,.1,500);
+  const g=mesh.geometry,view={domElement:{height:540}};
+  const {mullionStart,revealStart,glassStart}=g.userData;
+  assert.equal(mullionStart,24);
+  for(const [distance,start] of [[4,0],[14,mullionStart],[40,revealStart],[160,glassStart],[4,0]]){
+    camera.position.set(5,5,-distance);
+    camera.lookAt(5,5,0);
+    camera.updateMatrixWorld();
+    mesh.onBeforeRender(view,null,camera);
+    assert.deepEqual(g.drawRange,{start,count:g.index.count-start});
+    mesh.onAfterRender();
+    assert.deepEqual(g.drawRange,{start:0,count:Infinity});
+  }
+  const z=i=>g.attributes.position.getZ(g.index.getX(i));
+  for(let i=0;i<24;i+=6){
+    assert.equal(z(i+2),z(glassStart));
+    assert.equal(z(revealStart+i+2),z(glassStart));
+  }
 });
 
 test("shell draws trim invisible ends only and restore the full range for shadows",()=>{
