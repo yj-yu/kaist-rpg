@@ -708,6 +708,18 @@ window.KaistDistrictBuildings = function(K) {
     const maxSide=Math.max(...lengths);
     const rodeo=b.streetModel==="rodeo-corner",gym=b.streetModel==="gym-red";
     const annyeong=b.streetModel==="annyeong",eatery=b.streetModel==="eoeun-corner";
+    // Compute once for BOTH edges, including a door at the closing vertex.
+    // A mapped entrance can split a straight wall into unequal segments.
+    const civic=style==="civic",following=(b.front+1)%p.length;
+    let jointWidth=null;
+    if(b.door && lengths[b.front]>.05){
+      const a=p[b.front],c=p[following],next=p[(following+1)%p.length];
+      const tx=(c[0]-a[0])/lengths[b.front],tz=(c[1]-a[1])/lengths[b.front];
+      const sx=next[0]-c[0],sz=next[1]-c[1],run=sx*tx+sz*tz;
+      if(Math.hypot(b.door[0]-c[0],b.door[1]-c[1])<.03 &&
+         run>.65 && Math.abs(sx*tz-sz*tx)<run*.05)
+        jointWidth=Math.min(civic?2.3:1.25,2*(Math.min(lengths[b.front],run)-.17));
+    }
     function edge(a,c,i,inner){
       const dx=c[0]-a[0],dz=c[1]-a[1],len=Math.hypot(dx,dz);
       if(len<.05)return;
@@ -1267,7 +1279,23 @@ window.KaistDistrictBuildings = function(K) {
         if(id===faces.balcony)near=skin.balcony;
         else if(id===faces.civic)near=skin.office;
         else if(id===faces.brick||id===faces.stone)near=(b.elevation?.brick??brick)?skin.brickWindows:skin.stoneWindows;
-        face(0,len,first,eave,0,near,b.elevation?wallColors[b.elevation.wall]:tint,bays,Math.max(1,floors-(shop?1:0)));
+        const wallColor=b.elevation?wallColors[b.elevation.wall]:tint;
+        if(!inner && jointWidth>=.84 && (front || i===following) &&
+           (style==="housing" || civic) && !b.elevation && !plinth){
+          // Reserve masonry around the opening instead of projecting a
+          // window across the jamb. Keep upstairs bays at their old pitch.
+          const h=first+(eave-first)/floors;
+          const gap=Math.min(len,jointWidth/2+.24);
+          const bare=civic || near===skin.stoneWindows ? skin.stone : skin.brick;
+          const rest=len-gap;
+          if(rest<1.75)face(0,len,first,h,0,bare,wallColor,len/3);
+          else{
+            face(front?rest:0,front?len:gap,first,h,0,bare,wallColor,gap/3);
+            face(front?0:gap,front?rest:len,first,h,0,near,wallColor,
+              Math.max(1,Math.round(rest/(civic?4.3:3))));
+          }
+          if(floors>1)face(0,len,h,eave,0,near,wallColor,bays,floors-1);
+        }else face(0,len,first,eave,0,near,wallColor,bays,Math.max(1,floors-(shop?1:0)));
       }
       face(0,len,eave-.18,eave+.10,.045,faces.plain,style==="tower"?"#d1d0c4":"#b9b9ad");
       if(style==="tower" && !end && !inner && len>9){
@@ -1297,13 +1325,8 @@ window.KaistDistrictBuildings = function(K) {
       }
       if(!front)return;
       const mapped=b.door?Math.max(0,Math.min(len,(b.door[0]-a[0])*tx+(b.door[1]-a[1])*tz)):len/2;
-      // A mapped entrance node often splits a straight wall at the jamb
-      // centre. A short first segment alone used to suppress the whole door.
-      const civic=style==="civic",next=p[(i+2)%p.length];
-      const sx=next[0]-c[0],sz=next[1]-c[1],run=sx*tx+sz*tz;
-      const joined=b.door && len-mapped<.03 && Math.hypot(b.door[0]-c[0],b.door[1]-c[1])<.03 &&
-        run>.65 && Math.abs(sx*nx+sz*nz)<run*.05;
-      const dw=Math.min(civic?2.3:1.25,joined?2*(Math.min(mapped,run)-.17):len*.7);
+      const joined=jointWidth!==null;
+      const dw=joined?jointWidth:Math.min(civic?2.3:1.25,len*.7);
       const doorPercent=100*(1-mapped/len);
       const inParking=survey?.parking?.some(([lo,hi])=>doorPercent>=lo && doorPercent<=hi);
       const inDisplay=stores?.some(([lo,hi])=>doorPercent>=lo && doorPercent<=hi);

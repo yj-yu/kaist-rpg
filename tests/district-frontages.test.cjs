@@ -517,6 +517,29 @@ test('a mapped door splits a straight wall without losing its opening on short e
   assert(civic[1][0]-civic[0][0]>2);
 });
 
+test('both sides of a split housing entrance reserve masonry only at street level',()=>{
+  const pen=new Proxy({}, {get:()=>()=>pen});
+  const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
+  const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
+  vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {add,chunk,skin};'),env);
+  for(const front of [0,4]){
+    const api=env.window.KaistDistrictBuildings({T:window.THREE,tier:'high',hAt:()=>0,
+      renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
+    const p=[[0,0],[4,0],[10,0],[10,6],[0,6]];
+    if(front===4)p.push(p.shift());
+    api.add({c:[5,3],osm:15,district:1,front,door:[4,0],style:'housing',mat:'brick',fl:3,n:''},p,[],0,0,9);
+    const {pos,tile}=api.chunk(5,3),rows=[];
+    for(let i=0;i<tile.length;i+=4){
+      if(tile[i]!==api.skin.brickWindows || pos[i*3+2]!==0 || pos[i*3+5]!==0)continue;
+      rows.push([pos[i*3],pos[i*3+3],pos[i*3+1],pos[i*3+7]]);
+    }
+    assert.deepEqual(rows.filter(r=>r[2]===3).sort((a,b)=>a[0]-b[0]),[[0,4,3,9],[4,10,3,9]]);
+    const ground=rows.filter(r=>r[2]===0);
+    assert.equal(ground.length,2);
+    assert(ground.every(([a,b,,h])=>h===3 && (b<3.2 || a>4.8)));
+  }
+});
+
 test('high quality surveyed awnings gain an underside, closed ends and two support arms',()=>{
   const pen=new Proxy({}, {get:()=>()=>pen});
   const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
