@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    recordshop: { ev: "recordShop", ok: e => e?.done, pts: 3, ic: "📀", n: ["레코드 가게의 마지막 신청곡", "The record shop's last request"] },
     oldradio: { ev: "oldRadio", ok: e => e?.done, pts: 3, ic: "📻", n: ["박사님의 라디오", "Dr. Jeong's radio"] },
     tramwork: { ev: "tramwork", ok: e => e?.done, pts: 3, ic: "🚧", n: ["공사장 옆 떡집", "Rice cake shop by the construction"] },
     cellist: { ev: "cellist", ok: e => e?.done && e.went, pts: 3, ic: "🎻", n: ["첼로 연주회", "Cello concert"] },
