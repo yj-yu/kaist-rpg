@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["cableDuct", ["cableDuct"], () => true, ["학교 fMRI 센터 바닥에 케이블 덕트 까는 알바를 했어", "I laid cable ducts on the floor at the campus fMRI center"], ["\"뇌 사진도 찍어 봤어?\"", "\"Did you get a brain scan too?\""]],
     ["lanternPost", ["lanternPost"], () => true, ["유성 온천거리 등불 행렬 길 잇는 봉사를 했어", "I volunteered linking a lantern parade route on the Yuseong spa street"], ["\"사진 찍었으면 보내 줘\"", "\"Send pictures if you took any\""]],
     ["duesBook", ["duesBook"], () => true, ["기숙사 자치회 회비 장부 맞추는 알바를 했어", "I balanced the dorm council dues book"], ["\"우리 집 가계부도 한번 봐 줘\"", "\"Take a look at our household budget too\""]],
     ["fruitStall", ["fruitStall"], () => true, ["노은 시장에서 과일 좌판 놓는 봉사를 했어", "I volunteered setting up fruit stalls at the Noeun market"], ["\"좋은 사과 고르는 법도 배워 와\"", "\"Learn how to pick good apples while you're there\""]],
