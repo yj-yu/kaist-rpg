@@ -503,8 +503,8 @@ test("delivery scooters keep mechanical cues and street tables retain their cont
     table.computeBoundingBox();
     const q=table.attributes.position,box=table.boundingBox;
     assert(box.min.x>=-.951&&box.max.x<=.951&&box.min.z>=-.951&&box.max.z<=.951);
-    assert(box.min.y>=-.026&&box.max.y<.93,{min:box.min.y,max:box.max.y});
-    assert.equal(q.count,tier==="low"?612:2952);
+    assert(box.min.y>=-.026&&box.max.y<.97,{min:box.min.y,max:box.max.y});
+    assert.equal(q.count,tier==="low"?612:3588);
     if(tier==="high"){
       let apron=0,seatRim=0,footRing=0,bottles=0;
       for(let i=0;i<q.count;i++){
@@ -516,6 +516,14 @@ test("delivery scooters keep mechanical cues and street tables retain their cont
       }
       assert(apron>100&&seatRim>200&&footRing>150&&bottles>100,
         {apron,seatRim,footRing,bottles});
+      const colors=table.attributes.color,count=color=>{
+        const target=new T.Color(color);let n=0;
+        for(let i=0;i<colors.count;i++)if(Math.abs(colors.getX(i)-target.r)<1e-6&&
+          Math.abs(colors.getY(i)-target.g)<1e-6&&Math.abs(colors.getZ(i)-target.b)<1e-6)n++;
+        return n;
+      };
+      assert.deepEqual(["#d7d4cc","#4b4a47","#f4f1e9","#a9afb0","#9ca2a3","#b89463"].map(count),
+        [36,36,36,60,180,96]);
       assert.equal(table.attributes.surfaceClass.count,q.count);
     }
   }
