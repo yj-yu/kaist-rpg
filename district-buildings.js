@@ -1152,8 +1152,12 @@ window.KaistDistrictBuildings = function(K) {
                 }
                 face(u-.19,u+.19,ground+.04,ground+.175,.196,faces.plain,"#715538");
                 face(u-.19,u+.19,ground+.165,ground+.187,.199,faces.plain,"#c3ab79");
-                panel(u,ground+1.87,.36,.38,"봉구스","#d3a431","#362d2c",.2);
-                panel(u,ground+1.46,.36,.38,"밥","#d3a431","#362d2c",.2);
+                // Print on the existing casing. Separate square sign
+                // boxes squeezed the three letters and clipped the number.
+                for(const [text,y,w,h] of [["봉구스",1.78,.32,.15],["밥",1.53,.22,.24]]){
+                  panel(u,ground+y,w,h,text,"#d3a431","#362d2c",.2);
+                  signs.at(-1).inkOnly=true;
+                }
               }
               for(const t of [.18,.5,.82]){
                 const u=left+width*t;

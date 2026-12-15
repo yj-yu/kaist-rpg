@@ -792,13 +792,19 @@ test('Gung 14 keeps the menu and sliding door UVs continuous under one canopy',(
   const pen=new Proxy({}, {get:()=>()=>pen});
   const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
   const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
-  vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {add,chunk};'),env);
+  vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {add,chunk,signs};'),env);
   const b=town.b.find(b=>b.osm==='04ebc37c-99b8-4416-949f-3dbc96a1bf41');
   const elevation=window.KaistStreetElevations[b.osm];
   for(const tier of ['high','low']){
     const api=env.window.KaistDistrictBuildings({T:window.THREE,tier,hAt:()=>0,
       renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
     api.add({...b,elevation},b.p,[],0,0,b.h);
+    const number=api.signs.find(s=>s.text==='14');
+    const letters=api.signs.filter(s=>!s.both && (s.text==='봉구스'||s.text==='밥'));
+    assert(api.signs.some(s=>s.both && s.text==='밥' && s.where[1]>4));
+    assert.equal(letters.length,4);
+    assert(letters.every(s=>s.inkOnly && s.where[1]+s.h/2<number.where[1]-number.h/2));
+    assert(letters.filter(s=>s.text==='봉구스').every(s=>s.w>=2*s.h));
     const m=api.chunk(...b.c),slices=[];
     for(let i=0;i<m.tile.length;i+=4)if(m.tile[i]===46){
       const v=m.uv[i*2+1];
