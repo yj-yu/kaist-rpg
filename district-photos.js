@@ -254,7 +254,7 @@
       primary?[3,127,157,156]:[2,106,148,154],-1.6);
     if(primary)panel(mid-span,mid+span,y(128),y(113),front+.02,[298,113,424,128],.77);
   }
-  function daehak({panel,width:w}){
+  function daehak({panel,quad,at,width:w,detail}){
     // UV swatches are perspective-corrected fragments of the same two units.
     // Skip foreground trees, passers-by and cars. All repeated bays are estimates.
     const tile=(n,l=0,t=0,r=1,b=1)=>{
@@ -284,7 +284,6 @@
       for(let j=0;j<3;j++){
         const a=split+j*unit;
         const d=j===1?.43:.12;
-        panel(a,a+unit,y,y+3.2,d,j===1?tile(1):tile(2),.02);
         // Two different photographed opening widths and sill heights.
         const [l,r,bottom,offset]=j===1?[261,378,151,202]:[437,525,183,402];
         const u=px=>a+unit*(px-offset)/196;
@@ -292,6 +291,35 @@
         // The two bays have different dark metal jambs. Sample their
         // own edges, continuing the sill up both sides of the opening.
         const top=j===1?55:73,head=y+3.2*(198-top)/196;
+        if(detail){
+          // Preserve the UV phase around an actual opening. Even the
+          // shallower end bays keep their glass ahead of the base wall.
+          const start=offset,end=offset+196,glass=d-.084;
+          panel(a,a+unit,head,y+3.2,d,[start,2,end,top]);
+          panel(a,a+unit,y,h,d,[start,bottom,end,198]);
+          panel(a,u(l),h,head,d,[start,top,l,bottom]);
+          panel(u(r),a+unit,h,head,d,[r,top,end,bottom]);
+          panel(u(l),u(r),h,head,glass,[l,top,r,bottom]);
+          for(const px of [l,r])
+            quad([at(u(px),h,glass),at(u(px),h,d),at(u(px),head,d),at(u(px),head,glass)],
+              [px-1,top,px+1,bottom]);
+          for(const [height,py] of [[h,bottom],[head,top]])
+            quad([at(u(l),height,glass),at(u(r),height,glass),at(u(r),height,d),at(u(l),height,d)],
+              [l,py-1,r,py+1]);
+          // Only the centre stack projects beyond its neighbours.
+          if(j===1)for(const px of [start,end])
+            quad([at(u(px),y,.12),at(u(px),y,d),at(u(px),y+3.2,d),at(u(px),y+3.2,.12)],
+              [start+18,2,start+39,198]);
+          if(j===2)quad([at(a+unit,y,.02),at(a+unit,y,d),at(a+unit,y+3.2,d),at(a+unit,y+3.2,.02)],
+            [end-2,2,end,198]);
+          if(f!==1){
+            const edge=f===0?y:y+3.2;
+            quad([at(a,edge,.02),at(a+unit,edge,.02),at(a+unit,edge,d),at(a,edge,d)],
+              [start,2,end,4]);
+          }
+          for(const px of j===1?[310,343]:[475])
+            panel(u(px-2),u(px+2),h+.025,head,d-.018,[px-2,top,px+2,bottom-2],glass);
+        }else panel(a,a+unit,y,y+3.2,d,j===1?tile(1):tile(2),.02);
         for(const px of [l+2,r-2])
           panel(u(px)-.039,u(px)+.039,h+.025,head,d+.057,[px-2,top,px+2,bottom-3],d);
         panel(u(l),u(r),head,head+.058,d+.074,[l,top-2,r,top+2],d);

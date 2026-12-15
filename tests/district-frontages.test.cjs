@@ -948,6 +948,25 @@ function photoWall(name,width,detail){
   return {panels,faces};
 }
 
+test('Daehak keeps all nine openings registered with their stone cutouts and projecting stack',()=>{
+  const {panels,faces}=photoWall('daehak',24.12,true);
+  const panes=panels.filter(([,,,,,uv])=>uv.join(',')==='261,55,378,151' || uv.join(',')==='437,73,525,183');
+  assert.equal(panes.length,9);
+  for(const [l,r,b,t,d,uv] of panes){
+    const centre=uv[0]===261;
+    assert(Math.abs(d-(centre?.346:.036))<1e-6);
+    const sides=faces.filter(({p})=>p[0][2]===d && p[0][1]>=b && p[0][1]<=t && (p[0][0]===l || p[0][0]===r));
+    assert.equal(sides.length,4);
+    const stiles=panels.filter(p=>p[6]===d && p[0]>l && p[1]<r && p[3]===t);
+    assert.equal(stiles.length,centre?2:1);
+    for(const [a,z,,,front,src] of stiles){
+      assert(front>d && front<d+.084);
+      assert(Math.abs((a+z-2*l)/(r-l)-(src[0]+src[2]-2*uv[0])/(uv[2]-uv[0]))<1e-6);
+    }
+  }
+  assert.equal(photoWall('daehak',24.12,false).faces.length,0);
+});
+
 test('office transoms follow both edges of each donor band, including substituted rows',()=>{
   for(const detail of [true,false]){
     const {panels,faces}=photoWall('office',46.92,detail);
