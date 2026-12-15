@@ -1794,7 +1794,8 @@
         // Extend the outside paving to the observed gate opening.
         // Leave the rail and opening free. Deep transverse joints and
         // the slope of the concrete lip are inferred, not surveyed.
-        for(const d of [-.34,-1.37,-2.46,-3.48])
+        kit.driveSill(e,...span(A,B),0);
+        for(const d of [-1.37,-2.46,-3.48])
           e.c.face([P(A,.007,d),P(B,.007,d),P(B,.007,d-.023),P(A,.007,d-.023)],'#7c736b','stone');
         for(const u of [A,B]){
           const stop=u===A?.085:-.085;

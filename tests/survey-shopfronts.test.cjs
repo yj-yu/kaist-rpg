@@ -476,6 +476,30 @@ test("Surveyed awning labels fit the hems and return condensers clear the sill",
   for(const [,y] of grille.flat())assert(y>4.51 && y<4.51+3.28*.3);
 });
 
+test("garage and cafe approaches meet the paving in a continuous strip without sampling their own faces",()=>{
+  for(const drain of [true,false]){
+    const bands=[],bars=[];
+    const e={at:(u,y,d)=>[u,y,d],c:{
+      apronAt(x,z){assert.equal(bands.length,0);return z>0?.09+x*.02:0;},
+      walkFace(p){bands.push(p);},
+      face(p,tint){if(tint==="#969897")bars.push(p);}
+    }};
+    window.KaistDistrictKit.driveSill(e,1,4,.012,drain);
+    bands.sort((a,b)=>a[0][2]-b[0][2]);
+    for(let i=1;i<bands.length;i++){
+      assert.deepEqual(bands[i-1][3],bands[i][0]);
+      assert.deepEqual(bands[i-1][2],bands[i][1]);
+    }
+    assert.equal(bands[0][0][1],.016);
+    for(const [x,y,z] of bands.at(-1).slice(2)){
+      assert.equal(z,.035);
+      assert(Math.abs(y-(.094+x*.02))<1e-8);
+    }
+    assert(drain?bars.length>20:bars.length===0);
+    for(const [x,,z] of bars.flat())assert(x>=1 && x<=4 && z>-.22 && z<-.065);
+  }
+});
+
 test("Print shop ramp keeps its rise above sloping paving and stays within the doorway",()=>{
   const osm="99e0ecdc-239d-46f2-9a00-85344c6da5b3";
   const spec=window.KAIST_REALISM.gungEast["osm:"+osm];

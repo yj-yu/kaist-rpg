@@ -691,6 +691,15 @@
         groundAt(x,z) { const [wx,,wz]=world(x,0,z); return K.hAt(wx,wz)-ground; },
         groundOffset(x,z) { return K.hAt(x,z)-ground; },
         walkAt(x,z) { const [wx,,wz]=world(x,0,z); return pavingAt(wx,wz)-ground; },
+        // Query finished paving only after the frontage has been built.
+        // Floor anchors still use the unmodified road/terrain datum.
+        apronAt(x,z) { const [wx,,wz]=world(x,0,z); return walkHeightAt(wx,wz)-ground; },
+        walkFace(points,tint,finish){
+          const first=shell.pos.length/3;
+          draw(points,tint,finish);
+          for(let i=first+2;i<shell.pos.length/3;i++)
+            K.registerApronTriangle(shell.pos,first,i-1,i);
+        },
         tread(x,z,width,depth,top,c,finish="stone") {
           const halfWidth=width/2, halfDepth=depth/2;
           // Use the lowest corner so the end of a broad landing still meets a sloping site.

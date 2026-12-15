@@ -61,6 +61,52 @@
     };
     return e;
   }
+  // Fit a short concrete transition inside a surveyed passage. Sample both
+  // ends before registering any faces, so the ramp cannot raise itself.
+  // The slope, narrow nosing and surface finish are estimates.
+  kit.driveSill=(e,left,right,floor,drain=false)=>{
+    const c=e.c;
+    const end=(u,d)=>{
+      const [x,,z]=e.at(u,0,d);
+      return Math.max(floor,c.apronAt?.(x,z)??c.walkAt(x,z))+.004;
+    };
+    const start=-.48,stop=.035;
+    const ends=[left,right].map(u=>[end(u,start),end(u,stop)]);
+    const point=(u,d,lift=0)=>{
+      const t=(u-left)/(right-left),s=(d-start)/(stop-start);
+      const h=i=>ends[i][0]*(1-s)+ends[i][1]*s;
+      return e.at(u,h(0)*(1-t)+h(1)*t+lift,d);
+    };
+    const strip=(a,b,d0,d1,lift=0)=>[point(a,d0,lift),point(b,d0,lift),point(b,d1,lift),point(a,d1,lift)];
+    // Split the walk surface at the inlays. A single diagonal across a
+    // twisted entrance can otherwise cut through the drain on one side.
+    function band(a,b,tint='#a29c91',finish='stone'){
+      const top=strip(left,right,a,b);
+      if(c.walkFace)c.walkFace(top,tint,finish);
+      else c.face(top,tint,finish);
+    }
+    for(const d of [start,stop]){
+      const low=u=>e.at(u,floor-.012,d);
+      c.face([point(left,d),point(right,d),low(right),low(left)],'#716d68','stone');
+    }
+    band(-.012,.024,'#69655f','metal');
+    band(.024,stop);
+    if(drain){
+      band(start,-.22);
+      band(-.22,-.065,'#484948','metal');
+      band(-.065,-.012);
+      for(let u=left+.04;u<right-.04;u+=.12)
+        c.face(strip(u,u+.031,-.21,-.075,.007),'#969897','metal');
+    }else{
+      let last=start;
+      for(const d of [-.32,-.24,-.16]){
+        band(last,d);
+        band(d,d+.018,'#726e68');
+        last=d+.018;
+      }
+      band(last,-.012);
+    }
+  };
   // Pruned deciduous trees in November surveys. Root positions come from
   // ground rays. Branch spread, twig angles and remaining leaves are inferred.
   // Submit to the existing district batch so no tree needs its own draw call.

@@ -1774,8 +1774,7 @@
         e.at(b,y,d1),e.at(a,y,d1)],col,'stone');
       floor(L,R,-4.3,0,.012,'#96908b');
       floor(van-.96,van+.96,-3.8,-.8,.021,'#433f3d');
-      floor(L,R,-.22,-.065,.024,'#484948');
-      for(let u=L+.04;u<R-.04;u+=.12)floor(u,u+.031,-.21,-.075,.03,'#969897');
+      kit.driveSill(e,L,R,.012,true);
       // Sloping hood, windscreen, roof and bumper share a tapered profile.
       const rows=[[.16,.81,-.83],[.29,.91,-.73],[.78,.94,-.72],[1.03,.92,-.93],
         [1.76,.78,-1.39],[1.88,.73,-1.55]];
@@ -2053,16 +2052,19 @@
         const p=e.at(V(e,f),0,.14+.45*t);
         // The surveyed apron in district-buildings sits up to 85 mm
         // above terrain here, independently of the road surface.
-        const base=Math.max(e.c.walkAt(p[0],p[2]),e.c.groundAt(p[0],p[2])+.085);
+        const base=e.c.apronAt?.(p[0],p[2])??Math.max(e.c.walkAt(p[0],p[2]),e.c.groundAt(p[0],p[2])+.085);
         p[1]=base+.017+.07*(1-t)+lift;
         return p;
       };
-      e.c.face([ramp(.41,0),ramp(.57,0),ramp(.57,1),ramp(.41,1)],'#979088','stone');
+      const rampTop=[ramp(.41,0),ramp(.57,0),ramp(.57,1),ramp(.41,1)];
       for(const f of [.41,.57])
         e.c.face([ramp(f,0),ramp(f,1),ramp(f,1,-.022),ramp(f,0,-.09)],'#716c67','stone');
       e.c.face([ramp(.41,1),ramp(.57,1),ramp(.57,1,-.022),ramp(.41,1,-.022)],'#6b665f','stone');
       for(const t of [.2,.36,.52])
         e.c.face([ramp(.417,t,.003),ramp(.563,t,.003),ramp(.563,t+.046,.003),ramp(.417,t+.046,.003)],'#625e5a','paint');
+      // Register last, after all dependent trim has sampled the same paving.
+      if(e.c.walkFace)e.c.walkFace(rampTop,'#979088','stone');
+      else e.c.face(rampTop,'#979088','stone');
       band(e,.75,.865,.14,2.04,'','#929898',null,.055,.03);
       band(e,.76,.95,1.21,.09,'','#bd6337',null,.1);
       // Estimated brushed frames around the opaque entry panel and
