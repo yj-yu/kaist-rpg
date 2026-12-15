@@ -722,6 +722,34 @@ test('surveyed storefront fascias gain top and end returns only at high quality'
   assert.deepEqual(low,baseLow);
 });
 
+test('Gung 14 keeps the menu and sliding door UVs continuous under one canopy',()=>{
+  const pen=new Proxy({}, {get:()=>()=>pen});
+  const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
+  const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
+  vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {add,chunk};'),env);
+  const b=town.b.find(b=>b.osm==='04ebc37c-99b8-4416-949f-3dbc96a1bf41');
+  const elevation=window.KaistStreetElevations[b.osm];
+  for(const tier of ['high','low']){
+    const api=env.window.KaistDistrictBuildings({T:window.THREE,tier,hAt:()=>0,
+      renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
+    api.add({...b,elevation},b.p,[],0,0,b.h);
+    const m=api.chunk(...b.c),slices=[];
+    for(let i=0;i<m.tile.length;i+=4)if(m.tile[i]===46){
+      const v=m.uv[i*2+1];
+      assert(v===0 || v===.75,'duplicate fabric under the custom shade');
+      if(v===0)slices.push([m.uv[i*2],m.uv[i*2+2],m.pos[i*3+2]]);
+    }
+    assert.equal(slices.length,tier==='high'?3:1);
+    assert.equal(slices[0][0],0);
+    assert.equal(slices.at(-1)[1],1);
+    for(let i=1;i<slices.length;i++)assert.equal(slices[i-1][1],slices[i][0]);
+    if(tier==='high'){
+      assert.equal(slices[0][2],slices[2][2]);
+      assert(slices[1][2]-slices[0][2]>.2);
+    }
+  }
+});
+
 test('surveyed storefront glazing gains closed base shoes above low quality',()=>{
   const pen=new Proxy({}, {get:()=>()=>pen});
   const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');

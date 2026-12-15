@@ -769,9 +769,39 @@ window.KaistDistrictBuildings = function(K) {
         if(art){
           const [tile,glassCut,signCut]=art;
           const hasCanopy=signCut-glassCut>.045,lip=hasCanopy?.63:.14;
-          face(lo,hi,threshold,head,depth,tile,"#fffdf8",1,glassCut);
+          const riceShop=b.osm==="04ebc37c-99b8-4416-949f-3dbc96a1bf41" &&
+            name==="봉구스 밥버거" && signHeight;
+          if(riceShop && K.tier==="high" && width>3 && head-threshold>1.9){
+            // Split the existing illustrated sheet at the two menu jambs.
+            // UVs run right to left on this wall. Keep the art continuous
+            // and use the same tenant limits, with an inferred inset door.
+            const x=f=>lo+width*f,glass=-.175,board=.032;
+            const section=(a,b,d)=>face(x(a),x(b),threshold,head,d,tile,"#fffdf8",b-a,glassCut,a);
+            section(0,.203,board);
+            section(.203,.77,glass);
+            section(.77,1,board);
+            for(const f of [.203,.77]){
+              const u=x(f);
+              trim(u-.031,u+.031,threshold,head,glass,.058,"#493f32");
+            }
+            // Match the narrow sliding leaf and the lower rail on tile 46.
+            for(const f of [.46,.677]){
+              const u=x(f);
+              trim(u-.021,u+.021,threshold,head,glass,glass+.055,"#343638");
+            }
+            const rail=threshold+(head-threshold)*.213;
+            for(const [a,b] of [[.209,.455],[.465,.672],[.682,.764]])
+              trim(x(a),x(b),rail-.024,rail+.024,glass,glass+.042,"#564832");
+            const pull=x(.46)+.036;
+            for(const y of [threshold+.82,threshold+1.24])
+              trim(pull-.035,pull+.018,y,y+.032,glass+.045,glass+.135,"#554e44");
+            trim(pull-.017,pull+.017,threshold+.79,threshold+1.302,glass+.125,glass+.157,"#c7c1af");
+            quad(bucket,at(x(.203),threshold+.002,glass),at(x(.77),threshold+.002,glass),
+              at(x(.77),threshold+.045,.07),at(x(.203),threshold+.045,.07),skin.stone,"#a8a69c");
+          }else face(lo,hi,threshold,head,depth,tile,"#fffdf8",1,glassCut);
           const bottom=head-Math.min(.20,height*.055);
-          if(hasCanopy){
+          // No. 14 already has a measured canopy between its yellow piers.
+          if(hasCanopy && !riceShop){
             quad(bucket,at(lo,head,.12),at(hi,head,.12),at(hi,bottom,lip),at(lo,bottom,lip),tile,"#f6f1e9",1,signCut-glassCut,0,glassCut);
             face(lo,hi,bottom-.085,bottom,lip,faces.plain,frame||col||"#888982");
             for(const x of [lo,hi])quad(bucket,at(x,head,.12),at(x,bottom,lip),at(x,bottom-.085,lip),at(x,bottom-.12,.12),faces.plain,trimColor);
@@ -1066,8 +1096,9 @@ window.KaistDistrictBuildings = function(K) {
               face(lo,hi,y-.54,y-.515,depth+.006,faces.plain,"#69272c");
             }
             for(const x of [lo,hi]){
-              quad(bucket,at(x,y,.03),at(x,y-.34,depth),at(x,y-.54,depth),at(x,y-.23,.03),
-                faces.plain,toast?"#872835":"#413e3c");
+              if(K.tier==="low" || hi-lo<=.75)
+                quad(bucket,at(x,y,.03),at(x,y-.34,depth),at(x,y-.54,depth),at(x,y-.23,.03),
+                  faces.plain,toast?"#872835":"#413e3c");
               const u=x+(x===lo ? .095 : -.095);
               trim(u-.04,u+.04,y-.77,y-.51,.03,.12,"#645f57");
               quad(bucket,at(u,y-.75,.11),at(u,y-.69,.11),at(u,y-.38,depth-.04),
