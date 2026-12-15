@@ -36,6 +36,7 @@
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
     ["typhoon", ["typhoonNight"], () => true, ["태풍 날 기숙사에서 친구들이랑 있었어", "Rode out the typhoon in the dorm with friends"], ["\"창문은 잘 닫았고? 다친 데 없으면 됐다.\"", "\"Windows shut tight? As long as no one got hurt.\""]],
+    ["truthCard", ["truthCard"], () => true, ["기숙사 층 모임에서 게임 진행을 맡았어", "I hosted the game at our dorm floor meeting"], ["\"사람들 앞에서 말 잘했어?\"", "\"Did you speak up well in front of everyone?\""]],
     ["puckSlide", ["puckSlide"], () => true, ["동네 빙상장에서 아이들 하키 교실 도우미를 했어", "I helped at a kids' hockey class at a neighborhood rink"], ["\"넘어지지는 않았고?\"", "\"You didn't fall, did you?\""]],
     ["dominoBox", ["dominoBox"], () => true, ["기숙사 보드게임 대여함 정리 알바를 했어", "I sorted the dorm board game locker for a shift"], ["\"집에 있는 바둑알도 좀 세 줘\"", "\"Come count the go stones at home too\""]],
     ["waffleBite", ["waffleBite"], () => true, ["동네 나눔터에서 꼬마들이랑 와플 놀이를 했어", "I played a waffle game with kids at a neighborhood center"], ["\"너 어릴 때도 지면 울었는데\"", "\"You used to cry when you lost, too\""]],

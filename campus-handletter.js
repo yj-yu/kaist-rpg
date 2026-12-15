@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    truthcard: ["😇", ["네가 거짓 카드 뽑았을 때 표정, 진행하면서 웃음 참느라 혼났어.", "Your face when you drew a lie card. I could barely keep a straight face hosting."]],
     puckslide: ["🏒", ["빙상장에서 둘이 미끄러져 넘어진 거, 애들이 더 크게 웃었지.", "When we both slipped on the rink, the kids laughed even harder."]],
     dominobox: ["🎴", ["상자 다 맞추고 그 도미노로 한 판 한 거, 네가 졌지만 재밌었어.", "After we sorted the box we played a round with those dominoes. You lost, but it was fun."]],
     wafflebite: ["🧇", ["매운 칸 먹고 둘이 물 한 통 다 비운 거, 아직도 웃겨.", "We both downed a whole bottle of water after that spicy square. Still makes me laugh."]],
