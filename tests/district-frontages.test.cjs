@@ -722,6 +722,43 @@ test('surveyed storefront fascias gain top and end returns only at high quality'
   assert.deepEqual(low,baseLow);
 });
 
+test('generic shop pull is fixed to the first bay between the sill and transom',()=>{
+  const pen=new Proxy({}, {get:()=>()=>pen});
+  const src=fs.readFileSync(require.resolve('../district-buildings.js'),'utf8');
+  function shop(tier,width,h){
+    const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};
+    vm.runInNewContext(src.replace('return {add,finish,display,apron};','return {add,chunk};'),env);
+    const api=env.window.KaistDistrictBuildings({T:window.THREE,tier,hAt:()=>0,
+      renderer:{capabilities:{getMaxAnisotropy:()=>1}}});
+    const b={osm:1,district:1,c:[0,0],style:'shop',fl:1,front:0,n:'test'};
+    api.add(b,[[0,0],[width,0],[width,5],[0,5]],[],0,0,h);
+    const buf=api.chunk(0,0),faces=[];
+    for(let i=0;i<buf.pos.length;i+=12){
+      const [x,y,z,r,,z1,,,z2,,t,z3]=buf.pos.slice(i,i+12);
+      if(z===z1 && z===z2 && z===z3 && z<0)faces.push({x,y,r,t,d:-z});
+    }
+    return {faces,far:Array.from(buf.far.pos)};
+  }
+  for(const width of [2.01,2.65,5.43,10.88]){
+    const {faces,far}=shop('high',width,4.5);
+    const near=d=>faces.filter(f=>Math.abs(f.d-d)<1e-6);
+    const pull=near(.171),bolts=near(.138),jambs=near(.051).filter(f=>f.t-f.y>1.8);
+    assert.equal(pull.length,1);assert.equal(bolts.length,2);assert.equal(jambs.length,2);
+    assert(jambs[0].x>0 && jambs[1].r<width/Math.round(width/1.75));
+    assert.equal(jambs[1].t,near(.073)[0].y);
+    for(const bolt of bolts){
+      assert(bolt.x>=jambs[1].x && bolt.r<=jambs[1].r);
+      assert(bolt.y>pull[0].y && bolt.t<pull[0].t);
+    }
+    for(const tier of ['low','medium']){
+      const other=shop(tier,width,4.5);
+      assert.deepEqual(other.far,far);
+      assert(!other.faces.some(f=>Math.abs(f.d-.171)<1e-6));
+    }
+    assert(!shop('high',width,2.2).faces.some(f=>Math.abs(f.d-.171)<1e-6));
+  }
+});
+
 test('Gung 14 keeps the menu and sliding door UVs continuous under one canopy',()=>{
   const pen=new Proxy({}, {get:()=>()=>pen});
   const env={window:{},document:{createElement:()=>({getContext:()=>pen})},Image:class{}};

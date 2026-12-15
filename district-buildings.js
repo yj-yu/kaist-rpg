@@ -817,15 +817,35 @@ window.KaistDistrictBuildings = function(K) {
           const tile=!name && width<3?room.lobby:interior(name==="TOAST"?"카페":name);
           face(lo,hi,threshold,head,depth,tile,"#d5ddda",Math.max(1,Math.round(width/6.5)));
           const count=Math.max(1,Math.round(width/1.75));
+          const transom=head-Math.min(.45,height*.14);
+          const fitted=K.tier==="high" && width>2 && transom-threshold>=1.85;
           for(let k=1;k<count;k++){
             const pos=lo+width*k/count;
             face(pos-.028,pos+.028,threshold,head,front,faces.plain,trimColor);
+            if(fitted)for(const x of [pos-.028,pos+.028])
+              quad(bucket,at(x,threshold,front),at(x,threshold,front-.066),
+                at(x,head,front-.066),at(x,head,front),faces.plain,"#575d5d");
           }
-          const transom=head-Math.min(.45,height*.14);
-          face(lo,hi,transom-.025,transom+.025,front,faces.plain,trimColor);
+          if(fitted)trim(lo,hi,transom-.025,transom+.025,front-.045,front+.008,trimColor);
+          else face(lo,hi,transom-.025,transom+.025,front,faces.plain,trimColor);
           if(width>2){
             const door=lo+width/count*.78;
-            face(door-.023,door+.023,threshold+.76,threshold+1.10,front+.05,faces.plain,"#d4d0c3");
+            if(fitted){
+              // Inferred first-bay door, aligned to the old pull and set
+              // behind the transom. Keep the interior artwork continuous.
+              const right=door+.041,left=Math.max(lo+.075,right-1.05);
+              const base=threshold+.012,top=Math.min(threshold+2.22,transom-.025);
+              const rear=front-.096,leaf=front-.014;
+              // Continue both jambs up to the transom on taller shops.
+              for(const x of [left,right-.068])
+                trim(x,x+.068,base,transom-.025,rear,leaf,trimColor);
+              trim(left+.068,right-.068,base,base+.152,rear,leaf,"#616969");
+              trim(left+.068,right-.068,top-.064,top,rear,leaf,trimColor);
+              // Stainless pull with two stand-offs fixed to the lock stile.
+              for(const y of [threshold+.79,threshold+1.07])
+                trim(door-.014,door+.014,y-.014,y+.014,leaf,leaf+.087,"#5a5d5b");
+              trim(door-.018,door+.018,threshold+.745,threshold+1.115,leaf+.086,leaf+.12,"#d4d0c3");
+            }else face(door-.023,door+.023,threshold+.76,threshold+1.10,front+.05,faces.plain,"#d4d0c3");
           }
           face(lo,hi,head,cap,.14,faces.plain,col||"#696c67");
           quad(bucket,at(lo,head,.02),at(hi,head,.02),at(hi,head,.14),at(lo,head,.14),faces.plain,"#98978e");
