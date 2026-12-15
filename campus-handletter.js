@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    bookstack: ["📙", ["수레 정리하다가 둘이 같은 그림책 집어 들고 웃었던 거, 기억나.", "Remember us both grabbing the same picture book off the cart and laughing?"]],
     piecut: ["🥧", ["파이 나누고 남은 한 조각 몰래 반씩 먹은 거, 우리만 아는 거야.", "Splitting that last secret slice of pie with you stays between us."]],
     darkexit: ["🪫", ["캄캄한 복도에서 네가 손전등 비춰 주던 거, 든든했어.", "You holding the flashlight in that pitch-dark hall made me feel safe."]],
     dormleague: ["🥅", ["자치회실에서 일정표 붙이고 같이 복도 풋살 구경한 거, 재밌었어.", "Pinning up the league schedule and watching hallway futsal with you was fun."]],
