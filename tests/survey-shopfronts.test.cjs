@@ -227,10 +227,14 @@ test("Eoeun 20 has a clear entrance and no second window behind the curtain",()=
     const dx=x-b.p[1][0],dz=z-b.p[1][1];
     return [-dx*e.dir[0]-dz*e.dir[1],y,dx*e.n[0]+dz*e.n[1]];
   };
-  const panes=[],noop=()=>{};
+  const panes=[],lids=[],mat=[],noop=()=>{};
   spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
     groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
-    sign:noop,display:noop,face:noop,shopGlass:p=>panes.push(p.map(project)),
+    sign:noop,display:noop,shopGlass:p=>panes.push(p.map(project)),
+    face(p,tint){
+      if(tint==='#49392e')lids.push(p.map(project));
+      if(tint==='#37332e')mat.push(p.map(project));
+    },
     glazing(x,y,z){
       const [u,,depth]=project([x,y,z]);
       assert(y>3.3 || u<2.78 || u>7.38 || Math.abs(depth)>.5,"duplicate pane");
@@ -240,6 +244,10 @@ test("Eoeun 20 has a clear entrance and no second window behind the curtain",()=
   const fixed=panes.filter(([a,b])=>Math.abs(a[2]-b[2])<1e-6 && a[1]<2.94);
   assert.equal(fixed.length,2);
   assert(Math.abs(Math.min(...fixed.flat().map(p=>p[0]))-closedEnd)<1e-6);
+  assert.equal(lids.length,7);
+  assert(lids.flat().every(([u,y,d])=>u>2.87 && u<3.85 && y>1.3 && y<2.1 && d> -1.85 && d< -1.605));
+  assert.equal(mat.length,1);
+  assert(mat[0].every(([u,y,d])=>u>2.82 && u<closedEnd && y<.09 && d<0));
 });
 
 test("Eoeun 20 door shoe clears the apron at the rising outer end",()=>{

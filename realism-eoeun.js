@@ -1947,8 +1947,15 @@
           strip(3.07,3.27,'#87817a');
         }
         e.c.shopGlass?.([P(5.12,.17,.014),P(7.38,.17,.014),P(7.38,H,.014),P(5.12,H,.014)]);
-        for(const u of [5.12,6.21,7.33])e.quad(...span(u,u+.042),0,H,.032,'#494442','metal');
-        e.quad(...span(5.12,7.38),3.23,H,.032,'#584f48','metal');
+        // Keep the surveyed curtain split. Return the meeting stile to
+        // the glass and stop the uprights short of the head and shoe.
+        for(const u of [5.12,6.21,7.33]){
+          e.quad(...span(u,u+.042),.215,3.23,.032,'#494442','metal');
+          for(const x of [u,u+.042])
+            e.c.face([P(x,.215,.014),P(x,.215,.032),P(x,3.23,.032),P(x,3.23,.014)],'#342f2b','metal');
+        }
+        e.quad(...span(6.21,6.22),.215,3.23,.034,'#958c81','metal');
+        e.box(U(6.25),3.23,.047,2.26,H-3.23,.047,'#584f48','metal');
         // The generic one-bay shop added a second, closed door across
         // the open leaf. Infer the clear width from the leaf itself.
         const hinge=2.82,tip=3.42;
@@ -1961,6 +1968,30 @@
           e.c.face([P(u,.04,0),P(u,H,0),P(u,H,inner),P(u,.04,inner)],'#897569','paint');
         for(const y of [.04,H])
           e.c.face([P(2.78,y,0),P(4.72,y,0),P(4.72,y,inner),P(2.78,y,inner)],y===H?'#51473f':'#9c8773','stone');
+        // Inferred mat and perimeter seam behind the open door. Keep
+        // the pavement, door sweep and collision floor unchanged.
+        const mat=(a,b,d,back,y,col)=>e.c.face([P(a,y,d),P(b,y,d),P(b,y,back),P(a,y,back)],col,'paint');
+        mat(2.87,jamb-.07,-.07,-.73,.045,'#37332e');
+        mat(2.9,jamb-.1,-.10,-.70,.048,'#585249');
+        // Recessed shelving inside the cafe. The interior was hidden by
+        // reflections, so use unlabelled, estimated containers. Leave
+        // the back and bases out of the opaque shelf geometry.
+        for(const [y,items] of [[1.28,4],[1.78,3]]){
+          const front=inner+.245;
+          e.box(U(3.36),y,front,.98,.044,.245,'#49382c','paint');
+          e.quad(...span(2.87,3.85),y+.031,y+.044,front+.002,'#b6956b','paint');
+          e.quad(...span(2.87,3.85),y-.047,y,inner+.003,'#594535','paint');
+          for(let j=0;j<items;j++){
+            const u=3.03+j*.206+(items===3?.08:0),lo=y+.044;
+            const h=lo+[.218,.166,.25,.19][j],a=u-.071,b=u+.071;
+            const d=front-.052,back=d-.135;
+            e.quad(...span(a,b),lo,h,d,['#aa8257','#524337','#c7b391','#776450'][j],'paint');
+            for(const x of [a,b])
+              e.c.face([P(x,lo,d),P(x,h,d),P(x,h,back),P(x,lo,back)],'#635041','paint');
+            e.c.face([P(a,h,d),P(b,h,d),P(b,h,back),P(a,h,back)],'#49392e','paint');
+            e.quad(...span(a,b),h-.024,h,d+.003,'#40362f','paint');
+          }
+        }
         for(const d of [-.6,-1.47])
           e.c.face([P(3.1,H-.012,d),P(4.4,H-.012,d),P(4.4,H-.012,d-.09),P(3.1,H-.012,d-.09)],'#fff2cd','paint');
         e.box(U(4.25),.04,-.66,.84,.91,.56,'#584336','paint');
