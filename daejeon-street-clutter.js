@@ -2,6 +2,7 @@
    - 입간판: 상가정보 가게(타일 data.s) 앞 보도에 A자 입간판(가게 넷 중 하나 꼴, 차도에 걸리면 뺀다).
    - 골목 화분: 단독, 다세대 주택이 좁은 길(주거, 기타 도로)에 붙은 벽 앞에 고무 화분, 스티로폼 상자 무더기.
    - 옥상 살림: 평지붕 단독, 다세대 주택 옥상에 빨래 건조대와 장독대(장독 3~6개).
+     고품질에서는 건조대의 네 지지점과 발, 빨래집게, 화분 및 장독의 윗테와 뚜껑 손잡이를 더한다.
    - 골목 주차: 폭 5 m 넘는 주거 도로 한쪽에 줄지어 선 차(교차로, 건물 앞 입구 자리는 비운다).
      고품질에서는 네 바퀴, 유리, 범퍼, 등화류, 번호판과 거울을 같은 배치 메시지에 넣는다.
    개수와 자리는 거리뷰에서 흔히 보이는 모습을 흉내 낸 추정이다. 가까운 타일만, 타일당 정점색 메시 하나(그리기 호출 1).
@@ -52,6 +53,21 @@
         quad([cx, top, cz], P(i + 2), P(i + 1), P(i), [0, 1, 0]);
       }
     }
+    // 화분과 장독의 말린 윗테. 바깥면, 안쪽면과 윗면을 한 메시로 닫는다.
+    function ring(cx, cz, y0, outer, inner, h) {
+      const n = 8, y1 = y0 + h;
+      for (let i = 0; i < n; i++) {
+        const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2;
+        const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+        const cm = Math.cos((a0 + a1) / 2), sm = Math.sin((a0 + a1) / 2);
+        quad([cx+c0*outer,y0,cz+s0*outer],[cx+c0*outer,y1,cz+s0*outer],
+          [cx+c1*outer,y1,cz+s1*outer],[cx+c1*outer,y0,cz+s1*outer],[cm,0,sm]);
+        quad([cx+c1*inner,y0,cz+s1*inner],[cx+c1*inner,y1,cz+s1*inner],
+          [cx+c0*inner,y1,cz+s0*inner],[cx+c0*inner,y0,cz+s0*inner],[-cm,0,-sm]);
+        quad([cx+c0*inner,y1,cz+s0*inner],[cx+c1*inner,y1,cz+s1*inner],
+          [cx+c1*outer,y1,cz+s1*outer],[cx+c0*outer,y1,cz+s0*outer],[0,1,0]);
+      }
+    }
     function finish(T, material, name) {
       if (!idx.length) return null;
       const g = new T.BufferGeometry();
@@ -64,7 +80,7 @@
       m.name = name;
       return m;
     }
-    return { set, quad, box, jar, finish };
+    return { set, quad, box, jar, ring, finish };
   }
 
   function edges(ring) {
@@ -87,7 +103,7 @@
       const out = batch(T);
       const hash = (x, z, k) => S.hash(x, z, k);
       const onRoad = (x, z, pad) => st && st.onCarriageway(x, z, pad);
-      const vehicleDetail = K.tier === "high";
+      const highDetail = K.tier === "high";
       let n = 0;
 
       // 1) 입간판
@@ -133,6 +149,10 @@
             } else { // 고무, 플라스틱 화분과 화초
               const rr = .18 + q * .14;
               out.set(POT[Math.floor(q * 97) % POT.length]); out.jar(x, z, y, rr, .4 + q * .2, 0x4a3a2c);
+              if (highDetail) {
+                out.set(POT[Math.floor(q * 97) % POT.length]);
+                out.ring(x, z, y + .34 + q * .2, rr * .76, rr * .55, .09);
+              }
               out.set(PLANT[k % PLANT.length]); out.jar(x, z, y + .45 + q * .2, rr * 1.15, .35 + q * .4, PLANT[(k + 2) % PLANT.length]);
             }
             n++;
@@ -150,7 +170,19 @@
           const [px0, pz0] = at(a0, b), [px1, pz1] = at(a1, b);
           if (inside(px0, pz0) && inside(px1, pz1)) {
             out.set(0xb8bcc0);
-            out.box(px0, pz0, f.ux, f.uz, .03, .03, y, 1.7); out.box(px1, pz1, f.ux, f.uz, .03, .03, y, 1.7);
+            if (highDetail) {
+              for (const a of [a0, a1]) for (const off of [-.18, .18]) {
+                const [px, pz] = at(a, b + off);
+                out.box(px, pz, f.ux, f.uz, .03, .03, y, 1.7);
+              }
+              // 바닥의 짧은 가로발은 건조대가 옥상 위에 떠 보이지 않게 한다.
+              for (const a of [a0, a1]) {
+                const [fx, fz] = at(a, b);
+                out.box(fx, fz, vx, vz, .31, .035, y, .055);
+              }
+            } else {
+              out.box(px0, pz0, f.ux, f.uz, .03, .03, y, 1.7); out.box(px1, pz1, f.ux, f.uz, .03, .03, y, 1.7);
+            }
             const len = a1 - a0;
             for (const off of [-.18, .18]) {
               const [lx, lz] = at(0, b + off);
@@ -161,6 +193,13 @@
                 const [qx, qz] = at(s + w / 2, b + off);
                 out.set(CLOTH[Math.floor(hash(qx, qz, 49) * CLOTH.length)]);
                 out.box(qx, qz, f.ux, f.uz, w / 2 - .02, .015, y + 1.62 - h, h);
+                if (highDetail) {
+                  out.set(0xd7d3c6);
+                  for (const pin of [s + .11, s + w - .11]) {
+                    const [cx, cz] = at(pin, b + off);
+                    out.box(cx, cz, f.ux, f.uz, .025, .025, y + 1.58, .1);
+                  }
+                }
                 s += w + .08;
               }
             }
@@ -177,6 +216,11 @@
               const [kx, kz] = [jx + f.ux * a + vx * bb, jz + f.uz * a + vz * bb];
               const big = hash(kx, kz, 50);
               out.set(0x4a2f22); out.jar(kx, kz, y + .2, .2 + big * .1, .45 + big * .2, 0x3a241a);
+              if (highDetail) {
+                const rr = .2 + big * .1, top = y + .65 + big * .2;
+                out.set(0x3a241a); out.ring(kx, kz, top - .035, rr * .72, rr * .48, .07);
+                out.box(kx, kz, f.ux, f.uz, .055, .055, top + .035, .07);
+              }
             }
             n++;
           }
@@ -200,7 +244,7 @@
           out.set(paint);
           out.box(x, z, dx, dz, 2.2, .86, y + .25, .7);
           out.box(x - dx * .2, z - dz * .2, dx, dz, 1.15, .78, y + .95, .52);
-          if (!vehicleDetail) {
+          if (!highDetail) {
             out.set(0x2a3138); out.box(x - dx * .2, z - dz * .2, dx, dz, 1.0, .8, y + 1.0, .38);
             out.set(0x1a1a1a);
             for (const a of [-1.45, 1.45]) out.box(x + dx * a, z + dz * a, dx, dz, .32, .9, y, .4);
