@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    stickmath: ["➕", ["꼬마가 우리보다 먼저 막대 셈 푼 거, 그 표정 잊을 수가 없어.", "That kid solving the stick sum before us. I'll never forget the look on their face."]],
     feedcart: ["🐁", ["수레 바퀴 삐걱대서 둘이 살금살금 민 거, 생쥐들이 다 쳐다봤지.", "That squeaky cart wheel had us tiptoeing, and every mouse stared at us."]],
     mobilehang: ["🐋", ["모빌 보고 웃던 아기 얼굴, 너도 기억하지? 나 그날 하루 종일 기분 좋았어.", "Remember the baby laughing at the mobile? I was happy all day after that."]],
     truthcard: ["😇", ["네가 거짓 카드 뽑았을 때 표정, 진행하면서 웃음 참느라 혼났어.", "Your face when you drew a lie card. I could barely keep a straight face hosting."]],
