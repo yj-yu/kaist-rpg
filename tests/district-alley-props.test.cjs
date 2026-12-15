@@ -69,3 +69,33 @@ test("high quality refuse bags retain gathered necks, tied loops and ground seam
   assert(gather>40,"gathered neck vertices");
   assert(loops>40,"tied loop vertices");
 });
+
+test("high quality alley mirrors retain a rain hood, rear stays and capped bolts",()=>{
+  const low=build("low")["district-alley-mirrors"];
+  const high=build("high")["district-alley-mirrors"];
+  const lens=build("high")["district-alley-mirror-lenses"];
+  assert(low&&high&&lens);
+  assert.equal(low.geometry.attributes.position.count/3,146);
+  assert.equal(high.geometry.attributes.position.count/3,688);
+  assert.equal(lens.geometry.index.count/3,234);
+  assert.equal(high.geometry.attributes.surfaceClass.count,high.geometry.attributes.position.count);
+  const p=high.geometry.attributes.position,c=high.geometry.attributes.color;
+  const colors={hood:new THREE.Color("#e97c28"),stay:new THREE.Color("#c76422"),bolt:new THREE.Color("#727674")};
+  const count=target=>{
+    let n=0;
+    for(let i=0;i<c.count;i++)if(Math.abs(c.getX(i)-target.r)<1e-6&&
+      Math.abs(c.getY(i)-target.g)<1e-6&&Math.abs(c.getZ(i)-target.b)<1e-6)n++;
+    return n;
+  };
+  assert.equal(count(colors.hood),480);
+  assert.equal(count(colors.stay),60);
+  assert.equal(count(colors.bolt),144);
+  let upperLip=0,rearStay=0;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    if(y>2.76&&z>.3)upperLip++;
+    if(Math.abs(x)>.1&&y>2.4&&y<2.68&&z>0&&z<.31)rearStay++;
+  }
+  assert(upperLip>180,"upper rain hood vertices");
+  assert(rearStay>80,"rear stay and bolt vertices");
+});
