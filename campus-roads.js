@@ -302,7 +302,7 @@
       polygonOffsetUnits: -2
     });
     if (mat.isMeshStandardMaterial) mat.roughness = 0.96;
-    mat.customProgramCacheKey = () => mat.isMeshStandardMaterial ? "campus-pavement-pbr-v5" : "campus-pavement-flat-v5";
+    mat.customProgramCacheKey = () => mat.isMeshStandardMaterial ? "campus-pavement-pbr-v6" : "campus-pavement-flat-v5";
     // Grayscale aggregate keeps the measured texture while retaining each road's mapped colour.
     const asphalt = { value: grain };
     mat.userData.asphalt = asphalt;
@@ -346,6 +346,23 @@
         s.fragmentShader=s.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
           if(abs(surface-13.)<.5 || abs(surface-24.)<.5 || surveyedLid)
             metalnessFactor=.62;`);
+        // Height and view position are both in metres. Reuse the filtered
+        // joints and grain above, without another map or a second draw.
+        s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+          #ifdef DISTRICT_ROAD
+          bool reliefSurface=surface>28.5 && surface<36.5;
+          #else
+          bool reliefSurface=abs(surface-7.)<.5 || abs(surface-10.)<.5 ||
+            abs(surface-1.)<.5 || abs(surface-27.)<.5;
+          #endif
+          if(reliefSurface){
+            vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
+            vec3 ru=cross(dy,normal),rv=cross(normal,dx);
+            float det=dot(dx,ru);
+            vec3 slope=sign(det)*(ru*dFdx(roadHeight)+rv*dFdy(roadHeight))/max(abs(det),1e-9);
+            // Bound the tilt even at the edge of a chipped block.
+            normal=normalize(normal-slope*inversesqrt(1.+6.25*dot(slope,slope)));
+          }`);
       }
       s.uniforms.roadGrain = { value: grain };
       s.uniforms.asphaltPhoto = asphalt;
@@ -365,6 +382,7 @@
         vec3 fleck=texture2D(roadGrain,groundXZ/2.15).rgb-.5;
         float grit=fleck.r;
         float mottling=texture2D(roadGrain,groundXZ/59.).g-.5;
+        float roadHeight=0.;
         #ifdef DISTRICT_ROAD
         if (abs(surface-38.)<.5) {
           float nearPaint=1.-smoothstep(.008,.052,length(fwidth(groundXZ)));
@@ -472,6 +490,8 @@
           float gritBand=smoothstep(-.12,.20,mottling+.41*aggregate.r);
           diffuseColor.rgb*=1.+channel*(ridge*.13-groove*(.12+.20*gritBand))
             *(1.-smoothstep(.009,.055,footprint));
+          roadHeight=nearRoad*(.0018*aggregate.r+.0008*grit-.001*pits)*(1.-.65*wear)
+            -detail*(.003*joint+.004*groove*channel+.002*brokenLip);
         } else if(surface>28.5) {
           // Bearings and widths are in metres. Derivatives suppress sub-pixel joints in distant streets.
           float u=abs(alongRoad.x),v=alongRoad.y;
@@ -519,6 +539,7 @@
           float phase=seam.x<seam.y ? fract(t.x) : fract(t.y);
           float bevel=(phase<.5 ? 1. : -1.)*(1.-smoothstep(.002,.01,distanceToJoint));
           float rim=(1.-recess)*bevel*(1.-smoothstep(.006,.035,pixel));
+          roadHeight=fade*(.0009*grit-.0035*recess-.001*chipped);
           diffuseColor.rgb*=1.+grit*.24+mottling*.19+fade*(tone*.38-recess*.42+rim*.15);
           diffuseColor.rgb*=mix(vec3(.95,.935,.915),vec3(1.03,1.035,1.045),
             smoothstep(-.23,.21,mottling+tone*.22*fade));
@@ -552,6 +573,7 @@
           float phase=inset.x<inset.y?fract(tile.x):fract(tile.y);
           float lip=(1.-max(joint.x,joint.y))*(1.-smoothstep(.004,.015,depth));
           float fade=1.-smoothstep(.004,.025,max(fw.x*.22,fw.y*.44));
+          roadHeight=fade*(.0008*grit-.0035*max(joint.x,joint.y));
           diffuseColor.rgb*=1.+fade*(lip*(phase<.5?.22:-.19)-.18*max(joint.x,joint.y)*smoothstep(-.16,.23,mottling+grit*.26));
           diffuseColor.rgb*=mix(.86,1.13,smoothstep(1.55,1.76,side));
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.61,.48,.26),.78*(1.-smoothstep(.07,.10,abs(side-1.68))));
@@ -588,6 +610,7 @@
           float joint=1.-smoothstep(.002,.009+.45*width,dist);
           float bevel=(1.-joint)*(1.-smoothstep(.007,.019+.35*width,dist));
           float slab=texture2D(roadGrain,vec2((mod(floor(station),251.)+.5)/256.,.5)).b-.5;
+          roadHeight=fade*(.0009*grit-.004*joint-.001*bevel);
           diffuseColor.rgb*=1.+grit*.36+mottling*.24+
             fade*(slab*.20-joint*.48+bevel*(phase<0.?-.08:.13));
         } else if(abs(surface-1.)<.5 || abs(surface-2.)<.5 || abs(surface-15.)<.5 || abs(surface-16.)<.5 || abs(surface-3.)<.5 || abs(surface-6.)<.5 || abs(surface-12.)<.5 || abs(surface-14.)<.5) {
@@ -608,6 +631,7 @@
             float nearest=min(gap.x,gap.y);
             float phase=gap.x<gap.y ? fract(tile.x) : fract(tile.y);
             float bevel=(1.-smoothstep(.002,.008,nearest))*(1.-max(mortar.x,mortar.y));
+            roadHeight=fade*(.001*grit-.003*max(mortar.x,mortar.y));
             diffuseColor.rgb*=1.+mottling*.26+fade*bevel*(phase<.5?.18:-.11);
           }
         } else if(abs(surface-18.)<.5 || abs(surface-19.)<.5){
@@ -634,7 +658,9 @@
           diffuseColor.rgb+=vec3(.23)*(1.-smoothstep(.012,.021,length(pin)))*fade;
         } else if(abs(surface-10.)<.5) {
           vec2 q=alongRoad/.059,aa=fwidth(q);float bump=1.-smoothstep(.18,.29,length(fract(q)-.5));
-          diffuseColor.rgb*=1.+bump*.23*(1.-smoothstep(.15,1.,max(aa.x,aa.y)))+grit*.23;
+          float raised=bump*(1.-smoothstep(.15,1.,max(aa.x,aa.y)));
+          roadHeight=.0045*raised;
+          diffuseColor.rgb*=1.+raised*.23+grit*.23;
         } else if(surface>7.5 && surface<9.5){
           // Paint wears over the high points of the aggregate. Keep
           // every mapped line in place and filter the chips at distance.
@@ -660,7 +686,7 @@
     });
     if (districtMaterial.isMeshStandardMaterial) districtMaterial.roughness = material.roughness;
     districtMaterial.defines = { DISTRICT_ROAD: 1 };
-    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v4" : "district-pavement-flat-v4";
+    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v5" : "district-pavement-flat-v4";
     districtMaterial.onBeforeCompile = shader => {
       material.onBeforeCompile(shader);
       K.districtShade?.(shader);
