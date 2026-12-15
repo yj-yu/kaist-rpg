@@ -266,6 +266,7 @@
     train: { ev: "trainTrip", pts: 20, ic: "🚆", n: ["기차 당일치기", "Train day trips"] },
     happen: { ev: "happening", pts: 5, ic: "⚡", n: ["돌발 상황", "Campus happenings"] },
     major: { ev: "majorStep", pts: 10, ic: "🎓", n: ["전공 과제", "Major tasks"] },
+    lanternPost: { ev: "lanternPost", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "↗️", n: ["등불 행렬 길 봉사", "Lantern parade route volunteering"] },
     duesBook: { ev: "duesBook", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🖊️", n: ["회비 장부 알바", "Dues book shift"] },
     fruitStall: { ev: "fruitStall", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "🍏", n: ["시장 과일 좌판 봉사", "Market fruit stall volunteering"] },
     starCeiling: { ev: "starCeiling", ok: e => (e?.stars || 0) >= 1, pts: 2, ic: "⭐", n: ["천장 별 조명 알바", "Ceiling star light shift"] },

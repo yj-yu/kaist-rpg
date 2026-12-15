@@ -76,6 +76,7 @@
     profilepic: ["📸", ["네가 찍어 준 프로필 사진, 아직도 그대로야. 바꿀 생각 없어.", "The profile pic you took is still up. Not changing it."]],
     roomhunt: ["🏠", ["방 보러 다니던 주말, 네가 벽 두드리던 거 생각나면 웃겨.", "That weekend of room hunting. Picturing you knocking on walls still makes me laugh."]],
     dano: ["🪭", ["단옷날 준 부채, 여름 내내 들고 다녔어.", "The Dano fan you gave me went everywhere with me all summer."]],
+    lanternpost: ["↗️", ["다 잇고 나서 등불 행렬 맨 뒤에 붙어 온천거리 한 바퀴 걷던 거, 발이 따뜻했던 게 족욕 때문만은 아니었어.", "Tagging onto the back of the lantern parade once the route was linked. My feet stayed warm, and not just from the footbath."]],
     duesbook: ["🖊️", ["장부 다 맞추고 자치회 방에서 남은 컵라면 나눠 먹던 거, 그게 제일 정확한 정산이었어.", "Splitting the leftover cup noodles in the council room after the book balanced. Fairest settlement of the night."]],
     fruitstall: ["🍏", ["좌판 다 놓고 상인회장님이 덤으로 주신 귤 나눠 먹던 거, 아직 손에서 귤 냄새 나는 것 같아.", "Sharing the tangerines the market head slipped us after the stall was set. My hands still smell of them."]],
     starceiling: ["⭐", ["불 켜고 로비 바닥에 같이 누워서 천장 별 세던 거, 경비원님이 웃으셨지.", "Lying on the lobby floor counting ceiling stars after the switch. The guard laughed at us."]],

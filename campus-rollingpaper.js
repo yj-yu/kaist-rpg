@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    lanternpost: ["다음 갈 곳을 밝게 가리켜 주는 사람.", "You always point the way to what comes next."],
     duesbook: ["작은 차이도 그냥 넘기지 않는 사람.", "You never let a small gap slide."],
     fruitstall: ["어느 쪽에서 봐도 반가운 사람.", "Whichever side someone comes from, you are a welcome sight."],
     starceiling: ["빛을 고르게 나눌 줄 아는 사람.", "You know how to share the light evenly."],
