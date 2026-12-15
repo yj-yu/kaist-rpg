@@ -61,6 +61,7 @@
     profilepic: ["내 프사 장인. 다음 사진도 부탁해.", "My profile pic pro. Count on you for the next one."],
     roomhunt: ["방 고를 때 같이 와 줘서 고마워. 지금 방 진짜 마음에 들어.", "Thanks for coming room hunting. I really love my place."],
     dano: ["단옷날 씨름, 다음엔 내가 이긴다. 각오해.", "Dano ssireum: I'm winning next time. Be ready."],
+    mobilehang: ["한쪽으로 기울지 않게 모두를 챙기는 사람.", "You keep everything in balance so nothing tips over."],
     truthcard: ["말이 엇갈려도 끝까지 따라가 진실을 찾는 사람.", "When stories clash, you follow them to the end and find the truth."],
     puckslide: ["어디서 멈출지 먼저 보고 움직이는 사람.", "You look where things will stop before you make a move."],
     dominobox: ["흩어진 조각에서 빠진 하나까지 찾아내는 사람.", "You can find the one piece missing from any scattered pile."],

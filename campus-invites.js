@@ -52,6 +52,7 @@
     stone: ["🪨", ["상소동 돌탑", "stone towers at Sangso"], ["상소동 산림욕장 가서 돌탑 쌓을래? 소원 하나씩 빌자.", "Want to stack stone towers at the Sangso forest? One wish each."], ["우리 탑 아직 서 있을 거야", "Our tower must still be standing"], "station-market"],
     drive: ["🚙", ["나눔카 드라이브", "a car-share drive"], ["너 면허 땄다며? 이번 주말에 나눔카 빌려서 바람 쐬러 가자. 길 안내는 내가 할게.", "You got your license, right? Let's rent a car-share this weekend. I'll navigate."], ["다음엔 내가 표지판 더 잘 볼게", "I'll read the signs better next time"], "kaist"],
     birding: ["🐦", ["갑천 탐조", "birdwatching by the river"], ["내일 아침 일찍 관평천 가서 새 볼래? 쌍안경 하나 있어.", "Birdwatching at Gwanpyeongcheon early tomorrow? I have binoculars."], ["그 새 이름 맞힌 거 아직도 뿌듯해", "Still proud we named that bird"], "gwanpyeong-jeonmin"],
+    mobilehang: ["🐋", ["모빌 봉사", "Mobile volunteering"], ["내일 오전에 관저 나눔터 아기 모빌 만들기 같이 가자.", "Join me tomorrow morning making baby mobiles in Gwanjeo?"], ["다음엔 한 번에 수평", "Level on the first try next time"], "doan-gwanjeo"],
     truthcard: ["😇", ["층 모임 게임", "Floor game night"], ["내일 밤 희망관 층 모임 진실 카드 게임 같이 하자. 내가 진행이야.", "Come to the W4-4 floor game night tomorrow? I'm hosting the truth card game."], ["다음엔 안 속기", "Not fooled next time"], "kaist"],
     puckslide: ["🏒", ["하키 교실 봉사", "Hockey class"], ["내일 오후에 관평 빙상장 어린이 하키 교실 도우미 같이 가자.", "Join me tomorrow afternoon helping at the kids' hockey class in Gwanpyeong?"], ["다음엔 덜 미끄러지기", "Less slipping next time"], "gwanpyeong-jeonmin"],
     dominobox: ["🎴", ["대여함 정리 알바", "Locker shift"], ["내일 밤에 나눔관 보드게임 대여함 정리 같이 하자.", "Join me tomorrow night sorting the W7 board game locker?"], ["다음엔 한 번에", "First try next time"], "kaist"],
@@ -266,6 +267,7 @@
       if (K.stoneTower && x >= 9 && x < 15 && K.stoneTower.state.day !== d() && !/rain|snow/.test(K.weather?.kind || "")) out.push("stone");
       if (K.drive && K.license?.state?.road != null && x >= 9 && x < 17 && (wd() === 0 || wd() === 6) && K.drive.state.week !== Math.floor(d() / 7)) out.push("drive");
       if (K.birding && ((x >= 6 && x < 9) || (x >= 16 && x < 19)) && !(K.birding.state.day === d() && K.birding.state.seen >= 2) && !/rain|snow/.test(K.weather?.kind || "")) out.push("birding");
+      if (K.mobileHang && x >= 18 && x < 23 && wd() === 4 && K.mobileHang.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("mobilehang");
       if (K.truthCard && x >= 18 && x < 23 && wd() === 3 && K.truthCard.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("truthcard");
       if (K.puckSlide && x >= 18 && x < 23 && wd() === 6 && K.puckSlide.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("puckslide");
       if (K.dominoBox && x >= 18 && x < 23 && wd() === 2 && K.dominoBox.state.week !== "w" + Math.floor((d() + 1) / 7)) out.push("dominobox");
@@ -481,6 +483,7 @@
     K.on("stoneTower", e => { if (e?.mate) done("stone", [e.mate]); });
     K.on("drive", e => { if (e?.id) done("drive", [e.id]); });
     K.on("birding", e => { if (e?.mate) done("birding", [e.mate]); });
+    K.on("mobileHang", e => { if (e?.friend) done("mobilehang", [e.friend]); });
     K.on("truthCard", e => { if (e?.friend) done("truthcard", [e.friend]); });
     K.on("puckSlide", e => { if (e?.friend) done("puckslide", [e.friend]); });
     K.on("dominoBox", e => { if (e?.friend) done("dominobox", [e.friend]); });
