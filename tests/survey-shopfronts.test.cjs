@@ -676,6 +676,29 @@ test("Print shop ramp keeps its rise above sloping paving and stays within the d
   }
 });
 
+test("street prop supports follow the finished walk in local axes without moving their footprint",()=>{
+  const T=window.THREE,context={window:{THREE:T}};
+  vm.runInNewContext(fs.readFileSync(require.resolve("../campus-props-kit.js"),"utf8"),context);
+  const P=context.window.KaistProps;
+  const K={scene:new T.Scene(),camera:new T.PerspectiveCamera(),onFrame(){},tier:"high",
+    walkHeightAt:(x,z)=>7+.08*x-.12*z};
+  for(const yaw of [0,.61,Math.PI/2,3.5])for(const [w,d] of [[.21,.17],[0,.62]]){
+    const i={x:-5,y:2,z:9,yaw};
+    P.seatOnWalk(K,i,w,d);
+    P.near(K,new T.BoxGeometry(),[i]);
+    assert.deepEqual([i.x,i.z,i.yaw],[-5,9,yaw]);
+    for(const u of [-w,w])for(const v of [-d,d]){
+      const p=new T.Vector3(u,0,v).applyMatrix4(i.m);
+      assert(Math.abs(p.y-K.walkHeightAt(p.x,p.z))<.001);
+    }
+  }
+  const item={x:0,z:0,yaw:0,y:4};
+  P.seatOnWalk({walkHeightAt:()=>NaN},item,.21,.17);
+  assert.equal(item.y,4);
+  P.seatOnWalk({walkHeightAt:x=>x>0?1:0},item,.21,.17);
+  assert(Math.abs(item.roll)<=Math.atan(.2)+1e-9);
+});
+
 test("Sidewalk signs meet at the hinge, brace their spread and carry outward-facing print",()=>{
   const T=window.THREE;
   for(const tier of ["low","high"]){
@@ -708,6 +731,7 @@ test("Sidewalk signs meet at the hinge, brace their spread and carry outward-fac
       const rubber=[];
       for(let i=0;i<p.count;i++)if(surfaceClass.getX(i)===2)rubber.push([p.getX(i),p.getY(i),p.getZ(i)]);
       assert.equal(rubber.length,216);
+      assert(Math.abs(Math.min(...rubber.map(p=>p[1])))<.001);
       // The restraining webbing crosses the inner gap while the four shoes
       // remain at the two outward bottom edges.
       assert(rubber.some(([x,y,z])=>Math.abs(x)>.2&&y>.33&&y<.37&&z<-.09));

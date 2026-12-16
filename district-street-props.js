@@ -362,7 +362,7 @@ window.KRPG.onBuilt(K => {
       if(!low){
         // Four fitted rubber shoes keep the thin leaf edges off wet paving.
         for(const x of [-.21,.21])
-          mount(new T.BoxGeometry(.075,.055,.045).translate(x,-.416,0),"#2f3130",2);
+          mount(new T.BoxGeometry(.075,.055,.045).translate(x,-.4215,0),"#2f3130",2);
         // Estimated inset rebate, narrow cap and scuffed kick strip.
         // All layers follow the leaf, with the original hinge untouched.
         mark(.437,.632,0,.02,.0138,"#423d37");
@@ -384,6 +384,7 @@ window.KRPG.onBuilt(K => {
       }
     }
   });
+  for(const board of boards)P.seatOnWalk(K,board,.21,.17);
   const c = boards.length ? P.near(K, boardGeo, boards, { name: "district-aframe-boards", range: 120, lowRange: 70,
     material:low?null:boardMaterial() }) : null;
   if (P.solid) P.solid(K, poles.map(p => ({ x: p.x, z: p.z, yaw: 0, hw: .2, hd: .2 })));

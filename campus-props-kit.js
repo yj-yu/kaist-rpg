@@ -109,6 +109,25 @@
     const r = K.roadAt && K.roadAt(x, z);
     return r && Number.isFinite(r.surfaceY) ? Math.max(r.surfaceY, K.hAt(x, z)) : K.hAt(x, z);
   };
+  // Fit a rigid support plane to opposite wheels or four feet. The local
+  // horizontal axes follow the same YXZ rotation used by near(). Do not
+  // move the placement point, change yaw or register collision geometry.
+  P.seatOnWalk = (K, item, halfWidth, halfDepth) => {
+    if(!K.walkHeightAt)return;
+    const c=Math.cos(item.yaw),s=Math.sin(item.yaw);
+    const sample=(u,v)=>K.walkHeightAt(item.x+c*u+s*v,item.z-s*u+c*v);
+    const a=sample(-halfWidth,-halfDepth),b=sample(-halfWidth,halfDepth);
+    const d=halfWidth?sample(halfWidth,-halfDepth):a;
+    const e=halfWidth?sample(halfWidth,halfDepth):b;
+    if(!Number.isFinite(a+b+d+e))return;
+    const sx=halfWidth?((d-a)+(e-b))/(4*halfWidth):0;
+    const sz=((b-a)+(e-d))/(4*halfDepth);
+    // Bound the tilt at kerbs where a rigid frame cannot meet all feet.
+    const limit=Math.max(1,Math.hypot(sx,sz)/.20);
+    item.tilt=-Math.atan(sz/limit);
+    item.roll=Math.atan(sx*Math.cos(item.tilt)/limit);
+    item.y=(a+b+d+e)*.25;
+  };
   P.free = (K, x, z) => !K.buildingAt(x, z) && K.waterAt(x, z) === null;
   P.rng = (x, z) => {
     // 좌표를 섞어 씨앗을 고르게 퍼뜨리고 첫 값을 버린다(씨앗이 작으면 첫 값이 늘 0 가까이 나오던 문제)
@@ -128,7 +147,7 @@
     const q = new T.Quaternion(), e = new T.Euler(), at = new T.Vector3(), sc = new T.Vector3();
     for (const i of items) {
       const s = i.scale || 1;
-      i.m = new T.Matrix4().compose(at.set(i.x, i.y, i.z), q.setFromEuler(e.set(i.tilt || 0, i.yaw || 0, 0, "YXZ")), sc.set(s, s, s));
+      i.m = new T.Matrix4().compose(at.set(i.x, i.y, i.z), q.setFromEuler(e.set(i.tilt || 0, i.yaw || 0, i.roll || 0, "YXZ")), sc.set(s, s, s));
       if (i.color) i.c = new T.Color(i.color);
     }
     let last = null, wait = 0;

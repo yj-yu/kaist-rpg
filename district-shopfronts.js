@@ -34,6 +34,7 @@ window.KRPG.onBuilt(K => {
       if ([[0, 0], [.9, 0], [-.9, 0], [0, .9], [0, -.9]].every(([u, v]) => ok(x + u, z + v))) tables.push({ x, y: P.ground(K, x, z), z, yaw: b.yaw + (rnd() - .5) * .5 });
     }
   }
+  for(const bike of bikes)P.seatOnWalk(K,bike,0,.62);
   const seg = low ? 8 : 12;
   // 배달 오토바이: 회색 차체, 검은 바퀴, 뒤 배달통(흰 정점색이라 인스턴스 색)
   const bikeGeo = P.build(add => {
