@@ -2256,7 +2256,14 @@
               e.c.face([P(l+.034,sill+.045,.028),P(r-.034,sill+.045,.028),
                 P(r-.034,sill+.045,-.115),P(l+.034,sill+.045,-.115)],'#807f79','metal');
             }
-            e.quad(...span(a+.034,b-.034),top-.06,top,.012,'#726f6b','metal');
+            // The old header crossed the central mullion and floated
+            // 127 mm ahead of the glass. Return both halves to the pane.
+            for(const [l,r] of [[a+.034,mid-.034],[mid+.034,b-.034]]){
+              e.quad(...span(l,r),top-.06,top,.012,'#726f6b','metal');
+              e.c.face([P(l,top-.06,.012),P(r,top-.06,.012),
+                P(r,top-.06,-.115),P(l,top-.06,-.115)],'#4b4844','metal');
+              e.quad(...span(l,r),top-.08,top-.06,-.104,'#363739','metal');
+            }
             ledge(e,...span(a-.1,b+.1),top,.08,.1,'#897f77',true);
             ledge(e,...span(a-.12,b+.12),sill-.08,.09,.16,'#bbb6b1');
             for(const u of [a,b])e.box(U(u),sill-.23,.12,.11,.15,.12,'#b3afa8','stone');

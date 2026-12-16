@@ -1885,6 +1885,15 @@
         c.face([e.at(signL,y,.27),e.at(signR,y,.27),
           e.at(signR,y,.287),e.at(signL,y,.287)],'#414746','metal');
       }
+      // End the two horizontal flashings at folded side channels.
+      // The outer faces follow the existing 270 mm sign projection.
+      for(const [x,dir] of [[signL,1],[signR,-1]]){
+        const end=x+dir*.037;
+        e.quad(Math.min(x,end),Math.max(x,end),6.388,7.432,.287,'#647675','metal');
+        for(const u of [x,end])
+          c.face([e.at(u,6.388,.27),e.at(u,6.388,.287),
+            e.at(u,7.432,.287),e.at(u,7.432,.27)],'#333d3d','metal');
+      }
       // Van parked in the garage. Hidden body length and setback inferred.
       const van=V(e,.305);
       // Return the floor into the recessed garage, with contact shade
@@ -2366,8 +2375,18 @@
       for(const f of [.75,.865,.95]){
         const u=V(e,f);
         e.quad(u-.021,u+.021,2.271,2.706,.09,'#545955','metal');
+        // Close the returns between the stair light and the cap.
+        for(const x of [u-.021,u+.021])
+          e.c.face([e.at(x,2.271,.063),e.at(x,2.271,.09),
+            e.at(x,2.706,.09),e.at(x,2.706,.063)],'#353e42','metal');
       }
       block(e,(a0+a1)/2,2.706,.126,a1-a0,.068,.13,'#72716c','metal');
+      // Sloping weather strip under the glass. Split at the central bar.
+      for(const [lo,hi] of [[a0,V(e,.865)],[V(e,.865),a1]]){
+        const l=lo+.021,r=hi-.021;
+        e.c.face([e.at(l,2.271,.105),e.at(r,2.271,.105),
+          e.at(r,2.298,.063),e.at(l,2.298,.063)],'#a5aaa6','metal');
+      }
       // Folded lower tracks behind the printed window sheets.
       for(const [l,r] of [[.04,.4],[.58,.68]]){
         e.quad(V(e,r),V(e,l),.722,.78,.121,'#374e4b','metal');
