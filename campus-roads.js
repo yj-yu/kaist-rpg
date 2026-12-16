@@ -524,6 +524,11 @@
           roadHeight=nearRoad*(.0018*aggregate.r+.0008*grit-.001*pits)*(1.-.65*wear)
             -detail*(.003*joint+.004*groove*channel+.002*brokenLip);
           #ifdef STANDARD
+          // Estimated compacted lip beside the drain. Fade the narrow
+          // crest before it becomes a subpixel specular line.
+          float crest=ridge*channel*(1.-smoothstep(.004,.018,footprint));
+          roadHeight+=.0015*crest;
+          finishWear-=.09*crest;
           // A filled crack has a smoother centre and a chipped shoulder.
           // Use the same mip-filtered seal as the colour pass. Confine it
           // to asphalt and blend out before individual texels disappear.
@@ -738,7 +743,7 @@
     });
     if (districtMaterial.isMeshStandardMaterial) districtMaterial.roughness = material.roughness;
     districtMaterial.defines = { DISTRICT_ROAD: 1 };
-    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v9" : "district-pavement-flat-v5";
+    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v10" : "district-pavement-flat-v5";
     districtMaterial.onBeforeCompile = shader => {
       material.onBeforeCompile(shader);
       K.districtShade?.(shader);
