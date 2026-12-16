@@ -490,6 +490,24 @@ test('district clipping keeps partial index runs, transforms and the full shadow
       assert.deepEqual(g.drawRange,{start:0,count:Infinity});
     }
   }
+  // One pair in the middle of a short run is visible. Keep the final
+  // unpaired triangle when looking the other way, then restore shadows.
+  {
+    const g=new T.BufferGeometry(),pos=[];
+    for(const x of [-30,-30,0,0,30,30,60])
+      pos.push(x,0,0,x+1,0,0,x,1,0);
+    g.setAttribute("position",new T.Float32BufferAttribute(pos,3));
+    g.setIndex(Array.from({length:21},(_,i)=>i));
+    const mesh=new T.Mesh(g);api.clipStreetRuns(mesh,16);
+    for(const [x,start,count] of [[0,6,6],[60,18,3],[15,0,0]]){
+      const camera=new T.OrthographicCamera(-2,2,2,-2,.1,30);
+      camera.position.set(x,0,10);camera.updateMatrixWorld();
+      mesh.onBeforeRender(null,null,camera);
+      assert.deepEqual(g.drawRange,{start,count});
+      mesh.onAfterRender();
+      assert.equal(g.drawRange.count,Infinity);
+    }
+  }
   // The first coarse run straddles the view, but every 8-triangle
   // slice in it is outside. Only the middle of the second run is visible.
   const xPositions=[-50,50,-50,50,-50,50, -50,0,50,50,50,-50, 30];

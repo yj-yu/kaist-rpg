@@ -2068,6 +2068,11 @@ window.KaistDistrictBuildings = function(K) {
       sub.max.fromArray(bounds,slot+3);
       return frustum.intersectsBox(sub);
     }
+    function pairIntersects(first,end){
+      sub.makeEmpty();
+      for(let i=first;i<end;i++)sub.expandByPoint(v.fromBufferAttribute(p,idx[i]));
+      return frustum.intersectsBox(sub.expandByScalar(.025));
+    }
     function firstVisible(from,stop,dir){
       for(let run=from;run!==stop;run+=dir){
         if(!frustum.intersectsBox(runs[run]))continue;
@@ -2085,7 +2090,21 @@ window.KaistDistrictBuildings = function(K) {
       const start=firstVisible(0,runs.length,1);
       if(start<0){g.setDrawRange(0,0);return;}
       const last=firstVisible(runs.length-1,Math.floor(start/stride)-1,-1);
-      g.setDrawRange(start,Math.min(idx.length,last+step)-start);
+      // A small bound may straddle a street with no geometry in view.
+      // Trim pairs of triangles at the two ends only, without allocating
+      // another table of bounds or cutting through an indexed triangle.
+      let lo=start,hi=Math.min(idx.length,last+step);
+      if(bounds){
+        const limit=Math.min(hi,start+step);
+        while(lo<limit && !pairIntersects(lo,Math.min(lo+6,limit)))lo+=6;
+        while(hi>last && hi>lo){
+          const prev=last+Math.floor((hi-last-1)/6)*6;
+          if(pairIntersects(prev,hi))break;
+          hi=prev;
+        }
+      }
+      if(hi<=lo)g.setDrawRange(0,0);
+      else g.setDrawRange(lo,hi-lo);
     };
     mesh.onAfterRender=()=>g.setDrawRange(0,Infinity);
   }
