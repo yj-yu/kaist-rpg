@@ -462,8 +462,12 @@ window.KRPG.onBuilt(K => {
       return gap;
     }
     let best=error(board), chosen;
-    if(best<=.001)return;
-    search: for(let step=1;step<=12;step++)for(let i=0;i<8;i++){
+    if(best<=.0005)return;
+    // Small twists on the bevel need a local correction, not a full
+    // 24 cm move. Avoid changing the placement for submillimetre noise.
+    const minor=best<=.001,steps=minor?3:12;
+    const initial=best;
+    search: for(let step=1;step<=steps;step++)for(let i=0;i<8;i++){
       const radius=step*.02;
       const theta=board.yaw+i*Math.PI/4;
       const x=board.x+radius*Math.cos(theta),z=board.z-radius*Math.sin(theta);
@@ -475,10 +479,10 @@ window.KRPG.onBuilt(K => {
       if(gap<best){
         best=gap;
         chosen=candidate;
-        if(best<=.00065)break search;
+        if(best<=.00028)break search;
       }
     }
-    if(chosen){
+    if(chosen&&(!minor||initial-best>.0002)){
       board.shopAnchor={...board};
       Object.assign(board,chosen);
     }

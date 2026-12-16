@@ -214,6 +214,7 @@ module.exports=async({browser,base})=>{
     assert(result.mirrors.samples===result.mirrorCount&&result.mirrors.meshMax<.00001,result.mirrors);
     assert(result.boards>0&&result.printed===8&&result.boardTriangles===260&&result.boardVertices<600,result);
     assert(result.feet.mean<.001 && result.tires.mean<.001,result);
+    assert(result.feet.samples===904 && result.feet.meshMean<.00006,result.feet);
     assert(result.adjusted.every(([sameAnchor,d])=>sameAnchor && d>0 && d<=.240001),result);
     assert(result.wireMesh&&result.wireLit&&result.wireChunks>4&&result.wireNormals===result.wireVertices&&
       result.wireVertices>1000&&result.wireVertices<100000&&!result.wireShadow,result);
