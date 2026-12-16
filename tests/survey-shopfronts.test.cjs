@@ -504,14 +504,21 @@ test("Eoeun 23 keeps the two dark door panes between stiles with pulls in front"
     const dx=x-b.p[0][0],dz=z-b.p[0][1];
     return [-dx*e.dir[0]-dz*e.dir[1],y,dx*e.n[0]+dz*e.n[1]];
   };
-  const noop=()=>{},panes=[],highlights=[],shade=[];
+  const noop=()=>{},panes=[],highlights=[],shade=[],welt=[];
   spec.detail({...spec,elevation:b.elevation,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
     groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
     sign:noop,glazing:noop,display:noop,shopGlass:points=>panes.push(points.map(project)),
     face(points,tint){
       if(tint==='#e2d5bc')highlights.push(points.map(project));
       if(tint==='#b1797a')shade.push(Array.from(points,project));
+      if(tint==='#e0beab')welt.push(Array.from(points,project));
     }});
+  assert.equal(welt.length,3);
+  for(const end of welt.slice(1)){
+    assert(Math.abs(end[0][2])<1e-7);
+    assert(Math.abs(end[1][2]-welt[0][0][2])<1e-7);
+    assert.equal(end[2][1],welt[0][2][1]);
+  }
   assert.equal(shade.length,10);
   for(let i=0;i<9;i+=3){
     const [a,b,c,d]=shade[i];
@@ -1164,16 +1171,31 @@ test("only frosted surfaces emit on the Nongdae and Eoeun shop fixtures",()=>{
   ]){
     const b=city.b.find(b=>b.osm===id),key="osm:"+id;
     const spec=window.KAIST_REALISM.gungEast[key]||window.KAIST_REALISM.eoeun[key];
-    const noop=()=>{},lights=[],guards=[];
+    const noop=()=>{},lights=[],guards=[],caps=[],returns=[];
     spec.detail({...spec,elevation:b.elevation,polygon:b.p,localPoint:(x,z)=>[x,z],
       width:18,depth:18,groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,
       box:noop,cylinder:noop,sign:noop,glazing:noop,display:noop,shopGlass:noop,
       face(points,color,finish){
         if(finish==="diffuser")lights.push(points);
         if(color==="#785c39"&&finish==="metal")guards.push(points);
+        if(color==="#866b4e"&&finish==="metal")caps.push(points);
+        if(color==="#aba89d"&&finish==="metal")returns.push(points);
       }});
     assert.equal(lights.length,expected);
     assert(lights.flat().every(([x,y,z])=>Number.isFinite(x+y+z)&&y>2.7&&y<3.3));
     assert.equal(guards.length,id===484476107?10:0);
+    if(id===484476107){
+      assert.equal(caps.length,20);
+      assert(caps.flat().every(p=>p[1]===3.03));
+    }
+    if(typeof id==="string"){
+      assert.equal(returns.length,6);
+      for(const [a,b,c,d] of returns){
+        assert.equal(c[1],2.748);
+        assert.equal(d[1],2.748);
+        assert(lights.some(p=>[0,1].some(i=>
+          p[i].every((v,k)=>v===a[k]) && p[3-i].every((v,k)=>v===b[k]))));
+      }
+    }
   }
 });

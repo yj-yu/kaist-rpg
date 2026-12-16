@@ -1785,6 +1785,11 @@
       block(e,flight,2.33,-2.26,1,.04,.032,'#5d554e','metal');
       block(e,flight,2.8,-2.22,.43,.115,.075,'#6b6356','metal');
       e.quad(flight-.185,flight+.185,2.82,2.893,-2.217,'#f5e4be','diffuser');
+      // Estimated fold on the light over the stair landing. Keep the
+      // painted visor clear of the luminous face and below the lintel.
+      c.face([e.at(flight-.222,2.915,-2.22),e.at(flight+.222,2.915,-2.22),
+        e.at(flight+.222,2.897,-2.16),e.at(flight-.222,2.897,-2.16)],'#998d79','metal');
+      e.quad(flight-.222,flight+.222,2.893,2.901,-2.16,'#514b41','metal');
       storefront(e,0,V(e,.605),G,{name:'삼천리자전거',paper:'#e8e4eb',ink:'#33323a',fh:1.07,ts:.54,door:'l',
         room:{kind:'bicycle',back:'#bcb9b1',floor:'#88857e',ceil:'#c6c4bf',side:'#a39d94'}});
       for(const f of [.13,.475,.605,.81,.989])block(e,V(e,f),0,.16,.22,G,.22,stone,'stone');
@@ -2170,6 +2175,12 @@
         const l=V(e,b)+.16,r=V(e,a)-.16;
         block(e,(l+r)/2,2.748,.207,r-l,.037,.069,'#535450','metal');
         const light=(u,d)=>e.at(u,2.742+(d-.207)*.38,d);
+        // The diffuser underside was floating below its housing. Tie the
+        // rear to the channel and close the two exposed ends.
+        e.quad(l+.036,r-.036,2.742-.057*.38,2.748,.15,'#656463','metal');
+        for(const u of [l+.036,r-.036])
+          e.c.face([light(u,.15),light(u,.207),e.at(u,2.748,.207),
+            e.at(u,2.748,.15)],'#aba89d','metal');
         e.c.face([light(l+.036,.15),light(r-.036,.15),
           light(r-.036,.207),light(l+.036,.207)],'#eee7d4','diffuser');
         e.quad(l+.036,r-.036,2.742,2.753,.209,'#e2dccb','diffuser');

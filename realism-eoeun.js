@@ -2200,6 +2200,11 @@
               rim(i+.07,.097,2.96),rim(i-.07,.097,2.96)],'#785c39','metal');
           }
           for(let i=0;i<10;i++){
+            // Seal the open crown and the annular gap behind the brass
+            // hood. These surfaces are opaque even when the lamp is on.
+            e.c.face([rim(i,.05,3.03),rim(i+1,.05,3.03),P(u,3.03,.2)],'#866b4e','metal');
+            e.c.face([rim(i,.093,2.96),rim(i+1,.093,2.96),
+              rim(i+1,.107,2.96),rim(i,.107,2.96)],'#46372c','metal');
             e.c.face([rim(i,.107,2.96),rim(i+1,.107,2.96),rim(i+1,.05,3.03),rim(i,.05,3.03)],'#705645','metal');
             e.c.face([rim(i,.065,2.825),rim(i+1,.065,2.825),rim(i+1,.093,2.96),rim(i,.093,2.96)],'#ffdfb0','diffuser');
             e.c.face([rim(i,.065,2.825),rim(i+1,.065,2.825),P(u,2.785,.2)],'#d5b997','diffuser');
@@ -2473,6 +2478,14 @@
     }
     e.quad(l,r,y-.37,y-.22,depth,color,'paint');
     e.quad(l,r,y-.355,y-.341,depth+.004,'#e0beab','paint');
+    // Carry the contrasting welt round the two ends, then fold the
+    // lower edge inward. Keep the shade projection and door clearance.
+    for(const [x,dx] of [[l,-.004],[r,.004]]){
+      e.c.face([p(x+dx,y-.355,0),p(x+dx,y-.355,depth+.004),
+        p(x+dx,y-.341,depth+.004),p(x+dx,y-.341,0)],'#e0beab','paint');
+    }
+    e.c.face([p(l,y-.37,depth),p(r,y-.37,depth),
+      p(r,y-.37,depth-.035),p(l,y-.37,depth-.035)],'#583b39','paint');
     e.box((l+r)/2,y-.24,depth+.02,r-l,.032,.04,'#c4b5af','metal');
     for(const x of [l+.12,r-.12])e.box(x,y-.3,depth-.02,.04,.045,depth,'#716a65','metal');
   }
