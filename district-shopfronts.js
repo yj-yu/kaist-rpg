@@ -2,7 +2,7 @@
    - 배달 오토바이: 식당, 패스트푸드 가게 앞 입간판(district-street-props.js의 boards) 옆에 한 대씩, 뒤에 배달통. 상표 없음.
    - 플라스틱 탁자: 술집, 식당 앞에 탁자 하나와 둥근 의자 넷. 게임 시각 18시부터 새벽 1시까지만 나와 있다.
    가게 종류는 입간판에서 25m 안 가장 가까운 OSM 점(© OpenStreetMap contributors, ODbL)으로 정한다. 자리는 지어낸 것.
-   그리기 호출: 오토바이 1, 탁자 1(밤에만 보임), 고화질 접촉 음영 1. 카메라 주변만(KaistProps.near). 보행 충돌 없음(길을 막지 않게). */
+   그리기 호출: 오토바이 1, 야간 탁자와 의자 각 1, 고화질 접촉 음영 1. 카메라 주변만(KaistProps.near). 보행 충돌 없음(길을 막지 않게). */
 window.KRPG.onBuilt(K => {
   "use strict";
   const T = window.THREE, P = window.KaistProps, D = K.D, low = K.tier === "low";
@@ -36,6 +36,38 @@ window.KRPG.onBuilt(K => {
     }
   }
   for(const bike of bikes)P.seatOnWalk(K,bike,0,.62);
+  // A single rigid group would bury the chairs on the uphill side.
+  // Fit each stool independently. If it straddles a step, try small
+  // offsets around its place at the table, keeping clear of traffic.
+  const stools=[];
+  function fitStool(seat,table){
+    P.seatOnWalk(K,seat,.124,.124);
+    if(!K.walkHeightAt)return seat;
+    const flat=item=>Math.hypot(item.tilt,item.roll)<.10 &&
+      Math.abs(item.y-K.walkHeightAt(item.x,item.z))<.006;
+    if(flat(seat))return seat;
+    for(let step=1;step<=6;step++)for(let i=0;i<12;i++){
+      const a=seat.yaw+i*Math.PI/6;
+      const x=seat.x+step*.04*Math.cos(a),z=seat.z-step*.04*Math.sin(a);
+      const reach=Math.hypot(x-table.x,z-table.z);
+      if(reach<.64||reach>.94||!ok(x,z)||
+        boards.some(b=>Math.hypot(x-b.x,z-b.z)<.52)||
+        bikes.some(b=>Math.hypot(x-b.x,z-b.z)<1.12)||
+        stools.some(b=>Math.hypot(x-b.x,z-b.z)<.43))continue;
+      const next={...seat,x,z};
+      P.seatOnWalk(K,next,.124,.124);
+      if(flat(next)&&[-.19,.19].every(u=>[-.19,.19].every(v=>ok(x+u,z+v))))return next;
+    }
+    return seat;
+  }
+  for(const table of tables){
+    P.seatOnWalk(K,table,.34,.34);
+    const {x,z,yaw}=table,c=Math.cos(yaw),s=Math.sin(yaw);
+    for(const [u,v,color] of [[0,-.75,"#d8343c"],[0,.75,"#2f6fc0"],[-.75,0,"#d8343c"],[.75,0,"#2f6fc0"]]){
+      const seat={x:x+c*u+s*v,z:z-s*u+c*v,y:table.y,yaw,color};
+      stools.push(fitStool(seat,table));
+    }
+  }
   const seg = low ? 8 : 12;
   // 배달 오토바이: 회색 차체, 검은 바퀴, 뒤 배달통(흰 정점색이라 인스턴스 색)
   const bikeGeo = P.build(add => {
@@ -101,13 +133,6 @@ window.KRPG.onBuilt(K => {
   const tableGeo = P.build(add => {
     P.box(add, .8, .04, .8, 0, .7, 0, "#e9e9e4",4);
     for (const [x, z] of [[-.34, -.34], [.34, -.34], [-.34, .34], [.34, .34]]) P.bar(add, [x, 0, z], [x * .9, .7, z * .9], .025, "#e9e9e4", 5,1);
-    [[0, -.75, "#d8343c"], [0, .75, "#2f6fc0"], [-.75, 0, "#d8343c"], [.75, 0, "#2f6fc0"]].forEach(([x, z, c]) => {
-      add(new T.CylinderGeometry(.17, .2, .42, seg).translate(x, .21, z), c,4);
-      if(!low){
-        add(new T.TorusGeometry(.184,.014,4,10).rotateX(Math.PI/2).translate(x,.417,z),c,4);
-        add(new T.TorusGeometry(.145,.01,3,10).rotateX(Math.PI/2).translate(x,.045,z),c,4);
-      }
-    });
     if(low){
       P.box(add,.1,.2,.1,.15,.82,.1,"#3d8a3a");
       P.box(add,.1,.2,.1,-.1,.82,-.12,"#3d8a3a");
@@ -142,11 +167,38 @@ window.KRPG.onBuilt(K => {
         P.bar(add,[x,.792,.145],[x+.014,.952,.145],.0045,"#b89463",4,1);
     }
   });
+  // Estimated stackable stools. The open underside and four splayed legs
+  // replace a solid drum. Share one tinted mesh across both colours.
+  const stoolGeo=P.build(add=>{
+    const plastic="#ffffff";
+    add(new T.CylinderGeometry(.174,.181,.048,seg).translate(0,.396,0),plastic,4);
+    for(const i of [-1,1])for(const j of [-1,1]){
+      const x=.124*i,z=.124*j;
+      P.bar(add,[x,low?0:.012,z],[.097*i,.38,.097*j],.027,plastic,low?4:6,4);
+      if(!low){
+        add(new T.CylinderGeometry(.028,.029,.019,6,1,true).translate(x,.0095,z),"#383633",2);
+        P.bar(add,[.112*i,.164,.112*j],[.112*j,.164,-.112*i],.013,plastic,4,4);
+      }
+    }
+    if(!low){
+      add(new T.TorusGeometry(.174,.009,3,12).rotateX(Math.PI/2).translate(0,.417,0),plastic,4);
+      add(new T.CylinderGeometry(.023,.023,.002,8).translate(0,.42,0),"#493e39",2);
+    }
+  });
   const nb = bikes.length ? P.near(K, bikeGeo, bikes, { name: "district-delivery-bikes", range: 140, lowRange: 80,
     material:low?null:P.surfaceTintMaterial(T) }) : null;
   const nt = tables.length ? P.near(K, tableGeo, tables, { name: "district-street-tables", range: 120, lowRange: 70,
     material:low?null:P.surfaceMaterial(T) }) : null;
-  if (nt) K.onFrame(() => { const h = K.clock ? K.clock.hour : 12; nt.mesh.visible = h >= 18 || h < 1; });
+  if(nt){
+    const seats=P.near(K,stoolGeo,stools,{name:"district-street-stools",range:120,lowRange:70,
+      material:low?null:P.surfaceTintMaterial(T)});
+    function updateStreetTables(){
+      const h=K.clock?K.clock.hour:12;
+      nt.mesh.visible=seats.mesh.visible=h>=18 || h<1;
+    }
+    updateStreetTables();
+    K.onFrame(updateStreetTables);
+  }
   if(K.tier==="high" && boards.length){
     // One instanced pass for close contact shading, independent of the
     // directional shadow map. Follow the fitted plane, including crossfall.
@@ -184,5 +236,5 @@ window.KRPG.onBuilt(K => {
     P.near(K,new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),patches,
       {name:"district-shop-contacts",material:contact,range:42,shadow:false});
   }
-  K.districtShopfronts = { bikes, tables };
+  K.districtShopfronts = { bikes, tables, stools };
 });

@@ -806,7 +806,7 @@ test("delivery scooters keep mechanical cues and street tables retain their cont
     const props=context.window.KaistProps,build=props.build,geos=[];
     props.build=fn=>{const geo=build(fn);geos.push(geo);return geo;};
     vm.runInNewContext(fs.readFileSync(require.resolve("../district-shopfronts.js"),"utf8"),context);
-    const [bike,table]=geos;
+    const [bike,table,stool]=geos;
     bike.computeBoundingBox();
     const {min,max}=bike.boundingBox,p=bike.attributes.position;
     assert(min.x>=-.31 && max.x<=.311 && min.z>=-.911 && max.z<=.911);
@@ -835,17 +835,29 @@ test("delivery scooters keep mechanical cues and street tables retain their cont
     const q=table.attributes.position,box=table.boundingBox;
     assert(box.min.x>=-.951&&box.max.x<=.951&&box.min.z>=-.951&&box.max.z<=.951);
     assert(box.min.y>=-.026&&box.max.y<.97,{min:box.min.y,max:box.max.y});
-    assert.equal(q.count,tier==="low"?612:3588);
+    assert.equal(q.count,tier==="low"?228:1332);
+    stool.computeBoundingBox();
+    const seat=stool.attributes.position;
+    assert(stool.boundingBox.min.y>=-.003&&stool.boundingBox.max.y<.43);
+    for(const x of [-.124,.124])for(const z of [-.124,.124]){
+      let contacts=0;
+      for(let j=0;j<seat.count;j++)if(seat.getY(j)<.003 &&
+        Math.hypot(seat.getX(j)-x,seat.getZ(j)-z)<.031)contacts++;
+      assert(contacts>0);
+    }
     if(tier==="high"){
       let apron=0,seatRim=0,footRing=0,bottles=0;
+      for(let i=0;i<seat.count;i++){
+        const y=seat.getY(i),r=Math.hypot(seat.getX(i),seat.getZ(i));
+        if(y>.398&&y<.438&&r>.16)seatRim++;
+        if(y<.02&&r>.14)footRing++;
+      }
       for(let i=0;i<q.count;i++){
-        const x=q.getX(i),y=q.getY(i),z=q.getZ(i),radial=Math.hypot(x,z);
+        const x=q.getX(i),y=q.getY(i),z=q.getZ(i);
         if(y>.6&&y<.7&&(Math.abs(x)>.35||Math.abs(z)>.35))apron++;
-        if(y>.398&&y<.438&&radial>.55)seatRim++;
-        if(y>.03&&y<.06&&radial>.55)footRing++;
         if(y>.72&&y<.89&&Math.abs(x)<.23&&Math.abs(z)<.2)bottles++;
       }
-      assert(apron>100&&seatRim>200&&footRing>150&&bottles>100,
+      assert(apron>100&&seatRim>200&&footRing>120&&bottles>100,
         {apron,seatRim,footRing,bottles});
       const colors=table.attributes.color,count=color=>{
         const target=new T.Color(color);let n=0;

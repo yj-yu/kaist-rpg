@@ -41,11 +41,11 @@ module.exports=async({browser,base})=>{
       const surfaces=[];
       k.scene.traverse(o=>{
         if(!o.isMesh||!o.geometry.index)return;
-        const apron=o.name.startsWith("district-buildings-");
-        if(!apron&&!o.name.startsWith("road-surface-"))return;
+        const apron=o.name.startsWith("district-buildings-"),entry=o.name.startsWith("campus-walls-");
+        if(!apron&&!entry&&!o.name.startsWith("road-surface-"))return;
         const g=o.geometry;
         if(!g.boundingBox)g.computeBoundingBox();
-        surfaces.push({g,apron});
+        surfaces.push({g,apron,entry});
       });
       const ray=new k.T.Ray(),hit=new k.T.Vector3();
       const a=new k.T.Vector3(),b=a.clone(),c=a.clone();
@@ -55,16 +55,21 @@ module.exports=async({browser,base})=>{
         ray.origin.set(p.x,10000,p.z);
         // Road vertices and the near LOD (sector and mesh translations
         // cancel) are authored in world coordinates.
-        for(const {g,apron} of surfaces){
+        for(const {g,apron,entry} of surfaces){
           const {min,max}=g.boundingBox;
           if(p.x<min.x||p.z<min.z||p.x>max.x||p.z>max.z)continue;
           const {position,tileId}=g.attributes,idx=g.index.array;
           for(let i=0;i<idx.length;i+=3){
-            if(apron&&tileId.getX(idx[i])!==24)continue;
+            if(apron){
+              const tile=tileId.getX(idx[i]);
+              if(tile!==24&&tile!==25&&tile!==27)continue;
+            }
             a.fromBufferAttribute(position,idx[i]);
             b.fromBufferAttribute(position,idx[i+1]);
             c.fromBufferAttribute(position,idx[i+2]);
-            if(ray.intersectTriangle(a,b,c,false,hit))height=Math.max(height,hit.y);
+            // Include entry plates and garage drains, not walls or roofs.
+            if(ray.intersectTriangle(a,b,c,false,hit)&&(!entry||hit.y<=p.y+.20))
+              height=Math.max(height,hit.y);
           }
         }
         return height;
@@ -81,6 +86,14 @@ module.exports=async({browser,base})=>{
           max:Math.max(...gaps),over20mm:gaps.filter(g=>g>.02).length};
       }
       const signs=k.districtStreetProps.list.boards;
+      const {tables,stools}=k.districtShopfronts;
+      const legs=r=>[-r,r].flatMap(x=>[-r,r].map(z=>[x,z]));
+      const update=k.frameHooks.find(h=>h.name==="updateStreetTables");
+      const visibility=[12,18,0,1].map(hour=>{
+        k.clock.setTime(hour);update();
+        return ["tables","stools"].map(n=>k.scene.getObjectByName("district-street-"+n).visible);
+      });
+      k.clock.setTime(12);update();
       // The surveyed shoulder extends beyond the lane query at both sites.
       // Check it against terrain independently of the sign fitting code.
       const shoulders=[[-1143.912,749.604],[-520.446,935.002],[-898.545,792.695]];
@@ -90,6 +103,7 @@ module.exports=async({browser,base})=>{
       return {
         contactBatch:contacts.isInstancedMesh && contacts.count>0 && contacts.geometry.index.count===6 &&
           !contacts.castShadow && !contacts.material.depthWrite && contacts.material.transparent,
+        visibility,tableLegs:contactStats(tables,legs(.34)),stoolLegs:contactStats(stools,legs(.124)),
         shoulderLift,feet:contactStats(signs,[-.21,.21].flatMap(x=>[-.17,.17].map(z=>[x,z]))),
         tires:contactStats(k.districtShopfronts.bikes,[[0,-.62],[0,.62]]),
         adjusted:signs.filter(i=>i.shopAnchor).map(i=>[i.estimatedFor,
@@ -112,6 +126,9 @@ module.exports=async({browser,base})=>{
     });
     assert.equal(result.tier,"high");
     assert(result.contactBatch,result);
+    assert.deepEqual(result.visibility,[[false,false],[true,true],[true,true],[false,false]]);
+    assert(result.tableLegs.samples>0 && result.stoolLegs.samples===4*result.tableLegs.samples);
+    assert(result.tableLegs.meshMax<=.02 && result.stoolLegs.meshMax<=.02,result);
     assert(result.shoulderLift.every(h=>Math.abs(h-.032)<1e-5),result.shoulderLift);
     assert.equal(result.feet.over20mm+result.tires.over20mm,0);
     assert(result.feet.meshMax<=.02 && result.tires.meshMax<=.02,result);
