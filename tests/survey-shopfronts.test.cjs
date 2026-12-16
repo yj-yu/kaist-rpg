@@ -1019,18 +1019,44 @@ test("delivery scooters keep mechanical cues and street tables retain their cont
   }
 });
 
-test('Gung awning folds meet the shade and each gym transom reaches the glazing plane',()=>{
-  function inspect(id){
-    const b=city.b.find(b=>b.osm===id),key='osm:'+id;
-    const spec=window.KAIST_REALISM.gungEast[key]||window.KAIST_REALISM.eoeun[key];
-    const noop=()=>{},faces=[];
-    spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
-      groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
-      sign:noop,glazing:noop,display:noop,shopGlass:noop,
-      face(points,color){faces.push({points,color});}});
-    return color=>faces.filter(f=>f.color===color).map(f=>f.points);
+function shopFacesByColor(id){
+  const b=city.b.find(b=>b.osm===id),key='osm:'+id;
+  const spec=window.KAIST_REALISM.gungEast[key]||window.KAIST_REALISM.eoeun[key];
+  const noop=()=>{},faces=[];
+  spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+    groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
+    sign:noop,glazing:noop,display:noop,shopGlass:noop,
+    face(points,color){faces.push({points,color});}});
+  return color=>faces.filter(f=>f.color===color).map(f=>f.points);
+}
+
+test("Nongdae head returns and Eoeun upper rails meet the recessed panes",()=>{
+  const print=shopFacesByColor("99e0ecdc-239d-46f2-9a00-85344c6da5b3");
+  const academy=shopFacesByColor(1531059559);
+  const cafe=shopFacesByColor(484476107);
+  const distance=([x,,z],[u,,v])=>Math.hypot(x-u,z-v);
+  for(const [panels,count,depth,vertical] of [
+    [print("#353e42"),6,.027,true],[print("#a5aaa6"),2,.042],
+    [academy("#333d3d"),4,.017,true],[cafe("#4b4844"),12,.127]
+  ]){
+    assert.equal(panels.length,count);
+    for(const [a,b,c,d] of panels){
+      assert(Math.abs(distance(a,vertical?b:d)-depth)<1e-7);
+      assert(Math.abs(distance(c,vertical?d:b)-depth)<1e-7);
+    }
   }
-  const tea=inspect("0adf9271-2b52-4120-b460-d6bd5be01c21");
+  for(const [a,,,d] of print("#a5aaa6"))assert(Math.abs(d[1]-a[1]-.027)<1e-7);
+  const seals=cafe("#363739");
+  assert.equal(seals.length,12);
+  for(const [a,b] of cafe("#4b4844")){
+    // The facade quad runs in the opposite direction to the underside.
+    assert(seals.some(([,,right,left])=>Math.abs(a[1]-right[1])<1e-7 &&
+      Math.abs(distance(a,right)-.116)<1e-7 && Math.abs(distance(b,left)-.116)<1e-7));
+  }
+});
+
+test('Gung awning folds meet the shade and each gym transom reaches the glazing plane',()=>{
+  const tea=shopFacesByColor("0adf9271-2b52-4120-b460-d6bd5be01c21");
   const [roof,hem,left,right]=tea('#d66c70');
   const seams=tea('#ae5154');
   assert(seams.length>=2);
@@ -1045,7 +1071,7 @@ test('Gung awning folds meet the shade and each gym transom reaches the glazing 
     assert.deepEqual(end[2],hem[i]);
     assert.equal(end[2][1],end[3][1]);
   }
-  const gym=inspect(663363275),under=gym('#646867');
+  const gym=shopFacesByColor(663363275),under=gym('#646867');
   assert.equal(under.length,24);
   for(const [a,b,c,d] of under){
     assert([3.29,4.25,5.19].includes(a[1]));
