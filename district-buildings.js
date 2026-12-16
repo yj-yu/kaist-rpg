@@ -1901,7 +1901,7 @@ window.KaistDistrictBuildings = function(K) {
     const cellH=32;
     for(let n=0;n<signs.length;){
       const page=document.createElement("canvas");page.width=page.height=1024;
-      const ctx=page.getContext("2d"),pos=[],uv=[],indices=[],signFace=[],signRanges=[];
+      const ctx=page.getContext("2d"),pos=[],uv=[],indices=[],signFace=[],signHeight=[],signRanges=[];
       const signPoint=new T.Vector3();
       ctx.font='600 23px "Malgun Gothic",sans-serif';ctx.textAlign="center";ctx.textBaseline="middle";
       let left=0,top=0,shells=0;
@@ -1926,6 +1926,9 @@ window.KaistDistrictBuildings = function(K) {
             pos.push(x+s.tx*u*a*dir+s.tz*dir*offset,y+b*v,z+s.tz*u*a*dir-s.tx*dir*offset);
             uv.push((left+2+(1-u)*.5*(cellW-4))/page.width,1-(top+2+(1-v)*.5*(cellH-4))/page.height);
             signFace.push(255);
+            // One byte for local height, independent of the atlas layout.
+            // Reserve 255 for freestanding lettering and opaque returns.
+            if(K.tier!=="low")signHeight.push(s.inkOnly?255:v>0?250:0);
           }
           indices.push(i,i+2,i+1,i,i+3,i+2);
         }
@@ -1939,7 +1942,7 @@ window.KaistDistrictBuildings = function(K) {
           const solid=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]];
           const emit=points=>{
             const first=pos.length/3;
-            points.forEach((point,j)=>{pos.push(...point);uv.push(...solid[j]);signFace.push(0);});
+            points.forEach((point,j)=>{pos.push(...point);uv.push(...solid[j]);signFace.push(0);signHeight.push(255);});
             indices.push(first,first+2,first+1,first,first+3,first+2);
           };
           if(!s.both)emit([at(1,-1,back),at(-1,-1,back),at(-1,1,back),at(1,1,back)]);
@@ -1957,6 +1960,7 @@ window.KaistDistrictBuildings = function(K) {
       }
       const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.setAttribute("uv",new T.Float32BufferAttribute(uv,2));g.setIndex(indices);
       if(K.tier!=="low"){
+        g.setAttribute("signHeight",new T.Uint8BufferAttribute(signHeight,1,false));
         g.setAttribute("signFace",new T.Uint8BufferAttribute(signFace,1,true));
         // Standard materials need normals even on unlit-looking print.
         // Each quad owns its corners, so the returns keep crisp edges.
@@ -1975,16 +1979,26 @@ window.KaistDistrictBuildings = function(K) {
         const compile=signMaterial.onBeforeCompile;
         signMaterial.onBeforeCompile=shader=>{
           compile?.(shader);
-          const varying="varying float districtSignFace;\n";
-          shader.vertexShader="attribute float signFace;\n"+varying+shader.vertexShader;
-          shader.vertexShader=shader.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>\n            districtSignFace=signFace;`);
+          const varying="varying float districtSignFace; varying float panelHeight;\n";
+          shader.vertexShader="attribute float signFace; attribute float signHeight;\n"+varying+shader.vertexShader;
+          shader.vertexShader=shader.vertexShader.replace("#include <project_vertex>",`#include <project_vertex>\n            districtSignFace=signFace;panelHeight=signHeight;`);
           shader.fragmentShader=varying+shader.fragmentShader;
-          shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>\n            diffuseColor.rgb=mix(vec3(.22,.235,.24),diffuseColor.rgb,districtSignFace);`);
-          shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>\n            roughnessFactor=mix(.79,roughnessFactor,districtSignFace);`);
+          shader.fragmentShader=shader.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>\n            // Filter the rolled edge and lamp falloff in sign space. No
+            // baked lighting on cut-out letters, back panels or side walls.
+            float t=panelHeight/250.;
+            float fade=(1.-step(252.,panelHeight))*(1.-smoothstep(.035,.28,fwidth(t)));
+            float inset=min(t,1.-t);
+            float edge=fade*(1.-smoothstep(.012,.054,inset));
+            float highlight=fade*(1.-smoothstep(.0,.014,abs(inset-.036)));
+            diffuseColor.rgb=mix(vec3(.22,.235,.24),diffuseColor.rgb,districtSignFace);
+            diffuseColor.rgb*=1.-.32*edge+.16*highlight;
+            float diffusion=1.-fade*(.29*(1.-smoothstep(.0,.24,inset))
+              +.085*(1.-smoothstep(.0,.35,abs(t-.5))));`);
+          shader.fragmentShader=shader.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>\n            roughnessFactor=mix(.79,roughnessFactor-.16*highlight+.08*edge,districtSignFace);`);
           shader.fragmentShader=shader.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>\n            metalnessFactor=mix(.08,metalnessFactor,districtSignFace);`);
-          shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>\n            totalEmissiveRadiance*=districtSignFace;`);
+          shader.fragmentShader=shader.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>\n            totalEmissiveRadiance*=districtSignFace*diffusion;`);
         };
-        signMaterial.customProgramCacheKey=()=>"district-sign-surfaces-v4";
+        signMaterial.customProgramCacheKey=()=>"district-sign-surfaces-v5";
       }
       const mesh=new T.Mesh(g,signMaterial);
       mesh.userData.signShells=shells;

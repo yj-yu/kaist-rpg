@@ -31,6 +31,17 @@ module.exports=async({browser,base})=>{
         });
         const signSurfaces=signs.map(mesh=>{
           const a=mesh.geometry.attributes.signFace;
+          const h=mesh.geometry.attributes.signHeight;
+          if(a){
+            for(let i=0;i<a.count;i+=4){
+              const bottom=h.getX(i),top=h.getX(i+2);
+              if(bottom!==h.getX(i+1)||top!==h.getX(i+3)||
+                !(bottom===255&&top===255 || bottom===0&&top===250&&a.getX(i)===1))
+                throw Error("Invalid sign profile at "+i);
+            }
+            if(h.count!==a.count || h.normalized || h.array.BYTES_PER_ELEMENT!==1)
+              throw Error("Sign profiles must use one byte per vertex");
+          }else if(h)throw Error("Low tier sign profile");
           const {normal,position}=mesh.geometry.attributes;
           if(mesh.material.isMeshStandardMaterial){
             if(normal?.count!==position.count)throw Error("Missing lit sign normals");
@@ -79,7 +90,7 @@ module.exports=async({browser,base})=>{
   assert(low.signTriangles<high.signTriangles,{high,low});
   assert(high.signRanges.every(r=>r.count>0&&r.contiguous&&r.aligned),high);
   assert(low.signRanges.every(r=>r.count>0&&r.contiguous&&r.aligned),low);
-  assert(high.signSurfaces.every(s=>s.standard&&!s.basic&&s.key==="district-sign-surfaces-v4"&&
+  assert(high.signSurfaces.every(s=>s.standard&&!s.basic&&s.key==="district-sign-surfaces-v5"&&
     s.bytes===1&&s.normalized&&s.front>0&&s.casing>0),high);
   assert(high.signSurfaces.every(s=>JSON.stringify(s.profile)===JSON.stringify({
     front:[.61,0],case:[.79,.08],caseTone:[.22,.235,.24],emissive:[0,.66],frontEmissive:true,caseEmissive:false})),high);
