@@ -164,6 +164,23 @@
         cursor=r;
       }
       piece(panel,cursor,800,0,353);
+      // Bright ridges in the three N12 stair lights. Work in the photo
+      // coordinate system: the glass has a one-unit margin on either side.
+      const stairBars=[
+        [[307.6,350.8,394.0],[58.6,77.9,86.7],[58.6,77.3,86.2],[58.1,77.3,86.2]],
+        [[307.6,350.8,394.0],[118.5,132],[118.5,132],[118,132]],
+        [[307.6,350.8,394.5],[193.5,210.2],[193.5,211.7],[193.5,211.7]]
+      ];
+      for(const [i,[l,r,...rows]] of stairs.entries()){
+        for(const [j,[t,b]] of rows.entries()){
+          const px=stairBars[j][0][i];
+          const u=x((px-1)*800/798);
+          panel(u-.036,u+.036,yAt(b),yAt(t),.166,[px-.5,t,px+.5,b],.12);
+          for(const v of stairBars[j][i+1]){
+            panel(x(l),x(r),yAt(v)-.039,yAt(v)+.039,.188,[src(l),v-.5,src(r),v+.5],.12);
+          }
+        }
+      }
       for(const [l,r,...rows] of bays){
         for(const [row,[v,rail,bottom]] of rows.entries()){
           const y=24*(353-v)/353;
@@ -254,6 +271,11 @@
       [[270.5,281.4,294.3],[514.6,527.1,538.5],[576.4,587.3,600.2],[700.6,713.1,724.4]];
     const upperAlt=primary?{1:[270.9,281.1,291.2],3:[690.4,701.4,711.5]}:
       {1:[513.9,525.2,538.1],3:[699.4,710.7,724]};
+    // Centre of each bright rail in the original 2048-wide school sheets,
+    // expressed at width 800. Weight the rows within 1.9 units of the
+    // initial scan by brightness above the median of the darkest three.
+    const rails=primary?[21.51,22.36,22.43,22.08]:[31.72,31.76,31.72,31.53];
+    const alternate=primary?{1:22.37,3:22.28}:{1:31.49,3:31.32};
     const storey=h/4;
     for(let i=0;i<bays;i++){
       const a=i*unit,b=a+unit;
@@ -287,12 +309,12 @@
         if(detail){
           // Keep the horizontal sash registered with the selected photo
           // fragment, including its alternate row. Only its depth is inferred.
-          const rail=primary ? (k===0?21:22) : 31;
+          const rail=offset?alternate[k]:rails[k];
           const y=top-storey*(rail-y0)/(y1-y0);
           // Both ends of the transom meet the solid reveals. Avoid two
           // coplanar end faces per opening, retaining the top and underside.
           panel(left,right,y-.038,y+.038,recess+.046,
-            [l,rail+offset,r,rail+offset+1],recess,true);
+            [l,rail+offset-.5,r,rail+offset+.5],recess,true);
           // One face per bar, stopping under the rail. Skip the central
           // pair of bays concealed behind the entrance projection.
           if(b<=mid-unit+.001 || a>=mid+unit-.001){
@@ -304,7 +326,7 @@
             for(const px of (offset?lower[k]:stiles[k])){
               const u=a+(px-x0)*unit/(x1-x0);
               panel(u-.031,u+.031,sill,y-.038,recess+.032,
-                [px-.4,rail+offset+1,px+.4,s+offset]);
+                [px-.4,rail+offset+.5,px+.4,s+offset]);
             }
           }
           // Return just the exposed sill projection to the brickwork.

@@ -1156,6 +1156,14 @@ test('N12 lintels follow each photographed row without crossing the entry or ann
     assert.equal(heads.length,detail?23:0);
     const stiles=panels.filter(p=>p[4]===.158);
     assert.equal(stiles.length,heads.length*5);
+    const stairs=panels.filter(p=>p[4]===.166);
+    assert.equal(stairs.length,detail?9:0);
+    assert.equal(panels.filter(p=>p[4]===.188).length,detail?21:0);
+    for(const [l,r,lo,hi,,src] of stairs){
+      assert(Math.abs(1+(l+r)*798/160-(src[0]+src[2])/2)<1e-7);
+      assert.equal(panels.filter(p=>p[4]===.188 && p[0]<l && p[1]>r &&
+        p[2]>lo && p[3]<hi).length,src[1]===41?3:2);
+    }
     for(const [l,r,b,,,src] of heads){
       const bars=stiles.filter(p=>p[0]>l && p[1]<r && p[3]===b);
       assert.equal(bars.length,5);
@@ -1295,7 +1303,7 @@ test('school glazing stays behind the original wall with both reveals and a proj
       assert.equal(rails.length,1);
       const [,,y0,y1,front,src,,openEnds]=rails[0];
       assert(openEnds && front<.22);
-      assert(Math.abs((head-(y0+y1)/2)/(head-sill)-(src[1]-uv[1])/(uv[3]-uv[1]))<1e-7);
+      assert(Math.abs((head-(y0+y1)/2)/(head-sill)-((src[1]+src[3])/2-uv[1])/(uv[3]-uv[1]))<1e-7);
       assert(src[0]===uv[0] && src[2]===uv[2]);
       const edges=faces.filter(({p})=>p[0][2]===d && p[0][1]===sill && (p[0][0]===l || p[0][0]===r));
       assert.equal(edges.filter(({p})=>p[1][2]===.22 && p[2][1]===head).length,2);
