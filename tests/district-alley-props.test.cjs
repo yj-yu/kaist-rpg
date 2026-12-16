@@ -5,7 +5,7 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const THREE=require("../three.min.js");
 
-function build(tier){
+function build(tier,walkHeightAt){
   const hooks=[];
   const window={THREE,KRPG:{tier,onBuilt:fn=>hooks.push(fn)}};
   const context={window,THREE};
@@ -15,7 +15,7 @@ function build(tier){
   window.KaistProps.solid=()=>{};
   vm.runInNewContext(fs.readFileSync(require.resolve("../district-alley-props.js"),"utf8"),context);
   const poles=Array.from({length:8},(_,i)=>({x:i*5,z:0,yaw:0}));
-  const K={tier,D:{r:[],bounds:[-100,-100,100,100]},districtStreetProps:{list:{poles}},
+  const K={tier,walkHeightAt,D:{r:[],bounds:[-100,-100,100,100]},districtStreetProps:{list:{poles}},
     hAt:()=>0,roadAt:()=>null,buildingAt:()=>null,waterAt:()=>null};
   hooks[0](K);
   return Object.fromEntries(captures.map(c=>[c.opts.name,c]));
@@ -28,7 +28,7 @@ test("high quality alley basins keep their rolled lip and reinforced foot in one
   assert.equal(low.items.length,2);
   assert.equal(high.items.length,low.items.length);
   assert.equal(low.geometry.attributes.position.count,936);
-  assert.equal(high.geometry.attributes.position.count,4680);
+  assert.equal(high.geometry.attributes.position.count,6048);
   assert(high.geometry.attributes.position.count>low.geometry.attributes.position.count);
   assert.equal(high.geometry.attributes.surfaceClass.count,high.geometry.attributes.position.count);
   const p=high.geometry.attributes.position;
@@ -37,7 +37,7 @@ test("high quality alley basins keep their rolled lip and reinforced foot in one
     const y=p.getY(i),radius=Math.hypot(p.getX(i),p.getZ(i));
     if(y>.345&&y<.39&&radius>.25&&radius<.35)rolled++;
     if(y>.299&&y<.355&&radius>.27&&radius<.31)inner++;
-    if(y>=0&&y<.047&&radius>.2&&radius<.27)foot++;
+    if(y>=-1e-8&&y<.047&&radius>.27&&radius<.275&&high.geometry.attributes.surfaceClass.getX(i)===2)foot++;
     if(y>.305&&y<.43&&radius<.25)stems++;
     if(y>.39&&y<.53&&radius<.33)curvedLeaves++;
   }
@@ -76,7 +76,7 @@ test("high quality alley mirrors retain a rain hood, rear stays and capped bolts
   const lens=build("high")["district-alley-mirror-lenses"];
   assert(low&&high&&lens);
   assert.equal(low.geometry.attributes.position.count/3,146);
-  assert.equal(high.geometry.attributes.position.count/3,688);
+  assert.equal(high.geometry.attributes.position.count/3,816);
   assert.equal(lens.geometry.index.count/3,234);
   assert.equal(high.geometry.attributes.surfaceClass.count,high.geometry.attributes.position.count);
   const p=high.geometry.attributes.position,c=high.geometry.attributes.color;
@@ -98,4 +98,25 @@ test("high quality alley mirrors retain a rain hood, rear stays and capped bolts
   }
   assert(upperLip>180,"upper rain hood vertices");
   assert(rearStay>80,"rear stay and bolt vertices");
+});
+
+test("alley bundles follow paved slopes in world space without shifting their anchors",()=>{
+  const grade=(x,z)=>.032+.04*x-.065*z;
+  for(const tier of ["low","high"]){
+    const ground=build(tier),paved=build(tier,grade);
+    for(const [name,feet] of [
+      ["district-alley-bags",[[0,0],[.42,.1],[.15,.4]]],
+      ["district-alley-pots",[[0,0],[0,-.75],[0,-1.45]]]
+    ]){
+      paved[name].items.forEach((item,index)=>{
+        for(const k of ["x","z","yaw","scale","color"])
+          assert.equal(item[k],ground[name].items[index][k]);
+        const rotation=new THREE.Euler(item.tilt,item.yaw,item.roll,"YXZ");
+        for(const [u,v] of feet){
+          const p=new THREE.Vector3(u,0,v).multiplyScalar(item.scale||1).applyEuler(rotation);
+          assert(Math.abs(item.y+p.y-grade(item.x+p.x,item.z+p.z))<1e-7);
+        }
+      });
+    }
+  }
 });

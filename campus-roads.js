@@ -1858,7 +1858,9 @@
       for (const poly of cut(piece.p, blockers)) {
         for (const patch of rampPatches(poly, piece.ramps)) {
           if (piece.profile) drape(patch, f.height, finish, gutterUV);
-          else drape(patch, f.height, rodeo?kind.rodeoPaving:travelled?kind.travelled:visualSurface, pavementUV);
+          // Crossing polygons live outside the vehicle lookup grid.
+          else drape(patch, f.height, rodeo?kind.rodeoPaving:travelled?kind.travelled:visualSurface,
+            pavementUV, f.crossing && !f.bridge && !f.waterCrossing && f.layer===0);
         }
       }
       if (f.drive) {
@@ -1934,7 +1936,8 @@
       }
     }
     // Close exposed terrain only where independent road and sidewalk
-    // outlines leave a gap. Keep paint, crossings and walk heights intact.
+    // outlines leave a gap. Include these ground-level fills in the walk
+    // mesh so the feet of street fixtures sit on the submitted pavement.
     for(const strip of survey?.vergeStrips || []){
       const box=bounds(strip);
       if(!overlaps(box,D.bounds))continue;
@@ -1942,7 +1945,7 @@
       if(!surfaces.some(o=>o.profile==="main") ||
          !surfaces.some(o=>o.feat.tag.footway==="sidewalk" && !o.feat.synthetic))continue;
       for(const patch of cut(ccw(strip.slice()),surfaces))
-        drape(patch,q=>flat(q)+pad,kind.localRoad,()=>[0,3]);
+        drape(patch,q=>flat(q)+pad,kind.localRoad,()=>[0,3],true);
     }
     // Original stencil atlas, shared by every road sector. Source positions and bearings are
     // estimated on the ground plane of each panorama; only the surveyed spots receive decals.

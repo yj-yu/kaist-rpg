@@ -137,6 +137,9 @@ module.exports=async({browser,base})=>{
         tires:contactStats(k.districtShopfronts.bikes,[[0,-.62],[0,.62]]),
         adjusted:signs.filter(i=>i.shopAnchor).map(i=>[i.shopAnchor.yaw===i.yaw && i.shopAnchor.estimatedFor===i.estimatedFor,
           Math.hypot(i.shopAnchor.x-i.x,i.shopAnchor.z-i.z)]),
+        bags:contactStats(k.districtAlleyProps.bags,[[0,0],[.42,.1],[.15,.4]]),
+        basins:contactStats(k.districtAlleyProps.pots,[[0,0],[0,-.75],[0,-1.45]]),
+        mirrors:contactStats(k.districtAlleyProps.mirrors,[[0,0]]),
         boards:k.districtStreetProps.list.boards.length,printed,
         boardTriangles:boards.geometry.index.count/3,boardVertices:boards.geometry.attributes.position.count,
         tier:k.tier,wireMesh:wireMeshes.every(m=>m?.isMesh),
@@ -161,7 +164,10 @@ module.exports=async({browser,base})=>{
     assert(result.tableLegs.meshMax<=.004 && result.stoolLegs.meshMax<=.004,result);
     assert(result.shoulderLift.every(h=>Math.abs(h-.032)<1e-5),result.shoulderLift);
     assert.equal(result.feet.over20mm+result.tires.over20mm,0);
-    assert(result.feet.meshMax<=.004 && result.tires.meshMax<=.02,result);
+    assert(result.feet.meshMax<=.001 && result.tires.meshMax<=.02,result);
+    assert(result.bags.samples>0&&result.bags.meshMax<.005,result.bags);
+    assert(result.basins.samples>0&&result.basins.meshMean<.001,result.basins);
+    assert(result.mirrors.samples===result.mirrorCount&&result.mirrors.meshMean<.0003,result.mirrors);
     assert(result.boards>0&&result.printed===8&&result.boardTriangles===260&&result.boardVertices<600,result);
     assert(result.feet.mean<.001 && result.tires.mean<.001,result);
     assert(result.adjusted.every(([sameAnchor,d])=>sameAnchor && d>0 && d<=.240001),result);
