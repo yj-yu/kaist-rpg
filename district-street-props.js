@@ -296,9 +296,23 @@ window.KRPG.onBuilt(K => {
     rect(59,144,73,108,"#98aba9");
     rect(139,144,58,108,"#aa7352");
     rect(145,150,46,67,"#c4d3ce");
+    // Sky reflected in the illustrated shop window, brass door pull,
+    // and a lit pendant. All ink stays inside the existing poster atlas.
+    for(const [x,width] of [[59,32],[97,35],[145,46]]){
+      const light=pen.createLinearGradient(0,144,0,211);
+      light.addColorStop(0,"rgba(32,53,58,.76)");
+      light.addColorStop(1,"rgba(232,222,185,.23)");
+      rect(x,144,width,67,light);
+      pen.fillStyle="rgba(248,248,229,.38)";
+      pen.beginPath();pen.moveTo(x+2,199);pen.lineTo(x+width-6,149);
+      pen.lineTo(x+width,149);pen.lineTo(x+8,199);pen.fill();
+    }
+    rect(167,145,2,25,ink);
+    pen.beginPath();pen.arc(168,179,10,Math.PI,2*Math.PI);
+    pen.fillStyle="#ffd789";pen.fill();
     rect(93,145,4,106,ink);
     rect(59,211,73,5,ink);
-    rect(145,223,7,7,paper);
+    rect(146,190,6,29,ink);rect(147,191,3,26,"#e9ca91");
     for(let j=0;j<9;j++){
       pen.beginPath();pen.moveTo(56+16*j,99);pen.lineTo(72+16*j,99);
       pen.lineTo(51+22*j,140);pen.arc(40+22*j,140,11,0,Math.PI);
@@ -340,6 +354,18 @@ window.KRPG.onBuilt(K => {
       pen.beginPath();pen.ellipse(cafe?117:128,173,cafe?58:81,12,0,0,Math.PI*2);pen.fill();
       pen.fillStyle=cafe?"#74432d":accent;
       pen.beginPath();pen.ellipse(cafe?117:128,173,cafe?51:72,7,0,0,Math.PI*2);pen.fill();
+      if(cafe){
+        // Layered foam rosette, kept below the steam.
+        pen.fillStyle="#f6dec0";
+        for(const side of [-1,1])for(let j=0;j<3;j++){
+          pen.beginPath();pen.ellipse(117+side*(7+10*j),174-j,8,1.7,-side*.22,0,2*Math.PI);pen.fill();
+        }
+      }else{
+        for(const x of [83,110,151,172]){
+          pen.beginPath();pen.ellipse(x,172,9,3,.25,0,2*Math.PI);
+          pen.fillStyle=x<120?"#45674a":"#bd4e24";pen.fill();
+        }
+      }
       rect(54,245,148,6,accent);
       rect(34,279,188,2,accent);
       pen.font="bold 26px sans-serif";pen.fillStyle=paper;
@@ -497,7 +523,7 @@ window.KRPG.onBuilt(K => {
       return gap;
     }
     let best=error(board), chosen;
-    if(best<=.00020)return;
+    if(best<=.00012)return;
     // Small twists on the bevel need a local correction, not a full
     // 24 cm move. Avoid changing the placement for submillimetre noise.
     const available=(x,z)=>roomForBoard(x,z)&&
@@ -548,7 +574,7 @@ window.KRPG.onBuilt(K => {
     let fit=project(board);
     // A twisted slab can leave four equally poor contacts after the
     // plane fit. Search for a flatter patch within the same 24 cm limit.
-    if(fit.mean<.00010)return;
+    if(fit.mean<.00008)return;
     const anchor=board.shopAnchor||{...board};
     const pivot={x:board.x,z:board.z};
     for(const radius of [.015,.03,.06,.09,.12,.15,.18,.21,.24]){
