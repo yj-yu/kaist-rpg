@@ -1440,3 +1440,21 @@ test('photographed jambs stay outside the Daehak glass and below the office tran
     assert(uv[2]-uv[0]===1&&y<end);
   }
 });
+
+test('stone courses follow both ends of the photographed seams with continuous UVs',()=>{
+  for(const [name,w,left,right,n] of [['office',46.92,9,9,1],['office',46.92,59,62,1],['daehak',24.12,43,46,9]]){
+    for(const detail of [true,false]){
+      const {faces}=photoWall(name,w,detail);
+      const cuts=faces.filter(({uv})=>uv[3]===left && uv[5]===right);
+      assert.equal(cuts.length,detail?n:0);
+      for(const cut of cuts){
+        const next=faces[faces.indexOf(cut)+1];
+        assert.deepEqual(next.p.slice(2).reverse(),cut.p.slice(0,2));
+        assert.equal(next.uv[1],left);
+        assert.equal(next.uv[4],right);
+        assert(Math.abs(cut.p[3][2]-cut.p[0][2]-.006)<1e-9);
+        assert.equal(cut.p[0][1]>cut.p[1][1],left<right);
+      }
+    }
+  }
+});

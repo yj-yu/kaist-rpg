@@ -2,6 +2,23 @@
 // All geometry is anchored to the existing footprint and shares its roof datum.
 (() => {
   "use strict";
+  // Follow sloping joints in the photo without levelling or stretching
+  // the lettering above them. Each fold shares its neighbour's UV edge.
+  function stoneCourses(at,quad,left,right,lo,hi,depth,[l,t,r,b],lines){
+    const point=(x,row,d)=>at(x,hi-(hi-lo)*(row-t)/(b-t),d);
+    let a=t,c=t,z=depth;
+    const strip=(u,v,d)=>{
+      quad([point(left,u,d),point(right,v,d),point(right,c,z),point(left,a,z)],
+        [l,a,r,u,c,v]);
+      a=u;c=v;z=d;
+    };
+    for(const [u,v] of lines){
+      strip(u-.65,v-.65,depth);
+      strip(u,v,depth-.006);
+      strip(u+.65,v+.65,depth);
+    }
+    strip(b,b,depth);
+  }
   function office({panel,pane=panel,at,quad,width:w,detail}){
     const {officeBays}=window.KAIST_REALISM.eoeun["osm:481320999"];
     const x=u=>u*w/800;
@@ -44,7 +61,10 @@
     const pier=(l,r)=>{
       if(detail)panel(x(l),x(r),26.9,level(74),.105,[l+1,74,r-1,94]);
     };
-    panel(0,w,detail?level(74):26.9,29.8,.105,[1,2,799,detail?74:75]);
+    // Two clear courses outside the lettering. Rows 9 and 59..62
+    // on the 800-wide reference. Leave the obscured courses flat.
+    if(detail)stoneCourses(at,quad,0,w,level(74),29.8,.105,[1,2,799,74],[[9,9],[59,62]]);
+    else panel(0,w,26.9,29.8,.105,[1,2,799,75]);
     let left=0;
     for(const [i,[a,b]] of officeBays.entries()){
       // Stone above the wings and narrow reveals between recessed glass strips.
@@ -583,7 +603,8 @@
           // sill. Estimated relief is entirely outside the original wall.
           const [l,t,r,s]=tile(0,.054,.045,.99,.82);
           const head=y+3.2*(s-59)/(s-t);
-          panel(a,b,head,y+3.2,stone,[l,t,r,59]);
+          // The joint above the cafe drops from row 43 to 46.
+          stoneCourses(at,quad,a,b,head,y+3.2,stone,[l,t,r,59],[[43,46]]);
           panel(a,b,y,sill,stone,[l,125,r,s]);
           panel(end,b,sill,head,stone,[161,59,r,125]);
           pane(a,end,sill,head,.105,[l,59,161,125]);
