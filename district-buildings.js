@@ -509,12 +509,14 @@ window.KaistDistrictBuildings = function(K) {
       }
       // 밤에는 창(어둡고 푸른 유리 픽셀) 몇 칸에 불을 켠다. 칸마다 해시로 정해 깜박이지 않는다.
       if(shopNight>.05 && streetWall>.9 && streetMode<2.5){
-        vec3 inkSoft=streetMode>.5?textureGrad(detailSheet,coord,dx*3.,dy*3.).rgb:textureGrad(streetAtlas,coord,dx*3.,dy*3.).rgb;
-        float lum=dot(inkSoft,vec3(.3,.59,.11));
-        float glass=(1.-smoothstep(.3,.5,lum))*smoothstep(-.08,.01,inkSoft.b-inkSoft.r);
+        // The old coarse mip blurred mullions into the lit room. Reuse
+        // the filtered glazing mask and keep the original reflected light.
+        float transmission=paneMask*(1.-.38*paneEdge-.19*paneFoot);
+        float value=dot(ink,vec3(.30,.59,.11));
         vec2 cell=mod(floor(streetUv)+floor(streetRect.xy*64.),97.);
         float lit=step(.62,fract(sin(dot(cell,vec2(12.9898,78.233)))*437.5453));
-        outgoingLight=mix(outgoingLight,vec3(1.,.74,.42)*(.55+.45*dot(inkSoft,vec3(.33))),glass*lit*shopNight);
+        float interior=.14+.34*smoothstep(.012,.24,value);
+        outgoingLight+=vec3(1.,.74,.42)*interior*transmission*lit*shopNight;
       }
       #include <opaque_fragment>`);
     if(material.isMeshStandardMaterial){

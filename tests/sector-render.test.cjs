@@ -51,7 +51,7 @@ test("off-campus roofs refresh the shared glass probe without a visible campus m
 
 test("district metal stays opaque even in the exact tint of neighbouring glass",()=>{
   const spec={style:"stone",front:"N",custom:true,glass:"#486371",detail(c){
-    for(const [i,finish] of ["metal","glass","corrugated","paint"].entries())
+    for(const [i,finish] of ["metal","glass","corrugated","paint","diffuser"].entries())
       c.face([[i,0,0],[i+1,0,0],[i+1,1,0],[i,1,0]],"#486371",finish);
   }};
   const window={THREE:T,KAIST_REALISM:{test:{"osm:1":spec}}};
@@ -63,9 +63,11 @@ test("district metal stays opaque even in the exact tint of neighbouring glass",
     const p=[[0,0],[10,0],[10,8],[0,8]];
     sector.add({osm:1,p,c:[5,4],h:7,fl:2,district},p,0,[]);
     const mesh=sector.finish().find(m=>m.name.startsWith("campus-walls"));
-    assert.deepEqual(Array.from(mesh.geometry.attributes.surfaceKind.array),[6,4,5,0].flatMap(k=>[k,k,k,k]));
+    assert.deepEqual(Array.from(mesh.geometry.attributes.surfaceKind.array),[6,4,5,0,7].flatMap(k=>[k,k,k,k]));
     const shader={...T.ShaderLib.standard,uniforms:{}};
     mesh.material.onBeforeCompile(shader);
+    assert.match(shader.fragmentShader,/finish > 6\.5\) metalnessFactor = 0/);
+    assert.match(shader.fragmentShader,/kaistWallNight \* \.82/);
     assert.match(shader.fragmentShader,/finish > 5\.5\) metalnessFactor = \.22/);
     assert.match(shader.fragmentShader,/finish > 4\.5 && finish < 5\.5/);
   }

@@ -404,7 +404,8 @@
         // Mixed painted and exposed metal on street hardware. Keep it in
         // the opaque shell, separate from the glass probe and sheet ribs.
         s.fragmentShader=s.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
-          if (finish > 5.5) metalnessFactor = .22;`);
+          if (finish > 6.5) metalnessFactor = 0.;
+          else if (finish > 5.5) metalnessFactor = .22;`);
       }
       s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
         float wallRelief=0.;
@@ -493,7 +494,11 @@
       // 밤: 통유리, 맞춤 건물(E9 등) 유리면도 칸마다 일부 불을 켠다(면 가로 3.2m, 층 높이 3.8m 칸, 약 1/3, 처마 밑 유리는 빼고).
       s.uniforms.kaistWallNight=wallNight;
       s.vertexShader = "varying vec3 kaistWorld;\n" + s.vertexShader.replace("#include <uv_vertex>", "#include <uv_vertex>\nkaistWorld=(modelMatrix*vec4(position,1.)).xyz;");
-      s.fragmentShader = "uniform float kaistWallNight; varying vec3 kaistWorld;\n" + s.fragmentShader.replace("#include <opaque_fragment>", `if (kaistWallNight > .5 && finish > 3.5 && finish < 4.5) {
+      s.fragmentShader = "uniform float kaistWallNight; varying vec3 kaistWorld;\n" + s.fragmentShader.replace("#include <opaque_fragment>", `if (finish > 6.5) {
+          // Frosted shades are emissive only after dusk. Keep the housing
+          // opaque and leave the light out of the random room selection.
+          outgoingLight += vec3(1.,.64,.31) * kaistWallNight * .82;
+        } else if (kaistWallNight > .5 && finish > 3.5 && finish < 4.5) {
           vec3 cell = mod(vec3(floor(metres.x / 3.2), floor(kaistWorld.y / 3.8), dot(floor(kaistWorld.xz / 40.), vec2(7., 13.))), 97.); // 면 따라 칸, 면마다 다른 무늬
           float h = fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 437.5453);
           float lit = step(.66, h) * (finish > 4.125 ? 0. : 1.);
@@ -609,7 +614,7 @@
     brick:[.57,.24,.82,1], stone:[.62,.22,.82,2], panel:[.66,.21,.82,3],
     ribbon:[.94,.24,.79,3], glass:[.965,.075,.96,0], dorm:[.54,.25,.79,1],
     hall:[.50,.39,.84,2], utility:[.42,.50,.78,3] };
-  const finishes = { paint:0, brick:1, limeJointBrick:1.25, stone:2, panel:3, glass:4, shelteredGlass:4.25, corrugated:5 };
+  const finishes = { paint:0, brick:1, limeJointBrick:1.25, stone:2, panel:3, glass:4, shelteredGlass:4.25, corrugated:5, diffuser:7 };
   const survey = window.KAIST_REALISM || {};
   // 캠퍼스 네 구역 다음에 캠퍼스 밖 구역(궁동, 어은동 등)의 건물별 기록을 붙인다. 밖 건물은 "osm:<id>" 키만 쓴다.
   const campusAreas = ["annex","east","north","west"];
@@ -1004,6 +1009,7 @@
           insideOffset = -.18 * clamp(tangent/max(.1,dot(cameraRay,instanceMatrix[2].xyz)),vec2(-4.),vec2(4.));`);
         s.fragmentShader=s.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
           float frameCover = 0.;
+          float interiorLight = .95;
           float shadeCover = 0.;
           if(pane>.5){
             // Work in metres so a wide ribbon window has the same gasket and
@@ -1032,6 +1038,12 @@
             float headShadow = smoothstep(-aa.y,.14+aa.y,.5*paneSize.y-behindY);
             float jambShadow = smoothstep(-aa.x,.09+aa.x,roomEdge.x);
             diffuseColor.rgb *= (.61 + .29*opening.w) * (.72+.28*headShadow*jambShadow);
+            // Occlude light at the head and jambs and retain the warm
+            // blind silhouette. Avoid a flat white quad after dark.
+            if(streetWindow>.5 && kaistNightWindow>.5){
+              float level=smoothstep(-.5,.42,opening.y/paneSize.y);
+              interiorLight=(.31+.37*level)*(.48+.52*headShadow*jambShadow);
+            }
             // Intersect the sightline with a shallow room behind occupied windows.
             // Floor, back wall and ceiling share a fixed enclosure as the camera moves.
             if(room.z>0. && length(vViewPosition)<35.) {
@@ -1090,7 +1102,7 @@
         s.fragmentShader=s.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
           if(pane>.5)roughnessFactor=mix(.19,.49,frameCover);`);
         glazing(s,K.scene.background,"pane * (1.-frameCover)",roofs);
-        s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`if(pane>.5) outgoingLight+=vec3(1.0,.63,.28)*room.x*kaistNightWindow*(1.-frameCover)*(1.-.65*shadeCover)*.95;
+        s.fragmentShader=s.fragmentShader.replace("#include <opaque_fragment>",`if(pane>.5) outgoingLight+=vec3(1.0,.63,.28)*room.x*kaistNightWindow*(1.-frameCover)*(1.-.65*shadeCover)*interiorLight;
           #include <opaque_fragment>`);
         s.vertexShader=s.vertexShader.replace("#include <color_vertex>",`#include <color_vertex>
           pane=float(surfaceKind == 1.);
