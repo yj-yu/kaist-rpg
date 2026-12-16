@@ -129,3 +129,24 @@ test("close lamp details reuse the existing fixture batches and low tier stays l
   assert.equal(new Set(high.meshes.map(m=>m.material)).size,1);
   assert.equal(new Set(low.meshes.map(m=>m.material)).size,1);
 });
+
+test("still signals ignore load time while live lamps advance in phase",()=>{
+  const source=fs.readFileSync(path.join(__dirname,"..","traffic-lights.js"),"utf8");
+  for(const still of [true,false]){
+    let now=0,frame;
+    const k={onBuilt:f=>f(),onFrame:f=>{frame=f;},scene:new T.Scene(),
+      roadAt:(x,z)=>Math.abs(z)<3?{type:"residential"}:null,hAt:()=>0};
+    const kit={rgb:s=>s,writer:()=>({pos:[],nor:[],col:[],at(){},box(){},cyl(){}})};
+    vm.runInNewContext(source,{URLSearchParams,location:{search:still?"?still=1":""},
+      setTimeout:f=>f(),performance:{now:()=>now},window:{THREE:T,KRPG:k,KaistBuildKit:kit,
+        KaistRoadData:{crossings:[{x:0,z:0,crossing:"traffic_signals"}]}}});
+    const signal=k.trafficLights,lamps=signal.group.getObjectByName("traffic-lights-lamps");
+    const initial=lamps.instanceColor.array.slice();
+    assert.equal(signal.phase(0).v,"vg");
+    now=23500;frame?.(.3);
+    assert.equal(signal.phase(0).v,still?"vg":"vy");
+    assert.equal(initial.every((v,i)=>v===lamps.instanceColor.array[i]),still);
+    now=30000;
+    assert.equal(signal.phase(0).p,still?"pr":"pg");
+  }
+});
