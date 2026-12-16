@@ -336,9 +336,9 @@
           else if(abs(surface-2.)<.5 || abs(surface-7.)<.5 || abs(surface-14.)<.5)
             roughnessFactor=clamp(.72+grit*.08+mottling*.05,.62,.84);
           else if(pavingFamily)
-            roughnessFactor=clamp(.82+grit*.08+mottling*.07,.68,.94);
+            roughnessFactor=clamp(.82+grit*.08+mottling*.07+finishWear,.65,.96);
           else if(asphaltFamily)
-            roughnessFactor=clamp(.88+grit*.10+mottling*.07,.72,.98);
+            roughnessFactor=clamp(.88+grit*.10+mottling*.07+finishWear,.61,.98);
           else if(abs(surface-10.)<.5)
             roughnessFactor=clamp(.76+grit*.07,.67,.86);
           else if(abs(surface-3.)<.5 || abs(surface-6.)<.5 || abs(surface-12.)<.5)
@@ -350,7 +350,7 @@
         // joints and grain above, without another map or a second draw.
         s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
           #ifdef DISTRICT_ROAD
-          bool reliefSurface=surface>28.5 && surface<36.5;
+          bool reliefSurface=surface>28.5 && abs(surface-38.)>.5;
           #else
           bool reliefSurface=abs(surface-7.)<.5 || abs(surface-10.)<.5 ||
             abs(surface-1.)<.5 || abs(surface-27.)<.5;
@@ -383,6 +383,7 @@
         float grit=fleck.r;
         float mottling=texture2D(roadGrain,groundXZ/59.).g-.5;
         float roadHeight=0.;
+        float finishWear=0.;
         #ifdef DISTRICT_ROAD
         if (abs(surface-38.)<.5) {
           float nearPaint=1.-smoothstep(.008,.052,length(fwidth(groundXZ)));
@@ -414,9 +415,20 @@
         } else if(surface>36.5) {
           float r=length(alongRoad);
           vec2 weave=mat2(.707,-.707,.707,.707)*alongRoad/vec2(.20,.33);
+          vec2 footprint=fwidth(weave)*vec2(.20,.33);
+          float pixel=max(footprint.x,footprint.y);
           weave.y+=.5*mod(floor(weave.x),2.);
           vec2 cell=floor(weave);
-          float check=mix(mod(cell.x+floor(cell.y*.5),2.),.5,smoothstep(.28,1.,fwidth(weave.y)));
+          float check=mix(mod(cell.x+floor(cell.y*.5),2.),.5,smoothstep(.08,.27,pixel));
+          vec2 seam=abs(fract(weave+.5)-.5)*vec2(.20,.33);
+          float gap=min(seam.x,seam.y);
+          float fade=1.-smoothstep(.018,.095,pixel);
+          // Keep the surveyed centres and colour bands. Estimate a narrow
+          // mortar bed between circular courses and staggered outer blocks.
+          float radial=abs(fract(r/.65+.5)-.5)*.65;
+          float joint=1.-smoothstep(.001,.007+.42*pixel,surface>38.5?radial:gap);
+          if(surface<38.5)joint*=smoothstep(3.13,3.24,r);
+          joint*=fade;
           float band=1.-smoothstep(.04,.12,abs(r-3.24));
           diffuseColor.rgb=mix(diffuseColor.rgb*(.84+.24*check),vec3(.37,.355,.36),1.-smoothstep(3.13,3.24,r));
           if(surface>38.5) {
@@ -424,7 +436,9 @@
             diffuseColor.rgb=mix(vec3(.45,.415,.41),vec3(.34,.29,.28),1.-smoothstep(.09,.19,abs(courses-.5)));
           }
           diffuseColor.rgb*=1.-band*.42;
-          diffuseColor.rgb*=1.+grit*.27;
+          roadHeight=.0009*grit*fade-.004*joint;
+          finishWear=.095*joint-.065*fade;
+          diffuseColor.rgb*=1.+grit*.27-.36*joint;
         } else if(surface>34.5) {
           // Orthogonal samples avoid a single repeating grain direction.
           vec2 rot=mat2(.6,-.8,.8,.6)*groundXZ;
@@ -488,6 +502,9 @@
           float groove=1.-smoothstep(.012,.033,abs(bed));
           float ridge=1.-smoothstep(.001,.009,abs(bed-.027));
           float gritBand=smoothstep(-.12,.20,mottling+.41*aggregate.r);
+          // Estimate smoother wheel paths and rough aggregate on the shoulder.
+          // Share the colour masks so highlights never drift across the road.
+          finishWear=nearRoad*(.06*shoulderDust+.045*pits-.19*wear)+.065*channel*detail;
           diffuseColor.rgb*=1.+channel*(ridge*.13-groove*(.12+.20*gritBand))
             *(1.-smoothstep(.009,.055,footprint));
           roadHeight=nearRoad*(.0018*aggregate.r+.0008*grit-.001*pits)*(1.-.65*wear)
@@ -540,6 +557,7 @@
           float bevel=(phase<.5 ? 1. : -1.)*(1.-smoothstep(.002,.01,distanceToJoint));
           float rim=(1.-recess)*bevel*(1.-smoothstep(.006,.035,pixel));
           roadHeight=fade*(.0009*grit-.0035*recess-.001*chipped);
+          finishWear=fade*(.11*recess+.05*chipped-.08*smoothstep(-.32,.26,tone+grit*.3));
           diffuseColor.rgb*=1.+grit*.24+mottling*.19+fade*(tone*.38-recess*.42+rim*.15);
           diffuseColor.rgb*=mix(vec3(.95,.935,.915),vec3(1.03,1.035,1.045),
             smoothstep(-.23,.21,mottling+tone*.22*fade));
@@ -686,7 +704,7 @@
     });
     if (districtMaterial.isMeshStandardMaterial) districtMaterial.roughness = material.roughness;
     districtMaterial.defines = { DISTRICT_ROAD: 1 };
-    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v5" : "district-pavement-flat-v4";
+    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v6" : "district-pavement-flat-v5";
     districtMaterial.onBeforeCompile = shader => {
       material.onBeforeCompile(shader);
       K.districtShade?.(shader);
