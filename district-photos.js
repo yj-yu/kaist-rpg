@@ -567,19 +567,37 @@
         new T.MeshStandardMaterial({...params,roughness:.78,metalness:0});
       if(glassStarts.length){
         const mask=new Uint8Array(pos.length/3);
-        for(const start of glassStarts)mask.fill(1,start,start+4);
+        // Distances to the left, sill, right and head of each opening in mm.
+        // The donor UV can repeat or be skewed, so use the actual wall axes.
+        const edges=new Uint16Array(mask.length*4);
+        for(const start of glassStarts){
+          mask.fill(1,start,start+4);
+          const k=start*3;
+          const w=Math.round(1000*Math.hypot(pos[k+3]-pos[k],pos[k+5]-pos[k+2]));
+          const h=Math.round(1000*(pos[k+7]-pos[k+1]));
+          edges.set([0,0,w,h, w,0,0,h, w,h,0,0, 0,h,w,0],start*4);
+        }
         geo.setAttribute("photoGlass",new T.BufferAttribute(mask,1));
-        material.customProgramCacheKey=()=>"district-photo-glass-v1";
+        geo.setAttribute("photoEdges",new T.BufferAttribute(edges,4));
+        material.customProgramCacheKey=()=>"district-photo-glass-v2";
         material.onBeforeRender=(_renderer,_scene,camera)=>K.refreshDistrictProbe?.(camera);
         material.onBeforeCompile=s=>{
-          s.vertexShader="attribute float photoGlass; varying float photoPane;\n"+
-            s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nphotoPane=photoGlass;");
+          const vary="varying float photoPane; varying vec4 edgeMM;\n";
+          s.vertexShader="attribute float photoGlass; attribute vec4 photoEdges;\n"+vary+
+            s.vertexShader.replace("#include <begin_vertex>","#include <begin_vertex>\nphotoPane=photoGlass; edgeMM=photoEdges;");
           // The source already contains some reflected light. Blend in
           // a partial view-dependent sky and local skyline on glass only.
-          s.fragmentShader="varying float photoPane;\n"+s.fragmentShader.replace(
+          s.fragmentShader=vary+s.fragmentShader.replace(
             "#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
-              float paneMask=.55*photoPane;
-              roughnessFactor=mix(roughnessFactor,.26,photoPane);`);
+              // Estimated frame shelter and deposits above the sill. Fade
+              // narrow bands when the pixel footprint exceeds their width.
+              vec4 footprint=fwidth(edgeMM);
+              vec4 border=(1.-smoothstep(vec4(0.),vec4(76.,54.,76.,165.),edgeMM))
+                         *(1.-smoothstep(vec4(32.),vec4(130.),footprint))*photoPane;
+              float shelter=max(.29*border.w,.21*max(border.x,border.z));
+              diffuseColor.rgb*=1.-shelter;
+              float paneMask=.55*photoPane*(1.-shelter-.36*border.y);
+              roughnessFactor=mix(roughnessFactor,.26+.18*border.y,photoPane);`);
           K.glazeDistrictWall?.(s);
         };
       }

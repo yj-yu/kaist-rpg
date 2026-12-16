@@ -45,14 +45,22 @@ module.exports=async ({browser,base,out,views=landmarks,inspect})=>{
           const mask=m.geometry.attributes.photoGlass;
           const panes=k.tier==="high"?({"district-photo-daehak":22,"district-photo-primary":88,
             "district-photo-middle":104,"district-photo-office":48,"district-photo-law":32}[m.name]||0):0;
+          const edges=m.geometry.attributes.photoEdges;
           if(panes){
             if(!mask || mask.count!==position.count || mask.array.BYTES_PER_ELEMENT!==1 ||
               mask.array.reduce((n,v)=>n+v,0)!==panes*4 ||
-              m.material.customProgramCacheKey()!=="district-photo-glass-v1")
+              !edges || edges.count!==position.count || edges.itemSize!==4 ||
+              m.material.customProgramCacheKey()!=="district-photo-glass-v2")
               throw Error("Missing photo glass "+m.name);
             for(let i=0;i<mask.count;i++)
               if(mask.getX(i)!==mask.getX(i-i%4))throw Error("Partial glass face "+m.name);
-          }else if(mask)throw Error("Unexpected glass mask "+m.name);
+            for(let i=0;i<mask.count;i+=4){
+              const p=j=>new k.T.Vector3().fromBufferAttribute(position,i+j);
+              const w=mask.getX(i)*1000*p(0).distanceTo(p(1)),h=mask.getX(i)*1000*p(1).distanceTo(p(2));
+              if([0,0,w,h, w,0,0,h, w,h,0,0, 0,h,w,0].some((v,j)=>Math.abs(edges.array[i*4+j]-v)>1))
+                throw Error("Incorrect photo pane bounds "+m.name);
+            }
+          }else if(mask||edges)throw Error("Unexpected glass mask "+m.name);
           if(!uv.array.every(t=>t>=0&&t<=1)||!position.array.every(Number.isFinite))
             throw Error("Invalid geometry "+m.name);
         }
