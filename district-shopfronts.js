@@ -2,7 +2,7 @@
    - 배달 오토바이: 식당, 패스트푸드 가게 앞 입간판(district-street-props.js의 boards) 옆에 한 대씩, 뒤에 배달통. 상표 없음.
    - 플라스틱 탁자: 술집, 식당 앞에 탁자 하나와 둥근 의자 넷. 게임 시각 18시부터 새벽 1시까지만 나와 있다.
    가게 종류는 입간판에서 25m 안 가장 가까운 OSM 점(© OpenStreetMap contributors, ODbL)으로 정한다. 자리는 지어낸 것.
-   그리기 호출: 오토바이 1, 탁자 1(밤에만 보임). 카메라 주변만(KaistProps.near). 보행 충돌 없음(길을 막지 않게). */
+   그리기 호출: 오토바이 1, 탁자 1(밤에만 보임), 고화질 접촉 음영 1. 카메라 주변만(KaistProps.near). 보행 충돌 없음(길을 막지 않게). */
 window.KRPG.onBuilt(K => {
   "use strict";
   const T = window.THREE, P = window.KaistProps, D = K.D, low = K.tier === "low";
@@ -147,5 +147,42 @@ window.KRPG.onBuilt(K => {
   const nt = tables.length ? P.near(K, tableGeo, tables, { name: "district-street-tables", range: 120, lowRange: 70,
     material:low?null:P.surfaceMaterial(T) }) : null;
   if (nt) K.onFrame(() => { const h = K.clock ? K.clock.hour : 12; nt.mesh.visible = h >= 18 || h < 1; });
+  if(K.tier==="high" && boards.length){
+    // One instanced pass for close contact shading, independent of the
+    // directional shadow map. Follow the fitted plane, including crossfall.
+    // The uniform instance scale is the length of the patch in metres.
+    const patch=({x,y,z,yaw,tilt,roll},scale)=>({x,y:y+.009,z,yaw,tilt,roll,scale});
+    const patches=boards.map(i=>patch(i,.92)).concat(bikes.map(i=>patch(i,2.14)));
+    const contact=new T.ShaderMaterial({
+      transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-3,
+      vertexShader:`
+        varying vec2 local;
+        varying float reach,bike;
+        void main(){
+          float span=length(instanceMatrix[2].xyz);
+          bike=step(1.5,span);
+          // Keep both patches one metre wide, including the longer scooter.
+          local=vec2(position.x,position.z*span);
+          vec4 view=modelViewMatrix*instanceMatrix*vec4(local.x/span,0.,position.z,1.);
+          reach=1.-smoothstep(19.,32.,length(view.xyz));
+          gl_Position=projectionMatrix*view;
+        }`,
+      fragmentShader:`
+        varying vec2 local;
+        varying float reach,bike;
+        void main(){
+          vec2 p=abs(local);
+          vec2 foot=mix(vec2(.21,.17),vec2(0.,.62),bike);
+          vec2 support=(p-foot)/mix(vec2(.109,.067),vec2(.145,.19),bike);
+          vec2 body=max(p-mix(vec2(.17,.105),vec2(.045,.42),bike),0.)
+                   /mix(vec2(.31,.30),vec2(.445,.62),bike);
+          float spot=1.-smoothstep(0.,1.,dot(support,support));
+          float soft=1.-smoothstep(0.,1.,dot(body,body));
+          gl_FragColor=vec4(0.,0.,0.,reach*(.29*spot+.26*soft*soft));
+        }`
+    });
+    P.near(K,new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),patches,
+      {name:"district-shop-contacts",material:contact,range:42,shadow:false});
+  }
   K.districtShopfronts = { bikes, tables };
 });

@@ -15,6 +15,7 @@ module.exports=async({browser,base})=>{
     const result=await page.evaluate(()=>{
       const k=__g,roads=window.KaistDistrictRoadSurvey.streets;
       const {poles,boards}=k.districtStreetProps.list;
+      if(k.scene.getObjectByName("district-shop-contacts"))throw Error("Low tier contact pass");
       const {bags,pots,mirrors}=k.districtAlleyProps;
       const {bikes,tables}=k.districtShopfronts;
       const lanes=new Set(["primary","secondary","tertiary","residential","unclassified","living_street","primary_link","secondary_link","tertiary_link"]);

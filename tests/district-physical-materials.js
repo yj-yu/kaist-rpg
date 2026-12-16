@@ -45,7 +45,11 @@ module.exports=async({browser,base})=>{
           max:Math.max(...gaps),over20mm:gaps.filter(g=>g>.02).length};
       }
       const signs=k.districtStreetProps.list.boards;
+      const contacts=k.scene.getObjectByName("district-shop-contacts");
+      contacts.userData.refreshForCamera({position:signs[0]});
       return {
+        contactBatch:contacts.isInstancedMesh && contacts.count>0 && contacts.geometry.index.count===6 &&
+          !contacts.castShadow && !contacts.material.depthWrite && contacts.material.transparent,
         feet:contactStats(signs,[-.21,.21].flatMap(x=>[-.17,.17].map(z=>[x,z]))),
         tires:contactStats(k.districtShopfronts.bikes,[[0,-.62],[0,.62]]),
         adjusted:signs.filter(i=>i.shopAnchor).map(i=>[i.estimatedFor,
@@ -67,6 +71,8 @@ module.exports=async({browser,base})=>{
       };
     });
     assert.equal(result.tier,"high");
+    assert(result.contactBatch,result);
+    assert.equal(result.feet.over20mm+result.tires.over20mm,0);
     assert(result.boards>0&&result.printed===12&&result.boardTriangles===200,result);
     assert(result.feet.mean<.001 && result.tires.mean<.001,result);
     assert(result.adjusted.every(([id,d])=>id!=null && d<=.240001),result);
