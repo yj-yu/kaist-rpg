@@ -852,6 +852,23 @@ test('Gung awning folds meet the shade and each gym transom reaches the glazing 
   }
 });
 
+test('winter spurs and crown twigs rotate with their street edge',()=>{
+  function crown(rotated){
+    const result=[];
+    const edge={at:(u,h,d)=>rotated?[80-d,h,50+u]:[u,h,d],c:{walkAt:()=>0,
+      face(points){if(points.length===4 && points.every(p=>p[1]>4.3)){
+        const [a,b]=points;
+        if(Math.hypot(a[0]-b[0],a[2]-b[2])<=.0241)result.push(...points);
+      }}}};
+    window.KaistDistrictKit.streetTree(edge,3,2,7.82,2.08,.22,false);
+    return result;
+  }
+  const a=crown(false),b=crown(true);
+  assert.equal(a.length,84*4);
+  assert.equal(b.length,a.length);
+  a.forEach(([x,y,z],i)=>assert(Math.hypot(80-z-b[i][0],y-b[i][1],50+x-b[i][2])<1e-7));
+});
+
 test('every hanging leaf starts on a pruned twig, with a connected lower trunk',()=>{
   const faces=[];
   const edge={at:(u,h,d)=>[u,h,d],c:{walkAt:()=>0,face(points,color){faces.push({points,color});}}};
