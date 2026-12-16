@@ -259,11 +259,13 @@ test("Eoeun 20 has a clear entrance and no second window behind the curtain",()=
     const dx=x-b.p[1][0],dz=z-b.p[1][1];
     return [-dx*e.dir[0]-dz*e.dir[1],y,dx*e.n[0]+dz*e.n[1]];
   };
-  const panes=[],lids=[],mat=[],slots=[],cups=[],noop=()=>{};
+  const panes=[],lids=[],mat=[],slots=[],cups=[],caps=[],channels=[],noop=()=>{};
   spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
     groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
     sign:noop,display:noop,shopGlass:p=>panes.push(p.map(project)),
     face(p,tint){
+      if(tint==='#89867f')caps.push(p.map(project));
+      if(tint==='#807f79')channels.push(p.map(project));
       if(tint==='#49392e')lids.push(p.map(project));
       if(tint==='#211f1e')slots.push(p.map(project));
       if(tint==='#e4d6bf')cups.push(p.map(project));
@@ -278,6 +280,13 @@ test("Eoeun 20 has a clear entrance and no second window behind the curtain",()=
   const fixed=panes.filter(([a,b])=>Math.abs(a[2]-b[2])<1e-6 && a[1]<2.94);
   assert.equal(fixed.length,2);
   assert(Math.abs(Math.min(...fixed.flat().map(p=>p[0]))-closedEnd)<1e-6);
+  assert.equal(caps.length,12);
+  assert.equal(channels.length,12);
+  for(const [i,[a,b,c,d]] of caps.entries()){
+    assert(Math.abs(a[2]-.035)<1e-7 && Math.abs(b[2]+.115)<1e-7);
+    assert(c[1]>a[1] && Math.abs(d[1]-c[1])<1e-7);
+    assert(channels[i].every(p=>Math.abs(p[1]-a[1]-.045)<1e-7));
+  }
   assert.equal(lids.length,7);
   assert.equal(slots.length,4);
   assert.equal(cups.length,16);
@@ -945,6 +954,27 @@ test('Gung awning folds meet the shade and each gym transom reaches the glazing 
     assert([b,c,d].every(p=>p[1]===a[1]));
     assert(Math.abs(Math.hypot(a[0]-d[0],a[2]-d[2])-.155)<1e-6);
     assert(Math.abs(Math.hypot(a[0]-b[0],a[2]-b[2])-2.86)<1e-6);
+  }
+});
+
+test('tree feet follow the apron and all seven winter leader shoots meet their stem',()=>{
+  const faces=[],apronAt=(x,z)=>.05*x-.03*z;
+  const e={at:(u,h,d)=>[u,h,d],c:{walkAt:()=>0,apronAt,face:p=>faces.push(p)}};
+  window.KaistDistrictKit.streetTree(e,0,0,7.82,2.08,.22,false);
+  for(const [[x,y,z]] of faces.slice(0,7)){
+    assert(Math.abs(y-apronAt(x,z)+.04)<1e-8);
+    assert(Math.hypot(x,z)<.46*.46);
+  }
+  const width=([a,b])=>Math.hypot(a[0]-b[0],a[2]-b[2]);
+  const starts=faces.filter(f=>Math.abs(width(f)-.024)<1e-7);
+  assert.equal(starts.length,21);
+  for(let i=1;i<starts.length;i+=3){
+    const [p,q]=starts[i],end=faces.indexOf(starts[i]);
+    const sides=faces.slice(end-3,end);
+    for(let k=0;k<3;k++){
+      const center=sides.reduce((sum,[a,b])=>sum+a[k]+b[k],0)/6;
+      assert(Math.abs(center-(p[k]+q[k])/2)<1e-7);
+    }
   }
 });
 

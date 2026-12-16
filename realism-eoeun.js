@@ -2204,6 +2204,20 @@
             for(const u of [a+.033,b-.033]){
               e.c.face([P(u,sill,.035),P(u,sill,-.115),P(u,top,-.115),P(u,top,.035)],'#a6a199','metal');
             }
+            // Return the centre cap to the recessed glass too. The
+            // two rubber beads and lower drainage channel are inferred.
+            const mid=(a+b)/2;
+            for(const side of [-1,1]){
+              const u=mid+side*.034;
+              e.c.face([P(u,sill,.035),P(u,sill,-.115),P(u,top,-.115),P(u,top,.035)],'#89867f','metal');
+              e.quad(...span(u+side*.007-.007,u+side*.007+.007),sill+.045,top-.06,.018,'#454545','metal');
+            }
+            for(const l of [a,mid]){
+              const r=l+(b-a)/2;
+              e.quad(...span(l+.034,r-.034),sill,sill+.045,.028,'#d1cec5','metal');
+              e.c.face([P(l+.034,sill+.045,.028),P(r-.034,sill+.045,.028),
+                P(r-.034,sill+.045,-.115),P(l+.034,sill+.045,-.115)],'#807f79','metal');
+            }
             e.quad(...span(a+.034,b-.034),top-.06,top,.012,'#726f6b','metal');
             ledge(e,...span(a-.1,b+.1),top,.08,.1,'#897f77',true);
             ledge(e,...span(a-.12,b+.12),sill-.08,.09,.16,'#bbb6b1');

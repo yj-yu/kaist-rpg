@@ -179,7 +179,14 @@
       }
     }
     const fork=point(.02,.39,0),radius=leaves ? .071 : .1;
-    const root=ring(point(0,0,0),radius*1.46,7);
+    // Flare the buttresses into the apron at the two tree wells. Keep
+    // their tips inside the 0.46r soil opening. Use the same seven faces.
+    const root=ring(point(0,0,0),radius*1.46,7).map(([a,h,b],i)=>{
+      const flare=1+.22*Math.cos(3*i*2*Math.PI/7+seed);
+      a=x+(a-x)*flare;
+      b=z+(b-z)*flare;
+      return [a,(e.c.apronAt?.(a,b)??base+.04)-.04,b];
+    });
     const collar=ring(point(.004,.044,0),radius,7);
     limb(root,collar);
     const crown=ring(fork,.06,7);
@@ -210,7 +217,9 @@
         const p=dx*reach-dz*split,q=dz*reach+dx*split;
         const h=y-Math.abs(j)*(.069+.033*Math.cos(a*4+j));
         const tip=point(p,h,q);
-        const bow=.054*Math.sin(a*7+j);
+        // The leader is straight. Offsetting its spur by the lateral
+        // bow left it floating up to 11 cm off the actual branch.
+        const bow=j===0?0:.054*Math.sin(a*7+j);
         const elbow=offsetPoint(bend.map((v,k)=>(v+tip[k])*.5),-dz*bow,0,dx*bow);
         if(j===0)limb(ring(bend,.018,3),ring(tip,.007,3));
         else {
