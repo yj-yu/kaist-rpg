@@ -35,7 +35,7 @@ test("high quality alley basins keep their rolled lip and reinforced foot in one
   assert.equal(low.items.length,6);
   assert.equal(high.items.length,low.items.length);
   assert.equal(low.geometry.attributes.position.count,312);
-  assert.equal(high.geometry.attributes.position.count,1776);
+  assert.equal(high.geometry.attributes.position.count,1740);
   assert(high.geometry.attributes.position.count>low.geometry.attributes.position.count);
   assert.equal(high.geometry.attributes.surfaceClass.count,high.geometry.attributes.position.count);
   const p=high.geometry.attributes.position;
@@ -57,6 +57,15 @@ test("high quality alley basins keep their rolled lip and reinforced foot in one
     const r=.32*scale,z=0;
     for(const side of [-1,1]){
       const axis=new THREE.Vector3(side,0,0);
+      // The two raised ribs must be part of the taper, not floating
+      // sleeves over a second outer wall. Avoid vertices and lug axes.
+      for(const height of [.081,.093,.18,.271,.281,.336]){
+        const from=new THREE.Vector3(.42*side,height,.014).multiplyScalar(scale);
+        const inward=axis.clone().negate();
+        const hits=new THREE.Raycaster(from,inward,0,.16*scale).intersectObject(mesh);
+        assert.equal(hits.length,1);
+        assert(hits[0].face.normal.dot(axis)>.45);
+      }
       const ray=new THREE.Raycaster(new THREE.Vector3(0,.327*scale,z),axis,r*.79,r);
       const hit=ray.intersectObject(mesh)[0];
       assert(hit && hit.distance<r-.018 && hit.distance>r*.87);

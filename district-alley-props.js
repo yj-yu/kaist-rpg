@@ -280,12 +280,19 @@ window.KRPG.onBuilt(K => {
         [.304,.262],[.319,.274],[.309,.286],
         [.334,.339],[.335,.365],[.318,.384],[.301,.368]
       ].map(([x,y])=>new T.Vector2(x,y));
-      add(new T.LatheGeometry(profile,12),c,4);
+      // The bundled lathe leaves the final profile normal scaled by
+      // segment length. Normalize it before interpolation and ray tests.
+      const turn=points=>{
+        const shape=new T.LatheGeometry(points,12);
+        shape.normalizeNormals();
+        return shape;
+      };
+      add(turn(profile),c,4);
       // Only the soil surface is visible. Match the inner taper at y=.31.
       add(new T.CircleGeometry(r*.89+(.301-r*.89)*.01/.068,12).rotateX(-Math.PI/2)
         .translate(0,.31,0),"#5a3f2a");
-      add(new T.LatheGeometry([new T.Vector2(.301,.368),
-        new T.Vector2(r*.89,.30)],12),"#322a25",4);
+      add(turn([new T.Vector2(.301,.368),
+        new T.Vector2(r*.89,.30)]),"#322a25",4);
       const trim="#ffffff";
       for(const side of [-1,1])P.box(add,.115,.036,.044,0,.322,side*r,trim,4);
       add(new T.CylinderGeometry(r*.845,r*.855,.045,12,1,true)
