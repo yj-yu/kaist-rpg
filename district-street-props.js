@@ -445,7 +445,7 @@ window.KRPG.onBuilt(K => {
         if(!low)mark(.062,.026,.128,.092-i*.11,.018,"#9d5f43");
       }
     }
-  });
+  },printed);
   // Both POI offsets and address signs are estimated. Try the
   // nearest clear patch within 24 cm. Preserve the shop's original anchor
   // for neighbouring props, which use it as a procedural seed.

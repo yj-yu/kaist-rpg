@@ -57,13 +57,21 @@
     m.customProgramCacheKey = () => "kaist-prop-tint";
     return m;
   })());
-  P.build = function (fn) {
+  P.build = function (fn, indexed=false) {
     const T = window.THREE, pos = [], nor = [], col = [], surface = [], c = new T.Color();
+    // For large repeated props, keep each primitive's original index.
+    // Never weld adjacent faces across a crease or a printed UV seam.
+    const indices=indexed?[]:null;
     let hasSurface=false;
     // Optional per-piece print coordinates, only allocated for printed batches.
     let print;
     fn((g, color, surfaceClass=0, printed=false) => {
-      const n = g.index ? g.toNonIndexed() : g;
+      const n = !indexed && g.index ? g.toNonIndexed() : g;
+      if(indexed){
+        const base=pos.length/3;
+        if(g.index)for(const i of g.index.array)indices.push(base+i);
+        else for(let i=0;i<g.attributes.position.count;i++)indices.push(base+i);
+      }
       if(printed){
         print ||= [];
         while(print.length<pos.length/3*2)print.push(-1,-1);
@@ -77,6 +85,7 @@
       if (n !== g) n.dispose(); g.dispose();
     });
     const g = new T.BufferGeometry();
+    if(indexed)g.setIndex(indices);
     g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
     g.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));
     g.setAttribute("color", new T.Float32BufferAttribute(col, 3));

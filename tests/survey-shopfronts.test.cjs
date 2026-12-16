@@ -725,7 +725,18 @@ test("Sidewalk signs meet at the hinge, brace their spread and carry outward-fac
     vm.runInNewContext(fs.readFileSync(require.resolve("../campus-props-kit.js"),"utf8"),context);
     const props=context.window.KaistProps,build=props.build;
     let geo;
-    props.build=fn=>(geo=build(fn));
+    props.build=(fn,indexed)=>{
+      const original=build(fn,indexed);
+      geo=original;
+      if(indexed){
+        assert(original.index.count===780 && original.attributes.position.count<600);
+        const plain=build(fn);
+        geo=original.toNonIndexed();
+        for(const key of Object.keys(plain.attributes))
+          assert.deepEqual(geo.attributes[key].array,plain.attributes[key].array,key);
+      }
+      return original;
+    };
     props.near=()=>({});
     props.solid=null;
     vm.runInNewContext(fs.readFileSync(require.resolve("../district-street-props.js"),"utf8"),context);
