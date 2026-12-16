@@ -267,30 +267,26 @@ window.KRPG.onBuilt(K => {
   const potGeo = P.build(add => {
     // One shared indexed vessel. Tint only the white polymer per instance.
     const r=.32,c="#ffffff";
-    add(new T.CylinderGeometry(r, r * .82, .36, low ? 8 : 12, 1, true).translate(0, .18, 0), c,4);
-    add(new T.CylinderGeometry(r * .95, r * .95, .02, low ? 8 : 12)
-      .translate(0,low?.32:.3,0), "#5a3f2a");
-    add(new T.CylinderGeometry(r+.014,r+.014,.04,low?8:12,1,true).translate(0,.349,0),c,4);
-    if(!low){
-      // The street basins have a rolled top lip and a reinforced foot.
-      // Recess the soil behind an inner wall so the vessel reads as hollow.
-      // The wall is visible from inside. Reverse both winding and
-      // normals without making the whole batch double-sided.
-      const inner=new T.CylinderGeometry(r-.019,r*.89,.068,12,1,true);
-      const idx=inner.index.array;
-      for(let i=0;i<idx.length;i+=3)[idx[i],idx[i+1]]=[idx[i+1],idx[i]];
-      inner.attributes.normal.array.forEach((v,i,n)=>n[i]=-v);
-      add(inner.translate(0,.334,0),"#322a25",4);
-      add(new T.TorusGeometry(r-.004,.019,4,12).rotateX(Math.PI/2)
-        .translate(0,.366,0),c,4);
-      // Raised moulding, grip lugs and an exterior rubber foot. The
-      // previous narrow foot was entirely inside the tapered wall.
+    if(low){
+      add(new T.CylinderGeometry(r,r*.82,.36,8,1,true).translate(0,.18,0),c,4);
+      add(new T.CylinderGeometry(r*.95,r*.95,.02,8).translate(0,.32,0),"#5a3f2a");
+      add(new T.CylinderGeometry(r+.014,r+.014,.04,8,1,true).translate(0,.349,0),c,4);
+    }else{
+      // One continuous moulding from rubber foot to rolled lip. The two
+      // ridges used to float above the taper and leave open undersides.
+      // Lathe segments start on +Z, in phase with the cylinder below.
+      const profile=[
+        [.2704,.045],[.288,.084],[.279,.097],
+        [.304,.262],[.319,.274],[.309,.286],
+        [.334,.339],[.335,.365],[.318,.384],[.301,.368]
+      ].map(([x,y])=>new T.Vector2(x,y));
+      add(new T.LatheGeometry(profile,12),c,4);
+      // Only the soil surface is visible. Match the inner taper at y=.31.
+      add(new T.CircleGeometry(r*.89+(.301-r*.89)*.01/.068,12).rotateX(-Math.PI/2)
+        .translate(0,.31,0),"#5a3f2a");
+      add(new T.LatheGeometry([new T.Vector2(.301,.368),
+        new T.Vector2(r*.89,.30)],12),"#322a25",4);
       const trim="#ffffff";
-      for(const h of [.085,.274]){
-        const radius=r*(.82+.18*h/.36)+.005;
-        add(new T.CylinderGeometry(radius+.003,radius,.014,12,1,true)
-          .translate(0,h,0),trim,4);
-      }
       for(const side of [-1,1])P.box(add,.115,.036,.044,0,.322,side*r,trim,4);
       add(new T.CylinderGeometry(r*.845,r*.855,.045,12,1,true)
         .translate(0,.0225,0),"#373432",2);

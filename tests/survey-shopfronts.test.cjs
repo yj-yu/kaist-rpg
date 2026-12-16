@@ -815,7 +815,7 @@ test("Sidewalk signs meet at the hinge, brace their spread and carry outward-fac
       const original=build(fn,indexed);
       geo=original;
       if(indexed){
-        assert(original.index.count===780 && original.attributes.position.count<600);
+        assert(original.index.count===828 && original.attributes.position.count<600);
         const plain=build(fn);
         geo=original.toNonIndexed();
         for(const key of Object.keys(plain.attributes))
@@ -828,7 +828,7 @@ test("Sidewalk signs meet at the hinge, brace their spread and carry outward-fac
     vm.runInNewContext(fs.readFileSync(require.resolve("../district-street-props.js"),"utf8"),context);
     const {position:p,normal:n,color:c,surfaceClass}=geo.attributes;
     const paper=new T.Color("#eee6d3");
-    assert.equal(p.count/3,tier==="low"?44:260);
+    assert.equal(p.count/3,tier==="low"?44:276);
     const uv=geo.attributes.printUV;
     if(tier==="low")assert.equal(uv,undefined);
     else {

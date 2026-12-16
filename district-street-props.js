@@ -421,6 +421,14 @@ window.KRPG.onBuilt(K => {
           mount(new T.PlaneGeometry(.418,width).rotateX(h===.337||h===-.2645?-Math.PI/2:Math.PI/2)
             .translate(0,h,d-width/2),"#69655f",1);
         }
+        // Rolled vertical retainers run between the two channels. Their
+        // sloped edges catch the sky on oblique approaches to the shop.
+        for(const direction of [-1,1]){
+          const x=direction*.209;
+          mark(.012,.5695,x,.02025,.020,"#88877f",1);
+          mount(new T.PlaneGeometry(.01,.5695).rotateY(direction*Math.PI/4)
+            .translate(x+direction*.0095,.02025,.0165),"#beb8a9",1);
+        }
         mark(.418,.032,0,.321,.024,"#a8a298",1);
         mark(.418,.006,0,.332,.0248,"#ede7d6",1);
         mark(.418,.021,0,-.275,.021,"#888377",1);

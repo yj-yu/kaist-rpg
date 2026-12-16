@@ -212,7 +212,7 @@ module.exports=async({browser,base})=>{
     assert(result.footClearance.individual.max<.0026,result.footClearance);
     assert.equal(result.footClearance.individual.over4mm,0);
     assert(result.mirrors.samples===result.mirrorCount&&result.mirrors.meshMax<.00001,result.mirrors);
-    assert(result.boards>0&&result.printed===8&&result.boardTriangles===260&&result.boardVertices<600,result);
+    assert(result.boards>0&&result.printed===8&&result.boardTriangles===276&&result.boardVertices<600,result);
     assert(result.feet.mean<.001 && result.tires.mean<.001,result);
     assert(result.feet.samples===904 && result.feet.meshMean<.000045 && result.feet.meshMax<.0008,result.feet);
     assert(result.adjusted.every(([sameAnchor,d])=>sameAnchor && d>0 && d<=.240001),result);
