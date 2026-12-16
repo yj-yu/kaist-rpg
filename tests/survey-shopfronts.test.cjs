@@ -1057,3 +1057,23 @@ test('projecting window aprons close back to the wall and meet both ends',()=>{
     }
   }
 });
+
+test("only frosted surfaces emit on the Nongdae and Eoeun shop fixtures",()=>{
+  for(const [id,expected] of [
+    ["99e0ecdc-239d-46f2-9a00-85344c6da5b3",6],[1531059559,1],[484476107,42]
+  ]){
+    const b=city.b.find(b=>b.osm===id),key="osm:"+id;
+    const spec=window.KAIST_REALISM.gungEast[key]||window.KAIST_REALISM.eoeun[key];
+    const noop=()=>{},lights=[],guards=[];
+    spec.detail({...spec,elevation:b.elevation,polygon:b.p,localPoint:(x,z)=>[x,z],
+      width:18,depth:18,groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,
+      box:noop,cylinder:noop,sign:noop,glazing:noop,display:noop,shopGlass:noop,
+      face(points,color,finish){
+        if(finish==="diffuser")lights.push(points);
+        if(color==="#785c39"&&finish==="metal")guards.push(points);
+      }});
+    assert.equal(lights.length,expected);
+    assert(lights.flat().every(([x,y,z])=>Number.isFinite(x+y+z)&&y>2.7&&y<3.3));
+    assert.equal(guards.length,id===484476107?10:0);
+  }
+});

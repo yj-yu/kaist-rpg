@@ -1930,6 +1930,14 @@
         // lettering and open side drive at their recorded locations.
         e.quad(...span(.02,8.08),3.302,3.333,.318,'#b3aaa0','metal');
         e.c.face([P(0,H,.32),P(8.1,H,.32),P(8.1,H,0),P(0,H,0)],'#847d74','metal');
+        // Narrow soffit returns and a weather seal under each fascia
+        // joint. Keep the recorded uninterrupted off-white sign face.
+        for(const [a,b] of [[0,2.16],[2.16,4.32],[4.32,6.48],[6.48,8.1]]){
+          const lip=(u,d,y)=>P(u,y,d);
+          e.c.face([lip(a+.01,.074,H-.006),lip(b-.01,.074,H-.006),
+            lip(b-.01,.298,H-.018),lip(a+.01,.298,H-.018)],'#aea699','metal');
+          e.quad(...span(a+.01,b-.01),H-.018,H,.298,'#685e54','metal');
+        }
         // The folded curtain and dedicated pane replace the lobby window.
         // Seal the recess without a second reflective pane behind the cloth.
         e.quad(...span(5.12,7.38),0,.17,0,'#e2ddd3','stone');
@@ -2046,7 +2054,7 @@
           }
         }
         for(const d of [-.6,-1.47])
-          e.c.face([P(3.1,H-.012,d),P(4.4,H-.012,d),P(4.4,H-.012,d-.09),P(3.1,H-.012,d-.09)],'#fff2cd','paint');
+          e.c.face([P(3.1,H-.012,d),P(4.4,H-.012,d),P(4.4,H-.012,d-.09),P(3.1,H-.012,d-.09)],'#fff2cd','diffuser');
         e.box(U(4.25),.04,-.66,.84,.91,.56,'#584336','paint');
         e.box(U(4.25),.95,-.62,.9,.065,.64,'#c5aa85','paint');
         // Inferred oak battens under the worktop. Leave the base recessed
@@ -2173,10 +2181,16 @@
           e.box(U(u),2.84,.062,.125,.29,.08,'#594634','metal');
           e.box(U(u),3.025,.24,.045,.047,.21,'#645449','metal');
           const rim=(i,r,h)=>P(u+r*Math.cos(i*Math.PI/5),h,.2+r*Math.sin(i*Math.PI/5));
+          // Brass guards share the shade taper. The rim and guards
+          // remain opaque when the frosted centre lights up at night.
+          for(const i of [0,2,4,6,8]){
+            e.c.face([rim(i-.09,.075,2.849),rim(i+.09,.075,2.849),
+              rim(i+.07,.097,2.96),rim(i-.07,.097,2.96)],'#785c39','metal');
+          }
           for(let i=0;i<10;i++){
             e.c.face([rim(i,.107,2.96),rim(i+1,.107,2.96),rim(i+1,.05,3.03),rim(i,.05,3.03)],'#705645','metal');
-            e.c.face([rim(i,.065,2.825),rim(i+1,.065,2.825),rim(i+1,.093,2.96),rim(i,.093,2.96)],'#ffdfb0','paint');
-            e.c.face([rim(i,.065,2.825),rim(i+1,.065,2.825),P(u,2.785,.2)],'#d5b997','paint');
+            e.c.face([rim(i,.065,2.825),rim(i+1,.065,2.825),rim(i+1,.093,2.96),rim(i,.093,2.96)],'#ffdfb0','diffuser');
+            e.c.face([rim(i,.065,2.825),rim(i+1,.065,2.825),P(u,2.785,.2)],'#d5b997','diffuser');
             e.c.face([rim(i,.068,2.819),rim(i+1,.068,2.819),rim(i+1,.073,2.849),rim(i,.073,2.849)],'#785e43','metal');
           }
         }

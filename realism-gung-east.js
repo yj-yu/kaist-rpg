@@ -1784,7 +1784,7 @@
       e.quad(flight-.5,flight+.5,2.34,G,-2.29,'#aba18f','paint');
       block(e,flight,2.33,-2.26,1,.04,.032,'#5d554e','metal');
       block(e,flight,2.8,-2.22,.43,.115,.075,'#6b6356','metal');
-      e.quad(flight-.185,flight+.185,2.82,2.893,-2.217,'#f5e4be','paint');
+      e.quad(flight-.185,flight+.185,2.82,2.893,-2.217,'#f5e4be','diffuser');
       storefront(e,0,V(e,.605),G,{name:'삼천리자전거',paper:'#e8e4eb',ink:'#33323a',fh:1.07,ts:.54,door:'l',
         room:{kind:'bicycle',back:'#bcb9b1',floor:'#88857e',ceil:'#c6c4bf',side:'#a39d94'}});
       for(const f of [.13,.475,.605,.81,.989])block(e,V(e,f),0,.16,.22,G,.22,stone,'stone');
@@ -1855,6 +1855,18 @@
       }
       c.face([e.at(lipL,3.02,.332),e.at(lipR,3.02,.332),
         e.at(lipR,3.02,.255),e.at(lipL,3.02,.255)],'#323733','metal');
+      // The 2026-11-11 elevation has a cool grey-green run over the
+      // garage. Use that shade on the exposed lower fold, keeping the
+      // hand-read academy lettering on its darker panel. Depth inferred.
+      const lowerFold=c.elevation?.fasciaScan?.[1]?.find(([a,b])=>a<=43&&b>=59);
+      e.quad(lipL,lipR,3.068,3.096,.335,lowerFold?.[2]||'#668e86','metal');
+      // Narrow flashings and mitred end caps on the second academy sign.
+      const signL=V(e,.995),signR=V(e,.613);
+      for(const [y,tone] of [[6.35,'#252e30'],[7.432,'#8e9b97']]){
+        e.quad(signL,signR,y,y+.038,.287,tone,'metal');
+        c.face([e.at(signL,y,.27),e.at(signR,y,.27),
+          e.at(signR,y,.287),e.at(signL,y,.287)],'#414746','metal');
+      }
       // Van parked in the garage. Hidden body length and setback inferred.
       const van=V(e,.305);
       // Return the floor into the recessed garage, with contact shade
@@ -2017,6 +2029,15 @@
       const blue='#628bcf',white='#dce4ed';
       band(e,.005,.995,3.65,2.33,'',blue,null,.48,.48);
       band(e,.005,.995,3.6,.06,'','#bdbdbc',null,.51,.52);
+      // The tall sign and narrow copings share the same measured panel
+      // breaks. Estimated backing seams sit behind the raised letters.
+      for(const [a,b] of [[.005,.16],[.16,.665],[.665,.995]]){
+        const l=V(e,b)+.026,r=V(e,a)-.026;
+        e.quad(l,r,3.665,3.708,.493,'#394b66','metal');
+        e.quad(l,r,3.708,3.723,.497,'#99aab9','metal');
+        e.c.face([e.at(l,3.723,.497),e.at(r,3.723,.497),
+          e.at(r,3.723,.48),e.at(l,3.723,.48)],'#8194a9','metal');
+      }
       // Inferred folded aluminium surround, outside all printed lines.
       // Turn the lower edge back to the head of the canvas at the wall.
       const edgeL=V(e,.995),edgeR=V(e,.005);
@@ -2110,6 +2131,16 @@
         block(e,u,2.6,.19,.08,.2,.13,'#585854','metal');
       }
       band(e,.005,.995,3.04,.045,'','#a5988d',null,1.07,.08);
+      // Estimated recessed strip lights between the existing support
+      // arms. Close the boots against the head rather than the canvas.
+      for(const [a,b] of [[.04,.4],[.4,.69],[.69,.96]]){
+        const l=V(e,b)+.16,r=V(e,a)-.16;
+        block(e,(l+r)/2,2.748,.207,r-l,.037,.069,'#535450','metal');
+        const light=(u,d)=>e.at(u,2.742+(d-.207)*.38,d);
+        e.c.face([light(l+.036,.15),light(r-.036,.15),
+          light(r-.036,.207),light(l+.036,.207)],'#eee7d4','diffuser');
+        e.quad(l+.036,r-.036,2.742,2.753,.209,'#e2dccb','diffuser');
+      }
       // Inferred recessed toplights follow the sheet edges. The returns
       // stop at the actual door posts instead of crossing the paired leaves.
       e.quad(V(e,.69),V(e,.035),0,2.79,.012,'#3a4347','metal');
