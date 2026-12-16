@@ -458,6 +458,28 @@
       const crown=primary?69+17*r*r:109+28*((left+(right-left)*t-355)/87)**2;
       return {u,x:left+(right-left)*t,crown,lip:crown+(primary?21:10)};
     };
+    // Trace the entrance lights separately from the classroom donors.
+    // Column centres and transoms are in the same 800-wide photo frame
+    // as the arch. Depth is inferred. Stop above its highest segment.
+    if(detail){
+      const u=px=>mid-span+2*span*(px-left)/(right-left);
+      const mullions=primary?[324,335,346,376,387,398]:
+        [331,345,359,373,387,401,415,422];
+      const rails=primary?[26,37,45,53,64]:[34,47,68,77,91,104];
+      const head=primary?16:13,foot=primary?68:108;
+      if(primary)
+        panel(u(357),u(364),y(foot),y(head),.925,[357,head,364,foot],.78);
+      for(const x of mullions){
+        const start=!primary && x===422?26:head;
+        panel(u(x)-.035,u(x)+.035,y(foot),y(start),.855,[x-.5,start,x+.5,foot],.78);
+      }
+      for(const row of rails){
+        // Break at the elementary school's brick pier. Leave the lower
+        // crossbars behind the vertical caps, with closed top and bottom.
+        for(const [l,r] of primary?[[312,357],[364,409]]:[[331,415]])
+          panel(u(l),u(r),y(row)-.033,y(row)+.033,.828,[l,row-.5,r,row+.5],.78,true);
+      }
+    }
     const trim=primary?[301,132,303,151]:[290,25,292,44];
     const front=2.35;
     for(let i=0;i<20;i++){

@@ -1275,6 +1275,17 @@ test('school glazing stays behind the original wall with both reveals and a proj
     const count=primary?22:26,panels=[],faces=[];
     env.window.school({width:count*4,height:14.4,detail:true,at:(...p)=>p,grade:()=>0,
       panel:(...args)=>panels.push(args),quad:(p,uv)=>faces.push({p,uv})},primary);
+    const entrance=panels.filter(p=>p[4]===.855);
+    assert.equal(entrance.length,primary?6:8);
+    const bars=panels.filter(p=>p[4]===.828);
+    assert.equal(bars.length,primary?10:6);
+    for(const [l,r,lo,hi,d,[x,,z],back] of [...entrance,...bars]){
+      const [left,right]=primary?[303,417]:[305,442];
+      assert(Math.abs((l+r)/2-(count*2+4.8*((x+z-2*left)/(right-left)-1)))<1e-8);
+      assert.equal(back,.78);
+      assert(lo>14.58*(primary?89/148:70/178) && hi<14.58 && hi>lo);
+      if(primary)assert(z<=357||x>=364);
+    }
     const eaves=faces.filter(({p})=>p.every(v=>v[2]===3.85));
     assert.equal(eaves.length,count-8);
     const posts=panels.filter(p=>p[4]===3.76);
