@@ -158,6 +158,19 @@
         620:[[625.5,637.5,651.0,664.1,676.0],[627.1,638.5,652.1,665.6,677.6],[628.1,640.1,653.6,666.7,679.2]],
         715:[[718.8,730.2,743.8,756.2,768.2],[720.3,731.8,744.8,757.8,769.8],[721.9,733.3,746.9,759.9,771.4]],
       };
+      // Re-scan the short lights below each rail in the original image.
+      // Average rows [82,87) + 60*row at reference width 800. Within
+      // ±4 native pixels keep peaks >14 above both neighbours at ±5.
+      // Null leaves only the photographed glass below the transom.
+      const lowerStiles={
+        12:[[22.1,33.6,null,60.2,71.6],[21.1,32.6,null,59.1,70.6],[20.1,31.5,null,58.1,70.1],[19.5,31.0,null,57.6,69.5]],
+        106:[[115.4,126.8,null,153.4,165.4],[114.8,125.8,null,152.9,164.8],[113.3,125.3,null,152.3,164.3],[113.8,125.3,null,152.3,164.3]],
+        201:[[209.1,221.1,null,248.2,260.2],[208.6,220.6,null,248.2,260.2],[208.6,220.6,null,248.2,260.7]],
+        431:[[null,448.7,null,475.8,487.8],[437.2,449.2,null,476.3,488.8],[438.8,449.7,null,476.8,489.3]],
+        525:[[null,543.5,555.5,570.6,582.6],[532.6,544.5,556.5,571.6,583.6],[533.6,545.1,557.6,572.1,584.6]],
+        620:[[null,637.2,649.2,664.3,675.8],[626.8,638.8,650.3,665.4,677.3],[628.9,639.8,651.8,666.9,678.4]],
+        715:[[719.0,730.5,742.4,756.5,768.0],[720.6,732.0,743.5,758.1,769.5],[722.1,733.6,745.1,759.6,771.6]],
+      };
       // Split the original sheet in place, preserving its one-unit
       // texture margin. No coplanar glazing over a second brick backing.
       // Read the clear part of each stair light between the deep fins.
@@ -205,10 +218,15 @@
           const sill=24*(353-bottom)/353,bar=24*(353-rail)/353;
           panel(x(l),x(r),sill-.067,sill+.045,.235,[l,bottom-1,r,bottom+1],.12);
           panel(x(l),x(r),bar-.035,bar+.035,.171,[l,rail-1,r,rail+1],.12);
-          // Estimated metal thickness. One face behind the projecting
-          // rail, with no overlap at the head or the sill.
-          for(const u of stiles[l][row])
-            panel(x(u)-.034,x(u)+.034,sill+.045,y-.063,.158,[u-.42,v+.927,u+.42,bottom-.662]);
+          // Preserve the one-unit margin of the underlying pane at
+          // both ends. The two tracks stop against the horizontal rail.
+          function upright(px,lo,hi){
+            const u=x((px-1)*800/798);
+            panel(u-.034,u+.034,lo,hi,.158,
+              [px-.42,353-hi*353/24,px+.42,353-lo*353/24]);
+          }
+          for(const px of stiles[l][row])upright(px,bar+.035,y-.063);
+          for(const px of lowerStiles[l][row])if(px!=null)upright(px,sill+.045,bar-.035);
         }
       }
     }
@@ -291,6 +309,11 @@
     // initial scan by brightness above the median of the darkest three.
     const rails=primary?[21.51,22.36,22.43,22.08]:[31.72,31.76,31.72,31.53];
     const alternate=primary?{1:22.37,3:22.28}:{1:31.49,3:31.32};
+    // Bright edge in the final eight native rows before the donor
+    // sill through three rows beyond it, averaged across each opening.
+    // The alternate course has a different crop and edge position.
+    const sillRows=primary?[37.30,38.09,38.48,38.09]:[47.85,47.85,47.85,47.85];
+    const alternateSills=primary?{1:38.37,3:38.37}:{1:46.04,3:47.21};
     const storey=h/4;
     for(let i=0;i<bays;i++){
       const a=i*unit,b=a+unit;
@@ -320,7 +343,8 @@
         for(const [level,py,depth] of [[head,t,front],[sill,s-1,.293]])
           quad([at(left,level,recess),at(right,level,recess),at(right,level,depth),at(left,level,depth)],
             [l,py+offset,r,py+1+offset]);
-        panel(left,right,sill-.054,sill,.293,[l,s+offset,r,s+offset+1]);
+        const ledge=detail?(offset?alternateSills[k]:sillRows[k])+offset:s+offset+.5;
+        panel(left,right,sill-.054,sill,.293,[l,ledge-.5,r,ledge+.5]);
         if(detail){
           // Keep the horizontal sash registered with the selected photo
           // fragment, including its alternate row. Only its depth is inferred.

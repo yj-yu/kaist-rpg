@@ -1169,7 +1169,7 @@ test('N12 lintels follow each photographed row without crossing the entry or ann
     const heads=panels.filter(p=>p[4]===.305);
     assert.equal(heads.length,detail?23:0);
     const stiles=panels.filter(p=>p[4]===.158);
-    assert.equal(stiles.length,heads.length*5);
+    assert.equal(stiles.length,heads.length*5+(detail?98:0));
     const stairs=panels.filter(p=>p[4]===.166);
     assert.equal(stairs.length,detail?9:0);
     assert.equal(panels.filter(p=>p[4]===.188).length,detail?21:0);
@@ -1181,10 +1181,15 @@ test('N12 lintels follow each photographed row without crossing the entry or ann
     for(const [l,r,b,,,src] of heads){
       const bars=stiles.filter(p=>p[0]>l && p[1]<r && p[3]===b);
       assert.equal(bars.length,5);
-      for(const [a,z,lo,hi,,uv] of bars){
-        assert(Math.abs((a+z)*5-(uv[0]+uv[2])/2)<1e-6);
+      const rail=panels.find(p=>p[4]===.171&&p[0]===l&&p[1]===r&&p[3]<b&&p[3]>b-2);
+      const short=stiles.filter(p=>p[0]>l && p[1]<r && p[3]===rail[2]);
+      assert(short.length>=3 && short.length<=5);
+      assert(bars.every(p=>p[2]===rail[3]));
+      for(const [a,z,lo,hi,,uv] of [...bars,...short]){
+        assert(Math.abs(1+(a+z)*798/160-(uv[0]+uv[2])/2)<1e-6);
         assert(hi>lo && uv[1]>src[1] && uv[3]>uv[1]);
-        assert(panels.some(p=>p[4]===.235 && p[0]===l && p[3]===lo));
+        assert(Math.abs(353-lo*353/24-uv[3])<1e-6);
+        if(hi===rail[2])assert(panels.some(p=>p[4]===.235 && p[0]===l && p[3]===lo));
       }
     }
     const caps=panels.filter(p=>p[4]===.155);
@@ -1293,6 +1298,11 @@ test('school glazing stays behind the original wall with both reveals and a proj
     const upper=panels.filter(p=>p[4]===glass[0][4]+.029);
     assert.equal(upper.length,stiles.length);
     for(const [l,r,sill,head,d,uv] of glass){
+      const ledge=panels.find(p=>p[0]===l&&p[1]===r&&p[3]===sill&&p[4]===.293);
+      const peak=(ledge[5][1]+ledge[5][3])/2;
+      assert(Math.abs(peak-uv[3])<2);
+      if(uv[0]===47)assert.equal(peak,37.3);
+      if(uv[0]===503&&uv[3]===91)assert(Math.abs(peak-90.04)<1e-9);
       const bars=upper.filter(([a,b,,,depth])=>a>l && b<r && depth>d)
         .filter(p=>p[3]===head);
       assert.equal(bars.length,l>=count*2-4 && r<=count*2+4?0:3);
