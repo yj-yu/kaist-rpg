@@ -1335,3 +1335,34 @@ test('school glazing stays behind the original wall with both reveals and a proj
     }
   }
 });
+
+test('office wing stiles sample the sloped sheet separately on each side of the rail',()=>{
+  for(const detail of [true,false]){
+    const {panels}=photoWall('wing',12,detail);
+    for(const [,,bottom,top] of panels.filter(p=>p[4]===.035)){
+      const rail=panels.find(p=>p[4]===.124 && p[2]>bottom && p[3]<top);
+      const bars=panels.filter(p=>p[4]===.093 && p[2]>bottom && p[3]<=top);
+      assert.equal(bars.filter(p=>p[2]===rail[3]).length,10);
+      assert.equal(bars.filter(p=>p[3]===rail[2]).length,8);
+      for(const [a,b,lo,hi,,uv] of bars){
+        assert(Math.abs((a+b)/2-1.5-9*(uv[0]+1-3)/377)<1e-8);
+        for(const [u,v,y] of [[0,1,hi],[0,3,lo],[2,4,hi],[2,5,lo]])
+          assert(Math.abs(uv[v]-402+8*(uv[u]-3)/377-34*(top-y)/(top-bottom))<1e-8);
+      }
+    }
+  }
+});
+
+test('Daehak overlapping sash has two measured head heights and a shared sill line',()=>{
+  const {panels}=photoWall('daehak',24.12,true);
+  const bars=panels.filter(p=>p[4]===.143);
+  assert.equal(bars.length,36);
+  for(const [a,b,lo,hi,,uv] of bars){
+    assert(uv[2]===43||uv[0]===51);
+    assert(Math.abs((b-a)/4.3416-(uv[2]-uv[0])/183.456)<1e-8);
+    if(uv[1]!==119){
+      assert.equal(uv[1],uv[2]===43?59:62);
+      assert(Math.abs(hi-lo-3.2*3/151.9)<1e-8);
+    }
+  }
+});

@@ -102,10 +102,19 @@
       const rail=bottom+1.8*6/34;
       pane(1.5,w-1.5,bottom,top,.035,[3,402,380,436,394,428]);
       const x=px=>1.5+(w-3)*(px-3)/377;
-      for(const px of [29,65,99,137,173,211,248,283,317,354]){
-        const v=402-8*(px-3)/377;
-        panel(x(px)-.033,x(px)+.033,bottom+.09,top,.093,[px-1,v,px+1,v+32.3],.035);
+      // Dark column centres in the levelled 800 px sheet. Measure the
+      // long and short lights independently (rows 3..23 and 30..33
+      // relative to the sloping head). The first two lower profiles
+      // are ambiguous, so retain the photograph alone there.
+      const upper=[28,63,99,134,170,205,241,277,313,349];
+      const lower=[101,135,169,208,242,277,316,350];
+      function upright(px,lo,hi){
+        const row=(u,y)=>402-8*(u-3)/377+34*(top-y)/1.8;
+        panel(x(px)-.033,x(px)+.033,lo,hi,.093,
+          [px-1,row(px-1,hi),px+1,row(px-1,lo),row(px+1,hi),row(px+1,lo)],.035);
       }
+      for(const px of upper)upright(px,rail+.05,top);
+      for(const px of lower)upright(px,bottom+.09,rail-.05);
       panel(1.5,w-1.5,rail-.05,rail+.05,.124,[3,429,380,431,421,423],.035);
       panel(1.5,w-1.5,bottom,bottom+.09,.142,[3,434,380,436,426,428],.035);
     }
@@ -518,8 +527,18 @@
         panel(a,end,y+2.183,y+2.244,stone+.054,[14,56,160,60],.105);
         // Aluminium meeting stile at x=47. Keep the lower privacy
         // sheet at the last bay in front of this frame.
-        const stile=a+(b-a)*(47-12.584)/183.456;
-        panel(stile-.036,stile+.036,sill+.018,y+2.183,.15,[45,62,49,121],.105);
+        const u=px=>a+(b-a)*(px-12.584)/183.456;
+        const v=px=>y+3.2*(162.72-px)/151.9;
+        if(detail){
+          // The shadow at column 43 and bright bead at 50 belong to
+          // the same overlap. The right sash head is three rows lower.
+          // Keep each horizontal strip on its own side of the overlap.
+          panel(u(43),u(51),sill+.018,y+2.183,.15,[43,59,51,124],.105,true);
+          for(const [l,r,t] of [[12.584,43,59],[51,155,62]]){
+            panel(u(l),u(r),v(t+3),v(t),.143,[l,t,r,t+3],.105,true);
+            panel(u(l),u(r),sill+.018,v(119),.143,[l,119,r,124],.105,true);
+          }
+        }else panel(u(47)-.036,u(47)+.036,sill+.018,y+2.183,.15,[45,62,49,121],.105);
         if(f===0 && j===2)panel(a+.98,b-1.06,y+.82,y+2.09,.162,tile(6));
       }
       const unit=(w-split)/3;
