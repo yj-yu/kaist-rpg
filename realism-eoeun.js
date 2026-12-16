@@ -1938,6 +1938,12 @@
             lip(b-.01,.298,H-.018),lip(a+.01,.298,H-.018)],'#aea699','metal');
           e.quad(...span(a+.01,b-.01),H-.018,H,.298,'#685e54','metal');
         }
+        // Fold the lower fascia lip down to the recessed soffit.
+        // The rear of the lip sits 20 mm behind the drip edge.
+        for(const [a,b] of [[0,2.16],[2.16,4.32],[4.32,6.48],[6.48,8.1]]){
+          e.c.face([P(a+.01,H-.018,.298),P(b-.01,H-.018,.298),
+            P(b-.01,H,.32),P(a+.01,H,.32)],'#746c62','metal');
+        }
         // The folded curtain and dedicated pane replace the lobby window.
         // Seal the recess without a second reflective pane behind the cloth.
         e.quad(...span(5.12,7.38),0,.17,0,'#e2ddd3','stone');
@@ -2474,6 +2480,20 @@
         // Paired frames and dark lower door with circular decals.
         e.quad(...span(3.03,4.85),.06,2.48,.16,'#252326','paint');
         for(const x of [3.05,3.94,4.83])e.box(U(x),.06,.19,.04,2.42,.06,'#948b83','metal');
+        // Keep the recorded paired dark leaves and circular decals.
+        // Estimate the inset glass, threshold, head and two metal pulls.
+        // Leave the centre post exposed between the reflective surfaces.
+        for(const [a,b,u] of [[3.07,3.92,3.82],[3.96,4.81,4.06]]){
+          e.c.shopGlass?.([e.at(U(a),.17,.175),e.at(U(b),.17,.175),
+            e.at(U(b),2.38,.175),e.at(U(a),2.38,.175)]);
+          e.box(U((a+b)/2),.06,.194,b-a,.11,.036,'#66615c','metal');
+          e.quad(...span(a,b),.147,.17,.197,'#bfbab0','metal');
+          e.box(U((a+b)/2),2.38,.194,b-a,.10,.036,'#58524c','metal');
+          for(const y of [.85,1.37])
+            e.box(U(u),y,.263,.045,.044,.094,'#706158','metal');
+          e.box(U(u),.795,.287,.037,.68,.034,'#aa9480','metal');
+          e.quad(...span(u-.012,u-.004),.813,1.46,.29,'#e2d5bc','metal');
+        }
         for(const x of [3.43,4.4])for(const y of [.62,1.84])
           e.sign('○',U(x),y,.35,.35,{paper:null,ink:'#e2e1dd'},.203);
         for(const y of [2.19,2.28])e.box(U(6.76),y,.755,3.57,.028,.03,'#d2beba','metal');

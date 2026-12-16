@@ -490,6 +490,27 @@ test("Nongdae 10 closes the gap above its shop sign and sheds water past its fac
   assert(width([cap[0],cap[3]])>.32);
 });
 
+test("Eoeun 23 keeps the two dark door panes between stiles with pulls in front",()=>{
+  const b=city.b.find(b=>b.osm===476615327),spec=window.KAIST_REALISM.eoeun["osm:"+b.osm];
+  const e=window.KaistDistrictKit.edges({polygon:b.p}).find(e=>e.index===3);
+  const project=([x,y,z])=>{
+    const dx=x-b.p[0][0],dz=z-b.p[0][1];
+    return [-dx*e.dir[0]-dz*e.dir[1],y,dx*e.n[0]+dz*e.n[1]];
+  };
+  const noop=()=>{},panes=[],highlights=[];
+  spec.detail({...spec,elevation:b.elevation,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
+    groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
+    sign:noop,glazing:noop,display:noop,shopGlass:points=>panes.push(points.map(project)),
+    face(points,tint){if(tint==='#e2d5bc')highlights.push(points.map(project));}});
+  const doors=panes.filter(p=>p.every(v=>Math.abs(v[2]-.175)<1e-7));
+  assert.equal(doors.length,2);
+  assert.equal(highlights.length,2);
+  doors.forEach(([a,b,c],i)=>{
+    assert(Math.abs(a[0]-[3.07,3.96][i])<1e-7 && Math.abs(b[0]-[3.92,4.81][i])<1e-7);
+    assert(highlights[i].every(([u,h,d])=>u>a[0]&&u<b[0]&&h>a[1]&&h<c[1]&&d>a[2]));
+  });
+});
+
 test("The print-shop shade stays above the door and the bicycle sits in the display",()=>{
   function inspect(id){
     const b=city.b.find(b=>b.osm===id),spec=window.KAIST_REALISM.gungEast["osm:"+id];
@@ -580,6 +601,7 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
     const [a,b,c,d]=cable[i-1].points,[e,,,h]=cable[i].points;
     assert(b.every((v,k)=>Math.abs(v+c[k]-e[k]-h[k])<1e-7));
   }
+  assert.equal(bike.faces.filter(f=>f.tint==='#c8bdb4').length,2);
   const windows=bike.faces.filter(f=>['#34445b','#323c49','#425267','#364558','#252a35'].includes(f.tint));
   assert.equal(windows.length,6);
   assert(windows.every(f=>f.finish==='shelteredGlass'));

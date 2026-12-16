@@ -2016,6 +2016,12 @@
         const x=blade+side*.303;
         e.quad(x-.012,x+.012,3.8,7.01,.835,'#786f6a','metal');
       }
+      // End folds on the projecting blade. Stop short of the
+      // lettering and bring each lip back to the painted side strips.
+      for(const h of [3.8,6.974]){
+        e.quad(blade-.291,blade+.291,h,h+.036,.835,'#776d6a','metal');
+        e.quad(blade-.291,blade+.291,h+.022,h+.036,.839,'#c8bdb4','metal');
+      }
       vtext(e,'삼천리자전거',V(e,.97),3.8,7.01,.63,'#44383b','#f0dfdc',.83,.16);
     }
   };
@@ -2188,8 +2194,9 @@
           e.at(r,.796,.09),e.at(l,.796,.09)],'#babdb6','metal');
       }
       for(const [y,words] of [[1.96,'제안서 제작'],[1.49,'보고서'],[1.02,'논문 인쇄']]){
-        band(e,.048,.129,y,.32,words,null,'#26395f',.15);
-        band(e,.58,.68,y,.31,words,null,'#26395f',.15);
+        // band adds 12 mm. Keep the ink behind the glazing at .156.
+        band(e,.048,.129,y,.32,words,null,'#26395f',.13);
+        band(e,.58,.68,y,.31,words,null,'#26395f',.13);
       }
       // Reflections lie over the print, inside the existing edge trims.
       // The thin seal and stand-off from the sheets are inferred.
@@ -2202,7 +2209,7 @@
       }
       // Print services and two copier diagrams on the window sheets.
       for(const [y,words] of [[2.19,'칼라복사 출력'],[1.87,'학회포스터 인쇄'],[1.55,'CAD 출력'],[1.23,'대형 인쇄']])
-        band(e,.133,.224,y,.25,words,null,'#233047',.15,.04,.94);
+        band(e,.133,.224,y,.25,words,null,'#233047',.13,.04,.94);
       // Flat ink needs one quad per mark instead of five faces per box.
       for(const u of [.276,.363]){
         const ink=(l,r,y,h,col)=>e.quad(V(e,u+r),V(e,u-l),y,y+h,.135,col,'paint');
