@@ -20,6 +20,14 @@
       [null,217,304.4,392.6,480.7,570.4],
       [null,217,304.4,392.6,481.5,570.4]
     ];
+    // Minima within three columns of each stone return. Sample the
+    // large lower lights at rows 126..151, 191..216 and 256..281.
+    // Reject a contrast under 20 against the adjacent six glass columns.
+    const seals=[
+      [[98,165],[184,251],[271,339],[359,null],[446,515],[535,604],[624,694]],
+      [null,[184,251],[270,338],[358,427],[446,515],[535,605]],
+      [null,[183,250],[270,null],[358,null],[446,515],[535,605]]
+    ];
     // Dark dividers inside the short fanlights. At width 800, search
     // ±5 around each quarter for the darkest column between the rails.
     // Skip contrasts below 7 grey levels against either adjacent strip.
@@ -65,6 +73,14 @@
               y+3.75*(1-upper/65)-.038,-.138,
               [px-.5,top+upper+1,px+.5,top+lower-1],-.18);
           }
+          const end=y+3.75*(1-lower/65)-.038;
+          // Jamb seals stop under the lower rail, leaving the stone and
+          // the transom uncovered. Their physical width is estimated.
+          seals[row][donor].forEach((px,side)=>{
+            if(px==null)return;
+            const start=side?x(b)-.044:x(a);
+            panel(start,start+.044,y,end,-.139,[px,top+lower+1,px+1,top+65],-.18,true);
+          });
           const cap=y+3.748;
           panel(x(a),x(b),cap-.082,cap,-.098,[u+1,top,v-1,top+2],-.18,true);
         }
@@ -614,14 +630,23 @@
     for(const [a,b] of [[.57,.67],[.83,.895]]){
       const l=a*w,r=b*w,mid=l+(r-l)*.377;
       pane(l,mid-.035,.28,2.64,.012,[603,2,665,198]);
-      pane(mid+.035,r,.28,2.64,.012,[699,2,797,198]);
+      // In the clear right strip, the upper gasket trough is at 782,
+      // the lower one at 783. Bright frame starts at 789 and continues
+      // to 795. Keep its reflection out of the glazing layer.
+      const edge=detail?mid+.035+(r-mid-.035)*(782.5-699)/98:r;
+      pane(mid+.035,edge,.28,2.64,.012,[699,2,detail?782.5:797,198]);
+      if(detail){
+        const bead=mid+.035+(r-mid-.035)*90/98;
+        panel(edge,bead,.28,2.64,.054,[782.5,2,789,198],.012,true);
+        panel(bead,r,.28,2.64,.094,[789,2,797,198],.012,true);
+      }
       panel(mid-.035,mid+.035,.28,2.64,.103,[783,3,788,190],.012);
       panel(l,r,.246,.31,.124,[701,190,778,196],.012);
       // Both unobstructed strips have their dark line at row 139.
       // Return each half to the glass without passing through the stile.
       const rail=2.64-(2.64-.28)*(139-2)/196;
       panel(l,mid-.035,rail-.026,rail+.026,.086,[603,137,665,141],.012,true);
-      panel(mid+.035,r,rail-.026,rail+.026,.086,[699,137,797,141],.012,true);
+      panel(mid+.035,edge,rail-.026,rail+.026,.086,[699,137,797,141],.012,true);
     }
   }
   const specs=[

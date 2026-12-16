@@ -1366,3 +1366,21 @@ test('Daehak overlapping sash has two measured head heights and a shared sill li
     }
   }
 });
+
+test('photographed jambs stay outside the Daehak glass and below the office transoms',()=>{
+  const doors=photoWall('daehak',24.12,true).panels;
+  const beads=doors.filter(p=>p[4]===.054);
+  assert.equal(beads.length,2);
+  for(const [a,b] of beads){
+    assert(doors.some(p=>p[4]===.012&&p[1]===a&&p[5][2]===782.5));
+    assert(doors.some(p=>p[4]===.094&&p[0]===b&&p[5][0]===789));
+  }
+  const panels=photoWall('office',46.92,true).panels;
+  const seals=panels.filter(p=>p[4]===-.139);
+  assert.equal(seals.length,74);
+  for(const [l,r,y,end,,uv] of seals){
+    assert(panels.some(p=>p[4]===-.104 && (p[0]===l||Math.abs(p[1]-r)<1e-8)
+      &&Math.abs(p[2]-end)<1e-8));
+    assert(uv[2]-uv[0]===1&&y<end);
+  }
+});
