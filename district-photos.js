@@ -57,6 +57,10 @@
     // trimming five columns from each side. These are shadowed slots
     // under the stone crown. The 55 mm setback is estimated.
     const heads=[76,77,77,77,78,78,78];
+    // Lower sash shadow on the office sheet. Sample the last ten rows
+    // of each crop, excluding four columns at both ends. Skip weak
+    // contrasts (<35 grey levels) and the occluded outer donors.
+    const feet=[[62,63,64,64],[null,63,64,64],[null,62,63,64]];
     const level=row=>26.9+(94-row)*1.025/18;
     const pier=(l,r)=>{
       if(detail)panel(x(l),x(r),26.9,level(74),.105,[l+1,74,r-1,94]);
@@ -113,6 +117,14 @@
             quad([at(inner,y,-.18),at(inner,y,-.139),at(inner,end,-.139),
               at(inner,end,-.18)],[px,top+lower+1,px+1,top+65]);
           });
+          const foot=feet[row][donor];
+          if(foot!=null){
+            // Keep the bottom of the last floor clear of the stone sill.
+            // The 90 mm projection is estimated, as on the head above.
+            const base=y+(f===5?.012:0);
+            panel(x(a),x(b),base,y+3.75*(65-foot)/65,-.09,
+              [u+1,top+foot,v-1,top+65],-.18,true);
+          }
           const cap=y+3.748;
           panel(x(a),x(b),cap-.082,cap,-.098,[u+1,top,v-1,top+2],-.18,true);
         }
@@ -628,7 +640,23 @@
           const head=y+3.2*(s-59)/(s-t);
           // The joint above the cafe drops from row 43 to 46.
           stoneCourses(at,quad,a,b,head,y+3.2,stone,[l,t,r,59],[[43,46]]);
-          panel(a,b,y,sill,stone,[l,125,r,s]);
+          // Two vertical stone joints under the cafe window. Both
+          // troughs recur above the glass within two reference pixels.
+          // Keep the 6 mm grooves in the stone and out of the sill.
+          const edge=(px,d)=>[at(a+(b-a)*(px-l)/(r-l),y,d),
+            at(a+(b-a)*(px-l)/(r-l),sill,d)];
+          let start=l,prev=edge(l,stone);
+          const course=(px,d)=>{
+            const next=edge(px,d);
+            quad([prev[0],next[0],next[1],prev[1]],[start,125,px,s]);
+            start=px;prev=next;
+          };
+          for(const px of [116,164]){
+            course(px-.7,stone);
+            course(px,stone-.006);
+            course(px+.7,stone);
+          }
+          course(r,stone);
           panel(end,b,sill,head,stone,[161,59,r,125]);
           pane(a,end,sill,head,.105,[l,59,161,125]);
           // The dark gasket at x=155 is followed by a bright upright

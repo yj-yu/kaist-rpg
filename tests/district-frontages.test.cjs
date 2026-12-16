@@ -1080,6 +1080,15 @@ test('Daehak keeps all nine openings registered with their stone cutouts and pro
   const joints=faces.filter(({p,uv})=>Math.abs(uv[3]-uv[1]-.85)<1e-8 &&
     Math.abs(p[2][2]-p[0][2]-.008)<1e-8 && p[2][1]>p[0][1]);
   assert.equal(joints.length,51);
+  const grooves=faces.filter(({uv,p})=>uv[1]===125 && [116,164].includes(uv[2])
+    && Math.abs(p[0][2]-p[1][2]-.006)<1e-8);
+  assert.equal(grooves.length,18);
+  for(const cut of grooves){
+    const next=faces[faces.indexOf(cut)+1];
+    assert.deepEqual([cut.p[1],cut.p[2]],[next.p[0],next.p[3]]);
+    assert.equal(next.uv[0],cut.uv[2]);
+    assert.equal(next.p[1][2],.18);
+  }
   const strips=faces.filter(({uv})=>uv[0]===274 && uv[1]===65 && uv[3]===128);
   assert.equal(strips.length,3);
   for(const {p} of strips)assert(Math.abs(p[1][2]-p[0][2]-.014)<1e-8);
@@ -1175,6 +1184,14 @@ test('office transoms follow both edges of each donor band, including substitute
       const [l,r,,,,uv]=pane;
       assert(Math.abs(((a+b)/2-l)/(r-l)-(src[0]+.5-uv[0])/(uv[2]-uv[0]))<1e-7);
     }
+    const feet=panels.filter(p=>p[4]===-.09);
+    assert.equal(feet.length,detail?27:0);
+    for(const [l,r,y,top,,src,back,open] of feet){
+      const pane=panes.find(p=>p[0]===l&&p[1]===r&&y>=p[2]&&top<p[3]);
+      assert(pane && open && back===-.18 && y<top && src[2]<446);
+      assert.equal(src[3],pane[5][3]);
+      assert(Math.abs((top-pane[2])/3.75-(src[3]-src[1])/65)<1e-8);
+    }
     const caps=panels.filter(p=>p[4]===-.098);
     assert.equal(caps.length,detail?42:0);
     for(const [l,r,y,head,,uv] of panes){
@@ -1184,7 +1201,7 @@ test('office transoms follow both edges of each donor band, including substitute
       const [a,b,,,,src]=joints[0];
       assert(Math.abs(((a+b)/2-l)/(r-l)-(src[0]+1-uv[0])/(uv[2]-uv[0]))<1e-7);
       if(uv[0]===359 && uv[1]===94)assert.equal(src[0]+1,393.3);
-      const rails=panels.filter(p=>p[0]===l && p[1]===r && p[4]>-.13 && p[4]<0 && !caps.includes(p) && p[2]>y && p[3]<head);
+      const rails=panels.filter(p=>p[0]===l && p[1]===r && p[4]>-.13 && p[4]<0 && !caps.includes(p) && !feet.includes(p) && p[2]>y && p[3]<head);
       assert.equal(rails.length,detail?2:1);
       for(const [,,bottom,top,front,src,back,openEnds] of rails){
         assert(openEnds && front<0 && back===-.18 && back<front);
