@@ -60,8 +60,39 @@ window.KRPG.onBuilt(K => {
     }
     return seat;
   }
-  for(const table of tables){
+  // A level top needs all four feet on the same side of a step.
+  // Move the estimated group as a whole, before fitting individual seats.
+  function fitTable(table){
     P.seatOnWalk(K,table,.34,.34);
+    if(!K.walkHeightAt)return;
+    function stable(item){
+      const rot=new T.Euler(item.tilt,item.yaw,item.roll,"YXZ");
+      for(const x of [-.34,.34])for(const z of [-.34,.34]){
+        const foot=new T.Vector3(x,0,z).applyEuler(rot);
+        if(Math.abs(item.y+foot.y-K.walkHeightAt(item.x+foot.x,item.z+foot.z))>.004)return false;
+      }
+      return true;
+    }
+    if(stable(table))return;
+    for(let step=1;step<=6;step++)for(let i=0;i<12;i++){
+      const a=table.yaw+i*Math.PI/6;
+      const x=table.x+.04*step*Math.cos(a),z=table.z-.04*step*Math.sin(a);
+      if(!ok(x,z)||boards.some(b=>Math.hypot(x-b.x,z-b.z)<1.28)||
+         bikes.some(b=>Math.hypot(x-b.x,z-b.z)<1.9)||
+         tables.some(t=>t!==table&&Math.hypot(x-t.x,z-t.z)<2.1))continue;
+      const next={x,z,yaw:table.yaw};
+      P.seatOnWalk(K,next,.34,.34);
+      if(!stable(next)||Math.hypot(next.tilt,next.roll)>.08)continue;
+      const clear=[0,1,2,3].every(j=>{
+        const angle=table.yaw+j*Math.PI/2;
+        const cx=x+.75*Math.cos(angle),cz=z-.75*Math.sin(angle);
+        return [-.2,.2].every(dx=>[-.2,.2].every(dz=>ok(cx+dx,cz+dz)));
+      });
+      if(clear){Object.assign(table,next);return;}
+    }
+  }
+  for(const table of tables){
+    fitTable(table);
     const {x,z,yaw}=table,c=Math.cos(yaw),s=Math.sin(yaw);
     for(const [u,v,color] of [[0,-.75,"#d8343c"],[0,.75,"#2f6fc0"],[-.75,0,"#d8343c"],[.75,0,"#2f6fc0"]]){
       const seat={x:x+c*u+s*v,z:z-s*u+c*v,y:table.y,yaw,color};
@@ -192,9 +223,42 @@ window.KRPG.onBuilt(K => {
   if(nt){
     const seats=P.near(K,stoolGeo,stools,{name:"district-street-stools",range:120,lowRange:70,
       material:low?null:P.surfaceTintMaterial(T)});
+    // One soft patch per fitted frame. Use the same plane as its feet,
+    // even when neighbouring seats stand at different sidewalk heights.
+    let shade;
+    if(K.tier==="high"){
+      const patch=({x,y,z,yaw,tilt,roll},scale)=>({x,y:y+.006,z,yaw,tilt,roll,scale});
+      const material=new T.ShaderMaterial({
+        transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,
+        vertexShader:`
+          varying vec2 local;
+          varying float reach,leg;
+          void main(){
+            float span=length(instanceMatrix[0].xyz);
+            leg=mix(.124,.34,step(.8,span));
+            local=position.xz*span;
+            vec4 v=modelViewMatrix*instanceMatrix*vec4(position,1.);
+            reach=1.-smoothstep(16.,30.,length(v.xyz));
+            gl_Position=projectionMatrix*v;
+          }`,
+        fragmentShader:`
+          varying vec2 local;
+          varying float reach,leg;
+          void main(){
+            vec2 q=abs(local)-leg;
+            float spot=1.-smoothstep(.018,.085,length(q));
+            float body=1.-smoothstep(.28,1.55,length(local)/leg);
+            gl_FragColor=vec4(0.,0.,0.,reach*(.38*spot+.31*body*body));
+          }`
+      });
+      shade=P.near(K,new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),
+        tables.map(i=>patch(i,1.12)).concat(stools.map(i=>patch(i,.5))),
+        {name:"district-table-contacts",range:40,material,shadow:false});
+    }
     function updateStreetTables(){
       const h=K.clock?K.clock.hour:12;
       nt.mesh.visible=seats.mesh.visible=h>=18 || h<1;
+      if(shade)shade.mesh.visible=nt.mesh.visible;
     }
     updateStreetTables();
     K.onFrame(updateStreetTables);

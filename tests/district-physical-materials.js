@@ -47,6 +47,22 @@ module.exports=async({browser,base})=>{
         if(!g.boundingBox)g.computeBoundingBox();
         surfaces.push({g,apron,entry});
       });
+      // Restore all cells before probing covers outside the player's view.
+      const view=new k.T.OrthographicCamera(-5000,5000,5000,-5000,.1,10000);
+      view.position.set(0,4000,0);view.up.set(0,0,-1);view.lookAt(0,0,0);
+      view.updateMatrixWorld();
+      k.scene.onBeforeRender(k.renderer,k.scene,view);
+      const matrix=new k.T.Matrix4();
+      for(const name of ["grates","manholes"]){
+        const mesh=k.roadCovers[name];
+        if(mesh.count!==k.roadCovers.stats[name])throw Error("Missing "+name);
+        for(let i=0;i<mesh.count;i++){
+          mesh.getMatrixAt(i,matrix);
+          const g=mesh.geometry.clone().applyMatrix4(matrix);
+          g.computeBoundingBox();
+          surfaces.push({g});
+        }
+      }
       const ray=new k.T.Ray(),hit=new k.T.Vector3();
       const a=new k.T.Vector3(),b=a.clone(),c=a.clone();
       ray.direction.set(0,-1,0);
@@ -91,7 +107,7 @@ module.exports=async({browser,base})=>{
       const update=k.frameHooks.find(h=>h.name==="updateStreetTables");
       const visibility=[12,18,0,1].map(hour=>{
         k.clock.setTime(hour);update();
-        return ["tables","stools"].map(n=>k.scene.getObjectByName("district-street-"+n).visible);
+        return ["street-tables","street-stools","table-contacts"].map(n=>k.scene.getObjectByName("district-"+n).visible);
       });
       k.clock.setTime(12);update();
       // The surveyed shoulder extends beyond the lane query at both sites.
@@ -126,9 +142,9 @@ module.exports=async({browser,base})=>{
     });
     assert.equal(result.tier,"high");
     assert(result.contactBatch,result);
-    assert.deepEqual(result.visibility,[[false,false],[true,true],[true,true],[false,false]]);
+    assert.deepEqual(result.visibility,[false,true,true,false].map(v=>[v,v,v]));
     assert(result.tableLegs.samples>0 && result.stoolLegs.samples===4*result.tableLegs.samples);
-    assert(result.tableLegs.meshMax<=.02 && result.stoolLegs.meshMax<=.02,result);
+    assert(result.tableLegs.meshMax<=.004 && result.stoolLegs.meshMax<=.004,result);
     assert(result.shoulderLift.every(h=>Math.abs(h-.032)<1e-5),result.shoulderLift);
     assert.equal(result.feet.over20mm+result.tires.over20mm,0);
     assert(result.feet.meshMax<=.02 && result.tires.meshMax<=.02,result);
