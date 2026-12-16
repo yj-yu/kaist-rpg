@@ -206,6 +206,16 @@ test("apron grates follow both triangles, continuous slabs share vertices and ga
   checkDrain(mesh);
   const detailed=build(depths,10,"high");
   checkDrain(detailed);
+  // Check the unclipped path as well. Each rib must share the plate UV,
+  // including the 1/16 pitch used by the raised casting's atlas cell.
+  const level=build([2,2,2,2,2],10,"high");
+  const ribs=new Set();
+  for(let i=0;i<level.tile.length;i++)if(level.tile[i]===27){
+    const u=level.uv[2*i],v=level.uv[2*i+1];
+    assert(Math.abs(level.pos[i*3]-3.75-(u-.5)*.58)<1e-8);
+    if(Math.abs(v-.095)<1e-8)ribs.add(Math.round(16*u));
+  }
+  assert.deepEqual([...ribs].sort((a,b)=>a-b),Array.from({length:15},(_,i)=>i+1));
   assert(detailed.tile.filter(t=>t===27).length>=80);
   assert(!mesh.tile.includes(27) && !build(depths,10,"mid").tile.includes(27));
   for(const tier of ["mid","high"]){

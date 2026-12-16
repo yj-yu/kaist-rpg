@@ -179,6 +179,28 @@ window.KaistDistrictBuildings = function(K) {
         for(let k=0;k<5;k++)rect((k*29+j*13)%126,j*11+2+k,8+(j+k)*3,1,"#78675660");
       }
     }
+    if(type==="grateBar"){
+      // The raised casting uses the same full-plate UV as the drain below.
+      // Account for the 1.2% atlas inset so each highlight follows a rib.
+      rect(0,0,128,128,"#aaa398");
+      for(let i=1;i<=15;i++){
+        const x=128*(.012+.976*i/16);
+        rect(x-1.12,12,2.24,104,"#847d70");
+        rect(x-.72,12,1.56,104,"#d4cfc4");
+        rect(x-.35,13,.93,102,"#faf7ed");
+        const y=16+(i*41)%84;
+        rect(x-1,y,2,7,"#98512288");
+      }
+      for(const y of [9,64,119]){
+        rect(4,y-4,120,8,"#c5c1b8");
+        rect(4,y-3,120,2,"#f1ede2");
+        rect(4,y+2,120,2,"#777469");
+      }
+      for(const x of [4,123]){
+        rect(x-2,4,4,120,"#dcd8ca");
+        for(const y of [14,111])rect(x-1,y,2,3,"#554a3d");
+      }
+    }
     if(type==="drain"){
       // Cast frame, paired slots and recessed fixings on the shared atlas.
       rect(0,0,128,128,"#393935");rect(2,5,124,118,"#b8b3a6");
@@ -411,7 +433,12 @@ window.KaistDistrictBuildings = function(K) {
           float stain=sin(metres.x*11.+tone*8.)*sin(metres.y*13.+metres.x*4.);
           float dirt=soil*smoothstep(-.48,.64,stain+grit*nearGrain);
           ink*=1.+grit*nearGrain*.21+fade*(.037*stain-.16*dirt);
-          pavingWear=fade*(.065*dirt+.046*tone-.074*smoothstep(.07,.2,gap));
+          // Inferred deposits follow the continuous joints, including
+          // the half-stone offset. Keep colour variation out of the road.
+          float sediment=smoothstep(.18,.85,stain+.26*tone)
+            *(1.-smoothstep(.008,.068+.022*tone,gap))*fade;
+          ink*=1.-sediment*vec3(.17,.10,.22);
+          pavingWear=fade*(.065*dirt+.046*tone-.074*smoothstep(.07,.2,gap))+.075*sediment;
           // Use the continuous frontage coordinates, including on bends.
           // Estimated 2 cm corner rounding exposes more bedding material
           // where three stones meet. Reuse the existing grit for small chips.
@@ -726,9 +753,13 @@ window.KaistDistrictBuildings = function(K) {
         // strip follows both triangles, even across a steep grade break.
         function plate(a,b,c,e,lift,tint,tile){
           const bounds=[[a,c],[b,c],[b,e],[a,e]];
+          // Increasing depth and increasing u have opposite signs here.
+          // Most narrow ribs fit on one triangle and need no clipping.
+          const wholeLower=signed(bounds[3])<=0,wholeUpper=signed(bounds[1])>=0;
           for(const upper of [false,true]){
-            const polygon=[];
-            bounds.forEach((p,i)=>{
+            if(upper?wholeLower:wholeUpper)continue;
+            const polygon=wholeLower||wholeUpper?bounds:[];
+            if(polygon!==bounds)bounds.forEach((p,i)=>{
               const q=bounds[(i+1)%4],a=signed(p),b=signed(q);
               if(upper?a>=0:a<=0)polygon.push(p);
               if(a*b<0)polygon.push(p.map((v,k)=>v+(q[k]-v)*a/(a-b)));
@@ -753,8 +784,8 @@ window.KaistDistrictBuildings = function(K) {
             plate(end-.009,end+.009,dist-.096,dist+.096,.009,"#898880",faces.grateBar);
             plate(mid-.268,mid+.268,lip-.007,lip+.007,.009,"#9d9a92",faces.grateBar);
           }
-          for(let i=0;i<=14;i++){
-            const u=mid+(i-7)*.58/16;
+          for(let i=1;i<=15;i++){
+            const u=mid+(i-8)*.58/16;
             plate(u-.005,u+.005,dist-.081,dist+.081,.008,"#868780",faces.grateBar);
           }
           plate(mid-.268,mid+.268,dist-.006,dist+.006,.011,"#aaa89f",faces.grateBar);
