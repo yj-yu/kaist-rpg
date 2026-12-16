@@ -99,8 +99,8 @@ window.KRPG.onBuilt(K => {
     let best=placeBasins(fit(origin,true,fits));
     if(!K.walkHeightAt||best.gap<=.004)return best;
     const {row}=best;
-    function consider(x,z,yaw,threshold){
-      if(Math.hypot(x-origin.x,z-origin.z)+1.45*Math.abs(yaw-origin.yaw)>.46)return;
+    function consider(x,z,yaw,threshold,limit=.46){
+      if(Math.hypot(x-origin.x,z-origin.z)+1.45*Math.abs(yaw-origin.yaw)>limit)return;
       if(!fits(x,z,yaw))return;
       const next=placeBasins(seat({...row,x,z,yaw},true));
       if(next.gap>=best.gap-threshold)return;
@@ -123,6 +123,23 @@ window.KRPG.onBuilt(K => {
         const pivot=best.row;
         for(const [c,s] of ring){
           consider(pivot.x+step*c,pivot.z+step*s,row.yaw,.00005);
+          if(best.gap<=.001)return best;
+        }
+      }
+    }
+    // A triangle crease on bare ground can span the entire local search.
+    // Look up to one pot spacing away only there. Keep shop rows on
+    // their aprons and never accept a shift onto the road or a step.
+    const onGround=p=>Math.abs(p.y-K.hAt(p.x,p.z))<1e-6;
+    if(best.gap>.004 && best.items.every(onGround)){
+      const pivot=origin;
+      for(const d of [.48,.60,.68]){
+        for(const [c,s] of ring){
+          const x=pivot.x+d*c,z=pivot.z+d*s;
+          if(Math.abs(K.walkHeightAt(x,z)-K.hAt(x,z))>1e-6)continue;
+          const prev=best;
+          consider(x,z,row.yaw,.0005,.84);
+          if(best!==prev&&!best.items.every(onGround))best=prev;
           if(best.gap<=.001)return best;
         }
       }
@@ -272,28 +289,41 @@ window.KRPG.onBuilt(K => {
       const a=j*2.399, stem=.12+(j%3)*.036;
       const d=r*(.25+.085*(j%5));
       const lx=Math.cos(a)*d,lz=Math.sin(a)*d,cy=.36+stem*.49;
-      if(!low)P.bar(add,[lx*.28,.307,lz*.28],[lx*.86,cy-stem*.31,lz*.86],
-        .0065,"#3f642f",4);
-      // High quality uses a softly curved, flattened leaf. Low quality
-      // keeps the eight-face silhouette to protect the distance budget.
-      const blade=(low?new T.OctahedronGeometry(1):new T.SphereGeometry(1,5,3))
-        .scale(.056,stem,low?.022:.017);
-      const orient=g=>low?g.rotateZ(-.55-.2*(j%4)).rotateY(-a):
-        g.rotateX(-.55-.2*(j%4)).rotateY(-Math.PI/2-a);
-      if(!low){
-        // Cup the edges and turn the tip down. The midrib sits
-        // on the upper face of each radial blade.
-        const p=blade.attributes.position;
-        for(let i=0;i<p.count;i++){
-          const t=p.getY(i)/stem;
-          p.setZ(i,p.getZ(i)+.014*(p.getX(i)/.056)**2-.037*Math.max(0,t)**2);
-        }
-        blade.computeVertexNormals();
-        const rib=new T.CylinderGeometry(.0018,.0036,stem*1.32,4,1,true)
-          .translate(0,-stem*.20,.013);
-        add(orient(rib).translate(lx,cy,lz),"#9ba651");
+      if(low){
+        add(new T.OctahedronGeometry(1).scale(.056,stem,.022)
+          .rotateZ(-.55-.2*(j%4)).rotateY(-a).translate(lx,cy,lz),leaf[j%4]);
+        continue;
       }
-      add(orient(blade).translate(lx,cy,lz),leaf[j%4]);
+      // The old ellipsoids had detached ribs and pointy, straight tips.
+      // Each pair of margins now shares a curved spine with its stem.
+      const c=Math.cos(a),s=Math.sin(a),outer=j%3===0;
+      const reach=outer?.236:.15+.02*(j%5),rise=outer?.095:stem+.012;
+      const blade=new T.BufferGeometry(),pos=[],indices=[];
+      const point=(t,w)=>{
+        const radial=.025+d*.30+t*reach;
+        const twist=Math.sin(t*3+j)*.42;
+        const lateral=w+.027*Math.sin(j*5)*t*t;
+        const y=.369+rise*t+.062*Math.sin(t*Math.PI)-.055*t*t
+          +w*twist+.24*Math.abs(w);
+        return [c*radial-s*lateral,y,s*radial+c*lateral];
+      };
+      const base=point(0,0);
+      P.bar(add,[base[0]*.55,.303,base[2]*.55],base,.005,"#587235",4);
+      for(const [t,width] of [[0,.007],[.37,.054],[.74,.046]]){
+        const w=width*(.9+.14*Math.cos(j));
+        for(const offset of [-w,0,w])pos.push(...point(t,offset));
+      }
+      pos.push(...point(1,0));
+      for(let n=0;n<6;n+=3)for(const i of [n,n+1])
+        indices.push(i,i+1,i+3,i+3,i+1,i+4);
+      indices.push(6,7,9,7,8,9);
+      // Preserve back-face culling on the pot. Separate the underside
+      // normals so that light does not cancel along the shared vein.
+      const back=indices.slice().reverse().map(i=>i+10);
+      blade.setAttribute("position",new T.Float32BufferAttribute(pos.concat(pos),3));
+      blade.setIndex(indices.concat(back));
+      blade.computeVertexNormals();
+      add(blade,leaf[j%4]);
     }
   },!low);
   // 볼록거울: 길이 만나는 곳의 모서리

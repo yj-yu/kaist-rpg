@@ -35,7 +35,7 @@ test("high quality alley basins keep their rolled lip and reinforced foot in one
   assert.equal(low.items.length,6);
   assert.equal(high.items.length,low.items.length);
   assert.equal(low.geometry.attributes.position.count,312);
-  assert.equal(high.geometry.attributes.position.count,2016);
+  assert.equal(high.geometry.attributes.position.count,1776);
   assert(high.geometry.attributes.position.count>low.geometry.attributes.position.count);
   assert.equal(high.geometry.attributes.surfaceClass.count,high.geometry.attributes.position.count);
   const p=high.geometry.attributes.position;

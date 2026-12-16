@@ -210,7 +210,7 @@ module.exports=async({browser,base})=>{
     // A row-level comparison alone misses regressions on steep banks.
     // Keep an absolute limit on both the peak and the affected count.
     assert(result.footClearance.individual.max<.007,result.footClearance);
-    assert(result.footClearance.individual.over4mm<=6,result.footClearance);
+    assert(result.footClearance.individual.over4mm<=4,result.footClearance);
     assert(result.mirrors.samples===result.mirrorCount&&result.mirrors.meshMax<.00001,result.mirrors);
     assert(result.boards>0&&result.printed===8&&result.boardTriangles===260&&result.boardVertices<600,result);
     assert(result.feet.mean<.001 && result.tires.mean<.001,result);
