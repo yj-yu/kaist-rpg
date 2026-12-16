@@ -330,9 +330,9 @@
             abs(surface-27.)<.5 || (surface>28.5 && surface<34.5) ||
             abs(surface-37.)<.5 || abs(surface-39.)<.5;
           if(abs(surface-13.)<.5 || abs(surface-24.)<.5 || surveyedLid)
-            roughnessFactor=clamp(.43+grit*.08+mottling*.06,.32,.57);
+            roughnessFactor=clamp(.43+grit*.08+mottling*.06+finishWear,.32,.57);
           else if((surface>7.5 && surface<9.5) || abs(surface-20.)<.5 || abs(surface-38.)<.5)
-            roughnessFactor=clamp(.57+grit*.09+mottling*.06,.46,.71);
+            roughnessFactor=clamp(.57+grit*.09+mottling*.06+finishWear,.46,.71);
           else if(abs(surface-2.)<.5 || abs(surface-7.)<.5 || abs(surface-14.)<.5)
             roughnessFactor=clamp(.72+grit*.08+mottling*.05+finishWear,.62,.90);
           else if(pavingFamily)
@@ -350,10 +350,11 @@
         // joints and grain above, without another map or a second draw.
         s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
           #ifdef DISTRICT_ROAD
-          bool reliefSurface=surface>28.5 && abs(surface-38.)>.5;
+          bool reliefSurface=surface>28.5;
           #else
           bool reliefSurface=abs(surface-7.)<.5 || abs(surface-10.)<.5 ||
-            abs(surface-1.)<.5 || abs(surface-27.)<.5;
+            abs(surface-1.)<.5 || abs(surface-2.)<.5 || abs(surface-14.)<.5 ||
+            abs(surface-15.)<.5 || abs(surface-16.)<.5 || abs(surface-27.)<.5;
           #endif
           if(reliefSurface){
             vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
@@ -394,6 +395,10 @@
             // The lid tile is cast iron, not white traffic paint. Preserve
             // its atlas relief while matching the raised surveyed rings.
             float casting=dot(pow(paint.rgb,vec3(2.2)),vec3(.299,.587,.114));
+            // Raised parts of the casting polish first. Leave clearance
+            // under the 4 mm ring and use the existing filtered lid tile.
+            roadHeight=nearPaint*(.0028*casting+.00035*grit);
+            finishWear=nearPaint*(.09-.18*casting);
             diffuseColor.rgb=vec3(.205,.215,.218)*(.74+.42*casting+.18*grit);
           }else{
             // Estimated paint abrasion. Erode only the atlas boundary in
@@ -411,6 +416,10 @@
             float chips=smoothstep(.19,.42,fleck.b+.33*mottling);
             diffuseColor.rgb=pow(paint.rgb,vec3(2.2))*(.96+grit*.35);
             diffuseColor.rgb*=1.-.53*nearPaint*chips;
+            // A worn patch exposes coarser asphalt. Carry the same chip
+            // mask through the paint thickness and specular response.
+            roadHeight=nearPaint*(.0011*(1.-chips)+.00035*grit);
+            finishWear=nearPaint*(.13*chips-.035);
           }
         } else if(surface>36.5) {
           float r=length(alongRoad);
@@ -729,7 +738,7 @@
     });
     if (districtMaterial.isMeshStandardMaterial) districtMaterial.roughness = material.roughness;
     districtMaterial.defines = { DISTRICT_ROAD: 1 };
-    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v8" : "district-pavement-flat-v5";
+    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v9" : "district-pavement-flat-v5";
     districtMaterial.onBeforeCompile = shader => {
       material.onBeforeCompile(shader);
       K.districtShade?.(shader);
