@@ -19,6 +19,17 @@ module.exports=async({browser,base})=>{
       const {bags,pots,basins,mirrors}=k.districtAlleyProps;
       // Check each fitted centre, not just the first vessel of the row.
       if(basins.length!==pots.length*3)throw Error("Incomplete planter row");
+      const shop=k.buildings.find(o=>o.b.osm===476615327);
+      const [[sx,sz],,,[ex,ez]]=shop.p;
+      const length=Math.hypot(ex-sx,ez-sz);
+      const tx=(ex-sx)/length,tz=(ez-sz)/length;
+      const front=basins.filter(({x,z})=>{
+        const u=(x-sx)*tx+(z-sz)*tz,d=(z-sz)*tx-(x-sx)*tz;
+        if(d<0||d>1.1)return false;
+        if(u>2.7&&u<5.18)throw Error("Blocked restaurant door at Eoeun 23");
+        return u>=5.18&&u<=9;
+      });
+      if(front.length!==3)throw Error("Missing Eoeun 23 window planters");
       const {bikes,tables}=k.districtShopfronts;
       const lanes=new Set(["primary","secondary","tertiary","residential","unclassified","living_street","primary_link","secondary_link","tertiary_link"]);
       const invalid=[];

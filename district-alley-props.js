@@ -99,17 +99,32 @@ window.KRPG.onBuilt(K => {
     let best=placeBasins(fit(origin,true,fits));
     if(!K.walkHeightAt||best.gap<=.004)return best;
     const {row}=best;
+    function consider(x,z,yaw,threshold){
+      if(Math.hypot(x-origin.x,z-origin.z)+1.45*Math.abs(yaw-origin.yaw)>.46)return;
+      if(!fits(x,z,yaw))return;
+      const next=placeBasins(seat({...row,x,z,yaw},true));
+      if(next.gap>=best.gap-threshold)return;
+      if(!next.items.every(p=>clear(p.x,p.z)&&poles.every(q=>
+        (p.x-q.x)**2+(p.z-q.z)**2>.51**2)))return;
+      best=next;
+    }
     for(const d of [.06,.12,.18,.24,.30,.36]){
       for(let i=0;i<8;i++){
         const a=row.yaw+i*Math.PI/4;
-        const x=row.x+d*Math.cos(a),z=row.z+d*Math.sin(a);
-        if(Math.hypot(x-origin.x,z-origin.z)+1.45*Math.abs(row.yaw-origin.yaw)>.46)continue;
-        if(!fits(x,z,row.yaw))continue;
-        const next=placeBasins(seat({...row,x,z},true));
-        if(next.gap>=best.gap-.0005)continue;
-        if(!next.items.every(p=>clear(p.x,p.z)&&poles.every(q=>Math.hypot(p.x-q.x,p.z-q.z)>.51)))continue;
-        best=next;
+        consider(row.x+d*Math.cos(a),row.z+d*Math.sin(a),row.yaw,.0005);
         if(best.gap<=.001)return best;
+      }
+    }
+    // A diagonal pavement joint sometimes runs between the coarse
+    // directions. Refine only unresolved rows within the same envelope.
+    // Keep the original heading so radial clearance probes stay aligned.
+    if(best.gap>.004){
+      for(const step of [.09,.03,.01]){
+        const pivot=best.row;
+        for(const [c,s] of ring){
+          consider(pivot.x+step*c,pivot.z+step*s,row.yaw,.00005);
+          if(best.gap<=.001)return best;
+        }
       }
     }
     return best;
@@ -147,6 +162,26 @@ window.KRPG.onBuilt(K => {
     }
     return error<initial*.95?best:item;
   }
+  // Eoeun-ro 48beon-gil 23. The paired door in the recorded front
+  // occupies 3.03..4.85 m from the last vertex of edge 3. The usual
+  // pole offset put two basins and their solid across both leaves.
+  // Estimate the row under the adjoining dining window instead.
+  const restaurant=K.buildings?.find(o=>o.b.osm===476615327);
+  function clearDiningDoor(origin,fits){
+    if(!restaurant)return origin;
+    const [[x,z],,,[endX,endZ]]=restaurant.p;
+    const length=Math.hypot(endX-x,endZ-z);
+    const tx=(endX-x)/length,tz=(endZ-z)/length;
+    const dx=origin.x-x,dz=origin.z-z;
+    const along=dx*tx+dz*tz,out=dz*tx-dx*tz;
+    if(along<2.7||along>5.18||out<0||out>1.1)return origin;
+    const yaw=Math.atan2(-tx,-tz);
+    for(const u of [5.78,6.22,6.66,7.1]){
+      const a=x+tx*u-tz*.35,b=z+tz*u+tx*.35;
+      if(fits(a,b,yaw))return {x:a,y:P.ground(K,a,b),z:b,yaw};
+    }
+    return origin;
+  }
   poles.forEach((p, i) => {
     const ax = Math.sin(p.yaw), az = Math.cos(p.yaw), rnd = P.rng(p.x, p.z);
     if (i % 3 === 1) {
@@ -165,7 +200,8 @@ window.KRPG.onBuilt(K => {
         return planterFeet.every(([,v])=>[-.32,0,.32].every(w=>clear(x+s*v+c*w,z+c*v-s*w)));
       };
       if (fits(x,z,p.yaw)) {
-        const {row,items}=supportedRow({x,y:P.ground(K,x,z),z,yaw:p.yaw},fits);
+        const origin=clearDiningDoor({x,y:P.ground(K,x,z),z,yaw:p.yaw},fits);
+        const {row,items}=supportedRow(origin,fits);
         pots.push(row);
         basins.push(...items);
         solids.push({x:row.x-Math.sin(row.yaw)*.725,z:row.z-Math.cos(row.yaw)*.725,yaw:row.yaw,hw:.33,hd:1.05});
