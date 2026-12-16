@@ -9,7 +9,7 @@ window.KRPG.onBuilt(K => {
   if (!P || !D || !K.districtStreetProps) return;
   const poles = K.districtStreetProps.list.poles;
   const clear = (x, z) => P.free(K, x, z) && !K.roadAt(x, z);
-  const bags = [], pots = [], solids = [];
+  const bags = [], pots = [], basins = [], solids = [];
   const BAG = ["#f4f1e6", "#eef0f2", "#f3e9b8", "#e6eef6", "#f6f6f2"];
   const bundle = [[0, 0, .32, .5], [.42, .1, .27, .42], [.15, .4, .25, .38]];
   // The walk mesh includes aprons and shoulders that roadAt misses.
@@ -45,6 +45,32 @@ window.KRPG.onBuilt(K => {
   // nearby clear patches only for the few estimates straddling a seam.
   // Recheck the rotated centres, keep all three and move the solid too.
   const planterFeet=[[0,0],[0,-.75],[0,-1.45]];
+  // Retain the surveyed street alignment and the estimated row's collision
+  // footprint. Each planter now has its own support, even across a kerb.
+  function placeBasins(row){
+    const rotation=new T.Euler(row.tilt||0,row.yaw,row.roll||0,"YXZ");
+    for(const [j,[u,v]] of planterFeet.entries()){
+      const offset=new T.Vector3(u,0,v).applyEuler(rotation);
+      const x=row.x+offset.x,z=row.z+offset.z;
+      const y=K.walkHeightAt?.(x,z)??P.ground(K,x,z);
+      const scale=[1,.875,.9375][j];
+      const item={x,y,z,scale,color:j===1?"#a8322c":"#26282a",
+        yaw:row.yaw+[0,Math.PI+.28,-.22][j]};
+      // Use the local slope of the material under the centre. Exclude
+      // abrupt jumps to a neighbouring slab when fitting the angle.
+      const d=.16*scale;
+      const near=(x,z)=>{
+        const h=K.walkHeightAt?.(x,z)??P.ground(K,x,z);
+        return Math.abs(h-y)<=.2*d?h:y;
+      };
+      const c=Math.cos(item.yaw)*d,s=Math.sin(item.yaw)*d;
+      const sx=(near(x+c,z-s)-near(x-c,z+s))/(2*d);
+      const sz=(near(x+s,z+c)-near(x-s,z-c))/(2*d);
+      item.tilt=-Math.atan(sz);
+      item.roll=Math.atan(sx*Math.cos(item.tilt));
+      basins.push(item);
+    }
+  }
   function fit(item,planter,fits){
     seat(item,planter);
     if(!K.walkHeightAt)return item;
@@ -98,6 +124,7 @@ window.KRPG.onBuilt(K => {
       if (fits(x,z,p.yaw)) {
         const row=fit({x,y:P.ground(K,x,z),z,yaw:p.yaw},true,fits);
         pots.push(row);
+        placeBasins(row);
         solids.push({x:row.x-Math.sin(row.yaw)*.725,z:row.z-Math.cos(row.yaw)*.725,yaw:row.yaw,hw:.33,hd:1.05});
       }
     }
@@ -131,66 +158,64 @@ window.KRPG.onBuilt(K => {
   },!low);
   // 고무 대야 셋: 검정, 빨강 대야와 흙, 잎
   const potGeo = P.build(add => {
-    [[0, "#26282a", .32], [-.75, "#a8322c", .28], [-1.45, "#26282a", .3]].forEach(([z, c, r], k) => {
-      add(new T.CylinderGeometry(r, r * .82, .36, low ? 8 : 12, 1, true).translate(0, .18, z), c,4);
-      add(new T.CylinderGeometry(r * .95, r * .95, .02, low ? 8 : 12)
-        .translate(0,low?.32:.3,z), "#5a3f2a");
-      add(new T.CylinderGeometry(r+.014,r+.014,.04,low?8:12,1,true).translate(0,.349,z),c,4);
+    // One shared indexed vessel. Tint only the white polymer per instance.
+    const r=.32,c="#ffffff";
+    add(new T.CylinderGeometry(r, r * .82, .36, low ? 8 : 12, 1, true).translate(0, .18, 0), c,4);
+    add(new T.CylinderGeometry(r * .95, r * .95, .02, low ? 8 : 12)
+      .translate(0,low?.32:.3,0), "#5a3f2a");
+    add(new T.CylinderGeometry(r+.014,r+.014,.04,low?8:12,1,true).translate(0,.349,0),c,4);
+    if(!low){
+      // The street basins have a rolled top lip and a reinforced foot.
+      // Recess the soil behind an inner wall so the vessel reads as hollow.
+      // The wall is visible from inside. Reverse both winding and
+      // normals without making the whole batch double-sided.
+      const inner=new T.CylinderGeometry(r-.019,r*.89,.068,12,1,true);
+      const idx=inner.index.array;
+      for(let i=0;i<idx.length;i+=3)[idx[i],idx[i+1]]=[idx[i+1],idx[i]];
+      inner.attributes.normal.array.forEach((v,i,n)=>n[i]=-v);
+      add(inner.translate(0,.334,0),"#322a25",4);
+      add(new T.TorusGeometry(r-.004,.019,4,12).rotateX(Math.PI/2)
+        .translate(0,.366,0),c,4);
+      // Raised moulding, grip lugs and an exterior rubber foot. The
+      // previous narrow foot was entirely inside the tapered wall.
+      const trim="#ffffff";
+      for(const h of [.085,.274]){
+        const radius=r*(.82+.18*h/.36)+.005;
+        add(new T.CylinderGeometry(radius+.003,radius,.014,12,1,true)
+          .translate(0,h,0),trim,4);
+      }
+      for(const side of [-1,1])P.box(add,.115,.036,.044,0,.322,side*r,trim,4);
+      add(new T.CylinderGeometry(r*.845,r*.855,.045,12,1,true)
+        .translate(0,.0225,0),"#373432",2);
+    }
+    const leaf=["#486533","#799542","#627d36","#8aa44c"];
+    for(let j=0;j<(low?5:10);j++){
+      const a=j*2.399, stem=.12+(j%3)*.036;
+      const d=r*(.25+.085*(j%5));
+      const lx=Math.cos(a)*d,lz=Math.sin(a)*d,cy=.36+stem*.49;
+      if(!low)P.bar(add,[lx*.28,.307,lz*.28],[lx*.86,cy-stem*.31,lz*.86],
+        .0065,"#3f642f",4);
+      // High quality uses a softly curved, flattened leaf. Low quality
+      // keeps the eight-face silhouette to protect the distance budget.
+      const blade=(low?new T.OctahedronGeometry(1):new T.SphereGeometry(1,5,3))
+        .scale(.056,stem,low?.022:.017);
+      const orient=g=>low?g.rotateZ(-.55-.2*(j%4)).rotateY(-a):
+        g.rotateX(-.55-.2*(j%4)).rotateY(-Math.PI/2-a);
       if(!low){
-        // The street basins have a rolled top lip and a reinforced foot.
-        // Recess the soil behind an inner wall so the vessel reads as hollow.
-        // Keep all three in the existing rubber batch: this adds silhouette
-        // and wall thickness without another material or draw call.
-        // The wall is visible from inside. Reverse both winding and
-        // normals without making the whole batch double-sided.
-        const inner=new T.CylinderGeometry(r-.019,r*.89,.068,12,1,true);
-        const idx=inner.index.array;
-        for(let i=0;i<idx.length;i+=3)[idx[i],idx[i+1]]=[idx[i+1],idx[i]];
-        inner.attributes.normal.array.forEach((v,i,n)=>n[i]=-v);
-        add(inner.translate(0,.334,z),k===1?"#812d24":"#211e1d",4);
-        add(new T.TorusGeometry(r-.004,.019,4,12).rotateX(Math.PI/2)
-          .translate(0,.366,z),c,4);
-        // Raised moulding, grip lugs and an exterior rubber foot. The
-        // previous narrow foot was entirely inside the tapered wall.
-        const trim=k===1?"#c54839":"#41403c";
-        for(const h of [.085,.274]){
-          const radius=r*(.82+.18*h/.36)+.005;
-          add(new T.CylinderGeometry(radius+.003,radius,.014,12,1,true)
-            .translate(0,h,z),trim,4);
+        // Cup the edges and turn the tip down. The midrib sits
+        // on the upper face of each radial blade.
+        const p=blade.attributes.position;
+        for(let i=0;i<p.count;i++){
+          const t=p.getY(i)/stem;
+          p.setZ(i,p.getZ(i)+.014*(p.getX(i)/.056)**2-.037*Math.max(0,t)**2);
         }
-        for(const side of [-1,1])P.box(add,.115,.036,.044,0,.322,z+side*r,trim,4);
-        add(new T.CylinderGeometry(r*.845,r*.855,.045,12,1,true)
-          .translate(0,.0225,z),"#373432",2);
+        blade.computeVertexNormals();
+        const rib=new T.CylinderGeometry(.0018,.0036,stem*1.32,4,1,true)
+          .translate(0,-stem*.20,.013);
+        add(orient(rib).translate(lx,cy,lz),"#9ba651");
       }
-      const leaf=["#486533","#799542","#627d36","#8aa44c"];
-      for(let j=0;j<(low?5:10);j++){
-        const a=j*2.399+k*1.27, stem=.12+(j%3)*.036;
-        const d=r*(.25+.085*(j%5));
-        const lx=Math.cos(a)*d,lz=Math.sin(a)*d,cy=.36+stem*.49;
-        if(!low)P.bar(add,[lx*.28,.307,z+lz*.28],[lx*.86,cy-stem*.31,z+lz*.86],
-          .0065,"#3f642f",4);
-        // High quality uses a softly curved, flattened leaf. Low quality
-        // keeps the eight-face silhouette to protect the distance budget.
-        const blade=(low?new T.OctahedronGeometry(1):new T.SphereGeometry(1,5,3))
-          .scale(.056,stem,low?.022:.017);
-        const orient=g=>low?g.rotateZ(-.55-.2*(j%4)).rotateY(-a):
-          g.rotateX(-.55-.2*(j%4)).rotateY(-Math.PI/2-a);
-        if(!low){
-          // Cup the edges and turn the tip down. The midrib sits
-          // on the upper face of each radial blade.
-          const p=blade.attributes.position;
-          for(let i=0;i<p.count;i++){
-            const t=p.getY(i)/stem;
-            p.setZ(i,p.getZ(i)+.014*(p.getX(i)/.056)**2-.037*Math.max(0,t)**2);
-          }
-          blade.computeVertexNormals();
-          const rib=new T.CylinderGeometry(.0018,.0036,stem*1.32,4,1,true)
-            .translate(0,-stem*.20,.013);
-          add(orient(rib).translate(lx,cy,z+lz),"#9ba651");
-        }
-        add(orient(blade).translate(lx,cy,z+lz),leaf[(j+k)%4]);
-      }
-    });
+      add(orient(blade).translate(lx,cy,lz),leaf[j%4]);
+    }
   },!low);
   // 볼록거울: 길이 만나는 곳의 모서리
   const LANES = new Set(["residential", "unclassified", "living_street"]);
@@ -243,8 +268,8 @@ window.KRPG.onBuilt(K => {
     metalness:.18,clearcoat:1,clearcoatRoughness:.045,ior:1.5});
   P.near(K, bagGeo, bags, { name: "district-alley-bags", range: 150, lowRange: 90,
     material:low?null:P.surfaceTintMaterial(T) });
-  P.near(K, potGeo, pots, { name: "district-alley-pots", range: 150, lowRange: 90,
-    material:low?null:P.surfaceMaterial(T) });
+  P.near(K, potGeo, basins, { name: "district-alley-pots", range: 150, lowRange: 90,
+    material:low?null:P.surfaceTintMaterial(T) });
   P.near(K, mirrorGeo, mirrors, { name: "district-alley-mirrors", range: 200, lowRange: 120,
     material:low?null:P.surfaceMaterial(T) });
   if(!low)P.near(K, mirrorLensGeo, mirrors, { name: "district-alley-mirror-lenses",
@@ -258,7 +283,7 @@ window.KRPG.onBuilt(K => {
       patches.push({x:at.x,y:at.y+.006,z:at.z,yaw:item.yaw,tilt:item.tilt,
         roll:item.roll,scale:r*3.4*(item.scale||1)});
     }
-    for(const i of pots)for(const [v,r] of [[0,.274],[-.75,.239],[-1.45,.257]])contact(i,0,v,r);
+    for(const i of basins)contact(i,0,0,.274);
     for(const i of bags)for(const [u,v,r] of bundle)contact(i,u,v,r*.62);
     for(const i of mirrors)contact(i,0,0,.152);
     const material=new T.ShaderMaterial({
@@ -287,5 +312,5 @@ window.KRPG.onBuilt(K => {
   }
   for (const m of mirrors) solids.push({ x: m.x, z: m.z, yaw: m.yaw, hw: .12, hd: .12 });
   if (P.solid) P.solid(K, solids);
-  K.districtAlleyProps = { bags, pots, mirrors };
+  K.districtAlleyProps = { bags, pots, basins, mirrors };
 });

@@ -32,10 +32,10 @@ test("high quality alley basins keep their rolled lip and reinforced foot in one
   const low=build("low")["district-alley-pots"];
   const high=build("high")["district-alley-pots"];
   assert(low&&high);
-  assert.equal(low.items.length,2);
+  assert.equal(low.items.length,6);
   assert.equal(high.items.length,low.items.length);
-  assert.equal(low.geometry.attributes.position.count,936);
-  assert.equal(high.geometry.attributes.position.count,6048);
+  assert.equal(low.geometry.attributes.position.count,312);
+  assert.equal(high.geometry.attributes.position.count,2016);
   assert(high.geometry.attributes.position.count>low.geometry.attributes.position.count);
   assert.equal(high.geometry.attributes.surfaceClass.count,high.geometry.attributes.position.count);
   const p=high.geometry.attributes.position;
@@ -50,11 +50,14 @@ test("high quality alley basins keep their rolled lip and reinforced foot in one
   }
   // Test the material's default front-face culling, not just the
   // presence of vertices behind the lip. Look out from inside each pot.
-  const mesh=new THREE.Mesh(high.geometry,new THREE.MeshBasicMaterial());
-  for(const [z,r] of [[0,.32],[-.75,.28],[-1.45,.30]]){
+  for(const {scale} of high.items){
+    const mesh=new THREE.Mesh(high.geometry,new THREE.MeshBasicMaterial());
+    mesh.scale.setScalar(scale);
+    mesh.updateMatrixWorld();
+    const r=.32*scale,z=0;
     for(const side of [-1,1]){
       const axis=new THREE.Vector3(side,0,0);
-      const ray=new THREE.Raycaster(new THREE.Vector3(0,.327,z),axis,r*.79,r);
+      const ray=new THREE.Raycaster(new THREE.Vector3(0,.327*scale,z),axis,r*.79,r);
       const hit=ray.intersectObject(mesh)[0];
       assert(hit && hit.distance<r-.018 && hit.distance>r*.87);
       assert(hit.face.normal.dot(axis)<-.8);
@@ -126,10 +129,13 @@ test("alley bundles follow paved slopes in world space without shifting their an
     const ground=build(tier),paved=build(tier,grade);
     for(const [name,feet] of [
       ["district-alley-bags",[[0,0],[.42,.1],[.15,.4]]],
-      ["district-alley-pots",[[0,0],[0,-.75],[0,-1.45]]]
+      ["district-alley-pots",[[0,0],[.2,0],[0,.2]]]
     ]){
       paved[name].items.forEach((item,index)=>{
-        for(const k of ["x","z","yaw","scale","color"])
+        // A tilted row shortens its horizontal projection slightly.
+        const anchor=ground[name].items[index];
+        assert(Math.hypot(item.x-anchor.x,item.z-anchor.z)<.004);
+        for(const k of ["yaw","scale","color"])
           assert.equal(item[k],ground[name].items[index][k]);
         const rotation=new THREE.Euler(item.tilt,item.yaw,item.roll,"YXZ");
         for(const [u,v] of feet){
@@ -154,5 +160,15 @@ test("indexed alley batches preserve all triangle corners, normals and finishes"
     const stored=bytes(g)+g.index.array.byteLength;
     assert(stored<bytes(ref)*.85);
     console.log(kind,bytes(ref),stored);
+  }
+});
+
+test("the centre planter sits on a lower slab even when neither end does",()=>{
+  const grade=(_,z)=>z< -1.99 && z> -2.72 ? .01 : .089;
+  for(const tier of ["high","low"]){
+    const pots=build(tier,grade)["district-alley-pots"];
+    assert.equal(pots.items.length,6);
+    assert.deepEqual(Array.from(pots.items.slice(0,3),i=>i.y),[.089,.01,.089]);
+    for(const i of pots.items)assert.equal(i.y,grade(i.x,i.z));
   }
 });
