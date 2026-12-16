@@ -108,6 +108,32 @@ module.exports=async({browser,base})=>{
           meshMax:Math.max(...meshGaps),meshMean:meshGaps.reduce((s,n)=>s+n,0)/meshGaps.length,
           max:Math.max(...gaps),over20mm:gaps.filter(g=>g>.02).length};
       }
+      // A seated centre can still hide a step running under the base.
+      // Compare both support planes at the same 12 XZ probes inside
+      // the rubber foot. Do not rotate samples with the individual pot.
+      function baseClearance(){
+        const rows=[],individual=[];
+        const normal=o=>new k.T.Vector3(0,1,0).applyEuler(
+          new k.T.Euler(o.tilt||0,o.yaw,o.roll||0,"YXZ"));
+        const clearance=(o,n,p,h)=>o.y-((p.x-o.x)*n.x+(p.z-o.z)*n.z)/n.y-h;
+        for(const [i,pot] of k.districtAlleyProps.basins.entries()){
+          const row=pots[Math.floor(i/3)],nr=normal(row),np=normal(pot);
+          for(let j=0;j<12;j++){
+            const angle=row.yaw+j*Math.PI/6,r=.32*.80*pot.scale;
+            const p=new k.T.Vector3(pot.x+r*Math.sin(angle),pot.y,pot.z+r*Math.cos(angle));
+            const h=pavingHeight(p);
+            rows.push(clearance(row,nr,p,h));
+            individual.push(clearance(pot,np,p,h));
+          }
+        }
+        const stats=gaps=>{
+          const abs=gaps.map(Math.abs),max=Math.max(...abs),index=abs.indexOf(max);
+          const {x,z}=k.districtAlleyProps.basins[Math.floor(index/12)];
+          return {samples:gaps.length,over4mm:abs.filter(d=>d>.004).length,
+            mean:abs.reduce((sum,d)=>sum+d,0)/abs.length,max,x,z};
+        };
+        return {rows:stats(rows),individual:stats(individual)};
+      }
       const signs=k.districtStreetProps.list.boards;
       const variants=[0,0,0];
       for(const sign of signs)variants[sign.variant]++;
@@ -145,6 +171,7 @@ module.exports=async({browser,base})=>{
         adjusted:signs.filter(i=>i.shopAnchor).map(i=>[i.shopAnchor.yaw===i.yaw && i.shopAnchor.estimatedFor===i.estimatedFor,
           Math.hypot(i.shopAnchor.x-i.x,i.shopAnchor.z-i.z)]),
         bags:contactStats(k.districtAlleyProps.bags,[[0,0],[.42,.1],[.15,.4]]),
+        footClearance:baseClearance(),
         basins:contactStats(k.districtAlleyProps.basins,[[0,0]]),rows:pots.length,
         mirrors:contactStats(k.districtAlleyProps.mirrors,[[0,0]]),
         boards:k.districtStreetProps.list.boards.length,printed,
@@ -174,6 +201,12 @@ module.exports=async({browser,base})=>{
     assert(result.feet.meshMax<=.001 && result.tires.meshMax<=.02,result);
     assert(result.bags.samples>0&&result.bags.meshMax<.005,result.bags);
     assert(result.rows>0&&result.basins.samples===3*result.rows&&result.basins.meshMax<.0001,result.basins);
+    for(const stats of Object.values(result.footClearance)){
+      assert.equal(stats.samples,12*result.basins.samples);
+      assert(Number.isFinite(stats.mean+stats.max));
+    }
+    for(const key of ["mean","max","over4mm"])
+      assert(result.footClearance.individual[key]<=result.footClearance.rows[key],result.footClearance);
     assert(result.mirrors.samples===result.mirrorCount&&result.mirrors.meshMax<.00001,result.mirrors);
     assert(result.boards>0&&result.printed===8&&result.boardTriangles===260&&result.boardVertices<600,result);
     assert(result.feet.mean<.001 && result.tires.mean<.001,result);

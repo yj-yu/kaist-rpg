@@ -56,18 +56,22 @@ window.KRPG.onBuilt(K => {
       const scale=[1,.875,.9375][j];
       const item={x,y,z,scale,color:j===1?"#a8322c":"#26282a",
         yaw:row.yaw+[0,Math.PI+.28,-.22][j]};
-      // Use the local slope of the material under the centre. Exclude
-      // abrupt jumps to a neighbouring slab when fitting the angle.
-      const d=.16*scale;
-      const near=(x,z)=>{
-        const h=K.walkHeightAt?.(x,z)??P.ground(K,x,z);
-        return Math.abs(h-y)<=.2*d?h:y;
-      };
-      const c=Math.cos(item.yaw)*d,s=Math.sin(item.yaw)*d;
-      const sx=(near(x+c,z-s)-near(x-c,z+s))/(2*d);
-      const sz=(near(x+s,z+c)-near(x-s,z-c))/(2*d);
-      item.tilt=-Math.atan(sz);
-      item.roll=Math.atan(sx*Math.cos(item.tilt));
+      // A short cross misses kerbs under the foot. Fit a plane through
+      // the centre to a ring just inside the base. For 16 evenly spaced
+      // directions the cross terms cancel and each squared axis sums to 8.
+      const d=.32*.8*scale;
+      let sx=0,sz=0;
+      for(let k=0;k<16;k++){
+        const angle=k*Math.PI/8,c=Math.cos(angle),s=Math.sin(angle);
+        const wx=x+d*Math.cos(angle-item.yaw),wz=z+d*Math.sin(angle-item.yaw);
+        const rise=(K.walkHeightAt?.(wx,wz)??P.ground(K,wx,wz))-y;
+        sx+=c*rise;
+        sz+=s*rise;
+      }
+      // Match the existing row's 20% grade limit at abrupt boundaries.
+      const divisor=Math.max(8*d,Math.hypot(sx,sz)/.2);
+      item.tilt=-Math.atan(sz/divisor);
+      item.roll=Math.atan(sx/divisor*Math.cos(item.tilt));
       basins.push(item);
     }
   }
