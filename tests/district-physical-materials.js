@@ -102,6 +102,19 @@ module.exports=async({browser,base})=>{
           max:Math.max(...gaps),over20mm:gaps.filter(g=>g>.02).length};
       }
       const signs=k.districtStreetProps.list.boards;
+      const variants=[0,0,0];
+      for(const sign of signs)variants[sign.variant]++;
+      for(const position of [signs[0],signs.at(-1),signs[0]]){
+        boards.userData.refreshForCamera({position});
+        const nearby=signs.filter(v=>Math.hypot(v.x-position.x,v.z-position.z)<120);
+        const attr=boards.geometry.getAttribute("posterIndex");
+        if(nearby.length!==boards.count||nearby.some((v,i)=>v.variant!==attr.getX(i)))
+          throw Error("Board artwork detached on camera switch");
+        for(const buf of [attr,boards.instanceMatrix,boards.instanceColor]){
+          if(buf.updateRanges.length!==1||buf.updateRanges[0].count!==boards.count*buf.itemSize)
+            throw Error("Partial upload mismatch");
+        }
+      }
       const {tables,stools}=k.districtShopfronts;
       const legs=r=>[-r,r].flatMap(x=>[-r,r].map(z=>[x,z]));
       const update=k.frameHooks.find(h=>h.name==="updateStreetTables");
@@ -119,7 +132,7 @@ module.exports=async({browser,base})=>{
       return {
         contactBatch:contacts.isInstancedMesh && contacts.count>0 && contacts.geometry.index.count===6 &&
           !contacts.castShadow && !contacts.material.depthWrite && contacts.material.transparent,
-        visibility,tableLegs:contactStats(tables,legs(.34)),stoolLegs:contactStats(stools,legs(.124)),
+        variants,visibility,tableLegs:contactStats(tables,legs(.34)),stoolLegs:contactStats(stools,legs(.124)),
         shoulderLift,feet:contactStats(signs,[-.21,.21].flatMap(x=>[-.17,.17].map(z=>[x,z]))),
         tires:contactStats(k.districtShopfronts.bikes,[[0,-.62],[0,.62]]),
         adjusted:signs.filter(i=>i.shopAnchor).map(i=>[i.estimatedFor,
@@ -142,6 +155,7 @@ module.exports=async({browser,base})=>{
     });
     assert.equal(result.tier,"high");
     assert(result.contactBatch,result);
+    assert(result.variants.every(n=>n>0)&&result.variants.reduce((a,b)=>a+b)===result.boards);
     assert.deepEqual(result.visibility,[false,true,true,false].map(v=>[v,v,v]));
     assert(result.tableLegs.samples>0 && result.stoolLegs.samples===4*result.tableLegs.samples);
     assert(result.tableLegs.meshMax<=.004 && result.stoolLegs.meshMax<=.004,result);

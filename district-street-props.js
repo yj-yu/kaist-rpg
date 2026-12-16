@@ -219,6 +219,9 @@ window.KRPG.onBuilt(K => {
   const SHOPS = new Set(["restaurant", "cafe", "bar", "fast_food", "bakery", "convenience", "ice_cream", "pharmacy", "hairdresser", "copyshop"]);
   const BOARD = ["#c8402d", "#1f5f99", "#2f7d4f", "#e2b13c", "#2b2f33", "#f2efe6", "#7b4ba0", "#e07b25"];
   const boards = [];
+  // Illustrations are estimates. Keep unknown and mixed shops generic.
+  const posterFor=kind=>kind==="cafe"?1:
+    ["restaurant","bar","fast_food"].includes(kind)?2:0;
   const ways=P.segments(K,["residential","unclassified","living_street","tertiary","secondary","service","footway","pedestrian"]);
   // Keep the whole panel off the vehicle lane, including after the lateral jitter.
   const roomForBoard=(x,z)=>[[0,0],[.31,0],[-.31,0],[0,.31],[0,-.31]].every(([dx,dz])=>{
@@ -242,7 +245,7 @@ window.KRPG.onBuilt(K => {
     const rnd = P.rng(p.c[0], p.c[1]), side = (rnd() - .5) * 2.4;
     const x = at[0] - oz * side, z = at[1] + ox * side;
     if (!roomForBoard(x,z) || !spaced(x,z)) continue;
-    boards.push({ x, y: P.ground(K, x, z), z, yaw: Math.atan2(-oz, ox) + (rnd() - .5) * .4, color: BOARD[Math.floor(rnd() * BOARD.length)] });
+    boards.push({ x, y: P.ground(K, x, z), z, yaw: Math.atan2(-oz, ox) + (rnd() - .5) * .4, variant:posterFor(p.t), color: BOARD[Math.floor(rnd() * BOARD.length)] });
   }
   // Address-linked shops fill gaps between OSM POIs. Locations are estimates.
   // Offset toward a jamb so that a sign does not sit in the middle of an entry.
@@ -266,7 +269,8 @@ window.KRPG.onBuilt(K => {
       const way=P.nearestSegment(ways,x,z);
       if(!way || way.d>14 || (way.px-x)*nx+(way.pz-z)*nz<=0)continue;
       boards.push({x,z,y:P.ground(K,x,z),yaw:Math.atan2(-nz,nx)+(rnd()-.5)*.45,
-        color:tint,estimatedFor:b.osm,food});
+        color:tint,estimatedFor:b.osm,food,
+        variant:b.shops.length!==1?0:/커피|카페/.test(name)?1:food?2:0});
       break;
     }
   }
@@ -277,7 +281,7 @@ window.KRPG.onBuilt(K => {
     const base=P.surfaceTintMaterial(T);
     if(!printed)return base;
     const canvas=document.createElement("canvas");
-    canvas.width=256;canvas.height=384;
+    canvas.width=3*256;canvas.height=384;
     const pen=canvas.getContext("2d");
     const rect=(x,y,w,h,ink)=>{pen.fillStyle=ink;pen.fillRect(x,y,w,h);};
     // Alpha marks accent ink. The opaque paper comes from the vertex colour.
@@ -311,6 +315,37 @@ window.KRPG.onBuilt(K => {
     pen.clearRect(22,288,212,67);
     pen.font="bold 31px sans-serif";pen.fillStyle=paper;
     pen.fillText("어서오세요",128,333,187);
+    // One atlas and one draw for all three designs. Never print an
+    // unverified menu, price, or store name on the estimated signs.
+    for(const cafe of [true,false]){
+      pen.save();
+      pen.translate(cafe?256:512,0);
+      const dark=cafe?"#293f3b":"#862f22",accent=cafe?"#cb9667":"#f6c873";
+      rect(0,0,256,384,dark);
+      rect(8,8,240,368,accent);
+      rect(11,11,234,362,dark);
+      pen.fillStyle=paper;pen.font="bold 38px sans-serif";
+      pen.fillText(cafe?"COFFEE":"식 사",128,68,211);
+      rect(34,87,188,2,accent);
+      for(const x of [97,128,159]){
+        pen.strokeStyle=accent;pen.lineWidth=5;pen.beginPath();
+        pen.moveTo(x,154);pen.bezierCurveTo(x+17,135,x-17,130,x,108);pen.stroke();
+      }
+      if(cafe){
+        pen.strokeStyle=paper;pen.lineWidth=10;pen.beginPath();
+        pen.arc(173,198,24,0,Math.PI*2);pen.stroke();
+      }
+      pen.fillStyle=paper;pen.beginPath();
+      pen.ellipse(cafe?117:128,173,cafe?58:81,68,0,0,Math.PI);pen.fill();
+      pen.beginPath();pen.ellipse(cafe?117:128,173,cafe?58:81,12,0,0,Math.PI*2);pen.fill();
+      pen.fillStyle=cafe?"#74432d":accent;
+      pen.beginPath();pen.ellipse(cafe?117:128,173,cafe?51:72,7,0,0,Math.PI*2);pen.fill();
+      rect(54,245,148,6,accent);
+      rect(34,279,188,2,accent);
+      pen.font="bold 26px sans-serif";pen.fillStyle=paper;
+      pen.fillText("어서오세요",128,337,202);
+      pen.restore();
+    }
     const texture=new T.CanvasTexture(canvas);
     texture.colorSpace=T.SRGBColorSpace;
     const m=base.clone();
@@ -319,9 +354,10 @@ window.KRPG.onBuilt(K => {
       base.onBeforeCompile(s);
       s.uniforms.boardPrint={value:texture};
       const vary="varying vec2 boardUV; varying vec3 boardTint;\n";
-      s.vertexShader=vary+"attribute vec2 printUV;\n"+s.vertexShader.replace(
+      s.vertexShader=vary+"attribute vec2 printUV; attribute float posterIndex;\n"+s.vertexShader.replace(
         "#include <begin_vertex>",`#include <begin_vertex>
         boardUV=printUV;
+        if(printUV.x>=0.)boardUV.x=(posterIndex+mix(.012,.988,printUV.x))/3.;
         boardTint=vec3(.1);
         #ifdef USE_INSTANCING_COLOR
           boardTint=instanceColor*.48;
@@ -415,8 +451,10 @@ window.KRPG.onBuilt(K => {
     }
   }
   for(const board of boards)seat(board);
+  const variant=printed?new T.InstancedBufferAttribute(new Uint8Array(boards.length),1):null;
+  if(variant)boardGeo.setAttribute("posterIndex",variant);
   const c = boards.length ? P.near(K, boardGeo, boards, { name: "district-aframe-boards", range: 120, lowRange: 70,
-    material:low?null:boardMaterial() }) : null;
+    variant,material:low?null:boardMaterial() }) : null;
   if (P.solid) P.solid(K, poles.map(p => ({ x: p.x, z: p.z, yaw: 0, hw: .2, hd: .2 })));
   K.districtStreetProps = { poles: poles.length, wires: wires.length, boards: boards.length, list: { poles, boards }, refill() { a.refill(); b.refill(); c && c.refill(); } };
 });

@@ -156,10 +156,24 @@
       let n = 0;
       for (const i of items) {
         const dx = i.x - p.x, dz = i.z - p.z;
-        if (dx * dx + dz * dz < R2) { mesh.setMatrixAt(n, i.m); if (colored) mesh.setColorAt(n, i.c || WHITE); n++; }
+        if (dx * dx + dz * dz >= R2) continue;
+        mesh.setMatrixAt(n, i.m);
+        if (colored) mesh.setColorAt(n, i.c || WHITE);
+        if (opts.variant) opts.variant.setX(n, i.variant);
+        n++;
       }
-      mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
-      if (colored) mesh.instanceColor.needsUpdate = true;
+      mesh.count = n;
+      // Visible instances always occupy a contiguous prefix. A second
+      // camera can refill it before the previous upload is consumed.
+      function upload(attr) {
+        attr.clearUpdateRanges();
+        attr.addUpdateRange(0, n * attr.itemSize);
+        attr.needsUpdate = true;
+      }
+      if (!n) return;
+      upload(mesh.instanceMatrix);
+      if (colored) upload(mesh.instanceColor);
+      if (opts.variant) upload(opts.variant);
     }
     const WHITE = new T.Color(1, 1, 1);
     K.onFrame(dt => {
