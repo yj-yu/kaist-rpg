@@ -358,6 +358,16 @@
     panel(x(313),x(424),3.3,4,2.6,[314,291,418,298],.12);
     panel(x(313),x(424),3.27,3.38,2.665,[316,301,418,303],2.59);
     panel(x(352),x(361),-.12,3.3,2.35,[353,309,360,350],1.94);
+    if(detail){
+      // Right sidelight only. The canopy strut hides the left edge.
+      // Peaks in rows 303..338 and columns 363..411 on the law sheet.
+      const y=v=>24*(353-v)/353;
+      const u=px=>(px-1)*w/798;
+      for(const px of [368,390,402])
+        panel(u(px)-.042,u(px)+.042,y(339),y(305),.197,[px-.5,305,px+.5,339],.12);
+      for(const py of [309,321,334])
+        panel(u(368),u(412),y(py)-.04,y(py)+.04,.179,[368,py-.5,412,py+.5],.12);
+    }
     for(const u of [322,347,380])
       panel(x(u)-.051,x(u)+.051,4,8.69,.228,[u-1,228,u+1,284],.12);
     for(const v of [245,256,283]){
@@ -555,6 +565,20 @@
     // as the arch. Depth is inferred. Stop above its highest segment.
     if(detail){
       const u=px=>mid-span+2*span*(px-left)/(right-left);
+      // Separate the doorway below the arch from the high stair glazing.
+      // The lit header and lower crossbar are only four source rows
+      // apart at the elementary school. Depth and sections are inferred.
+      const [start,end,lintel,rail]=primary?[309,408,134,138]:[327,411,153,159];
+      for(const v of [lintel,rail]){
+        const half=v===lintel?.055:.036;
+        panel(u(start),u(end),y(v)-half,y(v)+half,.887,
+          [start,v-.5,end,v+.5],.78);
+      }
+      for(const px of primary?[348,378]:[341,399]){
+        const base=primary?143:174;
+        panel(u(px)-.044,u(px)+.044,y(base),y(lintel)-.055,.861,
+          [px-.5,lintel+1,px+.5,base],.78);
+      }
       const mullions=primary?[324,335,346,376,387,398]:
         [331,345,359,373,387,401,415,422];
       const rails=primary?[26,37,45,53,64]:[34,47,68,77,91,104];

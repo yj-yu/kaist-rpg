@@ -1222,6 +1222,9 @@ test('N12 lintels follow each photographed row without crossing the entry or ann
   for(const detail of [false,true]){
     const panels=[];
     env.window.law({width:80,detail,panel:(...args)=>panels.push(args)});
+    const door=panels.filter(p=>p[4]===.179);
+    assert.deepEqual(door.map(p=>p[5][1]+.5),detail?[309,321,334]:[]);
+    assert.equal(panels.filter(p=>p[4]===.197).length,detail?3:0);
     const arrises=panels.filter(p=>p[4]===.416);
     assert.equal(arrises.length,detail?8:0);
     for(const [l,r,lo,hi,,uv,back] of arrises){
@@ -1349,6 +1352,13 @@ test('school glazing stays behind the original wall with both reveals and a proj
     const count=primary?22:26,panels=[],faces=[];
     env.window.school({width:count*4,height:14.4,detail:true,at:(...p)=>p,grade:()=>0,
       panel:(...args)=>panels.push(args),quad:(p,uv)=>faces.push({p,uv})},primary);
+    const headers=panels.filter(p=>p[4]===.887);
+    assert.deepEqual(headers.map(p=>p[5][1]+.5),primary?[134,138]:[153,159]);
+    for(const post of panels.filter(p=>p[4]===.861)){
+      assert(post[0]>headers[0][0] && post[1]<headers[0][1]);
+      assert.equal(post[3],headers[0][2]);
+      assert(post[2]<headers[1][2]);
+    }
     const entrance=panels.filter(p=>p[4]===.855);
     assert.equal(entrance.length,primary?6:8);
     const bars=panels.filter(p=>p[4]===.828);
