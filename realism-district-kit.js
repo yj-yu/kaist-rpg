@@ -150,11 +150,21 @@
       band(.53,.89,'#292826');
       band(.89,.95,'#5f5b53');
       band(.95,1,'#454440');
-      const rib=t=>{
-        const end=q(t);
-        return p(t).map((v,k)=>v*.72+end[k]*.28);
+      // Split each cast sector into four drain slots. Only the
+      // highlights sit above the dark bed. Follow the same apron
+      // interpolation at both ends so the rings meet across a slope.
+      const point=(t,f,h)=>{
+        const a=p(t),b=q(t);
+        return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f+h,a[2]+(b[2]-a[2])*f];
       };
-      draw([p(.53),rib(.53),rib(.89),p(.89)].map(([a,h,b])=>[a,h+.005,b]),'#67635b');
+      function bar(a,b,l,r,h,color){
+        draw([point(a,l,h),point(a,r,h),point(b,r,h),point(b,l,h)],color);
+      }
+      bar(.53,.89,0,.19,.005,'#716e66');
+      bar(.53,.89,.53,.62,.005,'#625e54');
+      for(const [l,r] of [[.19,.53],[.62,1]])
+        bar(.684,.742,l,r,.005,'#65625a');
+      if(i%3===0)bar(.899,.943,.44,.55,.004,'#989285');
     });
   };
   // Pruned deciduous trees in November surveys. Root positions come from

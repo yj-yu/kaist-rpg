@@ -139,6 +139,7 @@ test("Tree grates sit on finished paving without adding steps or raising the wal
   const c={apronAt:slope,walkAt:()=>0,sillReturn(points){faces.push(points);}};
   window.KaistDistrictKit.treeWell({at:(u,h,d)=>[d,h,-u],c},2,5,.46);
   assert.equal(faces.filter(p=>p.length===3).length,12);
+  assert.equal(faces.filter(f=>f.every(([x,y,z])=>Math.abs(y-slope(x,z)-.041)<1e-7)).length,48);
   for(const [a,b,d] of faces)
     assert((b[2]-a[2])*(d[0]-a[0])>(b[0]-a[0])*(d[2]-a[2]));
   for(const [x,y,z] of faces.flat()){
@@ -259,11 +260,13 @@ test("Eoeun 20 has a clear entrance and no second window behind the curtain",()=
     const dx=x-b.p[1][0],dz=z-b.p[1][1];
     return [-dx*e.dir[0]-dz*e.dir[1],y,dx*e.n[0]+dz*e.n[1]];
   };
-  const panes=[],lids=[],mat=[],slots=[],cups=[],caps=[],channels=[],noop=()=>{};
+  const panes=[],lids=[],mat=[],slots=[],cups=[],caps=[],channels=[],outer=[],inner=[],noop=()=>{};
   spec.detail({...spec,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
     groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
     sign:noop,display:noop,shopGlass:p=>panes.push(p.map(project)),
     face(p,tint){
+      if(tint==='#595045')outer.push(p);
+      if(tint==='#4c463e')inner.push(p);
       if(tint==='#89867f')caps.push(p.map(project));
       if(tint==='#807f79')channels.push(p.map(project));
       if(tint==='#49392e')lids.push(p.map(project));
@@ -280,6 +283,13 @@ test("Eoeun 20 has a clear entrance and no second window behind the curtain",()=
   const fixed=panes.filter(([a,b])=>Math.abs(a[2]-b[2])<1e-6 && a[1]<2.94);
   assert.equal(fixed.length,2);
   assert(Math.abs(Math.min(...fixed.flat().map(p=>p[0]))-closedEnd)<1e-6);
+  assert.equal(outer.length,4);
+  assert.equal(inner.length,4);
+  outer.forEach(([a,b,c,d],i)=>{
+    assert.deepEqual(inner[i][0],a);
+    assert.deepEqual(inner[i][1],b);
+    assert(d.every((v,j)=>Math.abs(v+inner[i][3][j]-2*a[j])<1e-7));
+  });
   assert.equal(caps.length,12);
   assert.equal(channels.length,12);
   for(const [i,[a,b,c,d]] of caps.entries()){

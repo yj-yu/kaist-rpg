@@ -2002,13 +2002,15 @@
         }
         // The uprights stop 45 mm above the stone. Seat them on a
         // folded aluminium shoe instead of exposing the cut glass edge.
-        // The lip, gasket and drainage slots are estimated.
+        // One folded shoe, with drainage slots outside the front face.
         e.box(U(6.25),.17,.048,2.26,.045,.072,'#645c53','metal');
         e.quad(...span(5.12,7.38),.202,.215,.05,'#b2a89a','metal');
         for(const [l,r] of [[5.162,6.21],[6.252,7.33]]){
           e.quad(...span(l,r),.215,.227,.024,'#373532','metal');
-          for(const u of [l+.118,r-.118])
-            e.quad(...span(u-.026,u+.026),.18,.192,.051,'#292a26','metal');
+          for(const u of [l+.12,r-.12]){
+            e.quad(...span(u-.036,u+.036),.18,.194,.051,'#211f1e','metal');
+            e.quad(...span(u-.036,u+.036),.176,.18,.051,'#978e85','metal');
+          }
         }
         e.quad(...span(6.21,6.22),.215,3.23,.034,'#958c81','metal');
         e.box(U(6.25),3.23,.047,2.26,H-3.23,.047,'#584f48','metal');
@@ -2126,12 +2128,23 @@
         // Mount the pull on the angled glass with two short standoffs.
         // Work in the door plane. The old wall-normal standoffs
         // stopped short of the angled pane. Hardware sizes are inferred.
-        const pull=(s,y,out)=>P(tip+(s-.14)*du-out*dd,y,.86+(s-.14)*dd+out*du);
-        for(const y of [.95,1.55]){
-          for(const s of [-.016,.016])
-            e.c.face([pull(s,y,0),pull(s,y+.031,0),pull(s,y+.031,.076),pull(s,y,.076)],'#595045','metal');
-          for(const h of [y,y+.031])
-            e.c.face([pull(-.016,h,0),pull(.016,h,0),pull(.016,h,.076),pull(-.016,h,.076)],'#887a67','metal');
+        const pull=(s,y,out)=>leaf(length+s-.14,y,out);
+        const profile=[[-.018,.076],[.018,.076],[.018,.112],[-.018,.112]];
+        // The inner grip is visible on the open cafe door. Mirror it
+        // through the pane so both pulls share the same mounting holes.
+        for(const side of [1,-1]){
+          const point=(s,y,d)=>pull(s,y,side*d);
+          for(const y of [.95,1.55]){
+            for(const s of [-.016,.016])
+              e.c.face([point(s,y,0),point(s,y+.031,0),point(s,y+.031,.076),point(s,y,.076)],
+                side>0?'#595045':'#4c463e','metal');
+            for(const h of [y,y+.031])
+              e.c.face([point(-.016,h,0),point(.016,h,0),point(.016,h,.076),point(-.016,h,.076)],'#887a67','metal');
+          }
+          const handle=(i,y)=>point(profile[i%4][0],y,profile[i%4][1]);
+          for(let j=0;j<4;j++)
+            e.c.face([handle(j,.91),handle(j+1,.91),handle(j+1,1.63),handle(j,1.63)],j===2?'#baa687':'#786a59','metal');
+          for(const y of [.91,1.63])e.c.face(profile.map((_,i)=>handle(i,y)),'#91816a','metal');
         }
         // Recessed pivots attached to the hinge stile of the open door.
         for(const h of [Math.max(.16,bottom+.06),2.72]){
@@ -2139,24 +2152,9 @@
           e.c.face([pin(0,h,.032),pin(.13,h,.032),pin(.13,h+.09,.032),pin(0,h+.09,.032)],'#6e655a','metal');
           e.c.face([pin(0,h+.09,0),pin(.13,h+.09,0),pin(.13,h+.09,.032),pin(0,h+.09,.032)],'#c5baaa','metal');
         }
-        const profile=[[-.018,.076],[.018,.076],[.018,.112],[-.018,.112]];
-        const handle=(i,y)=>pull(profile[i%4][0],y,profile[i%4][1]);
-        for(let j=0;j<4;j++)
-          e.c.face([handle(j,.91),handle(j+1,.91),handle(j+1,1.63),handle(j,1.63)],j===2?'#baa687':'#786a59','metal');
-        for(const y of [.91,1.63])e.c.face(profile.map((_,i)=>handle(i,y)),'#91816a','metal');
-        // A thin sill seals the curtain bay. Estimate the bottom rail
-        // and end shoes on the recessed gate without blocking the drive.
+        // Support the shoe without a second overlapping drain assembly.
         ledge(e,...span(5.1,7.4),.08,.086,.107,'#716d67',true);
-        e.quad(...span(5.12,7.38),.166,.215,.042,'#48423c','metal');
-        // Fold the shoe back to the fixed glass. Estimated drainage
-        // slots sit between the existing uprights.
-        e.c.face([P(5.12,.215,.042),P(7.38,.215,.042),
-          P(7.38,.215,.014),P(5.12,.215,.014)],'#9d9589','metal');
-        for(const [a,b] of [[5.162,6.21],[6.252,7.33]]){
-          e.quad(...span(a,b),.202,.215,.044,'#827970','metal');
-          for(const u of [a+.12,b-.12])
-            e.quad(...span(u-.036,u+.036),.18,.194,.045,'#211f1e','metal');
-        }
+        e.quad(...span(5.12,7.38),.166,.17,.042,'#48423c','metal');
         for(const u of [.128,1.57]){
           e.box(U(u),.015,-1.42,.083,1.205,.091,'#4d4844','metal');
           e.box(U(u),.012,-1.39,.154,.088,.15,'#736d65','metal');
