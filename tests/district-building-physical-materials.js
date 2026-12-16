@@ -60,8 +60,8 @@ module.exports=async({browser,base})=>{
   assert.equal(high.materials.length,1);assert.equal(low.materials.length,1);
   assert(high.materials[0].standard&&!high.materials[0].lambert,high);
   assert(low.materials[0].lambert&&!low.materials[0].standard,low);
-  assert.equal(high.materials[0].key,"district-facade-surfaces-v4-high");
-  assert.equal(low.materials[0].key,"district-facade-surfaces-v4-low");
+  assert.equal(high.materials[0].key,"district-facade-surfaces-v5-high");
+  assert.equal(low.materials[0].key,"district-facade-surfaces-v5-low");
   assert.deepEqual(high.materials[0].profile,{
     brick:[.92,0],stone:[.82,0],stucco:[.87,0],coatedMetal:[.48,.34],
     aluminumFrame:[.43,.28],garage:[.69,.18],condenser:[.54,.52],timber:[.79,0],glass:[.21,0],

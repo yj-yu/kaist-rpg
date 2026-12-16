@@ -305,7 +305,7 @@ window.KaistDistrictBuildings = function(K) {
     glazingWeather:{edge:.11,foot:.07,storefront:.025,max:.18,roughnessGain:.70},
     facadeWeather:{ground:.12,runoff:.045,max:.20,roughnessGain:.45}
   };
-  material.customProgramCacheKey=()=>"district-facade-surfaces-v4-"+K.tier;
+  material.customProgramCacheKey=()=>"district-facade-surfaces-v5-"+K.tier;
   material.onBeforeRender=(_renderer,_scene,camera)=>{
     shopNight.value=1-Math.min(1,K.sun.intensity/.78);
     K.refreshDistrictProbe?.(camera);
@@ -394,6 +394,7 @@ window.KaistDistrictBuildings = function(K) {
         ink*=1.-shade*(1.-.61*shopNight)-foot*.17;
       }
       float pavingWear=0.;
+      float pavingHeight=0.;
       if(streetMode<-.5){
         // Keep stone IDs continuous across the atlas repeat. Each row is
         // 0.5 m deep and alternates by half a metre in the running bond.
@@ -466,9 +467,14 @@ window.KaistDistrictBuildings = function(K) {
             *smoothstep(.04,.44,tone+.14*stain)*splash*fade;
           ink*=1.-trail*vec3(.27,.22,.19);
           pavingWear+=.09*cornerLoss-.105*polish+.08*trail;
+          // Estimated 4 mm rebate. Work in metres so the bevel follows
+          // the light instead of flipping its brightness at the UV seam.
+          float depth=1.-smoothstep(.002,.013,gap);
+          pavingHeight=closeStone*(.0009*grit*nearGrain-.004*depth-.002*cornerLoss);
           `:""}
           float bevel=smoothstep(.003,.008,gap)*(1.-smoothstep(.008,.022,gap));
-          ink*=1.+bevel*(lip<.5?.12:-.13)*(1.-smoothstep(.012,.056,max(fw.x,fw.y*.5)));
+          ${K.tier==="high"?`ink*=1.-.08*bevel*closeStone;`:
+            `ink*=1.+bevel*(lip<.5?.12:-.13)*(1.-smoothstep(.012,.056,max(fw.x,fw.y*.5)));`}
         }else{
           vec2 edge=.5-abs(fract(streetUv)-.5);
           float rim=1.-smoothstep(0.,.017,min(edge.x*.58,edge.y*.20));
@@ -533,6 +539,13 @@ window.KaistDistrictBuildings = function(K) {
       s.fragmentShader=s.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
         metalnessFactor=mix(baseMetalness,0.,paneMask);`);
       s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+        ${K.tier==="high"?`if(streetMode<-.5 && streetMode>-1.5){
+          vec3 du=dFdx(-vViewPosition),dv=dFdy(-vViewPosition);
+          vec3 a=cross(dv,normal),b=cross(normal,du);
+          float det=dot(du,a);
+          vec3 slope=sign(det)*(a*dFdx(pavingHeight)+b*dFdy(pavingHeight))/max(abs(det),1e-9);
+          normal=normalize(normal-slope*inversesqrt(1.+6.25*dot(slope,slope)));
+        }else`:""}
         if(surfaceRelief>.001 && paneMask<.99){
           float reliefHeight=dot(ink,vec3(.2126,.7152,.0722));
           vec2 reliefGradient=vec2(dFdx(reliefHeight),dFdy(reliefHeight))*surfaceRelief*(1.-paneMask);
