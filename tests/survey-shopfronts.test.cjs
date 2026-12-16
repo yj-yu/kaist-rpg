@@ -852,6 +852,27 @@ test("Sidewalk signs meet at the hinge, brace their spread and carry outward-fac
         assert.equal(heads.length,36);
         assert(heads.every(x=>Math.abs(Math.abs(x)-.173)<.011));
       }
+      // Test the cut ends in each sloping leaf's coordinate system.
+      // Dropping the end caps is safe only while the leaf covers them.
+      const braces=["#373936","#736e65"].map(hex=>new T.Color(hex).r);
+      const retainer=new T.Color("#99978b").r;
+      const hits=[0,0],edges=new Set();
+      for(let i=0;i<p.count;i++){
+        const x=p.getX(i),z=p.getZ(i);
+        const d=(Math.abs(z)-.0125)*Math.cos(.18)+(p.getY(i)-.003)*Math.sin(.18)
+          -.9*Math.sin(.18)*Math.cos(.18);
+        const k=braces.findIndex(red=>Math.abs(red-c.getX(i))<1e-6);
+        if(k!==-1){
+          hits[k]++;
+          assert(Math.abs(x)<.25 && Math.abs(d)<.0125);
+        }
+        if(Math.abs(retainer-c.getX(i))<1e-6 && Math.abs(Math.abs(x)-.203)<1e-6){
+          assert(Math.abs(d-.0155)<1e-6);
+          edges.add(Math.sign(x)+"/"+Math.sign(z));
+        }
+      }
+      assert.deepEqual(hits,[48,48]);
+      assert.equal(edges.size,4);
       const rubber=[];
       for(let i=0;i<p.count;i++)if(surfaceClass.getX(i)===2)rubber.push([p.getX(i),p.getY(i),p.getZ(i)]);
       assert.equal(rubber.length,192);
