@@ -129,7 +129,7 @@ window.KRPG.onBuilt(K => {
     // A diagonal pavement joint sometimes runs between the coarse
     // directions. Refine only unresolved rows within the same envelope.
     // Keep the original heading so radial clearance probes stay aligned.
-    if(best.gap>.004){
+    if(best.gap>.001){
       for(const step of [.09,.03,.01]){
         const pivot=best.row;
         for(const [c,s] of ring){

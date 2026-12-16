@@ -174,6 +174,7 @@ module.exports=async({browser,base})=>{
           !contacts.castShadow && !contacts.material.depthWrite && contacts.material.transparent,
         variants,visibility,tableLegs:contactStats(tables,legs(.34)),stoolLegs:contactStats(stools,legs(.124)),
         shoulderLift,feet:contactStats(signs,supports),
+        board167:contactStats(signs.filter(i=>i.estimatedFor==="addr-3020012200104090009009071"),supports),
         board91:contactStats(signs.filter(i=>i.estimatedFor===492589308),supports),
         tires:contactStats(k.districtShopfronts.bikes,[[0,-.62],[0,.62]]),
         adjusted:signs.filter(i=>i.shopAnchor).map(i=>[i.shopAnchor.yaw===i.yaw && i.shopAnchor.estimatedFor===i.estimatedFor,
@@ -217,17 +218,20 @@ module.exports=async({browser,base})=>{
       assert(result.footClearance.individual[key]<=result.footClearance.rows[key],result.footClearance);
     // A row-level comparison alone misses regressions on steep banks.
     // Keep an absolute limit on both the peak and the affected count.
-    assert(result.footClearance.individual.max<.0026,result.footClearance);
+    assert(result.footClearance.individual.max<.0021,result.footClearance);
     assert.equal(result.footClearance.individual.over4mm,0);
     const {base80Samples,base80Max}=result.footClearance.individual;
     assert.equal(base80Samples,36);
     assert(base80Max<.00025,result.footClearance.individual);
+    // Check both metrics. A smaller peak used to hide a worse mean here.
+    assert.equal(result.board167.samples,4);
+    assert(result.board167.meshMax<.00013 && result.board167.meshMean<.00012,result.board167);
     assert.equal(result.board91.samples,4);
     assert(result.board91.meshMax<.0003,result.board91);
     assert(result.mirrors.samples===result.mirrorCount&&result.mirrors.meshMax<.00001,result.mirrors);
     assert(result.boards>0&&result.printed===8&&result.boardTriangles===276&&result.boardVertices<600,result);
     assert(result.feet.mean<.001 && result.tires.mean<.001,result);
-    assert(result.feet.samples===904 && result.feet.meshMean<.000045 && result.feet.meshMax<.0008,result.feet);
+    assert(result.feet.samples===904 && result.feet.meshMean<.00003 && result.feet.meshMax<.0005,result.feet);
     assert(result.adjusted.every(([sameAnchor,d])=>sameAnchor && d>0 && d<=.240001),result);
     assert(result.wireMesh&&result.wireLit&&result.wireChunks>4&&result.wireNormals===result.wireVertices&&
       result.wireVertices>1000&&result.wireVertices<100000&&!result.wireShadow,result);

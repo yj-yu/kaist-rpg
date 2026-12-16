@@ -468,6 +468,7 @@ window.KRPG.onBuilt(K => {
         const rise=K.walkHeightAt(item.x+p.x,item.z+p.z)-item.y-p.y;
         gap=Math.max(gap,Math.abs(rise));
         if(correction){
+          correction.mean+=Math.abs(rise)/4;
           correction.y+=rise/4;
           correction.u+=rise/(4*u);
           correction.v+=rise/(4*v);
@@ -479,14 +480,16 @@ window.KRPG.onBuilt(K => {
     if(best<=.0005)return;
     // Small twists on the bevel need a local correction, not a full
     // 24 cm move. Avoid changing the placement for submillimetre noise.
+    const available=(x,z)=>roomForBoard(x,z)&&
+      !boards.some(o=>o!==board&&Math.hypot(o.x-x,o.z-z)<2.4)&&
+      !poles.some(p=>Math.hypot(p.x-x,p.z-z)<.8);
     const minor=best<=.001,steps=minor?6:12;
     const initial=best;
     search: for(let step=1;step<=steps;step++)for(let i=0;i<8;i++){
       const radius=step*.02;
       const theta=board.yaw+i*Math.PI/4;
       const x=board.x+radius*Math.cos(theta),z=board.z-radius*Math.sin(theta);
-      if(!roomForBoard(x,z)||boards.some(o=>o!==board&&Math.hypot(o.x-x,o.z-z)<2.4)||
-          poles.some(p=>Math.hypot(p.x-x,p.z-z)<.8))continue;
+      if(!available(x,z))continue;
       const candidate={x,z,yaw:board.yaw};
       P.seatOnWalk(K,candidate,.21,.17);
       const gap=error(candidate);
@@ -503,15 +506,45 @@ window.KRPG.onBuilt(K => {
     // Pitch and roll shift the actual four contacts horizontally. On
     // sloping paving, project the remaining height errors back onto
     // the local YXZ plane. Keep the anchor and the 20% grade limit.
-    const c={y:0,u:0,v:0};
-    const prev=error(board,c);
-    if(prev<.0001)return;
-    const u=Math.cos(board.tilt)*Math.sin(board.roll)+c.u;
-    const v=-Math.sin(board.tilt)+c.v;
-    if(Math.hypot(u,v)>.2/Math.hypot(1,.2))return;
-    const tilt=-Math.asin(v),roll=Math.asin(u/Math.cos(tilt));
-    const refined={...board,y:board.y+c.y,tilt,roll};
-    if(error(refined)<prev)Object.assign(board,refined);
+    function project(item){
+      const c={y:0,u:0,v:0,mean:0};
+      let peak=error(item,c),mean=c.mean;
+      const u=Math.cos(item.tilt)*Math.sin(item.roll)+c.u;
+      const v=-Math.sin(item.tilt)+c.v;
+      if(peak>=.0001 && Math.hypot(u,v)<=.2/Math.hypot(1,.2)){
+        const tilt=-Math.asin(v),roll=Math.asin(u/Math.cos(tilt));
+        const refined={...item,y:item.y+c.y,tilt,roll};
+        const next={y:0,u:0,v:0,mean:0};
+        const gap=error(refined,next);
+        if(gap<peak){
+          Object.assign(item,refined);
+          peak=gap;mean=next.mean;
+        }
+      }
+      return {peak,mean};
+    }
+    let fit=project(board);
+    // A twisted slab can leave four equally poor contacts after the
+    // plane fit. Search for a flatter patch within the same 24 cm limit.
+    if(fit.mean<.00015)return;
+    const anchor=board.shopAnchor||{...board};
+    const pivot={x:board.x,z:board.z};
+    for(const radius of [.015,.03,.06,.09,.12,.15,.18,.21,.24]){
+      for(let i=0;i<24;i++){
+        const theta=board.yaw+i*Math.PI/12;
+        const x=pivot.x+radius*Math.cos(theta),z=pivot.z-radius*Math.sin(theta);
+        const travel=Math.hypot(x-anchor.x,z-anchor.z);
+        if(travel<1e-6||travel>.24000001||!available(x,z))continue;
+        const candidate={x,z,yaw:board.yaw};
+        P.seatOnWalk(K,candidate,.21,.17);
+        const next=project(candidate);
+        if(next.peak>=fit.peak || next.mean>=fit.mean-.00002)continue;
+        board.shopAnchor=anchor;
+        Object.assign(board,candidate);
+        fit=next;
+        if(fit.peak<.00008)return;
+      }
+    }
   }
   for(const board of boards)seat(board);
   const variant=printed?new T.InstancedBufferAttribute(new Uint8Array(boards.length),1):null;
