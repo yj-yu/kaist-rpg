@@ -132,9 +132,16 @@ module.exports=async({browser,base})=>{
           return {samples:gaps.length,over4mm:abs.filter(d=>d>.004).length,
             mean:abs.reduce((sum,d)=>sum+d,0)/abs.length,max,x,z};
         };
-        return {rows:stats(rows),individual:stats(individual)};
+        // Track the crossfall view by position, independent of spawn order.
+        const base80=individual.filter((_,i)=>{
+          const pot=k.districtAlleyProps.basins[Math.floor(i/12)];
+          return Math.hypot(pot.x+1083.09,pot.z-884.96)<1.1;
+        });
+        return {rows:stats(rows),individual:{...stats(individual),
+          base80Samples:base80.length,base80Max:Math.max(...base80.map(Math.abs))}};
       }
       const signs=k.districtStreetProps.list.boards;
+      const supports=[-.21,.21].flatMap(x=>[-.17,.17].map(z=>[x,z]));
       const variants=[0,0,0];
       for(const sign of signs)variants[sign.variant]++;
       for(const position of [signs[0],signs.at(-1),signs[0]]){
@@ -166,7 +173,8 @@ module.exports=async({browser,base})=>{
         contactBatch:contacts.isInstancedMesh && contacts.count>0 && contacts.geometry.index.count===6 &&
           !contacts.castShadow && !contacts.material.depthWrite && contacts.material.transparent,
         variants,visibility,tableLegs:contactStats(tables,legs(.34)),stoolLegs:contactStats(stools,legs(.124)),
-        shoulderLift,feet:contactStats(signs,[-.21,.21].flatMap(x=>[-.17,.17].map(z=>[x,z]))),
+        shoulderLift,feet:contactStats(signs,supports),
+        board91:contactStats(signs.filter(i=>i.estimatedFor===492589308),supports),
         tires:contactStats(k.districtShopfronts.bikes,[[0,-.62],[0,.62]]),
         adjusted:signs.filter(i=>i.shopAnchor).map(i=>[i.shopAnchor.yaw===i.yaw && i.shopAnchor.estimatedFor===i.estimatedFor,
           Math.hypot(i.shopAnchor.x-i.x,i.shopAnchor.z-i.z)]),
@@ -211,6 +219,11 @@ module.exports=async({browser,base})=>{
     // Keep an absolute limit on both the peak and the affected count.
     assert(result.footClearance.individual.max<.0026,result.footClearance);
     assert.equal(result.footClearance.individual.over4mm,0);
+    const {base80Samples,base80Max}=result.footClearance.individual;
+    assert.equal(base80Samples,36);
+    assert(base80Max<.00025,result.footClearance.individual);
+    assert.equal(result.board91.samples,4);
+    assert(result.board91.meshMax<.0003,result.board91);
     assert(result.mirrors.samples===result.mirrorCount&&result.mirrors.meshMax<.00001,result.mirrors);
     assert(result.boards>0&&result.printed===8&&result.boardTriangles===276&&result.boardVertices<600,result);
     assert(result.feet.mean<.001 && result.tires.mean<.001,result);
