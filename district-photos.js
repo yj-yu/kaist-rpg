@@ -36,7 +36,15 @@
       [null,[201],[287,323],[409],[465,498],[553,588]],
       [null,[234],[],[409],[465,498],[554]]
     ];
-    panel(0,w,26.9,29.8,.105,[1,2,799,75]);
+    // Mean luminance minima over rows 70..85 of the 800-wide sheet,
+    // trimming five columns from each side. These are shadowed slots
+    // under the stone crown. The 55 mm setback is estimated.
+    const heads=[76,77,77,77,78,78,78];
+    const level=row=>26.9+(94-row)*1.025/18;
+    const pier=(l,r)=>{
+      if(detail)panel(x(l),x(r),26.9,level(74),.105,[l+1,74,r-1,94]);
+    };
+    panel(0,w,detail?level(74):26.9,29.8,.105,[1,2,799,detail?74:75]);
     let left=0;
     for(const [i,[a,b]] of officeBays.entries()){
       // Stone above the wings and narrow reveals between recessed glass strips.
@@ -93,9 +101,19 @@
       // Return the photographic lintel to the recessed window plane,
       // and carry the bottom seam out over the stone spandrel.
       const head=26.9;
-      panel(x(a),x(b),head,head+1.025,.116,[a+1,76,b-1,94]);
+      const line=heads[i],slot=level(line),depth=detail?.05:.116;
+      if(detail){
+        pier(left,a);
+        panel(x(a),x(b),slot,level(74),.105,[a+1,74,b-1,line]);
+        quad([at(x(a),slot,depth),at(x(b),slot,depth),
+          at(x(b),slot,.105),at(x(a),slot,.105)],[a+1,line,b-1,line+1]);
+        for(const u of [a,b])
+          quad([at(x(u),head,depth),at(x(u),head,.105),
+            at(x(u),slot,.105),at(x(u),slot,depth)],[u-1,line,u+1,94]);
+      }
+      panel(x(a),x(b),head,detail?slot:head+1.025,depth,[a+1,detail?line:76,b-1,94]);
       quad([at(x(a),head,-.18),at(x(b),head,-.18),
-        at(x(b),head,.116),at(x(a),head,.116)],[a+1,92,b-1,95]);
+        at(x(b),head,depth),at(x(a),head,depth)],[a+1,92,b-1,95]);
       if(detail){
         // The existing stone model ends at depth zero. Bridge only
         // the thickness of the photo overlay to avoid coplanar jambs.
@@ -108,6 +126,7 @@
       panel(x(a),x(b),4.34,4.412,.092,[a+1,155,b-1,158],-.18);
       left=b;
     }
+    pier(left,800);
     for(let j=0;j<5;j++)panel(x(left),w,4.4+j*4.5,8.9+j*4.5,.025,[698,79,798,155]);
     if(detail)quad([at(x(left),26.9,.025),at(w,26.9,.025),
       at(w,26.9,.105),at(x(left),26.9,.105)],[left+1,73,799,75]);

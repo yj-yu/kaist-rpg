@@ -1134,6 +1134,14 @@ test('wing rails stay level across the sloping crop and Daehak rails stop at the
 test('office transoms follow both edges of each donor band, including substituted rows',()=>{
   for(const detail of [true,false]){
     const {panels,faces}=photoWall('office',46.92,detail);
+    const slots=panels.filter(p=>p[4]===.05);
+    assert.deepEqual(slots.map(p=>p[5][1]),detail?[76,77,77,77,78,78,78]:[]);
+    for(const [l,r,y,top] of slots){
+      assert.equal(y,26.9);
+      assert(panels.some(p=>p[0]===l&&p[1]===r&&p[2]===top&&p[4]===.105));
+      assert(faces.some(({p})=>p[0][0]===l&&p[1][0]===r&&p.every(v=>v[1]===top)
+        &&p[0][2]===.05&&p[2][2]===.105));
+    }
     const panes=panels.filter(p=>p[4]===-.18);
     assert.equal(panes.length,42);
     const dividers=panels.filter(p=>p[4]===-.138);
