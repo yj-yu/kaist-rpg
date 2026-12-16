@@ -504,6 +504,10 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
     return {panes,faces};
   }
   const print=inspect("99e0ecdc-239d-46f2-9a00-85344c6da5b3");
+  const strokes=print.faces.filter(f=>f.tint==='#bdc6d6');
+  assert.equal(strokes.length,20);
+  assert(strokes.every(f=>f.points.every(p=>p[1]>=3.8 && p[1]<3.92)));
+  assert.equal(print.faces.filter(f=>f.tint==='#455771').length,2);
   const liners=print.faces.filter(f=>['#48575d','#687073'].includes(f.tint));
   assert.equal(liners.length,5);
   assert(liners.every(f=>f.finish==='paint'));
@@ -569,6 +573,13 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
   assert.equal(stock.faces.filter(f=>f.tint==="#d8ad6e").length,15);
   assert(stock.panes.some(p=>p[0][1]===.14&&p[2][1]===2.18));
   const bike=inspect(1531059559);
+  assert.equal(bike.faces.filter(f=>f.tint==='#636261').length,2);
+  const cable=bike.faces.filter(f=>f.tint==='#39393b');
+  assert.equal(cable.length,6);
+  for(let i=1;i<cable.length;i++){
+    const [a,b,c,d]=cable[i-1].points,[e,,,h]=cable[i].points;
+    assert(b.every((v,k)=>Math.abs(v+c[k]-e[k]-h[k])<1e-7));
+  }
   const windows=bike.faces.filter(f=>['#34445b','#323c49','#425267','#364558','#252a35'].includes(f.tint));
   assert.equal(windows.length,6);
   assert(windows.every(f=>f.finish==='shelteredGlass'));

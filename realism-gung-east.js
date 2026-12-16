@@ -1991,6 +1991,14 @@
       tube(.065,-.105,.158,-.105,.013,'#363739',.020);
       tube(.16,.51,.37,.51,.035,'#262428',.016);
       tube(-.32,.46,-.41,.51,.019,'#373737',.015);
+      // Estimated brake housing bows forward from the grip to the
+      // front fork. Stay behind the glazing and meet the fork at y=.23.
+      const cable=t=>[-.41-.01*t-.37*t*(1-t),.51-.28*t];
+      for(let i=0;i<6;i++)tube(...cable(i/6),...cable((i+1)/6),.006,'#39393b',.024);
+      // A retaining lip and two diagonal braces carry the display tray.
+      e.quad(cx-.9,cx+.9,seat-.058,seat-.038,axle+.101,'#aea79a','metal');
+      for(const m of [-1,1])
+        tube(m*.52,seat-cy-.32,m*.77,seat-cy-.064,.019,'#636261',.03);
       band(e,.825,.98,.97,.15,'자전거 전문점','#d2d4da','#813335',.113,.025);
       band(e,.966,.999,2.46,.23,'10','#30416d','#eeeef3',.18,.04);
       // Ground-ray estimate of the small deciduous tree to the left of the ramp.
@@ -2052,10 +2060,19 @@
       for(const f of [.16,.665])block(e,V(e,f),3.67,.51,.039,2.29,.04,'#303a53','metal');
       band(e,.16,.665,4.12,1.69,'천 마 문 화 사',null,'#d9bc57',.53,.12,.96,'#384870');
       band(e,.175,.315,3.72,.32,'주문배달',null,white,.53);
-      // The contact line is indicated with small strokes, no phone numbers.
+      // Suggest the small print without fabricating a phone number.
+      // Keep the same ink budget, with unequal strokes and word spaces
+      // on the face of the board rather than floating ahead of it.
       for(let j=0;j<20;j++){
-        const u=V(e,.326+j*.016);
-        e.quad(u-.047,u+.047,3.8,3.91,.541,'#bdc6d6','paint');
+        const u=V(e,.327+j*.0145+Math.floor(j/5)*.009);
+        const w=[.047,.026,.041,.052,.034][j%5];
+        const h=[.113,.082,.105,.097][j%4];
+        e.quad(u-w,u+w,3.8,3.8+h,.487,'#bdc6d6','paint');
+      }
+      // Close the exposed edges of the two end caps to the sign box.
+      for(const u of [edgeL,edgeR]){
+        const rim=(y,d)=>e.at(u,y,d);
+        e.c.face([rim(3.66,.48),rim(3.66,.504),rim(5.914,.504),rim(5.914,.48)],'#455771','metal');
       }
       for(const [a,b,top,bottom] of [[.005,.16,'대형','실사출력'],[.68,.99,'제안서제작   칼라복사','보고서   논문 인쇄']]){
         band(e,a,b,4.88,.93,top,null,white,.53);
