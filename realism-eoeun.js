@@ -2252,6 +2252,9 @@
             }
             for(const l of [a,mid]){
               const r=l+(b-a)/2;
+              // Estimated lower glazing bead sits just in front of the
+              // pane and terminates against the centre and side stiles.
+              e.quad(...span(l+.034,r-.034),sill+.045,sill+.074,-.104,'#484744','metal');
               e.quad(...span(l+.034,r-.034),sill,sill+.045,.028,'#d1cec5','metal');
               e.c.face([P(l+.034,sill+.045,.028),P(r-.034,sill+.045,.028),
                 P(r-.034,sill+.045,-.115),P(l+.034,sill+.045,-.115)],'#807f79','metal');

@@ -1885,6 +1885,9 @@
         c.face([e.at(signL,y,.27),e.at(signR,y,.27),
           e.at(signR,y,.287),e.at(signL,y,.287)],'#414746','metal');
       }
+      // Slope the estimated top cover back to the sign case.
+      c.face([e.at(signL,7.47,.287),e.at(signR,7.47,.287),
+        e.at(signR,7.49,.27),e.at(signL,7.49,.27)],'#aab0ac','metal');
       // End the two horizontal flashings at folded side channels.
       // The outer faces follow the existing 270 mm sign projection.
       for(const [x,dir] of [[signL,1],[signR,-1]]){
@@ -2381,6 +2384,13 @@
             e.at(x,2.706,.09),e.at(x,2.706,.063)],'#353e42','metal');
       }
       block(e,(a0+a1)/2,2.706,.126,a1-a0,.068,.13,'#72716c','metal');
+      // Inferred dark rubber seal under the metal cap. Separate strips
+      // stop at the vertical bars, without crossing the glazing edges.
+      for(const [l,r] of [[a0,V(e,.865)],[V(e,.865),a1]]){
+        e.quad(l+.021,r-.021,2.681,2.706,.071,'#313839','metal');
+        e.c.face([e.at(l+.021,2.681,.071),e.at(r-.021,2.681,.071),
+          e.at(r-.021,2.681,.063),e.at(l+.021,2.681,.063)],'#252a28','metal');
+      }
       // Sloping weather strip under the glass. Split at the central bar.
       for(const [lo,hi] of [[a0,V(e,.865)],[V(e,.865),a1]]){
         const l=lo+.021,r=hi-.021;
