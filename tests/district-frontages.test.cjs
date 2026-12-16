@@ -110,6 +110,13 @@ test("walk height follows the rendered apron across grid lines but leaves the dr
     assert(Math.abs(lift(.6)-.065)<1e-8);
     for(const d of [.1,.32,.39,.51])
       assert(Math.abs(lift(d)-(.085+(lift(stop)-.085)*(d-.02)/(stop-.02)))<1e-8);
+    // The 1.2 m strips on Eoeun-ro 51beon-gil had a kink at 62 cm.
+    api.apron({osm:3,c:[12,12],elevation:{edge:0,apronDepths:Array(5).fill(1.2)}},
+      [[6,12],[16,12],[16,17],[6,17]]);
+    const run=tier==="low"?1.2:1.135;
+    const rise=d=>walkHeightAt(11,12-d)-K.hAt(11,12-d);
+    for(const d of [.4,.62,.9])
+      assert(Math.abs(rise(d)-(.085+(rise(run)-.085)*(d-.02)/(run-.02)))<1e-8);
     K.roadAt=()=>({surfaceY:4});
     assert.equal(walkHeightAt(7,0),4);
   }

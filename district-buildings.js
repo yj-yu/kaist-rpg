@@ -713,10 +713,10 @@ window.KaistDistrictBuildings = function(K) {
         }
       }
       const setback=(junction[0]-x)*tz-(junction[2]-z)*tx;
-      // One crossfall across a narrow slab. A fixed 80 mm middle
+      // Match the entire narrow-walk transition zone above. A fixed 80 mm middle
       // lift created a ridge under shop furniture on 60 cm aprons.
       // Retain raised paths and terrain breaks as independent supports.
-      if(d<1.1 && Math.abs(setback-inner)<1e-6){
+      if(d<=1.7 && Math.abs(setback-inner)<1e-6){
         const level=threshold[1]+(outer[1]-threshold[1])*(inner-.02)/(shoulder[j]-.02);
         if(Math.abs(junction[1]-level)<.008 &&
            junction[1]<=K.hAt(junction[0],junction[2])+.080001)

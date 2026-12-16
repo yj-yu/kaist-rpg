@@ -488,13 +488,15 @@ window.KRPG.onBuilt(K => {
       return gap;
     }
     let best=error(board), chosen;
-    if(best<=.0005)return;
+    if(best<=.00020)return;
     // Small twists on the bevel need a local correction, not a full
     // 24 cm move. Avoid changing the placement for submillimetre noise.
     const available=(x,z)=>roomForBoard(x,z)&&
       !boards.some(o=>o!==board&&Math.hypot(o.x-x,o.z-z)<2.4)&&
       !poles.some(p=>Math.hypot(p.x-x,p.z-z)<.8);
-    const minor=best<=.001,steps=minor?6:12;
+    // If only the final rotation needs correction, try that before
+    // spending time sampling a second patch of pavement.
+    const minor=best<=.001,steps=best<=.0005?0:minor?6:12;
     const initial=best;
     search: for(let step=1;step<=steps;step++)for(let i=0;i<8;i++){
       const radius=step*.02;
@@ -537,7 +539,7 @@ window.KRPG.onBuilt(K => {
     let fit=project(board);
     // A twisted slab can leave four equally poor contacts after the
     // plane fit. Search for a flatter patch within the same 24 cm limit.
-    if(fit.mean<.00015)return;
+    if(fit.mean<.00010)return;
     const anchor=board.shopAnchor||{...board};
     const pivot={x:board.x,z:board.z};
     for(const radius of [.015,.03,.06,.09,.12,.15,.18,.21,.24]){
@@ -549,11 +551,11 @@ window.KRPG.onBuilt(K => {
         const candidate={x,z,yaw:board.yaw};
         P.seatOnWalk(K,candidate,.21,.17);
         const next=project(candidate);
-        if(next.peak>=fit.peak || next.mean>=fit.mean-.00002)continue;
+        if(next.peak>=fit.peak || next.mean>=fit.mean-.00001)continue;
         board.shopAnchor=anchor;
         Object.assign(board,candidate);
         fit=next;
-        if(fit.peak<.00008)return;
+        if(fit.peak<.00005)return;
       }
     }
   }
