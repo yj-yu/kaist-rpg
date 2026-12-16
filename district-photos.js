@@ -637,8 +637,28 @@
           const start=offset,end=offset+196,glass=d-.084;
           panel(a,a+unit,head,y+3.2,d,[start,2,end,top]);
           panel(a,a+unit,y,h,d,[start,bottom,end,198]);
-          panel(a,u(l),h,head,d,[start,top,l,bottom]);
-          panel(u(r),a+unit,h,head,d,[r,top,end,bottom]);
+          // Horizontal stone joints measured separately on the two
+          // piers. Re-use the donor UVs without painting over the pane.
+          // The 8 mm V cut and the repeated floors are estimates.
+          const pier=(left,right,lines)=>{
+            const line=(py,dz)=>[at(u(left),y+3.2*(198-py)/196,d+dz),
+              at(u(right),y+3.2*(198-py)/196,d+dz)];
+            let prev=top,edge=line(top,0);
+            const run=(py,dz)=>{
+              const next=line(py,dz);
+              quad([next[0],next[1],edge[1],edge[0]],[left,prev,right,py]);
+              edge=next;
+              prev=py;
+            };
+            for(const py of lines){
+              run(py-.85,0);
+              run(py,-.008);
+              run(py+.85,0);
+            }
+            run(bottom,0);
+          };
+          pier(start,l,j===1?[84,116,148]:[107,144,181]);
+          pier(r,end,j===1?[88,120]:[75,113,150]);
           pane(u(l),u(r),h,head,glass,[l,top,r,bottom]);
           for(const px of [l,r])
             quad([at(u(px),h,glass),at(u(px),h,d),at(u(px),head,d),at(u(px),head,glass)],
@@ -678,6 +698,14 @@
           for(const px of stiles)
             panel(u(px-2),u(px+2),h+.025,head,d-.018,[px-2,top,px+2,bottom-2],glass);
           const cuts=[l+2,...stiles,r-2];
+          // Slim bright strip at column 275, rows 65..125. End above
+          // the two light objects on the sill, whose depth is unknown.
+          if(j===1){
+            const atLine=(px,py,z)=>at(u(px),y+3.2*(198-py)/196,glass+z);
+            for(const [p,q,s,t] of [[274,275,.001,.015],[275,277,.015,.001]])
+              quad([atLine(p,128,s),atLine(q,128,t),atLine(q,65,t),atLine(p,65,s)],
+                [p,65,q,128]);
+          }
           for(let k=1;k<cuts.length;k++){
             const x0=cuts[k-1]+2,x1=cuts[k]-2;
             for(const py of j===1?[62,143]:[82,179]){

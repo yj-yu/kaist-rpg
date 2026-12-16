@@ -1070,6 +1070,12 @@ test('Daehak keeps all nine openings registered with their stone cutouts and pro
     }
   }
   const {panels,faces}=photoWall('daehak',24.12,true);
+  const joints=faces.filter(({p,uv})=>Math.abs(uv[3]-uv[1]-.85)<1e-8 &&
+    Math.abs(p[2][2]-p[0][2]-.008)<1e-8 && p[2][1]>p[0][1]);
+  assert.equal(joints.length,51);
+  const strips=faces.filter(({uv})=>uv[0]===274 && uv[1]===65 && uv[3]===128);
+  assert.equal(strips.length,3);
+  for(const {p} of strips)assert(Math.abs(p[1][2]-p[0][2]-.014)<1e-8);
   const beads=panels.filter(p=>p[4]===.151);
   assert.equal(beads.length,9);
   for(const [l,r,lo,hi,,uv] of beads){
