@@ -590,7 +590,15 @@
           float soilBand=(1.-smoothstep(.004,.024+.008*grit,distanceToJoint))
             *smoothstep(.02,.42,mottling+.27*fleck.r)*fade;
           diffuseColor.rgb*=1.-vec3(.26,.19,.24)*soilBand;
+          // Paver shoulders catch the light over an estimated 9 mm
+          // bevel on either side. Filter at oblique viewing angles.
+          #ifdef STANDARD
+          float paverBevel=(1.-smoothstep(.003,.012,distanceToJoint))
+            *(1.-smoothstep(.004,.028,pixel));
+          roadHeight=fade*(.0009*grit-.0025*recess-.001*chipped-.001*paverBevel);
+          #else
           roadHeight=fade*(.0009*grit-.0035*recess-.001*chipped);
+          #endif
           finishWear=.08*soilBand+fade*(.11*recess+.05*chipped-.08*smoothstep(-.32,.26,tone+grit*.3));
           diffuseColor.rgb*=1.+grit*.24+mottling*.19+fade*(tone*.38-recess*.42+rim*.15);
           diffuseColor.rgb*=mix(vec3(.95,.935,.915),vec3(1.03,1.035,1.045),
@@ -743,7 +751,7 @@
     });
     if (districtMaterial.isMeshStandardMaterial) districtMaterial.roughness = material.roughness;
     districtMaterial.defines = { DISTRICT_ROAD: 1 };
-    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v10" : "district-pavement-flat-v5";
+    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v11" : "district-pavement-flat-v5";
     districtMaterial.onBeforeCompile = shader => {
       material.onBeforeCompile(shader);
       K.districtShade?.(shader);
