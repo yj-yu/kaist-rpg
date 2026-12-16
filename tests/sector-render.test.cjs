@@ -71,6 +71,25 @@ test("district metal stays opaque even in the exact tint of neighbouring glass",
   }
 });
 
+test("district stones use entrance-relative courses without changing horizontal pavement",()=>{
+  const spec={style:"stone",custom:true,front:"N",anchor:[0,0],detail(c){
+    c.face([[0,0,0],[2,0,0],[2,2,0],[0,2,0]],"#999999","stone");
+    c.face([[0,0,0],[0,0,2],[2,0,2],[2,0,0]],"#999999","stone");
+  }};
+  const window={THREE:T,KAIST_REALISM:{test:{"osm:1":spec}}};
+  vm.runInNewContext(fs.readFileSync(require.resolve("../campus-realism.js"),"utf8"),
+    {window,document:{createElement:()=>({getContext:()=>({})})}});
+  for(const district of [0,1]){
+    const sector=window.KaistCampusFacades({scene:new T.Scene(),renderer:{shadowMap:{enabled:false}},
+      tier:"high",hAt:()=>17.34,onFrame:()=>{}});
+    const p=[[0,0],[10,0],[10,8],[0,8]];
+    sector.add({osm:1,p,c:[5,4],h:7,fl:2,district},p,17.34,[]);
+    const {uv,surfaceKind}=sector.finish().find(m=>m.name.startsWith("campus-walls")).geometry.attributes;
+    assert.deepEqual(Array.from(surfaceKind.array),[2.125,2.125,2.125,2.125,2,2,2,2]);
+    assert.deepEqual([0,1,2,3].map(i=>uv.getY(i)),[0,0,2,2]);
+  }
+});
+
 test("street glass class only tints the surveyed upper facade in either winding",()=>{
   const spec={style:"stone",front:"N",custom:true,detail(c){
     c.face([[-5,0,0],[5,0,0],[5,7,0],[-5,7,0]],"#eee","paint");

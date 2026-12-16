@@ -81,6 +81,13 @@
     }
     for(let k=firstVertex;k<pos.length;k+=3){
       if(Math.abs(norm[k+1])>.82)continue;
+      // Align vertical district stone courses across reveals using the
+      // entrance datum. Keep horizontal stone in world coordinates.
+      const vertex=k/3;
+      if(district && buf.kind[vertex]===2 && Math.abs(norm[k+1])<.08){
+        buf.kind[vertex]=2.125;
+        buf.uv[2*vertex+1]=pos[k+1]-ground;
+      }
       const f=light(pos[k],pos[k+1],pos[k+2],norm[k],norm[k+2]);
       // Street-level splash and contact shading. Only vertical faces of
       // district meshes receive it. Leave campus surfaces and roofs unchanged.
@@ -392,7 +399,8 @@
         s.fragmentShader = s.fragmentShader.replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
           if (finish > 5.5) roughnessFactor = .48;
           else if (finish > 3.5 && finish < 4.5) roughnessFactor = .31;
-          else if (finish > 2.5) roughnessFactor = .57;`);
+          else if (finish > 2.5) roughnessFactor = .57;
+          else if (finish > 2.06) roughnessFactor=clamp(.79+stoneWear,.65,.96);`);
         // Mixed painted and exposed metal on street hardware. Keep it in
         // the opaque shell, separate from the glass probe and sheet ribs.
         s.fragmentShader=s.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
@@ -400,6 +408,7 @@
       }
       s.fragmentShader = s.fragmentShader.replace("#include <color_fragment>", `#include <color_fragment>
         float wallRelief=0.;
+        float stoneWear=0.;
         vec3 authoredTint=diffuseColor.rgb;
         vec2 pixelMetres = max(fwidth(metres),vec2(.0001));
         if (finish < 2.5) {
@@ -439,6 +448,18 @@
               diffuseColor.rgb*=1.+.90*grains*scanWeight;
               wallRelief=scanWeight*(.0008*grains-.0020*amount);
             }
+            ${tier==="high"?`
+            if(finish>2.06 && finish<2.5){
+              // Estimated splash at the plinth and mineral streaks below joints.
+              float visibleStone=1.-smoothstep(.055,.23,max(aa.x,aa.y));
+              float wash=mineralGrain(metres*vec2(8.,1.3));
+              float foot=1.-smoothstep(.025,.48+.17*wash,metres.y);
+              float streak=(1.-smoothstep(.012,.067+.033*wash,seam.x))
+                *(1.-smoothstep(.14,.96,1.-fract(tile.y)));
+              float deposit=visibleStone*(foot*(.15+.16*wash)+streak*.096);
+              diffuseColor.rgb*=1.-deposit*vec3(.84,.94,1.12);
+              stoneWear=visibleStone*(.045*variation+.05*amount)+deposit*.52;
+            }`:""}
             // A narrow bevel catches light at the lip of each recessed joint.
             vec2 bevel = smoothstep(vec2(.006),vec2(.017)+aa*.5,fract(tile));
             bevel *= 1.-smoothstep(vec2(.017),vec2(.033)+aa*.5,fract(tile));
