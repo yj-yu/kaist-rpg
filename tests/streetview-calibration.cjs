@@ -51,3 +51,32 @@ for(const target of targets){
 assert.equal(wallPoint({...r,bearing:r.bearing+180},640,360),null);
 assert.equal(wallPoint(r,1281,0),null);
 console.log("PASS inverse wall coordinates");
+
+// Both facades have enough visible area only with an off-centre crop.
+// These are map estimates, not evidence of a usable or unobstructed photo.
+const all=shops(true);
+for(const osm of ["addr-3020012200104200008010455",683038366]){
+  const target=all.find(t=>t.osm===osm),camera=gameView({...target,panoId:"test"});
+  const job=propose(camera);
+  assert(job);
+  const [u,v,w,h]=job.estimated.rect;
+  assert(Math.abs(u+w-1)>.01);
+  assert(w-u>=.4-1e-10 && h-v>=.2-1e-10 && job.estimated.wallFraction>=.25);
+  assert.equal(job.estimated.occlusionChecked,false);
+  for(const [i,[x,y]] of job.corners.entries()){
+    assert(x>=3 && x<=1277 && y>=3 && y<=690);
+    const pos=wallPoint(camera,x,y);
+    assert(Math.abs(pos.offset-[u,w,w,u][i]*target.width)<1e-6);
+    assert(Math.abs(pos.height-[h,h,v,v][i]*target.height)<1e-6);
+  }
+}
+console.log("PASS clipped facade crops on both sides of the district boundary");
+
+const {frameWall}=require('../tools/streetview/cap.js');
+const centered={mid:[3,-10],height:5,eye:2.5,width:4};
+const pov=frameWall(centered,3,0);
+assert.equal(pov.pan,0);
+assert.equal(pov.tilt,0);
+assert(pov.fov>55&&pov.fov<120);
+assert.equal(frameWall(centered,-2,-10).pan,90);
+assert.equal(frameWall(centered,3,-9).fov,120);

@@ -61,6 +61,221 @@
     };
     return e;
   }
+  // Fit a short concrete transition inside a surveyed passage. Sample both
+  // ends before registering any faces, so the ramp cannot raise itself.
+  // The slope, narrow nosing and surface finish are estimates.
+  kit.driveSill=(e,left,right,floor,drain=false)=>{
+    const c=e.c;
+    const end=(u,d)=>{
+      const [x,,z]=e.at(u,0,d);
+      return Math.max(floor,c.apronAt?.(x,z)??c.walkAt(x,z))+.004;
+    };
+    const start=-.48,stop=.035;
+    const ends=[left,right].map(u=>[end(u,start),end(u,stop)]);
+    const point=(u,d,lift=0)=>{
+      const t=(u-left)/(right-left),s=(d-start)/(stop-start);
+      const h=i=>ends[i][0]*(1-s)+ends[i][1]*s;
+      return e.at(u,h(0)*(1-t)+h(1)*t+lift,d);
+    };
+    const strip=(a,b,d0,d1,lift=0)=>[point(a,d0,lift),point(b,d0,lift),point(b,d1,lift),point(a,d1,lift)];
+    // Split the walk surface at the inlays. A single diagonal across a
+    // twisted entrance can otherwise cut through the drain on one side.
+    function band(a,b,tint='#a29c91',finish='stone'){
+      const top=strip(left,right,a,b);
+      if(c.walkFace)c.walkFace(top,tint,finish);
+      else c.face(top,tint,finish);
+    }
+    for(const d of [start,stop]){
+      const low=u=>e.at(u,floor-.012,d);
+      c.face([point(left,d),point(right,d),low(right),low(left)],'#716d68','stone');
+    }
+    band(-.012,.024,'#69655f','metal');
+    band(.024,stop);
+    if(drain){
+      band(start,-.22);
+      band(-.22,-.065,'#484948','metal');
+      band(-.065,-.012);
+      // The channel is two flat triangles even on a twisted driveway.
+      // Clip every estimated bar to that diagonal, with equal clearance
+      // at both ends. Use the already sampled heights throughout.
+      const [a,b,cross,d]=strip(left,right,-.22,-.065);
+      const bar=(s,t)=>e.at(left+(right-left)*s,.007+a[1]*(1-Math.max(s,t))+
+        b[1]*Math.max(0,s-t)+cross[1]*Math.min(s,t)+d[1]*Math.max(0,t-s),-.22+.155*t);
+      for(let u=left+.04;u<right-.04;u+=.12){
+        const l=(u-left)/(right-left),r=(u+.031-left)/(right-left);
+        const lo=.01/.155,hi=1-lo;
+        const corners=[[l,lo],[r,lo],[r,hi],[l,hi]];
+        for(const side of [-1,1]){
+          const poly=[];
+          corners.forEach(([s,t],i)=>{
+            const [x,y]=corners[(i+1)%4];
+            if(side*(s-t)>=0)poly.push(bar(s,t));
+            if((s-t)*(x-y)<0){
+              const joint=s===x?s:t;
+              poly.push(bar(joint,joint));
+            }
+          });
+          if(poly.length>=3)c.face(poly,'#969897','metal');
+        }
+      }
+    }else{
+      let last=start;
+      for(const d of [-.32,-.24,-.16]){
+        band(last,d);
+        band(d,d+.018,'#726e68');
+        last=d+.018;
+      }
+      band(last,-.012);
+    }
+  };
+  // Inferred cast-iron grid. Sample the finished slope once per
+  // sector. These are decorative surfaces, never new walk triangles.
+  kit.treeWell=(e,u,out,r)=>{
+    const [x,,z]=e.at(u,0,out),c=e.c;
+    const surface=(a,b)=>c.apronAt?.(a,b)??c.walkAt(a,b);
+    // Road polygons use a one-pixel depth bias. Raise the casting
+    // above it at walking distance, bevel the lip back to the pavement.
+    const center=[x,surface(x,z)+.036,z];
+    const spokes=Array.from({length:12},(_,i)=>{
+      const a=i*Math.PI/6,dx=r*Math.cos(a),dz=r*Math.sin(a);
+      const rise=surface(x+dx,z+dz)+.036-center[1];
+      return t=>[x+t*dx,center[1]+t*rise-(t===1?.033:0),z+t*dz];
+    });
+    const draw=(points,color,finish='metal')=>(c.sillReturn||c.face).call(c,points,color,finish);
+    spokes.forEach((p,i)=>{
+      const q=spokes[(i+1)%spokes.length];
+      const band=(a,b,color)=>draw([p(a),q(a),q(b),p(b)],color);
+      draw([center,q(.46),p(.46)],i%3?'#594739':'#665140','stone');
+      band(.46,.53,'#494641');
+      band(.53,.89,'#292826');
+      band(.89,.95,'#5f5b53');
+      band(.95,1,'#454440');
+      // Split each cast sector into four drain slots. Only the
+      // highlights sit above the dark bed. Follow the same apron
+      // interpolation at both ends so the rings meet across a slope.
+      const point=(t,f,h)=>{
+        const a=p(t),b=q(t);
+        return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f+h,a[2]+(b[2]-a[2])*f];
+      };
+      function bar(a,b,l,r,h,color){
+        draw([point(a,l,h),point(a,r,h),point(b,r,h),point(b,l,h)],color);
+      }
+      bar(.53,.89,0,.19,.005,'#716e66');
+      bar(.53,.89,.53,.62,.005,'#625e54');
+      for(const [l,r] of [[.19,.53],[.62,1]])
+        bar(.684,.742,l,r,.005,'#65625a');
+      if(i%3===0)bar(.899,.943,.44,.55,.004,'#989285');
+    });
+  };
+  // Pruned deciduous trees in November surveys. Root positions come from
+  // ground rays. Branch spread, twig angles and remaining leaves are inferred.
+  // Submit to the existing district batch so no tree needs its own draw call.
+  kit.streetTree = (e,u,out,height,spread,seed,leaves=true) => {
+    const [x,,z]=e.at(u,0,out), base=e.c.walkAt(x,z)-.04;
+    const point=(dx,y,d)=>e.at(u+dx*spread,base+y*height,out+d*spread);
+    // Tapered rings replace the two intersecting flat trunk cards.
+    // The base, fork and taper use the same local slope and surveyed stem.
+    const bark=leaves?['#65594a','#7a6a57','#83735e']:['#594942','#6d5a51','#78655b'];
+    function ring(p,r,n){
+      return Array.from({length:n},(_,i)=>{
+        const a=seed+i*2*Math.PI/n;
+        return [p[0]+r*Math.cos(a),p[1],p[2]+r*Math.sin(a)];
+      });
+    }
+    function limb(a,b){
+      for(let i=0;i<a.length;i++){
+        const j=(i+1)%a.length;
+        e.c.face([a[i],b[i],b[j],a[j]],bark[i%3],'paint');
+      }
+    }
+    const fork=point(.02,.39,0),radius=leaves ? .071 : .1;
+    // Flare the buttresses into the apron at the two tree wells. Keep
+    // their tips inside the 0.46r soil opening. Use the same seven faces.
+    const root=ring(point(0,0,0),radius*1.46,7).map(([a,h,b],i)=>{
+      const flare=1+.22*Math.cos(3*i*2*Math.PI/7+seed);
+      a=x+(a-x)*flare;
+      b=z+(b-z)*flare;
+      return [a,(e.c.apronAt?.(a,b)??base+.04)-.04,b];
+    });
+    const collar=ring(point(.004,.044,0),radius,7);
+    limb(root,collar);
+    const crown=ring(fork,.06,7);
+    limb(collar,crown);
+    for(let i=1;i<6;i++)e.c.face([crown[0],crown[i],crown[i+1]],bark[0],'paint');
+    // Keep winter spurs in the same street-local frame as their parent.
+    // Previously the secondary branches used global X/Z, even on rotated lots.
+    const offsetPoint=(p,u,h,d)=>{
+      const q=point(u,0,d);
+      return [p[0]+q[0]-x,p[1]+h,p[2]+q[2]-z];
+    };
+    for(let i=0;i<7;i++){
+      const a=seed+i*2.4,dx=Math.cos(a),dz=Math.sin(a);
+      const reach=i===0 ? .15 : .68+.18*Math.sin(i*5+seed*3);
+      const y=.98-reach*.27;
+      const bend=point(dx*reach*.49,.61+.036*Math.sin(a*3),dz*reach*.44);
+      // A crooked scaffold and a staggered crotch break up the radial fan.
+      // The hinge, taper and twig spread are estimates, not new tree sites.
+      const drift=.074*Math.sin(3*a+seed);
+      const knee=point(.02+dx*reach*.18-dz*drift,.478+.034*Math.cos(2*a),dz*reach*.18+dx*drift);
+      const joint=ring(knee,.031,3);
+      limb(ring(fork,.037,3),joint);
+      limb(joint,ring(bend,.021,3));
+      for(const j of [-1,0,1]){
+        // Vary the pruned crown without moving the recorded stem or
+        // extending the leader. Keep the seed stable across chunk loads.
+        const split=j*(.205+.062*Math.sin(a*5+j));
+        const p=dx*reach-dz*split,q=dz*reach+dx*split;
+        const h=y-Math.abs(j)*(.069+.033*Math.cos(a*4+j));
+        const tip=point(p,h,q);
+        // The leader is straight. Offsetting its spur by the lateral
+        // bow left it floating up to 11 cm off the actual branch.
+        const bow=j===0?0:.054*Math.sin(a*7+j);
+        const elbow=offsetPoint(bend.map((v,k)=>(v+tip[k])*.5),-dz*bow,0,dx*bow);
+        if(j===0)limb(ring(bend,.018,3),ring(tip,.007,3));
+        else {
+          // Reserve closed sections for the leader. Its two slender
+          // laterals use the same two-sided ribbons as the finer shoots.
+          const edge=(v,w)=>offsetPoint(v,-dz*w/spread,0,dx*w/spread);
+          const left=edge(elbow,-.013),right=edge(elbow,.013);
+          e.c.face([edge(bend,-.018),edge(bend,.018),right,left],bark[1],'paint');
+          e.c.face([left,right,edge(tip,.007),edge(tip,-.007)],bark[0],'paint');
+        }
+        // One angled shoot forks partway along each exposed winter limb.
+        // Both segments use the existing two-sided bark batch.
+        if(!leaves){
+          const start=elbow;
+          const side=j||((i%2)?-1:1);
+          const spur=(d,r,y)=>offsetPoint(start,d*dx-r*dz,height*y,d*dz+r*dx);
+          const mid=spur(.073,side*.123,.046);
+          const end=spur(.19,side*.172,.082+.022*Math.sin(a));
+          const edge=(v,w)=>offsetPoint(v,w*dx/spread,0,w*dz/spread);
+          const left=edge(mid,-.007),right=edge(mid,.007);
+          e.c.face([edge(start,-.012),edge(start,.012),right,left],bark[1],'paint');
+          e.c.face([left,right,edge(end,.002),edge(end,-.002)],bark[0],'paint');
+        }
+        // Small two-sided twigs share a tip with the last branch. Each
+        // remaining leaf starts on a twig and hangs at its own angle.
+        for(const side of [-1,1]){
+          const angle=a+side*1.14+j*.48;
+          const X=p+.12*Math.cos(angle),Z=q+.12*Math.sin(angle);
+          const end=point(X,h+.038+.013*Math.sin(3*angle),Z);
+          const offset=(v,r)=>offsetPoint(v,-r*Math.sin(angle)/spread,0,r*Math.cos(angle)/spread);
+          e.c.face([offset(tip,-.008),offset(tip,.008),offset(end,.002),offset(end,-.002)],bark[0],'paint');
+          if(!leaves)continue;
+          for(const t of (side<0?[.54,1]:[.82])){
+            const stem=tip.map((v,k)=>v+(end[k]-v)*t);
+            const length=.101+.027*Math.sin(angle*4+t),w=length*.36;
+            const advance=along=>along*.52/spread;
+            const leaf=(along,across)=>offsetPoint(stem,
+              advance(along)*Math.cos(angle)-across*Math.sin(angle)/spread,-along*.84,
+              advance(along)*Math.sin(angle)+across*Math.cos(angle)/spread);
+            e.c.face([stem,leaf(.42*length,w),leaf(length,0),leaf(.5*length,-w)],
+              ['#a18a44','#be9b41','#847038'][(i+j+side+3)%3],'paint');
+          }
+        }
+      }
+    }
+  };
   kit.edgeTool = edgeTool;
   kit.compass = compass;
 

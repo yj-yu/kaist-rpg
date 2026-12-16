@@ -27,7 +27,7 @@ const recs=JSON.parse(fs.readFileSync(rfile));fs.mkdirSync(outdir,{recursive:tru
     const h=pan*Math.PI/180,t=tilt*Math.PI/180;
     cam.lookAt(x+Math.sin(h)*Math.cos(t)*10,y+Math.sin(t)*10,z-Math.cos(h)*Math.cos(t)*10);
     K.player.mesh&&(K.player.mesh.visible=false);
-    K.renderer.render(K.scene,cam);
+    K.renderWorld(cam);
     window.__shot=K.renderer.domElement.toDataURL('image/jpeg',0.8);
     return true;
   },{x,z,pan:r.pan,tilt:r.tilt,fov:r.fov,fovAxis:r.fovAxis});

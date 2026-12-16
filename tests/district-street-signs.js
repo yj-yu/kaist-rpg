@@ -60,7 +60,7 @@ module.exports = async ({browser,base,out}) => {
       const x=board.x+board.dz/len*4,z=board.z-board.dx/len*4;
       camera.position.set(x,K.hAt(x,z)+1.6,z);
       camera.lookAt(board.x,board.y+.2,board.z);
-      K.renderer.render(K.scene,camera);
+      K.renderWorld(camera);
       return {verified,boards:boards.length/2,shot:K.renderer.domElement.toDataURL("image/png")};
     });
     assert.equal(measured.verified.length,5);

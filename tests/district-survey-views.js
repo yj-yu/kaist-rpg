@@ -13,7 +13,21 @@ const picks = {
 };
 const views = process.env.NAVER_VIEWS?JSON.parse(fs.readFileSync(process.env.NAVER_VIEWS)).shots:process.env.RODEO==="1"?require("./rodeo-cameras.cjs"):[];
 const circuit=process.env.CIRCUIT==="1";
-if(circuit){
+// Optional night diagnostics are never part of the reference panel.
+// STILL=1 NIGHT_SHOPS=1 node tests/run.js tests/district-survey-views.js /tmp/night-shops
+const nightShops=process.env.NIGHT_SHOPS==="1";
+if(nightShops){
+  assert(!circuit && !process.env.NAVER_VIEWS && process.env.RODEO!=="1" &&
+    !process.env.ONLY && process.env.STILL==="1","Use the complete night shop set with STILL=1");
+  const {panel}=require("../tools/streetview/paired-views.cjs");
+  const {shops}=require("../tools/streetview/cap.js");
+  const day=panel(shops(true),new Map(),true).shots;
+  for(const osm of ["99e0ecdc-239d-46f2-9a00-85344c6da5b3",1531059559,484476107]){
+    const camera=day.find(v=>v.osm===osm);
+    assert(camera?.excludeFromVerifiedComparison && camera.kind==="map-estimate");
+    views.push({...camera,name:"night-front-"+osm,road:camera.road+" 22시",hour:22});
+  }
+}else if(circuit){
   assert(!process.env.NAVER_VIEWS && process.env.RODEO!=="1","Use one camera set");
   for(const [road,points] of Object.entries(streets)){
     for(const [x,z,bearing,profile,pano,date] of points){
@@ -44,12 +58,13 @@ module.exports=async ({browser,base,out})=>{
   page.on("pageerror",e=>errors.push(e.message));
   page.on("console",m=>{if(m.type()==="error")errors.push(m.text()+" "+m.location().url);});
   try {
-    await page.addInitScript(()=>{
+    await page.addInitScript(night=>{
+      if(night)localStorage.setItem("kaist.worldclock.v1",JSON.stringify({minute:1320,speed:0}));
       localStorage.setItem("kaist.worldLetter.v1","1");
       if(!location.search.includes("still=1"))return;
       const raf=requestAnimationFrame;
       window.requestAnimationFrame=cb=>cb.name==="frame"?0:raf(cb);
-    });
+    },nightShops);
     await page.route("https://api.open-meteo.com/**",r=>r.fulfill({json:{current:{weather_code:0,temperature_2m:12}}}));
     await page.goto(base+"?city=off&play=off&avatar=classic&server=off&gfx="+gfx+(process.env.STILL==="1"?"&still=1":""),{waitUntil:"commit"});
     await page.waitForFunction(()=>window.__g?.districtMeshes,null,{timeout:180000});
@@ -57,6 +72,7 @@ module.exports=async ({browser,base,out})=>{
       const k=__g;
       await k.ground.userData.ready;
       await document.fonts.ready;
+      if(!await k.prepareMasonry())throw Error("Facade masonry missing");
       if(k.tier!=="low" && (!await k.districtPaneReady||!await k.districtSkyReady))throw Error("Street textures missing");
       if(!(await k.districtPhotosReady).every(Boolean))throw Error("Landmark textures missing");
       return k.districtSurfaceReady;
@@ -73,13 +89,24 @@ module.exports=async ({browser,base,out})=>{
     }
     if(circuit||wallAudit)fs.writeFileSync(path.join(out,"frames.jsonl"),"");
     for(const v of chosen){
-      const {jpg,...metrics}=await page.evaluate(async ({v,preview})=>{
+      const {jpg,...metrics}=await page.evaluate(async ({v,preview,nightShops})=>{
         const k=__g, {x,z,eye,bearing,pitch,fov}=v;
         k.player.pos.x=x;k.player.pos.z=z;
         for(let i=0;i<2;i++)await new Promise(requestAnimationFrame);
         const c=new k.T.PerspectiveCamera(fov,16/9,.1,preview?230:2000);
         const h=bearing*Math.PI/180,y=k.hAt(x,z)+eye;
         c.position.set(x,y,z);c.lookAt(x+Math.sin(h),y+Math.tan(pitch*Math.PI/180),z-Math.cos(h));
+        if(nightShops){
+          k.camera.position.copy(c.position);
+          k.clock.setTime(v.hour);
+          for(const name of ["updateWorldClock","updateStreetTables","updateNightLighting"]){
+            const hook=k.frameHooks.find(h=>h.name===name);
+            if(!hook)throw Error("Missing "+name);
+            hook(.3,1000,.3);
+          }
+          if(!k.clock.night || k.sun.intensity>.06 || k.clock.hour!==22)
+            throw Error("Night lighting was not applied");
+        }
         k.player.mesh.visible=false;k.followShadow(x,z);
         let nearbyProps=0;
         k.scene.traverse(o=>{
@@ -88,10 +115,10 @@ module.exports=async ({browser,base,out})=>{
             if(o.name.startsWith("district-"))nearbyProps+=o.count;
           }
         });
-        const r=k.renderer;r.render(k.scene,c);
+        const r=k.renderer;k.renderWorld(c);
         return {jpg:r.domElement.toDataURL("image/jpeg",.95).split(",")[1],y,
           nearbyProps,insideBuilding:!!k.buildingAt(x,z),calls:r.info.render.calls,triangles:r.info.render.triangles};
-      },{v,preview});
+      },{v,preview,nightShops});
       assert(Number.isFinite(metrics.y) && metrics.triangles>0 && jpg.length>1000,v.name);
       fs.writeFileSync(path.join(out,v.name+".jpg"),Buffer.from(jpg,"base64"));
       shots.push({...v,...metrics});

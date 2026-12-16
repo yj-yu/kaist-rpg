@@ -71,7 +71,7 @@
     const group=new T.Group(),leaves=[];
     group.name="push-door";parent.add(group);
     const metal=new T.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.37});
-    const glass=new T.MeshStandardMaterial({color:glassColor,roughness:.21,metalness:.05,transparent:true,opacity:.23,depthWrite:false});
+    const glass=new T.MeshStandardMaterial({color:glassColor,roughness:.21,metalness:0,transparent:true,opacity:.23,depthWrite:false});
     for(let i=0;i<count;i++){
       const side=(count===2 ? i===0 : hinge==="left") ? 1 : -1;
       const hingeX=-side*(width*.5-.008),w=width/count-.016;

@@ -371,7 +371,10 @@
     e.quad(u0, u1, y, y+h, out, col, 'paint');
     const P = (u, o) => e.at(u, y+h, o);
     e.c.face([P(u0, out), P(u1, out), P(u1, 0), P(u0, 0)], col, 'paint');
-    if (ends) for (const u of [u0, u1]) e.c.face([e.at(u, y, 0), e.at(u, y, out), e.at(u, y+h, out), e.at(u, y+h, 0)], col, 'paint');
+    // Estimated shadowed underside, visible to pedestrians below a sill.
+    const side=out<=.10 && h<=.08 ? e.c.sillReturn || e.c.face : e.c.face;
+    if (ends) side([e.at(u0,y,0),e.at(u1,y,0),e.at(u1,y,out),e.at(u0,y,out)],'#797772','paint');
+    if (ends) for (const u of [u0, u1]) side([e.at(u, y, 0), e.at(u, y, out), e.at(u, y+h, out), e.at(u, y+h, 0)], col, 'paint');
   }
   // 벽 구멍 하나에 창: 유리는 벽에서 depth만큼 들어가고 네 옆면(문설주, 인방, 창대 안쪽)을 세운다.
   function opening(e, u0, u1, y0, y1, o = {}) {
@@ -382,7 +385,10 @@
     c.face([P(u0,y1,0), P(u0,y1,-d), P(u1,y1,-d), P(u1,y1,0)], reveal, o.fin || 'paint');
     const [x,,z] = e.at((u0+u1)/2, 0, -d);
     c.glazing?.(x, (y0+y1)/2, z, u1-u0, y1-y0, o.glass || '#5d7379', o.sash || 'pair', e.n, o.blinds ?? true);
-    if (o.sill !== false) ledge(e, u0-.06, u1+.06, y0-.06, .06, .07, o.sillCol || '#cfcbc0');
+    // The inset frame projects 10 cm, less than the standard 14 cm
+    // recess. Close the gap even on deep stair landings without a ledge.
+    if (d>0) c.face([P(u0,y0,0),P(u1,y0,0),P(u1,y0,-d),P(u0,y0,-d)], reveal, o.fin || 'paint');
+    if (o.sill !== false) ledge(e, u0-.06, u1+.06, y0-.06, .06, .07, o.sillCol || '#cfcbc0',true);
   }
   // 변의 일부 구간 [u0,u1]에만 벽을 채우고 구멍을 남긴다(kit.wallWithOpenings는 변 전체를 채운다).
   function wallSpan(e, u0, u1, y0, y1, ops, wall, fin) {
@@ -418,7 +424,7 @@
     for (const u of [u0, u1]) c.face([e.at(u,0,0), e.at(u,0,-d), e.at(u,top,-d), e.at(u,top,0)], frame, 'paint');
     c.face([e.at(u0,top,0), e.at(u0,top,-d), e.at(u1,top,-d), e.at(u1,top,0)], '#55595a', 'paint');
     const bays = Math.max(1, Math.round(w/2.2)), bw = w/bays;
-    const door = Math.min(bays-1, s.doorBay ?? 0);
+    const door = s.displayOnly ? -1 : Math.min(bays-1, s.doorBay ?? 0);
     // Keep a continuous interior across panes. This is generic shop artwork,
     // not an observation of the tenant's inventory.
     if (s.text) c.display?.([
@@ -441,7 +447,7 @@
         e.box(handle,.77,-d+.14,.038,.59,.045,'#c4c6c1','metal');
         for (const y of [.8,1.28]) e.box(handle,y,-d+.11,.035,.04,.23,frame,'paint');
         if (bw>1.35) e.box(m+.55,0,-d+.06,.045,2.16,.09,frame,'paint');
-      } else if ((j + (s.seed||0)) % 2 === 1) {
+      } else if (!s.displayOnly && (j + (s.seed||0)) % 2 === 1) {
         const paper = pick(['#f2e6c9','#f6d34a','#e86a4f','#ffffff','#9fd0e6'], (s.seed||0)+j);
         e.quad(m-.29,m+.29,1.25,2.02,-d+.035,paper,'paint');
         e.quad(m-.25,m+.25,1.54,1.95,-d+.042,film,'paint');
@@ -449,10 +455,34 @@
       }
     }
     for (let j = 0; j <= bays; j++) e.box(u0 + bw*j, 0, -d+.06, .08, top, .08, frame, 'paint');
-    // 간판 상자
+    // The recessed glass sits 35 cm behind the facade. Close the floor
+    // and land the door on the existing apron without raising the entire shop.
+    const floor=(u,depth,y)=>e.at(u,y,depth);
+    const l=u0+door*bw+.04,r=l+bw-.08;
+    const landing=(a,b)=>c.face([floor(a,-d,.041),floor(b,-d,.041),
+      floor(b,.004,.026),floor(a,.004,.026)],'#89857b','stone');
+    if(s.displayOnly){
+      // Continuous sill behind a fixed menu window, instead of a door
+      // threshold and a pull protruding between the cards.
+      landing(u0,u1);
+      c.face([floor(u0,-d,.3),floor(u1,-d,.3),floor(u1,.063,.266),floor(u0,.063,.266)],'#817781','metal');
+    }else{
+      landing(u0,l);
+      landing(r,u1);
+    }
+    if(!s.displayOnly && r>l){
+      e.quad(l,r,.037,.128,-d+.07,'#656564','metal');
+      e.quad(l,r,.128,.148,-d+.071,'#bcb7aa','metal');
+      c.face([floor(l,-d,.041),floor(r,-d,.041),floor(r,.004,.026),floor(l,.004,.026)],'#aca79e','metal');
+    }
+    // Estimated folded metal cap and underside. Keep the existing sign face.
     if (s.sign !== false) {
       const bg = s.sign || '#f0eee8', mid = (u0+u1)/2, y = top + .06;
       e.box(mid, y, .3, w-.1, signH, .3, bg, 'paint');
+      const a=u0+.05,b=u1-.05;
+      e.quad(a,b,y+.003,y+.036,.305,'#5b5550','metal');
+      c.face([e.at(a,y-.012,0),e.at(b,y-.012,0),e.at(b,y-.012,.305),e.at(a,y-.012,.305)],'#807a74','metal');
+      e.quad(a,b,y+signH-.024,y+signH,.305,'#b6afa1','metal');
       if (s.text) {
         const [x,,z] = e.at(mid, 0, .315);
         c.sign(s.text, x, y + signH/2, z, (w-.4)*.92, signH*.62, {paper:null, ink:s.ink || (lum(bg) > .55 ? '#2a2a2e' : '#fbf6ea')}, e.n);
@@ -672,7 +702,21 @@
   function doorway(e, u, gh, w = 1.3) {
     opening(e, u-w/2, u+w/2, .02, 2.25, {wall:'#6a6d6c', glass:'#55666a', sash:'transom', blinds:false, sill:false, depth:.25});
     // 출입구 위 작은 캐노피
-    ledge(e, u-w/2-.3, u+w/2+.3, 2.45, .1, .7, '#b8b5ac');
+    ledge(e, u-w/2-.3, u+w/2+.3, 2.45, .1, .7, '#b8b5ac',true);
+    // Shallow jamb-mounted braces and a pull in the existing recess.
+    // Keep the inferred fixings away from the central walking line.
+    for(const x of [u-w/2-.09,u+w/2+.09]){
+      const p=(y,d)=>e.at(x,y,d);
+      e.c.face([p(2.19,0),p(2.45,.59),p(2.45,.48),p(2.244,0)],'#736d65','metal');
+    }
+    if(w>.52){
+      const x=u+w*.29;
+      e.box(x,.83,-.105,.037,.52,.04,'#c2bdb2','metal');
+      for(const y of [.87,1.27])
+        e.c.face([e.at(x-.017,y,-.25),e.at(x+.017,y,-.25),
+          e.at(x+.017,y,-.135),e.at(x-.017,y,-.135)],'#665f55','metal');
+      e.quad(u-w/2+.055,u+w/2-.055,.06,.15,-.147,'#736f69','metal');
+    }
   }
   // 위층 한 층: 계단실 자리는 반 층 내려간 세로 유리 띠
   function storeyWithStair(e, y0, y1, wins, story, wall, fin, stairU, office, surround, observed) {
@@ -792,6 +836,15 @@
       } };
   }
   const civicAt = (osm, o) => { area['osm:'+osm] = civic(o); };
+  // The south school photograph (middle.webp) shows four classroom rows.
+  // The short west elevation in DATA alone suggested a three-storey house
+  // and placed the entrance about five metres below the courtyard. Use
+  // the 14.4 m estimate shared by world.js and the rectified photo wall.
+  area['osm:663389323'] = {
+    ...civic({floors:4,gh:3.6,story:3.4,parapet:.6,wall:'#d8d9dc',stone:'#aaa9a6',
+      glass:'#456289',front:[-789,469.1,-658.9,421.1],az:160,bay:5.33,win:.81,band:false}),
+    anchor:[-723.25,446.09]
+  };
   // 유성구청(대학로 211). 층수는 거리뷰 판독(2026-11-11, 0z602l-7b5BMyl0Gc61Teg)에서 보인 4개 층, 정면은 대학로 쪽 긴 변(추정).
   civicAt('481320999', { floors:4, gh:4.4, story:3.8, wall:'#d9d5ca', stone:'#a9a59b', glass:'#3f5a64', bay:3.4, win:.72, allReveal:true,
     front:[-401.10, 851.10, -442.70, 872.80], az:152, entry:{u:0, w:5.2}, canopy:4, name:'유성구청', roofName:{u:0} });
@@ -847,6 +900,11 @@
     e.c.face([P(u0,y0,0), P(u0,y0,-depth), P(u0,y1,-depth), P(u0,y1,0)], reveal, 'paint');
     e.c.face([P(u1,y0,-depth), P(u1,y0,0), P(u1,y1,0), P(u1,y1,-depth)], reveal, 'paint');
     e.c.face([P(u0,y1,0), P(u0,y1,-depth), P(u1,y1,-depth), P(u1,y1,0)], reveal, 'paint');
+    // The external sill ends at the masonry plane. Bridge the remaining
+    // reveal to the glass, without extending over the outer ledge.
+    if(depth>0){
+      e.c.face([P(u0,y0,0),P(u1,y0,0),P(u1,y0,-depth),P(u0,y0,-depth)],reveal,'paint');
+    }
     const n = Math.max(1, Math.round((u1-u0)/pane)), w = (u1-u0)/n;
     for (let j = 0; j < n; j++) {
       const [x,,z] = e.at(u0 + w*(j+.5), 0, -depth);
@@ -857,6 +915,20 @@
     // 벽에서 직각으로 나온 세로 간판(양면). 글자는 한 자씩 위에서 아래로.
     const out = 1.05, d = .8;
     e.box(u, y0, out, .16, y1-y0, d, bg, 'paint');
+    // The existing board starts 25 cm off the masonry. Estimate a pair
+    // of stand-offs and a folded aluminium edge, clear of the type.
+    const rear=out-d;
+    for(const h of [y0+.17,y1-.17]){
+      e.quad(u-.089,u+.089,h-.127,h+.127,.016,'#635e59','metal');
+      e.box(u,h-.036,rear+.012,.088,.072,rear+.012,'#706c66','metal');
+    }
+    for(const side of [-1,1]){
+      const rail=(v,h)=>e.at(u+.085*side,h,v);
+      for(const x of [rear,out-.028])
+        e.c.face([rail(x,y0),rail(x+.028,y0),rail(x+.028,y1),rail(x,y1)],'#898482','metal');
+      for(const y of [y0,y1-.043])
+        e.c.face([rail(rear,y),rail(out,y),rail(out,y+.043),rail(rear,y+.043)],'#6b6763','metal');
+    }
     const chars = [...text].slice(0, Math.max(1, Math.floor((y1-y0)/.62)));
     const step = (y1-y0-.2)/chars.length, sz = Math.min(.56, step*.9);
     for (const side of [-1, 1]) {
@@ -882,7 +954,7 @@
       if (q.b - q.a < .3) return;
       e.quad(last, q.a, 0, g.gh, 0, gw, fin);
       const [k, , , t, bg, fg, aw, sh] = q.it;
-      if (k === 's') shop(e, q.a, q.b, g.gh, { wall: gw, fin, sign: bg ?? false, ink: fg, text: t, fixed: true, seed: i + o.seed, awning: aw, signH: sh ?? 1.15, doorBay: i % 2, glass: '#7f8f8b' });
+      if (k === 's') shop(e, q.a, q.b, g.gh, { wall: gw, fin, sign: bg ?? false, ink: fg, text: t, fixed: true, seed: i + o.seed, awning: aw, signH: sh ?? 1.15, doorBay: i % 2, displayOnly:fs.displayOnly, glass: '#7f8f8b' });
       else if (k === 'd') entrance(e, q.a, q.b, g.gh, gw, fin);
       else if (k === 'l') {
         wallSpan(e, q.a, q.b, 0, g.gh, [{ u: (q.a+q.b)/2, w: q.b-q.a-.3, sill: .02, head: g.gh-.5 }], gw, fin);
@@ -900,12 +972,17 @@
       const fw = T.wall || wall;
       if (T.t === 'none') { e.quad(0, e.len, y0, y1, 0, fw, fin); continue; }
       // 창 항목 [u0,u1,창대 비,창머리 비]: 뒤의 둘이 있으면 그 창만 높이가 다르다(계단실 유리 같은 것).
-      const wins = (T.w ? T.w.map(w => [...S(w), w[2], w[3]]) : defaultWins(e.len, o.seed)).filter(([a, b]) => b - a > .3);
+      const wins = (T.w ? T.w.map(w => [...S(w), w[2], w[3], w[4]]) : defaultWins(e.len, o.seed)).filter(([a, b]) => b - a > .3);
       const SH = w => [g.st*(w[2] ?? T.s ?? .3), g.st*(w[3] ?? T.h ?? .8)];
       kit.wallWithOpenings(e, y0, y1, wins.map(w => { const [sill, head] = SH(w); return { u: (w[0]+w[1])/2, w: w[1]-w[0], sill, head }; }), fw, fin);
       for (const w of wins) {
         const [a, b] = w, [sill, head] = SH(w);
-        if (T.t === 'rib' || w[2] != null) { ribbon(e, a, b, y0+sill, y0+head, T.glass || '#6d9aa0', T.pane || 1.6); if (sill > .2) ledge(e, a-.04, b+.04, y0+sill-.05, .05, .06, T.sill || '#c9c6bd'); }
+        if (T.t === 'rib' || w[2] != null) {
+          // Optional light count follows the actual span after corner clipping.
+          const pitch=Number.isInteger(w[4]) && w[4]>0 ? (b-a)/w[4] : T.pane || 1.6;
+          ribbon(e,a,b,y0+sill,y0+head,T.glass || '#6d9aa0',pitch);
+          if(sill>.2)ledge(e,a-.04,b+.04,y0+sill-.05,.05,.06,T.sill || '#c9c6bd',true);
+        }
         else opening(e, a, b, y0+sill, y0+head, { wall: fw, sash: b-a > 2.4 ? 'triple' : 'pair', glass: T.glass || '#5d7379', sillCol: T.sill || '#d9d5ca' });
       }
     }
@@ -952,7 +1029,7 @@
     const roofY = gh + st*(f-1), height = roofY + par, g = { f, gh, st, par, roofY };
     o.seed = o.seed ?? 7;
     return { custom: true, style: o.fin === 'brick' ? 'brick' : 'stone', wall: o.wall, roof: o.roof || '#8b918b', glass: '#5d7379', trim: o.trim || '#d8d4ca',
-      floors: f, height, front: o.az, skirt: true,
+      floors: f, height, front: o.az, skirt: true, anchor:o.anchor,
       detail(c) {
         const done = new Set();
         for (const fs of o.faces) done.add(handFace(c, fs, o, g).index);
@@ -1037,6 +1114,8 @@
         // 현관 캐노피: 짙은 갈색 반원 지붕, 기둥 넷
         {
           const u0 = 17.2, u1 = 25.6, dep = 7.5, y = 4.3, r = 2.9, seg = 18;
+          // The 4 m satellite peak falls inside the photographed arcade.
+          c.coveredEntry?.(F.at(u0,0,0),F.at(u1,0,0),F.at(u0,0,dep));
           const arch = (i,d,dy=0) => F.at(u0+(u1-u0)*(1-Math.cos(i*Math.PI/seg))/2,
             y+r*Math.sin(i*Math.PI/seg)+dy,d);
           for(let i=0;i<seg;i++){
@@ -1044,7 +1123,27 @@
             c.face([arch(i,dep,-.38),arch(i,0,-.38),arch(i+1,0,-.38),arch(i+1,dep,-.38)],'#766358','paint');
             c.face([arch(i,dep,-.38),arch(i+1,dep,-.38),arch(i+1,dep),arch(i,dep)],'#413630','panel');
           }
-          for (const u of [u0+.4, u1-.4]) for (const o of [dep-.4, 1.2]) F.box(u, 0, o+.25, .5, y-.45, .5, '#e3ded4', 'stone');
+          // Estimated spring beams under the arch. Extend the end posts
+          // to their bearing plates instead of leaving daylight above them.
+          for(const side of [-1,1]){
+            const edge=side<0?u0:u1,u=edge-side*.4;
+            F.box(edge-side*.28,y-.52,dep,.68,.54,dep,'#55463f','metal');
+            for(const o of [dep-.4,1.2]){
+              F.box(u,0,o+.25,.5,y-.64,.5,'#e3ded4','stone');
+              F.box(u,y-.64,o+.31,.62,.12,.62,'#9b9285','stone');
+              F.box(u,0,o+.29,.58,.29,.58,'#948b83','stone');
+            }
+          }
+          // Pair of inferred sliding doors in the second lobby bay.
+          const centre=18+1.75*1.5;
+          for(const u of [centre-.875,centre,centre+.875])
+            F.box(u,.05,-.26,.065,2.62,.14,'#777d7a','metal');
+          F.box(centre,2.67,-.23,1.82,.14,.17,'#b3b7af','metal');
+          for(const side of [-1,1]){
+            const u=centre+side*.436;
+            F.box(u,.06,-.25,.8,.16,.15,'#7e8482','metal');
+            F.box(u,1.03,-.28,.8,.056,.02,'#c4cec8','paint');
+          }
           F.box((u0+u1)/2, -.1, 3.2, u1-u0-1, .25, 3.2, '#b9b2a6', 'stone');
         }
         // 나머지 변: 본관(높이 TOWER)과 날개(높이 WING)
@@ -1119,7 +1218,7 @@
   // in the 2026-11 survey by building, never load the reference photos here.
   function observedShop(id,wall,ground,windows,opts={}){
     const {e:[x,z,x1,z1],az,s,f}=DATA[id];
-    handAt(id,{f,az,seed:s,wall,extra:opts.extra ? (c,g)=>opts.extra(frontOf(c,[x1,z1,x,z]),g) : undefined,gh:opts.gh??3.7,st:2.85,fin:opts.fin||'stone',
+    handAt(id,{f,az,seed:s,wall,anchor:opts.anchor,extra:opts.extra ? (c,g)=>opts.extra(frontOf(c,[x1,z1,x,z]),g) : undefined,gh:opts.gh??3.7,st:2.85,fin:opts.fin||'stone',
       faces:[{e:[x1,z1,x,z],g:ground,gw:opts.base||wall,
         up:{t:opts.type||'rib',w:windows,s:opts.sill??.28,h:opts.head??.82,
           pane:opts.pane||1.35,glass:opts.glass||'#688183'},
@@ -1133,31 +1232,68 @@
     // o4JHauj40ZAde4WkbOcQgw, Nov 2026. Visible window centres are
     // about 4.2 m apart on the projected west wall. End bays are inferred.
     const bays=gym ? Array.from({length:8},(_,i)=>[9.2+i*4.2,12.06+i*4.2])
-      : [[2,3.4],[5.7,10.3,.51,.76],[12.3,18.5],[20.4,26.6],[28.5,34.7],[36.6,40.5]];
-    handAt(id,{f:gym ? 2 : 3,gh:gym ? 2.12 : 4.25,st:gym ? 4.86 : 4.25,par:gym ? .92 : 1.05,
+      : [[4.5,5.3],[8.5,12.3,.53,.76],[14,20.1],[21.5,27.6],[28.7,34.3],[35.2,39.1]];
+    const second=gym?null:[bays[0],[8.4,9.3,.39,.64],[11.7,12.5,.39,.64],...bays.slice(2)];
+    handAt(id,{f:gym ? 2 : 3,gh:gym ? 2.12 : 5.66,st:gym ? 4.86 : 4.8,par:gym ? .92 : 1.05,
       az,seed:s,wall:gym?'#896c60':'#b39085',fin:'brick',
-      faces:[{e:face,g:gym?[]:[['x',11,41],['l',43,49]],
+      faces:[{e:face,g:gym?[]:[['x',7,40],['l',42,48]],
+        fl:gym?undefined:{2:{t:'rib',w:second,
+          s:.23,h:.83,pane:1.18,glass:'#788792'}},
         up:{t:'rib',w:bays,s:gym ? .06 : .23,h:gym ? .83 : .8,pane:gym ? .72 : .98,glass:gym?'#293342':'#798d99'}}],
       extra(c,g){
         const {e,U,span}=frontOf(c,face);
-        const trim=gym?'#ccc7bc':'#dbc4b6';
-        for(const u of (gym?[...bays.map(([a])=>a-.67),42.13]:[4.5,11.4,19.5,27.6,35.6,41.7]))
-          e.box(U(u),0,.14,gym ? .54 : .48,g.roofY,.36,trim,'stone');
+        const trim=gym?'#9b9690':'#dbc4b6';
+        for(const u of (gym?[...bays.map(([a])=>a-.67),42.13]:[6.7,13.35,20.82,28.2,34.75,39.82]))
+          e.box(U(u),0,.14,gym ? .39 : .48,g.roofY,.36,trim,'stone');
         for(let y=g.gh;y<g.roofY;y+=g.st)ledge(e,0,e.len,y,.14,.19,trim);
         if(!gym){
-          const windows=bays.slice(2).map(([a,b])=>span(a+.4,b-.4));
-          wallSpan(e,...span(11,41),0,g.gh,windows.map(([a,b])=>({
-            u:(a+b)/2,w:b-a,sill:1.33,head:3.24
+          const windows=[[8.1,13],...bays.slice(2).map(([a,b])=>[a+.55,b-.55])].map(([a,b])=>span(a,b));
+          wallSpan(e,...span(7,40),0,g.gh,windows.map(([a,b])=>({
+            u:(a+b)/2,w:b-a,sill:2.85,head:4.94
           })),'#9b827c','brick');
+          for(const [l,r] of windows){
+            ribbon(e,l,r,2.85,4.94,'#637780',1.18);
+            ledge(e,l,r,2.79,.06,.1,'#c4c4be');
+            // Estimated drip and head shadow inside the ground floor bays.
+            e.quad(l,r,2.765,2.792,.094,'#696663','metal');
+            e.quad(l,r,4.858,4.94,-.094,'#4c504e','metal');
+          }
         }
-        if(!gym)for(const [a,b] of bays.slice(2)){
-          const [l,r]=span(a+.4,b-.4);
-          ribbon(e,l,r,1.33,3.24,'#637780',1.18);
+        if(!gym){
+          // Follow the recorded bay breaks, including the narrow stair
+          // windows on level two. The folded sill profile is estimated.
+          for(const floor of [2,3]){
+            const row=floor===2?second:bays;
+            for(const [a,b,lo=.23,hi=floor===2?.83:.8] of row){
+              const y=g.gh+(floor-2)*g.st;
+              const sill=y+lo*g.st,head=y+hi*g.st;
+              const [l,r]=span(a,b);
+              e.quad(l,r,head-.083,head,-.09,'#535653','metal');
+              e.quad(l,r,sill-.085,sill-.05,.04,'#786962','stone');
+              for(const u of [l,r]){
+                const inset=u===l?.043:-.043;
+                e.quad(Math.min(u,u+inset),Math.max(u,u+inset),sill,head-.083,-.087,'#67615d','metal');
+              }
+            }
+          }
         }
         if(gym){
           e.quad(0,e.len,6.17,g.roofY,.016,'#a48857','paint');
           for(const [a,b] of bays){
-            for(const y of [3.29,4.25,5.19])e.quad(...span(a,b),y,y+.07,.035,'#c3c5c4','metal');
+            // Close the exposed undersides of the three transoms. Their
+            // front projections follow the surveyed grid above the walkway.
+            const [l,r]=span(a,b);
+            for(const y of [3.29,4.25,5.19]){
+              c.face([e.at(l,y,.035),e.at(r,y,.035),e.at(r,y,-.12),e.at(l,y,-.12)],'#646867','metal');
+              e.quad(l,r,y+.06,y+.085,.039,'#e1dfd5','metal');
+            }
+            e.quad(l,r,2.265,2.319,.079,'#63594f','stone');
+            // The lower sash is guarded by narrow vertical bars.
+            for(let j=1;j<16;j++){
+              const t=a+(b-a)*j/16;
+              if(j%4)e.quad(...span(t-.014,t+.014),2.4,3.3,.05,'#929894','metal');
+            }
+            for(const y of [3.29,4.25,5.19])e.quad(...span(a,b),y,y+.085,.035,'#c4c7c5','metal');
             for(let k=0;k<=4;k++){
               const u=a+(b-a)*k/4;
               e.quad(...span(u-.032,u+.032),2.41,6.16,.032,'#c9cdce','metal');
@@ -1166,6 +1302,14 @@
           }
           // Grey fascia and curved metal roof. Rise and depth are estimates.
           ledge(e,0,e.len,g.roofY-.18,1.1,.72,'#77797a',true);
+          // The long folded edge returns to the wall under the fascia.
+          const lip=(u,d)=>e.at(u,g.roofY-.18,d);
+          c.face([lip(0,0),lip(e.len,0),lip(e.len,.72),lip(0,.72)],'#515358','metal');
+          e.quad(0,e.len,g.roofY-.18,g.roofY-.129,.726,'#515358','metal');
+          for(const [a] of bays){
+            const u=U(a-.67);
+            e.quad(u-.017,u+.017,g.roofY-.129,g.roofY+.92,.725,'#585b5d','metal');
+          }
           const roof=(u,t)=>e.at(u,g.roofY+g.par+2.12*Math.sqrt(4*t*(1-t)),.65-23.8*t);
           for(let i=0;i<12;i++){
             const t=i/12,v=(i+1)/12;
@@ -1181,13 +1325,38 @@
             c.face([rib(x,0),rib(x+.055,0),rib(x+.055,1/12),rib(x,1/12)],'#598693','metal');
           }
           // Covered walkway and its slim posts along the left-hand bays.
-          for(const u of [7,11,15,19,23])e.box(U(u),0,2.36,.11,2.8,.11,'#59606a','metal');
+          // Estimate the base plates from the canopy width. Anchor each
+          // post on the actual local grade rather than a single flat datum.
+          for(const u of [7,11,15,19,23]){
+            const [x,,z]=e.at(U(u),0,2.305);
+            const base=c.walkAt(x,z);
+            e.box(U(u),base,2.45,.29,.105,.29,'#90877e','stone');
+            e.box(U(u),base+.1,2.36,.11,2.7-base,.11,'#59606a','metal');
+            e.box(U(u),2.66,2.4,.19,.14,.42,'#454952','metal');
+            for(const side of [-1,1]){
+              const p=(a,h)=>e.at(U(u+a*side),h,2.33);
+              c.face([p(.05,2.35),p(.05,2.43),p(.46,2.8),p(.37,2.8)],'#636a74','metal');
+            }
+          }
           e.box(U(15),2.8,2.43,16.3,.13,2.43,'#596879','metal');
-          for(let u=7;u<=23;u+=1)e.box(U(u),2.94,2.43,.045,.045,2.43,'#969ea6','metal');
+          // Rounded leading edge above the access path. Its radius is inferred.
+          const canopy=(u,j,r=0)=>e.at(U(u),2.8+(.22+r)*Math.sin(j*Math.PI/8),2.43+(.24+r)*Math.cos(j*Math.PI/8));
+          c.face([e.at(U(7),2.935,0),e.at(U(23),2.935,0),canopy(23,4),canopy(7,4)],'#637587','metal');
+          for(let j=0;j<4;j++)c.face([canopy(7,j),canopy(23,j),canopy(23,j+1),canopy(7,j+1)],'#637587','metal');
+          // Thin folded seams lie on the roof and wrap around the nose.
+          // No hidden underside or rear end cap for each separate strip.
+          for(let u=7;u<=23;u++){
+            const edge=(x,d)=>e.at(U(x),2.943+.085*d/2.43,d);
+            c.face([edge(u-.022,0),edge(u+.022,0),edge(u+.022,2.43),edge(u-.022,2.43)],'#969ea6','metal');
+            for(let j=0;j<4;j++){
+              const lip=(x,k)=>canopy(x,k,.008);
+              c.face([lip(u-.022,j),lip(u+.022,j),lip(u+.022,j+1),lip(u-.022,j+1)],'#95a3ad','metal');
+            }
+          }
         }
         // Surveyed street fence, estimated setback and post spacing.
-        const end=gym ? 42 : 41, start=gym ? 6 : 18, setback=gym ? 7.3 : 4.5;
-        const metal=gym ? '#928f86' : '#538577';
+        const end=gym ? 42 : 42.5, start=gym ? 6 : 20.5, setback=gym ? 7.3 : 8.8;
+        const metal=gym ? '#928f86' : '#5a957c';
         for(const y of [.46,1.6])e.quad(...span(start,end),y,y+.09,setback,metal,'metal');
         e.quad(...span(start,end),0,.45,setback,gym?'#9a877a':'#75736e','stone');
         for(let u=start;u<end;u+=.24)e.quad(...span(u,u+.047),.44,1.69,setback,metal,'metal');
@@ -1195,34 +1364,1019 @@
         if(gym){
           // Separate sidewalk rail, curb and school-zone panel. Location
           // inferred from the photograph, not a surveyed collision boundary.
-          const rail=10.1, steel='#a0a29b';
-          e.box(U(24),0,rail+.08,28,.17,.34,'#77736e','stone');
-          for(let u=10;u<=38;u+=2)e.box(U(u),.12,rail,.085,1.06,.09,steel,'metal');
-          for(const y of [.3,.97])e.quad(...span(10,38),y,y+.058,rail+.01,steel,'metal');
+          // o4JHauj40ZAde4WkbOcQgw. Inferred dark pavers, granite curb
+          // and a pair of wavy guard bars outside the diamond rail.
+          const rail=10.55, steel='#8c8178';
+          // Follow ground level across the school forecourt and pavement.
+          const surface=(u,d,y)=>{
+            const p=e.at(U(u),0,d);
+            p[1]=c.walkAt(p[0],p[2])+y;
+            return p;
+          };
+          const paving=(a,b,d0,d1,y,col)=>c.face([surface(a,d0,y),surface(b,d0,y),
+            surface(b,d1,y),surface(a,d1,y)],col,'stone');
+          for(let u=10;u<38;u+=2){
+            paving(u,u+2,2.4,setback,.065,'#968b7e');
+            paving(u,u+2,setback,rail,.135,'#a29a93');
+            paving(u,u+.03,setback,rail,.139,'#453f3c');
+          }
+          for(const y of [.28,.98]){
+            const h=t=>y+.095*Math.cos(t*Math.PI);
+            for(let u=10;u<38;u+=.25){
+              const bar=(t,offset)=>surface(t,rail+.055,h(t)+offset);
+              c.face([bar(u,0),bar(u+.25,0),bar(u+.25,.04),bar(u,.04)],'#c2c3be','metal');
+            }
+          }
+          // Follow elevation changes with a continuous curb anchored below grade.
+          for(let u=10;u<38;u+=2){
+            const rim=(t,d,y)=>surface(t,d,y);
+            c.face([rim(u,rail+.16,-.24),rim(u+2,rail+.16,-.24),
+              rim(u+2,rail+.16,.164),rim(u,rail+.16,.164)],'#847972','stone');
+            c.face([rim(u,rail,.164),rim(u+2,rail,.164),
+              rim(u+2,rail+.16,.164),rim(u,rail+.16,.164)],'#ada59b','stone');
+          }
+          for(let u=10;u<=38;u+=2)e.box(U(u),surface(u,rail,.13)[1],rail,.085,1.02,.09,steel,'metal');
+          for(const y of [.32,.95])for(let u=10;u<38;u+=2)
+            c.face([surface(u,rail,y),surface(u+2,rail,y),surface(u+2,rail,y+.045),surface(u,rail,y+.045)],steel,'metal');
           for(let u=10.5;u<38;u+=1){
             const diamond=[[0,.98],[.34,.66],[0,.34],[-.34,.66]];
             for(let k=0;k<4;k++){
               const [x,y]=diamond[k],[a,b]=diamond[(k+1)%4];
-              const point=(dx,h,scale)=>e.at(U(u+dx*scale),.66+(h-.66)*scale,rail);
-              c.face([point(x,y,1),point(a,b,1),point(a,b,.83),point(x,y,.83)],'#79a3a4','metal');
+              const point=(dx,h,scale)=>surface(u+dx*scale,rail+.02,.66+(h-.66)*scale);
+              c.face([point(x,y,1),point(a,b,1),point(a,b,.83),point(x,y,.83)],'#599fa4','metal');
             }
           }
-          const pole=U(17);
+          for(const u of [17,26]){
+            const base=surface(u,rail,0)[1];
+            e.box(U(u),base+.45,rail+.1,.4,.4,.04,'#b4493b','paint');
+            e.sign('30',U(u),base+.65,.32,.32,{paper:'#eeeae2',ink:'#292628'},rail+.12);
+          }
+          // Trunks sit inside the guard rail. Keep the left estimate
+          // on the sidewalk since its photo foot is obscured by the curb.
+          kit.streetTree(e,U(17.26),rail-.31,5.01,1.35,.62);
+          kit.streetTree(e,U(27.55),9.38,5.02,1.54,1.82);
+          const pole=U(18);
+          // Low masonry sill and distinct caps over the fence piers.
+          e.box(U(24),.42,setback+.15,36,.12,.31,'#ccc6bd','stone');
+          e.quad(...span(start,end),.53,.59,setback+.012,'#59493f','metal');
+          // Sill joints and short cross rails under the top bar.
+          for(let u=start;u<end;u+=1)e.quad(...span(u,u+.032),.02,.45,setback+.02,'#695c56','stone');
+          e.quad(...span(start,end),1.37,1.43,setback+.04,'#776f6a','metal');
+          for(let u=start;u<=end;u+=4)e.box(U(u),1.85,setback+.03,.43,.07,.46,'#968981','stone');
           e.box(pole,0,8.16,.105,4.45,.11,steel,'metal');
           e.box(pole,2.74,8.28,.86,1.62,.14,'#393838','metal');
           e.quad(pole-.39,pole+.39,2.8,4.11,8.3,'#e4b52c','paint');
           c.face([e.at(pole-.32,3.52,8.31),e.at(pole+.32,3.52,8.31),
             e.at(pole,4.05,8.31)],'#2869a5','paint');
           e.sign('어린이',pole,3.66,.43,.16,{ink:'#ffffff'},8.32);
+          // Shallow folded frame and two tabs under the existing sloped
+          // school sign cap. Stay clear of the three lettering panels.
+          for(const dx of [-.31,.31]){
+            const u=pole+dx;
+            c.face([e.at(u,4.35,8.16),e.at(u,4.35,8.25),e.at(u,4.46,8.2975),e.at(u,4.50,8.2075)],steel,'metal');
+          }
+          e.quad(pole-.4,pole+.4,4.335,4.37,8.5,'#303e4a','metal');
           c.face([e.at(pole-.4,4.37,8.5),e.at(pole+.4,4.37,8.5),
             e.at(pole+.4,4.61,7.96),e.at(pole-.4,4.61,7.96)],'#4c617b','metal');
           e.sign('어린이보호구역',pole,4.23,.81,.14,{ink:'#ffe996'},8.31);
           e.sign('천천히',pole,3.24,.7,.25,{paper:'#b74637',ink:'#ffffff'},8.32);
         }
-        if(!gym)ledge(e,0,e.len,g.roofY,g.par,.72,'#98a7b6');
+        if(!gym){
+          // Stone gateposts and retractable gate, inferred setback from the
+          // same view as the trees. Keep the driveway collision-free.
+          for(const u of [12.9,20.5]){
+            e.box(U(u),0,setback+.19,1.21,3.18,1.21,'#b2afa6','stone');
+            e.box(U(u),3.18,setback+.23,1.3,.14,1.3,'#cac7be','stone');
+            for(let j=1;j<6;j++)
+              e.quad(...span(u-.605,u+.605),.53*j,.53*j+.025,setback+.2,'#77736d','paint');
+            e.box(U(u),.72,setback+.24,.23,1.48,.05,'#606465','metal');
+          }
+          for(let i=0;i<18;i++){
+            const a=13.51+i*.355,b=a+.35;
+            for(const [y,h] of [[.18,1.13],[1.13,.18]]){
+              const point=(u,v)=>e.at(U(u),v,setback);
+              c.face([point(a,y),point(a+.03,y),point(b,h),point(b-.03,h)],'#858680','metal');
+            }
+          }
+          for(const y of [.15,1.11])e.quad(...span(13.5,19.9),y,y+.07,setback,'#a09f99','metal');
+          for(const u of [13.6,15.1,16.7,18.3,19.8])e.box(U(u),0,setback+.02,.09,.19,.08,'#53514d','metal');
+          // Utility pole and cabinet seen in front of the gate. Depth estimated.
+          const pole=U(23.39);
+          e.box(pole,0,13.6,.19,10.4,.19,'#89898e','stone');
+          for(const y of [1.3,2.8,4.7,7.4,9.1])
+            e.box(pole,y,13.62,.27,.07,.27,'#4b4a49','metal');
+          e.box(pole+.18,.85,13.73,.39,.58,.32,'#8a7068','metal');
+          e.box(pole-.14,1.81,13.68,.2,1.42,.24,'#77767b','metal');
+          e.box(pole-.19,3.34,13.82,.52,.08,.36,'#4f657b','metal');
+          // Recessed transoms and downpipes visible between the classroom bays.
+          for(const u of [6.4,13.04,34.47,40.25]){
+            e.box(U(u),0,.21,.095,g.roofY,.12,'#ccc3ac','metal');
+            for(const y of [1.2,4.5,8.75,12])e.box(U(u),y,.23,.14,.055,.16,'#776f66','metal');
+          }
+          for(const [a,b] of bays.slice(2)){
+            for(const y of [3.8,7.72,13.3])e.quad(...span(a+.08,b-.08),y,y+.065,.022,'#c1c1bc','metal');
+          }
+          ledge(e,0,e.len,g.roofY,g.par,.72,'#98a7b6');
+        }
       }});
   }
   // November 2026. The side returns and interiors remain estimates.
+  // 어은로48번길 30, i31q3ZQWa8141VKw2XE4iA. Narrow chamfer between
+  // the two shop windows. Cars hide the sills and bottom of each column.
+  {
+    const front=[-211.2,733.8,-215.5,732.9];
+    const returns=[[-215.5,732.9,-224.2,738.5],[-204.9,743.5,-211.2,733.8]];
+    const up={t:'rib',w:[[1.37,2.99]],s:.31,h:.71,pane:.84,glass:'#647f82'};
+    const side={t:'rib',w:[[1.14,2.72],[4.6,6.21],[8.01,9.42]],s:.3,h:.73,pane:.81};
+    handAt(484476111,{az:12,seed:7820,f:3,gh:4.51,st:3.28,par:1,
+      wall:'#c4c5d1',fin:'stone',faces:[
+        {e:front,g:[['s',.64,3.79,'Raon Bricks',false,null,null,1.1]],gw:'#514947',
+          up,fl:{3:{...up,wall:'#6b6d7a'}}},
+        ...returns.map(e=>({
+          e,up:side,gw:'#554d4b',g:[['l',.29,3.8],['l',4.04,8.86]]} ))
+      ],extra(c,g){
+        const {e,U,span}=frontOf(c,front);
+        e.box(U(2.2),3.32,.21,4.48,1.14,.23,'#23232e','paint');
+        for(const [label,y,w,h] of [['Raon Bricks',3.82,3.54,.52],['Local Craft Beer',4.21,1.46,.14],['Tap House',3.49,.76,.11]])
+          e.sign(label,U(2.2),y,w,h,{paper:null,ink:'#eeeaea'},.23);
+        // Turn the coping around both corners. Infer the condenser spacing
+        // and cable route below the left windows from the frontage review.
+        ledge(e,0,e.len,4.41,.1,.27,'#323237');
+        e.quad(0,e.len,3.318,3.37,.217,'#4e4848','metal');
+        // Inferred bottom rail, corner folds and recessed entry head.
+        // Avoid the lettering and leave the full transom visible.
+        const soffit=(u,d)=>e.at(U(u),3.315,d);
+        c.face([soffit(.05,.025),soffit(4.35,.025),soffit(4.35,.22),soffit(.05,.22)],'#353034','metal');
+        e.quad(...span(.05,4.35),3.299,3.32,.223,'#978e82','metal');
+        for(const u of [.69,3.71]){
+          const edge=(y,d)=>e.at(U(u),y,d);
+          c.face([edge(.11,.025),edge(.11,.105),edge(3.31,.105),edge(3.31,.025)],'#302e33','metal');
+          e.quad(...span(u-.036,u+.036),.11,3.31,.106,'#655c55','metal');
+          e.quad(...span(u-.025,u-.009),.11,3.31,.11,'#a09a91','metal');
+        }
+        for(const edge of [.05,4.35])
+          e.quad(...span(edge-.023,edge+.023),3.37,4.41,.217,'#544f50','metal');
+        for(const ends of returns){
+          const side=frontOf(c,ends);
+          ledge(side.e,0,side.e.len,4.41,.1,.27,'#323237');
+          if(ends===returns[1]){
+            const edge=side.e;
+            for(const offset of [1.42,2.67])condenser(edge,side.U(edge.len-offset),g.gh+.125);
+            edge.quad(...side.span(edge.len-3.55,edge.len-.85),g.gh+.21,g.gh+.25,.084,'#83786c','metal');
+            edge.box(side.U(edge.len-3.54),g.gh+.2,.087,.058,1.36,.08,'#877f75','metal');
+          }
+        }
+        // Dark tiled returns and pale wall fixtures flank the opening.
+        for(const [a,b,u] of [[0,.64,.19],[3.79,e.len,4.19]]){
+          for(const h of [.58,1.16,1.74,2.32,2.9])
+            e.quad(...span(a,b),h,h+.017,.022,'#817878','stone');
+          e.box(U(u),2.58,.115,.26,.6,.14,'#524c4b','metal');
+          e.quad(...span(u-.11,u+.11),2.61,3.15,.122,'#e6ded1','paint');
+          for(const y of [2.7,2.83,2.96])e.quad(...span(u-.074,u+.074),y,y+.018,.13,'#80776b','metal');
+        }
+        // Recessed threshold and pull rail. Depth behind the cars is inferred.
+        ledge(e,...span(.64,3.79),.025,.085,.14,'#918986');
+        // Estimated brushed-metal push plates, door sweep and closer.
+        // Leave the upper panes and the two side lights unobstructed.
+        for(const [u0,u1] of [[1.28,2.13],[2.23,3.22]]){
+          e.quad(...span(u0,u1),.11,.29,.051,'#656363','metal');
+          e.quad(...span(u0,u1),.26,.283,.054,'#a8a49e','metal');
+          e.quad(...span(u0,u1),.108,.146,.059,'#25252a','paint');
+        }
+        e.box(U(2.98),2.395,.102,.41,.099,.092,'#756e68','metal');
+        for(const y of [.825,1.703])e.box(U(2.255),y,.142,.083,.051,.137,'#82796f','metal');
+        e.box(U(2.255),.77,.162,.034,1.03,.045,'#c2b6a6','metal');
+        for(const u of [.69,1.23,2.18,3.27,3.71])e.quad(...span(u-.042,u+.042),0,3.28,.02,'#1d1e21','metal');
+        e.quad(...span(.65,3.73),2.51,2.6,.04,'#231f22','metal');
+        for(const y of [g.gh,g.gh+g.st]){
+          for(const h of [.88,2.42])ledge(e,...span(1.22,3.15),y+h,.102,.19,'#c5c3bd');
+          for(const u of [1.37,2.18,2.99])e.quad(...span(u-.036,u+.036),y+.98,y+2.42,.04,'#d1d1ce','metal');
+          // Return the pale outer frame to the recessed side walls.
+          // Slim seal inside each jamb, shadow below the sill.
+          for(const [u,dir] of [[1.37,1],[2.99,-1]]){
+            const depth=(v,h)=>e.at(U(u),y+h,v);
+            e.c.face([depth(.04,.982),depth(.155,.982),depth(.155,2.42),depth(.04,2.42)],'#84817d','metal');
+            e.quad(...span(u-.032,u+.032),y+.982,y+2.42,.155,'#e3ded5','metal');
+            const a=u+dir*.044;
+            e.quad(...span(a-.012,a+.012),y+.982,y+2.42,.075,'#494949','metal');
+          }
+          e.quad(...span(1.25,3.12),y+.836,y+.88,.082,'#726d6c','stone');
+          for(const u of [1.42,2.91])e.box(U(u),y+.73,.12,.11,.17,.15,'#7d7874','stone');
+        }
+      }});
+  }
+  // 어은로48번길 5, uw6WGEHxdDYuj6pIShl7dA. Front is 4.64 m across.
+  // Side tenant widths and the unseen rear are estimates.
+  {
+    const front=[-310.2,788.5,-309.6,783.9],purple='#8954bc';
+    const side={t:'rib',w:[[.53,6.22]],s:.15,h:.81,pane:1.2};
+    handAt(492168258,{az:97,seed:5686,f:4,gh:4.26,st:3.02,par:.39,wall:'#c6ccd1',
+      faces:[
+        // Four observed cards span the corner. Infer a fixed display
+        // here and keep the two adjoining entrance layouts unchanged.
+        {e:front,displayOnly:true,g:[['s',.86,3.78,'theVenti',false,null,null,1.15]],gw:purple,
+          up:{t:'rib',w:[[.68,3.96]],s:.04,h:.96,pane:1.14}},
+        {e:[-309.6,783.9,-313.2,778.3],up:side,gw:'#9161b1',
+          g:[['s',.1,4.93,'theVenti',purple,'#f7edff',null,1.05],['d',5.08,6.47]]},
+        {e:[-324.9,797.8,-310.2,788.5],gw:'#54434c',up:{...side,w:[[.71,7.9],[8.31,16.92]]},
+          g:[['l',.17,6.68],['s',6.96,13.58,'',false],['s',13.72,17.33,'theVenti',purple,'#ffffff']]}
+      ],extra(c,g){
+        const {e,U,span}=frontOf(c,front);
+        const label=(word,x,y,w,h,ink,d)=>e.sign(word,U(x),y,w,h,{paper:null,ink},d);
+        e.box(U(2.32),3.14,.28,4.78,1.02,.31,'#71459c','paint');
+        ledge(e,0,e.len,4.16,.096,.41,'#573378',true);
+        // Estimated head shadow and lower folded lip. Preserve both
+        // tenant labels and follow the measured 4.64 m corner frontage.
+        e.quad(...span(0,4.64),4.077,4.16,.284,'#55346e','metal');
+        e.quad(...span(0,4.64),3.14,3.185,.286,'#4b2b64','metal');
+        e.quad(...span(0,4.64),3.185,3.207,.288,'#ae91c1','metal');
+        label('theVenti',1.79,3.65,2.63,.56,'#fff9fd',.3);
+        label('COFFEE',3.72,3.61,1.03,.3,'#fff9fd',.3);
+        // The 35% scan crosses the lower part of the upper sign. Keep
+        // the hand-read purple shop fascia below it and the logo in front.
+        const scan=c.elevation?.fasciaScan;
+        const board=scan?.[0]===35 && scan[1]?.length===1 ? scan[1][0][2] : '#69646a';
+        e.box(U(2.32),4.41,.16,3.09,2.68,.19,board,'paint');
+        // Edge strips around the upper panel stand proud of the backing
+        // without touching the projected logo or sign on the lower floor.
+        for(const u of [.786,3.854])
+          e.quad(...span(u-.015,u+.015),4.415,7.08,.17,'#48404e','metal');
+        for(const h of [4.413,7.048])
+          ledge(e,...span(.77,3.87),h,.039,.192,'#968e91');
+        label('RA-ON',2.32,5.4,2.72,.67,'#fffbf5',.18);
+        label('TABLE TENNIS CLUB',2.32,4.89,2.56,.16,'#ffffff',.18);
+        for(const h of [5.9,6.07,6.24])e.quad(...span(1.15,3.47),h,h+.07,.18,'#90bb59','paint');
+        // Simple paddle and ball, drawn with a hollow rim and angled grip.
+        const ring=(j,r)=>e.at(U(2.36+r*Math.cos(j*Math.PI/10)),6.29+r*Math.sin(j*Math.PI/10),.2);
+        for(let j=0;j<20;j++){
+          c.face([ring(j,.405),ring(j,.445),ring(j+1,.445),ring(j+1,.405)],'#ededef','paint');
+          c.face([ring(j,.405),ring(j+1,.405),ring(j,0)],'#878593','paint');
+        }
+        c.face([[2.05,6.09],[2.17,5.98],[1.79,5.66],[1.72,5.75]].map(([u,y])=>e.at(U(u),y,.21)),'#a2c267','paint');
+        const ball=j=>e.at(U(2.96+.145*Math.cos(j*Math.PI/6)),6.63+.145*Math.sin(j*Math.PI/6),.2);
+        for(let j=1;j<11;j++)c.face([ball(0),ball(j),ball(j+1)],'#a3ce6c','paint');
+        for(const [i,words] of [['장풍','체력','다이어트'],['더블','복싱','클럽']].entries()){
+          for(const [j,word] of words.entries()){
+            const u=1.24+j*1.08,y=7.48+i*.61;
+            e.quad(...span(u-.51,u+.51),y-.28,y+.28,.095,'#eee7ea','paint');
+            label(word,u,y,.86,.27,'#955079',.104);
+          }
+        }
+        // Give the rails a return to the glass. Bridge only the window
+        // opening, leaving the painted spandrels and club lettering clear.
+        for(const h of [8.55,9.45,10.35,11.25,12.15,13.05]){
+          const edge=(u,y,d)=>e.at(U(u),y,d);
+          e.quad(...span(.66,3.98),h,h+.061,.07,'#554649','metal');
+          const back=h===10.35?0:-.12;
+          for(const y of [h,h+.061])
+            c.face([edge(.68,y,.07),edge(3.96,y,.07),edge(3.96,y,back),edge(.68,y,back)],
+              y===h?'#453f42':'#a89fa3','metal');
+        }
+        for(let j=0;j<4;j++){
+          const u=1.29+j*.69;
+          e.quad(...span(u-.294,u+.294),1.33,2.23,.02,j%2?'#a3a3ca':'#9cb1cb','paint');
+          // Shallow frames and caption lines, inferred from the panel
+          // layout. Use no product artwork, prices or invented lettering.
+          for(const h of [1.308,2.23])
+            e.quad(...span(u-.308,u+.308),h,h+.021,.046,'#d7d1cc','metal');
+          for(const dx of [-.306,.294])
+            e.quad(...span(u+dx,u+dx+.012),1.329,2.23,.046,'#514253','metal');
+          // Abstract drink illustrations on the four menu cards.
+          const cup=['#76513f','#ba8260','#65453b','#bf9c68'][j];
+          c.face([[-.096,1.58],[.096,1.58],[.132,1.98],[-.132,1.98]].map(([x,y])=>e.at(U(u+x),y,.031)),cup,'paint');
+          e.quad(...span(u-.15,u+.15),1.98,2.04,.04,'#ede6dc','paint');
+          e.quad(...span(u-.19,u+.19),1.4,1.48,.04,'#f0e9d9','paint');
+          e.quad(...span(u-.152,u+.152),1.94,1.971,.043,'#51434c','paint');
+          // Estimate the cup rim, tapered sleeve and ice in the existing
+          // four cards. Leave the surrounding glazing and print size intact.
+          // Share the near-detail index range with sill returns. The
+          // silhouettes and menu frames remain in the distant mesh.
+          const mark=(points,col,d=.042)=>(c.sillReturn||c.face)(points.map(([x,y])=>e.at(U(u+x),y,d)),col,'paint');
+          const line=(l,r,b,t,col,d)=>mark([[l,b],[r,b],[r,t],[l,t]],col,d);
+          mark([[-.11,1.72],[.11,1.72],[.119,1.84],[-.119,1.84]],
+            ['#b79170','#906345','#af896c','#96845a'][j]);
+          const top=[1.93,1.884,1.92,1.898][j];
+          line(-.11,.11,top-.024,top,'#dfcab3');
+          line(-.092,.092,1.575,1.608,'#413638');
+          line(-.061,-.038,1.654,1.899,'#dfbca2',.044);
+          line(-.136,.113,1.433,1.453,'#695b62',.045);
+          // Fold the top edge of the card into the existing metal clip.
+          for(const h of [1.329,2.251]){
+            const lip=(x,d)=>e.at(U(u+x),h,d);
+            c.face([lip(-.308,.015),lip(.308,.015),lip(.308,.046),lip(-.308,.046)],'#847782','metal');
+          }
+        }
+        // Retain the surveyed widths and existing panel joints. Infer the
+        // mounting rails and metal jambs on the two piers.
+        for(const [a,b] of [[.02,.86],[3.78,4.61]]){
+          const x=a<1 ? b : a;
+          e.box(U(x),.02,.089,.069,3.12,.16,'#563166','metal');
+          ledge(e,...span(a,b),.04,.19,.073,'#514456');
+          // Folded cladding on either side of the menu display. The
+          // joint heights and the shadow at the foot are inferred.
+          for(const y of [.33,1.25,2.29]){
+            e.quad(...span(a+.035,b-.035),y,y+.018,.009,'#583971','metal');
+            e.quad(...span(a+.035,b-.035),y+.018,y+.027,.01,'#ad84cf','metal');
+          }
+        }
+        // Folded soffit and recessed kick plates under the corner
+        // display. End the panels inside the existing purple jambs.
+        const corner=(u,d)=>e.at(U(u),3.134,d);
+        c.face([corner(.86,.025),corner(3.78,.025),corner(3.78,.272),corner(.86,.272)],'#513063','metal');
+        e.quad(...span(.87,3.77),3.07,3.137,.062,'#462452','metal');
+        e.quad(...span(.91,3.73),.12,.264,.063,'#45374a','metal');
+        e.quad(...span(.91,3.73),.242,.266,.067,'#998695','metal');
+        for(const u of [1.64,2.32,3]){
+          // Bridge the menu frame to the recessed glazing. Metal depth
+          // is inferred, and stops short of the existing glass plane.
+          for(const x of [u-.012,u+.012])
+            c.face([e.at(U(x),.268,.066),e.at(U(x),1.06,.066),
+              e.at(U(x),1.06,-.334),e.at(U(x),.3,-.334)],'#473d47','metal');
+          e.quad(...span(u-.012,u+.012),.12,1.06,.066,'#392842','metal');
+          e.quad(...span(u+.012,u+.026),.268,1.06,.067,'#735581','metal');
+        }
+        for(const h of [1.24,2.27])ledge(e,...span(.92,3.72),h,.036,.068,'#59465b',true);
+        for(let j=0;j<4;j++){
+          const u=1.29+j*.69;
+          for(const dx of [-.19,.19])e.quad(...span(u+dx-.014,u+dx+.014),1.268,2.27,.012,'#857788','metal');
+          e.quad(...span(u-.245,u+.245),2.124,2.154,.036,'#e9dfd3','paint');
+        }
+        for(const h of [1.07,2.42,2.58,2.74,2.9])e.quad(...span(.86,3.78),h,h+.044,.055,'#ae8ac8','metal');
+      }});
+  }
+  // 어은로48번길 16, F9ZRsc4UHMgbvAdf-07Xdg. Two awnings meet at
+  // 4.5 m. The west window continues beyond the mapped corner.
+  observedShop(484476105,'#cdcbcb',[
+    ['s',.22,4.42,'SiLab',false,null,'#396f6c',1.51],
+    ['s',4.62,9.41,'김치삼겹살','#d1c7e4','#c83238','#d44036',1.41]],
+    [[.04,.64],[1.09,3.78,.13,.78,4],[4.8,8.2,.13,.78,4]],
+    {gh:4.74,sill:.13,head:.78,glass:'#778184',pane:.83,
+      extra({e,U,span},g){
+        for(const y of [g.gh,g.gh+g.st]){
+          for(const h of [.06,2.23])ledge(e,0,e.len,y+h,.29,.105,'#988f86');
+          for(const [a,b] of [[1.09,3.78],[4.8,8.2]]){
+            for(let j=0;j<=4;j++){
+              const u=a+(b-a)*j/4;
+              e.quad(...span(u-.037,u+.037),y+.36,y+2.22,.017,'#d5d1c6','metal');
+              // Match the four-light outer frame to the ribbon behind it.
+              // Estimated channel depth ends at the inset frame mouth.
+              for(const side of [-1,1]){
+                if((!j && side<0)||(j===4 && side>0))continue;
+                const rail=(h,d)=>e.at(U(u+side*.037),y+h,d);
+                e.c.face([rail(.442,.017),rail(2.146,.017),rail(2.146,-.12),rail(.442,-.12)],
+                  side<0?'#7d7972':'#99948a','metal');
+              }
+            }
+          }
+        }
+        e.box(U(4.51),0,.16,.22,3.33,.27,'#b4a693','stone');
+        // Support the two surveyed shades at their own heights. Inferred
+        // seams and folded side cheeks follow the actual 0.95 m projection.
+        for(const [a,b,h,tint] of [[.27,4.37,3.03,'#305957'],[4.67,9.36,3.13,'#9e3732']]){
+          const cover=(u,d)=>e.at(U(u),h+.35*(1-d)+.004,.95*d);
+          for(const u of [a,b]){
+            e.c.face([cover(u,0),cover(u,1),e.at(U(u),h-.22,.95),e.at(U(u),h-.13,0)],tint,'paint');
+          }
+          for(let i=1;i<4;i++){
+            const u=a+(b-a)*i/4;
+            e.c.face([cover(u,0),cover(u+.018,0),cover(u+.018,1),cover(u,1)],tint,'paint');
+          }
+          e.quad(...span(a,b),h-.22,h-.19,.955,tint,'paint');
+          // Estimated fabric roll and folding stays under each canopy.
+          // Keep both arms inside the end cheeks, away from the lettering.
+          const shade=(u,y,d)=>e.at(U(u),h+y,d);
+          e.c.face([shade(a,-.22,.95),shade(b,-.22,.95),shade(b,-.22,.872),shade(a,-.22,.872)],'#504440','metal');
+          for(const u of [a+.095,b-.095]){
+            const arm=(v,y,d)=>shade(u+v,y,d);
+            for(const side of [-.018,.018])
+              e.c.face([arm(side,-.45,.03),arm(side,-.39,.03),arm(side,-.111,.929),arm(side,-.171,.929)],'#716961','metal');
+            e.c.face([arm(-.018,-.45,.03),arm(.018,-.45,.03),arm(.018,-.171,.929),arm(-.018,-.171,.929)],'#494441','metal');
+          }
+        }
+        // Estimated inner rebates, latches and horizontal lower
+        // tracks within the two existing bands of upper sliding lights.
+        for(const floor of [g.gh,g.gh+g.st]){
+          for(const [a,b] of [[1.09,3.78],[4.8,8.2]]){
+            e.quad(...span(a,b),floor+.358,floor+.416,.026,'#706b63','metal');
+            e.quad(...span(a,b),floor+.409,floor+.442,.032,'#e4dfd4','metal');
+            e.quad(...span(a,b),floor+2.146,floor+2.215,.026,'#665e55','metal');
+            for(const j of [1,3]){
+              const u=a+(b-a)*j/4;
+              e.quad(...span(u+.037,u+.06),floor+.442,floor+2.146,.023,'#68625e','metal');
+              e.quad(...span(u-.021,u+.034),floor+1.054,floor+1.24,.04,'#615e58','metal');
+            }
+          }
+        }
+        e.sign('SiLab',U(3.73),2.92,.87,.16,{paper:null,ink:'#e2ded1'},.963);
+        e.box(U(.12),2.23,.116,.27,.22,.118,'#b8b5af','metal');
+        e.sign('16',U(.12),2.34,.23,.18,{paper:'#243750',ink:'#fafafa'},.13);
+        e.sign('싹 쓰 리',U(5.38),3.04,1.16,.22,{paper:'#97593e',ink:'#251e1d'},.06);
+        e.sign('솥뚜껑김치삼겹살',U(8.3),3.02,1.82,.16,{paper:null,ink:'#fff6e9'},.966);
+        // Projecting board is also visible looking south from no. 18.
+        vsign(e,U(.14),4.98,8.36,'삼겹살','#dcd4e8','#be373e');
+        for(const u of [5.09,7.14,8.86]){
+          e.box(U(u),4.76,.63,.045,.045,.65,'#a29c95','metal');
+          // Estimate a dark housing and aim the diffuser back at the
+          // surveyed fascia. Keep these passive even in the night pass.
+          e.box(U(u),4.7,.72,.36,.09,.18,'#64605d','metal');
+          const lens=(x,d)=>e.at(U(u+x),4.692+.28*(d-.72),d);
+          e.c.face([lens(-.15,.56),lens(.15,.56),lens(.15,.72),lens(-.15,.72)],'#eee7d6','paint');
+          e.quad(...span(u-.18,u+.18),4.701,4.72,.725,'#b8b3a8','metal');
+          e.quad(...span(u-.104,u+.104),4.72,4.849,.035,'#665f59','metal');
+        }
+      }});
+  // 어은로48번길 20, AszOxCY85Oo0EhfsUeXQDQ. The open side drive
+  // and curtains are observed. Its continuation behind the gate is unknown.
+  observedShop(484476107,'#cdceda',[
+    ['x',.04,2.72],['x',2.78,4.72],
+    ['x',5.12,7.38]],[[.69,1.89,.31,.73],[2.94,3.54,.39,.86],[4.88,6.44,.38,.86]],
+    // 3.32 m along the scanned wall from its eastern end, at the cafe
+    // threshold. Use local paving height rather than the low rear yard.
+    {gh:4.26,base:'#e2ddd3',glass:'#6185a1',pane:.76,anchor:[-255.957,761.750],
+      extra({e,U,span},g){
+        // Utility pole at the edge of the driveway. Setback and cable sag
+        // are estimates, not surveyed utility coordinates.
+        const pole=U(.32),[px,,pz]=e.at(pole,0,1.94);
+        const foot=e.c.walkAt(px,pz)-.08;
+        e.c.cylinder(px,foot,pz,.164,8.92,'#89888a',9);
+        // Follow the nine sides of the recorded pole. The weathered
+        // concrete socket and strapped riser are inferred. Keep the wire
+        // anchors on the original datum even where the apron is raised.
+        const sleeve=(a,b,r,s,tint,finish)=>{
+          const rim=(j,y,w)=>[px+w*Math.cos(j*2*Math.PI/9),foot+y,pz+w*Math.sin(j*2*Math.PI/9)];
+          for(let j=0;j<9;j++)
+            e.c.face([rim(j,a,r),rim(j,b,s),rim(j+1,b,s),rim(j+1,a,r)],tint,finish);
+        };
+        const grade=(e.c.apronAt?.(px,pz)??e.c.walkAt(px,pz))-foot;
+        sleeve(grade-.09,grade+.09,.222,.222,'#69635d','stone');
+        sleeve(grade+.09,grade+.145,.222,.169,'#a29b8e','stone');
+        sleeve(grade+.145,grade+.34,.169,.167,'#797571','stone');
+        for(const h of [2.5,4.55,5.15,5.32,6.75,7.57])
+          sleeve(h,h+.066,.178,.178,'#48454a','metal');
+        const conduit=pole+.073;
+        e.box(conduit,foot+grade+.105,2.123,.045,2.53-grade,.061,'#65625e','metal');
+        e.quad(conduit-.017,conduit-.008,foot+grade+.105,foot+2.635,2.126,'#aaa496','metal');
+        for(const h of [.52,1.36,2.18]){
+          sleeve(h,h+.034,.177,.177,'#494846','metal');
+          e.box(conduit,foot+h,2.133,.079,.034,.062,'#aba79f','metal');
+        }
+        e.box(pole,foot+7.31,2,1.79,.1,.11,'#625f5f','metal');
+        e.box(U(8.12),foot+6.22,.07,.09,1.91,.13,'#696262','metal');
+        e.box(pole,foot+6.4,1.99,1.71,.09,.14,'#4b4845','metal');
+        for(const [h,drop] of [[5.2,.68],[5.34,.74],[6.87,1.09]]){
+          // Estimated wall sockets. End each cable outside the plaster.
+          const end=foot+h+1.15;
+          e.box(U(8.12),end-.045,.194,.104,.09,.13,'#49484a','metal');
+          e.box(U(8.12),end-.052,.215,.118,.104,.035,'#a8a397','paint');
+          const wire=(j,k)=>{
+            const t=j/10;
+            return e.at(U(.32+7.8*t),foot+h+1.15*t-4*drop*t*(1-t)+(k===0 ? .014 : -.012),
+              1.94-1.74*t**4+(k===0 ? 0 : k===1 ? .012 : -.012));
+          };
+          // A triangular section keeps the sag visible from underneath.
+          for(let j=0;j<10;j++)for(let k=0;k<3;k++){
+            const next=(k+1)%3;
+            e.c.face([wire(j,k),wire(j+1,k),wire(j+1,next),wire(j,next)],k===1?'#303033':'#464646','paint');
+          }
+        }
+        // Use the same local axes for the octagonal shells and rolled rims.
+        // Close their undersides facing the street. Depths are inferred.
+        for(const dx of [-.58,.63]){
+          const ring=(j,y,r)=>e.at(pole+dx+r*Math.cos(j*Math.PI/4),foot+y,1.94+r*Math.sin(j*Math.PI/4));
+          const rims=[[6.43,.31],[6.46,.322],[6.506,.322],[6.506,.31],[7.18,.31],[7.18,.322],[7.226,.322],[7.25,.31]];
+          for(let j=0;j<8;j++){
+            for(let i=1;i<rims.length;i++){
+              const a=rims[i-1],b=rims[i];
+              e.c.face([ring(j,...a),ring(j+1,...a),ring(j+1,...b),ring(j,...b)],i===4?'#898787':'#525354','metal');
+            }
+            e.c.face([ring(0,6.43,0),ring(j+1,6.43,.31),ring(j,6.43,.31)],'#575655','metal');
+            e.c.face([ring(0,7.25,0),ring(j,7.25,.31),ring(j+1,7.25,.31)],'#999897','metal');
+          }
+          e.quad(pole+dx-.029,pole+dx+.029,foot+6.506,foot+7.18,2.252,'#73777a','metal');
+        }
+        // Recess the gate and side walls under the continuous shop fascia.
+        const A=.04,B=2.72,H=3.3,D=-3.7,P=(u,y,d)=>e.at(U(u),y,d);
+        e.quad(...span(A,B),0,H,D,'#706761','paint');
+        for(const u of [A,B])e.c.face([P(u,0,0),P(u,H,0),P(u,H,D),P(u,0,D)],'#aaa19c','stone');
+        for(const y of [0,H])e.c.face([P(A,y,0),P(B,y,0),P(B,y,D),P(A,y,D)],y?'#7b726c':'#c2bcb6','stone');
+        // Estimated side returns on the gate bars. The bottom rail
+        // used to share a plane with every upright and flicker at a slant.
+        for(let j=0;j<=12;j++){
+          const u=.12+j*.12;
+          e.quad(...span(u,u+.026),.12,1.14,-1.46,'#524c47','metal');
+          e.c.face([P(u,.12,-1.46),P(u,.12,-1.491),P(u,1.14,-1.491),P(u,1.14,-1.46)],'#3f3936','metal');
+        }
+        for(const h of [.08,1.14]){
+          e.quad(...span(.1,1.6),h,h+.04,-1.452,'#544d47','metal');
+          e.c.face([P(.1,h+.04,-1.49),P(1.6,h+.04,-1.49),P(1.6,h+.04,-1.452),P(.1,h+.04,-1.452)],'#837b70','metal');
+        }
+        // Estimated gate hardware sits entirely within the existing
+        // leaf. Attach the two hinge straps to the left post and finish
+        // the latch at the other end without narrowing the drive.
+        for(const h of [.27,.94]){
+          e.quad(...span(.12,.48),h,h+.064,-1.439,'#655c50','metal');
+          e.box(U(.165),h-.04,-1.375,.058,.14,.083,'#373332','metal');
+          for(const u of [.26,.38])e.quad(...span(u-.014,u+.014),h+.02,h+.048,-1.432,'#aaa094','metal');
+        }
+        e.quad(...span(1.3,1.58),.735,.87,-1.444,'#393732','metal');
+        e.box(U(1.48),.779,-1.369,.182,.036,.088,'#9a917d','metal');
+        // Extend the outside paving to the observed gate opening.
+        // Leave the rail and opening free. Deep transverse joints and
+        // the slope of the concrete lip are inferred, not surveyed.
+        kit.driveSill(e,...span(A,B),0);
+        for(const d of [-1.37,-2.46,-3.48])
+          e.c.face([P(A,.007,d),P(B,.007,d),P(B,.007,d-.023),P(A,.007,d-.023)],'#7c736b','stone');
+        for(const u of [A,B]){
+          const stop=u===A?.085:-.085;
+          e.c.face([P(u,.009,0),P(u+stop,.009,0),P(u+stop,.009,D),P(u,.009,D)],'#968d83','stone');
+        }
+        // Passive contact shadows taper into the side passage.
+        for(const [side,offset] of [[A,.006],[B,-.006]]){
+          const point=(y,d)=>P(side+offset,y,d);
+          e.c.face([point(.01,0),point(.16,0),point(.16,D),point(.01,D)],'#786f66','stone');
+          e.c.face([point(H-.06,0),point(H,0),point(H,D),point(H-.24,D)],'#716962','stone');
+        }
+        e.quad(...span(A,B),H-.065,H,.012,'#665d55','metal');
+        // Close the hidden soffit above the beam and return the right jamb.
+        e.quad(...span(A,B),H,g.gh,0,'#dcd8d2','stone');
+        // The cafe has a single colour run in the November elevation.
+        // Retain the hand-read lettering and width. The panel joints and
+        // head shadow are inferred, clear of both the name and the dog.
+        const runs=e.c.elevation?.fasciaScan?.[1];
+        const finish=runs?.length===1 ? runs[0][2] : DATA[484476107].st[0][2];
+        e.quad(...span(0,8.1),H,4.23,.31,finish,'paint');
+        for(const u of [0,8.1])
+          e.c.face([P(u,H,0),P(u,H,.31),P(u,4.23,.31),P(u,4.23,0)],'#9f998f','metal');
+        for(const u of [2.16,4.32,6.48]){
+          e.quad(...span(u-.009,u+.009),3.333,4.2,.314,'#8c857d','metal');
+          e.quad(...span(u+.009,u+.018),3.333,4.2,.314,'#e5dfd5','metal');
+        }
+        e.quad(...span(0,8.1),4.185,4.22,.315,'#92897f','metal');
+        ledge(e,...span(0,8.14),4.22,.11,.42,'#ada89f',true);
+        e.sign('정직한커피',U(5.36),3.65,1.12,.22,{paper:null,ink:'#393432',reliefInk:'#907f70'},.33);
+        e.sign('Roastery Cafe',U(5.48),3.46,.73,.078,{paper:null,ink:'#393432'},.33);
+        // Simple estimated dog outline beside the lettering.
+        const outline=[[0,.13],[.05,.18],[.04,.23],[.1,.2],[.15,.14],[.28,.14],[.33,.21],
+          [.31,.12],[.3,0],[.26,0],[.24,.065],[.15,.065],[.14,0],[.1,0],[.09,.105],[0,.13]];
+        for(let i=1;i<outline.length;i++){
+          const [x,y]=outline[i-1],[a,b]=outline[i],k=.009/Math.hypot(a-x,b-y);
+          const mark=(u,h,t,d=.335)=>P(6.01+u+t*k*(b-y),3.54+h-t*k*(a-x),d);
+          e.c.face([mark(x,y,-1),mark(a,b,-1),mark(a,b,1),mark(x,y,1)],'#574d41','paint');
+          // Return the thin outline to the fascia at oblique angles.
+          for(const t of [-1,1])e.c.face([mark(x,y,t),mark(a,b,t),
+            mark(a,b,t,.31),mark(x,y,t,.31)],'#453c36','metal');
+        }
+        // Estimated thin drip edge under the white fascia, leaving the
+        // lettering and open side drive at their recorded locations.
+        e.quad(...span(.02,8.08),3.302,3.333,.318,'#b3aaa0','metal');
+        e.c.face([P(0,H,.32),P(8.1,H,.32),P(8.1,H,0),P(0,H,0)],'#847d74','metal');
+        // Narrow soffit returns and a weather seal under each fascia
+        // joint. Keep the recorded uninterrupted off-white sign face.
+        for(const [a,b] of [[0,2.16],[2.16,4.32],[4.32,6.48],[6.48,8.1]]){
+          const lip=(u,d,y)=>P(u,y,d);
+          e.c.face([lip(a+.01,.074,H-.006),lip(b-.01,.074,H-.006),
+            lip(b-.01,.298,H-.018),lip(a+.01,.298,H-.018)],'#aea699','metal');
+          e.quad(...span(a+.01,b-.01),H-.018,H,.298,'#685e54','metal');
+        }
+        // Fold the lower fascia lip down to the recessed soffit.
+        // The rear of the lip sits 20 mm behind the drip edge.
+        for(const [a,b] of [[0,2.16],[2.16,4.32],[4.32,6.48],[6.48,8.1]]){
+          e.c.face([P(a+.01,H-.018,.298),P(b-.01,H-.018,.298),
+            P(b-.01,H,.32),P(a+.01,H,.32)],'#746c62','metal');
+        }
+        // The folded curtain and dedicated pane replace the lobby window.
+        // Seal the recess without a second reflective pane behind the cloth.
+        e.quad(...span(5.12,7.38),0,.17,0,'#e2ddd3','stone');
+        e.quad(...span(5.12,7.38),.17,H,-.315,'#6d655b','paint');
+        for(const y of [.17,H])
+          e.c.face([P(5.12,y,0),P(7.38,y,0),P(7.38,y,-.315),P(5.12,y,-.315)],'#655f57','metal');
+        for(const [u,direction] of [[5.12,1],[7.38,-1]]){
+          const x=u+.006*direction;
+          e.c.face([P(x,.172,.012),P(x,3.23,.012),P(x,3.23,-.30),P(x,.172,-.30)],'#494644','metal');
+          e.quad(...span(u-.011,u+.011),.215,3.23,.046,'#817b71','metal');
+        }
+        // Estimated folded plate and rim behind the recorded number.
+        e.box(U(7.57),2.456,.056,.316,.228,.064,'#4a4541','metal');
+        e.quad(...span(7.42,7.72),2.47,2.67,.062,'#c5c1b3','metal');
+        e.sign('20',U(7.57),2.57,.27,.18,{paper:'#242b56',ink:'#fafafa'},.07);
+        // The curtain sits behind the reflective front pane. Keep the
+        // return glazing and the handle clear of the recessed entrance.
+        // Shallow folded fabric. Vary pleat depth rather than painting
+        // alternating stripes across the glass. The hidden hem is estimated.
+        // Avoid a repeating four-tone stripe across the observed
+        // curtain. Vary inferred pleat spacing, and let the folded
+        // normals shade the cloth under the fixed top rail. Soft
+        // low-frequency occlusion keeps the folds visible in shade.
+        const fabric=['#9d968c','#a39c91','#a9a296','#ada69a','#b1aa9e'];
+        const pleat=(i,y)=>{
+          const drop=(3.27-y)/3.1, fullness=Math.sin(i*Math.PI/24);
+          const gather=.019*Math.sin(i*1.15)+.028*drop*Math.sin(i*.83);
+          // The middle of the cloth hangs away from the backing.
+          // Keep the outer edges straight and close against the jambs.
+          const bow=.042*fullness*Math.sin(Math.PI*drop);
+          return P(5.12+2.26*i/24+fullness*gather,y,
+            -.221+bow+(i%2?1:-1)*(.014+.009*drop)+.016*drop*Math.cos(i*.93));
+        };
+        // Close the two ends of the folded cloth behind the mullions.
+        // Inferred returns stop behind the glass, without crossing the door.
+        for(const i of [0,24]){
+          const u=i?7.38:5.12;
+          e.c.face([pleat(i,.17),pleat(i,3.27),P(u,3.27,-.31),P(u,.17,-.31)],'#777169','paint');
+        }
+        for(let i=0;i<24;i++){
+          const strip=(a,b,col)=>e.c.face([pleat(i,a),pleat(i+1,a),pleat(i+1,b),pleat(i,b)],col,'paint');
+          const light=2+1.4*Math.sin(i*1.27)+.58*Math.sin(i*.76+.41);
+          const tone=fabric[Math.round(light)];
+          strip(.17,1.48,tone);
+          strip(1.48,3.07,tone);
+          // A single sewn hem follows the existing folds. No extra panes.
+          const hem=y=>[i,i+1].map(k=>{
+            const v=pleat(k,.17),t=(y-.17)/(1.48-.17),w=pleat(k,1.48);
+            return [v[0]*(1-t)+w[0]*t+.006*e.n[0],y,v[2]*(1-t)+w[2]*t+.006*e.n[1]];
+          });
+          const [a,b]=hem(.215),[c,d]=hem(.273);
+          e.c.face([a,b,d,c],'#938c82','paint');
+          strip(3.07,3.27,'#87817a');
+          // A sewn heading behind the glass. Follow the pleat's own
+          // incline so the tape never detaches as the cloth gathers.
+          const tape=(j,y)=>{
+            const a=pleat(j,3.07),b=pleat(j,3.27),t=(y-3.07)/.20;
+            return [a[0]+t*(b[0]-a[0])+.005*e.n[0],y,a[2]+t*(b[2]-a[2])+.005*e.n[1]];
+          };
+          e.c.face([tape(i,3.115),tape(i+1,3.115),tape(i+1,3.174),tape(i,3.174)],
+            i%2?'#a8a08f':'#b7ae9b','paint');
+        }
+        e.c.shopGlass?.([P(5.12,.17,.014),P(7.38,.17,.014),P(7.38,H,.014),P(5.12,H,.014)]);
+        // Keep the surveyed curtain split. Return the meeting stile to
+        // the glass and stop the uprights short of the head and shoe.
+        for(const u of [5.12,6.21,7.33]){
+          e.quad(...span(u,u+.042),.215,3.23,.032,'#494442','metal');
+          for(const x of [u,u+.042])
+            e.c.face([P(x,.215,.014),P(x,.215,.032),P(x,3.23,.032),P(x,3.23,.014)],'#342f2b','metal');
+        }
+        // The uprights stop 45 mm above the stone. Seat them on a
+        // folded aluminium shoe instead of exposing the cut glass edge.
+        // One folded shoe, with drainage slots outside the front face.
+        e.box(U(6.25),.17,.048,2.26,.045,.072,'#645c53','metal');
+        e.quad(...span(5.12,7.38),.202,.215,.05,'#b2a89a','metal');
+        for(const [l,r] of [[5.162,6.21],[6.252,7.33]]){
+          e.quad(...span(l,r),.215,.227,.024,'#373532','metal');
+          for(const u of [l+.12,r-.12]){
+            e.quad(...span(u-.036,u+.036),.18,.194,.051,'#211f1e','metal');
+            e.quad(...span(u-.036,u+.036),.176,.18,.051,'#978e85','metal');
+          }
+        }
+        e.quad(...span(6.21,6.22),.215,3.23,.034,'#958c81','metal');
+        e.box(U(6.25),3.23,.047,2.26,H-3.23,.047,'#584f48','metal');
+        // Two inset glazing beads meet the mullions. Their slanted
+        // lower faces return to the reflective sheet behind the frame.
+        for(const [a,b] of [[5.162,6.21],[6.252,7.33]]){
+          e.quad(...span(a,b),3.202,3.23,.029,'#4a4740','metal');
+          e.c.face([P(a,3.202,.029),P(b,3.202,.029),
+            P(b,3.19,.014),P(a,3.19,.014)],'#a39a89','metal');
+        }
+        // The generic one-bay shop added a second, closed door across
+        // the open leaf. Infer the clear width from the leaf itself.
+        const hinge=2.82,tip=3.42;
+        const length=Math.hypot(tip-hinge,.81),du=(tip-hinge)/length,dd=.81/length;
+        const jamb=hinge+length, inner=-1.85, frame='#383733';
+        const bay=(a,b,y,h,d)=>[P(b,y,d),P(a,y,d),P(a,h,d),P(b,h,d)];
+        // Interior depth, timber counter and ceiling lights are estimates.
+        e.quad(...span(2.78,4.72),.04,H,inner,'#79614d','paint');
+        for(const u of [2.78,4.72])
+          e.c.face([P(u,.04,0),P(u,H,0),P(u,H,inner),P(u,.04,inner)],'#897569','paint');
+        for(const y of [.04,H])
+          e.c.face([P(2.78,y,0),P(4.72,y,0),P(4.72,y,inner),P(2.78,y,inner)],y===H?'#51473f':'#9c8773','stone');
+        // Inferred mat and perimeter seam behind the open door. Keep
+        // the pavement, door sweep and collision floor unchanged.
+        const mat=(a,b,d,back,y,col)=>e.c.face([P(a,y,d),P(b,y,d),P(b,y,back),P(a,y,back)],col,'paint');
+        mat(2.87,jamb-.07,-.07,-.73,.045,'#37332e');
+        mat(2.9,jamb-.1,-.10,-.70,.048,'#585249');
+        // Estimated ribbed mat on the indoor side of the threshold.
+        for(let j=0;j<10;j++){
+          const d=-.119-j*.06;
+          mat(2.91,jamb-.11,d,d-.022,.05,'#423d38');
+        }
+        // Recessed shelving inside the cafe. The interior was hidden by
+        // reflections, so use unlabelled, estimated containers. Leave
+        // the back and bases out of the opaque shelf geometry.
+        for(const [y,items] of [[1.28,4],[1.78,3]]){
+          const front=inner+.245;
+          e.box(U(3.36),y,front,.98,.044,.245,'#49382c','paint');
+          e.quad(...span(2.87,3.85),y+.031,y+.044,front+.002,'#b6956b','paint');
+          e.quad(...span(2.87,3.85),y-.047,y,inner+.003,'#594535','paint');
+          for(let j=0;j<items;j++){
+            const u=3.03+j*.206+(items===3?.08:0),lo=y+.044;
+            const h=lo+[.218,.166,.25,.19][j],a=u-.071,b=u+.071;
+            const d=front-.052,back=d-.135;
+            e.quad(...span(a,b),lo,h,d,['#aa8257','#524337','#c7b391','#776450'][j],'paint');
+            for(const x of [a,b])
+              e.c.face([P(x,lo,d),P(x,h,d),P(x,h,back),P(x,lo,back)],'#635041','paint');
+            e.c.face([P(a,h,d),P(b,h,d),P(b,h,back),P(a,h,back)],'#49392e','paint');
+            e.quad(...span(a,b),h-.024,h,d+.003,'#40362f','paint');
+          }
+        }
+        for(const d of [-.6,-1.47])
+          e.c.face([P(3.1,H-.012,d),P(4.4,H-.012,d),P(4.4,H-.012,d-.09),P(3.1,H-.012,d-.09)],'#fff2cd','diffuser');
+        e.box(U(4.25),.04,-.66,.84,.91,.56,'#584336','paint');
+        e.box(U(4.25),.95,-.62,.9,.065,.64,'#c5aa85','paint');
+        // Inferred oak battens under the worktop. Leave the base recessed
+        // and keep the front edges within the worktop overhang.
+        for(let j=0;j<12;j++){
+          const u=3.84+.069*j;
+          const board=(a,h,d)=>P(u+a,h,d);
+          e.c.face([board(0,.122,-.641),board(.058,.122,-.641),board(.058,.95,-.641),
+            board(0,.95,-.641)],['#956e4d','#805b40','#886545','#a37c58'][j%4],'paint');
+          for(const x of [0,.058])
+            e.c.face([board(x,.122,-.66),board(x,.122,-.641),board(x,.95,-.641),
+              board(x,.95,-.66)],'#5a3e2b','paint');
+        }
+        e.quad(...span(3.83,4.67),.04,.12,-.658,'#302823','paint');
+        // Estimated counter equipment behind the fixed pane. Keep the
+        // door swing free and put the machine feet on the worktop.
+        for(const u of [4.01,4.49])
+          e.box(U(u),1.015,-.76,.065,.05,.34,'#332e29','paint');
+        e.box(U(4.25),1.065,-.73,.62,.36,.41,'#685b50','metal');
+        e.quad(...span(4,4.5),1.126,1.32,-.725,'#292522','paint');
+        e.box(U(4.25),1.065,-.67,.56,.045,.06,'#999186','metal');
+        e.box(U(4.25),1.327,-.68,.64,.082,.08,'#c1b7a5','metal');
+        for(const u of [4.12,4.38]){
+          e.box(U(u),1.252,-.687,.076,.075,.056,'#a99e8a','metal');
+          e.quad(...span(u-.037,u+.037),1.353,1.38,-.674,'#52463c','paint');
+          // Estimated ceramic cups rest on the machine tray, inside
+          // its 6 cm depth. Stop below the spouts and leave the tops open.
+          const lip=(i,h,r)=>P(u+r*Math.cos(i*Math.PI/4),h,-.696+r*Math.sin(i*Math.PI/4));
+          for(let i=0;i<8;i++){
+            const a=lip(i,1.184,.028),b=lip(i+1,1.184,.028);
+            e.c.face([lip(i,1.11,.021),lip(i+1,1.11,.021),b,a],'#e4d6bf','paint');
+            e.c.face([a,b,lip(i+1,1.177,.024),lip(i,1.177,.024)],'#fcf0d6','paint');
+          }
+        }
+        e.c.display?.(bay(jamb,4.68,.09,2.94,inner+.035),'정직한커피','#b6bfc0');
+        e.c.shopGlass?.(bay(jamb,4.68,.09,2.94,.014));
+        e.c.shopGlass?.(bay(hinge,4.68,2.99,H,.014));
+        for(const u of [hinge-.02,jamb,4.7])
+          e.box(U(u),.04,.042,.04,H-.04,.09,frame,'metal');
+        e.box(U(3.75),2.94,.042,1.94,.05,.09,frame,'metal');
+        // Inferred transom gasket and sloped glazing bead. Stop both
+        // runs at the jambs rather than cutting across the uprights.
+        for(const [l,r] of [[hinge,jamb-.02],[jamb+.02,4.68]]){
+          e.quad(...span(l,r),2.99,3.012,.026,'#302e2c','metal');
+          e.c.face([P(l,2.99,.042),P(r,2.99,.042),
+            P(r,3.002,.026),P(l,3.002,.026)],'#a09683','metal');
+        }
+        e.box(U((jamb+4.68)/2),.04,.042,4.68-jamb,.05,.09,frame,'metal');
+        // Clear the 90 mm sill and the surveyed apron beneath the open
+        // door. The shoe remains level even when the pavement slopes.
+        const leaf=(s,y,out=0)=>P(hinge+s*du-out*dd,y,.05+s*dd+out*du);
+        let bottom=.101;
+        for(const t of [0,.25,.5,.75,1]){
+          const [x,,z]=leaf(t*length,0);
+          bottom=Math.max(bottom,(e.c.apronAt?.(x,z)??Math.max(e.c.groundAt(x,z)+.085,e.c.walkAt(x,z)))+.011);
+        }
+        const panel=(a,b,d)=>[leaf(0,a,d),leaf(length,a,d),leaf(length,b,d),leaf(0,b,d)];
+        e.c.shopGlass?.(panel(bottom+.05,2.89,0));
+        for(const y of [bottom,2.89]){
+          for(const d of [-.02,.02])e.c.face(panel(y,y+.05,d),frame,'metal');
+          for(const h of [y,y+.05])
+            e.c.face([leaf(0,h,-.02),leaf(length,h,-.02),leaf(length,h,.02),leaf(0,h,.02)],
+              h===y?'#27282a':'#878278','metal');
+        }
+        for(const s of [0,length]){
+          // Align both jambs with the angled pane, including the visible
+          // free end. The aluminium profile and seal widths are inferred.
+          const a=s===0 ? 0 : length-.04,b=s===0 ? .04 : length;
+          for(const d of [-.02,.02])
+            e.c.face([leaf(a,bottom+.05,d),leaf(b,bottom+.05,d),leaf(b,2.89,d),leaf(a,2.89,d)],frame,'metal');
+          for(const t of [a,b]){
+            const lo=t===s?bottom:bottom+.05,hi=t===s?2.94:2.89;
+            e.c.face([leaf(t,lo,-.02),leaf(t,lo,.02),leaf(t,hi,.02),leaf(t,hi,-.02)],'#605e56','metal');
+          }
+        }
+        // Mount the pull on the angled glass with two short standoffs.
+        // Work in the door plane. The old wall-normal standoffs
+        // stopped short of the angled pane. Hardware sizes are inferred.
+        const pull=(s,y,out)=>leaf(length+s-.14,y,out);
+        const profile=[[-.018,.076],[.018,.076],[.018,.112],[-.018,.112]];
+        // The inner grip is visible on the open cafe door. Mirror it
+        // through the pane so both pulls share the same mounting holes.
+        for(const side of [1,-1]){
+          const point=(s,y,d)=>pull(s,y,side*d);
+          for(const y of [.95,1.55]){
+            for(const s of [-.016,.016])
+              e.c.face([point(s,y,0),point(s,y+.031,0),point(s,y+.031,.076),point(s,y,.076)],
+                side>0?'#595045':'#4c463e','metal');
+            for(const h of [y,y+.031])
+              e.c.face([point(-.016,h,0),point(.016,h,0),point(.016,h,.076),point(-.016,h,.076)],'#887a67','metal');
+          }
+          const handle=(i,y)=>point(profile[i%4][0],y,profile[i%4][1]);
+          for(let j=0;j<4;j++)
+            e.c.face([handle(j,.91),handle(j+1,.91),handle(j+1,1.63),handle(j,1.63)],j===2?'#baa687':'#786a59','metal');
+          for(const y of [.91,1.63])e.c.face(profile.map((_,i)=>handle(i,y)),'#91816a','metal');
+        }
+        // Recessed pivots attached to the hinge stile of the open door.
+        for(const h of [Math.max(.16,bottom+.06),2.72]){
+          const pin=(s,y,d)=>pull(s-length+.14,y,d);
+          // Close the bottom and outer ends of each hinge plate against
+          // the angled leaf. Keep the pivot inside its existing envelope.
+          e.c.face([pin(0,h,0),pin(.13,h,0),pin(.13,h,.032),pin(0,h,.032)],'#423c34','metal');
+          for(const s of [0,.13]){
+            const back=s===0?.02:0;
+            e.c.face([pin(s,h,back),pin(s,h,.032),pin(s,h+.09,.032),pin(s,h+.09,back)],'#898174','metal');
+          }
+          e.c.face([pin(0,h,.032),pin(.13,h,.032),pin(.13,h+.09,.032),pin(0,h+.09,.032)],'#6e655a','metal');
+          e.c.face([pin(0,h+.09,0),pin(.13,h+.09,0),pin(.13,h+.09,.032),pin(0,h+.09,.032)],'#c5baaa','metal');
+        }
+        // Support the shoe without a second overlapping drain assembly.
+        ledge(e,...span(5.1,7.4),.08,.086,.107,'#716d67',true);
+        e.quad(...span(5.12,7.38),.166,.17,.042,'#48423c','metal');
+        for(const u of [.128,1.57]){
+          e.box(U(u),.015,-1.42,.083,1.205,.091,'#4d4844','metal');
+          e.box(U(u),.012,-1.39,.154,.088,.15,'#736d65','metal');
+        }
+        ledge(e,...span(2.78,4.72),.03,.06,.08,'#746d65',true);
+        // Estimated aluminium transition between the 90 mm outer sill
+        // and 40 mm indoor floor. Stop before the mat and door jambs.
+        const bridge=(t,h)=>[hinge+.024,jamb-.024].map(u=>P(u,h,-.068*t));
+        const [a0,b0]=bridge(0,.09),[a1,b1]=bridge(1,.04);
+        e.c.face([a0,b0,b1,a1],'#958f85','metal');
+        for(const t of [.24,.55]){
+          const [a,b]=bridge(t,.092-.05*t),[d,c]=bridge(t+.1,.087-.05*t);
+          e.c.face([a,b,c,d],'#524e47','metal');
+        }
+        for(const u of [2.76,5.27]){
+          // Estimated brass mount and frosted shade beside the cafe door.
+          // Backplate, mounting screws and a dark lower retaining ring.
+          e.quad(...span(u-.082,u+.082),2.821,3.147,.026,'#403831','metal');
+          for(const h of [2.858,3.095])
+            e.quad(...span(u-.008,u+.008),h,h+.016,.066,'#c1b497','metal');
+          // Keep the pole, fascia lettering and open drive unobstructed.
+          e.box(U(u),2.84,.062,.125,.29,.08,'#594634','metal');
+          e.box(U(u),3.025,.24,.045,.047,.21,'#645449','metal');
+          const rim=(i,r,h)=>P(u+r*Math.cos(i*Math.PI/5),h,.2+r*Math.sin(i*Math.PI/5));
+          // Brass guards share the shade taper. The rim and guards
+          // remain opaque when the frosted centre lights up at night.
+          for(const i of [0,2,4,6,8]){
+            e.c.face([rim(i-.09,.075,2.849),rim(i+.09,.075,2.849),
+              rim(i+.07,.097,2.96),rim(i-.07,.097,2.96)],'#785c39','metal');
+          }
+          for(let i=0;i<10;i++){
+            // Seal the open crown and the annular gap behind the brass
+            // hood. These surfaces are opaque even when the lamp is on.
+            e.c.face([rim(i,.05,3.03),rim(i+1,.05,3.03),P(u,3.03,.2)],'#866b4e','metal');
+            e.c.face([rim(i,.093,2.96),rim(i+1,.093,2.96),
+              rim(i+1,.107,2.96),rim(i,.107,2.96)],'#46372c','metal');
+            e.c.face([rim(i,.107,2.96),rim(i+1,.107,2.96),rim(i+1,.05,3.03),rim(i,.05,3.03)],'#705645','metal');
+            e.c.face([rim(i,.065,2.825),rim(i+1,.065,2.825),rim(i+1,.093,2.96),rim(i,.093,2.96)],'#ffdfb0','diffuser');
+            e.c.face([rim(i,.065,2.825),rim(i+1,.065,2.825),P(u,2.785,.2)],'#d5b997','diffuser');
+            e.c.face([rim(i,.068,2.819),rim(i+1,.068,2.819),rim(i+1,.073,2.849),rim(i,.073,2.849)],'#785e43','metal');
+          }
+        }
+        for(const y of [g.gh,g.gh+g.st]){
+          for(const [a,b,h] of [[.69,1.89,.31],[2.94,3.54,.39],[4.88,6.44,.38]]){
+            const sill=y+h*g.st;
+            const top=y+(a<1 ? .73 : .86)*g.st;
+            for(const u of [a,(a+b)/2,b])e.quad(...span(u-.034,u+.034),sill,top,.035,'#e0ded7','metal');
+            // Inferred back edges of the white cafe mullions. Close
+            // the reveal to the recessed ribbon at the two jambs.
+            for(const u of [a+.033,b-.033]){
+              e.c.face([P(u,sill,.035),P(u,sill,-.115),P(u,top,-.115),P(u,top,.035)],'#a6a199','metal');
+            }
+            // Return the centre cap to the recessed glass too. The
+            // two rubber beads and lower drainage channel are inferred.
+            const mid=(a+b)/2;
+            for(const side of [-1,1]){
+              const u=mid+side*.034;
+              e.c.face([P(u,sill,.035),P(u,sill,-.115),P(u,top,-.115),P(u,top,.035)],'#89867f','metal');
+              e.quad(...span(u+side*.007-.007,u+side*.007+.007),sill+.045,top-.06,.018,'#454545','metal');
+            }
+            for(const l of [a,mid]){
+              const r=l+(b-a)/2;
+              // Estimated lower glazing bead sits just in front of the
+              // pane and terminates against the centre and side stiles.
+              e.quad(...span(l+.034,r-.034),sill+.045,sill+.074,-.104,'#484744','metal');
+              e.quad(...span(l+.034,r-.034),sill,sill+.045,.028,'#d1cec5','metal');
+              e.c.face([P(l+.034,sill+.045,.028),P(r-.034,sill+.045,.028),
+                P(r-.034,sill+.045,-.115),P(l+.034,sill+.045,-.115)],'#807f79','metal');
+            }
+            // The old header crossed the central mullion and floated
+            // 127 mm ahead of the glass. Return both halves to the pane.
+            for(const [l,r] of [[a+.034,mid-.034],[mid+.034,b-.034]]){
+              e.quad(...span(l,r),top-.06,top,.012,'#726f6b','metal');
+              e.c.face([P(l,top-.06,.012),P(r,top-.06,.012),
+                P(r,top-.06,-.115),P(l,top-.06,-.115)],'#4b4844','metal');
+              e.quad(...span(l,r),top-.08,top-.06,-.104,'#363739','metal');
+            }
+            ledge(e,...span(a-.1,b+.1),top,.08,.1,'#897f77',true);
+            ledge(e,...span(a-.12,b+.12),sill-.08,.09,.16,'#bbb6b1');
+            for(const u of [a,b])e.box(U(u),sill-.23,.12,.11,.15,.12,'#b3afa8','stone');
+          }
+        }
+      }});
+  // 어은로48번길 18, 3riVEZttX_D-F9H5daMQMQ. The projecting frame
+  // ends near 4.83 m. The dark passage and uppermost bays are inferred.
+  observedShop(484476106,'#ce8176',[
+    ['s',.08,4.85,'EAT-TEN',false,null,null,.24],
+    ['x',5.32,8.39]],[[.04,.48,.55,.91],[1.83,2.72,.55,.88],[3.83,5.68,.35,.85]],
+    {gh:3.66,fin:'brick',base:'#b66958',glass:'#485577',pane:.92,
+      extra({e,U,span},g){
+        e.box(U(2.65),3.34,.32,5.3,.21,.36,'#524849','metal');
+        e.box(U(4.9),3.67,.13,.82,.24,.16,'#29272b','paint');
+        e.sign('GLAD Eoeun',U(4.9),3.79,.68,.15,{paper:null,ink:'#f4eee6'},.15);
+        // Circular projecting badge and shallow door canopy.
+        // Return the projecting disk to the brickwork and wrap its rim.
+        // Radius follows the original badge. Metal thickness is estimated.
+        const center=U(2.51), disc=(i,r,d)=>e.at(center+r*Math.cos(i*Math.PI/8),4.17+r*Math.sin(i*Math.PI/8),d);
+        for(let i=0;i<16;i++){
+          const a=disc(i,.38,.16),b=disc(i+1,.38,.16);
+          e.c.face([disc(0,0,.16),a,b],'#eee3db','paint');
+          e.c.face([a,b,disc(i+1,.407,.16),disc(i,.407,.16)],'#754e40','metal');
+          e.c.face([disc(i,.407,.16),disc(i+1,.407,.16),disc(i+1,.407,0),disc(i,.407,0)],'#463c39','metal');
+        }
+        e.sign('一点',center,4.23,.48,.28,{paper:null,ink:'#923b3f'},.17);
+        e.sign('EAT-TEN',center,4,.39,.096,{paper:null,ink:'#493936'},.17);
+        const [a,b]=span(.1,1.22);
+        e.c.face([e.at(a,3.31,.03),e.at(b,3.31,.03),e.at(b,3.1,.74),e.at(a,3.1,.74)],'#dfd6c3','paint');
+        // Inferred folded edge and side arms under the small entry canopy.
+        e.quad(a,b,3.02,3.1,.74,'#baaa96','paint');
+        for(const u of [a+.05,b-.05]){
+          e.c.face([e.at(u,2.84,.015),e.at(u,2.89,.015),e.at(u,3.1,.7),e.at(u,3.05,.7)],'#6b6057','metal');
+        }
+        // Estimated folded canopy returns and header reveal. Share both
+        // slope endpoints and leave the EAT-TEN lettering clear.
+        for(const u of [a,b])
+          e.c.face([e.at(u,3.31,.03),e.at(u,3.1,.74),e.at(u,3.02,.74),e.at(u,3.02,.03)],'#aa9983','paint');
+        e.quad(a,b,3.021,3.041,.744,'#79695a','metal');
+        // Brick reveal below the round badge. Tie each exposed end of
+        // the steel header to the existing jamb, with a darker underside.
+        const header=(u,y,d)=>e.at(U(u),y-.006,d);
+        e.c.face([header(.1,3.34,.305),header(5.18,3.34,.305),
+          header(5.18,3.34,.05),header(.1,3.34,.05)],'#3b3433','metal');
+        e.quad(...span(.08,5.21),3.347,3.377,.326,'#94867b','metal');
+        for(const u of [.22,1.29,4.72,5.08]){
+          e.quad(...span(u-.053,u+.053),3.382,3.514,.33,'#453e3e','metal');
+          for(const y of [3.399,3.467])
+            e.quad(...span(u-.016,u+.016),y,y+.03,.335,'#a6988a','metal');
+        }
+        e.quad(...span(1.22,4.73),.84,.913,-.195,'#514e4b','metal');
+        e.quad(...span(1.22,4.73),.896,.918,-.186,'#b1a99e','metal');
+        for(const u of [2.39,3.56])
+          e.quad(...span(u-.014,u+.014),.16,.84,-.203,'#605c57','metal');
+        e.quad(...span(1.22,4.73),.15,.89,-.21,'#827f7a','metal');
+        e.box(U(3.74),.19,.07,1.07,.68,.11,'#e1ddce','paint');
+        e.sign('EAT-TEN',U(3.74),.55,.88,.24,{paper:null,ink:'#813f3e'},.09);
+        // Open passage visible to the right of the brick pier. Its far
+        // end, ceiling depth and floor grade are inferred from one view.
+        const P=(u,y,d)=>e.at(U(u),y,d);
+        const L=5.32,R=8.39,H=3.25,D=-3.3;
+        e.quad(...span(L,R),H,g.gh,0,'#b66958','brick');
+        e.quad(...span(L,R),0,H,D,'#46444a','paint');
+        for(const u of [L,R])e.c.face([P(u,0,0),P(u,H,0),P(u,H,D),P(u,0,D)],'#787477','stone');
+        for(const y of [0,H])e.c.face([P(L,y,0),P(R,y,0),P(R,y,D),P(L,y,D)],y?'#514e51':'#908b86','stone');
+        ledge(e,...span(.01,7.1),3.48,.065,.29,'#504d55');
+        e.sign('18',U(5.09),2.72,.24,.21,{paper:'#273660',ink:'#ffffff'},.06);
+        e.box(U(5.86),.03,.27,.81,1.27,.09,'#635b5c','metal');
+        e.quad(...span(5.48,6.24),.1,1.24,.28,'#e3d9d4','paint');
+        // Return both edges of the passage sign to the pier. Menu
+        // rows are estimated graphic marks, with no inferred text.
+        for(const u of [5.48,6.24])
+          e.c.face([P(u,.1,.28),P(u,1.24,.28),P(u,1.24,.035),P(u,.1,.035)],'#776b62','metal');
+        e.c.face([P(5.48,1.24,.28),P(6.24,1.24,.28),P(6.24,1.24,.035),P(5.48,1.24,.035)],'#a99d8b','metal');
+        e.quad(...span(5.53,6.19),.881,.908,.295,'#905346','paint');
+        for(let j=0;j<5;j++){
+          const y=.75-.118*j;
+          e.quad(...span(5.56,5.91+.056*(j%3)),y,y+.03,.294,'#776960','paint');
+          e.quad(...span(6.07,6.16),y,y+.03,.294,'#975f49','paint');
+        }
+        e.sign('EAT-TEN',U(5.86),1.03,.69,.12,{paper:null,ink:'#463634'},.29);
+        for(const y of [g.gh,g.gh+g.st]){
+          for(const [a,b,lo,hi] of [[1.83,2.72,.55,.88],[3.83,5.68,.35,.85]]){
+            for(const u of [a,(a+b)/2,b])e.quad(...span(u-.029,u+.029),y+lo*g.st,y+hi*g.st,.03,'#393438','metal');
+            for(const h of [lo,hi])e.quad(...span(a,b),y+h*g.st-.035,y+h*g.st+.035,.03,'#393438','metal');
+          }
+          // Fold the upper rail back to the jambs. Hidden anchor
+          // dimensions are estimated from the existing railing span.
+          for(const h of [1.05,1.58]){
+            e.quad(...span(3.8,5.71),y+h,y+h+.045,.13,'#2a292e','metal');
+            for(const u of [3.8,5.71]){
+              const end=(d,v)=>P(u,y+h+v,d);
+              e.c.face([end(0,0),end(.13,0),end(.13,.045),end(0,.045)],'#454241','metal');
+            }
+          }
+          e.quad(...span(3.8,5.71),y+1.614,y+1.631,.136,'#938b82','metal');
+          ledge(e,...span(3.76,5.77),y+.91,.081,.18,'#775d56',true);
+          for(let i=0;i<=14;i++){
+            const t=3.81+i*.134;
+            e.quad(...span(t,t+.022),y+1.05,y+1.62,.131,'#343137','metal');
+          }
+        }
+        e.box(U(4.65),.06,.49,.78,.51,.4,'#d1cbc3','metal');
+        // Estimated service hatch and isolated feet under the unit.
+        e.quad(...span(4.91,5),.11,.51,.505,'#a39990','metal');
+        for(const u of [4.42,4.88])e.box(U(u),0,.463,.094,.063,.29,'#575451','metal');
+        e.quad(...span(4.31,4.89),.092,.523,.495,'#534f4b','metal');
+        for(let i=0;i<8;i++)e.quad(...span(4.34,4.87),.12+i*.05,.141+i*.05,.5,'#b2aba1','metal');
+      }});
   // 어은로42번길 21-16. The tan stone, green Sand Brunch fascia, white
   // 두발네발 fascia and broad upper windows are observed. The glass corner
   // return and the unseen rear wall remain estimated.
@@ -1344,8 +2498,25 @@
   // Projected awning ends are independent of the shop and sign widths.
   function clothCanopy(e,span,a,b,y,depth,color){
     const [l,r]=span(a,b),p=e.at;
-    e.c.face([p(l,y,0),p(r,y,0),p(r,y-.22,depth),p(l,y-.22,depth)],color,'paint');
+    // Inferred fabric sag between the wall and front rail. Close the
+    // previously open ends without widening the photographed shade.
+    const cloth=(u,t)=>p(u,y-.22*t-.031*Math.sin(t*Math.PI),depth*t);
+    for(let i=0;i<3;i++){
+      const t=i/3,n=(i+1)/3;
+      e.c.face([cloth(l,t),cloth(r,t),cloth(r,n),cloth(l,n)],color,'paint');
+      for(const u of [l,r])
+        e.c.face([cloth(u,t),cloth(u,n),p(u,y-.37,n*depth),p(u,y-.37,t*depth)],color,'paint');
+    }
     e.quad(l,r,y-.37,y-.22,depth,color,'paint');
+    e.quad(l,r,y-.355,y-.341,depth+.004,'#e0beab','paint');
+    // Carry the contrasting welt round the two ends, then fold the
+    // lower edge inward. Keep the shade projection and door clearance.
+    for(const [x,dx] of [[l,-.004],[r,.004]]){
+      e.c.face([p(x+dx,y-.355,0),p(x+dx,y-.355,depth+.004),
+        p(x+dx,y-.341,depth+.004),p(x+dx,y-.341,0)],'#e0beab','paint');
+    }
+    e.c.face([p(l,y-.37,depth),p(r,y-.37,depth),
+      p(r,y-.37,depth-.035),p(l,y-.37,depth-.035)],'#583b39','paint');
     e.box((l+r)/2,y-.24,depth+.02,r-l,.032,.04,'#c4b5af','metal');
     for(const x of [l+.12,r-.12])e.box(x,y-.3,depth-.02,.04,.045,depth,'#716a65','metal');
   }
@@ -1370,6 +2541,20 @@
         // Paired frames and dark lower door with circular decals.
         e.quad(...span(3.03,4.85),.06,2.48,.16,'#252326','paint');
         for(const x of [3.05,3.94,4.83])e.box(U(x),.06,.19,.04,2.42,.06,'#948b83','metal');
+        // Keep the recorded paired dark leaves and circular decals.
+        // Estimate the inset glass, threshold, head and two metal pulls.
+        // Leave the centre post exposed between the reflective surfaces.
+        for(const [a,b,u] of [[3.07,3.92,3.82],[3.96,4.81,4.06]]){
+          e.c.shopGlass?.([e.at(U(a),.17,.175),e.at(U(b),.17,.175),
+            e.at(U(b),2.38,.175),e.at(U(a),2.38,.175)]);
+          e.box(U((a+b)/2),.06,.194,b-a,.11,.036,'#66615c','metal');
+          e.quad(...span(a,b),.147,.17,.197,'#bfbab0','metal');
+          e.box(U((a+b)/2),2.38,.194,b-a,.10,.036,'#58524c','metal');
+          for(const y of [.85,1.37])
+            e.box(U(u),y,.263,.045,.044,.094,'#706158','metal');
+          e.box(U(u),.795,.287,.037,.68,.034,'#aa9480','metal');
+          e.quad(...span(u-.012,u-.004),.813,1.46,.29,'#e2d5bc','metal');
+        }
         for(const x of [3.43,4.4])for(const y of [.62,1.84])
           e.sign('○',U(x),y,.35,.35,{paper:null,ink:'#e2e1dd'},.203);
         for(const y of [2.19,2.28])e.box(U(6.76),y,.755,3.57,.028,.03,'#d2beba','metal');
@@ -1423,7 +2608,8 @@
   function condenser(e,u,y){
     e.box(u,y,.48,1.08,.73,.45,'#ddd9ce','metal');
     e.box(u+.13,y+.054,.492,.64,.62,.032,'#47484b','metal');
-    for(let j=0;j<12;j++)e.box(u+.13,y+.074+j*.05,.505,.64,.014,.018,'#a6a7a7','metal');
+    // The blades sit against an opaque backing. Only their front is exposed.
+    for(let j=0;j<12;j++)e.quad(u-.19,u+.45,y+.074+j*.05,y+.088+j*.05,.505,'#a6a7a7','metal');
     for(const side of [-1,1])e.box(u+side*.38,y-.08,.54,.064,.08,.55,'#635e57','metal');
     e.box(u-.37,y+.48,.50,.18,.075,.025,'#6e8a9a','paint');
   }
