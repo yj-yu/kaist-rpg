@@ -16,11 +16,13 @@ module.exports=async({browser,base})=>{
       const k=__g,roads=window.KaistDistrictRoadSurvey.streets;
       const {poles,boards}=k.districtStreetProps.list;
       if(k.scene.getObjectByName("district-shop-contacts")||k.scene.getObjectByName("district-alley-contacts"))throw Error("Low tier contact pass");
-      const {bags,pots,mirrors}=k.districtAlleyProps;
+      const {bags,pots,basins,mirrors}=k.districtAlleyProps;
+      // Check each fitted centre, not just the first vessel of the row.
+      if(basins.length!==pots.length*3)throw Error("Incomplete planter row");
       const {bikes,tables}=k.districtShopfronts;
       const lanes=new Set(["primary","secondary","tertiary","residential","unclassified","living_street","primary_link","secondary_link","tertiary_link"]);
       const invalid=[];
-      for(const [kind,items] of Object.entries({boards,bikes,mirrors,pots,bags,tables})){
+      for(const [kind,items] of Object.entries({boards,bikes,mirrors,pots,basins,bags,tables})){
         items.forEach(({x,y,z},index)=>{
           if(!Number.isFinite(x+y+z)||k.buildingAt(x,z)||k.waterAt(x,z)!==null||lanes.has(k.roadAt(x,z)?.type))
             invalid.push({kind,index,x,z});
