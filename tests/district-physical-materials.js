@@ -36,12 +36,48 @@ module.exports=async({browser,base})=>{
       const boards=k.scene.getObjectByName("district-aframe-boards");
       const uv=boards.geometry.getAttribute("printUV");
       const printed=Array.from(uv.array).filter((v,i)=>i%2===0&&v>=0).length;
+      // Compare against the submitted triangles too. A missing sidewalk
+      // in walkHeightAt would otherwise pass a test of its own output.
+      const surfaces=[];
+      k.scene.traverse(o=>{
+        if(!o.isMesh||!o.geometry.index)return;
+        const apron=o.name.startsWith("district-buildings-");
+        if(!apron&&!o.name.startsWith("road-surface-"))return;
+        const g=o.geometry;
+        if(!g.boundingBox)g.computeBoundingBox();
+        surfaces.push({g,apron});
+      });
+      const ray=new k.T.Ray(),hit=new k.T.Vector3();
+      const a=new k.T.Vector3(),b=a.clone(),c=a.clone();
+      ray.direction.set(0,-1,0);
+      function pavingHeight(p){
+        let height=k.hAt(p.x,p.z);
+        ray.origin.set(p.x,10000,p.z);
+        // Road vertices and the near LOD (sector and mesh translations
+        // cancel) are authored in world coordinates.
+        for(const {g,apron} of surfaces){
+          const {min,max}=g.boundingBox;
+          if(p.x<min.x||p.z<min.z||p.x>max.x||p.z>max.z)continue;
+          const {position,tileId}=g.attributes,idx=g.index.array;
+          for(let i=0;i<idx.length;i+=3){
+            if(apron&&tileId.getX(idx[i])!==24)continue;
+            a.fromBufferAttribute(position,idx[i]);
+            b.fromBufferAttribute(position,idx[i+1]);
+            c.fromBufferAttribute(position,idx[i+2]);
+            if(ray.intersectTriangle(a,b,c,false,hit))height=Math.max(height,hit.y);
+          }
+        }
+        return height;
+      }
       function contactStats(items,feet){
+        const meshGaps=[];
         const gaps=items.flatMap(i=>feet.map(([x,z])=>{
           const p=new k.T.Vector3(x,0,z).applyMatrix4(i.m);
+          meshGaps.push(Math.abs(p.y-pavingHeight(p)));
           return Math.abs(p.y-k.walkHeightAt(p.x,p.z));
         }));
         return {samples:gaps.length,mean:gaps.reduce((s,n)=>s+n,0)/gaps.length,
+          meshMax:Math.max(...meshGaps),meshMean:meshGaps.reduce((s,n)=>s+n,0)/meshGaps.length,
           max:Math.max(...gaps),over20mm:gaps.filter(g=>g>.02).length};
       }
       const signs=k.districtStreetProps.list.boards;
@@ -78,6 +114,7 @@ module.exports=async({browser,base})=>{
     assert(result.contactBatch,result);
     assert(result.shoulderLift.every(h=>Math.abs(h-.032)<1e-5),result.shoulderLift);
     assert.equal(result.feet.over20mm+result.tires.over20mm,0);
+    assert(result.feet.meshMax<=.02 && result.tires.meshMax<=.02,result);
     assert(result.boards>0&&result.printed===12&&result.boardTriangles===200,result);
     assert(result.feet.mean<.001 && result.tires.mean<.001,result);
     assert(result.adjusted.every(([id,d])=>id!=null && d<=.240001),result);
