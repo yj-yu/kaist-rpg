@@ -514,6 +514,16 @@
             *(1.-smoothstep(.009,.055,footprint));
           roadHeight=nearRoad*(.0018*aggregate.r+.0008*grit-.001*pits)*(1.-.65*wear)
             -detail*(.003*joint+.004*groove*channel+.002*brokenLip);
+          #ifdef STANDARD
+          // A filled crack has a smoother centre and a chipped shoulder.
+          // Use the same mip-filtered seal as the colour pass. Confine it
+          // to asphalt and blend out before individual texels disappear.
+          float fill=nearRoad*(1.-channel)*smoothstep(.055,.39,1.-seal);
+          float fringe=fill*(1.-fill)*nearRoad;
+          diffuseColor.rgb*=1.-.27*fill-.31*fringe;
+          roadHeight+=.0014*fill-.0026*fringe;
+          finishWear+=.07*fringe-.15*fill;
+          #endif
         } else if(surface>28.5) {
           // Bearings and widths are in metres. Derivatives suppress sub-pixel joints in distant streets.
           float u=abs(alongRoad.x),v=alongRoad.y;
@@ -714,7 +724,7 @@
     });
     if (districtMaterial.isMeshStandardMaterial) districtMaterial.roughness = material.roughness;
     districtMaterial.defines = { DISTRICT_ROAD: 1 };
-    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v6" : "district-pavement-flat-v5";
+    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v7" : "district-pavement-flat-v5";
     districtMaterial.onBeforeCompile = shader => {
       material.onBeforeCompile(shader);
       K.districtShade?.(shader);
