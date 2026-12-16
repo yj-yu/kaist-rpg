@@ -95,8 +95,29 @@
       band(start,-.22);
       band(-.22,-.065,'#484948','metal');
       band(-.065,-.012);
-      for(let u=left+.04;u<right-.04;u+=.12)
-        c.face(strip(u,u+.031,-.21,-.075,.007),'#969897','metal');
+      // The channel is two flat triangles even on a twisted driveway.
+      // Clip every estimated bar to that diagonal, with equal clearance
+      // at both ends. Use the already sampled heights throughout.
+      const [a,b,cross,d]=strip(left,right,-.22,-.065);
+      const bar=(s,t)=>e.at(left+(right-left)*s,.007+a[1]*(1-Math.max(s,t))+
+        b[1]*Math.max(0,s-t)+cross[1]*Math.min(s,t)+d[1]*Math.max(0,t-s),-.22+.155*t);
+      for(let u=left+.04;u<right-.04;u+=.12){
+        const l=(u-left)/(right-left),r=(u+.031-left)/(right-left);
+        const lo=.01/.155,hi=1-lo;
+        const corners=[[l,lo],[r,lo],[r,hi],[l,hi]];
+        for(const side of [-1,1]){
+          const poly=[];
+          corners.forEach(([s,t],i)=>{
+            const [x,y]=corners[(i+1)%4];
+            if(side*(s-t)>=0)poly.push(bar(s,t));
+            if((s-t)*(x-y)<0){
+              const joint=s===x?s:t;
+              poly.push(bar(joint,joint));
+            }
+          });
+          if(poly.length>=3)c.face(poly,'#969897','metal');
+        }
+      }
     }else{
       let last=start;
       for(const d of [-.32,-.24,-.16]){

@@ -653,7 +653,19 @@ test("garage and cafe approaches meet the paving in a continuous strip without s
       assert(Math.abs(y-(.094+x*.02))<1e-8);
     }
     assert(drain?bars.length>20:bars.length===0);
-    for(const [x,,z] of bars.flat())assert(x>=1 && x<=4 && z>-.22 && z<-.065);
+    if(drain){
+      const [a,b,c,d]=bands.find(p=>p[0][2]===-.22);
+      for(const poly of bars){
+        const sides=poly.map(([x,y,z])=>{
+          assert(x>=1 && x<=4 && z>-.22 && z<-.065);
+          const s=(x-1)/3,t=(z+.22)/.155;
+          const height=s>t?a[1]*(1-s)+b[1]*(s-t)+c[1]*t:a[1]*(1-t)+d[1]*(t-s)+c[1]*s;
+          assert(Math.abs(y-height-.007)<1e-8);
+          return s-t;
+        });
+        assert(Math.min(...sides)>-1e-8 || Math.max(...sides)<1e-8);
+      }
+    }
   }
 });
 

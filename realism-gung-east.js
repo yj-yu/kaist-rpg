@@ -2204,8 +2204,20 @@
       for(const f of [.41,.57])
         e.c.face([ramp(f,0),ramp(f,1),ramp(f,1,-.022),ramp(f,0,-.09)],'#716c67','stone');
       e.c.face([ramp(.41,1),ramp(.57,1),ramp(.57,1,-.022),ramp(.41,1,-.022)],'#6b665f','stone');
-      for(const t of [.2,.36,.52])
-        e.c.face([ramp(.417,t,.003),ramp(.563,t,.003),ramp(.563,t+.046,.003),ramp(.417,t+.046,.003)],'#625e5a','paint');
+      // Match the two actual walk triangles rather than resampling
+      // the paving underneath the ramp. Each strip crosses their seam.
+      const onRamp=(s,t,lift)=>{
+        const weights=[1-Math.max(s,t),Math.max(0,s-t),Math.min(s,t),Math.max(0,t-s)];
+        return [0,1,2].map(k=>rampTop.reduce((sum,p,i)=>sum+weights[i]*p[k],k===1?lift:0));
+      };
+      const inlay=(t,b,lift,tint,finish)=>{
+        const l=.007/.16,r=1-l,a=onRamp(t,t,lift),z=onRamp(b,b,lift);
+        e.c.face([onRamp(l,t,lift),a,z,onRamp(l,b,lift)],tint,finish);
+        e.c.face([a,onRamp(r,t,lift),onRamp(r,b,lift),z],tint,finish);
+      };
+      for(const t of [.2,.36,.52])inlay(t,t+.046,.003,'#625e5a','paint');
+      inlay(.88,.95,.003,'#696864','metal');
+      inlay(.88,.897,.005,'#c2bdb1','metal');
       // Register last, after all dependent trim has sampled the same paving.
       if(e.c.walkFace)e.c.walkFace(rampTop,'#979088','stone');
       else e.c.face(rampTop,'#979088','stone');

@@ -2084,7 +2084,7 @@
         let bottom=.101;
         for(const t of [0,.25,.5,.75,1]){
           const [x,,z]=leaf(t*length,0);
-          bottom=Math.max(bottom,Math.max(e.c.groundAt(x,z)+.085,e.c.walkAt(x,z))+.011);
+          bottom=Math.max(bottom,(e.c.apronAt?.(x,z)??Math.max(e.c.groundAt(x,z)+.085,e.c.walkAt(x,z)))+.011);
         }
         const panel=(a,b,d)=>[leaf(0,a,d),leaf(length,a,d),leaf(length,b,d),leaf(0,b,d)];
         e.c.shopGlass?.(panel(bottom+.05,2.89,0));
@@ -2144,6 +2144,15 @@
           e.box(U(u),.012,-1.39,.154,.088,.15,'#736d65','metal');
         }
         ledge(e,...span(2.78,4.72),.03,.06,.08,'#746d65',true);
+        // Estimated aluminium transition between the 90 mm outer sill
+        // and 40 mm indoor floor. Stop before the mat and door jambs.
+        const bridge=(t,h)=>[hinge+.024,jamb-.024].map(u=>P(u,h,-.068*t));
+        const [a0,b0]=bridge(0,.09),[a1,b1]=bridge(1,.04);
+        e.c.face([a0,b0,b1,a1],'#958f85','metal');
+        for(const t of [.24,.55]){
+          const [a,b]=bridge(t,.092-.05*t),[d,c]=bridge(t+.1,.087-.05*t);
+          e.c.face([a,b,c,d],'#524e47','metal');
+        }
         for(const u of [2.76,5.27]){
           // Estimated brass mount and frosted shade beside the cafe door.
           // Backplate, mounting screws and a dark lower retaining ring.
