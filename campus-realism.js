@@ -240,6 +240,8 @@
     const slope=Array.from({length:rows},(_,i)=>Math.tan(((i+.5)/rows-.5)*Math.PI));
     const elevationRow=(dy,dist)=>Math.floor((Math.atan2(dy,dist)/Math.PI+.5)*rows-.5);
     function update(camera){
+      // Weather changes even when the camera stays within one probe cell.
+      K.districtSky?.update(camera);
       const eye=camera.position;
       if(origin.distanceToSquared(eye)<16)return;
       origin.copy(eye);data.fill(0);
@@ -275,9 +277,14 @@
       }
       texture.needsUpdate=true;
     }
-    return {texture,origin,update};
+    return {texture,origin,update,get sky(){return K.districtSky;}};
   }
   function glazing(shader, sky, coverage, roofs, transparent=false) {
+    const field=roofs?.sky;
+    if(field){
+      Object.assign(shader.uniforms,field.weather);
+      shader.fragmentShader=field.fieldShader+"\n"+shader.fragmentShader;
+    }
     if(roofs){
       shader.uniforms.campusReflection={value:roofs.texture};
       shader.uniforms.campusProbe={value:roofs.origin};
@@ -295,6 +302,11 @@
                               + .019*sin(27.*reflected.z - 11.*reflected.x);
         float openSky = smoothstep(horizon-.055,horizon+.085,reflected.y);
         vec3 environment = campusSky * mix(vec3(.085,.14,.095),vec3(.88,.94,1.),openSky);
+        ${field ? `// Only the exposed sky changes. Local buildings still occlude it below.
+        if(openSky>0. && districtAmount>.001){
+          vec3 radiance=districtSkyColor(reflected,campusSky,1.5);
+          environment+=(radiance-campusSky)*vec3(.88,.94,1.)*openSky;
+        }` : ""}
         ${roofs ? `float cameraDistance=length(vViewPosition);
         if(cameraDistance<50. && abs(reflected.y)<.92){
           vec3 origin=cameraPosition-cameraDistance*inverseTransformDirection(viewRay,viewMatrix);

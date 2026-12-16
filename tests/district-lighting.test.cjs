@@ -9,6 +9,41 @@ function load(file,window,document){
   vm.runInNewContext(fs.readFileSync(path.join(__dirname,"..",file),"utf8"),{window,document});
 }
 
+test("glass follows sky load, weather at rest and district borders on the first frame",async()=>{
+  const window={THREE:T};
+  const ctx={fillRect(){},translate(){},moveTo(){},lineTo(){},closePath(){},beginPath(){},stroke(){}};
+  const document={createElement:()=>({getContext:()=>ctx})};
+  load("district-daylight.js",window,document);
+  load("campus-realism.js",window,document);
+  const k={T:{...T,TextureLoader:class{async loadAsync(){return new T.Texture();}}},
+    D:{districtStarts:[0]},tier:"high",scene:new T.Scene(),sun:{intensity:2},hAt:()=>0,
+    liveEnvironment:{weather:{cloud_cover:36}},renderer:{shadowMap:{enabled:false},capabilities:{getMaxAnisotropy:()=>4}},
+    buildings:[{b:{district:0},p:[[-710,800],[-700,800],[-700,810]],holes:[],box:[-710,800,-700,810],y0:0,top:10}],onFrame(){}};
+  window.KaistCampusFacades(k).finish();
+  window.KaistDistrictDaylight(k);
+  const shader={uniforms:{},fragmentShader:"#include <opaque_fragment>"};
+  k.glazeDistrictWall(shader);
+  const u=shader.uniforms,camera=new T.PerspectiveCamera();
+  camera.position.set(-706,2,802);
+  k.refreshDistrictProbe(camera);
+  assert.equal(u.districtAmount.value,0);
+  assert(await k.districtSkyReady);
+  const sky=k.scene.getObjectByName("district-day-sky");
+  assert.equal(u.districtClouds,sky.material.uniforms.districtClouds);
+  const version=u.campusReflection.value.version;
+  k.refreshDistrictProbe(camera);
+  assert.equal(u.districtAmount.value,1);
+  assert.equal(u.districtOvercast.value,.36);
+  k.sun.intensity=0;
+  k.refreshDistrictProbe(camera);
+  assert.equal(u.districtAmount.value,0);
+  assert.equal(u.campusReflection.value.version,version);
+  k.sun.intensity=2;
+  camera.position.x=0;
+  k.refreshDistrictProbe(camera);
+  assert.equal(u.districtAmount.value,0);
+});
+
 test("district sky shelter respects range boundaries, height, neighbour tint and LOD",()=>{
   const window={};
   load("district-daylight.js",window);

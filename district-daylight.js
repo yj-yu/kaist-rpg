@@ -136,9 +136,33 @@ window.KaistDistrictDaylight=function(K){
 
   // A camera-relative sky samples a real cloud field. Fade to scene sky at
   // the horizon, outside the district, under heavy fog and after sunset.
+  const weather={districtClouds:{value:null},districtAmount:{value:0},districtOvercast:{value:0}};
+  const fieldShader=`
+    uniform sampler2D districtClouds;
+    uniform float districtAmount,districtOvercast;
+    vec3 districtSkyColor(vec3 d,vec3 sky,float bias){
+      float y=max(0.,d.y);
+      float az=atan(d.z,d.x)/3.14159265;
+      float field=texture2D(districtClouds,vec2(az+.3,clamp(y*1.22,0.,1.)),bias).r;
+      float cloud=smoothstep(.19,.96,field)*smoothstep(.01,.24,y)*(1.-smoothstep(.64,.85,y));
+      vec3 clear=sky*mix(vec3(1.08,1.04,1.),vec3(.22,.48,.76),smoothstep(0.,.72,y));
+      vec3 lit=mix(clear,vec3(.98,.965,.945),cloud*.88);
+      return mix(sky,lit,districtAmount*(1.-districtOvercast*.85));
+    }`;
+  function update(camera){
+    if(!weather.districtClouds.value)return;
+    const {x,z}=camera.position;
+    const edge=Math.min(x+1770,-70-x,z+860,1160-z);
+    weather.districtAmount.value=T.MathUtils.smoothstep(edge,0,120)*T.MathUtils.smoothstep(K.sun.intensity,.28,1.5)*
+        T.MathUtils.smoothstep(K.scene.fog?.far??1500,180,700);
+    weather.districtOvercast.value=(K.liveEnvironment?.weather?.cloud_cover||0)/100;
+  }
+  // Share the live uniforms even if the glass compiles before the sky loads.
+  if(K.tier==="high")K.districtSky={weather,fieldShader,update};
   K.districtSkyReady=new T.TextureLoader().loadAsync("content/districts/photos/clouds.webp").then(clouds=>{
     clouds.wrapS=T.MirroredRepeatWrapping;
-    const uniforms={sky:{value:K.scene.background},clouds:{value:clouds},amount:{value:0},overcast:{value:0}};
+    weather.districtClouds.value=clouds;
+    const uniforms={sky:{value:K.scene.background},...weather};
     const material=new T.ShaderMaterial({
       uniforms,depthWrite:false,side:T.BackSide,
       vertexShader:`
@@ -150,30 +174,16 @@ window.KaistDistrictDaylight=function(K){
       fragmentShader:`
         varying vec3 direction;
         uniform vec3 sky;
-        uniform sampler2D clouds;
-        uniform float amount,overcast;
+        ${fieldShader}
         void main(){
-          if(amount<.001)discard;
-          vec3 d=normalize(direction);
-          float y=max(0.,d.y);
-          float az=atan(d.z,d.x)/3.14159265;
-          float field=texture2D(clouds,vec2(az+.3,clamp(y*1.22,0.,1.))).r;
-          float cloud=smoothstep(.19,.96,field)*smoothstep(.01,.24,y)*(1.-smoothstep(.64,.85,y));
-          vec3 clear=sky*mix(vec3(1.08,1.04,1.),vec3(.22,.48,.76),smoothstep(0.,.72,y));
-          vec3 lit=mix(clear,vec3(.98,.965,.945),cloud*.88);
-          gl_FragColor=vec4(mix(sky,lit,amount*(1.-overcast*.85)),1.);
+          if(districtAmount<.001)discard;
+          gl_FragColor=vec4(districtSkyColor(normalize(direction),sky,0.),1.);
           #include <colorspace_fragment>
         }`
     });
     const sky=new T.Mesh(new T.SphereGeometry(1,40,20),material);
     sky.name="district-day-sky";sky.frustumCulled=false;sky.renderOrder=990;
-    sky.onBeforeRender=(_r,scene,camera)=>{
-      const {x,z}=camera.position;
-      const edge=Math.min(x+1770,-70-x,z+860,1160-z);
-      uniforms.amount.value=T.MathUtils.smoothstep(edge,0,120)*T.MathUtils.smoothstep(K.sun.intensity,.28,1.5)*
-        T.MathUtils.smoothstep(scene.fog?.far??1500,180,700);
-      uniforms.overcast.value=(K.liveEnvironment?.weather?.cloud_cover||0)/100;
-    };
+    sky.onBeforeRender=(_r,_scene,camera)=>update(camera);
     K.scene.add(sky);
     return true;
   }).catch(()=>false);
