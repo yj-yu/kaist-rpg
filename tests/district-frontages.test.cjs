@@ -1168,11 +1168,23 @@ test('N12 glass and masonry partition the original photo without gaps or overlap
 test('N12 courtyard trim follows each reused crop and clears the piers',()=>{
   for(const detail of [false,true]){
     const {panels}=photoWall('extension',36.88,detail);
-    const bays=panels.filter(p=>p[4]===.13);
+    const bays=photoWall('extension',36.88,false).panels.filter(p=>p[4]===.13);
     assert.equal(bays.length,54);
     for(const [l,r,b,t,,uv] of bays){
-      const trim=panels.filter(([left,right,low,high])=>
-        left>=l+.38-1e-6 && right<r && low>b && high<t);
+      const parts=panels.filter(([a,c,y,h,d])=>d===.13&&a>=l-1e-6&&c<=r+1e-6&&y>=b&&h<=t);
+      assert.equal(parts.length,detail?5:1);
+      let area=0;
+      for(const [a,c,y,h,,src] of parts){
+        assert(c>a && h>y);
+        area+=(c-a)*(h-y);
+        const expected=[103+77*(a-l)/(r-l),uv[1]+15*(t-h),103+77*(c-l)/(r-l),uv[1]+15*(t-y)];
+        assert(src.every((v,i)=>Math.abs(v-expected[i])<1e-6));
+        assert(!parts.some(([x,z,p,q])=>x!==a||p!==y?
+          Math.min(c,z)>Math.max(a,x) && Math.min(h,q)>Math.max(y,p):false));
+      }
+      assert(Math.abs(area-(r-l)*(t-b))<1e-6);
+      const trim=panels.filter(([left,right,low,high,d])=>
+        d!==.13 && left>=l+.38-1e-6 && right<r && low>b && high<t);
       assert.equal(trim.length,detail?3:0);
       for(const [left,right,low,high,d,src] of trim){
         assert(left<right && low<high && d<.4);
@@ -1196,6 +1208,14 @@ test('school glazing stays behind the original wall with both reveals and a proj
     assert.equal(eaves.length,count-8);
     const posts=panels.filter(p=>p[4]===3.76);
     assert.equal(posts.length,eaves.length+2);
+    const ribs=faces.filter(({p})=>p.every(v=>v[0]===p[0][0])&&p[0][2]>=.22&&p[1][2]>p[0][2]&&p[3][1]>p[0][1]&&p[2][2]===p[1][2]);
+    for(const [l,r] of posts){
+      const run=ribs.filter(({p})=>p[0][0]===l||p[0][0]===r);
+      assert.equal(run.length,6);
+      assert.equal(run[0].p[0][2],.22);
+      assert.equal(run[5].p[1][2],3.85);
+      for(let i=1;i<6;i++)assert.deepEqual(run[i].p[0],run[i-1].p[1]);
+    }
     for(const [l,r,,top] of posts)
       assert(eaves.some(({p})=>p[0][1]===top && (p[0][0]===l || p[1][0]===r)));
     const ties=faces.filter(({p})=>p[0][2]===.45 && p[2][2]===.22);

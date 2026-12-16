@@ -188,20 +188,30 @@
       panel(x(313),x(414),y-.046,y+.046,.275,[314,v-1,413,v+1],.12);
     }
   }
-  function extension({panel,width:w,detail}){
+  function extension({panel,pane=panel,width:w,detail}){
     // The courtyard wing is hidden by the foreground annex. Reuse N12 bays.
     const bay=w/9;
     for(let i=0;i<9;i++){
       const u=i*bay;
       for(let j=0;j<6;j++){
         const row=(i+j)%3,top=37+row*60;
-        panel(u,u+bay,j*4,(j+1)*4,.13,[103,top,180,top+60]);
-        if(!detail)continue;
+        if(!detail){
+          panel(u,u+bay,j*4,(j+1)*4,.13,[103,top,180,top+60]);
+          continue;
+        }
         // A four-metre storey represents just 60 units of the donor.
         // Start outside the projecting pier even on the narrower wing.
         const l=Math.max(106,103+.38*77/bay),r=178;
         const x=p=>u+(p-103)*bay/77,y=p=>(j+1)*4-(p-top)/15;
         const [head,rail,sill]=lawDonor[row];
+        // Keep the exact crop scale across masonry and glass. These
+        // courtyard apertures repeat a photographed front bay by inference.
+        const piece=(draw,a,b,t,s)=>draw(x(a),x(b),y(s),y(t),.13,[a,t,b,s]);
+        piece(panel,103,180,top,head);
+        piece(panel,103,180,sill,top+60);
+        piece(panel,103,l,head,sill);
+        piece(panel,r,180,head,sill);
+        piece(pane,l,r,head,sill);
         panel(x(l),x(r),y(head)-.063,y(head)+.063,.305,[l,head-1,r,head+1],.13);
         panel(x(l),x(r),y(sill)-.067,y(sill)+.045,.235,[l,sill-1,r,sill+1],.13);
         panel(x(l),x(r),y(rail)-.035,y(rail)+.035,.171,[l,rail-1,r,rail+1]);
@@ -306,14 +316,15 @@
       if(a<mid+span && b>mid-span)continue;
       const sy=primary?137:141,sx=primary?526:533;
       const point=(u,t)=>at(u,storey+.28-.84*t*t,.45+3.4*t);
-      const first=i===2 || (a-unit<mid+span && a>=mid+span);
       const last=i===bays-3 || (b+unit>mid-span && b<=mid-span);
+      const ribs=detail?(last?[a,b]:[a]):[];
       const post=primary?[301,132,303,151]:[290,25,292,44];
       // Carry the striped swatch back to the masonry. The former
       // 23 cm gap and open eaves were visible from the schoolyard.
       // Thickness and the return behind the posts are estimated.
       const back=u=>at(u,storey+.28,.22);
       quad([point(a,0),point(b,0),back(b),back(a)],[sx,sy,sx+156,sy+1]);
+      for(const u of ribs)quad([at(u,storey+.19,.22),at(u,storey+.19,.45),point(u,0),back(u)],post);
       const lip=storey-.56;
       quad([at(a,lip-.09,3.85),at(b,lip-.09,3.85),point(b,1),point(a,1)],
         [sx,sy+20,sx+156,sy+21]);
@@ -322,8 +333,8 @@
       for(let k=0;k<5;k++){
         const s=k/5,t=(k+1)/5;
         quad([point(a,t),point(b,t),point(b,s),point(a,s)],[sx,sy+21*s,sx+156,sy+21*t]);
-        if(detail && (first || last)){
-          const u=first?a:b;
+        // Inferred support depth. Share the joint at adjoining spans.
+        for(const u of ribs){
           const under=v=>at(u,storey+.19-.84*v*v,.45+3.4*v);
           quad([under(s),under(t),point(u,t),point(u,s)],post);
         }

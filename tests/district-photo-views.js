@@ -44,7 +44,7 @@ module.exports=async ({browser,base,out,views=landmarks,inspect})=>{
           const {uv,position}=m.geometry.attributes;
           const mask=m.geometry.attributes.photoGlass;
           const panes=k.tier==="high"?({"district-photo-daehak":22,"district-photo-primary":88,
-            "district-photo-middle":104,"district-photo-office":48,"district-photo-law":32}[m.name]||0):0;
+            "district-photo-middle":104,"district-photo-office":48,"district-photo-law":86}[m.name]||0):0;
           const edges=m.geometry.attributes.photoEdges;
           if(panes){
             if(!mask || mask.count!==position.count || mask.array.BYTES_PER_ELEMENT!==1 ||
