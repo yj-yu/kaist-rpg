@@ -48,6 +48,19 @@ test("high quality alley basins keep their rolled lip and reinforced foot in one
     if(y>.305&&y<.43&&radius<.25)stems++;
     if(y>.39&&y<.53&&radius<.33)curvedLeaves++;
   }
+  // Test the material's default front-face culling, not just the
+  // presence of vertices behind the lip. Look out from inside each pot.
+  const mesh=new THREE.Mesh(high.geometry,new THREE.MeshBasicMaterial());
+  for(const [z,r] of [[0,.32],[-.75,.28],[-1.45,.30]]){
+    for(const side of [-1,1]){
+      const axis=new THREE.Vector3(side,0,0);
+      const ray=new THREE.Raycaster(new THREE.Vector3(0,.327,z),axis,r*.79,r);
+      const hit=ray.intersectObject(mesh)[0];
+      assert(hit && hit.distance<r-.018 && hit.distance>r*.87);
+      assert(hit.face.normal.dot(axis)<-.8);
+      assert(hit.normal.dot(axis)<-.8);
+    }
+  }
   assert(rolled>100,"rolled top lip vertices");
   assert(inner>50,"recessed inner wall vertices");
   assert(foot>50,"reinforced foot vertices");
