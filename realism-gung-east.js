@@ -1765,6 +1765,15 @@
       c.face([rail(0,.026,0),rail(8,.026,0),rail(8,-.026,0),rail(0,-.026,0)],'#4b4743','metal');
       for(const j of [0,8])
         c.face([rail(j,-.026,0),rail(j,.026,0),rail(j,.026,.06),rail(j,-.026,.06)],'#706861','metal');
+      // Estimated wall return for the stair rail. Keep it wholly within
+      // the 5 cm gap from the side lining and below the underside of the cap.
+      for(const j of [0,4,8]){
+        const at=(u,h,d)=>e.at(flight+u,1.02+j*.18+h,-j*.25-.1+d);
+        c.face([at(.499,-.076,-.055),at(.499,-.076,.055),
+          at(.499,.05,.055),at(.499,.05,-.055)],'#494744','metal');
+        for(const t of [-.023,.023])
+          c.face([at(.469,-.031,t),at(.5,-.031,t),at(.5,.01,t),at(.469,.01,t)],'#847e74','metal');
+      }
       e.quad(V(e,.605),L,0,G,-2.3,'#343333','paint');
       // Finish the last 5 cm behind the ninth tread. The landing wall,
       // dado and recessed fixture are inferred within the measured flight.
@@ -2055,7 +2064,24 @@
         e.at(right,2.85,1.015),e.at(left,2.85,1.015)],'#503e36','paint');
       for(let j=1;j<96;j+=2){
         const u=left+(right-left)*j/96;
-        e.quad(u-.009,u+.009,2.866,3.037,1.053,'#57483f','paint');
+        // Narrow stitching is subpixel from the far side of the block.
+        (e.c.sillReturn||e.c.face)([e.at(u-.009,2.866,1.053),e.at(u+.009,2.866,1.053),
+          e.at(u+.009,3.037,1.053),e.at(u-.009,3.037,1.053)],'#57483f','paint');
+      }
+      // Estimated folding battens under the fabric follow the same
+      // sag as the four canopy strips and meet the projecting front rail.
+      for(const f of [.04,.4,.69,.96]){
+        const u=V(e,f);
+        const rib=(du,t,dy)=>{
+          const p=canvas(u+du,t);
+          return [p[0],p[1]-dy,p[2]];
+        };
+        for(let i=0;i<4;i++){
+          const a=i/4,b=(i+1)/4;
+          e.c.face([rib(-.028,a,.036),rib(.028,a,.036),rib(.028,b,.036),rib(-.028,b,.036)],'#a29b8e','metal');
+          for(const dx of [-.028,.028])
+            e.c.face([rib(dx,a,0),rib(dx,b,0),rib(dx,b,.036),rib(dx,a,.036)],'#5c5751','metal');
+        }
       }
       for(const f of [.04,.4,.69,.96]){
         const u=V(e,f);

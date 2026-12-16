@@ -2011,6 +2011,11 @@
         const mat=(a,b,d,back,y,col)=>e.c.face([P(a,y,d),P(b,y,d),P(b,y,back),P(a,y,back)],col,'paint');
         mat(2.87,jamb-.07,-.07,-.73,.045,'#37332e');
         mat(2.9,jamb-.1,-.10,-.70,.048,'#585249');
+        // Estimated ribbed mat on the indoor side of the threshold.
+        for(let j=0;j<10;j++){
+          const d=-.119-j*.06;
+          mat(2.91,jamb-.11,d,d-.022,.05,'#423d38');
+        }
         // Recessed shelving inside the cafe. The interior was hidden by
         // reflections, so use unlabelled, estimated containers. Leave
         // the back and bases out of the opaque shelf geometry.
@@ -2034,6 +2039,18 @@
           e.c.face([P(3.1,H-.012,d),P(4.4,H-.012,d),P(4.4,H-.012,d-.09),P(3.1,H-.012,d-.09)],'#fff2cd','paint');
         e.box(U(4.25),.04,-.66,.84,.91,.56,'#584336','paint');
         e.box(U(4.25),.95,-.62,.9,.065,.64,'#c5aa85','paint');
+        // Inferred oak battens under the worktop. Leave the base recessed
+        // and keep the front edges within the worktop overhang.
+        for(let j=0;j<12;j++){
+          const u=3.84+.069*j;
+          const board=(a,h,d)=>P(u+a,h,d);
+          e.c.face([board(0,.122,-.641),board(.058,.122,-.641),board(.058,.95,-.641),
+            board(0,.95,-.641)],['#956e4d','#805b40','#886545','#a37c58'][j%4],'paint');
+          for(const x of [0,.058])
+            e.c.face([board(x,.122,-.66),board(x,.122,-.641),board(x,.95,-.641),
+              board(x,.95,-.66)],'#5a3e2b','paint');
+        }
+        e.quad(...span(3.83,4.67),.04,.12,-.658,'#302823','paint');
         // Estimated counter equipment behind the fixed pane. Keep the
         // door swing free and put the machine feet on the worktop.
         for(const u of [4.01,4.49])
