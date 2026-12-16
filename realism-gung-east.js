@@ -1841,6 +1841,11 @@
       // back to the glass plane without moving the surveyed peak.
       for(const f of [.13,.61]){
         const cap=(u,y,d)=>P(u,y+.23,d);
+        // Return the raised front edge across the full coping. Close the
+        // triangular end seen on approach without extending the roofline.
+        c.face([cap(f,G+.05,.265),cap(.37,6.54,.265),
+          cap(.37,6.49,.025),cap(f,G,.025)],'#aaa498','metal');
+        c.face([cap(f,G,.025),cap(f,G,.26),cap(f,G+.05,.265)],'#696459','metal');
         c.face([cap(f,G,.26),cap(.37,6.49,.26),cap(.37,6.49,.025),cap(f,G,.025)],'#847e74','metal');
         c.face([cap(f,G,.265),cap(.37,6.49,.265),cap(.37,6.54,.265),cap(f,G+.05,.265)],'#ccc7bd','metal');
       }
@@ -2109,6 +2114,12 @@
           e.c.face([welt(u-.014,t),welt(u+.014,t),welt(u+.014,n),welt(u-.014,n)],'#977962','paint');
         }
       }
+      // The forward folds project 4..16 mm beyond the cloth. Cover the
+      // gap with an estimated folded binding running across all pleats.
+      const seam=(u,h,d)=>e.at(u,h,d);
+      e.c.face([canvas(left,1),canvas(right,1),seam(right,3.04,1.06),
+        seam(left,3.04,1.06)],'#be9a7f','paint');
+      e.quad(left,right,3.014,3.04,1.06,'#93664f','paint');
       // Close the underside at the returns of the measured shade.
       // Inferred fabric folds share the four sloped sections of the canopy.
       for(const u of [left,right]){

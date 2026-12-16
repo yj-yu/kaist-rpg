@@ -2028,6 +2028,13 @@
         }
         e.quad(...span(6.21,6.22),.215,3.23,.034,'#958c81','metal');
         e.box(U(6.25),3.23,.047,2.26,H-3.23,.047,'#584f48','metal');
+        // Two inset glazing beads meet the mullions. Their slanted
+        // lower faces return to the reflective sheet behind the frame.
+        for(const [a,b] of [[5.162,6.21],[6.252,7.33]]){
+          e.quad(...span(a,b),3.202,3.23,.029,'#4a4740','metal');
+          e.c.face([P(a,3.202,.029),P(b,3.202,.029),
+            P(b,3.19,.014),P(a,3.19,.014)],'#a39a89','metal');
+        }
         // The generic one-bay shop added a second, closed door across
         // the open leaf. Infer the clear width from the leaf itself.
         const hinge=2.82,tip=3.42;
