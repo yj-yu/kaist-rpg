@@ -63,7 +63,7 @@ module.exports=async({browser,base})=>{
     assert.equal(result.tier,"high");
     assert.deepEqual(result.submitted[0],result.submitted[2]);
     assert(result.roadMeshes>0&&result.roadMaterials.length===1,result);
-    assert(result.roadMaterials[0].standard&&result.roadMaterials[0].key==="district-pavement-pbr-v7",result);
+    assert(result.roadMaterials[0].standard&&result.roadMaterials[0].key==="district-pavement-pbr-v8",result);
     assert(result.covers.every(c=>c.count>0&&c.standard&&c.roughness===.48&&c.metalness===.62&&
       c.bumpScale>0&&c.bumpDistinct&&c.bumpNoColor&&c.surface==="cast-iron-relief"),result);
     assert.deepEqual(errors,[]);

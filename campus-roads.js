@@ -334,7 +334,7 @@
           else if((surface>7.5 && surface<9.5) || abs(surface-20.)<.5 || abs(surface-38.)<.5)
             roughnessFactor=clamp(.57+grit*.09+mottling*.06,.46,.71);
           else if(abs(surface-2.)<.5 || abs(surface-7.)<.5 || abs(surface-14.)<.5)
-            roughnessFactor=clamp(.72+grit*.08+mottling*.05,.62,.84);
+            roughnessFactor=clamp(.72+grit*.08+mottling*.05+finishWear,.62,.90);
           else if(pavingFamily)
             roughnessFactor=clamp(.82+grit*.08+mottling*.07+finishWear,.65,.96);
           else if(asphaltFamily)
@@ -649,6 +649,8 @@
           float bevel=(1.-joint)*(1.-smoothstep(.007,.019+.35*width,dist));
           float slab=texture2D(roadGrain,vec2((mod(floor(station),251.)+.5)/256.,.5)).b-.5;
           roadHeight=fade*(.0009*grit-.004*joint-.001*bevel);
+          // Coarse grout and the worn arris of the kerb share the relief mask.
+          finishWear=fade*(.15*joint-.075*bevel+.045*slab);
           diffuseColor.rgb*=1.+grit*.36+mottling*.24+
             fade*(slab*.20-joint*.48+bevel*(phase<0.?-.08:.13));
         } else if(abs(surface-1.)<.5 || abs(surface-2.)<.5 || abs(surface-15.)<.5 || abs(surface-16.)<.5 || abs(surface-3.)<.5 || abs(surface-6.)<.5 || abs(surface-12.)<.5 || abs(surface-14.)<.5) {
@@ -663,14 +665,17 @@
           float shade=texture2D(roadGrain,(mod(c,251.)+.5)/256.).b-.5;
           if (abs(surface-16.)<.5) shade=shade>.20?.64:(shade<-.17?-.34:shade*.44);
           diffuseColor.rgb*=1.+grit*.37+fade*(shade*(block?.26:.16)-max(mortar.x,mortar.y)*.35);
-          if(abs(surface-1.)<.5) {
-            // Block chamfers and dirt at the joints, no additional sampler.
+          if(block || abs(surface-2.)<.5 || abs(surface-14.)<.5) {
+            // Carry the existing staggered joint into the normal and finish
+            // of paving slabs. Avoid a permanently painted light direction.
             vec2 gap=seam*metres;
             float nearest=min(gap.x,gap.y);
-            float phase=gap.x<gap.y ? fract(tile.x) : fract(tile.y);
+
             float bevel=(1.-smoothstep(.002,.008,nearest))*(1.-max(mortar.x,mortar.y));
-            roadHeight=fade*(.001*grit-.003*max(mortar.x,mortar.y));
-            diffuseColor.rgb*=1.+mottling*.26+fade*bevel*(phase<.5?.18:-.11);
+            float grout=max(mortar.x,mortar.y);
+            roadHeight=fade*(.001*grit-.003*grout-.0013*bevel);
+            finishWear=fade*(.14*grout-.075*bevel+.05*shade);
+            if(abs(surface-1.)<.5)diffuseColor.rgb*=1.+mottling*.26;
           }
         } else if(abs(surface-18.)<.5 || abs(surface-19.)<.5){
           float leaf=texture2D(roadGrain,groundXZ/8.).b;
@@ -724,7 +729,7 @@
     });
     if (districtMaterial.isMeshStandardMaterial) districtMaterial.roughness = material.roughness;
     districtMaterial.defines = { DISTRICT_ROAD: 1 };
-    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v7" : "district-pavement-flat-v5";
+    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v8" : "district-pavement-flat-v5";
     districtMaterial.onBeforeCompile = shader => {
       material.onBeforeCompile(shader);
       K.districtShade?.(shader);
