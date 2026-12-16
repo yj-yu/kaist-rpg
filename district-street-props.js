@@ -461,19 +461,26 @@ window.KRPG.onBuilt(K => {
       }
       return gap;
     }
-    if(error(board)<=.004)return;
-    for(const radius of [.04,.08,.12,.16,.2,.24])for(let i=0;i<8;i++){
+    let best=error(board), chosen;
+    if(best<=.001)return;
+    search: for(let step=1;step<=12;step++)for(let i=0;i<8;i++){
+      const radius=step*.02;
       const theta=board.yaw+i*Math.PI/4;
       const x=board.x+radius*Math.cos(theta),z=board.z-radius*Math.sin(theta);
       if(!roomForBoard(x,z)||boards.some(o=>o!==board&&Math.hypot(o.x-x,o.z-z)<2.4)||
           poles.some(p=>Math.hypot(p.x-x,p.z-z)<.8))continue;
       const candidate={x,z,yaw:board.yaw};
       P.seatOnWalk(K,candidate,.21,.17);
-      if(error(candidate)<=.002){
-        board.shopAnchor={...board};
-        Object.assign(board,candidate);
-        return;
+      const gap=error(candidate);
+      if(gap<best){
+        best=gap;
+        chosen=candidate;
+        if(best<=.00065)break search;
       }
+    }
+    if(chosen){
+      board.shopAnchor={...board};
+      Object.assign(board,chosen);
     }
   }
   for(const board of boards)seat(board);
