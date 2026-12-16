@@ -2118,6 +2118,13 @@
         for(const u of [hinge-.02,jamb,4.7])
           e.box(U(u),.04,.042,.04,H-.04,.09,frame,'metal');
         e.box(U(3.75),2.94,.042,1.94,.05,.09,frame,'metal');
+        // Inferred transom gasket and sloped glazing bead. Stop both
+        // runs at the jambs rather than cutting across the uprights.
+        for(const [l,r] of [[hinge,jamb-.02],[jamb+.02,4.68]]){
+          e.quad(...span(l,r),2.99,3.012,.026,'#302e2c','metal');
+          e.c.face([P(l,2.99,.042),P(r,2.99,.042),
+            P(r,3.002,.026),P(l,3.002,.026)],'#a09683','metal');
+        }
         e.box(U((jamb+4.68)/2),.04,.042,4.68-jamb,.05,.09,frame,'metal');
         // Clear the 90 mm sill and the surveyed apron beneath the open
         // door. The shoe remains level even when the pavement slopes.
@@ -2170,6 +2177,13 @@
         // Recessed pivots attached to the hinge stile of the open door.
         for(const h of [Math.max(.16,bottom+.06),2.72]){
           const pin=(s,y,d)=>pull(s-length+.14,y,d);
+          // Close the bottom and outer ends of each hinge plate against
+          // the angled leaf. Keep the pivot inside its existing envelope.
+          e.c.face([pin(0,h,0),pin(.13,h,0),pin(.13,h,.032),pin(0,h,.032)],'#423c34','metal');
+          for(const s of [0,.13]){
+            const back=s===0?.02:0;
+            e.c.face([pin(s,h,back),pin(s,h,.032),pin(s,h+.09,.032),pin(s,h+.09,back)],'#898174','metal');
+          }
           e.c.face([pin(0,h,.032),pin(.13,h,.032),pin(.13,h+.09,.032),pin(0,h+.09,.032)],'#6e655a','metal');
           e.c.face([pin(0,h+.09,0),pin(.13,h+.09,0),pin(.13,h+.09,.032),pin(0,h+.09,.032)],'#c5baaa','metal');
         }

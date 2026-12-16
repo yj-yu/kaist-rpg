@@ -1849,6 +1849,11 @@
         c.face([cap(f,G,.26),cap(.37,6.49,.26),cap(.37,6.49,.025),cap(f,G,.025)],'#847e74','metal');
         c.face([cap(f,G,.265),cap(.37,6.49,.265),cap(.37,6.54,.265),cap(f,G+.05,.265)],'#ccc7bd','metal');
       }
+      // The sill trim projects beyond the gable glazing. Close the top
+      // and add a compressed gasket where the raised sill meets the sash.
+      c.face([P(.61,G+.057,.306),P(.13,G+.057,.306),
+        P(.13,G+.057,.24),P(.61,G+.057,.24)],'#b0afa5','metal');
+      e.quad(V(e,.595),V(e,.145),G+.057,G+.078,.25,'#363837','metal');
       // Project the shop sign over the glass with a narrow shadow line.
       e.quad(V(e,.602),V(e,.132),3.02,3.07,.332,'#393b39','metal');
       // Fold the estimated lower trim back to the housing.
@@ -2273,6 +2278,13 @@
         e.quad(l,r,.128,.218,.129,'#757a79','metal');
         e.quad(l,r,.202,.218,.134,'#bec0b9','metal');
         e.quad(l,r,2.585,2.665,.125,'#464b4c','metal');
+        // Recessed metalwork on the print shop's paired leaves.
+        // The lower shoe and header each fold back to the glass.
+        for(const [y,d,col] of [[.218,.134,'#a7ada6'],[2.585,.125,'#373c3d']])
+          e.c.face([e.at(l,y,.113),e.at(r,y,.113),e.at(r,y,d),e.at(l,y,d)],col,'metal');
+        const hinge=a===.41?r-.023:l+.023;
+        for(const h of [.27,2.42])
+          block(e,hinge,h,.151,.043,.116,.038,'#888b83','metal');
       }
       // A continuous reflection over both leaves, clear of the lettering.
       e.c.shopGlass?.([e.at(V(e,.57),.12,.113),e.at(V(e,.41),.12,.113),
