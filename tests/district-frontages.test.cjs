@@ -1198,6 +1198,15 @@ test('N12 lintels follow each photographed row without crossing the entry or ann
   for(const detail of [false,true]){
     const panels=[];
     env.window.law({width:80,detail,panel:(...args)=>panels.push(args)});
+    const arrises=panels.filter(p=>p[4]===.416);
+    assert.equal(arrises.length,detail?8:0);
+    for(const [l,r,lo,hi,,uv,back] of arrises){
+      const pier=panels.find(p=>p[4]===back&&p[0]<l&&r<p[1]);
+      assert(pier&&lo===pier[2]&&hi===pier[3]);
+      assert(Math.abs((l-pier[0])/(pier[1]-pier[0])-(uv[0]-pier[5][0])/(pier[5][2]-pier[5][0]))<1e-7);
+    }
+    const fins=panels.filter(p=>p[4]===.55);
+    assert.deepEqual(fins.map(p=>p[5][0]),detail?[290,335,379,420]:[335,335,335,335]);
     const wing=panels.filter(p=>p[4]===.787);
     assert.equal(wing.length,detail?10:0);
     assert.equal(panels.filter(p=>p[4]===.802).length,detail?4:0);
@@ -1358,6 +1367,13 @@ test('school glazing stays behind the original wall with both reveals and a proj
       const bars=upper.filter(([a,b,,,depth])=>a>l && b<r && depth>d)
         .filter(p=>p[3]===head);
       assert.equal(bars.length,l>=count*2-4 && r<=count*2+4?0:3);
+      const cap=panels.find(p=>p[0]===l && p[1]===r && p[2]===head && p[4]===.258);
+      assert.equal(!!cap,bars.length>0);
+      if(cap){
+        assert.equal(cap[6],.22);
+        const row=primary?uv[1]:uv[1]===24?22:65;
+        assert.equal((cap[5][1]+cap[5][3])/2,row);
+      }
       for(const [a,b,y,,,src] of bars){
         assert(y>sill && y<head && src[1]===uv[1] && src[3]>src[1]);
         assert(panels.some(p=>p[0]===l && p[1]===r && p[3]===y && p[6]===d));

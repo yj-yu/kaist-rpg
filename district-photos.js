@@ -316,7 +316,23 @@
         }
       }
     }
-    for(const u of [290,335,379,420])panel(x(u),x(u+9),9.8,24,.55,[335,12,344,201],.11);
+    // The four stair fins have different illuminated faces. Keep the
+    // bright left return and the narrower ridge of each interior fin.
+    // Use only the unobstructed upper rows of the N12 donor.
+    for(const u of [290,335,379,420]){
+      panel(x(u),x(u+9),9.8,24,.55,detail?[u,12,u+9,201]:[335,12,344,201],.11);
+    }
+    if(detail){
+      // Vertical shadow troughs across rows 40..205 of the brick piers.
+      // Return a slim raised arris to each side, using that pier's own
+      // inset source coordinates. Projected depth is estimated.
+      for(const [a,b,l,r] of [[85,103,93,98],[180,198,189,193],
+                             [599,619,609,613],[692,713,703,707]]){
+        const at=u=>x(a+(u-a-1)*(b-a)/(b-a-2));
+        for(const u of [l-1,r])
+          panel(at(u),at(u+1),0,24,.416,[u,35,u+1,255],.38);
+      }
+    }
     // N12 vertical fins frame three recessed glass columns. Row positions
     // come from the rectified photo. Shelf projection is an estimate.
     for(const [left,right] of [[299,335],[344,379],[388,420]]){
@@ -443,6 +459,13 @@
           // One face per bar, stopping under the rail. Skip the central
           // pair of bays concealed behind the entrance projection.
           if(b<=mid-unit+.001 || a>=mid+unit-.001){
+            // Pick up the elementary school's coloured head band at
+            // rows 15/16 or 54. The white middle-school drip edge peaks
+            // above the opening at 22, or 65 in the alternate crop.
+            // Seat the folded nose above the existing reveal. No new glass.
+            const stripe=primary?t+offset:offset?65:22;
+            panel(left,right,head,head+.105,.258,[l,stripe-.5,r,stripe+.5],front);
+
             for(const px of (offset?upperAlt[k]:upper[k])){
               const u=a+(px-x0)*unit/(x1-x0);
               panel(u-.026,u+.026,y+.038,head,recess+.029,
