@@ -97,7 +97,7 @@ window.KRPG.onBuilt(K => {
   // inferred rows that straddle a step, retaining their yaw and spacing.
   function supportedRow(origin,fits){
     let best=placeBasins(fit(origin,true,fits));
-    if(!K.walkHeightAt||best.gap<=.004)return best;
+    if(!K.walkHeightAt||best.gap<=.001)return best;
     const {row}=best;
     function consider(x,z,yaw,threshold,limit=.46){
       if(Math.hypot(x-origin.x,z-origin.z)+1.45*Math.abs(yaw-origin.yaw)>limit)return;
@@ -107,6 +107,17 @@ window.KRPG.onBuilt(K => {
       if(!next.items.every(p=>clear(p.x,p.z)&&poles.every(q=>
         (p.x-q.x)**2+(p.z-q.z)**2>.51**2)))return;
       best=next;
+    }
+    // On shallow creases, stay close to the existing row. The coarse
+    // search below is reserved for steps over 4 mm.
+    if(best.gap<=.004){
+      for(const d of [.02,.04,.06,.08]){
+        for(const [c,s] of ring){
+          consider(row.x+d*c,row.z+d*s,row.yaw,.00015);
+          if(best.gap<=.0006)return best;
+        }
+      }
+      return best;
     }
     for(const d of [.06,.12,.18,.24,.30,.36]){
       for(let i=0;i<8;i++){

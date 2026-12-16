@@ -452,12 +452,18 @@ window.KRPG.onBuilt(K => {
   function seat(board){
     P.seatOnWalk(K,board,.21,.17);
     if(!K.walkHeightAt)return;
-    function error(item){
+    function error(item,correction){
       const rotation=new T.Euler(item.tilt,item.yaw,item.roll,"YXZ");
       let gap=0;
       for(const u of [-.21,.21])for(const v of [-.17,.17]){
         const p=new T.Vector3(u,0,v).applyEuler(rotation);
-        gap=Math.max(gap,Math.abs(item.y+p.y-K.walkHeightAt(item.x+p.x,item.z+p.z)));
+        const rise=K.walkHeightAt(item.x+p.x,item.z+p.z)-item.y-p.y;
+        gap=Math.max(gap,Math.abs(rise));
+        if(correction){
+          correction.y+=rise/4;
+          correction.u+=rise/(4*u);
+          correction.v+=rise/(4*v);
+        }
       }
       return gap;
     }
@@ -465,7 +471,7 @@ window.KRPG.onBuilt(K => {
     if(best<=.0005)return;
     // Small twists on the bevel need a local correction, not a full
     // 24 cm move. Avoid changing the placement for submillimetre noise.
-    const minor=best<=.001,steps=minor?3:12;
+    const minor=best<=.001,steps=minor?6:12;
     const initial=best;
     search: for(let step=1;step<=steps;step++)for(let i=0;i<8;i++){
       const radius=step*.02;
@@ -482,10 +488,22 @@ window.KRPG.onBuilt(K => {
         if(best<=.00028)break search;
       }
     }
-    if(chosen&&(!minor||initial-best>.0002)){
+    if(chosen&&(!minor||initial-best>.00012)){
       board.shopAnchor={...board};
       Object.assign(board,chosen);
     }
+    // Pitch and roll shift the actual four contacts horizontally. On
+    // sloping paving, project the remaining height errors back onto
+    // the local YXZ plane. Keep the anchor and the 20% grade limit.
+    const c={y:0,u:0,v:0};
+    const prev=error(board,c);
+    if(prev<.0001)return;
+    const u=Math.cos(board.tilt)*Math.sin(board.roll)+c.u;
+    const v=-Math.sin(board.tilt)+c.v;
+    if(Math.hypot(u,v)>.2/Math.hypot(1,.2))return;
+    const tilt=-Math.asin(v),roll=Math.asin(u/Math.cos(tilt));
+    const refined={...board,y:board.y+c.y,tilt,roll};
+    if(error(refined)<prev)Object.assign(board,refined);
   }
   for(const board of boards)seat(board);
   const variant=printed?new T.InstancedBufferAttribute(new Uint8Array(boards.length),1):null;
