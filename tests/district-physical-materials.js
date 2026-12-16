@@ -33,7 +33,12 @@ module.exports=async({browser,base})=>{
           name:mesh.name,key:mesh.material.customProgramCacheKey(),
           classes:[...new Set(Array.from(mesh.geometry.attributes.surfaceClass?.array||[]))].sort()
         }));
+      const boards=k.scene.getObjectByName("district-aframe-boards");
+      const uv=boards.geometry.getAttribute("printUV");
+      const printed=Array.from(uv.array).filter((v,i)=>i%2===0&&v>=0).length;
       return {
+        boards:k.districtStreetProps.list.boards.length,printed,
+        boardTriangles:boards.geometry.attributes.position.count/3,
         tier:k.tier,wireMesh:wireMeshes.every(m=>m?.isMesh),
         wireLit:wireMeshes.every(m=>m?.material?.isMeshStandardMaterial),wireChunks:wireMeshes.length,
         visibleWireChunks:wireMeshes.filter(m=>m?.visible).length,
@@ -49,6 +54,7 @@ module.exports=async({browser,base})=>{
       };
     });
     assert.equal(result.tier,"high");
+    assert(result.boards>0&&result.printed===12&&result.boardTriangles===200,result);
     assert(result.wireMesh&&result.wireLit&&result.wireChunks>4&&result.wireNormals===result.wireVertices&&
       result.wireVertices>1000&&result.wireVertices<100000&&!result.wireShadow,result);
     assert(result.visibleWireChunks>0&&result.visibleWireChunks<result.wireChunks,result);

@@ -4,7 +4,7 @@
      콘크리트 기둥, 완목, 애자. 넷에 하나꼴로 변압기 통. 다른 길과 만나는 곳 8m 안은 건너뛴다.
      같은 길의 이웃 기둥끼리 처진 전깃줄 세 가닥(LineSegments).
    - 입간판: 캠퍼스 밖 OSM 식당, 카페, 술집, 분식, 빵집, 편의점 점(© OpenStreetMap contributors, ODbL)마다
-     가까운 길 쪽 건물 벽 바로 앞에 A자 간판. 글자 없이 색만(인스턴스 색).
+     가까운 길 쪽 건물 벽 바로 앞에 A자 간판. 고화질의 환영 인쇄물은 추정이다.
    그리기 호출 3번(기둥, 줄, 간판), 기둥과 간판은 카메라 주변만. 전봇대만 보행 충돌. */
 window.KRPG.onBuilt(K => {
   "use strict";
@@ -270,6 +270,71 @@ window.KRPG.onBuilt(K => {
       break;
     }
   }
+  // Generic hand-drawn shopfront, without an inferred business name,
+  // opening time or price. Use the frame tint for the banner.
+  const printed=K.tier==="high";
+  function boardMaterial(){
+    const base=P.surfaceTintMaterial(T);
+    if(!printed)return base;
+    const canvas=document.createElement("canvas");
+    canvas.width=256;canvas.height=384;
+    const pen=canvas.getContext("2d");
+    const rect=(x,y,w,h,ink)=>{pen.fillStyle=ink;pen.fillRect(x,y,w,h);};
+    // Alpha marks accent ink. The opaque paper comes from the vertex colour.
+    const ink="#37302a",paper="#fffdf6";
+    rect(0,0,256,384,paper);
+    rect(7,7,242,370,ink);
+    rect(10,10,236,364,paper);
+    pen.textAlign="center";pen.fillStyle=ink;
+    pen.font="bold 30px sans-serif";pen.fillText("WELCOME",128,57,207);
+    rect(36,74,184,2,"#987757");
+    rect(52,134,152,129,ink);
+    rect(59,144,73,108,"#98aba9");
+    rect(139,144,58,108,"#aa7352");
+    rect(145,150,46,67,"#c4d3ce");
+    rect(93,145,4,106,ink);
+    rect(59,211,73,5,ink);
+    rect(145,223,7,7,paper);
+    for(let j=0;j<9;j++){
+      pen.beginPath();pen.moveTo(56+16*j,99);pen.lineTo(72+16*j,99);
+      pen.lineTo(51+22*j,140);pen.arc(40+22*j,140,11,0,Math.PI);
+      pen.closePath();pen.fillStyle=j%2?"#e1bf89":"#8f4935";pen.fill();
+    }
+    rect(28,262,200,4,ink);
+    for(const x of [38,218]){
+      for(const a of [-.6,0,.6]){
+        pen.beginPath();pen.ellipse(x+12*a,220,7,21,a,0,Math.PI*2);
+        pen.fillStyle=a?"#576346":"#769157";pen.fill();
+      }
+      rect(x-12,237,24,25,"#af6240");rect(x-15,232,30,7,"#774334");
+    }
+    pen.clearRect(22,288,212,67);
+    pen.font="bold 31px sans-serif";pen.fillStyle=paper;
+    pen.fillText("어서오세요",128,333,187);
+    const texture=new T.CanvasTexture(canvas);
+    texture.colorSpace=T.SRGBColorSpace;
+    const m=base.clone();
+    m.customProgramCacheKey=()=>base.customProgramCacheKey()+"-print";
+    m.onBeforeCompile=s=>{
+      base.onBeforeCompile(s);
+      s.uniforms.boardPrint={value:texture};
+      const vary="varying vec2 boardUV; varying vec3 boardTint;\n";
+      s.vertexShader=vary+"attribute vec2 printUV;\n"+s.vertexShader.replace(
+        "#include <begin_vertex>",`#include <begin_vertex>
+        boardUV=printUV;
+        boardTint=vec3(.1);
+        #ifdef USE_INSTANCING_COLOR
+          boardTint=instanceColor*.48;
+        #endif`);
+      s.fragmentShader=vary+"uniform sampler2D boardPrint;\n"+s.fragmentShader.replace(
+        "#include <color_fragment>",`#include <color_fragment>
+        if(boardUV.x>=0.){
+          vec4 poster=texture2D(boardPrint,boardUV);
+          diffuseColor.rgb*=mix(boardTint,poster.rgb,poster.a);
+        }`);
+    };
+    return m;
+  }
   // Both leaves close at the top. Transform each menu in the same
   // local frame as its board so the back print cannot sink into the wood.
   const boardGeo = P.build(add => {
@@ -286,10 +351,10 @@ window.KRPG.onBuilt(K => {
       for(const x of [-.238,.238])P.box(add,.018,.02,.23,x,.27,0,"#736e65",1);
     }
     for(const side of [-1,1]){
-      const mount=(g,color,surfaceClass=0)=>{
+      const mount=(g,color,surfaceClass=0,print=false)=>{
         g.rotateX(-angle);
         if(side<0)g.rotateY(Math.PI);
-        add(g.translate(0,y,side*z),color,surfaceClass);
+        add(g.translate(0,y,side*z),color,surfaceClass,print);
       };
       const mark=(w,h,x,v,d,color,surfaceClass=0)=>
         mount(new T.PlaneGeometry(w,h).translate(x,v,d),color,surfaceClass);
@@ -305,7 +370,8 @@ window.KRPG.onBuilt(K => {
         mark(.475,.046,0,-.415,.0157,"#403f3b",1);
         mark(.45,.008,0,-.392,.0168,"#b1a694");
       }
-      mark(.406,.59,0,.026,.0155,"#eee6d3");
+      mount(new T.PlaneGeometry(.406,.59).translate(0,.026,.0155),"#eee6d3",0,printed);
+      if(printed)continue;
       if(!low){
         mark(.348,.008,0,.16,.018,"#aa835d");
         mark(.34,.039,0,-.211,.018,"#974e39");
@@ -319,7 +385,7 @@ window.KRPG.onBuilt(K => {
     }
   });
   const c = boards.length ? P.near(K, boardGeo, boards, { name: "district-aframe-boards", range: 120, lowRange: 70,
-    material:low?null:P.surfaceTintMaterial(T) }) : null;
+    material:low?null:boardMaterial() }) : null;
   if (P.solid) P.solid(K, poles.map(p => ({ x: p.x, z: p.z, yaw: 0, hw: .2, hd: .2 })));
   K.districtStreetProps = { poles: poles.length, wires: wires.length, boards: boards.length, list: { poles, boards }, refill() { a.refill(); b.refill(); c && c.refill(); } };
 });

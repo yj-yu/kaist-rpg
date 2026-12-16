@@ -682,7 +682,20 @@ test("Sidewalk signs meet at the hinge, brace their spread and carry outward-fac
     vm.runInNewContext(fs.readFileSync(require.resolve("../district-street-props.js"),"utf8"),context);
     const {position:p,normal:n,color:c,surfaceClass}=geo.attributes;
     const paper=new T.Color("#eee6d3");
-    assert.equal(p.count/3,tier==="low"?44:244);
+    assert.equal(p.count/3,tier==="low"?44:200);
+    const uv=geo.attributes.printUV;
+    if(tier==="low")assert.equal(uv,undefined);
+    else {
+      assert.equal(uv.count,p.count);
+      for(let i=0;i<p.count;i++){
+        const printed=Math.abs(c.getX(i)-paper.r)<1e-6;
+        assert.equal(uv.getX(i)>=0,printed);
+        if(printed){
+          assert.equal(uv.getX(i),p.getX(i)*p.getZ(i)>0?1:0);
+          assert.equal(uv.getY(i),p.getY(i)>.45?1:0);
+        }
+      }
+    }
     if(tier==="high"){
       const rubber=[];
       for(let i=0;i<p.count;i++)if(surfaceClass.getX(i)===2)rubber.push([p.getX(i),p.getY(i),p.getZ(i)]);

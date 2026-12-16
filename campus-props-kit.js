@@ -60,8 +60,15 @@
   P.build = function (fn) {
     const T = window.THREE, pos = [], nor = [], col = [], surface = [], c = new T.Color();
     let hasSurface=false;
-    fn((g, color, surfaceClass=0) => {
+    // Optional per-piece print coordinates, only allocated for printed batches.
+    let print;
+    fn((g, color, surfaceClass=0, printed=false) => {
       const n = g.index ? g.toNonIndexed() : g;
+      if(printed){
+        print ||= [];
+        while(print.length<pos.length/3*2)print.push(-1,-1);
+        print.push(...n.attributes.uv.array);
+      }
       pos.push(...n.attributes.position.array); nor.push(...n.attributes.normal.array);
       c.set(color);surfaceClass=Math.max(0,Math.min(4,surfaceClass|0));hasSurface||=surfaceClass>0;
       for (let i = 0; i < n.attributes.position.count; i++){
@@ -73,6 +80,10 @@
     g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
     g.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));
     g.setAttribute("color", new T.Float32BufferAttribute(col, 3));
+    if(print){
+      while(print.length<pos.length/3*2)print.push(-1,-1);
+      g.setAttribute("printUV",new T.Float32BufferAttribute(print,2));
+    }
     if(hasSurface&&window.KRPG?.tier!=="low")
       g.setAttribute("surfaceClass",new T.Float32BufferAttribute(surface,1));
     return g;
