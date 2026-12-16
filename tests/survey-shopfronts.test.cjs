@@ -731,7 +731,7 @@ test("Sidewalk signs meet at the hinge, brace their spread and carry outward-fac
     vm.runInNewContext(fs.readFileSync(require.resolve("../district-street-props.js"),"utf8"),context);
     const {position:p,normal:n,color:c,surfaceClass}=geo.attributes;
     const paper=new T.Color("#eee6d3");
-    assert.equal(p.count/3,tier==="low"?44:200);
+    assert.equal(p.count/3,tier==="low"?44:260);
     const uv=geo.attributes.printUV;
     if(tier==="low")assert.equal(uv,undefined);
     else {
@@ -746,6 +746,15 @@ test("Sidewalk signs meet at the hinge, brace their spread and carry outward-fac
       }
     }
     if(tier==="high"){
+      // Two screw heads per leaf, with the bright slot seated on top.
+      const screw=new T.Color("#514e48");
+      for(const side of [-1,1]){
+        const heads=[];
+        for(let j=0;j<p.count;j++)if(Math.abs(c.getX(j)-screw.r)<1e-6 && p.getZ(j)*side>0)
+          heads.push(p.getX(j));
+        assert.equal(heads.length,36);
+        assert(heads.every(x=>Math.abs(Math.abs(x)-.173)<.011));
+      }
       const rubber=[];
       for(let i=0;i<p.count;i++)if(surfaceClass.getX(i)===2)rubber.push([p.getX(i),p.getY(i),p.getZ(i)]);
       assert.equal(rubber.length,216);

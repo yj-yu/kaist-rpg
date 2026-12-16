@@ -346,6 +346,18 @@ window.KRPG.onBuilt(K => {
       pen.fillText("어서오세요",128,337,202);
       pen.restore();
     }
+    // Printed sheets under a clear clip frame. Bake the narrow cast
+    // shadow once on each design rather than drawing translucent layers.
+    for(let j=0;j<3;j++){
+      pen.save();
+      pen.translate(256*j,0);
+      const shade=pen.createLinearGradient(0,0,0,28);
+      shade.addColorStop(0,"rgba(30,19,10,.58)");
+      shade.addColorStop(1,"rgba(30,19,10,0)");
+      rect(0,0,256,28,shade);
+      for(const x of [0,251])rect(x,0,5,384,"rgba(39,29,21,.24)");
+      pen.restore();
+    }
     const texture=new T.CanvasTexture(canvas);
     texture.colorSpace=T.SRGBColorSpace;
     const m=base.clone();
@@ -402,7 +414,21 @@ window.KRPG.onBuilt(K => {
         // Estimated inset rebate, narrow cap and scuffed kick strip.
         // All layers follow the leaf, with the original hinge untouched.
         mark(.437,.632,0,.02,.0138,"#423d37");
-        mark(.414,.019,0,.325,.0162,"#bcb09c");
+        // Folded cap hooks over the top of the sheet. The clip and
+        // the bottom channel follow the leaf, including the back face.
+        for(const [h,d] of [[.337,.024],[.305,.024],[-.2645,.021],[-.2855,.021]]){
+          const width=d-.0125;
+          mount(new T.PlaneGeometry(.418,width).rotateX(h===.337||h===-.2645?-Math.PI/2:Math.PI/2)
+            .translate(0,h,d-width/2),"#69655f",1);
+        }
+        mark(.418,.032,0,.321,.024,"#a8a298",1);
+        mark(.418,.006,0,.332,.0248,"#ede7d6",1);
+        mark(.418,.021,0,-.275,.021,"#888377",1);
+        mark(.418,.005,0,-.266,.0216,"#d9d3c3",1);
+        for(const x of [-.173,.173]){
+          mount(new T.CircleGeometry(.010,6).translate(x,.319,.025),"#514e48",1);
+          mark(.011,.003,x,.319,.026,"#ddd5c0",1);
+        }
         mark(.475,.046,0,-.415,.0157,"#403f3b",1);
         mark(.45,.008,0,-.392,.0168,"#b1a694");
       }

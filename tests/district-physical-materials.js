@@ -162,7 +162,7 @@ module.exports=async({browser,base})=>{
     assert(result.shoulderLift.every(h=>Math.abs(h-.032)<1e-5),result.shoulderLift);
     assert.equal(result.feet.over20mm+result.tires.over20mm,0);
     assert(result.feet.meshMax<=.004 && result.tires.meshMax<=.02,result);
-    assert(result.boards>0&&result.printed===12&&result.boardTriangles===200,result);
+    assert(result.boards>0&&result.printed===12&&result.boardTriangles===260,result);
     assert(result.feet.mean<.001 && result.tires.mean<.001,result);
     assert(result.adjusted.every(([sameAnchor,d])=>sameAnchor && d>0 && d<=.240001),result);
     assert(result.wireMesh&&result.wireLit&&result.wireChunks>4&&result.wireNormals===result.wireVertices&&
