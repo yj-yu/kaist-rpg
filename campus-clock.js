@@ -46,7 +46,7 @@ K.onBuilt(()=>{
  panel.style.cssText="position:absolute;right:12px;top:calc(200px + env(safe-area-inset-top));background:#172b40ee;color:white;border-radius:9px;padding:6px;pointer-events:auto;font:12px system-ui;z-index:2";
  const style=document.createElement("style");style.textContent="#gk-time{width:180px}#gk-time .gk-time-stamp{display:flex;justify-content:space-between;align-items:center;gap:4px}#gk-time .gk-clock{font-size:17px}#gk-time .gk-time-controls{display:flex;gap:4px;margin-top:4px}#gk-time button{flex:1;min-width:30px;min-height:30px;border:0;border-radius:5px;background:#e9eef4;color:#14213d;cursor:pointer}#hud:has(#gk-time) #menu{top:calc(280px + env(safe-area-inset-top))}@media(max-width:760px){#gk-time{width:120px;top:calc(140px + env(safe-area-inset-top))!important}#gk-time .gk-time-stamp{flex-wrap:wrap}#gk-time button{min-width:22px;padding:2px}#hud:has(#gk-time) #menu{top:calc(235px + env(safe-area-inset-top))}}";document.head.append(style);
  date.textContent=dateLabel();clock.textContent=timeLabel();
- K.onFrame((dt,now,wallDt)=>{
+ K.onFrame(function updateWorldClock(dt,now,wallDt){
    const seconds=Math.min(1,Math.max(0,Number.isFinite(wallDt)?wallDt:dt));
    if(speed>0){minute+=seconds*speed/10;dirty+=seconds;}
    elapsed+=dt;
