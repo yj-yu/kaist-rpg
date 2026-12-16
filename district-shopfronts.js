@@ -13,7 +13,8 @@ window.KRPG.onBuilt(K => {
   const shops = (D.poi || []).filter(p => ["restaurant", "fast_food", "bar", "bbq"].includes(p.t));
   const bikes = [], tables = [];
   const BOX = ["#d8343c", "#2f6fc0", "#f2c230", "#2f9b55", "#f4f4f2"];
-  for (const b of boards) {
+  for (const board of boards) {
+    const b=board.shopAnchor||board;
     let shop = b.food ? {t:"restaurant"} : null, bd = b.estimatedFor ? 0 : 625;
     for (const p of shops) { const d = (p.c[0] - b.x) ** 2 + (p.c[1] - b.z) ** 2; if (d < bd) { bd = d; shop = p; } }
     if (!shop) continue;

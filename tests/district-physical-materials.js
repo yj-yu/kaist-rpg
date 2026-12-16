@@ -36,7 +36,20 @@ module.exports=async({browser,base})=>{
       const boards=k.scene.getObjectByName("district-aframe-boards");
       const uv=boards.geometry.getAttribute("printUV");
       const printed=Array.from(uv.array).filter((v,i)=>i%2===0&&v>=0).length;
+      function contactStats(items,feet){
+        const gaps=items.flatMap(i=>feet.map(([x,z])=>{
+          const p=new k.T.Vector3(x,0,z).applyMatrix4(i.m);
+          return Math.abs(p.y-k.walkHeightAt(p.x,p.z));
+        }));
+        return {samples:gaps.length,mean:gaps.reduce((s,n)=>s+n,0)/gaps.length,
+          max:Math.max(...gaps),over20mm:gaps.filter(g=>g>.02).length};
+      }
+      const signs=k.districtStreetProps.list.boards;
       return {
+        feet:contactStats(signs,[-.21,.21].flatMap(x=>[-.17,.17].map(z=>[x,z]))),
+        tires:contactStats(k.districtShopfronts.bikes,[[0,-.62],[0,.62]]),
+        adjusted:signs.filter(i=>i.shopAnchor).map(i=>[i.estimatedFor,
+          Math.hypot(i.shopAnchor.x-i.x,i.shopAnchor.z-i.z)]),
         boards:k.districtStreetProps.list.boards.length,printed,
         boardTriangles:boards.geometry.attributes.position.count/3,
         tier:k.tier,wireMesh:wireMeshes.every(m=>m?.isMesh),
@@ -55,6 +68,8 @@ module.exports=async({browser,base})=>{
     });
     assert.equal(result.tier,"high");
     assert(result.boards>0&&result.printed===12&&result.boardTriangles===200,result);
+    assert(result.feet.mean<.001 && result.tires.mean<.001,result);
+    assert(result.adjusted.every(([id,d])=>id!=null && d<=.240001),result);
     assert(result.wireMesh&&result.wireLit&&result.wireChunks>4&&result.wireNormals===result.wireVertices&&
       result.wireVertices>1000&&result.wireVertices<100000&&!result.wireShadow,result);
     assert(result.visibleWireChunks>0&&result.visibleWireChunks<result.wireChunks,result);

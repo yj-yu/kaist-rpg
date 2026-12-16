@@ -384,7 +384,37 @@ window.KRPG.onBuilt(K => {
       }
     }
   });
-  for(const board of boards)P.seatOnWalk(K,board,.21,.17);
+  // A plane cannot span a step. For estimated addresses only, try the
+  // nearest clear patch within 24 cm. Preserve the shop's original anchor
+  // for neighbouring props, which use it as a procedural seed.
+  function seat(board){
+    P.seatOnWalk(K,board,.21,.17);
+    if(!K.walkHeightAt || board.estimatedFor==null)return;
+    function error(item){
+      const rotation=new T.Euler(item.tilt,item.yaw,item.roll,"YXZ");
+      let gap=0;
+      for(const u of [-.21,.21])for(const v of [-.17,.17]){
+        const p=new T.Vector3(u,0,v).applyEuler(rotation);
+        gap=Math.max(gap,Math.abs(item.y+p.y-K.walkHeightAt(item.x+p.x,item.z+p.z)));
+      }
+      return gap;
+    }
+    if(error(board)<=.01)return;
+    for(const radius of [.04,.08,.12,.16,.2,.24])for(let i=0;i<8;i++){
+      const theta=board.yaw+i*Math.PI/4;
+      const x=board.x+radius*Math.cos(theta),z=board.z-radius*Math.sin(theta);
+      if(!roomForBoard(x,z)||boards.some(o=>o!==board&&Math.hypot(o.x-x,o.z-z)<2.4)||
+          poles.some(p=>Math.hypot(p.x-x,p.z-z)<.8))continue;
+      const candidate={x,z,yaw:board.yaw};
+      P.seatOnWalk(K,candidate,.21,.17);
+      if(error(candidate)<=.005){
+        board.shopAnchor={...board};
+        Object.assign(board,candidate);
+        return;
+      }
+    }
+  }
+  for(const board of boards)seat(board);
   const c = boards.length ? P.near(K, boardGeo, boards, { name: "district-aframe-boards", range: 120, lowRange: 70,
     material:low?null:boardMaterial() }) : null;
   if (P.solid) P.solid(K, poles.map(p => ({ x: p.x, z: p.z, yaw: 0, hw: .2, hd: .2 })));
