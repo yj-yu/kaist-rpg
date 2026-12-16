@@ -693,12 +693,13 @@ window.KaistDistrictBuildings = function(K) {
     // One setback per survey station keeps adjacent panels welded even
     // where the measured width changes abruptly at a driveway.
     const bevel=K.tier!=="low";
-    const shoulder=depths.map(d=>bevel?d-Math.min(.065,d*.12):d);
+    const shoulder=depths.map(d=>bevel?d-Math.min(.065,d*.06):d);
     const strips=[];
     function strip(j){
       if(strips[j]!==undefined)return strips[j];
       const index=bucket.pos.length/3,u=offsets[j]*len,d=depths[j],inner=Math.min(.62,d*.65);
-      point(bucket,at(u,.02,.085),[phase+u/2,.01],"#89847e",faces.apronSlabs);
+      const threshold=at(u,.02,.085),outer=at(u,shoulder[j],bevel?.071:.065);
+      point(bucket,threshold,[phase+u/2,.01],"#89847e",faces.apronSlabs);
       let junction=at(u,inner,.08);
       // On narrow aprons finish the transition at the start of the raised
       // walkway. Do not change the diagonal used by grates on wider slabs.
@@ -712,10 +713,19 @@ window.KaistDistrictBuildings = function(K) {
         }
       }
       const setback=(junction[0]-x)*tz-(junction[2]-z)*tx;
+      // One crossfall across a narrow slab. A fixed 80 mm middle
+      // lift created a ridge under shop furniture on 60 cm aprons.
+      // Retain raised paths and terrain breaks as independent supports.
+      if(d<1.1 && Math.abs(setback-inner)<1e-6){
+        const level=threshold[1]+(outer[1]-threshold[1])*(inner-.02)/(shoulder[j]-.02);
+        if(Math.abs(junction[1]-level)<.008 &&
+           junction[1]<=K.hAt(junction[0],junction[2])+.080001)
+          junction[1]=level;
+      }
       point(bucket,junction,[phase+u/2,setback/2],"#dfdcd4",faces.apronSlabs);
       const edge=edgeTints[(seed>>>j*2)&3];
-      if(bevel)point(bucket,at(u,shoulder[j],.071),[phase+u/2,shoulder[j]/2],edge,faces.apronSlabs);
-      point(bucket,at(u,d,.065),[phase+u/2,d/2],bevel?"#bab6ae":edge,faces.apronSlabs);
+      if(bevel)point(bucket,outer,[phase+u/2,shoulder[j]/2],edge,faces.apronSlabs);
+      point(bucket,bevel?at(u,d,.065):outer,[phase+u/2,d/2],bevel?"#bab6ae":edge,faces.apronSlabs);
       strips[j]=index;
       return index;
     }

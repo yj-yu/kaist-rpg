@@ -100,6 +100,16 @@ test("walk height follows the rendered apron across grid lines but leaves the dr
     assert.equal(checked,tier==="low"?8:12);
     assert.equal(walkHeightAt(11,-1),K.hAt(11,-1));
     assert.equal(walkHeightAt(7,1.01),K.hAt(7,1.01));
+    // A 60 cm storefront apron should fall uniformly up to its bevel.
+    // Probe at a survey station so the DEM slope along the street cancels.
+    api.apron({osm:2,c:[12,6],elevation:{edge:0,apronDepths:[.6,.6,.6,.6,.6]}},
+      [[6,6],[16,6],[16,11],[6,11]]);
+    const lift=d=>walkHeightAt(11,6-d)-K.hAt(11,6-d);
+    const stop=tier==="low"?.6:.564;
+    assert(Math.abs(lift(.02)-.085)<1e-8);
+    assert(Math.abs(lift(.6)-.065)<1e-8);
+    for(const d of [.1,.32,.39,.51])
+      assert(Math.abs(lift(d)-(.085+(lift(stop)-.085)*(d-.02)/(stop-.02)))<1e-8);
     K.roadAt=()=>({surfaceY:4});
     assert.equal(walkHeightAt(7,0),4);
   }
