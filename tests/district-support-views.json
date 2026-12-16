@@ -1,0 +1,6 @@
+{"shots":[
+  {"name":"support-167","road":"대학로151번길 28 입간판 167","osm":"addr-3020012200104090009009071","kind":"synthetic-wall","excludeFromVerifiedComparison":true,"eye":0.93,"pitch":-13,"fov":38,"options":[{"x":-971.07877,"z":890.97429,"bearing":146.6787}]},
+  {"name":"support-164","road":"대학로155번길 38 입간판 164","osm":"addr-3020012200104080015011399","kind":"synthetic-wall","excludeFromVerifiedComparison":true,"eye":0.93,"pitch":-13,"fov":38,"options":[{"x":-922.82955,"z":830.04024,"bearing":163.60146}]},
+  {"name":"support-200","road":"대학로76번길 77-8 입간판 200","osm":"addr-3020012200104970001000001","kind":"synthetic-wall","excludeFromVerifiedComparison":true,"eye":0.93,"pitch":-13,"fov":38,"options":[{"x":-1116.7838,"z":1085.74421,"bearing":158.78575}]},
+  {"name":"support-212","road":"어은로51번길 2 입간판 212","osm":"addr-3020012300101080006010841","kind":"synthetic-wall","excludeFromVerifiedComparison":true,"eye":0.93,"pitch":-13,"fov":38,"options":[{"x":-395.91167,"z":789.20122,"bearing":44.86784}]}
+]}
