@@ -45,9 +45,12 @@ window.KRPG.onBuilt(K => {
   // nearby clear patches only for the few estimates straddling a seam.
   // Recheck the rotated centres, keep all three and move the solid too.
   const planterFeet=[[0,0],[0,-.75],[0,-1.45]];
-  // Retain the surveyed street alignment and the estimated row's collision
-  // footprint. Each planter now has its own support, even across a kerb.
+  // Share a local unit circle across candidates and rotate only once.
+  const ring=Array.from({length:16},(_,i)=>[Math.cos(i*Math.PI/8),Math.sin(i*Math.PI/8)]);
   function placeBasins(row){
+    const items=[];
+    let gap=0;
+    const rises=new Float64Array(16);
     const rotation=new T.Euler(row.tilt||0,row.yaw,row.roll||0,"YXZ");
     for(const [j,[u,v]] of planterFeet.entries()){
       const offset=new T.Vector3(u,0,v).applyEuler(rotation);
@@ -61,19 +64,55 @@ window.KRPG.onBuilt(K => {
       // directions the cross terms cancel and each squared axis sums to 8.
       const d=.32*.8*scale;
       let sx=0,sz=0;
-      for(let k=0;k<16;k++){
-        const angle=k*Math.PI/8,c=Math.cos(angle),s=Math.sin(angle);
-        const wx=x+d*Math.cos(angle-item.yaw),wz=z+d*Math.sin(angle-item.yaw);
+      const cos=Math.cos(item.yaw),sin=Math.sin(item.yaw);
+      for(let k=0;k<ring.length;k++){
+        const [c,s]=ring[k],wx=x+d*(c*cos+s*sin),wz=z+d*(s*cos-c*sin);
         const rise=(K.walkHeightAt?.(wx,wz)??P.ground(K,wx,wz))-y;
+        rises[k]=rise;
         sx+=c*rise;
         sz+=s*rise;
       }
-      // Match the existing row's 20% grade limit at abrupt boundaries.
-      const divisor=Math.max(8*d,Math.hypot(sx,sz)/.2);
+      const residual=divisor=>{
+        let worst=0;
+        for(let k=0;k<ring.length;k++){
+          const [c,s]=ring[k];
+          worst=Math.max(worst,Math.abs(d*(sx*c+sz*s)/divisor-rises[k]));
+        }
+        return worst;
+      };
+      // The common 20% limit protects against kerbs, but lifted opposite
+      // sides of the foot on continuous banks. Accept steeper planes only
+      // when every sample agrees within 2 mm. Never tilt beyond 1 in 2.
+      const grade=Math.hypot(sx,sz)/(8*d);
+      const limit=grade>.2 && residual(8*d)<=.002 ? .50 : .20;
+      const divisor=8*d*Math.max(1,grade/limit);
       item.tilt=-Math.atan(sz/divisor);
       item.roll=Math.atan(sx/divisor*Math.cos(item.tilt));
-      basins.push(item);
+      gap=Math.max(gap,residual(divisor));
+      items.push(item);
     }
+    return {row,items,gap};
+  }
+  // A level centre does not catch the edge of a raised apron. Move only
+  // inferred rows that straddle a step, retaining their yaw and spacing.
+  function supportedRow(origin,fits){
+    let best=placeBasins(fit(origin,true,fits));
+    if(!K.walkHeightAt||best.gap<=.004)return best;
+    const {row}=best;
+    for(const d of [.06,.12,.18,.24,.30,.36]){
+      for(let i=0;i<8;i++){
+        const a=row.yaw+i*Math.PI/4;
+        const x=row.x+d*Math.cos(a),z=row.z+d*Math.sin(a);
+        if(Math.hypot(x-origin.x,z-origin.z)+1.45*Math.abs(row.yaw-origin.yaw)>.46)continue;
+        if(!fits(x,z,row.yaw))continue;
+        const next=placeBasins(seat({...row,x,z},true));
+        if(next.gap>=best.gap-.0005)continue;
+        if(!next.items.every(p=>clear(p.x,p.z)&&poles.every(q=>Math.hypot(p.x-q.x,p.z-q.z)>.51)))continue;
+        best=next;
+        if(best.gap<=.001)return best;
+      }
+    }
+    return best;
   }
   function fit(item,planter,fits){
     seat(item,planter);
@@ -126,9 +165,9 @@ window.KRPG.onBuilt(K => {
         return planterFeet.every(([,v])=>[-.32,0,.32].every(w=>clear(x+s*v+c*w,z+c*v-s*w)));
       };
       if (fits(x,z,p.yaw)) {
-        const row=fit({x,y:P.ground(K,x,z),z,yaw:p.yaw},true,fits);
+        const {row,items}=supportedRow({x,y:P.ground(K,x,z),z,yaw:p.yaw},fits);
         pots.push(row);
-        placeBasins(row);
+        basins.push(...items);
         solids.push({x:row.x-Math.sin(row.yaw)*.725,z:row.z-Math.cos(row.yaw)*.725,yaw:row.yaw,hw:.33,hd:1.05});
       }
     }

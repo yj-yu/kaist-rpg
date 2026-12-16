@@ -172,3 +172,34 @@ test("the centre planter sits on a lower slab even when neither end does",()=>{
     for(const i of pots.items)assert.equal(i.y,grade(i.x,i.z));
   }
 });
+
+test("estimated rows clear a kerb under the rim without moving an already supported row",()=>{
+  const step=(x,z)=>x>10.2 && x<11 ? .07 : 0;
+  for(const tier of ["low","high"]){
+    const {items}=build(tier,step)["district-alley-pots"];
+    assert.equal(items.length,6);
+    for(const [i,p] of items.entries()){
+      assert.equal(p.y,0);
+      assert(Math.abs(p.tilt)<1e-9 && Math.abs(p.roll)<1e-9);
+      if(i<3)assert(p.x+.256*p.scale<10.2 && p.x>=9.54);
+      else assert.equal(p.x,30);
+    }
+  }
+});
+
+test("a planar bank permits a steeper foot without treating a step as a bank",()=>{
+  const grade=(x,z)=>.32*x-.26*z;
+  const pots=build('high',grade)['district-alley-pots'].items;
+  for(const item of pots){
+    const rotation=new THREE.Euler(item.tilt,item.yaw,item.roll,'YXZ');
+    for(const [u,v] of [[.23,0],[0,-.21]]){
+      const p=new THREE.Vector3(u,0,v).applyEuler(rotation);
+      assert(Math.abs(item.y+p.y-grade(item.x+p.x,item.z+p.z))<1e-7);
+    }
+  }
+  const step=(x,z)=>Math.sin(x*12)>.1?.15:0;
+  for(const item of build('high',step)['district-alley-pots'].items){
+    const n=new THREE.Vector3(0,1,0).applyEuler(new THREE.Euler(item.tilt,item.yaw,item.roll,'YXZ'));
+    assert(Math.hypot(n.x,n.z)/n.y<=.200001);
+  }
+});
