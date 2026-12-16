@@ -355,6 +355,14 @@ window.KRPG.onBuilt(K => {
       shade.addColorStop(0,"rgba(30,19,10,.58)");
       shade.addColorStop(1,"rgba(30,19,10,0)");
       rect(0,0,256,28,shade);
+      // Estimated paper curl at the lower clip, inside the frame.
+      const curl=pen.createLinearGradient(0,358,0,384);
+      curl.addColorStop(0,"rgba(255,247,225,0)");
+      curl.addColorStop(.48,"rgba(255,247,225,.19)");
+      curl.addColorStop(.86,"rgba(42,29,17,.30)");
+      curl.addColorStop(1,"rgba(42,29,17,.56)");
+      rect(0,358,256,26,curl);
+      rect(5,2,2,376,"rgba(255,249,236,.25)");
       for(const x of [0,251])rect(x,0,5,384,"rgba(39,29,21,.24)");
       pen.restore();
     }
@@ -471,11 +479,12 @@ window.KRPG.onBuilt(K => {
   function seat(board){
     P.seatOnWalk(K,board,.21,.17);
     if(!K.walkHeightAt)return;
+    const rotation=new T.Euler(), basis=new T.Quaternion(), p=new T.Vector3();
     function error(item,correction){
-      const rotation=new T.Euler(item.tilt,item.yaw,item.roll,"YXZ");
+      basis.setFromEuler(rotation.set(item.tilt,item.yaw,item.roll,"YXZ"));
       let gap=0;
       for(const u of [-.21,.21])for(const v of [-.17,.17]){
-        const p=new T.Vector3(u,0,v).applyEuler(rotation);
+        p.set(u,0,v).applyQuaternion(basis);
         const rise=K.walkHeightAt(item.x+p.x,item.z+p.z)-item.y-p.y;
         gap=Math.max(gap,Math.abs(rise));
         if(correction){

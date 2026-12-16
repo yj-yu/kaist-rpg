@@ -1,0 +1,5 @@
+{"shots":[
+  {"name":"apron-204","road":"어은로51번길 52 입간판 204","osm":"addr-3020012300101000009011563","kind":"synthetic-wall","excludeFromVerifiedComparison":true,"eye":0.94,"pitch":-12,"fov":40,"options":[{"x":-621.9445,"z":894.19459,"bearing":33.97758}]},
+  {"name":"apron-224","road":"농대로 29 입간판 224","osm":"fefe01fa-8c62-46c2-bb2f-44b226a8db66","kind":"synthetic-wall","excludeFromVerifiedComparison":true,"eye":0.94,"pitch":-12,"fov":40,"options":[{"x":-724.33633,"z":745.64544,"bearing":337.64874}]},
+  {"name":"apron-171","road":"궁동로18번길 38 입간판 171","osm":"addr-3020012200104110001009452","kind":"synthetic-wall","excludeFromVerifiedComparison":true,"eye":0.94,"pitch":-12,"fov":40,"options":[{"x":-1045.16265,"z":811.50313,"bearing":149.50188}]}
+]}
