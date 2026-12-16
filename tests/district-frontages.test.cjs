@@ -1375,7 +1375,11 @@ test('photographed jambs stay outside the Daehak glass and below the office tran
     assert(doors.some(p=>p[4]===.012&&p[1]===a&&p[5][2]===782.5));
     assert(doors.some(p=>p[4]===.094&&p[0]===b&&p[5][0]===789));
   }
-  const panels=photoWall('office',46.92,true).panels;
+  const {panels,faces}=photoWall('office',46.92,true);
+  const returns=faces.filter(({p})=>p[0][2]===-.18&&p[1][2]===-.139);
+  assert.equal(returns.length,74);
+  const jambs=photoWall('daehak',24.12,true).faces.filter(({p})=>p[0][1]===.28&&p[2][1]===2.64);
+  assert.equal(jambs.length,6);
   const seals=panels.filter(p=>p[4]===-.139);
   assert.equal(seals.length,74);
   for(const [l,r,y,end,,uv] of seals){

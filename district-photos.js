@@ -80,6 +80,10 @@
             if(px==null)return;
             const start=side?x(b)-.044:x(a);
             panel(start,start+.044,y,end,-.139,[px,top+lower+1,px+1,top+65],-.18,true);
+            // Only return the exposed side. The other side meets stone.
+            const inner=side?start:start+.044;
+            quad([at(inner,y,-.18),at(inner,y,-.139),at(inner,end,-.139),
+              at(inner,end,-.18)],[px,top+lower+1,px+1,top+65]);
           });
           const cap=y+3.748;
           panel(x(a),x(b),cap-.082,cap,-.098,[u+1,top,v-1,top+2],-.18,true);
@@ -639,6 +643,10 @@
         const bead=mid+.035+(r-mid-.035)*90/98;
         panel(edge,bead,.28,2.64,.054,[782.5,2,789,198],.012,true);
         panel(bead,r,.28,2.64,.094,[789,2,797,198],.012,true);
+        // Bridge each depth change once, avoiding coplanar side faces.
+        for(const [x,back,front,px] of [[edge,.012,.054,782],[bead,.054,.094,789],[r,.012,.094,796]])
+          quad([at(x,.28,back),at(x,.28,front),at(x,2.64,front),at(x,2.64,back)],
+            [px,2,px+1,198]);
       }
       panel(mid-.035,mid+.035,.28,2.64,.103,[783,3,788,190],.012);
       panel(l,r,.246,.31,.124,[701,190,778,196],.012);
