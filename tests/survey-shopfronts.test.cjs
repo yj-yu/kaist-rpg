@@ -333,7 +333,7 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
     const [[x,z],[a,d]]=b.p, length=Math.hypot(x-a,z-d);
     const local=([u,y,v])=>[((u-a)*(x-a)+(v-d)*(z-d))/length,y,
       ((u-a)*(z-d)-(v-d)*(x-a))/length];
-    const noop=()=>{},floors=[],shopPanes=[],fabric=[],tones=[],rim=[],mounts=[],hems=[],pivots=[];
+    const noop=()=>{},floors=[],shopPanes=[],fabric=[],tones=[],rim=[],mounts=[],hems=[],pivots=[],tape=[];
     const sign=[],equipment=[];
     spec.detail({...spec,elevation:b.elevation,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
       groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
@@ -350,6 +350,7 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
       face(points,color){
         assert(points.flat().every(Number.isFinite));
         if(color==="#938c82")hems.push(points.map(local));
+        if(color==="#a8a08f"||color==="#b7ae9b")tape.push(points.map(local));
         if(color===b.elevation?.fasciaScan?.[1][0][2])sign.push(points.map(local));
         if(color==="#685b50"||color==="#332e29")equipment.push(...points.map(local));
         if(color==="#6e655a")pivots.push(points.map(local));
@@ -374,6 +375,12 @@ test("Eoeun 18 and 20 keep the recessed passages free of storefront glazing",()=
       assert(equipment.length>0);
       assert(equipment.every(([x,y,z])=>x>=3.8 && x<=4.7 && y>=1.015 && z>.62));
       assert.equal(fabric.length,72);
+      assert.equal(tape.length,24);
+      for(const [i,[a,b,c,d]] of tape.entries()){
+        assert(a[1]===3.115&&d[1]===3.174&&a[0]<b[0]);
+        if(i)assert.deepEqual([a,d],[tape[i-1][1],tape[i-1][2]]);
+        assert([a,b,c,d].every(p=>p[2]>.12&&p[2]<.30));
+      }
       assert.equal(hems.length,24);
       for(let j=0;j<hems.length;j++){
         const [a,b,c,d]=hems[j];
@@ -497,11 +504,21 @@ test("Eoeun 23 keeps the two dark door panes between stiles with pulls in front"
     const dx=x-b.p[0][0],dz=z-b.p[0][1];
     return [-dx*e.dir[0]-dz*e.dir[1],y,dx*e.n[0]+dz*e.n[1]];
   };
-  const noop=()=>{},panes=[],highlights=[];
+  const noop=()=>{},panes=[],highlights=[],shade=[];
   spec.detail({...spec,elevation:b.elevation,polygon:b.p,localPoint:(x,z)=>[x,z],width:18,depth:18,
     groundAt:()=>0,groundOffset:()=>0,walkAt:()=>0,box:noop,cylinder:noop,
     sign:noop,glazing:noop,display:noop,shopGlass:points=>panes.push(points.map(project)),
-    face(points,tint){if(tint==='#e2d5bc')highlights.push(points.map(project));}});
+    face(points,tint){
+      if(tint==='#e2d5bc')highlights.push(points.map(project));
+      if(tint==='#b1797a')shade.push(Array.from(points,project));
+    }});
+  assert.equal(shade.length,10);
+  for(let i=0;i<9;i+=3){
+    const [a,b,c,d]=shade[i];
+    assert.deepEqual([a,d],shade[i+1].slice(0,2));
+    assert.deepEqual([b,c],shade[i+2].slice(0,2));
+    assert(a[1]>d[1] && d[2]>a[2]);
+  }
   const doors=panes.filter(p=>p.every(v=>Math.abs(v[2]-.175)<1e-7));
   assert.equal(doors.length,2);
   assert.equal(highlights.length,2);
@@ -558,6 +575,13 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
     assert(Math.max(...u)<0 || Math.min(...u)>1);
   }
   const panels=print.faces.filter(f=>f.tint==="#71605a").map(f=>f.points);
+  const welts=print.faces.filter(f=>f.tint==="#977962");
+  assert.equal(welts.length,44);
+  for(const [j,{points}] of welts.entries()){
+    const panel=panels[Math.floor(j/11)];
+    assert(points.every((p,k)=>Math.abs(p[1]-panel[k][1]-.007)<1e-7));
+    if(j>=11)assert.deepEqual(points.slice(0,2),welts[j-11].points.slice(2).reverse());
+  }
   const folds=print.faces.filter(f=>['#766056','#bd9076'].includes(f.tint)&&f.points[0][1]===2.85);
   assert.equal(folds.length,96);
   for(let i=1;i<folds.length;i++){
@@ -594,6 +618,9 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
   assert.equal(stock.faces.filter(f=>f.tint==="#d8ad6e").length,15);
   assert(stock.panes.some(p=>p[0][1]===.14&&p[2][1]===2.18));
   const bike=inspect(1531059559);
+  const roofLight=bike.panes.filter(p=>p.length===3);
+  assert.equal(roofLight.length,1);
+  assert.deepEqual(Array.from(roofLight[0],p=>p[1]),[4.13,4.13,6.49]);
   assert.equal(bike.faces.filter(f=>f.tint==='#636261').length,2);
   const cable=bike.faces.filter(f=>f.tint==='#39393b');
   assert.equal(cable.length,6);

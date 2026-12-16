@@ -1997,6 +1997,14 @@
           const [a,b]=hem(.215),[c,d]=hem(.273);
           e.c.face([a,b,d,c],'#938c82','paint');
           strip(3.07,3.27,'#87817a');
+          // A sewn heading behind the glass. Follow the pleat's own
+          // incline so the tape never detaches as the cloth gathers.
+          const tape=(j,y)=>{
+            const a=pleat(j,3.07),b=pleat(j,3.27),t=(y-3.07)/.20;
+            return [a[0]+t*(b[0]-a[0])+.005*e.n[0],y,a[2]+t*(b[2]-a[2])+.005*e.n[1]];
+          };
+          e.c.face([tape(i,3.115),tape(i+1,3.115),tape(i+1,3.174),tape(i,3.174)],
+            i%2?'#a8a08f':'#b7ae9b','paint');
         }
         e.c.shopGlass?.([P(5.12,.17,.014),P(7.38,.17,.014),P(7.38,H,.014),P(5.12,H,.014)]);
         // Keep the surveyed curtain split. Return the meeting stile to
@@ -2454,8 +2462,17 @@
   // Projected awning ends are independent of the shop and sign widths.
   function clothCanopy(e,span,a,b,y,depth,color){
     const [l,r]=span(a,b),p=e.at;
-    e.c.face([p(l,y,0),p(r,y,0),p(r,y-.22,depth),p(l,y-.22,depth)],color,'paint');
+    // Inferred fabric sag between the wall and front rail. Close the
+    // previously open ends without widening the photographed shade.
+    const cloth=(u,t)=>p(u,y-.22*t-.031*Math.sin(t*Math.PI),depth*t);
+    for(let i=0;i<3;i++){
+      const t=i/3,n=(i+1)/3;
+      e.c.face([cloth(l,t),cloth(r,t),cloth(r,n),cloth(l,n)],color,'paint');
+      for(const u of [l,r])
+        e.c.face([cloth(u,t),cloth(u,n),p(u,y-.37,n*depth),p(u,y-.37,t*depth)],color,'paint');
+    }
     e.quad(l,r,y-.37,y-.22,depth,color,'paint');
+    e.quad(l,r,y-.355,y-.341,depth+.004,'#e0beab','paint');
     e.box((l+r)/2,y-.24,depth+.02,r-l,.032,.04,'#c4b5af','metal');
     for(const x of [l+.12,r-.12])e.box(x,y-.3,depth-.02,.04,.045,depth,'#716a65','metal');
   }

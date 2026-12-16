@@ -1792,6 +1792,9 @@
       band(e,.613,.995,6.35,1.12,'플라워디자인학원','#385758','#f2f1ec',.27,.29,.68,'#223638');
       const peak=P(.37,6.49,.24);
       c.face([P(.61,G,.24),P(.13,G,.24),peak],'#72989c','glass');
+      // Trim the reflective sheet to the inside of the rake seals.
+      // A rectangular overlay here would spill onto the sky above the roof.
+      c.shopGlass?.([P(.61,G,.249),P(.13,G,.249),P(.37,6.49,.249)]);
       // Follow both rakes of the observed gable. The frame section
       // and gasket are estimates. Trim the transom to the inside slopes.
       const rise=6.49-G;
@@ -2093,6 +2096,13 @@
       for(let i=0;i<4;i++){
         const t=i/4,n=(i+1)/4;
         e.c.face([canvas(left,t),canvas(right,t),canvas(right,n),canvas(left,n)],'#71605a','paint');
+        // Estimated sewn joints every eight folds of the observed valance.
+        // Follow the actual segmented slope to keep the welt on the cloth.
+        for(let j=1;j<12;j++){
+          const u=left+(right-left)*j/12;
+          const welt=(x,t)=>{const [a,y,b]=canvas(x,t);return [a,y+.007,b];};
+          e.c.face([welt(u-.014,t),welt(u+.014,t),welt(u+.014,n),welt(u-.014,n)],'#977962','paint');
+        }
       }
       // Close the underside at the returns of the measured shade.
       // Inferred fabric folds share the four sloped sections of the canopy.
