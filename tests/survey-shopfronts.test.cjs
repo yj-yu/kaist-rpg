@@ -514,6 +514,12 @@ test("The print-shop shade stays above the door and the bicycle sits in the disp
     assert(Math.max(...u)<0 || Math.min(...u)>1);
   }
   const panels=print.faces.filter(f=>f.tint==="#71605a").map(f=>f.points);
+  const folds=print.faces.filter(f=>['#766056','#bd9076'].includes(f.tint)&&f.points[0][1]===2.85);
+  assert.equal(folds.length,96);
+  for(let i=1;i<folds.length;i++){
+    assert.deepEqual(folds[i-1].points[1],folds[i].points[0]);
+    assert.deepEqual(folds[i-1].points[2],folds[i].points[3]);
+  }
   const braces=print.faces.filter(f=>f.tint==='#433f39');
   assert.equal(braces.length,4);
   for(const {points:[p,,q]} of braces)assert(Math.abs(q[1]-p[1]-.33)<1e-7);

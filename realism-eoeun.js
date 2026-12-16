@@ -1992,6 +1992,16 @@
           for(const x of [u,u+.042])
             e.c.face([P(x,.215,.014),P(x,.215,.032),P(x,3.23,.032),P(x,3.23,.014)],'#342f2b','metal');
         }
+        // The uprights stop 45 mm above the stone. Seat them on a
+        // folded aluminium shoe instead of exposing the cut glass edge.
+        // The lip, gasket and drainage slots are estimated.
+        e.box(U(6.25),.17,.048,2.26,.045,.072,'#645c53','metal');
+        e.quad(...span(5.12,7.38),.202,.215,.05,'#b2a89a','metal');
+        for(const [l,r] of [[5.162,6.21],[6.252,7.33]]){
+          e.quad(...span(l,r),.215,.227,.024,'#373532','metal');
+          for(const u of [l+.118,r-.118])
+            e.quad(...span(u-.026,u+.026),.18,.192,.051,'#292a26','metal');
+        }
         e.quad(...span(6.21,6.22),.215,3.23,.034,'#958c81','metal');
         e.box(U(6.25),3.23,.047,2.26,H-3.23,.047,'#584f48','metal');
         // The generic one-bay shop added a second, closed door across

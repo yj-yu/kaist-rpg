@@ -1846,6 +1846,15 @@
         e.quad(x-.018,x+.018,3.07,4.1,.345,'#77776e','metal');
       }
       band(e,.82,.986,.34,.81,'자 전 거','#dce2e4','#33333c',.07,.1);
+      // Recess the underside of the observed green sign. Estimated
+      // folded trim covers the open ends and returns behind the lip.
+      const lipL=V(e,.602),lipR=V(e,.132);
+      for(const u of [lipL,lipR]){
+        c.face([e.at(u,3.02,.332),e.at(u,3.07,.255),
+          e.at(u,3.07,.332)],'#474944','metal');
+      }
+      c.face([e.at(lipL,3.02,.332),e.at(lipR,3.02,.332),
+        e.at(lipR,3.02,.255),e.at(lipL,3.02,.255)],'#323733','metal');
       // Van parked in the garage. Hidden body length and setback inferred.
       const van=V(e,.305);
       // Return the floor into the recessed garage, with contact shade
@@ -2054,7 +2063,11 @@
       // Adjacent strips share endpoints and replace the hidden backing box.
       for(let j=0;j<96;j++){
         const u=left+(right-left)*j/96,v=left+(right-left)*(j+1)/96;
-        e.quad(u,v,2.85,3.04,1.05,j%2?'#766056':'#bd9076','paint');
+        // Inferred fabric relief below the fixed front rail. Adjacent
+        // panels share their ridge, including the stitch on each odd seam.
+        const fold=k=>1.05+(k%2?.006:-.006);
+        e.c.face([e.at(u,2.85,fold(j)),e.at(v,2.85,fold(j+1)),
+          e.at(v,3.04,fold(j+1)),e.at(u,3.04,fold(j))],j%2?'#766056':'#bd9076','paint');
       }
       // Inferred rolled hem. Alternate the lit lip with the stitched
       // seam and return the lower edge to the canopy, above the doors.
@@ -2065,8 +2078,8 @@
       for(let j=1;j<96;j+=2){
         const u=left+(right-left)*j/96;
         // Narrow stitching is subpixel from the far side of the block.
-        (e.c.sillReturn||e.c.face)([e.at(u-.009,2.866,1.053),e.at(u+.009,2.866,1.053),
-          e.at(u+.009,3.037,1.053),e.at(u-.009,3.037,1.053)],'#57483f','paint');
+        (e.c.sillReturn||e.c.face)([e.at(u-.009,2.866,1.058),e.at(u+.009,2.866,1.058),
+          e.at(u+.009,3.037,1.058),e.at(u-.009,3.037,1.058)],'#57483f','paint');
       }
       // Estimated folding battens under the fabric follow the same
       // sag as the four canopy strips and meet the projecting front rail.
