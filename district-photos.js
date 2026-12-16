@@ -46,6 +46,13 @@
         };
         bar(lower,-.104);
         if(detail)bar(upper,-.116);
+        // A dark gasket crosses the top of each source row (94,159,224).
+        // Cover the crop join once. The estimated aluminium cap sits
+        // behind the stone, with its ends hidden inside the two reveals.
+        if(detail){
+          const cap=y+3.748;
+          panel(x(a),x(b),cap-.082,cap,-.098,[u+1,top,v-1,top+2],-.18,true);
+        }
       }
       // The seven slots begin at row 76, above the glass at row 94.
       // Return the photographic lintel to the recessed window plane,
@@ -431,6 +438,10 @@
           panel(a,b,y,sill,stone,[l,125,r,s]);
           panel(end,b,sill,head,stone,[161,59,r,125]);
           pane(a,end,sill,head,.105,[l,59,161,125]);
+          // The dark gasket at x=155 is followed by a bright upright
+          // through x=161. Project only the photographed right edge.
+          const bead=a+(end-a)*(155-l)/(161-l);
+          panel(bead,end,sill+.018,head,.151,[155,60,161,124],.105,true);
           for(const [u,px] of [[a,l],[end,161]])
             quad([at(u,sill,.105),at(u,sill,stone),at(u,head,stone),at(u,head,.105)],
               [px,59,px+1,125]);

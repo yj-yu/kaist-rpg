@@ -1050,6 +1050,13 @@ test('Daehak keeps all nine openings registered with their stone cutouts and pro
     }
   }
   const {panels,faces}=photoWall('daehak',24.12,true);
+  const beads=panels.filter(p=>p[4]===.151);
+  assert.equal(beads.length,9);
+  for(const [l,r,lo,hi,,uv] of beads){
+    const pane=panels.find(p=>p[4]===.105&&p[1]===r&&p[3]===hi);
+    assert(pane && lo>pane[2] && uv[0]===155 && uv[2]===161);
+    assert(Math.abs((r-l)/(r-pane[0])-6/(161-pane[5][0]))<1e-7);
+  }
   const cafe=panels.filter(p=>p[4]===.105 && p[5][1]===59 && p[5][2]===161);
   assert.equal(cafe.length,9);
   for(const [a,b,lo,hi,d,uv] of cafe){
@@ -1105,13 +1112,16 @@ test('office transoms follow both edges of each donor band, including substitute
     const {panels,faces}=photoWall('office',46.92,detail);
     const panes=panels.filter(p=>p[4]===-.18);
     assert.equal(panes.length,42);
+    const caps=panels.filter(p=>p[4]===-.098);
+    assert.equal(caps.length,detail?42:0);
     for(const [l,r,y,head,,uv] of panes){
+      if(detail)assert(caps.some(p=>p[0]===l&&p[1]===r&&Math.abs(p[3]-head+.002)<1e-7&&p[5][1]===uv[1]&&p[7]));
       const joints=panels.filter(p=>p[4]===-.13 && p[0]>l && p[1]<r && p[2]===y);
       assert.equal(joints.length,1);
       const [a,b,,,,src]=joints[0];
       assert(Math.abs(((a+b)/2-l)/(r-l)-(src[0]+1-uv[0])/(uv[2]-uv[0]))<1e-7);
       if(uv[0]===359 && uv[1]===94)assert.equal(src[0]+1,393.3);
-      const rails=panels.filter(p=>p[0]===l && p[1]===r && p[4]>-.13 && p[4]<0 && p[2]>y && p[3]<head);
+      const rails=panels.filter(p=>p[0]===l && p[1]===r && p[4]>-.13 && p[4]<0 && !caps.includes(p) && p[2]>y && p[3]<head);
       assert.equal(rails.length,detail?2:1);
       for(const [,,bottom,top,front,src,back,openEnds] of rails){
         assert(openEnds && front<0 && back===-.18 && back<front);
