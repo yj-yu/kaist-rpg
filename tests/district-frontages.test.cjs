@@ -1081,6 +1081,12 @@ test('Daehak keeps all nine openings registered with their stone cutouts and pro
   for(const [l,r,b,t,d,uv] of panes){
     const centre=uv[0]===261;
     assert(Math.abs(d-(centre?.346:.036))<1e-6);
+    const tracks=panels.filter(p=>p[6]===d && p[0]>l && p[1]<r && p[2]>b && p[3]<t && p[7]);
+    assert.equal(tracks.length,centre?6:4);
+    for(const [x0,x1,y0,y1,front,src] of tracks){
+      assert(x1>x0 && front>d && front<d+.066);
+      assert(Math.abs(t-(y0+y1)/2-3.2*(src[1]+1-uv[1])/196)<1e-6);
+    }
     const sides=faces.filter(({p})=>p[0][2]===d && p[0][1]>=b && p[0][1]<=t && (p[0][0]===l || p[0][0]===r));
     assert.equal(sides.length,4);
     const stiles=panels.filter(p=>p[6]===d && p[0]>l && p[1]<r && p[3]===t);
@@ -1122,6 +1128,14 @@ test('office transoms follow both edges of each donor band, including substitute
     const {panels,faces}=photoWall('office',46.92,detail);
     const panes=panels.filter(p=>p[4]===-.18);
     assert.equal(panes.length,42);
+    const dividers=panels.filter(p=>p[4]===-.138);
+    assert.equal(dividers.length,detail?56:0);
+    for(const [a,b,lo,hi,,src] of dividers){
+      const pane=panes.find(p=>p[0]<a&&p[1]>b&&p[2]<lo&&p[3]>hi);
+      assert(pane && hi>lo);
+      const [l,r,,,,uv]=pane;
+      assert(Math.abs(((a+b)/2-l)/(r-l)-(src[0]+.5-uv[0])/(uv[2]-uv[0]))<1e-7);
+    }
     const caps=panels.filter(p=>p[4]===-.098);
     assert.equal(caps.length,detail?42:0);
     for(const [l,r,y,head,,uv] of panes){

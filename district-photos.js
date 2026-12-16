@@ -20,6 +20,14 @@
       [null,217,304.4,392.6,480.7,570.4],
       [null,217,304.4,392.6,481.5,570.4]
     ];
+    // Dark dividers inside the short fanlights. At width 800, search
+    // ±5 around each quarter for the darkest column between the rails.
+    // Skip contrasts below 7 grey levels against either adjacent strip.
+    const dividers=[
+      [[115,149],[201,234],[288,322],[376],[],[553,586],[642,676]],
+      [null,[201],[287,323],[409],[465,498],[553,588]],
+      [null,[234],[],[409],[465,498],[554]]
+    ];
     panel(0,w,26.9,29.8,.105,[1,2,799,75]);
     let left=0;
     for(const [i,[a,b]] of officeBays.entries()){
@@ -50,6 +58,13 @@
         // Cover the crop join once. The estimated aluminium cap sits
         // behind the stone, with its ends hidden inside the two reveals.
         if(detail){
+          for(const col of dividers[row][donor]){
+            const px=col+.5;
+            const centre=x(a+(px-u-1)*(b-a)/(v-u-2));
+            panel(centre-.027,centre+.027,y+3.75*(1-lower/65)+.038,
+              y+3.75*(1-upper/65)-.038,-.138,
+              [px-.5,top+upper+1,px+.5,top+lower-1],-.18);
+          }
           const cap=y+3.748;
           panel(x(a),x(b),cap-.082,cap,-.098,[u+1,top,v-1,top+2],-.18,true);
         }
@@ -520,8 +535,21 @@
             quad([at(a,edge,.02),at(a+unit,edge,.02),at(a+unit,edge,d),at(a,edge,d)],
               [start,2,end,4]);
           }
-          for(const px of j===1?[310,343]:[475])
+          // Inner aluminium tracks on the right-hand units. Bright
+          // glass starts at rows 64/85 and ends at 139/171 in the two
+          // crops (columns 317..335 and 484..510). Split at each stile.
+          const stiles=j===1?[310,343]:[475];
+          for(const px of stiles)
             panel(u(px-2),u(px+2),h+.025,head,d-.018,[px-2,top,px+2,bottom-2],glass);
+          const cuts=[l+2,...stiles,r-2];
+          for(let k=1;k<cuts.length;k++){
+            const x0=cuts[k-1]+2,x1=cuts[k]-2;
+            for(const py of j===1?[62,143]:[82,179]){
+              const cy=y+3.2*(198-py)/196;
+              panel(u(x0),u(x1),cy-.022,cy+.022,d-.032,
+                [x0,py-1,x1,py+1],glass,true);
+            }
+          }
         }else panel(a,a+unit,y,y+3.2,d,j===1?tile(1):tile(2),.02);
         for(const px of [l+2,r-2])
           panel(u(px)-.039,u(px)+.039,h+.025,head,d+.057,[px-2,top,px+2,bottom-3],d);
