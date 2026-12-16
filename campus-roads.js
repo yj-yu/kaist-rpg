@@ -728,7 +728,7 @@
         chunks.set(key, { position: [], normal: [], color: [], pavement: [], course: [], index: [] });
       return chunks.get(key);
     }
-    function write(poly, yAt, k, uv) {
+    function write(poly, yAt, k, uv, walkable) {
       if (poly.length < 3) return;
       // Triangle fans can begin with duplicate clipped vertices on exact cell boundaries.
       const p = poly.filter((v, i) => length(v, poly[(i + poly.length - 1) % poly.length]) > 1e-5);
@@ -765,11 +765,14 @@
         dest.course.push(...uv(p[i]));
       }
       // ccw in map coordinates faces down in three.js, hence the reversed triangle order.
-      for (let j = 1; j < p.length - 1; j++)
-        if (Math.abs(cross(p[0], p[j], p[j + 1])) > 1e-7) dest.index.push(start, start + j + 1, start + j);
+      for (let j = 1; j < p.length - 1; j++) {
+        if (Math.abs(cross(p[0], p[j], p[j + 1])) <= 1e-7) continue;
+        dest.index.push(start, start + j + 1, start + j);
+        if (walkable) K.registerApronTriangle?.(dest.position, start, start+j+1, start+j);
+      }
     }
-    function drape(poly, yAt, k, uv = uvWorld) {
-      K.drapeGround(ccw(poly), (piece) => write(piece, yAt, k, uv));
+    function drape(poly, yAt, k, uv = uvWorld, walkable = false) {
+      K.drapeGround(ccw(poly), (piece) => write(piece, yAt, k, uv, walkable));
     }
     function wall(a, b, lower, upper, k, course) {
       // Split along the terrain to keep the exposed edge attached on a convex grade.
@@ -1854,7 +1857,11 @@
             const edge=side<0?piece.left:piece.right, offset=(extraWidth-f.half)*side;
             if(offset*side<=0)continue;
             const apron=[...edge, ...edge.slice().reverse().map(q=>[q[0]-piece.axis[1]*offset,q[1]+piece.axis[0]*offset])];
-            for(const part of cut(ccw(apron),obstructions))drape(part,f.height,piece.profile ? finish : kind.rodeoPaving,piece.uv);
+            // These strips lie outside roadAt. Register only the clipped
+            // ground-level shoulders, leaving bridge clearance and lanes alone.
+            for(const part of cut(ccw(apron),obstructions))
+              drape(part,f.height,piece.profile ? finish : kind.rodeoPaving,piece.uv,
+                !f.bridge && !f.waterCrossing && f.layer===0);
           }
         }else laneLines(piece, near);
         continue;

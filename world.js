@@ -148,9 +148,10 @@
     const surface = terrain.geometry(T);
     K.drapeGround = window.KaistSurfaceMesh.terrain(D.bounds,surface);
     window.KaistCampusGround(K,D,surface,terrain.waterBodies,terrain.loadingApron);
+    // Install the walk-triangle registry before road shoulders are tessellated.
+    const campusFacades = window.KaistCampusFacades(K);
     window.KaistCampusRoads(K,D);
     K.interiors = window.KaistCampusInteriors(K);
-    const campusFacades = window.KaistCampusFacades(K);
     K.walkHeightAt = campusFacades.walkHeightAt;
     // 지도 밖은 먼 들판 한 장
     const far = new T.Mesh(new T.PlaneGeometry(9000, 9000), new T.MeshBasicMaterial({ color: "#a4b98c" }));

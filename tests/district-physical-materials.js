@@ -45,12 +45,16 @@ module.exports=async({browser,base})=>{
           max:Math.max(...gaps),over20mm:gaps.filter(g=>g>.02).length};
       }
       const signs=k.districtStreetProps.list.boards;
+      // The surveyed shoulder extends beyond the lane query at both sites.
+      // Check it against terrain independently of the sign fitting code.
+      const shoulders=[[-1143.912,749.604],[-520.446,935.002],[-898.545,792.695]];
+      const shoulderLift=shoulders.map(([x,z])=>k.walkHeightAt(x,z)-k.hAt(x,z));
       const contacts=k.scene.getObjectByName("district-shop-contacts");
       contacts.userData.refreshForCamera({position:signs[0]});
       return {
         contactBatch:contacts.isInstancedMesh && contacts.count>0 && contacts.geometry.index.count===6 &&
           !contacts.castShadow && !contacts.material.depthWrite && contacts.material.transparent,
-        feet:contactStats(signs,[-.21,.21].flatMap(x=>[-.17,.17].map(z=>[x,z]))),
+        shoulderLift,feet:contactStats(signs,[-.21,.21].flatMap(x=>[-.17,.17].map(z=>[x,z]))),
         tires:contactStats(k.districtShopfronts.bikes,[[0,-.62],[0,.62]]),
         adjusted:signs.filter(i=>i.shopAnchor).map(i=>[i.estimatedFor,
           Math.hypot(i.shopAnchor.x-i.x,i.shopAnchor.z-i.z)]),
@@ -72,6 +76,7 @@ module.exports=async({browser,base})=>{
     });
     assert.equal(result.tier,"high");
     assert(result.contactBatch,result);
+    assert(result.shoulderLift.every(h=>Math.abs(h-.032)<1e-5),result.shoulderLift);
     assert.equal(result.feet.over20mm+result.tires.over20mm,0);
     assert(result.boards>0&&result.printed===12&&result.boardTriangles===200,result);
     assert(result.feet.mean<.001 && result.tires.mean<.001,result);
