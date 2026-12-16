@@ -19,12 +19,19 @@ module.exports=async({browser,base})=>{
       const wireMeshes=wire?.isGroup?wire.children:[wire];
       const housing=k.scene.getObjectByName("district-alley-mirrors");
       const lens=k.scene.getObjectByName("district-alley-mirror-lenses");
-      const mirror=k.districtAlleyProps.mirrors[0];
+      const alley=k.scene.getObjectByName("district-alley-contacts");
+      const {pots,bags,mirrors}=k.districtAlleyProps;
+      const bases=3*(pots.length+bags.length)+mirrors.length;
+      if(!alley.isInstancedMesh||alley.castShadow||alley.material.depthWrite||
+         !alley.material.transparent||alley.instanceMatrix.count!==bases)throw Error("Missing alley contacts");
+      const mirror=mirrors[0];
       if(mirror){
         const camera={position:{x:mirror.x,z:mirror.z}};
         wire.userData.refreshForCamera(camera);
         housing.userData.refreshForCamera(camera);
         lens.userData.refreshForCamera(camera);
+        alley.userData.refreshForCamera(camera);
+        if(!alley.count)throw Error("Missing mirror contact");
       }
       const reed=k.scene.getObjectByName("gapcheon-reed-grass");
       const surfaceProps=["district-utility-poles","district-utility-transformers","district-aframe-boards",
@@ -166,8 +173,8 @@ module.exports=async({browser,base})=>{
     assert.equal(result.feet.over20mm+result.tires.over20mm,0);
     assert(result.feet.meshMax<=.001 && result.tires.meshMax<=.02,result);
     assert(result.bags.samples>0&&result.bags.meshMax<.005,result.bags);
-    assert(result.basins.samples>0&&result.basins.meshMean<.001,result.basins);
-    assert(result.mirrors.samples===result.mirrorCount&&result.mirrors.meshMean<.0003,result.mirrors);
+    assert(result.basins.samples>0&&result.basins.meshMean<.0003&&result.basins.meshMax<.035,result.basins);
+    assert(result.mirrors.samples===result.mirrorCount&&result.mirrors.meshMax<.00001,result.mirrors);
     assert(result.boards>0&&result.printed===8&&result.boardTriangles===260&&result.boardVertices<600,result);
     assert(result.feet.mean<.001 && result.tires.mean<.001,result);
     assert(result.adjusted.every(([sameAnchor,d])=>sameAnchor && d>0 && d<=.240001),result);

@@ -13,8 +13,7 @@ window.KRPG.onBuilt(K => {
   const BAG = ["#f4f1e6", "#eef0f2", "#f3e9b8", "#e6eef6", "#f6f6f2"];
   const bundle = [[0, 0, .32, .5], [.42, .1, .27, .42], [.15, .4, .25, .38]];
   // The walk mesh includes aprons and shoulders that roadAt misses.
-  // Fit the whole group as one rigid instance. Keep its collision anchor,
-  // yaw and scale. Steep discontinuities are not a continuous slope.
+  // Fit each candidate as a rigid instance. Cap the angle on steps.
   function seat(item,planter){
     if(!K.walkHeightAt)return item;
     const c=Math.cos(item.yaw),s=Math.sin(item.yaw),scale=item.scale||1;
@@ -42,22 +41,64 @@ window.KRPG.onBuilt(K => {
     item.roll=Math.atan(sx*Math.cos(item.tilt)/limit);
     return item;
   }
+  // A single tilted row cannot follow a step between two basins. Try
+  // nearby clear patches only for the few estimates straddling a seam.
+  // Recheck the rotated centres, keep all three and move the solid too.
+  const planterFeet=[[0,0],[0,-.75],[0,-1.45]];
+  function fit(item,planter,fits){
+    seat(item,planter);
+    if(!K.walkHeightAt)return item;
+    const feet=planter?planterFeet:bundle;
+    const gap=v=>{
+      const rot=new T.Euler(v.tilt||0,v.yaw,v.roll||0,"YXZ");
+      let worst=0;
+      for(const [u,w] of feet){
+        const pt=new T.Vector3(u,0,w).multiplyScalar(v.scale||1).applyEuler(rot);
+        worst=Math.max(worst,Math.abs(v.y+pt.y-K.walkHeightAt(v.x+pt.x,v.z+pt.z)));
+      }
+      return worst;
+    };
+    let best=item,error=gap(item);
+    if(error<=.001)return item;
+    const initial=error;
+    // A slight turn can keep the middle basin off a pavement joint.
+    // Limit the far end to 46 cm from its original footprint.
+    const turns=planter?[0,.05,-.05,.10,-.10,.15,-.15,.22,-.22,.30,-.30]:[0];
+    for(const turn of turns)for(let step=turn?0:1;step<=8;step++)for(let j=0;j<(step?12:1);j++){
+      const angle=item.yaw+j*Math.PI/6;
+      const x=item.x+.03*step*Math.cos(angle),z=item.z-.03*step*Math.sin(angle);
+      const yaw=item.yaw+turn;
+      if(step*.03+1.45*Math.abs(turn)>.46||!fits(x,z,yaw))continue;
+      const next=seat({...item,x,z,yaw},planter),d=gap(next);
+      if(d<error){
+        best=next;
+        error=d;
+        if(d<=.0005)return best;
+      }
+    }
+    return error<initial*.95?best:item;
+  }
   poles.forEach((p, i) => {
     const ax = Math.sin(p.yaw), az = Math.cos(p.yaw), rnd = P.rng(p.x, p.z);
     if (i % 3 === 1) {
       const x = p.x + ax * .9, z = p.z + az * .9;
       const yaw=rnd()*6.28, scale=.85+rnd()*.35, cos=Math.cos(yaw), sin=Math.sin(yaw);
-      const fits=bundle.every(([u,v,r])=>{
+      const fits=(x,z)=>bundle.every(([u,v,r])=>{
         const px=x+scale*(cos*u+sin*v), pz=z+scale*(cos*v-sin*u), d=r*scale;
         return clear(px,pz)&&clear(px+d,pz)&&clear(px-d,pz)&&clear(px,pz+d)&&clear(px,pz-d);
       });
-      if (fits) bags.push(seat({ x, y: P.ground(K, x, z), z, yaw, scale, color: BAG[Math.floor(rnd() * BAG.length)] },false));
+      if (fits(x,z)) bags.push(fit({ x, y: P.ground(K, x, z), z, yaw, scale, color: BAG[Math.floor(rnd() * BAG.length)] },false,fits));
     }
     if (i % 4 === 2) {
       const x = p.x - ax * 1.6, z = p.z - az * 1.6;
-      if ([0,.75,1.45].every(t=>[-.32,0,.32].every(w=>clear(x-ax*t+az*w,z-az*t-ax*w)))) {
-        pots.push(seat({x,y:P.ground(K,x,z),z,yaw:p.yaw},true));
-        solids.push({x:x-ax*.725,z:z-az*.725,yaw:p.yaw,hw:.33,hd:1.05});
+      const fits=(x,z,yaw)=>{
+        const c=Math.cos(yaw),s=Math.sin(yaw);
+        return planterFeet.every(([,v])=>[-.32,0,.32].every(w=>clear(x+s*v+c*w,z+c*v-s*w)));
+      };
+      if (fits(x,z,p.yaw)) {
+        const row=fit({x,y:P.ground(K,x,z),z,yaw:p.yaw},true,fits);
+        pots.push(row);
+        solids.push({x:row.x-Math.sin(row.yaw)*.725,z:row.z-Math.cos(row.yaw)*.725,yaw:row.yaw,hw:.33,hd:1.05});
       }
     }
   });
@@ -208,6 +249,42 @@ window.KRPG.onBuilt(K => {
     material:low?null:P.surfaceMaterial(T) });
   if(!low)P.near(K, mirrorLensGeo, mirrors, { name: "district-alley-mirror-lenses",
     range:200,material:mirrorLensMat });
+  if(K.tier==="high" && K.scene){
+    // One soft contact patch per base, tilted with the fitted local
+    // plane. Fade before the near batch clips, also in diffuse shade.
+    const patches=[];
+    function contact(item,u,v,r){
+      const at=new T.Vector3(u,0,v).applyMatrix4(item.m);
+      patches.push({x:at.x,y:at.y+.006,z:at.z,yaw:item.yaw,tilt:item.tilt,
+        roll:item.roll,scale:r*3.4*(item.scale||1)});
+    }
+    for(const i of pots)for(const [v,r] of [[0,.274],[-.75,.239],[-1.45,.257]])contact(i,0,v,r);
+    for(const i of bags)for(const [u,v,r] of bundle)contact(i,u,v,r*.62);
+    for(const i of mirrors)contact(i,0,0,.152);
+    const material=new T.ShaderMaterial({
+      transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,
+      vertexShader:`
+        varying vec2 xy;
+        varying float fade;
+        void main(){
+          vec4 p=modelViewMatrix*instanceMatrix*vec4(position,1.);
+          xy=position.xz*2.;
+          fade=1.-smoothstep(15.,31.,length(p.xyz));
+          gl_Position=projectionMatrix*p;
+        }`,
+      fragmentShader:`
+        varying vec2 xy;
+        varying float fade;
+        void main(){
+          float r=length(xy);
+          float tight=1.-smoothstep(.5,.68,r);
+          float soft=1.-smoothstep(.42,1.,r);
+          gl_FragColor=vec4(0.,0.,0.,fade*(.30*tight+.27*soft*soft));
+        }`
+    });
+    P.near(K,new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),patches,
+      {name:"district-alley-contacts",material,range:41,shadow:false});
+  }
   for (const m of mirrors) solids.push({ x: m.x, z: m.z, yaw: m.yaw, hw: .12, hd: .12 });
   if (P.solid) P.solid(K, solids);
   K.districtAlleyProps = { bags, pots, mirrors };
