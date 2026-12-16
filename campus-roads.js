@@ -1493,7 +1493,11 @@
           b = mix(...edge, e);
         if (length(a, b) < 0.04) continue;
         const inside = edge === piece.left ? 1 : -1;
-        drape(band(a, b, 0, inset * inside), (v) => f.height(v) + 0.006, kind.curb, uv);
+        // Shop signs straddle the inset kerbstone and the apron. Register
+        // its actual top, never a bridge deck or a raised planter.
+        const streetEdge=!f.bridge && !f.waterCrossing && f.layer===0 &&
+          a[0]>-1570 && a[0]<-100 && a[1]>485 && a[1]<1130;
+        drape(band(a, b, 0, inset * inside), (v) => f.height(v) + 0.006, kind.curb, uv, streetEdge);
         const bottom = f.bridge ? (v) => f.deck(v) - 0.26 : flat;
         wall(a, b, bottom, f.height, kind.curb, uv);
         if (rail && pondBridge && f.adjacentBridge === pondBridge) {

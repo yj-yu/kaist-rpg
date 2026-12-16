@@ -420,12 +420,12 @@ window.KRPG.onBuilt(K => {
       }
     }
   });
-  // A plane cannot span a step. For estimated addresses only, try the
+  // Both POI offsets and address signs are estimated. Try the
   // nearest clear patch within 24 cm. Preserve the shop's original anchor
   // for neighbouring props, which use it as a procedural seed.
   function seat(board){
     P.seatOnWalk(K,board,.21,.17);
-    if(!K.walkHeightAt || board.estimatedFor==null)return;
+    if(!K.walkHeightAt)return;
     function error(item){
       const rotation=new T.Euler(item.tilt,item.yaw,item.roll,"YXZ");
       let gap=0;
@@ -435,7 +435,7 @@ window.KRPG.onBuilt(K => {
       }
       return gap;
     }
-    if(error(board)<=.01)return;
+    if(error(board)<=.004)return;
     for(const radius of [.04,.08,.12,.16,.2,.24])for(let i=0;i<8;i++){
       const theta=board.yaw+i*Math.PI/4;
       const x=board.x+radius*Math.cos(theta),z=board.z-radius*Math.sin(theta);
@@ -443,7 +443,7 @@ window.KRPG.onBuilt(K => {
           poles.some(p=>Math.hypot(p.x-x,p.z-z)<.8))continue;
       const candidate={x,z,yaw:board.yaw};
       P.seatOnWalk(K,candidate,.21,.17);
-      if(error(candidate)<=.005){
+      if(error(candidate)<=.002){
         board.shopAnchor={...board};
         Object.assign(board,candidate);
         return;

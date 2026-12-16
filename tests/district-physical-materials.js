@@ -135,7 +135,7 @@ module.exports=async({browser,base})=>{
         variants,visibility,tableLegs:contactStats(tables,legs(.34)),stoolLegs:contactStats(stools,legs(.124)),
         shoulderLift,feet:contactStats(signs,[-.21,.21].flatMap(x=>[-.17,.17].map(z=>[x,z]))),
         tires:contactStats(k.districtShopfronts.bikes,[[0,-.62],[0,.62]]),
-        adjusted:signs.filter(i=>i.shopAnchor).map(i=>[i.estimatedFor,
+        adjusted:signs.filter(i=>i.shopAnchor).map(i=>[i.shopAnchor.yaw===i.yaw && i.shopAnchor.estimatedFor===i.estimatedFor,
           Math.hypot(i.shopAnchor.x-i.x,i.shopAnchor.z-i.z)]),
         boards:k.districtStreetProps.list.boards.length,printed,
         boardTriangles:boards.geometry.attributes.position.count/3,
@@ -161,10 +161,10 @@ module.exports=async({browser,base})=>{
     assert(result.tableLegs.meshMax<=.004 && result.stoolLegs.meshMax<=.004,result);
     assert(result.shoulderLift.every(h=>Math.abs(h-.032)<1e-5),result.shoulderLift);
     assert.equal(result.feet.over20mm+result.tires.over20mm,0);
-    assert(result.feet.meshMax<=.02 && result.tires.meshMax<=.02,result);
+    assert(result.feet.meshMax<=.004 && result.tires.meshMax<=.02,result);
     assert(result.boards>0&&result.printed===12&&result.boardTriangles===200,result);
     assert(result.feet.mean<.001 && result.tires.mean<.001,result);
-    assert(result.adjusted.every(([id,d])=>id!=null && d<=.240001),result);
+    assert(result.adjusted.every(([sameAnchor,d])=>sameAnchor && d>0 && d<=.240001),result);
     assert(result.wireMesh&&result.wireLit&&result.wireChunks>4&&result.wireNormals===result.wireVertices&&
       result.wireVertices>1000&&result.wireVertices<100000&&!result.wireShadow,result);
     assert(result.visibleWireChunks>0&&result.visibleWireChunks<result.wireChunks,result);
