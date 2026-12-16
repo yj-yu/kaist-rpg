@@ -5,13 +5,20 @@ const fs=require("node:fs");
 const vm=require("node:vm");
 const THREE=require("../three.min.js");
 
-function build(tier,walkHeightAt){
+function build(tier,walkHeightAt,expand=true){
   const hooks=[];
   const window={THREE,KRPG:{tier,onBuilt:fn=>hooks.push(fn)}};
   const context={window,THREE};
   vm.runInNewContext(fs.readFileSync(require.resolve("../campus-props-kit.js"),"utf8"),context);
   const captures=[];
-  window.KaistProps.near=(K,geometry,items,opts)=>captures.push({geometry,items,opts});
+  window.KaistProps.near=(K,geometry,items,opts)=>{
+    if(expand&&geometry.index&&!opts.name.endsWith("lenses"))geometry=geometry.toNonIndexed();
+    captures.push({geometry,items,opts});
+  };
+  if(expand==="reference"){
+    const assemble=window.KaistProps.build;
+    window.KaistProps.build=fn=>assemble(fn,false);
+  }
   window.KaistProps.solid=()=>{};
   vm.runInNewContext(fs.readFileSync(require.resolve("../district-alley-props.js"),"utf8"),context);
   const poles=Array.from({length:8},(_,i)=>({x:i*5,z:0,yaw:0}));
@@ -118,5 +125,21 @@ test("alley bundles follow paved slopes in world space without shifting their an
         }
       });
     }
+  }
+});
+
+test("indexed alley batches preserve all triangle corners, normals and finishes",()=>{
+  const packed=build("high",null,false),plain=build("high",null,"reference");
+  for(const kind of ["bags","pots","mirrors"]){
+    const name="district-alley-"+kind;
+    const g=packed[name].geometry,ref=plain[name].geometry;
+    assert(g.index.array instanceof Uint16Array);
+    const expanded=g.toNonIndexed();
+    for(const key of Object.keys(ref.attributes))
+      assert.deepEqual(expanded.attributes[key].array,ref.attributes[key].array);
+    const bytes=g=>Object.values(g.attributes).reduce((sum,a)=>sum+a.array.byteLength,0);
+    const stored=bytes(g)+g.index.array.byteLength;
+    assert(stored<bytes(ref)*.85);
+    console.log(kind,bytes(ref),stored);
   }
 });

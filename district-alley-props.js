@@ -87,7 +87,7 @@ window.KRPG.onBuilt(K => {
         add(new T.CylinderGeometry(.044,.043,.029,6).translate(x,h-.014,z),"#969794",1);
       }
     }
-  });
+  },!low);
   // 고무 대야 셋: 검정, 빨강 대야와 흙, 잎
   const potGeo = P.build(add => {
     [[0, "#26282a", .32], [-.75, "#a8322c", .28], [-1.45, "#26282a", .3]].forEach(([z, c, r], k) => {
@@ -150,7 +150,7 @@ window.KRPG.onBuilt(K => {
         add(orient(blade).translate(lx,cy,z+lz),leaf[(j+k)%4]);
       }
     });
-  });
+  },!low);
   // 볼록거울: 길이 만나는 곳의 모서리
   const LANES = new Set(["residential", "unclassified", "living_street"]);
   const nodes = new Map();
@@ -193,7 +193,7 @@ window.KRPG.onBuilt(K => {
     P.box(add, .1, .1, .3, 0, 2.75, .12, "#e2702a",1);
     add(new T.CylinderGeometry(.4, .4, .08, low ? 10 : 16).rotateX(Math.PI / 2).translate(0, 2.75, .3), "#e2702a",1);
     if(low)add(new T.SphereGeometry(.37,10,4,0,Math.PI*2,0,.55).rotateX(Math.PI/2).translate(0,2.75,.02),"#c9d6de");
-  });
+  },!low);
   // Give the convex lens its own smooth dielectric surface. The orange
   // housing remains in the shared rough prop batch. Curvature is estimated.
   const mirrorLensGeo=low?null:new T.SphereGeometry(.37,18,7,0,Math.PI*2,0,.55)
