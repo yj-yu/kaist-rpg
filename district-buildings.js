@@ -421,6 +421,13 @@ window.KaistDistrictBuildings = function(K) {
           float lip=inset.x<inset.y*.5 ? side.x : side.y;
           float gap=min(inset.x,inset.y*.5);
           ${K.tier==="high"?`
+          // The two texels of grey mortar span 31 mm on a 2 m sheet.
+          // Recover the stone shoulders around a narrower estimated
+          // expansion joint. Keep the texture at minified distances.
+          float jointAA=max(fw.x,.5*fw.y);
+          float closeStone=1.-smoothstep(.006,.037,jointAA);
+          float shoulder=(1.-smoothstep(.010,.022,gap))*smoothstep(.002,.006+.22*jointAA,gap);
+          ink=mix(ink,vec3(.53,.52,.50)*(1.+tone*.15-soil*.10),.76*shoulder*closeStone);
           // Estimated aggregate on 1 x 0.5 m slabs. Hash continuous
           // frontage coordinates so adjacent atlas repeats do not share
           // speckles. Fade out as cells approach pixel size.
@@ -453,7 +460,12 @@ window.KaistDistrictBuildings = function(K) {
           float polish=smoothstep(.25,.8,setback)*(1.-smoothstep(1.1,1.85,setback))
             *smoothstep(.012,.085,gap)*fade;
           ink*=1.-.065*polish;
-          pavingWear+=.09*cornerLoss-.105*polish;
+          // Residue washes outward from the wall along vertical joints.
+          // Use the existing stone seed, independent of camera motion.
+          float trail=(1.-smoothstep(.012,.09+.06*tone,inset.x))
+            *smoothstep(.04,.44,tone+.14*stain)*splash*fade;
+          ink*=1.-trail*vec3(.27,.22,.19);
+          pavingWear+=.09*cornerLoss-.105*polish+.08*trail;
           `:""}
           float bevel=smoothstep(.003,.008,gap)*(1.-smoothstep(.008,.022,gap));
           ink*=1.+bevel*(lip<.5?.12:-.13)*(1.-smoothstep(.012,.056,max(fw.x,fw.y*.5)));

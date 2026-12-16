@@ -498,13 +498,18 @@
           // A shallow channel inside the surveyed concrete strip. The
           // runoff and sediment are estimates. Reuse the existing samples
           // and fade the two lips when the channel is narrower than a pixel.
+          // Granular accumulation breaks up the continuous dark line.
+          // Estimate small pockets in the channel, not in the lane paint.
+          float fines=channel*nearRoad*smoothstep(.08,.42,mottling+.48*aggregate.r+.28*grit)
+            *smoothstep(.028,.075,abs(edgeDistance-.082));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.145,.112,.078),.47*fines);
           float bed=edgeDistance-.082+.009*aggregate.g;
           float groove=1.-smoothstep(.012,.033,abs(bed));
           float ridge=1.-smoothstep(.001,.009,abs(bed-.027));
           float gritBand=smoothstep(-.12,.20,mottling+.41*aggregate.r);
           // Estimate smoother wheel paths and rough aggregate on the shoulder.
           // Share the colour masks so highlights never drift across the road.
-          finishWear=nearRoad*(.06*shoulderDust+.045*pits-.19*wear)+.065*channel*detail;
+          finishWear=nearRoad*(.06*shoulderDust+.045*pits-.19*wear)+.065*channel*detail+.08*fines;
           diffuseColor.rgb*=1.+channel*(ridge*.13-groove*(.12+.20*gritBand))
             *(1.-smoothstep(.009,.055,footprint));
           roadHeight=nearRoad*(.0018*aggregate.r+.0008*grit-.001*pits)*(1.-.65*wear)
@@ -556,8 +561,13 @@
           float phase=seam.x<seam.y ? fract(t.x) : fract(t.y);
           float bevel=(phase<.5 ? 1. : -1.)*(1.-smoothstep(.002,.01,distanceToJoint));
           float rim=(1.-recess)*bevel*(1.-smoothstep(.006,.035,pixel));
+          // Estimated mortar staining widens locally between neighbouring
+          // blocks. Reuse continuous grain rather than tiling a new decal.
+          float soilBand=(1.-smoothstep(.004,.024+.008*grit,distanceToJoint))
+            *smoothstep(.02,.42,mottling+.27*fleck.r)*fade;
+          diffuseColor.rgb*=1.-vec3(.26,.19,.24)*soilBand;
           roadHeight=fade*(.0009*grit-.0035*recess-.001*chipped);
-          finishWear=fade*(.11*recess+.05*chipped-.08*smoothstep(-.32,.26,tone+grit*.3));
+          finishWear=.08*soilBand+fade*(.11*recess+.05*chipped-.08*smoothstep(-.32,.26,tone+grit*.3));
           diffuseColor.rgb*=1.+grit*.24+mottling*.19+fade*(tone*.38-recess*.42+rim*.15);
           diffuseColor.rgb*=mix(vec3(.95,.935,.915),vec3(1.03,1.035,1.045),
             smoothstep(-.23,.21,mottling+tone*.22*fade));
