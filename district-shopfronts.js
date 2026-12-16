@@ -159,7 +159,7 @@ window.KRPG.onBuilt(K => {
     }
     P.box(add, .46, .4, .44, 0, .95, -.45, "#ffffff",4);
     P.box(add, .48, .04, .46, 0, 1.17, -.45, "#2a2c2e",2);
-  });
+  },!low);
   // 플라스틱 탁자와 둥근 의자
   const tableGeo = P.build(add => {
     P.box(add, .8, .04, .8, 0, .7, 0, "#e9e9e4",4);
@@ -197,7 +197,7 @@ window.KRPG.onBuilt(K => {
       for(const x of [-.235,-.222,-.207,-.192])
         P.bar(add,[x,.792,.145],[x+.014,.952,.145],.0045,"#b89463",4,1);
     }
-  });
+  },!low);
   // Estimated stackable stools. The open underside and four splayed legs
   // replace a solid drum. Share one tinted mesh across both colours.
   const stoolGeo=P.build(add=>{
@@ -215,7 +215,7 @@ window.KRPG.onBuilt(K => {
       add(new T.TorusGeometry(.174,.009,3,12).rotateX(Math.PI/2).translate(0,.417,0),plastic,4);
       add(new T.CylinderGeometry(.023,.023,.002,8).translate(0,.42,0),"#493e39",2);
     }
-  });
+  },!low);
   const nb = bikes.length ? P.near(K, bikeGeo, bikes, { name: "district-delivery-bikes", range: 140, lowRange: 80,
     material:low?null:P.surfaceTintMaterial(T) }) : null;
   const nt = tables.length ? P.near(K, tableGeo, tables, { name: "district-street-tables", range: 120, lowRange: 70,

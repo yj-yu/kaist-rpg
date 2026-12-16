@@ -830,7 +830,21 @@ test("delivery scooters keep mechanical cues and street tables retain their cont
     const context={window:{THREE:T,KRPG:{onBuilt:fn=>fn(K)}}};
     vm.runInNewContext(fs.readFileSync(require.resolve("../campus-props-kit.js"),"utf8"),context);
     const props=context.window.KaistProps,build=props.build,geos=[];
-    props.build=fn=>{const geo=build(fn);geos.push(geo);return geo;};
+    props.build=(fn,indexed)=>{
+      const geo=build(fn,indexed),expanded=geo.index?geo.toNonIndexed():geo;
+      assert.equal(Boolean(geo.index),tier==="high");
+      if(indexed){
+        const plain=build(fn);
+        for(const name in plain.attributes)
+          assert.deepEqual(expanded.attributes[name].array,plain.attributes[name].array);
+        const size=g=>Object.values(g.attributes).reduce((n,b)=>n+b.array.byteLength,0);
+        const bytes=size(geo)+geo.index.array.byteLength;
+        assert(bytes<size(plain));
+        console.log("street geometry",size(plain),bytes);
+      }
+      geos.push(expanded);
+      return geo;
+    };
     vm.runInNewContext(fs.readFileSync(require.resolve("../district-shopfronts.js"),"utf8"),context);
     const [bike,table,stool]=geos;
     bike.computeBoundingBox();
