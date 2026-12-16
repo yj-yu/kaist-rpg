@@ -1072,6 +1072,19 @@
                   : min(hi.y-hit.y,hit.y-lo.y);
                 roomTint*=.69+.31*smoothstep(0.,.19,max(0.,adjacent));
               }
+              // A recessed ceiling light in the same shallow room.
+              // Shade the ceiling hit only, with a softer wall wash.
+              // The fixture stays fixed behind the glass as the eye moves.
+              if(streetWindow>.5 && kaistNightWindow>.5 && room.x>0.){
+                float nearRoom=1.-smoothstep(16.,35.,length(vViewPosition));
+                vec2 lightUV=vec2(hit.x,along-depth*.53);
+                float ceiling=step(.999,floorLevel)*(1.-ontoBack)*(1.-side);
+                vec2 edgeLight=abs(lightUV)-vec2(min(.54,paneSize.x*.37),.105);
+                float blur=max(.02,max(aa.x,aa.y)*2.);
+                float lamp=1.-smoothstep(-blur,blur,max(edgeLight.x,edgeLight.y));
+                float wash=.24*floorLevel/(1.+dot(lightUV,lightUV));
+                interiorLight+=nearRoom*(wash+ceiling*lamp*1.1);
+              }
               diffuseColor.rgb=mix(diffuseColor.rgb,roomTint,.72*(1.-smoothstep(18.,35.,length(vViewPosition))));
             }
             ${K.districtGlazing?`if(streetWindow>.5){
@@ -1092,6 +1105,15 @@
               float hem=clamp((.024-(behindY-shadeBottom))/aa.y+.5,0.,1.)
                 * min(1.,.024/aa.y);
               float sideLight=.72+.28*headShadow*jambShadow;
+              // Alternate flat shades with slats on the existing
+              // blind plane. Fade before the 50 mm pitch aliases.
+              float detail=1.-smoothstep(.009,.025,aa.y);
+              if(room.z>.53 && detail>0.){
+                float slat=cos((behindY-shadeBottom)*125.663706);
+                float relief=detail*slat*(1.-hem);
+                fabric*=1.+.21*relief;
+                interiorLight*=1.-.24*relief*shadeCover;
+              }
               fabric*=sideLight*(1.-.32*hem);
               fabric*=mix(vec3(.96,.99,1.06),vec3(1.06,1.,.95),room.z);
             }
