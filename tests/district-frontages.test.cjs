@@ -1166,6 +1166,15 @@ test('N12 lintels follow each photographed row without crossing the entry or ann
   for(const detail of [false,true]){
     const panels=[];
     env.window.law({width:80,detail,panel:(...args)=>panels.push(args)});
+    const wing=panels.filter(p=>p[4]===.787);
+    assert.equal(wing.length,detail?10:0);
+    assert.equal(panels.filter(p=>p[4]===.802).length,detail?4:0);
+    for(const [a,b,lo,hi,,uv,back] of wing){
+      assert.equal(back,.74);
+      assert(Math.abs((a+b)*5-(uv[0]+.5))<1e-7);
+      assert(panels.some(p=>p[4]===.861&&p[0]<a&&p[1]>b&&p[2]===hi));
+      assert(panels.some(p=>p[4]===.842&&p[0]<a&&p[1]>b&&p[3]===lo));
+    }
     const heads=panels.filter(p=>p[4]===.305);
     assert.equal(heads.length,detail?23:0);
     const stiles=panels.filter(p=>p[4]===.158);

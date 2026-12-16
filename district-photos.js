@@ -159,6 +159,24 @@
     panel(x(292),x(428),24,29.2,.18,[680,283,796,349],-2.4);
     panel(x(704),x(787),6.2,10.6,.16,[713,153,786,211]);
     if(detail){
+      // The two projecting bays are mapped from rows 211..353 onto
+      // 9.8 m. Their rails do not follow the recessed wall's 24 m scale.
+      // Peaks from the 800-wide N12 photograph, separately for each bay.
+      // Limit the new relief to the two unobscured upper openings.
+      const wingY=v=>9.8*(353-v)/142;
+      for(const [l,r,head,sill,posts,rails] of [
+        [217,298,240,273,[229,242,255,271,284],[251,262]],
+        [457,536,240,271,[469,481,495,510,523],[250,261]]
+      ]){
+        // Inferred cap and sill profiles. Keep the vertical bars behind
+        // the rails and terminate them on the existing stone projection.
+        for(const u of posts)
+          panel(x(u)-.034,x(u)+.034,wingY(sill),wingY(head),.787,[u-.5,head,u+.5,sill],.74);
+        for(const v of rails)
+          panel(x(l),x(r),wingY(v)-.036,wingY(v)+.036,.802,[l,v-.5,r,v+.5],.74,true);
+        panel(x(l-1),x(r+1),wingY(head),wingY(head)+.095,.861,[l,head-2,r,head],.74);
+        panel(x(l-1),x(r+1),wingY(sill)-.084,wingY(sill),.842,[l,sill,r,sill+1],.74);
+      }
       // Bright lintel centrelines from the 800-wide law sheet. Follow
       // the slight drift across bays. Skip obscured rows at the entry
       // and right wing. Projection and section thickness are inferred.
