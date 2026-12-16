@@ -1081,6 +1081,14 @@ test('Daehak keeps all nine openings registered with their stone cutouts and pro
   for(const [l,r,b,t,d,uv] of panes){
     const centre=uv[0]===261;
     assert(Math.abs(d-(centre?.346:.036))<1e-6);
+    const bevel=faces.filter(f=>f.uv[0]===(centre?294:457) &&
+      f.uv[2]===(centre?308:473) && f.p[0][0]>l && f.p[1][0]<r &&
+      f.p[0][1]>b && f.p[2][1]<t && f.p[2][1]>f.p[0][1]);
+    assert.equal(bevel.length,1);
+    const {p:vertices,uv:source}=bevel[0];
+    assert(Math.abs(vertices[1][2]-vertices[0][2]-.054)<1e-8);
+    assert(Math.abs((vertices[1][0]-vertices[0][0])/(r-l)-
+      (source[2]-source[0])/(uv[2]-uv[0]))<1e-8);
     const tracks=panels.filter(p=>p[6]===d && p[0]>l && p[1]<r && p[2]>b && p[3]<t && p[7]);
     assert.equal(tracks.length,centre?6:4);
     for(const [x0,x1,y0,y1,front,src] of tracks){

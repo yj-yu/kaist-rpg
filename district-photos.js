@@ -641,6 +641,20 @@
           // Inner aluminium tracks on the right-hand units. Bright
           // glass starts at rows 64/85 and ends at 139/171 in the two
           // crops (columns 317..335 and 484..510). Split at each stile.
+          // A narrow angled return beside each dark sash. The bright
+          // centre strip is at columns 299..303, bounded by 294 and
+          // 308. The side donor has two ridges at 459 and 471. Stop
+          // inside the transoms. The bevel depth and repeats are inferred.
+          const [x0,x1,t,b]=j===1?[294,308,65,139]:[457,473,89,173];
+          const lo=y+3.2*(198-b)/196,hi=y+3.2*(198-t)/196;
+          const bevel=(px,h,z)=>at(u(px),h,glass+z);
+          quad([bevel(x0,lo,.008),bevel(x1,lo,.062),
+                bevel(x1,hi,.062),bevel(x0,hi,.008)],[x0,t,x1,b]);
+          for(const v of [lo,hi])
+            quad([bevel(x0,v,0),bevel(x1,v,0),bevel(x1,v,.062),bevel(x0,v,.008)],
+              [x0,t,x1,t+1]);
+          quad([bevel(x0,lo,0),bevel(x0,lo,.008),
+                bevel(x0,hi,.008),bevel(x0,hi,0)],[x0,t,x0+1,b]);
           const stiles=j===1?[310,343]:[475];
           for(const px of stiles)
             panel(u(px-2),u(px+2),h+.025,head,d-.018,[px-2,top,px+2,bottom-2],glass);
