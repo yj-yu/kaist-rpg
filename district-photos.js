@@ -74,12 +74,18 @@
     for(let f=0;f<3;f++){
       const y=4.4+f*3.75;
       const bottom=y+1.125,top=y+2.925;
-      pane(1.5,w-1.5,bottom,top,.035,[3,397,380,435]);
-      // The wing swatch includes an uneven mullion pitch and a bottom rail.
+      // The four quarter-width rail minima are at 429,427,425,423.
+      // Level that line across the pane, retaining the lower strip of
+      // glass. Stay inside the donor (the next crop starts at row 437).
+      const rail=bottom+1.8*6/34;
+      pane(1.5,w-1.5,bottom,top,.035,[3,402,380,436,394,428]);
       const x=px=>1.5+(w-3)*(px-3)/377;
-      for(const px of [29,65,99,137,173,211,248,283,317,354])
-        panel(x(px)-.033,x(px)+.033,bottom+.09,top,.093,[px-1,397,px+1,431],.035);
-      panel(1.5,w-1.5,bottom,bottom+.09,.142,[3,432,380,435],.035);
+      for(const px of [29,65,99,137,173,211,248,283,317,354]){
+        const v=402-8*(px-3)/377;
+        panel(x(px)-.033,x(px)+.033,bottom+.09,top,.093,[px-1,v,px+1,v+32.3],.035);
+      }
+      panel(1.5,w-1.5,rail-.05,rail+.05,.124,[3,429,380,431,421,423],.035);
+      panel(1.5,w-1.5,bottom,bottom+.09,.142,[3,434,380,436,426,428],.035);
     }
   }
   const lawDonor=[[57,79.9,88.8],[117,139.8,150.3],[179,200.8,209.6],[239,261.7,272.7]];
@@ -507,7 +513,11 @@
       pane(mid+.035,r,.28,2.64,.012,[699,2,797,198]);
       panel(mid-.035,mid+.035,.28,2.64,.103,[783,3,788,190],.012);
       panel(l,r,.246,.31,.124,[701,190,778,196],.012);
-      panel(l,r,.923,.975,.086,[702,135,779,139],.012);
+      // Both unobstructed strips have their dark line at row 139.
+      // Return each half to the glass without passing through the stile.
+      const rail=2.64-(2.64-.28)*(139-2)/196;
+      panel(l,mid-.035,rail-.026,rail+.026,.086,[603,137,665,141],.012,true);
+      panel(mid+.035,r,rail-.026,rail+.026,.086,[699,137,797,141],.012,true);
     }
   }
   const specs=[

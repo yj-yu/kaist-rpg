@@ -1076,6 +1076,30 @@ test('Daehak keeps all nine openings registered with their stone cutouts and pro
   assert.equal(photoWall('daehak',24.12,false).faces.length,0);
 });
 
+test('wing rails stay level across the sloping crop and Daehak rails stop at the centre bar',()=>{
+  for(const detail of [true,false]){
+    const wing=photoWall('wing',12,detail).panels;
+    const panes=wing.filter(p=>p[4]===.035);
+    assert.equal(panes.length,3);
+    for(const [,,lo,hi,,uv] of panes){
+      const rail=wing.find(p=>p[4]===.124 && p[2]>lo && p[3]<hi);
+      const t=(hi-(rail[2]+rail[3])/2)/(hi-lo);
+      for(const [a,b,v] of [[1,3,430],[4,5,422]]){
+        assert(Math.abs(uv[a]+t*(uv[b]-uv[a])-v)<1e-8);
+        assert.equal((rail[5][a]+rail[5][b])/2,v);
+      }
+    }
+    const units=photoWall('daehak',24.12,detail).panels;
+    const glass=units.filter(p=>p[4]===.012 && p[2]===.28);
+    assert.equal(glass.length,4);
+    for(const [l,r,lo,hi,,uv] of glass){
+      const rail=units.find(p=>p[4]===.086 && p[0]===l && p[1]===r);
+      assert(rail[7] && rail[6]===.012);
+      assert(Math.abs(uv[1]+(hi-(rail[2]+rail[3])/2)*(uv[3]-uv[1])/(hi-lo)-139)<1e-8);
+    }
+  }
+});
+
 test('office transoms follow both edges of each donor band, including substituted rows',()=>{
   for(const detail of [true,false]){
     const {panels,faces}=photoWall('office',46.92,detail);
