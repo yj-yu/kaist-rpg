@@ -395,8 +395,16 @@ window.KRPG.onBuilt(K => {
         add(new T.CylinderGeometry(.028,.028,.046,6).rotateZ(Math.PI/2).translate(x,.902,0),"#555957",1);
       // Two short webbing straps limit the spread. Keeping them inside the
       // A-frame avoids widening its surveyed placement footprint.
-      for(const x of [-.22,.22])P.box(add,.034,.024,.205,x,.35,0,"#373936",2);
-      for(const x of [-.238,.238])P.box(add,.018,.02,.23,x,.27,0,"#736e65",1);
+      // Both ends terminate inside the leaves. Keep only the four
+      // lateral faces of each crosspiece (BoxGeometry ends with +/-Z).
+      for(const [x,y,w,h,length,color,finish] of [
+        [.22,.35,.034,.024,.205,"#373936",2],
+        [.238,.27,.018,.02,.23,"#736e65",1]
+      ])for(const side of [-1,1]){
+        const brace=new T.BoxGeometry(w,h,length);
+        brace.setIndex(Array.from(brace.index.array.slice(0,24)));
+        add(brace.translate(side*x,y,0),color,finish);
+      }
     }
     for(const side of [-1,1]){
       const mount=(g,color,surfaceClass=0,print=false)=>{
@@ -425,7 +433,10 @@ window.KRPG.onBuilt(K => {
         // sloped edges catch the sky on oblique approaches to the shop.
         for(const direction of [-1,1]){
           const x=direction*.209;
-          mark(.012,.5695,x,.02025,.020,"#88877f",1);
+          // Roll the inside edge down to the printed sheet (.0155 m).
+          const slope=.0045/.012;
+          mount(new T.PlaneGeometry(Math.hypot(.012,.0045),.5695)
+            .rotateY(-direction*Math.atan(slope)).translate(x,.02025,.01775),"#99978b",1);
           mount(new T.PlaneGeometry(.01,.5695).rotateY(direction*Math.PI/4)
             .translate(x+direction*.0095,.02025,.0165),"#beb8a9",1);
         }
