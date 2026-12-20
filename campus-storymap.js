@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["terminalpiano", "🎼", ["대합실 피아노", "The waiting hall piano"], "yongjeon-gayang", null, () => (K.terminalPiano?.state?.step || 0) > 0, () => K.terminalPiano?.open?.()],
       ["ginkgo", "🍂", ["은행나무 골목의 가을", "Autumn in the ginkgo lane"], "daeheung-eunhaeng-seonhwa", null, () => (K.ginkgo?.state?.step || 0) > 0, () => K.ginkgo?.open?.()],
       ["umbrellabin", "🌂", ["돌아오는 우산", "The umbrellas that come back"], "noeun", null, () => (K.umbrellaBin?.state?.step || 0) > 0, () => K.umbrellaBin?.open?.()],
       ["dictation", "🐔", ["니나의 받아쓰기", "Nina's dictation test"], "doryong-sinseong", null, () => (K.dictation?.state?.step || 0) > 0, () => K.dictation?.open?.()],
