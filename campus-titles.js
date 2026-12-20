@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["grannote", "u", ["알림장 도우미", "Notice Helper"], ["관저동에서 손녀를 키우는 할머니가 알림장, 숙제, 공개수업을 당당히 해내게 돕기", "Help a Gwanjeo-dong grandma raising a granddaughter take on school notices, homework, and open class day"], "granNoteDone", 1],
     ["lakevillage", "u", ["물 밑 마을 지도꾼", "Drowned Village Mapmaker"], ["대청호에 잠긴 마을을 실향민들의 기억으로 천 지도에 다시 그리기", "Redraw a village flooded by Daecheong Lake on cloth, from the memories of those who left it"], "lakeVillageDone", 1],
     ["firstroom", "u", ["첫 방 이웃", "First Room Neighbor"], ["갈마동 원룸에서 혼자 사는 열여덟 하늬의 첫 해를 이웃과 함께 버티기", "Help eighteen-year-old Hanui get through a first year alone in a Galma-dong studio, with the neighbors"], "firstRoomDone", 1],
     ["lifephoto", "u", ["인생 사진 조수", "Best Photo Assistant"], ["유성 시장 사진관에서 어르신 서른한 분의 인생 사진을 찍어 걸기", "Help the Yuseong market studio shoot and hang best-ever portraits of thirty-one elders"], "lifePhotoDone", 1],
@@ -881,6 +882,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("granNote", e => { if (e?.done) bump("granNoteDone"); });
     K.on("lakeVillage", e => { if (e?.done) bump("lakeVillageDone"); });
     K.on("firstRoom", e => { if (e?.done) bump("firstRoomDone"); });
     K.on("lifePhoto", e => { if (e?.done) bump("lifePhotoDone"); });
