@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["dayshop", "u", ["골목 가게 열쇠", "Alley Shop Key"], ["은행동 빈 가게를 학생들과 일주일 열고 다음 팀에 열쇠 넘기기", "Run an empty Eunhaeng-dong shop for a week with students and pass the key on"], "dayShopDone", 1],
     ["hanjidoor", "u", ["문 바르는 손", "Door Paper Hands"], ["송촌 사랑방 창호지 문을 아이들과 새로 바르고 잎 창을 넣기", "Repaper the Songchon sarangbang doors with the kids and press in leaf windows"], "hanjiDoorDone", 1],
     ["sortboard", "u", ["골목 그림판", "Alley Board Maker"], ["봉명동 원룸 골목에 글 대신 그림으로 된 분리수거 안내판을 세우고 옆 골목에 넘기기", "Put up a picture-based recycling board in a Bongmyeong-dong alley and pass it to the next alley"], "sortBoardDone", 1],
     ["toadpond", "u", ["맹꽁이 이웃", "Toad Neighbor"], ["관평동 공사장 옆 맹꽁이를 새 웅덩이로 옮기고 이듬해 울음을 다시 듣기", "Move the toads by the Gwanpyeong-dong site to a new pond and hear them call again the next year"], "toadPondDone", 1],
@@ -934,6 +935,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("dayShop", e => { if (e?.done) bump("dayShopDone"); });
     K.on("hanjiDoor", e => { if (e?.done) bump("hanjiDoorDone"); });
     K.on("sortBoard", e => { if (e?.done) bump("sortBoardDone"); });
     K.on("toadPond", e => { if (e?.done) bump("toadPondDone"); });
