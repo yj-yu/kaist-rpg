@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["touchbook", "🐰", ["손으로 읽는 그림책", "The picture book you read by touch"], "junggu-south", null, () => (K.touchBook?.state?.step || 0) > 0, () => K.touchBook?.open?.()],
       ["bansang", "🔉", ["쿵쿵 소리의 범인", "The culprit behind the thumping"], "dunsan-tanbang", null, () => (K.bansang?.state?.step || 0) > 0, () => K.bansang?.open?.()],
       ["bojagi", "🪡", ["장날 보자기", "Market-day bojagi"], "yuseong-center", null, () => (K.bojagi?.state?.step || 0) > 0, () => K.bojagi?.open?.()],
       ["sharebike", "🚵", ["나눔 자전거", "The shared bikes"], "wolpyeong-galma", null, () => (K.shareBike?.state?.step || 0) > 0, () => K.shareBike?.open?.()],
