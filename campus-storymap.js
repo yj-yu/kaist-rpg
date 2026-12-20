@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["woodboat", "⛵", ["갈마호 진수식", "Launching the Galma"], "wolpyeong-galma", null, () => (K.woodBoat?.state?.step || 0) > 0, () => K.woodBoat?.open?.()],
       ["deerpath", "🦌", ["고라니가 건너는 길", "Where the deer cross"], "doryong-sinseong", null, () => (K.deerPath?.state?.step || 0) > 0, () => K.deerPath?.open?.()],
       ["wheelhoop", "🦽", ["다섯 번째 바퀴", "The fifth wheel"], "junggu-south", null, () => (K.wheelHoop?.state?.step || 0) > 0, () => K.wheelHoop?.open?.()],
       ["dawnline", "🍵", ["새벽 다섯 시의 줄", "The five a.m. line"], "station-market", null, () => (K.dawnLine?.state?.step || 0) > 0, () => K.dawnLine?.open?.()],
