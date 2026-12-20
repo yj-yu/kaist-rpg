@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["knifegrind", "🔪", ["장날 칼갈이", "The market-day knife sharpener"], "yuseong-center", null, () => (K.knifeGrind?.state?.step || 0) > 0, () => K.knifeGrind?.open?.()],
       ["pricetag", "🍐", ["칠판 가격표", "The chalkboard price tags"], "station-market", null, () => (K.priceTag?.state?.step || 0) > 0, () => K.priceTag?.open?.()],
       ["openfactory", "🏭", ["열린 공장의 날", "Open factory day"], "gwanpyeong-jeonmin", null, () => (K.openFactory?.state?.step || 0) > 0, () => K.openFactory?.open?.()],
       ["braillepath", "🫱", ["노란 길 되찾기", "Reclaiming the yellow line"], "dunsan-tanbang", null, () => (K.braillePath?.state?.step || 0) > 0, () => K.braillePath?.open?.()],
