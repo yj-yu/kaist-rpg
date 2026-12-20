@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["alleychair", "🛋️", ["골목 의자 서른 개", "Thirty chairs in the alley"], "yuseong-center", null, () => (K.alleyChair?.state?.step || 0) > 0, () => K.alleyChair?.open?.()],
       ["nightcare", "🍳", ["밤 열 시의 돌봄방", "The ten o'clock care room"], "gwanpyeong-jeonmin", null, () => (K.nightCare?.state?.step || 0) > 0, () => K.nightCare?.open?.()],
       ["liftboard", "💬", ["엘리베이터 질문판", "The elevator question board"], "noeun", null, () => (K.liftBoard?.state?.step || 0) > 0, () => K.liftBoard?.open?.()],
       ["puppetshow", "🎎", ["다락방 인형극단", "The attic puppet troupe"], "daeheung-eunhaeng-seonhwa", null, () => (K.puppetShow?.state?.step || 0) > 0, () => K.puppetShow?.open?.()],
