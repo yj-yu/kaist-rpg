@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["firstcontract", "u", ["계약서 먼저", "Contract First"], ["둔산 분식집에서 열일곱 알바생이 사장님과 첫 근로계약서를 쓰고 다음 알바생에게 넘기기", "Help a seventeen-year-old write a first work contract with a Dunsan snack shop manager and pass it on"], "firstContractDone", 1],
     ["hillroute", "u", ["노선 제안자", "Route Proposer"], ["신성동 언덕 어르신들을 위해 마을버스 노선을 세어 제안하고 정류장 이름 짓기", "Count, propose, and name a village bus route for the elders on the Sinseong-dong hill"], "hillRouteDone", 1],
     ["toollib", "u", ["공구 사서", "Tool Librarian"], ["관저동 경비실 옆 공구 도서관을 열고 이웃에게 넘기기", "Open a tool library by the Gwanjeo-dong guard post and hand it to the neighbors"], "toolLibDone", 1],
     ["dayshop", "u", ["골목 가게 열쇠", "Alley Shop Key"], ["은행동 빈 가게를 학생들과 일주일 열고 다음 팀에 열쇠 넘기기", "Run an empty Eunhaeng-dong shop for a week with students and pass the key on"], "dayShopDone", 1],
@@ -937,6 +938,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("firstContract", e => { if (e?.done) bump("firstContractDone"); });
     K.on("hillRoute", e => { if (e?.done) bump("hillRouteDone"); });
     K.on("toolLib", e => { if (e?.done) bump("toolLibDone"); });
     K.on("dayShop", e => { if (e?.done) bump("dayShopDone"); });
