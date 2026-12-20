@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    uniformswap: { ev: "uniformSwap", ok: e => e?.done, pts: 3, ic: "👕", n: ["소매가 짧아진 교복", "Uniform sleeves too short"] },
     cornstall: { ev: "cornStall", ok: e => e?.done, pts: 3, ic: "🌽", n: ["3번 출구 옥수수 솥", "The corn pot at Exit 3"] },
     alleyfire: { ev: "alleyFire", ok: e => e?.done, pts: 3, ic: "🧯", n: ["골목 소화기 지도", "The alley extinguisher map"] },
     rollernight: { ev: "rollerNight", ok: e => e?.done, pts: 3, ic: "🛼", n: ["지하 롤러장의 하룻밤", "One night at the basement rink"] },

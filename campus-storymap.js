@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["uniformswap", "👕", ["소매가 짧아진 교복", "Uniform sleeves too short"], "dunsan-tanbang", null, () => (K.uniformSwap?.state?.step || 0) > 0, () => K.uniformSwap?.open?.()],
       ["cornstall", "🌽", ["3번 출구 옥수수 솥", "The corn pot at Exit 3"], "noeun", null, () => (K.cornStall?.state?.step || 0) > 0, () => K.cornStall?.open?.()],
       ["alleyfire", "🧯", ["골목 소화기 지도", "The alley extinguisher map"], "daeheung-eunhaeng-seonhwa", null, () => (K.alleyFire?.state?.step || 0) > 0, () => K.alleyFire?.open?.()],
       ["rollernight", "🛼", ["지하 롤러장의 하룻밤", "One night at the basement rink"], "daedeok-songchon", null, () => (K.rollerNight?.state?.step || 0) > 0, () => K.rollerNight?.open?.()],

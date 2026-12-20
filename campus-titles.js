@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["uniformswap", "u", ["옷장지기", "Closet Keeper"], ["탄방동 중학교 졸업생 교복을 모아 누구나 치수를 바꿔 입는 옷장 열기", "Collect graduates' uniforms and open a closet in Tanbang where any kid can swap sizes"], "uniformSwapDone", 1],
     ["cornstall", "u", ["출구 앞 중재인", "Exit 3 Mediator"], ["노은역 3번 출구 옥수수 노점이 길도 비우고 거리 가게 허가도 받도록 돕기", "Help the Noeun Station corn stall clear the path and get a street-stall permit"], "cornStallDone", 1],
     ["alleyfire", "u", ["골목 소방 반장", "Alley Fire Captain"], ["은행동 노포 골목 서른두 가게의 소화기와 소방차 길을 챙기기", "Get extinguishers and fire-truck access sorted for all thirty-two shops in an Eunhaeng-dong alley"], "alleyFireDone", 1],
     ["rollernight", "u", ["롤러장 기차 맨 앞", "Head of the Skate Train"], ["스무 해 닫혀 있던 송촌 지하 롤러장을 동네 축제 날 하룻밤 다시 열기", "Reopen the Songchon basement roller rink for one festival night after twenty years"], "rollerNightDone", 1],
@@ -907,6 +908,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("uniformSwap", e => { if (e?.done) bump("uniformSwapDone"); });
     K.on("cornStall", e => { if (e?.done) bump("cornStallDone"); });
     K.on("alleyFire", e => { if (e?.done) bump("alleyFireDone"); });
     K.on("rollerNight", e => { if (e?.done) bump("rollerNightDone"); });
