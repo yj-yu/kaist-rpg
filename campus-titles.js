@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["alleysound", "u", ["골목 소리 채집가", "Alley Sound Collector"], ["중구 골목 소리 지도를 들려주는 날까지 함께하기", "Help record the south Jung-gu alley sound map through its listening day"], "alleySoundDone", 1],
     ["longgreen", "u", ["초록불 재는 사람", "Green Light Timer"], ["용전 터미널 앞 보행 신호를 서른두 초로 늘릴 때까지 함께하기", "Help stretch the Yongjeon terminal crosswalk signal to thirty-two seconds"], "longGreenDone", 1],
     ["gateball", "u", ["공원 시간표 지기", "Park Schedule Keeper"], ["관평 공원 게이트볼장을 세대 섞인 한 판까지 함께 나누기", "Help share the Gwanpyeong gateball court all the way to a mixed-generation game"], "gateBallDone", 1],
     ["poemwall", "u", ["늦은 글씨 짝꿍", "Late Letters Partner"], ["탄방 한글 교실 시화전을 끝까지 함께하기", "See the Tanbang literacy class through its poem exhibit"], "poemWallDone", 1],
@@ -869,6 +870,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("alleySound", e => { if (e?.done) bump("alleySoundDone"); });
     K.on("longGreen", e => { if (e?.done) bump("longGreenDone"); });
     K.on("gateBall", e => { if (e?.done) bump("gateBallDone"); });
     K.on("poemWall", e => { if (e?.done) bump("poemWallDone"); });
