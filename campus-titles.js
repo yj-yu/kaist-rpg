@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["sharefridge", "u", ["나눔 냉장고 당번", "Share Fridge Rota"], ["송촌 나눔 냉장고를 텅 빈 날부터 쪽지 공책이 두꺼워질 때까지 함께 굴리기", "Help run the Songchon share fridge from its empty first days to a notebook thick with notes"], "shareFridgeDone", 1],
     ["meterquilt", "u", ["계량기 이불 도우미", "Meter Blanket Helper"], ["선화동 골목 열두 집 계량기를 한 겨울 내내 얼지 않게 지키기", "Keep all twelve meters in a Seonhwa alley from freezing for a whole winter"], "meterQuiltDone", 1],
     ["stewbattle", "u", ["찌개 대결 도우미", "Stew Battle Helper"], ["가양동 경로당 팀과 원룸 청년 팀의 찌개 대결을 도와 한 솥으로 끝내기", "Help the Gayang seniors and studio-apartment youth through their stew battle and end it in one pot"], "stewBattleDone", 1],
     ["swinggift", "u", ["그네 탐정단 조수", "Swing Detective Assistant"], ["관저동 놀이터 그네 위 나무 선물의 주인을 아이들과 찾아내고 고마움을 갚기", "Track down who leaves wooden gifts on a Gwanjeo playground swing with the kids, and return the kindness"], "swingGiftDone", 1],
@@ -916,6 +917,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("shareFridge", e => { if (e?.done) bump("shareFridgeDone"); });
     K.on("meterQuilt", e => { if (e?.done) bump("meterQuiltDone"); });
     K.on("stewBattle", e => { if (e?.done) bump("stewBattleDone"); });
     K.on("swingGift", e => { if (e?.done) bump("swingGiftDone"); });
