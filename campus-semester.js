@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    scamtext: { ev: "scamText", ok: e => e?.done, pts: 3, ic: "🎣", n: ["송촌 수상한 문자 상담소", "The Songchon Suspicious Text Clinic"] },
     longrope: { ev: "longRope", ok: e => e?.done, pts: 3, ic: "🤾", n: ["5학년 2반 긴 줄넘기", "Class 5-2 long rope"] },
     puppywalk: { ev: "puppyWalk", ok: e => e?.done, pts: 3, ic: "🐕‍🦺", n: ["예비 안내견 자두의 한 해", "A year with Jadu, guide dog in training"] },
     hearingaid: { ev: "hearingAid", ok: e => e?.done, pts: 3, ic: "🦻", n: ["덕순 할머니의 보청기", "Grandma Deoksun's hearing aids"] },
