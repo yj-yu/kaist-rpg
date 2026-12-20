@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    wingcount: { ev: "wingCount", ok: e => e?.done, pts: 3, ic: "🦋", n: ["신성동 나비 세기", "The Sinseong butterfly count"] },
     oldworkbook: { ev: "oldWorkbook", ok: e => e?.done, pts: 3, ic: "📘", n: ["참고서 물림 장터", "The workbook hand-me-down market"] },
     jurybox: { ev: "juryBox", ok: e => e?.done, pts: 3, ic: "🧑‍⚖️", n: ["둔산 배심원 통지서", "The Dunsan jury notice"] },
     boardtable: { ev: "boardTable", ok: e => e?.done, pts: 3, ic: "🍱", n: ["궁동 하숙집 저녁상", "The Gung-dong boarding-house dinner"] },
