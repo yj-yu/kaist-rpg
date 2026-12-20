@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["kestrelnest", "u", ["둥지 지킴이", "Nest Keeper"], ["전민동 14층 베란다 황조롱이 가족이 무사히 둥지를 떠나도록 이웃들과 지켜보기", "Watch over the Jeonmin balcony kestrels with the neighbors until the chicks safely fledge"], "kestrelNestDone", 1],
     ["brassband", "u", ["합주단 매니저", "Brass Band Manager"], ["관악부가 없어진 노은 아이들이 동네 금관 합주단으로 다시 불게 돕기", "Help the Noeun kids who lost their school band play again as a neighborhood brass"], "brassBandDone", 1],
     ["skatelot", "u", ["보드장 중재인", "Skate Lot Mediator"], ["유성 광장에서 쫓겨나던 아이들이 상가 주차장 주말 보드장을 얻도록 돕기", "Help the kids chased off the Yuseong plaza win a weekend skate lot in the arcade garage"], "skateLotDone", 1],
     ["grancafe", "u", ["어르신 카페 단골", "Seniors' Café Regular"], ["선화동 어르신 카페에서 그만두려던 일흔셋 바리스타가 수석 바리스타가 되기까지 곁에 있기", "Stand by a seventy-three-year-old barista in Seonhwa-dong until they go from almost quitting to head barista"], "granCafeDone", 1],
@@ -896,6 +897,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("kestrelNest", e => { if (e?.done) bump("kestrelNestDone"); });
     K.on("brassBand", e => { if (e?.done) bump("brassBandDone"); });
     K.on("skateLot", e => { if (e?.done) bump("skateLotDone"); });
     K.on("granCafe", e => { if (e?.done) bump("granCafeDone"); });
