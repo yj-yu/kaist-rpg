@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    solotrain: { ev: "soloTrain", ok: e => e?.done, pts: 3, ic: "🚄", n: ["열세 살의 첫 기차", "First Train at Thirteen"] },
     aedmap: { ev: "aedMap", ok: e => e?.done, pts: 3, ic: "🫀", n: ["육 분의 지도", "The Six-Minute Map"] },
     twighut: { ev: "twigHut", ok: e => e?.done, pts: 3, ic: "🪹", n: ["숲 유치원 나뭇가지 집", "The Forest Kindergarten Twig House"] },
     firstcontract: { ev: "firstContract", ok: e => e?.done, pts: 3, ic: "🍡", n: ["열일곱의 첫 계약서", "A First Contract at Seventeen"] },
