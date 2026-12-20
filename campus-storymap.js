@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["kidpaper", "🖍️", ["우리 동네 어린이 신문", "Our neighborhood kids' paper"], "gwanpyeong-jeonmin", null, () => (K.kidPaper?.state?.step || 0) > 0, () => K.kidPaper?.open?.()],
       ["cottonquilt", "☁️", ["할머니 솜이불", "Grandma's cotton quilt"], "station-market", null, () => (K.cottonQuilt?.state?.step || 0) > 0, () => K.cottonQuilt?.open?.()],
       ["touchbook", "🐰", ["손으로 읽는 그림책", "The picture book you read by touch"], "junggu-south", null, () => (K.touchBook?.state?.step || 0) > 0, () => K.touchBook?.open?.()],
       ["bansang", "🔉", ["쿵쿵 소리의 범인", "The culprit behind the thumping"], "dunsan-tanbang", null, () => (K.bansang?.state?.step || 0) > 0, () => K.bansang?.open?.()],
