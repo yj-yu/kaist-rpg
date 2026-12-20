@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["villagecast", "u", ["단지 방송 원고지기", "Complex Broadcast Scriptwriter"], ["도안 아파트 방송을 주민 방송 날까지 함께 바꾸기", "Help remake the Doan complex broadcast through its first resident night"], "villageCastDone", 1],
     ["citybee", "u", ["공단 꿀벌 길잡이", "Tech Valley Bee Guide"], ["관평 공장 옥상 꿀벌 이야기를 첫 꿀까지 함께하기", "See the Gwanpyeong rooftop bees through to the first honey"], "cityBeeDone", 1],
     ["harmonica", "u", ["숲속 음악회 박자지기", "Forest Concert Timekeeper"], ["보문산 하모니카 동호회 숲속 음악회를 끝까지 함께하기", "See the Bomunsan harmonica club through its forest concert"], "harmonicaDone", 1],
     ["rooftopfilm", "u", ["옥상 영사기사", "Rooftop Projectionist"], ["송촌동 옥상 영화의 밤을 끝까지 함께 열기", "Put on the Songchon rooftop movie night from start to finish"], "rooftopFilmDone", 1],
@@ -857,6 +858,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("villageCast", e => { if (e?.done) bump("villageCastDone"); });
     K.on("cityBee", e => { if (e?.done) bump("cityBeeDone"); });
     K.on("harmonica", e => { if (e?.done) bump("harmonicaDone"); });
     K.on("rooftopFilm", e => { if (e?.done) bump("rooftopFilmDone"); });
