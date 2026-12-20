@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["lastclass", "u", ["마지막 종지기", "Last Bell Ringer"], ["문 닫는 가양동 언덕 학교의 61년치 졸업생을 마지막 날 한 운동장에 모으기", "Gather sixty-one years of graduates onto one playground on the closing day of Gayang-dong's hilltop school"], "lastClassDone", 1],
     ["jangdok", "u", ["장독대 지킴이", "Jar Stand Keeper"], ["노은 옛 마을 장독 열두 개를 이웃이 함께 돌보는 공동 장독대로 옮기기", "Move twelve jars from old Noeun village to a shared jar stand the neighbors tend together"], "jangDokDone", 1],
     ["cricketfield", "u", ["둔치 크리켓 해설가", "Riverside Cricket Commentator"], ["관평 공단 크리켓 팀에게 일요일 구장을 찾아 동네 야구 동호회와 함께 첫 경기 열기", "Find a Sunday field for the Gwanpyeong factory cricket team and play a first match with the local baseball club"], "cricketFieldDone", 1],
     ["tugrope", "u", ["골목 줄꾼", "Alley Rope Puller"], ["은행동 갈라진 두 골목을 대보름 줄다리기로 한 줄에 세우기", "Get Eunhaeng-dong's two feuding alleys onto one rope for the full moon tug-of-war"], "tugRopeDone", 1],
@@ -877,6 +878,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("lastClass", e => { if (e?.done) bump("lastClassDone"); });
     K.on("jangDok", e => { if (e?.done) bump("jangDokDone"); });
     K.on("cricketField", e => { if (e?.done) bump("cricketFieldDone"); });
     K.on("tugRope", e => { if (e?.done) bump("tugRopeDone"); });
