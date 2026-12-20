@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["umbrellabin", "u", ["우산 돌려보내는 사람", "Umbrella Homing Expert"], ["노은역 나눔 우산이 돌아오는 길을 끝까지 만들기", "Build the way home for the Noeun share umbrellas"], "umbrellaBinDone", 1],
     ["dictation", "u", ["숨은 받침 선생님", "Hidden Letter Teacher"], ["도룡동 니나의 첫 받아쓰기를 끝까지 함께하기", "See Nina through her first dictation test in Doryong"], "dictationDone", 1],
     ["nightexam", "u", ["새벽 과외 선생", "Dawn Tutor"], ["터미널 편의점 준서의 검정고시를 끝까지 함께하기", "See Junseo through the equivalency exam at the terminal store"], "nightExamDone", 1],
     ["firstswim", "u", ["물 친구", "Water Buddy"], ["도안 체육센터 임 할머니의 첫 25미터를 끝까지 함께하기", "See Grandma Im through her first twenty-five meters at Doan"], "firstSwimDone", 1],
@@ -850,6 +851,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("umbrellaBin", e => { if (e?.done) bump("umbrellaBinDone"); });
     K.on("dictation", e => { if (e?.done) bump("dictationDone"); });
     K.on("nightExam", e => { if (e?.done) bump("nightExamDone"); });
     K.on("firstSwim", e => { if (e?.done) bump("firstSwimDone"); });
