@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["darkhour", "🌌", ["별 보는 한 시간", "The stargazing hour"], "doryong-sinseong", null, () => (K.darkHour?.state?.step || 0) > 0, () => K.darkHour?.open?.()],
       ["grannote", "🫶", ["할머니의 알림장", "Grandma's school notices"], "doan-gwanjeo", null, () => (K.granNote?.state?.step || 0) > 0, () => K.granNote?.open?.()],
       ["lakevillage", "💧", ["물 밑의 마을 지도", "Map of the village under the lake"], "daedeok-songchon", null, () => (K.lakeVillage?.state?.step || 0) > 0, () => K.lakeVillage?.open?.()],
       ["firstroom", "🥄", ["열여덟의 첫 방", "First room at eighteen"], "wolpyeong-galma", null, () => (K.firstRoom?.state?.step || 0) > 0, () => K.firstRoom?.open?.()],
