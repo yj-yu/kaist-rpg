@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    bansang: { ev: "bansang", ok: e => e?.done, pts: 3, ic: "🔉", n: ["쿵쿵 소리의 범인", "The culprit behind the thumping"] },
     bojagi: { ev: "bojagi", ok: e => e?.done, pts: 3, ic: "🪡", n: ["장날 보자기", "Market-day bojagi"] },
     sharebike: { ev: "shareBike", ok: e => e?.done, pts: 3, ic: "🚵", n: ["나눔 자전거", "The shared bikes"] },
     poomsae: { ev: "poomsae", ok: e => e?.done, pts: 3, ic: "🥋", n: ["하람이의 첫 품새", "Haram's first form"] },
