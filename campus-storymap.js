@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["streetmag", "📕", ["동광장 빨간 조끼", "The red vest on the east plaza"], "station-market", null, () => (K.streetMag?.state?.step || 0) > 0, () => K.streetMag?.open?.()],
       ["wingcount", "🦋", ["신성동 나비 세기", "The Sinseong butterfly count"], "doryong-sinseong", null, () => (K.wingCount?.state?.step || 0) > 0, () => K.wingCount?.open?.()],
       ["oldworkbook", "📘", ["참고서 물림 장터", "The workbook hand-me-down market"], "wolpyeong-galma", null, () => (K.oldWorkbook?.state?.step || 0) > 0, () => K.oldWorkbook?.open?.()],
       ["jurybox", "🧑‍⚖️", ["둔산 배심원 통지서", "The Dunsan jury notice"], "dunsan-tanbang", null, () => (K.juryBox?.state?.step || 0) > 0, () => K.juryBox?.open?.()],
