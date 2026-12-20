@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["guardrest", "u", ["휴게실 지킴이", "Rest Room Keeper"], ["월평동 아파트 경비원이 계단 밑이 아닌 진짜 휴게실에서 쉬도록 주민들과 바꾸기", "Work with residents so a Wolpyeong apartment guard can rest in a real rest room, not under the stairs"], "guardRestDone", 1],
     ["berryfarm", "u", ["같이 농장 단골", "Together Farm Regular"], ["보문산 아래 발달장애 청년들의 블루베리 농장이 풍년을 팔 길을 찾도록 돕기", "Help a Bomunsan blueberry farm run with young adults with developmental disabilities sell its bumper crop"], "berryFarmDone", 1],
     ["plazasax", "u", ["광장 시간표지기", "Plaza Scheduler"], ["대전역 서광장 색소폰과 기타 버스커가 상인, 역무원과 시간을 나누고 같이 무대에 서도록 돕기", "Help the sax player and guitar busker on Daejeon Station plaza share time with shops and staff, and play together"], "plazaSaxDone", 1],
     ["uniformswap", "u", ["옷장지기", "Closet Keeper"], ["탄방동 중학교 졸업생 교복을 모아 누구나 치수를 바꿔 입는 옷장 열기", "Collect graduates' uniforms and open a closet in Tanbang where any kid can swap sizes"], "uniformSwapDone", 1],
@@ -910,6 +911,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("guardRest", e => { if (e?.done) bump("guardRestDone"); });
     K.on("berryFarm", e => { if (e?.done) bump("berryFarmDone"); });
     K.on("plazaSax", e => { if (e?.done) bump("plazaSaxDone"); });
     K.on("uniformSwap", e => { if (e?.done) bump("uniformSwapDone"); });

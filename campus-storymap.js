@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["guardrest", "📺", ["계단 밑 의자 하나", "One chair under the stairs"], "wolpyeong-galma", null, () => (K.guardRest?.state?.step || 0) > 0, () => K.guardRest?.open?.()],
       ["berryfarm", "🫐", ["같이 농장의 블루베리", "Blueberries at Together Farm"], "junggu-south", null, () => (K.berryFarm?.state?.step || 0) > 0, () => K.berryFarm?.open?.()],
       ["plazasax", "🎷", ["한 곡만 부는 색소폰", "The one-song saxophone"], "station-market", null, () => (K.plazaSax?.state?.step || 0) > 0, () => K.plazaSax?.open?.()],
       ["uniformswap", "👕", ["소매가 짧아진 교복", "Uniform sleeves too short"], "dunsan-tanbang", null, () => (K.uniformSwap?.state?.step || 0) > 0, () => K.uniformSwap?.open?.()],
