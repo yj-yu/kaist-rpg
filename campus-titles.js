@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["phonebooth", "u", ["부스 책방지기", "Booth Librarian"], ["갈마동 공중전화 부스 책방을 끝까지 함께 열기", "Open the Galma phone booth library from start to finish"], "phoneBoothDone", 1],
     ["terminalpiano", "u", ["대합실 조율 조수", "Waiting Hall Tuning Assistant"], ["복합터미널 대합실 피아노를 끝까지 함께 되살리기", "Bring the terminal waiting hall piano back to life"], "terminalPianoDone", 1],
     ["ginkgo", "u", ["은행 줍기 반장", "Ginkgo Pickup Captain"], ["선화동 은행나무 골목의 가을을 끝까지 함께하기", "See the Seonhwa ginkgo lane through to autumn's end"], "ginkgoDone", 1],
     ["umbrellabin", "u", ["우산 돌려보내는 사람", "Umbrella Homing Expert"], ["노은역 나눔 우산이 돌아오는 길을 끝까지 만들기", "Build the way home for the Noeun share umbrellas"], "umbrellaBinDone", 1],
@@ -853,6 +854,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("phoneBooth", e => { if (e?.done) bump("phoneBoothDone"); });
     K.on("terminalPiano", e => { if (e?.done) bump("terminalPianoDone"); });
     K.on("ginkgo", e => { if (e?.done) bump("ginkgoDone"); });
     K.on("umbrellaBin", e => { if (e?.done) bump("umbrellaBinDone"); });
