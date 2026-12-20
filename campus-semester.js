@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    poomsae: { ev: "poomsae", ok: e => e?.done, pts: 3, ic: "🥋", n: ["하람이의 첫 품새", "Haram's first form"] },
     handtalk: { ev: "handTalk", ok: e => e?.done, pts: 3, ic: "🤟", n: ["손으로 하는 주문", "Ordering by hand"] },
     recordshop: { ev: "recordShop", ok: e => e?.done, pts: 3, ic: "📀", n: ["레코드 가게의 마지막 신청곡", "The record shop's last request"] },
     oldradio: { ev: "oldRadio", ok: e => e?.done, pts: 3, ic: "📻", n: ["박사님의 라디오", "Dr. Jeong's radio"] },

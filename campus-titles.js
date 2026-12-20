@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["poomsae", "u", ["품새 노래 선생님", "Form Song Teacher"], ["송촌 태권도장 하람이의 심사를 끝까지 함께하기", "See Haram through the Songchon belt test"], "poomsaeDone", 1],
     ["handtalk", "u", ["손가락 주문 도우미", "Finger Order Helper"], ["노은 포장마차 이야기를 끝까지 함께하기", "See the Noeun stall story through to the end"], "handTalkDone", 1],
     ["recordshop", "u", ["신청곡 배달부", "Request Courier"], ["은행동 레코드 가게의 마지막 신청곡을 끝까지 함께하기", "See the Eunhaeng-dong record shop's last request night through to the end"], "recordShopDone", 1],
     ["oldradio", "u", ["납땜 제자", "Solder Apprentice"], ["전민동 박사님의 라디오를 끝까지 함께 고치기", "Help Dr. Jeong in Jeonmin-dong fix the radio to the end"], "oldRadioDone", 1],
@@ -840,6 +841,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("poomsae", e => { if (e?.done) bump("poomsaeDone"); });
     K.on("handTalk", e => { if (e?.done) bump("handTalkDone"); });
     K.on("recordShop", e => { if (e?.done) bump("recordShopDone"); });
     K.on("oldRadio", e => { if (e?.done) bump("oldRadioDone"); });
