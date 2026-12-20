@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["plantclinic", "🌵", ["토요일 화분 병원", "The Saturday plant clinic"], "doryong-sinseong", null, () => (K.plantClinic?.state?.step || 0) > 0, () => K.plantClinic?.open?.()],
       ["nightroute", "🚏", ["밤 열 시 반 정류장", "The 10:30 p.m. bus stop"], "gwanpyeong-jeonmin", null, () => (K.nightRoute?.state?.step || 0) > 0, () => K.nightRoute?.open?.()],
       ["guardrest", "📺", ["계단 밑 의자 하나", "One chair under the stairs"], "wolpyeong-galma", null, () => (K.guardRest?.state?.step || 0) > 0, () => K.guardRest?.open?.()],
       ["berryfarm", "🫐", ["같이 농장의 블루베리", "Blueberries at Together Farm"], "junggu-south", null, () => (K.berryFarm?.state?.step || 0) > 0, () => K.berryFarm?.open?.()],
