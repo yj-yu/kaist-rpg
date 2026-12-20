@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["pricetag", "u", ["칠판 가격표 서기", "Chalkboard Scribe"], ["중앙시장 과일 가게의 칠판 가격표를 장날까지 함께 달기", "Help put chalkboard prices on a Jungang Market fruit stall through market day"], "priceTagDone", 1],
     ["openfactory", "u", ["열린 공장 길잡이", "Open Factory Guide"], ["관평 나사 공장의 첫 열린 공장의 날을 함께 열기", "Help open the Gwanpyeong screw factory to kids for the first time"], "openFactoryDone", 1],
     ["braillepath", "u", ["노란 길 지킴이", "Yellow Line Keeper"], ["탄방 점자블록 길을 같이 걷는 날까지 함께 되찾기", "Help clear Tanbang's tactile paving through walk-together day"], "braillePathDone", 1],
     ["whybox", "u", ["왜요 답장 조수", "Why? Reply Assistant"], ["도룡 왜요 우체통의 밀린 답장을 질문 잔치까지 함께 쓰기", "Help clear the Why? Mailbox backlog through the question party"], "whyBoxDone", 1],
@@ -860,6 +861,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("priceTag", e => { if (e?.done) bump("priceTagDone"); });
     K.on("openFactory", e => { if (e?.done) bump("openFactoryDone"); });
     K.on("braillePath", e => { if (e?.done) bump("braillePathDone"); });
     K.on("whyBox", e => { if (e?.done) bump("whyBoxDone"); });
