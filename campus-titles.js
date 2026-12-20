@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["owlbus", "u", ["올빼미 노선 개척자", "Owl Route Pioneer"], ["유성 새벽 대리기사 귀갓길에 심야 버스를 정식 노선까지 함께 열기", "Help open a night bus for Yuseong's early-morning drivers, all the way to a permanent route"], "owlBusDone", 1],
     ["jobcard", "u", ["명함 건네는 사람", "Card Bearer"], ["노은 요양원 어르신들의 옛 직업 명함을 교환의 날까지 함께 만들기", "Help the Noeun care home residents make and trade their old job cards"], "jobCardDone", 1],
     ["riderrest", "u", ["쉼터 한 칸", "One-Room Rest Stop"], ["둔산 라이더 쉼터를 여는 날까지 함께하기", "Help open a rider rest stop in Dunsan"], "riderRestDone", 1],
     ["flowergate", "u", ["빈집 꽃밭 지기", "Empty House Gardener"], ["대전역 뒤 빈집 앞 쓰레기 더미를 가을 꽃밭까지 함께 바꾸기", "Help turn the trash pile at an empty house behind Daejeon Station into an autumn garden"], "flowerGateDone", 1],
@@ -873,6 +874,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("owlBus", e => { if (e?.done) bump("owlBusDone"); });
     K.on("jobCard", e => { if (e?.done) bump("jobCardDone"); });
     K.on("riderRest", e => { if (e?.done) bump("riderRestDone"); });
     K.on("flowerGate", e => { if (e?.done) bump("flowerGateDone"); });
