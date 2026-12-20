@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["jurybox", "u", ["쪽지 쓰는 배심원", "Note-Taking Juror"], ["둔산 국민참여재판에서 본 것만 적고 끝까지 들어 평의를 마치기", "At a Dunsan citizen participation trial, write only what you saw and hear everyone out to the end of deliberations"], "juryBoxDone", 1],
     ["boardtable", "u", ["목요일 밥상 당번", "Thursday Table Helper"], ["궁동 하숙집 저녁상을 원룸 사람 열다섯이 둘러앉는 상으로 다시 차리기", "Bring the Gung-dong boarding-house table back to life with fifteen studio-dwellers around it"], "boardTableDone", 1],
     ["playdesign", "u", ["놀이터 그리는 사람", "Playground Sketcher"], ["관평동 놀이터를 아이들 그림, 휠체어 길, 그늘 벤치로 다시 그리기", "Redraw a Gwanpyeong playground with kids' drawings, a wheelchair route, and the shady bench"], "playDesignDone", 1],
     ["seedlib", "u", ["씨앗 서랍 도우미", "Seed Drawer Helper"], ["노은 씨앗 도서관의 갑수 마늘을 서른 집 베란다로 보냈다가 두 배로 돌려받기", "Send Gapsu Garlic from the Noeun seed library to thirty balconies and get it back doubled"], "seedLibDone", 1],
@@ -920,6 +921,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("juryBox", e => { if (e?.done) bump("juryBoxDone"); });
     K.on("boardTable", e => { if (e?.done) bump("boardTableDone"); });
     K.on("playDesign", e => { if (e?.done) bump("playDesignDone"); });
     K.on("seedLib", e => { if (e?.done) bump("seedLibDone"); });
