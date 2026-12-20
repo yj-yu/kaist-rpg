@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["swinggift", "u", ["그네 탐정단 조수", "Swing Detective Assistant"], ["관저동 놀이터 그네 위 나무 선물의 주인을 아이들과 찾아내고 고마움을 갚기", "Track down who leaves wooden gifts on a Gwanjeo playground swing with the kids, and return the kindness"], "swingGiftDone", 1],
     ["plantclinic", "u", ["화분 병원 조수", "Plant Clinic Assistant"], ["도룡동 은퇴 식물 연구원과 동네 화분 병원을 꾸려 할머니의 게발선인장을 살리기", "Help a retired plant researcher run a neighborhood plant clinic in Doryong and save a grandma's Christmas cactus"], "plantClinicDone", 1],
     ["nightroute", "u", ["밤 버스 세는 사람", "Night Bus Counter"], ["관평 공단 야간 조가 밤 열 시 반에도 집에 갈 버스를 얻도록 승객을 세고 시청을 설득하기", "Count riders and win over city hall so the Gwanpyeong night shift still has a bus home at 10:30 p.m."], "nightRouteDone", 1],
     ["guardrest", "u", ["휴게실 지킴이", "Rest Room Keeper"], ["월평동 아파트 경비원이 계단 밑이 아닌 진짜 휴게실에서 쉬도록 주민들과 바꾸기", "Work with residents so a Wolpyeong apartment guard can rest in a real rest room, not under the stairs"], "guardRestDone", 1],
@@ -913,6 +914,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("swingGift", e => { if (e?.done) bump("swingGiftDone"); });
     K.on("plantClinic", e => { if (e?.done) bump("plantClinicDone"); });
     K.on("nightRoute", e => { if (e?.done) bump("nightRouteDone"); });
     K.on("guardRest", e => { if (e?.done) bump("guardRestDone"); });
