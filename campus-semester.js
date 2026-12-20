@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    lakeduck: { ev: "lakeDuck", ok: e => e?.done, pts: 3, ic: "🦆", n: ["호수에 남겨진 흰 오리", "The white ducks left at the lake"] },
     morningcart: { ev: "morningCart", ok: e => e?.done, pts: 3, ic: "🥪", n: ["아침 여덟 시 수레", "The eight a.m. cart"] },
     woodboat: { ev: "woodBoat", ok: e => e?.done, pts: 3, ic: "⛵", n: ["갈마호 진수식", "Launching the Galma"] },
     deerpath: { ev: "deerPath", ok: e => e?.done, pts: 3, ic: "🦌", n: ["고라니가 건너는 길", "Where the deer cross"] },
