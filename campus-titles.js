@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["puppywalk", "u", ["퍼피워커 도우미", "Puppy Raiser's Helper"], ["예비 안내견 자두가 원도심 길을 익혀 하경의 파트너로 졸업하기까지 돕기", "Help guide dog in training Jadu learn the downtown streets and graduate as Hagyeong's partner"], "puppyWalkDone", 1],
     ["hearingaid", "u", ["얼굴 보고 말하는 사람", "Face-to-Face Talker"], ["덕순 할머니가 보청기로 소리를 되찾아 손주 결혼식 축사를 하기까지 곁에 있기", "Stay by Grandma Deoksun's side as hearing aids bring sound back, all the way to the wedding toast"], "hearingAidDone", 1],
     ["steppingstone", "u", ["징검다리 놓는 사람", "Stepping Stone Setter"], ["유성천 징검다리 빈 돌 셋을 아이 보폭에 맞춰 다시 놓기", "Relay the three missing Yuseong Stream stepping stones at a child's stride"], "steppingStoneDone", 1],
     ["liftpause", "u", ["계단 정거장지기", "Stair Station Keeper"], ["관저동 아파트 한 라인을 승강기 없는 삼 주 동안 계단으로 함께 버티기", "Help an apartment line in Gwanjeo-dong get through three weeks without an elevator, together on the stairs"], "liftPauseDone", 1],
@@ -928,6 +929,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("puppyWalk", e => { if (e?.done) bump("puppyWalkDone"); });
     K.on("hearingAid", e => { if (e?.done) bump("hearingAidDone"); });
     K.on("steppingStone", e => { if (e?.done) bump("steppingStoneDone"); });
     K.on("liftPause", e => { if (e?.done) bump("liftPauseDone"); });
