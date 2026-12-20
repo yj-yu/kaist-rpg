@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["tugrope", "🥁", ["대보름 줄다리기", "The full moon tug-of-war"], "daeheung-eunhaeng-seonhwa", null, () => (K.tugRope?.state?.step || 0) > 0, () => K.tugRope?.open?.()],
       ["owlbus", "🦉", ["올빼미 버스", "The owl bus"], "yuseong-center", null, () => (K.owlBus?.state?.step || 0) > 0, () => K.owlBus?.open?.()],
       ["jobcard", "📇", ["다시 찍는 명함", "Business cards, again"], "noeun", null, () => (K.jobCard?.state?.step || 0) > 0, () => K.jobCard?.open?.()],
       ["riderrest", "🪖", ["라이더 쉼터", "The rider rest stop"], "dunsan-tanbang", null, () => (K.riderRest?.state?.step || 0) > 0, () => K.riderRest?.open?.()],
