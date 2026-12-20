@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["meterquilt", "🛌", ["선화동 계량기 이불", "The Seonhwa meter blankets"], "daeheung-eunhaeng-seonhwa", null, () => (K.meterQuilt?.state?.step || 0) > 0, () => K.meterQuilt?.open?.()],
       ["stewbattle", "🥘", ["가양동 찌개 대결", "The Gayang stew battle"], "yongjeon-gayang", null, () => (K.stewBattle?.state?.step || 0) > 0, () => K.stewBattle?.open?.()],
       ["swinggift", "🕵️", ["그네 위의 나무 새", "The wooden bird on the swing"], "doan-gwanjeo", null, () => (K.swingGift?.state?.step || 0) > 0, () => K.swingGift?.open?.()],
       ["plantclinic", "🌵", ["토요일 화분 병원", "The Saturday plant clinic"], "doryong-sinseong", null, () => (K.plantClinic?.state?.step || 0) > 0, () => K.plantClinic?.open?.()],
