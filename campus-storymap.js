@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["wheelhoop", "🦽", ["다섯 번째 바퀴", "The fifth wheel"], "junggu-south", null, () => (K.wheelHoop?.state?.step || 0) > 0, () => K.wheelHoop?.open?.()],
       ["dawnline", "🍵", ["새벽 다섯 시의 줄", "The five a.m. line"], "station-market", null, () => (K.dawnLine?.state?.step || 0) > 0, () => K.dawnLine?.open?.()],
       ["parkpuzzle", "🧩", ["공원 정자의 천 조각", "A thousand pieces in the park"], "dunsan-tanbang", null, () => (K.parkPuzzle?.state?.step || 0) > 0, () => K.parkPuzzle?.open?.()],
       ["kestrelnest", "🪺", ["14층 베란다의 황조롱이", "The kestrels on the fourteenth floor"], "gwanpyeong-jeonmin", null, () => (K.kestrelNest?.state?.step || 0) > 0, () => K.kestrelNest?.open?.()],

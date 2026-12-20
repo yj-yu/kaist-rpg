@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    wheelhoop: { ev: "wheelHoop", ok: e => e?.done, pts: 3, ic: "🦽", n: ["다섯 번째 바퀴", "The fifth wheel"] },
     dawnline: { ev: "dawnLine", ok: e => e?.done, pts: 3, ic: "🍵", n: ["새벽 다섯 시의 줄", "The five a.m. line"] },
     parkpuzzle: { ev: "parkPuzzle", ok: e => e?.done, pts: 3, ic: "🧩", n: ["공원 정자의 천 조각", "A thousand pieces in the park"] },
     kestrelnest: { ev: "kestrelNest", ok: e => e?.done, pts: 3, ic: "🪺", n: ["14층 베란다의 황조롱이", "The kestrels on the fourteenth floor"] },

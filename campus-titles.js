@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["wheelhoop", "u", ["다섯 번째 바퀴", "The Fifth Wheel"], ["넷뿐이던 중구 휠체어 농구팀이 다섯을 채워 첫 통합 경기에 나가도록 돕기", "Help a four-player Jung-gu wheelchair basketball team find a fifth and play its first integrated game"], "wheelHoopDone", 1],
     ["dawnline", "u", ["새벽 쉼터지기", "Dawn Shelter Keeper"], ["대전역 새벽 인력사무소 앞 사람들이 쉼터와 따뜻한 차를 얻도록 돕기", "Help the people waiting at the Daejeon Station day-labor office get a shelter and a warm cup"], "dawnLineDone", 1],
     ["parkpuzzle", "u", ["정자 퍼즐 모임", "Pavilion Puzzler"], ["둔산 공원 정자 천 조각 퍼즐을 동네 사람들과 두 주 만에 완성하기", "Finish the thousand-piece puzzle at the Dunsan park pavilion with the neighbors in two weeks"], "parkPuzzleDone", 1],
     ["kestrelnest", "u", ["둥지 지킴이", "Nest Keeper"], ["전민동 14층 베란다 황조롱이 가족이 무사히 둥지를 떠나도록 이웃들과 지켜보기", "Watch over the Jeonmin balcony kestrels with the neighbors until the chicks safely fledge"], "kestrelNestDone", 1],
@@ -899,6 +900,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("wheelHoop", e => { if (e?.done) bump("wheelHoopDone"); });
     K.on("dawnLine", e => { if (e?.done) bump("dawnLineDone"); });
     K.on("parkPuzzle", e => { if (e?.done) bump("parkPuzzleDone"); });
     K.on("kestrelNest", e => { if (e?.done) bump("kestrelNestDone"); });
