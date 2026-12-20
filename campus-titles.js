@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["banhmi", "u", ["첫 가게 단골", "First Shop Regular"], ["가양 시장에 반미 가게를 여는 란 사장님을 도와 이웃 가게들과 함께 자리 잡게 하기", "Help Lan open a banh mi shop in the Gayang market and settle in alongside the neighboring stalls"], "banhMiDone", 1],
     ["alleychair", "u", ["골목 의자 지기", "Alley Chair Keeper"], ["유성 시장 오르막 골목에 버려진 의자를 고쳐 쉬어 가는 자리 서른 곳 만들기", "Fix up discarded chairs and make thirty resting spots along the uphill alley to the Yuseong market"], "alleyChairDone", 1],
     ["nightcare", "u", ["밤 돌봄방 이웃", "Evening Care Neighbor"], ["관평 교대 근무 부모의 아이들을 위한 경로당 저녁 돌봄방 열기", "Open an evening care room in the Gwanpyeong seniors' room for the kids of shift-working parents"], "nightCareDone", 1],
     ["liftboard", "u", ["질문판 지기", "Question Board Keeper"], ["노은 아파트 엘리베이터 포스트잇 하나로 한 라인 서른 집이 서로 인사하게 만들기", "Turn one sticky note in a Noeun elevator into thirty households who say hello"], "liftBoardDone", 1],
@@ -889,6 +890,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("banhMi", e => { if (e?.done) bump("banhMiDone"); });
     K.on("alleyChair", e => { if (e?.done) bump("alleyChairDone"); });
     K.on("nightCare", e => { if (e?.done) bump("nightCareDone"); });
     K.on("liftBoard", e => { if (e?.done) bump("liftBoardDone"); });
