@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["sharebike", "🚵", ["나눔 자전거", "The shared bikes"], "wolpyeong-galma", null, () => (K.shareBike?.state?.step || 0) > 0, () => K.shareBike?.open?.()],
       ["poomsae", "🥋", ["하람이의 첫 품새", "Haram's first form"], "daedeok-songchon", null, () => (K.poomsae?.state?.step || 0) > 0, () => K.poomsae?.open?.()],
       ["handtalk", "🤟", ["손으로 하는 주문", "Ordering by hand"], "noeun", null, () => (K.handTalk?.state?.step || 0) > 0, () => K.handTalk?.open?.()],
       ["recordshop", "📀", ["레코드 가게의 마지막 신청곡", "The record shop's last request"], "daeheung-eunhaeng-seonhwa", null, () => (K.recordShop?.state?.step || 0) > 0, () => K.recordShop?.open?.()],
