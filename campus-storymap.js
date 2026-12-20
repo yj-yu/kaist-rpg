@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["pepperroof", "🌶️", ["옥상 고추밭", "The rooftop pepper patch"], "daedeok-songchon", null, () => (K.pepperRoof?.state?.step || 0) > 0, () => K.pepperRoof?.open?.()],
       ["cherrymove", "🌸", ["벚나무 이사", "Moving the cherry trees"], "wolpyeong-galma", null, () => (K.cherryMove?.state?.step || 0) > 0, () => K.cherryMove?.open?.()],
       ["banhmi", "🥖", ["란 사장님의 첫 가게", "Lan's first shop"], "yongjeon-gayang", null, () => (K.banhMi?.state?.step || 0) > 0, () => K.banhMi?.open?.()],
       ["alleychair", "🛋️", ["골목 의자 서른 개", "Thirty chairs in the alley"], "yuseong-center", null, () => (K.alleyChair?.state?.step || 0) > 0, () => K.alleyChair?.open?.()],
