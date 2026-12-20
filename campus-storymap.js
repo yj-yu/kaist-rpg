@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["firstroom", "🥄", ["열여덟의 첫 방", "First room at eighteen"], "wolpyeong-galma", null, () => (K.firstRoom?.state?.step || 0) > 0, () => K.firstRoom?.open?.()],
       ["lifephoto", "🧓", ["인생 사진 찍는 날", "Best Photo of Your Life Day"], "yuseong-center", null, () => (K.lifePhoto?.state?.step || 0) > 0, () => K.lifePhoto?.open?.()],
       ["lastclass", "🧑‍🏫", ["마지막 운동회", "The last sports day"], "yongjeon-gayang", null, () => (K.lastClass?.state?.step || 0) > 0, () => K.lastClass?.open?.()],
       ["jangdok", "🧂", ["열두 장독", "Twelve jars"], "noeun", null, () => (K.jangDok?.state?.step || 0) > 0, () => K.jangDok?.open?.()],

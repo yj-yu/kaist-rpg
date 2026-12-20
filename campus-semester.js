@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    firstroom: { ev: "firstRoom", ok: e => e?.done, pts: 3, ic: "🥄", n: ["열여덟의 첫 방", "First room at eighteen"] },
     lifephoto: { ev: "lifePhoto", ok: e => e?.done, pts: 3, ic: "🧓", n: ["인생 사진 찍는 날", "Best Photo of Your Life Day"] },
     lastclass: { ev: "lastClass", ok: e => e?.done, pts: 3, ic: "🧑‍🏫", n: ["마지막 운동회", "The last sports day"] },
     jangdok: { ev: "jangDok", ok: e => e?.done, pts: 3, ic: "🧂", n: ["열두 장독", "Twelve jars"] },
