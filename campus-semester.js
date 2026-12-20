@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    cottonquilt: { ev: "cottonQuilt", ok: e => e?.done, pts: 3, ic: "☁️", n: ["할머니 솜이불", "Grandma's cotton quilt"] },
     touchbook: { ev: "touchBook", ok: e => e?.done, pts: 3, ic: "🐰", n: ["손으로 읽는 그림책", "The picture book you read by touch"] },
     bansang: { ev: "bansang", ok: e => e?.done, pts: 3, ic: "🔉", n: ["쿵쿵 소리의 범인", "The culprit behind the thumping"] },
     bojagi: { ev: "bojagi", ok: e => e?.done, pts: 3, ic: "🪡", n: ["장날 보자기", "Market-day bojagi"] },
