@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["seedlib", "🧄", ["노은 씨앗 도서관", "The Noeun seed library"], "noeun", null, () => (K.seedLib?.state?.step || 0) > 0, () => K.seedLib?.open?.()],
       ["sharefridge", "🥚", ["송촌 나눔 냉장고", "The Songchon share fridge"], "daedeok-songchon", null, () => (K.shareFridge?.state?.step || 0) > 0, () => K.shareFridge?.open?.()],
       ["meterquilt", "🛌", ["선화동 계량기 이불", "The Seonhwa meter blankets"], "daeheung-eunhaeng-seonhwa", null, () => (K.meterQuilt?.state?.step || 0) > 0, () => K.meterQuilt?.open?.()],
       ["stewbattle", "🥘", ["가양동 찌개 대결", "The Gayang stew battle"], "yongjeon-gayang", null, () => (K.stewBattle?.state?.step || 0) > 0, () => K.stewBattle?.open?.()],
