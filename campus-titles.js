@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["sockseat", "u", ["방석 정류장 지기", "Cushion Stop Keeper"], ["관저 경로당 양말목 뜨개 모임과 정류장 열네 곳 의자에 방석 깔기", "Cover the benches at fourteen Gwanjeo bus stops with cushions from the seniors' sock-loop circle"], "sockSeatDone", 1],
     ["pepperroof", "u", ["옥상 고추 지킴이", "Rooftop Pepper Keeper"], ["송촌 아파트 옥상에 공동 건조대를 열어 할머니들의 고추를 말리고 고춧가루 나누기", "Open a shared rooftop drying space in a Songchon apartment so the grandmas can sun-dry peppers and share the powder"], "pepperRoofDone", 1],
     ["cherrymove", "u", ["벚나무 이삿짐꾼", "Cherry Tree Mover"], ["갈마동 재건축 단지의 사십 년 된 벚나무를 동네 공원으로 옮겨 다음 봄 꽃 피우기", "Move forty-year-old cherry trees from a Galma-dong redevelopment site to a local park and see them bloom the next spring"], "cherryMoveDone", 1],
     ["banhmi", "u", ["첫 가게 단골", "First Shop Regular"], ["가양 시장에 반미 가게를 여는 란 사장님을 도와 이웃 가게들과 함께 자리 잡게 하기", "Help Lan open a banh mi shop in the Gayang market and settle in alongside the neighboring stalls"], "banhMiDone", 1],
@@ -892,6 +893,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("sockSeat", e => { if (e?.done) bump("sockSeatDone"); });
     K.on("pepperRoof", e => { if (e?.done) bump("pepperRoofDone"); });
     K.on("cherryMove", e => { if (e?.done) bump("cherryMoveDone"); });
     K.on("banhMi", e => { if (e?.done) bump("banhMiDone"); });
