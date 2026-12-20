@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["poemwall", "✒️", ["늦게 배운 글씨", "Letters learned late"], "dunsan-tanbang", null, () => (K.poemWall?.state?.step || 0) > 0, () => K.poemWall?.open?.()],
       ["sidegate", "🎒", ["담장 쪽문", "The side gate"], "doan-gwanjeo", null, () => (K.sideGate?.state?.step || 0) > 0, () => K.sideGate?.open?.()],
       ["newstop", "🌳", ["정류장 새 이름", "A new name for the stop"], "daedeok-songchon", null, () => (K.newStop?.state?.step || 0) > 0, () => K.newStop?.open?.()],
       ["scrollgift", "㊗️", ["한 글자씩 족자", "One character each"], "wolpyeong-galma", null, () => (K.scrollGift?.state?.step || 0) > 0, () => K.scrollGift?.open?.()],
