@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["brassband", "🎺", ["동네 금관 합주단", "The neighborhood brass"], "noeun", null, () => (K.brassBand?.state?.step || 0) > 0, () => K.brassBand?.open?.()],
       ["skatelot", "🛹", ["주말 보드장", "The weekend skate lot"], "yuseong-center", null, () => (K.skateLot?.state?.step || 0) > 0, () => K.skateLot?.open?.()],
       ["grancafe", "👵", ["일흔셋 바리스타", "The seventy-three-year-old barista"], "daeheung-eunhaeng-seonhwa", null, () => (K.granCafe?.state?.step || 0) > 0, () => K.granCafe?.open?.()],
       ["sockseat", "🧦", ["정류장 양말목 방석", "Sock-loop cushions for the bus stops"], "doan-gwanjeo", null, () => (K.sockSeat?.state?.step || 0) > 0, () => K.sockSeat?.open?.()],
