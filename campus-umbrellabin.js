@@ -73,7 +73,7 @@
       K.emit("umbrellaBin", { step, good, done, warm: S.warm });
       return { good, warm: S.warm, react: c[2], done, gift, fr };
     }
-    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🌂", color: "#2563eb", t: L("돌아오는 우산", "The umbrellas that come back"), m: L(`${S.step + 1}/${N}장, 노은`, `Chapter ${S.step + 1}/${N}, Noeun`), go: () => open() } : null);
+    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🌂", color: "#60a5fa", t: L("돌아오는 우산", "The umbrellas that come back"), m: L(`${S.step + 1}/${N}장, 노은`, `Chapter ${S.step + 1}/${N}, Noeun`), go: () => open() } : null);
 
     let dialog = null;
     function frame(parts) {

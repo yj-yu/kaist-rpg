@@ -73,7 +73,7 @@
       K.emit("bansang", { step, good, done, warm: S.warm });
       return { good, warm: S.warm, react: c[2], done, gift, fr };
     }
-    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🔉", color: "#0369a1", t: L("쿵쿵 소리의 범인", "The culprit behind the thumping"), m: L(`${S.step + 1}/${N}장, 탄방`, `Chapter ${S.step + 1}/${N}, Tanbang`), go: () => open() } : null);
+    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🔉", color: "#38bdf8", t: L("쿵쿵 소리의 범인", "The culprit behind the thumping"), m: L(`${S.step + 1}/${N}장, 탄방`, `Chapter ${S.step + 1}/${N}, Tanbang`), go: () => open() } : null);
 
     let dialog = null;
     function frame(parts) {

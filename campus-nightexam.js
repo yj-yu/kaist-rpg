@@ -73,7 +73,7 @@
       K.emit("nightExam", { step, good, done, warm: S.warm });
       return { good, warm: S.warm, react: c[2], done, gift, fr };
     }
-    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🧾", color: "#4338ca", t: L("새벽 두 시의 수학", "Math at 2 a.m."), m: L(`${S.step + 1}/${N}장, 용전`, `Chapter ${S.step + 1}/${N}, Yongjeon`), go: () => open() } : null);
+    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🧾", color: "#818cf8", t: L("새벽 두 시의 수학", "Math at 2 a.m."), m: L(`${S.step + 1}/${N}장, 용전`, `Chapter ${S.step + 1}/${N}, Yongjeon`), go: () => open() } : null);
 
     let dialog = null;
     function frame(parts) {

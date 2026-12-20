@@ -73,7 +73,7 @@
       K.emit("touchBook", { step, good, done, warm: S.warm });
       return { good, warm: S.warm, react: c[2], done, gift, fr };
     }
-    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🐰", color: "#7e22ce", t: L("손으로 읽는 그림책", "The picture book you read by touch"), m: L(`${S.step + 1}/${N}장, 중구 남쪽`, `Chapter ${S.step + 1}/${N}, South Jung-gu`), go: () => open() } : null);
+    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🐰", color: "#c084fc", t: L("손으로 읽는 그림책", "The picture book you read by touch"), m: L(`${S.step + 1}/${N}장, 중구 남쪽`, `Chapter ${S.step + 1}/${N}, South Jung-gu`), go: () => open() } : null);
 
     let dialog = null;
     function frame(parts) {

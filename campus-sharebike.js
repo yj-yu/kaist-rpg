@@ -73,7 +73,7 @@
       K.emit("shareBike", { step, good, done, warm: S.warm });
       return { good, warm: S.warm, react: c[2], done, gift, fr };
     }
-    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🚵", color: "#0f766e", t: L("나눔 자전거", "The shared bikes"), m: L(`${S.step + 1}/${N}장, 갈마`, `Chapter ${S.step + 1}/${N}, Galma`), go: () => open() } : null);
+    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🚵", color: "#2dd4bf", t: L("나눔 자전거", "The shared bikes"), m: L(`${S.step + 1}/${N}장, 갈마`, `Chapter ${S.step + 1}/${N}, Galma`), go: () => open() } : null);
 
     let dialog = null;
     function frame(parts) {

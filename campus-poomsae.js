@@ -73,7 +73,7 @@
       K.emit("poomsae", { step, good, done, warm: S.warm });
       return { good, warm: S.warm, react: c[2], done, gift, fr };
     }
-    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🥋", color: "#1d4ed8", t: L("하람이의 첫 품새", "Haram's first form"), m: L(`${S.step + 1}/${N}장, 송촌`, `Chapter ${S.step + 1}/${N}, Songchon`), go: () => open() } : null);
+    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🥋", color: "#3b82f6", t: L("하람이의 첫 품새", "Haram's first form"), m: L(`${S.step + 1}/${N}장, 송촌`, `Chapter ${S.step + 1}/${N}, Songchon`), go: () => open() } : null);
 
     let dialog = null;
     function frame(parts) {

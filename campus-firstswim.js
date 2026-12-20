@@ -73,7 +73,7 @@
       K.emit("firstSwim", { step, good, done, warm: S.warm });
       return { good, warm: S.warm, react: c[2], done, gift, fr };
     }
-    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🛟", color: "#0891b2", t: L("일흔둘의 첫 수영", "First swim at seventy-two"), m: L(`${S.step + 1}/${N}장, 도안`, `Chapter ${S.step + 1}/${N}, Doan`), go: () => open() } : null);
+    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🛟", color: "#22d3ee", t: L("일흔둘의 첫 수영", "First swim at seventy-two"), m: L(`${S.step + 1}/${N}장, 도안`, `Chapter ${S.step + 1}/${N}, Doan`), go: () => open() } : null);
 
     let dialog = null;
     function frame(parts) {

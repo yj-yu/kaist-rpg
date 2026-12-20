@@ -73,7 +73,7 @@
       K.emit("recordShop", { step, good, done, warm: S.warm });
       return { good, warm: S.warm, react: c[2], done, gift, fr };
     }
-    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "📀", color: "#7c3aed", t: L("레코드 가게의 마지막 신청곡", "The record shop's last request"), m: L(`${S.step + 1}/${N}장, 은행동`, `Chapter ${S.step + 1}/${N}, Eunhaeng-dong`), go: () => open() } : null);
+    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "📀", color: "#a78bfa", t: L("레코드 가게의 마지막 신청곡", "The record shop's last request"), m: L(`${S.step + 1}/${N}장, 은행동`, `Chapter ${S.step + 1}/${N}, Eunhaeng-dong`), go: () => open() } : null);
 
     let dialog = null;
     function frame(parts) {

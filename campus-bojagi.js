@@ -73,7 +73,7 @@
       K.emit("bojagi", { step, good, done, warm: S.warm });
       return { good, warm: S.warm, react: c[2], done, gift, fr };
     }
-    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🪡", color: "#be185d", t: L("장날 보자기", "Market-day bojagi"), m: L(`${S.step + 1}/${N}장, 유성`, `Chapter ${S.step + 1}/${N}, Yuseong`), go: () => open() } : null);
+    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "🪡", color: "#f472b6", t: L("장날 보자기", "Market-day bojagi"), m: L(`${S.step + 1}/${N}장, 유성`, `Chapter ${S.step + 1}/${N}, Yuseong`), go: () => open() } : null);
 
     let dialog = null;
     function frame(parts) {

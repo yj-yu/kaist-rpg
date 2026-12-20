@@ -73,7 +73,7 @@
       K.emit("cottonQuilt", { step, good, done, warm: S.warm });
       return { good, warm: S.warm, react: c[2], done, gift, fr };
     }
-    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "☁️", color: "#64748b", t: L("할머니 솜이불", "Grandma's cotton quilt"), m: L(`${S.step + 1}/${N}장, 중앙시장`, `Chapter ${S.step + 1}/${N}, Central market`), go: () => open() } : null);
+    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "☁️", color: "#94a3b8", t: L("할머니 솜이불", "Grandma's cotton quilt"), m: L(`${S.step + 1}/${N}장, 중앙시장`, `Chapter ${S.step + 1}/${N}, Central market`), go: () => open() } : null);
 
     let dialog = null;
     function frame(parts) {
