@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    stewbattle: { ev: "stewBattle", ok: e => e?.done, pts: 3, ic: "🥘", n: ["가양동 찌개 대결", "The Gayang stew battle"] },
     swinggift: { ev: "swingGift", ok: e => e?.done, pts: 3, ic: "🕵️", n: ["그네 위의 나무 새", "The wooden bird on the swing"] },
     plantclinic: { ev: "plantClinic", ok: e => e?.done, pts: 3, ic: "🌵", n: ["토요일 화분 병원", "The Saturday plant clinic"] },
     nightroute: { ev: "nightRoute", ok: e => e?.done, pts: 3, ic: "🚏", n: ["밤 열 시 반 정류장", "The 10:30 p.m. bus stop"] },
