@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["boardtable", "🍱", ["궁동 하숙집 저녁상", "The Gung-dong boarding-house dinner"], "yuseong-center", null, () => (K.boardTable?.state?.step || 0) > 0, () => K.boardTable?.open?.()],
       ["playdesign", "📏", ["아이들이 그린 놀이터", "The playground kids drew"], "gwanpyeong-jeonmin", null, () => (K.playDesign?.state?.step || 0) > 0, () => K.playDesign?.open?.()],
       ["seedlib", "🧄", ["노은 씨앗 도서관", "The Noeun seed library"], "noeun", null, () => (K.seedLib?.state?.step || 0) > 0, () => K.seedLib?.open?.()],
       ["sharefridge", "🥚", ["송촌 나눔 냉장고", "The Songchon share fridge"], "daedeok-songchon", null, () => (K.shareFridge?.state?.step || 0) > 0, () => K.shareFridge?.open?.()],

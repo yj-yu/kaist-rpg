@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    boardtable: { ev: "boardTable", ok: e => e?.done, pts: 3, ic: "🍱", n: ["궁동 하숙집 저녁상", "The Gung-dong boarding-house dinner"] },
     playdesign: { ev: "playDesign", ok: e => e?.done, pts: 3, ic: "📏", n: ["아이들이 그린 놀이터", "The playground kids drew"] },
     seedlib: { ev: "seedLib", ok: e => e?.done, pts: 3, ic: "🧄", n: ["노은 씨앗 도서관", "The Noeun seed library"] },
     sharefridge: { ev: "shareFridge", ok: e => e?.done, pts: 3, ic: "🥚", n: ["송촌 나눔 냉장고", "The Songchon share fridge"] },
