@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["puppetshow", "u", ["다락방 인형 손", "Attic Puppet Hand"], ["대흥동 옛 인형극단을 다시 꾸려 소아 병동 아이들 앞에서 공연하기", "Revive the old Daeheung-dong puppet troupe and perform for the kids on a children's ward"], "puppetShowDone", 1],
     ["rainwatch", "u", ["반지하 골목 파수꾼", "Basement Alley Watch"], ["중구 남쪽 반지하 골목에 큰비 오는 밤 서로 깨우는 연락망과 물막이판 갖추기", "Set up a call chain and flood barriers so a southern Jung-gu basement alley can wake each other on heavy-rain nights"], "rainWatchDone", 1],
     ["doorname", "u", ["이름 문패 조판공", "Nameplate Typesetter"], ["대전역 뒤 쪽방 골목의 겨울을 막고 이웃마다 원하는 이름을 활판 문패로 걸기", "Weatherproof the alley rooms behind Daejeon Station and hang letterpress nameplates with the names each neighbor chooses"], "doorNameDone", 1],
     ["darkhour", "u", ["별 보는 시간 지기", "Stargazing Hour Keeper"], ["신성동 단지와 상가가 한 시간 불을 줄여 은하수를 보는 밤 만들기", "Get a Sinseong-dong complex and its shops to dim the lights for an hour and see the Milky Way"], "darkHourDone", 1],
@@ -885,6 +886,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("puppetShow", e => { if (e?.done) bump("puppetShowDone"); });
     K.on("rainWatch", e => { if (e?.done) bump("rainWatchDone"); });
     K.on("doorName", e => { if (e?.done) bump("doorNameDone"); });
     K.on("darkHour", e => { if (e?.done) bump("darkHourDone"); });
