@@ -154,7 +154,7 @@
       }
       parts.push(el("p", "sub", L(`장보기 ${S.n}번, 별 ${S.stars}개`, `${S.n} trips, ${S.stars} stars`)));
       if (!isDay()) { parts.push(el("p", null, L("화요일 9~12시, 노은 농수산물시장에서 경로당 점심거리 장보기 봉사가 있어요.", "Tuesdays 9:00-12:00, volunteers shop at the Noeun produce market for a senior center's lunch."))); return frame(parts); }
-      if (S.week === wk()) { parts.push(el("p", null, L("이번 주 장보기는 끝냈어요. 시장 아주머니가 덤으로 준 귤이 주머니에 있다.", "This week's shopping is done. There's a free tangerine from a vendor in your pocket."))); return frame(parts); }
+      if (S.week === wk()) { parts.push(el("p", null, L("이번 주 장보기는 끝냈어요. 시장 상인이 덤으로 준 귤이 주머니에 있다.", "This week's shopping is done. There's a free tangerine from a vendor in your pocket."))); return frame(parts); }
       if (!isTime()) { parts.push(el("p", null, L("장보기는 9~12시예요. 점심 준비 전에 사 가야 해요.", "Shopping runs 9:00-12:00, before lunch prep."))); return frame(parts); }
       if (!near()) { parts.push(el("p", null, L("노은 동네로 가야 해요. 지하철이나 버스를 타 보세요.", "Head to Noeun. Try the subway or a bus."))); return frame(parts); }
       parts.push(el("p", null, L("경로당 총무님: \"학생, 오늘도 부탁해요. 쪽지에 적은 거 잘 보고, 영수증은 꼭 챙겨 오고요.\"", "Senior center coordinator: \"Thanks again, student. Read the note carefully, and bring the receipt.\"")));

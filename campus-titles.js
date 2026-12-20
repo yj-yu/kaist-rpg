@@ -187,7 +187,7 @@
     ["siblingtour", "u", ["동생 전담 가이드", "Sibling Tour Guide"], ["놀러 온 동생의 하루 코스를 6점 넘게 짜기", "Plan a 6-point day for your visiting sibling"], "siblingBest", 6],
     ["homecall", "u", ["효자 효녀 연습생", "Good Kid in Training"], ["일요일 엄마 전화에서 엄마 안부를 다섯 번 되묻기", "Ask how Mom is doing on five Sunday calls"], "homeAskBack", 5],
     ["kitemaker", "u", ["방패연 제자", "Kite Apprentice"], ["유등천 연 할아버지와 방패연을 만들어 띄우기", "Build and fly a shield kite with the Yudeungcheon kite maker"], "kiteMakerDone", 1],
-    ["nightguard", "u", ["공동 작가", "Co-Photographer"], ["탄방동 경비 아저씨의 사진 공모전을 끝까지 돕기", "Help the Tanbang-dong night guard all the way through the photo contest"], "nightGuardDone", 1],
+    ["nightguard", "u", ["공동 작가", "Co-Photographer"], ["탄방동 경비원님의 사진 공모전을 끝까지 돕기", "Help the Tanbang-dong night guard all the way through the photo contest"], "nightGuardDone", 1],
     ["recital", "u", ["맨 뒷줄 응원단", "Back-Row Cheer Squad"], ["갈마동 서준이의 피아노 발표회까지 함께하기", "Stay with Seojun in Galma-dong all the way to his piano recital"], "recitalDone", 1],
     ["lastroute", "u", ["마지막 배달 동행", "Last Route Companion"], ["유성 집배원의 마지막 달을 끝까지 함께하기", "See the Yuseong mail carrier's last month through"], "lastRouteDone", 1],
     ["pingclub", "u", ["옥순 할머니 짝꿍", "Oksun's Partner"], ["송촌 어르신 탁구 동호회와 구 대회까지 함께하기", "See the Songchon seniors' table tennis story through the tournament"], "pingClubDone", 1],

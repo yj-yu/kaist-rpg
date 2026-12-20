@@ -119,7 +119,7 @@
       }
     }
     function endView(c) {
-      const parts = [el("p", "say", !c.hits ? L("물 한 방울 안 튀기고 내려왔다! 체험장 아저씨가 엄지를 들어 준다.", "Not a single splash the whole way down! The rental guy gives you a thumbs-up.") : c.hits <= 2 ? L(`바위에 ${c.hits}번 부딪혔지만 무사히 도착. 바짓단만 젖었다.`, `Bumped rocks ${c.hits} time(s) but made it. Just wet cuffs.`) : L(`바위에 ${c.hits}번. 흠뻑 젖었다. 햇볕에 말리며 둔치에 누웠다.`, `${c.hits} bumps. Soaked through. You dry off lying on the riverbank.`))];
+      const parts = [el("p", "say", !c.hits ? L("물 한 방울 안 튀기고 내려왔다! 체험장 강사님이 엄지를 들어 준다.", "Not a single splash the whole way down! The rental guy gives you a thumbs-up.") : c.hits <= 2 ? L(`바위에 ${c.hits}번 부딪혔지만 무사히 도착. 바짓단만 젖었다.`, `Bumped rocks ${c.hits} time(s) but made it. Just wet cuffs.`) : L(`바위에 ${c.hits}번. 흠뻑 젖었다. 햇볕에 말리며 둔치에 누웠다.`, `${c.hits} bumps. Soaked through. You dry off lying on the riverbank.`))];
       if (c.mate) parts.push(el("p", "sub", L(`${jo(nm(c.mate), "이", "가")} 노를 물에 탁 치며 물을 튀겼다. 결국 둘 다 젖었다.`, `${nm(c.mate)} slaps the water with a paddle. Now you're both wet.`)));
       grid = null; frame(parts);
     }

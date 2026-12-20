@@ -12,12 +12,12 @@
   const KEY = "kaist.lastroute.v1", ANY = /[?&]lastrouteany=1\b/.test(location.search), PLACE = "yuseong-center";
   // 장: [장면, 고르기 [글, 좋은가, 반응]]
   const STEPS = [
-    [["유성 온천 족욕장 옆. 빨간 오토바이를 세운 집배원 아저씨가 족욕장 가장자리에 앉아 우편 가방을 정리한다. 가방에 \"마지막 달\"이라고 쓴 종이가 꽂혀 있다.", "By the Yuseong foot bath. A mail carrier has parked his red motorbike and sits on the edge, sorting his bag. A note tucked in it says \"Last month.\""],
+    [["유성 온천 족욕장 옆. 빨간 오토바이를 세운 집배원님이 족욕장 가장자리에 앉아 우편 가방을 정리한다. 가방에 \"마지막 달\"이라고 쓴 종이가 꽂혀 있다.", "By the Yuseong foot bath. A mail carrier has parked his red motorbike and sits on the edge, sorting his bag. A note tucked in it says \"Last month.\""],
       [[["\"마지막 달이요?\"", "\"Last month?\""], 1, ["\"다음 달에 정년이에요. 이 동네만 스물여섯 해.\" 집배원 강 반장님이 웃는다.", "\"I retire next month. Twenty-six years on this route.\" Carrier Kang smiles."]],
        [["떨어진 엽서를 주워 드린다", "Pick up a postcard he dropped"], 1, ["\"아이고, 이거 없어지면 큰일 나요.\" 엽서엔 서툰 글씨로 \"할머니 생신 축하해요\".", "\"Oh, losing that would be a disaster.\" The postcard says, in clumsy handwriting, \"Happy birthday, Grandma.\""]],
        [["족욕만 하고 간다", "Just soak your feet and go"], 0, ["오토바이 소리가 골목으로 멀어진다.", "The motorbike puts off down the alley."]]]],
     [["반장님이 주소 하나를 들고 고개를 갸웃한다. \"이 집이 헐리고 빌라가 섰는데, 받는 분 이름이 명단에 없네.\"", "He frowns at an address. \"This house was torn down for a villa. The name isn't on the list.\""],
-      [[["관리실에 물어보자고 한다", "Suggest asking the building office"], 1, ["관리 아저씨가 안다. \"그 할머니? 3층 딸네로 들어가셨어요.\" 편지가 제자리를 찾는다.", "The manager knows. \"That grandma? She moved in with her daughter on the third floor.\" The letter finds its home."]],
+      [[["관리실에 물어보자고 한다", "Suggest asking the building office"], 1, ["관리원님이 안다. \"그 할머니? 3층 딸네로 들어가셨어요.\" 편지가 제자리를 찾는다.", "The manager knows. \"That grandma? She moved in with her daughter on the third floor.\" The letter finds its home."]],
        [["\"반송하시면 되잖아요.\"", "\"Just return it to sender.\""], 0, ["\"그게 제일 쉽죠.\" 반장님이 편지를 오래 내려다본다.", "\"That's the easy way.\" He looks at the letter for a long time."]],
        [["옆 가게 사장님께 물어본다", "Ask the shop owner next door"], 1, ["\"아, 그 할머니 매일 아침 여기 커피 드시러 와요.\" 내일 아침 가게에 맡기기로 한다.", "\"Oh, she comes here for coffee every morning.\" You leave it at the shop for tomorrow."]]]],
     [["비가 온다. 반장님 오토바이가 시동이 안 걸린다. 남은 편지는 스무 통. \"걸어서 돌면 저녁이겠네.\"", "It's raining. His motorbike won't start. Twenty letters left. \"On foot, that'll take till evening.\""],

@@ -17,7 +17,7 @@
     { id: "speedtour", ic: "⏱️", n: ["견학 스피드런", "Campus Tour Speedrun"], s: ["3분 안에 건물 넷을 살폈다. 안내 책자보다 빠르다.", "Four buildings in three minutes. Faster than the brochure."] },
     { id: "pondmiss", ic: "🐟", n: ["물고기들이 기억한다", "The Fish Remember You"], s: ["세 번 연속 놓쳤다. 연못에 소문이 퍼졌다.", "Three misses in a row. Word has spread in the pond."] },
     { id: "chatty", ic: "🗣️", n: ["말 걸기 장인", "Small Talk Artisan"], s: ["2분 동안 다섯 명과 이야기했다. 사람들이 길을 돌아가기 시작했다.", "Five chats in two minutes. People are starting to take the long way round."] },
-    { id: "lib3am", ic: "📚", n: ["새벽 세 시 출석 도장", "3 a.m. Attendance Stamp"], s: ["새벽 학술문화관. 경비 아저씨가 고개를 끄덕였다. 단골 인정.", "The library before dawn. The guard nods. Regular status confirmed."] },
+    { id: "lib3am", ic: "📚", n: ["새벽 세 시 출석 도장", "3 a.m. Attendance Stamp"], s: ["새벽 학술문화관. 경비원님이 고개를 끄덕였다. 단골 인정.", "The library before dawn. The guard nods. Regular status confirmed."] },
     { id: "indoor", ic: "🛋️", n: ["실내파 인증", "Certified Indoorsy"], s: ["건물 안에 5분째. 바깥 날씨는 소문으로만 안다.", "Five minutes indoors. You know the weather only by rumor."] },
     { id: "wrongway", ic: "🧭", n: ["자신감 있는 길 안내", "Confident Directions"], s: ["두 번이나 엉뚱한 방향을 알려 줬다. 그래도 목소리는 확신에 찼다.", "Wrong directions twice. Delivered with total confidence, though."] },
     { id: "zeroshot", ic: "🖼️", n: ["예술은 이해받지 못한다", "Art Is Never Understood"], s: ["사진 공모전 0점. 심사위원은 아직 너를 모른다.", "Zero points at the photo contest. The judges just don't get you yet."] },

@@ -1,4 +1,4 @@
-/* campus-nightguard.js: 📷 경비 아저씨의 밤 사진. 탄방동 사무실 빌딩 경비원 문 선생님(지어낸 인물)이 십 년 동안 옥상에서 찍은 밤 도시 사진으로 구청 공모전에 나가는 시내 이야기 다섯 장.
+/* campus-nightguard.js: 📷 경비원님의 밤 사진. 탄방동 사무실 빌딩 경비원 문 선생님(지어낸 인물)이 십 년 동안 옥상에서 찍은 밤 도시 사진으로 구청 공모전에 나가는 시내 이야기 다섯 장.
    - 버스로 둔산 탄방(dunsan-tanbang)에 내릴 때 둘에 하나꼴(장 사이 하루 이상)로 다음 장이 열린다. 알림과 목표판 줄.
    - 1장 경비실 창가, 2장 공모전 전단, 3장 옥상 촬영, 4장 사진 고르기, 5장 구청 전시.
    - 좋은 고르기면 정(warm) +1. 끝에 정 3 이상이면 가방 night_print(옥상 사진 인화본, 버프).
@@ -12,7 +12,7 @@
   const KEY = "kaist.nightguard.v1", ANY = /[?&]nightguardany=1\b/.test(location.search), PLACE = "dunsan-tanbang";
   // 장: [장면, 고르기 [글, 좋은가, 반응]]
   const STEPS = [
-    [["탄방동 사무실 빌딩 앞. 경비 아저씨가 경비실 창가에서 오래된 카메라 렌즈를 닦고 있다. 창가엔 밤 도시 사진이 빼곡히 붙어 있다.", "Outside an office building in Tanbang-dong. The night guard is wiping an old camera lens in his booth. The window is covered in photos of the city at night."],
+    [["탄방동 사무실 빌딩 앞. 경비원님이 경비실 창가에서 오래된 카메라 렌즈를 닦고 있다. 창가엔 밤 도시 사진이 빼곡히 붙어 있다.", "Outside an office building in Tanbang-dong. The night guard is wiping an old camera lens in his booth. The window is covered in photos of the city at night."],
       [[["\"이 사진들 직접 찍으신 거예요?\"", "\"Did you take all these?\""], 1, ["\"순찰 돌다 옥상에서요. 십 년 치.\" 경비원 문 선생님이 쑥스럽게 웃는다.", "\"From the roof, on my rounds. Ten years' worth.\" Mr. Moon, the guard, smiles shyly."]],
        [["가장 좋아하는 사진을 묻는다", "Ask which one is his favorite"], 1, ["선생님이 눈 오는 밤 신호등 사진을 가리킨다. \"빨간불이 눈에 번져서 좋아요.\"", "He points to a snowy night with a traffic light. \"I like how the red bleeds into the snow.\""]],
        [["고개만 까딱하고 지나간다", "Nod and walk past"], 0, ["경비실 라디오 소리가 작게 들린다.", "A radio murmurs in the booth."]]]],
@@ -68,12 +68,12 @@
       const done = S.step === N, gift = done && S.warm >= 3;
       if (done) { S.done = 1; if (gift) { reg(); K.bag?.add?.("night_print", 1); } }
       save();
-      K.rpg?.addXP?.(done ? 60 + S.warm * 10 : (good ? 15 : 5), L("경비 아저씨의 밤 사진", "The night guard's photos"));
+      K.rpg?.addXP?.(done ? 60 + S.warm * 10 : (good ? 15 : 5), L("경비원님의 밤 사진", "The night guard's photos"));
       if (good) K.life?.add?.("social", 8);
       K.emit("nightGuard", { step, good, done, warm: S.warm });
       return { good, warm: S.warm, react: c[2], done, gift, fr };
     }
-    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "📷", color: "#5a6fa8", t: L("경비 아저씨의 밤 사진", "The night guard's photos"), m: L(`${S.step + 1}/${N}장, 둔산 탄방`, `Chapter ${S.step + 1}/${N}, Tanbang`), go: () => open() } : null);
+    (K.goalHooks = K.goalHooks || []).push(() => ready() ? { ic: "📷", color: "#5a6fa8", t: L("경비원님의 밤 사진", "The night guard's photos"), m: L(`${S.step + 1}/${N}장, 둔산 탄방`, `Chapter ${S.step + 1}/${N}, Tanbang`), go: () => open() } : null);
 
     let dialog = null;
     function frame(parts) {
@@ -82,7 +82,7 @@
       dialog.replaceChildren(...parts); if (!dialog.open) dialog.showModal();
     }
     function open(last) {
-      const parts = [el("h2", null, L("📷 경비 아저씨의 밤 사진", "📷 The night guard's photos"))];
+      const parts = [el("h2", null, L("📷 경비원님의 밤 사진", "📷 The night guard's photos"))];
       if (last) parts.push(last);
       if (S.done) { if (!last) parts.push(el("p", null, L("탄방동 경비실 창가에 장려상 리본과 둘이 찍은 사진이 붙어 있다.", "On the Tanbang-dong booth window: the ribbon, and a photo of the two of you."))); return frame(parts); }
       if (!ready()) { if (!last) parts.push(el("p", null, L(`버스로 둔산 탄방에 내리다 보면 또 들르게 될 거예요. (${S.step}/${N}장)`, `Take the bus to Tanbang and you'll drop by again. (${S.step}/${N})`))); return frame(parts); }

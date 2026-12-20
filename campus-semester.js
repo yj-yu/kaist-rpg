@@ -139,7 +139,7 @@
     wedding: { ev: "wedding", ok: e => e?.went, pts: 3, ic: "💐", n: ["친구 사촌 결혼식", "Friend's cousin's wedding"] },
     nextdoor: { ev: "nextDoor", ok: e => e?.done, pts: 3, ic: "🚪", n: ["옆방 이야기", "Next door story"] },
     kitemaker: { ev: "kiteMaker", ok: e => e?.done, pts: 3, ic: "🪁", n: ["연 할아버지", "The kite maker"] },
-    nightguard: { ev: "nightGuard", ok: e => e?.done, pts: 3, ic: "📷", n: ["경비 아저씨의 밤 사진", "The night guard's photos"] },
+    nightguard: { ev: "nightGuard", ok: e => e?.done, pts: 3, ic: "📷", n: ["경비원님의 밤 사진", "The night guard's photos"] },
     recital: { ev: "recital", ok: e => e?.done, pts: 3, ic: "🎹", n: ["서준이의 발표회", "Seojun's recital"] },
     lastroute: { ev: "lastRoute", ok: e => e?.done, pts: 3, ic: "📮", n: ["집배원의 마지막 달", "The carrier's last month"] },
     pingclub: { ev: "pingClub", ok: e => e?.done, pts: 3, ic: "🏓", n: ["송촌 탁구 할머니", "Songchon table tennis"] },

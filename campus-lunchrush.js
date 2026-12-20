@@ -25,7 +25,7 @@
     [["누드김밥", "Inside-out gimbap"], 3, 3],
     [["김밥 도시락", "Gimbap lunchbox"], 2, 4]
   ];
-  const WHO = [["공사장 아저씨들", "Construction crew"], ["학원 선생님", "Tutor"], ["택시 기사님", "Taxi driver"], ["동네 약국", "Neighborhood pharmacy"], ["소풍 가는 유치원", "Kindergarten outing"], ["시장 상인회", "Market merchants"], ["대학생 둘", "Two college students"], ["경찰 지구대", "Police substation"]];
+  const WHO = [["공사장 일꾼들", "Construction crew"], ["학원 선생님", "Tutor"], ["택시 기사님", "Taxi driver"], ["동네 약국", "Neighborhood pharmacy"], ["소풍 가는 유치원", "Kindergarten outing"], ["시장 상인회", "Market merchants"], ["대학생 둘", "Two college students"], ["경찰 지구대", "Police substation"]];
   function make(seed, n) {
     let v = mix("lr" + seed + ":" + n); const R = m => { v = Math.imul(v ^ (v >>> 15), 2246822507) >>> 0; v = (v ^ (v >>> 13)) >>> 0; return v % m; };
     const jobs = [];

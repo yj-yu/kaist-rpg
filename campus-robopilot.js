@@ -90,7 +90,7 @@
     }
     function doneView(r) {
       const h3 = el("h3", null, r.done ? L("📦 세 집 배달 끝!", "📦 All three delivered!") : L("📦 배달 완료", "📦 Delivered")); h3.id = "robo-done";
-      const lines = [L("할머니: \"아이고, 기계가 인사도 하네.\" 로봇 머리를 쓰다듬으신다.", "Grandma: \"Oh my, the machine even says hello.\" She pats its head."), L("쌍둥이 아빠: \"계단 앞에서 멈추는 거 진짜 감동이에요.\"", "The twins' dad: \"It stopping before the stairs, honestly, that's touching.\""), L("경비 아저씨: \"이 녀석 이름 '송이' 어때? 송촌의 송.\"", "The guard: \"How about we name it Songi? Song from Songchon.\"")];
+      const lines = [L("할머니: \"아이고, 기계가 인사도 하네.\" 로봇 머리를 쓰다듬으신다.", "Grandma: \"Oh my, the machine even says hello.\" She pats its head."), L("쌍둥이 아빠: \"계단 앞에서 멈추는 거 진짜 감동이에요.\"", "The twins' dad: \"It stopping before the stairs, honestly, that's touching.\""), L("경비원님: \"이 녀석 이름 '송이' 어때? 송촌의 송.\"", "The guard: \"How about we name it Songi? Song from Songchon.\"")];
       const parts = [title(), h3, el("p", "say", lines[r.map] || "")];
       if (r.done) parts.push(el("p", null, L("팀장 문자: \"시범 단지 결과 최고예요. 다음 여름 자리, 진짜로 비워 둘게요.\"", "Text from the lead: \"Best pilot results yet. Next summer's seat is truly yours.\"")));
       parts.push(el("p", "sub", L(`XP +${r.done ? 150 : 50}`, `+${r.done ? 150 : 50} XP`)));

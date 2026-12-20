@@ -108,7 +108,7 @@
       const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
       dialog.replaceChildren(el("h2", null, L("🅿️ 교직원회관 이중 주차 빼기", "🅿️ Faculty club double parking")), ...parts); if (!dialog.open) dialog.showModal();
     }
-    const doneMsg = z => z.end ? L(`빨간 차가 빠져나갔어요. ${z.moves}수(가장 적게 ${z.best}). 경비 아저씨가 커피 한 잔을 건넨다. 별 ${z.end.stars}개, 수고비 ${z.end.pay.toLocaleString()}원.`, `The red car is out. ${z.moves} moves (fewest ${z.best}). The guard hands you a coffee. ${z.end.stars} stars, ${z.end.pay.toLocaleString()} won.`) : L(`빨간 차가 빠져나갔어요. ${z.moves}수(가장 적게 ${z.best}). 다음 주차장.`, `The red car is out. ${z.moves} moves (fewest ${z.best}). Next lot.`);
+    const doneMsg = z => z.end ? L(`빨간 차가 빠져나갔어요. ${z.moves}수(가장 적게 ${z.best}). 경비원님이 커피 한 잔을 건넨다. 별 ${z.end.stars}개, 수고비 ${z.end.pay.toLocaleString()}원.`, `The red car is out. ${z.moves} moves (fewest ${z.best}). The guard hands you a coffee. ${z.end.stars} stars, ${z.end.pay.toLocaleString()} won.`) : L(`빨간 차가 빠져나갔어요. ${z.moves}수(가장 적게 ${z.best}). 다음 주차장.`, `The red car is out. ${z.moves} moves (fewest ${z.best}). Next lot.`);
     function open() {
       const parts = [], c = S.cur;
       if (note) { parts.push(el("p", "say", note)); note = null; }
@@ -138,7 +138,7 @@
       if (!isDay()) { parts.push(el("p", null, L("수요일 8~11시, 교직원회관(E5) 주차장에서 이중 주차 정리 알바를 찾아요.", "Wednesdays 08:00-11:00, the faculty club (E5) lot needs help untangling double parking."))); return frame(parts); }
       if (S.week === wk()) { parts.push(el("p", null, L("이번 주 주차장 일은 끝났어요. 차 열쇠 상자가 잠겨 있다.", "This week's lot shift is done. The key box is locked."))); return frame(parts); }
       if (!isTime()) { parts.push(el("p", null, L("주차 알바는 8~11시예요.", "The parking shift runs 08:00-11:00."))); return frame(parts); }
-      parts.push(el("p", null, L("경비 아저씨: \"아침마다 이중 주차가 꽉 막혀. 열쇠는 다 맡아 놨으니 차를 앞뒤로만 밀어서 빨간 차를 빼 줘. 회의 늦으신다고 난리야. 적게 움직일수록 좋아.\"", "Guard: \"Every morning the lot jams with double parking. I've got all the keys. Slide cars only forward and back and get the red one out. Its owner is late for a meeting. Fewer moves is better.\"")));
+      parts.push(el("p", null, L("경비원님: \"아침마다 이중 주차가 꽉 막혀. 열쇠는 다 맡아 놨으니 차를 앞뒤로만 밀어서 빨간 차를 빼 줘. 회의 늦으신다고 난리야. 적게 움직일수록 좋아.\"", "Guard: \"Every morning the lot jams with double parking. I've got all the keys. Slide cars only forward and back and get the red one out. Its owner is late for a meeting. Fewer moves is better.\"")));
       const fs = friends();
       if (fs.length) { const r = el("div", "row"); fs.slice(0, 6).forEach(id => { const b = btn((mate === id ? "✅ " : "") + nm(id), () => { mate = mate === id ? null : id; open(); }); b.dataset.mate = id; r.append(b); }); parts.push(r); }
       const g0 = btn(L("🅿️ 열쇠 받기", "🅿️ Take the keys"), () => { if (start(mate)) mate = null; open(); }); g0.dataset.go = "start"; parts.push(g0);

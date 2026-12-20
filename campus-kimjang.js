@@ -100,7 +100,7 @@
     function endView(r) {
       const h3 = el("h3", null, r.miss ? L("🫙 김치 완성!", "🫙 Kimchi done!") : L("🌟 손맛 인정!", "🌟 Grandma approves!")); h3.id = "kimjang-done";
       const parts = [title(), h3];
-      parts.push(el("p", null, r.miss ? L("할머니가 김치 한 쪽을 찢어 입에 넣어 준다. \"처음엔 다 그래. 맛은 좋다.\"", "Grandma tears off a strip and feeds it to you. \"Everyone fumbles at first. Tastes good, though.\"") : L("할머니가 김치 한 쪽을 찢어 입에 넣어 준다. \"어디서 배웠어? 우리 가게 물려줘야겠네.\" 옆 가게 아저씨까지 웃는다.", "Grandma tears off a strip and feeds it to you. \"Where'd you learn that? I should hand you the shop.\" Even the shopkeeper next door laughs.")));
+      parts.push(el("p", null, r.miss ? L("할머니가 김치 한 쪽을 찢어 입에 넣어 준다. \"처음엔 다 그래. 맛은 좋다.\"", "Grandma tears off a strip and feeds it to you. \"Everyone fumbles at first. Tastes good, though.\"") : L("할머니가 김치 한 쪽을 찢어 입에 넣어 준다. \"어디서 배웠어? 우리 가게 물려줘야겠네.\" 옆 가게 사장님까지 웃는다.", "Grandma tears off a strip and feeds it to you. \"Where'd you learn that? I should hand you the shop.\" Even the shopkeeper next door laughs.")));
       if (r.secret) parts.push(el("p", "say", L("박 할머니: \"너니까 알려 준다. 소에 배 한 쪽 갈아 넣어. 단맛이 달라.\"", "Grandma Park: \"Only telling you this. Grate a slice of pear into the filling. The sweetness changes everything.\"")));
       if (r.ids.length) parts.push(el("p", "sub", L(`${r.ids.map(nm).join(", ")}: 고무장갑 낀 채로 사진을 찍었다. 우정 +3`, `${r.ids.map(nm).join(", ")}: a photo in rubber gloves. Bond +3`)));
       parts.push(el("p", "sub", L(`가방에 김치 한 통, 요리 재료 김치 +3, XP +${r.miss ? 40 : 60}`, `Kimchi jar in your bag, +3 kimchi for cooking, +${r.miss ? 40 : 60} XP`)));

@@ -36,7 +36,7 @@
       ["auction", "🍎", ["새벽 경매", "The dawn auction"], "noeun", null, () => !!K.auction?.state?.ch, () => K.auction?.open?.()],
       ["cellist", "🎻", ["지하철 첼로 그 사람", "The subway cellist"], null, ["도시철도 안", "On the subway"], () => (K.cellist?.state?.step || 0) > 0, () => K.cellist?.open?.()],
       ["kitemaker", "🪁", ["연 할아버지", "The kite maker"], "junggu-south", null, () => (K.kiteMaker?.state?.step || 0) > 0, () => K.kiteMaker?.open?.()],
-      ["nightguard", "📷", ["경비 아저씨의 밤 사진", "The night guard's photos"], "dunsan-tanbang", null, () => (K.nightGuard?.state?.step || 0) > 0, () => K.nightGuard?.open?.()],
+      ["nightguard", "📷", ["경비원님의 밤 사진", "The night guard's photos"], "dunsan-tanbang", null, () => (K.nightGuard?.state?.step || 0) > 0, () => K.nightGuard?.open?.()],
       ["recital", "🎹", ["서준이의 발표회", "Seojun's recital"], "wolpyeong-galma", null, () => (K.recital?.state?.step || 0) > 0, () => K.recital?.open?.()],
       ["lastroute", "📮", ["집배원의 마지막 달", "The mail carrier's last month"], "yuseong-center", null, () => (K.lastRoute?.state?.step || 0) > 0, () => K.lastRoute?.open?.()],
       ["pingclub", "🏓", ["송촌 탁구 할머니", "The Songchon table tennis grandma"], "daedeok-songchon", null, () => (K.pingClub?.state?.step || 0) > 0, () => K.pingClub?.open?.()],

@@ -88,7 +88,7 @@
     ["yn", ["그 지도 내가 그려 줄까? 고칠 점부터 말하자면...", "Want me to draw the map? Starting with three notes..."]]],
     ["철문 하나가 보인다. '관계자 외 출입 금지'.", "There's a steel door. 'Authorized personnel only.'"], [
     [["표지판을 읽고 돌아선다", "Read the sign and turn back"], ["돌아가는 길에 하늘은 지하 통로 대신 건물 사이 지름길 세 개를 찾았다. 유나가 그걸 지도로 그렸고, 그 지도가 새내기 단톡방에서 돌았다.", "On the way back Haneul found three shortcuts between buildings. Yuna mapped them, and the map spread through the freshman chat."], "yn"],
-    [["시설팀 아저씨께 여쭤본다", "Ask the facilities staff"], ["아저씨는 웃으며 '통로는 있는데 배관만 다녀'라고 하셨다. 하늘은 수첩에 '배관은 따뜻하게 다닌다'고 적었다. 반은 맞은 소문이었다.", "He laughed: 'There are tunnels, but only pipes use them.' Haneul wrote 'the pipes travel warm' in her notebook. Half true."], "hn"]]);
+    [["시설팀 아저씨께 여쭤본다", "Ask the facilities staff"], ["시설팀 직원은 웃으며 '통로는 있는데 배관만 다녀'라고 하셨다. 하늘은 수첩에 '배관은 따뜻하게 다닌다'고 적었다. 반은 맞은 소문이었다.", "He laughed: 'There are tunnels, but only pipes use them.' Haneul wrote 'the pipes travel warm' in her notebook. Half true."], "hn"]]);
   ep("s7", null, "club", ["신입 모집 포스터", "The Recruiting Poster"], [
     [null, ["동아리방 앞. 도윤이 직접 만든 모집 포스터를 붙이려 한다.", "Outside the club room. Doyun is about to put up a homemade recruiting poster."]],
     ["yn", ["글자가 열두 종류야. 고칠 점 세 개, 아니 열두 개.", "There are twelve fonts. Three notes. No, twelve."]],

@@ -1,4 +1,4 @@
-// 경비 아저씨의 밤 사진: 다섯 장 고르기, 끝에 인화본, 이야기 지도와 시민 잔치 줄
+// 경비원님의 밤 사진: 다섯 장 고르기, 끝에 인화본, 이야기 지도와 시민 잔치 줄
 module.exports = async ({ browser, base, out }) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
   page.on("pageerror", e => errs.push(e.message));

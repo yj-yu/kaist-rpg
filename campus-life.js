@@ -40,7 +40,7 @@
     volunteer: e => { add("fun", 10); add("social", 20); add("energy", -20); add("hunger", -10); note("🤲", "봉사를 다녀왔다. 몸은 고단한데 마음이 따뜻하다.", "Back from volunteering. Tired body, warm heart."); },
     baseball: e => { add("fun", 30); add("social", 10); add("energy", -10); note("⚾", e?.win ? "야구장에서 홈팀이 이겼다!" : "야구장에 다녀왔다. 졌지만 재밌었다.", e?.win ? "The home team won at the ballpark!" : "Went to a ball game. Lost, but fun."); },
     urpShift: () => { add("energy", -10); add("fun", 4); },
-    sundayFC: e => { add("energy", -20); add("clean", -15); add("social", 10); note("⚽", e?.win ? "새벽 조기축구 승부차기에서 이겼다. 아저씨들이 해장국을 샀다." : "새벽 조기축구에서 졌다. 그래도 해장국은 맛있었다.", e?.win ? "Won the dawn football shootout. The uncles bought soup." : "Lost at dawn football. The soup was still good."); },
+    sundayFC: e => { add("energy", -20); add("clean", -15); add("social", 10); note("⚽", e?.win ? "새벽 조기축구 승부차기에서 이겼다. 어른들이 해장국을 샀다." : "새벽 조기축구에서 졌다. 그래도 해장국은 맛있었다.", e?.win ? "Won the dawn football shootout. The uncles bought soup." : "Lost at dawn football. The soup was still good."); },
     kimjang: () => { add("energy", -15); add("clean", -10); add("hunger", 20); note("🥬", "시장에서 김치를 담갔다. 손에서 고춧가루 냄새가 난다.", "Made kimchi at the market. My hands smell of chili."); },
     brush: () => add("energy", -4),
     uamTour: () => add("energy", -5),

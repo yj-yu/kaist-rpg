@@ -144,7 +144,7 @@
       const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
       dialog.replaceChildren(el("h2", null, L("🏡 교직원 숙소 택배 명단", "🏡 Staff housing parcel roster")), ...parts); if (!dialog.open) dialog.showModal();
     }
-    const doneMsg = z => z.end ? L(`경비 아저씨가 명단을 보고 택배를 호실마다 척척 올려 보낸다. "덕분에 오늘은 일찍 들어가겠네." 별 ${z.end.stars}개, ${z.end.pay.toLocaleString()}원.`, `The guard checks the roster and sends every parcel up to the right door. "Thanks to you I'll get home early tonight." ${z.end.stars} stars, ${z.end.pay.toLocaleString()} won.`) : L("명단이 맞았다. 다음 동 명단은 현관 매트 색까지 적혀 있어요.", "Roster correct. The next building's roster lists doormat colors too.");
+    const doneMsg = z => z.end ? L(`경비원님이 명단을 보고 택배를 호실마다 척척 올려 보낸다. "덕분에 오늘은 일찍 들어가겠네." 별 ${z.end.stars}개, ${z.end.pay.toLocaleString()}원.`, `The guard checks the roster and sends every parcel up to the right door. "Thanks to you I'll get home early tonight." ${z.end.stars} stars, ${z.end.pay.toLocaleString()} won.`) : L("명단이 맞았다. 다음 동 명단은 현관 매트 색까지 적혀 있어요.", "Roster correct. The next building's roster lists doormat colors too.");
     function open() {
       const parts = [], c = S.cur;
       if (note) { parts.push(el("p", "say", note)); note = null; }
@@ -165,7 +165,7 @@
         }
         parts.push(tb);
         const r2 = el("div", "row");
-        const cb = btn(L("✅ 확인", "✅ Check"), () => { const z = check(); if (z?.done) note = doneMsg(z); else if (z?.blank) note = L("아직 빈칸이 있어요.", "There are still blank cells."); else if (z) note = L(`경비 아저씨가 고개를 갸웃한다. "${z.wrong}칸이 메모랑 안 맞는데?"`, `The guard tilts his head. "${z.wrong} cell(s) don't match the notes."`); open(); }); cb.dataset.go = "check"; r2.append(cb);
+        const cb = btn(L("✅ 확인", "✅ Check"), () => { const z = check(); if (z?.done) note = doneMsg(z); else if (z?.blank) note = L("아직 빈칸이 있어요.", "There are still blank cells."); else if (z) note = L(`경비원님이 고개를 갸웃한다. "${z.wrong}칸이 메모랑 안 맞는데?"`, `The guard tilts his head. "${z.wrong} cell(s) don't match the notes."`); open(); }); cb.dataset.go = "check"; r2.append(cb);
         const rs = btn(L("🔄 다 지우기", "🔄 Clear"), () => { reset(); open(); }); rs.dataset.go = "reset"; r2.append(rs);
         if (c.friend && c.hinted !== c.i) { const hb = btn(L(`🙋 ${nm(c.friend)}에게 부탁`, `🙋 Ask ${nm(c.friend)}`), () => { const z = hint(); if (z) note = L(`${nm(c.friend)}: ${101 + z.r}호 칸 하나는 확실해. "'바로 왼쪽' 메모는 맨 오른쪽 호실엔 못 와. 끝 호실부터 지워 가."`, `${nm(c.friend)}: That one cell in room ${101 + z.r} is certain. "A 'right on the left' note can't be the rightmost room. Rule out the end rooms first."`); open(); }); hb.dataset.go = "hint"; r2.append(hb); }
         parts.push(r2);
@@ -175,7 +175,7 @@
       if (!isDay()) { parts.push(el("p", null, L("월요일 18~21시, 교직원 숙소 경비실에서 택배 명단 정리를 도울 학생을 찾아요.", "Mondays 18:00-21:00, the staff housing guard booth needs a student to help sort the parcel roster."))); return frame(parts); }
       if (S.week === wk()) { parts.push(el("p", null, L("이번 주 명단은 정리 끝. 택배가 다 올라갔다.", "This week's roster is done. Every parcel went up."))); return frame(parts); }
       if (!isTime()) { parts.push(el("p", null, L("명단 정리는 18~21시예요.", "Roster sorting runs 18:00-21:00."))); return frame(parts); }
-      parts.push(el("p", null, L("경비 아저씨: \"비 맞아서 호실 명단이 다 번졌어. 내가 적어 둔 메모가 몇 줄 있는데, 이걸로 누가 몇 호인지 맞춰 줄 수 있겠어? 메모끼리 맞춰 보면 하나로 딱 떨어질 거야.\"", "Guard: \"The rain smeared the whole room roster. I've got a few notes of my own. Can you work out who lives where from these? Put them together and there's only one answer.\"")));
+      parts.push(el("p", null, L("경비원님: \"비 맞아서 호실 명단이 다 번졌어. 내가 적어 둔 메모가 몇 줄 있는데, 이걸로 누가 몇 호인지 맞춰 줄 수 있겠어? 메모끼리 맞춰 보면 하나로 딱 떨어질 거야.\"", "Guard: \"The rain smeared the whole room roster. I've got a few notes of my own. Can you work out who lives where from these? Put them together and there's only one answer.\"")));
       const fs = friends();
       if (fs.length) { const r = el("div", "row"); fs.slice(0, 6).forEach(id => { const b = btn((mate === id ? "✅ " : "") + nm(id), () => { mate = mate === id ? null : id; open(); }); b.dataset.mate = id; r.append(b); }); parts.push(r); }
       const g0 = btn(L("🏡 메모 받기", "🏡 Take the notes"), () => { if (start(mate)) mate = null; open(); }); g0.dataset.go = "start"; parts.push(g0);

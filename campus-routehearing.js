@@ -25,7 +25,7 @@
   const VOICES = {
     "noeun": ["freq", ["병원 가는 할머니", "A grandma on her way to the clinic"], ["\"버스가 30분에 한 대면 진료 시간을 못 맞춰.\"", "\"If the bus comes every half hour, I'll miss my appointments.\""]],
     "yongjeon-gayang": ["freq", ["가방 멘 직장인", "An office worker with a backpack"], ["\"배차가 길어지면 터미널 시외버스 시간을 못 맞춰요.\"", "\"Longer gaps and I'll miss my intercity bus at the terminal.\""]],
-    "daedeok-songchon": ["freq", ["교대 근무 아저씨", "A shift worker"], ["\"교대 시간엔 지금도 꽉 차서 두 대씩 보내. 더 줄이면 못 타.\"", "\"At shift change it's already so full I let two go by. Any fewer and I can't get on.\""]],
+    "daedeok-songchon": ["freq", ["교대 근무 직원", "A shift worker"], ["\"교대 시간엔 지금도 꽉 차서 두 대씩 보내. 더 줄이면 못 타.\"", "\"At shift change it's already so full I let two go by. Any fewer and I can't get on.\""]],
     "doan-gwanjeo": ["late", ["학원 끝난 고등학생", "A high schooler after cram school"], ["\"학원 끝나고 나오면 22시 40분인데, 막차가 당겨지면 걸어가야 해요.\"", "\"Class lets out at 22:40. If the last bus moves earlier, I walk home.\""]],
     "dunsan-tanbang": ["late", ["야간 근무 마친 간호사", "A nurse off a late shift"], ["\"23시에 끝나는데 막차가 당겨지면 택시비가 하루 밥값이에요.\"", "\"I finish at 23:00. An earlier last bus means a taxi fare worth a day's meals.\""]],
     "gwanpyeong-jeonmin": ["transfer", ["아이 데려다주는 아빠", "A dad dropping off his kid"], ["\"한 번 더 갈아타면 어린이집에 늦어요. 아이가 버스에서 잠들기라도 하면 끝이고.\"", "\"One more transfer and we're late for daycare. If the kid falls asleep on the bus, forget it.\""]],

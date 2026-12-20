@@ -116,7 +116,7 @@
         parts.push(mapSvg(c));
         const r2 = el("div", "row");
         if (c.friend && !c.hinted && !at) { const hb = btn(L(`🙋 ${nm(c.friend)}에게 부탁`, `🙋 Ask ${nm(c.friend)}`), () => { const z = hint(); note = z && z.length ? L(`${nm(c.friend)}: "여기서부터 세 칸은 이쪽이 편해." 하고 그려 줬어요.`, `${nm(c.friend)}: "From here, these three are easiest," and draws them in.`) : L(`${nm(c.friend)}: "음, 조금 되돌아가야겠는데."`, `${nm(c.friend)}: "Hmm, we need to back up a bit."`); open(); }); hb.dataset.go = "hint"; r2.append(hb); }
-        if (at) { const go = btn(L("✅ 지도에 올리기", "✅ Add to the map"), () => { const z = submit(); if (!z) return; note = (z.stars === 2 ? L(`이웃 아저씨: "이 길이면 오르막 걱정 없겠네! 고마워요." (${z.mins}분)`, `Neighbor: "No hills to worry about on this one! Thank you." (${z.mins} min)`) : L(`이웃 아저씨: "고마워요. 동네 분이 ${z.best}분 길도 있다고 하더라고요." (${z.mins}분)`, `Neighbor: "Thanks. Someone mentioned a ${z.best}-minute way too." (${z.mins} min)`)) + " " + L(`별 ${z.stars}개, 봉사 2시간.`, `${z.stars} stars, 2 volunteer hours.`); open(); }); go.dataset.go = "done"; r2.append(go); }
+        if (at) { const go = btn(L("✅ 지도에 올리기", "✅ Add to the map"), () => { const z = submit(); if (!z) return; note = (z.stars === 2 ? L(`이웃: "이 길이면 오르막 걱정 없겠네! 고마워요." (${z.mins}분)`, `Neighbor: "No hills to worry about on this one! Thank you." (${z.mins} min)`) : L(`이웃: "고마워요. 동네 분이 ${z.best}분 길도 있다고 하더라고요." (${z.mins}분)`, `Neighbor: "Thanks. Someone mentioned a ${z.best}-minute way too." (${z.mins} min)`)) + " " + L(`별 ${z.stars}개, 봉사 2시간.`, `${z.stars} stars, 2 volunteer hours.`); open(); }); go.dataset.go = "done"; r2.append(go); }
         if (r2.children.length) parts.push(r2);
         return frame(parts);
       }
@@ -125,7 +125,7 @@
       if (S.week === wk()) { parts.push(el("p", null, L("이번 주 길은 지도에 올렸어요.", "This week's route is on the map."))); return frame(parts); }
       if (!isTime()) { parts.push(el("p", null, L("지도 모임은 13~17시예요.", "The mapping group meets 13:00-17:00."))); return frame(parts); }
       if (!near()) { parts.push(el("p", null, L("중구 남쪽 동네로 가야 해요. 버스를 타 보세요.", "Head to south Jung-gu. Try the bus."))); return frame(parts); }
-      parts.push(el("p", null, L("전동 휠체어를 타는 이웃 아저씨: \"지도 앱은 늘 제일 짧은 길만 알려 줘요. 그 길에 언덕이 있으면 배터리가 반으로 줄죠.\"", "A neighbor who uses a power wheelchair: \"Map apps always give the shortest way. If there's a hill on it, my battery drops by half.\"")));
+      parts.push(el("p", null, L("전동 휠체어를 타는 이웃: \"지도 앱은 늘 제일 짧은 길만 알려 줘요. 그 길에 언덕이 있으면 배터리가 반으로 줄죠.\"", "A neighbor who uses a power wheelchair: \"Map apps always give the shortest way. If there's a hill on it, my battery drops by half.\"")));
       const fs = friends();
       if (fs.length) { const r = el("div", "row"); fs.slice(0, 6).forEach(id => { const b = btn((mate === id ? "✅ " : "") + nm(id), () => { mate = mate === id ? null : id; open(); }); b.dataset.mate = id; r.append(b); }); parts.push(r); }
       const go = btn(L("♿ 지도 펴기", "♿ Open the map"), () => { if (start(mate)) mate = null; open(); }); go.dataset.go = "start"; parts.push(go);

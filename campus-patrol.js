@@ -125,7 +125,7 @@
       if (S.night === nightId() && isNight()) { parts.push(el("p", null, L("오늘 밤 순찰은 끝났어요. 푹 자요.", "Tonight's patrol is done. Get some sleep."))); return frame(parts); }
       if (!isNight()) { parts.push(el("p", null, L(`밤 10시부터 새벽 1시 사이 정문 경비실(E1)에서 순찰을 맡아요. 일당 ${won(BASE)} + 사건마다 ${won(BONUS)}.`, `Take a patrol at the main gate guardhouse (E1) between 10 p.m. and 1 a.m. Pay ${won(BASE)} + ${won(BONUS)} per case.`))); return frame(parts); }
       if (!nearGate()) { parts.push(el("p", null, L("정문 경비실(E1)로 가요.", "Head to the main gate guardhouse (E1)."))); const g = btn(L("🧭 길 안내", "🧭 Guide me"), () => { dialog.close(); const q = gate(); if (q) K.gwanakUI?.guideToStop?.({ x: q.x, z: q.z, name: "정문 경비실 (E1)", en: "Main gate (E1)" }); }); parts.push(g); return frame(parts); }
-      parts.push(el("p", null, L("경비 아저씨가 손전등과 조끼를 건넨다. \"건물 네 곳 돌고 와. 별일 없으면 좋고.\"", "The guard hands you a flashlight and vest. \"Check four buildings and come back. Hopefully nothing happens.\"")));
+      parts.push(el("p", null, L("경비원님이 손전등과 조끼를 건넨다. \"건물 네 곳 돌고 와. 별일 없으면 좋고.\"", "The guard hands you a flashlight and vest. \"Check four buildings and come back. Hopefully nothing happens.\"")));
       const go = btn(L("🔦 순찰 시작", "🔦 Start patrol"), () => { if (start()) { dialog.close(); K.toast?.(L(`🔦 첫 순찰지: ${R.pts[0].name}`, `🔦 First stop: ${R.pts[0].name}`)); } }); go.id = "patrol-go"; parts.push(go);
       frame(parts);
     }

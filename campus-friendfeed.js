@@ -47,7 +47,7 @@
     ON("profilePic", e => e.grade >= 1 ? e.id : null, e => e.grade === 2 ? "프사 바꿈. 찍어 준 사람 사진 실력 무엇" : "프사 바꿨다. 오랜만에 사람 같이 나옴", e => e.grade === 2 ? "New profile pic. Whoever took this has real skills" : "Changed my profile pic. I look human for once", "📸");
     ON("karaoke", e => e.ids, () => "코노에서 목 다 쉼. 내일 발표 어쩌지", () => "Lost my voice at coin karaoke. What about tomorrow's presentation", "🎤");
     ON("bakery", e => e.mate, () => "빵 사려고 줄 선 게 이렇게 재밌을 일인가", () => "Who knew lining up for bread could be this fun", "🥐");
-    ON("sundayFC", e => e.mate, e => e.win ? "새벽 조기축구 승부차기 이겼다. 아저씨들이 또 오래" : "새벽 승부차기 졌다. 다음 주에 복수한다", e => e.win ? "Won the dawn football shootout. The uncles want us back" : "Lost the dawn shootout. Revenge next week", "⚽");
+    ON("sundayFC", e => e.mate, e => e.win ? "새벽 조기축구 승부차기 이겼다. 어른들이 또 오래" : "새벽 승부차기 졌다. 다음 주에 복수한다", e => e.win ? "Won the dawn football shootout. The uncles want us back" : "Lost the dawn shootout. Revenge next week", "⚽");
     ON("kimjang", e => e.ids, () => "김장 품앗이 하고 김치 받아 옴. 손에서 고춧가루 냄새 안 빠짐", () => "Helped with kimchi and got some to take home. My hands still smell of chili", "🥬");
     ON("seasonWalk", e => e.id, () => "철 바뀌는 길 같이 걸었다. 사진 백 장 찍음", () => "Walked the seasonal path together. Took a hundred photos", "🌸");
     ON("terminalBye", e => e.id, () => "터미널까지 배웅받았다. 이런 친구 있음?", () => "Got seen off at the terminal. Who has friends like this?", "🧳");

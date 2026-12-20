@@ -17,7 +17,7 @@
   const SCENES = [
     [["1회 초. 원정팀 첫 타자가 초구를 담장 앞까지 날렸다. 관중석이 술렁인다.", "Top of the 1st. The visitors' leadoff man drives the first pitch to the warning track. The crowd stirs."],
       [[["응원가를 크게 따라 부른다", "Sing the fight song loudly"], "cha", 3], [["치킨을 사 와서 다들 기운 내게 한다", "Fetch chicken so everyone perks up"], "str", 2], [["투수의 구종을 기록지에 적는다", "Chart the pitcher's pitch types"], "int", 2]]],
-    [["5회 말. 홈팀 주자가 2루에. 옆자리 아저씨가 막대 풍선을 건네준다.", "Bottom of the 5th. A home runner on second. The man next to you hands you thundersticks."],
+    [["5회 말. 홈팀 주자가 2루에. 옆자리 관중이 막대 풍선을 건네준다.", "Bottom of the 5th. A home runner on second. The man next to you hands you thundersticks."],
       [[["막대 풍선으로 박자를 맞춘다", "Keep the beat with the thundersticks"], "cha", 3], [["전광판 응원 문구를 따라 직접 쓴 플래카드를 든다", "Hold up a handmade sign"], "art", 3], [["파도타기를 시작해 본다", "Try to start a wave"], "str", 2]]],
     [["9회 말, 2사 만루. 한 점 차. 경기장 전체가 일어섰다.", "Bottom of the 9th, two outs, bases loaded, down by one. The whole stadium is on its feet."],
       [[["목이 쉬도록 이름을 부른다", "Shout the batter's name until you're hoarse"], "cha", 3], [["눈을 감고 두 손을 모은다", "Close your eyes and clasp your hands"], "art", 2], [["'이번엔 직구다'라고 친구에게 속삭인다", "Whisper 'fastball' to your friend"], "int", 3]]]

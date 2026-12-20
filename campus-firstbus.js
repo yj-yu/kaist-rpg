@@ -13,8 +13,8 @@
   const mix = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   // 장면: 아이콘, 글, [고를 것, 결과, 효과{energy, fun, social, item}] 둘
   const SCENES = [
-    ["🧹", ["형광 조끼를 입은 환경미화원 아저씨가 타면서 기사님 이름을 부른다. 둘은 매일 이 시간에 만나는 사이다.", "A street cleaner in a hi-vis vest gets on and greets the driver by name. They meet at this hour every day."],
-      [[["\"수고 많으세요\" 인사하기", "Say \"Thanks for your hard work\""], ["\"학생도 일찍 다니네.\" 아저씨가 사탕 하나를 건넨다.", "\"Up early too, huh?\" A candy lands in your hand."], { social: 8, energy: 5 }], [["창밖 깨끗한 길 바라보기", "Look out at the clean streets"], ["이 길이 원래 이렇게 깨끗한 게 아니었구나.", "So these streets don't just stay clean on their own."], { fun: 5 }]]],
+    ["🧹", ["형광 조끼를 입은 환경미화원님이 타면서 기사님 이름을 부른다. 둘은 매일 이 시간에 만나는 사이다.", "A street cleaner in a hi-vis vest gets on and greets the driver by name. They meet at this hour every day."],
+      [[["\"수고 많으세요\" 인사하기", "Say \"Thanks for your hard work\""], ["\"학생도 일찍 다니네.\" 미화원님이 사탕 하나를 건넨다.", "\"Up early too, huh?\" A candy lands in your hand."], { social: 8, energy: 5 }], [["창밖 깨끗한 길 바라보기", "Look out at the clean streets"], ["이 길이 원래 이렇게 깨끗한 게 아니었구나.", "So these streets don't just stay clean on their own."], { fun: 5 }]]],
     ["🥬", ["커다란 채소 보따리를 든 시장 상인이 타다가 보따리 하나가 문에 걸린다.", "A market vendor with huge bundles of greens gets on, and one bundle catches on the door."],
       [[["보따리 하나 들어 주기", "Carry one bundle"], ["\"아이고 고마워라.\" 내릴 때 상추 한 줌을 쥐여 준다.", "\"Oh, thank you.\" The vendor presses a handful of lettuce into your hands on the way out."], { social: 10, energy: -5 }], [["자리 비켜 드리기", "Give up your seat"], ["보따리가 자리를 차지하고, 상인은 그 옆에 서서 웃는다.", "The bundles take the seat, and the vendor stands beside them, smiling."], { social: 5 }]]],
     ["🩺", ["밤 근무를 마친 간호사가 앉자마자 창에 머리를 기대고 잠든다. 내릴 곳을 지나칠 것 같다.", "A nurse off the night shift falls asleep against the window right after sitting down. Looks likely to miss their stop."],
