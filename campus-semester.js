@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    liftpause: { ev: "liftPause", ok: e => e?.done, pts: 3, ic: "🔼", n: ["엘리베이터 없는 삼 주", "Three weeks without an elevator"] },
     stairpulley: { ev: "stairPulley", ok: e => e?.done, pts: 3, ic: "🧗", n: ["백열두 계단 도르래", "The 112-step pulley"] },
     streetmag: { ev: "streetMag", ok: e => e?.done, pts: 3, ic: "📕", n: ["동광장 빨간 조끼", "The red vest on the east plaza"] },
     wingcount: { ev: "wingCount", ok: e => e?.done, pts: 3, ic: "🦋", n: ["신성동 나비 세기", "The Sinseong butterfly count"] },
