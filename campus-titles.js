@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["toadpond", "u", ["맹꽁이 이웃", "Toad Neighbor"], ["관평동 공사장 옆 맹꽁이를 새 웅덩이로 옮기고 이듬해 울음을 다시 듣기", "Move the toads by the Gwanpyeong-dong site to a new pond and hear them call again the next year"], "toadPondDone", 1],
     ["scamtext", "u", ["문자 지킴이", "Text Guardian"], ["송촌 경로당 어르신들이 수상한 문자를 서로 지켜 주게 상담소를 열고 넘기기", "Open a clinic at the Songchon seniors' center and hand it over so elders guard each other from scam texts"], "scamTextDone", 1],
     ["longrope", "u", ["긴 줄 구령꾼", "Long Rope Caller"], ["노은 5학년 2반이 한 명도 빼지 않고 서른 명이 긴 줄을 뛰기까지 돕기", "Help Noeun's Class 5-2 jump the long rope with all thirty, nobody left out"], "longRopeDone", 1],
     ["puppywalk", "u", ["퍼피워커 도우미", "Puppy Raiser's Helper"], ["예비 안내견 자두가 원도심 길을 익혀 하경의 파트너로 졸업하기까지 돕기", "Help guide dog in training Jadu learn the downtown streets and graduate as Hagyeong's partner"], "puppyWalkDone", 1],
@@ -931,6 +932,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("toadPond", e => { if (e?.done) bump("toadPondDone"); });
     K.on("scamText", e => { if (e?.done) bump("scamTextDone"); });
     K.on("longRope", e => { if (e?.done) bump("longRopeDone"); });
     K.on("puppyWalk", e => { if (e?.done) bump("puppyWalkDone"); });
