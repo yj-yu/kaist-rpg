@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["steppingstone", "🦶", ["유성천 징검다리", "The Yuseong Stream stepping stones"], "yuseong-center", null, () => (K.steppingStone?.state?.step || 0) > 0, () => K.steppingStone?.open?.()],
       ["liftpause", "🔼", ["엘리베이터 없는 삼 주", "Three weeks without an elevator"], "doan-gwanjeo", null, () => (K.liftPause?.state?.step || 0) > 0, () => K.liftPause?.open?.()],
       ["stairpulley", "🧗", ["백열두 계단 도르래", "The 112-step pulley"], "junggu-south", null, () => (K.stairPulley?.state?.step || 0) > 0, () => K.stairPulley?.open?.()],
       ["streetmag", "📕", ["동광장 빨간 조끼", "The red vest on the east plaza"], "station-market", null, () => (K.streetMag?.state?.step || 0) > 0, () => K.streetMag?.open?.()],

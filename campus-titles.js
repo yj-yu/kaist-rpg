@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["steppingstone", "u", ["징검다리 놓는 사람", "Stepping Stone Setter"], ["유성천 징검다리 빈 돌 셋을 아이 보폭에 맞춰 다시 놓기", "Relay the three missing Yuseong Stream stepping stones at a child's stride"], "steppingStoneDone", 1],
     ["liftpause", "u", ["계단 정거장지기", "Stair Station Keeper"], ["관저동 아파트 한 라인을 승강기 없는 삼 주 동안 계단으로 함께 버티기", "Help an apartment line in Gwanjeo-dong get through three weeks without an elevator, together on the stairs"], "liftPauseDone", 1],
     ["stairpulley", "u", ["계단 도르래 기술자", "Stair Pulley Rigger"], ["중구 남쪽 백열두 계단 옆에 줄과 도르래로 짐 올리는 길 만들기", "Rig a rope-and-pulley line to haul things up 112 hillside steps in south Jung-gu"], "stairPulleyDone", 1],
     ["streetmag", "u", ["빨간 조끼의 단골", "Red Vest Regular"], ["대전역 동광장 거리 잡지 판매원과 한 겨울을 지나 보증금을 채우기", "See a Daejeon Station street magazine vendor through a winter to a full housing deposit"], "streetMagDone", 1],
@@ -926,6 +927,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("steppingStone", e => { if (e?.done) bump("steppingStoneDone"); });
     K.on("liftPause", e => { if (e?.done) bump("liftPauseDone"); });
     K.on("stairPulley", e => { if (e?.done) bump("stairPulleyDone"); });
     K.on("streetMag", e => { if (e?.done) bump("streetMagDone"); });
