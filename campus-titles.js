@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["rollernight", "u", ["롤러장 기차 맨 앞", "Head of the Skate Train"], ["스무 해 닫혀 있던 송촌 지하 롤러장을 동네 축제 날 하룻밤 다시 열기", "Reopen the Songchon basement roller rink for one festival night after twenty years"], "rollerNightDone", 1],
     ["lakeduck", "u", ["흰 오리 이사꾼", "Duck Mover"], ["도안 호수공원에 버려진 흰 집오리 둘이 겨울 전에 새 연못을 찾도록 돕기", "Help two abandoned white ducks at Doan Lake Park find a new pond before winter"], "lakeDuckDone", 1],
     ["morningcart", "u", ["아침 수레꾼", "Morning Cart Crew"], ["가양동 중학교 앞에서 아침을 거르는 아이들에게 누구나 먹는 아침 수레 열기", "Open a breakfast cart for everyone at the Gayang middle school gate, so kids stop skipping breakfast"], "morningCartDone", 1],
     ["woodboat", "u", ["갈마호 선원", "Galma Crew"], ["통영 조선소 목수였던 갈마동 할아버지의 나무배를 동네 아이들과 완성해 갑천에 띄우기", "Help a retired Tongyeong shipwright in Galma finish a wooden boat with the neighborhood kids and launch it on the Gapcheon"], "woodBoatDone", 1],
@@ -904,6 +905,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("rollerNight", e => { if (e?.done) bump("rollerNightDone"); });
     K.on("lakeDuck", e => { if (e?.done) bump("lakeDuckDone"); });
     K.on("morningCart", e => { if (e?.done) bump("morningCartDone"); });
     K.on("woodBoat", e => { if (e?.done) bump("woodBoatDone"); });
