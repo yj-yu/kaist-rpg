@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["hillroute", "🛑", ["언덕 위 정류장", "The Stop at the Top of the Hill"], "doryong-sinseong", null, () => (K.hillRoute?.state?.step || 0) > 0, () => K.hillRoute?.open?.()],
       ["toollib", "🔧", ["경비실 옆 공구 도서관", "The Tool Library by the Guard Post"], "doan-gwanjeo", null, () => (K.toolLib?.state?.step || 0) > 0, () => K.toolLib?.open?.()],
       ["dayshop", "🏬", ["빈 가게 일주일", "The One-Week Shop"], "daeheung-eunhaeng-seonhwa", null, () => (K.dayShop?.state?.step || 0) > 0, () => K.dayShop?.open?.()],
       ["hanjidoor", "🌿", ["잎 넣은 창호지 문", "The Leaf-Pressed Paper Doors"], "daedeok-songchon", null, () => (K.hanjiDoor?.state?.step || 0) > 0, () => K.hanjiDoor?.open?.()],
