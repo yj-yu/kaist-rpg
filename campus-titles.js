@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["sidegate", "u", ["쪽문 여는 사람", "Gate Opener"], ["도안 두 단지 사이 등하굣길 쪽문을 여는 날까지 함께하기", "Help open a school-route gate between two Doan complexes"], "sideGateDone", 1],
     ["newstop", "u", ["정류장 이름 짓는 사람", "Stop Namer"], ["송촌 정류장에 새 이름이 불릴 때까지 함께하기", "Help Songchon's bus stop get a new name, all the way to the first announcement"], "newStopDone", 1],
     ["scrollgift", "u", ["한 글자 족자 도우미", "One-Character Scroll Helper"], ["갈마동 아이들의 감사 족자를 급식실에 걸 때까지 함께하기", "Help the Galma-dong kids hang their thank-you scroll in the cafeteria"], "scrollGiftDone", 1],
     ["boxstop", "u", ["박스 정거장 지기", "Box Stop Keeper"], ["은행동 폐지 리어카 밤길을 박스 정거장까지 함께 바꾸기", "Help make Eunhaeng-dong safer for a night cardboard collector, all the way to box stops"], "boxStopDone", 1],
@@ -865,6 +866,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("sideGate", e => { if (e?.done) bump("sideGateDone"); });
     K.on("newStop", e => { if (e?.done) bump("newStopDone"); });
     K.on("scrollGift", e => { if (e?.done) bump("scrollGiftDone"); });
     K.on("boxStop", e => { if (e?.done) bump("boxStopDone"); });
