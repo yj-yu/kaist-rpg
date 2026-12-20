@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    rainwatch: { ev: "rainWatch", ok: e => e?.done, pts: 3, ic: "⛈️", n: ["비 오는 밤 연락망", "The rainy-night call chain"] },
     doorname: { ev: "doorName", ok: e => e?.done, pts: 3, ic: "🪟", n: ["쪽방 골목의 이름 문패", "Nameplates for the alley rooms"] },
     darkhour: { ev: "darkHour", ok: e => e?.done, pts: 3, ic: "🌌", n: ["별 보는 한 시간", "The stargazing hour"] },
     grannote: { ev: "granNote", ok: e => e?.done, pts: 3, ic: "🫶", n: ["할머니의 알림장", "Grandma's school notices"] },
