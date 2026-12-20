@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    skatelot: { ev: "skateLot", ok: e => e?.done, pts: 3, ic: "🛹", n: ["주말 보드장", "The weekend skate lot"] },
     grancafe: { ev: "granCafe", ok: e => e?.done, pts: 3, ic: "👵", n: ["일흔셋 바리스타", "The seventy-three-year-old barista"] },
     sockseat: { ev: "sockSeat", ok: e => e?.done, pts: 3, ic: "🧦", n: ["정류장 양말목 방석", "Sock-loop cushions for the bus stops"] },
     pepperroof: { ev: "pepperRoof", ok: e => e?.done, pts: 3, ic: "🌶️", n: ["옥상 고추밭", "The rooftop pepper patch"] },

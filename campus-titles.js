@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["skatelot", "u", ["보드장 중재인", "Skate Lot Mediator"], ["유성 광장에서 쫓겨나던 아이들이 상가 주차장 주말 보드장을 얻도록 돕기", "Help the kids chased off the Yuseong plaza win a weekend skate lot in the arcade garage"], "skateLotDone", 1],
     ["grancafe", "u", ["어르신 카페 단골", "Seniors' Café Regular"], ["선화동 어르신 카페에서 그만두려던 일흔셋 바리스타가 수석 바리스타가 되기까지 곁에 있기", "Stand by a seventy-three-year-old barista in Seonhwa-dong until they go from almost quitting to head barista"], "granCafeDone", 1],
     ["sockseat", "u", ["방석 정류장 지기", "Cushion Stop Keeper"], ["관저 경로당 양말목 뜨개 모임과 정류장 열네 곳 의자에 방석 깔기", "Cover the benches at fourteen Gwanjeo bus stops with cushions from the seniors' sock-loop circle"], "sockSeatDone", 1],
     ["pepperroof", "u", ["옥상 고추 지킴이", "Rooftop Pepper Keeper"], ["송촌 아파트 옥상에 공동 건조대를 열어 할머니들의 고추를 말리고 고춧가루 나누기", "Open a shared rooftop drying space in a Songchon apartment so the grandmas can sun-dry peppers and share the powder"], "pepperRoofDone", 1],
@@ -894,6 +895,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("skateLot", e => { if (e?.done) bump("skateLotDone"); });
     K.on("granCafe", e => { if (e?.done) bump("granCafeDone"); });
     K.on("sockSeat", e => { if (e?.done) bump("sockSeatDone"); });
     K.on("pepperRoof", e => { if (e?.done) bump("pepperRoofDone"); });
