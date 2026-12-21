@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["hatday", "🧢", ["아린의 모자 도서관", "Arin's Hat Library"], "daedeok-songchon", null, () => (K.hatDay?.state?.step || 0) > 0, () => K.hatDay?.open?.()],
       ["shakyseal", "⭕", ["떨리는 손의 첫 도장", "The First Seal from Shaking Hands"], "yuseong-center", null, () => (K.shakySeal?.state?.step || 0) > 0, () => K.shakySeal?.open?.()],
       ["keyreturn", "💳", ["마지막 운전, 첫 버스", "Last Drive, First Bus"], "gwanpyeong-jeonmin", null, () => (K.keyReturn?.state?.step || 0) > 0, () => K.keyReturn?.open?.()],
       ["dadbraid", "🪮", ["아빠의 세 갈래 머리", "Dad's Three-Strand Braid"], "yongjeon-gayang", null, () => (K.dadBraid?.state?.step || 0) > 0, () => K.dadBraid?.open?.()],
