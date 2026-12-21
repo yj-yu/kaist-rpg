@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["raccoonboard", "🦝", ["너구리 밤송이의 화이트보드", "Bamsongi's Whiteboard"], "junggu-south", null, () => (K.raccoonBoard?.state?.step || 0) > 0, () => K.raccoonBoard?.open?.()],
       ["newwall", "🧻", ["새 벽지, 두 번째 시작", "New Wallpaper, Second Start"], "dunsan-tanbang", null, () => (K.newWall?.state?.step || 0) > 0, () => K.newWall?.open?.()],
       ["carerkid", "💊", ["열일곱 살의 약 시간표", "A Seventeen-Year-Old's Med Schedule"], "doryong-sinseong", null, () => (K.carerKid?.state?.step || 0) > 0, () => K.carerKid?.open?.()],
       ["onestop", "🫁", ["한 정거장씩", "One Stop at a Time"], "doan-gwanjeo", null, () => (K.oneStop?.state?.step || 0) > 0, () => K.oneStop?.open?.()],

@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["raccoonboard", "u", ["자석 옮기는 사육사", "Magnet-Moving Keeper"], ["보문산 아래 동물원 수습 사육사 윤하가 ADHD에 맞는 일하는 법을 찾고 너구리 먹이 퍼즐로 자기 자리를 만들도록 돕기", "Help Yunha, a trainee zookeeper below Bomunsan, find ways of working that fit ADHD and carve out a place with raccoon dog food puzzles"], "raccoonBoardDone", 1],
     ["newwall", "u", ["다시 바르는 손", "Hands That Paper Again"], ["탄방동 도배 가게 정우가 출소 뒤 동네의 의심 속에서도 첫 현장과 두 번째 시작을 해내도록 함께하기", "Help Jeongu at a Tanbang-dong wallpaper shop make a first job and a second start, despite neighborhood suspicion after prison"], "newWallDone", 1],
     ["carerkid", "u", ["다섯 시의 동무", "Five O'Clock Companion"], ["신성동 태하가 뇌졸중을 겪은 엄마를 돌보면서도 과학 동아리와 자기 자신을 놓지 않도록 함께하기", "Help Taeha in Sinseong-dong care for Mom after a stroke without giving up the science club, or themselves"], "carerKidDone", 1],
     ["onestop", "u", ["문 옆자리 동무", "Door-Seat Companion"], ["관저동 소은이 공황 발작 뒤 끊었던 출근 버스를 한 정거장씩 다시 타도록 함께하기", "Help Soeun in Gwanjeo-dong ride the commuter bus again, one stop at a time, after a panic attack"], "oneStopDone", 1],
@@ -986,6 +987,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("raccoonBoard", e => { if (e?.done) bump("raccoonBoardDone"); });
     K.on("newWall", e => { if (e?.done) bump("newWallDone"); });
     K.on("carerKid", e => { if (e?.done) bump("carerKidDone"); });
     K.on("oneStop", e => { if (e?.done) bump("oneStopDone"); });
