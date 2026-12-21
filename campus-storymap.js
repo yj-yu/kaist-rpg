@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["fivecard", "⏱️", ["오 분의 카드", "The Five-Minute Card"], "yongjeon-gayang", null, () => (K.fiveCard?.state?.step || 0) > 0, () => K.fiveCard?.open?.()],
       ["hedgehome", "🦔", ["고슴도치 집", "The Hedgehog House"], "wolpyeong-galma", null, () => (K.hedgeHome?.state?.step || 0) > 0, () => K.hedgeHome?.open?.()],
       ["talkboard", "🗨️", ["내 말은 내가", "I'll Do the Talking"], "station-market", null, () => (K.talkBoard?.state?.step || 0) > 0, () => K.talkBoard?.open?.()],
       ["sorryletter", "📃", ["변명 없는 편지", "A Letter Without Excuses"], "noeun", null, () => (K.sorryLetter?.state?.step || 0) > 0, () => K.sorryLetter?.open?.()],

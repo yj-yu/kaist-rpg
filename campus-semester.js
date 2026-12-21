@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    fivecard: { ev: "fiveCard", ok: e => e?.done, pts: 3, ic: "⏱️", n: ["오 분의 카드", "The Five-Minute Card"] },
     hedgehome: { ev: "hedgeHome", ok: e => e?.done, pts: 3, ic: "🦔", n: ["고슴도치 집", "The Hedgehog House"] },
     talkboard: { ev: "talkBoard", ok: e => e?.done, pts: 3, ic: "🗨️", n: ["내 말은 내가", "I'll Do the Talking"] },
     sorryletter: { ev: "sorryLetter", ok: e => e?.done, pts: 3, ic: "📃", n: ["변명 없는 편지", "A Letter Without Excuses"] },
