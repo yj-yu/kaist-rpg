@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["welcomesign", "u", ["모두 환영, 이렇게 부탁해요", "Everyone Welcome, Here's What We Ask"], ["관저동 카페의 노키즈존 종이를 두고, 사고가 무서운 사장 재희와 갈 곳 없는 부모 라임이 함께 규칙을 만들도록 돕기", "Help cafe owner Jaehui, scared of accidents, and parent Raim, with nowhere else to go, write shared rules in place of a Gwanjeo-dong cafe's No Kids Zone sign"], "welcomeSignDone", 1],
     ["halfssam", "u", ["한 상에서", "At One Table"], ["은행동 고깃집 골목에 채식 분식집을 연 푸름이 상인회장 곽 회장님과 맞서는 대신 골목에 함께 자리 잡도록 함께하기", "Help Pureum, who opened a vegetarian snack bar in Eunhaeng-dong's barbecue alley, find a place in the alley alongside merchants' chair Gwak instead of fighting them"], "halfSsamDone", 1],
     ["hundreddays", "u", ["다시가 쉬운 말", "Again Is an Easy Word"], ["송촌의 택시 기사 병철 할아버지가 첫 손주 백일까지 마흔다섯 해 피운 담배를 끊고, 미끄러져도 다시 시작하도록 함께하기", "Help taxi driver Grandpa Byeongcheol in Songchon quit forty-five years of smoking by their first grandchild's hundredth day, and start again after a slip"], "hundredDaysDone", 1],
     ["livingcharge", "u", ["나란히 충전", "Charging Side by Side"], ["유성의 열네 살 이현과 부모 아윤이 휴대폰 싸움 대신 가족 모두의 규칙을 정하고, 화면 속 그림을 함께 꺼내도록 함께하기", "Help fourteen-year-old Ihyeon and their parent Ayun in Yuseong swap phone fights for family-wide rules, and bring the drawings on the screen out into the world together"], "livingChargeDone", 1],
@@ -1043,6 +1044,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("welcomeSign", e => { if (e?.done) bump("welcomeSignDone"); });
     K.on("halfSsam", e => { if (e?.done) bump("halfSsamDone"); });
     K.on("hundredDays", e => { if (e?.done) bump("hundredDaysDone"); });
     K.on("livingCharge", e => { if (e?.done) bump("livingChargeDone"); });

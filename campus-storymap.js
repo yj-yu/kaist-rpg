@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["welcomesign", "🚼", ["문 앞 종이", "The Sign on the Door"], "doan-gwanjeo", null, () => (K.welcomeSign?.state?.step || 0) > 0, () => K.welcomeSign?.open?.()],
       ["halfssam", "🥗", ["반반 쌈", "Half and Half Wraps"], "daeheung-eunhaeng-seonhwa", null, () => (K.halfSsam?.state?.step || 0) > 0, () => K.halfSsam?.open?.()],
       ["hundreddays", "🚭", ["백일", "The Hundredth Day"], "daedeok-songchon", null, () => (K.hundredDays?.state?.step || 0) > 0, () => K.hundredDays?.open?.()],
       ["livingcharge", "🪄", ["거실 충전기", "The Living Room Charger"], "yuseong-center", null, () => (K.livingCharge?.state?.step || 0) > 0, () => K.livingCharge?.open?.()],
