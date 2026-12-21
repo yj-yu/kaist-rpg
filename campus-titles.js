@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["hundreddays", "u", ["다시가 쉬운 말", "Again Is an Easy Word"], ["송촌의 택시 기사 병철 할아버지가 첫 손주 백일까지 마흔다섯 해 피운 담배를 끊고, 미끄러져도 다시 시작하도록 함께하기", "Help taxi driver Grandpa Byeongcheol in Songchon quit forty-five years of smoking by their first grandchild's hundredth day, and start again after a slip"], "hundredDaysDone", 1],
     ["livingcharge", "u", ["나란히 충전", "Charging Side by Side"], ["유성의 열네 살 이현과 부모 아윤이 휴대폰 싸움 대신 가족 모두의 규칙을 정하고, 화면 속 그림을 함께 꺼내도록 함께하기", "Help fourteen-year-old Ihyeon and their parent Ayun in Yuseong swap phone fights for family-wide rules, and bring the drawings on the screen out into the world together"], "livingChargeDone", 1],
     ["fourwords", "u", ["멈춰, 로크", "Stop, Rok"], ["관평 공단에서 일하는 네팔 출신 수닐과 길 반장이 말이 안 통해 생긴 위험을 함께 줄이고 서로의 말과 명절을 배우도록 함께하기", "Help Sunil from Nepal and Lead Gil at a Gwanpyeong factory reduce the danger caused by a language gap, and learn each other's words and holidays"], "fourWordsDone", 1],
     ["lastrow", "u", ["춘옥 씨 ㄱㄱ", "Chunok Gogo"], ["가양동 대학에 쉰여섯에 입학한 춘옥이 노트북과 단톡방을 넘고, 스무 살 조원들과 동기로 함께 발표하도록 함께하기", "Help Chunok, a fifty-six-year-old freshman at a Gayang-dong university, get past laptops and group chats and present alongside twenty-year-old teammates as classmates"], "lastRowDone", 1],
@@ -1041,6 +1042,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("hundredDays", e => { if (e?.done) bump("hundredDaysDone"); });
     K.on("livingCharge", e => { if (e?.done) bump("livingChargeDone"); });
     K.on("fourWords", e => { if (e?.done) bump("fourWordsDone"); });
     K.on("lastRow", e => { if (e?.done) bump("lastRowDone"); });
