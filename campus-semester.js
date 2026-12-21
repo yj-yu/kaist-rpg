@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    namecall: { ev: "nameCall", ok: e => e?.done, pts: 3, ic: "🤝", n: ["부르는 이름", "What I Call You"] },
     raisehand: { ev: "raiseHand", ok: e => e?.done, pts: 3, ic: "🦷", n: ["왼손을 들면 멈춰요", "Raise Your Left Hand to Stop"] },
     debtlist: { ev: "debtList", ok: e => e?.done, pts: 3, ic: "🐷", n: ["빚 목록 한 장", "One Page of Debts"] },
     tavlatea: { ev: "tavlaTea", ok: e => e?.done, pts: 3, ic: "🟤", n: ["타블라와 튤립 잔", "Tavla and Tulip Glasses"] },
