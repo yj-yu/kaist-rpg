@@ -84,7 +84,7 @@
       const hh = Math.floor(K.clock?.minutes ?? 0) % 1440, kh = Math.floor(hh / 60), km = String(hh % 60).padStart(2, "0");
       if (c && c.rang) {
         const Q = quiz(c) || ["kiitos", [["고마워", "thanks"], ["안녕", "hi"], ["친구", "friend"]]];
-        parts.push(el("p", null, L("화면 너머로 엘리가 손을 흔든다. 창밖으로 호수가 보인다.", "Elli waves through the screen. A lake outside her window.")));
+        parts.push(el("p", null, L("화면 너머로 엘리가 손을 흔든다. 창밖으로 호수가 보인다.", "Elli waves through the screen. A lake outside the window.")));
         parts.push(el("p", "say", L(`엘리: "내가 가르쳐 준 말 기억해? '${Q[0]}'는 무슨 뜻이었지?"`, `Elli: "Remember what I taught you? What does '${Q[0]}' mean?"`)));
         const order = [0, 1, 2].sort((a, b) => mix(c.day + Q[0] + a) - mix(c.day + Q[0] + b));
         for (const i of order) { const b = btn(P(Q[1][i]), () => { const r = answer(i); show(r?.right ? L(`엘리: "맞아! 한국 가면 또 언어 교환하자."`, `Elli: "Right! Let's do language exchange again when I visit."`) : L(`엘리: "아깝다! 정답은 '${P(Q[1][0])}'. 다음 통화 때 또 물어볼 거야."`, `Elli: "So close! It's '${P(Q[1][0])}'. I'll quiz you again next call."`)); }); b.dataset.ans = i; b.style.cssText += ";display:block;margin:4px 0"; parts.push(b); }

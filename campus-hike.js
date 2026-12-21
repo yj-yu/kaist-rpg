@@ -19,7 +19,7 @@
     [["등산로 입구 약수터. 물맛이 시원해 보인다.", "A spring at the trailhead. The water looks cold."], [[["한 바가지 마시고 가기", "Drink a ladleful"], 12, 10], [["그냥 지나가기", "Keep going"], 0, 0]]],
     [["갈림길. 왼쪽은 가파른 지름길, 오른쪽은 완만한 둘레길.", "A fork: steep shortcut left, gentle loop right."], [[["왼쪽 지름길", "Steep shortcut"], -10, -15], [["오른쪽 둘레길", "Gentle loop"], 0, 15]]],
     [["다람쥐가 길 한가운데서 도토리를 까먹고 있다.", "A squirrel is shelling an acorn in the middle of the path."], [[["사진 찍고 가기", "Snap a photo"], 0, 10], [["살금살금 비켜 가기", "Tiptoe around it"], 0, 0]]],
-    [["쉼터 정자. 등산객 할아버지가 귤을 건넨다.", "A rest pavilion. An old hiker offers you a tangerine."], [[["앉아서 귤 먹고 쉬기", "Sit and eat the tangerine"], 15, 20], [["고맙다고 받아 들고 걷기", "Thank him and walk on"], 5, 0]]],
+    [["쉼터 정자. 등산객 할아버지가 귤을 건넨다.", "A rest pavilion. An old hiker offers you a tangerine."], [[["앉아서 귤 먹고 쉬기", "Sit and eat the tangerine"], 15, 20], [["고맙다고 받아 들고 걷기", "Say thanks and walk on"], 5, 0]]],
     [["마지막 나무 계단. 끝이 안 보인다.", "The final wooden stairs. You can't see the end."], [[["숫자 세면서 한 칸씩", "Count each step"], -4, 10], [["숨 참고 한 번에", "Hold your breath and power up"], -12, -5]]]
   ];
   const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };

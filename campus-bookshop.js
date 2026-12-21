@@ -29,7 +29,7 @@
   ];
   const PASSAGES = [
     ["poem", ["갑천에 두고 온 말", "Words I Left by the Gapcheon"], ["\"다리 밑에서 하던 말들은 물살이 다 가져갔지만, 너는 아직 여기 있다.\"", "\"The river took the words we said under the bridge, but you're still here.\""]],
-    ["novel", ["하숙집 마지막 여름", "The Last Summer at the Boarding House"], ["\"주인 할머니는 이사 가는 날에도 밥을 지었다. 먹고 가라는 말 대신이었다.\"", "\"On moving day the landlady still made rice. It was her way of saying eat before you go.\""]],
+    ["novel", ["하숙집 마지막 여름", "The Last Summer at the Boarding House"], ["\"주인 할머니는 이사 가는 날에도 밥을 지었다. 먹고 가라는 말 대신이었다.\"", "\"On moving day the grandma who owned the house still made rice. It was a way of saying eat before you go.\""]],
     ["sci", ["별은 왜 깜빡일까", "Why Do Stars Twinkle?"], ["\"별은 깜빡이지 않는다. 깜빡이는 건 우리 쪽 공기다. 흔들리는 건 늘 보는 쪽이다.\"", "\"Stars don't twinkle. Our air does. It's always the one watching who wavers.\""]]
   ];
   const el = (tg, c, x) => { const n = document.createElement(tg); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
@@ -132,7 +132,7 @@
     function endView(r) {
       const h3 = el("h3", null, r.saved ? L("🎉 1년 더!", "🎉 One more year!") : L("📦 골목 안으로 이사", "📦 Moving down the alley")); h3.id = "bookshop-done";
       const parts = [title(), h3, say(P(r.passage[2]))];
-      parts.push(el("p", null, r.saved ? L("박수가 끝나자 맨 뒷줄 손님이 일어선다. 건물 주인이었다. \"이렇게 사람이 오는 가게를 내보내면 내가 욕먹지. 1년 더 해요.\" 윤 사장님이 안경을 벗고 한참 눈을 비빈다.", "When the applause ends, a man in the back row stands. The building owner. \"I'd never live it down if I kicked out a shop this full. Stay another year.\" Owner Yoon takes off his glasses and rubs his eyes for a long time.") : L("박수가 끝나고 윤 사장님이 말한다. \"골목 안에 작은 자리를 구했어. 책은 반만 가져가지만 오늘 온 사람들은 다 데려갈 거야.\"", "After the applause Owner Yoon speaks. \"I found a small spot down the alley. I can only take half the books, but I'm taking everyone who came tonight.\"")));
+      parts.push(el("p", null, r.saved ? L("박수가 끝나자 맨 뒷줄 손님이 일어선다. 건물 주인이었다. \"이렇게 사람이 오는 가게를 내보내면 내가 욕먹지. 1년 더 해요.\" 윤 사장님이 안경을 벗고 한참 눈을 비빈다.", "When the applause ends, someone in the back row stands. The building owner. \"I'd never live it down if I kicked out a shop this full. Stay another year.\" Owner Yoon takes off their glasses and rubs his eyes for a long time.") : L("박수가 끝나고 윤 사장님이 말한다. \"골목 안에 작은 자리를 구했어. 책은 반만 가져가지만 오늘 온 사람들은 다 데려갈 거야.\"", "After the applause Owner Yoon speaks. \"I found a small spot down the alley. I can only take half the books, but I'm taking everyone who came tonight.\"")));
       if (r.ids.length) parts.push(el("p", "sub", L(`${r.ids.map(nm).join(", ")}: 우정 +3`, `${r.ids.map(nm).join(", ")}: bond +3`)));
       parts.push(el("p", "sub", L("가방에 헌책방 도장 찍힌 책, XP +150", "Stamped book in your bag, +150 XP")));
       frame(parts);

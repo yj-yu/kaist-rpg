@@ -13,7 +13,7 @@
   // 장: [장면, 고르기 [글, 좋은가, 반응]]
   const STEPS = [
     [["도안동 체육센터 저녁 수영장. 꽃무늬 수영모를 쓴 할머니가 사다리를 붙잡고 발끝만 물에 담근 채 십 분째 서 있다. 강사님이 다른 줄을 봐 주느라 바쁘다.", "The evening pool at the Doan-dong sports center. A grandmother in a flowered swim cap has stood at the ladder for ten minutes, only their toes in the water. The instructor is busy with another lane."],
-      [[["옆 레인에서 \"물 따뜻해요\" 하고 말을 건다", "Call over from the next lane, \"The water's warm\""], 1, ["\"따뜻하면 뭐 해, 무서운데.\" 임 할머니가 웃는다. \"손녀가 여름에 바다 가재. 그 전에 물에 한 번은 떠 보고 싶어.\"", "\"Warm doesn't help when you're scared.\" Grandma Im laughs. \"My granddaughter wants to go to the sea this summer. I'd like to float just once before then.\""]],
+      [[["옆 레인에서 \"물 따뜻해요\" 하고 말을 건다", "Call over from the next lane, \"The water's warm\""], 1, ["\"따뜻하면 뭐 해, 무서운데.\" 임 할머니가 웃는다. \"손주가 여름에 바다 가재. 그 전에 물에 한 번은 떠 보고 싶어.\"", "\"Warm doesn't help when you're scared.\" Grandma Im laughs. \"My grandkid wants to go to the sea this summer. I'd like to float just once before then.\""]],
        [["사다리 옆에 서서 같이 한 칸씩 내려가자고 한다", "Stand by the ladder and offer to go down one rung at a time together"], 1, ["한 칸, 또 한 칸. 물이 허리까지 오자 할머니가 숨을 내쉰다. \"바닥이 있네.\"", "One rung, then another. When the water reaches their waist, Grandma exhales. \"There's a floor.\""]],
        [["내 운동하러 레인 끝으로 간다", "Head to the end of the lane for your own workout"], 0, ["턴을 하고 돌아봐도 할머니는 아직 사다리에 있다.", "When you turn at the wall, Grandma's still at the ladder."]]]],
     [["얕은 쪽. 할머니가 얼굴을 물에 대자마자 들어 올린다. \"코로 물이 들어가.\"", "The shallow end. Grandma puts their face in the water and jerks it right back up. \"Water goes up my nose.\""],

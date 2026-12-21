@@ -12,7 +12,7 @@
   // c: 선택지 [글, 판정 {k, lv} 또는 null, 성공 결과, 실패 결과]. 결과 {t, xp, won, min}
   const SCENES = [
     { id: "seat", ic: "🧓", t: ["할머니 한 분이 장바구니를 들고 타신다. 빈자리가 없다.", "An elderly lady boards with a shopping cart. No empty seats."], c: [
-      [["자리를 양보한다", "Give up your seat"], null, { t: ["할머니가 사탕 하나를 쥐여 주셨다. 공부 열심히 하라는 말과 함께.", "She presses a candy into your hand and tells you to study hard."], xp: 25 }],
+      [["자리를 양보한다", "Give up your seat"], null, { t: ["할머니가 사탕 하나를 쥐여 주셨다. 공부 열심히 하라는 말과 함께.", "Grandma presses a candy into your hand and tells you to study hard."], xp: 25 }],
       [["창밖을 보는 척한다", "Pretend to look outside"], null, { t: ["다음 정류장에서 다른 사람이 일어났다. 괜히 귀가 뜨겁다.", "Someone else stands up at the next stop. Your ears feel warm."], xp: 0 }]] },
     { id: "homework", ic: "📐", t: ["옆자리 고등학생이 수학 문제집을 붙들고 한숨을 쉰다.", "The high schooler next to you sighs over a math workbook."], c: [
       [["슬쩍 풀이를 알려 준다", "Quietly show the solution"], { k: "int", lv: 1 }, { t: ["\"아 이렇게 하는 거구나!\" 학생 눈이 반짝였다.", "\"Oh, that's how it works!\" Their eyes light up."], xp: 40 }, { t: ["둘이서 같은 데서 막혔다. 답지를 보고 같이 웃었다.", "You both get stuck at the same step. You check the answer key and laugh together."], xp: 10 }],

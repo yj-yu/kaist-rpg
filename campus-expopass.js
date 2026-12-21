@@ -54,7 +54,7 @@
       if (S.done || S.ready || S.step >= N) return;
       if (!ANY && (e?.mode !== "bus" || e?.to !== PLACE || d() <= S.day || mix("expo:" + d()) % 2 !== 0)) return;
       S.ready = true; save();
-      K.toast?.(L("🎫 한빛탑 광장 벤치에 낯익은 할머니와 손주가 앉아 있다.", "🎫 A familiar grandmother and grandson sit on a Hanbit Tower plaza bench."));
+      K.toast?.(L("🎫 한빛탑 광장 벤치에 낯익은 할머니와 손주가 앉아 있다.", "🎫 A familiar grandmother and grandkid sit on a Hanbit Tower plaza bench."));
       K.refreshGoals?.();
     });
     const ready = () => S.ready && !S.done && S.step < N;

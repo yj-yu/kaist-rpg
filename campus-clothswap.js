@@ -34,7 +34,7 @@
   ];
   const GUESTS = [
     ["🧓", ["옆 동네 할아버지", "A grandpa from the next block"]], ["👩‍🎓", ["새내기 대학생", "A first-year student"]],
-    ["🧑‍🍳", ["빵집 아르바이트생", "A bakery part-timer"]], ["👩‍👧", ["딸과 온 엄마", "A mom with her daughter"]],
+    ["🧑‍🍳", ["빵집 아르바이트생", "A bakery part-timer"]], ["👩‍👧", ["아이와 온 엄마", "A mom with a kid"]],
     ["🧑‍🎨", ["그림 그리는 청년", "A young painter"]], ["🏃", ["갑천 러닝 동호인", "A Gapcheon runner"]],
     ["🧑‍💼", ["면접 앞둔 취준생", "A job seeker with an interview"]]
   ];

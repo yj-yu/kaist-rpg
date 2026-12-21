@@ -24,7 +24,7 @@
     K.on("homeCall", e => say("mom", e?.ramen ? ["반찬 보냈다. 냉장고 꼭 넣어.", "Sent side dishes. Fridge, right away."] : e?.askBack ? ["오늘 통화 좋았다 😊", "Loved our call today 😊"] : ["다음 주에도 전화할게.", "I'll call next week too."]));
     K.on("siblingVisit", e => { if (e?.missed) say("sib", ["대전역 혼자 구경 잘함 😑", "Had a great solo tour of the station 😑"]); else { say("sib", ["대전 다녀옴. 사진 백 장 찍음", "Back from Daejeon. Took a hundred photos"]); say("dad", ["👍", "👍"]); } });
     K.on("siblingMock", e => say("sib", [`모의고사 수학 ${e?.grade}등급`, `Mock exam math: grade ${e?.grade}`]));
-    K.on("momGift", () => say("sib", ["엄마 선물 부쳤다. 엄마한테 말하지 마", "Mom's gift is in the mail. Don't tell her"]));
+    K.on("momGift", () => say("sib", ["엄마 선물 부쳤다. 엄마한테 말하지 마", "Mom's gift is in the mail. Don't tell Mom"]));
     K.on("momBirthday", e => { say("mom", e?.score >= 3 ? ["선물 고마워 우리 애들 ❤️", "Thank you for the gift, my kids ❤️"] : ["선물 잘 받았어. 고마워.", "Got the gift. Thank you."]); say("dad", ["👍", "👍"]); });
 
     const shots = () => Object.keys(K.busPhoto?.state?.got || {});

@@ -34,7 +34,7 @@
   // 집: 식구, 못 먹는 표지, 반가운 표지(+), 설명
   const HOUSES = {
     baby: { ic: "👶", n: ["아기 키우는 집", "Family with a baby"], size: 3, no: [], like: { baby: 3, dairy: 2 }, d: ["돌 안 된 아기가 있어요. 우유도 반가워해요.", "There's a baby under one. They'd welcome milk too."] },
-    grandma: { ic: "👵", n: ["혼자 사시는 할머니", "Grandma living alone"], size: 1, no: ["salty"], like: { soft: 3, fruit: 1 }, d: ["이가 약하시고 혈압 때문에 짠 건 못 드세요.", "Weak teeth, and no salty food for her blood pressure."] },
+    grandma: { ic: "👵", n: ["혼자 사시는 할머니", "Grandma living alone"], size: 1, no: ["salty"], like: { soft: 3, fruit: 1 }, d: ["이가 약하시고 혈압 때문에 짠 건 못 드세요.", "Weak teeth, and no salty food because of blood pressure."] },
     allergy: { ic: "🧒", n: ["땅콩 알레르기 아이네", "Family with a peanut-allergic kid"], size: 4, no: ["peanut"], like: { protein: 2, staple: 1 }, d: ["아이가 땅콩 알레르기예요. 한창 클 때라 단백질이 반가워요.", "The child is allergic to peanuts. Growing kids, so protein is welcome."] },
     student: { ic: "🎒", n: ["자취하는 대학원생", "Grad student living alone"], size: 1, no: [], like: { staple: 2 }, d: ["뭐든 잘 먹지만 밥이 될 만한 게 제일 좋대요.", "Eats anything, but filling staples are best."] },
     veg: { ic: "🥗", n: ["채식하는 가족", "Vegetarian family"], size: 2, no: ["meat"], like: { veg: 3, fruit: 1 }, d: ["고기, 생선은 안 먹어요. 두부를 특히 좋아해요.", "No meat or fish. They especially like tofu."] },

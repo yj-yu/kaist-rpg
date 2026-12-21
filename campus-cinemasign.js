@@ -13,7 +13,7 @@
   // 장: [장면, 고르기 [글, 좋은가, 반응]]
   const STEPS = [
     [["은행동 골목 끝 옛 극장. 사다리 위에서 할아버지가 커다란 붓으로 배우 얼굴을 그리고 있다. 간판 아래 종이 한 장. '이달 말 영업 종료. 그동안 고마웠습니다.'", "An old cinema at the end of an Eunhaeng-dong alley. Up a ladder, a grandpa paints a giant actor's face with a broad brush. A sheet of paper below the sign: 'Closing at the end of the month. Thank you for everything.'"],
-      [[["사다리를 붙잡아 드린다", "Hold the ladder steady for them"], 1, ["할아버지가 내려다보며 웃는다. \"사십 년 동안 사다리 잡아 준 사람은 우리 마누라랑 학생뿐이네.\"", "Grandpa looks down and grins. \"In forty years, only my wife and you have held this ladder.\""]],
+      [[["사다리를 붙잡아 드린다", "Hold the ladder steady for them"], 1, ["할아버지가 내려다보며 웃는다. \"사십 년 동안 사다리 잡아 준 사람은 우리 짝꿍이랑 학생뿐이네.\"", "Grandpa looks down and grins. \"In forty years, only my partner and you have held this ladder.\""]],
        [["간판이 손으로 그린 거냐고 묻는다", "Ask if the sign is really hand-painted"], 1, ["\"요샌 다 인쇄지. 이 동네에 손 간판은 이게 마지막이야.\"", "\"Everything's printed now. This is the last hand-painted sign in the neighborhood.\""]],
        [["사진 한 장 찍고 지나간다", "Snap a photo and keep walking"], 0, ["사진 속 간판은 반쯤 그려진 얼굴이다. 눈이 아직 없다.", "In the photo the sign is a half-finished face. No eyes yet."]]]],
     [["할아버지가 페인트 통을 늘어놓는다. \"마지막 간판은 영화 말고 다른 걸 그리고 싶어. 근데 색부터 맞춰야지. 저녁 햇빛에 보일 색으로.\"", "Grandpa lines up paint cans. \"For the last sign, I want to paint something other than a movie. But colors first. Ones that show in evening light.\""],

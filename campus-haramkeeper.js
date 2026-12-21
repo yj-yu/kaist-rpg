@@ -24,7 +24,7 @@
        [["다음엔 내가 갈아타는 곳 알려 줄게", "Next time I'll show you the transfer"], ["\"진짜요? 그럼 다음 배달은 같이 가요!\"", "\"Really? Then let's do the next delivery together!\""]]]],
     ["😣", ["열쇠 일지 4. 실수했어요. 답장 하나를 엉뚱한 사람한테 줬어요. 둔산 구두 부스 사장님 건데 미술관 해설사님한테... 다시 받아 왔어요.", "Key log 4. I messed up. I gave a reply to the wrong person. It was for the Dunsan shoe booth owner, but I gave it to the museum docent... I got it back."],
       [[["나도 처음엔 편지 거꾸로 붙였어", "I pinned my first letter upside down"], ["\"하하하 진짜요? 그럼 저 괜찮은 거죠?\" 한결 가벼워진 말투다.", "\"Hahaha really? So I'm okay?\" The tone is much lighter."]],
-       [["해설사님도 편지 읽고 좋아하셨겠다", "Bet the docent enjoyed reading it"], ["\"사실 웃으면서 자기도 답장 쓴대요. 실수 덕에 한 통 늘었어요.\"", "\"Actually she laughed and said she'd write one too. My mistake earned us a letter.\""]]]],
+       [["해설사님도 편지 읽고 좋아하셨겠다", "Bet the docent enjoyed reading it"], ["\"사실 웃으면서 자기도 답장 쓴대요. 실수 덕에 한 통 늘었어요.\"", "\"Actually they laughed and said they'd write one too. My mistake earned us a letter.\""]]]],
     ["🔍", ["열쇠 일지 5. 반납함에 매주 오는 새내기가 있어요. 늘 2권만 읽고 가요. 나중에 열쇠 맡겨도 될까요?", "Key log 5. There's a freshman who comes to the return box every week. Always reads Volume 2 and leaves. Could I hand them the keys someday?"],
       [[["너한테 그랬던 것처럼 먼저 말 걸어 봐", "Talk to them first, like someone did for you"], ["\"선배가 저한테 했던 것처럼요. 다음 주에 말 걸어 볼게요.\"", "\"Like you did for me. I'll say hi next week.\""]],
        [["그 친구가 답장을 쓰면 그때", "When they write a reply, then"], ["\"아, 답장이 열쇠네요. 기다려 볼게요.\"", "\"Oh, the reply is the key. I'll wait.\""]]]],
