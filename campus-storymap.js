@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["carerkid", "💊", ["열일곱 살의 약 시간표", "A Seventeen-Year-Old's Med Schedule"], "doryong-sinseong", null, () => (K.carerKid?.state?.step || 0) > 0, () => K.carerKid?.open?.()],
       ["onestop", "🫁", ["한 정거장씩", "One Stop at a Time"], "doan-gwanjeo", null, () => (K.oneStop?.state?.step || 0) > 0, () => K.oneStop?.open?.()],
       ["onelegbreak", "🦿", ["한 다리의 프리즈", "The One-Leg Freeze"], "daeheung-eunhaeng-seonhwa", null, () => (K.oneLegBreak?.state?.step || 0) > 0, () => K.oneLegBreak?.open?.()],
       ["hatday", "🧢", ["아린의 모자 도서관", "Arin's Hat Library"], "daedeok-songchon", null, () => (K.hatDay?.state?.step || 0) > 0, () => K.hatDay?.open?.()],
