@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["midnightcharge", "🔌", ["배터리 3퍼센트", "Battery at 3 Percent"], "station-market", null, () => (K.midnightCharge?.state?.step || 0) > 0, () => K.midnightCharge?.open?.()],
       ["goryeoroots", "🫚", ["사샤의 당근 김치", "Sasha's Carrot Kimchi"], "noeun", null, () => (K.goryeoRoots?.state?.step || 0) > 0, () => K.goryeoRoots?.open?.()],
       ["nongma", "🥔", ["금별의 감자 국수", "Geumbyeol's Potato Noodles"], "junggu-south", null, () => (K.nongma?.state?.step || 0) > 0, () => K.nongma?.open?.()],
       ["soberday", "🥤", ["백스무 날째 사장님", "Day One Hundred Twenty"], "dunsan-tanbang", null, () => (K.soberDay?.state?.step || 0) > 0, () => K.soberDay?.open?.()],
