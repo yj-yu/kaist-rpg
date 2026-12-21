@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["haegeumtic", "🪕", ["흡, 그리고 해금", "Hup, and the Haegeum"], "daedeok-songchon", null, () => (K.haegeumTic?.state?.step || 0) > 0, () => K.haegeumTic?.open?.()],
       ["doorbag", "🍰", ["현관 앞 가방", "The Bag by the Door"], "yuseong-center", null, () => (K.doorBag?.state?.step || 0) > 0, () => K.doorBag?.open?.()],
       ["threeseconds", "⏳", ["기다려 주는 삼 초", "Three Seconds of Waiting"], "gwanpyeong-jeonmin", null, () => (K.threeSeconds?.state?.step || 0) > 0, () => K.threeSeconds?.open?.()],
       ["lastfarewell", "🤍", ["봉수 할아버지의 배웅", "Seeing Grandpa Bongsu Off"], "yongjeon-gayang", null, () => (K.lastFarewell?.state?.step || 0) > 0, () => K.lastFarewell?.open?.()],

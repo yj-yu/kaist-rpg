@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["haegeumtic", "u", ["편하게 듣는 귀", "The Relaxed Listener"], ["송촌에서 투렛이 있는 예강이 동춘당 공원 국악 마당에서 해금을 끝까지 연주하도록 곁에 있기", "Stay with Yegang, who has Tourette's, until they play the haegeum all the way through at the Dongchundang park festival in Songchon"], "haegeumTicDone", 1],
     ["doorbag", "u", ["기다려 주는 어른", "A Grown-up Who Waits"], ["유성 봉명동 위탁 가정의 열세 살 새솔이 첫 생일을 맞고 가방에서 한 가지를 꺼내기까지 곁에 있기", "Stay with Saesol, 13, in foster care in Bongmyeong-dong, through a first birthday until they take one thing out of the bag"], "doorBagDone", 1],
     ["threeseconds", "u", ["기다리는 청중", "The Audience That Waits"], ["관평 테크노밸리에서 말을 더듬는 온유가 투자 설명회를 직접 끝까지 발표하도록 함께 연습하기", "Practice with Onyu, who stutters, until they deliver the whole investor pitch themselves in Gwanpyeong Techno Valley"], "threeSecondsDone", 1],
     ["lastfarewell", "u", ["이웃의 배웅", "A Neighbor's Farewell"], ["가양동에서 연고 없이 떠난 봉수 할아버지를 동네 사람들과 함께 배웅하기", "See off Grandpa Bongsu, who passed with no next of kin, together with Gayang-dong neighbors"], "lastFarewellDone", 1],
@@ -969,6 +970,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("haegeumTic", e => { if (e?.done) bump("haegeumTicDone"); });
     K.on("doorBag", e => { if (e?.done) bump("doorBagDone"); });
     K.on("threeSeconds", e => { if (e?.done) bump("threeSecondsDone"); });
     K.on("lastFarewell", e => { if (e?.done) bump("lastFarewellDone"); });
