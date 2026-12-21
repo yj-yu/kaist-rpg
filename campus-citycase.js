@@ -17,7 +17,7 @@
     ["🐻", ["사라진 마스코트 탈", "The Missing Mascot Suit"], ["유성 축제 전날, 마스코트 곰 탈이 사라졌어요. 행사 담당자가 울상이에요.", "The night before the Yuseong festival, the bear mascot suit vanished. The organizer is in despair."],
       { "yuseong-center": ["축제 천막 뒤에 곰털 같은 갈색 털이 몇 가닥. 그 옆에 세탁소 영수증이 떨어져 있다.", "A few brown fur strands behind the festival tent, and a dry-cleaning receipt beside them."],
         "wolpyeong-galma": ["세탁소 사장님: '어제 커다란 털옷 하나 맡겼는데, 맡긴 사람이 탈 머리는 안 가져왔더라고.'", "Dry cleaner: 'Someone dropped off a huge fur suit yesterday, but without the head.'"],
-        "noeun": ["노은 시장 상인: '곰 머리 쓰고 돌아다니는 청년을 봤어. 땀을 엄청 흘리던데. 연습한다고.'", "Noeun vendor: 'Saw a young guy walking around in a bear head, sweating buckets. Said he was practicing.'"] },
+        "noeun": ["노은 시장 상인: '곰 머리 쓰고 돌아다니는 청년을 봤어. 땀을 엄청 흘리던데. 연습한다고.'", "Noeun vendor: 'Saw a young person walking around in a bear head, sweating buckets. Said they were practicing.'"] },
       [[["행사 담당자", "The organizer"], ["\"제가 왜요? 저도 찾고 있다고요!\"", "\"Why would I? I'm looking for it too!\""]], [["새로 뽑힌 탈 알바생", "The new mascot hire"], ["\"저... 그게... 내일 잘하고 싶어서요...\"", "\"Um... I just wanted to do well tomorrow...\""]], [["옆 동네 축제 위원장", "The rival festival chair"], ["\"우리 축제가 더 재밌는 건 사실이지만요.\"", "\"Our festival is more fun, but that's beside the point.\""]]],
       1, ["새 알바생이 탈을 몰래 빌려 밤새 연습하고, 땀 냄새가 나서 몸통은 세탁소에 맡겼다. 담당자는 웃으며 알바생에게 연습실 열쇠를 줬다.", "The new hire borrowed the suit to practice all night, and sent the sweaty body to the cleaners. The organizer laughed and gave them a practice room key."]],
     ["🥐", ["빵 레시피 쪽지 실종", "The Lost Bread Recipe"], ["은행동 빵집 사장님의 30년 된 레시피 쪽지가 사라졌어요.", "The Eunhaeng-dong baker's thirty-year-old recipe card is gone."],

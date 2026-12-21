@@ -313,7 +313,7 @@
     comic: ["만화카페 다락에 나란히 누워 각자 읽던 오후, 말 안 해도 편했어.", "That afternoon side by side in the comic cafe loft, reading our own books. Comfortable without words."],
     billiards: ["노은 당구장에서 각도 재느라 한참 서 있던 네 모습, 진지해서 웃겼어.", "You standing forever measuring angles at the Noeun hall. So serious, so funny."],
     citytour: ["시티투어 버스 2층 맨 앞자리, 우리 둘이 관광객 같았지.", "Front seats on the top deck of the tour bus. We looked like total tourists."],
-    wedding: ["사촌 형 결혼식에 같이 와 준 거, 혼자였으면 진짜 어색했을 거야.", "Thanks for coming to my cousin's wedding. Alone it would've been so awkward."],
+    wedding: ["사촌 결혼식에 같이 와 준 거, 혼자였으면 진짜 어색했을 거야.", "Thanks for coming to my cousin's wedding. Alone it would've been so awkward."],
     badminton: ["갑천 둔치에서 같이 복식 친 새벽, 땀 식히며 본 강물이 기억나.", "That dawn doubles game by the Gapcheon, and the river while we cooled off."],
     bath: ["목욕탕 갔다 나와서 바나나우유 마시던 날, 그게 제일 대전 같았어.", "Banana milk after the bathhouse. That day felt the most Daejeon of all."],
     tea: ["찻집에서 나를 손님으로 불러 준 거 좋았어. 차 맛도 좋았고.", "Loved being your guest at the tea house. The tea was great too."],

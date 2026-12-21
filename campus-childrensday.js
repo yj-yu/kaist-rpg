@@ -37,7 +37,7 @@
     const kid = () => KIDS[cal().year % KIDS.length];
     const done = () => !!S.years[cal().year];
     const cur = () => (S.cur && S.cur.year === cal().year ? S.cur : (S.cur = { year: cal().year, step: 0, miss: 0, bmiss: 0, amiss: 0 }));
-    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.kid_balloon) K.bag.ITEMS.kid_balloon = { ic: "🎈", n: ["아이가 준 풍선", "Balloon from a kid"], price: 0, buff: 10, d: ["\"이거 언니(형) 줄게.\" 보면 10분 동안 XP +10%.", "\"You can have this.\" +10% XP for 10 min."] }; };
+    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.kid_balloon) K.bag.ITEMS.kid_balloon = { ic: "🎈", n: ["아이가 준 풍선", "Balloon from a kid"], price: 0, buff: 10, d: ["\"이거 대학생 쌤 줄게.\" 보면 10분 동안 XP +10%.", "\"You can have this.\" +10% XP for 10 min."] }; };
     setTimeout(reg, 0);
 
     function booth(k) {

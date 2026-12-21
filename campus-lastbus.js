@@ -14,7 +14,7 @@
   try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { ...S, ...o }; } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const SAUNA = [
-    ["옆자리 관중이 계란을 두 개 까서 하나를 건넨다. \"막차 놓쳤지? 나도 삼십 년째 놓쳐.\"", "The man next to you peels two eggs and hands you one. \"Missed the last bus? Me too, for thirty years.\""],
+    ["옆자리 관중이 계란을 두 개 까서 하나를 건넨다. \"막차 놓쳤지? 나도 삼십 년째 놓쳐.\"", "The fan next to you peels two eggs and hands you one. \"Missed the last bus? Me too, for thirty years.\""],
     ["수면실 TV에서 옛날 사극이 나온다. 아무도 안 보는데 아무도 안 끈다.", "An old period drama plays in the sleep room. Nobody watches, nobody turns it off."],
     ["식혜 한 캔을 마시고 양머리 수건을 접었다. 거울 속 내가 꽤 그럴듯하다.", "A can of sweet rice drink and a towel folded into sheep ears. You look pretty legit in the mirror."],
     ["같은 학교 잠바를 입은 사람이 구석에서 노트북을 켠다. 눈이 마주치자 둘 다 못 본 척했다.", "Someone in a KAIST jacket opens a laptop in the corner. You lock eyes and both pretend you didn't."],

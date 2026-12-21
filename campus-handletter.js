@@ -328,7 +328,7 @@
     comic: ["📚", ["만화카페에서 네가 추천해 준 거, 결말 안 말해 줘서 진짜 고마웠어.", "Thanks for recommending that comic without spoiling the ending."]],
     billiards: ["🎱", ["당구장에서 진 사람이 짜장면 사기로 한 거, 다음엔 내가 이긴다.", "Loser buys the noodles at the billiards hall. Next time I win."]],
     citytour: ["🚌", ["시티투어 버스에서 이어폰 한쪽 나눠 낀 거, 그 노래 들으면 대청호가 생각나.", "Sharing earbuds on the City Tour bus. That song still brings back the lake."]],
-    wedding: ["💐", ["사촌 형 결혼식에서 휴지 건네준 거, 형한테도 말했어. 좋은 친구 뒀다더라.", "I told my cousin about you handing me tissues at the wedding. They said I've got a good friend."]],
+    wedding: ["💐", ["사촌 결혼식에서 휴지 건네준 거, 사촌한테도 말했어. 좋은 친구 뒀다더라.", "I told my cousin about you handing me tissues at the wedding. They said I've got a good friend."]],
     badminton: ["🏸", ["둔치에서 네가 몸 날려 받아 준 그 공, 아직도 생각나.", "That shot you dove for on the riverside court, I still think about it."]],
     bath: ["♨️", ["목욕탕에서 등 밀어 준 거, 그날 이후로 너랑은 못 숨길 게 없어.", "After that bathhouse back scrub, there's nothing I can hide from you."]],
     tea: ["🍵", ["네가 우려 준 차, 그 향이 아직 생각나. 다음엔 내가 우려 볼게.", "I still remember the tea you brewed for me. Next time I'll brew one."]],

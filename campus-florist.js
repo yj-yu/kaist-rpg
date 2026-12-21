@@ -66,12 +66,12 @@
   const GUESTS = [
     [["회사원", "Office worker"], ["\"팀장님이 이번에 퇴직하세요. 고마웠다고, 존경했다고 전하고 싶어요. 3만 원 안으로요.\"", "\"My team lead is retiring. I want to say thank you, and that I looked up to them. Under 30,000 won.\""], { tags: ["thanks", "respect"], colors: null, budget: 30000, party: true }],
     [["고등학생", "High schooler"], ["\"친구가 시험 떨어졌어요. 힘내라고 주고 싶은데 2만 원밖에 없어요. 밝은 색으로요.\"", "\"My friend failed an exam. I want to cheer them up but I only have 20,000 won. Something bright.\""], { tags: ["cheer"], colors: ["yellow"], budget: 20000, party: false }],
-    [["할아버지", "Elderly man"], ["\"결혼 50주년이에요. 짝꿍이 분홍색을 좋아해요. 돈은 넉넉히, 4만 원.\"", "\"It's our 50th anniversary. My partner loves pink. I can spend 40,000 won.\""], { tags: ["love", "thanks"], colors: ["pink"], budget: 40000, party: true }],
+    [["할아버지", "Grandpa"], ["\"결혼 50주년이에요. 짝꿍이 분홍색을 좋아해요. 돈은 넉넉히, 4만 원.\"", "\"It's our 50th anniversary. My partner loves pink. I can spend 40,000 won.\""], { tags: ["love", "thanks"], colors: ["pink"], budget: 40000, party: true }],
     [["이웃 아주머니", "Neighbor"], ["\"옆집 분이 큰 수술을 받으셨어요. 쾌차하시라고, 위로가 되게요. 2만 5천 원.\"", "\"The neighbor just had major surgery. Something comforting, for a good recovery. 25,000 won.\""], { tags: ["comfort", "cheer"], colors: null, budget: 25000, party: false }],
     [["새내기 부모", "New student's parent"], ["\"아이가 내일 대학 입학식이에요. 새 출발 축하로, 노란 계열이면 좋겠어요. 3만 원.\"", "\"My kid starts university tomorrow. To celebrate a new start, something yellowish. 30,000 won.\""], { tags: ["start", "cheer"], colors: ["yellow"], budget: 30000, party: true }],
     [["카페 사장님", "Cafe owner"], ["\"가게 1주년이에요. 와 준 손님들께 고맙다는 뜻으로 계산대에 둘 거예요. 빨강이나 분홍. 2만 5천 원.\"", "\"It's the cafe's first anniversary. For the counter, to thank our customers. Red or pink. 25,000 won.\""], { tags: ["thanks"], colors: ["red", "pink"], budget: 25000, party: true }],
     [["대학생", "College student"], ["\"룸메랑 크게 싸웠어요. 미안하다고 하고 싶은데 말로는 못 하겠어요. 보라나 파랑. 3만 5천 원.\"", "\"I had a big fight with my roommate. I want to say sorry but can't find the words. Purple or blue. 35,000 won.\""], { tags: ["sorry"], colors: ["purple", "blue"], budget: 35000, party: false }],
-    [["아주머니", "Woman in black"], ["\"오랜 친구를 보내는 자리에 가요. 조용하고 단정하게. 2만 원.\"", "\"I'm going to say goodbye to an old friend. Quiet and simple. 20,000 won.\""], { tags: ["mourn", "comfort"], colors: null, budget: 20000, party: false }]
+    [["검은 옷 손님", "Customer in black"], ["\"오랜 친구를 보내는 자리에 가요. 조용하고 단정하게. 2만 원.\"", "\"I'm going to say goodbye to an old friend. Quiet and simple. 20,000 won.\""], { tags: ["mourn", "comfort"], colors: null, budget: 20000, party: false }]
   ];
   const ARC = [
     [["\"저, 처음 사 보는데요... 좋아하는 사람한테 주려고요. 분홍이 어울리는 사람이에요. 2만 5천 원이요.\"", "\"Um, it's my first time buying flowers... For someone I like. Pink suits them. 25,000 won.\""], { tags: ["love"], colors: ["pink"], budget: 25000, party: false }],

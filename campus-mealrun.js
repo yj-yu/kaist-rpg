@@ -113,7 +113,7 @@
       const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
       dialog.replaceChildren(el("h2", null, L("⏲️ 따끈한 도시락 배달", "⏲️ Hot meal delivery")), ...parts); if (!dialog.open) dialog.showModal();
     }
-    const doneMsg = z => z.end ? L(`마지막 집 할아버지가 뚜껑을 열자 김이 모락 올라온다. "아직 뜨끈하네, 고마워요." 별 ${z.end.stars}개, 봉사 2시간.`, `At the last house, steam rises as the grandfather opens the lid. "Still warm. Thank you." ${z.end.stars} stars, 2 volunteer hours.`) : L("이 골목은 다 돌렸어요. 다음 골목 도시락을 받아요.", "This street is done. Take the next street's meals.");
+    const doneMsg = z => z.end ? L(`마지막 집 할아버지가 뚜껑을 열자 김이 모락 올라온다. "아직 뜨끈하네, 고마워요." 별 ${z.end.stars}개, 봉사 2시간.`, `At the last house, steam rises as the grandpa opens the lid. "Still warm. Thank you." ${z.end.stars} stars, 2 volunteer hours.`) : L("이 골목은 다 돌렸어요. 다음 골목 도시락을 받아요.", "This street is done. Take the next street's meals.");
     function open() {
       const parts = [], c = S.cur;
       if (note) { parts.push(el("p", "say", note)); note = null; }

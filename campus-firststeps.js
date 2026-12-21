@@ -41,7 +41,7 @@
     { id: "karaoke", ev: "karaoke", t: ["🎤 유성 코인 노래방 한 곡", "🎤 Sing at Yuseong coin karaoke"], how: ["유성 동네 18시부터, 우정 1단계 친구와", "Yuseong, from 6 p.m., with a level 1 friend"], go: () => K.karaoke?.open?.() },
     { id: "bakery", ev: "bakery", t: ["🥐 은행동 빵집 줄 서기", "🥐 Line up at the Eunhaeng-dong bakery"], how: ["은행동 동네 8~20시 달빛제과", "Dalbit Bakery in Eunhaeng-dong, 8 a.m. to 8 p.m."], go: () => K.bakery?.open?.() },
     { id: "hike", ev: "hike", t: ["⛰️ 보문산 오르기", "⛰️ Climb Bomunsan"], how: ["중구 남쪽 동네에서 7~15시 출발", "Start from south Jung-gu, 7 a.m. to 3 p.m."], go: () => K.hike?.open?.() },
-    { id: "film", ev: "filmStep", t: ["🎞️ 옛 필름 이야기 시작하기", "🎞️ Start the old film story"], how: ["레벨 2부터 도룡 동네 낮에 벤치의 할머니", "From level 2, the woman on a bench in Doryong by day"], go: () => K.film?.open?.() },
+    { id: "film", ev: "filmStep", t: ["🎞️ 옛 필름 이야기 시작하기", "🎞️ Start the old film story"], how: ["레벨 2부터 도룡 동네 낮에 벤치의 할머니", "From level 2, the grandma on a bench in Doryong by day"], go: () => K.film?.open?.() },
     { id: "driver", ev: "busDriver", t: ["🚌 단골 기사님과 이야기 한 장", "🚌 One chapter with the bus driver"], how: ["시내버스를 두 번 타면", "Ride city buses twice"], go: () => K.transit?.open?.() }
   ];
   // 여섯 번째 걸음: 대전 사람들(동네 어른들, 친구에게 주기)

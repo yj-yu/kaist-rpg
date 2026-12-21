@@ -316,7 +316,7 @@
       if (K.momGift && c.month === 4 && c.date === 17) out.push({ ic: "🎂", t: L("엄마 생일, 저녁에 전화", "Mom's birthday, call in the evening"), h: 19 });
       if (K.momGift?.state?.stage === "plan" && c.month === 4 && c.date === 15) out.push({ ic: "📮", t: L("엄마 선물 부치는 마지막 날 (우체국)", "Last day to mail Mom's gift (post office)"), h: 9 });
       { const v = K.siblingVisit?.state; if (v?.stage === "told" && v.day === d) out.push({ ic: "🧳", t: L("동생 지우 마중, 대전역 10~17시", "Meet my sibling Jiwoo, Daejeon Station 10:00-17:00"), h: 10 }); }
-      { const w = K.wedding?.state; if (w?.mate && !w.done && w.day === d) out.push({ ic: "💐", t: L(`${nm(w.mate)}의 사촌 형 결혼식, 둔산 11~14시`, `${nm(w.mate)}'s cousin's wedding, Dunsan 11:00-14:00`), h: 11 }); }
+      { const w = K.wedding?.state; if (w?.mate && !w.done && w.day === d) out.push({ ic: "💐", t: L(`${nm(w.mate)}의 사촌 결혼식, 둔산 11~14시`, `${nm(w.mate)}'s cousin's wedding, Dunsan 11:00-14:00`), h: 11 }); }
       { const r = K.friendRace?.state; if (r?.step === "run" && r.day + 3 === d) out.push({ ic: "⚖️", t: L("동아리 회장 투표, 장영신 학생회관 18~21시", "Club president vote, Student Center 18:00-21:00"), h: 18 }); }
       { const x = K.exhibit?.state?.show; if (x && x.day === d) out.push({ ic: "🖼️", t: L("내 사진전 여는 날, 원도심 14~18시", "My photo show opening, downtown 14:00-18:00"), h: 14 }); }
       { const sp = K.stopPetition?.state; if (sp?.step === "wait" && sp.buildDay === d) out.push({ ic: "🪑", t: L("정류장 의자 놓이는 날", "Bus stop bench goes in"), h: 0 }); }

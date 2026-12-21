@@ -113,7 +113,7 @@
       const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
       dialog.replaceChildren(el("h2", null, L("🔺 부등호 숫자판", "🔺 Inequality grid")), ...parts); if (!dialog.open) dialog.showModal();
     }
-    const doneMsg = z => z.end ? L(`아이들이 "형, 누나 천재다!" 하며 따라 풀기 시작한다. 과학관 선생님이 봉사 확인서에 도장을 찍어 준다. 별 ${z.end.stars}개, 봉사 2시간.`, `The kids shout "You're a genius!" and start solving along. The museum teacher stamps your volunteer form. ${z.end.stars} stars, 2 volunteer hours.`) : L("이 판은 맞아요. 다음 판.", "This board is right. Next board.");
+    const doneMsg = z => z.end ? L(`아이들이 "대학생 쌤 천재다!" 하며 따라 풀기 시작한다. 과학관 선생님이 봉사 확인서에 도장을 찍어 준다. 별 ${z.end.stars}개, 봉사 2시간.`, `The kids shout "You're a genius!" and start solving along. The museum teacher stamps your volunteer form. ${z.end.stars} stars, 2 volunteer hours.`) : L("이 판은 맞아요. 다음 판.", "This board is right. Next board.");
     const why = z => z.dup ? L(`${z.dup[0] === "row" ? "가로" : "세로"} ${z.dup[1] + 1}번째 줄에 같은 숫자가 둘 있어요.`, `${z.dup[0] === "row" ? "Row" : "Column"} ${z.dup[1] + 1} has a repeated number.`) : z.sign ? L("부등호 하나가 거꾸로예요.", "One inequality is backwards.") : L(`빈칸이 ${z.empty}개 남았어요.`, `${z.empty} empty cells left.`);
     function open() {
       const parts = [], c = S.cur;

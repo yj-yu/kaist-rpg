@@ -19,7 +19,7 @@
   // 사람: [이모지, 이름, 힘, [평지, 계단, 굽은 길 버릇], 한 줄]
   const PEOPLE = {
     me: ["🙋", ["나", "Me"], 10, [1, 1, 1], ["무난하다.", "Steady all round."]],
-    pal: ["🧑", ["동네 청년", "Local guy"], 11, [1, 1, 0.9], ["힘은 좋은데 굽은 데서 자꾸 부딪힌다.", "Strong, but keeps bumping into corners."]],
+    pal: ["🧑", ["동네 청년", "Local young person"], 11, [1, 1, 0.9], ["힘은 좋은데 굽은 데서 자꾸 부딪힌다.", "Strong, but keeps bumping into corners."]],
     gran: ["👵", ["봉사 30년 할머니", "Grandma, 30 years volunteering"], 8, [0.9, 0.7, 1.5], ["계단은 버겁지만 좁은 데선 손이 제일 빠르다.", "Stairs are tough, but in tight spots these hands are fastest."]],
     teen: ["🧒", ["고등학생 봉사자", "High school volunteer"], 12, [0.7, 1.2, 1], ["계단에선 펄펄 나는데 평지에선 장난친다.", "Flies up stairs, fools around on flat ground."]],
     boss: ["👨‍🍳", ["국밥집 사장님", "Soup shop owner"], 14, [1.2, 0.8, 0.8], ["팔 힘은 최고인데 무릎이 안 좋다.", "Strongest arms, bad knees."]]

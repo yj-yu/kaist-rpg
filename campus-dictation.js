@@ -12,7 +12,7 @@
   const KEY = "kaist.dictation.v1", ANY = /[?&]dictationany=1\b/.test(location.search), PLACE = "doryong-sinseong";
   // 장: [장면, 고르기 [글, 좋은가, 반응]]
   const STEPS = [
-    [["도룡동 아파트 놀이터 벤치. 아이 하나가 받아쓰기 공책에 \"달팽이\"를 쓰고 지웠다 또 쓴다. 옆에서 아빠가 영어로 \"괜찮아\"를 되풀이한다. 아빠 목에 연구소 출입증이 걸려 있다.", "A Doryong-dong apartment playground bench. A girl writes \"snail\" in Korean in a dictation notebook, erases it, writes it again. Nina's dad keeps saying \"It's okay\" in English. A research institute badge hangs from Dad's neck."],
+    [["도룡동 아파트 놀이터 벤치. 아이 하나가 받아쓰기 공책에 \"달팽이\"를 쓰고 지웠다 또 쓴다. 옆에서 아빠가 영어로 \"괜찮아\"를 되풀이한다. 아빠 목에 연구소 출입증이 걸려 있다.", "A Doryong-dong apartment playground bench. A kid writes \"snail\" in Korean in a dictation notebook, erases it, writes it again. Nina's dad keeps saying \"It's okay\" in English. A research institute badge hangs from Dad's neck."],
       [[["\"한국어 받아쓰기 연습해?\" 하고 쉬운 말로 묻는다", "Ask in simple words, \"Practicing Korean dictation?\""], 1, ["아이가 고개를 끄덕인다. \"니나예요. 금요일에 시험이에요. 반에서 저만 틀려요.\" 아빠가 고맙다는 듯 고개를 숙인다.", "Nina nods. \"I'm Nina. The test is Friday. I'm the only one in class who gets them wrong.\" Nina's dad bows gratefully."]],
        [["아빠에게 영어로 도와줄 수 있다고 한다", "Tell Nina's dad in English that you can help"], 1, ["아빠 표정이 확 풀린다. \"저는 한국어가 니나보다 느려요.\" 니나가 \"아빠는 더 못 해\" 하고 웃는다.", "Dad's face relaxes. \"My Korean is slower than Nina's.\" Nina giggles. \"Dad's even worse.\""]],
        [["바빠서 지나간다", "Walk by, you're busy"], 0, ["뒤에서 지우개 소리가 또 난다.", "Behind you, the eraser squeaks again."]]]],

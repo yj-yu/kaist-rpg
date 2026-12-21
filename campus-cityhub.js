@@ -215,7 +215,7 @@
       ["kimjang", "🥬", ["노은 시장 김장 품앗이", "Noeun market kimchi help"], "noeun", ["토, 일 9~16시, 주 1회", "Sat and Sun 9:00-16:00, weekly"], () => (wd() === 0 || wd() === 6) && inH(9, 16), () => K.kimjang?.state?.wk === Math.floor(d() / 7), () => K.kimjang?.open?.(), !!K.kimjang],
       ["booth", "📷", ["둔산 네 컷 사진관", "Dunsan photo booth"], "dunsan-tanbang", ["매일 10~23시, 친구와", "Daily 10:00-23:00, with friends"], () => inH(10, 23), () => K.photoBooth?.state?.day === d(), () => K.photoBooth?.open?.(), !!K.photoBooth],
       ["gukbap", "🍲", ["역전 국밥집", "Station soup shop"], "station-market", ["레벨 3부터 이야기, 끝나면 하루 한 그릇", "Story from level 3, then a bowl a day"], () => true, () => false, () => K.gukbap?.open?.(), !!K.gukbap],
-      ["film", "🎞️", ["옛 필름 이야기", "The old film"], "doryong-sinseong", ["낮, 도룡 동네 할머니", "Daytime, the woman in Doryong"], () => inH(9, 18), () => !!K.film?.state?.done, () => K.film?.open?.(), !!K.film && (K.film.state.step !== 0)]
+      ["film", "🎞️", ["옛 필름 이야기", "The old film"], "doryong-sinseong", ["낮, 도룡 동네 할머니", "Daytime, the grandma in Doryong"], () => inH(9, 18), () => !!K.film?.state?.done, () => K.film?.open?.(), !!K.film && (K.film.state.step !== 0)]
     ].filter(a => a[8]);
     const near = id => { const q = (K.transit?.places?.() || []).find(p => p.id === id), p = K.player?.pos; return !!(q && p && Math.hypot(q.x - p.x, q.z - p.z) < 260); };
     const list = () => ACTS().map(a => ({ id: a[0], open: !!a[5](), done: !!a[6](), near: near(a[3]), ic: a[1], n: a[2], place: a[3], hours: a[4], go: a[7] }));

@@ -129,7 +129,7 @@
       const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
       dialog.replaceChildren(el("h2", null, L("🏮 갈마 골목 정원등 달기", "🏮 Galma alley lamps")), ...parts); if (!dialog.open) dialog.showModal();
     }
-    const doneMsg = z => z.end ? L(`골목이 다 밝아졌어요. 담장 너머 할머니가 창문을 열고 고맙다고 손을 흔든다. 별 ${z.end.stars}개, 봉사 2시간.`, `The whole alley is lit. A grandmother opens her window and waves thanks. ${z.end.stars} stars, 2 volunteer hours.`) : L("이 골목은 다 밝아요. 다음 골목.", "This alley is lit. Next alley.");
+    const doneMsg = z => z.end ? L(`골목이 다 밝아졌어요. 담장 너머 할머니가 창문을 열고 고맙다고 손을 흔든다. 별 ${z.end.stars}개, 봉사 2시간.`, `The whole alley is lit. A grandmother opens a window and waves thanks. ${z.end.stars} stars, 2 volunteer hours.`) : L("이 골목은 다 밝아요. 다음 골목.", "This alley is lit. Next alley.");
     const why = (v, n) => v.clash ? L("두 등이 서로 마주 비춰서 눈부셔요.", "Two lamps shine straight at each other.") : v.num != null ? L(`숫자 담장(${(v.num % n) + 1}열 ${((v.num / n) | 0) + 1}줄) 옆 등 수가 안 맞아요.`, `The numbered wall at column ${(v.num % n) + 1}, row ${((v.num / n) | 0) + 1} has the wrong lamp count.`) : L("아직 어두운 길이 있어요.", "Part of the alley is still dark.");
     function open() {
       const parts = [], c = S.cur;

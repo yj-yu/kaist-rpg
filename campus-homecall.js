@@ -31,7 +31,7 @@
     ["dano", ["dano"], e => e?.part === "ssireum", ["단옷날에 친구랑 씨름했어", "Wrestled a friend on Dano"], ["\"허리 조심해라. 할아버지가 젊을 때 마을 씨름 장사였던 거 알지?\"", "\"Mind your back. You know Grandpa was the village ssireum champ, right?\""]],
     ["seehome", ["seeHome"], () => true, ["밤에 친구 동네까지 바래다줬어", "Saw a friend home late at night"], ["\"착하네. 근데 너는 어떻게 왔어? 늦게 다니지 마.\"", "\"Sweet of you. But how did YOU get back? Don't stay out so late.\""]],
     ["wake", ["wakeCall"], e => e?.ok, ["시험날 친구 모닝콜 해 줬어", "Gave a friend a wake-up call on exam day"], ["\"너는 알람 잘 듣고 다니지? 엄마가 전화해 줄까?\"", "\"And you hear your own alarm, right? Want me to call you?\""]],
-    ["books", ["bookPass"], e => e?.ok, ["후배한테 책 물려줬어", "Gave my old textbook to a junior"], ["\"잘했네. 너도 형, 누나들한테 책 많이 얻었잖아.\"", "\"Good. You got plenty of books from your seniors too.\""]],
+    ["books", ["bookPass"], e => e?.ok, ["후배한테 책 물려줬어", "Gave my old textbook to a junior"], ["\"잘했네. 너도 선배들한테 책 많이 얻었잖아.\"", "\"Good. You got plenty of books from your seniors too.\""]],
     ["babyak", ["babyak"], () => true, ["후배 밥 사 줬어", "Treated a freshman to a meal"], ["\"네가 벌써 선배라니. 근데 너 밥 사 줄 돈은 있어?\"", "\"You, a sunbae already? Do you even have money for that?\""]],
     ["peaks", ["peak"], e => e?.ok, ["대전 산 정상 올라가서 도장 찍었어", "Climbed a Daejeon mountain and got the summit stamp"], ["\"무릎 조심하고. 내려올 때가 더 위험하다.\"", "\"Mind your knees. Coming down is the dangerous part.\""]],
     ["sugang", ["sugang"], e => e?.got?.length === 3, ["수강신청 세 과목 다 잡았어", "Got all three courses in registration"], ["\"그게 그렇게 어렵다며? 손 빠르네.\"", "\"I hear that's hard. Quick fingers!\""]],
@@ -143,7 +143,7 @@
     ["guardPost", ["guardPost"], () => true, ["동네 안심 귀갓길 지킴이 자리 정하는 봉사를 했어", "I helped place safe-walk guards in a neighborhood"], ["\"너도 밤늦게 다닐 땐 큰길로 와.\"", "\"You stick to the main roads at night too.\""]],
     ["bindery", ["bindery"], () => true, ["도서관에서 잡지 합본 제본 알바를 했어", "I worked a magazine binding shift at the library"], ["\"책 냄새 맡으면서 돈도 벌고 좋네.\"", "\"Getting paid to smell books, nice.\""]],
     ["muralWalk", ["muralWalk"], () => true, ["동네 벽화 골목 산책 지도 만드는 봉사를 했어", "I made a mural alley walk map as a volunteer"], ["\"사진 찍으면 보내 줘. 엄마도 가 보게.\"", "\"Send photos. I want to go too.\""]],
-    ["downLink", ["downLink"], () => true, ["인공위성 교신 데이터 복구하는 알바를 했어", "I worked a shift recovering satellite downlink data"], ["\"우리 아들딸이 우주랑 통화를 하네.\"", "\"Our kid is on the phone with space.\""]],
+    ["downLink", ["downLink"], () => true, ["인공위성 교신 데이터 복구하는 알바를 했어", "I worked a shift recovering satellite downlink data"], ["\"우리 애가 우주랑 통화를 하네.\"", "\"Our kid is on the phone with space.\""]],
     ["choirPhoto", ["choirPhoto"], () => true, ["동네 어린이 합창단 단체 사진 줄을 세워 줬어", "I lined up a kids' choir for their group photo"], ["\"너 어릴 때 사진 찍을 때마다 눈 감았잖아.\"", "\"You closed your eyes in every photo as a kid.\""]],
     ["seqAlign", ["seqAlign"], () => true, ["연구센터에서 유전자 서열 맞추는 알바를 했어", "I worked a shift lining up gene sequences at a research center"], ["\"그게 무슨 말인지 몰라도 대단하네.\"", "\"No idea what that means, but impressive.\""]],
     ["stampRoute", ["stampRoute"], () => true, ["동네 축제 스탬프 투어 길 짜는 봉사를 했어", "I planned a stamp tour route for a neighborhood festival"], ["\"너 어릴 때 도장 다 모은다고 한나절 걸었잖아.\"", "\"You walked half a day collecting every stamp as a kid.\""]],
@@ -178,7 +178,7 @@
     ["rampMap", ["rampMap"], () => true, ["휠체어로 다닐 수 있는 동네 길 지도를 만들었어", "I helped map wheelchair-friendly streets"], ["\"좋은 일 했네. 할머니 댁 가는 길도 한번 봐 줘.\"", "\"Good work. Look at the way to Grandma's place sometime too.\""]],
     ["shelfSort", ["shelfSort"], () => true, ["노은 도서관에서 서가 정리 봉사를 했어", "I volunteered shelving books at the Noeun library"], ["\"네 방 책장부터 정리하지 그러니.\"", "\"How about starting with your own bookshelf?\""]],
     ["oldSafe", ["oldSafe"], () => true, ["시장 할머니 옛 금고를 숫자 야구로 열었어", "I cracked an old safe at the market with number baseball"], ["\"그 재주로 우리 집 자전거 자물쇠 번호도 찾아 줘.\"", "\"Use that skill to find our bike lock code too.\""]],
-    ["sangaji", ["sangaji"], () => true, ["경로당 할아버지랑 산가지 놀이를 했어", "I played sangaji with a grandpa at a seniors' center"], ["\"우리 아버지도 그거 잘하셨는데. 할아버지께 인사 잘 드려라.\"", "\"Your grandfather was good at that too. Be polite to him.\""]],
+    ["sangaji", ["sangaji"], () => true, ["경로당 할아버지랑 산가지 놀이를 했어", "I played sangaji with a grandpa at a seniors' center"], ["\"우리 아버지도 그거 잘하셨는데. 할아버지께 인사 잘 드려라.\"", "\"My dad was good at that too. Say hello to the grandpa for me.\""]],
     ["centerSlots", ["centerSlots"], () => true, ["주민센터 동아리 요일표를 짰어", "I made the club schedule at a community center"], ["\"우리 동네 노래교실도 요일 좀 바꿔 달라고 해야겠다.\"", "\"Our neighborhood singing class needs its day changed too.\""]],
     ["boxNet", ["boxNet"], () => true, ["디자인센터에서 상자 전개도를 검수했어", "I checked box nets at the Design Center"], ["\"그럼 이번 명절 선물 상자도 네가 접어라.\"", "\"Then you can fold the holiday gift boxes this year.\""]],
     ["kidShuttle", ["kidShuttle"], () => true, ["학원 차에 동승 보호자로 탔어", "I rode an academy van as the kids' escort"], ["\"너 어릴 때 학원 차 기다리며 울던 거 기억나니?\"", "\"Remember crying while you waited for the academy van as a kid?\""]],
@@ -220,13 +220,13 @@
     ["liarGame", ["liarGame"], () => true, ["기숙사에서 친구들이랑 라이어 게임 했어", "I played the liar game with friends in the dorm"], ["\"너 거짓말하면 귀 빨개지는 거 친구들도 알아?\"", "\"Do your friends know your ears go red when you lie?\""]],
     ["spectro", ["spectro"], () => true, ["불꽃 색으로 원소 맞히는 실험 했어", "I identified elements from flame colors"], ["\"그럼 가스레인지 불이 파란 건 왜야?\"", "\"Then why is the gas stove flame blue?\""]],
     ["florist", ["florist"], () => true, ["꽃집에서 알바했어. 꽃말 외우는 중", "I worked at a flower shop. Learning what flowers mean"], ["\"어버이날엔 네가 묶은 걸로 받아야겠다.\"", "\"Then on Parents' Day I want one you tied yourself.\""]],
-    ["janggi", ["janggi"], () => true, ["공원에서 어르신이랑 장기 박보 풀었어", "I solved janggi puzzles with an elder at the park"], ["\"아빠가 좋아하겠네. 명절에 한 판 둬 드려.\"", "\"Dad would love that. Play him a game over the holidays.\""]],
+    ["janggi", ["janggi"], () => true, ["공원에서 어르신이랑 장기 박보 풀었어", "I solved janggi puzzles with an elder at the park"], ["\"아빠가 좋아하겠네. 명절에 한 판 둬 드려.\"", "\"Dad would love that. Play Dad a game over the holidays.\""]],
     ["pipeFix", ["pipeFix"], () => true, ["동네 할머니 댁 수도관 고치는 봉사 했어", "I volunteered fixing pipes at a grandmother's house"], ["\"착하다. 우리 집 싱크대도 좀 봐 줄래? 물이 잘 안 내려가.\"", "\"That's my kid. Can you look at our sink too? It drains slowly.\""]],
     ["flyCross", ["flyCross"], () => true, ["초파리 교배로 유전자형 맞히는 실험 했어", "I worked out genotypes with fruit fly crosses"], ["\"엄마 쌍꺼풀은 누구 닮은 건지 알 수 있어?\"", "\"So can you tell who I got my double eyelids from?\""]],
     ["stoneSkip", ["stoneSkip"], () => true, ["갑천에서 물수제비 떴어", "I skipped stones on the Gapcheon"], ["\"너 어릴 때 냇가에서 세 번 튀기고 엄청 좋아했는데.\"", "\"When you were little, three skips at the creek made your whole day.\""]],
     ["playlist", ["playlist"], () => true, ["친구한테 노래 골라 줬어", "I made a playlist for a friend"], ["\"엄마 것도 하나 만들어 줘. 요즘 걷기 할 때 들을 게 없어.\"", "\"Make one for me too. I have nothing to listen to on my walks.\""]],
-    ["sikhye", ["sikhye"], () => true, ["시장 할머니 식혜 나누는 거 도와드렸어", "I helped a market grandmother split her sikhye"], ["\"잘했네. 엄마 식혜는 언제 먹으러 올 거야?\"", "\"Good for you. When are you coming home for my sikhye?\""]],
-    ["kenken", ["kenken"], () => true, ["수학 카페에서 숫자 퍼즐 풀었어", "I solved number puzzles at the math cafe"], ["\"아빠한테 하나 보내 봐. 신문 퍼즐 다 풀고 심심해하셔.\"", "\"Send one to your dad. He's finished every newspaper puzzle and he's bored.\""]],
+    ["sikhye", ["sikhye"], () => true, ["시장 할머니 식혜 나누는 거 도와드렸어", "I helped a market grandmother share out sikhye"], ["\"잘했네. 엄마 식혜는 언제 먹으러 올 거야?\"", "\"Good for you. When are you coming home for my sikhye?\""]],
+    ["kenken", ["kenken"], () => true, ["수학 카페에서 숫자 퍼즐 풀었어", "I solved number puzzles at the math cafe"], ["\"아빠한테 하나 보내 봐. 신문 퍼즐 다 풀고 심심해하셔.\"", "\"Send one to your dad. Dad's finished every newspaper puzzle and is bored.\""]],
     ["samul", ["samul"], () => true, ["동네 문화센터에서 사물놀이 배웠어", "I learned samul nori at a community center"], ["\"할아버지가 꽹과리 치셨던 거 알아? 피는 못 속인다.\"", "\"Did you know Grandpa played the kkwaenggwari? It runs in the family.\""]],
     ["lockerCode", ["lockerCode"], e => e?.ok, ["친구 사물함 번호를 추리해서 열어 줬어", "I deduced a friend's locker code and opened it"], ["\"너 어릴 때 엄마 자전거 자물쇠도 그렇게 열었지. 기억나?\"", "\"You opened my bike lock like that when you were little. Remember?\""]],
     ["terminalDesk", ["terminalDesk"], () => true, ["터미널 안내 창구에서 알바했어", "I worked a shift at the bus terminal info desk"], ["\"그럼 이제 집 오는 버스는 네가 제일 잘 알겠네. 언제 올 거야?\"", "\"Then you know the bus home better than anyone. When are you coming?\""]],
@@ -242,7 +242,7 @@
     ["paperBridge", ["paperBridge"], () => true, ["종이로 다리 만들어서 2킬로 버텼어", "I built a paper bridge that held two kilos"], ["\"종이로? 우리 집 선반보다 낫네. 방학에 와서 선반이나 고쳐.\"", "\"From paper? Better than our shelf. Come fix it over break.\""]],
     ["eggDrop", ["eggDrop"], () => true, ["과학의 날에 초등학생들이랑 달걀 낙하 대회 나갔어", "I did an egg drop contest with elementary kids for Science Day"], ["\"너 어릴 때 냉장고 달걀로 그거 한다고 다 깨 먹었잖아. 이제 남의 애들 가르치네.\"", "\"You broke every egg in the fridge trying that as a kid. Now you're teaching other people's kids.\""]],
     ["tashuFix", ["tashuFix"], () => true, ["새벽에 공영자전거 옮기는 알바 했어", "I did a dawn shift moving public bikes around"], ["\"새벽 여섯 시? 너 학교 다닐 땐 일곱 시에도 못 일어났잖아.\"", "\"Six a.m.? You couldn't get up at seven back in school.\""]],
-    ["jegi", ["jegi"], () => true, ["공원에서 어르신들이랑 제기 찼어", "I kicked jegi with elders in the park"], ["\"외할아버지가 제기 하나는 동네 일등이셨다. 그 피가 어디 가니.\"", "\"Your grandpa was the best jegi kicker in his village. It runs in the family.\""]],
+    ["jegi", ["jegi"], () => true, ["공원에서 어르신들이랑 제기 찼어", "I kicked jegi with elders in the park"], ["\"외할아버지가 제기 하나는 동네 일등이셨다. 그 피가 어디 가니.\"", "\"Your grandpa was the best jegi kicker in the village. It runs in the family.\""]],
     ["volleyScore", ["volleyScore"], () => true, ["동네 배구 대회에서 기록원 봉사했어", "I volunteered as a scorer at a neighborhood volleyball match"], ["\"너 어릴 때 엄마 배구 하는 데 따라와서 공 줍던 거 기억나? 이제 기록까지 하네.\"", "\"Remember tagging along to my volleyball games as a kid, chasing balls? Now you're keeping score.\""]],
     ["midpoint", ["midpoint"], () => true, ["친구 셋이랑 중간쯤 동네에서 만났어", "I met three friends halfway across town"], ["\"사람 모으는 것도 재주다. 버스에서 졸지 말고.\"", "\"Getting people together is a skill too. Don't doze off on the bus.\""]],
     ["snowShovel", ["snowShovel"], () => true, ["눈 온 날 동네 어르신 집 앞 눈 치웠어", "I cleared snow outside older neighbors' homes"], ["\"잘했다. 우리 동네 할머니들 생각나네. 허리 조심하고.\"", "\"Good on you. Reminds me of the grannies here. Watch your back.\""]],
@@ -252,7 +252,7 @@
     ["woodshop", ["woodshop"], () => true, ["목공 공방에서 가구 만들었어", "I built furniture at a woodshop"], ["\"할아버지가 목수셨던 거 알지? 피는 못 속인다더니.\"", "\"You know Grandpa was a carpenter, right? It runs in the family.\""]],
     ["jokgu", ["jokgu"], () => true, ["학과 사람들이랑 족구 했어", "I played jokgu with my department"], ["\"아빠가 군대에서 족구 에이스였던 거 알아? 명절에 한 판 하자.\"", "\"Did you know Dad was a jokgu ace in the army? Let's play over the holidays.\""]],
     ["waterStation", ["waterStation"], () => true, ["마라톤 급수대 봉사했어", "I volunteered at a marathon water station"], ["\"다음엔 너도 뛰어 봐. 10킬로부터.\"", "\"Next time, run it yourself. Start with the 10K.\""]],
-    ["magicShow", ["magicShow"], () => true, ["역 광장에서 카드 마술 공연했어", "I did a card magic show at the station plaza"], ["\"설 때 와서 할머니한테도 보여 드려. 엄청 좋아하시겠다.\"", "\"Show Grandma when you're home for New Year. She'll love it.\""]],
+    ["magicShow", ["magicShow"], () => true, ["역 광장에서 카드 마술 공연했어", "I did a card magic show at the station plaza"], ["\"설 때 와서 할머니한테도 보여 드려. 엄청 좋아하시겠다.\"", "\"Show Grandma when you're home for New Year. Grandma will love it.\""]],
     ["droneShot", ["droneShot"], () => true, ["갑천에서 드론으로 사진 찍었어", "I took drone photos at Gapcheon"], ["\"그거 위험한 거 아니지? 사진은 가족방에 올려 줘.\"", "\"That's not dangerous, right? Post the photos in the family chat.\""]],
     ["briquette", ["briquette"], () => true, ["연탄 나눔 봉사 다녀왔어", "I helped deliver coal briquettes"], ["\"옛날엔 우리 집도 연탄 땠는데. 장갑 꼭 끼고, 허리 조심해.\"", "\"We used briquettes too, back in the day. Wear gloves and mind your back.\""]],
     ["prompter", ["prompter"], () => true, ["동네 연극에서 대사 알려 주는 일 했어", "I was the prompter for a community play"], ["\"너 어릴 때 학예회에서 대사 까먹고 울었던 거 기억나? 이젠 알려 주는 쪽이네.\"", "\"Remember crying at the school play when you forgot your line? Now you're the one helping.\""]],
@@ -374,8 +374,8 @@
       }
       parts.push(el("p", null, L("\"힘든 건 없고?\"", "\"Anything hard lately?\"")));
       opt(parts, L("\"괜찮아, 걱정 마.\"", "\"I'm fine, don't worry.\""), "fine", () => { answer(2, "fine"); open([L("\"그래. 무슨 일 있으면 바로 전화해.\" 전화가 끊긴다.", "\"Okay. Call me right away if anything happens.\" The call ends.")]); });
-      opt(parts, L("\"사실 좀 지쳐.\"", "\"Honestly, I'm a bit worn out.\""), "tired", () => { answer(2, "tired"); open([L("\"그럴 땐 일찍 자. 다 잘하려고 하지 마.\" 한참 이야기를 들어 준다.", "\"Then sleep early. Don't try to do everything perfectly.\" She listens for a long while.")]); });
-      opt(parts, L("\"엄마는 요즘 어때?\"", "\"How about you, Mom?\""), "you", () => { answer(2, "you"); open([L("\"나? 웬일이래.\" 엄마 목소리가 밝아진다. 동네 수영장 다닌 이야기가 이십 분 이어진다.", "\"Me? Well, look who's asking.\" Her voice brightens. Twenty minutes about her new swimming class follow.")]); });
+      opt(parts, L("\"사실 좀 지쳐.\"", "\"Honestly, I'm a bit worn out.\""), "tired", () => { answer(2, "tired"); open([L("\"그럴 땐 일찍 자. 다 잘하려고 하지 마.\" 한참 이야기를 들어 준다.", "\"Then sleep early. Don't try to do everything perfectly.\" Mom listens for a long while.")]); });
+      opt(parts, L("\"엄마는 요즘 어때?\"", "\"How about you, Mom?\""), "you", () => { answer(2, "you"); open([L("\"나? 웬일이래.\" 엄마 목소리가 밝아진다. 동네 수영장 다닌 이야기가 이십 분 이어진다.", "\"Me? Well, look who's asking.\" Mom's voice brightens. Twenty minutes about the new swimming class follow.")]); });
       frame(parts);
     }
     K.homeCall = { open, ring, answer, topics, live, get state() { return S; } };

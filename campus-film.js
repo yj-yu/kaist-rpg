@@ -18,7 +18,7 @@
   // 사진: [아이콘, 그때 장면, 답(동네 id 또는 "pond"), 다시 찍은 장면]
   const PHOTOS = [
     ["🦆", ["물가에 오리 여섯 마리. 뒤로 지금보다 훨씬 낮은 건물 몇 채. 뒷면에 '본원 이사 온 해 봄'.", "Six ducks by the water, a few low buildings behind. On the back: 'Spring, the year the main campus moved.'"], "pond", ["오리는 여전히 여섯 마리쯤. 뒤의 건물은 세 배로 높아졌다.", "Still about six ducks. The buildings behind are three times taller."]],
-    ["🚉", ["커다란 역 광장, 기차 시간표 앞에서 웃는 젊은 남자. 뒷면에 '서울 출장 가는 날'.", "A wide station plaza, a young man grinning at the train board. On the back: 'Off to Seoul for work.'"], "station-market", ["광장은 그대로인데 시간표는 전광판이 됐다. 지나가던 역무원이 사진을 신기하게 본다.", "Same plaza, but the board is an LED screen now. A station worker peers at the old photo, fascinated."]],
+    ["🚉", ["커다란 역 광장, 기차 시간표 앞에서 웃는 젊은 남자. 뒷면에 '서울 출장 가는 날'.", "A wide station plaza, a young person grinning at the train board. On the back: 'Off to Seoul for work.'"], "station-market", ["광장은 그대로인데 시간표는 전광판이 됐다. 지나가던 역무원이 사진을 신기하게 본다.", "Same plaza, but the board is an LED screen now. A station worker peers at the old photo, fascinated."]],
     ["🏢", ["허허벌판에 크레인 두 대와 공사 가림막. 뒷면에 '새 시청 짓는다더라'.", "Open fields, two cranes and construction hoarding. On the back: 'They say the new city hall goes here.'"], "dunsan-tanbang", ["벌판 자리에 빌딩 숲이 섰다. 같은 각도를 찾느라 한참 걸었다.", "A forest of towers now. You walk a long way to find the same angle."]]
   ];
   const OPTS = ["pond", "station-market", "dunsan-tanbang", "noeun", "yongjeon-gayang"];
@@ -68,7 +68,7 @@
     let acc = 0;
     K.onFrame(() => {
       const now = performance.now(); if (now - acc < 3000) return; acc = now;
-      if (S.step === 0 && lv() >= 2 && h() >= 9 && h() < 18 && !ANY && near(HOME)) { K.toast?.(L("🎞️ 벤치의 할머니가 손짓한다. \"학생, 혹시 카이스트 다녀요?\" 목표판에서 이야기를 들어 봐요.", "🎞️ An old woman on a bench waves you over. \"Are you a KAIST student?\" Check the goals panel."), true); S.step = -1; save(); }
+      if (S.step === 0 && lv() >= 2 && h() >= 9 && h() < 18 && !ANY && near(HOME)) { K.toast?.(L("🎞️ 벤치의 할머니가 손짓한다. \"학생, 혹시 카이스트 다녀요?\" 목표판에서 이야기를 들어 봐요.", "🎞️ A grandma on a bench waves you over. \"Are you a KAIST student?\" Check the goals panel."), true); S.step = -1; save(); }
       if (S.step === 2) PHOTOS.forEach((p, i) => { if (S.got[i] && !S.snap[i] && near(p[2])) { const r = snap(i); if (r) { K.toast?.(`📸 ${p[0]} ` + L(`같은 자리에서 찍었다! ${P(p[3])}`, `Retaken from the same spot! ${P(p[3])}`), true); if (r.all) K.toast?.(L("🎞️ 석 장 다 찍었다. 도룡 동네 할머니께 가져가자.", "🎞️ All three retaken. Take them back to Grandma in Doryong."), true); } } });
     });
     let dialog = null;
@@ -116,7 +116,7 @@
     }
     (K.goalHooks = K.goalHooks || []).push(() => {
       const G = { ic: "🎞️", color: "#9a7a5a", go: () => open() };
-      if (S.step === -1) return { ...G, t: L("벤치의 할머니", "The woman on the bench"), m: L("필름 이야기 듣기", "Hear about the film") };
+      if (S.step === -1) return { ...G, t: L("벤치의 할머니", "The grandma on the bench"), m: L("필름 이야기 듣기", "Hear about the film") };
       if (S.step === 1) { const q = place(LAB); return { ...G, t: L("필름 현상 맡기기", "Get the film developed"), m: pname(LAB), ...(q && !near(LAB) ? { x: q.x, z: q.z, place: pname(LAB) } : {}) }; }
       if (S.step === 2) { const i = PHOTOS.findIndex((p, k) => !S.got[k]); if (i >= 0) return { ...G, t: L("사진 찍은 곳 맞히기", "Where was it taken?"), m: `${PHOTOS[i][0]} ${L(`${S.got.filter(Boolean).length}/3 찾음`, `${S.got.filter(Boolean).length}/3 found`)}` };
         const j = PHOTOS.findIndex((p, k) => !S.snap[k]); if (j < 0) return null; const q = spot(PHOTOS[j][2]); return { ...G, t: L("같은 자리에서 다시 찍기", "Retake from the same spot"), m: `${PHOTOS[j][0]} ${pname(PHOTOS[j][2])}`, ...(q ? { x: q.x, z: q.z, place: pname(PHOTOS[j][2]) } : {}) }; }
