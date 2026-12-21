@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    guiderun: { ev: "guideRun", ok: e => e?.done, pts: 3, ic: "🌬️", n: ["끈 하나의 달리기", "Running on One Tether"] },
     roomcheck: { ev: "roomCheck", ok: e => e?.done, pts: 3, ic: "🍀", n: ["운 말고 확인", "Check, Don't Trust Luck"] },
     smellmap: { ev: "smellMap", ok: e => e?.done, pts: 3, ic: "👃", n: ["냄새 일기", "The Smell Diary"] },
     firstpedal: { ev: "firstPedal", ok: e => e?.done, pts: 3, ic: "🪽", n: ["예순여덟의 두발자전거", "Two Wheels at Sixty-Eight"] },
