@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["yellowpage", "u", ["천천히 읽는 책장지기", "Keeper of the Slow Shelf"], ["관저동 서점에서 난독증이 있는 루다가 자기에게 맞는 읽는 길을 찾도록 곁에 있기", "Help Ruda, who has dyslexia, find a way of reading that fits them at the Gwanjeo-dong bookshop"], "yellowPageDone", 1],
     ["letterdesk", "u", ["편지 책상의 손", "The Hand at the Letter Desk"], ["은행동 편지 책상에서 한석 할아버지와 함께 손님들의 편지를 받아 적고 할아버지의 편지까지 쓰기", "Take down customers' letters with Grandpa Hanseok at the Eunhaeng-dong letter desk, and finally write Grandpa Hanseok's own"], "letterDeskDone", 1],
     ["haegeumtic", "u", ["편하게 듣는 귀", "The Relaxed Listener"], ["송촌에서 투렛이 있는 예강이 동춘당 공원 국악 마당에서 해금을 끝까지 연주하도록 곁에 있기", "Stay with Yegang, who has Tourette's, until they play the haegeum all the way through at the Dongchundang park festival in Songchon"], "haegeumTicDone", 1],
     ["doorbag", "u", ["기다려 주는 어른", "A Grown-up Who Waits"], ["유성 봉명동 위탁 가정의 열세 살 새솔이 첫 생일을 맞고 가방에서 한 가지를 꺼내기까지 곁에 있기", "Stay with Saesol, 13, in foster care in Bongmyeong-dong, through a first birthday until they take one thing out of the bag"], "doorBagDone", 1],
@@ -971,6 +972,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("yellowPage", e => { if (e?.done) bump("yellowPageDone"); });
     K.on("letterDesk", e => { if (e?.done) bump("letterDeskDone"); });
     K.on("haegeumTic", e => { if (e?.done) bump("haegeumTicDone"); });
     K.on("doorBag", e => { if (e?.done) bump("doorBagDone"); });
