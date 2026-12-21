@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["lastfarewell", "🤍", ["봉수 할아버지의 배웅", "Seeing Grandpa Bongsu Off"], "yongjeon-gayang", null, () => (K.lastFarewell?.state?.step || 0) > 0, () => K.lastFarewell?.open?.()],
       ["dawntofu", "🧈", ["새벽 세 시의 두부", "Tofu at 3 A.M."], "wolpyeong-galma", null, () => (K.dawnTofu?.state?.step || 0) > 0, () => K.dawnTofu?.open?.()],
       ["oldjeogori", "🎀", ["할머니의 연분홍 저고리", "Grandma's Pale Pink Jeogori"], "station-market", null, () => (K.oldJeogori?.state?.step || 0) > 0, () => K.oldJeogori?.open?.()],
       ["quiethour", "🔇", ["화요일 조용한 한 시간", "The Quiet Hour on Tuesdays"], "noeun", null, () => (K.quietHour?.state?.step || 0) > 0, () => K.quietHour?.open?.()],
