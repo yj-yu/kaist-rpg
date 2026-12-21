@@ -99,7 +99,7 @@
     function endView(r) {
       const e = r.end, h3 = el("h3", null, e.win ? L("🎉 이겼다!", "🎉 You win!") : r.draw ? L("🤝 무승부", "🤝 Draw") : L("😅 졌다", "😅 You lost")); h3.id = "omok-done";
       const parts = [title(), h3, boardEl(e.g.b, e.g.last, false)];
-      parts.push(el("p", null, e.win ? L("할아버지가 무릎을 탁 친다. \"허허, 내가 졌네. 한 판 더?\"", "Grandpa slaps his knee. \"Ha, you got me. Another?\"") : L("할아버지: \"서두르면 지는 거야. 물에 발 좀 더 담그고 와.\"", "Grandpa: \"Rush and you lose. Soak your feet a bit longer.\"")));
+      parts.push(el("p", null, e.win ? L("할아버지가 무릎을 탁 친다. \"허허, 내가 졌네. 한 판 더?\"", "Grandpa slaps a knee. \"Ha, you got me. Another?\"") : L("할아버지: \"서두르면 지는 거야. 물에 발 좀 더 담그고 와.\"", "Grandpa: \"Rush and you lose. Soak your feet a bit longer.\"")));
       if (e.tale) parts.push(el("p", "say", L(e.tale[0], e.tale[1])));
       if (e.box) parts.push(el("p", "sub", L("가방에 손때 묻은 바둑알 통", "Well-worn stone box in your bag")));
       if (left() > 0) { const b = btn(L("⚫ 한 판 더", "⚫ One more"), () => { if (start()) play(); }); b.id = "omok-again"; parts.push(b); }
@@ -111,7 +111,7 @@
       if (!near()) { parts.push(el("p", null, L(`${pname()} 족욕장에 오목 두는 할아버지가 계세요. 버스나 도시철도로 가요.`, `A grandpa plays omok at the foot bath in ${pname()}. Take a bus or the metro.`))); return frame(parts); }
       if (!openNow()) { parts.push(el("p", null, L("할아버지는 아침 10시부터 저녁 6시까지 계세요.", "Grandpa's there from 10 a.m. to 6 p.m."))); return frame(parts); }
       if (left() <= 0) { parts.push(el("p", null, L("할아버지: \"오늘은 세 판이면 됐어. 내일 또 와.\"", "Grandpa: \"Three games is plenty for today. Come back tomorrow.\""))); return frame(parts); }
-      parts.push(el("p", null, S.n ? L(`할아버지가 판을 펼친다. "왔나. 오늘은 ${left()}판 남았어."`, `Grandpa unfolds the board. "You're here. ${left()} games left today."`) : L("족욕장 끝자리, 발을 담근 할아버지가 오목판을 무릎에 올려놓고 있다. \"학생, 한 판 둘 줄 알아?\"", "At the end of the foot bath, a grandpa soaks his feet with an omok board on his knees. \"Student, do you play?\"")));
+      parts.push(el("p", null, S.n ? L(`할아버지가 판을 펼친다. "왔나. 오늘은 ${left()}판 남았어."`, `Grandpa unfolds the board. "You're here. ${left()} games left today."`) : L("족욕장 끝자리, 발을 담근 할아버지가 오목판을 무릎에 올려놓고 있다. \"학생, 한 판 둘 줄 알아?\"", "At the end of the foot bath, a grandpa soaks their feet with an omok board across their lap. \"Student, do you play?\"")));
       const go = btn(L("⚫ 한 판 두기", "⚫ Play a game"), () => { if (start()) play(); }); go.id = "omok-go"; parts.push(go);
       frame(parts);
     }

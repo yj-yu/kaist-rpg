@@ -14,9 +14,9 @@
   // 아이: 이름, 첫마디, 부스, 부스 단서 둘(두 번째는 틀린 뒤), 어른 셋, 정답 번호, 어른 단서 둘
   const KIDS = [
     { id: "seoa", n: ["다섯 살 서아", "Five-year-old Seoa"], hi: ["\"아빠가... 아빠가 없어졌어...\" 파란 모자를 쓴 아이가 울음을 꾹 참고 있다.", "\"Daddy... Daddy's gone...\" A kid in a blue cap is trying hard not to cry."],
-      booth: "candy", bh: [["\"아빠가 달달한 거 사 온다고 했어.\"", "\"Daddy said he'd get something sweet.\""], ["\"구름 같은 거. 분홍색.\"", "\"The cloud thing. The pink one.\""]],
+      booth: "candy", bh: [["\"아빠가 달달한 거 사 온다고 했어.\"", "\"Daddy said we'd get something sweet.\""], ["\"구름 같은 거. 분홍색.\"", "\"The cloud thing. The pink one.\""]],
       adults: [["줄무늬 셔츠에 유모차를 민 어른", "An adult in a striped shirt pushing a stroller"], ["파란 모자에 솜사탕 두 개를 든 어른", "An adult in a blue cap holding two cotton candies"], ["선글라스 낀 채 휴대폰만 보는 어른", "An adult in sunglasses glued to their phone"]], ans: 1,
-      ah: [["\"아빠 모자 파래. 내 거랑 똑같아.\"", "\"Daddy's hat is blue. Same as mine.\""], ["\"아빠는 손이 두 개라서 두 개 들 수 있어.\"", "\"Daddy has two hands so he can hold two.\""]] },
+      ah: [["\"아빠 모자 파래. 내 거랑 똑같아.\"", "\"Daddy's hat is blue. Same as mine.\""], ["\"아빠는 손이 두 개라서 두 개 들 수 있어.\"", "\"Daddy has two hands so Daddy can hold two.\""]] },
     { id: "jun", n: ["여섯 살 준이", "Six-year-old Jun"], hi: ["\"엄마 찾는 중이에요. 저 안 울어요.\" 아이 눈이 빨갛다.", "\"I'm looking for my mom. I'm not crying.\" The kid's eyes are red."],
       booth: "face", bh: [["\"엄마가 나 호랑이 해 준다고 줄 섰어.\"", "\"Mom was in line to make me a tiger.\""], ["\"얼굴에 물감 칠하는 데.\"", "\"Where they paint your face.\""]],
       adults: [["얼굴에 나비를 그린 어른", "An adult with a butterfly painted on their face"], ["노란 가방을 메고 두리번거리는 어른", "An adult with a yellow bag, looking around anxiously"], ["아기를 안고 줄 선 어른", "An adult in line holding a baby"]], ans: 1,

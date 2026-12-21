@@ -19,11 +19,11 @@
   const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; b.style.color = "#eef2ff"; return b; };
   const PLACES = [["전통시장", "the market"], ["구청", "the district office"], ["종합병원", "the hospital"], ["공원 입구", "the park entrance"], ["시내버스 환승 정류장", "the bus transfer stop"], ["도서관", "the library"], ["아파트 단지", "the apartment blocks"], ["주민센터", "the community center"], ["대형 마트", "the big supermarket"], ["체육관", "the sports center"]];
   const WHO = [
-    ["유모차를 민 아빠", "A dad pushing a stroller", "아이가 낮잠 자는 중이라 계단은 피하고 싶대요.", "The baby is napping, so he would rather skip the stairs."],
+    ["유모차를 민 아빠", "A dad pushing a stroller", "아이가 낮잠 자는 중이라 계단은 피하고 싶대요.", "The baby is napping, so they would rather skip the stairs."],
     ["휠체어를 탄 대학원생", "A grad student in a wheelchair", "이 역은 처음이라 엘리베이터 출구만 모른대요.", "First time at this station, so the elevator exit is all they need."],
     ["큰 캐리어 둘을 끄는 여행자", "A traveler with two big suitcases", "캐리어를 들고 계단을 오르긴 무리래요.", "Hauling the suitcases up the stairs is not happening."],
     ["목발을 짚은 고등학생", "A high schooler on crutches", "다리 깁스를 한 지 사흘째래요.", "Day three in a leg cast."],
-    ["장바구니 수레를 끄는 할머니", "A grandmother with a shopping cart", "수레가 무거워서 엘리베이터를 찾으신대요.", "The cart is heavy, so she is looking for the elevator."]
+    ["장바구니 수레를 끄는 할머니", "A grandmother with a shopping cart", "수레가 무거워서 엘리베이터를 찾으신대요.", "The cart is heavy, so they are looking for the elevator."]
   ];
   const LIFT = { ok: ["🛗 운행", "🛗 working"], fix: ["🚧 점검 중", "🚧 under repair"], none: ["🚶 계단만", "🚶 stairs only"] };
 

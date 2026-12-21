@@ -21,7 +21,7 @@
   const KICKERS = [
     [["총무님", "The treasurer"], ["늘 오른쪽 구석을 노린다", "Always aims bottom right"], "r"],
     [["왼발 박 사장님", "Lefty Park"], ["왼발잡이, 몸이 왼쪽으로 쏠린다", "Left-footed, leans left"], "l"],
-    [["회장님", "The club president"], ["\"정면 돌파!\"가 입버릇", "His motto: \"Straight through!\""], "c"],
+    [["회장님", "The club president"], ["\"정면 돌파!\"가 입버릇", "Motto: \"Straight through!\""], "c"],
     [["막내 형", "The youngest"], ["유튜브에서 본 대로 왼쪽", "Copies a video: left side"], "l"],
     [["새벽 배달 기사님", "The dawn courier"], ["바쁘면 가운데로 세게", "In a hurry, blasts it center"], "c"]
   ];
@@ -101,13 +101,13 @@
       const parts = [title(), board()];
       if (last) parts.push(el("p", "say", last));
       if (G.phase === "kick") {
-        parts.push(el("p", null, G.sudden ? L("동점! 마지막 한 번은 내가 찬다. 넣으면 이긴다.", "Tied! The last kick is mine. Score and we win.") : L(`${G.i + 1}번째 키커는 나. 어디로 찰까? 상대 골키퍼가 장갑을 탁탁 턴다.`, `Kick ${G.i + 1}: me. Where to? The keeper claps his gloves.`)));
+        parts.push(el("p", null, G.sudden ? L("동점! 마지막 한 번은 내가 찬다. 넣으면 이긴다.", "Tied! The last kick is mine. Score and we win.") : L(`${G.i + 1}번째 키커는 나. 어디로 찰까? 상대 골키퍼가 장갑을 탁탁 턴다.`, `Kick ${G.i + 1}: me. Where to? The keeper claps their gloves.`)));
         parts.push(sideBox(k => { if (G.sudden) { const r = suddenKick(k); if (r) return endView(r.end, r); } const r = kick(k); if (!r) return; play(r.goal ? L(`골! 골키퍼는 ${KO[r.dive][0]} 뛰었다.`, `Goal! The keeper dove ${P(SIDES[r.dive][1]).toLowerCase()}.`) : r.miss ? L("공이 크로스바 위로 날아갔다. 어른들이 박수 친다.", "Over the bar. The uncles applaud anyway.") : L(`막혔다! 골키퍼가 ${KO[r.dive][1]} 읽었다.`, `Saved! The keeper read ${P(SIDES[r.dive][1]).toLowerCase()}.`)); }, "kick"));
       } else {
         const kk = KICKERS[G.i];
         parts.push(el("p", null, L(`이번엔 내가 골키퍼. 키커: ${P(kk[0])}`, `Now I'm in goal. Kicker: ${P(kk[0])}`)));
         parts.push(el("p", "sub", L(`벤치 귀띔: ${P(kk[1])}`, `Bench whisper: ${P(kk[1])}`)));
-        parts.push(sideBox(k => { const r = keep(k); if (!r) return; if (r.end) return endView(r.end, r); play(r.saved ? L("막았다! 골키퍼가 머리를 감싼다.", "Saved! He clutches his head.") : L(`골. ${KO[r.shot][2]}.`, `Goal. It went ${P(SIDES[r.shot][1]).toLowerCase()}.`)); }, "save"));
+        parts.push(sideBox(k => { const r = keep(k); if (!r) return; if (r.end) return endView(r.end, r); play(r.saved ? L("막았다! 골키퍼가 머리를 감싼다.", "Saved! The keeper clutches their head.") : L(`골. ${KO[r.shot][2]}.`, `Goal. It went ${P(SIDES[r.shot][1]).toLowerCase()}.`)); }, "save"));
       }
       if (G.mate) parts.push(el("p", "sub", L(`${emo(G.mate)} ${nm(G.mate)}: 옆에서 응원 중`, `${emo(G.mate)} ${nm(G.mate)}: cheering beside you`)));
       frame(parts);

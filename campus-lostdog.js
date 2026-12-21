@@ -1,8 +1,8 @@
-/* campus-lostdog.js: 🐕 콩이를 찾아서. 레벨 2부터 노은 동네(260m)에 가면 농산물 시장 이모가 잃어버린 강아지 콩이 전단을 붙이고 있다.
+/* campus-lostdog.js: 🐕 콩이를 찾아서. 레벨 2부터 노은 동네(260m)에 가면 농산물 시장 나물 가게 사장님이 잃어버린 강아지 콩이 전단을 붙이고 있다.
    대전 동네를 버스, 도시철도로 옮겨 다니며 동네 이웃(campus-townfolk와 같은 사람들)에게 목격담을 듣는다:
    노은 → 갈마동 칼국수집 사장님 → 학원가 문구점 사장님 → 도안 호수공원 산책 반장 → 콩이와 만남.
    - 목격 장면마다 능력치 길 셋(성공 55% + 단계 x 10%). 성공하면 다음 동네가 하나로 딱 나오고, 실패하면 후보 둘이 나온다(틀린 쪽에 가면 헛걸음, 거기서 바른 곳을 듣는다).
-   - 마지막 호수공원에서 콩이를 부르는 장면: 실패하면 콩이가 달아나 한 시간(게임) 뒤 다시. 찾으면 XP 120, 이모의 나물 반찬(가방), 칭호.
+   - 마지막 호수공원에서 콩이를 부르는 장면: 실패하면 콩이가 달아나 한 시간(게임) 뒤 다시. 찾으면 XP 120, 사장님의 나물 반찬(가방), 칭호.
    이벤트 lostDogStep {step, ok}, lostDogFound {tries}
    API: KRPG.lostDog = {open(), scene(i), state}  저장 "kaist.lostdog.v1"  끄기 ?lostdog=0, 시험 ?dogluck=1 */
 (() => {
@@ -36,7 +36,7 @@
   const btn = (x, fn) => { const b = el("button", null, x); b.type = "button"; b.onclick = fn; b.style.color = "#eef2ff"; return b; };
 
   K.onBuilt(() => {
-    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.namul) K.bag.ITEMS.namul = { ic: "🥬", n: ["이모의 나물 반찬", "Auntie's seasoned greens"], price: 0, hp: 40, buff: 15, d: ["체력 40, 15분 동안 XP +10% (콩이 엄마 손맛)", "40 HP, +10% XP for 15 min (Kong-i's mom's cooking)"] }; };
+    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.namul) K.bag.ITEMS.namul = { ic: "🥬", n: ["사장님의 나물 반찬", "The vendor's seasoned greens"], price: 0, hp: 40, buff: 15, d: ["체력 40, 15분 동안 XP +10% (콩이 엄마 손맛)", "40 HP, +10% XP for 15 min (Kong-i's mom's cooking)"] }; };
     setTimeout(reg, 0);
     const d = () => K.clock?.day ?? 0, mins = () => d() * 1440 + Math.floor((K.clock?.hour ?? 12) * 60);
     const lv = () => K.rpg?.level?.() ?? 1;
@@ -73,7 +73,7 @@
     let acc = 0;
     K.onFrame(() => {
       const now = performance.now(); if (now - acc < 3000) return; acc = now;
-      if (S.step === 0 && lv() >= 2 && near("noeun")) { S.step = -1; save(); K.toast?.(L("🐕 시장 앞 전봇대에 전단이 붙어 있다. '강아지 콩이를 찾습니다.' 이모가 울먹이며 전단을 붙이고 있다. 목표판에서 말 걸어 봐요.", "🐕 A flyer on a pole by the market: 'Lost dog: Kong-i.' The vendor, teary, is putting up more. Check your goals panel."), true); }
+      if (S.step === 0 && lv() >= 2 && near("noeun")) { S.step = -1; save(); K.toast?.(L("🐕 시장 앞 전봇대에 전단이 붙어 있다. '강아지 콩이를 찾습니다.' 나물 가게 사장님이 울먹이며 전단을 붙이고 있다. 목표판에서 말 걸어 봐요.", "🐕 A flyer on a pole by the market: 'Lost dog: Kong-i.' The vendor, teary, is putting up more. Check your goals panel."), true); }
       if (S.cands?.length === 2) for (const c of S.cands) if (c !== target() && near(c)) { S.cands = [target()]; save(); K.toast?.(L(`🐕 ${pname(c)}에서는 아무도 못 봤대요. 그럼 ${pname(target())} 쪽이다!`, `🐕 Nobody saw it in ${pname(c)}. Must be ${pname(target())}!`), true); }
     });
     let dialog = null;
@@ -92,17 +92,17 @@
     function open() {
       const parts = [title()];
       if (S.step === -1) {
-        parts.push(el("p", null, L("🥬 이모: \"우리 콩이가 어제 장 보러 나왔다가 줄이 풀렸어. 갈색에 귀 한쪽이 접혔어. 학생, 버스 타고 다니잖아. 혹시 보면...\"", "🥬 The vendor: \"Kong-i slipped the leash at the market yesterday. Brown, one ear folded. You ride the buses, right? If you see...\"")));
+        parts.push(el("p", null, L("🥬 사장님: \"우리 콩이가 어제 장 보러 나왔다가 줄이 풀렸어. 갈색에 귀 한쪽이 접혔어. 학생, 버스 타고 다니잖아. 혹시 보면...\"", "🥬 The vendor: \"Kong-i slipped the leash at the market yesterday. Brown, one ear folded. You ride the buses, right? If you see...\"")));
         const b = btn(L("🐕 제가 찾아볼게요!", "🐕 I'll find Kong-i!"), () => { S.step = 1; S.cands = [ROUTE[1]]; save(); open(); }); b.id = "dog-accept"; parts.push(b); return frame(parts);
       }
-      if (S.step === 5) { parts.push(el("p", null, L("콩이는 이모 품으로 돌아갔어요. 노은 시장에 가면 콩이가 꼬리를 흔들어요.", "Kong-i is back home. Visit the Noeun market and it wags its tail at you."))); return frame(parts); }
+      if (S.step === 5) { parts.push(el("p", null, L("콩이는 사장님 품으로 돌아갔어요. 노은 시장에 가면 콩이가 꼬리를 흔들어요.", "Kong-i is back home. Visit the Noeun market and it wags its tail at you."))); return frame(parts); }
       const id = target();
       if (!id) { parts.push(el("p", null, L("레벨 2가 되면 노은 시장에 가 봐요. 누군가 도움이 필요해요.", "At level 2, visit the Noeun market. Someone needs help."))); return frame(parts); }
       if (!near(id)) { parts.push(el("p", null, candText(S.cands || [id]))); const t = btn(L("🚌 버스, 도시철도 노선 보기", "🚌 Bus and metro routes"), () => { dialog.close(); K.transit?.open?.(); }); parts.push(t); return frame(parts); }
       if (S.step === 4) {
         if (S.wait > mins()) { parts.push(el("p", null, L("콩이가 덤불 속에 숨었다. 조금 있다가 다시 불러 보자(게임 한 시간).", "Kong-i is hiding in the bushes. Try again in a bit (one game hour)."))); return frame(parts); }
         const w = WHO[id]; parts.push(el("p", null, `${w[0]} ${P(w[1])}: ${P(w[2])}`), el("p", null, L("호숫가 산책로, 갈색 강아지 한 마리가 오리를 쳐다보고 있다. 귀 한쪽이 접혔다. 콩이다!", "On the lakeside path, a brown pup watches the ducks. One ear folded. It's Kong-i!")));
-        parts.push(choices(FINAL, i => { const r = scene(i); if (!r) return; const out = [title(), el("p", null, (r.ok ? "✅ " : "💦 ") + P(r.text))]; if (r.end) { out.push(el("h3", null, L("🐕 콩이를 찾았다!", "🐕 Found Kong-i!")), el("p", null, L("이모가 버스를 타고 한달음에 왔다. 콩이를 꼭 안고 한참 말이 없더니, 반찬 통 두 개를 쥐여 줬다. \"학생, 이거 먹고 공부 잘해.\"", "The vendor rushes over by bus, holds Kong-i tight for a long while, then presses two side-dish tubs into your hands. \"Eat well and study hard.\"")), el("p", "sub", L("XP +120, 🥬 이모의 나물 반찬 2", "+120 XP, 🥬 Auntie's greens x2"))); } else out.push(el("p", "sub", L("게임 한 시간 뒤 다시 불러 봐요.", "Try again in one game hour."))); frame(out); if (r.end) dialog.querySelector("h3").id = "dog-done"; }));
+        parts.push(choices(FINAL, i => { const r = scene(i); if (!r) return; const out = [title(), el("p", null, (r.ok ? "✅ " : "💦 ") + P(r.text))]; if (r.end) { out.push(el("h3", null, L("🐕 콩이를 찾았다!", "🐕 Found Kong-i!")), el("p", null, L("사장님이 버스를 타고 한달음에 왔다. 콩이를 꼭 안고 한참 말이 없더니, 반찬 통 두 개를 쥐여 줬다. \"학생, 이거 먹고 공부 잘해.\"", "The vendor rushes over by bus, holds Kong-i tight for a long while, then presses two side-dish tubs into your hands. \"Eat well and study hard.\"")), el("p", "sub", L("XP +120, 🥬 사장님의 나물 반찬 2", "+120 XP, 🥬 the vendor's greens x2"))); } else out.push(el("p", "sub", L("게임 한 시간 뒤 다시 불러 봐요.", "Try again in one game hour."))); frame(out); if (r.end) dialog.querySelector("h3").id = "dog-done"; }));
         return frame(parts);
       }
       const w = WHO[id]; parts.push(el("p", null, `${w[0]} ${P(w[1])}: ` + L("\"무슨 일이야? 강아지?\"", "\"What's up? A dog?\"")));
@@ -111,7 +111,7 @@
     }
     (K.goalHooks = K.goalHooks || []).push(() => {
       const g = { ic: "🐕", color: "#b07a3c", t: L("콩이를 찾아서", "Finding Kong-i") };
-      if (S.step === -1) return { ...g, m: L("노은 시장 이모에게 말 걸기", "Talk to the Noeun market vendor"), go: () => open() };
+      if (S.step === -1) return { ...g, m: L("노은 시장 사장님에게 말 걸기", "Talk to the Noeun market vendor"), go: () => open() };
       const id = target(); if (!id) return null;
       if (near(id)) return { ...g, m: S.step === 4 ? L("호숫가에서 콩이 부르기", "Call Kong-i by the lake") : L(`${pname(id)}에서 목격담 듣기`, `Ask around in ${pname(id)}`), go: () => open() };
       const c = S.cands || [id], q = place(c[0]);

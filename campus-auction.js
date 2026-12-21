@@ -111,12 +111,12 @@
         const fb = el("div"); fb.style.cssText = "display:flex;flex-wrap:wrap;gap:4px";
         for (const id of friends().slice(0, 8)) { const on = sel.includes(id); const b = btn(`${on ? "✅ " : ""}${emo(id)} ${nm(id)}`, () => { sel = on ? sel.filter(x => x !== id) : sel.length < 2 ? [...sel, id] : sel; open(); }); b.dataset.mate = id; fb.append(b); }
         parts.push(fb);
-        const g = btn(L("🛒 가게로 배달", "🛒 Deliver to the shop"), () => { const r = deliver(sel); if (!r) return; sel = []; const p = el("div"); p.id = "auction-done"; p.append(say(L("정 사장님이 깁스한 다리로 절뚝이며 나와 상자를 연다. \"이야, 내가 받아도 이보단 못했겠다.\" 사과 두 알을 쥐여 준다.", "Owner Jeong hobbles out in his cast and opens a crate. \"Wow, I couldn't have done better myself.\" He presses two apples into your hands."))); for (const id of r.ids) p.append(el("p", "sub", L(`${nm(id)}: "수레 생각보다 무겁다. 근데 사과 냄새 좋다."`, `${nm(id)}: "The cart's heavier than I thought. Smells great though."`))); p.append(el("p", "sub", L("🍎 새벽 경매 사과 둘을 가방에 넣었다.", "🍎 Two dawn-auction apples added to your bag."))); open(p); });
+        const g = btn(L("🛒 가게로 배달", "🛒 Deliver to the shop"), () => { const r = deliver(sel); if (!r) return; sel = []; const p = el("div"); p.id = "auction-done"; p.append(say(L("정 사장님이 깁스한 다리로 절뚝이며 나와 상자를 연다. \"이야, 내가 받아도 이보단 못했겠다.\" 사과 두 알을 쥐여 준다.", "Owner Jeong hobbles out in a cast and opens a crate. \"Wow, I couldn't have done better myself.\" Jeong presses two apples into your hands."))); for (const id of r.ids) p.append(el("p", "sub", L(`${nm(id)}: "수레 생각보다 무겁다. 근데 사과 냄새 좋다."`, `${nm(id)}: "The cart's heavier than I thought. Smells great though."`))); p.append(el("p", "sub", L("🍎 새벽 경매 사과 둘을 가방에 넣었다.", "🍎 Two dawn-auction apples added to your bag."))); open(p); });
         g.dataset.step = "deliver"; g.style.marginTop = "6px"; parts.push(g);
         return frame(parts);
       }
       if (S.ch === 0) {
-        parts.push(el("p", null, L("노은 시장 과일가게. 정 사장님이 발목에 붕대를 감고 있다. \"새벽 경매 나가야 하는데 이 발로는 못 서. 학생, 대신 손 좀 들어 줄 수 있어?\"", "A fruit stall at Noeun market. Owner Jeong has his ankle wrapped. \"I need to be at the dawn auction, but I can't stand on this. Could you raise your hand for me?\"")));
+        parts.push(el("p", null, L("노은 시장 과일가게. 정 사장님이 발목에 붕대를 감고 있다. \"새벽 경매 나가야 하는데 이 발로는 못 서. 학생, 대신 손 좀 들어 줄 수 있어?\"", "A fruit stall at Noeun market. Owner Jeong has an ankle wrapped. \"I need to be at the dawn auction, but I can't stand on this. Could you raise your hand for me?\"")));
         const b = btn(L("🍎 제가 나가 볼게요", "🍎 I'll go for you"), () => { if (accept()) open(say(L("정 사장님: \"고마워! 먼저 손짓부터 배워. 이 시장은 손가락으로 값을 불러.\"", "Owner Jeong: \"Thanks! First learn the signs. At this market we bid with our fingers.\""))); }); b.dataset.step = "accept"; parts.push(b);
       } else if (S.ch === 1) {
         parts.push(el("p", "sub", L("정 사장님: \"편 손가락이 그 수야. 손바닥을 뒤집으면 5를 더해.\"", "Owner Jeong: \"Raised fingers are the number. Flip your palm to add five.\"")));
