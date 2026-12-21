@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["talkboard", "u", ["엇박이 내 스타일", "Offbeat Is My Style"], ["태블릿으로 말하는 라율이 대신 대답하는 사람들을 지나 혼자 기차를 타고 부산 공연에 가도록 함께하기", "Help Rayul, who speaks through a tablet, get past people answering for them and take the train alone to a concert in Busan"], "talkBoardDone", 1],
     ["sorryletter", "u", ["근데, 금지", "No 'But'"], ["작년 따돌림 무리에 있던 노은 중학생 하건이 베낀 반성문 대신 변명 없는 편지를 쓰고, 답을 기다리지 않고 달라지도록 함께하기", "Help Hageon, a Noeun middle schooler who was part of last year's bullying, write a letter without excuses instead of a copied template, and change without waiting for an answer"], "sorryLetterDone", 1],
     ["thirdperiod", "u", ["노크 금지", "No Knocking"], ["두 달째 학교에 못 가는 중구 중학생 유채가 쪽지, 교문, 상담실, 미술실을 지나 3교시부터 학교에 가도록 함께하기", "Help Yuchae, a Jung-gu middle schooler who hasn't managed school for two months, get from notes under the door to the gate, the counseling room and the art room, starting with third period"], "thirdPeriodDone", 1],
     ["lastlist", "u", ["벚꽃 아래 세 줄", "Three Lines Under the Blossoms"], ["호스피스 병동의 학범 할아버지가 손주에게 목소리를 남기고, 동생과 밥을 먹고, 수목원 벚꽃을 보도록 봉사자로 함께하기", "As a hospice volunteer, help Grandpa Hakbeom leave a voice for a grandkid, share a meal with an estranged sibling and see the arboretum blossoms"], "lastListDone", 1],
@@ -1012,6 +1013,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("talkBoard", e => { if (e?.done) bump("talkBoardDone"); });
     K.on("sorryLetter", e => { if (e?.done) bump("sorryLetterDone"); });
     K.on("thirdPeriod", e => { if (e?.done) bump("thirdPeriodDone"); });
     K.on("lastList", e => { if (e?.done) bump("lastListDone"); });
