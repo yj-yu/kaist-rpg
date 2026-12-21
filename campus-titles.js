@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["nongma", "u", ["한 그릇의 고향", "A Bowl of Home"], ["보문산 아래 국숫집에서 함경도에서 온 금별이 고향 감자 국수를 자기 말로 내놓도록 곁에 있기", "Help Geumbyeol, from Hamgyeong Province, serve hometown potato noodles in their own words at a noodle shop below Bomunsan"], "nongmaDone", 1],
     ["soberday", "u", ["곁에 있는 이웃", "The Neighbor Who Stayed"], ["탄방동 치킨집 창식 사장님이 술을 끊은 지 삼백예순다섯 날이 되도록 곁에 있기", "Stand by Changsik of the Tanbang-dong chicken shop until day 365 without a drink"], "soberDayDone", 1],
     ["swingdad", "u", ["놀이터의 어른 이웃", "Grown-up Neighbor at the Playground"], ["신성동 놀이터에서 육아휴직 중인 동백 곁에 어른 이웃을 만들어 주기", "Help Dongbaek, on parental leave, find grown-up neighbors at the Sinseong-dong playground"], "swingDadDone", 1],
     ["yellowpage", "u", ["천천히 읽는 책장지기", "Keeper of the Slow Shelf"], ["관저동 서점에서 난독증이 있는 루다가 자기에게 맞는 읽는 길을 찾도록 곁에 있기", "Help Ruda, who has dyslexia, find a way of reading that fits them at the Gwanjeo-dong bookshop"], "yellowPageDone", 1],
@@ -974,6 +975,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("nongma", e => { if (e?.done) bump("nongmaDone"); });
     K.on("soberDay", e => { if (e?.done) bump("soberDayDone"); });
     K.on("swingDad", e => { if (e?.done) bump("swingDadDone"); });
     K.on("yellowPage", e => { if (e?.done) bump("yellowPageDone"); });
