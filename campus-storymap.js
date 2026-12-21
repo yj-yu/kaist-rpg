@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["fivethirty", "🥱", ["다섯 시 반 기차", "The Five Thirty Train"], "station-market", null, () => (K.fiveThirty?.state?.step || 0) > 0, () => K.fiveThirty?.open?.()],
       ["comingday", "🍯", ["오는 날", "Coming Day"], "noeun", null, () => (K.comingDay?.state?.step || 0) > 0, () => K.comingDay?.open?.()],
       ["seatkept", "🪅", ["비워 둔 자리", "The Saved Seat"], "junggu-south", null, () => (K.seatKept?.state?.step || 0) > 0, () => K.seatKept?.open?.()],
       ["ninebench", "👔", ["아홉 시의 벤치", "The Nine O'Clock Bench"], "dunsan-tanbang", null, () => (K.nineBench?.state?.step || 0) > 0, () => K.nineBench?.open?.()],
