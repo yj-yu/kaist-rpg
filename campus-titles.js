@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["twelveyears", "u", ["콜론 뒤부터", "Start After the Colon"], ["열두 해 일을 쉰 편집 디자이너 명주가 빈칸을 숨기지 않고 그동안 한 일로 채워 다시 일을 시작하도록 함께하기", "Help Myeongju, an editorial designer off work for twelve years, fill the résumé gap with what they did instead of hiding it, and get back to work"], "twelveYearsDone", 1],
     ["sirenmorning", "u", ["숨 네 번", "Four Breaths"], ["큰 사고 현장 뒤 잠을 잃은 구급대원 재하가 혼자 버티는 대신 상담과 걷는 약속으로 아침을 되찾도록 함께하기", "Help paramedic Jaeha, sleepless since a major crash call, trade toughing it out for counseling and a walking routine, and win back the mornings"], "sirenMorningDone", 1],
     ["featherweight", "u", ["개월 말고 주", "Weeks, Not Months"], ["스물아홉 주에 태어난 콩알을 키우는 서온이 비교 대신 교정 나이로, 두려움 대신 기준으로 밖에 나서도록 함께하기", "Help Seoon, raising Kongal born at 29 weeks, step outside with corrected age instead of comparisons and clear rules instead of fear"], "featherWeightDone", 1],
     ["halfmoon", "u", ["반은 나, 반은 너", "Half Me, Half You"], ["발달장애 동생 곁에서 늘 괜찮다고만 하던 별하가 자기 시간과 자기 발표를 되찾도록 함께하기", "Help Byeolha, who always says \"It's fine\" beside a developmentally disabled sibling, reclaim their own time and their own presentation"], "halfMoonDone", 1],
@@ -1018,6 +1019,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("twelveYears", e => { if (e?.done) bump("twelveYearsDone"); });
     K.on("sirenMorning", e => { if (e?.done) bump("sirenMorningDone"); });
     K.on("featherWeight", e => { if (e?.done) bump("featherWeightDone"); });
     K.on("halfMoon", e => { if (e?.done) bump("halfMoonDone"); });
