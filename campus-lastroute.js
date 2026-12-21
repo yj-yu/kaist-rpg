@@ -12,25 +12,25 @@
   const KEY = "kaist.lastroute.v1", ANY = /[?&]lastrouteany=1\b/.test(location.search), PLACE = "yuseong-center";
   // 장: [장면, 고르기 [글, 좋은가, 반응]]
   const STEPS = [
-    [["유성 온천 족욕장 옆. 빨간 오토바이를 세운 집배원님이 족욕장 가장자리에 앉아 우편 가방을 정리한다. 가방에 \"마지막 달\"이라고 쓴 종이가 꽂혀 있다.", "By the Yuseong foot bath. A mail carrier has parked his red motorbike and sits on the edge, sorting his bag. A note tucked in it says \"Last month.\""],
+    [["유성 온천 족욕장 옆. 빨간 오토바이를 세운 집배원님이 족욕장 가장자리에 앉아 우편 가방을 정리한다. 가방에 \"마지막 달\"이라고 쓴 종이가 꽂혀 있다.", "By the Yuseong foot bath. A mail carrier has parked their red motorbike and sits on the edge, sorting their bag. A note tucked in it says \"Last month.\""],
       [[["\"마지막 달이요?\"", "\"Last month?\""], 1, ["\"다음 달에 정년이에요. 이 동네만 스물여섯 해.\" 집배원 강 반장님이 웃는다.", "\"I retire next month. Twenty-six years on this route.\" Carrier Kang smiles."]],
-       [["떨어진 엽서를 주워 드린다", "Pick up a postcard he dropped"], 1, ["\"아이고, 이거 없어지면 큰일 나요.\" 엽서엔 서툰 글씨로 \"할머니 생신 축하해요\".", "\"Oh, losing that would be a disaster.\" The postcard says, in clumsy handwriting, \"Happy birthday, Grandma.\""]],
+       [["떨어진 엽서를 주워 드린다", "Pick up a postcard Carrier Kang dropped"], 1, ["\"아이고, 이거 없어지면 큰일 나요.\" 엽서엔 서툰 글씨로 \"할머니 생신 축하해요\".", "\"Oh, losing that would be a disaster.\" The postcard says, in clumsy handwriting, \"Happy birthday, Grandma.\""]],
        [["족욕만 하고 간다", "Just soak your feet and go"], 0, ["오토바이 소리가 골목으로 멀어진다.", "The motorbike puts off down the alley."]]]],
-    [["반장님이 주소 하나를 들고 고개를 갸웃한다. \"이 집이 헐리고 빌라가 섰는데, 받는 분 이름이 명단에 없네.\"", "He frowns at an address. \"This house was torn down for a villa. The name isn't on the list.\""],
-      [[["관리실에 물어보자고 한다", "Suggest asking the building office"], 1, ["관리원님이 안다. \"그 할머니? 3층 딸네로 들어가셨어요.\" 편지가 제자리를 찾는다.", "The manager knows. \"That grandma? She moved in with her daughter on the third floor.\" The letter finds its home."]],
-       [["\"반송하시면 되잖아요.\"", "\"Just return it to sender.\""], 0, ["\"그게 제일 쉽죠.\" 반장님이 편지를 오래 내려다본다.", "\"That's the easy way.\" He looks at the letter for a long time."]],
-       [["옆 가게 사장님께 물어본다", "Ask the shop owner next door"], 1, ["\"아, 그 할머니 매일 아침 여기 커피 드시러 와요.\" 내일 아침 가게에 맡기기로 한다.", "\"Oh, she comes here for coffee every morning.\" You leave it at the shop for tomorrow."]]]],
-    [["비가 온다. 반장님 오토바이가 시동이 안 걸린다. 남은 편지는 스무 통. \"걸어서 돌면 저녁이겠네.\"", "It's raining. His motorbike won't start. Twenty letters left. \"On foot, that'll take till evening.\""],
-      [[["우산 받치고 같이 걸어서 돈다", "Hold the umbrella and walk the route with him"], 1, ["골목마다 반장님 이름을 부르는 사람이 있다. \"강 반장, 커피 한 잔 하고 가!\" 스무 통이 금방이다.", "In every alley someone calls his name. \"Chief Kang, have a coffee!\" Twenty letters go by fast."]],
-       [["택시를 불러 드린다", "Call him a taxi"], 0, ["\"우편물은 택시로 못 다녀요.\" 반장님이 웃으며 우비를 꺼낸다.", "\"Mail can't ride in taxis.\" He laughs and pulls out a raincoat."]],
-       [["오토바이 플러그를 봐 드린다", "Check the motorbike's spark plug"], 1, ["젖은 플러그를 닦으니 부르릉. \"카이스트는 다르네!\" 반장님이 엄지를 든다.", "You dry the wet plug and it roars. \"KAIST, I tell you!\" He gives a thumbs-up."]]]],
-    [["반장님이 마지막 주에 동네 사람들에게 인사 쪽지를 돌리고 싶다고 한다. \"뭐라고 쓰지. 글은 영 자신이 없어.\"", "He wants to hand out goodbye notes to the neighborhood in his last week. \"What do I write? I'm no good with words.\""],
-      [[["\"그동안 문 열어 주셔서 고마웠습니다\"", "\"Thank you for opening your doors all these years\""], 1, ["반장님이 소리 내어 읽고 고개를 끄덕인다. \"내 말이 딱 그거야.\"", "He reads it aloud and nods. \"That's exactly what I mean.\""]],
-       [["긴 시를 써 드린다", "Write him a long poem"], 0, ["\"이거… 내가 쓴 거라고 하면 아무도 안 믿겠는데.\" 반장님이 머리를 긁는다.", "\"Nobody'll believe I wrote this.\" He scratches his head."]],
-       [["반장님이 직접 쓰게 옆에서 받아 적어 드린다", "Take dictation so the words are his"], 1, ["\"스물여섯 해 동안 개한테 세 번 물렸지만…\" 반장님 말 그대로 적는다. 다 쓰고 둘 다 웃는다.", "\"Bitten by dogs three times in twenty-six years, but…\" You write it word for word. You both laugh when it's done."]]]],
-    [["마지막 날 오후, 족욕장. 동네 사람들이 하나둘 모인다. 누가 케이크를 들고 왔고, 꼬마가 손 편지를 내민다. 반장님이 우편 가방을 내려놓는다.", "Last afternoon, the foot bath. Neighbors gather one by one. Someone brought a cake; a kid holds out a handwritten letter. He sets his mailbag down."],
-      [[["사람들 사이에서 같이 박수를 친다", "Clap along with everyone"], 1, ["반장님이 꼬마 편지를 받아 든다. \"이건 내가 받는 첫 편지네.\" 다들 웃는데 몇은 눈가를 닦는다.", "He takes the kid's letter. \"First letter anyone's ever delivered to me.\" Everyone laughs; a few wipe their eyes."]],
-       [["단체 사진을 찍어 드린다", "Take a group photo"], 1, ["빨간 오토바이를 가운데 두고 스무 명이 넘게 선다. 반장님이 사진을 자기한테도 보내 달라며 주소를 적어 준다.", "Twenty-some people around the red motorbike. He writes down his address so you can mail him a copy."]],
+    [["반장님이 주소 하나를 들고 고개를 갸웃한다. \"이 집이 헐리고 빌라가 섰는데, 받는 분 이름이 명단에 없네.\"", "Carrier Kang frowns at an address. \"This house was torn down for a villa. The name isn't on the list.\""],
+      [[["관리실에 물어보자고 한다", "Suggest asking the building office"], 1, ["관리원님이 안다. \"그 할머니? 3층 자녀 집으로 들어가셨어요.\" 편지가 제자리를 찾는다.", "The manager knows. \"That grandma? Moved in with their kid's family on the third floor.\" The letter finds its home."]],
+       [["\"반송하시면 되잖아요.\"", "\"Just return it to sender.\""], 0, ["\"그게 제일 쉽죠.\" 반장님이 편지를 오래 내려다본다.", "\"That's the easy way.\" Carrier Kang looks at the letter for a long time."]],
+       [["옆 가게 사장님께 물어본다", "Ask the shop owner next door"], 1, ["\"아, 그 할머니 매일 아침 여기 커피 드시러 와요.\" 내일 아침 가게에 맡기기로 한다.", "\"Oh, that grandma comes here for coffee every morning.\" You leave it at the shop for tomorrow."]]]],
+    [["비가 온다. 반장님 오토바이가 시동이 안 걸린다. 남은 편지는 스무 통. \"걸어서 돌면 저녁이겠네.\"", "It's raining. Their motorbike won't start. Twenty letters left. \"On foot, that'll take till evening.\""],
+      [[["우산 받치고 같이 걸어서 돈다", "Hold the umbrella and walk the route with them"], 1, ["골목마다 반장님 이름을 부르는 사람이 있다. \"강 반장, 커피 한 잔 하고 가!\" 스무 통이 금방이다.", "In every alley someone calls their name. \"Chief Kang, have a coffee!\" Twenty letters go by fast."]],
+       [["택시를 불러 드린다", "Call them a taxi"], 0, ["\"우편물은 택시로 못 다녀요.\" 반장님이 웃으며 우비를 꺼낸다.", "\"Mail can't ride in taxis.\" Carrier Kang laughs and pulls out a raincoat."]],
+       [["오토바이 플러그를 봐 드린다", "Check the motorbike's spark plug"], 1, ["젖은 플러그를 닦으니 부르릉. \"카이스트는 다르네!\" 반장님이 엄지를 든다.", "You dry the wet plug and it roars. \"KAIST, I tell you!\" Carrier Kang gives a thumbs-up."]]]],
+    [["반장님이 마지막 주에 동네 사람들에게 인사 쪽지를 돌리고 싶다고 한다. \"뭐라고 쓰지. 글은 영 자신이 없어.\"", "Carrier Kang wants to hand out goodbye notes to the neighborhood in their last week. \"What do I write? I'm no good with words.\""],
+      [[["\"그동안 문 열어 주셔서 고마웠습니다\"", "\"Thank you for opening your doors all these years\""], 1, ["반장님이 소리 내어 읽고 고개를 끄덕인다. \"내 말이 딱 그거야.\"", "Carrier Kang reads it aloud and nods. \"That's exactly what I mean.\""]],
+       [["긴 시를 써 드린다", "Write them a long poem"], 0, ["\"이거… 내가 쓴 거라고 하면 아무도 안 믿겠는데.\" 반장님이 머리를 긁는다.", "\"Nobody'll believe I wrote this.\" Carrier Kang scratches their head."]],
+       [["반장님이 직접 쓰게 옆에서 받아 적어 드린다", "Take dictation so the words are theirs"], 1, ["\"스물여섯 해 동안 개한테 세 번 물렸지만…\" 반장님 말 그대로 적는다. 다 쓰고 둘 다 웃는다.", "\"Bitten by dogs three times in twenty-six years, but…\" You write it word for word. You both laugh when it's done."]]]],
+    [["마지막 날 오후, 족욕장. 동네 사람들이 하나둘 모인다. 누가 케이크를 들고 왔고, 꼬마가 손 편지를 내민다. 반장님이 우편 가방을 내려놓는다.", "Last afternoon, the foot bath. Neighbors gather one by one. Someone brought a cake; a kid holds out a handwritten letter. Carrier Kang sets their mailbag down."],
+      [[["사람들 사이에서 같이 박수를 친다", "Clap along with everyone"], 1, ["반장님이 꼬마 편지를 받아 든다. \"이건 내가 받는 첫 편지네.\" 다들 웃는데 몇은 눈가를 닦는다.", "Carrier Kang takes the kid's letter. \"First letter anyone's ever delivered to me.\" Everyone laughs; a few wipe their eyes."]],
+       [["단체 사진을 찍어 드린다", "Take a group photo"], 1, ["빨간 오토바이를 가운데 두고 스무 명이 넘게 선다. 반장님이 사진을 자기한테도 보내 달라며 주소를 적어 준다.", "Twenty-some people around the red motorbike. Carrier Kang writes down their address so you can mail them a copy."]],
        [["멀리서 보다 조용히 간다", "Watch from afar and slip away"], 0, ["뒤에서 박수 소리가 들린다.", "Applause rises behind you."]]]]
   ];
   const N = STEPS.length;
@@ -43,7 +43,7 @@
 
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0;
-    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.post_stamp) K.bag.ITEMS.post_stamp = { ic: "📮", n: ["반장님의 기념 우표", "Chief Kang's keepsake stamp"], price: 0, buff: 10, d: ["집배원 강 반장님이 정년 날 건넨 기념 우표. 들고 있으면 10분 동안 XP +10%.", "A keepsake stamp from Carrier Kang on his last day. +10% XP for 10 min while held."] }; };
+    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.post_stamp) K.bag.ITEMS.post_stamp = { ic: "📮", n: ["반장님의 기념 우표", "Chief Kang's keepsake stamp"], price: 0, buff: 10, d: ["집배원 강 반장님이 정년 날 건넨 기념 우표. 들고 있으면 10분 동안 XP +10%.", "A keepsake stamp from Carrier Kang on their last day. +10% XP for 10 min while held."] }; };
     setTimeout(reg, 0);
     const nm = id => K.specials?.info?.(id)?.name || id;
     const friend = () => {
@@ -85,7 +85,7 @@
       const parts = [el("h2", null, L("📮 집배원의 마지막 달", "📮 The mail carrier's last month"))];
       if (last) parts.push(last);
       if (S.done) { if (!last) parts.push(el("p", null, L("유성 족욕장을 지날 때면 빨간 오토바이 소리가 들리는 것 같다. 새 집배원도 이제 이름을 불러 준다.", "Passing the Yuseong foot bath, you almost hear the red motorbike. The new carrier calls people by name now too."))); return frame(parts); }
-      if (!ready()) { if (!last) parts.push(el("p", null, L(`버스로 유성 온천에 내리다 보면 또 마주칠 거예요. (${S.step}/${N}장)`, `Take the bus to Yuseong and you'll run into him again. (${S.step}/${N})`))); return frame(parts); }
+      if (!ready()) { if (!last) parts.push(el("p", null, L(`버스로 유성 온천에 내리다 보면 또 마주칠 거예요. (${S.step}/${N}장)`, `Take the bus to Yuseong and you'll run into them again. (${S.step}/${N})`))); return frame(parts); }
       const st = STEPS[S.step], fr = friend();
       parts.push(el("p", "sub", L(`${S.step + 1}/${N}장`, `Chapter ${S.step + 1}/${N}`)), el("p", null, P(st[0])));
       const ord = st[1].map((_, i) => i).filter(i => st[1][i][0] !== "friend" || fr).sort((a, b) => mix("lrO:" + S.step + a) - mix("lrO:" + S.step + b));
@@ -97,7 +97,7 @@
           if (res.react) p.append(el("p", "say", P(res.react)));
           if (res.done) {
             p.id = "lastroute-done";
-            p.append(el("p", null, res.gift ? L("헤어질 때 반장님이 기념 우표 한 장을 건넨다. \"편지 쓸 일 있으면 이거 붙여요. 내가 마지막으로 주는 배달이에요.\"", "As you part, he hands you a keepsake stamp. \"Use it when you write someone. My last delivery.\"") : L("반장님이 오토바이 경적을 짧게 두 번 울리고 떠난다.", "He taps the motorbike horn twice and rides off.")));
+            p.append(el("p", null, res.gift ? L("헤어질 때 반장님이 기념 우표 한 장을 건넨다. \"편지 쓸 일 있으면 이거 붙여요. 내가 마지막으로 주는 배달이에요.\"", "As you part, Carrier Kang hands you a keepsake stamp. \"Use it when you write someone. My last delivery.\"") : L("반장님이 오토바이 경적을 짧게 두 번 울리고 떠난다.", "Carrier Kang taps the motorbike horn twice and rides off.")));
           }
           open(p);
         });
