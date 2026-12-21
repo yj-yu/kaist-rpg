@@ -25,7 +25,7 @@
   ];
   const LEARNERS = [
     { id: "hat", n: ["꽃무늬 모자 할머니", "Grandma in the flowered hat"], help: 0,
-      want: ["카페 키오스크로 손녀가 좋아하는 딸기 우유 사기", "Buy her granddaughter's favorite strawberry milk at a cafe kiosk"],
+      want: ["카페 키오스크로 손주가 좋아하는 딸기 우유 사기", "Buy a grandkid's favorite strawberry milk at a cafe kiosk"],
       say: ["\"뒤에 젊은 사람들 줄 서 있으면 손이 떨려서 아무것도 못 눌러.\"", "\"When young people line up behind me my hands shake and I can't press anything.\""],
       steps: [["첫 화면에서 '먹고 가기'나 '포장' 고르기", "Choose 'eat in' or 'take out' on the first screen"], ["음료 칸에서 딸기 우유 누르고 '담기'", "Tap strawberry milk under drinks, then 'add'"], ["'결제하기' 누르고 카드 꽂기", "Tap 'pay' and insert the card"]],
       trap: ["'직원 호출' 단추부터 누르기", "Press 'call staff' first"],
@@ -37,23 +37,23 @@
       trap: ["뜬 광고 창에서 '확인' 누르기", "Tap 'OK' on the pop-up ad"],
       brag: ["\"동창 모임 기차표 내가 끊었다네. 다들 놀라더군.\"", "\"I booked the train tickets for my class reunion. Everyone was impressed.\""] },
     { id: "knit", n: ["뜨개질 할머니", "Grandma with the knitting bag"], help: 2,
-      want: ["미국 사는 손주와 영상통화 하기", "Video call her grandchild who lives abroad"],
+      want: ["미국 사는 손주와 영상통화 하기", "Video call a grandkid who lives abroad"],
       say: ["\"단추 글씨가 개미만 해서 뭐가 뭔지 하나도 안 보여.\"", "\"The button labels are ant-sized. I can't read a thing.\""],
       steps: [["단톡방에서 손주 이름 누르기", "Tap the grandchild's name in the chat"], ["오른쪽 위 카메라 모양 누르기", "Tap the camera icon at the top right"], ["'영상통화' 고르기", "Choose 'video call'"]],
       trap: ["'음성 메모' 누르기", "Tap 'voice memo'"],
       brag: ["\"손주 얼굴 크게 봤어. 목도리 떠 준 거 하고 있더라.\"", "\"Saw my grandchild's face up close. Wearing the scarf I knitted.\""] },
     { id: "guard", n: ["경비 일 하시는 할아버지", "Grandpa who works as a security guard"], help: 3,
-      want: ["딸에게 텃밭 고추 사진 보내기", "Send his daughter a photo of his pepper plants"],
+      want: ["자식에게 텃밭 고추 사진 보내기", "Send their kid a photo of the pepper plants"],
       say: ["\"배울 땐 알겠는데 집에 가면 싹 까먹어. 머리가 예전 같지 않아.\"", "\"I get it while you're showing me, then it's gone by the time I'm home.\""],
       steps: [["사진첩에서 보낼 사진 누르기", "Tap the photo in the gallery"], ["공유 단추(네모에 화살표) 누르기", "Tap the share button (box with an arrow)"], ["받을 사람 고르고 '보내기'", "Pick who gets it and tap 'send'"]],
       trap: ["휴지통 모양 누르기", "Tap the trash can"],
-      brag: ["\"고추 사진 보냈더니 딸이 하트를 다섯 개 보냈어. 쪽지는 지갑에 넣고 다녀.\"", "\"Sent the pepper photo and my daughter sent five hearts. I keep the note in my wallet.\""] },
+      brag: ["\"고추 사진 보냈더니 우리 애가 하트를 다섯 개 보냈어. 쪽지는 지갑에 넣고 다녀.\"", "\"Sent the pepper photo and my kid sent five hearts. I keep the note in my wallet.\""] },
     { id: "florist", n: ["꽃집 할머니", "Grandma who runs the flower shop"], help: 4,
       want: ["가짜 택배 문자, 가족 사칭 문자 구별하기", "Spot fake delivery texts and fake family texts"],
       say: ["\"문자에 '급해, 지금 바로'라고 오면 마음이 먼저 뛰어서 손이 나가.\"", "\"When a text says 'urgent, right now', my heart jumps and my hand moves first.\""],
       steps: [["모르는 번호 문자 속 주소는 누르지 않기", "Don't tap links in texts from unknown numbers"], ["가족이라면 원래 번호로 전화해 확인", "If it claims to be family, call their usual number"], ["이상하면 은행이나 112에 알리기", "If something's off, tell the bank or call 112"]],
       trap: ["문자에 적힌 번호로 바로 전화하기", "Call the number written in the text"],
-      brag: ["\"오늘 아들 사칭 문자 왔길래 아들한테 전화했지. 아들은 회사에서 멀쩡하더라.\"", "\"Got a text pretending to be my son, so I called my son. He was fine, at work.\""] }
+      brag: ["\"오늘 우리 애 사칭 문자 왔길래 애한테 전화했지. 애는 회사에서 멀쩡하더라.\"", "\"Got a text pretending to be my kid, so I called my kid. Fine, at work.\""] }
   ];
   let S = { day: -1, n: 0, lv: {}, grads: 0, run: null, last: null };
   try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { ...S, ...o }; } catch (e) {}
