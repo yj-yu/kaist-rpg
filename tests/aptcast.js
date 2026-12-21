@@ -1,4 +1,4 @@
-// 토요일 일 분 방송: 다섯 장 고르기, 끝에 진공관, 이야기 지도와 시민 잔치 줄
+// 서른 개 화분의 여름: 다섯 장 고르기, 끝에 진공관, 이야기 지도와 시민 잔치 줄
 module.exports = async ({ browser, base, out }) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errs = [];
   page.on("pageerror", e => errs.push(e.message));

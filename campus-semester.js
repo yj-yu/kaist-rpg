@@ -162,7 +162,7 @@
     blossomwalk: { ev: "blossomWalk", ok: e => e?.done, pts: 3, ic: "💮", n: ["휠체어 꽃구경", "Blossoms by Wheelchair"] },
     bluelight: { ev: "blueLight", ok: e => e?.done, pts: 3, ic: "💙", n: ["파란 불빛의 공장", "The Factory of Blue Lights"] },
     firsterrand: { ev: "firstErrand", ok: e => e?.done, pts: 3, ic: "🛍️", n: ["일곱 살의 첫 심부름", "A Seven-Year-Old's First Errand"] },
-    aptcast: { ev: "aptCast", ok: e => e?.done, pts: 3, ic: "🔈", n: ["토요일 일 분 방송", "The Saturday Minute"] },
+    aptcast: { ev: "aptCast", ok: e => e?.done, pts: 3, ic: "🫗", n: ["서른 개 화분의 여름", "The Summer of Thirty Pots"] },
     railhouse: { ev: "railHouse", ok: e => e?.done, pts: 3, ic: "🚂", n: ["관사촌 마지막 신호등", "The Last Signal Lamp of the Railway Houses"] },
     benchchess: { ev: "benchChess", ok: e => e?.done, pts: 3, ic: "🐿️", n: ["벤치 위의 체스판", "A Chessboard on the Bench"] },
     alleyplate: { ev: "alleyPlate", ok: e => e?.done, pts: 3, ic: "🟥", n: ["번지가 뛰는 골목", "The Alley Where Numbers Jump"] },

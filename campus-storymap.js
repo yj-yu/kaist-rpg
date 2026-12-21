@@ -59,7 +59,7 @@
       ["blossomwalk", "💮", ["휠체어 꽃구경", "Blossoms by Wheelchair"], "yuseong-center", null, () => (K.blossomWalk?.state?.step || 0) > 0, () => K.blossomWalk?.open?.()],
       ["bluelight", "💙", ["파란 불빛의 공장", "The Factory of Blue Lights"], "gwanpyeong-jeonmin", null, () => (K.blueLight?.state?.step || 0) > 0, () => K.blueLight?.open?.()],
       ["firsterrand", "🛍️", ["일곱 살의 첫 심부름", "A Seven-Year-Old's First Errand"], "yongjeon-gayang", null, () => (K.firstErrand?.state?.step || 0) > 0, () => K.firstErrand?.open?.()],
-      ["aptcast", "🔈", ["토요일 일 분 방송", "The Saturday Minute"], "wolpyeong-galma", null, () => (K.aptCast?.state?.step || 0) > 0, () => K.aptCast?.open?.()],
+      ["aptcast", "🫗", ["서른 개 화분의 여름", "The Summer of Thirty Pots"], "wolpyeong-galma", null, () => (K.aptCast?.state?.step || 0) > 0, () => K.aptCast?.open?.()],
       ["railhouse", "🚂", ["관사촌 마지막 신호등", "The Last Signal Lamp of the Railway Houses"], "station-market", null, () => (K.railHouse?.state?.step || 0) > 0, () => K.railHouse?.open?.()],
       ["benchchess", "🐿️", ["벤치 위의 체스판", "A Chessboard on the Bench"], "noeun", null, () => (K.benchChess?.state?.step || 0) > 0, () => K.benchChess?.open?.()],
       ["alleyplate", "🟥", ["번지가 뛰는 골목", "The Alley Where Numbers Jump"], "junggu-south", null, () => (K.alleyPlate?.state?.step || 0) > 0, () => K.alleyPlate?.open?.()],
