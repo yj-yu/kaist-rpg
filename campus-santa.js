@@ -22,7 +22,7 @@
   const KIDS = [
     [["서진", "Seojin"], 7, ["밤에 혼자 화장실 갈 때 무서워요. 방이 조금만 환하면 좋겠어요.", "I'm scared walking to the bathroom alone at night. I wish my room was a little brighter."], "lamp", "torch"],
     [["하율", "Hayul"], 9, ["박물관에서 본 공룡 뼈를 내 손으로 맞춰 보고 싶어요!", "I want to put together dinosaur bones with my own hands, like at the museum!"], "fossil", "dino"],
-    [["도현", "Dohyeon"], 10, ["형들처럼 축구 잘하고 싶은데 센터 공이 다 터졌어요.", "I want to play soccer like the big kids, but all the center's balls are popped."], "ball", "cards"],
+    [["도현", "Dohyeon"], 10, ["큰 애들처럼 축구 잘하고 싶은데 센터 공이 다 터졌어요.", "I want to play soccer like the big kids, but all the center's balls are popped."], "ball", "cards"],
     [["예린", "Yerin"], 8, ["그림 그리는 게 제일 좋아요. 그런데 색연필이 다 몽당연필이 됐어요.", "Drawing is my favorite. But my colored pencils are all stubs now."], "pencils", "sketch"],
     [["지안", "Jian"], 6, ["엄마가 일 끝나고 늦게 와요. 기다릴 때 꼭 안고 있을 친구가 있으면 좋겠어요.", "Mom gets home late from work. I wish I had a friend to hug while I wait."], "bear", "puzzle"]
   ];

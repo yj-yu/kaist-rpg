@@ -128,7 +128,7 @@
     dominobox: ["🎴", ["상자 다 맞추고 그 도미노로 한 판 한 거, 네가 졌지만 재밌었어.", "After we sorted the box we played a round with those dominoes. You lost, but it was fun."]],
     wafflebite: ["🧇", ["매운 칸 먹고 둘이 물 한 통 다 비운 거, 아직도 웃겨.", "We both downed a whole bottle of water after that spicy square. Still makes me laugh."]],
     untangle: ["🕸️", ["케이블 다 풀리고 초록불 켜질 때, 둘이 하이파이브한 거 기억나.", "Remember the high five when the cables came loose and the lights went green?"]],
-    spinshelf: ["🍑", ["시장 상인이 쥐여 준 복숭아, 둘이 나눠 먹은 거 기억나?", "Remember splitting that peach the market lady gave us?"]],
+    spinshelf: ["🍑", ["시장 상인이 쥐여 준 복숭아, 둘이 나눠 먹은 거 기억나?", "Remember splitting that peach the market vendor gave us?"]],
     ringlock: ["➰", ["사물함 열리자마자 둘이 소리 지른 거, 복도 다 울렸지.", "We both yelled when that locker popped open. The whole hall echoed."]],
     mealrun: ["⏲️", ["보온 가방 메고 골목 뛰어다닌 거, 다리는 아팠어도 뿌듯했어.", "Running the street with those insulated bags hurt my legs but felt so good."]],
     potbot: ["🌼", ["로봇이 삑 하고 멈출 때마다 둘이 같이 한숨 쉰 거, 웃겼어.", "Us both sighing every time the robot beeped and stopped was hilarious."]],

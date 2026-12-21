@@ -30,7 +30,7 @@
     "dunsan-tanbang": ["late", ["야간 근무 마친 간호사", "A nurse off a late shift"], ["\"23시에 끝나는데 막차가 당겨지면 택시비가 하루 밥값이에요.\"", "\"I finish at 23:00. An earlier last bus means a taxi fare worth a day's meals.\""]],
     "gwanpyeong-jeonmin": ["transfer", ["아이 데려다주는 아빠", "A dad dropping off a kid"], ["\"한 번 더 갈아타면 어린이집에 늦어요. 아이가 버스에서 잠들기라도 하면 끝이고.\"", "\"One more transfer and we're late for daycare. If the kid falls asleep on the bus, forget it.\""]],
     "doryong-sinseong": ["transfer", ["연구소 다니는 사람", "A research institute commuter"], ["\"직행 하나 믿고 이 동네 집을 구했어요.\"", "\"I rented here because of that one direct line.\""]],
-    "wolpyeong-galma": ["access", ["휠체어 타는 청년", "A young man in a wheelchair"], ["\"저상버스 아니면 못 타요. 계단 버스는 그냥 보내야 해요.\"", "\"If it's not low-floor, I can't board. I just have to let step buses go.\""]],
+    "wolpyeong-galma": ["access", ["휠체어 타는 청년", "A young wheelchair user"], ["\"저상버스 아니면 못 타요. 계단 버스는 그냥 보내야 해요.\"", "\"If it's not low-floor, I can't board. I just have to let step buses go.\""]],
     "station-market": ["access", ["유모차 끄는 엄마", "A mom with a stroller"], ["\"계단 버스 탈 때마다 남한테 유모차 들어 달라고 해야 해요.\"", "\"Every step bus, I have to ask a stranger to lift the stroller.\""]],
     "junggu-south": ["access", ["언덕 동네 어르신", "An older resident from the hill neighborhood"], ["\"무릎이 안 좋아서 계단 높은 버스는 손잡이 잡고도 못 올라.\"", "\"My knees are bad. High steps are too much even with the handrail.\""]],
     "yuseong-center": ["stop", ["장 보러 온 할아버지", "A grandpa out shopping at the market"], ["\"장날엔 짐이 한 보따리인데 정류장이 멀어지면 못 다녀.\"", "\"On market days I carry a whole bundle. A farther stop and I can't manage.\""]],

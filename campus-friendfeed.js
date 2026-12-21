@@ -130,7 +130,7 @@
     ON("comicCafe", e => e.mate ? [e.mate] : null, e => e.spoil ? "만화카페 갔다가 결말 스포 당함. 용서 못 해" : "만화카페에서 추천받은 거 다음에 꼭 읽을 거", e => e.spoil ? "Got the ending spoiled at the comic cafe. Unforgivable" : "Got a great comic rec at the cafe. Reading it next time", "📚"),
     ON("billiards", e => e.mate ? [e.mate] : null, e => e.win ? "당구 졌다. 짜장면 삼" : "당구 이김. 오늘 짜장면은 공짜", e => e.win ? "Lost at billiards. Buying the noodles" : "Won at billiards. Free noodles tonight", "🎱"),
     ON("cityTour", e => e.mate ? [e.mate] : null, e => `대전 살면서 시티투어 처음 타 봄. ${e.stops}곳 찍고 옴`, e => `First City Tour ride despite living in Daejeon. Hit ${e.stops} stops`, "🚌"),
-    ON("wedding", e => e.went ? [e.mate] : null, e => "사촌 형 결혼식. 같이 와 준 친구 덕에 뷔페 두 바퀴", e => "Cousin's wedding. Thanks to my friend for coming, two rounds at the buffet", "💐"),
+    ON("wedding", e => e.went ? [e.mate] : null, e => "사촌 결혼식. 같이 와 준 친구 덕에 뷔페 두 바퀴", e => "Cousin's wedding. Thanks to my friend for coming, two rounds at the buffet", "💐"),
     ON("badminton", e => e.mate ? [e.mate] : null, e => e.win ? "갑천 둔치 동호회 복식 이김. 짝꿍 덕분" : "갑천 둔치 동호회 복식 짐. 그래도 땀 빼니 개운", e => e.win ? "Won doubles with the riverside club. Thanks, partner" : "Lost doubles with the riverside club. Good sweat though", "🏸"),
     ON("bathHouse", e => e.mate ? [e.mate] : null, e => "목욕탕 다녀옴. 등 밀어 주는 사이가 생겼다", e => "Back from the bathhouse. I now have a back-scrub buddy", "♨️"),
     ON("teaHouse", e => e.mate ? [e.mate] : null, e => "월평 찻집에서 손님 역할 함. 차 우리는 손이 꽤 진지했다", e => "Played the guest at a Wolpyeong tea house. The brewer was very serious about it", "🍵"),

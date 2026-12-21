@@ -96,7 +96,7 @@
       const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
       dialog.replaceChildren(el("h2", null, L("🍑 중앙시장 회전 진열대", "🍑 Central market spinning shelf")), ...parts); if (!dialog.open) dialog.showModal();
     }
-    const doneMsg = z => z.end ? L(`상인회 회장님이 진열대를 보고 손뼉을 친다. "번호대로 딱 놓이니까 나눠 드리기 편하겠네." 별 ${z.end.stars}개, 봉사 2시간.`, `The merchants' association lady claps at the shelf. "In number order, handing these out will be a breeze." ${z.end.stars} stars, 2 volunteer hours.`) : L("이 진열대는 됐어요. 옆 진열대로.", "This shelf is done. On to the next one.");
+    const doneMsg = z => z.end ? L(`상인회 회장님이 진열대를 보고 손뼉을 친다. "번호대로 딱 놓이니까 나눠 드리기 편하겠네." 별 ${z.end.stars}개, 봉사 2시간.`, `The merchants' association head claps at the shelf. "In number order, handing these out will be a breeze." ${z.end.stars} stars, 2 volunteer hours.`) : L("이 진열대는 됐어요. 옆 진열대로.", "This shelf is done. On to the next one.");
     function open() {
       const parts = [], c = S.cur;
       if (note) { parts.push(el("p", "say", note)); note = null; }
@@ -128,7 +128,7 @@
       if (S.week === wk()) { parts.push(el("p", null, L("이번 주 진열대는 번호대로 다 섰어요. 과일 향이 골목에 가득하다.", "This week's shelves are all in order. The alley smells of fruit."))); return frame(parts); }
       if (!isTime()) { parts.push(el("p", null, L("장터 진열은 9~12시예요.", "Market setup runs 9:00-12:00."))); return frame(parts); }
       if (!near()) { parts.push(el("p", null, L("대전역, 중앙시장 쪽으로 가요.", "Head to Daejeon Station and the Central Market."))); return frame(parts); }
-      parts.push(el("p", null, L("상인회 회장님: \"나눔 상자 번호대로 놔야 어르신들 이름표랑 맞춰 드리거든. 진열대가 회전 받침이라 넷씩 같이 돌아가. 막 돌리면 팔만 아파.\"", "Merchants' association lady: \"The sharing boxes need to be in number order to match the seniors' name tags. The shelf spins on turntables, four boxes at a time. Spin at random and you'll just tire your arms.\"")));
+      parts.push(el("p", null, L("상인회 회장님: \"나눔 상자 번호대로 놔야 어르신들 이름표랑 맞춰 드리거든. 진열대가 회전 받침이라 넷씩 같이 돌아가. 막 돌리면 팔만 아파.\"", "Merchants' association head: \"The sharing boxes need to be in number order to match the seniors' name tags. The shelf spins on turntables, four boxes at a time. Spin at random and you'll just tire your arms.\"")));
       const fs = friends();
       if (fs.length) { const r = el("div", "row"); fs.slice(0, 6).forEach(id => { const b = btn((mate === id ? "✅ " : "") + nm(id), () => { mate = mate === id ? null : id; open(); }); b.dataset.mate = id; r.append(b); }); parts.push(r); }
       const g0 = btn(L("🍑 진열대 맡기", "🍑 Take the shelf"), () => { if (start(mate)) mate = null; open(); }); g0.dataset.go = "start"; parts.push(g0);

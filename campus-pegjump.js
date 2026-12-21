@@ -114,7 +114,7 @@
       const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
       dialog.replaceChildren(el("h2", null, L("🔘 바둑알 뛰어넘기", "🔘 Peg jumping")), ...parts); if (!dialog.open) dialog.showModal();
     }
-    const doneMsg = z => z.end ? L(`할아버지가 무릎을 치신다. "허허, 다음 주엔 더 어려운 거 내야겠네." 별 ${z.end.stars}개, 봉사 2시간.`, `Grandpa slaps his knee. "Ha, I'll need a harder one next week." ${z.end.stars} stars, 2 volunteer hours.`) : L("알 하나만 남았어요. 다음 판.", "One peg left. Next board.");
+    const doneMsg = z => z.end ? L(`할아버지가 무릎을 치신다. "허허, 다음 주엔 더 어려운 거 내야겠네." 별 ${z.end.stars}개, 봉사 2시간.`, `Grandpa slaps a knee. "Ha, I'll need a harder one next week." ${z.end.stars} stars, 2 volunteer hours.`) : L("알 하나만 남았어요. 다음 판.", "One peg left. Next board.");
     const why = z => z.stuck ? L(`알이 ${z.left}개 남았는데 더 뛸 수가 없어요. 되돌려 봐요.`, `${z.left} pegs left and no jumps. Try undoing.`) : L(`아직 알이 ${z.left}개예요. 하나만 남겨야 해요.`, `Still ${z.left} pegs. Leave just one.`);
     function open() {
       const parts = [], c = S.cur;

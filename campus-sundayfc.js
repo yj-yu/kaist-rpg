@@ -128,7 +128,7 @@
       if (!near()) { parts.push(el("p", null, L(`${pname()} 동네 학교 운동장이에요. 첫차로 가요.`, `It's at a school field in ${pname()}. Take the first bus.`))); return frame(parts); }
       if (!ANY && wet() && wd() === 0) { parts.push(el("p", null, L("회장님 단톡: \"오늘 비 와서 운동장 질척. 축구는 쉽니다. 해장국만 먹을 사람?\"", "The club chat: \"Field's muddy from the rain. No football today. Soup only, anyone?\""))); return frame(parts); }
       if (!openNow()) { parts.push(el("p", null, L("일요일 아침 6시부터 10시까지만 공을 차요.", "They only play Sundays, 6 to 10 a.m."))); return frame(parts); }
-      parts.push(el("p", null, S.n ? L("어른들이 손을 흔든다. \"왔다, 우리 학생!\"", "The uncles wave. \"Our student's here!\"") : L("운동장에 형광 조끼 어른 열 명. 회장님: \"학생, 한 명 모자란데 승부차기 한 판 할래?\"", "Ten men in neon vests on the field. The president: \"We're one short, student. Up for a shootout?\"")));
+      parts.push(el("p", null, S.n ? L("어른들이 손을 흔든다. \"왔다, 우리 학생!\"", "The uncles wave. \"Our student's here!\"") : L("운동장에 형광 조끼 어른 열 명. 회장님: \"학생, 한 명 모자란데 승부차기 한 판 할래?\"", "Ten adults in neon vests on the field. The president: \"We're one short, student. Up for a shootout?\"")));
       const fs = friends(); let mate = null;
       const box = el("div"); box.style.cssText = "display:flex;flex-wrap:wrap;gap:4px";
       if (fs.length) { parts.push(el("p", "sub", L("친구 한 명을 같은 편으로 데려갈 수 있어요.", "You can bring one friend on your side."))); for (const id of fs) { const b = btn(`${emo(id)} ${nm(id)}`, () => { mate = mate === id ? null : id; box.querySelectorAll("button").forEach(x => x.style.outline = x.dataset.mate === mate ? "2px solid #f6c453" : ""); }); b.dataset.mate = id; box.append(b); } }

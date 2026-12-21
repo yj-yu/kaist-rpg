@@ -34,7 +34,7 @@
         [[["사진 보내는 법까지 알려 드린다", "Show how to send photos too"], "int", 2], [["사기 문자 구별법을 짧게 덧붙인다", "Add a quick tip on spotting scam texts"], "int", 3], [["단체 사진을 찍어 드린다", "Take a group photo"], "art", 2]]]]],
     ["science", "junggu-south", "🧪", ["아동센터 과학 교실", "Kids' Science Class"], ["최 센터장님", "Director Choi"],
       [[["오늘은 페트병 로켓. 아이들 열 명이 벌써 물을 쏟았다.", "Bottle rockets today. Ten kids have already spilled the water."],
-        [[["발사 각도를 같이 재 본다", "Measure launch angles together"], "int", 3], [["날개 모양 그리기 대회를 연다", "Hold a fin design contest"], "art", 3], [["펌프질은 형이 맡는다", "Take over the pumping"], "str", 2]]],
+        [[["발사 각도를 같이 재 본다", "Measure launch angles together"], "int", 3], [["날개 모양 그리기 대회를 연다", "Hold a fin design contest"], "art", 3], [["펌프질은 내가 맡는다", "Take over the pumping"], "str", 2]]],
        [["한 아이가 '로켓은 왜 떨어져요?' 하고 묻는다.", "A kid asks, 'Why do rockets fall down?'"],
         [[["공을 던지며 중력 이야기를 한다", "Toss a ball and talk about gravity"], "int", 3], [["'형도 맨날 떨어져' 하고 웃긴다", "Joke that you fall down all the time too"], "cha", 2], [["다음 시간에 낙하산을 만들자고 약속한다", "Promise to build parachutes next time"], "cha", 2]]]]],
     ["meals", "daeheung-eunhaeng-seonhwa", "🍚", ["무료 급식소 배식", "Free Meal Kitchen"], ["김 실장님", "Manager Kim"],

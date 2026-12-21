@@ -12,7 +12,7 @@
   const KEY = "kaist.snowbus.v1", ANY = /[?&]snowbusany=1\b/.test(location.search);
   const mix = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const SCENES = [
-    ["🚌", ["언덕길에서 버스 바퀴가 헛돈다. 기사님이 \"죄송합니다, 잠깐만요\" 하신다. 뒷자리 승객들이 일어선다.", "The bus wheels spin on an uphill. The driver says, \"Sorry, just a moment.\" The men in the back stand up."],
+    ["🚌", ["언덕길에서 버스 바퀴가 헛돈다. 기사님이 \"죄송합니다, 잠깐만요\" 하신다. 뒷자리 승객들이 일어선다.", "The bus wheels spin on an uphill. The driver says, \"Sorry, just a moment.\" The passengers in the back stand up."],
       [[["같이 내려서 밀기", "Get off and help push"], ["\"하나, 둘, 셋!\" 버스가 움찔 움직이자 다 같이 환호했다. 손은 꽁꽁 얼었다.", "\"One, two, three!\" The bus lurches forward and everyone cheers. Your hands are frozen."], { energy: -10, social: 12, fun: 6 }],
        [["내려서 지하철역까지 걷기", "Get off and walk to the subway"], ["뽀드득 뽀드득. 지하철역까지 눈길 산책이 됐다.", "Crunch, crunch. The walk to the station turns into a snowy stroll."], { energy: -5, fun: 6 }]]],
     ["🧓", ["정류장에서 버스에 오르던 어르신이 얼어붙은 계단에서 휘청한다.", "An elder boarding at the stop wobbles on the icy step."],

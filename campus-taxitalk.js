@@ -19,7 +19,7 @@
     [["이 동네 연구소들, 70년대부터 하나씩 들어섰어요. 그때는 다 논밭이었지.", "These research institutes started arriving in the '70s. It was all rice fields back then."], ["손님 중에 연구원이 많아요. 다들 밤늦게 타.", "Lots of my passengers are researchers. They all ride late."]],
     [["대전 오면 칼국수는 먹어 봐야지. 집마다 국물이 달라요. 나는 멸치 국물파.", "In Daejeon you have to try kalguksu. Every shop's broth differs. I'm team anchovy."], ["줄 서는 집 말고 골목 안쪽 집이 진짜예요.", "Skip the places with lines. The alley spots are the real deal."]],
     [["둔산 쪽엔 관공서가 몰려 있어요. 아침 출근 시간엔 이 길 진짜 막혀.", "Government offices are clustered around Dunsan. This road jams every morning."], ["그 대신 공원이 넓어서 점심때 산책하기 좋아요.", "But the parks are big, nice for a lunch walk."]],
-    [["우리 아들도 공대 다녀요. 밤새 과제한다고 전화도 잘 안 받아. 학생도 집에 전화 좀 해요.", "My kid's in engineering too. Pulls all-nighters and never picks up. Call home sometimes, okay?"], ["부모는 '밥 먹었어?' 한마디면 돼요.", "Parents just need to hear 'I ate.'"]],
+    [["우리 애도 공대 다녀요. 밤새 과제한다고 전화도 잘 안 받아. 학생도 집에 전화 좀 해요.", "My kid's in engineering too. Pulls all-nighters and never picks up. Call home sometimes, okay?"], ["부모는 '밥 먹었어?' 한마디면 돼요.", "Parents just need to hear 'I ate.'"]],
     [["이 일 이십 년 했는데, 대전은 길이 반듯해서 좋아요. 신도시 쪽은 바둑판이야.", "Twenty years on the job. I like Daejeon's straight roads. The new towns are a grid."], ["대신 원도심은 골목이 꼬불꼬불해서 내비도 헷갈려 해요.", "Old downtown's alleys twist so much even the GPS gets confused."]]
   ];
 

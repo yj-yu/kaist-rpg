@@ -97,7 +97,7 @@
           if (res.react) p.append(el("p", "say", P(res.react)));
           if (res.done) {
             p.id = "terminalpiano-done";
-            p.append(el("p", null, res.gift ? L("박수가 잦아들자 할아버지가 공구 가방에서 반들반들한 조율 핀 하나를 꺼낸다. \"내 첫 핀이야. 이제 학생이 가져.\"", "As the applause fades, the grandpa takes a polished tuning pin from their bag. \"My very first pin. It's yours now.\"") : L("할아버지가 뚜껑을 덮고 손을 흔든다. 막차 불빛이 대합실 유리에 비친다.", "Grandpa Byun closes the lid and waves. The last bus's lights reflect in the hall's glass.")));
+            p.append(el("p", null, res.gift ? L("박수가 잦아들자 할아버지가 공구 가방에서 반들반들한 조율 핀 하나를 꺼낸다. \"내 첫 핀이야. 이제 학생이 가져.\"", "As the applause fades, the grandpa takes a polished tuning pin from a tool bag. \"My very first pin. It's yours now.\"") : L("할아버지가 뚜껑을 덮고 손을 흔든다. 막차 불빛이 대합실 유리에 비친다.", "Grandpa Byun closes the lid and waves. The last bus's lights reflect in the hall's glass.")));
           }
           open(p);
         });

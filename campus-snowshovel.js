@@ -122,7 +122,7 @@
         const grid = el("div"); grid.style.cssText = `display:grid;grid-template-columns:repeat(${W},1fr);gap:4px;margin:8px 0`;
         for (let i = 0; i < W * H; i++) {
           const ch = at(c.g, i), on = c.clear.includes(i);
-          const b = btn(on ? "🟫" : ICON[ch], () => { const z = dig(i); if (!z) return; if (z.tired) note = L("팔이 후들거려요. 다른 칸을 되돌리거나 길을 다시 생각해 봐요.", "Your arms are shaking. Undo a cell or rethink the path."); else if (z.done) note = z.done.left > 0 ? L(`다 이었다! 할머니가 문을 열고 유자차를 내민다. 남은 힘 ${z.done.left}.`, `All linked! A grandma opens her door with a cup of yuja tea. Strength left: ${z.done.left}.`) : L("다 이었다! 어르신들이 정류장까지 조심조심 내려간다.", "All linked! The neighbors make their careful way down to the stop."); open(); });
+          const b = btn(on ? "🟫" : ICON[ch], () => { const z = dig(i); if (!z) return; if (z.tired) note = L("팔이 후들거려요. 다른 칸을 되돌리거나 길을 다시 생각해 봐요.", "Your arms are shaking. Undo a cell or rethink the path."); else if (z.done) note = z.done.left > 0 ? L(`다 이었다! 할머니가 문을 열고 유자차를 내민다. 남은 힘 ${z.done.left}.`, `All linked! A grandma opens the door with a cup of yuja tea. Strength left: ${z.done.left}.`) : L("다 이었다! 어르신들이 정류장까지 조심조심 내려간다.", "All linked! The neighbors make their careful way down to the stop."); open(); });
           b.dataset.cell = i; b.style.cssText += ";padding:6px 0;min-width:0;font-size:15px"; if ("HS#".includes(ch)) b.disabled = true; grid.append(b);
         }
         parts.push(grid);
