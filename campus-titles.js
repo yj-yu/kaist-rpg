@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["aptcast", "u", ["아파트 좋은 소식 아나운서", "Apartment Good News Announcer"], ["갈마동 아파트 안내방송에 토요일 일 분 좋은 소식 꼭지 만들기", "Add a one-minute Saturday good-news segment to a Galma-dong apartment's announcements"], "aptCastDone", 1],
     ["railhouse", "u", ["관사촌 견습 신호원", "Railway House Trainee"], ["소제동 관사촌 옛 신호원 할아버지의 신호등과 일지를 구경꾼 사이에서 지키기", "Protect a retired signal worker's lamp and logs among sightseers in Sojae-dong railway housing"], "railHouseDone", 1],
     ["benchchess", "u", ["벤치 체스 모임지기", "Bench Chess Host"], ["노은 공원 벤치에서 할아버지와 전학생을 이어 동네 체스 모임 열기", "Connect a grandpa and a transfer student to start a neighborhood chess group on a Noeun park bench"], "benchChessDone", 1],
     ["alleyplate", "u", ["골목 길잡이", "Alley Wayfinder"], ["문화동 비탈 골목에 주민들과 갈림길 화살표와 손그림 지도 만들기", "Make fork arrows and a hand-drawn map with residents of a Munhwa-dong hillside alley"], "alleyPlateDone", 1],
@@ -953,6 +954,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("aptCast", e => { if (e?.done) bump("aptCastDone"); });
     K.on("railHouse", e => { if (e?.done) bump("railHouseDone"); });
     K.on("benchChess", e => { if (e?.done) bump("benchChessDone"); });
     K.on("alleyPlate", e => { if (e?.done) bump("alleyPlateDone"); });

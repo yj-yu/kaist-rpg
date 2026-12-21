@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["aptcast", "🔈", ["토요일 일 분 방송", "The Saturday Minute"], "wolpyeong-galma", null, () => (K.aptCast?.state?.step || 0) > 0, () => K.aptCast?.open?.()],
       ["railhouse", "🚂", ["관사촌 마지막 신호등", "The Last Signal Lamp of the Railway Houses"], "station-market", null, () => (K.railHouse?.state?.step || 0) > 0, () => K.railHouse?.open?.()],
       ["benchchess", "🐿️", ["벤치 위의 체스판", "A Chessboard on the Bench"], "noeun", null, () => (K.benchChess?.state?.step || 0) > 0, () => K.benchChess?.open?.()],
       ["alleyplate", "🟥", ["번지가 뛰는 골목", "The Alley Where Numbers Jump"], "junggu-south", null, () => (K.alleyPlate?.state?.step || 0) > 0, () => K.alleyPlate?.open?.()],
