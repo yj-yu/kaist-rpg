@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["lastbet", "u", ["파도는 지나간다", "Waves Pass"], ["불법 베팅 사이트에 빠진 신성동 고2 다겸이 빚 목록, 1336 상담, 엄마와의 대화를 지나 백 일을 채우도록 함께하기", "Help Dagyeom, a Sinseong-dong high school junior hooked on an illegal betting site, get through a debt list, the 1336 help line and a talk with Mom to a hundred days"], "lastBetDone", 1],
     ["threestroll", "u", ["넷째 손", "The Fourth Pair of Hands"], ["세쌍둥이를 낮에 혼자 돌보는 해수가 버스, 화장실, 주민센터, 아픈 밤을 지나 아기 셋의 첫 걸음을 보도록 함께하기", "Help Haesu, alone with triplets during the day, get past the bus, the restroom, the community center and a sick night to see all three take their first steps"], "threeStrollDone", 1],
     ["cradle", "u", ["여기 있다고", "Right Here"], ["열아홉 살에 혼자 은새를 키우는 차온이 \"보호자는요?\"라는 말을 지나 은새 첫돌을 맞도록 함께하기", "Help Chaon, raising Eunsae alone at nineteen, get past \"Where's the guardian?\" all the way to Eunsae's first birthday"], "cradleYearDone", 1],
     ["eyelevel", "u", ["앉아서 듣는 약국", "The Sit-Down Pharmacy"], ["키 128cm 해밀 약사가 높은 계산대와 약장, 단톡방 사진을 지나 송촌 약국을 자기 눈높이로 물려받도록 함께하기", "Help Haemil, a 128 cm pharmacist, take over the Songchon pharmacy at their own eye level, past the high counter, the top shelves and a group-chat photo"], "eyeLevelDone", 1],
@@ -1008,6 +1009,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("lastBet", e => { if (e?.done) bump("lastBetDone"); });
     K.on("threeStroll", e => { if (e?.done) bump("threeStrollDone"); });
     K.on("cradleYear", e => { if (e?.done) bump("cradleYearDone"); });
     K.on("eyeLevel", e => { if (e?.done) bump("eyeLevelDone"); });

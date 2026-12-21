@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    lastbet: { ev: "lastBet", ok: e => e?.done, pts: 3, ic: "🎰", n: ["마지막 판은 없다", "There Is No Last Bet"] },
     threestroll: { ev: "threeStroll", ok: e => e?.done, pts: 3, ic: "🐥", n: ["아기 셋, 버스 한 대", "Three Babies, One Bus"] },
     cradle: { ev: "cradleYear", ok: e => e?.done, pts: 3, ic: "🥛", n: ["열아홉의 첫 돌", "A First Birthday at Nineteen"] },
     eyelevel: { ev: "eyeLevel", ok: e => e?.done, pts: 3, ic: "⚕️", n: ["눈높이 약국", "The Eye-Level Pharmacy"] },
