@@ -17,7 +17,7 @@
   const PKG = [
     [["연구실 시약 견본", "Lab reagent samples"], ["\"조심히 오셨죠? 깨질까 봐 조마조마했어요.\"", "\"You came carefully, right? I was so nervous it'd break.\""]],
     [["동아리 공연 포스터 묶음", "A bundle of club show posters"], ["\"이거 붙이면 우리 동네도 공연 보러 가겠네요.\"", "\"Once these go up, the neighborhood will come to the show.\""]],
-    [["손자에게 보내는 과학 키트", "A science kit for a grandson"], ["\"손주가 카이스트 간다고 노래를 불러요. 고마워요.\"", "\"My grandson won't stop saying he's going to KAIST. Thank you.\""]],
+    [["손자에게 보내는 과학 키트", "A science kit for a grandkid"], ["\"손주가 카이스트 간다고 노래를 불러요. 고마워요.\"", "\"My grandkid won't stop saying they're going to KAIST. Thank you.\""]],
     [["반납 기한 넘긴 도서관 책", "An overdue library book"], ["\"아이고, 이게 거기 있었구나. 연체료는 비밀로 해 줘요.\"", "\"Oh, so that's where it went. Keep the late fee a secret.\""]],
     [["새로 찍은 학과 기념품", "Fresh department souvenirs"], ["\"졸업생 모임에 딱이네. 다들 좋아하겠어.\"", "\"Perfect for the alumni meetup. Everyone will love these.\""]],
     [["수리한 노트북", "A repaired laptop"], ["\"살아 돌아왔구나! 논문 파일이 이 안에 있어요.\"", "\"It lives! My thesis is on this thing.\""]],

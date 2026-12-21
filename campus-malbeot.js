@@ -1,5 +1,5 @@
 /* campus-malbeot.js: 🫖 송촌 말벗 봉사. 대덕 송촌 동네(daedeok-songchon) 정류장 300m 안, 수요일 14~17시, 주마다 한 번.
-   - 혼자 사시는 봉례 할머니(지어낸 인물) 댁에 들러 이야기 상대가 된다. 여섯 번에 걸쳐 할머니 이야기가 이어진다(계족산, 군자란, 손녀, 1993년 엑스포, 열여섯 살 공장, 목도리).
+   - 혼자 사시는 봉례 할머니(지어낸 인물) 댁에 들러 이야기 상대가 된다. 여섯 번에 걸쳐 할머니 이야기가 이어진다(계족산, 군자란, 손주, 1993년 엑스포, 열여섯 살 공장, 목도리).
    - 들를 때마다: 지난번 이야기 떠올리기(할머니가 "내가 뭐라 그랬지?" 하고 물음, 둘째 방문부터), 이야기 두 마디에 맞장구(되묻기가 가장 좋고, 내 얘기로 돌리면 그저 그렇고, 훈수는 서운해하심).
    - 셋째 방문엔 영상 통화 단추 찾기를 도와 드린다. 여섯째 방문 뒤엔 손뜨개 목도리(가방 bongrye_scarf)를 받는다. 그 뒤로는 지난 이야기 가운데 하나를 떠올리는 짧은 수다.
    - 따뜻함 점수: 떠올리기 맞으면 2, 되묻기 2, 내 얘기 0, 훈수 -1, 전화 도움 2. 봉사 2시간(volunteerhours RULES).
@@ -20,34 +20,34 @@
     { talk: [
       [["\"젊을 땐 일요일마다 계족산에 올랐지. 친구 셋이랑 김밥 싸 들고.\"", "\"When I was young I climbed Gyejoksan every Sunday. Three friends and me, with gimbap.\""], [["\"꼭대기에서 뭐 하셨어요?\"", "\"What did you do at the top?\""], ["\"저도 지난주에 산에 갔었어요!\"", "\"I went hiking last week too!\""], ["\"무릎 조심하셔야 해요.\"", "\"You should be careful with your knees.\""]]],
       [["\"꼭대기 바위에 앉아서 대전 시내를 내려다보며 노래를 불렀어. 다들 목청이 좋았거든.\"", "\"We sat on the rock at the top, looked down at the city and sang. We all had big voices.\""], [["\"무슨 노래 부르셨어요?\"", "\"What songs did you sing?\""], ["\"저는 노래방 점수가 늘 낮아요.\"", "\"My karaoke scores are always low.\""], ["\"요즘은 산에서 노래하면 안 돼요.\"", "\"You're not supposed to sing on mountains these days.\""]]]
-    ], ask: [["\"내가 계족산에 누구랑 다녔다 그랬지?\"", "\"Who did I say I climbed Gyejoksan with?\""], [["친구 셋", "Three friends"], ["아드님", "Her son"], ["할아버지", "Her husband"]]] },
+    ], ask: [["\"내가 계족산에 누구랑 다녔다 그랬지?\"", "\"Who did I say I climbed Gyejoksan with?\""], [["친구 셋", "Three friends"], ["자제분", "Their kid"], ["할아버지", "Grandpa"]]] },
     { talk: [
-      [["\"저 창가 군자란 좀 봐. 영감이 서른 해 전에 사다 준 거야.\"", "\"Look at that clivia by the window. My husband bought it thirty years ago.\""], [["\"그때 무슨 날이었어요?\"", "\"What was the occasion?\""], ["\"저도 기숙사에 화분 있어요.\"", "\"I have a plant in my dorm too.\""], ["\"분갈이 하셔야겠어요.\"", "\"It needs repotting.\""]]],
-      [["\"내 생일이었지. 꽃은 금방 진다고 오래가는 걸 고른 거래. 무뚝뚝한 사람이.\"", "\"My birthday. He said flowers wilt fast, so he picked something that lasts. Such a gruff man.\""], [["\"요즘도 꽃이 피어요?\"", "\"Does it still bloom?\""], ["\"저희 아빠도 무뚝뚝해요.\"", "\"My dad is gruff too.\""], ["\"영양제 꽂아 주세요.\"", "\"Give it some plant food.\""]]]
-    ], ask: [["\"영감이 사다 준 화분이 뭐였지?\"", "\"What was the plant my husband gave me?\""], [["군자란", "Clivia"], ["난초", "Orchid"], ["선인장", "Cactus"]]] },
+      [["\"저 창가 군자란 좀 봐. 할아버지가 서른 해 전에 사다 준 거야.\"", "\"Look at that clivia by the window. Grandpa bought it thirty years ago.\""], [["\"그때 무슨 날이었어요?\"", "\"What was the occasion?\""], ["\"저도 기숙사에 화분 있어요.\"", "\"I have a plant in my dorm too.\""], ["\"분갈이 하셔야겠어요.\"", "\"It needs repotting.\""]]],
+      [["\"내 생일이었지. 꽃은 금방 진다고 오래가는 걸 고른 거래. 무뚝뚝한 사람이.\"", "\"My birthday. Grandpa said flowers wilt fast and picked something that lasts. Always so gruff.\""], [["\"요즘도 꽃이 피어요?\"", "\"Does it still bloom?\""], ["\"저희 아빠도 무뚝뚝해요.\"", "\"My dad is gruff too.\""], ["\"영양제 꽂아 주세요.\"", "\"Give it some plant food.\""]]]
+    ], ask: [["\"할아버지가 사다 준 화분이 뭐였지?\"", "\"What was the plant Grandpa gave me?\""], [["군자란", "Clivia"], ["난초", "Orchid"], ["선인장", "Cactus"]]] },
     { talk: [
-      [["\"손녀가 부산에서 간호 공부를 해. 근데 영상 통화 단추가 어디 갔는지 모르겠어.\"", "\"My granddaughter studies nursing in Busan. But I can't find the video call button.\""], [["\"손녀분이랑 자주 통화하세요?\"", "\"Do you talk with her often?\""], ["\"저도 부산 가 보고 싶어요.\"", "\"I want to visit Busan too.\""], ["\"휴대폰 새로 바꾸세요.\"", "\"You should get a new phone.\""]]],
-      [["\"일요일 밤마다 해. 손녀 얼굴 보는 게 한 주의 낙이야.\"", "\"Every Sunday night. Seeing her face is the joy of my week.\""], [["\"손녀분이 뭐라고 하세요?\"", "\"What does she tell you?\""], ["\"저도 일요일엔 엄마랑 통화해요.\"", "\"I call my mom on Sundays too.\""], ["\"문자로 하셔도 돼요.\"", "\"You could just text.\""]]]
-    ], help: [["할머니 휴대폰 화면엔 앱이 잔뜩이다. 어떻게 할까?", "Grandma's phone screen is crowded with apps. What do you do?"], [["메신저 앱의 손녀 대화방 위 카메라 단추를 큰 글씨 바로가기로 바탕화면에 꺼내 드린다", "Pull the camera button from the granddaughter's chat into a big-print shortcut on the home screen"], ["설정을 처음 상태로 되돌린다", "Reset the phone to factory settings"], ["단추 위치를 종이에 적어 드린다", "Write the button's location on paper"]]],
-      ask: [["\"내 손녀가 어디서 공부한다 그랬지?\"", "\"Where did I say my granddaughter studies?\""], [["부산", "Busan"], ["서울", "Seoul"], ["광주", "Gwangju"]]] },
+      [["\"손주가 부산에서 간호 공부를 해. 근데 영상 통화 단추가 어디 갔는지 모르겠어.\"", "\"My grandkid studies nursing in Busan. But I can't find the video call button.\""], [["\"손주분이랑 자주 통화하세요?\"", "\"Do you talk with your grandkid often?\""], ["\"저도 부산 가 보고 싶어요.\"", "\"I want to visit Busan too.\""], ["\"휴대폰 새로 바꾸세요.\"", "\"You should get a new phone.\""]]],
+      [["\"일요일 밤마다 해. 손주 얼굴 보는 게 한 주의 낙이야.\"", "\"Every Sunday night. Seeing that face is the joy of my week.\""], [["\"손주분이 뭐라고 하세요?\"", "\"What do they tell you?\""], ["\"저도 일요일엔 엄마랑 통화해요.\"", "\"I call my mom on Sundays too.\""], ["\"문자로 하셔도 돼요.\"", "\"You could just text.\""]]]
+    ], help: [["할머니 휴대폰 화면엔 앱이 잔뜩이다. 어떻게 할까?", "Grandma's phone screen is crowded with apps. What do you do?"], [["메신저 앱의 손주 대화방 위 카메라 단추를 큰 글씨 바로가기로 바탕화면에 꺼내 드린다", "Pull the camera button from the grandkid's chat into a big-print shortcut on the home screen"], ["설정을 처음 상태로 되돌린다", "Reset the phone to factory settings"], ["단추 위치를 종이에 적어 드린다", "Write the button's location on paper"]]],
+      ask: [["\"내 손주가 어디서 공부한다 그랬지?\"", "\"Where did I say my grandkid studies?\""], [["부산", "Busan"], ["서울", "Seoul"], ["광주", "Gwangju"]]] },
     { talk: [
-      [["\"이거 봐, 1993년 엑스포 사진이야. 아들 손 잡고 줄을 세 시간 섰어.\"", "\"Look, a photo from the 1993 Expo. I stood in line three hours holding my son's hand.\""], [["\"무슨 관을 보셨어요?\"", "\"Which pavilion did you see?\""], ["\"저도 엑스포 다리 가 봤어요.\"", "\"I've been to the Expo Bridge.\""], ["\"사진 디지털로 옮겨 두세요.\"", "\"You should digitize these photos.\""]]],
-      [["\"우주 탐험관. 아들이 거기서 과학자 된다고 했지. 마스코트 인형도 하나 사 줬어.\"", "\"The space pavilion. My son said he'd be a scientist. I bought him a mascot doll too.\""], [["\"아드님은 지금 뭐 하세요?\"", "\"What does your son do now?\""], ["\"저 과학자 되려고 공부해요!\"", "\"I'm studying to be a scientist!\""], ["\"인형은 버리지 마세요.\"", "\"Don't throw the doll away.\""]]]
-    ], ask: [["\"엑스포에서 아들한테 뭘 사 줬다 그랬지?\"", "\"What did I say I bought my son at the Expo?\""], [["마스코트 인형", "A mascot doll"], ["부채", "A fan"], ["모자", "A hat"]]] },
+      [["\"이거 봐, 1993년 엑스포 사진이야. 우리 애 손 잡고 줄을 세 시간 섰어.\"", "\"Look, a photo from the 1993 Expo. I stood in line three hours holding my kid's hand.\""], [["\"무슨 관을 보셨어요?\"", "\"Which pavilion did you see?\""], ["\"저도 엑스포 다리 가 봤어요.\"", "\"I've been to the Expo Bridge.\""], ["\"사진 디지털로 옮겨 두세요.\"", "\"You should digitize these photos.\""]]],
+      [["\"우주 탐험관. 우리 애가 거기서 과학자 된다고 했지. 마스코트 인형도 하나 사 줬어.\"", "\"The space pavilion. My kid said they'd be a scientist. I bought them a mascot doll too.\""], [["\"자제분은 지금 뭐 하세요?\"", "\"What does your kid do now?\""], ["\"저 과학자 되려고 공부해요!\"", "\"I'm studying to be a scientist!\""], ["\"인형은 버리지 마세요.\"", "\"Don't throw the doll away.\""]]]
+    ], ask: [["\"엑스포에서 우리 애한테 뭘 사 줬다 그랬지?\"", "\"What did I say I bought my kid at the Expo?\""], [["마스코트 인형", "A mascot doll"], ["부채", "A fan"], ["모자", "A hat"]]] },
     { talk: [
       [["\"열여섯에 대전 실 공장에 들어갔어. 새벽 다섯 시에 기계 소리에 깼지.\"", "\"I started at a thread mill in Daejeon at sixteen. I woke at five to the sound of machines.\""], [["\"그때 제일 기억에 남는 게 뭐예요?\"", "\"What do you remember most from then?\""], ["\"저도 새벽 수업 있어요.\"", "\"I have early classes too.\""], ["\"그때는 다들 고생하셨죠.\"", "\"Everyone had it hard back then.\""]]],
-      [["\"월급날 언니들이랑 원도심 빵집에 간 거. 단팥빵 하나를 넷이 나눠 먹었어.\"", "\"Payday, going to a bakery downtown with the older girls. Four of us shared one red bean bun.\""], [["\"그 빵집 아직 있어요?\"", "\"Is that bakery still there?\""], ["\"저 빵 진짜 좋아해요.\"", "\"I love bread.\""], ["\"단 거 너무 드시면 안 돼요.\"", "\"Don't eat too many sweets.\""]]]
+      [["\"월급날 공장 동무들이랑 원도심 빵집에 간 거. 단팥빵 하나를 넷이 나눠 먹었어.\"", "\"Payday, going to a bakery downtown with my mill friends. Four of us shared one red bean bun.\""], [["\"그 빵집 아직 있어요?\"", "\"Is that bakery still there?\""], ["\"저 빵 진짜 좋아해요.\"", "\"I love bread.\""], ["\"단 거 너무 드시면 안 돼요.\"", "\"Don't eat too many sweets.\""]]]
     ], ask: [["\"내가 몇 살에 공장에 들어갔다 그랬지?\"", "\"How old did I say I was when I started at the mill?\""], [["열여섯", "Sixteen"], ["스무 살", "Twenty"], ["스물다섯", "Twenty-five"]]] },
     { talk: [
-      [["\"군자란에 꽃대가 올라왔어. 영감 가고 처음이야. 자네 오고부터 집에 웃음소리가 나서 그런가.\"", "\"The clivia has a flower stalk. First time since my husband passed. Maybe because there's laughter in the house since you started coming.\""], [["\"꽃 피면 사진 찍어 드릴까요?\"", "\"Shall I take a photo when it blooms?\""], ["\"제 화분은 아직 안 폈어요.\"", "\"My plant hasn't bloomed yet.\""], ["\"햇빛을 더 보여 주세요.\"", "\"Give it more sun.\""]]],
+      [["\"군자란에 꽃대가 올라왔어. 할아버지 가고 처음이야. 자네 오고부터 집에 웃음소리가 나서 그런가.\"", "\"The clivia has a flower stalk. First time since Grandpa passed. Maybe because there's laughter in the house since you started coming.\""], [["\"꽃 피면 사진 찍어 드릴까요?\"", "\"Shall I take a photo when it blooms?\""], ["\"제 화분은 아직 안 폈어요.\"", "\"My plant hasn't bloomed yet.\""], ["\"햇빛을 더 보여 주세요.\"", "\"Give it more sun.\""]]],
       [["\"이거 받아. 겨우내 뜬 목도리야. 공장 다닐 때 배운 솜씨가 아직 남았더라.\"", "\"Take this. A scarf I knit all winter. My mill-days skill is still there.\""], [["\"할머니 손 따뜻한 거 같아요. 자주 올게요.\"", "\"It feels like your warm hands. I'll keep coming.\""], ["\"저 목도리 세 개 있어요.\"", "\"I already have three scarves.\""], ["\"이제 뜨개질 그만하셔도 돼요.\"", "\"You can stop knitting now.\""]]]
     ] }
   ];
   const AFTER = [
     [["\"계족산 노래 얘기 했던가? 그날도 바람이 좋았지.\"", "\"Did I tell you about singing on Gyejoksan? The wind was nice that day too.\""], 0],
     [["\"군자란 꽃이 이번에 다섯 송이 폈어.\"", "\"The clivia has five blooms this time.\""], 1],
-    [["\"손녀가 영상 통화에서 자네 안부를 묻더라.\"", "\"My granddaughter asked about you on our video call.\""], 2],
-    [["\"아들이 엑스포 사진을 액자에 넣어 왔어.\"", "\"My son framed the Expo photo.\""], 3]
+    [["\"손주가 영상 통화에서 자네 안부를 묻더라.\"", "\"My grandkid asked about you on our video call.\""], 2],
+    [["\"우리 애가 엑스포 사진을 액자에 넣어 왔어.\"", "\"My kid framed the Expo photo.\""], 3]
   ];
   // answers {recall, replies:[..], help} → 따뜻함
   function score(ch, a) {
@@ -68,7 +68,7 @@
     const isDay = () => ANY || cal().weekday === 3;
     const isTime = () => ANY || (isDay() && h() >= 14 && h() < 17);
     const wk = () => ANY ? "any" + d() + ":" + S.n : "w" + Math.floor(d() / 7);
-    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.bongrye_scarf) K.bag.ITEMS.bongrye_scarf = { ic: "🧣", n: ["봉례 할머니 목도리", "Grandma Bongrye's scarf"], price: 0, hp: 10, d: ["체력 10. 할머니가 겨우내 뜬 목도리. 실 공장 시절 솜씨.", "10 HP. A scarf Grandma knit all winter, with her thread-mill skill."] }; };
+    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.bongrye_scarf) K.bag.ITEMS.bongrye_scarf = { ic: "🧣", n: ["봉례 할머니 목도리", "Grandma Bongrye's scarf"], price: 0, hp: 10, d: ["체력 10. 할머니가 겨우내 뜬 목도리. 실 공장 시절 솜씨.", "10 HP. A scarf Grandma knit all winter, with skills from the thread mill."] }; };
     setTimeout(reg, 0);
     // 지난번 장(ch-1)의 ask, 이야기를 다 들은 뒤엔 AFTER 가운데 하나 + 옛 ask
     function askFor(ch, seed) {

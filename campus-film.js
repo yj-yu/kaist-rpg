@@ -69,7 +69,7 @@
     K.onFrame(() => {
       const now = performance.now(); if (now - acc < 3000) return; acc = now;
       if (S.step === 0 && lv() >= 2 && h() >= 9 && h() < 18 && !ANY && near(HOME)) { K.toast?.(L("🎞️ 벤치의 할머니가 손짓한다. \"학생, 혹시 카이스트 다녀요?\" 목표판에서 이야기를 들어 봐요.", "🎞️ An old woman on a bench waves you over. \"Are you a KAIST student?\" Check the goals panel."), true); S.step = -1; save(); }
-      if (S.step === 2) PHOTOS.forEach((p, i) => { if (S.got[i] && !S.snap[i] && near(p[2])) { const r = snap(i); if (r) { K.toast?.(`📸 ${p[0]} ` + L(`같은 자리에서 찍었다! ${P(p[3])}`, `Retaken from the same spot! ${P(p[3])}`), true); if (r.all) K.toast?.(L("🎞️ 석 장 다 찍었다. 도룡 동네 할머니께 가져가자.", "🎞️ All three retaken. Take them back to her in Doryong."), true); } } });
+      if (S.step === 2) PHOTOS.forEach((p, i) => { if (S.got[i] && !S.snap[i] && near(p[2])) { const r = snap(i); if (r) { K.toast?.(`📸 ${p[0]} ` + L(`같은 자리에서 찍었다! ${P(p[3])}`, `Retaken from the same spot! ${P(p[3])}`), true); if (r.all) K.toast?.(L("🎞️ 석 장 다 찍었다. 도룡 동네 할머니께 가져가자.", "🎞️ All three retaken. Take them back to Grandma in Doryong."), true); } } });
     });
     let dialog = null;
     function frame(parts) {
@@ -81,7 +81,7 @@
     function open() {
       const parts = [title()];
       if (S.step <= 0) {
-        parts.push(el("p", null, L("\"우리 영감이 연구단지에서 기계 만지던 사람이었어. 이 필름은 끝내 못 맡기고 갔지. 학생이 좀 맡겨 줄 수 있을까? 뭐가 찍혔는지 궁금해서.\" 할머니가 낡은 필름 통을 내민다.", "\"My husband fixed machines at the research complex. He never got this roll developed. Could you take it in for me? I'd love to see what's on it.\" She holds out a worn film canister.")));
+        parts.push(el("p", null, L("\"우리 할아버지가 연구단지에서 기계 만지던 사람이었어. 이 필름은 끝내 못 맡기고 갔지. 학생이 좀 맡겨 줄 수 있을까? 뭐가 찍혔는지 궁금해서.\" 할머니가 낡은 필름 통을 내민다.", "\"My late partner fixed machines at the research complex, and never got this roll developed. Could you take it in for me? I'd love to see what's on it.\" Grandma holds out a worn film canister.")));
         const b = btn(L("🎞️ 맡아 볼게요", "🎞️ I'll take care of it"), () => { start(); open(); }); b.id = "film-start"; parts.push(b);
       } else if (S.step === 1) {
         parts.push(el("p", null, L(`${pname(LAB)} 동네에 아직 필름을 현상하는 사진관이 있다. 현상비 ${FEE.toLocaleString()}원.`, `There's still a photo shop in ${pname(LAB)} that develops film. ₩${FEE.toLocaleString()}.`)));
@@ -96,20 +96,20 @@
           parts.push(box);
         });
       } else if (S.step === 3) {
-        parts.push(el("p", null, L("그때 사진 석 장과 지금 사진 석 장. 나란히 놓으니 서른 해가 한눈에 보인다. 도룡 동네 할머니께 가져가자.", "Three photos then, three now. Side by side, thirty years at a glance. Take them to her in Doryong.")));
+        parts.push(el("p", null, L("그때 사진 석 장과 지금 사진 석 장. 나란히 놓으니 서른 해가 한눈에 보인다. 도룡 동네 할머니께 가져가자.", "Three photos then, three now. Side by side, thirty years at a glance. Take them to Grandma in Doryong.")));
         if (near(HOME)) {
           let mate = null; const fs = friends();
           if (fs.length) { const box = el("div"); box.style.cssText = "display:flex;flex-wrap:wrap;gap:4px"; for (const id of fs.slice(0, 8)) { const b = btn(`${emo(id)} ${nm(id)}`, () => { mate = mate === id ? null : id; box.querySelectorAll("button").forEach(x => x.style.outline = x.dataset.mate === mate ? "2px solid #f2cc8f" : ""); }); b.dataset.mate = id; box.append(b); } parts.push(el("p", "sub", L("같이 간 친구(안 골라도 돼요)", "Friend with you (optional)")), box); }
-          const b = btn(L("🖼️ 앨범 드리기", "🖼️ Give her the album"), () => { const r = finish(mate); if (r) endView(r); }); b.id = "film-give"; parts.push(b);
+          const b = btn(L("🖼️ 앨범 드리기", "🖼️ Give Grandma the album"), () => { const r = finish(mate); if (r) endView(r); }); b.id = "film-give"; parts.push(b);
         }
       } else {
-        parts.push(el("p", null, L("할머니는 요즘 그 앨범을 들고 경로당에 자랑하러 다니신다고 한다.", "These days she shows the album off at the seniors' center.")));
+        parts.push(el("p", null, L("할머니는 요즘 그 앨범을 들고 경로당에 자랑하러 다니신다고 한다.", "These days Grandma shows the album off at the seniors' center.")));
       }
       frame(parts);
     }
     function endView(r) {
       const parts = [title()], h3 = el("h3", null, L("🖼️ 그때와 지금", "🖼️ Then and Now")); h3.id = "film-done"; parts.push(h3);
-      parts.push(el("p", null, L("할머니가 한 장 한 장 오래 들여다본다. \"이 사람, 출장 가는 날엔 꼭 저렇게 웃었어. 고마워요, 학생. 덕분에 영감이랑 대전 한 바퀴 돌았네.\" 할머니가 같은 사진 한 장을 손에 쥐여 준다.", "She studies each photo for a long time. \"He always grinned like that on travel days. Thank you. Thanks to you, I got one more trip around Daejeon with him.\" She presses a copy into your hand.")));
+      parts.push(el("p", null, L("할머니가 한 장 한 장 오래 들여다본다. \"이 사람, 출장 가는 날엔 꼭 저렇게 웃었어. 고마워요, 학생. 덕분에 할아버지랑 대전 한 바퀴 돌았네.\" 할머니가 같은 사진 한 장을 손에 쥐여 준다.", "Grandma studies each photo for a long time. \"Always grinned like that on travel days, that one. Thank you. Thanks to you, I got one more trip around Daejeon together.\" Grandma presses a copy into your hand.")));
       if (r.mate) parts.push(el("p", null, L(`${nm(r.mate)}도 눈가가 빨개졌다. 돌아오는 버스에서 둘 다 한참 말이 없었다. 우정 +5`, `${nm(r.mate)}'s eyes are red too. Neither of you talks much on the bus back. +5 friendship`)));
       parts.push(el("p", "sub", L("XP +150, 가방에 🖼️ 그때와 지금 사진", "+150 XP, 🖼️ Then-and-now photo in your bag")));
       frame(parts);
@@ -120,7 +120,7 @@
       if (S.step === 1) { const q = place(LAB); return { ...G, t: L("필름 현상 맡기기", "Get the film developed"), m: pname(LAB), ...(q && !near(LAB) ? { x: q.x, z: q.z, place: pname(LAB) } : {}) }; }
       if (S.step === 2) { const i = PHOTOS.findIndex((p, k) => !S.got[k]); if (i >= 0) return { ...G, t: L("사진 찍은 곳 맞히기", "Where was it taken?"), m: `${PHOTOS[i][0]} ${L(`${S.got.filter(Boolean).length}/3 찾음`, `${S.got.filter(Boolean).length}/3 found`)}` };
         const j = PHOTOS.findIndex((p, k) => !S.snap[k]); if (j < 0) return null; const q = spot(PHOTOS[j][2]); return { ...G, t: L("같은 자리에서 다시 찍기", "Retake from the same spot"), m: `${PHOTOS[j][0]} ${pname(PHOTOS[j][2])}`, ...(q ? { x: q.x, z: q.z, place: pname(PHOTOS[j][2]) } : {}) }; }
-      if (S.step === 3) { const q = place(HOME); return { ...G, t: L("할머니께 앨범 드리기", "Bring her the album"), m: pname(HOME), ...(q && !near(HOME) ? { x: q.x, z: q.z, place: pname(HOME) } : {}) }; }
+      if (S.step === 3) { const q = place(HOME); return { ...G, t: L("할머니께 앨범 드리기", "Bring Grandma the album"), m: pname(HOME), ...(q && !near(HOME) ? { x: q.x, z: q.z, place: pname(HOME) } : {}) }; }
       return null;
     });
     K.film = { open, start, develop, guess, snap, finish, PHOTOS, get state() { return S; } };
