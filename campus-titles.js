@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["alleyplate", "u", ["골목 길잡이", "Alley Wayfinder"], ["문화동 비탈 골목에 주민들과 갈림길 화살표와 손그림 지도 만들기", "Make fork arrows and a hand-drawn map with residents of a Munhwa-dong hillside alley"], "alleyPlateDone", 1],
     ["budgetstop", "u", ["정류장 그늘 제안자", "Bus Stop Shade Proposer"], ["탄방동 정류장에 주민참여예산으로 그늘과 의자를 만들기", "Get shade and seats at a Tanbang-dong bus stop through the participatory budget"], "budgetStopDone", 1],
     ["failnight", "u", ["망했다 박수", "Applause for Failure"], ["신성동 북카페에서 연구원과 학생이 실패한 실험을 발표하는 밤을 열기", "Start a night at a Sinseong-dong café where researchers and students present failed experiments"], "failNightDone", 1],
     ["kidclinic", "u", ["통역 짝", "Interpreter Buddy"], ["관저동 소아과에 그림 문진표를 만들고 이주 가정 부모가 통역 짝이 되도록 돕기", "Make a picture intake form at a Gwanjeo-dong pediatric clinic and help a migrant parent become an interpreter buddy"], "kidClinicDone", 1],
@@ -950,6 +951,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("alleyPlate", e => { if (e?.done) bump("alleyPlateDone"); });
     K.on("budgetStop", e => { if (e?.done) bump("budgetStopDone"); });
     K.on("failNight", e => { if (e?.done) bump("failNightDone"); });
     K.on("kidClinic", e => { if (e?.done) bump("kidClinicDone"); });
