@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["adobonight", "🌺", ["아도보 저녁", "Adobo Night"], "yuseong-center", null, () => (K.adoboNight?.state?.step || 0) > 0, () => K.adoboNight?.open?.()],
       ["lastsprint", "🔚", ["마지막 스프린트", "The Last Sprint"], "gwanpyeong-jeonmin", null, () => (K.lastSprint?.state?.step || 0) > 0, () => K.lastSprint?.open?.()],
       ["greasehand", "🛢️", ["기름 묻은 손", "Grease on the Hands"], "yongjeon-gayang", null, () => (K.greaseHand?.state?.step || 0) > 0, () => K.greaseHand?.open?.()],
       ["shortsleeve", "🩳", ["반소매의 여름", "A Short-Sleeve Summer"], "wolpyeong-galma", null, () => (K.shortSleeve?.state?.step || 0) > 0, () => K.shortSleeve?.open?.()],

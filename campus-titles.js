@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["adobonight", "u", ["다시 말씀해 주세요", "Say That Again, Please"], ["유성에 열두 해 산 마리셀이 귀화 시험을 준비하며 낱말을 익히고, 루하와 말을 나누고, 자기 이름을 고르도록 함께하기", "Help Maricel, twelve years in Yuseong, prepare for the naturalization test, learn the words, share languages with Ruha and choose their own name"], "adoboNightDone", 1],
     ["lastsprint", "u", ["닫는 법", "How to Close"], ["넉 달 치 돈만 남은 연재가 직원들에게 솔직히 말하고, 다음 자리를 챙기고, 월급을 먼저 지키며 회사를 닫도록 함께하기", "Help Yeonjae, with four months of runway left, be honest with the team, help them land next jobs, pay them first and close the company"], "lastSprintDone", 1],
     ["greasehand", "u", ["별 모양 순서", "Star Order"], ["학교를 그만둔 찬휘가 동네 카센터에서 정비를 배우고 공정한 조건으로 일하며 자격증을 따도록 함께하기", "Help Chanhwi, who quit school, learn auto repair at a neighborhood shop, work on fair terms and earn a certification"], "greaseHandDone", 1],
     ["shortsleeve", "u", ["삼 분 안에", "Within Three Minutes"], ["아토피로 한여름에도 긴소매를 입던 서이가 숨지 않고 관리법을 익혀 반소매로 여름을 보내도록 함께하기", "Help Seoi, who wore long sleeves all summer because of atopic dermatitis, learn to manage it without hiding and spend a summer in short sleeves"], "shortSleeveDone", 1],
@@ -1028,6 +1029,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("adoboNight", e => { if (e?.done) bump("adoboNightDone"); });
     K.on("lastSprint", e => { if (e?.done) bump("lastSprintDone"); });
     K.on("greaseHand", e => { if (e?.done) bump("greaseHandDone"); });
     K.on("shortSleeve", e => { if (e?.done) bump("shortSleeveDone"); });
