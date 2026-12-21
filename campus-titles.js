@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["silverpad", "u", ["성벽 작전 코치", "The Wall Coach"], ["갈마동 경로당 어르신들이 게임 팀을 꾸려 구청 대회에 나가고 손주 세대와 리그를 열도록 돕기", "Help Galma-dong senior center elders form a game team, enter the district tournament and start a league with the grandkids' generation"], "silverPadDone", 1],
     ["oboklap", "u", ["공책 랩 크루", "Notebook Rap Crew"], ["대전역 오복 할머니가 한글 교실 시 공책으로 손주 시헌과 첫 랩을 만들어 시장 무대에 서도록 돕기", "Help Grandma Obok near Daejeon Station turn literacy-class poems into a first rap with grandkid Siheon and take the market stage"], "obokLapDone", 1],
     ["thidaword", "u", ["열네 살로 돌아가기", "Back to Fourteen"], ["노은동 띠다가 가족의 통역을 혼자 떠맡지 않고 열네 살 학생으로 돌아가도록 함께하기", "Help Thida in Noeun-dong stop carrying all the family's interpreting alone and get back to being a fourteen-year-old student"], "thidaWordDone", 1],
     ["raccoonboard", "u", ["자석 옮기는 사육사", "Magnet-Moving Keeper"], ["보문산 아래 동물원 수습 사육사 윤하가 ADHD에 맞는 일하는 법을 찾고 너구리 먹이 퍼즐로 자기 자리를 만들도록 돕기", "Help Yunha, a trainee zookeeper below Bomunsan, find ways of working that fit ADHD and carve out a place with raccoon dog food puzzles"], "raccoonBoardDone", 1],
@@ -989,6 +990,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("silverPad", e => { if (e?.done) bump("silverPadDone"); });
     K.on("obokLap", e => { if (e?.done) bump("obokLapDone"); });
     K.on("thidaWord", e => { if (e?.done) bump("thidaWordDone"); });
     K.on("raccoonBoard", e => { if (e?.done) bump("raccoonBoardDone"); });
