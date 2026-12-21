@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["songhello", "u", ["가위는 싹둑", "Scissors Go Snip"], ["실어증이 온 대사동 이용원 춘길 할아버지가 노래에 문장을 실어 다시 가게 문을 열도록 함께하기", "Help Grandpa Chungil, a Daesa-dong barber with aphasia, carry sentences on songs and reopen the shop"], "songHelloDone", 1],
     ["seabetween", "u", ["돌산 자갈 소리", "Pebbles at Dolsan"], ["칠 년째 투석 중인 탄방 해심 할머니가 투석 사이 이틀 동안 고향 여수 바다를 보고 오도록 함께하기", "Help Grandma Haesim, on dialysis in Tanbang for seven years, see the Yeosu sea in the two days between sessions"], "seaBetweenDone", 1],
     ["pipettehand", "u", ["다시 켠 후드", "The Hood Back On"], ["실험실 화재로 화상을 입은 신성동 연구원 류하가 재활을 거쳐 실험대로 돌아가도록 함께하기", "Help Ryuha, a Sinseong researcher burned in a lab fire, work through rehab and back to the lab bench"], "pipetteHandDone", 1],
     ["fifteengram", "u", ["주머니 속 주스", "Juice in the Pocket"], ["관저동 1형 당뇨 아이 찬솔이 숨지 않고 계산하고, 수련회에 가도록 함께하기", "Help Chansol, a Gwanjeo kid with type 1 diabetes, stop hiding, do the math and make it to school camp"], "fifteenGramDone", 1],
@@ -998,6 +999,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("songHello", e => { if (e?.done) bump("songHelloDone"); });
     K.on("seaBetween", e => { if (e?.done) bump("seaBetweenDone"); });
     K.on("pipetteHand", e => { if (e?.done) bump("pipetteHandDone"); });
     K.on("fifteenGram", e => { if (e?.done) bump("fifteenGramDone"); });
