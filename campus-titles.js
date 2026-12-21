@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["fourwords", "u", ["멈춰, 로크", "Stop, Rok"], ["관평 공단에서 일하는 네팔 출신 수닐과 길 반장이 말이 안 통해 생긴 위험을 함께 줄이고 서로의 말과 명절을 배우도록 함께하기", "Help Sunil from Nepal and Lead Gil at a Gwanpyeong factory reduce the danger caused by a language gap, and learn each other's words and holidays"], "fourWordsDone", 1],
     ["lastrow", "u", ["춘옥 씨 ㄱㄱ", "Chunok Gogo"], ["가양동 대학에 쉰여섯에 입학한 춘옥이 노트북과 단톡방을 넘고, 스무 살 조원들과 동기로 함께 발표하도록 함께하기", "Help Chunok, a fifty-six-year-old freshman at a Gayang-dong university, get past laptops and group chats and present alongside twenty-year-old teammates as classmates"], "lastRowDone", 1],
     ["cartlane", "u", ["시속 십", "Ten Kilometers an Hour"], ["갈마동 아파트의 택배 차량 금지를 두고 아이 안전을 걱정하는 주민과 무릎이 상하는 택배 기사가 함께 길을 찾도록 돕기", "Help residents worried about child safety and a delivery driver wearing out their knees find a shared path over a Galma-dong apartment's delivery truck ban"], "cartLaneDone", 1],
     ["fivethirty", "u", ["기차 엄마", "Train Mom"], ["대전역에서 이 년째 새벽 다섯 시 반 기차로 서울에 출근하는 서라가 몸과 가족을 챙기고, 가족과 함께 다음 길을 정하도록 함께하기", "Help Seora, who has commuted from Daejeon Station to Seoul on the five thirty train for two years, take care of body and family, and choose the next path together with them"], "fiveThirtyDone", 1],
@@ -1039,6 +1040,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("fourWords", e => { if (e?.done) bump("fourWordsDone"); });
     K.on("lastRow", e => { if (e?.done) bump("lastRowDone"); });
     K.on("cartLane", e => { if (e?.done) bump("cartLaneDone"); });
     K.on("fiveThirty", e => { if (e?.done) bump("fiveThirtyDone"); });
