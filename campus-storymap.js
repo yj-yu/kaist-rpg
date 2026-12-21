@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["nodebut", "🩰", ["데뷔 없는 무대", "A Stage Without a Debut"], "doan-gwanjeo", null, () => (K.noDebut?.state?.step || 0) > 0, () => K.noDebut?.open?.()],
       ["twelveyears", "🔁", ["열두 해의 빈칸", "The Twelve-Year Gap"], "daeheung-eunhaeng-seonhwa", null, () => (K.twelveYears?.state?.step || 0) > 0, () => K.twelveYears?.open?.()],
       ["sirenmorning", "🌄", ["사이렌 다음의 아침", "The Morning After the Siren"], "daedeok-songchon", null, () => (K.sirenMorning?.state?.step || 0) > 0, () => K.sirenMorning?.open?.()],
       ["featherweight", "🪶", ["교정 나이 두 달 반", "Two and a Half Months, Corrected"], "yuseong-center", null, () => (K.featherWeight?.state?.step || 0) > 0, () => K.featherWeight?.open?.()],
