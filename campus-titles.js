@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["blossomwalk", "u", ["꽃길 휠체어 길잡이", "Blossom Path Wheelchair Guide"], ["유성 요양원 휠체어 어르신들을 벚꽃길까지 모시고 나가기", "Take wheelchair-using residents of a Yuseong care home out to the cherry blossom path"], "blossomWalkDone", 1],
     ["bluelight", "u", ["빛으로 지키는 동료", "Coworker Who Guards With Light"], ["관평 공단 공장에서 청각장애 동료와 함께 소리 대신 빛과 손말로 안전을 만들기", "Build safety with light and signs instead of sound, alongside a deaf coworker at a Gwanpyeong factory"], "blueLightDone", 1],
     ["firsterrand", "u", ["첫 심부름 지킴이", "First Errand Guardian"], ["가양시장 사람들과 일곱 살 아이의 첫 혼자 심부름을 몰래 지켜보기", "Quietly watch over a seven-year-old's first solo errand with the Gayang market folks"], "firstErrandDone", 1],
     ["aptcast", "u", ["아파트 좋은 소식 아나운서", "Apartment Good News Announcer"], ["갈마동 아파트 안내방송에 토요일 일 분 좋은 소식 꼭지 만들기", "Add a one-minute Saturday good-news segment to a Galma-dong apartment's announcements"], "aptCastDone", 1],
@@ -956,6 +957,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("blossomWalk", e => { if (e?.done) bump("blossomWalkDone"); });
     K.on("blueLight", e => { if (e?.done) bump("blueLightDone"); });
     K.on("firstErrand", e => { if (e?.done) bump("firstErrandDone"); });
     K.on("aptCast", e => { if (e?.done) bump("aptCastDone"); });
