@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["tavlatea", "u", ["바꿔 두기", "Swap Day"], ["손주를 돌보러 튀르키예에서 온 할릴 할아버지가 혼자 두던 타블라를 경로당 바꿔 두기로 바꾸고 동네에 섞이도록 함께하기", "Help Grandpa Halil, who came from Türkiye to look after a grandkid, turn solo tavla into a senior center swap day and find a place in the neighborhood"], "tavlaTeaDone", 1],
     ["nodebut", "u", ["원, 투, 쓰리, 포", "One, Two, Three, Four"], ["데뷔 조에서 빠지고 학교로 돌아온 연습생 리아가 점수 대신 박수 속에서 춤과 공부를 다시 시작하도록 함께하기", "Help Ria, a trainee cut from a debut team and back at school, restart dancing and studying amid applause instead of scores"], "noDebutDone", 1],
     ["twelveyears", "u", ["콜론 뒤부터", "Start After the Colon"], ["열두 해 일을 쉰 편집 디자이너 명주가 빈칸을 숨기지 않고 그동안 한 일로 채워 다시 일을 시작하도록 함께하기", "Help Myeongju, an editorial designer off work for twelve years, fill the résumé gap with what they did instead of hiding it, and get back to work"], "twelveYearsDone", 1],
     ["sirenmorning", "u", ["숨 네 번", "Four Breaths"], ["큰 사고 현장 뒤 잠을 잃은 구급대원 재하가 혼자 버티는 대신 상담과 걷는 약속으로 아침을 되찾도록 함께하기", "Help paramedic Jaeha, sleepless since a major crash call, trade toughing it out for counseling and a walking routine, and win back the mornings"], "sirenMorningDone", 1],
@@ -1020,6 +1021,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("tavlaTea", e => { if (e?.done) bump("tavlaTeaDone"); });
     K.on("noDebut", e => { if (e?.done) bump("noDebutDone"); });
     K.on("twelveYears", e => { if (e?.done) bump("twelveYearsDone"); });
     K.on("sirenMorning", e => { if (e?.done) bump("sirenMorningDone"); });
