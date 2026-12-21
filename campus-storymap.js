@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["seatkept", "🪅", ["비워 둔 자리", "The Saved Seat"], "junggu-south", null, () => (K.seatKept?.state?.step || 0) > 0, () => K.seatKept?.open?.()],
       ["ninebench", "👔", ["아홉 시의 벤치", "The Nine O'Clock Bench"], "dunsan-tanbang", null, () => (K.nineBench?.state?.step || 0) > 0, () => K.nineBench?.open?.()],
       ["pastabridge", "🍝", ["스파게티 다리", "Spaghetti Bridge"], "doryong-sinseong", null, () => (K.pastaBridge?.state?.step || 0) > 0, () => K.pastaBridge?.open?.()],
       ["snailwords", "🐌", ["달팽이 낱말", "Snail Words"], "doan-gwanjeo", null, () => (K.snailWords?.state?.step || 0) > 0, () => K.snailWords?.open?.()],
