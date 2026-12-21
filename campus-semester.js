@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    thidaword: { ev: "thidaWord", ok: e => e?.done, pts: 3, ic: "🪷", n: ["띠다의 두 언어", "Thida's Two Languages"] },
     raccoonboard: { ev: "raccoonBoard", ok: e => e?.done, pts: 3, ic: "🦝", n: ["너구리 밤송이의 화이트보드", "Bamsongi's Whiteboard"] },
     newwall: { ev: "newWall", ok: e => e?.done, pts: 3, ic: "🧻", n: ["새 벽지, 두 번째 시작", "New Wallpaper, Second Start"] },
     carerkid: { ev: "carerKid", ok: e => e?.done, pts: 3, ic: "💊", n: ["열일곱 살의 약 시간표", "A Seventeen-Year-Old's Med Schedule"] },
