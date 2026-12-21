@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["kidclinic", "🩺", ["그림 문진표", "The Picture Intake Form"], "doan-gwanjeo", null, () => (K.kidClinic?.state?.step || 0) > 0, () => K.kidClinic?.open?.()],
       ["memoryshop", "💓", ["기억 지킴이 가게", "Memory Keeper Shops"], "daeheung-eunhaeng-seonhwa", null, () => (K.memoryShop?.state?.step || 0) > 0, () => K.memoryShop?.open?.()],
       ["guiderun", "🌬️", ["끈 하나의 달리기", "Running on One Tether"], "daedeok-songchon", null, () => (K.guideRun?.state?.step || 0) > 0, () => K.guideRun?.open?.()],
       ["roomcheck", "🍀", ["운 말고 확인", "Check, Don't Trust Luck"], "yuseong-center", null, () => (K.roomCheck?.state?.step || 0) > 0, () => K.roomCheck?.open?.()],

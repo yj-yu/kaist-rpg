@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["kidclinic", "u", ["통역 짝", "Interpreter Buddy"], ["관저동 소아과에 그림 문진표를 만들고 이주 가정 부모가 통역 짝이 되도록 돕기", "Make a picture intake form at a Gwanjeo-dong pediatric clinic and help a migrant parent become an interpreter buddy"], "kidClinicDone", 1],
     ["memoryshop", "u", ["기억 지킴이", "Memory Keeper"], ["은행동 상가 가게들을 치매 어르신을 알아보고 지키는 기억 지킴이 가게로 엮기", "Link the Eunhaeng-dong mall shops into memory keeper shops that recognize and look after an elder with dementia"], "memoryShopDone", 1],
     ["guiderun", "u", ["가이드 러너", "Guide Runner"], ["송촌에서 시력을 잃은 러너와 끈 하나로 같이 달려 십 킬로미터 대회를 마치기", "Run with a visually impaired runner on one tether in Songchon and finish a 10 km race"], "guideRunDone", 1],
     ["roomcheck", "u", ["확인하는 새내기", "Freshman Who Checks"], ["유성 궁동 새내기가 원룸 계약 전 등기부, 특약, 확정일자를 확인하도록 돕고 다음 새내기에게 잇기", "Help a Gungdong freshman check the register, special terms, and fixed date before a lease, then pass it on"], "roomCheckDone", 1],
@@ -947,6 +948,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("kidClinic", e => { if (e?.done) bump("kidClinicDone"); });
     K.on("memoryShop", e => { if (e?.done) bump("memoryShopDone"); });
     K.on("guideRun", e => { if (e?.done) bump("guideRunDone"); });
     K.on("roomCheck", e => { if (e?.done) bump("roomCheckDone"); });
