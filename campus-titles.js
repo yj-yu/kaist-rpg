@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["threeseconds", "u", ["기다리는 청중", "The Audience That Waits"], ["관평 테크노밸리에서 말을 더듬는 온유가 투자 설명회를 직접 끝까지 발표하도록 함께 연습하기", "Practice with Onyu, who stutters, until they deliver the whole investor pitch themselves in Gwanpyeong Techno Valley"], "threeSecondsDone", 1],
     ["lastfarewell", "u", ["이웃의 배웅", "A Neighbor's Farewell"], ["가양동에서 연고 없이 떠난 봉수 할아버지를 동네 사람들과 함께 배웅하기", "See off Grandpa Bongsu, who passed with no next of kin, together with Gayang-dong neighbors"], "lastFarewellDone", 1],
     ["dawntofu", "u", ["쪽지 한 장의 이웃", "Neighbor of One Note"], ["갈마동 두부집에서 삼 년 동안 방에만 있던 선재가 아침 계산대에 서도록 곁에 있기", "Stay alongside Seonjae, who spent three years in their room, until they stand at the morning counter of the Galma-dong tofu shop"], "dawnTofuDone", 1],
     ["oldjeogori", "u", ["옛 옷 살리는 손", "Mender of Old Clothes"], ["대전역 중앙시장에서 할머니의 쉰여덟 해 된 저고리를 자르지 않고 고쳐 팔순 잔치에 입히기", "Mend Grandma's 58-year-old jeogori without cutting it, in time for their 80th birthday"], "oldJeogoriDone", 1],
@@ -967,6 +968,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("threeSeconds", e => { if (e?.done) bump("threeSecondsDone"); });
     K.on("lastFarewell", e => { if (e?.done) bump("lastFarewellDone"); });
     K.on("dawnTofu", e => { if (e?.done) bump("dawnTofuDone"); });
     K.on("oldJeogori", e => { if (e?.done) bump("oldJeogoriDone"); });
