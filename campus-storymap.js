@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["budgetstop", "🧃", ["그늘 없는 정류장", "The Stop With No Shade"], "dunsan-tanbang", null, () => (K.budgetStop?.state?.step || 0) > 0, () => K.budgetStop?.open?.()],
       ["failnight", "⚡", ["망한 실험의 밤", "The Night of Failed Experiments"], "doryong-sinseong", null, () => (K.failNight?.state?.step || 0) > 0, () => K.failNight?.open?.()],
       ["kidclinic", "🩺", ["그림 문진표", "The Picture Intake Form"], "doan-gwanjeo", null, () => (K.kidClinic?.state?.step || 0) > 0, () => K.kidClinic?.open?.()],
       ["memoryshop", "💓", ["기억 지킴이 가게", "Memory Keeper Shops"], "daeheung-eunhaeng-seonhwa", null, () => (K.memoryShop?.state?.step || 0) > 0, () => K.memoryShop?.open?.()],
