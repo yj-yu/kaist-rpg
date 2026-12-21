@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["eightfinger", "🤘", ["여덟 손가락의 코드", "Eight-Finger Chords"], "gwanpyeong-jeonmin", null, () => (K.eightFinger?.state?.step || 0) > 0, () => K.eightFinger?.open?.()],
       ["lowfloor", "🦼", ["마흔 초의 버스", "The Forty-Second Bus"], "yongjeon-gayang", null, () => (K.lowFloor?.state?.step || 0) > 0, () => K.lowFloor?.open?.()],
       ["silverpad", "🎮", ["갈마 경로당 게임단", "The Galma Senior Center Gamers"], "wolpyeong-galma", null, () => (K.silverPad?.state?.step || 0) > 0, () => K.silverPad?.open?.()],
       ["oboklap", "🪇", ["오복 할머니의 첫 랩", "Grandma Obok's First Rap"], "station-market", null, () => (K.obokLap?.state?.step || 0) > 0, () => K.obokLap?.open?.()],
