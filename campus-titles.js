@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["comingday", "u", ["가짜는 없어", "Nobody's Fake"], ["노은동 공개 입양 가족이 일곱 살 봄결에게 입양 이야기를 처음 하고, 유치원과 놀이터의 말을 함께 넘도록 함께하기", "Help an adoptive family in Noeun-dong tell seven-year-old Bomgyeol about the adoption for the first time, and get through daycare and the playground together"], "comingDayDone", 1],
     ["seatkept", "u", ["이제 그냥 내 자리", "Just My Seat Now"], ["대사동에서 백혈병 치료를 마치고 일 년 만에 학교로 돌아간 열 살 다인이 아픈 애가 아니라 반 친구로 다시 자리 잡도록 함께하기", "Help ten-year-old Dain, back at school in Daesa-dong after a year of leukemia treatment, settle in again as a classmate rather than the sick kid"], "seatKeptDone", 1],
     ["ninebench", "u", ["출근 시간이라서요", "It's Commute Time"], ["희망퇴직 뒤 석 달째 양복을 입고 공원 벤치에 앉는 정만이 도움을 받고, 가족에게 말하고, 다시 일을 찾도록 함께하기", "Help Jeongman, who has sat on a park bench in a suit for three months since taking voluntary retirement, get help, tell the family and find work again"], "nineBenchDone", 1],
     ["pastabridge", "u", ["삼각형이야", "It's the Triangles"], ["신성동에서 영재원 시험에 떨어진 열두 살 이든이 점수 말고 스스로 재미를 다시 찾고, 엄마 아빠가 그 속도를 믿도록 함께하기", "Help twelve-year-old Eden in Sinseong-dong, who failed the gifted program test, find the fun again on their own terms, and help Mom and Dad trust that pace"], "pastaBridgeDone", 1],
@@ -1035,6 +1036,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("comingDay", e => { if (e?.done) bump("comingDayDone"); });
     K.on("seatKept", e => { if (e?.done) bump("seatKeptDone"); });
     K.on("nineBench", e => { if (e?.done) bump("nineBenchDone"); });
     K.on("pastaBridge", e => { if (e?.done) bump("pastaBridgeDone"); });
