@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["bluelight", "💙", ["파란 불빛의 공장", "The Factory of Blue Lights"], "gwanpyeong-jeonmin", null, () => (K.blueLight?.state?.step || 0) > 0, () => K.blueLight?.open?.()],
       ["firsterrand", "🛍️", ["일곱 살의 첫 심부름", "A Seven-Year-Old's First Errand"], "yongjeon-gayang", null, () => (K.firstErrand?.state?.step || 0) > 0, () => K.firstErrand?.open?.()],
       ["aptcast", "🔈", ["토요일 일 분 방송", "The Saturday Minute"], "wolpyeong-galma", null, () => (K.aptCast?.state?.step || 0) > 0, () => K.aptCast?.open?.()],
       ["railhouse", "🚂", ["관사촌 마지막 신호등", "The Last Signal Lamp of the Railway Houses"], "station-market", null, () => (K.railHouse?.state?.step || 0) > 0, () => K.railHouse?.open?.()],
