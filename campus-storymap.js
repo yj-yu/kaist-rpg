@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["commacafe", "⛅", ["쉼표 카페", "Comma Café"], "noeun", null, () => (K.commaCafe?.state?.step || 0) > 0, () => K.commaCafe?.open?.()],
       ["songhello", "💈", ["노래로 하는 인사", "Hello in a Song"], "junggu-south", null, () => (K.songHello?.state?.step || 0) > 0, () => K.songHello?.open?.()],
       ["seabetween", "🐚", ["이틀 사이의 바다", "The Sea Between Sessions"], "dunsan-tanbang", null, () => (K.seaBetween?.state?.step || 0) > 0, () => K.seaBetween?.open?.()],
       ["pipettehand", "🩹", ["피펫 잡는 손", "Hands on the Pipette"], "doryong-sinseong", null, () => (K.pipetteHand?.state?.step || 0) > 0, () => K.pipetteHand?.open?.()],
