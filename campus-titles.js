@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["pastabridge", "u", ["삼각형이야", "It's the Triangles"], ["신성동에서 영재원 시험에 떨어진 열두 살 이든이 점수 말고 스스로 재미를 다시 찾고, 엄마 아빠가 그 속도를 믿도록 함께하기", "Help twelve-year-old Eden in Sinseong-dong, who failed the gifted program test, find the fun again on their own terms, and help Mom and Dad trust that pace"], "pastaBridgeDone", 1],
     ["snailwords", "u", ["비앵기", "Pwane"], ["관저동 세 살 새봄의 늦은 말을 두고 걱정하는 태윤이 비교 대신 새봄의 속도로 말을 키우도록 함께하기", "Help Taeyun, worried about three-year-old Saebom's late talking in Gwanjeo-dong, grow Saebom's words at Saebom's own pace instead of comparing"], "snailWordsDone", 1],
     ["holdline", "u", ["끊어도 됩니다", "You Can Hang Up"], ["은행동 콜센터 상담원 아람이 폭언 통화에서 자기를 지키는 법을 찾고, 동료와 신입에게 그 방법을 나누도록 함께하기", "Help Eunhaeng-dong call center agent Aram find ways to protect themselves from abusive calls and share them with coworkers and new hires"], "holdLineDone", 1],
     ["eveningduet", "u", ["비 안 오면요", "If It Doesn't Rain"], ["송촌 노래 교실 짝 길례 할머니와 판돌 할아버지가 마음을 전하고, 가족의 걱정을 듣고, 둘의 방식을 직접 정하도록 함께하기", "Help singing partners Gillye and Pandol in Songchon share their feelings, hear out their families and decide on their own terms"], "eveningDuetDone", 1],
@@ -1032,6 +1033,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("pastaBridge", e => { if (e?.done) bump("pastaBridgeDone"); });
     K.on("snailWords", e => { if (e?.done) bump("snailWordsDone"); });
     K.on("holdLine", e => { if (e?.done) bump("holdLineDone"); });
     K.on("eveningDuet", e => { if (e?.done) bump("eveningDuetDone"); });
