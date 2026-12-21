@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    tenchecks: { ev: "tenChecks", ok: e => e?.done, pts: 3, ic: "🧼", n: ["열 번의 확인", "Ten Checks"] },
     eightfinger: { ev: "eightFinger", ok: e => e?.done, pts: 3, ic: "🤘", n: ["여덟 손가락의 코드", "Eight-Finger Chords"] },
     lowfloor: { ev: "lowFloor", ok: e => e?.done, pts: 3, ic: "🦼", n: ["마흔 초의 버스", "The Forty-Second Bus"] },
     silverpad: { ev: "silverPad", ok: e => e?.done, pts: 3, ic: "🎮", n: ["갈마 경로당 게임단", "The Galma Senior Center Gamers"] },

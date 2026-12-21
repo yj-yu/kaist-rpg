@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["tenchecks", "u", ["사다리 한 칸", "One Rung Up"], ["궁동 대학원생 지온이 강박장애로 늘어난 확인을 상담과 사다리 연습으로 한 칸씩 줄이도록 함께하기", "Help Jion, a Gungdong grad student with OCD, cut down the checking one rung at a time through counseling and ladder practice"], "tenChecksDone", 1],
     ["eightfinger", "u", ["멈추고 넣는 손", "Stop-Then-Reach Hand"], ["관평 공단 도은이 프레스 사고 뒤 산재를 인정받고 여덟 손가락으로 다시 기타를 치도록 함께하기", "Help Doeun at the Gwanpyeong industrial park win an accident claim and play guitar again with eight fingers"], "eightFingerDone", 1],
     ["lowfloor", "u", ["경사판 선생님", "Ramp Teacher"], ["용전동 유빈이 전동 휠체어로 시내버스를 타고 출근하도록 기사님들과 연습하고 정류장을 고치게 돕기", "Help Yubin in Yongjeon-dong commute by city bus in a power wheelchair by training with drivers and getting stops fixed"], "lowFloorDone", 1],
     ["silverpad", "u", ["성벽 작전 코치", "The Wall Coach"], ["갈마동 경로당 어르신들이 게임 팀을 꾸려 구청 대회에 나가고 손주 세대와 리그를 열도록 돕기", "Help Galma-dong senior center elders form a game team, enter the district tournament and start a league with the grandkids' generation"], "silverPadDone", 1],
@@ -992,6 +993,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("tenChecks", e => { if (e?.done) bump("tenChecksDone"); });
     K.on("eightFinger", e => { if (e?.done) bump("eightFingerDone"); });
     K.on("lowFloor", e => { if (e?.done) bump("lowFloorDone"); });
     K.on("silverPad", e => { if (e?.done) bump("silverPadDone"); });
