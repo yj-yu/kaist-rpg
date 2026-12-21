@@ -18,7 +18,7 @@
   // 사진: [아이콘, 그때 장면, 답(동네 id 또는 "pond"), 다시 찍은 장면]
   const PHOTOS = [
     ["🦆", ["물가에 오리 여섯 마리. 뒤로 지금보다 훨씬 낮은 건물 몇 채. 뒷면에 '본원 이사 온 해 봄'.", "Six ducks by the water, a few low buildings behind. On the back: 'Spring, the year the main campus moved.'"], "pond", ["오리는 여전히 여섯 마리쯤. 뒤의 건물은 세 배로 높아졌다.", "Still about six ducks. The buildings behind are three times taller."]],
-    ["🚉", ["커다란 역 광장, 기차 시간표 앞에서 웃는 젊은 남자. 뒷면에 '서울 출장 가는 날'.", "A wide station plaza, a young person grinning at the train board. On the back: 'Off to Seoul for work.'"], "station-market", ["광장은 그대로인데 시간표는 전광판이 됐다. 지나가던 역무원이 사진을 신기하게 본다.", "Same plaza, but the board is an LED screen now. A station worker peers at the old photo, fascinated."]],
+    ["🚉", ["커다란 역 광장, 기차 시간표 앞에서 웃는 젊은 사람. 뒷면에 '서울 출장 가는 날'.", "A wide station plaza, a young person grinning at the train board. On the back: 'Off to Seoul for work.'"], "station-market", ["광장은 그대로인데 시간표는 전광판이 됐다. 지나가던 역무원이 사진을 신기하게 본다.", "Same plaza, but the board is an LED screen now. A station worker peers at the old photo, fascinated."]],
     ["🏢", ["허허벌판에 크레인 두 대와 공사 가림막. 뒷면에 '새 시청 짓는다더라'.", "Open fields, two cranes and construction hoarding. On the back: 'They say the new city hall goes here.'"], "dunsan-tanbang", ["벌판 자리에 빌딩 숲이 섰다. 같은 각도를 찾느라 한참 걸었다.", "A forest of towers now. You walk a long way to find the same angle."]]
   ];
   const OPTS = ["pond", "station-market", "dunsan-tanbang", "noeun", "yongjeon-gayang"];
