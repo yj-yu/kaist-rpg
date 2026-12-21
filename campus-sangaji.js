@@ -117,7 +117,7 @@
     }
     function act(i, n) {
       const z = take(i, n); if (!z) return;
-      if (z.next) note = z.won ? L("이겼어요! 할아버지가 무릎을 치며 다음 판을 놓는다.", "You won! Grandpa slaps his knee and sets up the next game.") : L("할아버지가 마지막 산가지를 집었어요. 다음 판!", "Grandpa took the last stick. Next game!");
+      if (z.next) note = z.won ? L("이겼어요! 할아버지가 무릎을 치며 다음 판을 놓는다.", "You won! Grandpa slaps a knee and sets up the next game.") : L("할아버지가 마지막 산가지를 집었어요. 다음 판!", "Grandpa took the last stick. Next game!");
       else if (z.end) note = (z.won ? L("마지막 판도 이겼어요! ", "Won the last one too! ") : L("마지막 판은 할아버지 차지. ", "Grandpa took the last game. ")) + L(`이긴 판 ${z.stars}. 할아버지가 떡 한 봉을 쥐여 준다.`, `Games won: ${z.stars}. Grandpa hands you a bag of rice cakes.`);
       open();
     }

@@ -115,7 +115,7 @@
     }
     const after = z => {
       if (!z) return;
-      if (z.end) note = L(`도윤이가 매운 칸을 보고 울상이다. "또 해! 다음 주엔 내가 이겨." 엄마가 웃으며 고맙다고 한다. 별 ${z.end.stars}개, 봉사 2시간.`, `Doyun stares at the spicy square and pouts. "Again! I'll win next week." His mom laughs and thanks you. ${z.end.stars} stars, 2 volunteer hours.`);
+      if (z.end) note = L(`도윤이가 매운 칸을 보고 울상이다. "또 해! 다음 주엔 내가 이겨." 엄마가 웃으며 고맙다고 한다. 별 ${z.end.stars}개, 봉사 2시간.`, `Doyun stares at the spicy square and pouts. "Again! I'll win next week." Doyun's mom laughs and thanks you. ${z.end.stars} stars, 2 volunteer hours.`);
       else if (z.gaveUp) note = L("도윤: \"세 번이나 졌네! 다음 와플로 하자.\"", "Doyun: \"That's three losses! Let's do the next waffle.\"");
       else if (z.done) note = L("도윤이가 매운 칸을 먹고 물을 벌컥벌컥 마신다. 다음 와플.", "Doyun eats the spicy square and gulps down water. Next waffle.");
       else if (z.lost) note = L("매운 칸이 내 차례에 남았다. 혀가 얼얼하다. 와플을 새로 받아 다시.", "The spicy square is left on my turn. My tongue burns. A fresh waffle, try again.");
@@ -139,7 +139,7 @@
         parts.push(box);
         const r2 = el("div", "row");
         const rs = btn(L("🔄 새 와플(진 걸로 치지 않아요)", "🔄 Fresh waffle (no loss)"), () => { reset(); open(); }); rs.dataset.go = "reset"; r2.append(rs);
-        if (c.friend && c.hinted !== c.i) { const hb = btn(L(`🙋 ${nm(c.friend)}에게 부탁`, `🙋 Ask ${nm(c.friend)}`), () => { const z = hint(); if (z) note = L(`${nm(c.friend)}: ${z.back ? "지금 모양은 도윤이가 이겨. 새 와플로. " : ""}${at(z.m)}을 먹어 봐. "상대한테 지는 모양만 넘겨 주면 돼. 끝에서부터 거꾸로 따져 봐."`, `${nm(c.friend)}: ${z.back ? "Doyun wins from this shape. Fresh waffle. " : ""}Eat ${at(z.m)}. "Just keep handing him losing shapes. Work backward from the end."`); open(); }); hb.dataset.go = "hint"; r2.append(hb); }
+        if (c.friend && c.hinted !== c.i) { const hb = btn(L(`🙋 ${nm(c.friend)}에게 부탁`, `🙋 Ask ${nm(c.friend)}`), () => { const z = hint(); if (z) note = L(`${nm(c.friend)}: ${z.back ? "지금 모양은 도윤이가 이겨. 새 와플로. " : ""}${at(z.m)}을 먹어 봐. "상대한테 지는 모양만 넘겨 주면 돼. 끝에서부터 거꾸로 따져 봐."`, `${nm(c.friend)}: ${z.back ? "Doyun wins from this shape. Fresh waffle. " : ""}Eat ${at(z.m)}. "Just keep handing Doyun losing shapes. Work backward from the end."`); open(); }); hb.dataset.go = "hint"; r2.append(hb); }
         parts.push(r2);
         return frame(parts);
       }
@@ -148,7 +148,7 @@
       if (S.week === wk()) { parts.push(el("p", null, L("이번 주 와플은 다 먹었어요. 도윤이가 다음 주 복수를 다짐한다.", "This week's waffles are gone. Doyun swears revenge next week."))); return frame(parts); }
       if (!isTime()) { parts.push(el("p", null, L("나눔터 간식 시간은 15~18시예요.", "Snack time at the center is 15:00-18:00."))); return frame(parts); }
       if (!near()) { parts.push(el("p", null, L("노은역 쪽으로 가요.", "Head to Noeun Station."))); return frame(parts); }
-      parts.push(el("p", null, L("나눔터 선생님: \"도윤이가 와플 먹기 놀이에서 어른들을 다 이겼어요. 왼쪽 위 칸엔 매운 소스를 발라 놨고요. 한 번 상대해 줄래요?\"", "Center teacher: \"Doyun has beaten every grown-up at the waffle game. The top-left square has hot sauce on it. Want to take him on?\"")));
+      parts.push(el("p", null, L("나눔터 선생님: \"도윤이가 와플 먹기 놀이에서 어른들을 다 이겼어요. 왼쪽 위 칸엔 매운 소스를 발라 놨고요. 한 번 상대해 줄래요?\"", "Center teacher: \"Doyun has beaten every grown-up at the waffle game. The top-left square has hot sauce on it. Want to take Doyun on?\"")));
       const fs = friends();
       if (fs.length) { const r = el("div", "row"); fs.slice(0, 6).forEach(id => { const b = btn((mate === id ? "✅ " : "") + nm(id), () => { mate = mate === id ? null : id; open(); }); b.dataset.mate = id; r.append(b); }); parts.push(r); }
       const g0 = btn(L("🧇 도윤이와 한 판", "🧇 Play Doyun"), () => { if (start(mate)) mate = null; open(); }); g0.dataset.go = "start"; parts.push(g0);

@@ -19,7 +19,7 @@
   ];
   // 이을 사람: [이름, 이야기, 맞는가]
   const HEIRS = [
-    [["🧑‍🍳 떡집 막내딸", "🧑‍🍳 The rice-cake shop's youngest daughter"], ["\"어릴 때부터 할아버지 옆에서 귀 막고 구경했어요. 기계 소리가 좋아요. 주말 장날은 제가 맡을 수 있어요.\"", "\"I've watched Grandpa with my ears covered since I was little. I love the sound of the machine. I can take the weekend market days.\""], 1],
+    [["🧑‍🍳 떡집 막내", "🧑‍🍳 The rice-cake shop's youngest"], ["\"어릴 때부터 할아버지 옆에서 귀 막고 구경했어요. 기계 소리가 좋아요. 주말 장날은 제가 맡을 수 있어요.\"", "\"I've watched Grandpa with my ears covered since I was little. I love the sound of the machine. I can take the weekend market days.\""], 1],
     [["🧔 지나가던 사업가", "🧔 A passing businessman"], ["\"기계만 팔면 사 갈게요. 공장에서 대량으로 튀기면 되죠.\"", "\"Sell me the machine. We'll mass-produce it in a factory.\""], 0],
     [["🧒 장터 꼬마", "🧒 A market kid"], ["\"제가 할래요! 근데 불은 무서워요.\"", "\"I'll do it! But fire scares me.\""], 0]
   ];
@@ -91,12 +91,12 @@
     function open(last) {
       const parts = [el("h2", null, L("🍿 유성 장날 뻥튀기 할아버지", "🍿 The puffed-rice grandpa at Yuseong market"))];
       if (last) parts.push(last);
-      if (S.done) { parts.push(el("p", null, L("장날마다 떡집 막내딸이 기계를 돌린다. 박 할아버지는 옆 의자에 앉아 \"뻥이요!\"만 외친다.", "Every market day the rice-cake shop's daughter turns the machine. Grandpa Park sits beside her and just shouts \"Pop coming!\""))); return frame(parts); }
+      if (S.done) { parts.push(el("p", null, L("장날마다 떡집 막내가 기계를 돌린다. 박 할아버지는 옆 의자에 앉아 \"뻥이요!\"만 외친다.", "Every market day the rice-cake shop's youngest turns the machine. Grandpa Park sits beside them and just shouts \"Pop coming!\""))); return frame(parts); }
       if (!near()) { parts.push(el("p", null, L(`${pname()} 장터에서 열어요. 장날(4, 9로 끝나는 날) 8~18시.`, `Open this at the ${pname()} market. Market days (dates ending in 4 or 9), 8:00-18:00.`))); return frame(parts); }
       if (!openNow()) { parts.push(el("p", null, L("할아버지는 장날(4, 9로 끝나는 날) 8~18시에만 나와요.", "Grandpa only comes out on market days (dates ending in 4 or 9), 8:00-18:00."))); return frame(parts); }
       if (S.ch === 3) {
         if (!handNow()) { parts.push(el("p", null, L("물려주는 날은 다음 장날이에요.", "The handover is on the next market day."))); return frame(parts); }
-        parts.push(el("p", null, L("기계 둘레에 장터 사람들이 모였다. 떡집 막내딸이 장갑을 낀다. 같이 지켜볼 친구를 셋까지 불러요.", "Market folks gather around the machine. The rice-cake shop's daughter pulls on gloves. Call up to three friends to watch.")));
+        parts.push(el("p", null, L("기계 둘레에 장터 사람들이 모였다. 떡집 막내가 장갑을 낀다. 같이 지켜볼 친구를 셋까지 불러요.", "Market folks gather around the machine. The rice-cake shop's youngest pulls on gloves. Call up to three friends to watch.")));
         const fb = el("div"); fb.style.cssText = "display:flex;flex-wrap:wrap;gap:4px";
         for (const id of friends().slice(0, 8)) { const on = sel.includes(id); const b = btn(`${on ? "✅ " : ""}${emo(id)} ${nm(id)}`, () => { sel = on ? sel.filter(x => x !== id) : sel.length < 3 ? [...sel, id] : sel; open(); }); b.dataset.mate = id; fb.append(b); }
         parts.push(fb);
@@ -116,7 +116,7 @@
         }
       } else if (S.ch === 2) {
         parts.push(el("p", "sub", L("장터 사람들이 하나둘 말을 건넨다. 기계를 누구에게 맡길까요?", "Market folks chime in one by one. Who should take the machine?")));
-        for (const i of shuf(HEIRS.length, "heir:" + d())) { const H = HEIRS[i]; parts.push(el("p", null, `${P(H[0])}: ${P(H[1])}`)); const b = col(btn(L(`이 사람에게 맡긴다: ${P(H[0])}`, `Choose: ${P(H[0])}`), () => { const r = heir(i); if (!r) return; open(say(r.ok ? L("박 할아버지: \"그래, 저 애라면 소리를 알지. 다음 장날에 넘겨주자.\"", "Grandpa Park: \"Yes, she knows the sound. We'll hand it over next market day.\"") : L("박 할아버지: \"글쎄, 이 녀석은 장터에 있어야 하는데.\"", "Grandpa Park: \"Hmm, this old thing belongs at the market.\""))); })); b.dataset.heir = i; parts.push(b); }
+        for (const i of shuf(HEIRS.length, "heir:" + d())) { const H = HEIRS[i]; parts.push(el("p", null, `${P(H[0])}: ${P(H[1])}`)); const b = col(btn(L(`이 사람에게 맡긴다: ${P(H[0])}`, `Choose: ${P(H[0])}`), () => { const r = heir(i); if (!r) return; open(say(r.ok ? L("박 할아버지: \"그래, 저 애라면 소리를 알지. 다음 장날에 넘겨주자.\"", "Grandpa Park: \"Yes, that one knows the sound. We'll hand it over next market day.\"") : L("박 할아버지: \"글쎄, 이 녀석은 장터에 있어야 하는데.\"", "Grandpa Park: \"Hmm, this old thing belongs at the market.\""))); })); b.dataset.heir = i; parts.push(b); }
       }
       frame(parts);
     }

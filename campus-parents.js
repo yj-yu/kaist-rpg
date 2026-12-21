@@ -16,7 +16,7 @@
   // [바람, 동네, 도착 장면]
   const WISHES = [
     [["\"뜨끈한 물에 발 좀 담그고 싶다. 대전은 온천이 유명하다며?\"", "\"I'd love to soak my feet somewhere warm. Isn't Daejeon famous for hot springs?\""], "yuseong-center", ["족욕장에 셋이 나란히 앉았다. 아빠가 '이래서 대전 오는구나' 하신다.", "The three of you sit in a row at the foot bath. Dad says, 'So this is why people come to Daejeon.'"]],
-    [["\"줄 서서 사 먹는 빵집이 있다던데, 거기 한번 가 보자.\"", "\"There's a bakery people line up for, right? Let's try it.\""], "daeheung-eunhaeng-seonhwa", ["엄마가 빵을 고르는 데 십오 분이 걸렸다. 결국 하나씩 다 샀다.", "Mom takes fifteen minutes to choose. In the end she buys one of each."]],
+    [["\"줄 서서 사 먹는 빵집이 있다던데, 거기 한번 가 보자.\"", "\"There's a bakery people line up for, right? Let's try it.\""], "daeheung-eunhaeng-seonhwa", ["엄마가 빵을 고르는 데 십오 분이 걸렸다. 결국 하나씩 다 샀다.", "Mom takes fifteen minutes to choose. In the end Mom buys one of each."]],
     [["\"과학관이 크다며? 우리 애가 무슨 공부 하는지 구경 좀 하자.\"", "\"The science museum is big, right? Show us what kind of stuff you study.\""], "doryong-sinseong", ["체험관에서 아빠가 버튼을 제일 많이 눌렀다. 엄마가 사진을 서른 장 찍었다.", "Dad presses the most buttons in the hands-on hall. Mom takes thirty photos."]],
     [["\"호수 공원에서 좀 걷고 싶다. 바람 쐬게.\"", "\"Let's walk by a lake park. Get some fresh air.\""], "doan-gwanjeo", ["호숫가를 한 바퀴 돌며 엄마가 내 친구들 이름을 하나씩 물어본다.", "Walking the lake, Mom asks your friends' names one by one."]],
     [["\"시청 쪽이 번화가라며? 밥 한 끼 근사하게 먹자.\"", "\"Isn't the city hall area the busy part of town? Let's have a nice meal.\""], "dunsan-tanbang", ["아빠가 계산서를 먼저 집었다. '오늘은 우리가 사는 날이야.'", "Dad grabs the bill first. 'Today's our treat.'"]]

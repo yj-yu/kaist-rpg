@@ -20,7 +20,7 @@
   const EVENTS = [
     ["🏃", ["400m 계주", "400m relay"], ["바통 터치 구간이 승부처다.", "The baton handoff decides it."],
       [[["첫 주자로 나가 격차를 벌린다", "Run first and open a gap"], "str", 3], [["바통 넘기는 신호를 미리 맞춘다", "Rehearse the handoff call"], "int", 3], [["마지막 주자에게 크게 소리 질러 준다", "Scream the anchor home"], "cha", 2]]],
-    ["🪢", ["줄다리기", "Tug of war"], ["상대 팀 맨 뒤에 덩치 큰 사람이 줄을 허리에 감았다.", "Their anchor has the rope wrapped round his waist."],
+    ["🪢", ["줄다리기", "Tug of war"], ["상대 팀 맨 뒤에 덩치 큰 사람이 줄을 허리에 감았다.", "Their anchor has the rope wrapped around their waist."],
       [[["낮게 앉아 버틴다", "Sit low and hold"], "str", 3], [["구령을 붙여 한 박자에 당긴다", "Call a rhythm and pull on the beat"], "cha", 3], [["상대가 숨 쉴 때를 노린다", "Pull when they breathe in"], "int", 2]]],
     ["🤾", ["피구", "Dodgeball"], ["우리 편이 둘 남았다. 공은 상대 에이스 손에.", "Two of you left. Their ace has the ball."],
       [[["정면으로 받아 낸다", "Catch it head on"], "str", 3], [["던지는 버릇을 보고 반대로 피한다", "Read the throw and dodge the other way"], "int", 3], [["'저기 봐!' 하고 손가락질한다", "Point and yell 'look over there!'"], "cha", 2]]],

@@ -36,7 +36,7 @@
   const PLANS = [
     [["수달 굴 근처 200m만 불빛을 낮추고, 바닥에 붙은 조명으로 바꾸면 어떨까요.", "What if we dim the lights for just 200m near the den and switch to low ground lights?"], 1, ["주민들이 고개를 끄덕인다. 구청 담당자가 받아 적는다. \"산책로도 지키고 수달도 지키네요.\"", "Residents nod. The district officer writes it down. \"Keeps the path and the otters.\""]],
     [["수달 때문에 저녁 산책로를 아예 막아야 해요.", "We should close the evening path entirely for the otters."], 0, ["뒷줄에서 \"그럼 우린 어디서 걸어요?\" 소리가 난다. 이야기가 엇나갔다.", "Someone in the back calls out, \"Then where do we walk?\" The meeting goes sideways."]],
-    [["조명은 그대로 두고 표지판만 세우면 될 것 같아요.", "Just keep the lights and put up a sign."], 0, ["강 선생님이 조용히 고개를 젓는다. \"수달은 글을 못 읽어요.\"", "Teacher Kang quietly shakes her head. \"Otters can't read.\""]]
+    [["조명은 그대로 두고 표지판만 세우면 될 것 같아요.", "Just keep the lights and put up a sign."], 0, ["강 선생님이 조용히 고개를 젓는다. \"수달은 글을 못 읽어요.\"", "Teacher Kang quietly shakes their head. \"Otters can't read.\""]]
   ];
   let S = { ch: 0, day: -1, camAt: -1, spot: -1, ok: 0, tr: 0, miss: 0, ids: [], done: 0 };
   try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) S = { ...S, ...o }; } catch (e) {}

@@ -20,7 +20,7 @@
     ["💡", ["탁상 스탠드", "Desk lamp"], ["\"켜다가 갑자기 안 들어와요. 손주 숙제할 때 쓰는 건데.\"", "\"It just stopped turning on. My grandkid uses it for homework.\""],
       [["전구 수명", "Dead bulb"], ["전선 단선", "Broken cord"], ["스위치 접점", "Worn switch"]],
       [[["전구를 다른 스탠드에 꽂아 보기", "Try the bulb in another lamp"], [0]], [["전선을 흔들며 켜 보기", "Wiggle the cord while switching on"], [1]], [["스위치를 누를 때 딸깍 소리 듣기", "Listen for the switch click"], [2]]]],
-    ["📻", ["옛날 라디오", "Old radio"], ["\"남편이 듣던 건데, 소리가 안 나요.\"", "\"It was my husband's. No sound comes out.\""],
+    ["📻", ["옛날 라디오", "Old radio"], ["\"우리 짝꿍이 듣던 건데, 소리가 안 나요.\"", "\"It was my partner's. No sound comes out.\""],
       [["건전지 부식", "Corroded battery contacts"], ["스피커 선 빠짐", "Loose speaker wire"], ["볼륨 손잡이 먼지", "Dirty volume knob"]],
       [[["건전지 칸 열어 보기", "Open the battery box"], [0]], [["주파수 바늘이 움직이는지 보기", "Check if the tuning needle lights"], [1, 2]], [["볼륨을 돌릴 때 지직 소리 듣기", "Listen for crackle when turning volume"], [2]]]],
     ["🫖", ["전기 주전자", "Electric kettle"], ["\"물이 안 끓어요. 아침마다 보리차 끓이는데.\"", "\"It won't boil. I make barley tea every morning.\""],

@@ -35,7 +35,7 @@
   // 도로 주행 상황: [글, 고르기 [글, 점(0 맞음, 음수 감점, null 실격)]]
   const ROADS = [
     [["어린이 보호구역 표지가 보인다. 제한 속도 30.", "A school zone sign. Limit 30."], [[["30 아래로 천천히", "Slow down below 30"], 0], [["뒤차가 바짝 붙어서 50 그대로", "Car behind is close, keep 50"], null], [["아예 멈춰서 상황 보기", "Stop completely and look"], -10]]],
-    [["횡단보도에 할머니가 건너기 시작하신다.", "An older woman starts across the crosswalk."], [[["정지선에 멈춰 기다리기", "Stop at the line and wait"], 0], [["경적으로 알려 드리기", "Honk to let her know"], null], [["앞을 천천히 비껴가기", "Creep around in front"], null]]],
+    [["횡단보도에 할머니가 건너기 시작하신다.", "A grandma starts across the crosswalk."], [[["정지선에 멈춰 기다리기", "Stop at the line and wait"], 0], [["경적으로 알려 드리기", "Honk to let them know"], null], [["앞을 천천히 비껴가기", "Creep around in front"], null]]],
     [["앞차가 너무 느려 옆 차로로 옮기고 싶다.", "The car ahead is slow; you want to change lanes."], [[["깜빡이 켜고 거울 보고 옮기기", "Signal, check mirrors, move over"], 0], [["깜빡이 켜면서 바로 옮기기", "Signal and move at once"], -5], [["빈 것 같으니 그냥 옮기기", "Looks empty, just move"], -10]]],
     [["오른쪽 차로가 파란 버스 전용 차로다. 텅 비었다.", "The right lane is a blue bus-only lane. Totally empty."], [[["안 들어가기", "Stay out"], 0], [["잠깐만 타고 가기", "Use it briefly"], -10], [["버스 뒤에 붙어서 가기", "Tuck in behind a bus"], -10]]],
     [["교차로 바로 앞에서 노란불로 바뀌었다. 정지선까지 여유가 있다.", "The light turns yellow just before the junction. Room to stop."], [[["정지선 앞에서 멈추기", "Stop before the line"], 0], [["액셀 밟아 지나가기", "Speed through"], -10], [["교차로 안에서 급정거", "Brake hard inside the junction"], -10]]],

@@ -111,7 +111,7 @@
         else {
           const D = DISHES[S.di];
           parts.push(el("p", "sub", L(`${S.di + 1}/${DISHES.length}. 번진 칸에 들어갈 재료는?`, `${S.di + 1}/${DISHES.length}. Which ingredient goes in the smudged spot?`)), el("p", null, P(D[0])), el("p", null, `👵 ${P(D[1])}`));
-          for (const j of shuf(3, `taste:${S.di}:${d()}`)) { const b = col(btn(P(D[2][j]), () => { const r = taste(j); if (!r) return open(); open(say(r.end ? (r.pass ? L("최 할머니: \"혀가 좋네. 이제 받아 적기만 하면 돼.\"", "Grandma Choi: \"Good tongue. Now you just need to write it down.\"") : L("최 할머니: \"내일 새로 무치면 다시 먹어 봐.\"", "Grandma Choi: \"Come taste again tomorrow when I make a fresh batch.\"")) : r.good ? L("할머니가 \"그렇지!\" 하고 웃는다.", "Grandma laughs: \"That's it!\"") : L(`할머니가 고개를 젓는다. "${P(r.want)}야."`, `Grandma shakes her head. "It's ${P(r.want).toLowerCase()}."`))); })); b.dataset.taste = j; parts.push(b); }
+          for (const j of shuf(3, `taste:${S.di}:${d()}`)) { const b = col(btn(P(D[2][j]), () => { const r = taste(j); if (!r) return open(); open(say(r.end ? (r.pass ? L("최 할머니: \"혀가 좋네. 이제 받아 적기만 하면 돼.\"", "Grandma Choi: \"Good tongue. Now you just need to write it down.\"") : L("최 할머니: \"내일 새로 무치면 다시 먹어 봐.\"", "Grandma Choi: \"Come taste again tomorrow when I make a fresh batch.\"")) : r.good ? L("할머니가 \"그렇지!\" 하고 웃는다.", "Grandma laughs: \"That's it!\"") : L(`할머니가 고개를 젓는다. "${P(r.want)}야."`, `Grandma shakes their head. "It's ${P(r.want).toLowerCase()}."`))); })); b.dataset.taste = j; parts.push(b); }
         }
       } else if (S.ch === 2) {
         parts.push(el("p", null, L("새 공책을 펼쳤다. 어떻게 적을까요?", "You open a fresh notebook. How will you write it?")));

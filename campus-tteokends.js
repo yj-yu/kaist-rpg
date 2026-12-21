@@ -110,13 +110,13 @@
       const r = el("div", "row"); r.append(btn(L("닫기", "Close"), () => dialog.close())); parts.push(r);
       dialog.replaceChildren(el("h2", null, L("🥮 경로당 양 끝 떡 집기", "🥮 Rice cakes from the ends")), ...parts); if (!dialog.open) dialog.showModal();
     }
-    const doneMsg = z => z.end ? L(`할머니가 무릎을 탁 친다. "아이고, 나한테서 떡을 이만큼 가져간 사람은 처음이네." 둘이 떡을 나눠 먹는다. 별 ${z.end.stars}개, 봉사 2시간.`, `Grandma slaps her knee. "Well! Nobody's ever taken this many rice cakes off me." You share them over tea. ${z.end.stars} stars, 2 volunteer hours.`) : L("한 판 더 하재요. 할머니가 새 접시를 내온다.", "Grandma wants another round and brings out fresh plates.");
+    const doneMsg = z => z.end ? L(`할머니가 무릎을 탁 친다. "아이고, 나한테서 떡을 이만큼 가져간 사람은 처음이네." 둘이 떡을 나눠 먹는다. 별 ${z.end.stars}개, 봉사 2시간.`, `Grandma slaps a knee. "Well! Nobody's ever taken this many rice cakes off me." You share them over tea. ${z.end.stars} stars, 2 volunteer hours.`) : L("한 판 더 하재요. 할머니가 새 접시를 내온다.", "Grandma wants another round and brings out fresh plates.");
     function open() {
       const parts = [], c = S.cur;
       if (note) { parts.push(el("p", "say", note)); note = null; }
       if (c) {
         const P = c.ps[c.i], b = c.b;
-        parts.push(el("p", "letter", L(`판 ${c.i + 1}/2. 나부터 번갈아 줄 양 끝 접시 하나를 가져가요. 할머니는 늘 가장 좋은 수를 둬요. 떡 ${P.opt}개 이상 모으면 이긴 판. 내 떡 ${b.me}개, 할머니 떡 ${b.gm}개, 틀린 횟수 ${c.miss}번.`, `Round ${c.i + 1}/2. Taking turns, starting with you, take one plate from either end of the row. Grandma always plays her best. Collect ${P.opt} or more rice cakes to win the round. You: ${b.me}, Grandma: ${b.gm}, misses: ${c.miss}.`)));
+        parts.push(el("p", "letter", L(`판 ${c.i + 1}/2. 나부터 번갈아 줄 양 끝 접시 하나를 가져가요. 할머니는 늘 가장 좋은 수를 둬요. 떡 ${P.opt}개 이상 모으면 이긴 판. 내 떡 ${b.me}개, 할머니 떡 ${b.gm}개, 틀린 횟수 ${c.miss}번.`, `Round ${c.i + 1}/2. Taking turns, starting with you, take one plate from either end of the row. Grandma always plays the best move. Collect ${P.opt} or more rice cakes to win the round. You: ${b.me}, Grandma: ${b.gm}, misses: ${c.miss}.`)));
         const row = el("div"); row.style.cssText = "display:flex;flex-wrap:nowrap;justify-content:center;gap:3px;max-width:350px;margin:8px auto";
         P.v.forEach((x, i) => {
           const gone = i < b.lo || i > b.hi, end = !gone && (i === b.lo || i === b.hi), side = i === b.lo ? 0 : 1;
@@ -136,7 +136,7 @@
       }
       parts.push(el("p", "sub", L(`${S.n}주, 별 ${S.stars}개`, `${S.n} weeks, ${S.stars} stars`)));
       if (!isDay()) { parts.push(el("p", null, L("수요일 13~16시, 송촌 경로당에서 어르신 말벗 봉사자를 찾아요.", "Wednesdays 13:00-16:00, the Songchon senior center looks for volunteers to keep the elders company."))); return frame(parts); }
-      if (S.week === wk()) { parts.push(el("p", null, L("이번 주는 할머니랑 실컷 놀았어요. 다음 주엔 설욕하겠다고 벼르신다.", "You played plenty with Grandma this week. She's vowing revenge next week."))); return frame(parts); }
+      if (S.week === wk()) { parts.push(el("p", null, L("이번 주는 할머니랑 실컷 놀았어요. 다음 주엔 설욕하겠다고 벼르신다.", "You played plenty with Grandma this week. Grandma's vowing revenge next week."))); return frame(parts); }
       if (!isTime()) { parts.push(el("p", null, L("경로당 봉사는 13~16시예요.", "The senior center visit runs 13:00-16:00."))); return frame(parts); }
       if (!near()) { parts.push(el("p", null, L("대덕, 송촌 동네로 가요.", "Head to Daedeok and Songchon."))); return frame(parts); }
       parts.push(el("p", null, L("할머니: \"학생, 떡 집기 할 줄 알아? 줄 양 끝에서만 하나씩 번갈아 가져가는 거야. 큰 접시만 덥석 집으면 내가 다 가져간다? 우리 손주도 한 번을 못 이겼어.\"", "Grandma: \"Do you know the rice cake game? We take turns grabbing one plate from either end of the row. Grab only the big ones and I'll take everything, you know. My grandkid has never beaten me once.\"")));

@@ -165,7 +165,7 @@
         }
         parts.push(tb);
         const r2 = el("div", "row");
-        const cb = btn(L("✅ 확인", "✅ Check"), () => { const z = check(); if (z?.done) note = doneMsg(z); else if (z?.blank) note = L("아직 빈칸이 있어요.", "There are still blank cells."); else if (z) note = L(`경비원님이 고개를 갸웃한다. "${z.wrong}칸이 메모랑 안 맞는데?"`, `The guard tilts his head. "${z.wrong} cell(s) don't match the notes."`); open(); }); cb.dataset.go = "check"; r2.append(cb);
+        const cb = btn(L("✅ 확인", "✅ Check"), () => { const z = check(); if (z?.done) note = doneMsg(z); else if (z?.blank) note = L("아직 빈칸이 있어요.", "There are still blank cells."); else if (z) note = L(`경비원님이 고개를 갸웃한다. "${z.wrong}칸이 메모랑 안 맞는데?"`, `The guard tilts their head. "${z.wrong} cell(s) don't match the notes."`); open(); }); cb.dataset.go = "check"; r2.append(cb);
         const rs = btn(L("🔄 다 지우기", "🔄 Clear"), () => { reset(); open(); }); rs.dataset.go = "reset"; r2.append(rs);
         if (c.friend && c.hinted !== c.i) { const hb = btn(L(`🙋 ${nm(c.friend)}에게 부탁`, `🙋 Ask ${nm(c.friend)}`), () => { const z = hint(); if (z) note = L(`${nm(c.friend)}: ${101 + z.r}호 칸 하나는 확실해. "'바로 왼쪽' 메모는 맨 오른쪽 호실엔 못 와. 끝 호실부터 지워 가."`, `${nm(c.friend)}: That one cell in room ${101 + z.r} is certain. "A 'right on the left' note can't be the rightmost room. Rule out the end rooms first."`); open(); }); hb.dataset.go = "hint"; r2.append(hb); }
         parts.push(r2);

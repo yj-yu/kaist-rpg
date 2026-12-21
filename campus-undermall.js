@@ -12,7 +12,7 @@
   const KEY = "kaist.undermall.v1", ANY = /[?&]undermallany=1\b/.test(location.search), PLACE = "daeheung-eunhaeng-seonhwa", EXITS = 12;
   // 길 잃은 사람: [얼굴, 이름, 첫말, 고마움]
   const CLIENTS = [
-    ["👵", ["장바구니 든 할머니", "A grandma with a shopping cart"], ["\"손녀랑 {shop} 앞에서 만나기로 했는데, 여기가 다 똑같이 생겨서...\"", "\"I'm meeting my granddaughter at {shop}, but everything down here looks the same...\""], ["\"아이고, 우리 손녀 저기 있네! 이거 하나 받아요.\"", "\"Oh, there's my granddaughter! Here, take this.\""]],
+    ["👵", ["장바구니 든 할머니", "A grandma with a shopping cart"], ["\"손주랑 {shop} 앞에서 만나기로 했는데, 여기가 다 똑같이 생겨서...\"", "\"I'm meeting my grandkid at {shop}, but everything down here looks the same...\""], ["\"아이고, 우리 손주 저기 있네! 이거 하나 받아요.\"", "\"Oh, there's my grandkid! Here, take this.\""]],
     ["🧳", ["캐리어 끄는 여행자", "A traveler with a suitcase"], ["\"기차 시간 전에 {shop} 들렀다 가려고요. 출구를 못 찾겠어요.\"", "\"I want to stop by {shop} before my train. I can't find the exit.\""], ["\"덕분에 기차 안 놓치겠어요! 이거 대전 기념으로 드릴게요.\"", "\"Now I won't miss my train! Take this, a little Daejeon souvenir.\""]],
     ["🧒", ["엄마를 잃은 아이", "A kid who lost their mom"], ["\"엄마가... {shop} 앞에서 기다리랬는데...\"", "\"Mom said... to wait in front of {shop}...\""], ["\"엄마!\" 아이 엄마가 몇 번이고 고개를 숙인다. 아이가 사탕을 쥐여 준다.", "\"Mom!\" The mother bows again and again. The kid presses a candy into your hand."]],
     ["🧑‍💼", ["면접 가는 사람", "Someone heading to an interview"], ["\"면접 장소가 {shop} 쪽 출구로 나가면 바로래요. 10분 남았어요!\"", "\"The interview is right outside the exit by {shop}. I have ten minutes!\""], ["\"늦지 않았어요! 붙으면 꼭 한턱낼게요. 일단 이거라도.\"", "\"Made it! If I pass, I owe you a meal. Take this for now.\""]]

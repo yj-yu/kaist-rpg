@@ -18,12 +18,12 @@
   const KIND = { chuseok: ["추석", "Chuseok"], seollal: ["설", "Lunar New Year"] };
   const RIDE = [
     [["창가에 기대 잔다", "Lean on the window and sleep"], ["눈 떠 보니 휴게소. 호두과자 냄새가 난다.", "You wake up at a rest stop. The air smells of walnut cakes."]],
-    [["옆자리 할머니와 이야기한다", "Chat with the grandmother next to you"], ["할머니가 귤을 세 개나 쥐여 주셨다. 손주도 대학생이란다.", "She presses three tangerines into your hands. Her grandkid's in college too."]],
+    [["옆자리 할머니와 이야기한다", "Chat with the grandmother next to you"], ["할머니가 귤을 세 개나 쥐여 주셨다. 손주도 대학생이란다.", "Grandma presses three tangerines into your hands. Grandma's grandkid is in college too."]],
     [["밀린 강의를 본다", "Catch up on lecture videos"], ["두 강의를 봤다. 고속도로 위가 의외로 집중이 잘 된다.", "Two lectures done. The highway is oddly good for focus."]]
   ];
   const ASK = [
     [["엄마: \"얼굴이 반쪽이 됐네. 밥은 먹고 다니니?\"", "Mom: \"Your face got thin. Are you eating?\""],
-      [[["학식 잘 먹어요", "I eat at the cafeteria"], ["\"그래도 집밥이 낫지.\" 밥 한 공기가 더 올라온다.", "\"Home cooking's still better.\" Another bowl of rice appears."]], [["야식도 먹어요", "Late-night snacks too"], ["\"그건 줄여.\" 웃으면서 반찬을 더 놓아 주신다.", "\"Cut back on those.\" She laughs and adds more side dishes."]]]],
+      [[["학식 잘 먹어요", "I eat at the cafeteria"], ["\"그래도 집밥이 낫지.\" 밥 한 공기가 더 올라온다.", "\"Home cooking's still better.\" Another bowl of rice appears."]], [["야식도 먹어요", "Late-night snacks too"], ["\"그건 줄여.\" 웃으면서 반찬을 더 놓아 주신다.", "\"Cut back on those.\" Grandma laughs and adds more side dishes."]]]],
     [["아빠: \"친구는 좀 사귀었고?\"", "Dad: \"Made any friends?\""], null],
     [["엄마: \"학교는 재미있어?\"", "Mom: \"Is school fun?\""],
       [[["힘든데 재밌어요", "Hard, but fun"], ["\"그럼 됐다.\" 아빠가 고개를 끄덕인다.", "\"Then that's enough.\" Dad nods."]], [["솔직히 좀 지쳤어요", "Honestly, I'm a bit tired"], ["엄마가 등을 쓸어 준다. \"쉬어 가도 돼.\"", "Mom rubs your back. \"It's okay to slow down.\""]]]]

@@ -15,13 +15,13 @@
     ["🚌", ["언덕길에서 버스 바퀴가 헛돈다. 기사님이 \"죄송합니다, 잠깐만요\" 하신다. 뒷자리 승객들이 일어선다.", "The bus wheels spin on an uphill. The driver says, \"Sorry, just a moment.\" The men in the back stand up."],
       [[["같이 내려서 밀기", "Get off and help push"], ["\"하나, 둘, 셋!\" 버스가 움찔 움직이자 다 같이 환호했다. 손은 꽁꽁 얼었다.", "\"One, two, three!\" The bus lurches forward and everyone cheers. Your hands are frozen."], { energy: -10, social: 12, fun: 6 }],
        [["내려서 지하철역까지 걷기", "Get off and walk to the subway"], ["뽀드득 뽀드득. 지하철역까지 눈길 산책이 됐다.", "Crunch, crunch. The walk to the station turns into a snowy stroll."], { energy: -5, fun: 6 }]]],
-    ["🧓", ["정류장에서 버스에 오르던 어르신이 얼어붙은 계단에서 휘청한다.", "An elderly man boarding at the stop wobbles on the icy step."],
-      [[["팔을 잡아 부축하기", "Take his arm and help him up"], ["\"고마워, 학생. 오늘 같은 날은 무릎이 말을 안 들어.\"", "\"Thank you, student. My knees don't listen on days like this.\""], { social: 10 }],
-       [["기사님께 차를 낮춰 달라고 하기", "Ask the driver to lower the bus"], ["치익, 버스가 몸을 낮췄다. 어르신이 천천히 올라 자리에 앉았다.", "Hiss. The bus kneels down. The man climbs in slowly and sits."], { social: 6, fun: 2 }]]],
+    ["🧓", ["정류장에서 버스에 오르던 어르신이 얼어붙은 계단에서 휘청한다.", "An elder boarding at the stop wobbles on the icy step."],
+      [[["팔을 잡아 부축하기", "Take their arm and help them up"], ["\"고마워, 학생. 오늘 같은 날은 무릎이 말을 안 들어.\"", "\"Thank you, student. My knees don't listen on days like this.\""], { social: 10 }],
+       [["기사님께 차를 낮춰 달라고 하기", "Ask the driver to lower the bus"], ["치익, 버스가 몸을 낮췄다. 어르신이 천천히 올라 자리에 앉았다.", "Hiss. The bus kneels down. The elder climbs in slowly and sits."], { social: 6, fun: 2 }]]],
     ["🧤", ["정류장 눈 더미 위에 작은 털장갑 한 짝이 떨어져 있다. 막 떠난 버스 창에 아이가 손을 흔든다.", "A small knit mitten lies on a snowbank at the stop. A kid waves from the window of the bus that just left."],
       [[["주워서 기사님께 맡기기", "Pick it up and leave it with the driver"], ["\"종점에서 전해 줄게요.\" 기사님이 계기판 위에 올려 두었다.", "\"I'll pass it along at the terminus.\" The driver sets it on the dashboard."], { social: 8 }],
        [["정류장 표지판에 걸어 두기", "Hang it on the stop sign"], ["눈사람 모자처럼 걸어 두었다. 돌아오는 길에 찾겠지.", "You hang it like a snowman's hat. They'll find it on the way back."], { fun: 6 }]]],
-    ["🍠", ["제설차가 지나갈 때까지 버스가 멈췄다. 앞자리 승객이 봉지에서 군고구마를 꺼낸다.", "The bus waits for a snowplow to pass. The woman in front pulls roasted sweet potatoes from a bag."],
+    ["🍠", ["제설차가 지나갈 때까지 버스가 멈췄다. 앞자리 승객이 봉지에서 군고구마를 꺼낸다.", "The bus waits for a snowplow to pass. The passenger in front pulls roasted sweet potatoes from a bag."],
       [[["\"저도 귤 있어요\" 나눠 먹기", "\"I've got tangerines\" and share"], ["버스 안이 작은 간식 시장이 됐다. 기사님도 귤 하나를 받았다.", "The bus becomes a little snack market. Even the driver gets a tangerine."], { social: 10, energy: 6 }],
        [["창밖 눈 구경하며 기다리기", "Watch the snow and wait"], ["노란 제설차 불빛이 눈발 사이로 천천히 지나간다.", "The snowplow's yellow lights crawl past through the flurries."], { fun: 8 }]]]
   ];
