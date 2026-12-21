@@ -34,7 +34,7 @@
     function start() {
       if (S.year === cal().year || S.stage !== "none" && S.stage !== "done") return null;
       S.year = cal().year; S.stage = "plan"; S.gift = null; S.split = null; S.letter = false; S.late = false; S.cost = 0; save();
-      K.toast?.(L("💬 지우: \"엄마 생일 17일이야! 선물 같이 하자. 엄마 요즘 어깨 아프다던데… 뭐 할지 정해 줘.\"", "💬 Jiwoo: \"Mom's birthday is the 17th! Let's get her something together. She says her shoulders hurt lately… you decide.\""), true);
+      K.toast?.(L("💬 지우: \"엄마 생일 17일이야! 선물 같이 하자. 엄마 요즘 어깨 아프다던데… 뭐 할지 정해 줘.\"", "💬 Jiwoo: \"Mom's birthday is the 17th! Let's get Mom something together. Mom says their shoulders hurt lately… you decide.\""), true);
       K.refreshGoals?.(); return true;
     }
     function pick(id) { if (S.stage !== "plan" || !gift(id)) return null; S.gift = id; save(); return id; }
@@ -87,13 +87,13 @@
       if (S.stage === "sent" && !msg && (ANY || md() >= BDAY)) {
         const r = call(), g = gift(r.gift);
         parts.push(el("p", "say", L("엄마: ", "Mom: ") + P(g[5])));
-        if (r.letter && r.gift !== "letter") parts.push(el("p", "say", L("\"편지도 같이 넣었더라. 글씨는 여전히 엉망이네.\" 엄마가 웃는다.", "\"You put a letter in too. Your handwriting's still a mess.\" She laughs.")));
+        if (r.letter && r.gift !== "letter") parts.push(el("p", "say", L("\"편지도 같이 넣었더라. 글씨는 여전히 엉망이네.\" 엄마가 웃는다.", "\"You put a letter in too. Your handwriting's still a mess.\" Mom laughs.")));
         if (r.late) parts.push(el("p", "say", L("\"하루 늦게 왔지만 괜찮아. 생일이 이틀이 된 셈이지.\"", "\"It came a day late, but that's fine. Two birthdays.\"")));
         if (r.split === "sib") parts.push(el("p", "say", L("\"지우가 용돈 털었다고 엄청 생색내더라.\"", "\"Jiwoo keeps bragging about emptying their allowance.\"")));
         return frame(parts);
       }
       if (S.stage === "plan") {
-        parts.push(el("p", null, L("지우: \"선물 뭐 할까? 엄마 어깨 아프다던데.\"", "Jiwoo: \"What should we get? Mom says her shoulders hurt.\"")));
+        parts.push(el("p", null, L("지우: \"선물 뭐 할까? 엄마 어깨 아프다던데.\"", "Jiwoo: \"What should we get? Mom says their shoulders hurt.\"")));
         for (const g of GIFTS) opt(parts, `${g[1]} ${P(g[2])} (${won(g[3])})`, "gift", g[0], S.gift === g[0], () => { pick(g[0]); open(); });
         parts.push(el("p", null, L("돈은 어떻게 나눌까?", "How do we split it?")));
         for (const k in SPLITS) opt(parts, P(SPLITS[k][1]), "split", k, S.split === k, () => { split(k); open(); });
@@ -101,7 +101,7 @@
         if (S.gift && S.split) parts.push(el("p", null, L(`내 몫 ${won(mine())}. 우체국 창에서 부쳐요.`, `Your share: ${won(mine())}. Send it from the post office.`)));
         return frame(parts);
       }
-      if (!msg) parts.push(el("p", null, S.stage === "sent" ? L("선물을 부쳤어요. 생일 저녁을 기다려요.", "Gift sent. Wait for her birthday evening.") : L("엄마 생일은 4월 17일. 일주일 전쯤 지우가 연락해요.", "Mom's birthday is April 17. Jiwoo will text about a week before.")));
+      if (!msg) parts.push(el("p", null, S.stage === "sent" ? L("선물을 부쳤어요. 생일 저녁을 기다려요.", "Gift sent. Wait for Mom's birthday evening.") : L("엄마 생일은 4월 17일. 일주일 전쯤 지우가 연락해요.", "Mom's birthday is April 17. Jiwoo will text about a week before.")));
       frame(parts);
     }
     K.on("shopVisit", e => { if (e?.kind === "post_office") setTimeout(() => row(6), 60); });
@@ -110,7 +110,7 @@
       dl.querySelector("#momgift-row")?.remove();
       if (S.stage !== "plan" || !S.gift || !S.split) return;
       const box = el("div", "fact"); box.id = "momgift-row";
-      const b = btn(L(`🎂 엄마 생일 선물 부치기 (${won(mine())})`, `🎂 Send Mom's birthday gift (${won(mine())})`), () => { const r = send(); dl.close(); open(r?.broke ? L("돈이 모자라 못 부쳤다.", "Not enough money to send it.") : r?.late ? L("부쳤다. 생일보다 하루쯤 늦게 닿겠다.", "Sent. It'll arrive about a day late.") : L("부쳤다. 생일 전에 닿는다.", "Sent. It'll arrive before her birthday.")); });
+      const b = btn(L(`🎂 엄마 생일 선물 부치기 (${won(mine())})`, `🎂 Send Mom's birthday gift (${won(mine())})`), () => { const r = send(); dl.close(); open(r?.broke ? L("돈이 모자라 못 부쳤다.", "Not enough money to send it.") : r?.late ? L("부쳤다. 생일보다 하루쯤 늦게 닿겠다.", "Sent. It'll arrive about a day late.") : L("부쳤다. 생일 전에 닿는다.", "Sent. It'll arrive before the birthday.")); });
       b.style.color = ""; box.append(b);
       const r = dl.querySelector(".row"); if (r) r.before(box); else dl.append(box);
     }

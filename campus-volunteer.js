@@ -28,7 +28,7 @@
        [["입양 홍보 사진을 찍는 날이다. 다들 카메라를 보지 않는다.", "It's adoption photo day. Nobody will look at the camera."],
         [[["간식 소리로 시선을 끈다", "Rustle a treat bag"], "cha", 2], [["역광을 피해 자리를 옮겨 찍는다", "Move out of the backlight and shoot"], "art", 3], [["소개 글을 짧고 다정하게 쓴다", "Write a short, warm profile"], "art", 2]]]]],
     ["phone", "wolpyeong-galma", "📱", ["어르신 스마트폰 교실", "Seniors' Smartphone Class"], ["박 복지사님", "Social Worker Park"],
-      [[["오늘 주제는 영상 통화. 할아버지 한 분이 화면을 거꾸로 들고 계신다.", "Today's topic is video calls. One grandfather is holding his phone upside down."],
+      [[["오늘 주제는 영상 통화. 할아버지 한 분이 화면을 거꾸로 들고 계신다.", "Today's topic is video calls. One grandpa is holding the phone upside down."],
         [[["천천히 한 단계씩 같이 눌러 본다", "Press through it together, one step at a time"], "cha", 3], [["큰 글씨 순서표를 그려 드린다", "Draw a big-print step card"], "art", 2], [["글자 크기 설정부터 바꿔 드린다", "Start by enlarging the font"], "int", 3]]],
        [["손주에게 첫 영상 통화가 연결됐다. 교실이 박수로 가득하다.", "The first video call to a grandchild connects. The room applauds."],
         [[["사진 보내는 법까지 알려 드린다", "Show how to send photos too"], "int", 2], [["사기 문자 구별법을 짧게 덧붙인다", "Add a quick tip on spotting scam texts"], "int", 3], [["단체 사진을 찍어 드린다", "Take a group photo"], "art", 2]]]]],
@@ -56,7 +56,7 @@
       [[["홀로 사시는 어르신들 장보기 목록 일곱 장. 시장은 넓다.", "Seven shopping lists for seniors living alone. The market is huge."],
         [[["가게 순서대로 지도를 그린다", "Map the shops in order"], "int", 3], [["무거운 쌀부터 들고 다닌다", "Carry the heavy rice first"], "str", 3], [["상인분들께 덤을 부탁해 본다", "Ask the vendors for a little extra"], "cha", 3]]],
        [["배달을 마치자 한 할머니가 집에 들어와 차 한 잔 하라신다.", "After delivery, a grandmother invites you in for tea."],
-        [[["옛날 시장 이야기를 듣는다", "Listen to stories of the old market"], "cha", 3], [["고장 난 형광등을 갈아 드린다", "Change her broken light bulb"], "str", 2], [["달력에 다음 장보기 날을 적어 드린다", "Mark the next shopping day on her calendar"], "art", 2]]]]]
+        [[["옛날 시장 이야기를 듣는다", "Listen to stories of the old market"], "cha", 3], [["고장 난 형광등을 갈아 드린다", "Change the broken light bulb"], "str", 2], [["달력에 다음 장보기 날을 적어 드린다", "Mark the next shopping day on the calendar"], "art", 2]]]]]
   ];
   const GREET = [
     ["처음 왔어요? 장갑부터 끼고 시작해요.", "First time? Gloves on, let's start."],

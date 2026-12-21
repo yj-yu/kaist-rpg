@@ -33,7 +33,7 @@
     ["정", ["한국 친구가 '정 들었다'고 했어. 무슨 병이야?", "A Korean friend said they 'caught jeong'. Is that an illness?"],
       [[["오래 함께하며 쌓인 따뜻한 마음", "The warm attachment that grows over time together"], 1], [["감기의 다른 말", "Another word for a cold"], 0], [["정리 정돈 습관", "A habit of tidying"], 0]],
       ["...나도 여기 정 들었나 봐. 돌아갈 날이 다가오니까 이상해.", "...I think I've caught jeong here too. It's strange, with my return date coming."], ["ystävä", "친구", "friend"]],
-    ["아이고", ["할머니가 넘어질 뻔한 나를 보고 '아이고!' 하셨어. 화나신 거야?", "A grandma saw me nearly trip and said 'aigo!' Was she angry?"],
+    ["아이고", ["할머니가 넘어질 뻔한 나를 보고 '아이고!' 하셨어. 화나신 거야?", "A grandma saw me nearly trip and said 'aigo!' Were they angry?"],
       [[["놀람, 안쓰러움, 반가움까지 다 담는 소리", "A sound for surprise, sympathy, even delight"], 1], [["'조심해'를 줄인 욕", "A curse meaning 'watch it'"], 0], [["할머니만 쓰는 비밀 암호", "A secret grandma code"], 0]],
       ["좋다, 나도 이제 계단에서 '아이고' 해. 핀란드 가서도 할 거야.", "Love it. I say 'aigo' on stairs now. I'll keep it in Finland."], ["lumi", "눈(내리는)", "snow"]],
     ["또 봐", ["마지막으로 하나. 헤어질 때 '안녕' 말고 다른 말 있어?", "One last thing. Is there something besides 'annyeong' for goodbyes?"],
@@ -87,13 +87,13 @@
         parts.push(el("div", "say", elli(P(m[1]))), el("p", "sub", L(`"${m[0]}"은(는) 무슨 뜻일까?`, `What does "${m[0]}" mean?`)));
         const box = el("div", "opts");
         // 정답 자리가 늘 첫째가 아니도록 만남마다 돌려 보여 준다(data-opt는 원래 번호)
-        [0, 1, 2].map(k => (k + S.cur.i) % 3).forEach(i => { const o = m[2][i]; const b = btn(P(o[0]), () => { const r = answer(i); if (!r) return; frame([el("div", "say", (r.ok ? L("엘리가 고개를 끄덕이며 수첩에 적는다.", "Elli nods and writes it down.") : L("엘리가 갸웃하다가 옆자리 학생에게 물어보고 웃음을 터뜨린다.", "Elli tilts her head, asks the next table, and bursts out laughing.")) + "\n\n" + elli(P(r.m[3]))), el("p", null, L(`📖 새 낱말: ${r.m[4][0]} = ${r.m[4][1]}`, `📖 New word: ${r.m[4][0]} = ${r.m[4][2]}`)), el("p", "sub", L(`XP +${r.ok ? 40 : 25}`, `+${r.ok ? 40 : 25} XP`))]); }); b.dataset.opt = i; box.append(b); });
+        [0, 1, 2].map(k => (k + S.cur.i) % 3).forEach(i => { const o = m[2][i]; const b = btn(P(o[0]), () => { const r = answer(i); if (!r) return; frame([el("div", "say", (r.ok ? L("엘리가 고개를 끄덕이며 수첩에 적는다.", "Elli nods and writes it down.") : L("엘리가 갸웃하다가 옆자리 학생에게 물어보고 웃음을 터뜨린다.", "Elli tilts their head, asks the next table, and bursts out laughing.")) + "\n\n" + elli(P(r.m[3]))), el("p", null, L(`📖 새 낱말: ${r.m[4][0]} = ${r.m[4][1]}`, `📖 New word: ${r.m[4][0]} = ${r.m[4][2]}`)), el("p", "sub", L(`XP +${r.ok ? 40 : 25}`, `+${r.ok ? 40 : 25} XP`))]); }); b.dataset.opt = i; box.append(b); });
         parts.push(box); return frame(parts);
       }
-      if (S.done) { parts.push(el("p", null, L("엘리는 핀란드로 돌아갔어요. 가끔 눈 사진을 보내와요.", "Elli went back to Finland. She sends snow photos sometimes."))); return frame(parts); }
+      if (S.done) { parts.push(el("p", null, L("엘리는 핀란드로 돌아갔어요. 가끔 눈 사진을 보내와요.", "Elli went back to Finland. Elli sends snow photos sometimes."))); return frame(parts); }
       if (S.n >= MEETS.length) {
         if (byeOpen() && nearStation()) { bye(); return frame([el("div", "big", "🚆"), el("div", "say", elli(L("정 들어서 큰일이야. 나중에 헬싱키 오면 사우나 같이 가. Nähdään!", "I caught too much jeong. Come to Helsinki and we'll hit the sauna. Nähdään!"))), el("p", "sub", L(`XP +${150 + S.close * 5}`, `+${150 + S.close * 5} XP`))]); }
-        parts.push(el("p", null, L(`엘리가 귀국해요. ${Math.max(0, S.byeBy - day())}일 안에 대전역으로 배웅 가요.`, `Elli is flying home. See her off at Daejeon Station within ${Math.max(0, S.byeBy - day())} days.`)));
+        parts.push(el("p", null, L(`엘리가 귀국해요. ${Math.max(0, S.byeBy - day())}일 안에 대전역으로 배웅 가요.`, `Elli is flying home. See Elli off at Daejeon Station within ${Math.max(0, S.byeBy - day())} days.`)));
         const r = el("div", "row"); r.append(btn(L("🚌 버스, 지하철", "🚌 Bus, subway"), () => { dialog.close(); K.transit?.open?.(); })); parts.push(r); return frame(parts);
       }
       if (!canMeet()) { parts.push(el("p", null, L("엘리와는 이틀에 한 번, 저녁 5시~9시에 학생식당(N11)에서 만나요.", "You meet Elli every other day, 5 to 9 p.m., at the cafeteria (N11)."))); return frame(parts); }

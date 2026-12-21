@@ -22,10 +22,10 @@
   const ALL = []; for (let n = 0; n < 10000; n++) { const s = String(n).padStart(4, "0"); if (valid(s)) ALL.push(s); }
   const left = hist => ALL.filter(c => fits(hist, c));
   const STORIES = [
-    ["금고 안엔 1974년 가게 문 열던 날 사진이 있었다. \"저 앞치마 입은 게 우리 영감이야.\"", "Inside was a photo from opening day in 1974. \"That one in the apron is my late husband.\""],
+    ["금고 안엔 1974년 가게 문 열던 날 사진이 있었다. \"저 앞치마 입은 게 우리 할아버지야.\"", "Inside was a photo from opening day in 1974. \"That one in the apron is my late partner.\""],
     ["금고 안엔 손글씨 외상 장부가 있었다. \"다 갚은 사람들이야. 하나도 안 떼였어.\"", "Inside was a handwritten credit ledger. \"All paid back. Not one skipped out.\""],
-    ["금고 안엔 아들 대학 합격 통지서가 있었다. \"대전역 앞에서 이거 들고 울었지.\"", "Inside was her son's university acceptance letter. \"I cried holding this in front of Daejeon Station.\""],
-    ["금고 안엔 가게 열고 처음 들여놓은 못 한 상자가 그대로 있었다. \"첫 손님한테 받은 돈으로 산 거야.\"", "Inside was the very first box of nails she ever stocked, untouched. \"Bought with my first customer's money.\""]
+    ["금고 안엔 우리 애 대학 합격 통지서가 있었다. \"대전역 앞에서 이거 들고 울었지.\"", "Inside was Grandma's kid's university acceptance letter. \"I cried holding this in front of Daejeon Station.\""],
+    ["금고 안엔 가게 열고 처음 들여놓은 못 한 상자가 그대로 있었다. \"첫 손님한테 받은 돈으로 산 거야.\"", "Inside was the very first box of nails Grandma ever stocked, untouched. \"Bought with my first customer's money.\""]
   ];
   function make(seed) { let v = mix("os" + seed); const R = m => { v = Math.imul(v ^ (v >>> 15), 2246822507) >>> 0; v = (v ^ (v >>> 13)) >>> 0; return v % m; }; return { code: ALL[R(ALL.length)], story: R(STORIES.length) }; }
   let S = { week: null, n: 0, stars: 0, opened: 0, earned: 0, cur: null, last: null };
@@ -98,11 +98,11 @@
         return frame(parts);
       }
       parts.push(el("p", "sub", L(`${S.n}주, 연 금고 ${S.opened}, 별 ${S.stars}개`, `${S.n} weeks, ${S.opened} opened, ${S.stars} stars`)));
-      if (!isDay()) { parts.push(el("p", null, L("토요일 10~14시, 중앙시장 철물점 할머니가 옛 금고 번호를 같이 찾아 줄 사람을 기다려요.", "Saturdays 10:00-14:00, the grandma at the market hardware store needs help finding her old safe's code."))); return frame(parts); }
+      if (!isDay()) { parts.push(el("p", null, L("토요일 10~14시, 중앙시장 철물점 할머니가 옛 금고 번호를 같이 찾아 줄 사람을 기다려요.", "Saturdays 10:00-14:00, the grandma at the market hardware store needs help finding the old safe's code."))); return frame(parts); }
       if (S.week === wk()) { parts.push(el("p", null, L("이번 주 금고는 끝났어요. 할머니가 다음 주엔 다른 금고가 있대요.", "This week's safe is done. Grandma says there's another one next week."))); return frame(parts); }
       if (!isTime()) { parts.push(el("p", null, L("철물점은 10~14시에 한가해요.", "The store is quiet 10:00-14:00."))); return frame(parts); }
       if (!near()) { parts.push(el("p", null, L("대전역 중앙시장으로 가야 해요. 지하철이나 버스를 타 보세요.", "Head to the Daejeon Station market. Try the subway or bus."))); return frame(parts); }
-      parts.push(el("p", null, L("할머니: \"영감이 번호를 바꿔 놓고 먼저 갔어. 숫자 넷인데 겹치는 건 없었던 것 같아. 귀를 대 봐, 맞으면 소리가 나.\"", "Grandma: \"My husband changed the code before he passed. Four digits, none repeated, I think. Put your ear to it. It clicks when you're close.\"")));
+      parts.push(el("p", null, L("할머니: \"할아버지가 번호를 바꿔 놓고 먼저 갔어. 숫자 넷인데 겹치는 건 없었던 것 같아. 귀를 대 봐, 맞으면 소리가 나.\"", "Grandma: \"My partner changed the code before passing away. Four digits, none repeated, I think. Put your ear to it. It clicks when you're close.\"")));
       const fs = friends();
       if (fs.length) { const r = el("div", "row"); fs.slice(0, 6).forEach(id => { const b = btn((mate === id ? "✅ " : "") + nm(id), () => { mate = mate === id ? null : id; open(); }); b.dataset.mate = id; r.append(b); }); parts.push(r); }
       const go = btn(L("🔒 금고 앞에 앉기", "🔒 Sit by the safe"), () => { if (start(mate)) { mate = null; typed = ""; } open(); }); go.dataset.go = "start"; parts.push(go);

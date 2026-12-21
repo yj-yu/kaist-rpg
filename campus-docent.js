@@ -25,8 +25,8 @@
   ];
   // 관람객 질문: [누가, 질문, 대답(0이 좋은 대답)]
   const QA = [
-    [["👧 어린이", "👧 A child"], ["\"왜 강이 파랗지 않아요?\"", "\"Why isn't the river blue?\""], [["\"아침 안개 낀 강을 자세히 보면 정말 초록빛, 잿빛이래. 작가는 본 대로 그렸대.\"", "\"If you look closely at a misty morning river, it really is green and gray. The artist painted what he saw.\""], ["\"작가가 파란 물감이 없었나 봐.\"", "\"Maybe the artist ran out of blue.\""], ["\"그건 어려운 질문이야.\"", "\"That's a hard question.\""]]],
-    [["🧓 어르신", "🧓 An elderly visitor"], ["\"그 작가 오 씨, 우리 동네 살던 사람 같은데 아직 살아 계신가?\"", "\"That artist Oh, I think he lived in my neighborhood. Is he still alive?\""], [["\"그건 제가 확실히 몰라요. 해설사 선생님께 여쭤 보고 알려 드릴게요.\"", "\"I'm honestly not sure. I'll ask the head guide and let you know.\""], ["\"네, 정정하세요!\" (모르면서)", "\"Yes, he's doing great!\" (without knowing)"], ["\"그런 건 안 중요해요.\"", "\"That's not important.\""]]],
+    [["👧 어린이", "👧 A child"], ["\"왜 강이 파랗지 않아요?\"", "\"Why isn't the river blue?\""], [["\"아침 안개 낀 강을 자세히 보면 정말 초록빛, 잿빛이래. 작가는 본 대로 그렸대.\"", "\"If you look closely at a misty morning river, it really is green and gray. The artist painted what they saw.\""], ["\"작가가 파란 물감이 없었나 봐.\"", "\"Maybe the artist ran out of blue.\""], ["\"그건 어려운 질문이야.\"", "\"That's a hard question.\""]]],
+    [["🧓 어르신", "🧓 An elderly visitor"], ["\"그 작가 오 씨, 우리 동네 살던 사람 같은데 아직 살아 계신가?\"", "\"That artist Oh, I think they lived in my neighborhood. Are they still alive?\""], [["\"그건 제가 확실히 몰라요. 해설사 선생님께 여쭤 보고 알려 드릴게요.\"", "\"I'm honestly not sure. I'll ask the head guide and let you know.\""], ["\"네, 정정하세요!\" (모르면서)", "\"Yes, doing great!\" (without knowing)"], ["\"그런 건 안 중요해요.\"", "\"That's not important.\""]]],
     [["🧑‍💻 직장인", "🧑‍💻 An office worker"], ["\"별 그림이요, 이거 진짜 연구소 수랑 같아요?\"", "\"The star painting, does it really match the number of institutes?\""], [["\"작가가 그렇게 말했대요. 같이 세어 볼까요?\"", "\"That's what the artist said. Want to count them together?\""], ["\"그냥 아무렇게나 찍은 점이에요.\"", "\"They're just random dots.\""], ["\"과학적으로 증명됐어요.\"", "\"It's been scientifically proven.\""]]]
   ];
   let S = { ch: 0, read: 0, qi: 0, ok: 0, failDay: -1, tourDay: -1, ids: [], done: 0 };
