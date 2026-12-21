@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["addressline", "u", ["보내는 사람 칸", "The Sender's Box"], ["삼 년째 대전역에서 잠드는 정균이 주민 등록과 방을 되찾고 동생에게 답장을 보내도록 함께하기", "Help Jeonggyun, who has slept at Daejeon Station for three years, regain registration and a room, and write back to a sibling"], "addressLineDone", 1],
     ["uglytomato", "u", ["맛은 똑같아요", "Same Taste"], ["회사를 그만두고 노은에서 첫 해 토마토 농사를 지은 새길이 갈라진 토마토로 이웃과 길을 내도록 함께하기", "Help Saegil, who quit a company job for a first year of tomato farming in Noeun, find a way to neighbors through cracked tomatoes"], "uglyTomatoDone", 1],
     ["emptyleash", "u", ["세 번째 벤치", "The Third Bench"], ["열여섯 해를 같이 산 개를 보낸 매화 할머니가 이웃과 손주와 함께 슬픔을 제대로 지나가도록 함께하기", "Help Grandma Maehwa, who lost a dog of sixteen years, move through grief properly with neighbors and a grandchild"], "emptyLeashDone", 1],
     ["afterbell", "u", ["하루가 빨리 가는 일", "Work That Makes the Day Go Fast"], ["수능을 망친 열아홉 단해가 재수와 진학 사이에서 부모 대신 자기 이유로 길을 고르도록 함께하기", "Help nineteen-year-old Danhae, after a bad college entrance exam, choose between a retake year and enrolling for a reason of their own rather than their parents'"], "afterBellDone", 1],
@@ -1048,6 +1049,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("addressLine", e => { if (e?.done) bump("addressLineDone"); });
     K.on("uglyTomato", e => { if (e?.done) bump("uglyTomatoDone"); });
     K.on("emptyLeash", e => { if (e?.done) bump("emptyLeashDone"); });
     K.on("afterBell", e => { if (e?.done) bump("afterBellDone"); });
