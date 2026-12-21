@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["twoname", "u", ["두 이름으로", "By Two Names"], ["노르웨이로 입양된 잉에가 유성에서 한국 이름 봉희를 처음 소리 내 읽고, 서두르지 않고 기다리는 길을 찾도록 함께하기", "Help Inge, adopted to Norway, read their Korean name Bonghui aloud for the first time in Yuseong and find a way to wait without forcing it"], "twoNameDone", 1],
     ["latewalk", "u", ["같이 걷는 사이", "Walking Partners"], ["배우자를 먼저 보낸 관평 영춘 할아버지와 계순 할머니가 수군거림과 걱정을 지나 같이 걷는 사이가 되도록 함께하기", "Help Grandpa Yeongchun and Grandma Gyesun, both widowed, become walking partners past the gossip and their kids' worries"], "lateWalkDone", 1],
     ["onething", "u", ["한 장에 한 일", "One Task per Card"], ["경계선 지능 청년 나봄이 가양동 마트 첫 직장에서 사기와 농담과 계산대를 넘어 자리 잡도록 함께하기", "Help Nabom, a young adult with borderline intellectual functioning, settle into a first job at a Gayang mart past scams, jokes and the register"], "oneThingDone", 1],
     ["twobrush", "u", ["버스가 복도", "The Bus Is My Hallway"], ["엄마 집과 아빠 집을 버스로 오가는 갈마 아이 새온이 두 집 모두를 내 집으로 만들도록 함께하기", "Help Saeon, a Galma kid who rides the bus between Mom's and Dad's, make both places home"], "twoBrushDone", 1],
@@ -1004,6 +1005,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("twoName", e => { if (e?.done) bump("twoNameDone"); });
     K.on("lateWalk", e => { if (e?.done) bump("lateWalkDone"); });
     K.on("oneThing", e => { if (e?.done) bump("oneThingDone"); });
     K.on("twoBrush", e => { if (e?.done) bump("twoBrushDone"); });

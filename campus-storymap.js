@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["twoname", "🔖", ["두 이름의 봄", "A Spring of Two Names"], "yuseong-center", null, () => (K.twoName?.state?.step || 0) > 0, () => K.twoName?.open?.()],
       ["latewalk", "💞", ["둘레길 두 바퀴", "Two Laps of the Trail"], "gwanpyeong-jeonmin", null, () => (K.lateWalk?.state?.step || 0) > 0, () => K.lateWalk?.open?.()],
       ["onething", "1️⃣", ["하나씩 말해 주세요", "One Thing at a Time"], "yongjeon-gayang", null, () => (K.oneThing?.state?.step || 0) > 0, () => K.oneThing?.open?.()],
       ["twobrush", "🪥", ["두 개의 칫솔", "Two Toothbrushes"], "wolpyeong-galma", null, () => (K.twoBrush?.state?.step || 0) > 0, () => K.twoBrush?.open?.()],
