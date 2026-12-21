@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["pipettehand", "u", ["다시 켠 후드", "The Hood Back On"], ["실험실 화재로 화상을 입은 신성동 연구원 류하가 재활을 거쳐 실험대로 돌아가도록 함께하기", "Help Ryuha, a Sinseong researcher burned in a lab fire, work through rehab and back to the lab bench"], "pipetteHandDone", 1],
     ["fifteengram", "u", ["주머니 속 주스", "Juice in the Pocket"], ["관저동 1형 당뇨 아이 찬솔이 숨지 않고 계산하고, 수련회에 가도록 함께하기", "Help Chansol, a Gwanjeo kid with type 1 diabetes, stop hiding, do the math and make it to school camp"], "fifteenGramDone", 1],
     ["buzzvoice", "u", ["한 숨에 세 켤레", "Three Pairs in One Breath"], ["후두를 떼어 낸 은행동 양말 가게 동팔 할아버지가 전기 후두로 다시 골목에서 외치도록 함께하기", "Help Grandpa Dongpal, an Eunhaeng-dong sock seller who lost their voice box, call out in the alley again with an electrolarynx"], "buzzVoiceDone", 1],
     ["acornword", "u", ["도토리 한 알", "One Acorn"], ["송촌 공부방의 선택적 함구증 아이 보늬가 말할 자리를 한 걸음씩 넓히도록 함께하기", "Help Bonui, a Songchon kid with selective mutism, widen the places they can speak, one step at a time"], "acornWordDone", 1],
@@ -996,6 +997,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("pipetteHand", e => { if (e?.done) bump("pipetteHandDone"); });
     K.on("fifteenGram", e => { if (e?.done) bump("fifteenGramDone"); });
     K.on("buzzVoice", e => { if (e?.done) bump("buzzVoiceDone"); });
     K.on("acornWord", e => { if (e?.done) bump("acornWordDone"); });

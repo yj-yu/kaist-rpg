@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["pipettehand", "🩹", ["피펫 잡는 손", "Hands on the Pipette"], "doryong-sinseong", null, () => (K.pipetteHand?.state?.step || 0) > 0, () => K.pipetteHand?.open?.()],
       ["fifteengram", "🍭", ["열다섯 그램", "Fifteen Grams"], "doan-gwanjeo", null, () => (K.fifteenGram?.state?.step || 0) > 0, () => K.fifteenGram?.open?.()],
       ["buzzvoice", "📯", ["세 켤레 오천 원", "Three Pairs for Five"], "daeheung-eunhaeng-seonhwa", null, () => (K.buzzVoice?.state?.step || 0) > 0, () => K.buzzVoice?.open?.()],
       ["acornword", "🌰", ["보늬의 도토리 병", "Bonui's Acorn Jar"], "daedeok-songchon", null, () => (K.acornWord?.state?.step || 0) > 0, () => K.acornWord?.open?.()],
