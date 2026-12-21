@@ -44,7 +44,7 @@
     const nightNow = () => ANY || (h() >= 19 && h() < 22);
     const nm = id => K.specials?.info?.(id)?.name || id, emo = id => K.specials?.info?.(id)?.emoji || "🙂";
     const friends = () => (K.specials?.list?.() || []).filter(s => s.met && !K.abroad?.away?.(s.id) && (K.bonds?.level?.(s.id) || 0) >= 1).map(s => s.id);
-    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.oldbook) K.bag.ITEMS.oldbook = { ic: "📖", n: ["헌책방 도장 찍힌 책", "Book with the shop's stamp"], price: 0, buff: 15, d: ["윤 사장님이 준 책. 읽으면 15분 동안 XP +10%", "A gift from Mr. Yoon. Read it for +10% XP for 15 min"] }; };
+    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.oldbook) K.bag.ITEMS.oldbook = { ic: "📖", n: ["헌책방 도장 찍힌 책", "Book with the shop's stamp"], price: 0, buff: 15, d: ["윤 사장님이 준 책. 읽으면 15분 동안 XP +10%", "A gift from Owner Yoon. Read it for +10% XP for 15 min"] }; };
     setTimeout(reg, 0);
     const step = (ch, ok, xp) => { S.ch = ch; save(); K.rpg?.addXP?.(xp, L("헌책방 이야기", "Bookshop story")); K.emit("bookshopStep", { ch, ok }); };
     // 1장
@@ -89,16 +89,16 @@
     function open(last) {
       const parts = [title()];
       if (S.done) {
-        parts.push(el("p", null, S.saved ? L("헌책방 문에 '1년 더 합니다' 종이가 붙어 있다. 윤 사장님이 계산대에서 손을 흔든다.", "A note on the door says 'One more year.' Mr. Yoon waves from the counter.") : L("골목 안 작은 책방에 새 간판이 걸렸다. 책장은 줄었지만 의자는 그대로다.", "A new sign hangs on the little shop down the alley. Fewer shelves, same chairs.")));
+        parts.push(el("p", null, S.saved ? L("헌책방 문에 '1년 더 합니다' 종이가 붙어 있다. 윤 사장님이 계산대에서 손을 흔든다.", "A note on the door says 'One more year.' Owner Yoon waves from the counter.") : L("골목 안 작은 책방에 새 간판이 걸렸다. 책장은 줄었지만 의자는 그대로다.", "A new sign hangs on the little shop down the alley. Fewer shelves, same chairs.")));
         return frame(parts);
       }
-      if (!near()) { parts.push(el("p", null, S.ch ? L(`${pname()} 동네 헌책방에서 윤 사장님이 기다려요.`, `Mr. Yoon is waiting at the bookshop in ${pname()}.`) : L(`${pname()} 동네 골목에 오래된 헌책방이 있대요. 버스나 도시철도로 가요.`, `There's an old used bookshop in an alley in ${pname()}. Take a bus or the metro.`))); return frame(parts); }
+      if (!near()) { parts.push(el("p", null, S.ch ? L(`${pname()} 동네 헌책방에서 윤 사장님이 기다려요.`, `Owner Yoon is waiting at the bookshop in ${pname()}.`) : L(`${pname()} 동네 골목에 오래된 헌책방이 있대요. 버스나 도시철도로 가요.`, `There's an old used bookshop in an alley in ${pname()}. Take a bus or the metro.`))); return frame(parts); }
       if (last) parts.push(say(last));
       if (S.ch === 0) {
         if (!openNow()) { parts.push(el("p", null, L("셔터가 내려가 있다. 아침 10시부터 밤 9시까지 연대요.", "The shutter's down. Open 10 a.m. to 9 p.m."))); return frame(parts); }
-        parts.push(say(L("윤 사장님: \"구경해요, 구경. 어차피 다음 달이면 다 정리해야 해서. 계약이 끝났거든. 서른 해 했으면 많이 했지.\"", "Mr. Yoon: \"Look around, go ahead. I have to clear it all out next month anyway. The lease is up. Thirty years is a good run.\"")));
+        parts.push(say(L("윤 사장님: \"구경해요, 구경. 어차피 다음 달이면 다 정리해야 해서. 계약이 끝났거든. 서른 해 했으면 많이 했지.\"", "Owner Yoon: \"Look around, go ahead. I have to clear it all out next month anyway. The lease is up. Thirty years is a good run.\"")));
         parts.push(el("p", null, L("계산대 옆에 '낭독의 밤' 이라고 적다 만 종이가 있다.", "By the register there's a half-written sign: 'Reading Night'.")));
-        const b = btn(L("🙋 낭독의 밤, 같이 해요", "🙋 Let's do the reading night together"), () => { if (next()) open(L("윤 사장님: \"정말? 그럼 먼저 이 산부터 치워야 해. 책장 정리 좀 도와줘.\"", "Mr. Yoon: \"Really? Then we need to clear this pile first. Help me shelve.\"")); }); b.id = "bookshop-yes"; parts.push(b);
+        const b = btn(L("🙋 낭독의 밤, 같이 해요", "🙋 Let's do the reading night together"), () => { if (next()) open(L("윤 사장님: \"정말? 그럼 먼저 이 산부터 치워야 해. 책장 정리 좀 도와줘.\"", "Owner Yoon: \"Really? Then we need to clear this pile first. Help me shelve.\"")); }); b.id = "bookshop-yes"; parts.push(b);
         return frame(parts);
       }
       if (S.ch === 1) {
@@ -107,17 +107,17 @@
         parts.push(el("p", "sub", L(`쌓인 책 ${S.placed.length + 1}/${BOOKS.length}. 맞게 꽂은 책 ${S.right}`, `Book ${S.placed.length + 1}/${BOOKS.length}. Shelved right: ${S.right}`)));
         const card = el("p", null, `📗 ${P(BOOKS[i][0])}`); card.style.cssText = "font-size:18px;font-weight:700"; card.id = "bookshop-book"; parts.push(card);
         const box = el("div"); box.style.cssText = "display:flex;flex-wrap:wrap;gap:4px";
-        for (const g of GK) { const b = btn(`${GENRES[g][0]} ${P(GENRES[g][1])}`, () => { const r = shelve(i, g); if (!r) return; open(r.ok ? L("윤 사장님: \"맞아, 거기.\"", "Mr. Yoon: \"Right, there.\"") : L(`윤 사장님: "그건 ${P(GENRES[BOOKS[i][1]][1])} 칸이야. 제목만 보면 헷갈리지."`, `Mr. Yoon: "That goes under ${P(GENRES[BOOKS[i][1]][1])}. Titles can fool you."`)); }); b.dataset.genre = g; box.append(b); }
+        for (const g of GK) { const b = btn(`${GENRES[g][0]} ${P(GENRES[g][1])}`, () => { const r = shelve(i, g); if (!r) return; open(r.ok ? L("윤 사장님: \"맞아, 거기.\"", "Owner Yoon: \"Right, there.\"") : L(`윤 사장님: "그건 ${P(GENRES[BOOKS[i][1]][1])} 칸이야. 제목만 보면 헷갈리지."`, `Owner Yoon: "That goes under ${P(GENRES[BOOKS[i][1]][1])}. Titles can fool you."`)); }); b.dataset.genre = g; box.append(b); }
         parts.push(box); return frame(parts);
       }
       if (S.ch === 2) {
-        parts.push(say(S.right >= 6 ? L("윤 사장님: \"책장이 이렇게 반듯한 건 처음 보네. 이제 사람만 오면 돼.\"", "Mr. Yoon: \"Never seen the shelves this neat. Now we just need people.\"") : L("윤 사장님: \"좀 섞였지만 뭐, 헌책방은 원래 보물찾기야. 이제 사람만 오면 돼.\"", "Mr. Yoon: \"A bit mixed up, but a used bookshop is a treasure hunt anyway. Now we just need people.\"")));
+        parts.push(say(S.right >= 6 ? L("윤 사장님: \"책장이 이렇게 반듯한 건 처음 보네. 이제 사람만 오면 돼.\"", "Owner Yoon: \"Never seen the shelves this neat. Now we just need people.\"") : L("윤 사장님: \"좀 섞였지만 뭐, 헌책방은 원래 보물찾기야. 이제 사람만 오면 돼.\"", "Owner Yoon: \"A bit mixed up, but a used bookshop is a treasure hunt anyway. Now we just need people.\"")));
         const fs = friends(), pick = new Set();
         if (!fs.length) parts.push(el("p", null, L("데려올 친구가 아직 없어요. 혼자 가도 괜찮아요.", "No friends to bring yet. You can still go alone.")));
         else parts.push(el("p", "sub", L("낭독의 밤에 올 친구를 셋까지 골라요. 다음 날 저녁 7시부터 열려요.", "Pick up to three friends for the reading night. It opens from 7 p.m. the next day.")));
         const box = el("div"); box.style.cssText = "display:flex;flex-wrap:wrap;gap:4px";
         for (const id of fs) { const b = btn(`${emo(id)} ${nm(id)}`, () => { if (pick.has(id)) pick.delete(id); else if (pick.size < 3) pick.add(id); b.style.outline = pick.has(id) ? "2px solid #f6c453" : ""; }); b.dataset.mate = id; box.append(b); }
-        const go = btn(L("📨 초대장 보내기", "📨 Send invitations"), () => { const r = invite([...pick]); if (r) open(r.length ? L(`${r.map(nm).join(", ")}: "꼭 갈게!"`, `${r.map(nm).join(", ")}: "Wouldn't miss it!"`) : L("윤 사장님: \"손님은 내가 동네에 소문낼게.\"", "Mr. Yoon: \"I'll spread the word around the neighborhood.\"")); }); go.id = "bookshop-invite"; go.style.marginTop = "8px";
+        const go = btn(L("📨 초대장 보내기", "📨 Send invitations"), () => { const r = invite([...pick]); if (r) open(r.length ? L(`${r.map(nm).join(", ")}: "꼭 갈게!"`, `${r.map(nm).join(", ")}: "Wouldn't miss it!"`) : L("윤 사장님: \"손님은 내가 동네에 소문낼게.\"", "Owner Yoon: \"I'll spread the word around the neighborhood.\"")); }); go.id = "bookshop-invite"; go.style.marginTop = "8px";
         parts.push(box, go); return frame(parts);
       }
       if (S.ch === 3) {
@@ -132,7 +132,7 @@
     function endView(r) {
       const h3 = el("h3", null, r.saved ? L("🎉 1년 더!", "🎉 One more year!") : L("📦 골목 안으로 이사", "📦 Moving down the alley")); h3.id = "bookshop-done";
       const parts = [title(), h3, say(P(r.passage[2]))];
-      parts.push(el("p", null, r.saved ? L("박수가 끝나자 맨 뒷줄 손님이 일어선다. 건물 주인이었다. \"이렇게 사람이 오는 가게를 내보내면 내가 욕먹지. 1년 더 해요.\" 윤 사장님이 안경을 벗고 한참 눈을 비빈다.", "When the applause ends, a man in the back row stands. The building owner. \"I'd never live it down if I kicked out a shop this full. Stay another year.\" Mr. Yoon takes off his glasses and rubs his eyes for a long time.") : L("박수가 끝나고 윤 사장님이 말한다. \"골목 안에 작은 자리를 구했어. 책은 반만 가져가지만 오늘 온 사람들은 다 데려갈 거야.\"", "After the applause Mr. Yoon speaks. \"I found a small spot down the alley. I can only take half the books, but I'm taking everyone who came tonight.\"")));
+      parts.push(el("p", null, r.saved ? L("박수가 끝나자 맨 뒷줄 손님이 일어선다. 건물 주인이었다. \"이렇게 사람이 오는 가게를 내보내면 내가 욕먹지. 1년 더 해요.\" 윤 사장님이 안경을 벗고 한참 눈을 비빈다.", "When the applause ends, a man in the back row stands. The building owner. \"I'd never live it down if I kicked out a shop this full. Stay another year.\" Owner Yoon takes off his glasses and rubs his eyes for a long time.") : L("박수가 끝나고 윤 사장님이 말한다. \"골목 안에 작은 자리를 구했어. 책은 반만 가져가지만 오늘 온 사람들은 다 데려갈 거야.\"", "After the applause Owner Yoon speaks. \"I found a small spot down the alley. I can only take half the books, but I'm taking everyone who came tonight.\"")));
       if (r.ids.length) parts.push(el("p", "sub", L(`${r.ids.map(nm).join(", ")}: 우정 +3`, `${r.ids.map(nm).join(", ")}: bond +3`)));
       parts.push(el("p", "sub", L("가방에 헌책방 도장 찍힌 책, XP +150", "Stamped book in your bag, +150 XP")));
       frame(parts);

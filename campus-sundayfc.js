@@ -20,7 +20,7 @@
   // 키커: [이름, 귀띔, 버릇 쪽]
   const KICKERS = [
     [["총무님", "The treasurer"], ["늘 오른쪽 구석을 노린다", "Always aims bottom right"], "r"],
-    [["왼발 박 사장님", "Lefty Mr. Park"], ["왼발잡이, 몸이 왼쪽으로 쏠린다", "Left-footed, leans left"], "l"],
+    [["왼발 박 사장님", "Lefty Park"], ["왼발잡이, 몸이 왼쪽으로 쏠린다", "Left-footed, leans left"], "l"],
     [["회장님", "The club president"], ["\"정면 돌파!\"가 입버릇", "His motto: \"Straight through!\""], "c"],
     [["막내 형", "The youngest"], ["유튜브에서 본 대로 왼쪽", "Copies a video: left side"], "l"],
     [["새벽 배달 기사님", "The dawn courier"], ["바쁘면 가운데로 세게", "In a hurry, blasts it center"], "c"]

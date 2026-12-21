@@ -76,7 +76,7 @@
       if (S.done || !unlocked()) return null;
       const q = (K.transit?.places?.() || []).find(p => p.id === PLACE);
       const t = L("가양 공방의 작은 전시회", "The Gayang studio show");
-      const m = [L("한 선생님 이야기 듣기", "Hear Ms. Han out"), L("완성한 그릇 셋 맡기기", "Lend three finished pieces"), L("전시회에 올 친구 고르기", "Invite friends to the show"), L("토요일 14~18시 전시회 열기", "Open the show, Saturday 14:00-18:00")][Math.min(S.ch, 3)];
+      const m = [L("한 선생님 이야기 듣기", "Hear Teacher Han out"), L("완성한 그릇 셋 맡기기", "Lend three finished pieces"), L("전시회에 올 친구 고르기", "Invite friends to the show"), L("토요일 14~18시 전시회 열기", "Open the show, Saturday 14:00-18:00")][Math.min(S.ch, 3)];
       return q ? { ic: "🏺", color: "#c8875a", t, m, x: q.x, z: q.z, place: pname() } : null;
     });
     let dialog = null, sel = [];
@@ -88,10 +88,10 @@
     function open(last) {
       const parts = [el("h2", null, L("🏺 가양 공방의 작은 전시회", "🏺 The Gayang studio show"))];
       if (last) parts.push(last);
-      if (S.done) parts.push(el("p", null, L("전시회 뒤로 수강 신청이 꽉 찼다. 한 선생님이 물레 옆에 네 그릇을 제일 잘 보이게 올려 두었다.", "Classes filled up after the show. Ms. Han keeps your pieces on the shelf by the wheel where everyone can see.")));
+      if (S.done) parts.push(el("p", null, L("전시회 뒤로 수강 신청이 꽉 찼다. 한 선생님이 물레 옆에 네 그릇을 제일 잘 보이게 올려 두었다.", "Classes filled up after the show. Teacher Han keeps your pieces on the shelf by the wheel where everyone can see.")));
       else if (!unlocked()) parts.push(el("p", null, L("도자기 공방 수업을 두 번 들으면 이야기가 시작돼요.", "Take two pottery classes to start this story.")));
       else if (S.ch === 0) {
-        parts.push(el("p", null, L("한 선생님이 물레를 닦다 한숨을 쉰다. \"요즘 수강생이 줄어서요. 동네 사람들이 공방이 있는 줄도 몰라요. 학생 그릇으로 작은 전시회를 열면 어떨까요?\"", "Ms. Han sighs while wiping the wheel. \"Fewer students lately. People around here don't even know we exist. What if we held a little show of your pieces?\"")));
+        parts.push(el("p", null, L("한 선생님이 물레를 닦다 한숨을 쉰다. \"요즘 수강생이 줄어서요. 동네 사람들이 공방이 있는 줄도 몰라요. 학생 그릇으로 작은 전시회를 열면 어떨까요?\"", "Teacher Han sighs while wiping the wheel. \"Fewer students lately. People around here don't even know we exist. What if we held a little show of your pieces?\"")));
         const b = btn(L("좋아요, 해 봐요", "Let's do it"), () => { accept(); open(); }); b.dataset.step = "accept"; parts.push(b);
       } else if (S.ch === 1) {
         const made = K.pottery?.state?.made || 0;
@@ -110,7 +110,7 @@
           parts.push(el("p", null, L("동네 손님이 그릇 앞에 멈춰 묻는다. ", "A neighbor stops in front of your piece and asks: ") + P(q[0])));
           const ord = [0, 1, 2], rr = mix(S.tries + ":q:" + S.ans.length);
           for (let i = 2; i > 0; i--) { const j = (rr >>> (i * 4)) % (i + 1); [ord[i], ord[j]] = [ord[j], ord[i]]; }
-          ord.map(i => [q[1][i], i]).forEach(([a, i]) => { const b = btn(P(a[0]), () => { const r = answer(i); if (!r) return; if (!r.end) return open(el("p", "say", r.good ? L("손님이 고개를 끄덕인다.", "The visitor nods.") : L("손님이 애매하게 웃는다.", "The visitor smiles politely."))); const p = el("p", "say", r.ok ? L("손님들이 수강 신청서를 하나씩 들고 나갔다. 한 선생님이 눈가를 훔친다. \"공방, 더 해 볼게요.\"", "Visitors leave clutching sign-up forms. Ms. Han wipes her eyes. \"I'll keep the studio going.\"") : L("손님이 생각보다 적었다. 한 선생님: \"다음 토요일에 한 번 더 열어 봐요.\"", "Fewer visitors than hoped. Ms. Han: \"Let's try again next Saturday.\"")); p.id = "studio-done"; open(p); }); b.dataset.ans = i; b.style.cssText += ";display:block;margin:4px 0;text-align:left"; parts.push(b); });
+          ord.map(i => [q[1][i], i]).forEach(([a, i]) => { const b = btn(P(a[0]), () => { const r = answer(i); if (!r) return; if (!r.end) return open(el("p", "say", r.good ? L("손님이 고개를 끄덕인다.", "The visitor nods.") : L("손님이 애매하게 웃는다.", "The visitor smiles politely."))); const p = el("p", "say", r.ok ? L("손님들이 수강 신청서를 하나씩 들고 나갔다. 한 선생님이 눈가를 훔친다. \"공방, 더 해 볼게요.\"", "Visitors leave clutching sign-up forms. Teacher Han wipes her eyes. \"I'll keep the studio going.\"") : L("손님이 생각보다 적었다. 한 선생님: \"다음 토요일에 한 번 더 열어 봐요.\"", "Fewer visitors than hoped. Teacher Han: \"Let's try again next Saturday.\"")); p.id = "studio-done"; open(p); }); b.dataset.ans = i; b.style.cssText += ";display:block;margin:4px 0;text-align:left"; parts.push(b); });
         } else {
           parts.push(el("p", null, L(`전시회는 토요일 14~18시, ${pname()} 공방. (초대: ${S.ids.map(nm).join(", ")})`, `The show is Saturday 14:00-18:00 at the studio near ${pname()}. (Invited: ${S.ids.map(nm).join(", ")})`)));
           if (near() && showNow()) { const b = btn(L("🎉 전시회 열기", "🎉 Open the show"), () => { if (!begin()) return; if (!S.came.length) { S.showDay = nextSat(); save(); return open(el("p", "say", L("아무도 오지 않았다. 다음 토요일에 다시 열기로 했다.", "Nobody came. You'll try again next Saturday."))); } open(); }); b.dataset.step = "begin"; parts.push(b); }

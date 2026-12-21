@@ -21,7 +21,7 @@
        [["\"반송하시면 되잖아요.\"", "\"Just return it to sender.\""], 0, ["\"그게 제일 쉽죠.\" 반장님이 편지를 오래 내려다본다.", "\"That's the easy way.\" He looks at the letter for a long time."]],
        [["옆 가게 사장님께 물어본다", "Ask the shop owner next door"], 1, ["\"아, 그 할머니 매일 아침 여기 커피 드시러 와요.\" 내일 아침 가게에 맡기기로 한다.", "\"Oh, she comes here for coffee every morning.\" You leave it at the shop for tomorrow."]]]],
     [["비가 온다. 반장님 오토바이가 시동이 안 걸린다. 남은 편지는 스무 통. \"걸어서 돌면 저녁이겠네.\"", "It's raining. His motorbike won't start. Twenty letters left. \"On foot, that'll take till evening.\""],
-      [[["우산 받치고 같이 걸어서 돈다", "Hold the umbrella and walk the route with him"], 1, ["골목마다 반장님 이름을 부르는 사람이 있다. \"강 반장, 커피 한 잔 하고 가!\" 스무 통이 금방이다.", "In every alley someone calls his name. \"Mr. Kang, have a coffee!\" Twenty letters go by fast."]],
+      [[["우산 받치고 같이 걸어서 돈다", "Hold the umbrella and walk the route with him"], 1, ["골목마다 반장님 이름을 부르는 사람이 있다. \"강 반장, 커피 한 잔 하고 가!\" 스무 통이 금방이다.", "In every alley someone calls his name. \"Chief Kang, have a coffee!\" Twenty letters go by fast."]],
        [["택시를 불러 드린다", "Call him a taxi"], 0, ["\"우편물은 택시로 못 다녀요.\" 반장님이 웃으며 우비를 꺼낸다.", "\"Mail can't ride in taxis.\" He laughs and pulls out a raincoat."]],
        [["오토바이 플러그를 봐 드린다", "Check the motorbike's spark plug"], 1, ["젖은 플러그를 닦으니 부르릉. \"카이스트는 다르네!\" 반장님이 엄지를 든다.", "You dry the wet plug and it roars. \"KAIST, I tell you!\" He gives a thumbs-up."]]]],
     [["반장님이 마지막 주에 동네 사람들에게 인사 쪽지를 돌리고 싶다고 한다. \"뭐라고 쓰지. 글은 영 자신이 없어.\"", "He wants to hand out goodbye notes to the neighborhood in his last week. \"What do I write? I'm no good with words.\""],
@@ -43,7 +43,7 @@
 
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0;
-    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.post_stamp) K.bag.ITEMS.post_stamp = { ic: "📮", n: ["반장님의 기념 우표", "Mr. Kang's keepsake stamp"], price: 0, buff: 10, d: ["집배원 강 반장님이 정년 날 건넨 기념 우표. 들고 있으면 10분 동안 XP +10%.", "A keepsake stamp from Carrier Kang on his last day. +10% XP for 10 min while held."] }; };
+    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.post_stamp) K.bag.ITEMS.post_stamp = { ic: "📮", n: ["반장님의 기념 우표", "Chief Kang's keepsake stamp"], price: 0, buff: 10, d: ["집배원 강 반장님이 정년 날 건넨 기념 우표. 들고 있으면 10분 동안 XP +10%.", "A keepsake stamp from Carrier Kang on his last day. +10% XP for 10 min while held."] }; };
     setTimeout(reg, 0);
     const nm = id => K.specials?.info?.(id)?.name || id;
     const friend = () => {

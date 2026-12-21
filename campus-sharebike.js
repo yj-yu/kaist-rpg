@@ -13,7 +13,7 @@
   // 장: [장면, 고르기 [글, 좋은가, 반응]]
   const STEPS = [
     [["갈마동 골목 자전거포 앞에 녹슨 자전거가 산처럼 쌓여 있다. 기름때 묻은 장갑을 낀 사장님이 하나씩 끌어내린다. \"아파트에서 주인 없는 거 치운다길래 다 받아 왔어.\"", "Outside a bike shop in a Galma-dong alley, rusty bicycles are piled like a hill. The owner, in oil-stained gloves, pulls them down one by one. \"The apartments were clearing out abandoned bikes, so I took them all.\""],
-      [[["\"이걸 다 어디에 쓰세요?\"", "\"What will you do with all these?\""], 1, ["\"고쳐서 동네 애들 줘야지. 버스비 아끼고 학원 다니게.\" 배 사장님이 바퀴를 돌려 본다. \"근데 혼자 하려니 손이 모자라.\"", "\"Fix them up and give them to the neighborhood kids. Saves bus fare for getting to school.\" Mr. Bae spins a wheel. \"But I don't have enough hands.\""]],
+      [[["\"이걸 다 어디에 쓰세요?\"", "\"What will you do with all these?\""], 1, ["\"고쳐서 동네 애들 줘야지. 버스비 아끼고 학원 다니게.\" 배 사장님이 바퀴를 돌려 본다. \"근데 혼자 하려니 손이 모자라.\"", "\"Fix them up and give them to the neighborhood kids. Saves bus fare for getting to school.\" Owner Bae spins a wheel. \"But I don't have enough hands.\""]],
        [["더미에서 자전거 내리는 걸 거든다", "Help pull bikes off the pile"], 1, ["녹 가루가 소매에 묻는다. 사장님이 웃으며 장갑 한 켤레를 던져 준다. \"공대생이지? 손이 야무지네.\"", "Rust dust gets on your sleeves. The owner laughs and tosses you a pair of gloves. \"Engineering student? Good hands.\""]],
        [["고물상에 넘기시라고 한다", "Suggest selling them for scrap"], 0, ["\"고물값 몇천 원이지. 애한테 가면 몇 년이야.\" 사장님이 다음 자전거를 내린다.", "\"Scrap's worth a few thousand won. With a kid, it's years of riding.\" He pulls down the next bike."]]]],
     [["스무 대가 넘는다. 사장님: \"다 고칠 순 없어. 쓸 만한 걸 먼저 골라야 해.\"", "There are more than twenty. The owner: \"Can't fix them all. We have to pick the good ones first.\""],

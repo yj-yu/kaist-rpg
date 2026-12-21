@@ -12,7 +12,7 @@
   const KEY = "kaist.bookclub.v1", ANY = /[?&]bookclubany=1\b/.test(location.search), HOOD = "noeun";
   const MEMBERS = [
     { n: ["소연", "Soyeon"], r: ["책방 주인", "the shop owner"] },
-    { n: ["명호 선생님", "Mr. Myeongho"], r: ["퇴직한 과학 선생님", "a retired science teacher"] },
+    { n: ["명호 선생님", "Teacher Myeongho"], r: ["퇴직한 과학 선생님", "a retired science teacher"] },
     { n: ["현우", "Hyeonu"], r: ["밤 근무 마치고 온 간호사", "a nurse fresh off a night shift"] },
     { n: ["지우", "Jiu"], r: ["고3 수험생", "a high school senior"] }
   ];

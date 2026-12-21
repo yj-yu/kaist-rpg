@@ -13,7 +13,7 @@
   // 장: [장면, 고르기 [글, 좋은가, 반응]]
   const STEPS = [
     [["복합터미널 대합실 구석. \"누구나 쳐 주세요\" 팻말이 붙은 낡은 피아노 앞에서 아이가 동요를 치다 멈춘다. 몇몇 건반이 눌러도 소리가 안 난다. 대기 의자에 앉은 할아버지가 그쪽을 오래 본다.", "A corner of the bus terminal waiting hall. A kid playing a nursery tune on an old piano marked \"Anyone may play\" stops short. Several keys make no sound. An old man on a waiting bench watches for a long time."],
-      [[["할아버지에게 \"피아노 아세요?\" 하고 묻는다", "Ask the old man, \"Do you know pianos?\""], 1, ["\"마흔 해 조율했지.\" 변 할아버지가 건반을 하나 눌러 본다. \"해머 펠트가 다 닳았어. 고칠 수는 있는데 공구가 없어.\"", "\"Tuned them for forty years.\" Mr. Byun presses a key. \"The hammer felt is worn through. It can be fixed, but I've no tools.\""]],
+      [[["할아버지에게 \"피아노 아세요?\" 하고 묻는다", "Ask the old man, \"Do you know pianos?\""], 1, ["\"마흔 해 조율했지.\" 변 할아버지가 건반을 하나 눌러 본다. \"해머 펠트가 다 닳았어. 고칠 수는 있는데 공구가 없어.\"", "\"Tuned them for forty years.\" Grandpa Byun presses a key. \"The hammer felt is worn through. It can be fixed, but I've no tools.\""]],
        [["아이에게 안 나는 건반을 피해서 치는 법을 같이 찾아 준다", "Help the kid find a way to play around the dead keys"], 1, ["한 옥타브 올려 치니 노래가 끝까지 이어진다. 아이가 웃자 할아버지가 다가온다. \"그래도 고쳐야지.\"", "An octave up, the song makes it to the end. The kid grins, and the old man comes over. \"Still, it ought to be fixed.\""]],
        [["버스 시간이 다 돼서 지나간다", "Your bus is due, walk past"], 0, ["뒤에서 끊긴 동요가 다시 시작됐다 또 끊긴다.", "Behind you the tune starts again and breaks off again."]]]],
     [["할아버지: \"공구는 예전 가게 창고에 있을 텐데. 가게 접은 지가 오래라 열쇠를 어디 뒀는지.\"", "The old man: \"My tools should be in the old shop's storeroom. I closed it years ago, and I'm not sure where the key went.\""],
@@ -43,7 +43,7 @@
 
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0;
-    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.tuning_pin) K.bag.ITEMS.tuning_pin = { ic: "🎼", n: ["오래된 조율 핀", "An old tuning pin"], price: 0, buff: 10, d: ["변 할아버지가 공구 가방에서 꺼내 준 반들반들한 조율 핀. 들고 있으면 10분 동안 XP +10%.", "A polished tuning pin Mr. Byun took from his tool bag for you. +10% XP for 10 min while held."] }; };
+    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.tuning_pin) K.bag.ITEMS.tuning_pin = { ic: "🎼", n: ["오래된 조율 핀", "An old tuning pin"], price: 0, buff: 10, d: ["변 할아버지가 공구 가방에서 꺼내 준 반들반들한 조율 핀. 들고 있으면 10분 동안 XP +10%.", "A polished tuning pin Grandpa Byun took from his tool bag for you. +10% XP for 10 min while held."] }; };
     setTimeout(reg, 0);
     const nm = id => K.specials?.info?.(id)?.name || id;
     const friend = () => {

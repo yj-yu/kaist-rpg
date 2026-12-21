@@ -13,7 +13,7 @@
   // 장: [장면, 고르기 [글, 좋은가, 반응]]
   const STEPS = [
     [["탄방동 사무실 빌딩 앞. 경비원님이 경비실 창가에서 오래된 카메라 렌즈를 닦고 있다. 창가엔 밤 도시 사진이 빼곡히 붙어 있다.", "Outside an office building in Tanbang-dong. The night guard is wiping an old camera lens in his booth. The window is covered in photos of the city at night."],
-      [[["\"이 사진들 직접 찍으신 거예요?\"", "\"Did you take all these?\""], 1, ["\"순찰 돌다 옥상에서요. 십 년 치.\" 경비원 문 선생님이 쑥스럽게 웃는다.", "\"From the roof, on my rounds. Ten years' worth.\" Mr. Moon, the guard, smiles shyly."]],
+      [[["\"이 사진들 직접 찍으신 거예요?\"", "\"Did you take all these?\""], 1, ["\"순찰 돌다 옥상에서요. 십 년 치.\" 경비원 문 선생님이 쑥스럽게 웃는다.", "\"From the roof, on my rounds. Ten years' worth.\" Teacher Moon, the guard, smiles shyly."]],
        [["가장 좋아하는 사진을 묻는다", "Ask which one is his favorite"], 1, ["선생님이 눈 오는 밤 신호등 사진을 가리킨다. \"빨간불이 눈에 번져서 좋아요.\"", "He points to a snowy night with a traffic light. \"I like how the red bleeds into the snow.\""]],
        [["고개만 까딱하고 지나간다", "Nod and walk past"], 0, ["경비실 라디오 소리가 작게 들린다.", "A radio murmurs in the booth."]]]],
     [["\"구청 사진 공모전이 있는데, 경비가 무슨 공모전이냐 싶어서요.\" 선생님이 공모전 전단을 만지작거린다.", "\"There's a district photo contest, but who ever heard of a night guard entering a contest?\" He fiddles with the flyer."],
@@ -43,7 +43,7 @@
 
   K.onBuilt(() => {
     const d = () => K.clock?.day ?? 0;
-    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.night_print) K.bag.ITEMS.night_print = { ic: "🌃", n: ["옥상 밤 사진 인화본", "Rooftop night print"], price: 0, buff: 10, d: ["문 선생님과 같이 찍은 자동차 불빛 강 사진. 들고 있으면 10분 동안 XP +10%.", "The river of car lights you shot with Mr. Moon. +10% XP for 10 min while held."] }; };
+    const reg = () => { if (K.bag?.ITEMS && !K.bag.ITEMS.night_print) K.bag.ITEMS.night_print = { ic: "🌃", n: ["옥상 밤 사진 인화본", "Rooftop night print"], price: 0, buff: 10, d: ["문 선생님과 같이 찍은 자동차 불빛 강 사진. 들고 있으면 10분 동안 XP +10%.", "The river of car lights you shot with Teacher Moon. +10% XP for 10 min while held."] }; };
     setTimeout(reg, 0);
     const nm = id => K.specials?.info?.(id)?.name || id;
     const friend = () => {
