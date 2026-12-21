@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["roomcheck", "u", ["확인하는 새내기", "Freshman Who Checks"], ["유성 궁동 새내기가 원룸 계약 전 등기부, 특약, 확정일자를 확인하도록 돕고 다음 새내기에게 잇기", "Help a Gungdong freshman check the register, special terms, and fixed date before a lease, then pass it on"], "roomCheckDone", 1],
     ["smellmap", "u", ["탓하기 전에 적기", "Log Before You Blame"], ["관평동 아파트 냄새를 일기로 모아 공장 대신 진짜 원인을 찾고 같이 쓰는 표를 만들기", "Track a Gwanpyeong-dong apartment odor in a diary, find the real source instead of the factory, and start a shared log"], "smellMapDone", 1],
     ["firstpedal", "u", ["두발자전거 조교", "Two-Wheel Assistant"], ["가양동 할머니가 예순여덟에 자전거를 배우고 친구들 교실을 열도록 돕기", "Help a Gayang-dong grandmother learn to ride at sixty-eight and start a class for friends"], "firstPedalDone", 1],
     ["roofcoat", "u", ["옥상 반상회", "Rooftop Meeting"], ["갈마동 빌라 여덟 집이 함께 옥상 방수를 하고 당번을 잇게 하기", "Get eight villa households in Galma-dong to waterproof the roof together and keep a roster"], "roofCoatDone", 1],
@@ -944,6 +945,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("roomCheck", e => { if (e?.done) bump("roomCheckDone"); });
     K.on("smellMap", e => { if (e?.done) bump("smellMapDone"); });
     K.on("firstPedal", e => { if (e?.done) bump("firstPedalDone"); });
     K.on("roofCoat", e => { if (e?.done) bump("roofCoatDone"); });

@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["roomcheck", "🍀", ["운 말고 확인", "Check, Don't Trust Luck"], "yuseong-center", null, () => (K.roomCheck?.state?.step || 0) > 0, () => K.roomCheck?.open?.()],
       ["smellmap", "👃", ["냄새 일기", "The Smell Diary"], "gwanpyeong-jeonmin", null, () => (K.smellMap?.state?.step || 0) > 0, () => K.smellMap?.open?.()],
       ["firstpedal", "🪽", ["예순여덟의 두발자전거", "Two Wheels at Sixty-Eight"], "yongjeon-gayang", null, () => (K.firstPedal?.state?.step || 0) > 0, () => K.firstPedal?.open?.()],
       ["roofcoat", "🏚️", ["여덟 집의 옥상", "The Roof of Eight Homes"], "wolpyeong-galma", null, () => (K.roofCoat?.state?.step || 0) > 0, () => K.roofCoat?.open?.()],
