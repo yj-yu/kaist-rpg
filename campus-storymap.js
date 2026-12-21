@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["roofcoat", "🏚️", ["여덟 집의 옥상", "The Roof of Eight Homes"], "wolpyeong-galma", null, () => (K.roofCoat?.state?.step || 0) > 0, () => K.roofCoat?.open?.()],
       ["solotrain", "🚄", ["열세 살의 첫 기차", "First Train at Thirteen"], "station-market", null, () => (K.soloTrain?.state?.step || 0) > 0, () => K.soloTrain?.open?.()],
       ["aedmap", "🫀", ["육 분의 지도", "The Six-Minute Map"], "noeun", null, () => (K.aedMap?.state?.step || 0) > 0, () => K.aedMap?.open?.()],
       ["twighut", "🪹", ["숲 유치원 나뭇가지 집", "The Forest Kindergarten Twig House"], "junggu-south", null, () => (K.twigHut?.state?.step || 0) > 0, () => K.twigHut?.open?.()],
