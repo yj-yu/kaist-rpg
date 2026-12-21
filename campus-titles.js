@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["thirdperiod", "u", ["노크 금지", "No Knocking"], ["두 달째 학교에 못 가는 중구 중학생 유채가 쪽지, 교문, 상담실, 미술실을 지나 3교시부터 학교에 가도록 함께하기", "Help Yuchae, a Jung-gu middle schooler who hasn't managed school for two months, get from notes under the door to the gate, the counseling room and the art room, starting with third period"], "thirdPeriodDone", 1],
     ["lastlist", "u", ["벚꽃 아래 세 줄", "Three Lines Under the Blossoms"], ["호스피스 병동의 학범 할아버지가 손주에게 목소리를 남기고, 동생과 밥을 먹고, 수목원 벚꽃을 보도록 봉사자로 함께하기", "As a hospice volunteer, help Grandpa Hakbeom leave a voice for a grandkid, share a meal with an estranged sibling and see the arboretum blossoms"], "lastListDone", 1],
     ["lastbet", "u", ["파도는 지나간다", "Waves Pass"], ["불법 베팅 사이트에 빠진 신성동 고2 다겸이 빚 목록, 1336 상담, 엄마와의 대화를 지나 백 일을 채우도록 함께하기", "Help Dagyeom, a Sinseong-dong high school junior hooked on an illegal betting site, get through a debt list, the 1336 help line and a talk with Mom to a hundred days"], "lastBetDone", 1],
     ["threestroll", "u", ["넷째 손", "The Fourth Pair of Hands"], ["세쌍둥이를 낮에 혼자 돌보는 해수가 버스, 화장실, 주민센터, 아픈 밤을 지나 아기 셋의 첫 걸음을 보도록 함께하기", "Help Haesu, alone with triplets during the day, get past the bus, the restroom, the community center and a sick night to see all three take their first steps"], "threeStrollDone", 1],
@@ -1010,6 +1011,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("thirdPeriod", e => { if (e?.done) bump("thirdPeriodDone"); });
     K.on("lastList", e => { if (e?.done) bump("lastListDone"); });
     K.on("lastBet", e => { if (e?.done) bump("lastBetDone"); });
     K.on("threeStroll", e => { if (e?.done) bump("threeStrollDone"); });

@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["thirdperiod", "🕒", ["3교시부터", "From Third Period"], "junggu-south", null, () => (K.thirdPeriod?.state?.step || 0) > 0, () => K.thirdPeriod?.open?.()],
       ["lastlist", "🌇", ["세 줄 남은 목록", "Three Lines Left"], "dunsan-tanbang", null, () => (K.lastList?.state?.step || 0) > 0, () => K.lastList?.open?.()],
       ["lastbet", "🎰", ["마지막 판은 없다", "There Is No Last Bet"], "doryong-sinseong", null, () => (K.lastBet?.state?.step || 0) > 0, () => K.lastBet?.open?.()],
       ["threestroll", "🐥", ["아기 셋, 버스 한 대", "Three Babies, One Bus"], "doan-gwanjeo", null, () => (K.threeStroll?.state?.step || 0) > 0, () => K.threeStroll?.open?.()],
