@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["snailwords", "🐌", ["달팽이 낱말", "Snail Words"], "doan-gwanjeo", null, () => (K.snailWords?.state?.step || 0) > 0, () => K.snailWords?.open?.()],
       ["holdline", "🔕", ["잠깐만요, 고객님", "One Moment, Please"], "daeheung-eunhaeng-seonhwa", null, () => (K.holdLine?.state?.step || 0) > 0, () => K.holdLine?.open?.()],
       ["eveningduet", "💑", ["저녁 이중창", "Evening Duet"], "daedeok-songchon", null, () => (K.eveningDuet?.state?.step || 0) > 0, () => K.eveningDuet?.open?.()],
       ["adobonight", "🌺", ["아도보 저녁", "Adobo Night"], "yuseong-center", null, () => (K.adoboNight?.state?.step || 0) > 0, () => K.adoboNight?.open?.()],
