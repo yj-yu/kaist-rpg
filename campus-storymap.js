@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["oboklap", "🪇", ["오복 할머니의 첫 랩", "Grandma Obok's First Rap"], "station-market", null, () => (K.obokLap?.state?.step || 0) > 0, () => K.obokLap?.open?.()],
       ["thidaword", "🪷", ["띠다의 두 언어", "Thida's Two Languages"], "noeun", null, () => (K.thidaWord?.state?.step || 0) > 0, () => K.thidaWord?.open?.()],
       ["raccoonboard", "🦝", ["너구리 밤송이의 화이트보드", "Bamsongi's Whiteboard"], "junggu-south", null, () => (K.raccoonBoard?.state?.step || 0) > 0, () => K.raccoonBoard?.open?.()],
       ["newwall", "🧻", ["새 벽지, 두 번째 시작", "New Wallpaper, Second Start"], "dunsan-tanbang", null, () => (K.newWall?.state?.step || 0) > 0, () => K.newWall?.open?.()],
