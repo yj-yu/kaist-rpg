@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["livingcharge", "🪄", ["거실 충전기", "The Living Room Charger"], "yuseong-center", null, () => (K.livingCharge?.state?.step || 0) > 0, () => K.livingCharge?.open?.()],
       ["fourwords", "✋", ["네 낱말", "Four Words"], "gwanpyeong-jeonmin", null, () => (K.fourWords?.state?.step || 0) > 0, () => K.fourWords?.open?.()],
       ["lastrow", "⌨️", ["맨 뒷줄 신입생", "The Back Row Freshman"], "yongjeon-gayang", null, () => (K.lastRow?.state?.step || 0) > 0, () => K.lastRow?.open?.()],
       ["cartlane", "🥵", ["수레 길", "The Cart Lane"], "wolpyeong-galma", null, () => (K.cartLane?.state?.step || 0) > 0, () => K.cartLane?.open?.()],
