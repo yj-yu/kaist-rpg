@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["cradle", "🥛", ["열아홉의 첫 돌", "A First Birthday at Nineteen"], "daeheung-eunhaeng-seonhwa", null, () => (K.cradleYear?.state?.step || 0) > 0, () => K.cradleYear?.open?.()],
       ["eyelevel", "⚕️", ["눈높이 약국", "The Eye-Level Pharmacy"], "daedeok-songchon", null, () => (K.eyeLevel?.state?.step || 0) > 0, () => K.eyeLevel?.open?.()],
       ["twoname", "🔖", ["두 이름의 봄", "A Spring of Two Names"], "yuseong-center", null, () => (K.twoName?.state?.step || 0) > 0, () => K.twoName?.open?.()],
       ["latewalk", "💞", ["둘레길 두 바퀴", "Two Laps of the Trail"], "gwanpyeong-jeonmin", null, () => (K.lateWalk?.state?.step || 0) > 0, () => K.lateWalk?.open?.()],
