@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["onestop", "u", ["문 옆자리 동무", "Door-Seat Companion"], ["관저동 소은이 공황 발작 뒤 끊었던 출근 버스를 한 정거장씩 다시 타도록 함께하기", "Help Soeun in Gwanjeo-dong ride the commuter bus again, one stop at a time, after a panic attack"], "oneStopDone", 1],
     ["onelegbreak", "u", ["한 박자 늦게", "One Beat Late"], ["은행동 비보이 세찬이 의족을 단 채 크루 연습실로 돌아가 거리 배틀 무대에 다시 서도록 함께하기", "Help Sechan, a b-boy in Eunhaeng-dong with a prosthetic leg, return to the crew and the street battle stage"], "oneLegBreakDone", 1],
     ["hatday", "u", ["별 모자 사서", "Star Cap Librarian"], ["송촌동 아린이 원형 탈모를 숨기지 않고 자기가 고른 방법으로 반 단체 사진을 찍도록 돕기", "Help Arin in Songchon-dong, who has alopecia areata, take the class photo their own chosen way"], "hatDayDone", 1],
     ["shakyseal", "u", ["물결 획", "Rippled Stroke"], ["봉명동 경순 할머니가 떨리는 손으로도 다슬의 첫 도장을 새기도록 돕기", "Help Grandma Gyeongsun in Bongmyeong-dong carve Daseul's first seal despite shaking hands"], "shakySealDone", 1],
@@ -983,6 +984,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("oneStop", e => { if (e?.done) bump("oneStopDone"); });
     K.on("oneLegBreak", e => { if (e?.done) bump("oneLegBreakDone"); });
     K.on("hatDay", e => { if (e?.done) bump("hatDayDone"); });
     K.on("shakySeal", e => { if (e?.done) bump("shakySealDone"); });
