@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["emptyleash", "🦴", ["빈 목줄", "The Empty Leash"], "junggu-south", null, () => (K.emptyLeash?.state?.step || 0) > 0, () => K.emptyLeash?.open?.()],
       ["afterbell", "⤴️", ["종 친 뒤", "After the Bell"], "dunsan-tanbang", null, () => (K.afterBell?.state?.step || 0) > 0, () => K.afterBell?.open?.()],
       ["plusone", "🖇️", ["동반 비자", "The Plus One"], "doryong-sinseong", null, () => (K.plusOne?.state?.step || 0) > 0, () => K.plusOne?.open?.()],
       ["welcomesign", "🚼", ["문 앞 종이", "The Sign on the Door"], "doan-gwanjeo", null, () => (K.welcomeSign?.state?.step || 0) > 0, () => K.welcomeSign?.open?.()],
