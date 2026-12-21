@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["twobrush", "u", ["버스가 복도", "The Bus Is My Hallway"], ["엄마 집과 아빠 집을 버스로 오가는 갈마 아이 새온이 두 집 모두를 내 집으로 만들도록 함께하기", "Help Saeon, a Galma kid who rides the bus between Mom's and Dad's, make both places home"], "twoBrushDone", 1],
     ["framefaces", "u", ["이름 먼저", "Names First"], ["얼굴을 알아보지 못하는 대전역 시장 안경점 서담이 단골과 아이를 이름과 신호로 알아보도록 함께하기", "Help Seodam, a Daejeon Station market optician who can't recognize faces, know regulars and their own kid by names and signals"], "frameFacesDone", 1],
     ["commacafe", "u", ["쪽지 두 장", "Two Notes"], ["조현병을 치료하며 노은 쉼표 카페 바리스타로 일하는 재온이 반대 쪽지와 나쁜 한 주를 지나 동네 단골을 얻도록 함께하기", "Help Jaeon, a Noeun barista in treatment for schizophrenia, get through protest notes and a bad week to win over the neighborhood"], "commaCafeDone", 1],
     ["songhello", "u", ["가위는 싹둑", "Scissors Go Snip"], ["실어증이 온 대사동 이용원 춘길 할아버지가 노래에 문장을 실어 다시 가게 문을 열도록 함께하기", "Help Grandpa Chungil, a Daesa-dong barber with aphasia, carry sentences on songs and reopen the shop"], "songHelloDone", 1],
@@ -1001,6 +1002,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("twoBrush", e => { if (e?.done) bump("twoBrushDone"); });
     K.on("frameFaces", e => { if (e?.done) bump("frameFacesDone"); });
     K.on("commaCafe", e => { if (e?.done) bump("commaCafeDone"); });
     K.on("songHello", e => { if (e?.done) bump("songHelloDone"); });
