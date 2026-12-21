@@ -15,7 +15,7 @@ module.exports = async ({ browser, base, out }) => {
     return { id, p0: KRPG.bonds.score(id) };
   });
   await click("#prompter button[data-go]");
-  const fl = await page.evaluate(() => { const c = KRPG.prompter.cur(), t = KRPG.prompter.PLAYS[c.p][1][c.fline]?.[0] || ""; return { ok: c.lines.includes(c.fline) && new Set(c.lines).size === 3 && /^(학생|아들|주인):/.test(t), c }; });
+  const fl = await page.evaluate(() => { const c = KRPG.prompter.cur(), t = KRPG.prompter.PLAYS[c.p][1][c.fline]?.[0] || ""; return { ok: c.lines.includes(c.fline) && new Set(c.lines).size === 3 && /^(학생|막내|주인):/.test(t), c }; });
   if (!fl.ok) throw Error("fline " + JSON.stringify(fl));
   await click("#prompter button[data-ready]");
   await click("#prompter button[data-peek]");

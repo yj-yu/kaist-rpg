@@ -23,17 +23,17 @@
       ["할머니: 이 학생 거 내가 찍어 줄게요.", "Grandma: I'll tap for this student."],
       ["학생: 아니에요, 현금 있어요! 아, 동전뿐이네.", "Student: No, I have cash! Oh, only coins."],
       ["기사: 동전도 돈입니다. 천천히 넣으세요.", "Driver: Coins are money too. Take your time."],
-      ["할머니: 우리 손주도 저렇게 덤벙대는데.", "Grandma: My grandson's just as scatterbrained."],
+      ["할머니: 우리 손주도 저렇게 덤벙대는데.", "Grandma: My grandkid's just as scatterbrained."],
       ["학생: 할머니, 내리실 때 짐 들어 드릴게요.", "Student: I'll carry your bags when you get off."],
       ["기사: 다음 정류장은 시청입니다. 다들 좋은 하루 되세요.", "Driver: Next stop, City Hall. Have a good day, everyone."]]],
     [["김장하는 날", "Kimchi-making day"], [
       ["엄마: 배추 오십 포기, 오늘 안에 끝낸다.", "Mom: Fifty cabbages, done by tonight."],
-      ["아들: 오십? 다섯 아니었어요?", "Son: Fifty? Wasn't it five?"],
-      ["이모: 작년엔 칠십이었어. 감사하게 생각해.", "Aunt: Last year it was seventy. Be grateful."],
-      ["아들: 고무장갑이 왼손만 두 개예요.", "Son: Both rubber gloves are left hands."],
+      ["막내: 오십? 다섯 아니었어요?", "Youngest: Fifty? Wasn't it five?"],
+      ["할머니: 작년엔 칠십이었어. 감사하게 생각해.", "Grandma: Last year it was seventy. Be grateful."],
+      ["막내: 고무장갑이 왼손만 두 개예요.", "Youngest: Both rubber gloves are left hands."],
       ["엄마: 그럼 오른손은 마음으로 껴.", "Mom: Then wear the right one in spirit."],
-      ["이모: 속은 맛을 봐야 알지. 자, 아.", "Aunt: You only know the filling by tasting. Say ah."],
-      ["아들: 맵다! 근데 밥 생각난다.", "Son: Spicy! But now I want rice."],
+      ["할머니: 속은 맛을 봐야 알지. 자, 아.", "Grandma: You only know the filling by tasting. Say ah."],
+      ["막내: 맵다! 근데 밥 생각난다.", "Youngest: Spicy! But now I want rice."],
       ["엄마: 그게 김장이야. 수육 삶아 놨다.", "Mom: That's kimjang. The pork's boiled and ready."]]],
     [["잃어버린 우산", "The lost umbrella"], [
       ["주인: 혹시 파란 장우산 못 보셨어요?", "Owner: Have you seen a long blue umbrella?"],
@@ -45,7 +45,7 @@
       ["주인: 그거예요! 할머니가 사 주신 거예요.", "Owner: That's it! My grandma bought it for me."],
       ["역무원: 비 그쳤어요. 그래도 꼭 쥐고 가세요.", "Station clerk: The rain's stopped. Hold on to it anyway."]]]
   ];
-  const CAST = [["학생", "Student"], ["아들", "Son"], ["주인", "Owner"]];
+  const CAST = [["학생", "Student"], ["막내", "Youngest"], ["주인", "Owner"]];
   // 맞는 줄 line과, line에서 둘 이상 떨어진 같은 연극의 줄 둘
   const choices = (p, line, seed) => {
     const n = PLAYS[p][1].length, far = [...Array(n).keys()].filter(i => Math.abs(i - line) >= 2 && i !== line - 1);

@@ -1,9 +1,9 @@
 /* campus-lunchrush.js: 🧾 중구 김밥집 점심 러시 알바. 중구 남쪽 동네(junggu-south) 정류장 300m 안, 월, 목 11~14시, 하루 한 번.
-   - 김밥집엔 두 자리가 있다: 이모가 김밥을 마는 자리(1번), 내가 썰고 포장하는 자리(2번). 주문은 1번을 거쳐 2번으로 간다.
+   - 김밥집엔 두 자리가 있다: 사장님이 김밥을 마는 자리(1번), 내가 썰고 포장하는 자리(2번). 주문은 1번을 거쳐 2번으로 간다.
    - 주문서 순서를 정하면 그대로 흘려 보고 마지막 포장이 끝나는 시각(분)을 잰다. 가장 빠른 순서는 존슨 규칙(말기가 짧은 주문은 앞에서 말기 짧은 순, 나머지는 뒤에서 포장 긴 순).
    - 점심 물결 셋(주문 다섯, 여섯, 일곱). 가장 빠름과 같으면 별 셋, 2분 안이면 둘, 5분 안이면 하나.
    - 친구(우정 1단계)와 오면 친구가 계산대를 맡고 한마디 거든다(why lunchrush, 우정 +2, 별 일곱 넘으면 +3).
-   - 일당 16000 + 별 하나에 1000원. 이모가 김밥 한 줄(가방 gimbap)을 싸 준다.
+   - 일당 16000 + 별 하나에 1000원. 사장님이 김밥 한 줄(가방 gimbap)을 싸 준다.
    - make(seed, n), span(jobs, order), johnson(jobs) 순수.
    이벤트 lunchRush {stars, friend, first}
    API: KRPG.lunchRush = {open(), start(friend), tap(i), undo(), serve(), cur(), make, span, johnson, state}  저장 "kaist.lunchrush.v1"  끄기 ?lunchrush=0, 시험 ?lunchrushany=1 */
@@ -98,7 +98,7 @@
     function chart(jobs, bars, total) {
       const g = el("div"); g.style.cssText = "max-width:330px;margin:6px 0;font-size:11px";
       const lane = (k, lab) => { const row = el("div"); row.style.cssText = "position:relative;height:16px;background:#0f172a;margin:2px 0"; bars.forEach(([i, s1, e1, s2, e2]) => { const s = k ? s2 : s1, e = k ? e2 : e1, b = el("div", null, String(bars.findIndex(x => x[0] === i) + 1)); b.style.cssText = `position:absolute;left:${s / total * 100}%;width:${(e - s) / total * 100}%;top:0;bottom:0;background:hsl(${i * 57 % 360},60%,45%);border-right:1px solid #020617;text-align:center;color:#fff;overflow:hidden`; row.append(b); }); g.append(el("div", "sub", lab), row); };
-      lane(0, L("1번 이모(말기)", "Station 1, auntie (rolling)")); lane(1, L("2번 나(썰고 포장)", "Station 2, me (slice and pack)"));
+      lane(0, L("1번 사장님(말기)", "Station 1, owner (rolling)")); lane(1, L("2번 나(썰고 포장)", "Station 2, me (slice and pack)"));
       return g;
     }
     function open() {
@@ -106,7 +106,7 @@
       if (note) { parts.push(el("p", "say", note)); note = null; }
       if (gantt) { parts.push(gantt); gantt = null; }
       if (c) {
-        parts.push(el("p", "sub", L(`점심 물결 ${c.r + 1}/${WAVES.length}. 주문서를 처리할 순서대로 눌러요. 이모가 말면 내가 썰고 포장해요. 마지막 포장이 빨리 끝날수록 좋아요.`, `Lunch wave ${c.r + 1}/${WAVES.length}. Tap the tickets in the order to make them. Auntie rolls, then I slice and pack. The earlier the last pack is done, the better.`)));
+        parts.push(el("p", "sub", L(`점심 물결 ${c.r + 1}/${WAVES.length}. 주문서를 처리할 순서대로 눌러요. 사장님이 말면 내가 썰고 포장해요. 마지막 포장이 빨리 끝날수록 좋아요.`, `Lunch wave ${c.r + 1}/${WAVES.length}. Tap the tickets in the order to make them. The owner rolls, then I slice and pack. The earlier the last pack is done, the better.`)));
         c.jobs.forEach((j, i) => { const k = c.order.indexOf(i), b = btn((k >= 0 ? `${k + 1}. ` : "▫️ ") + jobTxt(j), () => { tap(i); open(); }); b.dataset.o = i; if (k >= 0) b.disabled = true; parts.push(b); });
         if (c.order.length) parts.push(chart(c.jobs, span(c.jobs, c.order).bars, Math.max(1, span(c.jobs, c.order).t)));
         if (c.friend && !c.order.length) parts.push(el("p", "letter", L(`${nm(c.friend)}(계산대에서): "말기 금방 끝나는 걸 먼저 넣어야 네가 안 놀지. 포장 오래 걸리는 건 너무 뒤로 미루지 말고."`, `${nm(c.friend)} (at the register): "Start with the quick rolls so you're not idle. And don't leave the long packs for the very end."`)));
@@ -114,8 +114,8 @@
         const u = btn(L("↩️ 하나 빼기", "↩️ Undo one"), () => { undo(); open(); }); u.dataset.undo = "1"; row.append(u);
         const go = btn(L("🍙 이 순서로!", "🍙 Go in this order!"), () => {
           const z = serve(); if (!z) return;
-          note = (z.stars === 3 ? L(`${z.t}분! 이모: "어머, 손발이 척척 맞네."`, `${z.t} min! Auntie: "Look at us, perfectly in sync."`) : z.stars ? L(`${z.t}분. 이모: "괜찮아, 점심은 원래 정신없어."`, `${z.t} min. Auntie: "It's fine, lunch is always chaos."`) : L(`${z.t}분. 손님들이 시계를 본다.`, `${z.t} min. Customers glance at the clock.`)) + " " + "⭐".repeat(z.stars) + (z.stars < 3 ? " " + L(`(가장 빠르면 ${z.best}분)`, `(best possible: ${z.best} min)`) : "");
-          if (z.end) note += " " + L(`일당 ${z.end.pay.toLocaleString()}원. 이모가 김밥 한 줄을 은박지에 싸 주신다.`, `Wage ${z.end.pay.toLocaleString()} won. Auntie wraps a roll of gimbap in foil for you.`);
+          note = (z.stars === 3 ? L(`${z.t}분! 사장님: "어머, 손발이 척척 맞네."`, `${z.t} min! Owner: "Look at us, perfectly in sync."`) : z.stars ? L(`${z.t}분. 사장님: "괜찮아, 점심은 원래 정신없어."`, `${z.t} min. Owner: "It's fine, lunch is always chaos."`) : L(`${z.t}분. 손님들이 시계를 본다.`, `${z.t} min. Customers glance at the clock.`)) + " " + "⭐".repeat(z.stars) + (z.stars < 3 ? " " + L(`(가장 빠르면 ${z.best}분)`, `(best possible: ${z.best} min)`) : "");
+          if (z.end) note += " " + L(`일당 ${z.end.pay.toLocaleString()}원. 사장님이 김밥 한 줄을 은박지에 싸 주신다.`, `Wage ${z.end.pay.toLocaleString()} won. The owner wraps a roll of gimbap in foil for you.`);
           open();
         });
         go.dataset.go = "serve"; if (c.order.length !== c.jobs.length) go.disabled = true; row.append(go);
@@ -127,7 +127,7 @@
       if (S.day === today()) { parts.push(el("p", null, L("오늘 점심은 끝났어요. 앞치마에 참기름 냄새가 밴다.", "Lunch is over. Your apron smells of sesame oil."))); return frame(parts); }
       if (!isTime()) { parts.push(el("p", null, L("점심 러시는 11~14시예요.", "The lunch rush runs 11:00-14:00."))); return frame(parts); }
       if (!near()) { parts.push(el("p", null, L(`${pname()} 정류장 근처 시장 골목 김밥집으로 가요. 버스로 갈 수 있어요.`, `Head to the gimbap shop near the ${pname()} stop. A bus will get you there.`))); return frame(parts); }
-      parts.push(el("p", null, L("김밥집 이모: \"내가 말면 네가 썰어. 주문서 순서만 잘 짜면 줄이 금방 줄어.\"", "The shop auntie: \"I roll, you slice. Get the ticket order right and the line melts away.\"")));
+      parts.push(el("p", null, L("김밥집 사장님: \"내가 말면 네가 썰어. 주문서 순서만 잘 짜면 줄이 금방 줄어.\"", "The shop owner: \"I roll, you slice. Get the ticket order right and the line melts away.\"")));
       const fs = friends();
       if (fs.length) { const r = el("div", "row"); fs.slice(0, 6).forEach(id => { const b = btn((mate === id ? "✅ " : "") + nm(id), () => { mate = mate === id ? null : id; open(); }); b.dataset.mate = id; r.append(b); }); parts.push(r); }
       const go = btn(L("🧑‍🍳 앞치마 두르기", "🧑‍🍳 Put on an apron"), () => { if (start(mate)) mate = null; open(); }); go.dataset.go = "start"; parts.push(go);
