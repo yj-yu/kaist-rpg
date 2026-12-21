@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["firstmeal", "u", ["첫 밥상 조수", "First Meal Helper"], ["보문산 아래 혼자 된 할아버지가 처음으로 자기 밥상을 차리도록 돕기", "Help a recently widowed grandpa below Bomunsan cook their own meals for the first time"], "firstMealDone", 1],
     ["youngcare", "u", ["스물네 칸 친구", "Friend of the Twenty-Four Boxes"], ["탄방동에서 가족을 돌보는 열아홉 청년에게 자기 시간을 찾아 주기", "Help a nineteen-year-old family caregiver in Tanbang-dong find time of their own"], "youngCareDone", 1],
     ["wormbox", "u", ["지렁이 상자 조수", "Worm Box Assistant"], ["신성동 아파트에서 반대하던 이웃들과 함께 지렁이 퇴비 상자 키우기", "Grow a worm compost box with once-skeptical neighbors at a Sinseong-dong apartment"], "wormBoxDone", 1],
     ["sharecab", "u", ["합승 택시 조 짜기", "Ride-Share Planner"], ["관저 산자락 마을 어르신 넷의 병원 택시를 한 대로 묶기", "Combine four elders' hospital taxis into one in a Gwanjeo hillside village"], "shareCabDone", 1],
@@ -962,6 +963,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("firstMeal", e => { if (e?.done) bump("firstMealDone"); });
     K.on("youngCare", e => { if (e?.done) bump("youngCareDone"); });
     K.on("wormBox", e => { if (e?.done) bump("wormBoxDone"); });
     K.on("shareCab", e => { if (e?.done) bump("shareCabDone"); });
