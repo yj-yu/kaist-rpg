@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["dadbraid", "u", ["세 가닥의 조교", "Assistant of Three Strands"], ["가양동에서 혼자 아이를 키우는 연우 아빠가 학예회 날 채이 머리를 직접 땋도록 함께 연습하기", "Practice with Yeonu, a single dad in Gayang-dong, until they can braid Chaei's hair themselves on talent show day"], "dadBraidDone", 1],
     ["samecolor", "u", ["무늬로 나누는 사람", "The One Who Sorts by Pattern"], ["갈마동 축구 교실에서 색약이 있는 겨레와 모두가 덜 헷갈리는 판 만들기", "Make the game less confusing for everyone, starting with Gyeore's color deficiency, at Galma-dong kids' soccer"], "sameColorDone", 1],
     ["midnightcharge", "u", ["두 칸 떨어진 자리", "Two Seats Away"], ["대전역 대합실에서 집을 나온 열여섯 새결이 스스로 다음 걸음을 고르기까지 곁에 있기", "Stay near Saegyeol, 16 and away from home, at the Daejeon Station waiting hall until they choose their own next step"], "midnightChargeDone", 1],
     ["goryeoroots", "u", ["세 나라 말의 이웃", "Neighbor in Three Languages"], ["노은에서 고려인 4세 사샤가 자기 뿌리를 부족함이 아니라 이야기로 꺼내도록 곁에 있기", "Stand by Sasha, a fourth-generation Koryo-saram in Noeun, until they tell their roots as a story rather than a lack"], "goryeoRootsDone", 1],
@@ -978,6 +979,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("dadBraid", e => { if (e?.done) bump("dadBraidDone"); });
     K.on("sameColor", e => { if (e?.done) bump("sameColorDone"); });
     K.on("midnightCharge", e => { if (e?.done) bump("midnightChargeDone"); });
     K.on("goryeoRoots", e => { if (e?.done) bump("goryeoRootsDone"); });
