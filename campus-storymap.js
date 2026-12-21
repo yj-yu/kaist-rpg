@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["quiethour", "🔇", ["화요일 조용한 한 시간", "The Quiet Hour on Tuesdays"], "noeun", null, () => (K.quietHour?.state?.step || 0) > 0, () => K.quietHour?.open?.()],
       ["firstmeal", "🫕", ["일흔여섯의 첫 밥상", "A First Meal at Seventy-Six"], "junggu-south", null, () => (K.firstMeal?.state?.step || 0) > 0, () => K.firstMeal?.open?.()],
       ["youngcare", "🧡", ["열아홉의 약 봉투", "Nineteen, With a Pill Pouch"], "dunsan-tanbang", null, () => (K.youngCare?.state?.step || 0) > 0, () => K.youngCare?.open?.()],
       ["wormbox", "🪱", ["지렁이 상자 아파트", "The Worm Box Apartment"], "doryong-sinseong", null, () => (K.wormBox?.state?.step || 0) > 0, () => K.wormBox?.open?.()],
