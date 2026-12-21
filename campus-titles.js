@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["shortsleeve", "u", ["삼 분 안에", "Within Three Minutes"], ["아토피로 한여름에도 긴소매를 입던 서이가 숨지 않고 관리법을 익혀 반소매로 여름을 보내도록 함께하기", "Help Seoi, who wore long sleeves all summer because of atopic dermatitis, learn to manage it without hiding and spend a summer in short sleeves"], "shortSleeveDone", 1],
     ["nightcarer", "u", ["말투보다 손", "Hands, Not Accent"], ["연변에서 온 간병인 금화가 말투 대신 돌봄으로 인정받고 쉬는 날과 자기 꿈을 되찾도록 함께하기", "Help Geumhwa, a caregiver from Yanbian, be judged by the care rather than the accent, and win back days off and a dream of their own"], "nightCarerDone", 1],
     ["namecall", "u", ["노크 두 번", "Knock Twice"], ["엄마의 재혼으로 새 가족과 살게 된 솔빈이 재촉 없이 자기 속도로 부르는 이름과 자리를 찾도록 함께하기", "Help Solbin, living with a new family after Mom remarried, find names and a place at their own pace, without being rushed"], "nameCallDone", 1],
     ["raisehand", "u", ["열 번 들면 열 번", "Ten Raises, Ten Stops"], ["어릴 때 기억으로 십 년 치과를 피한 수하가 멈춤 신호를 직접 정하고 한 단계씩 치료받도록 함께하기", "Help Suha, who avoided the dentist for ten years over a childhood memory, set a personal stop signal and get treated one step at a time"], "raiseHandDone", 1],
@@ -1025,6 +1026,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("shortSleeve", e => { if (e?.done) bump("shortSleeveDone"); });
     K.on("nightCarer", e => { if (e?.done) bump("nightCarerDone"); });
     K.on("nameCall", e => { if (e?.done) bump("nameCallDone"); });
     K.on("raiseHand", e => { if (e?.done) bump("raiseHandDone"); });

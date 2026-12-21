@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["shortsleeve", "🩳", ["반소매의 여름", "A Short-Sleeve Summer"], "wolpyeong-galma", null, () => (K.shortSleeve?.state?.step || 0) > 0, () => K.shortSleeve?.open?.()],
       ["nightcarer", "🌜", ["새벽 세 시의 간병인", "The 3 A.M. Caregiver"], "station-market", null, () => (K.nightCarer?.state?.step || 0) > 0, () => K.nightCarer?.open?.()],
       ["namecall", "🤝", ["부르는 이름", "What I Call You"], "noeun", null, () => (K.nameCall?.state?.step || 0) > 0, () => K.nameCall?.open?.()],
       ["raisehand", "🦷", ["왼손을 들면 멈춰요", "Raise Your Left Hand to Stop"], "junggu-south", null, () => (K.raiseHand?.state?.step || 0) > 0, () => K.raiseHand?.open?.()],
