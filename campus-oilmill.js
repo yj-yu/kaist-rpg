@@ -1,4 +1,4 @@
-/* campus-oilmill.js: 🫙 송촌 방앗간의 마지막 가을. 송촌동 오십 년 된 방앗간 할아버지(지어낸 인물)가 문을 닫으려 하고, 디자인을 하는 손녀가 이어받고 싶어 한다. 둘 사이를 잇는 시내 이야기 다섯 장.
+/* campus-oilmill.js: 🫙 송촌 방앗간의 마지막 가을. 송촌동 오십 년 된 방앗간 할아버지(지어낸 인물)가 문을 닫으려 하고, 디자인을 하는 손주가 이어받고 싶어 한다. 둘 사이를 잇는 시내 이야기 다섯 장.
    - 버스로 대덕 송촌(daedeok-songchon)에 내릴 때 둘에 하나꼴(장 사이 하루 이상)로 다음 장이 열린다. 알림과 목표판 줄.
    - 1장 볶은 깨 냄새, 2장 이름 적힌 기름병, 3장 새 상표 그리기(친구 부탁), 4장 다시 여는 날 떡 돌리기, 5장 가게 열쇠.
    - 좋은 고르기면 정(warm) +1. 끝에 정 3 이상이면 가방 sesame_oil(갓 짠 참기름 한 병, 버프).
@@ -13,24 +13,24 @@
   // 장: [장면, 고르기 [글, 좋은가, 반응]]
   const STEPS = [
     [["송촌동 골목 끝, 고소한 냄새가 버스 정류장까지 번진다. 낡은 방앗간 안에서 할아버지가 깨를 볶고 있다. 셔터에 '이달 말 폐업' 종이가 붙어 있다. \"오십 년 했으면 됐지.\"", "At the end of a Songchon-dong alley, a nutty smell drifts all the way to the bus stop. In an old mill, a grandpa is roasting sesame. A 'closing at month's end' notice hangs on the shutter. \"Fifty years is enough.\""],
-      [[["\"냄새 따라 왔어요. 조금 구경해도 돼요?\"", "\"I followed the smell. Mind if I watch?\""], 1, ["할아버지가 주걱을 건넨다. \"저어 봐. 타기 직전이 제일 고소해.\" 깨가 탁탁 튄다.", "He hands you the paddle. \"Stir. It's best right before it burns.\" The seeds pop and crackle."]],
-       [["폐업 종이를 가리키며 이유를 묻는다", "Point at the notice and ask why"], 1, ["\"손이 예전 같지 않아. 손녀가 하겠다는데, 젊은 애가 이걸 왜 하나 싶고.\"", "\"My hands aren't what they were. My granddaughter wants to take over, but why would a young person want this?\""]],
-       [["\"요즘은 마트 참기름이 싸던데요.\"", "\"Store-bought sesame oil is cheaper these days.\""], 0, ["\"그렇지.\" 할아버지가 불을 줄인다. 깨 볶는 소리가 작아진다.", "\"Right.\" He turns down the flame. The crackling fades."]]]],
-    [["손녀가 와 있다. 선반 가득 빈 유리병에 이름표가 붙어 있다. '307호 할머니', '세탁소 사장님'. \"단골들이 병을 맡겨 두고 채워 가요. 이 병들 때문에 못 닫겠어요.\"", "The granddaughter is here. Shelves of empty glass bottles, each labeled: 'Grandma in 307', 'Laundry owner'. \"Regulars leave their bottles to be refilled. These bottles are why I can't let it close.\""],
-      [[["병마다 언제부터 맡겼는지 묻는다", "Ask how long each bottle has been here"], 1, ["할아버지가 병을 하나씩 들며 말한다. \"이건 이십 년, 이건 그 집 딸 시집갈 때부터.\" 손녀가 몰래 받아 적는다.", "He lifts each bottle. \"Twenty years, this one. This one since their daughter married.\" The granddaughter quietly takes notes."]],
-       [["병 이름표 사진을 찍어 둔다", "Photograph the bottle labels"], 1, ["손녀가 사진을 보더니 눈을 반짝인다. \"이거 그대로 가게 벽에 붙이면 좋겠다.\"", "She looks at the photos, eyes bright. \"These would look great on the shop wall just as they are.\""]],
-       [["\"병 관리가 번거롭겠네요.\"", "\"Managing all these must be a pain.\""], 0, ["손녀가 웃는다. \"번거로운 게 이 집 맛이에요.\"", "She laughs. \"The hassle is this place's flavor.\""]]]],
-    [["손녀가 새 상표를 그리고 있다. 할아버지는 옛 글씨체를 고집한다. \"간판 글씨는 내가 직접 쓴 거야.\" 둘이 종이 한 장을 사이에 두고 말이 없다.", "The granddaughter is sketching a new label. Grandpa insists on the old lettering. \"I painted that sign myself.\" They sit in silence over a single sheet of paper."],
-      [[["\"할아버지 글씨를 그대로 상표에 넣어요\"", "\"Put Grandpa's handwriting right on the label\""], 1, ["손녀가 연필을 멈춘다. 할아버지 글씨를 따라 그리니, 둘 다 마음에 드는 상표가 된다.", "She stops her pencil and traces his handwriting. A label they both like."]],
-       ["friend", 1, ["친구가 할아버지 손글씨를 휴대폰으로 찍어 상표 시안을 만든다. 할아버지가 안경을 고쳐 쓰고 한참 본다.", "Your friend photographs his handwriting and mocks up a label. Grandpa adjusts his glasses and stares a long while."]],
-       [["\"요즘 감성으로 확 바꿔요\"", "\"Go fully modern\""], 0, ["할아버지가 종이를 밀어 둔다. 손녀가 한숨을 쉰다.", "Grandpa pushes the paper away. The granddaughter sighs."]]]],
+      [[["\"냄새 따라 왔어요. 조금 구경해도 돼요?\"", "\"I followed the smell. Mind if I watch?\""], 1, ["할아버지가 주걱을 건넨다. \"저어 봐. 타기 직전이 제일 고소해.\" 깨가 탁탁 튄다.", "Grandpa hands you the paddle. \"Stir. It's best right before it burns.\" The seeds pop and crackle."]],
+       [["폐업 종이를 가리키며 이유를 묻는다", "Point at the notice and ask why"], 1, ["\"손이 예전 같지 않아. 손주가 하겠다는데, 젊은 애가 이걸 왜 하나 싶고.\"", "\"My hands aren't what they were. My grandkid wants to take over, but why would a young person want this?\""]],
+       [["\"요즘은 마트 참기름이 싸던데요.\"", "\"Store-bought sesame oil is cheaper these days.\""], 0, ["\"그렇지.\" 할아버지가 불을 줄인다. 깨 볶는 소리가 작아진다.", "\"Right.\" Grandpa turns down the flame. The crackling fades."]]]],
+    [["손주가 와 있다. 선반 가득 빈 유리병에 이름표가 붙어 있다. '307호 할머니', '세탁소 사장님'. \"단골들이 병을 맡겨 두고 채워 가요. 이 병들 때문에 못 닫겠어요.\"", "The grandkid is here. Shelves of empty glass bottles, each labeled: 'Grandma in 307', 'Laundry owner'. \"Regulars leave their bottles to be refilled. These bottles are why I can't let it close.\""],
+      [[["병마다 언제부터 맡겼는지 묻는다", "Ask how long each bottle has been here"], 1, ["할아버지가 병을 하나씩 들며 말한다. \"이건 이십 년, 이건 그 집 막내 분가할 때부터.\" 손주가 몰래 받아 적는다.", "Grandpa lifts each bottle. \"Twenty years, this one. This one since that family's kid moved out.\" The grandkid quietly takes notes."]],
+       [["병 이름표 사진을 찍어 둔다", "Photograph the bottle labels"], 1, ["손주가 사진을 보더니 눈을 반짝인다. \"이거 그대로 가게 벽에 붙이면 좋겠다.\"", "The grandkid looks at the photos, eyes bright. \"These would look great on the shop wall just as they are.\""]],
+       [["\"병 관리가 번거롭겠네요.\"", "\"Managing all these must be a pain.\""], 0, ["손주가 웃는다. \"번거로운 게 이 집 맛이에요.\"", "The grandkid laughs. \"The hassle is this place's flavor.\""]]]],
+    [["손주가 새 상표를 그리고 있다. 할아버지는 옛 글씨체를 고집한다. \"간판 글씨는 내가 직접 쓴 거야.\" 둘이 종이 한 장을 사이에 두고 말이 없다.", "The grandkid is sketching a new label. Grandpa insists on the old lettering. \"I painted that sign myself.\" They sit in silence over a single sheet of paper."],
+      [[["\"할아버지 글씨를 그대로 상표에 넣어요\"", "\"Put Grandpa's handwriting right on the label\""], 1, ["손주가 연필을 멈춘다. 할아버지 글씨를 따라 그리니, 둘 다 마음에 드는 상표가 된다.", "The grandkid stops their pencil and traces Grandpa's handwriting. A label they both like."]],
+       ["friend", 1, ["친구가 할아버지 손글씨를 휴대폰으로 찍어 상표 시안을 만든다. 할아버지가 안경을 고쳐 쓰고 한참 본다.", "Your friend photographs Grandpa's handwriting and mocks up a label. Grandpa adjusts their glasses and stares a long while."]],
+       [["\"요즘 감성으로 확 바꿔요\"", "\"Go fully modern\""], 0, ["할아버지가 종이를 밀어 둔다. 손주가 한숨을 쉰다.", "Grandpa pushes the paper away. The grandkid sighs."]]]],
     [["다시 여는 날. 셔터에 새 상표가 붙었다. 할아버지가 시루떡을 쪄 놓고 말한다. \"단골 집에 돌려야지.\" 떡 접시가 스무 개다.", "Reopening day. The new label is on the shutter. Grandpa has steamed rice cake. \"Got to take some to the regulars.\" Twenty plates."],
-      [[["병 이름표 순서대로 집집마다 돌린다", "Deliver in the order of the bottle labels"], 1, ["307호 할머니가 문을 열자마자 운다. \"닫는 줄 알았어.\" 떡 접시가 빈 병과 함께 돌아온다.", "The grandma in 307 tears up as she opens the door. \"I thought it was closing.\" The plate comes back with an empty bottle."]],
-       [["손녀와 둘이 나눠 돌린다", "Split the route with the granddaughter"], 1, ["골목 반대편에서 손녀 웃음소리가 들린다. 동네가 떡 냄새와 깨 냄새로 가득하다.", "You hear her laughing from the other end of the alley. The neighborhood smells of rice cake and sesame."]],
+      [[["병 이름표 순서대로 집집마다 돌린다", "Deliver in the order of the bottle labels"], 1, ["307호 할머니가 문을 열자마자 운다. \"닫는 줄 알았어.\" 떡 접시가 빈 병과 함께 돌아온다.", "Grandma in 307 tears up at the door. \"I thought it was closing.\" The plate comes back with an empty bottle."]],
+       [["손주와 둘이 나눠 돌린다", "Split the route with the grandkid"], 1, ["골목 반대편에서 손주 웃음소리가 들린다. 동네가 떡 냄새와 깨 냄새로 가득하다.", "You hear the grandkid laughing from the other end of the alley. The neighborhood smells of rice cake and sesame."]],
        [["가게 앞에 떡을 쌓아 두고 가져가게 한다", "Stack the cake out front for people to take"], 0, ["떡은 금방 사라진다. 누가 가져갔는지는 모른다.", "The cake vanishes fast. No telling who took it."]]]],
-    [["한 달 뒤. 할아버지가 손녀에게 가게 열쇠를 건넨다. \"불 조절만 잘하면 돼.\" 손녀가 열쇠를 받고 첫 병에 기름을 따른다. 그 병을 당신에게 내민다.", "A month later, Grandpa hands his granddaughter the shop keys. \"Just mind the flame.\" She fills the first bottle and holds it out to you."],
-      [[["\"제 병도 선반에 올려 주세요\"", "\"Put a bottle of mine on the shelf too\""], 1, ["손녀가 새 이름표에 적는다. '카이스트 학생'. 선반 맨 끝에 병이 하나 늘었다.", "She writes a new label: 'KAIST student.' One more bottle at the end of the shelf."]],
-       [["할아버지에게 볶는 법을 한 번 더 배운다", "Learn the roasting once more from Grandpa"], 1, ["\"타기 직전.\" 할아버지가 손녀와 당신 손 위에 손을 얹는다.", "\"Right before it burns.\" He rests his hand over both of yours."]],
+    [["한 달 뒤. 할아버지가 손주에게 가게 열쇠를 건넨다. \"불 조절만 잘하면 돼.\" 손주가 열쇠를 받고 첫 병에 기름을 따른다. 그 병을 당신에게 내민다.", "A month later, Grandpa hands the grandkid the shop keys. \"Just mind the flame.\" The grandkid fills the first bottle and holds it out to you."],
+      [[["\"제 병도 선반에 올려 주세요\"", "\"Put a bottle of mine on the shelf too\""], 1, ["손주가 새 이름표에 적는다. '카이스트 학생'. 선반 맨 끝에 병이 하나 늘었다.", "The grandkid writes a new label: 'KAIST student.' One more bottle at the end of the shelf."]],
+       [["할아버지에게 볶는 법을 한 번 더 배운다", "Learn the roasting once more from Grandpa"], 1, ["\"타기 직전.\" 할아버지가 손주와 당신 손 위에 손을 얹는다.", "\"Right before it burns.\" Grandpa rests a hand over both of yours."]],
        [["병만 받고 버스 시간에 맞춰 간다", "Take the bottle and run for the bus"], 0, ["버스 창밖으로 방앗간 연기가 보인다. 오늘도 깨를 볶나 보다.", "From the bus you see smoke from the mill. Roasting again today."]]]]
   ];
   const N = STEPS.length;
@@ -97,7 +97,7 @@
           if (res.react) p.append(el("p", "say", P(res.react)));
           if (res.done) {
             p.id = "oilmill-done";
-            p.append(el("p", null, res.gift ? L("참기름 한 병을 가방에 넣었다. \"다 쓰면 병 들고 와. 채워 줄게.\"", "You tuck the bottle of sesame oil into your bag. \"Bring the bottle back when it's empty. I'll refill it.\"") : L("방앗간 굴뚝에서 연기가 올라간다. 손녀가 주걱을 젓는다.", "Smoke rises from the mill chimney. The granddaughter stirs the paddle.")));
+            p.append(el("p", null, res.gift ? L("참기름 한 병을 가방에 넣었다. \"다 쓰면 병 들고 와. 채워 줄게.\"", "You tuck the bottle of sesame oil into your bag. \"Bring the bottle back when it's empty. I'll refill it.\"") : L("방앗간 굴뚝에서 연기가 올라간다. 손주가 주걱을 젓는다.", "Smoke rises from the mill chimney. The grandkid stirs the paddle.")));
           }
           open(p);
         });

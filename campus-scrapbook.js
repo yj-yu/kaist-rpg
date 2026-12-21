@@ -121,7 +121,7 @@
     on("morningClub", e => e.done ? ["🤸", "보문산 약수터 체조 모임에 새 현수막이 걸렸다. '그리고 내일도.'", "A new banner went up at the Bomunsan spring club: 'And tomorrow too.'"] : null);
     on("rooftopBees", e => e.done ? ["🐝", "노은 옥상 벌통이 반석천 꿀벌 정원으로 이사했다. 민원 쪽지는 견학 신청서가 됐다.", "The Noeun rooftop hives moved to the Banseokcheon bee garden. The complaint note became a field-trip sign-up."] : null);
     on("laundrySuit", e => e.done ? ["👔", "가양동 세탁소 정장이 삼 년 만에 주인을 만났다. 이제 면접 보는 학생들이 빌려 입는다.", "The Gayang laundry suit met its owner after three years. Now students borrow it for interviews."] : null);
-    on("oilMill", e => e.done ? ["🫙", "송촌 방앗간이 손녀에게 넘어갔다. 선반 맨 끝에 '카이스트 학생' 병이 있다.", "The Songchon mill passed to the granddaughter. At the end of the shelf is a bottle labeled 'KAIST student.'"] : null);
+    on("oilMill", e => e.done ? ["🫙", "송촌 방앗간이 손주에게 넘어갔다. 선반 맨 끝에 '카이스트 학생' 병이 있다.", "The Songchon mill passed to the grandkid. At the end of the shelf is a bottle labeled 'KAIST student.'"] : null);
     on("shoeBooth", e => e.done ? ["👞", "시청역 구두 수선 부스가 몇 걸음 옮겨 새로 칠해졌다. 단골 공책 맨 끝에 내 이름도 있다.", "The City Hall shoe booth moved a few steps and got fresh paint. My name is at the end of the regulars' notebook."] : null);
     on("postcards", e => e.done ? ["✉️", "삼십 년 전 부치지 못한 엽서가 주인을 찾았다. 신성동 문방구 창에 엽서 두 장이 나란히 붙었다.", "A postcard unsent for thirty years found its owner. Two cards now hang side by side in the Sinseong-dong shop window."] : null);
     on("expoPass", e => e.done ? ["🎫", "한빛탑 아래서 1993년 엑스포 여권과 도윤의 새 여권을 나란히 놓고 사진을 찍었다.", "Under Hanbit Tower, photographed the 1993 Expo passport next to Doyun's new one."] : null);
