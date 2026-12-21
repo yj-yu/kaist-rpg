@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["handshoe", "u", ["번개 뒤꿈치 조수", "Lightning Heel Assistant"], ["은행동 수제화 장인과 다리 길이가 다른 아이의 달리기 신발 만들기", "Make running shoes for a kid with uneven legs with an Eunhaeng-dong shoemaker"], "handShoeDone", 1],
     ["ringring", "u", ["전화 연습 상대", "Practice Call Partner"], ["송촌 분식집에서 전화가 무서운 알바와 전화 받는 법을 같이 만들기", "Help a phone-shy part-timer at a Songchon snack shop learn to take calls"], "ringRingDone", 1],
     ["blossomwalk", "u", ["꽃길 휠체어 길잡이", "Blossom Path Wheelchair Guide"], ["유성 요양원 휠체어 어르신들을 벚꽃길까지 모시고 나가기", "Take wheelchair-using residents of a Yuseong care home out to the cherry blossom path"], "blossomWalkDone", 1],
     ["bluelight", "u", ["빛으로 지키는 동료", "Coworker Who Guards With Light"], ["관평 공단 공장에서 청각장애 동료와 함께 소리 대신 빛과 손말로 안전을 만들기", "Build safety with light and signs instead of sound, alongside a deaf coworker at a Gwanpyeong factory"], "blueLightDone", 1],
@@ -958,6 +959,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("handShoe", e => { if (e?.done) bump("handShoeDone"); });
     K.on("ringRing", e => { if (e?.done) bump("ringRingDone"); });
     K.on("blossomWalk", e => { if (e?.done) bump("blossomWalkDone"); });
     K.on("blueLight", e => { if (e?.done) bump("blueLightDone"); });
