@@ -54,6 +54,7 @@
       ["shoebooth", "👞", ["시청역 구두 수선 부스", "The City Hall shoe booth"], "dunsan-tanbang", null, () => (K.shoeBooth?.state?.step || 0) > 0, () => K.shoeBooth?.open?.()],
       ["postcards", "✉️", ["부치지 못한 엽서", "The unsent postcard"], "doryong-sinseong", null, () => (K.postcards?.state?.step || 0) > 0, () => K.postcards?.open?.()],
       ["expopass", "🎫", ["1993년 엑스포 여권", "The 1993 Expo passport"], "doryong-sinseong", null, () => (K.expoPass?.state?.step || 0) > 0, () => K.expoPass?.open?.()],
+      ["raisehand", "🦷", ["왼손을 들면 멈춰요", "Raise Your Left Hand to Stop"], "junggu-south", null, () => (K.raiseHand?.state?.step || 0) > 0, () => K.raiseHand?.open?.()],
       ["debtlist", "🐷", ["빚 목록 한 장", "One Page of Debts"], "dunsan-tanbang", null, () => (K.debtList?.state?.step || 0) > 0, () => K.debtList?.open?.()],
       ["tavlatea", "🟤", ["타블라와 튤립 잔", "Tavla and Tulip Glasses"], "doryong-sinseong", null, () => (K.tavlaTea?.state?.step || 0) > 0, () => K.tavlaTea?.open?.()],
       ["nodebut", "🩰", ["데뷔 없는 무대", "A Stage Without a Debut"], "doan-gwanjeo", null, () => (K.noDebut?.state?.step || 0) > 0, () => K.noDebut?.open?.()],
