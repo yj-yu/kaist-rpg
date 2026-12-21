@@ -157,6 +157,7 @@
     shoeBooth: { ev: "shoeBooth", ok: e => e?.done, pts: 3, ic: "👞", n: ["시청역 구두 수선 부스", "The City Hall shoe booth"] },
     postcards: { ev: "postcards", ok: e => e?.done, pts: 3, ic: "✉️", n: ["부치지 못한 엽서", "The unsent postcard"] },
     expopass: { ev: "expoPass", ok: e => e?.done, pts: 3, ic: "🎫", n: ["1993년 엑스포 여권", "The 1993 Expo passport"] },
+    railhouse: { ev: "railHouse", ok: e => e?.done, pts: 3, ic: "🚂", n: ["관사촌 마지막 신호등", "The Last Signal Lamp of the Railway Houses"] },
     benchchess: { ev: "benchChess", ok: e => e?.done, pts: 3, ic: "🐿️", n: ["벤치 위의 체스판", "A Chessboard on the Bench"] },
     alleyplate: { ev: "alleyPlate", ok: e => e?.done, pts: 3, ic: "🟥", n: ["번지가 뛰는 골목", "The Alley Where Numbers Jump"] },
     budgetstop: { ev: "budgetStop", ok: e => e?.done, pts: 3, ic: "🧃", n: ["그늘 없는 정류장", "The Stop With No Shade"] },
