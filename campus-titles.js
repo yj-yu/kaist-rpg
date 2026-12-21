@@ -205,6 +205,7 @@
     ["shoebooth", "u", ["부스 지킴이", "Booth Keeper"], ["시청역 구두 수선 부스를 새 자리로 옮기기까지 함께하기", "See the City Hall shoe booth through to its new spot"], "shoeDone", 1],
     ["postcards", "u", ["삼십 년 늦은 우체부", "Mail Carrier, Thirty Years Late"], ["신성동 문방구의 부치지 못한 엽서를 주인에게 전하기", "Deliver the Sinseong-dong shop's unsent postcard to its owner"], "postcardsDone", 1],
     ["expopass", "u", ["엑스포 여권 지기", "Expo Passport Keeper"], ["한빛탑 윤 할머니의 엑스포 이야기를 끝까지 함께하기", "See Grandma Yoon's Expo story through to the end"], "expoPassDone", 1],
+    ["halfmoon", "u", ["반은 나, 반은 너", "Half Me, Half You"], ["발달장애 동생 곁에서 늘 괜찮다고만 하던 별하가 자기 시간과 자기 발표를 되찾도록 함께하기", "Help Byeolha, who always says \"It's fine\" beside a developmentally disabled sibling, reclaim their own time and their own presentation"], "halfMoonDone", 1],
     ["fivecard", "u", ["안 하는 게 더 많아", "Mostly What Not to Do"], ["뇌전증이 있는 온결이 숨기지 않고 대처 카드를 들고 동네 빵집 알바를 시작하도록 함께하기", "Help Ongyeol, who has epilepsy, stop hiding it and start a neighborhood bakery job with a seizure card"], "fiveCardDone", 1],
     ["hedgehome", "u", ["선반 하나만큼", "One Shelf's Worth"], ["십 년 동안 아무것도 버리지 못한 태곤 할아버지가 직접 고르며 집을 되찾도록 함께하기", "Help Grandpa Taegon, who couldn't let go of anything for ten years, reclaim home by choosing for themselves"], "hedgeHomeDone", 1],
     ["talkboard", "u", ["엇박이 내 스타일", "Offbeat Is My Style"], ["태블릿으로 말하는 라율이 대신 대답하는 사람들을 지나 혼자 기차를 타고 부산 공연에 가도록 함께하기", "Help Rayul, who speaks through a tablet, get past people answering for them and take the train alone to a concert in Busan"], "talkBoardDone", 1],
@@ -1015,6 +1016,7 @@
     K.on("shoeBooth", e => { if (e?.done) bump("shoeDone"); });
     K.on("postcards", e => { if (e?.done) bump("postcardsDone"); });
     K.on("expoPass", e => { if (e?.done) bump("expoPassDone"); });
+    K.on("halfMoon", e => { if (e?.done) bump("halfMoonDone"); });
     K.on("fiveCard", e => { if (e?.done) bump("fiveCardDone"); });
     K.on("hedgeHome", e => { if (e?.done) bump("hedgeHomeDone"); });
     K.on("talkBoard", e => { if (e?.done) bump("talkBoardDone"); });
