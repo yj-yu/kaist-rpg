@@ -1,0 +1,15 @@
+{"shots":[
+  {"name":"pot-gung","road":"궁동 골목 화분","kind":"synthetic-wall","eye":1.2,"pitch":-18,"fov":31,"excludeFromVerifiedComparison":true,"options":[{"x":-781.7707758366205,"z":880.3890701997542,"bearing":0.21157872628282348}]},
+  {"name":"pot-eoeun","road":"어은동 골목 화분","kind":"synthetic-wall","eye":1.2,"pitch":-18,"fov":31,"excludeFromVerifiedComparison":true,"options":[{"x":-409.9406554512629,"z":808.7198202163746,"bearing":331.08288979420865}]},
+  {"name":"grade-34","road":"경계부 화분 34","kind":"synthetic-wall","eye":0.49,"pitch":-6,"fov":32,"excludeFromVerifiedComparison":true,"options":[{"x":-293.5089434563078,"z":1002.1227364382811,"bearing":158.10792295855265}]},
+  {"name":"grade-41","road":"경계부 화분 41","kind":"synthetic-wall","eye":0.49,"pitch":-6,"fov":32,"excludeFromVerifiedComparison":true,"options":[{"x":-1876.7094765434142,"z":1097.2780669061026,"bearing":97.17171216538748}]},
+  {"name":"grade-83","road":"경계부 화분 83","kind":"synthetic-wall","eye":0.49,"pitch":-6,"fov":32,"excludeFromVerifiedComparison":true,"options":[{"x":-1527.4843314862583,"z":1005.0686508948097,"bearing":196.58316850267235}]},
+  {"name":"grade-85","road":"경계부 화분 85","kind":"synthetic-wall","eye":0.49,"pitch":-6,"fov":32,"excludeFromVerifiedComparison":true,"options":[{"x":-1280.813508470636,"z":1091.2377811487524,"bearing":196.06592610355472}]},
+  {"name":"reverse-85","road":"경계부 화분 85 반대편","kind":"synthetic-wall","eye":1.45,"pitch":-28,"fov":48,"excludeFromVerifiedComparison":true,"options":[{"x":-1282.0311786708357,"z":1095.465934325205,"bearing":16.065926103554716}]},
+  {"name":"over-85","road":"경계부 화분 85 상부","kind":"synthetic-wall","eye":3.2,"pitch":-53,"fov":48,"excludeFromVerifiedComparison":true,"options":[{"x":-1281.9521152014468,"z":1091.2165961559788,"bearing":166.06592610355472}]},
+  {"name":"seam-86-0","road":"단차 86번 정면","kind":"synthetic-wall","eye":1.3,"pitch":-24,"fov":39,"excludeFromVerifiedComparison":true,"options":[{"x":-1030.5931842739576,"z":1123.9716500111492,"bearing":159.9439052634248}]},
+  {"name":"seam-86-1","road":"단차 86번 반대편","kind":"synthetic-wall","eye":1.25,"pitch":-23,"fov":39,"excludeFromVerifiedComparison":true,"options":[{"x":-1028.8784844044446,"z":1128.66843661025,"bearing":339.9439052634248}]},
+  {"name":"seam-5-0","road":"화분 5번 정면","kind":"synthetic-wall","eye":1.1,"pitch":-18,"fov":36,"excludeFromVerifiedComparison":true,"options":[{"x":-248.224380014826,"z":750.1565036342796,"bearing":325.49413463928425}]},
+  {"name":"seam-5-1","road":"화분 5번 반대편","kind":"synthetic-wall","eye":1.1,"pitch":-18,"fov":36,"excludeFromVerifiedComparison":true,"options":[{"x":-251.86722448507413,"z":749.3474168198578,"bearing":59.55046536966074}]},
+  {"name":"door-23","road":"어은로48번길 23 출입구","kind":"synthetic-wall","eye":1.57,"pitch":0,"fov":46,"excludeFromVerifiedComparison":true,"options":[{"x":-246.7473,"z":751.0971,"bearing":325.3}]}
+]}

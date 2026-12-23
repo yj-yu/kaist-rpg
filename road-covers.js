@@ -79,6 +79,19 @@
       g.fillStyle = "#2a2b2a"; g.fillRect(6, 6, w - 12, h - 12);
       g.fillStyle = "#6d6e6a"; for (let x = 10; x < w - 10; x += 8) g.fillRect(x, 8, 3, h - 16);
       g.fillStyle = "#5f605c"; g.fillRect(6, h / 2 - 2, w - 12, 4);
+      // Cast lips, slot shadows and two pairs of recessed fasteners.
+      for(let x=10;x<w-10;x+=8){
+        g.fillStyle="#a19d90";g.fillRect(x,8,1,h-16);
+        g.fillStyle="#171917";g.fillRect(x+3,8,2,h-16);
+      }
+      for(const y of [5,61,120]){
+        g.fillStyle="#484743";g.fillRect(5,y,54,5);
+        g.fillStyle="#918e82";g.fillRect(5,y,54,2);
+      }
+      for(const x of [1,58])for(const y of [11,112]){
+        g.fillStyle="#262522";g.fillRect(x,y,4,5);
+        g.fillStyle="#99968b";g.fillRect(x+1,y+1,2,2);
+      }
     });
     // 맨홀 뚜껑: 둥근 쇠 뚜껑, 바깥 테와 격자 무늬. 원 밖은 투명
     const holeTex = canvas(128, 128, (g, w) => {
@@ -91,10 +104,34 @@
       for (let k = -c; k < c * 2; k += 12) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + w, w); g.stroke(); g.beginPath(); g.moveTo(k + w, 0); g.lineTo(k, w); g.stroke(); }
       g.restore();
       g.strokeStyle = "#5e5d57"; g.lineWidth = 4; g.beginPath(); g.arc(c, c, c - 24, 0, Math.PI * 2); g.stroke();
+      // Estimated seating ring and opposing key recesses, no city seal.
+      for(const [radius,stroke] of [[60,"#858174"],[56,"#282928"],[52,"#76756d"]]){
+        g.strokeStyle=stroke;g.lineWidth=2;g.beginPath();g.arc(c,c,radius,0,2*Math.PI);g.stroke();
+      }
+      for(const y of [18,110]){
+        g.fillStyle="#99978b";g.fillRect(53,y-4,22,9);
+        g.fillStyle="#202221";g.fillRect(54,y-4,20,7);
+        g.fillStyle="#69685f";g.fillRect(59,y-3,10,2);
+      }
     });
-    function mat(map, alpha) {
-      return new T.MeshStandardMaterial({ map, roughness: .75, metalness: .35, alphaTest: alpha ? .5 : 0, transparent: false,
-        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    function mat(map, alpha, bumpScale) {
+      const base = { map, alphaTest: alpha ? .5 : 0, transparent: false,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
+      if (K.tier === "low") {
+        const m = new T.MeshLambertMaterial(base);
+        m.userData.coverSurface = "flat-low";
+        return m;
+      }
+      // Reuse the procedural casting image as non-colour height data. This
+      // adds recessed bars and a raised manhole grid without another image,
+      // mesh or draw call. The relief is an estimated millimetre-scale cue.
+      const bump = map.clone();
+      bump.colorSpace = T.NoColorSpace;
+      bump.needsUpdate = true;
+      const m = new T.MeshStandardMaterial({ ...base, roughness: .48, metalness: .62,
+        bumpMap: bump, bumpScale });
+      m.userData.coverSurface = "cast-iron-relief";
+      return m;
     }
     const quat = new T.Quaternion(), up = new T.Vector3(0, 1, 0), nrm = new T.Vector3(), q2 = new T.Quaternion(), m4 = new T.Matrix4(), one = new T.Vector3(1, 1, 1), pos = new T.Vector3();
     function instanced(list, geo, material, name) {
@@ -119,8 +156,53 @@
     }
     const gg = new T.PlaneGeometry(.42, .95).rotateX(-Math.PI / 2);
     const hg = new T.CircleGeometry(.36, 16).rotateX(-Math.PI / 2);
-    const gm = instanced(grates, gg, mat(grateTex, false), "road-grates");
-    const hm = instanced(manholes, hg, mat(holeTex, true), "road-manholes");
+    const gm = instanced(grates, gg, mat(grateTex, false, .045), "road-grates");
+    const hm = instanced(manholes, hg, mat(holeTex, true, .026), "road-manholes");
     K.roadCovers = { grates: gm, manholes: hm, stats: { ms: Math.round(performance.now() - t0), grates: gm ? gm.count : 0, manholes: hm ? hm.count : 0, sample: grates.slice(0, 20).concat(manholes.slice(0, 10)) } };
+    // Keep the two draws, but only submit cells intersecting this camera.
+    // Scene.onBeforeRender runs before Three uploads the instance buffers.
+    // No distance cut: a long lens can still see a distant cover.
+    const clip=new T.Matrix4(),frustum=new T.Frustum();
+    function cellsFor(mesh){
+      const cells=new Map(),source=mesh.instanceMatrix.array.slice(0,16*mesh.count);
+      for(let i=0;i<mesh.count;i++){
+        pos.fromArray(source,16*i+12);
+        const key=Math.floor(pos.x/48)+","+Math.floor(pos.z/48);
+        if(!cells.has(key))cells.set(key,{box:new T.Box3(),offsets:[],visible:true});
+        const cell=cells.get(key);
+        cell.box.expandByPoint(pos);
+        cell.offsets.push(i*16);
+      }
+      mesh.geometry.computeBoundingSphere();
+      for(const cell of cells.values())cell.box.expandByScalar(mesh.geometry.boundingSphere.radius+.01);
+      mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);
+      return ()=>{
+        let dirty=false;
+        for(const cell of cells.values()){
+          const visible=frustum.intersectsBox(cell.box);
+          if(visible!==cell.visible){dirty=true;cell.visible=visible;}
+        }
+        if(!dirty)return;
+        const attr=mesh.instanceMatrix;
+        let n=0;
+        for(const cell of cells.values())if(cell.visible)for(const offset of cell.offsets){
+          for(let j=0;j<16;j++)attr.array[n++]=source[offset+j];
+        }
+        mesh.count=n/16;
+        if(n){
+          attr.clearUpdateRanges();
+          attr.addUpdateRange(0,n);
+          attr.needsUpdate=true;
+        }
+      };
+    }
+    const batches=[gm,hm].filter(Boolean).map(cellsFor);
+    const previous=K.scene.onBeforeRender;
+    K.scene.onBeforeRender=function(renderer,scene,camera,...args){
+      previous.call(this,renderer,scene,camera,...args);
+      clip.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+      frustum.setFromProjectionMatrix(clip);
+      for(const update of batches)update();
+    };
   }
 })();

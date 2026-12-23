@@ -1,6 +1,27 @@
 // Regression checks on the deployed adapter source. No browser required.
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const src=fs.readFileSync(require('node:path').join(__dirname,'../gwanak-ui-adapter.js'),'utf8');
+{
+ const start=src.indexOf(' const syncTracker='),end=src.indexOf(' // Legacy controls',start);
+ assert(start>=0 && end>start);
+ let notify,bottom=160;
+ const frames=[],writes=[],mini={getBoundingClientRect:()=>({right:960,width:190,bottom})};
+ class Observer{
+  constructor(callback){notify=callback;}
+  observe(el){assert.equal(el,mini);}
+ }
+ const bind=new Function('window','document','miniPanel','hud','innerWidth','ResizeObserver',
+   'requestAnimationFrame','addEventListener',src.slice(start,end));
+ bind({ResizeObserver:Observer},{documentElement:{style:{setProperty:(k,v)=>writes.push([k,v])}}},
+   mini,{hidden:false},960,Observer,cb=>frames.push(cb),()=>{});
+ assert.deepEqual(writes.pop(),['--gk-map-bottom','168px']);
+ notify();bottom=290;notify();bottom=320;
+ assert.equal(writes.length,0);
+ assert.equal(frames.length,1);
+ frames.shift()();
+ assert.deepEqual(writes.pop(),['--gk-map-bottom','328px']);
+ notify();assert.equal(frames.length,1);
+}
 const searchStart=src.indexOf(' function mapSearchText('),searchEnd=src.indexOf(' search.addEventListener("input",showMapResults);',searchStart);
 function mapSearch(buildings,query){
  const rows=[];

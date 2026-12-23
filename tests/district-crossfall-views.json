@@ -1,0 +1,9 @@
+{"shots":[
+  {"name":"board-91","road":"어은로58번길 10 입간판","kind":"synthetic-wall","excludeFromVerifiedComparison":true,"eye":1.03,"pitch":-14,"fov":37,"options":[{"x":-360.75488,"z":718.27193,"bearing":151.38954}],"osm":492589308},
+  {"name":"board-157","road":"궁동로 45 입간판","kind":"synthetic-wall","excludeFromVerifiedComparison":true,"eye":1.03,"pitch":-14,"fov":37,"options":[{"x":-994.15883,"z":676.10452,"bearing":328.24052}],"osm":"addr-3020012200103930001008596"},
+  {"name":"board-169","road":"궁동로18번길 44 입간판","kind":"synthetic-wall","excludeFromVerifiedComparison":true,"eye":1.03,"pitch":-14,"fov":37,"options":[{"x":-1007.96325,"z":800.46044,"bearing":119.74488}],"osm":"addr-3020012200104100008011073"},
+  {"name":"board-209","road":"농대로 6 입간판","kind":"synthetic-wall","excludeFromVerifiedComparison":true,"eye":1.03,"pitch":-14,"fov":37,"options":[{"x":-663.95079,"z":984.83286,"bearing":54.90418}],"osm":"addr-3020012300101050005010491"},
+  {"name":"board-212","road":"어은로51번길 2 입간판","kind":"synthetic-wall","excludeFromVerifiedComparison":true,"eye":1.03,"pitch":-14,"fov":37,"options":[{"x":-392.72336,"z":789.43168,"bearing":315}],"osm":"addr-3020012300101080006010841"},
+  {"name":"base-61","road":"화분 61번 받침","kind":"synthetic-wall","excludeFromVerifiedComparison":true,"eye":0.75,"pitch":-12,"fov":38,"options":[{"x":-1750.70459,"z":195.30627,"bearing":82.3332}]},
+  {"name":"base-80","road":"화분 80번 받침","kind":"synthetic-wall","excludeFromVerifiedComparison":true,"eye":0.75,"pitch":-12,"fov":38,"options":[{"x":-1085.46632,"z":885.30893,"bearing":82.3332}]}
+]}

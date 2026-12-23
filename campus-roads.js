@@ -95,6 +95,74 @@
     "#787783", "#99959a", "#af8578", "#aaa3a1", "#9f6661", "#958e95",
     "#78777c", "#b27370", "#b49c95", "#ffffff", "#aaa3a1"
   ];
+  function surveyedLidRings(at, top, drape, material) {
+    const segments = 16,
+      rings = [[0.345, 0.298], [0.225, 0.205]];
+    let emitted = 0;
+    for (const [outer, inner] of rings) {
+      for (let i = 0; i < segments; i++) {
+        const a = i * Math.PI * 2 / segments,
+          b = (i + 1) * Math.PI * 2 / segments,
+          point = (radius, angle) => at(radius * Math.cos(angle), radius * Math.sin(angle));
+        drape([point(outer, a), point(outer, b), point(inner, b), point(inner, a)], top, material);
+        emitted++;
+      }
+    }
+    return emitted;
+  }
+  function surveyedGrate(at, top, drape, material) {
+    const panel = (u0, v0, u1, v1, height, finish) => {
+      drape([at(u0, v0), at(u1, v0), at(u1, v1), at(u0, v1)], height, finish);
+    };
+    const recess = q => top(q) - .006,
+      casting = q => top(q) + .004;
+    let emitted = 0;
+    panel(-.18, -.29, .18, .29, recess, material.recess); emitted++;
+    for (const u of [-.18, 0, .18]) {
+      panel(u - .013, -.29, u + .013, .29, casting, material.steel); emitted++;
+    }
+    for (const v of [-.29, .29]) {
+      panel(-.193, v - .013, .193, v + .013, casting, material.steel); emitted++;
+    }
+    for (const v of [-.2175, -.145, -.0725, 0, .0725, .145, .2175]) {
+      panel(-.167, v - .008, .167, v + .008, casting, material.steel); emitted++;
+    }
+    return emitted;
+  }
+  function surveyedStoneStop(at, top, drape, wall, material) {
+    const outer = [at(-.215, -.67), at(.215, -.67), at(.215, .67), at(-.215, .67)],
+      inner = [at(-.185, -.62), at(.185, -.62), at(.185, .62), at(-.185, .62)],
+      base = q => top(q), shoulder = q => top(q) + .06, cap = q => top(q) + .34;
+    drape(inner, cap, material);
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4, a = outer[i], b = outer[j], c = inner[j], d = inner[i],
+        step = [d[0] - a[0], d[1] - a[1]], den = step[0] * step[0] + step[1] * step[1],
+        slope = q => top(q) + .06 + .28 * Math.max(0, Math.min(1,
+          ((q[0] - a[0]) * step[0] + (q[1] - a[1]) * step[1]) / den));
+      wall(a, b, base, shoulder, material);
+      drape([a, b, c, d], slope, material);
+    }
+    return 9;
+  }
+  function surveyedBayCaps(at, paint, material, top) {
+    // Surveyed dividers terminate in short T-caps; the 0.36 m cap length is estimated.
+    for (const u of [-1.04, 1.5]) paint(at(u, -.18), at(u, .18), .095, material, top);
+    return 2;
+  }
+  function surveyedBoundaryJoints(outlines, paint, material, top) {
+    const key = p => `${p[0].toFixed(3)},${p[1].toFixed(3)}`, edges = new Map();
+    for (const outline of outlines) for (let i = 0; i < outline.length; i++) {
+      const a = outline[i], b = outline[(i + 1) % outline.length],
+        id = [key(a), key(b)].sort().join("|");
+      if (edges.has(id)) edges.get(id).count++;
+      else edges.set(id, { a, b, count: 1 });
+    }
+    let emitted = 0;
+    for (const { a, b, count } of edges.values()) if (count === 1) {
+      paint(a, b, .035, material, top); emitted++;
+    }
+    return emitted;
+  }
   const dot = (p, q) => p[0] * q[0] + p[1] * q[1];
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   const length = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -225,7 +293,7 @@
     grain.generateMipmaps = true;
     grain.anisotropy = Math.min(tier === "low" ? 1 : 8, renderer.capabilities.getMaxAnisotropy());
     grain.needsUpdate = true;
-    const RoadMaterial = tier === "high" ? T.MeshStandardMaterial : T.MeshLambertMaterial;
+    const RoadMaterial = tier === "low" ? T.MeshLambertMaterial : T.MeshStandardMaterial;
     const mat = new RoadMaterial({
       vertexColors: true,
       side: T.DoubleSide,
@@ -234,6 +302,7 @@
       polygonOffsetUnits: -2
     });
     if (mat.isMeshStandardMaterial) mat.roughness = 0.96;
+    mat.customProgramCacheKey = () => mat.isMeshStandardMaterial ? "campus-pavement-pbr-v6" : "campus-pavement-flat-v5";
     // Grayscale aggregate keeps the measured texture while retaining each road's mapped colour.
     const asphalt = { value: grain };
     mat.userData.asphalt = asphalt;
@@ -249,6 +318,53 @@
     });
     mat.onBeforeCompile = (s) => {
       s.uniforms.roadStencils = stencils;
+      if(mat.isMeshStandardMaterial){
+        // Keep paint, paving, granite, steel and asphalt in the same
+        // batch. The surface code is constant across each triangle.
+        s.fragmentShader=s.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+          bool surveyedLid=abs(surface-38.)<.5 && alongRoad.x>.25 && alongRoad.x<.5 && alongRoad.y<.5;
+          bool asphaltFamily=surface<.5 || abs(surface-4.)<.5 || abs(surface-17.)<.5 ||
+            (surface>20.5 && surface<22.5) || abs(surface-26.)<.5 ||
+            abs(surface-35.)<.5 || abs(surface-36.)<.5;
+          bool pavingFamily=abs(surface-1.)<.5 || abs(surface-15.)<.5 || abs(surface-16.)<.5 ||
+            abs(surface-27.)<.5 || (surface>28.5 && surface<34.5) ||
+            abs(surface-37.)<.5 || abs(surface-39.)<.5;
+          if(abs(surface-13.)<.5 || abs(surface-24.)<.5 || surveyedLid)
+            roughnessFactor=clamp(.43+grit*.08+mottling*.06+finishWear,.32,.57);
+          else if((surface>7.5 && surface<9.5) || abs(surface-20.)<.5 || abs(surface-38.)<.5)
+            roughnessFactor=clamp(.57+grit*.09+mottling*.06+finishWear,.46,.71);
+          else if(abs(surface-2.)<.5 || abs(surface-7.)<.5 || abs(surface-14.)<.5)
+            roughnessFactor=clamp(.72+grit*.08+mottling*.05+finishWear,.62,.90);
+          else if(pavingFamily)
+            roughnessFactor=clamp(.82+grit*.08+mottling*.07+finishWear,.65,.96);
+          else if(asphaltFamily)
+            roughnessFactor=clamp(.88+grit*.10+mottling*.07+finishWear,.61,.98);
+          else if(abs(surface-10.)<.5)
+            roughnessFactor=clamp(.76+grit*.07,.67,.86);
+          else if(abs(surface-3.)<.5 || abs(surface-6.)<.5 || abs(surface-12.)<.5)
+            roughnessFactor=clamp(.84+grit*.07+mottling*.04,.72,.94);`);
+        s.fragmentShader=s.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
+          if(abs(surface-13.)<.5 || abs(surface-24.)<.5 || surveyedLid)
+            metalnessFactor=.62;`);
+        // Height and view position are both in metres. Reuse the filtered
+        // joints and grain above, without another map or a second draw.
+        s.fragmentShader=s.fragmentShader.replace("#include <normal_fragment_maps>",`#include <normal_fragment_maps>
+          #ifdef DISTRICT_ROAD
+          bool reliefSurface=surface>28.5;
+          #else
+          bool reliefSurface=abs(surface-7.)<.5 || abs(surface-10.)<.5 ||
+            abs(surface-1.)<.5 || abs(surface-2.)<.5 || abs(surface-14.)<.5 ||
+            abs(surface-15.)<.5 || abs(surface-16.)<.5 || abs(surface-27.)<.5;
+          #endif
+          if(reliefSurface){
+            vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition);
+            vec3 ru=cross(dy,normal),rv=cross(normal,dx);
+            float det=dot(dx,ru);
+            vec3 slope=sign(det)*(ru*dFdx(roadHeight)+rv*dFdy(roadHeight))/max(abs(det),1e-9);
+            // Bound the tilt even at the edge of a chipped block.
+            normal=normalize(normal-slope*inversesqrt(1.+6.25*dot(slope,slope)));
+          }`);
+      }
       s.uniforms.roadGrain = { value: grain };
       s.uniforms.asphaltPhoto = asphalt;
       s.vertexShader =
@@ -264,19 +380,64 @@
       s.fragmentShader = s.fragmentShader.replace(
         "#include <color_fragment>",
         `#include <color_fragment>
-        float grit=texture2D(roadGrain,groundXZ/2.15).r-.50;
+        vec3 fleck=texture2D(roadGrain,groundXZ/2.15).rgb-.5;
+        float grit=fleck.r;
         float mottling=texture2D(roadGrain,groundXZ/59.).g-.5;
+        float roadHeight=0.;
+        float finishWear=0.;
         #ifdef DISTRICT_ROAD
         if (abs(surface-38.)<.5) {
+          float nearPaint=1.-smoothstep(.008,.052,length(fwidth(groundXZ)));
           vec4 paint=texture2D(roadStencils,alongRoad);
           if(paint.a<.49) discard;
-          diffuseColor.rgb=pow(paint.rgb,vec3(2.2))*(.96+grit*.35);
+          bool lidStencil=alongRoad.x>.25 && alongRoad.x<.5 && alongRoad.y<.5;
+          if(lidStencil){
+            // The lid tile is cast iron, not white traffic paint. Preserve
+            // its atlas relief while matching the raised surveyed rings.
+            float casting=dot(pow(paint.rgb,vec3(2.2)),vec3(.299,.587,.114));
+            // Raised parts of the casting polish first. Leave clearance
+            // under the 4 mm ring and use the existing filtered lid tile.
+            roadHeight=nearPaint*(.0028*casting+.00035*grit);
+            finishWear=nearPaint*(.09-.18*casting);
+            diffuseColor.rgb=vec3(.205,.215,.218)*(.74+.42*casting+.18*grit);
+          }else{
+            // Estimated paint abrasion. Erode only the atlas boundary in
+            // StandardMaterial; low quality keeps the original silhouette.
+            #ifdef STANDARD
+            vec2 stencilTexel=vec2(.001953125);
+            float neighborAlpha=min(min(texture2D(roadStencils,alongRoad+vec2(stencilTexel.x,0.)).a,
+              texture2D(roadStencils,alongRoad-vec2(stencilTexel.x,0.)).a),
+              min(texture2D(roadStencils,alongRoad+vec2(0.,stencilTexel.y)).a,
+              texture2D(roadStencils,alongRoad-vec2(0.,stencilTexel.y)).a));
+            float paintRim=1.-smoothstep(.49,.92,neighborAlpha);
+            float edgeLoss=paintRim*smoothstep(.10,.38,fleck.g+.31*mottling);
+            if(edgeLoss>.62) discard;
+            #endif
+            float chips=smoothstep(.19,.42,fleck.b+.33*mottling);
+            diffuseColor.rgb=pow(paint.rgb,vec3(2.2))*(.96+grit*.35);
+            diffuseColor.rgb*=1.-.53*nearPaint*chips;
+            // A worn patch exposes coarser asphalt. Carry the same chip
+            // mask through the paint thickness and specular response.
+            roadHeight=nearPaint*(.0011*(1.-chips)+.00035*grit);
+            finishWear=nearPaint*(.13*chips-.035);
+          }
         } else if(surface>36.5) {
           float r=length(alongRoad);
           vec2 weave=mat2(.707,-.707,.707,.707)*alongRoad/vec2(.20,.33);
+          vec2 footprint=fwidth(weave)*vec2(.20,.33);
+          float pixel=max(footprint.x,footprint.y);
           weave.y+=.5*mod(floor(weave.x),2.);
           vec2 cell=floor(weave);
-          float check=mix(mod(cell.x+floor(cell.y*.5),2.),.5,smoothstep(.28,1.,fwidth(weave.y)));
+          float check=mix(mod(cell.x+floor(cell.y*.5),2.),.5,smoothstep(.08,.27,pixel));
+          vec2 seam=abs(fract(weave+.5)-.5)*vec2(.20,.33);
+          float gap=min(seam.x,seam.y);
+          float fade=1.-smoothstep(.018,.095,pixel);
+          // Keep the surveyed centres and colour bands. Estimate a narrow
+          // mortar bed between circular courses and staggered outer blocks.
+          float radial=abs(fract(r/.65+.5)-.5)*.65;
+          float joint=1.-smoothstep(.001,.007+.42*pixel,surface>38.5?radial:gap);
+          if(surface<38.5)joint*=smoothstep(3.13,3.24,r);
+          joint*=fade;
           float band=1.-smoothstep(.04,.12,abs(r-3.24));
           diffuseColor.rgb=mix(diffuseColor.rgb*(.84+.24*check),vec3(.37,.355,.36),1.-smoothstep(3.13,3.24,r));
           if(surface>38.5) {
@@ -284,7 +445,9 @@
             diffuseColor.rgb=mix(vec3(.45,.415,.41),vec3(.34,.29,.28),1.-smoothstep(.09,.19,abs(courses-.5)));
           }
           diffuseColor.rgb*=1.-band*.42;
-          diffuseColor.rgb*=1.+grit*.27;
+          roadHeight=.0009*grit*fade-.004*joint;
+          finishWear=.095*joint-.065*fade;
+          diffuseColor.rgb*=1.+grit*.27-.36*joint;
         } else if(surface>34.5) {
           // Orthogonal samples avoid a single repeating grain direction.
           vec2 rot=mat2(.6,-.8,.8,.6)*groundXZ;
@@ -296,14 +459,85 @@
           float fromEdge=alongRoad.y-abs(alongRoad.x);
           float wear=1.-smoothstep(.04,.38,abs(fromEdge-.93+aggregate.g*.13));
           diffuseColor.rgb*=1.-wear*.078;
+          // The two rolling bands vary across the surveyed road width.
+          // Fade fine pitting in the distance without moving the kerb.
+          float nearRoad=1.-smoothstep(.012,.083,length(fwidth(groundXZ)));
+          float pits=smoothstep(.23,.48,fleck.g-.41*aggregate.r+.21*mottling);
+          float gritLight=smoothstep(.29,.48,fleck.b+aggregate.r*.35);
+          diffuseColor.rgb*=1.+nearRoad*(gritLight*.17-pits*.32)*(1.-wear*.54);
+          // Fines settle between light chips on the less travelled
+          // shoulder. Retain mapped paint and fade out below pixel scale.
+          float shoulderDust=(1.-smoothstep(.4,1.55,fromEdge))*(1.-wear);
+          float gritPocket=smoothstep(.09,.37,fleck.g-grit*.35);
+          vec3 mineral=mix(vec3(.052,.043,.04),vec3(.26,.24,.20),gritLight);
+          diffuseColor.rgb=mix(diffuseColor.rgb,mineral,nearRoad*shoulderDust*gritPocket*.31);
           float dust=1.-smoothstep(.18,.52,fromEdge+.13*grit);
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.205,.17),dust*.21);
-          float edgeDistance=alongRoad.y-abs(alongRoad.x);
+          // Use the mapped carriageway edge. Estimate exposed aggregate
+          // and worn cement without adding another layer of road geometry.
+          float footprint=max(.001,fwidth(fromEdge));
+          float detail=1.-smoothstep(.025,.14,footprint);
+          float edgeDistance=fromEdge+detail*(aggregate.g*.021+grit*.013);
           float channel=1.-smoothstep(.14,.19,edgeDistance);
-          float joint=1.-smoothstep(.013,.027,abs(edgeDistance-.17));
-          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.325,.31)*(1.+grit*.26),channel);
-          diffuseColor.rgb*=1.-joint*.41;
+          float joint=1.-smoothstep(.008,.023+.45*footprint,abs(edgeDistance-.17));
+          vec3 concrete=vec3(.34,.325,.31)*(1.+grit*.26+aggregate.r*.31);
+          diffuseColor.rgb=mix(diffuseColor.rgb,concrete,channel);
+          // Leaching and dirt collect beside the mapped asphalt edge.
+          float deposits=smoothstep(-.12,.34,mottling+aggregate.g*.42+fleck.b*.13);
+          diffuseColor.rgb*=1.-channel*nearRoad*(deposits*.17+pits*.23);
+          float lip=1.-smoothstep(.0,.013+.35*footprint,abs(edgeDistance-.145));
+          diffuseColor.rgb*=1.+detail*(lip*.11-joint*.46);
           diffuseColor.rgb*=1.-channel*(.07+.13*smoothstep(-.18,.22,aggregate.r+mottling));
+          // Small chips break the concrete lip where the two existing
+          // aggregate fields coincide. Keep the surveyed channel width.
+          float brokenLip=smoothstep(.18,.42,fleck.r-.32*aggregate.g+.35*mottling)
+            *(1.-smoothstep(.003,.024,abs(edgeDistance-.155)))*nearRoad;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.126,.115,.102),brokenLip*.52);
+          // Irregular sediment at the estimated gutter seam. Keep paint,
+          // intersections without a mapped edge and travel lanes intact.
+          float residue=1.-smoothstep(.01,.068,abs(edgeDistance-.178+aggregate.g*.032));
+          diffuseColor.rgb*=1.-residue*detail*(.07+.18*smoothstep(-.2,.17,mottling+grit));
+          // Estimated asphalt repairs along the concrete edge. Vary the
+          // width with world grain and fade the cut at grazing angles.
+          float repair=smoothstep(-.04,.12,mottling+.29*aggregate.g);
+          float cut=edgeDistance-.34-.075*mottling-.021*aggregate.r;
+          float asphaltPatch=repair*(1.-channel)*(1.-smoothstep(-.02,.03+footprint,cut));
+          float tar=1.-smoothstep(.003,.016+.48*footprint,abs(cut));
+          diffuseColor.rgb*=1.-detail*(asphaltPatch*.16+repair*tar*.29);
+          // A shallow channel inside the surveyed concrete strip. The
+          // runoff and sediment are estimates. Reuse the existing samples
+          // and fade the two lips when the channel is narrower than a pixel.
+          // Granular accumulation breaks up the continuous dark line.
+          // Estimate small pockets in the channel, not in the lane paint.
+          float fines=channel*nearRoad*smoothstep(.08,.42,mottling+.48*aggregate.r+.28*grit)
+            *smoothstep(.028,.075,abs(edgeDistance-.082));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.145,.112,.078),.47*fines);
+          float bed=edgeDistance-.082+.009*aggregate.g;
+          float groove=1.-smoothstep(.012,.033,abs(bed));
+          float ridge=1.-smoothstep(.001,.009,abs(bed-.027));
+          float gritBand=smoothstep(-.12,.20,mottling+.41*aggregate.r);
+          // Estimate smoother wheel paths and rough aggregate on the shoulder.
+          // Share the colour masks so highlights never drift across the road.
+          finishWear=nearRoad*(.06*shoulderDust+.045*pits-.19*wear)+.065*channel*detail+.08*fines;
+          diffuseColor.rgb*=1.+channel*(ridge*.13-groove*(.12+.20*gritBand))
+            *(1.-smoothstep(.009,.055,footprint));
+          roadHeight=nearRoad*(.0018*aggregate.r+.0008*grit-.001*pits)*(1.-.65*wear)
+            -detail*(.003*joint+.004*groove*channel+.002*brokenLip);
+          #ifdef STANDARD
+          // Estimated compacted lip beside the drain. Fade the narrow
+          // crest before it becomes a subpixel specular line.
+          float crest=ridge*channel*(1.-smoothstep(.004,.018,footprint));
+          roadHeight+=.0015*crest;
+          finishWear-=.09*crest;
+          // A filled crack has a smoother centre and a chipped shoulder.
+          // Use the same mip-filtered seal as the colour pass. Confine it
+          // to asphalt and blend out before individual texels disappear.
+          float fill=nearRoad*(1.-channel)*smoothstep(.055,.39,1.-seal);
+          float fringe=fill*(1.-fill)*nearRoad;
+          diffuseColor.rgb*=1.-.27*fill-.31*fringe;
+          roadHeight+=.0014*fill-.0026*fringe;
+          finishWear+=.07*fringe-.15*fill;
+          #endif
         } else if(surface>28.5) {
           // Bearings and widths are in metres. Derivatives suppress sub-pixel joints in distant streets.
           float u=abs(alongRoad.x),v=alongRoad.y;
@@ -313,7 +547,18 @@
           vec2 size=red&&!shoulder?vec2(.205,.10):surface<29.5||blue||shoulder?vec2(.19,.30):vec2(.19,.17);
           vec2 t=alongRoad/size, aa=max(fwidth(t),vec2(.0001));
           t.x+=.5*mod(floor(t.y),2.);
-          vec2 joint=1.-smoothstep(vec2(.0),vec2(.006)/size+aa*.50,abs(fract(t+.5)-.5));
+          // Estimate a small corner radius on each sett. Resolve the
+          // mortar in metres and fade its relief at grazing angles.
+          vec2 seam=abs(fract(t+.5)-.5)*size;
+          float pixel=max(aa.x*size.x,aa.y*size.y);
+          float corner=.012-length(max(vec2(.012)-seam,vec2(0.)));
+          float distanceToJoint=corner+max(0.,min(seam.x,seam.y)-.012);
+          // Worn corners expose mortar. Break up just the outer 16 mm
+          // using the existing noise field, with no extra texture fetch.
+          float chipped=(1.-smoothstep(.004,.016,max(seam.x,seam.y)))
+            *smoothstep(-.1,.36,fleck.b+mottling)*(1.-smoothstep(.004,.025,pixel));
+          distanceToJoint-=.008*chipped;
+          float recess=1.-smoothstep(.0005,.006+.45*pixel,distanceToJoint+.003*grit);
           float fade=1.-smoothstep(.25,1.,max(aa.x,aa.y));
           float tone=texture2D(roadGrain,(mod(floor(t),251.)+.5)/256.).b-.5;
           if(surface>29.5 && surface<30.5){
@@ -327,11 +572,35 @@
           if(shoulder) diffuseColor.rgb=blue?vec3(.13,.36,.51):vec3(.345,.34,.337);
           float edge=1.-smoothstep(.055,.095,abs(u-halfLane));
           if(red||blue||promenade) diffuseColor.rgb=mix(diffuseColor.rgb,red?vec3(.59,.56,.52):vec3(.61,.435,.12),edge*.82);
+          // Estimated tracked-in fines at the shoulder. Use the street
+          // edge coordinate and existing noise, leaving paint unchanged.
+          if(red||blue||promenade){
+            float fines=(1.-smoothstep(.025,.31,abs(u-halfLane)+grit*.035))
+              *smoothstep(-.31,.24,mottling+fleck.g*.37)*fade;
+            diffuseColor.rgb*=1.-fines*(.065+.21*recess);
+          }
           // A light-catching bevel on one edge and dirt in the recess.
-          vec2 phase=fract(t);
-          float bevel=max(joint.x*(phase.x<.5?1.:-1.),joint.y*(phase.y<.5?1.:-1.));
-          float recess=max(joint.x,joint.y);
-          diffuseColor.rgb*=1.+grit*.24+mottling*.19+fade*(tone*.38-recess*.42+bevel*.13);
+          // The strongest edge may be in shade. Taking max of signed
+          // weights used to discard that shadow against the other axis.
+          float phase=seam.x<seam.y ? fract(t.x) : fract(t.y);
+          float bevel=(phase<.5 ? 1. : -1.)*(1.-smoothstep(.002,.01,distanceToJoint));
+          float rim=(1.-recess)*bevel*(1.-smoothstep(.006,.035,pixel));
+          // Estimated mortar staining widens locally between neighbouring
+          // blocks. Reuse continuous grain rather than tiling a new decal.
+          float soilBand=(1.-smoothstep(.004,.024+.008*grit,distanceToJoint))
+            *smoothstep(.02,.42,mottling+.27*fleck.r)*fade;
+          diffuseColor.rgb*=1.-vec3(.26,.19,.24)*soilBand;
+          // Paver shoulders catch the light over an estimated 9 mm
+          // bevel on either side. Filter at oblique viewing angles.
+          #ifdef STANDARD
+          float paverBevel=(1.-smoothstep(.003,.012,distanceToJoint))
+            *(1.-smoothstep(.004,.028,pixel));
+          roadHeight=fade*(.0009*grit-.0025*recess-.001*chipped-.001*paverBevel);
+          #else
+          roadHeight=fade*(.0009*grit-.0035*recess-.001*chipped);
+          #endif
+          finishWear=.08*soilBand+fade*(.11*recess+.05*chipped-.08*smoothstep(-.32,.26,tone+grit*.3));
+          diffuseColor.rgb*=1.+grit*.24+mottling*.19+fade*(tone*.38-recess*.42+rim*.15);
           diffuseColor.rgb*=mix(vec3(.95,.935,.915),vec3(1.03,1.035,1.045),
             smoothstep(-.23,.21,mottling+tone*.22*fade));
         }
@@ -357,6 +626,15 @@
           float near=1.-smoothstep(.25,1.,max(fw.x,fw.y));
           float side=abs(alongRoad.x);
           diffuseColor.rgb*=1.+grit*.15+near*(tone*.28-max(joint.x,joint.y)*.3);
+          // A shallow bevel follows the alternating bond on Rodeo Street.
+          // Resolve the two edge directions before the cream strip is drawn.
+          vec2 inset=seam*vec2(.22,.44);
+          float depth=min(inset.x,inset.y);
+          float phase=inset.x<inset.y?fract(tile.x):fract(tile.y);
+          float lip=(1.-max(joint.x,joint.y))*(1.-smoothstep(.004,.015,depth));
+          float fade=1.-smoothstep(.004,.025,max(fw.x*.22,fw.y*.44));
+          roadHeight=fade*(.0008*grit-.0035*max(joint.x,joint.y));
+          diffuseColor.rgb*=1.+fade*(lip*(phase<.5?.22:-.19)-.18*max(joint.x,joint.y)*smoothstep(-.16,.23,mottling+grit*.26));
           diffuseColor.rgb*=mix(.86,1.13,smoothstep(1.55,1.76,side));
           diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.61,.48,.26),.78*(1.-smoothstep(.07,.10,abs(side-1.68))));
         } else if (surface>25.5 || surface<.5 || abs(surface-4.)<.5 || abs(surface-17.)<.5 || (surface>20.5 && surface<22.5)) {
@@ -371,14 +649,35 @@
             float tread=1.-smoothstep(.035,.18,wheel+grit*.10);
             float shoulder=1.-smoothstep(.015,.12,min(alongRoad.x,alongRoad.y-alongRoad.x));
             float aggregate=texture2D(asphaltPhoto,rotated/6.8).g-.5;
+            // Coarse chips and the finer wheel-polished strip share
+            // the same mapped lane UV and fade before the distant LOD.
+            float detail=1.-smoothstep(.014,.08,length(fwidth(groundXZ)));
+            float chips=smoothstep(.19,.44,fleck.g-aggregate*.45);
+            diffuseColor.rgb*=1.+detail*(chips*(.22-.15*tread)-.14*shoulder*smoothstep(.04,.35,fleck.b+mottling));
             float wornMix=smoothstep(.02,.19,aggregate+mottling*.32);
             diffuseColor.rgb *= 1.-tread*(.13+.08*mottling)-shoulder*.24+aggregate*.72;
             diffuseColor.rgb *= mix(vec3(.91,.94,.97),vec3(1.06,1.02,.96),wornMix);
             diffuseColor.rgb += vec3(.023,.016,.009)*shoulder*smoothstep(-.2,.2,grit);
           }
-        } else if(abs(surface-1.)<.5 || abs(surface-2.)<.5 || abs(surface-15.)<.5 || abs(surface-16.)<.5 || abs(surface-7.)<.5 || abs(surface-3.)<.5 || abs(surface-6.)<.5 || abs(surface-12.)<.5 || abs(surface-14.)<.5) {
+        } else if(abs(surface-7.)<.5) {
+          // Estimated dressed granite. Fade joints by their longitudinal
+          // footprint, independent of foreshortening across the narrow cap.
+          float station=alongRoad.y/.93;
+          float width=max(.0001,fwidth(station));
+          float fade=1.-smoothstep(.08,.48,width);
+          float phase=fract(station+.5)-.5;
+          float dist=abs(phase+.003*grit);
+          float joint=1.-smoothstep(.002,.009+.45*width,dist);
+          float bevel=(1.-joint)*(1.-smoothstep(.007,.019+.35*width,dist));
+          float slab=texture2D(roadGrain,vec2((mod(floor(station),251.)+.5)/256.,.5)).b-.5;
+          roadHeight=fade*(.0009*grit-.004*joint-.001*bevel);
+          // Coarse grout and the worn arris of the kerb share the relief mask.
+          finishWear=fade*(.15*joint-.075*bevel+.045*slab);
+          diffuseColor.rgb*=1.+grit*.36+mottling*.24+
+            fade*(slab*.20-joint*.48+bevel*(phase<0.?-.08:.13));
+        } else if(abs(surface-1.)<.5 || abs(surface-2.)<.5 || abs(surface-15.)<.5 || abs(surface-16.)<.5 || abs(surface-3.)<.5 || abs(surface-6.)<.5 || abs(surface-12.)<.5 || abs(surface-14.)<.5) {
           bool block=abs(surface-1.)<.5 || surface>14.5;
-          vec2 metres=abs(surface-16.)<.5?vec2(.22):block?vec2(.20,.105):(surface<2.5?vec2(.57,.32):(surface<3.5?vec2(1.6,2.1):(surface<6.5?vec2(.14,3.1):(surface<7.5?vec2(12.,.93):vec2(.64,.34)))));
+          vec2 metres=abs(surface-16.)<.5?vec2(.22):block?vec2(.20,.105):(surface<2.5?vec2(.57,.32):(surface<3.5?vec2(1.6,2.1):(surface<6.5?vec2(.14,3.1):vec2(.64,.34))));
           vec2 tile=alongRoad/metres;
           vec2 fw=max(fwidth(tile),vec2(.0001));
           if((block && surface<15.5) || abs(surface-2.)<.5 || abs(surface-14.)<.5)tile.x+=.5*mod(floor(tile.y),2.);
@@ -388,6 +687,18 @@
           float shade=texture2D(roadGrain,(mod(c,251.)+.5)/256.).b-.5;
           if (abs(surface-16.)<.5) shade=shade>.20?.64:(shade<-.17?-.34:shade*.44);
           diffuseColor.rgb*=1.+grit*.37+fade*(shade*(block?.26:.16)-max(mortar.x,mortar.y)*.35);
+          if(block || abs(surface-2.)<.5 || abs(surface-14.)<.5) {
+            // Carry the existing staggered joint into the normal and finish
+            // of paving slabs. Avoid a permanently painted light direction.
+            vec2 gap=seam*metres;
+            float nearest=min(gap.x,gap.y);
+
+            float bevel=(1.-smoothstep(.002,.008,nearest))*(1.-max(mortar.x,mortar.y));
+            float grout=max(mortar.x,mortar.y);
+            roadHeight=fade*(.001*grit-.003*grout-.0013*bevel);
+            finishWear=fade*(.14*grout-.075*bevel+.05*shade);
+            if(abs(surface-1.)<.5)diffuseColor.rgb*=1.+mottling*.26;
+          }
         } else if(abs(surface-18.)<.5 || abs(surface-19.)<.5){
           float leaf=texture2D(roadGrain,groundXZ/8.).b;
           diffuseColor.rgb*=.75+leaf*.48;
@@ -398,17 +709,30 @@
           diffuseColor.rgb=mix(vec3(.68,.47,.085),vec3(.79,.77,.68),band)*(1.+grit*.7);
         } else if(abs(surface-24.)<.5) {
           float slot=alongRoad.y/.08,aa=fwidth(slot);
-          float grooves=smoothstep(.11,.29,abs(fract(slot)-.5));
-          diffuseColor.rgb*=1.-.59*grooves*(1.-smoothstep(.2,1.,aa));
+          float phase=fract(slot)-.5;
+          float grooves=smoothstep(.11,.29,abs(phase));
+          float edge=1.-smoothstep(.015,.083,abs(phase+.17));
+          float closeUp=1.-smoothstep(.2,1.,aa);
+          // Raised casting lip and slight oxide variation on drain bars.
+          diffuseColor.rgb*=1.+closeUp*(.19*edge-.59*grooves+grit*.27);
+          diffuseColor.rgb*=mix(vec3(1.),vec3(1.,.87,.76),
+            closeUp*smoothstep(.04,.26,mottling+.35*fleck.g));
         } else if(abs(surface-25.)<.5) {
           vec2 pin=mod(alongRoad+vec2(.04,.22),vec2(.135,.44))-vec2(.0675,.22);
           float fade=1.-smoothstep(.01,.04,fwidth(alongRoad.y));
           diffuseColor.rgb+=vec3(.23)*(1.-smoothstep(.012,.021,length(pin)))*fade;
         } else if(abs(surface-10.)<.5) {
           vec2 q=alongRoad/.059,aa=fwidth(q);float bump=1.-smoothstep(.18,.29,length(fract(q)-.5));
-          diffuseColor.rgb*=1.+bump*.23*(1.-smoothstep(.15,1.,max(aa.x,aa.y)))+grit*.23;
+          float raised=bump*(1.-smoothstep(.15,1.,max(aa.x,aa.y)));
+          roadHeight=.0045*raised;
+          diffuseColor.rgb*=1.+raised*.23+grit*.23;
         } else if(surface>7.5 && surface<9.5){
+          // Paint wears over the high points of the aggregate. Keep
+          // every mapped line in place and filter the chips at distance.
+          float fade=1.-smoothstep(.008,.052,length(fwidth(groundXZ)));
+          float loss=smoothstep(.215,.46,fleck.b+.37*mottling-.19*grit);
           diffuseColor.rgb*=1.+grit*.42+mottling*.10;
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.151,.146,.143),loss*.64*fade);
         } else diffuseColor.rgb*=1.+grit*.64+mottling*.12;
         #endif
       `
@@ -427,6 +751,7 @@
     });
     if (districtMaterial.isMeshStandardMaterial) districtMaterial.roughness = material.roughness;
     districtMaterial.defines = { DISTRICT_ROAD: 1 };
+    districtMaterial.customProgramCacheKey = () => districtMaterial.isMeshStandardMaterial ? "district-pavement-pbr-v11" : "district-pavement-flat-v5";
     districtMaterial.onBeforeCompile = shader => {
       material.onBeforeCompile(shader);
       K.districtShade?.(shader);
@@ -450,7 +775,7 @@
         chunks.set(key, { position: [], normal: [], color: [], pavement: [], course: [], index: [] });
       return chunks.get(key);
     }
-    function write(poly, yAt, k, uv) {
+    function write(poly, yAt, k, uv, walkable) {
       if (poly.length < 3) return;
       // Triangle fans can begin with duplicate clipped vertices on exact cell boundaries.
       const p = poly.filter((v, i) => length(v, poly[(i + poly.length - 1) % poly.length]) > 1e-5);
@@ -487,13 +812,16 @@
         dest.course.push(...uv(p[i]));
       }
       // ccw in map coordinates faces down in three.js, hence the reversed triangle order.
-      for (let j = 1; j < p.length - 1; j++)
-        if (Math.abs(cross(p[0], p[j], p[j + 1])) > 1e-7) dest.index.push(start, start + j + 1, start + j);
+      for (let j = 1; j < p.length - 1; j++) {
+        if (Math.abs(cross(p[0], p[j], p[j + 1])) <= 1e-7) continue;
+        dest.index.push(start, start + j + 1, start + j);
+        if (walkable) K.registerApronTriangle?.(dest.position, start, start+j+1, start+j);
+      }
     }
-    function drape(poly, yAt, k, uv = uvWorld) {
-      K.drapeGround(ccw(poly), (piece) => write(piece, yAt, k, uv));
+    function drape(poly, yAt, k, uv = uvWorld, walkable = false) {
+      K.drapeGround(ccw(poly), (piece) => write(piece, yAt, k, uv, walkable));
     }
-    function wall(a, b, lower, upper, k) {
+    function wall(a, b, lower, upper, k, course) {
       // Split along the terrain to keep the exposed edge attached on a convex grade.
       const dist = length(a, b);
       if (dist < 0.001) return;
@@ -520,7 +848,9 @@
           dest.position.push(pt[0], y, pt[1]);
           dest.normal.push(-dz, 0, dx);
           dest.color.push(col.r, col.g, col.b);
-          dest.course.push(y, dot(pt, [dx, dz]));
+          // Continue the cap's longitudinal station down the riser,
+          // including clipped intervals and terrain subdivisions.
+          dest.course.push(y, course ? course(pt)[1] : dot(pt, [dx, dz]));
           dest.pavement.push(k);
         }
         dest.index.push(start, start + 1, start + 2, start, start + 2, start + 3);
@@ -1210,9 +1540,13 @@
           b = mix(...edge, e);
         if (length(a, b) < 0.04) continue;
         const inside = edge === piece.left ? 1 : -1;
-        drape(band(a, b, 0, inset * inside), (v) => f.height(v) + 0.006, kind.curb, uv);
+        // Shop signs straddle the inset kerbstone and the apron. Register
+        // its actual top, never a bridge deck or a raised planter.
+        const streetEdge=!f.bridge && !f.waterCrossing && f.layer===0 &&
+          a[0]>-1570 && a[0]<-100 && a[1]>485 && a[1]<1130;
+        drape(band(a, b, 0, inset * inside), (v) => f.height(v) + 0.006, kind.curb, uv, streetEdge);
         const bottom = f.bridge ? (v) => f.deck(v) - 0.26 : flat;
-        wall(a, b, bottom, f.height, kind.curb);
+        wall(a, b, bottom, f.height, kind.curb, uv);
         if (rail && pondBridge && f.adjacentBridge === pondBridge) {
           const planterHeight = (v) => f.height(v) + 0.98;
           drape(band(a, b, -0.15, 0.15), planterHeight, kind.curb);
@@ -1561,7 +1895,9 @@
       for (const poly of cut(piece.p, blockers)) {
         for (const patch of rampPatches(poly, piece.ramps)) {
           if (piece.profile) drape(patch, f.height, finish, gutterUV);
-          else drape(patch, f.height, rodeo?kind.rodeoPaving:travelled?kind.travelled:visualSurface, pavementUV);
+          // Crossing polygons live outside the vehicle lookup grid.
+          else drape(patch, f.height, rodeo?kind.rodeoPaving:travelled?kind.travelled:visualSurface,
+            pavementUV, f.crossing && !f.bridge && !f.waterCrossing && f.layer===0);
         }
       }
       if (f.drive) {
@@ -1574,7 +1910,11 @@
             const edge=side<0?piece.left:piece.right, offset=(extraWidth-f.half)*side;
             if(offset*side<=0)continue;
             const apron=[...edge, ...edge.slice().reverse().map(q=>[q[0]-piece.axis[1]*offset,q[1]+piece.axis[0]*offset])];
-            for(const part of cut(ccw(apron),obstructions))drape(part,f.height,piece.profile ? finish : kind.rodeoPaving,piece.uv);
+            // These strips lie outside roadAt. Register only the clipped
+            // ground-level shoulders, leaving bridge clearance and lanes alone.
+            for(const part of cut(ccw(apron),obstructions))
+              drape(part,f.height,piece.profile ? finish : kind.rodeoPaving,piece.uv,
+                !f.bridge && !f.waterCrossing && f.layer===0);
           }
         }else laneLines(piece, near);
         continue;
@@ -1632,13 +1972,28 @@
         for (let j = 0; j < 4; j++) paint(lozenge[j], lozenge[(j + 1) % 4], 0.13, kind.white, pondBridge.height);
       }
     }
+    // Close exposed terrain only where independent road and sidewalk
+    // outlines leave a gap. Include these ground-level fills in the walk
+    // mesh so the feet of street fixtures sit on the submitted pavement.
+    for(const strip of survey?.vergeStrips || []){
+      const box=bounds(strip);
+      if(!overlaps(box,D.bounds))continue;
+      const surfaces=[...grid.near(box),...crossingGrid.near(box)].filter(o=>o.feat.layer===0);
+      if(!surfaces.some(o=>o.profile==="main") ||
+         !surfaces.some(o=>o.feat.tag.footway==="sidewalk" && !o.feat.synthetic))continue;
+      for(const patch of cut(ccw(strip.slice()),surfaces))
+        drape(patch,q=>flat(q)+pad,kind.localRoad,()=>[0,3],true);
+    }
     // Original stencil atlas, shared by every road sector. Source positions and bearings are
     // estimated on the ground plane of each panorama; only the surveyed spots receive decals.
+    const surveyedCorners = [];
     for (const [surface, outline] of survey?.corners || []) {
       const finish = surface === "asphalt" ? kind.localRoad : kind.setts;
       const uv = surface === "asphalt" ? () => [0,3] : uvWorld;
       drape(outline,q=>flat(q)+pad+.011,finish,uv);
+      surveyedCorners.push(outline);
     }
+    if(K.tier!=="low")surveyedBoundaryJoints(surveyedCorners,paint,kind.joint,q=>flat(q)+pad+.012);
     const stencils = {
       "30": [0,1.45,2.7], outline30: [1,1.55,2.8], elder: [2,2.12,4.0],
       child: [3,2.12,4.0], hatch: [4,3.05,2.8], lid: [5,.69,.69], arrow: [6,.85,2.5]
@@ -1649,21 +2004,33 @@
       const at=(u,v)=>[x+right[0]*u+forward[0]*v,z+right[1]*u+forward[1]*v];
       const rect=(w,l)=>[at(-w/2,-l/2),at(w/2,-l/2),at(w/2,l/2),at(-w/2,l/2)];
       const top=q=>flat(q)+pad+.023;
-      if (type === "stone") {
-        const shape=rect(.43,1.34), stoneTop=q=>top(q)+.34;
-        drape(shape,stoneTop,kind.steel);
-        shape.forEach((q,i)=>wall(q,shape[(i+1)%4],top,stoneTop,kind.steel));
+      if (type === "lid") {
+        const [tile,w,l]=stencils[type];
+        drape(rect(w,l),top,kind.stencil,q=>{
+          const d=[q[0]-x,q[1]-z];
+          return [(tile%4+.5+dot(d,right)/w)/4,
+            1-(Math.floor(tile/4)*256+128-dot(d,forward)/l*192)/512];
+        });
+        if(K.tier!=="low")surveyedLidRings(at,q=>top(q)+.004,drape,kind.steel);
+      } else if (type === "stone") {
+        if(K.tier==="low"){
+          const shape=rect(.43,1.34), stoneTop=q=>top(q)+.34;
+          drape(shape,stoneTop,kind.steel);
+          shape.forEach((q,i)=>wall(q,shape[(i+1)%4],top,stoneTop,kind.steel));
+        }else surveyedStoneStop(at,top,drape,wall,kind.stone);
       } else if (type === "bay") {
         // The ends of the transverse parking dividers meet the painted edge of the alley.
         paint(at(-1.04,0),at(1.5,0),.095,kind.white,top);
+        if(K.tier!=="low")surveyedBayCaps(at,paint,kind.white,top);
       } else if (type === "grate") {
-        drape(rect(.36,.58),top,kind.drain,q=>[0,(q[0]-x)*forward[0]+(q[1]-z)*forward[1]]);
-        // Estimated cast frame and centre rib aligned to the surveyed grate.
-        const rim=q=>top(q)+.004;
-        for(const u of [-.18,0,.18])
-          drape([at(u-.013,-.29),at(u+.013,-.29),at(u+.013,.29),at(u-.013,.29)],rim,kind.steel);
-        for(const v of [-.29,.29])
-          drape([at(-.193,v-.013),at(.193,v-.013),at(.193,v+.013),at(-.193,v+.013)],rim,kind.steel);
+        if(K.tier==="low"){
+          drape(rect(.36,.58),top,kind.drain,q=>[0,(q[0]-x)*forward[0]+(q[1]-z)*forward[1]]);
+          const rim=q=>top(q)+.004;
+          for(const u of [-.18,0,.18])
+            drape([at(u-.013,-.29),at(u+.013,-.29),at(u+.013,.29),at(u-.013,.29)],rim,kind.steel);
+          for(const v of [-.29,.29])
+            drape([at(-.193,v-.013),at(.193,v-.013),at(.193,v+.013),at(-.193,v+.013)],rim,kind.steel);
+        }else surveyedGrate(at,top,drape,{recess:kind.asphalt,steel:kind.steel});
       } else {
         const [tile,w,l]=stencils[type];
         drape(rect(w,l),top,kind.stencil,q=>{
@@ -1673,6 +2040,7 @@
         });
       }
     }
+    const surveyedJunctions = [];
     for (const [pattern,x,z,r] of survey?.junctions || []) {
       const brick = pattern === "brick";
       const outline = brick ? [[x-r,z-r],[x+r,z-r],[x+r,z+r],[x-r,z+r]] :
@@ -1680,7 +2048,9 @@
           const angle=i*Math.PI/16;return [x+r*Math.cos(angle),z+r*Math.sin(angle)];
         });
       drape(outline,q=>flat(q)+pad+.019,brick ? kind.rose : pattern === "rings" ? kind.rings : kind.plaza,q=>[q[0]-x,q[1]-z]);
+      surveyedJunctions.push(outline);
     }
+    if(K.tier!=="low")surveyedBoundaryJoints(surveyedJunctions,paint,kind.joint,q=>flat(q)+pad+.020);
     for (const h of humpList) {
       const { half, w, corner } = h;
       for (let i = 0; i < 8; i++) {

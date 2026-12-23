@@ -406,6 +406,14 @@ window.KaistDistrictRoadSurvey = {
       [-173.8,698.0,152.1,"white","WfxMlOm7ArZGDyb5xaPe3A","2026-11-11"],
     ],
   },
+  // Estimated paved verge, not a wider travel lane. Each convex strip
+  // spans the OSM carriageway centre and separate west sidewalk on 농대로.
+  // Clip both mapped surfaces out of the strip before drawing it.
+  vergeStrips: [
+    [[-699.9,913.1],[-693.2,934.2],[-698.3,937.4],[-705.2,916.3]],
+    [[-693.2,934.2],[-684.7,952.7],[-692.5,950.8],[-698.3,937.4]],
+    [[-684.7,952.7],[-677.7,968],[-683.4,970.7],[-692.5,950.8]]
+  ],
   adjustments: {
     "-1009.1,793.2": [-0.01,3.15],
     "-1047.2,793.1": [-0.01,3.09],

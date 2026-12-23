@@ -32,6 +32,17 @@ window.KaistStreetLamps = function (K, campusSites, districtSites) {
     bar([arm*.68,6,0],[arm,6,0],.043,shape.finish);
     if(kind==="lane") bar([0,4.75,0],[.55,4.75,0],.028,shape.finish);
     if(kind==="utility") part(new T.CylinderGeometry(.16,.16,.12,8).translate(0,5.64,0),"#616968");
+    if(!low){
+      // Close-range street furniture details are folded into the reusable
+      // fixture buffer. They therefore add no mesh, material or draw call per
+      // lamp and disappear with the existing low-quality fixture.
+      part(new T.CylinderGeometry(shape.radius*1.02,shape.radius*1.42,.16,9)
+        .translate(0,.08,0),"#4f5658");
+      part(new T.BoxGeometry(shape.radius*1.15,.32,.025)
+        .translate(0,.72,shape.radius+.012),"#30383b");
+      if(kind!=="plaza")bar([0,5.30,0],[arm*.42,5.77,0],.024,"#515b60");
+      part(new T.BoxGeometry(.67,.045,.31).translate(arm,6.087,0),"#3e474c");
+    }
     part(new T.BoxGeometry(.63,.13,.29).translate(arm,6,0),"#515d65");
     part(new T.BoxGeometry(.54,.025,.245).translate(arm,5.922,0),"#fff2d5");
     const g=new T.BufferGeometry();

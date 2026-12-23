@@ -14,6 +14,79 @@
   K.frameHooks = []; K.onFrame = fn => K.frameHooks.push(fn);
   K.buildHooks = []; K.onBuilt = fn => K.buildHooks.push(fn);
 
+  // Composite the world in scene-linear light. Screenspace UI stays in
+  // the DOM. Offscreen jobs such as the pond mirror keep their own targets.
+  function worldPass(renderer,scene,tier) {
+    const direct=view=>renderer.render(scene,view);
+    const enabled=tier!=="low" && renderer.capabilities.isWebGL2 &&
+      renderer.extensions.has("EXT_color_buffer_float");
+    if(!enabled)return Object.assign(direct,{linearHDR:false});
+    const gl=renderer.getContext();
+    const samples=format=>Array.from(gl.getInternalformatParameter(gl.RENDERBUFFER,format,gl.SAMPLES)||[]);
+    const depth=samples(gl.DEPTH_COMPONENT24);
+    const aa=Math.max(0,...samples(gl.RGBA16F).filter(n=>n<=4 && depth.includes(n)));
+    const size=new T.Vector2();
+    const pass=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,0,1);
+    const surface=new T.ShaderMaterial({
+      uniforms:{radiance:{value:null}},depthTest:false,depthWrite:false,blending:T.NoBlending,
+      vertexShader:`
+        varying vec2 st;
+        void main(){
+          st=position.xy*.5+.5;
+          gl_Position=vec4(position.xy,0.,1.);
+        }`,
+      fragmentShader:`
+        uniform sampler2D radiance;
+        varying vec2 st;
+        void main(){
+          gl_FragColor=texture2D(radiance,st);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }`
+    });
+    const triangle=new T.BufferGeometry();
+    triangle.setAttribute("position",new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
+    const quad=new T.Mesh(triangle,surface);
+    quad.frustumCulled=false;
+    pass.add(quad);
+    let target=null;
+    function release(){
+      target?.dispose();
+      target=null;
+      surface.uniforms.radiance.value=null;
+    }
+    function draw(view){
+      if(renderer.getRenderTarget() || renderer.xr.isPresenting)return direct(view);
+      renderer.getDrawingBufferSize(size);
+      const w=size.x,h=size.y;
+      if(!w || !h)return;
+      if(!target || target.width!==w || target.height!==h){
+        release();
+        // Limit multisample storage when the display already supersamples.
+        target=new T.WebGLRenderTarget(w,h,{
+          type:T.HalfFloatType,colorSpace:T.LinearSRGBColorSpace,
+          samples:w*h<=2304000 ? aa : 0,
+          minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false
+        });
+        target.texture.name="world-linear-hdr";
+        surface.uniforms.radiance.value=target.texture;
+      }
+      const reset=renderer.info.autoReset;
+      try{
+        renderer.setRenderTarget(target);
+        direct(view);
+        renderer.setRenderTarget(null);
+        // Count the resolve draw as well as the city.
+        renderer.info.autoReset=false;
+        renderer.render(pass,camera);
+      }finally{
+        renderer.info.autoReset=reset;
+        if(renderer.getRenderTarget())renderer.setRenderTarget(null);
+      }
+    }
+    return Object.assign(draw,{linearHDR:true,dispose(){release();triangle.dispose();surface.dispose();}});
+  }
+
   K.buildWorld = function (D, canvas) {
     const [X0, Z0, X1, Z1] = D.bounds;
     const terrain = window.KaistTerrainGrades(D), hAt = terrain.hAt;
@@ -32,6 +105,7 @@
     scene.background = SKY; scene.fog = new T.Fog(SKY, 250, MOBILE ? 900 : 1500);
     // The low-tier far plane still contains the 1,800 m star sphere and the entire visible fog range.
     const camera = new T.PerspectiveCamera(55, innerWidth / innerHeight, 0.5, TIER === "low" ? 1900 : 4000);
+    K.renderWorld=worldPass(renderer,scene,TIER);
     K.renderer = renderer; K.scene = scene; K.camera = camera;
     addEventListener("resize", () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
 
@@ -46,6 +120,17 @@
       sun.shadow.normalBias = TIER === "high" ? .16 : .25;
     }
     scene.add(sun, sun.target); K.sun = sun; K.hemi = hemi;
+    // Painted lettering receives daylight. At dusk an estimated internal
+    // light keeps it legible without adding a point light for each shop.
+    K.signMaterial=params=>{
+      if(TIER==="low")return new T.MeshBasicMaterial(params);
+      const mat=new T.MeshStandardMaterial({...params,roughness:.61,metalness:0,
+        emissive:0xffffff,emissiveMap:params.map,emissiveIntensity:.14});
+      mat.onBeforeRender=()=>{
+        mat.emissiveIntensity=.14+.57*(1.-T.MathUtils.smoothstep(sun.intensity,.12,1.7));
+      };
+      return mat;
+    };
     const groundBase=hemi.groundColor.clone(),pavingBounce=new T.Color("#eee4dc");
     const skyBase=hemi.color.clone(),openSky=new T.Color("#f6f8ff");
     K.followShadow = (x, z) => {
@@ -63,9 +148,10 @@
     const surface = terrain.geometry(T);
     K.drapeGround = window.KaistSurfaceMesh.terrain(D.bounds,surface);
     window.KaistCampusGround(K,D,surface,terrain.waterBodies,terrain.loadingApron);
+    // Install the walk-triangle registry before road shoulders are tessellated.
+    const campusFacades = window.KaistCampusFacades(K);
     window.KaistCampusRoads(K,D);
     K.interiors = window.KaistCampusInteriors(K);
-    const campusFacades = window.KaistCampusFacades(K);
     K.walkHeightAt = campusFacades.walkHeightAt;
     // 지도 밖은 먼 들판 한 장
     const far = new T.Mesh(new T.PlaneGeometry(9000, 9000), new T.MeshBasicMaterial({ color: "#a4b98c" }));
@@ -87,6 +173,10 @@
     const ROOFC = ["#8a8f93", "#7d8a7b", "#9a9488", "#6f7c86"];
     const wp = [], wn = [], wu = [], wc = [], rp = [], rn = [], rc = [];
     const streetscape = window.KaistDistrictBuildings(K);
+    if(K.tier==="high"){
+      K.districtLightRanges=[];
+      K.districtRoofRanges=[];
+    }
     const blds = []; K.buildings = blds;
     const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
     const col = new T.Color();
@@ -141,7 +231,10 @@
       let minx = Infinity, maxx = -Infinity, minz = Infinity, maxz = -Infinity; for (const q of p) { minx = Math.min(minx, q[0]); maxx = Math.max(maxx, q[0]); minz = Math.min(minz, q[1]); maxz = Math.max(maxz, q[1]); }
       blds.push({ i: idx, b, p, holes, floors: campusFacades.floors(b), c: [cx, cz], y0, top, box: [minx, minz, maxx, maxz] });
     });
+    window.KaistBakeStreetLight?.(K,K.districtLightRanges);
+    delete K.districtLightRanges;
     const campusMeshes = campusFacades.finish();
+    delete K.districtRoofRanges;
     function bufGeo(pos, nor, colr, uv) {
       const ge = new T.BufferGeometry(); ge.setAttribute("position", new T.Float32BufferAttribute(pos, 3)); ge.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));
       ge.setAttribute("color", new T.Float32BufferAttribute(colr, 3)); if (uv) ge.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); ge.computeBoundingSphere(); return ge;
@@ -221,7 +314,7 @@
           for (const fn of K.frameHooks) { try { fn(dt, end, wallDt, i === steps); } catch (e) { console.error(e); } }
         }
       }
-      renderer.render(scene, camera);
+      K.renderWorld(camera);
     }
     document.addEventListener("visibilitychange", () => { lastFrame=null;sampleTime=0;samples=0;fastWindows=0; });
     K.start = () => { lastFrame = performance.now(); requestAnimationFrame(frame); };

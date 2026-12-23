@@ -26,8 +26,15 @@ module.exports = async ({ browser, base }) => {
       const doubleBars=[-1.84,1.84].map(along=>[-.55,0,.55].map(across=>
         probe(256.7+along*.545+across*.838,503.2+along*.838-across*.545)));
       const crossingRoad=k.roadAt(x,z)?.type;
+      // Check the three gaps between Nongdae-ro and its west sidewalk.
+      // Sampling either side also catches a shoulder painted over the path.
+      const verges=[[-696.55,923.65],[-688.95,943.45],[-681.2,960.35]].map(([u,v])=>
+        [3,3.8,4.2,4.6,5.3].map(d=>{
+          const a=u-.91*d,b=v+.414*d;
+          return [probe(a,b),k.roadAt(a,b)?.type??null];
+        }));
       const sources=new Set(rows.map(r=>r[4]));
-      return {pavers,side,crossingRoad,doubleBars,ready:ready.every(r=>r.status==="fulfilled"),surfaces:samples.map(p=>probe(...p)),
+      return {pavers,side,crossingRoad,doubleBars,verges,ready:ready.every(r=>r.status==="fulfilled"),surfaces:samples.map(p=>probe(...p)),
         open:samples.every(p=>k.roadAt(...p) && !k.buildingAt(...p)),
         sources:rows.every(([x,z,h,style,id,date])=>Number.isFinite(x+z+h) && h>=0 && h<=180 &&
           !!style && id.length===22 && /^\d{4}-\d\d-\d\d$/.test(date)) &&
@@ -39,6 +46,8 @@ module.exports = async ({ browser, base }) => {
     assert.deepEqual(result.pavers,[1,1,1,1,1]);
     assert.deepEqual(result.doubleBars,[[8,26,8],[8,26,8]]);
     assert.deepEqual(result.side,[35,35]);
+    for(const section of result.verges)
+      assert.deepEqual(section,[[35,"tertiary"],[35,null],[35,null],[35,null],[1,"footway"]]);
     assert.equal(result.crossingRoad,"living_street");
     assert(Math.hypot(result.start[0]+468,result.start[1]-834)<8);
   } finally { await page.close(); }

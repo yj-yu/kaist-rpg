@@ -99,17 +99,21 @@
     inst.computeBoundingSphere();
     const ON = { vr: new T.Color(3, .25, .15), vy: new T.Color(3, 1.9, .2), vg: new T.Color(.2, 2.6, 1.4), pr: new T.Color(3, .25, .15), pg: new T.Color(.2, 2.6, 1.4) };
     const OFF = { vr: new T.Color("#3a1714"), vy: new T.Color("#3a3014"), vg: new T.Color("#123222"), pr: new T.Color("#3a1714"), pg: new T.Color("#123222") };
-    const phase = site => {
-      const t = ((performance.now() / 1000) + site.off) % CYCLE;
+    // Freeze only still captures. Loading time should not pick the lamp
+    // colour or cause a pedestrian light to blink between matched views.
+    const still = new URLSearchParams(location.search).get("still") === "1";
+    const seconds = () => still ? 0 : performance.now() / 1000;
+    const phase = (site, time = seconds()) => {
+      const t = (time + site.off) % CYCLE;
       if (t < GREEN) return { v: "vg", p: "pr" };
       if (t < GREEN + YELLOW) return { v: "vy", p: "pr" };
       const left = CYCLE - t;
       return { v: "vr", p: left > 5 || (left % 1) < .5 ? "pg" : "off" };
     };
     const paint = () => {
-      const cache = new Map();
+      const cache = new Map(), time = seconds();
       lamps.forEach((l, i) => {
-        let ph = cache.get(l.site); if (!ph) { ph = phase(l.site); cache.set(l.site, ph); }
+        let ph = cache.get(l.site); if (!ph) { ph = phase(l.site, time); cache.set(l.site, ph); }
         const on = l.kind[0] === "v" ? ph.v === l.kind : ph.p === l.kind;
         inst.setColorAt(i, on ? ON[l.kind] : OFF[l.kind]);
       });
@@ -117,7 +121,7 @@
     };
     paint(); group.add(inst);
     let acc = 0;
-    K.onFrame(dt => { acc += dt; if (acc < .25) return; acc = 0; paint(); });
+    if (!still) K.onFrame(dt => { acc += dt; if (acc < .25) return; acc = 0; paint(); });
     if (stops.length) {
       const pos = [], idx = [];
       for (const q of stops) {

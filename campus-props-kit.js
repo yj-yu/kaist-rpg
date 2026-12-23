@@ -7,16 +7,47 @@
    - season(K): 게임 날짜(K.clock.calendar) {month, date}와 철 이름 spring/summer/autumn/winter. 철 소품은 이것만 읽는다
    - crowded(K, x, z, r): 먼저 놓인 다른 소품 목록(K.streetFurniture, cafeTerraces, entrancePlanters, roadFixtures, lawnSigns, deicingBoxes 등)에 r m 안 것이 있는가
    - chunks(K, geo, opts): 합친 메시를 cell(m) 칸으로 나눠 카메라에서 range(m) 안의 칸만 그린다.
-   - shared material: 정점색 Lambert 하나를 모든 소품이 같이 쓴다. */
+   - shared material: 정점색 재질 하나를 모든 소품이 같이 쓴다. */
 (function () {
   "use strict";
   let mat = null;
   const P = window.KaistProps = {};
-  P.material = T => mat || (mat = new T.MeshLambertMaterial({ vertexColors: true }));
+  const shared = T => window.KRPG?.tier === "low" ?
+    new T.MeshLambertMaterial({vertexColors:true}) :
+    new T.MeshStandardMaterial({vertexColors:true,roughness:.76,metalness:0});
+  P.material = T => mat || (mat = shared(T));
+  // Selected close street props carry a compact per-vertex surface class.
+  // 0 painted/mixed, 1 metal, 2 rubber, 3 ceramic/glass, 4 plastic.
+  let physical=null,physicalTint=null;
+  const physicalShared=(T,colored)=>{
+    if(window.KRPG?.tier==="low")return new T.MeshLambertMaterial({vertexColors:true});
+    const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.76,metalness:0});
+    m.onBeforeCompile=sh=>{
+      sh.vertexShader="attribute float surfaceClass; varying float propSurface;\n"+sh.vertexShader;
+      sh.vertexShader=sh.vertexShader.replace("#include <begin_vertex>",
+        "#include <begin_vertex>\npropSurface=surfaceClass;");
+      sh.fragmentShader="varying float propSurface;\n"+sh.fragmentShader;
+      sh.fragmentShader=sh.fragmentShader.replace("#include <roughnessmap_fragment>",`#include <roughnessmap_fragment>
+        if(propSurface>.5&&propSurface<1.5)roughnessFactor=.38;
+        else if(propSurface<2.5&&propSurface>1.5)roughnessFactor=.94;
+        else if(propSurface<3.5&&propSurface>2.5)roughnessFactor=.18;
+        else if(propSurface>3.5)roughnessFactor=.48;`);
+      sh.fragmentShader=sh.fragmentShader.replace("#include <metalnessmap_fragment>",`#include <metalnessmap_fragment>
+        if(propSurface>.5&&propSurface<1.5)metalnessFactor=.58;`);
+      if(colored)sh.vertexShader=sh.vertexShader.replace("#include <color_vertex>",`#include <color_vertex>
+#if defined( USE_INSTANCING_COLOR ) && defined( USE_COLOR )
+  if (min(color.r, min(color.g, color.b)) < 0.99) vColor.xyz = color.xyz;
+#endif`);
+    };
+    m.customProgramCacheKey=()=>"kaist-prop-surfaces-v1-"+(colored?"tint":"plain");
+    return m;
+  };
+  P.surfaceMaterial=T=>physical||(physical=physicalShared(T,false));
+  P.surfaceTintMaterial=T=>physicalTint||(physicalTint=physicalShared(T,true));
   // 인스턴스 색을 순백 정점색 부분에만 묻히는 재질. 의자, 다리, 바퀴 같은 다른 부품은 제 색을 지킨다.
   let tint = null;
   P.tintMaterial = T => tint || (tint = (() => {
-    const m = new T.MeshLambertMaterial({ vertexColors: true });
+    const m = shared(T);
     m.onBeforeCompile = sh => {
       sh.vertexShader = sh.vertexShader.replace("#include <color_vertex>", `#include <color_vertex>
 #if defined( USE_INSTANCING_COLOR ) && defined( USE_COLOR )
@@ -26,27 +57,54 @@
     m.customProgramCacheKey = () => "kaist-prop-tint";
     return m;
   })());
-  P.build = function (fn) {
-    const T = window.THREE, pos = [], nor = [], col = [], c = new T.Color();
-    fn((g, color) => {
-      const n = g.index ? g.toNonIndexed() : g;
+  P.build = function (fn, indexed=false) {
+    const T = window.THREE, pos = [], nor = [], col = [], surface = [], c = new T.Color();
+    // For large repeated props, keep each primitive's original index.
+    // Never weld adjacent faces across a crease or a printed UV seam.
+    const indices=indexed?[]:null;
+    let hasSurface=false;
+    // Optional per-piece print coordinates, only allocated for printed batches.
+    let print;
+    fn((g, color, surfaceClass=0, printed=false) => {
+      const n = !indexed && g.index ? g.toNonIndexed() : g;
+      if(indexed){
+        const base=pos.length/3;
+        if(g.index)for(const i of g.index.array)indices.push(base+i);
+        else for(let i=0;i<g.attributes.position.count;i++)indices.push(base+i);
+      }
+      if(printed){
+        print ||= [];
+        while(print.length<pos.length/3*2)print.push(-1,-1);
+        print.push(...n.attributes.uv.array);
+      }
       pos.push(...n.attributes.position.array); nor.push(...n.attributes.normal.array);
-      c.set(color); for (let i = 0; i < n.attributes.position.count; i++) col.push(c.r, c.g, c.b);
+      c.set(color);surfaceClass=Math.max(0,Math.min(4,surfaceClass|0));hasSurface||=surfaceClass>0;
+      for (let i = 0; i < n.attributes.position.count; i++){
+        col.push(c.r,c.g,c.b);surface.push(surfaceClass);
+      }
       if (n !== g) n.dispose(); g.dispose();
     });
     const g = new T.BufferGeometry();
+    if(indexed)g.setIndex(indices);
     g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
     g.setAttribute("normal", new T.Float32BufferAttribute(nor, 3));
     g.setAttribute("color", new T.Float32BufferAttribute(col, 3));
+    if(print){
+      while(print.length<pos.length/3*2)print.push(-1,-1);
+      g.setAttribute("printUV",new T.Float32BufferAttribute(print,2));
+    }
+    if(hasSurface&&window.KRPG?.tier!=="low")
+      g.setAttribute("surfaceClass",new T.Float32BufferAttribute(surface,1));
     return g;
   };
-  P.bar = function (add, a, b, r, color, seg = 6) {
+  P.bar = function (add, a, b, r, color, seg = 6, surfaceClass = 0) {
     const T = window.THREE, A = new T.Vector3(...a), B = new T.Vector3(...b), axis = B.clone().sub(A);
     const g = new T.CylinderGeometry(r, r, axis.length(), seg, 1, true);
     g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), axis.normalize()));
-    A.lerp(B, .5); add(g.translate(A.x, A.y, A.z), color);
+    A.lerp(B, .5); add(g.translate(A.x, A.y, A.z), color, surfaceClass);
   };
-  P.box = (add, w, h, d, x, y, z, color) => add(new window.THREE.BoxGeometry(w, h, d).translate(x, y, z), color);
+  P.box = (add, w, h, d, x, y, z, color, surfaceClass = 0) =>
+    add(new window.THREE.BoxGeometry(w, h, d).translate(x, y, z), color, surfaceClass);
   P.inside = function (poly, x, z) {
     let hit = false;
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -59,6 +117,25 @@
   P.ground = (K, x, z) => {
     const r = K.roadAt && K.roadAt(x, z);
     return r && Number.isFinite(r.surfaceY) ? Math.max(r.surfaceY, K.hAt(x, z)) : K.hAt(x, z);
+  };
+  // Fit a rigid support plane to opposite wheels or four feet. The local
+  // horizontal axes follow the same YXZ rotation used by near(). Do not
+  // move the placement point, change yaw or register collision geometry.
+  P.seatOnWalk = (K, item, halfWidth, halfDepth) => {
+    if(!K.walkHeightAt)return;
+    const c=Math.cos(item.yaw),s=Math.sin(item.yaw);
+    const sample=(u,v)=>K.walkHeightAt(item.x+c*u+s*v,item.z-s*u+c*v);
+    const a=sample(-halfWidth,-halfDepth),b=sample(-halfWidth,halfDepth);
+    const d=halfWidth?sample(halfWidth,-halfDepth):a;
+    const e=halfWidth?sample(halfWidth,halfDepth):b;
+    if(!Number.isFinite(a+b+d+e))return;
+    const sx=halfWidth?((d-a)+(e-b))/(4*halfWidth):0;
+    const sz=((b-a)+(e-d))/(4*halfDepth);
+    // Bound the tilt at kerbs where a rigid frame cannot meet all feet.
+    const limit=Math.max(1,Math.hypot(sx,sz)/.20);
+    item.tilt=-Math.atan(sz/limit);
+    item.roll=Math.atan(sx*Math.cos(item.tilt)/limit);
+    item.y=(a+b+d+e)*.25;
   };
   P.free = (K, x, z) => !K.buildingAt(x, z) && K.waterAt(x, z) === null;
   P.rng = (x, z) => {
@@ -79,7 +156,7 @@
     const q = new T.Quaternion(), e = new T.Euler(), at = new T.Vector3(), sc = new T.Vector3();
     for (const i of items) {
       const s = i.scale || 1;
-      i.m = new T.Matrix4().compose(at.set(i.x, i.y, i.z), q.setFromEuler(e.set(i.tilt || 0, i.yaw || 0, 0, "YXZ")), sc.set(s, s, s));
+      i.m = new T.Matrix4().compose(at.set(i.x, i.y, i.z), q.setFromEuler(e.set(i.tilt || 0, i.yaw || 0, i.roll || 0, "YXZ")), sc.set(s, s, s));
       if (i.color) i.c = new T.Color(i.color);
     }
     let last = null, wait = 0;
@@ -88,10 +165,24 @@
       let n = 0;
       for (const i of items) {
         const dx = i.x - p.x, dz = i.z - p.z;
-        if (dx * dx + dz * dz < R2) { mesh.setMatrixAt(n, i.m); if (colored) mesh.setColorAt(n, i.c || WHITE); n++; }
+        if (dx * dx + dz * dz >= R2) continue;
+        mesh.setMatrixAt(n, i.m);
+        if (colored) mesh.setColorAt(n, i.c || WHITE);
+        if (opts.variant) opts.variant.setX(n, i.variant);
+        n++;
       }
-      mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
-      if (colored) mesh.instanceColor.needsUpdate = true;
+      mesh.count = n;
+      // Visible instances always occupy a contiguous prefix. A second
+      // camera can refill it before the previous upload is consumed.
+      function upload(attr) {
+        attr.clearUpdateRanges();
+        attr.addUpdateRange(0, n * attr.itemSize);
+        attr.needsUpdate = true;
+      }
+      if (!n) return;
+      upload(mesh.instanceMatrix);
+      if (colored) upload(mesh.instanceColor);
+      if (opts.variant) upload(opts.variant);
     }
     const WHITE = new T.Color(1, 1, 1);
     K.onFrame(dt => {

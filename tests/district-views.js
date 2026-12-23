@@ -50,7 +50,7 @@ module.exports=async ({browser,base,out})=>{
       c.position.set(v.x,y,v.z);c.lookAt(v.tx,v.ty??(v.tyRel!=null?k.hAt(v.x,v.z)+v.tyRel:k.hAt(v.tx,v.tz)+(v.look??3)),v.tz);
       for(let i=0;i<3;i++){k.streamTick?.();await new Promise(r=>requestAnimationFrame(r));}
       c.position.set(v.x,y,v.z);c.lookAt(v.tx,v.ty??(v.tyRel!=null?k.hAt(v.x,v.z)+v.tyRel:k.hAt(v.tx,v.tz)+(v.look??3)),v.tz);
-      r.render(k.scene,c);const d=r.domElement.toDataURL("image/jpeg",.86).split(",")[1];
+      k.renderWorld(c);const d=r.domElement.toDataURL("image/jpeg",.86).split(",")[1];
       if(fig)k.scene.remove(fig);return d;
     },v);
     fs.writeFileSync(out+"/"+v.name+".jpg",Buffer.from(jpg,"base64"));

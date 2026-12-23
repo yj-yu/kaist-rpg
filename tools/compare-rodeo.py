@@ -70,12 +70,23 @@ def edges(rgb):
     return np.hypot(dx, dy) >= EDGE_THRESHOLD
 
 
-def unmatched(source, target):
-    if not source.any():
-        return None
+def edge_counts(source, target):
+    total = int(np.count_nonzero(source))
+    if not total:
+        return [0, 0]
     windows = np.lib.stride_tricks.sliding_window_view(
         np.pad(target, RADIUS), (2*RADIUS+1, 2*RADIUS+1))
-    return round(float((~windows[source].any(axis=(1, 2))).mean()), 6)
+    return [int(np.count_nonzero(~windows[source].any(axis=(1, 2)))), total]
+
+
+def fraction(counts):
+    missing, total = counts
+    # Preserve the published six-decimal field and provide exact counts too.
+    return round(missing / total, 6) if total else None
+
+
+def unmatched(source, target):
+    return fraction(edge_counts(source, target))
 
 
 def metrics(capture, reference):
@@ -90,14 +101,23 @@ def metrics(capture, reference):
         a, b = [np.asarray(im.convert("RGB").resize(size, Image.Resampling.LANCZOS),
                            dtype=np.float32) for im in (render, photo)]
     game_edges, photo_edges = edges(a), edges(b)
+    photo = edge_counts(photo_edges, game_edges)
+    game = edge_counts(game_edges, photo_edges)
+    error = np.abs(a-b)
     return {
         # Count differing pixels before rounding MAE. Only applies to
         # this normalized comparison frame, never to the entire district.
         "different_pixels": int(np.count_nonzero(np.any(a != b, axis=2))),
         "comparison_pixels": int(a.shape[0] * a.shape[1]),
-        "srgb_mae_8bit": float(np.abs(a-b).mean()),
-        "unmatched_photo_edge_fraction": unmatched(photo_edges, game_edges),
-        "unmatched_game_edge_fraction": unmatched(game_edges, photo_edges),
+        "srgb_mae_8bit": float(error.mean()),
+        "unmatched_photo_edge_fraction": fraction(photo),
+        "unmatched_game_edge_fraction": fraction(game),
+        # The 8-bit channels are integral after the existing PIL resize.
+        "counts": {
+            "srgb_mae_8bit": [int(error.sum(dtype=np.int64)), int(error.size)],
+            "unmatched_photo_edge_fraction": photo,
+            "unmatched_game_edge_fraction": game,
+        },
     }
 
 

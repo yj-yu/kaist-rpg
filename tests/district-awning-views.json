@@ -1,0 +1,8 @@
+{"shots":[
+  {"name":"shade-17","osm":476615325,"road":"어은로48번길 17 차양","kind":"synthetic-wall","eye":1.55,"pitch":10,"fov":45,"excludeFromVerifiedComparison":true,"options":[{"x":-265.5,"z":763,"bearing":303}]},
+  {"name":"shade-23","osm":476615327,"road":"어은로48번길 23 차양","kind":"synthetic-wall","eye":1.57,"pitch":9,"fov":32,"excludeFromVerifiedComparison":true,"options":[{"x":-246.7473,"z":751.0971,"bearing":348}]},
+  {"name":"heading-20","osm":484476107,"road":"어은로48번길 20 창 상단","kind":"synthetic-wall","eye":1.65,"pitch":17,"fov":23,"excludeFromVerifiedComparison":true,"options":[{"x":-261.5,"z":760.3,"bearing":126}]},
+  {"name":"gable-10","osm":1531059559,"road":"농대로 10 박공","kind":"synthetic-wall","eye":1.65,"pitch":19,"fov":25,"excludeFromVerifiedComparison":true,"options":[{"x":-688.1,"z":949.4,"bearing":53}]},
+  {"name":"welt-9","osm":"99e0ecdc-239d-46f2-9a00-85344c6da5b3","road":"농대로 9 차양","kind":"synthetic-wall","eye":1.62,"pitch":11,"fov":21,"excludeFromVerifiedComparison":true,"options":[{"x":-692.3,"z":940.4,"bearing":237}]},
+  {"name":"office-head","osm":481320999,"road":"유성구청 상부","kind":"synthetic-wall","eye":3,"pitch":25,"fov":12,"excludeFromVerifiedComparison":true,"options":[{"x":-399,"z":908,"bearing":-26.565}]}
+]}

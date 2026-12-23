@@ -16,6 +16,20 @@ window.KaistDistrictMap = function (D, town) {
       b.elevation=elevation;
       if(elevation.levels){b.fl=elevation.levels;b.h=elevation.height;b.hs="streetview-estimate";}
     }
+    // elEPxH584ZQU3QQc6tgw9g. The shop corner projects 7.75 m from
+    // the east jamb. Keep the rear wall and estimate the alley taper.
+    if(b.osm==="04ebc37c-99b8-4416-949f-3dbc96a1bf41"){
+      b.p[3]=[-1165.85,801.8];
+      b.footprintSource="streetview-estimate";
+    }
+    // Nongdae-ro 3 (GqB6p0KOlFt1bYDmkYiHvw). The fascia continues
+    // past the camera crop. Estimate its ends on the existing street line,
+    // keeping the original rear and the pedestrian corner clear.
+    if(b.osm==="83ecfb6b-bd25-44fd-997b-965b57a46362"){
+      b.p=[[-668.94,1008.27],[-682.38,1013.59],...b.p.slice(2)];
+      b.c=[-678.68,1005.715];
+      b.footprintSource="streetview-estimate";
+    }
     // Rodeo 19 faces a shop about five metres west of the panorama.
     // Keep the rear vertices and saved ID. Street line and storeys are estimates.
     if(b.osm==="6bbe93e2-e5f0-4cfd-abd2-d8ee594d2b66"){
@@ -49,6 +63,14 @@ window.KaistDistrictMap = function (D, town) {
   const map=window.KaistRoadData;
   // Thin deciduous planting seen along the front of the Annyeong Center plaza.
   map.planting.push({kind:"tree_row",height:3.45,spacing:7.2,p:[[-476.6,830.5],[-454.9,820.4]]});
+  // Hanbit Naraegwan, NrCS1x_JasnDTFakpJfqsw. Projected trunk bases
+  // assume a 2.5 m eye and level pavement. Height and species are estimates.
+  for(const [x,z,height,widthScale] of [[-721.57,603.15,5.2,.44],[-721.87,604.5,11.2,.5],
+    [-721.96,607.52,5.3,.49],[-720.99,612.89,5.8,.52]]){
+    map.planting.push({kind:"tree_row",height,widthScale,spacing:1,p:[[x,z]]});
+  }
+  map.planting.push({kind:"shrub",height:1.61,p:Array.from({length:10},(_,i)=>
+    [-720.2+.56*i,602.45+1.43*i])});
   function addNodes(list,more){
     const existing=new Set(list.map(n=>n.x+","+n.z));
     for(const item of more)if(!existing.has(item.x+","+item.z))list.push(item);

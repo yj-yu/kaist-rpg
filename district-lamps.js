@@ -207,3 +207,8 @@ window.KaistDistrictLamps = [
   [-1456.5,937.3,163,8,"avenue"],
   [-1450.3,1085.2,83,5.7,"lane"],
 ];
+
+// The leading entries are individually located from the panorama references in
+// docs/realism/neighborhoods/lighting.md. The remaining entries come from the
+// public city inventory and use representative fixture dimensions.
+window.KaistObservedDistrictLampCount = 29;

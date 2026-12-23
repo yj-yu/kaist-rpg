@@ -62,6 +62,18 @@ class RodeoComparison(unittest.TestCase):
         self.assertAlmostEqual(result["srgb_mae_8bit"], 1 / (480*270*3), places=11)
         self.assertEqual(result["different_pixels"], 1)
         self.assertEqual(result["comparison_pixels"], 480*270)
+        self.assertEqual(result["counts"]["srgb_mae_8bit"], [1, 480*270*3])
+
+    def test_hidden_edge_regression(self):
+        change = runpy.run_path(str(SCRIPT.with_name("compare-district-runs.py")))["exact_change"]
+        key = "unmatched_game_edge_fraction"
+        # Six-decimal display values coincide, but the denominator decreased.
+        before = {key: round(1/100001, 6), "counts": {key: [1, 100001]}}
+        after = {key: round(1/100000, 6), "counts": {key: [1, 100000]}}
+        self.assertEqual(before[key], after[key])
+        self.assertGreater(change(before, after, key), 0)
+        self.assertLess(change(after, before, key), 0)
+        self.assertEqual(change(before, before, key), 0)
 
     def test_missing_and_unverified(self):
         self.pattern(self.captures)
@@ -125,6 +137,53 @@ class RodeoComparison(unittest.TestCase):
         Image.new("RGB", (960, 540)).save(revised / "test-01.jpg")
         with self.assertRaisesRegex(ValueError, "resolution"):
             paired(self.captures, revised, self.refs)
+
+    def test_fixed_panel_keeps_all_views_and_both_directions(self):
+        paired = runpy.run_path(str(SCRIPT.with_name("compare-district-runs.py")))["paired"]
+        revised = self.captures.parent / "revised"
+        revised.mkdir()
+        shots = [dict(self.shot, name=f"view-{i}") for i in range(13)]
+        for folder in (self.captures, revised, self.refs):
+            self.write(folder, shots)
+            for i, shot in enumerate(shots):
+                image = Image.new("RGB", (960, 540))
+                x = 540 if i == 3 and folder == revised else 480
+                image.paste("white", (x, 0, 960, 540))
+                image.save(folder / (shot["name"]+".jpg"), quality=100)
+        report = paired(self.captures, revised, self.refs, fixed_panel=True)
+        self.assertEqual(len(report["views"]), 13)
+        self.assertEqual(report["views"][0]["name"], "view-3")
+        self.assertEqual(report["views"][0]["before"]["different_pixels"], 0)
+        row = report["views"][0]
+        for direction in ("photo", "game"):
+            key = f"unmatched_{direction}_edge_fraction"
+            self.assertEqual(row["before"]["counts"][key][0], 0)
+            misses, total = row["after"]["counts"][key]
+            self.assertGreater(total, 0)
+            self.assertEqual(misses, total)
+        self.assertEqual(set(report["views"][0]["worse"]), {
+            "srgb_mae_8bit", "unmatched_photo_edge_fraction", "unmatched_game_edge_fraction"})
+        for folder in (self.captures, revised, self.refs):
+            self.write(folder, shots[:-1])
+        with self.assertRaisesRegex(ValueError, "13 views"):
+            paired(self.captures, revised, self.refs, fixed_panel=True)
+
+    def test_all_buildings_requires_the_actual_inventory_and_matching_source(self):
+        paired = runpy.run_path(str(SCRIPT.with_name("compare-district-runs.py")))["paired"]
+        buildings = json.loads((SCRIPT.parents[1] / "content/districts/map.json").read_text())["b"]
+        revised = self.captures.parent / "after"
+        revised.mkdir()
+        rows = [dict(self.shot, osm=b["osm"], name=f"shot-{i}") for i, b in enumerate(buildings)]
+        def check(shots, message):
+            for folder in (self.captures, revised, self.refs):
+                self.write(folder, shots)
+            with self.assertRaisesRegex(ValueError, message):
+                paired(self.captures, revised, self.refs, all_buildings=True)
+        check(rows[:13], "1208")
+        check([*rows[:-1], dict(rows[-1], osm=rows[0]["osm"])], "Duplicate building")
+        check([*rows[:-1], dict(rows[-1], osm="foreign")], "Wrong building")
+        Image.new("RGB", (1280, 720)).save(self.refs / "shot-0.jpg")
+        check(rows, "changed building or source photograph")
 
     def test_bad_manifest(self):
         for shots in [[self.shot, self.shot], [dict(self.shot, name="../escape")], [dict(self.shot, pano="")]]:
